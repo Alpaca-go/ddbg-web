@@ -36,14 +36,15 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 
 # Cove 任务卡图标补充映射（2026-11-29）
 
-依据 Kyries 2026-11-29 已填审阈稿与 [`docs/handoffs/cove-icon-decisions-confirmed-2026-11-29.json`](../../docs/handoffs/cove-icon-decisions-confirmed-2026-11-29.json)。叠在 #826（rank 984–1081）之后追加 **14** 条，rank **1082–1095**；`source` = `kyries_approved_proposal_2026-11-29`。
+依据 Kyries 2026-11-29 已填审阈稿与 [`docs/handoffs/cove-icon-decisions-confirmed-2026-11-29.json`](../../docs/handoffs/cove-icon-decisions-confirmed-2026-11-29.json)。叠在 #826（rank 984–1081）之后追加 **16** 条，rank **1082–1097**；`source` = `kyries_approved_proposal_2026-11-29`。
 
 | 类型                                         | 条数 |
 | -------------------------------------------- | ---- |
 | 保留指纹、并入已有 key（SPECIAL / 等级徽）   | 8    |
 | 空房间 canonical（A3）                       | 1    |
 | 重叠/角标 remap（`merged_into`，不新建 key） | 5    |
-| **本 PR 未写入**（A1/A2/B5/B3）              | 4    |
+| 任务底栏 room_type（A1/A2，10:53）         | 2    |
+| **未写入**（B3 / B5）                       | 2    |
 
 重建脚本：`node tools/pipeline/scripts/build-cove-print-icon-additions-2026-11-29.mjs`（需已存在 #826 additions）。
 
