@@ -1,3 +1,4 @@
+import { wealdMonsterEffectLine } from "../../../../data/src/weald/monsters/monster-effect-line";
 import { readWealdHigherMonsters } from "../../../../data/src/weald/monsters/higher-monsters";
 import type { DungeonBattleCatalog } from "../../shared/dungeon/dungeon";
 import type { SkillSegment } from "../../core/heroes/hero-skill";
@@ -15,12 +16,17 @@ export function buildWealdHigherMonsterCatalog(level: 2 | 3): DungeonBattleCatal
     .filter((card) => card.level === level)
     .map((card) => {
       const skills: MonsterSkillView[] = card.skills.map((skill) => {
-        const effect_lines = skill.plan.signatures.map((signature) =>
+        const signature = wealdMonsterEffectLine({
+          cardId: card.id,
+          slot: skill.slot,
+          effects: skill.plan.effects,
+        });
+        const effect_lines = [
           signature
             .split(/(\{[a-z_]+\})/)
             .filter(Boolean)
             .map((part) => (part.startsWith("{") ? icon(part.slice(1, -1)) : text(part))),
-        );
+        ];
         return {
           slot: skill.slot,
           name: skill.name,
@@ -51,7 +57,7 @@ export function buildWealdHigherMonsterCatalog(level: 2 | 3): DungeonBattleCatal
             ...effect_lines,
           ],
           effect_lines,
-          rules: { effects: skill.plan },
+          rules: { effects: { ...skill.plan, signatures: [signature] } },
         };
       });
       const monster = {

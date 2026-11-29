@@ -6,8 +6,12 @@
    "id": "monster_large:weald:p003",
    "name": "Unclean Giant",
    "level": 2,
-   "pages": [3],
-   "entityPages": [17],
+   "pages": [
+    3
+   ],
+   "entityPages": [
+    17
+   ],
    "life": 60,
    "dodge": 1,
    "speed": 1,
@@ -58,7 +62,12 @@
      "target": "Closest",
      "range": 1,
      "targets": 1,
-     "damage": [1, 24, 9, 16],
+     "damage": [
+      1,
+      24,
+      9,
+      16
+     ],
      "plan": {
       "source": "print_front",
       "signatures": [
@@ -80,7 +89,12 @@
      "target": "Crowded",
      "range": 2,
      "targets": 4,
-     "damage": [1, 4, 9, 2],
+     "damage": [
+      1,
+      4,
+      9,
+      2
+     ],
      "plan": {
       "source": "print_front",
       "signatures": [
@@ -102,7 +116,12 @@
      "target": "Furthest",
      "range": 2,
      "targets": 1,
-     "damage": [0, 4, 9, 2],
+     "damage": [
+      0,
+      4,
+      9,
+      2
+     ],
      "plan": {
       "source": "print_front",
       "signatures": [
@@ -125,8 +144,14 @@
    "id": "monster_medium:weald:p018",
    "name": "Hateful Virago",
    "level": 3,
-   "pages": [18, 19],
-   "entityPages": [18, 19],
+   "pages": [
+    18,
+    19
+   ],
+   "entityPages": [
+    18,
+    19
+   ],
    "life": 39,
    "dodge": 4,
    "speed": 3,
@@ -171,7 +196,12 @@
      "target": "Crowded",
      "range": 1,
      "targets": 2,
-     "damage": [0, 9, 10, 6],
+     "damage": [
+      0,
+      9,
+      10,
+      6
+     ],
      "plan": {
       "source": "print_front",
       "signatures": [
@@ -199,7 +229,12 @@
      "target": "Closest",
      "range": 2,
      "targets": 1,
-     "damage": [1, 14, 10, 9],
+     "damage": [
+      1,
+      14,
+      10,
+      9
+     ],
      "plan": {
       "source": "print_front",
       "signatures": [

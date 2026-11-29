@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import higherFile from "../../../../data/normalized/extension/weald/higher_monsters.json";
 import coreFile from "../../../../data/normalized/corebox/monster_pool.json";
 import {
   monsterPoolFileSchema,
@@ -102,6 +103,17 @@ describe("R-263 高等级 Weald 独立目录与组池", () => {
       status: "resolved",
       resolution: { damageDealt: 6 },
     });
+  });
+  it("运行时从核准原语生成效果，兼容旧目录签名字段", () => {
+    const expected = giant();
+    const plan = higherFile.cards[0]!.skills[0]!.plan;
+    const original = plan.signatures;
+    try {
+      plan.signatures = ["legacy signature"];
+      expect(giant()).toEqual(expected);
+    } finally {
+      plan.signatures = original;
+    }
   });
   it("腐蚀、减益和 Mark 保留核准面值与持续时间，Push 为目标效果", () => {
     const cases = [

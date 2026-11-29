@@ -1,6 +1,8 @@
 import path from "node:path";
 import { DATA_ROOT, readDataJson, writeDataFiles } from "../shared/write-files";
 import { loadIconDictionary } from "../shared/dictionary/load";
+import { createIconLookup } from "../shared/icons";
+import { buildWealdHigherMonsters } from "./monsters/higher-monsters.build";
 import { rawFileSchema } from "../shared/extract/raw";
 import { buildWealdLevelOneMonsters } from "./monsters/monsters.build";
 import { buildWealdCurios } from "./curios/curio.build";
@@ -57,6 +59,25 @@ export function writeNormalizedWealdLevelOneMonsters(
     "monster_medium.json": built.monster_medium,
     "monster_large.json": built.monster_large,
   });
+  return built;
+}
+
+export function loadNormalizedWealdHigherMonsters() {
+  const source = "extract/extension/weald";
+  return buildWealdHigherMonsters({
+    mediumRaw: rawFileSchema.parse(readDataJson(`${source}/raw/monster_medium.json`)),
+    largeRaw: rawFileSchema.parse(readDataJson(`${source}/raw/monster_large.json`)),
+    mediumParsed: readDataJson(`${source}/parsed/monster_medium.json`),
+    largeParsed: readDataJson(`${source}/parsed/monster_large.json`),
+    lookup: createIconLookup(loadIconDictionary()),
+  });
+}
+
+export function writeNormalizedWealdHigherMonsters(
+  outputDir = path.join(DATA_ROOT, "normalized/extension/weald"),
+) {
+  const built = loadNormalizedWealdHigherMonsters();
+  writeDataFiles(outputDir, { "higher_monsters.json": built });
   return built;
 }
 

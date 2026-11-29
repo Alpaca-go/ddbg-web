@@ -3,7 +3,7 @@ import file from "../../../normalized/extension/weald/higher_monsters.json";
 import { monsterStanceGroupsSchema } from "../../shared/monster-stance";
 import { monsterEffectPlanSchema } from "../../core/monsters/monster-effects";
 
-const skillSchema = z.strictObject({
+const skillRuleSchema = z.strictObject({
   slot: z.int().positive(),
   name: z.string().min(1),
   target: z.enum(["Closest", "Crowded", "Furthest"]),
@@ -15,9 +15,9 @@ const skillSchema = z.strictObject({
     z.int().nonnegative(),
     z.int().nonnegative(),
   ]),
-  plan: monsterEffectPlanSchema,
+  effects: monsterEffectPlanSchema.shape.effects,
 });
-const cardSchema = z.strictObject({
+const cardRuleSchema = z.strictObject({
   id: z.string(),
   name: z.string(),
   level: z.union([z.literal(2), z.literal(3)]),
@@ -31,11 +31,20 @@ const cardSchema = z.strictObject({
   resistances: z.array(z.enum(["stun", "blight", "debuff", "shuffle"])),
   immunities: z.array(z.enum(["stun"])),
   stanceGroups: monsterStanceGroupsSchema,
-  skills: z.array(skillSchema).min(1),
+  skills: z.array(skillRuleSchema).min(1),
 });
-export const wealdHigherMonstersSchema = z.strictObject({
-  schema: z.literal("ddbg-weald-higher-monsters-v1"),
+export const wealdHigherMonsterRulesSchema = z.strictObject({
+  schema: z.literal("ddbg-weald-higher-monster-rules-v1"),
   ruling: z.literal("R-263"),
+  cards: z.tuple([cardRuleSchema, cardRuleSchema]),
+});
+
+const skillSchema = skillRuleSchema
+  .omit({ effects: true })
+  .extend({ plan: monsterEffectPlanSchema });
+const cardSchema = cardRuleSchema.extend({ skills: z.array(skillSchema).min(1) });
+export const wealdHigherMonstersSchema = wealdHigherMonsterRulesSchema.extend({
+  schema: z.literal("ddbg-weald-higher-monsters-v1"),
   cards: z.tuple([cardSchema, cardSchema]),
 });
 

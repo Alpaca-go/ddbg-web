@@ -1,10 +1,11 @@
 import type { RawCard } from "../../shared/card-normalization";
 import type { NormalizedIcon, NormalizedMonsterLargeCard, Segment } from "../../shared/schema";
 import type { WealdMonsterAttack } from "./monster-rulings";
+import { wealdMonsterEffectLine } from "./monster-effect-line";
 
 const compact = (text: string) => text.replace(/\s+/g, "");
 
-function matchesIcon(icon: NormalizedIcon, key: string): boolean {
+export function matchesMonsterPrintIcon(icon: NormalizedIcon, key: string): boolean {
   return icon.naming === "unverified" || (icon.naming !== "decor" && icon.key === key);
 }
 
@@ -16,48 +17,13 @@ function printSignature(line: readonly Segment[]): string {
   );
 }
 
-/** R-230：这批卡的附加效果共用一条解析行，Self 和目标由各自的箭头定位。 */
-function expectedEffectLine(entry: WealdMonsterAttack): string {
-  let line = "";
-  let scope: "self" | "target" | undefined;
-  if (entry.summon) {
-    const name =
-      entry.summon.cardId === "monster_medium:weald:p001" ? "Ectoplasm" : "Large Ectoplasm";
-    line = `{target_effects}{summon}${entry.summon.count}${name}`;
-    scope = "target";
-  }
-  for (const effect of entry.effects ?? []) {
-    const nextScope = effect.type === "damageBonus" ? "target" : effect.scope;
-    line +=
-      scope === nextScope ? "," : nextScope === "self" ? "{self_effects}Self" : "{target_effects}";
-    scope = nextScope;
-    switch (effect.type) {
-      case "status":
-        line += `${effect.amount ?? ""}{${effect.kind}}${effect.duration}t`;
-        break;
-      case "stress":
-        line += `{stress}+${effect.amount}`;
-        break;
-      case "disease":
-        line += "{disease}";
-        break;
-      case "shuffle":
-        line += `{shuffle}${effect.direction === "push" ? "Push" : "Pull"}${effect.distance}`;
-        break;
-      case "damageBonus":
-        line += `{damage}+${effect.amount}vs{mark}`;
-        break;
-      default:
-        throw new Error(`Weald R-230 效果原语没有印刷位置：${entry.cardId} / ${entry.slot}`);
-    }
-  }
-  return compact(line);
-}
-
 /** 从已核准语义核对可读印刷字段，从当前卡面生成旧目录的印刷签名。 */
 export function verifyWealdAttackPrint(
-  skill: NormalizedMonsterLargeCard["skills"][number],
-  entry: WealdMonsterAttack,
+  skill: Pick<
+    NormalizedMonsterLargeCard["skills"][number],
+    "name" | "target" | "lines" | "effect_lines" | "printed_labels" | "unlabeled_numbers"
+  >,
+  entry: Omit<WealdMonsterAttack, "ruling"> & { ruling: "R-230" | "R-263" },
   frontIcons: ReadonlySet<string>,
 ): string[] {
   const number = (label: string) =>
@@ -84,7 +50,7 @@ export function verifyWealdAttackPrint(
   const printedTargets =
     entry.cardId === "monster_medium:weald:p001" && entry.slot === 3 ? 4 : entry.targets;
   const signatures = skill.effect_lines.map(printSignature);
-  const expectedEffect = expectedEffectLine(entry);
+  const expectedEffect = wealdMonsterEffectLine(entry);
   const expectedIcons = Array.from(expectedEffect.matchAll(/\{([^}]+)\}/g), (match) => match[1]!);
   const effectLine = skill.effect_lines[0] ?? [];
   let iconIndex = 0;
@@ -93,7 +59,9 @@ export function verifyWealdAttackPrint(
       .map((segment) => {
         if (segment.type === "text") return segment.text;
         const key = expectedIcons[iconIndex++];
-        return key && frontIcons.has(segment.icon.iconId) && matchesIcon(segment.icon, key)
+        return key &&
+          frontIcons.has(segment.icon.iconId) &&
+          matchesMonsterPrintIcon(segment.icon, key)
           ? `{${key}}`
           : "{unexpected}";
       })
@@ -102,7 +70,7 @@ export function verifyWealdAttackPrint(
 
   if (
     badge?.type !== "icon" ||
-    !matchesIcon(badge.icon, "skill_number") ||
+    !matchesMonsterPrintIcon(badge.icon, "skill_number") ||
     !headingMatches ||
     skill.name !== entry.name ||
     skill.printed_labels.length !== 2 ||
@@ -118,15 +86,15 @@ export function verifyWealdAttackPrint(
     range.anchor.inside_icon !== null ||
     rangeIcon?.type !== "icon" ||
     !frontIcons.has(rangeIcon.icon.iconId) ||
-    !matchesIcon(rangeIcon.icon, "range") ||
+    !matchesMonsterPrintIcon(rangeIcon.icon, "range") ||
     range.anchor.left_icon?.iconId !== rangeIcon.icon.iconId ||
     targetIcons.length !== printedTargets ||
-    targetIcons.some((segment) => !matchesIcon(segment.icon, "target_hero")) ||
+    targetIcons.some((segment) => !matchesMonsterPrintIcon(segment.icon, "target_hero")) ||
     skill.effect_lines.length !== (expectedEffect ? 1 : 0) ||
     actualEffect !== expectedEffect ||
     JSON.stringify(printedEffects.map(printSignature)) !== JSON.stringify(signatures)
   )
-    throw new Error(`Weald R-230 技能卡面漂移：${entry.cardId} / ${entry.slot}`);
+    throw new Error(`Weald ${entry.ruling} 技能卡面漂移：${entry.cardId} / ${entry.slot}`);
   return signatures;
 }
 
@@ -147,7 +115,7 @@ export function verifyWealdDefencePrint(
     placements.length !== 1 ||
     !icon ||
     placements[0]?.iconId !== icon.iconId ||
-    !matchesIcon(icon, `${resistance}_resist`)
+    !matchesMonsterPrintIcon(icon, `${resistance}_resist`)
   )
     throw new Error(`Weald R-232 抗性或免疫栏漂移：${card.id}`);
   return icon.iconId;
