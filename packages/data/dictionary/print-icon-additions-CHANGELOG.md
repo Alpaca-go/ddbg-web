@@ -51,11 +51,18 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 
 任务底栏 empty 语义已确认；词典无单独的 quest-empty key，本 PR 拷贝 player_aid 已确认 `room_type`（Empty Room，`d85cb831e4`）到 `37173ff105`，不并入 Weald `6f701b5f5f`。
 
+## 2026-11-29 10:53 追加（同 PR #846）
+
+| hash | rank | key | 模板 |
+| --- | --- | --- | --- |
+| `2140042d06`（A1 陷阱房） | 1096 | `room_type` | v1.8 `973c3b8f2f`（Trap Room） |
+| `2efab15a07`（A2 目标房） | 1097 | `room_type` | v1.8 `b5e946ca1e`（Objective Room） |
+
+不并入 Weald `e7b30e2005` / `d3a3e38ee9`；笔记无 `merged_into` 至上述 hash。
+
 ## 本 PR 刻意未写入
 
-| 项  | hash         | 原因                  |
-| --- | ------------ | --------------------- |
-| A1  | `2140042d06` | trap，待后续核准      |
-| A2  | `2efab15a07` | objective，待后续核准 |
-| B3  | `584507e207` | 重叠误检，不单独入库  |
-| B5  | `be78e95113` | lair，待后续核准      |
+| 项  | hash         | 原因                                                                                               |
+| --- | ------------ | -------------------------------------------------------------------------------------------------- |
+| B3  | `584507e207` | 重叠误检；Kyries 尚未点头 remap                                                                    |
+| B5  | `be78e95113` | lair room：无已确认 Lair Room `room_type` 模板（`5281dfacce` unreviewed；禁并 `1154a8a4d4`） |

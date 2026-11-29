@@ -91,21 +91,26 @@ for (const row of decisions.remap_merge_only) {
   );
 }
 
-let rank = dictionary.icons.length + existing.length;
-for (const row of batch) {
-  rank += 1;
-  row.rank = rank;
-  if (existing.some((entry) => entry.iconId === row.iconId)) {
-    throw new Error(`duplicate iconId in additions: ${row.iconId}`);
-  }
+const existingIds = new Set(existing.map((entry) => entry.iconId));
+const newBatch = batch.filter((row) => !existingIds.has(row.iconId));
+if (!newBatch.length) {
+  console.log("No new Cove quest icon rows to append");
+  process.exit(0);
 }
 
-const merged = [...existing, ...batch];
+let rank = Math.max(0, ...existing.map((entry) => entry.rank));
+if (rank < dictionary.icons.length) rank = dictionary.icons.length;
+for (const row of newBatch) {
+  rank += 1;
+  row.rank = rank;
+}
+
+const merged = [...existing, ...newBatch];
 const json = await prettier.format(JSON.stringify(merged), {
   ...(await prettier.resolveConfig(outputPath)),
   filepath: outputPath,
 });
 writeFileSync(outputPath, json, "utf8");
 console.log(
-  `Appended ${batch.length} Cove quest icon rows (ranks ${batch[0]?.rank}–${batch.at(-1)?.rank})`,
+  `Appended ${newBatch.length} Cove quest icon rows (ranks ${newBatch[0]?.rank}–${newBatch.at(-1)?.rank})`,
 );

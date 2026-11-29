@@ -3,7 +3,7 @@
   "source": "dictionary/icon-dictionary-v1.8.json",
   "additions": "dictionary/print-icon-additions.json",
   "keyCount": 119,
-  "aliasCount": 956,
+  "aliasCount": 958,
   "keys": [
     {
       "key": "area_d10_marker",
@@ -2070,11 +2070,13 @@
         "e6bfc7f0e2",
         "37173ff105",
         "7608a63135",
-        "04e53fa5cc"
+        "04e53fa5cc",
+        "2140042d06",
+        "2efab15a07"
       ],
-      "aliasCount": 9,
-      "cardOccurrences": 46,
-      "occurrences": 48,
+      "aliasCount": 11,
+      "cardOccurrences": 67,
+      "occurrences": 69,
       "rulebookRefs": [],
       "variants": [
         { "iconId": "6373c1a98f", "nameEn": "Treasure Room", "nameZh": "宝藏房间" },
