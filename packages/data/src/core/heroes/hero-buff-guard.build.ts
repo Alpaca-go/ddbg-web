@@ -77,6 +77,13 @@ function consumeRemainder(
       segment.type === "text" ? segment.text : `{${segment.icon.key}}`,
     );
     for (const entry of group) {
+      const segment = line[entry.segmentIndex];
+      if (
+        entry.scope !== group[0]!.scope ||
+        segment?.type !== "icon" ||
+        segment.icon.key !== entry.kind
+      )
+        throw new Error(card.id + " 状态图标位置或作用范围与已核注解不符（R-048）");
       parts[entry.segmentIndex] = "";
       const following = parts[entry.segmentIndex + 1];
       if (typeof following !== "string" || !following.trimStart().startsWith(`${entry.duration}t`))
@@ -156,51 +163,6 @@ function parsePureShuffle(
   return null;
 }
 
-function isPureShuffleLine(
-  line:
-    | readonly { type: string; text?: string; icon?: { key: string | null; naming: string } }[]
-    | undefined,
-): boolean {
-  if (!line) return false;
-  let self = 0;
-  let target = 0;
-  let shuffle = 0;
-  let sawSelfWord = false;
-  let moveText = "";
-  for (const segment of line) {
-    if (segment.type === "text") {
-      const text = segment.text?.trim() ?? "";
-      if (text === "") continue;
-      if (text === "Self") {
-        sawSelfWord = true;
-        continue;
-      }
-      moveText += text + " ";
-      continue;
-    }
-    const key = segment.icon?.key;
-    const naming = segment.icon?.naming;
-    if (naming !== "confirmed" && naming !== "confirmed_rulebook") return false;
-    if (key === "self_effects") {
-      self += 1;
-      continue;
-    }
-    if (key === "target_effects") {
-      target += 1;
-      continue;
-    }
-    if (key === "shuffle") {
-      shuffle += 1;
-      continue;
-    }
-    return false;
-  }
-  if (shuffle !== 1) return false;
-  if (self === 1 && target === 0) return sawSelfWord && parsePureShuffle(moveText.trim()) !== null;
-  if (self === 0 && target === 1) return !sawSelfWord && parsePureShuffle(moveText.trim()) !== null;
-  return false;
-}
-
 function headerHeroTargets(card: NormalizedHeroSkillCard): number | null {
   const header = card.rules?.target?.header;
   if (!header || header.lineIndex !== 0 || header.source !== "print_front") return null;
@@ -273,6 +235,21 @@ function attachBuffGuard(
     ...(effect.amount === undefined ? {} : { amount: effect.amount }),
   }));
   const remainder = consumeRemainder(card, statuses);
+  const consumed = new Set(statuses.map(({ lineIndex }) => lineIndex));
+  if (headerTargets !== null) {
+    if (
+      compactEffect(lineSignature(card.effect_lines[0]!)) !==
+      `{range}${review.range}` + "{target_hero}".repeat(review.heroTargets)
+    )
+      throw new Error(card.id + " 目标栏与核准射程、目标数不符（R-048）");
+    consumed.add(0);
+  }
+  if (
+    review.selfRange &&
+    card.effect_lines[0] &&
+    compactEffect(lineSignature(card.effect_lines[0])) === "{range}Self"
+  )
+    consumed.add(0);
   const statusRules = (scope: "self" | "target") =>
     statuses
       .filter((effect) => effect.scope === scope)
@@ -288,14 +265,14 @@ function attachBuffGuard(
   );
   for (const rule of card.rules?.removal ?? []) {
     const key = rule.scope + ":" + rule.kinds.join(",");
-    if (removalLines.has(key)) continue;
     const line = card.effect_lines[rule.lineIndex];
     const text = line ? compactEffect(lineText(line)).replace(String.fromCharCode(7), "") : "";
-    const marked =
-      text === "{self_effects}SelfRemove{bleed}{blight}" ||
-      text === "{target_effects}Remove{bleed}{blight}";
+    const prefix = rule.scope === "self" ? "{self_effects}Self" : "{target_effects}";
+    const marked = text === prefix + "Remove{bleed}{blight}";
     const unmarked = text === "Remove{bleed}{blight}";
+    if (removalLines.has(key) && consumed.has(rule.lineIndex)) continue;
     if (!marked && !unmarked) throw new Error(card.id + " 移除注解行无法打包（R-048）");
+    consumed.add(rule.lineIndex);
     remainder.removal.push({ scope: rule.scope, kinds: [...rule.kinds] });
     removalLines.add(key);
   }
@@ -303,9 +280,20 @@ function attachBuffGuard(
     const parsed = parsePureShuffle(rule.text);
     if (!parsed) throw new Error(card.id + " 位移注解无法打包（R-048）");
     const line = card.effect_lines[rule.lineIndex];
+    const wasConsumed = consumed.has(rule.lineIndex);
+    if (!wasConsumed) {
+      const prefix = rule.scope === "self" ? "{self_effects}Self" : "{target_effects}";
+      if (
+        !line ||
+        compactEffect(lineSignature(line)) !== prefix + "{shuffle}" + compactEffect(rule.text)
+      )
+        throw new Error(card.id + " 位移效果行与已核注解不符（R-048）");
+      consumed.add(rule.lineIndex);
+    }
     if ("options" in parsed) {
       if (rule.scope !== "self") throw new Error(card.id + " 目标可选 Push 无法打包（Q-168）");
       if (
+        wasConsumed &&
         remainder.selfShufflePushOptions &&
         remainder.selfShufflePushOptions[0] === parsed.options[0] &&
         remainder.selfShufflePushOptions[1] === parsed.options[1]
@@ -313,16 +301,13 @@ function attachBuffGuard(
         continue;
       if (remainder.selfShuffle || remainder.selfShufflePushOptions)
         throw new Error(card.id + " 自身位移重复（R-048）");
-      if (
-        !isPureShuffleLine(line) &&
-        !statuses.some((status) => status.lineIndex === rule.lineIndex)
-      )
-        throw new Error(card.id + " 可选位移行不是纯效果行，保留原伤口（R-048）");
+      if (wasConsumed) throw new Error(card.id + " 可选位移行不是纯效果行，保留原伤口（R-048）");
       remainder.selfShufflePushOptions = parsed.options;
       continue;
     }
     if (rule.scope === "self") {
       if (
+        wasConsumed &&
         remainder.selfShuffle &&
         remainder.selfShuffle.direction === parsed.direction &&
         remainder.selfShuffle.distance === parsed.distance
@@ -330,28 +315,23 @@ function attachBuffGuard(
         continue;
       if (remainder.selfShuffle || remainder.selfShufflePushOptions)
         throw new Error(card.id + " 自身位移重复（R-048）");
-      if (
-        !isPureShuffleLine(line) &&
-        !statuses.some((status) => status.lineIndex === rule.lineIndex)
-      )
-        throw new Error(card.id + " 位移行不是纯效果行，保留原伤口（R-048）");
+      if (wasConsumed) throw new Error(card.id + " 位移行不是纯效果行，保留原伤口（R-048）");
       remainder.selfShuffle = parsed;
     } else {
       if (
+        wasConsumed &&
         remainder.targetShuffle &&
         remainder.targetShuffle.direction === parsed.direction &&
         remainder.targetShuffle.distance === parsed.distance
       )
         continue;
       if (remainder.targetShuffle) throw new Error(card.id + " 目标位移重复（R-048）");
-      if (
-        !isPureShuffleLine(line) &&
-        !statuses.some((status) => status.lineIndex === rule.lineIndex)
-      )
-        throw new Error(card.id + " 位移行不是纯效果行，保留原伤口（R-048）");
+      if (wasConsumed) throw new Error(card.id + " 位移行不是纯效果行，保留原伤口（R-048）");
       remainder.targetShuffle = parsed;
     }
   }
+  if (card.effect_lines.length !== consumed.size)
+    throw new Error(card.id + " 存在未经核验的增益防护效果行（R-048）");
   const packed = buffGuardSchema.parse({
     ...review,
     ...(remainder.selfLight !== undefined ? { selfLight: remainder.selfLight } : {}),

@@ -79,6 +79,7 @@ export const healSupportSchema = z
     range: z.int().nonnegative().optional(),
     rangeMinimum: z.int().nonnegative().optional(),
     selfRange: z.literal(true).optional(),
+    requiredForm: z.enum(["human", "beast"]).optional(),
     heroTargets: z.int().nonnegative(),
     effect: z.literal("heal").optional(),
     hit: z

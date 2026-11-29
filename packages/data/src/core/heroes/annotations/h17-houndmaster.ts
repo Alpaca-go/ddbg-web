@@ -729,20 +729,6 @@ const entries: HeroAnnotationEntries = {
     { id: "hero_skill:weald:h17:p343", hero: 0, monster: 1, heroOrMonster: 0 },
     { id: "hero_skill:weald:h17:p344", hero: 0, monster: 1, heroOrMonster: 0 },
     { id: "hero_skill:weald:h17:p345", hero: 0, monster: 1, heroOrMonster: 0 },
-    { id: "hero_skill:weald:h17:p346", hero: 2, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:weald:h17:p347", hero: 3, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:weald:h17:p348", hero: 3, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:weald:h17:p349", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:weald:h17:p350", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:weald:h17:p351", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:weald:h17:p352", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:weald:h17:p353", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:weald:h17:p354", hero: 1, monster: 0, heroOrMonster: 0 },
-  ],
-  effectKind: [
-    { id: "hero_skill:weald:h17:p352", effect: "heal" },
-    { id: "hero_skill:weald:h17:p353", effect: "heal" },
-    { id: "hero_skill:weald:h17:p354", effect: "heal" },
   ],
 };
 

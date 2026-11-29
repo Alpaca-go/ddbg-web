@@ -942,12 +942,6 @@ const entries: HeroAnnotationEntries = {
   directAttack: directAttackEntries,
   shuffle: shuffleEntries,
   ignores: ignoresEntries,
-  targetCount: [
-    { id: "hero_skill:weald:h16:p334", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:weald:h16:p335", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:weald:h16:p336", hero: 1, monster: 0, heroOrMonster: 0 },
-  ],
-  effectKind: [],
 };
 
 export const h16 = defineHeroModule({

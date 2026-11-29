@@ -643,17 +643,9 @@ const entries: HeroAnnotationEntries = {
     { id: "hero_skill:core:h07:p133", hero: 0, monster: 2, heroOrMonster: 0 },
     { id: "hero_skill:core:h07:p134", hero: 0, monster: 2, heroOrMonster: 0 },
     { id: "hero_skill:core:h07:p135", hero: 0, monster: 2, heroOrMonster: 0 },
-    { id: "hero_skill:core:h07:p139", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:core:h07:p140", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:core:h07:p141", hero: 1, monster: 0, heroOrMonster: 0 },
     { id: "hero_skill:core:h07:p145", hero: 0, monster: 1, heroOrMonster: 0 },
     { id: "hero_skill:core:h07:p146", hero: 0, monster: 1, heroOrMonster: 0 },
     { id: "hero_skill:core:h07:p147", hero: 0, monster: 1, heroOrMonster: 0 },
-  ],
-  effectKind: [
-    { id: "hero_skill:core:h07:p139", effect: "heal" },
-    { id: "hero_skill:core:h07:p140", effect: "heal" },
-    { id: "hero_skill:core:h07:p141", effect: "heal" },
   ],
 };
 

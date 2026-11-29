@@ -727,14 +727,7 @@ const entries: HeroAnnotationEntries = {
     { id: "hero_skill:cove:h12:p238", hero: 0, monster: 4, heroOrMonster: 0 },
     { id: "hero_skill:cove:h12:p239", hero: 0, monster: 4, heroOrMonster: 0 },
     { id: "hero_skill:cove:h12:p240", hero: 0, monster: 4, heroOrMonster: 0 },
-    { id: "hero_skill:cove:h12:p241", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:cove:h12:p242", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:cove:h12:p243", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:cove:h12:p250", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:cove:h12:p251", hero: 2, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:cove:h12:p252", hero: 3, monster: 0, heroOrMonster: 0 },
   ],
-  effectKind: [],
 };
 
 export const h12 = defineHeroModule({

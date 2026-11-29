@@ -50,6 +50,15 @@ export function upgradeLegacyCatalogRules(
     const supplied = record(before.rules);
     if (!legacyIds) {
       const verified = record(after.rules);
+      // 第 5 组首版的 Absolution 缺少形态字段。只升级其余规则完全匹配的目录记录。
+      const suppliedHeal = record(supplied?.healSupport);
+      const verifiedHeal = record(verified?.healSupport);
+      if (supplied && verified && suppliedHeal && verifiedHeal?.requiredForm === "human") {
+        const { requiredForm: _form, ...previousHeal } = verifiedHeal;
+        void _form;
+        if (equal(supplied, { ...verified, healSupport: previousHeal }))
+          return { ...before, rules: verified };
+      }
       if (
         !supplied ||
         !verified ||

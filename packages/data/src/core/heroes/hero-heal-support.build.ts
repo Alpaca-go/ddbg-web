@@ -1,6 +1,7 @@
 import { healSupportSchema } from "../../shared/effects";
 import type { NormalizedHeroSkillCard } from "../../shared/schema";
 import { HERO_ANNOTATIONS } from "./annotations";
+import { ABOMINATION_PROJECTIONS } from "./annotations/abomination-projection-data";
 import { lineSignature } from "./annotations/shared";
 import type { HealSupportEntry } from "./annotations/types";
 
@@ -9,6 +10,67 @@ type ReviewedHeal = Omit<HealSupportEntry, "id" | "name">;
 const compactEffect = (text: string) => text.replace(/[\s,]+/g, "");
 
 const STANCES = ["support", "ranged", "defensive", "aggressive"] as const;
+const SELF = "{self_effects}Self";
+const TARGET = "{target_effects}";
+const HEAL_MARKER = "{damage_or_heal_combined_marker}";
+const signed = (amount: number) => (amount > 0 ? `+${amount}` : String(amount));
+
+/** R-048：所有效果行都需要能由核准注解和目标栏逐行还原。 */
+function assertHealEffectLines(card: NormalizedHeroSkillCard, review: ReviewedHeal): void {
+  const rules = card.rules;
+  const expected = new Map<number, string>();
+  const markerAllowed = new Set<number>();
+  const unmarkedRemoval = new Set<number>();
+  const add = (index: number, prefix: string, effect: string) => {
+    const line = expected.get(index) ?? prefix;
+    if (!line.startsWith(prefix)) throw new Error(card.id + " 效果作用范围冲突（R-048）");
+    expected.set(index, line + effect);
+  };
+  if (rules?.target?.header || rules?.target?.support)
+    expected.set(0, `{range}${review.range}` + "{target_hero}".repeat(review.heroTargets));
+
+  const selfHeal = rules?.self?.heal;
+  if (selfHeal) {
+    add(selfHeal.lineIndex, SELF, `{heal}${selfHeal.amount}`);
+    markerAllowed.add(selfHeal.lineIndex);
+  }
+  const selfStress = rules?.self?.stress;
+  if (selfStress) add(selfStress.lineIndex, SELF, `{stress}${signed(selfStress.amount)}`);
+  const targetHeal = rules?.target?.heal;
+  if (targetHeal) add(targetHeal.lineIndex, TARGET, `{heal}${targetHeal.amount}`);
+  const targetStress = rules?.target?.stress;
+  if (targetStress) add(targetStress.lineIndex, TARGET, `{stress}${signed(targetStress.amount)}`);
+  const support = rules?.target?.support;
+  if (support)
+    add(
+      support.lineIndex,
+      TARGET,
+      `${HEAL_MARKER}{heal}${support.heal}{stress}${signed(support.stress)}` +
+        (support.light === undefined ? "" : `{light}${signed(support.light)}`),
+    );
+  for (const effect of rules?.statuses ?? [])
+    add(
+      effect.lineIndex,
+      effect.scope === "self" ? SELF : TARGET,
+      `${effect.amount ?? ""}{${effect.kind}}${effect.duration}t`,
+    );
+  for (const removal of rules?.removal ?? []) {
+    add(removal.lineIndex, removal.scope === "self" ? SELF : TARGET, "Remove{bleed}{blight}");
+    unmarkedRemoval.add(removal.lineIndex);
+  }
+  if (
+    card.effect_lines.length !== expected.size ||
+    card.effect_lines.some((line, index) => {
+      const actual = compactEffect(lineSignature(line));
+      const wanted = expected.get(index);
+      if (actual === wanted) return false;
+      if (markerAllowed.has(index) && wanted?.replace("{heal}", `${HEAL_MARKER}{heal}`) === actual)
+        return false;
+      return !unmarkedRemoval.has(index) || actual !== "Remove{bleed}{blight}";
+    })
+  )
+    throw new Error(card.id + " 治疗减压效果行与已核注解不符（R-048）");
+}
 
 function hasRangeSelf(card: NormalizedHeroSkillCard): boolean {
   const isSelf = (line: NormalizedHeroSkillCard["stats_line"]) =>
@@ -28,6 +90,9 @@ function attachHealSupport(
   card: NormalizedHeroSkillCard,
   review: ReviewedHeal,
 ): NormalizedHeroSkillCard {
+  const projection = ABOMINATION_PROJECTIONS.find(({ id }) => id === card.id);
+  if (projection && (projection.name !== card.name || projection.level !== card.level))
+    throw new Error(card.id + " 憎恶形态注解身份不符（R-212）");
   const labels = new Map(card.printed_labels.map(({ label, value }) => [label, value]));
   const number = (label: string) =>
     card.unlabeled_numbers.find(
@@ -111,8 +176,10 @@ function attachHealSupport(
   ) {
     throw new Error(card.id + " 效果词条与已核卡面不符（R-048）");
   }
+  assertHealEffectLines(card, review);
   const packed = healSupportSchema.parse({
     ...review,
+    ...(projection?.front.requiredForm ? { requiredForm: projection.front.requiredForm } : {}),
     ...(pairedSelf
       ? { selfHealStress: { heal: selfHeal!.amount, stress: selfStress!.amount } }
       : {

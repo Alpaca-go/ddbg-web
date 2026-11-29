@@ -708,13 +708,6 @@ const entries: HeroAnnotationEntries = {
   shuffle: shuffleEntries,
   ignores: ignoresEntries,
   removal: removalEntries,
-  targetCount: [
-    { id: "hero_skill:core:h09:p178", hero: 0, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:core:h09:p179", hero: 0, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:core:h09:p180", hero: 0, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:core:h09:p187", hero: 0, monster: 0, heroOrMonster: 0 },
-  ],
-  effectKind: [],
 };
 
 export const h09 = defineHeroModule({

@@ -142,6 +142,28 @@ it.each(reviewed)("$id 的公开命令只需核准规则，非法规则原子拒
   const legacy = applyCommand(fixture({ ...card, rules: legacyRules }), play);
   const migrated = applyCommand(fixture(stripped), play);
   expect(legacy.events.filter(({ type }) => type === "commandRefused")).toEqual([]);
+  if (card.hero === "ABOMINATION") {
+    for (const skill of [{ ...card, rules: legacyRules }, stripped]) {
+      const human = fixture(skill);
+      const beast = {
+        ...human,
+        battle: {
+          ...human.battle,
+          entities: human.battle.entities.map((entity) =>
+            entity.id === command.actorId ? { ...entity, form: "beast" as const } : entity,
+          ),
+        },
+      };
+      const refused = applyCommand(beast, play);
+      expect(refused.state).toBe(beast);
+      expect(refused.events).toEqual([
+        expect.objectContaining({
+          type: "commandRefused",
+          message: expect.stringContaining("形态"),
+        }),
+      ]);
+    }
+  }
   const migratedCatalog = fixture(stripped).battle.skills;
   const compare = (oldResult: typeof legacy, newResult: typeof migrated) => {
     const oldBattle = oldResult.state.battle!;

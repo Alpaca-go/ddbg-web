@@ -41,6 +41,7 @@ import {
   applyHeroSelfEffects,
   applyHeroEffectKind,
   applyHeroTargetCounts,
+  applyCompiledSupportTargetCounts,
   applyHeroTargetStress,
   applyHeroTextRules,
   applyHeroStatuses,
@@ -274,7 +275,9 @@ export function buildNormalizedCorebox(input: NormalizedCoreboxInput): Normalize
       return canonicalHeroSkillFileSchema.parse({
         ...file,
         cards: applyBuffGuard(
-          applyHealSupport(applyDirectHeroAttacks(cards.map(withHeroSkillRules))),
+          applyHealSupport(
+            applyDirectHeroAttacks(applyCompiledSupportTargetCounts(cards.map(withHeroSkillRules))),
+          ),
         ),
       });
     })(),

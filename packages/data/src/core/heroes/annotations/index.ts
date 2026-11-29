@@ -105,12 +105,16 @@ export const TARGET_STRESS = entriesOf("targetStress");
 export const REMOVAL_ENTRIES = entriesOf("removal");
 
 const directAttacks = entriesOf("directAttack");
-const directAttackIds = new Set(directAttacks.map(({ id }) => id));
+const healSupports = entriesOf("healSupport");
+const supportEntries = [...healSupports, ...entriesOf("buffGuard")];
+const compiledSupports = new Map(supportEntries.map((entry) => [entry.id, entry]));
+const compiledIds = new Set([...directAttacks.map(({ id }) => id), ...compiledSupports.keys()]);
+if (compiledIds.size !== directAttacks.length + supportEntries.length)
+  throw new Error("同一张技能卡只能登记一条迁移规则（R-048）");
 const reviewedTargets = entriesOf("targetCount");
 const reviewedEffects = entriesOf("effectKind");
 for (const { id } of [...reviewedTargets, ...reviewedEffects]) {
-  if (directAttackIds.has(id))
-    throw new Error(`${id} 直攻的目标数与主效果从 directAttack 生成（R-048）`);
+  if (compiledIds.has(id)) throw new Error(`${id} 已迁移卡的目标数与主效果由构建器生成（R-048）`);
 }
 
 /** 已迁移直攻的旧规则字段由核准条目生成，继续走原印刷校验。 */
@@ -127,6 +131,7 @@ export const TARGET_COUNT_ENTRIES = [
 export const EFFECT_KIND_ENTRIES = [
   ...reviewedEffects,
   ...directAttacks.map(({ id }) => ({ id, effect: "damage" as const })),
+  ...healSupports.flatMap(({ id, effect }) => (effect ? [{ id, effect }] : [])),
 ];
 
 /** 已复核支援效果行（当前只有 Crusader 的 Inspiring Cry I–III）。 */
@@ -219,6 +224,22 @@ export function applyHeroTargetCounts(
   cards: readonly NormalizedHeroSkillCard[],
 ): NormalizedHeroSkillCard[] {
   return applyTargetCounts(cards, TARGET_COUNT_ENTRIES);
+}
+
+/** 支援卡先完成效果框与修正注解，再生成没有独立目标栏规则的旧目标字段。 */
+export function applyCompiledSupportTargetCounts(
+  cards: readonly NormalizedHeroSkillCard[],
+): NormalizedHeroSkillCard[] {
+  const supportTargets = cards.flatMap((card) => {
+    const review = compiledSupports.get(card.id);
+    if (!review || card.rules?.target?.header || card.rules?.target?.support) return [];
+    // 旧 Self 射程注解的卡可印有一个英雄目标，规则仍由 selfRange 限制为自身。
+    const legacySelf = review.selfRange && card.rules?.self?.range;
+    return [
+      { id: card.id, hero: legacySelf ? 1 : review.heroTargets, monster: 0, heroOrMonster: 0 },
+    ];
+  });
+  return applyTargetCounts(cards, supportTargets);
 }
 export function applyHeroEffectKind(
   cards: readonly NormalizedHeroSkillCard[],

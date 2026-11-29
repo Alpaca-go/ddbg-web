@@ -44,6 +44,7 @@ export const hNN = defineHeroModule({ id: "hNN", hero: "...", entries, fixes });
   有修正的模块用同名 `fixes` 函数返回以 canonical ID 为键的表。
 - `TARGET_COUNTS` / `EFFECT_KINDS` 已拆进各英雄的 `entries.targetCount` / `entries.effectKind`。
 - 逐卡手工规则集中在所属英雄模块。已迁移直攻在 `entries.directAttack` 按 canonical ID 和技能名逐卡登记，优先在条目内写清姿态、射程和数值。构建阶段由直攻条目生成旧目录的 `targetCount` 和 `effectKind` 输入，并从已核准效果注解生成命中状态、条件伤害和自身位移。
+- 治疗与减压、增益与防护分别登记在 `entries.healSupport`、`entries.buffGuard`。构建器核对全套效果行，并生成旧目录所需的目标数和主效果。旧版 Self 目标字段及目标栏的有无按原目录生成，供存档严格回放。已迁移卡的 `targetCount`、`effectKind` 由构建器统一维护。
 
 ## 数据表与 applier 的对应
 

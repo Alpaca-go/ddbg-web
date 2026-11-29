@@ -434,17 +434,9 @@ const entries: HeroAnnotationEntries = {
   self: selfEffectEntries,
   shuffle: shuffleEntries,
   targetCount: [
-    { id: "hero_skill:core:h11:p217", hero: 0, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:core:h11:p218", hero: 0, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:core:h11:p219", hero: 0, monster: 0, heroOrMonster: 0 },
     { id: "hero_skill:core:h11:p220", hero: 0, monster: 0, heroOrMonster: 0 },
     { id: "hero_skill:core:h11:p221", hero: 0, monster: 0, heroOrMonster: 0 },
     { id: "hero_skill:core:h11:p222", hero: 0, monster: 0, heroOrMonster: 0 },
-  ],
-  effectKind: [
-    { id: "hero_skill:core:h11:p217", effect: "heal" },
-    { id: "hero_skill:core:h11:p218", effect: "heal" },
-    { id: "hero_skill:core:h11:p219", effect: "heal" },
   ],
 };
 

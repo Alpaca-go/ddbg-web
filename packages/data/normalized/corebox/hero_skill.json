@@ -108056,6 +108056,7 @@
       "aggressive"
      ],
      "selfRange": true,
+     "requiredForm": "human",
      "heroTargets": 0,
      "effect": "heal",
      "hit": {
@@ -108565,6 +108566,7 @@
       "aggressive"
      ],
      "selfRange": true,
+     "requiredForm": "human",
      "heroTargets": 0,
      "effect": "heal",
      "hit": {
@@ -109075,6 +109077,7 @@
       "aggressive"
      ],
      "selfRange": true,
+     "requiredForm": "human",
      "heroTargets": 0,
      "effect": "heal",
      "hit": {

@@ -1051,20 +1051,11 @@ const entries: HeroAnnotationEntries = {
     { id: "hero_skill:cove:h13:p259", hero: 0, monster: 1, heroOrMonster: 0 },
     { id: "hero_skill:cove:h13:p260", hero: 0, monster: 1, heroOrMonster: 0 },
     { id: "hero_skill:cove:h13:p261", hero: 0, monster: 1, heroOrMonster: 0 },
-    { id: "hero_skill:cove:h13:p262", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:cove:h13:p263", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:cove:h13:p264", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:cove:h13:p268", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:cove:h13:p269", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:cove:h13:p270", hero: 1, monster: 0, heroOrMonster: 0 },
   ],
   effectKind: [
     { id: "hero_skill:cove:h13:p259", effect: "damage" },
     { id: "hero_skill:cove:h13:p260", effect: "damage" },
     { id: "hero_skill:cove:h13:p261", effect: "damage" },
-    { id: "hero_skill:cove:h13:p262", effect: "heal" },
-    { id: "hero_skill:cove:h13:p263", effect: "heal" },
-    { id: "hero_skill:cove:h13:p264", effect: "heal" },
   ],
 };
 

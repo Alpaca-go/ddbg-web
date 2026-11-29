@@ -1522,6 +1522,7 @@ export function needsHeroSkillShuffleChoice(
   if (
     !selected.ok ||
     selected.skill.rules?.directAttack !== undefined ||
+    selected.skill.rules?.healSupport !== undefined ||
     selected.skill.rules?.buffGuard !== undefined
   )
     return false;
@@ -1547,8 +1548,9 @@ export function needsHeroSkillShufflePushDistance(
 ): readonly [number, number] | null {
   const selected = selectFace(skill, face);
   if (!selected.ok || selected.skill.rules?.directAttack !== undefined) return null;
-  const options = selected.skill.rules?.buffGuard?.selfShufflePushOptions;
-  if (options) return options;
+  const rules = selected.skill.rules;
+  if (rules?.buffGuard) return rules.buffGuard.selfShufflePushOptions ?? null;
+  if (rules?.healSupport) return null;
   for (const line of selected.skill.effect_lines) {
     const selfLine = line.some(
       (s) => s.type === "icon" && s.icon.key === "self_effects" && NAMED.has(s.icon.naming),
@@ -1835,9 +1837,10 @@ function formRequirementFromLine(line: readonly SkillSegment[]): SkillForm | nul
  */
 function formRequirementProblem(skill: HeroSkillCardView, combat: SkillCombatState): string | null {
   const direct = skill.rules?.directAttack;
-  const requiredForm = direct?.requiredForm ?? skill.requiredForm;
+  const heal = skill.rules?.healSupport;
+  const requiredForm = direct?.requiredForm ?? heal?.requiredForm ?? skill.requiredForm;
   if (requiredForm && combat.actor?.form !== requiredForm) return "技能需要对应的憎恶形态（R38）";
-  if (direct) return null;
+  if (direct || heal) return null;
   const required: SkillForm[] = [];
   for (const line of skill.effect_lines) {
     const form = formRequirementFromLine(line);

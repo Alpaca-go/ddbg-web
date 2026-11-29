@@ -898,14 +898,6 @@ const entries: HeroAnnotationEntries = {
     { id: "hero_skill:musketeer:h18:p364", hero: 0, monster: 1, heroOrMonster: 0 },
     { id: "hero_skill:musketeer:h18:p365", hero: 0, monster: 1, heroOrMonster: 0 },
     { id: "hero_skill:musketeer:h18:p366", hero: 0, monster: 1, heroOrMonster: 0 },
-    { id: "hero_skill:musketeer:h18:p373", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:musketeer:h18:p374", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:musketeer:h18:p375", hero: 1, monster: 0, heroOrMonster: 0 },
-  ],
-  effectKind: [
-    { id: "hero_skill:musketeer:h18:p373", effect: "heal" },
-    { id: "hero_skill:musketeer:h18:p374", effect: "heal" },
-    { id: "hero_skill:musketeer:h18:p375", effect: "heal" },
   ],
 };
 

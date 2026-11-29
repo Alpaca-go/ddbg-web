@@ -35,6 +35,7 @@ export type HealSupportEntry = Omit<
   | "selfHeal"
   | "selfStress"
   | "selfHealStress"
+  | "requiredForm"
   | "combinedHealMarker"
   | "targetHeal"
   | "targetStress"

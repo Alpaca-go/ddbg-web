@@ -501,19 +501,6 @@ const entries: HeroAnnotationEntries = {
   damage: damageEntries,
   self: selfEffectEntries,
   shuffle: shuffleEntries,
-  targetCount: [
-    { id: "hero_skill:core:h01:p010", hero: 0, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:core:h01:p011", hero: 0, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:core:h01:p012", hero: 0, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:core:h01:p013", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:core:h01:p014", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:core:h01:p015", hero: 1, monster: 0, heroOrMonster: 0 },
-  ],
-  effectKind: [
-    { id: "hero_skill:core:h01:p013", effect: "heal" },
-    { id: "hero_skill:core:h01:p014", effect: "heal" },
-    { id: "hero_skill:core:h01:p015", effect: "heal" },
-  ],
 };
 
 export const h01 = defineHeroModule({

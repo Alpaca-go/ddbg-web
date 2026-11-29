@@ -962,20 +962,9 @@ const entries: HeroAnnotationEntries = {
   status: statusEntries,
   shuffle: shuffleEntries,
   targetCount: [
-    { id: "hero_skill:warrens:h15:p301", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:warrens:h15:p302", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:warrens:h15:p303", hero: 1, monster: 0, heroOrMonster: 0 },
     { id: "hero_skill:warrens:h15:p304", hero: 0, monster: 2, heroOrMonster: 0 },
     { id: "hero_skill:warrens:h15:p305", hero: 0, monster: 2, heroOrMonster: 0 },
     { id: "hero_skill:warrens:h15:p306", hero: 0, monster: 2, heroOrMonster: 0 },
-    { id: "hero_skill:warrens:h15:p307", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:warrens:h15:p308", hero: 1, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:warrens:h15:p309", hero: 1, monster: 0, heroOrMonster: 0 },
-  ],
-  effectKind: [
-    { id: "hero_skill:warrens:h15:p307", effect: "heal" },
-    { id: "hero_skill:warrens:h15:p308", effect: "heal" },
-    { id: "hero_skill:warrens:h15:p309", effect: "heal" },
   ],
 };
 

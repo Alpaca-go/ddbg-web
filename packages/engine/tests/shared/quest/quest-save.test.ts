@@ -104,6 +104,25 @@ it("效果词条迁移前的存档按当前规则恢复，其他快照字段仍�
   );
 });
 
+it("第 5 组首版目录补回 Absolution 的人形限制，只接受其余字段一致的旧存档", () => {
+  const command = { type: "rollDungeonProvisions" } as const;
+  const current = applyCommand(initial(), command).state;
+  const old = JSON.parse(
+    JSON.stringify(createQuestSave(start, [command], current, coreQuestSources)),
+  );
+  const skills = old.snapshot.dungeon.battleCatalog.skills as {
+    rules?: { healSupport?: { requiredForm?: string; heroTargets: number } };
+  }[];
+  const absolution = skills.flatMap(({ rules }) =>
+    rules?.healSupport?.requiredForm === "human" ? [rules.healSupport] : [],
+  );
+  expect(absolution).toHaveLength(3);
+  for (const heal of absolution) delete heal.requiredForm;
+  expect(roundTrip(old).game).toEqual(current);
+  absolution[0]!.heroTargets += 1;
+  expect(() => roundTrip(old)).toThrow(/不一致/);
+});
+
 it.each([
   ["十字军前序直攻", ["hero_skill:core:h01:p001", "hero_skill:core:h01:p004"], 3],
   ["第 2 组直攻", ["hero_skill:core:h05:p088"], 3],
