@@ -1,5 +1,5 @@
 import { HERO_PRINT_SOURCES } from "./print-sources";
-import { hasPrintIconMeaning, printIcon } from "../../../shared/print-icons";
+import { hasPrintIconMeaning } from "../../../shared/print-icons";
 import { fillStatusPrint } from "./status-print";
 import { parseAnnotatedHeroSkillCard } from "../../../shared/schema";
 import type { NormalizedHeroSkillCard, Segment } from "../../../shared/schema";
@@ -35,38 +35,6 @@ function iconFromCard(card: NormalizedHeroSkillCard, key: string): IconSegment {
   return hit;
 }
 
-/** 在 effect_lines 与 stats_line 里找指定 iconId 的印刷段。 */
-function segmentOnCard(card: NormalizedHeroSkillCard, iconId: string): IconSegment {
-  for (const line of [...card.effect_lines, ...(card.stats_line ? [card.stats_line] : [])]) {
-    for (const segment of line) {
-      if (segment.type === "icon" && segment.icon.iconId === iconId) return segment;
-    }
-  }
-  throw new Error(`${card.id} 缺少印刷段 iconId=${iconId}（R-048）`);
-}
-
-/** 在 stats_line、effect_lines、front_icons 里找指定 iconId 的印刷段（搜索面最广）。 */
-function segmentOnCardAll(card: NormalizedHeroSkillCard, iconId: string): IconSegment {
-  const pools = [
-    ...(card.stats_line ?? []),
-    ...card.effect_lines.flat(),
-    ...card.front_icons.map((icon) => ({ type: "icon" as const, icon })),
-  ];
-  for (const segment of pools) {
-    if (segment.type === "icon" && segment.icon.iconId === iconId) return segment;
-  }
-  throw new Error(`${card.id} 缺少印刷段 iconId=${iconId}（R-048）`);
-}
-
-/** 只在 effect_lines 里找指定 iconId 的印刷段。 */
-function segmentOnCardInEffects(card: NormalizedHeroSkillCard, iconId: string): IconSegment {
-  for (const line of card.effect_lines) {
-    for (const segment of line) {
-      if (segment.type === "icon" && segment.icon.iconId === iconId) return segment;
-    }
-  }
-  throw new Error(`${card.id} 缺少印刷段 iconId=${iconId}（R-048）`);
-}
 /** 统一的逐卡元数据断言：英雄 / 卡名 / 等级 / 单页 / 页码 / 验证状态。 */
 function assertCardMeta(
   card: NormalizedHeroSkillCard,
@@ -97,34 +65,19 @@ function correctionIcon(
     const segment = line?.[ref.segment];
     if (
       segment?.type !== "icon" ||
-      ("expectKey" in ref
-        ? segment.icon.key !== ref.expectKey ||
-          (ref.variantRank === undefined
-            ? !["confirmed", "confirmed_rulebook"].includes(segment.icon.naming) ||
-              !hasPrintIconMeaning(segment.icon.iconId, ref.expectKey)
-            : segment.icon.iconId !== printIcon(ref.expectKey, ref.variantRank))
-        : segment.icon.iconId !== ref.iconId)
+      segment.icon.key !== ref.expectKey ||
+      !["confirmed", "confirmed_rulebook"].includes(segment.icon.naming) ||
+      !hasPrintIconMeaning(segment.icon.iconId, ref.expectKey)
     )
-      throw new Error(
-        card.id +
-          " 印刷行图标漂移：" +
-          ("expectKey" in ref ? ref.expectKey : ref.iconId) +
-          "（R-048）",
-      );
+      throw new Error(`${card.id} 印刷行图标漂移：${ref.expectKey}（R-048）`);
     icon = segment;
   } else if ("sourceIcon" in ref) {
     const source = HERO_PRINT_SOURCES[ref.sourceIcon];
     const matches = pool.filter((candidate) => candidate.id === source.sourceCardId);
     if (matches.length !== 1) throw new Error(source.sourceCardId + " 图标来源必须唯一（R-048）");
     icon = correctionIcon({ ...source, expectKey: ref.sourceIcon }, matches[0]!, pool);
-  } else if ("icon" in ref) {
-    icon = iconFromCard(card, ref.icon);
-  } else if (ref.from === "effects") {
-    icon = segmentOnCardInEffects(card, ref.iconId);
-  } else if (ref.from === "lines") {
-    icon = segmentOnCard(card, ref.iconId);
   } else {
-    icon = segmentOnCardAll(card, ref.iconId);
+    icon = iconFromCard(card, ref.icon);
   }
   return ref.relabelAs === undefined ? icon : cloneKey(icon, ref.relabelAs);
 }
@@ -145,7 +98,7 @@ function correctNumbers(
   });
   const removals = correction.remove?.map(({ inside, ...match }) => ({
     ...match,
-    insideId: inside ? resolve(inside).icon.iconId : match.insideId,
+    insideId: inside ? resolve(inside).icon.iconId : inside,
   }));
   const kept = numbers.filter((number) => {
     const { anchor } = number;

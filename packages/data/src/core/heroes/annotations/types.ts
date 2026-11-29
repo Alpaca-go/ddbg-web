@@ -250,22 +250,10 @@ export type CorrectionIcon =
       readonly line: number | "stats";
       readonly segment: number;
       readonly expectKey: string;
-      readonly variantRank?: number;
       readonly relabelAs?: string;
     }
   | { readonly icon: string; readonly relabelAs?: string }
-  | { readonly sourceIcon: keyof typeof HERO_PRINT_SOURCES; readonly relabelAs?: string }
-  | {
-      readonly iconId: string;
-      readonly from?: "lines" | "effects";
-      readonly relabelAs?: string;
-    }
-  | {
-      readonly line: number | "stats";
-      readonly segment: number;
-      readonly iconId: string;
-      readonly relabelAs?: string;
-    };
+  | { readonly sourceIcon: keyof typeof HERO_PRINT_SOURCES; readonly relabelAs?: string };
 
 type CorrectionLine = readonly (string | CorrectionIcon)[];
 
@@ -281,8 +269,7 @@ type NumberMatch = {
   readonly numeric?: number;
   readonly beside?: true;
   readonly leftKeys?: readonly string[];
-  readonly insideId?: string | null;
-  readonly inside?: CorrectionIcon;
+  readonly inside?: CorrectionIcon | null;
 };
 
 export type NumberCorrection = {

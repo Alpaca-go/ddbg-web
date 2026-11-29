@@ -195,11 +195,14 @@ export function buildHeroStats(
         throw new Error("条件防御抗性 / 空免疫完整框漂移（R-048）");
       const { iconId } = frameIcons[0]!;
       const icon = lookup.resolve(iconId);
+      const confirmed =
+        icon.key === defenceKey &&
+        (icon.naming === "confirmed" || icon.naming === "confirmed_rulebook");
       const matches =
-        defence?.iconId === undefined
-          ? icon.key === defenceKey &&
-            (icon.naming === "confirmed" || icon.naming === "confirmed_rulebook")
-          : iconId === defence.iconId;
+        defence?.iconPosition === undefined
+          ? confirmed
+          : frameIcons[0] === face.icons[defence.iconPosition] &&
+            (icon.naming === "unverified" || confirmed);
       if (!matches || lines[start + 1] !== `{icon:${iconId}}`)
         throw new Error("已复核 Buff 抗性 / 免疫框漂移（R-048）");
     }

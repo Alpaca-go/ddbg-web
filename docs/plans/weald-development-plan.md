@@ -9,6 +9,9 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 
 ## 当前进度与下一步
 
+- **2026-11-30 Heroes 印刷引用迁移。** 剩余 36 处逐卡图标重解释、16 条共享来源及 R-089 赏金猎人限定减益已按卡和段位核对。历史限定批准的核心属性抗性和免疫使用本卡面的图标位置，Weald 与 Warrens 的已确认属性抗性用栏位和语义核对。保留 R-048 的来源和发布状态，无新增待裁定项。下一步处理免疫栏标题装饰与特殊技能原始印刷签名的兼容整理。 [技术清单](../reviews/heroes-icon-review-checklist.md)
+  英雄数据与引擎定向 741 项通过，核心盒／Weald 发布目录重建逐字节一致，typecheck、build、改动范围 ESLint 与格式检查通过。本轮未重跑全仓 Vitest。
+
 - **2026-11-29 Heroes 位置核准接入。** Corebox、Cove、Warrens、Weald、Musketeer 的属性构建器接入卡面限定的 `attributeIcons`。未登记的生命、闪避和速度图样可按本卡物理面的图标位置核准，继续检查印刷数值、栏位、重复位置和已有词典裁定。hNN 模块中 38 处已核准同义图样改为按行、段和语义核对，剩余 36 处重新解释图标的精确引用及共享图样来源待整理。无新增待裁定项。 [技术清单](../reviews/heroes-icon-review-checklist.md)
   英雄数据及目录重建定向 110 项通过。核心盒／Weald 发布目录逐字节一致，数据包 typecheck、改动范围 ESLint、格式检查和 build 通过。
 

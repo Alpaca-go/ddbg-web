@@ -263,13 +263,10 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "self_effects" },
         " Self ",
-        { line: 0, segment: 4, expectKey: "target_effects", variantRank: 7, relabelAs: "shuffle" },
+        { line: 0, segment: 4, expectKey: "target_effects", relabelAs: "shuffle" },
         " Pull 1",
       ],
-      [
-        "Ignores ",
-        { line: 1, segment: 2, expectKey: "target_effects", variantRank: 7, relabelAs: "guard" },
-      ],
+      ["Ignores ", { line: 1, segment: 2, expectKey: "target_effects", relabelAs: "guard" }],
       [{ sourceIcon: "target_effects" }, { sourceIcon: "shuffle" }, " Pull 1"],
     ],
   },
@@ -287,13 +284,10 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "self_effects" },
         " Self ",
-        { line: 0, segment: 4, expectKey: "target_effects", variantRank: 7, relabelAs: "shuffle" },
+        { line: 0, segment: 4, expectKey: "target_effects", relabelAs: "shuffle" },
         " Pull 1",
       ],
-      [
-        "Ignores ",
-        { line: 1, segment: 2, expectKey: "target_effects", variantRank: 7, relabelAs: "guard" },
-      ],
+      ["Ignores ", { line: 1, segment: 2, expectKey: "target_effects", relabelAs: "guard" }],
       [{ sourceIcon: "target_effects" }, { sourceIcon: "shuffle" }, " Pull 1"],
     ],
     annotations: { annotation_range: { min: 1, max: 2, source: "print_front" } },
@@ -312,13 +306,10 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "self_effects" },
         " Self ",
-        { line: 0, segment: 4, expectKey: "target_effects", variantRank: 7, relabelAs: "shuffle" },
+        { line: 0, segment: 4, expectKey: "target_effects", relabelAs: "shuffle" },
         " Pull 1",
       ],
-      [
-        "Ignores ",
-        { line: 1, segment: 2, expectKey: "target_effects", variantRank: 7, relabelAs: "guard" },
-      ],
+      ["Ignores ", { line: 1, segment: 2, expectKey: "target_effects", relabelAs: "guard" }],
       [{ sourceIcon: "target_effects" }, { sourceIcon: "shuffle" }, " Pull 1"],
     ],
     annotations: { annotation_range: { min: 1, max: 2, source: "print_front" } },

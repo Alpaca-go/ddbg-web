@@ -1,9 +1,10 @@
 import {
   assertPrintedHeroAttributes,
+  assertPrintedHeroResistance,
   reviewedHeroAttributeLookup,
   type HeroAttributeApprovalRow,
 } from "../../core/heroes/hero-attribute-print.build";
-import { printIcon, printSourceIcon } from "../../shared/print-icons";
+import { printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import type { RawFile } from "../../shared/extract/raw";
 import { levelSchema } from "../../shared/extract/common";
@@ -55,16 +56,14 @@ export const approvedWealdHeroStats = approvedWealdHeroStatsRows.map(
 );
 
 export const approvedWealdConditionDefences: Readonly<
-  Record<string, { name: string; iconId: string; kind: "stun" | "bleed" | "blight" | "debuff" }>
+  Record<string, { name: string; kind: "stun" | "bleed" | "blight" | "debuff" }>
 > = {
   "hero_stat:weald:houndmaster:p001:front": {
     name: "HOUNDMASTER",
-    iconId: printIcon("stun", 114),
     kind: "stun",
   },
   "hero_stat:weald:shieldbreaker:p001:front": {
     name: "SHIELDBREAKER",
-    iconId: printIcon("stun", 114),
     kind: "stun",
   },
 };
@@ -158,11 +157,7 @@ export function buildWealdHeroStats(
         return { ...icon, bbox: placement.bbox };
       });
     const defence = approvedWealdConditionDefences[`${attributes.rawId}:${attributes.face}`];
-    if (defence) {
-      const joined = face.lines.map((line) => line.text).join("\n");
-      if (!joined.includes(`{icon:${defence.iconId}}`))
-        throw new Error("Weald 条件防御图标漂移（R-048）");
-    }
+    if (defence) assertPrintedHeroResistance(face, lookup, defence.kind);
     const higherDefence = buildHigherHeroDefence(
       `${attributes.rawId}:${attributes.face}`,
       face,

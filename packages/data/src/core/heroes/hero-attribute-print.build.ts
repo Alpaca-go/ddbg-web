@@ -108,3 +108,29 @@ export function assertPrintedHeroAttributes(
   )
     throw new Error(`${attributes.rawId} 获批 Speed 与移动栏图标数量冲突`);
 }
+
+/** R-048：只在该面的左侧抗性栏查找已核准的抗性。 */
+export function assertPrintedHeroResistance(
+  face: RawCard["faces"]["front"],
+  lookup: IconLookup,
+  kind: string,
+): void {
+  const label = face.spans.find(({ t }) => t === "Resistances        Immunities");
+  const hamlet = face.spans.find(({ t }) => t === "Hamlet Skill:");
+  if (label && hamlet) {
+    const [left, , right, bottom] = label.bbox;
+    const split = (left + right) / 2;
+    const matches = face.icons.filter(({ iconId, bbox, decor }) => {
+      const [x, y] = [(bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2];
+      if (decor || x < left || x >= split || y <= bottom || y >= hamlet.bbox[1]) return false;
+      const { key, naming } = lookup.resolve(iconId);
+      return key === kind && (naming === "confirmed" || naming === "confirmed_rulebook");
+    });
+    if (
+      matches.length === 1 &&
+      face.lines.some(({ text }) => text.includes(`{icon:${matches[0]!.iconId}}`))
+    )
+      return;
+  }
+  throw new Error(`${face.file} p${face.page} 条件防御图标漂移（R-048）`);
+}

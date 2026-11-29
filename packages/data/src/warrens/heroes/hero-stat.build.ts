@@ -1,9 +1,10 @@
 import {
   assertPrintedHeroAttributes,
+  assertPrintedHeroResistance,
   reviewedHeroAttributeLookup,
   type HeroAttributeApprovalRow,
 } from "../../core/heroes/hero-attribute-print.build";
-import { printIcon, printSourceIcon } from "../../shared/print-icons";
+import { printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import type { RawFile } from "../../shared/extract/raw";
 import { levelSchema } from "../../shared/extract/common";
@@ -55,11 +56,10 @@ export const approvedWarrensHeroStats = approvedWarrensHeroStatsRows.map(
 );
 
 export const approvedWarrensConditionDefences: Readonly<
-  Record<string, { name: string; iconId: string; kind: "stun" | "bleed" | "blight" | "debuff" }>
+  Record<string, { name: string; kind: "stun" | "bleed" | "blight" | "debuff" }>
 > = {
   "hero_stat:warrens:leper:p001:front": {
     name: "LEPER",
-    iconId: printIcon("stun", 114),
     kind: "stun",
   },
 };
@@ -158,11 +158,7 @@ export function buildWarrensHeroStats(
       lookup,
     );
     const defence = approvedWarrensConditionDefences[`${attributes.rawId}:${attributes.face}`];
-    if (defence && !higherDefence) {
-      const joined = face.lines.map((line) => line.text).join("\n");
-      if (!joined.includes(`{icon:${defence.iconId}}`))
-        throw new Error("Warrens 条件防御图标漂移（R-048）");
-    }
+    if (defence && !higherDefence) assertPrintedHeroResistance(face, lookup, defence.kind);
     const rules = {
       ...(defence && !higherDefence
         ? {

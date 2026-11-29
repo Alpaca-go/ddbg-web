@@ -220,7 +220,7 @@ const fixes: readonly SkillCorrection[] = [
     expectedLabels: [{ label: "Acc", raw: "Acc 11", value: 11 }],
     effects: [
       [
-        { line: 0, segment: 0, expectKey: "heal", variantRank: 25, relabelAs: "target_effects" },
+        { line: 0, segment: 0, expectKey: "heal", relabelAs: "target_effects" },
         " ",
         { icon: "mark" },
         " {duration0}t, ",
@@ -251,7 +251,7 @@ const fixes: readonly SkillCorrection[] = [
     expectedLabels: [{ label: "Acc", raw: "Acc 12", value: 12 }],
     effects: [
       [
-        { line: 0, segment: 0, expectKey: "heal", variantRank: 25, relabelAs: "target_effects" },
+        { line: 0, segment: 0, expectKey: "heal", relabelAs: "target_effects" },
         " ",
         { icon: "mark" },
         " {duration0}t, ",
@@ -299,7 +299,7 @@ const fixes: readonly SkillCorrection[] = [
         { text: "1", numeric: 1, left: { sourceIcon: "range" } },
       ],
       remove: [
-        { leftKeys: ["range", "stress"], insideId: null },
+        { leftKeys: ["range", "stress"], inside: null },
         { inside: { line: 1, segment: 2, expectKey: "buff" } },
       ],
     },
@@ -337,7 +337,7 @@ const fixes: readonly SkillCorrection[] = [
         { text: "1", numeric: 1, left: { sourceIcon: "range" } },
       ],
       remove: [
-        { leftKeys: ["range", "stress"], insideId: null },
+        { leftKeys: ["range", "stress"], inside: null },
         { inside: { line: 1, segment: 2, expectKey: "buff" } },
       ],
     },
@@ -375,7 +375,7 @@ const fixes: readonly SkillCorrection[] = [
         { text: "1", numeric: 1, left: { sourceIcon: "range" } },
       ],
       remove: [
-        { leftKeys: ["range", "stress"], insideId: null },
+        { leftKeys: ["range", "stress"], inside: null },
         { inside: { line: 1, segment: 2, expectKey: "buff" } },
       ],
     },

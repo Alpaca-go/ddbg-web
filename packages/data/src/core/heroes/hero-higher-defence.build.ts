@@ -33,20 +33,22 @@ export function buildHigherHeroDefence(
     )
     .sort((a, b) => a.bbox[0] - b.bbox[0]);
   for (const side of ["resistances", "immunities"] as const) {
-    const actual = icons
-      .filter((i) => (i.bbox[0] + i.bbox[2]) / 2 < split === (side === "resistances"))
-      .map((i) => i.iconId);
+    const actual = icons.filter(
+      (i) => (i.bbox[0] + i.bbox[2]) / 2 < split === (side === "resistances"),
+    );
     const expected = row[side];
     const matches =
       actual.length === expected.length &&
       expected.every((entry, index) => {
-        const iconId = actual[index]!;
-        if (typeof entry !== "string") return iconId === entry[0];
-        const { key, naming } = lookup.resolve(iconId);
-        return (
-          key === (entry === "shuffle" ? "shuffle_resist" : entry) &&
-          (naming === "confirmed" || naming === "confirmed_rulebook")
-        );
+        const placement = actual[index]!;
+        const { key, naming } = lookup.resolve(placement.iconId);
+        const kind = typeof entry === "string" ? entry : entry[1];
+        const expectedKey = kind === "shuffle" ? "shuffle_resist" : kind;
+        if (typeof entry !== "string") {
+          if (placement !== face.icons[entry[0]]) return false;
+          if (naming === "unverified") return true;
+        }
+        return key === expectedKey && (naming === "confirmed" || naming === "confirmed_rulebook");
       });
     if (!matches) throw new Error("高等级防御图标/左右栏漂移（R-081）");
   }

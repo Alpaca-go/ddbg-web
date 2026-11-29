@@ -106,30 +106,27 @@ it("英雄语义核对接受新射程，饰品精确印刷核对保留旧流血�
   )!;
   const segment = { type: "icon", icon: lookup.resolve(fixture.rangeId) } as const;
   const card = { ...bellow, stats_line: [segment], effect_lines: [] };
-  const apply = (variantRank?: number) =>
-    defineHeroModule({
-      id: "h12",
-      hero: "MAN-AT-ARMS",
-      entries: {},
-      fixes: [
-        {
-          id: card.id,
-          name: card.name,
-          page: card.pages[0]!,
-          level: 1,
-          expectedEffects: [],
-          expectedStats: "{range}",
-          stats: [
-            {
-              line: "stats",
-              segment: 0,
-              expectKey: "range",
-              ...(variantRank === undefined ? {} : { variantRank }),
-            },
-          ],
-        },
-      ],
-    }).apply;
-  expect(apply()([card])[0]?.stats_line).toEqual([segment]);
-  expect(() => apply(2)([card])).toThrow(/印刷行图标漂移/);
+  const apply = defineHeroModule({
+    id: "h12",
+    hero: "MAN-AT-ARMS",
+    entries: {},
+    fixes: [
+      {
+        id: card.id,
+        name: card.name,
+        page: card.pages[0]!,
+        level: 1,
+        expectedEffects: [],
+        expectedStats: "{range}",
+        stats: [
+          {
+            line: "stats",
+            segment: 0,
+            expectKey: "range",
+          },
+        ],
+      },
+    ],
+  }).apply;
+  expect(apply([card])[0]?.stats_line).toEqual([segment]);
 });

@@ -1,4 +1,4 @@
-import { printIcon } from "../../../shared/print-icons";
+import { hasPrintIconMeaning } from "../../../shared/print-icons";
 import { parseAnnotatedHeroSkillCard } from "../../../shared/schema";
 import type { NormalizedHeroSkillCard, Segment } from "../../../shared/schema";
 import type { BountyStatusRow } from "./types";
@@ -93,12 +93,16 @@ export function applyBountyStatuses(
       })
     )
       throw new Error(`赏金猎人卡名/等级/页码/统计/完整效果行漂移（R-089）：${card.id}`);
-    const target = card.effect_lines[0]!;
-    const indexes = target.flatMap((s, i) =>
-      s.type === "icon" && s.icon.iconId === printIcon("buff", 329) ? [i] : [],
+    const [debuff, duplicate] = row.effects.filter(
+      ({ kind, scope }) => kind === "debuff" && scope === "target",
     );
+    const glyph = debuff && card.effect_lines[debuff.lineIndex]?.[debuff.segmentIndex];
     if (
-      indexes.length !== 1 ||
+      !debuff ||
+      duplicate ||
+      glyph?.type !== "icon" ||
+      (!hasPrintIconMeaning(glyph.icon.iconId, "buff") &&
+        !hasPrintIconMeaning(glyph.icon.iconId, "debuff")) ||
       card.effect_lines.some((line) =>
         line.some(
           (s) => s.type === "icon" && !["confirmed", "confirmed_rulebook"].includes(s.icon.naming),
@@ -107,10 +111,10 @@ export function applyBountyStatuses(
     )
       throw new Error("限定减益图标缺失/重复或同行未确认（R-089）");
     const effect_lines = card.effect_lines.map((line, i) =>
-      i !== 0
+      i !== debuff.lineIndex
         ? line
         : line.map((s, j) =>
-            j === indexes[0] && s.type === "icon"
+            j === debuff.segmentIndex && s.type === "icon"
               ? {
                   ...s,
                   icon: {
