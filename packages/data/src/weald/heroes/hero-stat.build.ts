@@ -1,4 +1,8 @@
-import { assertPrintedHeroAttributes } from "../../core/heroes/hero-attribute-print.build";
+import {
+  assertPrintedHeroAttributes,
+  reviewedHeroAttributeLookup,
+  type HeroAttributeApprovalRow,
+} from "../../core/heroes/hero-attribute-print.build";
 import { printIcon, printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import type { RawFile } from "../../shared/extract/raw";
@@ -35,15 +39,19 @@ const wealdAttributesSchema = z.strictObject({
 });
 
 /** R-106：Weald 六面 STAT（Weald 包 p1–4；几何自 TDH p32–35，见 Q-106）。 */
-export const approvedWealdHeroStats = [
+const approvedWealdHeroStatsRows: readonly HeroAttributeApprovalRow[] = [
   ["hero_stat:weald:houndmaster:p001", "front", "HOUNDMASTER", 1, 11, 1, 2],
   ["hero_stat:weald:houndmaster:p001", "back", "HOUNDMASTER", 2, 15, 2, 2],
   ["hero_stat:weald:houndmaster:p002", "front", "HOUNDMASTER", 3, 19, 3, 2],
   ["hero_stat:weald:shieldbreaker:p001", "front", "SHIELDBREAKER", 1, 11, 1, 2],
   ["hero_stat:weald:shieldbreaker:p001", "back", "SHIELDBREAKER", 2, 15, 2, 2],
   ["hero_stat:weald:shieldbreaker:p002", "front", "SHIELDBREAKER", 3, 19, 3, 3],
-].map(([rawId, face, name, level, life, dodge, speed]) =>
-  wealdAttributesSchema.parse({ rawId, face, name, level, life, dodge, speed }),
+];
+export const approvedWealdHeroStats = approvedWealdHeroStatsRows.map(
+  ([rawId, face, name, level, life, dodge, speed, attributeIcons]) => ({
+    ...wealdAttributesSchema.parse({ rawId, face, name, level, life, dodge, speed }),
+    ...(attributeIcons === undefined ? {} : { attributeIcons }),
+  }),
 );
 
 export const approvedWealdConditionDefences: Readonly<
@@ -110,11 +118,11 @@ export type WealdHeroStatCard = z.infer<typeof wealdHeroStatCardSchema>;
 export function buildWealdHeroStats(
   raw: RawFile,
   dictionary: IconDictionary,
-  approved = approvedWealdHeroStats,
+  approved: readonly (typeof approvedWealdHeroStats)[number][] = approvedWealdHeroStats,
 ): WealdHeroStatCard[] {
   if (raw.category !== "hero_stat") throw new Error("Weald 英雄属性来源类别错误");
-  const lookup = createIconLookup(dictionary);
-  const cards = approved.map((entry) => {
+  const dictionaryLookup = createIconLookup(dictionary);
+  const cards = approved.map(({ attributeIcons, ...entry }) => {
     const attributes = wealdAttributesSchema.parse(entry);
     const sources = raw.cards.filter((card) => card.id === attributes.rawId);
     if (sources.length !== 1)
@@ -130,6 +138,7 @@ export function buildWealdHeroStats(
       !face.spans.some((span) => span.t === ["I", "II", "III"][attributes.level - 1])
     )
       throw new Error(`Weald 获批属性来源身份漂移：${attributes.rawId}:${attributes.face}`);
+    const lookup = reviewedHeroAttributeLookup(face, dictionaryLookup, attributeIcons);
     assertPrintedHeroAttributes(face, lookup, attributes);
     const hamletLine = face.lines.findIndex((line) => line.text.startsWith("Hamlet Skill:"));
     const attributeLines = hamletLine < 0 ? face.lines : face.lines.slice(0, hamletLine);

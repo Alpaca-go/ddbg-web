@@ -1,4 +1,8 @@
-import { assertPrintedHeroAttributes } from "./hero-attribute-print.build";
+import {
+  assertPrintedHeroAttributes,
+  reviewedHeroAttributeLookup,
+  type HeroAttributeApprovalRow,
+} from "./hero-attribute-print.build";
 import { printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import type { RawFile } from "../../shared/extract/raw";
@@ -32,12 +36,16 @@ const musketeerAttributesSchema = z.strictObject({
 });
 
 /** R-107：Musketeer 三面 STAT（MG_DD_08 包 p1–2；见 Q-107）。 */
-export const approvedMusketeerHeroStats = [
+const approvedMusketeerHeroStatsRows: readonly HeroAttributeApprovalRow[] = [
   ["hero_stat:musketeer:musketeer:p001", "front", "MUSKETEER", 1, 14, 0, 1],
   ["hero_stat:musketeer:musketeer:p001", "back", "MUSKETEER", 2, 19, 1, 1],
   ["hero_stat:musketeer:musketeer:p002", "front", "MUSKETEER", 3, 24, 2, 2],
-].map(([rawId, face, name, level, life, dodge, speed]) =>
-  musketeerAttributesSchema.parse({ rawId, face, name, level, life, dodge, speed }),
+];
+export const approvedMusketeerHeroStats = approvedMusketeerHeroStatsRows.map(
+  ([rawId, face, name, level, life, dodge, speed, attributeIcons]) => ({
+    ...musketeerAttributesSchema.parse({ rawId, face, name, level, life, dodge, speed }),
+    ...(attributeIcons === undefined ? {} : { attributeIcons }),
+  }),
 );
 
 /** Musketeer 英雄属性的规则语义（与技能 rules 同一命名空间）。 */
@@ -70,11 +78,11 @@ export type MusketeerHeroStatCard = z.infer<typeof musketeerHeroStatCardSchema>;
 export function buildMusketeerHeroStats(
   raw: RawFile,
   dictionary: IconDictionary,
-  approved = approvedMusketeerHeroStats,
+  approved: readonly (typeof approvedMusketeerHeroStats)[number][] = approvedMusketeerHeroStats,
 ): MusketeerHeroStatCard[] {
   if (raw.category !== "hero_stat") throw new Error("Musketeer 英雄属性来源类别错误");
-  const lookup = createIconLookup(dictionary);
-  const cards = approved.map((entry) => {
+  const dictionaryLookup = createIconLookup(dictionary);
+  const cards = approved.map(({ attributeIcons, ...entry }) => {
     const attributes = musketeerAttributesSchema.parse(entry);
     const sources = raw.cards.filter((card) => card.id === attributes.rawId);
     if (sources.length !== 1)
@@ -90,6 +98,7 @@ export function buildMusketeerHeroStats(
       !face.spans.some((span) => span.t === ["I", "II", "III"][attributes.level - 1])
     )
       throw new Error(`Musketeer 获批属性来源身份漂移：${attributes.rawId}:${attributes.face}`);
+    const lookup = reviewedHeroAttributeLookup(face, dictionaryLookup, attributeIcons);
     assertPrintedHeroAttributes(face, lookup, attributes);
     const hamletLine = face.lines.findIndex((line) => line.text.startsWith("Hamlet Skill:"));
     const attributeLines = hamletLine < 0 ? face.lines : face.lines.slice(0, hamletLine);

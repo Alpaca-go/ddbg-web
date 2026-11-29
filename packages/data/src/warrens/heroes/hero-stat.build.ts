@@ -1,4 +1,8 @@
-import { assertPrintedHeroAttributes } from "../../core/heroes/hero-attribute-print.build";
+import {
+  assertPrintedHeroAttributes,
+  reviewedHeroAttributeLookup,
+  type HeroAttributeApprovalRow,
+} from "../../core/heroes/hero-attribute-print.build";
 import { printIcon, printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import type { RawFile } from "../../shared/extract/raw";
@@ -35,15 +39,19 @@ const warrensAttributesSchema = z.strictObject({
 });
 
 /** R-104 + Q-104（2026-11-08）：Warrens 三张 STAT；Antiquarian III 免疫 = 位移 + 疾病。 */
-export const approvedWarrensHeroStats = [
+const approvedWarrensHeroStatsRows: readonly HeroAttributeApprovalRow[] = [
   ["hero_stat:warrens:leper:p001", "front", "LEPER", 1, 18, 0, 1],
   ["hero_stat:warrens:leper:p001", "back", "LEPER", 2, 25, 1, 1],
   ["hero_stat:warrens:leper:p002", "front", "LEPER", 3, 33, 2, 1],
   ["hero_stat:warrens:antiquarian:p001", "front", "ANTIQUARIAN", 1, 9, 1, 2],
   ["hero_stat:warrens:antiquarian:p001", "back", "ANTIQUARIAN", 2, 12, 2, 2],
   ["hero_stat:warrens:antiquarian:p002", "front", "ANTIQUARIAN", 3, 15, 3, 2],
-].map(([rawId, face, name, level, life, dodge, speed]) =>
-  warrensAttributesSchema.parse({ rawId, face, name, level, life, dodge, speed }),
+];
+export const approvedWarrensHeroStats = approvedWarrensHeroStatsRows.map(
+  ([rawId, face, name, level, life, dodge, speed, attributeIcons]) => ({
+    ...warrensAttributesSchema.parse({ rawId, face, name, level, life, dodge, speed }),
+    ...(attributeIcons === undefined ? {} : { attributeIcons }),
+  }),
 );
 
 export const approvedWarrensConditionDefences: Readonly<
@@ -105,11 +113,11 @@ export type WarrensHeroStatCard = z.infer<typeof warrensHeroStatCardSchema>;
 export function buildWarrensHeroStats(
   raw: RawFile,
   dictionary: IconDictionary,
-  approved = approvedWarrensHeroStats,
+  approved: readonly (typeof approvedWarrensHeroStats)[number][] = approvedWarrensHeroStats,
 ): WarrensHeroStatCard[] {
   if (raw.category !== "hero_stat") throw new Error("Warrens 英雄属性来源类别错误");
-  const lookup = createIconLookup(dictionary);
-  const cards = approved.map((entry) => {
+  const dictionaryLookup = createIconLookup(dictionary);
+  const cards = approved.map(({ attributeIcons, ...entry }) => {
     const attributes = warrensAttributesSchema.parse(entry);
     const sources = raw.cards.filter((card) => card.id === attributes.rawId);
     if (sources.length !== 1)
@@ -125,6 +133,7 @@ export function buildWarrensHeroStats(
       !face.spans.some((span) => span.t === ["I", "II", "III"][attributes.level - 1])
     )
       throw new Error(`Warrens 获批属性来源身份漂移：${attributes.rawId}:${attributes.face}`);
+    const lookup = reviewedHeroAttributeLookup(face, dictionaryLookup, attributeIcons);
     assertPrintedHeroAttributes(face, lookup, attributes);
     const hamletLine = face.lines.findIndex((line) => line.text.startsWith("Hamlet Skill:"));
     const attributeLines = hamletLine < 0 ? face.lines : face.lines.slice(0, hamletLine);

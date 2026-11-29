@@ -563,7 +563,7 @@ const fixes: readonly SkillCorrection[] = [
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
       " 1 ",
-      { line: "stats", segment: 2, expectKey: "target_hero", variantRank: 3 },
+      { line: "stats", segment: 2, expectKey: "target_hero" },
       " Crit 0 ",
       {
         sourceIcon: "damage_or_heal_combined_marker",
@@ -602,7 +602,7 @@ const fixes: readonly SkillCorrection[] = [
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
       " 1 ",
-      { line: "stats", segment: 2, expectKey: "target_hero", variantRank: 3 },
+      { line: "stats", segment: 2, expectKey: "target_hero" },
       " Crit 0 ",
       {
         sourceIcon: "damage_or_heal_combined_marker",
@@ -641,7 +641,7 @@ const fixes: readonly SkillCorrection[] = [
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
       " 1 ",
-      { line: "stats", segment: 2, expectKey: "target_hero", variantRank: 3 },
+      { line: "stats", segment: 2, expectKey: "target_hero" },
       " Crit 1 ",
       {
         sourceIcon: "damage_or_heal_combined_marker",

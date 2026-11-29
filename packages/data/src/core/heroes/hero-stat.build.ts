@@ -1,4 +1,7 @@
-import { assertPrintedHeroAttributes } from "./hero-attribute-print.build";
+import {
+  assertPrintedHeroAttributes,
+  reviewedHeroAttributeLookup,
+} from "./hero-attribute-print.build";
 import { z } from "zod";
 import type { RawFile } from "../../shared/extract/raw";
 import { normalizedIconSchema, verificationSchema } from "../../shared/schema";
@@ -67,9 +70,7 @@ export const normalizedHeroStatCardSchema = coreHeroStatAttributesSchema
       if (
         !reviewed ||
         card.approval !== laterHeroApprovals[reviewed.name] ||
-        (Object.keys(reviewed) as (keyof typeof reviewed)[]).some(
-          (key) => card[key] !== reviewed[key],
-        )
+        coreHeroStatAttributesSchema.keyof().options.some((key) => card[key] !== reviewed[key])
       )
         ctx.addIssue({ code: "custom", message: "英雄属性超出三面限定审批（R-088/R-094/R-095）" });
     }
@@ -128,11 +129,11 @@ const coreHeroStatFileSchema = z
 export function buildHeroStats(
   raw: RawFile,
   dictionary: IconDictionary,
-  approved = approvedHeroStats,
+  approved: readonly (typeof approvedHeroStats)[number][] = approvedHeroStats,
 ): z.infer<typeof coreHeroStatFileSchema> {
   if (raw.category !== "hero_stat" || raw.kind !== "card") throw new Error("英雄属性来源类别错误");
-  const lookup = createIconLookup(dictionary);
-  const cards = approved.map((entry) => {
+  const dictionaryLookup = createIconLookup(dictionary);
+  const cards = approved.map(({ attributeIcons, ...entry }) => {
     const attributes = coreHeroStatAttributesSchema.parse(entry);
     const sources = raw.cards.filter((card) => card.id === attributes.rawId);
     if (sources.length !== 1) throw new Error("获批英雄 raw id 必须唯一存在");
@@ -150,6 +151,7 @@ export function buildHeroStats(
       !face.spans.some((span) => span.t === ["I", "II", "III"][attributes.level - 1])
     )
       throw new Error("获批英雄属性来源身份漂移 / 卡背不可入库");
+    const lookup = reviewedHeroAttributeLookup(face, dictionaryLookup, attributeIcons);
     assertPrintedHeroAttributes(face, lookup, attributes);
     const reasons = new Set<string>();
     resolveLines(

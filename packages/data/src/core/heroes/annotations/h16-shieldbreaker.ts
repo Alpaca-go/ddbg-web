@@ -420,9 +420,9 @@ const fixes: readonly SkillCorrection[] = [
       " ",
       { sourceIcon: "target_monster" },
       " Crit 0 ",
-      { line: "stats", segment: 10, expectKey: "damage", variantRank: 1 },
+      { line: "stats", segment: 10, expectKey: "damage" },
       " 5 Acc 9 ",
-      { line: "stats", segment: 12, expectKey: "damage", variantRank: 1 },
+      { line: "stats", segment: 12, expectKey: "damage" },
       " 3",
     ],
     annotations: {
@@ -462,9 +462,9 @@ const fixes: readonly SkillCorrection[] = [
       " ",
       { sourceIcon: "target_monster" },
       " Crit 0 ",
-      { line: "stats", segment: 10, expectKey: "damage", variantRank: 1 },
+      { line: "stats", segment: 10, expectKey: "damage" },
       " 7 Acc 10 ",
-      { line: "stats", segment: 12, expectKey: "damage", variantRank: 1 },
+      { line: "stats", segment: 12, expectKey: "damage" },
       " 4",
     ],
     annotations: {
@@ -504,9 +504,9 @@ const fixes: readonly SkillCorrection[] = [
       " ",
       { sourceIcon: "target_monster" },
       " Crit 0 ",
-      { line: "stats", segment: 10, expectKey: "damage", variantRank: 1 },
+      { line: "stats", segment: 10, expectKey: "damage" },
       " 9 Acc 11 ",
-      { line: "stats", segment: 12, expectKey: "damage", variantRank: 1 },
+      { line: "stats", segment: 12, expectKey: "damage" },
       " 6",
     ],
     annotations: {
@@ -604,7 +604,7 @@ const fixes: readonly SkillCorrection[] = [
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
       " 1 ",
-      { line: "stats", segment: 2, expectKey: "target_monster", variantRank: 5 },
+      { line: "stats", segment: 2, expectKey: "target_monster" },
       " Crit 1 ",
       { sourceIcon: "damage" },
       " 9 Acc 8 ",
@@ -637,7 +637,7 @@ const fixes: readonly SkillCorrection[] = [
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
       " 1 ",
-      { line: "stats", segment: 2, expectKey: "target_monster", variantRank: 5 },
+      { line: "stats", segment: 2, expectKey: "target_monster" },
       " Crit 1 ",
       { sourceIcon: "damage" },
       " 12 Acc 9 ",
@@ -670,7 +670,7 @@ const fixes: readonly SkillCorrection[] = [
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
       " 1 ",
-      { line: "stats", segment: 2, expectKey: "target_monster", variantRank: 5 },
+      { line: "stats", segment: 2, expectKey: "target_monster" },
       " Crit 1 ",
       { sourceIcon: "damage" },
       " 15 Acc 10 ",
@@ -758,7 +758,7 @@ const fixes: readonly SkillCorrection[] = [
     stats: [
       { line: 0, segment: 0, expectKey: "range" },
       " 1 ",
-      { line: 0, segment: 2, expectKey: "target_hero", variantRank: 3 },
+      { line: 0, segment: 2, expectKey: "target_hero" },
     ],
     annotations: {
       annotation_status_effects: [

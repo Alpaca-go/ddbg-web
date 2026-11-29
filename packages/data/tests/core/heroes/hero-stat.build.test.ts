@@ -307,6 +307,44 @@ describe("八名英雄24面获批属性（R10/19/29；R-006/007/048/088/094/095�
     expect(card!.icons).toContainEqual(expect.objectContaining({ iconId: variant, key: "life" }));
   });
 
+  it.each([
+    ["life", 34],
+    ["dodge", 33],
+    ["speed", 4],
+  ] as const)("允许按本卡位置核准未登记的 %s 图样", (key, rank) => {
+    const changed = structuredClone(raw);
+    const face = changed.cards.find((card) => card.id === first.rawId)!.faces[first.face]!;
+    const original = printIcon(key, rank);
+    const index = face.icons.findIndex((icon) => icon.iconId === original);
+    const variant = "0".repeat(10);
+    face.icons[index]!.iconId = variant;
+    for (const line of face.lines) line.text = line.text.replaceAll(original, variant);
+    const reviewed = { ...first, attributeIcons: [{ index, key }] };
+
+    expect(() => buildHeroStats(changed, dictionary, [first])).toThrow();
+    const [card] = buildHeroStats(changed, dictionary, [reviewed]).cards;
+    expect(card!.icons).toContainEqual(
+      expect.objectContaining({
+        iconId: variant,
+        key,
+        in_dictionary: false,
+        approval: "card_position",
+      }),
+    );
+    expect(card!.verification.reasons).not.toContain(`icon:${variant}`);
+    expect(card!.life).toBe(first.life);
+    expect(card!.dodge).toBe(first.dodge);
+    expect(card!.speed).toBe(first.speed);
+
+    if (key === "speed") {
+      face.icons[index]!.bbox = [68, 2, 79, 12];
+      expect(() => buildHeroStats(changed, dictionary, [reviewed])).toThrow(/移动栏/);
+    } else {
+      face.icons.push({ ...face.icons[index]! });
+      expect(() => buildHeroStats(changed, dictionary, [reviewed])).toThrow(/唯一定位/);
+    }
+  });
+
   it("生成结果与提交 JSON 一致、可重复，raw 与词典保持不变", () => {
     const rawBefore = structuredClone(raw);
     const dictionaryBefore = structuredClone(dictionary);

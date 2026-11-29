@@ -1,3 +1,4 @@
+import type { HeroAttributeApprovalRow } from "./hero-attribute-print.build";
 import { printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import { levelSchema } from "../../shared/extract/common";
@@ -81,7 +82,7 @@ export const coreHeroStatAttributesSchema = z.strictObject({
 });
 
 /** 原四英雄、R-088赏金猎人、R-094瘟疫医生与R-095盗墓者/神秘学者分批获批，不外推同名卡。 */
-export const approvedHeroStats = [
+const approvedHeroStatsRows: readonly HeroAttributeApprovalRow[] = [
   ["hero_stat:p001", "front", "CRUSADER", 1, 17, 0, 1],
   ["hero_stat:p001", "back", "CRUSADER", 2, 24, 1, 1],
   ["hero_stat:p002", "front", "CRUSADER", 3, 32, 2, 1],
@@ -115,8 +116,12 @@ export const approvedHeroStats = [
   ["hero_stat:p021", "front", "ABOMINATION", 1, 13, 1, 2],
   ["hero_stat:p022", "front", "ABOMINATION", 2, 18, 2, 3],
   ["hero_stat:p023", "front", "ABOMINATION", 3, 23, 3, 3],
-].map(([rawId, face, name, level, life, dodge, speed]) =>
-  coreHeroStatAttributesSchema.parse({ rawId, face, name, level, life, dodge, speed }),
+];
+export const approvedHeroStats = approvedHeroStatsRows.map(
+  ([rawId, face, name, level, life, dodge, speed, attributeIcons]) => ({
+    ...coreHeroStatAttributesSchema.parse({ rawId, face, name, level, life, dodge, speed }),
+    ...(attributeIcons === undefined ? {} : { attributeIcons }),
+  }),
 );
 
 /** v1.1 canonical：全英雄 STAT ID（pack + hNN + 全局页）；构建器先按旧来源校验，再映射到此形状。 */

@@ -1,4 +1,8 @@
-import { assertPrintedHeroAttributes } from "../../core/heroes/hero-attribute-print.build";
+import {
+  assertPrintedHeroAttributes,
+  reviewedHeroAttributeLookup,
+  type HeroAttributeApprovalRow,
+} from "../../core/heroes/hero-attribute-print.build";
 import { printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import type { RawFile } from "../../shared/extract/raw";
@@ -35,15 +39,19 @@ const coveAttributesSchema = z.strictObject({
 });
 
 /** R-105、R-215：Cove 六面 STAT 的速度按移动栏鞋印计数。 */
-export const approvedCoveHeroStats = [
+const approvedCoveHeroStatsRows: readonly HeroAttributeApprovalRow[] = [
   ["hero_stat:cove:flagellant:p001", "front", "FLAGELLANT", 1, 12, 2, 2],
   ["hero_stat:cove:flagellant:p001", "back", "FLAGELLANT", 2, 16, 3, 3],
   ["hero_stat:cove:flagellant:p002", "front", "FLAGELLANT", 3, 22, 3, 3],
   ["hero_stat:cove:man-at-arms:p001", "front", "MAN-AT-ARMS", 1, 16, 1, 1],
   ["hero_stat:cove:man-at-arms:p001", "back", "MAN-AT-ARMS", 2, 22, 2, 1],
   ["hero_stat:cove:man-at-arms:p002", "front", "MAN-AT-ARMS", 3, 28, 3, 2],
-].map(([rawId, face, name, level, life, dodge, speed]) =>
-  coveAttributesSchema.parse({ rawId, face, name, level, life, dodge, speed }),
+];
+export const approvedCoveHeroStats = approvedCoveHeroStatsRows.map(
+  ([rawId, face, name, level, life, dodge, speed, attributeIcons]) => ({
+    ...coveAttributesSchema.parse({ rawId, face, name, level, life, dodge, speed }),
+    ...(attributeIcons === undefined ? {} : { attributeIcons }),
+  }),
 );
 
 /** Cove 英雄属性的规则语义（与技能 rules 同一命名空间）。 */
@@ -77,11 +85,11 @@ export type CoveHeroStatCard = z.infer<typeof coveHeroStatCardSchema>;
 export function buildCoveHeroStats(
   raw: RawFile,
   dictionary: IconDictionary,
-  approved = approvedCoveHeroStats,
+  approved: readonly (typeof approvedCoveHeroStats)[number][] = approvedCoveHeroStats,
 ): CoveHeroStatCard[] {
   if (raw.category !== "hero_stat") throw new Error("Cove 英雄属性来源类别错误");
-  const lookup = createIconLookup(dictionary);
-  const cards = approved.map((entry) => {
+  const dictionaryLookup = createIconLookup(dictionary);
+  const cards = approved.map(({ attributeIcons, ...entry }) => {
     const attributes = coveAttributesSchema.parse(entry);
     const sources = raw.cards.filter((card) => card.id === attributes.rawId);
     if (sources.length !== 1) throw new Error(`Cove 获批 raw id 必须唯一存在：${attributes.rawId}`);
@@ -96,6 +104,7 @@ export function buildCoveHeroStats(
       !face.spans.some((span) => span.t === ["I", "II", "III"][attributes.level - 1])
     )
       throw new Error(`Cove 获批属性来源身份漂移：${attributes.rawId}:${attributes.face}`);
+    const lookup = reviewedHeroAttributeLookup(face, dictionaryLookup, attributeIcons);
     assertPrintedHeroAttributes(face, lookup, attributes);
     const hamletLine = face.lines.findIndex((line) => line.text.startsWith("Hamlet Skill:"));
     const attributeLines = hamletLine < 0 ? face.lines : face.lines.slice(0, hamletLine);

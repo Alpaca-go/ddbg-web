@@ -290,7 +290,7 @@ const fixes: readonly SkillCorrection[] = [
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
       " 1 ",
-      { line: "stats", segment: 2, expectKey: "target_monster", variantRank: 5 },
+      { line: "stats", segment: 2, expectKey: "target_monster" },
       " Crit 1 ",
       { line: "stats", segment: 4, expectKey: "buff", variantRank: 86, relabelAs: "damage" },
       " 7 Acc 10 ",
@@ -329,7 +329,7 @@ const fixes: readonly SkillCorrection[] = [
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
       " 1 ",
-      { line: "stats", segment: 2, expectKey: "target_monster", variantRank: 5 },
+      { line: "stats", segment: 2, expectKey: "target_monster" },
       " Crit 1 ",
       { line: "stats", segment: 4, expectKey: "buff", variantRank: 86, relabelAs: "damage" },
       " 9 Acc 11 ",
@@ -368,7 +368,7 @@ const fixes: readonly SkillCorrection[] = [
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
       " 1 ",
-      { line: "stats", segment: 2, expectKey: "target_monster", variantRank: 5 },
+      { line: "stats", segment: 2, expectKey: "target_monster" },
       " Crit 1 ",
       { line: "stats", segment: 4, expectKey: "buff", variantRank: 86, relabelAs: "damage" },
       " 12 Acc 12 ",
@@ -400,9 +400,9 @@ const fixes: readonly SkillCorrection[] = [
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
       " 2 ",
-      { line: "stats", segment: 2, expectKey: "target_monster", variantRank: 5 },
+      { line: "stats", segment: 2, expectKey: "target_monster" },
       " ",
-      { line: "stats", segment: 4, expectKey: "target_monster", variantRank: 5 },
+      { line: "stats", segment: 4, expectKey: "target_monster" },
       " Crit 1 ",
       { line: "stats", segment: 6, expectKey: "buff", variantRank: 86, relabelAs: "damage" },
       " 5 Acc 10 ",
@@ -434,9 +434,9 @@ const fixes: readonly SkillCorrection[] = [
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
       " 2 ",
-      { line: "stats", segment: 2, expectKey: "target_monster", variantRank: 5 },
+      { line: "stats", segment: 2, expectKey: "target_monster" },
       " ",
-      { line: "stats", segment: 4, expectKey: "target_monster", variantRank: 5 },
+      { line: "stats", segment: 4, expectKey: "target_monster" },
       " Crit 1 ",
       { line: "stats", segment: 6, expectKey: "buff", variantRank: 86, relabelAs: "damage" },
       " 6 Acc 11 ",
@@ -468,9 +468,9 @@ const fixes: readonly SkillCorrection[] = [
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
       " 2 ",
-      { line: "stats", segment: 2, expectKey: "target_monster", variantRank: 5 },
+      { line: "stats", segment: 2, expectKey: "target_monster" },
       " ",
-      { line: "stats", segment: 4, expectKey: "target_monster", variantRank: 5 },
+      { line: "stats", segment: 4, expectKey: "target_monster" },
       " Crit 1 ",
       { line: "stats", segment: 6, expectKey: "buff", variantRank: 86, relabelAs: "damage" },
       " 8 Acc 12 ",
@@ -563,7 +563,7 @@ const fixes: readonly SkillCorrection[] = [
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
       " 0-1 ",
-      { line: "stats", segment: 2, expectKey: "target_hero", variantRank: 3 },
+      { line: "stats", segment: 2, expectKey: "target_hero" },
       " Crit 2 ",
       { line: "stats", segment: 4, expectKey: "damage_or_heal_combined_marker" },
       " ",
@@ -587,7 +587,7 @@ const fixes: readonly SkillCorrection[] = [
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
       " 0-1 ",
-      { line: "stats", segment: 2, expectKey: "target_hero", variantRank: 3 },
+      { line: "stats", segment: 2, expectKey: "target_hero" },
       " Crit 2 ",
       { sourceIcon: "heal" },
       " ",
@@ -620,7 +620,7 @@ const fixes: readonly SkillCorrection[] = [
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
       " 0-1 ",
-      { line: "stats", segment: 2, expectKey: "target_hero", variantRank: 3 },
+      { line: "stats", segment: 2, expectKey: "target_hero" },
       " Crit 2 ",
       { line: "stats", segment: 4, expectKey: "damage_or_heal_combined_marker" },
       " ",
