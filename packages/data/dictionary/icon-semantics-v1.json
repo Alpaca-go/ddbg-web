@@ -3,7 +3,7 @@
   "source": "dictionary/icon-dictionary-v1.8.json",
   "additions": "dictionary/print-icon-additions.json",
   "keyCount": 119,
-  "aliasCount": 958,
+  "aliasCount": 1072,
   "keys": [
     {
       "key": "area_d10_marker",
@@ -50,11 +50,18 @@
         "d168f2fa79",
         "2363e3b4f5",
         "9120cba1df",
-        "d5d738b619"
+        "d5d738b619",
+        "4f6f323d06",
+        "a9842fc625",
+        "b87961ca90",
+        "be75dfc6f4",
+        "5ff4d1af7c",
+        "77b6eda2c0",
+        "fe27c0e959"
       ],
-      "aliasCount": 11,
-      "cardOccurrences": 62,
-      "occurrences": 70,
+      "aliasCount": 18,
+      "cardOccurrences": 65,
+      "occurrences": 76,
       "rulebookRefs": [],
       "variants": [
         {
@@ -158,11 +165,19 @@
         "12b6af97f2",
         "eebbb64c26",
         "fd239b3b43",
-        "200e601d87"
+        "200e601d87",
+        "07fe3c7cbb",
+        "220ff3edb0",
+        "2c09683bde",
+        "a7453810d8",
+        "a7c056e02a",
+        "e3479fd8fd",
+        "eed8b5a202",
+        "f228d562eb"
       ],
-      "aliasCount": 22,
-      "cardOccurrences": 186,
-      "occurrences": 186,
+      "aliasCount": 30,
+      "cardOccurrences": 215,
+      "occurrences": 244,
       "rulebookRefs": [],
       "variants": [
         {
@@ -250,11 +265,13 @@
         "ce2f57ed90",
         "d05cfb9165",
         "6a5aaf626a",
-        "c491fb0b8e"
+        "c491fb0b8e",
+        "2b5a6ff67f",
+        "3f5e88e3f6"
       ],
-      "aliasCount": 14,
-      "cardOccurrences": 136,
-      "occurrences": 136,
+      "aliasCount": 16,
+      "cardOccurrences": 142,
+      "occurrences": 148,
       "rulebookRefs": [],
       "variants": [
         { "iconId": "f73032e12e", "nameEn": "Blight", "nameZh": "腐蚀（中毒）" },
@@ -334,11 +351,14 @@
         "69ab8837e5",
         "b145dba436",
         "73ea0990dd",
-        "3cd8b97ff0"
+        "3cd8b97ff0",
+        "a7a0b9209f",
+        "ce0f6cf784",
+        "96cac9ddad"
       ],
-      "aliasCount": 17,
-      "cardOccurrences": 115,
-      "occurrences": 115,
+      "aliasCount": 20,
+      "cardOccurrences": 121,
+      "occurrences": 127,
       "rulebookRefs": [],
       "variants": []
     },
@@ -522,11 +542,17 @@
         "f143a824e2",
         "72efe52ca5",
         "adcab0541a",
-        "765d55822b"
+        "765d55822b",
+        "32b34730ae",
+        "77619c525f",
+        "153e8477d7",
+        "a6bb9cc289",
+        "d14acf3666",
+        "e8402e9734"
       ],
-      "aliasCount": 16,
-      "cardOccurrences": 280,
-      "occurrences": 280,
+      "aliasCount": 22,
+      "cardOccurrences": 362,
+      "occurrences": 564,
       "rulebookRefs": [],
       "variants": [
         {
@@ -591,9 +617,11 @@
         "0453c84dbc",
         "18ee6577d6",
         "ad20127dd4",
-        "3d72d38b38"
+        "3d72d38b38",
+        "6d6fd12fe3",
+        "c5ca664d0d"
       ],
-      "aliasCount": 8,
+      "aliasCount": 10,
       "cardOccurrences": 1140,
       "occurrences": 1140,
       "rulebookRefs": [],
@@ -847,11 +875,13 @@
         "22c0a26f50",
         "003b470410",
         "c3727c7056",
-        "919bf24e2f"
+        "919bf24e2f",
+        "1f5d70530d",
+        "e54dd5b3a4"
       ],
-      "aliasCount": 7,
-      "cardOccurrences": 224,
-      "occurrences": 225,
+      "aliasCount": 9,
+      "cardOccurrences": 299,
+      "occurrences": 381,
       "rulebookRefs": [],
       "variants": [
         {
@@ -964,11 +994,17 @@
         "989d655ff2",
         "011ae63e02",
         "bbe8342098",
-        "742ba183d6"
+        "742ba183d6",
+        "6fdb7d91e7",
+        "f22bd32ab3",
+        "ed2632cef4",
+        "bdfee22cab",
+        "b95f235082",
+        "f51668b228"
       ],
-      "aliasCount": 6,
-      "cardOccurrences": 26,
-      "occurrences": 26,
+      "aliasCount": 12,
+      "cardOccurrences": 37,
+      "occurrences": 40,
       "rulebookRefs": [],
       "variants": []
     },
@@ -980,10 +1016,10 @@
       "status": "confirmed",
       "statuses": ["confirmed"],
       "valueInGlyph": false,
-      "aliases": ["6bc7093e01", "1d1884bc2a", "a2e7252e06"],
-      "aliasCount": 3,
-      "cardOccurrences": 14,
-      "occurrences": 14,
+      "aliases": ["6bc7093e01", "1d1884bc2a", "a2e7252e06", "bfd00db7ca", "998c722828"],
+      "aliasCount": 5,
+      "cardOccurrences": 16,
+      "occurrences": 18,
       "rulebookRefs": [],
       "variants": []
     },
@@ -1007,11 +1043,14 @@
         "9939df0801",
         "c80e839741",
         "c890c74db0",
-        "388026d6e1"
+        "388026d6e1",
+        "8e79f79fd2",
+        "c3bf7c5de5",
+        "eccbeaa68d"
       ],
-      "aliasCount": 12,
-      "cardOccurrences": 218,
-      "occurrences": 218,
+      "aliasCount": 15,
+      "cardOccurrences": 226,
+      "occurrences": 234,
       "rulebookRefs": [],
       "variants": [
         {
@@ -1294,11 +1333,13 @@
         "a54d817382",
         "b5ab209baa",
         "da7dc436c3",
-        "e1c34ea8a2"
+        "e1c34ea8a2",
+        "56ea9289ab",
+        "963f0628a8"
       ],
-      "aliasCount": 10,
-      "cardOccurrences": 414,
-      "occurrences": 414,
+      "aliasCount": 12,
+      "cardOccurrences": 550,
+      "occurrences": 746,
       "rulebookRefs": [],
       "variants": [
         {
@@ -1326,10 +1367,17 @@
       "status": "confirmed",
       "statuses": ["confirmed"],
       "valueInGlyph": false,
-      "aliases": ["6c0295c4e8", "9534ad5184", "799fbb848f"],
-      "aliasCount": 3,
-      "cardOccurrences": 215,
-      "occurrences": 215,
+      "aliases": [
+        "6c0295c4e8",
+        "9534ad5184",
+        "799fbb848f",
+        "11005c7ecb",
+        "12012d6f71",
+        "f7e863bff1"
+      ],
+      "aliasCount": 6,
+      "cardOccurrences": 283,
+      "occurrences": 363,
       "rulebookRefs": [],
       "variants": [
         {
@@ -1358,11 +1406,12 @@
         "49cd46c0d4",
         "c4fa19b296",
         "d6b68d575f",
-        "21af232d0b"
+        "21af232d0b",
+        "c5731a729f"
       ],
-      "aliasCount": 10,
-      "cardOccurrences": 58,
-      "occurrences": 58,
+      "aliasCount": 11,
+      "cardOccurrences": 63,
+      "occurrences": 74,
       "rulebookRefs": [],
       "variants": [
         { "iconId": "9ffbd6087a", "nameEn": "Light (torch)", "nameZh": "光照（火把）" },
@@ -1394,11 +1443,21 @@
         "a1e9e5ab21",
         "552a741a9a",
         "21bef16313",
-        "432714b571"
+        "432714b571",
+        "409e1fa564",
+        "45dd6b0c38",
+        "52c98eccde",
+        "7b3973ce4e",
+        "81ae30f594",
+        "b0117cb1fe",
+        "d47e8d1f2f",
+        "d8c51d2ad5",
+        "e5419084cd",
+        "ca7729301e"
       ],
-      "aliasCount": 13,
-      "cardOccurrences": 255,
-      "occurrences": 255,
+      "aliasCount": 23,
+      "cardOccurrences": 320,
+      "occurrences": 361,
       "rulebookRefs": [],
       "variants": [
         {
@@ -1462,11 +1521,12 @@
         "3835a8b053",
         "20f30de8e1",
         "35cdd82190",
-        "93164dece8"
+        "93164dece8",
+        "f9f205b9e1"
       ],
-      "aliasCount": 6,
-      "cardOccurrences": 62,
-      "occurrences": 67,
+      "aliasCount": 7,
+      "cardOccurrences": 78,
+      "occurrences": 177,
       "rulebookRefs": [
         "Core p.16 step 7 \"Place Loot Token(s)\": the arrow points to the Area holding the chest box (same box on the figure Room Card, rulebook icon match to r65: pHash distance 10)",
         "Core p.18 \"Special lootable items and interaction with them are usually indicated on the Room Card\"; Loot Chest interaction rules"
@@ -1776,10 +1836,19 @@
       "status": "confirmed",
       "statuses": ["confirmed"],
       "valueInGlyph": false,
-      "aliases": ["0b3b996f9c"],
-      "aliasCount": 1,
-      "cardOccurrences": 4,
-      "occurrences": 4,
+      "aliases": [
+        "0b3b996f9c",
+        "94f08ce095",
+        "99defa3f83",
+        "a4752853a1",
+        "aa1188cfce",
+        "b609dfb7d1",
+        "ef662409e2",
+        "fe60b8b3f7"
+      ],
+      "aliasCount": 8,
+      "cardOccurrences": 24,
+      "occurrences": 450,
       "rulebookRefs": [
         "Core p.18 Move rules + figure label \"Occupancy number/icon\" (white pips on the Area = how many miniatures it holds; \"Fully Occupied Area\")"
       ],
@@ -1891,10 +1960,19 @@
       "status": "confirmed",
       "statuses": ["confirmed"],
       "valueInGlyph": false,
-      "aliases": ["4fcb32ac31", "d018286d13"],
-      "aliasCount": 2,
-      "cardOccurrences": 16,
-      "occurrences": 16,
+      "aliases": [
+        "4fcb32ac31",
+        "d018286d13",
+        "1a5f757293",
+        "7d356aa0fa",
+        "fc4775d984",
+        "5c791863e9",
+        "7382930ba2",
+        "85f18f26f9"
+      ],
+      "aliasCount": 8,
+      "cardOccurrences": 34,
+      "occurrences": 35,
       "rulebookRefs": [],
       "variants": []
     },
@@ -2072,11 +2150,14 @@
         "7608a63135",
         "04e53fa5cc",
         "2140042d06",
-        "2efab15a07"
+        "2efab15a07",
+        "67dc216fc3",
+        "a488fd5ff1",
+        "af3ce426ec"
       ],
-      "aliasCount": 11,
-      "cardOccurrences": 67,
-      "occurrences": 69,
+      "aliasCount": 14,
+      "cardOccurrences": 99,
+      "occurrences": 123,
       "rulebookRefs": [],
       "variants": [
         { "iconId": "6373c1a98f", "nameEn": "Treasure Room", "nameZh": "宝藏房间" },
@@ -2116,10 +2197,10 @@
       "status": "confirmed",
       "statuses": ["confirmed"],
       "valueInGlyph": false,
-      "aliases": ["8fc8635162", "7885c978df", "8c17caf335", "33466be235"],
-      "aliasCount": 4,
-      "cardOccurrences": 220,
-      "occurrences": 220,
+      "aliases": ["8fc8635162", "7885c978df", "8c17caf335", "33466be235", "4dcff60584"],
+      "aliasCount": 5,
+      "cardOccurrences": 233,
+      "occurrences": 254,
       "rulebookRefs": [],
       "variants": [
         {
@@ -2142,10 +2223,10 @@
       "status": "confirmed",
       "statuses": ["confirmed"],
       "valueInGlyph": false,
-      "aliases": ["c386328053"],
-      "aliasCount": 1,
-      "cardOccurrences": 56,
-      "occurrences": 56,
+      "aliases": ["c386328053", "34761ba833", "3e0a8a3c43"],
+      "aliasCount": 3,
+      "cardOccurrences": 70,
+      "occurrences": 75,
       "rulebookRefs": [],
       "variants": []
     },
@@ -2168,11 +2249,16 @@
         "e3c4380264",
         "31f483557e",
         "2847746df8",
-        "54380d8c59"
+        "54380d8c59",
+        "3c534efb34",
+        "c89c1278a9",
+        "4bb070fd6f",
+        "e1224986ff",
+        "e99bb6aa07"
       ],
-      "aliasCount": 11,
-      "cardOccurrences": 170,
-      "occurrences": 170,
+      "aliasCount": 16,
+      "cardOccurrences": 187,
+      "occurrences": 206,
       "rulebookRefs": [],
       "variants": [
         {
@@ -2483,11 +2569,20 @@
         "926308c455",
         "9c7c873a20",
         "ae6fa33200",
-        "dcecbb1734"
+        "dcecbb1734",
+        "46ee75d104",
+        "4879ef90c3",
+        "5abee514e8",
+        "a2c0bae6cc",
+        "b904edf127",
+        "d9c4a6f358",
+        "e3be4c99dc",
+        "ed60b9a293",
+        "f8f441a0ac"
       ],
-      "aliasCount": 33,
-      "cardOccurrences": 1007,
-      "occurrences": 1007,
+      "aliasCount": 42,
+      "cardOccurrences": 1147,
+      "occurrences": 1397,
       "rulebookRefs": [],
       "variants": [
         {
@@ -3150,11 +3245,15 @@
         "dd86508746",
         "1e36d5379b",
         "df38279161",
-        "f53dfff5f0"
+        "f53dfff5f0",
+        "3467871a27",
+        "6f0ed25732",
+        "9a01d63aa3",
+        "34a2a004de"
       ],
-      "aliasCount": 14,
-      "cardOccurrences": 318,
-      "occurrences": 318,
+      "aliasCount": 18,
+      "cardOccurrences": 333,
+      "occurrences": 352,
       "rulebookRefs": [],
       "variants": [
         {
@@ -3244,10 +3343,10 @@
       "status": "confirmed",
       "statuses": ["confirmed"],
       "valueInGlyph": false,
-      "aliases": ["7616568d52", "5d95c49a05"],
-      "aliasCount": 2,
-      "cardOccurrences": 570,
-      "occurrences": 578,
+      "aliases": ["7616568d52", "5d95c49a05", "070f8b9747"],
+      "aliasCount": 3,
+      "cardOccurrences": 594,
+      "occurrences": 774,
       "rulebookRefs": [],
       "variants": [
         {
@@ -3286,10 +3385,10 @@
       "status": "confirmed",
       "statuses": ["confirmed"],
       "valueInGlyph": false,
-      "aliases": ["a396e95c00", "2a76f0dc4d"],
-      "aliasCount": 2,
-      "cardOccurrences": 391,
-      "occurrences": 391,
+      "aliases": ["a396e95c00", "2a76f0dc4d", "bd8833e5c0"],
+      "aliasCount": 3,
+      "cardOccurrences": 392,
+      "occurrences": 393,
       "rulebookRefs": [],
       "variants": [
         { "iconId": "a396e95c00", "nameEn": "Target: Monster(s)", "nameZh": "目标：怪物" }
@@ -3303,10 +3402,20 @@
       "status": "confirmed",
       "statuses": ["confirmed"],
       "valueInGlyph": false,
-      "aliases": ["12114c0ffd", "e8447889a0", "c16e73c099"],
-      "aliasCount": 3,
-      "cardOccurrences": 43,
-      "occurrences": 43,
+      "aliases": [
+        "12114c0ffd",
+        "e8447889a0",
+        "c16e73c099",
+        "0871e6f708",
+        "1ec40993e7",
+        "1f9725aec5",
+        "6d2b6a9743",
+        "8acc8afb32",
+        "eba4fd0f87"
+      ],
+      "aliasCount": 9,
+      "cardOccurrences": 80,
+      "occurrences": 86,
       "rulebookRefs": [],
       "variants": [
         {
@@ -3371,11 +3480,22 @@
         "0328c674d1",
         "8a36350c76",
         "0997fde3ed",
-        "4b08ecf53b"
+        "4b08ecf53b",
+        "a71873e35d",
+        "c16b1b4326",
+        "55c9152b27",
+        "97d99ffd11",
+        "02d5c2a9dc",
+        "1e4a1d40ef",
+        "3c24532ea0",
+        "4008b12811",
+        "9f3af480e4",
+        "c79b193992",
+        "e16f5147a4"
       ],
-      "aliasCount": 6,
-      "cardOccurrences": 94,
-      "occurrences": 94,
+      "aliasCount": 17,
+      "cardOccurrences": 120,
+      "occurrences": 144,
       "rulebookRefs": [],
       "variants": [
         {

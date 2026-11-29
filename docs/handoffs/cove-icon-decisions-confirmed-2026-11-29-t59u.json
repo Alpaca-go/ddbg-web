@@ -1,0 +1,1952 @@
+{
+  "decision": {
+    "source": "t59u",
+    "text": "反正我的意思就是hash可以有很多个，但是同类icon应该并入同一语义下",
+    "interpretation": "copy_existing_key, keep new iconId, do not fingerprint-merge; named hashes are templates only"
+  },
+  "base": {
+    "stack_on_pr": 846,
+    "stack_on_branch": "cursor/cove-quest-icon-rulings-2026-11-29-d48a",
+    "expected_head": "61ea5d9f98d44c3bcb374daa7cf5827a9a9708f7",
+    "next_rank_start_expected": 1098
+  },
+  "counts": {
+    "land": 114,
+    "skip": 300,
+    "total_reviewed": 414
+  },
+  "land": [
+    {
+      "label": "A1",
+      "iconId": "4dcff60584",
+      "key": "self_effects",
+      "primary_template": "33466be235",
+      "do_not_fingerprint_merge": ["33466be235", "8c17caf335", "8fc8635162"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A2",
+      "iconId": "bd8833e5c0",
+      "key": "target_monster",
+      "primary_template": "2a76f0dc4d",
+      "do_not_fingerprint_merge": ["2a76f0dc4d", "a396e95c00"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A3",
+      "iconId": "070f8b9747",
+      "key": "target_hero",
+      "primary_template": "7616568d52",
+      "do_not_fingerprint_merge": ["5d95c49a05", "7616568d52"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A4",
+      "iconId": "56ea9289ab",
+      "key": "level_badge",
+      "primary_template": "e1c34ea8a2",
+      "do_not_fingerprint_merge": ["0c9e989b70", "96c024d2c6", "e1c34ea8a2", "f35c34b85b"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A5",
+      "iconId": "a71873e35d",
+      "key": "token_colour",
+      "primary_template": "4b08ecf53b",
+      "do_not_fingerprint_merge": ["4b08ecf53b"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A6",
+      "iconId": "c16b1b4326",
+      "key": "token_colour",
+      "primary_template": "4b08ecf53b",
+      "do_not_fingerprint_merge": ["4b08ecf53b"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A7",
+      "iconId": "55c9152b27",
+      "key": "token_colour",
+      "primary_template": "4b08ecf53b",
+      "do_not_fingerprint_merge": ["4b08ecf53b"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A8",
+      "iconId": "97d99ffd11",
+      "key": "token_colour",
+      "primary_template": "4b08ecf53b",
+      "do_not_fingerprint_merge": ["4b08ecf53b"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A9",
+      "iconId": "02d5c2a9dc",
+      "key": "token_colour",
+      "primary_template": "4b08ecf53b",
+      "do_not_fingerprint_merge": ["4b08ecf53b"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A10",
+      "iconId": "1e4a1d40ef",
+      "key": "token_colour",
+      "primary_template": "4b08ecf53b",
+      "do_not_fingerprint_merge": ["4b08ecf53b"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A11",
+      "iconId": "3c24532ea0",
+      "key": "token_colour",
+      "primary_template": "4b08ecf53b",
+      "do_not_fingerprint_merge": ["4b08ecf53b"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A12",
+      "iconId": "4008b12811",
+      "key": "token_colour",
+      "primary_template": "4b08ecf53b",
+      "do_not_fingerprint_merge": ["4b08ecf53b"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A13",
+      "iconId": "9f3af480e4",
+      "key": "token_colour",
+      "primary_template": "4b08ecf53b",
+      "do_not_fingerprint_merge": ["4b08ecf53b"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A14",
+      "iconId": "c79b193992",
+      "key": "token_colour",
+      "primary_template": "4b08ecf53b",
+      "do_not_fingerprint_merge": ["4b08ecf53b"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A15",
+      "iconId": "6fdb7d91e7",
+      "key": "gold",
+      "primary_template": "011ae63e02",
+      "do_not_fingerprint_merge": ["011ae63e02"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A16",
+      "iconId": "f22bd32ab3",
+      "key": "gold",
+      "primary_template": "011ae63e02",
+      "do_not_fingerprint_merge": ["011ae63e02"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A17",
+      "iconId": "ed2632cef4",
+      "key": "gold",
+      "primary_template": "011ae63e02",
+      "do_not_fingerprint_merge": ["011ae63e02"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A18",
+      "iconId": "409e1fa564",
+      "key": "location",
+      "primary_template": "432714b571",
+      "do_not_fingerprint_merge": ["432714b571", "52c98eccde"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A19",
+      "iconId": "45dd6b0c38",
+      "key": "location",
+      "primary_template": "432714b571",
+      "do_not_fingerprint_merge": ["432714b571", "52c98eccde"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A20",
+      "iconId": "52c98eccde",
+      "key": "location",
+      "primary_template": "432714b571",
+      "do_not_fingerprint_merge": ["432714b571", "d47e8d1f2f"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A21",
+      "iconId": "7b3973ce4e",
+      "key": "location",
+      "primary_template": "432714b571",
+      "do_not_fingerprint_merge": ["432714b571", "52c98eccde"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A22",
+      "iconId": "81ae30f594",
+      "key": "location",
+      "primary_template": "432714b571",
+      "do_not_fingerprint_merge": ["432714b571", "52c98eccde"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A23",
+      "iconId": "b0117cb1fe",
+      "key": "location",
+      "primary_template": "432714b571",
+      "do_not_fingerprint_merge": ["432714b571", "52c98eccde"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A24",
+      "iconId": "d47e8d1f2f",
+      "key": "location",
+      "primary_template": "432714b571",
+      "do_not_fingerprint_merge": ["432714b571", "52c98eccde"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A25",
+      "iconId": "d8c51d2ad5",
+      "key": "location",
+      "primary_template": "432714b571",
+      "do_not_fingerprint_merge": ["432714b571", "52c98eccde"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A26",
+      "iconId": "e5419084cd",
+      "key": "location",
+      "primary_template": "432714b571",
+      "do_not_fingerprint_merge": ["432714b571", "52c98eccde"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A33",
+      "iconId": "1f5d70530d",
+      "key": "dodge",
+      "primary_template": "7a472f5d6f",
+      "do_not_fingerprint_merge": ["7a472f5d6f", "b2ea38715d", "c13f61abd5", "e54dd5b3a4"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "A34",
+      "iconId": "e54dd5b3a4",
+      "key": "dodge",
+      "primary_template": "7a472f5d6f",
+      "do_not_fingerprint_merge": ["1f5d70530d", "7a472f5d6f", "b2ea38715d", "c13f61abd5"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "B1",
+      "iconId": "67dc216fc3",
+      "key": "room_type",
+      "primary_template": "e6bfc7f0e2",
+      "do_not_fingerprint_merge": ["7608a63135", "e6bfc7f0e2"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "奇物房间：拷贝 room_type，保留本 hash `67dc216fc3`，模板用 v1.8 Curio Room `e6bfc7f0e2`。不要写 merged_into。不要用第一批 A4 `7608a63135` 当模板（那是已 remap 到本 hash 的另一枚）。"
+    },
+    {
+      "label": "B2",
+      "iconId": "a488fd5ff1",
+      "key": "room_type",
+      "primary_template": "6373c1a98f",
+      "do_not_fingerprint_merge": ["6373c1a98f"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "B3",
+      "iconId": "af3ce426ec",
+      "key": "room_type",
+      "primary_template": "9664a6209e",
+      "do_not_fingerprint_merge": ["9664a6209e"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "E2",
+      "iconId": "07fe3c7cbb",
+      "key": "bleed",
+      "primary_template": "784ec4fe7a",
+      "do_not_fingerprint_merge": ["784ec4fe7a"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "E7",
+      "iconId": "32b34730ae",
+      "key": "d10",
+      "primary_template": "f143a824e2",
+      "do_not_fingerprint_merge": ["f143a824e2"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "E9",
+      "iconId": "3467871a27",
+      "key": "stress",
+      "primary_template": "9d58d3d431",
+      "do_not_fingerprint_merge": ["9d58d3d431"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "E12",
+      "iconId": "3c534efb34",
+      "key": "shuffle",
+      "primary_template": "f18923574c",
+      "do_not_fingerprint_merge": ["f18923574c"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "E15",
+      "iconId": "4f6f323d06",
+      "key": "area_marker",
+      "primary_template": "0fd119772a",
+      "do_not_fingerprint_merge": [
+        "03f651ad82",
+        "0fd119772a",
+        "3513cf5879",
+        "c409f49a7d",
+        "d5d738b619"
+      ],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "E22",
+      "iconId": "6d6fd12fe3",
+      "key": "damage",
+      "primary_template": "8d4bbe5e11",
+      "do_not_fingerprint_merge": ["8d4bbe5e11"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "E23",
+      "iconId": "6f0ed25732",
+      "key": "stress",
+      "primary_template": "9d58d3d431",
+      "do_not_fingerprint_merge": ["9d58d3d431"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "E24",
+      "iconId": "77619c525f",
+      "key": "d10",
+      "primary_template": "f143a824e2",
+      "do_not_fingerprint_merge": ["f143a824e2"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "E28",
+      "iconId": "8e79f79fd2",
+      "key": "heal",
+      "primary_template": "4f849b8ded",
+      "do_not_fingerprint_merge": ["4f849b8ded"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "E30",
+      "iconId": "9a01d63aa3",
+      "key": "stress",
+      "primary_template": "9d58d3d431",
+      "do_not_fingerprint_merge": ["9d58d3d431"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "E32",
+      "iconId": "a9842fc625",
+      "key": "area_marker",
+      "primary_template": "15276792e1",
+      "do_not_fingerprint_merge": ["15276792e1"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "E35",
+      "iconId": "b87961ca90",
+      "key": "area_marker",
+      "primary_template": "15276792e1",
+      "do_not_fingerprint_merge": ["15276792e1"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "E37",
+      "iconId": "bdfee22cab",
+      "key": "gold",
+      "primary_template": "011ae63e02",
+      "do_not_fingerprint_merge": ["011ae63e02", "aa81338d06"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "E38",
+      "iconId": "be75dfc6f4",
+      "key": "area_marker",
+      "primary_template": "15276792e1",
+      "do_not_fingerprint_merge": ["15276792e1"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "E40",
+      "iconId": "c5ca664d0d",
+      "key": "damage",
+      "primary_template": "8d4bbe5e11",
+      "do_not_fingerprint_merge": ["8d4bbe5e11"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "E42",
+      "iconId": "c89c1278a9",
+      "key": "shuffle",
+      "primary_template": "f18923574c",
+      "do_not_fingerprint_merge": ["f18923574c"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F4",
+      "iconId": "0871e6f708",
+      "key": "target_plate",
+      "primary_template": "e8447889a0",
+      "do_not_fingerprint_merge": ["e8447889a0"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F7",
+      "iconId": "11005c7ecb",
+      "key": "life",
+      "primary_template": "6c0295c4e8",
+      "do_not_fingerprint_merge": ["6c0295c4e8"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F8",
+      "iconId": "12012d6f71",
+      "key": "life",
+      "primary_template": "6c0295c4e8",
+      "do_not_fingerprint_merge": ["6c0295c4e8"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F10",
+      "iconId": "153e8477d7",
+      "key": "d10",
+      "primary_template": "f143a824e2",
+      "do_not_fingerprint_merge": ["f143a824e2"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F14",
+      "iconId": "1ec40993e7",
+      "key": "target_plate",
+      "primary_template": "e8447889a0",
+      "do_not_fingerprint_merge": ["e8447889a0"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F15",
+      "iconId": "1f9725aec5",
+      "key": "target_plate",
+      "primary_template": "e8447889a0",
+      "do_not_fingerprint_merge": ["e8447889a0"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F17",
+      "iconId": "220ff3edb0",
+      "key": "bleed",
+      "primary_template": "784ec4fe7a",
+      "do_not_fingerprint_merge": ["784ec4fe7a"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F21",
+      "iconId": "2b5a6ff67f",
+      "key": "blight",
+      "primary_template": "d05cfb9165",
+      "do_not_fingerprint_merge": ["98edfaca0a", "d05cfb9165"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F22",
+      "iconId": "2c09683bde",
+      "key": "bleed",
+      "primary_template": "784ec4fe7a",
+      "do_not_fingerprint_merge": ["289d72080d", "784ec4fe7a"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F24",
+      "iconId": "34761ba833",
+      "key": "self_plate",
+      "primary_template": "c386328053",
+      "do_not_fingerprint_merge": ["c386328053", "ece7a13a5d", "f75b4c092b"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F25",
+      "iconId": "34a2a004de",
+      "key": "stress",
+      "primary_template": "9d58d3d431",
+      "do_not_fingerprint_merge": ["778cd7b1b5", "872ee82ad4", "9d58d3d431", "f413e5ed04"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "F28",
+      "iconId": "3e0a8a3c43",
+      "key": "self_plate",
+      "primary_template": "c386328053",
+      "do_not_fingerprint_merge": ["c386328053"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F29",
+      "iconId": "3f5e88e3f6",
+      "key": "blight",
+      "primary_template": "d05cfb9165",
+      "do_not_fingerprint_merge": ["98edfaca0a", "d05cfb9165"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F33",
+      "iconId": "46ee75d104",
+      "key": "skill_number",
+      "primary_template": "6eb2ab6c16",
+      "do_not_fingerprint_merge": ["6eb2ab6c16"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F34",
+      "iconId": "4879ef90c3",
+      "key": "skill_number",
+      "primary_template": "6eb2ab6c16",
+      "do_not_fingerprint_merge": ["6eb2ab6c16"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F37",
+      "iconId": "4bb070fd6f",
+      "key": "shuffle",
+      "primary_template": "f18923574c",
+      "do_not_fingerprint_merge": ["f18923574c"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F43",
+      "iconId": "5abee514e8",
+      "key": "skill_number",
+      "primary_template": "6eb2ab6c16",
+      "do_not_fingerprint_merge": ["6eb2ab6c16"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F48",
+      "iconId": "6d2b6a9743",
+      "key": "target_plate",
+      "primary_template": "e8447889a0",
+      "do_not_fingerprint_merge": ["e8447889a0"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F55",
+      "iconId": "8acc8afb32",
+      "key": "target_plate",
+      "primary_template": "e8447889a0",
+      "do_not_fingerprint_merge": ["e8447889a0"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F66",
+      "iconId": "a2c0bae6cc",
+      "key": "skill_number",
+      "primary_template": "6eb2ab6c16",
+      "do_not_fingerprint_merge": ["6eb2ab6c16"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F67",
+      "iconId": "a6bb9cc289",
+      "key": "d10",
+      "primary_template": "f143a824e2",
+      "do_not_fingerprint_merge": ["f143a824e2"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F68",
+      "iconId": "a7453810d8",
+      "key": "bleed",
+      "primary_template": "784ec4fe7a",
+      "do_not_fingerprint_merge": ["784ec4fe7a"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F70",
+      "iconId": "a7a0b9209f",
+      "key": "buff",
+      "primary_template": "d4329c2a97",
+      "do_not_fingerprint_merge": ["d4329c2a97"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "F71",
+      "iconId": "a7c056e02a",
+      "key": "bleed",
+      "primary_template": "784ec4fe7a",
+      "do_not_fingerprint_merge": ["784ec4fe7a"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F75",
+      "iconId": "b904edf127",
+      "key": "skill_number",
+      "primary_template": "6eb2ab6c16",
+      "do_not_fingerprint_merge": ["6eb2ab6c16"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F79",
+      "iconId": "bfd00db7ca",
+      "key": "guard",
+      "primary_template": "6bc7093e01",
+      "do_not_fingerprint_merge": ["1d1884bc2a", "6bc7093e01"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "F81",
+      "iconId": "c3bf7c5de5",
+      "key": "heal",
+      "primary_template": "4f849b8ded",
+      "do_not_fingerprint_merge": ["4f849b8ded"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F87",
+      "iconId": "ce0f6cf784",
+      "key": "buff",
+      "primary_template": "d4329c2a97",
+      "do_not_fingerprint_merge": ["d4329c2a97"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "F88",
+      "iconId": "d14acf3666",
+      "key": "d10",
+      "primary_template": "f143a824e2",
+      "do_not_fingerprint_merge": ["f143a824e2"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F92",
+      "iconId": "d9c4a6f358",
+      "key": "skill_number",
+      "primary_template": "6eb2ab6c16",
+      "do_not_fingerprint_merge": ["6eb2ab6c16"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F95",
+      "iconId": "e1224986ff",
+      "key": "shuffle",
+      "primary_template": "f18923574c",
+      "do_not_fingerprint_merge": ["f18923574c"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F96",
+      "iconId": "e16f5147a4",
+      "key": "token_colour",
+      "primary_template": "4b08ecf53b",
+      "do_not_fingerprint_merge": ["4b08ecf53b"],
+      "source_category": "copy_existing_key",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F97",
+      "iconId": "e3479fd8fd",
+      "key": "bleed",
+      "primary_template": "784ec4fe7a",
+      "do_not_fingerprint_merge": ["784ec4fe7a"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F98",
+      "iconId": "e3be4c99dc",
+      "key": "skill_number",
+      "primary_template": "6eb2ab6c16",
+      "do_not_fingerprint_merge": ["6eb2ab6c16"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F100",
+      "iconId": "e8402e9734",
+      "key": "d10",
+      "primary_template": "f143a824e2",
+      "do_not_fingerprint_merge": ["f143a824e2"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F101",
+      "iconId": "e99bb6aa07",
+      "key": "shuffle",
+      "primary_template": "f18923574c",
+      "do_not_fingerprint_merge": ["f18923574c"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F102",
+      "iconId": "eba4fd0f87",
+      "key": "target_plate",
+      "primary_template": "e8447889a0",
+      "do_not_fingerprint_merge": ["e8447889a0"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F104",
+      "iconId": "eccbeaa68d",
+      "key": "heal",
+      "primary_template": "4f849b8ded",
+      "do_not_fingerprint_merge": ["4f849b8ded"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F106",
+      "iconId": "ed60b9a293",
+      "key": "skill_number",
+      "primary_template": "6eb2ab6c16",
+      "do_not_fingerprint_merge": ["6eb2ab6c16"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F107",
+      "iconId": "eed8b5a202",
+      "key": "bleed",
+      "primary_template": "784ec4fe7a",
+      "do_not_fingerprint_merge": ["784ec4fe7a"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F108",
+      "iconId": "f228d562eb",
+      "key": "bleed",
+      "primary_template": "784ec4fe7a",
+      "do_not_fingerprint_merge": ["784ec4fe7a"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F111",
+      "iconId": "f7e863bff1",
+      "key": "life",
+      "primary_template": "6c0295c4e8",
+      "do_not_fingerprint_merge": ["6c0295c4e8"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "F113",
+      "iconId": "f8f441a0ac",
+      "key": "skill_number",
+      "primary_template": "6eb2ab6c16",
+      "do_not_fingerprint_merge": ["6eb2ab6c16"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "G4",
+      "iconId": "1a5f757293",
+      "key": "protection",
+      "primary_template": "4fcb32ac31",
+      "do_not_fingerprint_merge": ["4fcb32ac31"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "G17",
+      "iconId": "7d356aa0fa",
+      "key": "protection",
+      "primary_template": "4fcb32ac31",
+      "do_not_fingerprint_merge": ["1a5f757293", "4fcb32ac31", "fc4775d984"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "G34",
+      "iconId": "fc4775d984",
+      "key": "protection",
+      "primary_template": "4fcb32ac31",
+      "do_not_fingerprint_merge": ["4fcb32ac31"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "H2",
+      "iconId": "5c791863e9",
+      "key": "protection",
+      "primary_template": "4fcb32ac31",
+      "do_not_fingerprint_merge": ["4fcb32ac31", "7382930ba2"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "H3",
+      "iconId": "5ff4d1af7c",
+      "key": "area_marker",
+      "primary_template": "9120cba1df",
+      "do_not_fingerprint_merge": ["15276792e1", "9120cba1df"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "H5",
+      "iconId": "7382930ba2",
+      "key": "protection",
+      "primary_template": "4fcb32ac31",
+      "do_not_fingerprint_merge": ["4fcb32ac31", "5c791863e9"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "H7",
+      "iconId": "85f18f26f9",
+      "key": "protection",
+      "primary_template": "4fcb32ac31",
+      "do_not_fingerprint_merge": ["4fcb32ac31", "5c791863e9", "7382930ba2"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "H9",
+      "iconId": "963f0628a8",
+      "key": "level_badge",
+      "primary_template": "f35c34b85b",
+      "do_not_fingerprint_merge": ["56ea9289ab", "e1c34ea8a2", "f35c34b85b"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "H10",
+      "iconId": "96cac9ddad",
+      "key": "buff",
+      "primary_template": "d4329c2a97",
+      "do_not_fingerprint_merge": ["d4329c2a97"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "H11",
+      "iconId": "998c722828",
+      "key": "guard",
+      "primary_template": "6bc7093e01",
+      "do_not_fingerprint_merge": ["1d1884bc2a", "6bc7093e01"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "H13",
+      "iconId": "b95f235082",
+      "key": "gold",
+      "primary_template": "011ae63e02",
+      "do_not_fingerprint_merge": ["011ae63e02", "aa81338d06"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "H14",
+      "iconId": "c5731a729f",
+      "key": "light",
+      "primary_template": "9ffbd6087a",
+      "do_not_fingerprint_merge": ["9ffbd6087a", "edd5bed33f"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "H15",
+      "iconId": "f51668b228",
+      "key": "gold",
+      "primary_template": "011ae63e02",
+      "do_not_fingerprint_merge": ["011ae63e02", "aa81338d06"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "I27",
+      "iconId": "77b6eda2c0",
+      "key": "area_marker",
+      "primary_template": "0fd119772a",
+      "do_not_fingerprint_merge": ["0fd119772a", "d5d738b619"],
+      "source_category": "merge_into_existing_hash",
+      "t59u_note": "原稿写明并入该 hash；按 t59u 改为只拷贝 key、保留本 hash，该 hash 仅作模板。"
+    },
+    {
+      "label": "I37",
+      "iconId": "94f08ce095",
+      "key": "occupancy_pips_with_high_ground",
+      "primary_template": "0b3b996f9c",
+      "do_not_fingerprint_merge": ["0b3b996f9c"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "I38",
+      "iconId": "99defa3f83",
+      "key": "occupancy_pips_with_high_ground",
+      "primary_template": "0b3b996f9c",
+      "do_not_fingerprint_merge": ["0b3b996f9c"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "I41",
+      "iconId": "a4752853a1",
+      "key": "occupancy_pips_with_high_ground",
+      "primary_template": "0b3b996f9c",
+      "do_not_fingerprint_merge": ["0b3b996f9c"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "I43",
+      "iconId": "aa1188cfce",
+      "key": "occupancy_pips_with_high_ground",
+      "primary_template": "0b3b996f9c",
+      "do_not_fingerprint_merge": ["0b3b996f9c"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "I48",
+      "iconId": "b609dfb7d1",
+      "key": "occupancy_pips_with_high_ground",
+      "primary_template": "0b3b996f9c",
+      "do_not_fingerprint_merge": ["0b3b996f9c", "14eeb2b269", "14f0d1c96a", "dadfef68fe"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "I56",
+      "iconId": "ca7729301e",
+      "key": "location",
+      "primary_template": "432714b571",
+      "do_not_fingerprint_merge": ["432714b571"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "I68",
+      "iconId": "ef662409e2",
+      "key": "occupancy_pips_with_high_ground",
+      "primary_template": "0b3b996f9c",
+      "do_not_fingerprint_merge": ["0b3b996f9c"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "I70",
+      "iconId": "f9f205b9e1",
+      "key": "loot_token_placement",
+      "primary_template": "7e288c22e5",
+      "do_not_fingerprint_merge": ["7e288c22e5"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "I72",
+      "iconId": "fe27c0e959",
+      "key": "area_marker",
+      "primary_template": "15276792e1",
+      "do_not_fingerprint_merge": ["15276792e1"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    },
+    {
+      "label": "I73",
+      "iconId": "fe60b8b3f7",
+      "key": "occupancy_pips_with_high_ground",
+      "primary_template": "0b3b996f9c",
+      "do_not_fingerprint_merge": ["0b3b996f9c"],
+      "source_category": "suggested_key_awaiting_board",
+      "t59u_note": "拷贝已有 key，保留本 iconId，不写 merged_into。"
+    }
+  ],
+  "skip_summary": {
+    "pending_confirmation": [
+      "E1",
+      "E5",
+      "E6",
+      "E10",
+      "E13",
+      "E14",
+      "E20",
+      "E21",
+      "E31",
+      "E34",
+      "E43",
+      "E44",
+      "E46",
+      "F6",
+      "F9",
+      "F11",
+      "F12",
+      "F13",
+      "F18",
+      "F19",
+      "F20",
+      "F26",
+      "F27",
+      "F32",
+      "F35",
+      "F38",
+      "F40",
+      "F41",
+      "F42",
+      "F44",
+      "F46",
+      "F50",
+      "F51",
+      "F56",
+      "F61",
+      "F62",
+      "F63",
+      "F64",
+      "F65",
+      "F72",
+      "F76",
+      "F77",
+      "F78",
+      "F80",
+      "F85",
+      "F86",
+      "F90",
+      "F103",
+      "F109",
+      "F112",
+      "G23",
+      "I7",
+      "I8",
+      "I15",
+      "I25",
+      "I29",
+      "I33",
+      "I40",
+      "I51",
+      "I59",
+      "I64",
+      "I67"
+    ],
+    "not_an_icon": [
+      "A27",
+      "A28",
+      "A29",
+      "A30",
+      "A31",
+      "A32",
+      "C1",
+      "C2",
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "D5",
+      "D6",
+      "D7",
+      "D8",
+      "D9",
+      "D10",
+      "D11",
+      "D12",
+      "D13",
+      "D14",
+      "D15",
+      "D16",
+      "D17",
+      "D18",
+      "D19",
+      "D20",
+      "D21",
+      "D22",
+      "D23",
+      "D24",
+      "D25",
+      "D26",
+      "D27",
+      "D28",
+      "D29",
+      "D30",
+      "D31",
+      "D32",
+      "D33",
+      "D34",
+      "D35",
+      "D36",
+      "D37",
+      "D38",
+      "D39",
+      "D40",
+      "D41",
+      "D42",
+      "D43",
+      "D44",
+      "D45",
+      "D46",
+      "D47",
+      "D48",
+      "D49",
+      "D50",
+      "D51",
+      "D52",
+      "D53",
+      "D54",
+      "D55",
+      "D56",
+      "D57",
+      "D58",
+      "D59",
+      "D60",
+      "D61",
+      "D62",
+      "D63",
+      "D64",
+      "D65",
+      "D66",
+      "D67",
+      "D68",
+      "D69",
+      "D70",
+      "D71",
+      "D72",
+      "D73",
+      "D74",
+      "D75",
+      "D76",
+      "D77",
+      "D78",
+      "D79",
+      "D80",
+      "D81",
+      "D82",
+      "D83",
+      "D84",
+      "D85",
+      "D86",
+      "D87",
+      "D88",
+      "E3",
+      "E4",
+      "E8",
+      "E11",
+      "E16",
+      "E17",
+      "E18",
+      "E19",
+      "E25",
+      "E26",
+      "E29",
+      "E33",
+      "E36",
+      "E39",
+      "E41",
+      "E45",
+      "F1",
+      "F2",
+      "F3",
+      "F5",
+      "F16",
+      "F23",
+      "F30",
+      "F31",
+      "F36",
+      "F39",
+      "F47",
+      "F49",
+      "F52",
+      "F53",
+      "F54",
+      "F57",
+      "F58",
+      "F59",
+      "F60",
+      "F69",
+      "F73",
+      "F74",
+      "F82",
+      "F83",
+      "F84",
+      "F89",
+      "F91",
+      "F93",
+      "F94",
+      "F99",
+      "F105",
+      "F110",
+      "F114",
+      "G1",
+      "G2",
+      "G3",
+      "G5",
+      "G6",
+      "G7",
+      "G8",
+      "G9",
+      "G10",
+      "G11",
+      "G12",
+      "G13",
+      "G14",
+      "G15",
+      "G16",
+      "G18",
+      "G19",
+      "G20",
+      "G21",
+      "G22",
+      "G24",
+      "G25",
+      "G26",
+      "G27",
+      "G28",
+      "G29",
+      "G30",
+      "G31",
+      "G32",
+      "G33",
+      "H1",
+      "H4",
+      "H6",
+      "H8",
+      "H12",
+      "I1",
+      "I2",
+      "I3",
+      "I4",
+      "I5",
+      "I6",
+      "I9",
+      "I10",
+      "I11",
+      "I12",
+      "I13",
+      "I14",
+      "I16",
+      "I17",
+      "I18",
+      "I19",
+      "I20",
+      "I21",
+      "I22",
+      "I23",
+      "I24",
+      "I26",
+      "I28",
+      "I30",
+      "I31",
+      "I32",
+      "I34",
+      "I35",
+      "I36",
+      "I39",
+      "I42",
+      "I44",
+      "I45",
+      "I46",
+      "I47",
+      "I49",
+      "I50",
+      "I52",
+      "I53",
+      "I54",
+      "I55",
+      "I57",
+      "I58",
+      "I60",
+      "I61",
+      "I62",
+      "I63",
+      "I65",
+      "I66",
+      "I69",
+      "I71",
+      "I74",
+      "I75",
+      "J1",
+      "J2"
+    ],
+    "overlap": [
+      {
+        "label": "E27",
+        "iconId": "8ae31b7573"
+      },
+      {
+        "label": "F45",
+        "iconId": "63a1a59128"
+      }
+    ],
+    "ignore": [
+      {
+        "label": "K1",
+        "iconId": "b27479506b"
+      }
+    ]
+  },
+  "constraints": {
+    "do_not_invent_keys": true,
+    "do_not_write_merged_into": true,
+    "do_not_touch_execution_layer": true,
+    "do_not_modify_existing_846_rows": true,
+    "do_not_add_first_batch_B5_or_B3": true,
+    "forbidden_templates": ["5281dfacce", "1154a8a4d4"],
+    "start_rank_after_existing_max": true
+  },
+  "occurrence_stats": {
+    "4dcff60584": {
+      "card_occurrences": 13,
+      "occurrences": 34,
+      "categories": "monster_medium:22; monster_large:12"
+    },
+    "bd8833e5c0": {
+      "card_occurrences": 1,
+      "occurrences": 2,
+      "categories": "monster_medium:2"
+    },
+    "070f8b9747": {
+      "card_occurrences": 24,
+      "occurrences": 196,
+      "categories": "monster_large:146; monster_medium:50"
+    },
+    "56ea9289ab": {
+      "card_occurrences": 130,
+      "occurrences": 320,
+      "categories": "monster_medium:158; monster_large:72; boss_ability:60; quest:30"
+    },
+    "a71873e35d": {
+      "card_occurrences": 9,
+      "occurrences": 27,
+      "categories": "monster_medium:27"
+    },
+    "c16b1b4326": {
+      "card_occurrences": 1,
+      "occurrences": 3,
+      "categories": "monster_medium:3"
+    },
+    "55c9152b27": {
+      "card_occurrences": 1,
+      "occurrences": 3,
+      "categories": "monster_medium:3"
+    },
+    "97d99ffd11": {
+      "card_occurrences": 4,
+      "occurrences": 5,
+      "categories": "monster_medium:3; monster_large:2"
+    },
+    "02d5c2a9dc": {
+      "card_occurrences": 2,
+      "occurrences": 2,
+      "categories": "monster_medium:2"
+    },
+    "1e4a1d40ef": {
+      "card_occurrences": 1,
+      "occurrences": 1,
+      "categories": "monster_medium:1"
+    },
+    "3c24532ea0": {
+      "card_occurrences": 1,
+      "occurrences": 1,
+      "categories": "monster_medium:1"
+    },
+    "4008b12811": {
+      "card_occurrences": 4,
+      "occurrences": 4,
+      "categories": "monster_medium:4"
+    },
+    "9f3af480e4": {
+      "card_occurrences": 1,
+      "occurrences": 1,
+      "categories": "monster_medium:1"
+    },
+    "c79b193992": {
+      "card_occurrences": 1,
+      "occurrences": 1,
+      "categories": "monster_medium:1"
+    },
+    "6fdb7d91e7": {
+      "card_occurrences": 4,
+      "occurrences": 4,
+      "categories": "curio:4"
+    },
+    "f22bd32ab3": {
+      "card_occurrences": 3,
+      "occurrences": 3,
+      "categories": "curio:3"
+    },
+    "ed2632cef4": {
+      "card_occurrences": 1,
+      "occurrences": 1,
+      "categories": "curio:1"
+    },
+    "409e1fa564": {
+      "card_occurrences": 14,
+      "occurrences": 28,
+      "categories": "monster_large:22; monster_medium:6"
+    },
+    "45dd6b0c38": {
+      "card_occurrences": 12,
+      "occurrences": 12,
+      "categories": "room:12"
+    },
+    "52c98eccde": {
+      "card_occurrences": 16,
+      "occurrences": 32,
+      "categories": "curio:32"
+    },
+    "7b3973ce4e": {
+      "card_occurrences": 7,
+      "occurrences": 14,
+      "categories": "monster_medium:14"
+    },
+    "81ae30f594": {
+      "card_occurrences": 12,
+      "occurrences": 12,
+      "categories": "room:12"
+    },
+    "b0117cb1fe": {
+      "card_occurrences": 4,
+      "occurrences": 8,
+      "categories": "monster_medium:8"
+    },
+    "d47e8d1f2f": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "d8c51d2ad5": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "e5419084cd": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "1f5d70530d": {
+      "card_occurrences": 74,
+      "occurrences": 154,
+      "categories": "monster_medium:88; monster_large:66"
+    },
+    "e54dd5b3a4": {
+      "card_occurrences": 1,
+      "occurrences": 2,
+      "categories": "monster_medium:2"
+    },
+    "67dc216fc3": {
+      "card_occurrences": 11,
+      "occurrences": 17,
+      "categories": "quest:17"
+    },
+    "a488fd5ff1": {
+      "card_occurrences": 8,
+      "occurrences": 15,
+      "categories": "quest:15"
+    },
+    "af3ce426ec": {
+      "card_occurrences": 13,
+      "occurrences": 22,
+      "categories": "quest:22"
+    },
+    "07fe3c7cbb": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "32b34730ae": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "3467871a27": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "3c534efb34": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "4f6f323d06": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "6d6fd12fe3": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "6f0ed25732": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "77619c525f": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "8e79f79fd2": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "9a01d63aa3": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "a9842fc625": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "b87961ca90": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "bdfee22cab": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "be75dfc6f4": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "c5ca664d0d": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "c89c1278a9": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "0871e6f708": {
+      "card_occurrences": 9,
+      "occurrences": 12,
+      "categories": "monster_large:6; monster_medium:6"
+    },
+    "11005c7ecb": {
+      "card_occurrences": 21,
+      "occurrences": 54,
+      "categories": "monster_large:32; monster_medium:22"
+    },
+    "12012d6f71": {
+      "card_occurrences": 2,
+      "occurrences": 4,
+      "categories": "monster_medium:4"
+    },
+    "153e8477d7": {
+      "card_occurrences": 6,
+      "occurrences": 12,
+      "categories": "monster_medium:12"
+    },
+    "1ec40993e7": {
+      "card_occurrences": 1,
+      "occurrences": 1,
+      "categories": "monster_medium:1"
+    },
+    "1f9725aec5": {
+      "card_occurrences": 8,
+      "occurrences": 11,
+      "categories": "monster_large:9; monster_medium:2"
+    },
+    "220ff3edb0": {
+      "card_occurrences": 3,
+      "occurrences": 6,
+      "categories": "monster_large:6"
+    },
+    "2b5a6ff67f": {
+      "card_occurrences": 3,
+      "occurrences": 6,
+      "categories": "monster_large:6"
+    },
+    "2c09683bde": {
+      "card_occurrences": 8,
+      "occurrences": 16,
+      "categories": "monster_large:14; monster_medium:2"
+    },
+    "34761ba833": {
+      "card_occurrences": 1,
+      "occurrences": 2,
+      "categories": "monster_medium:2"
+    },
+    "34a2a004de": {
+      "card_occurrences": 15,
+      "occurrences": 34,
+      "categories": "monster_large:18; monster_medium:16"
+    },
+    "3e0a8a3c43": {
+      "card_occurrences": 13,
+      "occurrences": 17,
+      "categories": "monster_medium:11; monster_large:6"
+    },
+    "3f5e88e3f6": {
+      "card_occurrences": 3,
+      "occurrences": 6,
+      "categories": "monster_large:6"
+    },
+    "46ee75d104": {
+      "card_occurrences": 1,
+      "occurrences": 4,
+      "categories": "monster_medium:4"
+    },
+    "4879ef90c3": {
+      "card_occurrences": 47,
+      "occurrences": 192,
+      "categories": "monster_large:110; monster_medium:82"
+    },
+    "4bb070fd6f": {
+      "card_occurrences": 4,
+      "occurrences": 8,
+      "categories": "monster_medium:8"
+    },
+    "5abee514e8": {
+      "card_occurrences": 15,
+      "occurrences": 30,
+      "categories": "monster_large:18; monster_medium:12"
+    },
+    "6d2b6a9743": {
+      "card_occurrences": 10,
+      "occurrences": 10,
+      "categories": "monster_large:5; monster_medium:5"
+    },
+    "8acc8afb32": {
+      "card_occurrences": 3,
+      "occurrences": 3,
+      "categories": "monster_large:2; monster_medium:1"
+    },
+    "a2c0bae6cc": {
+      "card_occurrences": 1,
+      "occurrences": 2,
+      "categories": "monster_medium:2"
+    },
+    "a6bb9cc289": {
+      "card_occurrences": 37,
+      "occurrences": 126,
+      "categories": "monster_large:90; monster_medium:36"
+    },
+    "a7453810d8": {
+      "card_occurrences": 4,
+      "occurrences": 8,
+      "categories": "monster_large:8"
+    },
+    "a7a0b9209f": {
+      "card_occurrences": 3,
+      "occurrences": 6,
+      "categories": "monster_medium:6"
+    },
+    "a7c056e02a": {
+      "card_occurrences": 5,
+      "occurrences": 10,
+      "categories": "monster_large:6; monster_medium:4"
+    },
+    "b904edf127": {
+      "card_occurrences": 37,
+      "occurrences": 74,
+      "categories": "monster_medium:68; monster_large:6"
+    },
+    "bfd00db7ca": {
+      "card_occurrences": 1,
+      "occurrences": 2,
+      "categories": "monster_medium:2"
+    },
+    "c3bf7c5de5": {
+      "card_occurrences": 4,
+      "occurrences": 8,
+      "categories": "monster_medium:8"
+    },
+    "ce0f6cf784": {
+      "card_occurrences": 2,
+      "occurrences": 4,
+      "categories": "monster_medium:4"
+    },
+    "d14acf3666": {
+      "card_occurrences": 1,
+      "occurrences": 2,
+      "categories": "monster_medium:2"
+    },
+    "d9c4a6f358": {
+      "card_occurrences": 3,
+      "occurrences": 6,
+      "categories": "monster_large:6"
+    },
+    "e1224986ff": {
+      "card_occurrences": 9,
+      "occurrences": 18,
+      "categories": "monster_medium:10; monster_large:8"
+    },
+    "e16f5147a4": {
+      "card_occurrences": 1,
+      "occurrences": 2,
+      "categories": "monster_large:2"
+    },
+    "e3479fd8fd": {
+      "card_occurrences": 5,
+      "occurrences": 10,
+      "categories": "monster_medium:10"
+    },
+    "e3be4c99dc": {
+      "card_occurrences": 11,
+      "occurrences": 30,
+      "categories": "monster_medium:18; monster_large:12"
+    },
+    "e8402e9734": {
+      "card_occurrences": 38,
+      "occurrences": 144,
+      "categories": "monster_large:92; monster_medium:52"
+    },
+    "e99bb6aa07": {
+      "card_occurrences": 4,
+      "occurrences": 10,
+      "categories": "monster_large:8; monster_medium:2"
+    },
+    "eba4fd0f87": {
+      "card_occurrences": 6,
+      "occurrences": 6,
+      "categories": "monster_large:6"
+    },
+    "eccbeaa68d": {
+      "card_occurrences": 4,
+      "occurrences": 8,
+      "categories": "monster_medium:8"
+    },
+    "ed60b9a293": {
+      "card_occurrences": 1,
+      "occurrences": 2,
+      "categories": "monster_medium:2"
+    },
+    "eed8b5a202": {
+      "card_occurrences": 1,
+      "occurrences": 2,
+      "categories": "monster_medium:2"
+    },
+    "f228d562eb": {
+      "card_occurrences": 3,
+      "occurrences": 6,
+      "categories": "monster_large:6"
+    },
+    "f7e863bff1": {
+      "card_occurrences": 45,
+      "occurrences": 90,
+      "categories": "monster_medium:64; monster_large:26"
+    },
+    "f8f441a0ac": {
+      "card_occurrences": 24,
+      "occurrences": 50,
+      "categories": "monster_large:38; monster_medium:12"
+    },
+    "1a5f757293": {
+      "card_occurrences": 1,
+      "occurrences": 1,
+      "categories": "monster_medium:1"
+    },
+    "7d356aa0fa": {
+      "card_occurrences": 10,
+      "occurrences": 10,
+      "categories": "monster_large:5; monster_medium:5"
+    },
+    "fc4775d984": {
+      "card_occurrences": 4,
+      "occurrences": 4,
+      "categories": "monster_medium:4"
+    },
+    "5c791863e9": {
+      "card_occurrences": 1,
+      "occurrences": 1,
+      "categories": "boss_ability:1"
+    },
+    "5ff4d1af7c": {
+      "card_occurrences": 3,
+      "occurrences": 6,
+      "categories": "boss_ability:6"
+    },
+    "7382930ba2": {
+      "card_occurrences": 1,
+      "occurrences": 1,
+      "categories": "boss_ability:1"
+    },
+    "85f18f26f9": {
+      "card_occurrences": 1,
+      "occurrences": 2,
+      "categories": "boss_ability:2"
+    },
+    "963f0628a8": {
+      "card_occurrences": 6,
+      "occurrences": 12,
+      "categories": "boss_ability:12"
+    },
+    "96cac9ddad": {
+      "card_occurrences": 1,
+      "occurrences": 2,
+      "categories": "boss_ability:2"
+    },
+    "998c722828": {
+      "card_occurrences": 1,
+      "occurrences": 2,
+      "categories": "boss_ability:2"
+    },
+    "b95f235082": {
+      "card_occurrences": 2,
+      "occurrences": 4,
+      "categories": "boss_ability:4"
+    },
+    "c5731a729f": {
+      "card_occurrences": 5,
+      "occurrences": 16,
+      "categories": "boss_ability:16"
+    },
+    "f51668b228": {
+      "card_occurrences": 1,
+      "occurrences": 2,
+      "categories": "boss_ability:2"
+    },
+    "77b6eda2c0": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "94f08ce095": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "99defa3f83": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "a4752853a1": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "aa1188cfce": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "b609dfb7d1": {
+      "card_occurrences": 20,
+      "occurrences": 446,
+      "categories": "dungeon_tile:446"
+    },
+    "ca7729301e": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "ef662409e2": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "f9f205b9e1": {
+      "card_occurrences": 16,
+      "occurrences": 110,
+      "categories": "dungeon_tile:110"
+    },
+    "fe27c0e959": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    },
+    "fe60b8b3f7": {
+      "card_occurrences": 0,
+      "occurrences": 0,
+      "categories": "pending_extract:0"
+    }
+  }
+}
