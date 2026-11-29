@@ -48,6 +48,17 @@ describe("Weald R-232 已核准战斗目录", () => {
     });
   });
 
+  it("战斗抗性读取 R-232 语义，兼容从新图样生成的印刷字段", () => {
+    const source = sources();
+    const first = source.medium.cards[0]!;
+    const rules = first.rules as { wealdProfile: { resistanceIcon: string } };
+    const printed = first.resistances as { iconId: string }[];
+    const original = buildWealdMonsterCatalog(source.medium, source.large);
+    rules.wealdProfile.resistanceIcon = "a".repeat(10);
+    printed[0]!.iconId = rules.wealdProfile.resistanceIcon;
+    expect(buildWealdMonsterCatalog(source.medium, source.large)).toEqual(original);
+  });
+
   it.each(["dodge", "resistance", "profile", "missing", "duplicate", "source"])(
     "拒绝 %s 漂移，不清除源数据的审阅门来绕过验证",
     (mutation) => {

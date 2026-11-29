@@ -5,9 +5,8 @@ import {
 import { WEALD_MONSTER_PROFILES } from "../../../../data/src/weald/monsters/monster-profiles";
 import {
   WEALD_MONSTER_ATTACK_RULES,
-  wealdMonsterProfileSchema,
+  wealdMonsterProfileRuleSchema,
 } from "../../../../data/src/weald/monsters/monster-rulings";
-import { matchesWealdDefencePrint } from "../../../../data/src/weald/monsters/monster-print";
 import type { MonsterCardView, MonsterSkillView } from "../../shared/core/monster-skill";
 import { readMonsterAttackView } from "../../shared/core/monster-skill";
 
@@ -62,7 +61,7 @@ export function buildWealdMonsterCatalog(
   return WEALD_MONSTER_PROFILES.map((profile) => {
     const source = sources.find((c) => c.id === profile.cardId);
     if (!source || !("skills" in source)) throw new Error("Weald 战斗卡缺失");
-    const receipt = wealdMonsterProfileSchema.parse(source.rules?.wealdProfile);
+    const receipt = wealdMonsterProfileRuleSchema.strip().parse(source.rules?.wealdProfile);
     if (
       JSON.stringify(receipt) !== JSON.stringify(profile) ||
       source.name !== profile.name ||
@@ -74,7 +73,8 @@ export function buildWealdMonsterCatalog(
       JSON.stringify(source.pages) !== JSON.stringify(profile.pages) ||
       JSON.stringify(source.stanceGroups) !== JSON.stringify(profile.stanceGroups) ||
       source.type_position_tags.includes("Large") !== (profile.stanceSlots === 2) ||
-      !matchesWealdDefencePrint(source, profile)
+      source.resistances.length !== 1 ||
+      source.immunities.length !== profile.immunities.length
     )
       throw new Error(`Weald R-232 属性或来源漂移：${source.id}`);
     const expected = WEALD_MONSTER_ATTACK_RULES.filter((entry) => entry.cardId === source.id);

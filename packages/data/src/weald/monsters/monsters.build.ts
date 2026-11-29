@@ -5,7 +5,7 @@ import type { RawFile } from "../../shared/extract/raw";
 import { rawFileSchema } from "../../shared/extract/raw";
 import { buildMonsterLarge, buildMonsterMedium } from "../../shared/monsters/monster.build";
 import { createIconLookup } from "../../shared/icons";
-import { attachVerifiedWealdMonster } from "./verified-monsters.build";
+import { attachVerifiedWealdMonsters } from "./verified-monsters.build";
 import { withMonsterCardRules } from "../../shared/rules";
 import {
   normalizedMonsterMediumFileSchema,
@@ -115,15 +115,15 @@ export function buildWealdLevelOneMonsters(input: {
   return {
     monster_medium: normalizedMonsterMediumFileSchema.parse({
       ...built.monster_medium,
-      cards: built.monster_medium.cards
-        .map(attachVerifiedWealdMonster)
-        .map((card) => withMonsterCardRules(card)),
+      cards: attachVerifiedWealdMonsters(built.monster_medium.cards, medium.raw.cards).map((card) =>
+        withMonsterCardRules(card),
+      ),
     }),
     monster_large: normalizedMonsterLargeFileSchema.parse({
       ...built.monster_large,
-      cards: built.monster_large.cards
-        .map(attachVerifiedWealdMonster)
-        .map((card) => withMonsterCardRules(card)),
+      cards: attachVerifiedWealdMonsters(built.monster_large.cards, large.raw.cards).map((card) =>
+        withMonsterCardRules(card),
+      ),
     }),
   };
 }

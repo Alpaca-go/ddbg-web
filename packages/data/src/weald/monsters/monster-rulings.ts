@@ -19,6 +19,10 @@ export const wealdMonsterProfileSchema = z.strictObject({
   immunities: z.array(z.never()).length(0),
 });
 
+export const wealdMonsterProfileRuleSchema = wealdMonsterProfileSchema.omit({
+  resistanceIcon: true,
+});
+
 /** R-230：仅当前五种 I 级怪物；保留原始效果签名，不批准整卡或全局图标。 */
 export const wealdMonsterAttackSchema = z.strictObject({
   ruling: z.literal("R-230"),

@@ -1,5 +1,4 @@
-import { printSourceIcon } from "../../shared/print-icons";
-import { wealdMonsterProfileSchema } from "./monster-rulings";
+import { wealdMonsterProfileRuleSchema } from "./monster-rulings";
 import type { NormalizedMonsterLargeCard } from "../../shared/schema";
 
 const all = ["aggressive", "defensive", "ranged", "support"] as const;
@@ -10,7 +9,6 @@ type Profile = {
   life: number;
   pages: number[];
   resistance: "blight" | "stun";
-  resistanceIcon: string;
   stanceSlots: 1 | 2;
   stanceGroups: NonNullable<NormalizedMonsterLargeCard["stanceGroups"]>;
 };
@@ -20,9 +18,6 @@ const profiles: Record<string, Profile> = {
     life: 6,
     pages: [1, 2, 3],
     resistance: "blight",
-    resistanceIcon: printSourceIcon(
-      "extension/weald/raw/monster_medium.json:monster_medium:weald:p001:front:9",
-    ),
     stanceSlots: 1,
     dodge: 0,
     speed: 1,
@@ -42,9 +37,6 @@ const profiles: Record<string, Profile> = {
     life: 7,
     pages: [6, 7, 8],
     resistance: "stun",
-    resistanceIcon: printSourceIcon(
-      "extension/weald/raw/monster_large.json:monster_large:weald:p001:front:7",
-    ),
     stanceSlots: 1,
     dodge: 2,
     speed: 3,
@@ -55,9 +47,6 @@ const profiles: Record<string, Profile> = {
     life: 14,
     pages: [9, 10, 11],
     resistance: "blight",
-    resistanceIcon: printSourceIcon(
-      "extension/weald/raw/monster_medium.json:monster_medium:weald:p001:front:9",
-    ),
     stanceSlots: 1,
     dodge: 0,
     speed: 1,
@@ -77,9 +66,6 @@ const profiles: Record<string, Profile> = {
     life: 9,
     pages: [12, 13, 14],
     resistance: "blight",
-    resistanceIcon: printSourceIcon(
-      "extension/weald/raw/monster_medium.json:monster_medium:weald:p001:front:9",
-    ),
     stanceSlots: 1,
     dodge: 1,
     speed: 1,
@@ -99,9 +85,6 @@ const profiles: Record<string, Profile> = {
     life: 22,
     pages: [1, 2],
     resistance: "stun",
-    resistanceIcon: printSourceIcon(
-      "extension/weald/raw/monster_large.json:monster_large:weald:p001:front:7",
-    ),
     stanceSlots: 2,
     dodge: 0,
     speed: 1,
@@ -119,5 +102,5 @@ const profiles: Record<string, Profile> = {
 };
 
 export const WEALD_MONSTER_PROFILES = Object.entries(profiles).map(([cardId, profile]) =>
-  wealdMonsterProfileSchema.parse({ ...profile, cardId, ruling: "R-232", immunities: [] }),
+  wealdMonsterProfileRuleSchema.parse({ ...profile, cardId, ruling: "R-232", immunities: [] }),
 );
