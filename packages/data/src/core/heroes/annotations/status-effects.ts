@@ -2,6 +2,23 @@ import { parseAnnotatedHeroSkillCard } from "../../../shared/schema";
 import type { NormalizedHeroSkillCard } from "../../../shared/schema";
 import { lineSignature, printedPageOf } from "./shared";
 import type { StatusEffectEntry } from "./types";
+import { formatPrintedStatus } from "./status-print";
+
+function expectedStatusLine(entry: StatusEffectEntry): string {
+  const effects = entry.effects.map(formatPrintedStatus);
+  if (entry.printTemplate === undefined) {
+    const prefix = entry.scope === "self" ? "{self_effects} Self" : "{target_effects}";
+    return `${prefix} ${effects.join(", ")}`;
+  }
+  const remaining = new Set(effects.keys());
+  const signature = entry.printTemplate.replace(/\{effect(\d+)\}/g, (_, position: string) => {
+    const index = Number(position);
+    if (!remaining.delete(index)) throw new Error(`状态印刷模板引用无效：${entry.id}`);
+    return effects[index]!;
+  });
+  if (remaining.size > 0) throw new Error(`状态印刷模板缺少效果：${entry.id}`);
+  return signature;
+}
 
 /**
  * 状态效果注解 applier：按 canonical id 定位卡片，逐卡断言卡名 / 等级 / 页码 / 印刷行签名（R-048）。
@@ -59,7 +76,7 @@ export function applyStatusEffects(
       )
         throw new Error(`状态映射射程/目标行漂移：${entry.id}`);
     }
-    if (!line || lineSignature(line) !== entry.signature)
+    if (!line || lineSignature(line) !== expectedStatusLine(entry))
       throw new Error(`状态映射效果行漂移：${entry.id}`);
     for (const segment of line) {
       if (
@@ -69,16 +86,21 @@ export function applyStatusEffects(
       )
         throw new Error(`状态映射含未确认图标：${entry.id}`);
     }
-    const effects = entry.effects.map((effect) => {
-      const indexes = line.flatMap((segment, index) =>
-        segment.type === "icon" && segment.icon.key === effect.kind ? [index] : [],
-      );
-      if (indexes.length !== 1) throw new Error(`状态图标必须唯一存在：${entry.id}/${effect.kind}`);
+    if (
+      entry.effectSegments.length !== entry.effects.length ||
+      new Set(entry.effectSegments).size !== entry.effects.length
+    )
+      throw new Error(`状态效果与核准位置必须一一对应：${entry.id}`);
+    const effects = entry.effects.map((effect, effectIndex) => {
+      const segmentIndex = entry.effectSegments[effectIndex]!;
+      const segment = line[segmentIndex];
+      if (segment?.type !== "icon" || segment.icon.key !== effect.kind)
+        throw new Error(`状态图标必须唯一存在：${entry.id}/${effect.kind}`);
       return {
         ...effect,
         scope: entry.scope,
         lineIndex: entry.lineIndex,
-        segmentIndex: indexes[0]!,
+        segmentIndex,
         ...(entry.scopeLine ? { scopeLineIndex: entry.scopeLine.index } : {}),
       };
     });

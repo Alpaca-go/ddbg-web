@@ -1,4 +1,4 @@
-import { printSourceIcon, printIcon } from "../../shared/print-icons";
+import { printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 
 const condition = z.enum(["stun", "bleed", "blight", "debuff", "shuffle", "disease"]);
@@ -17,8 +17,16 @@ export const higherHeroDefenceSchema = z.strictObject({
   ]),
 });
 export type HigherHeroDefence = z.infer<typeof higherHeroDefenceSchema>;
+type DefenceKind = z.infer<typeof condition>;
+type DefencePrint = DefenceKind | readonly [iconId: string, kind: DefenceKind];
 /** R-081/R-088/R-094/R-095分批限定卡与左右栏；不改全局词典。 */
-export const higherHeroDefenceApprovals = [
+export const higherHeroDefenceApprovals: readonly {
+  id: string;
+  name: string;
+  level: number;
+  resistances: readonly DefencePrint[];
+  immunities: readonly DefencePrint[];
+}[] = [
   {
     id: "hero_stat:p001:back",
     name: "CRUSADER",
@@ -33,11 +41,8 @@ export const higherHeroDefenceApprovals = [
     id: "hero_stat:p002:front",
     name: "CRUSADER",
     level: 3,
-    resistances: [
-      [printIcon("stun", 114), "stun"],
-      [printIcon("debuff", 344), "debuff"],
-    ],
-    immunities: [[printIcon("shuffle_resist", 417), "shuffle"]],
+    resistances: ["stun", "debuff"],
+    immunities: ["shuffle"],
   },
   {
     id: "hero_stat:p003:back",
@@ -45,7 +50,7 @@ export const higherHeroDefenceApprovals = [
     level: 2,
     resistances: [
       [printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p003:back:10"), "bleed"],
-      [printIcon("blight", 371), "blight"],
+      "blight",
     ],
     immunities: [],
   },
@@ -54,9 +59,9 @@ export const higherHeroDefenceApprovals = [
     name: "HELLION",
     level: 3,
     resistances: [
-      [printIcon("stun", 114), "stun"],
+      "stun",
       [printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p004:front:11"), "bleed"],
-      [printIcon("blight", 371), "blight"],
+      "blight",
     ],
     immunities: [],
   },
@@ -64,10 +69,7 @@ export const higherHeroDefenceApprovals = [
     id: "hero_stat:p007:back",
     name: "HIGHWAYMAN",
     level: 2,
-    resistances: [
-      [printIcon("stun", 114), "stun"],
-      [printIcon("bleed", 299), "bleed"],
-    ],
+    resistances: ["stun", "bleed"],
     immunities: [],
   },
   {
@@ -75,9 +77,9 @@ export const higherHeroDefenceApprovals = [
     name: "HIGHWAYMAN",
     level: 3,
     resistances: [
-      [printIcon("stun", 114), "stun"],
+      "stun",
       [printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p004:front:11"), "bleed"],
-      [printIcon("blight", 371), "blight"],
+      "blight",
     ],
     immunities: [],
   },
@@ -85,30 +87,21 @@ export const higherHeroDefenceApprovals = [
     id: "hero_stat:p009:back",
     name: "VESTAL",
     level: 2,
-    resistances: [
-      [printIcon("stun", 114), "stun"],
-      [printIcon("bleed", 299), "bleed"],
-    ],
+    resistances: ["stun", "bleed"],
     immunities: [],
   },
   {
     id: "hero_stat:p010:front",
     name: "VESTAL",
     level: 3,
-    resistances: [
-      [printIcon("stun", 114), "stun"],
-      [printIcon("bleed", 299), "bleed"],
-    ],
-    immunities: [[printIcon("disease", 466), "disease"]],
+    resistances: ["stun", "bleed"],
+    immunities: ["disease"],
   },
   {
     id: "hero_stat:p005:back",
     name: "BOUNTY HUNTER",
     level: 2,
-    resistances: [
-      [printIcon("stun", 114), "stun"],
-      [printIcon("debuff", 344), "debuff"],
-    ],
+    resistances: ["stun", "debuff"],
     immunities: [],
   },
   {
@@ -116,9 +109,9 @@ export const higherHeroDefenceApprovals = [
     name: "BOUNTY HUNTER",
     level: 3,
     resistances: [
-      [printIcon("stun", 114), "stun"],
+      "stun",
       [printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p006:front:11"), "debuff"],
-      [printIcon("bleed", 516), "bleed"],
+      "bleed",
     ],
     immunities: [],
   },
@@ -126,8 +119,8 @@ export const higherHeroDefenceApprovals = [
     id: "hero_stat:p013:back",
     name: "PLAGUE DOCTOR",
     level: 2,
-    resistances: [[printIcon("blight", 219), "blight"]],
-    immunities: [[printIcon("disease", 466), "disease"]],
+    resistances: ["blight"],
+    immunities: ["disease"],
   },
   {
     id: "hero_stat:p014:front",
@@ -136,7 +129,7 @@ export const higherHeroDefenceApprovals = [
     resistances: [],
     immunities: [
       [printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p014:front:12"), "blight"],
-      [printIcon("disease", 466), "disease"],
+      "disease",
     ],
   },
   {
@@ -145,7 +138,7 @@ export const higherHeroDefenceApprovals = [
     level: 2,
     resistances: [
       [printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p018:front:14"), "blight"],
-      [printIcon("debuff", 344), "debuff"],
+      "debuff",
     ],
     immunities: [],
   },
@@ -154,9 +147,9 @@ export const higherHeroDefenceApprovals = [
     name: "GRAVE ROBBER",
     level: 3,
     resistances: [
-      [printIcon("bleed", 299), "bleed"],
+      "bleed",
       [printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p018:front:14"), "blight"],
-      [printIcon("debuff", 344), "debuff"],
+      "debuff",
     ],
     immunities: [],
   },
@@ -165,7 +158,7 @@ export const higherHeroDefenceApprovals = [
     name: "OCCULTIST",
     level: 2,
     resistances: [
-      [printIcon("bleed", 299), "bleed"],
+      "bleed",
       [printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p019:back:10"), "debuff"],
     ],
     immunities: [],
@@ -175,9 +168,9 @@ export const higherHeroDefenceApprovals = [
     name: "OCCULTIST",
     level: 3,
     resistances: [
-      [printIcon("bleed", 299), "bleed"],
+      "bleed",
       [printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p018:front:14"), "blight"],
-      [printIcon("debuff", 344), "debuff"],
+      "debuff",
     ],
     immunities: [],
   },
@@ -185,48 +178,42 @@ export const higherHeroDefenceApprovals = [
     id: "hero_stat:p015:back",
     name: "ARBALEST",
     level: 2,
-    resistances: [
-      [printIcon("stun", 114), "stun"],
-      [printIcon("shuffle_resist", 417), "shuffle"],
-    ],
+    resistances: ["stun", "shuffle"],
     immunities: [],
   },
   {
     id: "hero_stat:p016:front",
     name: "ARBALEST",
     level: 3,
-    resistances: [[printIcon("stun", 114), "stun"]],
-    immunities: [[printIcon("shuffle_resist", 417), "shuffle"]],
+    resistances: ["stun"],
+    immunities: ["shuffle"],
   },
   {
     id: "hero_stat:p022:front",
     name: "ABOMINATION",
     level: 2,
-    resistances: [
-      [printIcon("stun", 114), "stun"],
-      [printIcon("blight", 219), "blight"],
-    ],
+    resistances: ["stun", "blight"],
     immunities: [],
   },
   {
     id: "hero_stat:p023:front",
     name: "ABOMINATION",
     level: 3,
-    resistances: [[printIcon("stun", 114), "stun"]],
-    immunities: [[printIcon("blight", 219), "blight"]],
+    resistances: ["stun"],
+    immunities: ["blight"],
   },
   {
     // Q-104（2026-11-08）：Antiquarian III 免疫 = 位移 + 疾病；左栏 Blight 抗性。
     id: "hero_stat:warrens:antiquarian:p002:front",
     name: "ANTIQUARIAN",
     level: 3,
-    resistances: [[printIcon("blight", 219), "blight"]],
+    resistances: ["blight"],
     immunities: [
       [printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p014:front:12"), "shuffle"],
-      [printIcon("disease", 466), "disease"],
+      "disease",
     ],
   },
-] as const;
+];
 // R-215：按核对稿的印刷正背面逐卡记录。部分旧提取的图标与当前印刷版不同。
 const reviewedHeroDefenceRows: readonly (readonly [
   id: string,
@@ -269,8 +256,8 @@ function originalHigherDefence(id: string): HigherHeroDefence | undefined {
   const row = higherHeroDefenceApprovals.find((r) => r.id === id);
   return row
     ? {
-        resistances: row.resistances.map((r) => r[1]),
-        immunities: row.immunities.map((r) => r[1]),
+        resistances: row.resistances.map((r) => (typeof r === "string" ? r : r[1])),
+        immunities: row.immunities.map((r) => (typeof r === "string" ? r : r[1])),
         source: id.endsWith(":back") ? "print_back" : "print_front",
         approval:
           row.name === "ARBALEST" || row.name === "ABOMINATION"

@@ -5,6 +5,8 @@ import type { IconLookup } from "../../shared/icons";
 import { heroSkillId } from "./hero-registry";
 import type { NormalizedHeroSkillFile } from "../../shared/schema";
 import { normalizedHeroSkillFileSchema } from "../../shared/schema";
+import { STATUS_EFFECTS } from "./annotations";
+import { resolveReviewedStatusPrint } from "./annotations/reviewed-status-print";
 import {
   rawIndex,
   requireRaw,
@@ -34,6 +36,13 @@ export function buildHeroSkills(
     const front = printed.faces.front;
     const back = printed.faces.back;
     if (!back) throw new Error(`${card.id} 缺少背面`);
+    const canonicalId = canonicalSkillId(card);
+    const reviews = STATUS_EFFECTS.filter(
+      (entry) => entry.id === canonicalId && !entry.afterPrintFixes,
+    );
+    const reviewedPrint = reviews.length
+      ? resolveReviewedStatusPrint(card.id, card.effect_lines_raw, front, lookup, reasons, reviews)
+      : undefined;
     const shared = {
       id: card.id,
       pages: card.pages,
@@ -43,11 +52,12 @@ export function buildHeroSkills(
       source: { file: front.file, page: front.page },
       printed_labels: printedLabels(card),
       unlabeled_numbers: unlabeledNumbers(card, lookup, reasons),
-      effect_lines: resolveLines(card.effect_lines_raw, lookup, reasons),
+      effect_lines:
+        reviewedPrint?.effectLines ?? resolveLines(card.effect_lines_raw, lookup, reasons),
       top_row_icons: faceIcons(card.top_row_icons, lookup, reasons),
       name_row_icons: faceIcons(card.name_row_icons, lookup, reasons),
       stats_line: statsLine(card.stats_line_raw, lookup, reasons),
-      front_icons: faceIcons(front.icons, lookup, reasons),
+      front_icons: reviewedPrint?.frontIcons ?? faceIcons(front.icons, lookup, reasons),
       back_icons: faceIcons(back.icons, lookup, reasons),
       issues: card.issues,
     };
@@ -82,12 +92,13 @@ export function buildHeroSkills(
   });
 }
 
+function canonicalSkillId(card: Pick<HeroSkillCard, "id" | "pages"> & { hero?: string | null }) {
+  const page = card.pages[0]!;
+  const globalPage = card.id.startsWith("hero_skill:musketeer:") ? 357 + page : page;
+  return heroSkillId(card.hero ?? "ABOMINATION", globalPage);
+}
+
 /** 所有旧 ID 审批/状态接线完成后，再统一映射到 v1.1 canonical ID。 */
 export function canonicalHeroSkillCards(cards: NormalizedHeroSkillFile["cards"]) {
-  return cards.map((card) => {
-    const page = card.pages[0]!;
-    const hero = card.hero ?? "ABOMINATION";
-    const globalPage = card.id.startsWith("hero_skill:musketeer:") ? 357 + page : page;
-    return { ...card, id: heroSkillId(hero, globalPage) };
-  });
+  return cards.map((card) => ({ ...card, id: canonicalSkillId(card) }));
 }

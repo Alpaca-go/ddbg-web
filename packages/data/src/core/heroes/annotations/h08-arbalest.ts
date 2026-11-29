@@ -47,8 +47,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h08:p152",
     name: "Suppressive Fire",
     level: 2,
-    original: ["{target_effects} {debuff} 2t"],
-    lines: ["{target_effects} {debuff} 2t"],
+    original: ["{target_effects} {effect0}"],
+    lines: ["{target_effects} {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -70,8 +70,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h08:p153",
     name: "Suppressive Fire",
     level: 3,
-    original: ["{target_effects} {debuff} 3t"],
-    lines: ["{target_effects} {debuff} 3t"],
+    original: ["{target_effects} {effect0}"],
+    lines: ["{target_effects} {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -93,8 +93,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h08:p155",
     name: "Sniper’s Mark",
     level: 2,
-    original: ["{target_effects} {mark} 3t"],
-    lines: ["{target_effects} {mark} 3t"],
+    original: ["{target_effects} {effect0}"],
+    lines: ["{target_effects} {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -116,8 +116,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h08:p156",
     name: "Sniper’s Mark",
     level: 3,
-    original: ["{target_effects} {mark} 4t"],
-    lines: ["{target_effects} {mark} 4t"],
+    original: ["{target_effects} {effect0}"],
+    lines: ["{target_effects} {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -167,8 +167,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h08:p164",
     name: "Battlefield Bandage",
     level: 2,
-    original: ["{self_effects} Self {buff} 2t"],
-    lines: ["{self_effects} Self {buff} 2t"],
+    original: ["{self_effects} Self {effect0}"],
+    lines: ["{self_effects} Self {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -190,8 +190,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h08:p165",
     name: "Battlefield Bandage",
     level: 3,
-    original: ["{self_effects} Self {buff} 2t"],
-    lines: ["{self_effects} Self {buff} 2t"],
+    original: ["{self_effects} Self {effect0}"],
+    lines: ["{self_effects} Self {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -259,7 +259,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {debuff} 1t",
+    effectSegments: [2],
     effects: [{ kind: "debuff", duration: 1 }],
   },
   {
@@ -268,7 +268,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {mark} 2t",
+    effectSegments: [2],
     effects: [{ kind: "mark", duration: 2 }],
   },
   {
@@ -277,7 +277,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "self",
-    signature: "{self_effects} Self {buff} 2t",
+    effectSegments: [2],
     effects: [{ kind: "buff", duration: 2 }],
   },
   {
@@ -286,7 +286,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 1,
     scope: "target",
-    signature: "{target_monster} : {debuff} 2t",
+    effectSegments: [2],
+    printTemplate: "{target_monster} : {effect0}",
     effects: [{ kind: "debuff", duration: 2 }],
   },
   {
@@ -295,7 +296,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 2,
     lineIndex: 1,
     scope: "target",
-    signature: "{target_monster} : {debuff} 2t",
+    effectSegments: [2],
+    printTemplate: "{target_monster} : {effect0}",
     effects: [{ kind: "debuff", duration: 2 }],
   },
   {
@@ -304,7 +306,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 3,
     lineIndex: 1,
     scope: "target",
-    signature: "{target_monster} : {debuff} 2t",
+    effectSegments: [2],
+    printTemplate: "{target_monster} : {effect0}",
     effects: [{ kind: "debuff", duration: 2 }],
   },
 ];

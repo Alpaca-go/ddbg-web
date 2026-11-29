@@ -20,7 +20,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {stun} 1t",
+    effectSegments: [2],
     effects: [
       {
         kind: "stun",
@@ -34,7 +34,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 2,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {stun} 1t",
+    effectSegments: [2],
     effects: [
       {
         kind: "stun",
@@ -48,7 +48,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 3,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {stun} 1t",
+    effectSegments: [2],
     effects: [
       {
         kind: "stun",
@@ -62,7 +62,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 1,
     scope: "self",
-    signature: "{self_effects} Self {protection} 2t, {mark} 3t, {light} +2",
+    effectSegments: [2, 4],
+    printTemplate: "{self_effects} Self {effect0}, {effect1}, {light} +2",
     effects: [
       {
         kind: "protection",
@@ -80,7 +81,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 2,
     lineIndex: 1,
     scope: "self",
-    signature: "{self_effects} Self {protection} 3t, {mark} 3t, {light} +2",
+    effectSegments: [2, 4],
+    printTemplate: "{self_effects} Self {effect0}, {effect1}, {light} +2",
     effects: [
       {
         kind: "protection",
@@ -98,7 +100,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 3,
     lineIndex: 1,
     scope: "self",
-    signature: "{self_effects} Self {protection} 3t, {mark} 2t, {light} +2",
+    effectSegments: [2, 4],
+    printTemplate: "{self_effects} Self {effect0}, {effect1}, {light} +2",
     effects: [
       {
         kind: "protection",
@@ -139,7 +142,6 @@ const supportEntries: readonly SupportEffectEntry[] = [
     page: 19,
     lineIndex: 1,
     targetSignature: "{range}0{target_hero}",
-    effectSignature: "{target_effects}{damage_or_heal_combined_marker}{heal}1,{stress}-1,{light}+1",
     effects: { heal: 1, stress: -1, light: 1 },
   },
   {
@@ -149,7 +151,6 @@ const supportEntries: readonly SupportEffectEntry[] = [
     page: 20,
     lineIndex: 2,
     targetSignature: "{range}1{target_hero}",
-    effectSignature: "{target_effects}{damage_or_heal_combined_marker}{heal}1,{stress}-1,{light}+1",
     effects: { heal: 1, stress: -1, light: 1 },
   },
   {
@@ -159,7 +160,6 @@ const supportEntries: readonly SupportEffectEntry[] = [
     page: 21,
     lineIndex: 2,
     targetSignature: "{range}1{target_hero}{target_hero}",
-    effectSignature: "{target_effects}{damage_or_heal_combined_marker}{heal}1,{stress}-1,{light}+1",
     effects: { heal: 1, stress: -1, light: 1 },
   },
 ];

@@ -16,8 +16,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h11:p212",
     name: "Manacles",
     level: 2,
-    original: ["{target_effects} {stun} 1t"],
-    lines: ["{target_effects} {stun} 1t"],
+    original: ["{target_effects} {effect0}"],
+    lines: ["{target_effects} {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -34,8 +34,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h11:p213",
     name: "Manacles",
     level: 3,
-    original: ["{target_effects} {stun} 1t"],
-    lines: ["{target_effects} {stun} 1t"],
+    original: ["{target_effects} {effect0}"],
+    lines: ["{target_effects} {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -52,8 +52,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h11:p215",
     name: "Beast’s Bile",
     level: 2,
-    original: ["{target_effects} 2 {blight} 3t"],
-    lines: ["{target_effects} 2 {blight} 3t"],
+    original: ["{target_effects} {effect0}"],
+    lines: ["{target_effects} {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -76,8 +76,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h11:p216",
     name: "Beast’s Bile",
     level: 3,
-    original: ["{target_effects} 3 {blight} 3t"],
-    lines: ["{target_effects} 3 {blight} 3t"],
+    original: ["{target_effects} {effect0}"],
+    lines: ["{target_effects} {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -106,7 +106,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {stun} 1t",
+    effectSegments: [2],
     effects: [{ kind: "stun", duration: 1 }],
   },
   {
@@ -115,7 +115,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} 2 {blight} 2t",
+    effectSegments: [2],
     effects: [{ kind: "blight", amount: 2, duration: 2 }],
   },
 ];

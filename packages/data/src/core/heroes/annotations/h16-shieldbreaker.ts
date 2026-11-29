@@ -1,5 +1,4 @@
 import type { BuffGuardEntry, DirectAttackEntry } from "./types";
-import { printIcon } from "../../../shared/print-icons";
 import type { HeroAnnotationEntries, IgnoresEntry, ShuffleEntry, SkillCorrection } from "./types";
 import { defineHeroModule } from "./patch-helpers";
 
@@ -198,11 +197,11 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("buff", 86), from: "lines", relabelAs: "shuffle" },
+        { line: 0, segment: 4, expectKey: "buff", relabelAs: "shuffle" },
         " Pull 1",
       ],
       [
-        { iconId: printIcon("heal", 25), from: "lines", relabelAs: "target_effects" },
+        { line: 1, segment: 0, expectKey: "heal", relabelAs: "target_effects" },
         " Ignores ",
         { icon: "protection" },
       ],
@@ -219,11 +218,11 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("buff", 86), from: "lines", relabelAs: "shuffle" },
+        { line: 0, segment: 4, expectKey: "buff", relabelAs: "shuffle" },
         " Pull 1",
       ],
       [
-        { iconId: printIcon("heal", 25), from: "lines", relabelAs: "target_effects" },
+        { line: 1, segment: 0, expectKey: "heal", relabelAs: "target_effects" },
         " Ignores ",
         { icon: "protection" },
       ],
@@ -240,11 +239,11 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("buff", 86), from: "lines", relabelAs: "shuffle" },
+        { line: 0, segment: 4, expectKey: "buff", relabelAs: "shuffle" },
         " Pull 1",
       ],
       [
-        { iconId: printIcon("heal", 25), from: "lines", relabelAs: "target_effects" },
+        { line: 1, segment: 0, expectKey: "heal", relabelAs: "target_effects" },
         " Ignores ",
         { icon: "protection" },
       ],
@@ -335,10 +334,10 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("buff", 86), from: "lines", relabelAs: "shuffle" },
+        { line: 0, segment: 4, expectKey: "buff", relabelAs: "shuffle" },
         " Push 1",
       ],
-      [{ icon: "target_effects" }, " 2 ", { sourceIcon: "blight" }, " 2t"],
+      [{ icon: "target_effects" }, " {amount0} ", { sourceIcon: "blight" }, " {duration0}t"],
     ],
     annotations: {
       annotation_status_effects: [
@@ -357,10 +356,10 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("buff", 86), from: "lines", relabelAs: "shuffle" },
+        { line: 0, segment: 4, expectKey: "buff", relabelAs: "shuffle" },
         " Push 1",
       ],
-      [{ icon: "target_effects" }, " 2 ", { sourceIcon: "blight" }, " 3t"],
+      [{ icon: "target_effects" }, " {amount0} ", { sourceIcon: "blight" }, " {duration0}t"],
     ],
     annotations: {
       annotation_status_effects: [
@@ -379,10 +378,10 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("buff", 86), from: "lines", relabelAs: "shuffle" },
+        { line: 0, segment: 4, expectKey: "buff", relabelAs: "shuffle" },
         " Push 1",
       ],
-      [{ icon: "target_effects" }, " 2 ", { sourceIcon: "blight" }, " 3t"],
+      [{ icon: "target_effects" }, " {amount0} ", { sourceIcon: "blight" }, " {duration0}t"],
     ],
     annotations: {
       annotation_status_effects: [
@@ -395,17 +394,20 @@ const fixes: readonly SkillCorrection[] = [
     name: "Impale",
     page: 325,
     level: 1,
-    expectedEffects: ["{self_effects}{buff}Self{buff}Push1", "{target_effects}{debuff}1t"],
+    expectedEffects: [
+      "{self_effects}{buff}Self{buff}Push1",
+      "{target_effects}{debuff}{duration0}t",
+    ],
     expectedStats:
       "{range}1{target_hero}{target_hero}{target_hero}{target_hero}Crit0{damage}5Acc9{damage}3",
     effects: [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("buff", 86), from: "lines", relabelAs: "shuffle" },
+        { line: 0, segment: 4, expectKey: "buff", relabelAs: "shuffle" },
         " Push 1",
       ],
-      [{ icon: "target_effects" }, { icon: "debuff" }, " 1t"],
+      [{ icon: "target_effects" }, { icon: "debuff" }, " {duration0}t"],
     ],
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
@@ -434,17 +436,20 @@ const fixes: readonly SkillCorrection[] = [
     name: "Impale",
     page: 326,
     level: 2,
-    expectedEffects: ["{self_effects}{buff}Self{buff}Push1", "{target_effects}{debuff}2t"],
+    expectedEffects: [
+      "{self_effects}{buff}Self{buff}Push1",
+      "{target_effects}{debuff}{duration0}t",
+    ],
     expectedStats:
       "{range}1{target_hero}{target_hero}{target_hero}{target_hero}Crit0{damage}7Acc10{damage}4",
     effects: [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("buff", 86), from: "lines", relabelAs: "shuffle" },
+        { line: 0, segment: 4, expectKey: "buff", relabelAs: "shuffle" },
         " Push 1",
       ],
-      [{ icon: "target_effects" }, { icon: "debuff" }, " 2t"],
+      [{ icon: "target_effects" }, { icon: "debuff" }, " {duration0}t"],
     ],
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
@@ -473,17 +478,20 @@ const fixes: readonly SkillCorrection[] = [
     name: "Impale",
     page: 327,
     level: 3,
-    expectedEffects: ["{self_effects}{buff}Self{buff}Push1", "{target_effects}{debuff}2t"],
+    expectedEffects: [
+      "{self_effects}{buff}Self{buff}Push1",
+      "{target_effects}{debuff}{duration0}t",
+    ],
     expectedStats:
       "{range}1{target_hero}{target_hero}{target_hero}{target_hero}Crit0{damage}9Acc11{damage}6",
     effects: [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("buff", 86), from: "lines", relabelAs: "shuffle" },
+        { line: 0, segment: 4, expectKey: "buff", relabelAs: "shuffle" },
         " Push 1",
       ],
-      [{ icon: "target_effects" }, { icon: "debuff" }, " 2t"],
+      [{ icon: "target_effects" }, { icon: "debuff" }, " {duration0}t"],
     ],
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
@@ -512,16 +520,19 @@ const fixes: readonly SkillCorrection[] = [
     name: "Expose",
     page: 328,
     level: 1,
-    expectedEffects: ["{self_effects}{buff}Self{buff}Push1", "{target_effects}{debuff}1t"],
+    expectedEffects: [
+      "{self_effects}{buff}Self{buff}Push1",
+      "{target_effects}{debuff}{duration0}t",
+    ],
     expectedStats: "{range}1{target_monster}Crit1{damage}9Acc8{damage}5",
     effects: [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("buff", 86), from: "lines", relabelAs: "shuffle" },
+        { line: 0, segment: 4, expectKey: "buff", relabelAs: "shuffle" },
         " Push 1",
       ],
-      [{ icon: "target_effects" }, { icon: "debuff" }, " 1t"],
+      [{ icon: "target_effects" }, { icon: "debuff" }, " {duration0}t"],
     ],
     annotations: {
       annotation_status_effects: [
@@ -534,16 +545,19 @@ const fixes: readonly SkillCorrection[] = [
     name: "Expose",
     page: 329,
     level: 2,
-    expectedEffects: ["{self_effects}{buff}Self{buff}Push1", "{target_effects}{debuff}2t"],
+    expectedEffects: [
+      "{self_effects}{buff}Self{buff}Push1",
+      "{target_effects}{debuff}{duration0}t",
+    ],
     expectedStats: "{range}1{target_monster}Crit1{damage}10Acc9{damage}6",
     effects: [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("buff", 86), from: "lines", relabelAs: "shuffle" },
+        { line: 0, segment: 4, expectKey: "buff", relabelAs: "shuffle" },
         " Push 1",
       ],
-      [{ icon: "target_effects" }, { icon: "debuff" }, " 2t"],
+      [{ icon: "target_effects" }, { icon: "debuff" }, " {duration0}t"],
     ],
     annotations: {
       annotation_status_effects: [
@@ -556,16 +570,19 @@ const fixes: readonly SkillCorrection[] = [
     name: "Expose",
     page: 330,
     level: 3,
-    expectedEffects: ["{self_effects}{buff}Self{buff}Push1", "{target_effects}{debuff}2t"],
+    expectedEffects: [
+      "{self_effects}{buff}Self{buff}Push1",
+      "{target_effects}{debuff}{duration0}t",
+    ],
     expectedStats: "{range}1{target_monster}Crit1{damage}12Acc10{damage}8",
     effects: [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("buff", 86), from: "lines", relabelAs: "shuffle" },
+        { line: 0, segment: 4, expectKey: "buff", relabelAs: "shuffle" },
         " Push 1",
       ],
-      [{ icon: "target_effects" }, { icon: "debuff" }, " 2t"],
+      [{ icon: "target_effects" }, { icon: "debuff" }, " {duration0}t"],
     ],
     annotations: {
       annotation_status_effects: [
@@ -582,7 +599,7 @@ const fixes: readonly SkillCorrection[] = [
     expectedStats: "{range}1{target_monster}Crit1{target_effects}9Acc8{target_effects}6",
     effects: [
       [{ sourceIcon: "target_effects" }, { sourceIcon: "damage" }, "+2vs", { sourceIcon: "mark" }],
-      [{ sourceIcon: "target_effects" }, " 2 ", { sourceIcon: "blight" }, " 2t"],
+      [{ sourceIcon: "target_effects" }, " {amount0} ", { sourceIcon: "blight" }, " {duration0}t"],
     ],
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
@@ -615,7 +632,7 @@ const fixes: readonly SkillCorrection[] = [
     expectedStats: "{range}1{target_monster}Crit1{target_effects}12Acc9{target_effects}8",
     effects: [
       [{ sourceIcon: "target_effects" }, { sourceIcon: "damage" }, "+4vs", { sourceIcon: "mark" }],
-      [{ sourceIcon: "target_effects" }, " 3 ", { sourceIcon: "blight" }, " 2t"],
+      [{ sourceIcon: "target_effects" }, " {amount0} ", { sourceIcon: "blight" }, " {duration0}t"],
     ],
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
@@ -648,7 +665,7 @@ const fixes: readonly SkillCorrection[] = [
     expectedStats: "{range}1{target_monster}Crit1{target_effects}15Acc10{target_effects}10",
     effects: [
       [{ sourceIcon: "target_effects" }, { sourceIcon: "damage" }, "+4vs", { sourceIcon: "mark" }],
-      [{ sourceIcon: "target_effects" }, " 3 ", { sourceIcon: "blight" }, " 2t"],
+      [{ sourceIcon: "target_effects" }, " {amount0} ", { sourceIcon: "blight" }, " {duration0}t"],
     ],
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
@@ -677,11 +694,14 @@ const fixes: readonly SkillCorrection[] = [
     name: "Serpent Sway",
     page: 334,
     level: 1,
-    expectedEffects: ["{range}{buff}Self", "{self_effects}{buff}Self{protection}2t,{mark}Pull1"],
+    expectedEffects: [
+      "{range}{buff}Self",
+      "{self_effects}{buff}Self{protection}{duration0}t,{mark}Pull1",
+    ],
     expectedStats: null,
     effects: [
       [{ sourceIcon: "range" }, " Self"],
-      [{ icon: "self_effects" }, " Self ", { icon: "protection" }, " 2t"],
+      [{ icon: "self_effects" }, " Self ", { icon: "protection" }, " {duration0}t"],
       [{ icon: "self_effects" }, " Self ", { sourceIcon: "shuffle" }, " Pull 1"],
     ],
     numbers: { prepend: [{ text: "0", numeric: 0, left: { sourceIcon: "range" } }] },
@@ -697,11 +717,14 @@ const fixes: readonly SkillCorrection[] = [
     name: "Serpent Sway",
     page: 335,
     level: 2,
-    expectedEffects: ["{range}{buff}Self", "{self_effects}{buff}Self{protection}3t,{mark}Pull1"],
+    expectedEffects: [
+      "{range}{buff}Self",
+      "{self_effects}{buff}Self{protection}{duration0}t,{mark}Pull1",
+    ],
     expectedStats: null,
     effects: [
       [{ sourceIcon: "range" }, " Self"],
-      [{ icon: "self_effects" }, " Self ", { icon: "protection" }, " 3t"],
+      [{ icon: "self_effects" }, " Self ", { icon: "protection" }, " {duration0}t"],
       [{ icon: "self_effects" }, " Self ", { sourceIcon: "shuffle" }, " Pull 1"],
     ],
     numbers: { prepend: [{ text: "0", numeric: 0, left: { sourceIcon: "range" } }] },
@@ -724,12 +747,12 @@ const fixes: readonly SkillCorrection[] = [
     ],
     expectedStats: null,
     effects: [
-      [{ icon: "self_effects" }, " Self ", { icon: "protection" }, " 3t"],
+      [{ icon: "self_effects" }, " Self ", { icon: "protection" }, " {duration0}t"],
       [{ icon: "self_effects" }, " Self ", { sourceIcon: "shuffle" }, " Pull 1"],
       [
-        { iconId: printIcon("shuffle", 123), from: "lines", relabelAs: "target_effects" },
+        { line: 2, segment: 0, expectKey: "shuffle", relabelAs: "target_effects" },
         { icon: "protection" },
-        " 2t",
+        " {duration1}t",
       ],
     ],
     stats: [

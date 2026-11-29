@@ -48,8 +48,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h09:p176",
     name: "Flashing Daggers",
     level: 2,
-    original: ["{target_effects} {debuff} 1t"],
-    lines: ["{target_effects} {debuff} 1t"],
+    original: ["{target_effects} {effect0}"],
+    lines: ["{target_effects} {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -66,8 +66,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h09:p177",
     name: "Flashing Daggers",
     level: 3,
-    original: ["{target_effects} {debuff} 2t"],
-    lines: ["{target_effects} {debuff} 2t"],
+    original: ["{target_effects} {effect0}"],
+    lines: ["{target_effects} {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -84,8 +84,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h09:p179",
     name: "Shadow Fade",
     level: 2,
-    original: ["{range} Self", "{self_effects} Self {buff} 3t, {shuffle} Push 2"],
-    lines: ["{range} Self", "{self_effects} Self {buff} 3t, {shuffle} Push 2"],
+    original: ["{range} Self", "{self_effects} Self {effect0}, {shuffle} Push 2"],
+    lines: ["{range} Self", "{self_effects} Self {effect0}, {shuffle} Push 2"],
     flags: {
       annotation_status_effects: [
         {
@@ -102,8 +102,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h09:p180",
     name: "Shadow Fade",
     level: 3,
-    original: ["{range} Self", "{self_effects} Self {buff} 4t, {shuffle} Push 2"],
-    lines: ["{range} Self", "{self_effects} Self {buff} 4t, {shuffle} Push 2"],
+    original: ["{range} Self", "{self_effects} Self {effect0}, {shuffle} Push 2"],
+    lines: ["{range} Self", "{self_effects} Self {effect0}, {shuffle} Push 2"],
     flags: {
       annotation_status_effects: [
         {
@@ -176,8 +176,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h09:p185",
     name: "Poison Dart",
     level: 2,
-    original: ["{target_effects} 3 {blight} 3t"],
-    lines: ["{target_effects} 3 {blight} 3t"],
+    original: ["{target_effects} {effect0}"],
+    lines: ["{target_effects} {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -200,8 +200,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h09:p186",
     name: "Poison Dart",
     level: 3,
-    original: ["{target_effects} 4 {blight} 3t"],
-    lines: ["{target_effects} 4 {blight} 3t"],
+    original: ["{target_effects} {effect0}"],
+    lines: ["{target_effects} {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -226,15 +226,15 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     level: 2,
     original: [
       "{range} 1 {target_hero}",
-      "{self_effects} Self {buff} 2t,",
-      "{target_effects} {buff} 2t,",
+      "{self_effects} Self {effect0},",
+      "{target_effects} {effect1},",
       "Remove {bleed} {blight}",
       "Remove {bleed} {blight}",
     ],
     lines: [
       "{range} 1 {target_hero}",
-      "{self_effects} Self {buff} 2t,",
-      "{target_effects} {buff} 2t,",
+      "{self_effects} Self {effect0},",
+      "{target_effects} {effect1},",
       "Remove {bleed} {blight}",
       "Remove {bleed} {blight}",
     ],
@@ -267,15 +267,15 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     level: 3,
     original: [
       "{range} 1 {target_hero} {target_hero}",
-      "{self_effects} Self {buff} 2t,",
-      "{target_effects} {buff} 2t,",
+      "{self_effects} Self {effect0},",
+      "{target_effects} {effect1},",
       "Remove {bleed} {blight}",
       "Remove {bleed} {blight}",
     ],
     lines: [
       "{range} 1 {target_hero} {target_hero}",
-      "{self_effects} Self {buff} 2t,",
-      "{target_effects} {buff} 2t,",
+      "{self_effects} Self {effect0},",
+      "{target_effects} {effect1},",
       "Remove {bleed} {blight}",
       "Remove {bleed} {blight}",
     ],
@@ -314,7 +314,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} 2 {blight} 3t",
+    effectSegments: [2],
     effects: [{ kind: "blight", amount: 2, duration: 3 }],
   },
   // 完整FRONT p178：无 Acc；射程 Self 行由 selfHeaders 计入，Buff 2t 与 Push 2 同行。
@@ -325,7 +325,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 1,
     scope: "self",
-    signature: "{self_effects} Self {buff} 2t, {shuffle} Push 2",
+    effectSegments: [2],
+    printTemplate: "{self_effects} Self {effect0}, {shuffle} Push 2",
     effects: [{ kind: "buff", duration: 2 }],
   },
   // 完整FRONT p187：无 Acc；Buff 与换行 Remove Bleed/Blight 分列，不套 hero 行数闸。
@@ -335,7 +336,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 1,
     scope: "self",
-    signature: "{self_effects} Self {buff} 2t,",
+    effectSegments: [2],
+    printTemplate: "{self_effects} Self {effect0},",
     effects: [{ kind: "buff", duration: 2 }],
   },
 ];

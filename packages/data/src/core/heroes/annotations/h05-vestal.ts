@@ -11,7 +11,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {stun} 1t, {light} +1",
+    effectSegments: [2],
+    printTemplate: "{target_effects} {effect0}, {light} +1",
     effects: [
       {
         kind: "stun",
@@ -25,7 +26,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 2,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {stun} 1t, {light} +1",
+    effectSegments: [2],
+    printTemplate: "{target_effects} {effect0}, {light} +1",
     effects: [
       {
         kind: "stun",
@@ -39,7 +41,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 3,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {stun} 1t, {light} +1",
+    effectSegments: [2],
+    printTemplate: "{target_effects} {effect0}, {light} +1",
     effects: [
       {
         kind: "stun",
@@ -53,7 +56,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {debuff} 1t, {light} +1",
+    effectSegments: [2],
+    printTemplate: "{target_effects} {effect0}, {light} +1",
     effects: [
       {
         kind: "debuff",
@@ -67,7 +71,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 2,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {debuff} 2t, {light} +1",
+    effectSegments: [2],
+    printTemplate: "{target_effects} {effect0}, {light} +1",
     effects: [
       {
         kind: "debuff",
@@ -81,7 +86,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 3,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {debuff} 3t, {light} +1",
+    effectSegments: [2],
+    printTemplate: "{target_effects} {effect0}, {light} +1",
     effects: [
       {
         kind: "debuff",
@@ -95,7 +101,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "self",
-    signature: "{self_effects} Self {buff} 3t",
+    effectSegments: [2],
     effects: [
       {
         kind: "buff",
@@ -109,7 +115,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 2,
     lineIndex: 0,
     scope: "self",
-    signature: "{self_effects} Self {buff} 3t",
+    effectSegments: [2],
     effects: [
       {
         kind: "buff",
@@ -123,7 +129,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 3,
     lineIndex: 0,
     scope: "self",
-    signature: "{self_effects} Self {buff} 3t",
+    effectSegments: [2],
     effects: [
       {
         kind: "buff",

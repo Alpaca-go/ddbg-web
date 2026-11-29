@@ -1,10 +1,12 @@
 import { printSourceIcon } from "../../shared/print-icons";
 import type { RawFile } from "../../shared/extract/raw";
+import type { IconLookup } from "../../shared/icons";
 import { approvedHigherDefence, higherHeroDefenceApprovals } from "./hero-higher-defence";
 
 export function buildHigherHeroDefence(
   id: string,
   face: NonNullable<RawFile["cards"][number]["faces"]["front"]>,
+  lookup: IconLookup,
 ) {
   const approved = approvedHigherDefence(id);
   if (!approved || approved.approval === "kyries_review_2026-11-10") return approved;
@@ -34,8 +36,19 @@ export function buildHigherHeroDefence(
     const actual = icons
       .filter((i) => (i.bbox[0] + i.bbox[2]) / 2 < split === (side === "resistances"))
       .map((i) => i.iconId);
-    if (JSON.stringify(actual) !== JSON.stringify(row[side].map((r) => r[0])))
-      throw new Error("高等级防御图标/左右栏漂移（R-081）");
+    const expected = row[side];
+    const matches =
+      actual.length === expected.length &&
+      expected.every((entry, index) => {
+        const iconId = actual[index]!;
+        if (typeof entry !== "string") return iconId === entry[0];
+        const { key, naming } = lookup.resolve(iconId);
+        return (
+          key === (entry === "shuffle" ? "shuffle_resist" : entry) &&
+          (naming === "confirmed" || naming === "confirmed_rulebook")
+        );
+      });
+    if (!matches) throw new Error("高等级防御图标/左右栏漂移（R-081）");
   }
   return approved;
 }

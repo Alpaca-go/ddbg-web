@@ -287,6 +287,26 @@ describe("八名英雄24面获批属性（R10/19/29；R-006/007/048/088/094/095�
     expect(() => buildHeroStats(raw, withdrawn)).toThrow("已确认图标");
   });
 
+  it("在原属性位置接受同一已确认语义的不同图样", () => {
+    const changed = structuredClone(raw);
+    const face = changed.cards.find((card) => card.id === first.rawId)!.faces[first.face]!;
+    const lookup = structuredClone(dictionary);
+    const life = lookup.icons.find((icon) => icon.iconId === printIcon("life", 34))!;
+    const variant = "0".repeat(10);
+    lookup.icons.push({ ...life, iconId: variant, rank: lookup.icons.at(-1)!.rank + 1 });
+    face.icons.find((icon) => icon.iconId === life.iconId)!.iconId = variant;
+    for (const line of face.lines) line.text = line.text.replaceAll(life.iconId, variant);
+
+    const [card] = buildHeroStats(changed, lookup, [first]).cards;
+    expect(card).toMatchObject({
+      life: first.life,
+      dodge: first.dodge,
+      speed: first.speed,
+      attributesVerified: true,
+    });
+    expect(card!.icons).toContainEqual(expect.objectContaining({ iconId: variant, key: "life" }));
+  });
+
   it("生成结果与提交 JSON 一致、可重复，raw 与词典保持不变", () => {
     const rawBefore = structuredClone(raw);
     const dictionaryBefore = structuredClone(dictionary);

@@ -20,8 +20,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h07:p128",
     name: "Noxious Blast",
     level: 2,
-    original: ["{target_effects} 4 {blight} 3t, {debuff} 1t"],
-    lines: ["{target_effects} 4 {blight} 3t, {debuff} 1t"],
+    original: ["{target_effects} {effect0}, {effect1}"],
+    lines: ["{target_effects} {effect0}, {effect1}"],
     flags: {
       annotation_status_effects: [
         {
@@ -46,8 +46,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h07:p129",
     name: "Noxious Blast",
     level: 3,
-    original: ["{target_effects} 4 {blight} 3t, {debuff} 2t"],
-    lines: ["{target_effects} 4 {blight} 3t, {debuff} 2t"],
+    original: ["{target_effects} {effect0}, {effect1}"],
+    lines: ["{target_effects} {effect0}, {effect1}"],
     flags: {
       annotation_status_effects: [
         {
@@ -72,8 +72,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h07:p131",
     name: "Plague Grenade",
     level: 2,
-    original: ["{target_effects} 3 {blight} 3t"],
-    lines: ["{target_effects} 3 {blight} 3t"],
+    original: ["{target_effects} {effect0}"],
+    lines: ["{target_effects} {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -91,8 +91,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h07:p132",
     name: "Plague Grenade",
     level: 3,
-    original: ["{target_effects} 3 {blight} 3t"],
-    lines: ["{target_effects} 3 {blight} 3t"],
+    original: ["{target_effects} {effect0}"],
+    lines: ["{target_effects} {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -110,8 +110,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h07:p134",
     name: "Blinding Gas",
     level: 2,
-    original: ["{target_effects} {stun} 1t"],
-    lines: ["{target_effects} {stun} 1t"],
+    original: ["{target_effects} {effect0}"],
+    lines: ["{target_effects} {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -133,8 +133,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h07:p135",
     name: "Blinding Gas",
     level: 3,
-    original: ["{target_effects} {stun} 1t"],
-    lines: ["{target_effects} {stun} 1t"],
+    original: ["{target_effects} {effect0}"],
+    lines: ["{target_effects} {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -156,8 +156,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h07:p137",
     name: "Incision",
     level: 2,
-    original: ["{target_effects} 2 {bleed} 3t"],
-    lines: ["{target_effects} 2 {bleed} 3t"],
+    original: ["{target_effects} {effect0}"],
+    lines: ["{target_effects} {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -175,8 +175,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h07:p138",
     name: "Incision",
     level: 3,
-    original: ["{target_effects} 3 {bleed} 3t"],
-    lines: ["{target_effects} 3 {bleed} 3t"],
+    original: ["{target_effects} {effect0}"],
+    lines: ["{target_effects} {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -196,13 +196,13 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     level: 2,
     original: [
       "{range} 1 {target_hero}",
-      "{self_effects} Self {buff} 3t",
-      "{target_effects} {buff} 3t",
+      "{self_effects} Self {effect0}",
+      "{target_effects} {effect1}",
     ],
     lines: [
       "{range} 1 {target_hero}",
-      "{self_effects} Self {buff} 3t",
-      "{target_effects} {buff} 3t",
+      "{self_effects} Self {effect0}",
+      "{target_effects} {effect1}",
     ],
     flags: {
       annotation_status_effects: [
@@ -233,13 +233,13 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     level: 3,
     original: [
       "{range} 1 {target_hero}",
-      "{self_effects} Self {buff} 4t",
-      "{target_effects} {buff} 4t",
+      "{self_effects} Self {effect0}",
+      "{target_effects} {effect1}",
     ],
     lines: [
       "{range} 1 {target_hero}",
-      "{self_effects} Self {buff} 4t",
-      "{target_effects} {buff} 4t",
+      "{self_effects} Self {effect0}",
+      "{target_effects} {effect1}",
     ],
     flags: {
       annotation_status_effects: [
@@ -268,8 +268,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h07:p146",
     name: "Disorienting Blast",
     level: 2,
-    original: ["{target_effects} {shuffle} Push 2 or Pull 2", "{stun} 1t"],
-    lines: ["{target_effects} {shuffle} Push 2 or Pull 2", "{stun} 1t"],
+    original: ["{target_effects} {shuffle} Push 2 or Pull 2", "{effect0}"],
+    lines: ["{target_effects} {shuffle} Push 2 or Pull 2", "{effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -292,8 +292,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h07:p147",
     name: "Disorienting Blast",
     level: 3,
-    original: ["{target_effects} {shuffle} Push 2 or Pull 2", "{stun} 1t"],
-    lines: ["{target_effects} {shuffle} Push 2 or Pull 2", "{stun} 1t"],
+    original: ["{target_effects} {shuffle} Push 2 or Pull 2", "{effect0}"],
+    lines: ["{target_effects} {shuffle} Push 2 or Pull 2", "{effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -325,7 +325,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     lineIndex: 1,
     scope: "target",
     scopeLine: { index: 0, signature: "{target_effects} {shuffle} Push 2 or Pull 2" },
-    signature: "{stun} 1t",
+    effectSegments: [0],
+    printTemplate: "{effect0}",
     effects: [{ kind: "stun", duration: 1 }],
   },
   // 完整FRONT p142：四姿态，无Acc；第一行为射程/目标，第二行为Buff。
@@ -337,7 +338,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     lineIndex: 1,
     scope: "target",
     headerSignature: "{range} 0 {target_hero}",
-    signature: "{target_effects} {buff} 3t",
+    effectSegments: [2],
     effects: [{ kind: "buff", duration: 3 }],
   },
   // 完整FRONT p130/p133，R19–21；双目标共用骰、各自结算状态。
@@ -348,7 +349,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} 3 {blight} 2t",
+    effectSegments: [2],
     effects: [{ kind: "blight", amount: 3, duration: 2 }],
   },
   {
@@ -358,7 +359,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {stun} 1t",
+    effectSegments: [2],
     effects: [{ kind: "stun", duration: 1 }],
   },
   // 完整FRONT p127/p136，R19–21；仅I级，不从未命名numeric推断时长。
@@ -369,7 +370,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} 4 {blight} 2t, {debuff} 1t",
+    effectSegments: [2, 4],
     effects: [
       { kind: "blight", amount: 4, duration: 2 },
       { kind: "debuff", duration: 1 },
@@ -382,7 +383,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} 2 {bleed} 2t",
+    effectSegments: [2],
     effects: [{ kind: "bleed", amount: 2, duration: 2 }],
   },
 ];

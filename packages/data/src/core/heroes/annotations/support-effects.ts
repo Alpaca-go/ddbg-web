@@ -10,6 +10,9 @@ export function applySupportEffects(
   return cards.map((card) => {
     const entry = byId.get(card.id);
     if (!entry) return card;
+    const { heal, stress, light } = entry.effects;
+    const signed = (value: number) => (value > 0 ? `+${value}` : String(value));
+    const effectSignature = `{target_effects}{damage_or_heal_combined_marker}{heal}${heal},{stress}${signed(stress)},{light}${signed(light)}`;
     const line = card.effect_lines[entry.lineIndex];
     const text = line
       ?.map((s) => (s.type === "text" ? s.text : `{${s.icon.key}}`))
@@ -33,7 +36,7 @@ export function applySupportEffects(
       targetLine?.some(
         (s) => s.type === "icon" && !["confirmed", "confirmed_rulebook"].includes(s.icon.naming),
       ) ||
-      text !== entry.effectSignature ||
+      text !== effectSignature ||
       line?.some(
         (s) => s.type === "icon" && !["confirmed", "confirmed_rulebook"].includes(s.icon.naming),
       )

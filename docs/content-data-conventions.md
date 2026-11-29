@@ -16,11 +16,11 @@
 - **提取和发布各有入口。** 扩展提取放 `extract/extension/<pack>/{raw,parsed}/`，发布文件放 `normalized/extension/<pack>/`。核心盒对应 `extract/corebox/` 和 `normalized/corebox/`。JSON 文件名沿用 snake_case，如 `boss_ability.json`、`quest_cards.json` 和 `room_tile_geometry.json`。英雄使用下文的共享发布目录。
 - **沿用同类目录的顶层结构。** 使用现有 `schema` 标识、`cards` 或 `tiles` 容器、来源字段、字段名和空值约定。通用卡牌目录已有 `dictionary_version`、`category`、`sources`、`stats` 的按 schema 填写。Curio 使用 `dictionaryVersion`。包级数量、页段和身份校验按对应印刷目录扩展。
 - **印刷身份、审核状态和运行时准入分别记录。** 保留原印刷文字、来源文件、页码及必要的面。未确认数据按该类 schema 记录原因或停点。已有 `usable`、`combatReady`、`runtimeReady` 或 `poolEligible` 时按对应准入条件设置。规则结算放在 `packages/engine`。
-- **图标指纹来自印刷提取和词典。** 印刷核准以现有卡牌 ID、面和行定位，复用该类型的校验入口。经核准的效果用有语义的规则字段表达。运行时需要防止卡面漂移时调用数据层校验函数。原始提取、词典、生成索引和发布目录提供印刷校验及旧档回放所需的精确指纹。
+- **图标语义按出现位置核准。** 新增和修改按[内容图标语义与效果录入流程](plans/content-icon-semantic-workflow.md)执行。以实体 ID、面、行段或区域定位，同义图样经人工确认即可引用已有语义。构建器使用同一份核准参数生成规则和所需的印刷核对内容。原始提取、词典与生成索引继续支持现有印刷校验及旧档回放。
 - **引用只用 canonical ID。** 页码型实体使用印刷页，怪物重复印刷用首印页和 `pages`。房间族使用地点与房间号。若现有目录将来源分布在页数组、分面字段或文件级 `sources`，沿用该类 schema 的来源形状。历史 `rawId` 仅追溯提取实体。
 
 已迁移的结算路径直接引用[效果词典](../packages/data/src/shared/effects.ts)。例如 `bleed` 定义流血的回合开始行为，卡牌规则声明本次施加的数值、持续时间和目标。英雄直攻使用 `rules.directAttack` 声明姿态、射程、目标上限、命中与暴击数值及命中时效果。
-同一语义可以关联多个指纹，用于录入和审核。精确印刷核对使用固定词典序号，如 `printIcon("stress", 29)` 或 `printLine("{print:stress@29}")`。已经迁移的效果仅在构建时核对印刷面。人工录入的已核准规则可直接使用效果词条。
+历史印刷校验仍使用固定词典序号，如 `printIcon("stress", 29)` 或 `printLine("{print:stress@29}")`。调整相关内容时优先改用位置与语义核对。哈希匹配提供审核候选。
 尚未核准含义的图标用 `printSourceIcon` 或行内 `{extract:…}` 引用原始提取文件、卡、面和从 0 开始的图标段位。优先选同一卡或同一印刷目录中的已核对位置。
 新增提取位置后运行 `node tools/pipeline/scripts/build-print-icon-index.mjs` 重建索引。更新词典时也运行 `node tools/pipeline/scripts/build-icon-semantics.mjs` 重建审阅目录。`pnpm lint` 检查这两份生成文件，以及手写源码及测试中的图标指纹。
 

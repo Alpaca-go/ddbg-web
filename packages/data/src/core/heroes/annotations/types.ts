@@ -152,7 +152,11 @@ export type StatusEffectEntry = {
   readonly level: number;
   readonly lineIndex: number;
   readonly scope: "self" | "target";
-  readonly signature: string;
+  readonly effectSegments: readonly number[];
+  /** 段位对应已修正的效果行。 */
+  readonly afterPrintFixes?: true;
+  /** 非标准印刷行，每个 {effectN} 引用 effects[N]。 */
+  readonly printTemplate?: string;
   readonly headerSignature?: string;
   readonly scopeLine?: { readonly index: number; readonly signature: string };
   readonly effects: readonly {
@@ -180,7 +184,6 @@ export type SupportEffectEntry = {
   readonly page: number;
   readonly lineIndex: number;
   readonly targetSignature: string;
-  readonly effectSignature: string;
   readonly effects: {
     readonly heal: number;
     readonly stress: number;
@@ -203,7 +206,6 @@ export type BountyStatusRow = {
   readonly name: string;
   readonly page: number;
   readonly level: number;
-  readonly lines: readonly string[];
   readonly stats: string;
   readonly labels: readonly (readonly [string, number])[];
   readonly effects: readonly {
@@ -212,6 +214,7 @@ export type BountyStatusRow = {
     readonly duration: number;
     readonly amount?: number;
     readonly lineIndex: number;
+    readonly segmentIndex: number;
   }[];
 };
 /** 逐卡效果框布局：整理已核实的跨行框，不改原始转录（R-048）。 */
@@ -279,6 +282,7 @@ type NumberMatch = {
   readonly beside?: true;
   readonly leftKeys?: readonly string[];
   readonly insideId?: string | null;
+  readonly inside?: CorrectionIcon;
 };
 
 export type NumberCorrection = {

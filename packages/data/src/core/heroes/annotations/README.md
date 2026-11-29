@@ -44,6 +44,8 @@ export const hNN = defineHeroModule({ id: "hNN", hero: "...", entries, fixes });
   有修正的模块用同名 `fixes` 函数返回以 canonical ID 为键的表。
 - `TARGET_COUNTS` / `EFFECT_KINDS` 已拆进各英雄的 `entries.targetCount` / `entries.effectKind`。
 - 逐卡手工规则集中在所属英雄模块。已迁移直攻在 `entries.directAttack` 按 canonical ID 和技能名逐卡登记，优先在条目内写清姿态、射程和数值。构建阶段由直攻条目生成旧目录的 `targetCount` 和 `effectKind` 输入，并从已核准效果注解生成命中状态、条件伤害和自身位移。
+- 状态行用 `entries.status` 的 `lineIndex` 与 `effectSegments` 定位。段位从 0 开始，文字也占一段，每个段位对应同顺序的 `effects`。构建器用 `scope`、`kind`、`amount` 和 `duration` 生成印刷核对内容。混合行的 `printTemplate` 用 `{effectN}` 引用状态，修正后的段位用 `afterPrintFixes` 标明。位置核准可直接使用既有语义，图样无需加入全局词典。 [内容录入流程](../../../../../../docs/plans/content-icon-semantic-workflow.md)
+- 高等级注解和逐卡修正可从该条的 `annotation_status_effects` 生成核对文字。高等级注解用 `{effectN}`，逐卡修正可用 `{amountN}` 和 `{durationN}` 引用数值。原印刷值与核准值有差异时，原样记录印刷证据。印刷行内的图标修正按行、段、核准语义定位。
 - 治疗与减压、增益与防护分别登记在 `entries.healSupport`、`entries.buffGuard`。构建器核对全套效果行，并生成旧目录所需的目标数和主效果。旧版 Self 目标字段及目标栏的有无按原目录生成，供存档严格回放。已迁移卡的 `targetCount`、`effectKind` 由构建器统一维护。
 - 无伤害的控制与减益逐卡登记在 `entries.control`。构建器核对姿态、射程、骰门槛和全部效果行，由已核状态和位移注解生成结算参数，同时生成旧目录的目标数。
 - 特殊结算逐卡登记在 `entries.special`。构建器核对混阵营目标数、状态转移以及变身的正反面，保留旧目录字段供历史存档重放。

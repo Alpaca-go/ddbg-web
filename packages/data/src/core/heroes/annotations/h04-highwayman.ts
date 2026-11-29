@@ -17,7 +17,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {debuff} 1t",
+    effectSegments: [2],
     effects: [
       {
         kind: "debuff",
@@ -31,7 +31,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 2,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {debuff} 2t",
+    effectSegments: [2],
     effects: [
       {
         kind: "debuff",
@@ -45,7 +45,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 3,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {debuff} 3t",
+    effectSegments: [2],
     effects: [
       {
         kind: "debuff",
@@ -59,7 +59,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "self",
-    signature: "{self_effects} Self {buff} 3t",
+    effectSegments: [2],
     effects: [
       {
         kind: "buff",
@@ -73,7 +73,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 2,
     lineIndex: 0,
     scope: "self",
-    signature: "{self_effects} Self {buff} 4t",
+    effectSegments: [2],
     effects: [
       {
         kind: "buff",
@@ -87,7 +87,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 3,
     lineIndex: 0,
     scope: "self",
-    signature: "{self_effects} Self {buff} 4t",
+    effectSegments: [2],
     effects: [
       {
         kind: "buff",
@@ -101,7 +101,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "self",
-    signature: "{self_effects} Self {riposte} 2t, {shuffle} Pull 1",
+    effectSegments: [2],
+    printTemplate: "{self_effects} Self {effect0}, {shuffle} Pull 1",
     effects: [
       {
         kind: "riposte",
@@ -115,7 +116,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 2,
     lineIndex: 0,
     scope: "self",
-    signature: "{self_effects} Self {riposte} 3t, {shuffle} Pull 1",
+    effectSegments: [2],
+    printTemplate: "{self_effects} Self {effect0}, {shuffle} Pull 1",
     effects: [
       {
         kind: "riposte",
@@ -129,7 +131,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 3,
     lineIndex: 0,
     scope: "self",
-    signature: "{self_effects} Self {riposte} 3t, {shuffle} Pull 1",
+    effectSegments: [2],
+    printTemplate: "{self_effects} Self {effect0}, {shuffle} Pull 1",
     effects: [
       {
         kind: "riposte",
@@ -143,7 +146,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} 2 {bleed} 2t",
+    effectSegments: [2],
     effects: [
       {
         kind: "bleed",
@@ -158,7 +161,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 2,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} 2 {bleed} 3t",
+    effectSegments: [2],
     effects: [
       {
         kind: "bleed",
@@ -173,7 +176,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 3,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} 3 {bleed} 3t",
+    effectSegments: [2],
     effects: [
       {
         kind: "bleed",

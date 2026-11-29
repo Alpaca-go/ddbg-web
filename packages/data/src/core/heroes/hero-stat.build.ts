@@ -1,4 +1,4 @@
-import { printSourceIcon, printIcon } from "../../shared/print-icons";
+import { assertPrintedHeroAttributes } from "./hero-attribute-print.build";
 import { z } from "zod";
 import type { RawFile } from "../../shared/extract/raw";
 import { normalizedIconSchema, verificationSchema } from "../../shared/schema";
@@ -150,32 +150,7 @@ export function buildHeroStats(
       !face.spans.some((span) => span.t === ["I", "II", "III"][attributes.level - 1])
     )
       throw new Error("获批英雄属性来源身份漂移 / 卡背不可入库");
-    const printedNumber = (iconId: string, expected: number) => {
-      const placements = face.icons.filter((icon) => icon.iconId === iconId && !icon.decor);
-      if (placements.length !== 1) throw new Error("英雄属性数字定位不唯一");
-      const [left, top, right, bottom] = placements[0]!.bbox;
-      const numbers = face.spans.filter((span) => {
-        const x = (span.bbox[0] + span.bbox[2]) / 2;
-        const y = (span.bbox[1] + span.bbox[3]) / 2;
-        return /^\d+$/.test(span.t) && x >= left && x <= right && y >= top && y <= bottom;
-      });
-      if (numbers.length !== 1 || numbers[0]!.t !== String(expected))
-        throw new Error("获批英雄属性与原始卡面数字冲突");
-      return placements[0]!.bbox;
-    };
-    const lifeBox = printedNumber(printIcon("life", 34), attributes.life);
-    printedNumber(printIcon("dodge", 33), attributes.dodge);
-    const speedCount = face.icons.filter((icon) => {
-      const y = (icon.bbox[1] + icon.bbox[3]) / 2;
-      return (
-        icon.iconId === printIcon("speed", 4) &&
-        !icon.decor &&
-        icon.bbox[0] >= lifeBox[2] &&
-        y >= lifeBox[1] &&
-        y <= lifeBox[3]
-      );
-    }).length;
-    if (speedCount !== attributes.speed) throw new Error("获批 Speed 与移动栏图标数量冲突");
+    assertPrintedHeroAttributes(face, lookup, attributes);
     const reasons = new Set<string>();
     resolveLines(
       face.lines.map((line) => line.text),
@@ -189,43 +164,16 @@ export function buildHeroStats(
         noteIcon(icon, reasons);
         return icon;
       });
-    // 三个字段的语义仍必须由已确认的原图标支持，不能用审批绕过词典退回待定。
-    for (const [iconId, key] of [
-      [printIcon("life", 34), "life"],
-      [printIcon("dodge", 33), "dodge"],
-      [printIcon("speed", 4), "speed"],
-    ]) {
-      const icon = icons.find((icon) => icon.iconId === iconId);
-      if (!icon || icon.key !== key || !["confirmed", "confirmed_rulebook"].includes(icon.naming))
-        throw new Error("获批属性缺少已确认图标（R-048）");
-    }
-    const reviewedBuffDefence: Record<string, string> = {
-      "hero_stat:p001": printIcon("stun", 114),
-      "hero_stat:p003": printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p003:front:9"),
-      "hero_stat:p007": printIcon("stun", 114),
-      "hero_stat:p009": printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p003:front:9"),
-      "hero_stat:p005": printIcon("stun", 114),
-      "hero_stat:p013": printIcon("blight", 219),
-      "hero_stat:p017": printIcon("blight", 219),
-      "hero_stat:p019": printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p011:front:10"),
-      "hero_stat:p011": printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p011:front:10"),
-      "hero_stat:p015": printIcon("shuffle_resist", 417),
-      "hero_stat:p021": printIcon("blight", 219),
-    };
+    const defence = approvedHeroConditionDefences[`${attributes.rawId}:${attributes.face}`];
+    const defenceKey =
+      defence?.kind ?? (attributes.name === "ARBALEST" ? "shuffle_resist" : undefined);
     const buffReviewed =
-      attributes.level === 1 &&
-      attributes.face === "front" &&
-      reviewedBuffDefence[attributes.rawId] !== undefined;
+      attributes.level === 1 && attributes.face === "front" && defenceKey !== undefined;
     if (buffReviewed) {
       const lines = face.lines.map((line) => line.text);
       const start = lines.indexOf("Resistances        Immunities");
       const end = lines.findIndex((line) => line.startsWith("Hamlet Skill:"));
-      if (
-        start < 0 ||
-        end !== start + 2 ||
-        lines[start + 1] !== `{icon:${reviewedBuffDefence[attributes.rawId]}}`
-      )
-        throw new Error("已复核 Buff 抗性 / 免疫框漂移（R-048）");
+      if (start < 0 || end !== start + 2) throw new Error("已复核 Buff 抗性 / 免疫框漂移（R-048）");
       const label = face.spans.filter((s) => s.t === "Resistances        Immunities");
       const hamlet = face.spans.filter((s) => s.t === "Hamlet Skill:");
       if (label.length !== 1 || hamlet.length !== 1) throw new Error("条件防御完整框定位不唯一");
@@ -240,13 +188,20 @@ export function buildHeroStats(
       );
       if (
         frameIcons.length !== 1 ||
-        frameIcons[0]!.iconId !== reviewedBuffDefence[attributes.rawId] ||
         (frameIcons[0]!.bbox[0] + frameIcons[0]!.bbox[2]) / 2 >= (left + right) / 2
       )
         throw new Error("条件防御抗性 / 空免疫完整框漂移（R-048）");
+      const { iconId } = frameIcons[0]!;
+      const icon = lookup.resolve(iconId);
+      const matches =
+        defence?.iconId === undefined
+          ? icon.key === defenceKey &&
+            (icon.naming === "confirmed" || icon.naming === "confirmed_rulebook")
+          : iconId === defence.iconId;
+      if (!matches || lines[start + 1] !== `{icon:${iconId}}`)
+        throw new Error("已复核 Buff 抗性 / 免疫框漂移（R-048）");
     }
-    const defence = approvedHeroConditionDefences[`${attributes.rawId}:${attributes.face}`];
-    const higher = buildHigherHeroDefence(`${attributes.rawId}:${attributes.face}`, face);
+    const higher = buildHigherHeroDefence(`${attributes.rawId}:${attributes.face}`, face, lookup);
     const rules = {
       ...(higher ? { higherConditionDefence: higher } : {}),
       ...(buffReviewed

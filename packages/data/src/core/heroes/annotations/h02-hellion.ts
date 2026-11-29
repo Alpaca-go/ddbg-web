@@ -19,7 +19,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {stun} 1t",
+    effectSegments: [2],
     effects: [
       {
         kind: "stun",
@@ -33,7 +33,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 2,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {stun} 1t",
+    effectSegments: [2],
     effects: [
       {
         kind: "stun",
@@ -47,7 +47,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 3,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {stun} 1t",
+    effectSegments: [2],
     effects: [
       {
         kind: "stun",
@@ -61,7 +61,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} 2 {bleed} 2t",
+    effectSegments: [2],
     effects: [
       {
         kind: "bleed",
@@ -76,7 +76,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 2,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} 3 {bleed} 3t",
+    effectSegments: [2],
     effects: [
       {
         kind: "bleed",
@@ -91,7 +91,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 3,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} 4 {bleed} 3t",
+    effectSegments: [2],
     effects: [
       {
         kind: "bleed",
@@ -106,7 +106,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 1,
     scope: "self",
-    signature: "{self_effects} Self Remove {bleed} {blight} , {buff} 3t",
+    effectSegments: [6],
+    printTemplate: "{self_effects} Self Remove {bleed} {blight} , {effect0}",
     effects: [
       {
         kind: "buff",
@@ -120,7 +121,9 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 2,
     lineIndex: 0,
     scope: "self",
-    signature: "{self_effects} Self Remove {bleed} {blight}, {buff} 2t",
+    effectSegments: [6],
+    afterPrintFixes: true,
+    printTemplate: "{self_effects} Self Remove {bleed} {blight}, {effect0}",
     effects: [
       {
         kind: "buff",
@@ -134,7 +137,9 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 2,
     lineIndex: 1,
     scope: "target",
-    signature: "{target_effects} Remove {bleed} {blight}, {buff} 2t",
+    effectSegments: [6],
+    afterPrintFixes: true,
+    printTemplate: "{target_effects} Remove {bleed} {blight}, {effect0}",
     effects: [
       {
         kind: "buff",
@@ -148,7 +153,9 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 3,
     lineIndex: 0,
     scope: "self",
-    signature: "{self_effects} Self Remove {bleed} {blight}, {buff} 2t",
+    effectSegments: [6],
+    afterPrintFixes: true,
+    printTemplate: "{self_effects} Self Remove {bleed} {blight}, {effect0}",
     effects: [
       {
         kind: "buff",
@@ -162,7 +169,9 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 3,
     lineIndex: 1,
     scope: "target",
-    signature: "{target_effects} Remove {bleed} {blight}, {buff} 2t",
+    effectSegments: [6],
+    afterPrintFixes: true,
+    printTemplate: "{target_effects} Remove {bleed} {blight}, {effect0}",
     effects: [
       {
         kind: "buff",
@@ -176,7 +185,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 1,
     scope: "target",
-    signature: "{target_effects} 3 {bleed} 2t",
+    effectSegments: [2],
     effects: [
       {
         kind: "bleed",
@@ -191,7 +200,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 2,
     lineIndex: 1,
     scope: "target",
-    signature: "{target_effects} 3 {bleed} 3t",
+    effectSegments: [2],
     effects: [
       {
         kind: "bleed",
@@ -206,7 +215,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 3,
     lineIndex: 1,
     scope: "target",
-    signature: "{target_effects} 4 {bleed} 3t",
+    effectSegments: [2],
     effects: [
       {
         kind: "bleed",

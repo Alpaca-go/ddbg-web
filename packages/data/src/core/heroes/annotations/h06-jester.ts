@@ -21,8 +21,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h06:p110",
     name: "Harvest",
     level: 2,
-    original: ["{target_effects} 2 {bleed} 3t"],
-    lines: ["{target_effects} 2 {bleed} 3t"],
+    original: ["{target_effects} {effect0}"],
+    lines: ["{target_effects} {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -40,8 +40,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h06:p111",
     name: "Harvest",
     level: 3,
-    original: ["{target_effects} 3 {bleed} 3t"],
-    lines: ["{target_effects} 3 {bleed} 3t"],
+    original: ["{target_effects} {effect0}"],
+    lines: ["{target_effects} {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -59,8 +59,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h06:p116",
     name: "Solo",
     level: 2,
-    original: ["{target_effects} {stun} 1t", "{self_effects} Self {buff} 2t, {shuffle} Pull 2"],
-    lines: ["{target_effects} {stun} 1t", "{self_effects} Self {buff} 2t, {shuffle} Pull 2"],
+    original: ["{target_effects} {effect0}", "{self_effects} Self {effect1}, {shuffle} Pull 2"],
+    lines: ["{target_effects} {effect0}", "{self_effects} Self {effect1}, {shuffle} Pull 2"],
     flags: {
       annotation_status_effects: [
         {
@@ -84,8 +84,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h06:p117",
     name: "Solo",
     level: 3,
-    original: ["{target_effects} {stun} 2t", "{self_effects} Self {buff} 3t, {shuffle} Pull 2"],
-    lines: ["{target_effects} {stun} 2t", "{self_effects} Self {buff} 3t, {shuffle} Pull 2"],
+    original: ["{target_effects} {effect0}", "{self_effects} Self {effect1}, {shuffle} Pull 2"],
+    lines: ["{target_effects} {effect0}", "{self_effects} Self {effect1}, {shuffle} Pull 2"],
     flags: {
       annotation_status_effects: [
         {
@@ -111,13 +111,13 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     level: 2,
     original: [
       "{range} 1 {target_hero} {target_hero} {target_hero}",
-      "{self_effects} Self {buff} 3t",
-      "{target_effects} {buff} 3t",
+      "{self_effects} Self {effect0}",
+      "{target_effects} {effect1}",
     ],
     lines: [
       "{range} 1 {target_hero} {target_hero} {target_hero}",
-      "{self_effects} Self {buff} 3t",
-      "{target_effects} {buff} 3t",
+      "{self_effects} Self {effect0}",
+      "{target_effects} {effect1}",
     ],
     flags: {
       annotation_status_effects: [
@@ -148,13 +148,13 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     level: 3,
     original: [
       "{range} 1 {target_hero} {target_hero} {target_hero}",
-      "{self_effects} Self {buff} 4t",
-      "{target_effects} {buff} 4t",
+      "{self_effects} Self {effect0}",
+      "{target_effects} {effect1}",
     ],
     lines: [
       "{range} 1 {target_hero} {target_hero} {target_hero}",
-      "{self_effects} Self {buff} 4t",
-      "{target_effects} {buff} 4t",
+      "{self_effects} Self {effect0}",
+      "{target_effects} {effect1}",
     ],
     flags: {
       annotation_status_effects: [
@@ -183,8 +183,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h06:p125",
     name: "Slice Off",
     level: 2,
-    original: ["{target_effects} 3 {bleed} 2t"],
-    lines: ["{target_effects} 3 {bleed} 2t"],
+    original: ["{target_effects} {effect0}"],
+    lines: ["{target_effects} {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -202,8 +202,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h06:p126",
     name: "Slice Off",
     level: 3,
-    original: ["{target_effects} 3 {bleed} 3t"],
-    lines: ["{target_effects} 3 {bleed} 3t"],
+    original: ["{target_effects} {effect0}"],
+    lines: ["{target_effects} {effect0}"],
     flags: {
       annotation_status_effects: [
         {
@@ -244,7 +244,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} 2 {bleed} 2t",
+    effectSegments: [2],
     effects: [{ kind: "bleed", amount: 2, duration: 2 }],
   },
   {
@@ -253,7 +253,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {stun} 1t",
+    effectSegments: [2],
     effects: [{ kind: "stun", duration: 1 }],
   },
   {
@@ -262,7 +262,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 1,
     scope: "self",
-    signature: "{self_effects} Self {buff} 2t, {shuffle} Pull 2",
+    effectSegments: [2],
+    printTemplate: "{self_effects} Self {effect0}, {shuffle} Pull 2",
     effects: [{ kind: "buff", duration: 2 }],
   },
   {
@@ -271,7 +272,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 1,
     scope: "self",
-    signature: "{self_effects} Self {buff} 2t",
+    effectSegments: [2],
     effects: [{ kind: "buff", duration: 2 }],
   },
   {
@@ -281,7 +282,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     lineIndex: 2,
     scope: "target",
     headerSignature: "{range} 1 {target_hero} {target_hero}",
-    signature: "{target_effects} {buff} 2t",
+    effectSegments: [2],
     effects: [{ kind: "buff", duration: 2 }],
   },
   {
@@ -290,7 +291,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} 3 {bleed} 1t",
+    effectSegments: [2],
     effects: [{ kind: "bleed", amount: 3, duration: 1 }],
   },
 ];

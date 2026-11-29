@@ -1,6 +1,5 @@
 import type { SpecialEntry } from "./types";
 import type { HealSupportEntry, DirectAttackEntry } from "./types";
-import { printIcon } from "../../../shared/print-icons";
 import type {
   HeroAnnotationEntries,
   RangeEntry,
@@ -18,7 +17,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 1,
     scope: "target",
-    signature: "{target_effects} 2 {bleed} 2t, {debuff} 1t",
+    effectSegments: [2, 4],
+    afterPrintFixes: true,
     effects: [
       { kind: "bleed", amount: 2, duration: 2 },
       { kind: "debuff", duration: 1 },
@@ -30,7 +30,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 2,
     lineIndex: 1,
     scope: "target",
-    signature: "{target_effects} 2 {bleed} 3t, {debuff} 1t",
+    effectSegments: [2, 4],
+    afterPrintFixes: true,
     effects: [
       { kind: "bleed", amount: 2, duration: 3 },
       { kind: "debuff", duration: 1 },
@@ -42,7 +43,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 3,
     lineIndex: 1,
     scope: "target",
-    signature: "{target_effects} 3 {bleed} 3t, {debuff} 1t",
+    effectSegments: [2, 4],
+    afterPrintFixes: true,
     effects: [
       { kind: "bleed", amount: 3, duration: 3 },
       { kind: "debuff", duration: 1 },
@@ -54,7 +56,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 1,
     scope: "target",
-    signature: "{target_effects} 3 {blight} 2t",
+    effectSegments: [2],
+    afterPrintFixes: true,
     effects: [{ kind: "blight", amount: 3, duration: 2 }],
   },
   {
@@ -63,7 +66,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 2,
     lineIndex: 1,
     scope: "target",
-    signature: "{target_effects} 3 {blight} 3t",
+    effectSegments: [2],
+    afterPrintFixes: true,
     effects: [{ kind: "blight", amount: 3, duration: 3 }],
   },
   {
@@ -72,7 +76,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 3,
     lineIndex: 1,
     scope: "target",
-    signature: "{target_effects} 3 {blight} 4t",
+    effectSegments: [2],
+    afterPrintFixes: true,
     effects: [{ kind: "blight", amount: 3, duration: 4 }],
   },
   {
@@ -81,7 +86,9 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "self",
-    signature: "{self_effects} Self {heal} 3, {debuff} 1t",
+    effectSegments: [4],
+    afterPrintFixes: true,
+    printTemplate: "{self_effects} Self {heal} 3, {effect0}",
     effects: [{ kind: "debuff", duration: 1 }],
   },
   {
@@ -90,7 +97,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 1,
     scope: "target",
-    signature: "{target_effects} 2 {bleed} 3t",
+    effectSegments: [2],
+    afterPrintFixes: true,
     effects: [{ kind: "bleed", amount: 2, duration: 3 }],
   },
   {
@@ -99,7 +107,9 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 2,
     lineIndex: 0,
     scope: "self",
-    signature: "{self_effects} Self {heal} 5, {debuff} 1t",
+    effectSegments: [4],
+    afterPrintFixes: true,
+    printTemplate: "{self_effects} Self {heal} 5, {effect0}",
     effects: [{ kind: "debuff", duration: 1 }],
   },
   {
@@ -108,7 +118,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 2,
     lineIndex: 1,
     scope: "target",
-    signature: "{target_effects} 3 {bleed} 3t",
+    effectSegments: [2],
+    afterPrintFixes: true,
     effects: [{ kind: "bleed", amount: 3, duration: 3 }],
   },
   {
@@ -117,7 +128,9 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 3,
     lineIndex: 0,
     scope: "self",
-    signature: "{self_effects} Self {heal} 7, {debuff} 1t",
+    effectSegments: [4],
+    afterPrintFixes: true,
+    printTemplate: "{self_effects} Self {heal} 7, {effect0}",
     effects: [{ kind: "debuff", duration: 1 }],
   },
   {
@@ -126,7 +139,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 3,
     lineIndex: 1,
     scope: "target",
-    signature: "{target_effects} 3 {bleed} 4t",
+    effectSegments: [2],
+    afterPrintFixes: true,
     effects: [{ kind: "bleed", amount: 3, duration: 4 }],
   },
   {
@@ -135,7 +149,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "self",
-    signature: "{self_effects} Self 1 {bleed} 3t",
+    effectSegments: [2],
+    afterPrintFixes: true,
     effects: [{ kind: "bleed", amount: 1, duration: 3 }],
   },
   {
@@ -144,7 +159,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 2,
     lineIndex: 0,
     scope: "self",
-    signature: "{self_effects} Self 1 {bleed} 3t",
+    effectSegments: [2],
+    afterPrintFixes: true,
     effects: [{ kind: "bleed", amount: 1, duration: 3 }],
   },
   {
@@ -153,7 +169,9 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 3,
     lineIndex: 0,
     scope: "self",
-    signature: "{self_effects} Self {heal} 5, 1 {bleed} 3t",
+    effectSegments: [4],
+    afterPrintFixes: true,
+    printTemplate: "{self_effects} Self {heal} 5, {effect0}",
     effects: [{ kind: "bleed", amount: 1, duration: 3 }],
   },
   {
@@ -163,7 +181,9 @@ const statusEntries: readonly StatusEffectEntry[] = [
     lineIndex: 3,
     scope: "self",
     headerSignature: "{range} 1 {target_hero}",
-    signature: "{self_effects} Self {mark} 2t, {buff} 2t",
+    effectSegments: [4, 2],
+    afterPrintFixes: true,
+    printTemplate: "{self_effects} Self {effect1}, {effect0}",
     effects: [
       { kind: "buff", duration: 2 },
       { kind: "mark", duration: 2 },
@@ -176,7 +196,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     lineIndex: 3,
     scope: "self",
     headerSignature: "{range} 1 {target_hero}",
-    signature: "{self_effects} Self {mark} 2t, {buff} 3t",
+    effectSegments: [2, 4],
+    afterPrintFixes: true,
     effects: [
       { kind: "mark", duration: 2 },
       { kind: "buff", duration: 3 },
@@ -189,7 +210,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     lineIndex: 3,
     scope: "self",
     headerSignature: "{range} 1 {target_hero}",
-    signature: "{self_effects} Self {mark} 1t, {buff} 4t",
+    effectSegments: [2, 4],
+    afterPrintFixes: true,
     effects: [
       { kind: "mark", duration: 1 },
       { kind: "buff", duration: 4 },
@@ -591,7 +613,7 @@ const fixes: readonly SkillCorrection[] = [
         " Self ",
         { sourceIcon: "heal" },
         " 5, 1 ",
-        { iconId: printIcon("shuffle", 229), from: "lines", relabelAs: "bleed" },
+        { line: 0, segment: 8, expectKey: "shuffle", relabelAs: "bleed" },
         " 3t",
       ],
     ],
@@ -629,7 +651,7 @@ const fixes: readonly SkillCorrection[] = [
       [{ sourceIcon: "range" }, " 1 ", { sourceIcon: "target_hero" }],
       [{ icon: "self_effects" }, " Self ", { sourceIcon: "heal" }, " 3"],
       [{ icon: "target_effects" }, { sourceIcon: "heal" }, "3"],
-      [{ icon: "self_effects" }, " Self ", { sourceIcon: "debuff" }, " 1t"],
+      [{ icon: "self_effects" }, " Self ", { sourceIcon: "debuff" }, " {duration0}t"],
     ],
     annotations: {
       annotation_self_heal: { lineIndex: 1, amount: 3, source: "print_front" },
@@ -655,7 +677,7 @@ const fixes: readonly SkillCorrection[] = [
       [{ sourceIcon: "range" }, " 1 ", { sourceIcon: "target_hero" }],
       [{ icon: "self_effects" }, " Self ", { sourceIcon: "heal" }, " 5"],
       [{ icon: "target_effects" }, { sourceIcon: "heal" }, "5"],
-      [{ icon: "self_effects" }, " Self ", { sourceIcon: "debuff" }, " 1t"],
+      [{ icon: "self_effects" }, " Self ", { sourceIcon: "debuff" }, " {duration0}t"],
     ],
     annotations: {
       annotation_self_heal: { lineIndex: 1, amount: 5, source: "print_front" },
@@ -681,7 +703,7 @@ const fixes: readonly SkillCorrection[] = [
       [{ sourceIcon: "range" }, " 1 ", { sourceIcon: "target_hero" }],
       [{ icon: "self_effects" }, " Self ", { sourceIcon: "heal" }, " 7"],
       [{ icon: "target_effects" }, { sourceIcon: "heal" }, "7"],
-      [{ icon: "self_effects" }, " Self ", { sourceIcon: "debuff" }, " 1t"],
+      [{ icon: "self_effects" }, " Self ", { sourceIcon: "debuff" }, " {duration0}t"],
     ],
     annotations: {
       annotation_self_heal: { lineIndex: 1, amount: 7, source: "print_front" },
@@ -703,7 +725,7 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("skill_art", 438), from: "lines", relabelAs: "stress" },
+        { line: 0, segment: 4, expectKey: "skill_art", relabelAs: "stress" },
         " -1",
       ],
       [{ sourceIcon: "target_effects" }, " ", { sourceIcon: "stress" }, " -1"],
@@ -725,7 +747,7 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("skill_art", 438), from: "lines", relabelAs: "stress" },
+        { line: 0, segment: 4, expectKey: "skill_art", relabelAs: "stress" },
         " -1",
       ],
       [{ sourceIcon: "target_effects" }, " ", { sourceIcon: "stress" }, " -1"],
@@ -748,7 +770,7 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("skill_art", 438), from: "lines", relabelAs: "stress" },
+        { line: 0, segment: 4, expectKey: "skill_art", relabelAs: "stress" },
         " -1",
       ],
       [{ sourceIcon: "target_effects" }, " ", { sourceIcon: "stress" }, " -1"],

@@ -1,4 +1,5 @@
-import { printIcon, printSourceIcon } from "../../shared/print-icons";
+import { assertPrintedHeroAttributes } from "./hero-attribute-print.build";
+import { printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import type { RawFile } from "../../shared/extract/raw";
 import { levelSchema } from "../../shared/extract/common";
@@ -89,21 +90,7 @@ export function buildMusketeerHeroStats(
       !face.spans.some((span) => span.t === ["I", "II", "III"][attributes.level - 1])
     )
       throw new Error(`Musketeer 获批属性来源身份漂移：${attributes.rawId}:${attributes.face}`);
-    const printedNumber = (iconId: string, expected: number) => {
-      const placements = face.icons.filter((icon) => icon.iconId === iconId && !icon.decor);
-      if (placements.length !== 1) throw new Error("Musketeer 属性数字定位不唯一");
-      const [left, top, right, bottom] = placements[0]!.bbox;
-      const numbers = face.spans.filter((span) => {
-        const x = (span.bbox[0] + span.bbox[2]) / 2;
-        const y = (span.bbox[1] + span.bbox[3]) / 2;
-        return /^\d+$/.test(span.t) && x >= left && x <= right && y >= top && y <= bottom;
-      });
-      if (numbers.length !== 1 || numbers[0]!.t !== String(expected))
-        throw new Error("Musketeer 获批属性与原始卡面数字冲突");
-      return placements[0]!.bbox;
-    };
-    const lifeBox = printedNumber(printIcon("life", 34), attributes.life);
-    printedNumber(printIcon("dodge", 33), attributes.dodge);
+    assertPrintedHeroAttributes(face, lookup, attributes);
     const hamletLine = face.lines.findIndex((line) => line.text.startsWith("Hamlet Skill:"));
     const attributeLines = hamletLine < 0 ? face.lines : face.lines.slice(0, hamletLine);
     const reasons = new Set<string>();
@@ -121,32 +108,11 @@ export function buildMusketeerHeroStats(
         if (placement.iconId !== STAT_IMMUNITIES_HEADER_ICON) noteIcon(icon, reasons);
         return { ...icon, bbox: placement.bbox };
       });
-    if (attributes.speed > 0) {
-      const speedCount = face.icons.filter((placement) => {
-        if (placement.decor || placement.iconId !== printIcon("speed", 4)) return false;
-        const y = (placement.bbox[1] + placement.bbox[3]) / 2;
-        return placement.bbox[0] >= lifeBox[2] && y >= lifeBox[1] && y <= lifeBox[3];
-      }).length;
-      if (speedCount !== attributes.speed) throw new Error("Musketeer Speed 与移动栏图标数量冲突");
-    }
-    for (const [iconId, key] of [
-      [printIcon("life", 34), "life"],
-      [printIcon("dodge", 33), "dodge"],
-    ] as const) {
-      const icon = icons.find((i) => i.iconId === iconId);
-      if (!icon || icon.key !== key || !["confirmed", "confirmed_rulebook"].includes(icon.naming))
-        throw new Error("Musketeer 获批属性缺少已确认图标（R-048）");
-    }
-    if (attributes.speed > 0) {
-      const speedIcon = icons.find((i) => i.iconId === printIcon("speed", 4));
-      if (
-        !speedIcon ||
-        speedIcon.key !== "speed" ||
-        !["confirmed", "confirmed_rulebook"].includes(speedIcon.naming)
-      )
-        throw new Error("Musketeer 获批 Speed 缺少已确认图标（R-048）");
-    }
-    const higherDefence = buildHigherHeroDefence(`${attributes.rawId}:${attributes.face}`, face);
+    const higherDefence = buildHigherHeroDefence(
+      `${attributes.rawId}:${attributes.face}`,
+      face,
+      lookup,
+    );
     return musketeerHeroStatCardSchema.parse({
       ...attributes,
       id: `${attributes.rawId}:${attributes.face}`,

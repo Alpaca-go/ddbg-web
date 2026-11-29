@@ -245,8 +245,7 @@ export function buildNormalizedCorebox(input: NormalizedCoreboxInput): Normalize
         raw: heroPaths("skillRaw"),
         dictionary: DICTIONARY_SOURCE,
       });
-      const reviewed = attachReviewedHeroStances(file.cards);
-      const canonical = canonicalHeroSkillCards(reviewed);
+      const canonical = attachReviewedHeroStances(canonicalHeroSkillCards(file.cards));
       const cards = attachCoreHigherSkills(
         applyHeroRallyingFlare(
           applyHeroBountyStatuses(

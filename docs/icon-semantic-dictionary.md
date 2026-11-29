@@ -52,15 +52,17 @@
 
 ## 维护口径
 
+新增和修改内容按[内容图标语义与效果录入流程](plans/content-icon-semantic-workflow.md)执行。人工确认的同义图样直接记录在实体出现的位置，可以复用已有语义。以下 alias 维护用于现有精确印刷索引和匹配候选。
+
 1. **裁定绑 key，不绑 hash**
    - 新 hash 先尝试归入已有 key；
-   - 归入后在 `print-icon-additions.json` 追加核准词条，再生成 `aliases`；
+   - 精确印刷索引或候选匹配需要新变体时，在 `print-icon-additions.json` 追加已核准的映射，再生成 `aliases`；
    - 只有新语义才新建 key。
 
 2. **新批次流程**
    - 提取 → 查 `icon-semantics-v1.json`；
    - 已在 aliases：直接复用；
-   - 视觉相同但未收录：人工确认后作为 alias 加入；
+   - 视觉相同但未收录：按出现位置人工确认。需要更新历史精确印刷索引时可补充 alias；
    - 语义不同：新建 key，登记 Q/R；
    - 装饰/插画：标 `kind: decor` 或 `status: decor`，不进效果词典。
 

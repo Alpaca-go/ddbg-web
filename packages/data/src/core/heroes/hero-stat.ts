@@ -1,4 +1,4 @@
-import { printSourceIcon, printIcon } from "../../shared/print-icons";
+import { printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import { levelSchema } from "../../shared/extract/common";
 import { normalizedIconSchema, verificationSchema } from "../../shared/schema";
@@ -8,29 +8,27 @@ import { heroStatSourcesSchema } from "./hero-sources";
 
 /** R-048/R-088/R-094/R-095：按具体front/I卡限定审批，不改词典；新旧批准日期分别保留。 */
 export const approvedHeroConditionDefences: Readonly<
-  Record<string, { name: string; iconId: string; kind: "stun" | "bleed" | "blight" | "debuff" }>
+  Record<string, { name: string; iconId?: string; kind: "stun" | "bleed" | "blight" | "debuff" }>
 > = {
-  "hero_stat:p001:front": { name: "CRUSADER", iconId: printIcon("stun", 114), kind: "stun" },
+  "hero_stat:p001:front": { name: "CRUSADER", kind: "stun" },
   "hero_stat:p003:front": {
     name: "HELLION",
     iconId: printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p003:front:9"),
     kind: "bleed",
   },
-  "hero_stat:p007:front": { name: "HIGHWAYMAN", iconId: printIcon("stun", 114), kind: "stun" },
+  "hero_stat:p007:front": { name: "HIGHWAYMAN", kind: "stun" },
   "hero_stat:p009:front": {
     name: "VESTAL",
     iconId: printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p003:front:9"),
     kind: "bleed",
   },
-  "hero_stat:p005:front": { name: "BOUNTY HUNTER", iconId: printIcon("stun", 114), kind: "stun" },
+  "hero_stat:p005:front": { name: "BOUNTY HUNTER", kind: "stun" },
   "hero_stat:p013:front": {
     name: "PLAGUE DOCTOR",
-    iconId: printIcon("blight", 219),
     kind: "blight",
   },
   "hero_stat:p017:front": {
     name: "GRAVE ROBBER",
-    iconId: printIcon("blight", 219),
     kind: "blight",
   },
   /** R-095 / 核心三英雄 2026-10-24：Occ I 与 Jester I 同 hash `unreviewed（词典 705）` 分卡批准。 */
@@ -44,7 +42,7 @@ export const approvedHeroConditionDefences: Readonly<
     iconId: printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p011:front:10"),
     kind: "debuff",
   },
-  "hero_stat:p021:front": { name: "ABOMINATION", iconId: printIcon("blight", 219), kind: "blight" },
+  "hero_stat:p021:front": { name: "ABOMINATION", kind: "blight" },
 };
 export const heroConditionDefenceSchema = z.strictObject({
   resistances: z.array(z.enum(["stun", "bleed", "blight", "debuff"])).length(1),

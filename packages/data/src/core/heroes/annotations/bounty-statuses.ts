@@ -2,6 +2,7 @@ import { printIcon } from "../../../shared/print-icons";
 import { parseAnnotatedHeroSkillCard } from "../../../shared/schema";
 import type { NormalizedHeroSkillCard, Segment } from "../../../shared/schema";
 import type { BountyStatusRow } from "./types";
+import { formatPrintedStatus } from "./status-print";
 
 const signature = (line: readonly Segment[]) =>
   line
@@ -59,6 +60,15 @@ export function applyBountyStatuses(
   return cards.map((card) => {
     const row = rowsById.get(card.id);
     if (!row) return card;
+    const lineCount = Math.max(...row.effects.map((effect) => effect.lineIndex)) + 1;
+    const expectedLines = Array.from({ length: lineCount }, (_, index) => {
+      const effects = row.effects.filter(({ lineIndex }) => lineIndex === index);
+      const scope = effects[0]?.scope;
+      if (scope === undefined || effects.some((effect) => effect.scope !== scope))
+        throw new Error(`赏金猎人状态行作用域不符（R-089）：${card.id}`);
+      const prefix = scope === "self" ? "{self_effects}Self" : "{target_effects}";
+      return prefix + effects.map(formatPrintedStatus).join(",").replace(/\s+/g, "");
+    });
     if (
       card.hero !== "BOUNTY HUNTER" ||
       card.name !== row.name ||
@@ -73,12 +83,12 @@ export function applyBountyStatuses(
       signature(card.stats_line) !== row.stats ||
       JSON.stringify(card.printed_labels.map((l) => [l.label, l.value])) !==
         JSON.stringify(row.labels) ||
-      card.effect_lines.length !== row.lines.length ||
+      card.effect_lines.length !== expectedLines.length ||
       card.effect_lines.some((line, i) => {
-        const expected = row.lines[i]!;
+        const expected = expectedLines[i]!;
         const current = signature(line);
         return (
-          current !== expected && (i !== 0 || current !== expected.replace("{buff}", "{debuff}"))
+          current !== expected && (i !== 0 || current !== expected.replace("{debuff}", "{buff}"))
         );
       })
     )
@@ -114,12 +124,10 @@ export function applyBountyStatuses(
           ),
     );
     const annotation_status_effects = row.effects.map((effect) => {
-      const line = effect_lines[effect.lineIndex]!;
-      const found = line.flatMap((s, i) =>
-        s.type === "icon" && s.icon.key === effect.kind ? [i] : [],
-      );
-      if (found.length !== 1) throw new Error("限定状态图标定位不唯一（R-089）");
-      return { ...effect, segmentIndex: found[0]! };
+      const segment = effect_lines[effect.lineIndex]?.[effect.segmentIndex];
+      if (segment?.type !== "icon" || segment.icon.key !== effect.kind)
+        throw new Error("限定状态图标位置不符（R-089）");
+      return effect;
     });
     const isMarkForDeath =
       card.id === "hero_skill:core:h03:p046" || card.id === "hero_skill:core:h03:p048";

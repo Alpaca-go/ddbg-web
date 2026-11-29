@@ -1,6 +1,5 @@
 import type { ControlEntry } from "./types";
 import type { BuffGuardEntry, HealSupportEntry, DirectAttackEntry } from "./types";
-import { printIcon } from "../../../shared/print-icons";
 import type { HeroAnnotationEntries, SkillCorrection } from "./types";
 import { defineHeroModule } from "./patch-helpers";
 
@@ -14,16 +13,19 @@ const fixes: readonly SkillCorrection[] = [
     name: "Hound’s Rush",
     page: 337,
     level: 1,
-    expectedEffects: ["{self_effects}{buff}Self{buff}2t", "{target_effects}1{bleed}3t"],
+    expectedEffects: [
+      "{self_effects}{buff}Self{buff}{duration0}t",
+      "{target_effects}{amount1}{bleed}{duration1}t",
+    ],
     expectedStats: "{range}1{target_monster}Crit1{damage}8Acc9{damage}5",
     effects: [
       [
-        { iconId: printIcon("buff", 773), from: "lines", relabelAs: "self_effects" },
+        { line: 0, segment: 2, expectKey: "buff", relabelAs: "self_effects" },
         " Self ",
-        { iconId: printIcon("buff", 86), from: "lines", relabelAs: "buff" },
-        " 2t",
+        { line: 0, segment: 4, expectKey: "buff", relabelAs: "buff" },
+        " {duration0}t",
       ],
-      [{ icon: "target_effects" }, " 1 ", { icon: "bleed" }, " 3t"],
+      [{ icon: "target_effects" }, " {amount1} ", { icon: "bleed" }, " {duration1}t"],
     ],
     annotations: {
       annotation_status_effects: [
@@ -37,16 +39,19 @@ const fixes: readonly SkillCorrection[] = [
     name: "Hound’s Rush",
     page: 338,
     level: 2,
-    expectedEffects: ["{self_effects}{buff}Self{buff}3t", "{target_effects}2{bleed}2t"],
+    expectedEffects: [
+      "{self_effects}{buff}Self{buff}{duration0}t",
+      "{target_effects}{amount1}{bleed}{duration1}t",
+    ],
     expectedStats: "{range}1{target_monster}Crit1{damage}11Acc10{damage}7",
     effects: [
       [
-        { iconId: printIcon("buff", 773), from: "lines", relabelAs: "self_effects" },
+        { line: 0, segment: 2, expectKey: "buff", relabelAs: "self_effects" },
         " Self ",
-        { iconId: printIcon("buff", 86), from: "lines", relabelAs: "buff" },
-        " 3t",
+        { line: 0, segment: 4, expectKey: "buff", relabelAs: "buff" },
+        " {duration0}t",
       ],
-      [{ icon: "target_effects" }, " 2 ", { icon: "bleed" }, " 2t"],
+      [{ icon: "target_effects" }, " {amount1} ", { icon: "bleed" }, " {duration1}t"],
     ],
     annotations: {
       annotation_status_effects: [
@@ -60,16 +65,19 @@ const fixes: readonly SkillCorrection[] = [
     name: "Hound’s Rush",
     page: 339,
     level: 3,
-    expectedEffects: ["{self_effects}{buff}Self{buff}3t", "{target_effects}2{bleed}3t"],
+    expectedEffects: [
+      "{self_effects}{buff}Self{buff}{duration0}t",
+      "{target_effects}{amount1}{bleed}{duration1}t",
+    ],
     expectedStats: "{range}1{target_monster}Crit1{damage}14Acc11{damage}8",
     effects: [
       [
-        { iconId: printIcon("buff", 773), from: "lines", relabelAs: "self_effects" },
+        { line: 0, segment: 2, expectKey: "buff", relabelAs: "self_effects" },
         " Self ",
-        { iconId: printIcon("buff", 86), from: "lines", relabelAs: "buff" },
-        " 3t",
+        { line: 0, segment: 4, expectKey: "buff", relabelAs: "buff" },
+        " {duration0}t",
       ],
-      [{ icon: "target_effects" }, " 2 ", { icon: "bleed" }, " 3t"],
+      [{ icon: "target_effects" }, " {amount1} ", { icon: "bleed" }, " {duration1}t"],
     ],
     annotations: {
       annotation_status_effects: [
@@ -83,10 +91,10 @@ const fixes: readonly SkillCorrection[] = [
     name: "Hound’s Harry",
     page: 340,
     level: 1,
-    expectedEffects: ["{target_effects}1{bleed}3t"],
+    expectedEffects: ["{target_effects}{amount0}{bleed}{duration0}t"],
     expectedStats:
       "{range}1{target_hero}{target_hero}{target_hero}{target_hero}Crit0{damage}4Acc9{damage}2",
-    effects: [[{ icon: "target_effects" }, " 1 ", { icon: "bleed" }, " 3t"]],
+    effects: [[{ icon: "target_effects" }, " {amount0} ", { icon: "bleed" }, " {duration0}t"]],
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
       " 1 ",
@@ -114,10 +122,10 @@ const fixes: readonly SkillCorrection[] = [
     name: "Hound’s Harry",
     page: 341,
     level: 2,
-    expectedEffects: ["{target_effects}2{bleed}2t"],
+    expectedEffects: ["{target_effects}{amount0}{bleed}{duration0}t"],
     expectedStats:
       "{range}1{target_hero}{target_hero}{target_hero}{target_hero}Crit0{damage}5Acc10{damage}3",
-    effects: [[{ icon: "target_effects" }, " 2 ", { icon: "bleed" }, " 2t"]],
+    effects: [[{ icon: "target_effects" }, " {amount0} ", { icon: "bleed" }, " {duration0}t"]],
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
       " 1 ",
@@ -145,10 +153,10 @@ const fixes: readonly SkillCorrection[] = [
     name: "Hound’s Harry",
     page: 342,
     level: 3,
-    expectedEffects: ["{target_effects}3{bleed}2t"],
+    expectedEffects: ["{target_effects}{amount0}{bleed}{duration0}t"],
     expectedStats:
       "{range}1{target_hero}{target_hero}{target_hero}{target_hero}Crit0{damage}6Acc11{damage}4",
-    effects: [[{ icon: "target_effects" }, " 3 ", { icon: "bleed" }, " 2t"]],
+    effects: [[{ icon: "target_effects" }, " {amount0} ", { icon: "bleed" }, " {duration0}t"]],
     stats: [
       { line: "stats", segment: 0, expectKey: "range" },
       " 1 ",
@@ -176,11 +184,18 @@ const fixes: readonly SkillCorrection[] = [
     name: "Target Whistle",
     page: 343,
     level: 1,
-    expectedEffects: ["{target_effects}{mark}2t,{debuff}1t"],
+    expectedEffects: ["{target_effects}{mark}{duration0}t,{debuff}{duration1}t"],
     expectedStats: "Acc10",
     expectedLabels: [{ label: "Acc", raw: "Acc 10", value: 10 }],
     effects: [
-      [{ icon: "target_effects" }, " ", { icon: "mark" }, " 2t, ", { icon: "debuff" }, " 1t"],
+      [
+        { icon: "target_effects" },
+        " ",
+        { icon: "mark" },
+        " {duration0}t, ",
+        { icon: "debuff" },
+        " {duration1}t",
+      ],
     ],
     stats: [{ icon: "range" }, " 0-2 ", { icon: "target_monster" }, " Acc 10"],
     numbers: {
@@ -200,7 +215,7 @@ const fixes: readonly SkillCorrection[] = [
     name: "Target Whistle",
     page: 344,
     level: 2,
-    expectedEffects: ["{heal}{mark}3t,{debuff}2t"],
+    expectedEffects: ["{heal}{mark}{duration0}t,{debuff}{duration1}t"],
     expectedStats: "Acc11",
     expectedLabels: [{ label: "Acc", raw: "Acc 11", value: 11 }],
     effects: [
@@ -208,9 +223,9 @@ const fixes: readonly SkillCorrection[] = [
         { line: 0, segment: 0, expectKey: "heal", variantRank: 25, relabelAs: "target_effects" },
         " ",
         { icon: "mark" },
-        " 3t, ",
+        " {duration0}t, ",
         { icon: "debuff" },
-        " 2t",
+        " {duration1}t",
       ],
     ],
     stats: [{ icon: "range" }, " 0-2 ", { icon: "target_monster" }, " Acc 11"],
@@ -231,7 +246,7 @@ const fixes: readonly SkillCorrection[] = [
     name: "Target Whistle",
     page: 345,
     level: 3,
-    expectedEffects: ["{heal}{mark}3t,{debuff}3t"],
+    expectedEffects: ["{heal}{mark}{duration0}t,{debuff}{duration1}t"],
     expectedStats: "Acc12",
     expectedLabels: [{ label: "Acc", raw: "Acc 12", value: 12 }],
     effects: [
@@ -239,9 +254,9 @@ const fixes: readonly SkillCorrection[] = [
         { line: 0, segment: 0, expectKey: "heal", variantRank: 25, relabelAs: "target_effects" },
         " ",
         { icon: "mark" },
-        " 3t, ",
+        " {duration0}t, ",
         { icon: "debuff" },
-        " 3t",
+        " {duration1}t",
       ],
     ],
     stats: [{ icon: "range" }, " 0-2 ", { icon: "target_monster" }, " Acc 12"],
@@ -285,7 +300,7 @@ const fixes: readonly SkillCorrection[] = [
       ],
       remove: [
         { leftKeys: ["range", "stress"], insideId: null },
-        { insideId: printIcon("buff", 773) },
+        { inside: { line: 1, segment: 2, expectKey: "buff" } },
       ],
     },
     annotations: {
@@ -323,7 +338,7 @@ const fixes: readonly SkillCorrection[] = [
       ],
       remove: [
         { leftKeys: ["range", "stress"], insideId: null },
-        { insideId: printIcon("buff", 773) },
+        { inside: { line: 1, segment: 2, expectKey: "buff" } },
       ],
     },
     annotations: {
@@ -361,7 +376,7 @@ const fixes: readonly SkillCorrection[] = [
       ],
       remove: [
         { leftKeys: ["range", "stress"], insideId: null },
-        { insideId: printIcon("buff", 773) },
+        { inside: { line: 1, segment: 2, expectKey: "buff" } },
       ],
     },
     annotations: {
@@ -374,11 +389,11 @@ const fixes: readonly SkillCorrection[] = [
     name: "Guard Dog",
     page: 349,
     level: 1,
-    expectedEffects: ["{range}{buff}Self", "{self_effects}{buff}Self{protection}2t"],
+    expectedEffects: ["{range}{buff}Self", "{self_effects}{buff}Self{protection}{duration0}t"],
     expectedStats: null,
     effects: [
       [{ icon: "range" }, " Self"],
-      [{ icon: "self_effects" }, " Self ", { icon: "protection" }, " 2t"],
+      [{ icon: "self_effects" }, " Self ", { icon: "protection" }, " {duration0}t"],
     ],
     numbers: { append: [{ text: "0", numeric: 0, left: { icon: "range" } }] },
     annotations: {
@@ -393,11 +408,11 @@ const fixes: readonly SkillCorrection[] = [
     name: "Guard Dog",
     page: 350,
     level: 2,
-    expectedEffects: ["{range}{buff}Self", "{self_effects}{buff}Self{protection}3t"],
+    expectedEffects: ["{range}{buff}Self", "{self_effects}{buff}Self{protection}{duration0}t"],
     expectedStats: null,
     effects: [
       [{ icon: "range" }, " Self"],
-      [{ icon: "self_effects" }, " Self ", { icon: "protection" }, " 3t"],
+      [{ icon: "self_effects" }, " Self ", { icon: "protection" }, " {duration0}t"],
     ],
     numbers: { append: [{ text: "0", numeric: 0, left: { icon: "range" } }] },
     annotations: {
@@ -412,11 +427,11 @@ const fixes: readonly SkillCorrection[] = [
     name: "Guard Dog",
     page: 351,
     level: 3,
-    expectedEffects: ["{range}{buff}Self", "{self_effects}{buff}Self{protection}4t"],
+    expectedEffects: ["{range}{buff}Self", "{self_effects}{buff}Self{protection}{duration0}t"],
     expectedStats: null,
     effects: [
       [{ icon: "range" }, " Self"],
-      [{ icon: "self_effects" }, " Self ", { icon: "protection" }, " 4t"],
+      [{ icon: "self_effects" }, " Self ", { icon: "protection" }, " {duration0}t"],
     ],
     numbers: { append: [{ text: "0", numeric: 0, left: { icon: "range" } }] },
     annotations: {
@@ -503,8 +518,8 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "target_effects" },
         " ",
-        { iconId: printIcon("buff", 329), from: "lines", relabelAs: "stun" },
-        " 1t",
+        { line: 0, segment: 2, expectKey: "buff", relabelAs: "stun" },
+        " {duration0}t",
       ],
     ],
     annotations: {
@@ -524,8 +539,8 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "target_effects" },
         " ",
-        { iconId: printIcon("buff", 329), from: "lines", relabelAs: "stun" },
-        " 1t",
+        { line: 0, segment: 2, expectKey: "buff", relabelAs: "stun" },
+        " {duration0}t",
       ],
     ],
     annotations: {
@@ -545,8 +560,8 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "target_effects" },
         " ",
-        { iconId: printIcon("buff", 329), from: "lines", relabelAs: "stun" },
-        " 1t",
+        { line: 0, segment: 2, expectKey: "buff", relabelAs: "stun" },
+        " {duration0}t",
       ],
     ],
     annotations: {

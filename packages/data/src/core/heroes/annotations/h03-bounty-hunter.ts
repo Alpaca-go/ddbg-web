@@ -65,8 +65,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h03:p047",
     name: "Mark for Death",
     level: 2,
-    original: ["{target_effects} {mark} 3t, {debuff} 2t", "{self_effects} Self {buff} 3t"],
-    lines: ["{target_effects} {mark} 3t, {debuff} 2t", "{self_effects} Self {buff} 3t"],
+    original: ["{target_effects} {effect0}, {effect1}", "{self_effects} Self {effect2}"],
+    lines: ["{target_effects} {effect0}, {effect1}", "{self_effects} Self {effect2}"],
     flags: {
       annotation_status_effects: [
         {
@@ -102,8 +102,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h03:p050",
     name: "Come Hither",
     level: 2,
-    original: ["{target_effects} {mark} 2t, {shuffle} Pull 2"],
-    lines: ["{target_effects} {mark} 2t, {shuffle} Pull 2"],
+    original: ["{target_effects} {effect0}, {shuffle} Pull 2"],
+    lines: ["{target_effects} {effect0}, {shuffle} Pull 2"],
     flags: {
       annotation_status_effects: [
         {
@@ -120,8 +120,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h03:p051",
     name: "Come Hither",
     level: 3,
-    original: ["{target_effects} {mark} 3t, {shuffle} Pull 2"],
-    lines: ["{target_effects} {mark} 3t, {shuffle} Pull 2"],
+    original: ["{target_effects} {effect0}, {shuffle} Pull 2"],
+    lines: ["{target_effects} {effect0}, {shuffle} Pull 2"],
     flags: {
       annotation_status_effects: [
         {
@@ -138,8 +138,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h03:p053",
     name: "Uppercut",
     level: 2,
-    original: ["{target_effects} {stun} 1t, {shuffle} Push 2"],
-    lines: ["{target_effects} {stun} 1t, {shuffle} Push 2"],
+    original: ["{target_effects} {effect0}, {shuffle} Push 2"],
+    lines: ["{target_effects} {effect0}, {shuffle} Push 2"],
     flags: {
       annotation_status_effects: [
         {
@@ -156,8 +156,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h03:p054",
     name: "Uppercut",
     level: 3,
-    original: ["{target_effects} {stun} 1t, {shuffle} Push 2"],
-    lines: ["{target_effects} {stun} 1t, {shuffle} Push 2"],
+    original: ["{target_effects} {effect0}, {shuffle} Push 2"],
+    lines: ["{target_effects} {effect0}, {shuffle} Push 2"],
     flags: {
       annotation_status_effects: [
         {
@@ -174,8 +174,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h03:p056",
     name: "Flashbang",
     level: 2,
-    original: ["{target_effects} {stun} 1t, {shuffle} Push 2 or {shuffle} Pull 2"],
-    lines: ["{target_effects} {stun} 1t, {shuffle} Push 2 or {shuffle} Pull 2"],
+    original: ["{target_effects} {effect0}, {shuffle} Push 2 or {shuffle} Pull 2"],
+    lines: ["{target_effects} {effect0}, {shuffle} Push 2 or {shuffle} Pull 2"],
     flags: {
       annotation_status_effects: [
         {
@@ -197,8 +197,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h03:p057",
     name: "Flashbang",
     level: 3,
-    original: ["{target_effects} {stun} 1t, {shuffle} Push 3 or {shuffle} Pull 3"],
-    lines: ["{target_effects} {stun} 1t, {shuffle} Push 3 or {shuffle} Pull 3"],
+    original: ["{target_effects} {effect0}, {shuffle} Push 3 or {shuffle} Pull 3"],
+    lines: ["{target_effects} {effect0}, {shuffle} Push 3 or {shuffle} Pull 3"],
     flags: {
       annotation_status_effects: [
         {
@@ -260,8 +260,8 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
     id: "hero_skill:core:h03:p062",
     name: "Caltrops",
     level: 2,
-    original: ["{target_effects} 3 {bleed} 2t, {debuff} 2t"],
-    lines: ["{target_effects} 3 {bleed} 2t, {debuff} 2t"],
+    original: ["{target_effects} {effect0}, {effect1}"],
+    lines: ["{target_effects} {effect0}, {effect1}"],
     flags: {
       annotation_status_effects: [
         {
@@ -293,7 +293,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {stun} 1t, {shuffle} Push 1 or {shuffle} Pull 1",
+    effectSegments: [2],
+    printTemplate: "{target_effects} {effect0}, {shuffle} Push 1 or {shuffle} Pull 1",
     effects: [{ kind: "stun", duration: 1 }],
   },
   // 当前版 FRONT p49/p52，完整卡面及 R20–21：状态与同行位移一并消费。
@@ -304,7 +305,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {mark} 2t, {shuffle} Pull 2",
+    effectSegments: [2],
+    printTemplate: "{target_effects} {effect0}, {shuffle} Pull 2",
     effects: [{ kind: "mark", duration: 2 }],
   },
   {
@@ -314,7 +316,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {stun} 1t, {shuffle} Push 2",
+    effectSegments: [2],
+    printTemplate: "{target_effects} {effect0}, {shuffle} Push 2",
     effects: [{ kind: "stun", duration: 1 }],
   },
 ];
@@ -344,13 +347,12 @@ const bountyStatusRows: readonly BountyStatusRow[] = [
     name: "Mark for Death",
     page: 46,
     level: 1,
-    lines: ["{target_effects}{mark}3t,{buff}2t", "{self_effects}Self{buff}2t"],
     stats: "Acc10",
     labels: [["Acc", 10]],
     effects: [
-      { scope: "target", kind: "mark", duration: 3, lineIndex: 0 },
-      { scope: "target", kind: "debuff", duration: 2, lineIndex: 0 },
-      { scope: "self", kind: "buff", duration: 2, lineIndex: 1 },
+      { scope: "target", kind: "mark", duration: 3, lineIndex: 0, segmentIndex: 2 },
+      { scope: "target", kind: "debuff", duration: 2, lineIndex: 0, segmentIndex: 4 },
+      { scope: "self", kind: "buff", duration: 2, lineIndex: 1, segmentIndex: 2 },
     ],
   },
   {
@@ -358,15 +360,14 @@ const bountyStatusRows: readonly BountyStatusRow[] = [
     name: "Caltrops",
     page: 61,
     level: 1,
-    lines: ["{target_effects}2{bleed}3t,{buff}1t"],
     stats: "{range}2{target_monster}Crit1{damage}2Acc9{damage}1",
     labels: [
       ["Crit", 1],
       ["Acc", 9],
     ],
     effects: [
-      { scope: "target", kind: "bleed", duration: 3, amount: 2, lineIndex: 0 },
-      { scope: "target", kind: "debuff", duration: 1, lineIndex: 0 },
+      { scope: "target", kind: "bleed", duration: 3, amount: 2, lineIndex: 0, segmentIndex: 2 },
+      { scope: "target", kind: "debuff", duration: 1, lineIndex: 0, segmentIndex: 4 },
     ],
   },
   {
@@ -374,13 +375,12 @@ const bountyStatusRows: readonly BountyStatusRow[] = [
     name: "Mark for Death",
     page: 48,
     level: 3,
-    lines: ["{target_effects}{mark}3t,{buff}3t", "{self_effects}Self{buff}3t"],
     stats: "Acc12",
     labels: [["Acc", 12]],
     effects: [
-      { scope: "target", kind: "mark", duration: 3, lineIndex: 0 },
-      { scope: "target", kind: "debuff", duration: 3, lineIndex: 0 },
-      { scope: "self", kind: "buff", duration: 3, lineIndex: 1 },
+      { scope: "target", kind: "mark", duration: 3, lineIndex: 0, segmentIndex: 2 },
+      { scope: "target", kind: "debuff", duration: 3, lineIndex: 0, segmentIndex: 4 },
+      { scope: "self", kind: "buff", duration: 3, lineIndex: 1, segmentIndex: 2 },
     ],
   },
   {
@@ -388,15 +388,14 @@ const bountyStatusRows: readonly BountyStatusRow[] = [
     name: "Caltrops",
     page: 63,
     level: 3,
-    lines: ["{target_effects}3{bleed}3t,{buff}3t"],
     stats: "{range}2{target_monster}Crit1{damage}3Acc11{damage}2",
     labels: [
       ["Crit", 1],
       ["Acc", 11],
     ],
     effects: [
-      { scope: "target", kind: "bleed", duration: 3, amount: 3, lineIndex: 0 },
-      { scope: "target", kind: "debuff", duration: 3, lineIndex: 0 },
+      { scope: "target", kind: "bleed", duration: 3, amount: 3, lineIndex: 0, segmentIndex: 2 },
+      { scope: "target", kind: "debuff", duration: 3, lineIndex: 0, segmentIndex: 4 },
     ],
   },
 ];

@@ -1,6 +1,7 @@
-import { printSourceIcon } from "../../../src/shared/print-icons";
+import { printIcon, printSourceIcon } from "../../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { createIconLookup } from "../../../src/shared/icons";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { iconDictionarySchema } from "../../../src/shared/dictionary/schema";
 import {
@@ -14,6 +15,7 @@ const json = (path: string) =>
   JSON.parse(readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8"));
 const raw = rawFileSchema.parse(json("extract/corebox/raw/hero_stat.json"));
 const dictionary = iconDictionarySchema.parse(json("dictionary/icon-dictionary-v1.8.json"));
+const lookup = createIconLookup(dictionary);
 const cards = buildHeroStats(raw, dictionary).cards;
 
 it("R-081八卡独立黄金表：完整左右栏，不把Shuffle/Disease当作持续状态或外推其他卡", () => {
@@ -106,9 +108,25 @@ it("生成确定/不突变，图标缺失/重复/跨左右栏/标题漂移及身
   ]) {
     const face = structuredClone(original);
     mutate(face);
-    expect(() => buildHigherHeroDefence("hero_stat:p001:back", face)).toThrow(/R-081/);
+    expect(() => buildHigherHeroDefence("hero_stat:p001:back", face, lookup)).toThrow(/R-081/);
   }
-  expect(buildHigherHeroDefence("hero_stat:p001:front", original)).toBeUndefined();
+  expect(buildHigherHeroDefence("hero_stat:p001:front", original, lookup)).toBeUndefined();
+});
+
+it("高等级抗性按已确认语义和栏位核对，接受同义图样", () => {
+  const card = raw.cards.find((entry) => entry.id === "hero_stat:p002")!;
+  const face = structuredClone(card.faces.front);
+  const original = printIcon("stun", 114);
+  const variant = "0".repeat(10);
+  face.icons.find((icon) => icon.iconId === original)!.iconId = variant;
+  const oldIcon = lookup.resolve(original);
+  const varied = {
+    resolve: (id: string) => (id === variant ? { ...oldIcon, iconId: id } : lookup.resolve(id)),
+  };
+  expect(buildHigherHeroDefence("hero_stat:p002:front", face, varied)?.resistances).toEqual([
+    "stun",
+    "debuff",
+  ]);
 });
 it("规范化schema与读取拒绝伪造审批/卡级别/免疫栏，不以同名卡或attrsVerified覆盖限定范围", () => {
   const card = cards.find((c) => c.id === "hero_stat:core:h05:p010:front")!;

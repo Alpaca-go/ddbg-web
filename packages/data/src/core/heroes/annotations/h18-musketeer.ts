@@ -1,6 +1,5 @@
 import type { ControlEntry } from "./types";
 import type { HealSupportEntry, DirectAttackEntry } from "./types";
-import { printIcon } from "../../../shared/print-icons";
 import type {
   DamageEntry,
   HeroAnnotationEntries,
@@ -20,7 +19,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {debuff} 1t",
+    effectSegments: [2],
+    afterPrintFixes: true,
     effects: [{ kind: "debuff", duration: 1 }],
   },
   {
@@ -29,7 +29,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "target",
-    signature: "{target_effects} {mark} 2t",
+    effectSegments: [2],
+    afterPrintFixes: true,
     effects: [{ kind: "mark", duration: 2 }],
   },
   {
@@ -38,7 +39,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 0,
     scope: "self",
-    signature: "{self_effects} Self {buff} 2t",
+    effectSegments: [2],
+    afterPrintFixes: true,
     effects: [{ kind: "buff", duration: 2 }],
   },
   {
@@ -48,7 +50,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 1,
     lineIndex: 1,
     scope: "target",
-    signature: "{target_monster} : {debuff} 2t",
+    effectSegments: [2],
+    printTemplate: "{target_monster} : {effect0}",
     effects: [{ kind: "debuff", duration: 2 }],
   },
   {
@@ -58,7 +61,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 2,
     lineIndex: 1,
     scope: "target",
-    signature: "{target_monster} : {debuff} 2t",
+    effectSegments: [2],
+    printTemplate: "{target_monster} : {effect0}",
     effects: [{ kind: "debuff", duration: 2 }],
   },
   {
@@ -68,7 +72,8 @@ const statusEntries: readonly StatusEffectEntry[] = [
     level: 3,
     lineIndex: 1,
     scope: "target",
-    signature: "{target_monster} : {debuff} 2t",
+    effectSegments: [2],
+    printTemplate: "{target_monster} : {effect0}",
     effects: [{ kind: "debuff", duration: 2 }],
   },
 ];
@@ -255,9 +260,9 @@ const fixes: readonly SkillCorrection[] = [
       [
         { sourceIcon: "target_effects" },
         " ",
-        { iconId: printIcon("shuffle", 54), from: "lines", relabelAs: "damage" },
+        { line: 0, segment: 2, expectKey: "shuffle", relabelAs: "damage" },
         " +3 vs ",
-        { iconId: printIcon("blight", 85), from: "lines", relabelAs: "mark" },
+        { line: 0, segment: 4, expectKey: "blight", relabelAs: "mark" },
       ],
     ],
   },
@@ -273,9 +278,9 @@ const fixes: readonly SkillCorrection[] = [
       [
         { sourceIcon: "target_effects" },
         " ",
-        { iconId: printIcon("shuffle", 54), from: "lines", relabelAs: "damage" },
+        { line: 0, segment: 2, expectKey: "shuffle", relabelAs: "damage" },
         " +5 vs ",
-        { iconId: printIcon("blight", 85), from: "lines", relabelAs: "mark" },
+        { line: 0, segment: 4, expectKey: "blight", relabelAs: "mark" },
       ],
     ],
     annotations: {
@@ -299,9 +304,9 @@ const fixes: readonly SkillCorrection[] = [
       [
         { sourceIcon: "target_effects" },
         " ",
-        { iconId: printIcon("shuffle", 54), from: "lines", relabelAs: "damage" },
+        { line: 0, segment: 2, expectKey: "shuffle", relabelAs: "damage" },
         " +9 vs ",
-        { iconId: printIcon("blight", 85), from: "lines", relabelAs: "mark" },
+        { line: 0, segment: 4, expectKey: "blight", relabelAs: "mark" },
       ],
     ],
     annotations: {
@@ -320,7 +325,7 @@ const fixes: readonly SkillCorrection[] = [
     level: 1,
     expectedEffects: ["{mark}{protection}1t"],
     expectedStats: "{range}1-2{target_monster}{target_monster}Crit0{damage}4Acc9{damage}2",
-    requireIcons: [{ iconId: printIcon("mark", 210), from: "lines" }],
+    requireIcons: [{ line: 0, segment: 0, expectKey: "mark" }],
     effects: [[{ sourceIcon: "target_effects" }, " ", { sourceIcon: "debuff" }, " 1t"]],
   },
   {
@@ -330,8 +335,8 @@ const fixes: readonly SkillCorrection[] = [
     level: 2,
     expectedEffects: ["{skill_art}{protection}2t"],
     expectedStats: "{range}1-2{target_monster}{target_monster}Crit0{damage}6Acc10{damage}3",
-    requireIcons: [{ iconId: printIcon("skill_art", 485), from: "lines" }],
-    effects: [[{ sourceIcon: "target_effects" }, " ", { sourceIcon: "debuff" }, " 2t"]],
+    requireIcons: [{ line: 0, segment: 0, expectKey: "skill_art" }],
+    effects: [[{ sourceIcon: "target_effects" }, " ", { sourceIcon: "debuff" }, " {duration0}t"]],
     annotations: {
       annotation_range: { min: 1, max: 2, source: "print_front" },
       annotation_status_effects: [
@@ -346,8 +351,8 @@ const fixes: readonly SkillCorrection[] = [
     level: 3,
     expectedEffects: ["{skill_art}{bleed}3t"],
     expectedStats: "{range}1-2{target_monster}{target_monster}Crit0{damage}7Acc11{damage}4",
-    requireIcons: [{ iconId: printIcon("skill_art", 485), from: "lines" }],
-    effects: [[{ sourceIcon: "target_effects" }, " ", { sourceIcon: "debuff" }, " 3t"]],
+    requireIcons: [{ line: 0, segment: 0, expectKey: "skill_art" }],
+    effects: [[{ sourceIcon: "target_effects" }, " ", { sourceIcon: "debuff" }, " {duration0}t"]],
     annotations: {
       annotation_range: { min: 1, max: 2, source: "print_front" },
       annotation_status_effects: [
@@ -368,7 +373,7 @@ const fixes: readonly SkillCorrection[] = [
       [
         { sourceIcon: "target_effects" },
         " ",
-        { iconId: printIcon("debuff", 174), from: "lines", relabelAs: "mark" },
+        { line: 0, segment: 2, expectKey: "debuff", relabelAs: "mark" },
         " 2t",
       ],
     ],
@@ -386,8 +391,8 @@ const fixes: readonly SkillCorrection[] = [
       [
         { sourceIcon: "target_effects" },
         " ",
-        { iconId: printIcon("debuff", 174), from: "lines", relabelAs: "mark" },
-        " 3t",
+        { line: 0, segment: 2, expectKey: "debuff", relabelAs: "mark" },
+        " {duration0}t",
       ],
     ],
     annotations: {
@@ -410,8 +415,8 @@ const fixes: readonly SkillCorrection[] = [
       [
         { sourceIcon: "target_effects" },
         " ",
-        { iconId: printIcon("debuff", 174), from: "lines", relabelAs: "mark" },
-        " 4t",
+        { line: 0, segment: 2, expectKey: "debuff", relabelAs: "mark" },
+        " {duration0}t",
       ],
     ],
     annotations: {
@@ -433,13 +438,13 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("buff", 86), from: "lines", relabelAs: "shuffle" },
+        { line: 0, segment: 4, expectKey: "buff", relabelAs: "shuffle" },
         " Push 1",
       ],
       [
         { sourceIcon: "target_effects" },
         " ",
-        { iconId: printIcon("stun", 15), from: "lines", relabelAs: "shuffle" },
+        { line: 1, segment: 0, expectKey: "stun", relabelAs: "shuffle" },
         " Push 2",
       ],
     ],
@@ -456,13 +461,13 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("buff", 86), from: "lines", relabelAs: "shuffle" },
+        { line: 0, segment: 4, expectKey: "buff", relabelAs: "shuffle" },
         " Push 2",
       ],
       [
         { sourceIcon: "target_effects" },
         " ",
-        { iconId: printIcon("stun", 15), from: "lines", relabelAs: "shuffle" },
+        { line: 1, segment: 0, expectKey: "stun", relabelAs: "shuffle" },
         " Push 2",
       ],
     ],
@@ -479,13 +484,13 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("buff", 86), from: "lines", relabelAs: "shuffle" },
+        { line: 0, segment: 4, expectKey: "buff", relabelAs: "shuffle" },
         " Push 2",
       ],
       [
         { sourceIcon: "target_effects" },
         " ",
-        { iconId: printIcon("stun", 15), from: "lines", relabelAs: "shuffle" },
+        { line: 1, segment: 0, expectKey: "stun", relabelAs: "shuffle" },
         " Push 2",
       ],
     ],
@@ -502,7 +507,7 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("shuffle", 54), from: "lines", relabelAs: "shuffle" },
+        { line: 0, segment: 4, expectKey: "shuffle", relabelAs: "shuffle" },
         " Push 1",
       ],
     ],
@@ -519,7 +524,7 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("shuffle", 54), from: "lines", relabelAs: "shuffle" },
+        { line: 0, segment: 4, expectKey: "shuffle", relabelAs: "shuffle" },
         " Push 2",
       ],
     ],
@@ -537,7 +542,7 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("shuffle", 54), from: "lines", relabelAs: "shuffle" },
+        { line: 0, segment: 4, expectKey: "shuffle", relabelAs: "shuffle" },
         " Push 2",
       ],
     ],
@@ -556,7 +561,7 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("buff", 86), from: "lines", relabelAs: "buff" },
+        { line: 0, segment: 4, expectKey: "buff", relabelAs: "buff" },
         " 2t",
       ],
     ],
@@ -580,7 +585,7 @@ const fixes: readonly SkillCorrection[] = [
     name: "Patch Up",
     page: 17,
     level: 2,
-    expectedEffects: ["{self_effects}{buff}Self{buff}2t"],
+    expectedEffects: ["{self_effects}{buff}Self{buff}{duration0}t"],
     expectedStats:
       "{range}0-1{target_hero}Crit0{damage_or_heal_combined_marker}{damage}8Acc9{damage_or_heal_combined_marker}{damage}5",
     requireIcons: [{ sourceIcon: "buff" }],
@@ -588,8 +593,8 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("buff", 86), from: "lines", relabelAs: "buff" },
-        " 2t",
+        { line: 0, segment: 4, expectKey: "buff", relabelAs: "buff" },
+        " {duration0}t",
       ],
     ],
     stats: [
@@ -618,7 +623,7 @@ const fixes: readonly SkillCorrection[] = [
     name: "Patch Up",
     page: 18,
     level: 3,
-    expectedEffects: ["{self_effects}{buff}Self{buff}2t"],
+    expectedEffects: ["{self_effects}{buff}Self{buff}{duration0}t"],
     expectedStats:
       "{range}0-1{target_hero}Crit0{damage_or_heal_combined_marker}10{damage}Acc10{damage_or_heal_combined_marker}{damage}7",
     requireIcons: [{ sourceIcon: "buff" }],
@@ -626,8 +631,8 @@ const fixes: readonly SkillCorrection[] = [
       [
         { icon: "self_effects" },
         " Self ",
-        { iconId: printIcon("buff", 86), from: "lines", relabelAs: "buff" },
-        " 2t",
+        { line: 0, segment: 4, expectKey: "buff", relabelAs: "buff" },
+        " {duration0}t",
       ],
     ],
     stats: [

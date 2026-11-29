@@ -41,9 +41,22 @@ export const normalizedIconSchema = z
     value: z.int().nullable(),
     naming: namingSchema,
     /** 卡面限定的后续批准；不修改基础词典或其他卡的同形图标。 */
-    approval: z.literal("R-056").optional(),
+    approval: z.enum(["R-056", "card_position"]).optional(),
   })
   .superRefine((icon, ctx) => {
+    if (!icon.in_dictionary && icon.approval === "card_position") {
+      if (
+        icon.naming !== "confirmed" ||
+        icon.status !== "confirmed" ||
+        !icon.key ||
+        !icon.kind ||
+        !icon.meaning_en ||
+        !icon.meaning_zh
+      ) {
+        ctx.addIssue({ code: "custom", message: "卡面位置核准须提供完整语义" });
+      }
+      return;
+    }
     if (!icon.in_dictionary) {
       if (
         icon.status !== null ||

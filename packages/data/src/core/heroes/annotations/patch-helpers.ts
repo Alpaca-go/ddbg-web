@@ -1,5 +1,6 @@
 import { HERO_PRINT_SOURCES } from "./print-sources";
 import { hasPrintIconMeaning, printIcon } from "../../../shared/print-icons";
+import { fillStatusPrint } from "./status-print";
 import { parseAnnotatedHeroSkillCard } from "../../../shared/schema";
 import type { NormalizedHeroSkillCard, Segment } from "../../../shared/schema";
 import type { HeroName } from "../hero-registry";
@@ -142,9 +143,13 @@ function correctNumbers(
       inside_icon: entry.inside ? resolve(entry.inside).icon : null,
     },
   });
+  const removals = correction.remove?.map(({ inside, ...match }) => ({
+    ...match,
+    insideId: inside ? resolve(inside).icon.iconId : match.insideId,
+  }));
   const kept = numbers.filter((number) => {
     const { anchor } = number;
-    return !correction.remove?.some((match) => {
+    return !removals?.some((match) => {
       if (match.text !== undefined && number.text !== match.text) return false;
       if (match.numeric !== undefined && number.numeric !== match.numeric) return false;
       if (match.beside && anchor.type !== "beside_icon") return false;
@@ -180,8 +185,11 @@ function applyCorrection(
 ): NormalizedHeroSkillCard {
   assertCardMeta(card, hero, entry.page, entry.name, entry.level);
   const signature = (line: readonly Segment[]) => lineSignature(line).replace(/\s+/g, "");
+  const statuses = entry.annotations?.annotation_status_effects ?? [];
+  const printedText = (template: string) => fillStatusPrint(template, statuses, card.id);
   if (
-    JSON.stringify(card.effect_lines.map(signature)) !== JSON.stringify(entry.expectedEffects) ||
+    JSON.stringify(card.effect_lines.map(signature)) !==
+      JSON.stringify(entry.expectedEffects.map(printedText)) ||
     (card.stats_line ? signature(card.stats_line) : null) !== entry.expectedStats ||
     (entry.expectedLabels &&
       JSON.stringify(card.printed_labels) !== JSON.stringify(entry.expectedLabels))
@@ -192,7 +200,7 @@ function applyCorrection(
   for (const ref of entry.requireIcons ?? []) icon(ref);
   const line = (segments: readonly (string | CorrectionIcon)[]): Segment[] =>
     segments.map((segment) =>
-      typeof segment === "string" ? { type: "text", text: segment } : icon(segment),
+      typeof segment === "string" ? { type: "text", text: printedText(segment) } : icon(segment),
     );
   return parseAnnotatedHeroSkillCard({
     ...card,
