@@ -449,7 +449,7 @@ const GEOMETRY_BY_NUMBER: Readonly<Record<number, TileGeometryLayer>> = {
       "I-J",
     ],
     heroes: { aggressive: "B", defensive: "A", ranged: "B", support: "C" },
-    monsters: { aggressive: "J", defensive: "J", ranged: "J", support: "J" },
+    monsters: { aggressive: "J", defensive: "J", ranged: "G", support: "G" },
     lootAreas: ["H"],
     printedSpecialAreas: [
       { areaId: "G", printed: "橙/红，无字母" },

@@ -2119,8 +2119,8 @@
         "monsters": {
           "aggressive": "J",
           "defensive": "J",
-          "ranged": "J",
-          "support": "J"
+          "ranged": "G",
+          "support": "G"
         },
         "lootAreas": ["H"],
         "markers": []
