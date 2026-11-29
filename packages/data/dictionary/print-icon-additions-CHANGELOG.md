@@ -98,3 +98,38 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 其中 **28** 条在 handoff 中 `occurrences=0`（仓库尚无 Cove quest 等 raw 命中）；笔记已注明。
 
 **未改执行层**；先不合入。
+
+---
+
+# Cove 第二批未决图标（Kyries t62u，2026-11-29）
+
+叠在 #847（rank 1098–1211）之后追加 **17** 条，rank **1212–1228**；`source` = `kyries_approved_proposal_2026-11-29`（本批口径 Kyries t62u：只拷贝 key、保留新 hash，不写 `merged_into`）。
+
+权威交接：[`docs/handoffs/cove-icon-decisions-confirmed-2026-11-29-t62u.json`](../../docs/handoffs/cove-icon-decisions-confirmed-2026-11-29-t62u.json)。
+
+重建脚本：`node tools/pipeline/scripts/build-cove-print-icon-additions-2026-11-29-t62u.mjs`（需已存在 #847 additions；`occurrence_stats` 由 `packages/data/extract` 全量扫描写入 handoff）。
+
+## 口径（t62u）
+
+> 只拷贝 key，保留新 hash，跟 #847 一样
+
+- `copy_existing_key`：`primary_template` / `semantic_template_iconId` 仅语义模板，保留 Cove 新 `iconId`；**不写** `merged_into`。
+- `life`（E44 / F56）：语义模板 v1.8 `9534ad5184`（无图内数字）；不并入创伤 `163b31751a` 或带数字 life。
+- `occupancy_pips` E10：模板 `089f2d63e3`（4 点）；禁止并 `7adef71a76`。
+- `target_effects` F32：模板 `a38154c523`；不并黄色 `b6afaa4d7b`。
+
+## 本批刻意未写入（未决 62 中其余 45）
+
+| 类别           | 数量 | 说明                                                                 |
+| -------------- | ---- | -------------------------------------------------------------------- |
+| 已核准保持分开 | 6    | I7 / I8 / I15 / I29 / I33 / I64                                      |
+| 建议入库未点名 | 13   | F6、F26、F27、F35、F13、F50、F51、F112、F63、F72、F80、F103、I25     |
+| 仍待确认       | 2    | E31、F90                                                             |
+| 建议 skill_art | 14   | F9、F19、F20、F40、F41、F44、F46、F62、F76、F77、F78、F85、F86、F109 |
+| 建议非图标     | 10   | F18、F42、F65、G23、F61、F64、I40、I51、I59、I67                     |
+
+其中 **11** 条 `occurrences=0`（仓库尚无对应 raw 命中）；笔记已注明。
+
+禁写 hash：`5281dfacce`、`1154a8a4d4`、`be78e95113`、`584507e207`（同前批）。
+
+**未改执行层**；先不合入。

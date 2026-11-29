@@ -3,7 +3,7 @@
   "source": "dictionary/icon-dictionary-v1.8.json",
   "additions": "dictionary/print-icon-additions.json",
   "keyCount": 119,
-  "aliasCount": 1072,
+  "aliasCount": 1089,
   "keys": [
     {
       "key": "area_d10_marker",
@@ -877,9 +877,10 @@
         "c3727c7056",
         "919bf24e2f",
         "1f5d70530d",
-        "e54dd5b3a4"
+        "e54dd5b3a4",
+        "4a119d3e0a"
       ],
-      "aliasCount": 9,
+      "aliasCount": 10,
       "cardOccurrences": 299,
       "occurrences": 381,
       "rulebookRefs": [],
@@ -1373,11 +1374,13 @@
         "799fbb848f",
         "11005c7ecb",
         "12012d6f71",
-        "f7e863bff1"
+        "f7e863bff1",
+        "d6782c39ad",
+        "8af845ad07"
       ],
-      "aliasCount": 6,
-      "cardOccurrences": 283,
-      "occurrences": 363,
+      "aliasCount": 8,
+      "cardOccurrences": 284,
+      "occurrences": 364,
       "rulebookRefs": [],
       "variants": [
         {
@@ -1730,9 +1733,13 @@
         "d524e1dfba",
         "da2b08ade6",
         "f37ad8276d",
-        "f4233fbf6a"
+        "f4233fbf6a",
+        "00f9b3d837",
+        "2bdce7d16b",
+        "67412cfed1",
+        "35d2eef399"
       ],
-      "aliasCount": 36,
+      "aliasCount": 40,
       "cardOccurrences": 289,
       "occurrences": 383,
       "rulebookRefs": [
@@ -2047,10 +2054,10 @@
       "status": "confirmed",
       "statuses": ["confirmed"],
       "valueInGlyph": false,
-      "aliases": ["3ab7e7544c"],
-      "aliasCount": 1,
-      "cardOccurrences": 660,
-      "occurrences": 660,
+      "aliases": ["3ab7e7544c", "4eff074330"],
+      "aliasCount": 2,
+      "cardOccurrences": 713,
+      "occurrences": 756,
       "rulebookRefs": [],
       "variants": []
     },
@@ -2605,10 +2612,10 @@
       "status": "confirmed",
       "statuses": ["confirmed"],
       "valueInGlyph": false,
-      "aliases": ["4648c9e5ec", "b0f4ca8612", "bd5b25c15d"],
-      "aliasCount": 3,
-      "cardOccurrences": 426,
-      "occurrences": 426,
+      "aliases": ["4648c9e5ec", "b0f4ca8612", "bd5b25c15d", "f770e1364d", "1b78baf593"],
+      "aliasCount": 5,
+      "cardOccurrences": 450,
+      "occurrences": 465,
       "rulebookRefs": [],
       "variants": [
         { "iconId": "4648c9e5ec", "nameEn": "Speed (movement)", "nameZh": "速度（移动）" }
@@ -3043,9 +3050,12 @@
         "1773908fcf",
         "c18c29c0ad",
         "d097da1b47",
-        "7321f0720d"
+        "7321f0720d",
+        "15c2ee46f7",
+        "641e8d049c",
+        "b2e6abce4b"
       ],
-      "aliasCount": 9,
+      "aliasCount": 12,
       "cardOccurrences": 37,
       "occurrences": 37,
       "rulebookRefs": [
@@ -3283,9 +3293,10 @@
         "e05f59c39a",
         "f122d682f4",
         "ccca0ec836",
-        "a76347ce0f"
+        "a76347ce0f",
+        "c8ab800643"
       ],
-      "aliasCount": 6,
+      "aliasCount": 7,
       "cardOccurrences": 205,
       "occurrences": 205,
       "rulebookRefs": [],
@@ -3307,10 +3318,10 @@
       "status": "confirmed",
       "statuses": ["confirmed"],
       "valueInGlyph": false,
-      "aliases": ["ab045955ed", "e98de99670", "8707d5d8cf", "bbbe3513eb"],
-      "aliasCount": 4,
-      "cardOccurrences": 23,
-      "occurrences": 23,
+      "aliases": ["ab045955ed", "e98de99670", "8707d5d8cf", "bbbe3513eb", "1cc634726b"],
+      "aliasCount": 5,
+      "cardOccurrences": 32,
+      "occurrences": 37,
       "rulebookRefs": [],
       "variants": []
     },
@@ -3322,10 +3333,10 @@
       "status": "confirmed",
       "statuses": ["confirmed"],
       "valueInGlyph": false,
-      "aliases": ["b6afaa4d7b", "a38154c523"],
-      "aliasCount": 2,
-      "cardOccurrences": 501,
-      "occurrences": 501,
+      "aliases": ["b6afaa4d7b", "a38154c523", "45f3b5fdda"],
+      "aliasCount": 3,
+      "cardOccurrences": 524,
+      "occurrences": 545,
       "rulebookRefs": [],
       "variants": [
         {
@@ -3513,8 +3524,8 @@
       "status": "confirmed",
       "statuses": ["confirmed"],
       "valueInGlyph": false,
-      "aliases": ["58a22b11c6", "e08aace22b", "4ce7ef5f94"],
-      "aliasCount": 3,
+      "aliases": ["58a22b11c6", "e08aace22b", "4ce7ef5f94", "4102a6197f"],
+      "aliasCount": 4,
       "cardOccurrences": 14,
       "occurrences": 14,
       "rulebookRefs": [],
