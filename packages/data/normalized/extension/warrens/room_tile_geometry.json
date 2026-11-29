@@ -1,0 +1,2741 @@
+{
+  "schema": "ddbg-warrens-room-tile-geometry-v0",
+  "category": "warrens_room_tile_geometry",
+  "tiles": [
+    {
+      "id": "room_tile:warrens:01",
+      "rawId": "dungeon_tile:warrens:p001",
+      "roomId": "room:warrens:01",
+      "location": "warrens",
+      "number": 1,
+      "name": "Putrid Cellar",
+      "source": {
+        "file": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_WARRENS_TILES_FRONT.pdf",
+        "page": 1,
+        "face": "front"
+      },
+      "ruling": "R-048",
+      "geometryVerified": true,
+      "geometryComplete": true,
+      "usable": false,
+      "pendingReview": [],
+      "deployment": {
+        "printReview": "verified",
+        "heroes": {
+          "aggressive": "F",
+          "defensive": "H",
+          "ranged": "H",
+          "support": "F"
+        },
+        "monsters": {
+          "aggressive": "A",
+          "defensive": "B",
+          "ranged": "D",
+          "support": "D"
+        },
+        "lootAreas": ["G"],
+        "markers": [
+          {
+            "areaId": "F",
+            "iconId": "90da148d08",
+            "semantic": "hero_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "H",
+            "iconId": "544755f56d",
+            "semantic": "hero_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "H",
+            "iconId": "67c08f463c",
+            "semantic": "hero_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "F",
+            "iconId": "ec5b6362c8",
+            "semantic": "hero_support_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "A",
+            "iconId": "2ce1cd4d1b",
+            "semantic": "monster_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "B",
+            "iconId": "7eeaf1ad74",
+            "semantic": "monster_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "D",
+            "iconId": "643d396fef",
+            "semantic": "monster_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "D",
+            "iconId": "293f170eab",
+            "semantic": "monster_support_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "G",
+            "iconId": "7e288c22e5",
+            "semantic": "loot_chest",
+            "status": "confirmed"
+          }
+        ]
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 5,
+          "elevation": "normal"
+        },
+        {
+          "id": "B",
+          "capacity": 5,
+          "elevation": "normal"
+        },
+        {
+          "id": "C",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "D",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "E",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "G",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "H",
+          "capacity": 3,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "C",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "A",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        }
+      ],
+      "necroticFungusAreas": [],
+      "zeroCapacityAreas": [],
+      "specialRegions": [
+        {
+          "areaId": "A",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        },
+        {
+          "areaId": "B",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        },
+        {
+          "areaId": "D",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        }
+      ],
+      "wallNotes": ["顶中 / 左 / 右通高粗黑隔开 A–B、C–D、D–E、F–G、G–H"],
+      "unresolvedMarkers": []
+    },
+    {
+      "id": "room_tile:warrens:02",
+      "rawId": "dungeon_tile:warrens:p001",
+      "roomId": "room:warrens:02",
+      "location": "warrens",
+      "number": 2,
+      "name": "The Sewage",
+      "source": {
+        "file": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_WARRENS_TILES_BACK.pdf",
+        "page": 1,
+        "face": "back"
+      },
+      "ruling": "R-048",
+      "geometryVerified": true,
+      "geometryComplete": true,
+      "usable": false,
+      "pendingReview": [],
+      "deployment": {
+        "printReview": "verified",
+        "heroes": {
+          "aggressive": "I",
+          "defensive": "I",
+          "ranged": "K",
+          "support": "I"
+        },
+        "monsters": {
+          "aggressive": "D",
+          "defensive": "D",
+          "ranged": "B",
+          "support": "A"
+        },
+        "lootAreas": ["C"],
+        "markers": [
+          {
+            "areaId": "I",
+            "iconId": "90da148d08",
+            "semantic": "hero_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "I",
+            "iconId": "544755f56d",
+            "semantic": "hero_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "K",
+            "iconId": "67c08f463c",
+            "semantic": "hero_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "I",
+            "iconId": "ec5b6362c8",
+            "semantic": "hero_support_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "D",
+            "iconId": "2ce1cd4d1b",
+            "semantic": "monster_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "D",
+            "iconId": "7eeaf1ad74",
+            "semantic": "monster_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "B",
+            "iconId": "643d396fef",
+            "semantic": "monster_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "A",
+            "iconId": "293f170eab",
+            "semantic": "monster_support_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "C",
+            "iconId": "7e288c22e5",
+            "semantic": "loot_chest",
+            "status": "confirmed"
+          }
+        ]
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "B",
+          "capacity": 2,
+          "elevation": "high"
+        },
+        {
+          "id": "C",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "D",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "E",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "G",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "H",
+          "capacity": 2,
+          "elevation": "high"
+        },
+        {
+          "id": "I",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "J",
+          "capacity": 5,
+          "elevation": "normal"
+        },
+        {
+          "id": "K",
+          "capacity": 3,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "B",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "A",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "J",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "H",
+          "to": "K",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "J",
+          "to": "K",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "H",
+          "cornerOnly": true,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "J",
+          "cornerOnly": true,
+          "blocked": false
+        }
+      ],
+      "necroticFungusAreas": [],
+      "zeroCapacityAreas": [],
+      "specialRegions": [
+        {
+          "areaId": "E",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        },
+        {
+          "areaId": "F",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        },
+        {
+          "areaId": "G",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        },
+        {
+          "areaId": "J",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        }
+      ],
+      "wallNotes": ["格栅带粗黑中断并入 G；J 为 L 形"],
+      "unresolvedMarkers": []
+    },
+    {
+      "id": "room_tile:warrens:03",
+      "rawId": "dungeon_tile:warrens:p002",
+      "roomId": "room:warrens:03",
+      "location": "warrens",
+      "number": 3,
+      "name": "Infected Storage",
+      "source": {
+        "file": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_WARRENS_TILES_FRONT.pdf",
+        "page": 2,
+        "face": "front"
+      },
+      "ruling": "R-048",
+      "geometryVerified": true,
+      "geometryComplete": true,
+      "usable": false,
+      "pendingReview": [],
+      "deployment": {
+        "printReview": "verified",
+        "heroes": {
+          "aggressive": "A",
+          "defensive": "J",
+          "ranged": "A",
+          "support": "J"
+        },
+        "monsters": {
+          "aggressive": "I",
+          "defensive": "E",
+          "ranged": "H",
+          "support": "F"
+        },
+        "lootAreas": ["B"],
+        "markers": [
+          {
+            "areaId": "A",
+            "iconId": "90da148d08",
+            "semantic": "hero_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "J",
+            "iconId": "544755f56d",
+            "semantic": "hero_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "A",
+            "iconId": "67c08f463c",
+            "semantic": "hero_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "J",
+            "iconId": "ec5b6362c8",
+            "semantic": "hero_support_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "I",
+            "iconId": "2ce1cd4d1b",
+            "semantic": "monster_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "E",
+            "iconId": "7eeaf1ad74",
+            "semantic": "monster_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "H",
+            "iconId": "643d396fef",
+            "semantic": "monster_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "F",
+            "iconId": "293f170eab",
+            "semantic": "monster_support_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "B",
+            "iconId": "7e288c22e5",
+            "semantic": "loot_chest",
+            "status": "confirmed"
+          }
+        ]
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "B",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "C",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "D",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "E",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "G",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "H",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "I",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "J",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "K",
+          "capacity": 4,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "J",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "I",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "I",
+          "to": "K",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "H",
+          "to": "K",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "J",
+          "to": "K",
+          "cornerOnly": false,
+          "blocked": false
+        }
+      ],
+      "necroticFungusAreas": [],
+      "zeroCapacityAreas": [],
+      "specialRegions": [
+        {
+          "areaId": "C",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        }
+      ],
+      "wallNotes": ["中横粗黑不到右列；H 顶与 G 顶对齐"],
+      "unresolvedMarkers": []
+    },
+    {
+      "id": "room_tile:warrens:04",
+      "rawId": "dungeon_tile:warrens:p002",
+      "roomId": "room:warrens:04",
+      "location": "warrens",
+      "number": 4,
+      "name": "Experiment Deposit",
+      "source": {
+        "file": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_WARRENS_TILES_BACK.pdf",
+        "page": 2,
+        "face": "back"
+      },
+      "ruling": "R-048",
+      "geometryVerified": true,
+      "geometryComplete": true,
+      "usable": false,
+      "pendingReview": [],
+      "deployment": {
+        "printReview": "verified",
+        "heroes": {
+          "aggressive": "A",
+          "defensive": "A",
+          "ranged": "J",
+          "support": "L"
+        },
+        "monsters": {
+          "aggressive": "K",
+          "defensive": "F",
+          "ranged": "F",
+          "support": "H"
+        },
+        "lootAreas": ["C", "D"],
+        "markers": [
+          {
+            "areaId": "A",
+            "iconId": "90da148d08",
+            "semantic": "hero_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "A",
+            "iconId": "544755f56d",
+            "semantic": "hero_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "J",
+            "iconId": "67c08f463c",
+            "semantic": "hero_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "L",
+            "iconId": "ec5b6362c8",
+            "semantic": "hero_support_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "K",
+            "iconId": "2ce1cd4d1b",
+            "semantic": "monster_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "F",
+            "iconId": "7eeaf1ad74",
+            "semantic": "monster_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "F",
+            "iconId": "643d396fef",
+            "semantic": "monster_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "H",
+            "iconId": "293f170eab",
+            "semantic": "monster_support_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "C",
+            "iconId": "7e288c22e5",
+            "semantic": "loot_chest",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "D",
+            "iconId": "7e288c22e5",
+            "semantic": "loot_chest",
+            "status": "confirmed"
+          }
+        ]
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "B",
+          "capacity": 3,
+          "elevation": "high"
+        },
+        {
+          "id": "C",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "D",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "E",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "G",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "H",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "I",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "J",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "K",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "L",
+          "capacity": 2,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "B",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "C",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "A",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "H",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "H",
+          "to": "J",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "I",
+          "to": "K",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "J",
+          "to": "K",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "K",
+          "to": "L",
+          "cornerOnly": false,
+          "blocked": false
+        }
+      ],
+      "necroticFungusAreas": [],
+      "zeroCapacityAreas": [],
+      "specialRegions": [
+        {
+          "areaId": "G",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        }
+      ],
+      "wallNotes": ["右列上下粗黑隔开 D–G、G–L"],
+      "unresolvedMarkers": []
+    },
+    {
+      "id": "room_tile:warrens:05",
+      "rawId": "dungeon_tile:warrens:p003",
+      "roomId": "room:warrens:05",
+      "location": "warrens",
+      "number": 5,
+      "name": "Dumped Shinies",
+      "source": {
+        "file": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_WARRENS_TILES_FRONT.pdf",
+        "page": 3,
+        "face": "front"
+      },
+      "ruling": "R-048",
+      "geometryVerified": true,
+      "geometryComplete": true,
+      "usable": false,
+      "pendingReview": [],
+      "deployment": {
+        "printReview": "verified",
+        "heroes": {
+          "aggressive": "I",
+          "defensive": "I",
+          "ranged": "I",
+          "support": "I"
+        },
+        "monsters": {
+          "aggressive": "E",
+          "defensive": "F",
+          "ranged": "A",
+          "support": "C"
+        },
+        "lootAreas": [],
+        "markers": [
+          {
+            "areaId": "I",
+            "iconId": "90da148d08",
+            "semantic": "hero_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "I",
+            "iconId": "544755f56d",
+            "semantic": "hero_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "I",
+            "iconId": "67c08f463c",
+            "semantic": "hero_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "I",
+            "iconId": "ec5b6362c8",
+            "semantic": "hero_support_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "E",
+            "iconId": "2ce1cd4d1b",
+            "semantic": "monster_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "F",
+            "iconId": "7eeaf1ad74",
+            "semantic": "monster_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "A",
+            "iconId": "643d396fef",
+            "semantic": "monster_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "C",
+            "iconId": "293f170eab",
+            "semantic": "monster_support_start",
+            "status": "confirmed"
+          }
+        ]
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 2,
+          "elevation": "high"
+        },
+        {
+          "id": "B",
+          "capacity": 2,
+          "elevation": "low"
+        },
+        {
+          "id": "C",
+          "capacity": 2,
+          "elevation": "high"
+        },
+        {
+          "id": "D",
+          "capacity": 4,
+          "elevation": "low"
+        },
+        {
+          "id": "E",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "G",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "H",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "I",
+          "capacity": 4,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "H",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        }
+      ],
+      "necroticFungusAreas": [],
+      "zeroCapacityAreas": [],
+      "specialRegions": [
+        {
+          "areaId": "B",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        },
+        {
+          "areaId": "B",
+          "iconId": "41c31d63d8",
+          "effect": "printedGreenStar",
+          "status": "confirmed",
+          "printedText": "印刷绿星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        },
+        {
+          "areaId": "D",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        }
+      ],
+      "wallNotes": ["顶排 A/B/C 短竖缝不共边"],
+      "unresolvedMarkers": []
+    },
+    {
+      "id": "room_tile:warrens:06",
+      "rawId": "dungeon_tile:warrens:p003",
+      "roomId": "room:warrens:06",
+      "location": "warrens",
+      "number": 6,
+      "name": "Rusted Armory",
+      "source": {
+        "file": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_WARRENS_TILES_BACK.pdf",
+        "page": 3,
+        "face": "back"
+      },
+      "ruling": "R-048",
+      "geometryVerified": true,
+      "geometryComplete": true,
+      "usable": false,
+      "pendingReview": [],
+      "deployment": {
+        "printReview": "verified",
+        "heroes": {
+          "aggressive": "H",
+          "defensive": "H",
+          "ranged": "H",
+          "support": "H"
+        },
+        "monsters": {
+          "aggressive": "D",
+          "defensive": "F",
+          "ranged": "B",
+          "support": "G"
+        },
+        "lootAreas": ["A", "C", "I"],
+        "markers": [
+          {
+            "areaId": "H",
+            "iconId": "90da148d08",
+            "semantic": "hero_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "H",
+            "iconId": "544755f56d",
+            "semantic": "hero_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "H",
+            "iconId": "67c08f463c",
+            "semantic": "hero_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "H",
+            "iconId": "ec5b6362c8",
+            "semantic": "hero_support_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "D",
+            "iconId": "2ce1cd4d1b",
+            "semantic": "monster_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "F",
+            "iconId": "7eeaf1ad74",
+            "semantic": "monster_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "B",
+            "iconId": "643d396fef",
+            "semantic": "monster_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "G",
+            "iconId": "293f170eab",
+            "semantic": "monster_support_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "A",
+            "iconId": "7e288c22e5",
+            "semantic": "loot_chest",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "C",
+            "iconId": "7e288c22e5",
+            "semantic": "loot_chest",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "I",
+            "iconId": "7e288c22e5",
+            "semantic": "loot_chest",
+            "status": "confirmed"
+          }
+        ]
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "B",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "C",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "D",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "E",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "G",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "H",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "I",
+          "capacity": 3,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        }
+      ],
+      "necroticFungusAreas": [],
+      "zeroCapacityAreas": [],
+      "specialRegions": [
+        {
+          "areaId": "D",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        },
+        {
+          "areaId": "F",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        },
+        {
+          "areaId": "G",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        },
+        {
+          "areaId": "I",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        }
+      ],
+      "wallNotes": ["中排竖粗黑中断，D–E、E–F 共细边"],
+      "unresolvedMarkers": []
+    },
+    {
+      "id": "room_tile:warrens:07",
+      "rawId": "dungeon_tile:warrens:p004",
+      "roomId": "room:warrens:07",
+      "location": "warrens",
+      "number": 7,
+      "name": "Swinery",
+      "source": {
+        "file": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_WARRENS_TILES_FRONT.pdf",
+        "page": 4,
+        "face": "front"
+      },
+      "ruling": "R-048",
+      "geometryVerified": true,
+      "geometryComplete": true,
+      "usable": false,
+      "pendingReview": [],
+      "deployment": {
+        "printReview": "verified",
+        "heroes": {
+          "aggressive": "H",
+          "defensive": "G",
+          "ranged": "G",
+          "support": "G"
+        },
+        "monsters": {
+          "aggressive": "D",
+          "defensive": "I",
+          "ranged": "A",
+          "support": "C"
+        },
+        "lootAreas": ["C", "F", "H"],
+        "markers": [
+          {
+            "areaId": "H",
+            "iconId": "90da148d08",
+            "semantic": "hero_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "G",
+            "iconId": "544755f56d",
+            "semantic": "hero_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "G",
+            "iconId": "67c08f463c",
+            "semantic": "hero_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "G",
+            "iconId": "ec5b6362c8",
+            "semantic": "hero_support_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "D",
+            "iconId": "2ce1cd4d1b",
+            "semantic": "monster_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "I",
+            "iconId": "7eeaf1ad74",
+            "semantic": "monster_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "A",
+            "iconId": "643d396fef",
+            "semantic": "monster_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "C",
+            "iconId": "293f170eab",
+            "semantic": "monster_support_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "C",
+            "iconId": "7e288c22e5",
+            "semantic": "loot_chest",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "F",
+            "iconId": "7e288c22e5",
+            "semantic": "loot_chest",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "H",
+            "iconId": "7e288c22e5",
+            "semantic": "loot_chest",
+            "status": "confirmed"
+          }
+        ]
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "B",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "C",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "D",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "E",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "G",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "H",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "I",
+          "capacity": 4,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "B",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "C",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "A",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "H",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        }
+      ],
+      "necroticFungusAreas": [],
+      "zeroCapacityAreas": [],
+      "specialRegions": [
+        {
+          "areaId": "A",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        },
+        {
+          "areaId": "C",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        },
+        {
+          "areaId": "D",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        },
+        {
+          "areaId": "I",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        }
+      ],
+      "wallNotes": ["F 左上 ┐ 形粗黑，C–F 不共边"],
+      "unresolvedMarkers": []
+    },
+    {
+      "id": "room_tile:warrens:08",
+      "rawId": "dungeon_tile:warrens:p004",
+      "roomId": "room:warrens:08",
+      "location": "warrens",
+      "number": 8,
+      "name": "The Gutter",
+      "source": {
+        "file": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_WARRENS_TILES_BACK.pdf",
+        "page": 4,
+        "face": "back"
+      },
+      "ruling": "R-048",
+      "geometryVerified": true,
+      "geometryComplete": true,
+      "usable": false,
+      "pendingReview": [],
+      "deployment": {
+        "printReview": "verified",
+        "heroes": {
+          "aggressive": "F",
+          "defensive": "B",
+          "ranged": "F",
+          "support": "G"
+        },
+        "monsters": {
+          "aggressive": "A",
+          "defensive": "B",
+          "ranged": "A",
+          "support": "B"
+        },
+        "lootAreas": ["B", "G"],
+        "markers": [
+          {
+            "areaId": "F",
+            "iconId": "90da148d08",
+            "semantic": "hero_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "B",
+            "iconId": "544755f56d",
+            "semantic": "hero_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "F",
+            "iconId": "67c08f463c",
+            "semantic": "hero_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "G",
+            "iconId": "ec5b6362c8",
+            "semantic": "hero_support_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "A",
+            "iconId": "2ce1cd4d1b",
+            "semantic": "monster_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "B",
+            "iconId": "7eeaf1ad74",
+            "semantic": "monster_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "A",
+            "iconId": "643d396fef",
+            "semantic": "monster_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "B",
+            "iconId": "293f170eab",
+            "semantic": "monster_support_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "B",
+            "iconId": "7e288c22e5",
+            "semantic": "loot_chest",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "G",
+            "iconId": "7e288c22e5",
+            "semantic": "loot_chest",
+            "status": "confirmed"
+          }
+        ]
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "B",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "C",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "D",
+          "capacity": 3,
+          "elevation": "low"
+        },
+        {
+          "id": "E",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "G",
+          "capacity": 4,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "C",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        }
+      ],
+      "necroticFungusAreas": [],
+      "zeroCapacityAreas": [],
+      "specialRegions": [
+        {
+          "areaId": "D",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        }
+      ],
+      "wallNotes": ["十字粗黑带左右臂；B 同格英雄防御与怪物支援"],
+      "unresolvedMarkers": []
+    },
+    {
+      "id": "room_tile:warrens:09",
+      "rawId": "dungeon_tile:warrens:p005",
+      "roomId": "room:warrens:09",
+      "location": "warrens",
+      "number": 9,
+      "name": "Foul Throne",
+      "source": {
+        "file": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_WARRENS_TILES_FRONT.pdf",
+        "page": 5,
+        "face": "front"
+      },
+      "ruling": "R-048",
+      "geometryVerified": true,
+      "geometryComplete": true,
+      "usable": false,
+      "pendingReview": [],
+      "deployment": {
+        "printReview": "verified",
+        "heroes": {
+          "aggressive": "F",
+          "defensive": "D",
+          "ranged": "G",
+          "support": "G"
+        },
+        "monsters": {
+          "aggressive": "B",
+          "defensive": "B",
+          "ranged": "F",
+          "support": "D"
+        },
+        "lootAreas": ["C"],
+        "markers": [
+          {
+            "areaId": "F",
+            "iconId": "90da148d08",
+            "semantic": "hero_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "D",
+            "iconId": "544755f56d",
+            "semantic": "hero_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "G",
+            "iconId": "67c08f463c",
+            "semantic": "hero_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "G",
+            "iconId": "ec5b6362c8",
+            "semantic": "hero_support_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "B",
+            "iconId": "2ce1cd4d1b",
+            "semantic": "monster_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "B",
+            "iconId": "7eeaf1ad74",
+            "semantic": "monster_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "F",
+            "iconId": "643d396fef",
+            "semantic": "monster_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "D",
+            "iconId": "293f170eab",
+            "semantic": "monster_support_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "C",
+            "iconId": "7e288c22e5",
+            "semantic": "loot_chest",
+            "status": "confirmed"
+          }
+        ]
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "B",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "C",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "D",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "E",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 3,
+          "elevation": "high"
+        },
+        {
+          "id": "G",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "H",
+          "capacity": 3,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "B",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "A",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "C",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        }
+      ],
+      "necroticFungusAreas": [],
+      "zeroCapacityAreas": [],
+      "specialRegions": [
+        {
+          "areaId": "F",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        }
+      ],
+      "wallNotes": ["原 I 并入 G（┐ 形）；高地 F 在 B 下粗黑之后"],
+      "unresolvedMarkers": []
+    },
+    {
+      "id": "room_tile:warrens:10",
+      "rawId": "dungeon_tile:warrens:p005",
+      "roomId": "room:warrens:10",
+      "location": "warrens",
+      "number": 10,
+      "name": "Swine Prince Room",
+      "boss": true,
+      "poolEligible": false,
+      "source": {
+        "file": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_WARRENS_TILES_BACK.pdf",
+        "page": 5,
+        "face": "back"
+      },
+      "ruling": "R-048",
+      "geometryVerified": true,
+      "geometryComplete": true,
+      "usable": false,
+      "pendingReview": [],
+      "deployment": {
+        "printReview": "verified",
+        "heroes": {
+          "aggressive": "G",
+          "defensive": "D",
+          "ranged": "G",
+          "support": "D"
+        },
+        "monsters": {
+          "aggressive": "B",
+          "defensive": "B",
+          "ranged": "B",
+          "support": "B"
+        },
+        "lootAreas": [],
+        "markers": [
+          {
+            "areaId": "G",
+            "iconId": "90da148d08",
+            "semantic": "hero_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "D",
+            "iconId": "544755f56d",
+            "semantic": "hero_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "G",
+            "iconId": "67c08f463c",
+            "semantic": "hero_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "D",
+            "iconId": "ec5b6362c8",
+            "semantic": "hero_support_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "B",
+            "iconId": "2ce1cd4d1b",
+            "semantic": "monster_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "B",
+            "iconId": "7eeaf1ad74",
+            "semantic": "monster_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "B",
+            "iconId": "643d396fef",
+            "semantic": "monster_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "B",
+            "iconId": "293f170eab",
+            "semantic": "monster_support_start",
+            "status": "confirmed"
+          }
+        ]
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "B",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "C",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "D",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "E",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "G",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "H",
+          "capacity": 3,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "B",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "A",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "A",
+          "to": "E",
+          "cornerOnly": true,
+          "blocked": false
+        }
+      ],
+      "necroticFungusAreas": [],
+      "zeroCapacityAreas": [],
+      "specialRegions": [
+        {
+          "areaId": "E",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        },
+        {
+          "areaId": "F",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        }
+      ],
+      "wallNotes": ["Boss 面；原 I 并入 G；左下 L 形粗黑"],
+      "unresolvedMarkers": []
+    },
+    {
+      "id": "room_tile:warrens:11",
+      "rawId": "dungeon_tile:warrens:p006",
+      "roomId": "room:warrens:11",
+      "location": "warrens",
+      "number": 11,
+      "name": "Flesh Room",
+      "boss": true,
+      "poolEligible": false,
+      "source": {
+        "file": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_WARRENS_TILES_FRONT.pdf",
+        "page": 6,
+        "face": "front"
+      },
+      "ruling": "R-048",
+      "geometryVerified": true,
+      "geometryComplete": true,
+      "usable": false,
+      "pendingReview": [],
+      "deployment": {
+        "printReview": "verified",
+        "heroes": {
+          "aggressive": "I",
+          "defensive": "H",
+          "ranged": "J",
+          "support": "C"
+        },
+        "monsters": {
+          "aggressive": "G",
+          "defensive": "A",
+          "ranged": "F",
+          "support": "B"
+        },
+        "lootAreas": [],
+        "markers": [
+          {
+            "areaId": "I",
+            "iconId": "90da148d08",
+            "semantic": "hero_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "H",
+            "iconId": "544755f56d",
+            "semantic": "hero_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "J",
+            "iconId": "67c08f463c",
+            "semantic": "hero_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "C",
+            "iconId": "ec5b6362c8",
+            "semantic": "hero_support_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "G",
+            "iconId": "2ce1cd4d1b",
+            "semantic": "monster_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "A",
+            "iconId": "7eeaf1ad74",
+            "semantic": "monster_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "F",
+            "iconId": "643d396fef",
+            "semantic": "monster_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "B",
+            "iconId": "293f170eab",
+            "semantic": "monster_support_start",
+            "status": "confirmed"
+          }
+        ]
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "B",
+          "capacity": 2,
+          "elevation": "high"
+        },
+        {
+          "id": "C",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "D",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "E",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "G",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "H",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "I",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "J",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "K",
+          "capacity": 2,
+          "elevation": "high"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "B",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "A",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "A",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "C",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "J",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "H",
+          "to": "K",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "I",
+          "to": "J",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "I",
+          "to": "K",
+          "cornerOnly": false,
+          "blocked": false
+        }
+      ],
+      "necroticFungusAreas": [],
+      "zeroCapacityAreas": [],
+      "specialRegions": [],
+      "wallNotes": ["Boss 面；Kyries 改定 G 怪物攻击、I 英雄攻击"],
+      "unresolvedMarkers": []
+    },
+    {
+      "id": "room_tile:warrens:12",
+      "rawId": "dungeon_tile:warrens:p006",
+      "roomId": "room:warrens:12",
+      "location": "warrens",
+      "number": 12,
+      "name": "Brigand Vvulf Room",
+      "boss": true,
+      "poolEligible": false,
+      "source": {
+        "file": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_WARRENS_TILES_BACK.pdf",
+        "page": 6,
+        "face": "back"
+      },
+      "ruling": "R-048",
+      "geometryVerified": true,
+      "geometryComplete": true,
+      "usable": false,
+      "pendingReview": [],
+      "deployment": {
+        "printReview": "verified",
+        "heroes": {
+          "aggressive": "C",
+          "defensive": "B",
+          "ranged": "C",
+          "support": "B"
+        },
+        "monsters": {
+          "aggressive": "F",
+          "defensive": "F",
+          "ranged": "G",
+          "support": "A"
+        },
+        "lootAreas": [],
+        "markers": [
+          {
+            "areaId": "C",
+            "iconId": "90da148d08",
+            "semantic": "hero_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "B",
+            "iconId": "544755f56d",
+            "semantic": "hero_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "C",
+            "iconId": "67c08f463c",
+            "semantic": "hero_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "B",
+            "iconId": "ec5b6362c8",
+            "semantic": "hero_support_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "F",
+            "iconId": "2ce1cd4d1b",
+            "semantic": "monster_aggressive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "F",
+            "iconId": "7eeaf1ad74",
+            "semantic": "monster_defensive_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "G",
+            "iconId": "643d396fef",
+            "semantic": "monster_ranged_start",
+            "status": "confirmed"
+          },
+          {
+            "areaId": "A",
+            "iconId": "293f170eab",
+            "semantic": "monster_support_start",
+            "status": "confirmed"
+          }
+        ]
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "B",
+          "capacity": 5,
+          "elevation": "normal"
+        },
+        {
+          "id": "C",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "D",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "E",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "G",
+          "capacity": 3,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "B",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "C",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        }
+      ],
+      "necroticFungusAreas": [],
+      "zeroCapacityAreas": [],
+      "specialRegions": [
+        {
+          "areaId": "E",
+          "iconId": "ea307609d9",
+          "effect": "printedOrangeStar",
+          "status": "confirmed",
+          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "runtimeReady": false
+        }
+      ],
+      "wallNotes": ["Boss 面；E 为 Π 形包 F；B 容量 5"],
+      "unresolvedMarkers": []
+    }
+  ]
+}
