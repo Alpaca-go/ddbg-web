@@ -156170,6 +156170,36 @@
       "source": "print_front"
      }
     },
+    "directAttack": {
+     "stances": [
+      "defensive",
+      "aggressive"
+     ],
+     "range": 1,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 9,
+      "damage": 4
+     },
+     "critical": {
+      "threshold": 1,
+      "damage": 7
+     },
+     "onHit": [
+      {
+       "kind": "bleed",
+       "duration": 3,
+       "amount": 2
+      }
+     ],
+     "onUse": [
+      {
+       "kind": "debuff",
+       "duration": 1
+      }
+     ],
+     "selfHeal": 3
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -156875,6 +156905,36 @@
       "source": "print_front"
      }
     },
+    "directAttack": {
+     "stances": [
+      "defensive",
+      "aggressive"
+     ],
+     "range": 1,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 10,
+      "damage": 6
+     },
+     "critical": {
+      "threshold": 1,
+      "damage": 9
+     },
+     "onHit": [
+      {
+       "kind": "bleed",
+       "duration": 3,
+       "amount": 3
+      }
+     ],
+     "onUse": [
+      {
+       "kind": "debuff",
+       "duration": 1
+      }
+     ],
+     "selfHeal": 5
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -157579,6 +157639,36 @@
       "amount": 7,
       "source": "print_front"
      }
+    },
+    "directAttack": {
+     "stances": [
+      "defensive",
+      "aggressive"
+     ],
+     "range": 1,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 11,
+      "damage": 8
+     },
+     "critical": {
+      "threshold": 1,
+      "damage": 12
+     },
+     "onHit": [
+      {
+       "kind": "bleed",
+       "duration": 4,
+       "amount": 3
+      }
+     ],
+     "onUse": [
+      {
+       "kind": "debuff",
+       "duration": 1
+      }
+     ],
+     "selfHeal": 7
     },
     "statuses": [
      {

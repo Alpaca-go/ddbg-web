@@ -955,6 +955,34 @@ const directAttackEntries: readonly DirectAttackEntry[] = [
     hit: { threshold: 12, damage: 4 },
     critical: { threshold: 1, damage: 8 },
   },
+  // Q-174：由逐卡核准的同一行治疗与减益注解共同生成结算参数。
+  {
+    id: "hero_skill:cove:h13:p259",
+    name: "Exsanguinate",
+    stances: ["defensive", "aggressive"],
+    range: 1,
+    monsterTargets: 1,
+    hit: { threshold: 9, damage: 4 },
+    critical: { threshold: 1, damage: 7 },
+  },
+  {
+    id: "hero_skill:cove:h13:p260",
+    name: "Exsanguinate",
+    stances: ["defensive", "aggressive"],
+    range: 1,
+    monsterTargets: 1,
+    hit: { threshold: 10, damage: 6 },
+    critical: { threshold: 1, damage: 9 },
+  },
+  {
+    id: "hero_skill:cove:h13:p261",
+    name: "Exsanguinate",
+    stances: ["defensive", "aggressive"],
+    range: 1,
+    monsterTargets: 1,
+    hit: { threshold: 11, damage: 8 },
+    critical: { threshold: 1, damage: 12 },
+  },
 ];
 
 const healSupportEntries: readonly HealSupportEntry[] = [
@@ -1106,16 +1134,6 @@ const entries: HeroAnnotationEntries = {
   directAttack: directAttackEntries,
   status: statusEntries,
   range: rangeEntries,
-  targetCount: [
-    { id: "hero_skill:cove:h13:p259", hero: 0, monster: 1, heroOrMonster: 0 },
-    { id: "hero_skill:cove:h13:p260", hero: 0, monster: 1, heroOrMonster: 0 },
-    { id: "hero_skill:cove:h13:p261", hero: 0, monster: 1, heroOrMonster: 0 },
-  ],
-  effectKind: [
-    { id: "hero_skill:cove:h13:p259", effect: "damage" },
-    { id: "hero_skill:cove:h13:p260", effect: "damage" },
-    { id: "hero_skill:cove:h13:p261", effect: "damage" },
-  ],
 };
 
 export const h13 = defineHeroModule({

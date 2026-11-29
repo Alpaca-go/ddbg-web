@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import { resolveHeroSkill } from "../../../src/core/heroes/hero-skill";
 import type { SkillCombatState } from "../../../src/core/heroes/hero-skill";
 import { applyCommand } from "../../../src/shared/core/command";
+import { nextBattleRoll } from "../../../src/shared/dungeon/encounter";
 import { trinketBattle } from "../../helpers/trinket-battle";
 import { coreQuestSources } from "../../helpers/core-quest";
 
@@ -118,7 +119,9 @@ it.each(reviewed)("$id 的公开命令只需核准规则，非法规则原子拒
             attack!.monsterTargets,
           ),
         };
-  const legacy = applyCommand(fixture({ ...card, rules: legacyRules }), play);
+  // Q-174 restores a previously skipped effect; compare against the corrected card.
+  const referenceSkill = card.name === "Exsanguinate" ? card : { ...card, rules: legacyRules };
+  const legacy = applyCommand(fixture(referenceSkill), play);
   const migrated = applyCommand(fixture(stripped), play);
   expect(legacy.events.filter(({ type }) => type === "commandRefused")).toEqual([]);
   expect(legacy.pendingChoice?.options.map(({ id }) => id)).toContain("trinket:p001");
@@ -335,7 +338,7 @@ it.each([
   expect(resolved.state.battle!.rngCursor).toBe(battle.rngCursor + 1);
 });
 
-it.each(reviewed)("$id 十种骰面和目标限制沿用旧效果", (card) => {
+it.each(reviewed)("$id 十种骰面和目标限制与核准效果一致", (card) => {
   const { directAttack, ...legacyRules } = card.rules!;
   const attack = directAttack!;
   const legacy = { ...card, rules: legacyRules };
@@ -377,10 +380,14 @@ it.each(reviewed)("$id 十种骰面和目标限制沿用旧效果", (card) => {
     },
   };
   expect(resolveHeroSkill(missingAmount, combat, 1).status).toBe("refused");
-  for (let roll = 1; roll <= 10; roll += 1)
-    expect(resolveHeroSkill(onlyRules, combat, roll)).toEqual(
-      resolveHeroSkill(legacy, combat, roll),
-    );
+  for (let roll = 1; roll <= 10; roll += 1) {
+    const previous = resolveHeroSkill(legacy, combat, roll);
+    const expected =
+      card.name === "Exsanguinate"
+        ? { ...previous, actorWounds: Math.max(0, combat.actor!.wounds - attack.selfHeal!) }
+        : previous;
+    expect(resolveHeroSkill(onlyRules, combat, roll)).toEqual(expected);
+  }
   for (const rejected of [
     { ...combat, areaDistance: attack.range + 1 },
     { ...combat, targetsInArea: attack.monsterTargets + 1 },
@@ -499,5 +506,84 @@ it.each(
       },
     };
     expect(resolveHeroSkill(invalid, combat, 1).reason).toContain("参数无效");
+  }
+});
+
+it.each([
+  ["hero_skill:cove:h13:p259", 3, 2, 3, 4, 7],
+  ["hero_skill:cove:h13:p260", 5, 3, 3, 6, 9],
+  ["hero_skill:cove:h13:p261", 7, 3, 4, 8, 12],
+] as const)("%s 按 Q-174 结算自疗、减益和命中流血", (id, heal, bleed, turns, hit, critical) => {
+  const card = reviewed.find((entry) => entry.id === id)!;
+  const attack = card.rules!.directAttack!;
+  const skill = {
+    ...card,
+    rules: { directAttack: attack },
+    effect_lines: [],
+    stats_line: null,
+    printed_labels: [],
+    unlabeled_numbers: [],
+    top_row_icons: [],
+    name_row_icons: [],
+    front_icons: [],
+    back_icons: [],
+  };
+  const stat = coreQuestSources.catalog.heroStats.find(
+    (entry) => entry.name === card.hero && entry.level === card.level,
+  )!;
+  for (const roll of [1, 5, 10]) {
+    const seed = Array.from({ length: 100 }, (_, index) => index).find(
+      (index) => nextBattleRoll(index, 0) === roll,
+    )!;
+    const { state, command } = trinketBattle(
+      [],
+      "defensive",
+      id,
+      "upright",
+      seed,
+      "monster_medium:p056",
+    );
+    const battle = state.battle!;
+    const ready = {
+      ...state,
+      battle: {
+        ...battle,
+        skills: [skill],
+        entities: battle.entities.map((entity) => {
+          if (entity.id === command.actorId)
+            return {
+              ...entity,
+              heroStatId: stat.id,
+              heroLevel: stat.level,
+              life: stat.life,
+              wounds: 8,
+            };
+          if (entity.id === command.targetId) return { ...entity, dodge: 3, statusStacks: [] };
+          return entity;
+        }),
+      },
+    };
+    const result = applyCommand(ready, command);
+    expect(result.pendingChoice).toBeUndefined();
+    expect(result.events).toContainEqual(
+      expect.objectContaining({
+        type: "heroHealthResolved",
+        entityId: command.actorId,
+        effect: { type: "heal", amount: heal },
+      }),
+    );
+    expect(result.state.battle!.rngCursor).toBe(battle.rngCursor + 1);
+    expect(
+      result.state.battle!.entities.find((entity) => entity.id === command.actorId),
+    ).toMatchObject({
+      wounds: 8 - heal,
+      statusStacks: [{ kind: "debuff", remaining: 1 }],
+    });
+    expect(
+      result.state.battle!.entities.find((entity) => entity.id === command.targetId),
+    ).toMatchObject({
+      wounds: roll === 1 ? critical : roll === 5 ? hit : 0,
+      statusStacks: roll === 10 ? [] : [{ kind: "bleed", remaining: turns, amount: bleed }],
+    });
   }
 });

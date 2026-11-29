@@ -103,11 +103,17 @@ function attachDirectHeroAttack(
     const prefix = kind === "protection" ? "{target_effects}" : "";
     expectedEffects.set(lineIndex, `${prefix}Ignores{${kind}}`);
   }
-  if (heal)
+  const selfPrefix = "{self_effects}Self";
+  const healStatus = heal ? statusesAt.get(heal.lineIndex) : undefined;
+  if (heal) {
+    if (healStatus !== undefined && !healStatus.startsWith(selfPrefix))
+      throw new Error(card.id + " 同行治疗与状态的作用范围不符（R-048）");
+    const marker = healStatus === undefined ? "{damage_or_heal_combined_marker}" : "";
     expectedEffects.set(
       heal.lineIndex,
-      `{self_effects}Self{damage_or_heal_combined_marker}{heal}${heal.amount}`,
+      `${selfPrefix}${marker}{heal}${heal.amount}${healStatus?.slice(selfPrefix.length) ?? ""}`,
     );
+  }
   if (review.selfWound !== undefined)
     expectedEffects.set(0, `{self_effects}Self${review.selfWound}{wound}`);
   if (review.targetLight !== undefined) {
@@ -136,7 +142,7 @@ function attachDirectHeroAttack(
     damageBonuses.length +
     Number(Boolean(actorBonus)) +
     ignores.length +
-    Number(Boolean(heal)) +
+    Number(heal !== undefined && healStatus === undefined) +
     Number(review.selfWound !== undefined) +
     Number(Boolean(stress) && !combinedStress);
   if (
@@ -186,7 +192,8 @@ function attachDirectHeroAttack(
     ...review,
     onHit,
     ...(onUse.length ? { onUse } : {}),
-    ...(heal ? { selfHeal: heal.amount, combinedHealMarker: true } : {}),
+    ...(heal ? { selfHeal: heal.amount } : {}),
+    ...(heal && healStatus === undefined ? { combinedHealMarker: true } : {}),
     ...(stress ? { selfStress: stress.amount } : {}),
     ...(form?.requiredForm ? { requiredForm: form.requiredForm } : {}),
     ...(bonuses.length === 1 ? { damageBonus: bonuses[0] } : {}),
