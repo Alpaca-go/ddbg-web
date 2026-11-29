@@ -31,3 +31,31 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 ## `low_ground`（仅记释义）
 
 单独向下三角应对语义 key `low_ground`。本批无对应 hash，**不建空 key**；待后续有核准指纹时再登记。
+
+---
+
+# Cove 任务卡图标补充映射（2026-11-29）
+
+依据 Kyries 2026-11-29 已填审阈稿与 [`docs/handoffs/cove-icon-decisions-confirmed-2026-11-29.json`](../../docs/handoffs/cove-icon-decisions-confirmed-2026-11-29.json)。叠在 #826（rank 984–1081）之后追加 **14** 条，rank **1082–1095**；`source` = `kyries_approved_proposal_2026-11-29`。
+
+| 类型                                         | 条数 |
+| -------------------------------------------- | ---- |
+| 保留指纹、并入已有 key（SPECIAL / 等级徽）   | 8    |
+| 空房间 canonical（A3）                       | 1    |
+| 重叠/角标 remap（`merged_into`，不新建 key） | 5    |
+| **本 PR 未写入**（A1/A2/B5/B3）              | 4    |
+
+重建脚本：`node tools/pipeline/scripts/build-cove-print-icon-additions-2026-11-29.mjs`（需已存在 #826 additions）。
+
+## A3 与 `room_type`
+
+任务底栏 empty 语义已确认；词典无单独的 quest-empty key，本 PR 拷贝 player_aid 已确认 `room_type`（Empty Room，`d85cb831e4`）到 `37173ff105`，不并入 Weald `6f701b5f5f`。
+
+## 本 PR 刻意未写入
+
+| 项  | hash         | 原因                  |
+| --- | ------------ | --------------------- |
+| A1  | `2140042d06` | trap，待后续核准      |
+| A2  | `2efab15a07` | objective，待后续核准 |
+| B3  | `584507e207` | 重叠误检，不单独入库  |
+| B5  | `be78e95113` | lair，待后续核准      |

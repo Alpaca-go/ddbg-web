@@ -1,0 +1,70 @@
+{
+  "source": "Kyries 2026-11-29 Cove 任务卡图标审阈已填稿",
+  "merge_into_existing_key": [
+    { "iconId": "0db3807e84", "key": "room_number", "mergeTargetIconId": "be4f829eb7" },
+    { "iconId": "4d5b975539", "key": "wound", "mergeTargetIconId": "163b31751a" },
+    { "iconId": "6a5aaf626a", "key": "blight", "mergeTargetIconId": "98edfaca0a" },
+    { "iconId": "c491fb0b8e", "key": "blight", "mergeTargetIconId": "98edfaca0a" },
+    { "iconId": "9120cba1df", "key": "area_marker", "mergeTargetIconId": "15276792e1" },
+    { "iconId": "d5d738b619", "key": "area_marker", "mergeTargetIconId": "0fd119772a" },
+    { "iconId": "dfb88662b8", "key": "potion", "mergeTargetIconId": "7c568783f1" },
+    { "iconId": "e1c34ea8a2", "key": "level_badge", "mergeTargetIconId": "0c9e989b70" }
+  ],
+  "new_icon_standalone": [
+    {
+      "iconId": "37173ff105",
+      "key": "room_type",
+      "templateIconId": "d85cb831e4",
+      "meaning_note": "Kyries 2026-11-29：任务底栏 kind=empty（空房间代币）；不并入 Weald 6f701b5f5f。key 拷贝 player_aid 已确认 room_type（Empty Room）；与 R-240 quest 底栏 hash 语义一致、指纹独立。"
+    }
+  ],
+  "remap_merge_only": [
+    {
+      "iconId": "7608a63135",
+      "mergeTargetIconId": "67dc216fc3",
+      "templateIconId": "e6bfc7f0e2",
+      "meaning_note": "Kyries 2026-11-29：任务底栏 curio；merged_into=67dc216fc3（R-240 Weald 同形圣杯格；目标 hash 未入主词典）。"
+    },
+    {
+      "iconId": "04e53fa5cc",
+      "mergeTargetIconId": "37173ff105",
+      "templateIconId": "d85cb831e4",
+      "meaning_note": "Kyries 2026-11-29：与 A3 同空房间；merged_into=37173ff105。"
+    },
+    {
+      "iconId": "3ee6243549",
+      "mergeTargetIconId": "a2e7f1dd7b",
+      "templateIconId": "a2e7f1dd7b",
+      "meaning_note": "Kyries 2026-11-29：灰色数量角标，不是分布 kind；merged_into=a2e7f1dd7b。"
+    },
+    {
+      "iconId": "afe6664db9",
+      "mergeTargetIconId": "a2e7f1dd7b",
+      "templateIconId": "a2e7f1dd7b",
+      "meaning_note": "Kyries 2026-11-29：灰色数量角标；merged_into=a2e7f1dd7b。"
+    },
+    {
+      "iconId": "e473d2b695",
+      "mergeTargetIconId": "a2e7f1dd7b",
+      "templateIconId": "a2e7f1dd7b",
+      "meaning_note": "Kyries 2026-11-29：灰色数量角标；merged_into=a2e7f1dd7b。"
+    }
+  ],
+  "deferred_not_in_batch": ["2140042d06", "2efab15a07", "be78e95113", "584507e207"],
+  "occurrence_stats": {
+    "0db3807e84": { "card_occurrences": 6, "occurrences": 6, "categories": "quest:6" },
+    "4d5b975539": { "card_occurrences": 1, "occurrences": 1, "categories": "quest:1" },
+    "6a5aaf626a": { "card_occurrences": 1, "occurrences": 1, "categories": "quest:1" },
+    "c491fb0b8e": { "card_occurrences": 2, "occurrences": 2, "categories": "quest:2" },
+    "9120cba1df": { "card_occurrences": 3, "occurrences": 3, "categories": "quest:3" },
+    "d5d738b619": { "card_occurrences": 1, "occurrences": 1, "categories": "quest:1" },
+    "dfb88662b8": { "card_occurrences": 1, "occurrences": 1, "categories": "quest:1" },
+    "e1c34ea8a2": { "card_occurrences": 15, "occurrences": 15, "categories": "quest:15" },
+    "37173ff105": { "card_occurrences": 10, "occurrences": 12, "categories": "quest:10" },
+    "7608a63135": { "card_occurrences": 7, "occurrences": 7, "categories": "quest:7" },
+    "04e53fa5cc": { "card_occurrences": 5, "occurrences": 5, "categories": "quest:5" },
+    "3ee6243549": { "card_occurrences": 4, "occurrences": 4, "categories": "quest:4" },
+    "afe6664db9": { "card_occurrences": 1, "occurrences": 1, "categories": "quest:1" },
+    "e473d2b695": { "card_occurrences": 1, "occurrences": 1, "categories": "quest:1" }
+  }
+}

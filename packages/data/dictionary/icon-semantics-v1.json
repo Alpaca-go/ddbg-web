@@ -3,7 +3,7 @@
   "source": "dictionary/icon-dictionary-v1.8.json",
   "additions": "dictionary/print-icon-additions.json",
   "keyCount": 119,
-  "aliasCount": 942,
+  "aliasCount": 956,
   "keys": [
     {
       "key": "area_d10_marker",
@@ -48,11 +48,13 @@
         "0d13b745be",
         "15276792e1",
         "d168f2fa79",
-        "2363e3b4f5"
+        "2363e3b4f5",
+        "9120cba1df",
+        "d5d738b619"
       ],
-      "aliasCount": 9,
-      "cardOccurrences": 58,
-      "occurrences": 66,
+      "aliasCount": 11,
+      "cardOccurrences": 62,
+      "occurrences": 70,
       "rulebookRefs": [],
       "variants": [
         {
@@ -246,11 +248,13 @@
         "b75805594c",
         "4afe5a1a69",
         "ce2f57ed90",
-        "d05cfb9165"
+        "d05cfb9165",
+        "6a5aaf626a",
+        "c491fb0b8e"
       ],
-      "aliasCount": 12,
-      "cardOccurrences": 133,
-      "occurrences": 133,
+      "aliasCount": 14,
+      "cardOccurrences": 136,
+      "occurrences": 136,
       "rulebookRefs": [],
       "variants": [
         { "iconId": "f73032e12e", "nameEn": "Blight", "nameZh": "腐蚀（中毒）" },
@@ -795,11 +799,14 @@
         "f1b57be7c8",
         "f1d1c251e0",
         "f699a41b7f",
-        "fa06b39c42"
+        "fa06b39c42",
+        "3ee6243549",
+        "afe6664db9",
+        "e473d2b695"
       ],
-      "aliasCount": 110,
-      "cardOccurrences": 772,
-      "occurrences": 844,
+      "aliasCount": 113,
+      "cardOccurrences": 778,
+      "occurrences": 850,
       "rulebookRefs": [],
       "variants": []
     },
@@ -1286,11 +1293,12 @@
         "f35c34b85b",
         "a54d817382",
         "b5ab209baa",
-        "da7dc436c3"
+        "da7dc436c3",
+        "e1c34ea8a2"
       ],
-      "aliasCount": 9,
-      "cardOccurrences": 399,
-      "occurrences": 399,
+      "aliasCount": 10,
+      "cardOccurrences": 414,
+      "occurrences": 414,
       "rulebookRefs": [],
       "variants": [
         {
@@ -1841,10 +1849,10 @@
       "status": "confirmed",
       "statuses": ["confirmed"],
       "valueInGlyph": false,
-      "aliases": ["7c568783f1"],
-      "aliasCount": 1,
-      "cardOccurrences": 4,
-      "occurrences": 4,
+      "aliases": ["7c568783f1", "dfb88662b8"],
+      "aliasCount": 2,
+      "cardOccurrences": 5,
+      "occurrences": 5,
       "rulebookRefs": [],
       "variants": [
         {
@@ -2032,10 +2040,10 @@
       "status": "confirmed",
       "statuses": ["confirmed"],
       "valueInGlyph": false,
-      "aliases": ["be4f829eb7"],
-      "aliasCount": 1,
-      "cardOccurrences": 12,
-      "occurrences": 12,
+      "aliases": ["be4f829eb7", "0db3807e84"],
+      "aliasCount": 2,
+      "cardOccurrences": 18,
+      "occurrences": 18,
       "rulebookRefs": [],
       "variants": [
         {
@@ -2059,11 +2067,14 @@
         "973c3b8f2f",
         "b5e946ca1e",
         "d85cb831e4",
-        "e6bfc7f0e2"
+        "e6bfc7f0e2",
+        "37173ff105",
+        "7608a63135",
+        "04e53fa5cc"
       ],
-      "aliasCount": 6,
-      "cardOccurrences": 24,
-      "occurrences": 24,
+      "aliasCount": 9,
+      "cardOccurrences": 46,
+      "occurrences": 48,
       "rulebookRefs": [],
       "variants": [
         { "iconId": "6373c1a98f", "nameEn": "Treasure Room", "nameZh": "宝藏房间" },
@@ -3605,11 +3616,12 @@
         "6888d0cf12",
         "d42d7955d3",
         "48ca9f366e",
-        "5c9604da90"
+        "5c9604da90",
+        "4d5b975539"
       ],
-      "aliasCount": 8,
-      "cardOccurrences": 27,
-      "occurrences": 27,
+      "aliasCount": 9,
+      "cardOccurrences": 28,
+      "occurrences": 28,
       "rulebookRefs": ["Core p.27"],
       "variants": []
     }
