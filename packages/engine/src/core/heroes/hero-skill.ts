@@ -5,6 +5,7 @@ import {
   controlSchema,
   directAttackSchema,
   healSupportSchema,
+  specialSkillSchema,
 } from "../../../../data/src/shared/effects";
 import type {
   BuffGuard,
@@ -12,6 +13,7 @@ import type {
   ConditionalDamage,
   DirectAttack,
   HealSupport,
+  SpecialSkill,
 } from "../../../../data/src/shared/effects";
 import { projectAbominationSkill } from "./abomination-skills";
 import { ABOMINATION_DOUBLE_FACED_SKILL_IDS } from "../../shared/core/formal-roster-catalog";
@@ -329,6 +331,7 @@ export type SkillRules = {
     readonly support?: TargetSupportAnnotation;
   };
   readonly alliesStress?: number;
+  readonly special?: SpecialSkill;
   readonly rallyingFlare?: RallyingFlareAnnotation;
   readonly receipts?: readonly ReceiptAnnotation[];
   readonly transfer?: ReceiptAnnotation;
@@ -797,6 +800,8 @@ function threshold(skill: HeroSkillCardView, label: "Crit" | "Acc"): number | nu
     const roll = label === "Crit" ? guard.critical : guard.hit;
     return roll?.threshold ?? null;
   }
+  const special = skill.rules?.special;
+  if (special) return label === "Acc" && special.kind === "flare" ? special.hit.threshold : null;
   const found = skill.printed_labels.filter((item) => item.label === label);
   if (found.length !== 1) return null;
   const value = found[0]?.value;
@@ -806,6 +811,7 @@ function threshold(skill: HeroSkillCardView, label: "Crit" | "Acc"): number | nu
 
 /** 判断技能是否声明该骰面判定，旧技能仍支持从卡面标签读取。 */
 export function hasHeroSkillRoll(skill: HeroSkillCardView, label: "Crit" | "Acc"): boolean {
+  if (skill.rules?.special) return skill.rules.special.kind === "flare" && label === "Acc";
   const heal = skill.rules?.healSupport;
   if (heal) return (label === "Crit" ? heal.critical : heal.hit) !== undefined;
   const guard = skill.rules?.control ?? skill.rules?.buffGuard;
@@ -1675,7 +1681,7 @@ type IgnoresProtection = {
  * 不读回合数，也不把这行理解成移除防护。
  */
 function readIgnoresProtection(skill: HeroSkillCardView): IgnoresProtection {
-  if (skill.rules?.control) return { targetLines: 0 };
+  if (skill.rules?.control || skill.rules?.special) return { targetLines: 0 };
   if (skill.rules?.directAttack)
     return { targetLines: Number(skill.rules.directAttack.ignoresProtection === true) };
   const ruleCount = (skill.rules?.ignores ?? []).filter(
@@ -1724,7 +1730,7 @@ type IgnoresGuard = {
 
 /** 只接受「Ignores + guard」整行（R-102）。 */
 function readIgnoresGuard(skill: HeroSkillCardView): IgnoresGuard {
-  if (skill.rules?.control) return { targetLines: 0 };
+  if (skill.rules?.control || skill.rules?.special) return { targetLines: 0 };
   if (skill.rules?.directAttack)
     return { targetLines: Number(skill.rules.directAttack.ignoresGuard === true) };
   const ruleCount = (skill.rules?.ignores ?? []).filter((rule) => rule.kind === "guard").length;
@@ -1849,7 +1855,7 @@ function formRequirementProblem(skill: HeroSkillCardView, combat: SkillCombatSta
   const heal = skill.rules?.healSupport;
   const requiredForm = direct?.requiredForm ?? heal?.requiredForm ?? skill.requiredForm;
   if (requiredForm && combat.actor?.form !== requiredForm) return "技能需要对应的憎恶形态（R38）";
-  if (direct || heal) return null;
+  if (direct || heal || skill.rules?.special) return null;
   const required: SkillForm[] = [];
   for (const line of skill.effect_lines) {
     const form = formRequirementFromLine(line);
@@ -1910,6 +1916,28 @@ function selectFace(
   skill: HeroSkillCardView,
   face: "front" | "back",
 ): { ok: true; skill: HeroSkillCardView } | { ok: false; reason: string } {
+  if (skill.rules?.special !== undefined) {
+    const special = specialSkillSchema.safeParse(skill.rules.special);
+    if (!special.success) return { ok: false, reason: "技能效果词条或参数无效" };
+    if (face === "back" && special.data.kind !== "transform")
+      return { ok: false, reason: "这张技能没有背面效果可以结算（规则书第 38 页）" };
+    return {
+      ok: true,
+      skill: {
+        ...skill,
+        rules: { special: special.data },
+        ...(special.data.kind === "transform"
+          ? { requiredForm: face === "front" ? "human" : "beast" }
+          : {}),
+        printed_labels: [],
+        unlabeled_numbers: [],
+        stats_line: null,
+        effect_lines: [],
+        top_row_icons: [],
+        front_icons: [],
+      },
+    };
+  }
   if (skill.rules?.directAttack) {
     if (face === "front") return { ok: true, skill };
     if (skill.rules.directAttack.requiredForm)
@@ -1959,6 +1987,7 @@ function selectFace(
  */
 function readsAsSelfTarget(skill: HeroSkillCardView): boolean {
   const rules = rulesOf(skill);
+  if (rules.special) return rules.special.kind === "transform";
   if (rules.directAttack !== undefined || rules.control !== undefined) return false;
   if (rules.healSupport) return rules.healSupport.selfRange === true;
   if (rules.buffGuard) return rules.buffGuard.selfRange === true;
@@ -2156,7 +2185,7 @@ function readStanceMarks(
       },
     };
   }
-  const guard = skill.rules?.control ?? skill.rules?.buffGuard;
+  const guard = skill.rules?.control ?? skill.rules?.buffGuard ?? skill.rules?.special;
   if (guard) {
     const mark = (stance: SkillStance) => (guard.stances.includes(stance) ? "lit" : "unlit");
     return {
@@ -2263,6 +2292,12 @@ export function readPrintedRange(
       ? { kind: "exact", distance: guard.range! }
       : { kind: "interval", min: guard.rangeMinimum, max: guard.range! };
   }
+  const special = skill.rules?.special;
+  if (special) {
+    if (special.kind === "transform") return { kind: "absent" };
+    if (special.kind === "transfer") return { kind: "exact", distance: special.range };
+    return { kind: "interval", min: special.rangeMinimum, max: special.range };
+  }
   const annotatedRange = rulesOf(skill).range;
   if (annotatedRange) {
     const range = annotatedRange;
@@ -2313,7 +2348,11 @@ export function readPrintedRange(
 function rangeProblem(skill: HeroSkillCardView, combat: SkillCombatState): string | null {
   if (combat.areaDistance === undefined) return null;
   const rules = rulesOf(skill);
-  const selfRange = rules.self?.range || rules.healSupport?.selfRange || rules.buffGuard?.selfRange;
+  const selfRange =
+    rules.self?.range ||
+    rules.healSupport?.selfRange ||
+    rules.buffGuard?.selfRange ||
+    rules.special?.kind === "transform";
   const statuses = rules.healSupport?.onUse ?? rules.buffGuard?.onUse ?? rules.statuses;
   if ((skill as HeroSkillCardView & { readonly target?: string }).target === "Special") {
     return null;
@@ -2426,6 +2465,12 @@ function readTargetIconCounts(skill: HeroSkillCardView): {
       heroOrMonster: 0,
     };
   }
+  if (rules.special)
+    return {
+      hero: rules.special.kind === "transfer" ? 1 : 0,
+      monster: 0,
+      heroOrMonster: rules.special.kind === "flare" ? rules.special.mixedTargets : 0,
+    };
   const headerAnn = rules.target?.header;
   const targetHealAnn = rules.target?.heal;
   const statusesAnn = rules.statuses;
@@ -2517,7 +2562,11 @@ export function readPrintedTargets(skill: HeroSkillCardView): PrintedTargets {
 function targetCountProblem(skill: HeroSkillCardView, combat: SkillCombatState): string | null {
   if (combat.targetsInArea === undefined) return null;
   const rules = rulesOf(skill);
-  const selfRange = rules.self?.range || rules.healSupport?.selfRange || rules.buffGuard?.selfRange;
+  const selfRange =
+    rules.self?.range ||
+    rules.healSupport?.selfRange ||
+    rules.buffGuard?.selfRange ||
+    rules.special?.kind === "transform";
   const statuses = rules.healSupport?.onUse ?? rules.buffGuard?.onUse ?? rules.statuses;
   if ((skill as HeroSkillCardView & { readonly target?: string }).target === "Special") return null;
   if ((selfRange || statuses?.length) && readsAsSelfTarget(skill))
@@ -2817,14 +2866,14 @@ function resolveSkill(
   }
   const problem = combatProblem(combat);
   if (problem !== null) return refuse(skill, combat, problem);
-  const selected = selectFace(
-    skill,
+  const face =
     combat.face ??
-      (Object.values(ABOMINATION_DOUBLE_FACED_SKILL_IDS).includes(skill.id) &&
-      combat.actor?.form === "beast"
-        ? "back"
-        : "front"),
-  );
+    ((skill.rules?.special?.kind === "transform" ||
+      Object.values(ABOMINATION_DOUBLE_FACED_SKILL_IDS).includes(skill.id)) &&
+    combat.actor?.form === "beast"
+      ? "back"
+      : "front");
+  const selected = selectFace(skill, face);
   if (!selected.ok) return refuse(skill, combat, selected.reason);
   let active = selected.skill;
   if (active.rules?.directAttack !== undefined) {
@@ -2884,7 +2933,9 @@ function resolveSkill(
     };
   }
   const activeRules = rulesOf(active);
-  const alliesStressAnn = activeRules.alliesStress;
+  const special = activeRules.special;
+  const transform = special?.kind === "transform" ? special[face] : undefined;
+  const alliesStressAnn = transform?.alliesStress ?? activeRules.alliesStress;
   const allies = alliesStressAnn === undefined ? null : readAreaHeroes(combat.allies, "所有队友");
   if (
     allies &&
@@ -2926,23 +2977,26 @@ function resolveSkill(
     )
       return refuse(skill, combat, "使用者条件伤害注解与已确认卡面不符（Q-172，R-048）");
   }
-  const statusTransfer = activeRules.transfer;
-  if (statusTransfer) {
-    const line = active.effect_lines[statusTransfer.lineIndex];
+  const legacyTransfer = activeRules.transfer;
+  const statusTransfer = special?.kind === "transfer" || legacyTransfer !== undefined;
+  if (legacyTransfer) {
+    const line = active.effect_lines[legacyTransfer.lineIndex];
     const text = line
       ?.map((s) => (s.type === "text" ? s.text : `{${s.icon.key}}`))
       .join("")
       .replace(/\s+/g, "");
     if (
-      statusTransfer.source !== "print_front" ||
-      !Number.isSafeInteger(statusTransfer.lineIndex) ||
-      statusTransfer.lineIndex < 0 ||
-      text !== statusTransfer.signature.replace(/\s+/g, "") ||
+      legacyTransfer.source !== "print_front" ||
+      !Number.isSafeInteger(legacyTransfer.lineIndex) ||
+      legacyTransfer.lineIndex < 0 ||
+      text !== legacyTransfer.signature.replace(/\s+/g, "") ||
       line?.some(
         (s) => s.type === "icon" && !["confirmed", "confirmed_rulebook"].includes(s.icon.naming),
       )
     )
       return refuse(skill, combat, "流血/腐蚀转移注解与已确认卡面不符（Q-173，R-048）");
+  }
+  if (statusTransfer) {
     if (target.side !== "hero")
       return refuse(skill, combat, "流血/腐蚀转移只能以队友为目标（Q-173）");
     if (!Array.isArray(target.statusStacks) || statusStackProblem(target.statusStacks))
@@ -3038,7 +3092,10 @@ function resolveSkill(
     if (combat.light === undefined || (!emptyArea && target.stress === undefined))
       return refuse(skill, combat, "目标支持效果缺少光照或压力轨");
   }
-  const stress = support ? { self: 0, target: 0, lineCount: 0 } : readImmediateStress(active);
+  const stress =
+    support || transform
+      ? { self: transform?.selfStress ?? 0, target: 0, lineCount: 0 }
+      : readImmediateStress(active);
   if (targetHealAnn && approvedHeal) {
     if (target.side !== "hero" || target.wounds === undefined)
       return refuse(skill, combat, "友方治疗缺少英雄伤口轨");
@@ -3139,12 +3196,15 @@ function resolveSkill(
     active,
     combat.shuffleChoice,
     combat.shufflePushDistance,
+    face,
   );
   if (statusesRead.status === "refused") return refuse(skill, combat, statusesRead.reason);
   let statuses = statusesRead;
   if (statuses.self.length && combat.actor === undefined)
     return refuse(skill, combat, "自身状态效果缺少使用者");
-  const selfHeal = readSelfHeal(active);
+  const selfHeal = transform
+    ? { amount: "selfHeal" in transform ? transform.selfHeal : 0, lineCount: 0 }
+    : readSelfHeal(active);
   const selfWound = readSelfWound(active);
   const paired = readSelfHealStress(active);
   const removal = readConditionRemoval(active);
@@ -3159,10 +3219,11 @@ function resolveSkill(
   };
   const ignoresProtection = readIgnoresProtection(active);
   const ignoresGuard = readIgnoresGuard(active);
-  const rallyingFlare = activeRules.rallyingFlare;
-  if (rallyingFlare) {
-    const cleanup = active.effect_lines[rallyingFlare.cleanupLineIndex];
-    const monsterLine = active.effect_lines[rallyingFlare.monsterDebuffLineIndex];
+  const legacyFlare = activeRules.rallyingFlare;
+  const rallyingFlare = special?.kind === "flare" || legacyFlare !== undefined;
+  if (legacyFlare) {
+    const cleanup = active.effect_lines[legacyFlare.cleanupLineIndex];
+    const monsterLine = active.effect_lines[legacyFlare.monsterDebuffLineIndex];
     const cleanupSig = cleanup
       ?.map((s) => (s.type === "text" ? s.text : `{${s.icon.key}}`))
       .join("")
@@ -3174,8 +3235,8 @@ function resolveSkill(
       .replace(/\s+/g, " ")
       .trim();
     if (
-      cleanupSig !== rallyingFlare.cleanupSignature ||
-      monsterSig !== rallyingFlare.monsterDebuffSignature ||
+      cleanupSig !== legacyFlare.cleanupSignature ||
+      monsterSig !== legacyFlare.monsterDebuffSignature ||
       cleanup?.some(
         (s) => s.type === "icon" && !["confirmed", "confirmed_rulebook"].includes(s.icon.naming),
       ) ||
@@ -3191,7 +3252,9 @@ function resolveSkill(
       target: statuses.target.filter((effect) => effect.kind !== "debuff"),
     };
   }
-  const formChange = readFormChange(active);
+  const formChange = transform
+    ? { form: face === "front" ? ("beast" as const) : ("human" as const), lineCount: 0 }
+    : readFormChange(active);
   const keys = namedKeys(active.stats_line);
   const annotatedEffect = active.rules?.effect;
   const kinds = new Set(
@@ -3717,10 +3780,9 @@ function resolveSkill(
   }
   const conditionsCleared =
     !emptyArea && outcome !== "miss" && (removal.targetLines > 0 || statuses.targetRemove);
-  const actorStunMarkCleared =
-    rallyingFlare !== undefined && outcome !== null && !combat.ownEffectsApplied;
+  const actorStunMarkCleared = rallyingFlare && outcome !== null && !combat.ownEffectsApplied;
   const targetStunMarkCleared =
-    rallyingFlare !== undefined && !emptyArea && outcome !== "miss" && target.side === "hero";
+    rallyingFlare && !emptyArea && outcome !== "miss" && target.side === "hero";
 
   const targetDead =
     target.side === "monster" && target.life !== undefined && wounds >= target.life;

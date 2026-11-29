@@ -82424,6 +82424,22 @@
     }
    ],
    "rules": {
+    "special": {
+     "kind": "flare",
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 2,
+     "rangeMinimum": 1,
+     "mixedTargets": 2,
+     "hit": {
+      "threshold": 10
+     },
+     "monsterDebuffDuration": 2
+    },
     "statuses": [
      {
       "lineIndex": 1,
@@ -82991,6 +83007,22 @@
     }
    ],
    "rules": {
+    "special": {
+     "kind": "flare",
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 2,
+     "rangeMinimum": 1,
+     "mixedTargets": 3,
+     "hit": {
+      "threshold": 11
+     },
+     "monsterDebuffDuration": 2
+    },
     "statuses": [
      {
       "lineIndex": 1,
@@ -83569,6 +83601,22 @@
     }
    ],
    "rules": {
+    "special": {
+     "kind": "flare",
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 2,
+     "rangeMinimum": 1,
+     "mixedTargets": 4,
+     "hit": {
+      "threshold": 12
+     },
+     "monsterDebuffDuration": 2
+    },
     "statuses": [
      {
       "lineIndex": 1,
@@ -110063,6 +110111,26 @@
    ],
    "stats_line": null,
    "rules": {
+    "special": {
+     "kind": "transform",
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "front": {
+      "onUseDuration": 2,
+      "selfHeal": 4,
+      "selfStress": 2,
+      "alliesStress": 2
+     },
+     "back": {
+      "onUseDuration": 3,
+      "selfStress": -1,
+      "alliesStress": -1
+     }
+    },
     "targets": {
      "hero": 0,
      "monster": 0,
@@ -110928,6 +110996,25 @@
    ],
    "stats_line": null,
    "rules": {
+    "special": {
+     "kind": "transform",
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "front": {
+      "onUseDuration": 3,
+      "selfHeal": 6,
+      "alliesStress": 2
+     },
+     "back": {
+      "onUseDuration": 2,
+      "selfStress": -1,
+      "alliesStress": -1
+     }
+    },
     "targets": {
      "hero": 0,
      "monster": 0,
@@ -111782,6 +111869,25 @@
    ],
    "stats_line": null,
    "rules": {
+    "special": {
+     "kind": "transform",
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "front": {
+      "onUseDuration": 3,
+      "selfHeal": 8,
+      "alliesStress": 2
+     },
+     "back": {
+      "onUseDuration": 1,
+      "selfStress": -1,
+      "alliesStress": -1
+     }
+    },
     "targets": {
      "hero": 0,
      "monster": 0,
@@ -163618,6 +163724,26 @@
       "source": "print_front"
      }
     },
+    "special": {
+     "kind": "transfer",
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 1,
+     "onUse": [
+      {
+       "kind": "buff",
+       "duration": 2
+      },
+      {
+       "kind": "mark",
+       "duration": 2
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 3,
@@ -164191,6 +164317,26 @@
       "source": "print_front"
      }
     },
+    "special": {
+     "kind": "transfer",
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 1,
+     "onUse": [
+      {
+       "kind": "mark",
+       "duration": 2
+      },
+      {
+       "kind": "buff",
+       "duration": 3
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 3,
@@ -164763,6 +164909,26 @@
       "lineIndex": 0,
       "source": "print_front"
      }
+    },
+    "special": {
+     "kind": "transfer",
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 1,
+     "onUse": [
+      {
+       "kind": "mark",
+       "duration": 1
+      },
+      {
+       "kind": "buff",
+       "duration": 4
+      }
+     ]
     },
     "statuses": [
      {
@@ -199042,6 +199208,22 @@
     }
    ],
    "rules": {
+    "special": {
+     "kind": "flare",
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 2,
+     "rangeMinimum": 1,
+     "mixedTargets": 2,
+     "hit": {
+      "threshold": 10
+     },
+     "monsterDebuffDuration": 2
+    },
     "statuses": [
      {
       "lineIndex": 1,
@@ -199642,6 +199824,22 @@
     }
    ],
    "rules": {
+    "special": {
+     "kind": "flare",
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 2,
+     "rangeMinimum": 1,
+     "mixedTargets": 3,
+     "hit": {
+      "threshold": 11
+     },
+     "monsterDebuffDuration": 2
+    },
     "statuses": [
      {
       "lineIndex": 1,
@@ -200253,6 +200451,22 @@
     }
    ],
    "rules": {
+    "special": {
+     "kind": "flare",
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 2,
+     "rangeMinimum": 1,
+     "mixedTargets": 4,
+     "hit": {
+      "threshold": 12
+     },
+     "monsterDebuffDuration": 2
+    },
     "statuses": [
      {
       "lineIndex": 1,

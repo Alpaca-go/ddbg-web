@@ -167,9 +167,12 @@ it("Transform omits dead allies, rejects another target and wrong face, and refu
     ...game,
     battle: {
       ...game.battle!,
-      skills: game.battle!.skills.map((s) =>
-        s.id === "hero_skill:core:h11:p221" ? { ...s, effect_lines: [] } : s,
-      ),
+      skills: game.battle!.skills.map((s) => {
+        if (s.id !== "hero_skill:core:h11:p221") return s;
+        const { special, ...legacyRules } = s.rules!;
+        expect(special?.kind).toBe("transform");
+        return { ...s, rules: legacyRules, effect_lines: [] };
+      }),
     },
   };
   expect(applyCommand(bad, transform()).state).toBe(bad);

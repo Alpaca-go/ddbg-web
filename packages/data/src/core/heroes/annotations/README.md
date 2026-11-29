@@ -46,29 +46,30 @@ export const hNN = defineHeroModule({ id: "hNN", hero: "...", entries, fixes });
 - 逐卡手工规则集中在所属英雄模块。已迁移直攻在 `entries.directAttack` 按 canonical ID 和技能名逐卡登记，优先在条目内写清姿态、射程和数值。构建阶段由直攻条目生成旧目录的 `targetCount` 和 `effectKind` 输入，并从已核准效果注解生成命中状态、条件伤害和自身位移。
 - 治疗与减压、增益与防护分别登记在 `entries.healSupport`、`entries.buffGuard`。构建器核对全套效果行，并生成旧目录所需的目标数和主效果。旧版 Self 目标字段及目标栏的有无按原目录生成，供存档严格回放。已迁移卡的 `targetCount`、`effectKind` 由构建器统一维护。
 - 无伤害的控制与减益逐卡登记在 `entries.control`。构建器核对姿态、射程、骰门槛和全部效果行，由已核状态和位移注解生成结算参数，同时生成旧目录的目标数。
+- 特殊结算逐卡登记在 `entries.special`。构建器核对混阵营目标数、状态转移以及变身的正反面，保留旧目录字段供历史存档重放。
 
 ## 数据表与 applier 的对应
 
 `entries` 的 key 与消费方一一对应：
 
-| key             | 消费方                                                             |
-| --------------- | ------------------------------------------------------------------ |
-| `status`        | [status-effects.ts](./status-effects.ts)                           |
-| `range`         | [ranges.ts](./ranges.ts)                                           |
-| `self`          | [self-effects.ts](./self-effects.ts)                               |
-| `targetStress`  | [target-stress.ts](./target-stress.ts)                             |
-| `removal`       | [removal.ts](./removal.ts)                                         |
-| `targetCount`   | [target-counts.ts](./target-counts.ts)                             |
-| `support`       | [support-effects.ts](./support-effects.ts)                         |
-| `layout`        | [layout.ts](./layout.ts)                                           |
-| `directAttack`  | [../hero-direct-attacks.build.ts](../hero-direct-attacks.build.ts) |
-| `control`       | [../hero-control.build.ts](../hero-control.build.ts)               |
-| `damage`        | [damage.ts](./damage.ts)                                           |
-| `rallyingFlare` | [rallying-flare.ts](./rallying-flare.ts)                           |
-| `bounty`        | [bounty-statuses.ts](./bounty-statuses.ts)                         |
-| `shuffle`       | [text-rules.ts](./text-rules.ts)                                   |
-| `ignores`       | [text-rules.ts](./text-rules.ts)                                   |
-| `higher`        | [../core-higher-skills.build.ts](../core-higher-skills.build.ts)   |
+| key            | 消费方                                                                                         |
+| -------------- | ---------------------------------------------------------------------------------------------- |
+| `status`       | [status-effects.ts](./status-effects.ts)                                                       |
+| `range`        | [ranges.ts](./ranges.ts)                                                                       |
+| `self`         | [self-effects.ts](./self-effects.ts)                                                           |
+| `targetStress` | [target-stress.ts](./target-stress.ts)                                                         |
+| `removal`      | [removal.ts](./removal.ts)                                                                     |
+| `targetCount`  | [target-counts.ts](./target-counts.ts)                                                         |
+| `support`      | [support-effects.ts](./support-effects.ts)                                                     |
+| `layout`       | [layout.ts](./layout.ts)                                                                       |
+| `directAttack` | [../hero-direct-attacks.build.ts](../hero-direct-attacks.build.ts)                             |
+| `control`      | [../hero-control.build.ts](../hero-control.build.ts)                                           |
+| `damage`       | [damage.ts](./damage.ts)                                                                       |
+| `special`      | [../hero-special.build.ts](../hero-special.build.ts)、[rallying-flare.ts](./rallying-flare.ts) |
+| `bounty`       | [bounty-statuses.ts](./bounty-statuses.ts)                                                     |
+| `shuffle`      | [text-rules.ts](./text-rules.ts)                                                               |
+| `ignores`      | [text-rules.ts](./text-rules.ts)                                                               |
+| `higher`       | [../core-higher-skills.build.ts](../core-higher-skills.build.ts)                               |
 
 `index.ts` 只做泛型聚合：`HERO_ANNOTATIONS` 是 18 个模块，`entriesOf(key)` 拼出各 applier 的输入。
 
@@ -88,10 +89,10 @@ export const hNN = defineHeroModule({ id: "hNN", hero: "...", entries, fixes });
   文本解析作未注解卡的 fallback。
 - 所有签名断言保留（`lineSignature`），不得放宽（R-048）。
 - 评审注释（`R-xxx` / `Q-xxx`）随对应行保留。
-- 改写后必须零 diff：
+- 只调整注解实现时，重建后的目录必须零 diff。词典迁移的目录差异限定在逐卡清单和该组新增的规则字段。
 
 ```powershell
 $env:WRITE_NORMALIZED='1'
 pnpm exec vitest run packages/data/tests/shared/normalize.build.test.ts
-git diff --stat -- packages/data/normalized   # 必须为空
+git diff --stat -- packages/data/normalized   # 单纯重构时必须为空
 ```

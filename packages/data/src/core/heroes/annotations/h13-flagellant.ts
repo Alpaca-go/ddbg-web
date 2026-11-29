@@ -1,3 +1,4 @@
+import type { SpecialEntry } from "./types";
 import type { HealSupportEntry, DirectAttackEntry } from "./types";
 import { printIcon } from "../../../shared/print-icons";
 import type {
@@ -1042,7 +1043,65 @@ const healSupportEntries: readonly HealSupportEntry[] = [
   },
 ];
 
+const specialEntries: readonly SpecialEntry[] = [
+  {
+    id: "hero_skill:cove:h13:p271",
+    name: "Suffer",
+    level: 1,
+    kind: "transfer",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 1,
+    onUse: [
+      {
+        kind: "buff",
+        duration: 2,
+      },
+      {
+        kind: "mark",
+        duration: 2,
+      },
+    ],
+  },
+  {
+    id: "hero_skill:cove:h13:p272",
+    name: "Suffer",
+    level: 2,
+    kind: "transfer",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 1,
+    onUse: [
+      {
+        kind: "mark",
+        duration: 2,
+      },
+      {
+        kind: "buff",
+        duration: 3,
+      },
+    ],
+  },
+  {
+    id: "hero_skill:cove:h13:p273",
+    name: "Suffer",
+    level: 3,
+    kind: "transfer",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 1,
+    onUse: [
+      {
+        kind: "mark",
+        duration: 1,
+      },
+      {
+        kind: "buff",
+        duration: 4,
+      },
+    ],
+  },
+];
+
 const entries: HeroAnnotationEntries = {
+  special: specialEntries,
   healSupport: healSupportEntries,
   directAttack: directAttackEntries,
   status: statusEntries,

@@ -66,10 +66,12 @@ export function upgradeLegacyCatalogRules(
         "healSupport" in supplied ||
         "buffGuard" in supplied ||
         "control" in supplied ||
+        "special" in supplied ||
         (!("directAttack" in verified) &&
           !("healSupport" in verified) &&
           !("buffGuard" in verified) &&
-          !("control" in verified))
+          !("control" in verified) &&
+          !("special" in verified))
       )
         return old;
       const {
@@ -77,12 +79,14 @@ export function upgradeLegacyCatalogRules(
         healSupport: _heal,
         buffGuard: _guard,
         control: _control,
+        special: _special,
         ...previousRules
       } = verified;
       void _attack;
       void _heal;
       void _guard;
       void _control;
+      void _special;
       return equal(supplied, previousRules) ? { ...before, rules: verified } : old;
     }
     if (

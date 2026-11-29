@@ -210,3 +210,47 @@ export const controlSchema = z
   });
 
 export type ControlSkill = Readonly<z.infer<typeof controlSchema>>;
+
+const specialTransformFaceSchema = z.strictObject({
+  onUseDuration: z.int().positive(),
+});
+
+export const specialSkillSchema = z.discriminatedUnion("kind", [
+  z
+    .strictObject({
+      kind: z.literal("flare"),
+      stances: buffGuardSchema.shape.stances,
+      range: z.int().nonnegative(),
+      rangeMinimum: z.int().nonnegative(),
+      mixedTargets: z.int().positive(),
+      hit: controlSchema.shape.hit,
+      monsterDebuffDuration: z.int().positive(),
+    })
+    .refine(({ range, rangeMinimum }) => rangeMinimum <= range, { path: ["rangeMinimum"] }),
+  z.strictObject({
+    kind: z.literal("transfer"),
+    stances: buffGuardSchema.shape.stances,
+    range: z.int().nonnegative(),
+    onUse: z
+      .tuple([
+        z.strictObject({ kind: z.enum(["mark", "buff"]), duration: z.int().positive() }),
+        z.strictObject({ kind: z.enum(["mark", "buff"]), duration: z.int().positive() }),
+      ])
+      .refine(([left, right]) => left.kind !== right.kind, "转移技能必须同时声明标记与增益"),
+  }),
+  z.strictObject({
+    kind: z.literal("transform"),
+    stances: buffGuardSchema.shape.stances,
+    front: specialTransformFaceSchema.extend({
+      selfHeal: z.int().positive(),
+      selfStress: z.int().positive().optional(),
+      alliesStress: z.int().positive(),
+    }),
+    back: specialTransformFaceSchema.extend({
+      selfStress: z.int().negative(),
+      alliesStress: z.int().negative(),
+    }),
+  }),
+]);
+
+export type SpecialSkill = Readonly<z.infer<typeof specialSkillSchema>>;

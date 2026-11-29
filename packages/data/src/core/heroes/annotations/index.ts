@@ -106,15 +106,20 @@ export const REMOVAL_ENTRIES = entriesOf("removal");
 
 const directAttacks = entriesOf("directAttack");
 const controls = entriesOf("control");
+const specials = entriesOf("special");
 const healSupports = entriesOf("healSupport");
 const supportEntries = [...healSupports, ...entriesOf("buffGuard")];
 const compiledSupports = new Map(supportEntries.map((entry) => [entry.id, entry]));
 const compiledIds = new Set([
   ...directAttacks.map(({ id }) => id),
   ...controls.map(({ id }) => id),
+  ...specials.map(({ id }) => id),
   ...compiledSupports.keys(),
 ]);
-if (compiledIds.size !== directAttacks.length + supportEntries.length + controls.length)
+if (
+  compiledIds.size !==
+  directAttacks.length + supportEntries.length + controls.length + specials.length
+)
   throw new Error("同一张技能卡只能登记一条迁移规则（R-048）");
 const reviewedTargets = entriesOf("targetCount");
 const reviewedEffects = entriesOf("effectKind");
@@ -125,6 +130,9 @@ for (const { id } of [...reviewedTargets, ...reviewedEffects]) {
 /** 已迁移直攻的旧规则字段由核准条目生成，继续走原印刷校验。 */
 export const TARGET_COUNT_ENTRIES = [
   ...reviewedTargets,
+  ...specials.flatMap(({ id, kind }) =>
+    kind === "transform" ? [{ id, hero: 0, monster: 0, heroOrMonster: 0 }] : [],
+  ),
   ...[...directAttacks, ...controls].map(({ id, monsterTargets }) => ({
     id,
     hero: 0,
@@ -143,7 +151,7 @@ export const EFFECT_KIND_ENTRIES = [
 export const SUPPORT_EFFECTS = entriesOf("support");
 
 /** Rallying Flare / Skeet Shot 逐卡行（Arbalest + Musketeer）。 */
-export const RALLYING_FLARE_ENTRIES = entriesOf("rallyingFlare");
+export const RALLYING_FLARE_ENTRIES = specials.filter((entry) => entry.kind === "flare");
 
 /** 赏金猎人限定状态卡行。 */
 export const BOUNTY_STATUS_ROWS = entriesOf("bounty");

@@ -1,4 +1,10 @@
-import type { BuffGuard, ControlSkill, DirectAttack, HealSupport } from "../../../shared/effects";
+import type {
+  BuffGuard,
+  ControlSkill,
+  DirectAttack,
+  HealSupport,
+  SpecialSkill,
+} from "../../../shared/effects";
 import type { HERO_PRINT_SOURCES } from "./print-sources";
 import type { HeroName } from "../hero-registry";
 import type { NormalizedHeroSkillCard } from "../../../shared/schema";
@@ -72,12 +78,22 @@ export type ControlEntry = Omit<
   readonly choiceDistance?: number;
 };
 
+export type SpecialEntry = {
+  readonly id: string;
+  readonly name: string;
+  readonly level: 1 | 2 | 3;
+} & (
+  | Extract<SpecialSkill, { kind: "transfer" | "transform" }>
+  | (Omit<Extract<SpecialSkill, { kind: "flare" }>, "hit" | "mixedTargets"> & RallyingFlareEntry)
+);
+
 /** 一个英雄的全部逐卡注解数据。只写该英雄实际有的表，没有就不写。 */
 export type HeroAnnotationEntries = {
   readonly directAttack?: readonly DirectAttackEntry[];
   readonly healSupport?: readonly HealSupportEntry[];
   readonly buffGuard?: readonly BuffGuardEntry[];
   readonly control?: readonly ControlEntry[];
+  readonly special?: readonly SpecialEntry[];
 
   readonly status?: readonly StatusEffectEntry[];
   readonly range?: readonly RangeEntry[];
@@ -87,7 +103,6 @@ export type HeroAnnotationEntries = {
   readonly targetStress?: readonly TargetStressEntry[];
   readonly layout?: readonly LayoutEntry[];
   readonly bounty?: readonly BountyStatusRow[];
-  readonly rallyingFlare?: readonly RallyingFlareEntry[];
   readonly shuffle?: readonly ShuffleEntry[];
   readonly ignores?: readonly IgnoresEntry[];
   readonly removal?: readonly RemovalEntry[];

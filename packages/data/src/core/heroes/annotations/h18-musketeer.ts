@@ -4,7 +4,7 @@ import { printIcon } from "../../../shared/print-icons";
 import type {
   DamageEntry,
   HeroAnnotationEntries,
-  RallyingFlareEntry,
+  SpecialEntry,
   RangeEntry,
   ShuffleEntry,
   SkillCorrection,
@@ -106,12 +106,17 @@ const rangeEntries: readonly RangeEntry[] = [
 ];
 
 /** Rallying Flare / Skeet Shot 逐卡复核（R-103）：混阵营目标与眩晕/标记清除行。 */
-const rallyingFlareEntries: readonly RallyingFlareEntry[] = [
+const specialEntries: readonly SpecialEntry[] = [
   {
     id: "hero_skill:musketeer:h18:p376",
     hero: "MUSKETEER",
     name: "Skeet Shot",
     level: 1,
+    kind: "flare",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 2,
+    rangeMinimum: 1,
+    monsterDebuffDuration: 2,
     acc: 10,
     targetIcons: 2,
   },
@@ -120,6 +125,11 @@ const rallyingFlareEntries: readonly RallyingFlareEntry[] = [
     hero: "MUSKETEER",
     name: "Skeet Shot",
     level: 2,
+    kind: "flare",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 2,
+    rangeMinimum: 1,
+    monsterDebuffDuration: 2,
     acc: 11,
     targetIcons: 3,
   },
@@ -128,6 +138,11 @@ const rallyingFlareEntries: readonly RallyingFlareEntry[] = [
     hero: "MUSKETEER",
     name: "Skeet Shot",
     level: 3,
+    kind: "flare",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 2,
+    rangeMinimum: 1,
+    monsterDebuffDuration: 2,
     acc: 12,
     targetIcons: 4,
   },
@@ -923,7 +938,7 @@ const entries: HeroAnnotationEntries = {
   directAttack: directAttackEntries,
   status: statusEntries,
   range: rangeEntries,
-  rallyingFlare: rallyingFlareEntries,
+  special: specialEntries,
   damage: damageEntries,
   shuffle: shuffleEntries,
   targetCount: [],

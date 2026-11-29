@@ -77,7 +77,8 @@ it("效果词条迁移前的存档按当前规则恢复，其他快照字段仍�
           !card.rules?.directAttack &&
           !card.rules?.healSupport &&
           !card.rules?.buffGuard &&
-          !card.rules?.control
+          !card.rules?.control &&
+          !card.rules?.special
         )
           return card;
         const {
@@ -85,12 +86,14 @@ it("效果词条迁移前的存档按当前规则恢复，其他快照字段仍�
           healSupport: _heal,
           buffGuard: _guard,
           control: _control,
+          special: _special,
           ...rules
         } = card.rules!;
         void _attack;
         void _heal;
         void _guard;
         void _control;
+        void _special;
         return { ...card, rules };
       }),
     },
@@ -686,3 +689,106 @@ it("未知版本、非法命令、伪造快照／种子、截断日志和错误�
   expect(() => loadQuestSave(saved, { ...coreQuestSources, rooms: [] })).toThrow();
   expect(() => createQuestSave(start, [], pending.state, coreQuestSources)).toThrow(/不一致/);
 }, 60000);
+
+it.each([
+  [
+    "Rallying Flare",
+    "hero_stat:core:h08:p015:front",
+    ["hero_skill:core:h08:p166", "hero_skill:core:h08:p148", "hero_skill:core:h08:p151"],
+    3,
+  ],
+  [
+    "Transform to Beast",
+    "hero_stat:core:h11:p021:front",
+    ["hero_skill:core:h11:p220", "hero_skill:core:h11:p211", "hero_skill:core:h11:p214"],
+    3,
+  ],
+  [
+    "Suffer",
+    "hero_stat:cove:h13:p026:front",
+    ["hero_skill:cove:h13:p271", "hero_skill:cove:h13:p253", "hero_skill:cove:h13:p256"],
+    3,
+  ],
+  [
+    "Skeet Shot",
+    "hero_stat:musketeer:h18:p036:front",
+    [
+      "hero_skill:musketeer:h18:p376",
+      "hero_skill:musketeer:h18:p358",
+      "hero_skill:musketeer:h18:p361",
+    ],
+    3,
+  ],
+] as const)(
+  "%s 迁移前实战存档按原命令、事件和骰序重放",
+  (name, heroStatId, skillIds, seed) => {
+    const skillId = skillIds[0];
+    const previousSources = {
+      ...coreQuestSources,
+      catalog: {
+        ...coreQuestSources.catalog,
+        skills: coreQuestSources.catalog.skills.map((card) => {
+          if (card.name !== name || !card.rules?.special) return card;
+          const { special: _special, ...rules } = card.rules;
+          void _special;
+          return { ...card, rules };
+        }),
+      },
+    };
+    const party = naturalParty.map((hero, index) =>
+      index === 0 ? { ...hero, heroStatId, skillIds: [...skillIds] } : hero,
+    );
+    const questStart = { ...start, seed, party };
+    const begin = (sources: typeof coreQuestSources) =>
+      createCoreDungeonQuest(seed, start.questId, start.mode, party, sources);
+    const played: GameState[] = [];
+    const previous = naturalQuest(seed, start.questId, true, previousSources, 2, {
+      continueFrom: begin(previousSources),
+      heroAction(game) {
+        const turn = game.battle?.encounter?.turn;
+        if (turn?.type !== "hero" || turn.actorId !== "hero-0") return;
+        for (const target of game.battle!.entities.filter((entry) => !entry.dead)) {
+          const command = {
+            type: "playHeroSkill",
+            actorId: "hero-0",
+            skillId,
+            targetId: target.id,
+          } as const;
+          const probe = applyCommand(game, command);
+          if (
+            probe.state !== game &&
+            !probe.events.some((event) => event.type === "commandRefused")
+          )
+            return command;
+        }
+      },
+      observe(game, command) {
+        if (command.type === "playHeroSkill" && command.skillId === skillId) played.push(game);
+      },
+    });
+    expect(played.length).toBeGreaterThan(0);
+    const count =
+      previous.commands.findIndex(
+        (command) => command.type === "playHeroSkill" && command.skillId === skillId,
+      ) + 1;
+    const commands = previous.commands.slice(0, count);
+    const oldGame = played[0]!;
+    const restored = roundTrip(createQuestSave(questStart, commands, oldGame, previousSources));
+    expect(restored.commands).toEqual(commands);
+    const replay = (sources: typeof coreQuestSources) => {
+      const events = [];
+      let game = begin(sources);
+      for (const command of commands) {
+        const result = applyCommand(game, command);
+        events.push(...result.events);
+        game = result.state;
+      }
+      return { game, events };
+    };
+    const newReplay = replay(coreQuestSources);
+    expect(restored.game).toEqual(newReplay.game);
+    expect(newReplay.events).toEqual(replay(previousSources).events);
+    expect(restored.game.battle?.rngCursor).toBe(oldGame.battle?.rngCursor);
+  },
+  120000,
+);

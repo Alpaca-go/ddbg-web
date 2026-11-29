@@ -8,6 +8,7 @@ export function readVerifiedStatusEffects(
   skill: HeroSkillCardView,
   shuffleChoice?: "push" | "pull",
   shufflePushDistance?: number,
+  face: "front" | "back" = "front",
 ):
   | { readonly status: "refused"; readonly reason: string }
   | {
@@ -22,6 +23,29 @@ export function readVerifiedStatusEffects(
       readonly selfShuffle: SkillShuffle | null;
       readonly targetShuffle: SkillShuffle | null;
     } {
+  const special = skill.rules?.special;
+  if (special) {
+    const self: StatusEffect[] =
+      special.kind === "transfer"
+        ? special.onUse
+        : special.kind === "transform"
+          ? [{ kind: face === "front" ? "buff" : "debuff", duration: special[face].onUseDuration }]
+          : [];
+    const target: StatusEffect[] =
+      special.kind === "flare" ? [{ kind: "debuff", duration: special.monsterDebuffDuration }] : [];
+    return {
+      status: "resolved",
+      self,
+      target,
+      lineCount: Number(self.length > 0 || target.length > 0),
+      selfLight: 0,
+      targetLight: 0,
+      selfRemove: false,
+      targetRemove: false,
+      selfShuffle: null,
+      targetShuffle: null,
+    };
+  }
   const control = skill.rules?.control;
   const direct = skill.rules?.directAttack ?? control;
   if (direct) {

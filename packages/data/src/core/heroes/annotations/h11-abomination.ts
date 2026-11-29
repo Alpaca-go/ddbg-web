@@ -1,3 +1,4 @@
+import type { SpecialEntry } from "./types";
 import type { HealSupportEntry, DirectAttackEntry } from "./types";
 import type {
   CoreHigherSkillRow,
@@ -425,7 +426,63 @@ const healSupportEntries: readonly HealSupportEntry[] = [
   },
 ];
 
+const specialEntries: readonly SpecialEntry[] = [
+  {
+    id: "hero_skill:core:h11:p220",
+    name: "Transform to Beast",
+    level: 1,
+    kind: "transform",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    front: {
+      onUseDuration: 2,
+      selfHeal: 4,
+      selfStress: 2,
+      alliesStress: 2,
+    },
+    back: {
+      onUseDuration: 3,
+      selfStress: -1,
+      alliesStress: -1,
+    },
+  },
+  {
+    id: "hero_skill:core:h11:p221",
+    name: "Transform to Beast",
+    level: 2,
+    kind: "transform",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    front: {
+      onUseDuration: 3,
+      selfHeal: 6,
+      alliesStress: 2,
+    },
+    back: {
+      onUseDuration: 2,
+      selfStress: -1,
+      alliesStress: -1,
+    },
+  },
+  {
+    id: "hero_skill:core:h11:p222",
+    name: "Transform to Beast",
+    level: 3,
+    kind: "transform",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    front: {
+      onUseDuration: 3,
+      selfHeal: 8,
+      alliesStress: 2,
+    },
+    back: {
+      onUseDuration: 1,
+      selfStress: -1,
+      alliesStress: -1,
+    },
+  },
+];
+
 const entries: HeroAnnotationEntries = {
+  special: specialEntries,
   healSupport: healSupportEntries,
   directAttack: directAttackEntries,
   higher: coreHigherRows,
@@ -433,11 +490,6 @@ const entries: HeroAnnotationEntries = {
   range: rangeEntries,
   self: selfEffectEntries,
   shuffle: shuffleEntries,
-  targetCount: [
-    { id: "hero_skill:core:h11:p220", hero: 0, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:core:h11:p221", hero: 0, monster: 0, heroOrMonster: 0 },
-    { id: "hero_skill:core:h11:p222", hero: 0, monster: 0, heroOrMonster: 0 },
-  ],
 };
 
 export const h11 = defineHeroModule({

@@ -4,7 +4,7 @@ import type {
   CoreHigherSkillRow,
   StatusEffectEntry,
   RangeEntry,
-  RallyingFlareEntry,
+  SpecialEntry,
   DamageEntry,
   ShuffleEntry,
 } from "./types";
@@ -363,12 +363,17 @@ const rangeEntries: readonly RangeEntry[] = [
 ];
 
 /** Rallying Flare / Skeet Shot 逐卡复核（R-103）：混阵营目标与眩晕/标记清除行。 */
-const rallyingFlareEntries: readonly RallyingFlareEntry[] = [
+const specialEntries: readonly SpecialEntry[] = [
   {
     id: "hero_skill:core:h08:p166",
     hero: "ARBALEST",
     name: "Rallying Flare",
     level: 1,
+    kind: "flare",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 2,
+    rangeMinimum: 1,
+    monsterDebuffDuration: 2,
     acc: 10,
     targetIcons: 2,
   },
@@ -377,6 +382,11 @@ const rallyingFlareEntries: readonly RallyingFlareEntry[] = [
     hero: "ARBALEST",
     name: "Rallying Flare",
     level: 2,
+    kind: "flare",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 2,
+    rangeMinimum: 1,
+    monsterDebuffDuration: 2,
     acc: 11,
     targetIcons: 3,
   },
@@ -385,6 +395,11 @@ const rallyingFlareEntries: readonly RallyingFlareEntry[] = [
     hero: "ARBALEST",
     name: "Rallying Flare",
     level: 3,
+    kind: "flare",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 2,
+    rangeMinimum: 1,
+    monsterDebuffDuration: 2,
     acc: 12,
     targetIcons: 4,
   },
@@ -670,7 +685,7 @@ const entries: HeroAnnotationEntries = {
   higher: coreHigherRows,
   status: statusEntries,
   range: rangeEntries,
-  rallyingFlare: rallyingFlareEntries,
+  special: specialEntries,
   damage: damageEntries,
   shuffle: shuffleEntries,
   targetCount: [],
