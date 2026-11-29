@@ -174,49 +174,6 @@ const statusEntries: readonly StatusEffectEntry[] = [
     printTemplate: "{self_effects} Self {heal} 5, {effect0}",
     effects: [{ kind: "bleed", amount: 1, duration: 3 }],
   },
-  {
-    id: "hero_skill:cove:h13:p271",
-    name: "Suffer",
-    level: 1,
-    lineIndex: 3,
-    scope: "self",
-    headerSignature: "{range} 1 {target_hero}",
-    effectSegments: [4, 2],
-    afterPrintFixes: true,
-    printTemplate: "{self_effects} Self {effect1}, {effect0}",
-    effects: [
-      { kind: "buff", duration: 2 },
-      { kind: "mark", duration: 2 },
-    ],
-  },
-  {
-    id: "hero_skill:cove:h13:p272",
-    name: "Suffer",
-    level: 2,
-    lineIndex: 3,
-    scope: "self",
-    headerSignature: "{range} 1 {target_hero}",
-    effectSegments: [2, 4],
-    afterPrintFixes: true,
-    effects: [
-      { kind: "mark", duration: 2 },
-      { kind: "buff", duration: 3 },
-    ],
-  },
-  {
-    id: "hero_skill:cove:h13:p273",
-    name: "Suffer",
-    level: 3,
-    lineIndex: 3,
-    scope: "self",
-    headerSignature: "{range} 1 {target_hero}",
-    effectSegments: [2, 4],
-    afterPrintFixes: true,
-    effects: [
-      { kind: "mark", duration: 1 },
-      { kind: "buff", duration: 4 },
-    ],
-  },
 ];
 
 /** 已复核的印刷区间（R-048）：只附加已命名 range 图标旁的明确数字。 */
@@ -809,23 +766,14 @@ const fixes: readonly SkillCorrection[] = [
         { icon: "self_effects" },
         " Self ",
         { sourceIcon: "mark" },
-        " 2t, ",
+        " {duration1}t, ",
         { icon: "buff" },
-        " 2t",
+        " {duration0}t",
       ],
       ["to the Flagellant."],
     ],
     annotations: {
       annotation_target_header: { lineIndex: 0, source: "print_front" },
-      annotation_bleed_blight_transfer: {
-        lineIndex: 1,
-        signature: "{target_effects}Transferall{bleed}or{blight}",
-        source: "print_front",
-      },
-      annotation_effect_line_receipts: [
-        { lineIndex: 2, signature: "{stress}", source: "print_front" },
-        { lineIndex: 4, signature: "to the Flagellant.", source: "print_front" },
-      ],
     },
   },
   {
@@ -855,23 +803,14 @@ const fixes: readonly SkillCorrection[] = [
         { icon: "self_effects" },
         " Self ",
         { sourceIcon: "mark" },
-        " 2t, ",
+        " {duration0}t, ",
         { icon: "buff" },
-        " 3t",
+        " {duration1}t",
       ],
       ["to the Flagellant."],
     ],
     annotations: {
       annotation_target_header: { lineIndex: 0, source: "print_front" },
-      annotation_bleed_blight_transfer: {
-        lineIndex: 1,
-        signature: "{target_effects}Transferall{bleed}or{blight}",
-        source: "print_front",
-      },
-      annotation_effect_line_receipts: [
-        { lineIndex: 2, signature: "{stress}", source: "print_front" },
-        { lineIndex: 4, signature: "to the Flagellant.", source: "print_front" },
-      ],
     },
   },
   {
@@ -901,23 +840,14 @@ const fixes: readonly SkillCorrection[] = [
         { icon: "self_effects" },
         " Self ",
         { sourceIcon: "mark" },
-        " 1t, ",
+        " {duration0}t, ",
         { icon: "buff" },
-        " 4t",
+        " {duration1}t",
       ],
       ["to the Flagellant."],
     ],
     annotations: {
       annotation_target_header: { lineIndex: 0, source: "print_front" },
-      annotation_bleed_blight_transfer: {
-        lineIndex: 1,
-        signature: "{target_effects}Transferall{bleed}or{blight}",
-        source: "print_front",
-      },
-      annotation_effect_line_receipts: [
-        { lineIndex: 2, signature: "{stress}", source: "print_front" },
-        { lineIndex: 4, signature: "to the Flagellant.", source: "print_front" },
-      ],
     },
   },
 ];

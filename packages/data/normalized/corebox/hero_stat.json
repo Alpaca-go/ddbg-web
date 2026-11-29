@@ -9888,10 +9888,8 @@
     }
    ],
    "verification": {
-    "unverified": true,
-    "reasons": [
-     "icon:f9c2c60dad"
-    ]
+    "unverified": false,
+    "reasons": []
    }
   },
   {
@@ -10069,10 +10067,8 @@
     }
    ],
    "verification": {
-    "unverified": true,
-    "reasons": [
-     "icon:f9c2c60dad"
-    ]
+    "unverified": false,
+    "reasons": []
    }
   },
   {
@@ -10275,8 +10271,7 @@
    "verification": {
     "unverified": true,
     "reasons": [
-     "icon:92d117f31a",
-     "icon:f9c2c60dad"
+     "icon:92d117f31a"
     ]
    }
   },
@@ -10507,10 +10502,8 @@
     }
    ],
    "verification": {
-    "unverified": true,
-    "reasons": [
-     "icon:f9c2c60dad"
-    ]
+    "unverified": false,
+    "reasons": []
    }
   },
   {
@@ -10764,10 +10757,8 @@
     }
    ],
    "verification": {
-    "unverified": true,
-    "reasons": [
-     "icon:f9c2c60dad"
-    ]
+    "unverified": false,
+    "reasons": []
    }
   },
   {
@@ -11046,10 +11037,8 @@
     }
    ],
    "verification": {
-    "unverified": true,
-    "reasons": [
-     "icon:f9c2c60dad"
-    ]
+    "unverified": false,
+    "reasons": []
    }
   },
   {
@@ -11267,10 +11256,8 @@
     }
    ],
    "verification": {
-    "unverified": true,
-    "reasons": [
-     "icon:f9c2c60dad"
-    ]
+    "unverified": false,
+    "reasons": []
    }
   },
   {
@@ -11515,8 +11502,7 @@
    "verification": {
     "unverified": true,
     "reasons": [
-     "icon:7034784ee1",
-     "icon:f9c2c60dad"
+     "icon:7034784ee1"
     ]
    }
   },
@@ -11784,10 +11770,8 @@
     }
    ],
    "verification": {
-    "unverified": true,
-    "reasons": [
-     "icon:f9c2c60dad"
-    ]
+    "unverified": false,
+    "reasons": []
    }
   }
  ]

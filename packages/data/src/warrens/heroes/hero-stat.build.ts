@@ -1,10 +1,10 @@
 import {
   assertPrintedHeroAttributes,
   assertPrintedHeroResistance,
+  heroDefenceSeparator,
   reviewedHeroAttributeLookup,
   type HeroAttributeApprovalRow,
 } from "../../core/heroes/hero-attribute-print.build";
-import { printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import type { RawFile } from "../../shared/extract/raw";
 import { levelSchema } from "../../shared/extract/common";
@@ -25,10 +25,6 @@ const STAT_BACK =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_10_EN_The Darkest Heroes/DD_EN_THE_DARKEST_HEROES_CARDS_100x180_Hero_STAT_BACK.pdf";
 
 /** TDH 免疫栏标题装饰；不入词典，不参与 STAT 核实（R-048 / Q-104）。 */
-const STAT_IMMUNITIES_HEADER_ICON = printSourceIcon(
-  "extension/warrens/raw/hero_stat.json:hero_stat:warrens:leper:p001:front:7",
-);
-
 const warrensAttributesSchema = z.strictObject({
   rawId: z.string().regex(/^hero_stat:warrens:(antiquarian|leper):p00[12]$/),
   face: z.enum(["front", "back"]),
@@ -145,11 +141,12 @@ export function buildWarrensHeroStats(
       lookup,
       reasons,
     );
+    const separator = heroDefenceSeparator(face);
     const icons = face.icons
       .filter((placement) => !placement.decor)
       .map((placement) => {
         const icon = lookup.resolve(placement.iconId);
-        if (placement.iconId !== STAT_IMMUNITIES_HEADER_ICON) noteIcon(icon, reasons);
+        if (placement !== separator) noteIcon(icon, reasons);
         return { ...icon, bbox: placement.bbox };
       });
     const higherDefence = buildHigherHeroDefence(

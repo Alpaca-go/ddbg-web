@@ -1,6 +1,6 @@
-import { printSourceIcon } from "../../shared/print-icons";
 import type { RawFile } from "../../shared/extract/raw";
 import type { IconLookup } from "../../shared/icons";
+import { heroDefenceSeparator } from "./hero-attribute-print.build";
 import { approvedHigherDefence, higherHeroDefenceApprovals } from "./hero-higher-defence";
 
 export function buildHigherHeroDefence(
@@ -17,15 +17,12 @@ export function buildHigherHeroDefence(
     throw new Error("高等级防御完整栏定位不唯一（R-081）");
   const [left, , right, bottom] = labels[0]!.bbox,
     split = (left + right) / 2;
+  const separator = heroDefenceSeparator(face);
   const icons = face.icons
     .filter(
       (i) =>
         !i.decor &&
-        // TDH 免疫栏标题装饰，不是抗性/免疫（R-104 / Q-104）。
-        i.iconId !==
-          printSourceIcon(
-            "extension/cove/raw/hero_stat.json:hero_stat:cove:man-at-arms:p001:front:7",
-          ) &&
+        i !== separator &&
         (i.bbox[0] + i.bbox[2]) / 2 >= left &&
         (i.bbox[0] + i.bbox[2]) / 2 <= right &&
         (i.bbox[1] + i.bbox[3]) / 2 > bottom &&

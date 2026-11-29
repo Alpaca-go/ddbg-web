@@ -30,7 +30,7 @@ import { applyTextRules } from "./text-rules";
 import { applyRangeEntries } from "./ranges";
 import { applyStatusEffects } from "./status-effects";
 import { applySupportEffects } from "./support-effects";
-import type { HeroAnnotationEntries, HeroAnnotationModule } from "./types";
+import type { HeroAnnotationEntries, HeroAnnotationModule, StatusEffectEntry } from "./types";
 
 export type {
   BountyStatusRow,
@@ -80,6 +80,10 @@ type EntryOf<K extends keyof HeroAnnotationEntries> = NonNullable<HeroAnnotation
 const entriesOf = <K extends keyof HeroAnnotationEntries>(key: K): EntryOf<K>[] =>
   HERO_ANNOTATIONS.flatMap((module) => (module.entries[key] ?? []) as readonly EntryOf<K>[]);
 
+const specials = entriesOf("special");
+/** Rallying Flare / Skeet Shot 的射程和减益来自核准技能规则。 */
+export const RALLYING_FLARE_ENTRIES = specials.filter((entry) => entry.kind === "flare");
+
 /**
  * 核心盒 II/III 级逐卡注解，按 hNN 拼接。
  * 同一张卡只会出现在一个英雄文件里，顺序不影响 `core-higher-skills` 的按 id 查找。
@@ -90,10 +94,53 @@ export const CORE_HIGHER_SKILL_ROWS = entriesOf("higher");
  * 状态效果注解行，按 hNN 拼接。
  * 同一张卡的多行保持在同一份英雄文件里的原顺序，跨英雄顺序不影响结果。
  */
-export const STATUS_EFFECTS = entriesOf("status");
+export const STATUS_EFFECTS = [
+  ...entriesOf("status"),
+  ...RALLYING_FLARE_ENTRIES.map(
+    ({ id, hero, name, level, monsterDebuffDuration }): StatusEffectEntry => ({
+      id,
+      name,
+      level,
+      ...(hero === "MUSKETEER" ? { hero } : {}),
+      lineIndex: 1,
+      scope: "target",
+      effectSegments: [2],
+      printTemplate: "{target_monster} : {effect0}",
+      effects: [{ kind: "debuff", duration: monsterDebuffDuration }],
+    }),
+  ),
+  ...specials
+    .filter((entry) => entry.kind === "transfer")
+    .map(({ id, name, level, range, onUse }): StatusEffectEntry => {
+      const markFirst = onUse[0].kind === "mark";
+      return {
+        id,
+        name,
+        level,
+        lineIndex: 3,
+        scope: "self",
+        headerSignature: `{range} ${range} {target_hero}`,
+        effectSegments: markFirst ? [2, 4] : [4, 2],
+        afterPrintFixes: true,
+        ...(markFirst ? {} : { printTemplate: "{self_effects} Self {effect1}, {effect0}" }),
+        effects: onUse,
+      };
+    }),
+];
 
 /** 已复核印刷区间行，按 hNN 拼接。 */
-export const RANGES = entriesOf("range");
+export const RANGES = [
+  ...entriesOf("range"),
+  ...RALLYING_FLARE_ENTRIES.filter(({ hero }) => hero === "ARBALEST").map(
+    ({ id, name, level, rangeMinimum, range }) => ({
+      id,
+      name,
+      level,
+      min: rangeMinimum,
+      max: range,
+    }),
+  ),
+];
 
 /** 自身治疗 / 压力行。 */
 export const SELF_EFFECTS = entriesOf("self");
@@ -106,7 +153,6 @@ export const REMOVAL_ENTRIES = entriesOf("removal");
 
 const directAttacks = entriesOf("directAttack");
 const controls = entriesOf("control");
-const specials = entriesOf("special");
 const healSupports = entriesOf("healSupport");
 const supportEntries = [...healSupports, ...entriesOf("buffGuard")];
 const compiledSupports = new Map(supportEntries.map((entry) => [entry.id, entry]));
@@ -149,9 +195,6 @@ export const EFFECT_KIND_ENTRIES = [
 
 /** 已复核支援效果行（当前只有 Crusader 的 Inspiring Cry I–III）。 */
 export const SUPPORT_EFFECTS = entriesOf("support");
-
-/** Rallying Flare / Skeet Shot 逐卡行（Arbalest + Musketeer）。 */
-export const RALLYING_FLARE_ENTRIES = specials.filter((entry) => entry.kind === "flare");
 
 /** 赏金猎人限定状态卡行。 */
 export const BOUNTY_STATUS_ROWS = entriesOf("bounty");

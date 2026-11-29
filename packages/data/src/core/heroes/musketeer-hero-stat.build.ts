@@ -1,9 +1,9 @@
 import {
   assertPrintedHeroAttributes,
+  heroDefenceSeparator,
   reviewedHeroAttributeLookup,
   type HeroAttributeApprovalRow,
 } from "./hero-attribute-print.build";
-import { printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import type { RawFile } from "../../shared/extract/raw";
 import { levelSchema } from "../../shared/extract/common";
@@ -21,10 +21,6 @@ const STAT_BACK =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 1/MG_DD_08_EN_MUSKETEER/DD_EN_MUSKETEER_CARDS_100x180_Hero_STAT_BACK.pdf";
 
 /** 免疫栏标题装饰；不入词典，不参与 STAT 核实（R-048 / Q-107）。 */
-const STAT_IMMUNITIES_HEADER_ICON = printSourceIcon(
-  "extension/cove/raw/hero_stat.json:hero_stat:cove:man-at-arms:p001:front:7",
-);
-
 const musketeerAttributesSchema = z.strictObject({
   rawId: z.string().regex(/^hero_stat:musketeer:musketeer:p00[12]$/),
   face: z.enum(["front", "back"]),
@@ -110,11 +106,12 @@ export function buildMusketeerHeroStats(
       lookup,
       reasons,
     );
+    const separator = heroDefenceSeparator(face);
     const icons = face.icons
       .filter((placement) => !placement.decor)
       .map((placement) => {
         const icon = lookup.resolve(placement.iconId);
-        if (placement.iconId !== STAT_IMMUNITIES_HEADER_ICON) noteIcon(icon, reasons);
+        if (placement !== separator) noteIcon(icon, reasons);
         return { ...icon, bbox: placement.bbox };
       });
     const higherDefence = buildHigherHeroDefence(

@@ -198,6 +198,7 @@ export type RallyingFlareEntry = {
   readonly level: number;
   readonly acc: number;
   readonly targetIcons: number;
+  readonly monsterDebuffDuration: number;
 };
 
 /** 赏金猎人限定状态卡行：目标框图标逐卡改为 debuff（R-089）。 */

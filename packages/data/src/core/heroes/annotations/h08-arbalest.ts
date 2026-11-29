@@ -280,61 +280,10 @@ const statusEntries: readonly StatusEffectEntry[] = [
     effectSegments: [2],
     effects: [{ kind: "buff", duration: 2 }],
   },
-  {
-    id: "hero_skill:core:h08:p166",
-    name: "Rallying Flare",
-    level: 1,
-    lineIndex: 1,
-    scope: "target",
-    effectSegments: [2],
-    printTemplate: "{target_monster} : {effect0}",
-    effects: [{ kind: "debuff", duration: 2 }],
-  },
-  {
-    id: "hero_skill:core:h08:p167",
-    name: "Rallying Flare",
-    level: 2,
-    lineIndex: 1,
-    scope: "target",
-    effectSegments: [2],
-    printTemplate: "{target_monster} : {effect0}",
-    effects: [{ kind: "debuff", duration: 2 }],
-  },
-  {
-    id: "hero_skill:core:h08:p168",
-    name: "Rallying Flare",
-    level: 3,
-    lineIndex: 1,
-    scope: "target",
-    effectSegments: [2],
-    printTemplate: "{target_monster} : {effect0}",
-    effects: [{ kind: "debuff", duration: 2 }],
-  },
 ];
 
 /** 已复核的印刷区间（R-048）：只附加已命名 range 图标旁的明确数字。 */
 const rangeEntries: readonly RangeEntry[] = [
-  {
-    id: "hero_skill:core:h08:p166",
-    name: "Rallying Flare",
-    level: 1,
-    min: 1,
-    max: 2,
-  },
-  {
-    id: "hero_skill:core:h08:p167",
-    name: "Rallying Flare",
-    level: 2,
-    min: 1,
-    max: 2,
-  },
-  {
-    id: "hero_skill:core:h08:p168",
-    name: "Rallying Flare",
-    level: 3,
-    min: 1,
-    max: 2,
-  },
   {
     id: "hero_skill:core:h08:p151",
     name: "Suppressive Fire",

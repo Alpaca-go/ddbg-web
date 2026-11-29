@@ -41,3 +41,19 @@ it("Weald：六面获批 STAT 与 raw 一致", () => {
   const weald = file.cards.filter((c: { id: string }) => c.id.startsWith("hero_stat:weald:"));
   expect(built).toEqual(weald);
 });
+
+it("免疫栏标题分隔线按印刷位置识别，移出标题的未知图样仍待审", () => {
+  const changed = structuredClone(raw);
+  const approved = approvedWealdHeroStats[0]!;
+  const face = changed.cards.find(({ id }) => id === approved.rawId)!.faces[approved.face]!;
+  const marker = face.icons.find(({ bbox }) => bbox[0] === 38.92 && bbox[1] === 126)!;
+  const unseen = "0".repeat(10);
+  marker.iconId = unseen;
+  const render = () => buildWealdHeroStats(changed, dictionary, [approved])[0]!;
+
+  const card = render();
+  expect(card.verification.reasons).not.toContain(`icon:${unseen}`);
+  expect(card.icons).toContainEqual(expect.objectContaining({ iconId: unseen }));
+  marker.bbox = [30, 126, 31.5, 144.77];
+  expect(render().verification.reasons).toContain(`icon:${unseen}`);
+});

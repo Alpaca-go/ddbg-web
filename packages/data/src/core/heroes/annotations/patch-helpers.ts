@@ -11,9 +11,11 @@ import type {
   HeroAnnotationModule,
   NumberCorrection,
   SkillCorrection,
+  SpecialEntry,
 } from "./types";
 
 type IconSegment = Extract<Segment, { type: "icon" }>;
+type TransferEntry = Extract<SpecialEntry, { kind: "transfer" }>;
 
 function cloneKey(segment: IconSegment, key: string): IconSegment {
   return { type: "icon", icon: { ...segment.icon, key } };
@@ -135,10 +137,11 @@ function applyCorrection(
   entry: SkillCorrection,
   hero: HeroName,
   pool: readonly NormalizedHeroSkillCard[],
+  transfer: TransferEntry | undefined,
 ): NormalizedHeroSkillCard {
   assertCardMeta(card, hero, entry.page, entry.name, entry.level);
   const signature = (line: readonly Segment[]) => lineSignature(line).replace(/\s+/g, "");
-  const statuses = entry.annotations?.annotation_status_effects ?? [];
+  const statuses = entry.annotations?.annotation_status_effects ?? transfer?.onUse ?? [];
   const printedText = (template: string) => fillStatusPrint(template, statuses, card.id);
   if (
     JSON.stringify(card.effect_lines.map(signature)) !==
@@ -155,15 +158,13 @@ function applyCorrection(
     segments.map((segment) =>
       typeof segment === "string" ? { type: "text", text: printedText(segment) } : icon(segment),
     );
+  const effectLines =
+    entry.effects?.map((effect) =>
+      typeof effect === "number" ? card.effect_lines[effect]! : line(effect),
+    ) ?? card.effect_lines;
   return parseAnnotatedHeroSkillCard({
     ...card,
-    ...(entry.effects
-      ? {
-          effect_lines: entry.effects.map((effect) =>
-            typeof effect === "number" ? card.effect_lines[effect]! : line(effect),
-          ),
-        }
-      : {}),
+    effect_lines: effectLines,
     ...(entry.stats === undefined
       ? {}
       : { stats_line: entry.stats === null ? null : line(entry.stats) }),
@@ -171,6 +172,20 @@ function applyCorrection(
       ? { unlabeled_numbers: correctNumbers(card.unlabeled_numbers, entry.numbers, icon) }
       : {}),
     ...entry.annotations,
+    ...(transfer
+      ? {
+          annotation_bleed_blight_transfer: {
+            lineIndex: 1,
+            signature: signature(effectLines[1] ?? []),
+            source: "print_front",
+          },
+          annotation_effect_line_receipts: [2, 4].map((lineIndex) => ({
+            lineIndex,
+            signature: lineSignature(effectLines[lineIndex] ?? []),
+            source: "print_front",
+          })),
+        }
+      : {}),
   });
 }
 
@@ -183,6 +198,11 @@ export function defineHeroModule(config: {
 }): HeroAnnotationModule {
   const { id, hero, entries, fixes } = config;
   const byId = new Map(fixes?.map((entry) => [entry.id, entry]));
+  const transfers = new Map(
+    (entries.special ?? [])
+      .filter((entry) => entry.kind === "transfer")
+      .map((entry) => [entry.id, entry]),
+  );
   if (byId.size !== (fixes?.length ?? 0)) throw new Error(`${id} 技能修正 ID 重复（R-048）`);
   return {
     id,
@@ -195,7 +215,7 @@ export function defineHeroModule(config: {
       }
       return cards.map((card) => {
         const entry = byId.get(card.id);
-        return entry ? applyCorrection(card, entry, hero, cards) : card;
+        return entry ? applyCorrection(card, entry, hero, cards, transfers.get(card.id)) : card;
       });
     },
   };

@@ -14,7 +14,7 @@
 ## 属性卡
 
 1. **未登记图样的按位置审核入口已接入。** 在核准属性行的末尾填写可选 `attributeIcons`，例如 `[{ index: 5, key: "life" }]`。`index` 是该 PDF 面 `icons` 数组从 0 开始的位置，含装饰项的位置，核准时只能选实际属性图标。构建仍要核对印刷数字、移动栏和已有词典裁定。此处示例取自 Crusader I 的位置，现有图样已在词典中。 [属性校验入口](../../packages/data/src/core/heroes/hero-attribute-print.build.ts)
-2. **已有逐卡批准的抗性与免疫凭据已按卡面位置整理。** 下表保留历史复核范围，仍待处理的是免疫栏标题装饰的识别条件。各卡的完整抗性与免疫见全量复核表。
+2. **已有逐卡批准的抗性与免疫凭据已按卡面位置整理。** 下表保留历史复核范围。免疫栏标题装饰已按位置和形状识别。各卡的完整抗性与免疫见全量复核表。
 
 | 印刷来源                                             | 卡面和需复核的位置                                                                                                                                                                                                                                                                |
 | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -22,7 +22,7 @@
 | Corebox Hero STAT FRONT                              | 第 3 页 Hellion I、第 4 页 Hellion III、第 8 页 Highwayman III、第 9 页 Vestal I 的左栏流血；第 6 页 Bounty Hunter III、第 11 页 Jester I、第 19 页 Occultist I 的左栏减益；第 14 页 Plague Doctor III 的右栏腐蚀；第 18 页 Grave Robber III、第 20 页 Occultist III 的左栏腐蚀。 |
 | The Darkest Heroes Hero STAT FRONT                   | 第 28 页 Leper I 左栏。原精确校验属于早期配置，运行规则采用 R-215 已更正的减益抗性。第 31 页 Antiquarian III 右栏位移免疫已批准，来源凭据仍记录在旧审批表。                                                                                                                       |
 | Weald Hero STAT FRONT                                | 第 1 页 Houndmaster I、第 3 页 Shieldbreaker I 的左栏眩晕抗性。                                                                                                                                                                                                                   |
-| Cove／The Darkest Heroes／Weald／Musketeer Hero STAT | 免疫栏标题装饰的排除条件仍引用精确图样。按完整栏位定位装饰，核对它与实际免疫图标的区别。R-104 至 R-107 已记录该装饰的处理。                                                                                                                                                       |
+| Cove／The Darkest Heroes／Weald／Musketeer Hero STAT | 免疫栏标题分隔线按左右栏中线和纵向形状识别。R-104 至 R-107 已记录该装饰的处理。                                                                                                                                                                                                   |
 
 属性表中的历史印刷凭据和当前核准值分别保留。例如 Leper I 采用 R-215 的减益，Antiquarian III 的当前抗性采用 R-215。 [核心高等级防御表](../../packages/data/src/core/heroes/hero-higher-defence.ts) · [核心 I 级防御表](../../packages/data/src/core/heroes/hero-stat.ts) · [R-215](../rulings.md#r-215)
 
@@ -39,7 +39,7 @@
 | Houndmaster   | Hound’s Harry 340–342、Target Whistle II–III 344–345                      | Hound’s Harry 的 `stats` 伤害。Target Whistle 第 0 行目标效果标记。                                                      |
 
 2. **共享图样来源已迁移。** [共享来源表](../../packages/data/src/core/heroes/annotations/print-sources.ts)中的 16 条记录按源卡、段位和语义核对。
-3. **限定减益与特殊技能。**
+3. **限定减益与特殊技能已整理。** Rallying Flare、Skeet Shot 和 Suffer 的派生字段从核准规则或已核对的行段生成。Abomination 的双面印刷核对沿用已有结构化规则。
 
 | 印刷来源                                     | 卡面和需复核的位置                                                                                                                | 已有依据                                                                                                                    |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |

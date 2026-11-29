@@ -134,3 +134,22 @@ export function assertPrintedHeroResistance(
   }
   throw new Error(`${face.file} p${face.page} 条件防御图标漂移（R-048）`);
 }
+
+/** R-104 至 R-107：标题中线的窄竖条只分隔抗性栏与免疫栏。 */
+export function heroDefenceSeparator(face: RawCard["faces"]["front"]) {
+  const labels = face.spans.filter(({ t }) => t === "Resistances        Immunities");
+  if (labels.length !== 1) return undefined;
+  const [left, top, right, bottom] = labels[0]!.bbox;
+  const [separator, duplicate] = face.icons.filter(({ bbox }) => {
+    const [x0, y0, x1, y1] = bbox;
+    const width = x1 - x0;
+    return (
+      width > 0 &&
+      width <= (right - left) * 0.05 &&
+      Math.abs((x0 + x1 - left - right) / 2) <= width &&
+      y0 <= top &&
+      y1 >= bottom
+    );
+  });
+  return duplicate ? undefined : separator;
+}

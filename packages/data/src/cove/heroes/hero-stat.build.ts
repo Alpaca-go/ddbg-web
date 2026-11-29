@@ -1,9 +1,9 @@
 import {
   assertPrintedHeroAttributes,
+  heroDefenceSeparator,
   reviewedHeroAttributeLookup,
   type HeroAttributeApprovalRow,
 } from "../../core/heroes/hero-attribute-print.build";
-import { printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import type { RawFile } from "../../shared/extract/raw";
 import { levelSchema } from "../../shared/extract/common";
@@ -24,10 +24,6 @@ const STAT_BACK =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_100x180_Hero_STAT_BACK.pdf";
 
 /** TDH 免疫栏标题装饰；不入词典，不参与 STAT 核实（R-048 / Q-105）。 */
-const STAT_IMMUNITIES_HEADER_ICON = printSourceIcon(
-  "extension/cove/raw/hero_stat.json:hero_stat:cove:man-at-arms:p001:front:7",
-);
-
 const coveAttributesSchema = z.strictObject({
   rawId: z.string().regex(/^hero_stat:cove:(flagellant|man-at-arms):p00[12]$/),
   face: z.enum(["front", "back"]),
@@ -116,11 +112,12 @@ export function buildCoveHeroStats(
       lookup,
       reasons,
     );
+    const separator = heroDefenceSeparator(face);
     const icons = face.icons
       .filter((placement) => !placement.decor)
       .map((placement) => {
         const icon = lookup.resolve(placement.iconId);
-        if (placement.iconId !== STAT_IMMUNITIES_HEADER_ICON) noteIcon(icon, reasons);
+        if (placement !== separator) noteIcon(icon, reasons);
         return { ...icon, bbox: placement.bbox };
       });
     const higherDefence = buildHigherHeroDefence(
