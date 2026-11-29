@@ -1,3 +1,4 @@
+import type { ControlEntry } from "./types";
 import type { BuffGuardEntry, HealSupportEntry, DirectAttackEntry } from "./types";
 import { printIcon } from "../../../shared/print-icons";
 import type {
@@ -745,18 +746,45 @@ const buffGuardEntries: readonly BuffGuardEntry[] = [
   },
 ];
 
+const controlEntries: readonly ControlEntry[] = [
+  {
+    id: "hero_skill:warrens:h14:p283",
+    name: "Revenge",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 1,
+    monsterTargets: 1,
+    hit: { threshold: 10 },
+    critical: { threshold: 1 },
+  },
+  {
+    id: "hero_skill:warrens:h14:p284",
+    name: "Revenge",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 1,
+    monsterTargets: 1,
+    hit: { threshold: 11 },
+    critical: { threshold: 1 },
+  },
+  {
+    id: "hero_skill:warrens:h14:p285",
+    name: "Revenge",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 1,
+    monsterTargets: 1,
+    hit: { threshold: 12 },
+    critical: { threshold: 1 },
+  },
+];
+
 const entries: HeroAnnotationEntries = {
+  control: controlEntries,
   buffGuard: buffGuardEntries,
   healSupport: healSupportEntries,
   directAttack: directAttackEntries,
   status: statusEntries,
   shuffle: shuffleEntries,
   ignores: ignoresEntries,
-  targetCount: [
-    { id: "hero_skill:warrens:h14:p283", hero: 0, monster: 1, heroOrMonster: 0 },
-    { id: "hero_skill:warrens:h14:p284", hero: 0, monster: 1, heroOrMonster: 0 },
-    { id: "hero_skill:warrens:h14:p285", hero: 0, monster: 1, heroOrMonster: 0 },
-  ],
+  targetCount: [],
 };
 
 export const h14 = defineHeroModule({

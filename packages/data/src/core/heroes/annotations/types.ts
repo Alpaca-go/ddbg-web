@@ -1,4 +1,4 @@
-import type { BuffGuard, DirectAttack, HealSupport } from "../../../shared/effects";
+import type { BuffGuard, ControlSkill, DirectAttack, HealSupport } from "../../../shared/effects";
 import type { HERO_PRINT_SOURCES } from "./print-sources";
 import type { HeroName } from "../hero-registry";
 import type { NormalizedHeroSkillCard } from "../../../shared/schema";
@@ -63,12 +63,21 @@ export type BuffGuardEntry = Omit<
 };
 
 export type DirectAttackFace = Pick<DirectAttackEntry, "stances" | "range" | "monsterTargets">;
+export type ControlEntry = Omit<
+  ControlSkill,
+  "onHit" | "onUse" | "selfShuffle" | "targetShuffleChoice"
+> & {
+  readonly id: string;
+  readonly name: string;
+  readonly choiceDistance?: number;
+};
 
 /** 一个英雄的全部逐卡注解数据。只写该英雄实际有的表，没有就不写。 */
 export type HeroAnnotationEntries = {
   readonly directAttack?: readonly DirectAttackEntry[];
   readonly healSupport?: readonly HealSupportEntry[];
   readonly buffGuard?: readonly BuffGuardEntry[];
+  readonly control?: readonly ControlEntry[];
 
   readonly status?: readonly StatusEffectEntry[];
   readonly range?: readonly RangeEntry[];

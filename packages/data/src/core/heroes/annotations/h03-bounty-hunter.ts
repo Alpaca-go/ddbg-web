@@ -1,3 +1,4 @@
+import type { ControlEntry } from "./types";
 import type {
   DirectAttackEntry,
   DirectAttackFace,
@@ -621,7 +622,68 @@ const directAttackEntries: readonly DirectAttackEntry[] = [
   },
 ];
 
+const controlEntries: readonly ControlEntry[] = [
+  {
+    id: "hero_skill:core:h03:p046",
+    name: "Mark for Death",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 2,
+    rangeMinimum: 0,
+    monsterTargets: 1,
+    hit: { threshold: 10 },
+  },
+  {
+    id: "hero_skill:core:h03:p047",
+    name: "Mark for Death",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 2,
+    rangeMinimum: 0,
+    monsterTargets: 1,
+    hit: { threshold: 11 },
+  },
+  {
+    id: "hero_skill:core:h03:p048",
+    name: "Mark for Death",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 2,
+    rangeMinimum: 0,
+    monsterTargets: 1,
+    hit: { threshold: 12 },
+  },
+  {
+    id: "hero_skill:core:h03:p055",
+    name: "Flashbang",
+    stances: ["support", "ranged", "defensive"],
+    range: 2,
+    rangeMinimum: 1,
+    monsterTargets: 1,
+    hit: { threshold: 10 },
+    choiceDistance: 1,
+  },
+  {
+    id: "hero_skill:core:h03:p056",
+    name: "Flashbang",
+    stances: ["support", "ranged", "defensive"],
+    range: 2,
+    rangeMinimum: 1,
+    monsterTargets: 1,
+    hit: { threshold: 11 },
+    choiceDistance: 2,
+  },
+  {
+    id: "hero_skill:core:h03:p057",
+    name: "Flashbang",
+    stances: ["support", "ranged", "defensive"],
+    range: 2,
+    rangeMinimum: 1,
+    monsterTargets: 1,
+    hit: { threshold: 12 },
+    choiceDistance: 3,
+  },
+];
+
 const entries: HeroAnnotationEntries = {
+  control: controlEntries,
   directAttack: directAttackEntries,
   higher: coreHigherRows,
   status: statusEntries,
@@ -630,15 +692,7 @@ const entries: HeroAnnotationEntries = {
   layout: layoutEntries,
   damage: damageEntries,
   shuffle: shuffleEntries,
-  targetCount: [
-    { id: "hero_skill:core:h03:p046", hero: 0, monster: 1, heroOrMonster: 0 },
-    { id: "hero_skill:core:h03:p047", hero: 0, monster: 1, heroOrMonster: 0 },
-    { id: "hero_skill:core:h03:p048", hero: 0, monster: 1, heroOrMonster: 0 },
-    { id: "hero_skill:core:h03:p055", hero: 0, monster: 1, heroOrMonster: 0 },
-    { id: "hero_skill:core:h03:p056", hero: 0, monster: 1, heroOrMonster: 0 },
-    { id: "hero_skill:core:h03:p057", hero: 0, monster: 1, heroOrMonster: 0 },
-  ],
-  effectKind: [],
+  targetCount: [],
 };
 
 export const h03 = defineHeroModule({

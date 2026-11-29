@@ -1,3 +1,4 @@
+import type { ControlEntry } from "./types";
 import type { BuffGuardEntry, HealSupportEntry, DirectAttackEntry } from "./types";
 import { printIcon } from "../../../shared/print-icons";
 import type { HeroAnnotationEntries, SkillCorrection } from "./types";
@@ -721,15 +722,42 @@ const buffGuardEntries: readonly BuffGuardEntry[] = [
   },
 ];
 
+const controlEntries: readonly ControlEntry[] = [
+  {
+    id: "hero_skill:weald:h17:p343",
+    name: "Target Whistle",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 2,
+    rangeMinimum: 0,
+    monsterTargets: 1,
+    hit: { threshold: 10 },
+  },
+  {
+    id: "hero_skill:weald:h17:p344",
+    name: "Target Whistle",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 2,
+    rangeMinimum: 0,
+    monsterTargets: 1,
+    hit: { threshold: 11 },
+  },
+  {
+    id: "hero_skill:weald:h17:p345",
+    name: "Target Whistle",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 2,
+    rangeMinimum: 0,
+    monsterTargets: 1,
+    hit: { threshold: 12 },
+  },
+];
+
 const entries: HeroAnnotationEntries = {
+  control: controlEntries,
   buffGuard: buffGuardEntries,
   healSupport: healSupportEntries,
   directAttack: directAttackEntries,
-  targetCount: [
-    { id: "hero_skill:weald:h17:p343", hero: 0, monster: 1, heroOrMonster: 0 },
-    { id: "hero_skill:weald:h17:p344", hero: 0, monster: 1, heroOrMonster: 0 },
-    { id: "hero_skill:weald:h17:p345", hero: 0, monster: 1, heroOrMonster: 0 },
-  ],
+  targetCount: [],
 };
 
 export const h17 = defineHeroModule({

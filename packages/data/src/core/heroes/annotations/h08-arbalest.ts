@@ -1,3 +1,4 @@
+import type { ControlEntry } from "./types";
 import type { HealSupportEntry, DirectAttackEntry } from "./types";
 import type {
   CoreHigherSkillRow,
@@ -632,7 +633,38 @@ const healSupportEntries: readonly HealSupportEntry[] = [
   },
 ];
 
+const controlEntries: readonly ControlEntry[] = [
+  {
+    id: "hero_skill:core:h08:p154",
+    name: "Sniper’s Mark",
+    stances: ["support", "ranged"],
+    range: 2,
+    rangeMinimum: 1,
+    monsterTargets: 1,
+    hit: { threshold: 10 },
+  },
+  {
+    id: "hero_skill:core:h08:p155",
+    name: "Sniper’s Mark",
+    stances: ["support", "ranged"],
+    range: 2,
+    rangeMinimum: 1,
+    monsterTargets: 1,
+    hit: { threshold: 11 },
+  },
+  {
+    id: "hero_skill:core:h08:p156",
+    name: "Sniper’s Mark",
+    stances: ["support", "ranged"],
+    range: 2,
+    rangeMinimum: 1,
+    monsterTargets: 1,
+    hit: { threshold: 12 },
+  },
+];
+
 const entries: HeroAnnotationEntries = {
+  control: controlEntries,
   healSupport: healSupportEntries,
   directAttack: directAttackEntries,
   higher: coreHigherRows,
@@ -641,11 +673,7 @@ const entries: HeroAnnotationEntries = {
   rallyingFlare: rallyingFlareEntries,
   damage: damageEntries,
   shuffle: shuffleEntries,
-  targetCount: [
-    { id: "hero_skill:core:h08:p154", hero: 0, monster: 1, heroOrMonster: 0 },
-    { id: "hero_skill:core:h08:p155", hero: 0, monster: 1, heroOrMonster: 0 },
-    { id: "hero_skill:core:h08:p156", hero: 0, monster: 1, heroOrMonster: 0 },
-  ],
+  targetCount: [],
 };
 
 export const h08 = defineHeroModule({

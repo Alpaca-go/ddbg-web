@@ -1,3 +1,4 @@
+import type { ControlEntry } from "./types";
 import type { BuffGuardEntry, HealSupportEntry, DirectAttackEntry } from "./types";
 import { printIcon } from "../../../shared/print-icons";
 import type { HeroAnnotationEntries, ShuffleEntry, SkillCorrection } from "./types";
@@ -718,16 +719,43 @@ const buffGuardEntries: readonly BuffGuardEntry[] = [
   },
 ];
 
+const controlEntries: readonly ControlEntry[] = [
+  {
+    id: "hero_skill:cove:h12:p238",
+    name: "Bellow",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 1,
+    monsterTargets: 4,
+    hit: { threshold: 9 },
+    critical: { threshold: 0 },
+  },
+  {
+    id: "hero_skill:cove:h12:p239",
+    name: "Bellow",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 1,
+    monsterTargets: 4,
+    hit: { threshold: 10 },
+    critical: { threshold: 0 },
+  },
+  {
+    id: "hero_skill:cove:h12:p240",
+    name: "Bellow",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 1,
+    monsterTargets: 4,
+    hit: { threshold: 11 },
+    critical: { threshold: 1 },
+  },
+];
+
 const entries: HeroAnnotationEntries = {
+  control: controlEntries,
   buffGuard: buffGuardEntries,
   healSupport: healSupportEntries,
   directAttack: directAttackEntries,
   shuffle: shuffleEntries,
-  targetCount: [
-    { id: "hero_skill:cove:h12:p238", hero: 0, monster: 4, heroOrMonster: 0 },
-    { id: "hero_skill:cove:h12:p239", hero: 0, monster: 4, heroOrMonster: 0 },
-    { id: "hero_skill:cove:h12:p240", hero: 0, monster: 4, heroOrMonster: 0 },
-  ],
+  targetCount: [],
 };
 
 export const h12 = defineHeroModule({

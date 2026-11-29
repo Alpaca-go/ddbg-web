@@ -73,17 +73,24 @@ it("效果词条迁移前的存档按当前规则恢复，其他快照字段仍�
     catalog: {
       ...coreQuestSources.catalog,
       skills: coreQuestSources.catalog.skills.map((card) => {
-        if (!card.rules?.directAttack && !card.rules?.healSupport && !card.rules?.buffGuard)
+        if (
+          !card.rules?.directAttack &&
+          !card.rules?.healSupport &&
+          !card.rules?.buffGuard &&
+          !card.rules?.control
+        )
           return card;
         const {
           directAttack: _attack,
           healSupport: _heal,
           buffGuard: _guard,
+          control: _control,
           ...rules
         } = card.rules!;
         void _attack;
         void _heal;
         void _guard;
+        void _control;
         return { ...card, rules };
       }),
     },
@@ -235,6 +242,7 @@ it.each([
   ["Holy Lance", "hero_skill:core:h01:p016", "hero-0"],
   ["Breakthrough", "hero_skill:core:h02:p034", "hero-1"],
   ["Finale", "hero_skill:core:h06:p112", "hero-0"],
+  ["Solo", "hero_skill:core:h06:p115", "hero-0"],
   ["Point Blank Shot", "hero_skill:core:h04:p070", "hero-2"],
 ] as const)(
   "%s 旧存档可从自身位移待续接处严格重放并使用原骰",
@@ -244,9 +252,11 @@ it.each([
       catalog: {
         ...coreQuestSources.catalog,
         skills: coreQuestSources.catalog.skills.map((card) => {
-          if (card.name !== skillName || !card.rules?.directAttack) return card;
-          const { directAttack: _attack, ...rules } = card.rules;
+          if (card.name !== skillName || (!card.rules?.directAttack && !card.rules?.control))
+            return card;
+          const { directAttack: _attack, control: _control, ...rules } = card.rules;
           void _attack;
+          void _control;
           return { ...card, rules };
         }),
       },
@@ -265,20 +275,22 @@ it.each([
             skillIds: [skillId, ...hero.skillIds.slice(1)],
           };
       }
-      if (skillName === "Finale" && index === 0) {
+      if (skillName === "Solo" && index === 2) return { ...hero, stance: "aggressive" as const };
+      if ((skillName === "Finale" || skillName === "Solo") && index === 0) {
         return {
           ...hero,
+          ...(skillName === "Solo" ? { stance: "ranged" as const } : {}),
           heroStatId: "hero_stat:core:h06:p011:front",
           skillIds: ["hero_skill:core:h06:p106", skillId, "hero_skill:core:h06:p121"],
         };
       }
       return hero;
     });
-    const questStart = { ...start, party };
+    const questStart = { ...start, seed: skillName === "Solo" ? 6 : start.seed, party };
     const begin = (sources: typeof coreQuestSources) =>
-      createCoreDungeonQuest(start.seed, start.questId, start.mode, party, sources);
+      createCoreDungeonQuest(questStart.seed, start.questId, start.mode, party, sources);
     const checkpoints: GameState[] = [];
-    const oldRun = naturalQuest(start.seed, start.questId, true, previousSources, 2, {
+    const oldRun = naturalQuest(questStart.seed, start.questId, true, previousSources, 2, {
       continueFrom: begin(previousSources),
       heroAction(game) {
         const turn = game.battle?.encounter?.turn;

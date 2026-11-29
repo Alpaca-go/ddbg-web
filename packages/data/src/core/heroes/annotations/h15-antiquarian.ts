@@ -1,3 +1,4 @@
+import type { ControlEntry } from "./types";
 import type { BuffGuardEntry, HealSupportEntry, DirectAttackEntry } from "./types";
 import { printIcon } from "../../../shared/print-icons";
 import type {
@@ -955,17 +956,41 @@ const buffGuardEntries: readonly BuffGuardEntry[] = [
   },
 ];
 
+const controlEntries: readonly ControlEntry[] = [
+  {
+    id: "hero_skill:warrens:h15:p304",
+    name: "Flashpowder",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 1,
+    monsterTargets: 2,
+    hit: { threshold: 10 },
+  },
+  {
+    id: "hero_skill:warrens:h15:p305",
+    name: "Flashpowder",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 1,
+    monsterTargets: 2,
+    hit: { threshold: 11 },
+  },
+  {
+    id: "hero_skill:warrens:h15:p306",
+    name: "Flashpowder",
+    stances: ["support", "ranged", "defensive", "aggressive"],
+    range: 1,
+    monsterTargets: 2,
+    hit: { threshold: 12 },
+  },
+];
+
 const entries: HeroAnnotationEntries = {
+  control: controlEntries,
   buffGuard: buffGuardEntries,
   healSupport: healSupportEntries,
   directAttack: directAttackEntries,
   status: statusEntries,
   shuffle: shuffleEntries,
-  targetCount: [
-    { id: "hero_skill:warrens:h15:p304", hero: 0, monster: 2, heroOrMonster: 0 },
-    { id: "hero_skill:warrens:h15:p305", hero: 0, monster: 2, heroOrMonster: 0 },
-    { id: "hero_skill:warrens:h15:p306", hero: 0, monster: 2, heroOrMonster: 0 },
-  ],
+  targetCount: [],
 };
 
 export const h15 = defineHeroModule({

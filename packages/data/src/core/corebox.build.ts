@@ -52,6 +52,7 @@ import { withHeroSkillRules, withVirtueRules } from "../shared/rules";
 import { applyDirectHeroAttacks } from "./heroes/hero-direct-attacks.build";
 import { applyHealSupport } from "./heroes/hero-heal-support.build";
 import { applyBuffGuard } from "./heroes/hero-buff-guard.build";
+import { applyHeroControl } from "./heroes/hero-control.build";
 import { buildRoomTileGeometry } from "./tiles/room-tile.build";
 import { assertHallOfAscensionEffectSource } from "./rooms/hall-of-ascension.build";
 import { assertPoolOfRebirthEffectSource } from "./rooms/pool-of-rebirth.build";
@@ -274,9 +275,13 @@ export function buildNormalizedCorebox(input: NormalizedCoreboxInput): Normalize
       );
       return canonicalHeroSkillFileSchema.parse({
         ...file,
-        cards: applyBuffGuard(
-          applyHealSupport(
-            applyDirectHeroAttacks(applyCompiledSupportTargetCounts(cards.map(withHeroSkillRules))),
+        cards: applyHeroControl(
+          applyBuffGuard(
+            applyHealSupport(
+              applyDirectHeroAttacks(
+                applyCompiledSupportTargetCounts(cards.map(withHeroSkillRules)),
+              ),
+            ),
           ),
         ),
       });

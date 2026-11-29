@@ -231,13 +231,18 @@ it("Maggot真实Stun免疫只取消眩晕，仍正常位移且不造伤害", () 
 
 it("未核实同行、不同距离、缺防御、非法射程均在方向待选前原子拒绝", () => {
   const { game, command } = setup();
+  const { control, ...legacyRules } = skill.rules!;
+  expect(control?.targetShuffleChoice).toBeDefined();
   for (const effect_lines of [
     skill.effect_lines.map((l) => [...l, { type: "text" as const, text: "extra" }]),
     skill.effect_lines.map((l) =>
       l.map((s) => (s.type === "text" ? { ...s, text: s.text.replace("Pull 1", "Pull 2") } : s)),
     ),
   ]) {
-    const bad = { ...game, battle: { ...game.battle!, skills: [{ ...skill, effect_lines }] } };
+    const bad = {
+      ...game,
+      battle: { ...game.battle!, skills: [{ ...skill, rules: legacyRules, effect_lines }] },
+    };
     expect(needsHeroSkillShuffleChoice(bad.battle.skills[0]!)).toBe(false);
     expect(applyCommand(bad, command).state).toBe(bad);
   }

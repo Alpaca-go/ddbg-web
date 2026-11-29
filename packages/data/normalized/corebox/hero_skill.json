@@ -12857,6 +12857,23 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "defensive",
+      "aggressive"
+     ],
+     "range": 0,
+     "monsterTargets": 2,
+     "hit": {
+      "threshold": 10
+     },
+     "onHit": [
+      {
+       "kind": "stun",
+       "duration": 1
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -13205,6 +13222,23 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "defensive",
+      "aggressive"
+     ],
+     "range": 0,
+     "monsterTargets": 2,
+     "hit": {
+      "threshold": 11
+     },
+     "onHit": [
+      {
+       "kind": "stun",
+       "duration": 1
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -13553,6 +13587,23 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "defensive",
+      "aggressive"
+     ],
+     "range": 0,
+     "monsterTargets": 2,
+     "hit": {
+      "threshold": 12
+     },
+     "onHit": [
+      {
+       "kind": "stun",
+       "duration": 1
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -22178,6 +22229,36 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 2,
+     "rangeMinimum": 0,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 10
+     },
+     "onHit": [
+      {
+       "kind": "mark",
+       "duration": 3
+      },
+      {
+       "kind": "debuff",
+       "duration": 2
+      }
+     ],
+     "onUse": [
+      {
+       "kind": "buff",
+       "duration": 2
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -22661,6 +22742,36 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 2,
+     "rangeMinimum": 0,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 11
+     },
+     "onHit": [
+      {
+       "kind": "mark",
+       "duration": 3
+      },
+      {
+       "kind": "debuff",
+       "duration": 2
+      }
+     ],
+     "onUse": [
+      {
+       "kind": "buff",
+       "duration": 3
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -23144,6 +23255,36 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 2,
+     "rangeMinimum": 0,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 12
+     },
+     "onHit": [
+      {
+       "kind": "mark",
+       "duration": 3
+      },
+      {
+       "kind": "debuff",
+       "duration": 3
+      }
+     ],
+     "onUse": [
+      {
+       "kind": "buff",
+       "duration": 3
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -26608,6 +26749,29 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged",
+      "defensive"
+     ],
+     "range": 2,
+     "rangeMinimum": 1,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 10
+     },
+     "onHit": [
+      {
+       "kind": "stun",
+       "duration": 1
+      }
+     ],
+     "targetShuffleChoice": {
+      "distance": 1,
+      "requiredForStatus": true
+     }
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -27008,6 +27172,29 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged",
+      "defensive"
+     ],
+     "range": 2,
+     "rangeMinimum": 1,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 11
+     },
+     "onHit": [
+      {
+       "kind": "stun",
+       "duration": 1
+      }
+     ],
+     "targetShuffleChoice": {
+      "distance": 2,
+      "requiredForStatus": true
+     }
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -27408,6 +27595,29 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged",
+      "defensive"
+     ],
+     "range": 2,
+     "rangeMinimum": 1,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 12
+     },
+     "onHit": [
+      {
+       "kind": "stun",
+       "duration": 1
+      }
+     ],
+     "targetShuffleChoice": {
+      "distance": 3,
+      "requiredForStatus": true
+     }
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -56895,6 +57105,33 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged"
+     ],
+     "range": 2,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 12
+     },
+     "onHit": [
+      {
+       "kind": "stun",
+       "duration": 1
+      }
+     ],
+     "onUse": [
+      {
+       "kind": "buff",
+       "duration": 2
+      }
+     ],
+     "selfShuffle": {
+      "direction": "pull",
+      "distance": 2
+     }
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -57354,6 +57591,33 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged"
+     ],
+     "range": 2,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 14
+     },
+     "onHit": [
+      {
+       "kind": "stun",
+       "duration": 1
+      }
+     ],
+     "onUse": [
+      {
+       "kind": "buff",
+       "duration": 2
+      }
+     ],
+     "selfShuffle": {
+      "direction": "pull",
+      "distance": 2
+     }
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -57813,6 +58077,33 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged"
+     ],
+     "range": 2,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 15
+     },
+     "onHit": [
+      {
+       "kind": "stun",
+       "duration": 2
+      }
+     ],
+     "onUse": [
+      {
+       "kind": "buff",
+       "duration": 3
+      }
+     ],
+     "selfShuffle": {
+      "direction": "pull",
+      "distance": 2
+     }
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -66039,6 +66330,24 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged"
+     ],
+     "range": 2,
+     "rangeMinimum": 1,
+     "monsterTargets": 2,
+     "hit": {
+      "threshold": 9
+     },
+     "onHit": [
+      {
+       "kind": "stun",
+       "duration": 1
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -66392,6 +66701,24 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged"
+     ],
+     "range": 2,
+     "rangeMinimum": 1,
+     "monsterTargets": 2,
+     "hit": {
+      "threshold": 11
+     },
+     "onHit": [
+      {
+       "kind": "stun",
+       "duration": 1
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -66745,6 +67072,24 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged"
+     ],
+     "range": 2,
+     "rangeMinimum": 1,
+     "monsterTargets": 2,
+     "hit": {
+      "threshold": 14
+     },
+     "onHit": [
+      {
+       "kind": "stun",
+       "duration": 1
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -71962,6 +72307,27 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged",
+      "defensive"
+     ],
+     "range": 1,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 9
+     },
+     "onHit": [
+      {
+       "kind": "stun",
+       "duration": 1
+      }
+     ],
+     "targetShuffleChoice": {
+      "distance": 2
+     }
+    },
     "statuses": [
      {
       "lineIndex": 1,
@@ -72338,6 +72704,28 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged",
+      "defensive"
+     ],
+     "range": 2,
+     "rangeMinimum": 1,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 10
+     },
+     "onHit": [
+      {
+       "kind": "stun",
+       "duration": 1
+      }
+     ],
+     "targetShuffleChoice": {
+      "distance": 2
+     }
+    },
     "statuses": [
      {
       "lineIndex": 1,
@@ -72719,6 +73107,28 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged",
+      "defensive"
+     ],
+     "range": 2,
+     "rangeMinimum": 1,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 12
+     },
+     "onHit": [
+      {
+       "kind": "stun",
+       "duration": 1
+      }
+     ],
+     "targetShuffleChoice": {
+      "distance": 2
+     }
+    },
     "statuses": [
      {
       "lineIndex": 1,
@@ -76131,6 +76541,24 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged"
+     ],
+     "range": 2,
+     "rangeMinimum": 1,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 10
+     },
+     "onHit": [
+      {
+       "kind": "mark",
+       "duration": 2
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -76473,6 +76901,24 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged"
+     ],
+     "range": 2,
+     "rangeMinimum": 1,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 11
+     },
+     "onHit": [
+      {
+       "kind": "mark",
+       "duration": 3
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -76815,6 +77261,24 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged"
+     ],
+     "range": 2,
+     "rangeMinimum": 1,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 12
+     },
+     "onHit": [
+      {
+       "kind": "mark",
+       "duration": 4
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -121648,6 +122112,32 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 1,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 10
+     },
+     "critical": {
+      "threshold": 1
+     },
+     "onHit": [
+      {
+       "kind": "mark",
+       "duration": 2
+      },
+      {
+       "kind": "debuff",
+       "duration": 1
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -122078,6 +122568,32 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 1,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 11
+     },
+     "critical": {
+      "threshold": 1
+     },
+     "onHit": [
+      {
+       "kind": "mark",
+       "duration": 2
+      },
+      {
+       "kind": "debuff",
+       "duration": 2
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -122497,6 +123013,32 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 1,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 12
+     },
+     "critical": {
+      "threshold": 1
+     },
+     "onHit": [
+      {
+       "kind": "mark",
+       "duration": 3
+      },
+      {
+       "kind": "debuff",
+       "duration": 3
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -132504,6 +133046,29 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 1,
+     "monsterTargets": 2,
+     "hit": {
+      "threshold": 10
+     },
+     "onHit": [
+      {
+       "kind": "stun",
+       "duration": 1
+      },
+      {
+       "kind": "debuff",
+       "duration": 1
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -132960,6 +133525,29 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 1,
+     "monsterTargets": 2,
+     "hit": {
+      "threshold": 11
+     },
+     "onHit": [
+      {
+       "kind": "stun",
+       "duration": 1
+      },
+      {
+       "kind": "debuff",
+       "duration": 2
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -133416,6 +134004,29 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 1,
+     "monsterTargets": 2,
+     "hit": {
+      "threshold": 12
+     },
+     "onHit": [
+      {
+       "kind": "stun",
+       "duration": 2
+      },
+      {
+       "kind": "debuff",
+       "duration": 2
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -142764,6 +143375,28 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 1,
+     "monsterTargets": 4,
+     "hit": {
+      "threshold": 9
+     },
+     "critical": {
+      "threshold": 0
+     },
+     "onHit": [
+      {
+       "kind": "debuff",
+       "duration": 1
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -143278,6 +143911,28 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 1,
+     "monsterTargets": 4,
+     "hit": {
+      "threshold": 10
+     },
+     "critical": {
+      "threshold": 0
+     },
+     "onHit": [
+      {
+       "kind": "debuff",
+       "duration": 2
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -143792,6 +144447,28 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 1,
+     "monsterTargets": 4,
+     "hit": {
+      "threshold": 11
+     },
+     "critical": {
+      "threshold": 1
+     },
+     "onHit": [
+      {
+       "kind": "debuff",
+       "duration": 3
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -181389,6 +182066,30 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 2,
+     "rangeMinimum": 0,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 10
+     },
+     "onHit": [
+      {
+       "kind": "mark",
+       "duration": 2
+      },
+      {
+       "kind": "debuff",
+       "duration": 1
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -181851,6 +182552,30 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 2,
+     "rangeMinimum": 0,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 11
+     },
+     "onHit": [
+      {
+       "kind": "mark",
+       "duration": 3
+      },
+      {
+       "kind": "debuff",
+       "duration": 2
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -182302,6 +183027,30 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged",
+      "defensive",
+      "aggressive"
+     ],
+     "range": 2,
+     "rangeMinimum": 0,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 12
+     },
+     "onHit": [
+      {
+       "kind": "mark",
+       "duration": 3
+      },
+      {
+       "kind": "debuff",
+       "duration": 3
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -191857,6 +192606,24 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged"
+     ],
+     "range": 2,
+     "rangeMinimum": 1,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 10
+     },
+     "onHit": [
+      {
+       "kind": "mark",
+       "duration": 2
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -192242,6 +193009,24 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged"
+     ],
+     "range": 2,
+     "rangeMinimum": 1,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 11
+     },
+     "onHit": [
+      {
+       "kind": "mark",
+       "duration": 3
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,
@@ -192627,6 +193412,24 @@
     }
    ],
    "rules": {
+    "control": {
+     "stances": [
+      "support",
+      "ranged"
+     ],
+     "range": 2,
+     "rangeMinimum": 1,
+     "monsterTargets": 1,
+     "hit": {
+      "threshold": 12
+     },
+     "onHit": [
+      {
+       "kind": "mark",
+       "duration": 4
+      }
+     ]
+    },
     "statuses": [
      {
       "lineIndex": 0,

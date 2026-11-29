@@ -1,3 +1,4 @@
+import type { ControlEntry } from "./types";
 import type {
   BuffGuardEntry,
   DirectAttackEntry,
@@ -465,18 +466,42 @@ const buffGuardEntries: readonly BuffGuardEntry[] = [
   },
 ];
 
+const controlEntries: readonly ControlEntry[] = [
+  {
+    id: "hero_skill:core:h02:p028",
+    name: "Barbaric YAWP!",
+    stances: ["defensive", "aggressive"],
+    range: 0,
+    monsterTargets: 2,
+    hit: { threshold: 10 },
+  },
+  {
+    id: "hero_skill:core:h02:p029",
+    name: "Barbaric YAWP!",
+    stances: ["defensive", "aggressive"],
+    range: 0,
+    monsterTargets: 2,
+    hit: { threshold: 11 },
+  },
+  {
+    id: "hero_skill:core:h02:p030",
+    name: "Barbaric YAWP!",
+    stances: ["defensive", "aggressive"],
+    range: 0,
+    monsterTargets: 2,
+    hit: { threshold: 12 },
+  },
+];
+
 const entries: HeroAnnotationEntries = {
+  control: controlEntries,
   buffGuard: buffGuardEntries,
   directAttack: directAttackEntries,
   status: statusEntries,
   range: rangeEntries,
   layout: layoutEntries,
   shuffle: shuffleEntries,
-  targetCount: [
-    { id: "hero_skill:core:h02:p028", hero: 0, monster: 2, heroOrMonster: 0 },
-    { id: "hero_skill:core:h02:p029", hero: 0, monster: 2, heroOrMonster: 0 },
-    { id: "hero_skill:core:h02:p030", hero: 0, monster: 2, heroOrMonster: 0 },
-  ],
+  targetCount: [],
 };
 
 export const h02 = defineHeroModule({

@@ -22,8 +22,12 @@ export function readVerifiedStatusEffects(
       readonly selfShuffle: SkillShuffle | null;
       readonly targetShuffle: SkillShuffle | null;
     } {
-  const direct = skill.rules?.directAttack;
+  const control = skill.rules?.control;
+  const direct = skill.rules?.directAttack ?? control;
   if (direct) {
+    const choice = control?.targetShuffleChoice;
+    if (choice?.requiredForStatus && shuffleChoice === undefined)
+      return { status: "refused", reason: "目标状态同行位移尚需选择Push或Pull" };
     const withoutUndefinedAmount = ({ kind, duration, amount }: (typeof direct.onHit)[number]) => ({
       kind,
       duration,
@@ -35,11 +39,12 @@ export function readVerifiedStatusEffects(
       target: direct.onHit.map(withoutUndefinedAmount),
       lineCount: Number(direct.onHit.length > 0 || (direct.onUse?.length ?? 0) > 0),
       selfLight: 0,
-      targetLight: direct.targetLight ?? 0,
+      targetLight: ("targetLight" in direct ? direct.targetLight : undefined) ?? 0,
       selfRemove: false,
       targetRemove: false,
       selfShuffle: null,
-      targetShuffle: null,
+      targetShuffle:
+        choice && shuffleChoice ? { direction: shuffleChoice, distance: choice.distance } : null,
     };
   }
   const heal = skill.rules?.healSupport;

@@ -285,6 +285,8 @@ it("D/R/S可用，A与距离0/2拒绝；缺注解、坏作用域/整行、未知
       b = bad.battle!;
     const changed = clean<Record<string, unknown>>(skill);
     const changedRules = { ...(changed.rules as Record<string, unknown>) };
+    if (["missing", "scope", "duration", "parent", "direction", "extra"].includes(field))
+      delete changedRules.control;
     if (field === "missing") delete changedRules.statuses;
     if (field === "scope" || field === "duration" || field === "parent")
       changedRules.statuses = [

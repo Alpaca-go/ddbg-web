@@ -1,3 +1,4 @@
+import type { ControlEntry } from "./types";
 import type { HealSupportEntry, DirectAttackEntry } from "./types";
 import { printIcon } from "../../../shared/print-icons";
 import type {
@@ -886,7 +887,38 @@ const healSupportEntries: readonly HealSupportEntry[] = [
   },
 ];
 
+const controlEntries: readonly ControlEntry[] = [
+  {
+    id: "hero_skill:musketeer:h18:p364",
+    name: "Call the Shot",
+    stances: ["support", "ranged"],
+    range: 2,
+    rangeMinimum: 1,
+    monsterTargets: 1,
+    hit: { threshold: 10 },
+  },
+  {
+    id: "hero_skill:musketeer:h18:p365",
+    name: "Call the Shot",
+    stances: ["support", "ranged"],
+    range: 2,
+    rangeMinimum: 1,
+    monsterTargets: 1,
+    hit: { threshold: 11 },
+  },
+  {
+    id: "hero_skill:musketeer:h18:p366",
+    name: "Call the Shot",
+    stances: ["support", "ranged"],
+    range: 2,
+    rangeMinimum: 1,
+    monsterTargets: 1,
+    hit: { threshold: 12 },
+  },
+];
+
 const entries: HeroAnnotationEntries = {
+  control: controlEntries,
   healSupport: healSupportEntries,
   directAttack: directAttackEntries,
   status: statusEntries,
@@ -894,11 +926,7 @@ const entries: HeroAnnotationEntries = {
   rallyingFlare: rallyingFlareEntries,
   damage: damageEntries,
   shuffle: shuffleEntries,
-  targetCount: [
-    { id: "hero_skill:musketeer:h18:p364", hero: 0, monster: 1, heroOrMonster: 0 },
-    { id: "hero_skill:musketeer:h18:p365", hero: 0, monster: 1, heroOrMonster: 0 },
-    { id: "hero_skill:musketeer:h18:p366", hero: 0, monster: 1, heroOrMonster: 0 },
-  ],
+  targetCount: [],
 };
 
 export const h18 = defineHeroModule({

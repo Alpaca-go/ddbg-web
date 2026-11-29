@@ -105,11 +105,16 @@ export const TARGET_STRESS = entriesOf("targetStress");
 export const REMOVAL_ENTRIES = entriesOf("removal");
 
 const directAttacks = entriesOf("directAttack");
+const controls = entriesOf("control");
 const healSupports = entriesOf("healSupport");
 const supportEntries = [...healSupports, ...entriesOf("buffGuard")];
 const compiledSupports = new Map(supportEntries.map((entry) => [entry.id, entry]));
-const compiledIds = new Set([...directAttacks.map(({ id }) => id), ...compiledSupports.keys()]);
-if (compiledIds.size !== directAttacks.length + supportEntries.length)
+const compiledIds = new Set([
+  ...directAttacks.map(({ id }) => id),
+  ...controls.map(({ id }) => id),
+  ...compiledSupports.keys(),
+]);
+if (compiledIds.size !== directAttacks.length + supportEntries.length + controls.length)
   throw new Error("同一张技能卡只能登记一条迁移规则（R-048）");
 const reviewedTargets = entriesOf("targetCount");
 const reviewedEffects = entriesOf("effectKind");
@@ -120,7 +125,7 @@ for (const { id } of [...reviewedTargets, ...reviewedEffects]) {
 /** 已迁移直攻的旧规则字段由核准条目生成，继续走原印刷校验。 */
 export const TARGET_COUNT_ENTRIES = [
   ...reviewedTargets,
-  ...directAttacks.map(({ id, monsterTargets }) => ({
+  ...[...directAttacks, ...controls].map(({ id, monsterTargets }) => ({
     id,
     hero: 0,
     monster: monsterTargets,

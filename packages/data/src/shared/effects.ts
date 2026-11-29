@@ -188,3 +188,25 @@ export const buffGuardSchema = z
   });
 
 export type BuffGuard = Readonly<z.infer<typeof buffGuardSchema>>;
+
+export const controlSchema = z
+  .strictObject({
+    stances: buffGuardSchema.shape.stances,
+    range: z.int().nonnegative(),
+    rangeMinimum: buffGuardSchema.shape.rangeMinimum,
+    monsterTargets: z.int().positive(),
+    hit: z.strictObject({ threshold: z.int().nonnegative() }),
+    critical: buffGuardSchema.shape.critical,
+    onHit: z.array(statusEffectSchema).min(1),
+    onUse: buffGuardSchema.shape.onUse,
+    selfShuffle: attackShuffleSchema.optional(),
+    targetShuffleChoice: z
+      .strictObject({ distance: z.int().positive(), requiredForStatus: z.literal(true).optional() })
+      .optional(),
+  })
+  .refine(({ range, rangeMinimum }) => rangeMinimum === undefined || rangeMinimum <= range, {
+    path: ["rangeMinimum"],
+    message: "最小射程不能超过最大射程",
+  });
+
+export type ControlSkill = Readonly<z.infer<typeof controlSchema>>;

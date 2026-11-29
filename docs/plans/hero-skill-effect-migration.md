@@ -161,6 +161,8 @@
 
 ## 7 组 无直接伤害的控制与减益（36 张）
 
+36 张均已录入 `entries.control`。Flashbang、Disorienting Blast 在掷骰前保留 Push／Pull 待选，Solo 保留自身 Pull 续接。无新增待裁定项。
+
 | 技能               | I                               | II                              | III                             |
 | ------------------ | ------------------------------- | ------------------------------- | ------------------------------- |
 | Barbaric YAWP!     | `hero_skill:core:h02:p028`      | `hero_skill:core:h02:p029`      | `hero_skill:core:h02:p030`      |

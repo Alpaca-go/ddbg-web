@@ -172,6 +172,8 @@ it("Caltrops公开命令基础/暴击伤害和Bleed计时分开；Debuff不误�
 });
 it("射程/缺目标防御/不完整状态行非法时整次原子拒绝，不先施加Buff或消费RNG", () => {
   const { game, command } = setup(mark);
+  const { control, ...legacyRules } = mark.rules!;
+  expect(control).toBeDefined();
   for (const patch of [
     {
       entities: game.battle!.entities.map((e) => (e.id === "m" ? { ...e, areaId: "d" } : e)),
@@ -186,7 +188,7 @@ it("射程/缺目标防御/不完整状态行非法时整次原子拒绝，不�
         {
           ...mark,
           rules: {
-            ...mark.rules,
+            ...legacyRules,
             statuses: mark.rules!.statuses!.filter((e) => e.kind !== "debuff"),
           },
         },

@@ -1,3 +1,4 @@
+import type { ControlEntry } from "./types";
 import type {
   DirectAttackEntry,
   HealSupportEntry,
@@ -601,7 +602,35 @@ const buffGuardEntries: readonly BuffGuardEntry[] = [
   },
 ];
 
+const controlEntries: readonly ControlEntry[] = [
+  {
+    id: "hero_skill:core:h06:p115",
+    name: "Solo",
+    stances: ["support", "ranged"],
+    range: 2,
+    monsterTargets: 1,
+    hit: { threshold: 12 },
+  },
+  {
+    id: "hero_skill:core:h06:p116",
+    name: "Solo",
+    stances: ["support", "ranged"],
+    range: 2,
+    monsterTargets: 1,
+    hit: { threshold: 14 },
+  },
+  {
+    id: "hero_skill:core:h06:p117",
+    name: "Solo",
+    stances: ["support", "ranged"],
+    range: 2,
+    monsterTargets: 1,
+    hit: { threshold: 15 },
+  },
+];
+
 const entries: HeroAnnotationEntries = {
+  control: controlEntries,
   buffGuard: buffGuardEntries,
   healSupport: healSupportEntries,
   directAttack: directAttackEntries,
@@ -612,11 +641,7 @@ const entries: HeroAnnotationEntries = {
   targetStress: targetStressEntries,
   shuffle: shuffleEntries,
   ignores: ignoresEntries,
-  targetCount: [
-    { id: "hero_skill:core:h06:p115", hero: 0, monster: 1, heroOrMonster: 0 },
-    { id: "hero_skill:core:h06:p116", hero: 0, monster: 1, heroOrMonster: 0 },
-    { id: "hero_skill:core:h06:p117", hero: 0, monster: 1, heroOrMonster: 0 },
-  ],
+  targetCount: [],
 };
 
 export const h06 = defineHeroModule({

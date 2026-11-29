@@ -2,11 +2,13 @@ import { defenceTrinketReaction } from "../../shared/trinkets/trinket-reactions"
 import {
   CONDITIONAL_DAMAGE_SUFFIX,
   buffGuardSchema,
+  controlSchema,
   directAttackSchema,
   healSupportSchema,
 } from "../../../../data/src/shared/effects";
 import type {
   BuffGuard,
+  ControlSkill,
   ConditionalDamage,
   DirectAttack,
   HealSupport,
@@ -309,6 +311,7 @@ export type SkillRules = {
   readonly directAttack?: DirectAttack;
   readonly healSupport?: HealSupport;
   readonly buffGuard?: BuffGuard;
+  readonly control?: ControlSkill;
   readonly statuses?: readonly StatusAnnotation[];
   readonly damage?: DamageBonusAnnotation;
   readonly damageBonuses?: readonly DamageBonusAnnotation[];
@@ -789,7 +792,7 @@ function threshold(skill: HeroSkillCardView, label: "Crit" | "Acc"): number | nu
     const roll = label === "Crit" ? heal.critical : heal.hit;
     return roll?.threshold ?? null;
   }
-  const guard = skill.rules?.buffGuard;
+  const guard = skill.rules?.control ?? skill.rules?.buffGuard;
   if (guard) {
     const roll = label === "Crit" ? guard.critical : guard.hit;
     return roll?.threshold ?? null;
@@ -805,7 +808,7 @@ function threshold(skill: HeroSkillCardView, label: "Crit" | "Acc"): number | nu
 export function hasHeroSkillRoll(skill: HeroSkillCardView, label: "Crit" | "Acc"): boolean {
   const heal = skill.rules?.healSupport;
   if (heal) return (label === "Crit" ? heal.critical : heal.hit) !== undefined;
-  const guard = skill.rules?.buffGuard;
+  const guard = skill.rules?.control ?? skill.rules?.buffGuard;
   if (guard) return (label === "Crit" ? guard.critical : guard.hit) !== undefined;
   return (
     skill.rules?.directAttack !== undefined ||
@@ -822,7 +825,7 @@ function amountBesideLabel(skill: HeroSkillCardView, label: "Crit" | "Acc"): num
     const roll = label === "Crit" ? heal.critical : heal.hit;
     return roll?.heal ?? null;
   }
-  if (skill.rules?.buffGuard) return null;
+  if (skill.rules?.control || skill.rules?.buffGuard) return null;
   const found: number[] = [];
   for (const item of skill.unlabeled_numbers) {
     if (item.anchor.type !== "printed_label" || item.anchor.label !== label) continue;
@@ -1473,6 +1476,8 @@ function readShuffles(skill: HeroSkillCardView, choice: "push" | "pull" | undefi
       target: skill.rules.directAttack.targetShuffle ?? null,
       lineCount: 0,
     };
+  if (skill.rules?.control)
+    return { self: skill.rules.control.selfShuffle ?? null, target: null, lineCount: 0 };
   if (skill.rules?.buffGuard)
     return {
       self: skill.rules.buffGuard.selfShuffle ?? null,
@@ -1519,6 +1524,8 @@ export function needsHeroSkillShuffleChoice(
   face: "front" | "back" = "front",
 ): boolean {
   const selected = selectFace(skill, face);
+  if (selected.ok && selected.skill.rules?.control !== undefined)
+    return selected.skill.rules.control?.targetShuffleChoice !== undefined;
   if (
     !selected.ok ||
     selected.skill.rules?.directAttack !== undefined ||
@@ -1550,7 +1557,7 @@ export function needsHeroSkillShufflePushDistance(
   if (!selected.ok || selected.skill.rules?.directAttack !== undefined) return null;
   const rules = selected.skill.rules;
   if (rules?.buffGuard) return rules.buffGuard.selfShufflePushOptions ?? null;
-  if (rules?.healSupport) return null;
+  if (rules?.healSupport || rules?.control) return null;
   for (const line of selected.skill.effect_lines) {
     const selfLine = line.some(
       (s) => s.type === "icon" && s.icon.key === "self_effects" && NAMED.has(s.icon.naming),
@@ -1668,6 +1675,7 @@ type IgnoresProtection = {
  * 不读回合数，也不把这行理解成移除防护。
  */
 function readIgnoresProtection(skill: HeroSkillCardView): IgnoresProtection {
+  if (skill.rules?.control) return { targetLines: 0 };
   if (skill.rules?.directAttack)
     return { targetLines: Number(skill.rules.directAttack.ignoresProtection === true) };
   const ruleCount = (skill.rules?.ignores ?? []).filter(
@@ -1716,6 +1724,7 @@ type IgnoresGuard = {
 
 /** 只接受「Ignores + guard」整行（R-102）。 */
 function readIgnoresGuard(skill: HeroSkillCardView): IgnoresGuard {
+  if (skill.rules?.control) return { targetLines: 0 };
   if (skill.rules?.directAttack)
     return { targetLines: Number(skill.rules.directAttack.ignoresGuard === true) };
   const ruleCount = (skill.rules?.ignores ?? []).filter((rule) => rule.kind === "guard").length;
@@ -1906,7 +1915,7 @@ function selectFace(
     if (skill.rules.directAttack.requiredForm)
       return { ok: false, reason: "憎恶技能身份、效果或背面与已核实卡面不符（R-048）" };
   }
-  if (skill.rules?.healSupport || skill.rules?.buffGuard) {
+  if (skill.rules?.healSupport || skill.rules?.buffGuard || skill.rules?.control) {
     if (face === "front") return { ok: true, skill };
     return { ok: false, reason: "憎恶技能身份、效果或背面与已核实卡面不符（R-048）" };
   }
@@ -1950,7 +1959,7 @@ function selectFace(
  */
 function readsAsSelfTarget(skill: HeroSkillCardView): boolean {
   const rules = rulesOf(skill);
-  if (rules.directAttack !== undefined) return false;
+  if (rules.directAttack !== undefined || rules.control !== undefined) return false;
   if (rules.healSupport) return rules.healSupport.selfRange === true;
   if (rules.buffGuard) return rules.buffGuard.selfRange === true;
   const statuses = rules.statuses;
@@ -2009,12 +2018,16 @@ function skippedEffects(
   skill: HeroSkillCardView,
   keys: readonly string[],
   resolvedEffectLines: number,
+  unchosenShuffle = false,
 ): SkippedSkillEffect[] {
   const skipped: SkippedSkillEffect[] = [];
   if (hasCombinedMarker(skill, keys)) {
     skipped.push({ code: "damage_or_heal_combined_marker" });
   }
-  if (skill.effect_lines.length > 0 && resolvedEffectLines !== skill.effect_lines.length) {
+  if (
+    unchosenShuffle ||
+    (skill.effect_lines.length > 0 && resolvedEffectLines !== skill.effect_lines.length)
+  ) {
     skipped.push({ code: "effect_lines" });
   }
   return skipped;
@@ -2143,7 +2156,7 @@ function readStanceMarks(
       },
     };
   }
-  const guard = skill.rules?.buffGuard;
+  const guard = skill.rules?.control ?? skill.rules?.buffGuard;
   if (guard) {
     const mark = (stance: SkillStance) => (guard.stances.includes(stance) ? "lit" : "unlit");
     return {
@@ -2243,9 +2256,9 @@ export function readPrintedRange(
       ? { kind: "exact", distance: heal.range! }
       : { kind: "interval", min: heal.rangeMinimum, max: heal.range! };
   }
-  const guard = skill.rules?.buffGuard;
+  const guard = skill.rules?.control ?? skill.rules?.buffGuard;
   if (guard) {
-    if (guard.selfRange) return { kind: "absent" };
+    if ("selfRange" in guard && guard.selfRange) return { kind: "absent" };
     return guard.rangeMinimum === undefined
       ? { kind: "exact", distance: guard.range! }
       : { kind: "interval", min: guard.rangeMinimum, max: guard.range! };
@@ -2405,6 +2418,7 @@ function readTargetIconCounts(skill: HeroSkillCardView): {
       heroOrMonster: 0,
     };
   }
+  if (rules.control) return { hero: 0, monster: rules.control.monsterTargets, heroOrMonster: 0 };
   if (rules.buffGuard) {
     return {
       hero: rules.buffGuard.selfRange ? 0 : rules.buffGuard.heroTargets,
@@ -2835,6 +2849,19 @@ function resolveSkill(
         ...(heal.data.effect ? { effect: heal.data.effect } : {}),
         healSupport: heal.data,
       },
+      printed_labels: [],
+      unlabeled_numbers: [],
+      stats_line: null,
+      effect_lines: [],
+      top_row_icons: [],
+      front_icons: [],
+    };
+  } else if (active.rules?.control !== undefined) {
+    const control = controlSchema.safeParse(active.rules.control);
+    if (!control.success) return refuse(skill, combat, "技能效果词条或参数无效");
+    active = {
+      ...active,
+      rules: { control: control.data },
       printed_labels: [],
       unlabeled_numbers: [],
       stats_line: null,
@@ -3825,6 +3852,7 @@ function resolveSkill(
         })
           ? 1
           : 0),
+      activeRules.control?.targetShuffleChoice !== undefined && combat.shuffleChoice === undefined,
     ),
     ...(statuses.lineCount || support
       ? {

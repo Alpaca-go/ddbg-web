@@ -1,3 +1,4 @@
+import type { ControlEntry } from "./types";
 import type {
   DirectAttackEntry,
   HealSupportEntry,
@@ -629,7 +630,67 @@ const buffGuardEntries: readonly BuffGuardEntry[] = [
   },
 ];
 
+const controlEntries: readonly ControlEntry[] = [
+  {
+    id: "hero_skill:core:h07:p133",
+    name: "Blinding Gas",
+    stances: ["support", "ranged"],
+    range: 2,
+    rangeMinimum: 1,
+    monsterTargets: 2,
+    hit: { threshold: 9 },
+  },
+  {
+    id: "hero_skill:core:h07:p134",
+    name: "Blinding Gas",
+    stances: ["support", "ranged"],
+    range: 2,
+    rangeMinimum: 1,
+    monsterTargets: 2,
+    hit: { threshold: 11 },
+  },
+  {
+    id: "hero_skill:core:h07:p135",
+    name: "Blinding Gas",
+    stances: ["support", "ranged"],
+    range: 2,
+    rangeMinimum: 1,
+    monsterTargets: 2,
+    hit: { threshold: 14 },
+  },
+  {
+    id: "hero_skill:core:h07:p145",
+    name: "Disorienting Blast",
+    stances: ["support", "ranged", "defensive"],
+    range: 1,
+    monsterTargets: 1,
+    hit: { threshold: 9 },
+    choiceDistance: 2,
+  },
+  {
+    id: "hero_skill:core:h07:p146",
+    name: "Disorienting Blast",
+    stances: ["support", "ranged", "defensive"],
+    range: 2,
+    rangeMinimum: 1,
+    monsterTargets: 1,
+    hit: { threshold: 10 },
+    choiceDistance: 2,
+  },
+  {
+    id: "hero_skill:core:h07:p147",
+    name: "Disorienting Blast",
+    stances: ["support", "ranged", "defensive"],
+    range: 2,
+    rangeMinimum: 1,
+    monsterTargets: 1,
+    hit: { threshold: 12 },
+    choiceDistance: 2,
+  },
+];
+
 const entries: HeroAnnotationEntries = {
+  control: controlEntries,
   buffGuard: buffGuardEntries,
   healSupport: healSupportEntries,
   directAttack: directAttackEntries,
@@ -639,14 +700,7 @@ const entries: HeroAnnotationEntries = {
   self: selfEffectEntries,
   shuffle: shuffleEntries,
   removal: removalEntries,
-  targetCount: [
-    { id: "hero_skill:core:h07:p133", hero: 0, monster: 2, heroOrMonster: 0 },
-    { id: "hero_skill:core:h07:p134", hero: 0, monster: 2, heroOrMonster: 0 },
-    { id: "hero_skill:core:h07:p135", hero: 0, monster: 2, heroOrMonster: 0 },
-    { id: "hero_skill:core:h07:p145", hero: 0, monster: 1, heroOrMonster: 0 },
-    { id: "hero_skill:core:h07:p146", hero: 0, monster: 1, heroOrMonster: 0 },
-    { id: "hero_skill:core:h07:p147", hero: 0, monster: 1, heroOrMonster: 0 },
-  ],
+  targetCount: [],
 };
 
 export const h07 = defineHeroModule({

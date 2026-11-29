@@ -15,6 +15,7 @@ import { STATUS_KINDS } from "./status-kinds";
 import {
   buffGuardSchema,
   conditionalDamageSchema,
+  controlSchema,
   directAttackSchema,
   healSupportSchema,
 } from "./effects";
@@ -285,6 +286,7 @@ export const heroSkillRulesSchema = z.strictObject({
   directAttack: directAttackSchema.optional(),
   healSupport: healSupportSchema.optional(),
   buffGuard: buffGuardSchema.optional(),
+  control: controlSchema.optional(),
   statuses: z.array(statusEffectRuleSchema).min(1).optional(),
   damageBonuses: z
     .array(damageBonusRuleSchema)
