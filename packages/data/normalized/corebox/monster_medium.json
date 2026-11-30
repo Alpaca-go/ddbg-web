@@ -3051,6 +3051,15 @@
          "amount": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Marked -> Furthest",
+       "range": 2,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 8,
+       "acc": 9,
+       "damage": 5
       }
      }
     },
@@ -3295,6 +3304,15 @@
          "distance": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 0,
+       "targets": 1,
+       "crit": 0,
+       "criticalDamage": 5,
+       "acc": 8,
+       "damage": 3
       }
      }
     }

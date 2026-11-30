@@ -1239,22 +1239,6 @@ const entries: readonly {
   },
   // A2 单元 7：无效果的普通攻击之外，补齐最简单的位移 / 压力 / 条件伤害计划。
   {
-    id: "monster_medium:p007",
-    name: "Bone Arbalist",
-    pages: [7, 8, 9],
-    slot: 1,
-    signature: "{target_effects}{damage}+1vs{mark}",
-    effects: [{ type: "damageBonus", condition: "marked", amount: 1 }],
-  },
-  {
-    id: "monster_medium:p007",
-    name: "Bone Arbalist",
-    pages: [7, 8, 9],
-    slot: 2,
-    signature: "{self_effects}Self{shuffle}Push1",
-    effects: [{ type: "shuffle", scope: "self", direction: "push", distance: 1 }],
-  },
-  {
     id: "monster_medium:p021",
     name: "Cultist Acolyte",
     pages: [21, 22, 23],

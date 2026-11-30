@@ -118,8 +118,9 @@ export function attachCoreMonsterAttacks(
         rangeNumber.anchor.left_icon?.iconId !== range?.icon.iconId
       )
         return fail(entry.slot);
-      // 保留旧版目录中独立的压力字段，供旧存档严格比较。
+      // 保留旧版目录中独立的压力／条件伤害字段，供旧存档严格比较。
       const stress = plan?.effects.find((effect) => effect.type === "stress");
+      const bonus = plan?.effects.find((effect) => effect.type === "damageBonus");
       return {
         ...skill,
         rules: {
@@ -128,6 +129,14 @@ export function attachCoreMonsterAttacks(
             target: {
               ...skill.rules?.target,
               stress: { lineIndex: 0, amount: stress.amount, source: "print_front" },
+            },
+          }),
+          ...(bonus && {
+            damage: {
+              lineIndex: 0,
+              amount: bonus.amount,
+              condition: "marked" as const,
+              source: "print_front" as const,
             },
           }),
           ...(plan && { effects: plan }),

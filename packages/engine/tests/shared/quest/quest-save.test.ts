@@ -825,7 +825,8 @@ it.each([false, true])(
           return (
             (cardId === "monster_medium:p001" && event.skillSlot === 2) ||
             (cardId === "monster_medium:p004" && event.skillSlot === 1) ||
-            (cardId === "monster_medium:p010" && event.skillSlot !== 1)
+            (cardId === "monster_medium:p010" && event.skillSlot !== 1) ||
+            (cardId === "monster_medium:p007" && [1, 2].includes(event.skillSlot))
           );
         });
       },
@@ -849,6 +850,12 @@ it.each([false, true])(
     ).dungeon!.battleCatalog!.monsters.find((c) => c.id === "monster_medium:p010")!;
     Object.assign(defender.skills[1]!.rules!.effects!.effects[0]!, { duration: 3 });
     expect(() => roundTrip(altered)).toThrow(/快照与回放不一致/);
+    const arbalistSave = structuredClone(legacy);
+    const arbalist = (
+      arbalistSave.snapshot as unknown as GameState
+    ).dungeon!.battleCatalog!.monsters.find((c) => c.id === "monster_medium:p007")!;
+    Object.assign(arbalist.skills[0]!.rules!.damage!, { amount: 2 });
+    expect(() => roundTrip(arbalistSave)).toThrow(/快照与回放不一致/);
   },
   120000,
 );

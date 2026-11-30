@@ -16,7 +16,6 @@ import { attachVerifiedLargeMonsterFields } from "../../core/monsters/verified-l
 import { attachVerifiedMonsterProtection } from "../../core/monsters/verified-monster-protection.build";
 import { attachVerifiedMonsterEffects } from "../../core/monsters/verified-monster-effects.build";
 import { attachVerifiedHeartOfDarknessSkillRanges } from "../../core/bosses/verified-heart-of-darkness-ranges.build";
-import { attachVerifiedMonsterDamage } from "../../core/monsters/verified-monster-damage.build";
 import { applyMonsterResistances } from "../../core/monsters/monster-resistances.build";
 import { MONSTER_RESISTANCES } from "../../core/monsters/monster-resistances-data";
 import { withMonsterCardRules } from "../rules";
@@ -156,11 +155,9 @@ export function buildMonsterMedium(
     cards: applyMonsterResistances(
       (sourceRoot === "extract/corebox"
         ? attachVerifiedMonsterEffects(
-            attachVerifiedMonsterDamage(
-              attachVerifiedMonsterProtection(
-                attachVerifiedMonsterSpeeds(
-                  attachVerifiedMonsterStances(attachVerifiedCollectedLife(cards)),
-                ),
+            attachVerifiedMonsterProtection(
+              attachVerifiedMonsterSpeeds(
+                attachVerifiedMonsterStances(attachVerifiedCollectedLife(cards)),
               ),
             ),
           )

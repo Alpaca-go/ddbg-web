@@ -25,6 +25,7 @@ const cards = (
 const soldier = cards.find((card) => card.id === "monster_medium:p001")!;
 const defender = cards.find((card) => card.id === "monster_medium:p010")!;
 const courtier = cards.find((card) => card.id === "monster_medium:p004")!;
+const arbalist = cards.find((card) => card.id === "monster_medium:p007")!;
 const stances: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
 function setup(card = soldier, extras: readonly BattleEntity[] = []): GameState {
   const heroes: BattleEntity[] = stances.map((stance, index) => ({
@@ -489,6 +490,26 @@ describe("已选怪物行动命令（R19–24、R-017、R-020、R-030、R-031）
     expect(entity(result.state, "h1").stress).toBe(5);
     expect(entity(result.state, "h2").stress).toBe(3);
     expect(entity(result.state, "monster").stress).toBeUndefined();
+  });
+
+  it("R22 Arbalist 自身 Push 1 即使落空也移动，位移结束后才续接怪物回合", () => {
+    const turn = patch(monsterTurn(patch(setup(arbalist), "monster", { areaId: "a" })), "h0", {
+      dodge: 100,
+    });
+    const rolled = applyCommand(turn, play(2));
+    expect(rolled.events[0]).toMatchObject({
+      resolution: { outcome: "miss", actorShuffle: { direction: "push", distance: 1 } },
+    });
+    expect(rolled.state.battle!.encounter!.turn.type).toBe("monster");
+    const waiting = applyCommand(rolled.state, { type: "resolveShuffles" });
+    expect(waiting.pendingChoice?.options.map(({ id }) => id)).toContain("b");
+    const done = applyCommand(waiting.state, {
+      type: "resolveChoice",
+      choiceId: waiting.pendingChoice!.id,
+      optionId: "b",
+    });
+    expect(entity(done.state, "monster")).toMatchObject({ areaId: "b", stance: "defensive" });
+    expect(done.events.filter((event) => event.type === "turnEnded")).toHaveLength(1);
   });
 
   it("R22 自身 Pull 1 即使落空也移动，位移结束后才续接怪物回合", () => {

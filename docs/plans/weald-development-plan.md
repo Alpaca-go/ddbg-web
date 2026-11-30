@@ -4,10 +4,16 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 本计划是开发安排，不新增规则裁定；规则来源仍遵守 AGENTS.md、R-001、R-048。
 新增或修改任何内容 ID 前，先读 [ID 命名规范](../id-naming-rules.md)（v1.1，必读；AGENTS.md 已钉死）。
 
-新增或修改 bosses、curios、hamlet、heroes、monsters、quests、rooms、tiles、trinkets 前，按
-[内容图标语义与效果录入流程](content-icon-semantic-workflow.md)执行。优先采用卡面位置与已核准语义，规则参数在所属内容中录入一次。
+新增、修改或解耦 bosses、curios、hamlet、heroes、monsters、quests、rooms、tiles、trinkets 时，按
+[内容图标语义、裁定引用与效果解耦规范](content-icon-semantic-workflow.md)执行。各批次同时核对印刷图样、R/Q 引用与规则字段的使用方式。
 
 ## 当前进度与下一步
+
+- **2026-11-30 解耦规范修订。** 后续批次同时迁移图样或 R/Q 引用中会影响规则的依赖，以及重复录入的效果参数。字段裁剪和存档格式变更另行评估。规范与入口文档的格式和链接检查通过，随 Bone Arbalist 批次一并提交。
+
+- **2026-11-30 核心普通怪物第三批图标解耦。** 接续 #865，按核心规则书第 19–24 页及 R-048 核对遗迹 I 级中型 FRONT p7 的 Bone Arbalist 两招。Quarrel 的 Marked -> Furthest、射程 2、Crit 1／伤害 8、Acc 9／伤害 5 和条件伤害 +1 vs Mark，以及 Bayonet Jab 的 Closest、射程 0、Crit 0／伤害 5、Acc 8／伤害 3 和自身 Push 1，均由 `CORE_MONSTER_ATTACKS` 一次录入；构建器据此核对头部、数字行、效果栏位置并生成战斗规则，旧档保留 `rules.damage` / `rules.effects` 投影。删除只服务 Quarrel 的旧逐卡伤害构建器，去掉 `verified-monster-effects` 中的重复两招。
+  核心盒 20 个发布文件在临时目录重建后逐字节一致；相对 #865 只新增两处 `rules.coreAttack`，原始提取及图标目录无差异。前序 #862／#865 的 Hag、Swine Prince、Siren 夹具改为不再继承 Bone Soldier 的 `coreAttack`，正式运行时的核准校验保持不变。无新增待确认项。
+  定向 Vitest 共 22 个文件、341 项通过，覆盖 Quarrel／Bayonet 十个骰面、印刷位置与数值漂移、正常战斗命令及自身 Push 选择、两版旧档严格回放和篡改拒绝；核心战斗与同种子回放 Playwright 4 项通过；typecheck、lint、build 通过。浏览器旧档配额故障仍在 main 的 `hamlet.spec.ts` 存储步骤出现，按指示在 PR 单独记录，本批不改其范围。下一批从遗迹 I 级中型 FRONT p18 的 Cultist Brawler 两招接续，随后 p21 Acolyte。
 
 - **2026-11-30 核心普通怪物第二批图标解耦。** 接续 #862，按核心规则书第 19–24 页及 R-048 核对遗迹 I 级中型 FRONT p1 技能 2 Graveyard Stumble、p4 技能 1 Tempting Goblet、p10 技能 2 Dead Weight 和技能 3 Clumsy Axeblade。两招自身 Pull 1、目标压力 +1、目标眩晕 2 回合后 Push 1 由核准参数生成印刷预期及战斗效果。保留旧档目录字段和原有结算。
   核心盒构建器的 20 个发布文件在临时目录重建后逐字节一致。相对 #862 只新增四处 `rules.coreAttack`，原始提取及图标目录无差异。无新增待确认项。下一批从遗迹 I 级中型 FRONT p7 的 Bone Arbalist 两招接续。

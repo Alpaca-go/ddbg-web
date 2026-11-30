@@ -3,7 +3,7 @@ import type { MonsterEffectPlan } from "./monster-effects";
 import { monsterEffectLines } from "../../shared/monsters/monster-effect-line";
 
 export const coreMonsterAttackSchema = z.strictObject({
-  target: z.enum(["Closest", "Most Wounded", "Furthest", "Most Stressed"]),
+  target: z.enum(["Closest", "Most Wounded", "Furthest", "Most Stressed", "Marked -> Furthest"]),
   range: z.int().nonnegative(),
   targets: z.int().min(1).max(4),
   crit: z.int().min(0).max(10),
@@ -27,6 +27,7 @@ type ApprovedAttack = {
 };
 
 const selfPull = { type: "shuffle", scope: "self", direction: "pull", distance: 1 } as const;
+const selfPush = { type: "shuffle", scope: "self", direction: "push", distance: 1 } as const;
 
 /** 核心规则书第 19–24 页与 R-048。效果栏用正面提取坐标的纵向区间定位。 */
 export const CORE_MONSTER_ATTACKS = [
@@ -144,6 +145,41 @@ export const CORE_MONSTER_ATTACKS = [
       damage: 3,
     },
     printEffect: { y: [94, 102], effects: [selfPull] },
+  },
+  {
+    id: "monster_medium:p007",
+    name: "Bone Arbalist",
+    slot: 1,
+    skill: "Quarrel",
+    attack: {
+      target: "Marked -> Furthest",
+      range: 2,
+      targets: 1,
+      crit: 1,
+      criticalDamage: 8,
+      acc: 9,
+      damage: 5,
+    },
+    printEffect: {
+      y: [68, 75],
+      effects: [{ type: "damageBonus", condition: "marked", amount: 1 }],
+    },
+  },
+  {
+    id: "monster_medium:p007",
+    name: "Bone Arbalist",
+    slot: 2,
+    skill: "Bayonet Jab",
+    attack: {
+      target: "Closest",
+      range: 0,
+      targets: 1,
+      crit: 0,
+      criticalDamage: 5,
+      acc: 8,
+      damage: 3,
+    },
+    printEffect: { y: [93, 97], effects: [selfPush] },
   },
 ] satisfies readonly ApprovedAttack[];
 

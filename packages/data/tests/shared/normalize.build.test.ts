@@ -382,6 +382,87 @@ it("Tempting Goblet 按效果栏位置核对未登记图样、压力数值和图
   expect(() => attachCoreMonsterAttacks(card, raw)).toThrow(/p004 \/ 1/);
 });
 
+it("Bone Arbalist 按卡面位置核准 Quarrel 与 Bayonet Jab", () => {
+  const source = structuredClone(loadNormalizedCorebox().monster_medium.cards).find(
+    (card) => card.id === "monster_medium:p007",
+  )!;
+  if (!("skills" in source)) throw new Error("缺少 Bone Arbalist");
+  const raw = rawFileSchema
+    .parse(readDataJson("extract/corebox/raw/monster_medium.json"))
+    .cards.find((item) => item.id === source.id)!;
+  expect(source.skills[0]?.rules).toMatchObject({
+    coreAttack: {
+      target: "Marked -> Furthest",
+      range: 2,
+      targets: 1,
+      crit: 1,
+      criticalDamage: 8,
+      acc: 9,
+      damage: 5,
+    },
+    damage: { lineIndex: 0, amount: 1, condition: "marked", source: "print_front" },
+    effects: {
+      signatures: ["{target_effects}{damage}+1vs{mark}"],
+      effects: [{ type: "damageBonus", condition: "marked", amount: 1 }],
+    },
+  });
+  expect(source.skills[1]?.rules).toMatchObject({
+    coreAttack: {
+      target: "Closest",
+      range: 0,
+      targets: 1,
+      crit: 0,
+      criticalDamage: 5,
+      acc: 8,
+      damage: 3,
+    },
+    effects: {
+      signatures: ["{self_effects}Self{shuffle}Push1"],
+      effects: [{ type: "shuffle", scope: "self", direction: "push", distance: 1 }],
+    },
+  });
+
+  const replacement = createIconLookup(loadIconDictionary()).resolve("e".repeat(10));
+  expect(replacement.naming).toBe("unverified");
+  const effectIcon = source.skills[0]!.effect_lines[0]!.find(
+    (part) => part.type === "icon" && part.icon.key === "mark",
+  );
+  if (effectIcon?.type !== "icon") throw new Error("缺少 Quarrel Mark 图样");
+  const placement = raw.faces.front.icons.find(({ iconId }) => iconId === effectIcon.icon.iconId)!;
+  placement.iconId = replacement.iconId;
+  for (const line of [source.skills[0]!.lines[2]!, source.skills[0]!.effect_lines[0]!]) {
+    for (const part of line) {
+      if (part.type === "icon" && part.icon.iconId === effectIcon.icon.iconId)
+        part.icon = replacement;
+    }
+  }
+  expect(attachCoreMonsterAttacks(source, raw)).toEqual(source);
+
+  const value = source.skills[0]!.effect_lines[0]!.find(
+    (part) => part.type === "text" && part.text.includes("+1"),
+  );
+  if (value?.type !== "text") throw new Error("缺少 Quarrel 条件伤害数值");
+  value.text = " +2 vs ";
+  expect(() => attachCoreMonsterAttacks(source, raw)).toThrow(/p007 \/ 1/);
+});
+
+it("Bone Arbalist 效果图样位置漂移时拒绝", () => {
+  const card = structuredClone(
+    loadNormalizedCorebox().monster_medium.cards.find((item) => item.id === "monster_medium:p007")!,
+  );
+  if (!("skills" in card)) throw new Error("缺少 Bone Arbalist");
+  const raw = rawFileSchema
+    .parse(readDataJson("extract/corebox/raw/monster_medium.json"))
+    .cards.find((item) => item.id === card.id)!;
+  const icon = card.skills[1]!.effect_lines[0]!.find(
+    (part) => part.type === "icon" && part.icon.key === "shuffle",
+  );
+  if (icon?.type !== "icon") throw new Error("缺少 Bayonet Jab Push 图样");
+  const placement = raw.faces.front.icons.find(({ iconId }) => iconId === icon.icon.iconId)!;
+  placement.bbox[1] -= 30;
+  expect(() => attachCoreMonsterAttacks(card, raw)).toThrow(/p007 \/ 2/);
+});
+
 it("核心盒发布文件在临时目录重建后逐字节一致", () => {
   const output = mkdtempSync(path.join(tmpdir(), "ddbg-corebox-"));
   try {

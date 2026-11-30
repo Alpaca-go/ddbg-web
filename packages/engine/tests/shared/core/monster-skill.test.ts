@@ -163,6 +163,19 @@ describe("已选怪物攻击的纯结算（R19–21）", () => {
     });
   });
 
+  it("Arbalist Bayonet Jab 命中 / 落空都自身 Push 1（R21–22）", () => {
+    expect(resolved(use({ areaDistance: 0 }, 7, 2, "p007"))).toMatchObject({
+      outcome: "hit",
+      damageDealt: 3,
+      actorShuffle: { direction: "push", distance: 1 },
+    });
+    expect(resolved(use({ areaDistance: 0 }, 8, 2, "p007"))).toMatchObject({
+      outcome: "miss",
+      damageDealt: null,
+      actorShuffle: { direction: "push", distance: 1 },
+    });
+  });
+
   it("Courtier 只在命中加压；低光照技能和暴击各是一次压力事件（R-002）", () => {
     expect(resolved(use({ areaDistance: 2, light: 4 }, 10, 1, "p004"))).toMatchObject({
       outcome: "miss",
@@ -344,6 +357,8 @@ it.each([
   ["p010", 1, 0],
   ["p001", 2, 1],
   ["p004", 1, 2],
+  ["p007", 1, 2],
+  ["p007", 2, 0],
   ["p010", 2, 0],
   ["p010", 3, 1],
 ] as const)("%s 技能 %i 的核准规则与旧路径在十个骰面上一致", (page, slot, areaDistance) => {
