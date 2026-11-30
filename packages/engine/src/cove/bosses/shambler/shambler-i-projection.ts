@@ -17,7 +17,7 @@ function projectFace(face: PrintedFace): MonsterCardView {
   return {
     id: face.rawId,
     life: face.life,
-    ...(face.speed !== undefined ? { speed: face.speed } : {}),
+    speed: face.speed,
     dodge: face.dodge,
     type_position_tags: face.types.map((t) => typeMap[t]),
     verification: { unverified: false },
@@ -74,6 +74,19 @@ function projectFace(face: PrintedFace): MonsterCardView {
             effects.push({ type: "stress", scope: "target", amount: effect.amount });
             tokens = [icon("stress"), text(String(effect.amount))];
             break;
+          case "stun":
+            effects.push({
+              type: "status",
+              scope: "target",
+              kind: "stun",
+              duration: effect.duration,
+            });
+            tokens = [icon("stun"), text(`${effect.duration}t`)];
+            break;
+          case "light":
+            effects.push({ type: "light", scope: "target", amount: effect.delta });
+            tokens = [icon("light"), text(String(effect.delta))];
+            break;
           case "buff":
             effects.push({
               type: "status",
@@ -85,9 +98,6 @@ function projectFace(face: PrintedFace): MonsterCardView {
             break;
           case "summon":
             tokens = [icon("summon")];
-            break;
-          case "life":
-            tokens = [text("life"), text(`${effect.duration}t`)];
             break;
           default:
             tokens = [];

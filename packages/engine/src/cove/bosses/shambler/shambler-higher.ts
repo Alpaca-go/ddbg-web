@@ -54,7 +54,10 @@ const scripts: BossScriptDefinition[] = COVE_SHAMBLER_HIGHER_CONTENT.cards.map(
       faceTheThreatEmbark: defaultFaceTheThreatEmbarkHook,
       bossSlotPlacement: defaultBossSlotPlacementHook,
       summon: (ctx): BossSummonOk | { status: "stub"; message: string } => {
-        if (ctx.purpose === "battleStartTentacle") {
+        if (
+          ctx.purpose === "battleStartTentacle" ||
+          (ctx.purpose === "skill" && [1, 2].includes(ctx.skillSlot))
+        ) {
           return {
             status: "ok",
             value: {
@@ -64,7 +67,7 @@ const scripts: BossScriptDefinition[] = COVE_SHAMBLER_HIGHER_CONTENT.cards.map(
             },
           };
         }
-        return { status: "stub", message: `Shambler ${card.level}：非开战触手召唤未接` };
+        return { status: "stub", message: `Shambler ${card.level}：该召唤时机未接` };
       },
     },
   }),

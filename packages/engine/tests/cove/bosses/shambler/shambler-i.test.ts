@@ -97,4 +97,20 @@ describe("Shambler I Boss 脚本", () => {
       value: { summonMonsterCardId: SHAMBLER_I_TENTACLE_MONSTER_CARD_ID },
     });
   });
+
+  it("summon(skill 1/2) 声明触手补召", () => {
+    const script = getBossScript(SHAMBLER_I_SCRIPT_ID)!;
+    for (const skillSlot of [1, 2] as const) {
+      expect(
+        runBossHook(script, "summon", {
+          scriptId: SHAMBLER_I_SCRIPT_ID,
+          purpose: "skill",
+          skillSlot,
+        }),
+      ).toMatchObject({
+        status: "ok",
+        value: { summonMonsterCardId: SHAMBLER_I_TENTACLE_MONSTER_CARD_ID },
+      });
+    }
+  });
 });

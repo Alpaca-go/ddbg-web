@@ -408,6 +408,13 @@ export type DungeonState = {
   readonly explorationSetup?: DungeonExplorationSetup;
   readonly visited?: readonly string[];
   readonly pending: PendingChoice | null;
+  /** Shambler I · Unfortunate Events：同准备日 tie 时暂存双抽上下文。 */
+  readonly shamblerUnfortunateTie?: {
+    readonly cardIds: readonly [string, string];
+    readonly preparationDays: number;
+    readonly deck: readonly string[];
+    readonly cursor: number;
+  };
   readonly decision: number;
   /** R-205：任务补给超出 16 时，玩家选择丢弃后仍需加入的任务道具。 */
   readonly provisionDiscard?: {

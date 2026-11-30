@@ -2,11 +2,7 @@ import type { CoveShamblerContent } from "./shambler";
 import type { CoveShamblerHigherContent } from "./shambler-higher";
 
 const pendingRuleDetails = [
-  "Q-186：speed 图标 F11（#850）印刷行无数字，未录入 speed",
-  "Q-186：抗性行未收录图标、F7 life（抗性行语义）、免疫未收录；触手抗性行仅 F7",
-  "Q-186：Obdurous/Undulating 末行 summon（#850 F12）目标与时机未核准",
-  "Q-186：Stentorious Lament life 1t（F7）语义；buff −1 图标未收录",
-  "Q-186：开战触手站位无核准图标，fixedStance hold",
+  "room:cove:11 祭坛 C/I 与板块落点依赖 #845 geometryVerified；本 PR 仅登记能力+命令接线",
 ] as const;
 
 const shamblerSelection = [
@@ -15,7 +11,9 @@ const shamblerSelection = [
   { min: 9, max: 10, slot: 3 },
 ] as const;
 
-const shamblerResistances = ["blight", "bleed"] as const;
+const shamblerResistances = ["blight", "bleed", "debuff"] as const;
+const shamblerImmunities = ["stun", "shuffle"] as const;
+const tentacleResistances = ["stun"] as const;
 
 function shamblerISkills(): CoveShamblerContent["faces"][0]["skills"] {
   return [
@@ -62,8 +60,9 @@ function shamblerISkills(): CoveShamblerContent["faces"][0]["skills"] {
       accuracy: 9,
       damage: 1,
       effects: [
-        { kind: "life", duration: 1 },
+        { kind: "stun", duration: 1 },
         { kind: "stress", amount: 1 },
+        { kind: "light", delta: -1 },
       ],
     },
   ];
@@ -114,9 +113,10 @@ export function buildCoveShamblerIContent(): CoveShamblerContent {
         types: ["eldritch", "large"],
         stanceSlots: 2,
         life: 60,
+        speed: 1,
         dodge: 0,
         resistances: [...shamblerResistances],
-        immunities: [],
+        immunities: [...shamblerImmunities],
         selection: [...shamblerSelection],
         skills: shamblerISkills(),
       },
@@ -129,8 +129,9 @@ export function buildCoveShamblerIContent(): CoveShamblerContent {
         types: ["eldritch", "small"],
         stanceSlots: 1,
         life: 6,
+        speed: 3,
         dodge: 2,
-        resistances: [],
+        resistances: [...tentacleResistances],
         immunities: [],
         selection: [{ min: 1, max: 10, slot: 1 }],
         skills: tentacleISkill(),
@@ -147,10 +148,17 @@ export function buildCoveShamblerIContent(): CoveShamblerContent {
         hamlet: { name: "Unfortunate Events", hamletEventDrawCount: 2 },
       },
     },
+    altar: {
+      triggerTileSections: ["C", "I"],
+      actionCost: 1,
+      lightGain: 1,
+    },
     pendingRuleDetails: [...pendingRuleDetails],
     setup: {
       monsterInitiativeCards: 1,
       heroInitiativeCards: 4,
+      shamblerOpeningStances: ["aggressive", "defensive"],
+      tentacleOpeningStances: ["ranged", "support"],
     },
   };
 }
@@ -214,8 +222,9 @@ function shamblerHigherBossSkills(
       accuracy: stat[2]![2]!,
       damage: stat[2]![3]!,
       effects: [
-        { kind: "life", duration: 1 },
+        { kind: "stun", duration: 1 },
         { kind: "stress", amount: 1 },
+        { kind: "light", delta: -1 },
       ],
     },
   ];
@@ -266,9 +275,10 @@ export function buildCoveShamblerHigherContent(): CoveShamblerHigherContent {
           types: ["eldritch", "large"],
           stanceSlots: 2,
           life: level === 2 ? 90 : 120,
+          speed: 1,
           dodge: level === 2 ? 1 : 2,
           resistances: [...shamblerResistances],
-          immunities: [],
+          immunities: [...shamblerImmunities],
           selection: [...shamblerSelection],
           skills: shamblerHigherBossSkills(level),
         },
@@ -281,8 +291,9 @@ export function buildCoveShamblerHigherContent(): CoveShamblerHigherContent {
           types: ["eldritch", "small"],
           stanceSlots: 1,
           life: level === 2 ? 9 : 12,
+          speed: 3,
           dodge: level === 2 ? 3 : 4,
-          resistances: [],
+          resistances: [...tentacleResistances],
           immunities: [],
           selection: [{ min: 1, max: 10, slot: 1 }],
           skills: tentacleHigherSkill(level),
@@ -311,10 +322,13 @@ export function buildCoveShamblerHigherContent(): CoveShamblerHigherContent {
               },
       },
     })),
+    altar: buildCoveShamblerIContent().altar,
     pendingRuleDetails: [...pendingRuleDetails],
     setup: {
       monsterInitiativeCards: 1,
       heroInitiativeCards: 4,
+      shamblerOpeningStances: ["aggressive", "defensive"],
+      tentacleOpeningStances: ["ranged", "support"],
     },
   };
 }

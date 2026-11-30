@@ -18,9 +18,10 @@
       "types": ["eldritch", "large"],
       "stanceSlots": 2,
       "life": 60,
+      "speed": 1,
       "dodge": 0,
-      "resistances": ["blight", "bleed"],
-      "immunities": [],
+      "resistances": ["blight", "bleed", "debuff"],
+      "immunities": ["stun", "shuffle"],
       "selection": [
         {
           "min": 1,
@@ -101,12 +102,16 @@
           "damage": 1,
           "effects": [
             {
-              "kind": "life",
+              "kind": "stun",
               "duration": 1
             },
             {
               "kind": "stress",
               "amount": 1
+            },
+            {
+              "kind": "light",
+              "delta": -1
             }
           ]
         }
@@ -121,8 +126,9 @@
       "types": ["eldritch", "small"],
       "stanceSlots": 1,
       "life": 6,
+      "speed": 3,
       "dodge": 2,
-      "resistances": [],
+      "resistances": ["stun"],
       "immunities": [],
       "selection": [
         {
@@ -174,15 +180,18 @@
       }
     }
   },
+  "altar": {
+    "triggerTileSections": ["C", "I"],
+    "actionCost": 1,
+    "lightGain": 1
+  },
   "pendingRuleDetails": [
-    "Q-186：speed 图标 F11（#850）印刷行无数字，未录入 speed",
-    "Q-186：抗性行未收录图标、F7 life（抗性行语义）、免疫未收录；触手抗性行仅 F7",
-    "Q-186：Obdurous/Undulating 末行 summon（#850 F12）目标与时机未核准",
-    "Q-186：Stentorious Lament life 1t（F7）语义；buff −1 图标未收录",
-    "Q-186：开战触手站位无核准图标，fixedStance hold"
+    "room:cove:11 祭坛 C/I 与板块落点依赖 #845 geometryVerified；本 PR 仅登记能力+命令接线"
   ],
   "setup": {
     "monsterInitiativeCards": 1,
-    "heroInitiativeCards": 4
+    "heroInitiativeCards": 4,
+    "shamblerOpeningStances": ["aggressive", "defensive"],
+    "tentacleOpeningStances": ["ranged", "support"]
   }
 }

@@ -46,7 +46,7 @@ export const shamblerIBossScript: BossScriptDefinition = {
   displayName: "Shambler I",
   rules: DEFAULT_BOSS_BATTLE_RULES,
   notes:
-    "R38：先攻 1、ACTIONS / Round: 1；Absolute Darkness 与最多 2 条触手开战召唤已接；技能 AI／选招 pending Q-186。",
+    "R38：先攻 1、ACTIONS / Round: 1；Absolute Darkness、开战 remote/support 触手、技能 1/2 补召与骰表选招已接（t66u）。",
   combatEntry: SHAMBLER_I_DEPLOYMENT_ENTRY,
   hooks: {
     threatPassiveDungeon: dungeonThreatPassive,
@@ -55,7 +55,10 @@ export const shamblerIBossScript: BossScriptDefinition = {
     bossSlotPlacement: defaultBossSlotPlacementHook,
     monsterTurnActionCount: () => ({ status: "ok", value: 1 }),
     summon: (ctx): BossSummonOk | { status: "stub"; message: string; hold?: string } => {
-      if (ctx.purpose === "battleStartTentacle") {
+      if (
+        ctx.purpose === "battleStartTentacle" ||
+        (ctx.purpose === "skill" && [1, 2].includes(ctx.skillSlot))
+      ) {
         return {
           status: "ok",
           value: {
@@ -67,8 +70,7 @@ export const shamblerIBossScript: BossScriptDefinition = {
       }
       return {
         status: "stub",
-        message: "Shambler I：非开战触手召唤未接",
-        hold: "Q-186 / Shambler 技能召唤",
+        message: "Shambler I：该召唤时机未接",
       };
     },
   },

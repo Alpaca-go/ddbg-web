@@ -83,6 +83,7 @@ export const coveShamblerHigherContentSchema = z
         }),
       )
       .length(2),
+    altar: coveShamblerContentSchema.shape.altar,
     pendingRuleDetails: z.array(z.string()),
     setup: coveShamblerContentSchema.shape.setup,
   })
@@ -97,10 +98,16 @@ export const coveShamblerHigherContentSchema = z
         tentacle.rawId !== spec.tentacleRawId ||
         boss.life !== spec.life ||
         boss.dodge !== spec.dodge ||
+        boss.speed !== 1 ||
         tentacle.life !== spec.tentacleLife ||
-        tentacle.dodge !== spec.tentacleDodge
+        tentacle.dodge !== spec.tentacleDodge ||
+        tentacle.speed !== 3 ||
+        boss.resistances.join() !== "blight,bleed,debuff" ||
+        boss.immunities.join() !== "stun,shuffle" ||
+        tentacle.resistances.join() !== "stun" ||
+        tentacle.immunities.length
       )
-        fail(`Shambler ${card.level} dodge/life 不符`);
+        fail(`Shambler ${card.level} 卡面统计或抗性不符（t66u）`);
       if (
         card.abilities.descriptionCardId !== spec.descriptionCardId ||
         card.abilities.combatCardId !== spec.combatCardId ||

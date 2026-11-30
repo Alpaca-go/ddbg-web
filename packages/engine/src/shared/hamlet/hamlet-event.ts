@@ -19,6 +19,12 @@ import { beginFeast } from "./hamlet-feast";
 import { applyLostShipment } from "./hamlet-lost-shipment";
 import { mergeHamletCaretakerBlockedWithBossThreat } from "../../core/bosses/threat-campaign";
 import { applyBossThreatBlackSheepBeforeHamletEvent } from "../../core/bosses/threat-passive-runtime";
+import {
+  shamblerDarkSunPreparationDays,
+  shamblerDreamlightSkipsEventEffect,
+  tryShamblerUnfortunateEventsDraw,
+} from "../../cove/bosses/shambler/shambler-hamlet-runtime";
+import { readActiveBossThreatScript } from "../../core/bosses/threat-passive-runtime";
 import { beginHauntedGraveyard } from "../../core/bosses/necromancer/necromancer-ii-graveyard";
 import { requiresRuinsActAdvance } from "./act-transition-readiness";
 
@@ -76,6 +82,8 @@ export function currentHamletEvent(state: GameState): HamletEventCard | undefine
 }
 /** R32/33：首轮洗满16张；后续出征后从hamletMemory续抽。未接通卡保留原入牌，不能改概率或先启用准备天数。 */
 export function drawHamletEvent(state: GameState, legacyCardReview = false): ApplyResult {
+  const shamblerDraw = tryShamblerUnfortunateEventsDraw(state, legacyCardReview);
+  if (shamblerDraw) return shamblerDraw;
   const d = state.dungeon;
   if (d?.darkest) return rejectBattleCommand(state, "最暗地牢之后固定准备4天，不抽村庄事件（R36）");
   if (d && requiresRuinsActAdvance(d))
@@ -159,16 +167,26 @@ export function drawHamletEvent(state: GameState, legacyCardReview = false): App
     "militiaTraining",
     "inGoodSpirits",
   ];
-  const ready = implemented && !pending && !deferred.includes(card.runtime);
+  const threatScript = readActiveBossThreatScript(dAfterSheep);
+  const dreamlightSkip = threatScript
+    ? shamblerDreamlightSkipsEventEffect(threatScript, card)
+    : false;
+  const ready = implemented && !pending && !dreamlightSkip && !deferred.includes(card.runtime);
   // R32明确结算后洗回；只有完成的事件才洗回，未完成不替换或重抽。
   const returned = ready ? shuffle([...drawn.deck, id], state.seed, drawn.cursor) : drawn;
+  const preparationDays =
+    ready || dreamlightSkip
+      ? threatScript
+        ? shamblerDarkSunPreparationDays(threatScript, card.days!)
+        : card.days
+      : null;
   const hamlet: HamletEventState = {
     deck: returned.deck,
     permanentlyRemoved: memory ? [...memory.permanentlyRemoved] : [],
-    active: ready ? null : id,
+    active: ready || dreamlightSkip ? null : id,
     last: id,
-    phase: ready ? "awaitingCaretaker" : "eventBlocked",
-    preparationDays: ready ? card.days : null,
+    phase: ready || dreamlightSkip ? "awaitingCaretaker" : "eventBlocked",
+    preparationDays,
     day: 1,
     noCaretaker: card.runtime === "noCaretaker",
     extraBlock: card.runtime === "extraBlock",
