@@ -5,7 +5,7 @@ const PRINT = "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/";
 const sirenSkillSchema = z.strictObject({
   slot: z.int().min(1).max(3),
   name: z.string().min(1),
-  target: z.enum(["crowded", "mostStressed", "closest", "furthest"]),
+  target: z.enum(["crowded", "mostStressed", "closest", "furthest", "mostWoundedMonster", "self"]),
   range: z.int().nonnegative(),
   maxTargets: z.int().min(1).max(4),
   crit: z.int().nonnegative(),
@@ -26,6 +26,11 @@ const sirenSkillSchema = z.strictObject({
         duration: z.int().positive(),
       }),
       z.strictObject({ kind: z.literal("stress"), amount: z.int().positive() }),
+      z.strictObject({
+        kind: z.literal("heal"),
+        amount: z.int().positive(),
+        scope: z.enum(["self", "target"]),
+      }),
       z.strictObject({ kind: z.literal("summon") }),
       z.strictObject({
         kind: z.literal("stun"),
@@ -54,8 +59,9 @@ const sirenSummonFaceSchema = z.strictObject({
   stanceSlots: z.literal(1),
   life: z.int().positive(),
   speed: z.int().nonnegative(),
-  dodge: z.int().nonnegative(),
-  resistances: z.array(z.enum(["bleed", "blight", "debuff", "stun"])),
+  /** FRONT 无独立 dodge 数字则不填（t70u） */
+  dodge: z.int().nonnegative().optional(),
+  resistances: z.array(z.enum(["bleed", "blight", "debuff", "stun", "shuffle"])),
   immunities: z.array(z.enum(["stun", "shuffle", "bleed", "blight"])),
   selection: z.array(
     z.strictObject({
@@ -77,8 +83,8 @@ const sirenBossFaceSchema = z.strictObject({
   stanceSlots: z.literal(2),
   life: z.int().positive(),
   speed: z.int().nonnegative(),
-  dodge: z.int().nonnegative(),
-  resistances: z.array(z.enum(["bleed", "blight", "debuff", "stun"])),
+  dodge: z.int().nonnegative().optional(),
+  resistances: z.array(z.enum(["bleed", "blight", "debuff", "stun", "shuffle"])),
   immunities: z.array(z.enum(["stun", "shuffle"])),
   selection: z.array(
     z.strictObject({
@@ -169,8 +175,16 @@ export const coveSirenHigherContentSchema = z
     }
     const ii = cards[0];
     const iii = cards[1];
-    if (ii?.faces[0].life !== 118 || iii?.faces[0].life !== 158) {
-      ctx.addIssue({ code: "custom", message: "Siren II/III 生命不符（印刷 FRONT p7/p8）" });
+    if (
+      ii?.faces[0].life !== 118 ||
+      ii.faces[0].speed !== 2 ||
+      iii?.faces[0].life !== 158 ||
+      iii.faces[0].speed !== 3
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Siren II/III 生命或 speed 不符（印刷 FRONT p7/p8）",
+      });
     }
   });
 

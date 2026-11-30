@@ -23,7 +23,7 @@ function projectFace(face: PrintedFace): MonsterCardView {
     id: face.rawId,
     life: face.life,
     speed: face.speed,
-    dodge: face.dodge,
+    ...(face.dodge === undefined ? {} : { dodge: face.dodge }),
     type_position_tags: face.types.map((t) => typeMap[t as keyof typeof typeMap] ?? t),
     verification: { unverified: false },
     resistances: face.resistances.map((key) => ({ key: `${key}_resist`, naming: "confirmed" })),
@@ -44,11 +44,38 @@ function projectFace(face: PrintedFace): MonsterCardView {
         const scope =
           effect.kind === "selfPull" ||
           effect.kind === "selfPush" ||
-          (effect.kind === "buff" && effect.scope === "self")
+          (effect.kind === "buff" && effect.scope === "self") ||
+          (effect.kind === "heal" && effect.scope === "self")
             ? "self"
             : "target";
         let tokens: SkillSegment[];
         switch (effect.kind) {
+          case "selfPull":
+          case "selfPush": {
+            const direction = effect.kind === "selfPull" ? "pull" : "push";
+            effects.push({
+              type: "shuffle",
+              scope: "self",
+              direction,
+              distance: effect.distance,
+            });
+            tokens = [
+              icon("shuffle"),
+              text(`${direction === "pull" ? "Pull" : "Push"}${effect.distance}`),
+            ];
+            break;
+          }
+          case "bleed":
+          case "blight":
+            effects.push({
+              type: "status",
+              scope: "target",
+              kind: effect.kind,
+              amount: effect.amount,
+              duration: effect.duration,
+            });
+            tokens = [icon(effect.kind), text(`${effect.amount}`), text(`${effect.duration}t`)];
+            break;
           case "stress":
             effects.push({ type: "stress", scope: "target", amount: effect.amount });
             tokens = [icon("stress"), text(String(effect.amount))];
@@ -61,6 +88,19 @@ function projectFace(face: PrintedFace): MonsterCardView {
               duration: effect.duration,
             });
             tokens = [icon("stun"), text(`${effect.duration}t`)];
+            break;
+          case "buff":
+            effects.push({
+              type: "status",
+              scope: "self",
+              kind: "buff",
+              duration: effect.duration,
+            });
+            tokens = [icon("buff"), text(`${effect.duration}t`)];
+            break;
+          case "heal":
+            effects.push({ type: "heal", scope: effect.scope, amount: effect.amount });
+            tokens = [icon("heal"), text(String(effect.amount))];
             break;
           case "summon":
             tokens = [icon("summon")];
@@ -91,7 +131,15 @@ function projectFace(face: PrintedFace): MonsterCardView {
           ? "Crowded"
           : skill.target === "mostStressed"
             ? "Most Stressed"
-            : skill.target;
+            : skill.target === "mostWoundedMonster"
+              ? "Most Wounded Monster"
+              : skill.target === "furthest"
+                ? "Furthest"
+                : skill.target === "closest"
+                  ? "Closest"
+                  : skill.target === "self"
+                    ? "Self"
+                    : skill.target;
       return {
         slot: skill.slot,
         name: skill.name,

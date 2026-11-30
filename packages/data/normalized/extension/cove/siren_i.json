@@ -19,9 +19,8 @@
       "stanceSlots": 2,
       "life": 62,
       "speed": 1,
-      "dodge": 2,
-      "resistances": ["debuff"],
-      "immunities": ["stun", "shuffle"],
+      "resistances": ["bleed"],
+      "immunities": ["stun"],
       "selection": [
         {
           "min": 1,
@@ -39,12 +38,12 @@
           "slot": 1,
           "name": "Pressure Crash",
           "target": "crowded",
-          "range": 1,
+          "range": 2,
           "maxTargets": 4,
           "crit": 0,
-          "critDamage": 2,
+          "critDamage": 4,
           "accuracy": 9,
-          "damage": 4,
+          "damage": 2,
           "effects": [
             {
               "kind": "stress",
@@ -64,7 +63,7 @@
           "crit": 0,
           "critDamage": 2,
           "accuracy": 9,
-          "damage": 2,
+          "damage": 1,
           "effects": [
             {
               "kind": "stun",
@@ -87,8 +86,7 @@
       "stanceSlots": 1,
       "life": 9,
       "speed": 1,
-      "dodge": 7,
-      "resistances": ["stun"],
+      "resistances": ["bleed"],
       "immunities": [],
       "selection": [
         {
@@ -110,15 +108,22 @@
           "range": 0,
           "maxTargets": 1,
           "crit": 0,
-          "critDamage": 5,
+          "critDamage": 11,
           "accuracy": 8,
           "damage": 7,
-          "effects": [
-            {
-              "kind": "stress",
-              "amount": 1
-            }
-          ]
+          "effects": []
+        },
+        {
+          "slot": 2,
+          "name": "Spearfishing",
+          "target": "furthest",
+          "range": 2,
+          "maxTargets": 1,
+          "crit": 1,
+          "critDamage": 8,
+          "accuracy": 8,
+          "damage": 5,
+          "effects": []
         }
       ]
     },
@@ -131,8 +136,7 @@
       "types": ["eldritch", "beast"],
       "stanceSlots": 1,
       "life": 4,
-      "speed": 3,
-      "dodge": 0,
+      "speed": 0,
       "resistances": ["stun"],
       "immunities": [],
       "selection": [
@@ -145,18 +149,19 @@
       "skills": [
         {
           "slot": 1,
-          "name": "Feed",
+          "name": "Brine",
           "target": "closest",
-          "range": 0,
+          "range": 1,
           "maxTargets": 1,
           "crit": 0,
           "critDamage": 5,
-          "accuracy": 8,
-          "damage": 7,
+          "accuracy": 7,
+          "damage": 3,
           "effects": [
             {
-              "kind": "stress",
-              "amount": 1
+              "kind": "blight",
+              "amount": 2,
+              "duration": 2
             }
           ]
         }
@@ -188,7 +193,13 @@
   "pelagicSummonStance": "support",
   "pendingRuleDetails": [
     "Song of Desire 魅惑与回合首动强制位移仍 hold（R38–R39）",
-    "Luring Tunes 村庄建筑抽签与 Songs in the Dark 侦察／探索被动运行时尚未接满"
+    "Luring Tunes 村庄建筑抽签与 Songs in the Dark 侦察／探索被动运行时尚未接满",
+    "Sea Maggot · Brine 2t 绿溅图标语义待确认（构建暂按 blight 2×2t）",
+    "Drowned Thrall · The Revenge 结算后「10」生命效果待确认",
+    "Pelagic Guardian · Octosestus 2t 副效与 Barnacle Barrier 护盾语义待确认",
+    "Pelagic Shaman · Call of the Deep 治疗 9 / 技能 3 选招骰表待确认",
+    "Squiffy Ghast · Maddening Shanty 2t 副效与 Offkilter Jig 红卡效果待确认",
+    "Siren 大型卡 FRONT 无独立 dodge 数字，构建未录入 dodge"
   ],
   "setup": {
     "monsterInitiativeCards": 2,

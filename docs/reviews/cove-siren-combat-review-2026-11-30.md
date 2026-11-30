@@ -7,17 +7,24 @@
 - `boss:cove:siren:1`–`3`；`room:cove:10`
 - Stygian +1 Crit：仅 `monster_large:cove:p006`–`p008`
 
-## 召唤物 ID（对照 Boss Abilities FRONT p10–p12）
+## t70u 印刷回改（2026-11-30）
 
-| 等级 | Devour（slot 2）                           | Pressure Crash（slot 1）                    |
-| ---- | ------------------------------------------ | ------------------------------------------- |
-| I    | `monster_medium:cove:p007` Pelagic Grouper | `monster_medium:cove:p013` Sea Maggot       |
-| II   | `monster_medium:cove:p004` Drowned Thrall  | `monster_medium:cove:p016` Pelagic Guardian |
-| III  | `monster_medium:cove:p001` Pelagic Shaman  | `monster_medium:cove:p020` Squiffy Ghast    |
+- 技能行 **Crit / critDamage / Acc / damage**；Pressure Crash 距离 **2**。
+- Siren Speed **1 / 2 / 3**；抗性 **bleed**；免疫仅 **stun**。
+- 召唤全技能按印刷录入；目录 **level** 为印本等级（Squiffy **III**，其余多为 **I**）。
+- 无独立 dodge 印刷则不填 dodge。
+
+## 召唤物 ID（遭遇对照）
+
+| 遭遇 | Devour（slot 2）           | Pressure Crash（slot 1）   |
+| ---- | -------------------------- | -------------------------- |
+| I    | `monster_medium:cove:p007` | `monster_medium:cove:p013` |
+| II   | `monster_medium:cove:p004` | `monster_medium:cove:p016` |
+| III  | `monster_medium:cove:p001` | `monster_medium:cove:p020` |
 
 ## 已落地
 
-- 数据：`siren_i.json` / `siren_higher.json`；目录 `boss_abilities` / `boss_combat_cards` 标记 Siren 栈 `combatReady`
+- 数据：`siren_i.json` / `siren_higher.json`（t70u 重建）；目录 `boss_abilities` / `boss_combat_cards` 标记 Siren 栈 `combatReady`
 - 脚本：`boss:cove:siren:1`–`3`；先攻 2、每回合 2 行动
 - 战斗：Devour / Pressure Crash 技能结算后 `targetArea` 召唤（`playMonsterSkill` 与 **Crowded 多目标** `playMonsterSkillTargets` 均已挂链）
 - 威胁背面：按印刷原文登记 **Songs in the Dark** / **Luring Tunes**（`stub`，见待确认）
@@ -26,12 +33,9 @@
 
 ## 待确认 / hold
 
-- **Song of Desire**：回合首动强制英雄位移 + 魅惑（R38–R39）未接
-- **Luring Tunes**：村庄准备日建筑抽签运行时未接（`stub`）
-- **Songs in the Dark**：scout 火把 −1 / −2、探索空白重掷（`stub`）
-- 召唤姿态固定 `support`；与 #845 几何 / summon 图标语义未终审
-- 多 copy 中型卡（如 `p007` 三印 I–III）在目录中按等级登记；战斗写入使用构建源单卡 life（同级脚本指同一 canonical id）
-- 旧草案 `Distressing Times` / `Captivating Call` / `High Tide` 命名已废弃，对齐印刷 **Devour** / 能力卡背面
+- Brine 2t 图标、The Revenge「10」、Barnacle Barrier、Call of the Deep、Shaman 技能 3 选招、Ghast 2t/红卡效果
+- **Song of Desire** / **Luring Tunes** / **Songs in the Dark** 完整运行时
+- 召唤姿态 `support`；#845 几何
 
 ## 验证
 
