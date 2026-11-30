@@ -34,6 +34,28 @@ it("R-254 运行卡面保留三面属性、核准选招及 Into the Pot 的空�
   expect(WEALD_HAG_I_CONTENT).toEqual(before);
 });
 
+it("Into the Pot 从核准规则读取命中和 Pull，兼容省略印刷行的战斗投影", () => {
+  const [hag] = buildHagICombatCatalog();
+  const [pot, ...other] = hag!.skills;
+  const stripped = {
+    ...hag!,
+    skills: [
+      { ...pot!, printed_labels: [], unlabeled_numbers: [], lines: [], effect_lines: [] },
+      ...other,
+    ],
+  };
+  expect(readMonsterAttackView(stripped, 1)).toEqual(readMonsterAttackView(hag!, 1));
+  expect(
+    readMonsterAttackView(
+      {
+        ...stripped,
+        skills: [{ ...stripped.skills[0]!, target: "Crowded" }, ...other],
+      },
+      1,
+    ),
+  ).toMatchObject({ status: "refused" });
+});
+
 it("真实攻击经共用结算器读取范围、目标、伤害、压力和减益", () => {
   const [hag, , full] = buildHagICombatCatalog();
   const combat = {
