@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import { cardContentPack } from "../../../src/shared/content-packs";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import {
-  COVE_SHAMBLER_ABILITY_IDS,
+  COVE_BOSS_ABILITY_READY_IDS,
   coveBossAbilityManifest,
 } from "../../../src/cove/bosses/cove-boss-abilities";
 import {
-  COVE_SHAMBLER_COMBAT_CARD_IDS,
+  COVE_BOSS_COMBAT_READY_IDS,
   coveBossCombatCardManifest,
 } from "../../../src/cove/bosses/cove-boss-combat-cards";
 import {
@@ -28,8 +28,8 @@ describe("Cove Boss 印刷目录", () => {
     for (const card of built.cards) {
       expect(card.boss).toBe(true);
       expect(card.poolEligible).toBe(false);
-      const shambler = (COVE_SHAMBLER_ABILITY_IDS as readonly string[]).includes(card.id);
-      if (shambler) {
+      const combatReadyCard = (COVE_BOSS_ABILITY_READY_IDS as readonly string[]).includes(card.id);
+      if (combatReadyCard) {
         expect(card.combatReady).toBe(true);
         expect(card.textOnly).toBe(false);
       } else {
@@ -48,18 +48,18 @@ describe("Cove Boss 印刷目录", () => {
     expect(coveBossAbilityManifest.length).toBe(18);
   });
 
-  it("战斗卡 9 大型 + 6 召唤：boss 标记与页码", () => {
+  it("战斗卡 9 大型 + 12 召唤：boss 标记与页码", () => {
     const built = loadNormalizedCoveBossCombatCards();
     expect(built.cards).toHaveLength(coveBossCombatCardManifest.length);
     const large = built.cards.filter((c) => c.size === "large");
     const summons = built.cards.filter((c) => c.role === "summon");
     expect(large).toHaveLength(9);
-    expect(summons).toHaveLength(6);
+    expect(summons).toHaveLength(12);
     for (const card of built.cards) {
       expect(card.boss).toBe(true);
       expect(card.poolEligible).toBe(false);
-      const shambler = (COVE_SHAMBLER_COMBAT_CARD_IDS as readonly string[]).includes(card.id);
-      if (shambler) {
+      const combatReadyCard = (COVE_BOSS_COMBAT_READY_IDS as readonly string[]).includes(card.id);
+      if (combatReadyCard) {
         expect(card.combatReady).toBe(true);
         expect(card.textOnly).toBe(false);
       } else {

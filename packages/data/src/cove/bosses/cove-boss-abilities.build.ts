@@ -2,7 +2,7 @@ import type { RawFile } from "../../shared/extract/raw";
 import {
   COVE_BOSS_ABILITIES_BACK,
   COVE_BOSS_ABILITIES_FRONT,
-  COVE_SHAMBLER_ABILITY_IDS,
+  COVE_BOSS_ABILITY_READY_IDS,
   coveBossAbilitiesSchema,
   coveBossAbilityManifest,
   type CoveBossId,
@@ -74,8 +74,8 @@ export function buildCoveBossAbilities(raw: RawFile) {
         sourcePage: page,
         boss: true as const,
         poolEligible: false as const,
-        combatReady: (COVE_SHAMBLER_ABILITY_IDS as readonly string[]).includes(card.id),
-        textOnly: !(COVE_SHAMBLER_ABILITY_IDS as readonly string[]).includes(card.id),
+        combatReady: (COVE_BOSS_ABILITY_READY_IDS as readonly string[]).includes(card.id),
+        textOnly: !(COVE_BOSS_ABILITY_READY_IDS as readonly string[]).includes(card.id),
         front: { sourceFile: COVE_BOSS_ABILITIES_FRONT, textLines: frontBody },
         back: { sourceFile: COVE_BOSS_ABILITIES_BACK, textLines: backBody },
       };

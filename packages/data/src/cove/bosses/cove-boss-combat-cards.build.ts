@@ -2,7 +2,7 @@ import type { RawFile } from "../../shared/extract/raw";
 import {
   COVE_BOSS_LARGE_FRONT,
   COVE_BOSS_MEDIUM_FRONT,
-  COVE_SHAMBLER_COMBAT_CARD_IDS,
+  COVE_BOSS_COMBAT_READY_IDS,
   coveBossCombatCardManifest,
   coveBossCombatCardsSchema,
 } from "./cove-boss-combat-cards";
@@ -47,8 +47,9 @@ export function buildCoveBossCombatCards(mediumRaw: RawFile, largeRaw: RawFile) 
       if (name !== entry.name)
         throw new Error(`Cove Boss 战斗卡名称漂移：${entry.id}（印刷「${name}」）`);
       const roman = ["I", "II", "III"][entry.level - 1] ?? "";
-      if (!roman || !frontLines.some((line) => line.includes(roman)))
-        throw new Error(`Cove Boss 战斗卡等级漂移：${entry.id}`);
+      const romanOk =
+        entry.role === "summon" || (roman && frontLines.some((line) => line.includes(roman)));
+      if (!romanOk) throw new Error(`Cove Boss 战斗卡等级漂移：${entry.id}`);
 
       return {
         id: entry.id,
@@ -64,10 +65,14 @@ export function buildCoveBossCombatCards(mediumRaw: RawFile, largeRaw: RawFile) 
         printedLines: frontLines,
         boss: true as const,
         poolEligible: false as const,
-        combatReady: (COVE_SHAMBLER_COMBAT_CARD_IDS as readonly string[]).includes(entry.id),
-        textOnly: !(COVE_SHAMBLER_COMBAT_CARD_IDS as readonly string[]).includes(entry.id),
-        pendingReview: (COVE_SHAMBLER_COMBAT_CARD_IDS as readonly string[]).includes(entry.id)
-          ? [PENDING_SHAMBLER]
+        combatReady: (COVE_BOSS_COMBAT_READY_IDS as readonly string[]).includes(entry.id),
+        textOnly: !(COVE_BOSS_COMBAT_READY_IDS as readonly string[]).includes(entry.id),
+        pendingReview: (COVE_BOSS_COMBAT_READY_IDS as readonly string[]).includes(entry.id)
+          ? entry.bossId === "shambler"
+            ? [PENDING_SHAMBLER]
+            : [
+                "Song of Desire 魅惑 hold；召唤姿态语义待 #845 / 图标；Luring Tunes / Songs in the Dark 威胁被动 partial",
+              ]
           : [PENDING_CATALOG],
       };
     }),

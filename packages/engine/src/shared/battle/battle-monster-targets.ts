@@ -25,6 +25,7 @@ import {
   TEMPLAR_IMPALER_MONSTER_CARD_ID,
 } from "../../core/bosses/templars/darkest-templars-skills-acc";
 import { templarsProductionCombatActive } from "../../core/bosses/templars/templars-i-deploy";
+import { chainSirenSummonAfterMonsterSkill } from "../../cove/bosses/siren/siren-combat-runtime";
 
 const stances = ["aggressive", "defensive", "ranged", "support"];
 
@@ -308,5 +309,7 @@ export function playMonsterSkillTargets(
     resolutions,
   );
   if (roomApplied.events.some((event) => event.type === "commandRefused")) return roomApplied;
-  return intents.length ? roomApplied : recordMonsterSkill(roomApplied, continuation, casualtyIds);
+  if (intents.length) return roomApplied;
+  const recorded = recordMonsterSkill(roomApplied, continuation, casualtyIds);
+  return chainSirenSummonAfterMonsterSkill(recorded, actor.id, command.skillSlot, primary.areaId);
 }

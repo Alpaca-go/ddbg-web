@@ -235,11 +235,21 @@ export {
 } from "../../cove/bosses/siren/siren-i";
 export {
   applySirenIHighTidePelagicSummon,
+  applySirenTargetAreaSummon,
   chainSirenIHighTidePelagicAfterMonsterSkill,
+  chainSirenSummonAfterMonsterSkill,
   readSirenIHighTidePelagicPlan,
   readSirenIHighTideSkillSlot,
+  readSirenSummonPlan,
   sirenIHighTideShouldSummonPelagic,
-} from "../../cove/bosses/siren/siren-i-combat-runtime";
+  sirenShouldSummonAfterMonsterSkill,
+} from "../../cove/bosses/siren/siren-combat-runtime";
+export { ensureSirenHigherScriptsRegistered } from "../../cove/bosses/siren/siren-higher";
+export {
+  SIREN_II_SCRIPT_ID,
+  SIREN_III_SCRIPT_ID,
+} from "../../cove/bosses/siren/siren-higher-content";
+export { buildSirenICombatCatalog } from "../../cove/bosses/siren/siren-i-projection";
 export {
   ensureShamblerIBossScriptRegistered,
   SHAMBLER_I_COMBAT_ABILITY_CARD_ID,

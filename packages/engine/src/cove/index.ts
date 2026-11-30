@@ -1,8 +1,10 @@
 import { ensureSirenIBossScriptRegistered } from "./bosses/siren/siren-i";
+import { ensureSirenHigherScriptsRegistered } from "./bosses/siren/siren-higher";
 import { ensureShamblerIBossScriptRegistered } from "./bosses/shambler/shambler-i";
 import { ensureShamblerHigherScriptsRegistered } from "./bosses/shambler/shambler-higher";
 export function registerCoveBosses() {
   ensureSirenIBossScriptRegistered();
+  ensureSirenHigherScriptsRegistered();
   ensureShamblerIBossScriptRegistered();
   ensureShamblerHigherScriptsRegistered();
 }

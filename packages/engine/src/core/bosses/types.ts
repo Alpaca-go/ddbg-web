@@ -232,7 +232,7 @@ export type BossThreatPassiveHamletResult = BossThreatPassiveHamletOk | BossHook
 
 export type BossSummonPlacement = "targetArea" | "stanceArea" | "areaD10Marker";
 
-/** `battleStartPyre`：Fanatic 战开局 Pyre；`battleStartWilbur`：Swine Prince 战开局 Wilbur；`battleStartCauldron`：Hag 战开局 Empty Cauldron；`battleStartTentacle`：Shambler 战开局触手；`battleStartOneBodyPart`：Flesh 四部位之一；`collectAllPart`：Collector Collect All 单卡；`calamitousWoodenPew`：Prophet 木长椅；`highTidePelagic`：Siren High Tide 召唤 Pelagic；`skill`：技能召唤（默认）。 */
+/** `battleStartPyre`：Fanatic 战开局 Pyre；`battleStartWilbur`：Swine Prince 战开局 Wilbur；`battleStartCauldron`：Hag 战开局 Empty Cauldron；`battleStartTentacle`：Shambler 战开局触手；`battleStartOneBodyPart`：Flesh 四部位之一；`collectAllPart`：Collector Collect All 单卡；`calamitousWoodenPew`：Prophet 木长椅；`highTidePelagic`：Siren Devour 历史别名；`devourSummon` / `pressureCrashSummon`：Siren 技能召唤；`skill`：技能召唤（默认）。 */
 export type BossSummonPurpose =
   | "skill"
   | "battleStartPyre"
@@ -243,6 +243,8 @@ export type BossSummonPurpose =
   | "collectAllPart"
   | "calamitousWoodenPew"
   | "highTidePelagic"
+  | "devourSummon"
+  | "pressureCrashSummon"
   | "cauldronFullMorph";
 
 export type ProphetWoodenPewIndex = 0 | 1 | 2 | 3;

@@ -14,6 +14,23 @@ export const COVE_SHAMBLER_COMBAT_CARD_IDS = [
   "monster_medium:cove:p027",
 ] as const;
 
+export const COVE_SIREN_COMBAT_CARD_IDS = [
+  "monster_large:cove:p006",
+  "monster_large:cove:p007",
+  "monster_large:cove:p008",
+  "monster_medium:cove:p007",
+  "monster_medium:cove:p013",
+  "monster_medium:cove:p004",
+  "monster_medium:cove:p016",
+  "monster_medium:cove:p001",
+  "monster_medium:cove:p020",
+] as const;
+
+export const COVE_BOSS_COMBAT_READY_IDS = [
+  ...COVE_SHAMBLER_COMBAT_CARD_IDS,
+  ...COVE_SIREN_COMBAT_CARD_IDS,
+] as const;
+
 export const coveBossCombatCardManifest = [
   {
     id: "monster_large:cove:p003",
@@ -121,6 +138,54 @@ export const coveBossCombatCardManifest = [
     role: "summon",
   },
   {
+    id: "monster_medium:cove:p007",
+    bossId: "siren",
+    name: "Pelagic Grouper",
+    level: 1,
+    size: "medium",
+    role: "summon",
+  },
+  {
+    id: "monster_medium:cove:p013",
+    bossId: "siren",
+    name: "Sea Maggot",
+    level: 1,
+    size: "medium",
+    role: "summon",
+  },
+  {
+    id: "monster_medium:cove:p004",
+    bossId: "siren",
+    name: "Drowned Thrall",
+    level: 2,
+    size: "medium",
+    role: "summon",
+  },
+  {
+    id: "monster_medium:cove:p016",
+    bossId: "siren",
+    name: "Pelagic Guardian",
+    level: 2,
+    size: "medium",
+    role: "summon",
+  },
+  {
+    id: "monster_medium:cove:p001",
+    bossId: "siren",
+    name: "Pelagic Shaman",
+    level: 3,
+    size: "medium",
+    role: "summon",
+  },
+  {
+    id: "monster_medium:cove:p020",
+    bossId: "siren",
+    name: "Squiffy Ghast",
+    level: 3,
+    size: "medium",
+    role: "summon",
+  },
+  {
     id: "monster_medium:cove:p029",
     bossId: "drowned_crew",
     name: "Drowned Anchorman",
@@ -186,19 +251,19 @@ export const coveBossCombatCardsSchema = z
       }
     }
     for (const card of file.cards) {
-      const shambler = COVE_SHAMBLER_COMBAT_CARD_IDS.includes(
-        card.id as (typeof COVE_SHAMBLER_COMBAT_CARD_IDS)[number],
+      const combatReady = COVE_BOSS_COMBAT_READY_IDS.includes(
+        card.id as (typeof COVE_BOSS_COMBAT_READY_IDS)[number],
       );
-      if (shambler) {
+      if (combatReady) {
         if (!card.combatReady || card.textOnly)
           ctx.addIssue({
             code: "custom",
-            message: `Shambler 战斗／召唤卡须 combatReady 且 textOnly:false：${card.id}`,
+            message: `Cove Boss 战斗／召唤卡须 combatReady 且 textOnly:false：${card.id}`,
           });
       } else if (card.combatReady || !card.textOnly) {
         ctx.addIssue({
           code: "custom",
-          message: `非 Shambler 战斗卡保持目录态：${card.id}`,
+          message: `非核准 Cove Boss 战斗卡保持目录态：${card.id}`,
         });
       }
     }

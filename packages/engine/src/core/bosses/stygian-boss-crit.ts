@@ -48,6 +48,10 @@ export const STYGIAN_BOSS_CARD_IDS: ReadonlySet<string> = new Set<string>([
   "monster_large:cove:p003",
   "monster_large:cove:p004",
   "monster_large:cove:p005",
+  // Cove Siren I–III（大型战斗卡；Devour / Pressure Crash 召唤物排除）
+  "monster_large:cove:p006",
+  "monster_large:cove:p007",
+  "monster_large:cove:p008",
 ]);
 
 export function stygianBossCritApplies(

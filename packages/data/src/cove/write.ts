@@ -11,6 +11,8 @@ import {
   buildCoveShamblerHigherContent,
   buildCoveShamblerIContent,
 } from "./bosses/shambler/shambler.build";
+import { coveSirenContentSchema, coveSirenHigherContentSchema } from "./bosses/siren/siren";
+import { buildCoveSirenHigherContent, buildCoveSirenIContent } from "./bosses/siren/siren.build";
 
 export function loadNormalizedCoveCurios() {
   return buildCoveCurios(
@@ -65,6 +67,14 @@ export function loadNormalizedCoveShamblerHigher() {
   return coveShamblerHigherContentSchema.parse(buildCoveShamblerHigherContent());
 }
 
+export function loadNormalizedCoveSirenI() {
+  return coveSirenContentSchema.parse(buildCoveSirenIContent());
+}
+
+export function loadNormalizedCoveSirenHigher() {
+  return coveSirenHigherContentSchema.parse(buildCoveSirenHigherContent());
+}
+
 export function writeNormalizedCoveShamblerCombat(
   outputDir = path.join(DATA_ROOT, "normalized/extension/cove"),
 ) {
@@ -77,15 +87,28 @@ export function writeNormalizedCoveShamblerCombat(
   return { shambler_i, shambler_higher };
 }
 
+export function writeNormalizedCoveSirenCombat(
+  outputDir = path.join(DATA_ROOT, "normalized/extension/cove"),
+) {
+  const siren_i = loadNormalizedCoveSirenI();
+  const siren_higher = loadNormalizedCoveSirenHigher();
+  writeDataFiles(outputDir, {
+    "siren_i.json": siren_i,
+    "siren_higher.json": siren_higher,
+  });
+  return { siren_i, siren_higher };
+}
+
 export function writeNormalizedCoveBossCatalog(
   outputDir = path.join(DATA_ROOT, "normalized/extension/cove"),
 ) {
   const boss_abilities = loadNormalizedCoveBossAbilities();
   const boss_combat_cards = loadNormalizedCoveBossCombatCards();
   const shambler = writeNormalizedCoveShamblerCombat(outputDir);
+  const siren = writeNormalizedCoveSirenCombat(outputDir);
   writeDataFiles(outputDir, {
     "boss_abilities.json": boss_abilities,
     "boss_combat_cards.json": boss_combat_cards,
   });
-  return { boss_abilities, boss_combat_cards, ...shambler };
+  return { boss_abilities, boss_combat_cards, ...shambler, ...siren };
 }

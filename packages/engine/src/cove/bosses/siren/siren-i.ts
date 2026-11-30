@@ -4,104 +4,85 @@ import {
   defaultBossSlotPlacementHook,
   defaultFaceTheThreatEmbarkHook,
 } from "../../../core/bosses/default-boss-hooks";
-import type {
-  BossScriptDefinition,
-  BossSummonOk,
-  BossThreatPassiveDungeonOk,
-  BossThreatPassiveHamletOk,
-} from "../../../core/bosses/types";
+import type { BossScriptDefinition, BossSummonOk } from "../../../core/bosses/types";
+import {
+  COVE_SIREN_I_CONTENT,
+  SIREN_I_DEPLOYMENT_ENTRY,
+  SIREN_I_DEVOUR_SKILL_SLOT,
+  SIREN_I_DEVOUR_SUMMON_CARD_ID,
+  SIREN_I_PRESSURE_SKILL_SLOT,
+  SIREN_I_PRESSURE_SUMMON_CARD_ID,
+  SIREN_I_SCRIPT_ID,
+} from "./siren-i-content";
+import {
+  sirenPelagicSummonStance,
+  sirenThreatPassiveDungeon,
+  sirenThreatPassiveHamlet,
+} from "./siren-shared";
 
-/** 引擎脚本 id；与印刷卡 id 分离。 */
-export const SIREN_I_SCRIPT_ID = "boss:cove:siren:1" as const;
+export {
+  SIREN_I_SCRIPT_ID,
+  SIREN_I_DEVOUR_SKILL_SLOT,
+  SIREN_I_PRESSURE_SKILL_SLOT,
+  SIREN_I_DEVOUR_SUMMON_CARD_ID,
+  SIREN_I_PRESSURE_SUMMON_CARD_ID,
+  SIREN_I_HIGH_TIDE_SKILL_SLOT,
+  SIREN_I_PELAGIC_MONSTER_CARD_ID,
+} from "./siren-i-content";
+export const SIREN_I_COMBAT_ABILITY_CARD_ID = COVE_SIREN_I_CONTENT.abilities.combatCardId;
+export const SIREN_I_COMBAT_MONSTER_CARD_ID = COVE_SIREN_I_CONTENT.faces[0]!.rawId;
+export const SIREN_I_DESCRIPTION_ABILITY_CARD_ID = COVE_SIREN_I_CONTENT.abilities.descriptionCardId;
 
-/**
- * Boss Description I（风味面）。
- * Cove `DD_EN_COVE_CARDS_70_120_Boss_Abilities` 正面 p7。
- */
-export const SIREN_I_DESCRIPTION_ABILITY_CARD_ID = "boss_ability:cove:p007" as const;
-
-/**
- * Boss Abilities 战斗面 + 威胁面背面 I（PDF 正面 p10 / 背面 p10）。
- * 地牢侧「Distressing Times I」、村庄侧「Captivating Call I」。
- */
-export const SIREN_I_COMBAT_ABILITY_CARD_ID = "boss_ability:cove:p010" as const;
-
-/**
- * Siren I 战斗卡（Eldritch · Large · Cove）。
- * Cove `monster_large` PDF p6。
- */
-export const SIREN_I_COMBAT_MONSTER_CARD_ID = "monster_large:cove:p006" as const;
-
-/**
- * Pelagic Grouper I（印刷能力卡 p10 指名；不进 `combatEntry`）。
- * Cove `monster_medium` PDF p7 为首印页。
- */
-export const SIREN_I_PELAGIC_MONSTER_CARD_ID = "monster_medium:cove:p007" as const;
-
-/**
- * Siren I · High Tide 技能 slot。
- * 现有受控脚本称 High Tide；印刷 p10 和战斗卡称 Devour。
- */
-export const SIREN_I_HIGH_TIDE_SKILL_SLOT = 2 as const;
-
-/** High Tide 召唤 Pelagic 的怪物姿态；沿用当前受控脚本，完整姿态与技能语义待按印刷卡复核。 */
 export function sirenIPelagicHighTideStance(): "support" {
-  return "support";
+  return sirenPelagicSummonStance();
 }
-
-const dungeonThreatPassive = (): BossThreatPassiveDungeonOk => ({
-  status: "ok",
-  effect: "eldritchMonsterDamageBonus",
-  damageDelta: 2,
-  sourceAbilityCardId: SIREN_I_COMBAT_ABILITY_CARD_ID,
-  rulesRef: ["R11", "spec:§2.3", SIREN_I_COMBAT_ABILITY_CARD_ID],
-});
-
-const hamletThreatPassive = (): BossThreatPassiveHamletOk => ({
-  status: "ok",
-  effect: "abbeyBlocked",
-  blockedBuildings: ["abbey"],
-  sourceAbilityCardId: SIREN_I_COMBAT_ABILITY_CARD_ID,
-  rulesRef: ["R11", "R32", SIREN_I_COMBAT_ABILITY_CARD_ID],
-});
 
 export const sirenIBossScript: BossScriptDefinition = {
   id: SIREN_I_SCRIPT_ID,
   displayName: "Siren I",
   rules: DEFAULT_BOSS_BATTLE_RULES,
   notes:
-    "R38：先攻 2；High Tide → Pelagic 最小 summon 运行时已接；Song of Desire 魅惑 / 完整 AI 仍 hold。",
-  combatEntry: {
-    descriptionAbilityCardId: SIREN_I_DESCRIPTION_ABILITY_CARD_ID,
-    combatAbilityCardId: SIREN_I_COMBAT_ABILITY_CARD_ID,
-    combatMonsterCardId: SIREN_I_COMBAT_MONSTER_CARD_ID,
-    printedInitiativeCards: 2,
-    printedActionsPerRound: 2,
-  },
+    "R38：先攻 2；Devour / Pressure Crash → targetArea 召唤已接；Song of Desire 魅惑 / 完整 AI hold。",
+  combatEntry: SIREN_I_DEPLOYMENT_ENTRY,
   hooks: {
-    threatPassiveDungeon: dungeonThreatPassive,
-    threatPassiveHamlet: hamletThreatPassive,
+    threatPassiveDungeon: () => sirenThreatPassiveDungeon(COVE_SIREN_I_CONTENT.abilities),
+    threatPassiveHamlet: () => sirenThreatPassiveHamlet(COVE_SIREN_I_CONTENT.abilities),
     faceTheThreatEmbark: defaultFaceTheThreatEmbarkHook,
     bossSlotPlacement: defaultBossSlotPlacementHook,
     monsterTurnActionCount: () => ({ status: "ok", value: 2 }),
     summon: (ctx): BossSummonOk | { status: "stub"; message: string; hold?: string } => {
-      const highTide =
+      const devour =
+        ctx.purpose === "devourSummon" ||
         ctx.purpose === "highTidePelagic" ||
-        (ctx.purpose === "skill" && ctx.skillSlot === SIREN_I_HIGH_TIDE_SKILL_SLOT);
-      if (highTide) {
+        (ctx.purpose === "skill" && ctx.skillSlot === SIREN_I_DEVOUR_SKILL_SLOT);
+      const pressure =
+        ctx.purpose === "pressureCrashSummon" ||
+        (ctx.purpose === "skill" && ctx.skillSlot === SIREN_I_PRESSURE_SKILL_SLOT);
+      if (devour) {
         return {
           status: "ok",
           value: {
-            summonMonsterCardId: SIREN_I_PELAGIC_MONSTER_CARD_ID,
+            summonMonsterCardId: SIREN_I_DEVOUR_SUMMON_CARD_ID,
             miniaturePlacement: "targetArea",
-            fixedStance: sirenIPelagicHighTideStance(),
+            fixedStance: sirenPelagicSummonStance(),
+            rulesRef: ["R31", "R-034", "R38", SIREN_I_COMBAT_ABILITY_CARD_ID],
+          },
+        };
+      }
+      if (pressure) {
+        return {
+          status: "ok",
+          value: {
+            summonMonsterCardId: SIREN_I_PRESSURE_SUMMON_CARD_ID,
+            miniaturePlacement: "targetArea",
+            fixedStance: sirenPelagicSummonStance(),
             rulesRef: ["R31", "R-034", "R38", SIREN_I_COMBAT_ABILITY_CARD_ID],
           },
         };
       }
       return {
         status: "stub",
-        message: "Siren I：非 High Tide 技能召唤与 Song of Desire 未接",
+        message: "Siren I：非 Devour / Pressure Crash 召唤未接",
         hold: "R38–R39 / Siren 魅惑 + 其它召唤",
       };
     },

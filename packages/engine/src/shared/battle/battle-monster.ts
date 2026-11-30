@@ -33,7 +33,7 @@ import type {
 } from "../core/command";
 import { nextBattleRoll, newlyDefeatedIds, recordMonsterSkill } from "../dungeon/encounter";
 import { monsterCombatThreatDamageBonus } from "../../core/bosses/threat-passive-runtime";
-import { chainSirenIHighTidePelagicAfterMonsterSkill } from "../../cove/bosses/siren/siren-i-combat-runtime";
+import { chainSirenSummonAfterMonsterSkill } from "../../cove/bosses/siren/siren-combat-runtime";
 import { chainShamblerTentacleAfterMonsterSkill } from "../../cove/bosses/shambler/shambler-i-combat-runtime";
 import {
   TEMPLAR_BODY_SLAM_SKILL_SLOT,
@@ -474,7 +474,7 @@ export function playMonsterSkill(
     actor.id,
     command.skillSlot,
   );
-  return chainSirenIHighTidePelagicAfterMonsterSkill(
+  return chainSirenSummonAfterMonsterSkill(
     shamblerChained,
     actor.id,
     command.skillSlot,

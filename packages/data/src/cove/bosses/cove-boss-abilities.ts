@@ -16,6 +16,20 @@ export const COVE_SHAMBLER_ABILITY_IDS = [
   "boss_ability:cove:p006",
 ] as const;
 
+export const COVE_SIREN_ABILITY_IDS = [
+  "boss_ability:cove:p007",
+  "boss_ability:cove:p008",
+  "boss_ability:cove:p009",
+  "boss_ability:cove:p010",
+  "boss_ability:cove:p011",
+  "boss_ability:cove:p012",
+] as const;
+
+export const COVE_BOSS_ABILITY_READY_IDS = [
+  ...COVE_SHAMBLER_ABILITY_IDS,
+  ...COVE_SIREN_ABILITY_IDS,
+] as const;
+
 /** 印刷页 p001–p018：各 Boss 描述 I–III 与能力 I–III。 */
 export const coveBossAbilityManifest = [
   [1, "shambler", "Shambler", 1, "description"],
@@ -69,19 +83,19 @@ export const coveBossAbilitiesSchema = z
   })
   .superRefine((file, ctx) => {
     for (const card of file.cards) {
-      const shambler = COVE_SHAMBLER_ABILITY_IDS.includes(
-        card.id as (typeof COVE_SHAMBLER_ABILITY_IDS)[number],
+      const combatReady = COVE_BOSS_ABILITY_READY_IDS.includes(
+        card.id as (typeof COVE_BOSS_ABILITY_READY_IDS)[number],
       );
-      if (shambler) {
+      if (combatReady) {
         if (!card.combatReady || card.textOnly)
           ctx.addIssue({
             code: "custom",
-            message: `Shambler 能力卡须 combatReady 且 textOnly:false：${card.id}`,
+            message: `Cove Boss 能力卡须 combatReady 且 textOnly:false：${card.id}`,
           });
       } else if (card.combatReady || !card.textOnly) {
         ctx.addIssue({
           code: "custom",
-          message: `非 Shambler 能力卡保持目录态：${card.id}`,
+          message: `非核准 Cove Boss 能力卡保持目录态：${card.id}`,
         });
       }
     }
