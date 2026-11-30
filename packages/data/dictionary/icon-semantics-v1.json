@@ -3,7 +3,7 @@
   "source": "dictionary/icon-dictionary-v1.8.json",
   "additions": "dictionary/print-icon-additions.json",
   "keyCount": 119,
-  "aliasCount": 1089,
+  "aliasCount": 1092,
   "keys": [
     {
       "key": "area_d10_marker",
@@ -683,11 +683,12 @@
         "aa731a7f72",
         "b30ebecacd",
         "604a7d83ac",
-        "8585fa8523"
+        "8585fa8523",
+        "730a1c073a"
       ],
-      "aliasCount": 15,
-      "cardOccurrences": 142,
-      "occurrences": 142,
+      "aliasCount": 16,
+      "cardOccurrences": 145,
+      "occurrences": 148,
       "rulebookRefs": [],
       "variants": [
         { "iconId": "58cd5040a4", "nameEn": "Debuff (large)", "nameZh": "减益（大）" },
@@ -1372,15 +1373,14 @@
         "6c0295c4e8",
         "9534ad5184",
         "799fbb848f",
-        "11005c7ecb",
         "12012d6f71",
         "f7e863bff1",
         "d6782c39ad",
         "8af845ad07"
       ],
-      "aliasCount": 8,
-      "cardOccurrences": 284,
-      "occurrences": 364,
+      "aliasCount": 7,
+      "cardOccurrences": 263,
+      "occurrences": 310,
       "rulebookRefs": [],
       "variants": [
         {
@@ -1410,11 +1410,12 @@
         "c4fa19b296",
         "d6b68d575f",
         "21af232d0b",
-        "c5731a729f"
+        "c5731a729f",
+        "48dba55bf2"
       ],
-      "aliasCount": 11,
-      "cardOccurrences": 63,
-      "occurrences": 74,
+      "aliasCount": 12,
+      "cardOccurrences": 66,
+      "occurrences": 80,
       "rulebookRefs": [],
       "variants": [
         { "iconId": "9ffbd6087a", "nameEn": "Light (torch)", "nameZh": "光照（火把）" },
@@ -2261,11 +2262,12 @@
         "c89c1278a9",
         "4bb070fd6f",
         "e1224986ff",
-        "e99bb6aa07"
+        "e99bb6aa07",
+        "ec94a38a82"
       ],
-      "aliasCount": 16,
-      "cardOccurrences": 187,
-      "occurrences": 206,
+      "aliasCount": 17,
+      "cardOccurrences": 196,
+      "occurrences": 224,
       "rulebookRefs": [],
       "variants": [
         {
@@ -3294,11 +3296,12 @@
         "f122d682f4",
         "ccca0ec836",
         "a76347ce0f",
+        "11005c7ecb",
         "c8ab800643"
       ],
-      "aliasCount": 7,
-      "cardOccurrences": 205,
-      "occurrences": 205,
+      "aliasCount": 8,
+      "cardOccurrences": 226,
+      "occurrences": 259,
       "rulebookRefs": [],
       "variants": [
         {

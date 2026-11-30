@@ -133,3 +133,22 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 禁写 hash：`5281dfacce`、`1154a8a4d4`、`be78e95113`、`584507e207`（同前批）。
 
 **未改执行层**；先不合入。
+
+---
+
+# Cove 词典 t66u/t67u（Kyries 2026-11-30）
+
+叠在 #850（rank 1212–1228）之后追加 **3** 条，rank **1229–1231**；并更正 #847 既有行 **F7** `11005c7ecb` 的 key（`life` → `stun`，保留 hash，不写 `merged_into`）。`source` = `kyries_approved_proposal_2026-11-29`（口径同 t59u / t62u：只拷贝 key、保留新 hash）。
+
+| 清单 | iconId     | key     | 模板（不并入指纹） |
+| ---- | ---------- | ------- | ------------------ |
+| F51  | 730a1c073a | debuff  | 58cd5040a4         |
+| F35  | 48dba55bf2 | light   | 9ffbd6087a         |
+| F103 | ec94a38a82 | shuffle | f18923574c         |
+| F7†  | 11005c7ecb | stun    | 眩晕语义模板       |
+
+† 非新增 rank，仅 key 更正。
+
+重建：`node tools/pipeline/scripts/build-print-icon-index.mjs`、`node tools/pipeline/scripts/build-icon-semantics.mjs`。
+
+**未落盘其余 45 枚**；禁写 `be78e95113`；**未改执行层**；先不合入。
