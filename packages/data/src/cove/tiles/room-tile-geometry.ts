@@ -29,7 +29,7 @@ export const coveRoomTileGeometrySchema = z
     classificationEvidence: z.array(z.string()).optional(),
     source: coveTileSourceSchema,
     printedRoomNumber: z.union([z.int().min(1).max(12), z.null()]),
-    geometryVerified: z.literal(false),
+    geometryVerified: z.boolean(),
     geometryComplete: z.literal(false),
     usable: z.literal(false),
     runtimeReady: z.literal(false),
@@ -102,6 +102,11 @@ export const coveRoomTileGeometrySchema = z
     }
     for (const special of tile.printedSpecialAreas)
       if (!ids.has(special.areaId)) ctx.addIssue({ code: "custom", message: "特殊区引用未知区域" });
+    if (tile.geometryVerified && tile.number !== 11)
+      ctx.addIssue({
+        code: "custom",
+        message: "仅 11 号板块可 geometryVerified=true（Kyries t66u）",
+      });
   });
 
 export const coveRoomTileGeometryFileSchema = z
@@ -119,9 +124,15 @@ export const coveRoomTileGeometryFileSchema = z
     if (numbers.join(",") !== "1,2,3,4,5,6,7,8,9,10,11,12")
       ctx.addIssue({ code: "custom", message: "必须覆盖 Cove 1–12 号板块" });
     for (const tile of file.tiles) {
-      if (tile.geometryVerified || tile.usable || tile.runtimeReady || tile.geometryComplete)
-        ctx.addIssue({ code: "custom", message: `${tile.id} 必须保持停点` });
+      if (tile.usable || tile.runtimeReady || tile.geometryComplete)
+        ctx.addIssue({
+          code: "custom",
+          message: `${tile.id} usable/runtimeReady/geometryComplete 必须保持停点`,
+        });
     }
+    const verified = file.tiles.filter((tile) => tile.geometryVerified);
+    if (verified.length !== 1 || verified[0]!.number !== 11)
+      ctx.addIssue({ code: "custom", message: "geometryVerified=true 仅允许 room_tile:cove:11" });
   });
 
 export type CoveRoomTileGeometry = z.infer<typeof coveRoomTileGeometrySchema>;

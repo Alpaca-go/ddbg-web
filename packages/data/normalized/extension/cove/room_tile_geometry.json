@@ -1903,7 +1903,7 @@
         "face": "front"
       },
       "printedRoomNumber": 11,
-      "geometryVerified": false,
+      "geometryVerified": true,
       "geometryComplete": false,
       "usable": false,
       "runtimeReady": false,

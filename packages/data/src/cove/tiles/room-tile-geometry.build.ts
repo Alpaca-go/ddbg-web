@@ -29,6 +29,8 @@ type TileGeometryLayer = {
   zeroCapacityAreas?: readonly string[];
   printedSpecialAreas?: readonly { areaId: string; printed: string }[];
   wallNotes?: readonly string[];
+  /** Kyries t66u：仅 11 号可为 true */
+  geometryVerified?: boolean;
 };
 
 function edges(pairs: readonly string[]) {
@@ -74,6 +76,10 @@ function mergeTile(
     printedSpecialAreas: [...(layer.printedSpecialAreas ?? [])],
     wallNotes: [...(layer.wallNotes ?? [])],
     unresolvedMarkers: [],
+    geometryVerified: layer.geometryVerified ?? false,
+    geometryComplete: false as const,
+    usable: false as const,
+    runtimeReady: false as const,
   };
   return coveRoomTileGeometrySchema.parse(base);
 }
@@ -418,6 +424,7 @@ const GEOMETRY_BY_NUMBER: Readonly<Record<number, TileGeometryLayer>> = {
       { areaId: "I", printed: "绿，无字母" },
     ],
     wallNotes: ["右上竖条、第二排中左竖条、底排中右竖条粗黑"],
+    geometryVerified: true,
   },
   12: {
     areas: [
