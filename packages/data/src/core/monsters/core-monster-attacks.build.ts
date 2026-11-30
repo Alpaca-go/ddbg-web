@@ -1,6 +1,5 @@
 import { CORE_MONSTER_ATTACKS } from "./core-monster-attacks";
 import { CORE_MONSTER_NO_ACC, coreMonsterNoAccPrint } from "./core-monster-no-acc";
-import type { MonsterEffectPlan } from "./monster-effects";
 import type { RawCard } from "../../shared/card-normalization";
 import { finishVerification } from "../../shared/icons";
 import { monsterEffectLines } from "../../shared/monsters/monster-effect-line";
@@ -14,33 +13,36 @@ const compact = (text: string) => text.replace(/\s+/g, "");
 type IconSegment = Extract<Segment, { type: "icon" }>;
 const isIcon = (part: Segment): part is IconSegment => part.type === "icon";
 
-function matchesEffectLine(
-  line: readonly Segment[],
+function projectEffectSignatures(
+  lines: readonly (readonly Segment[])[],
   expected: string,
   matches: (part: IconSegment, key: string) => boolean,
-): boolean {
+  shuffleResistVariant = false,
+): string[] | undefined {
+  if (lines.some((line) => !line.length)) return;
   const keys = Array.from(expected.matchAll(/\{([^}]+)\}/g), (match) => match[1]);
   let index = 0;
-  const actual = line.map((part) => {
-    if (part.type === "text") return part.text;
-    if (part.icon.key === "self_plate") return "";
-    const key = keys[index++];
-    return key && matches(part, key) ? `{${key}}` : "{unexpected}";
-  });
-  return compact(actual.join("")) === expected;
-}
-
-function coreMonsterEffectPlan(
-  entry: (typeof CORE_MONSTER_ATTACKS)[number],
-): MonsterEffectPlan | undefined {
-  const { effects } = entry;
-  if (!effects) return;
-  return {
-    source: "print_front",
-    // 这些效果在同一印刷行，自身与目标可以并排。
-    signatures: [monsterEffectLines(effects, `${entry.id} / ${entry.slot}`).join("")],
-    effects,
-  };
+  const signatures = lines.map((line) =>
+    compact(
+      line
+        .map((part) => {
+          if (part.type === "text") return part.text;
+          if (part.icon.key === "self_plate") return "{self_plate}";
+          const key = keys[index++];
+          const printed =
+            shuffleResistVariant && key === "shuffle" && part.icon.key === "shuffle_resist"
+              ? "shuffle_resist"
+              : key;
+          return printed && matches(part, printed) ? `{${printed}}` : "{unexpected}";
+        })
+        .join(""),
+    ),
+  );
+  const combined = signatures.join("").replaceAll("{self_plate}", "");
+  const comparable = shuffleResistVariant
+    ? combined.replaceAll("{shuffle_resist}", "{shuffle}")
+    : combined;
+  return comparable === expected ? signatures : undefined;
 }
 
 /** 核对提取器已分好的技能头部、数字行与效果栏。 */
@@ -88,8 +90,8 @@ export function attachCoreMonsterAttacks<
       if ("rule" in entry) {
         const { rule, effects } = entry;
         const [header = [], ...effectLines] = skill.lines;
-        const [effectLine] = effectLines;
         const signature = coreMonsterNoAccPrint(entry);
+        const signatures = projectEffectSignatures(effectLines, signature, matches);
         const [badge, range, ...targets] = header
           .filter(isIcon)
           .filter(({ icon }) => icon.naming !== "decor" && icon.key !== "target_plate");
@@ -104,10 +106,12 @@ export function attachCoreMonsterAttacks<
           !matches(badge, "skill_number") ||
           effectLines.length !== 1 ||
           JSON.stringify(effectLines) !== JSON.stringify(skill.effect_lines) ||
-          !matchesEffectLine(effectLine!, signature, matches) ||
+          !signatures ||
           (rule.side === "self"
             ? text !== start + rule.target ||
-              range !== undefined ||
+              (range !== undefined &&
+                !(entry.id === "monster_medium:p069" && matches(range, "range"))) ||
+              targets.length !== 0 ||
               skill.unlabeled_numbers.length !== 0
             : (text !== start + rule.target.replace(/\s/g, "") + rule.range &&
                 text !== start + rule.range + rule.target.replace(/\s/g, "")) ||
@@ -128,16 +132,23 @@ export function attachCoreMonsterAttacks<
           rules: {
             ...skill.rules,
             ...(effects && {
-              effects: { source: "print_front" as const, effects, signatures: [signature] },
+              effects: { source: "print_front" as const, effects, signatures },
             }),
             coreNoAcc: rule,
           },
         };
       }
-      const { attack } = entry;
-      const plan = coreMonsterEffectPlan(entry);
+      const { attack, effects } = entry;
       const [header = [], numbers = [], ...effectLines] = skill.lines;
-      const expectedEffects = plan?.signatures ?? [];
+      const expectedEffects = effects
+        ? monsterEffectLines(effects, `${entry.id} / ${entry.slot}`).join("")
+        : "";
+      const signatures = projectEffectSignatures(
+        effectLines,
+        expectedEffects,
+        matches,
+        entry.id === "monster_medium:p066" && entry.slot === 3,
+      );
       const [badge, range, ...targets] = header
         .filter(isIcon)
         .filter(({ icon }) => icon.naming !== "decor" && icon.key !== "target_plate");
@@ -147,41 +158,47 @@ export function attachCoreMonsterAttacks<
       const headerStart = compact(`${entry.slot} ${entry.skill}`);
       const targetAndRange = compact(`${attack.target}${attack.range}`);
       const rangeAndTarget = compact(`${attack.range}${attack.target}`);
-      const [crit, acc, rangeNumber] = skill.unlabeled_numbers;
+      const [crit, acc] = skill.unlabeled_numbers;
+      const rangeNumber = skill.unlabeled_numbers.at(-1);
       const [critLabel, accLabel] = skill.printed_labels;
       const [criticalDamage, normalDamage] = numbers.filter(isIcon);
       const numberText = compact(
         numbers.map((part) => (part.type === "text" ? part.text : "{damage}")).join(""),
       );
+      const validNumbers =
+        "crit" in attack
+          ? matches(criticalDamage, "damage") &&
+            matches(normalDamage, "damage") &&
+            numberText ===
+              `Crit${attack.crit}{damage}${attack.criticalDamage}Acc${attack.acc}{damage}${attack.damage}` &&
+            skill.printed_labels.length === 2 &&
+            critLabel?.label === "Crit" &&
+            critLabel.value === attack.crit &&
+            accLabel?.label === "Acc" &&
+            accLabel.value === attack.acc &&
+            skill.unlabeled_numbers.length === 3 &&
+            crit?.anchor.type === "printed_label" &&
+            crit.anchor.label === "Crit" &&
+            crit.numeric === attack.criticalDamage &&
+            acc?.anchor.type === "printed_label" &&
+            acc.anchor.label === "Acc" &&
+            acc.numeric === attack.damage
+          : numberText === `Acc${attack.acc}` &&
+            skill.printed_labels.length === 1 &&
+            critLabel?.label === "Acc" &&
+            critLabel.value === attack.acc &&
+            skill.unlabeled_numbers.length === 1;
       if (
         skill.target !== attack.target ||
-        effectLines.length !== expectedEffects.length ||
+        !signatures ||
         JSON.stringify(effectLines) !== JSON.stringify(skill.effect_lines) ||
-        expectedEffects.some(
-          (expected, index) => !matchesEffectLine(effectLines[index]!, expected, matches),
-        ) ||
         (headerText !== headerStart + targetAndRange &&
           headerText !== headerStart + rangeAndTarget) ||
         !matches(badge, "skill_number") ||
         !matches(range, "range") ||
         targets.length !== attack.targets ||
         targets.some((icon) => !matches(icon, "target_hero")) ||
-        !matches(criticalDamage, "damage") ||
-        !matches(normalDamage, "damage") ||
-        numberText !==
-          `Crit${attack.crit}{damage}${attack.criticalDamage}Acc${attack.acc}{damage}${attack.damage}` ||
-        skill.printed_labels.length !== 2 ||
-        critLabel?.label !== "Crit" ||
-        critLabel.value !== attack.crit ||
-        accLabel?.label !== "Acc" ||
-        accLabel.value !== attack.acc ||
-        skill.unlabeled_numbers.length !== 3 ||
-        crit?.anchor.type !== "printed_label" ||
-        crit.anchor.label !== "Crit" ||
-        crit.numeric !== attack.criticalDamage ||
-        acc?.anchor.type !== "printed_label" ||
-        acc.anchor.label !== "Acc" ||
-        acc.numeric !== attack.damage ||
+        !validNumbers ||
         rangeNumber?.anchor.type !== "beside_icon" ||
         rangeNumber.numeric !== attack.range ||
         rangeNumber.anchor.inside_icon !== null ||
@@ -189,7 +206,7 @@ export function attachCoreMonsterAttacks<
       )
         return fail(entry.slot);
       // 保留旧版目录中独立的压力／条件伤害字段，供旧存档严格比较。
-      const legacyEffects = entry.legacyEffectProjection ? plan?.effects : undefined;
+      const legacyEffects = entry.legacyEffectProjection ? effects : undefined;
       const stress = legacyEffects?.find((effect) => effect.type === "stress");
       const bonus = legacyEffects?.find((effect) => effect.type === "damageBonus");
       return {
@@ -210,19 +227,7 @@ export function attachCoreMonsterAttacks<
               source: "print_front" as const,
             },
           }),
-          ...(plan && {
-            effects: {
-              ...plan,
-              // 旧档逐字段比较保留提取器录入的 Self 底板。
-              signatures: effectLines.some((line) =>
-                line.some((part) => isIcon(part) && part.icon.key === "self_plate"),
-              )
-                ? plan.signatures.map((line) =>
-                    line.replace("{self_effects}Self", "{self_effects}{self_plate}Self"),
-                  )
-                : plan.signatures,
-            },
-          }),
+          ...(effects && { effects: { source: "print_front" as const, signatures, effects } }),
           coreAttack: attack,
         },
       };

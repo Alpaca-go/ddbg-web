@@ -1,7 +1,8 @@
 import { z } from "zod";
 import type { MonsterEffectPlan } from "./monster-effects";
+import { DARKEST_MONSTER_ATTACKS } from "./darkest-monster-attacks";
 
-export const coreMonsterAttackSchema = z.strictObject({
+const attackTarget = {
   target: z.enum([
     "Closest",
     "Most Wounded",
@@ -13,16 +14,23 @@ export const coreMonsterAttackSchema = z.strictObject({
   ]),
   range: z.int().nonnegative(),
   targets: z.int().min(1).max(4),
-  crit: z.int().min(0).max(10),
-  criticalDamage: z.int().nonnegative(),
-  acc: z.int().nonnegative(),
-  damage: z.int().nonnegative(),
-  targetEffectOrder: z.literal("afterAllAttacks").optional(),
-});
+};
+
+export const coreMonsterAttackSchema = z.union([
+  z.strictObject({
+    ...attackTarget,
+    crit: z.int().min(0).max(10),
+    criticalDamage: z.int().nonnegative(),
+    acc: z.int().nonnegative(),
+    damage: z.int().nonnegative(),
+    targetEffectOrder: z.literal("afterAllAttacks").optional(),
+  }),
+  z.strictObject({ ...attackTarget, acc: z.int().nonnegative() }),
+]);
 
 export type CoreMonsterAttack = z.infer<typeof coreMonsterAttackSchema>;
 
-type ApprovedAttack = {
+export type ApprovedAttack = {
   id: string;
   name: string;
   level?: 2 | 3;
@@ -37,6 +45,7 @@ const selfPull = { type: "shuffle", scope: "self", direction: "pull", distance: 
 const selfPush = { type: "shuffle", scope: "self", direction: "push", distance: 1 } as const;
 
 export const CORE_MONSTER_ATTACKS: readonly ApprovedAttack[] = [
+  ...DARKEST_MONSTER_ATTACKS,
   {
     id: "monster_medium:p001",
     name: "Bone Soldier",

@@ -329,7 +329,8 @@ export function readMonsterAttackView(
       JSON.stringify(checkedEffects.data?.effects) !== JSON.stringify(approved.effects)
     )
       return { status: "refused", reason: "核心怪物缺少核准效果参数" };
-    const { crit, criticalDamage, acc, damage, range, targets } = checked.data;
+    const { acc, range, targets } = checked.data;
+    const damage = "crit" in checked.data ? checked.data : undefined;
     const icon = (key: string): SkillSegment => ({
       type: "icon",
       icon: { key, naming: "confirmed" },
@@ -339,12 +340,19 @@ export function readMonsterAttackView(
       hero: null,
       verification: monster.verification,
       printed_labels: [
-        { label: "Crit", value: crit },
+        ...(damage ? [{ label: "Crit" as const, value: damage.crit }] : []),
         { label: "Acc", value: acc },
       ],
       unlabeled_numbers: [
-        { numeric: criticalDamage, anchor: { type: "printed_label", label: "Crit" } },
-        { numeric: damage, anchor: { type: "printed_label", label: "Acc" } },
+        ...(damage
+          ? [
+              {
+                numeric: damage.criticalDamage,
+                anchor: { type: "printed_label" as const, label: "Crit" },
+              },
+              { numeric: damage.damage, anchor: { type: "printed_label" as const, label: "Acc" } },
+            ]
+          : []),
         {
           numeric: range,
           anchor: {
@@ -355,7 +363,7 @@ export function readMonsterAttackView(
         },
       ],
       stats_line: [
-        icon("damage"),
+        ...(damage ? [icon("damage")] : []),
         icon("range"),
         ...Array.from({ length: targets }, () => icon("target_hero")),
       ],
@@ -467,7 +475,9 @@ function resolveMonsterSkillInternal(
   const attack = readMonsterAttackView(monster, skillSlot);
   if (attack.status === "refused") return refused(attack.reason);
   const ordered =
-    coreAttack?.targetEffectOrder === "afterAllAttacks" ||
+    (coreAttack &&
+      "targetEffectOrder" in coreAttack &&
+      coreAttack.targetEffectOrder === "afterAllAttacks") ||
     (coreAttack === undefined &&
       monster.id === "monster_large:p003" &&
       skillSlot === 3 &&
@@ -524,7 +534,9 @@ function resolveMonsterSkillInternal(
       skillPlan?.effects[1]?.type === "light"
     ) &&
     !attack.noAttackRoll &&
+    !(coreAttack && !("crit" in coreAttack)) &&
     !(
+      coreAttack === undefined &&
       monster.id === "monster_medium:p086" &&
       skillSlot === 3 &&
       skillPlan?.effects.every((e) => e.type === "stress")

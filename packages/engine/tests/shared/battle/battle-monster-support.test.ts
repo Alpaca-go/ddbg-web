@@ -117,7 +117,7 @@ it("错误阵营、射程与效果签名漂移均原子拒绝，R-143字段不�
   };
   const drifted = structuredClone(state);
   const driftedSkill = drifted.battle!.monsters![0]!.skills[0]!;
-  const badPlan = { ...driftedSkill.rules!.effects!, signatures: ["bad"] };
+  const badPlan = { ...driftedSkill.rules!.effects!, effects: [] };
   Object.assign(driftedSkill, {
     rules: { ...driftedSkill.rules, effects: badPlan },
   });

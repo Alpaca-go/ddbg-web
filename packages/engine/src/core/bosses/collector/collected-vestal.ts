@@ -22,7 +22,7 @@ function readBoneBearerRally(card: MonsterCardView): CoreMonsterAllySkill | unde
   if (card.id !== id || card.verification.unverified || !skill) return;
   if (skill.rules?.coreNoAcc !== undefined) {
     const approved = readCoreMonsterNoAcc(card, slot)?.rule;
-    return approved?.side === "ally" ? approved : undefined;
+    return approved?.side === "ally" && "heal" in approved ? approved : undefined;
   }
   const signature = skill.effect_lines.map((l) =>
     l

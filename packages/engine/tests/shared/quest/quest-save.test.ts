@@ -5,6 +5,7 @@ import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
 import type { QuestStart } from "../../../../data/src/shared/quest-save";
 import { HERO_SKILL_TRINKET_IDS } from "../../../../data/src/core/heroes/hero-skill-trinkets";
+import { DARKEST_MONSTER_IDENTITIES } from "../../../../data/src/core/monsters/darkest-monster-pool";
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";
 import { naturalParty, naturalQuest } from "../../helpers/natural-quest";
 
@@ -802,6 +803,11 @@ it.each([0, 3, 9, 52])(
       "monster_medium:p010",
     ]);
     const previousCards = new Set([...firstCards, "monster_medium:p007"]);
+    const darkestCards = new Set(
+      DARKEST_MONSTER_IDENTITIES.map(
+        ({ first }) => `monster_medium:p${String(first).padStart(3, "0")}`,
+      ),
+    );
     const previousSources = {
       ...coreQuestSources,
       catalog: {
@@ -813,7 +819,7 @@ it.each([0, 3, 9, 52])(
             if (!rules?.coreAttack && !rules?.coreNoAcc) return skill;
             if (
               rules.coreAttack &&
-              (approvedCount === 52 ||
+              ((approvedCount === 52 && !darkestCards.has(card.id)) ||
                 (approvedCount === 3 && firstCards.has(card.id) && !rules.effects) ||
                 (approvedCount === 9 && previousCards.has(card.id)))
             )
@@ -882,6 +888,12 @@ it.each([0, 3, 9, 52])(
     ).dungeon!.battleCatalog!.monsters.find((card) => card.id === "monster_medium:p016")!;
     Object.assign(bearer.skills[2]!, { target: "Closest" });
     expect(() => roundTrip(rallySave)).toThrow(/快照与回放不一致/);
+    const witchSave = structuredClone(legacy);
+    const witch = (
+      witchSave.snapshot as unknown as GameState
+    ).dungeon!.battleCatalog!.monsters.find((card) => card.id === "monster_medium:p066")!;
+    witch.skills[2]!.rules!.effects!.signatures[0] = "changed";
+    expect(() => roundTrip(witchSave)).toThrow(/快照与回放不一致/);
   },
   120000,
 );

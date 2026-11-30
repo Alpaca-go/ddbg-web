@@ -313,7 +313,9 @@ it("Howl 缺失逐目标结算顺序时原子拒绝", () => {
           ...card,
           skills: card.skills.map((s) => {
             if (s.slot !== 3) return s;
-            const { targetEffectOrder: _order, ...coreAttack } = s.rules!.coreAttack!;
+            const attackRule = s.rules!.coreAttack!;
+            if (!("crit" in attackRule)) throw new Error("Howl 缺少核准伤害规则");
+            const { targetEffectOrder: _order, ...coreAttack } = attackRule;
             void _order;
             return {
               ...s,

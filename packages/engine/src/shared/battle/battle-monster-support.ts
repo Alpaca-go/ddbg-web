@@ -4,6 +4,7 @@ import { finishTurn } from "../dungeon/encounter";
 import { resolveDarkestMonsterSupport } from "../../core/darkest/darkest-monster-support";
 import { addStatusStack, statusProjection, type StatusEffect } from "../core/status";
 import { applyBattleShuffles } from "./battle-shuffle";
+import { CORE_MONSTER_NO_ACC } from "../../../../data/src/core/monsters/core-monster-no-acc";
 
 export type MonsterSupportResolvedEvent = {
   readonly type: "monsterSupportResolved";
@@ -15,11 +16,10 @@ export type MonsterSupportResolvedEvent = {
   readonly message: string;
 };
 
-/** 已核实的最暗友方技能；目标与选招仍由印刷数据决定（R20/R24、R-048）。 */
 export function isDarkestSupportSkill(cardId: string | undefined, slot: number): boolean {
-  return (
-    (cardId === "monster_medium:p069" && slot === 2) ||
-    (cardId === "monster_medium:p086" && (slot === 1 || slot === 2))
+  return CORE_MONSTER_NO_ACC.some(
+    ({ id, slot: skillSlot, rule }) =>
+      id === cardId && skillSlot === slot && rule.side === "ally" && !("heal" in rule),
   );
 }
 

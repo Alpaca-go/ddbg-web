@@ -18,7 +18,7 @@ const combat = {
   areaDistance: 2,
   light: 5,
 };
-it("R-140 Fate’s Pull 命中 Pull2 与压力1；落空无位移或压力", () => {
+it("Fate’s Pull 命中 Pull2 与压力1；落空无位移或压力", () => {
   const before = structuredClone(card);
   expect(resolveMonsterSkill(card, 3, combat, 5)).toMatchObject({
     status: "resolved",

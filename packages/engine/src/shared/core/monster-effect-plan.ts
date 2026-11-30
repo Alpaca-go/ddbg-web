@@ -57,7 +57,7 @@ export function compileMonsterEffectPlan(
   );
   if (JSON.stringify(signatures) !== JSON.stringify(plan.signatures))
     return refuse("怪物效果计划与卡面整行不符（R-048）");
-  // R-140：仅此招上下文映射，保留原始词典及签名。
+  // 旧目录的 Fate’s Pull 只接受已核实的抗性图样变体。
   const witchPull =
     view.id === "monster_medium:p066:skill3" &&
     signatures.length === 1 &&

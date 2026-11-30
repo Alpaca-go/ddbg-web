@@ -3,7 +3,7 @@ import type { MonsterEffectPlan } from "./monster-effects";
 import { monsterEffectLines } from "../../shared/monsters/monster-effect-line";
 
 const range = z.int().nonnegative();
-export const coreMonsterNoAccSchema = z.discriminatedUnion("side", [
+export const coreMonsterNoAccSchema = z.union([
   z.strictObject({
     side: z.literal("hero"),
     target: z.literal("Crowded"),
@@ -18,10 +18,15 @@ export const coreMonsterNoAccSchema = z.discriminatedUnion("side", [
     buffDuration: z.int().positive(),
     heal: z.literal("all"),
   }),
+  z.strictObject({
+    side: z.literal("ally"),
+    target: z.enum(["Closest", "Most Wounded"]),
+    range,
+  }),
 ]);
 
 export type CoreMonsterNoAcc = z.infer<typeof coreMonsterNoAccSchema>;
-export type CoreMonsterAllySkill = Extract<CoreMonsterNoAcc, { side: "ally" }>;
+export type CoreMonsterAllySkill = Extract<CoreMonsterNoAcc, { side: "ally"; heal: "all" }>;
 
 type ApprovedNoAccSkill = {
   id: string;
@@ -59,6 +64,45 @@ export const CORE_MONSTER_NO_ACC: readonly ApprovedNoAccSkill[] = [
   WICKED_SURGE,
   BONE_BEARER_RALLY,
   {
+    id: "monster_medium:p069",
+    name: "Rapturous Cultist",
+    level: 3,
+    slot: 1,
+    skill: "Flesh Wall",
+    rule: { side: "self", target: "Self" },
+    effects: [{ type: "status", scope: "self", kind: "guard", duration: 1 }],
+  },
+  {
+    id: "monster_medium:p069",
+    name: "Rapturous Cultist",
+    level: 3,
+    slot: 2,
+    skill: "Flesh to Flesh",
+    rule: { side: "ally", target: "Most Wounded", range: 0 },
+    effects: [{ type: "heal", scope: "target", amount: 9 }],
+  },
+  {
+    id: "monster_medium:p086",
+    name: "Defensive Growth",
+    level: 3,
+    slot: 1,
+    skill: "Bolster",
+    rule: { side: "ally", target: "Closest", range: 1 },
+    effects: [{ type: "status", scope: "target", kind: "buff", duration: 3 }],
+  },
+  {
+    id: "monster_medium:p086",
+    name: "Defensive Growth",
+    level: 3,
+    slot: 2,
+    skill: "Ritualic Restoration",
+    rule: { side: "ally", target: "Closest", range: 1 },
+    effects: [
+      { type: "shuffle", scope: "self", direction: "push", distance: 2 },
+      { type: "heal", scope: "target", amount: 17 },
+    ],
+  },
+  {
     id: "monster_medium:p053",
     name: "Rattler",
     level: 2,
@@ -88,9 +132,12 @@ export const CORE_MONSTER_NO_ACC: readonly ApprovedNoAccSkill[] = [
 
 export function coreMonsterNoAccPrint(entry: ApprovedNoAccSkill): string {
   const { rule, effects } = entry;
-  if (rule.side === "ally") return `{target_effects}{buff}${rule.buffDuration}t,{heal}All{heal}`;
+  if ("heal" in rule) return `{target_effects}{buff}${rule.buffDuration}t,{heal}All{heal}`;
   const ordinary = effects?.filter((effect) => effect.type !== "cleanse") ?? [];
   const lines = monsterEffectLines(ordinary, `${entry.id} / ${entry.slot}`).join("");
+  if (entry.id === "monster_medium:p069" && entry.slot === 2)
+    return lines.replace("{heal}", "{damage_or_heal_combined_marker}{heal}");
+  if (entry.id === "monster_medium:p086" && entry.slot === 2) return lines + "{heal}";
   const cleanse = effects?.find((effect) => effect.type === "cleanse");
   if (!cleanse) return lines;
   // 旧目录保留印刷的合并治疗标记与 Remove 栏的图样别名、顺序。

@@ -57,11 +57,18 @@ it.each(cases)(
     );
     const changed = structuredClone(card);
     const skill = changed.skills.find((s) => s.slot === slot)!;
-    const bad = { ...skill.rules!.effects!, signatures: ["bad"] };
+    const plan = skill.rules!.effects!;
+    const bad = { ...plan, effects: plan.effects.slice(1) };
     Object.assign(skill, {
       rules: { ...skill.rules, effects: bad },
     });
     expect(resolveDarkestMonsterSupport(changed, slot, context).status).toBe("refused");
+    Object.assign(skill, {
+      lines: [],
+      effect_lines: [],
+      rules: { ...skill.rules, effects: { ...plan, signatures: ["legacy"] } },
+    });
+    expect(resolveDarkestMonsterSupport(changed, slot, context)).toEqual(result);
     expect(card).toEqual(before);
     if (move)
       expect(

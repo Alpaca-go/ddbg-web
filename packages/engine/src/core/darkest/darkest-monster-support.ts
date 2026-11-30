@@ -39,7 +39,7 @@ export function resolveDarkestMonsterSupport(
   const attack = readMonsterAttackView(card, slot);
   if (attack.status === "refused") return attack;
   if (
-    skill.printed_labels.length ||
+    (skill.rules?.coreNoAcc === undefined && skill.printed_labels.length) ||
     !attack.view.stats_line?.some(
       (s) => s.type === "icon" && s.icon.key === "target_monster" && s.icon.naming === "confirmed",
     )
