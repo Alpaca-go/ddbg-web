@@ -29,7 +29,7 @@ pnpm --filter @ddbg/pipeline normalize
 
 ## Cove 板块印刷目录
 
-`extension/cove/room_tile_catalog.json`（`ddbg-cove-room-tile-catalog-v0`）由 `buildCoveRoomTiles` 生成，登记 `room_tile:cove:01`–`12` 与房间卡同名绑定。仅 `DD_COVE_TILES_FRONT.pdf` 六页核准了奇数号正面（1/3/5/7/9/11）；**未见** `DD_COVE_TILES_BACK.pdf`，偶数号及 10/12 号背面来源标待确认。`packages/data/tests/cove/tiles/room-tile.build.test.ts` 校验；见 [Cove 板块审阅](../../../docs/reviews/cove-room-tile-review-2026-11-28.md)。
+`extension/cove/room_tile_catalog.json`（`ddbg-cove-room-tile-catalog-v0`）由 `buildCoveRoomTiles` 生成，登记 `room_tile:cove:01`–`12` 与房间卡同名绑定。`DD_COVE_TILES_FRONT.pdf` / `DD_COVE_TILES_BACK.pdf` 各 6 页已对照印刷房间号登记 `source=verified`（#830 BACK 提取）。`packages/data/tests/cove/tiles/room-tile.build.test.ts` 校验；见 [Cove 板块审阅](../../../docs/reviews/cove-room-tile-review-2026-11-28.md)。
 
 `extension/cove/room_tile_geometry.json`（`ddbg-cove-room-tile-geometry-v0`）由 `buildCoveRoomTileGeometry` 生成，写入 v3 审阅稿中的逻辑区域、邻接、部署与战利品区；**仅** `room_tile:cove:11` 为 Kyries t66u 核准的 `geometryVerified=true`；其余板块 `geometryVerified=false`。全体 `geometryComplete=false`、`usable=false`、`runtimeReady=false`，不注入 icon hash 部署标记。`packages/data/tests/cove/tiles/room-tile-geometry.build.test.ts` 校验；对照 [Cove 板块几何已填提案（v3）](../../../docs/reviews/Cove板块几何已填提案-2026-11-29-v3.md)（较 PR #844 旧稿更新）。
 
