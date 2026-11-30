@@ -351,7 +351,7 @@ it("Graveyard Slash 按技能位置接受未登记射程图样，拒绝可读伤
   expect(() => attachCoreMonsterAttacks(card, raw)).toThrow("核心普通怪物技能卡面漂移");
 });
 
-it("Tempting Goblet 按效果栏位置核对未登记图样、压力数值和图标位置", () => {
+it("Tempting Goblet 核对未登记图样与压力数值", () => {
   const card = structuredClone(loadNormalizedCorebox().monster_medium.cards[1]!);
   if (!("skills" in card)) throw new Error("缺少 Bone Courtier");
   const raw = rawFileSchema
@@ -376,9 +376,6 @@ it("Tempting Goblet 按效果栏位置核对未登记图样、压力数值和图
   const value = skill.effect_lines[0]!.at(-1)!;
   if (value.type !== "text") throw new Error("缺少压力数值");
   value.text = "+2";
-  expect(() => attachCoreMonsterAttacks(card, raw)).toThrow(/p004 \/ 1/);
-  value.text = "+1";
-  placement.bbox[1] -= 20;
   expect(() => attachCoreMonsterAttacks(card, raw)).toThrow(/p004 \/ 1/);
 });
 
@@ -446,7 +443,7 @@ it("Bone Arbalist 按卡面位置核准 Quarrel 与 Bayonet Jab", () => {
   expect(() => attachCoreMonsterAttacks(source, raw)).toThrow(/p007 \/ 1/);
 });
 
-it("Bone Arbalist 效果图样位置漂移时拒绝", () => {
+it("Bayonet Jab 复用提取的技能行，图样坐标变化时生成同样的规则", () => {
   const card = structuredClone(
     loadNormalizedCorebox().monster_medium.cards.find((item) => item.id === "monster_medium:p007")!,
   );
@@ -459,7 +456,11 @@ it("Bone Arbalist 效果图样位置漂移时拒绝", () => {
   );
   if (icon?.type !== "icon") throw new Error("缺少 Bayonet Jab Push 图样");
   const placement = raw.faces.front.icons.find(({ iconId }) => iconId === icon.icon.iconId)!;
-  placement.bbox[1] -= 30;
+  placement.bbox[1] -= 5;
+  placement.bbox[3] -= 5;
+  expect(attachCoreMonsterAttacks(card, raw)).toEqual(card);
+
+  card.skills[1]!.lines.pop();
   expect(() => attachCoreMonsterAttacks(card, raw)).toThrow(/p007 \/ 2/);
 });
 

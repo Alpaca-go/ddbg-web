@@ -3,30 +3,25 @@ import type { RawCard } from "../../shared/card-normalization";
 import type { NormalizedMonsterMediumCard, Segment } from "../../shared/schema";
 
 const compact = (text: string) => text.replace(/\s+/g, "");
-const isIcon = (part: Segment): part is Extract<Segment, { type: "icon" }> => part.type === "icon";
+type IconSegment = Extract<Segment, { type: "icon" }>;
+const isIcon = (part: Segment): part is IconSegment => part.type === "icon";
 
 function matchesEffectLine(
   line: readonly Segment[],
   expected: string,
-  placements: readonly { iconId: string }[],
+  matches: (part: IconSegment, key: string) => boolean,
 ): boolean {
   const keys = Array.from(expected.matchAll(/\{([^}]+)\}/g), (match) => match[1]);
   let index = 0;
   const actual = line.map((part) => {
     if (part.type === "text") return part.text;
-    const key = keys[index];
-    const placement = placements[index++];
-    const { icon } = part;
-    return key &&
-      placement?.iconId === icon.iconId &&
-      (icon.naming === "unverified" || (icon.naming !== "decor" && icon.key === key))
-      ? `{${key}}`
-      : "{unexpected}";
+    const key = keys[index++];
+    return key && matches(part, key) ? `{${key}}` : "{unexpected}";
   });
-  return index === placements.length && compact(actual.join("")) === expected;
+  return compact(actual.join("")) === expected;
 }
 
-/** 核心 FRONT p1、p4、p10 的头部、数字行与效果栏。 */
+/** 核对提取器已分好的技能头部、数字行与效果栏。 */
 export function attachCoreMonsterAttacks(
   card: NormalizedMonsterMediumCard,
   raw: RawCard,
@@ -50,7 +45,7 @@ export function attachCoreMonsterAttacks(
   const front = new Set(
     raw.faces.front.icons.filter((item) => !item.decor).map(({ iconId }) => iconId),
   );
-  const matches = (icon: Extract<Segment, { type: "icon" }> | undefined, key: string) =>
+  const matches = (icon: IconSegment | undefined, key: string) =>
     icon !== undefined &&
     front.has(icon.icon.iconId) &&
     (icon.icon.naming === "unverified" || (icon.icon.naming !== "decor" && icon.icon.key === key));
@@ -59,18 +54,10 @@ export function attachCoreMonsterAttacks(
     skills: card.skills.map((skill) => {
       const entry = entries.find(({ slot }) => slot === skill.slot);
       if (!entry) return skill;
-      const { attack, printEffect } = entry;
+      const { attack } = entry;
       const plan = coreMonsterEffectPlan(entry);
       const [header = [], numbers = [], ...effectLines] = skill.lines;
-      const expectedEffect = plan?.signatures[0];
-      const placements = printEffect
-        ? raw.faces.front.icons
-            .filter(({ decor, bbox: [, top, , bottom] }) => {
-              const center = (top + bottom) / 2;
-              return !decor && center >= printEffect.y[0] && center <= printEffect.y[1];
-            })
-            .sort((a, b) => a.bbox[0] - b.bbox[0])
-        : [];
+      const expectedEffects = plan?.signatures ?? [];
       const [badge, range, ...targets] = header
         .filter(isIcon)
         .filter(({ icon }) => icon.key !== "target_plate");
@@ -86,11 +73,11 @@ export function attachCoreMonsterAttacks(
       if (
         skill.name !== entry.skill ||
         skill.target !== attack.target ||
-        skill.effect_lines.length !== (expectedEffect ? 1 : 0) ||
-        effectLines.length !== skill.effect_lines.length ||
-        (expectedEffect &&
-          (!matchesEffectLine(effectLines[0]!, expectedEffect, placements) ||
-            !matchesEffectLine(skill.effect_lines[0]!, expectedEffect, placements))) ||
+        effectLines.length !== expectedEffects.length ||
+        JSON.stringify(effectLines) !== JSON.stringify(skill.effect_lines) ||
+        expectedEffects.some(
+          (expected, index) => !matchesEffectLine(effectLines[index]!, expected, matches),
+        ) ||
         headerText !== compact(`${entry.slot} ${entry.skill} ${attack.target} ${attack.range}`) ||
         !matches(badge, "skill_number") ||
         !matches(range, "range") ||

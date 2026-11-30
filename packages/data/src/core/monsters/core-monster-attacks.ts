@@ -20,16 +20,12 @@ type ApprovedAttack = {
   slot: number;
   skill: string;
   attack: CoreMonsterAttack;
-  printEffect?: {
-    y: readonly [number, number];
-    effects: MonsterEffectPlan["effects"];
-  };
+  effects?: MonsterEffectPlan["effects"];
 };
 
 const selfPull = { type: "shuffle", scope: "self", direction: "pull", distance: 1 } as const;
 const selfPush = { type: "shuffle", scope: "self", direction: "push", distance: 1 } as const;
 
-/** 核心规则书第 19–24 页与 R-048。效果栏用正面提取坐标的纵向区间定位。 */
 export const CORE_MONSTER_ATTACKS = [
   {
     id: "monster_medium:p001",
@@ -90,7 +86,7 @@ export const CORE_MONSTER_ATTACKS = [
       acc: 5,
       damage: 3,
     },
-    printEffect: { y: [90, 99], effects: [selfPull] },
+    effects: [selfPull],
   },
   {
     id: "monster_medium:p004",
@@ -106,7 +102,7 @@ export const CORE_MONSTER_ATTACKS = [
       acc: 10,
       damage: 3,
     },
-    printEffect: { y: [67, 75], effects: [{ type: "stress", scope: "target", amount: 1 }] },
+    effects: [{ type: "stress", scope: "target", amount: 1 }],
   },
   {
     id: "monster_medium:p010",
@@ -122,13 +118,10 @@ export const CORE_MONSTER_ATTACKS = [
       acc: 9,
       damage: 3,
     },
-    printEffect: {
-      y: [74, 82],
-      effects: [
-        { type: "status", scope: "target", kind: "stun", duration: 2 },
-        { type: "shuffle", scope: "target", direction: "push", distance: 1 },
-      ],
-    },
+    effects: [
+      { type: "status", scope: "target", kind: "stun", duration: 2 },
+      { type: "shuffle", scope: "target", direction: "push", distance: 1 },
+    ],
   },
   {
     id: "monster_medium:p010",
@@ -144,7 +137,7 @@ export const CORE_MONSTER_ATTACKS = [
       acc: 5,
       damage: 3,
     },
-    printEffect: { y: [94, 102], effects: [selfPull] },
+    effects: [selfPull],
   },
   {
     id: "monster_medium:p007",
@@ -160,10 +153,7 @@ export const CORE_MONSTER_ATTACKS = [
       acc: 9,
       damage: 5,
     },
-    printEffect: {
-      y: [68, 75],
-      effects: [{ type: "damageBonus", condition: "marked", amount: 1 }],
-    },
+    effects: [{ type: "damageBonus", condition: "marked", amount: 1 }],
   },
   {
     id: "monster_medium:p007",
@@ -179,12 +169,12 @@ export const CORE_MONSTER_ATTACKS = [
       acc: 8,
       damage: 3,
     },
-    printEffect: { y: [93, 97], effects: [selfPush] },
+    effects: [selfPush],
   },
 ] satisfies readonly ApprovedAttack[];
 
 export function coreMonsterEffectPlan(entry: ApprovedAttack): MonsterEffectPlan | undefined {
-  const effects = entry.printEffect?.effects;
+  const { effects } = entry;
   if (!effects) return;
   return {
     source: "print_front",
