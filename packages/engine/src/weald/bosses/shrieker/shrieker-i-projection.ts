@@ -1,3 +1,5 @@
+import { projectShriekerEffect } from "../../../../../data/src/weald/bosses/shrieker/shrieker";
+import { wealdMonsterEffectLine } from "../../../../../data/src/weald/monsters/monster-effect-line";
 import type { MonsterCardView, MonsterSkillView } from "../../../shared/core/monster-skill";
 import type { SkillSegment } from "../../../core/heroes/hero-skill";
 import type { MonsterEffectPlan } from "../../../../../data/src/core/monsters/monster-effects";
@@ -21,7 +23,7 @@ export function buildShriekerICombatCatalog(context: {
   readonly nestInPlay: boolean;
   readonly nestFlightApproved?: true;
 }): MonsterCardView[] {
-  return buildCatalog(content.faces, context, 2);
+  return buildCatalog(content.faces, context, content.abilities.callTheMurder.printedHeal);
 }
 function buildCatalog(
   faces: readonly PrintedFace[],
@@ -52,59 +54,23 @@ function buildCatalog(
       const lines: SkillSegment[][] = [];
       let previousScope = "";
       for (const effect of skill.effects) {
+        const rule: MonsterEffectPlan["effects"][number] =
+          effect.kind === "selfPush" && context.nestInPlay && context.nestFlightApproved
+            ? { type: "heal", scope: "self", amount: heal }
+            : projectShriekerEffect(effect);
+        effects.push(rule);
         const scope = effect.kind === "selfPull" || effect.kind === "selfPush" ? "self" : "target";
-        let tokens: SkillSegment[];
-        switch (effect.kind) {
-          case "selfPull":
-          case "selfPush": {
-            if (effect.kind === "selfPush" && context.nestInPlay && context.nestFlightApproved) {
-              effects.push({ type: "heal", scope: "self", amount: heal });
-              tokens = [icon("heal"), text(String(heal))];
-              break;
-            }
-            const direction = effect.kind === "selfPull" ? "pull" : "push";
-            effects.push({ type: "shuffle", scope: "self", direction, distance: effect.distance });
-            tokens = [
-              icon("shuffle"),
-              text(`${direction === "pull" ? "Pull" : "Push"}${effect.distance}`),
-            ];
-            break;
-          }
-          case "bleed":
-            effects.push({
-              type: "status",
-              scope: "target",
-              kind: "bleed",
-              amount: effect.amount,
-              duration: effect.duration,
-            });
-            tokens = [text(String(effect.amount)), icon("bleed"), text(`${effect.duration}t`)];
-            break;
-          case "stress":
-            effects.push({ type: "stress", scope: "target", amount: effect.amount });
-            tokens = [icon("stress"), text(`+${effect.amount}`)];
-            break;
-          case "debuff":
-            effects.push({
-              type: "status",
-              scope: "target",
-              kind: "debuff",
-              duration: effect.duration,
-            });
-            tokens = [icon("debuff"), text(`${effect.duration}t`)];
-            break;
-          case "disease":
-            effects.push({ type: "disease", scope: "target" });
-            tokens = [icon("disease")];
-            break;
-        }
-        if (scope === previousScope) lines.at(-1)!.push(text(","), ...tokens);
-        else
-          lines.push([
-            icon(scope === "self" ? "self_effects" : "target_effects"),
-            ...(scope === "self" ? [text("Self")] : []),
-            ...tokens,
-          ]);
+        const tokens = wealdMonsterEffectLine({
+          cardId: face.rawId,
+          slot: skill.slot,
+          effects: [rule],
+        })
+          .split(/(\{[a-z_]+\})/)
+          .filter(Boolean)
+          .map((part) => (part.startsWith("{") ? icon(part.slice(1, -1)) : text(part)));
+        if (scope === previousScope)
+          lines.at(-1)!.push(text(","), ...tokens.slice(scope === "self" ? 2 : 1));
+        else lines.push(tokens);
         previousScope = scope;
       }
       const plan = {
