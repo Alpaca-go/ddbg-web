@@ -306,7 +306,10 @@ export const questStartSchema = z.strictObject({
     .enum([
       "hamlet-quest-draw:ruins-two",
       "hamlet-quest-draw:weald-two",
+      "hamlet-quest-draw:cove-two",
       "hamlet-quest-draw:split-one-each",
+      "hamlet-quest-draw:split-ruins-cove",
+      "hamlet-quest-draw:split-weald-cove",
     ])
     .optional(),
   contentPacks: contentPacksSchema.optional(),

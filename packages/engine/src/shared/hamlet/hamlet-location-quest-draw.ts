@@ -1,5 +1,6 @@
 import { createRng } from "../core/rng";
 import {
+  SANDBOX_COVE_EMBARK_QUEST_IDS,
   SANDBOX_WEALD_EMBARK_QUEST_IDS,
   type BasicQuestId,
   type CampaignLevel,
@@ -7,19 +8,82 @@ import {
 import type { ContentPackId } from "../../../../data/src/shared/content-packs";
 import { questsForCampaignLevel, questsForContentPacks } from "./campaign-quest-pool";
 
-export type HamletLocationQuestDeck = "ruins" | "weald";
+export type HamletLocationQuestDeck = "ruins" | "weald" | "cove";
 
 export const HAMLET_QUEST_DRAW_OPTION = {
   ruinsTwo: "hamlet-quest-draw:ruins-two",
   wealdTwo: "hamlet-quest-draw:weald-two",
+  coveTwo: "hamlet-quest-draw:cove-two",
   splitOneEach: "hamlet-quest-draw:split-one-each",
+  splitRuinsCove: "hamlet-quest-draw:split-ruins-cove",
+  splitWealdCove: "hamlet-quest-draw:split-weald-cove",
 } as const;
 
 export type HamletQuestDrawOptionId =
   (typeof HAMLET_QUEST_DRAW_OPTION)[keyof typeof HAMLET_QUEST_DRAW_OPTION];
 
+const DECK_TWO_OPTIONS: ReadonlyArray<{
+  readonly deck: HamletLocationQuestDeck;
+  readonly optionId: HamletQuestDrawOptionId;
+  readonly label: string;
+}> = [
+  {
+    deck: "ruins",
+    optionId: HAMLET_QUEST_DRAW_OPTION.ruinsTwo,
+    label: "遗迹：从遗迹任务堆抽 2 张",
+  },
+  {
+    deck: "weald",
+    optionId: HAMLET_QUEST_DRAW_OPTION.wealdTwo,
+    label: "Weald：从 Weald 任务堆抽 2 张",
+  },
+  {
+    deck: "cove",
+    optionId: HAMLET_QUEST_DRAW_OPTION.coveTwo,
+    label: "Cove：从 Cove 任务堆抽 2 张",
+  },
+];
+
+const DECK_SPLIT_OPTIONS: ReadonlyArray<{
+  readonly a: HamletLocationQuestDeck;
+  readonly b: HamletLocationQuestDeck;
+  readonly optionId: HamletQuestDrawOptionId;
+  readonly label: string;
+}> = [
+  {
+    a: "ruins",
+    b: "weald",
+    optionId: HAMLET_QUEST_DRAW_OPTION.splitOneEach,
+    label: "遗迹与 Weald：两地任务堆各抽 1 张",
+  },
+  {
+    a: "ruins",
+    b: "cove",
+    optionId: HAMLET_QUEST_DRAW_OPTION.splitRuinsCove,
+    label: "遗迹与 Cove：两地任务堆各抽 1 张",
+  },
+  {
+    a: "weald",
+    b: "cove",
+    optionId: HAMLET_QUEST_DRAW_OPTION.splitWealdCove,
+    label: "Weald 与 Cove：两地任务堆各抽 1 张",
+  },
+];
+
+function deckEnabled(deck: HamletLocationQuestDeck, packs?: readonly ContentPackId[]): boolean {
+  if (deck === "ruins") return true;
+  if (deck === "weald") return packs?.includes("weald") === true;
+  return packs?.includes("cove") === true;
+}
+
+/** 已选 Weald 或 Cove 包时启用多地任务堆抽法（规则书：每地点独立任务堆）。 */
+export function hamletExpansionLocationDrawEnabled(packs?: readonly ContentPackId[]): boolean {
+  return packs?.includes("weald") === true || packs?.includes("cove") === true;
+}
+
+/** @deprecated 名称沿用；语义同 `hamletExpansionLocationDrawEnabled`。 */
 export function hamletWealdLocationDrawEnabled(packs?: readonly ContentPackId[]): boolean {
-  return packs?.includes("weald") === true;
+  return hamletExpansionLocationDrawEnabled(packs);
 }
 
 export function questIdsForLocationDeck(
@@ -30,6 +94,10 @@ export function questIdsForLocationDeck(
 ): readonly BasicQuestId[] {
   if (deck === "ruins") {
     return questsForCampaignLevel(campaignLevel).map((q) => q.id);
+  }
+  if (deck === "cove") {
+    if (!contentPacks?.includes("cove") || campaignLevel !== 1) return [];
+    return SANDBOX_COVE_EMBARK_QUEST_IDS;
   }
   if (!contentPacks?.includes("weald")) return [];
   if (campaignLevel === 2 && higherQuests === "tasks-v1")
@@ -72,7 +140,7 @@ export type HamletQuestDrawModePlan = {
   readonly label: string;
 };
 
-/** 合法抽法：单堆≥2 可抽 2；两堆各≥1 可各抽 1（已选 Weald 包且 I 级才有 Weald 堆）。 */
+/** 合法抽法：单堆≥2 可抽 2；两堆各≥1 可各抽 1（已选扩展地点包且 I 级才有扩展堆）。 */
 export function legalHamletQuestDrawModes(
   campaignLevel: CampaignLevel,
   contentPacks: readonly ContentPackId[] | undefined,
@@ -80,43 +148,39 @@ export function legalHamletQuestDrawModes(
   discarded: readonly string[],
   higherQuests?: true | "tasks-v1",
 ): readonly HamletQuestDrawModePlan[] {
-  if (!hamletWealdLocationDrawEnabled(contentPacks)) return [];
-  const ruins = remainingQuestIdsForLocationDeck(
-    "ruins",
-    campaignLevel,
-    contentPacks,
-    currentQuestId,
-    discarded,
-    higherQuests,
-  );
-  const weald = remainingQuestIdsForLocationDeck(
-    "weald",
-    campaignLevel,
-    contentPacks,
-    currentQuestId,
-    discarded,
-    higherQuests,
-  );
+  if (!hamletExpansionLocationDrawEnabled(contentPacks)) return [];
+  const remainingByDeck = Object.fromEntries(
+    (["ruins", "weald", "cove"] as const)
+      .filter((deck) => deckEnabled(deck, contentPacks))
+      .map((deck) => [
+        deck,
+        remainingQuestIdsForLocationDeck(
+          deck,
+          campaignLevel,
+          contentPacks,
+          currentQuestId,
+          discarded,
+          higherQuests,
+        ),
+      ]),
+  ) as Partial<Record<HamletLocationQuestDeck, readonly BasicQuestId[]>>;
   const modes: HamletQuestDrawModePlan[] = [];
-  if (ruins.length >= 2) {
-    modes.push({ optionId: HAMLET_QUEST_DRAW_OPTION.ruinsTwo, label: "遗迹：从遗迹任务堆抽 2 张" });
+  for (const spec of DECK_TWO_OPTIONS) {
+    if (!deckEnabled(spec.deck, contentPacks)) continue;
+    const ids = remainingByDeck[spec.deck] ?? [];
+    if (ids.length >= 2) modes.push({ optionId: spec.optionId, label: spec.label });
   }
-  if (weald.length >= 2) {
-    modes.push({
-      optionId: HAMLET_QUEST_DRAW_OPTION.wealdTwo,
-      label: "Weald：从 Weald 任务堆抽 2 张",
-    });
-  }
-  if (ruins.length >= 1 && weald.length >= 1) {
-    modes.push({
-      optionId: HAMLET_QUEST_DRAW_OPTION.splitOneEach,
-      label: "遗迹与 Weald：两地任务堆各抽 1 张",
-    });
+  for (const spec of DECK_SPLIT_OPTIONS) {
+    if (!deckEnabled(spec.a, contentPacks) || !deckEnabled(spec.b, contentPacks)) continue;
+    const aIds = remainingByDeck[spec.a] ?? [];
+    const bIds = remainingByDeck[spec.b] ?? [];
+    if (aIds.length >= 1 && bIds.length >= 1)
+      modes.push({ optionId: spec.optionId, label: spec.label });
   }
   return modes;
 }
 
-/** 未选 Weald 包或沿用混合内容包过滤时的单池剩余（与改前一致，不按地点分堆）。 */
+/** 未选地点扩展包或沿用混合内容包过滤时的单池剩余（与改前一致，不按地点分堆）。 */
 export function remainingQuestIdsSinglePool(
   campaignLevel: CampaignLevel,
   contentPacks: readonly ContentPackId[] | undefined,
@@ -155,6 +219,12 @@ export function shuffleIds(ids: readonly string[], seed: number, cursor: number)
   return { deck, cursor: nextCursor };
 }
 
+function deckShortLabel(deck: HamletLocationQuestDeck): string {
+  if (deck === "ruins") return "遗迹";
+  if (deck === "weald") return "Weald";
+  return "Cove";
+}
+
 export function executeHamletQuestDrawMode(
   mode: HamletQuestDrawOptionId,
   seed: number,
@@ -167,45 +237,48 @@ export function executeHamletQuestDrawMode(
 ):
   | { readonly offers: readonly BasicQuestId[]; readonly cursor: number }
   | { readonly reason: string } {
-  const ruins = [
-    ...remainingQuestIdsForLocationDeck(
-      "ruins",
-      campaignLevel,
-      contentPacks,
-      currentQuestId,
-      discarded,
-      higherQuests,
-    ),
-  ];
-  const weald = [
-    ...remainingQuestIdsForLocationDeck(
-      "weald",
-      campaignLevel,
-      contentPacks,
-      currentQuestId,
-      discarded,
-      higherQuests,
-    ),
-  ];
-  if (mode === HAMLET_QUEST_DRAW_OPTION.ruinsTwo) {
-    if (ruins.length < 2) return { reason: "遗迹任务堆剩余不足 2 张，无法按所选抽法抽牌（R33）" };
-    const drawn = shuffleIds(ruins, seed, cursor);
+  const remainingByDeck = Object.fromEntries(
+    (["ruins", "weald", "cove"] as const).map((deck) => [
+      deck,
+      [
+        ...remainingQuestIdsForLocationDeck(
+          deck,
+          campaignLevel,
+          contentPacks,
+          currentQuestId,
+          discarded,
+          higherQuests,
+        ),
+      ],
+    ]),
+  ) as Record<HamletLocationQuestDeck, BasicQuestId[]>;
+
+  for (const spec of DECK_TWO_OPTIONS) {
+    if (mode !== spec.optionId) continue;
+    const ids = remainingByDeck[spec.deck];
+    if (ids.length < 2)
+      return {
+        reason: `${deckShortLabel(spec.deck)} 任务堆剩余不足 2 张，无法按所选抽法抽牌（R33）`,
+      };
+    const drawn = shuffleIds(ids, seed, cursor);
     return { offers: drawn.deck.slice(0, 2) as BasicQuestId[], cursor: drawn.cursor };
   }
-  if (mode === HAMLET_QUEST_DRAW_OPTION.wealdTwo) {
-    if (weald.length < 2) return { reason: "Weald 任务堆剩余不足 2 张，无法按所选抽法抽牌（R33）" };
-    const drawn = shuffleIds(weald, seed, cursor);
-    return { offers: drawn.deck.slice(0, 2) as BasicQuestId[], cursor: drawn.cursor };
-  }
-  if (mode === HAMLET_QUEST_DRAW_OPTION.splitOneEach) {
-    if (ruins.length < 1 || weald.length < 1)
-      return { reason: "遗迹与 Weald 任务堆须各至少有 1 张，无法各抽 1（R33）" };
-    const ruinsDrawn = shuffleIds(ruins, seed, cursor);
-    const wealdDrawn = shuffleIds(weald, seed, ruinsDrawn.cursor);
+
+  for (const spec of DECK_SPLIT_OPTIONS) {
+    if (mode !== spec.optionId) continue;
+    const aIds = remainingByDeck[spec.a];
+    const bIds = remainingByDeck[spec.b];
+    if (aIds.length < 1 || bIds.length < 1)
+      return {
+        reason: `${deckShortLabel(spec.a)} 与 ${deckShortLabel(spec.b)} 任务堆须各至少有 1 张，无法各抽 1（R33）`,
+      };
+    const aDrawn = shuffleIds(aIds, seed, cursor);
+    const bDrawn = shuffleIds(bIds, seed, aDrawn.cursor);
     return {
-      offers: [ruinsDrawn.deck[0]!, wealdDrawn.deck[0]!] as BasicQuestId[],
-      cursor: wealdDrawn.cursor,
+      offers: [aDrawn.deck[0]!, bDrawn.deck[0]!] as BasicQuestId[],
+      cursor: bDrawn.cursor,
     };
   }
+
   return { reason: "任务抽法无效（R33）" };
 }

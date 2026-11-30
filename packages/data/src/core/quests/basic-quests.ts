@@ -1,4 +1,5 @@
 import coreQuestCards from "../../../normalized/corebox/quest_cards.json";
+import coveQuestCards from "../../../normalized/extension/cove/quest_cards.json";
 import wealdQuestCards from "../../../normalized/extension/weald/quest_cards.json";
 import wealdHigherQuestCards from "../../../normalized/extension/weald/higher_quests.json";
 import scout from "../../../normalized/corebox/scout_ahead_distribution.json";
@@ -190,6 +191,66 @@ const questDefinitions = [
     expeditionRegion: "weald" as const,
     verifiedRuleRulings: ["R-242", "R-249"] as const,
     distribution: roomDistributionSchema.parse(patrolTheWoods),
+  },
+  {
+    id: "quest:cove:p001",
+    name: "Test the Waters",
+    level: 1 as const,
+    xpKind: "objective" as const,
+    roomsPerXp: 1,
+    maxRooms: 3,
+    expeditionRegion: "cove" as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestCards.cards.find((c) => c.id === "quest:cove:p001")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p002",
+    name: "Deep Waters",
+    level: 1 as const,
+    xpKind: "all" as const,
+    roomsPerXp: 2,
+    maxRooms: 6,
+    expeditionRegion: "cove" as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestCards.cards.find((c) => c.id === "quest:cove:p002")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p003",
+    name: "Deep Horrors",
+    level: 1 as const,
+    xpKind: "objective" as const,
+    roomsPerXp: 1,
+    maxRooms: 1,
+    expeditionRegion: "cove" as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestCards.cards.find((c) => c.id === "quest:cove:p003")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p004",
+    name: "Unclean Waters",
+    level: 1 as const,
+    xpKind: "lair" as const,
+    roomsPerXp: 1,
+    maxRooms: 3,
+    expeditionRegion: "cove" as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestCards.cards.find((c) => c.id === "quest:cove:p004")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p005",
+    name: "Purify the Eldritch Signs",
+    level: 1 as const,
+    xpKind: "objective" as const,
+    roomsPerXp: 1,
+    maxRooms: 3,
+    expeditionRegion: "cove" as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestCards.cards.find((c) => c.id === "quest:cove:p005")!.distribution,
+    ),
   },
   {
     id: "quest:p006",
@@ -550,9 +611,12 @@ const questDefinitions = [
 ] as const;
 
 const printedQuestCards = new Map(
-  [...coreQuestCards.cards, ...wealdQuestCards.cards, ...wealdHigherQuestCards.cards].map(
-    (card) => [card.id, card] as const,
-  ),
+  [
+    ...coreQuestCards.cards,
+    ...wealdQuestCards.cards,
+    ...wealdHigherQuestCards.cards,
+    ...coveQuestCards.cards,
+  ].map((card) => [card.id, card] as const),
 );
 
 export const basicQuests = questDefinitions.map((quest) => {
@@ -573,7 +637,10 @@ export type CampaignLevel = 1 | 2 | 3;
 export function questsForCampaignLevel(level: CampaignLevel) {
   return basicQuests.filter(
     (q) =>
-      q.level === level && !("bossQuest" in q && q.bossQuest) && q.expeditionRegion !== "weald",
+      q.level === level &&
+      !("bossQuest" in q && q.bossQuest) &&
+      q.expeditionRegion !== "weald" &&
+      q.expeditionRegion !== "cove",
   );
 }
 
@@ -605,6 +672,20 @@ export function isSandboxWealdEmbarkQuest(questId: string): questId is SandboxWe
   return (SANDBOX_WEALD_EMBARK_QUEST_IDS as readonly string[]).includes(questId);
 }
 
+/** I 级正式生产路径（R-272）：p001–p005（须选 Cove 包）；村庄 I 级池仍经 `questsForCampaignLevel` 排除 Cove。 */
+export const SANDBOX_COVE_EMBARK_QUEST_IDS = [
+  "quest:cove:p001",
+  "quest:cove:p002",
+  "quest:cove:p003",
+  "quest:cove:p004",
+  "quest:cove:p005",
+] as const;
+export type SandboxCoveEmbarkQuestId = (typeof SANDBOX_COVE_EMBARK_QUEST_IDS)[number];
+
+export function isSandboxCoveEmbarkQuest(questId: string): questId is SandboxCoveEmbarkQuestId {
+  return (SANDBOX_COVE_EMBARK_QUEST_IDS as readonly string[]).includes(questId);
+}
+
 /** II／III 正式生产路径（`wealdHigherQuestOffers: "tasks-v1"`，R-264／R-265／R-272）。 */
 export const FORMAL_WEALD_HIGHER_TASK_QUEST_IDS = [
   "quest:weald:p006",
@@ -622,16 +703,22 @@ export const FORMAL_WEALD_HIGHER_TASK_QUEST_IDS = [
 /** 沙盒 / 调试出征：I 级普通任务 + 已接通的 Boss 任务卡（R-120）；不含未开放 Weald 地点。 */
 export function sandboxEmbarkQuests() {
   return basicQuests.filter(
-    (q) => (q.level === 1 && q.expeditionRegion !== "weald") || ("bossQuest" in q && q.bossQuest),
+    (q) =>
+      (q.level === 1 && q.expeditionRegion !== "weald" && q.expeditionRegion !== "cove") ||
+      ("bossQuest" in q && q.bossQuest),
   );
 }
 
-/** 按内容包追加已接线沙盒 Weald 任务（须含 weald 包）。 */
+/** 按内容包追加已接线沙盒地点 I 级任务（须含对应扩展包）。 */
 export function sandboxEmbarkQuestsForPacks(packs?: readonly ContentPackId[]) {
-  const base = sandboxEmbarkQuests();
-  if (!packs?.includes("weald")) return base;
-  const extra = basicQuests.filter((q) => isSandboxWealdEmbarkQuest(q.id));
-  return [...base, ...extra];
+  let result = sandboxEmbarkQuests();
+  if (packs?.includes("weald")) {
+    result = [...result, ...basicQuests.filter((q) => isSandboxWealdEmbarkQuest(q.id))];
+  }
+  if (packs?.includes("cove")) {
+    result = [...result, ...basicQuests.filter((q) => isSandboxCoveEmbarkQuest(q.id))];
+  }
+  return result;
 }
 
 /** 任务卡印刷 XP 上限（R-038）；Boss 定额见 R-122 `flatXp`。 */

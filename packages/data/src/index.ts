@@ -41,7 +41,9 @@ export {
   basicQuestExpeditionRegion,
   sandboxEmbarkQuests,
   sandboxEmbarkQuestsForPacks,
+  isSandboxCoveEmbarkQuest,
   isSandboxWealdEmbarkQuest,
+  SANDBOX_COVE_EMBARK_QUEST_IDS,
   SANDBOX_WEALD_EMBARK_QUEST_IDS,
 } from "./core/quests/basic-quests";
 export {
@@ -57,6 +59,7 @@ export {
   questIdPageNumber,
   questMapLayoutMatchesExpedition,
   questMapLayoutPageNumber,
+  formalCoveProductionEmbarkAllowed,
   formalWealdProductionEmbarkAllowed,
   sandboxExpeditionEmbarkBlockReason,
 } from "./core/quests/quest-map-pairing";

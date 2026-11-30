@@ -46,7 +46,11 @@ export function buildRuinsActTransitionPlan(
       ...removedQuestIds,
       ...basicQuests
         .filter(
-          (q) => q.level <= fromLevel && q.id !== "quest:p019" && q.expeditionRegion !== "weald",
+          (q) =>
+            q.level <= fromLevel &&
+            q.id !== "quest:p019" &&
+            q.expeditionRegion !== "weald" &&
+            q.expeditionRegion !== "cove",
         )
         .map((q) => q.id),
     ]),
@@ -105,7 +109,11 @@ export function buildWealdActTransitionPlan(
       if (quest.level > fromLevel) return true;
       if ("bossQuest" in quest && quest.bossQuest) return true;
       if (quest.expeditionRegion === "weald") return !wealdOrdinaryQuestId(id);
-      return quest.expeditionRegion !== undefined && quest.expeditionRegion !== "ruins";
+      return (
+        quest.expeditionRegion !== undefined &&
+        quest.expeditionRegion !== "ruins" &&
+        quest.expeditionRegion !== "cove"
+      );
     })
   )
     throw new Error("任务移出记录须为当前或先前等级的普通任务（遗迹或 Weald）（R-037）");
@@ -121,7 +129,11 @@ export function buildWealdActTransitionPlan(
         ),
       ...basicQuests
         .filter(
-          (q) => q.level <= fromLevel && q.id !== "quest:p019" && q.expeditionRegion !== "weald",
+          (q) =>
+            q.level <= fromLevel &&
+            q.id !== "quest:p019" &&
+            q.expeditionRegion !== "weald" &&
+            q.expeditionRegion !== "cove",
         )
         .map((q) => q.id),
     ]),
