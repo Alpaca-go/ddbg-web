@@ -896,7 +896,7 @@ describe("怪物选招与目标命令接线（R-015、R-024）", () => {
       ...card,
       skills: card.skills.map(({ rules, ...skill }) => ({
         ...skill,
-        ...(rules?.coreAttack ? {} : { rules }),
+        ...(rules && !rules.coreAttack ? { rules } : {}),
         target: "Unknown priority",
       })),
     };

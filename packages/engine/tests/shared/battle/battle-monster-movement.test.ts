@@ -245,7 +245,7 @@ const position = (state: GameState) =>
   state.battle!.entities.find((entity) => entity.id === "m")!.areaId;
 // 合成图 / 状态和改动的 Speed / 射程 / 骰表仅作算法夹具，不回填真实数据。
 const syntheticSkills = soldier.skills.map(({ rules, ...skill }) =>
-  rules?.coreAttack ? skill : { ...skill, rules },
+  rules && !rules.coreAttack ? { ...skill, rules } : skill,
 );
 const ranged = (numeric: number | null): MonsterCardView => ({
   ...soldier,
