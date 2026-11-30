@@ -6,6 +6,8 @@ import { buildWarrensRooms } from "./rooms/room.build";
 import { buildWarrensRoomTiles } from "./tiles/room-tile.build";
 import { loadIconDictionary } from "../shared/dictionary/load";
 import { buildWarrensNormalMonsters } from "./monsters/monsters.build";
+import { buildWarrensLevelOneQuestCards } from "./quests/quest-cards.build";
+import { buildWarrensHigherQuests } from "./quests/higher-quests.build";
 
 export function loadNormalizedWarrensCurios() {
   return buildWarrensCurios(
@@ -62,5 +64,33 @@ export function writeNormalizedWarrensNormalMonsters(
     "monster_medium.json": built.monster_medium,
     "monster_large.json": built.monster_large,
   });
+  return built;
+}
+
+export function loadNormalizedWarrensHigherQuests() {
+  return buildWarrensHigherQuests(
+    rawFileSchema.parse(readDataJson("extract/extension/warrens/raw/quest.json")),
+  );
+}
+
+export function writeNormalizedWarrensHigherQuests(
+  outputDir = path.join(DATA_ROOT, "normalized/extension/warrens"),
+) {
+  const built = loadNormalizedWarrensHigherQuests();
+  writeDataFiles(outputDir, { "higher_quests.json": built });
+  return built;
+}
+
+export function loadNormalizedWarrensLevelOneQuestCards() {
+  return buildWarrensLevelOneQuestCards(
+    rawFileSchema.parse(readDataJson("extract/extension/warrens/raw/quest.json")),
+  );
+}
+
+export function writeNormalizedWarrensLevelOneQuestCards(
+  outputDir = path.join(DATA_ROOT, "normalized/extension/warrens"),
+) {
+  const built = loadNormalizedWarrensLevelOneQuestCards();
+  writeDataFiles(outputDir, { "quest_cards.json": built });
   return built;
 }
