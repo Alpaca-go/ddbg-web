@@ -35,8 +35,6 @@ import { warrensRoomTileGeometryFileSchema } from "../../../../data/src/warrens/
 import warrensPunchboard from "../../../../data/normalized/extension/warrens/punchboard.json";
 import { warrensPunchboardFileSchema } from "../../../../data/src/warrens/punchboard/punchboard";
 import warrensBossRooms from "../../../../data/normalized/extension/warrens/boss_rooms.json";
-import { coveCurioFileSchema } from "../../../../data/src/core/curios/curio";
-import { coveRoomFileSchema } from "../../../../data/src/cove/rooms/room";
 import { warrensBossRoomFileSchema } from "../../../../data/src/warrens/rooms/room";
 
 beforeEach(clearBossScriptsForTest);

@@ -4,6 +4,8 @@
 
 ## 当前开发入口
 
+Cove 和 Warrens 分别在 `origin/cove` 和 `origin/warrens` 上集成。扩展任务从所属分支开始，PR 的目标分支也选所属分支。等两套扩展均完成并确认合入后，再分别合入 `origin/main`。核心盒和 Weald 继续以 `origin/main` 为集成目标。
+
 Weald 扩展按 Kyries 已确认的 [开发计划](./docs/plans/weald-development-plan.md) 顺序推进。新 session 先读该文档的“当前进度与下一步”，核对工作区后接续最早未完成步骤；结束前更新进度、待确认项、下一步和验证结果。
 
 新增或修改内容数据时，按开发计划中的[内容图标语义与效果录入流程](./docs/plans/content-icon-semantic-workflow.md)执行。

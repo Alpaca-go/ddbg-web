@@ -904,7 +904,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
-  await expect(page.getByTestId("nomad-display")).toContainText(" III", { timeout: 60_000 });
+  await expect(page.getByTestId("nomad-display")).toContainText(" III");
   const purchase = page.getByRole("button", { name: /^购买 / }).last();
   const price = Number((await purchase.innerText()).match(/（(\d+) 金）/)![1]);
   await purchase.click();
@@ -914,9 +914,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
-  const equipPurchased = page.getByRole("button", { name: /^hero-0 装备 / });
-  await expect(equipPurchased).toBeVisible({ timeout: 60_000 });
-  await equipPurchased.click();
+  await page.getByRole("button", { name: /^hero-0 装备 / }).click();
   await expect(page.getByTestId("dungeon-gold")).toHaveText(
     `共享金币：${higherNomad.game.dungeon!.gold - price}`,
   );
