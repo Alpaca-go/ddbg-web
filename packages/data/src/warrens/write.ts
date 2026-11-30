@@ -32,12 +32,6 @@ export function loadNormalizedWarrensRooms() {
   );
 }
 
-export function loadNormalizedWarrensRoomTiles() {
-  return buildWarrensRoomTiles(
-    rawFileSchema.parse(readDataJson("extract/extension/warrens/raw/dungeon_tile.json")),
-  );
-}
-
 export function writeNormalizedWarrensRooms(
   outputDir = path.join(DATA_ROOT, "normalized/extension/warrens"),
 ) {
@@ -137,5 +131,17 @@ export function writeNormalizedWarrensStygianRooms(
 ) {
   const built = loadNormalizedWarrensStygianRooms();
   writeDataFiles(outputDir, { "stygian_rooms.json": built });
+  return built;
+}
+
+export function loadNormalizedWarrensRoomTiles() {
+  return buildWarrensRoomTiles();
+}
+
+export function writeNormalizedWarrensRoomTiles(
+  outputDir = path.join(DATA_ROOT, "normalized/extension/warrens"),
+) {
+  const built = loadNormalizedWarrensRoomTiles();
+  writeDataFiles(outputDir, { "room_tile_geometry.json": built });
   return built;
 }

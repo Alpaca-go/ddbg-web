@@ -31,7 +31,7 @@ import warrensLarge from "../../../../data/normalized/extension/warrens/monster_
 import { buildWarrensMonsterCatalogViews } from "../../../src/warrens/monsters/warrens-monster-catalog";
 import { coveRoomFileSchema } from "../../../../data/src/cove/rooms/room";
 import { warrensRoomFileSchema } from "../../../../data/src/warrens/rooms/room";
-import { warrensRoomTileCatalogSchema } from "../../../../data/src/warrens/tiles/room-tile";
+import { warrensRoomTileGeometryFileSchema } from "../../../../data/src/warrens/tiles/room-tile";
 import warrensPunchboard from "../../../../data/normalized/extension/warrens/punchboard.json";
 import { warrensPunchboardFileSchema } from "../../../../data/src/warrens/punchboard/punchboard";
 import warrensBossRooms from "../../../../data/normalized/extension/warrens/boss_rooms.json";
@@ -122,7 +122,7 @@ it("Warrens 目录仅在勾选 Warrens 包时进入战役来源", () => {
   const warrens = {
     curios: warrensCurioFileSchema.parse(warrensCurio).cards,
     rooms: warrensRoomFileSchema.parse(warrensRoom).cards,
-    roomTiles: warrensRoomTileCatalogSchema.parse(warrensTiles).tiles,
+    roomTiles: warrensRoomTileGeometryFileSchema.parse(warrensTiles).tiles,
   };
   const sources = { ...coreQuestSources, warrens };
   expect(sourcesForContentPacks(sources, ["core"]).warrens).toBeUndefined();
@@ -130,7 +130,7 @@ it("Warrens 目录仅在勾选 Warrens 包时进入战役来源", () => {
   const enabled = sourcesForContentPacks(sources, ["core", "warrens"]);
   expect(enabled.warrens?.curios).toHaveLength(16);
   expect(enabled.warrens?.rooms).toHaveLength(9);
-  expect(enabled.warrens?.roomTiles).toHaveLength(6);
+  expect(enabled.warrens?.roomTiles).toHaveLength(12);
   expect(enabled.warrens?.rooms?.every((c) => c.id.startsWith("room:warrens:"))).toBe(true);
   expect(cardContentPack(enabled.warrens!.curios![0]!)).toBe("warrens");
 });
