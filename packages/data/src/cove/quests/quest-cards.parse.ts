@@ -22,17 +22,35 @@ const DISTRIBUTION_SUFFIX = new RegExp(
 );
 const DIST_LINE = /\{icon:[a-f0-9]+\}/;
 
+/** Kyries 2026-11-29/30：灰色数量角标，merged_into decor@262；不是分布 kind（R-249）。 */
+const COVE_DISTRIBUTION_QUANTITY_MARKERS = [
+  printIcon("decor", 262),
+  printIcon("decor", 1093),
+  printIcon("decor", 1094),
+  printIcon("decor", 1095),
+] as const;
+
+const QUANTITY_MARKER_AFTER_KIND = new RegExp(
+  String.raw`^\s*(?:\{icon:(?:` +
+    COVE_DISTRIBUTION_QUANTITY_MARKERS.join("|") +
+    String.raw`)\}\s*)+(\d+)`,
+);
+
 function countAfterDistributionIcon(line: string, hash: string, index: number) {
   let rest = line.slice(index + `{icon:${hash}}`.length);
   rest = rest.replace(DISTRIBUTION_SUFFIX, "");
-  const direct = rest.match(/^(\d+)/);
+  const direct = rest.match(/^\s*(\d+)/);
   if (direct) return Number(direct[1]);
+  const viaQuantityMarker = rest.match(QUANTITY_MARKER_AFTER_KIND);
+  if (viaQuantityMarker) return Number(viaQuantityMarker[1]);
   const beforeNext = rest.split(/\{icon:[a-f0-9]+\}/)[0] ?? "";
   const embedded = beforeNext.match(/(\d+)/);
   return embedded ? Number(embedded[1]) : 1;
 }
 
-/** 自底栏行抽取已裁定 hash 的数量；未映射 hash 忽略（R-048）。 */
+const QUANTITY_MARKER_SET = new Set<string>(COVE_DISTRIBUTION_QUANTITY_MARKERS);
+
+/** 自底栏行抽取已裁定 hash 的数量；灰色角标只作数量后缀（R-249）。 */
 export function parseCoveQuestDistributionLines(lines: readonly string[]) {
   const counts = new Map<string, number>();
   for (const line of lines.filter((l) => DIST_LINE.test(l))) {
@@ -62,7 +80,7 @@ export function distributionSource(page: number, distLines: readonly string[]) {
   for (const line of distLines) {
     for (const hash of line.match(/\{icon:([a-f0-9]+)\}/g) ?? []) {
       const id = hash.slice(6, -1);
-      if (id === printIcon("decor", 262)) continue;
+      if (id === printIcon("decor", 262) || QUANTITY_MARKER_SET.has(id)) continue;
       if (!(id in COVE_QUEST_TOKEN_HASH)) pending.add(id);
     }
   }

@@ -48,6 +48,26 @@ describe("Cove I 级开图出征（整合分支）", () => {
     expect(COVE_APPROVED_ROOM_CARDS).toHaveLength(9);
   });
 
+  it("p003 底栏共 8 枚（empty×3 含灰色角标读法）可沙盒开图", () => {
+    const quest = basicQuests.find((q) => q.id === "quest:cove:p003")!;
+    expect(quest.distribution.counts.find((c) => c.kind === "empty")?.count).toBe(3);
+    expect(roomDistributionTokenTotal(quest.distribution)).toBe(8);
+    expect(sandboxExpeditionEmbarkBlockReason("cove", quest.id, packs)).toBeNull();
+    expect(() => pickEmbarkQuestMapLayout(asQuestMapPairingQuest(quest), 17)).not.toThrow();
+    const game = createCoreDungeonQuest(
+      17,
+      "quest:cove:p003",
+      "radiant",
+      coreParty,
+      coveSources,
+      true,
+      "full",
+      packs,
+    );
+    expect(game.dungeon!.phase).toBe("awaitingProvisions");
+    expect(game.dungeon!.rooms).toHaveLength(8);
+  });
+
   it("p005 底栏共 8 枚可过 QuestMap 校验并沙盒开图", () => {
     const quest = basicQuests.find((q) => q.id === "quest:cove:p005")!;
     expect(roomDistributionTokenTotal(quest.distribution)).toBe(8);
