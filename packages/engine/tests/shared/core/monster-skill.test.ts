@@ -363,8 +363,8 @@ const approvedAttacks = [...cards.cards, ...largeCards.cards].flatMap((base) =>
   ),
 );
 
-it("遗迹与通用 I 级 33 招都有核准攻击规则", () => {
-  expect(approvedAttacks).toHaveLength(33);
+it("遗迹与通用普通怪物的 52 招已录入核准攻击规则", () => {
+  expect(approvedAttacks).toHaveLength(52);
 });
 
 it.each(approvedAttacks)("%s 的核准规则与旧路径在十个骰面上一致", (_, base, skill, attack) => {

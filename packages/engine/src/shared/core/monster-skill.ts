@@ -367,6 +367,7 @@ function resolveMonsterSkillInternal(
   const matches = monster.skills.filter((skill) => skill.slot === skillSlot);
   if (matches.length !== 1) return refused("怪物卡没有唯一对应的技能编号");
   const skillPlan = matches[0]!.rules?.effects;
+  const coreAttack = matches[0]!.rules?.coreAttack;
   if (combat.actor === undefined || "stress" in combat.actor) {
     return refused("必须提供怪物使用者，怪物没有压力轨");
   }
@@ -382,12 +383,19 @@ function resolveMonsterSkillInternal(
   const attack = readMonsterAttackView(monster, skillSlot);
   if (attack.status === "refused") return refused(attack.reason);
   const ordered =
-    monster.id === "monster_large:p003" &&
-    skillSlot === 3 &&
-    skillPlan?.signatures[0] === "{target_effects}{light}-1,{stress}+2,{disease}";
-  // 完整计划已由readMonsterAttackView校验；R-084先只结算攻击/暴击压力。
+    coreAttack?.targetEffectOrder === "afterAllAttacks" ||
+    (coreAttack === undefined &&
+      monster.id === "monster_large:p003" &&
+      skillSlot === 3 &&
+      skillPlan?.signatures[0] === "{target_effects}{light}-1,{stress}+2,{disease}");
   let view = attack.view;
+  let orderedTargetEffects: HeroSkillResolution["orderedMonsterTargetEffects"];
   if (ordered) {
+    const light = attack.targetLight;
+    const stress = view.rules?.target?.stress?.amount;
+    if (!light || !stress || !view.targetDisease)
+      return refused("逐目标结算缺少降光、压力或疾病效果");
+    orderedTargetEffects = { light, stress };
     view = {
       ...view,
       effect_lines: [],
@@ -477,8 +485,8 @@ function resolveMonsterSkillInternal(
           ...(view.targetDisease && baseResolution.outcome !== "miss"
             ? { targetDisease: true as const }
             : {}),
-          ...(ordered && baseResolution.outcome !== "miss"
-            ? { orderedMonsterTargetEffects: { light: -1 as const, stress: 2 as const } }
+          ...(orderedTargetEffects && baseResolution.outcome !== "miss"
+            ? { orderedMonsterTargetEffects: orderedTargetEffects }
             : {}),
           actorLightDelta:
             (baseResolution.actorLightDelta ?? 0) +

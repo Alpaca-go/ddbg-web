@@ -618,8 +618,8 @@ export type SkillEffectsResolution = {
 
 export type HeroSkillResolution = {
   readonly targetDisease?: true;
-  /** R-084：Howl的目标行在全部攻击后逐名执行；待选保留剩余目标。 */
-  readonly orderedMonsterTargetEffects?: { readonly light: -1; readonly stress: 2 };
+  /** 完成全部攻击后，逐名结算光照和压力，再为仍存活的目标处理疾病。 */
+  readonly orderedMonsterTargetEffects?: { readonly light: number; readonly stress: number };
   readonly skillId: string;
   readonly targetId: string;
   readonly status: "resolved" | "refused";

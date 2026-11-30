@@ -6,9 +6,11 @@ import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
 import { nextBattleRoll } from "../../../src/shared/dungeon/encounter";
 import { readMonsterAttackView, resolveMonsterSkill } from "../../../src/shared/core/monster-skill";
-import { attachVerifiedMonsterEffects } from "../../../../data/src/core/monsters/verified-monster-effects.build";
+import { attachCoreMonsterAttacks } from "../../../../data/src/core/monsters/core-monster-attacks.build";
 import large from "../../../../data/normalized/corebox/monster_large.json";
+import largeRaw from "../../../../data/extract/corebox/raw/monster_large.json";
 import { normalizedMonsterLargeFileSchema } from "../../../../data/src/shared/schema";
+import { rawFileSchema } from "../../../../data/src/shared/extract/raw";
 
 const card = sources.catalog.monsters.find((c) => c.id === "monster_large:p003")!;
 const seedFor = (roll: number) =>
@@ -233,12 +235,11 @@ it("攻击死门致死后取消状态，不复活英雄；Rend和Skull Toss均�
   }
 });
 
-it("计划签名、原语数值及作用域漂移均原子拒绝，保留骰序与当前回合", () => {
+it("原语缺失、数值或作用域漂移均原子拒绝，保留骰序与当前回合", () => {
   for (const slot of [1, 2]) {
     const skill = card.skills.find((s) => s.slot === slot)!,
       plan = skill.rules!.effects!;
     for (const changed of [
-      { ...plan, signatures: ["wrong"] },
       { ...plan, effects: plan.effects.slice(1) },
       {
         ...plan,
@@ -281,27 +282,24 @@ it("计划签名、原语数值及作用域漂移均原子拒绝，保留骰序�
 });
 
 it("规范化映射限定Ghoul II p3身份与完整原始行，不接受重命名/等级/页码漂移", () => {
-  const cards = normalizedMonsterLargeFileSchema.parse(large).cards;
+  const ghoul = normalizedMonsterLargeFileSchema.parse(large).cards.find((c) => c.id === card.id)!;
+  const raw = rawFileSchema.parse(largeRaw).cards.find((c) => c.id === card.id)!;
   for (const fields of [{ name: "Bone Captain" }, { level: 3 }, { pages: [4] }])
-    expect(() =>
-      attachVerifiedMonsterEffects(
-        cards.map((c) => (c.id === card.id ? { ...c, ...fields } : c)),
-        true,
-      ),
-    ).toThrow("身份不符");
+    expect(() => attachCoreMonsterAttacks({ ...ghoul, ...fields }, raw)).toThrow(
+      "核心普通怪物技能卡面漂移",
+    );
   expect(() =>
-    attachVerifiedMonsterEffects(
-      cards.map((c) =>
-        c.id === card.id
-          ? { ...c, skills: c.skills.map((s) => (s.slot === 1 ? { ...s, effect_lines: [] } : s)) }
-          : c,
-      ),
-      true,
+    attachCoreMonsterAttacks(
+      {
+        ...ghoul,
+        skills: ghoul.skills.map((s) => (s.slot === 1 ? { ...s, effect_lines: [] } : s)),
+      },
+      raw,
     ),
-  ).toThrow("效果行未核实");
+  ).toThrow("核心普通怪物技能卡面漂移");
 });
 
-it("Howl完整计划逐名续接，未知签名仍整次拒绝", () => {
+it("Howl 缺失逐目标结算顺序时原子拒绝", () => {
   expect(card.skills.find((s) => s.slot === 3)!.rules!.effects).toBeDefined();
   const attack = readMonsterAttackView(card, 3);
   expect(attack.status).toBe("ready");
@@ -315,10 +313,11 @@ it("Howl完整计划逐名续接，未知签名仍整次拒绝", () => {
           ...card,
           skills: card.skills.map((s) => {
             if (s.slot !== 3) return s;
-            const changed = { ...s.rules!.effects!, signatures: ["wrong"] };
+            const { targetEffectOrder: _order, ...coreAttack } = s.rules!.coreAttack!;
+            void _order;
             return {
               ...s,
-              rules: { ...s.rules, effects: changed },
+              rules: { ...s.rules, coreAttack },
             };
           }),
         },

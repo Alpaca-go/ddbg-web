@@ -22,6 +22,7 @@ function matchesEffectLine(
   let index = 0;
   const actual = line.map((part) => {
     if (part.type === "text") return part.text;
+    if (part.icon.key === "self_plate") return "";
     const key = keys[index++];
     return key && matches(part, key) ? `{${key}}` : "{unexpected}";
   });
@@ -35,7 +36,7 @@ function coreMonsterEffectPlan(
   if (!effects) return;
   return {
     source: "print_front",
-    // I 级的效果栏只有一印刷行，自身与目标可以并排。
+    // 这些效果在同一印刷行，自身与目标可以并排。
     signatures: [monsterEffectLines(effects, `${entry.id} / ${entry.slot}`).join("")],
     effects,
   };
@@ -56,7 +57,7 @@ export function attachCoreMonsterAttacks<
   if (
     !("skills" in card) ||
     card.name !== entries[0]!.name ||
-    card.level !== 1 ||
+    entries.some(({ level }) => card.level !== (level ?? 1)) ||
     raw.id !== card.id ||
     raw.faces.front.page !== card.pages[0] ||
     raw.faces.front.file !== `02_DD_CARDS_COREBOX/${printFile}` ||
@@ -86,7 +87,7 @@ export function attachCoreMonsterAttacks<
       const expectedEffects = plan?.signatures ?? [];
       const [badge, range, ...targets] = header
         .filter(isIcon)
-        .filter(({ icon }) => icon.key !== "target_plate");
+        .filter(({ icon }) => icon.naming !== "decor" && icon.key !== "target_plate");
       const headerText = compact(
         header.map((part) => (part.type === "text" ? part.text : "")).join(""),
       );
@@ -157,7 +158,19 @@ export function attachCoreMonsterAttacks<
               source: "print_front" as const,
             },
           }),
-          ...(plan && { effects: plan }),
+          ...(plan && {
+            effects: {
+              ...plan,
+              // 旧档逐字段比较保留提取器录入的 Self 底板。
+              signatures: effectLines.some((line) =>
+                line.some((part) => isIcon(part) && part.icon.key === "self_plate"),
+              )
+                ? plan.signatures.map((line) =>
+                    line.replace("{self_effects}Self", "{self_effects}{self_plate}Self"),
+                  )
+                : plan.signatures,
+            },
+          }),
           coreAttack: attack,
         },
       };
