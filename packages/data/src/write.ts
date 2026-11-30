@@ -19,6 +19,7 @@ export {
   writeNormalizedWarrensHigherQuests,
   writeNormalizedWarrensLevelOneQuestCards,
 } from "./warrens/write";
+export { loadNormalizedWarrensBossRooms, writeNormalizedWarrensBossRooms } from "./warrens/write";
 export {
   loadNormalizedWealdCurios,
   loadNormalizedWealdHigherQuests,

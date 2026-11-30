@@ -52,6 +52,7 @@ export type WarrensQuestSources = {
   readonly medium?: unknown;
   readonly large?: unknown;
   readonly punchboard?: import("../../../../data/src/warrens/punchboard/punchboard").WarrensPunchboardFile;
+  readonly bossRoomSources?: readonly import("../../../../data/src/warrens/rooms/room").WarrensBossRoomCard[];
 };
 
 export type CoreQuestSources = {

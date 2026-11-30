@@ -9,6 +9,7 @@ import { buildWarrensNormalMonsters } from "./monsters/monsters.build";
 import { buildWarrensLevelOneQuestCards } from "./quests/quest-cards.build";
 import { buildWarrensHigherQuests } from "./quests/higher-quests.build";
 import { buildWarrensPunchboard } from "./punchboard/punchboard.build";
+import { buildWarrensBossRooms } from "./rooms/boss-rooms.build";
 
 export function loadNormalizedWarrensCurios() {
   return buildWarrensCurios(
@@ -107,5 +108,19 @@ export function writeNormalizedWarrensPunchboard(
 ) {
   const built = loadNormalizedWarrensPunchboard();
   writeDataFiles(outputDir, { "punchboard.json": built });
+  return built;
+}
+
+export function loadNormalizedWarrensBossRooms() {
+  return buildWarrensBossRooms(
+    rawFileSchema.parse(readDataJson("extract/extension/warrens/raw/room.json")),
+  );
+}
+
+export function writeNormalizedWarrensBossRooms(
+  outputDir = path.join(DATA_ROOT, "normalized/extension/warrens"),
+) {
+  const built = loadNormalizedWarrensBossRooms();
+  writeDataFiles(outputDir, { "boss_rooms.json": built });
   return built;
 }

@@ -34,6 +34,10 @@ import { warrensRoomFileSchema } from "../../../../data/src/warrens/rooms/room";
 import { warrensRoomTileCatalogSchema } from "../../../../data/src/warrens/tiles/room-tile";
 import warrensPunchboard from "../../../../data/normalized/extension/warrens/punchboard.json";
 import { warrensPunchboardFileSchema } from "../../../../data/src/warrens/punchboard/punchboard";
+import warrensBossRooms from "../../../../data/normalized/extension/warrens/boss_rooms.json";
+import { coveCurioFileSchema } from "../../../../data/src/core/curios/curio";
+import { coveRoomFileSchema } from "../../../../data/src/cove/rooms/room";
+import { warrensBossRoomFileSchema } from "../../../../data/src/warrens/rooms/room";
 
 beforeEach(clearBossScriptsForTest);
 const start = {
@@ -171,6 +175,21 @@ it("Warrens 冲压板目录仅在勾选 Warrens 包时进入战役来源", () =>
   expect(cardContentPack(enabled.warrens!.punchboard!.sheet)).toBe("warrens");
 });
 
+it("Warrens Boss 房仅在勾选 Warrens 包时进入战役来源", () => {
+  const warrens = {
+    bossRoomSources: warrensBossRoomFileSchema.parse(warrensBossRooms).cards,
+  };
+  const sources = { ...coreQuestSources, warrens };
+  expect(sourcesForContentPacks(sources, ["core"]).warrens).toBeUndefined();
+  const enabled = sourcesForContentPacks(sources, ["core", "warrens"]);
+  expect(enabled.warrens?.bossRoomSources).toHaveLength(3);
+  expect(enabled.warrens?.bossRoomSources?.every((c) => c.id.startsWith("room:warrens:"))).toBe(
+    true,
+  );
+  expect(enabled.warrens?.bossRoomSources?.every((c) => c.poolEligible === false)).toBe(true);
+  expect(cardContentPack(enabled.warrens!.bossRoomSources![0]!)).toBe("warrens");
+});
+
 it("Cove Curio 与房间目录仅在勾选 Cove 包时进入战役来源", () => {
   const cove = {
     curios: coveCurioFileSchema.parse(coveCurio).cards,
@@ -186,7 +205,7 @@ it("Cove Curio 与房间目录仅在勾选 Cove 包时进入战役来源", () =>
   expect(enabled.cove?.rooms).toHaveLength(9);
   expect(enabled.cove?.rooms?.every((card) => card.id.startsWith("room:cove:"))).toBe(true);
   expect(enabled.cove?.bossRoomSources).toHaveLength(3);
-  expect(enabled.cove?.bossRoomSources.every((card) => card.poolEligible === false)).toBe(true);
+  expect(enabled.cove?.bossRoomSources?.every((card) => card.poolEligible === false)).toBe(true);
   expect(cardContentPack(enabled.cove!.curios![0]!)).toBe("cove");
   expect(cardContentPack(enabled.cove!.rooms[0]!)).toBe("cove");
   expect(
