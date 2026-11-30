@@ -29,14 +29,14 @@
 - **底栏 token**：按 Kyries 2026-11-29 裁定（`docs/handoffs/cove-icon-decisions-confirmed-2026-11-29.json`）展开 `COVE_QUEST_TOKEN_HASH`，重写 `quest_cards.json`。
   - **可开图（8 枚）**：`quest:cove:p003`（Kyries 2026-11-30：底栏 `04e53fa5cc` + `{decor@1093} 3` → empty×3）、`quest:cove:p005` 沙盒已过 QuestMap + `awaitingProvisions`。
   - **仍拒出征（&lt;8）**：p001（`584507e207` 重叠误检）、p002/p004（`be78e95113` lair 待 player_aid 模板）。
-- **未做**：Cove 普通怪战斗（Q-186）、SPECIAL 运行时、II/III、Stygian、零容量。
+- **未做**：Cove 普通怪战斗（Q-186）、SPECIAL 运行时、II/III、Stygian。零容量运行时见 `cove-zero-capacity-runtime-2026-11-30.md`。
 
 ## 此前未做（#863 刀尾项，本刀已闭合部分）
 
 - ~~Cove 怪物牌堆、奇物地点池、`nextExpeditionLocationDecks`／`rebuildLocationQuestDecks` 的 Cove 分支~~ → **已接**（依赖 #828 数据，整合分支内）。
 - ~~Cove 房间出征切换~~ → **已接** `expedition-room-catalog` / 沙盒房间目录。
 - ~~底栏未满 8 导致地图校验拒绝~~ → **部分闭合**（p003/p005 可开图；p001/p002/p004 仍待 lair / 误检 hash）。
-- 任务 SPECIAL 运行时、setAside、Uca Major、腐蚀击杀惩罚、II/III、Boss、Stygian、零容量、板块几何、词典 additions、PvP、英雄包逻辑。
+- 任务 SPECIAL 运行时、setAside、Uca Major、腐蚀击杀惩罚、II/III、Boss、Stygian、板块几何终核（tile 05 等）、词典 additions、PvP、英雄包逻辑。
 - 未改 `print-icon-additions` 或裁定待确认 hash（见 #832 审阅稿）。
 
 ## 验证

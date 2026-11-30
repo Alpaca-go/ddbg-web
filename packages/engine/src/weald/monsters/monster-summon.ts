@@ -6,6 +6,7 @@ import { recordMonsterSkill } from "../../shared/dungeon/encounter";
 import type { MonsterCardView } from "../../shared/core/monster-skill";
 import { insertMonsterInitiative } from "../../core/bosses/monster-initiative";
 import { buildWealdMonsterCatalog } from "./monster-catalog";
+import { coveMechanicsActive } from "../../cove/mechanics";
 import { wealdMechanicsActive, wealdPackSelected } from "../mechanics";
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
@@ -72,7 +73,11 @@ function areaLegalForSummonEnd(state: GameState, areaId: string): boolean {
   const battle = state.battle!;
   const area = battle.areas.find((a) => a.id === areaId);
   if (!area || !Number.isSafeInteger(area.capacity)) return false;
-  if (wealdMechanicsActive(state) && area.zeroCapacity === true) return false;
+  if (
+    (wealdMechanicsActive(state) || coveMechanicsActive(state)) &&
+    area.zeroCapacity === true
+  )
+    return false;
   return area.capacity! >= 1;
 }
 

@@ -147,7 +147,7 @@ export type BattleArea = {
   readonly teleporter?: true;
   readonly teleporterStress?: 2;
   readonly healingForbidden?: true;
-  /** Weald W-03：已核准零容量区；仅 wealdMechanics 时启用回合结束限制。 */
+  /** 零容量区（Weald W-03 / Cove 规则书 Note）；须与对应包机制旗标一并启用回合结束限制。 */
   readonly zeroCapacity?: true;
   readonly endTurnWoundsPerHeroLevel?: number;
   readonly endTurnHeal?: 3;
@@ -185,6 +185,8 @@ export type BattleSetup = {
   readonly shriekerActionsThisRound?: number;
   /** 启用 W-03／W-04；须与出征 contentPacks 含 weald 一并判定。 */
   readonly wealdMechanics?: true;
+  /** Cove 零容量等地点机制；须与出征 contentPacks 含 cove 一并判定。 */
+  readonly coveMechanics?: true;
   readonly wealdPrecious?: true;
   readonly wealdOurs?: true;
   readonly wealdClearingMonsters?: true;
@@ -485,6 +487,7 @@ export type BattleState = BattleSetup & {
   /** Impaler Body Slam 含 shuffle 意图：Pit Toss 延至 shuffle 完结后的 recordMonsterSkill（R-193）。 */
   readonly deferTemplarsPitToss?: true;
   readonly wealdMechanics?: true;
+  readonly coveMechanics?: true;
   readonly wealdPrecious?: true;
   readonly wealdOurs?: true;
   readonly wealdClearingMonsters?: true;

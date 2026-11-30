@@ -78,6 +78,7 @@ import {
 import { bumpAncestor2SwiftTeleportationAfterAction } from "../../core/bosses/ancestor/ancestor2-swift-teleportation";
 import { isAbsoluteNothingnessEntity } from "../../core/bosses/ancestor/ancestor2-absolute-nothingness";
 import { isLivingCombatMonster, isNecroticFungusEntity } from "../../weald/quests/necrotic-fungus";
+import { rejectIfCoveZeroCapacityEndTurn } from "../../cove/mechanics";
 import { rejectIfWealdZeroCapacityEndTurn } from "../../weald/mechanics";
 import { applyFanaticIPyreBattleStart } from "../../core/bosses/fanatic/fanatic-i-combat-runtime";
 import { applyFleshIOneBodyBattleStart } from "../../warrens/bosses/flesh/flesh-i-combat-runtime";
@@ -333,8 +334,10 @@ export function finishTurn(
     state = small.state;
     events = small.events;
   }
-  const zeroCapacity = rejectIfWealdZeroCapacityEndTurn(state, actorId);
-  if (zeroCapacity) return zeroCapacity;
+  const wealdZeroCapacity = rejectIfWealdZeroCapacityEndTurn(state, actorId);
+  if (wealdZeroCapacity) return wealdZeroCapacity;
+  const coveZeroCapacity = rejectIfCoveZeroCapacityEndTurn(state, actorId);
+  if (coveZeroCapacity) return coveZeroCapacity;
   const original = state.battle!;
   const actor = original.entities.find((entity) => entity.id === actorId)!;
   const area = original.areas.find((area) => area.id === actor.areaId);

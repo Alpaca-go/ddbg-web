@@ -387,6 +387,11 @@ export {
   necroticFungusEntitiesForTile,
 } from "./weald/quests/necrotic-fungus";
 export {
+  coveMechanicsActive,
+  coveRoomTileBattleAreas,
+  coveZeroCapacityEndTurnRefusal,
+} from "./cove/mechanics";
+export {
   wealdMechanicsActive,
   wealdRoomTileBattleAreas,
   wealdZeroCapacityEndTurnRefusal,
