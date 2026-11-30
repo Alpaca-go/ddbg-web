@@ -100,25 +100,25 @@
     },
     {
      "iconId": "1f5d70530d",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "dodge",
+     "kind": "other",
+     "meaning_en": "Dodge (value printed next)",
+     "meaning_zh": "闪避（后接数值）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "56ea9289ab",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "level_badge",
+     "kind": "other",
+     "meaning_en": "Level badge (trinkets/boss/quest)",
+     "meaning_zh": "等级徽章（饰品/Boss/任务）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "4648c9e5ec",
@@ -177,14 +177,14 @@
     },
     {
      "iconId": "4879ef90c3",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "skill_number",
+     "kind": "other",
+     "meaning_en": "Monster skill number badge (1/2/3)",
+     "meaning_zh": "怪物技能编号牌（1/2/3）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "73863d0313",
@@ -232,14 +232,14 @@
     },
     {
      "iconId": "4879ef90c3",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "skill_number",
+     "kind": "other",
+     "meaning_en": "Monster skill number badge (1/2/3)",
+     "meaning_zh": "怪物技能编号牌（1/2/3）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "73863d0313",
@@ -309,14 +309,14 @@
     },
     {
      "iconId": "4879ef90c3",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "skill_number",
+     "kind": "other",
+     "meaning_en": "Monster skill number badge (1/2/3)",
+     "meaning_zh": "怪物技能编号牌（1/2/3）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "73863d0313",
@@ -551,47 +551,47 @@
     },
     {
      "iconId": "e8402e9734",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "d10",
+     "kind": "dice_face",
+     "meaning_en": "Ten-sided die roll (range follows)",
+     "meaning_zh": "十面骰判定（后接范围）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "a6bb9cc289",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "d10",
+     "kind": "dice_face",
+     "meaning_en": "Ten-sided die roll (range follows)",
+     "meaning_zh": "十面骰判定（后接范围）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "a6bb9cc289",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "d10",
+     "kind": "dice_face",
+     "meaning_en": "Ten-sided die roll (range follows)",
+     "meaning_zh": "十面骰判定（后接范围）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "e8402e9734",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "d10",
+     "kind": "dice_face",
+     "meaning_en": "Ten-sided die roll (range follows)",
+     "meaning_zh": "十面骰判定（后接范围）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "a0333734e7",
@@ -622,11 +622,8 @@
     "unverified": true,
     "reasons": [
      "icon:1bcf831fea",
-     "icon:1f5d70530d",
      "icon:44abb21285",
-     "icon:4879ef90c3",
      "icon:513f0c5b35",
-     "icon:56ea9289ab",
      "icon:701329b97c",
      "icon:73863d0313",
      "icon:86fb6b3546",
@@ -635,7 +632,6 @@
      "icon:904b2f5950",
      "icon:9648bf70d6",
      "icon:a0333734e7",
-     "icon:a6bb9cc289",
      "icon:bcaf8600be",
      "icon:bda23296e7",
      "icon:be477a0715",
@@ -644,7 +640,6 @@
      "icon:c76546916d",
      "icon:cb3a891f3d",
      "icon:dd08e0e894",
-     "icon:e8402e9734",
      "icon:ed3571b02c",
      "icon:f4d84068a2",
      "icon:f7c80430e4"
@@ -733,14 +728,14 @@
       "left_icon": null,
       "inside_icon": {
        "iconId": "1f5d70530d",
-       "in_dictionary": false,
-       "status": null,
-       "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
+       "in_dictionary": true,
+       "status": "confirmed",
+       "key": "dodge",
+       "kind": "other",
+       "meaning_en": "Dodge (value printed next)",
+       "meaning_zh": "闪避（后接数值）",
        "value": null,
-       "naming": "unverified"
+       "naming": "confirmed"
       }
      }
     }
@@ -806,14 +801,14 @@
         "type": "icon",
         "icon": {
          "iconId": "4879ef90c3",
-         "in_dictionary": false,
-         "status": null,
-         "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
+         "in_dictionary": true,
+         "status": "confirmed",
+         "key": "skill_number",
+         "kind": "other",
+         "meaning_en": "Monster skill number badge (1/2/3)",
+         "meaning_zh": "怪物技能编号牌（1/2/3）",
          "value": null,
-         "naming": "unverified"
+         "naming": "confirmed"
         }
        },
        {
@@ -1012,14 +1007,14 @@
         "type": "icon",
         "icon": {
          "iconId": "4879ef90c3",
-         "in_dictionary": false,
-         "status": null,
-         "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
+         "in_dictionary": true,
+         "status": "confirmed",
+         "key": "skill_number",
+         "kind": "other",
+         "meaning_en": "Monster skill number badge (1/2/3)",
+         "meaning_zh": "怪物技能编号牌（1/2/3）",
          "value": null,
-         "naming": "unverified"
+         "naming": "confirmed"
         }
        },
        {
@@ -1280,14 +1275,14 @@
         "type": "icon",
         "icon": {
          "iconId": "4879ef90c3",
-         "in_dictionary": false,
-         "status": null,
-         "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
+         "in_dictionary": true,
+         "status": "confirmed",
+         "key": "skill_number",
+         "kind": "other",
+         "meaning_en": "Monster skill number badge (1/2/3)",
+         "meaning_zh": "怪物技能编号牌（1/2/3）",
          "value": null,
-         "naming": "unverified"
+         "naming": "confirmed"
         }
        },
        {
@@ -1569,14 +1564,14 @@
       "type": "icon",
       "icon": {
        "iconId": "a6bb9cc289",
-       "in_dictionary": false,
-       "status": null,
-       "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
+       "in_dictionary": true,
+       "status": "confirmed",
+       "key": "d10",
+       "kind": "dice_face",
+       "meaning_en": "Ten-sided die roll (range follows)",
+       "meaning_zh": "十面骰判定（后接范围）",
        "value": null,
-       "naming": "unverified"
+       "naming": "confirmed"
       }
      },
      {
@@ -1605,14 +1600,14 @@
       "type": "icon",
       "icon": {
        "iconId": "a6bb9cc289",
-       "in_dictionary": false,
-       "status": null,
-       "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
+       "in_dictionary": true,
+       "status": "confirmed",
+       "key": "d10",
+       "kind": "dice_face",
+       "meaning_en": "Ten-sided die roll (range follows)",
+       "meaning_zh": "十面骰判定（后接范围）",
        "value": null,
-       "naming": "unverified"
+       "naming": "confirmed"
       }
      },
      {
@@ -1641,14 +1636,14 @@
       "type": "icon",
       "icon": {
        "iconId": "e8402e9734",
-       "in_dictionary": false,
-       "status": null,
-       "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
+       "in_dictionary": true,
+       "status": "confirmed",
+       "key": "d10",
+       "kind": "dice_face",
+       "meaning_en": "Ten-sided die roll (range follows)",
+       "meaning_zh": "十面骰判定（后接范围）",
        "value": null,
-       "naming": "unverified"
+       "naming": "confirmed"
       }
      },
      {
@@ -1677,14 +1672,14 @@
       "type": "icon",
       "icon": {
        "iconId": "e8402e9734",
-       "in_dictionary": false,
-       "status": null,
-       "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
+       "in_dictionary": true,
+       "status": "confirmed",
+       "key": "d10",
+       "kind": "dice_face",
+       "meaning_en": "Ten-sided die roll (range follows)",
+       "meaning_zh": "十面骰判定（后接范围）",
        "value": null,
-       "naming": "unverified"
+       "naming": "confirmed"
       }
      },
      {
@@ -1888,14 +1883,14 @@
     },
     {
      "iconId": "56ea9289ab",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "level_badge",
+     "kind": "other",
+     "meaning_en": "Level badge (trinkets/boss/quest)",
+     "meaning_zh": "等级徽章（饰品/Boss/任务）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "a70eda8681",
@@ -2377,7 +2372,6 @@
      "icon:55aa94c58f",
      "icon:55ad4b3bf2",
      "icon:56e6e729f5",
-     "icon:56ea9289ab",
      "icon:5a1ae218a7",
      "icon:5bc9dca1c0",
      "icon:5c13d5ae00",
@@ -2451,14 +2445,14 @@
       "type": "icon",
       "icon": {
        "iconId": "56ea9289ab",
-       "in_dictionary": false,
-       "status": null,
-       "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
+       "in_dictionary": true,
+       "status": "confirmed",
+       "key": "level_badge",
+       "kind": "other",
+       "meaning_en": "Level badge (trinkets/boss/quest)",
+       "meaning_zh": "等级徽章（饰品/Boss/任务）",
        "value": null,
-       "naming": "unverified"
+       "naming": "confirmed"
       }
      },
      {
@@ -3276,14 +3270,14 @@
     },
     {
      "iconId": "56ea9289ab",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "level_badge",
+     "kind": "other",
+     "meaning_en": "Level badge (trinkets/boss/quest)",
+     "meaning_zh": "等级徽章（饰品/Boss/任务）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "a70eda8681",
@@ -3765,7 +3759,6 @@
      "icon:55aa94c58f",
      "icon:55ad4b3bf2",
      "icon:56e6e729f5",
-     "icon:56ea9289ab",
      "icon:5a1ae218a7",
      "icon:5bc9dca1c0",
      "icon:5c13d5ae00",
@@ -3839,14 +3832,14 @@
       "type": "icon",
       "icon": {
        "iconId": "56ea9289ab",
-       "in_dictionary": false,
-       "status": null,
-       "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
+       "in_dictionary": true,
+       "status": "confirmed",
+       "key": "level_badge",
+       "kind": "other",
+       "meaning_en": "Level badge (trinkets/boss/quest)",
+       "meaning_zh": "等级徽章（饰品/Boss/任务）",
        "value": null,
-       "naming": "unverified"
+       "naming": "confirmed"
       }
      },
      {
@@ -4711,25 +4704,25 @@
     },
     {
      "iconId": "1f5d70530d",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "dodge",
+     "kind": "other",
+     "meaning_en": "Dodge (value printed next)",
+     "meaning_zh": "闪避（后接数值）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "56ea9289ab",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "level_badge",
+     "kind": "other",
+     "meaning_en": "Level badge (trinkets/boss/quest)",
+     "meaning_zh": "等级徽章（饰品/Boss/任务）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "4648c9e5ec",
@@ -4810,14 +4803,14 @@
     },
     {
      "iconId": "4879ef90c3",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "skill_number",
+     "kind": "other",
+     "meaning_en": "Monster skill number badge (1/2/3)",
+     "meaning_zh": "怪物技能编号牌（1/2/3）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "73863d0313",
@@ -4997,14 +4990,14 @@
     },
     {
      "iconId": "b904edf127",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "skill_number",
+     "kind": "other",
+     "meaning_en": "Monster skill number badge (1/2/3)",
+     "meaning_zh": "怪物技能编号牌（1/2/3）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     }
    ],
    "back_icons": [],
@@ -5015,12 +5008,9 @@
      "icon:087d045a66",
      "icon:1358872299",
      "icon:1f26dc63eb",
-     "icon:1f5d70530d",
      "icon:2026b89bfb",
      "icon:27b98753c0",
-     "icon:4879ef90c3",
      "icon:513f0c5b35",
-     "icon:56ea9289ab",
      "icon:6477bbec5a",
      "icon:701329b97c",
      "icon:73863d0313",
@@ -5030,7 +5020,6 @@
      "icon:a7ee47360e",
      "icon:aacd060ba5",
      "icon:b65e69f6e0",
-     "icon:b904edf127",
      "icon:bda23296e7",
      "icon:c62d8b02b3",
      "icon:c76546916d",
@@ -5105,14 +5094,14 @@
       "left_icon": null,
       "inside_icon": {
        "iconId": "1f5d70530d",
-       "in_dictionary": false,
-       "status": null,
-       "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
+       "in_dictionary": true,
+       "status": "confirmed",
+       "key": "dodge",
+       "kind": "other",
+       "meaning_en": "Dodge (value printed next)",
+       "meaning_zh": "闪避（后接数值）",
        "value": null,
-       "naming": "unverified"
+       "naming": "confirmed"
       }
      }
     }
@@ -5267,14 +5256,14 @@
         "type": "icon",
         "icon": {
          "iconId": "4879ef90c3",
-         "in_dictionary": false,
-         "status": null,
-         "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
+         "in_dictionary": true,
+         "status": "confirmed",
+         "key": "skill_number",
+         "kind": "other",
+         "meaning_en": "Monster skill number badge (1/2/3)",
+         "meaning_zh": "怪物技能编号牌（1/2/3）",
          "value": null,
-         "naming": "unverified"
+         "naming": "confirmed"
         }
        },
        {
@@ -5616,14 +5605,14 @@
       "type": "icon",
       "icon": {
        "iconId": "b904edf127",
-       "in_dictionary": false,
-       "status": null,
-       "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
+       "in_dictionary": true,
+       "status": "confirmed",
+       "key": "skill_number",
+       "kind": "other",
+       "meaning_en": "Monster skill number badge (1/2/3)",
+       "meaning_zh": "怪物技能编号牌（1/2/3）",
        "value": null,
-       "naming": "unverified"
+       "naming": "confirmed"
       }
      },
      {
@@ -5733,25 +5722,25 @@
     },
     {
      "iconId": "1f5d70530d",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "dodge",
+     "kind": "other",
+     "meaning_en": "Dodge (value printed next)",
+     "meaning_zh": "闪避（后接数值）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "56ea9289ab",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "level_badge",
+     "kind": "other",
+     "meaning_en": "Level badge (trinkets/boss/quest)",
+     "meaning_zh": "等级徽章（饰品/Boss/任务）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "4648c9e5ec",
@@ -5810,14 +5799,14 @@
     },
     {
      "iconId": "4879ef90c3",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "skill_number",
+     "kind": "other",
+     "meaning_en": "Monster skill number badge (1/2/3)",
+     "meaning_zh": "怪物技能编号牌（1/2/3）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "73863d0313",
@@ -5865,14 +5854,14 @@
     },
     {
      "iconId": "4879ef90c3",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "skill_number",
+     "kind": "other",
+     "meaning_en": "Monster skill number badge (1/2/3)",
+     "meaning_zh": "怪物技能编号牌（1/2/3）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "73863d0313",
@@ -5953,14 +5942,14 @@
     },
     {
      "iconId": "4879ef90c3",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "skill_number",
+     "kind": "other",
+     "meaning_en": "Monster skill number badge (1/2/3)",
+     "meaning_zh": "怪物技能编号牌（1/2/3）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "73863d0313",
@@ -6074,14 +6063,14 @@
     },
     {
      "iconId": "f8f441a0ac",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "skill_number",
+     "kind": "other",
+     "meaning_en": "Monster skill number badge (1/2/3)",
+     "meaning_zh": "怪物技能编号牌（1/2/3）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "7f4ed77130",
@@ -6118,14 +6107,14 @@
     },
     {
      "iconId": "b904edf127",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "skill_number",
+     "kind": "other",
+     "meaning_en": "Monster skill number badge (1/2/3)",
+     "meaning_zh": "怪物技能编号牌（1/2/3）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "dd08e0e894",
@@ -6140,25 +6129,25 @@
     },
     {
      "iconId": "a6bb9cc289",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "d10",
+     "kind": "dice_face",
+     "meaning_en": "Ten-sided die roll (range follows)",
+     "meaning_zh": "十面骰判定（后接范围）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "153e8477d7",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "d10",
+     "kind": "dice_face",
+     "meaning_en": "Ten-sided die roll (range follows)",
+     "meaning_zh": "十面骰判定（后接范围）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "8b5ce59f3a",
@@ -6178,15 +6167,11 @@
     "unverified": true,
     "reasons": [
      "icon:1358872299",
-     "icon:153e8477d7",
-     "icon:1f5d70530d",
      "icon:26a74fc48e",
      "icon:27b98753c0",
      "icon:44abb21285",
-     "icon:4879ef90c3",
      "icon:513f0c5b35",
      "icon:547526dc01",
-     "icon:56ea9289ab",
      "icon:701329b97c",
      "icon:73863d0313",
      "icon:8b5ce59f3a",
@@ -6194,17 +6179,14 @@
      "icon:904b2f5950",
      "icon:93ba3e2dfe",
      "icon:9648bf70d6",
-     "icon:a6bb9cc289",
      "icon:aacd060ba5",
-     "icon:b904edf127",
      "icon:bda23296e7",
      "icon:c62d8b02b3",
      "icon:c76546916d",
      "icon:d40dbdd599",
      "icon:dd08e0e894",
      "icon:ed3571b02c",
-     "icon:f7c80430e4",
-     "icon:f8f441a0ac"
+     "icon:f7c80430e4"
     ]
    },
    "life": 14,
@@ -6290,14 +6272,14 @@
       "left_icon": null,
       "inside_icon": {
        "iconId": "1f5d70530d",
-       "in_dictionary": false,
-       "status": null,
-       "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
+       "in_dictionary": true,
+       "status": "confirmed",
+       "key": "dodge",
+       "kind": "other",
+       "meaning_en": "Dodge (value printed next)",
+       "meaning_zh": "闪避（后接数值）",
        "value": null,
-       "naming": "unverified"
+       "naming": "confirmed"
       }
      }
     }
@@ -6363,14 +6345,14 @@
         "type": "icon",
         "icon": {
          "iconId": "4879ef90c3",
-         "in_dictionary": false,
-         "status": null,
-         "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
+         "in_dictionary": true,
+         "status": "confirmed",
+         "key": "skill_number",
+         "kind": "other",
+         "meaning_en": "Monster skill number badge (1/2/3)",
+         "meaning_zh": "怪物技能编号牌（1/2/3）",
          "value": null,
-         "naming": "unverified"
+         "naming": "confirmed"
         }
        },
        {
@@ -6583,14 +6565,14 @@
         "type": "icon",
         "icon": {
          "iconId": "4879ef90c3",
-         "in_dictionary": false,
-         "status": null,
-         "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
+         "in_dictionary": true,
+         "status": "confirmed",
+         "key": "skill_number",
+         "kind": "other",
+         "meaning_en": "Monster skill number badge (1/2/3)",
+         "meaning_zh": "怪物技能编号牌（1/2/3）",
          "value": null,
-         "naming": "unverified"
+         "naming": "confirmed"
         }
        },
        {
@@ -6850,14 +6832,14 @@
         "type": "icon",
         "icon": {
          "iconId": "4879ef90c3",
-         "in_dictionary": false,
-         "status": null,
-         "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
+         "in_dictionary": true,
+         "status": "confirmed",
+         "key": "skill_number",
+         "kind": "other",
+         "meaning_en": "Monster skill number badge (1/2/3)",
+         "meaning_zh": "怪物技能编号牌（1/2/3）",
          "value": null,
-         "naming": "unverified"
+         "naming": "confirmed"
         }
        },
        {
@@ -7012,14 +6994,14 @@
       "type": "icon",
       "icon": {
        "iconId": "a6bb9cc289",
-       "in_dictionary": false,
-       "status": null,
-       "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
+       "in_dictionary": true,
+       "status": "confirmed",
+       "key": "d10",
+       "kind": "dice_face",
+       "meaning_en": "Ten-sided die roll (range follows)",
+       "meaning_zh": "十面骰判定（后接范围）",
        "value": null,
-       "naming": "unverified"
+       "naming": "confirmed"
       }
      },
      {
@@ -7066,14 +7048,14 @@
       "type": "icon",
       "icon": {
        "iconId": "153e8477d7",
-       "in_dictionary": false,
-       "status": null,
-       "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
+       "in_dictionary": true,
+       "status": "confirmed",
+       "key": "d10",
+       "kind": "dice_face",
+       "meaning_en": "Ten-sided die roll (range follows)",
+       "meaning_zh": "十面骰判定（后接范围）",
        "value": null,
-       "naming": "unverified"
+       "naming": "confirmed"
       }
      },
      {
@@ -7102,14 +7084,14 @@
       "type": "icon",
       "icon": {
        "iconId": "f8f441a0ac",
-       "in_dictionary": false,
-       "status": null,
-       "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
+       "in_dictionary": true,
+       "status": "confirmed",
+       "key": "skill_number",
+       "kind": "other",
+       "meaning_en": "Monster skill number badge (1/2/3)",
+       "meaning_zh": "怪物技能编号牌（1/2/3）",
        "value": null,
-       "naming": "unverified"
+       "naming": "confirmed"
       }
      },
      {
@@ -7228,14 +7210,14 @@
       "type": "icon",
       "icon": {
        "iconId": "b904edf127",
-       "in_dictionary": false,
-       "status": null,
-       "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
+       "in_dictionary": true,
+       "status": "confirmed",
+       "key": "skill_number",
+       "kind": "other",
+       "meaning_en": "Monster skill number badge (1/2/3)",
+       "meaning_zh": "怪物技能编号牌（1/2/3）",
        "value": null,
-       "naming": "unverified"
+       "naming": "confirmed"
       }
      },
      {
@@ -7361,25 +7343,25 @@
     },
     {
      "iconId": "1f5d70530d",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "dodge",
+     "kind": "other",
+     "meaning_en": "Dodge (value printed next)",
+     "meaning_zh": "闪避（后接数值）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "56ea9289ab",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "level_badge",
+     "kind": "other",
+     "meaning_en": "Level badge (trinkets/boss/quest)",
+     "meaning_zh": "等级徽章（饰品/Boss/任务）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "4648c9e5ec",
@@ -7438,14 +7420,14 @@
     },
     {
      "iconId": "4879ef90c3",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "skill_number",
+     "kind": "other",
+     "meaning_en": "Monster skill number badge (1/2/3)",
+     "meaning_zh": "怪物技能编号牌（1/2/3）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "73863d0313",
@@ -7526,14 +7508,14 @@
     },
     {
      "iconId": "4879ef90c3",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "skill_number",
+     "kind": "other",
+     "meaning_en": "Monster skill number badge (1/2/3)",
+     "meaning_zh": "怪物技能编号牌（1/2/3）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "73863d0313",
@@ -7625,14 +7607,14 @@
     },
     {
      "iconId": "4879ef90c3",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "skill_number",
+     "kind": "other",
+     "meaning_en": "Monster skill number badge (1/2/3)",
+     "meaning_zh": "怪物技能编号牌（1/2/3）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "73863d0313",
@@ -7823,25 +7805,25 @@
     },
     {
      "iconId": "f8f441a0ac",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "skill_number",
+     "kind": "other",
+     "meaning_en": "Monster skill number badge (1/2/3)",
+     "meaning_zh": "怪物技能编号牌（1/2/3）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "e8402e9734",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "d10",
+     "kind": "dice_face",
+     "meaning_en": "Ten-sided die roll (range follows)",
+     "meaning_zh": "十面骰判定（后接范围）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "8b5ce59f3a",
@@ -7856,14 +7838,14 @@
     },
     {
      "iconId": "e8402e9734",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "d10",
+     "kind": "dice_face",
+     "meaning_en": "Ten-sided die roll (range follows)",
+     "meaning_zh": "十面骰判定（后接范围）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     }
    ],
    "back_icons": [],
@@ -7872,15 +7854,12 @@
     "unverified": true,
     "reasons": [
      "icon:1358872299",
-     "icon:1f5d70530d",
      "icon:2026b89bfb",
      "icon:26a74fc48e",
      "icon:3172cef36f",
      "icon:41c31d63d8",
      "icon:44abb21285",
-     "icon:4879ef90c3",
      "icon:513f0c5b35",
-     "icon:56ea9289ab",
      "icon:63be174a86",
      "icon:6477bbec5a",
      "icon:701329b97c",
@@ -7898,10 +7877,8 @@
      "icon:c62d8b02b3",
      "icon:c76546916d",
      "icon:dd08e0e894",
-     "icon:e8402e9734",
      "icon:ed3571b02c",
-     "icon:f7c80430e4",
-     "icon:f8f441a0ac"
+     "icon:f7c80430e4"
     ]
    },
    "life": 9,
@@ -7987,14 +7964,14 @@
       "left_icon": null,
       "inside_icon": {
        "iconId": "1f5d70530d",
-       "in_dictionary": false,
-       "status": null,
-       "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
+       "in_dictionary": true,
+       "status": "confirmed",
+       "key": "dodge",
+       "kind": "other",
+       "meaning_en": "Dodge (value printed next)",
+       "meaning_zh": "闪避（后接数值）",
        "value": null,
-       "naming": "unverified"
+       "naming": "confirmed"
       }
      }
     }
@@ -8117,14 +8094,14 @@
         "type": "icon",
         "icon": {
          "iconId": "4879ef90c3",
-         "in_dictionary": false,
-         "status": null,
-         "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
+         "in_dictionary": true,
+         "status": "confirmed",
+         "key": "skill_number",
+         "kind": "other",
+         "meaning_en": "Monster skill number badge (1/2/3)",
+         "meaning_zh": "怪物技能编号牌（1/2/3）",
          "value": null,
-         "naming": "unverified"
+         "naming": "confirmed"
         }
        },
        {
@@ -8409,14 +8386,14 @@
         "type": "icon",
         "icon": {
          "iconId": "4879ef90c3",
-         "in_dictionary": false,
-         "status": null,
-         "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
+         "in_dictionary": true,
+         "status": "confirmed",
+         "key": "skill_number",
+         "kind": "other",
+         "meaning_en": "Monster skill number badge (1/2/3)",
+         "meaning_zh": "怪物技能编号牌（1/2/3）",
          "value": null,
-         "naming": "unverified"
+         "naming": "confirmed"
         }
        },
        {
@@ -8736,14 +8713,14 @@
         "type": "icon",
         "icon": {
          "iconId": "4879ef90c3",
-         "in_dictionary": false,
-         "status": null,
-         "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
+         "in_dictionary": true,
+         "status": "confirmed",
+         "key": "skill_number",
+         "kind": "other",
+         "meaning_en": "Monster skill number badge (1/2/3)",
+         "meaning_zh": "怪物技能编号牌（1/2/3）",
          "value": null,
-         "naming": "unverified"
+         "naming": "confirmed"
         }
        },
        {
@@ -9013,14 +8990,14 @@
       "type": "icon",
       "icon": {
        "iconId": "e8402e9734",
-       "in_dictionary": false,
-       "status": null,
-       "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
+       "in_dictionary": true,
+       "status": "confirmed",
+       "key": "d10",
+       "kind": "dice_face",
+       "meaning_en": "Ten-sided die roll (range follows)",
+       "meaning_zh": "十面骰判定（后接范围）",
        "value": null,
-       "naming": "unverified"
+       "naming": "confirmed"
       }
      },
      {
@@ -9067,14 +9044,14 @@
       "type": "icon",
       "icon": {
        "iconId": "e8402e9734",
-       "in_dictionary": false,
-       "status": null,
-       "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
+       "in_dictionary": true,
+       "status": "confirmed",
+       "key": "d10",
+       "kind": "dice_face",
+       "meaning_en": "Ten-sided die roll (range follows)",
+       "meaning_zh": "十面骰判定（后接范围）",
        "value": null,
-       "naming": "unverified"
+       "naming": "confirmed"
       }
      },
      {
@@ -9121,14 +9098,14 @@
       "type": "icon",
       "icon": {
        "iconId": "f8f441a0ac",
-       "in_dictionary": false,
-       "status": null,
-       "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
+       "in_dictionary": true,
+       "status": "confirmed",
+       "key": "skill_number",
+       "kind": "other",
+       "meaning_en": "Monster skill number badge (1/2/3)",
+       "meaning_zh": "怪物技能编号牌（1/2/3）",
        "value": null,
-       "naming": "unverified"
+       "naming": "confirmed"
       }
      },
      {
