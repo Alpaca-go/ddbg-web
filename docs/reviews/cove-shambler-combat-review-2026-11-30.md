@@ -10,15 +10,15 @@
 
 ## 父审核已落实（t64u）
 
-| 项 | 修正 |
-| --- | --- |
-| dodge / speed | `1f5d70530d` 旁数字写入 **dodge**（Shambler 0/1/2，Tentacle 2/3/4）；**speed 不录入**（`1b78baf593` 行无印刷数字） |
-| Shambler II critDamage | 技能 1/2：`critDamage` 2→**3**（与印刷 Crit 0 … **3** Acc 10 … 2 一致）；技能 3 仍为 5/10/3 |
-| summon | 技能 1/2 末效 `1cc634726b` → **`kind: summon`**（非 disease） |
-| Clapperclaw | 自身 `a7a0b9209f` → **`buff` 2t**（非 debuff） |
-| 抗性 / 免疫 | 仅保留已核准 **blight + bleed**（印刷顺序）；删除无依据 stun/shuffle/免疫 debuff |
-| Stentorious Lament | 首效 **`life` 1t**（F7，非 debuff）；**stress +1** 保留；**buff −1** 未收录，仅 `pendingRuleDetails` |
-| 开战站位 | 移除 `setup.shamblerStance` / `tentacleStance` 与 summon `fixedStance` |
+| 项                     | 修正                                                                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| dodge / speed          | `1f5d70530d` 旁数字写入 **dodge**（Shambler 0/1/2，Tentacle 2/3/4）；**speed 不录入**（`1b78baf593` 行无印刷数字） |
+| Shambler II critDamage | 技能 1/2：`critDamage` 2→**3**（与印刷 Crit 0 … **3** Acc 10 … 2 一致）；技能 3 仍为 5/10/3                        |
+| summon                 | 技能 1/2 末效 `1cc634726b` → **`kind: summon`**（非 disease）                                                      |
+| Clapperclaw            | 自身 `a7a0b9209f` → **`buff` 2t**（非 debuff）                                                                     |
+| 抗性 / 免疫            | 仅保留已核准 **blight + bleed**（印刷顺序）；删除无依据 stun/shuffle/免疫 debuff                                   |
+| Stentorious Lament     | 首效 **`life` 1t**（F7，非 debuff）；**stress +1** 保留；**buff −1** 未收录，仅 `pendingRuleDetails`               |
+| 开战站位               | 移除 `setup.shamblerStance` / `tentacleStance` 与 summon `fixedStance`                                             |
 
 ## Q-186 仍 hold
 

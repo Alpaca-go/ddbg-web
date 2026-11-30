@@ -2,10 +2,10 @@ import type { CoveShamblerContent } from "./shambler";
 import type { CoveShamblerHigherContent } from "./shambler-higher";
 
 const pendingRuleDetails = [
-  "Q-186：speed 图标 1b78baf593（#850 F11）印刷行无数字，未录入 speed",
-  "Q-186：抗性行 730a1c073a、11005c7ecb（F7 life）、免疫 ec94a38a82 未收录；触手抗性行仅 F7",
-  "Q-186：Obdurous/Undulating 末行 summon（1cc634726b / #850 F12）目标与时机未核准",
-  "Q-186：Stentorious Lament life 1t（F7）语义；buff −1（48dba55bf2）未收录",
+  "Q-186：speed 图标 F11（#850）印刷行无数字，未录入 speed",
+  "Q-186：抗性行未收录图标、F7 life（抗性行语义）、免疫未收录；触手抗性行仅 F7",
+  "Q-186：Obdurous/Undulating 末行 summon（#850 F12）目标与时机未核准",
+  "Q-186：Stentorious Lament life 1t（F7）语义；buff −1 图标未收录",
   "Q-186：开战触手站位无核准图标，fixedStance hold",
 ] as const;
 
@@ -61,7 +61,10 @@ function shamblerISkills(): CoveShamblerContent["faces"][0]["skills"] {
       critDamage: 2,
       accuracy: 9,
       damage: 1,
-      effects: [{ kind: "life", duration: 1 }, { kind: "stress", amount: 1 }],
+      effects: [
+        { kind: "life", duration: 1 },
+        { kind: "stress", amount: 1 },
+      ],
     },
   ];
 }
@@ -210,7 +213,10 @@ function shamblerHigherBossSkills(
       critDamage: stat[2]![1]!,
       accuracy: stat[2]![2]!,
       damage: stat[2]![3]!,
-      effects: [{ kind: "life", duration: 1 }, { kind: "stress", amount: 1 }],
+      effects: [
+        { kind: "life", duration: 1 },
+        { kind: "stress", amount: 1 },
+      ],
     },
   ];
 }

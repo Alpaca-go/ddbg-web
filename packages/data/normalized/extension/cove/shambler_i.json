@@ -1,197 +1,188 @@
 {
- "schema": "ddbg-cove-shambler-i-v1",
- "combatReady": true,
- "sources": {
-  "combatLargeFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_140x140_monster_large_FRONT.pdf",
-  "combatMediumFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf",
-  "abilityFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
-  "abilityBack": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_BACK.pdf"
- },
- "roomId": "room:cove:11",
- "faces": [
-  {
-   "role": "shambler",
-   "rawId": "monster_large:cove:p003",
-   "face": "front",
-   "name": "Shambler",
-   "level": 1,
-   "types": [
-    "eldritch",
-    "large"
-   ],
-   "stanceSlots": 2,
-   "life": 60,
-   "dodge": 0,
-   "resistances": [
-    "blight",
-    "bleed"
-   ],
-   "immunities": [],
-   "selection": [
-    {
-     "min": 1,
-     "max": 4,
-     "slot": 1
-    },
-    {
-     "min": 5,
-     "max": 8,
-     "slot": 2
-    },
-    {
-     "min": 9,
-     "max": 10,
-     "slot": 3
-    }
-   ],
-   "skills": [
-    {
-     "slot": 1,
-     "name": "Obdurous Advancement",
-     "target": "crowded",
-     "range": 1,
-     "maxTargets": 4,
-     "crit": 0,
-     "critDamage": 2,
-     "accuracy": 9,
-     "damage": 1,
-     "effects": [
-      {
-       "kind": "selfPull",
-       "distance": 1
-      },
-      {
-       "kind": "bleed",
-       "amount": 2,
-       "duration": 3
-      },
-      {
-       "kind": "summon"
-      }
-     ]
-    },
-    {
-     "slot": 2,
-     "name": "Undulating Withdrawal",
-     "target": "crowded",
-     "range": 1,
-     "maxTargets": 4,
-     "crit": 0,
-     "critDamage": 2,
-     "accuracy": 9,
-     "damage": 1,
-     "effects": [
-      {
-       "kind": "selfPush",
-       "distance": 1
-      },
-      {
-       "kind": "blight",
-       "amount": 2,
-       "duration": 3
-      },
-      {
-       "kind": "summon"
-      }
-     ]
-    },
-    {
-     "slot": 3,
-     "name": "Stentorious Lament",
-     "target": "crowded",
-     "range": 1,
-     "maxTargets": 4,
-     "crit": 0,
-     "critDamage": 2,
-     "accuracy": 9,
-     "damage": 1,
-     "effects": [
-      {
-       "kind": "life",
-       "duration": 1
-      },
-      {
-       "kind": "stress",
-       "amount": 1
-      }
-     ]
-    }
-   ]
+  "schema": "ddbg-cove-shambler-i-v1",
+  "combatReady": true,
+  "sources": {
+    "combatLargeFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_140x140_monster_large_FRONT.pdf",
+    "combatMediumFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf",
+    "abilityFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
+    "abilityBack": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_BACK.pdf"
   },
-  {
-   "role": "tentacle",
-   "rawId": "monster_medium:cove:p023",
-   "face": "front",
-   "name": "Shambler Tentacle",
-   "level": 1,
-   "types": [
-    "eldritch",
-    "small"
-   ],
-   "stanceSlots": 1,
-   "life": 6,
-   "dodge": 2,
-   "resistances": [],
-   "immunities": [],
-   "selection": [
+  "roomId": "room:cove:11",
+  "faces": [
     {
-     "min": 1,
-     "max": 10,
-     "slot": 1
+      "role": "shambler",
+      "rawId": "monster_large:cove:p003",
+      "face": "front",
+      "name": "Shambler",
+      "level": 1,
+      "types": ["eldritch", "large"],
+      "stanceSlots": 2,
+      "life": 60,
+      "dodge": 0,
+      "resistances": ["blight", "bleed"],
+      "immunities": [],
+      "selection": [
+        {
+          "min": 1,
+          "max": 4,
+          "slot": 1
+        },
+        {
+          "min": 5,
+          "max": 8,
+          "slot": 2
+        },
+        {
+          "min": 9,
+          "max": 10,
+          "slot": 3
+        }
+      ],
+      "skills": [
+        {
+          "slot": 1,
+          "name": "Obdurous Advancement",
+          "target": "crowded",
+          "range": 1,
+          "maxTargets": 4,
+          "crit": 0,
+          "critDamage": 2,
+          "accuracy": 9,
+          "damage": 1,
+          "effects": [
+            {
+              "kind": "selfPull",
+              "distance": 1
+            },
+            {
+              "kind": "bleed",
+              "amount": 2,
+              "duration": 3
+            },
+            {
+              "kind": "summon"
+            }
+          ]
+        },
+        {
+          "slot": 2,
+          "name": "Undulating Withdrawal",
+          "target": "crowded",
+          "range": 1,
+          "maxTargets": 4,
+          "crit": 0,
+          "critDamage": 2,
+          "accuracy": 9,
+          "damage": 1,
+          "effects": [
+            {
+              "kind": "selfPush",
+              "distance": 1
+            },
+            {
+              "kind": "blight",
+              "amount": 2,
+              "duration": 3
+            },
+            {
+              "kind": "summon"
+            }
+          ]
+        },
+        {
+          "slot": 3,
+          "name": "Stentorious Lament",
+          "target": "crowded",
+          "range": 1,
+          "maxTargets": 4,
+          "crit": 0,
+          "critDamage": 2,
+          "accuracy": 9,
+          "damage": 1,
+          "effects": [
+            {
+              "kind": "life",
+              "duration": 1
+            },
+            {
+              "kind": "stress",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "tentacle",
+      "rawId": "monster_medium:cove:p023",
+      "face": "front",
+      "name": "Shambler Tentacle",
+      "level": 1,
+      "types": ["eldritch", "small"],
+      "stanceSlots": 1,
+      "life": 6,
+      "dodge": 2,
+      "resistances": [],
+      "immunities": [],
+      "selection": [
+        {
+          "min": 1,
+          "max": 10,
+          "slot": 1
+        }
+      ],
+      "skills": [
+        {
+          "slot": 1,
+          "name": "Clapperclaw",
+          "target": "mostStressed",
+          "range": 0,
+          "maxTargets": 1,
+          "crit": 0,
+          "critDamage": 5,
+          "accuracy": 9,
+          "damage": 3,
+          "effects": [
+            {
+              "kind": "stress",
+              "amount": 1
+            },
+            {
+              "kind": "buff",
+              "duration": 2,
+              "scope": "self"
+            }
+          ]
+        }
+      ]
     }
-   ],
-   "skills": [
-    {
-     "slot": 1,
-     "name": "Clapperclaw",
-     "target": "mostStressed",
-     "range": 0,
-     "maxTargets": 1,
-     "crit": 0,
-     "critDamage": 5,
-     "accuracy": 9,
-     "damage": 3,
-     "effects": [
-      {
-       "kind": "stress",
-       "amount": 1
+  ],
+  "abilities": {
+    "descriptionCardId": "boss_ability:cove:p001",
+    "combatCardId": "boss_ability:cove:p004",
+    "actionsPerRound": 1,
+    "absoluteDarknessBattleLight": 0,
+    "battleStartTentacleCap": 2,
+    "threats": {
+      "dungeon": {
+        "name": "Thick Darkness",
+        "lightDropOnDungeonEntry": 1
       },
-      {
-       "kind": "buff",
-       "duration": 2,
-       "scope": "self"
+      "hamlet": {
+        "name": "Unfortunate Events",
+        "hamletEventDrawCount": 2
       }
-     ]
     }
-   ]
+  },
+  "pendingRuleDetails": [
+    "Q-186：speed 图标 F11（#850）印刷行无数字，未录入 speed",
+    "Q-186：抗性行未收录图标、F7 life（抗性行语义）、免疫未收录；触手抗性行仅 F7",
+    "Q-186：Obdurous/Undulating 末行 summon（#850 F12）目标与时机未核准",
+    "Q-186：Stentorious Lament life 1t（F7）语义；buff −1 图标未收录",
+    "Q-186：开战触手站位无核准图标，fixedStance hold"
+  ],
+  "setup": {
+    "monsterInitiativeCards": 1,
+    "heroInitiativeCards": 4
   }
- ],
- "abilities": {
-  "descriptionCardId": "boss_ability:cove:p001",
-  "combatCardId": "boss_ability:cove:p004",
-  "actionsPerRound": 1,
-  "absoluteDarknessBattleLight": 0,
-  "battleStartTentacleCap": 2,
-  "threats": {
-   "dungeon": {
-    "name": "Thick Darkness",
-    "lightDropOnDungeonEntry": 1
-   },
-   "hamlet": {
-    "name": "Unfortunate Events",
-    "hamletEventDrawCount": 2
-   }
-  }
- },
- "pendingRuleDetails": [
-  "Q-186：speed 图标 1b78baf593（#850 F11）印刷行无数字，未录入 speed",
-  "Q-186：抗性行 730a1c073a、11005c7ecb（F7 life）、免疫 ec94a38a82 未收录；触手抗性行仅 F7",
-  "Q-186：Obdurous/Undulating 末行 summon（1cc634726b / #850 F12）目标与时机未核准",
-  "Q-186：Stentorious Lament life 1t（F7）语义；buff −1（48dba55bf2）未收录",
-  "Q-186：开战触手站位无核准图标，fixedStance hold"
- ],
- "setup": {
-  "monsterInitiativeCards": 1,
-  "heroInitiativeCards": 4
- }
 }
