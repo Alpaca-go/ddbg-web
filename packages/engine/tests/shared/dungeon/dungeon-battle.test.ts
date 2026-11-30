@@ -1267,11 +1267,18 @@ it("正式房间入场拒绝尚未解析的效果行，基础字段齐全也不�
             ? m
             : {
                 ...m,
-                skills: m.skills.map((skill) => ({
-                  ...skill,
-                  effect_lines: [...skill.effect_lines, unsupported],
-                  lines: [...skill.lines, unsupported],
-                })),
+                // 该负例走旧效果行路径；已核准 coreAttack 卡按规则忽略印刷行。
+                skills: m.skills.map((skill) => {
+                  const { rules, ...rest } = skill;
+                  const { coreAttack: _coreAttack, ...legacyRules } = rules ?? {};
+                  void _coreAttack;
+                  return {
+                    ...rest,
+                    ...(Object.keys(legacyRules).length ? { rules: legacyRules } : {}),
+                    effect_lines: [...skill.effect_lines, unsupported],
+                    lines: [...skill.lines, unsupported],
+                  };
+                }),
               },
         ),
       },
