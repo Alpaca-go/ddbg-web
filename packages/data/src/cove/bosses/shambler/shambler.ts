@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const PRINT = "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/";
-const status = z.enum(["stun", "bleed", "blight", "debuff", "shuffle", "disease"]);
+const verifiedResistance = z.enum(["bleed", "blight"]);
 const skill = z.strictObject({
   slot: z.int().min(1).max(3),
   name: z.string().min(1),
@@ -26,9 +26,16 @@ const skill = z.strictObject({
         duration: z.int().positive(),
       }),
       z.strictObject({ kind: z.literal("stress"), amount: z.int().positive() }),
-      z.strictObject({ kind: z.literal("debuff"), duration: z.int().positive() }),
-      z.strictObject({ kind: z.literal("disease") }),
-      z.strictObject({ kind: z.literal("buff"), amount: z.int() }),
+      z.strictObject({ kind: z.literal("summon") }),
+      z.strictObject({
+        kind: z.literal("life"),
+        duration: z.int().positive(),
+      }),
+      z.strictObject({
+        kind: z.literal("buff"),
+        duration: z.int().positive(),
+        scope: z.literal("self"),
+      }),
     ]),
   ),
 });
@@ -42,10 +49,10 @@ export const coveShamblerCombatFaceSchema = z.strictObject({
   types: z.array(z.enum(["eldritch", "large", "small"])),
   stanceSlots: z.union([z.literal(1), z.literal(2)]),
   life: z.int().positive(),
-  speed: z.int().nonnegative(),
+  speed: z.int().nonnegative().optional(),
   dodge: z.int().nonnegative(),
-  resistances: z.array(status),
-  immunities: z.array(status),
+  resistances: z.array(verifiedResistance),
+  immunities: z.array(z.never()),
   selection: z.array(
     z.strictObject({
       min: z.int().min(1).max(10),
@@ -85,12 +92,10 @@ export const coveShamblerContentSchema = z
         }),
       }),
     }),
-    pendingRuleDetails: z.array(z.string()),
+    pendingRuleDetails: z.array(z.string()).min(1),
     setup: z.strictObject({
       monsterInitiativeCards: z.literal(1),
       heroInitiativeCards: z.literal(4),
-      shamblerStance: z.literal("aggressive"),
-      tentacleStance: z.literal("aggressive"),
     }),
   })
   .superRefine(({ faces: [boss, tentacle] }, ctx) => {
@@ -101,18 +106,22 @@ export const coveShamblerContentSchema = z
       tentacle.role !== "tentacle" ||
       tentacle.rawId !== "monster_medium:cove:p023" ||
       boss.life !== 60 ||
-      boss.speed !== 0 ||
+      boss.dodge !== 0 ||
       tentacle.life !== 6 ||
-      tentacle.speed !== 2
+      tentacle.dodge !== 2 ||
+      boss.speed !== undefined ||
+      tentacle.speed !== undefined
     )
-      fail("Shambler I 卡面身份或主属性不符");
+      fail("Shambler I 卡面身份或 dodge/life 不符（speed 印刷无数字则 hold）");
     if (
       boss.types.join() !== "eldritch,large" ||
       tentacle.types.join() !== "eldritch,small" ||
-      boss.resistances.join() !== "stun,bleed,blight,shuffle" ||
-      boss.immunities.join() !== "debuff"
+      boss.resistances.join() !== "blight,bleed" ||
+      boss.immunities.length ||
+      tentacle.resistances.length ||
+      tentacle.immunities.length
     )
-      fail("Shambler I 抗性／免疫不符");
+      fail("Shambler I 抗性／免疫仅保留已核准 blight+bleed");
     if (boss.skills.length !== 3 || tentacle.skills.length !== 1) fail("Shambler I 技能数量不符");
   });
 

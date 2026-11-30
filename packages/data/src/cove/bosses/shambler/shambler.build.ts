@@ -1,13 +1,21 @@
 import type { CoveShamblerContent } from "./shambler";
 import type { CoveShamblerHigherContent } from "./shambler-higher";
 
-const Q186 = "Q-186：Stentorious Lament／Clapperclaw 等效果语义待 Kyries 复核前标记 pendingReview";
+const pendingRuleDetails = [
+  "Q-186：speed 图标 1b78baf593（#850 F11）印刷行无数字，未录入 speed",
+  "Q-186：抗性行 730a1c073a、11005c7ecb（F7 life）、免疫 ec94a38a82 未收录；触手抗性行仅 F7",
+  "Q-186：Obdurous/Undulating 末行 summon（1cc634726b / #850 F12）目标与时机未核准",
+  "Q-186：Stentorious Lament life 1t（F7）语义；buff −1（48dba55bf2）未收录",
+  "Q-186：开战触手站位无核准图标，fixedStance hold",
+] as const;
 
 const shamblerSelection = [
   { min: 1, max: 4, slot: 1 },
   { min: 5, max: 8, slot: 2 },
   { min: 9, max: 10, slot: 3 },
 ] as const;
+
+const shamblerResistances = ["blight", "bleed"] as const;
 
 function shamblerISkills(): CoveShamblerContent["faces"][0]["skills"] {
   return [
@@ -24,7 +32,7 @@ function shamblerISkills(): CoveShamblerContent["faces"][0]["skills"] {
       effects: [
         { kind: "selfPull", distance: 1 },
         { kind: "bleed", amount: 2, duration: 3 },
-        { kind: "disease" },
+        { kind: "summon" },
       ],
     },
     {
@@ -40,7 +48,7 @@ function shamblerISkills(): CoveShamblerContent["faces"][0]["skills"] {
       effects: [
         { kind: "selfPush", distance: 1 },
         { kind: "blight", amount: 2, duration: 3 },
-        { kind: "disease" },
+        { kind: "summon" },
       ],
     },
     {
@@ -53,11 +61,7 @@ function shamblerISkills(): CoveShamblerContent["faces"][0]["skills"] {
       critDamage: 2,
       accuracy: 9,
       damage: 1,
-      effects: [
-        { kind: "debuff", duration: 1 },
-        { kind: "stress", amount: 1 },
-        { kind: "buff", amount: -1 },
-      ],
+      effects: [{ kind: "life", duration: 1 }, { kind: "stress", amount: 1 }],
     },
   ];
 }
@@ -76,7 +80,7 @@ function tentacleISkill(): CoveShamblerContent["faces"][1]["skills"] {
       damage: 3,
       effects: [
         { kind: "stress", amount: 1 },
-        { kind: "debuff", duration: 2 },
+        { kind: "buff", duration: 2, scope: "self" },
       ],
     },
   ];
@@ -107,10 +111,9 @@ export function buildCoveShamblerIContent(): CoveShamblerContent {
         types: ["eldritch", "large"],
         stanceSlots: 2,
         life: 60,
-        speed: 0,
         dodge: 0,
-        resistances: ["stun", "bleed", "blight", "shuffle"],
-        immunities: ["debuff"],
+        resistances: [...shamblerResistances],
+        immunities: [],
         selection: [...shamblerSelection],
         skills: shamblerISkills(),
       },
@@ -123,9 +126,8 @@ export function buildCoveShamblerIContent(): CoveShamblerContent {
         types: ["eldritch", "small"],
         stanceSlots: 1,
         life: 6,
-        speed: 2,
-        dodge: 0,
-        resistances: ["debuff"],
+        dodge: 2,
+        resistances: [],
         immunities: [],
         selection: [{ min: 1, max: 10, slot: 1 }],
         skills: tentacleISkill(),
@@ -142,12 +144,10 @@ export function buildCoveShamblerIContent(): CoveShamblerContent {
         hamlet: { name: "Unfortunate Events", hamletEventDrawCount: 2 },
       },
     },
-    pendingRuleDetails: [Q186],
+    pendingRuleDetails: [...pendingRuleDetails],
     setup: {
       monsterInitiativeCards: 1,
       heroInitiativeCards: 4,
-      shamblerStance: "aggressive",
-      tentacleStance: "aggressive",
     },
   };
 }
@@ -158,8 +158,8 @@ function shamblerHigherBossSkills(
   const stat =
     level === 2
       ? [
-          [0, 2, 10, 2, 3],
-          [0, 2, 10, 2],
+          [0, 3, 10, 2, 3],
+          [0, 3, 10, 2],
           [0, 5, 10, 3],
         ]
       : [
@@ -181,7 +181,7 @@ function shamblerHigherBossSkills(
       effects: [
         { kind: "selfPull", distance: 1 },
         { kind: "bleed", amount: stat[0]![4]!, duration: 3 },
-        { kind: "disease" },
+        { kind: "summon" },
       ],
     },
     {
@@ -197,7 +197,7 @@ function shamblerHigherBossSkills(
       effects: [
         { kind: "selfPush", distance: 1 },
         { kind: "blight", amount: level === 2 ? 3 : 4, duration: 3 },
-        { kind: "disease" },
+        { kind: "summon" },
       ],
     },
     {
@@ -210,11 +210,7 @@ function shamblerHigherBossSkills(
       critDamage: stat[2]![1]!,
       accuracy: stat[2]![2]!,
       damage: stat[2]![3]!,
-      effects: [
-        { kind: "debuff", duration: 1 },
-        { kind: "stress", amount: 1 },
-        { kind: "buff", amount: -1 },
-      ],
+      effects: [{ kind: "life", duration: 1 }, { kind: "stress", amount: 1 }],
     },
   ];
 }
@@ -224,8 +220,8 @@ function tentacleHigherSkill(
 ): CoveShamblerHigherContent["cards"][0]["faces"][1]["skills"] {
   const row =
     level === 2
-      ? { life: 9, speed: 3, crit: 1, critDamage: 6, acc: 10, dmg: 4 }
-      : { life: 12, speed: 4, crit: 1, critDamage: 9, acc: 11, dmg: 6 };
+      ? { life: 9, dodge: 3, crit: 1, critDamage: 6, acc: 10, dmg: 4 }
+      : { life: 12, dodge: 4, crit: 1, critDamage: 9, acc: 11, dmg: 6 };
   return [
     {
       slot: 1,
@@ -239,7 +235,7 @@ function tentacleHigherSkill(
       damage: row.dmg,
       effects: [
         { kind: "stress", amount: 1 },
-        { kind: "debuff", duration: 2 },
+        { kind: "buff", duration: 2, scope: "self" },
       ],
     },
   ];
@@ -264,10 +260,9 @@ export function buildCoveShamblerHigherContent(): CoveShamblerHigherContent {
           types: ["eldritch", "large"],
           stanceSlots: 2,
           life: level === 2 ? 90 : 120,
-          speed: level === 2 ? 1 : 2,
-          dodge: 0,
-          resistances: ["stun", "bleed", "blight", "shuffle"],
-          immunities: ["debuff"],
+          dodge: level === 2 ? 1 : 2,
+          resistances: [...shamblerResistances],
+          immunities: [],
           selection: [...shamblerSelection],
           skills: shamblerHigherBossSkills(level),
         },
@@ -280,9 +275,8 @@ export function buildCoveShamblerHigherContent(): CoveShamblerHigherContent {
           types: ["eldritch", "small"],
           stanceSlots: 1,
           life: level === 2 ? 9 : 12,
-          speed: level === 2 ? 3 : 4,
-          dodge: 0,
-          resistances: ["debuff"],
+          dodge: level === 2 ? 3 : 4,
+          resistances: [],
           immunities: [],
           selection: [{ min: 1, max: 10, slot: 1 }],
           skills: tentacleHigherSkill(level),
@@ -311,12 +305,10 @@ export function buildCoveShamblerHigherContent(): CoveShamblerHigherContent {
               },
       },
     })),
-    pendingRuleDetails: [Q186],
+    pendingRuleDetails: [...pendingRuleDetails],
     setup: {
       monsterInitiativeCards: 1,
       heroInitiativeCards: 4,
-      shamblerStance: "aggressive",
-      tentacleStance: "aggressive",
     },
   };
 }

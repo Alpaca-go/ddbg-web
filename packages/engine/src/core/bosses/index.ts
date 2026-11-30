@@ -248,7 +248,6 @@ export {
   SHAMBLER_I_SCRIPT_ID,
   SHAMBLER_I_TENTACLE_MONSTER_CARD_ID,
   shamblerIBossScript,
-  shamblerITentacleBattleStartStance,
 } from "../../cove/bosses/shambler/shambler-i";
 export { ensureShamblerHigherScriptsRegistered } from "../../cove/bosses/shambler/shambler-higher";
 export {

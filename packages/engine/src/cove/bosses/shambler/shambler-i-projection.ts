@@ -17,7 +17,7 @@ function projectFace(face: PrintedFace): MonsterCardView {
   return {
     id: face.rawId,
     life: face.life,
-    speed: face.speed,
+    ...(face.speed !== undefined ? { speed: face.speed } : {}),
     dodge: face.dodge,
     type_position_tags: face.types.map((t) => typeMap[t]),
     verification: { unverified: false },
@@ -36,7 +36,12 @@ function projectFace(face: PrintedFace): MonsterCardView {
       const lines: SkillSegment[][] = [];
       let previousScope = "";
       for (const effect of skill.effects) {
-        const scope = effect.kind === "selfPull" || effect.kind === "selfPush" ? "self" : "target";
+        const scope =
+          effect.kind === "selfPull" ||
+          effect.kind === "selfPush" ||
+          (effect.kind === "buff" && effect.scope === "self")
+            ? "self"
+            : "target";
         let tokens: SkillSegment[];
         switch (effect.kind) {
           case "selfPull":
@@ -69,27 +74,20 @@ function projectFace(face: PrintedFace): MonsterCardView {
             effects.push({ type: "stress", scope: "target", amount: effect.amount });
             tokens = [icon("stress"), text(String(effect.amount))];
             break;
-          case "debuff":
-            effects.push({
-              type: "status",
-              scope: scope === "self" ? "self" : "target",
-              kind: "debuff",
-              duration: effect.duration,
-            });
-            tokens = [icon("debuff"), text(`${effect.duration}t`)];
-            break;
-          case "disease":
-            effects.push({ type: "disease", scope: "target" });
-            tokens = [icon("disease")];
-            break;
           case "buff":
             effects.push({
               type: "status",
-              scope: "target",
-              kind: "debuff",
-              duration: effect.amount < 0 ? 1 : 1,
+              scope: "self",
+              kind: "buff",
+              duration: effect.duration,
             });
-            tokens = [icon("buff"), text(`${effect.amount > 0 ? "+" : ""}${effect.amount}`)];
+            tokens = [icon("buff"), text(`${effect.duration}t`)];
+            break;
+          case "summon":
+            tokens = [icon("summon")];
+            break;
+          case "life":
+            tokens = [text("life"), text(`${effect.duration}t`)];
             break;
           default:
             tokens = [];

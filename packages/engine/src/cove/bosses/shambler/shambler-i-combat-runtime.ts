@@ -10,7 +10,6 @@ import { COVE_SHAMBLER_I_CONTENT, SHAMBLER_I_SCRIPT_ID } from "./shambler-i-cont
 import {
   SHAMBLER_I_COMBAT_MONSTER_CARD_ID,
   SHAMBLER_I_TENTACLE_MONSTER_CARD_ID,
-  shamblerITentacleBattleStartStance,
 } from "./shambler-i";
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
@@ -137,15 +136,11 @@ export function applyShamblerBattleStart(state: GameState): ApplyResult {
     return { state: { ...state, battle: nextBattle }, events };
   }
 
-  const prefer = plan.fixedStance ?? shamblerITentacleBattleStartStance();
-  const preferIndex = STANCES.indexOf(prefer);
   const width = 1 as const;
   const entities: BattleEntity[] = [...nextBattle.entities];
-  const slots = openStancePositions({ ...nextBattle, entities }, width, toSummon).sort((a, b) => {
-    if (a === preferIndex) return -1;
-    if (b === preferIndex) return 1;
-    return a - b;
-  });
+  const slots = openStancePositions({ ...nextBattle, entities }, width, toSummon).sort(
+    (a, b) => a - b,
+  );
 
   for (let i = 0; i < slots.length; i += 1) {
     const position = slots[i]!;

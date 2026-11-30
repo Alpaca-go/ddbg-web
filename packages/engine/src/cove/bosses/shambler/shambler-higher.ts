@@ -11,8 +11,6 @@ import type {
   BossThreatPassiveDungeonOk,
   BossThreatPassiveHamletOk,
 } from "../../../core/bosses/types";
-import { shamblerITentacleBattleStartStance } from "./shambler-i";
-
 const scripts: BossScriptDefinition[] = COVE_SHAMBLER_HIGHER_CONTENT.cards.map(
   (card): BossScriptDefinition => ({
     id: `boss:cove:shambler:${card.level}`,
@@ -62,7 +60,6 @@ const scripts: BossScriptDefinition[] = COVE_SHAMBLER_HIGHER_CONTENT.cards.map(
             value: {
               summonMonsterCardId: card.faces[1].rawId,
               miniaturePlacement: "stanceArea",
-              fixedStance: shamblerITentacleBattleStartStance(),
               rulesRef: ["R31", "R-034", "R38", card.abilities.combatCardId],
             },
           };

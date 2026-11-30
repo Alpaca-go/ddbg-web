@@ -8,7 +8,8 @@ import {
 } from "./cove-boss-combat-cards";
 
 const PENDING_CATALOG = "Q-186：Cove Boss 战斗／召唤卡未核准，不得进入 I 级普通怪物牌堆";
-const PENDING_SHAMBLER = "Q-186：Stentorious Lament／Clapperclaw 等技能效果语义 pendingReview";
+const PENDING_SHAMBLER =
+  "Q-186：speed 未录入；抗性未收录图标；summon/life/buff−1 运行时；开战站位 hold";
 
 function printedName(lines: readonly string[]) {
   const raw = lines[0] ?? "";

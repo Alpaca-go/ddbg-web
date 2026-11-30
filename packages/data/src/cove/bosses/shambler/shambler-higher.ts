@@ -21,9 +21,9 @@ const abilitiesByLevel = {
     bossRawId: "monster_large:cove:p004" as const,
     tentacleRawId: "monster_medium:cove:p025" as const,
     life: 90,
-    speed: 1,
+    dodge: 1,
     tentacleLife: 9,
-    tentacleSpeed: 3,
+    tentacleDodge: 3,
   },
   3: {
     descriptionCardId: "boss_ability:cove:p003" as const,
@@ -38,9 +38,9 @@ const abilitiesByLevel = {
     bossRawId: "monster_large:cove:p005" as const,
     tentacleRawId: "monster_medium:cove:p027" as const,
     life: 120,
-    speed: 2,
+    dodge: 2,
     tentacleLife: 12,
-    tentacleSpeed: 4,
+    tentacleDodge: 4,
   },
 } as const;
 
@@ -96,11 +96,11 @@ export const coveShamblerHigherContentSchema = z
         boss.rawId !== spec.bossRawId ||
         tentacle.rawId !== spec.tentacleRawId ||
         boss.life !== spec.life ||
-        boss.speed !== spec.speed ||
+        boss.dodge !== spec.dodge ||
         tentacle.life !== spec.tentacleLife ||
-        tentacle.speed !== spec.tentacleSpeed
+        tentacle.dodge !== spec.tentacleDodge
       )
-        fail(`Shambler ${card.level} 主属性不符`);
+        fail(`Shambler ${card.level} dodge/life 不符`);
       if (
         card.abilities.descriptionCardId !== spec.descriptionCardId ||
         card.abilities.combatCardId !== spec.combatCardId ||

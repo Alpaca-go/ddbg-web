@@ -25,10 +25,6 @@ export const SHAMBLER_I_COMBAT_ABILITY_CARD_ID = COVE_SHAMBLER_I_CONTENT.abiliti
 export const SHAMBLER_I_COMBAT_MONSTER_CARD_ID = COVE_SHAMBLER_I_CONTENT.faces[0]!.rawId;
 export { SHAMBLER_I_TENTACLE_MONSTER_CARD_ID };
 
-export function shamblerITentacleBattleStartStance(): "aggressive" {
-  return COVE_SHAMBLER_I_CONTENT.setup.tentacleStance;
-}
-
 const dungeonThreatPassive = (): BossThreatPassiveDungeonOk => ({
   status: "ok",
   effect: "dungeonTorchDropOnDungeonEntry",
@@ -65,7 +61,6 @@ export const shamblerIBossScript: BossScriptDefinition = {
           value: {
             summonMonsterCardId: SHAMBLER_I_TENTACLE_MONSTER_CARD_ID,
             miniaturePlacement: "stanceArea",
-            fixedStance: shamblerITentacleBattleStartStance(),
             rulesRef: ["R31", "R-034", "R38", SHAMBLER_I_COMBAT_ABILITY_CARD_ID],
           },
         };
