@@ -32,6 +32,8 @@ import { buildWarrensMonsterCatalogViews } from "../../../src/warrens/monsters/w
 import { coveRoomFileSchema } from "../../../../data/src/cove/rooms/room";
 import { warrensRoomFileSchema } from "../../../../data/src/warrens/rooms/room";
 import { warrensRoomTileCatalogSchema } from "../../../../data/src/warrens/tiles/room-tile";
+import warrensPunchboard from "../../../../data/normalized/extension/warrens/punchboard.json";
+import { warrensPunchboardFileSchema } from "../../../../data/src/warrens/punchboard/punchboard";
 
 beforeEach(clearBossScriptsForTest);
 const start = {
@@ -151,6 +153,22 @@ it("Warrens 普通怪物目录仅在勾选 Warrens 包时进入战役来源", ()
     .map((c) => c.id);
   expect(warrensIds).toHaveLength(7);
   expect(warrensIds.every((id) => cardContentPack({ id }) === "warrens")).toBe(true);
+});
+
+it("Warrens 冲压板目录仅在勾选 Warrens 包时进入战役来源", () => {
+  const punchboard = warrensPunchboardFileSchema.parse(warrensPunchboard);
+  const sources = { ...coreQuestSources, warrens: { punchboard } };
+  expect(sourcesForContentPacks(sources, ["core"]).warrens).toBeUndefined();
+  expect(sourcesForContentPacks(sources, ["core", "cove"]).warrens).toBeUndefined();
+  const enabled = sourcesForContentPacks(sources, ["core", "warrens"]);
+  expect(enabled.warrens?.punchboard?.components).toHaveLength(4);
+  expect(
+    enabled.warrens?.punchboard?.components.every((c) =>
+      c.id.startsWith("punchboard_component:warrens:"),
+    ),
+  ).toBe(true);
+  expect(enabled.warrens?.punchboard?.sheet.geometryVerified).toBe(false);
+  expect(cardContentPack(enabled.warrens!.punchboard!.sheet)).toBe("warrens");
 });
 
 it("Cove Curio 与房间目录仅在勾选 Cove 包时进入战役来源", () => {

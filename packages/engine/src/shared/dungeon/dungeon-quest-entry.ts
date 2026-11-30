@@ -51,6 +51,7 @@ export type WarrensQuestSources = {
   readonly roomTiles?: readonly import("../../../../data/src/warrens/tiles/room-tile").WarrensRoomTile[];
   readonly medium?: unknown;
   readonly large?: unknown;
+  readonly punchboard?: import("../../../../data/src/warrens/punchboard/punchboard").WarrensPunchboardFile;
 };
 
 export type CoreQuestSources = {

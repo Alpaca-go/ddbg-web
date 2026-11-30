@@ -8,6 +8,7 @@ import { loadIconDictionary } from "../shared/dictionary/load";
 import { buildWarrensNormalMonsters } from "./monsters/monsters.build";
 import { buildWarrensLevelOneQuestCards } from "./quests/quest-cards.build";
 import { buildWarrensHigherQuests } from "./quests/higher-quests.build";
+import { buildWarrensPunchboard } from "./punchboard/punchboard.build";
 
 export function loadNormalizedWarrensCurios() {
   return buildWarrensCurios(
@@ -92,5 +93,19 @@ export function writeNormalizedWarrensLevelOneQuestCards(
 ) {
   const built = loadNormalizedWarrensLevelOneQuestCards();
   writeDataFiles(outputDir, { "quest_cards.json": built });
+  return built;
+}
+
+export function loadNormalizedWarrensPunchboard() {
+  return buildWarrensPunchboard(
+    rawFileSchema.parse(readDataJson("extract/extension/warrens/raw/punchboard.json")),
+  );
+}
+
+export function writeNormalizedWarrensPunchboard(
+  outputDir = path.join(DATA_ROOT, "normalized/extension/warrens"),
+) {
+  const built = loadNormalizedWarrensPunchboard();
+  writeDataFiles(outputDir, { "punchboard.json": built });
   return built;
 }
