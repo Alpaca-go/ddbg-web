@@ -7,7 +7,10 @@ import {
   basicQuests,
 } from "../../../../data/src/core/quests/basic-quests";
 import { sandboxExpeditionEmbarkBlockReason } from "../../../../data/src/core/quests/quest-map-pairing";
-import { isSandboxWealdEmbarkQuest } from "../../../../data/src/core/quests/basic-quests";
+import {
+  isSandboxCoveEmbarkQuest,
+  isSandboxWealdEmbarkQuest,
+} from "../../../../data/src/core/quests/basic-quests";
 import { rebuildLocationQuestDecks } from "../quest/location-quest-sources";
 import { WEALD_APPROVED_ROOM_CARDS } from "../../weald/rooms/room-catalog";
 import { pickEmbarkQuestMapLayout } from "../../../../data/src/core/quests/quest-map-pairing";
@@ -112,6 +115,7 @@ export function createCoreDungeonQuest(
     (quest.level === 1 ||
       ("bossQuest" in quest && quest.bossQuest) ||
       isSandboxWealdEmbarkQuest(questId) ||
+      isSandboxCoveEmbarkQuest(questId) ||
       whispering ||
       advanced);
   const locationBlock = quest

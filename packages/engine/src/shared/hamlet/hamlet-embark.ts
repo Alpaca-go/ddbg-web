@@ -329,7 +329,15 @@ export function offerNextQuest(state: GameState): ApplyResult {
       discarded,
       d.wealdHigherQuestOffers,
     );
-    const allRemaining = [...ruinsRemaining, ...wealdRemaining];
+    const coveRemaining = remainingQuestIdsForLocationDeck(
+      "cove",
+      campaignLevel,
+      d.contentPacks,
+      current,
+      discarded,
+      d.wealdHigherQuestOffers,
+    );
+    const allRemaining = [...ruinsRemaining, ...wealdRemaining, ...coveRemaining];
     if (!allRemaining.length)
       return rejectBattleCommand(
         state,
@@ -366,7 +374,7 @@ export function offerNextQuest(state: GameState): ApplyResult {
     const pending = {
       id: `hamlet-quest-draw:${d.decision}`,
       actorId: "party",
-      prompt: "选择任务抽法：从已选地点的任务堆抽取候选（Weald 规则书 E1；不混洗遗迹与 Weald）",
+      prompt: "选择任务抽法：从已选地点的任务堆抽取候选（地点扩展规则书；各地点堆互不混洗）",
       options: modes.map((m) => ({ id: m.optionId, label: m.label })),
     };
     return {

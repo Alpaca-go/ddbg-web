@@ -64,15 +64,16 @@ describe("Cove I 级五张任务印刷目录（未接 basicQuests / 出征）", 
     }
   });
 
-  it("未写入 basicQuests，核心包出征池不含 Cove 任务", () => {
-    expect(basicQuests.every((q) => !q.id.startsWith("quest:cove:"))).toBe(true);
+  it("已登记 basicQuests，村庄 I 级混合池仍不含 Cove；仅 core 包不可见", () => {
+    const coveIds = built.cards.map((c) => c.id);
+    expect(coveIds.every((id) => basicQuests.some((q) => q.id === id))).toBe(true);
     const coreOnly = questsForContentPacks(1, ["core"]).map((q) => q.id);
-    for (const card of built.cards) {
-      expect(coreOnly).not.toContain(card.id);
+    for (const id of coveIds) {
+      expect(coreOnly).not.toContain(id);
     }
     const withCove = questsForContentPacks(1, ["core", "cove"]).map((q) => q.id);
-    for (const card of built.cards) {
-      expect(withCove).not.toContain(card.id);
+    for (const id of coveIds) {
+      expect(withCove).not.toContain(id);
     }
   });
 

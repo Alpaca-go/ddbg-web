@@ -5,17 +5,22 @@ import {
   roomDistributionTokenTotal,
   type DungeonLayout,
 } from "../tiles/dungeon-layout";
-import { FORMAL_WEALD_HIGHER_TASK_QUEST_IDS, isSandboxWealdEmbarkQuest } from "./basic-quests";
+import {
+  FORMAL_WEALD_HIGHER_TASK_QUEST_IDS,
+  isSandboxCoveEmbarkQuest,
+  isSandboxWealdEmbarkQuest,
+} from "./basic-quests";
 import type { ContentPackId } from "../../shared/content-packs";
 
 /** R-046 / R-116：8 槽遗迹 vs 16 槽最暗地牢（红边 QuestMap p11/p12，VQ-08/09）。 */
-export type QuestExpeditionRegion = "ruins" | "darkestDungeon" | "weald";
+export type QuestExpeditionRegion = "ruins" | "darkestDungeon" | "weald" | "cove";
 
-/** 未列入生产路径的 Weald 出征仍拒绝（正式路径见 R-272／`formalWealdProductionEmbarkAllowed`）。 */
+/** 未列入生产路径的地点扩展出征仍拒绝（正式路径见 R-272／`formalWealdProductionEmbarkAllowed` 等）。 */
 export function expeditionLocationEmbarkBlockReason(
   expeditionRegion: QuestExpeditionRegion,
 ): string | null {
   if (expeditionRegion === "weald") return "Weald 任务未列入当前正式出征生产路径（R-272）";
+  if (expeditionRegion === "cove") return "Cove 任务未列入当前正式出征生产路径（R-272）";
   return null;
 }
 
@@ -36,6 +41,16 @@ export function formalWealdProductionEmbarkAllowed(
   );
 }
 
+/** R-272：Cove I 级正式生产路径（村庄出征／沙盒；须选 Cove 包）。 */
+export function formalCoveProductionEmbarkAllowed(
+  expeditionRegion: QuestExpeditionRegion,
+  questId: string,
+  packs?: readonly ContentPackId[],
+): boolean {
+  if (expeditionRegion !== "cove" || !packs?.includes("cove")) return false;
+  return isSandboxCoveEmbarkQuest(questId);
+}
+
 /** 村庄与战役起点共用；允许任务返回 null，否则回退 `expeditionLocationEmbarkBlockReason`。 */
 export function sandboxExpeditionEmbarkBlockReason(
   expeditionRegion: QuestExpeditionRegion,
@@ -45,6 +60,7 @@ export function sandboxExpeditionEmbarkBlockReason(
 ): string | null {
   if (formalWealdProductionEmbarkAllowed(expeditionRegion, questId, packs, wealdHigherQuestOffers))
     return null;
+  if (formalCoveProductionEmbarkAllowed(expeditionRegion, questId, packs)) return null;
   return expeditionLocationEmbarkBlockReason(expeditionRegion);
 }
 
@@ -69,7 +85,7 @@ export function questMapLayoutMatchesExpedition(
   tokenTotal: number,
 ): boolean {
   const layoutRegion = inferQuestMapRegion(layout);
-  if (expeditionRegion === "weald") {
+  if (expeditionRegion === "weald" || expeditionRegion === "cove") {
     return tokenTotal === 8 && layoutRegion === "ruins";
   }
   return layoutRegion === expeditionRegion;

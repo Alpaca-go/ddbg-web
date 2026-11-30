@@ -14,6 +14,7 @@ import type { ContentPackId } from "../../../src/shared/core/content-packs";
 import { replacementHeroCandidates } from "../../../src/core/heroes/hero-death-estate";
 import { skillBelongsToFormalHero } from "../../../src/shared/core/formal-roster-catalog";
 import { naturalHamletStart } from "../../helpers/guild-quest";
+import { HAMLET_QUEST_DRAW_OPTION } from "../../../src/shared/hamlet/hamlet-location-quest-draw";
 import { cardContentPack } from "../../../../data/src/shared/content-packs";
 import { resolveScriptIdForDescriptionCard } from "../../../src/core/bosses/threat-description-catalog";
 import { HAG_I_DESCRIPTION_ABILITY_CARD_ID } from "../../../src/weald/bosses/hag/hag-i";
@@ -225,11 +226,12 @@ it("回村再出征保留包选择和共享英雄目录", () => {
   expect(offered.events.some((e) => e.type === "commandRefused")).toBe(false);
   while (offered.state.dungeon!.pending?.id.startsWith("hamlet-quest-draw:")) {
     const draw = offered.state.dungeon!.pending!;
-    expect(draw.options.every((o) => !o.id.includes("cove"))).toBe(true);
+    const ruinsTwo = draw.options.find((o) => o.id === HAMLET_QUEST_DRAW_OPTION.ruinsTwo);
+    expect(ruinsTwo).toBeDefined();
     offered = applyCommand(offered.state, {
       type: "resolveChoice",
       choiceId: draw.id,
-      optionId: draw.options[0]!.id,
+      optionId: ruinsTwo!.id,
     });
     expect(offered.events.some((e) => e.type === "commandRefused")).toBe(false);
   }
