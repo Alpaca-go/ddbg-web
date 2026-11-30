@@ -71,7 +71,15 @@ const cauldronFullLife = 120;
 const soldier = cards<MonsterCardView>("monster_medium").find(
   (card) => card.id === "monster_medium:p001",
 )!;
-const markSkillTemplate = soldier.skills.find((skill) => skill.slot === 1)!;
+/** Boss 夹具只借用印刷形状；核准 coreAttack 属于正式卡，不能随技能一起借用。 */
+function borrowedSkill(skill: MonsterCardView["skills"][number]) {
+  const { rules, ...rest } = skill;
+  if (!rules) return rest;
+  const { coreAttack: _coreAttack, ...legacyRules } = rules;
+  void _coreAttack;
+  return Object.keys(legacyRules).length ? { ...rest, rules: legacyRules } : rest;
+}
+const markSkillTemplate = borrowedSkill(soldier.skills.find((skill) => skill.slot === 1)!);
 const intoThePotSkill = {
   ...markSkillTemplate,
   slot: HAG_I_INTO_THE_POT_SKILL_SLOT,
