@@ -638,6 +638,46 @@
         "value": null,
         "naming": "unverified"
       },
+      "rules": {
+        "coveProfile": {
+          "ruling": "R-COVE-232",
+          "cardId": "monster_large:cove:p001",
+          "name": "Uca Major",
+          "life": 39,
+          "pages": [1],
+          "level": 2,
+          "dodge": 0,
+          "speed": 1,
+          "stanceSlots": 2,
+          "stanceGroups": [
+            {
+              "stances": ["aggressive", "defensive", "ranged", "support"],
+              "rollTable": [
+                {
+                  "min": 1,
+                  "max": 5,
+                  "skill": 1
+                },
+                {
+                  "min": 6,
+                  "max": 10,
+                  "skill": 2
+                }
+              ]
+            }
+          ],
+          "resistanceIcons": ["11005c7ecb", "ec94a38a82", "8caa75b6bb"],
+          "immunityIcons": [],
+          "resistances": ["stun", "bleed"],
+          "immunities": [],
+          "shuffleImmune": true
+        },
+        "resistances": ["stun", "bleed"],
+        "immunities": [],
+        "shuffleImmune": true
+      },
+      "dodge": 0,
+      "speed": 1,
       "resistances": [
         {
           "iconId": "11005c7ecb",
@@ -958,7 +998,23 @@
                 "text": " 2t"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "coveAttack": {
+              "ruling": "R-COVE-230",
+              "cardId": "monster_large:cove:p001",
+              "slot": 1,
+              "name": "Arterial Pinch",
+              "target": "Closest",
+              "crit": 1,
+              "criticalDamage": 4,
+              "acc": 9,
+              "damage": 2,
+              "range": 1,
+              "targets": 1,
+              "effectSignatures": ["{45f3b5fdda}3{a7453810d8}3t,{f809025a0b}2t"]
+            }
+          }
         },
         {
           "slot": 2,
@@ -1222,7 +1278,36 @@
                 "text": " Push 3"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "coveAttack": {
+              "ruling": "R-COVE-230",
+              "cardId": "monster_large:cove:p001",
+              "slot": 2,
+              "name": "Tidal Slam",
+              "target": "Closest",
+              "crit": 1,
+              "criticalDamage": 11,
+              "acc": 9,
+              "damage": 7,
+              "range": 1,
+              "targets": 1,
+              "effectSignatures": ["{45f3b5fdda}{11005c7ecb}1t,{e1224986ff}Push3"],
+              "effects": [
+                {
+                  "type": "shuffle",
+                  "scope": "target",
+                  "direction": "push",
+                  "distance": 3
+                }
+              ],
+              "shuffle": {
+                "scope": "target",
+                "direction": "push",
+                "distance": 3
+              }
+            }
+          }
         }
       ],
       "footer_lines": [
@@ -1530,6 +1615,23 @@
             }
           }
         ]
+      ],
+      "stanceGroups": [
+        {
+          "stances": ["aggressive", "defensive", "ranged", "support"],
+          "rollTable": [
+            {
+              "min": 1,
+              "max": 5,
+              "skill": 1
+            },
+            {
+              "min": 6,
+              "max": 10,
+              "skill": 2
+            }
+          ]
+        }
       ],
       "back_texts": []
     },
@@ -2158,6 +2260,46 @@
         "value": null,
         "naming": "unverified"
       },
+      "rules": {
+        "coveProfile": {
+          "ruling": "R-COVE-232",
+          "cardId": "monster_large:cove:p002",
+          "name": "Uca Major",
+          "life": 39,
+          "pages": [2],
+          "level": 2,
+          "dodge": 0,
+          "speed": 1,
+          "stanceSlots": 2,
+          "stanceGroups": [
+            {
+              "stances": ["aggressive", "defensive", "ranged", "support"],
+              "rollTable": [
+                {
+                  "min": 1,
+                  "max": 5,
+                  "skill": 1
+                },
+                {
+                  "min": 6,
+                  "max": 10,
+                  "skill": 2
+                }
+              ]
+            }
+          ],
+          "resistanceIcons": ["11005c7ecb", "ec94a38a82", "8caa75b6bb"],
+          "immunityIcons": [],
+          "resistances": ["stun", "bleed"],
+          "immunities": [],
+          "shuffleImmune": true
+        },
+        "resistances": ["stun", "bleed"],
+        "immunities": [],
+        "shuffleImmune": true
+      },
+      "dodge": 0,
+      "speed": 1,
       "resistances": [
         {
           "iconId": "11005c7ecb",
@@ -2478,7 +2620,23 @@
                 "text": " 2t"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "coveAttack": {
+              "ruling": "R-COVE-230",
+              "cardId": "monster_large:cove:p002",
+              "slot": 1,
+              "name": "Arterial Pinch",
+              "target": "Closest",
+              "crit": 1,
+              "criticalDamage": 4,
+              "acc": 9,
+              "damage": 2,
+              "range": 1,
+              "targets": 1,
+              "effectSignatures": ["{45f3b5fdda}3{a7453810d8}3t,{f809025a0b}2t"]
+            }
+          }
         },
         {
           "slot": 2,
@@ -2742,7 +2900,36 @@
                 "text": " Push 3"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "coveAttack": {
+              "ruling": "R-COVE-230",
+              "cardId": "monster_large:cove:p002",
+              "slot": 2,
+              "name": "Tidal Slam",
+              "target": "Closest",
+              "crit": 1,
+              "criticalDamage": 11,
+              "acc": 9,
+              "damage": 7,
+              "range": 1,
+              "targets": 1,
+              "effectSignatures": ["{45f3b5fdda}{11005c7ecb}1t,{e1224986ff}Push3"],
+              "effects": [
+                {
+                  "type": "shuffle",
+                  "scope": "target",
+                  "direction": "push",
+                  "distance": 3
+                }
+              ],
+              "shuffle": {
+                "scope": "target",
+                "direction": "push",
+                "distance": 3
+              }
+            }
+          }
         }
       ],
       "footer_lines": [
@@ -3050,6 +3237,23 @@
             }
           }
         ]
+      ],
+      "stanceGroups": [
+        {
+          "stances": ["aggressive", "defensive", "ranged", "support"],
+          "rollTable": [
+            {
+              "min": 1,
+              "max": 5,
+              "skill": 1
+            },
+            {
+              "min": 6,
+              "max": 10,
+              "skill": 2
+            }
+          ]
+        }
       ],
       "back_texts": []
     }

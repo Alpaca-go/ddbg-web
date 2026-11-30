@@ -642,6 +642,44 @@
         "value": null,
         "naming": "unverified"
       },
+      "rules": {
+        "coveProfile": {
+          "ruling": "R-COVE-232",
+          "cardId": "monster_medium:cove:p001",
+          "name": "Pelagic Shaman",
+          "life": 8,
+          "pages": [1, 2, 3],
+          "level": 1,
+          "dodge": 0,
+          "speed": 1,
+          "stanceSlots": 1,
+          "stanceGroups": [
+            {
+              "stances": ["aggressive", "defensive", "ranged", "support"],
+              "rollTable": [
+                {
+                  "min": 1,
+                  "max": 5,
+                  "skill": 1
+                },
+                {
+                  "min": 6,
+                  "max": 10,
+                  "skill": 2
+                }
+              ]
+            }
+          ],
+          "resistanceIcons": ["e3479fd8fd"],
+          "immunityIcons": [],
+          "resistances": ["bleed"],
+          "immunities": []
+        },
+        "resistances": ["bleed"],
+        "immunities": []
+      },
+      "dodge": 0,
+      "speed": 1,
       "resistances": [
         {
           "iconId": "e3479fd8fd",
@@ -994,7 +1032,36 @@
                 "text": " +1"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "coveAttack": {
+              "ruling": "R-COVE-230",
+              "cardId": "monster_medium:cove:p001",
+              "slot": 1,
+              "name": "Stress Wave",
+              "target": "Crowded",
+              "crit": 0,
+              "criticalDamage": 2,
+              "acc": 9,
+              "damage": 1,
+              "range": 2,
+              "targets": 2,
+              "effectSignatures": ["{4dcff60584}Self{ec94a38a82}Push1{45f3b5fdda}{34a2a004de}+1"],
+              "effects": [
+                {
+                  "type": "shuffle",
+                  "scope": "self",
+                  "direction": "push",
+                  "distance": 1
+                }
+              ],
+              "shuffle": {
+                "scope": "self",
+                "direction": "push",
+                "distance": 1
+              }
+            }
+          }
         },
         {
           "slot": 2,
@@ -1225,7 +1292,19 @@
                 "text": " 2t"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "coveAttack": {
+              "ruling": "R-COVE-230",
+              "cardId": "monster_medium:cove:p001",
+              "slot": 2,
+              "name": "Call of the Deep",
+              "target": "Most Wounded Monster",
+              "range": 1,
+              "targets": 1,
+              "effectSignatures": ["{45f3b5fdda}{c3bf7c5de5}{eccbeaa68d}9,{ce0f6cf784}2t"]
+            }
+          }
         },
         {
           "slot": 3,
@@ -1376,7 +1455,22 @@
                 "text": " 3"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "coveAttack": {
+              "ruling": "R-COVE-230",
+              "cardId": "monster_medium:cove:p001",
+              "slot": 3,
+              "name": "Ceremonial Cut",
+              "target": "Closest",
+              "crit": 1,
+              "criticalDamage": 6,
+              "acc": 7,
+              "damage": 3,
+              "range": 0,
+              "targets": 1
+            }
+          }
         }
       ],
       "footer_lines": [
@@ -1634,6 +1728,23 @@
             "text": " 6-10 1-5"
           }
         ]
+      ],
+      "stanceGroups": [
+        {
+          "stances": ["aggressive", "defensive", "ranged", "support"],
+          "rollTable": [
+            {
+              "min": 1,
+              "max": 5,
+              "skill": 1
+            },
+            {
+              "min": 6,
+              "max": 10,
+              "skill": 2
+            }
+          ]
+        }
       ],
       "back_texts": []
     },
@@ -2228,6 +2339,44 @@
         "value": null,
         "naming": "unverified"
       },
+      "rules": {
+        "coveProfile": {
+          "ruling": "R-COVE-232",
+          "cardId": "monster_medium:cove:p004",
+          "name": "Drowned Thrall",
+          "life": 10,
+          "pages": [4, 5, 6],
+          "level": 1,
+          "dodge": 0,
+          "speed": 0,
+          "stanceSlots": 1,
+          "stanceGroups": [
+            {
+              "stances": ["aggressive", "defensive", "ranged", "support"],
+              "rollTable": [
+                {
+                  "min": 1,
+                  "max": 9,
+                  "skill": 1
+                },
+                {
+                  "min": 10,
+                  "max": 10,
+                  "skill": 2
+                }
+              ]
+            }
+          ],
+          "resistanceIcons": ["11005c7ecb"],
+          "immunityIcons": [],
+          "resistances": ["stun"],
+          "immunities": []
+        },
+        "resistances": ["stun"],
+        "immunities": []
+      },
+      "dodge": 0,
+      "speed": 0,
       "resistances": [
         {
           "iconId": "11005c7ecb",
@@ -2490,7 +2639,23 @@
                 "text": " +1"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "coveAttack": {
+              "ruling": "R-COVE-230",
+              "cardId": "monster_medium:cove:p004",
+              "slot": 1,
+              "name": "Gargling Grab",
+              "target": "Closest",
+              "crit": 0,
+              "criticalDamage": 10,
+              "acc": 7,
+              "damage": 7,
+              "range": 0,
+              "targets": 1,
+              "effectSignatures": ["{45f3b5fdda}{34a2a004de}+1"]
+            }
+          }
         },
         {
           "slot": 2,
@@ -2884,7 +3049,39 @@
                 }
               }
             ]
-          ]
+          ],
+          "rules": {
+            "coveAttack": {
+              "ruling": "R-COVE-230",
+              "cardId": "monster_medium:cove:p004",
+              "slot": 2,
+              "name": "The Revenge",
+              "target": "Crowded",
+              "crit": 1,
+              "criticalDamage": 14,
+              "acc": 20,
+              "damage": 9,
+              "range": 1,
+              "targets": 1,
+              "effectSignatures": [
+                "{4dcff60584}Self{e1224986ff}Pull1,{45f3b5fdda}{34a2a004de}+1",
+                "afterresolvingtheattack:10{8af845ad07}"
+              ],
+              "effects": [
+                {
+                  "type": "shuffle",
+                  "scope": "self",
+                  "direction": "pull",
+                  "distance": 1
+                }
+              ],
+              "shuffle": {
+                "scope": "self",
+                "direction": "pull",
+                "distance": 1
+              }
+            }
+          }
         }
       ],
       "footer_lines": [
@@ -3160,6 +3357,23 @@
             "text": " 1 1-9 10"
           }
         ]
+      ],
+      "stanceGroups": [
+        {
+          "stances": ["aggressive", "defensive", "ranged", "support"],
+          "rollTable": [
+            {
+              "min": 1,
+              "max": 9,
+              "skill": 1
+            },
+            {
+              "min": 10,
+              "max": 10,
+              "skill": 2
+            }
+          ]
+        }
       ],
       "back_texts": []
     },
@@ -3569,6 +3783,44 @@
         "value": null,
         "naming": "unverified"
       },
+      "rules": {
+        "coveProfile": {
+          "ruling": "R-COVE-232",
+          "cardId": "monster_medium:cove:p007",
+          "name": "Pelagic Grouper",
+          "life": 9,
+          "pages": [7, 8, 9],
+          "level": 1,
+          "dodge": 0,
+          "speed": 1,
+          "stanceSlots": 1,
+          "stanceGroups": [
+            {
+              "stances": ["aggressive", "defensive", "ranged", "support"],
+              "rollTable": [
+                {
+                  "min": 1,
+                  "max": 5,
+                  "skill": 1
+                },
+                {
+                  "min": 6,
+                  "max": 10,
+                  "skill": 2
+                }
+              ]
+            }
+          ],
+          "resistanceIcons": ["a7c056e02a"],
+          "immunityIcons": [],
+          "resistances": ["bleed"],
+          "immunities": []
+        },
+        "resistances": ["bleed"],
+        "immunities": []
+      },
+      "dodge": 0,
+      "speed": 1,
       "resistances": [
         {
           "iconId": "a7c056e02a",
@@ -3754,7 +4006,22 @@
                 "text": " 7"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "coveAttack": {
+              "ruling": "R-COVE-230",
+              "cardId": "monster_medium:cove:p007",
+              "slot": 1,
+              "name": "Seaward Slash",
+              "target": "Closest",
+              "crit": 0,
+              "criticalDamage": 11,
+              "acc": 8,
+              "damage": 7,
+              "range": 0,
+              "targets": 1
+            }
+          }
         },
         {
           "slot": 2,
@@ -3905,7 +4172,22 @@
                 "text": " 5"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "coveAttack": {
+              "ruling": "R-COVE-230",
+              "cardId": "monster_medium:cove:p007",
+              "slot": 2,
+              "name": "Spearfishing",
+              "target": "Furthest",
+              "crit": 1,
+              "criticalDamage": 8,
+              "acc": 8,
+              "damage": 5,
+              "range": 2,
+              "targets": 1
+            }
+          }
         }
       ],
       "footer_lines": [
@@ -4055,6 +4337,23 @@
             "text": " 2"
           }
         ]
+      ],
+      "stanceGroups": [
+        {
+          "stances": ["aggressive", "defensive", "ranged", "support"],
+          "rollTable": [
+            {
+              "min": 1,
+              "max": 5,
+              "skill": 1
+            },
+            {
+              "min": 6,
+              "max": 10,
+              "skill": 2
+            }
+          ]
+        }
       ],
       "back_texts": []
     },
@@ -4649,6 +4948,44 @@
         "value": null,
         "naming": "unverified"
       },
+      "rules": {
+        "coveProfile": {
+          "ruling": "R-COVE-232",
+          "cardId": "monster_medium:cove:p010",
+          "name": "Deep Stinger",
+          "life": 7,
+          "pages": [10, 11, 12],
+          "level": 1,
+          "dodge": 0,
+          "speed": 1,
+          "stanceSlots": 1,
+          "stanceGroups": [
+            {
+              "stances": ["aggressive", "defensive", "ranged", "support"],
+              "rollTable": [
+                {
+                  "min": 1,
+                  "max": 5,
+                  "skill": 1
+                },
+                {
+                  "min": 6,
+                  "max": 10,
+                  "skill": 2
+                }
+              ]
+            }
+          ],
+          "resistanceIcons": ["11005c7ecb", "a7c056e02a"],
+          "immunityIcons": [],
+          "resistances": ["stun", "bleed"],
+          "immunities": []
+        },
+        "resistances": ["stun", "bleed"],
+        "immunities": []
+      },
+      "dodge": 0,
+      "speed": 1,
       "resistances": [
         {
           "iconId": "11005c7ecb",
@@ -4986,7 +5323,23 @@
                 }
               }
             ]
-          ]
+          ],
+          "rules": {
+            "coveAttack": {
+              "ruling": "R-COVE-230",
+              "cardId": "monster_medium:cove:p010",
+              "slot": 1,
+              "name": "Shocker",
+              "target": "Furthest",
+              "crit": 1,
+              "criticalDamage": 2,
+              "acc": 10,
+              "damage": 1,
+              "range": 1,
+              "targets": 1,
+              "effectSignatures": ["{45f3b5fdda}{11005c7ecb}1t,{6e3eba6f1a}1t,{c3ad16245d}"]
+            }
+          }
         },
         {
           "slot": 2,
@@ -5278,7 +5631,23 @@
                 }
               }
             ]
-          ]
+          ],
+          "rules": {
+            "coveAttack": {
+              "ruling": "R-COVE-230",
+              "cardId": "monster_medium:cove:p010",
+              "slot": 2,
+              "name": "Salty Gouge",
+              "target": "Closest",
+              "crit": 1,
+              "criticalDamage": 6,
+              "acc": 10,
+              "damage": 3,
+              "range": 0,
+              "targets": 1,
+              "effectSignatures": ["{45f3b5fdda}2{eed8b5a202}2t,{f809025a0b}2t,{c3ad16245d}"]
+            }
+          }
         }
       ],
       "footer_lines": [
@@ -5554,6 +5923,23 @@
             "text": " 1 6-10 1-5"
           }
         ]
+      ],
+      "stanceGroups": [
+        {
+          "stances": ["aggressive", "defensive", "ranged", "support"],
+          "rollTable": [
+            {
+              "min": 1,
+              "max": 5,
+              "skill": 1
+            },
+            {
+              "min": 6,
+              "max": 10,
+              "skill": 2
+            }
+          ]
+        }
       ],
       "back_texts": []
     },
@@ -5993,6 +6379,33 @@
         "value": null,
         "naming": "unverified"
       },
+      "rules": {
+        "coveProfile": {
+          "ruling": "R-COVE-232",
+          "cardId": "monster_medium:cove:p013",
+          "name": "Sea Maggot",
+          "life": 4,
+          "pages": [13, 14, 15],
+          "level": 1,
+          "dodge": 0,
+          "speed": 0,
+          "stanceSlots": 1,
+          "stanceGroups": [
+            {
+              "stances": ["aggressive", "defensive", "ranged", "support"],
+              "skill": 1
+            }
+          ],
+          "resistanceIcons": ["11005c7ecb"],
+          "immunityIcons": [],
+          "resistances": ["stun"],
+          "immunities": []
+        },
+        "resistances": ["stun"],
+        "immunities": []
+      },
+      "dodge": 0,
+      "speed": 0,
       "resistances": [
         {
           "iconId": "11005c7ecb",
@@ -6283,7 +6696,23 @@
                 }
               }
             ]
-          ]
+          ],
+          "rules": {
+            "coveAttack": {
+              "ruling": "R-COVE-230",
+              "cardId": "monster_medium:cove:p013",
+              "slot": 1,
+              "name": "Brine",
+              "target": "Closest",
+              "crit": 0,
+              "criticalDamage": 5,
+              "acc": 7,
+              "damage": 3,
+              "range": 1,
+              "targets": 1,
+              "effectSignatures": ["{45f3b5fdda}{1d881fa183}2t,{c3ad16245d}"]
+            }
+          }
         }
       ],
       "footer_lines": [
@@ -6433,6 +6862,12 @@
             "text": " 1"
           }
         ]
+      ],
+      "stanceGroups": [
+        {
+          "stances": ["aggressive", "defensive", "ranged", "support"],
+          "skill": 1
+        }
       ],
       "back_texts": []
     },
@@ -6995,6 +7430,46 @@
         "value": null,
         "naming": "unverified"
       },
+      "rules": {
+        "coveProfile": {
+          "ruling": "R-COVE-232",
+          "cardId": "monster_medium:cove:p016",
+          "name": "Pelagic Guardian",
+          "life": 16,
+          "pages": [16, 17],
+          "level": 1,
+          "dodge": 0,
+          "speed": 0,
+          "stanceSlots": 1,
+          "stanceGroups": [
+            {
+              "stances": ["aggressive", "defensive", "ranged", "support"],
+              "rollTable": [
+                {
+                  "min": 1,
+                  "max": 8,
+                  "skill": 1
+                },
+                {
+                  "min": 9,
+                  "max": 10,
+                  "skill": 2
+                }
+              ]
+            }
+          ],
+          "resistanceIcons": ["9ef3662236", "4bb070fd6f"],
+          "immunityIcons": [],
+          "resistances": ["bleed"],
+          "immunities": [],
+          "shuffleResist": true
+        },
+        "resistances": ["bleed"],
+        "immunities": [],
+        "shuffleResist": true
+      },
+      "dodge": 0,
+      "speed": 0,
       "resistances": [
         {
           "iconId": "9ef3662236",
@@ -7268,7 +7743,23 @@
                 "text": " 2t"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "coveAttack": {
+              "ruling": "R-COVE-230",
+              "cardId": "monster_medium:cove:p016",
+              "slot": 1,
+              "name": "Octosestus",
+              "target": "Closest",
+              "crit": 1,
+              "criticalDamage": 7,
+              "acc": 8,
+              "damage": 4,
+              "range": 1,
+              "targets": 1,
+              "effectSignatures": ["{45f3b5fdda}2{2c09683bde}2t"]
+            }
+          }
         },
         {
           "slot": 2,
@@ -7425,7 +7916,17 @@
                 "text": " 2t"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "coveAttack": {
+              "ruling": "R-COVE-230",
+              "cardId": "monster_medium:cove:p016",
+              "slot": 2,
+              "name": "Barnacle Barrier",
+              "target": "Self",
+              "effectSignatures": ["{4dcff60584}Self{bfd00db7ca}1t,{ce0f6cf784}2t"]
+            }
+          }
         }
       ],
       "footer_lines": [
@@ -7701,6 +8202,23 @@
             "text": " 1 9-10 1-8"
           }
         ]
+      ],
+      "stanceGroups": [
+        {
+          "stances": ["aggressive", "defensive", "ranged", "support"],
+          "rollTable": [
+            {
+              "min": 1,
+              "max": 8,
+              "skill": 1
+            },
+            {
+              "min": 9,
+              "max": 10,
+              "skill": 2
+            }
+          ]
+        }
       ],
       "back_texts": []
     }

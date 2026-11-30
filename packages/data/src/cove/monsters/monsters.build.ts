@@ -6,6 +6,7 @@ import { rawFileSchema } from "../../shared/extract/raw";
 import { buildMonsterLarge, buildMonsterMedium } from "../../shared/monsters/monster.build";
 import { createIconLookup } from "../../shared/icons";
 import { withMonsterCardRules } from "../../shared/rules";
+import { attachVerifiedCoveMonster } from "./verified-monsters.build";
 import {
   normalizedMonsterMediumFileSchema,
   normalizedMonsterLargeFileSchema,
@@ -36,7 +37,7 @@ export const COVE_LEVEL_ONE_LARGE_IDENTITIES = [] as const;
 
 /**
  * II／III 级普通怪物可审目录（资料层）；与 I 级分文件输出，不进入 I 级遇遇池。
- * Uca Major 归属（普通大型 vs Boss 相关）待 Kyries 确认（Q-186 延展）。
+ * Uca Major 为 II 级普通大型（Kyries 2026-11-28 已裁定，非 Boss）。
  */
 export const COVE_HIGHER_MONSTER_IDENTITIES = [
   { id: "monster_medium:cove:p018", name: "Uca Major", pages: [18, 19], level: 2 },
@@ -151,11 +152,15 @@ function buildCoveMonsterCatalog(
   return {
     monster_medium: normalizedMonsterMediumFileSchema.parse({
       ...built.monster_medium,
-      cards: built.monster_medium.cards.map((card) => withMonsterCardRules(card)),
+      cards: built.monster_medium.cards
+        .map(attachVerifiedCoveMonster)
+        .map((card) => withMonsterCardRules(card)),
     }),
     monster_large: normalizedMonsterLargeFileSchema.parse({
       ...built.monster_large,
-      cards: built.monster_large.cards.map((card) => withMonsterCardRules(card)),
+      cards: built.monster_large.cards
+        .map(attachVerifiedCoveMonster)
+        .map((card) => withMonsterCardRules(card)),
     }),
   };
 }

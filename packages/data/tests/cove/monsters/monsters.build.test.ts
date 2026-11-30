@@ -37,6 +37,12 @@ if (process.env.WRITE_NORMALIZED === "1") {
 const built = loadNormalizedCoveLevelOneMonsters();
 const higherBuilt = loadNormalizedCoveHigherMonsters();
 
+function hasMonsterSkills(
+  card: (typeof built)["monster_medium"]["cards"][number],
+): card is Extract<(typeof built)["monster_medium"]["cards"][number], { skills: unknown }> {
+  return "skills" in card;
+}
+
 const catalogedIds = () =>
   new Set<string>([
     ...COVE_LEVEL_ONE_MONSTER_IDENTITIES.map((entry) => entry.id),
@@ -64,16 +70,31 @@ describe("Cove I 级普通怪物规范化（Q-186 / 内容包隔离）", () => {
     );
   });
 
-  it("Q-186 停点：保留 life 与技能行，全部未核准，不写默认战斗值扩展", () => {
+  it("印刷核准 R-COVE-230/232：写入 life/speed/选招与技能数值，图标仍 Q-186 未核准", () => {
+    const deep = built.monster_medium.cards.find((c) => c.id === "monster_medium:cove:p010");
+    if (!deep || !hasMonsterSkills(deep)) throw new Error("Deep Stinger 缺失");
+    expect(deep.life).toBe(7);
+    expect(deep.speed).toBe(1);
+    expect(deep.rules?.coveProfile?.ruling).toBe("R-COVE-232");
+    expect(deep.skills[0]?.rules?.coveAttack).toMatchObject({
+      name: "Shocker",
+      crit: 1,
+      criticalDamage: 2,
+      acc: 10,
+      damage: 1,
+      range: 1,
+    });
     for (const card of built.monster_medium.cards) {
       expect(card.level).toBe(1);
       expect(card.verification.unverified).toBe(true);
       expect(card.verification.reasons.length).toBeGreaterThan(0);
       expect("life" in card).toBe(true);
       if (!("skills" in card)) continue;
+      expect(card.rules?.coveProfile?.ruling).toBe("R-COVE-232");
       for (const skill of card.skills) {
         expect(skill).not.toHaveProperty("annotation_damage");
         expect(skill.rules?.wealdAttack).toBeUndefined();
+        expect(skill.rules?.coveAttack?.ruling).toBe("R-COVE-230");
       }
     }
   });
@@ -147,9 +168,31 @@ describe("Cove II／III 普通怪物资料目录（与 I 级分文件）", () =>
     );
   });
 
-  it("未核准，不接 I 级目录", () => {
+  it("II/III 印刷核准：Uca Major 大型战斗卡与 Squiffy；参考卡不写战斗面", () => {
+    const ucaRef = higherBuilt.monster_medium.cards.find(
+      (c) => c.id === "monster_medium:cove:p018",
+    )!;
+    expect("card_kind" in ucaRef && ucaRef.card_kind).toBe("large_monster_reference");
+    expect("rules" in ucaRef).toBe(false);
+    const ucaCard = higherBuilt.monster_large.cards.find((c) => c.id === "monster_large:cove:p001");
+    if (!ucaCard || !("skills" in ucaCard)) throw new Error("Uca Major large 缺失");
+    const uca = ucaCard;
+    expect(uca.life).toBe(39);
+    expect(uca.rules?.coveProfile?.shuffleImmune).toBe(true);
+    expect(uca.skills[1]?.rules?.coveAttack?.shuffle).toEqual({
+      scope: "target",
+      direction: "push",
+      distance: 3,
+    });
+    const squiffyCard = higherBuilt.monster_medium.cards.find(
+      (c) => c.id === "monster_medium:cove:p020",
+    );
+    if (!squiffyCard || !hasMonsterSkills(squiffyCard)) throw new Error("Squiffy 缺失");
+    const squiffy = squiffyCard;
+    expect(squiffy.speed).toBe(4);
+    expect(squiffy.rules?.immunities).toEqual(["stun"]);
     for (const card of [...higherBuilt.monster_medium.cards, ...higherBuilt.monster_large.cards]) {
-      expect(card.level).toBeGreaterThan(1);
+      if ("card_kind" in card && card.card_kind === "large_monster_reference") continue;
       expect(card.verification.unverified).toBe(true);
       expect(card.verification.reasons.length).toBeGreaterThan(0);
     }

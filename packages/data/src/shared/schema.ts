@@ -4,6 +4,10 @@ import { heroSkillSourcesSchema } from "../core/heroes/hero-sources";
 import { CONTENT_PACK_IDS, isCoreMonsterSupplementId } from "./content-packs";
 import { monsterEffectPlanSchema } from "../core/monsters/monster-effects";
 import {
+  coveMonsterAttackSchema,
+  coveMonsterProfileSchema,
+} from "../cove/monsters/monster-rulings";
+import {
   wealdMonsterAttackSchema,
   wealdMonsterProfileSchema,
 } from "../weald/monsters/monster-rulings";
@@ -337,11 +341,13 @@ export const monsterSkillRulesSchema = z.strictObject({
   range: rangeRuleSchema.optional(),
   effects: monsterEffectPlanSchema.optional(),
   wealdAttack: wealdMonsterAttackSchema.optional(),
+  coveAttack: coveMonsterAttackSchema.optional(),
 });
 
 /** 怪物卡级规则（技能级规则在各 skill.rules）。 */
 export const monsterCardRulesSchema = z.strictObject({
   wealdProfile: wealdMonsterProfileSchema.optional(),
+  coveProfile: coveMonsterProfileSchema.optional(),
   /** 已核实的抗性 / 免疫状态种类；空数组表示该栏没有任何图标。 */
   resistances: z
     .array(statusKindSchema)
