@@ -26,6 +26,9 @@ import {
   coveCurioFileSchema,
   warrensCurioFileSchema,
 } from "../../../../data/src/core/curios/curio";
+import warrensMedium from "../../../../data/normalized/extension/warrens/monster_medium.json";
+import warrensLarge from "../../../../data/normalized/extension/warrens/monster_large.json";
+import { buildWarrensMonsterCatalogViews } from "../../../src/warrens/monsters/warrens-monster-catalog";
 import { coveRoomFileSchema } from "../../../../data/src/cove/rooms/room";
 import { warrensRoomFileSchema } from "../../../../data/src/warrens/rooms/room";
 import { warrensRoomTileCatalogSchema } from "../../../../data/src/warrens/tiles/room-tile";
@@ -122,8 +125,32 @@ it("Warrens 目录仅在勾选 Warrens 包时进入战役来源", () => {
   expect(enabled.warrens?.curios).toHaveLength(16);
   expect(enabled.warrens?.rooms).toHaveLength(9);
   expect(enabled.warrens?.roomTiles).toHaveLength(6);
-  expect(enabled.warrens?.rooms.every((c) => c.id.startsWith("room:warrens:"))).toBe(true);
-  expect(cardContentPack(enabled.warrens!.curios[0]!)).toBe("warrens");
+  expect(enabled.warrens?.rooms?.every((c) => c.id.startsWith("room:warrens:"))).toBe(true);
+  expect(cardContentPack(enabled.warrens!.curios![0]!)).toBe("warrens");
+});
+
+it("Warrens 普通怪物目录仅在勾选 Warrens 包时进入战役来源", () => {
+  const warrensViews = buildWarrensMonsterCatalogViews(warrensMedium, warrensLarge);
+  const sources = {
+    ...coreQuestSources,
+    warrens: { medium: warrensMedium, large: warrensLarge },
+    catalog: {
+      ...coreQuestSources.catalog,
+      monsters: [...coreQuestSources.catalog.monsters, ...warrensViews],
+    },
+  };
+  expect(sourcesForContentPacks(sources, ["core"]).warrens).toBeUndefined();
+  const coreWarrensIds = sourcesForContentPacks(sources, ["core"])
+    .catalog.monsters.filter((c) => c.id.startsWith("monster_"))
+    .map((c) => c.id);
+  expect(coreWarrensIds.every((id) => !id.includes(":warrens:"))).toBe(true);
+  const enabled = sourcesForContentPacks(sources, ["core", "warrens"]);
+  expect(enabled.warrens?.medium).toBe(warrensMedium);
+  const warrensIds = enabled.catalog.monsters
+    .filter((c) => c.id.includes(":warrens:"))
+    .map((c) => c.id);
+  expect(warrensIds).toHaveLength(7);
+  expect(warrensIds.every((id) => cardContentPack({ id }) === "warrens")).toBe(true);
 });
 
 it("Cove Curio 与房间目录仅在勾选 Cove 包时进入战役来源", () => {
@@ -139,10 +166,10 @@ it("Cove Curio 与房间目录仅在勾选 Cove 包时进入战役来源", () =>
   expect(enabled.cove?.curios).toHaveLength(16);
   expect(enabled.cove?.curios.every((card) => card.id.startsWith("curio:cove:"))).toBe(true);
   expect(enabled.cove?.rooms).toHaveLength(9);
-  expect(enabled.cove?.rooms.every((card) => card.id.startsWith("room:cove:"))).toBe(true);
+  expect(enabled.cove?.rooms?.every((card) => card.id.startsWith("room:cove:"))).toBe(true);
   expect(enabled.cove?.bossRoomSources).toHaveLength(3);
   expect(enabled.cove?.bossRoomSources.every((card) => card.poolEligible === false)).toBe(true);
-  expect(cardContentPack(enabled.cove!.curios[0]!)).toBe("cove");
+  expect(cardContentPack(enabled.cove!.curios![0]!)).toBe("cove");
   expect(cardContentPack(enabled.cove!.rooms[0]!)).toBe("cove");
   expect(
     enabled.cove!.rooms.every(

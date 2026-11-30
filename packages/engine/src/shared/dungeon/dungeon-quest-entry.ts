@@ -46,9 +46,11 @@ export type CoveQuestSources = {
 };
 
 export type WarrensQuestSources = {
-  readonly curios: readonly CurioCard[];
-  readonly rooms: readonly import("../../../../data/src/warrens/rooms/room").WarrensNormalRoomCard[];
-  readonly roomTiles: readonly import("../../../../data/src/warrens/tiles/room-tile").WarrensRoomTile[];
+  readonly curios?: readonly CurioCard[];
+  readonly rooms?: readonly import("../../../../data/src/warrens/rooms/room").WarrensNormalRoomCard[];
+  readonly roomTiles?: readonly import("../../../../data/src/warrens/tiles/room-tile").WarrensRoomTile[];
+  readonly medium?: unknown;
+  readonly large?: unknown;
 };
 
 export type CoreQuestSources = {

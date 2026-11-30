@@ -11,6 +11,8 @@ export {
   loadNormalizedWarrensRoomTiles,
   writeNormalizedWarrensCurios,
   writeNormalizedWarrensRooms,
+  loadNormalizedWarrensNormalMonsters,
+  writeNormalizedWarrensNormalMonsters,
 } from "./warrens/write";
 export {
   loadNormalizedWealdCurios,
