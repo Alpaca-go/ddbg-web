@@ -157,3 +157,23 @@ export function creepingSicknessWoundsPerUnvisitedBuildingFromBossThreat(
   if (passive.status !== "ok" || passive.effect !== "creepingSicknessBuildingWounds") return 0;
   return passive.woundsPerUnvisitedBuilding;
 }
+
+/** Thick Darkness：进入地牢时探索 Torch 下降量。 */
+export function dungeonTorchDropOnDungeonEntryFromBossThreat(script: BossScriptDefinition): number {
+  const passive = runBossHook(script, "threatPassiveDungeon", {
+    scriptId: script.id,
+    side: "dungeon",
+  });
+  if (passive.status !== "ok" || passive.effect !== "dungeonTorchDropOnDungeonEntry") return 0;
+  return passive.lightDrop;
+}
+
+/** Shambler I · Unfortunate Events：周始额外村庄事件抽取数（运行时接线 hold 可返回 0 执行）。 */
+export function shamblerHamletEventDrawCountFromBossThreat(script: BossScriptDefinition): number {
+  const passive = runBossHook(script, "threatPassiveHamlet", {
+    scriptId: script.id,
+    side: "hamlet",
+  }) as BossThreatPassiveHamletResult;
+  if (passive.status !== "ok" || passive.effect !== "shamblerUnfortunateEvents") return 0;
+  return passive.hamletEventDrawCount;
+}

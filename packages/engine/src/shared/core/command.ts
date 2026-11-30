@@ -166,6 +166,8 @@ import { applyGestatingHeartSummon } from "../../core/bosses/final/gestating-hea
 import { applyAncestor1TimeHealsAll } from "../../core/bosses/ancestor/ancestor1-time-heals-all";
 import { applyAncestor1PerfectReplication } from "../../core/bosses/ancestor/ancestor1-perfect-replication";
 import { applyAncestor1ImperfectReproduction } from "../../core/bosses/ancestor/ancestor1-imperfect-reproduction";
+import { chooseShamblerUnfortunateEvent } from "../../cove/bosses/shambler/shambler-hamlet-runtime";
+import { useShamblersAltar } from "../../cove/bosses/shambler/shambler-altar";
 import { applyHeartOfDarknessImpendingDoomRoll } from "../../core/bosses/final/heart-of-darkness-impending-doom";
 import { applyAncestor2SwiftTeleportation } from "../../core/bosses/ancestor/ancestor2-swift-teleportation";
 import { applyAncestor2DeployAbsoluteNothingness } from "../../core/bosses/ancestor/ancestor2-absolute-nothingness";
@@ -348,6 +350,11 @@ type BaseCommand =
   | { readonly type: "beginReturnToHamlet" }
   | { readonly type: "finishReturnToHamlet" }
   | { readonly type: "drawHamletEvent" }
+  | {
+      readonly type: "useShamblersAltar";
+      readonly actorId: string;
+      readonly tileSection: "C" | "I";
+    }
   | { readonly type: "beginFinalPreparation" }
   | { readonly type: "beginFinalBattleProvisions" }
   | { readonly type: "prepareFinalBattleForms" }
@@ -695,6 +702,10 @@ function dispatchCommand(
     return command.type === "resolveChoice"
       ? chooseMedicalBreakthrough(state, command.choiceId, command.optionId)
       : rejectBattleCommand(state, "请先完成Medical Breakthrough疾病选择");
+  if (state.dungeon?.pending?.id.startsWith("shambler-unfortunate:"))
+    return command.type === "resolveChoice"
+      ? chooseShamblerUnfortunateEvent(state, command.optionId)
+      : rejectBattleCommand(state, "请先完成 Unfortunate Events 事件选择");
   if (state.dungeon?.pending?.id.startsWith("hamlet-abbey-quirk:"))
     return command.type === "resolveChoice"
       ? chooseAbbeyQuirk(state, command.choiceId, command.optionId)
@@ -709,6 +720,8 @@ function dispatchCommand(
   if (command.type === "upgradeHamletBuilding") return upgradeHamletBuilding(state, command);
   if (command.type === "visitHamletBuilding" || command.type === "useHamletSkill")
     return applyHamletAction(state, command);
+  if (command.type === "useShamblersAltar")
+    return useShamblersAltar(state, command.actorId, command.tileSection);
   if (command.type === "drawHamletEvent") return drawHamletEvent(state, legacyCardReview);
   if (command.type === "beginFinalPreparation") return beginFinalPreparation(state);
   if (command.type === "prepareFinalBattleForms") return prepareFinalBattleForms(state);

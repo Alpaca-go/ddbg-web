@@ -156,9 +156,15 @@ describe("Siren I · High Tide Pelagic 最小运行时", () => {
       miniaturePlacement: "targetArea",
       fixedStance: sirenIPelagicHighTideStance(),
     });
-    const stub = runBossHook(script, "summon", {
+    const pressure = runBossHook(script, "summon", {
       scriptId: SIREN_I_SCRIPT_ID,
       skillSlot: 1,
+      purpose: "skill",
+    });
+    expect(pressure.status).toBe("ok");
+    const stub = runBossHook(script, "summon", {
+      scriptId: SIREN_I_SCRIPT_ID,
+      skillSlot: 3,
       purpose: "skill",
     });
     expect(stub.status).toBe("stub");

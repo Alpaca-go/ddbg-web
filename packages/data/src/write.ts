@@ -1,5 +1,7 @@
 export { loadNormalizedCorebox, writeNormalizedCorebox } from "./core/write";
 export {
+  loadNormalizedCoveBossAbilities,
+  loadNormalizedCoveBossCombatCards,
   loadNormalizedCoveCurios,
   loadNormalizedCoveHigherMonsters,
   loadNormalizedCoveLevelOneMonsters,
@@ -9,6 +11,7 @@ export {
   loadNormalizedCoveLevelOneQuestCards,
   loadNormalizedCoveRooms,
   loadNormalizedCoveStygianRooms,
+  writeNormalizedCoveBossCatalog,
   writeNormalizedCoveCurios,
   writeNormalizedCoveHigherMonsters,
   writeNormalizedCoveLevelOneMonsters,

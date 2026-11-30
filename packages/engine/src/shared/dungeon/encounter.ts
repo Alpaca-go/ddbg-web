@@ -92,6 +92,7 @@ import {
   hagShouldEnterActedIdsAfterTurn,
   hagIEmptyCauldronSkipsAction,
 } from "../../weald/bosses/hag/hag-i-combat-runtime";
+import { applyShamblerBattleStart } from "../../cove/bosses/shambler/shambler-i-combat-runtime";
 import {
   bumpProphetIActionRoundCount,
   expandProphetIInitiativeDeckSides,
@@ -1245,7 +1246,20 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
           ...cauldron.events,
         ],
       };
-    const impendingDoom = applyHeartOfDarknessImpendingDoomOnBattleStart(cauldron.state);
+    const shambler = applyShamblerBattleStart(cauldron.state);
+    if (shambler.events.some((entry) => entry.type === "commandRefused"))
+      return {
+        state,
+        events: [
+          ...marked.events,
+          ...pyre.events,
+          ...oneBody.events,
+          ...wilbur.events,
+          ...cauldron.events,
+          ...shambler.events,
+        ],
+      };
+    const impendingDoom = applyHeartOfDarknessImpendingDoomOnBattleStart(shambler.state);
     if (impendingDoom.events.some((entry) => entry.type === "commandRefused"))
       return {
         state,
@@ -1255,6 +1269,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
           ...oneBody.events,
           ...wilbur.events,
           ...cauldron.events,
+          ...shambler.events,
           ...impendingDoom.events,
         ],
       };
@@ -1277,6 +1292,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
         ...oneBody.events,
         ...wilbur.events,
         ...cauldron.events,
+        ...shambler.events,
         ...impendingDoom.events,
         ...(collectorLoot.status === "ready"
           ? [

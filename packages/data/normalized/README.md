@@ -43,6 +43,10 @@ pnpm --filter @ddbg/pipeline normalize
 
 `extension/cove/quest_cards.json`（`ddbg-cove-quest-cards-v1`，仅 I 级五张 FRONT p1–p5）由 `buildCoveLevelOneQuestCards` 生成。盒内无 `quests_BACK.pdf`，raw 与目录均为 **FRONT-only**（`source.back: null`）。底栏 `distribution.counts` 仅含与 Weald 已裁定 **同 hash** 的 dark/curio/treasure；其余底栏 hash 见审阅稿待确认项。**未**写入 `basicQuests`、不接出征。`WRITE_NORMALIZED=1` 可重写；`packages/data/tests/cove/quests/quest-cards.build.test.ts` 校验。见 [Cove 任务审阅](../../../docs/reviews/cove-quest-review-2026-11-28.md)。
 
+## Cove Boss 印刷目录
+
+`extension/cove/boss_abilities.json`（`ddbg-cove-boss-abilities-v1`）与 `boss_combat_cards.json`（`ddbg-cove-boss-combat-cards-v1`）由 `writeNormalizedCoveBossCatalog` 生成：18 张能力／故事卡、9 张大型 Boss 战斗卡、6 张专属召唤物。全部 `textOnly`、`boss: true`、`poolEligible: false`、`combatReady: false`，不进入 I 级普通怪物／房间牌堆。见 [Cove Boss 审阅](../../../docs/reviews/cove-boss-catalog-review-2026-11-28.md)。
+
 ## Weald 普通房间与板块
 
 `extension/weald/room.json` 与 `room_tile_geometry.json` 使用独立 schema（`ddbg-weald-room-v1` / `ddbg-weald-room-tile-geometry-v0`），写入 R-234–R-239 已核准的九张普通房间与对应板块。含完整通行几何、容量、部署、真菌与星标效果区域；5 号零容量 I、7 号零容量 H／I／J；1 号 C／E／F／G 绑定 Toxic Mushrooms（R-239）。`usable` 与正式出征的独立核准选择器分别校验；由 `pnpm --filter @ddbg/data test` 中 `packages/data/tests/weald/rooms/room.build.test.ts` 校验，可用 `WRITE_NORMALIZED=1` 重写 JSON。见 [房间审阅记录](../../../docs/reviews/weald-room-review-2026-11-12.md)。

@@ -33,7 +33,8 @@ import type {
 } from "../core/command";
 import { nextBattleRoll, newlyDefeatedIds, recordMonsterSkill } from "../dungeon/encounter";
 import { monsterCombatThreatDamageBonus } from "../../core/bosses/threat-passive-runtime";
-import { chainSirenIHighTidePelagicAfterMonsterSkill } from "../../cove/bosses/siren/siren-i-combat-runtime";
+import { chainSirenSummonAfterMonsterSkill } from "../../cove/bosses/siren/siren-combat-runtime";
+import { chainShamblerTentacleAfterMonsterSkill } from "../../cove/bosses/shambler/shambler-i-combat-runtime";
 import {
   TEMPLAR_BODY_SLAM_SKILL_SLOT,
   TEMPLAR_IMPALER_MONSTER_CARD_ID,
@@ -466,12 +467,17 @@ export function playMonsterSkill(
     result.resolution,
   ]);
   if (roomApplied.events.some((event) => event.type === "commandRefused")) return roomApplied;
-  return intents.length
-    ? roomApplied
-    : chainSirenIHighTidePelagicAfterMonsterSkill(
-        recordMonsterSkill(roomApplied, event, casualtyIds),
-        actor.id,
-        command.skillSlot,
-        target.areaId,
-      );
+  const recorded = recordMonsterSkill(roomApplied, event, casualtyIds);
+  if (intents.length) return roomApplied;
+  const shamblerChained = chainShamblerTentacleAfterMonsterSkill(
+    recorded,
+    actor.id,
+    command.skillSlot,
+  );
+  return chainSirenSummonAfterMonsterSkill(
+    shamblerChained,
+    actor.id,
+    command.skillSlot,
+    target.areaId,
+  );
 }

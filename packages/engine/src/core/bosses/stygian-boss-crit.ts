@@ -44,6 +44,18 @@ export const STYGIAN_BOSS_CARD_IDS: ReadonlySet<string> = new Set<string>([
   "monster_large:weald:p014:back",
   "monster_large:weald:p015",
   "monster_large:weald:p015:back",
+  // Cove Shambler I–III（大型战斗卡；触手召唤物排除）
+  "monster_large:cove:p003",
+  "monster_large:cove:p004",
+  "monster_large:cove:p005",
+  // Cove Siren I–III（大型战斗卡；Devour / Pressure Crash 召唤物排除）
+  "monster_large:cove:p006",
+  "monster_large:cove:p007",
+  "monster_large:cove:p008",
+  // Cove Drowned Crew I–III（大型战斗卡；Anchorman 召唤物排除）
+  "monster_large:cove:p009",
+  "monster_large:cove:p010",
+  "monster_large:cove:p011",
 ]);
 
 export function stygianBossCritApplies(

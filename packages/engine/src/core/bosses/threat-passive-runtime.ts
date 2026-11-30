@@ -35,9 +35,11 @@ import {
   stressOnDungeonEntryPerHeroFromBossThreat,
   stressOnHeroProvisionUseFromBossThreat,
   tavernStressRecoveryDeltaFromBossThreat,
+  dungeonTorchDropOnDungeonEntryFromBossThreat,
 } from "./threat-passive";
 import { skipCurioDrawInCurioRoomsFromBossThreat } from "./threat-passive";
 import type { BossScriptDefinition } from "./types";
+import { changeDungeonLight } from "../../shared/dungeon/dungeon-light";
 
 const HAMLET_HERO_STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 
@@ -148,6 +150,30 @@ function applyStressToHeroes(
     });
   }
   return { state: { ...state, dungeon: d }, events };
+}
+
+/** Thick Darkness：进入地牢探索时下调探索 Torch（与进地牢压力威胁并列）。 */
+export function applyBossThreatTorchDropOnDungeonEntry(state: GameState): ApplyResult {
+  const d = state.dungeon;
+  if (!d?.explorationSetup) return { state, events: [] };
+  const script = readDungeonBossThreatScript(d);
+  if (!script) return { state, events: [] };
+  const drop = dungeonTorchDropOnDungeonEntryFromBossThreat(script);
+  if (drop <= 0) return { state, events: [] };
+  const before = d.explorationSetup.light;
+  const nextLight = Math.max(0, before - drop);
+  if (nextLight === before) return { state, events: [] };
+  const changed = changeDungeonLight(state, nextLight);
+  return {
+    ...changed,
+    events: [
+      ...changed.events,
+      {
+        type: "dungeonUpdated",
+        message: `迫近威胁 · Thick Darkness：探索 Torch ${before} → ${nextLight}（${script.displayName}）`,
+      },
+    ],
+  };
 }
 
 /** 进地牢（开局补给完成 → ready）时每名英雄额外压力。 */

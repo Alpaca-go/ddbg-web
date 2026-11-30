@@ -239,6 +239,25 @@ export {
   COVE_STYGIAN_ROOM_FRONT,
 } from "./cove/rooms/stygian-rooms";
 export type { CoveStygianRooms } from "./cove/rooms/stygian-rooms";
+export {
+  coveBossAbilitiesSchema,
+  coveBossAbilityManifest,
+  readCoveBossAbility,
+  COVE_BOSS_ABILITIES_FRONT,
+  COVE_BOSS_ABILITIES_BACK,
+} from "./cove/bosses/cove-boss-abilities";
+export type { CoveBossAbilities, CoveBossId } from "./cove/bosses/cove-boss-abilities";
+export {
+  coveBossCombatCardsSchema,
+  coveBossCombatCardManifest,
+  COVE_BOSS_LARGE_FRONT,
+  COVE_BOSS_MEDIUM_FRONT,
+} from "./cove/bosses/cove-boss-combat-cards";
+export type { CoveBossCombatCards } from "./cove/bosses/cove-boss-combat-cards";
+export { coveShamblerContentSchema } from "./cove/bosses/shambler/shambler";
+export type { CoveShamblerContent } from "./cove/bosses/shambler/shambler";
+export { coveShamblerHigherContentSchema } from "./cove/bosses/shambler/shambler-higher";
+export type { CoveShamblerHigherContent } from "./cove/bosses/shambler/shambler-higher";
 export type { StygianRooms } from "./core/rooms/stygian-rooms";
 export { curioPoolIdentity, locationCurioPool } from "./core/curios/curio-pool";
 
