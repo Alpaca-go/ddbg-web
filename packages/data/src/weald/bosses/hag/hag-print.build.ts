@@ -79,7 +79,7 @@ export function verifyWealdHagPrint(
           else if (effect.kind === "stress")
             effects.push({ type: "stress", scope: "target", amount: effect.amount });
         }
-        const rule = {
+        const rule: Parameters<typeof verifyWealdBossAttack>[2] = {
           ruling: "R-254" as const,
           cardId: face.rawId,
           slot: skill.slot,
