@@ -1,4 +1,6 @@
 import { expect, it } from "vitest";
+import { createBattleState, type BattleEntity } from "../../../../src/shared/battle/battle";
+import { applyCommand } from "../../../../src/shared/core/command";
 import {
   buildHagICombatCatalog,
   hagIInitialDeployment,
@@ -64,7 +66,7 @@ it("真实攻击经共用结算器读取范围、目标、伤害、压力和减�
     areaDistance: 1,
   };
   for (const [card, slot, range, targets, damage] of [
-    [hag!, 2, 1, 3, 3],
+    [hag!, 2, 1, 4, 3],
     [hag!, 3, 2, 1, 1],
     [full!, 1, 0, 1, 5],
   ] as const) {
@@ -104,4 +106,42 @@ it("10 号部署固定 B／F 与两格，满锅不额外增加实体或组件", 
   });
   plan.monsterStanceAreas.ranged = "A";
   expect(hagIInitialDeployment().monsterStanceAreas.ranged).toBe("F");
+});
+
+it("R-275 Meat Tenderizer 对同区四名英雄只掷一次攻击骰", () => {
+  const setup = hagIInitialDeployment();
+  const heroes = (["aggressive", "defensive", "ranged", "support"] as const).map(
+    (stance, index): BattleEntity => ({
+      id: "hero-" + index,
+      side: "hero",
+      hero: "CRUSADER",
+      stance,
+      areaId: "E",
+      dodge: 0,
+      wounds: 0,
+      stress: 0,
+      skillIds: [],
+      guard: false,
+      dead: false,
+      bleed: [],
+      blight: [],
+    }),
+  );
+  const state = createBattleState(11, {
+    ...setup,
+    entities: [...setup.entities, ...heroes],
+    skills: [],
+    light: 5,
+  });
+  const result = applyCommand(state, {
+    type: "playMonsterSkill",
+    actorId: "boss:hag",
+    targetId: "hero-0",
+    skillSlot: 2,
+  });
+  expect(result.events.find((event) => event.type === "commandRefused")).toBeUndefined();
+  const resolved = result.events.find((event) => event.type === "monsterSkillTargetsResolved");
+  expect(resolved?.resolutions.map(({ targetId }) => targetId)).toEqual(heroes.map(({ id }) => id));
+  expect(resolved?.roll).toEqual(expect.any(Number));
+  expect(result.state.battle!.rngCursor).toBe(state.battle!.rngCursor + 1);
 });

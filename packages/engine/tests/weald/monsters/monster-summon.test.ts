@@ -181,13 +181,24 @@ describe("Weald R-230 召唤部署（R31、R-034）", () => {
     expect(result.state.battle!.entities.find((e) => e.id === "h0")!.wounds).toBeGreaterThan(0);
   });
 
-  it("Ectoplasmic Profusion：多目标压力 + 召唤 Large Ectoplasm 各一次", () => {
+  it("R-275 Ectoplasmic Profusion：四名英雄各受压力，只召唤一次", () => {
     const packed = baseState([hero("h2", "B", "ranged"), hero("h3", "B", "support")]);
-    const result = playSkill(packed, 3, "h0");
-    const stress = result.state
-      .battle!.entities.filter((e) => e.side === "hero" && e.areaId === "B")
-      .every((e) => e.stress! >= 1);
-    expect(stress).toBe(true);
+    const result = playSkill(
+      {
+        ...packed,
+        battle: {
+          ...packed.battle!,
+          entities: packed.battle!.entities.map((entity) =>
+            entity.id === "h1" ? { ...entity, areaId: "B" } : entity,
+          ),
+        },
+      },
+      3,
+      "h0",
+    );
+    const targets = result.state.battle!.entities.filter((e) => e.side === "hero");
+    expect(targets).toHaveLength(4);
+    for (const target of targets) expect(target.stress).toBeGreaterThan(0);
     const summoned = result.state.battle!.entities.filter((e) => e.monsterCardId === large.id);
     expect(summoned).toHaveLength(1);
     expect(summoned[0]).toMatchObject({ stanceSlots: 2, stance: "ranged", areaId: "G" });

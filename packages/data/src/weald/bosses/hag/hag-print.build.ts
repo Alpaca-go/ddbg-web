@@ -100,8 +100,6 @@ export function verifyWealdHagPrint(
           : "";
         verifyWealdBossAttack(source, matches[0]!, rule, lookup, {
           effect: (wealdMonsterEffectLine(rule) + capture).replace(/\s+/g, ""),
-          // Q-192 仅 Hag I 的现行 R-254 审阅表是三目标。
-          ...(face.level === 1 && skill.slot === 2 ? { targets: 4 } : {}),
         });
       }
     }

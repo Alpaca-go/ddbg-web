@@ -3,6 +3,7 @@ import medium from "../../../data/normalized/extension/weald/monster_medium.json
 import large from "../../../data/normalized/extension/weald/monster_large.json";
 import curios from "../../../data/normalized/extension/weald/curio.json";
 import { wealdCurioFileSchema } from "../../../data/src/core/curios/curio";
+import { restoreLegacyWealdTargets } from "../../src/weald/monsters/weald-target-compat";
 import { applyCommand, type Command } from "../../src/shared/core/command";
 import { createCoreDungeonQuest } from "../../src/shared/dungeon/dungeon-quest-entry";
 import { coreQuestSources } from "../helpers/core-quest";
@@ -209,4 +210,45 @@ it("Purge 的当地专用范围不传入其它任务；旁置目标房回村守�
     expect(dungeonMonsterPoolThrough(decks.monsterPool, 1)).toHaveLength(45);
   }
   expect(nextExpeditionLocationDecks(run.game.dungeon!, "quest:p001")).toBeNull();
+});
+
+it("R-275 旧 Weald 存档严格保留原目录，续玩后按四目标目录保存", () => {
+  const start = {
+    seed: 2,
+    questId: "quest:weald:p005" as const,
+    mode: "radiant" as const,
+    party: naturalParty.map((hero) => ({ ...hero, skillIds: [...hero.skillIds] })),
+    contentPacks: [...packs],
+    bossEdgeRooms: true,
+    stygianRoomRules: "full" as const,
+  };
+  const initial = createCoreDungeonQuest(
+    2,
+    start.questId,
+    start.mode,
+    naturalParty,
+    sources,
+    true,
+    "full",
+    packs,
+  );
+  const original = createQuestSave(start, [], initial, sources);
+  const snapshot = restoreLegacyWealdTargets(initial);
+  expect(snapshot).not.toEqual(initial);
+  const old = { ...original, rulesVersion: "core-quest-r225-r227", snapshot };
+  const restored = loadQuestSave(old, sources);
+  expect(restored.game).toEqual(snapshot);
+  expect(restored.start.legacyWealdTargetCommandCount).toBe(0);
+  const command = { type: "rollDungeonProvisions" } as const;
+  const next = applyCommand(restored.game, command);
+  expect(next.events.filter((event) => event.type === "commandRefused")).toEqual([]);
+  const saved = createQuestSave(restored.start, [command], next.state, sources);
+  expect(saved.rulesVersion).toBe("core-quest-r275");
+  expect(loadQuestSave(saved, sources).game).toEqual(next.state);
+  expect(next.state.dungeon?.battleCatalog?.monsters).toEqual(
+    initial.dungeon?.battleCatalog?.monsters,
+  );
+  expect(() => loadQuestSave({ ...old, snapshot: initial }, sources)).toThrow(
+    "存档快照与回放不一致",
+  );
 });

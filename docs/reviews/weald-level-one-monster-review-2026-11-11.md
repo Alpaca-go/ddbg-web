@@ -38,7 +38,7 @@ R-230：Crit 标签是暴击阈值，旁数为暴击伤害；Acc 标签是命中
 | ---------------------------------- | -------------- | ------------- | -------------- | ----------------------------------------------------------------------------------- |
 | Ectoplasm 1 Slime                  | 1 / 7          | 9 / 4         | 1 / 1          | Closest；无额外效果行                                                               |
 | Ectoplasm 2 Cytokinesis            | 1 / 2          | 9 / 1         | 1 / 1          | Closest；召唤 1 Ectoplasm                                                           |
-| Ectoplasm 3 Ectoplasmic Profusion  | 1 / 2          | 9 / 1         | 1 / 3          | Crowded；召唤 1 Large Ectoplasm，并给全体命中目标压力 +1                            |
+| Ectoplasm 3 Ectoplasmic Profusion  | 1 / 2          | 9 / 1         | 1 / 4          | Crowded；R-275 确认四名英雄，召唤 1 Large Ectoplasm，并给全体命中目标压力 +1        |
 | Large Ectoplasm 1 Big Slime        | 1 / 9          | 9 / 6         | 1 / 1          | Closest；无额外效果行                                                               |
 | Large Ectoplasm 2 Slime Smack      | 3 / 6          | 9 / 3         | 1 / 2          | Crowded；眩晕 1t                                                                    |
 | Large Ectoplasm 3 Cytokinesis      | 1 / 6          | 9 / 3         | 1 / 1          | Closest；召唤 1 Large Ectoplasm                                                     |

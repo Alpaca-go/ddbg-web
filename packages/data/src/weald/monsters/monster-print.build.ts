@@ -31,7 +31,7 @@ export function verifyWealdAttackPrint(
     damage?: number;
   },
   frontIcons: ReadonlySet<string>,
-  print: { effect?: string; range?: string; targets?: number } = {},
+  print: { effect?: string; range?: string } = {},
 ): string[] {
   const number = (label: string) =>
     skill.unlabeled_numbers.find(
@@ -58,10 +58,6 @@ export function verifyWealdAttackPrint(
   const ranges = skill.unlabeled_numbers.filter((item) => item.anchor.type === "beside_icon");
   const range = ranges[0];
   const targetIcons = targetSegments.filter((segment) => segment.type === "icon");
-  // Q-191：本卡印四枚，R-230 审阅表核准三目标，保留两侧现有记录。
-  const printedTargets =
-    print.targets ??
-    (entry.cardId === "monster_medium:weald:p001" && entry.slot === 3 ? 4 : entry.targets);
   const signatures = skill.effect_lines.map(printSignature);
   const expectedIcons = Array.from(expectedEffect.matchAll(/\{([^}]+)\}/g), (match) => match[1]!);
   const effectLine = skill.effect_lines[0] ?? [];
@@ -101,7 +97,7 @@ export function verifyWealdAttackPrint(
     !frontIcons.has(rangeIcon.icon.iconId) ||
     !matchesMonsterPrintIcon(rangeIcon.icon, "range") ||
     range.anchor.left_icon?.iconId !== rangeIcon.icon.iconId ||
-    targetIcons.length !== printedTargets ||
+    targetIcons.length !== entry.targets ||
     targetIcons.some((segment) => !matchesMonsterPrintIcon(segment.icon, "target_hero")) ||
     skill.effect_lines.length !== (expectedEffect ? 1 : 0) ||
     actualEffect !== expectedEffect ||
