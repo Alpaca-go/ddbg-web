@@ -442,8 +442,8 @@
       "sourcePage": 13,
       "boss": true,
       "poolEligible": false,
-      "combatReady": false,
-      "textOnly": true,
+      "combatReady": true,
+      "textOnly": false,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [
@@ -474,8 +474,8 @@
       "sourcePage": 14,
       "boss": true,
       "poolEligible": false,
-      "combatReady": false,
-      "textOnly": true,
+      "combatReady": true,
+      "textOnly": false,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [
@@ -506,8 +506,8 @@
       "sourcePage": 15,
       "boss": true,
       "poolEligible": false,
-      "combatReady": false,
-      "textOnly": true,
+      "combatReady": true,
+      "textOnly": false,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [
@@ -539,8 +539,8 @@
       "sourcePage": 16,
       "boss": true,
       "poolEligible": false,
-      "combatReady": false,
-      "textOnly": true,
+      "combatReady": true,
+      "textOnly": false,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [
@@ -571,8 +571,8 @@
       "sourcePage": 17,
       "boss": true,
       "poolEligible": false,
-      "combatReady": false,
-      "textOnly": true,
+      "combatReady": true,
+      "textOnly": false,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [
@@ -605,8 +605,8 @@
       "sourcePage": 18,
       "boss": true,
       "poolEligible": false,
-      "combatReady": false,
-      "textOnly": true,
+      "combatReady": true,
+      "textOnly": false,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [

@@ -245,6 +245,7 @@ export type BossSummonPurpose =
   | "highTidePelagic"
   | "devourSummon"
   | "pressureCrashSummon"
+  | "allHandsOnDeck"
   | "cauldronFullMorph";
 
 export type ProphetWoodenPewIndex = 0 | 1 | 2 | 3;

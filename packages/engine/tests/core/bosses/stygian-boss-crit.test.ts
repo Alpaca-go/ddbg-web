@@ -50,6 +50,9 @@ it("R-036 / R37：只有 Stygian 的 Boss 卡吃 +1 Crit", () => {
     "monster_large:cove:p006",
     "monster_large:cove:p007",
     "monster_large:cove:p008",
+    "monster_large:cove:p009",
+    "monster_large:cove:p010",
+    "monster_large:cove:p011",
   ])
     expect(stygianBossCritApplies("stygian", id), id).toBe(true);
   for (const id of [
@@ -74,6 +77,9 @@ it("R-036 / R37：只有 Stygian 的 Boss 卡吃 +1 Crit", () => {
     "monster_medium:cove:p023",
     "monster_medium:cove:p025",
     "monster_medium:cove:p027",
+    "monster_medium:cove:p029",
+    "monster_medium:cove:p030",
+    "monster_medium:cove:p031",
   ])
     expect(stygianBossCritApplies("stygian", id), id).toBe(false);
   expect(stygianBossCritApplies("standard", "monster_medium:p089")).toBe(false);

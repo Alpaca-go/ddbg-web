@@ -13,6 +13,12 @@ import {
 } from "./bosses/shambler/shambler.build";
 import { coveSirenContentSchema, coveSirenHigherContentSchema } from "./bosses/siren/siren";
 import { buildCoveSirenHigherContent, buildCoveSirenIContent } from "./bosses/siren/siren.build";
+import { coveDrownedCrewContentSchema } from "./bosses/drowned-crew/drowned-crew";
+import { coveDrownedCrewHigherContentSchema } from "./bosses/drowned-crew/drowned-crew-higher";
+import {
+  buildCoveDrownedCrewHigherContent,
+  buildCoveDrownedCrewIContent,
+} from "./bosses/drowned-crew/drowned-crew.build";
 
 export function loadNormalizedCoveCurios() {
   return buildCoveCurios(
@@ -99,6 +105,26 @@ export function writeNormalizedCoveSirenCombat(
   return { siren_i, siren_higher };
 }
 
+export function loadNormalizedCoveDrownedCrewI() {
+  return coveDrownedCrewContentSchema.parse(buildCoveDrownedCrewIContent());
+}
+
+export function loadNormalizedCoveDrownedCrewHigher() {
+  return coveDrownedCrewHigherContentSchema.parse(buildCoveDrownedCrewHigherContent());
+}
+
+export function writeNormalizedCoveDrownedCrewCombat(
+  outputDir = path.join(DATA_ROOT, "normalized/extension/cove"),
+) {
+  const drowned_crew_i = loadNormalizedCoveDrownedCrewI();
+  const drowned_crew_higher = loadNormalizedCoveDrownedCrewHigher();
+  writeDataFiles(outputDir, {
+    "drowned_crew_i.json": drowned_crew_i,
+    "drowned_crew_higher.json": drowned_crew_higher,
+  });
+  return { drowned_crew_i, drowned_crew_higher };
+}
+
 export function writeNormalizedCoveBossCatalog(
   outputDir = path.join(DATA_ROOT, "normalized/extension/cove"),
 ) {
@@ -106,9 +132,10 @@ export function writeNormalizedCoveBossCatalog(
   const boss_combat_cards = loadNormalizedCoveBossCombatCards();
   const shambler = writeNormalizedCoveShamblerCombat(outputDir);
   const siren = writeNormalizedCoveSirenCombat(outputDir);
+  const drownedCrew = writeNormalizedCoveDrownedCrewCombat(outputDir);
   writeDataFiles(outputDir, {
     "boss_abilities.json": boss_abilities,
     "boss_combat_cards.json": boss_combat_cards,
   });
-  return { boss_abilities, boss_combat_cards, ...shambler, ...siren };
+  return { boss_abilities, boss_combat_cards, ...shambler, ...siren, ...drownedCrew };
 }

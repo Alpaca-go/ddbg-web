@@ -26,9 +26,19 @@ export const COVE_SIREN_COMBAT_CARD_IDS = [
   "monster_medium:cove:p020",
 ] as const;
 
+export const COVE_DROWNED_CREW_COMBAT_CARD_IDS = [
+  "monster_large:cove:p009",
+  "monster_large:cove:p010",
+  "monster_large:cove:p011",
+  "monster_medium:cove:p029",
+  "monster_medium:cove:p030",
+  "monster_medium:cove:p031",
+] as const;
+
 export const COVE_BOSS_COMBAT_READY_IDS = [
   ...COVE_SHAMBLER_COMBAT_CARD_IDS,
   ...COVE_SIREN_COMBAT_CARD_IDS,
+  ...COVE_DROWNED_CREW_COMBAT_CARD_IDS,
 ] as const;
 
 export const coveBossCombatCardManifest = [

@@ -326,9 +326,11 @@
       ],
       "boss": true,
       "poolEligible": false,
-      "combatReady": false,
-      "textOnly": true,
-      "pendingReview": ["Q-186：Cove Boss 战斗／召唤卡未核准，不得进入 I 级普通怪物牌堆"]
+      "combatReady": true,
+      "textOnly": false,
+      "pendingReview": [
+        "All Hands On Deck 召唤姿态 hold；Merry/Haunted/Eldritch Shanties 与 Repay 威胁被动 stub"
+      ]
     },
     {
       "id": "monster_large:cove:p010",
@@ -375,9 +377,11 @@
       ],
       "boss": true,
       "poolEligible": false,
-      "combatReady": false,
-      "textOnly": true,
-      "pendingReview": ["Q-186：Cove Boss 战斗／召唤卡未核准，不得进入 I 级普通怪物牌堆"]
+      "combatReady": true,
+      "textOnly": false,
+      "pendingReview": [
+        "All Hands On Deck 召唤姿态 hold；Merry/Haunted/Eldritch Shanties 与 Repay 威胁被动 stub"
+      ]
     },
     {
       "id": "monster_large:cove:p011",
@@ -424,9 +428,11 @@
       ],
       "boss": true,
       "poolEligible": false,
-      "combatReady": false,
-      "textOnly": true,
-      "pendingReview": ["Q-186：Cove Boss 战斗／召唤卡未核准，不得进入 I 级普通怪物牌堆"]
+      "combatReady": true,
+      "textOnly": false,
+      "pendingReview": [
+        "All Hands On Deck 召唤姿态 hold；Merry/Haunted/Eldritch Shanties 与 Repay 威胁被动 stub"
+      ]
     },
     {
       "id": "monster_medium:cove:p023",
@@ -807,9 +813,11 @@
       ],
       "boss": true,
       "poolEligible": false,
-      "combatReady": false,
-      "textOnly": true,
-      "pendingReview": ["Q-186：Cove Boss 战斗／召唤卡未核准，不得进入 I 级普通怪物牌堆"]
+      "combatReady": true,
+      "textOnly": false,
+      "pendingReview": [
+        "All Hands On Deck 召唤姿态 hold；Merry/Haunted/Eldritch Shanties 与 Repay 威胁被动 stub"
+      ]
     },
     {
       "id": "monster_medium:cove:p030",
@@ -840,9 +848,11 @@
       ],
       "boss": true,
       "poolEligible": false,
-      "combatReady": false,
-      "textOnly": true,
-      "pendingReview": ["Q-186：Cove Boss 战斗／召唤卡未核准，不得进入 I 级普通怪物牌堆"]
+      "combatReady": true,
+      "textOnly": false,
+      "pendingReview": [
+        "All Hands On Deck 召唤姿态 hold；Merry/Haunted/Eldritch Shanties 与 Repay 威胁被动 stub"
+      ]
     },
     {
       "id": "monster_medium:cove:p031",
@@ -873,9 +883,11 @@
       ],
       "boss": true,
       "poolEligible": false,
-      "combatReady": false,
-      "textOnly": true,
-      "pendingReview": ["Q-186：Cove Boss 战斗／召唤卡未核准，不得进入 I 级普通怪物牌堆"]
+      "combatReady": true,
+      "textOnly": false,
+      "pendingReview": [
+        "All Hands On Deck 召唤姿态 hold；Merry/Haunted/Eldritch Shanties 与 Repay 威胁被动 stub"
+      ]
     }
   ]
 }

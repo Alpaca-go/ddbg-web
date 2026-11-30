@@ -10,6 +10,10 @@ import {
 const PENDING_CATALOG = "Q-186：Cove Boss 战斗／召唤卡未核准，不得进入 I 级普通怪物牌堆";
 const PENDING_SHAMBLER =
   "Q-186：speed 未录入；抗性未收录图标；summon/life/buff−1 运行时；开战站位 hold";
+const PENDING_SIREN =
+  "Song of Desire 魅惑 hold；召唤姿态语义待 #845 / 图标；Luring Tunes / Songs in the Dark 威胁被动 partial";
+const PENDING_DROWNED_CREW =
+  "All Hands On Deck 召唤姿态 hold；Merry/Haunted/Eldritch Shanties 与 Repay 威胁被动 stub";
 
 function printedName(lines: readonly string[]) {
   const raw = lines[0] ?? "";
@@ -70,9 +74,9 @@ export function buildCoveBossCombatCards(mediumRaw: RawFile, largeRaw: RawFile) 
         pendingReview: (COVE_BOSS_COMBAT_READY_IDS as readonly string[]).includes(entry.id)
           ? entry.bossId === "shambler"
             ? [PENDING_SHAMBLER]
-            : [
-                "Song of Desire 魅惑 hold；召唤姿态语义待 #845 / 图标；Luring Tunes / Songs in the Dark 威胁被动 partial",
-              ]
+            : entry.bossId === "drowned_crew"
+              ? [PENDING_DROWNED_CREW]
+              : [PENDING_SIREN]
           : [PENDING_CATALOG],
       };
     }),

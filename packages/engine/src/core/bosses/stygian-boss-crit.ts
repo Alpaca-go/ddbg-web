@@ -52,6 +52,10 @@ export const STYGIAN_BOSS_CARD_IDS: ReadonlySet<string> = new Set<string>([
   "monster_large:cove:p006",
   "monster_large:cove:p007",
   "monster_large:cove:p008",
+  // Cove Drowned Crew I–III（大型战斗卡；Anchorman 召唤物排除）
+  "monster_large:cove:p009",
+  "monster_large:cove:p010",
+  "monster_large:cove:p011",
 ]);
 
 export function stygianBossCritApplies(

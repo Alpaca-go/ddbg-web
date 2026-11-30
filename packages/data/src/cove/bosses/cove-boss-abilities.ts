@@ -25,9 +25,19 @@ export const COVE_SIREN_ABILITY_IDS = [
   "boss_ability:cove:p012",
 ] as const;
 
+export const COVE_DROWNED_CREW_ABILITY_IDS = [
+  "boss_ability:cove:p013",
+  "boss_ability:cove:p014",
+  "boss_ability:cove:p015",
+  "boss_ability:cove:p016",
+  "boss_ability:cove:p017",
+  "boss_ability:cove:p018",
+] as const;
+
 export const COVE_BOSS_ABILITY_READY_IDS = [
   ...COVE_SHAMBLER_ABILITY_IDS,
   ...COVE_SIREN_ABILITY_IDS,
+  ...COVE_DROWNED_CREW_ABILITY_IDS,
 ] as const;
 
 /** 印刷页 p001–p018：各 Boss 描述 I–III 与能力 I–III。 */

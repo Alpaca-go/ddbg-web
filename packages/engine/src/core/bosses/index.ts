@@ -251,6 +251,28 @@ export {
 } from "../../cove/bosses/siren/siren-higher-content";
 export { buildSirenICombatCatalog } from "../../cove/bosses/siren/siren-i-projection";
 export {
+  ensureDrownedCrewIBossScriptRegistered,
+  DROWNED_CREW_I_ANCHORMAN_SUMMON_CARD_ID,
+  DROWNED_CREW_I_COMBAT_ABILITY_CARD_ID,
+  DROWNED_CREW_I_COMBAT_MONSTER_CARD_ID,
+  DROWNED_CREW_I_DESCRIPTION_ABILITY_CARD_ID,
+  DROWNED_CREW_I_SCRIPT_ID,
+  drownedCrewIBossScript,
+} from "../../cove/bosses/drowned-crew/drowned-crew-i";
+export { ensureDrownedCrewHigherScriptsRegistered } from "../../cove/bosses/drowned-crew/drowned-crew-higher";
+export {
+  DROWNED_CREW_II_SCRIPT_ID,
+  DROWNED_CREW_III_SCRIPT_ID,
+} from "../../cove/bosses/drowned-crew/drowned-crew-higher-content";
+export {
+  applyDrownedCrewAllHandsSummon,
+  drownedCrewAllHandsShouldReplaceSkill,
+} from "../../cove/bosses/drowned-crew/drowned-crew-combat-runtime";
+export {
+  buildDrownedCrewICombatCatalog,
+  buildDrownedCrewHigherCombatCatalog,
+} from "../../cove/bosses/drowned-crew/drowned-crew-i-projection";
+export {
   ensureShamblerIBossScriptRegistered,
   SHAMBLER_I_COMBAT_ABILITY_CARD_ID,
   SHAMBLER_I_COMBAT_MONSTER_CARD_ID,

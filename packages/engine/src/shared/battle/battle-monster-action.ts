@@ -62,6 +62,10 @@ import {
   SHUFFLING_HORROR_UNDULATIONS_SKILL_SLOT,
 } from "../../core/bosses/shuffling-horror/darkest-shuffling-horror-combat-runtime";
 import { shufflingHorrorProductionCombatActive } from "../../core/bosses/shuffling-horror/shuffling-horror-i-deploy";
+import {
+  applyDrownedCrewAllHandsSummon,
+  drownedCrewAllHandsShouldReplaceSkill,
+} from "../../cove/bosses/drowned-crew/drowned-crew-combat-runtime";
 import { getBossScript } from "../../core/bosses/registry";
 import { resolveEncounterBossScriptId } from "../../core/bosses/encounter-rules";
 import { readMonsterSelfStatuses } from "../core/monster-self-status";
@@ -127,6 +131,9 @@ export function prepareMonsterAction(
     return rejectBattleCommand(state, "怪物姿态占格超出轨道（R17）");
   const pounderTurn = preparePounderITurn(state, actor.id);
   if (pounderTurn) return pounderTurn;
+  if (drownedCrewAllHandsShouldReplaceSkill(state, actor.id)) {
+    return applyDrownedCrewAllHandsSummon(state, actor.id);
+  }
   if (isInvokingMonster(battle, actor.id)) return moveInvokingMonster(state, actor.id);
   if (collectorCollectAllShouldReplaceSkill(state, actor.id)) {
     return applyCollectorCollectAll(state, actor.id);
