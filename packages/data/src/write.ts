@@ -1,8 +1,12 @@
 export { loadNormalizedCorebox, writeNormalizedCorebox } from "./core/write";
 export {
   loadNormalizedCoveCurios,
+  loadNormalizedCoveRoomTileGeometry,
+  loadNormalizedCoveRoomTiles,
   loadNormalizedCoveRooms,
   writeNormalizedCoveCurios,
+  writeNormalizedCoveRoomTileGeometry,
+  writeNormalizedCoveRoomTiles,
   writeNormalizedCoveRooms,
 } from "./cove/write";
 export {

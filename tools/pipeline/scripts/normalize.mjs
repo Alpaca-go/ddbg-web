@@ -20,6 +20,8 @@ const result = spawnSync(
     "packages/data/tests/weald/rooms/stygian-rooms.build.test.ts",
     "packages/data/tests/cove/curios/curio.build.test.ts",
     "packages/data/tests/cove/rooms/room.build.test.ts",
+    "packages/data/tests/cove/tiles/room-tile.build.test.ts",
+    "packages/data/tests/cove/tiles/room-tile-geometry.build.test.ts",
   ],
   {
     cwd: fileURLToPath(root),

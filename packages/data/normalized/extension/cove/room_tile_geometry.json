@@ -1,0 +1,2285 @@
+{
+  "schema": "ddbg-cove-room-tile-geometry-v0",
+  "category": "cove_room_tile_geometry",
+  "reviewDocument": "docs/reviews/Cove板块几何已填提案-2026-11-29-v3.md",
+  "tiles": [
+    {
+      "id": "room_tile:cove:01",
+      "rawId": "dungeon_tile:cove:p001",
+      "roomId": "room:cove:01",
+      "location": "cove",
+      "number": 1,
+      "name": "Eldritch Augmentation",
+      "boss": false,
+      "poolEligible": true,
+      "source": {
+        "status": "verified",
+        "file": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_COVE_TILES_FRONT.pdf",
+        "page": 1,
+        "face": "front"
+      },
+      "printedRoomNumber": 1,
+      "geometryVerified": false,
+      "geometryComplete": false,
+      "usable": false,
+      "runtimeReady": false,
+      "pendingReview": [
+        "R-048：板块几何、容量、邻接与部署标记未核准",
+        "Q-186：Cove 普通板块待 Kyries 逐面核准",
+        "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
+      ],
+      "deployment": {
+        "printReview": "pending",
+        "heroes": {
+          "aggressive": "I",
+          "defensive": "H",
+          "ranged": "H",
+          "support": "I"
+        },
+        "monsters": {
+          "aggressive": "D",
+          "defensive": "G",
+          "ranged": "E",
+          "support": "B"
+        },
+        "lootAreas": ["A", "C"],
+        "markers": []
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "B",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "C",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "D",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "E",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "G",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "H",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "I",
+          "capacity": 4,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "H",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        }
+      ],
+      "zeroCapacityAreas": [],
+      "printedSpecialAreas": [
+        {
+          "areaId": "B",
+          "printed": "红，无字母"
+        }
+      ],
+      "wallNotes": ["上半左右两道粗黑竖条隔开 A–B、B–C 及 D 上段–E、E–F 上段"],
+      "unresolvedMarkers": []
+    },
+    {
+      "id": "room_tile:cove:02",
+      "rawId": "dungeon_tile:cove:p001",
+      "roomId": "room:cove:02",
+      "location": "cove",
+      "number": 2,
+      "name": "Flooded Room",
+      "boss": false,
+      "poolEligible": true,
+      "source": {
+        "status": "pending",
+        "reason": "待确认：DD_COVE_TILES_BACK.pdf 未提供；该面印刷来源与房间号尚未对照印刷面核实"
+      },
+      "printedRoomNumber": null,
+      "geometryVerified": false,
+      "geometryComplete": false,
+      "usable": false,
+      "runtimeReady": false,
+      "pendingReview": [
+        "待确认：DD_COVE_TILES_BACK.pdf 未提供；该面印刷来源与房间号尚未对照印刷面核实",
+        "R-048：板块几何、容量、邻接与部署标记未核准",
+        "Q-186：Cove 普通板块待 Kyries 逐面核准",
+        "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
+      ],
+      "deployment": {
+        "printReview": "pending",
+        "heroes": {
+          "aggressive": "E",
+          "defensive": "I",
+          "ranged": "C",
+          "support": "I"
+        },
+        "monsters": {
+          "aggressive": "G",
+          "defensive": "F",
+          "ranged": "D",
+          "support": "D"
+        },
+        "lootAreas": ["B", "J"],
+        "markers": []
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "B",
+          "capacity": 5,
+          "elevation": "normal"
+        },
+        {
+          "id": "C",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "D",
+          "capacity": 2,
+          "elevation": "high"
+        },
+        {
+          "id": "E",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "G",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "H",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "I",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "J",
+          "capacity": 2,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "B",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "A",
+          "to": "C",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "H",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "H",
+          "to": "J",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "I",
+          "to": "J",
+          "cornerOnly": false,
+          "blocked": false
+        }
+      ],
+      "zeroCapacityAreas": [],
+      "printedSpecialAreas": [
+        {
+          "areaId": "C",
+          "printed": "橙，A"
+        },
+        {
+          "areaId": "E",
+          "printed": "橙，A"
+        },
+        {
+          "areaId": "I",
+          "printed": "橙，A"
+        },
+        {
+          "areaId": "J",
+          "printed": "橙，A"
+        }
+      ],
+      "wallNotes": ["环绕高地 D 的连通 U/C 形粗黑空区"],
+      "unresolvedMarkers": []
+    },
+    {
+      "id": "room_tile:cove:03",
+      "rawId": "dungeon_tile:cove:p002",
+      "roomId": "room:cove:03",
+      "location": "cove",
+      "number": 3,
+      "name": "The Hoarders",
+      "boss": false,
+      "poolEligible": true,
+      "source": {
+        "status": "verified",
+        "file": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_COVE_TILES_FRONT.pdf",
+        "page": 2,
+        "face": "front"
+      },
+      "printedRoomNumber": 3,
+      "geometryVerified": false,
+      "geometryComplete": false,
+      "usable": false,
+      "runtimeReady": false,
+      "pendingReview": [
+        "R-048：板块几何、容量、邻接与部署标记未核准",
+        "Q-186：Cove 普通板块待 Kyries 逐面核准",
+        "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
+      ],
+      "deployment": {
+        "printReview": "pending",
+        "heroes": {
+          "aggressive": "I",
+          "defensive": "I",
+          "ranged": "I",
+          "support": "I"
+        },
+        "monsters": {
+          "aggressive": "D",
+          "defensive": "E",
+          "ranged": "A",
+          "support": "C"
+        },
+        "lootAreas": [],
+        "markers": []
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 2,
+          "elevation": "high"
+        },
+        {
+          "id": "B",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "C",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "D",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "E",
+          "capacity": 5,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "G",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "H",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "I",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "J",
+          "capacity": 3,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "C",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "I",
+          "to": "J",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "J",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        }
+      ],
+      "zeroCapacityAreas": [],
+      "printedSpecialAreas": [
+        {
+          "areaId": "C",
+          "printed": "绿，无字母"
+        }
+      ],
+      "wallNotes": ["上排窄竖条与中部倒 L 粗黑"],
+      "unresolvedMarkers": []
+    },
+    {
+      "id": "room_tile:cove:04",
+      "rawId": "dungeon_tile:cove:p002",
+      "roomId": "room:cove:04",
+      "location": "cove",
+      "number": 4,
+      "name": "Buried Treasures",
+      "boss": false,
+      "poolEligible": true,
+      "source": {
+        "status": "pending",
+        "reason": "待确认：DD_COVE_TILES_BACK.pdf 未提供；该面印刷来源与房间号尚未对照印刷面核实"
+      },
+      "printedRoomNumber": null,
+      "geometryVerified": false,
+      "geometryComplete": false,
+      "usable": false,
+      "runtimeReady": false,
+      "pendingReview": [
+        "待确认：DD_COVE_TILES_BACK.pdf 未提供；该面印刷来源与房间号尚未对照印刷面核实",
+        "R-048：板块几何、容量、邻接与部署标记未核准",
+        "Q-186：Cove 普通板块待 Kyries 逐面核准",
+        "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
+      ],
+      "deployment": {
+        "printReview": "pending",
+        "heroes": {
+          "aggressive": "J",
+          "defensive": "J",
+          "ranged": "I",
+          "support": "J"
+        },
+        "monsters": {
+          "aggressive": "D",
+          "defensive": "K",
+          "ranged": "D",
+          "support": "E"
+        },
+        "lootAreas": [],
+        "markers": []
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "B",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "C",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "D",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "E",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "G",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "H",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "I",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "J",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "K",
+          "capacity": 3,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "B",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "K",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "H",
+          "to": "J",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "J",
+          "to": "K",
+          "cornerOnly": false,
+          "blocked": false
+        }
+      ],
+      "zeroCapacityAreas": [],
+      "printedSpecialAreas": [
+        {
+          "areaId": "A",
+          "printed": "绿，无字母"
+        },
+        {
+          "areaId": "C",
+          "printed": "绿，无字母"
+        }
+      ],
+      "wallNotes": ["左上 L、右侧大块、左下中竖条粗黑"],
+      "unresolvedMarkers": []
+    },
+    {
+      "id": "room_tile:cove:05",
+      "rawId": "dungeon_tile:cove:p003",
+      "roomId": "room:cove:05",
+      "location": "cove",
+      "number": 5,
+      "name": "Twin Idols",
+      "boss": false,
+      "poolEligible": true,
+      "source": {
+        "status": "verified",
+        "file": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_COVE_TILES_FRONT.pdf",
+        "page": 3,
+        "face": "front"
+      },
+      "printedRoomNumber": 5,
+      "geometryVerified": false,
+      "geometryComplete": false,
+      "usable": false,
+      "runtimeReady": false,
+      "pendingReview": [
+        "R-048：板块几何、容量、邻接与部署标记未核准",
+        "Q-186：Cove 普通板块待 Kyries 逐面核准",
+        "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
+      ],
+      "deployment": {
+        "printReview": "pending",
+        "heroes": {
+          "aggressive": "L",
+          "defensive": "J",
+          "ranged": "J",
+          "support": "L"
+        },
+        "monsters": {
+          "aggressive": "E",
+          "defensive": "K",
+          "ranged": "F",
+          "support": "G"
+        },
+        "lootAreas": ["B"],
+        "markers": []
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 0,
+          "elevation": "normal",
+          "zeroCapacity": true
+        },
+        {
+          "id": "B",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "C",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "D",
+          "capacity": 0,
+          "elevation": "normal",
+          "zeroCapacity": true
+        },
+        {
+          "id": "E",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 3,
+          "elevation": "high"
+        },
+        {
+          "id": "G",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "H",
+          "capacity": 5,
+          "elevation": "normal"
+        },
+        {
+          "id": "I",
+          "capacity": 5,
+          "elevation": "normal"
+        },
+        {
+          "id": "J",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "K",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "L",
+          "capacity": 3,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "B",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "A",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "C",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "H",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "H",
+          "to": "J",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "H",
+          "to": "K",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "I",
+          "to": "K",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "I",
+          "to": "L",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "J",
+          "to": "K",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "K",
+          "to": "L",
+          "cornerOnly": false,
+          "blocked": false
+        }
+      ],
+      "zeroCapacityAreas": ["A", "D"],
+      "printedSpecialAreas": [
+        {
+          "areaId": "B",
+          "printed": "橙，B（与审阅区号巧合）"
+        },
+        {
+          "areaId": "C",
+          "printed": "绿，无字母"
+        },
+        {
+          "areaId": "H",
+          "printed": "橙，A"
+        },
+        {
+          "areaId": "I",
+          "printed": "橙，A"
+        }
+      ],
+      "wallNotes": ["环绕高地 F 的宽 C/横条粗黑"],
+      "unresolvedMarkers": []
+    },
+    {
+      "id": "room_tile:cove:06",
+      "rawId": "dungeon_tile:cove:p003",
+      "roomId": "room:cove:06",
+      "location": "cove",
+      "number": 6,
+      "name": "Lairs in Tunnels",
+      "boss": false,
+      "poolEligible": true,
+      "source": {
+        "status": "pending",
+        "reason": "待确认：DD_COVE_TILES_BACK.pdf 未提供；该面印刷来源与房间号尚未对照印刷面核实"
+      },
+      "printedRoomNumber": null,
+      "geometryVerified": false,
+      "geometryComplete": false,
+      "usable": false,
+      "runtimeReady": false,
+      "pendingReview": [
+        "待确认：DD_COVE_TILES_BACK.pdf 未提供；该面印刷来源与房间号尚未对照印刷面核实",
+        "R-048：板块几何、容量、邻接与部署标记未核准",
+        "Q-186：Cove 普通板块待 Kyries 逐面核准",
+        "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
+      ],
+      "deployment": {
+        "printReview": "pending",
+        "heroes": {
+          "aggressive": "H",
+          "defensive": "H",
+          "ranged": "H",
+          "support": "H"
+        },
+        "monsters": {
+          "aggressive": "B",
+          "defensive": "D",
+          "ranged": "B",
+          "support": "B"
+        },
+        "lootAreas": ["A", "F"],
+        "markers": []
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "B",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "C",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "D",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "E",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "G",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "H",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "I",
+          "capacity": 3,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "B",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "C",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "H",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        }
+      ],
+      "zeroCapacityAreas": [],
+      "printedSpecialAreas": [
+        {
+          "areaId": "C",
+          "printed": "绿，无字母"
+        },
+        {
+          "areaId": "E",
+          "printed": "橙/红，无字母"
+        },
+        {
+          "areaId": "G",
+          "printed": "绿，无字母"
+        }
+      ],
+      "wallNotes": ["左上 L、右侧大块、左右下角与 G–H 间竖条粗黑"],
+      "unresolvedMarkers": []
+    },
+    {
+      "id": "room_tile:cove:07",
+      "rawId": "dungeon_tile:cove:p004",
+      "roomId": "room:cove:07",
+      "location": "cove",
+      "number": 7,
+      "name": "Shipwreck",
+      "boss": false,
+      "poolEligible": true,
+      "source": {
+        "status": "verified",
+        "file": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_COVE_TILES_FRONT.pdf",
+        "page": 4,
+        "face": "front"
+      },
+      "printedRoomNumber": 7,
+      "geometryVerified": false,
+      "geometryComplete": false,
+      "usable": false,
+      "runtimeReady": false,
+      "pendingReview": [
+        "R-048：板块几何、容量、邻接与部署标记未核准",
+        "Q-186：Cove 普通板块待 Kyries 逐面核准",
+        "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
+      ],
+      "deployment": {
+        "printReview": "pending",
+        "heroes": {
+          "aggressive": "L",
+          "defensive": "L",
+          "ranged": "L",
+          "support": "L"
+        },
+        "monsters": {
+          "aggressive": "G",
+          "defensive": "D",
+          "ranged": "F",
+          "support": "B"
+        },
+        "lootAreas": ["A", "C", "F"],
+        "markers": []
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "B",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "C",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "D",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "E",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "G",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "H",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "I",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "J",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "K",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "L",
+          "capacity": 4,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "J",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "H",
+          "to": "L",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "J",
+          "to": "K",
+          "cornerOnly": false,
+          "blocked": false
+        }
+      ],
+      "zeroCapacityAreas": [],
+      "printedSpecialAreas": [
+        {
+          "areaId": "B",
+          "printed": "绿，无字母"
+        },
+        {
+          "areaId": "D",
+          "printed": "绿，无字母"
+        },
+        {
+          "areaId": "I",
+          "printed": "绿，无字母"
+        },
+        {
+          "areaId": "K",
+          "printed": "绿，无字母"
+        }
+      ],
+      "wallNotes": ["左上通道、右上窄竖条、左中横条、中右曲尺与底中空区粗黑"],
+      "unresolvedMarkers": []
+    },
+    {
+      "id": "room_tile:cove:08",
+      "rawId": "dungeon_tile:cove:p004",
+      "roomId": "room:cove:08",
+      "location": "cove",
+      "number": 8,
+      "name": "Sea Rites",
+      "boss": false,
+      "poolEligible": true,
+      "source": {
+        "status": "pending",
+        "reason": "待确认：DD_COVE_TILES_BACK.pdf 未提供；该面印刷来源与房间号尚未对照印刷面核实"
+      },
+      "printedRoomNumber": null,
+      "geometryVerified": false,
+      "geometryComplete": false,
+      "usable": false,
+      "runtimeReady": false,
+      "pendingReview": [
+        "待确认：DD_COVE_TILES_BACK.pdf 未提供；该面印刷来源与房间号尚未对照印刷面核实",
+        "R-048：板块几何、容量、邻接与部署标记未核准",
+        "Q-186：Cove 普通板块待 Kyries 逐面核准",
+        "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
+      ],
+      "deployment": {
+        "printReview": "pending",
+        "heroes": {
+          "aggressive": "K",
+          "defensive": "K",
+          "ranged": "K",
+          "support": "K"
+        },
+        "monsters": {
+          "aggressive": "I",
+          "defensive": "B",
+          "ranged": "D",
+          "support": "F"
+        },
+        "lootAreas": ["A", "C"],
+        "markers": []
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "B",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "C",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "D",
+          "capacity": 3,
+          "elevation": "high"
+        },
+        {
+          "id": "E",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 3,
+          "elevation": "high"
+        },
+        {
+          "id": "G",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "H",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "I",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "J",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "K",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "L",
+          "capacity": 3,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "C",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "J",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "H",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "H",
+          "to": "K",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "I",
+          "to": "L",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "J",
+          "to": "K",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "K",
+          "to": "L",
+          "cornerOnly": false,
+          "blocked": false
+        }
+      ],
+      "zeroCapacityAreas": [],
+      "printedSpecialAreas": [
+        {
+          "areaId": "B",
+          "printed": "橙，A"
+        },
+        {
+          "areaId": "D",
+          "printed": "橙，B（印刷字母，非审阅区号）"
+        },
+        {
+          "areaId": "E",
+          "printed": "橙，A"
+        },
+        {
+          "areaId": "F",
+          "printed": "橙，B（印刷字母，非审阅区号）"
+        },
+        {
+          "areaId": "G",
+          "printed": "橙，A"
+        },
+        {
+          "areaId": "H",
+          "printed": "橙，A"
+        },
+        {
+          "areaId": "I",
+          "printed": "橙，A"
+        },
+        {
+          "areaId": "J",
+          "printed": "橙，A"
+        },
+        {
+          "areaId": "K",
+          "printed": "橙，A"
+        },
+        {
+          "areaId": "L",
+          "printed": "橙，A"
+        }
+      ],
+      "wallNotes": ["上排竖条、下中矩形与更高矩形粗黑；K 左上角黑填充仅阻断 G–K"],
+      "unresolvedMarkers": []
+    },
+    {
+      "id": "room_tile:cove:09",
+      "rawId": "dungeon_tile:cove:p005",
+      "roomId": "room:cove:09",
+      "location": "cove",
+      "number": 9,
+      "name": "Temple of the Deep One",
+      "boss": false,
+      "poolEligible": true,
+      "source": {
+        "status": "verified",
+        "file": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_COVE_TILES_FRONT.pdf",
+        "page": 5,
+        "face": "front"
+      },
+      "printedRoomNumber": 9,
+      "geometryVerified": false,
+      "geometryComplete": false,
+      "usable": false,
+      "runtimeReady": false,
+      "pendingReview": [
+        "R-048：板块几何、容量、邻接与部署标记未核准",
+        "Q-186：Cove 普通板块待 Kyries 逐面核准",
+        "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
+      ],
+      "deployment": {
+        "printReview": "pending",
+        "heroes": {
+          "aggressive": "H",
+          "defensive": "A",
+          "ranged": "E",
+          "support": "E"
+        },
+        "monsters": {
+          "aggressive": "D",
+          "defensive": "D",
+          "ranged": "D",
+          "support": "C"
+        },
+        "lootAreas": ["D"],
+        "markers": []
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "B",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "C",
+          "capacity": 2,
+          "elevation": "high"
+        },
+        {
+          "id": "D",
+          "capacity": 6,
+          "elevation": "normal"
+        },
+        {
+          "id": "E",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "G",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "H",
+          "capacity": 2,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "B",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "A",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        }
+      ],
+      "zeroCapacityAreas": [],
+      "printedSpecialAreas": [
+        {
+          "areaId": "D",
+          "printed": "橙/红，无字母"
+        }
+      ],
+      "wallNotes": ["左上/左下大块与 E–F 间横条粗黑"],
+      "unresolvedMarkers": []
+    },
+    {
+      "id": "room_tile:cove:10",
+      "rawId": "dungeon_tile:cove:p005",
+      "roomId": "room:cove:10",
+      "location": "cove",
+      "number": 10,
+      "name": "Siren’s Room",
+      "boss": true,
+      "poolEligible": false,
+      "classificationEvidence": [
+        "房间卡 room:cove:10 已按印刷 BOSS 标签登记（印刷正文含独立一行「BOSS」（FRONT p10）)",
+        "预期 BACK p5 对应 Boss 板块 10 号（待印刷面确认）"
+      ],
+      "source": {
+        "status": "pending",
+        "reason": "待确认：DD_COVE_TILES_BACK.pdf 未提供；该面印刷来源与房间号尚未对照印刷面核实"
+      },
+      "printedRoomNumber": null,
+      "geometryVerified": false,
+      "geometryComplete": false,
+      "usable": false,
+      "runtimeReady": false,
+      "pendingReview": [
+        "待确认：DD_COVE_TILES_BACK.pdf 未提供；该面印刷来源与房间号尚未对照印刷面核实",
+        "R-048：板块几何、容量、邻接与部署标记未核准",
+        "Cove Boss 板块留待专属 Boss 刀核准；不得进入普通板块牌堆",
+        "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
+      ],
+      "deployment": {
+        "printReview": "pending",
+        "heroes": {
+          "aggressive": "B",
+          "defensive": "A",
+          "ranged": "B",
+          "support": "C"
+        },
+        "monsters": {
+          "aggressive": "J",
+          "defensive": "J",
+          "ranged": "J",
+          "support": "J"
+        },
+        "lootAreas": [],
+        "markers": []
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "B",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "C",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "D",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "E",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "G",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "H",
+          "capacity": 5,
+          "elevation": "normal"
+        },
+        {
+          "id": "I",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "J",
+          "capacity": 4,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "B",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "A",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "C",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "J",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "H",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "H",
+          "to": "J",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "I",
+          "to": "J",
+          "cornerOnly": false,
+          "blocked": false
+        }
+      ],
+      "zeroCapacityAreas": [],
+      "printedSpecialAreas": [
+        {
+          "areaId": "H",
+          "printed": "橙/红，无字母"
+        }
+      ],
+      "wallNotes": ["第二排两道竖条与左下/右下角粗黑"],
+      "unresolvedMarkers": []
+    },
+    {
+      "id": "room_tile:cove:11",
+      "rawId": "dungeon_tile:cove:p006",
+      "roomId": "room:cove:11",
+      "location": "cove",
+      "number": 11,
+      "name": "Shambler’s Room",
+      "boss": true,
+      "poolEligible": false,
+      "classificationEvidence": [
+        "FRONT p6 印刷数字 11 与板块号一致",
+        "房间卡 room:cove:11 为 Boss 房；印刷正文含 BOSS（房间目录）"
+      ],
+      "source": {
+        "status": "verified",
+        "file": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_COVE_TILES_FRONT.pdf",
+        "page": 6,
+        "face": "front"
+      },
+      "printedRoomNumber": 11,
+      "geometryVerified": true,
+      "geometryComplete": false,
+      "usable": false,
+      "runtimeReady": false,
+      "pendingReview": [
+        "R-048：板块几何、容量、邻接与部署标记未核准",
+        "Cove Boss 板块留待专属 Boss 刀核准；不得进入普通板块牌堆",
+        "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
+      ],
+      "deployment": {
+        "printReview": "pending",
+        "heroes": {
+          "aggressive": "J",
+          "defensive": "A",
+          "ranged": "A",
+          "support": "E"
+        },
+        "monsters": {
+          "aggressive": "G",
+          "defensive": "H",
+          "ranged": "F",
+          "support": "D"
+        },
+        "lootAreas": ["K"],
+        "markers": []
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "B",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "C",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "D",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "E",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "G",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "H",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "I",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "J",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "K",
+          "capacity": 3,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "B",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "A",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "J",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "H",
+          "to": "K",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "I",
+          "to": "J",
+          "cornerOnly": false,
+          "blocked": false
+        }
+      ],
+      "zeroCapacityAreas": [],
+      "printedSpecialAreas": [
+        {
+          "areaId": "C",
+          "printed": "绿，无字母"
+        },
+        {
+          "areaId": "I",
+          "printed": "绿，无字母"
+        }
+      ],
+      "wallNotes": ["右上竖条、第二排中左竖条、底排中右竖条粗黑"],
+      "unresolvedMarkers": []
+    },
+    {
+      "id": "room_tile:cove:12",
+      "rawId": "dungeon_tile:cove:p006",
+      "roomId": "room:cove:12",
+      "location": "cove",
+      "number": 12,
+      "name": "Drowned Crew Room",
+      "boss": true,
+      "poolEligible": false,
+      "classificationEvidence": [
+        "房间卡 room:cove:12 已按印刷 BOSS 标签登记（印刷正文含独立一行「BOSS」（FRONT p12）)",
+        "预期 BACK p6 对应 Boss 板块 12 号（待印刷面确认）"
+      ],
+      "source": {
+        "status": "pending",
+        "reason": "待确认：DD_COVE_TILES_BACK.pdf 未提供；该面印刷来源与房间号尚未对照印刷面核实"
+      },
+      "printedRoomNumber": null,
+      "geometryVerified": false,
+      "geometryComplete": false,
+      "usable": false,
+      "runtimeReady": false,
+      "pendingReview": [
+        "待确认：DD_COVE_TILES_BACK.pdf 未提供；该面印刷来源与房间号尚未对照印刷面核实",
+        "R-048：板块几何、容量、邻接与部署标记未核准",
+        "Cove Boss 板块留待专属 Boss 刀核准；不得进入普通板块牌堆",
+        "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
+      ],
+      "deployment": {
+        "printReview": "pending",
+        "heroes": {
+          "aggressive": "B",
+          "defensive": "A",
+          "ranged": "B",
+          "support": "C"
+        },
+        "monsters": {
+          "aggressive": "J",
+          "defensive": "J",
+          "ranged": "G",
+          "support": "G"
+        },
+        "lootAreas": ["H"],
+        "markers": []
+      },
+      "areas": [
+        {
+          "id": "A",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "B",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "C",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "D",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "E",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "F",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "G",
+          "capacity": 4,
+          "elevation": "normal"
+        },
+        {
+          "id": "H",
+          "capacity": 2,
+          "elevation": "normal"
+        },
+        {
+          "id": "I",
+          "capacity": 3,
+          "elevation": "normal"
+        },
+        {
+          "id": "J",
+          "capacity": 4,
+          "elevation": "normal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "B",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "A",
+          "to": "D",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "C",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "B",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "C",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "E",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "D",
+          "to": "I",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "F",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "E",
+          "to": "G",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "F",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "H",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "G",
+          "to": "J",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "H",
+          "to": "J",
+          "cornerOnly": false,
+          "blocked": false
+        },
+        {
+          "from": "I",
+          "to": "J",
+          "cornerOnly": false,
+          "blocked": false
+        }
+      ],
+      "zeroCapacityAreas": [],
+      "printedSpecialAreas": [
+        {
+          "areaId": "G",
+          "printed": "橙/红，无字母"
+        },
+        {
+          "areaId": "H",
+          "printed": "橙/红，无字母"
+        },
+        {
+          "areaId": "J",
+          "printed": "橙/红，无字母"
+        }
+      ],
+      "wallNotes": ["互不相连的左竖长空区与右中空区；左阻断 D–G，右阻断 G–F"],
+      "unresolvedMarkers": []
+    }
+  ]
+}
