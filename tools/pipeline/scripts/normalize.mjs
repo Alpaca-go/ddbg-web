@@ -26,6 +26,7 @@ const result = spawnSync(
     "packages/data/tests/warrens/rooms/room.build.test.ts",
     "packages/data/tests/warrens/tiles/room-tile.build.test.ts",
     "packages/data/tests/warrens/monsters/monsters.build.test.ts",
+    "packages/data/tests/warrens/rooms/stygian-rooms.build.test.ts",
   ],
   {
     cwd: fileURLToPath(root),

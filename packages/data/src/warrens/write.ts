@@ -10,6 +10,7 @@ import { buildWarrensLevelOneQuestCards } from "./quests/quest-cards.build";
 import { buildWarrensHigherQuests } from "./quests/higher-quests.build";
 import { buildWarrensPunchboard } from "./punchboard/punchboard.build";
 import { buildWarrensBossRooms } from "./rooms/boss-rooms.build";
+import { buildWarrensStygianRooms } from "./rooms/stygian-rooms.build";
 
 export function loadNormalizedWarrensCurios() {
   return buildWarrensCurios(
@@ -122,5 +123,19 @@ export function writeNormalizedWarrensBossRooms(
 ) {
   const built = loadNormalizedWarrensBossRooms();
   writeDataFiles(outputDir, { "boss_rooms.json": built });
+  return built;
+}
+
+export function loadNormalizedWarrensStygianRooms() {
+  return buildWarrensStygianRooms(
+    rawFileSchema.parse(readDataJson("extract/extension/warrens/raw/stygian_room.json")),
+  );
+}
+
+export function writeNormalizedWarrensStygianRooms(
+  outputDir = path.join(DATA_ROOT, "normalized/extension/warrens"),
+) {
+  const built = loadNormalizedWarrensStygianRooms();
+  writeDataFiles(outputDir, { "stygian_rooms.json": built });
   return built;
 }
