@@ -12,11 +12,13 @@ import { isCampaignExpeditionMode } from "../../../shared/hamlet/campaign-expedi
 
 export function pounderContextForLevel(level: 1 | 2 | 3) {
   const card = level === 1 ? ordinary : higher.cards.find((c) => c.level === level)!;
+  const reinforcement = card.abilities.reinforcements;
   const companionId =
-    level === 1
-      ? ordinary.abilities.reinforcements.fusilierCardId
-      : higher.cards.find((c) => c.level === level)!.abilities.reinforcements.companionCardId;
-  const companions = level === 1 ? 2 : level === 2 ? 1 : 2;
+    "fusilierCardId" in reinforcement
+      ? reinforcement.fusilierCardId
+      : reinforcement.companionCardId;
+  const companions =
+    "fusiliers" in reinforcement ? reinforcement.fusiliers : reinforcement.companions;
   const source = corePool.cards.find((c) => c.combatCardId === companionId)!;
   const companion = [...coreMedium.cards, ...coreLarge.cards].find(
     (c) => c.id === companionId,

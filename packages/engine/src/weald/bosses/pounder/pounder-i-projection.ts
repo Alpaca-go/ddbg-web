@@ -1,3 +1,4 @@
+import { wealdMonsterEffectLine } from "../../../../../data/src/weald/monsters/monster-effect-line";
 import type { WealdPounderContent } from "../../../../../data/src/weald/bosses/pounder/pounder";
 import type { BattleEntity } from "../../../shared/battle/battle";
 import type { MonsterCardView, MonsterSkillView } from "../../../shared/core/monster-skill";
@@ -30,27 +31,29 @@ export function projectPounderCombatFaces(faces: readonly PounderPrintedFace[]):
   return faces.map((face): MonsterCardView => {
     const skill = face.skill;
     const pounder = face.role === "pounder";
-    const effects: SkillSegment[][] = pounder
-      ? [[icon("target_effects"), icon("stress"), text(`+${cannon.onHitStress}`)]]
-      : [];
     const range = pounder
       ? { min: cannon.minRange, max: cannon.range, source: "print_front" as const }
       : undefined;
+    const stress = {
+      type: "stress" as const,
+      scope: "target" as const,
+      amount: cannon.onHitStress,
+    };
     const plan = pounder
       ? {
           source: "print_front" as const,
-          effects: [
-            {
-              type: "stress" as const,
-              scope: "target" as const,
-              amount: cannon.onHitStress,
-            },
+          effects: [stress],
+          signatures: [
+            wealdMonsterEffectLine({ cardId: face.rawId, slot: skill.slot, effects: [stress] }),
           ],
-          signatures: effects.map((line) =>
-            line.map((s) => (s.type === "text" ? s.text : `{${s.icon.key}}`)).join(""),
-          ),
         }
       : undefined;
+    const effects: SkillSegment[][] = (plan?.signatures ?? []).map((signature) =>
+      signature
+        .split(/(\{[a-z_]+\})/)
+        .filter(Boolean)
+        .map((part) => (part.startsWith("{") ? icon(part.slice(1, -1)) : text(part))),
+    );
     const projected: MonsterSkillView = {
       slot: skill.slot,
       name: skill.name,
