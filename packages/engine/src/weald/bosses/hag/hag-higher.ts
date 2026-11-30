@@ -15,6 +15,12 @@ import { rejectBattleCommand } from "../../../shared/battle/battle";
 import type { GameState } from "../../../shared/core/command";
 
 const content = wealdHagHigherContentSchema.parse(printed);
+export function hagHigherPrintedFaceForRuntimeId(id: string) {
+  return content.cards
+    .flatMap((card) => card.faces)
+    .find((face) => face.role === "hag" && face.rawId === id);
+}
+
 export function hagHigherContext(level: 2 | 3) {
   const card = content.cards.find((c) => c.level === level)!;
   const hagId = card.faces[0]!.rawId;
@@ -53,7 +59,7 @@ const scripts: BossScriptDefinition[] = content.cards.map((card) => {
       combatAbilityCardId: ability,
       combatMonsterCardId: card.faces[0]!.rawId,
       printedInitiativeCards: 2,
-      printedActionsPerRound: 2,
+      printedActionsPerRound: card.abilities.hagActionsPerRound,
     },
     hooks: {
       faceTheThreatEmbark: defaultFaceTheThreatEmbarkHook,
@@ -65,11 +71,11 @@ const scripts: BossScriptDefinition[] = content.cards.map((card) => {
         sourceAbilityCardId: ability,
         rulesRef: ["R-267", ability],
       }),
-      monsterTurnActionCount: () => ({ status: "ok", value: 2 }),
+      monsterTurnActionCount: () => ({ status: "ok", value: card.abilities.hagActionsPerRound }),
       threatPassiveDungeon: () => ({
         status: "ok",
         effect: "stressOnHeroProvisionUse",
-        stressDelta: 1,
+        stressDelta: card.abilities.threats.dungeon.stressPerUse,
         provisions: card.abilities.threats.dungeon.provisions,
         sourceAbilityCardId: ability,
         rulesRef: ["R-267", ability],

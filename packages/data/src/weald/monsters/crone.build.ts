@@ -53,7 +53,7 @@ export function verifyCronePrint(raw: RawCard, parsed: unknown, lookup: IconLook
       },
       { ...rule, ...numbers, ruling: "R-253" },
       frontIcons,
-      line,
+      { effect: line },
     );
   }
 }

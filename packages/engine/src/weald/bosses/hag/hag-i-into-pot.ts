@@ -5,66 +5,55 @@ import type {
   MonsterSkillResolvedEvent,
 } from "../../../shared/core/command";
 import { compileMonsterEffectPlan } from "../../../shared/core/monster-effect-plan";
-import { buildHagICombatCatalog } from "./hag-i-projection";
+import { projectHagCombatFaces } from "./hag-i-projection";
+import { hagIPrintedFaceForRuntimeId } from "./hag-i-content";
+import { wealdMonsterEffectLine } from "../../../../../data/src/weald/monsters/monster-effect-line";
+import type { MonsterEffectPlan } from "../../../../../data/src/core/monsters/monster-effects";
 import { captureHagHero } from "./hag-i-captive";
 import { beginHagIRelease } from "./hag-i-release";
 import { readHagRuntimeContext } from "./hag-runtime-context";
-import { hagHigherContext } from "./hag-higher";
+import { hagHigherPrintedFaceForRuntimeId } from "./hag-higher";
 
-/** R-254／R-255：核对核准卡面，再把 Self Pull 交给共用自身效果流程。 */
+/** R-254／R-255／R-267：核准技能提供 Self Pull 和命中，入锅由专用原语处理。 */
 export function readHagIIntoPotAttack(card: MonsterCardView, skill: MonsterSkillView) {
-  const expected = [
-    buildHagICombatCatalog(),
-    hagHigherContext(2).catalog,
-    hagHigherContext(3).catalog,
-  ]
-    .flat()
-    .find((c) => c.id === card.id && c.skills[0]?.hagIntoPot);
-  if (!expected) return { status: "refused" as const, reason: "未核准的 Hag Into the Pot 卡面" };
-  const canonical = (value: unknown): unknown => {
-    if (Array.isArray(value)) return value.map(canonical);
-    if (value !== null && typeof value === "object")
-      return Object.fromEntries(
-        Object.keys(value)
-          .sort()
-          .map((key) => [key, canonical((value as Record<string, unknown>)[key])]),
-      );
-    return value;
-  };
-  const signature = (s: MonsterSkillView) =>
-    JSON.stringify(
-      canonical([
-        s.slot,
-        s.name,
-        s.target,
-        s.printed_labels,
-        s.unlabeled_numbers,
-        s.lines,
-        s.effect_lines,
-        s.hagIntoPot,
-      ]),
-    );
+  const face = hagIPrintedFaceForRuntimeId(card.id) ?? hagHigherPrintedFaceForRuntimeId(card.id);
+  const rule = face?.skills.find((entry) => entry.slot === skill.slot);
+  const pull = rule?.effects.find((effect) => effect.kind === "selfPull");
   if (
-    card.id !== expected.id ||
-    card.life !== expected.life ||
-    card.verification.unverified ||
-    signature(skill) !== signature(expected.skills[0]!)
+    !face ||
+    face.role !== "hag" ||
+    !rule ||
+    !pull ||
+    !rule.effects.some((effect) => effect.kind === "putInCauldron") ||
+    !skill.hagIntoPot ||
+    skill.name !== rule.name ||
+    skill.target !== "Closest" ||
+    card.life !== face.life ||
+    card.verification.unverified
   )
-    return { status: "refused" as const, reason: "R-254：Into the Pot 运行卡面与核准记录不符" };
+    return { status: "refused" as const, reason: "R-254：Into the Pot 技能身份与核准记录不符" };
+  const projected = projectHagCombatFaces([face], {
+    hag: card.id,
+    empty: "",
+    full: "",
+  })[0]!.skills.find((entry) => entry.slot === rule.slot)!;
+  const effects: MonsterEffectPlan["effects"] = [
+    { type: "shuffle", scope: "self", direction: "pull", distance: pull.distance },
+  ];
   const compiled = compileMonsterEffectPlan(
     {
-      id: `${card.id}:skill1`,
+      id: `${card.id}:skill${rule.slot}`,
       hero: null,
       verification: card.verification,
-      printed_labels: skill.printed_labels,
-      unlabeled_numbers: skill.unlabeled_numbers,
-      stats_line: skill.lines[0]!,
-      effect_lines: [skill.effect_lines[0]!],
+      printed_labels: projected.printed_labels,
+      unlabeled_numbers: projected.unlabeled_numbers,
+      stats_line: projected.lines[0]!,
+      effect_lines: [projected.effect_lines[0]!],
     },
     {
       source: "print_front",
-      signatures: ["{self_effects}Self{shuffle}Pull1"],
-      effects: [{ type: "shuffle", scope: "self", direction: "pull", distance: 1 }],
+      signatures: [wealdMonsterEffectLine({ cardId: card.id, slot: rule.slot, effects })],
+      effects,
     },
   );
   return compiled.status === "refused" ? compiled : { ...compiled, hagIntoPot: true as const };

@@ -1,5 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import base from "../../../../normalized/extension/weald/hag_i.json";
+import { verifyWealdHagPrint } from "../../../../src/weald/bosses/hag/hag-print.build";
+import { createIconLookup } from "../../../../src/shared/icons";
+import { loadIconDictionary } from "../../../../src/shared/dictionary/load";
+import { readDataJson } from "../../../../src/shared/write-files";
 import printed from "../../../../normalized/extension/weald/hag_higher.json";
 import { wealdHagHigherContentSchema } from "../../../../src/weald/bosses/hag/hag-higher";
 import { wealdHagContentSchema } from "../../../../src/weald/bosses/hag/hag";
@@ -17,6 +22,21 @@ const raw = (kind: string) =>
   );
 
 describe("R-267 Hag II／III 印刷目录", () => {
+  it("I–III 的技能、满锅背面及能力／威胁按印刷位置核对", () => {
+    const { cards } = readDataJson("extract/extension/weald/parsed/monster_large.json") as {
+      cards: { id: string }[];
+    };
+    expect(() =>
+      verifyWealdHagPrint(
+        wealdHagContentSchema.parse(base),
+        content,
+        raw("monster_large"),
+        raw("boss_ability"),
+        cards,
+        createIconLookup(loadIconDictionary()),
+      ),
+    ).not.toThrow();
+  });
   it("真实英文页码与卡面相符，满锅背面不增加实体", () => {
     const monsters = raw("monster_large");
     const abilities = raw("boss_ability");
