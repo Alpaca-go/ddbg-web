@@ -5,6 +5,21 @@ import type { HeroSkillCardView, SkillSegment } from "../../core/heroes/hero-ski
 /** R21、Q-163：cleanse 的 Remove 行按卡面顺序归一为 bleed、blight 两枚图标。 */
 const CLEANSE_ORDER = ["bleed", "blight"] as const;
 
+/** 核准位置已在构建时核对。将语义行投影到现有状态和位移结算器。 */
+export function compileApprovedMonsterEffectPlan(view: HeroSkillCardView, plan: MonsterEffectPlan) {
+  const effect_lines = plan.signatures.map((line) =>
+    line
+      .split(/(\{[^}]+\})/)
+      .filter(Boolean)
+      .map((part): SkillSegment =>
+        part.startsWith("{")
+          ? { type: "icon", icon: { key: part.slice(1, -1), naming: "confirmed" } }
+          : { type: "text", text: part },
+      ),
+  );
+  return compileMonsterEffectPlan({ ...view, effect_lines }, plan);
+}
+
 /**
  * 只改写「Remove[:]{kind}{kind}」这一种尾段：图标归一（Blight 的 Remove 行印刷的是
  * `blight_resist` 变体）并按 CLEANSE_ORDER 排序。其他内容原样返回，交给比较拒绝。

@@ -793,42 +793,62 @@ it.each([
   120000,
 );
 
-it("核心怪物纯伤害迁移前的日志严格回放，只补缺失的可信攻击词条", () => {
-  const previousSources = {
-    ...coreQuestSources,
-    catalog: {
-      ...coreQuestSources.catalog,
-      monsters: coreQuestSources.catalog.monsters.map((card) => ({
-        ...card,
-        skills: card.skills.map((skill) => {
-          if (!skill.rules?.coreAttack) return skill;
-          const { rules: _attack, ...legacy } = skill;
-          void _attack;
-          return legacy;
-        }),
-      })),
-    },
-  };
-  const command = { type: "rollDungeonProvisions" } as const;
-  const previous = createCoreDungeonQuest(
-    start.seed,
-    start.questId,
-    start.mode,
-    start.party,
-    previousSources,
-  );
-  const legacy = createQuestSave(
-    start,
-    [command],
-    applyCommand(previous, command).state,
-    previousSources,
-  );
-  const current = applyCommand(initial(), command).state;
-  expect(roundTrip(legacy).game).toEqual(current);
-  const forged = structuredClone(legacy);
-  const soldier = (forged.snapshot as unknown as GameState).dungeon!.battleCatalog!.monsters.find(
-    (c) => c.id === "monster_medium:p001",
-  )!;
-  Object.assign(soldier.skills[0]!, { target: "Closest" });
-  expect(() => roundTrip(forged)).toThrow(/快照与回放不一致/);
-});
+it.each([false, true])(
+  "核心怪物旧档严格回放（已有首批规则=%s）",
+  (firstBatch) => {
+    const previousSources = {
+      ...coreQuestSources,
+      catalog: {
+        ...coreQuestSources.catalog,
+        monsters: coreQuestSources.catalog.monsters.map((card) => ({
+          ...card,
+          skills: card.skills.map((skill) => {
+            if (!skill.rules?.coreAttack || (firstBatch && !skill.rules.effects)) return skill;
+            const { rules, ...legacy } = skill;
+            const { coreAttack: _attack, ...previousRules } = rules;
+            void _attack;
+            return Object.keys(previousRules).length ? { ...legacy, rules: previousRules } : legacy;
+          }),
+        })),
+      },
+    };
+    const questStart = { ...start, seed: 5, party: naturalParty };
+    let usedMigratedSkill = false;
+    const previous = naturalQuest(questStart.seed, questStart.questId, true, previousSources, 2, {
+      observe(game, _command, events) {
+        usedMigratedSkill ||= (events ?? []).some((event) => {
+          if (event.type !== "monsterSkillResolved" && event.type !== "monsterSkillTargetsResolved")
+            return false;
+          const cardId = game.battle?.entities.find(
+            ({ id }) => id === event.actorId,
+          )?.monsterCardId;
+          return (
+            (cardId === "monster_medium:p001" && event.skillSlot === 2) ||
+            (cardId === "monster_medium:p004" && event.skillSlot === 1) ||
+            (cardId === "monster_medium:p010" && event.skillSlot !== 1)
+          );
+        });
+      },
+    });
+    expect(usedMigratedSkill).toBe(true);
+    const legacy = createQuestSave(questStart, previous.commands, previous.state, previousSources);
+    const current = naturalQuest(questStart.seed, questStart.questId, true);
+    const restored = roundTrip(legacy);
+    expect(restored.game).toEqual(current.state);
+    expect(restored.commands).toEqual(current.commands);
+    expect(previous.events).toEqual(current.events);
+    const forged = structuredClone(legacy);
+    const soldier = (forged.snapshot as unknown as GameState).dungeon!.battleCatalog!.monsters.find(
+      (c) => c.id === "monster_medium:p001",
+    )!;
+    Object.assign(soldier.skills[0]!, { target: "Closest" });
+    expect(() => roundTrip(forged)).toThrow(/快照与回放不一致/);
+    const altered = structuredClone(legacy);
+    const defender = (
+      altered.snapshot as unknown as GameState
+    ).dungeon!.battleCatalog!.monsters.find((c) => c.id === "monster_medium:p010")!;
+    Object.assign(defender.skills[1]!.rules!.effects!.effects[0]!, { duration: 3 });
+    expect(() => roundTrip(altered)).toThrow(/快照与回放不一致/);
+  },
+  120000,
+);

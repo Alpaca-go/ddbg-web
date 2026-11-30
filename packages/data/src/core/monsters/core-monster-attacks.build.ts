@@ -1,35 +1,55 @@
-import { CORE_MONSTER_ATTACKS } from "./core-monster-attacks";
+import { CORE_MONSTER_ATTACKS, coreMonsterEffectPlan } from "./core-monster-attacks";
 import type { RawCard } from "../../shared/card-normalization";
 import type { NormalizedMonsterMediumCard, Segment } from "../../shared/schema";
 
 const compact = (text: string) => text.replace(/\s+/g, "");
 const isIcon = (part: Segment): part is Extract<Segment, { type: "icon" }> => part.type === "icon";
 
-/** 核心 FRONT p1、p4、p10 的头部与数字行。目标文字底板是装饰。 */
+function matchesEffectLine(
+  line: readonly Segment[],
+  expected: string,
+  placements: readonly { iconId: string }[],
+): boolean {
+  const keys = Array.from(expected.matchAll(/\{([^}]+)\}/g), (match) => match[1]);
+  let index = 0;
+  const actual = line.map((part) => {
+    if (part.type === "text") return part.text;
+    const key = keys[index];
+    const placement = placements[index++];
+    const { icon } = part;
+    return key &&
+      placement?.iconId === icon.iconId &&
+      (icon.naming === "unverified" || (icon.naming !== "decor" && icon.key === key))
+      ? `{${key}}`
+      : "{unexpected}";
+  });
+  return index === placements.length && compact(actual.join("")) === expected;
+}
+
+/** 核心 FRONT p1、p4、p10 的头部、数字行与效果栏。 */
 export function attachCoreMonsterAttacks(
   card: NormalizedMonsterMediumCard,
   raw: RawCard,
 ): NormalizedMonsterMediumCard {
-  const entry = CORE_MONSTER_ATTACKS.find(({ id }) => id === card.id);
-  if (!entry) return card;
-  const fail = () => {
-    throw new Error(`核心普通怪物技能卡面漂移：${entry.id} / ${entry.slot}`);
+  const entries = CORE_MONSTER_ATTACKS.filter(({ id }) => id === card.id);
+  if (!entries.length) return card;
+  const fail = (slot: number) => {
+    throw new Error(`核心普通怪物技能卡面漂移：${card.id} / ${slot}`);
   };
   if (
     !("skills" in card) ||
-    card.name !== entry.name ||
+    card.name !== entries[0]!.name ||
     card.level !== 1 ||
     raw.id !== card.id ||
-    raw.faces.front.page !== Number(entry.id.slice(-3)) ||
+    raw.faces.front.page !== Number(card.id.slice(-3)) ||
     raw.faces.front.file !==
       "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_monsters_medium_FRONT.pdf" ||
-    card.skills.filter((skill) => skill.slot === entry.slot).length !== 1
+    entries.some(({ slot }) => card.skills.filter((skill) => skill.slot === slot).length !== 1)
   )
-    return fail();
+    return fail(entries[0]!.slot);
   const front = new Set(
     raw.faces.front.icons.filter((item) => !item.decor).map(({ iconId }) => iconId),
   );
-  const { attack } = entry;
   const matches = (icon: Extract<Segment, { type: "icon" }> | undefined, key: string) =>
     icon !== undefined &&
     front.has(icon.icon.iconId) &&
@@ -37,8 +57,20 @@ export function attachCoreMonsterAttacks(
   return {
     ...card,
     skills: card.skills.map((skill) => {
-      if (skill.slot !== entry.slot) return skill;
-      const [header = [], numbers = []] = skill.lines;
+      const entry = entries.find(({ slot }) => slot === skill.slot);
+      if (!entry) return skill;
+      const { attack, printEffect } = entry;
+      const plan = coreMonsterEffectPlan(entry);
+      const [header = [], numbers = [], ...effectLines] = skill.lines;
+      const expectedEffect = plan?.signatures[0];
+      const placements = printEffect
+        ? raw.faces.front.icons
+            .filter(({ decor, bbox: [, top, , bottom] }) => {
+              const center = (top + bottom) / 2;
+              return !decor && center >= printEffect.y[0] && center <= printEffect.y[1];
+            })
+            .sort((a, b) => a.bbox[0] - b.bbox[0])
+        : [];
       const [badge, range, ...targets] = header
         .filter(isIcon)
         .filter(({ icon }) => icon.key !== "target_plate");
@@ -54,8 +86,11 @@ export function attachCoreMonsterAttacks(
       if (
         skill.name !== entry.skill ||
         skill.target !== attack.target ||
-        skill.effect_lines.length !== 0 ||
-        skill.lines.length !== 2 ||
+        skill.effect_lines.length !== (expectedEffect ? 1 : 0) ||
+        effectLines.length !== skill.effect_lines.length ||
+        (expectedEffect &&
+          (!matchesEffectLine(effectLines[0]!, expectedEffect, placements) ||
+            !matchesEffectLine(skill.effect_lines[0]!, expectedEffect, placements))) ||
         headerText !== compact(`${entry.slot} ${entry.skill} ${attack.target} ${attack.range}`) ||
         !matches(badge, "skill_number") ||
         !matches(range, "range") ||
@@ -82,8 +117,23 @@ export function attachCoreMonsterAttacks(
         rangeNumber.anchor.inside_icon !== null ||
         rangeNumber.anchor.left_icon?.iconId !== range?.icon.iconId
       )
-        return fail();
-      return { ...skill, rules: { ...skill.rules, coreAttack: attack } };
+        return fail(entry.slot);
+      // 保留旧版目录中独立的压力字段，供旧存档严格比较。
+      const stress = plan?.effects.find((effect) => effect.type === "stress");
+      return {
+        ...skill,
+        rules: {
+          ...skill.rules,
+          ...(stress && {
+            target: {
+              ...skill.rules?.target,
+              stress: { lineIndex: 0, amount: stress.amount, source: "print_front" },
+            },
+          }),
+          ...(plan && { effects: plan }),
+          coreAttack: attack,
+        },
+      };
     }),
   };
 }

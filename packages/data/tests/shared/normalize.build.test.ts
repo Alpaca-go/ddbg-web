@@ -3,7 +3,8 @@ import { createIconLookup } from "../../src/shared/icons";
 import { loadIconDictionary } from "../../src/shared/dictionary/load";
 import { readDataJson } from "../../src/shared/write-files";
 import { printIcon } from "../../src/shared/print-icons";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -341,10 +342,56 @@ it("Graveyard Slash 按技能位置接受未登记射程图样，拒绝可读伤
   for (const segment of skill.lines[0]!) {
     if (segment.type === "icon" && segment.icon.iconId === original) segment.icon = replacement;
   }
-  for (const placement of raw.faces.front.icons) {
-    if (placement.iconId === original) placement.iconId = replacement.iconId;
-  }
+  const placement = raw.faces.front.icons
+    .filter(({ iconId }) => iconId === original)
+    .sort((a, b) => a.bbox[1] - b.bbox[1])[0]!;
+  placement.iconId = replacement.iconId;
   expect(attachCoreMonsterAttacks(card, raw)).toEqual(card);
   skill.unlabeled_numbers[1]!.numeric = 6;
   expect(() => attachCoreMonsterAttacks(card, raw)).toThrow("核心普通怪物技能卡面漂移");
+});
+
+it("Tempting Goblet 按效果栏位置核对未登记图样、压力数值和图标位置", () => {
+  const card = structuredClone(loadNormalizedCorebox().monster_medium.cards[1]!);
+  if (!("skills" in card)) throw new Error("缺少 Bone Courtier");
+  const raw = rawFileSchema
+    .parse(readDataJson("extract/corebox/raw/monster_medium.json"))
+    .cards.find((item) => item.id === card.id)!;
+  const skill = card.skills[0]!;
+  expect(skill.unlabeled_numbers.map(({ numeric }) => numeric)).toEqual([5, 3, 2]);
+  const replacement = createIconLookup(loadIconDictionary()).resolve("e".repeat(10));
+  expect(replacement.naming).toBe("unverified");
+  const placement = raw.faces.front.icons.find(({ iconId }) =>
+    skill.effect_lines[0]!.some(
+      (part) => part.type === "icon" && part.icon.key === "stress" && part.icon.iconId === iconId,
+    ),
+  )!;
+  placement.iconId = replacement.iconId;
+  for (const line of [skill.lines[2]!, skill.effect_lines[0]!]) {
+    for (const part of line) {
+      if (part.type === "icon" && part.icon.key === "stress") part.icon = replacement;
+    }
+  }
+  expect(attachCoreMonsterAttacks(card, raw)).toEqual(card);
+  const value = skill.effect_lines[0]!.at(-1)!;
+  if (value.type !== "text") throw new Error("缺少压力数值");
+  value.text = "+2";
+  expect(() => attachCoreMonsterAttacks(card, raw)).toThrow(/p004 \/ 1/);
+  value.text = "+1";
+  placement.bbox[1] -= 20;
+  expect(() => attachCoreMonsterAttacks(card, raw)).toThrow(/p004 \/ 1/);
+});
+
+it("核心盒发布文件在临时目录重建后逐字节一致", () => {
+  const output = mkdtempSync(path.join(tmpdir(), "ddbg-corebox-"));
+  try {
+    writeNormalizedCorebox(output);
+    for (const file of readdirSync(output)) {
+      expect(readFileSync(path.join(output, file), "utf8"), file).toBe(
+        readFileSync(path.join(NORMALIZED_ROOT, file), "utf8"),
+      );
+    }
+  } finally {
+    rmSync(output, { recursive: true });
+  }
 });

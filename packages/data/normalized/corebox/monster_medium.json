@@ -920,6 +920,15 @@
          "distance": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Furthest",
+       "range": 1,
+       "targets": 1,
+       "crit": 0,
+       "criticalDamage": 6,
+       "acc": 5,
+       "damage": 3
       }
      }
     }
@@ -1849,6 +1858,15 @@
          "amount": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Most Stressed",
+       "range": 2,
+       "targets": 1,
+       "crit": 0,
+       "criticalDamage": 5,
+       "acc": 10,
+       "damage": 3
       }
      }
     },
@@ -4554,6 +4572,15 @@
          "distance": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 0,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 5,
+       "acc": 9,
+       "damage": 3
       }
      }
     },
@@ -4816,6 +4843,15 @@
          "distance": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Furthest",
+       "range": 1,
+       "targets": 1,
+       "crit": 0,
+       "criticalDamage": 5,
+       "acc": 5,
+       "damage": 3
       }
      }
     }

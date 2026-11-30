@@ -1,6 +1,7 @@
 import {
   CORE_MONSTER_ATTACKS,
   coreMonsterAttackSchema,
+  coreMonsterEffectPlan,
 } from "../../../../data/src/core/monsters/core-monster-attacks";
 import type { CoreMonsterAttack } from "../../../../data/src/core/monsters/core-monster-attacks";
 import { BURN_THE_HERETIC, isPyreCard } from "../../../../data/src/core/bosses/fanatic/pyre";
@@ -10,8 +11,11 @@ import {
   resolveMonsterAttackEffects,
 } from "../../core/heroes/hero-skill";
 import type { MonsterStanceGroup } from "./monster-stance";
-import type { MonsterEffectPlan } from "../../../../data/src/core/monsters/monster-effects";
-import { compileMonsterEffectPlan } from "./monster-effect-plan";
+import {
+  monsterEffectPlanSchema,
+  type MonsterEffectPlan,
+} from "../../../../data/src/core/monsters/monster-effects";
+import { compileApprovedMonsterEffectPlan, compileMonsterEffectPlan } from "./monster-effect-plan";
 import { readWealdMonsterAttack } from "../../weald/monsters/monster-attack";
 import type { WealdMonsterAttack } from "../../../../data/src/weald/monsters/monster-rulings";
 import { readNecromancerISkillEffects } from "../../core/bosses/necromancer/necromancer-i-skill";
@@ -243,41 +247,48 @@ export function readMonsterAttackView(
       JSON.stringify(checked.data) !== JSON.stringify(approved.attack)
     )
       return { status: "refused", reason: "核心怪物缺少核准攻击参数（R-048）" };
+    const approvedEffects = coreMonsterEffectPlan(approved);
+    const checkedEffects = monsterEffectPlanSchema.optional().safeParse(effectsPlan);
+    if (
+      !checkedEffects.success ||
+      JSON.stringify(checkedEffects.data) !== JSON.stringify(approvedEffects)
+    )
+      return { status: "refused", reason: "核心怪物缺少核准效果参数（R-048）" };
     const { crit, criticalDamage, acc, damage, range, targets } = checked.data;
     const icon = (key: string): SkillSegment => ({
       type: "icon",
       icon: { key, naming: "confirmed" },
     });
-    return {
-      status: "ready",
-      view: {
-        id: monster.id + ":skill" + skillSlot,
-        hero: null,
-        verification: monster.verification,
-        printed_labels: [
-          { label: "Crit", value: crit },
-          { label: "Acc", value: acc },
-        ],
-        unlabeled_numbers: [
-          { numeric: criticalDamage, anchor: { type: "printed_label", label: "Crit" } },
-          { numeric: damage, anchor: { type: "printed_label", label: "Acc" } },
-          {
-            numeric: range,
-            anchor: {
-              type: "beside_icon",
-              left_icon: { key: "range", naming: "confirmed" },
-              inside_icon: null,
-            },
+    const view: HeroSkillCardView = {
+      id: monster.id + ":skill" + skillSlot,
+      hero: null,
+      verification: monster.verification,
+      printed_labels: [
+        { label: "Crit", value: crit },
+        { label: "Acc", value: acc },
+      ],
+      unlabeled_numbers: [
+        { numeric: criticalDamage, anchor: { type: "printed_label", label: "Crit" } },
+        { numeric: damage, anchor: { type: "printed_label", label: "Acc" } },
+        {
+          numeric: range,
+          anchor: {
+            type: "beside_icon",
+            left_icon: { key: "range", naming: "confirmed" },
+            inside_icon: null,
           },
-        ],
-        stats_line: [
-          icon("damage"),
-          icon("range"),
-          ...Array.from({ length: targets }, () => icon("target_hero")),
-        ],
-        effect_lines: [],
-      },
+        },
+      ],
+      stats_line: [
+        icon("damage"),
+        icon("range"),
+        ...Array.from({ length: targets }, () => icon("target_hero")),
+      ],
+      effect_lines: [],
     };
+    return checkedEffects.data
+      ? compileApprovedMonsterEffectPlan(view, checkedEffects.data)
+      : { status: "ready", view };
   }
   const excluded = new Set<number>();
   for (const effectLine of skill.effect_lines) {

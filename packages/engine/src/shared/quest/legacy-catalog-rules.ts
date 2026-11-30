@@ -51,21 +51,31 @@ export function upgradeLegacyCatalogRules(
     if (!before || !after || before.id !== after.id || before.name !== after.name) return old;
     const supplied = record(before.rules);
     if (!legacyIds) {
-      const attack = CORE_MONSTER_ATTACKS.find(
+      const attacks = CORE_MONSTER_ATTACKS.filter(
         ({ id, name }) => id === before.id && name === before.name,
       );
-      if (attack && Array.isArray(before.skills) && Array.isArray(after.skills)) {
-        const newSkill = after.skills.find((row: unknown) => record(row)?.slot === attack.slot);
-        const newAttack = record(record(newSkill)?.rules)?.coreAttack;
-        if (equal(newAttack, attack.attack)) {
-          const { rules: _rule, ...legacySkill } = record(newSkill)!;
-          void _rule;
-          return {
-            ...before,
-            skills: before.skills.map((row: unknown) => (equal(row, legacySkill) ? newSkill : row)),
-          };
-        }
-        return old;
+      if (attacks.length && Array.isArray(before.skills) && Array.isArray(after.skills)) {
+        const replaySkills: unknown[] = after.skills;
+        return {
+          ...before,
+          skills: before.skills.map((row: unknown) => {
+            const attack = attacks.find(({ slot }) => slot === record(row)?.slot);
+            if (!attack) return row;
+            const newSkill = record(
+              replaySkills.find((item) => record(item)?.slot === attack.slot),
+            );
+            const newRules = record(newSkill?.rules);
+            if (!newSkill || !newRules || !equal(newRules.coreAttack, attack.attack)) return row;
+            const { rules: _rules, ...legacySkill } = newSkill;
+            const { coreAttack: _attack, ...legacyRules } = newRules;
+            void _rules;
+            void _attack;
+            const legacy = Object.keys(legacyRules).length
+              ? { ...legacySkill, rules: legacyRules }
+              : legacySkill;
+            return equal(row, legacy) ? newSkill : row;
+          }),
+        };
       }
       const verified = record(after.rules);
       // 第 5 组首版的 Absolution 缺少形态字段。只升级其余规则完全匹配的目录记录。

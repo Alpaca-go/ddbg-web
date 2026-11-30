@@ -719,14 +719,27 @@ describe("怪物选招与目标命令接线（R-015、R-024）", () => {
     expect(fired.state.battle!.entities).toEqual(control.state.battle!.entities);
   });
 
-  it("真实 Courtier 压力 +1 达到 10，公共命令只触发一次意志检定并结束回合", () => {
+  it("Courtier 从核准效果施加压力 +1，达到 10 只触发一次意志检定", () => {
     let seed = 0;
     while (nextBattleRoll(seed, 0) !== 4) seed++;
-    const placed = patch(
-      patch(setup(courtier), "monster", { stance: "ranged", areaId: "c" }),
-      "h0",
-      { stress: 9 },
-    );
+    const card = {
+      ...courtier,
+      skills: courtier.skills.map((skill) =>
+        skill.slot === 1
+          ? {
+              ...skill,
+              target: null,
+              lines: [],
+              effect_lines: [],
+              printed_labels: [],
+              unlabeled_numbers: [],
+            }
+          : skill,
+      ),
+    };
+    const placed = patch(patch(setup(card), "monster", { stance: "ranged", areaId: "c" }), "h0", {
+      stress: 9,
+    });
     const initial: GameState = {
       ...placed,
       seed,

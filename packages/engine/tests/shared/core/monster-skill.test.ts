@@ -187,10 +187,16 @@ describe("已选怪物攻击的纯结算（R19–21）", () => {
       ...original,
       skills: original.skills.map((skill) => {
         const { rules, ...without } = skill;
-        const { effects: _planEffects, target, ...rulesRest } = rules ?? {};
+        const {
+          coreAttack: _coreAttack,
+          effects: _planEffects,
+          target,
+          ...rulesRest
+        } = rules ?? {};
         const { stress: _ruleStress, ...targetRest } = target ?? {};
         if (skill.slot === 1) expect(skill.rules?.target?.stress).toBeDefined();
         void _planEffects;
+        void _coreAttack;
         void _ruleStress;
         return {
           ...without,
@@ -336,11 +342,16 @@ it.each([
   ["p001", 1, 1],
   ["p004", 2, 0],
   ["p010", 1, 0],
-] as const)("%s 的已核准纯伤害技能与旧路径在十个骰面上一致", (page, slot, areaDistance) => {
+  ["p001", 2, 1],
+  ["p004", 1, 2],
+  ["p010", 2, 0],
+  ["p010", 3, 1],
+] as const)("%s 技能 %i 的核准规则与旧路径在十个骰面上一致", (page, slot, areaDistance) => {
   const base = card(page);
   const skill = base.skills.find((entry) => entry.slot === slot)!;
-  const { rules: _current, ...legacy } = skill;
+  const { coreAttack: _current, ...legacyRules } = skill.rules!;
   void _current;
+  const legacy = { ...skill, rules: legacyRules };
   const published = {
     ...base,
     skills: [
@@ -367,6 +378,7 @@ it.each([
       {
         ...published.skills[0]!,
         rules: {
+          ...skill.rules,
           coreAttack: { ...skill.rules!.coreAttack!, range: 3 },
         },
       },

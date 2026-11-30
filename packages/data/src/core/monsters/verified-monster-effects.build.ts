@@ -491,17 +491,6 @@ const entries: readonly {
     effects: [{ type: "status", scope: "target", kind: "stun", duration: 2 }],
   },
   {
-    id: "monster_medium:p010",
-    name: "Bone Defender",
-    pages: [10, 11],
-    slot: 2,
-    signature: "{target_effects}{stun}2t,{shuffle}Push1",
-    effects: [
-      { type: "status", scope: "target", kind: "stun", duration: 2 },
-      { type: "shuffle", scope: "target", direction: "push", distance: 1 },
-    ],
-  },
-  {
     id: "monster_medium:p018",
     name: "Cultist Brawler",
     pages: [18, 19, 20],
@@ -1250,22 +1239,6 @@ const entries: readonly {
   },
   // A2 单元 7：无效果的普通攻击之外，补齐最简单的位移 / 压力 / 条件伤害计划。
   {
-    id: "monster_medium:p001",
-    name: "Bone Soldier",
-    pages: [1, 2, 3],
-    slot: 2,
-    signature: "{self_effects}Self{shuffle}Pull1",
-    effects: [{ type: "shuffle", scope: "self", direction: "pull", distance: 1 }],
-  },
-  {
-    id: "monster_medium:p004",
-    name: "Bone Courtier",
-    pages: [4, 5, 6],
-    slot: 1,
-    signature: "{target_effects}{stress}+1",
-    effects: [{ type: "stress", scope: "target", amount: 1 }],
-  },
-  {
     id: "monster_medium:p007",
     name: "Bone Arbalist",
     pages: [7, 8, 9],
@@ -1280,14 +1253,6 @@ const entries: readonly {
     slot: 2,
     signature: "{self_effects}Self{shuffle}Push1",
     effects: [{ type: "shuffle", scope: "self", direction: "push", distance: 1 }],
-  },
-  {
-    id: "monster_medium:p010",
-    name: "Bone Defender",
-    pages: [10, 11],
-    slot: 3,
-    signature: "{self_effects}Self{shuffle}Pull1",
-    effects: [{ type: "shuffle", scope: "self", direction: "pull", distance: 1 }],
   },
   {
     id: "monster_medium:p021",
