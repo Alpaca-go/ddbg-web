@@ -1,7 +1,6 @@
 import {
   CORE_MONSTER_ATTACKS,
   coreMonsterAttackSchema,
-  coreMonsterEffectPlan,
 } from "../../../../data/src/core/monsters/core-monster-attacks";
 import type { CoreMonsterAttack } from "../../../../data/src/core/monsters/core-monster-attacks";
 import { BURN_THE_HERETIC, isPyreCard } from "../../../../data/src/core/bosses/fanatic/pyre";
@@ -246,14 +245,13 @@ export function readMonsterAttackView(
       skill.name !== approved.skill ||
       JSON.stringify(checked.data) !== JSON.stringify(approved.attack)
     )
-      return { status: "refused", reason: "核心怪物缺少核准攻击参数（R-048）" };
-    const approvedEffects = coreMonsterEffectPlan(approved);
+      return { status: "refused", reason: "核心怪物缺少核准攻击参数" };
     const checkedEffects = monsterEffectPlanSchema.optional().safeParse(effectsPlan);
     if (
       !checkedEffects.success ||
-      JSON.stringify(checkedEffects.data) !== JSON.stringify(approvedEffects)
+      JSON.stringify(checkedEffects.data?.effects) !== JSON.stringify(approved.effects)
     )
-      return { status: "refused", reason: "核心怪物缺少核准效果参数（R-048）" };
+      return { status: "refused", reason: "核心怪物缺少核准效果参数" };
     const { crit, criticalDamage, acc, damage, range, targets } = checked.data;
     const icon = (key: string): SkillSegment => ({
       type: "icon",
@@ -287,7 +285,7 @@ export function readMonsterAttackView(
       effect_lines: [],
     };
     return checkedEffects.data
-      ? compileApprovedMonsterEffectPlan(view, checkedEffects.data)
+      ? compileApprovedMonsterEffectPlan(view, checkedEffects.data.effects)
       : { status: "ready", view };
   }
   const excluded = new Set<number>();

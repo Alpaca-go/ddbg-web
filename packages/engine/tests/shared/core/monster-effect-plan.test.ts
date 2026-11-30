@@ -114,7 +114,7 @@ describe("怪物复合效果原语（R20–21 / R27–28）", () => {
     const attack = readMonsterAttackView(card, 3);
     expect(attack.status, attack.status === "refused" ? attack.reason : "").toBe("ready");
   });
-  it("注解数值 / 范围或原始行漂移原子拒绝，不能靠更新签名放行", () => {
+  it("Web 的效果缺失、持续时间或作用对象被篡改时拒绝结算", () => {
     const card = structuredClone(byId("monster_medium:p034"));
     const skill = card.skills[0]!;
     const plan = skill.rules!.effects!;
@@ -138,7 +138,7 @@ describe("怪物复合效果原语（R20–21 / R27–28）", () => {
     }
     expect(
       readMonsterAttackView(withPlan({ ...plan, signatures: ["wrong"] }), skill.slot).status,
-    ).toBe("refused");
+    ).toBe("ready");
   });
   it("Maggot 命中保存疾病原语，落空不感染；纯结算不抽牌", () => {
     const card = byId("monster_medium:p031");

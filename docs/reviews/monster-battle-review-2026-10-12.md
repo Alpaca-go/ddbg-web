@@ -31,3 +31,21 @@
 九条均已装入生产映射：八张中型战斗卡进入 `verified-monster-speeds.ts` / `verified-monster-stances.ts`，Bloodletter 进入独立大型战斗卡映射 `verified-large-monster-fields.ts`。连同原六种，全部十五种 I 级怪物 / 42 张实体牌的 Speed 与选招均完整。M30 参考卡不附加战斗字段；不跨等级、不筛牌，基础字段获批也不绕过正式战斗的完整效果预检。
 
 M43 的提取器误将 `Accusation` 当作 `Acc` 标签过滤，现已修正为匹配独立标签，重新提取并分离两项技能；提取 summary 同步更新。复合技能逐行保留原始内容并附加原语计划，引擎比对整行与原语内容再结算；疾病仍整次拒绝。
+
+## 2026-11-30 遗迹／通用 I 级技能迁移
+
+对照同版正面原件和现行战斗目录，按官方核心规则书第 19–24 页与 [R-048](../rulings.md#r-048) 迁移下列 24 招。此处的 M/L 是印刷页，栏号从 1 起。M18 的自身 Pull 与目标效果、L2 第 3 栏的自身 Debuff 与目标 Push 在原件中并排，按各自箭头确认作用对象。M24、M27、M43 与 L2 的 Crowded 目标沿用 [R-024](../rulings.md#r-024)。M31 的命中疾病沿用已接入的有限牌堆和重复感染规则。 [疾病运行时记录](../phases/phase3/phase3-disease-runtime-2026-10-12.md)
+
+| 卡片                | 正面 | 技能栏                                                    |
+| ------------------- | ---- | --------------------------------------------------------- |
+| Cultist Brawler     | M18  | 1 Rend for the Old Gods、2 Stumbling Scratch              |
+| Cultist Acolyte     | M21  | 1 Stressful Incantation、2 Eldritch Pull、3 Eldritch Push |
+| Brigand Cutthroat   | M24  | 1 Slice and Dice、2 Uppercut Slice、3 Harmless Poke       |
+| Brigand Fusilier    | M27  | 1 Blanket Fire、2 Rushed Shot                             |
+| Maggot              | M31  | 1 Grave Nibble                                            |
+| Webber              | M34  | 1 Web、2 Bite                                             |
+| Spitter             | M37  | 1 Spit、2 Bite                                            |
+| Bone Rabble         | M40  | 1 Bump in the Night、2 Tic-Toc                            |
+| Madman              | M43  | 1 Doomsay、2 Accusation                                   |
+| Pliskin             | M46  | 1 Venomous Gleek、2 Infuse                                |
+| Brigand Bloodletter | L2   | 1 Rain of Whips、2 Punishment、3 Point Blank Shot         |

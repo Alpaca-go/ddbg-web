@@ -5,19 +5,15 @@ import type { HeroSkillCardView, SkillSegment } from "../../core/heroes/hero-ski
 /** R21、Q-163：cleanse 的 Remove 行按卡面顺序归一为 bleed、blight 两枚图标。 */
 const CLEANSE_ORDER = ["bleed", "blight"] as const;
 
-/** 核准位置已在构建时核对。将语义行投影到现有状态和位移结算器。 */
-export function compileApprovedMonsterEffectPlan(view: HeroSkillCardView, plan: MonsterEffectPlan) {
-  const effect_lines = plan.signatures.map((line) =>
-    line
-      .split(/(\{[^}]+\})/)
-      .filter(Boolean)
-      .map((part): SkillSegment =>
-        part.startsWith("{")
-          ? { type: "icon", icon: { key: part.slice(1, -1), naming: "confirmed" } }
-          : { type: "text", text: part },
-      ),
-  );
-  return compileMonsterEffectPlan({ ...view, effect_lines }, plan);
+/** 核准位置已在构建时核对。直接将效果投影到现有状态和位移结算器。 */
+export function compileApprovedMonsterEffectPlan(
+  view: HeroSkillCardView,
+  effects: MonsterEffectPlan["effects"],
+) {
+  return compileMonsterEffects(view, effects, (key) => ({
+    type: "icon",
+    icon: { key, naming: "confirmed" },
+  }));
 }
 
 /**
@@ -133,6 +129,15 @@ export function compileMonsterEffectPlan(
     const original = icons.get("shuffle_resist")!;
     icons.set("shuffle", { ...original, icon: { ...original.icon, key: "shuffle" } });
   }
+  return compileMonsterEffects(view, plan.effects, (key) => icons.get(key));
+}
+
+function compileMonsterEffects(
+  view: HeroSkillCardView,
+  effects: MonsterEffectPlan["effects"],
+  getIcon: (key: string) => Extract<SkillSegment, { type: "icon" }> | undefined,
+) {
+  const refuse = (reason: string) => ({ status: "refused" as const, reason });
   const lines: SkillSegment[][] = [];
   type Rules = NonNullable<HeroSkillCardView["rules"]>;
   type SelfRules = NonNullable<Rules["self"]>;
@@ -147,13 +152,13 @@ export function compileMonsterEffectPlan(
   /** R21、Q-163：Remove 必须写回同一行自身状态，readVerifiedStatusEffects 才认得出。 */
   let lastSelfStatusLine: number | null = null;
   const icon = (key: string): SkillSegment => {
-    const found = icons.get(key);
+    const found = getIcon(key);
     if (!found) throw new Error(`怪物效果缺少原始已确认图标 ${key}`);
     return found;
   };
   const text = (text: string): SkillSegment => ({ type: "text", text });
   try {
-    for (const effect of plan.effects) {
+    for (const effect of effects) {
       if (effect.type === "disease") {
         icon("disease");
         disease = true;
@@ -220,12 +225,12 @@ export function compileMonsterEffectPlan(
           if (!target) return refuse("cleanse 找不到自身状态行（R-048）");
           target.push(text("Remove"));
           for (const kind of CLEANSE_ORDER) {
-            const printed =
-              icons.get(kind) ?? (kind === "blight" ? icons.get("blight_resist") : undefined);
-            if (!printed) throw new Error(`怪物效果缺少 Remove 行的已确认 ${kind} 图标`);
-            if (!icons.has(kind))
-              icons.set(kind, { ...printed, icon: { ...printed.icon, key: kind } });
-            target.push(icons.get(kind)!);
+            const printed = getIcon(kind);
+            const variant = kind === "blight" ? getIcon("blight_resist") : undefined;
+            target.push(
+              printed ??
+                (variant ? { ...variant, icon: { ...variant.icon, key: kind } } : icon(kind)),
+            );
           }
           continue;
         }
@@ -261,7 +266,7 @@ export function compileMonsterEffectPlan(
     ...(bonus ? { damage: bonus } : {}),
   };
   return {
-    status: "ready",
+    status: "ready" as const,
     selfLight,
     targetLight,
     view: {

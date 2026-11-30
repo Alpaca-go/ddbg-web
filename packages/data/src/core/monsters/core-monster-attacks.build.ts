@@ -1,6 +1,13 @@
-import { CORE_MONSTER_ATTACKS, coreMonsterEffectPlan } from "./core-monster-attacks";
+import { CORE_MONSTER_ATTACKS } from "./core-monster-attacks";
+import type { MonsterEffectPlan } from "./monster-effects";
 import type { RawCard } from "../../shared/card-normalization";
-import type { NormalizedMonsterMediumCard, Segment } from "../../shared/schema";
+import { finishVerification } from "../../shared/icons";
+import { monsterEffectLines } from "../../shared/monsters/monster-effect-line";
+import type {
+  NormalizedMonsterLargeCard,
+  NormalizedMonsterMediumCard,
+  Segment,
+} from "../../shared/schema";
 
 const compact = (text: string) => text.replace(/\s+/g, "");
 type IconSegment = Extract<Segment, { type: "icon" }>;
@@ -21,35 +28,54 @@ function matchesEffectLine(
   return compact(actual.join("")) === expected;
 }
 
+function coreMonsterEffectPlan(
+  entry: (typeof CORE_MONSTER_ATTACKS)[number],
+): MonsterEffectPlan | undefined {
+  const { effects } = entry;
+  if (!effects) return;
+  return {
+    source: "print_front",
+    // I 级的效果栏只有一印刷行，自身与目标可以并排。
+    signatures: [monsterEffectLines(effects, `${entry.id} / ${entry.slot}`).join("")],
+    effects,
+  };
+}
+
 /** 核对提取器已分好的技能头部、数字行与效果栏。 */
-export function attachCoreMonsterAttacks(
-  card: NormalizedMonsterMediumCard,
-  raw: RawCard,
-): NormalizedMonsterMediumCard {
+export function attachCoreMonsterAttacks<
+  T extends NormalizedMonsterMediumCard | NormalizedMonsterLargeCard,
+>(card: T, raw: RawCard): T {
   const entries = CORE_MONSTER_ATTACKS.filter(({ id }) => id === card.id);
   if (!entries.length) return card;
   const fail = (slot: number) => {
     throw new Error(`核心普通怪物技能卡面漂移：${card.id} / ${slot}`);
   };
+  const printFile = card.id.startsWith("monster_large:")
+    ? "DD_EN_COREBOX_CARDS_140x140_monster_large_FRONT.pdf"
+    : "DD_EN_COREBOX_CARDS_70_120_monsters_medium_FRONT.pdf";
   if (
     !("skills" in card) ||
     card.name !== entries[0]!.name ||
     card.level !== 1 ||
     raw.id !== card.id ||
-    raw.faces.front.page !== Number(card.id.slice(-3)) ||
-    raw.faces.front.file !==
-      "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_monsters_medium_FRONT.pdf" ||
+    raw.faces.front.page !== card.pages[0] ||
+    raw.faces.front.file !== `02_DD_CARDS_COREBOX/${printFile}` ||
     entries.some(({ slot }) => card.skills.filter((skill) => skill.slot === slot).length !== 1)
   )
     return fail(entries[0]!.slot);
-  const front = new Set(
-    raw.faces.front.icons.filter((item) => !item.decor).map(({ iconId }) => iconId),
-  );
-  const matches = (icon: IconSegment | undefined, key: string) =>
-    icon !== undefined &&
-    front.has(icon.icon.iconId) &&
-    (icon.icon.naming === "unverified" || (icon.icon.naming !== "decor" && icon.icon.key === key));
-  return {
+  const front = new Map<string, number>();
+  for (const { iconId, decor } of raw.faces.front.icons) {
+    if (!decor) front.set(iconId, (front.get(iconId) ?? 0) + 1);
+  }
+  const approvedOccurrences = new Map<string, number>();
+  const matches = (part: IconSegment | undefined, key: string) => {
+    if (!part || !front.has(part.icon.iconId)) return false;
+    const { iconId, naming } = part.icon;
+    if (naming !== "unverified") return naming !== "decor" && part.icon.key === key;
+    approvedOccurrences.set(iconId, (approvedOccurrences.get(iconId) ?? 0) + 1);
+    return true;
+  };
+  const result = {
     ...card,
     skills: card.skills.map((skill) => {
       const entry = entries.find(({ slot }) => slot === skill.slot);
@@ -64,6 +90,9 @@ export function attachCoreMonsterAttacks(
       const headerText = compact(
         header.map((part) => (part.type === "text" ? part.text : "")).join(""),
       );
+      const headerStart = compact(`${entry.slot} ${entry.skill}`);
+      const targetAndRange = compact(`${attack.target}${attack.range}`);
+      const rangeAndTarget = compact(`${attack.range}${attack.target}`);
       const [crit, acc, rangeNumber] = skill.unlabeled_numbers;
       const [critLabel, accLabel] = skill.printed_labels;
       const [criticalDamage, normalDamage] = numbers.filter(isIcon);
@@ -78,7 +107,8 @@ export function attachCoreMonsterAttacks(
         expectedEffects.some(
           (expected, index) => !matchesEffectLine(effectLines[index]!, expected, matches),
         ) ||
-        headerText !== compact(`${entry.slot} ${entry.skill} ${attack.target} ${attack.range}`) ||
+        (headerText !== headerStart + targetAndRange &&
+          headerText !== headerStart + rangeAndTarget) ||
         !matches(badge, "skill_number") ||
         !matches(range, "range") ||
         targets.length !== attack.targets ||
@@ -106,8 +136,9 @@ export function attachCoreMonsterAttacks(
       )
         return fail(entry.slot);
       // 保留旧版目录中独立的压力／条件伤害字段，供旧存档严格比较。
-      const stress = plan?.effects.find((effect) => effect.type === "stress");
-      const bonus = plan?.effects.find((effect) => effect.type === "damageBonus");
+      const legacyEffects = entry.legacyEffectProjection ? plan?.effects : undefined;
+      const stress = legacyEffects?.find((effect) => effect.type === "stress");
+      const bonus = legacyEffects?.find((effect) => effect.type === "damageBonus");
       return {
         ...skill,
         rules: {
@@ -132,4 +163,17 @@ export function attachCoreMonsterAttacks(
       };
     }),
   };
+  const reasons = new Set(card.verification.reasons);
+  // 同一图样若还出现在未核准位置，该位置仍需复核。
+  for (const [iconId, count] of approvedOccurrences) {
+    if (
+      front.get(iconId) === count &&
+      !card.back_icons.some((icon) => icon.iconId === iconId) &&
+      !card.copy_variants.some(({ icon }) => icon.iconId === iconId)
+    )
+      reasons.delete(`icon:${iconId}`);
+  }
+  return reasons.size === card.verification.reasons.length
+    ? result
+    : { ...result, verification: finishVerification(reasons) };
 }

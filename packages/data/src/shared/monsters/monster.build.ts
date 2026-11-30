@@ -175,9 +175,13 @@ export function buildMonsterLarge(
   sourceRoot: "extract/corebox" | "extract/extension/weald" = "extract/corebox",
 ): NormalizedMonsterLargeFile {
   const rawCards = rawIndex(raw);
-  const cards = parsed.cards.map((card) =>
-    buildMonsterCard(card, requireRaw(rawCards, card.id), lookup),
-  );
+  const cards = parsed.cards.map((card) => {
+    const printed = requireRaw(rawCards, card.id);
+    const normalized = buildMonsterCard(card, printed, lookup);
+    return sourceRoot === "extract/corebox"
+      ? attachCoreMonsterAttacks(normalized, printed)
+      : normalized;
+  });
   return normalizedMonsterLargeFileSchema.parse({
     schema: "ddbg-normalized-v0",
     dictionary_version: "1.8",

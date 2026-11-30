@@ -373,6 +373,14 @@ it("Tempting Goblet 核对未登记图样与压力数值", () => {
     }
   }
   expect(attachCoreMonsterAttacks(card, raw)).toEqual(card);
+  const pending = {
+    ...card,
+    verification: { unverified: true, reasons: [`icon:${replacement.iconId}`] },
+  };
+  expect(attachCoreMonsterAttacks(pending, raw)).toEqual(card);
+  // 同一图样在背面出现时，正面技能核准不替背面消除待审状态。
+  pending.back_icons = [...pending.back_icons, replacement];
+  expect(attachCoreMonsterAttacks(pending, raw).verification).toEqual(pending.verification);
   const value = skill.effect_lines[0]!.at(-1)!;
   if (value.type !== "text") throw new Error("缺少压力数值");
   value.text = "+2";

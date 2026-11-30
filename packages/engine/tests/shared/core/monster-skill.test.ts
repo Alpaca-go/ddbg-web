@@ -13,6 +13,12 @@ const cards = JSON.parse(
     "utf8",
   ),
 ) as { cards: MonsterCardView[] };
+const largeCards = JSON.parse(
+  readFileSync(
+    new URL("../../../../data/normalized/corebox/monster_large.json", import.meta.url),
+    "utf8",
+  ),
+) as { cards: MonsterCardView[] };
 function card(page = "p001"): MonsterCardView {
   const found = cards.cards.find((entry) => entry.id === `monster_medium:${page}`);
   if (!found) throw new Error(`缺少怪物 ${page}`);
@@ -351,19 +357,18 @@ describe("已选怪物攻击的纯结算（R19–21）", () => {
   });
 });
 
-it.each([
-  ["p001", 1, 1],
-  ["p004", 2, 0],
-  ["p010", 1, 0],
-  ["p001", 2, 1],
-  ["p004", 1, 2],
-  ["p007", 1, 2],
-  ["p007", 2, 0],
-  ["p010", 2, 0],
-  ["p010", 3, 1],
-] as const)("%s 技能 %i 的核准规则与旧路径在十个骰面上一致", (page, slot, areaDistance) => {
-  const base = card(page);
-  const skill = base.skills.find((entry) => entry.slot === slot)!;
+const approvedAttacks = [...cards.cards, ...largeCards.cards].flatMap((base) =>
+  (base.skills ?? []).flatMap((skill) =>
+    skill.rules?.coreAttack ? [[skill.name, base, skill, skill.rules.coreAttack] as const] : [],
+  ),
+);
+
+it("遗迹与通用 I 级 33 招都有核准攻击规则", () => {
+  expect(approvedAttacks).toHaveLength(33);
+});
+
+it.each(approvedAttacks)("%s 的核准规则与旧路径在十个骰面上一致", (_, base, skill, attack) => {
+  const { slot } = skill;
   const { coreAttack: _current, ...legacyRules } = skill.rules!;
   void _current;
   const legacy = { ...skill, rules: legacyRules };
@@ -381,11 +386,16 @@ it.each([
     ],
   };
   const previous = { ...base, skills: [legacy] };
-  expect(skill.rules?.coreAttack).toBeDefined();
+  const context = {
+    ...combat,
+    areaDistance: attack.range,
+    targetsInArea: attack.targets,
+    target: { ...combat.target, markStacks: 1 },
+  };
   for (let roll = 1; roll <= 10; roll++) {
-    expect(resolveMonsterSkill(published, slot, { ...combat, areaDistance }, roll)).toEqual(
-      resolveMonsterSkill(previous, slot, { ...combat, areaDistance }, roll),
-    );
+    const actual = resolveMonsterSkill(published, slot, context, roll);
+    expect(actual.status).toBe("resolved");
+    expect(actual).toEqual(resolveMonsterSkill(previous, slot, context, roll));
   }
   const changed = {
     ...published,
@@ -394,12 +404,12 @@ it.each([
         ...published.skills[0]!,
         rules: {
           ...skill.rules,
-          coreAttack: { ...skill.rules!.coreAttack!, range: 3 },
+          coreAttack: { ...attack, range: attack.range + 1 },
         },
       },
     ],
   };
-  expect(resolveMonsterSkill(changed, slot, { ...combat, areaDistance }, 4)).toMatchObject({
+  expect(resolveMonsterSkill(changed, slot, context, 4)).toMatchObject({
     status: "refused",
   });
 });

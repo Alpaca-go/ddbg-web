@@ -793,9 +793,15 @@ it.each([
   120000,
 );
 
-it.each([false, true])(
-  "核心怪物旧档严格回放（已有首批规则=%s）",
-  (firstBatch) => {
+it.each([0, 3, 9])(
+  "核心怪物旧档严格回放（已有核准攻击数=%i）",
+  (approvedCount) => {
+    const firstCards = new Set([
+      "monster_medium:p001",
+      "monster_medium:p004",
+      "monster_medium:p010",
+    ]);
+    const previousCards = new Set([...firstCards, "monster_medium:p007"]);
     const previousSources = {
       ...coreQuestSources,
       catalog: {
@@ -803,7 +809,12 @@ it.each([false, true])(
         monsters: coreQuestSources.catalog.monsters.map((card) => ({
           ...card,
           skills: card.skills.map((skill) => {
-            if (!skill.rules?.coreAttack || (firstBatch && !skill.rules.effects)) return skill;
+            if (
+              !skill.rules?.coreAttack ||
+              (approvedCount === 3 && firstCards.has(card.id) && !skill.rules.effects) ||
+              (approvedCount === 9 && previousCards.has(card.id))
+            )
+              return skill;
             const { rules, ...legacy } = skill;
             const { coreAttack: _attack, ...previousRules } = rules;
             void _attack;
@@ -856,6 +867,12 @@ it.each([false, true])(
     ).dungeon!.battleCatalog!.monsters.find((c) => c.id === "monster_medium:p007")!;
     Object.assign(arbalist.skills[0]!.rules!.damage!, { amount: 2 });
     expect(() => roundTrip(arbalistSave)).toThrow(/快照与回放不一致/);
+    const bloodletterSave = structuredClone(legacy);
+    const bloodletter = (
+      bloodletterSave.snapshot as unknown as GameState
+    ).dungeon!.battleCatalog!.monsters.find((card) => card.id === "monster_large:p002")!;
+    bloodletter.skills[0]!.rules!.effects!.signatures[0] = "changed";
+    expect(() => roundTrip(bloodletterSave)).toThrow(/快照与回放不一致/);
   },
   120000,
 );
