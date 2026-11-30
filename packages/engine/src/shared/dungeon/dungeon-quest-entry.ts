@@ -45,6 +45,11 @@ export type CoveQuestSources = {
   readonly bossRoomSources: readonly import("../../../../data/src/cove/rooms/room").CoveBossRoomCard[];
   /** 印刷板块目录；仅登记身份，未接线几何或部署。 */
   readonly roomTileCatalog?: import("../../../../data/src/cove/tiles/room-tile").CoveRoomTileCatalogEntry[];
+  readonly monsters: {
+    readonly medium: readonly import("../../../../data/src/shared/schema").NormalizedMonsterMediumCard[];
+    readonly large: readonly import("../../../../data/src/shared/schema").NormalizedMonsterLargeCard[];
+    readonly excludedSources: readonly import("../../../../data/src/cove/monsters/excluded-monsters").CoveMonsterCatalogExclusion[];
+  };
 };
 
 export type CoreQuestSources = {
