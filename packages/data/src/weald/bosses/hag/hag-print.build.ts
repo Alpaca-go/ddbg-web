@@ -84,7 +84,9 @@ export function verifyWealdHagPrint(
           cardId: face.rawId,
           slot: skill.slot,
           name: skill.name,
-          target: { closest: "Closest", crowded: "Crowded", furthest: "Furthest" }[skill.target],
+          target: ({ closest: "Closest", crowded: "Crowded", furthest: "Furthest" } as const)[
+            skill.target
+          ],
           range: skill.range,
           targets: skill.maxTargets,
           acc: skill.accuracy,
