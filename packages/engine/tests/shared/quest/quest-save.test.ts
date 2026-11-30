@@ -792,3 +792,43 @@ it.each([
   },
   120000,
 );
+
+it("核心怪物纯伤害迁移前的日志严格回放，只补缺失的可信攻击词条", () => {
+  const previousSources = {
+    ...coreQuestSources,
+    catalog: {
+      ...coreQuestSources.catalog,
+      monsters: coreQuestSources.catalog.monsters.map((card) => ({
+        ...card,
+        skills: card.skills.map((skill) => {
+          if (!skill.rules?.coreAttack) return skill;
+          const { rules: _attack, ...legacy } = skill;
+          void _attack;
+          return legacy;
+        }),
+      })),
+    },
+  };
+  const command = { type: "rollDungeonProvisions" } as const;
+  const previous = createCoreDungeonQuest(
+    start.seed,
+    start.questId,
+    start.mode,
+    start.party,
+    previousSources,
+  );
+  const legacy = createQuestSave(
+    start,
+    [command],
+    applyCommand(previous, command).state,
+    previousSources,
+  );
+  const current = applyCommand(initial(), command).state;
+  expect(roundTrip(legacy).game).toEqual(current);
+  const forged = structuredClone(legacy);
+  const soldier = (forged.snapshot as unknown as GameState).dungeon!.battleCatalog!.monsters.find(
+    (c) => c.id === "monster_medium:p001",
+  )!;
+  Object.assign(soldier.skills[0]!, { target: "Closest" });
+  expect(() => roundTrip(forged)).toThrow(/快照与回放不一致/);
+});

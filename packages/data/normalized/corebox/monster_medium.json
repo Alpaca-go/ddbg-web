@@ -648,7 +648,18 @@
         "text": " 5"
        }
       ]
-     ]
+     ],
+     "rules": {
+      "coreAttack": {
+       "target": "Most Wounded",
+       "range": 1,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 9,
+       "acc": 9,
+       "damage": 5
+      }
+     }
     },
     {
      "slot": 2,
@@ -1990,7 +2001,18 @@
         "text": " 3"
        }
       ]
-     ]
+     ],
+     "rules": {
+      "coreAttack": {
+       "target": "Closest",
+       "range": 0,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 5,
+       "acc": 7,
+       "damage": 3
+      }
+     }
     }
    ],
    "footer_lines": [
@@ -4236,7 +4258,18 @@
         "text": " 4"
        }
       ]
-     ]
+     ],
+     "rules": {
+      "coreAttack": {
+       "target": "Closest",
+       "range": 0,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 6,
+       "acc": 8,
+       "damage": 4
+      }
+     }
     },
     {
      "slot": 2,

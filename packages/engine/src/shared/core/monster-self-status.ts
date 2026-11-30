@@ -1,4 +1,4 @@
-import { readMonsterAttackView } from "./monster-skill";
+import { monsterSkillTarget, readMonsterAttackView } from "./monster-skill";
 import type { MonsterCardView } from "./monster-skill";
 import { readVerifiedStatusEffects } from "./skill-status";
 import { readSelfHeal } from "../../core/heroes/hero-skill";
@@ -24,7 +24,7 @@ export function readMonsterSelfStatuses(
   const skill = matches[0];
   const refuse = (reason: string) => ({ status: "refused" as const, reason });
   if (matches.length !== 1 || !skill) return refuse("怪物技能编号不唯一");
-  if (skill.target !== "Self") return { status: "notSelf" };
+  if (monsterSkillTarget(skill) !== "Self") return { status: "notSelf" };
   const plan = skill.rules?.effects;
   if (
     card.verification.unverified ||

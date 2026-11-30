@@ -258,11 +258,13 @@ describe("已选怪物攻击的纯结算（R19–21）", () => {
 
   it("效果框中的目标图标不会混入攻击阵营与目标数", () => {
     const modified = structuredClone(card());
+    const { rules: _current, ...legacy } = modified.skills[0]!;
+    void _current;
     const effect = [
       { type: "icon" as const, icon: { key: "target_monster", naming: "confirmed" } },
     ];
     const skill = {
-      ...modified.skills[0]!,
+      ...legacy,
       effect_lines: [effect],
       lines: [...modified.skills[0]!.lines, effect],
     };
@@ -283,7 +285,10 @@ describe("已选怪物攻击的纯结算（R19–21）", () => {
   });
 
   it("未核实卡、空 / 重复技能、null 数字与未命名伤害均拒绝（R-048）", () => {
-    const base = card();
+    const current = card();
+    const { rules: _current, ...legacy } = current.skills[0]!;
+    void _current;
+    const base = { ...current, skills: [legacy, ...current.skills.slice(1)] };
     for (const modified of [
       { ...base, verification: { unverified: true } },
       { ...base, life: 0 },
@@ -324,5 +329,50 @@ describe("已选怪物攻击的纯结算（R19–21）", () => {
       expect(use(patch as unknown as Partial<MonsterCombatState>, 4)).toMatchObject({
         status: "refused",
       });
+  });
+});
+
+it.each([
+  ["p001", 1, 1],
+  ["p004", 2, 0],
+  ["p010", 1, 0],
+] as const)("%s 的已核准纯伤害技能与旧路径在十个骰面上一致", (page, slot, areaDistance) => {
+  const base = card(page);
+  const skill = base.skills.find((entry) => entry.slot === slot)!;
+  const { rules: _current, ...legacy } = skill;
+  void _current;
+  const published = {
+    ...base,
+    skills: [
+      {
+        ...skill,
+        target: null,
+        lines: [],
+        effect_lines: [],
+        printed_labels: [],
+        unlabeled_numbers: [],
+      },
+    ],
+  };
+  const previous = { ...base, skills: [legacy] };
+  expect(skill.rules?.coreAttack).toBeDefined();
+  for (let roll = 1; roll <= 10; roll++) {
+    expect(resolveMonsterSkill(published, slot, { ...combat, areaDistance }, roll)).toEqual(
+      resolveMonsterSkill(previous, slot, { ...combat, areaDistance }, roll),
+    );
+  }
+  const changed = {
+    ...published,
+    skills: [
+      {
+        ...published.skills[0]!,
+        rules: {
+          coreAttack: { ...skill.rules!.coreAttack!, range: 3 },
+        },
+      },
+    ],
+  };
+  expect(resolveMonsterSkill(changed, slot, { ...combat, areaDistance }, 4)).toMatchObject({
+    status: "refused",
   });
 });

@@ -41,6 +41,7 @@ import {
 import { templarsProductionCombatActive } from "../../core/bosses/templars/templars-i-deploy";
 import {
   needsMonsterSkillShuffleChoice,
+  monsterSkillTarget,
   resolveMonsterSkill,
   resolveMonsterSkillEffects,
   readMonsterAttackView,
@@ -252,7 +253,7 @@ export function playMonsterSkill(
       return rejectBattleCommand(state, "R-254：Into the Pot 缺少核准 Full 运行卡面");
   }
   const skillEntry = card.skills.find((entry) => entry.slot === command.skillSlot);
-  if (skillEntry?.target === "Self") {
+  if (monsterSkillTarget(skillEntry) === "Self") {
     if (command.targetId !== command.actorId)
       return rejectBattleCommand(state, "Self 怪物技能只能以使用者自身为目标（R-048）");
     return playMonsterSelfSkill(state, command, actor, card, attack.view, resume);

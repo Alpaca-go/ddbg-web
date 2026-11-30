@@ -1,3 +1,5 @@
+import { CORE_MONSTER_ATTACKS } from "../../../../data/src/core/monsters/core-monster-attacks";
+
 const legacyRulePaths: Readonly<Record<string, readonly string[]>> = {
   actor_damage_bonus: ["actorDamage"],
   allies_stress: ["alliesStress"],
@@ -49,6 +51,22 @@ export function upgradeLegacyCatalogRules(
     if (!before || !after || before.id !== after.id || before.name !== after.name) return old;
     const supplied = record(before.rules);
     if (!legacyIds) {
+      const attack = CORE_MONSTER_ATTACKS.find(
+        ({ id, name }) => id === before.id && name === before.name,
+      );
+      if (attack && Array.isArray(before.skills) && Array.isArray(after.skills)) {
+        const newSkill = after.skills.find((row: unknown) => record(row)?.slot === attack.slot);
+        const newAttack = record(record(newSkill)?.rules)?.coreAttack;
+        if (equal(newAttack, attack.attack)) {
+          const { rules: _rule, ...legacySkill } = record(newSkill)!;
+          void _rule;
+          return {
+            ...before,
+            skills: before.skills.map((row: unknown) => (equal(row, legacySkill) ? newSkill : row)),
+          };
+        }
+        return old;
+      }
       const verified = record(after.rules);
       // 第 5 组首版的 Absolution 缺少形态字段。只升级其余规则完全匹配的目录记录。
       const suppliedHeal = record(supplied?.healSupport);

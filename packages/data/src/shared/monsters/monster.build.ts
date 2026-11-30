@@ -1,3 +1,4 @@
+import { attachCoreMonsterAttacks } from "../../core/monsters/core-monster-attacks.build";
 import { verifyPyrePrint } from "../../core/bosses/fanatic/pyre.build";
 import { attachVerifiedCollectedLife } from "../../core/bosses/verified-collected-life.build";
 import type {
@@ -138,7 +139,10 @@ export function buildMonsterMedium(
         verification: finishVerification(reasons),
       };
     }
-    return buildMonsterCard(card, printed, lookup);
+    const normalized = buildMonsterCard(card, printed, lookup);
+    return sourceRoot === "extract/corebox"
+      ? attachCoreMonsterAttacks(normalized, printed)
+      : normalized;
   });
   return normalizedMonsterMediumFileSchema.parse({
     schema: "ddbg-normalized-v0",

@@ -16,7 +16,7 @@ import {
   removeCasualties,
 } from "../dungeon/encounter";
 import { readPrintedRange, readPrintedTargets } from "../../core/heroes/hero-skill";
-import { readMonsterAttackView } from "../core/monster-skill";
+import { monsterSkillTarget, readMonsterAttackView } from "../core/monster-skill";
 import type { SkillPrefix } from "./battle-own-effects";
 
 const LEGACY_REFUSAL = "怪物已定目标死亡续接尚未接通";
@@ -111,7 +111,7 @@ function skipMonsterAttackAfterDeadTarget(
         skillSlot: action.skillSlot,
         selectionRoll: action.selectionRoll,
         skillId: `${card.id}:skill${action.skillSlot}`,
-        targetPriority: skill.target ?? "",
+        targetPriority: monsterSkillTarget(skill) ?? "",
         message: "原攻击目标死亡且无合法重选目标，跳过剩余怪物回合（R26）",
       },
       ...finished.events,

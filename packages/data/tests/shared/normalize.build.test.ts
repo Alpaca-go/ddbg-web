@@ -1,3 +1,7 @@
+import { attachCoreMonsterAttacks } from "../../src/core/monsters/core-monster-attacks.build";
+import { createIconLookup } from "../../src/shared/icons";
+import { loadIconDictionary } from "../../src/shared/dictionary/load";
+import { readDataJson } from "../../src/shared/write-files";
 import { printIcon } from "../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -319,4 +323,28 @@ describe("规范化核心盒", () => {
     expect(byPage.get(12)).toBe("trinket:p012");
     expect(byPage.get(14)).toBe("trinket:p014");
   });
+});
+
+it("Graveyard Slash 按技能位置接受未登记射程图样，拒绝可读伤害漂移", () => {
+  const card = structuredClone(loadNormalizedCorebox().monster_medium.cards[0]!);
+  if (!("skills" in card)) throw new Error("缺少 Bone Soldier");
+  const raw = rawFileSchema
+    .parse(readDataJson("extract/corebox/raw/monster_medium.json"))
+    .cards.find((item) => item.id === card.id)!;
+  const skill = card.skills[0]!;
+  const range = skill.unlabeled_numbers[2]?.anchor;
+  if (range?.type !== "beside_icon" || !range.left_icon) throw new Error("缺少射程位置");
+  const original = range.left_icon.iconId;
+  const replacement = createIconLookup(loadIconDictionary()).resolve("e".repeat(10));
+  expect(replacement.naming).toBe("unverified");
+  range.left_icon = replacement;
+  for (const segment of skill.lines[0]!) {
+    if (segment.type === "icon" && segment.icon.iconId === original) segment.icon = replacement;
+  }
+  for (const placement of raw.faces.front.icons) {
+    if (placement.iconId === original) placement.iconId = replacement.iconId;
+  }
+  expect(attachCoreMonsterAttacks(card, raw)).toEqual(card);
+  skill.unlabeled_numbers[1]!.numeric = 6;
+  expect(() => attachCoreMonsterAttacks(card, raw)).toThrow("核心普通怪物技能卡面漂移");
 });

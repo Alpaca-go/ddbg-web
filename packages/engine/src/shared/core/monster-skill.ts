@@ -1,3 +1,8 @@
+import {
+  CORE_MONSTER_ATTACKS,
+  coreMonsterAttackSchema,
+} from "../../../../data/src/core/monsters/core-monster-attacks";
+import type { CoreMonsterAttack } from "../../../../data/src/core/monsters/core-monster-attacks";
 import { BURN_THE_HERETIC, isPyreCard } from "../../../../data/src/core/bosses/fanatic/pyre";
 import { WEALD_MONSTER_ATTACK_RULES } from "../../../../data/src/weald/monsters/monster-rulings";
 import {
@@ -57,6 +62,7 @@ export type MonsterSkillView = Pick<
   readonly rules?: SkillRules & {
     readonly effects?: MonsterEffectPlan;
     readonly wealdAttack?: WealdMonsterAttack;
+    readonly coreAttack?: CoreMonsterAttack;
   };
   /** R-254／R-255 专属入锅效果；未印刷伤害不得补成普通攻击数字。 */
   readonly hagIntoPot?: true;
@@ -67,6 +73,10 @@ export type MonsterSkillView = Pick<
   readonly target?: string | null;
   readonly lines: readonly (readonly SkillSegment[])[];
 };
+
+export function monsterSkillTarget(skill: MonsterSkillView | undefined): string | null {
+  return skill?.rules?.coreAttack?.target ?? skill?.target ?? null;
+}
 
 export type MonsterCardView = {
   readonly type_position_tags?: readonly string[];
@@ -131,6 +141,7 @@ export type MonsterSkillResolution = {
 export function needsMonsterSkillShuffleChoice(monster: MonsterCardView, slot: number): boolean {
   const skill = monster.skills.find((entry) => entry.slot === slot);
   if (isPyreCard(monster.id)) return false;
+  if (skill?.rules?.coreAttack !== undefined) return false;
   const wealdAttack = skill?.rules?.wealdAttack;
   if (wealdAttack) {
     const attack = readWealdMonsterAttack(monster, skill!);
@@ -219,6 +230,55 @@ export function readMonsterAttackView(
     WEALD_MONSTER_ATTACK_RULES.some(({ cardId }) => cardId === monster.id)
   )
     return readWealdMonsterAttack(monster, skill);
+  if (skill.rules?.coreAttack !== undefined) {
+    const checked = coreMonsterAttackSchema.safeParse(skill.rules.coreAttack);
+    const approved = CORE_MONSTER_ATTACKS.find(
+      ({ id, slot }) => id === monster.id && slot === skillSlot,
+    );
+    if (
+      !checked.success ||
+      monster.verification.unverified ||
+      !approved ||
+      skill.name !== approved.skill ||
+      JSON.stringify(checked.data) !== JSON.stringify(approved.attack)
+    )
+      return { status: "refused", reason: "核心怪物缺少核准攻击参数（R-048）" };
+    const { crit, criticalDamage, acc, damage, range, targets } = checked.data;
+    const icon = (key: string): SkillSegment => ({
+      type: "icon",
+      icon: { key, naming: "confirmed" },
+    });
+    return {
+      status: "ready",
+      view: {
+        id: monster.id + ":skill" + skillSlot,
+        hero: null,
+        verification: monster.verification,
+        printed_labels: [
+          { label: "Crit", value: crit },
+          { label: "Acc", value: acc },
+        ],
+        unlabeled_numbers: [
+          { numeric: criticalDamage, anchor: { type: "printed_label", label: "Crit" } },
+          { numeric: damage, anchor: { type: "printed_label", label: "Acc" } },
+          {
+            numeric: range,
+            anchor: {
+              type: "beside_icon",
+              left_icon: { key: "range", naming: "confirmed" },
+              inside_icon: null,
+            },
+          },
+        ],
+        stats_line: [
+          icon("damage"),
+          icon("range"),
+          ...Array.from({ length: targets }, () => icon("target_hero")),
+        ],
+        effect_lines: [],
+      },
+    };
+  }
   const excluded = new Set<number>();
   for (const effectLine of skill.effect_lines) {
     const key = lineKey(effectLine);

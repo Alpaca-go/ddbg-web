@@ -244,9 +244,12 @@ const ready = (...args: Parameters<typeof start>) => applyCommand(start(...args)
 const position = (state: GameState) =>
   state.battle!.entities.find((entity) => entity.id === "m")!.areaId;
 // 合成图 / 状态和改动的 Speed / 射程 / 骰表仅作算法夹具，不回填真实数据。
+const syntheticSkills = soldier.skills.map(({ rules, ...skill }) =>
+  rules?.coreAttack ? skill : { ...skill, rules },
+);
 const ranged = (numeric: number | null): MonsterCardView => ({
   ...soldier,
-  skills: soldier.skills.map((skill) => ({
+  skills: syntheticSkills.map((skill) => ({
     ...skill,
     unlabeled_numbers: skill.unlabeled_numbers.map((item) =>
       item.anchor.type === "beside_icon" && item.anchor.left_icon?.key === "range"
@@ -439,7 +442,7 @@ describe("普通怪单目标 Speed 定位（R18、R24–25；R-021/023/024/048/0
       { type: "icon" as const, icon: { key: "shuffle", naming: "confirmed" as const } },
       { type: "text" as const, text: "Push 1 or Pull 1" },
     ];
-    const skill = soldier.skills[0]!;
+    const skill = syntheticSkills[0]!;
     const card = {
       ...soldier,
       skills: soldier.skills.map((entry) =>
@@ -476,7 +479,7 @@ describe("普通怪单目标 Speed 定位（R18、R24–25；R-021/023/024/048/0
     delete noSpeed.speed;
     const multi: MonsterCardView = {
       ...soldier,
-      skills: soldier.skills.map((skill) => ({
+      skills: syntheticSkills.map((skill) => ({
         ...skill,
         lines: skill.lines.map((line, index) =>
           index === 0
@@ -726,7 +729,7 @@ describe("普通怪单目标 Speed 定位（R18、R24–25；R-021/023/024/048/0
   it.each(["Closest", "Furthest"])(
     "R-023 补充：%s 忽略不连通英雄，有限距离同距按姿态",
     (target) => {
-      const card = { ...soldier, skills: soldier.skills.map((skill) => ({ ...skill, target })) };
+      const card = { ...soldier, skills: syntheticSkills.map((skill) => ({ ...skill, target })) };
       const initial = start(card, roomTileBattleAreas(tile), "E", "F", {
         h0: { guard: false },
         h1: { areaId: "A" },
@@ -749,7 +752,7 @@ describe("普通怪单目标 Speed 定位（R18、R24–25；R-021/023/024/048/0
       const card = {
         ...soldier,
         stanceGroups: [{ stances, rollTable: [{ min: 1, max: 10, skill: 1 }] }],
-        skills: soldier.skills.map((skill) => ({ ...skill, target })),
+        skills: syntheticSkills.map((skill) => ({ ...skill, target })),
       };
       const initial = start(card, roomTileBattleAreas(tile), "F", "A", {
         h0: { guard: false },

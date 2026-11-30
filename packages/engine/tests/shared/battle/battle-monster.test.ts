@@ -182,7 +182,8 @@ function directionCard(): MonsterCardView {
     { type: "icon", icon: { key: "shuffle", naming: "confirmed" } },
     { type: "text", text: "Push 1 or Pull 1" },
   ];
-  const skill = soldier.skills[0]!;
+  const { rules: _rules, ...skill } = soldier.skills[0]!;
+  void _rules;
   return {
     ...soldier,
     skills: [{ ...skill, effect_lines: [effect], lines: [...skill.lines, effect] }],
@@ -693,6 +694,31 @@ function eligible(card = soldier, roll = false): MonsterCardView {
 const prepare = { type: "prepareMonsterAction", actorId: "monster" } as const;
 
 describe("怪物选招与目标命令接线（R-015、R-024）", () => {
+  it("Graveyard Slash 的公共命令从核准规则选目标和结算，不读取印刷栏", () => {
+    const raw = eligible();
+    const current = {
+      ...raw,
+      skills: [
+        {
+          ...raw.skills[0]!,
+          target: null,
+          lines: [],
+          printed_labels: [],
+          unlabeled_numbers: [],
+          effect_lines: directionCard().skills[0]!.effect_lines,
+        },
+      ],
+    };
+    const chosen = applyCommand(monsterTurn(setup(current)), prepare);
+    expect(chosen.state.battle!.monsterAction).toMatchObject({ skillSlot: 1, targetId: "h0" });
+    expect(chosen.events[0]).toMatchObject({ targetPriority: "Most Wounded" });
+    const fired = applyCommand(chosen.state, play());
+    const control = applyCommand(applyCommand(monsterTurn(setup(raw)), prepare).state, play());
+    expect(fired.pendingChoice).toBeUndefined();
+    expect(fired.events).toEqual(control.events);
+    expect(fired.state.battle!.entities).toEqual(control.state.battle!.entities);
+  });
+
   it("真实 Courtier 压力 +1 达到 10，公共命令只触发一次意志检定并结束回合", () => {
     let seed = 0;
     while (nextBattleRoll(seed, 0) !== 4) seed++;
@@ -868,7 +894,11 @@ describe("怪物选招与目标命令接线（R-015、R-024）", () => {
     const card = eligible(soldier, true);
     const unsupported = {
       ...card,
-      skills: card.skills.map((skill) => ({ ...skill, target: "Unknown priority" })),
+      skills: card.skills.map(({ rules, ...skill }) => ({
+        ...skill,
+        ...(rules?.coreAttack ? {} : { rules }),
+        target: "Unknown priority",
+      })),
     };
     for (const initial of [
       setup(card),

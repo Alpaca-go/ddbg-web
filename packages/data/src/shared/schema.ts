@@ -1,3 +1,4 @@
+import { coreMonsterAttackSchema } from "../core/monsters/core-monster-attacks";
 import { z } from "zod";
 import { HERO_SKILL_BASE, heroSkillId, isHeroName } from "../core/heroes/hero-registry";
 import { heroSkillSourcesSchema } from "../core/heroes/hero-sources";
@@ -360,6 +361,7 @@ export const monsterSkillRulesSchema = z.strictObject({
   range: rangeRuleSchema.optional(),
   effects: monsterEffectPlanSchema.optional(),
   wealdAttack: wealdMonsterAttackSchema.optional(),
+  coreAttack: coreMonsterAttackSchema.optional(),
 });
 
 /** 怪物卡级规则（技能级规则在各 skill.rules）。 */
