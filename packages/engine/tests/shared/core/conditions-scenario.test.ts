@@ -809,9 +809,12 @@ it("怪物多目标位移：Balanced 只属于持有者，续接另一目标后�
         monsters: [
           {
             ...card,
-            skills: card.skills.map((s) =>
-              s.slot === 2 ? { ...s, lines: [...s.lines, effect], effect_lines: [effect] } : s,
-            ),
+            skills: card.skills.map((s) => {
+              if (s.slot !== 2) return s;
+              const { rules: _rules, ...skill } = s;
+              void _rules;
+              return { ...skill, lines: [...skill.lines, effect], effect_lines: [effect] };
+            }),
           },
         ],
       },

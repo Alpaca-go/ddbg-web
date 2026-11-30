@@ -202,9 +202,12 @@ describe("已选怪物行动命令（R19–24、R-017、R-020、R-030、R-031）
     ];
     return {
       ...spearman,
-      skills: spearman.skills.map((s) =>
-        s.slot !== 2 ? s : { ...s, lines: [...s.lines, effect], effect_lines: [effect] },
-      ),
+      skills: spearman.skills.map((s) => {
+        if (s.slot !== 2) return s;
+        const { rules: _rules, ...skill } = s;
+        void _rules;
+        return { ...skill, lines: [...skill.lines, effect], effect_lines: [effect] };
+      }),
     };
   }
   it("R20：多目标暴击压力先于目标Shuffle，新落点英雄不追加压力", () => {
