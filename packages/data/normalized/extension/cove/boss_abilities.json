@@ -12,7 +12,8 @@
       "sourcePage": 1,
       "boss": true,
       "poolEligible": false,
-      "combatReady": false,
+      "combatReady": true,
+      "textOnly": false,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [
@@ -45,7 +46,8 @@
       "sourcePage": 2,
       "boss": true,
       "poolEligible": false,
-      "combatReady": false,
+      "combatReady": true,
+      "textOnly": false,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [
@@ -79,7 +81,8 @@
       "sourcePage": 3,
       "boss": true,
       "poolEligible": false,
-      "combatReady": false,
+      "combatReady": true,
+      "textOnly": false,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [
@@ -112,7 +115,8 @@
       "sourcePage": 4,
       "boss": true,
       "poolEligible": false,
-      "combatReady": false,
+      "combatReady": true,
+      "textOnly": false,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [
@@ -149,7 +153,8 @@
       "sourcePage": 5,
       "boss": true,
       "poolEligible": false,
-      "combatReady": false,
+      "combatReady": true,
+      "textOnly": false,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [
@@ -182,7 +187,8 @@
       "sourcePage": 6,
       "boss": true,
       "poolEligible": false,
-      "combatReady": false,
+      "combatReady": true,
+      "textOnly": false,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [
@@ -215,6 +221,7 @@
       "boss": true,
       "poolEligible": false,
       "combatReady": false,
+      "textOnly": true,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [
@@ -245,6 +252,7 @@
       "boss": true,
       "poolEligible": false,
       "combatReady": false,
+      "textOnly": true,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [
@@ -278,6 +286,7 @@
       "boss": true,
       "poolEligible": false,
       "combatReady": false,
+      "textOnly": true,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [
@@ -309,6 +318,7 @@
       "boss": true,
       "poolEligible": false,
       "combatReady": false,
+      "textOnly": true,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [
@@ -349,6 +359,7 @@
       "boss": true,
       "poolEligible": false,
       "combatReady": false,
+      "textOnly": true,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [
@@ -391,6 +402,7 @@
       "boss": true,
       "poolEligible": false,
       "combatReady": false,
+      "textOnly": true,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [
@@ -431,6 +443,7 @@
       "boss": true,
       "poolEligible": false,
       "combatReady": false,
+      "textOnly": true,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [
@@ -462,6 +475,7 @@
       "boss": true,
       "poolEligible": false,
       "combatReady": false,
+      "textOnly": true,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [
@@ -493,6 +507,7 @@
       "boss": true,
       "poolEligible": false,
       "combatReady": false,
+      "textOnly": true,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [
@@ -525,6 +540,7 @@
       "boss": true,
       "poolEligible": false,
       "combatReady": false,
+      "textOnly": true,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [
@@ -556,6 +572,7 @@
       "boss": true,
       "poolEligible": false,
       "combatReady": false,
+      "textOnly": true,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [
@@ -589,6 +606,7 @@
       "boss": true,
       "poolEligible": false,
       "combatReady": false,
+      "textOnly": true,
       "front": {
         "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
         "textLines": [

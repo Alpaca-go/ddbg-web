@@ -2,11 +2,13 @@ import type { RawFile } from "../../shared/extract/raw";
 import {
   COVE_BOSS_LARGE_FRONT,
   COVE_BOSS_MEDIUM_FRONT,
+  COVE_SHAMBLER_COMBAT_CARD_IDS,
   coveBossCombatCardManifest,
   coveBossCombatCardsSchema,
 } from "./cove-boss-combat-cards";
 
-const PENDING = "Q-186：Cove Boss 战斗／召唤卡未核准，不得进入 I 级普通怪物牌堆";
+const PENDING_CATALOG = "Q-186：Cove Boss 战斗／召唤卡未核准，不得进入 I 级普通怪物牌堆";
+const PENDING_SHAMBLER = "Q-186：Stentorious Lament／Clapperclaw 等技能效果语义 pendingReview";
 
 function printedName(lines: readonly string[]) {
   const raw = lines[0] ?? "";
@@ -61,8 +63,11 @@ export function buildCoveBossCombatCards(mediumRaw: RawFile, largeRaw: RawFile) 
         printedLines: frontLines,
         boss: true as const,
         poolEligible: false as const,
-        combatReady: false as const,
-        pendingReview: [PENDING],
+        combatReady: (COVE_SHAMBLER_COMBAT_CARD_IDS as readonly string[]).includes(entry.id),
+        textOnly: !(COVE_SHAMBLER_COMBAT_CARD_IDS as readonly string[]).includes(entry.id),
+        pendingReview: (COVE_SHAMBLER_COMBAT_CARD_IDS as readonly string[]).includes(entry.id)
+          ? [PENDING_SHAMBLER]
+          : [PENDING_CATALOG],
       };
     }),
   });

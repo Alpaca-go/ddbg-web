@@ -2,8 +2,14 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cardContentPack } from "../../../src/shared/content-packs";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
-import { coveBossAbilityManifest } from "../../../src/cove/bosses/cove-boss-abilities";
-import { coveBossCombatCardManifest } from "../../../src/cove/bosses/cove-boss-combat-cards";
+import {
+  COVE_SHAMBLER_ABILITY_IDS,
+  coveBossAbilityManifest,
+} from "../../../src/cove/bosses/cove-boss-abilities";
+import {
+  COVE_SHAMBLER_COMBAT_CARD_IDS,
+  coveBossCombatCardManifest,
+} from "../../../src/cove/bosses/cove-boss-combat-cards";
 import {
   loadNormalizedCoveBossAbilities,
   loadNormalizedCoveBossCombatCards,
@@ -22,7 +28,14 @@ describe("Cove Boss 印刷目录", () => {
     for (const card of built.cards) {
       expect(card.boss).toBe(true);
       expect(card.poolEligible).toBe(false);
-      expect(card.combatReady).toBe(false);
+      const shambler = (COVE_SHAMBLER_ABILITY_IDS as readonly string[]).includes(card.id);
+      if (shambler) {
+        expect(card.combatReady).toBe(true);
+        expect(card.textOnly).toBe(false);
+      } else {
+        expect(card.combatReady).toBe(false);
+        expect(card.textOnly).toBe(true);
+      }
       expect(cardContentPack({ id: card.id })).toBe("cove");
     }
     const descriptions = built.cards.filter((c) => c.cardRole === "description");
@@ -45,7 +58,14 @@ describe("Cove Boss 印刷目录", () => {
     for (const card of built.cards) {
       expect(card.boss).toBe(true);
       expect(card.poolEligible).toBe(false);
-      expect(card.combatReady).toBe(false);
+      const shambler = (COVE_SHAMBLER_COMBAT_CARD_IDS as readonly string[]).includes(card.id);
+      if (shambler) {
+        expect(card.combatReady).toBe(true);
+        expect(card.textOnly).toBe(false);
+      } else {
+        expect(card.combatReady).toBe(false);
+        expect(card.textOnly).toBe(true);
+      }
       expect(cardContentPack({ id: card.id })).toBe("cove");
       expect(card.pendingReview.length).toBeGreaterThan(0);
     }

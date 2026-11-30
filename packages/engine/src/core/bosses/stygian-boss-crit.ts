@@ -44,6 +44,10 @@ export const STYGIAN_BOSS_CARD_IDS: ReadonlySet<string> = new Set<string>([
   "monster_large:weald:p014:back",
   "monster_large:weald:p015",
   "monster_large:weald:p015:back",
+  // Cove Shambler I–III（大型战斗卡；触手召唤物排除）
+  "monster_large:cove:p003",
+  "monster_large:cove:p004",
+  "monster_large:cove:p005",
 ]);
 
 export function stygianBossCritApplies(

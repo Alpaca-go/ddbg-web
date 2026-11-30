@@ -1,0 +1,191 @@
+{
+  "schema": "ddbg-cove-shambler-i-v1",
+  "combatReady": true,
+  "sources": {
+    "combatLargeFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_140x140_monster_large_FRONT.pdf",
+    "combatMediumFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf",
+    "abilityFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
+    "abilityBack": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_BACK.pdf"
+  },
+  "roomId": "room:cove:11",
+  "faces": [
+    {
+      "role": "shambler",
+      "rawId": "monster_large:cove:p003",
+      "face": "front",
+      "name": "Shambler",
+      "level": 1,
+      "types": ["eldritch", "large"],
+      "stanceSlots": 2,
+      "life": 60,
+      "speed": 0,
+      "dodge": 0,
+      "resistances": ["stun", "bleed", "blight", "shuffle"],
+      "immunities": ["debuff"],
+      "selection": [
+        {
+          "min": 1,
+          "max": 4,
+          "slot": 1
+        },
+        {
+          "min": 5,
+          "max": 8,
+          "slot": 2
+        },
+        {
+          "min": 9,
+          "max": 10,
+          "slot": 3
+        }
+      ],
+      "skills": [
+        {
+          "slot": 1,
+          "name": "Obdurous Advancement",
+          "target": "crowded",
+          "range": 1,
+          "maxTargets": 4,
+          "crit": 0,
+          "critDamage": 2,
+          "accuracy": 9,
+          "damage": 1,
+          "effects": [
+            {
+              "kind": "selfPull",
+              "distance": 1
+            },
+            {
+              "kind": "bleed",
+              "amount": 2,
+              "duration": 3
+            },
+            {
+              "kind": "disease"
+            }
+          ]
+        },
+        {
+          "slot": 2,
+          "name": "Undulating Withdrawal",
+          "target": "crowded",
+          "range": 1,
+          "maxTargets": 4,
+          "crit": 0,
+          "critDamage": 2,
+          "accuracy": 9,
+          "damage": 1,
+          "effects": [
+            {
+              "kind": "selfPush",
+              "distance": 1
+            },
+            {
+              "kind": "blight",
+              "amount": 2,
+              "duration": 3
+            },
+            {
+              "kind": "disease"
+            }
+          ]
+        },
+        {
+          "slot": 3,
+          "name": "Stentorious Lament",
+          "target": "crowded",
+          "range": 1,
+          "maxTargets": 4,
+          "crit": 0,
+          "critDamage": 2,
+          "accuracy": 9,
+          "damage": 1,
+          "effects": [
+            {
+              "kind": "debuff",
+              "duration": 1
+            },
+            {
+              "kind": "stress",
+              "amount": 1
+            },
+            {
+              "kind": "buff",
+              "amount": -1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "tentacle",
+      "rawId": "monster_medium:cove:p023",
+      "face": "front",
+      "name": "Shambler Tentacle",
+      "level": 1,
+      "types": ["eldritch", "small"],
+      "stanceSlots": 1,
+      "life": 6,
+      "speed": 2,
+      "dodge": 0,
+      "resistances": ["debuff"],
+      "immunities": [],
+      "selection": [
+        {
+          "min": 1,
+          "max": 10,
+          "slot": 1
+        }
+      ],
+      "skills": [
+        {
+          "slot": 1,
+          "name": "Clapperclaw",
+          "target": "mostStressed",
+          "range": 0,
+          "maxTargets": 1,
+          "crit": 0,
+          "critDamage": 5,
+          "accuracy": 9,
+          "damage": 3,
+          "effects": [
+            {
+              "kind": "stress",
+              "amount": 1
+            },
+            {
+              "kind": "debuff",
+              "duration": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "abilities": {
+    "descriptionCardId": "boss_ability:cove:p001",
+    "combatCardId": "boss_ability:cove:p004",
+    "actionsPerRound": 1,
+    "absoluteDarknessBattleLight": 0,
+    "battleStartTentacleCap": 2,
+    "threats": {
+      "dungeon": {
+        "name": "Thick Darkness",
+        "lightDropOnDungeonEntry": 1
+      },
+      "hamlet": {
+        "name": "Unfortunate Events",
+        "hamletEventDrawCount": 2
+      }
+    }
+  },
+  "pendingRuleDetails": [
+    "Q-186：Stentorious Lament／Clapperclaw 等效果语义待 Kyries 复核前标记 pendingReview"
+  ],
+  "setup": {
+    "monsterInitiativeCards": 1,
+    "heroInitiativeCards": 4,
+    "shamblerStance": "aggressive",
+    "tentacleStance": "aggressive"
+  }
+}

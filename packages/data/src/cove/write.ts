@@ -5,6 +5,12 @@ import { buildCoveBossAbilities } from "./bosses/cove-boss-abilities.build";
 import { buildCoveBossCombatCards } from "./bosses/cove-boss-combat-cards.build";
 import { buildCoveCurios } from "./curios/curio.build";
 import { buildCoveRooms } from "./rooms/room.build";
+import { coveShamblerContentSchema } from "./bosses/shambler/shambler";
+import { coveShamblerHigherContentSchema } from "./bosses/shambler/shambler-higher";
+import {
+  buildCoveShamblerHigherContent,
+  buildCoveShamblerIContent,
+} from "./bosses/shambler/shambler.build";
 
 export function loadNormalizedCoveCurios() {
   return buildCoveCurios(
@@ -51,14 +57,35 @@ export function loadNormalizedCoveBossCombatCards() {
   return buildCoveBossCombatCards(monsterMediumRaw(), monsterLargeRaw());
 }
 
+export function loadNormalizedCoveShamblerI() {
+  return coveShamblerContentSchema.parse(buildCoveShamblerIContent());
+}
+
+export function loadNormalizedCoveShamblerHigher() {
+  return coveShamblerHigherContentSchema.parse(buildCoveShamblerHigherContent());
+}
+
+export function writeNormalizedCoveShamblerCombat(
+  outputDir = path.join(DATA_ROOT, "normalized/extension/cove"),
+) {
+  const shambler_i = loadNormalizedCoveShamblerI();
+  const shambler_higher = loadNormalizedCoveShamblerHigher();
+  writeDataFiles(outputDir, {
+    "shambler_i.json": shambler_i,
+    "shambler_higher.json": shambler_higher,
+  });
+  return { shambler_i, shambler_higher };
+}
+
 export function writeNormalizedCoveBossCatalog(
   outputDir = path.join(DATA_ROOT, "normalized/extension/cove"),
 ) {
   const boss_abilities = loadNormalizedCoveBossAbilities();
   const boss_combat_cards = loadNormalizedCoveBossCombatCards();
+  const shambler = writeNormalizedCoveShamblerCombat(outputDir);
   writeDataFiles(outputDir, {
     "boss_abilities.json": boss_abilities,
     "boss_combat_cards.json": boss_combat_cards,
   });
-  return { boss_abilities, boss_combat_cards };
+  return { boss_abilities, boss_combat_cards, ...shambler };
 }

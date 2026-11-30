@@ -7,6 +7,15 @@ export const COVE_BOSS_ABILITIES_BACK = `${PRINT_ROOT}DD_EN_COVE_CARDS_70_120_Bo
 export const coveBossIdSchema = z.enum(["shambler", "siren", "drowned_crew"]);
 export type CoveBossId = z.infer<typeof coveBossIdSchema>;
 
+export const COVE_SHAMBLER_ABILITY_IDS = [
+  "boss_ability:cove:p001",
+  "boss_ability:cove:p002",
+  "boss_ability:cove:p003",
+  "boss_ability:cove:p004",
+  "boss_ability:cove:p005",
+  "boss_ability:cove:p006",
+] as const;
+
 /** 印刷页 p001–p018：各 Boss 描述 I–III 与能力 I–III。 */
 export const coveBossAbilityManifest = [
   [1, "shambler", "Shambler", 1, "description"],
@@ -50,7 +59,8 @@ export const coveBossAbilitiesSchema = z
           sourcePage: z.int().positive(),
           boss: z.literal(true),
           poolEligible: z.literal(false),
-          combatReady: z.literal(false),
+          combatReady: z.boolean(),
+          textOnly: z.boolean(),
           front: faceTextSchema,
           back: faceTextSchema,
         }),
@@ -58,6 +68,23 @@ export const coveBossAbilitiesSchema = z
       .length(18),
   })
   .superRefine((file, ctx) => {
+    for (const card of file.cards) {
+      const shambler = COVE_SHAMBLER_ABILITY_IDS.includes(
+        card.id as (typeof COVE_SHAMBLER_ABILITY_IDS)[number],
+      );
+      if (shambler) {
+        if (!card.combatReady || card.textOnly)
+          ctx.addIssue({
+            code: "custom",
+            message: `Shambler 能力卡须 combatReady 且 textOnly:false：${card.id}`,
+          });
+      } else if (card.combatReady || !card.textOnly) {
+        ctx.addIssue({
+          code: "custom",
+          message: `非 Shambler 能力卡保持目录态：${card.id}`,
+        });
+      }
+    }
     for (const [i, row] of coveBossAbilityManifest.entries()) {
       const [page, bossId, name, level, cardRole, actionsMaybe] = row as
         | readonly [number, CoveBossId, string, 1 | 2 | 3, "description"]

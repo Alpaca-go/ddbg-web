@@ -5,6 +5,15 @@ const PRINT_ROOT = "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/";
 export const COVE_BOSS_LARGE_FRONT = `${PRINT_ROOT}DD_EN_COVE_CARDS_140x140_monster_large_FRONT.pdf`;
 export const COVE_BOSS_MEDIUM_FRONT = `${PRINT_ROOT}DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf`;
 
+export const COVE_SHAMBLER_COMBAT_CARD_IDS = [
+  "monster_large:cove:p003",
+  "monster_large:cove:p004",
+  "monster_large:cove:p005",
+  "monster_medium:cove:p023",
+  "monster_medium:cove:p025",
+  "monster_medium:cove:p027",
+] as const;
+
 export const coveBossCombatCardManifest = [
   {
     id: "monster_large:cove:p003",
@@ -154,7 +163,8 @@ const cardSchema = z.strictObject({
   printedLines: z.array(z.string()).min(1),
   boss: z.literal(true),
   poolEligible: z.literal(false),
-  combatReady: z.literal(false),
+  combatReady: z.boolean(),
+  textOnly: z.boolean(),
   pendingReview: z.array(z.string()).min(1),
 });
 
@@ -173,6 +183,23 @@ export const coveBossCombatCardsSchema = z
       const card = file.cards[i];
       if (!card || card.id !== expected.id) {
         ctx.addIssue({ code: "custom", message: `Cove Boss 战斗卡顺序或 ID 不符：${expected.id}` });
+      }
+    }
+    for (const card of file.cards) {
+      const shambler = COVE_SHAMBLER_COMBAT_CARD_IDS.includes(
+        card.id as (typeof COVE_SHAMBLER_COMBAT_CARD_IDS)[number],
+      );
+      if (shambler) {
+        if (!card.combatReady || card.textOnly)
+          ctx.addIssue({
+            code: "custom",
+            message: `Shambler 战斗／召唤卡须 combatReady 且 textOnly:false：${card.id}`,
+          });
+      } else if (card.combatReady || !card.textOnly) {
+        ctx.addIssue({
+          code: "custom",
+          message: `非 Shambler 战斗卡保持目录态：${card.id}`,
+        });
       }
     }
   });

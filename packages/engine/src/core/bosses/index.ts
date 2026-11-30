@@ -56,6 +56,8 @@ export {
   tavernStressRecoveryDeltaFromBossThreat,
   blackSheepDebuffTurnsFromBossThreat,
   creepingSicknessWoundsPerUnvisitedBuildingFromBossThreat,
+  dungeonTorchDropOnDungeonEntryFromBossThreat,
+  shamblerHamletEventDrawCountFromBossThreat,
 } from "./threat-passive";
 export {
   applyBossThreatBlackSheepBeforeHamletEvent,
@@ -63,6 +65,7 @@ export {
   applyBossThreatMarkedForDeathOnBattleStart,
   withLargeMonsterSpawnGuard,
   applyBossThreatStressOnDungeonEntry,
+  applyBossThreatTorchDropOnDungeonEntry,
   applyBossThreatStressOnProvisionUse,
   completeCurioRoomWithoutCurioDraw,
   CREEPING_SICKNESS_HAMLET_BUILDINGS,
@@ -237,6 +240,22 @@ export {
   readSirenIHighTideSkillSlot,
   sirenIHighTideShouldSummonPelagic,
 } from "../../cove/bosses/siren/siren-i-combat-runtime";
+export {
+  ensureShamblerIBossScriptRegistered,
+  SHAMBLER_I_COMBAT_ABILITY_CARD_ID,
+  SHAMBLER_I_COMBAT_MONSTER_CARD_ID,
+  SHAMBLER_I_DESCRIPTION_ABILITY_CARD_ID,
+  SHAMBLER_I_SCRIPT_ID,
+  SHAMBLER_I_TENTACLE_MONSTER_CARD_ID,
+  shamblerIBossScript,
+  shamblerITentacleBattleStartStance,
+} from "../../cove/bosses/shambler/shambler-i";
+export { ensureShamblerHigherScriptsRegistered } from "../../cove/bosses/shambler/shambler-higher";
+export {
+  applyShamblerBattleStart,
+  readShamblerBattleStartTentaclePlan,
+} from "../../cove/bosses/shambler/shambler-i-combat-runtime";
+export { buildShamblerICombatCatalog } from "../../cove/bosses/shambler/shambler-i-projection";
 export {
   ensureFleshIBossScriptRegistered,
   FLESH_I_COMBAT_ABILITY_CARD_ID,
