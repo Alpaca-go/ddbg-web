@@ -5,6 +5,8 @@ export {
   loadNormalizedCoveLevelOneMonsters,
   loadNormalizedCoveRoomTileGeometry,
   loadNormalizedCoveRoomTiles,
+  loadNormalizedCoveHigherQuestCards,
+  loadNormalizedCoveLevelOneQuestCards,
   loadNormalizedCoveRooms,
   loadNormalizedCoveStygianRooms,
   writeNormalizedCoveCurios,
@@ -12,6 +14,8 @@ export {
   writeNormalizedCoveLevelOneMonsters,
   writeNormalizedCoveRoomTileGeometry,
   writeNormalizedCoveRoomTiles,
+  writeNormalizedCoveHigherQuestCards,
+  writeNormalizedCoveLevelOneQuestCards,
   writeNormalizedCoveRooms,
   writeNormalizedCoveStygianRooms,
 } from "./cove/write";

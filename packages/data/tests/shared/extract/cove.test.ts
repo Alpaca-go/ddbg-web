@@ -7,11 +7,11 @@ const root = new URL("../../../extract/extension/cove/", import.meta.url);
 const read = (file: string): unknown =>
   JSON.parse(readFileSync(new URL(file, root), "utf8")) as unknown;
 
-const roomComponents = { curio: 16, room: 12, stygian_room: 9 } as const;
+const cardComponents = { curio: 16, room: 12, stygian_room: 9, quest: 15 } as const;
 const sheetComponents = { punchboard: 1 } as const;
 
 describe("Cove 地点印刷导入（R-001、R-048；Cove C1）", () => {
-  it.each(Object.entries(roomComponents))(
+  it.each(Object.entries(cardComponents))(
     "%s 的副本、正反面与 cove 命名空间完整",
     (category, count) => {
       const file = rawFileSchema.parse(read(`raw/${category}.json`));
@@ -26,14 +26,21 @@ describe("Cove 地点印刷导入（R-001、R-048；Cove C1）", () => {
           ? /DD_EN_COVE_CARDS_63x88_CURIO_(FRONT|BACK)\.pdf$/
           : category === "stygian_room"
             ? /DD_EN_COVE_CARDS_63x88_rooms_Stygian_FRONT\.pdf$/
-            : /DD_EN_COVE_CARDS_63x88_rooms_(FRONT|BACK)\.pdf$/;
+            : category === "room"
+              ? /DD_EN_COVE_CARDS_63x88_rooms_(FRONT|BACK)\.pdf$/
+              : /DD_EN_COVE_CARDS_70_120_quests_FRONT\.pdf$/;
+      const frontOnly = category === "quest" || category === "stygian_room";
+      if (frontOnly) {
+        expect(file.sources[0]?.back ?? null).toBeNull();
+      } else {
+        expect(typeof file.sources[0]!.back).toBe("string");
+      }
       for (const card of file.cards) {
         expect(cardContentPack(card)).toBe("cove");
         expect(card.id.includes(":cove:")).toBe(true);
         expect(card.faces.front.page).toBe(card.pages[0]);
-        if (category === "stygian_room") {
+        if (frontOnly) {
           expect(card.faces.back).toBeUndefined();
-          expect(file.sources[0]?.back).toBeNull();
         } else {
           expect(card.faces.back?.page).toBe(card.pages[0]);
         }

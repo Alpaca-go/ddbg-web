@@ -5,6 +5,8 @@ import { rawFileSchema } from "../shared/extract/raw";
 import { buildCoveCurios } from "./curios/curio.build";
 import { buildCoveHigherMonsters, buildCoveLevelOneMonsters } from "./monsters/monsters.build";
 import { buildCoveRooms } from "./rooms/room.build";
+import { buildCoveLevelOneQuestCards } from "./quests/quest-cards.build";
+import { buildCoveHigherQuestCards } from "./quests/quest-cards-higher.build";
 import { buildCoveRoomTiles } from "./tiles/room-tile.build";
 import { buildCoveRoomTileGeometry } from "./tiles/room-tile-geometry.build";
 import { buildCoveStygianRooms } from "./rooms/stygian-rooms.build";
@@ -121,5 +123,33 @@ export function writeNormalizedCoveStygianRooms(
 ) {
   const built = loadNormalizedCoveStygianRooms();
   writeDataFiles(outputDir, { "stygian_rooms.json": built });
+  return built;
+}
+
+export function loadNormalizedCoveLevelOneQuestCards() {
+  return buildCoveLevelOneQuestCards(
+    rawFileSchema.parse(readDataJson("extract/extension/cove/raw/quest.json")),
+  );
+}
+
+export function writeNormalizedCoveLevelOneQuestCards(
+  outputDir = path.join(DATA_ROOT, "normalized/extension/cove"),
+) {
+  const built = loadNormalizedCoveLevelOneQuestCards();
+  writeDataFiles(outputDir, { "quest_cards.json": built });
+  return built;
+}
+
+export function loadNormalizedCoveHigherQuestCards() {
+  return buildCoveHigherQuestCards(
+    rawFileSchema.parse(readDataJson("extract/extension/cove/raw/quest.json")),
+  );
+}
+
+export function writeNormalizedCoveHigherQuestCards(
+  outputDir = path.join(DATA_ROOT, "normalized/extension/cove"),
+) {
+  const built = loadNormalizedCoveHigherQuestCards();
+  writeDataFiles(outputDir, { "quest_cards_higher.json": built });
   return built;
 }

@@ -24,6 +24,8 @@ const result = spawnSync(
     "packages/data/tests/cove/tiles/room-tile.build.test.ts",
     "packages/data/tests/cove/tiles/room-tile-geometry.build.test.ts",
     "packages/data/tests/cove/rooms/stygian-rooms.build.test.ts",
+    "packages/data/tests/cove/quests/quest-cards.build.test.ts",
+    "packages/data/tests/cove/quests/quest-cards-higher.build.test.ts",
   ],
   {
     cwd: fileURLToPath(root),
