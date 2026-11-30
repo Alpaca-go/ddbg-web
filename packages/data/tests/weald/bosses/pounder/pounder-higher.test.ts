@@ -1,5 +1,11 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import base from "../../../../normalized/extension/weald/pounder_i.json";
+import { verifyWealdPounderPrint } from "../../../../src/weald/bosses/pounder/pounder-print.build";
+import { wealdPounderContentSchema } from "../../../../src/weald/bosses/pounder/pounder";
+import { createIconLookup } from "../../../../src/shared/icons";
+import { loadIconDictionary } from "../../../../src/shared/dictionary/load";
+import { readDataJson } from "../../../../src/shared/write-files";
 import printed from "../../../../normalized/extension/weald/pounder_higher.json";
 import pool from "../../../../normalized/corebox/monster_pool.json";
 import { wealdPounderHigherContentSchema } from "../../../../src/weald/bosses/pounder/pounder-higher";
@@ -67,4 +73,23 @@ it("拒绝伪造同级Bloodletter、错误炮伤、跨级面与重复等级", ()
   duplicate.cards[1]!.level = 2;
   for (const bad of [wrongSummon, wrongDamage, wrongFace, duplicate])
     expect(wealdPounderHigherContentSchema.safeParse(bad).success).toBe(false);
+});
+
+it("Pounder I–III 炮击、Matchman、增援及正反威胁从核准参数印刷校验", () => {
+  const root = "extract/extension/weald";
+  const medium = rawFileSchema.parse(readDataJson(root + "/raw/monster_medium.json"));
+  const abilities = rawFileSchema.parse(readDataJson(root + "/raw/boss_ability.json"));
+  const { cards } = readDataJson(root + "/parsed/monster_medium.json") as {
+    cards: { id: string }[];
+  };
+  expect(() =>
+    verifyWealdPounderPrint(
+      wealdPounderContentSchema.parse(base),
+      content,
+      medium,
+      abilities,
+      cards,
+      createIconLookup(loadIconDictionary()),
+    ),
+  ).not.toThrow();
 });

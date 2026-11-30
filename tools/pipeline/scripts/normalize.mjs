@@ -11,6 +11,7 @@ const result = spawnSync(
     "packages/data/tests/weald/monsters/monsters.build.test.ts",
     "packages/data/tests/weald/monsters/higher-monsters.build.test.ts",
     "packages/data/tests/weald/bosses/hag/hag-higher.test.ts",
+    "packages/data/tests/weald/bosses/pounder/pounder-higher.test.ts",
     "packages/data/tests/weald/curios/curio.build.test.ts",
     "packages/data/tests/weald/quests/quest-cards.build.test.ts",
     "packages/data/tests/weald/quests/higher-quests.build.test.ts",
