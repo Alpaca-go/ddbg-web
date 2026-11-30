@@ -230,6 +230,12 @@ export {
   coveRoomTileCatalogFileSchema,
 } from "./cove/tiles/room-tile";
 export type { CoveRoomTileCatalogEntry } from "./cove/tiles/room-tile";
+export {
+  coveStygianRoomsSchema,
+  readCoveStygianRoomReplacement,
+  COVE_STYGIAN_ROOM_FRONT,
+} from "./cove/rooms/stygian-rooms";
+export type { CoveStygianRooms } from "./cove/rooms/stygian-rooms";
 export type { StygianRooms } from "./core/rooms/stygian-rooms";
 export { curioPoolIdentity, locationCurioPool } from "./core/curios/curio-pool";
 

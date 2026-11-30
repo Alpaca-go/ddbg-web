@@ -7,6 +7,7 @@ import { buildCoveHigherMonsters, buildCoveLevelOneMonsters } from "./monsters/m
 import { buildCoveRooms } from "./rooms/room.build";
 import { buildCoveRoomTiles } from "./tiles/room-tile.build";
 import { buildCoveRoomTileGeometry } from "./tiles/room-tile-geometry.build";
+import { buildCoveStygianRooms } from "./rooms/stygian-rooms.build";
 
 export function loadNormalizedCoveCurios() {
   return buildCoveCurios(
@@ -104,5 +105,21 @@ export function writeNormalizedCoveHigherMonsters(
     "monster_medium_higher.json": built.monster_medium,
     "monster_large_higher.json": built.monster_large,
   });
+  return built;
+}
+
+export function loadNormalizedCoveStygianRooms() {
+  const roomRaw = rawFileSchema.parse(readDataJson("extract/extension/cove/raw/room.json"));
+  return buildCoveStygianRooms(
+    rawFileSchema.parse(readDataJson("extract/extension/cove/raw/stygian_room.json")),
+    buildCoveRooms(roomRaw),
+  );
+}
+
+export function writeNormalizedCoveStygianRooms(
+  outputDir = path.join(DATA_ROOT, "normalized/extension/cove"),
+) {
+  const built = loadNormalizedCoveStygianRooms();
+  writeDataFiles(outputDir, { "stygian_rooms.json": built });
   return built;
 }

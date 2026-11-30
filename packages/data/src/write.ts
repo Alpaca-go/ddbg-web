@@ -6,12 +6,14 @@ export {
   loadNormalizedCoveRoomTileGeometry,
   loadNormalizedCoveRoomTiles,
   loadNormalizedCoveRooms,
+  loadNormalizedCoveStygianRooms,
   writeNormalizedCoveCurios,
   writeNormalizedCoveHigherMonsters,
   writeNormalizedCoveLevelOneMonsters,
   writeNormalizedCoveRoomTileGeometry,
   writeNormalizedCoveRoomTiles,
   writeNormalizedCoveRooms,
+  writeNormalizedCoveStygianRooms,
 } from "./cove/write";
 export {
   loadNormalizedWealdCurios,
