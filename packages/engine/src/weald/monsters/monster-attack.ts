@@ -66,9 +66,15 @@ export function readWealdMonsterAttack(
   const parsed = wealdMonsterAttackSchema.safeParse(skill.rules?.wealdAttack);
   if (!parsed.success) return refuse("Weald 技能核准记录与 R-230 不符");
   delete parsed.data.effectSignatures;
-  const entry = WEALD_MONSTER_ATTACK_RULES.find(
+  const approved = WEALD_MONSTER_ATTACK_RULES.find(
     (entry) => entry.cardId === monster.id && entry.slot === skill.slot,
   );
+  const entry =
+    approved?.cardId === "monster_medium:weald:p001" &&
+    approved.slot === 3 &&
+    parsed.data.targets === 3
+      ? { ...approved, targets: 3 }
+      : approved;
   if (!entry || JSON.stringify(parsed.data) !== JSON.stringify(entry))
     return refuse("Weald 技能核准记录与 R-230 不符");
   if (skill.target !== entry.target) return refuse("Weald 技能目标与 R-230 不符");

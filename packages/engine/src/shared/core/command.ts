@@ -4,6 +4,7 @@ import {
   withInventoryOverflow,
   finishInventoryOverflowTurn,
 } from "./inventory-overflow";
+import { upgradeWealdExpeditionTargets } from "../../weald/monsters/weald-target-compat";
 import { igniteWealdOak, chooseWealdOakRefill } from "../../weald/quests/burning-oak";
 import {
   beginShriekerDungeonTheft,
@@ -1057,7 +1058,21 @@ function dispatchCommand(
 }
 
 /** R-266：新命令显式启用；旧无标记命令严格保留历史容量行为。 */
-export function applyCommand(state: GameState, command: Command, legacy = false): ApplyResult {
+export function applyCommand(
+  state: GameState,
+  command: Command,
+  legacy = false,
+  legacyWealdTargets = false,
+): ApplyResult {
+  const prepared = legacyWealdTargets ? state : upgradeWealdExpeditionTargets(state);
+  const result = applyCommandRules(prepared, command, legacy);
+  if (prepared === state) return result;
+  return result.events.some((event) => event.type === "commandRefused")
+    ? { ...result, state }
+    : result;
+}
+
+function applyCommandRules(state: GameState, command: Command, legacy: boolean): ApplyResult {
   if (command.chainCrowding && !state.chainCrowding) {
     if (
       state.battle?.pending ||
@@ -1066,7 +1081,7 @@ export function applyCommand(state: GameState, command: Command, legacy = false)
       state.inventoryOverflowHold
     )
       return rejectBattleCommand(state, "R-271：须先完成当前待选再切换挤占版本");
-    const result = applyCommand({ ...state, chainCrowding: true }, command, legacy);
+    const result = applyCommandRules({ ...state, chainCrowding: true }, command, legacy);
     return result.events.some((e) => e.type === "commandRefused") ? { ...result, state } : result;
   }
   if (command.shriekerProvisionSkipRolls && !state.dungeon?.shriekerProvisionSkipRolls) {
@@ -1087,7 +1102,7 @@ export function applyCommand(state: GameState, command: Command, legacy = false)
         state,
         "R-270：跳过补给骰版本需要完整Weald高等级版本，且须先完成当前待选",
       );
-    const result = applyCommand(
+    const result = applyCommandRules(
       { ...state, dungeon: { ...d, shriekerProvisionSkipRolls: true } },
       command,
       legacy,

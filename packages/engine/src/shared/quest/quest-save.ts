@@ -1,3 +1,4 @@
+import { restoreLegacyWealdTargets } from "../../weald/monsters/weald-target-compat";
 import { upgradeLegacyCatalogRules } from "./legacy-catalog-rules";
 import { migrateLegacyCardIds } from "./legacy-card-ids";
 import { DARKEST_BOSS_CATALOG_CARD_IDS } from "../../core/bosses/darkest/darkest-boss-catalog";
@@ -82,13 +83,21 @@ function replay(
       dungeon: { ...d, explorationSetup: { ...d.explorationSetup!, dungeonLevel: 3 } },
     };
   }
+  const legacyWealdCount = start.legacyWealdTargetCommandCount;
+  if (legacyWealdCount !== undefined) game = restoreLegacyWealdTargets(game);
   let events: readonly GameEvent[] = [];
   for (const [index, command] of commands.entries()) {
     const oldPlan = game.dungeon?.faceTheThreatEmbarkPlan;
-    const result = applyCommand(game, command, index < (start.legacyCardReviewCommandCount ?? 0));
+    const legacyWealdTargets = index < (legacyWealdCount ?? 0);
+    const result = applyCommand(
+      game,
+      command,
+      index < (start.legacyCardReviewCommandCount ?? 0),
+      legacyWealdTargets,
+    );
     const refused = result.events.find((e) => e.type === "commandRefused");
     if (refused) throw new Error(`存档第${index + 1}条命令无法回放：${refused.message}`);
-    game = result.state;
+    game = legacyWealdTargets ? restoreLegacyWealdTargets(result.state) : result.state;
     if (legacyFacePlan && command.type === "establishImminentThreat" && oldPlan && game.dungeon)
       game = { ...game, dungeon: { ...game.dungeon, faceTheThreatEmbarkPlan: oldPlan } };
     events = result.events;
@@ -232,7 +241,9 @@ export function createQuestSave(
   const save = questSaveSchema.parse({
     format: "ddbg-core-quest",
     version: 1,
-    rulesVersion: "core-quest-r225-r227",
+    rulesVersion: (game.dungeon?.contentPacks ?? start.contentPacks)?.includes("weald")
+      ? "core-quest-r275"
+      : "core-quest-r225-r227",
     campaignLevel: readCampaignLevel(game.dungeon ?? {}),
     start: questStartSchema.parse({
       ...start,
@@ -248,6 +259,12 @@ export function createQuestSave(
   });
   if ((save.start.legacyCardReviewCommandCount ?? 0) > save.commands.length)
     throw new Error("旧卡牌口径的命令范围超出日志，未保存");
+  const legacyWealdCount = save.start.legacyWealdTargetCommandCount;
+  if (
+    legacyWealdCount !== undefined &&
+    (save.rulesVersion !== "core-quest-r275" || legacyWealdCount > commands.length)
+  )
+    throw new Error("旧 Weald 目标数口径的命令范围与存档版本或日志不一致，未保存");
   const restored = replay(save.start, replayCommands(save.commands), sources);
   if (save.campaignLevel !== readCampaignLevel(restored.game.dungeon ?? {}))
     throw new Error("战役等级与任务入口及命令日志不一致，未保存");
@@ -299,10 +316,20 @@ export function loadQuestSave(
     (save.start.legacyCardReviewCommandCount ?? 0) > commands.length
   )
     throw new Error("旧卡牌口径的命令范围与存档版本或日志不一致");
-  const start =
-    legacySave && commands.length
-      ? { ...save.start, legacyCardReviewCommandCount: commands.length }
-      : save.start;
+  const weald = save.start.contentPacks?.includes("weald") === true;
+  const legacyWealdCount = save.start.legacyWealdTargetCommandCount;
+  if (
+    legacyWealdCount !== undefined &&
+    (!weald || save.rulesVersion !== "core-quest-r275" || legacyWealdCount > commands.length)
+  )
+    throw new Error("旧 Weald 目标数口径的命令范围与存档版本或日志不一致");
+  const start = {
+    ...save.start,
+    ...(legacySave && commands.length ? { legacyCardReviewCommandCount: commands.length } : {}),
+    ...(weald && save.rulesVersion !== "core-quest-r275"
+      ? { legacyWealdTargetCommandCount: commands.length }
+      : {}),
+  };
   const restored = replay(start, commands, sources);
   if (
     save.campaignLevel !== undefined &&

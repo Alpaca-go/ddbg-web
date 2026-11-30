@@ -98,7 +98,7 @@ export const WEALD_MONSTER_ATTACK_RULES = [
     "Ectoplasmic Profusion",
     [1, 2, 9, 1],
     1,
-    3,
+    4,
     [{ type: "stress", scope: "target", amount: 1 }],
     L,
   ),

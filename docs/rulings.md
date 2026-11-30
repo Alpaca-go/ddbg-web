@@ -3645,3 +3645,10 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **依据 / 出处**：Kyries 2026-11-21 对核心规格 §22.C 第 6 项的核准与措辞更正；R-001；R-036；R-048；R-011／Q-10（被本条修订）；R-227–R-229；R-272；[phase6-stygian-rooms-review-2026-11-08.md](./phases/phase6/phase6-stygian-rooms-review-2026-11-08.md)；[weald-stygian-room-review-2026-11-17.md](./reviews/weald-stygian-room-review-2026-11-17.md)。
 - **关联待确认**：Q-10（仅余「仍有未确认部分的个别房间」跟踪；整模式封锁已结清）。
 - **状态**：已裁定。
+
+### R-275：Ectoplasmic Profusion 与 Meat Tenderizer 的目标数
+
+- **日期**：2026-11-30（Asia/Shanghai）。
+- **裁定**：Kyries 确认 Q-191、Q-192 均按印刷页结算。Ectoplasm I（`monster_medium:weald:p001`，中型 FRONT p1）技能 3 Ectoplasmic Profusion，以及 Hag I（`monster_large:weald:p010`，大型 FRONT p10）技能 2 Meat Tenderizer，均在 Crowded 选中的区域内按姿态及既有 Guard 规则作用于最多四名英雄。其他技能参数继续沿用 R-230／R-254。
+- **依据**：两张印刷卡技能栏的四枚英雄目标图标，核心规则书第 19 页 Targets、第 24 页 Check Target，以及 Kyries 本次确认。
+- **存档**：旧日志保留原三目标口径，已部署的旧战斗按原目录完成。续玩中新部署的战斗读取四目标目录。

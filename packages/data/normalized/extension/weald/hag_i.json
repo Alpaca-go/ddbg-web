@@ -21,7 +21,7 @@
      "effects": [{"kind": "selfPull", "distance": 1}, {"kind": "putInCauldron"}]
     },
     {
-     "slot": 2, "name": "Meat Tenderizer", "target": "crowded", "range": 1, "maxTargets": 3,
+     "slot": 2, "name": "Meat Tenderizer", "target": "crowded", "range": 1, "maxTargets": 4,
      "crit": 1, "critDamage": 5, "accuracy": 9, "damage": 3, "effects": []
     },
     {

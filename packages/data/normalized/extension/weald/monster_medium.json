@@ -1492,7 +1492,7 @@
        "acc": 9,
        "damage": 1,
        "range": 1,
-       "targets": 3,
+       "targets": 4,
        "effectSignatures": [
         "{701329b97c}{1bcf831fea}1LargeEctoplasm,{86fb6b3546}+1"
        ],

@@ -1,4 +1,7 @@
 import { applyCommand, type Command, type GameState } from "../../../../src/shared/core/command";
+import { restoreLegacyWealdTargets } from "../../../../src/weald/monsters/weald-target-compat";
+import { readMonsterAttackView } from "../../../../src/shared/core/monster-skill";
+import { readPrintedTargets } from "../../../../src/core/heroes/hero-skill";
 import { expect, it } from "vitest";
 import { createCoreDungeonQuest } from "../../../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty, coreQuestSources } from "../../../helpers/core-quest";
@@ -82,6 +85,29 @@ it.each([0, 1, 2, 3, 4, 5, 6])(
       );
     }
     if (seed === 6) {
+      const deployed = checkpoints.get("deployed")!;
+      const prefix = run.commands.slice(0, deployed.count);
+      const archived = createQuestSave(
+        { ...start, legacyWealdTargetCommandCount: deployed.count },
+        prefix,
+        restoreLegacyWealdTargets(deployed.state),
+        coreQuestSources,
+      );
+      const { legacyWealdTargetCommandCount: _count, ...oldStart } = archived.start;
+      void _count;
+      const prior = loadQuestSave(
+        { ...archived, start: oldStart, rulesVersion: "core-quest-r225-r227" },
+        coreQuestSources,
+      );
+      expect(prior.game).toEqual(archived.snapshot);
+      const hag = prior.game.battle!.monsters!.find(
+        (card) => card.id === "monster_large:weald:p010",
+      )!;
+      const attack = readMonsterAttackView(hag, 2);
+      expect(attack.status === "ready" && readPrintedTargets(attack.view)).toEqual({
+        kind: "exact",
+        max: 3,
+      });
       expect(run.state.dungeon!.bossQuestVictory).toBe(true);
       expect(run.state.dungeon!.defeatedWealdBossIdentities).toEqual(["hag"]);
       expect(run.state.dungeon!.questSummary).toMatchObject({
