@@ -71,7 +71,7 @@ import { selectMonsterSkill } from "../core/monster-stance";
 import { selectMonsterTarget } from "../core/monster-target";
 import type { MonsterTargetHero } from "../core/monster-target";
 import { readPrintedRange, readPrintedTargets } from "../../core/heroes/hero-skill";
-import { readMonsterAttackView } from "../core/monster-skill";
+import { monsterSkillTarget, readMonsterAttackView } from "../core/monster-skill";
 import type { MonsterSkillSelection } from "../core/monster-stance";
 
 export type PrepareMonsterActionCommand = {
@@ -334,7 +334,7 @@ export function prepareMonsterAction(
   const target = selectMonsterTarget(
     {
       verification: card.verification,
-      skills: card.skills.map((skill) => ({ slot: skill.slot, target: skill.target ?? null })),
+      skills: card.skills.map((skill) => ({ slot: skill.slot, target: monsterSkillTarget(skill) })),
     },
     selected.skillSlot,
     heroes,
@@ -342,7 +342,9 @@ export function prepareMonsterAction(
   if (target.status === "refused") return rejectBattleCommand(state, target.reason);
   const selectionDetails = {
     skillId: `${card.id}:skill${selected.skillSlot}`,
-    targetPriority: card.skills.find((skill) => skill.slot === selected.skillSlot)!.target!,
+    targetPriority: monsterSkillTarget(
+      card.skills.find((skill) => skill.slot === selected.skillSlot),
+    )!,
   };
   if (target.status === "noFiniteTarget") {
     const attack = readMonsterAttackView(card, selected.skillSlot);

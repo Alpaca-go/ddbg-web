@@ -1,5 +1,10 @@
+import { attachCoreMonsterAttacks } from "../../src/core/monsters/core-monster-attacks.build";
+import { createIconLookup } from "../../src/shared/icons";
+import { loadIconDictionary } from "../../src/shared/dictionary/load";
+import { readDataJson } from "../../src/shared/write-files";
 import { printIcon } from "../../src/shared/print-icons";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -319,4 +324,164 @@ describe("规范化核心盒", () => {
     expect(byPage.get(12)).toBe("trinket:p012");
     expect(byPage.get(14)).toBe("trinket:p014");
   });
+});
+
+it("Graveyard Slash 按技能位置接受未登记射程图样，拒绝可读伤害漂移", () => {
+  const card = structuredClone(loadNormalizedCorebox().monster_medium.cards[0]!);
+  if (!("skills" in card)) throw new Error("缺少 Bone Soldier");
+  const raw = rawFileSchema
+    .parse(readDataJson("extract/corebox/raw/monster_medium.json"))
+    .cards.find((item) => item.id === card.id)!;
+  const skill = card.skills[0]!;
+  const range = skill.unlabeled_numbers[2]?.anchor;
+  if (range?.type !== "beside_icon" || !range.left_icon) throw new Error("缺少射程位置");
+  const original = range.left_icon.iconId;
+  const replacement = createIconLookup(loadIconDictionary()).resolve("e".repeat(10));
+  expect(replacement.naming).toBe("unverified");
+  range.left_icon = replacement;
+  for (const segment of skill.lines[0]!) {
+    if (segment.type === "icon" && segment.icon.iconId === original) segment.icon = replacement;
+  }
+  const placement = raw.faces.front.icons
+    .filter(({ iconId }) => iconId === original)
+    .sort((a, b) => a.bbox[1] - b.bbox[1])[0]!;
+  placement.iconId = replacement.iconId;
+  expect(attachCoreMonsterAttacks(card, raw)).toEqual(card);
+  skill.unlabeled_numbers[1]!.numeric = 6;
+  expect(() => attachCoreMonsterAttacks(card, raw)).toThrow("核心普通怪物技能卡面漂移");
+});
+
+it("Tempting Goblet 核对未登记图样与压力数值", () => {
+  const card = structuredClone(loadNormalizedCorebox().monster_medium.cards[1]!);
+  if (!("skills" in card)) throw new Error("缺少 Bone Courtier");
+  const raw = rawFileSchema
+    .parse(readDataJson("extract/corebox/raw/monster_medium.json"))
+    .cards.find((item) => item.id === card.id)!;
+  const skill = card.skills[0]!;
+  expect(skill.unlabeled_numbers.map(({ numeric }) => numeric)).toEqual([5, 3, 2]);
+  const replacement = createIconLookup(loadIconDictionary()).resolve("e".repeat(10));
+  expect(replacement.naming).toBe("unverified");
+  const placement = raw.faces.front.icons.find(({ iconId }) =>
+    skill.effect_lines[0]!.some(
+      (part) => part.type === "icon" && part.icon.key === "stress" && part.icon.iconId === iconId,
+    ),
+  )!;
+  placement.iconId = replacement.iconId;
+  for (const line of [skill.lines[2]!, skill.effect_lines[0]!]) {
+    for (const part of line) {
+      if (part.type === "icon" && part.icon.key === "stress") part.icon = replacement;
+    }
+  }
+  expect(attachCoreMonsterAttacks(card, raw)).toEqual(card);
+  const pending = {
+    ...card,
+    verification: { unverified: true, reasons: [`icon:${replacement.iconId}`] },
+  };
+  expect(attachCoreMonsterAttacks(pending, raw)).toEqual(card);
+  // 同一图样在背面出现时，正面技能核准不替背面消除待审状态。
+  pending.back_icons = [...pending.back_icons, replacement];
+  expect(attachCoreMonsterAttacks(pending, raw).verification).toEqual(pending.verification);
+  const value = skill.effect_lines[0]!.at(-1)!;
+  if (value.type !== "text") throw new Error("缺少压力数值");
+  value.text = "+2";
+  expect(() => attachCoreMonsterAttacks(card, raw)).toThrow(/p004 \/ 1/);
+});
+
+it("Bone Arbalist 按卡面位置核准 Quarrel 与 Bayonet Jab", () => {
+  const source = structuredClone(loadNormalizedCorebox().monster_medium.cards).find(
+    (card) => card.id === "monster_medium:p007",
+  )!;
+  if (!("skills" in source)) throw new Error("缺少 Bone Arbalist");
+  const raw = rawFileSchema
+    .parse(readDataJson("extract/corebox/raw/monster_medium.json"))
+    .cards.find((item) => item.id === source.id)!;
+  expect(source.skills[0]?.rules).toMatchObject({
+    coreAttack: {
+      target: "Marked -> Furthest",
+      range: 2,
+      targets: 1,
+      crit: 1,
+      criticalDamage: 8,
+      acc: 9,
+      damage: 5,
+    },
+    damage: { lineIndex: 0, amount: 1, condition: "marked", source: "print_front" },
+    effects: {
+      signatures: ["{target_effects}{damage}+1vs{mark}"],
+      effects: [{ type: "damageBonus", condition: "marked", amount: 1 }],
+    },
+  });
+  expect(source.skills[1]?.rules).toMatchObject({
+    coreAttack: {
+      target: "Closest",
+      range: 0,
+      targets: 1,
+      crit: 0,
+      criticalDamage: 5,
+      acc: 8,
+      damage: 3,
+    },
+    effects: {
+      signatures: ["{self_effects}Self{shuffle}Push1"],
+      effects: [{ type: "shuffle", scope: "self", direction: "push", distance: 1 }],
+    },
+  });
+
+  const replacement = createIconLookup(loadIconDictionary()).resolve("e".repeat(10));
+  expect(replacement.naming).toBe("unverified");
+  const effectIcon = source.skills[0]!.effect_lines[0]!.find(
+    (part) => part.type === "icon" && part.icon.key === "mark",
+  );
+  if (effectIcon?.type !== "icon") throw new Error("缺少 Quarrel Mark 图样");
+  const placement = raw.faces.front.icons.find(({ iconId }) => iconId === effectIcon.icon.iconId)!;
+  placement.iconId = replacement.iconId;
+  for (const line of [source.skills[0]!.lines[2]!, source.skills[0]!.effect_lines[0]!]) {
+    for (const part of line) {
+      if (part.type === "icon" && part.icon.iconId === effectIcon.icon.iconId)
+        part.icon = replacement;
+    }
+  }
+  expect(attachCoreMonsterAttacks(source, raw)).toEqual(source);
+
+  const value = source.skills[0]!.effect_lines[0]!.find(
+    (part) => part.type === "text" && part.text.includes("+1"),
+  );
+  if (value?.type !== "text") throw new Error("缺少 Quarrel 条件伤害数值");
+  value.text = " +2 vs ";
+  expect(() => attachCoreMonsterAttacks(source, raw)).toThrow(/p007 \/ 1/);
+});
+
+it("Bayonet Jab 复用提取的技能行，图样坐标变化时生成同样的规则", () => {
+  const card = structuredClone(
+    loadNormalizedCorebox().monster_medium.cards.find((item) => item.id === "monster_medium:p007")!,
+  );
+  if (!("skills" in card)) throw new Error("缺少 Bone Arbalist");
+  const raw = rawFileSchema
+    .parse(readDataJson("extract/corebox/raw/monster_medium.json"))
+    .cards.find((item) => item.id === card.id)!;
+  const icon = card.skills[1]!.effect_lines[0]!.find(
+    (part) => part.type === "icon" && part.icon.key === "shuffle",
+  );
+  if (icon?.type !== "icon") throw new Error("缺少 Bayonet Jab Push 图样");
+  const placement = raw.faces.front.icons.find(({ iconId }) => iconId === icon.icon.iconId)!;
+  placement.bbox[1] -= 5;
+  placement.bbox[3] -= 5;
+  expect(attachCoreMonsterAttacks(card, raw)).toEqual(card);
+
+  card.skills[1]!.lines.pop();
+  expect(() => attachCoreMonsterAttacks(card, raw)).toThrow(/p007 \/ 2/);
+});
+
+it("核心盒发布文件在临时目录重建后逐字节一致", () => {
+  const output = mkdtempSync(path.join(tmpdir(), "ddbg-corebox-"));
+  try {
+    writeNormalizedCorebox(output);
+    for (const file of readdirSync(output)) {
+      expect(readFileSync(path.join(output, file), "utf8"), file).toBe(
+        readFileSync(path.join(NORMALIZED_ROOT, file), "utf8"),
+      );
+    }
+  } finally {
+    rmSync(output, { recursive: true });
+  }
 });

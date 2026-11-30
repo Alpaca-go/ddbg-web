@@ -1,3 +1,23 @@
+import { CORE_MONSTER_ATTACKS } from "../../../../data/src/core/monsters/core-monster-attacks";
+import { CORE_MONSTER_NO_ACC } from "../../../../data/src/core/monsters/core-monster-no-acc";
+
+const coreMonsterRuleMigrations = [
+  ...CORE_MONSTER_ATTACKS.map(({ id, name, slot, attack }) => ({
+    id,
+    name,
+    slot,
+    key: "coreAttack",
+    value: attack,
+  })),
+  ...CORE_MONSTER_NO_ACC.map(({ id, name, slot, rule }) => ({
+    id,
+    name,
+    slot,
+    key: "coreNoAcc",
+    value: rule,
+  })),
+];
+
 const legacyRulePaths: Readonly<Record<string, readonly string[]>> = {
   actor_damage_bonus: ["actorDamage"],
   allies_stress: ["alliesStress"],
@@ -49,6 +69,33 @@ export function upgradeLegacyCatalogRules(
     if (!before || !after || before.id !== after.id || before.name !== after.name) return old;
     const supplied = record(before.rules);
     if (!legacyIds) {
+      const migrations = coreMonsterRuleMigrations.filter(
+        ({ id, name }) => id === before.id && name === before.name,
+      );
+      if (migrations.length && Array.isArray(before.skills) && Array.isArray(after.skills)) {
+        const replaySkills: unknown[] = after.skills;
+        return {
+          ...before,
+          skills: before.skills.map((row: unknown) => {
+            const migration = migrations.find(({ slot }) => slot === record(row)?.slot);
+            if (!migration) return row;
+            const newSkill = record(
+              replaySkills.find((item) => record(item)?.slot === migration.slot),
+            );
+            const newRules = record(newSkill?.rules);
+            if (!newSkill || !newRules || !equal(newRules[migration.key], migration.value))
+              return row;
+            const { rules: _rules, ...legacySkill } = newSkill;
+            const { [migration.key]: _rule, ...legacyRules } = newRules;
+            void _rules;
+            void _rule;
+            const legacy = Object.keys(legacyRules).length
+              ? { ...legacySkill, rules: legacyRules }
+              : legacySkill;
+            return equal(row, legacy) ? newSkill : row;
+          }),
+        };
+      }
       const verified = record(after.rules);
       // 第 5 组首版的 Absolution 缺少形态字段。只升级其余规则完全匹配的目录记录。
       const suppliedHeal = record(supplied?.healSupport);

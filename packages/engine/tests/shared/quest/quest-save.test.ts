@@ -792,3 +792,96 @@ it.each([
   },
   120000,
 );
+
+it.each([0, 3, 9, 52])(
+  "核心怪物旧档严格回放（已有核准攻击数=%i）",
+  (approvedCount) => {
+    const firstCards = new Set([
+      "monster_medium:p001",
+      "monster_medium:p004",
+      "monster_medium:p010",
+    ]);
+    const previousCards = new Set([...firstCards, "monster_medium:p007"]);
+    const previousSources = {
+      ...coreQuestSources,
+      catalog: {
+        ...coreQuestSources.catalog,
+        monsters: coreQuestSources.catalog.monsters.map((card) => ({
+          ...card,
+          skills: card.skills.map((skill) => {
+            const { rules, ...legacy } = skill;
+            if (!rules?.coreAttack && !rules?.coreNoAcc) return skill;
+            if (
+              rules.coreAttack &&
+              (approvedCount === 52 ||
+                (approvedCount === 3 && firstCards.has(card.id) && !rules.effects) ||
+                (approvedCount === 9 && previousCards.has(card.id)))
+            )
+              return skill;
+            const { coreAttack: _attack, coreNoAcc: _noAcc, ...previousRules } = rules;
+            void _attack;
+            void _noAcc;
+            return Object.keys(previousRules).length ? { ...legacy, rules: previousRules } : legacy;
+          }),
+        })),
+      },
+    };
+    const questStart = { ...start, seed: 5, party: naturalParty };
+    let usedMigratedSkill = false;
+    const previous = naturalQuest(questStart.seed, questStart.questId, true, previousSources, 2, {
+      observe(game, _command, events) {
+        usedMigratedSkill ||= (events ?? []).some((event) => {
+          if (event.type !== "monsterSkillResolved" && event.type !== "monsterSkillTargetsResolved")
+            return false;
+          const cardId = game.battle?.entities.find(
+            ({ id }) => id === event.actorId,
+          )?.monsterCardId;
+          return (
+            (cardId === "monster_medium:p001" && event.skillSlot === 2) ||
+            (cardId === "monster_medium:p004" && event.skillSlot === 1) ||
+            (cardId === "monster_medium:p010" && event.skillSlot !== 1) ||
+            (cardId === "monster_medium:p007" && [1, 2].includes(event.skillSlot))
+          );
+        });
+      },
+    });
+    expect(usedMigratedSkill).toBe(true);
+    const legacy = createQuestSave(questStart, previous.commands, previous.state, previousSources);
+    const current = naturalQuest(questStart.seed, questStart.questId, true);
+    const restored = roundTrip(legacy);
+    expect(restored.game).toEqual(current.state);
+    expect(restored.commands).toEqual(current.commands);
+    expect(previous.events).toEqual(current.events);
+    const forged = structuredClone(legacy);
+    const soldier = (forged.snapshot as unknown as GameState).dungeon!.battleCatalog!.monsters.find(
+      (c) => c.id === "monster_medium:p001",
+    )!;
+    Object.assign(soldier.skills[0]!, { target: "Closest" });
+    expect(() => roundTrip(forged)).toThrow(/快照与回放不一致/);
+    const altered = structuredClone(legacy);
+    const defender = (
+      altered.snapshot as unknown as GameState
+    ).dungeon!.battleCatalog!.monsters.find((c) => c.id === "monster_medium:p010")!;
+    Object.assign(defender.skills[1]!.rules!.effects!.effects[0]!, { duration: 3 });
+    expect(() => roundTrip(altered)).toThrow(/快照与回放不一致/);
+    const arbalistSave = structuredClone(legacy);
+    const arbalist = (
+      arbalistSave.snapshot as unknown as GameState
+    ).dungeon!.battleCatalog!.monsters.find((c) => c.id === "monster_medium:p007")!;
+    Object.assign(arbalist.skills[0]!.rules!.damage!, { amount: 2 });
+    expect(() => roundTrip(arbalistSave)).toThrow(/快照与回放不一致/);
+    const bloodletterSave = structuredClone(legacy);
+    const bloodletter = (
+      bloodletterSave.snapshot as unknown as GameState
+    ).dungeon!.battleCatalog!.monsters.find((card) => card.id === "monster_large:p002")!;
+    bloodletter.skills[0]!.rules!.effects!.signatures[0] = "changed";
+    expect(() => roundTrip(bloodletterSave)).toThrow(/快照与回放不一致/);
+    const rallySave = structuredClone(legacy);
+    const bearer = (
+      rallySave.snapshot as unknown as GameState
+    ).dungeon!.battleCatalog!.monsters.find((card) => card.id === "monster_medium:p016")!;
+    Object.assign(bearer.skills[2]!, { target: "Closest" });
+    expect(() => roundTrip(rallySave)).toThrow(/快照与回放不一致/);
+  },
+  120000,
+);

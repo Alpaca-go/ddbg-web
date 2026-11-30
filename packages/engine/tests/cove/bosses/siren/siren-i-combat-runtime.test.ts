@@ -61,9 +61,17 @@ const crusader = heroProfiles.find((card) => card.name === "CRUSADER")!;
 
 const sirenLife = 72;
 const pelagicLife = 20;
+/** Boss 夹具只借用印刷形状；核准 coreAttack 属于正式卡，不能随技能一起借用。 */
+function borrowedSkill(skill: MonsterCardView["skills"][number]) {
+  const { rules, ...rest } = skill;
+  if (!rules) return rest;
+  const { coreAttack: _coreAttack, ...legacyRules } = rules;
+  void _coreAttack;
+  return Object.keys(legacyRules).length ? { ...rest, rules: legacyRules } : rest;
+}
 const sirenCard: MonsterCardView = {
   ...verifiedMonsterCard(SIREN_I_COMBAT_MONSTER_CARD_ID, sirenLife, 2),
-  skills: [{ ...soldier.skills[0]!, slot: SIREN_I_HIGH_TIDE_SKILL_SLOT }],
+  skills: [{ ...borrowedSkill(soldier.skills[0]!), slot: SIREN_I_HIGH_TIDE_SKILL_SLOT }],
 };
 const pelagicCard = verifiedMonsterCard(SIREN_I_PELAGIC_MONSTER_CARD_ID, pelagicLife);
 

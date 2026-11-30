@@ -73,12 +73,20 @@ const smite = cards<HeroSkillCardView>("hero_skill").find(
 const heroProfiles = cards<NonNullable<BattleSetup["heroStats"]>[number]>("hero_stat").filter(
   (card) => card.attributesVerified && card.level === 1,
 );
-const enragedSkill = soldier.skills.find((skill) => skill.slot === 1)!;
+/** Boss 夹具只借用印刷形状；核准 coreAttack 属于正式卡，不能随技能一起借用。 */
+function borrowedSkill(skill: MonsterCardView["skills"][number]) {
+  const { rules, ...rest } = skill;
+  if (!rules) return rest;
+  const { coreAttack: _coreAttack, ...legacyRules } = rules;
+  void _coreAttack;
+  return Object.keys(legacyRules).length ? { ...rest, rules: legacyRules } : rest;
+}
+const enragedSkill = borrowedSkill(soldier.skills.find((skill) => skill.slot === 1)!);
 const princeCard: MonsterCardView = {
   ...verifiedMonsterCard(SWINE_PRINCE_I_COMBAT_MONSTER_CARD_ID, princeLife, 2),
   skills: [{ ...enragedSkill, slot: SWINE_PRINCE_I_ENRAGED_DESTRUCTION_SKILL_SLOT }],
 };
-const markSkillTemplate = soldier.skills.find((skill) => skill.slot === 1)!;
+const markSkillTemplate = borrowedSkill(soldier.skills.find((skill) => skill.slot === 1)!);
 const wilburMarkSkill = {
   ...markSkillTemplate,
   slot: SWINE_PRINCE_I_WILBUR_MARK_SKILL_SLOT,

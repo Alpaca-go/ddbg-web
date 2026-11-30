@@ -1,0 +1,244 @@
+import { CORE_MONSTER_ATTACKS } from "./core-monster-attacks";
+import { CORE_MONSTER_NO_ACC, coreMonsterNoAccPrint } from "./core-monster-no-acc";
+import type { MonsterEffectPlan } from "./monster-effects";
+import type { RawCard } from "../../shared/card-normalization";
+import { finishVerification } from "../../shared/icons";
+import { monsterEffectLines } from "../../shared/monsters/monster-effect-line";
+import type {
+  NormalizedMonsterLargeCard,
+  NormalizedMonsterMediumCard,
+  Segment,
+} from "../../shared/schema";
+
+const compact = (text: string) => text.replace(/\s+/g, "");
+type IconSegment = Extract<Segment, { type: "icon" }>;
+const isIcon = (part: Segment): part is IconSegment => part.type === "icon";
+
+function matchesEffectLine(
+  line: readonly Segment[],
+  expected: string,
+  matches: (part: IconSegment, key: string) => boolean,
+): boolean {
+  const keys = Array.from(expected.matchAll(/\{([^}]+)\}/g), (match) => match[1]);
+  let index = 0;
+  const actual = line.map((part) => {
+    if (part.type === "text") return part.text;
+    if (part.icon.key === "self_plate") return "";
+    const key = keys[index++];
+    return key && matches(part, key) ? `{${key}}` : "{unexpected}";
+  });
+  return compact(actual.join("")) === expected;
+}
+
+function coreMonsterEffectPlan(
+  entry: (typeof CORE_MONSTER_ATTACKS)[number],
+): MonsterEffectPlan | undefined {
+  const { effects } = entry;
+  if (!effects) return;
+  return {
+    source: "print_front",
+    // 这些效果在同一印刷行，自身与目标可以并排。
+    signatures: [monsterEffectLines(effects, `${entry.id} / ${entry.slot}`).join("")],
+    effects,
+  };
+}
+
+/** 核对提取器已分好的技能头部、数字行与效果栏。 */
+export function attachCoreMonsterAttacks<
+  T extends NormalizedMonsterMediumCard | NormalizedMonsterLargeCard,
+>(card: T, raw: RawCard): T {
+  const entries = [...CORE_MONSTER_ATTACKS, ...CORE_MONSTER_NO_ACC].filter(
+    ({ id }) => id === card.id,
+  );
+  if (!entries.length) return card;
+  const fail = (slot: number) => {
+    throw new Error(`核心普通怪物技能卡面漂移：${card.id} / ${slot}`);
+  };
+  const printFile = card.id.startsWith("monster_large:")
+    ? "DD_EN_COREBOX_CARDS_140x140_monster_large_FRONT.pdf"
+    : "DD_EN_COREBOX_CARDS_70_120_monsters_medium_FRONT.pdf";
+  if (
+    !("skills" in card) ||
+    card.name !== entries[0]!.name ||
+    entries.some(({ level }) => card.level !== (level ?? 1)) ||
+    raw.id !== card.id ||
+    raw.faces.front.page !== card.pages[0] ||
+    raw.faces.front.file !== `02_DD_CARDS_COREBOX/${printFile}` ||
+    entries.some(({ slot }) => card.skills.filter((skill) => skill.slot === slot).length !== 1)
+  )
+    return fail(entries[0]!.slot);
+  const front = new Map<string, number>();
+  for (const { iconId, decor } of raw.faces.front.icons) {
+    if (!decor) front.set(iconId, (front.get(iconId) ?? 0) + 1);
+  }
+  const approvedOccurrences = new Map<string, number>();
+  const matches = (part: IconSegment | undefined, key: string) => {
+    if (!part || !front.has(part.icon.iconId)) return false;
+    const { iconId, naming } = part.icon;
+    if (naming !== "unverified") return naming !== "decor" && part.icon.key === key;
+    approvedOccurrences.set(iconId, (approvedOccurrences.get(iconId) ?? 0) + 1);
+    return true;
+  };
+  const result = {
+    ...card,
+    skills: card.skills.map((skill) => {
+      const entry = entries.find(({ slot }) => slot === skill.slot);
+      if (!entry) return skill;
+      if (skill.name !== entry.skill) return fail(entry.slot);
+      if ("rule" in entry) {
+        const { rule, effects } = entry;
+        const [header = [], ...effectLines] = skill.lines;
+        const [effectLine] = effectLines;
+        const signature = coreMonsterNoAccPrint(entry);
+        const [badge, range, ...targets] = header
+          .filter(isIcon)
+          .filter(({ icon }) => icon.naming !== "decor" && icon.key !== "target_plate");
+        const text = compact(
+          header.map((part) => (part.type === "text" ? part.text : "")).join(""),
+        );
+        const start = compact(`${entry.slot}${entry.skill}`);
+        const number = skill.unlabeled_numbers[0];
+        if (
+          skill.target !== rule.target ||
+          skill.printed_labels.length !== 0 ||
+          !matches(badge, "skill_number") ||
+          effectLines.length !== 1 ||
+          JSON.stringify(effectLines) !== JSON.stringify(skill.effect_lines) ||
+          !matchesEffectLine(effectLine!, signature, matches) ||
+          (rule.side === "self"
+            ? text !== start + rule.target ||
+              range !== undefined ||
+              skill.unlabeled_numbers.length !== 0
+            : (text !== start + rule.target.replace(/\s/g, "") + rule.range &&
+                text !== start + rule.range + rule.target.replace(/\s/g, "")) ||
+              !matches(range, "range") ||
+              targets.length !== (rule.side === "hero" ? rule.targets : 1) ||
+              targets.some(
+                (icon) => !matches(icon, rule.side === "hero" ? "target_hero" : "target_monster"),
+              ) ||
+              skill.unlabeled_numbers.length !== 1 ||
+              number?.numeric !== rule.range ||
+              number.anchor.type !== "beside_icon" ||
+              number.anchor.inside_icon !== null ||
+              number.anchor.left_icon?.iconId !== range?.icon.iconId)
+        )
+          return fail(entry.slot);
+        return {
+          ...skill,
+          rules: {
+            ...skill.rules,
+            ...(effects && {
+              effects: { source: "print_front" as const, effects, signatures: [signature] },
+            }),
+            coreNoAcc: rule,
+          },
+        };
+      }
+      const { attack } = entry;
+      const plan = coreMonsterEffectPlan(entry);
+      const [header = [], numbers = [], ...effectLines] = skill.lines;
+      const expectedEffects = plan?.signatures ?? [];
+      const [badge, range, ...targets] = header
+        .filter(isIcon)
+        .filter(({ icon }) => icon.naming !== "decor" && icon.key !== "target_plate");
+      const headerText = compact(
+        header.map((part) => (part.type === "text" ? part.text : "")).join(""),
+      );
+      const headerStart = compact(`${entry.slot} ${entry.skill}`);
+      const targetAndRange = compact(`${attack.target}${attack.range}`);
+      const rangeAndTarget = compact(`${attack.range}${attack.target}`);
+      const [crit, acc, rangeNumber] = skill.unlabeled_numbers;
+      const [critLabel, accLabel] = skill.printed_labels;
+      const [criticalDamage, normalDamage] = numbers.filter(isIcon);
+      const numberText = compact(
+        numbers.map((part) => (part.type === "text" ? part.text : "{damage}")).join(""),
+      );
+      if (
+        skill.target !== attack.target ||
+        effectLines.length !== expectedEffects.length ||
+        JSON.stringify(effectLines) !== JSON.stringify(skill.effect_lines) ||
+        expectedEffects.some(
+          (expected, index) => !matchesEffectLine(effectLines[index]!, expected, matches),
+        ) ||
+        (headerText !== headerStart + targetAndRange &&
+          headerText !== headerStart + rangeAndTarget) ||
+        !matches(badge, "skill_number") ||
+        !matches(range, "range") ||
+        targets.length !== attack.targets ||
+        targets.some((icon) => !matches(icon, "target_hero")) ||
+        !matches(criticalDamage, "damage") ||
+        !matches(normalDamage, "damage") ||
+        numberText !==
+          `Crit${attack.crit}{damage}${attack.criticalDamage}Acc${attack.acc}{damage}${attack.damage}` ||
+        skill.printed_labels.length !== 2 ||
+        critLabel?.label !== "Crit" ||
+        critLabel.value !== attack.crit ||
+        accLabel?.label !== "Acc" ||
+        accLabel.value !== attack.acc ||
+        skill.unlabeled_numbers.length !== 3 ||
+        crit?.anchor.type !== "printed_label" ||
+        crit.anchor.label !== "Crit" ||
+        crit.numeric !== attack.criticalDamage ||
+        acc?.anchor.type !== "printed_label" ||
+        acc.anchor.label !== "Acc" ||
+        acc.numeric !== attack.damage ||
+        rangeNumber?.anchor.type !== "beside_icon" ||
+        rangeNumber.numeric !== attack.range ||
+        rangeNumber.anchor.inside_icon !== null ||
+        rangeNumber.anchor.left_icon?.iconId !== range?.icon.iconId
+      )
+        return fail(entry.slot);
+      // 保留旧版目录中独立的压力／条件伤害字段，供旧存档严格比较。
+      const legacyEffects = entry.legacyEffectProjection ? plan?.effects : undefined;
+      const stress = legacyEffects?.find((effect) => effect.type === "stress");
+      const bonus = legacyEffects?.find((effect) => effect.type === "damageBonus");
+      return {
+        ...skill,
+        rules: {
+          ...skill.rules,
+          ...(stress && {
+            target: {
+              ...skill.rules?.target,
+              stress: { lineIndex: 0, amount: stress.amount, source: "print_front" },
+            },
+          }),
+          ...(bonus && {
+            damage: {
+              lineIndex: 0,
+              amount: bonus.amount,
+              condition: "marked" as const,
+              source: "print_front" as const,
+            },
+          }),
+          ...(plan && {
+            effects: {
+              ...plan,
+              // 旧档逐字段比较保留提取器录入的 Self 底板。
+              signatures: effectLines.some((line) =>
+                line.some((part) => isIcon(part) && part.icon.key === "self_plate"),
+              )
+                ? plan.signatures.map((line) =>
+                    line.replace("{self_effects}Self", "{self_effects}{self_plate}Self"),
+                  )
+                : plan.signatures,
+            },
+          }),
+          coreAttack: attack,
+        },
+      };
+    }),
+  };
+  const reasons = new Set(card.verification.reasons);
+  // 同一图样若还出现在未核准位置，该位置仍需复核。
+  for (const [iconId, count] of approvedOccurrences) {
+    if (
+      front.get(iconId) === count &&
+      !card.back_icons.some((icon) => icon.iconId === iconId) &&
+      !card.copy_variants.some(({ icon }) => icon.iconId === iconId)
+    )
+      reasons.delete(`icon:${iconId}`);
+  }
+  return reasons.size === card.verification.reasons.length
+    ? result
+    : { ...result, verification: finishVerification(reasons) };
+}

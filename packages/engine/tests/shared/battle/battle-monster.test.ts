@@ -25,6 +25,7 @@ const cards = (
 const soldier = cards.find((card) => card.id === "monster_medium:p001")!;
 const defender = cards.find((card) => card.id === "monster_medium:p010")!;
 const courtier = cards.find((card) => card.id === "monster_medium:p004")!;
+const arbalist = cards.find((card) => card.id === "monster_medium:p007")!;
 const stances: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
 function setup(card = soldier, extras: readonly BattleEntity[] = []): GameState {
   const heroes: BattleEntity[] = stances.map((stance, index) => ({
@@ -182,7 +183,8 @@ function directionCard(): MonsterCardView {
     { type: "icon", icon: { key: "shuffle", naming: "confirmed" } },
     { type: "text", text: "Push 1 or Pull 1" },
   ];
-  const skill = soldier.skills[0]!;
+  const { rules: _rules, ...skill } = soldier.skills[0]!;
+  void _rules;
   return {
     ...soldier,
     skills: [{ ...skill, effect_lines: [effect], lines: [...skill.lines, effect] }],
@@ -490,6 +492,26 @@ describe("已选怪物行动命令（R19–24、R-017、R-020、R-030、R-031）
     expect(entity(result.state, "monster").stress).toBeUndefined();
   });
 
+  it("R22 Arbalist 自身 Push 1 即使落空也移动，位移结束后才续接怪物回合", () => {
+    const turn = patch(monsterTurn(patch(setup(arbalist), "monster", { areaId: "a" })), "h0", {
+      dodge: 100,
+    });
+    const rolled = applyCommand(turn, play(2));
+    expect(rolled.events[0]).toMatchObject({
+      resolution: { outcome: "miss", actorShuffle: { direction: "push", distance: 1 } },
+    });
+    expect(rolled.state.battle!.encounter!.turn.type).toBe("monster");
+    const waiting = applyCommand(rolled.state, { type: "resolveShuffles" });
+    expect(waiting.pendingChoice?.options.map(({ id }) => id)).toContain("b");
+    const done = applyCommand(waiting.state, {
+      type: "resolveChoice",
+      choiceId: waiting.pendingChoice!.id,
+      optionId: "b",
+    });
+    expect(entity(done.state, "monster")).toMatchObject({ areaId: "b", stance: "defensive" });
+    expect(done.events.filter((event) => event.type === "turnEnded")).toHaveLength(1);
+  });
+
   it("R22 自身 Pull 1 即使落空也移动，位移结束后才续接怪物回合", () => {
     const turn = patch(monsterTurn(setup(defender)), "h0", { dodge: 100 });
     const rolled = applyCommand(turn, play(3));
@@ -693,14 +715,52 @@ function eligible(card = soldier, roll = false): MonsterCardView {
 const prepare = { type: "prepareMonsterAction", actorId: "monster" } as const;
 
 describe("怪物选招与目标命令接线（R-015、R-024）", () => {
-  it("真实 Courtier 压力 +1 达到 10，公共命令只触发一次意志检定并结束回合", () => {
+  it("Graveyard Slash 的公共命令从核准规则选目标和结算，不读取印刷栏", () => {
+    const raw = eligible();
+    const current = {
+      ...raw,
+      skills: [
+        {
+          ...raw.skills[0]!,
+          target: null,
+          lines: [],
+          printed_labels: [],
+          unlabeled_numbers: [],
+          effect_lines: directionCard().skills[0]!.effect_lines,
+        },
+      ],
+    };
+    const chosen = applyCommand(monsterTurn(setup(current)), prepare);
+    expect(chosen.state.battle!.monsterAction).toMatchObject({ skillSlot: 1, targetId: "h0" });
+    expect(chosen.events[0]).toMatchObject({ targetPriority: "Most Wounded" });
+    const fired = applyCommand(chosen.state, play());
+    const control = applyCommand(applyCommand(monsterTurn(setup(raw)), prepare).state, play());
+    expect(fired.pendingChoice).toBeUndefined();
+    expect(fired.events).toEqual(control.events);
+    expect(fired.state.battle!.entities).toEqual(control.state.battle!.entities);
+  });
+
+  it("Courtier 从核准效果施加压力 +1，达到 10 只触发一次意志检定", () => {
     let seed = 0;
     while (nextBattleRoll(seed, 0) !== 4) seed++;
-    const placed = patch(
-      patch(setup(courtier), "monster", { stance: "ranged", areaId: "c" }),
-      "h0",
-      { stress: 9 },
-    );
+    const card = {
+      ...courtier,
+      skills: courtier.skills.map((skill) =>
+        skill.slot === 1
+          ? {
+              ...skill,
+              target: null,
+              lines: [],
+              effect_lines: [],
+              printed_labels: [],
+              unlabeled_numbers: [],
+            }
+          : skill,
+      ),
+    };
+    const placed = patch(patch(setup(card), "monster", { stance: "ranged", areaId: "c" }), "h0", {
+      stress: 9,
+    });
     const initial: GameState = {
       ...placed,
       seed,
@@ -868,7 +928,11 @@ describe("怪物选招与目标命令接线（R-015、R-024）", () => {
     const card = eligible(soldier, true);
     const unsupported = {
       ...card,
-      skills: card.skills.map((skill) => ({ ...skill, target: "Unknown priority" })),
+      skills: card.skills.map(({ rules, ...skill }) => ({
+        ...skill,
+        ...(rules && !rules.coreAttack ? { rules } : {}),
+        target: "Unknown priority",
+      })),
     };
     for (const initial of [
       setup(card),

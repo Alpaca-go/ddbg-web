@@ -13,6 +13,12 @@ const cards = JSON.parse(
     "utf8",
   ),
 ) as { cards: MonsterCardView[] };
+const largeCards = JSON.parse(
+  readFileSync(
+    new URL("../../../../data/normalized/corebox/monster_large.json", import.meta.url),
+    "utf8",
+  ),
+) as { cards: MonsterCardView[] };
 function card(page = "p001"): MonsterCardView {
   const found = cards.cards.find((entry) => entry.id === `monster_medium:${page}`);
   if (!found) throw new Error(`缺少怪物 ${page}`);
@@ -163,6 +169,19 @@ describe("已选怪物攻击的纯结算（R19–21）", () => {
     });
   });
 
+  it("Arbalist Bayonet Jab 命中 / 落空都自身 Push 1（R21–22）", () => {
+    expect(resolved(use({ areaDistance: 0 }, 7, 2, "p007"))).toMatchObject({
+      outcome: "hit",
+      damageDealt: 3,
+      actorShuffle: { direction: "push", distance: 1 },
+    });
+    expect(resolved(use({ areaDistance: 0 }, 8, 2, "p007"))).toMatchObject({
+      outcome: "miss",
+      damageDealt: null,
+      actorShuffle: { direction: "push", distance: 1 },
+    });
+  });
+
   it("Courtier 只在命中加压；低光照技能和暴击各是一次压力事件（R-002）", () => {
     expect(resolved(use({ areaDistance: 2, light: 4 }, 10, 1, "p004"))).toMatchObject({
       outcome: "miss",
@@ -187,10 +206,16 @@ describe("已选怪物攻击的纯结算（R19–21）", () => {
       ...original,
       skills: original.skills.map((skill) => {
         const { rules, ...without } = skill;
-        const { effects: _planEffects, target, ...rulesRest } = rules ?? {};
+        const {
+          coreAttack: _coreAttack,
+          effects: _planEffects,
+          target,
+          ...rulesRest
+        } = rules ?? {};
         const { stress: _ruleStress, ...targetRest } = target ?? {};
         if (skill.slot === 1) expect(skill.rules?.target?.stress).toBeDefined();
         void _planEffects;
+        void _coreAttack;
         void _ruleStress;
         return {
           ...without,
@@ -258,11 +283,13 @@ describe("已选怪物攻击的纯结算（R19–21）", () => {
 
   it("效果框中的目标图标不会混入攻击阵营与目标数", () => {
     const modified = structuredClone(card());
+    const { rules: _current, ...legacy } = modified.skills[0]!;
+    void _current;
     const effect = [
       { type: "icon" as const, icon: { key: "target_monster", naming: "confirmed" } },
     ];
     const skill = {
-      ...modified.skills[0]!,
+      ...legacy,
       effect_lines: [effect],
       lines: [...modified.skills[0]!.lines, effect],
     };
@@ -283,7 +310,10 @@ describe("已选怪物攻击的纯结算（R19–21）", () => {
   });
 
   it("未核实卡、空 / 重复技能、null 数字与未命名伤害均拒绝（R-048）", () => {
-    const base = card();
+    const current = card();
+    const { rules: _current, ...legacy } = current.skills[0]!;
+    void _current;
+    const base = { ...current, skills: [legacy, ...current.skills.slice(1)] };
     for (const modified of [
       { ...base, verification: { unverified: true } },
       { ...base, life: 0 },
@@ -324,5 +354,62 @@ describe("已选怪物攻击的纯结算（R19–21）", () => {
       expect(use(patch as unknown as Partial<MonsterCombatState>, 4)).toMatchObject({
         status: "refused",
       });
+  });
+});
+
+const approvedAttacks = [...cards.cards, ...largeCards.cards].flatMap((base) =>
+  (base.skills ?? []).flatMap((skill) =>
+    skill.rules?.coreAttack ? [[skill.name, base, skill, skill.rules.coreAttack] as const] : [],
+  ),
+);
+
+it("遗迹与通用普通怪物的 52 招已录入核准攻击规则", () => {
+  expect(approvedAttacks).toHaveLength(52);
+});
+
+it.each(approvedAttacks)("%s 的核准规则与旧路径在十个骰面上一致", (_, base, skill, attack) => {
+  const { slot } = skill;
+  const { coreAttack: _current, ...legacyRules } = skill.rules!;
+  void _current;
+  const legacy = { ...skill, rules: legacyRules };
+  const published = {
+    ...base,
+    skills: [
+      {
+        ...skill,
+        target: null,
+        lines: [],
+        effect_lines: [],
+        printed_labels: [],
+        unlabeled_numbers: [],
+      },
+    ],
+  };
+  const previous = { ...base, skills: [legacy] };
+  const context = {
+    ...combat,
+    areaDistance: attack.range,
+    targetsInArea: attack.targets,
+    target: { ...combat.target, markStacks: 1 },
+  };
+  for (let roll = 1; roll <= 10; roll++) {
+    const actual = resolveMonsterSkill(published, slot, context, roll);
+    expect(actual.status).toBe("resolved");
+    expect(actual).toEqual(resolveMonsterSkill(previous, slot, context, roll));
+  }
+  const changed = {
+    ...published,
+    skills: [
+      {
+        ...published.skills[0]!,
+        rules: {
+          ...skill.rules,
+          coreAttack: { ...attack, range: attack.range + 1 },
+        },
+      },
+    ],
+  };
+  expect(resolveMonsterSkill(changed, slot, context, 4)).toMatchObject({
+    status: "refused",
   });
 });

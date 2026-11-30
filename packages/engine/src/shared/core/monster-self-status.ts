@@ -1,4 +1,4 @@
-import { readMonsterAttackView } from "./monster-skill";
+import { monsterSkillTarget, readMonsterAttackView } from "./monster-skill";
 import type { MonsterCardView } from "./monster-skill";
 import { readVerifiedStatusEffects } from "./skill-status";
 import { readSelfHeal } from "../../core/heroes/hero-skill";
@@ -24,15 +24,15 @@ export function readMonsterSelfStatuses(
   const skill = matches[0];
   const refuse = (reason: string) => ({ status: "refused" as const, reason });
   if (matches.length !== 1 || !skill) return refuse("怪物技能编号不唯一");
-  if (skill.target !== "Self") return { status: "notSelf" };
+  if (monsterSkillTarget(skill) !== "Self") return { status: "notSelf" };
+  const legacy = skill.rules?.coreNoAcc === undefined;
   const plan = skill.rules?.effects;
   if (
     card.verification.unverified ||
     !Number.isSafeInteger(card.life) ||
     card.life < 1 ||
     !skill.name ||
-    skill.printed_labels.length ||
-    skill.unlabeled_numbers.length ||
+    (legacy && (skill.printed_labels.length || skill.unlabeled_numbers.length)) ||
     !plan?.effects.length ||
     plan.effects.some((effect) =>
       effect.type === "status"
@@ -47,18 +47,19 @@ export function readMonsterSelfStatuses(
   if (compiled.status === "refused") return compiled;
   const header = compiled.view.stats_line ?? [];
   if (
-    header.filter((s) => s.type === "icon").length !== 1 ||
-    header.some(
-      (s) =>
-        s.type === "icon" &&
-        (s.icon.key !== "skill_number" ||
-          !["confirmed", "confirmed_rulebook"].includes(s.icon.naming)),
-    ) ||
-    header
-      .filter((s) => s.type === "text")
-      .map((s) => s.text)
-      .join("")
-      .replace(/\s/g, "") !== `${slot}${skill.name}Self`.replace(/\s/g, "")
+    legacy &&
+    (header.filter((s) => s.type === "icon").length !== 1 ||
+      header.some(
+        (s) =>
+          s.type === "icon" &&
+          (s.icon.key !== "skill_number" ||
+            !["confirmed", "confirmed_rulebook"].includes(s.icon.naming)),
+      ) ||
+      header
+        .filter((s) => s.type === "text")
+        .map((s) => s.text)
+        .join("")
+        .replace(/\s/g, "") !== `${slot}${skill.name}Self`.replace(/\s/g, ""))
   )
     return refuse("纯自身技能头部包含未支持内容，拒绝猜测（R-048）");
   const effects = readVerifiedStatusEffects(compiled.view);

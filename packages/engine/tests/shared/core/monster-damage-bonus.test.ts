@@ -29,20 +29,17 @@ const combat: MonsterCombatState = {
   areaDistance: 2,
   light: 5,
 };
-function withBonus(amount: number): MonsterCardView {
+function withAttackDamage(amount: number): MonsterCardView {
   return {
     ...arbalist,
-    skills: arbalist.skills.map((skill) => {
-      if (skill.slot !== 1) return skill;
-      const { rules, ...rest } = skill;
-      const { effects: _effects, ...rulesRest } = rules ?? {};
-      void _effects;
-      const annotation = { ...rules!.damage!, amount };
-      return {
-        ...rest,
-        rules: { ...rulesRest, damage: annotation },
-      };
-    }),
+    skills: arbalist.skills.map((skill) =>
+      skill.slot === 1 && skill.rules?.coreAttack
+        ? {
+            ...skill,
+            rules: { ...skill.rules, coreAttack: { ...skill.rules.coreAttack, damage: amount } },
+          }
+        : skill,
+    ),
   };
 }
 function setup(card = arbalist): GameState {
@@ -145,12 +142,14 @@ describe("Arbalist I Quarrel 已核实对 Mark +1（R20–21、R-017、R-019、R
       skills: arbalist.skills.map((skill) => {
         const { rules, ...rest } = skill;
         const {
+          coreAttack: _coreAttack,
           effects: _planEffects,
           damage: _ruleDamage,
           damageBonuses: _ruleDamageBonuses,
           ...rulesWithoutPlan
         } = rules ?? {};
         if (skill.slot === 1) expect(skill.rules?.damage).toBeDefined();
+        void _coreAttack;
         void _planEffects;
         void _ruleDamage;
         void _ruleDamageBonuses;
@@ -163,8 +162,26 @@ describe("Arbalist I Quarrel 已核实对 Mark +1（R20–21、R-017、R-019、R
       resolution: { damageDealt: 5, skipped: [{ code: "effect_lines" }] },
     });
     for (const amount of [0, 2, NaN])
-      expect(resolveMonsterSkill(withBonus(amount), 1, marked, 4).status).toBe("refused");
-    const drift = { ...arbalist, skills: arbalist.skills.map((s) => ({ ...s, effect_lines: [] })) };
+      expect(resolveMonsterSkill(withAttackDamage(amount), 1, marked, 4).status).toBe("refused");
+    const drift = {
+      ...arbalist,
+      skills: arbalist.skills.map((skill) => {
+        if (skill.slot !== 1 || !skill.rules?.effects) return skill;
+        const plan = skill.rules.effects;
+        return {
+          ...skill,
+          rules: {
+            ...skill.rules,
+            effects: {
+              ...plan,
+              effects: plan.effects.map((effect) =>
+                effect.type === "damageBonus" ? { ...effect, amount: 2 } : effect,
+              ),
+            },
+          },
+        };
+      }),
+    };
     expect(resolveMonsterSkill(drift, 1, marked, 4).status).toBe("refused");
   });
   it("公共命令按 Mark 选远处英雄、Speed 定位、掷一次攻击骰、只结束一次回合并确定性回放", () => {
@@ -199,7 +216,7 @@ describe("Arbalist I Quarrel 已核实对 Mark +1（R20–21、R-017、R-019、R
     }
     expect(replay()).toEqual(replay());
     expect(initial).toEqual(before);
-    const invalid = applyCommand(setup(withBonus(2)), {
+    const invalid = applyCommand(setup(withAttackDamage(2)), {
       type: "prepareMonsterAction",
       actorId: "m",
     }).state;

@@ -648,7 +648,18 @@
         "text": " 5"
        }
       ]
-     ]
+     ],
+     "rules": {
+      "coreAttack": {
+       "target": "Most Wounded",
+       "range": 1,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 9,
+       "acc": 9,
+       "damage": 5
+      }
+     }
     },
     {
      "slot": 2,
@@ -909,6 +920,15 @@
          "distance": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Furthest",
+       "range": 1,
+       "targets": 1,
+       "crit": 0,
+       "criticalDamage": 6,
+       "acc": 5,
+       "damage": 3
       }
      }
     }
@@ -1838,6 +1858,15 @@
          "amount": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Most Stressed",
+       "range": 2,
+       "targets": 1,
+       "crit": 0,
+       "criticalDamage": 5,
+       "acc": 10,
+       "damage": 3
       }
      }
     },
@@ -1990,7 +2019,18 @@
         "text": " 3"
        }
       ]
-     ]
+     ],
+     "rules": {
+      "coreAttack": {
+       "target": "Closest",
+       "range": 0,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 5,
+       "acc": 7,
+       "damage": 3
+      }
+     }
     }
    ],
    "footer_lines": [
@@ -3011,6 +3051,15 @@
          "amount": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Marked -> Furthest",
+       "range": 2,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 8,
+       "acc": 9,
+       "damage": 5
       }
      }
     },
@@ -3255,6 +3304,15 @@
          "distance": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 0,
+       "targets": 1,
+       "crit": 0,
+       "criticalDamage": 5,
+       "acc": 8,
+       "damage": 3
       }
      }
     }
@@ -4236,7 +4294,18 @@
         "text": " 4"
        }
       ]
-     ]
+     ],
+     "rules": {
+      "coreAttack": {
+       "target": "Closest",
+       "range": 0,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 6,
+       "acc": 8,
+       "damage": 4
+      }
+     }
     },
     {
      "slot": 2,
@@ -4521,6 +4590,15 @@
          "distance": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 0,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 5,
+       "acc": 9,
+       "damage": 3
       }
      }
     },
@@ -4783,6 +4861,15 @@
          "distance": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Furthest",
+       "range": 1,
+       "targets": 1,
+       "crit": 0,
+       "criticalDamage": 5,
+       "acc": 5,
+       "damage": 3
       }
      }
     }
@@ -6849,6 +6936,15 @@
          "distance": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 0,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 12,
+       "acc": 8,
+       "damage": 8
       }
      }
     },
@@ -7055,7 +7151,18 @@
         "text": " 5"
        }
       ]
-     ]
+     ],
+     "rules": {
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 1,
+       "targets": 4,
+       "crit": 2,
+       "criticalDamage": 7,
+       "acc": 9,
+       "damage": 5
+      }
+     }
     }
    ],
    "footer_lines": [
@@ -8282,6 +8389,12 @@
          "amount": 1
         }
        ]
+      },
+      "coreNoAcc": {
+       "side": "hero",
+       "target": "Crowded",
+       "range": 2,
+       "targets": 3
       }
      }
     },
@@ -8526,6 +8639,15 @@
          "distance": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 1,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 14,
+       "acc": 10,
+       "damage": 9
       }
      }
     },
@@ -8768,7 +8890,16 @@
         }
        }
       ]
-     ]
+     ],
+     "rules": {
+      "coreNoAcc": {
+       "side": "ally",
+       "target": "Most Wounded",
+       "range": 2,
+       "buffDuration": 2,
+       "heal": "all"
+      }
+     }
     }
    ],
    "footer_lines": [
@@ -10126,6 +10257,15 @@
          "amount": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 1,
+       "targets": 1,
+       "crit": 0,
+       "criticalDamage": 5,
+       "acc": 8,
+       "damage": 3
       }
      }
     },
@@ -10475,6 +10615,15 @@
          "amount": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 1,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 5,
+       "acc": 5,
+       "damage": 3
       }
      }
     }
@@ -11647,6 +11796,15 @@
          "amount": -1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Most Stressed",
+       "range": 1,
+       "targets": 1,
+       "crit": 0,
+       "criticalDamage": 2,
+       "acc": 9,
+       "damage": 1
       }
      }
     },
@@ -11909,6 +12067,15 @@
          "distance": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Furthest",
+       "range": 2,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 2,
+       "acc": 9,
+       "damage": 1
       }
      }
     },
@@ -12153,6 +12320,15 @@
          "distance": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 1,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 2,
+       "acc": 9,
+       "damage": 1
       }
      }
     }
@@ -13447,6 +13623,15 @@
          "duration": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 1,
+       "targets": 2,
+       "crit": 1,
+       "criticalDamage": 6,
+       "acc": 8,
+       "damage": 4
       }
      }
     },
@@ -13691,6 +13876,15 @@
          "distance": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 0,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 9,
+       "acc": 8,
+       "damage": 5
       }
      }
     },
@@ -13977,6 +14171,15 @@
          "distance": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Furthest",
+       "range": 1,
+       "targets": 1,
+       "crit": 0,
+       "criticalDamage": 5,
+       "acc": 5,
+       "damage": 3
       }
      }
     }
@@ -15060,6 +15263,15 @@
          "duration": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 2,
+       "targets": 4,
+       "crit": 0,
+       "criticalDamage": 4,
+       "acc": 7,
+       "damage": 2
       }
      }
     },
@@ -15304,6 +15516,15 @@
          "distance": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 1,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 5,
+       "acc": 6,
+       "damage": 3
       }
      }
     }
@@ -17424,6 +17645,15 @@
          "scope": "target"
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 1,
+       "targets": 1,
+       "crit": 2,
+       "criticalDamage": 5,
+       "acc": 7,
+       "damage": 3
       }
      }
     }
@@ -18515,6 +18745,15 @@
          "duration": 3
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Furthest",
+       "range": 1,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 2,
+       "acc": 9,
+       "damage": 1
       }
      }
     },
@@ -18829,6 +19068,15 @@
          "amount": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Marked -> Closest",
+       "range": 0,
+       "targets": 1,
+       "crit": 0,
+       "criticalDamage": 4,
+       "acc": 8,
+       "damage": 2
       }
      }
     }
@@ -20008,6 +20256,15 @@
          "amount": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Marked -> Furthest",
+       "range": 2,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 6,
+       "acc": 9,
+       "damage": 4
       }
      }
     },
@@ -20322,6 +20579,15 @@
          "amount": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Marked -> Closest",
+       "range": 0,
+       "targets": 1,
+       "crit": 0,
+       "criticalDamage": 4,
+       "acc": 8,
+       "damage": 2
       }
      }
     }
@@ -21087,7 +21353,18 @@
         "text": " 4"
        }
       ]
-     ]
+     ],
+     "rules": {
+      "coreAttack": {
+       "target": "Closest",
+       "range": 0,
+       "targets": 1,
+       "crit": 0,
+       "criticalDamage": 6,
+       "acc": 7,
+       "damage": 4
+      }
+     }
     },
     {
      "slot": 2,
@@ -21330,6 +21607,15 @@
          "distance": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 1,
+       "targets": 1,
+       "crit": 0,
+       "criticalDamage": 6,
+       "acc": 5,
+       "damage": 4
       }
      }
     }
@@ -22416,6 +22702,15 @@
          "amount": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 1,
+       "targets": 4,
+       "crit": 0,
+       "criticalDamage": 1,
+       "acc": 10,
+       "damage": 0
       }
      }
     },
@@ -22719,6 +23014,15 @@
          "amount": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Most Stressed",
+       "range": 2,
+       "targets": 1,
+       "crit": 0,
+       "criticalDamage": 2,
+       "acc": 10,
+       "damage": 1
       }
      }
     }
@@ -23742,6 +24046,15 @@
          "amount": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Furthest",
+       "range": 2,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 2,
+       "acc": 10,
+       "damage": 1
       }
      }
     },
@@ -23987,6 +24300,15 @@
          "amount": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 0,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 7,
+       "acc": 10,
+       "damage": 4
       }
      }
     }
@@ -26320,6 +26642,15 @@
          "duration": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 0,
+       "targets": 2,
+       "crit": 1,
+       "criticalDamage": 6,
+       "acc": 9,
+       "damage": 4
       }
      }
     },
@@ -26606,6 +26937,15 @@
          "distance": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 1,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 4,
+       "acc": 9,
+       "damage": 3
       }
      }
     }
@@ -27788,6 +28128,10 @@
          "duration": 1
         }
        ]
+      },
+      "coreNoAcc": {
+       "side": "self",
+       "target": "Self"
       }
      }
     },
@@ -28033,6 +28377,15 @@
          "amount": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Furthest",
+       "range": 1,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 8,
+       "acc": 10,
+       "damage": 5
       }
      }
     },
@@ -28277,6 +28630,15 @@
          "distance": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 2,
+       "targets": 1,
+       "crit": 0,
+       "criticalDamage": 4,
+       "acc": 8,
+       "damage": 2
       }
      }
     }
@@ -29596,6 +29958,15 @@
          "duration": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 0,
+       "targets": 2,
+       "crit": 2,
+       "criticalDamage": 11,
+       "acc": 10,
+       "damage": 7
       }
      }
     },
@@ -29841,6 +30212,15 @@
          "amount": 3
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 0,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 16,
+       "acc": 10,
+       "damage": 10
       }
      }
     },
@@ -30163,6 +30543,15 @@
          "distance": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Furthest",
+       "range": 1,
+       "targets": 1,
+       "crit": 0,
+       "criticalDamage": 12,
+       "acc": 7,
+       "damage": 8
       }
      }
     }
@@ -31381,6 +31770,15 @@
          "amount": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 2,
+       "targets": 4,
+       "crit": 1,
+       "criticalDamage": 8,
+       "acc": 10,
+       "damage": 5
       }
      }
     },
@@ -31625,6 +32023,15 @@
          "distance": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 0,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 11,
+       "acc": 9,
+       "damage": 7
       }
      }
     }

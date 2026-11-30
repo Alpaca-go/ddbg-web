@@ -265,21 +265,24 @@ it("攻击分支仍保存正常英雄目标和选招骰，不施加Warning Rattl
   expect(r.state.battle!.rngCursor).toBe(1);
   expect(applyCommand(r.state, select).state).toBe(r.state);
 });
-it("缺计划、伪造范围/Acc、签名漂移或未验证卡原子拒绝，不消耗选招RNG", () => {
+it("缺少核准自身效果或卡待审时原子拒绝，旧路径仍检查印刷漂移", () => {
   const skill = card.skills[0]!;
   const { effects: _plan, ...rules } = skill.rules!;
   void _plan;
   const withoutPlan = { ...skill, rules };
+  const { coreNoAcc: _rule, ...legacyRules } = skill.rules!;
+  void _rule;
+  const legacy = { ...skill, rules: legacyRules };
   for (const changed of [
     withoutPlan,
-    { ...skill, printed_labels: [{ label: "Acc" as const, value: 9, raw: "Acc 9" }] },
+    { ...legacy, printed_labels: [{ label: "Acc" as const, value: 9, raw: "Acc 9" }] },
     {
-      ...skill,
+      ...legacy,
       unlabeled_numbers: [
         { text: "0", numeric: 0, anchor: { type: "printed_label" as const, label: "Range" } },
       ],
     },
-    { ...skill, effect_lines: [] },
+    { ...legacy, effect_lines: [] },
   ]) {
     const invalid = { ...card, skills: [changed, ...card.skills.slice(1)] };
     const initial = setup(seedFor(true), "aggressive", invalid),
@@ -290,4 +293,8 @@ it("缺计划、伪造范围/Acc、签名漂移或未验证卡原子拒绝，不
   }
   const unverified = { ...card, verification: { unverified: true } };
   expect(readMonsterSelfStatuses(unverified, 1).status).toBe("refused");
+  const withoutPrint = { ...skill, lines: [], effect_lines: [], target: null };
+  expect(readMonsterSelfStatuses({ ...card, skills: [withoutPrint] }, 1)).toEqual(
+    readMonsterSelfStatuses(card, 1),
+  );
 });

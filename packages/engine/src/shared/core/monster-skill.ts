@@ -1,3 +1,14 @@
+import {
+  CORE_MONSTER_ATTACKS,
+  coreMonsterAttackSchema,
+} from "../../../../data/src/core/monsters/core-monster-attacks";
+import type { CoreMonsterAttack } from "../../../../data/src/core/monsters/core-monster-attacks";
+import {
+  CORE_MONSTER_NO_ACC,
+  WICKED_SURGE,
+  coreMonsterNoAccSchema,
+  type CoreMonsterNoAcc,
+} from "../../../../data/src/core/monsters/core-monster-no-acc";
 import { BURN_THE_HERETIC, isPyreCard } from "../../../../data/src/core/bosses/fanatic/pyre";
 import { WEALD_MONSTER_ATTACK_RULES } from "../../../../data/src/weald/monsters/monster-rulings";
 import {
@@ -5,8 +16,11 @@ import {
   resolveMonsterAttackEffects,
 } from "../../core/heroes/hero-skill";
 import type { MonsterStanceGroup } from "./monster-stance";
-import type { MonsterEffectPlan } from "../../../../data/src/core/monsters/monster-effects";
-import { compileMonsterEffectPlan } from "./monster-effect-plan";
+import {
+  monsterEffectPlanSchema,
+  type MonsterEffectPlan,
+} from "../../../../data/src/core/monsters/monster-effects";
+import { compileApprovedMonsterEffectPlan, compileMonsterEffectPlan } from "./monster-effect-plan";
 import { readWealdMonsterAttack } from "../../weald/monsters/monster-attack";
 import type { WealdMonsterAttack } from "../../../../data/src/weald/monsters/monster-rulings";
 import { readNecromancerISkillEffects } from "../../core/bosses/necromancer/necromancer-i-skill";
@@ -57,6 +71,8 @@ export type MonsterSkillView = Pick<
   readonly rules?: SkillRules & {
     readonly effects?: MonsterEffectPlan;
     readonly wealdAttack?: WealdMonsterAttack;
+    readonly coreAttack?: CoreMonsterAttack;
+    readonly coreNoAcc?: CoreMonsterNoAcc;
   };
   /** R-254／R-255 专属入锅效果；未印刷伤害不得补成普通攻击数字。 */
   readonly hagIntoPot?: true;
@@ -67,6 +83,12 @@ export type MonsterSkillView = Pick<
   readonly target?: string | null;
   readonly lines: readonly (readonly SkillSegment[])[];
 };
+
+export function monsterSkillTarget(skill: MonsterSkillView | undefined): string | null {
+  return (
+    skill?.rules?.coreAttack?.target ?? skill?.rules?.coreNoAcc?.target ?? skill?.target ?? null
+  );
+}
 
 export type MonsterCardView = {
   readonly type_position_tags?: readonly string[];
@@ -131,6 +153,7 @@ export type MonsterSkillResolution = {
 export function needsMonsterSkillShuffleChoice(monster: MonsterCardView, slot: number): boolean {
   const skill = monster.skills.find((entry) => entry.slot === slot);
   if (isPyreCard(monster.id)) return false;
+  if (skill?.rules?.coreAttack !== undefined || skill?.rules?.coreNoAcc !== undefined) return false;
   const wealdAttack = skill?.rules?.wealdAttack;
   if (wealdAttack) {
     const attack = readWealdMonsterAttack(monster, skill!);
@@ -158,6 +181,30 @@ function lineKey(line: readonly SkillSegment[]): string {
   );
 }
 
+export function readCoreMonsterNoAcc(card: MonsterCardView, slot: number) {
+  const skills = card.skills.filter((skill) => skill.slot === slot);
+  const skill = skills[0];
+  const approved = CORE_MONSTER_NO_ACC.find((entry) => entry.id === card.id && entry.slot === slot);
+  if (
+    !approved ||
+    card.verification.unverified ||
+    skills.length !== 1 ||
+    !skill ||
+    skill.name !== approved.skill ||
+    skill.rules?.coreAttack !== undefined
+  )
+    return;
+  const rule = coreMonsterNoAccSchema.safeParse(skill.rules?.coreNoAcc);
+  const effects = monsterEffectPlanSchema.optional().safeParse(skill.rules?.effects);
+  if (
+    rule.success &&
+    effects.success &&
+    JSON.stringify(rule.data) === JSON.stringify(approved.rule) &&
+    JSON.stringify(effects.data?.effects) === JSON.stringify(approved.effects)
+  )
+    return approved;
+}
+
 /** 排除效果框后复用同一份攻击 / 目标图标视图，移动不另猜版面。 */
 export function readMonsterAttackView(
   monster: MonsterCardView,
@@ -166,6 +213,7 @@ export function readMonsterAttackView(
   | {
       readonly status: "ready";
       readonly view: HeroSkillCardView;
+      readonly noAttackRoll?: true;
       readonly selfLight?: number;
       readonly targetLight?: number;
       readonly necromancerSummon?: true;
@@ -219,6 +267,104 @@ export function readMonsterAttackView(
     WEALD_MONSTER_ATTACK_RULES.some(({ cardId }) => cardId === monster.id)
   )
     return readWealdMonsterAttack(monster, skill);
+  if (skill.rules?.coreNoAcc !== undefined) {
+    const approved = readCoreMonsterNoAcc(monster, skillSlot);
+    if (!approved) return { status: "refused", reason: "核心怪物缺少核准的无骰技能规则" };
+    const { rule, effects } = approved;
+    const icon = (key: string): SkillSegment => ({
+      type: "icon",
+      icon: { key, naming: "confirmed" },
+    });
+    const view: HeroSkillCardView = {
+      id: `${monster.id}:skill${skillSlot}`,
+      hero: null,
+      verification: monster.verification,
+      printed_labels: [],
+      unlabeled_numbers:
+        rule.side === "self"
+          ? []
+          : [
+              {
+                numeric: rule.range,
+                anchor: {
+                  type: "beside_icon",
+                  left_icon: { key: "range", naming: "confirmed" },
+                  inside_icon: null,
+                },
+              },
+            ],
+      stats_line:
+        rule.side === "self"
+          ? []
+          : [
+              icon("range"),
+              ...(rule.side === "hero"
+                ? Array.from({ length: rule.targets }, () => icon("target_hero"))
+                : [icon("target_monster")]),
+            ],
+      effect_lines: [],
+    };
+    if (!effects) return { status: "ready", view };
+    const compiled = compileApprovedMonsterEffectPlan(view, effects);
+    return compiled.status === "ready" && rule.side === "hero"
+      ? { ...compiled, noAttackRoll: true }
+      : compiled;
+  }
+  if (skill.rules?.coreAttack !== undefined) {
+    const checked = coreMonsterAttackSchema.safeParse(skill.rules.coreAttack);
+    const approved = CORE_MONSTER_ATTACKS.find(
+      ({ id, slot }) => id === monster.id && slot === skillSlot,
+    );
+    if (
+      !checked.success ||
+      monster.verification.unverified ||
+      !approved ||
+      skill.name !== approved.skill ||
+      JSON.stringify(checked.data) !== JSON.stringify(approved.attack)
+    )
+      return { status: "refused", reason: "核心怪物缺少核准攻击参数" };
+    const checkedEffects = monsterEffectPlanSchema.optional().safeParse(effectsPlan);
+    if (
+      !checkedEffects.success ||
+      JSON.stringify(checkedEffects.data?.effects) !== JSON.stringify(approved.effects)
+    )
+      return { status: "refused", reason: "核心怪物缺少核准效果参数" };
+    const { crit, criticalDamage, acc, damage, range, targets } = checked.data;
+    const icon = (key: string): SkillSegment => ({
+      type: "icon",
+      icon: { key, naming: "confirmed" },
+    });
+    const view: HeroSkillCardView = {
+      id: monster.id + ":skill" + skillSlot,
+      hero: null,
+      verification: monster.verification,
+      printed_labels: [
+        { label: "Crit", value: crit },
+        { label: "Acc", value: acc },
+      ],
+      unlabeled_numbers: [
+        { numeric: criticalDamage, anchor: { type: "printed_label", label: "Crit" } },
+        { numeric: damage, anchor: { type: "printed_label", label: "Acc" } },
+        {
+          numeric: range,
+          anchor: {
+            type: "beside_icon",
+            left_icon: { key: "range", naming: "confirmed" },
+            inside_icon: null,
+          },
+        },
+      ],
+      stats_line: [
+        icon("damage"),
+        icon("range"),
+        ...Array.from({ length: targets }, () => icon("target_hero")),
+      ],
+      effect_lines: [],
+    };
+    return checkedEffects.data
+      ? compileApprovedMonsterEffectPlan(view, checkedEffects.data.effects)
+      : { status: "ready", view };
+  }
   const excluded = new Set<number>();
   for (const effectLine of skill.effect_lines) {
     const key = lineKey(effectLine);
@@ -239,7 +385,14 @@ export function readMonsterAttackView(
   };
   const necromancer = readNecromancerISkillEffects(view);
   if (necromancer) return { status: "ready", view: necromancer, necromancerSummon: true };
-  return effectsPlan ? compileMonsterEffectPlan(view, effectsPlan) : { status: "ready", view };
+  if (!effectsPlan) return { status: "ready", view };
+  const compiled = compileMonsterEffectPlan(view, effectsPlan);
+  // 旧目录的 Wicked Surge 已核准即时结算，读档仍沿用原技能识别。
+  return compiled.status === "ready" &&
+    monster.id === WICKED_SURGE.id &&
+    skillSlot === WICKED_SURGE.slot
+    ? { ...compiled, noAttackRoll: true }
+    : compiled;
 }
 
 /**
@@ -298,6 +451,7 @@ function resolveMonsterSkillInternal(
   const matches = monster.skills.filter((skill) => skill.slot === skillSlot);
   if (matches.length !== 1) return refused("怪物卡没有唯一对应的技能编号");
   const skillPlan = matches[0]!.rules?.effects;
+  const coreAttack = matches[0]!.rules?.coreAttack;
   if (combat.actor === undefined || "stress" in combat.actor) {
     return refused("必须提供怪物使用者，怪物没有压力轨");
   }
@@ -313,12 +467,19 @@ function resolveMonsterSkillInternal(
   const attack = readMonsterAttackView(monster, skillSlot);
   if (attack.status === "refused") return refused(attack.reason);
   const ordered =
-    monster.id === "monster_large:p003" &&
-    skillSlot === 3 &&
-    skillPlan?.signatures[0] === "{target_effects}{light}-1,{stress}+2,{disease}";
-  // 完整计划已由readMonsterAttackView校验；R-084先只结算攻击/暴击压力。
+    coreAttack?.targetEffectOrder === "afterAllAttacks" ||
+    (coreAttack === undefined &&
+      monster.id === "monster_large:p003" &&
+      skillSlot === 3 &&
+      skillPlan?.signatures[0] === "{target_effects}{light}-1,{stress}+2,{disease}");
   let view = attack.view;
+  let orderedTargetEffects: HeroSkillResolution["orderedMonsterTargetEffects"];
   if (ordered) {
+    const light = attack.targetLight;
+    const stress = view.rules?.target?.stress?.amount;
+    if (!light || !stress || !view.targetDisease)
+      return refused("逐目标结算缺少降光、压力或疾病效果");
+    orderedTargetEffects = { light, stress };
     view = {
       ...view,
       effect_lines: [],
@@ -362,7 +523,7 @@ function resolveMonsterSkillInternal(
       skillPlan?.effects[0]?.type === "stress" &&
       skillPlan?.effects[1]?.type === "light"
     ) &&
-    !(monster.id === "monster_medium:p016" && skillSlot === 1 && skillPlan) &&
+    !attack.noAttackRoll &&
     !(
       monster.id === "monster_medium:p086" &&
       skillSlot === 3 &&
@@ -408,8 +569,8 @@ function resolveMonsterSkillInternal(
           ...(view.targetDisease && baseResolution.outcome !== "miss"
             ? { targetDisease: true as const }
             : {}),
-          ...(ordered && baseResolution.outcome !== "miss"
-            ? { orderedMonsterTargetEffects: { light: -1 as const, stress: 2 as const } }
+          ...(orderedTargetEffects && baseResolution.outcome !== "miss"
+            ? { orderedMonsterTargetEffects: orderedTargetEffects }
             : {}),
           actorLightDelta:
             (baseResolution.actorLightDelta ?? 0) +

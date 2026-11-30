@@ -1,3 +1,4 @@
+import { attachCoreMonsterAttacks } from "../../core/monsters/core-monster-attacks.build";
 import { verifyPyrePrint } from "../../core/bosses/fanatic/pyre.build";
 import { attachVerifiedCollectedLife } from "../../core/bosses/verified-collected-life.build";
 import type {
@@ -15,8 +16,6 @@ import { attachVerifiedLargeMonsterFields } from "../../core/monsters/verified-l
 import { attachVerifiedMonsterProtection } from "../../core/monsters/verified-monster-protection.build";
 import { attachVerifiedMonsterEffects } from "../../core/monsters/verified-monster-effects.build";
 import { attachVerifiedHeartOfDarknessSkillRanges } from "../../core/bosses/verified-heart-of-darkness-ranges.build";
-import { attachVerifiedMonsterStress } from "../../core/monsters/verified-monster-stress.build";
-import { attachVerifiedMonsterDamage } from "../../core/monsters/verified-monster-damage.build";
 import { applyMonsterResistances } from "../../core/monsters/monster-resistances.build";
 import { MONSTER_RESISTANCES } from "../../core/monsters/monster-resistances-data";
 import { withMonsterCardRules } from "../rules";
@@ -138,7 +137,10 @@ export function buildMonsterMedium(
         verification: finishVerification(reasons),
       };
     }
-    return buildMonsterCard(card, printed, lookup);
+    const normalized = buildMonsterCard(card, printed, lookup);
+    return sourceRoot === "extract/corebox"
+      ? attachCoreMonsterAttacks(normalized, printed)
+      : normalized;
   });
   return normalizedMonsterMediumFileSchema.parse({
     schema: "ddbg-normalized-v0",
@@ -153,13 +155,9 @@ export function buildMonsterMedium(
     cards: applyMonsterResistances(
       (sourceRoot === "extract/corebox"
         ? attachVerifiedMonsterEffects(
-            attachVerifiedMonsterDamage(
-              attachVerifiedMonsterStress(
-                attachVerifiedMonsterProtection(
-                  attachVerifiedMonsterSpeeds(
-                    attachVerifiedMonsterStances(attachVerifiedCollectedLife(cards)),
-                  ),
-                ),
+            attachVerifiedMonsterProtection(
+              attachVerifiedMonsterSpeeds(
+                attachVerifiedMonsterStances(attachVerifiedCollectedLife(cards)),
               ),
             ),
           )
@@ -177,9 +175,13 @@ export function buildMonsterLarge(
   sourceRoot: "extract/corebox" | "extract/extension/weald" = "extract/corebox",
 ): NormalizedMonsterLargeFile {
   const rawCards = rawIndex(raw);
-  const cards = parsed.cards.map((card) =>
-    buildMonsterCard(card, requireRaw(rawCards, card.id), lookup),
-  );
+  const cards = parsed.cards.map((card) => {
+    const printed = requireRaw(rawCards, card.id);
+    const normalized = buildMonsterCard(card, printed, lookup);
+    return sourceRoot === "extract/corebox"
+      ? attachCoreMonsterAttacks(normalized, printed)
+      : normalized;
+  });
   return normalizedMonsterLargeFileSchema.parse({
     schema: "ddbg-normalized-v0",
     dictionary_version: "1.8",
