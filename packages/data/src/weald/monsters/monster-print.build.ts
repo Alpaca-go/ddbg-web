@@ -23,14 +23,23 @@ export function verifyWealdAttackPrint(
     NormalizedMonsterLargeCard["skills"][number],
     "name" | "target" | "lines" | "effect_lines" | "printed_labels" | "unlabeled_numbers"
   >,
-  entry: Omit<WealdMonsterAttack, "ruling"> & { ruling: "R-230" | "R-263" },
+  entry: Omit<WealdMonsterAttack, "ruling" | "crit" | "criticalDamage" | "acc" | "damage"> & {
+    ruling: "R-230" | "R-253" | "R-263";
+    crit?: number;
+    criticalDamage?: number;
+    acc?: number;
+    damage?: number;
+  },
   frontIcons: ReadonlySet<string>,
+  expectedEffect = wealdMonsterEffectLine(entry),
 ): string[] {
   const number = (label: string) =>
     skill.unlabeled_numbers.find(
       (item) => item.anchor.type === "printed_label" && item.anchor.label === label,
     )?.numeric;
-  const [header, , ...printedEffects] = skill.lines;
+  const [header] = skill.lines;
+  const labelled = entry.acc === undefined ? 0 : 2;
+  const printedEffects = skill.lines.slice(labelled === 0 ? 1 : 2);
   const [badge, skillName, rangeIcon, ...targetSegments] = header ?? [];
   const name = compact(`${entry.slot} ${entry.name}`);
   const target = compact(entry.target);
@@ -50,7 +59,6 @@ export function verifyWealdAttackPrint(
   const printedTargets =
     entry.cardId === "monster_medium:weald:p001" && entry.slot === 3 ? 4 : entry.targets;
   const signatures = skill.effect_lines.map(printSignature);
-  const expectedEffect = wealdMonsterEffectLine(entry);
   const expectedIcons = Array.from(expectedEffect.matchAll(/\{([^}]+)\}/g), (match) => match[1]!);
   const effectLine = skill.effect_lines[0] ?? [];
   let iconIndex = 0;
@@ -73,8 +81,8 @@ export function verifyWealdAttackPrint(
     !matchesMonsterPrintIcon(badge.icon, "skill_number") ||
     !headingMatches ||
     skill.name !== entry.name ||
-    skill.printed_labels.length !== 2 ||
-    skill.unlabeled_numbers.length !== 3 ||
+    skill.printed_labels.length !== labelled ||
+    skill.unlabeled_numbers.length !== labelled + 1 ||
     compact(skill.target ?? "") !== compact(entry.target) ||
     skill.printed_labels.find((label) => label.label === "Crit")?.value !== entry.crit ||
     skill.printed_labels.find((label) => label.label === "Acc")?.value !== entry.acc ||
