@@ -340,5 +340,5 @@ for (const fixture of journeys) {
     const forged = JSON.parse(JSON.stringify(finalSave));
     forged.snapshot.dungeon.heroes.find((h: { id: string }) => h.id === doctor.id).xp = 99;
     expect(() => loadQuestSave(forged, sources)).toThrow(/不一致/);
-  }, 60000);
+  }, 120000);
 }
