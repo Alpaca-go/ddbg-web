@@ -10,11 +10,15 @@ export const COVE_QUEST_FRONT =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf";
 
 /**
- * 底栏分布：仅映射与 Weald `WEALD_QUEST_TOKEN_HASH` **同 hash** 的图标（R-048）。
- * Cove 专有新 hash（objective / empty / trap / lair 等变体）待 Kyries 裁定前不写入 kind。
+ * 底栏分布 hash → kind（R-048 / Kyries 2026-11-29 Cove 任务图标审阈；见 docs/handoffs/cove-icon-decisions-confirmed-2026-11-29.json）。
+ * 不并入 Weald 指纹；`be78e95113`（lair）、`584507e207`（重叠误检）仍待确认，不写入。
  */
-/** 与 Weald 已裁定 **同 hash**（经 `printSourceIcon` 引用 Weald 快照，R-048）。 */
 export const COVE_QUEST_TOKEN_HASH: Readonly<Record<string, RoomTokenKind>> = {
+  [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p001:front:7")]: "objective",
+  [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p001:front:8")]: "empty",
+  [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p003:front:7")]: "trap",
+  [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p002:front:5")]: "curio",
+  [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p003:front:4")]: "empty",
   [printSourceIcon("extension/weald/raw/quest.json:quest:weald:p001:front:7")]: "dark",
   [printSourceIcon("extension/weald/raw/quest.json:quest:weald:p001:front:8")]: "curio",
   [printSourceIcon("extension/weald/raw/quest.json:quest:weald:p002:front:9")]: "treasure",

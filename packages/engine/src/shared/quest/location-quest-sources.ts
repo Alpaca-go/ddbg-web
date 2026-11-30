@@ -10,6 +10,9 @@ import { createWealdLevelOneMonsterPoolState } from "../../weald/monsters/monste
 import { createWealdHigherMonsterPoolState } from "../../weald/monsters/higher-monster-pool";
 import { buildWealdHigherMonsterCatalog } from "../../weald/monsters/higher-monster-catalog";
 import { buildWealdTaskMonsterCatalog } from "../../weald/monsters/task-monster-catalog";
+import { buildCoveEmbarkMonsterCatalog } from "../../cove/monsters/embark-monster-catalog";
+import { createCoveLevelOneMonsterPoolState } from "../../cove/monsters/monster-pool";
+import type { CoveQuestSources } from "../dungeon/dungeon-quest-entry";
 
 export type WealdQuestSources = {
   readonly medium: unknown;
@@ -20,13 +23,40 @@ export type WealdQuestSources = {
 /** R9–R10、W3：从可信来源及开局包选择重建；不读取快照自带的目录作来源。 */
 export function rebuildLocationQuestDecks(
   sources: CoreQuestSources,
-  location: "ruins" | "weald",
+  location: "ruins" | "weald" | "cove",
   level: number,
   packs?: readonly ContentPackId[],
   version?: "weald-higher-v1" | "weald-tasks-v1",
 ) {
   const selected = packs === undefined ? sources : sourcesForContentPacks(sources, packs);
   if (location === "ruins") return rebuildCoreQuestDecks(selected);
+  if (location === "cove") {
+    if (level !== 1 || !packs?.includes("cove") || !selected.cove)
+      throw new Error("Cove 地点来源需要已选内容包、I 级任务与完整核准目录");
+    const local: CoveQuestSources = selected.cove;
+    const commonIds = new Set(
+      selected.monsters
+        .filter((card) => card.location === "common" && card.level === 1)
+        .map((card) => card.combatCardId),
+    );
+    const common = selected.catalog.monsters.filter((card) => commonIds.has(card.id));
+    if (common.length !== commonIds.size) throw new Error("Cove 通用战斗目录缺失或重复");
+    const coveCatalog = buildCoveEmbarkMonsterCatalog();
+    return {
+      catalog: {
+        ...selected.catalog,
+        monsters: [...common, ...coveCatalog],
+      },
+      curios: locationCurioPool(selected.curios, {
+        location: "cove",
+        cards: local.curios,
+      }),
+      monsterPool: createCoveLevelOneMonsterPoolState({
+        contentPacks: packs,
+        core: selected.monsters,
+      }),
+    };
+  }
   const higher =
     (version === "weald-higher-v1" || version === "weald-tasks-v1") && (level === 2 || level === 3);
   if (

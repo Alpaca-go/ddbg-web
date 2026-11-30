@@ -582,7 +582,7 @@ export function chooseNextQuest(
       active: null,
     },
     curio: locationDecks?.curio ?? { ...curioBase, active: null },
-    ...(locationDecks?.setAsideRoomCardId
+    ...(locationDecks && "setAsideRoomCardId" in locationDecks && locationDecks.setAsideRoomCardId
       ? { setAsideRoomCardId: locationDecks.setAsideRoomCardId }
       : {}),
     ...(quest.id === "quest:weald:p002"

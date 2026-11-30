@@ -50,7 +50,7 @@ describe("Cove II/III 任务印刷目录（未接 basicQuests / 出征）", () =
   it("II/III 目录未写入 basicQuests", () => {
     const basicIds = new Set(basicQuests.map((q) => q.id));
     for (const card of built.cards) {
-      expect(basicIds.has(card.id)).toBe(false);
+      expect((basicIds as Set<string>).has(card.id)).toBe(false);
     }
     const withCove = questsForContentPacks(2, ["core", "cove"]).map((q) => q.id);
     for (const card of built.cards) {

@@ -43,8 +43,20 @@
       ],
       "distribution": {
         "questId": "quest:cove:p001",
-        "source": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf p1; FRONT-only; 已裁定同 hash: af3ce426ec→dark, 67dc216fc3→curio, a488fd5ff1→treasure; 待确认 hash: 2140042d06, 2efab15a07, 37173ff105, 584507e207（未写入 counts）",
+        "source": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf p1; FRONT-only; 已裁定同 hash: 2efab15a07→objective, 37173ff105→empty, 2140042d06→trap, 7608a63135→curio, 04e53fa5cc→empty, af3ce426ec→dark, 67dc216fc3→curio, a488fd5ff1→treasure; 待确认 hash: 584507e207（未写入 counts）",
         "counts": [
+          {
+            "kind": "objective",
+            "count": 2
+          },
+          {
+            "kind": "empty",
+            "count": 1
+          },
+          {
+            "kind": "trap",
+            "count": 2
+          },
           {
             "kind": "curio",
             "count": 1
@@ -84,13 +96,27 @@
         "{icon:37173ff105} 1 {icon:af3ce426ec} 1 {icon:7608a63135} {icon:a2e7f1dd7b} 2",
         "{icon:a488fd5ff1} 1 {icon:be78e95113} 2 {icon:2140042d06} 1"
       ],
-      "specialRuleLines": ["Always initiate battle in Curio Rooms."],
+      "specialRuleLines": [
+        "Always initiate battle in Curio Rooms."
+      ],
       "distribution": {
         "questId": "quest:cove:p002",
-        "source": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf p2; FRONT-only; 已裁定同 hash: af3ce426ec→dark, 67dc216fc3→curio, a488fd5ff1→treasure; 待确认 hash: 2140042d06, 37173ff105, 7608a63135, be78e95113（未写入 counts）",
+        "source": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf p2; FRONT-only; 已裁定同 hash: 2efab15a07→objective, 37173ff105→empty, 2140042d06→trap, 7608a63135→curio, 04e53fa5cc→empty, af3ce426ec→dark, 67dc216fc3→curio, a488fd5ff1→treasure; 待确认 hash: be78e95113（未写入 counts）",
         "counts": [
           {
+            "kind": "empty",
+            "count": 1
+          },
+          {
+            "kind": "curio",
+            "count": 2
+          },
+          {
             "kind": "dark",
+            "count": 1
+          },
+          {
+            "kind": "trap",
             "count": 1
           },
           {
@@ -137,8 +163,20 @@
       ],
       "distribution": {
         "questId": "quest:cove:p003",
-        "source": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf p3; FRONT-only; 已裁定同 hash: af3ce426ec→dark, 67dc216fc3→curio, a488fd5ff1→treasure; 待确认 hash: 04e53fa5cc, 2140042d06, 2efab15a07, 3ee6243549（未写入 counts）",
+        "source": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf p3; FRONT-only; 已裁定同 hash: 2efab15a07→objective, 37173ff105→empty, 2140042d06→trap, 7608a63135→curio, 04e53fa5cc→empty, af3ce426ec→dark, 67dc216fc3→curio, a488fd5ff1→treasure; 待确认 hash: 3ee6243549（未写入 counts）",
         "counts": [
+          {
+            "kind": "objective",
+            "count": 3
+          },
+          {
+            "kind": "empty",
+            "count": 1
+          },
+          {
+            "kind": "trap",
+            "count": 1
+          },
           {
             "kind": "dark",
             "count": 1
@@ -181,10 +219,22 @@
       ],
       "distribution": {
         "questId": "quest:cove:p004",
-        "source": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf p4; FRONT-only; 已裁定同 hash: af3ce426ec→dark, 67dc216fc3→curio, a488fd5ff1→treasure; 待确认 hash: 2140042d06, 37173ff105, 7608a63135, be78e95113（未写入 counts）",
+        "source": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf p4; FRONT-only; 已裁定同 hash: 2efab15a07→objective, 37173ff105→empty, 2140042d06→trap, 7608a63135→curio, 04e53fa5cc→empty, af3ce426ec→dark, 67dc216fc3→curio, a488fd5ff1→treasure; 待确认 hash: be78e95113（未写入 counts）",
         "counts": [
           {
+            "kind": "empty",
+            "count": 1
+          },
+          {
+            "kind": "curio",
+            "count": 1
+          },
+          {
             "kind": "dark",
+            "count": 1
+          },
+          {
+            "kind": "trap",
             "count": 1
           },
           {
@@ -242,8 +292,20 @@
       ],
       "distribution": {
         "questId": "quest:cove:p005",
-        "source": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf p5; FRONT-only; 已裁定同 hash: af3ce426ec→dark, 67dc216fc3→curio, a488fd5ff1→treasure; 待确认 hash: 2140042d06, 2efab15a07, 37173ff105（未写入 counts）",
+        "source": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf p5; FRONT-only; 已裁定同 hash: 2efab15a07→objective, 37173ff105→empty, 2140042d06→trap, 7608a63135→curio, 04e53fa5cc→empty, af3ce426ec→dark, 67dc216fc3→curio, a488fd5ff1→treasure",
         "counts": [
+          {
+            "kind": "objective",
+            "count": 3
+          },
+          {
+            "kind": "empty",
+            "count": 1
+          },
+          {
+            "kind": "trap",
+            "count": 1
+          },
           {
             "kind": "dark",
             "count": 2

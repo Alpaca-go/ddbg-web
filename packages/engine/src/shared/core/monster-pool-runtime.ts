@@ -9,14 +9,16 @@ import {
   wealdHigherMonsterInstancesSchema,
   type WealdLevelOneMonsterInstance,
 } from "../../../../data/src/weald/monsters/monster-pool";
+import { coveLevelOneMonsterInstancesSchema } from "../../../../data/src/cove/monsters/monster-pool";
 
 /** R-248：整场任务抽怪范围；未设时 Weald 仍为 W3 通用+当地混池。 */
 export type MonsterDrawScope = "wealdLocalOnly";
 
 export type MonsterPoolDeckState = {
   readonly cards: readonly MonsterPoolCard[];
-  readonly location?: "ruins" | "weald";
+  readonly location?: "ruins" | "weald" | "cove";
   readonly wealdInstances?: readonly WealdLevelOneMonsterInstance[];
+  readonly coveInstances?: readonly import("../../../../data/src/cove/monsters/monster-pool").CoveLevelOneMonsterInstance[];
   readonly wealdSourceVersion?: "higher-v1";
   readonly wealdMonsterLevel?: 2 | 3;
   readonly monsterDrawScope?: MonsterDrawScope;
@@ -33,7 +35,7 @@ export function combatCardIdForPoolInstance(
   pool: MonsterPoolDeckState,
   instanceId: string,
 ): string | undefined {
-  if (pool.location === "weald") {
+  if (pool.location === "weald" || pool.location === "cove") {
     try {
       return monsterPoolInstances(pool, pool.wealdMonsterLevel ?? 1).find(
         (entry) => entry.instanceId === instanceId,
@@ -45,6 +47,7 @@ export function combatCardIdForPoolInstance(
   if (
     (pool.location !== undefined && pool.location !== "ruins") ||
     pool.wealdInstances !== undefined ||
+    pool.coveInstances !== undefined ||
     pool.wealdSourceVersion !== undefined ||
     pool.wealdMonsterLevel !== undefined
   )
@@ -61,11 +64,38 @@ function monsterPoolInstances(pool: MonsterPoolDeckState, maxLevel: number) {
   if (pool.location === undefined || pool.location === "ruins") {
     if (
       pool.wealdInstances !== undefined ||
+      pool.coveInstances !== undefined ||
       pool.wealdSourceVersion !== undefined ||
       pool.wealdMonsterLevel !== undefined
     )
-      throw new Error("遗迹状态不能携带 Weald 实例或版本");
+      throw new Error("遗迹状态不能携带扩展地点实例或版本");
     return ruinsMonsterPoolThrough(pool.cards, maxLevel);
+  }
+  if (pool.location === "cove") {
+    if (
+      maxLevel !== 1 ||
+      pool.wealdInstances !== undefined ||
+      pool.wealdSourceVersion !== undefined ||
+      pool.wealdMonsterLevel !== undefined
+    )
+      throw new Error("Cove 怪物池须为 I 级且无 Weald 版本字段");
+    const core = monsterPoolCatalogSchema.parse(pool.cards);
+    const local = coveLevelOneMonsterInstancesSchema.parse(pool.coveInstances);
+    const commonIds = new Set(
+      core
+        .filter((card) => card.location === "common" && card.level === 1)
+        .map((card) => card.combatCardId),
+    );
+    return [
+      ...ruinsMonsterPool(core, 1).filter((entry) => commonIds.has(entry.cardId)),
+      ...local.map((entry) => ({
+        instanceId: entry.instanceId,
+        cardId: entry.cardId,
+        edge: entry.edge,
+        stanceSlots: entry.stanceSlots,
+        verified: true as const,
+      })),
+    ];
   }
   if (pool.location !== "weald") throw new Error("未知怪物牌堆地点");
   const higher = pool.wealdSourceVersion === "higher-v1";

@@ -205,7 +205,7 @@ it("Purge 的当地专用范围不传入其它任务；旁置目标房回村守�
       },
       "quest:weald:p005",
     )!;
-    expect(decks.monsterPool.monsterDrawScope).toBeUndefined();
+    expect((decks.monsterPool as { monsterDrawScope?: string }).monsterDrawScope).toBeUndefined();
     expect(dungeonMonsterPoolThrough(decks.monsterPool, 1)).toHaveLength(45);
   }
   expect(nextExpeditionLocationDecks(run.game.dungeon!, "quest:p001")).toBeNull();

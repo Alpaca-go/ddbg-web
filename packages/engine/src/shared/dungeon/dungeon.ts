@@ -21,9 +21,11 @@ import type { SkillStance } from "../../core/heroes/hero-skill";
 import type { BuildingLevels } from "../hamlet/hamlet-buildings";
 import { roomCatalogSchema } from "../../../../data/src/core/rooms/room";
 import { wealdRoomCatalogSchema } from "../../../../data/src/weald/rooms/room";
+import { coveExpeditionRoomPoolSchema } from "../../../../data/src/cove/rooms/room-pool";
 import { expeditionRegionForQuestId, expeditionRoomCatalogParses } from "./expedition-room-catalog";
 import type { RoomCard } from "../../../../data/src/core/rooms/room";
 import type { WealdRoomCard } from "../../../../data/src/weald/rooms/room";
+import type { CoveRoomCard } from "../../../../data/src/cove/rooms/room";
 import { prepareDungeonBattle } from "./dungeon-battle-preparation";
 import { prepareDungeonMonsters } from "./dungeon-monsters";
 import { monsterPoolCatalogSchema } from "../../../../data/src/core/monsters/monster-pool";
@@ -338,7 +340,7 @@ export type DungeonState = {
   };
   readonly curio?: DungeonCurioState;
   readonly roomCards?: {
-    readonly cards: readonly (RoomCard | WealdRoomCard)[];
+    readonly cards: readonly (RoomCard | WealdRoomCard | CoveRoomCard)[];
     readonly deck: readonly string[] | null;
     readonly discard?: readonly string[];
     readonly active: {
@@ -473,7 +475,7 @@ export function createDungeonSandbox(
   resolveCards: readonly ResolveCard[] = [],
   explorationSetup?: DungeonExplorationSetup,
   curioCards?: readonly CurioCard[],
-  roomCards?: readonly (RoomCard | WealdRoomCard)[],
+  roomCards?: readonly (RoomCard | WealdRoomCard | CoveRoomCard)[],
   monsterCards?: readonly MonsterPoolCard[],
   battleCatalog?: DungeonBattleCatalog,
   startingProvisions = false,
@@ -557,7 +559,9 @@ export function createDungeonSandbox(
             const parsed =
               region === "weald"
                 ? wealdRoomCatalogSchema.parse(roomCards)
-                : roomCatalogSchema.parse(roomCards);
+                : region === "cove"
+                  ? coveExpeditionRoomPoolSchema.parse(roomCards)
+                  : roomCatalogSchema.parse(roomCards);
             const setAsideRoomCardId = embarkSetAsideRoomCardId(distribution.questId);
             return {
               ...(setAsideRoomCardId ? { setAsideRoomCardId } : {}),

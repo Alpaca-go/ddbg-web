@@ -13,6 +13,7 @@ import {
 } from "../../../../data/src/core/quests/basic-quests";
 import { rebuildLocationQuestDecks } from "../quest/location-quest-sources";
 import { WEALD_APPROVED_ROOM_CARDS } from "../../weald/rooms/room-catalog";
+import { COVE_APPROVED_ROOM_CARDS } from "../../cove/rooms/room-catalog";
 import { pickEmbarkQuestMapLayout } from "../../../../data/src/core/quests/quest-map-pairing";
 import type { BasicQuestId } from "../../../../data/src/core/quests/basic-quests";
 import type { CurioCard } from "../../../../data/src/core/curios/curio";
@@ -208,8 +209,11 @@ export function createCoreDungeonQuest(
   const problem = trinketPoolProblem(trinkets, heroes);
   if (problem) throw new Error(problem);
   const wealdSandbox = quest?.expeditionRegion === "weald";
+  const coveSandbox = quest?.expeditionRegion === "cove";
   if (wealdSandbox && (!contentPacks?.includes("weald") || !sources.weald))
     throw new Error("Weald 沙盒出征需要已选内容包与完整核准来源");
+  if (coveSandbox && (!contentPacks?.includes("cove") || !sources.cove))
+    throw new Error("Cove 沙盒出征需要已选内容包与完整核准来源");
   const decks = wealdSandbox
     ? rebuildLocationQuestDecks(
         sources,
@@ -218,7 +222,9 @@ export function createCoreDungeonQuest(
         contentPacks,
         advanced ? "weald-tasks-v1" : whispering ? "weald-higher-v1" : undefined,
       )
-    : rebuildCoreQuestDecks(sources);
+    : coveSandbox
+      ? rebuildLocationQuestDecks(sources, "cove", quest.level, contentPacks)
+      : rebuildCoreQuestDecks(sources);
   const draw = initialQuestDrawMode
     ? drawInitialQuestOffers(seed, contentPacks, initialQuestDrawMode)
     : undefined;
@@ -238,7 +244,11 @@ export function createCoreDungeonQuest(
       provisions: [],
     },
     decks.curios,
-    wealdSandbox ? WEALD_APPROVED_ROOM_CARDS : sources.rooms,
+    wealdSandbox
+      ? WEALD_APPROVED_ROOM_CARDS
+      : coveSandbox
+        ? COVE_APPROVED_ROOM_CARDS
+        : sources.rooms,
     decks.monsterPool.cards,
     {
       ...decks.catalog,
@@ -249,7 +259,14 @@ export function createCoreDungeonQuest(
               ...decks.catalog.monsters.filter((m) => m.id.includes(":weald:")),
             ],
           }
-        : {}),
+        : coveSandbox
+          ? {
+              monsters: [
+                ...sources.catalog.monsters.filter((m) => !m.id.includes(":cove:")),
+                ...decks.catalog.monsters.filter((m) => m.id.includes(":cove:")),
+              ],
+            }
+          : {}),
       conditions,
       trinkets,
     },
@@ -272,8 +289,9 @@ export function createCoreDungeonQuest(
         discardedQuests: draw.offers.filter((id) => id !== questId),
       },
     };
-  if (wealdSandbox && game.dungeon) {
-    const drawScope = quest && "monsterDrawScope" in quest ? quest.monsterDrawScope : undefined;
+  if ((wealdSandbox || coveSandbox) && game.dungeon) {
+    const drawScope =
+      wealdSandbox && quest && "monsterDrawScope" in quest ? quest.monsterDrawScope : undefined;
     game = {
       ...game,
       dungeon: {
