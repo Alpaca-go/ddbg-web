@@ -1,4 +1,5 @@
 import { CORE_MONSTER_ATTACKS } from "./core-monster-attacks";
+import { CORE_MONSTER_NO_ACC, coreMonsterNoAccPrint } from "./core-monster-no-acc";
 import type { MonsterEffectPlan } from "./monster-effects";
 import type { RawCard } from "../../shared/card-normalization";
 import { finishVerification } from "../../shared/icons";
@@ -46,7 +47,9 @@ function coreMonsterEffectPlan(
 export function attachCoreMonsterAttacks<
   T extends NormalizedMonsterMediumCard | NormalizedMonsterLargeCard,
 >(card: T, raw: RawCard): T {
-  const entries = CORE_MONSTER_ATTACKS.filter(({ id }) => id === card.id);
+  const entries = [...CORE_MONSTER_ATTACKS, ...CORE_MONSTER_NO_ACC].filter(
+    ({ id }) => id === card.id,
+  );
   if (!entries.length) return card;
   const fail = (slot: number) => {
     throw new Error(`核心普通怪物技能卡面漂移：${card.id} / ${slot}`);
@@ -81,6 +84,56 @@ export function attachCoreMonsterAttacks<
     skills: card.skills.map((skill) => {
       const entry = entries.find(({ slot }) => slot === skill.slot);
       if (!entry) return skill;
+      if (skill.name !== entry.skill) return fail(entry.slot);
+      if ("rule" in entry) {
+        const { rule, effects } = entry;
+        const [header = [], ...effectLines] = skill.lines;
+        const [effectLine] = effectLines;
+        const signature = coreMonsterNoAccPrint(entry);
+        const [badge, range, ...targets] = header
+          .filter(isIcon)
+          .filter(({ icon }) => icon.naming !== "decor" && icon.key !== "target_plate");
+        const text = compact(
+          header.map((part) => (part.type === "text" ? part.text : "")).join(""),
+        );
+        const start = compact(`${entry.slot}${entry.skill}`);
+        const number = skill.unlabeled_numbers[0];
+        if (
+          skill.target !== rule.target ||
+          skill.printed_labels.length !== 0 ||
+          !matches(badge, "skill_number") ||
+          effectLines.length !== 1 ||
+          JSON.stringify(effectLines) !== JSON.stringify(skill.effect_lines) ||
+          !matchesEffectLine(effectLine!, signature, matches) ||
+          (rule.side === "self"
+            ? text !== start + rule.target ||
+              range !== undefined ||
+              skill.unlabeled_numbers.length !== 0
+            : (text !== start + rule.target.replace(/\s/g, "") + rule.range &&
+                text !== start + rule.range + rule.target.replace(/\s/g, "")) ||
+              !matches(range, "range") ||
+              targets.length !== (rule.side === "hero" ? rule.targets : 1) ||
+              targets.some(
+                (icon) => !matches(icon, rule.side === "hero" ? "target_hero" : "target_monster"),
+              ) ||
+              skill.unlabeled_numbers.length !== 1 ||
+              number?.numeric !== rule.range ||
+              number.anchor.type !== "beside_icon" ||
+              number.anchor.inside_icon !== null ||
+              number.anchor.left_icon?.iconId !== range?.icon.iconId)
+        )
+          return fail(entry.slot);
+        return {
+          ...skill,
+          rules: {
+            ...skill.rules,
+            ...(effects && {
+              effects: { source: "print_front" as const, effects, signatures: [signature] },
+            }),
+            coreNoAcc: rule,
+          },
+        };
+      }
       const { attack } = entry;
       const plan = coreMonsterEffectPlan(entry);
       const [header = [], numbers = [], ...effectLines] = skill.lines;
@@ -101,7 +154,6 @@ export function attachCoreMonsterAttacks<
         numbers.map((part) => (part.type === "text" ? part.text : "{damage}")).join(""),
       );
       if (
-        skill.name !== entry.skill ||
         skill.target !== attack.target ||
         effectLines.length !== expectedEffects.length ||
         JSON.stringify(effectLines) !== JSON.stringify(skill.effect_lines) ||

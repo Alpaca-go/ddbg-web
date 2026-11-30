@@ -793,7 +793,7 @@ it.each([
   120000,
 );
 
-it.each([0, 3, 9])(
+it.each([0, 3, 9, 52])(
   "核心怪物旧档严格回放（已有核准攻击数=%i）",
   (approvedCount) => {
     const firstCards = new Set([
@@ -809,15 +809,18 @@ it.each([0, 3, 9])(
         monsters: coreQuestSources.catalog.monsters.map((card) => ({
           ...card,
           skills: card.skills.map((skill) => {
+            const { rules, ...legacy } = skill;
+            if (!rules?.coreAttack && !rules?.coreNoAcc) return skill;
             if (
-              !skill.rules?.coreAttack ||
-              (approvedCount === 3 && firstCards.has(card.id) && !skill.rules.effects) ||
-              (approvedCount === 9 && previousCards.has(card.id))
+              rules.coreAttack &&
+              (approvedCount === 52 ||
+                (approvedCount === 3 && firstCards.has(card.id) && !rules.effects) ||
+                (approvedCount === 9 && previousCards.has(card.id)))
             )
               return skill;
-            const { rules, ...legacy } = skill;
-            const { coreAttack: _attack, ...previousRules } = rules;
+            const { coreAttack: _attack, coreNoAcc: _noAcc, ...previousRules } = rules;
             void _attack;
+            void _noAcc;
             return Object.keys(previousRules).length ? { ...legacy, rules: previousRules } : legacy;
           }),
         })),
@@ -873,6 +876,12 @@ it.each([0, 3, 9])(
     ).dungeon!.battleCatalog!.monsters.find((card) => card.id === "monster_large:p002")!;
     bloodletter.skills[0]!.rules!.effects!.signatures[0] = "changed";
     expect(() => roundTrip(bloodletterSave)).toThrow(/快照与回放不一致/);
+    const rallySave = structuredClone(legacy);
+    const bearer = (
+      rallySave.snapshot as unknown as GameState
+    ).dungeon!.battleCatalog!.monsters.find((card) => card.id === "monster_medium:p016")!;
+    Object.assign(bearer.skills[2]!, { target: "Closest" });
+    expect(() => roundTrip(rallySave)).toThrow(/快照与回放不一致/);
   },
   120000,
 );

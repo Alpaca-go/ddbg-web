@@ -3,6 +3,12 @@ import {
   coreMonsterAttackSchema,
 } from "../../../../data/src/core/monsters/core-monster-attacks";
 import type { CoreMonsterAttack } from "../../../../data/src/core/monsters/core-monster-attacks";
+import {
+  CORE_MONSTER_NO_ACC,
+  WICKED_SURGE,
+  coreMonsterNoAccSchema,
+  type CoreMonsterNoAcc,
+} from "../../../../data/src/core/monsters/core-monster-no-acc";
 import { BURN_THE_HERETIC, isPyreCard } from "../../../../data/src/core/bosses/fanatic/pyre";
 import { WEALD_MONSTER_ATTACK_RULES } from "../../../../data/src/weald/monsters/monster-rulings";
 import {
@@ -66,6 +72,7 @@ export type MonsterSkillView = Pick<
     readonly effects?: MonsterEffectPlan;
     readonly wealdAttack?: WealdMonsterAttack;
     readonly coreAttack?: CoreMonsterAttack;
+    readonly coreNoAcc?: CoreMonsterNoAcc;
   };
   /** R-254／R-255 专属入锅效果；未印刷伤害不得补成普通攻击数字。 */
   readonly hagIntoPot?: true;
@@ -78,7 +85,9 @@ export type MonsterSkillView = Pick<
 };
 
 export function monsterSkillTarget(skill: MonsterSkillView | undefined): string | null {
-  return skill?.rules?.coreAttack?.target ?? skill?.target ?? null;
+  return (
+    skill?.rules?.coreAttack?.target ?? skill?.rules?.coreNoAcc?.target ?? skill?.target ?? null
+  );
 }
 
 export type MonsterCardView = {
@@ -144,7 +153,7 @@ export type MonsterSkillResolution = {
 export function needsMonsterSkillShuffleChoice(monster: MonsterCardView, slot: number): boolean {
   const skill = monster.skills.find((entry) => entry.slot === slot);
   if (isPyreCard(monster.id)) return false;
-  if (skill?.rules?.coreAttack !== undefined) return false;
+  if (skill?.rules?.coreAttack !== undefined || skill?.rules?.coreNoAcc !== undefined) return false;
   const wealdAttack = skill?.rules?.wealdAttack;
   if (wealdAttack) {
     const attack = readWealdMonsterAttack(monster, skill!);
@@ -172,6 +181,30 @@ function lineKey(line: readonly SkillSegment[]): string {
   );
 }
 
+export function readCoreMonsterNoAcc(card: MonsterCardView, slot: number) {
+  const skills = card.skills.filter((skill) => skill.slot === slot);
+  const skill = skills[0];
+  const approved = CORE_MONSTER_NO_ACC.find((entry) => entry.id === card.id && entry.slot === slot);
+  if (
+    !approved ||
+    card.verification.unverified ||
+    skills.length !== 1 ||
+    !skill ||
+    skill.name !== approved.skill ||
+    skill.rules?.coreAttack !== undefined
+  )
+    return;
+  const rule = coreMonsterNoAccSchema.safeParse(skill.rules?.coreNoAcc);
+  const effects = monsterEffectPlanSchema.optional().safeParse(skill.rules?.effects);
+  if (
+    rule.success &&
+    effects.success &&
+    JSON.stringify(rule.data) === JSON.stringify(approved.rule) &&
+    JSON.stringify(effects.data?.effects) === JSON.stringify(approved.effects)
+  )
+    return approved;
+}
+
 /** 排除效果框后复用同一份攻击 / 目标图标视图，移动不另猜版面。 */
 export function readMonsterAttackView(
   monster: MonsterCardView,
@@ -180,6 +213,7 @@ export function readMonsterAttackView(
   | {
       readonly status: "ready";
       readonly view: HeroSkillCardView;
+      readonly noAttackRoll?: true;
       readonly selfLight?: number;
       readonly targetLight?: number;
       readonly necromancerSummon?: true;
@@ -233,6 +267,49 @@ export function readMonsterAttackView(
     WEALD_MONSTER_ATTACK_RULES.some(({ cardId }) => cardId === monster.id)
   )
     return readWealdMonsterAttack(monster, skill);
+  if (skill.rules?.coreNoAcc !== undefined) {
+    const approved = readCoreMonsterNoAcc(monster, skillSlot);
+    if (!approved) return { status: "refused", reason: "核心怪物缺少核准的无骰技能规则" };
+    const { rule, effects } = approved;
+    const icon = (key: string): SkillSegment => ({
+      type: "icon",
+      icon: { key, naming: "confirmed" },
+    });
+    const view: HeroSkillCardView = {
+      id: `${monster.id}:skill${skillSlot}`,
+      hero: null,
+      verification: monster.verification,
+      printed_labels: [],
+      unlabeled_numbers:
+        rule.side === "self"
+          ? []
+          : [
+              {
+                numeric: rule.range,
+                anchor: {
+                  type: "beside_icon",
+                  left_icon: { key: "range", naming: "confirmed" },
+                  inside_icon: null,
+                },
+              },
+            ],
+      stats_line:
+        rule.side === "self"
+          ? []
+          : [
+              icon("range"),
+              ...(rule.side === "hero"
+                ? Array.from({ length: rule.targets }, () => icon("target_hero"))
+                : [icon("target_monster")]),
+            ],
+      effect_lines: [],
+    };
+    if (!effects) return { status: "ready", view };
+    const compiled = compileApprovedMonsterEffectPlan(view, effects);
+    return compiled.status === "ready" && rule.side === "hero"
+      ? { ...compiled, noAttackRoll: true }
+      : compiled;
+  }
   if (skill.rules?.coreAttack !== undefined) {
     const checked = coreMonsterAttackSchema.safeParse(skill.rules.coreAttack);
     const approved = CORE_MONSTER_ATTACKS.find(
@@ -308,7 +385,14 @@ export function readMonsterAttackView(
   };
   const necromancer = readNecromancerISkillEffects(view);
   if (necromancer) return { status: "ready", view: necromancer, necromancerSummon: true };
-  return effectsPlan ? compileMonsterEffectPlan(view, effectsPlan) : { status: "ready", view };
+  if (!effectsPlan) return { status: "ready", view };
+  const compiled = compileMonsterEffectPlan(view, effectsPlan);
+  // 旧目录的 Wicked Surge 已核准即时结算，读档仍沿用原技能识别。
+  return compiled.status === "ready" &&
+    monster.id === WICKED_SURGE.id &&
+    skillSlot === WICKED_SURGE.slot
+    ? { ...compiled, noAttackRoll: true }
+    : compiled;
 }
 
 /**
@@ -439,7 +523,7 @@ function resolveMonsterSkillInternal(
       skillPlan?.effects[0]?.type === "stress" &&
       skillPlan?.effects[1]?.type === "light"
     ) &&
-    !(monster.id === "monster_medium:p016" && skillSlot === 1 && skillPlan) &&
+    !attack.noAttackRoll &&
     !(
       monster.id === "monster_medium:p086" &&
       skillSlot === 3 &&

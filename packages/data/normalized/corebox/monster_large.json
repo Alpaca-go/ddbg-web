@@ -7747,6 +7747,10 @@
          ]
         }
        ]
+      },
+      "coreNoAcc": {
+       "side": "self",
+       "target": "Self"
       }
      }
     }

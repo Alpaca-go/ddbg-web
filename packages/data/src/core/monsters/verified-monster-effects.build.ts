@@ -15,18 +15,6 @@ const entries: readonly {
   signature: string | readonly string[];
   effects: MonsterEffectPlan["effects"];
 }[] = [
-  {
-    id: "monster_medium:p016",
-    name: "Bone Bearer",
-    level: 3,
-    pages: [16, 17],
-    slot: 1,
-    signature: "{target_effects}{debuff}2t,{stress}+1",
-    effects: [
-      { type: "status", scope: "target", kind: "debuff", duration: 2 },
-      { type: "stress", scope: "target", amount: 1 },
-    ],
-  },
   // R-140：仅此招将原始 shuffle_resist + Pull 2 裁定为目标 Pull2。
   {
     id: "monster_medium:p066",
@@ -363,19 +351,6 @@ const entries: readonly {
     slot: 3,
     signature: "{target_effects}{stress}+1",
     effects: [{ type: "stress", scope: "target", amount: 1 }],
-  },
-  {
-    id: "monster_medium:p053",
-    name: "Rattler",
-    level: 2,
-    pages: [53, 54, 55],
-    slot: 1,
-    signature: "{self_effects}Self{buff}2t,{guard}1t,{riposte}1t",
-    effects: [
-      { type: "status", scope: "self", kind: "buff", duration: 2 },
-      { type: "status", scope: "self", kind: "guard", duration: 1 },
-      { type: "status", scope: "self", kind: "riposte", duration: 1 },
-    ],
   },
   // Ruins II/III 与召唤物：按完整印刷卡面独立绑定。
   {
@@ -846,23 +821,6 @@ const entries: readonly {
       { type: "status", scope: "target", kind: "stun", duration: 1 },
       { type: "status", scope: "target", kind: "blight", amount: 3, duration: 3 },
       { type: "stress", scope: "target", amount: 1 },
-    ],
-  },
-  // Q-163 / R-196：DL3 三张普通怪八招，逐招按 FRONT 面整行核实。
-  // Adder · COREBOX 怪物大卡 FRONT p004（战斗卡）。
-  // Remove 行印刷的是 `blight_resist` 变体图标；cleanse 只接这一种整行（R21、R-048）。
-  {
-    id: "monster_large:p004",
-    name: "Adder",
-    level: 3,
-    pages: [4],
-    slot: 3,
-    signature:
-      "{self_effects}Self{buff}2t,{damage_or_heal_combined_marker}{heal}9,Remove:{blight_resist}{bleed}",
-    effects: [
-      { type: "status", scope: "self", kind: "buff", duration: 2 },
-      { type: "heal", scope: "self", amount: 9 },
-      { type: "cleanse", scope: "self", kinds: ["bleed", "blight"] },
     ],
   },
   {

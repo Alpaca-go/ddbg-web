@@ -8389,6 +8389,12 @@
          "amount": 1
         }
        ]
+      },
+      "coreNoAcc": {
+       "side": "hero",
+       "target": "Crowded",
+       "range": 2,
+       "targets": 3
       }
      }
     },
@@ -8884,7 +8890,16 @@
         }
        }
       ]
-     ]
+     ],
+     "rules": {
+      "coreNoAcc": {
+       "side": "ally",
+       "target": "Most Wounded",
+       "range": 2,
+       "buffDuration": 2,
+       "heal": "all"
+      }
+     }
     }
    ],
    "footer_lines": [
@@ -28113,6 +28128,10 @@
          "duration": 1
         }
        ]
+      },
+      "coreNoAcc": {
+       "side": "self",
+       "target": "Self"
       }
      }
     },
