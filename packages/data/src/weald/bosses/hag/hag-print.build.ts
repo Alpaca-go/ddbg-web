@@ -79,12 +79,14 @@ export function verifyWealdHagPrint(
           else if (effect.kind === "stress")
             effects.push({ type: "stress", scope: "target", amount: effect.amount });
         }
-        const rule = {
+        const rule: Parameters<typeof verifyWealdBossAttack>[2] = {
           ruling: "R-254" as const,
           cardId: face.rawId,
           slot: skill.slot,
           name: skill.name,
-          target: { closest: "Closest", crowded: "Crowded", furthest: "Furthest" }[skill.target],
+          target: ({ closest: "Closest", crowded: "Crowded", furthest: "Furthest" } as const)[
+            skill.target
+          ],
           range: skill.range,
           targets: skill.maxTargets,
           acc: skill.accuracy,
