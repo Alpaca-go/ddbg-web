@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { MonsterEffectPlan } from "../../../core/monsters/monster-effects";
 import { wealdRoomTileBaseSchema, WEALD_TILES_FRONT } from "../../tiles/room-tile";
 const PRINT = "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/";
 const status = z.enum(["stun", "bleed", "blight", "debuff", "shuffle"]);
@@ -218,3 +219,33 @@ export const wealdShriekerContentSchema = z
       ctx.addIssue({ code: "custom", message: "R-261 三技能字段不符" });
   });
 export type WealdShriekerContent = z.infer<typeof wealdShriekerContentSchema>;
+
+/** 从同一份核准记录生成通用效果，Nest 替换由战斗上下文处理。 */
+export function projectShriekerEffect(
+  effect: z.infer<typeof skill>["effects"][number],
+): MonsterEffectPlan["effects"][number] {
+  switch (effect.kind) {
+    case "selfPull":
+    case "selfPush":
+      return {
+        type: "shuffle",
+        scope: "self",
+        direction: effect.kind === "selfPull" ? "pull" : "push",
+        distance: effect.distance,
+      };
+    case "bleed":
+      return {
+        type: "status",
+        scope: "target",
+        kind: "bleed",
+        amount: effect.amount,
+        duration: effect.duration,
+      };
+    case "debuff":
+      return { type: "status", scope: "target", kind: "debuff", duration: effect.duration };
+    case "stress":
+      return { type: "stress", scope: "target", amount: effect.amount };
+    case "disease":
+      return { type: "disease", scope: "target" };
+  }
+}
