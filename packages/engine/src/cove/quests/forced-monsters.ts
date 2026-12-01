@@ -66,15 +66,19 @@ export function coveForcedOutsidePoolIds(d: DungeonState): readonly string[] {
     .map((c) => c.instanceId);
 }
 
-/** p003 / p008 / p013：先从牌堆抽出指定怪，再按条目补满或只抽一只。 */
+/** p003 / p008 / p009 / p013：强制抽出 + 按 R16–17 四格容量补满，或仅 Cove 牌堆填满。 */
 export function prepareCoveForcedMonsterDeployment(
   state: GameState,
   deployment: Readonly<Record<SkillStance, string>>,
 ): ApplyResult | undefined {
   const d = state.dungeon!;
   const forced = coveForcedSpawnPlan(d);
-  if (!forced.length) return undefined;
-  const quest = readBasicQuest(d.questDistribution)!;
+  const localOnly =
+    coveObjectiveCoveMonstersOnly(d) &&
+    d.rooms.find((r) => r.id === d.position)?.kind === "objective";
+  if (!forced.length && !localOnly) return undefined;
+  const quest = readBasicQuest(d.questDistribution);
+  if (!quest) return undefined;
   const pool = d.monsterPool!;
   const refuse = (message: string): ApplyResult => ({
     state,
@@ -89,7 +93,6 @@ export function prepareCoveForcedMonsterDeployment(
   )
     return refuse("Cove 任务指定怪物来源或牌池状态不符");
   const catalog = dungeonMonsterPoolThrough(pool, d.explorationSetup!.dungeonLevel);
-  const localOnly = coveObjectiveCoveMonstersOnly(d);
   const ids = pool.remaining ?? catalog.map((c) => c.instanceId);
   const drawable = localOnly
     ? catalog.filter((c) => c.cardId.includes(":cove:")).map((c) => c.instanceId)
@@ -97,42 +100,33 @@ export function prepareCoveForcedMonsterDeployment(
   const deck = drawable.map((id) => catalog.find((c) => c.instanceId === id)!);
   const rng = createRng(state.seed);
   for (let i = 0; i < d.cursor; i++) rng.next();
-  const spawnKind =
-    "coveObjectiveForcedSpawn" in quest ? quest.coveObjectiveForcedSpawn : undefined;
-  const deepHorrorsII = spawnKind === "deepHorrorsII";
-  const deepHorrorsI = spawnKind === "deepHorrorsI";
-  const extraDraws = deepHorrorsII ? 1 : deepHorrorsI ? Math.max(0, 4 - forced.length) : 0;
   const shuffleDeck = [...deck];
-  if (pool.remaining === null && extraDraws > 0)
+  const needsShuffle =
+    pool.remaining === null &&
+    shuffleDeck.length > 0 &&
+    (forced.length > 0 || localOnly);
+  if (needsShuffle) {
     for (let i = shuffleDeck.length - 1; i > 0; i--) {
       const j = Math.floor(rng.next() * (i + 1));
       [shuffleDeck[i], shuffleDeck[j]] = [shuffleDeck[j]!, shuffleDeck[i]!];
     }
-  const extras = shuffleDeck.slice(0, extraDraws).map((entry) => ({
-    instanceId: entry.instanceId,
-    cardId: entry.cardId,
-    edge: entry.edge,
-    stanceSlots: entry.stanceSlots,
-    verified: true as const,
-  }));
-  const onlyLocalFill = localOnly && !deepHorrorsII && !deepHorrorsI;
-  let spawnList = [...forced, ...extras];
-  if (onlyLocalFill) {
-    while (spawnList.length < 4 && shuffleDeck.length > spawnList.length - forced.length) {
-      const next = shuffleDeck[spawnList.length - forced.length];
-      if (!next) break;
-      spawnList.push({
-        instanceId: next.instanceId,
-        cardId: next.cardId,
-        edge: next.edge,
-        stanceSlots: next.stanceSlots,
-        verified: true,
-      });
-    }
   }
-  let spawned = spawnMonsters(spawnList, deployment);
+  const spawnKind =
+    "coveObjectiveForcedSpawn" in quest ? quest.coveObjectiveForcedSpawn : undefined;
+  const tail =
+    spawnKind === "deepHorrorsII"
+      ? shuffleDeck.slice(0, 1)
+      : forced.length || localOnly
+        ? shuffleDeck
+        : [];
+  const spawnList = [...forced, ...tail];
+  const spawned = spawnMonsters(spawnList, deployment);
   if (spawned.type === "refused") return refuse(spawned.reason);
+  if (spawned.monsters.reduce((n, m) => n + m.stanceSlots, 0) !== 4)
+    return refuse("Cove 任务部署未填满四姿态格");
   const forcedIds = new Set(forced.map((c) => c.instanceId));
+  const poolDraws = Math.max(0, spawned.drawn - forced.length);
+  const shuffleCursor = needsShuffle ? shuffleDeck.length - 1 : 0;
   const remaining = ids.filter(
     (id) =>
       !spawned.monsters.some((m) => m.instanceId === id) &&
@@ -147,7 +141,7 @@ export function prepareCoveForcedMonsterDeployment(
       ...state,
       dungeon: {
         ...d,
-        cursor: d.cursor + extraDraws,
+        cursor: d.cursor + shuffleCursor + poolDraws,
         monsterPool: {
           ...pool,
           remaining,

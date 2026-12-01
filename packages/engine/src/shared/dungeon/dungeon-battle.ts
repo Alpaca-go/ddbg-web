@@ -97,7 +97,6 @@ import {
   WEALD_CRONE_EXCEPTION_INSTANCE_ID,
 } from "../../weald/quests/circle-of-witches-spawn";
 import { coveObjectiveRoomSecuredTracking } from "../../cove/quests/set-aside";
-import { applyCoveUncleanWatersKill } from "../../cove/quests/unclean-waters";
 import {
   recordDisinfectionOakOnBattleFinish,
   isDisinfectionQuest,

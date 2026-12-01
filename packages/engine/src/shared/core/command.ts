@@ -750,8 +750,15 @@ function dispatchCommand(
       command.type === "resolveChoice" &&
       state.dungeon.pending?.id.startsWith("hamlet-quirk:") &&
       state.dungeon.hamletReturn.phase === "taintedTrinkets"
-    )
-      return chooseCoveTaintedPurifyQuirk(state, command.choiceId, command.optionId);
+    ) {
+      const picked = chooseCoveTaintedPurifyQuirk(state, command.choiceId, command.optionId);
+      if (
+        !picked.pendingChoice &&
+        picked.state.dungeon?.hamletReturn?.phase === "converting"
+      )
+        return convertResolve(picked);
+      return picked;
+    }
     if (
       command.type === "resolveChoice" &&
       state.dungeon.pending?.id.startsWith("cove-tainted-return:")
