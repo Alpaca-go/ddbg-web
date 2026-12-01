@@ -89,6 +89,9 @@ function replay(
   const coreHeaders = start.coreMonsterHeaderRules;
   const legacyHeaderCount = typeof coreHeaders === "object" ? coreHeaders.legacyCommandCount : null;
   if (legacyHeaderCount !== null) game = withCoreMonsterHeaderRules(game, true);
+  const collectorPlacement = start.collectorPlacementRules;
+  const legacyCollectorCount =
+    typeof collectorPlacement === "object" ? collectorPlacement.legacyCommandCount : 0;
   let events: readonly GameEvent[] = [];
   for (const [index, command] of commands.entries()) {
     const oldPlan = game.dungeon?.faceTheThreatEmbarkPlan;
@@ -100,6 +103,7 @@ function replay(
       index < (start.legacyCardReviewCommandCount ?? 0),
       legacyWealdTargets,
       historicalCoreMonsterHeaders,
+      index < legacyCollectorCount,
     );
     const refused = result.events.find((e) => e.type === "commandRefused");
     if (refused) throw new Error(`存档第${index + 1}条命令无法回放：${refused.message}`);
@@ -255,6 +259,7 @@ export function createQuestSave(
     start: questStartSchema.parse({
       ...start,
       coreMonsterHeaderRules: start.coreMonsterHeaderRules ?? "printed-v1",
+      collectorPlacementRules: start.collectorPlacementRules ?? "nearest-area",
       ...(game.dungeon?.initialQuestDrawMode
         ? { initialQuestDrawMode: game.dungeon.initialQuestDrawMode }
         : {}),
@@ -270,6 +275,12 @@ export function createQuestSave(
   const coreHeaders = save.start.coreMonsterHeaderRules;
   if (typeof coreHeaders === "object" && coreHeaders.legacyCommandCount > save.commands.length)
     throw new Error("旧怪物属性口径的命令范围超出日志，未保存");
+  const collectorPlacement = save.start.collectorPlacementRules;
+  if (
+    typeof collectorPlacement === "object" &&
+    collectorPlacement.legacyCommandCount > save.commands.length
+  )
+    throw new Error("旧 Collect All 口径的命令范围超出日志");
   const legacyWealdCount = save.start.legacyWealdTargetCommandCount;
   if (
     legacyWealdCount !== undefined &&
@@ -322,6 +333,14 @@ export function loadQuestSave(
     throw new Error("存档任务与开局内容包不一致");
   const commands = replayCommands(save.commands);
   const coreHeaders = save.start.coreMonsterHeaderRules ?? { legacyCommandCount: commands.length };
+  const collectorPlacement = save.start.collectorPlacementRules ?? {
+    legacyCommandCount: commands.length,
+  };
+  if (
+    typeof collectorPlacement === "object" &&
+    collectorPlacement.legacyCommandCount > commands.length
+  )
+    throw new Error("旧 Collect All 口径的命令范围超出日志");
   if (typeof coreHeaders === "object" && coreHeaders.legacyCommandCount > commands.length)
     throw new Error("旧怪物属性口径的命令范围超出日志");
   const legacySave = save.rulesVersion === "core-quest-2026-10-14";
@@ -340,6 +359,7 @@ export function loadQuestSave(
   const start = {
     ...save.start,
     coreMonsterHeaderRules: coreHeaders,
+    collectorPlacementRules: collectorPlacement,
     ...(legacySave && commands.length ? { legacyCardReviewCommandCount: commands.length } : {}),
     ...(weald && save.rulesVersion !== "core-quest-r275"
       ? { legacyWealdTargetCommandCount: commands.length }

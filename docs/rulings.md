@@ -1490,7 +1490,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 
 - **卡面**：核心盒 Boss Abilities FRONT p016–018（`boss_ability:p016`、`boss_ability:p017`、`boss_ability:p018`），Collect All 段最后一句。对应姿态的区域没有空间时，卡面指定把 Collected 放到最近的可容纳区域。
 - **问题**：Collector I–III 的 Collect All 是否按该句改放召唤物，还是沿用项目的固定落区与挤占？现行旧日志按 [R-034](#r-034) 挤出现有棋子，新局按 [R-271](#r-271召唤入场空间不足时的连锁挤占q-189) 连锁挤占。
-- **状态**：待确认。当前结算沿用现行口径。 [Collector 挤占实现记录](./phases/phase5/phase5-collector-i-displacement-2026-10-29.md)
+- **状态**：已确认。Collect All 按卡面特殊规则处理，等距随机。见 [R-278](#r-278collect-all-的满区落位)。 [旧版挤占实现记录](./phases/phase5/phase5-collector-i-displacement-2026-10-29.md)
 
 ### Q-52
 
@@ -3687,3 +3687,10 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **日期**：2026-12-01（Asia/Shanghai）。
 - **裁定**：Necromancer III 的村庄威胁 The Restless Dead 沿用 II 级 Haunted Graveyard 的全部首日守卫效果。d10 最低点数并列时，由玩家从并列者中选一名守卫。守卫可仅守卫，也可在服务合法时使用墓地效果。墓地封锁或当天已接待英雄时，仍可完成守卫。
 - **依据**：Kyries 确认「III级沿用II级效果」，适用于核心盒 Boss Abilities BACK p006（`boss_ability:p006`）倒置村庄栏。II 级处理见 [R-125](#r-125)。Q-195 结案。
+
+### R-278：Collect All 的满区落位
+
+- **日期**：2026-12-01（Asia/Shanghai）。
+- **裁定**：Collector I–III 的 Collect All 按卡面特殊规则处理。对应姿态的区域没有空间时，把该 Collected 放到最近且可容纳的可达区域，保留其指定姿态。多个区域同距最近时随机决定。没有可达空位时跳过该召唤物，成功入场的召唤物各洗入一张怪物先攻。其余召唤继续按 [R-271](#r-271召唤入场空间不足时的连锁挤占q-189) 处理。
+- **依据**：核心盒 Boss Abilities FRONT p016–018 的 Collect All 段，以及 Kyries 确认「卡面特殊规则优先于通用规则」并在同距时随机决定。Q-196 结案。
+- **存档**：旧日志按各自的挤占版本回放，已发出的挤占待选可按原规则完成。续玩时新发起的 Collect All 使用本条口径。

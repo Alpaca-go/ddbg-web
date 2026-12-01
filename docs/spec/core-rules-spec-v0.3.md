@@ -991,7 +991,7 @@ draw(card):
 - Boss 战斗卡上用召唤图标标出召唤效果（R31）。
 - 通用规则（R31；R-034；**挤占条款由 R-271 取代**）：
   1. 被召唤的怪物放进第一个空姿态位（Boss 另有规定除外）。
-  2. 棋子放到该姿态对应的区域（Boss 另有规定的除外）。各 Boss：Necromancer 放在召唤技能的目标区域；Collector 放在 Defensive / Ranged / Support 对应区域；Mammoth Cyst、Shuffling Horror、Gestating Heart 放在姿态对应区域；没写明的放在姿态对应区域（R-034）。
+  2. 棋子放到该姿态对应的区域（Boss 另有规定的除外）。各 Boss：Necromancer 放在召唤技能的目标区域；Collector 优先放在 Defensive / Ranged / Support 对应区域，满区时就近放置召唤物，同距随机（R-278）；Mammoth Cyst、Shuffling Horror、Gestating Heart 放在姿态对应区域；没写明的放在姿态对应区域（R-034）。
   3. **区域挤占改为链式驱逐**（R-271，取代 R-034 旧「移一名英雄／移一只怪物」表述）：落点区域不够容量时，按链驱逐占用者到相邻合法区域，必要时继续级联；没有合法去处时召唤无效。姿态轨已满则召唤无效（仍依 R31）。
   4. 姿态轨已经满了 → 召唤无效。
   5. 把 1 张先攻卡洗进当前先攻牌堆 → 被召唤的怪物当轮就能行动。
@@ -1006,7 +1006,7 @@ draw(card):
 |---|---|---|---|
 | Necromancer | 1 | 按 Boss 等级召唤 Bone Rabble / Bone Soldier / Bone Spearman；Necromancer 死亡后移除其他怪物。III 级 Reanimation：每场首个死亡的非 Large 怪物清伤口与条件后同卡重生（无空间则忽略）（R-135）。Necro II Army-of-Dead 的 Bone Captain 以 Boss-first 加入该场（R-204） | R38、R-135、R-204 |
 | Prophet | 3 | 每轮第 1 次行动：不用技能，改为掷 4 颗 d10，按点数把 4 张木长椅（Wooden Pew）放到对应区域；第 3 次行动：必定用 Rubble of Ruin 攻击每个有长椅的区域（每张长椅分别掷骰）；长椅不占空间、不能被选为目标 | R38–R39 |
-| Collector | 1 | 房间指定区域放 3 个宝箱；轮到他时如果场上没有 Collected，改为召唤 Collected Man-at-Arms（防御）/ Highwayman（远程）/ Vestal（支援），并洗入 3 张先攻卡。III 级 Snatch! 偷走饰品后放入原等级弃牌堆（R-137） | R39、R-137 |
+| Collector | 1 | 房间指定区域放 3 个宝箱；轮到他时如果场上没有 Collected，改为召唤 Collected Man-at-Arms（防御）/ Highwayman（远程）/ Vestal（支援），并为成功召唤的每个 Collected 洗入一张先攻卡。落区及同距随机见 R-278。III 级 Snatch! 偷走饰品后放入原等级弃牌堆（R-137） | R39、R-137 |
 | Fanatic | 4（Fanatic 3 + Pyre 1）| Pyre 放在远程姿态；Fanatic 每回合如果 Pyre 还在、而且 Pyre 所在区域有空间，就移向最近的英雄，够得到就把他丢进 Pyre（英雄棋子移到 Pyre 区域）。Pyre Burn the Heretic 对最近同区英雄自动命中（R-136）。I 级 Black Sheep：村庄揭示事件前最低 d10（含并列）英雄获减益 4t（R-226） | R39、R-136、R-226 |
 | Templars（Impaler + Warlord）| 4（各 2）| Impaler 在进攻姿态、Warlord 在远程姿态；Body Slam 命中 → Pit Toss：掷 d10，把英雄放进对应的尖刺坑（落点与尖刺触发见 R-193） | R39、R-193 |
 | Mammoth Cyst | 2 | 场上没有 White Cell Stalk 时，改为召唤它（洗入 2 张先攻卡）；Teleportation：掷 d10 传送英雄（落点与满区截断见 R-195） | R39、R-195 |

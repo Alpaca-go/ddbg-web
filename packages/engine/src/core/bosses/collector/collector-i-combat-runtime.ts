@@ -107,6 +107,28 @@ function areaHasSpaceForCollected(battle: BattleState, areaId: string, width: 1 
   return areaOccupancy(battle, areaId) + width <= area.capacity!;
 }
 
+function placeCollectedInNearestArea(battle: BattleState, preferredAreaId: string, seed: number) {
+  if (areaHasSpaceForCollected(battle, preferredAreaId, 1))
+    return { battle, areaId: preferredAreaId };
+  const candidates = battle.areas.flatMap(({ id }) => {
+    if (!areaHasSpaceForCollected(battle, id, 1)) return [];
+    const steps = distance(battle.areas, preferredAreaId, id);
+    return steps === null ? [] : [{ id, steps }];
+  });
+  const shortest = Math.min(...candidates.map(({ steps }) => steps));
+  const nearest = candidates.filter(({ steps }) => steps === shortest);
+  if (nearest.length === 0) return { status: "invalid" as const };
+  if (nearest.length === 1) return { battle, areaId: nearest[0]!.id };
+
+  nearest.sort((a, b) => a.id.localeCompare(b.id));
+  const rng = createRng(seed);
+  for (let i = 0; i < battle.rngCursor; i++) rng.next();
+  return {
+    battle: { ...battle, rngCursor: battle.rngCursor + 1 },
+    areaId: nearest[Math.floor(rng.next() * nearest.length)]!.id,
+  };
+}
+
 function occupancyExcluding(battle: BattleState, areaId: string, excludeEntityId?: string): number {
   return battle.entities
     .filter((entity) => !entity.dead && entity.areaId === areaId && entity.id !== excludeEntityId)
@@ -299,6 +321,7 @@ export function applyCollectorCollectAll(
   state: GameState,
   actorId: string,
   displacements: Readonly<Partial<Record<CollectorCollectedPart, string>>> = {},
+  historicalPlacement = false,
 ): ApplyResult {
   const battle = state.battle!;
   const scriptId = resolveEncounterBossScriptId(state);
@@ -332,8 +355,20 @@ export function applyCollectorCollectAll(
         `Collect All：缺少已核实 ${ruinsCombatForScript("collector", script.id)!.collected[part]}（R-048）`,
       );
   }
+  if (
+    !historicalPlacement &&
+    (battle.areas.some(
+      (area) =>
+        !Number.isSafeInteger(area.capacity) ||
+        area.capacity! < 0 ||
+        area.adjacent.some((id) => !battle.areas.some((other) => other.id === id)),
+    ) ||
+      livingMonsters(battle).some((entity) => ![1, 2].includes(entity.stanceSlots!)))
+  )
+    return rejectBattleCommand(state, "Collect All：区域容量、邻接或怪物占格缺少有效字段");
   let nextBattle: BattleState = { ...battle, pending: null };
   const added: string[] = [];
+  const legacyDisplacement = historicalPlacement && !state.chainCrowding;
 
   for (const part of COLLECTOR_I_COLLECT_ALL_PART_ORDER) {
     const cardId = ruinsCombatForScript("collector", script.id)!.collected[part];
@@ -386,9 +421,11 @@ export function applyCollectorCollectAll(
         ],
       };
     }
-    const placement = state.chainCrowding
-      ? planSummonCrowding({ ...state, battle: nextBattle }, preferredAreaId, 1)
-      : resolveCollectorCollectedAreaPlacement(nextBattle, preferredAreaId, displacements[part]);
+    const placement = !historicalPlacement
+      ? placeCollectedInNearestArea(nextBattle, preferredAreaId, state.seed)
+      : legacyDisplacement
+        ? resolveCollectorCollectedAreaPlacement(nextBattle, preferredAreaId, displacements[part])
+        : planSummonCrowding({ ...state, battle: nextBattle }, preferredAreaId, 1);
     if ("status" in placement) {
       if (placement.status === "invalid") continue;
       if (placement.status === "choice") {
@@ -429,7 +466,7 @@ export function applyCollectorCollectAll(
     added.push(part);
   }
 
-  if (!state.chainCrowding && added.length !== COLLECTOR_I_COLLECT_ALL_PART_ORDER.length) {
+  if (legacyDisplacement && added.length !== COLLECTOR_I_COLLECT_ALL_PART_ORDER.length) {
     return {
       state,
       events: [{ type: "commandRefused", message: "Collect All：召唤未完成（R-048）" }],
@@ -440,15 +477,18 @@ export function applyCollectorCollectAll(
     ...state,
     battle: { ...nextBattle, monsterAction: null },
   };
-  const initiativeShuffle = state.chainCrowding
-    ? added.length
-    : COLLECTOR_I_COLLECT_ALL_INITIATIVE_SHUFFLE_COUNT;
+  const initiativeShuffle = legacyDisplacement
+    ? COLLECTOR_I_COLLECT_ALL_INITIATIVE_SHUFFLE_COUNT
+    : added.length;
   nextState = shuffleCollectorCollectAllInitiativeIntoDeck(nextState, initiativeShuffle);
 
+  const skipped = COLLECTOR_I_COLLECT_ALL_PART_ORDER.filter((part) => !added.includes(part));
   return finishTurn(nextState, actorId, [
     {
       type: "dungeonUpdated",
-      message: `Collector I · Collect All：写入 ${added.join("、")}（${script.displayName}；洗入 ${initiativeShuffle} 张怪物先攻，spec §14.5 R39）`,
+      message: historicalPlacement
+        ? `Collector I · Collect All：写入 ${added.join("、")}（${script.displayName}；洗入 ${initiativeShuffle} 张怪物先攻，spec §14.5 R39）`
+        : `${script.displayName} · Collect All：放置 ${added.join("、") || "0 只"}，洗入 ${initiativeShuffle} 张怪物先攻${skipped.length ? `。没有可达空位：${skipped.join("、")}` : ""}`,
     },
   ]);
 }
@@ -458,10 +498,15 @@ export function chooseCollectorISummon(state: GameState, optionId: string): Appl
   const pending = state.battle?.pending;
   if (pending?.type !== "collectorSummon")
     return rejectBattleCommand(state, "没有 Collect All 挤占待选");
-  return applyCollectorCollectAll(state, pending.actorId, {
-    ...pending.displacements,
-    [pending.part]: optionId,
-  });
+  return applyCollectorCollectAll(
+    state,
+    pending.actorId,
+    {
+      ...pending.displacements,
+      [pending.part]: optionId,
+    },
+    true,
+  );
 }
 
 export function isCollectorCollectedMonsterCardId(cardId: string): boolean {

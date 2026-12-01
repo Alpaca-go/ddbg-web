@@ -407,8 +407,56 @@ describe("C-016 · Collector 挤占选择与原子续接", () => {
     };
   }
   function prepare(state: GameState) {
-    return applyCommand(state, { type: "prepareMonsterAction", actorId: "collector" });
+    return applyCommand(
+      state,
+      { type: "prepareMonsterAction", actorId: "collector" },
+      false,
+      false,
+      false,
+      true,
+    );
   }
+
+  it("优先放在最近可用区域，同距使用种子随机数且不移动原有角色", () => {
+    const state = { ...fixture(), chainCrowding: true as const };
+    const command = { type: "prepareMonsterAction", actorId: "collector" } as const;
+    const result = applyCommand(state, command);
+    expect(result).toEqual(applyCommand(state, command));
+    expect(result.pendingChoice).toBeUndefined();
+    const battle = result.state.battle!;
+    const manAtArms = battle.entities.find((entity) => entity.id === "collected:manAtArms");
+    expect(["b", "d"]).toContain(manAtArms?.areaId);
+    expect(manAtArms?.stance).toBe("defensive");
+    for (const entity of state.battle!.entities)
+      expect(battle.entities.find((current) => current.id === entity.id)?.areaId).toBe(
+        entity.areaId,
+      );
+    expect(battle.encounter!.deck.filter((side) => side === "monster")).toHaveLength(3);
+    expect(battle.rngCursor - state.battle!.rngCursor).toBe(4);
+  });
+
+  it("没有可达空位时跳过该召唤物，不增加它的先攻牌", () => {
+    const base = fixture();
+    const state = {
+      ...base,
+      battle: {
+        ...base.battle!,
+        areas: base.battle!.areas.map((area) => ({
+          ...area,
+          adjacent: area.adjacent.filter((id) => area.id !== "a" && id !== "a"),
+        })),
+      },
+    };
+    const result = applyCommand(state, { type: "prepareMonsterAction", actorId: "collector" });
+    const battle = result.state.battle!;
+    expect(battle.entities.some((entity) => entity.id === "collected:manAtArms")).toBe(false);
+    expect(battle.entities.find((entity) => entity.id === "collected:highwayman")?.areaId).toBe(
+      "b",
+    );
+    expect(battle.entities.find((entity) => entity.id === "collected:vestal")?.areaId).toBe("c");
+    expect(battle.encounter!.deck.filter((side) => side === "monster")).toHaveLength(2);
+    expect(battle.rngCursor - state.battle!.rngCursor).toBe(2);
+  });
   function choose(result: ReturnType<typeof applyCommand>, entity: string, area: string) {
     expect(result.pendingChoice).toBeDefined();
     return applyCommand(result.state, {

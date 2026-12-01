@@ -14,7 +14,11 @@ export type AutoMonsterTurnCommand = {
  * 只组合已有公开步骤：按姿态 d10 选招 → 定位 → 按目标优先级选目标 → 施放。
  * 需要玩家决定的地方（例如怪物落点、位移方向）不替玩家选：原样返回 `pendingChoice`。
  */
-export function autoMonsterTurn(state: GameState, command: AutoMonsterTurnCommand): ApplyResult {
+export function autoMonsterTurn(
+  state: GameState,
+  command: AutoMonsterTurnCommand,
+  historicalCollectorPlacement = false,
+): ApplyResult {
   const battle = state.battle;
   const turn = battle?.encounter?.turn;
   if (!battle || turn?.type !== "monster" || turn.actorId !== command.actorId)
@@ -24,10 +28,14 @@ export function autoMonsterTurn(state: GameState, command: AutoMonsterTurnComman
 
   const action = battle.monsterAction?.actorId === command.actorId ? battle.monsterAction : null;
   if (!action) {
-    const prepared = prepareMonsterAction(current, {
-      type: "prepareMonsterAction",
-      actorId: command.actorId,
-    });
+    const prepared = prepareMonsterAction(
+      current,
+      {
+        type: "prepareMonsterAction",
+        actorId: command.actorId,
+      },
+      historicalCollectorPlacement,
+    );
     if (prepared.events.some((event) => event.type === "commandRefused")) return prepared;
     events.push(...prepared.events);
     current = prepared.state;

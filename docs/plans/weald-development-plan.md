@@ -13,7 +13,7 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 
 - **数据验证与集中待验项。** 本组实施约 8 分钟。20 份发布文件与临时重建逐字节一致。相比本组基线，仅中型怪物目录增加十二项 Dodge、十二项攻击和三项友方技能规则，旧印刷投影与其他字段一致。集中验收补核三级正式命令、Life Steal 的同轮治疗与多目标命中、Headache 的治疗和 Buff 及骰序、同级召唤及其先攻、威胁触发、旧档严格回放与续玩重存。常规测试、typecheck、lint、生产 build、回放及冒烟留到集中验收。
 
-- **待确认与下一步。** [Q-196](../rulings.md#q-196collect-all-的满区落位) 跟踪印刷的满区改放召唤物与项目挤占流程。接续 Fanatic I–III 与 Pyre。
+- **裁定与下一步。** Q-196 已结案。Collector 满区时就近放置召唤物，同距使用种子随机数。旧日志与已开始的挤占待选支持原流程。集中验收补核同距随机、没有可达空位、旧待选续接及回放后重存。接续 Fanatic I–III 与 Pyre。 [R-278](../rulings.md#r-278collect-all-的满区落位)
 
 - **2026-12-01 遗迹 Boss 第二组 Prophet I–III 修改完成，待验收。** 对照大型怪物 FRONT p005–007 和 Boss Abilities FRONT/BACK p010–012。三张战斗卡的 Dodge 与九招已接核准参数。Eye on You 和 Fulminate 共用攻击及状态原语，Rubble of Ruin 由长椅区域决定目标，每张长椅独立掷骰。三级共用三行动与四张长椅的规则，沿用各卡的地牢压力和酒馆减压。旧档目录仅在原卡字段相符时补齐结构化规则。 [核心规格书 §14](../spec/core-rules-spec-v0.3.md) · [R-167](../rulings.md#r-167) · [R-173](../rulings.md#r-173) · [R-174](../rulings.md#r-174)
 

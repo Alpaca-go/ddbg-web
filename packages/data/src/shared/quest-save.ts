@@ -319,6 +319,12 @@ export const questStartSchema = z.strictObject({
       z.strictObject({ legacyCommandCount: z.int().min(0).max(10000) }),
     ])
     .optional(),
+  collectorPlacementRules: z
+    .union([
+      z.literal("nearest-area"),
+      z.strictObject({ legacyCommandCount: z.int().min(0).max(10000) }),
+    ])
+    .optional(),
   legacyWealdTargetCommandCount: z.int().min(0).max(10000).optional(),
   legacyCardReviewCommandCount: z.int().min(1).max(10000).optional(),
   seed: z.int().min(0).max(0xffffffff),

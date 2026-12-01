@@ -100,6 +100,7 @@ export type MonsterActionPreparedEvent = PreparedMonsterAction & {
 export function prepareMonsterAction(
   state: GameState,
   command: PrepareMonsterActionCommand,
+  historicalCollectorPlacement = false,
 ): ApplyResult {
   const battle = state.battle;
   if (!battle) return rejectBattleCommand(state, "尚未创建战斗沙盒");
@@ -129,7 +130,7 @@ export function prepareMonsterAction(
   if (pounderTurn) return pounderTurn;
   if (isInvokingMonster(battle, actor.id)) return moveInvokingMonster(state, actor.id);
   if (collectorCollectAllShouldReplaceSkill(state, actor.id)) {
-    return applyCollectorCollectAll(state, actor.id);
+    return applyCollectorCollectAll(state, actor.id, {}, historicalCollectorPlacement);
   }
   if (prophetCalamitousShouldReplaceSkill(state, actor.id)) {
     return applyProphetCalamitousPrognostication(state, actor.id);

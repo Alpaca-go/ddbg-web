@@ -624,6 +624,7 @@ function dispatchCommand(
   state: GameState,
   command: Command,
   legacyCardReview: boolean,
+  historicalCollectorPlacement: boolean,
 ): ApplyResult {
   if (state.dungeon?.darkest?.excavation?.stage === "provisions")
     return command.type === "resolveChoice"
@@ -974,8 +975,10 @@ function dispatchCommand(
   if (command.type === "eldritchVault") return beginEldritchVault(state, command.actorId);
   if (command.type === "hideAndHeal") return hideAndHeal(state, command.actorId);
   if (command.type === "interactLoot") return interactLoot(state, command.actorId);
-  if (command.type === "prepareMonsterAction") return prepareMonsterAction(state, command);
-  if (command.type === "autoMonsterTurn") return autoMonsterTurn(state, command);
+  if (command.type === "prepareMonsterAction")
+    return prepareMonsterAction(state, command, historicalCollectorPlacement);
+  if (command.type === "autoMonsterTurn")
+    return autoMonsterTurn(state, command, historicalCollectorPlacement);
   if (command.type === "applyShufflingHorrorUndulations")
     return applyShufflingHorrorUndulations(state, command.actorId);
   if (command.type === "applyShufflingHorrorEchoingDisassembly")
@@ -1065,17 +1068,23 @@ export function applyCommand(
   legacy = false,
   legacyWealdTargets = false,
   historicalCoreMonsterHeaders = false,
+  historicalCollectorPlacement = false,
 ): ApplyResult {
   const weald = legacyWealdTargets ? state : upgradeWealdExpeditionTargets(state);
   const prepared = historicalCoreMonsterHeaders ? weald : withCoreMonsterHeaderRules(weald, false);
-  const result = applyCommandRules(prepared, command, legacy);
+  const result = applyCommandRules(prepared, command, legacy, historicalCollectorPlacement);
   if (prepared === state) return result;
   return result.events.some((event) => event.type === "commandRefused")
     ? { ...result, state }
     : result;
 }
 
-function applyCommandRules(state: GameState, command: Command, legacy: boolean): ApplyResult {
+function applyCommandRules(
+  state: GameState,
+  command: Command,
+  legacy: boolean,
+  historicalCollectorPlacement: boolean,
+): ApplyResult {
   if (command.chainCrowding && !state.chainCrowding) {
     if (
       state.battle?.pending ||
@@ -1084,7 +1093,12 @@ function applyCommandRules(state: GameState, command: Command, legacy: boolean):
       state.inventoryOverflowHold
     )
       return rejectBattleCommand(state, "R-271：须先完成当前待选再切换挤占版本");
-    const result = applyCommandRules({ ...state, chainCrowding: true }, command, legacy);
+    const result = applyCommandRules(
+      { ...state, chainCrowding: true },
+      command,
+      legacy,
+      historicalCollectorPlacement,
+    );
     return result.events.some((e) => e.type === "commandRefused") ? { ...result, state } : result;
   }
   if (command.shriekerProvisionSkipRolls && !state.dungeon?.shriekerProvisionSkipRolls) {
@@ -1109,6 +1123,7 @@ function applyCommandRules(state: GameState, command: Command, legacy: boolean):
       { ...state, dungeon: { ...d, shriekerProvisionSkipRolls: true } },
       command,
       legacy,
+      historicalCollectorPlacement,
     );
     return result.events.some((e) => e.type === "commandRefused") ? { ...result, state } : result;
   }
@@ -1123,7 +1138,7 @@ function applyCommandRules(state: GameState, command: Command, legacy: boolean):
     state.dungeon?.wealdHigherBosses === true ||
     (command.type === "establishImminentThreat" && command.wealdHigherBosses === true);
   const input = enabled ? withInventoryOverflow(state) : state;
-  const result = runCommand(input, command, legacy);
+  const result = runCommand(input, command, legacy, historicalCollectorPlacement);
   if (result.events.some((e) => e.type === "commandRefused")) return { ...result, state };
   const settled = enabled
     ? settleInventoryOverflow({ ...result, state: withInventoryOverflow(result.state) })
@@ -1137,8 +1152,11 @@ function runCommand(
   state: GameState,
   command: Command,
   replayLegacyCardReview = false,
+  historicalCollectorPlacement = false,
 ): ApplyResult {
   if (state.inventoryOverflowTurn) return finishInventoryOverflowTurn(state, command);
+  const apply = (input: GameState, next: Command, legacy: boolean) =>
+    applyCommandCore(input, next, legacy, historicalCollectorPlacement);
   const d = state.dungeon;
   if (d?.shriekerTheft) {
     const resolveTheft = (current: GameState, chosen: Command) =>
@@ -1204,7 +1222,7 @@ function runCommand(
     state.battle &&
     command.type !== "finishDungeonBattle"
   )
-    return runTrinketCommand(state, command, applyCommandCore, replayLegacyCardReview);
+    return runTrinketCommand(state, command, apply, replayLegacyCardReview);
   if (state.dungeon?.finalFormSequence && command.type === "finishDungeonBattle")
     return finishFinalBattleForm(state);
   if (state.dungeon?.finalBattleProvisions) {
@@ -1221,12 +1239,13 @@ function runCommand(
     return rejectBattleCommand(state, "最终战补给准备中或已完成；须先建立形态流程（R36）");
   }
   if (command.type === "beginFinalBattleProvisions") return beginFinalBattleProvisions(state);
-  return runTrinketCommand(state, command, applyCommandCore, replayLegacyCardReview);
+  return runTrinketCommand(state, command, apply, replayLegacyCardReview);
 }
 function applyCommandCore(
   state: GameState,
   command: Command,
   legacyCardReview: boolean,
+  historicalCollectorPlacement: boolean,
 ): ApplyResult {
   if (
     pounderDungeonThreatActive(state) &&
@@ -1288,7 +1307,11 @@ function applyCommandCore(
         state,
         applyHigherRuinsBattleSpawn(
           state,
-          applyHigherRuinsHamlet(state, command, dispatchCommand(state, command, legacyCardReview)),
+          applyHigherRuinsHamlet(
+            state,
+            command,
+            dispatchCommand(state, command, legacyCardReview, historicalCollectorPlacement),
+          ),
         ),
       ),
     ),
