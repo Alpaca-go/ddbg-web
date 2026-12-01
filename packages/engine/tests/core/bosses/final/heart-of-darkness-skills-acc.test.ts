@@ -2,6 +2,8 @@ import { expect, it } from "vitest";
 import { applyCommand, type GameState } from "../../../../src/shared/core/command";
 import { nextBattleRoll } from "../../../../src/shared/battle/battle-roll";
 import { distance } from "../../../../src/shared/battle/battle";
+import { readPrintedRange } from "../../../../src/core/heroes/hero-skill";
+import { readMonsterAttackView } from "../../../../src/shared/core/monster-skill";
 import { selectMonsterTarget } from "../../../../src/shared/core/monster-target";
 import { readFinalFormSequence } from "../../../../src/core/bosses/final/final-form-sequence";
 import { finalPreparationFixture } from "../../../helpers/final-preparation";
@@ -128,6 +130,31 @@ it("heartOfDarkness 形态 combatReady 已批准为 true", () => {
   expect(readFinalFormSequence(heartOfDarknessDeployed())!.current!.combatReady).toBe(true);
 });
 
+it("三招从结构化攻击读取 0–10 区间射程", () => {
+  const card = heartOfDarknessDeployed().battle!.monsters!.find(
+    ({ id }) => id === HEART_OF_DARKNESS_MONSTER_CARD_ID,
+  )!;
+  for (const skill of card.skills) {
+    const attack = readMonsterAttackView(
+      {
+        ...card,
+        skills: [
+          {
+            ...skill,
+            lines: [],
+            unlabeled_numbers: [],
+            rules: { ...skill.rules, range: undefined },
+          },
+        ],
+      },
+      skill.slot,
+    );
+    expect(attack.status).toBe("ready");
+    if (attack.status === "ready")
+      expect(readPrintedRange(attack.view)).toEqual({ kind: "interval", min: 0, max: 10 });
+  }
+});
+
 it("Know This · Crowded 选最拥挤区英雄 · 命中 +3 压力与光照 −1", () => {
   const fighting = heartOfDarknessFighting();
   const heroes = fighting.battle!.entities.filter((entity) => entity.side === "hero");
@@ -214,7 +241,7 @@ it("Know This · Crowded 选最拥挤区英雄 · 命中 +3 压力与光照 −1
   expect(result.state.battle!.light).toBe(3);
   expect(
     result.events.some(
-      (event) => event.type === "dungeonUpdated" && event.message.includes("含 verified 效果线"),
+      (event) => event.type === "dungeonUpdated" && event.message.includes("选定目标"),
     ),
   ).toBe(true);
 });
@@ -315,7 +342,7 @@ it("Puncture · Closest 须同区 · 命中 3 流血 3t + 1 压力", () => {
   );
   expect(
     result.events.some(
-      (event) => event.type === "dungeonUpdated" && event.message.includes("含 verified 效果线"),
+      (event) => event.type === "dungeonUpdated" && event.message.includes("选定目标"),
     ),
   ).toBe(true);
 });
@@ -415,7 +442,7 @@ it("Dissolution · Furthest 选最远英雄 · 命中 Stun 1t + 3 Blight 3t + 1 
   );
   expect(
     result.events.some(
-      (event) => event.type === "dungeonUpdated" && event.message.includes("含 verified 效果线"),
+      (event) => event.type === "dungeonUpdated" && event.message.includes("选定目标"),
     ),
   ).toBe(true);
 });

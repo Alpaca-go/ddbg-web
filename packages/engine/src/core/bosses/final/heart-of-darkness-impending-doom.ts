@@ -1,10 +1,14 @@
+import {
+  HEART_OF_DARKNESS,
+  HEART_OF_DARKNESS_ATTACKS,
+  IMPENDING_DOOM_ROLL_TABLE,
+} from "../../../../../data/src/core/bosses/heart-of-darkness";
 import type { ApplyResult, GameEvent, GameState } from "../../../shared/core/command";
 import { rejectBattleCommand, type BattleState } from "../../../shared/battle/battle";
 import { nextBattleRoll } from "../../../shared/battle/battle-roll";
 import { readFinalFormSequence } from "./final-form-sequence";
 
-/** boss_ability:p037 · Heart of Darkness 主体。 */
-export const HEART_OF_DARKNESS_MONSTER_CARD_ID = "monster_large:p020" as const;
+export const HEART_OF_DARKNESS_MONSTER_CARD_ID = HEART_OF_DARKNESS.cardId;
 
 function heartOfDarknessActive(state: GameState): boolean {
   const sequence = readFinalFormSequence(state);
@@ -20,22 +24,16 @@ function livingHeart(battle: BattleState) {
   );
 }
 
-/** boss_ability:p037 + `monster_large:p020` 页脚 Stance/Skill Eligibility（R-139）。 */
 export function impendingDoomSkillSlotFromDie(die: number): 1 | 2 | 3 | null {
   if (!Number.isInteger(die) || die < 1 || die > 10) return null;
-  if (die <= 4) return 1;
-  if (die <= 7) return 2;
-  return 3;
+  return IMPENDING_DOOM_ROLL_TABLE.find(({ min, max }) => die >= min && die <= max)?.skill ?? null;
 }
 
 export function impendingDoomSkillLabelFromDie(
   die: number,
 ): "Know This" | "Puncture" | "Dissolution" | null {
   const slot = impendingDoomSkillSlotFromDie(die);
-  if (slot === 1) return "Know This";
-  if (slot === 2) return "Puncture";
-  if (slot === 3) return "Dissolution";
-  return null;
+  return HEART_OF_DARKNESS_ATTACKS.find((attack) => attack.slot === slot)?.skill ?? null;
 }
 
 function rollImpendingDoomDie(
@@ -49,14 +47,14 @@ function rollImpendingDoomDie(
     events: [
       {
         type: "dungeonUpdated",
-        message: `Heart of Darkness · Impending Doom：落位 d10=${die}（boss_ability:p037；下回合按 R-139 映射选招）`,
+        message: `Heart of Darkness · Impending Doom：落位 d10=${die}，用于下一回合选招`,
       },
     ],
   };
 }
 
 /**
- * boss_ability:p037 首句：最终战 Heart 形态 `startBattle` 时掷 d10 落位。
+ * 最终战 Heart 形态 `startBattle` 时掷 d10 落位。
  * 消费 `battle.rngCursor` 一次，先于第 1 轮先攻洗牌。
  */
 export function applyHeartOfDarknessImpendingDoomOnBattleStart(state: GameState): ApplyResult {
@@ -75,16 +73,10 @@ function heartActorForRoll(
   const battle = state.battle;
   if (!battle?.encounter) return rejectBattleCommand(state, "尚未进入战斗回合");
   if (!heartOfDarknessActive(state))
-    return rejectBattleCommand(
-      state,
-      "Impending Doom 落骰仅适用于最终战 Heart of Darkness 形态（boss_ability:p037）",
-    );
+    return rejectBattleCommand(state, "Impending Doom 落骰仅适用于最终战 Heart of Darkness 形态");
   const turn = battle.encounter.turn;
   if (turn?.type !== "monster" || turn.actorId !== actorId)
-    return rejectBattleCommand(
-      state,
-      "Impending Doom 须在 Heart of Darkness 怪物行动后落骰（boss_ability:p037）",
-    );
+    return rejectBattleCommand(state, "Impending Doom 须在 Heart of Darkness 怪物行动后落骰");
   const actor = battle.entities.find((entity) => entity.id === actorId);
   if (
     !actor ||
@@ -92,7 +84,7 @@ function heartActorForRoll(
     actor.dead ||
     actor.monsterCardId !== HEART_OF_DARKNESS_MONSTER_CARD_ID
   )
-    return rejectBattleCommand(state, "仅 Heart of Darkness 实体可落 Impending Doom 骰（R-048）");
+    return rejectBattleCommand(state, "仅 Heart of Darkness 实体可落 Impending Doom 骰");
   return { battle, actorId };
 }
 

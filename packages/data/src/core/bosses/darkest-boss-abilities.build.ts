@@ -1,3 +1,4 @@
+import { HEART_OF_DARKNESS } from "./heart-of-darkness";
 import { GESTATING_HEART } from "./gestating-heart";
 import { SHUFFLING_HORROR } from "./shuffling-horror";
 import { ANCESTOR_FIRST_FORM, ANCESTOR_REFLECTIONS, ANCESTOR_SECOND_FORM } from "./ancestor";
@@ -24,7 +25,7 @@ const darkestBossAbilityManifest = [
     ANCESTOR_SECOND_FORM.actionsPerRound,
   ],
   [GESTATING_HEART.abilityPage, GESTATING_HEART.name, GESTATING_HEART.actionsPerRound],
-  [37, "Heart of Darkness", 2],
+  [HEART_OF_DARKNESS.abilityPage, HEART_OF_DARKNESS.name, HEART_OF_DARKNESS.actionsPerRound],
 ] as const;
 
 /** 印刷稿仅提供文字；原始图标保持占位符，不推断效果。 */

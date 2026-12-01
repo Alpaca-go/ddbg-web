@@ -1,3 +1,4 @@
+import { HEART_OF_DARKNESS } from "../../../../data/src/core/bosses/heart-of-darkness";
 import { GESTATING_HEART } from "../../../../data/src/core/bosses/gestating-heart";
 import {
   ANCESTOR_FIRST_FORM,
@@ -105,7 +106,7 @@ function upgradeCoreBossDodge(
   equal: (old: unknown, current: unknown) => boolean,
 ): RecordView {
   const boss =
-    [ANCESTOR_FIRST_FORM, ANCESTOR_SECOND_FORM, GESTATING_HEART].find(
+    [ANCESTOR_FIRST_FORM, ANCESTOR_SECOND_FORM, GESTATING_HEART, HEART_OF_DARKNESS].find(
       ({ cardId }) => cardId === before.id,
     ) ??
     [MAMMOTH_CYST, WHITE_CELL_STALK].find(({ id }) => id === before.id) ??

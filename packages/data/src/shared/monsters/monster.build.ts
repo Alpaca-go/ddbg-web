@@ -15,8 +15,6 @@ import { attachVerifiedMonsterStances } from "../../core/monsters/verified-monst
 import { attachVerifiedMonsterSpeeds } from "../../core/monsters/verified-monster-speeds.build";
 import { attachVerifiedLargeMonsterFields } from "../../core/monsters/verified-large-monster-fields.build";
 import { attachVerifiedMonsterProtection } from "../../core/monsters/verified-monster-protection.build";
-import { attachVerifiedMonsterEffects } from "../../core/monsters/verified-monster-effects.build";
-import { attachVerifiedHeartOfDarknessSkillRanges } from "../../core/bosses/verified-heart-of-darkness-ranges.build";
 import { applyMonsterResistances } from "../../core/monsters/monster-resistances.build";
 import { MONSTER_RESISTANCES } from "../../core/monsters/monster-resistances-data";
 import { withMonsterCardRules } from "../rules";
@@ -155,11 +153,9 @@ export function buildMonsterMedium(
     stats: cardStats(cards),
     cards: applyMonsterResistances(
       (sourceRoot === "extract/corebox"
-        ? attachVerifiedMonsterEffects(
-            attachVerifiedMonsterProtection(
-              attachVerifiedMonsterSpeeds(
-                attachVerifiedMonsterStances(attachVerifiedCollectedLife(cards)),
-              ),
+        ? attachVerifiedMonsterProtection(
+            attachVerifiedMonsterSpeeds(
+              attachVerifiedMonsterStances(attachVerifiedCollectedLife(cards)),
             ),
           )
         : cards
@@ -199,12 +195,7 @@ export function buildMonsterLarge(
     stats: cardStats(cards),
     cards: applyMonsterResistances(
       (sourceRoot === "extract/corebox"
-        ? attachVerifiedMonsterEffects(
-            attachVerifiedHeartOfDarknessSkillRanges(
-              attachVerifiedMonsterProtection(attachVerifiedLargeMonsterFields(cards), true),
-            ),
-            true,
-          )
+        ? attachVerifiedMonsterProtection(attachVerifiedLargeMonsterFields(cards), true)
         : cards
       ).map((card) => withMonsterCardRules(card)),
       MONSTER_RESISTANCES,

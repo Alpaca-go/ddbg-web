@@ -9,7 +9,7 @@ function heartOfDarknessFighting(state: GameState): boolean {
 }
 
 /**
- * Heart 怪物回合不走路径姿态骰表；Impending Doom 落位骰（R-139）为唯一选招来源。
+ * Heart 怪物回合不走路径姿态骰表；Impending Doom 落位骰为唯一选招来源。
  * 无骰/非法面值由 `applyHeartOfDarknessImpendingDoomSkill` 拒绝，与显式命令一致。
  */
 export function heartOfDarknessImpendingDoomShouldReplaceSkill(
@@ -33,7 +33,7 @@ export function heartOfDarknessImpendingDoomShouldReplaceSkill(
   return true;
 }
 
-/** encounter · `prepareMonsterAction` 路径：Impending Doom 映射 + #456 Acc。 */
+/** encounter · `prepareMonsterAction` 路径：按 Impending Doom 落位骰选招并执行。 */
 export function applyHeartOfDarknessImpendingDoomFromEncounter(
   state: GameState,
   actorId: string,

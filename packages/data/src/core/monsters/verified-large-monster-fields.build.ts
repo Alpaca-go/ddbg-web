@@ -1,3 +1,4 @@
+import { HEART_OF_DARKNESS, IMPENDING_DOOM_ROLL_TABLE } from "../bosses/heart-of-darkness";
 import { GESTATING_HEART, GESTATING_HEART_DISPERSION } from "../bosses/gestating-heart";
 import { z } from "zod";
 import { monsterStanceGroupsSchema } from "../../shared/monster-stance";
@@ -323,21 +324,16 @@ export const verifiedLargeMonsterFields = z.array(entrySchema).parse([
       },
     ],
   },
-  // R-187：Heart of Darkness · FRONT p020；卡面无移动靴印 Speed 0；四姿态 footer 1–4 / 5–7 / 8–10 → slot 1–3（与 R-139 Impending Doom 映射一致；Impending Doom 仍走专用落骰）。
   {
-    id: "monster_large:p020",
-    name: "Heart of Darkness",
-    level: 3,
+    id: HEART_OF_DARKNESS.cardId,
+    name: HEART_OF_DARKNESS.name,
+    level: HEART_OF_DARKNESS.level,
     pages: [20],
-    speed: 0,
+    speed: HEART_OF_DARKNESS.speed,
     stanceGroups: [
       {
         stances: ["aggressive", "defensive", "ranged", "support"],
-        rollTable: [
-          { min: 1, max: 4, skill: 1 },
-          { min: 5, max: 7, skill: 2 },
-          { min: 8, max: 10, skill: 3 },
-        ],
+        rollTable: IMPENDING_DOOM_ROLL_TABLE,
       },
     ],
   },

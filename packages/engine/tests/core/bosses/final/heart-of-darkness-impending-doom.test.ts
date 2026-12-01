@@ -201,7 +201,7 @@ const GOLDEN_D10_SLOTS: ReadonlyArray<readonly [number, 1 | 2 | 3]> = [
   [10, 3],
 ];
 
-it.each(GOLDEN_D10_SLOTS)("R-139 黄金表：d10=%i → slot %i", (die, slot) => {
+it.each(GOLDEN_D10_SLOTS)("Impending Doom 骰面 %i 选择技能 %i", (die, slot) => {
   expect(impendingDoomSkillSlotFromDie(die)).toBe(slot);
 });
 

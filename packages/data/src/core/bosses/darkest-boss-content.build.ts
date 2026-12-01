@@ -1,3 +1,4 @@
+import { HEART_OF_DARKNESS } from "./heart-of-darkness";
 import { GESTATING_HEART } from "./gestating-heart";
 import { SHUFFLING_HORROR, SHUFFLING_HORROR_SUMMON_IDS } from "./shuffling-horror";
 import {
@@ -176,7 +177,14 @@ export function buildDarkestBossContent(
         },
         {
           id: "heartOfDarkness",
-          actor: actor("monster_large:p020", 37, "Heart of Darkness", "aggressive", 2, 2),
+          actor: actor(
+            HEART_OF_DARKNESS.cardId,
+            HEART_OF_DARKNESS.abilityPage,
+            HEART_OF_DARKNESS.name,
+            "aggressive",
+            HEART_OF_DARKNESS.initiativeCards,
+            HEART_OF_DARKNESS.actionsPerRound,
+          ),
           supportCardIds: [],
           combatReady: true,
         },

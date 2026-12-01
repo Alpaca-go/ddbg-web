@@ -1,3 +1,4 @@
+import { HEART_OF_DARKNESS_ATTACKS } from "../bosses/heart-of-darkness";
 import {
   ANCESTOR_REPLICATION_ATTACKS,
   ANCESTOR_SECOND_FORM_ATTACKS,
@@ -25,6 +26,7 @@ const attackTarget = {
     "Marked -> Furthest",
   ]),
   range: z.int().nonnegative(),
+  rangeMinimum: z.int().nonnegative().optional(),
   targets: z.int().min(1).max(4),
   summonOnHit: z.literal("targetArea").optional(),
 };
@@ -36,17 +38,24 @@ const damage = {
   damage: z.int().nonnegative(),
 };
 
-export const coreMonsterAttackSchema = z.union([
-  z.strictObject({
-    ...attackTarget,
-    ...damage,
-    targetEffectOrder: z.literal("afterAllAttacks").optional(),
-    pitTossOnHit: z.literal(true).optional(),
-    shufflingHorrorEffect: z.enum(["rearrangeHeroStances", "summonMissingSupports"]).optional(),
-  }),
-  z.strictObject({ ...attackTarget, acc: z.int().nonnegative() }),
-  z.strictObject({ target: z.literal("Special"), ...damage, summonOnHit: z.never().optional() }),
-]);
+export const coreMonsterAttackSchema = z
+  .union([
+    z.strictObject({
+      ...attackTarget,
+      ...damage,
+      targetEffectOrder: z.literal("afterAllAttacks").optional(),
+      pitTossOnHit: z.literal(true).optional(),
+      shufflingHorrorEffect: z.enum(["rearrangeHeroStances", "summonMissingSupports"]).optional(),
+    }),
+    z.strictObject({ ...attackTarget, acc: z.int().nonnegative() }),
+    z.strictObject({ target: z.literal("Special"), ...damage, summonOnHit: z.never().optional() }),
+  ])
+  .refine(
+    (attack) =>
+      !("range" in attack) ||
+      attack.rangeMinimum === undefined ||
+      attack.rangeMinimum <= attack.range,
+  );
 
 export type CoreMonsterAttack = z.infer<typeof coreMonsterAttackSchema>;
 
@@ -69,6 +78,7 @@ export const CORE_MONSTER_ATTACKS: readonly ApprovedAttack[] = [
   ...REFLECTION_ATTACKS,
   ...ANCESTOR_REPLICATION_ATTACKS,
   ...ANCESTOR_SECOND_FORM_ATTACKS,
+  ...HEART_OF_DARKNESS_ATTACKS,
   ...DARKEST_MONSTER_ATTACKS,
   ...NECROMANCER_ATTACKS,
   ...PROPHET_ATTACKS,

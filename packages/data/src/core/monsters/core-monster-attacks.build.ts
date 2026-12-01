@@ -1,3 +1,4 @@
+import { HEART_OF_DARKNESS } from "../bosses/heart-of-darkness";
 import { GESTATING_HEART } from "../bosses/gestating-heart";
 import {
   ANCESTOR_FIRST_FORM,
@@ -118,7 +119,7 @@ export function attachCoreMonsterAttacks<
   const collector = COLLECTOR_HEADERS.find(({ id }) => id === card.id);
   const boss =
     collector ??
-    [ANCESTOR_FIRST_FORM, ANCESTOR_SECOND_FORM, GESTATING_HEART].find(
+    [ANCESTOR_FIRST_FORM, ANCESTOR_SECOND_FORM, GESTATING_HEART, HEART_OF_DARKNESS].find(
       ({ cardId }) => cardId === card.id,
     ) ??
     [MAMMOTH_CYST, WHITE_CELL_STALK].find(({ id }) => id === card.id) ??
@@ -259,11 +260,20 @@ export function attachCoreMonsterAttacks<
         header.map((part) => (part.type === "text" ? part.text : "")).join(""),
       );
       const headerStart = compact(`${entry.slot} ${entry.skill}`);
+      const rangeInterval =
+        attack.target !== "Special" && attack.rangeMinimum !== undefined
+          ? { min: attack.rangeMinimum, max: attack.range, source: "print_front" as const }
+          : undefined;
+      const rangeText = rangeInterval
+        ? `${rangeInterval.min}-${rangeInterval.max}`
+        : "range" in attack
+          ? String(attack.range)
+          : "";
       const validTargetHeader =
         attack.target === "Special"
           ? headerText === headerStart + attack.target && !range && targets.length === 0
-          : (headerText === headerStart + compact(`${attack.target}${attack.range}`) ||
-              headerText === headerStart + compact(`${attack.range}${attack.target}`)) &&
+          : (headerText === headerStart + compact(`${attack.target}${rangeText}`) ||
+              headerText === headerStart + compact(`${rangeText}${attack.target}`)) &&
             matches(range, "range") &&
             targets.length === attack.targets &&
             targets.every((icon) => matches(icon, "target_hero"));
@@ -306,7 +316,9 @@ export function attachCoreMonsterAttacks<
         !validNumbers ||
         (attack.target !== "Special" &&
           (rangeNumber?.anchor.type !== "beside_icon" ||
-            rangeNumber.numeric !== attack.range ||
+            (rangeInterval
+              ? rangeNumber.numeric !== null || rangeNumber.text !== rangeText
+              : rangeNumber.numeric !== attack.range) ||
             rangeNumber.anchor.inside_icon !== null ||
             rangeNumber.anchor.left_icon?.iconId !== range?.icon.iconId))
       )
@@ -333,6 +345,7 @@ export function attachCoreMonsterAttacks<
               source: "print_front" as const,
             },
           }),
+          ...(rangeInterval && { range: rangeInterval }),
           ...(effects && { effects: { source: "print_front" as const, signatures, effects } }),
           coreAttack: attack,
         },

@@ -332,6 +332,10 @@ export function readMonsterAttackView(
       return { status: "refused", reason: "核心怪物缺少核准效果参数" };
     const { acc } = checked.data;
     const targeting = checked.data.target === "Special" ? undefined : checked.data;
+    const interval =
+      targeting?.rangeMinimum === undefined
+        ? undefined
+        : { min: targeting.rangeMinimum, max: targeting.range, source: "print_front" as const };
     const damage = "crit" in checked.data ? checked.data : undefined;
     const icon = (key: string): SkillSegment => ({
       type: "icon",
@@ -341,6 +345,7 @@ export function readMonsterAttackView(
       id: monster.id + ":skill" + skillSlot,
       hero: null,
       ...(!targeting && { target: "Special" }),
+      ...(interval && { rules: { range: interval } }),
       verification: monster.verification,
       printed_labels: [
         ...(damage ? [{ label: "Crit" as const, value: damage.crit }] : []),
@@ -359,7 +364,8 @@ export function readMonsterAttackView(
         ...(targeting
           ? [
               {
-                numeric: targeting.range,
+                numeric: interval ? null : targeting.range,
+                ...(interval && { text: `${interval.min}-${interval.max}` }),
                 anchor: {
                   type: "beside_icon" as const,
                   left_icon: { key: "range", naming: "confirmed" },
