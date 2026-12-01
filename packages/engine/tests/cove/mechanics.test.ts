@@ -31,8 +31,7 @@ const skillCards = (skillsFile as { cards: HeroSkillCardView[] }).cards;
 const smite = skillCards.find((c) => c.id === "hero_skill:core:h01:p001")!;
 
 const tileEleven = COVE_GEOMETRY_VERIFIED_TILES.find((t) => t.number === 11)!;
-const tileFiveVerified = COVE_ROOM_TILE_GEOMETRIES.find((t) => t.number === 5)!;
-const tileSevenUnverified = COVE_ROOM_TILE_GEOMETRIES.find((t) => t.number === 7)!;
+const tileFiveUnverified = COVE_ROOM_TILE_GEOMETRIES.find((t) => t.number === 5)!;
 
 /** 测试夹具：已核实、含 A/D 零容量的简化 Cove 板块（不依赖生产 tile 05 未核状态）。 */
 const fixtureZeroCapacityTile: CoveRoomTileGeometry = {
@@ -177,18 +176,12 @@ function monsterTurn(state: GameState): GameState {
 }
 
 describe("Cove 零容量区域", () => {
-  it("生产 tile 07 未签 geometryVerified 时拒绝投影", () => {
-    expect(tileSevenUnverified.geometryVerified).toBe(false);
-    expect(() => coveRoomTileBattleAreas(tileSevenUnverified, { coveMechanics: true })).toThrow(
+  it("生产 tile 05 未核实几何时拒绝投影", () => {
+    expect(tileFiveUnverified.geometryVerified).toBe(false);
+    expect(tileFiveUnverified.zeroCapacityAreas).toEqual(["A", "D"]);
+    expect(() => coveRoomTileBattleAreas(tileFiveUnverified, { coveMechanics: true })).toThrow(
       /尚未核实/,
     );
-  });
-
-  it("生产 tile 05 已签几何时投影零容量 A、D", () => {
-    expect(tileFiveVerified.geometryVerified).toBe(true);
-    expect(tileFiveVerified.zeroCapacityAreas).toEqual(["A", "D"]);
-    const areas = coveRoomTileBattleAreas(tileFiveVerified, { coveMechanics: true });
-    expect(areas.filter((a) => a.zeroCapacity).map((a) => a.id).sort()).toEqual(["A", "D"]);
   });
 
   it("tile 11 投影不含零容量标记", () => {

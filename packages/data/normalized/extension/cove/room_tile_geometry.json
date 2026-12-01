@@ -19,7 +19,7 @@
     "face": "front"
    },
    "printedRoomNumber": 1,
-   "geometryVerified": true,
+   "geometryVerified": false,
    "geometryComplete": false,
    "usable": false,
    "runtimeReady": false,
@@ -191,7 +191,7 @@
     "face": "back"
    },
    "printedRoomNumber": 2,
-   "geometryVerified": true,
+   "geometryVerified": false,
    "geometryComplete": false,
    "usable": false,
    "runtimeReady": false,
@@ -404,7 +404,7 @@
     "face": "front"
    },
    "printedRoomNumber": 3,
-   "geometryVerified": true,
+   "geometryVerified": false,
    "geometryComplete": false,
    "usable": false,
    "runtimeReady": false,
@@ -578,7 +578,7 @@
     "face": "back"
    },
    "printedRoomNumber": 4,
-   "geometryVerified": true,
+   "geometryVerified": false,
    "geometryComplete": false,
    "usable": false,
    "runtimeReady": false,
@@ -755,7 +755,7 @@
     "face": "front"
    },
    "printedRoomNumber": 5,
-   "geometryVerified": true,
+   "geometryVerified": false,
    "geometryComplete": false,
    "usable": false,
    "runtimeReady": false,
@@ -988,7 +988,7 @@
     "face": "back"
    },
    "printedRoomNumber": 6,
-   "geometryVerified": true,
+   "geometryVerified": false,
    "geometryComplete": false,
    "usable": false,
    "runtimeReady": false,
@@ -1350,7 +1350,7 @@
     "face": "back"
    },
    "printedRoomNumber": 8,
-   "geometryVerified": true,
+   "geometryVerified": false,
    "geometryComplete": false,
    "usable": false,
    "runtimeReady": false,
@@ -1603,7 +1603,7 @@
     "face": "front"
    },
    "printedRoomNumber": 9,
-   "geometryVerified": true,
+   "geometryVerified": false,
    "geometryComplete": false,
    "usable": false,
    "runtimeReady": false,
@@ -1761,7 +1761,7 @@
     "face": "back"
    },
    "printedRoomNumber": 10,
-   "geometryVerified": true,
+   "geometryVerified": false,
    "geometryComplete": false,
    "usable": false,
    "runtimeReady": false,
@@ -2152,7 +2152,7 @@
     "face": "back"
    },
    "printedRoomNumber": 12,
-   "geometryVerified": true,
+   "geometryVerified": false,
    "geometryComplete": false,
    "usable": false,
    "runtimeReady": false,

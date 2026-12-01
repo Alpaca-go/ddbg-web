@@ -32,9 +32,6 @@ type TileGeometryLayer = {
   geometryVerified?: boolean;
 };
 
-/** 本刀签字集合见 docs/reviews/cove-geometry-verified-sign-2026-12-02.md；07 待 letter-map 入库核对前不签。 */
-const GEOMETRY_VERIFIED_TILE_NUMBERS = new Set([1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12]);
-
 function edges(pairs: readonly string[]) {
   const seen = new Set<string>();
   const list: CoveRoomTileGeometry["edges"] = [];
@@ -78,8 +75,7 @@ function mergeTile(
     printedSpecialAreas: [...(layer.printedSpecialAreas ?? [])],
     wallNotes: [...(layer.wallNotes ?? [])],
     unresolvedMarkers: [],
-    geometryVerified:
-      layer.geometryVerified ?? GEOMETRY_VERIFIED_TILE_NUMBERS.has(catalog.number),
+    geometryVerified: layer.geometryVerified ?? false,
     geometryComplete: false as const,
     usable: false as const,
     runtimeReady: false as const,
@@ -427,6 +423,7 @@ const GEOMETRY_BY_NUMBER: Readonly<Record<number, TileGeometryLayer>> = {
       { areaId: "I", printed: "绿，无字母" },
     ],
     wallNotes: ["右上竖条、第二排中左竖条、底排中右竖条粗黑"],
+    geometryVerified: true,
   },
   12: {
     areas: [
