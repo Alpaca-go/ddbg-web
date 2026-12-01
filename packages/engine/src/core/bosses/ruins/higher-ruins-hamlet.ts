@@ -1,3 +1,4 @@
+import { FANATIC_LYNCH_MOB_WOUNDS_PER_LEVEL } from "../../../../../data/src/core/bosses/fanatic/fanatic";
 import { discardHeldTrinket } from "../../../shared/trinkets/trinket-acquisition";
 import type { ApplyResult, Command, GameState } from "../../../shared/core/command";
 import type { DungeonState } from "../../../shared/dungeon/dungeon";
@@ -61,7 +62,7 @@ export function applyHigherRuinsHamlet(
     if (!hero || !d.battleCatalog)
       return rejectBattleCommand(before, "Stupid Acts 缺英雄或完整防御（R-048）");
     if (!hero.dead) {
-      const applied = applyHamletThreatDebuff(d, hero, 4);
+      const applied = applyHamletThreatDebuff(d, hero, effect.amount);
       if (applied.status === "refused") return rejectBattleCommand(before, applied.reason);
       d = {
         ...d,
@@ -125,8 +126,8 @@ export function applyHigherRuinsHamlet(
       return rejectBattleCommand(before, "Lynch Mob 缺英雄等级（R-048）");
     const applied = triggerDungeonPassive(d, result.state.seed, [hero.id], {
       type: "stress",
-      amount: 2,
-      woundAmounts: [2 * hero.level!],
+      amount: effect.amount,
+      woundAmounts: [FANATIC_LYNCH_MOB_WOUNDS_PER_LEVEL * hero.level!],
     });
     if (applied.status === "refused") return rejectBattleCommand(before, applied.reason);
     d = applied.dungeon;

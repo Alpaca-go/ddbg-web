@@ -1,3 +1,4 @@
+import { FANATIC_ACTIONS_PER_ROUND } from "./fanatic/fanatic";
 import { COLLECTOR_ACTIONS_PER_ROUND } from "./collector";
 import { z } from "zod";
 import { PROPHET_ACTIONS_PER_ROUND } from "./prophet";
@@ -13,9 +14,9 @@ export const ruinsBossAbilityManifest = [
   [16, "collector", "Collector", 1, COLLECTOR_ACTIONS_PER_ROUND],
   [17, "collector", "Collector", 2, COLLECTOR_ACTIONS_PER_ROUND],
   [18, "collector", "Collector", 3, COLLECTOR_ACTIONS_PER_ROUND],
-  [22, "fanatic", "Fanatic", 1, 3],
-  [23, "fanatic", "Fanatic", 2, 3],
-  [24, "fanatic", "Fanatic", 3, 3],
+  [22, "fanatic", "Fanatic", 1, FANATIC_ACTIONS_PER_ROUND],
+  [23, "fanatic", "Fanatic", 2, FANATIC_ACTIONS_PER_ROUND],
+  [24, "fanatic", "Fanatic", 3, FANATIC_ACTIONS_PER_ROUND],
 ] as const;
 
 const sourcePrefix = "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_Boss_Abilities_";

@@ -1,9 +1,14 @@
-/** R-136，核心大型怪物 FRONT p011–013。 */
+/** 核心大型怪物 FRONT p011–013。 */
 export const PYRE_CARD_IDS = [
   "monster_large:p011",
   "monster_large:p012",
   "monster_large:p013",
 ] as const;
+
+export const PYRE_ACTIONS_PER_ROUND = 1;
+export const PYRE_DODGE = 0;
+export const PYRE_START_STANCE = "ranged";
+export const PYRE_STANCE_SLOTS = 2;
 
 export const BURN_THE_HERETIC = {
   name: "Burn the Heretic",

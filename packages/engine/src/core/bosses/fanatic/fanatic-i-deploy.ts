@@ -99,9 +99,11 @@ function deployFanatic(state: GameState, level: 1 | 2 | 3): ApplyResult {
     pyre.life! <= 0
   )
     return refuse(`缺少 ${bossName} 或 Pyre 真实战斗卡（R39、R-048）`);
-  const dodge = boss.header_unlabeled_numbers?.find(
-    (n) => n.anchor.type === "beside_icon" && n.anchor.inside_icon?.key === "dodge",
-  )?.numeric;
+  const dodge =
+    boss.dodge ??
+    boss.header_unlabeled_numbers?.find(
+      (n) => n.anchor.type === "beside_icon" && n.anchor.inside_icon?.key === "dodge",
+    )?.numeric;
   if (!Number.isSafeInteger(dodge) || dodge! < 0)
     return refuse(`${bossName} 缺少已核实 Dodge（R-048）`);
   const heroes = buildBossHeroEntities(state, refuse, tile.data.deployment.heroes, bossName);

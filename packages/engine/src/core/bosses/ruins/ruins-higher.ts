@@ -1,4 +1,9 @@
 import {
+  FANATIC_ACTIONS_PER_ROUND,
+  FANATIC_AND_PYRE_INITIATIVE,
+} from "../../../../../data/src/core/bosses/fanatic/fanatic";
+import { fanaticBattleHooks } from "../fanatic/fanatic-i";
+import {
   COLLECTOR_ACTIONS_PER_ROUND,
   COLLECTOR_CURIO_THEFT_MAX_ROLL,
   COLLECTOR_CAMP_REST_POINTS,
@@ -110,40 +115,22 @@ export const higherRuinsBossScripts: readonly BossScriptDefinition[] = [
       descriptionAbilityCardId: row.description,
       combatAbilityCardId: row.ability,
       combatMonsterCardId: row.card,
-      printedInitiativeCards: 4,
-      printedActionsPerRound: 3,
+      printedInitiativeCards: FANATIC_AND_PYRE_INITIATIVE,
+      printedActionsPerRound: FANATIC_ACTIONS_PER_ROUND,
     },
     hooks: {
       faceTheThreatEmbark: defaultFaceTheThreatEmbarkHook,
       bossSlotPlacement: defaultBossSlotPlacementHook,
-      threatPassiveDungeon: () => threat("battleMarkAll", index === 0 ? 3 : 2, row.ability),
-      threatPassiveHamlet: () =>
-        threat(index === 0 ? "hamletSkillDebuff" : "lynchMob", index === 0 ? 4 : 2, row.ability),
-      monsterTurnActionCount: () => ({ status: "ok", value: 3 }),
-      sentenceRendered: () => ({
-        status: "ok",
-        effect: "moveTowardClosestHeroOrTossIntoPyreArea",
-        sourceAbilityCardId: row.ability,
-        rulesRef: ["R39", row.ability],
+      threatPassiveDungeon: () => ({
+        ...threat("battleMarkAll", index === 0 ? 3 : 2, row.ability),
+        ...(index === 1 && { alsoDebuff: true as const }),
+        rulesRef: [row.ability],
       }),
-      pitToss: () => ({
-        status: "ok",
-        effect: "tossReachHeroIntoPyreArea",
-        sourceAbilityCardId: row.ability,
-        rulesRef: ["R39", row.ability],
+      threatPassiveHamlet: () => ({
+        ...threat(index === 0 ? "hamletSkillDebuff" : "lynchMob", index === 0 ? 4 : 2, row.ability),
+        rulesRef: [row.ability],
       }),
-      summon: (ctx) =>
-        ctx.purpose === "battleStartPyre"
-          ? {
-              status: "ok",
-              value: {
-                summonMonsterCardId: row.pyre,
-                fixedStance: "ranged",
-                miniaturePlacement: "stanceArea",
-                rulesRef: ["R39", row.ability],
-              },
-            }
-          : { status: "notApplicable", message: "狂信者三招无召唤", rulesRef: [row.ability] },
+      ...fanaticBattleHooks(row.ability, row.pyre),
     },
   })),
 ];

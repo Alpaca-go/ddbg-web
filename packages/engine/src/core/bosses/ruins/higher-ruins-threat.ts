@@ -56,7 +56,6 @@ export function applyHigherRuinsBattleSpawn(before: GameState, result: ApplyResu
   if (!effect) return result;
   const initial = !before.battle?.encounter;
   if (effect.kind === "battleMarkAll" && initial) {
-    const script = result.state.dungeon!.activeBossThreatScriptId;
     const entities: BattleEntity[] = [];
     for (const e of b.entities) {
       if (e.side !== "hero" || e.dead) {
@@ -66,9 +65,7 @@ export function applyHigherRuinsBattleSpawn(before: GameState, result: ApplyResu
       const defence = readHeroPassiveDefence(b, e);
       if (!defence) return rejectBattleCommand(before, "Fanatic 威胁缺完整英雄防御（R-048）");
       let stacks = e.statusStacks ?? [];
-      for (const kind of script === "boss:ruins:fanatic:3"
-        ? (["mark", "debuff"] as const)
-        : (["mark"] as const)) {
+      for (const kind of effect.alsoDebuff ? (["mark", "debuff"] as const) : (["mark"] as const)) {
         const added = addStatusStack(stacks, { kind, duration: effect.amount }, "target", defence);
         if (added.status === "refused") return rejectBattleCommand(before, added.reason);
         stacks = added.stacks;

@@ -1,3 +1,5 @@
+import { FANATIC_COMBAT } from "../../../../../data/src/core/bosses/fanatic/fanatic";
+import { PYRE_CARD_IDS } from "../../../../../data/src/core/bosses/fanatic/pyre";
 import { COLLECTOR_COMBAT } from "../../../../../data/src/core/bosses/collector";
 
 /** 当前版独立卡面引用；不按名称或等级回退到其它卡。 */
@@ -83,24 +85,24 @@ export const RUINS_COMBAT_LEVELS = {
   fanatic: [
     {
       script: "boss:ruins:fanatic:1",
-      card: "monster_large:p008",
+      card: FANATIC_COMBAT[0].id,
       ability: "boss_ability:p022",
       description: "boss_ability:p019",
-      pyre: "monster_large:p011",
+      pyre: PYRE_CARD_IDS[0],
     },
     {
       script: "boss:ruins:fanatic:2",
-      card: "monster_large:p009",
+      card: FANATIC_COMBAT[1].id,
       ability: "boss_ability:p023",
       description: "boss_ability:p020",
-      pyre: "monster_large:p012",
+      pyre: PYRE_CARD_IDS[1],
     },
     {
       script: "boss:ruins:fanatic:3",
-      card: "monster_large:p010",
+      card: FANATIC_COMBAT[2].id,
       ability: "boss_ability:p024",
       description: "boss_ability:p021",
-      pyre: "monster_large:p013",
+      pyre: PYRE_CARD_IDS[2],
     },
   ],
 } as const;

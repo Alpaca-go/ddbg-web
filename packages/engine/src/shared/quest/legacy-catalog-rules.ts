@@ -1,3 +1,5 @@
+import { FANATIC_COMBAT } from "../../../../data/src/core/bosses/fanatic/fanatic";
+import { isPyreCard, PYRE_DODGE } from "../../../../data/src/core/bosses/fanatic/pyre";
 import { COLLECTOR_HEADERS } from "../../../../data/src/core/bosses/collector";
 import { CORE_MONSTER_ATTACKS } from "../../../../data/src/core/monsters/core-monster-attacks";
 import { CORE_MONSTER_NO_ACC } from "../../../../data/src/core/monsters/core-monster-no-acc";
@@ -87,10 +89,14 @@ function upgradeCoreBossDodge(
   equal: (old: unknown, current: unknown) => boolean,
 ): RecordView {
   const boss =
+    FANATIC_COMBAT.find(({ id }) => id === before.id) ??
     COLLECTOR_HEADERS.find(({ id }) => id === before.id) ??
     PROPHET_COMBAT.find(({ id }) => id === before.id) ??
     Object.values(NECROMANCER_COMBAT).find(({ cardId }) => cardId === before.id);
-  if (!boss || after.dodge !== boss.dodge || "dodge" in before) return before;
+  const dodge =
+    boss?.dodge ??
+    (typeof before.id === "string" && isPyreCard(before.id) ? PYRE_DODGE : undefined);
+  if (dodge === undefined || after.dodge !== dodge || "dodge" in before) return before;
   const { dodge: _dodge, ...previous } = after;
   void _dodge;
   return equal(before, previous) ? after : before;
@@ -145,6 +151,8 @@ export function upgradeLegacyCatalogRules(
         };
         return upgradeCoreBossDodge(upgradeCoreOrdinaryHeader(next, after, equal), after, equal);
       }
+      if (typeof before.id === "string" && isPyreCard(before.id))
+        return upgradeCoreBossDodge(before, after, equal);
       const verified = record(after.rules);
       // 第 5 组首版的 Absolution 缺少形态字段。只升级其余规则完全匹配的目录记录。
       const suppliedHeal = record(supplied?.healSupport);

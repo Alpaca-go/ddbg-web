@@ -1,5 +1,5 @@
 import type { NormalizedMonsterLargeCard } from "../../../shared/schema";
-import { BURN_THE_HERETIC, isPyreCard } from "./pyre";
+import { BURN_THE_HERETIC, isPyreCard, PYRE_DODGE } from "./pyre";
 
 export function verifyPyrePrint(card: NormalizedMonsterLargeCard): NormalizedMonsterLargeCard {
   if (!isPyreCard(card.id)) return card;
@@ -11,6 +11,9 @@ export function verifyPyrePrint(card: NormalizedMonsterLargeCard): NormalizedMon
       .join("")
       .replace(/\s+/g, ""),
   );
+  const dodges = card.header_unlabeled_numbers.filter(
+    ({ anchor }) => anchor.type === "beside_icon" && anchor.inside_icon?.key === "dodge",
+  );
   const ranges = skill?.unlabeled_numbers.filter(
     ({ anchor }) =>
       anchor.type === "beside_icon" &&
@@ -19,6 +22,8 @@ export function verifyPyrePrint(card: NormalizedMonsterLargeCard): NormalizedMon
   );
   if (
     card.verification.unverified ||
+    dodges.length !== 1 ||
+    dodges[0]?.numeric !== PYRE_DODGE ||
     card.skills.length !== 1 ||
     skill?.slot !== rule.slot ||
     skill.name !== rule.name ||
@@ -33,6 +38,6 @@ export function verifyPyrePrint(card: NormalizedMonsterLargeCard): NormalizedMon
     signature?.length !== 1 ||
     signature[0] !== `{damage}${rule.damage}`
   )
-    throw new Error(card.id + " Pyre 印刷效果与 R-136 不符");
-  return card;
+    throw new Error(card.id + " Pyre 射程、伤害或 Dodge 卡面漂移");
+  return { ...card, dodge: PYRE_DODGE };
 }

@@ -1,3 +1,4 @@
+import { FANATIC_COMBAT } from "../bosses/fanatic/fanatic";
 import { COLLECTOR_HEADERS } from "../bosses/collector";
 import { CORE_MONSTER_ATTACKS } from "./core-monster-attacks";
 import { PROPHET_COMBAT } from "../bosses/prophet";
@@ -98,6 +99,7 @@ export function attachCoreMonsterAttacks<
   const collector = COLLECTOR_HEADERS.find(({ id }) => id === card.id);
   const boss =
     collector ??
+    FANATIC_COMBAT.find(({ id }) => id === card.id) ??
     PROPHET_COMBAT.find(({ id }) => id === card.id) ??
     Object.values(NECROMANCER_COMBAT).find(({ cardId }) => cardId === card.id);
   if (boss) {

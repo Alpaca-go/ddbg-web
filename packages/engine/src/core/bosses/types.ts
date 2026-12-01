@@ -28,6 +28,7 @@ export type HigherRuinsThreat = {
     | "hamletTrinketTheft"
     | "lynchMob";
   readonly amount: number;
+  readonly alsoDebuff?: true;
   readonly sourceAbilityCardId: string;
   readonly rulesRef: readonly string[];
 };

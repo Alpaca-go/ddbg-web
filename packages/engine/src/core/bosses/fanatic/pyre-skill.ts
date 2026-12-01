@@ -1,5 +1,6 @@
 import { BURN_THE_HERETIC, isPyreCard } from "../../../../../data/src/core/bosses/fanatic/pyre";
 export { isPyreCard } from "../../../../../data/src/core/bosses/fanatic/pyre";
+import { readMonsterAttackView } from "../../../shared/core/monster-skill";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { distance, rejectBattleCommand, skillTargetView } from "../../../shared/battle/battle";
 import { fixedDamageResolution } from "../../../shared/battle/battle-fixed-damage";
@@ -16,7 +17,7 @@ import {
 } from "../../../shared/dungeon/encounter";
 import { resolveBattlePressure } from "../../../shared/core/pressure";
 
-/** R-136：自动命中、不掷攻击骰；99 Damage 仍经防护、被动和死门（R-048 卡面字段）。 */
+/** 自动命中走统一伤害、防护、被动和死门结算。 */
 export function playPyreSkill(
   state: GameState,
   actorId: string,
@@ -28,7 +29,6 @@ export function playPyreSkill(
     target = b.entities.find((e) => e.id === targetId);
   const card = b.monsters?.find((c) => c.id === actor?.monsterCardId);
   const rule = BURN_THE_HERETIC;
-  const skill = card?.skills.find(({ slot }) => slot === rule.slot);
   if (
     !actor ||
     actor.dead ||
@@ -37,10 +37,9 @@ export function playPyreSkill(
     target.side !== "hero" ||
     !card ||
     !isPyreCard(card.id) ||
-    card.verification.unverified ||
     actor.life !== card.life ||
     slot !== rule.slot ||
-    skill?.target !== rule.target ||
+    readMonsterAttackView(card, slot).status !== "ready" ||
     distance(b.areas, actor.areaId, target.areaId) !== rule.range ||
     b.encounter?.turn.type !== "monster" ||
     b.encounter.turn.actorId !== actorId
@@ -66,7 +65,7 @@ export function playPyreSkill(
   );
   const riposte = target.riposte ? Math.ceil(damage.beforeProtection / 2) : 0;
   const resolution = {
-    ...fixedDamageResolution(target, `${card.id}:skill1`),
+    ...fixedDamageResolution(target, `${card.id}:skill${rule.slot}`),
     outcome: "hit" as const,
     printedAmount: rule.damage,
     damageDealt: damage.damageDealt,

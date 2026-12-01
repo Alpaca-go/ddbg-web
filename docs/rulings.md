@@ -1492,6 +1492,18 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **问题**：Collector I–III 的 Collect All 是否按该句改放召唤物，还是沿用项目的固定落区与挤占？现行旧日志按 [R-034](#r-034) 挤出现有棋子，新局按 [R-271](#r-271召唤入场空间不足时的连锁挤占q-189) 连锁挤占。
 - **状态**：已确认。Collect All 按卡面特殊规则处理，等距随机。见 [R-278](#r-278collect-all-的满区落位)。 [旧版挤占实现记录](./phases/phase5/phase5-collector-i-displacement-2026-10-29.md)
 
+### Q-197：Pyre I–III 底行免疫
+
+- **卡面**：核心盒大型怪物 FRONT p011–013（`monster_large:p011`、`monster_large:p012`、`monster_large:p013`），卡头 Immunities 栏底行。三个等级均印有橙色双箭头与蓝色双箭头，现行目录只收录上行的 Stun、Blight、Bleed。
+- **问题**：确认底行也纳入免疫，分别使用 Debuff 免疫和 Shuffle 免疫。
+- **状态**：待确认，现行免疫表保留。
+
+### Q-198：Fanatic 的 Sentence Rendered 移动
+
+- **卡面及规则**：核心盒 Boss Abilities FRONT p022–024（`boss_ability:p022`、`boss_ability:p023`、`boss_ability:p024`）的 Sentence Rendered 段，以及官方核心规则书第 39 页 Fanatic 段。两处均要求向最近英雄移动，抵达时把英雄投到 Pyre 区域，未在该段写移动步数。
+- **问题**：替代行动按 Fanatic 的 Speed 沿可达、有容量的区域移动，还是保留每次一步？若本次移动进入英雄所在区域，引擎应在同一行动内接续投掷。当前实现只有行动开始时已同区才投掷。
+- **状态**：待确认移动步数与路径口径，本次迁移保留现行行为。
+
 ### Q-52
 
 - **问题**：最后一名英雄与最后一只怪物在同次技能中阵亡（如 Riposte），单场胜利与英雄全灭的收尾如何排序？

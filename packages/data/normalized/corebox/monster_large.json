@@ -14255,6 +14255,7 @@
     "shuffleResist": true,
     "shuffleImmune": false
    },
+   "dodge": 1,
    "speed": 2,
    "resistances": [
     {
@@ -14687,6 +14688,15 @@
          "amount": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 2,
+       "targets": 4,
+       "crit": 0,
+       "criticalDamage": 2,
+       "acc": 10,
+       "damage": 1
       }
      }
     },
@@ -15032,6 +15042,15 @@
          "amount": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Most Stressed",
+       "range": 1,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 6,
+       "acc": 10,
+       "damage": 3
       }
      }
     },
@@ -15329,6 +15348,15 @@
          "amount": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 1,
+       "targets": 4,
+       "crit": 0,
+       "criticalDamage": 7,
+       "acc": 10,
+       "damage": 5
       }
      }
     }
@@ -16510,6 +16538,7 @@
     "shuffleResist": true,
     "shuffleImmune": false
    },
+   "dodge": 1,
    "speed": 2,
    "resistances": [
     {
@@ -16942,6 +16971,15 @@
          "amount": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 2,
+       "targets": 4,
+       "crit": 0,
+       "criticalDamage": 3,
+       "acc": 11,
+       "damage": 2
       }
      }
     },
@@ -17287,6 +17325,15 @@
          "amount": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Most Stressed",
+       "range": 1,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 8,
+       "acc": 11,
+       "damage": 4
       }
      }
     },
@@ -17584,6 +17631,15 @@
          "amount": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 1,
+       "targets": 4,
+       "crit": 0,
+       "criticalDamage": 9,
+       "acc": 11,
+       "damage": 7
       }
      }
     }
@@ -18776,6 +18832,7 @@
     "shuffleResist": true,
     "shuffleImmune": false
    },
+   "dodge": 2,
    "speed": 3,
    "resistances": [
     {
@@ -19208,6 +19265,15 @@
          "amount": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 2,
+       "targets": 4,
+       "crit": 0,
+       "criticalDamage": 4,
+       "acc": 12,
+       "damage": 2
       }
      }
     },
@@ -19553,6 +19619,15 @@
          "amount": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Most Stressed",
+       "range": 1,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 11,
+       "acc": 11,
+       "damage": 6
       }
      }
     },
@@ -19850,6 +19925,15 @@
          "amount": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 1,
+       "targets": 4,
+       "crit": 0,
+       "criticalDamage": 14,
+       "acc": 11,
+       "damage": 10
       }
      }
     }
@@ -20623,6 +20707,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 0,
    "speed": 0,
    "resistances": [],
    "immunities": [
@@ -21395,6 +21480,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 0,
    "speed": 0,
    "resistances": [],
    "immunities": [
@@ -22167,6 +22253,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 0,
    "speed": 0,
    "resistances": [],
    "immunities": [

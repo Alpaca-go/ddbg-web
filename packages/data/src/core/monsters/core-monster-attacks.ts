@@ -1,3 +1,4 @@
+import { FANATIC_ATTACKS } from "../bosses/fanatic/fanatic";
 import { z } from "zod";
 import type { MonsterEffectPlan } from "./monster-effects";
 import { DARKEST_MONSTER_ATTACKS } from "./darkest-monster-attacks";
@@ -59,6 +60,7 @@ export const CORE_MONSTER_ATTACKS: readonly ApprovedAttack[] = [
   ...NECROMANCER_ATTACKS,
   ...PROPHET_ATTACKS,
   ...COLLECTOR_ATTACKS,
+  ...FANATIC_ATTACKS,
   {
     id: "monster_medium:p001",
     name: "Bone Soldier",

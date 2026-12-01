@@ -1,3 +1,8 @@
+import {
+  PYRE_DODGE,
+  PYRE_START_STANCE,
+  PYRE_STANCE_SLOTS,
+} from "../../../../../data/src/core/bosses/fanatic/pyre";
 import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import {
   RUINS_COMBAT_LEVELS,
@@ -216,8 +221,8 @@ export function applyFanaticIPyreBattleStart(state: GameState): ApplyResult {
   if (!plan || plan.summonMonsterCardId !== pyreCardId(battle)) {
     return { state, events: [] };
   }
-  const fixedStance = plan.fixedStance ?? "ranged";
-  if (fixedStance !== "ranged") {
+  const fixedStance = plan.fixedStance ?? PYRE_START_STANCE;
+  if (fixedStance !== PYRE_START_STANCE) {
     return {
       state,
       events: [{ type: "commandRefused", message: "Fanatic Pyre 开局姿态未核实（R-048）" }],
@@ -231,14 +236,14 @@ export function applyFanaticIPyreBattleStart(state: GameState): ApplyResult {
       events: [
         {
           type: "commandRefused",
-          message: "Fanatic Pyre 缺少已核实 monster_large:p011，不能猜开战布置（R-048）",
+          message: "Fanatic 缺少同等级已核实的 Pyre 战斗卡",
         },
       ],
     };
   }
 
-  const position = STANCES.indexOf("ranged");
-  const width = 2 as const;
+  const position = STANCES.indexOf(PYRE_START_STANCE);
+  const width = PYRE_STANCE_SLOTS;
   if (!stanceTrackFree(battle, position, width)) {
     return {
       state,
@@ -251,7 +256,8 @@ export function applyFanaticIPyreBattleStart(state: GameState): ApplyResult {
     };
   }
 
-  const areaId = battle.monsterStanceAreas?.ranged ?? stanceAreaId(battle, "ranged");
+  const areaId =
+    battle.monsterStanceAreas?.[PYRE_START_STANCE] ?? stanceAreaId(battle, PYRE_START_STANCE);
   if (!areaId || !battle.areas.some((area) => area.id === areaId)) {
     return {
       state,
@@ -265,10 +271,7 @@ export function applyFanaticIPyreBattleStart(state: GameState): ApplyResult {
   }
 
   const pyreId = "boss:fanatic:pyre";
-  const dodge =
-    (card as MonsterCardView & { readonly dodge?: number }).dodge ??
-    (card as { readonly dodge?: number }).dodge ??
-    0;
+  const dodge = card.dodge ?? PYRE_DODGE;
   const entity: BattleEntity = {
     id: pyreId,
     side: "monster",
@@ -277,7 +280,7 @@ export function applyFanaticIPyreBattleStart(state: GameState): ApplyResult {
     life: card.life,
     dodge,
     areaId,
-    stance: "ranged",
+    stance: PYRE_START_STANCE,
     stanceSlots: width,
     shuffleResist: monsterShuffleResist(card),
     wounds: 0,

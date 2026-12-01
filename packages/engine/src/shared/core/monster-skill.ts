@@ -227,7 +227,7 @@ export function readMonsterAttackView(
   if (isPyreCard(monster.id)) {
     const rule = BURN_THE_HERETIC;
     if (monster.verification.unverified || skill.slot !== rule.slot || skill.target !== rule.target)
-      return { status: "refused", reason: "Pyre 缺少 R-136 核准攻击规则" };
+      return { status: "refused", reason: "Pyre 缺少核准的自动命中规则" };
     return {
       status: "ready",
       view: {
