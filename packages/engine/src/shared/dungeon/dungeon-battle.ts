@@ -81,10 +81,20 @@ import {
   wealdBattleCreationEnabled,
 } from "../../weald/battle/dungeon-battle-setup";
 import {
+  applyCoveBattleSetup,
+  coveBattleCreationEnabled,
+} from "../../cove/battle/dungeon-battle-setup";
+import {
   selectWealdRoomTile,
   wealdRoomCardFromUnknown,
 } from "../../weald/rooms/room-tile-selection";
+import {
+  coveRoomCardFromUnknown,
+  selectCoveRoomTile,
+} from "../../cove/rooms/room-tile-selection";
 import { wealdPackSelected } from "../../weald/mechanics";
+import { covePackSelected } from "../../cove/mechanics";
+import type { CoveRoomTileGeometry } from "../../../../data/src/cove/tiles/room-tile-geometry";
 import {
   fungalResearchProgressFromBattle,
   isFungalResearchQuest,
@@ -162,10 +172,13 @@ export function startDungeonBattle(state: GameState): ApplyResult {
   const d = state.dungeon;
   const roomCard = d?.roomCards?.cards.find((c) => c.id === d.roomCards?.active?.cardId);
   const wealdCard = wealdRoomCardFromUnknown(roomCard);
+  const coveCard = coveRoomCardFromUnknown(roomCard);
   const selected =
     wealdCard && wealdPackSelected(d?.contentPacks)
       ? selectWealdRoomTile(wealdCard, d?.roomCards?.active?.tileId)
-      : readRoomTile(roomCard, d?.roomCards?.active?.tileId);
+      : coveCard && covePackSelected(d?.contentPacks)
+        ? selectCoveRoomTile(coveCard, d?.roomCards?.active?.tileId)
+        : readRoomTile(roomCard, d?.roomCards?.active?.tileId);
   const active = d?.monsterPool?.active;
   const room = d?.rooms.find((r) => r.id === d.position);
   const refuse = (message: string) => rejectBattleCommand(state, message);
@@ -472,7 +485,12 @@ export function startDungeonBattle(state: GameState): ApplyResult {
   try {
     const wealdTile: WealdRoomTile | undefined =
       wealdCard && selected.status === "matched" ? (selected.tile as WealdRoomTile) : undefined;
+    const coveTile: CoveRoomTileGeometry | undefined =
+      coveCard && selected.status === "matched"
+        ? (selected.tile as CoveRoomTileGeometry)
+        : undefined;
     const wealdMechanics = wealdTile && d ? wealdBattleCreationEnabled(d, wealdTile) : false;
+    const coveMechanics = coveTile && d ? coveBattleCreationEnabled(d, coveTile) : false;
     let battleSetup: BattleSetup = {
       roomName: tile.name,
       ...(d.trinkets ? { trinkets: d.trinkets } : {}),
@@ -484,26 +502,28 @@ export function startDungeonBattle(state: GameState): ApplyResult {
         const bonus = readQuestMonsterStatBonuses(d, card.id);
         return bonus?.lifeBonus ? { ...card, life: card.life + bonus.lifeBonus } : card;
       }),
-      areas: wealdTile
-        ? []
-        : objectiveRoomBattleAreas(
-            stygianRoomBattleAreas(
-              roomTileBattleAreas(tile as Parameters<typeof roomTileBattleAreas>[0]),
+      areas:
+        wealdTile || coveTile
+          ? []
+          : objectiveRoomBattleAreas(
+              stygianRoomBattleAreas(
+                roomTileBattleAreas(tile as Parameters<typeof roomTileBattleAreas>[0]),
+                d,
+              ),
               d,
             ),
-            d,
-          ),
       light: d.explorationSetup.light,
       provisions: d.explorationSetup.provisions,
       resolveCards: d.resolveCards,
       lootAreas: deployment.lootAreas,
-      ...(wealdTile || d.activeBossThreatScriptId === "boss:ruins:necromancer:3"
+      ...(wealdTile || coveTile || d.activeBossThreatScriptId === "boss:ruins:necromancer:3"
         ? { monsterStanceAreas: deployment.monsters }
         : {}),
       lootPool: { ...(d.lootPool ?? createLootState()), gold: d.gold },
       provisionWindows: true as const,
     };
     if (wealdTile) battleSetup = applyWealdBattleSetup(battleSetup, wealdTile, wealdMechanics);
+    if (coveTile) battleSetup = applyCoveBattleSetup(battleSetup, coveTile, coveMechanics, d);
     const battle = createBattleState(state.seed, battleSetup).battle!;
     for (const probe of selfProbes) {
       const statuses = applyBattleSkillStatuses(
