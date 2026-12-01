@@ -12,14 +12,14 @@ Cove 规则书 `DD_EN_COVE_RULES` Note（与 Weald 同段）：
 
 ## 挂钩
 
-| 模块 | 职责 |
-| ---- | ---- |
-| `packages/engine/src/cove/mechanics.ts` | `coveRoomTileBattleAreas`、`coveMechanicsActive`、`rejectIfCoveZeroCapacityEndTurn` |
+| 模块                                                      | 职责                                                                                        |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `packages/engine/src/cove/mechanics.ts`                   | `coveRoomTileBattleAreas`、`coveMechanicsActive`、`rejectIfCoveZeroCapacityEndTurn`         |
 | `packages/engine/src/cove/battle/dungeon-battle-setup.ts` | `applyCoveBattleSetup` / `coveBattleCreationEnabled`（出征 region=cove 且板块已核实时启用） |
-| `packages/engine/src/cove/rooms/room-tile-catalog.ts` | 读取 `room_tile_geometry.json`；导出 `COVE_GEOMETRY_VERIFIED_TILES` |
-| `packages/engine/src/shared/dungeon/encounter.ts` | `finishTurn` 在 Weald 检查之后接 Cove |
-| `packages/engine/src/shared/battle/battle.ts` | `BattleSetup` / `BattleState` 增加 `coveMechanics` |
-| `packages/engine/src/weald/monsters/monster-summon.ts` | 召唤落点：Cove 机制启用时同样禁止零容量区 |
+| `packages/engine/src/cove/rooms/room-tile-catalog.ts`     | 读取 `room_tile_geometry.json`；导出 `COVE_GEOMETRY_VERIFIED_TILES`                         |
+| `packages/engine/src/shared/dungeon/encounter.ts`         | `finishTurn` 在 Weald 检查之后接 Cove                                                       |
+| `packages/engine/src/shared/battle/battle.ts`             | `BattleSetup` / `BattleState` 增加 `coveMechanics`                                          |
+| `packages/engine/src/weald/monsters/monster-summon.ts`    | 召唤落点：Cove 机制启用时同样禁止零容量区                                                   |
 
 Weald 代码与行为未改（除共享「零容量区禁止召唤落点」多判 `coveMechanicsActive`）。
 

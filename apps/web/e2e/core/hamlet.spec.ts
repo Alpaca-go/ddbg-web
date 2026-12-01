@@ -1,4 +1,4 @@
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { ssrTest } from "./ssr-test";
 import { createServer } from "vite";
 import { fileURLToPath } from "node:url";
@@ -19,6 +19,15 @@ import type { twoQuestGuildPath } from "../../../../packages/engine/tests/helper
 import type { nomadUpgradeQuest } from "../../../../packages/engine/tests/helpers/nomad-upgrade-quest";
 
 const test = ssrTest(import.meta.url);
+
+async function installLocalQuestSave(page: Page, save: QuestSave | string) {
+  const json = typeof save === "string" ? save : JSON.stringify(save);
+  await page.evaluate(async (payload) => {
+    const path = "/src/dungeon-sandbox/quest-save-storage.ts";
+    const { writeLocalQuestSave } = await import(/* @vite-ignore */ path);
+    await writeLocalQuestSave(payload);
+  }, json);
+}
 
 // 同文件顺序执行、共享只读自然前置；准备与三条路径各保留原180秒限时。
 test.describe.configure({ mode: "default" });
@@ -310,10 +319,7 @@ test("Phase 4：修道院首次获得与第四怪癖待选、奖励和Chant跨�
 }, testInfo) => {
   // 安装由真实完整命令生成、经回放核验的存档；不安装任意游戏快照。
   await page.goto("/?phase=3&play=1");
-  await page.evaluate(
-    (save) => localStorage.setItem("ddbg.core-quest.save.v1", save),
-    JSON.stringify(journey.save),
-  );
+  await installLocalQuestSave(page, journey.save);
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await page.getByRole("button", { name: "升级生存专家（20 金）", exact: true }).click();
   await expect(page.getByTestId("hamlet-buildings")).toContainText("生存专家 II");
@@ -372,10 +378,7 @@ test("Phase 4：修道院首次获得与第四怪癖待选、奖励和Chant跨�
   await expect(page.getByTestId("next-quest-provisions")).toContainText("hero-2 +2");
   await page.screenshot({ path: testInfo.outputPath("vestal-chant-saved.png"), fullPage: true });
   // 独立自然跨日路径：第四怪癖冻结、付款后保存刷新、弃新卡后只完成hero-2的行动。
-  await page.evaluate(
-    (save) => localStorage.setItem("ddbg.core-quest.save.v1", save),
-    JSON.stringify(abbeyReplacementSave),
-  );
+  await installLocalQuestSave(page, abbeyReplacementSave);
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await page
@@ -416,10 +419,7 @@ test("Phase 4：修道院首次获得与第四怪癖待选、奖励和Chant跨�
 test("Phase 4：自然村庄事件、付费驿站升级与跨日封锁保存刷新", async ({ page }, testInfo) => {
   await page.goto("/?phase=3&play=1");
   // 真实seed10事件路径，未注入疾病或状态。
-  await page.evaluate(
-    (save) => localStorage.setItem("ddbg.core-quest.save.v1", save),
-    JSON.stringify(medicalSave),
-  );
+  await installLocalQuestSave(page, medicalSave);
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await page.getByRole("button", { name: "抽村庄事件", exact: true }).click();
@@ -435,10 +435,7 @@ test("Phase 4：自然村庄事件、付费驿站升级与跨日封锁保存刷�
     fullPage: true,
   });
   // 真实seed1任务和回村日志，保存于事件第一名英雄待选；不注入持牌或状态。
-  await page.evaluate(
-    (save) => localStorage.setItem("ddbg.core-quest.save.v1", save),
-    JSON.stringify(caregivers.save),
-  );
+  await installLocalQuestSave(page, caregivers.save);
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await expect(page.getByTestId("hamlet-event")).toContainText("Caregivers Convention");
@@ -494,10 +491,7 @@ test("Phase 4：自然村庄事件、付费驿站升级与跨日封锁保存刷�
     fullPage: true,
   });
   // 真实seed40任务日志，页面实际抽出并结算Town Fair；保存刷新不重复治疗或减压。
-  await page.evaluate(
-    (save) => localStorage.setItem("ddbg.core-quest.save.v1", save),
-    JSON.stringify(townFair.save),
-  );
+  await installLocalQuestSave(page, townFair.save);
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await page.getByRole("button", { name: "抽村庄事件", exact: true }).click();
@@ -534,10 +528,7 @@ test("Phase 4：自然村庄事件、付费驿站升级与跨日封锁保存刷�
   await expect(page.getByTestId("hamlet-event")).toContainText("准备 1 天");
   await page.screenshot({ path: testInfo.outputPath("town-fair-saved.png"), fullPage: true });
   // 独立真实seed6回村：任务收入加Radiant初始金币足够支付驿站升级，不依赖Town Fair场景的金币。
-  await page.evaluate(
-    (save) => localStorage.setItem("ddbg.core-quest.save.v1", save),
-    JSON.stringify(funded.save),
-  );
+  await installLocalQuestSave(page, funded.save);
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await page.getByRole("button", { name: "抽村庄事件", exact: true }).click();
@@ -570,10 +561,7 @@ test("Phase 4：自然村庄事件、付费驿站升级与跨日封锁保存刷�
     fullPage: true,
   });
   // 同一条村庄冒烟：真实seed11入口离开日志，未伪装成完成任务。
-  await page.evaluate(
-    (save) => localStorage.setItem("ddbg.core-quest.save.v1", save),
-    JSON.stringify(labor.save),
-  );
+  await installLocalQuestSave(page, labor.save);
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await page.getByRole("button", { name: "抽村庄事件", exact: true }).click();
@@ -612,10 +600,7 @@ test("Phase 4：自然村庄事件、付费驿站升级与跨日封锁保存刷�
 test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保存刷新", async ({ page }, testInfo) => {
   await page.goto("/?phase=3&play=1");
   // 墓地用独立seed3完整回村日志；修道院seed123首日墓地被封锁，不能复用。
-  await page.evaluate(
-    (save) => localStorage.setItem("ddbg.core-quest.save.v1", save),
-    JSON.stringify(graveyard.save),
-  );
+  await installLocalQuestSave(page, graveyard.save);
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await page
@@ -670,10 +655,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   ).toEqual(spearStacks);
   await page.screenshot({ path: testInfo.outputPath("sharpen-spear-saved.png"), fullPage: true });
   // 真实第四天未封锁的游商；陈列待选/付款待选刷新，装备后仅扣一次4金。
-  await page.evaluate(
-    (save) => localStorage.setItem("ddbg.core-quest.save.v1", save),
-    JSON.stringify(nomad.save),
-  );
+  await installLocalQuestSave(page, nomad.save);
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await page.getByRole("button", { name: "访问游商马车I：陈列与购买饰品", exact: true }).click();
@@ -723,10 +705,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   );
   await page.screenshot({ path: testInfo.outputPath("nomad-purchase-saved.png"), fullPage: true });
   // 真实命令：Crusader首日购买并装备，另一天游商未封锁时再次来访出售。
-  await page.evaluate(
-    (save) => localStorage.setItem("ddbg.core-quest.save.v1", save),
-    JSON.stringify(nomadSale.save),
-  );
+  await installLocalQuestSave(page, nomadSale.save);
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await page.getByRole("button", { name: "访问游商马车I：陈列与购买饰品", exact: true }).click();
@@ -767,10 +746,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await expect(page.getByTestId("hamlet-event")).toContainText(/当前行动英雄：\s*HELLION/);
   await page.screenshot({ path: testInfo.outputPath("nomad-sale-purchase.png"), fullPage: true });
   // 同一真实回村日志：购买铁匠I临时Smite II，刷新不重复付款，原I级技能保留。
-  await page.evaluate(
-    (save) => localStorage.setItem("ddbg.core-quest.save.v1", save),
-    JSON.stringify(journey.save),
-  );
+  await installLocalQuestSave(page, journey.save);
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await page.getByRole("button", { name: "铁匠 I：Smite → II（1金）", exact: true }).click();
@@ -802,10 +778,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await page.screenshot({ path: testInfo.outputPath("blacksmith-plan-saved.png"), fullPage: true });
   // seed11真实四房间Scout任务奖励2XP；公开恢复姿态，Guild待选、付款与完成均保存刷新。
   await page.evaluate(() => localStorage.clear());
-  await page.evaluate(
-    (save) => localStorage.setItem("ddbg.core-quest.save.v1", save),
-    JSON.stringify(guild.save),
-  );
+  await installLocalQuestSave(page, guild.save);
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await page.getByRole("button", { name: "访问公会：永久升级英雄/技能", exact: true }).click();
@@ -843,10 +816,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   const nextGuildHero = naturalGuild.game.dungeon!.heroes.find((hero) => hero.id === nextGuildId)!;
   const nextGuildStat = guildStats.find((stat) => stat.id === nextGuildHero.heroStatId)!;
   expect(guildHero.xp).toBe(4);
-  await page.evaluate(
-    (save) => localStorage.setItem("ddbg.core-quest.save.v1", save),
-    JSON.stringify(naturalGuild.save),
-  );
+  await installLocalQuestSave(page, naturalGuild.save);
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await expect(page.getByTestId("hamlet-event")).toContainText(
@@ -893,10 +863,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   ).toEqual(levelTwo);
   await page.screenshot({ path: testInfo.outputPath("guild-hero-ii-saved.png"), fullPage: true });
   // 同一条村庄冒烟：真实金币升级游商III，跨等级陈列/付款待选保存刷新。
-  await page.evaluate(
-    (save) => localStorage.setItem("ddbg.core-quest.save.v1", save),
-    JSON.stringify(higherNomadSave),
-  );
+  await installLocalQuestSave(page, higherNomadSave);
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await page.getByRole("button", { name: "访问游商马车III：陈列与购买饰品", exact: true }).click();
@@ -922,10 +889,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await expect(page.getByTestId("hamlet-event")).toContainText(/当前行动英雄：\s*HELLION/);
   await page.screenshot({ path: testInfo.outputPath("nomad-iii-saved.png"), fullPage: true });
   // 旧五英雄的候选待选存档：迁移后出现瘟疫医生/盗墓者/神秘学者，选择/技能/入队可保存刷新。
-  await page.evaluate(
-    (save) => localStorage.setItem("ddbg.core-quest.save.v1", save),
-    JSON.stringify(replacementSave),
-  );
+  await installLocalQuestSave(page, replacementSave);
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await expect(page.getByRole("button", { name: /^选择 BOUNTY HUNTER I/ })).toBeVisible();

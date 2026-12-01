@@ -69,27 +69,30 @@ describe("Cove II/III 出征开图（包隔离）", () => {
     ).toThrow(/房间槽|代币|QuestMap/);
   });
 
-  it.each(["quest:cove:p008", "quest:cove:p009", "quest:cove:p013", "quest:cove:p014", "quest:cove:p015"] as const)(
-    "%s 底栏满 8 可沙盒开图",
-    (questId) => {
-      const quest = basicQuests.find((q) => q.id === questId)!;
-      expect(roomDistributionTokenTotal(quest.distribution)).toBe(8);
-      expect(sandboxExpeditionEmbarkBlockReason("cove", questId, packs)).toBeNull();
-      expect(() => pickEmbarkQuestMapLayout(asQuestMapPairingQuest(quest), 17)).not.toThrow();
-      const game = createCoreDungeonQuest(
-        17,
-        questId,
-        "radiant",
-        coreParty,
-        coveSources,
-        true,
-        "full",
-        packs,
-      );
-      expect(game.dungeon!.phase).toBe("awaitingProvisions");
-      expect(game.dungeon!.rooms).toHaveLength(8);
-    },
-  );
+  it.each([
+    "quest:cove:p008",
+    "quest:cove:p009",
+    "quest:cove:p013",
+    "quest:cove:p014",
+    "quest:cove:p015",
+  ] as const)("%s 底栏满 8 可沙盒开图", (questId) => {
+    const quest = basicQuests.find((q) => q.id === questId)!;
+    expect(roomDistributionTokenTotal(quest.distribution)).toBe(8);
+    expect(sandboxExpeditionEmbarkBlockReason("cove", questId, packs)).toBeNull();
+    expect(() => pickEmbarkQuestMapLayout(asQuestMapPairingQuest(quest), 17)).not.toThrow();
+    const game = createCoreDungeonQuest(
+      17,
+      questId,
+      "radiant",
+      coreParty,
+      coveSources,
+      true,
+      "full",
+      packs,
+    );
+    expect(game.dungeon!.phase).toBe("awaitingProvisions");
+    expect(game.dungeon!.rooms).toHaveLength(8);
+  });
 
   it("II 级可重建 Cove 地点牌堆", () => {
     expect(() => rebuildLocationQuestDecks(coveSources, "cove", 2, packs)).not.toThrow();
