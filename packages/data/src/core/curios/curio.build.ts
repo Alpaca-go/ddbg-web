@@ -11,8 +11,7 @@ const bleed = { type: "status", kind: "bleed", amount: 1, duration: 3 } as const
 const blight = { type: "status", kind: "blight", amount: 1, duration: 3 } as const;
 const buff = { type: "status", kind: "buff", duration: 2 } as const;
 const debuff = { type: "status", kind: "debuff", duration: 2 } as const;
-const gold5 = { type: "gold", amount: 5 } as const;
-const gold10 = { type: "gold", amount: 10 } as const;
+const gold = (amount: 5 | 10) => ({ type: "gold", amount }) as const;
 const negative = { type: "drawQuirk", polarity: "negative", count: 1 } as const;
 const positive = { type: "drawQuirk", polarity: "positive", count: 1 } as const;
 const disease = { type: "drawDisease", count: 1 } as const;
@@ -21,27 +20,27 @@ const provisions = { type: "rollProvision", count: 1 } as const;
 
 /** 按核心盒正面页序和效果行顺序登记核准效果。 */
 const approvedRows: readonly (readonly CurioEffect[])[] = [
-  [stress, negative, debuff, gold10],
+  [stress, negative, debuff, gold(10)],
   [stress, negative, blight, buff],
   [stress, negative, disease, provisions],
-  [stress, blight, debuff, gold5],
+  [stress, blight, debuff, gold(5)],
   [stress, negative, buff, trinket],
   [negative, bleed, positive],
-  [bleed, trinket, positive, gold5],
-  [negative, disease, gold10, provisions],
-  [stress, negative, bleed, gold5],
-  [blight, gold5, positive, provisions],
+  [bleed, trinket, positive, gold(5)],
+  [negative, disease, gold(10), provisions],
+  [stress, negative, bleed, gold(5)],
+  [blight, gold(5), positive, provisions],
   [stress, negative, bleed, positive],
   [stress, negative, bleed, trinket],
-  [stress, negative, blight, gold5],
+  [stress, negative, blight, gold(5)],
   [stress, negative, blight, disease],
-  [negative, bleed, gold10, provisions],
-  [blight, positive, gold5, provisions],
+  [negative, bleed, gold(10), provisions],
+  [blight, positive, gold(5), provisions],
   [stress, negative, bleed, disease],
   [stress, negative, bleed, trinket],
-  [stress, negative, bleed, gold10],
-  [stress, negative, gold10, provisions],
-  [stress, bleed, disease, gold10],
+  [stress, negative, bleed, gold(10)],
+  [stress, negative, gold(10), provisions],
+  [stress, bleed, disease, gold(10)],
   [stress, negative, bleed, trinket],
   [stress, negative, bleed, disease],
   [stress, bleed, positive, trinket],
