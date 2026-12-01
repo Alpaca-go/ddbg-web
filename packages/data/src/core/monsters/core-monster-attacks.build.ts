@@ -1,4 +1,5 @@
 import { CORE_MONSTER_ATTACKS } from "./core-monster-attacks";
+import { PROPHET_COMBAT } from "../bosses/prophet";
 import { NECROMANCER_COMBAT } from "../bosses/necromancer";
 import { CORE_MONSTER_NO_ACC, coreMonsterNoAccPrint } from "./core-monster-no-acc";
 import type { RawCard } from "../../shared/card-normalization";
@@ -82,28 +83,30 @@ export function attachCoreMonsterAttacks<
     approvedOccurrences.set(iconId, (approvedOccurrences.get(iconId) ?? 0) + 1);
     return true;
   };
-  const necromancer = Object.values(NECROMANCER_COMBAT).find(({ cardId }) => cardId === card.id);
-  if (necromancer) {
+  const boss =
+    PROPHET_COMBAT.find(({ id }) => id === card.id) ??
+    Object.values(NECROMANCER_COMBAT).find(({ cardId }) => cardId === card.id);
+  if (boss) {
     const dodgeNumbers = card.header_unlabeled_numbers.filter(
       ({ numeric, anchor }) =>
         anchor.type === "beside_icon" &&
         anchor.inside_icon &&
         (anchor.inside_icon.key === "dodge" ||
-          (anchor.inside_icon.naming === "unverified" && numeric === necromancer.dodge)),
+          (anchor.inside_icon.naming === "unverified" && numeric === boss.dodge)),
     );
     const dodge = dodgeNumbers[0];
     if (
       dodgeNumbers.length !== 1 ||
-      dodge?.numeric !== necromancer.dodge ||
+      dodge?.numeric !== boss.dodge ||
       dodge.anchor.type !== "beside_icon" ||
       !dodge.anchor.inside_icon ||
       !matches({ type: "icon", icon: dodge.anchor.inside_icon }, "dodge")
     )
-      throw new Error(`Necromancer Dodge 卡面漂移：${card.id}`);
+      throw new Error(`核心 Boss Dodge 卡面漂移：${card.id}`);
   }
   const result = {
     ...card,
-    ...(necromancer && { dodge: necromancer.dodge }),
+    ...(boss && { dodge: boss.dodge }),
     skills: card.skills.map((skill) => {
       const entry = entries.find(({ slot }) => slot === skill.slot);
       if (!entry) return skill;
@@ -185,8 +188,14 @@ export function attachCoreMonsterAttacks<
         header.map((part) => (part.type === "text" ? part.text : "")).join(""),
       );
       const headerStart = compact(`${entry.slot} ${entry.skill}`);
-      const targetAndRange = compact(`${attack.target}${attack.range}`);
-      const rangeAndTarget = compact(`${attack.range}${attack.target}`);
+      const validTargetHeader =
+        attack.target === "Special"
+          ? headerText === headerStart + attack.target && !range && targets.length === 0
+          : (headerText === headerStart + compact(`${attack.target}${attack.range}`) ||
+              headerText === headerStart + compact(`${attack.range}${attack.target}`)) &&
+            matches(range, "range") &&
+            targets.length === attack.targets &&
+            targets.every((icon) => matches(icon, "target_hero"));
       const [crit, acc] = skill.unlabeled_numbers;
       const rangeNumber = skill.unlabeled_numbers.at(-1);
       const [critLabel, accLabel] = skill.printed_labels;
@@ -205,7 +214,7 @@ export function attachCoreMonsterAttacks<
             critLabel.value === attack.crit &&
             accLabel?.label === "Acc" &&
             accLabel.value === attack.acc &&
-            skill.unlabeled_numbers.length === 3 &&
+            skill.unlabeled_numbers.length === (attack.target === "Special" ? 2 : 3) &&
             crit?.anchor.type === "printed_label" &&
             crit.anchor.label === "Crit" &&
             crit.numeric === attack.criticalDamage &&
@@ -221,17 +230,14 @@ export function attachCoreMonsterAttacks<
         skill.target !== attack.target ||
         !signatures ||
         JSON.stringify(effectLines) !== JSON.stringify(skill.effect_lines) ||
-        (headerText !== headerStart + targetAndRange &&
-          headerText !== headerStart + rangeAndTarget) ||
+        !validTargetHeader ||
         !matches(badge, "skill_number") ||
-        !matches(range, "range") ||
-        targets.length !== attack.targets ||
-        targets.some((icon) => !matches(icon, "target_hero")) ||
         !validNumbers ||
-        rangeNumber?.anchor.type !== "beside_icon" ||
-        rangeNumber.numeric !== attack.range ||
-        rangeNumber.anchor.inside_icon !== null ||
-        rangeNumber.anchor.left_icon?.iconId !== range?.icon.iconId
+        (attack.target !== "Special" &&
+          (rangeNumber?.anchor.type !== "beside_icon" ||
+            rangeNumber.numeric !== attack.range ||
+            rangeNumber.anchor.inside_icon !== null ||
+            rangeNumber.anchor.left_icon?.iconId !== range?.icon.iconId))
       )
         return fail(entry.slot);
       // 保留旧版目录中独立的压力／条件伤害字段，供旧存档严格比较。

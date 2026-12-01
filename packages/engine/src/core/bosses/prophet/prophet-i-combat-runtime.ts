@@ -1,3 +1,7 @@
+import {
+  PROPHET_WOODEN_PEW_COUNT,
+  PROPHET_WOODEN_PEW_INDICES,
+} from "../../../../../data/src/core/bosses/prophet";
 import { ruinsCombatForScript, isRuinsCombatCard } from "../ruins/ruins-combat-levels";
 import { stygianBossCritApplies } from "../stygian-boss-crit";
 import { applyBattleSkillStatuses } from "../../../shared/battle/battle-skill-status";
@@ -41,7 +45,6 @@ import { resolveMonsterSkillEffects } from "../../../shared/core/monster-skill";
 import { monsterCombatThreatDamageBonus } from "../threat-passive-runtime";
 import { readProphetIRoomD10Binding } from "./prophet-i-room-runtime";
 
-const PEW_INDICES: readonly ProphetWoodenPewIndex[] = [0, 1, 2, 3];
 const STANCES: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
 
 /** 每轮第 1 / 2 / 3 次先知行动在 `prophetActionsThisRound` 上的索引（0-based，行动前）。 */
@@ -108,7 +111,7 @@ export function readProphetICalamitousEnabled(script: BossScriptDefinition): boo
   return (
     result.status === "ok" &&
     result.effect === "rollFourD10PlaceWoodenPewsOnFirstActionEachRound" &&
-    result.pewCount === 4
+    result.pewCount === PROPHET_WOODEN_PEW_COUNT
   );
 }
 
@@ -217,7 +220,7 @@ export function applyProphetCalamitousPrognostication(
   if (battle.prophetCalamitousUsedThisRound) {
     return {
       state,
-      events: [{ type: "commandRefused", message: "Calamitous：本回合已执行（R-048）" }],
+      events: [{ type: "commandRefused", message: "Calamitous：本回合已执行" }],
     };
   }
 
@@ -230,7 +233,7 @@ export function applyProphetCalamitousPrognostication(
   const rolls: number[] = [];
   const pewPlacements: { readonly areaId: string; readonly pewIndex: ProphetWoodenPewIndex }[] = [];
 
-  for (const pewIndex of PEW_INDICES) {
+  for (const pewIndex of PROPHET_WOODEN_PEW_INDICES) {
     const plan = readProphetIWwoodenPewPlan(script, pewIndex);
     if (
       !plan ||
@@ -242,7 +245,7 @@ export function applyProphetCalamitousPrognostication(
         events: [
           {
             type: "commandRefused",
-            message: `Calamitous：木长椅 ${pewIndex} 召唤计划未核实（R-048）`,
+            message: `Calamitous：木长椅 ${pewIndex} 召唤计划未核实`,
           },
         ],
       };
@@ -257,7 +260,7 @@ export function applyProphetCalamitousPrognostication(
         events: [
           {
             type: "commandRefused",
-            message: `Calamitous：d10=${roll} 无对应区域（R-048；room 绑定 hold）`,
+            message: `Calamitous：d10=${roll} 无对应区域，缺少房间骰点绑定`,
           },
         ],
       };
@@ -322,7 +325,7 @@ export function applyProphetRubbleOfRuin(state: GameState, actorId: string): App
   if (prophetActionIndexBeforeTurn(battle) !== PROPHET_I_THIRD_ACTION_INDEX) {
     return {
       state,
-      events: [{ type: "commandRefused", message: "Rubble：非第 3 次行动（R-048）" }],
+      events: [{ type: "commandRefused", message: "Rubble：非第 3 次行动" }],
     };
   }
 
@@ -331,11 +334,11 @@ export function applyProphetRubbleOfRuin(state: GameState, actorId: string): App
   if (!actor || actor.id !== prophetEntity(battle)?.id || !card || card.verification.unverified) {
     return {
       state,
-      events: [{ type: "commandRefused", message: "Rubble：先知卡未核实（R-048）" }],
+      events: [{ type: "commandRefused", message: "Rubble：先知卡未核实" }],
     };
   }
   if (actor.life !== card.life) {
-    return { state, events: [{ type: "commandRefused", message: "Rubble：Life 不一致（R-048）" }] };
+    return { state, events: [{ type: "commandRefused", message: "Rubble：Life 不一致" }] };
   }
 
   const pews = battle.woodenPews ?? [];
@@ -353,7 +356,7 @@ export function applyProphetRubbleOfRuin(state: GameState, actorId: string): App
     if (!actorArea || !targetArea) {
       return {
         state,
-        events: [{ type: "commandRefused", message: "Rubble：区域几何未核实（R-048）" }],
+        events: [{ type: "commandRefused", message: "Rubble：区域几何未核实" }],
       };
     }
     if (!targets.length) {
@@ -371,12 +374,12 @@ export function applyProphetRubbleOfRuin(state: GameState, actorId: string): App
       continue;
     }
     if (targets.some((hero) => !hero.stance || !STANCES.includes(hero.stance)))
-      return rejectBattleCommand(state, "Rubble：同区英雄缺少已核实姿态（R19、R-048）");
+      return rejectBattleCommand(state, "Rubble：同区英雄缺少已核实姿态");
     const areaDistance = distance(next.areas, actor.areaId, pew.areaId);
     if (areaDistance === null) {
       return {
         state,
-        events: [{ type: "commandRefused", message: "Rubble：先知与木长椅区域不可达（R-048）" }],
+        events: [{ type: "commandRefused", message: "Rubble：先知与木长椅区域不可达" }],
       };
     }
 
@@ -416,7 +419,7 @@ export function applyProphetRubbleOfRuin(state: GameState, actorId: string): App
     const refused = results.find((result) => result.status === "refused");
     if (refused) return rejectBattleCommand(state, refused.reason);
     if (resultsOk.some((result) => result.resolution.skipped.length))
-      return rejectBattleCommand(state, "Rubble：技能效果未全接入（R-048）");
+      return rejectBattleCommand(state, "Rubble：技能效果未全接入");
     const resolutions = resultsOk.map((result) => result.resolution);
     const representative =
       resolutions.find((result) => result.outcome === "crit") ?? resolutions[0]!;

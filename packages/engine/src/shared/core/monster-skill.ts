@@ -329,7 +329,8 @@ export function readMonsterAttackView(
       JSON.stringify(checkedEffects.data?.effects) !== JSON.stringify(approved.effects)
     )
       return { status: "refused", reason: "核心怪物缺少核准效果参数" };
-    const { acc, range, targets } = checked.data;
+    const { acc } = checked.data;
+    const targeting = checked.data.target === "Special" ? undefined : checked.data;
     const damage = "crit" in checked.data ? checked.data : undefined;
     const icon = (key: string): SkillSegment => ({
       type: "icon",
@@ -338,6 +339,7 @@ export function readMonsterAttackView(
     const view: HeroSkillCardView = {
       id: monster.id + ":skill" + skillSlot,
       hero: null,
+      ...(!targeting && { target: "Special" }),
       verification: monster.verification,
       printed_labels: [
         ...(damage ? [{ label: "Crit" as const, value: damage.crit }] : []),
@@ -353,19 +355,24 @@ export function readMonsterAttackView(
               { numeric: damage.damage, anchor: { type: "printed_label" as const, label: "Acc" } },
             ]
           : []),
-        {
-          numeric: range,
-          anchor: {
-            type: "beside_icon",
-            left_icon: { key: "range", naming: "confirmed" },
-            inside_icon: null,
-          },
-        },
+        ...(targeting
+          ? [
+              {
+                numeric: targeting.range,
+                anchor: {
+                  type: "beside_icon" as const,
+                  left_icon: { key: "range", naming: "confirmed" },
+                  inside_icon: null,
+                },
+              },
+            ]
+          : []),
       ],
       stats_line: [
         ...(damage ? [icon("damage")] : []),
-        icon("range"),
-        ...Array.from({ length: targets }, () => icon("target_hero")),
+        ...(targeting
+          ? [icon("range"), ...Array.from({ length: targeting.targets }, () => icon("target_hero"))]
+          : []),
       ],
       effect_lines: [],
     };

@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { MonsterEffectPlan } from "./monster-effects";
 import { DARKEST_MONSTER_ATTACKS } from "./darkest-monster-attacks";
 import { NECROMANCER_ATTACKS } from "../bosses/necromancer";
+import { PROPHET_ATTACKS } from "../bosses/prophet";
 
 const attackTarget = {
   target: z.enum([
@@ -18,16 +19,21 @@ const attackTarget = {
   summonOnHit: z.literal("targetArea").optional(),
 };
 
+const damage = {
+  crit: z.int().min(0).max(10),
+  criticalDamage: z.int().nonnegative(),
+  acc: z.int().nonnegative(),
+  damage: z.int().nonnegative(),
+};
+
 export const coreMonsterAttackSchema = z.union([
   z.strictObject({
     ...attackTarget,
-    crit: z.int().min(0).max(10),
-    criticalDamage: z.int().nonnegative(),
-    acc: z.int().nonnegative(),
-    damage: z.int().nonnegative(),
+    ...damage,
     targetEffectOrder: z.literal("afterAllAttacks").optional(),
   }),
   z.strictObject({ ...attackTarget, acc: z.int().nonnegative() }),
+  z.strictObject({ target: z.literal("Special"), ...damage, summonOnHit: z.never().optional() }),
 ]);
 
 export type CoreMonsterAttack = z.infer<typeof coreMonsterAttackSchema>;
@@ -50,6 +56,7 @@ const selfPush = { type: "shuffle", scope: "self", direction: "push", distance: 
 export const CORE_MONSTER_ATTACKS: readonly ApprovedAttack[] = [
   ...DARKEST_MONSTER_ATTACKS,
   ...NECROMANCER_ATTACKS,
+  ...PROPHET_ATTACKS,
   {
     id: "monster_medium:p001",
     name: "Bone Soldier",

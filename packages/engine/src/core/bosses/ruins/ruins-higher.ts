@@ -1,3 +1,5 @@
+import { PROPHET_ACTIONS_PER_ROUND } from "../../../../../data/src/core/bosses/prophet";
+import { prophetRoundHooks } from "../prophet/prophet-i";
 import { getBossScript, registerBossScript } from "../registry";
 import { DEFAULT_BOSS_BATTLE_RULES } from "../rules";
 import {
@@ -27,48 +29,28 @@ export const higherRuinsBossScripts: readonly BossScriptDefinition[] = [
       descriptionAbilityCardId: row.description,
       combatAbilityCardId: row.ability,
       combatMonsterCardId: row.card,
-      printedInitiativeCards: 3,
-      printedActionsPerRound: 3,
+      printedInitiativeCards: PROPHET_ACTIONS_PER_ROUND,
+      printedActionsPerRound: PROPHET_ACTIONS_PER_ROUND,
     },
     hooks: {
       faceTheThreatEmbark: defaultFaceTheThreatEmbarkHook,
       bossSlotPlacement: defaultBossSlotPlacementHook,
-      threatPassiveDungeon: () =>
-        threat(index === 0 ? "scoutStress" : "unholySpawnStress", 1, row.ability),
+      threatPassiveDungeon: () => ({
+        status: "ok",
+        effect: "ruinsHigherThreat",
+        kind: index === 0 ? "scoutStress" : "unholySpawnStress",
+        amount: 1,
+        sourceAbilityCardId: row.ability,
+        rulesRef: [row.ability],
+      }),
       threatPassiveHamlet: () => ({
         status: "ok",
         effect: "tavernStressRecoveryDelta",
         recoveryDelta: index === 0 ? -2 : -3,
         sourceAbilityCardId: row.ability,
-        rulesRef: ["R33", row.ability],
+        rulesRef: [row.ability],
       }),
-      monsterTurnActionCount: () => ({ status: "ok", value: 3 }),
-      calamitousPrognostication: () => ({
-        status: "ok",
-        effect: "rollFourD10PlaceWoodenPewsOnFirstActionEachRound",
-        pewCount: 4,
-        sourceAbilityCardId: row.ability,
-        rulesRef: ["R38–39", row.ability],
-      }),
-      rubbleOfRuin: () => ({
-        status: "ok",
-        effect: "useRubbleSkillOnThirdActionEachRound",
-        skillSlot: 3,
-        sourceAbilityCardId: row.ability,
-        rulesRef: ["R38–39", row.ability],
-      }),
-      summon: (ctx) =>
-        ctx.purpose === "calamitousWoodenPew" && ctx.woodenPewIndex !== undefined
-          ? {
-              status: "ok",
-              value: {
-                summonMonsterCardId: "room:ruins:11:wooden_pew",
-                woodenPewIndex: ctx.woodenPewIndex,
-                miniaturePlacement: "areaD10Marker",
-                rulesRef: ["R38–39", row.ability],
-              },
-            }
-          : { status: "notApplicable", message: "先知技能不召唤怪物", rulesRef: [row.ability] },
+      ...prophetRoundHooks(row.ability),
     },
   })),
   ...RUINS_COMBAT_LEVELS.collector.slice(1).map((row, index): BossScriptDefinition => ({

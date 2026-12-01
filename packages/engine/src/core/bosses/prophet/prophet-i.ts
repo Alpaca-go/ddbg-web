@@ -1,3 +1,8 @@
+import {
+  PROPHET_ACTIONS_PER_ROUND,
+  PROPHET_RUBBLE_SKILL_SLOT,
+  PROPHET_WOODEN_PEW_COUNT,
+} from "../../../../../data/src/core/bosses/prophet";
 import { getBossScript, registerBossScript } from "../registry";
 import { DEFAULT_BOSS_BATTLE_RULES } from "../rules";
 import {
@@ -9,7 +14,6 @@ import type {
   BossRubbleOfRuinOk,
   BossScriptDefinition,
   BossSummonOk,
-  BossSummonResult,
   BossThreatPassiveDungeonOk,
   BossThreatPassiveHamletOk,
   ProphetWoodenPewIndex,
@@ -73,7 +77,7 @@ const dungeonThreatPassive = (): BossThreatPassiveDungeonOk => ({
   effect: "stressOnDungeonEntryPerHero",
   stressDelta: 2,
   sourceAbilityCardId: PROPHET_I_COMBAT_ABILITY_CARD_ID,
-  rulesRef: ["R11", "spec:§2.3", PROPHET_I_COMBAT_ABILITY_CARD_ID],
+  rulesRef: [PROPHET_I_COMBAT_ABILITY_CARD_ID],
 });
 
 const hamletThreatPassive = (): BossThreatPassiveHamletOk => ({
@@ -81,75 +85,82 @@ const hamletThreatPassive = (): BossThreatPassiveHamletOk => ({
   effect: "tavernStressRecoveryDelta",
   recoveryDelta: -1,
   sourceAbilityCardId: PROPHET_I_COMBAT_ABILITY_CARD_ID,
-  rulesRef: ["R11", "R32", PROPHET_I_COMBAT_ABILITY_CARD_ID],
+  rulesRef: [PROPHET_I_COMBAT_ABILITY_CARD_ID],
 });
 
-const woodenPewSummon = (pewIndex: ProphetWoodenPewIndex): BossSummonOk => ({
-  status: "ok",
-  value: {
-    summonMonsterCardId: PROPHET_I_WOODEN_PEW_SUMMON_TOKEN_ID,
-    miniaturePlacement: "areaD10Marker",
-    woodenPewIndex: pewIndex,
-    rulesRef: ["R38", "R39", "spec:§14.5", "R-034", PROPHET_I_COMBAT_ABILITY_CARD_ID],
-  },
-});
+export const PROPHET_I_RUBBLE_SKILL_SLOT = PROPHET_RUBBLE_SKILL_SLOT;
 
-const calamitousHook = (): BossCalamitousPrognosticationOk => ({
-  status: "ok",
-  effect: "rollFourD10PlaceWoodenPewsOnFirstActionEachRound",
-  pewCount: 4,
-  sourceAbilityCardId: PROPHET_I_COMBAT_ABILITY_CARD_ID,
-  rulesRef: ["R38", "R39", "spec:§14.5", PROPHET_I_COMBAT_ABILITY_CARD_ID],
-});
-
-const rubbleHook = (): BossRubbleOfRuinOk => ({
-  status: "ok",
-  effect: "useRubbleSkillOnThirdActionEachRound",
-  skillSlot: 3,
-  sourceAbilityCardId: PROPHET_I_COMBAT_ABILITY_CARD_ID,
-  rulesRef: ["R38", "R39", "spec:§14.5", "boss_ability:p010", PROPHET_I_COMBAT_ABILITY_CARD_ID],
-});
-
-/** 战斗卡 `monster_large:p005` · slot 3（Rubble of Ruin · Special）。 */
-export const PROPHET_I_RUBBLE_SKILL_SLOT = 3 as const;
+export function prophetRoundHooks(
+  sourceAbilityCardId: string,
+): Pick<
+  BossScriptDefinition["hooks"],
+  "monsterTurnActionCount" | "calamitousPrognostication" | "rubbleOfRuin" | "summon"
+> {
+  return {
+    monsterTurnActionCount: () => ({ status: "ok", value: PROPHET_ACTIONS_PER_ROUND }),
+    calamitousPrognostication: (): BossCalamitousPrognosticationOk => ({
+      status: "ok",
+      effect: "rollFourD10PlaceWoodenPewsOnFirstActionEachRound",
+      pewCount: PROPHET_WOODEN_PEW_COUNT,
+      sourceAbilityCardId,
+      rulesRef: [sourceAbilityCardId],
+    }),
+    rubbleOfRuin: (): BossRubbleOfRuinOk => ({
+      status: "ok",
+      effect: "useRubbleSkillOnThirdActionEachRound",
+      skillSlot: PROPHET_RUBBLE_SKILL_SLOT,
+      sourceAbilityCardId,
+      rulesRef: [sourceAbilityCardId],
+    }),
+    summon: (ctx) => {
+      if (ctx.purpose === "calamitousWoodenPew" && ctx.woodenPewIndex !== undefined) {
+        const result: BossSummonOk = {
+          status: "ok",
+          value: {
+            summonMonsterCardId: PROPHET_I_WOODEN_PEW_SUMMON_TOKEN_ID,
+            miniaturePlacement: "areaD10Marker",
+            woodenPewIndex: ctx.woodenPewIndex,
+            rulesRef: [sourceAbilityCardId],
+          },
+        };
+        return result;
+      }
+      if (
+        sourceAbilityCardId === PROPHET_I_COMBAT_ABILITY_CARD_ID &&
+        (ctx.purpose !== "skill" || ![1, 2, PROPHET_RUBBLE_SKILL_SLOT].includes(ctx.skillSlot))
+      ) {
+        return {
+          status: "stub",
+          message: "Prophet I 缺少有效的长椅召唤请求",
+          hold: "Prophet I 召唤请求",
+        };
+      }
+      return {
+        status: "notApplicable",
+        message: "先知技能不召唤怪物",
+        rulesRef: [sourceAbilityCardId],
+      };
+    },
+  };
+}
 
 export const prophetIBossScript: BossScriptDefinition = {
   id: PROPHET_I_SCRIPT_ID,
   displayName: "Prophet I",
   rules: DEFAULT_BOSS_BATTLE_RULES,
-  notes:
-    "C-013 / R38：开战与 Calamitous 前校验完整 d10→区域绑定；缺表拒绝，不退回普通选招。R-167/173接I级专用真实部署与骰点表；普通Boss选择和其它等级准入保持停点。",
   combatEntry: {
     descriptionAbilityCardId: PROPHET_I_DESCRIPTION_ABILITY_CARD_ID,
     combatAbilityCardId: PROPHET_I_COMBAT_ABILITY_CARD_ID,
     combatMonsterCardId: PROPHET_I_COMBAT_MONSTER_CARD_ID,
-    printedInitiativeCards: 3,
-    printedActionsPerRound: 3,
+    printedInitiativeCards: PROPHET_ACTIONS_PER_ROUND,
+    printedActionsPerRound: PROPHET_ACTIONS_PER_ROUND,
   },
   hooks: {
     threatPassiveDungeon: dungeonThreatPassive,
     threatPassiveHamlet: hamletThreatPassive,
     faceTheThreatEmbark: defaultFaceTheThreatEmbarkHook,
     bossSlotPlacement: defaultBossSlotPlacementHook,
-    monsterTurnActionCount: () => ({ status: "ok", value: 3 }),
-    summon: (ctx): BossSummonResult => {
-      if (ctx.purpose === "calamitousWoodenPew" && ctx.woodenPewIndex !== undefined) {
-        return woodenPewSummon(ctx.woodenPewIndex);
-      }
-      if (ctx.purpose === "skill" && [1, 2, 3].includes(ctx.skillSlot))
-        return {
-          status: "notApplicable",
-          message: "Prophet 的印刷技能不含召唤；Wooden Pew 走独立能力入口。",
-          rulesRef: ["R39", "monster_large:p005", "boss_ability:p010"],
-        };
-      return {
-        status: "stub",
-        message: "Prophet I：怪物技能召唤未接",
-        hold: "Prophet 怪物技能 / R38–R39",
-      };
-    },
-    calamitousPrognostication: calamitousHook,
-    rubbleOfRuin: rubbleHook,
+    ...prophetRoundHooks(PROPHET_I_COMBAT_ABILITY_CARD_ID),
   },
 };
 

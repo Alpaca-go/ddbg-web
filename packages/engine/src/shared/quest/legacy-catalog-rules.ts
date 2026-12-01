@@ -1,5 +1,6 @@
 import { CORE_MONSTER_ATTACKS } from "../../../../data/src/core/monsters/core-monster-attacks";
 import { CORE_MONSTER_NO_ACC } from "../../../../data/src/core/monsters/core-monster-no-acc";
+import { PROPHET_COMBAT } from "../../../../data/src/core/bosses/prophet";
 import { NECROMANCER_COMBAT } from "../../../../data/src/core/bosses/necromancer";
 import {
   coreOrdinaryMonsterDefence,
@@ -79,12 +80,14 @@ function upgradeCoreOrdinaryHeader(
   return equal(before, previous) ? after : before;
 }
 
-function upgradeNecromancerDodge(
+function upgradeCoreBossDodge(
   before: RecordView,
   after: RecordView,
   equal: (old: unknown, current: unknown) => boolean,
 ): RecordView {
-  const boss = Object.values(NECROMANCER_COMBAT).find(({ cardId }) => cardId === before.id);
+  const boss =
+    PROPHET_COMBAT.find(({ id }) => id === before.id) ??
+    Object.values(NECROMANCER_COMBAT).find(({ cardId }) => cardId === before.id);
   if (!boss || after.dodge !== boss.dodge || "dodge" in before) return before;
   const { dodge: _dodge, ...previous } = after;
   void _dodge;
@@ -138,7 +141,7 @@ export function upgradeLegacyCatalogRules(
             return equal(row, legacy) ? newSkill : row;
           }),
         };
-        return upgradeNecromancerDodge(upgradeCoreOrdinaryHeader(next, after, equal), after, equal);
+        return upgradeCoreBossDodge(upgradeCoreOrdinaryHeader(next, after, equal), after, equal);
       }
       const verified = record(after.rules);
       // 第 5 组首版的 Absolution 缺少形态字段。只升级其余规则完全匹配的目录记录。
@@ -196,7 +199,7 @@ export function upgradeLegacyCatalogRules(
     }
     if (after.rules !== undefined) next.rules = after.rules;
     if (Array.isArray(before.skills)) next.skills = upgradeRows(before.skills, after.skills);
-    return upgradeNecromancerDodge(upgradeCoreOrdinaryHeader(next, after, equal), after, equal);
+    return upgradeCoreBossDodge(upgradeCoreOrdinaryHeader(next, after, equal), after, equal);
   };
 
   // Only catalogue records are eligible. All remaining snapshot fields still compare verbatim.

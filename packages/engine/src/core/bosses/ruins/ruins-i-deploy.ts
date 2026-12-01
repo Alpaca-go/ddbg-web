@@ -197,9 +197,11 @@ function deployRuinsBoss(state: GameState, family: Family, level: 1 | 2 | 3): Ap
   const boss = monsters.find((c) => c.id === monsterId);
   if (!boss || !Number.isSafeInteger(boss.life) || boss.life! <= 0)
     return refuse(`缺少${bossName}真实战斗卡（${collector ? "R39" : "R38"}、R-048）`);
-  const dodge = boss.header_unlabeled_numbers?.find(
-    (n) => n.anchor.type === "beside_icon" && n.anchor.inside_icon?.key === "dodge",
-  )?.numeric;
+  const dodge =
+    boss.dodge ??
+    boss.header_unlabeled_numbers?.find(
+      (n) => n.anchor.type === "beside_icon" && n.anchor.inside_icon?.key === "dodge",
+    )?.numeric;
   if (!Number.isSafeInteger(dodge) || dodge! < 0)
     return refuse(`${bossName}缺少已核实Dodge（R-048）`);
   const collectedIds = collector && "collected" in row ? Object.values(row.collected) : [];

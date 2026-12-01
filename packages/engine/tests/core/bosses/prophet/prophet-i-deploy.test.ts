@@ -210,9 +210,12 @@ it("缺Boss、缺Dodge、缺房间目录、重复姿态均原子拒绝", () => {
         ...d,
         battleCatalog: {
           ...catalog,
-          monsters: catalog.monsters.map((c) =>
-            c.id === "monster_large:p005" ? { ...c, header_unlabeled_numbers: [] } : c,
-          ),
+          monsters: catalog.monsters.map((c) => {
+            if (c.id !== "monster_large:p005") return c;
+            const { dodge: _dodge, ...withoutDodge } = c;
+            void _dodge;
+            return { ...withoutDodge, header_unlabeled_numbers: [] };
+          }),
         },
       },
     },
