@@ -1,3 +1,4 @@
+import { COLLECTED_VESTAL_SKILLS } from "../bosses/collector";
 import { z } from "zod";
 import type { MonsterEffectPlan } from "./monster-effects";
 import { monsterEffectLines } from "../../shared/monsters/monster-effect-line";
@@ -28,10 +29,10 @@ export const coreMonsterNoAccSchema = z.union([
 export type CoreMonsterNoAcc = z.infer<typeof coreMonsterNoAccSchema>;
 export type CoreMonsterAllySkill = Extract<CoreMonsterNoAcc, { side: "ally"; heal: "all" }>;
 
-type ApprovedNoAccSkill = {
+export type ApprovedNoAccSkill = {
   id: string;
   name: string;
-  level: 2 | 3;
+  level: 1 | 2 | 3;
   slot: number;
   skill: string;
   rule: CoreMonsterNoAcc;
@@ -61,6 +62,7 @@ export const WICKED_SURGE = {
 } satisfies ApprovedNoAccSkill;
 
 export const CORE_MONSTER_NO_ACC: readonly ApprovedNoAccSkill[] = [
+  ...COLLECTED_VESTAL_SKILLS,
   WICKED_SURGE,
   BONE_BEARER_RALLY,
   {

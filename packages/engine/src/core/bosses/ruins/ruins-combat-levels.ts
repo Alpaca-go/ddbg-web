@@ -1,3 +1,5 @@
+import { COLLECTOR_COMBAT } from "../../../../../data/src/core/bosses/collector";
+
 /** 当前版独立卡面引用；不按名称或等级回退到其它卡。 */
 export const RUINS_COMBAT_LEVELS = {
   necromancer: [
@@ -46,35 +48,35 @@ export const RUINS_COMBAT_LEVELS = {
   collector: [
     {
       script: "boss:ruins:collector:1",
-      card: "monster_medium:p092",
+      card: COLLECTOR_COMBAT[0].boss.id,
       ability: "boss_ability:p016",
       description: "boss_ability:p013",
       collected: {
-        manAtArms: "monster_medium:p098",
-        highwayman: "monster_medium:p095",
-        vestal: "monster_medium:p101",
+        manAtArms: COLLECTOR_COMBAT[0].manAtArms.id,
+        highwayman: COLLECTOR_COMBAT[0].highwayman.id,
+        vestal: COLLECTOR_COMBAT[0].vestal.id,
       },
     },
     {
       script: "boss:ruins:collector:2",
-      card: "monster_medium:p093",
+      card: COLLECTOR_COMBAT[1].boss.id,
       ability: "boss_ability:p017",
       description: "boss_ability:p014",
       collected: {
-        manAtArms: "monster_medium:p099",
-        highwayman: "monster_medium:p096",
-        vestal: "monster_medium:p102",
+        manAtArms: COLLECTOR_COMBAT[1].manAtArms.id,
+        highwayman: COLLECTOR_COMBAT[1].highwayman.id,
+        vestal: COLLECTOR_COMBAT[1].vestal.id,
       },
     },
     {
       script: "boss:ruins:collector:3",
-      card: "monster_medium:p094",
+      card: COLLECTOR_COMBAT[2].boss.id,
       ability: "boss_ability:p018",
       description: "boss_ability:p015",
       collected: {
-        manAtArms: "monster_medium:p100",
-        highwayman: "monster_medium:p097",
-        vestal: "monster_medium:p103",
+        manAtArms: COLLECTOR_COMBAT[2].manAtArms.id,
+        highwayman: COLLECTOR_COMBAT[2].highwayman.id,
+        vestal: COLLECTOR_COMBAT[2].vestal.id,
       },
     },
   ],

@@ -1,3 +1,4 @@
+import { COLLECTOR_HEADERS } from "../bosses/collector";
 import { CORE_MONSTER_ATTACKS } from "./core-monster-attacks";
 import { PROPHET_COMBAT } from "../bosses/prophet";
 import { NECROMANCER_COMBAT } from "../bosses/necromancer";
@@ -20,6 +21,7 @@ function projectEffectSignatures(
   expected: string,
   matches: (part: IconSegment, key: string) => boolean,
   shuffleResistVariant = false,
+  splitHealGlyph = false,
 ): string[] | undefined {
   if (lines.some((line) => !line.length)) return;
   const keys = Array.from(expected.matchAll(/\{([^}]+)\}/g), (match) => match[1]);
@@ -30,6 +32,14 @@ function projectEffectSignatures(
         .map((part) => {
           if (part.type === "text") return part.text;
           if (part.icon.key === "self_plate") return "{self_plate}";
+          // 绿色治疗图样在这些卡的 PDF 文本中可能拆成两段。
+          if (
+            splitHealGlyph &&
+            keys[index - 1] === "heal" &&
+            keys[index] !== "heal" &&
+            part.icon.key === "heal"
+          )
+            return matches(part, "heal") ? "{heal}" : "{unexpected}";
           const key = keys[index++];
           const printed =
             shuffleResistVariant && key === "shuffle" && part.icon.key === "shuffle_resist"
@@ -41,9 +51,11 @@ function projectEffectSignatures(
     ),
   );
   const combined = signatures.join("").replaceAll("{self_plate}", "");
-  const comparable = shuffleResistVariant
+  let comparable = shuffleResistVariant
     ? combined.replaceAll("{shuffle_resist}", "{shuffle}")
     : combined;
+  if (splitHealGlyph)
+    comparable = comparable.replace(/\{heal\}(?:\{heal\})?(\d+)(?:\{heal\})?/g, "{heal}$1");
   return comparable === expected ? signatures : undefined;
 }
 
@@ -83,7 +95,9 @@ export function attachCoreMonsterAttacks<
     approvedOccurrences.set(iconId, (approvedOccurrences.get(iconId) ?? 0) + 1);
     return true;
   };
+  const collector = COLLECTOR_HEADERS.find(({ id }) => id === card.id);
   const boss =
+    collector ??
     PROPHET_COMBAT.find(({ id }) => id === card.id) ??
     Object.values(NECROMANCER_COMBAT).find(({ cardId }) => cardId === card.id);
   if (boss) {
@@ -115,7 +129,13 @@ export function attachCoreMonsterAttacks<
         const { rule, effects } = entry;
         const [header = [], ...effectLines] = skill.lines;
         const signature = coreMonsterNoAccPrint(entry);
-        const signatures = projectEffectSignatures(effectLines, signature, matches);
+        const signatures = projectEffectSignatures(
+          effectLines,
+          signature,
+          matches,
+          false,
+          Boolean(collector),
+        );
         const [badge, range, ...targets] = header
           .filter(isIcon)
           .filter(({ icon }) => icon.naming !== "decor" && icon.key !== "target_plate");
@@ -180,6 +200,7 @@ export function attachCoreMonsterAttacks<
         expectedEffects,
         matches,
         entry.id === "monster_medium:p066" && entry.slot === 3,
+        Boolean(collector),
       );
       const [badge, range, ...targets] = header
         .filter(isIcon)

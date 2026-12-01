@@ -1,3 +1,4 @@
+import { COLLECTED_VESTAL_SKILLS } from "../../../../../data/src/core/bosses/collector";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { distance, rejectBattleCommand } from "../../../shared/battle/battle";
 import { readCoreMonsterNoAcc, readMonsterAttackView } from "../../../shared/core/monster-skill";
@@ -11,7 +12,7 @@ import {
 } from "../../../../../data/src/core/monsters/core-monster-no-acc";
 
 export function isCollectedVestalCard(id: string | undefined): boolean {
-  return ["monster_medium:p101", "monster_medium:p102", "monster_medium:p103"].includes(id ?? "");
+  return COLLECTED_VESTAL_SKILLS.some((entry) => entry.id === id);
 }
 export function isBoneBearerRally(id: string | undefined, slot: number): boolean {
   return id === BONE_BEARER_RALLY.id && slot === BONE_BEARER_RALLY.slot;
@@ -87,11 +88,19 @@ export function playCollectedVestalSkill(
   const rally = bearer ? readBoneBearerRally(card) : undefined;
   if (bearer && !rally)
     return rejectBattleCommand(state, "Bone Bearer Unholy Rally 缺少核准的友方治疗规则");
+  const vestal = COLLECTED_VESTAL_SKILLS.find(
+    (entry) => entry.id === card.id && entry.slot === slot,
+  );
+  const rule = rally ?? vestal?.rule;
+  const buffDuration =
+    rally?.buffDuration ?? vestal?.effects.find((effect) => effect.type === "status")?.duration;
+  if (!rule || buffDuration === undefined)
+    return rejectBattleCommand(state, "缺少已核准的友方治疗与 Buff 规则");
   const heights = { low: 0, normal: 1, high: 2 };
   const origin = b.areas.find((a) => a.id === actor.areaId),
     destination = b.areas.find((a) => a.id === target.areaId);
   const reach =
-    (rally?.range ?? 2) +
+    rule.range +
     Number(origin && destination && heights[origin.elevation] > heights[destination.elevation]);
   const plan = card.skills[0]?.rules?.effects;
   const heal = plan?.effects.find((e) => e.type === "heal");
@@ -103,7 +112,6 @@ export function playCollectedVestalSkill(
     actor.life !== card.life
   )
     return rejectBattleCommand(state, "Collected Vestal 缺完整效果或目标不在射程（R-048）");
-  const buffDuration = rally?.buffDuration ?? 2;
   const added = addStatusStack(
     target.statusStacks ?? [],
     { kind: "buff", duration: buffDuration },

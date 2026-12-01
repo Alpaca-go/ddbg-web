@@ -1486,6 +1486,12 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **问题**：III 级是否沿用 II 级的并列待选、封锁或已接待时仍可完成守卫的流程，并在 III 级单独限制守卫使用墓地服务？[R-125](#r-125) 的审批范围是 II 级。
 - **状态**：已确认。III 级沿用 II 级效果，见 [R-277](#r-277necromancer-iii-首日墓地守卫)。
 
+### Q-196：Collect All 的满区落位
+
+- **卡面**：核心盒 Boss Abilities FRONT p016–018（`boss_ability:p016`、`boss_ability:p017`、`boss_ability:p018`），Collect All 段最后一句。对应姿态的区域没有空间时，卡面指定把 Collected 放到最近的可容纳区域。
+- **问题**：Collector I–III 的 Collect All 是否按该句改放召唤物，还是沿用项目的固定落区与挤占？现行旧日志按 [R-034](#r-034) 挤出现有棋子，新局按 [R-271](#r-271召唤入场空间不足时的连锁挤占q-189) 连锁挤占。
+- **状态**：待确认。当前结算沿用现行口径。 [Collector 挤占实现记录](./phases/phase5/phase5-collector-i-displacement-2026-10-29.md)
+
 ### Q-52
 
 - **问题**：最后一名英雄与最后一只怪物在同次技能中阵亡（如 Riposte），单场胜利与英雄全灭的收尾如何排序？

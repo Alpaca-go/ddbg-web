@@ -1,3 +1,4 @@
+import { COLLECTOR_CAMP_REST_POINTS } from "../../../../data/src/core/bosses/collector";
 import { finishExcavationRest } from "../../core/darkest/darkest-excavation";
 import { higherRuinsThreat } from "../../core/bosses/ruins/higher-ruins-threat";
 import { campingTrinketReaction } from "../trinkets/trinket-exploration-reactions";
@@ -13,7 +14,9 @@ import { passiveHeal, passiveStress } from "../core/passive";
 function effectiveRestPoints(d: DungeonState, rest: ScoutRest) {
   return (
     rest.restPointOverride ??
-    (higherRuinsThreat(d, "dungeon")?.kind === "campFour" ? 4 : scoutRestBudget(rest))
+    (higherRuinsThreat(d, "dungeon")?.kind === "campFour"
+      ? COLLECTOR_CAMP_REST_POINTS
+      : scoutRestBudget(rest))
   );
 }
 
@@ -106,7 +109,9 @@ export function restDungeon(
     const rest = d.rest!;
     const nextRest: ScoutRest = {
       ...rest,
-      ...(higherRuinsThreat(d, "dungeon")?.kind === "campFour" ? { restPointOverride: 4 } : {}),
+      ...(higherRuinsThreat(d, "dungeon")?.kind === "campFour"
+        ? { restPointOverride: COLLECTOR_CAMP_REST_POINTS }
+        : {}),
       ...(command.printedRestBudget && rest.questId === "quest:weald:p008"
         ? { printedRestBudget: true }
         : {}),

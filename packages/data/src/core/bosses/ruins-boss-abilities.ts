@@ -1,3 +1,4 @@
+import { COLLECTOR_ACTIONS_PER_ROUND } from "./collector";
 import { z } from "zod";
 import { PROPHET_ACTIONS_PER_ROUND } from "./prophet";
 import { NECROMANCER_ACTIONS_PER_ROUND } from "./necromancer";
@@ -9,9 +10,9 @@ export const ruinsBossAbilityManifest = [
   [10, "prophet", "Prophet", 1, PROPHET_ACTIONS_PER_ROUND],
   [11, "prophet", "Prophet", 2, PROPHET_ACTIONS_PER_ROUND],
   [12, "prophet", "Prophet", 3, PROPHET_ACTIONS_PER_ROUND],
-  [16, "collector", "Collector", 1, 1],
-  [17, "collector", "Collector", 2, 1],
-  [18, "collector", "Collector", 3, 1],
+  [16, "collector", "Collector", 1, COLLECTOR_ACTIONS_PER_ROUND],
+  [17, "collector", "Collector", 2, COLLECTOR_ACTIONS_PER_ROUND],
+  [18, "collector", "Collector", 3, COLLECTOR_ACTIONS_PER_ROUND],
   [22, "fanatic", "Fanatic", 1, 3],
   [23, "fanatic", "Fanatic", 2, 3],
   [24, "fanatic", "Fanatic", 3, 3],

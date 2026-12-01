@@ -1,3 +1,4 @@
+import { COLLECTOR_HEADERS } from "../../../../data/src/core/bosses/collector";
 import { CORE_MONSTER_ATTACKS } from "../../../../data/src/core/monsters/core-monster-attacks";
 import { CORE_MONSTER_NO_ACC } from "../../../../data/src/core/monsters/core-monster-no-acc";
 import { PROPHET_COMBAT } from "../../../../data/src/core/bosses/prophet";
@@ -86,6 +87,7 @@ function upgradeCoreBossDodge(
   equal: (old: unknown, current: unknown) => boolean,
 ): RecordView {
   const boss =
+    COLLECTOR_HEADERS.find(({ id }) => id === before.id) ??
     PROPHET_COMBAT.find(({ id }) => id === before.id) ??
     Object.values(NECROMANCER_COMBAT).find(({ cardId }) => cardId === before.id);
   if (!boss || after.dodge !== boss.dodge || "dodge" in before) return before;

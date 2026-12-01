@@ -269,8 +269,7 @@ function buildCollectedEntity(
   stance: (typeof STANCES)[number],
 ): BattleEntity {
   const dodge =
-    (card as MonsterCardView & { readonly dodge?: number }).dodge ??
-    (card as { readonly dodge?: number }).dodge ??
+    card.dodge ??
     card.header_unlabeled_numbers?.find(
       (n) => n.anchor.type === "beside_icon" && n.anchor.inside_icon?.key === "dodge",
     )?.numeric ??

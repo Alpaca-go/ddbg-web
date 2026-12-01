@@ -1,3 +1,8 @@
+import {
+  COLLECTOR_ACTIONS_PER_ROUND,
+  COLLECTOR_CURIO_THEFT_MAX_ROLL,
+  COLLECTOR_CAMP_REST_POINTS,
+} from "../../../../../data/src/core/bosses/collector";
 import { PROPHET_ACTIONS_PER_ROUND } from "../../../../../data/src/core/bosses/prophet";
 import { prophetRoundHooks } from "../prophet/prophet-i";
 import { getBossScript, registerBossScript } from "../registry";
@@ -61,22 +66,26 @@ export const higherRuinsBossScripts: readonly BossScriptDefinition[] = [
       descriptionAbilityCardId: row.description,
       combatAbilityCardId: row.ability,
       combatMonsterCardId: row.card,
-      printedInitiativeCards: 1,
-      printedActionsPerRound: 1,
+      printedInitiativeCards: COLLECTOR_ACTIONS_PER_ROUND,
+      printedActionsPerRound: COLLECTOR_ACTIONS_PER_ROUND,
     },
     hooks: {
       faceTheThreatEmbark: defaultFaceTheThreatEmbarkHook,
       bossSlotPlacement: defaultBossSlotPlacementHook,
       threatPassiveDungeon: () =>
-        threat(index === 0 ? "curioTheft" : "campFour", index === 0 ? 5 : 4, row.ability),
+        threat(
+          index === 0 ? "curioTheft" : "campFour",
+          index === 0 ? COLLECTOR_CURIO_THEFT_MAX_ROLL : COLLECTOR_CAMP_REST_POINTS,
+          row.ability,
+        ),
       threatPassiveHamlet: () =>
         threat(index === 0 ? "hamletGoldTheft" : "hamletTrinketTheft", 1, row.ability),
-      monsterTurnActionCount: () => ({ status: "ok", value: 1 }),
+      monsterTurnActionCount: () => ({ status: "ok", value: COLLECTOR_ACTIONS_PER_ROUND }),
       collectAll: () => ({
         status: "ok",
         effect: "summonThreeCollectedIfNoneInPlayAtTurnStart",
         sourceAbilityCardId: row.ability,
-        rulesRef: ["R39", row.ability],
+        rulesRef: [row.ability],
       }),
       summon: (ctx) =>
         ctx.purpose === "collectAllPart" && ctx.collectedPart
@@ -87,7 +96,7 @@ export const higherRuinsBossScripts: readonly BossScriptDefinition[] = [
                 collectedPart: ctx.collectedPart,
                 fixedStance: collectorCollectedPartStance(ctx.collectedPart),
                 miniaturePlacement: "stanceArea",
-                rulesRef: ["R39", row.ability],
+                rulesRef: [row.ability],
               },
             }
           : { status: "notApplicable", message: "仅 Collect All 召唤", rulesRef: [row.ability] },

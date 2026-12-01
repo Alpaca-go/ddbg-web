@@ -1,3 +1,4 @@
+import { COLLECTOR_CURIO_THEFT_MAX_ROLL } from "../../../../data/src/core/bosses/collector";
 import { shriekerSkipsProvisionRolls } from "../../weald/bosses/shrieker/shrieker-provision-version";
 import { curioRewardTheft } from "../../core/bosses/ruins/higher-ruins-threat";
 import { planCurioEffects } from "../../../../data/src/core/curios/curio";
@@ -182,7 +183,7 @@ export function resolveCurioRows(state: GameState): ApplyResult {
     const effect = effects[i]!;
     if (effect.type === "gold" || effect.type === "drawTrinket") {
       d = curioRewardTheft(d, state.seed);
-      if ((d.curio!.active!.collectorTheftRoll ?? 10) <= 5) {
+      if ((d.curio!.active!.collectorTheftRoll ?? 10) <= COLLECTOR_CURIO_THEFT_MAX_ROLL) {
         advance(i + 1);
         events.push({
           type: "dungeonUpdated",

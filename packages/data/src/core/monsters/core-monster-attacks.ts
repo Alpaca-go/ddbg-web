@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { MonsterEffectPlan } from "./monster-effects";
 import { DARKEST_MONSTER_ATTACKS } from "./darkest-monster-attacks";
 import { NECROMANCER_ATTACKS } from "../bosses/necromancer";
+import { COLLECTOR_ATTACKS } from "../bosses/collector";
 import { PROPHET_ATTACKS } from "../bosses/prophet";
 
 const attackTarget = {
@@ -57,6 +58,7 @@ export const CORE_MONSTER_ATTACKS: readonly ApprovedAttack[] = [
   ...DARKEST_MONSTER_ATTACKS,
   ...NECROMANCER_ATTACKS,
   ...PROPHET_ATTACKS,
+  ...COLLECTOR_ATTACKS,
   {
     id: "monster_medium:p001",
     name: "Bone Soldier",
