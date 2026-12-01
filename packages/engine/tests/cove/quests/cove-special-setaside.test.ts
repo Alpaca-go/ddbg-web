@@ -72,7 +72,7 @@ describe("setAside 与 p014 idol", () => {
     expect(ids).toEqual(["room:cove:02", "room:cove:05", "room:cove:08"]);
   });
 
-  it("p009 清理后 secured 旁置", () => {
+  it("p009 清理后消耗旁置（非 Weald 永久肃清）", () => {
     const tracking = coveObjectiveRoomSecuredTracking(
       {
         ...baseDungeon,

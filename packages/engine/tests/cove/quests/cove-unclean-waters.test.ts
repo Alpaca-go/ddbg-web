@@ -100,6 +100,49 @@ describe("Unclean Waters 击杀腐蚀", () => {
     expect((h1.statusStacks ?? h1.blight).filter((s) => s.kind === "blight")).toHaveLength(0);
   });
 
+  it("一次技能击杀两只 Cove 怪各结算腐蚀", () => {
+    const state = coveBattle("quest:cove:p004");
+    const stacks = (basicQuests.find((q) => q.id === "quest:cove:p004")! as {
+      coveUncleanWaters: { stacks: number };
+    }).coveUncleanWaters.stacks;
+    const m2: BattleEntity = {
+      id: "m2",
+      side: "monster",
+      hero: null,
+      monsterCardId: "monster_medium:cove:p007",
+      life: 8,
+      wounds: 0,
+      dead: false,
+      areaId: "a",
+      stance: "aggressive",
+      stanceSlots: 1,
+      skillIds: [],
+      dodge: 0,
+      guard: false,
+      bleed: [],
+      blight: [],
+    };
+    const before: ApplyResult = {
+      state: {
+        ...state,
+        battle: {
+          ...state.battle!,
+          entities: [
+            ...state.battle!.entities.filter((e) => e.id !== "m1"),
+            { ...state.battle!.entities.find((e) => e.id === "m1")!, wounds: 8, dead: true },
+            { ...m2, wounds: 8, dead: true },
+          ],
+        },
+      },
+      events: [],
+    };
+    const applied = applyCoveUncleanWatersHeroKills(before, "h0", ["m1", "m2"]);
+    expect(applied.events.filter((e) => e.message?.includes("Unclean Waters"))).toHaveLength(2);
+    const h0 = applied.state.battle!.entities.find((e) => e.id === "h0")!;
+    const blightStacks = (h0.statusStacks ?? h0.blight).filter((s) => s.kind === "blight");
+    expect(blightStacks).toHaveLength(stacks * 2);
+  });
+
   it("recordEncounterSkill 英雄技能击杀后接通", () => {
     const state = coveBattle("quest:cove:p007");
     const stacks = (basicQuests.find((q) => q.id === "quest:cove:p007")! as {

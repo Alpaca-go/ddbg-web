@@ -310,6 +310,7 @@ const questDefinitions = [
     maxRooms: 3,
     expeditionRegion: "cove" as const,
     setAsideRoomCardIds: ["room:cove:02", "room:cove:05", "room:cove:06", "room:cove:08"] as const,
+    coveConsumeSetAsideAfterObjective: true as const,
     coveObjectiveCoveMonstersOnly: true as const,
     distribution: roomDistributionSchema.parse(
       coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p009")!.distribution,
@@ -365,6 +366,7 @@ const questDefinitions = [
     maxRooms: 3,
     expeditionRegion: "cove" as const,
     setAsideRoomCardIds: ["room:cove:02", "room:cove:05", "room:cove:06", "room:cove:08"] as const,
+    coveConsumeSetAsideAfterObjective: true as const,
     coveObjectiveCoveMonstersOnly: true as const,
     coveObjectiveForcedSpawn: "deepOnes2Squiffy" as const,
     distribution: roomDistributionSchema.parse(

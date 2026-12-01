@@ -15,6 +15,7 @@ import type { UseProvisionCommand } from "../core/provision-use";
 import { restoreTemporarySkillUpgrades } from "./hamlet-embark";
 import { resolveDungeonPressure } from "../dungeon/dungeon-pressure";
 import { beginCoveTaintedTrinketHamletReturn } from "../../cove/quests/cove-tainted-trinkets";
+import { coveConsumeSetAsideActive } from "../../cove/quests/set-aside";
 
 /** R32 a-c已完成后，R-074按当前姿态顺序逐英雄转换；待选只续接，不重抽。 */
 export function convertResolve(result: ApplyResult): ApplyResult {
@@ -191,7 +192,10 @@ export function beginReturnToHamlet(state: GameState): ApplyResult {
     return rejectBattleCommand(state, "意志持牌/牌堆不守恒，未开始回村");
   const recovered = recoverHamletPools(d, state.seed);
   if (recovered.status === "refused") return rejectBattleCommand(state, recovered.reason);
-  let next: DungeonState = recovered.dungeon;
+  let next: DungeonState = {
+    ...recovered.dungeon,
+    ...(coveConsumeSetAsideActive(recovered.dungeon) ? { coveSecuredRoomCardIds: undefined } : {}),
+  };
   // R34：任务结束归还铁匠临时技能（R-080归还目标可能已是Guild永久卡）。
   const restoredHeroes = restoreTemporarySkillUpgrades(next.heroes);
   // R32 b/c是回村重置；不作为治疗或探索升光事件，伤口和压力保持原值。

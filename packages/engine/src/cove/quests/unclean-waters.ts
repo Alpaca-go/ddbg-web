@@ -15,20 +15,23 @@ function readUncleanRule(d: {
   return quest.coveUncleanWaters;
 }
 
-function killedCoveMonsterCardIds(
+function killedCoveMonsterCasualtyIds(
   battle: NonNullable<GameState["battle"]>,
   casualtyIds: readonly string[],
 ): string[] {
-  const cardIds: string[] = [];
+  const ids: string[] = [];
+  const seen = new Set<string>();
   for (const id of casualtyIds) {
+    if (seen.has(id)) continue;
     const entity = battle.entities.find((e) => e.id === id);
     if (entity?.side !== "monster" || !entity.monsterCardId?.includes(":cove:")) continue;
-    cardIds.push(entity.monsterCardId);
+    seen.add(id);
+    ids.push(id);
   }
-  return cardIds;
+  return ids;
 }
 
-/** quest Cove Unclean Waters：英雄击杀 Cove 怪物后，由击杀者承受卡面腐蚀层数；hash 分键见 coveUncleanWaters。 */
+/** quest Cove Unclean Waters：每次击杀 Cove 怪各结算一次腐蚀；hash 分键见 coveUncleanWaters。 */
 export function applyCoveUncleanWatersHeroKills(
   result: ApplyResult,
   killerId: string,
@@ -36,35 +39,37 @@ export function applyCoveUncleanWatersHeroKills(
 ): ApplyResult {
   const rule = readUncleanRule(result.state.dungeon ?? {});
   if (!rule || !result.state.battle || casualtyIds.length === 0) return result;
-  const killedCove = killedCoveMonsterCardIds(result.state.battle, casualtyIds);
-  if (!killedCove.length) return result;
+  const kills = killedCoveMonsterCasualtyIds(result.state.battle, casualtyIds);
+  if (!kills.length) return result;
   const killer = result.state.battle.entities.find((e) => e.id === killerId && e.side === "hero");
   if (!killer || killer.dead) return result;
-  const key = `Unclean Waters（${rule.iconHash}）：击杀 Cove 怪，腐蚀 ${rule.stacks}/${rule.turns}t`;
-  if (result.events.some((e) => e.type === "dungeonUpdated" && e.message === key)) return result;
   const b = result.state.battle;
-  const resolution = {
-    ...fixedDamageResolution(killer, "quest:cove:unclean"),
+  const resolutions = kills.map((casualtyId, index) => ({
+    ...fixedDamageResolution(killer, `quest:cove:unclean:${casualtyId}:${index}`),
     targetStatusEffects: Array.from({ length: rule.stacks }, () => ({
       kind: "blight" as const,
       amount: 1,
       duration: rule.turns,
     })),
-  };
+  }));
   const statuses = applyBattleSkillStatuses(
     b,
     b.entities,
     killerId,
-    [resolution],
+    resolutions,
     result.state.seed,
     b.rngCursor,
   );
   if (statuses.status === "refused") return rejectBattleCommand(result.state, statuses.reason);
+  const killEvents = kills.map((_, index) => ({
+    type: "dungeonUpdated" as const,
+    message: `Unclean Waters（${rule.iconHash}）：击杀 Cove 怪 ${index + 1}/${kills.length}，腐蚀 ${rule.stacks}/${rule.turns}t`,
+  }));
   return {
     state: {
       ...result.state,
       battle: { ...b, entities: statuses.entities, rngCursor: statuses.rngCursor },
     },
-    events: [...result.events, ...statuses.events, { type: "dungeonUpdated", message: key }],
+    events: [...result.events, ...statuses.events, ...killEvents],
   };
 }
