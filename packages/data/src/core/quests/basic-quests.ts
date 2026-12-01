@@ -33,6 +33,7 @@ import {
 } from "../tiles/dungeon-layout";
 import { cardContentPack, packEnabled, type ContentPackId } from "../../shared/content-packs";
 import type { QuestExpeditionRegion } from "./quest-map-pairing";
+import { QUEST_FRONT } from "./quest-cards";
 
 export type QuestXpKind =
   | "all"
@@ -563,6 +564,10 @@ export const basicQuests = questDefinitions.map((quest) => {
       !(card.level === null && "bossQuest" in quest && quest.bossQuest))
   )
     throw new Error(`${quest.id} 任务目录缺印刷卡或等级不一致`);
+  // 核心任务的分布来源只登记印刷定位；R/Q、图样哈希与审阅日期留在裁定和审阅文档。
+  const corePage = /^quest:p(\d{3})$/.exec(quest.id)?.[1];
+  if (corePage && quest.distribution.source !== `${QUEST_FRONT} p${Number(corePage)}`)
+    throw new Error(`${quest.id} 任务分布来源不是印刷定位`);
   return { ...quest, printedName: card.name, restPoints: card.restPoints };
 });
 

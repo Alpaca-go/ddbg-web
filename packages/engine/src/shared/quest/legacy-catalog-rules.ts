@@ -220,6 +220,25 @@ function upgradeConditionCards(
   };
 }
 
+/**
+ * 旧任务分布把 R/Q、图样哈希和审阅日期写在 `source`。
+ * 只有旧值以同一印刷文件页起头、其余字段逐项相等时才改为印刷定位。
+ */
+function upgradeQuestDistributionSource(
+  old: unknown,
+  current: unknown,
+  equal: (a: unknown, b: unknown) => boolean,
+): unknown {
+  const before = record(old);
+  const after = record(current);
+  if (!before || !after || before.questId !== after.questId) return old;
+  if (typeof before.source !== "string" || typeof after.source !== "string") return old;
+  if (before.source === after.source) return old;
+  const legacyPrefix = after.source.replace(/^02_DD_CARDS_COREBOX\//, "");
+  if (before.source !== legacyPrefix && !before.source.startsWith(`${legacyPrefix};`)) return old;
+  return equal({ ...before, source: after.source }, after) ? after : old;
+}
+
 export function upgradeLegacyCatalogRules(
   snapshot: unknown,
   replay: unknown,
@@ -346,6 +365,8 @@ export function upgradeLegacyCatalogRules(
   };
   const upgradeConditions = (old: unknown, current: unknown): unknown =>
     upgradeConditionCards(old, current, equal);
+  const upgradeQuestDistribution = (old: unknown, current: unknown): unknown =>
+    upgradeQuestDistributionSource(old, current, equal);
   const upgradeResolveCards = (old: unknown, current: unknown): unknown =>
     Array.isArray(old) && Array.isArray(current) && old.length === current.length
       ? old.map((card, index) =>
@@ -382,6 +403,7 @@ export function upgradeLegacyCatalogRules(
           battleCatalog: catalog,
           resolveCards: upgradeResolveCards,
           conditions: upgradeConditions,
+          questDistribution: upgradeQuestDistribution,
           curio: upgradeCurioStop,
         }),
       battle: upgradeBattle,
