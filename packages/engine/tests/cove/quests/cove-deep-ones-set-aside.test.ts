@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { basicQuests } from "../../../../data/src/core/quests/basic-quests";
 import { COVE_APPROVED_ROOM_CARDS } from "../../../src/cove/rooms/room-catalog";
 import {
-  coveObjectiveRoomSecuredTracking,
+  coveConsumeSetAsideAfterEncounter,
   readCoveSecuredRoomCardIds,
 } from "../../../src/cove/quests/set-aside";
 import { readSetAsideRoomCardIds } from "../../../src/shared/dungeon/dungeon-objective";
@@ -64,7 +64,7 @@ describe("p009/p013 旁置消耗", () => {
 
   it("清理后旁置牌记入 secured，不再进入候选", () => {
     const d = dungeonBase();
-    const tracked = coveObjectiveRoomSecuredTracking(d, "room:cove:02", "objective", true, true);
+    const tracked = coveConsumeSetAsideAfterEncounter(d, "room:cove:02", "objective");
     expect(tracked?.coveSecuredRoomCardIds).toEqual(["room:cove:02"]);
     const d2 = { ...d, ...tracked! } as DungeonState;
     const pool = readCoveSecuredRoomCardIds(d2);
@@ -74,6 +74,13 @@ describe("p009/p013 旁置消耗", () => {
       dungeon: d2,
     } as GameState);
     expect(prep!.state.dungeon!.roomCards!.active?.cardId).not.toBe("room:cove:02");
+  });
+
+  it("第四轮撤退 / 逃跑也算用完，不依赖 victory", () => {
+    const d = dungeonBase();
+    const fled = coveConsumeSetAsideAfterEncounter(d, "room:cove:05", "objective");
+    expect(fled?.coveSecuredRoomCardIds).toEqual(["room:cove:05"]);
+    expect(coveConsumeSetAsideAfterEncounter(d, "room:cove:03", "objective")).toBeUndefined();
   });
 
   it("任务内消耗旁置不改变全量旁置列表，回村由 recoverHamletPools 一并放回", () => {

@@ -6,7 +6,8 @@
 
 | 项 | 裁定 / 行为 |
 | --- | --- |
-| **p009 / p013 旁置** | Kyries 2026-12-01：房间 2/5/6/8 旁置；进入目标房从剩余池随机；**守卫胜利并清理后**记入 `coveSecuredRoomCardIds`，本任务不再抽到；`coveReturnSetAsideAfterObjective`（p001/p005/p014）不共用；回村 `recoverHamletPools` 四张旁置一并洗回（`hamlet-return-pools` 既有逻辑）并清空 secured |
+| **p009 / p013 旁置** | Kyries + DDBG·开发代批（核心 R25）：房间 2/5/6/8 旁置；遭遇结束（胜利、第四轮撤退、按逃跑处理的全灭）即 `coveConsumeSetAsideAfterEncounter` 离开抽取池；**不**因逃跑肃清房间或动代币；再进未清理格从剩余池抽；回村四张放回并清空 secured |
+| **p001/p005/p014** | 不进 `coveSecuredRoomCardIds`（无 `coveConsumeSetAsideAfterObjective`）；同张可再抽；未另开回池状态机 |
 | **Unclean Waters** | 印刷：按**击杀次数**；一技双杀各算一次，堆叠不合并；仅击杀者；hash 分键；同一 casualty 实体 id 重复列入 casualty 列表不按二次击杀计 |
 | 数据 | `coveConsumeSetAsideAfterObjective` on p009/p013；`COVE_CONSUME_SET_ASIDE_ON_CLEAR_IDS` |
 

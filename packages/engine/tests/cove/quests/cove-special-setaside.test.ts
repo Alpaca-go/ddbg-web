@@ -7,7 +7,7 @@ import {
 } from "../../../../data/src/cove/quests/runtime-quest-flags";
 import { readSetAsideRoomCardIds } from "../../../src/shared/dungeon/dungeon-objective";
 import { covePackSelected } from "../../../src/cove/mechanics";
-import { coveObjectiveRoomSecuredTracking } from "../../../src/cove/quests/set-aside";
+import { coveConsumeSetAsideAfterEncounter } from "../../../src/cove/quests/set-aside";
 import {
   coveShipwreckIdolLimitMet,
   coveShipwreckSearchingRollGrantsIdol,
@@ -72,19 +72,28 @@ describe("setAside 与 p014 idol", () => {
     expect(ids).toEqual(["room:cove:02", "room:cove:05", "room:cove:08"]);
   });
 
-  it("p009 清理后消耗旁置（非 Weald 永久肃清）", () => {
-    const tracking = coveObjectiveRoomSecuredTracking(
-      {
-        ...baseDungeon,
-        questDistribution: questDist("quest:cove:p009"),
-        coveSecuredRoomCardIds: [],
-      },
-      "room:cove:02",
-      "objective",
-      true,
-      true,
-    );
-    expect(tracking?.coveSecuredRoomCardIds).toEqual(["room:cove:02"]);
+  it("p009 遭遇结束消耗旁置；p001 不进已用列表", () => {
+    const p009 = {
+      ...baseDungeon,
+      questDistribution: questDist("quest:cove:p009"),
+      coveSecuredRoomCardIds: [],
+    };
+    expect(
+      coveConsumeSetAsideAfterEncounter(p009, "room:cove:02", "objective")?.coveSecuredRoomCardIds,
+    ).toEqual(["room:cove:02"]);
+    expect(
+      coveConsumeSetAsideAfterEncounter(
+        { ...p009, coveSecuredRoomCardIds: ["room:cove:02"] },
+        "room:cove:02",
+        "objective",
+      ),
+    ).toBeUndefined();
+    const p001 = { ...baseDungeon, questDistribution: questDist("quest:cove:p001") };
+    expect(coveConsumeSetAsideAfterEncounter(p001, "room:cove:02", "objective")).toBeUndefined();
+    const p005 = { ...baseDungeon, questDistribution: questDist("quest:cove:p005") };
+    expect(coveConsumeSetAsideAfterEncounter(p005, "room:cove:01", "objective")).toBeUndefined();
+    const p014 = { ...baseDungeon, questDistribution: questDist("quest:cove:p014") };
+    expect(coveConsumeSetAsideAfterEncounter(p014, "room:cove:07", "objective")).toBeUndefined();
   });
 
   it("p014 每间目标房至多 1 idol", () => {

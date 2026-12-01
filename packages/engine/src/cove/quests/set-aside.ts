@@ -5,11 +5,14 @@ import { covePackSelected } from "../mechanics";
 
 function coveConsumeSetAsideQuest(
   quest: ReturnType<typeof readBasicQuest>,
-): quest is NonNullable<typeof quest> & { coveConsumeSetAsideAfterObjective: true } {
+): quest is NonNullable<typeof quest> & {
+  coveConsumeSetAsideAfterObjective: true;
+  setAsideRoomCardIds: readonly string[];
+} {
   return (
     !!quest &&
     "coveConsumeSetAsideAfterObjective" in quest &&
-  (COVE_CONSUME_SET_ASIDE_ON_CLEAR_IDS as readonly string[]).includes(quest.id)
+    (COVE_CONSUME_SET_ASIDE_ON_CLEAR_IDS as readonly string[]).includes(quest.id)
   );
 }
 
@@ -21,16 +24,16 @@ export function readCoveSecuredRoomCardIds(d: DungeonState): readonly string[] {
   return d.coveSecuredRoomCardIds ?? [];
 }
 
-/** 守卫战胜利并清理目标房后，旁置牌离开抽取池至任务结束（Kyries 2026-12-01）。 */
-export function coveObjectiveRoomSecuredTracking(
+/**
+ * 遭遇结束（胜利、被迫撤退、按逃跑处理的全灭）时旁置牌离开抽取池；不肃清房间、不改代币（R25）。
+ * 仅 p009 / p013；p001/p005/p014 不调用本路径。
+ */
+export function coveConsumeSetAsideAfterEncounter(
   d: DungeonState,
   activeCardId: string,
   kind: string | undefined,
-  victory: boolean,
-  clearsRoom: boolean,
 ): Pick<DungeonState, "coveSecuredRoomCardIds"> | undefined {
-  if (!victory || !clearsRoom || kind !== "objective" || !covePackSelected(d.contentPacks))
-    return undefined;
+  if (kind !== "objective" || !covePackSelected(d.contentPacks)) return undefined;
   const quest = readBasicQuest(d.questDistribution);
   if (!coveConsumeSetAsideQuest(quest)) return undefined;
   if (!quest.setAsideRoomCardIds.includes(activeCardId)) return undefined;

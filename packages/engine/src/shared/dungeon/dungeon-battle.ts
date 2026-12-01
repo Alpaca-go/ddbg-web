@@ -96,7 +96,7 @@ import {
   WEALD_CRONE_EXCEPTION_CARD_ID,
   WEALD_CRONE_EXCEPTION_INSTANCE_ID,
 } from "../../weald/quests/circle-of-witches-spawn";
-import { coveObjectiveRoomSecuredTracking } from "../../cove/quests/set-aside";
+import { coveConsumeSetAsideAfterEncounter } from "../../cove/quests/set-aside";
 import {
   recordDisinfectionOakOnBattleFinish,
   isDisinfectionQuest,
@@ -850,7 +850,7 @@ export function finishDungeonBattle(state: GameState): ApplyResult {
         questId === "quest:weald:p009"
           ? { wealdSecuredRoomCardIds: [...(d.wealdSecuredRoomCardIds ?? []), activeCardId] }
           : {}),
-        ...(coveObjectiveRoomSecuredTracking(d, activeCardId, kind, victory, clearsRoom) ?? {}),
+        ...(coveConsumeSetAsideAfterEncounter(d, activeCardId, kind) ?? {}),
         rooms: d.rooms.map((r) =>
           r.id === d.position && clearsRoom ? { ...r, cleared: true } : r,
         ),
