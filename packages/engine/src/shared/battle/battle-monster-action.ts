@@ -139,10 +139,12 @@ export function prepareMonsterAction(
     ? applySirenSongOfDesireBeforeFirstAction(state, actor.id)
     : null;
   if (songOfDesire?.events.some((event) => event.type === "commandRefused")) return songOfDesire;
-  const afterSong = songOfDesire?.events.length ? songOfDesire : { state, events: [] as const };
-  state = afterSong.state;
+  const songEvents = songOfDesire?.events ?? [];
+  if (songOfDesire?.state) state = songOfDesire.state;
+  const attachSong = (result: ApplyResult): ApplyResult =>
+    songEvents.length ? { ...result, events: [...songEvents, ...result.events] } : result;
   if (drownedCrewAllHandsShouldReplaceSkill(state, actor.id)) {
-    return applyDrownedCrewAllHandsSummon(state, actor.id);
+    return attachSong(applyDrownedCrewAllHandsSummon(state, actor.id));
   }
   if (isInvokingMonster(battle, actor.id)) return moveInvokingMonster(state, actor.id);
   if (collectorCollectAllShouldReplaceSkill(state, actor.id)) {
@@ -401,7 +403,7 @@ export function prepareMonsterAction(
     targetId: target.targetId,
     selectionRoll: selected.roll,
   };
-  return {
+  return attachSong({
     state: {
       ...state,
       battle: {
@@ -418,5 +420,5 @@ export function prepareMonsterAction(
         message: "已按姿态选招并确定英雄目标",
       },
     ],
-  };
+  });
 }

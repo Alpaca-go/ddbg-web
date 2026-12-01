@@ -14,9 +14,7 @@ import type { BossThreatPassiveDungeonOk } from "../../../core/bosses/types";
 
 const SHANTIES_TAG = new Set(["unholy", "eldritch"]);
 
-function readShantiesDungeonPassive(
-  state: GameState,
-): BossThreatPassiveDungeonOk | null {
+function readShantiesDungeonPassive(state: GameState): BossThreatPassiveDungeonOk | null {
   const d = state.dungeon;
   if (!d) return null;
   const script = readDungeonBossThreatScript(d);

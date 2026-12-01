@@ -50,7 +50,10 @@ function areaDistance(areas: readonly BattleArea[], from: string, target: string
 function heroOccupancy(battle: BattleState, areaId: string, ignoreHeroId: string): number {
   return battle.entities.filter(
     (entity) =>
-      !entity.dead && entity.side === "hero" && entity.areaId === areaId && entity.id !== ignoreHeroId,
+      !entity.dead &&
+      entity.side === "hero" &&
+      entity.areaId === areaId &&
+      entity.id !== ignoreHeroId,
   ).length;
 }
 
@@ -85,7 +88,10 @@ export function sirenSongOfDesireShouldApply(state: GameState, actorId: string):
 }
 
 /** Song of Desire：Siren 每轮首次行动前，英雄按姿态顺序向红星区域 H 移动 1 步（无 charm）。 */
-export function applySirenSongOfDesireBeforeFirstAction(state: GameState, actorId: string): ApplyResult {
+export function applySirenSongOfDesireBeforeFirstAction(
+  state: GameState,
+  actorId: string,
+): ApplyResult {
   const battle = state.battle;
   if (!battle || !sirenSongOfDesireShouldApply(state, actorId)) return { state, events: [] };
   if (!battle.areas.some((area) => area.id === SIREN_SONG_OF_DESIRE_RED_STAR_AREA_ID)) {

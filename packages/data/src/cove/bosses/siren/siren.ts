@@ -134,7 +134,6 @@ export const coveSirenContentSchema = z
     roomId: z.literal("room:cove:10"),
     faces: z.tuple([sirenBossFaceSchema, sirenSummonFaceSchema, sirenSummonFaceSchema]),
     abilities: sirenAbilitiesSchema,
-    pelagicSummonStance: z.literal("support"),
     pendingRuleDetails: z.array(z.string()),
     setup: z.strictObject({
       monsterInitiativeCards: z.literal(2),
@@ -156,7 +155,6 @@ export const coveSirenHigherContentSchema = z
     combatReady: z.literal(true),
     sources: coveSirenContentSchema.shape.sources,
     roomId: z.literal("room:cove:10"),
-    pelagicSummonStance: z.literal("support"),
     cards: z
       .array(
         z.strictObject({

@@ -11,11 +11,7 @@ import {
   DROWNED_CREW_I_DEPLOYMENT_ENTRY,
   DROWNED_CREW_I_SCRIPT_ID,
 } from "./drowned-crew-i-content";
-import {
-  drownedCrewAnchormanSummonStances,
-  drownedCrewThreatPassiveDungeon,
-  drownedCrewThreatPassiveHamlet,
-} from "./drowned-crew-shared";
+import { drownedCrewThreatPassiveDungeon, drownedCrewThreatPassiveHamlet } from "./drowned-crew-shared";
 
 export {
   DROWNED_CREW_I_SCRIPT_ID,
@@ -62,10 +58,6 @@ export const drownedCrewIBossScript: BossScriptDefinition = {
     },
   },
 };
-
-export function drownedCrewIAnchormanOpeningStances(): readonly ["ranged", "support"] {
-  return drownedCrewAnchormanSummonStances();
-}
 
 export function ensureDrownedCrewIBossScriptRegistered(): void {
   if (getBossScript(DROWNED_CREW_I_SCRIPT_ID)) return;

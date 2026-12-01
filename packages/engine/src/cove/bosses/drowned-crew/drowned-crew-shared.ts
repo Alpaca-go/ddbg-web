@@ -61,6 +61,3 @@ export function drownedCrewThreatPassiveHamlet(
   } satisfies BossThreatPassiveHamletOk;
 }
 
-export function drownedCrewAnchormanSummonStances(): readonly ["ranged", "support"] {
-  return ["ranged", "support"];
-}

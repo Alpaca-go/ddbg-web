@@ -402,7 +402,6 @@ export function buildCoveSirenIContent(): CoveSirenContent {
         },
       },
     },
-    pelagicSummonStance: "support",
     pendingRuleDetails: [...pendingRuleDetails],
     setup: {
       monsterInitiativeCards: 2,
@@ -448,7 +447,6 @@ export function buildCoveSirenHigherContent(): CoveSirenHigherContent {
     combatReady: true,
     sources: buildCoveSirenIContent().sources,
     roomId: "room:cove:10",
-    pelagicSummonStance: "support",
     cards: tiers.map((tier) => ({
       level: tier.level,
       faces:

@@ -8,10 +8,6 @@ import type { CoveSirenContent } from "../../../../../data/src/cove/bosses/siren
 
 type SirenAbilitiesThreat = Pick<CoveSirenContent["abilities"], "combatCardId" | "threats">;
 
-export function sirenPelagicSummonStance(): "support" {
-  return "support";
-}
-
 export const SIREN_SONG_OF_DESIRE_RED_STAR_AREA_ID = "H" as const;
 
 export function sirenThreatPassiveDungeon(

@@ -82,7 +82,7 @@ describe("Siren I Boss 脚本", () => {
     expect(count).toEqual({ status: "ok", value: 2 });
   });
 
-  it("summon(Devour) 声明 Pelagic Grouper + targetArea", () => {
+  it("summon(Devour) 声明 Pelagic Grouper + stanceArea（规则书 p.31）", () => {
     const script = getBossScript(SIREN_I_SCRIPT_ID)!;
     const pelagic = runBossHook(script, "summon", {
       scriptId: SIREN_I_SCRIPT_ID,
@@ -93,12 +93,12 @@ describe("Siren I Boss 脚本", () => {
       status: "ok",
       value: {
         summonMonsterCardId: SIREN_I_DEVOUR_SUMMON_CARD_ID,
-        miniaturePlacement: "targetArea",
+        miniaturePlacement: "stanceArea",
       },
     });
   });
 
-  it("summon(Pressure Crash) 声明 Sea Maggot + targetArea", () => {
+  it("summon(Pressure Crash) 声明 Sea Maggot + stanceArea", () => {
     const script = getBossScript(SIREN_I_SCRIPT_ID)!;
     const summon = runBossHook(script, "summon", {
       scriptId: SIREN_I_SCRIPT_ID,
@@ -109,7 +109,7 @@ describe("Siren I Boss 脚本", () => {
       status: "ok",
       value: {
         summonMonsterCardId: SIREN_I_PRESSURE_SUMMON_CARD_ID,
-        miniaturePlacement: "targetArea",
+        miniaturePlacement: "stanceArea",
       },
     });
   });

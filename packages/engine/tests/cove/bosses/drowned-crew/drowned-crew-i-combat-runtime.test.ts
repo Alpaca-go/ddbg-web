@@ -142,7 +142,7 @@ describe("Drowned Crew All Hands On Deck", () => {
       (e) => e.monsterCardId === DROWNED_CREW_I_ANCHORMAN_SUMMON_CARD_ID && !e.dead,
     );
     expect(anchorman?.life).toBe(anchormanLife);
-    expect(anchorman?.stance).toBe("ranged");
+    expect(anchorman?.stance).toBe("aggressive");
   });
 
   it("已在场 Anchorman 时拒绝召唤", () => {

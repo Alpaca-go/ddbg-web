@@ -477,11 +477,6 @@ export function playMonsterSkill(
   );
   return applyDrownedCrewShantiesOnMonsterSpawn(
     state,
-    chainSirenSummonAfterMonsterSkill(
-      shamblerChained,
-      actor.id,
-      command.skillSlot,
-      target.areaId,
-    ),
+    chainSirenSummonAfterMonsterSkill(shamblerChained, actor.id, command.skillSlot),
   );
 }

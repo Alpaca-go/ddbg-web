@@ -378,6 +378,14 @@ export type BattleState = BattleSetup & {
         readonly casualtyIds: readonly string[];
       }
     | {
+        readonly type: "rulebook31Summon";
+        readonly choice: PendingChoice;
+        readonly cardId: string;
+        readonly entityId: string;
+        readonly logLabel?: string;
+        readonly chainEvents?: readonly import("../core/command").GameEvent[];
+      }
+    | {
         readonly type: "evilEyeQuirk";
         readonly destroyed: boolean;
         readonly afterDisease?: true;

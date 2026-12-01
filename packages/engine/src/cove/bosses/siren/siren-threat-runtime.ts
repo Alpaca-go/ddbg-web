@@ -9,7 +9,9 @@ import type { DungeonState } from "../../../shared/dungeon/dungeon";
 
 const explorationFaces = explorationDieSchema.parse(die).faces;
 
-export function scoutTorchDropOnScoutFromBossThreat(script: Parameters<typeof runBossHook>[0]): number {
+export function scoutTorchDropOnScoutFromBossThreat(
+  script: Parameters<typeof runBossHook>[0],
+): number {
   const passive = runBossHook(script, "threatPassiveDungeon", {
     scriptId: script.id,
     side: "dungeon",

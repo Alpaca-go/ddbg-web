@@ -11,11 +11,7 @@ import type {
   BossThreatPassiveDungeonResult,
   BossThreatPassiveHamletResult,
 } from "../../../core/bosses/types";
-import {
-  drownedCrewAnchormanSummonStances,
-  drownedCrewThreatPassiveDungeon,
-  drownedCrewThreatPassiveHamlet,
-} from "./drowned-crew-shared";
+import { drownedCrewThreatPassiveDungeon, drownedCrewThreatPassiveHamlet } from "./drowned-crew-shared";
 
 const scripts: BossScriptDefinition[] = COVE_DROWNED_CREW_HIGHER_CONTENT.cards.map(
   (card): BossScriptDefinition => ({
@@ -58,10 +54,6 @@ const scripts: BossScriptDefinition[] = COVE_DROWNED_CREW_HIGHER_CONTENT.cards.m
     },
   }),
 );
-
-export function drownedCrewHigherAnchormanOpeningStances(): readonly ["ranged", "support"] {
-  return drownedCrewAnchormanSummonStances();
-}
 
 export function ensureDrownedCrewHigherScriptsRegistered(): void {
   for (const script of scripts) if (!getBossScript(script.id)) registerBossScript(script);

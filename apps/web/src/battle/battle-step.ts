@@ -46,6 +46,10 @@ const pendingSteps: Record<
     label: "等待 Weald 召唤挤占选择",
     hint: "选择角色与最近可用区域，完成 R-230 召唤部署。",
   },
+  rulebook31Summon: {
+    label: "等待召唤挤占选择",
+    hint: "选择角色与最近可用区域，完成规则书 p.31 召唤部署。",
+  },
   pounderReinforcements: {
     label: "等待 Pounder 增援挤占选择",
     hint: "选择角色与最近可用区域，继续部署剩余增援。",

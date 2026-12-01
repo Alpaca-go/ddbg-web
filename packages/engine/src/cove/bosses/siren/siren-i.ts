@@ -14,11 +14,7 @@ import {
   SIREN_I_PRESSURE_SUMMON_CARD_ID,
   SIREN_I_SCRIPT_ID,
 } from "./siren-i-content";
-import {
-  sirenPelagicSummonStance,
-  sirenThreatPassiveDungeon,
-  sirenThreatPassiveHamlet,
-} from "./siren-shared";
+import { sirenThreatPassiveDungeon, sirenThreatPassiveHamlet } from "./siren-shared";
 
 export {
   SIREN_I_SCRIPT_ID,
@@ -33,16 +29,12 @@ export const SIREN_I_COMBAT_ABILITY_CARD_ID = COVE_SIREN_I_CONTENT.abilities.com
 export const SIREN_I_COMBAT_MONSTER_CARD_ID = COVE_SIREN_I_CONTENT.faces[0]!.rawId;
 export const SIREN_I_DESCRIPTION_ABILITY_CARD_ID = COVE_SIREN_I_CONTENT.abilities.descriptionCardId;
 
-export function sirenIPelagicHighTideStance(): "support" {
-  return sirenPelagicSummonStance();
-}
-
 export const sirenIBossScript: BossScriptDefinition = {
   id: SIREN_I_SCRIPT_ID,
   displayName: "Siren I",
   rules: DEFAULT_BOSS_BATTLE_RULES,
   notes:
-    "R38：先攻 2；Devour / Pressure Crash → targetArea 召唤已接；Song of Desire 首动强制位移已接（无 charm）；完整 AI 仍 hold。",
+    "R38：先攻 2；Devour / Pressure Crash → 规则书 p.31 stanceArea 召唤；Song of Desire 首动强制位移已接（无 charm）；完整 AI 仍 hold。",
   combatEntry: SIREN_I_DEPLOYMENT_ENTRY,
   hooks: {
     threatPassiveDungeon: () => sirenThreatPassiveDungeon(COVE_SIREN_I_CONTENT.abilities),
@@ -63,8 +55,7 @@ export const sirenIBossScript: BossScriptDefinition = {
           status: "ok",
           value: {
             summonMonsterCardId: SIREN_I_DEVOUR_SUMMON_CARD_ID,
-            miniaturePlacement: "targetArea",
-            fixedStance: sirenPelagicSummonStance(),
+            miniaturePlacement: "stanceArea",
             rulesRef: ["R31", "R-034", "R38", SIREN_I_COMBAT_ABILITY_CARD_ID],
           },
         };
@@ -74,8 +65,7 @@ export const sirenIBossScript: BossScriptDefinition = {
           status: "ok",
           value: {
             summonMonsterCardId: SIREN_I_PRESSURE_SUMMON_CARD_ID,
-            miniaturePlacement: "targetArea",
-            fixedStance: sirenPelagicSummonStance(),
+            miniaturePlacement: "stanceArea",
             rulesRef: ["R31", "R-034", "R38", SIREN_I_COMBAT_ABILITY_CARD_ID],
           },
         };

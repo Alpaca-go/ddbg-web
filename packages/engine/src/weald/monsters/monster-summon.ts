@@ -1,7 +1,8 @@
+import { monsterShuffleResist } from "../../shared/core/monster-defence";
 import { planSummonCrowding } from "../../shared/core/summon-crowding";
 import { distance, rejectBattleCommand } from "../../shared/battle/battle";
 import type { BattleEntity, BattleState } from "../../shared/battle/battle";
-import type { ApplyResult, GameState, MonsterSkillResolvedEvent } from "../../shared/core/command";
+import type { ApplyResult, GameEvent, GameState, MonsterSkillResolvedEvent } from "../../shared/core/command";
 import { recordMonsterSkill } from "../../shared/dungeon/encounter";
 import type { MonsterCardView } from "../../shared/core/monster-skill";
 import { insertMonsterInitiative } from "../../core/bosses/monster-initiative";
@@ -26,7 +27,7 @@ function occupiedMonsterStanceIndexes(battle: BattleState): Set<number> {
   return occupied;
 }
 
-function pickOpenMonsterStance(
+export function pickOpenMonsterStance(
   occupied: Set<number>,
   width: 1 | 2,
 ): (typeof STANCES)[number] | undefined {
@@ -177,6 +178,148 @@ function stanceAreaId(battle: BattleState, stance: (typeof STANCES)[number]): st
   const areaId = battle.monsterStanceAreas?.[stance];
   if (!areaId) return null;
   return areaId;
+}
+
+export type Rulebook31SummonOptions = {
+  readonly entityId: string;
+  readonly displacement?: string;
+  readonly logLabel?: string;
+  readonly withInitiative?: boolean;
+  readonly chainEvents?: readonly GameEvent[];
+};
+
+/** 规则书 p.31：首空怪物姿态位 + 姿态对应板块区域；轨满则召唤无效。 */
+export function summonMonsterRulebook31(
+  state: GameState,
+  cardId: string,
+  options: Rulebook31SummonOptions,
+): ApplyResult {
+  const battle = state.battle;
+  if (!battle) return { state, events: [] };
+  const label = options.logLabel ?? "战斗召唤";
+  const card = readMonsterCard(state, battle, cardId);
+  const dodge = card ? readMonsterDodge(card as MonsterCardView & { dodge?: number }) : undefined;
+  if (
+    !card ||
+    card.verification.unverified ||
+    !Number.isSafeInteger(card.life) ||
+    card.life < 1 ||
+    dodge === undefined
+  ) {
+    return rejectBattleCommand(state, `${label}：缺少已核准目录卡 ${cardId}（R-048）`);
+  }
+  const width = stanceSlotsFor(card);
+  const stance = pickOpenMonsterStance(occupiedMonsterStanceIndexes(battle), width);
+  if (!stance) {
+    return {
+      state,
+      events: [
+        ...(options.chainEvents ?? []),
+        { type: "dungeonUpdated", message: `${label}：姿态轨已满，召唤无效（规则书 p.31）` },
+      ],
+    };
+  }
+  const preferredAreaId = stanceAreaId(battle, stance);
+  if (!preferredAreaId) {
+    return rejectBattleCommand(
+      state,
+      `${label}：缺少已核实 monsterStanceAreas（几何 hold；规则书 p.31）`,
+    );
+  }
+  const placement = resolveWealdSummonAreaPlacement(
+    state,
+    preferredAreaId,
+    width,
+    options.displacement,
+  );
+  if ("status" in placement) {
+    if (placement.status === "invalid") return { state, events: options.chainEvents ?? [] };
+    if (placement.status === "refused") return rejectBattleCommand(state, placement.message);
+    const choice = {
+      id: `rulebook31-summon:${battle.choiceCursor}`,
+      prompt: "召唤区域已满：选择角色与最近可用区域（规则书 p.31、R-034）",
+      options: placement.options,
+    };
+    return {
+      state: {
+        ...state,
+        battle: {
+          ...battle,
+          choiceCursor: battle.choiceCursor + 1,
+          pending: {
+            type: "rulebook31Summon",
+            choice,
+            cardId,
+            entityId: options.entityId,
+            ...(options.logLabel ? { logLabel: options.logLabel } : {}),
+            ...(options.chainEvents?.length ? { chainEvents: options.chainEvents } : {}),
+          },
+        },
+      },
+      events: options.chainEvents ?? [],
+      pendingChoice: choice,
+    };
+  }
+  const areaId = placement.areaId;
+  const entities = placement.battle.entities;
+  const summonEntity: BattleEntity = {
+    id: options.entityId,
+    side: "monster",
+    hero: null,
+    monsterCardId: card.id,
+    life: card.life,
+    dodge,
+    areaId,
+    stance,
+    stanceSlots: width,
+    shuffleResist: monsterShuffleResist(card),
+    wounds: 0,
+    skillIds: [],
+    guard: false,
+    dead: false,
+    bleed: [],
+    blight: [],
+    statusStacks: [],
+    ...(card.innateProtection === undefined
+      ? {}
+      : { innateProtection: card.innateProtection, protection: card.innateProtection }),
+  };
+  const withEntity: BattleState = {
+    ...placement.battle,
+    pending: null,
+    entities: [...entities, summonEntity],
+    monsters: battle.monsters?.some((c) => c.id === card.id)
+      ? battle.monsters
+      : [...(battle.monsters ?? []), card],
+    choiceCursor: battle.choiceCursor + 1,
+  };
+  const nextState = options.withInitiative
+    ? insertMonsterInitiative({ ...state, battle: withEntity })
+    : { ...state, battle: withEntity };
+  return {
+    state: nextState,
+    events: [
+      ...(options.chainEvents ?? []),
+      {
+        type: "dungeonUpdated",
+        message: `${label}：${card.id} → ${stance} / ${areaId}（规则书 p.31）`,
+      },
+    ],
+  };
+}
+
+export function chooseRulebook31Summon(state: GameState, optionId: string): ApplyResult {
+  const pending = state.battle?.pending;
+  if (pending?.type !== "rulebook31Summon") {
+    return rejectBattleCommand(state, "没有规则书 p.31 召唤挤占待选");
+  }
+  return summonMonsterRulebook31(state, pending.cardId, {
+    entityId: pending.entityId,
+    displacement: optionId,
+    ...(pending.logLabel ? { logLabel: pending.logLabel } : {}),
+    ...(pending.chainEvents?.length ? { chainEvents: pending.chainEvents } : {}),
+    withInitiative: false,
+  });
 }
 
 /** 技能结算后接 R-230 召唤：首空姿态位 + 姿态对应区域（R-034、R31）。 */

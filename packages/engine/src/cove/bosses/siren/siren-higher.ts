@@ -11,11 +11,7 @@ import type {
   BossThreatPassiveDungeonResult,
   BossThreatPassiveHamletResult,
 } from "../../../core/bosses/types";
-import {
-  sirenPelagicSummonStance,
-  sirenThreatPassiveDungeon,
-  sirenThreatPassiveHamlet,
-} from "./siren-shared";
+import { sirenThreatPassiveDungeon, sirenThreatPassiveHamlet } from "./siren-shared";
 
 const scripts: BossScriptDefinition[] = COVE_SIREN_HIGHER_CONTENT.cards.map(
   (card): BossScriptDefinition => ({
@@ -52,8 +48,7 @@ const scripts: BossScriptDefinition[] = COVE_SIREN_HIGHER_CONTENT.cards.map(
             status: "ok",
             value: {
               summonMonsterCardId: card.abilities.devourSummonCardId,
-              miniaturePlacement: "targetArea",
-              fixedStance: sirenPelagicSummonStance(),
+              miniaturePlacement: "stanceArea",
               rulesRef: ["R31", "R-034", "R38", card.abilities.combatCardId],
             },
           };
@@ -63,8 +58,7 @@ const scripts: BossScriptDefinition[] = COVE_SIREN_HIGHER_CONTENT.cards.map(
             status: "ok",
             value: {
               summonMonsterCardId: card.abilities.pressureCrashSummonCardId,
-              miniaturePlacement: "targetArea",
-              fixedStance: sirenPelagicSummonStance(),
+              miniaturePlacement: "stanceArea",
               rulesRef: ["R31", "R-034", "R38", card.abilities.combatCardId],
             },
           };

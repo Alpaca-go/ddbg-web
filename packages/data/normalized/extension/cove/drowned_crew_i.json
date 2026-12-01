@@ -179,13 +179,10 @@
    }
   }
  },
- "anchormanSummonStances": [
-  "ranged",
-  "support"
- ],
  "pendingRuleDetails": [
-  "All Hands On Deck 召唤落点 / 姿态语义待 #845 几何核实",
-  "Mutiny 4t 副效图标、Anchorman Self 治疗图标语义已按 debuff / heal 录入，待印复核"
+  "All Hands On Deck：规则书 p.31 首空姿态已接线；板块 monsterStanceAreas 几何仍 hold（#845）",
+  "Mutiny 对目标 debuff 4t（Kyries 已拍板）；图标待印复核",
+  "Heave To! 自疗 I/II/III = 9/14/19 已拍板（Kyries）；图标待印复核"
  ],
  "setup": {
   "monsterInitiativeCards": 2,

@@ -314,6 +314,6 @@ export function playMonsterSkillTargets(
   const recorded = recordMonsterSkill(roomApplied, continuation, casualtyIds);
   return applyDrownedCrewShantiesOnMonsterSpawn(
     state,
-    chainSirenSummonAfterMonsterSkill(recorded, actor.id, command.skillSlot, primary.areaId),
+    chainSirenSummonAfterMonsterSkill(recorded, actor.id, command.skillSlot),
   );
 }

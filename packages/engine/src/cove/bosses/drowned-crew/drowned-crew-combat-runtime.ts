@@ -1,19 +1,15 @@
-import type { BattleEntity, BattleState } from "../../../shared/battle/battle";
-import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { finishTurn } from "../../../shared/dungeon/encounter";
-import type { MonsterCardView } from "../../../shared/core/monster-skill";
-import type { SkillStance } from "../../../core/heroes/hero-skill";
 import { runBossHook } from "../../../core/bosses/hooks";
 import { resolveEncounterBossScriptId } from "../../../core/bosses/encounter-rules";
 import { getBossScript } from "../../../core/bosses/registry";
 import type { BossScriptDefinition, BossSummonOk } from "../../../core/bosses/types";
-import { COVE_DROWNED_CREW_I_CONTENT } from "./drowned-crew-i-content";
-import { DROWNED_CREW_I_SCRIPT_ID } from "./drowned-crew-i-content";
+import { applyDrownedCrewShantiesOnMonsterSpawn } from "./drowned-crew-shanties-runtime";
+import { summonMonsterRulebook31 } from "../../../weald/monsters/monster-summon";
 
 const DROWNED_CREW_SCRIPT_IDS = new Set([
-  DROWNED_CREW_I_SCRIPT_ID,
+  "boss:cove:drowned-crew:1",
   "boss:cove:drowned-crew:2",
   "boss:cove:drowned-crew:3",
 ]);
@@ -30,21 +26,21 @@ const ANCHORMAN_CARD_IDS = new Set([
   "monster_medium:cove:p031",
 ]);
 
-const PREFERRED_SUMMON_STANCES = COVE_DROWNED_CREW_I_CONTENT.anchormanSummonStances;
-
-function livingMonsters(battle: BattleState) {
-  return battle.entities.filter((entity) => entity.side === "monster" && !entity.dead);
+function drownedCrewBossEntityId(battle: GameState["battle"]) {
+  return battle?.entities.find(
+    (entity) =>
+      entity.side === "monster" &&
+      !entity.dead &&
+      DROWNED_CREW_BOSS_CARD_IDS.has(entity.monsterCardId ?? ""),
+  )?.id;
 }
 
-function drownedCrewBossEntity(battle: BattleState): BattleEntity | undefined {
-  return livingMonsters(battle).find((entity) =>
-    DROWNED_CREW_BOSS_CARD_IDS.has(entity.monsterCardId ?? ""),
-  );
-}
-
-function anchormanInPlay(battle: BattleState): boolean {
-  return livingMonsters(battle).some((entity) =>
-    ANCHORMAN_CARD_IDS.has(entity.monsterCardId ?? ""),
+function anchormanInPlay(battle: NonNullable<GameState["battle"]>): boolean {
+  return battle.entities.some(
+    (entity) =>
+      !entity.dead &&
+      entity.side === "monster" &&
+      ANCHORMAN_CARD_IDS.has(entity.monsterCardId ?? ""),
   );
 }
 
@@ -58,38 +54,14 @@ function readSummonPlan(script: BossScriptDefinition): BossSummonOk["value"] | n
   return result.value;
 }
 
-function readMonsterCard(battle: BattleState, cardId: string): MonsterCardView | null {
-  const card = battle.monsters?.find((entry) => entry.id === cardId);
-  if (!card || card.verification.unverified) return null;
-  if (!Number.isInteger(card.life) || card.life < 1) return null;
-  return card;
-}
-
-function vacantAnchormanStances(battle: BattleState, cardId: string): SkillStance[] {
-  const occupied = new Set(
-    livingMonsters(battle)
-      .filter((entity) => entity.monsterCardId === cardId)
-      .map((entity) => entity.stance),
-  );
-  return PREFERRED_SUMMON_STANCES.filter((stance) => !occupied.has(stance));
-}
-
-function stanceAreaId(battle: BattleState, stance: SkillStance): string | null {
-  const hero = battle.entities.find(
-    (entity) => entity.side === "hero" && !entity.dead && entity.stance === stance,
-  );
-  return hero?.areaId ?? battle.entities.find((e) => e.side === "hero" && !e.dead)?.areaId ?? null;
-}
-
 export function drownedCrewAllHandsShouldReplaceSkill(state: GameState, actorId: string): boolean {
   const battle = state.battle;
   if (!battle?.encounter) return false;
   const scriptId = resolveEncounterBossScriptId(state);
   if (!scriptId || !DROWNED_CREW_SCRIPT_IDS.has(scriptId)) return false;
   if (anchormanInPlay(battle)) return false;
-  const actor = battle.entities.find((entity) => entity.id === actorId);
-  const boss = drownedCrewBossEntity(battle);
-  if (!actor || !boss || actor.id !== boss.id || actor.dead) return false;
+  const bossId = drownedCrewBossEntityId(battle);
+  if (!bossId || bossId !== actorId) return false;
   const script = getBossScript(scriptId);
   if (!script) return false;
   return !!readSummonPlan(script);
@@ -107,8 +79,8 @@ export function applyDrownedCrewAllHandsSummon(state: GameState, actorId: string
   if (turn?.type !== "monster" || turn.actorId !== actorId) {
     return rejectBattleCommand(state, "All Hands On Deck 须于 Drowned Crew 怪物回合执行");
   }
-  const boss = drownedCrewBossEntity(battle);
-  if (!boss || boss.id !== actorId) {
+  const bossId = drownedCrewBossEntityId(battle);
+  if (!bossId || bossId !== actorId) {
     return rejectBattleCommand(state, "仅 Drowned Crew 实体可执行 All Hands On Deck（R-048）");
   }
   if (anchormanInPlay(battle)) {
@@ -122,56 +94,25 @@ export function applyDrownedCrewAllHandsSummon(state: GameState, actorId: string
   if (!plan || plan.miniaturePlacement !== "stanceArea") {
     return rejectBattleCommand(state, "Drowned Crew 召唤计划未声明（R-048）");
   }
-  const card = readMonsterCard(battle, plan.summonMonsterCardId);
-  if (!card) {
-    return rejectBattleCommand(
-      state,
-      `Drowned Crew 缺少已核实 ${plan.summonMonsterCardId}（R-048）`,
-    );
+  const summoned = summonMonsterRulebook31(state, plan.summonMonsterCardId, {
+    entityId: `boss:drowned-crew:summon:${battle.entities.length}`,
+    logLabel: `Drowned Crew · All Hands On Deck（${script.displayName}）`,
+    withInitiative: false,
+  });
+  if (summoned.events.some((event) => event.type === "commandRefused")) return summoned;
+  if (summoned.pendingChoice) {
+    if (!summoned.state.battle) return summoned;
+    return {
+      ...summoned,
+      state: {
+        ...summoned.state,
+        battle: { ...summoned.state.battle, monsterAction: null },
+      },
+    };
   }
-  const vacant = vacantAnchormanStances(battle, plan.summonMonsterCardId);
-  const fixedStance = vacant[0];
-  if (!fixedStance) {
-    return rejectBattleCommand(state, "All Hands On Deck：无可用怪物姿态占位（R-048）");
-  }
-  const areaId = stanceAreaId(battle, fixedStance);
-  if (!areaId) {
-    return rejectBattleCommand(state, "All Hands On Deck：召唤区域未解析（R-048）");
-  }
-  const dodge =
-    (card as MonsterCardView & { readonly dodge?: number }).dodge ??
-    (card as { readonly dodge?: number }).dodge ??
-    0;
-  const entity: BattleEntity = {
-    id: `boss:drowned-crew:summon:${battle.entities.length}`,
-    side: "monster",
-    hero: null,
-    monsterCardId: card.id,
-    life: card.life,
-    dodge,
-    areaId,
-    stance: fixedStance,
-    stanceSlots: 1,
-    shuffleResist: monsterShuffleResist(card),
-    wounds: 0,
-    skillIds: [],
-    guard: false,
-    dead: false,
-    bleed: [],
-    blight: [],
-  };
-  const nextBattle = {
-    ...battle,
-    entities: [...battle.entities, entity],
-    monsterAction: null,
-    monsters: battle.monsters?.some((entry) => entry.id === card.id)
-      ? battle.monsters
-      : [...(battle.monsters ?? []), card],
-  };
-  return finishTurn({ ...state, battle: nextBattle }, actorId, [
-    {
-      type: "dungeonUpdated",
-      message: `Drowned Crew · All Hands On Deck：召唤 ${card.id} → ${fixedStance}（${script.displayName}）`,
-    },
-  ]);
+  if (!summoned.state.battle) return summoned;
+  const nextBattle = { ...summoned.state.battle, monsterAction: null };
+  const before = state;
+  const finished = finishTurn({ ...summoned.state, battle: nextBattle }, actorId, summoned.events);
+  return applyDrownedCrewShantiesOnMonsterSpawn(before, finished);
 }
