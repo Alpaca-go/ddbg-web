@@ -24,6 +24,20 @@ describe("Cove 16 张 Curio 转录与审阅边界（C1、R14、R-048、Q-186）"
     expect(built.cards[0]?.rows).not.toEqual(built.cards[1]?.rows);
   });
 
+  it("p011 Fish Carcass 第 2 行裸抽负面怪癖、第 3 行 1 blight 3t", () => {
+    const card = built.cards.find((entry) => entry.id === "curio:cove:p011")!;
+    expect(card.rows[1]).toMatchObject({
+      iconId: "188b149a77",
+      printed: "{icon:188b149a77}",
+      effect: null,
+    });
+    expect(card.rows[2]).toMatchObject({
+      iconId: "d05cfb9165",
+      printed: "1 {icon:d05cfb9165} 3t",
+      effect: null,
+    });
+  });
+
   it("仅词典确认的压力与补给骰可直接结算，其余行停点", () => {
     const ready = built.cards.flatMap((card) => card.rows).filter((row) => row.effect !== null);
     expect(ready).toHaveLength(12);

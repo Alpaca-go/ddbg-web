@@ -152,3 +152,24 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 重建：`node tools/pipeline/scripts/build-print-icon-index.mjs`、`node tools/pipeline/scripts/build-icon-semantics.mjs`。
 
 **未落盘其余 45 枚**；禁写 `be78e95113`；**未改执行层**；先不合入。
+
+---
+
+# Cove 奇物 14 枚 hash（Kyries 2026-12-02）
+
+独立草稿 PR，base `cove` @ `b523cfaf`。数据已在 2026-11-28 批次 rank **984–997**；本 PR 正式验收 copy-key keep-hash、修正 `curio:cove:p011` 誊写，并补测试与审阅。
+
+| iconId | key |
+| --- | --- |
+| `eebbb64c26`、`fd239b3b43` | bleed |
+| `d05cfb9165` | blight |
+| `604a7d83ac`、`8585fa8523` | debuff |
+| `011ae63e02`、`bbe8342098` | gold |
+| `188b149a77`、`bc4c4c71d2`、`51ee2324e3` | draw_negative_quirk |
+| `4fbd5890e2`、`4bfe02849b` | draw_positive_quirk |
+| `1951b03736` | disease |
+| `780a0a8ba6` | draw_trinket |
+
+不写 `merged_into` 字段。见 `docs/handoffs/cove-icon-decisions-confirmed-2026-12-02-curio-14-hash.json`。
+
+**未改执行层**；先不合入。
