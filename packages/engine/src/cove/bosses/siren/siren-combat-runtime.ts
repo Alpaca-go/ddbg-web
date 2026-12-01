@@ -80,8 +80,7 @@ export function applySirenRulebook31Summon(
     };
   }
   const battle = state.battle!;
-  const label =
-    purpose === "devourSummon" ? "Siren · Devour" : "Siren · Pressure Crash";
+  const label = purpose === "devourSummon" ? "Siren · Devour" : "Siren · Pressure Crash";
   return summonMonsterRulebook31(state, plan.summonMonsterCardId, {
     entityId: `boss:siren:summon:${battle.entities.length}`,
     logLabel: label,
@@ -125,11 +124,8 @@ export const sirenIHighTideShouldSummonPelagic = (
 ) => sirenShouldSummonAfterMonsterSkill(state, actorId, skillSlot)?.purpose === "devourSummon";
 
 /** @deprecated */
-export const applySirenIHighTidePelagicSummon = (
-  state: GameState,
-  skillSlot: number,
-  _targetAreaId?: string,
-) => applySirenRulebook31Summon(state, skillSlot, "devourSummon");
+export const applySirenIHighTidePelagicSummon = (state: GameState, skillSlot: number) =>
+  applySirenRulebook31Summon(state, skillSlot, "devourSummon");
 
 /** @deprecated */
 export const chainSirenIHighTidePelagicAfterMonsterSkill = chainSirenSummonAfterMonsterSkill;
