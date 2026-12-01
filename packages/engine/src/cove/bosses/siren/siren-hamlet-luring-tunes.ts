@@ -29,7 +29,8 @@ export function applySirenLuringTunesOnHeroActions(state: GameState): ApplyResul
     scriptId: script.id,
     side: "hamlet",
   });
-  if (passive.status !== "ok" || passive.effect !== "luringTunesPrepDayVisit") return { state, events: [] };
+  if (passive.status !== "ok" || passive.effect !== "luringTunesPrepDayVisit")
+    return { state, events: [] };
   const total = h.prepDaysTotal ?? h.preparationDays ?? 0;
   const remaining = h.remainingDays ?? total;
   const prepIndex = total - remaining + 1;
@@ -37,7 +38,8 @@ export function applySirenLuringTunesOnHeroActions(state: GameState): ApplyResul
 
   const heroes = [...d.heroes].filter((hero) => !hero.dead);
   if (!heroes.length) return { state, events: [] };
-  if (!Number.isSafeInteger(d.cursor)) return rejectBattleCommand(state, "Luring Tunes 缺有效 RNG 游标（R-048）");
+  if (!Number.isSafeInteger(d.cursor))
+    return rejectBattleCommand(state, "Luring Tunes 缺有效 RNG 游标（R-048）");
 
   let cursor = d.cursor;
   const roll = nextBattleRoll(state.seed, cursor++);
@@ -52,9 +54,7 @@ export function applySirenLuringTunesOnHeroActions(state: GameState): ApplyResul
     heroPool = [heroes[heroRoll % heroes.length]!];
   }
   const visited = [...(h.visitedBuildings ?? [])];
-  for (const hero of heroPool) {
-    if (!blocked && !visited.includes(building)) visited.push(building);
-  }
+  if (!blocked && !visited.includes(building)) visited.push(building);
 
   return {
     state: {
