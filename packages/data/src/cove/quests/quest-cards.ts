@@ -11,17 +11,24 @@ export const COVE_QUEST_FRONT =
 
 /**
  * 底栏分布 hash → kind（R-048 / Kyries 2026-11-29 Cove 任务图标审阈；见 docs/handoffs/cove-icon-decisions-confirmed-2026-11-29.json）。
- * 不并入 Weald 指纹；`be78e95113`（lair）、`584507e207`（重叠误检）仍待确认，不写入。
+ * B5 `be78e95113`：DDBG·开发 2026-12-01 代批（lair）；不并入 Weald `1154a8a4d4`。
  */
 export const COVE_QUEST_TOKEN_HASH: Readonly<Record<string, RoomTokenKind>> = {
   [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p001:front:7")]: "objective",
   [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p001:front:8")]: "empty",
   [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p003:front:7")]: "trap",
   [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p002:front:5")]: "curio",
+  [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p002:front:8")]: "lair",
   [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p003:front:4")]: "empty",
   [printSourceIcon("extension/weald/raw/quest.json:quest:weald:p001:front:7")]: "dark",
   [printSourceIcon("extension/weald/raw/quest.json:quest:weald:p001:front:8")]: "curio",
   [printSourceIcon("extension/weald/raw/quest.json:quest:weald:p002:front:9")]: "treasure",
+};
+
+/** B3：p001 黑暗房重叠误检，展开为 canonical dark hash；不入典、不进 pending。 */
+export const COVE_QUEST_FOOTER_OVERLAP_TO_CANONICAL: Readonly<Record<string, string>> = {
+  [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p001:front:10")]:
+    printSourceIcon("extension/weald/raw/quest.json:quest:weald:p001:front:7"),
 };
 
 export const coveQuestCardSchema = z

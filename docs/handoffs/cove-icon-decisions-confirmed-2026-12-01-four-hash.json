@@ -1,0 +1,34 @@
+{
+  "source": "DDBG·开发 2026-12-01 代批（对照 Cove图标审核已填-2026-11-29 与 Kyries 11-29 裁定）",
+  "approved": [
+    {
+      "iconId": "afe6664db9",
+      "mergeTargetIconId": "a2e7f1dd7b",
+      "templateIconId": "a2e7f1dd7b",
+      "meaning_note": "B4：数量角标「1」，不是分布 kind；copy-key keep-hash，merged_into=a2e7f1dd7b。"
+    },
+    {
+      "iconId": "e473d2b695",
+      "mergeTargetIconId": "a2e7f1dd7b",
+      "templateIconId": "a2e7f1dd7b",
+      "meaning_note": "B6：数量角标「3」，不是分布 kind；copy-key keep-hash，merged_into=a2e7f1dd7b。"
+    },
+    {
+      "iconId": "be78e95113",
+      "key": "room_type",
+      "templateIconId": "2140042d06",
+      "meaning_note": "B5：巢穴房间代币，kind=lair；新 iconId 拷贝 room_type 语义；不得并入 Weald 1154a8a4d4。"
+    }
+  ],
+  "exclude_from_dictionary": [
+    {
+      "iconId": "584507e207",
+      "reason": "B3：p001 黑暗房 af3ce426ec 重叠误检；不入典。展开层 COVE_QUEST_FOOTER_OVERLAP_TO_CANONICAL 映射至 af3ce426ec。"
+    }
+  ],
+  "occurrence_stats": {
+    "afe6664db9": { "card_occurrences": 1, "occurrences": 1, "categories": "quest:1" },
+    "e473d2b695": { "card_occurrences": 1, "occurrences": 1, "categories": "quest:1" },
+    "be78e95113": { "card_occurrences": 7, "occurrences": 7, "categories": "quest:7" }
+  }
+}

@@ -1,5 +1,9 @@
 import { printIcon, printLine, printSourceIcon } from "../../shared/print-icons";
-import { COVE_QUEST_FRONT, COVE_QUEST_TOKEN_HASH } from "./quest-cards";
+import {
+  COVE_QUEST_FOOTER_OVERLAP_TO_CANONICAL,
+  COVE_QUEST_FRONT,
+  COVE_QUEST_TOKEN_HASH,
+} from "./quest-cards";
 
 function printTokenPattern(token: string) {
   return printLine(token).replace(/[{}]/g, "\\$&");
@@ -50,10 +54,22 @@ function countAfterDistributionIcon(line: string, hash: string, index: number) {
 
 const QUANTITY_MARKER_SET = new Set<string>(COVE_DISTRIBUTION_QUANTITY_MARKERS);
 
+const FOOTER_OVERLAP_NOISE = new Set(Object.keys(COVE_QUEST_FOOTER_OVERLAP_TO_CANONICAL));
+
+function expandCoveFooterOverlap(lines: readonly string[]) {
+  return lines.map((line) => {
+    let expanded = line;
+    for (const [overlap, canonical] of Object.entries(COVE_QUEST_FOOTER_OVERLAP_TO_CANONICAL)) {
+      expanded = expanded.replaceAll(`{icon:${overlap}}`, `{icon:${canonical}}`);
+    }
+    return expanded;
+  });
+}
+
 /** 自底栏行抽取已裁定 hash 的数量；灰色角标只作数量后缀（R-249）。 */
 export function parseCoveQuestDistributionLines(lines: readonly string[]) {
   const counts = new Map<string, number>();
-  for (const line of lines.filter((l) => DIST_LINE.test(l))) {
+  for (const line of expandCoveFooterOverlap(lines).filter((l) => DIST_LINE.test(l))) {
     for (const hash of Object.keys(COVE_QUEST_TOKEN_HASH)) {
       const needle = `{icon:${hash}}`;
       let searchFrom = 0;
@@ -81,6 +97,7 @@ export function distributionSource(page: number, distLines: readonly string[]) {
     for (const hash of line.match(/\{icon:([a-f0-9]+)\}/g) ?? []) {
       const id = hash.slice(6, -1);
       if (id === printIcon("decor", 262) || QUANTITY_MARKER_SET.has(id)) continue;
+      if (FOOTER_OVERLAP_NOISE.has(id)) continue;
       if (!(id in COVE_QUEST_TOKEN_HASH)) pending.add(id);
     }
   }

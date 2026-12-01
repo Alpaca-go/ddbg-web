@@ -2161,11 +2161,12 @@
         "2efab15a07",
         "67dc216fc3",
         "a488fd5ff1",
-        "af3ce426ec"
+        "af3ce426ec",
+        "be78e95113"
       ],
-      "aliasCount": 14,
-      "cardOccurrences": 99,
-      "occurrences": 123,
+      "aliasCount": 15,
+      "cardOccurrences": 106,
+      "occurrences": 130,
       "rulebookRefs": [],
       "variants": [
         { "iconId": "6373c1a98f", "nameEn": "Treasure Room", "nameZh": "宝藏房间" },
@@ -2173,7 +2174,8 @@
         { "iconId": "973c3b8f2f", "nameEn": "Trap Room", "nameZh": "陷阱房间" },
         { "iconId": "b5e946ca1e", "nameEn": "Objective Room", "nameZh": "目标房间" },
         { "iconId": "d85cb831e4", "nameEn": "Empty Room", "nameZh": "空房间" },
-        { "iconId": "e6bfc7f0e2", "nameEn": "Curio Room", "nameZh": "奇物房间" }
+        { "iconId": "e6bfc7f0e2", "nameEn": "Curio Room", "nameZh": "奇物房间" },
+        { "iconId": "be78e95113", "nameEn": "Lair Room", "nameZh": "巢穴房间" }
       ]
     },
     {

@@ -90,21 +90,21 @@ describe("Cove I 级开图出征（整合分支）", () => {
     expect(d.phase).toBe("awaitingProvisions");
   });
 
-  it("p004 因 Cove lair 底栏 hash 仍待确认、不足 8 枚，开图被拒", () => {
-    const quest = basicQuests.find((q) => q.id === "quest:cove:p004")!;
-    expect(roomDistributionTokenTotal(quest.distribution)).toBe(5);
-    expect(() => pickEmbarkQuestMapLayout(asQuestMapPairingQuest(quest), 1)).toThrow(/QuestMap/);
-    expect(() =>
-      createCoreDungeonQuest(
-        1,
-        "quest:cove:p004",
-        "radiant",
-        coreParty,
-        coveSources,
-        true,
-        "full",
-        packs,
-      ),
-    ).toThrow(/房间槽|代币|QuestMap/);
+  it("p001：B3 重叠展开 dark 后底栏共 8 枚可沙盒开图", () => {
+    const quest = basicQuests.find((q) => q.id === "quest:cove:p001")!;
+    expect(quest.distribution.counts.find((c) => c.kind === "dark")?.count).toBe(1);
+    expect(roomDistributionTokenTotal(quest.distribution)).toBe(8);
+    expect(sandboxExpeditionEmbarkBlockReason("cove", quest.id, packs)).toBeNull();
+    expect(() => pickEmbarkQuestMapLayout(asQuestMapPairingQuest(quest), 11)).not.toThrow();
+  });
+
+  it("p002/p004：B5 lair 入 counts 后底栏共 8 枚可沙盒开图", () => {
+    for (const id of ["quest:cove:p002", "quest:cove:p004"] as const) {
+      const quest = basicQuests.find((q) => q.id === id)!;
+      expect(quest.distribution.counts.find((c) => c.kind === "lair")?.count).toBeGreaterThan(0);
+      expect(roomDistributionTokenTotal(quest.distribution)).toBe(8);
+      expect(sandboxExpeditionEmbarkBlockReason("cove", quest.id, packs)).toBeNull();
+      expect(() => pickEmbarkQuestMapLayout(asQuestMapPairingQuest(quest), 17)).not.toThrow();
+    }
   });
 });

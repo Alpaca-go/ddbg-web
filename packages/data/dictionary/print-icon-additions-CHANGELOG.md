@@ -152,3 +152,16 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 重建：`node tools/pipeline/scripts/build-print-icon-index.mjs`、`node tools/pipeline/scripts/build-icon-semantics.mjs`。
 
 **未落盘其余 45 枚**；禁写 `be78e95113`；**未改执行层**；先不合入。
+
+---
+
+# Cove 四枚 hash（DDBG·开发 2026-12-01 代批）
+
+独立草稿 PR（base `cove`）。权威交接：[`docs/handoffs/cove-icon-decisions-confirmed-2026-12-01-four-hash.json`](../../docs/handoffs/cove-icon-decisions-confirmed-2026-12-01-four-hash.json)。
+
+| 项 | hash | 处理 |
+| --- | --- | --- |
+| B4 | `afe6664db9` | 已存在 rank 1094；decor→`a2e7f1dd7b`；代批备注 |
+| B6 | `e473d2b695` | 已存在 rank 1095；同上 |
+| B3 | `584507e207` | **不写入** additions；counts 层 overlap→`af3ce426ec` |
+| B5 | `be78e95113` | 新增 rank **1232**，Lair Room / `room_type`；禁并 `1154a8a4d4` |
