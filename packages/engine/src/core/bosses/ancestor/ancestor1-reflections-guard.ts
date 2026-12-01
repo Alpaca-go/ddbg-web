@@ -1,9 +1,10 @@
+import { ANCESTOR_REFLECTIONS } from "../../../../../data/src/core/bosses/ancestor";
 import type { BattleEntity } from "../../../shared/battle/battle";
 import type { GameState } from "../../../shared/core/command";
 import { readFinalFormSequence } from "../final/final-form-sequence";
 
-export const PERFECT_REFLECTION_MONSTER_CARD_ID = "monster_medium:p106";
-export const IMPERFECT_REFLECTION_MONSTER_CARD_ID = "monster_medium:p109";
+export const PERFECT_REFLECTION_MONSTER_CARD_ID = ANCESTOR_REFLECTIONS.perfect;
+export const IMPERFECT_REFLECTION_MONSTER_CARD_ID = ANCESTOR_REFLECTIONS.imperfect;
 
 /** boss_ability:p034 · Reflections 支援卡（Perfect / Imperfect）。 */
 export function isAncestor1ReflectionMonsterCardId(

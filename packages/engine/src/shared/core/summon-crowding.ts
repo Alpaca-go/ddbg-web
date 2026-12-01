@@ -1,4 +1,5 @@
 import type { GameState } from "./command";
+import type { BattleState } from "../battle/battle";
 import { planCrowding } from "./crowding";
 import { createRng } from "./rng";
 import { shriekerINestAllowsEntry } from "../../weald/bosses/shrieker/shrieker-i-nest";
@@ -26,4 +27,18 @@ export function planSummonCrowding(state: GameState, areaId: string, width: 1 | 
         areaId,
       }
     : { status: "invalid" as const };
+}
+
+export function insertSummonInitiative(battle: BattleState, seed: number, count: number): BattleState {
+  if (!battle.encounter || count === 0) return battle;
+  const deck = [...battle.encounter.deck];
+  const rng = createRng(seed);
+  for (let index = 0; index < battle.rngCursor; index += 1) rng.next();
+  for (let index = 0; index < count; index += 1)
+    deck.splice(Math.floor(rng.next() * (deck.length + 1)), 0, "monster");
+  return {
+    ...battle,
+    rngCursor: battle.rngCursor + count,
+    encounter: { ...battle.encounter, deck },
+  };
 }

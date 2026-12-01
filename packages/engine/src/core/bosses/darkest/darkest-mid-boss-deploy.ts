@@ -1,3 +1,4 @@
+import { WHITE_CELL_STALK } from "../../../../../data/src/core/bosses/mammoth-cyst";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import {
   createBattleState,
@@ -282,7 +283,7 @@ export function deployDarkestMidBoss(state: GameState): ApplyResult {
   }
 }
 
-/** combatEntry.printedInitiativeCards 仅计 actors；支持怪仍各占 1 张实体先攻。 */
+/** 主体的额外先攻由遭遇目录补齐，White Cell Stalk 有独立行动数。 */
 export function expandDarkestMidBossInitiativeDeckSides(
   deck: readonly SkillTargetSide[],
   battle: BattleState,
@@ -303,7 +304,13 @@ export function expandDarkestMidBossInitiativeDeckSides(
       entity.monsterCardId &&
       actorIds.has(entity.monsterCardId),
   ).length;
-  const extra = entry.printedInitiativeCards - actorMonsterSides;
+  const whiteCellExtra =
+    !state.legacyDarkestMidBossResolution && scriptId === DARKEST_MAMMOTH_CYST_SCRIPT_ID
+      ? battle.entities.filter(
+          (entity) => !entity.dead && entity.monsterCardId === WHITE_CELL_STALK.id,
+        ).length * (WHITE_CELL_STALK.actionsPerRound - 1)
+      : 0;
+  const extra = Math.max(0, entry.printedInitiativeCards - actorMonsterSides) + whiteCellExtra;
   if (extra <= 0) return [...deck];
   return [...deck, ...Array.from({ length: extra }, (): SkillTargetSide => "monster")];
 }

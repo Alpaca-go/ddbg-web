@@ -1,4 +1,8 @@
-import { continueShufflingHorrorSkill } from "../../core/bosses/shuffling-horror/darkest-shuffling-horror-combat-runtime";
+import { WHITE_CELL_STALK } from "../../../../data/src/core/bosses/mammoth-cyst";
+import {
+  clearShufflingHorrorCompanions,
+  continueShufflingHorrorSkill,
+} from "../../core/bosses/shuffling-horror/darkest-shuffling-horror-combat-runtime";
 import { endRoundWealdOak, waitingForWealdOak } from "../../weald/quests/burning-oak";
 import {
   expandShriekerIInitiative,
@@ -523,7 +527,12 @@ export function finishTurn(
     final?.cardId === actor.monsterCardId
       ? final
       : midBoss?.actors.find((entry) => entry.cardId === actor.monsterCardId);
-  const quota = boss?.actionsPerRound;
+  const quota =
+    midBoss?.supportCardIds.includes(WHITE_CELL_STALK.id) &&
+    actor.monsterCardId === WHITE_CELL_STALK.id &&
+    !state.legacyDarkestMidBossResolution
+      ? WHITE_CELL_STALK.actionsPerRound
+      : boss?.actionsPerRound;
   let darkestBossActions = encounter.darkestBossActions;
   let reachedQuota = true;
   if (typeof quota === "number" && quota > 1) {
@@ -661,6 +670,7 @@ export function removeCasualties(result: ApplyResult, ids: readonly string[]): A
   ({ result, ids } = clearPounderIBrigands(result, ids));
   ({ result, ids } = clearShriekerINest(result, ids));
   ({ result, ids } = clearRuinsBossCompanions(result, ids));
+  ({ result, ids } = clearShufflingHorrorCompanions(result, ids));
   ({ result, ids } = applyAncestor1ImperfectReflectionDeath(result, ids));
   const battle = result.state.battle!;
   const casualties = battle.entities.filter((entity) => entity.dead && ids.includes(entity.id));

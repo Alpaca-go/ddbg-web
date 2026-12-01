@@ -111,7 +111,7 @@ export const darkestBossContentSchema = z
     )
       ctx.addIssue({ code: "custom", message: "最终战形态顺序无效（R36）" });
     const formCards = [
-      "monster_medium:p105",
+      ANCESTOR_FIRST_FORM.cardId,
       "monster_large:p018",
       "monster_large:p019",
       "monster_large:p020",
@@ -122,9 +122,7 @@ export const darkestBossContentSchema = z
       file.finalBattle.forms.some(
         (f, i) =>
           JSON.stringify(f.supportCardIds) !==
-          JSON.stringify(
-            i === 0 ? ["monster_medium:p106", "monster_medium:p109", "monster_medium:p106"] : [],
-          ),
+          JSON.stringify(i === 0 ? ANCESTOR_STARTING_REFLECTIONS : []),
       )
     )
       ctx.addIssue({ code: "custom", message: "Reflections 引用不一致" });
@@ -142,3 +140,4 @@ export function finalBattlePlanForQuest(content: DarkestBossContent, questId: st
     forms: valid.finalBattle.forms.filter((f) => f.id !== encounter.skipFinalForm),
   };
 }
+import { ANCESTOR_FIRST_FORM, ANCESTOR_STARTING_REFLECTIONS } from "./ancestor";

@@ -257,6 +257,8 @@ import type {
 } from "../battle/battle-monster-action";
 
 export type GameState = {
+  /** Transient replay context, removed before returning a command result. */
+  readonly legacyDarkestMidBossResolution?: true;
   readonly chainCrowding?: true;
   readonly inventoryOverflow?: true;
   readonly inventoryOverflowHold?: import("./inventory-overflow").InventoryOverflowHold;
@@ -1134,22 +1136,27 @@ export function applyCommand(
   historicalCollectorPlacement = false,
   historicalFanaticRules = false,
   historicalShufflingHorror = false,
+  historicalDarkestMidBossResolution = false,
 ): ApplyResult {
   const weald = legacyWealdTargets ? state : upgradeWealdExpeditionTargets(state);
   const headers = historicalCoreMonsterHeaders ? weald : withCoreMonsterHeaderRules(weald, false);
   const prepared = withFanaticRules(headers, historicalFanaticRules);
   const result = applyCommandRules(
-    prepared,
+    historicalDarkestMidBossResolution
+      ? { ...prepared, legacyDarkestMidBossResolution: true }
+      : prepared,
     command,
     legacy,
     historicalCollectorPlacement,
     historicalFanaticRules,
     historicalShufflingHorror,
   );
-  if (prepared === state) return result;
-  return result.events.some((event) => event.type === "commandRefused")
-    ? { ...result, state }
-    : result;
+  if (prepared === state && !historicalDarkestMidBossResolution) return result;
+  if (result.events.some((event) => event.type === "commandRefused")) return { ...result, state };
+  if (!historicalDarkestMidBossResolution) return result;
+  const { legacyDarkestMidBossResolution: _legacy, ...resolvedState } = result.state;
+  void _legacy;
+  return { ...result, state: resolvedState };
 }
 
 function applyCommandRules(

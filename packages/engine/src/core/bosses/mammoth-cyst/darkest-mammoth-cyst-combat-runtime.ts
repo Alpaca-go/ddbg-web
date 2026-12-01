@@ -5,6 +5,7 @@ import {
   type BattleState,
 } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
+import { insertSummonInitiative, planSummonCrowding } from "../../../shared/core/summon-crowding";
 import { finishTurn } from "../../../shared/dungeon/encounter";
 import type { SkillStance } from "../../heroes/hero-skill";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
@@ -137,11 +138,16 @@ export function applyMammothCystSummonWhiteCell(state: GameState, actorId: strin
   if (!meta) return rejectBattleCommand(state, `${cardId} 缺少目录占格，不能伪造召唤（R-048）`);
   const occupied = occupiedMonsterStanceIndexes(battle);
   const stance = pickOpenMonsterStance(occupied, meta.stanceSlots);
-  if (!stance)
-    return rejectBattleCommand(
-      state,
-      "Summon White Cell Stalk：无可用怪物姿态占位（darkest-mid-boss-* 占位；R-048）",
-    );
+  const legacy = state.legacyDarkestMidBossResolution;
+  const finishWithoutSummon = () =>
+    finishTurn({ ...state, battle: { ...battle, monsterAction: null } }, actorId, [
+      { type: "dungeonUpdated", message: "Summon White Cell Stalk：无可用入场位置" },
+    ]);
+  if (!stance) {
+    return legacy
+      ? rejectBattleCommand(state, "Summon White Cell Stalk：无可用怪物姿态占位")
+      : finishWithoutSummon();
+  }
   const card = readMonsterCard(state, battle, cardId);
   if (!card || !Number.isInteger(card.life) || card.life < 1)
     return rejectBattleCommand(state, `${cardId} 缺少 Life 或战斗目录条目（R-048）`);
@@ -169,12 +175,20 @@ export function applyMammothCystSummonWhiteCell(state: GameState, actorId: strin
       ? {}
       : { innateProtection: card.innateProtection, protection: card.innateProtection }),
   };
-  const nextBattle = {
-    ...battle,
-    entities: [...battle.entities, entity],
+  const placement =
+    !legacy && battle.monsterStanceAreas
+      ? planSummonCrowding(state, entity.areaId, meta.stanceSlots)
+      : { battle };
+  if ("status" in placement) return finishWithoutSummon();
+  const placed = {
+    ...placement.battle,
+    entities: [...placement.battle.entities, entity],
     choiceCursor: battle.choiceCursor + 1,
     monsterAction: null,
   };
+  const nextBattle = legacy
+    ? placed
+    : insertSummonInitiative(placed, state.seed, WHITE_CELL_STALK.actionsPerRound);
   return finishTurn({ ...state, battle: nextBattle }, actorId, [
     {
       type: "dungeonUpdated",

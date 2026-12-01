@@ -99,6 +99,9 @@ function replay(
   if (legacyFanaticCount !== null) game = withFanaticRules(game, true);
   const horrorRules = start.shufflingHorrorRules;
   const legacyHorrorCount = typeof horrorRules === "object" ? horrorRules.legacyCommandCount : 0;
+  const midBossResolution = start.darkestMidBossResolution;
+  const legacyMidBossCount =
+    typeof midBossResolution === "object" ? midBossResolution.legacyCommandCount : 0;
   let events: readonly GameEvent[] = [];
   for (const [index, command] of commands.entries()) {
     const oldPlan = game.dungeon?.faceTheThreatEmbarkPlan;
@@ -113,6 +116,7 @@ function replay(
       index < legacyCollectorCount,
       index < (legacyFanaticCount ?? 0),
       index < legacyHorrorCount,
+      index < legacyMidBossCount,
     );
     const refused = result.events.find((e) => e.type === "commandRefused");
     if (refused) throw new Error(`存档第${index + 1}条命令无法回放：${refused.message}`);
@@ -271,6 +275,7 @@ export function createQuestSave(
       collectorPlacementRules: start.collectorPlacementRules ?? "nearest-area",
       fanaticRules: start.fanaticRules ?? "printed-immunity-and-speed",
       shufflingHorrorRules: start.shufflingHorrorRules ?? "printed-attacks",
+      darkestMidBossResolution: start.darkestMidBossResolution ?? "summon-placement-and-cleanup",
       ...(game.dungeon?.initialQuestDrawMode
         ? { initialQuestDrawMode: game.dungeon.initialQuestDrawMode }
         : {}),
@@ -296,6 +301,9 @@ export function createQuestSave(
   if (typeof fanaticRules === "object" && fanaticRules.legacyCommandCount > save.commands.length)
     throw new Error("旧 Fanatic 口径的命令范围超出日志");
   const shufflingHorrorRules = save.start.shufflingHorrorRules;
+  const midBossResolution = save.start.darkestMidBossResolution;
+  if (typeof midBossResolution === "object" && midBossResolution.legacyCommandCount > commands.length)
+    throw new Error("旧最暗中途 Boss 结算的命令范围超出日志");
   if (
     typeof shufflingHorrorRules === "object" &&
     shufflingHorrorRules.legacyCommandCount > save.commands.length
@@ -367,6 +375,14 @@ export function loadQuestSave(
   const shufflingHorrorRules = save.start.shufflingHorrorRules ?? {
     legacyCommandCount: commands.length,
   };
+  const darkestMidBossResolution = save.start.darkestMidBossResolution ?? {
+    legacyCommandCount: commands.length,
+  };
+  if (
+    typeof darkestMidBossResolution === "object" &&
+    darkestMidBossResolution.legacyCommandCount > commands.length
+  )
+    throw new Error("旧最暗中途 Boss 结算的命令范围超出日志");
   if (
     typeof shufflingHorrorRules === "object" &&
     shufflingHorrorRules.legacyCommandCount > save.commands.length
@@ -393,6 +409,7 @@ export function loadQuestSave(
     collectorPlacementRules: collectorPlacement,
     fanaticRules,
     shufflingHorrorRules,
+    darkestMidBossResolution,
     ...(legacySave && commands.length ? { legacyCardReviewCommandCount: commands.length } : {}),
     ...(weald && save.rulesVersion !== "core-quest-r275"
       ? { legacyWealdTargetCommandCount: commands.length }

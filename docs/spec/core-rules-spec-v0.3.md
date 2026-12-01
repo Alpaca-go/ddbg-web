@@ -1010,7 +1010,7 @@ draw(card):
 | Fanatic | 4（Fanatic 3 + Pyre 1）| Pyre 放在远程姿态，免疫眩晕、腐蚀、流血、减益及位移（R-279）。Fanatic 行动时，如 Pyre 在场且其区域有空间，按自身 Speed 移向最近的英雄，抵达后在同一行动把该英雄移入 Pyre 区域（R-280）。Pyre Burn the Heretic 对最近同区英雄自动命中（R-136）。I 级 Black Sheep：村庄揭示事件前最低 d10（含并列）英雄获减益 4t（R-226） | R39、R-136、R-226 |
 | Templars（Impaler + Warlord）| 4（各 2）| Impaler 在进攻姿态、Warlord 在远程姿态；Body Slam 命中 → Pit Toss：掷 d10，把英雄放进对应的尖刺坑（落点与尖刺触发见 R-193） | R39、R-193 |
 | Mammoth Cyst | 2 | 场上没有 White Cell Stalk 时，改为召唤它（洗入 2 张先攻卡）；Teleportation：掷 d10 传送英雄（落点与满区截断见 R-195） | R39、R-195 |
-| Shuffling Horror | 2 | 怪物姿态轨没满时用 Echoing Disassembly，对命中的英雄施加 +2 压力。每次使用降光 1，并召唤未在场的 Cultist Priest 和／或 Malignant Growth，均只结算一次。Undulations 至少命中一名英雄时重排全部存活英雄的姿态一次 | R40、R-281、R-282 |
+| Shuffling Horror | 2 | 怪物姿态轨没满时用 Echoing Disassembly，对命中的英雄施加 +2 压力。每次使用降光 1，并依次召唤未在场的 Cultist Priest 和／或 Malignant Growth，均只结算一次。Undulations 至少命中一名英雄时重排全部存活英雄的姿态一次。Shuffling Horror 被击败时移出其余怪物 | R40、R-281、R-282 |
 
 核心盒 Boss／最暗房间几何、部署与选招表已按 R-144–R-187、R-172–R-185、R-196／R-198／R-214 等裁定核准；Hall of Ascension 地牢内公会费用见 §4.5／R-154；逐卡字段见 rulings，本规格书不逐字段抄录。
 

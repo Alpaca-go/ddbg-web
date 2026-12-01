@@ -1,12 +1,9 @@
+import { ANCESTOR_FIRST_FORM, ANCESTOR_REFLECTIONS } from "../../../../../data/src/core/bosses/ancestor";
 import type { ApplyResult } from "../../../shared/core/command";
 import { IMPERFECT_REFLECTION_MONSTER_CARD_ID } from "./ancestor1-reflections-guard";
 import { readFinalFormSequence } from "../final/final-form-sequence";
 
-const ANCESTOR_1_CARD = "monster_medium:p105";
-/** boss_ability:p034 Reflections 卡面明文。 */
-const IMPERFECT_DEATH_ANCESTOR_WOUNDS = 10;
-
-/** boss_ability:p034 Reflections：Imperfect Reflection 死亡时存活 Ancestor 1 承受 10 伤口。 */
+/** Imperfect Reflection 死亡时，仍存活的第一形态 Ancestor 承受伤口。 */
 export function applyAncestor1ImperfectReflectionDeath(
   result: ApplyResult,
   ids: readonly string[],
@@ -31,11 +28,14 @@ export function applyAncestor1ImperfectReflectionDeath(
 
   const ancestor = battle.entities.find(
     (entity) =>
-      entity.side === "monster" && entity.monsterCardId === ANCESTOR_1_CARD && !entity.dead,
+      entity.side === "monster" &&
+      entity.monsterCardId === ANCESTOR_FIRST_FORM.cardId &&
+      !entity.dead,
   );
   if (!ancestor || ancestor.life === undefined) return { result, ids };
 
-  const wounds = ancestor.wounds + IMPERFECT_DEATH_ANCESTOR_WOUNDS;
+  const damage = ANCESTOR_REFLECTIONS.imperfectDeathWounds;
+  const wounds = ancestor.wounds + damage;
   if (!Number.isSafeInteger(wounds)) return { result, ids };
   const updated: typeof ancestor = {
     ...ancestor,
@@ -58,8 +58,7 @@ export function applyAncestor1ImperfectReflectionDeath(
         ...result.events,
         {
           type: "dungeonUpdated" as const,
-          message:
-            "Reflections：Imperfect Reflection 被消灭，Ancestor 1 承受 10 伤口（boss_ability:p034）",
+          message: `Reflections：Imperfect Reflection 被消灭，Ancestor 1 承受 ${damage} 伤口（boss_ability:p034）`,
         },
       ],
     },

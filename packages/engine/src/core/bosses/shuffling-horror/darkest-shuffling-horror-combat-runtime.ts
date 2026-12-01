@@ -21,6 +21,7 @@ import { monsterSkillTarget, readMonsterAttackView } from "../../../shared/core/
 import { selectMonsterTarget, type MonsterTargetHero } from "../../../shared/core/monster-target";
 import { passiveStress } from "../../../shared/core/passive";
 import { createRng } from "../../../shared/core/rng";
+import { insertSummonInitiative, planSummonCrowding } from "../../../shared/core/summon-crowding";
 import { readBossCombatEntry } from "../combat-entry";
 import { resolveEncounterBossScriptId } from "../encounter-rules";
 import { getBossScript } from "../registry";
@@ -156,6 +157,40 @@ export const DARKEST_MID_BOSS_MONSTER_STANCE_AREAS: Readonly<Record<SkillStance,
 
 export function isShufflingHorrorMidBossBattle(state: GameState): boolean {
   return resolveEncounterBossScriptId(state) === DARKEST_SHUFFLING_HORROR_SCRIPT_ID;
+}
+
+export function clearShufflingHorrorCompanions(result: ApplyResult, ids: readonly string[]) {
+  const { state } = result;
+  const battle = state.battle!;
+  if (
+    state.legacyDarkestMidBossResolution ||
+    !isShufflingHorrorMidBossBattle(state) ||
+    !battle.entities.some(
+      (entity) =>
+        entity.side === "monster" &&
+        entity.monsterCardId === SHUFFLING_HORROR.id &&
+        entity.dead &&
+        ids.includes(entity.id),
+    )
+  )
+    return { result, ids };
+  const companions = livingMonsters(battle);
+  if (!companions.length) return { result, ids };
+  return {
+    ids: [...ids, ...companions.map((entity) => entity.id)],
+    result: {
+      ...result,
+      state: {
+        ...state,
+        battle: {
+          ...battle,
+          entities: battle.entities.map((entity) =>
+            companions.includes(entity) ? { ...entity, dead: true } : entity,
+          ),
+        },
+      },
+    },
+  };
 }
 
 function livingHeroes(battle: BattleState): BattleEntity[] {
@@ -379,12 +414,11 @@ function summonEchoingSupports(
 ): ApplyResult {
   const { state } = result;
   let battle = state.battle!;
+  const modernPlacement = skipFullTrack && !state.legacyDarkestMidBossResolution;
   const occupied = occupiedMonsterStanceIndexes(battle);
   const summoned: string[] = [];
   const skipped: string[] = [];
-  const entities = [...battle.entities];
   let choiceSerial = battle.choiceCursor;
-  let rngCursor = battle.rngCursor;
 
   for (const cardId of SHUFFLING_HORROR_ECHOING_SUMMON_CARD_IDS) {
     if (monsterInPlay(battle, cardId)) {
@@ -404,8 +438,6 @@ function summonEchoingSupports(
     const dodge = readMonsterDodge(card);
     if (dodge === undefined)
       return rejectBattleCommand(state, `${cardId} 缺少已核实 Dodge，保留 hold`);
-    const start = STANCE_ORDER.indexOf(stance);
-    for (let slot = start; slot < start + meta.stanceSlots; slot += 1) occupied.add(slot);
     const entity: BattleEntity = {
       id: `shuffling-echoing:${cardId}:${choiceSerial}`,
       side: "monster",
@@ -426,24 +458,20 @@ function summonEchoingSupports(
         ? {}
         : { innateProtection: card.innateProtection, protection: card.innateProtection }),
     };
+    if (modernPlacement && battle.monsterStanceAreas) {
+      const placement = planSummonCrowding({ ...state, battle }, entity.areaId, meta.stanceSlots);
+      if ("status" in placement) continue;
+      battle = placement.battle;
+    }
+    const start = STANCE_ORDER.indexOf(stance);
+    for (let slot = start; slot < start + meta.stanceSlots; slot += 1) occupied.add(slot);
     choiceSerial += 1;
-    entities.push(entity);
     summoned.push(cardId);
-    battle = { ...battle, entities };
+    battle = { ...battle, entities: [...battle.entities, entity] };
+    if (modernPlacement) battle = insertSummonInitiative(battle, state.seed, 1);
   }
 
-  // R-034 #5 / R31：每只被召唤的怪物洗 1 张先攻卡进当前先攻牌堆（本战斗为 side 牌），当轮即可行动。
-  if (summoned.length && battle.encounter) {
-    const deck = [...battle.encounter.deck];
-    const rng = createRng(state.seed);
-    for (let index = 0; index < rngCursor; index += 1) rng.next();
-    for (let count = 0; count < summoned.length; count += 1) {
-      const at = Math.floor(rng.next() * (deck.length + 1));
-      deck.splice(at, 0, "monster" as const);
-      rngCursor += 1;
-    }
-    battle = { ...battle, encounter: { ...battle.encounter, deck }, rngCursor };
-  }
+  if (!modernPlacement) battle = insertSummonInitiative(battle, state.seed, summoned.length);
 
   const parts = [
     summoned.length ? `召唤 ${summoned.join("、")}` : undefined,
@@ -455,9 +483,7 @@ function summonEchoingSupports(
   ].filter(Boolean);
   const nextBattle = {
     ...battle,
-    entities,
     choiceCursor: choiceSerial,
-    rngCursor,
     monsterAction: null,
   };
   return {
