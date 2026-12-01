@@ -2,7 +2,10 @@ import { monsterPoolCatalogValidForLocation } from "../core/monster-pool-validat
 import trinketFile from "../../../../data/normalized/corebox/trinket.json";
 import { basicQuests } from "../../../../data/src/core/quests/basic-quests";
 import { questsForCampaignLevel } from "./campaign-quest-pool";
-import { remainingWealdQuestIdsForCampaignDiscard } from "./hamlet-location-quest-draw";
+import {
+  remainingCoveQuestIdsForCampaignDiscard,
+  remainingWealdQuestIdsForCampaignDiscard,
+} from "./hamlet-location-quest-draw";
 import type { CampaignLevel } from "../../../../data/src/core/quests/basic-quests";
 import { ruinsMonsterPool } from "../../../../data/src/core/monsters/monster-pool";
 import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
@@ -68,6 +71,9 @@ export function advanceCampaignLevel(state: GameState): ApplyResult {
     if (!discarded.includes(quest.id)) discarded.push(quest.id);
   }
   for (const questId of remainingWealdQuestIdsForCampaignDiscard(1, d.contentPacks, discarded)) {
+    if (!discarded.includes(questId)) discarded.push(questId);
+  }
+  for (const questId of remainingCoveQuestIdsForCampaignDiscard(1, d.contentPacks, discarded)) {
     if (!discarded.includes(questId)) discarded.push(questId);
   }
   const current = d.questSummary.questId;

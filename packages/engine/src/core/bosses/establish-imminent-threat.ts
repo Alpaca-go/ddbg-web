@@ -1,7 +1,7 @@
 import { ensureShriekerIBossScriptRegistered } from "../../weald/bosses/shrieker/shrieker-i";
 import { nextExpeditionLocationDecks } from "../../shared/hamlet/hamlet-location-embark";
 import { ensurePounderIBossScriptRegistered } from "../../weald/bosses/pounder/pounder-i";
-import { wealdThreatPool } from "../../weald/bosses/threat-pool";
+import { locationThreatPool } from "../../weald/bosses/threat-pool";
 import { ensureCampaignBossScriptsRegistered } from "../../shared/core/registry";
 import { requireFaceTheThreatEmbarkPlanForSandbox } from "./face-the-threat-embark-runtime";
 import type { CampaignLevel } from "../../../../data/src/core/quests/basic-quests";
@@ -209,7 +209,7 @@ export function establishImminentThreat(
   if (level !== 1) return rejectBattleCommand(state, "战役开局定威胁须为战役 I 级（spec §2.4）");
   let pool: readonly string[];
   try {
-    pool = command.locationBosses ? wealdThreatPool(d, 1) : imminentThreatPoolForCampaign(1, []);
+    pool = command.locationBosses ? locationThreatPool(d, 1) : imminentThreatPoolForCampaign(1, []);
   } catch (error) {
     return rejectBattleCommand(state, error instanceof Error ? error.message : "地点威胁来源无效");
   }
@@ -231,7 +231,7 @@ export function establishImminentThreat(
       : state,
     pool,
     command.locationBosses
-      ? "Weald W3：混洗启用地点的 I 级 Boss 描述卡"
+      ? "地点扩展：混洗已选地点的 I 级 Boss 描述卡"
       : "spec §2.4 洗 4 张 I 级 Ruins Boss 描述卡抽 1 张",
   );
   let next = result.state.dungeon!;
@@ -302,8 +302,12 @@ export function drawImminentThreatAfterActAdvance(
     );
   const defeated = d.defeatedRuinsBossIdentities ?? [];
   if (
-    defeated.length + (d.wealdHigherBosses ? (d.defeatedWealdBossIdentities?.length ?? 0) : 0) !==
-    ((level - 1) as number)
+    defeated.length +
+      (d.wealdHigherBosses
+        ? (d.defeatedWealdBossIdentities?.length ?? 0) +
+          (d.contentPacks?.includes("cove") ? (d.defeatedCoveBossIdentities?.length ?? 0) : 0)
+        : 0) !==
+      ((level - 1) as number)
   )
     return rejectBattleCommand(
       state,
@@ -312,7 +316,7 @@ export function drawImminentThreatAfterActAdvance(
   let pool: readonly string[];
   try {
     pool = d.wealdHigherBosses
-      ? wealdThreatPool(d, level as CampaignLevel)
+      ? locationThreatPool(d, level as CampaignLevel)
       : imminentThreatPoolForCampaign(level as CampaignLevel, defeated);
   } catch (error) {
     return rejectBattleCommand(state, error instanceof Error ? error.message : "地点威胁来源无效");

@@ -1,7 +1,7 @@
 import type { QuestStart } from "../../../../data/src/shared/quest-save";
 import { naturalQuest } from "../../helpers/natural-quest";
 import { expect, it } from "vitest";
-import { wealdThreatPool } from "../../../src/weald/bosses/threat-pool";
+import { locationThreatPool } from "../../../src/weald/bosses/threat-pool";
 import { applyCommand, type Command } from "../../../src/shared/core/command";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";
@@ -25,7 +25,7 @@ function initial(seed: number) {
 }
 
 it("W3：四遗迹＋三 Weald 描述卡，未实现的 Boss 不从概率池删除", () => {
-  const pool = wealdThreatPool({ contentPacks: packs }, 1);
+  const pool = locationThreatPool({ contentPacks: packs }, 1);
   expect(pool).toHaveLength(7);
   expect(new Set(pool).size).toBe(7);
   expect(pool.slice(4)).toEqual([
@@ -34,7 +34,7 @@ it("W3：四遗迹＋三 Weald 描述卡，未实现的 Boss 不从概率池删�
     "boss_ability:weald:p001",
   ]);
   expect(
-    wealdThreatPool(
+    locationThreatPool(
       {
         contentPacks: packs,
         defeatedWealdBossIdentities: ["hag"],
@@ -43,10 +43,20 @@ it("W3：四遗迹＋三 Weald 描述卡，未实现的 Boss 不从概率池删�
       1,
     ),
   ).toEqual(pool.filter((id) => id !== "boss_ability:weald:p013" && id !== "boss_ability:p007"));
-  expect(() => wealdThreatPool({ contentPacks: packs }, 2)).toThrow();
-  expect(() => wealdThreatPool({ contentPacks: ["core", "weald", "cove"] }, 1)).toThrow();
-  expect(() => wealdThreatPool({ contentPacks: ["core"] }, 1)).toThrow();
+  expect(() => locationThreatPool({ contentPacks: packs }, 2)).toThrow();
+  expect(() => locationThreatPool({ contentPacks: ["core"] }, 1)).toThrow();
   expect(savedCommandSchema.parse(command)).toEqual(command);
+});
+
+it("Cove：core+cove 七张；三包十张且含 Cove 三 Boss，不含 Uca", () => {
+  const coveOnly = locationThreatPool({ contentPacks: ["core", "cove"] }, 1);
+  expect(coveOnly).toHaveLength(7);
+  expect(coveOnly.filter((id) => id.includes(":cove:") || id.startsWith("boss_ability:cove"))).toHaveLength(
+    3,
+  );
+  expect(coveOnly.some((id) => id.includes("uca"))).toBe(false);
+  const mixed = locationThreatPool({ contentPacks: ["core", "weald", "cove"] }, 1);
+  expect(mixed).toHaveLength(10);
 });
 
 it.each([17, 23, 7])("固定 seed %s 的完整池抽取可严格存档回放；旧命令不改变", (seed) => {
@@ -57,7 +67,7 @@ it.each([17, 23, 7])("固定 seed %s 的完整池抽取可严格存档回放；�
   expect(result.state.dungeon!.locationBossThreats).toBe(true);
   expect(result.state.dungeon!.cursor - source.dungeon!.cursor).toBe(6);
   const id = result.state.dungeon!.imminentThreatDescriptionCardId!;
-  expect(wealdThreatPool({ contentPacks: packs }, 1)).toContain(id);
+  expect(locationThreatPool({ contentPacks: packs }, 1)).toContain(id);
   if (["boss_ability:weald:p001", "boss_ability:weald:p007"].includes(id)) {
     expect(result.state.dungeon!.activeBossThreatScriptId).toBeUndefined();
     expect(result.state.dungeon!.unregisteredImminentThreatHold).toBeTruthy();

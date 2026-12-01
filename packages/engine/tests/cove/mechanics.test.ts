@@ -255,7 +255,7 @@ describe("Cove 零容量区域", () => {
         coveMechanics: undefined,
         wealdMechanics: true as const,
       },
-    } as GameState;
+    } as unknown as GameState;
     expect(coveZeroCapacityEndTurnRefusal(wealdFlagOnly, "h0")).toBeNull();
     expect(wealdZeroCapacityEndTurnRefusal(wealdFlagOnly, "h0")).toContain("零容量");
 
