@@ -10,6 +10,7 @@ import { readCampaignLevel } from "../hamlet/hamlet-campaign";
 import { applyBattleSkillStatuses } from "../battle/battle-skill-status";
 import { fixedDamageResolution } from "../battle/battle-fixed-damage";
 import { removeAncestorConditions } from "../../core/rooms/battle-ancestor";
+import { readActiveCoveStygianRoom } from "../../cove/rooms/stygian-room-effects";
 import { readActiveWealdStygianRoom } from "../../weald/rooms/stygian-room-effects";
 
 const reviewedRooms = stygianRoomsSchema.parse(rawStygianRooms).cards;
@@ -30,7 +31,7 @@ export function readActiveStygianRoom(d: DungeonState) {
     )
       return card;
   }
-  return readActiveWealdStygianRoom(d);
+  return readActiveWealdStygianRoom(d) ?? readActiveCoveStygianRoom(d);
 }
 
 export function endTurnStygianArea(
