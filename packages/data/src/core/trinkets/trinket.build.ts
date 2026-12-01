@@ -3,6 +3,8 @@ import type { RawFile } from "../../shared/extract/raw";
 import { finishVerification, resolveLines } from "../../shared/icons";
 import type { IconLookup } from "../../shared/icons";
 import { ATTACK_TRINKET_RULES, FORTUNATE_ARMLET_ID } from "./attack-trinket-rules";
+import { attackTrinketPrintProblem, statusCharmPrintProblem } from "./trinket-print-alignment";
+import { STATUS_CHARM_RULES, isStatusCharm } from "./trinket-rules";
 import {
   CORE_TRINKET_IDS,
   matchesBracerFrontStance,
@@ -63,8 +65,19 @@ export function buildTrinkets(
         (reviewedId === FORTUNATE_ARMLET_ID && !matchesFortunateArmletPrint(normalized)))
     )
       throw new Error(reviewedId + " 饰品效果规则与已核卡面不符（R-048）");
+    // 引擎读取的攻击 / 状态参数必须与同一份整面签名一致。
+    const printProblem = Object.hasOwn(ATTACK_TRINKET_RULES, card.id)
+      ? attackTrinketPrintProblem(card.id as keyof typeof ATTACK_TRINKET_RULES)
+      : isStatusCharm(card.id)
+        ? statusCharmPrintProblem(card.id)
+        : null;
+    if (printProblem) throw new Error(printProblem);
     return normalized;
   });
+  for (const id of [...Object.keys(ATTACK_TRINKET_RULES), ...Object.keys(STATUS_CHARM_RULES)]) {
+    if (!cards.some((card) => card.id === id))
+      throw new Error(`${id} 已登记攻击 / 状态规则但缺少饰品卡`);
+  }
   return normalizedTrinketFileSchema.parse({
     schema: "ddbg-normalized-v0",
     dictionary_version: "1.8",
