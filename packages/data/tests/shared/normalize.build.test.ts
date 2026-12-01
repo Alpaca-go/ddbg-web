@@ -11,7 +11,8 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { virtueRole } from "../../src/core/hamlet/virtue-role.build";
+import { virtueById } from "../../src/core/hamlet/virtue-rules";
+import { quirkById } from "../../src/core/hamlet/quirk-rules";
 import { HERO_SKILL_BASE, heroSkillId } from "../../src/core/heroes/hero-registry";
 import { heroSkillFileSchema } from "../../src/shared/extract/parsed";
 import { rawFileSchema } from "../../src/shared/extract/raw";
@@ -232,7 +233,7 @@ describe("规范化核心盒", () => {
     }
   });
 
-  it("怪癖正负来自规则书，美德和折磨按 R-053", () => {
+  it("怪癖正负与美德／折磨角色来自已核准记录", () => {
     expect(built.quirk.cards).toHaveLength(35);
     expect(built.quirk.cards.filter((card) => card.polarity === "positive")).toHaveLength(17);
     expect(built.quirk.cards.filter((card) => card.polarity === "negative")).toHaveLength(18);
@@ -242,7 +243,7 @@ describe("规范化核心盒", () => {
       );
       expect(card.source_back.endsWith("Quirks_BACK.pdf")).toBe(true);
       expect(card.back_has_data).toBe(false);
-      expect(card.polarity_source).toBe("rulebook_r26_r27");
+      expect(quirkById(card.id)).toMatchObject({ name: card.name, polarity: card.polarity });
     }
     expect(built.quirk.cards.find((card) => card.name === "Photo Mania")?.polarity).toBe(
       "positive",
@@ -251,7 +252,7 @@ describe("规范化核心盒", () => {
     const virtues = ["Stalwart", "Courageous", "Focused", "Powerful", "Vigorous"];
     const afflictions = ["Fearful", "Selfish", "Masochistic", "Hopeless", "Irrational"];
     expect(built.virtue_affliction.cards).toHaveLength(10);
-    expect(virtueRole("Not A Card")).toBeNull();
+    expect(virtueById("Not A Card")).toBeNull();
     for (const card of built.virtue_affliction.cards) {
       const expected = virtues.includes(card.name)
         ? "virtue"
@@ -260,7 +261,7 @@ describe("规范化核心盒", () => {
           : null;
       expect(expected).not.toBeNull();
       expect(card.role).toBe(expected);
-      expect(card.role_source).toBe("ruling_r053");
+      expect(virtueById(card.id)).toMatchObject({ name: card.name, role: card.role });
       expect(card.source_front).toBe(
         "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_44x68_virtue_afflictions_FRONT.pdf",
       );

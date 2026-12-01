@@ -1,6 +1,7 @@
 import type { RawFile } from "../../shared/extract/raw";
 import type { IconDictionary } from "../../shared/dictionary/schema";
-import { DISEASE_FRONT, DISEASE_BACK, diseaseRules, diseaseFileSchema } from "./disease";
+import { DISEASE_FRONT, DISEASE_BACK, diseaseFileSchema } from "./disease";
+import { approvedDiseases } from "./disease-rules";
 import { createIconLookup, resolveLines, noteIcon, finishVerification } from "../../shared/icons";
 
 export function buildDiseases(raw: RawFile, dictionary: IconDictionary) {
@@ -15,7 +16,7 @@ export function buildDiseases(raw: RawFile, dictionary: IconDictionary) {
   const cards = raw.cards.map((card) => {
     const front = card.faces.front,
       back = card.faces.back;
-    const entry = diseaseRules[front.page - 1];
+    const entry = approvedDiseases[front.page - 1];
     if (
       !entry ||
       card.source_set !== "base" ||

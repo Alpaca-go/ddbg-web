@@ -1,7 +1,7 @@
 import type { RawFile } from "../../shared/extract/raw";
 import { finishVerification, resolveLines } from "../../shared/icons";
 import type { IconLookup } from "../../shared/icons";
-import { virtueRole } from "./virtue-role.build";
+import { virtueById } from "./virtue-rules";
 import { approvedResolveLookup } from "./approved-resolve-icons.build";
 import type { NormalizedVirtueAfflictionFile } from "../../shared/schema";
 import { normalizedVirtueAfflictionFileSchema } from "../../shared/schema";
@@ -24,7 +24,9 @@ export function buildVirtues(raw: RawFile, lookup: IconLookup): NormalizedVirtue
     const backFile = assertCardBackOnly(card, VIRTUE_FRONT);
     const cardLookup = approvedResolveLookup(card.id, lookup);
     const name = titleOf(card);
-    const role = virtueRole(name);
+    const approved = virtueById(card.id);
+    if (approved && approved.name !== name) throw new Error(`美德 / 折磨卡名漂移：${card.id}`);
+    const role = approved?.role ?? null;
     if (!role) reasons.add("role_not_printed");
     return {
       id: card.id,
@@ -32,7 +34,6 @@ export function buildVirtues(raw: RawFile, lookup: IconLookup): NormalizedVirtue
       copies: card.copies,
       name,
       role,
-      role_source: role ? ("ruling_r053" as const) : ("unverified" as const),
       source_front: VIRTUE_FRONT,
       source_back: backFile,
       back_has_data: false as const,

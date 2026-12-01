@@ -587,9 +587,8 @@ export const normalizedQuirkCardSchema = z.strictObject({
   pages: pageListSchema,
   copies: z.int().positive(),
   name: z.string().min(1),
-  /** 规则书 R26–R27 的正负表。卡面没有印这个词。对不上表就留空并标未验证。 */
+  /** 已核准的正负类别。卡面没有印这个词；对不上名单就留空并标未验证。 */
   polarity: z.enum(["positive", "negative"]).nullable(),
-  polarity_source: z.enum(["rulebook_r26_r27", "unverified"]),
   source_front: z.literal(QUIRK_FRONT),
   source_back: z.string().min(1),
   back_has_data: z.literal(false),
@@ -605,12 +604,11 @@ export const normalizedVirtueAfflictionCardSchema = z
     copies: z.int().positive(),
     name: z.string().min(1),
     /**
-     * R-053 的美德 / 折磨名单。卡面没有印 Virtue / Affliction。
+     * 已核准的美德 / 折磨角色。卡面没有印 Virtue / Affliction。
      * 对不上名单就留空，原因是 role_not_printed。
-     * 不按卡背箭头分组（rank 108、138、327 仍未决），也不因此给其余图标起名。
+     * 不按卡背箭头分组，也不因此给其余图标起名。
      */
     role: z.enum(["virtue", "affliction"]).nullable(),
-    role_source: z.enum(["ruling_r053", "unverified"]),
     source_front: z.literal(VIRTUE_FRONT),
     source_back: z.string().min(1),
     back_has_data: z.literal(false),
@@ -622,13 +620,6 @@ export const normalizedVirtueAfflictionCardSchema = z
   })
   .superRefine((card, ctx) => {
     const listed = card.role !== null;
-    if (listed !== (card.role_source === "ruling_r053")) {
-      ctx.addIssue({
-        code: "custom",
-        message: "role 与 role_source 不一致",
-        path: ["role_source"],
-      });
-    }
     const emptyRole = card.verification.reasons.includes("role_not_printed");
     if (listed === emptyRole) {
       ctx.addIssue({

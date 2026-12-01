@@ -1,7 +1,7 @@
 import type { RawFile } from "../../shared/extract/raw";
 import { finishVerification, resolveLines } from "../../shared/icons";
 import type { IconLookup } from "../../shared/icons";
-import { quirkPolarity } from "../../shared/quirk-polarity";
+import { quirkById } from "./quirk-rules";
 import type { NormalizedQuirkFile } from "../../shared/schema";
 import { normalizedQuirkFileSchema } from "../../shared/schema";
 import {
@@ -22,7 +22,9 @@ export function buildQuirks(raw: RawFile, lookup: IconLookup): NormalizedQuirkFi
     const reasons = new Set<string>();
     const backFile = assertCardBackOnly(card, QUIRK_FRONT);
     const name = titleOf(card);
-    const polarity = quirkPolarity(name);
+    const approved = quirkById(card.id);
+    if (approved && approved.name !== name) throw new Error(`怪癖卡名漂移：${card.id}`);
+    const polarity = approved?.polarity ?? null;
     if (!polarity) reasons.add("quirk_polarity_unlisted");
     const icons = faceIcons(card.faces.front.icons, lookup, reasons);
     const lines = resolveLines(
@@ -36,7 +38,6 @@ export function buildQuirks(raw: RawFile, lookup: IconLookup): NormalizedQuirkFi
       copies: card.copies,
       name,
       polarity,
-      polarity_source: polarity ? ("rulebook_r26_r27" as const) : ("unverified" as const),
       source_front: QUIRK_FRONT,
       source_back: backFile,
       back_has_data: false as const,

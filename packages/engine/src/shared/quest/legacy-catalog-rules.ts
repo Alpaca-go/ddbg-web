@@ -149,6 +149,77 @@ function upgradeCurioStop(old: unknown, current: unknown): unknown {
     : old;
 }
 
+/** 旧目录把核准来源写在卡内；来源为确切旧值且其余字段全等时才去掉。 */
+function upgradeCardSource(
+  old: unknown,
+  current: unknown,
+  field: string,
+  expected: string,
+  equal: (a: unknown, b: unknown) => boolean,
+) {
+  const before = record(old);
+  const after = record(current);
+  if (!before || !after || before[field] !== expected) return old;
+  const previous = { ...before };
+  delete previous[field];
+  return equal(previous, after) ? after : old;
+}
+
+/**
+ * 旧疾病规则带规则书页来源，旧怪癖带正负来源标签。
+ * 只有来源是确切旧形状、其余字段逐项相等时才去掉。
+ */
+function upgradeConditionCards(
+  old: unknown,
+  current: unknown,
+  equal: (a: unknown, b: unknown) => boolean,
+): unknown {
+  const before = record(old);
+  const after = record(current);
+  if (!before || !after) return old;
+  const upgradeRowsWith = (
+    cards: unknown,
+    currentCards: unknown,
+    upgrade: (before: unknown, after: unknown) => unknown,
+  ): unknown =>
+    Array.isArray(cards) && Array.isArray(currentCards) && cards.length === currentCards.length
+      ? cards.map((card, index) => upgrade(card, currentCards[index]))
+      : cards;
+  const upgradeDiseaseCard = (disease: unknown, currentDisease: unknown): unknown => {
+    const beforeDisease = record(disease);
+    const afterDisease = record(currentDisease);
+    if (!beforeDisease || !afterDisease || beforeDisease.id !== afterDisease.id) return disease;
+    const beforeRule = record(beforeDisease.rule);
+    const afterRule = record(afterDisease.rule);
+    const source = record(beforeRule?.source);
+    if (
+      !beforeRule ||
+      !afterRule ||
+      !source ||
+      source.file !== "DD_EN_COREBOX_RULES.pdf" ||
+      (source.page !== 27 && source.page !== 28)
+    )
+      return disease;
+    const { source: _source, ...previousRule } = beforeRule;
+    void _source;
+    if (!equal(previousRule, afterRule)) return disease;
+    return equal({ ...beforeDisease, rule: afterRule }, afterDisease) ? afterDisease : disease;
+  };
+  return {
+    ...before,
+    ...(Array.isArray(before.diseases)
+      ? { diseases: upgradeRowsWith(before.diseases, after.diseases, upgradeDiseaseCard) }
+      : {}),
+    ...(Array.isArray(before.quirks)
+      ? {
+          quirks: upgradeRowsWith(before.quirks, after.quirks, (quirk, currentQuirk) =>
+            upgradeCardSource(quirk, currentQuirk, "polarity_source", "rulebook_r26_r27", equal),
+          ),
+        }
+      : {}),
+  };
+}
+
 export function upgradeLegacyCatalogRules(
   snapshot: unknown,
   replay: unknown,
@@ -273,15 +344,31 @@ export function upgradeLegacyCatalogRules(
       if (key in before) result[key] = upgrade(before[key], after[key]);
     return result;
   };
+  const upgradeConditions = (old: unknown, current: unknown): unknown =>
+    upgradeConditionCards(old, current, equal);
+  const upgradeResolveCards = (old: unknown, current: unknown): unknown =>
+    Array.isArray(old) && Array.isArray(current) && old.length === current.length
+      ? old.map((card, index) =>
+          upgradeCardSource(
+            upgradeCard(card, current[index]),
+            current[index],
+            "role_source",
+            "ruling_r053",
+            equal,
+          ),
+        )
+      : old;
   const catalog = (old: unknown, current: unknown) =>
     upgradeFields(old, current, {
       heroStats: upgradeRows,
       skills: upgradeRows,
       monsters: upgradeRows,
+      conditions: upgradeConditions,
     });
   const upgradeBattle = (old: unknown, current: unknown): unknown =>
     upgradeFields(catalog(old, current), current, {
-      resolveCards: upgradeRows,
+      resolveCards: upgradeResolveCards,
+      conditions: upgradeConditions,
       skillPrefix: (old, current) => upgradeFields(old, current, { original: upgradeBattle }),
       pending: (old, current) =>
         upgradeFields(old, current, {
@@ -293,7 +380,8 @@ export function upgradeLegacyCatalogRules(
       dungeon: (old, current) =>
         upgradeFields(old, current, {
           battleCatalog: catalog,
-          resolveCards: upgradeRows,
+          resolveCards: upgradeResolveCards,
+          conditions: upgradeConditions,
           curio: upgradeCurioStop,
         }),
       battle: upgradeBattle,

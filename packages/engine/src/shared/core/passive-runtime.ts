@@ -1,8 +1,8 @@
 import { resolveSeededHeroHealth } from "../../core/heroes/hero-health";
+import { diseaseRuleById } from "../../../../data/src/core/hamlet/disease-rules";
 import { addStatusStack, statusProjection } from "./status";
 import type { StatusEffect, StatusKind, StatusStack } from "./status";
 import {
-  hasDisease,
   hasQuirk,
   passiveLevel,
   passiveDuration,
@@ -63,15 +63,28 @@ export function applyPassiveStatus<T extends PassiveHero>(
     const bleed = item.effect.kind === "bleed",
       blight = item.effect.kind === "blight";
     if (!bleed && !blight) continue;
-    for (const [name, present, duration, wound] of [
-      ["quirk", hasQuirk(hero, bleed ? "Anemic" : "Thin Blooded"), 3, false],
-      ["disease", hasDisease(hero, bleed ? "Hemophilia" : "Black Plague"), 2, true],
-    ] as const) {
-      const key = `${name}:${item.effect.kind}`;
-      if (!present || triggered.has(key)) continue;
-      triggered.add(key);
-      queue.push({ effect: { kind: item.effect.kind, duration, amount: 1 }, scope: "target" });
-      if (wound) wounds.push(2 * passiveLevel(hero));
+    const quirkKey = `quirk:${item.effect.kind}`;
+    if (hasQuirk(hero, bleed ? "Anemic" : "Thin Blooded") && !triggered.has(quirkKey)) {
+      triggered.add(quirkKey);
+      queue.push({ effect: { kind: item.effect.kind, duration: 3, amount: 1 }, scope: "target" });
+    }
+    const diseaseRule = diseaseRuleById(hero.diseaseId);
+    const diseaseKey = `disease:${item.effect.kind}`;
+    if (
+      diseaseRule &&
+      diseaseRule.trigger === (bleed ? "bleedToApply" : "blightToApply") &&
+      !triggered.has(diseaseKey)
+    ) {
+      triggered.add(diseaseKey);
+      for (const extra of diseaseRule.effects) {
+        if (extra.type === "status")
+          queue.push({
+            effect: { kind: extra.kind, duration: extra.duration, amount: extra.amount },
+            scope: "target",
+          });
+        else if (extra.type === "wounds")
+          wounds.push(extra.perHeroLevel ? extra.amount * passiveLevel(hero) : extra.amount);
+      }
     }
   }
   return {

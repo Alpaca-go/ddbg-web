@@ -1,44 +1,11 @@
-import { diseaseRules } from "../../../../data/src/core/hamlet/disease";
+import { diseaseRuleById } from "../../../../data/src/core/hamlet/disease-rules";
+import type { DiseaseRule } from "../../../../data/src/core/hamlet/disease";
+import { quirkNames } from "../../../../data/src/core/hamlet/quirk-rules";
+import type { QuirkName } from "../../../../data/src/core/hamlet/quirk-rules";
 import type { StatusEffect } from "./status";
 
-/** 官方 R26–28 的具名条目；ID 对应已核对印刷页，不解释未命名卡面图标。 */
-export const QUIRK_NAMES = [
-  "Clotter",
-  "Early Riser",
-  "Fast Healer",
-  "Hard Noggin",
-  "Night Owl",
-  "Evasive",
-  "Photo Mania",
-  "Quick Reflexes",
-  "Resilient",
-  "Stress Faster",
-  "Thick Blooded",
-  "Hard Skinned",
-  "Warrior of Light",
-  "Balanced",
-  "Hoarder",
-  "On Guard",
-  "Skilled Gambler",
-  "Anemic",
-  "Nocturnal",
-  "Clumsy",
-  "Off Guard",
-  "Infirm",
-  "Shocker",
-  "Mercurial",
-  "Night Blindness",
-  "Weak Grip",
-  "Slow Reflexes",
-  "Nervous",
-  "Stress Eater",
-  "Thin Blooded",
-  "Fragile",
-  "Light Sensitive",
-  "Fear of the Unknown",
-  "Bad Gambler",
-  "Soft",
-] as const;
+/** 已核准的 35 张怪癖名称，按印刷页序；索引 + 1 即页号。 */
+export const QUIRK_NAMES: readonly QuirkName[] = quirkNames;
 export type PassiveHolder = {
   readonly deathReason?: "madness";
   readonly diseaseId?: string | null;
@@ -67,18 +34,27 @@ export type PassivePlan = {
   readonly discardFood: boolean;
   readonly heal: number;
 };
-export function hasQuirk(holder: PassiveHolder, name: (typeof QUIRK_NAMES)[number]): boolean {
-  return (
-    holder.quirkIds?.includes(`quirk:p${String(QUIRK_NAMES.indexOf(name) + 1).padStart(3, "0")}`) ??
-    false
-  );
+export function hasQuirk(holder: PassiveHolder, name: QuirkName): boolean {
+  const index = QUIRK_NAMES.indexOf(name);
+  const id = `quirk:p${String(index + 1).padStart(3, "0")}`;
+  return index >= 0 && (holder.quirkIds?.includes(id) ?? false);
 }
-export function hasDisease(holder: PassiveHolder, name: string): boolean {
-  const index = diseaseRules.findIndex((entry) => entry.name === name);
-  return index >= 0 && holder.diseaseId === `disease:p${String(index + 1).padStart(3, "0")}`;
+type DiseaseEffect = DiseaseRule["effects"][number];
+function diseaseEffects(
+  holder: PassiveHolder,
+  trigger: DiseaseRule["trigger"],
+): readonly DiseaseEffect[] {
+  const rule = diseaseRuleById(holder.diseaseId);
+  return rule && rule.trigger === trigger ? rule.effects : [];
 }
 export function passiveLevel(holder: PassiveHolder): number {
   return holder.heroLevel ?? holder.level ?? 0;
+}
+function diseaseWounds(
+  holder: PassiveHolder,
+  effect: Extract<DiseaseEffect, { type: "wounds" }>,
+): number {
+  return effect.perHeroLevel ? effect.amount * passiveLevel(holder) : effect.amount;
 }
 /** R-002：一次压力事件额外压力汇总，不递归；伤口不重新触发 Damage。 */
 export function passiveStress(holder: PassiveHolder, amount: number, light: number) {
@@ -87,15 +63,18 @@ export function passiveStress(holder: PassiveHolder, amount: number, light: numb
       amount: amount - Number(amount < 0 && hasQuirk(holder, "Resilient")),
       wounds: [] as number[],
     };
+  const effects = diseaseEffects(holder, "stressSuffered");
   return {
     amount:
       amount +
       Number(light <= 2) +
       Number(hasQuirk(holder, "Nervous")) +
-      Number(hasDisease(holder, "The Worries")),
+      effects.reduce((sum, effect) => sum + (effect.type === "stress" ? effect.amount : 0), 0),
     wounds: [
       ...(hasQuirk(holder, "Soft") ? [passiveLevel(holder)] : []),
-      ...(hasDisease(holder, "The Worries") ? [2] : []),
+      ...effects.flatMap((effect) =>
+        effect.type === "wounds" ? [diseaseWounds(holder, effect)] : [],
+      ),
     ],
   };
 }
@@ -111,11 +90,20 @@ export function passiveHeal(holder: PassiveHolder, amount: number) {
 export function passiveDamageWounds(holder: PassiveHolder): readonly number[] {
   return [
     ...(hasQuirk(holder, "Fragile") ? [1] : []),
-    ...(hasDisease(holder, "Syphilis") ? [passiveLevel(holder)] : []),
+    ...diseaseEffects(holder, "damageTaken").flatMap((effect) =>
+      effect.type === "wounds" ? [diseaseWounds(holder, effect)] : [],
+    ),
   ];
 }
 export function passiveVirtueThreshold(holder: PassiveHolder): number {
-  return 2 - Number(hasQuirk(holder, "Mercurial")) - Number(hasDisease(holder, "Ennui"));
+  return (
+    2 -
+    Number(hasQuirk(holder, "Mercurial")) +
+    diseaseEffects(holder, "resolveTested").reduce(
+      (sum, effect) => sum + (effect.type === "virtueChance" ? effect.amount : 0),
+      0,
+    )
+  );
 }
 /** R-069 / Q-67：同次暴击压力先合并，修正仅在调用方应用一次。 */
 export function criticalStress(holder: PassiveHolder, damaged: boolean): number {
@@ -134,24 +122,31 @@ export function passivePlan(holder: PassiveHolder, trigger: PassiveTrigger): Pas
     discardFood = false;
   const status = (kind: StatusEffect["kind"], duration: number, amount?: number) =>
     statuses.push({ kind, duration, ...(amount === undefined ? {} : { amount }) });
+  // 疾病规则在同一触发时机按登记的参数结算；damageTaken 的伤口与本次伤害合批，另行处理。
+  const disease = (diseaseTrigger: DiseaseRule["trigger"], onlyStatuses = false) => {
+    for (const effect of diseaseEffects(holder, diseaseTrigger)) {
+      if (effect.type === "status") status(effect.kind, effect.duration, effect.amount);
+      else if (onlyStatuses) continue;
+      else if (effect.type === "stress") stress.push(effect.amount);
+      else if (effect.type === "wounds") wounds.push(diseaseWounds(holder, effect));
+      else if (effect.type === "discardFood") discardFood = true;
+    }
+  };
   if (trigger === "damageTaken") {
     if (hasQuirk(holder, "Clumsy")) status("debuff", 1);
     if (hasQuirk(holder, "Off Guard")) stress.push(1);
-    if (hasDisease(holder, "Spotted Fever")) status("blight", 2, 1);
+    disease("damageTaken", true);
   }
   if (trigger === "criticalDamage") {
     if (hasQuirk(holder, "Shocker")) status("stun", 1);
     if (hasQuirk(holder, "Weak Grip")) stress.push(1);
   }
-  if (trigger === "moveAction" && hasDisease(holder, "Lethargy")) wounds.push(level);
-  if (trigger === "shuffled" && hasDisease(holder, "Vertigo")) stress.push(2);
+  if (trigger === "moveAction") disease("moveAction");
+  if (trigger === "shuffled") disease("shuffled");
   if (trigger === "foodConsumed") {
     if (hasQuirk(holder, "Stress Eater")) stress.push(1);
     if (hasQuirk(holder, "Stress Faster")) stress.push(-1);
-    if (hasDisease(holder, "Bulimic")) {
-      stress.push(1);
-      discardFood = true;
-    }
+    disease("foodConsumed");
   }
   if (trigger === "lightRaised") {
     if (hasQuirk(holder, "Light Sensitive")) wounds.push(2 * level);
@@ -166,8 +161,8 @@ export function passivePlan(holder: PassiveHolder, trigger: PassiveTrigger): Pas
   }
   if (trigger === "curioRolled" && hasQuirk(holder, "Hoarder")) stress.push(-1);
   if (trigger === "beforeCurio" && hasQuirk(holder, "Fear of the Unknown")) stress.push(1);
-  if (trigger === "rubbleResolved" && hasDisease(holder, "Creeping Cough")) status("bleed", 4, 1);
-  if (trigger === "hungerResolved" && hasDisease(holder, "Tapeworm")) status("bleed", 4, 1);
+  if (trigger === "rubbleResolved") disease("rubbleResolved");
+  if (trigger === "hungerResolved") disease("hungerResolved");
   if (trigger === "rolledTen" && hasQuirk(holder, "Bad Gambler")) wounds.push(level);
   if (trigger === "rolledOne" && hasQuirk(holder, "Skilled Gambler")) stress.push(-1);
   return { wounds, stress, statuses, heal, discardFood };

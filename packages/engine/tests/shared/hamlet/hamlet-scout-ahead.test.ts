@@ -5,7 +5,7 @@ import { hamletActionOptions } from "../../../src/shared/hamlet/hamlet-actions";
 import { coreQuestSources } from "../../helpers/core-quest";
 import { naturalAbbeyQuest } from "../../helpers/abbey-quest";
 import { savedCommandSchema } from "../../../../data/src/shared/quest-save";
-import { diseaseRules } from "../../../../data/src/core/hamlet/disease";
+import { approvedDiseases } from "../../../../data/src/core/hamlet/disease-rules";
 import { prepareTestReplacement } from "../../helpers/replacement";
 
 let baseline: ReturnType<typeof naturalAbbeyQuest>;
@@ -191,7 +191,7 @@ it("村庄不套旧低光照；The Worries仍额外压力+1和2伤口", () => {
     },
   };
   expect(ok(game, scout).dungeon!.heroes[0]!.stress).toBe(3);
-  const id = `disease:p${String(diseaseRules.findIndex((d) => d.name === "The Worries") + 1).padStart(3, "0")}`;
+  const id = `disease:p${String(approvedDiseases.findIndex((d) => d.name === "The Worries") + 1).padStart(3, "0")}`;
   const next = ok(actorPatch(game, { diseaseId: id }), scout);
   expect(next.dungeon!.heroes[0]).toMatchObject({
     stress: 4,

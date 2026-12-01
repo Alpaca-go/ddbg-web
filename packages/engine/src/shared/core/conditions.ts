@@ -5,7 +5,7 @@ import type { DiseaseCard } from "../../../../data/src/core/hamlet/disease";
 import { normalizedQuirkCardSchema } from "../../../../data/src/shared/schema";
 import type { NormalizedQuirkCard } from "../../../../data/src/shared/schema";
 import { createRng } from "./rng";
-import { QUIRK_NAMES } from "./passive";
+import { quirkById } from "../../../../data/src/core/hamlet/quirk-rules";
 import type { PassiveHolder } from "./passive";
 
 export type ConditionPool = {
@@ -22,6 +22,11 @@ export type ConditionPool = {
 };
 export type ConditionHero = PassiveHolder & { readonly id: string; readonly dead?: boolean };
 const isArray = (value: unknown): boolean => Array.isArray(value);
+/** 怪癖的正负与名称必须来自已核准目录，不按印刷页序推算。 */
+function approvedQuirkProblem(card: NormalizedQuirkCard): boolean {
+  const approved = quirkById(card.id);
+  return !approved || card.name !== approved.name || card.polarity !== approved.polarity;
+}
 export function createConditionPool(
   diseases: readonly DiseaseCard[],
   quirks: readonly NormalizedQuirkCard[],
@@ -83,9 +88,7 @@ export function conditionPoolProblem(
         c.copies !== 1 ||
         c.pages.length !== 1 ||
         c.id !== `quirk:p${String(c.pages[0]).padStart(3, "0")}` ||
-        c.name !== QUIRK_NAMES[c.pages[0]! - 1] ||
-        c.polarity !== (c.pages[0]! <= 17 ? "positive" : "negative") ||
-        c.polarity_source !== "rulebook_r26_r27",
+        approvedQuirkProblem(c),
     ) ||
     new Set(pool.diseases.map((c) => c.id)).size !== 11 ||
     new Set(pool.quirks.map((c) => c.id)).size !== 35

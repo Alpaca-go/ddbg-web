@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { normalizedIconSchema, segmentSchema, verificationSchema } from "../../shared/schema";
+import { approvedDiseases } from "./disease-rules";
 
 export const DISEASE_FRONT = "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_44x68_Disease_FRONT.pdf";
 export const DISEASE_BACK = "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_44x68_Disease_BACK.pdf";
@@ -33,115 +34,8 @@ export const diseaseRuleSchema = z.strictObject({
     "hungerResolved",
   ]),
   effects: z.array(effectSchema).min(1),
-  source: z.strictObject({
-    file: z.literal("DD_EN_COREBOX_RULES.pdf"),
-    page: z.union([z.literal(27), z.literal(28)]),
-  }),
 });
 export type DiseaseRule = z.infer<typeof diseaseRuleSchema>;
-/** 逐项只来自官方明文 R27–28；不按疾病卡未命名图标推理。 */
-export const diseaseRules: readonly { name: string; rule: DiseaseRule }[] = [
-  {
-    name: "Black Plague",
-    rule: {
-      trigger: "blightToApply",
-      effects: [
-        { type: "status", kind: "blight", amount: 1, duration: 2 },
-        { type: "wounds", amount: 2, perHeroLevel: true },
-      ],
-      source: { file: "DD_EN_COREBOX_RULES.pdf", page: 27 },
-    },
-  },
-  {
-    name: "Bulimic",
-    rule: {
-      trigger: "foodConsumed",
-      effects: [
-        { type: "discardFood", count: 1, ifAny: true },
-        { type: "stress", amount: 1 },
-      ],
-      source: { file: "DD_EN_COREBOX_RULES.pdf", page: 27 },
-    },
-  },
-  {
-    name: "Ennui",
-    rule: {
-      trigger: "resolveTested",
-      effects: [{ type: "virtueChance", amount: -1 }],
-      source: { file: "DD_EN_COREBOX_RULES.pdf", page: 28 },
-    },
-  },
-  {
-    name: "Hemophilia",
-    rule: {
-      trigger: "bleedToApply",
-      effects: [
-        { type: "status", kind: "bleed", amount: 1, duration: 2 },
-        { type: "wounds", amount: 2, perHeroLevel: true },
-      ],
-      source: { file: "DD_EN_COREBOX_RULES.pdf", page: 28 },
-    },
-  },
-  {
-    name: "Lethargy",
-    rule: {
-      trigger: "moveAction",
-      effects: [{ type: "wounds", amount: 1, perHeroLevel: true }],
-      source: { file: "DD_EN_COREBOX_RULES.pdf", page: 28 },
-    },
-  },
-  {
-    name: "Syphilis",
-    rule: {
-      trigger: "damageTaken",
-      effects: [{ type: "wounds", amount: 1, perHeroLevel: true }],
-      source: { file: "DD_EN_COREBOX_RULES.pdf", page: 28 },
-    },
-  },
-  {
-    name: "Vertigo",
-    rule: {
-      trigger: "shuffled",
-      effects: [{ type: "stress", amount: 2 }],
-      source: { file: "DD_EN_COREBOX_RULES.pdf", page: 28 },
-    },
-  },
-  {
-    name: "The Worries",
-    rule: {
-      trigger: "stressSuffered",
-      effects: [
-        { type: "stress", amount: 1 },
-        { type: "wounds", amount: 2, perHeroLevel: false },
-      ],
-      source: { file: "DD_EN_COREBOX_RULES.pdf", page: 28 },
-    },
-  },
-  {
-    name: "Creeping Cough",
-    rule: {
-      trigger: "rubbleResolved",
-      effects: [{ type: "status", kind: "bleed", amount: 1, duration: 4 }],
-      source: { file: "DD_EN_COREBOX_RULES.pdf", page: 28 },
-    },
-  },
-  {
-    name: "Tapeworm",
-    rule: {
-      trigger: "hungerResolved",
-      effects: [{ type: "status", kind: "bleed", amount: 1, duration: 4 }],
-      source: { file: "DD_EN_COREBOX_RULES.pdf", page: 28 },
-    },
-  },
-  {
-    name: "Spotted Fever",
-    rule: {
-      trigger: "damageTaken",
-      effects: [{ type: "status", kind: "blight", amount: 1, duration: 2 }],
-      source: { file: "DD_EN_COREBOX_RULES.pdf", page: 28 },
-    },
-  },
-];
 export const diseaseCardSchema = z
   .strictObject({
     id: z.string().regex(/^disease:p\d{3}$/),
@@ -172,7 +66,7 @@ export const diseaseCardSchema = z
         code: "custom",
         message: "疾病未知图标须保留未验证原因，官方明文不升级卡面图标",
       });
-    const expected = diseaseRules[card.source.page - 1];
+    const expected = approvedDiseases[card.source.page - 1];
     if (
       card.id !== `disease:p${String(card.source.page).padStart(3, "0")}` ||
       !expected ||

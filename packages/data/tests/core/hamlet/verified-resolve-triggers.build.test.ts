@@ -4,7 +4,7 @@ import { attachVerifiedResolveTriggers } from "../../../src/core/hamlet/verified
 import { verifiedResolveTriggerSchema } from "../../../src/shared/schema";
 
 const cards = loadNormalizedCorebox().virtue_affliction.cards;
-describe("完整页核实的十张意志卡触发（R28 / R-048 / R-053 / R-056）", () => {
+describe("完整页核实的十张意志卡触发", () => {
   it("五美德五苦难附注，不用卡背箭头判角色", () => {
     const verified = cards.filter((card) => card.rules?.turnStart !== undefined);
     expect(verified).toHaveLength(10);

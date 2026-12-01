@@ -11,7 +11,7 @@ const read = (file: string) =>
 const raw = rawFileSchema.parse(read("extract/corebox/raw/disease.json"));
 const dictionary = iconDictionarySchema.parse(read("dictionary/icon-dictionary-v1.8.json"));
 const built = buildDiseases(raw, dictionary);
-it("完整 11 张疾病目录匹配官方 R27–28，独立锁定触发与印刷数值", () => {
+it("完整 11 张疾病目录锁定触发、效果参数与印刷页", () => {
   expect(built.cards.map((c) => [c.name, c.rule.trigger, c.rule.effects])).toEqual([
     [
       "Black Plague",
@@ -57,9 +57,9 @@ it("完整 11 张疾病目录匹配官方 R27–28，独立锁定触发与印刷
     ["Tapeworm", "hungerResolved", [{ type: "status", kind: "bleed", amount: 1, duration: 4 }]],
     ["Spotted Fever", "damageTaken", [{ type: "status", kind: "blight", amount: 1, duration: 2 }]],
   ]);
-  expect(built.cards.map((c) => c.rule.source.page)).toEqual([
-    27, 27, 28, 28, 28, 28, 28, 28, 28, 28, 28,
-  ]);
+  expect(built.cards.map((c) => Object.keys(c.rule))).toEqual(
+    Array.from({ length: 11 }, () => ["trigger", "effects"]),
+  );
 });
 it("不命名未知卡面图标、不清验证原因；可再生 JSON 与管线一致", () => {
   const before = structuredClone({ raw, dictionary });
@@ -77,7 +77,7 @@ it("不命名未知卡面图标、不清验证原因；可再生 JSON 与管线�
   expect(read("normalized/corebox/disease.json")).toEqual(built);
   expect({ raw, dictionary }).toEqual(before);
 });
-it("缺牌、重复牌、假身份 / 数值 / 规则页码及原始来源漂移都拒绝", () => {
+it("缺牌、重复牌、假身份 / 数值 / 旧来源字段及原始来源漂移都拒绝", () => {
   for (const bad of [
     {
       ...built,
@@ -98,10 +98,13 @@ it("缺牌、重复牌、假身份 / 数值 / 规则页码及原始来源漂移�
           : c,
       ),
     },
+    // 规则书页来源已移出发布数据；旧字段不再被接受。
     {
       ...built,
       cards: built.cards.map((c, i) =>
-        i === 0 ? { ...c, rule: { ...c.rule, source: { ...c.rule.source, page: 28 } } } : c,
+        i === 0
+          ? { ...c, rule: { ...c.rule, source: { file: "DD_EN_COREBOX_RULES.pdf", page: 27 } } }
+          : c,
       ),
     },
   ])

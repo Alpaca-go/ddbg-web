@@ -201,11 +201,7 @@
       "amount": 2,
       "perHeroLevel": true
      }
-    ],
-    "source": {
-     "file": "DD_EN_COREBOX_RULES.pdf",
-     "page": 27
-    }
+    ]
    }
   },
   {
@@ -328,11 +324,7 @@
       "type": "stress",
       "amount": 1
      }
-    ],
-    "source": {
-     "file": "DD_EN_COREBOX_RULES.pdf",
-     "page": 27
-    }
+    ]
    }
   },
   {
@@ -376,11 +368,7 @@
       "type": "virtueChance",
       "amount": -1
      }
-    ],
-    "source": {
-     "file": "DD_EN_COREBOX_RULES.pdf",
-     "page": 28
-    }
+    ]
    }
   },
   {
@@ -584,11 +572,7 @@
       "amount": 2,
       "perHeroLevel": true
      }
-    ],
-    "source": {
-     "file": "DD_EN_COREBOX_RULES.pdf",
-     "page": 28
-    }
+    ]
    }
   },
   {
@@ -682,11 +666,7 @@
       "amount": 1,
       "perHeroLevel": true
      }
-    ],
-    "source": {
-     "file": "DD_EN_COREBOX_RULES.pdf",
-     "page": 28
-    }
+    ]
    }
   },
   {
@@ -785,11 +765,7 @@
       "amount": 1,
       "perHeroLevel": true
      }
-    ],
-    "source": {
-     "file": "DD_EN_COREBOX_RULES.pdf",
-     "page": 28
-    }
+    ]
    }
   },
   {
@@ -1006,11 +982,7 @@
       "type": "stress",
       "amount": 2
      }
-    ],
-    "source": {
-     "file": "DD_EN_COREBOX_RULES.pdf",
-     "page": 28
-    }
+    ]
    }
   },
   {
@@ -1263,11 +1235,7 @@
       "amount": 2,
       "perHeroLevel": false
      }
-    ],
-    "source": {
-     "file": "DD_EN_COREBOX_RULES.pdf",
-     "page": 28
-    }
+    ]
    }
   },
   {
@@ -1366,11 +1334,7 @@
       "amount": 1,
       "duration": 4
      }
-    ],
-    "source": {
-     "file": "DD_EN_COREBOX_RULES.pdf",
-     "page": 28
-    }
+    ]
    }
   },
   {
@@ -1469,11 +1433,7 @@
       "amount": 1,
       "duration": 4
      }
-    ],
-    "source": {
-     "file": "DD_EN_COREBOX_RULES.pdf",
-     "page": 28
-    }
+    ]
    }
   },
   {
@@ -1576,11 +1536,7 @@
       "amount": 1,
       "duration": 2
      }
-    ],
-    "source": {
-     "file": "DD_EN_COREBOX_RULES.pdf",
-     "page": 28
-    }
+    ]
    }
   }
  ]
