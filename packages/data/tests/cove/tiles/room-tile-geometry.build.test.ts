@@ -35,10 +35,10 @@ describe("Cove 十二张板块几何（v3 审阅稿，R-048 停点）", () => {
     }
   });
 
-  it("geometryVerified 仅 11 号为 true；其余准入仍停点", () => {
+  it("geometryVerified：01–06、08–12 已签，07 待示意图；准入仍停点", () => {
     for (const tile of built.tiles) {
-      if (tile.number === 11) expect(tile.geometryVerified).toBe(true);
-      else expect(tile.geometryVerified).toBe(false);
+      if (tile.number === 7) expect(tile.geometryVerified).toBe(false);
+      else expect(tile.geometryVerified).toBe(true);
       expect(tile.geometryComplete).toBe(false);
       expect(tile.usable).toBe(false);
       expect(tile.runtimeReady).toBe(false);

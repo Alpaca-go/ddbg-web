@@ -102,10 +102,10 @@ export const coveRoomTileGeometrySchema = z
     }
     for (const special of tile.printedSpecialAreas)
       if (!ids.has(special.areaId)) ctx.addIssue({ code: "custom", message: "特殊区引用未知区域" });
-    if (tile.geometryVerified && tile.number !== 11)
+    if (tile.geometryVerified && (tile.usable || tile.runtimeReady || tile.geometryComplete))
       ctx.addIssue({
         code: "custom",
-        message: "仅 11 号板块可 geometryVerified=true（Kyries t66u）",
+        message: "geometryVerified 不得伴随 usable/runtimeReady/geometryComplete 翻开",
       });
   });
 
@@ -130,9 +130,12 @@ export const coveRoomTileGeometryFileSchema = z
           message: `${tile.id} usable/runtimeReady/geometryComplete 必须保持停点`,
         });
     }
-    const verified = file.tiles.filter((tile) => tile.geometryVerified);
-    if (verified.length !== 1 || verified[0]!.number !== 11)
-      ctx.addIssue({ code: "custom", message: "geometryVerified=true 仅允许 room_tile:cove:11" });
+    const tile07 = file.tiles.find((tile) => tile.number === 7);
+    if (tile07?.geometryVerified)
+      ctx.addIssue({
+        code: "custom",
+        message: "room_tile:cove:07 须保持 geometryVerified=false，直至 letter-map 与 v3 对齐",
+      });
   });
 
 export type CoveRoomTileGeometry = z.infer<typeof coveRoomTileGeometrySchema>;
