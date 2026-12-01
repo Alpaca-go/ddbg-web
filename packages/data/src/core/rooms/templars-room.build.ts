@@ -1,3 +1,4 @@
+import { TEMPLARS_SPIKE_AREAS, TEMPLARS_SPIKES } from "./templars-spikes";
 import { printIcon, printLine, printSourceIcon } from "../../shared/print-icons";
 import type { RawFile } from "../../shared/extract/raw";
 import { ROOM_FRONT } from "./room";
@@ -9,15 +10,17 @@ export function assertTemplarsRoomTileLabels(raw: RawFile): void {
     face.icons.filter(
       (i) =>
         i.iconId === printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p013:front:14"),
-    ).length !== 5 ||
-    ["1-2", "3-4", "5-6", "7-8", "9-10"].some((label) => !face.spans.some((s) => s.t === label))
+    ).length !== TEMPLARS_SPIKE_AREAS.length ||
+    TEMPLARS_SPIKE_AREAS.some(({ min, max }) => !face.spans.some((s) => s.t === `${min}-${max}`))
   )
-    throw new Error("R-162：五个尖刺星标或印刷编号漂移");
+    throw new Error("Templars Room 五个尖刺星标或印刷编号漂移");
 }
 
 export const templarsRoomEffectLines = [
   printLine("{print:area_marker@223} Spikes: Heroes {print:shuffle@548} or ending their"),
-  printLine("move here take {print:damage@434} 5 and Bleed 3 {print:bleed@48} 3t."),
+  printLine(
+    `move here take {print:damage@434} ${TEMPLARS_SPIKES.damage} and Bleed ${TEMPLARS_SPIKES.bleed.amount} {print:bleed@48} ${TEMPLARS_SPIKES.bleed.duration}t.`,
+  ),
 ] as const;
 
 export function assertTemplarsRoomEffectSource(rooms: RawFile): void {
@@ -38,5 +41,5 @@ export function assertTemplarsRoomEffectSource(rooms: RawFile): void {
       printIcon("bleed", 48),
     ].some((id) => !card.faces.front.icons.some((i) => i.iconId === id))
   )
-    throw new Error("Templars Room Room p22来源或效果行漂移（R-162）");
+    throw new Error("Templars Room p22 来源或效果行漂移");
 }

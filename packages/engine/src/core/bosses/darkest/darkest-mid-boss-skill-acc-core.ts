@@ -7,7 +7,7 @@ import {
 import { playMonsterSkill } from "../../../shared/battle/battle-monster";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { selectMonsterTarget, type MonsterTargetHero } from "../../../shared/core/monster-target";
-import { readMonsterAttackView } from "../../../shared/core/monster-skill";
+import { monsterSkillTarget, readMonsterAttackView } from "../../../shared/core/monster-skill";
 import { resolveEncounterBossScriptId } from "../encounter-rules";
 import type { BossScriptId } from "../types";
 
@@ -78,7 +78,7 @@ function selectPrintedHeroTarget(
   const picked = selectMonsterTarget(
     {
       verification: card.verification,
-      skills: card.skills.map((skill) => ({ slot: skill.slot, target: skill.target ?? null })),
+      skills: card.skills.map((skill) => ({ slot: skill.slot, target: monsterSkillTarget(skill) })),
     },
     skillSlot,
     heroes,

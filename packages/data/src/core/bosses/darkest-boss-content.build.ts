@@ -1,3 +1,4 @@
+import { TEMPLARS, TEMPLAR_ACTIONS_PER_ROUND } from "./templars";
 import type { RawFile } from "../../shared/extract/raw";
 import { darkestBossContentSchema } from "./darkest-boss-content";
 import type { AbsoluteNothingnessSupport } from "./absolute-nothingness-support";
@@ -57,10 +58,9 @@ export function buildDarkestBossContent(
     {
       questId: "quest:p017",
       roomCardId: "room:darkest:09",
-      actors: [
-        actor("monster_large:p015", 28, "Templar Impaler", "aggressive", 2, 2),
-        actor("monster_large:p014", 26, "Templar Warlord", "ranged", 2, 2),
-      ],
+      actors: [TEMPLARS.impaler, TEMPLARS.warlord].map(({ id, abilityPage, name, stance }) =>
+        actor(id, abilityPage, name, stance, TEMPLAR_ACTIONS_PER_ROUND, TEMPLAR_ACTIONS_PER_ROUND),
+      ),
       supportCardIds: [],
       supportAbilityCardIds: [],
       skipFinalForm: "ancestor1",

@@ -110,7 +110,7 @@ describe("Templars Acc 最小结算", () => {
     ).toBe(true);
   });
 
-  it("Impaler Body Slam · Closest 1 · 命中 stun 2t（Pit Toss 印刷 hold）", () => {
+  it("Impaler Body Slam · Closest 1 · 命中施加 2t Stun", () => {
     const base = fighting();
     const hero = base.battle!.entities.find((entity) => entity.side === "hero")!;
     const impaler = monsterByCard(base, TEMPLAR_IMPALER_MONSTER_CARD_ID);

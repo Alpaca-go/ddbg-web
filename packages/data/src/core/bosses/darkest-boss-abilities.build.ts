@@ -1,10 +1,11 @@
+import { TEMPLARS, TEMPLAR_ACTIONS_PER_ROUND } from "./templars";
 import { readBossAbilityFront } from "./boss-ability-source.build";
 import type { RawFile } from "../../shared/extract/raw";
 import { darkestBossAbilitiesSchema } from "./darkest-boss-abilities";
 
 const darkestBossAbilityManifest = [
-  [26, "Templar Warlord", 2],
-  [28, "Templar Impaler", 2],
+  [TEMPLARS.warlord.abilityPage, TEMPLARS.warlord.name, TEMPLAR_ACTIONS_PER_ROUND],
+  [TEMPLARS.impaler.abilityPage, TEMPLARS.impaler.name, TEMPLAR_ACTIONS_PER_ROUND],
   [30, "Mammoth Cyst", 2],
   [31, "White Cell Stalk", 2],
   [33, "Shuffling Horror", 2],

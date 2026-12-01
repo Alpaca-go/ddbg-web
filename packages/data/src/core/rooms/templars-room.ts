@@ -1,4 +1,6 @@
-import { printIcon, printLine, printSourceIcon } from "../../shared/print-icons";
+import { TEMPLARS_SPIKE_AREAS } from "./templars-spikes";
+import { templarsRoomEffectLines } from "./templars-room.build";
+import { printIcon, printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import { iconIdSchema } from "../../shared/extract/common";
 import { ROOM_FRONT } from "./room";
@@ -32,7 +34,7 @@ const tileShape = z.strictObject({
   }),
   specialRegions: z.array(
     z.strictObject({
-      areaId: z.enum(["B", "E", "H", "K", "N"]),
+      areaId: z.enum(TEMPLARS_SPIKE_AREAS.map(({ areaId }) => areaId)),
       iconId: z.literal(
         printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p013:front:14"),
       ),
@@ -103,63 +105,15 @@ export const approvedTemplarsRoom = tileShape.parse({
     page: 22,
     ruling: "R-162",
   },
-  specialRegions: [
-    {
-      areaId: "B",
-      iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p013:front:14"),
-      effect: "spikes",
-      status: "confirmed",
-      printedText: printLine(
-        "{print:area_marker@223} Spikes: Heroes {print:shuffle@548} or ending their move here take {print:damage@434} 5 and Bleed 3 {print:bleed@48} 3t.",
-      ),
-      printedRange: "1-2",
-      runtimeReady: true,
-    },
-    {
-      areaId: "E",
-      iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p013:front:14"),
-      effect: "spikes",
-      status: "confirmed",
-      printedText: printLine(
-        "{print:area_marker@223} Spikes: Heroes {print:shuffle@548} or ending their move here take {print:damage@434} 5 and Bleed 3 {print:bleed@48} 3t.",
-      ),
-      printedRange: "3-4",
-      runtimeReady: true,
-    },
-    {
-      areaId: "H",
-      iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p013:front:14"),
-      effect: "spikes",
-      status: "confirmed",
-      printedText: printLine(
-        "{print:area_marker@223} Spikes: Heroes {print:shuffle@548} or ending their move here take {print:damage@434} 5 and Bleed 3 {print:bleed@48} 3t.",
-      ),
-      printedRange: "5-6",
-      runtimeReady: true,
-    },
-    {
-      areaId: "K",
-      iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p013:front:14"),
-      effect: "spikes",
-      status: "confirmed",
-      printedText: printLine(
-        "{print:area_marker@223} Spikes: Heroes {print:shuffle@548} or ending their move here take {print:damage@434} 5 and Bleed 3 {print:bleed@48} 3t.",
-      ),
-      printedRange: "7-8",
-      runtimeReady: true,
-    },
-    {
-      areaId: "N",
-      iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p013:front:14"),
-      effect: "spikes",
-      status: "confirmed",
-      printedText: printLine(
-        "{print:area_marker@223} Spikes: Heroes {print:shuffle@548} or ending their move here take {print:damage@434} 5 and Bleed 3 {print:bleed@48} 3t.",
-      ),
-      printedRange: "9-10",
-      runtimeReady: true,
-    },
-  ],
+  specialRegions: TEMPLARS_SPIKE_AREAS.map(({ areaId, min, max }) => ({
+    areaId,
+    iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p013:front:14"),
+    effect: "spikes",
+    status: "confirmed",
+    printedText: templarsRoomEffectLines.join(" "),
+    printedRange: `${min}-${max}`,
+    runtimeReady: true,
+  })),
   deployment: {
     printReview: "verified",
     heroes: {

@@ -23348,6 +23348,7 @@
     "shuffleResist": true,
     "shuffleImmune": false
    },
+   "dodge": 3,
    "speed": 2,
    "resistances": [
     {
@@ -23563,7 +23564,18 @@
         "text": " 10"
        }
       ]
-     ]
+     ],
+     "rules": {
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 2,
+       "targets": 2,
+       "crit": 1,
+       "criticalDamage": 15,
+       "acc": 11,
+       "damage": 10
+      }
+     }
     },
     {
      "slot": 2,
@@ -23849,6 +23861,15 @@
          "duration": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Furthest",
+       "range": 2,
+       "targets": 1,
+       "crit": 2,
+       "criticalDamage": 14,
+       "acc": 11,
+       "damage": 9
       }
      }
     },
@@ -24092,6 +24113,15 @@
          "amount": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 1,
+       "targets": 1,
+       "crit": 0,
+       "criticalDamage": 30,
+       "acc": 11,
+       "damage": 20
       }
      }
     }
@@ -25241,6 +25271,7 @@
     "shuffleResist": true,
     "shuffleImmune": false
    },
+   "dodge": 3,
    "speed": 2,
    "resistances": [
     {
@@ -25456,7 +25487,18 @@
         "text": " 10"
        }
       ]
-     ]
+     ],
+     "rules": {
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 2,
+       "targets": 2,
+       "crit": 1,
+       "criticalDamage": 15,
+       "acc": 11,
+       "damage": 10
+      }
+     }
     },
     {
      "slot": 2,
@@ -25699,6 +25741,16 @@
          "duration": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 1,
+       "targets": 1,
+       "crit": 2,
+       "criticalDamage": 9,
+       "acc": 11,
+       "damage": 6,
+       "pitTossOnHit": true
       }
      }
     },
@@ -25942,6 +25994,15 @@
          "amount": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 1,
+       "targets": 1,
+       "crit": 0,
+       "criticalDamage": 30,
+       "acc": 11,
+       "damage": 20
       }
      }
     }

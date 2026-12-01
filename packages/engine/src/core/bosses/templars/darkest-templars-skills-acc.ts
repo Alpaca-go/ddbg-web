@@ -1,14 +1,20 @@
+import {
+  TEMPLARS,
+  TEMPLAR_TORMENT_SLOT,
+  TEMPLAR_MIDDLE_ATTACK_SLOT,
+  TEMPLAR_REVELATION_SLOT,
+} from "../../../../../data/src/core/bosses/templars";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { DARKEST_TEMPLARS_SCRIPT_ID } from "../darkest/darkest-mid-boss-scripts";
 import { runDarkestMidBossSkillAcc } from "../darkest/darkest-mid-boss-skill-acc-core";
 
-export const TEMPLAR_IMPALER_MONSTER_CARD_ID = "monster_large:p015" as const;
-export const TEMPLAR_WARLORD_MONSTER_CARD_ID = "monster_large:p014" as const;
+export const TEMPLAR_IMPALER_MONSTER_CARD_ID = TEMPLARS.impaler.id;
+export const TEMPLAR_WARLORD_MONSTER_CARD_ID = TEMPLARS.warlord.id;
 
-export const TEMPLAR_TORMENT_SKILL_SLOT = 1;
-export const TEMPLAR_BODY_SLAM_SKILL_SLOT = 2;
-export const TEMPLAR_STINGER_SHOT_SKILL_SLOT = 2;
-export const TEMPLAR_REVELATION_SKILL_SLOT = 3;
+export const TEMPLAR_TORMENT_SKILL_SLOT = TEMPLAR_TORMENT_SLOT;
+export const TEMPLAR_BODY_SLAM_SKILL_SLOT = TEMPLAR_MIDDLE_ATTACK_SLOT;
+export const TEMPLAR_STINGER_SHOT_SKILL_SLOT = TEMPLAR_MIDDLE_ATTACK_SLOT;
+export const TEMPLAR_REVELATION_SKILL_SLOT = TEMPLAR_REVELATION_SLOT;
 
 const IMPALER_CTX = {
   scriptId: DARKEST_TEMPLARS_SCRIPT_ID,

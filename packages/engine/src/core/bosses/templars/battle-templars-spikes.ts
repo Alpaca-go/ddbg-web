@@ -1,3 +1,4 @@
+import { TEMPLARS_SPIKES } from "../../../../../data/src/core/rooms/templars-spikes";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
 import type { BattleEntity } from "../../../shared/battle/battle";
 import type { ApplyResult, GameEvent, GameState } from "../../../shared/core/command";
@@ -68,11 +69,16 @@ export function applyTemplarsSpikes(
   const battle = state.battle!;
   const entity = battle.entities.find((e) => e.id === entityId)!;
   if (!Number.isSafeInteger(entity.life) || entity.life! <= 0)
-    return rejectBattleCommand(state, "Templars 尖刺伤害需要已核实 Life（R-048）");
+    return rejectBattleCommand(state, "Templars 尖刺伤害需要已核实 Life");
   const key = `${entityId}:${context.reason}:${context.dedupeKey}`;
   if (battle.templarsSpikesResolvedThisTurn?.has(key)) return null;
   const resolution = templarsSpikesResolution(entity);
-  const damage = resolveAttackDamage(entity, 5, false, entity.protection === true).damageDealt;
+  const damage = resolveAttackDamage(
+    entity,
+    TEMPLARS_SPIKES.damage,
+    false,
+    entity.protection === true,
+  ).damageDealt;
   const health = applySkillHealth(
     battle,
     battle.entities,
@@ -115,7 +121,7 @@ export function applyTemplarsSpikes(
         type: "passiveTriggered",
         entityId,
         trigger: "templarsSpikes",
-        message: `Templars Spikes（${context.reason}）：5 伤，存活后 Bleed 3·3t（R-193）`,
+        message: `Templars Spikes（${context.reason}）：${TEMPLARS_SPIKES.damage} 伤，存活后 Bleed ${TEMPLARS_SPIKES.bleed.amount}·${TEMPLARS_SPIKES.bleed.duration}t`,
       },
       ...health.events,
     ],
@@ -127,7 +133,7 @@ export function applyTemplarsSpikes(
     pressure.state.battle!,
     pressure.state.battle!.entities,
     "",
-    [{ ...resolution, targetStatusEffects: [{ kind: "bleed", amount: 3, duration: 3 }] }],
+    [{ ...resolution, targetStatusEffects: [TEMPLARS_SPIKES.bleed] }],
     state.seed,
     pressure.state.battle!.rngCursor,
   );

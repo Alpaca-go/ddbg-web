@@ -34,10 +34,7 @@ import type {
 import { nextBattleRoll, newlyDefeatedIds, recordMonsterSkill } from "../dungeon/encounter";
 import { monsterCombatThreatDamageBonus } from "../../core/bosses/threat-passive-runtime";
 import { chainSirenIHighTidePelagicAfterMonsterSkill } from "../../cove/bosses/siren/siren-i-combat-runtime";
-import {
-  TEMPLAR_BODY_SLAM_SKILL_SLOT,
-  TEMPLAR_IMPALER_MONSTER_CARD_ID,
-} from "../../core/bosses/templars/darkest-templars-skills-acc";
+import { templarAttackTriggersPitToss } from "../../core/bosses/templars/templars-pit-toss";
 import { templarsProductionCombatActive } from "../../core/bosses/templars/templars-i-deploy";
 import {
   needsMonsterSkillShuffleChoice,
@@ -437,8 +434,7 @@ export function playMonsterSkill(
   const deferTemplarsPitToss =
     templarsProductionCombatActive(state) &&
     intents.length > 0 &&
-    actor.monsterCardId === TEMPLAR_IMPALER_MONSTER_CARD_ID &&
-    command.skillSlot === TEMPLAR_BODY_SLAM_SKILL_SLOT &&
+    templarAttackTriggersPitToss(card, command.skillSlot) &&
     result.resolution.outcome !== "miss";
   const applied: ApplyResult = {
     state: {

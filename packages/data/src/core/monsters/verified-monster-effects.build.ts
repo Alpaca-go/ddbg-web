@@ -96,49 +96,6 @@ const entries: readonly {
     signature: "{target_effects}{stress}+2,Teleport",
     effects: [{ type: "stress", scope: "target", amount: 2 }],
   },
-  // A-01：`monster_large:p014` slot 2 Stinger Shot · FRONT p014（R-001 / R-048）。
-  {
-    id: "monster_large:p014",
-    name: "Templar Warlord",
-    level: 3,
-    pages: [14],
-    slot: 2,
-    signature: "{target_effects}3{blight}3t,{debuff}2t",
-    effects: [
-      { type: "status", scope: "target", kind: "blight", amount: 3, duration: 3 },
-      { type: "status", scope: "target", kind: "debuff", duration: 2 },
-    ],
-  },
-  // A-01：`monster_large:p014` slot 3 Revelation · FRONT p014（R-001 / R-048）。
-  {
-    id: "monster_large:p014",
-    name: "Templar Warlord",
-    level: 3,
-    pages: [14],
-    slot: 3,
-    signature: "{target_effects}{stress}+2",
-    effects: [{ type: "stress", scope: "target", amount: 2 }],
-  },
-  // A-01：`monster_large:p015` slot 2 Body Slam · FRONT p015（R-001 / R-048；Pit Toss 签名见 R-193）。
-  {
-    id: "monster_large:p015",
-    name: "Templar Impaler",
-    level: 3,
-    pages: [15],
-    slot: 2,
-    signature: "{target_effects}{stun}2t,PitToss",
-    effects: [{ type: "status", scope: "target", kind: "stun", duration: 2 }],
-  },
-  // A-01：`monster_large:p015` slot 3 Revelation · FRONT p015（R-001 / R-048）。
-  {
-    id: "monster_large:p015",
-    name: "Templar Impaler",
-    level: 3,
-    pages: [15],
-    slot: 3,
-    signature: "{target_effects}{stress}+2",
-    effects: [{ type: "stress", scope: "target", amount: 2 }],
-  },
   // A-01：`monster_large:p016` slot 1 Bulging Gaze · FRONT p016（R-001 / R-048）。
   {
     id: "monster_large:p016",

@@ -1,3 +1,4 @@
+import { TEMPLAR_ATTACKS } from "../bosses/templars";
 import { FANATIC_ATTACKS } from "../bosses/fanatic/fanatic";
 import { z } from "zod";
 import type { MonsterEffectPlan } from "./monster-effects";
@@ -33,6 +34,7 @@ export const coreMonsterAttackSchema = z.union([
     ...attackTarget,
     ...damage,
     targetEffectOrder: z.literal("afterAllAttacks").optional(),
+    pitTossOnHit: z.literal(true).optional(),
   }),
   z.strictObject({ ...attackTarget, acc: z.int().nonnegative() }),
   z.strictObject({ target: z.literal("Special"), ...damage, summonOnHit: z.never().optional() }),
@@ -61,6 +63,7 @@ export const CORE_MONSTER_ATTACKS: readonly ApprovedAttack[] = [
   ...PROPHET_ATTACKS,
   ...COLLECTOR_ATTACKS,
   ...FANATIC_ATTACKS,
+  ...TEMPLAR_ATTACKS,
   {
     id: "monster_medium:p001",
     name: "Bone Soldier",

@@ -60,7 +60,7 @@ function heroTurnOn(state: GameState, heroId: string, areaId?: string): GameStat
   };
 }
 
-describe("R-193 Templars Spikes & Pit Toss", () => {
+describe("Templars 尖刺与 Pit Toss", () => {
   it("d10 落点映射：1–2 B、3–4 E、5–6 H、7–8 K、9–10 N", () => {
     expect(templarsPitTossTargetArea(1)).toBe("B");
     expect(templarsPitTossTargetArea(2)).toBe("B");
@@ -252,7 +252,7 @@ describe("R-193 Templars Spikes & Pit Toss", () => {
         (e) => e.type === "dungeonUpdated" && e.message.includes(`d10=${rPit}→${expectedArea}`),
       ),
     ).toBe(true);
-    // 同状态同命令可重复得到相同结果（R-193 的 d10 只消费一次种子化战斗骰）。
+    // 同状态同命令可重复得到相同结果（Pit Toss 只消费一次种子化战斗骰）。
     expect(ok(game, command).state).toEqual(played.state);
   });
 });

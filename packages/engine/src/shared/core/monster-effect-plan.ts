@@ -1,3 +1,4 @@
+import { TEMPLARS, TEMPLAR_MIDDLE_ATTACK_SLOT } from "../../../../data/src/core/bosses/templars";
 import { monsterEffectPlanSchema } from "../../../../data/src/core/monsters/monster-effects";
 import type { MonsterEffectPlan } from "../../../../data/src/core/monsters/monster-effects";
 import type { HeroSkillCardView, SkillSegment } from "../../core/heroes/hero-skill";
@@ -62,6 +63,7 @@ export function compileMonsterEffectPlan(
     view.id === "monster_medium:p066:skill3" &&
     signatures.length === 1 &&
     signatures[0] === "{target_effects}{shuffle_resist}Pull2,{stress}+1";
+  const legacyBodySlam = view.id === `${TEMPLARS.impaler.id}:skill${TEMPLAR_MIDDLE_ATTACK_SLOT}`;
   let previousScope = "";
   const plannedSignature = plan.effects
     .map((effect) => {
@@ -109,7 +111,7 @@ export function compileMonsterEffectPlan(
         .replace(/\{shuffle_resist\}/g, witchPull ? "{shuffle}" : "{shuffle_resist}")
         .replace(/\{self_plate\}/g, "") // 「Self」文字底板是版面装饰，不是效果原语
         .replace(/,/g, "")
-        .replace(/PitToss/g, "") // Templar Body Slam · boss_ability:p028 Pit Toss 由运行时（R-193），印刷整行仅签名守门
+        .replace(/PitToss$/, (word) => (legacyBodySlam ? "" : word))
         .replace(/Teleport/g, "") // White Cell Stalk · boss_ability:p031 Teleport 落点由运行时（R-195），印刷整行仅签名守门
         .replace(/\{summon\}/g, "") // Echoing Disassembly / Necromancer 等 · summon 几何 hold，图标仅签名守门
         .replace(/\{damage_or_heal_combined_marker\}(?=\{heal\})/g, "")

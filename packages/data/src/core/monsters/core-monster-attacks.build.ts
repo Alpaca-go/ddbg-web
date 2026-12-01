@@ -1,3 +1,4 @@
+import { TEMPLARS, hasTemplarPitToss } from "../bosses/templars";
 import { FANATIC_COMBAT } from "../bosses/fanatic/fanatic";
 import { COLLECTOR_HEADERS } from "../bosses/collector";
 import { CORE_MONSTER_ATTACKS } from "./core-monster-attacks";
@@ -99,6 +100,7 @@ export function attachCoreMonsterAttacks<
   const collector = COLLECTOR_HEADERS.find(({ id }) => id === card.id);
   const boss =
     collector ??
+    Object.values(TEMPLARS).find(({ id }) => id === card.id) ??
     FANATIC_COMBAT.find(({ id }) => id === card.id) ??
     PROPHET_COMBAT.find(({ id }) => id === card.id) ??
     Object.values(NECROMANCER_COMBAT).find(({ cardId }) => cardId === card.id);
@@ -196,7 +198,8 @@ export function attachCoreMonsterAttacks<
           effectLinesFromRules[1] = effectLinesFromRules[1].replace(target, summon);
         else effectLinesFromRules.push(summon);
       }
-      const expectedEffects = effectLinesFromRules.join("");
+      const expectedEffects =
+        effectLinesFromRules.join("") + (hasTemplarPitToss(attack) ? ",PitToss" : "");
       const signatures = projectEffectSignatures(
         effectLines,
         expectedEffects,
