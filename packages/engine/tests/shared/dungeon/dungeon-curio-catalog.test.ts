@@ -1,9 +1,14 @@
 import { expect, it } from "vitest";
 import coreRaw from "../../../../data/normalized/corebox/curio.json";
+import coveRaw from "../../../../data/normalized/extension/cove/curio.json";
 import wealdRaw from "../../../../data/normalized/extension/weald/curio.json";
 import layout from "../../../../data/normalized/corebox/dungeon_layout_p001.json";
 import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
-import { curioFileSchema, wealdCurioFileSchema } from "../../../../data/src/core/curios/curio";
+import {
+  coveCurioFileSchema,
+  curioFileSchema,
+  wealdCurioFileSchema,
+} from "../../../../data/src/core/curios/curio";
 import { locationCurioPool } from "../../../../data/src/core/curios/curio-pool";
 import { basicQuests } from "../../../../data/src/core/quests/basic-quests";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
@@ -17,6 +22,10 @@ const core = curioFileSchema.parse(coreRaw).cards;
 const weald = locationCurioPool(core, {
   location: "weald",
   cards: wealdCurioFileSchema.parse(wealdRaw).cards,
+});
+const cove = locationCurioPool(core, {
+  location: "cove",
+  cards: coveCurioFileSchema.parse(coveRaw).cards,
 });
 const create = (cards = core) =>
   createDungeonSandbox(
@@ -37,6 +46,11 @@ it("已登记核心任务和旧沙盒保持原核心目录，不添加快照字�
     if (quest.expeditionRegion === "weald") {
       expect(questCurioCatalogSchema(questId).safeParse(core).success).toBe(false);
       expect(questCurioCatalogSchema(questId).parse(weald)).toEqual(weald);
+      continue;
+    }
+    if (quest.expeditionRegion === "cove") {
+      expect(questCurioCatalogSchema(questId).safeParse(core).success).toBe(false);
+      expect(questCurioCatalogSchema(questId).parse(cove)).toEqual(cove);
       continue;
     }
     expect(questCurioCatalogSchema(questId).parse(core)).toEqual(core);

@@ -8,6 +8,7 @@ import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import { nextBattleRoll } from "../../../src/shared/dungeon/encounter";
 import { resolveMonsterSkillEffects } from "../../../src/shared/core/monster-skill";
 import type { MonsterCardView } from "../../../src/shared/core/monster-skill";
+import { registerCoveBosses } from "../../../src/cove";
 import {
   HAG_I_SCRIPT_ID,
   PROPHET_I_SCRIPT_ID,
@@ -23,6 +24,7 @@ import {
   shouldSkipCurioDrawInCurioRoom,
   withLargeMonsterSpawnGuard,
 } from "../../../src/core/bosses/index";
+import { readActiveBossThreatScriptId } from "../../../src/core/bosses/threat-campaign";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";
 import { rollHamletCaretaker } from "../../../src/shared/hamlet/hamlet-event";
@@ -95,7 +97,10 @@ function hamletJourney(seed = 40) {
 }
 
 describe("威胁被动运行时接线", () => {
-  beforeEach(() => ensureCoreBossScriptsRegistered());
+  beforeEach(() => {
+    ensureCoreBossScriptsRegistered();
+    registerCoveBosses();
+  });
 
   it("Prophet I：进地牢命令路径每名英雄 +2 压力", () => {
     let game = createCoreDungeonQuest(902, "quest:p001", "standard", coreParty, coreQuestSources);
@@ -155,12 +160,13 @@ describe("威胁被动运行时接线", () => {
     expect(game.dungeon!.heroes.find((h) => h.id === heroId)!.wounds).toBe(6);
   });
 
-  it("Siren I：abbey 封锁并在清除威胁后 strip", () => {
+  it("Siren I：村庄 Luring Tunes 仍为 stub，不写 abbey 封锁", () => {
     let game = hamletJourney();
     game = ok(game, { type: "setActiveBossThreat", scriptId: SIREN_I_SCRIPT_ID });
-    expect(game.dungeon!.hamlet!.blockedBuildings).toContain("abbey");
-    game = ok(game, { type: "setActiveBossThreat", scriptId: null });
+    expect(game.dungeon!.activeBossThreatScriptId).toBe(SIREN_I_SCRIPT_ID);
     expect(game.dungeon!.hamlet!.blockedBuildings).not.toContain("abbey");
+    game = ok(game, { type: "setActiveBossThreat", scriptId: null });
+    expect(readActiveBossThreatScriptId(game.dungeon!)).toBeUndefined();
   });
 
   it("Swine Prince I：Beast 怪物攻击 threatFlatDamageBonus +2", () => {
@@ -184,7 +190,7 @@ describe("威胁被动运行时接线", () => {
     expect(boostedW.amounts[0]! - plainW.amounts[0]!).toBe(2);
   });
 
-  it("rollHamletCaretaker 合并 Siren abbey 封锁", () => {
+  it("rollHamletCaretaker：Siren 活跃时不合并 abbey（Luring Tunes stub）", () => {
     const state = {
       seed: 904,
       notes: [],
@@ -209,7 +215,9 @@ describe("威胁被动运行时接线", () => {
         },
       },
     } as unknown as GameState;
-    expect(rollHamletCaretaker(state).state.dungeon!.hamlet!.blockedBuildings).toContain("abbey");
+    expect(rollHamletCaretaker(state).state.dungeon!.hamlet!.blockedBuildings).not.toContain(
+      "abbey",
+    );
   });
 
   it("Collector I：激活威胁时跳过 Curio 房间抽牌", () => {
