@@ -23,14 +23,12 @@ const tileShape = z.strictObject({
     page: z.literal(13),
     face: z.literal("front"),
   }),
-  ruling: z.literal("R-162"),
   geometryVerified: z.literal(true),
   usable: z.literal(false),
   effectSource: z.strictObject({
     roomId: z.literal("room:darkest:09"),
     file: z.literal(ROOM_FRONT),
     page: z.literal(22),
-    ruling: z.literal("R-162"),
   }),
   specialRegions: z.array(
     z.strictObject({
@@ -96,14 +94,12 @@ export const approvedTemplarsRoom = tileShape.parse({
     page: 13,
     face: "front",
   },
-  ruling: "R-162",
   geometryVerified: true,
   usable: false,
   effectSource: {
     roomId: "room:darkest:09",
     file: "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
     page: 22,
-    ruling: "R-162",
   },
   specialRegions: TEMPLARS_SPIKE_AREAS.map(({ areaId, min, max }) => ({
     areaId,

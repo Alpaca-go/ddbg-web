@@ -21,14 +21,12 @@ const tileShape = z.strictObject({
     page: z.literal(14),
     face: z.literal("back"),
   }),
-  ruling: z.literal("R-165"),
   geometryVerified: z.literal(true),
   usable: z.literal(false),
   effectSource: z.strictObject({
     roomId: z.literal("room:darkest:12"),
     file: z.literal(ROOM_FRONT),
     page: z.literal(25),
-    ruling: z.literal("R-165"),
   }),
   specialRegions: z.array(z.never()),
   deployment: z.strictObject({
@@ -78,10 +76,9 @@ export const approvedAncestorRoom = tileShape.parse({
   number: 12,
   name: "Ancestor Room",
   source: { file: "DD_COREBOX_TILES_BACK.pdf", page: 14, face: "back" },
-  ruling: "R-165",
   geometryVerified: true,
   usable: false,
-  effectSource: { roomId: "room:darkest:12", file: ROOM_FRONT, page: 25, ruling: "R-165" },
+  effectSource: { roomId: "room:darkest:12", file: ROOM_FRONT, page: 25 },
   specialRegions: [],
   deployment: {
     printReview: "verified",

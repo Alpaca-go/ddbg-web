@@ -34,12 +34,10 @@ export const ritualChamberSchema = z
       page: z.int().positive(),
       face: z.literal("front"),
     }),
-    ruling: z.literal("R-054"),
     geometryVerified: z.literal(true),
     usable: z.boolean(),
     deployment: z
       .strictObject({
-        ruling: z.literal("R-055"),
         printReview: z.enum(["pending", "verified"]),
         heroes: z.strictObject({
           aggressive: z.literal("H"),

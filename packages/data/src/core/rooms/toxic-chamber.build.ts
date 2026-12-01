@@ -43,14 +43,12 @@ const tileShape = z.strictObject({
     page: z.literal(10),
     face: z.literal("back"),
   }),
-  ruling: z.literal("R-157"),
   geometryVerified: z.literal(true),
   usable: z.literal(true),
   effectSource: z.strictObject({
     roomId: z.literal("room:darkest:04"),
     file: z.literal(ROOM_FRONT),
     page: z.literal(17),
-    ruling: z.literal("R-157"),
   }),
   specialRegions: z.array(
     z.strictObject({
@@ -113,14 +111,12 @@ export const approvedToxicChamber = tileShape.parse({
     page: 10,
     face: "back",
   },
-  ruling: "R-157",
   geometryVerified: true,
   usable: true,
   effectSource: {
     roomId: "room:darkest:04",
     file: "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
     page: 17,
-    ruling: "R-157",
   },
   specialRegions: [
     {

@@ -14,11 +14,9 @@
     "page": 1,
     "face": "front"
    },
-   "ruling": "R-054",
    "geometryVerified": true,
    "usable": true,
    "deployment": {
-    "ruling": "R-055",
     "printReview": "verified",
     "heroes": {
      "aggressive": "H",
@@ -221,8 +219,6 @@
     "page": 2,
     "face": "back"
    },
-   "ruling": "R-048",
-   "approval": "Kyries/Grok 2026-10-12 VQ-01–05",
    "geometryVerified": true,
    "usable": true,
    "deployment": {
@@ -471,8 +467,6 @@
     "page": 2,
     "face": "front"
    },
-   "ruling": "R-065",
-   "approval": "Kyries/Grok 2026-10-13",
    "geometryVerified": true,
    "usable": true,
    "deployment": {
@@ -721,8 +715,6 @@
     "page": 3,
     "face": "front"
    },
-   "ruling": "R-065",
-   "approval": "Kyries/Grok 2026-10-13",
    "geometryVerified": true,
    "usable": true,
    "deployment": {
@@ -960,8 +952,6 @@
     "page": 3,
     "face": "back"
    },
-   "ruling": "R-066",
-   "approval": "Kyries/Grok 2026-10-13",
    "geometryVerified": true,
    "usable": true,
    "deployment": {
@@ -1251,8 +1241,6 @@
     "page": 4,
     "face": "back"
    },
-   "ruling": "R-065",
-   "approval": "Kyries/Grok 2026-10-13",
    "geometryVerified": true,
    "usable": true,
    "deployment": {
@@ -1464,8 +1452,6 @@
     "page": 4,
     "face": "front"
    },
-   "ruling": "R-065",
-   "approval": "Kyries/Grok 2026-10-13",
    "geometryVerified": true,
    "usable": true,
    "deployment": {
@@ -1700,8 +1686,6 @@
     "page": 5,
     "face": "back"
    },
-   "ruling": "R-065",
-   "approval": "Kyries/Grok 2026-10-13",
    "geometryVerified": true,
    "usable": true,
    "deployment": {
@@ -1949,8 +1933,6 @@
     "page": 5,
     "face": "front"
    },
-   "ruling": "R-065",
-   "approval": "Kyries/Grok 2026-10-13",
    "geometryVerified": true,
    "usable": true,
    "deployment": {
@@ -2211,14 +2193,12 @@
     "page": 9,
     "face": "front"
    },
-   "ruling": "R-144",
    "geometryVerified": true,
    "usable": true,
    "effectSource": {
     "roomId": "room:darkest:01",
     "file": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
-    "page": 14,
-    "ruling": "R-145"
+    "page": 14
    },
    "specialRegions": [
     {
@@ -2516,14 +2496,12 @@
     "page": 9,
     "face": "back"
    },
-   "ruling": "R-153",
    "geometryVerified": true,
    "usable": true,
    "effectSource": {
     "roomId": "room:darkest:02",
     "file": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
-    "page": 15,
-    "ruling": "R-153"
+    "page": 15
    },
    "specialRegions": [
     {
@@ -2779,14 +2757,12 @@
     "page": 10,
     "face": "front"
    },
-   "ruling": "R-156",
    "geometryVerified": true,
    "usable": true,
    "effectSource": {
     "roomId": "room:darkest:03",
     "file": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
-    "page": 16,
-    "ruling": "R-156"
+    "page": 16
    },
    "specialRegions": [
     {
@@ -2975,14 +2951,12 @@
     "page": 10,
     "face": "back"
    },
-   "ruling": "R-157",
    "geometryVerified": true,
    "usable": true,
    "effectSource": {
     "roomId": "room:darkest:04",
     "file": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
-    "page": 17,
-    "ruling": "R-157"
+    "page": 17
    },
    "specialRegions": [
     {
@@ -3241,14 +3215,12 @@
     "page": 11,
     "face": "front"
    },
-   "ruling": "R-158",
    "geometryVerified": true,
    "usable": true,
    "effectSource": {
     "roomId": "room:darkest:05",
     "file": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
-    "page": 18,
-    "ruling": "R-158"
+    "page": 18
    },
    "specialRegions": [
     {
@@ -3465,14 +3437,12 @@
     "page": 11,
     "face": "back"
    },
-   "ruling": "R-159",
    "geometryVerified": true,
    "usable": true,
    "effectSource": {
     "roomId": "room:darkest:06",
     "file": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
-    "page": 19,
-    "ruling": "R-159"
+    "page": 19
    },
    "specialRegions": [
     {
@@ -3659,14 +3629,12 @@
     "page": 12,
     "face": "front"
    },
-   "ruling": "R-160",
    "geometryVerified": true,
    "usable": true,
    "effectSource": {
     "roomId": "room:darkest:07",
     "file": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
-    "page": 20,
-    "ruling": "R-160"
+    "page": 20
    },
    "specialRegions": [
     {
@@ -3967,14 +3935,12 @@
     "page": 12,
     "face": "back"
    },
-   "ruling": "R-161",
    "geometryVerified": true,
    "usable": true,
    "effectSource": {
     "roomId": "room:darkest:08",
     "file": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
-    "page": 21,
-    "ruling": "R-161"
+    "page": 21
    },
    "specialRegions": [
     {
@@ -4203,14 +4169,12 @@
     "page": 13,
     "face": "front"
    },
-   "ruling": "R-162",
    "geometryVerified": true,
    "usable": false,
    "effectSource": {
     "roomId": "room:darkest:09",
     "file": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
-    "page": 22,
-    "ruling": "R-162"
+    "page": 22
    },
    "specialRegions": [
     {
@@ -4569,14 +4533,12 @@
     "page": 13,
     "face": "back"
    },
-   "ruling": "R-163",
    "geometryVerified": true,
    "usable": false,
    "effectSource": {
     "roomId": "room:darkest:10",
     "file": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
-    "page": 23,
-    "ruling": "R-163"
+    "page": 23
    },
    "specialRegions": [],
    "deployment": {
@@ -4786,14 +4748,12 @@
     "page": 14,
     "face": "front"
    },
-   "ruling": "R-164",
    "geometryVerified": true,
    "usable": false,
    "effectSource": {
     "roomId": "room:darkest:11",
     "file": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
-    "page": 24,
-    "ruling": "R-164"
+    "page": 24
    },
    "specialRegions": [],
    "printedMarkers": [
@@ -5055,14 +5015,12 @@
     "page": 14,
     "face": "back"
    },
-   "ruling": "R-165",
    "geometryVerified": true,
    "usable": false,
    "effectSource": {
     "roomId": "room:darkest:12",
     "file": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
-    "page": 25,
-    "ruling": "R-165"
+    "page": 25
    },
    "specialRegions": [],
    "deployment": {
@@ -5324,14 +5282,12 @@
     "page": 6,
     "face": "back"
    },
-   "ruling": "R-166",
    "geometryVerified": true,
    "usable": false,
    "effectSource": {
     "roomId": "room:ruins:10",
     "file": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
-    "page": 10,
-    "ruling": "R-166"
+    "page": 10
    },
    "specialRegions": [],
    "deployment": {
@@ -5539,14 +5495,12 @@
     "page": 6,
     "face": "front"
    },
-   "ruling": "R-167",
    "geometryVerified": true,
    "usable": false,
    "effectSource": {
     "roomId": "room:ruins:11",
     "file": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
-    "page": 11,
-    "ruling": "R-167"
+    "page": 11
    },
    "specialRegions": [],
    "printedMarkers": [
@@ -5800,14 +5754,12 @@
     "page": 7,
     "face": "back"
    },
-   "ruling": "R-168",
    "geometryVerified": true,
    "usable": false,
    "effectSource": {
     "roomId": "room:ruins:12",
     "file": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
-    "page": 12,
-    "ruling": "R-168"
+    "page": 12
    },
    "specialRegions": [],
    "printedLoot": {
@@ -6006,14 +5958,12 @@
     "page": 7,
     "face": "front"
    },
-   "ruling": "R-169",
    "geometryVerified": true,
    "usable": false,
    "effectSource": {
     "roomId": "room:ruins:13",
     "file": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
-    "page": 13,
-    "ruling": "R-169"
+    "page": 13
    },
    "specialRegions": [],
    "deployment": {

@@ -21,14 +21,12 @@ const tileShape = z.strictObject({
     page: z.literal(6),
     face: z.literal("front"),
   }),
-  ruling: z.literal("R-167"),
   geometryVerified: z.literal(true),
   usable: z.literal(false),
   effectSource: z.strictObject({
     roomId: z.literal("room:ruins:11"),
     file: z.literal(ROOM_FRONT),
     page: z.literal(11),
-    ruling: z.literal("R-167"),
   }),
   specialRegions: z.array(z.never()),
   printedMarkers: z.array(
@@ -89,10 +87,9 @@ export const approvedProphetRoom = tileShape.parse({
   number: 11,
   name: "Prophet Room",
   source: { file: "DD_COREBOX_TILES_FRONT.pdf", page: 6, face: "front" },
-  ruling: "R-167",
   geometryVerified: true,
   usable: false,
-  effectSource: { roomId: "room:ruins:11", file: ROOM_FRONT, page: 11, ruling: "R-167" },
+  effectSource: { roomId: "room:ruins:11", file: ROOM_FRONT, page: 11 },
   specialRegions: [],
   printedMarkers: [
     {

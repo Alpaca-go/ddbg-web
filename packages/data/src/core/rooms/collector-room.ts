@@ -21,14 +21,12 @@ const tileShape = z.strictObject({
     page: z.literal(7),
     face: z.literal("back"),
   }),
-  ruling: z.literal("R-168"),
   geometryVerified: z.literal(true),
   usable: z.literal(false),
   effectSource: z.strictObject({
     roomId: z.literal("room:ruins:12"),
     file: z.literal(ROOM_FRONT),
     page: z.literal(12),
-    ruling: z.literal("R-168"),
   }),
   specialRegions: z.array(z.never()),
   printedLoot: z.strictObject({
@@ -88,10 +86,9 @@ export const approvedCollectorRoom = tileShape.parse({
   number: 12,
   name: "Collector Room",
   source: { file: "DD_COREBOX_TILES_BACK.pdf", page: 7, face: "back" },
-  ruling: "R-168",
   geometryVerified: true,
   usable: false,
-  effectSource: { roomId: "room:ruins:12", file: ROOM_FRONT, page: 12, ruling: "R-168" },
+  effectSource: { roomId: "room:ruins:12", file: ROOM_FRONT, page: 12 },
   specialRegions: [],
   printedLoot: {
     areaId: "F",

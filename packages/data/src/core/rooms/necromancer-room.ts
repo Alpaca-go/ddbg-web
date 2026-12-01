@@ -21,14 +21,12 @@ const tileShape = z.strictObject({
     page: z.literal(6),
     face: z.literal("back"),
   }),
-  ruling: z.literal("R-166"),
   geometryVerified: z.literal(true),
   usable: z.literal(false),
   effectSource: z.strictObject({
     roomId: z.literal("room:ruins:10"),
     file: z.literal(ROOM_FRONT),
     page: z.literal(10),
-    ruling: z.literal("R-166"),
   }),
   specialRegions: z.array(z.never()),
   deployment: z.strictObject({
@@ -78,10 +76,9 @@ export const approvedNecromancerRoom = tileShape.parse({
   number: 10,
   name: "Necromancer Room",
   source: { file: "DD_COREBOX_TILES_BACK.pdf", page: 6, face: "back" },
-  ruling: "R-166",
   geometryVerified: true,
   usable: false,
-  effectSource: { roomId: "room:ruins:10", file: ROOM_FRONT, page: 10, ruling: "R-166" },
+  effectSource: { roomId: "room:ruins:10", file: ROOM_FRONT, page: 10 },
   specialRegions: [],
   deployment: {
     printReview: "verified",

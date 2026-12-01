@@ -20,8 +20,6 @@ const tileShape = z.strictObject({
     page: z.int().positive(),
     face: z.enum(["front", "back"]),
   }),
-  ruling: z.enum(["R-065", "R-066"]),
-  approval: z.literal("Kyries/Grok 2026-10-13"),
   geometryVerified: z.literal(true),
   usable: z.boolean(),
   deployment: z.strictObject({
@@ -155,7 +153,6 @@ function approvedTile(input: {
     ApprovedTile["specialRegions"][number],
     "status" | "runtimeReady"
   >[];
-  ruling?: "R-065" | "R-066";
   runtimeReady?: true;
 }): ApprovedTile {
   const pageId = `p${String(input.page).padStart(3, "0")}`;
@@ -171,8 +168,6 @@ function approvedTile(input: {
       page: input.page,
       face: input.face,
     },
-    ruling: input.ruling ?? "R-065",
-    approval: "Kyries/Grok 2026-10-13",
     geometryVerified: true,
     usable: input.runtimeReady === true,
     deployment: {
@@ -203,8 +198,6 @@ export const approvedExtraRuinsTiles: readonly ApprovedTile[] = [
     number: 3,
     name: "Healing Fountain",
     source: { file: "DD_COREBOX_TILES_FRONT.pdf", page: 2, face: "front" },
-    ruling: "R-065",
-    approval: "Kyries/Grok 2026-10-13",
     geometryVerified: true,
     usable: true,
     deployment: {
@@ -244,8 +237,6 @@ export const approvedExtraRuinsTiles: readonly ApprovedTile[] = [
     number: 5,
     name: "Beacon of Light",
     source: { file: "DD_COREBOX_TILES_FRONT.pdf", page: 3, face: "front" },
-    ruling: "R-065",
-    approval: "Kyries/Grok 2026-10-13",
     geometryVerified: true,
     usable: true,
     deployment: {
@@ -292,7 +283,6 @@ export const approvedExtraRuinsTiles: readonly ApprovedTile[] = [
     runtimeReady: true,
     page: 3,
     face: "back",
-    ruling: "R-066",
     heroes: { aggressive: "S11", defensive: "S11", ranged: "S12", support: "S10" },
     monsters: { aggressive: "S5", defensive: "S3", ranged: "S1", support: "S5" },
     lootAreas: ["S1", "S3"],

@@ -21,14 +21,12 @@ const tileShape = z.strictObject({
     page: z.literal(13),
     face: z.literal("back"),
   }),
-  ruling: z.literal("R-163"),
   geometryVerified: z.literal(true),
   usable: z.literal(false),
   effectSource: z.strictObject({
     roomId: z.literal("room:darkest:10"),
     file: z.literal(ROOM_FRONT),
     page: z.literal(23),
-    ruling: z.literal("R-163"),
   }),
   specialRegions: z.array(z.never()),
   deployment: z.strictObject({
@@ -78,10 +76,9 @@ export const approvedShufflingHorrorRoom = tileShape.parse({
   number: 10,
   name: "Shuffling Horror Room",
   source: { file: "DD_COREBOX_TILES_BACK.pdf", page: 13, face: "back" },
-  ruling: "R-163",
   geometryVerified: true,
   usable: false,
-  effectSource: { roomId: "room:darkest:10", file: ROOM_FRONT, page: 23, ruling: "R-163" },
+  effectSource: { roomId: "room:darkest:10", file: ROOM_FRONT, page: 23 },
   specialRegions: [],
   deployment: {
     printReview: "verified",

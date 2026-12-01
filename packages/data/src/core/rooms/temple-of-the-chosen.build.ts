@@ -50,14 +50,12 @@ const tileShape = z.strictObject({
     page: z.literal(12),
     face: z.literal("back"),
   }),
-  ruling: z.literal("R-161"),
   geometryVerified: z.literal(true),
   usable: z.literal(true),
   effectSource: z.strictObject({
     roomId: z.literal("room:darkest:08"),
     file: z.literal(ROOM_FRONT),
     page: z.literal(21),
-    ruling: z.literal("R-161"),
   }),
   specialRegions: z.array(
     z.strictObject({
@@ -120,14 +118,12 @@ export const approvedTempleOfTheChosen = tileShape.parse({
     page: 12,
     face: "back",
   },
-  ruling: "R-161",
   geometryVerified: true,
   usable: true,
   effectSource: {
     roomId: "room:darkest:08",
     file: "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
     page: 21,
-    ruling: "R-161",
   },
   specialRegions: [
     {

@@ -46,14 +46,12 @@ const tileShape = z.strictObject({
     page: z.literal(10),
     face: z.literal("front"),
   }),
-  ruling: z.literal("R-156"),
   geometryVerified: z.literal(true),
   usable: z.literal(true),
   effectSource: z.strictObject({
     roomId: z.literal("room:darkest:03"),
     file: z.literal(ROOM_FRONT),
     page: z.literal(16),
-    ruling: z.literal("R-156"),
   }),
   specialRegions: z.array(
     z.strictObject({
@@ -116,14 +114,12 @@ export const approvedEldritchVault = tileShape.parse({
     page: 10,
     face: "front",
   },
-  ruling: "R-156",
   geometryVerified: true,
   usable: true,
   effectSource: {
     roomId: "room:darkest:03",
     file: "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
     page: 16,
-    ruling: "R-156",
   },
   specialRegions: [
     {

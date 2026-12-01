@@ -39,11 +39,9 @@ export const approvedRoomTileGeometry = ritualChamberSchema.parse({
   rawId: "dungeon_tile:p001",
   name: "Ritual Chamber",
   source: { file: "DD_COREBOX_TILES_FRONT.pdf", page: 1, face: "front" },
-  ruling: "R-054",
   geometryVerified: true,
   usable: true,
   deployment: {
-    ruling: "R-055",
     printReview: "verified",
     heroes: { aggressive: "H", ranged: "H", defensive: "C", support: "C" },
     monsters: { aggressive: "J", defensive: "D", support: "D", ranged: "F" },

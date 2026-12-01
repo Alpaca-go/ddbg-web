@@ -45,14 +45,12 @@ const tileShape = z.strictObject({
     page: z.literal(9),
     face: z.literal("back"),
   }),
-  ruling: z.literal("R-153"),
   geometryVerified: z.literal(true),
   usable: z.literal(true),
   effectSource: z.strictObject({
     roomId: z.literal("room:darkest:02"),
     file: z.literal(ROOM_FRONT),
     page: z.literal(15),
-    ruling: z.literal("R-153"),
   }),
   specialRegions: z.array(
     z.strictObject({
@@ -115,14 +113,12 @@ export const approvedHallOfAscension = tileShape.parse({
     page: 9,
     face: "back",
   },
-  ruling: "R-153",
   geometryVerified: true,
   usable: true,
   effectSource: {
     roomId: "room:darkest:02",
     file: "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
     page: 15,
-    ruling: "R-153",
   },
   specialRegions: [
     {

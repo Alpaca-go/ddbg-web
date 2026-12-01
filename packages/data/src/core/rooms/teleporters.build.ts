@@ -52,14 +52,12 @@ const tileShape = z.strictObject({
     page: z.literal(11),
     face: z.literal("back"),
   }),
-  ruling: z.literal("R-159"),
   geometryVerified: z.literal(true),
   usable: z.literal(true),
   effectSource: z.strictObject({
     roomId: z.literal("room:darkest:06"),
     file: z.literal(ROOM_FRONT),
     page: z.literal(19),
-    ruling: z.literal("R-159"),
   }),
   specialRegions: z.array(
     z.strictObject({
@@ -122,14 +120,12 @@ export const approvedTeleporters = tileShape.parse({
     page: 11,
     face: "back",
   },
-  ruling: "R-159",
   geometryVerified: true,
   usable: true,
   effectSource: {
     roomId: "room:darkest:06",
     file: "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
     page: 19,
-    ruling: "R-159",
   },
   specialRegions: [
     {

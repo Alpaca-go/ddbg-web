@@ -34,8 +34,6 @@ export const tortureChamberSchema = z
       page: z.literal(2),
       face: z.literal("back"),
     }),
-    ruling: z.literal("R-048"),
-    approval: z.literal("Kyries/Grok 2026-10-12 VQ-01–05"),
     geometryVerified: z.literal(true),
     usable: z.literal(true),
     deployment: z.strictObject({
@@ -154,8 +152,6 @@ export const approvedTortureChamber = tortureChamberSchema.parse({
   number: 2,
   name: "Torture Chamber",
   source: { file: "DD_COREBOX_TILES_BACK.pdf", page: 2, face: "back" },
-  ruling: "R-048",
-  approval: "Kyries/Grok 2026-10-12 VQ-01–05",
   geometryVerified: true,
   usable: true,
   deployment: {

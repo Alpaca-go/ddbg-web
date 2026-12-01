@@ -21,14 +21,12 @@ const tileShape = z.strictObject({
     page: z.literal(14),
     face: z.literal("front"),
   }),
-  ruling: z.literal("R-164"),
   geometryVerified: z.literal(true),
   usable: z.literal(false),
   effectSource: z.strictObject({
     roomId: z.literal("room:darkest:11"),
     file: z.literal(ROOM_FRONT),
     page: z.literal(24),
-    ruling: z.literal("R-164"),
   }),
   specialRegions: z.array(z.never()),
   printedMarkers: z.array(
@@ -97,10 +95,9 @@ export const approvedMammothCystRoom = tileShape.parse({
   number: 11,
   name: "Mammoth Cyst Room",
   source: { file: "DD_COREBOX_TILES_FRONT.pdf", page: 14, face: "front" },
-  ruling: "R-164",
   geometryVerified: true,
   usable: false,
-  effectSource: { roomId: "room:darkest:11", file: ROOM_FRONT, page: 24, ruling: "R-164" },
+  effectSource: { roomId: "room:darkest:11", file: ROOM_FRONT, page: 24 },
   specialRegions: [],
   printedMarkers: MAMMOTH_TELEPORT_AREAS.map(([areaId, first, last]) => ({
     areaId,

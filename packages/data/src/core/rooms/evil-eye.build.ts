@@ -62,14 +62,12 @@ const tileShape = z.strictObject({
     page: z.literal(12),
     face: z.literal("front"),
   }),
-  ruling: z.literal("R-160"),
   geometryVerified: z.literal(true),
   usable: z.literal(true),
   effectSource: z.strictObject({
     roomId: z.literal("room:darkest:07"),
     file: z.literal(ROOM_FRONT),
     page: z.literal(20),
-    ruling: z.literal("R-160"),
   }),
   specialRegions: z.array(
     z.strictObject({
@@ -133,14 +131,12 @@ export const approvedEvilEye = tileShape.parse({
     page: 12,
     face: "front",
   },
-  ruling: "R-160",
   geometryVerified: true,
   usable: true,
   effectSource: {
     roomId: "room:darkest:07",
     file: "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
     page: 20,
-    ruling: "R-160",
   },
   specialRegions: [
     {

@@ -56,14 +56,12 @@ const tileShape = z.strictObject({
     page: z.literal(9),
     face: z.literal("front"),
   }),
-  ruling: z.literal("R-144"),
   geometryVerified: z.literal(true),
   usable: z.literal(true),
   effectSource: z.strictObject({
     roomId: z.literal("room:darkest:01"),
     file: z.literal(ROOM_FRONT),
     page: z.literal(14),
-    ruling: z.literal("R-145"),
   }),
   specialRegions: z.array(
     z.strictObject({
@@ -123,10 +121,9 @@ export const approvedPoolOfRebirth = tileShape.parse({
   number: 1,
   name: "Pool of Rebirth",
   source: { file: "DD_COREBOX_TILES_FRONT.pdf", page: 9, face: "front" },
-  ruling: "R-144",
   geometryVerified: true,
   usable: true,
-  effectSource: { roomId: "room:darkest:01", file: ROOM_FRONT, page: 14, ruling: "R-145" },
+  effectSource: { roomId: "room:darkest:01", file: ROOM_FRONT, page: 14 },
   specialRegions: [
     {
       areaId: "F",
