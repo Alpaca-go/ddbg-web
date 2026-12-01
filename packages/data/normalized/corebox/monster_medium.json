@@ -47596,6 +47596,7 @@
     "shuffleResist": true,
     "shuffleImmune": false
    },
+   "dodge": 0,
    "speed": 3,
    "resistances": [
     {
@@ -47972,7 +47973,33 @@
         "text": " Bone Rabble"
        }
       ]
-     ]
+     ],
+     "rules": {
+      "effects": {
+       "source": "print_front",
+       "signatures": [
+        "{self_effects}Self{shuffle}Push1{target_effects}{summon}BoneRabble"
+       ],
+       "effects": [
+        {
+         "type": "shuffle",
+         "scope": "self",
+         "direction": "push",
+         "distance": 1
+        }
+       ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 1,
+       "targets": 2,
+       "summonOnHit": "targetArea",
+       "crit": 1,
+       "criticalDamage": 9,
+       "acc": 10,
+       "damage": 6
+      }
+     }
     },
     {
      "slot": 2,
@@ -48290,7 +48317,33 @@
         "text": " Bone Rabble"
        }
       ]
-     ]
+     ],
+     "rules": {
+      "effects": {
+       "source": "print_front",
+       "signatures": [
+        "{self_effects}Self{shuffle}Push1{target_effects}{summon}BoneRabble"
+       ],
+       "effects": [
+        {
+         "type": "shuffle",
+         "scope": "self",
+         "direction": "push",
+         "distance": 1
+        }
+       ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 2,
+       "targets": 2,
+       "summonOnHit": "targetArea",
+       "crit": 1,
+       "criticalDamage": 7,
+       "acc": 10,
+       "damage": 5
+      }
+     }
     },
     {
      "slot": 3,
@@ -48627,7 +48680,36 @@
         "text": " +2"
        }
       ]
-     ]
+     ],
+     "rules": {
+      "effects": {
+       "source": "print_front",
+       "signatures": [
+        "{self_effects}Self{shuffle}Push1{target_effects}{summon}BoneRabble",
+        "{stress}+2"
+       ],
+       "effects": [
+        {
+         "type": "shuffle",
+         "scope": "self",
+         "direction": "push",
+         "distance": 1
+        },
+        {
+         "type": "stress",
+         "scope": "target",
+         "amount": 2
+        }
+       ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 2,
+       "targets": 4,
+       "summonOnHit": "targetArea",
+       "acc": 10
+      }
+     }
     }
    ],
    "footer_lines": [
@@ -49702,6 +49784,7 @@
     "shuffleResist": true,
     "shuffleImmune": false
    },
+   "dodge": 1,
    "speed": 3,
    "resistances": [
     {
@@ -50078,7 +50161,33 @@
         "text": " Bone Soldier"
        }
       ]
-     ]
+     ],
+     "rules": {
+      "effects": {
+       "source": "print_front",
+       "signatures": [
+        "{self_effects}Self{shuffle}Push1{target_effects}{summon}BoneSoldier"
+       ],
+       "effects": [
+        {
+         "type": "shuffle",
+         "scope": "self",
+         "direction": "push",
+         "distance": 1
+        }
+       ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 1,
+       "targets": 2,
+       "summonOnHit": "targetArea",
+       "crit": 1,
+       "criticalDamage": 12,
+       "acc": 11,
+       "damage": 8
+      }
+     }
     },
     {
      "slot": 2,
@@ -50432,7 +50541,33 @@
         "text": " Bone Soldier"
        }
       ]
-     ]
+     ],
+     "rules": {
+      "effects": {
+       "source": "print_front",
+       "signatures": [
+        "{self_effects}{self_plate}Self{shuffle}Push1{target_effects}{summon}BoneSoldier"
+       ],
+       "effects": [
+        {
+         "type": "shuffle",
+         "scope": "self",
+         "direction": "push",
+         "distance": 1
+        }
+       ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 2,
+       "targets": 2,
+       "summonOnHit": "targetArea",
+       "crit": 1,
+       "criticalDamage": 9,
+       "acc": 11,
+       "damage": 6
+      }
+     }
     },
     {
      "slot": 3,
@@ -50769,7 +50904,36 @@
         "text": " +2"
        }
       ]
-     ]
+     ],
+     "rules": {
+      "effects": {
+       "source": "print_front",
+       "signatures": [
+        "{self_effects}Self{shuffle}Push1{target_effects}{summon}BoneSoldier",
+        "{stress}+2"
+       ],
+       "effects": [
+        {
+         "type": "shuffle",
+         "scope": "self",
+         "direction": "push",
+         "distance": 1
+        },
+        {
+         "type": "stress",
+         "scope": "target",
+         "amount": 2
+        }
+       ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 2,
+       "targets": 4,
+       "summonOnHit": "targetArea",
+       "acc": 11
+      }
+     }
     }
    ],
    "footer_lines": [
@@ -51844,6 +52008,7 @@
     "shuffleResist": true,
     "shuffleImmune": false
    },
+   "dodge": 3,
    "speed": 3,
    "resistances": [
     {
@@ -52220,7 +52385,33 @@
         "text": " Bone Spearman"
        }
       ]
-     ]
+     ],
+     "rules": {
+      "effects": {
+       "source": "print_front",
+       "signatures": [
+        "{self_effects}Self{shuffle}Push1{target_effects}{summon}BoneSpearman"
+       ],
+       "effects": [
+        {
+         "type": "shuffle",
+         "scope": "self",
+         "direction": "push",
+         "distance": 1
+        }
+       ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 1,
+       "targets": 2,
+       "summonOnHit": "targetArea",
+       "crit": 1,
+       "criticalDamage": 16,
+       "acc": 12,
+       "damage": 10
+      }
+     }
     },
     {
      "slot": 2,
@@ -52574,7 +52765,33 @@
         "text": " Bone Spearman"
        }
       ]
-     ]
+     ],
+     "rules": {
+      "effects": {
+       "source": "print_front",
+       "signatures": [
+        "{self_effects}{self_plate}Self{shuffle}Push1{target_effects}{summon}BoneSpearman"
+       ],
+       "effects": [
+        {
+         "type": "shuffle",
+         "scope": "self",
+         "direction": "push",
+         "distance": 1
+        }
+       ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 2,
+       "targets": 2,
+       "summonOnHit": "targetArea",
+       "crit": 1,
+       "criticalDamage": 11,
+       "acc": 12,
+       "damage": 8
+      }
+     }
     },
     {
      "slot": 3,
@@ -52911,7 +53128,36 @@
         "text": " +2"
        }
       ]
-     ]
+     ],
+     "rules": {
+      "effects": {
+       "source": "print_front",
+       "signatures": [
+        "{self_effects}Self{shuffle}Push1{target_effects}{summon}BoneSpearman",
+        "{stress}+2"
+       ],
+       "effects": [
+        {
+         "type": "shuffle",
+         "scope": "self",
+         "direction": "push",
+         "distance": 1
+        },
+        {
+         "type": "stress",
+         "scope": "target",
+         "amount": 2
+        }
+       ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 2,
+       "targets": 4,
+       "summonOnHit": "targetArea",
+       "acc": 12
+      }
+     }
     }
    ],
    "footer_lines": [

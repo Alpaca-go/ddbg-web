@@ -3,9 +3,10 @@ import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import type { BattleEntity } from "../../../shared/battle/battle";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
 import { higherRuinsThreat } from "../ruins/higher-ruins-threat";
+import { NECROMANCER_III_COMBAT_MONSTER_CARD_ID } from "./necromancer-iii";
 import { createRng } from "../../../shared/core/rng";
 
-/** 本聊天确认：清除伤口/条件，同卡重新生成；对应姿态区，无空间忽略，洗入先攻。 */
+/** 清除伤口/条件，同卡重新生成；对应姿态区，无空间忽略，洗入先攻。 */
 export function applyNecromancerIIIReanimation(
   result: ApplyResult,
   casualties: readonly BattleEntity[],
@@ -14,7 +15,7 @@ export function applyNecromancerIIIReanimation(
   if (
     b.reanimationUsed ||
     higherRuinsThreat(result.state.dungeon, "dungeon")?.kind !== "reanimation" ||
-    b.entities.some((e) => e.monsterCardId === "monster_medium:p091" && e.dead)
+    b.entities.some((e) => e.monsterCardId === NECROMANCER_III_COMBAT_MONSTER_CARD_ID && e.dead)
   )
     return result;
   const dead = casualties.find((e) => e.side === "monster" && e.stanceSlots === 1);
@@ -28,7 +29,7 @@ export function applyNecromancerIIIReanimation(
     !card.resistances ||
     !card.immunities
   )
-    return rejectBattleCommand(result.state, "Reanimation 缺完整怪物属性（R-048）");
+    return rejectBattleCommand(result.state, "Reanimation 缺完整怪物属性");
   const stances = ["aggressive", "defensive", "ranged", "support"] as const;
   const occupied = new Set<number>();
   for (const e of b.entities.filter((e) => e.side === "monster" && !e.dead)) {
@@ -39,8 +40,7 @@ export function applyNecromancerIIIReanimation(
   }
   const stance = stances.find((_, n) => !occupied.has(n));
   const areaId = stance && b.monsterStanceAreas?.[stance];
-  if (stance && !areaId)
-    return rejectBattleCommand(result.state, "Reanimation 缺显式姿态区域绑定（R-048）");
+  if (stance && !areaId) return rejectBattleCommand(result.state, "Reanimation 缺显式姿态区域绑定");
   const area = b.areas.find((a) => a.id === areaId);
   if (stance && (!area || !Number.isSafeInteger(area.capacity)))
     return rejectBattleCommand(result.state, "Reanimation 区域容量未核实");

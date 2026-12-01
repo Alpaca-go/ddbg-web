@@ -1,3 +1,8 @@
+import {
+  NECROMANCER_ACTIONS_PER_ROUND,
+  NECROMANCER_COMBAT,
+  NECROMANCER_SUMMON_PLACEMENT,
+} from "../../../../../data/src/core/bosses/necromancer";
 import { getBossScript, registerBossScript } from "../registry";
 import { DEFAULT_BOSS_BATTLE_RULES } from "../rules";
 import {
@@ -24,16 +29,15 @@ export const NECROMANCER_I_DESCRIPTION_ABILITY_CARD_ID = "boss_ability:p001" as 
 export const NECROMANCER_I_COMBAT_ABILITY_CARD_ID = "boss_ability:p004" as const;
 
 /** Necromancer I 战斗卡，`monster_medium:p089`（normalized：Eldritch · Unholy · Front）。 */
-export const NECROMANCER_I_COMBAT_MONSTER_CARD_ID = "monster_medium:p089" as const;
+export const NECROMANCER_I_COMBAT_MONSTER_CARD_ID = NECROMANCER_COMBAT[1].cardId;
 
-/** R38：Boss 等级 I 时召唤 Bone Rabble（`monster_medium:p040`）。 */
-export const NECROMANCER_I_SUMMON_MONSTER_CARD_ID = "monster_medium:p040" as const;
+export const NECROMANCER_I_SUMMON_MONSTER_CARD_ID = NECROMANCER_COMBAT[1].summon.cardId;
 
 const dungeonThreatPassive = (): BossThreatPassiveDungeonOk => ({
   status: "ok",
   effect: "afterBattleRemoveNonUnholyMonstersPermanently",
   sourceAbilityCardId: NECROMANCER_I_COMBAT_ABILITY_CARD_ID,
-  rulesRef: ["R11", "spec:§2.3", NECROMANCER_I_COMBAT_ABILITY_CARD_ID],
+  rulesRef: [NECROMANCER_I_COMBAT_ABILITY_CARD_ID],
 });
 
 const hamletThreatPassive = (): BossThreatPassiveHamletOk => ({
@@ -41,34 +45,32 @@ const hamletThreatPassive = (): BossThreatPassiveHamletOk => ({
   effect: "graveyardBlocked",
   blockedBuildings: ["graveyard"],
   sourceAbilityCardId: NECROMANCER_I_COMBAT_ABILITY_CARD_ID,
-  rulesRef: ["R11", "R32", NECROMANCER_I_COMBAT_ABILITY_CARD_ID],
+  rulesRef: [NECROMANCER_I_COMBAT_ABILITY_CARD_ID],
 });
 
 export const necromancerIBossScript: BossScriptDefinition = {
   id: NECROMANCER_I_SCRIPT_ID,
   displayName: "Necromancer I",
   rules: DEFAULT_BOSS_BATTLE_RULES,
-  notes:
-    "C-011 / C-012 / R38：I 级死亡清场、卡面自动选招、三招含 Six Feet Under、命中召唤 Bone Rabble 与当前轮先攻已接；II/III 由独立脚本处理。生产房间几何与 R-121 入口仍 hold。",
   combatEntry: {
     descriptionAbilityCardId: NECROMANCER_I_DESCRIPTION_ABILITY_CARD_ID,
     combatAbilityCardId: NECROMANCER_I_COMBAT_ABILITY_CARD_ID,
     combatMonsterCardId: NECROMANCER_I_COMBAT_MONSTER_CARD_ID,
     printedInitiativeCards: 1,
-    printedActionsPerRound: 1,
+    printedActionsPerRound: NECROMANCER_ACTIONS_PER_ROUND,
   },
   hooks: {
     threatPassiveDungeon: dungeonThreatPassive,
     threatPassiveHamlet: hamletThreatPassive,
     faceTheThreatEmbark: defaultFaceTheThreatEmbarkHook,
     bossSlotPlacement: defaultBossSlotPlacementHook,
-    monsterTurnActionCount: () => ({ status: "ok", value: 1 }),
+    monsterTurnActionCount: () => ({ status: "ok", value: NECROMANCER_ACTIONS_PER_ROUND }),
     summon: (): BossSummonOk => ({
       status: "ok",
       value: {
         summonMonsterCardId: NECROMANCER_I_SUMMON_MONSTER_CARD_ID,
-        miniaturePlacement: "targetArea",
-        rulesRef: ["R31", "R-034", "R38", NECROMANCER_I_COMBAT_ABILITY_CARD_ID],
+        miniaturePlacement: NECROMANCER_SUMMON_PLACEMENT,
+        rulesRef: [NECROMANCER_I_COMBAT_ABILITY_CARD_ID],
       },
     }),
   },

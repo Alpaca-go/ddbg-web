@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { NECROMANCER_ACTIONS_PER_ROUND } from "./necromancer";
 
 export const ruinsBossAbilityManifest = [
-  [4, "necromancer", "Necromancer", 1, 1],
-  [5, "necromancer", "Necromancer", 2, 1],
-  [6, "necromancer", "Necromancer", 3, 1],
+  [4, "necromancer", "Necromancer", 1, NECROMANCER_ACTIONS_PER_ROUND],
+  [5, "necromancer", "Necromancer", 2, NECROMANCER_ACTIONS_PER_ROUND],
+  [6, "necromancer", "Necromancer", 3, NECROMANCER_ACTIONS_PER_ROUND],
   [10, "prophet", "Prophet", 1, 3],
   [11, "prophet", "Prophet", 2, 3],
   [12, "prophet", "Prophet", 3, 3],

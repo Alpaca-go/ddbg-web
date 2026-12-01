@@ -1,4 +1,5 @@
 import { CORE_MONSTER_ATTACKS } from "./core-monster-attacks";
+import { NECROMANCER_COMBAT } from "../bosses/necromancer";
 import { CORE_MONSTER_NO_ACC, coreMonsterNoAccPrint } from "./core-monster-no-acc";
 import type { RawCard } from "../../shared/card-normalization";
 import { finishVerification } from "../../shared/icons";
@@ -54,7 +55,7 @@ export function attachCoreMonsterAttacks<
   );
   if (!entries.length) return card;
   const fail = (slot: number) => {
-    throw new Error(`核心普通怪物技能卡面漂移：${card.id} / ${slot}`);
+    throw new Error(`核心怪物技能卡面漂移：${card.id} / ${slot}`);
   };
   const printFile = card.id.startsWith("monster_large:")
     ? "DD_EN_COREBOX_CARDS_140x140_monster_large_FRONT.pdf"
@@ -81,8 +82,28 @@ export function attachCoreMonsterAttacks<
     approvedOccurrences.set(iconId, (approvedOccurrences.get(iconId) ?? 0) + 1);
     return true;
   };
+  const necromancer = Object.values(NECROMANCER_COMBAT).find(({ cardId }) => cardId === card.id);
+  if (necromancer) {
+    const dodgeNumbers = card.header_unlabeled_numbers.filter(
+      ({ numeric, anchor }) =>
+        anchor.type === "beside_icon" &&
+        anchor.inside_icon &&
+        (anchor.inside_icon.key === "dodge" ||
+          (anchor.inside_icon.naming === "unverified" && numeric === necromancer.dodge)),
+    );
+    const dodge = dodgeNumbers[0];
+    if (
+      dodgeNumbers.length !== 1 ||
+      dodge?.numeric !== necromancer.dodge ||
+      dodge.anchor.type !== "beside_icon" ||
+      !dodge.anchor.inside_icon ||
+      !matches({ type: "icon", icon: dodge.anchor.inside_icon }, "dodge")
+    )
+      throw new Error(`Necromancer Dodge 卡面漂移：${card.id}`);
+  }
   const result = {
     ...card,
+    ...(necromancer && { dodge: necromancer.dodge }),
     skills: card.skills.map((skill) => {
       const entry = entries.find(({ slot }) => slot === skill.slot);
       if (!entry) return skill;
@@ -140,9 +161,17 @@ export function attachCoreMonsterAttacks<
       }
       const { attack, effects } = entry;
       const [header = [], numbers = [], ...effectLines] = skill.lines;
-      const expectedEffects = effects
-        ? monsterEffectLines(effects, `${entry.id} / ${entry.slot}`).join("")
-        : "";
+      const effectLinesFromRules = effects
+        ? monsterEffectLines(effects, `${entry.id} / ${entry.slot}`)
+        : [];
+      if (entry.summonName) {
+        const target = "{target_effects}";
+        const summon = `${target}{summon}${compact(entry.summonName)}`;
+        if (effectLinesFromRules[1]?.startsWith(target))
+          effectLinesFromRules[1] = effectLinesFromRules[1].replace(target, summon);
+        else effectLinesFromRules.push(summon);
+      }
+      const expectedEffects = effectLinesFromRules.join("");
       const signatures = projectEffectSignatures(
         effectLines,
         expectedEffects,

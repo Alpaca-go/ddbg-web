@@ -207,9 +207,12 @@ it("缺Boss/召唤卡、缺Dodge、缺房间目录、重复姿态均原子拒绝
         ...d,
         battleCatalog: {
           ...catalog,
-          monsters: catalog.monsters.map((c) =>
-            c.id === "monster_medium:p089" ? { ...c, header_unlabeled_numbers: [] } : c,
-          ),
+          monsters: catalog.monsters.map((c) => {
+            if (c.id !== "monster_medium:p089") return c;
+            const { dodge: _dodge, ...withoutDodge } = c;
+            void _dodge;
+            return { ...withoutDodge, header_unlabeled_numbers: [] };
+          }),
         },
       },
     },

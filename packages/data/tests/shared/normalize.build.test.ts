@@ -349,7 +349,7 @@ it("Graveyard Slash 按技能位置接受未登记射程图样，拒绝可读伤
   placement.iconId = replacement.iconId;
   expect(attachCoreMonsterAttacks(card, raw)).toEqual(card);
   skill.unlabeled_numbers[1]!.numeric = 6;
-  expect(() => attachCoreMonsterAttacks(card, raw)).toThrow("核心普通怪物技能卡面漂移");
+  expect(() => attachCoreMonsterAttacks(card, raw)).toThrow("核心怪物技能卡面漂移");
 });
 
 it("Tempting Goblet 核对未登记图样与压力数值", () => {

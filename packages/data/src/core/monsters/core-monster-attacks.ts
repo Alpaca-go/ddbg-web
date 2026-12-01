@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { MonsterEffectPlan } from "./monster-effects";
 import { DARKEST_MONSTER_ATTACKS } from "./darkest-monster-attacks";
+import { NECROMANCER_ATTACKS } from "../bosses/necromancer";
 
 const attackTarget = {
   target: z.enum([
@@ -14,6 +15,7 @@ const attackTarget = {
   ]),
   range: z.int().nonnegative(),
   targets: z.int().min(1).max(4),
+  summonOnHit: z.literal("targetArea").optional(),
 };
 
 export const coreMonsterAttackSchema = z.union([
@@ -33,12 +35,13 @@ export type CoreMonsterAttack = z.infer<typeof coreMonsterAttackSchema>;
 export type ApprovedAttack = {
   id: string;
   name: string;
-  level?: 2 | 3;
+  level?: 1 | 2 | 3;
   slot: number;
   skill: string;
   attack: CoreMonsterAttack;
   effects?: MonsterEffectPlan["effects"];
   legacyEffectProjection?: true;
+  summonName?: string;
 };
 
 const selfPull = { type: "shuffle", scope: "self", direction: "pull", distance: 1 } as const;
@@ -46,6 +49,7 @@ const selfPush = { type: "shuffle", scope: "self", direction: "push", distance: 
 
 export const CORE_MONSTER_ATTACKS: readonly ApprovedAttack[] = [
   ...DARKEST_MONSTER_ATTACKS,
+  ...NECROMANCER_ATTACKS,
   {
     id: "monster_medium:p001",
     name: "Bone Soldier",

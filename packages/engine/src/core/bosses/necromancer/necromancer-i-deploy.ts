@@ -40,7 +40,6 @@ const DEPLOY_LEVELS = {
     description: NECROMANCER_I_DESCRIPTION_ABILITY_CARD_ID,
     entity: "boss:necromancer:1",
     label: "Necromancer I",
-    ruling: "R-166/172",
   },
   2: {
     script: NECROMANCER_II_SCRIPT_ID,
@@ -49,7 +48,6 @@ const DEPLOY_LEVELS = {
     description: NECROMANCER_II_DESCRIPTION_ABILITY_CARD_ID,
     entity: "boss:necromancer:2",
     label: "Necromancer II",
-    ruling: "R-166 几何 / R-172 模式",
   },
   3: {
     script: NECROMANCER_III_SCRIPT_ID,
@@ -58,7 +56,6 @@ const DEPLOY_LEVELS = {
     description: NECROMANCER_III_DESCRIPTION_ABILITY_CARD_ID,
     entity: "boss:necromancer:3",
     label: "Necromancer III",
-    ruling: "R-135 / R-166 几何 / R-172 模式",
   },
 } as const;
 
@@ -96,7 +93,7 @@ function buildHeroEntities(
       ) ||
       !ownedHeroSkills(hero, d.battleCatalog!)
     )
-      return refuse(`${hero.id} 缺少获批属性或有效装备技能，不能部署 ${label}（R-048、R-051）`);
+      return refuse(`${hero.id} 缺少获批属性或有效装备技能，不能部署 ${label}`);
     heroes.push({
       ...hero.combat,
       diseaseId: hero.diseaseId ?? null,
@@ -132,8 +129,7 @@ function buildHeroEntities(
 }
 
 /**
- * R-166/172：只接 Necromancer 真实几何部署；I 级沿用 R-172，
- * II 级沿用同一获批房间与四英雄姿态，不开放普通房间选择或修改 combatReady。
+ * 三级共用专属房间的部署几何与四英雄姿态。
  */
 function deployNecromancer(state: GameState, level: NecromancerLevel): ApplyResult {
   const cfg = DEPLOY_LEVELS[level];
@@ -172,7 +168,7 @@ function deployNecromancer(state: GameState, level: NecromancerLevel): ApplyResu
     d.heroes.length !== 4 ||
     new Set(d.heroes.map((h) => h.stance)).size !== 4
   )
-    return refuse(`需要已绑定 ${cfg.label} 专属目标房、真实出征计划和四英雄（${cfg.ruling}）`);
+    return refuse(`需要已绑定 ${cfg.label} 专属目标房、真实出征计划和四英雄`);
   const id = resolveBossScriptIdForQuest("quest:p019", d);
   const entry = id ? getBossScript(id)?.combatEntry : undefined;
   if (
@@ -180,7 +176,7 @@ function deployNecromancer(state: GameState, level: NecromancerLevel): ApplyResu
     !entry ||
     (Object.keys(entry) as (keyof typeof entry)[]).some((k) => entry[k] !== plan.combatEntry[k])
   )
-    return refuse(`${cfg.label} 出征战斗卡与实际威胁不一致（R30、${cfg.ruling}）`);
+    return refuse(`${cfg.label} 出征战斗卡与实际威胁不一致`);
   const card = d.roomCards!.cards.find((c) => c.id === active.cardId);
   const tile = necromancerRoomSchema.safeParse(
     geometry.tiles.find((t) => t.roomId === active.cardId),
@@ -192,17 +188,18 @@ function deployNecromancer(state: GameState, level: NecromancerLevel): ApplyResu
     card.location !== "ruins" ||
     !tile.success
   )
-    return refuse(`Necromancer Room 身份或获批几何无效（R-166/172）`);
+    return refuse(`Necromancer Room 身份或获批几何无效`);
   const monsters = d.battleCatalog.monsters;
   const boss = monsters.find((c) => c.id === cfg.card);
   const summoned = monsters.find((c) => c.id === cfg.summon);
   if (!boss || !summoned || !Number.isSafeInteger(boss.life) || boss.life! <= 0)
-    return refuse(`缺少 ${cfg.label} 或召唤物真实战斗卡（R38、R-048）`);
-  const dodge = boss.header_unlabeled_numbers?.find(
-    (n) => n.anchor.type === "beside_icon" && n.anchor.inside_icon?.key === "dodge",
-  )?.numeric;
-  if (!Number.isSafeInteger(dodge) || dodge! < 0)
-    return refuse(`${cfg.label} 缺少已核实 Dodge（R-048）`);
+    return refuse(`缺少 ${cfg.label} 或召唤物真实战斗卡`);
+  const dodge =
+    boss.dodge ??
+    boss.header_unlabeled_numbers?.find(
+      (n) => n.anchor.type === "beside_icon" && n.anchor.inside_icon?.key === "dodge",
+    )?.numeric;
+  if (!Number.isSafeInteger(dodge) || dodge! < 0) return refuse(`${cfg.label} 缺少已核实 Dodge`);
   const heroes = buildHeroEntities(state, refuse, cfg.label);
   if (!Array.isArray(heroes)) return heroes;
   try {
@@ -243,7 +240,7 @@ function deployNecromancer(state: GameState, level: NecromancerLevel): ApplyResu
       lootPool: { ...(d.lootPool ?? createLootState()), gold: d.gold },
       provisionWindows: true,
     }).battle!;
-    const message = `${cfg.label} 已按 ${cfg.ruling} 部署：Boss 进攻姿态/A，四英雄/G；等待显式 startBattle 洗先攻。完整 Boss 准入与 combatReady 停点保持。`;
+    const message = `${cfg.label} 已按专属房间部署：Boss 进攻姿态/A，四英雄/G；等待显式 startBattle 洗先攻。完整 Boss 准入与 combatReady 停点保持。`;
     return {
       state: {
         ...state,
@@ -273,12 +270,10 @@ export function deployNecromancerI(state: GameState): ApplyResult {
   return deployNecromancer(state, 1);
 }
 
-/** R-166 几何 + R-172 模式：Necromancer II 生产入口。 */
 export function deployNecromancerII(state: GameState): ApplyResult {
   return deployNecromancer(state, 2);
 }
 
-/** R-135 / R-166 / R-172：Necromancer III 生产入口。 */
 export function deployNecromancerIII(state: GameState): ApplyResult {
   return deployNecromancer(state, 3);
 }

@@ -285,7 +285,7 @@
 - 如果其他效果也要掷骰封锁建筑（例如 Boss 威胁），掷出和看守人相同的建筑时，**重掷**直到掷出空闲建筑。[R33]
 - 某些村庄技能可以「Remove the Caretaker from play」，把看守人移出（例：Hellion 的村庄技能「Sharpen Spear: Self [图标] 5t. or Intimidate: Remove the Caretaker from play」，R13 图例，也在 Hero_STAT_FRONT p3 卡面上）。
 - Hellion「Remove the Caretaker from play」只在当天有效，下一天照常掷看守人（R-042，暂定）。
-- **Haunted Graveyard**（R-125）：首日 d10 最低并列时，由玩家从并列最低者中选一名守卫；墓地被看守人／事件封锁或当天已接待英雄时，仍可完成守卫，建筑服务仍受封锁与每日一次限制。
+- **首日墓地守卫。** Necromancer II 的 Haunted Graveyard 与 III 的 The Restless Dead 效果相同。首日 d10 最低点数并列时，由玩家从并列最低者中选一名守卫。守卫可仅守卫，也可在服务合法时使用墓地效果。墓地被看守人或事件封锁，或当天已接待英雄时，仍可完成守卫。 [R-125](../rulings.md#r-125) · [R-277](../rulings.md#r-277necromancer-iii-首日墓地守卫)
 
 ### 4.4 访问建筑 [R33]
 

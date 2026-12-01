@@ -1,3 +1,4 @@
+import { NECROMANCER_ARMY } from "../../../../../data/src/core/bosses/necromancer";
 import type { DungeonState } from "../../../shared/dungeon/dungeon";
 import type { SpawnCard } from "../../../shared/core/spawn";
 import { readDungeonBossThreatScript } from "../threat-passive-runtime";
@@ -10,7 +11,7 @@ import { NECROMANCER_II_COMBAT_MONSTER_CARD_ID } from "./necromancer-ii";
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 
-function readMonsterDodge(card: MonsterCardView & { readonly dodge?: number }): number | undefined {
+function readMonsterDodge(card: MonsterCardView): number | undefined {
   if (Number.isSafeInteger(card.dodge) && card.dodge! >= 0) return card.dodge!;
   const printed = card.header_unlabeled_numbers?.find(
     (entry) => entry.anchor.type === "beside_icon" && entry.anchor.inside_icon?.key === "dodge",
@@ -44,7 +45,7 @@ export function firstBattleThreatDeck(
   if (matches.length !== 1)
     return {
       status: "refused",
-      reason: "Army of the Dead 缺唯一 Bone Captain 真实牌池实例，未部署（R-048）",
+      reason: "Army of the Dead 缺唯一 Bone Captain 真实牌池实例，未部署",
     };
   return {
     status: "ok",
@@ -60,16 +61,21 @@ export function firstBattleThreatEntry(
   const cardId = firstBattleMonster(d);
   if (!cardId) return { status: "ok", dungeon: d };
   const first = d.monsterPool?.active?.monsters[0];
-  if (!first || first.cardId !== cardId || first.stance !== "aggressive" || first.stanceSlots !== 2)
+  if (
+    !first ||
+    first.cardId !== cardId ||
+    first.stance !== "aggressive" ||
+    first.stanceSlots !== NECROMANCER_ARMY.stanceSlots
+  )
     return {
       status: "refused",
-      reason: "Army of the Dead 首场未先生成 Bone Captain，保持部署（R-048）",
+      reason: "Army of the Dead 首场未先生成 Bone Captain，保持部署",
     };
   return { status: "ok", dungeon: { ...d, necromancerIIArmyUsed: true } };
 }
 
 /**
- * Q-154 / R-204：首战即 Necromancer II Boss 战时，Army of the Dead 的 Bone Captain
+ * 首战即 Necromancer II Boss 战时，Army of the Dead 的 Bone Captain
  * 加入该场：取第一个可用的 2 格姿态位（Boss 通常占 aggressive，因此落 defensive），
  * 区域用已获批的 monsterStanceAreas；startRound 会按存活实体自动多洗入 1 张怪卡。
  */
@@ -81,14 +87,12 @@ export function applyNecromancerIIArmyBattleStart(state: GameState): ApplyResult
     (entity) => entity.monsterCardId === NECROMANCER_II_COMBAT_MONSTER_CARD_ID && !entity.dead,
   );
   if (!bossInPlay) return { state, events: [] };
-  const cardId = "monster_large:p001";
-  const card = b.monsters?.find((entry) => entry.id === cardId) as
-    (MonsterCardView & { readonly dodge?: number }) | undefined;
-  if (!card)
-    return rejectBattleCommand(state, "Army of the Dead：Bone Captain 战斗目录缺失（R-048）");
+  const { cardId, stanceSlots } = NECROMANCER_ARMY;
+  const card = b.monsters?.find((entry) => entry.id === cardId);
+  if (!card) return rejectBattleCommand(state, "Army of the Dead：Bone Captain 战斗目录缺失");
   const dodge = readMonsterDodge(card);
   if (dodge === undefined)
-    return rejectBattleCommand(state, "Army of the Dead：Bone Captain 缺少已核实 Dodge（R-048）");
+    return rejectBattleCommand(state, "Army of the Dead：Bone Captain 缺少已核实 Dodge");
   const living = b.entities.filter((entity) => entity.side === "monster" && !entity.dead);
   const occupied = new Set<number>();
   for (const entity of living) {
@@ -97,23 +101,24 @@ export function applyNecromancerIIArmyBattleStart(state: GameState): ApplyResult
       occupied.add(slot);
   }
   const stance = STANCES.find(
-    (_, index) => index + 2 <= STANCES.length && !occupied.has(index) && !occupied.has(index + 1),
+    (_, index) =>
+      index + stanceSlots <= STANCES.length &&
+      STANCES.slice(index, index + stanceSlots).every((_, offset) => !occupied.has(index + offset)),
   );
   if (!stance)
-    return rejectBattleCommand(state, "Army of the Dead：首场 Boss 战没有 2 格姿态位（R-048）");
+    return rejectBattleCommand(state, `Army of the Dead：首场 Boss 战没有 ${stanceSlots} 格姿态位`);
   const areaId = b.monsterStanceAreas?.[stance] ?? living[0]?.areaId;
-  if (!areaId)
-    return rejectBattleCommand(state, "Army of the Dead：Bone Captain 缺少已核实区域（R-048）");
+  if (!areaId) return rejectBattleCommand(state, "Army of the Dead：Bone Captain 缺少已核实区域");
   const entity: BattleEntity = {
     id: `necromancer-army:${cardId}`,
     side: "monster",
     hero: null,
     monsterCardId: cardId,
-    life: (card as { readonly life?: number }).life!,
+    life: card.life,
     dodge,
     areaId,
     stance,
-    stanceSlots: 2,
+    stanceSlots,
     wounds: 0,
     skillIds: [],
     guard: false,
@@ -133,7 +138,7 @@ export function applyNecromancerIIArmyBattleStart(state: GameState): ApplyResult
     events: [
       {
         type: "dungeonUpdated",
-        message: `Army of the Dead：Bone Captain 加入首场 Boss 战（${stance}、2 格；先攻 +1 张怪卡；Q-154）`,
+        message: `Army of the Dead：Bone Captain 加入首场 Boss 战（${stance}、${stanceSlots} 格；先攻 +1 张怪卡）`,
       },
     ],
   };

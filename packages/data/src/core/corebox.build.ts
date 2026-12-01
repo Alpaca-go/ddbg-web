@@ -17,6 +17,7 @@ import { buildDarkestBossContent } from "./bosses/darkest-boss-content.build";
 import { buildAbsoluteNothingnessSupport } from "./bosses/absolute-nothingness-support.build";
 import { buildDarkestBossAbilities } from "./bosses/darkest-boss-abilities.build";
 import { buildRuinsBossAbilities } from "./bosses/ruins-boss-abilities.build";
+import { NECROMANCER_ARMY, NECROMANCER_COMBAT } from "./bosses/necromancer";
 import { buildQuestCards } from "./quests/quest-cards.build";
 import { buildStygianRooms } from "./rooms/stygian-rooms.build";
 import { buildDarkestMonsterPool } from "./monsters/darkest-monster-pool.build";
@@ -153,6 +154,20 @@ export function buildNormalizedCorebox(input: NormalizedCoreboxInput): Normalize
   const lookup = createIconLookup(input.dictionary);
   const medium = buildMonsterMedium(input.monsterMedium, input.monsterMediumRaw, lookup);
   const large = buildMonsterLarge(input.monsterLarge, input.monsterLargeRaw, lookup);
+  for (const { summon } of Object.values(NECROMANCER_COMBAT)) {
+    if (
+      !medium.cards.some(
+        (card) => card.id === summon.cardId && card.name === summon.name && "skills" in card,
+      )
+    )
+      throw new Error(`Necromancer 召唤缺少对应战斗卡：${summon.cardId}`);
+  }
+  if (
+    !large.cards.some(
+      (card) => card.id === NECROMANCER_ARMY.cardId && card.name === NECROMANCER_ARMY.name,
+    )
+  )
+    throw new Error(`Army of the Dead 缺少对应战斗卡：${NECROMANCER_ARMY.cardId}`);
   const absolute_nothingness_support = buildAbsoluteNothingnessSupport(
     medium,
     large,

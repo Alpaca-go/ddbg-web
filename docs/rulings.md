@@ -1387,7 +1387,7 @@ Kyries 最终拍板。2026-10-06 授权助手先按规则书写下暂定裁定�
 - **裁定 / 批准**：Kyries 在聊天确认 Q-114 两项：Haunted Graveyard 首日 d10 最低并列时，由玩家从并列最低者中选一名守卫；墓地被看守人 / 事件封锁或当天已接待英雄时，仍可完成守卫，建筑服务沿用封锁与每日一次限制。
 - **范围**：仅 Necromancer II `boss_ability:p005` 的首日守卫。指定英雄首日必须访问墓地；可只守卫而不使用服务，也可在服务合法时使用正常墓地效果。并列待选不重掷，首日义务不因免费换姿态改给别人；不能以提前结束当天的技能绕过。
 - **依据**：卡面已核实文字；官方 R11、R33–34 / 规格书 §2.3、§4；歧义仅按本项目裁定处理，不使用 FAQ。
-- **状态**：Kyries 已确认，Q-114 关闭。
+- **状态**：Kyries 已确认，Q-114 关闭。III 级沿用本条效果，见 [R-277](#r-277necromancer-iii-首日墓地守卫)。
 
 ### R-126
 
@@ -1479,6 +1479,12 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 
 - **卡面**：核心盒中型怪物 FRONT p010（`monster_medium:p010`），卡头生命栏旁印有与 Gargoyle、Ghoul 同样式的护甲图样。
 - **已确认**：Bone Defender I 有常驻 Protection，见 [R-276](#r-276核心普通怪物生命与常驻-protection)。
+
+### Q-195：Necromancer III 首日墓地守卫
+
+- **卡面**：核心盒 Boss Abilities BACK p006（`boss_ability:p006`），倒置的村庄威胁栏 The Restless Dead。准备首日由最低点数英雄守墓，印刷写明该英雄不能使用墓地效果。BACK p005 的 Haunted Graveyard 则写明可照常使用。
+- **问题**：III 级是否沿用 II 级的并列待选、封锁或已接待时仍可完成守卫的流程，并在 III 级单独限制守卫使用墓地服务？[R-125](#r-125) 的审批范围是 II 级。
+- **状态**：已确认。III 级沿用 II 级效果，见 [R-277](#r-277necromancer-iii-首日墓地守卫)。
 
 ### Q-52
 
@@ -3669,3 +3675,9 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **裁定**：Kyries 确认 Maggot I 的生命为 6，Bone Defender I 有常驻 Protection。后者复用现行常驻 Protection 结算，R-083 的四张卡口径继续有效。
 - **依据**：核心盒中型怪物 FRONT p031 的生命心形、FRONT p010 生命栏旁的护甲图样，以及 Kyries 本次确认。Q-193、Q-194 结案。
 - **存档**：旧日志按 Maggot I 生命 1、Bone Defender I 无常驻 Protection 严格回放。旧档已部署的战斗按入场时的属性完成，继续游戏后新部署的战斗使用本条裁定。
+
+### R-277：Necromancer III 首日墓地守卫
+
+- **日期**：2026-12-01（Asia/Shanghai）。
+- **裁定**：Necromancer III 的村庄威胁 The Restless Dead 沿用 II 级 Haunted Graveyard 的全部首日守卫效果。d10 最低点数并列时，由玩家从并列者中选一名守卫。守卫可仅守卫，也可在服务合法时使用墓地效果。墓地封锁或当天已接待英雄时，仍可完成守卫。
+- **依据**：Kyries 确认「III级沿用II级效果」，适用于核心盒 Boss Abilities BACK p006（`boss_ability:p006`）倒置村庄栏。II 级处理见 [R-125](#r-125)。Q-195 结案。

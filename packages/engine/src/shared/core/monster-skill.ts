@@ -23,7 +23,7 @@ import {
 import { compileApprovedMonsterEffectPlan, compileMonsterEffectPlan } from "./monster-effect-plan";
 import { readWealdMonsterAttack } from "../../weald/monsters/monster-attack";
 import type { WealdMonsterAttack } from "../../../../data/src/weald/monsters/monster-rulings";
-import { readNecromancerISkillEffects } from "../../core/bosses/necromancer/necromancer-i-skill";
+import { readLegacyNecromancerSkill } from "../../core/bosses/necromancer/necromancer-i-skill";
 import { readHagIIntoPotAttack } from "../../weald/bosses/hag/hag-i-into-pot";
 import type {
   HeroSkillCardView,
@@ -369,9 +369,12 @@ export function readMonsterAttackView(
       ],
       effect_lines: [],
     };
-    return checkedEffects.data
+    const compiled = checkedEffects.data
       ? compileApprovedMonsterEffectPlan(view, checkedEffects.data.effects)
-      : { status: "ready", view };
+      : { status: "ready" as const, view };
+    return checked.data.summonOnHit === "targetArea" && compiled.status === "ready"
+      ? { ...compiled, necromancerSummon: true }
+      : compiled;
   }
   const excluded = new Set<number>();
   for (const effectLine of skill.effect_lines) {
@@ -391,7 +394,7 @@ export function readMonsterAttackView(
     verification: monster.verification,
     stats_line: skill.lines.flatMap((line, index) => (excluded.has(index) ? [] : [...line])),
   };
-  const necromancer = readNecromancerISkillEffects(view);
+  const necromancer = readLegacyNecromancerSkill(view);
   if (necromancer) return { status: "ready", view: necromancer, necromancerSummon: true };
   if (!effectsPlan) return { status: "ready", view };
   const compiled = compileMonsterEffectPlan(view, effectsPlan);
