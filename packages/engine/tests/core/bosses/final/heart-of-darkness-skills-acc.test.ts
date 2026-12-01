@@ -135,6 +135,8 @@ it("三招从结构化攻击读取 0–10 区间射程", () => {
     ({ id }) => id === HEART_OF_DARKNESS_MONSTER_CARD_ID,
   )!;
   for (const skill of card.skills) {
+    const rules = { ...skill.rules };
+    delete rules.range;
     const attack = readMonsterAttackView(
       {
         ...card,
@@ -143,7 +145,7 @@ it("三招从结构化攻击读取 0–10 区间射程", () => {
             ...skill,
             lines: [],
             unlabeled_numbers: [],
-            rules: { ...skill.rules, range: undefined },
+            rules,
           },
         ],
       },

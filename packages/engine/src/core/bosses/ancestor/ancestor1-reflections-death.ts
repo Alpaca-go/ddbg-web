@@ -1,4 +1,7 @@
-import { ANCESTOR_FIRST_FORM, ANCESTOR_REFLECTIONS } from "../../../../../data/src/core/bosses/ancestor";
+import {
+  ANCESTOR_FIRST_FORM,
+  ANCESTOR_REFLECTIONS,
+} from "../../../../../data/src/core/bosses/ancestor";
 import type { ApplyResult } from "../../../shared/core/command";
 import { IMPERFECT_REFLECTION_MONSTER_CARD_ID } from "./ancestor1-reflections-guard";
 import { readFinalFormSequence } from "../final/final-form-sequence";

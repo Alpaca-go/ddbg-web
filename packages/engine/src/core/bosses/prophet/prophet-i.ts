@@ -16,7 +16,6 @@ import type {
   BossSummonOk,
   BossThreatPassiveDungeonOk,
   BossThreatPassiveHamletOk,
-  ProphetWoodenPewIndex,
 } from "../types";
 
 /** 引擎脚本 id；与印刷卡 id 分离。 */

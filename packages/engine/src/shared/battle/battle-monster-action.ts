@@ -158,10 +158,7 @@ export function prepareMonsterAction(
   const ancestorTurn = ancestor1SkillAiShouldReplacePrepare(state, actor.id);
   if (ancestorReplicationSlot !== undefined && (!ancestorTurn || ancestor1StanceTrackFull(battle)))
     return rejectBattleCommand(state, "复制术需要 Ancestor 第一形态回合和空怪物姿态");
-  if (
-    ancestorTurn &&
-    (state.legacyAncestorReplication || ancestor1StanceTrackFull(battle))
-  ) {
+  if (ancestorTurn && (state.legacyAncestorReplication || ancestor1StanceTrackFull(battle))) {
     return applyAncestor1SkillFromStanceSelection(state, actor.id);
   }
   if (gestatingHeartSkillAiShouldReplacePrepare(state, actor.id)) {

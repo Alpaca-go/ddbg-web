@@ -4,7 +4,7 @@ import type { NormalizedTrinketCard } from "../../shared/schema";
 type TrinketStance = "support" | "ranged" | "defensive" | "aggressive";
 
 /** 核心盒饰品卡 p001/002/006/007/009/013/014/021/025/026/031–034，规则书 R26。 */
-type Definition = {
+export type AttackTrinketDefinition = {
   name: string;
   level: 1 | 2 | 3;
   crit: number;
@@ -17,6 +17,7 @@ type Definition = {
   damage?: number;
   woundOnDamage?: number;
 };
+type Definition = AttackTrinketDefinition;
 export const FORTUNATE_ARMLET_ID = "trinket:p025";
 
 export const ATTACK_TRINKET_RULES = {

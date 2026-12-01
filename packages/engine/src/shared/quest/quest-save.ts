@@ -308,9 +308,15 @@ export function createQuestSave(
   const shufflingHorrorRules = save.start.shufflingHorrorRules;
   const midBossResolution = save.start.darkestMidBossResolution;
   const ancestorReplication = save.start.ancestorReplicationRules;
-  if (typeof ancestorReplication === "object" && ancestorReplication.legacyCommandCount > commands.length)
+  if (
+    typeof ancestorReplication === "object" &&
+    ancestorReplication.legacyCommandCount > commands.length
+  )
     throw new Error("旧 Ancestor 复制术命令范围超出日志");
-  if (typeof midBossResolution === "object" && midBossResolution.legacyCommandCount > commands.length)
+  if (
+    typeof midBossResolution === "object" &&
+    midBossResolution.legacyCommandCount > commands.length
+  )
     throw new Error("旧最暗中途 Boss 结算的命令范围超出日志");
   if (
     typeof shufflingHorrorRules === "object" &&

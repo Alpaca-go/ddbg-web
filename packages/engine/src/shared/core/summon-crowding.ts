@@ -29,7 +29,11 @@ export function planSummonCrowding(state: GameState, areaId: string, width: 1 | 
     : { status: "invalid" as const };
 }
 
-export function insertSummonInitiative(battle: BattleState, seed: number, count: number): BattleState {
+export function insertSummonInitiative(
+  battle: BattleState,
+  seed: number,
+  count: number,
+): BattleState {
   if (!battle.encounter || count === 0) return battle;
   const deck = [...battle.encounter.deck];
   const rng = createRng(seed);

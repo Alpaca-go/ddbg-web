@@ -174,8 +174,14 @@ import {
 import { applyMammothCystSummonWhiteCell } from "../../core/bosses/mammoth-cyst/darkest-mammoth-cyst-combat-runtime";
 import { applyGestatingHeartSummon } from "../../core/bosses/final/gestating-heart-summon";
 import { applyAncestor1TimeHealsAll } from "../../core/bosses/ancestor/ancestor1-time-heals-all";
-import { applyAncestor1PerfectReplication, PERFECT_REPLICATION_SKILL_SLOT } from "../../core/bosses/ancestor/ancestor1-perfect-replication";
-import { applyAncestor1ImperfectReproduction, IMPERFECT_REPRODUCTION_SKILL_SLOT } from "../../core/bosses/ancestor/ancestor1-imperfect-reproduction";
+import {
+  applyAncestor1PerfectReplication,
+  PERFECT_REPLICATION_SKILL_SLOT,
+} from "../../core/bosses/ancestor/ancestor1-perfect-replication";
+import {
+  applyAncestor1ImperfectReproduction,
+  IMPERFECT_REPRODUCTION_SKILL_SLOT,
+} from "../../core/bosses/ancestor/ancestor1-imperfect-reproduction";
 import { applyHeartOfDarknessImpendingDoomRoll } from "../../core/bosses/final/heart-of-darkness-impending-doom";
 import { applyAncestor2SwiftTeleportation } from "../../core/bosses/ancestor/ancestor2-swift-teleportation";
 import { applyAncestor2DeployAbsoluteNothingness } from "../../core/bosses/ancestor/ancestor2-absolute-nothingness";
@@ -1032,15 +1038,23 @@ function dispatchCommand(
     return state.legacyAncestorReplication
       ? applyAncestor1PerfectReplication(state, command.actorId)
       : autoMonsterTurn(
-          state, { type: "autoMonsterTurn", actorId: command.actorId },
-          false, false, false, PERFECT_REPLICATION_SKILL_SLOT,
+          state,
+          { type: "autoMonsterTurn", actorId: command.actorId },
+          false,
+          false,
+          false,
+          PERFECT_REPLICATION_SKILL_SLOT,
         );
   if (command.type === "applyAncestor1ImperfectReproduction")
     return state.legacyAncestorReplication
       ? applyAncestor1ImperfectReproduction(state, command.actorId)
       : autoMonsterTurn(
-          state, { type: "autoMonsterTurn", actorId: command.actorId },
-          false, false, false, IMPERFECT_REPRODUCTION_SKILL_SLOT,
+          state,
+          { type: "autoMonsterTurn", actorId: command.actorId },
+          false,
+          false,
+          false,
+          IMPERFECT_REPRODUCTION_SKILL_SLOT,
         );
   if (command.type === "applyHeartOfDarknessImpendingDoomRoll")
     return applyHeartOfDarknessImpendingDoomRoll(state, command.actorId);

@@ -11,7 +11,9 @@ export const WHITE_CELL_TELEPORT_SKILL_SLOT = TELEPORT_SLOT;
 
 export function mammothTeleportTargetArea(roll: number): string | null {
   if (!Number.isSafeInteger(roll)) return null;
-  return MAMMOTH_TELEPORT_AREAS.find(([, first, last]) => first <= roll && roll <= last)?.[0] ?? null;
+  return (
+    MAMMOTH_TELEPORT_AREAS.find(([, first, last]) => first <= roll && roll <= last)?.[0] ?? null
+  );
 }
 
 function areaVacancy(

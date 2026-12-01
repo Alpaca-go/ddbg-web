@@ -203,12 +203,7 @@ export function applyAncestor1ImperfectReproduction(
     ...(battle.provisions ? { provisions: stressed.provisions } : {}),
   };
 
-  return summonImperfectReflection(
-    { ...state, battle },
-    actorId,
-    stressed.events,
-    stressTarget.id,
-  );
+  return summonImperfectReflection({ ...state, battle }, actorId, stressed.events, stressTarget.id);
 }
 
 export function summonImperfectReflection(

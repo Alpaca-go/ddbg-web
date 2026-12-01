@@ -308,7 +308,8 @@ export function expandDarkestMidBossInitiativeDeckSides(
     !state.legacyDarkestMidBossResolution && scriptId === DARKEST_MAMMOTH_CYST_SCRIPT_ID
       ? battle.entities.filter(
           (entity) => !entity.dead && entity.monsterCardId === WHITE_CELL_STALK.id,
-        ).length * (WHITE_CELL_STALK.actionsPerRound - 1)
+        ).length *
+        (WHITE_CELL_STALK.actionsPerRound - 1)
       : 0;
   const extra = Math.max(0, entry.printedInitiativeCards - actorMonsterSides) + whiteCellExtra;
   if (extra <= 0) return [...deck];

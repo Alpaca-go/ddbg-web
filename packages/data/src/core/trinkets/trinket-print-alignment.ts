@@ -1,4 +1,5 @@
 import { ATTACK_TRINKET_RULES } from "./attack-trinket-rules";
+import type { AttackTrinketDefinition } from "./attack-trinket-rules";
 import { CORE_TRINKET_BINDINGS } from "./core-trinket-bindings";
 import { STATUS_CHARM_RULES } from "./trinket-rules";
 
@@ -8,7 +9,7 @@ import { STATUS_CHARM_RULES } from "./trinket-rules";
  */
 export function attackTrinketPrintProblem(id: keyof typeof ATTACK_TRINKET_RULES): string | null {
   const binding = CORE_TRINKET_BINDINGS[id];
-  const rule = ATTACK_TRINKET_RULES[id];
+  const rule: AttackTrinketDefinition = ATTACK_TRINKET_RULES[id];
   const [front, back] = binding.faces();
   if (binding.name !== rule.name || binding.level !== rule.level)
     return `${id} 攻击饰品名称或等级与整面签名不一致`;

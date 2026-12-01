@@ -215,7 +215,7 @@ it("缺Boss、缺Dodge、缺房间目录、重复姿态均原子拒绝", () => {
             const { dodge: _dodge, ...withoutDodge } = c;
             void _dodge;
             return { ...withoutDodge, header_unlabeled_numbers: [] };
-          }),
+          }) as unknown as typeof catalog.monsters,
         },
       },
     },

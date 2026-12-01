@@ -27,7 +27,11 @@ export const DISPLACE_SLOT = 2;
 export const TELEPORT_SLOT = 3;
 
 const mammothCyst = { id: MAMMOTH_CYST.id, name: MAMMOTH_CYST.name, level: MAMMOTH_CYST.level };
-const whiteCell = { id: WHITE_CELL_STALK.id, name: WHITE_CELL_STALK.name, level: WHITE_CELL_STALK.level };
+const whiteCell = {
+  id: WHITE_CELL_STALK.id,
+  name: WHITE_CELL_STALK.name,
+  level: WHITE_CELL_STALK.level,
+};
 
 export const MAMMOTH_CYST_ATTACKS: readonly ApprovedAttack[] = [
   {

@@ -273,9 +273,9 @@ export function upgradeLegacyCatalogRules(
             if (!newSkill || !newRules || !equal(newRules[migration.key], migration.value))
               return row;
             const { rules: _rules, ...legacySkill } = newSkill;
-            const { [migration.key]: _rule, ...legacyRules } = newRules;
+            const legacyRules: Record<string, unknown> = { ...newRules };
+            delete legacyRules[migration.key];
             void _rules;
-            void _rule;
             if (migration.addedEffects) {
               if (!equal(record(legacyRules.effects)?.effects, migration.addedEffects)) return row;
               delete legacyRules.effects;

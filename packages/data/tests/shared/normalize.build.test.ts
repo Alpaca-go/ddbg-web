@@ -483,7 +483,8 @@ it("普通怪物头部只批准指定栏位的图样别名，并拒绝生命数�
     .parse(readDataJson("extract/corebox/raw/monster_medium.json"))
     .cards.find((entry) => entry.id === card.id)!;
   const previous = card.resistances[0]!;
-  const alias = createIconLookup(loadIconDictionary()).resolve("eeeeeeeeee");
+  // 词典未收录的占位指纹；只用于本测试替换同一抗性栏位。
+  const alias = createIconLookup(loadIconDictionary()).resolve("e".repeat(10));
   const placement = raw.faces.front.icons.find(
     ({ iconId, decor }) => !decor && iconId === previous.iconId,
   )!;

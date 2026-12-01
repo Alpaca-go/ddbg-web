@@ -103,7 +103,8 @@ it("核准行接受同位置的新图样，描述区域出现的同义图样不�
   const changed = structuredClone(raw);
   const face = changed.cards[0]!.faces.front;
   const oldId = printIcon("draw_negative_quirk", 978);
-  const alias = "1111111111";
+  // 未登记图样的占位指纹；只用于本测试替换同位置图样。
+  const alias = "1".repeat(10);
   face.icons = face.icons.map((icon) =>
     icon.iconId === oldId ? { ...icon, iconId: alias } : icon,
   );

@@ -368,6 +368,7 @@ it("核心盒普通怪物的 69 招攻击已录入核准规则", () => {
 });
 
 it.each(approvedAttacks)("%s 的核准规则与旧路径在十个骰面上一致", (_, base, skill, attack) => {
+  if (!("range" in attack)) throw new Error("核准攻击缺少射程字段");
   const { slot } = skill;
   const { coreAttack: _current, ...legacyRules } = skill.rules!;
   void _current;

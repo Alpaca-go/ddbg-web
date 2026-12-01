@@ -183,9 +183,11 @@ export function applyAncestor1PerfectReplication(
     ...attackEvents,
     {
       type: "dungeonUpdated",
-      message: description + (attackEvents.length
-        ? "（Guard）"
-        : "（Guard；boss_ability:p034；当前牌堆洗入1张先攻，R31）"),
+      message:
+        description +
+        (attackEvents.length
+          ? "（Guard）"
+          : "（Guard；boss_ability:p034；当前牌堆洗入1张先攻，R31）"),
     },
   ];
   const ended = attackEvents.length ? endAfterCasualties({ state: guarded, events }) : null;
