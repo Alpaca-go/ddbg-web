@@ -57,8 +57,12 @@ import {
 import { MAMMOTH_CYST_COMBAT_MONSTER_CARD_ID } from "../../core/bosses/mammoth-cyst/darkest-mammoth-cyst-combat-runtime";
 import { mammothCystProductionCombatActive } from "../../core/bosses/mammoth-cyst/mammoth-cyst-i-deploy";
 import {
-  applyShufflingHorrorUndulations,
-  shufflingHorrorRearrangesStances,
+  applyLegacyShufflingHorrorUndulations,
+  allMonsterStanceSlotsFilled,
+  SHUFFLING_HORROR_COMBAT_MONSTER_CARD_ID,
+  SHUFFLING_HORROR_ECHOING_DISASSEMBLY_SKILL_SLOT,
+  shufflingHorrorSkillEffect,
+  type ShufflingHorrorEffect,
 } from "../../core/bosses/shuffling-horror/darkest-shuffling-horror-combat-runtime";
 import { shufflingHorrorProductionCombatActive } from "../../core/bosses/shuffling-horror/shuffling-horror-i-deploy";
 import { getBossScript } from "../../core/bosses/registry";
@@ -85,6 +89,7 @@ export type PreparedMonsterAction = {
   readonly selectionRoll: number | null;
   /** Speed 定位最多执行一次；攻击仍走既有技能命令与 RNG。 */
   readonly positioned?: true;
+  readonly shufflingHorrorEffect?: ShufflingHorrorEffect;
 };
 
 export type MonsterActionPreparedEvent = PreparedMonsterAction & {
@@ -101,6 +106,7 @@ export function prepareMonsterAction(
   command: PrepareMonsterActionCommand,
   historicalCollectorPlacement = false,
   historicalFanaticRules = false,
+  historicalShufflingHorror = false,
 ): ApplyResult {
   const battle = state.battle;
   if (!battle) return rejectBattleCommand(state, "尚未创建战斗沙盒");
@@ -158,9 +164,18 @@ export function prepareMonsterAction(
   const hagContext = readHagRuntimeContext(state);
   const fixedHagBoil =
     hagContext && actor.monsterCardId === hagContext.fullId && battle.hagCauldron;
+  const horrorTurn =
+    shufflingHorrorProductionCombatActive(state) &&
+    card.id === SHUFFLING_HORROR_COMBAT_MONSTER_CARD_ID;
   let selected: MonsterSkillSelection;
   let needsRoll = false;
-  if (forceWilburMark) {
+  if (horrorTurn && !historicalShufflingHorror && !allMonsterStanceSlotsFilled(battle)) {
+    selected = {
+      status: "selected",
+      skillSlot: SHUFFLING_HORROR_ECHOING_DISASSEMBLY_SKILL_SLOT,
+      roll: null,
+    };
+  } else if (forceWilburMark) {
     const scriptId = resolveEncounterBossScriptId(state);
     const script = scriptId ? getBossScript(scriptId) : undefined;
     const slot = script ? readSwinePrinceIWilburMarkSkillSlot(script) : null;
@@ -220,11 +235,12 @@ export function prepareMonsterAction(
   }
 
   if (
-    shufflingHorrorProductionCombatActive(state) &&
-    shufflingHorrorRearrangesStances(card, selected.skillSlot)
+    horrorTurn &&
+    historicalShufflingHorror &&
+    shufflingHorrorSkillEffect(card, selected.skillSlot) === "rearrangeHeroStances"
   ) {
     // 姿态重排沿用专用入口。
-    return applyShufflingHorrorUndulations(
+    return applyLegacyShufflingHorrorUndulations(
       {
         ...state,
         battle: {
@@ -380,10 +396,15 @@ export function prepareMonsterAction(
       ],
     };
   }
+  const horrorEffect =
+    horrorTurn && !historicalShufflingHorror
+      ? shufflingHorrorSkillEffect(card, selected.skillSlot)
+      : undefined;
   const action: PreparedMonsterAction = {
     actorId: actor.id,
     skillSlot: selected.skillSlot,
     targetId: target.targetId,
+    ...(horrorEffect && { shufflingHorrorEffect: horrorEffect }),
     selectionRoll: selected.roll,
   };
   return {

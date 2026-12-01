@@ -1,3 +1,4 @@
+import { continueShufflingHorrorSkill } from "../../core/bosses/shuffling-horror/darkest-shuffling-horror-combat-runtime";
 import { endRoundWealdOak, waitingForWealdOak } from "../../weald/quests/burning-oak";
 import {
   expandShriekerIInitiative,
@@ -1026,6 +1027,12 @@ export function recordMonsterSkill(
       resolved,
     );
     return finishTurn(withPitToss.state, resolved.actorId, withPitToss.events);
+  }
+  const horror = resolved.shufflingHorror;
+  if (horror) {
+    const applied = continueShufflingHorrorSkill(morphed, horror.effect, horror.hit);
+    if (applied.events.some((event) => event.type === "commandRefused")) return applied;
+    return finishTurn(applied.state, resolved.actorId, applied.events);
   }
   const withPitToss = chainTemplarImpalerBodySlamPitTossAfterMonsterSkill(morphed, resolved);
   const withTeleport = chainWhiteCellTeleportAfterMonsterSkill(withPitToss, resolved);

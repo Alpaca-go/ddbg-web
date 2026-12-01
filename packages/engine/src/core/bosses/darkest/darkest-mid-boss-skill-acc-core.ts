@@ -1,3 +1,5 @@
+import { autoMonsterTurn } from "../../../shared/battle/battle-monster-auto";
+import type { ShufflingHorrorEffect } from "../shuffling-horror/darkest-shuffling-horror-combat-runtime";
 import {
   distance,
   rejectBattleCommand,
@@ -95,6 +97,7 @@ export function runDarkestMidBossSkillAcc(
   skillSlot: number,
   skillLabel: string,
   ctx: DarkestMidBossSkillAccContext,
+  shufflingHorrorEffect?: ShufflingHorrorEffect,
 ): ApplyResult {
   const resolved = resolveMidBossActor(state, actorId, skillLabel, ctx);
   if ("events" in resolved) return resolved;
@@ -114,17 +117,20 @@ export function runDarkestMidBossSkillAcc(
         skillSlot,
         targetId: targetPick.targetId,
         selectionRoll: null,
+        ...(shufflingHorrorEffect && { shufflingHorrorEffect }),
       },
     },
   };
   const skill = card.skills.find((entry) => entry.slot === skillSlot);
   const skillPlan = skill?.rules?.effects;
-  const played = playMonsterSkill(prepared, {
-    type: "playMonsterSkill",
-    actorId: actor.id,
-    skillSlot,
-    targetId: targetPick.targetId,
-  });
+  const played = shufflingHorrorEffect
+    ? autoMonsterTurn(prepared, { type: "autoMonsterTurn", actorId: actor.id })
+    : playMonsterSkill(prepared, {
+        type: "playMonsterSkill",
+        actorId: actor.id,
+        skillSlot,
+        targetId: targetPick.targetId,
+      });
   if (played.events.some((event) => event.type === "commandRefused")) return played;
   const effectNote = skillPlan
     ? "含 verified 效果线"

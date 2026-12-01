@@ -1,3 +1,4 @@
+import { nextBattleRoll } from "../../../../src/shared/dungeon/encounter";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, beforeEach } from "vitest";
 import { createBattleState, type BattleEntity } from "../../../../src/shared/battle/battle";
@@ -10,8 +11,8 @@ import {
   ensureDarkestMidBossScriptsRegistered,
 } from "../../../../src/core/bosses/darkest/darkest-mid-boss-scripts";
 import {
-  applyShufflingHorrorEchoingDisassembly,
-  applyShufflingHorrorUndulations,
+  applyLegacyShufflingHorrorEchoingDisassembly,
+  applyLegacyShufflingHorrorUndulations,
   DARKEST_MID_BOSS_HERO_STANCE_AREAS,
   DARKEST_MID_BOSS_MONSTER_STANCE_AREAS,
   SHUFFLING_HORROR_COMBAT_MONSTER_CARD_ID,
@@ -154,6 +155,39 @@ function onHorrorTurn(state: GameState): GameState {
   };
 }
 
+function attackFixture(hitCount: number): GameState {
+  const base = onHorrorTurn(horrorBattle());
+  const battle = base.battle!;
+  const actorArea = DARKEST_MID_BOSS_MONSTER_STANCE_AREAS.aggressive;
+  const targetArea = DARKEST_MID_BOSS_HERO_STANCE_AREAS.aggressive;
+  let cursor = 0;
+  while (nextBattleRoll(base.seed, cursor) !== 5) cursor++;
+  return {
+    ...base,
+    battle: {
+      ...battle,
+      rngCursor: cursor,
+      areas: battle.areas.map((area) =>
+        area.id === actorArea
+          ? { ...area, adjacent: [...area.adjacent, targetArea] }
+          : area.id === targetArea
+            ? { ...area, adjacent: [...area.adjacent, actorArea] }
+            : area,
+      ),
+      entities: battle.entities.map((entity) =>
+        entity.side !== "hero"
+          ? entity
+          : {
+              ...entity,
+              areaId: targetArea,
+              life: 30,
+              dodge: Number(entity.id.slice(1)) < hitCount ? 0 : 99,
+            },
+      ),
+    },
+  };
+}
+
 describe("Shuffling Horror · Undulations", () => {
   beforeEach(() => {
     ensureDarkestMidBossScriptsRegistered();
@@ -167,7 +201,7 @@ describe("Shuffling Horror · Undulations", () => {
         .battle!.entities.filter((entity) => entity.side === "hero")
         .map((entity) => [entity.id, entity.areaId]),
     );
-    const result = applyShufflingHorrorUndulations(onHorrorTurn(before), "horror");
+    const result = applyLegacyShufflingHorrorUndulations(onHorrorTurn(before), "horror");
     expect(result.events.some((event) => event.type === "commandRefused")).toBe(false);
     const heroes = result.state.battle!.entities.filter((entity) => entity.side === "hero");
     expect(heroes).toHaveLength(4);
@@ -184,9 +218,9 @@ describe("Shuffling Horror · Undulations", () => {
 
   it("拒绝非 Horror 实体与非 p016 脚本", () => {
     const state = onHorrorTurn(horrorBattle());
-    const wrongActor = applyShufflingHorrorUndulations(state, "h0");
+    const wrongActor = applyLegacyShufflingHorrorUndulations(state, "h0");
     expect(wrongActor.events.some((event) => event.type === "commandRefused")).toBe(true);
-    const templars = applyShufflingHorrorUndulations(
+    const templars = applyLegacyShufflingHorrorUndulations(
       {
         ...state,
         dungeon: {
@@ -199,17 +233,20 @@ describe("Shuffling Horror · Undulations", () => {
     expect(templars.events.some((event) => event.type === "commandRefused")).toBe(true);
   });
 
-  it("显式命令经 applyCommand 接线并结束 Horror 回合", () => {
-    const result = applyCommand(onHorrorTurn(horrorBattle()), {
+  it.each([0, 2])("Undulations 有 %i 名命中时按整次攻击决定是否重排", (hitCount) => {
+    const state = attackFixture(hitCount);
+    const result = applyCommand(state, {
       type: "applyShufflingHorrorUndulations",
       actorId: "horror",
     });
-    expect(result.events.some((event) => event.type === "commandRefused")).toBe(false);
-    expect(
-      result.events.some(
-        (event) => event.type === "dungeonUpdated" && event.message.includes("Undulations"),
-      ),
-    ).toBe(true);
+    expect(result.events.filter((event) => event.type === "commandRefused")).toEqual([]);
+    const attack = result.events.find((event) => event.type === "monsterSkillTargetsResolved")!;
+    expect(attack.resolutions.filter(({ outcome }) => outcome === "hit")).toHaveLength(hitCount);
+    const rearrangements = result.events.filter(
+      (event) => event.type === "dungeonUpdated" && event.message.includes("重排英雄姿态"),
+    );
+    expect(rearrangements).toHaveLength(hitCount ? 1 : 0);
+    expect(result.state.battle!.rngCursor - state.battle!.rngCursor).toBe(hitCount ? 4 : 1);
   });
 
   it("boss_ability:p033 combatReady 已批准为 true", () => {
@@ -235,7 +272,7 @@ describe("Shuffling Horror · Echoing Disassembly", () => {
 
   it("空槽召唤 Cultist Priest 与 Malignant Growth，并各洗入 1 张先攻卡", () => {
     const before = onHorrorTurn(horrorBattle());
-    const result = applyShufflingHorrorEchoingDisassembly(before, "horror");
+    const result = applyLegacyShufflingHorrorEchoingDisassembly(before, "horror");
     expect(result.events.some((event) => event.type === "commandRefused")).toBe(false);
     const monsters = result.state.battle!.entities.filter(
       (entity) => entity.side === "monster" && !entity.dead,
@@ -253,7 +290,9 @@ describe("Shuffling Horror · Echoing Disassembly", () => {
     expect(result.events.find((event) => event.type === "dungeonUpdated")?.message).toContain(
       "先攻 +2",
     );
-    expect(applyShufflingHorrorEchoingDisassembly(before, "horror").state).toEqual(result.state);
+    expect(applyLegacyShufflingHorrorEchoingDisassembly(before, "horror").state).toEqual(
+      result.state,
+    );
   });
 
   it("Crowded 区英雄 +2 压力、Torch −1，与召唤并存", () => {
@@ -291,7 +330,7 @@ describe("Shuffling Horror · Echoing Disassembly", () => {
       (entity) => entity.side === "hero" && entity.areaId === crowdedArea,
     );
     expect(crowdedHeroes).toHaveLength(2);
-    const result = applyShufflingHorrorEchoingDisassembly(game, "horror");
+    const result = applyLegacyShufflingHorrorEchoingDisassembly(game, "horror");
     expect(result.events.some((event) => event.type === "commandRefused")).toBe(false);
     for (const hero of crowdedHeroes) {
       expect(result.state.battle!.entities.find((entity) => entity.id === hero.id)!.stress).toBe(
@@ -337,7 +376,7 @@ describe("Shuffling Horror · Echoing Disassembly", () => {
         ],
       },
     };
-    const result = applyShufflingHorrorEchoingDisassembly(withPriest, "horror");
+    const result = applyLegacyShufflingHorrorEchoingDisassembly(withPriest, "horror");
     expect(result.events.some((event) => event.type === "commandRefused")).toBe(false);
     expect(result.events.find((event) => event.type === "dungeonUpdated")?.message).toContain(
       "跳过已在场 monster_medium:p072",
@@ -413,19 +452,19 @@ describe("Shuffling Horror · Echoing Disassembly", () => {
         ],
       },
     };
-    const result = applyShufflingHorrorEchoingDisassembly(filled, "horror");
+    const result = applyLegacyShufflingHorrorEchoingDisassembly(filled, "horror");
     expect(result.events.some((event) => event.type === "commandRefused")).toBe(true);
   });
 
   it("拒绝非 Horror 实体与非 p016 脚本", () => {
     const state = onHorrorTurn(horrorBattle());
     expect(
-      applyShufflingHorrorEchoingDisassembly(state, "h0").events.some(
+      applyLegacyShufflingHorrorEchoingDisassembly(state, "h0").events.some(
         (event) => event.type === "commandRefused",
       ),
     ).toBe(true);
     expect(
-      applyShufflingHorrorEchoingDisassembly(
+      applyLegacyShufflingHorrorEchoingDisassembly(
         {
           ...state,
           dungeon: {
@@ -438,16 +477,20 @@ describe("Shuffling Horror · Echoing Disassembly", () => {
     ).toBe(true);
   });
 
-  it("显式命令经 applyCommand 接线", () => {
-    const result = applyCommand(onHorrorTurn(horrorBattle()), {
+  it.each([0, 2, 4])("Echoing 有 %i 名命中时仅为命中施压，降光和召唤各一次", (hitCount) => {
+    const state = attackFixture(hitCount);
+    const result = applyCommand(state, {
       type: "applyShufflingHorrorEchoingDisassembly",
       actorId: "horror",
     });
-    expect(result.events.some((event) => event.type === "commandRefused")).toBe(false);
-    expect(
-      result.events.some(
-        (event) => event.type === "dungeonUpdated" && event.message.includes("Echoing Disassembly"),
-      ),
-    ).toBe(true);
+    expect(result.events.filter((event) => event.type === "commandRefused")).toEqual([]);
+    const battle = result.state.battle!;
+    expect(battle.light).toBe(state.battle!.light - 1);
+    expect(battle.entities.filter((e) => e.side === "hero").map((e) => e.stress)).toEqual(
+      [0, 1, 2, 3].map((i) => (i < hitCount ? 2 : 0)),
+    );
+    for (const cardId of SHUFFLING_HORROR_ECHOING_SUMMON_CARD_IDS)
+      expect(battle.entities.filter((e) => e.monsterCardId === cardId)).toHaveLength(1);
+    expect(battle.rngCursor - state.battle!.rngCursor).toBe(3);
   });
 });

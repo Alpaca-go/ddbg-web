@@ -1,3 +1,4 @@
+import { ECHOING_LIGHT } from "../../../../data/src/core/bosses/shuffling-horror";
 import { withToxicMushrooms } from "../../weald/rooms/battle-toxic-mushrooms";
 import { beginDamageStoneWindow, damageStoneHealthEffects } from "./battle-damage-stone";
 import { distance, rejectBattleCommand, skillTargetView, writeResolution } from "./battle";
@@ -197,7 +198,16 @@ export function playMonsterSkillTargets(
     effects = resolve(roll);
     results = effects.filter((e) => e.status === "resolved");
   }
-  const resolutions = results.map((e) => e.resolution);
+  const horrorEffect = battle.monsterAction?.shufflingHorrorEffect;
+  const resolutions = results.map(({ resolution }, index) =>
+    horrorEffect === "summonMissingSupports"
+      ? {
+          ...resolution,
+          targetLightDelta: 0,
+          actorLightDelta: index === 0 ? ECHOING_LIGHT.amount : 0,
+        }
+      : resolution,
+  );
   const representative = resolutions.find((r) => r.outcome === "crit") ?? resolutions[0]!;
   const healthEffects = multiTargetHealthEffects(results);
   const actorWounds = projectActorWounds(
@@ -278,6 +288,12 @@ export function playMonsterSkillTargets(
     ...event,
     type: "monsterSkillResolved" as const,
     resolution: representative,
+    ...(horrorEffect && {
+      shufflingHorror: {
+        effect: horrorEffect,
+        hit: resolutions.some(({ outcome }) => outcome === "hit" || outcome === "crit"),
+      },
+    }),
     casualtyIds,
     targetIds: targets.map((e) => e.id),
     shuffleChooserId: primary.id,

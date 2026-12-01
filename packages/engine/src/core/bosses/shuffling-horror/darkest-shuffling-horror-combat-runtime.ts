@@ -33,13 +33,18 @@ export const SHUFFLING_HORROR_ECHOING_STRESS_AMOUNT = ECHOING_STRESS.amount;
 export const SHUFFLING_HORROR_ECHOING_LIGHT_DELTA = ECHOING_LIGHT.amount;
 export const SHUFFLING_HORROR_ECHOING_SUMMON_CARD_IDS = SHUFFLING_HORROR_SUMMON_IDS;
 
-export function shufflingHorrorRearrangesStances(card: MonsterCardView, slot: number): boolean {
-  if (card.id !== SHUFFLING_HORROR.id) return false;
+export type ShufflingHorrorEffect = "rearrangeHeroStances" | "summonMissingSupports";
+
+export function shufflingHorrorSkillEffect(
+  card: MonsterCardView,
+  slot: number,
+): ShufflingHorrorEffect | undefined {
+  if (card.id !== SHUFFLING_HORROR.id) return undefined;
   const attack = card.skills.find((skill) => skill.slot === slot)?.rules?.coreAttack;
-  if (attack === undefined) return slot === UNDULATIONS_SLOT;
-  return (
-    "shufflingHorrorEffect" in attack && attack.shufflingHorrorEffect === "rearrangeHeroStances"
-  );
+  if (attack !== undefined)
+    return "shufflingHorrorEffect" in attack ? attack.shufflingHorrorEffect : undefined;
+  if (slot === UNDULATIONS_SLOT) return "rearrangeHeroStances";
+  if (slot === ECHOING_DISASSEMBLY_SLOT) return "summonMissingSupports";
 }
 
 const STANCE_ORDER: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
@@ -228,7 +233,7 @@ function occupiedMonsterStanceIndexes(battle: BattleState): Set<number> {
   return occupied;
 }
 
-function allMonsterStanceSlotsFilled(battle: BattleState): boolean {
+export function allMonsterStanceSlotsFilled(battle: BattleState): boolean {
   const occupied = occupiedMonsterStanceIndexes(battle);
   for (let slot = 0; slot < STANCE_ORDER.length; slot += 1) {
     if (!occupied.has(slot)) return false;
@@ -285,10 +290,20 @@ function monsterInPlay(battle: BattleState, cardId: string): boolean {
 }
 
 /** boss_ability:p033：洗混全部英雄姿态牌，从 front（aggressive）起随机放回。 */
-export function applyShufflingHorrorUndulations(state: GameState, actorId: string): ApplyResult {
+export function applyLegacyShufflingHorrorUndulations(
+  state: GameState,
+  actorId: string,
+): ApplyResult {
   const resolved = shufflingHorrorActor(state, actorId, "Undulations");
   if ("events" in resolved) return resolved;
-  const { battle } = resolved;
+  const applied = rearrangeHeroStances({ state, events: [] });
+  if (applied.events.some((event) => event.type === "commandRefused")) return applied;
+  return finishTurn(applied.state, actorId, applied.events);
+}
+
+function rearrangeHeroStances(result: ApplyResult): ApplyResult {
+  const { state } = result;
+  const battle = state.battle!;
   const heroes = livingHeroes(battle);
   if (!heroes.length) return rejectBattleCommand(state, "Undulations：场上无可用英雄姿态");
   const { order, cursor } = shuffleHeroIds(
@@ -311,16 +326,20 @@ export function applyShufflingHorrorUndulations(state: GameState, actorId: strin
     rngCursor: cursor,
     monsterAction: null,
   };
-  return finishTurn({ ...state, battle: nextBattle }, actorId, [
-    {
-      type: "dungeonUpdated",
-      message: `Shuffling Horror · Undulations：${order.join("→")} 自 front 重排英雄姿态`,
-    },
-  ]);
+  return {
+    state: { ...state, battle: nextBattle },
+    events: [
+      ...result.events,
+      {
+        type: "dungeonUpdated",
+        message: `Shuffling Horror · Undulations：${order.join("→")} 自 front 重排英雄姿态`,
+      },
+    ],
+  };
 }
 
 /** boss_ability:p033：怪物姿态轨未满时召唤 Cultist Priest / Malignant Growth（已在场则跳过）。 */
-export function applyShufflingHorrorEchoingDisassembly(
+export function applyLegacyShufflingHorrorEchoingDisassembly(
   state: GameState,
   actorId: string,
 ): ApplyResult {
@@ -335,7 +354,31 @@ export function applyShufflingHorrorEchoingDisassembly(
   const effectApplied = applyEchoingDisassemblyTargetEffects(state, battle, actor);
   if ("events" in effectApplied) return effectApplied;
   battle = effectApplied.battle;
+  const applied = summonEchoingSupports(
+    { state: { ...state, battle }, events: [] },
+    false,
+    lightBefore,
+  );
+  if (applied.events.some((event) => event.type === "commandRefused")) return { ...applied, state };
+  return finishTurn(applied.state, actorId, applied.events);
+}
 
+export function continueShufflingHorrorSkill(
+  result: ApplyResult,
+  effect: ShufflingHorrorEffect,
+  hit: boolean,
+): ApplyResult {
+  if (effect === "rearrangeHeroStances") return hit ? rearrangeHeroStances(result) : result;
+  return summonEchoingSupports(result, true);
+}
+
+function summonEchoingSupports(
+  result: ApplyResult,
+  skipFullTrack: boolean,
+  lightBefore = result.state.battle!.light,
+): ApplyResult {
+  const { state } = result;
+  let battle = state.battle!;
   const occupied = occupiedMonsterStanceIndexes(battle);
   const summoned: string[] = [];
   const skipped: string[] = [];
@@ -352,6 +395,7 @@ export function applyShufflingHorrorEchoingDisassembly(
     if (!meta) return rejectBattleCommand(state, `${cardId} 缺少目录占格，不能伪造召唤`);
     const stance = pickOpenMonsterStance(occupied, meta.stanceSlots);
     if (!stance) {
+      if (skipFullTrack) continue;
       return rejectBattleCommand(state, `Echoing Disassembly：${cardId} 无可用怪物姿态占位`);
     }
     const card = readMonsterCard(state, battle, cardId);
@@ -416,12 +460,16 @@ export function applyShufflingHorrorEchoingDisassembly(
     rngCursor,
     monsterAction: null,
   };
-  return finishTurn({ ...state, battle: nextBattle }, actorId, [
-    {
-      type: "dungeonUpdated",
-      message: `Shuffling Horror · Echoing Disassembly：${parts.join("；")}`,
-    },
-  ]);
+  return {
+    state: { ...state, battle: nextBattle },
+    events: [
+      ...result.events,
+      {
+        type: "dungeonUpdated",
+        message: `Shuffling Horror · Echoing Disassembly：${parts.join("；") || "无可召唤单位"}`,
+      },
+    ],
+  };
 }
 
 export type ApplyShufflingHorrorUndulationsCommand = {

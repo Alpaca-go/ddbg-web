@@ -52,6 +52,7 @@ import {
   deployFanaticIII,
 } from "../../core/bosses/fanatic/fanatic-i-deploy";
 import { deployTemplarsI } from "../../core/bosses/templars/templars-i-deploy";
+import { shufflingHorrorProductionCombatActive } from "../../core/bosses/shuffling-horror/shuffling-horror-i-deploy";
 import { deployShufflingHorrorI } from "../../core/bosses/shuffling-horror/shuffling-horror-i-deploy";
 import { deployMammothCystI } from "../../core/bosses/mammoth-cyst/mammoth-cyst-i-deploy";
 import {
@@ -160,10 +161,16 @@ import {
 import { chooseWealdMonsterSummon } from "../../weald/monsters/monster-summon";
 import { chooseCollectorISummon } from "../../core/bosses/collector/collector-i-combat-runtime";
 import {
-  applyShufflingHorrorEchoingDisassembly,
-  applyShufflingHorrorUndulations,
+  allMonsterStanceSlotsFilled,
+  shufflingHorrorSkillEffect,
+  applyLegacyShufflingHorrorEchoingDisassembly,
+  applyLegacyShufflingHorrorUndulations,
 } from "../../core/bosses/shuffling-horror/darkest-shuffling-horror-combat-runtime";
-import { applyShufflingHorrorLacerate } from "../../core/bosses/shuffling-horror/darkest-shuffling-horror-skills-acc";
+import {
+  applyShufflingHorrorLacerate,
+  playShufflingHorrorUndulations,
+  playShufflingHorrorEchoingDisassembly,
+} from "../../core/bosses/shuffling-horror/darkest-shuffling-horror-skills-acc";
 import { applyMammothCystSummonWhiteCell } from "../../core/bosses/mammoth-cyst/darkest-mammoth-cyst-combat-runtime";
 import { applyGestatingHeartSummon } from "../../core/bosses/final/gestating-heart-summon";
 import { applyAncestor1TimeHealsAll } from "../../core/bosses/ancestor/ancestor1-time-heals-all";
@@ -304,6 +311,10 @@ export type MonsterSkillResolvedEvent = {
   readonly roll: number | null;
   readonly actorDead: boolean;
   readonly resolution: HeroSkillResolution;
+  readonly shufflingHorror?: {
+    readonly effect: import("../../core/bosses/shuffling-horror/darkest-shuffling-horror-combat-runtime").ShufflingHorrorEffect;
+    readonly hit: boolean;
+  };
 };
 
 export type MonsterSkillTargetsResolvedEvent = Omit<
@@ -627,6 +638,7 @@ function dispatchCommand(
   legacyCardReview: boolean,
   historicalCollectorPlacement: boolean,
   historicalFanaticRules: boolean,
+  historicalShufflingHorror: boolean,
 ): ApplyResult {
   if (state.dungeon?.darkest?.excavation?.stage === "provisions")
     return command.type === "resolveChoice"
@@ -983,13 +995,24 @@ function dispatchCommand(
       command,
       historicalCollectorPlacement,
       historicalFanaticRules,
+      historicalShufflingHorror,
     );
   if (command.type === "autoMonsterTurn")
-    return autoMonsterTurn(state, command, historicalCollectorPlacement, historicalFanaticRules);
+    return autoMonsterTurn(
+      state,
+      command,
+      historicalCollectorPlacement,
+      historicalFanaticRules,
+      historicalShufflingHorror,
+    );
   if (command.type === "applyShufflingHorrorUndulations")
-    return applyShufflingHorrorUndulations(state, command.actorId);
+    return historicalShufflingHorror
+      ? applyLegacyShufflingHorrorUndulations(state, command.actorId)
+      : playShufflingHorrorUndulations(state, command.actorId);
   if (command.type === "applyShufflingHorrorEchoingDisassembly")
-    return applyShufflingHorrorEchoingDisassembly(state, command.actorId);
+    return historicalShufflingHorror
+      ? applyLegacyShufflingHorrorEchoingDisassembly(state, command.actorId)
+      : playShufflingHorrorEchoingDisassembly(state, command.actorId);
   if (command.type === "applyShufflingHorrorLacerate")
     return applyShufflingHorrorLacerate(state, command.actorId);
   if (command.type === "applyMammothCystSummonWhiteCell")
@@ -1049,7 +1072,40 @@ function dispatchCommand(
   if (command.type === "playHeroSkill") return playHeroSkill(state, command);
   if (command.type === "playHeroSkillTargets") return playHeroSkillTargets(state, command);
   if (command.type === "playHeroSkillEmptyArea") return playHeroSkillEmptyArea(state, command);
-  if (command.type === "playMonsterSkill") return playMonsterSkill(state, command);
+  if (command.type === "playMonsterSkill") {
+    const battle = state.battle;
+    if (
+      !historicalShufflingHorror &&
+      battle &&
+      !battle.monsterAction &&
+      shufflingHorrorProductionCombatActive(state)
+    ) {
+      const actor = battle.entities.find(({ id }) => id === command.actorId);
+      const card = battle.monsters?.find(({ id }) => id === actor?.monsterCardId);
+      const effect = card && shufflingHorrorSkillEffect(card, command.skillSlot);
+      if (effect) {
+        if (effect === "summonMissingSupports" && allMonsterStanceSlotsFilled(battle))
+          return rejectBattleCommand(state, "Echoing Disassembly：怪物姿态轨已满，不能使用该技能");
+        return playMonsterSkill(
+          {
+            ...state,
+            battle: {
+              ...battle,
+              monsterAction: {
+                actorId: command.actorId,
+                targetId: command.targetId,
+                skillSlot: command.skillSlot,
+                selectionRoll: null,
+                shufflingHorrorEffect: effect,
+              },
+            },
+          },
+          command,
+        );
+      }
+    }
+    return playMonsterSkill(state, command);
+  }
   if (command.type !== "ping") {
     if (command.type === "deployFinalBattleForm")
       return rejectBattleCommand(state, "部署命令须于村庄最终战停点执行（R36）");
@@ -1077,6 +1133,7 @@ export function applyCommand(
   historicalCoreMonsterHeaders = false,
   historicalCollectorPlacement = false,
   historicalFanaticRules = false,
+  historicalShufflingHorror = false,
 ): ApplyResult {
   const weald = legacyWealdTargets ? state : upgradeWealdExpeditionTargets(state);
   const headers = historicalCoreMonsterHeaders ? weald : withCoreMonsterHeaderRules(weald, false);
@@ -1087,6 +1144,7 @@ export function applyCommand(
     legacy,
     historicalCollectorPlacement,
     historicalFanaticRules,
+    historicalShufflingHorror,
   );
   if (prepared === state) return result;
   return result.events.some((event) => event.type === "commandRefused")
@@ -1100,6 +1158,7 @@ function applyCommandRules(
   legacy: boolean,
   historicalCollectorPlacement: boolean,
   historicalFanaticRules: boolean,
+  historicalShufflingHorror: boolean,
 ): ApplyResult {
   if (command.chainCrowding && !state.chainCrowding) {
     if (
@@ -1115,6 +1174,7 @@ function applyCommandRules(
       legacy,
       historicalCollectorPlacement,
       historicalFanaticRules,
+      historicalShufflingHorror,
     );
     return result.events.some((e) => e.type === "commandRefused") ? { ...result, state } : result;
   }
@@ -1142,6 +1202,7 @@ function applyCommandRules(
       legacy,
       historicalCollectorPlacement,
       historicalFanaticRules,
+      historicalShufflingHorror,
     );
     return result.events.some((e) => e.type === "commandRefused") ? { ...result, state } : result;
   }
@@ -1162,6 +1223,7 @@ function applyCommandRules(
     legacy,
     historicalCollectorPlacement,
     historicalFanaticRules,
+    historicalShufflingHorror,
   );
   if (result.events.some((e) => e.type === "commandRefused")) return { ...result, state };
   const settled = enabled
@@ -1178,10 +1240,18 @@ function runCommand(
   replayLegacyCardReview = false,
   historicalCollectorPlacement = false,
   historicalFanaticRules = false,
+  historicalShufflingHorror = false,
 ): ApplyResult {
   if (state.inventoryOverflowTurn) return finishInventoryOverflowTurn(state, command);
   const apply = (input: GameState, next: Command, legacy: boolean) =>
-    applyCommandCore(input, next, legacy, historicalCollectorPlacement, historicalFanaticRules);
+    applyCommandCore(
+      input,
+      next,
+      legacy,
+      historicalCollectorPlacement,
+      historicalFanaticRules,
+      historicalShufflingHorror,
+    );
   const d = state.dungeon;
   if (d?.shriekerTheft) {
     const resolveTheft = (current: GameState, chosen: Command) =>
@@ -1272,6 +1342,7 @@ function applyCommandCore(
   legacyCardReview: boolean,
   historicalCollectorPlacement: boolean,
   historicalFanaticRules: boolean,
+  historicalShufflingHorror: boolean,
 ): ApplyResult {
   if (
     pounderDungeonThreatActive(state) &&
@@ -1342,6 +1413,7 @@ function applyCommandCore(
               legacyCardReview,
               historicalCollectorPlacement,
               historicalFanaticRules,
+              historicalShufflingHorror,
             ),
           ),
         ),

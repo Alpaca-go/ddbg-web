@@ -97,6 +97,8 @@ function replay(
   const legacyFanaticCount =
     typeof fanaticRules === "object" ? fanaticRules.legacyCommandCount : null;
   if (legacyFanaticCount !== null) game = withFanaticRules(game, true);
+  const horrorRules = start.shufflingHorrorRules;
+  const legacyHorrorCount = typeof horrorRules === "object" ? horrorRules.legacyCommandCount : 0;
   let events: readonly GameEvent[] = [];
   for (const [index, command] of commands.entries()) {
     const oldPlan = game.dungeon?.faceTheThreatEmbarkPlan;
@@ -110,6 +112,7 @@ function replay(
       historicalCoreMonsterHeaders,
       index < legacyCollectorCount,
       index < (legacyFanaticCount ?? 0),
+      index < legacyHorrorCount,
     );
     const refused = result.events.find((e) => e.type === "commandRefused");
     if (refused) throw new Error(`存档第${index + 1}条命令无法回放：${refused.message}`);
@@ -267,6 +270,7 @@ export function createQuestSave(
       coreMonsterHeaderRules: start.coreMonsterHeaderRules ?? "printed-v1",
       collectorPlacementRules: start.collectorPlacementRules ?? "nearest-area",
       fanaticRules: start.fanaticRules ?? "printed-immunity-and-speed",
+      shufflingHorrorRules: start.shufflingHorrorRules ?? "printed-attacks",
       ...(game.dungeon?.initialQuestDrawMode
         ? { initialQuestDrawMode: game.dungeon.initialQuestDrawMode }
         : {}),
@@ -291,6 +295,12 @@ export function createQuestSave(
   const fanaticRules = save.start.fanaticRules;
   if (typeof fanaticRules === "object" && fanaticRules.legacyCommandCount > save.commands.length)
     throw new Error("旧 Fanatic 口径的命令范围超出日志");
+  const shufflingHorrorRules = save.start.shufflingHorrorRules;
+  if (
+    typeof shufflingHorrorRules === "object" &&
+    shufflingHorrorRules.legacyCommandCount > save.commands.length
+  )
+    throw new Error("旧 Shuffling Horror 口径的命令范围超出日志");
   const legacyWealdCount = save.start.legacyWealdTargetCommandCount;
   if (
     legacyWealdCount !== undefined &&
@@ -354,6 +364,14 @@ export function loadQuestSave(
   const fanaticRules = save.start.fanaticRules ?? { legacyCommandCount: commands.length };
   if (typeof fanaticRules === "object" && fanaticRules.legacyCommandCount > commands.length)
     throw new Error("旧 Fanatic 口径的命令范围超出日志");
+  const shufflingHorrorRules = save.start.shufflingHorrorRules ?? {
+    legacyCommandCount: commands.length,
+  };
+  if (
+    typeof shufflingHorrorRules === "object" &&
+    shufflingHorrorRules.legacyCommandCount > save.commands.length
+  )
+    throw new Error("旧 Shuffling Horror 口径的命令范围超出日志");
   if (typeof coreHeaders === "object" && coreHeaders.legacyCommandCount > commands.length)
     throw new Error("旧怪物属性口径的命令范围超出日志");
   const legacySave = save.rulesVersion === "core-quest-2026-10-14";
@@ -374,6 +392,7 @@ export function loadQuestSave(
     coreMonsterHeaderRules: coreHeaders,
     collectorPlacementRules: collectorPlacement,
     fanaticRules,
+    shufflingHorrorRules,
     ...(legacySave && commands.length ? { legacyCardReviewCommandCount: commands.length } : {}),
     ...(weald && save.rulesVersion !== "core-quest-r275"
       ? { legacyWealdTargetCommandCount: commands.length }

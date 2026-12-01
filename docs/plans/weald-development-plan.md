@@ -13,7 +13,7 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 
 - **数据验证与集中待验项。** 本组实施约 7 分钟。20 份发布文件与临时重建逐字节一致。相比本组基线，仅大型怪物目录增加 Shuffling Horror 的 Dodge 和三项攻击规则，旧印刷投影一致。集中验收覆盖 Lacerate 命中、防御与流血、Undulations 姿态排列、Echoing 已在场跳过和先攻骰序，以及严格旧档与续玩重存。常规测试、typecheck、lint、生产 build、回放及冒烟留到集中验收。
 
-- **待确认与下一步。** [Q-199](../rulings.md#q-199undulations-的攻击与姿态重排时序) 与 [Q-200](../rulings.md#q-200echoing-disassembly-的命中与召唤时序) 跟踪两招攻击及特殊效果的时序。另登记核心规则书第 40 页与当前引擎的差异，Shuffling Horror 被击败后尚缺移出其余怪物的统一收尾，Echoing 召唤尚缺 R-271 满区结算。接续 Mammoth Cyst 与 White Cell Stalk。
+- **补裁与下一步。** Q-199、Q-200 已结案。两招现经正式攻击入口逐名判定命中。Undulations 有命中才重排一次，Echoing 仅对命中施压，单次降光及召唤在全落空时也执行。旧日志保留原路径，集中验收补核混合命中、全落空、骰序与重存。Shuffling Horror 被击败后清场和 Echoing 召唤满区按 R-271 结算仍待补。接续 Mammoth Cyst 与 White Cell Stalk。 [R-281](../rulings.md#r-281undulations-的命中与姿态重排) · [R-282](../rulings.md#r-282echoing-disassembly-的命中及每次使用效果)
 
 - **2026-12-01 最暗地牢 Boss 第一组 Templars 与尖刺坑修改完成，待验收。** 核对大型怪物 FRONT p014–015、Boss Abilities FRONT p026／028、房间卡 FRONT p022、板块 FRONT p013 与核心规则书第 39 页。Torment、Stinger Shot、Body Slam 与 Revelation 共六招接入结构化攻击，两张卡接入核准 Dodge。两只 Templar 每轮各两次行动，勘正 R-180 的先攻牌计数笔误。Body Slam 的命中投坑由结构化规则触发，五区 d10 落点和尖刺伤害、流血面值及持续时间由构建与引擎共用。 [R-162](../rulings.md#r-162) · [R-180](../rulings.md#r-180) · [R-193](../rulings.md#r-193) · [R-214](../rulings.md#r-214)
 

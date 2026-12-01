@@ -103,10 +103,26 @@ it("生产几何：Undulations 按房间姿态区重排英雄，Echoing 召唤�
     const roll = nextBattleRoll(started.seed, value);
     return roll >= 8 && roll <= 10;
   })!;
-  const prepared = applyCommand(withMonsterTurn(started, boss.id, cursor), {
+  const modern = applyCommand(withMonsterTurn(started, boss.id, cursor), {
     type: "prepareMonsterAction",
     actorId: boss.id,
   });
+  expect(modern.state.battle!.monsterAction).toMatchObject({
+    skillSlot: 3,
+    selectionRoll: null,
+    shufflingHorrorEffect: "summonMissingSupports",
+  });
+  expect(modern.state.battle!.rngCursor).toBe(cursor);
+  const prepared = applyCommand(
+    withMonsterTurn(started, boss.id, cursor),
+    { type: "prepareMonsterAction", actorId: boss.id },
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+  );
   expect(prepared.events.filter((event) => event.type === "commandRefused")).toEqual([]);
   expect(prepared.events.some((event) => event.type === "dungeonUpdated")).toBe(true);
   for (const hero of prepared.state.battle!.entities.filter((entity) => entity.side === "hero")) {

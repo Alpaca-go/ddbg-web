@@ -387,8 +387,6 @@ export {
   mammothCystProductionCombatActive,
 } from "./mammoth-cyst/mammoth-cyst-i-deploy";
 export {
-  applyShufflingHorrorEchoingDisassembly,
-  applyShufflingHorrorUndulations,
   DARKEST_MID_BOSS_HERO_STANCE_AREAS,
   DARKEST_MID_BOSS_MONSTER_STANCE_AREAS,
   SHUFFLING_HORROR_COMBAT_MONSTER_CARD_ID,
@@ -523,3 +521,8 @@ export {
   NECROMANCER_III_COMBAT_MONSTER_CARD_ID,
   NECROMANCER_III_SUMMON_MONSTER_CARD_ID,
 } from "./necromancer/necromancer-iii";
+
+export {
+  playShufflingHorrorUndulations as applyShufflingHorrorUndulations,
+  playShufflingHorrorEchoingDisassembly as applyShufflingHorrorEchoingDisassembly,
+} from "./shuffling-horror/darkest-shuffling-horror-skills-acc";
