@@ -115,6 +115,60 @@ it("效果词条迁移前的存档按当前规则恢复，其他快照字段仍�
   );
 });
 
+it("旧档按旧怪物属性回放，首个续玩命令更新后续部署目录并可重存", () => {
+  const command = { type: "rollDungeonProvisions" } as const;
+  const current = applyCommand(initial(), command).state;
+  const old = JSON.parse(
+    JSON.stringify(createQuestSave(start, [command], current, coreQuestSources)),
+  );
+  const monsters = old.snapshot.dungeon.battleCatalog.monsters as {
+    id: string;
+    life: number;
+    innateProtection?: boolean;
+  }[];
+  const maggot = monsters.find(({ id }) => id === "monster_medium:p031")!;
+  const defender = monsters.find(({ id }) => id === "monster_medium:p010")!;
+  delete old.start.coreMonsterHeaderRules;
+  maggot.life = 1;
+  delete defender.innateProtection;
+
+  const loaded = roundTrip(old);
+  expect(loaded.start.coreMonsterHeaderRules).toEqual({ legacyCommandCount: 1 });
+  expect(loaded.game.dungeon!.battleCatalog!.monsters).toEqual(monsters);
+  const resumed = applyCommand(loaded.game, { type: "ping", message: "resume" }).state;
+  const saved = createQuestSave(
+    loaded.start,
+    [...loaded.commands, { type: "ping", message: "resume" }],
+    resumed,
+    coreQuestSources,
+  );
+  expect(roundTrip(saved).game).toEqual(resumed);
+  expect(resumed.dungeon!.battleCatalog!.monsters).toEqual(
+    current.dungeon!.battleCatalog!.monsters,
+  );
+  maggot.life = 2;
+  expect(() => roundTrip(old)).toThrow(/快照与回放不一致/);
+});
+
+it("读档补齐 Rapturous Cultist 的空抗性与免疫栏，仍拒绝生命篡改", () => {
+  const command = { type: "rollDungeonProvisions" } as const;
+  const current = applyCommand(initial(), command).state;
+  const old = JSON.parse(
+    JSON.stringify(createQuestSave(start, [command], current, coreQuestSources)),
+  );
+  const monsters = old.snapshot.dungeon.battleCatalog.monsters as {
+    id: string;
+    life: number;
+    rules?: unknown;
+  }[];
+  const cultist = monsters.find(({ id }) => id === "monster_medium:p069")!;
+  expect(cultist.rules).toBeDefined();
+  delete cultist.rules;
+  expect(roundTrip(old).game).toEqual(current);
+  cultist.life += 1;
+  expect(() => roundTrip(old)).toThrow(/快照与回放不一致/);
+});
+
 it("第 5 组首版目录补回 Absolution 的人形限制，只接受其余字段一致的旧存档", () => {
   const command = { type: "rollDungeonProvisions" } as const;
   const current = applyCommand(initial(), command).state;

@@ -27,9 +27,11 @@ function summonEntity(
     };
   }
   if (cardId !== context.companionCardId) throw new Error("Pounder 未核准的增援卡");
-  const dodge = fusilier.header_unlabeled_numbers?.find(
-    (n) => n.anchor.type === "beside_icon" && n.anchor.inside_icon?.key === "dodge",
-  )?.numeric;
+  const dodge =
+    fusilier.dodge ??
+    fusilier.header_unlabeled_numbers?.find(
+      (n) => n.anchor.type === "beside_icon" && n.anchor.inside_icon?.key === "dodge",
+    )?.numeric;
   if (fusilier.verification.unverified || !Number.isSafeInteger(dodge) || dodge! < 0)
     throw new Error("Pounder I 增援缺少核准 Fusilier Dodge");
   return {

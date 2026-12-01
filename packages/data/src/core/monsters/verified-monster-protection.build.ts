@@ -1,12 +1,13 @@
-import { printIcon } from "../../shared/print-icons";
 import type { NormalizedMonsterLargeCard, NormalizedMonsterMediumCard } from "../../shared/schema";
+import { BONE_DEFENDER_MONSTER_ID } from "./core-ordinary-monster-headers";
 
-/** R-083：四卡限定批准；无映射不补默认值，不从全卡图标数量推断头部能力。 */
+/** 常驻 Protection 按核准的战斗卡身份附加。 */
 export const verifiedMonsterProtection = [
-  { id: "monster_large:p001", name: "Bone Captain", pages: [1], value: false },
-  { id: "monster_medium:p050", name: "Gargoyle", pages: [50, 51, 52], value: true },
-  { id: "monster_medium:p053", name: "Rattler", pages: [53, 54, 55], value: false },
-  { id: "monster_large:p003", name: "Ghoul", pages: [3], value: true },
+  { id: BONE_DEFENDER_MONSTER_ID, name: "Bone Defender", level: 1, pages: [10, 11], value: true },
+  { id: "monster_large:p001", name: "Bone Captain", level: 2, pages: [1], value: false },
+  { id: "monster_medium:p050", name: "Gargoyle", level: 2, pages: [50, 51, 52], value: true },
+  { id: "monster_medium:p053", name: "Rattler", level: 2, pages: [53, 54, 55], value: false },
+  { id: "monster_large:p003", name: "Ghoul", level: 2, pages: [3], value: true },
 ] as const;
 
 export function attachVerifiedMonsterProtection<
@@ -23,18 +24,12 @@ export function attachVerifiedMonsterProtection<
       !card ||
       !("skills" in card) ||
       card.name !== entry.name ||
-      card.level !== 2 ||
+      card.level !== entry.level ||
       JSON.stringify(card.pages) !== JSON.stringify(entry.pages) ||
       (card.innateProtection !== undefined && card.innateProtection !== entry.value) ||
-      (entry.value &&
-        ![
-          printIcon("decor", 300),
-          printIcon("decor", 308),
-          printIcon("decor", 278),
-          printIcon("decor", 282),
-        ].every((id) => card.front_icons.some((i) => i.iconId === id)))
+      card.front_icons.length === 0
     )
-      throw new Error(`常驻Protection身份或图标不符：${entry.id}`);
+      throw new Error(`常驻 Protection 卡面身份或数值不符：${entry.id}`);
   }
   return cards.map((card) => {
     const entry = entries.find((e) => e.id === card.id);

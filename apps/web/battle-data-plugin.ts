@@ -156,22 +156,10 @@ export function buildBattleCatalog(mode: CatalogName) {
       if (edges.length !== 1) throw new Error("怪物缺少唯一印刷 Front / Back（R-048）");
       if (!("skills" in card) || card.speed === undefined || !card.stanceGroups)
         throw new Error("怪物缺少已核实选招 / Speed（R-048）");
-      const dodge = card.header_unlabeled_numbers.filter(
-        (n) =>
-          n.anchor.type === "beside_icon" &&
-          n.anchor.inside_icon?.key === "dodge" &&
-          ["confirmed", "confirmed_rulebook"].includes(n.anchor.inside_icon.naming),
-      );
-      if (
-        dodge.length !== 1 ||
-        typeof dodge[0]?.numeric !== "number" ||
-        !Number.isSafeInteger(dodge[0].numeric) ||
-        dodge[0].numeric < 0
-      )
-        throw new Error("怪物缺少唯一已命名 Dodge 整数，不补默认值（R-048）");
+      if (card.dodge === undefined) throw new Error(`怪物缺少核准 Dodge：${card.id}`);
       return {
         ...card,
-        dodge: dodge[0].numeric,
+        dodge: card.dodge,
         spawnEdge: edges[0] === "Front" ? "front" : "back",
         stanceSlots: card.type_position_tags.includes("Large") ? 2 : 1,
       };
@@ -191,21 +179,22 @@ export function buildBattleCatalog(mode: CatalogName) {
             !c.stanceGroups
           )
             throw new Error(`Boss 战斗目录缺完整数据：${c.id}`);
-          const dodge = c.header_unlabeled_numbers.filter(
-            (n) =>
-              n.anchor.type === "beside_icon" &&
-              n.anchor.inside_icon?.key === "dodge" &&
-              n.anchor.inside_icon.naming === "confirmed",
-          );
-          if (
-            dodge.length !== 1 ||
-            typeof dodge[0]?.numeric !== "number" ||
-            !Number.isSafeInteger(dodge[0].numeric)
-          )
-            throw new Error(`Boss 缺 Dodge：${c.id}`);
+          let dodge = c.dodge;
+          if (dodge === undefined) {
+            const printed = c.header_unlabeled_numbers.filter(
+              (n) =>
+                n.anchor.type === "beside_icon" &&
+                n.anchor.inside_icon?.key === "dodge" &&
+                n.anchor.inside_icon.naming === "confirmed",
+            );
+            const value = printed[0]?.numeric;
+            if (printed.length !== 1 || typeof value !== "number" || !Number.isSafeInteger(value))
+              throw new Error(`Boss 缺 Dodge：${c.id}`);
+            dodge = value;
+          }
           return {
             ...c,
-            dodge: dodge[0].numeric,
+            dodge,
             stanceSlots: c.type_position_tags.includes("Large") ? 2 : 1,
           };
         })

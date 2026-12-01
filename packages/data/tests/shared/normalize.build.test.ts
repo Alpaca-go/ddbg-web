@@ -1,4 +1,5 @@
 import { attachCoreMonsterAttacks } from "../../src/core/monsters/core-monster-attacks.build";
+import { attachCoreOrdinaryMonsterHeader } from "../../src/core/monsters/core-ordinary-monster-headers.build";
 import { createIconLookup } from "../../src/shared/icons";
 import { loadIconDictionary } from "../../src/shared/dictionary/load";
 import { readDataJson } from "../../src/shared/write-files";
@@ -470,6 +471,34 @@ it("Bayonet Jab 复用提取的技能行，图样坐标变化时生成同样的�
 
   card.skills[1]!.lines.pop();
   expect(() => attachCoreMonsterAttacks(card, raw)).toThrow(/p007 \/ 2/);
+});
+
+it("普通怪物头部只批准指定栏位的图样别名，并拒绝生命数值漂移", () => {
+  const card = structuredClone(
+    built.monster_medium.cards.find((entry) => entry.id === "monster_medium:p018")!,
+  );
+  if (!("skills" in card)) throw new Error("缺少 Cultist Brawler II");
+  const raw = rawFileSchema
+    .parse(readDataJson("extract/corebox/raw/monster_medium.json"))
+    .cards.find((entry) => entry.id === card.id)!;
+  const previous = card.resistances[0]!;
+  const alias = createIconLookup(loadIconDictionary()).resolve("eeeeeeeeee");
+  const placement = raw.faces.front.icons.find(
+    ({ iconId, decor }) => !decor && iconId === previous.iconId,
+  )!;
+  placement.iconId = alias.iconId;
+  card.resistances[0] = alias;
+  card.verification = { unverified: true, reasons: [`icon:${alias.iconId}`] };
+
+  const verified = attachCoreOrdinaryMonsterHeader(card, raw);
+  expect(verified.rules).toEqual(card.rules);
+  expect(verified.dodge).toBe(card.dodge);
+  expect(verified.verification.unverified).toBe(false);
+
+  card.back_icons.push(alias);
+  expect(attachCoreOrdinaryMonsterHeader(card, raw).verification).toEqual(card.verification);
+  card.life += 1;
+  expect(() => attachCoreOrdinaryMonsterHeader(card, raw)).toThrow(/Life/);
 });
 
 it("核心盒发布文件在临时目录重建后逐字节一致", () => {

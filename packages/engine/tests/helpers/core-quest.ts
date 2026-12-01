@@ -39,9 +39,11 @@ export const coreQuestSources = JSON.parse(
         .filter((c) => "skills" in c)
         .map((c) => ({
           ...c,
-          dodge: c.header_unlabeled_numbers.find(
-            (n) => n.anchor.type === "beside_icon" && n.anchor.inside_icon?.key === "dodge",
-          )?.numeric,
+          dodge:
+            c.dodge ??
+            c.header_unlabeled_numbers.find(
+              (n) => n.anchor.type === "beside_icon" && n.anchor.inside_icon?.key === "dodge",
+            )?.numeric,
         })),
       conditions: createConditionPool(
         diseaseFileSchema.parse(diseases).cards,

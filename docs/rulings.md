@@ -1470,6 +1470,16 @@ Kyries 最终拍板。2026-10-06 授权助手先按规则书写下暂定裁定�
 
 Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，见 #79）；Q-54 见 R-056（已核 PDF 正式批准）；Q-58 见 R-060（已批准一名挤出及无去处处理）。
 
+### Q-193：Maggot I 的生命
+
+- **卡面**：核心盒中型怪物 FRONT p031（`monster_medium:p031`），卡头生命栏的心形内印有 6。已发布目录的 `life: 1` 来自被读作生命的 1 号技能数字。
+- **已确认**：按印刷使用 Life 6，见 [R-276](#r-276核心普通怪物生命与常驻-protection)。
+
+### Q-194：Bone Defender I 的常驻 Protection
+
+- **卡面**：核心盒中型怪物 FRONT p010（`monster_medium:p010`），卡头生命栏旁印有与 Gargoyle、Ghoul 同样式的护甲图样。
+- **已确认**：Bone Defender I 有常驻 Protection，见 [R-276](#r-276核心普通怪物生命与常驻-protection)。
+
 ### Q-52
 
 - **问题**：最后一名英雄与最后一只怪物在同次技能中阵亡（如 Riposte），单场胜利与英雄全灭的收尾如何排序？
@@ -3652,3 +3662,10 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **裁定**：Kyries 确认 Q-191、Q-192 均按印刷页结算。Ectoplasm I（`monster_medium:weald:p001`，中型 FRONT p1）技能 3 Ectoplasmic Profusion，以及 Hag I（`monster_large:weald:p010`，大型 FRONT p10）技能 2 Meat Tenderizer，均在 Crowded 选中的区域内按姿态及既有 Guard 规则作用于最多四名英雄。其他技能参数继续沿用 R-230／R-254。
 - **依据**：两张印刷卡技能栏的四枚英雄目标图标，核心规则书第 19 页 Targets、第 24 页 Check Target，以及 Kyries 本次确认。
 - **存档**：旧日志保留原三目标口径，已部署的旧战斗按原目录完成。续玩中新部署的战斗读取四目标目录。
+
+### R-276：核心普通怪物生命与常驻 Protection
+
+- **日期**：2026-12-01（Asia/Shanghai）。
+- **裁定**：Kyries 确认 Maggot I 的生命为 6，Bone Defender I 有常驻 Protection。后者复用现行常驻 Protection 结算，R-083 的四张卡口径继续有效。
+- **依据**：核心盒中型怪物 FRONT p031 的生命心形、FRONT p010 生命栏旁的护甲图样，以及 Kyries 本次确认。Q-193、Q-194 结案。
+- **存档**：旧日志按 Maggot I 生命 1、Bone Defender I 无常驻 Protection 严格回放。旧档已部署的战斗按入场时的属性完成，继续游戏后新部署的战斗使用本条裁定。

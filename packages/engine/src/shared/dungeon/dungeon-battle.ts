@@ -102,6 +102,7 @@ import {
 import { readDungeonQuestProgress } from "./dungeon-quest";
 import { readCampaignLevel } from "../hamlet/hamlet-campaign";
 import { hasApprovedHigherMonsterFields } from "../../../../data/src/core/monsters/verified-monster-entry";
+import { coreOrdinaryMonsterHeader } from "../../../../data/src/core/monsters/core-ordinary-monster-headers";
 import { createBattleState, rejectBattleCommand, skillTargetView } from "../battle/battle";
 import type { BattleEntity, BattleSetup } from "../battle/battle";
 import type { WealdRoomTile } from "../../../../data/src/weald/tiles/room-tile";
@@ -382,11 +383,18 @@ export function startDungeonBattle(state: GameState): ApplyResult {
       return refuse(`${card.name} 的等级 / 高等级限定批准不符，保留部署（R-082、R-083、R-048）`);
     if (!Number.isSafeInteger(card.dodge) || card.dodge < 0)
       return refuse(`${card.name} 缺少唯一已核实 Dodge`);
+    const approvedDefence =
+      coreOrdinaryMonsterHeader(card.id) &&
+      card.rules?.resistances !== undefined &&
+      card.rules.immunities !== undefined &&
+      typeof card.rules.shuffleResist === "boolean" &&
+      typeof card.rules.shuffleImmune === "boolean";
     if (
-      !card.resistances ||
-      card.resistances.some((icon) => !["confirmed", "confirmed_rulebook"].includes(icon.naming))
+      !approvedDefence &&
+      (!card.resistances ||
+        card.resistances.some((icon) => !["confirmed", "confirmed_rulebook"].includes(icon.naming)))
     )
-      return refuse(`${card.name} 缺少获批抗性栏，不能猜Shuffle防御（R-048）`);
+      return refuse(`${card.name} 缺少已核准的抗性栏，无法结算 Shuffle 防御`);
     for (const skill of card.skills) {
       if (isBoneBearerRally(card.id, skill.slot)) {
         const problem = boneBearerRallyProblem(card);

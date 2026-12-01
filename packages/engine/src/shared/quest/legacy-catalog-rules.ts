@@ -1,5 +1,9 @@
 import { CORE_MONSTER_ATTACKS } from "../../../../data/src/core/monsters/core-monster-attacks";
 import { CORE_MONSTER_NO_ACC } from "../../../../data/src/core/monsters/core-monster-no-acc";
+import {
+  coreOrdinaryMonsterDefence,
+  coreOrdinaryMonsterHeader,
+} from "../../../../data/src/core/monsters/core-ordinary-monster-headers";
 
 const coreMonsterRuleMigrations = [
   ...CORE_MONSTER_ATTACKS.map(({ id, name, slot, attack }) => ({
@@ -52,6 +56,26 @@ function at(value: unknown, path: readonly string[]): unknown {
   return path.reduce<unknown>((node, key) => record(node)?.[key], value);
 }
 
+function upgradeCoreOrdinaryHeader(
+  before: RecordView,
+  after: RecordView,
+  equal: (old: unknown, current: unknown) => boolean,
+): RecordView {
+  if (typeof before.id !== "string") return before;
+  const header = coreOrdinaryMonsterHeader(before.id);
+  if (!header || after.dodge !== header.dodge) return before;
+  const previous = { ...after };
+  if (!("dodge" in before)) delete previous.dodge;
+  // 空白抗性、免疫两栏的 Rapturous Cultist 在旧目录中没有卡级规则对象。
+  if (
+    before.id === "monster_medium:p069" &&
+    !("rules" in before) &&
+    equal(after.rules, coreOrdinaryMonsterDefence(header))
+  )
+    delete previous.rules;
+  return equal(before, previous) ? after : before;
+}
+
 export function upgradeLegacyCatalogRules(
   snapshot: unknown,
   replay: unknown,
@@ -74,7 +98,7 @@ export function upgradeLegacyCatalogRules(
       );
       if (migrations.length && Array.isArray(before.skills) && Array.isArray(after.skills)) {
         const replaySkills: unknown[] = after.skills;
-        return {
+        const next = {
           ...before,
           skills: before.skills.map((row: unknown) => {
             const migration = migrations.find(({ slot }) => slot === record(row)?.slot);
@@ -95,6 +119,7 @@ export function upgradeLegacyCatalogRules(
             return equal(row, legacy) ? newSkill : row;
           }),
         };
+        return upgradeCoreOrdinaryHeader(next, after, equal);
       }
       const verified = record(after.rules);
       // 第 5 组首版的 Absolution 缺少形态字段。只升级其余规则完全匹配的目录记录。
@@ -152,7 +177,7 @@ export function upgradeLegacyCatalogRules(
     }
     if (after.rules !== undefined) next.rules = after.rules;
     if (Array.isArray(before.skills)) next.skills = upgradeRows(before.skills, after.skills);
-    return next;
+    return upgradeCoreOrdinaryHeader(next, after, equal);
   };
 
   // Only catalogue records are eligible. All remaining snapshot fields still compare verbatim.

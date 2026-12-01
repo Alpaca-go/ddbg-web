@@ -552,6 +552,7 @@
     "shuffleResist": true,
     "shuffleImmune": false
    },
+   "dodge": 1,
    "speed": 1,
    "innateProtection": false,
    "resistances": [
@@ -2230,6 +2231,7 @@
     "shuffleResist": true,
     "shuffleImmune": false
    },
+   "dodge": 0,
    "speed": 1,
    "resistances": [
     {
@@ -4556,6 +4558,7 @@
     "shuffleResist": true,
     "shuffleImmune": false
    },
+   "dodge": 1,
    "speed": 2,
    "innateProtection": true,
    "resistances": [
@@ -6893,6 +6896,7 @@
     "shuffleResist": false,
     "shuffleImmune": true
    },
+   "dodge": 2,
    "speed": 1,
    "resistances": [
     {

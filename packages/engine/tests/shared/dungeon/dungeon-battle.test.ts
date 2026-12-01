@@ -335,6 +335,10 @@ it("真实部署读取获批Shuffle抗性；有无抗性都由原卡确定，不
       expect(entity.shuffleResist).toBe(
         card.resistances!.some((icon) => icon.key === "shuffle_resist"),
       );
+      if (card.id === "monster_medium:p010") {
+        expect(entity.innateProtection).toBe(true);
+        expect(entity.protection).toBe(true);
+      }
       seen.add(card.id);
     }
   }
@@ -436,6 +440,7 @@ it("完整 42 张池自然抽到 Maggot 可正式入场；疾病实体与 RNG �
   const state = applyCommand(entered!, { type: "startBattle" }).state,
     b = state.battle!;
   expect(b.monsters!.some((m) => m.id === "monster_medium:p031")).toBe(true);
+  expect(b.entities.find((entity) => entity.monsterCardId === "monster_medium:p031")?.life).toBe(6);
   const acquired = gainDisease(
     b.conditions!,
     b.entities.filter((h) => h.side === "hero"),

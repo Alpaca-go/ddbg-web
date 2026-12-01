@@ -5,6 +5,7 @@ import {
   finishInventoryOverflowTurn,
 } from "./inventory-overflow";
 import { upgradeWealdExpeditionTargets } from "../../weald/monsters/weald-target-compat";
+import { withCoreMonsterHeaderRules } from "../../core/monsters/core-monster-header-compat";
 import { igniteWealdOak, chooseWealdOakRefill } from "../../weald/quests/burning-oak";
 import {
   beginShriekerDungeonTheft,
@@ -1063,8 +1064,10 @@ export function applyCommand(
   command: Command,
   legacy = false,
   legacyWealdTargets = false,
+  historicalCoreMonsterHeaders = false,
 ): ApplyResult {
-  const prepared = legacyWealdTargets ? state : upgradeWealdExpeditionTargets(state);
+  const weald = legacyWealdTargets ? state : upgradeWealdExpeditionTargets(state);
+  const prepared = historicalCoreMonsterHeaders ? weald : withCoreMonsterHeaderRules(weald, false);
   const result = applyCommandRules(prepared, command, legacy);
   if (prepared === state) return result;
   return result.events.some((event) => event.type === "commandRefused")

@@ -1,4 +1,5 @@
 import { restoreLegacyWealdTargets } from "../../weald/monsters/weald-target-compat";
+import { withCoreMonsterHeaderRules } from "../../core/monsters/core-monster-header-compat";
 import { upgradeLegacyCatalogRules } from "./legacy-catalog-rules";
 import { migrateLegacyCardIds } from "./legacy-card-ids";
 import { DARKEST_BOSS_CATALOG_CARD_IDS } from "../../core/bosses/darkest/darkest-boss-catalog";
@@ -85,19 +86,25 @@ function replay(
   }
   const legacyWealdCount = start.legacyWealdTargetCommandCount;
   if (legacyWealdCount !== undefined) game = restoreLegacyWealdTargets(game);
+  const coreHeaders = start.coreMonsterHeaderRules;
+  const legacyHeaderCount = typeof coreHeaders === "object" ? coreHeaders.legacyCommandCount : null;
+  if (legacyHeaderCount !== null) game = withCoreMonsterHeaderRules(game, true);
   let events: readonly GameEvent[] = [];
   for (const [index, command] of commands.entries()) {
     const oldPlan = game.dungeon?.faceTheThreatEmbarkPlan;
     const legacyWealdTargets = index < (legacyWealdCount ?? 0);
+    const historicalCoreMonsterHeaders = index < (legacyHeaderCount ?? 0);
     const result = applyCommand(
       game,
       command,
       index < (start.legacyCardReviewCommandCount ?? 0),
       legacyWealdTargets,
+      historicalCoreMonsterHeaders,
     );
     const refused = result.events.find((e) => e.type === "commandRefused");
     if (refused) throw new Error(`存档第${index + 1}条命令无法回放：${refused.message}`);
     game = legacyWealdTargets ? restoreLegacyWealdTargets(result.state) : result.state;
+    if (historicalCoreMonsterHeaders) game = withCoreMonsterHeaderRules(game, true);
     if (legacyFacePlan && command.type === "establishImminentThreat" && oldPlan && game.dungeon)
       game = { ...game, dungeon: { ...game.dungeon, faceTheThreatEmbarkPlan: oldPlan } };
     events = result.events;
@@ -247,6 +254,7 @@ export function createQuestSave(
     campaignLevel: readCampaignLevel(game.dungeon ?? {}),
     start: questStartSchema.parse({
       ...start,
+      coreMonsterHeaderRules: start.coreMonsterHeaderRules ?? "printed-v1",
       ...(game.dungeon?.initialQuestDrawMode
         ? { initialQuestDrawMode: game.dungeon.initialQuestDrawMode }
         : {}),
@@ -259,6 +267,9 @@ export function createQuestSave(
   });
   if ((save.start.legacyCardReviewCommandCount ?? 0) > save.commands.length)
     throw new Error("旧卡牌口径的命令范围超出日志，未保存");
+  const coreHeaders = save.start.coreMonsterHeaderRules;
+  if (typeof coreHeaders === "object" && coreHeaders.legacyCommandCount > save.commands.length)
+    throw new Error("旧怪物属性口径的命令范围超出日志，未保存");
   const legacyWealdCount = save.start.legacyWealdTargetCommandCount;
   if (
     legacyWealdCount !== undefined &&
@@ -310,6 +321,9 @@ export function loadQuestSave(
   if (!basicQuestEnabledForContentPacks(save.start.questId, save.start.contentPacks))
     throw new Error("存档任务与开局内容包不一致");
   const commands = replayCommands(save.commands);
+  const coreHeaders = save.start.coreMonsterHeaderRules ?? { legacyCommandCount: commands.length };
+  if (typeof coreHeaders === "object" && coreHeaders.legacyCommandCount > commands.length)
+    throw new Error("旧怪物属性口径的命令范围超出日志");
   const legacySave = save.rulesVersion === "core-quest-2026-10-14";
   if (
     (legacySave && save.start.legacyCardReviewCommandCount !== undefined) ||
@@ -325,6 +339,7 @@ export function loadQuestSave(
     throw new Error("旧 Weald 目标数口径的命令范围与存档版本或日志不一致");
   const start = {
     ...save.start,
+    coreMonsterHeaderRules: coreHeaders,
     ...(legacySave && commands.length ? { legacyCardReviewCommandCount: commands.length } : {}),
     ...(weald && save.rulesVersion !== "core-quest-r275"
       ? { legacyWealdTargetCommandCount: commands.length }

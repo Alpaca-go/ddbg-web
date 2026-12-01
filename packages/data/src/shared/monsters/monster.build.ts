@@ -1,4 +1,5 @@
 import { attachCoreMonsterAttacks } from "../../core/monsters/core-monster-attacks.build";
+import { attachCoreOrdinaryMonsterHeader } from "../../core/monsters/core-ordinary-monster-headers.build";
 import { verifyPyrePrint } from "../../core/bosses/fanatic/pyre.build";
 import { attachVerifiedCollectedLife } from "../../core/bosses/verified-collected-life.build";
 import type {
@@ -139,7 +140,7 @@ export function buildMonsterMedium(
     }
     const normalized = buildMonsterCard(card, printed, lookup);
     return sourceRoot === "extract/corebox"
-      ? attachCoreMonsterAttacks(normalized, printed)
+      ? attachCoreMonsterAttacks(attachCoreOrdinaryMonsterHeader(normalized, printed), printed)
       : normalized;
   });
   return normalizedMonsterMediumFileSchema.parse({
@@ -179,7 +180,7 @@ export function buildMonsterLarge(
     const printed = requireRaw(rawCards, card.id);
     const normalized = buildMonsterCard(card, printed, lookup);
     return sourceRoot === "extract/corebox"
-      ? attachCoreMonsterAttacks(normalized, printed)
+      ? attachCoreMonsterAttacks(attachCoreOrdinaryMonsterHeader(normalized, printed), printed)
       : normalized;
   });
   return normalizedMonsterLargeFileSchema.parse({

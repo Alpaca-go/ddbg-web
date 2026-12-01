@@ -444,6 +444,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 0,
    "speed": 1,
    "resistances": [],
    "immunities": [
@@ -1574,6 +1575,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 1,
    "speed": 3,
    "resistances": [],
    "immunities": [
@@ -2740,6 +2742,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 1,
    "speed": 2,
    "resistances": [],
    "immunities": [
@@ -4096,7 +4099,9 @@
     "shuffleResist": true,
     "shuffleImmune": false
    },
+   "dodge": 0,
    "speed": 1,
+   "innateProtection": true,
    "resistances": [
     {
      "iconId": "1202a8c5f4",
@@ -6640,6 +6645,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 1,
    "speed": 2,
    "resistances": [],
    "immunities": [
@@ -8091,6 +8097,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 3,
    "speed": 2,
    "resistances": [
     {
@@ -9817,6 +9824,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 0,
    "speed": 2,
    "resistances": [
     {
@@ -11478,6 +11486,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 1,
    "speed": 3,
    "resistances": [
     {
@@ -13327,6 +13336,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 2,
    "speed": 1,
    "resistances": [
     {
@@ -14931,6 +14941,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 1,
    "speed": 2,
    "resistances": [
     {
@@ -17241,7 +17252,7 @@
     "unverified": false,
     "reasons": []
    },
-   "life": 1,
+   "life": 6,
    "life_icon": {
     "iconId": "01d6f8c930",
     "in_dictionary": true,
@@ -17263,6 +17274,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 0,
    "speed": 1,
    "resistances": [
     {
@@ -18383,6 +18395,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 1,
    "speed": 2,
    "resistances": [
     {
@@ -19866,6 +19879,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 1,
    "speed": 1,
    "resistances": [
     {
@@ -21167,6 +21181,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 0,
    "speed": 1,
    "resistances": [],
    "immunities": [
@@ -22371,6 +22386,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 2,
    "speed": 3,
    "resistances": [
     {
@@ -23767,6 +23783,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 1,
    "speed": 2,
    "resistances": [
     {
@@ -26345,6 +26362,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 2,
    "speed": 3,
    "innateProtection": true,
    "resistances": [],
@@ -27875,6 +27893,7 @@
     "shuffleResist": true,
     "shuffleImmune": false
    },
+   "dodge": 2,
    "speed": 3,
    "innateProtection": false,
    "resistances": [
@@ -29662,6 +29681,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 3,
    "speed": 2,
    "resistances": [
     {
@@ -31397,6 +31417,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 3,
    "speed": 2,
    "resistances": [
     {
@@ -33841,6 +33862,7 @@
     "shuffleResist": true,
     "shuffleImmune": false
    },
+   "dodge": 3,
    "speed": 2,
    "resistances": [
     {
@@ -35408,6 +35430,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 4,
    "speed": 2,
    "resistances": [
     {
@@ -37189,6 +37212,13 @@
     "value": null,
     "naming": "confirmed"
    },
+   "rules": {
+    "resistances": [],
+    "immunities": [],
+    "shuffleResist": false,
+    "shuffleImmune": false
+   },
+   "dodge": 0,
    "speed": 3,
    "resistances": [],
    "immunities": [],
@@ -38462,6 +38492,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 3,
    "speed": 2,
    "resistances": [
     {
@@ -39987,6 +40018,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 2,
    "speed": 1,
    "resistances": [
     {
@@ -41420,6 +41452,7 @@
     "shuffleResist": true,
     "shuffleImmune": false
    },
+   "dodge": 3,
    "speed": 3,
    "resistances": [
     {
@@ -43151,6 +43184,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 3,
    "speed": 3,
    "resistances": [
     {
@@ -44654,6 +44688,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 3,
    "speed": 2,
    "resistances": [
     {
@@ -45746,6 +45781,7 @@
     "shuffleResist": true,
     "shuffleImmune": false
    },
+   "dodge": 2,
    "speed": 2,
    "resistances": [
     {
