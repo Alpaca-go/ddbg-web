@@ -1,3 +1,4 @@
+import { SHUFFLING_HORROR_SUPPORT } from "../bosses/shuffling-horror";
 import type { ApprovedAttack } from "./core-monster-attacks";
 
 export const DARKEST_MONSTER_ATTACKS: readonly ApprovedAttack[] = [
@@ -102,8 +103,8 @@ export const DARKEST_MONSTER_ATTACKS: readonly ApprovedAttack[] = [
     ],
   },
   {
-    id: "monster_medium:p072",
-    name: "Cultist Priest",
+    id: SHUFFLING_HORROR_SUPPORT.cultistPriest.id,
+    name: SHUFFLING_HORROR_SUPPORT.cultistPriest.name,
     level: 3,
     slot: 1,
     skill: "Death Lash",
@@ -122,8 +123,8 @@ export const DARKEST_MONSTER_ATTACKS: readonly ApprovedAttack[] = [
     ],
   },
   {
-    id: "monster_medium:p072",
-    name: "Cultist Priest",
+    id: SHUFFLING_HORROR_SUPPORT.cultistPriest.id,
+    name: SHUFFLING_HORROR_SUPPORT.cultistPriest.name,
     level: 3,
     slot: 2,
     skill: "The Finger",
@@ -143,8 +144,8 @@ export const DARKEST_MONSTER_ATTACKS: readonly ApprovedAttack[] = [
     ],
   },
   {
-    id: "monster_medium:p075",
-    name: "Malignant Growth",
+    id: SHUFFLING_HORROR_SUPPORT.malignantGrowth.id,
+    name: SHUFFLING_HORROR_SUPPORT.malignantGrowth.name,
     level: 3,
     slot: 1,
     skill: "Maul the Flesh",
@@ -160,8 +161,8 @@ export const DARKEST_MONSTER_ATTACKS: readonly ApprovedAttack[] = [
     effects: [{ type: "status", scope: "target", kind: "bleed", duration: 3, amount: 2 }],
   },
   {
-    id: "monster_medium:p075",
-    name: "Malignant Growth",
+    id: SHUFFLING_HORROR_SUPPORT.malignantGrowth.id,
+    name: SHUFFLING_HORROR_SUPPORT.malignantGrowth.name,
     level: 3,
     slot: 2,
     skill: "Daze the Mind",

@@ -1,3 +1,4 @@
+import { SHUFFLING_HORROR } from "../bosses/shuffling-horror";
 import { TEMPLARS, hasTemplarPitToss } from "../bosses/templars";
 import { FANATIC_COMBAT } from "../bosses/fanatic/fanatic";
 import { COLLECTOR_HEADERS } from "../bosses/collector";
@@ -100,6 +101,7 @@ export function attachCoreMonsterAttacks<
   const collector = COLLECTOR_HEADERS.find(({ id }) => id === card.id);
   const boss =
     collector ??
+    (SHUFFLING_HORROR.id === card.id ? SHUFFLING_HORROR : undefined) ??
     Object.values(TEMPLARS).find(({ id }) => id === card.id) ??
     FANATIC_COMBAT.find(({ id }) => id === card.id) ??
     PROPHET_COMBAT.find(({ id }) => id === card.id) ??
@@ -198,8 +200,14 @@ export function attachCoreMonsterAttacks<
           effectLinesFromRules[1] = effectLinesFromRules[1].replace(target, summon);
         else effectLinesFromRules.push(summon);
       }
-      const expectedEffects =
-        effectLinesFromRules.join("") + (hasTemplarPitToss(attack) ? ",PitToss" : "");
+      let expectedEffects = effectLinesFromRules.join("");
+      if (hasTemplarPitToss(attack)) expectedEffects += ",PitToss";
+      if ("shufflingHorrorEffect" in attack) {
+        if (attack.shufflingHorrorEffect === "rearrangeHeroStances")
+          expectedEffects = "{target_effects}RearrangeHeroStances";
+        if (attack.shufflingHorrorEffect === "summonMissingSupports")
+          expectedEffects += ",{summon}";
+      }
       const signatures = projectEffectSignatures(
         effectLines,
         expectedEffects,

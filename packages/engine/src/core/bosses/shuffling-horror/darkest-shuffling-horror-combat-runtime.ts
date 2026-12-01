@@ -1,4 +1,12 @@
 import {
+  ECHOING_DISASSEMBLY_SLOT,
+  ECHOING_LIGHT,
+  ECHOING_STRESS,
+  SHUFFLING_HORROR,
+  SHUFFLING_HORROR_SUMMON_IDS,
+  UNDULATIONS_SLOT,
+} from "../../../../../data/src/core/bosses/shuffling-horror";
+import {
   distance,
   rejectBattleCommand,
   type BattleEntity,
@@ -9,7 +17,7 @@ import { finishTurn } from "../../../shared/dungeon/encounter";
 import type { SkillStance } from "../../heroes/hero-skill";
 import { readPrintedTargets } from "../../heroes/hero-skill";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
-import { readMonsterAttackView } from "../../../shared/core/monster-skill";
+import { monsterSkillTarget, readMonsterAttackView } from "../../../shared/core/monster-skill";
 import { selectMonsterTarget, type MonsterTargetHero } from "../../../shared/core/monster-target";
 import { passiveStress } from "../../../shared/core/passive";
 import { createRng } from "../../../shared/core/rng";
@@ -18,41 +26,42 @@ import { resolveEncounterBossScriptId } from "../encounter-rules";
 import { getBossScript } from "../registry";
 import { DARKEST_SHUFFLING_HORROR_SCRIPT_ID } from "../darkest/darkest-mid-boss-scripts";
 
-export const SHUFFLING_HORROR_COMBAT_MONSTER_CARD_ID = "monster_large:p017" as const;
+export const SHUFFLING_HORROR_COMBAT_MONSTER_CARD_ID = SHUFFLING_HORROR.id;
+export const SHUFFLING_HORROR_UNDULATIONS_SKILL_SLOT = UNDULATIONS_SLOT;
+export const SHUFFLING_HORROR_ECHOING_DISASSEMBLY_SKILL_SLOT = ECHOING_DISASSEMBLY_SLOT;
+export const SHUFFLING_HORROR_ECHOING_STRESS_AMOUNT = ECHOING_STRESS.amount;
+export const SHUFFLING_HORROR_ECHOING_LIGHT_DELTA = ECHOING_LIGHT.amount;
+export const SHUFFLING_HORROR_ECHOING_SUMMON_CARD_IDS = SHUFFLING_HORROR_SUMMON_IDS;
 
-export const SHUFFLING_HORROR_UNDULATIONS_SKILL_SLOT = 2 as const;
-export const SHUFFLING_HORROR_ECHOING_DISASSEMBLY_SKILL_SLOT = 3 as const;
-export const SHUFFLING_HORROR_ECHOING_STRESS_AMOUNT = 2 as const;
-export const SHUFFLING_HORROR_ECHOING_LIGHT_DELTA = -1 as const;
-
-export const SHUFFLING_HORROR_ECHOING_SUMMON_CARD_IDS = [
-  "monster_medium:p072",
-  "monster_medium:p075",
-] as const;
+export function shufflingHorrorRearrangesStances(card: MonsterCardView, slot: number): boolean {
+  if (card.id !== SHUFFLING_HORROR.id) return false;
+  const attack = card.skills.find((skill) => skill.slot === slot)?.rules?.coreAttack;
+  if (attack === undefined) return slot === UNDULATIONS_SLOT;
+  return (
+    "shufflingHorrorEffect" in attack && attack.shufflingHorrorEffect === "rearrangeHeroStances"
+  );
+}
 
 const STANCE_ORDER: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
 const heroStances = STANCE_ORDER;
 
 function clampBattleLight(light: number): number {
-  return Math.max(0, Math.min(5, light + SHUFFLING_HORROR_ECHOING_LIGHT_DELTA));
+  return Math.max(0, Math.min(5, light + ECHOING_LIGHT.amount));
 }
 
 function selectEchoingDisassemblyPrimaryTarget(
   state: GameState,
   battle: BattleState,
   actor: BattleEntity,
-): { readonly targetId: string; readonly areaId: string } | ApplyResult {
-  const card = readMonsterCard(state, battle, actor.monsterCardId!);
-  if (!card) return rejectBattleCommand(state, "Echoing Disassembly 战斗目录缺失（R-048）");
-  const attack = readMonsterAttackView(card, SHUFFLING_HORROR_ECHOING_DISASSEMBLY_SKILL_SLOT);
-  if (attack.status === "refused") return rejectBattleCommand(state, attack.reason);
+  card: MonsterCardView,
+): { readonly areaId: string } | ApplyResult {
   const heroes: MonsterTargetHero[] = [];
   for (const hero of battle.entities.filter((entry) => entry.side === "hero" && !entry.dead)) {
     if (
       !battle.areas.some((area) => area.id === actor.areaId) ||
       !battle.areas.some((area) => area.id === hero.areaId)
     )
-      return rejectBattleCommand(state, "角色区域不在已核实几何内（R-048）");
+      return rejectBattleCommand(state, "角色区域不在已核实几何内");
     heroes.push({
       id: hero.id,
       areaId: hero.areaId,
@@ -68,21 +77,18 @@ function selectEchoingDisassemblyPrimaryTarget(
   const picked = selectMonsterTarget(
     {
       verification: card.verification,
-      skills: card.skills.map((skill) => ({ slot: skill.slot, target: skill.target ?? null })),
+      skills: card.skills.map((skill) => ({ slot: skill.slot, target: monsterSkillTarget(skill) })),
     },
     SHUFFLING_HORROR_ECHOING_DISASSEMBLY_SKILL_SLOT,
     heroes,
   );
   if (picked.status === "refused") return rejectBattleCommand(state, picked.reason);
   if (picked.status === "noFiniteTarget")
-    return rejectBattleCommand(
-      state,
-      "Echoing Disassembly：无卡面目标优先级下的有限距离英雄（R-048）",
-    );
+    return rejectBattleCommand(state, "Echoing Disassembly：无卡面目标优先级下的有限距离英雄");
   const primary = battle.entities.find((entry) => entry.id === picked.targetId);
   if (!primary?.areaId)
-    return rejectBattleCommand(state, "Echoing Disassembly：Crowded 目标缺少区域（R-048）");
-  return { targetId: picked.targetId, areaId: primary.areaId };
+    return rejectBattleCommand(state, "Echoing Disassembly：Crowded 目标缺少区域");
+  return { areaId: primary.areaId };
 }
 
 function crowdedStressTargets(battle: BattleState, areaId: string, max: number): BattleEntity[] {
@@ -109,20 +115,20 @@ function applyEchoingDisassemblyTargetEffects(
     (entry) => entry.slot === SHUFFLING_HORROR_ECHOING_DISASSEMBLY_SKILL_SLOT,
   );
   if (!skill?.rules?.effects) return { battle };
-  const targetPick = selectEchoingDisassemblyPrimaryTarget(state, battle, actor);
-  if ("events" in targetPick) return targetPick;
   const attack = readMonsterAttackView(card, SHUFFLING_HORROR_ECHOING_DISASSEMBLY_SKILL_SLOT);
   if (attack.status === "refused") return rejectBattleCommand(state, attack.reason);
+  const targetPick = selectEchoingDisassemblyPrimaryTarget(state, battle, actor, card);
+  if ("events" in targetPick) return targetPick;
   const printedTargets = readPrintedTargets(attack.view);
   if (printedTargets.kind !== "exact")
-    return rejectBattleCommand(state, "Echoing Disassembly 缺少已核实目标数（R-048）");
+    return rejectBattleCommand(state, "Echoing Disassembly 缺少已核实目标数");
   const stressedIds = new Set(
     crowdedStressTargets(battle, targetPick.areaId, printedTargets.max).map((hero) => hero.id),
   );
   const light = clampBattleLight(battle.light);
   const entities = battle.entities.map((entity) => {
     if (!stressedIds.has(entity.id)) return entity;
-    const delta = passiveStress(entity, SHUFFLING_HORROR_ECHOING_STRESS_AMOUNT, battle.light);
+    const delta = passiveStress(entity, ECHOING_STRESS.amount, battle.light);
     return { ...entity, stress: (entity.stress ?? 0) + delta.amount };
   });
   return { battle: { ...battle, entities, light } };
@@ -135,7 +141,7 @@ export const DARKEST_MID_BOSS_HERO_STANCE_AREAS: Readonly<Record<SkillStance, st
   support: "darkest-mid-boss-hero-support",
 };
 
-/** 占位区域；专属 Room Tile 几何仍 hold（R-048）。 */
+/** 占位区域；专属 Room Tile 几何仍 hold。 */
 export const DARKEST_MID_BOSS_MONSTER_STANCE_AREAS: Readonly<Record<SkillStance, string>> = {
   aggressive: "darkest-mid-boss-aggressive",
   defensive: "darkest-mid-boss-defensive",
@@ -175,20 +181,14 @@ function shufflingHorrorActor(
   const battle = state.battle;
   if (!battle) return rejectBattleCommand(state, "尚未创建战斗沙盒");
   if (!isShufflingHorrorMidBossBattle(state))
-    return rejectBattleCommand(
-      state,
-      `${skillLabel} 仅适用于 Shuffling Horror 最暗中途 Boss 战（R-048）`,
-    );
+    return rejectBattleCommand(state, `${skillLabel} 仅适用于 Shuffling Horror 最暗中途 Boss 战`);
   const script = getBossScript(DARKEST_SHUFFLING_HORROR_SCRIPT_ID);
   const entry = script ? readBossCombatEntry(script) : undefined;
   if (!entry || entry.combatMonsterCardId !== SHUFFLING_HORROR_COMBAT_MONSTER_CARD_ID)
-    return rejectBattleCommand(state, "Shuffling Horror 战斗入口未声明（R-048）");
+    return rejectBattleCommand(state, "Shuffling Horror 战斗入口未声明");
   const turn = battle.encounter?.turn;
   if (turn?.type !== "monster" || turn.actorId !== actorId)
-    return rejectBattleCommand(
-      state,
-      `${skillLabel} 须于 Shuffling Horror 怪物回合执行（boss_ability:p033）`,
-    );
+    return rejectBattleCommand(state, `${skillLabel} 须于 Shuffling Horror 怪物回合执行`);
   const actor = battle.entities.find((entity) => entity.id === actorId);
   if (
     !actor ||
@@ -196,7 +196,7 @@ function shufflingHorrorActor(
     actor.dead ||
     actor.monsterCardId !== SHUFFLING_HORROR_COMBAT_MONSTER_CARD_ID
   )
-    return rejectBattleCommand(state, `仅 Shuffling Horror 实体可执行 ${skillLabel}（R-048）`);
+    return rejectBattleCommand(state, `仅 Shuffling Horror 实体可执行 ${skillLabel}`);
   return { battle, actor };
 }
 
@@ -290,7 +290,7 @@ export function applyShufflingHorrorUndulations(state: GameState, actorId: strin
   if ("events" in resolved) return resolved;
   const { battle } = resolved;
   const heroes = livingHeroes(battle);
-  if (!heroes.length) return rejectBattleCommand(state, "Undulations：场上无可用英雄姿态（R-048）");
+  if (!heroes.length) return rejectBattleCommand(state, "Undulations：场上无可用英雄姿态");
   const { order, cursor } = shuffleHeroIds(
     state.seed,
     battle.rngCursor,
@@ -314,7 +314,7 @@ export function applyShufflingHorrorUndulations(state: GameState, actorId: strin
   return finishTurn({ ...state, battle: nextBattle }, actorId, [
     {
       type: "dungeonUpdated",
-      message: `Shuffling Horror · Undulations：${order.join("→")} 自 front 重排英雄姿态（boss_ability:p033；Room Tile / combatReady 已批准）`,
+      message: `Shuffling Horror · Undulations：${order.join("→")} 自 front 重排英雄姿态`,
     },
   ]);
 }
@@ -330,10 +330,7 @@ export function applyShufflingHorrorEchoingDisassembly(
   const { actor } = resolved;
   const lightBefore = battle.light;
   if (allMonsterStanceSlotsFilled(battle))
-    return rejectBattleCommand(
-      state,
-      "Echoing Disassembly：怪物姿态轨已满，不能使用该技能（boss_ability:p033）",
-    );
+    return rejectBattleCommand(state, "Echoing Disassembly：怪物姿态轨已满，不能使用该技能");
 
   const effectApplied = applyEchoingDisassemblyTargetEffects(state, battle, actor);
   if ("events" in effectApplied) return effectApplied;
@@ -352,20 +349,17 @@ export function applyShufflingHorrorEchoingDisassembly(
       continue;
     }
     const meta = readMonsterSpawnMeta(state, battle, cardId);
-    if (!meta) return rejectBattleCommand(state, `${cardId} 缺少目录占格，不能伪造召唤（R-048）`);
+    if (!meta) return rejectBattleCommand(state, `${cardId} 缺少目录占格，不能伪造召唤`);
     const stance = pickOpenMonsterStance(occupied, meta.stanceSlots);
     if (!stance) {
-      return rejectBattleCommand(
-        state,
-        `Echoing Disassembly：${cardId} 无可用怪物姿态占位（darkest-mid-boss-* 占位；R-048）`,
-      );
+      return rejectBattleCommand(state, `Echoing Disassembly：${cardId} 无可用怪物姿态占位`);
     }
     const card = readMonsterCard(state, battle, cardId);
     if (!card || !Number.isInteger(card.life) || card.life < 1)
-      return rejectBattleCommand(state, `${cardId} 缺少 Life 或战斗目录条目（R-048）`);
+      return rejectBattleCommand(state, `${cardId} 缺少 Life 或战斗目录条目`);
     const dodge = readMonsterDodge(card);
     if (dodge === undefined)
-      return rejectBattleCommand(state, `${cardId} 缺少已核实 Dodge，保留 hold（R-048）`);
+      return rejectBattleCommand(state, `${cardId} 缺少已核实 Dodge，保留 hold`);
     const start = STANCE_ORDER.indexOf(stance);
     for (let slot = start; slot < start + meta.stanceSlots; slot += 1) occupied.add(slot);
     const entity: BattleEntity = {
@@ -409,7 +403,7 @@ export function applyShufflingHorrorEchoingDisassembly(
 
   const parts = [
     summoned.length ? `召唤 ${summoned.join("、")}` : undefined,
-    summoned.length ? `先攻 +${summoned.length}（R-034）` : undefined,
+    summoned.length ? `先攻 +${summoned.length}` : undefined,
     skipped.length ? `跳过已在场 ${skipped.join("、")}` : undefined,
     battle.light !== lightBefore
       ? `Torch ${SHUFFLING_HORROR_ECHOING_LIGHT_DELTA}（${battle.light}）`
@@ -425,7 +419,7 @@ export function applyShufflingHorrorEchoingDisassembly(
   return finishTurn({ ...state, battle: nextBattle }, actorId, [
     {
       type: "dungeonUpdated",
-      message: `Shuffling Horror · Echoing Disassembly：${parts.join("；")}（boss_ability:p033；占位区域 / combatReady 已批准）`,
+      message: `Shuffling Horror · Echoing Disassembly：${parts.join("；")}`,
     },
   ]);
 }

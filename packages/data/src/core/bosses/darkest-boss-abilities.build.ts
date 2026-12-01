@@ -1,3 +1,4 @@
+import { SHUFFLING_HORROR } from "./shuffling-horror";
 import { TEMPLARS, TEMPLAR_ACTIONS_PER_ROUND } from "./templars";
 import { readBossAbilityFront } from "./boss-ability-source.build";
 import type { RawFile } from "../../shared/extract/raw";
@@ -8,7 +9,7 @@ const darkestBossAbilityManifest = [
   [TEMPLARS.impaler.abilityPage, TEMPLARS.impaler.name, TEMPLAR_ACTIONS_PER_ROUND],
   [30, "Mammoth Cyst", 2],
   [31, "White Cell Stalk", 2],
-  [33, "Shuffling Horror", 2],
+  [SHUFFLING_HORROR.abilityPage, SHUFFLING_HORROR.name, SHUFFLING_HORROR.actionsPerRound],
   [34, "Ancestor 1st Form", "special"],
   [35, "Ancestor 2nd Form", 2],
   [36, "Gestating Heart", 1],

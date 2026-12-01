@@ -1,3 +1,4 @@
+import { SHUFFLING_HORROR, SHUFFLING_HORROR_SUMMON_IDS } from "./shuffling-horror";
 import { TEMPLARS, TEMPLAR_ACTIONS_PER_ROUND } from "./templars";
 import type { RawFile } from "../../shared/extract/raw";
 import { darkestBossContentSchema } from "./darkest-boss-content";
@@ -49,8 +50,17 @@ export function buildDarkestBossContent(
     {
       questId: "quest:p016",
       roomCardId: "room:darkest:10",
-      actors: [actor("monster_large:p017", 33, "Shuffling Horror", "aggressive", 2, 2)],
-      supportCardIds: ["monster_medium:p072", "monster_medium:p075"],
+      actors: [
+        actor(
+          SHUFFLING_HORROR.id,
+          SHUFFLING_HORROR.abilityPage,
+          SHUFFLING_HORROR.name,
+          "aggressive",
+          SHUFFLING_HORROR.actionsPerRound,
+          SHUFFLING_HORROR.actionsPerRound,
+        ),
+      ],
+      supportCardIds: [...SHUFFLING_HORROR_SUMMON_IDS],
       supportAbilityCardIds: [],
       skipFinalForm: "ancestor2",
       combatReady: true,

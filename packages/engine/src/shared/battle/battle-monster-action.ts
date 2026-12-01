@@ -58,8 +58,7 @@ import { MAMMOTH_CYST_COMBAT_MONSTER_CARD_ID } from "../../core/bosses/mammoth-c
 import { mammothCystProductionCombatActive } from "../../core/bosses/mammoth-cyst/mammoth-cyst-i-deploy";
 import {
   applyShufflingHorrorUndulations,
-  SHUFFLING_HORROR_COMBAT_MONSTER_CARD_ID,
-  SHUFFLING_HORROR_UNDULATIONS_SKILL_SLOT,
+  shufflingHorrorRearrangesStances,
 } from "../../core/bosses/shuffling-horror/darkest-shuffling-horror-combat-runtime";
 import { shufflingHorrorProductionCombatActive } from "../../core/bosses/shuffling-horror/shuffling-horror-i-deploy";
 import { getBossScript } from "../../core/bosses/registry";
@@ -222,10 +221,9 @@ export function prepareMonsterAction(
 
   if (
     shufflingHorrorProductionCombatActive(state) &&
-    card.id === SHUFFLING_HORROR_COMBAT_MONSTER_CARD_ID &&
-    selected.skillSlot === SHUFFLING_HORROR_UNDULATIONS_SKILL_SLOT
+    shufflingHorrorRearrangesStances(card, selected.skillSlot)
   ) {
-    // Undulations 重排英雄姿态并可能移动区域；必须走专用运行时，不能按普通攻击结算。
+    // 姿态重排沿用专用入口。
     return applyShufflingHorrorUndulations(
       {
         ...state,

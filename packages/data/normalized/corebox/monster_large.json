@@ -29080,6 +29080,7 @@
     "shuffleResist": true,
     "shuffleImmune": false
    },
+   "dodge": 3,
    "speed": 1,
    "resistances": [
     {
@@ -29382,6 +29383,15 @@
          "amount": 3
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 1,
+       "targets": 1,
+       "crit": 1,
+       "criticalDamage": 11,
+       "acc": 11,
+       "damage": 7
       }
      }
     },
@@ -29629,7 +29639,19 @@
         "text": " Rearrange Hero Stances"
        }
       ]
-     ]
+     ],
+     "rules": {
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 1,
+       "targets": 4,
+       "crit": 0,
+       "criticalDamage": 2,
+       "acc": 11,
+       "damage": 1,
+       "shufflingHorrorEffect": "rearrangeHeroStances"
+      }
+     }
     },
     {
      "slot": 3,
@@ -29994,6 +30016,16 @@
          "amount": -1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 1,
+       "targets": 4,
+       "crit": 1,
+       "criticalDamage": 4,
+       "acc": 12,
+       "damage": 2,
+       "shufflingHorrorEffect": "summonMissingSupports"
       }
      }
     }
