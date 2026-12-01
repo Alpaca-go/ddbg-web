@@ -143,30 +143,17 @@ export function isCoveCurioCard(card: CurioCard): boolean {
   return card.source.front === COVE_CURIO_FRONT;
 }
 
-export type CurioResolutionStep =
-  | { readonly tag: "effect"; readonly effect: CurioEffect }
-  | { readonly tag: "stop"; readonly row: CurioCard["rows"][number] }
-  | { readonly tag: "skip" };
+export type CurioResolutionStep = { readonly tag: "effect"; readonly effect: CurioEffect };
 
 export type CurioResolutionPlan =
   | { readonly status: "pending"; readonly rows: CurioCard["rows"] }
   | { readonly status: "ready"; readonly steps: readonly CurioResolutionStep[] };
 
-/** Cove Q-186：按印刷行序结算，遇未核准行停点，不跳过未知行。 */
+/** R-069 / R-220、Q-60：有未核准行则整卡停点；全行就绪后按印刷行序结算（含 Torch 跳过负面）。 */
 export function buildCurioResolutionSteps(
   card: CurioCard,
   protectedByTorch: boolean,
 ): CurioResolutionPlan {
-  if (isCoveCurioCard(card)) {
-    return {
-      status: "ready",
-      steps: card.rows.map((row) => {
-        if (row.effect === null) return { tag: "stop", row } as const;
-        if (protectedByTorch && isNegativeCurioEffect(row.effect)) return { tag: "skip" } as const;
-        return { tag: "effect", effect: row.effect } as const;
-      }),
-    };
-  }
   const plan = planCurioEffects(card, protectedByTorch);
   if (plan.status === "pending") return plan;
   return {

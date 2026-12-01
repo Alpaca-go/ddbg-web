@@ -183,16 +183,7 @@ export function resolveCurioRows(state: GameState): ApplyResult {
   for (let i = index; i < steps.length; i++) {
     const holder = d.heroes.find((h) => h.id === hero.id)!;
     if (holder.dead) return complete(state, d, events);
-    const step = steps[i]!;
-    if (step.tag === "stop")
-      return block(
-        `${card.id} p${card.source.page} 待确认（R-048 / Q-186）：${step.row.printed}（${step.row.reason}）；未结算后续印刷行，不把未知行判作负面或装饰`,
-      );
-    if (step.tag === "skip") {
-      advance(i + 1);
-      continue;
-    }
-    const effect: CurioEffect = step.effect;
+    const effect: CurioEffect = steps[i]!.effect;
     if (effect.type === "gold" || effect.type === "drawTrinket") {
       d = curioRewardTheft(d, state.seed);
       if ((d.curio!.active!.collectorTheftRoll ?? 10) <= 5) {

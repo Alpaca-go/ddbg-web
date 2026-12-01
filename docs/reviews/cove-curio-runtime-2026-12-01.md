@@ -5,37 +5,35 @@
 
 ## 范围
 
-- `buildCurioResolutionSteps`：Cove 卡按印刷行序结算；`stress` / `rollProvision` 可执行；遇 `effect: null`（Q-186）停点，不跳过未知行。
-- `dungeonCurioCatalogValid`：Cove 出征须勾选 `cove` 包且牌堆为 8 通用 + 16 当地。
-- `resolveCurioRows`：统一走行序步骤；Q-186 停点文案含 `Q-186`，不弃牌。
+- **运行时（R-069、R-220、Q-60）**：Cove 卡只要仍有 `effect: null` 行，**整卡不结算**（含停点前的 `stress +1` 与行末 `rollProvision`）；不弃牌，保留抽前 Torch 决定；未知行不当空白或装饰。
+- **数据目录**：`curio.json` 中 12 行已写入词典确认效果、52 行 `effect: null`；行上 `reason` 里的「Q-186」仅为**数据停点标签**，不是 `docs/rulings.md` 裁定编号。
+- **`dungeonCurioCatalogValid`**：Cove 出征须勾选 `cove` 包且牌堆为 8 通用 + 16 当地。
 
 未改：`curio.json` 数据、牌堆构建、Boss/PvP/英雄、hash 落盘。
 
-## 16 张逐卡行状态（64 行）
+## 16 张逐卡（目录 vs 运行时）
 
-| 卡 ID | 行 1 | 行 2 | 行 3 | 行 4 |
-| --- | --- | --- | --- | --- |
-| `curio:cove:p001` | stress +1 ✓ | Q-186 | Q-186 | Q-186 |
-| `curio:cove:p002` | Q-186 | Q-186 | Q-186 | rollProvision ✓* |
-| `curio:cove:p003` | stress +1 ✓ | Q-186 | Q-186 | Q-186 |
-| `curio:cove:p004` | stress +1 ✓ | Q-186 | Q-186 | Q-186 |
-| `curio:cove:p005` | stress +1 ✓ | Q-186 | Q-186 | Q-186 |
-| `curio:cove:p006` | Q-186 | Q-186 | Q-186 | Q-186 |
-| `curio:cove:p007` | Q-186 | Q-186 | Q-186 | Q-186 |
-| `curio:cove:p008` | Q-186 | Q-186 | Q-186 | Q-186 |
-| `curio:cove:p009` | stress +1 ✓ | Q-186 | Q-186 | Q-186 |
-| `curio:cove:p010` | stress +1 ✓ | Q-186 | Q-186 | Q-186 |
-| `curio:cove:p011` | stress +1 ✓ | Q-186 | Q-186 | rollProvision ✓* |
-| `curio:cove:p012` | Q-186 | Q-186 | Q-186 | rollProvision ✓* |
-| `curio:cove:p013` | Q-186 | Q-186 | Q-186 | Q-186 |
-| `curio:cove:p014` | Q-186 | Q-186 | Q-186 | Q-186 |
-| `curio:cove:p015` | stress +1 ✓ | Q-186 | Q-186 | rollProvision ✓* |
-| `curio:cove:p016` | Q-186 | Q-186 | Q-186 | Q-186 |
+| 卡 ID | 目录已核准行（数据） | 当前运行时 |
+| --- | --- | --- |
+| `curio:cove:p001` | 行 1 stress | 整卡 Q-60 停点 |
+| `curio:cove:p002` | 行 4 rollProvision | 整卡 Q-60 停点 |
+| `curio:cove:p003` | 行 1 stress | 整卡 Q-60 停点 |
+| `curio:cove:p004` | 行 1 stress | 整卡 Q-60 停点 |
+| `curio:cove:p005` | 行 1 stress | 整卡 Q-60 停点 |
+| `curio:cove:p006` | （无） | 整卡 Q-60 停点 |
+| `curio:cove:p007` | （无） | 整卡 Q-60 停点 |
+| `curio:cove:p008` | （无） | 整卡 Q-60 停点 |
+| `curio:cove:p009` | 行 1 stress | 整卡 Q-60 停点 |
+| `curio:cove:p010` | 行 1 stress | 整卡 Q-60 停点 |
+| `curio:cove:p011` | 行 1 stress、行 4 rollProvision | 整卡 Q-60 停点 |
+| `curio:cove:p012` | 行 4 rollProvision | 整卡 Q-60 停点 |
+| `curio:cove:p013` | （无） | 整卡 Q-60 停点 |
+| `curio:cove:p014` | （无） | 整卡 Q-60 停点 |
+| `curio:cove:p015` | 行 1 stress、行 4 rollProvision | 整卡 Q-60 停点 |
+| `curio:cove:p016` | （无） | 整卡 Q-60 停点 |
 
-✓ = 目录已核准、运行时可结算。  
-\* = 行前仍有 Q-186 行时，按印刷顺序先在早行停点，不能跳到行末补给骰。
-
-**合计**：12 行可结算（9× `stress`，3× 行内 `rollProvision` 在无前置停点时；另 4 张卡行末 `rollProvision` 因前置 Q-186 当前不可达）；52 行 Q-186。
+**目录**：12 行非空效果（`12438e9a49` / `ae45f5bcb3`），52 行 `effect: null`。  
+**运行时**：16 张均因存在未核准行而整卡停点；Kyries 逐卡核准**全部四行**后方可按行序整卡结算。
 
 ## 验证
 
