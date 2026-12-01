@@ -30,6 +30,7 @@ it.each([0, 1, 2, 3, 4, 5, 6])(
       continueFrom: initial,
       locationBosses: true,
       locationSources: true,
+      handleDeaths: false,
       observe(state, command) {
         commandCount++;
         if (state.battle?.roomName !== "Hag") return;

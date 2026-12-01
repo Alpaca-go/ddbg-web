@@ -101,6 +101,7 @@ export function naturalQuest(
   scoutRooms = 2,
   options: NaturalQuestOptions = {},
 ) {
+  const handleDeaths = options.handleDeaths ?? true;
   const wipeLairs = options.wipeLairs ?? 1;
   const initial =
     options.continueFrom ?? createCoreDungeonQuest(seed, questId, "radiant", naturalParty, sources);
@@ -183,7 +184,7 @@ export function naturalQuest(
           choiceId: state.dungeon.deathTrinketChoice.id,
           optionId: "discard",
         });
-      while (options.handleDeaths && state.dungeon?.replacementPreparation)
+      while (handleDeaths && state.dungeon?.replacementPreparation)
         step({
           type: "resolveChoice",
           choiceId: state.dungeon.replacementPreparation.choice.id,
@@ -244,7 +245,7 @@ export function naturalQuest(
       const phase = dungeonPhase();
       if (phase === "ready") return;
       if (options.preferWipeout && phase === "awaitingReplacement") return;
-      if (options.handleDeaths && phase === "awaitingReplacement") {
+      if (handleDeaths && phase === "awaitingReplacement") {
         // 战役已失败时不再准备替补；继续发命令只会得到「战役已失败」的拒绝。
         if (state.dungeon!.campaignFailure) return;
         // 公开替补流程：先准备，再选升级，最后入队；等待英雄代币仍由引擎判定。

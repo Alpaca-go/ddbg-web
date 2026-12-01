@@ -28,8 +28,8 @@ exports[`地点 Boss 固定矩阵 seed 2：真实自然停止状态严格回放 
   "description": "boss_ability:p007",
   "failure": null,
   "hagDeployments": 0,
-  "phase": "inBattle",
-  "stop": "battle halted: heroesDefeated",
+  "phase": "awaitingReplacement",
+  "stop": "dungeon halted awaitingReplacement",
 }
 `;
 

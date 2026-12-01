@@ -64,7 +64,7 @@ describe("A-08 Warm Up · 自然 III 升幕出征 quest:p011 存档回放", () =
   });
 
   it("自然 I 级 guildQuest 前缀存档仍可加载，且不携带 Warm Up 标记", () => {
-    const prefix = warmUpNaturalIiiGuildPrefix(11);
+    const prefix = warmUpNaturalIiiGuildPrefix(12);
     const loaded = loadQuestSave(JSON.parse(JSON.stringify(prefix.save)), coreQuestSources);
     expect(loaded.game).toEqual(prefix.game);
     expect(loaded.game.dungeon!.warmUpStartingProvisionTorchChoice).toBeUndefined();

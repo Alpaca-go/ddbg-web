@@ -15,7 +15,7 @@ const prefixes = new Map<number, ReturnType<typeof guildQuest>>();
 beforeAll(() => {
   // 完整当前任务池、真实Scout四房间回村前缀；正常测试不搜索或注入候选 / 牌序。
   expect(questsForCampaignLevel(2)).toHaveLength(5);
-  for (const seed of [0, 18, 35, 100]) prefixes.set(seed, guildQuest(sources, seed));
+  for (const seed of [0, 18, 35, 100]) prefixes.set(seed, guildQuest(sources, seed, false));
 }, 120000);
 
 /** 与既有II级出征测试相同的准备结束夹具；仅收束天数，不改资源/英雄/牌序。 */

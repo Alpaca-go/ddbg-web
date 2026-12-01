@@ -2,11 +2,24 @@
 
 exports[`当前页面房间版本 p001 seed1 严格回放 1`] = `
 {
-  "cleared": 2,
-  "phase": "inBattle",
-  "stop": "battle halted: heroesDefeated",
-  "summary": null,
-  "turn": "halted",
+  "cleared": 3,
+  "phase": "exited",
+  "stop": null,
+  "summary": {
+    "awarded": false,
+    "broughtBackCount": 4,
+    "clearedRoomIds": [
+      "A",
+      "B",
+      "G",
+    ],
+    "name": "Fungal Research",
+    "objectiveMet": true,
+    "questId": "quest:weald:p001",
+    "stagecoachXp": 3,
+    "xpPerHero": 3,
+  },
+  "turn": null,
 }
 `;
 
@@ -35,20 +48,9 @@ exports[`当前页面房间版本 p002 seed2 严格回放 1`] = `
 exports[`当前页面房间版本 p003 seed2 严格回放 1`] = `
 {
   "cleared": 4,
-  "phase": "exited",
+  "phase": "awaitingReplacement",
   "stop": null,
-  "summary": {
-    "awarded": false,
-    "clearedRoomIds": [
-      "B",
-      "F",
-    ],
-    "name": "Disinfection",
-    "oaksDisinfected": 3,
-    "questId": "quest:weald:p003",
-    "stagecoachXp": 3,
-    "xpPerHero": 3,
-  },
+  "summary": null,
   "turn": null,
 }
 `;

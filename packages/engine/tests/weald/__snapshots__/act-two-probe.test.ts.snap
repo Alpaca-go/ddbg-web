@@ -3,42 +3,40 @@
 exports[`已验收种子的 Act II 第一趟探测快照（非验收） 1`] = `
 [
   {
-    "cleared": [
-      "D",
-    ],
-    "fail": null,
+    "cleared": null,
+    "fail": "noWaitingHeroes",
     "heroes": [
-      {
-        "dead": false,
-        "id": "hero-0",
-        "level": 1,
-        "wounds": 6,
-      },
       {
         "dead": false,
         "id": "hero-1",
         "level": 1,
-        "wounds": 8,
+        "wounds": 14,
       },
       {
-        "dead": false,
-        "id": "hero-2",
-        "level": 1,
-        "wounds": 2,
-      },
-      {
-        "dead": false,
+        "dead": true,
         "id": "hero-3",
         "level": 1,
-        "wounds": 0,
+        "wounds": 12,
+      },
+      {
+        "dead": false,
+        "id": "replacement-1",
+        "level": 1,
+        "wounds": 13,
+      },
+      {
+        "dead": false,
+        "id": "replacement-6",
+        "level": 1,
+        "wounds": 11,
       },
     ],
     "mode": "radiant",
-    "phase": "exited",
-    "questId": "quest:weald:p009",
+    "phase": "awaitingReplacement",
+    "questId": "quest:weald:p006",
     "seed": 7,
     "stop": null,
-    "xp": 1,
+    "xp": null,
   },
   {
     "cleared": null,
@@ -117,10 +115,10 @@ exports[`已验收种子的 Act II 第一趟探测快照（非验收） 1`] = `
     "fail": "noWaitingHeroes",
     "heroes": [
       {
-        "dead": false,
+        "dead": true,
         "id": "hero-0",
         "level": 1,
-        "wounds": 0,
+        "wounds": 17,
       },
       {
         "dead": true,
@@ -132,10 +130,10 @@ exports[`已验收种子的 Act II 第一趟探测快照（非验收） 1`] = `
         "dead": false,
         "id": "hero-3",
         "level": 1,
-        "wounds": 1,
+        "wounds": 9,
       },
       {
-        "dead": true,
+        "dead": false,
         "id": "replacement-1",
         "level": 1,
         "wounds": 14,

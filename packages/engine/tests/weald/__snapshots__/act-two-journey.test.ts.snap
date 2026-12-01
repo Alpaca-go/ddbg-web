@@ -3,30 +3,30 @@
 exports[`V1 Act II 自然链基线（非验收） 1`] = `
 [
   {
-    "blacksmithVisits": 3,
+    "blacksmithVisits": 2,
     "campaignLevel": 2,
-    "completedRegularQuests": 4,
-    "guildVisits": 3,
+    "completedRegularQuests": 2,
+    "guildVisits": 0,
     "heroes": [
       {
-        "dead": true,
-        "id": "hero-1",
-        "level": 2,
-      },
-      {
         "dead": false,
-        "id": "hero-3",
-        "level": 2,
+        "id": "hero-1",
+        "level": 1,
       },
       {
         "dead": true,
-        "id": "hero-2",
-        "level": 2,
+        "id": "hero-3",
+        "level": 1,
       },
       {
         "dead": false,
         "id": "replacement-1",
-        "level": 2,
+        "level": 1,
+      },
+      {
+        "dead": false,
+        "id": "replacement-6",
+        "level": 1,
       },
     ],
     "mode": "radiant",
@@ -96,7 +96,7 @@ exports[`V1 Act II 自然链基线（非验收） 1`] = `
     "stop": "noWaitingHeroes",
   },
   {
-    "blacksmithVisits": 1,
+    "blacksmithVisits": 2,
     "campaignLevel": 2,
     "completedRegularQuests": 2,
     "guildVisits": 0,

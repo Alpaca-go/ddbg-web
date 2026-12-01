@@ -201,7 +201,7 @@ it.each([
         stages.push(`quest:${questId}`);
         const run = naturalQuest(seed, questId, true, coreQuestSources, 2, {
           continueFrom: game,
-          ...(handleDeaths ? { handleDeaths: true } : {}),
+          handleDeaths,
         });
         commands.push(...run.commands);
         game = run.state;

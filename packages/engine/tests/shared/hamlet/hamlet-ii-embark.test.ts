@@ -68,7 +68,7 @@ function fixedIIQuestOffers(offered: GameState): GameState {
   };
 }
 
-it("seed6真实I级前缀可保存恢复；完整五张II级池按实际RNG抽到p010/p006", () => {
+it("seed6真实I级前缀可保存恢复；完整五张II级池按实际RNG抽到p009/p007", () => {
   expect(baseline.start.seed).toBe(6);
   expect(baseline.game.dungeon!.gold).toBe(60);
   expect(baseline.game.dungeon!.heroes.map((hero) => [hero.dead ?? false, hero.xp])).toEqual(
@@ -87,7 +87,7 @@ it("seed6真实I级前缀可保存恢复；完整五张II级池按实际RNG抽�
   const pool = questsForCampaignLevel(2).map((quest) => quest.id);
   expect(pool).toEqual(["quest:p006", "quest:p007", "quest:p008", "quest:p009", "quest:p010"]);
   const offered = ok(advanced, { type: "offerNextQuest" });
-  expect(offered.dungeon!.nextQuestOffers).toEqual(["quest:p010", "quest:p006"]);
+  expect(offered.dungeon!.nextQuestOffers).toEqual(["quest:p009", "quest:p007"]);
   expect(offered.dungeon!.pending!.options.map((option) => option.id)).toEqual(
     offered.dungeon!.nextQuestOffers,
   );
