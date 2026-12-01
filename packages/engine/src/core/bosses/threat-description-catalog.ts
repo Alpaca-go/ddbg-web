@@ -86,18 +86,49 @@ import {
 export { COVE_BOSS_IDENTITIES, COVE_BOSS_DESCRIPTION_CARD_ID };
 export type { CoveBossIdentity };
 
-const coveDescriptionToIdentity = new Map<string, CoveBossIdentity>();
-for (const identity of COVE_BOSS_IDENTITIES) {
-  for (const level of [1, 2, 3] as const) {
-    const cardId = COVE_BOSS_DESCRIPTION_CARD_ID[identity][level];
-    if (cardId) coveDescriptionToIdentity.set(cardId, identity);
+let coveDescriptionToIdentity: Map<string, CoveBossIdentity> | undefined;
+
+function readCoveDescriptionToIdentity(): Map<string, CoveBossIdentity> {
+  if (!coveDescriptionToIdentity) {
+    coveDescriptionToIdentity = new Map();
+    for (const identity of COVE_BOSS_IDENTITIES) {
+      for (const level of [1, 2, 3] as const) {
+        const cardId = COVE_BOSS_DESCRIPTION_CARD_ID[identity][level];
+        if (cardId) coveDescriptionToIdentity.set(cardId, identity);
+      }
+    }
   }
+  return coveDescriptionToIdentity;
 }
 
 export function coveBossIdentityForDescriptionCard(
   descriptionCardId: string,
 ): CoveBossIdentity | undefined {
-  return coveDescriptionToIdentity.get(descriptionCardId);
+  return readCoveDescriptionToIdentity().get(descriptionCardId);
+}
+
+const COVE_SCRIPT_IDENTITY: Record<string, CoveBossIdentity> = {
+  siren: "siren",
+  shambler: "shambler",
+  "drowned-crew": "drownedCrew",
+};
+
+export function coveBossIdentityForScriptId(scriptId: BossScriptId): CoveBossIdentity | undefined {
+  if (!scriptId.startsWith("boss:cove:")) return undefined;
+  const slug = scriptId.split(":")[2];
+  return slug ? COVE_SCRIPT_IDENTITY[slug] : undefined;
+}
+
+const WEALD_SCRIPT_IDENTITY: Record<string, WealdBossIdentity> = {
+  hag: "hag",
+  shrieker: "shrieker",
+  brigandPounder: "brigandPounder",
+};
+
+export function wealdBossIdentityForScriptId(scriptId: BossScriptId): WealdBossIdentity | undefined {
+  if (!scriptId.startsWith("boss:weald:")) return undefined;
+  const slug = scriptId.split(":")[2];
+  return slug ? WEALD_SCRIPT_IDENTITY[slug] : undefined;
 }
 
 const warrensDescriptionToIdentity = new Map<string, WarrensBossIdentity>();
@@ -191,9 +222,11 @@ export function resolveScriptIdForDescriptionCard(
   pounderDungeonThreats = false,
   shriekerBossBattles = false,
   wealdHigherBosses = false,
+  coveHigherBosses = false,
 ): BossScriptId | undefined {
   const id = resolveAnyScriptIdForDescriptionCard(descriptionCardId);
   if (id?.startsWith("boss:weald:") && !id.endsWith(":1") && !wealdHigherBosses) return undefined;
+  if (id?.startsWith("boss:cove:") && !id.endsWith(":1") && !coveHigherBosses) return undefined;
   if (id === "boss:weald:shrieker:1" && !shriekerBossBattles) return undefined;
   // 注册表是全局缓存；新版本不得改变旧日志的 Pounder 未注册停点。
   if (id === "boss:weald:brigandPounder:1" && !pounderDungeonThreats) return undefined;

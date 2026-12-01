@@ -501,6 +501,7 @@ export type BossSlotPlacementResult = BossHookOk<BossSlotPlacementPlan> | BossHo
 export type BossFaceTheThreatContext = {
   readonly contentPacks?: readonly import("../../../../data/src/shared/content-packs").ContentPackId[];
   readonly wealdHigherBosses?: true;
+  readonly coveHigherBosses?: true;
   readonly pounderBossBattles?: true;
   readonly shriekerBossBattles?: true;
   readonly scriptId: BossScriptId;
@@ -521,6 +522,7 @@ export type BossSlotPlacementContext = {
 export type FaceTheThreatQuestContext = {
   readonly contentPacks?: readonly import("../../../../data/src/shared/content-packs").ContentPackId[];
   readonly wealdHigherBosses?: true;
+  readonly coveHigherBosses?: true;
   readonly pounderBossBattles?: true;
   readonly shriekerBossBattles?: true;
   readonly questId: BasicQuestId;

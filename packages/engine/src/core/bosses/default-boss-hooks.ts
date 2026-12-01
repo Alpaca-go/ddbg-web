@@ -51,6 +51,7 @@ export function resolveBossScriptIdForFaceTheThreatContext(
     | "imminentThreatDescriptionCardId"
     | "contentPacks"
     | "wealdHigherBosses"
+    | "coveHigherBosses"
   >,
 ): BossScriptId | undefined {
   return resolveBossScriptIdForQuest(ctx.questId, ctx);

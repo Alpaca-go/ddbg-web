@@ -1,3 +1,4 @@
+import { COVE_HIGHER_BOSS_ENTRIES } from "../../cove/bosses/higher-boss-entries";
 import { WEALD_HIGHER_BOSS_ENTRIES } from "../../weald/bosses/higher-boss-entries";
 import { ensureCampaignBossScriptsRegistered } from "../../shared/core/registry";
 import { bossEnabledForPacks } from "../../../../data/src/shared/content-packs";
@@ -67,6 +68,7 @@ export function isFaceTheThreatQuestId(
 export type BossQuestScriptContext = {
   readonly contentPacks?: readonly import("../../../../data/src/shared/content-packs").ContentPackId[];
   readonly wealdHigherBosses?: true;
+  readonly coveHigherBosses?: true;
   readonly campaignLevel?: CampaignLevel;
   readonly activeBossThreatScriptId?: BossScriptId;
   readonly imminentThreatDescriptionCardId?: string;
@@ -91,6 +93,19 @@ export function resolveBossScriptIdForQuest(
       ensureCampaignBossScriptsRegistered(context.contentPacks);
       const entry = getBossScript(wealdEntry.scriptId)?.combatEntry;
       const { scriptId, ...expected } = wealdEntry;
+      return context.imminentThreatDescriptionCardId === expected.descriptionAbilityCardId &&
+        entry &&
+        Object.entries(expected).every(([key, value]) => entry[key as keyof typeof entry] === value)
+        ? scriptId
+        : undefined;
+    }
+    const coveEntry = COVE_HIGHER_BOSS_ENTRIES.find(
+      (e) => e.scriptId === context?.activeBossThreatScriptId && e.scriptId.endsWith(`:${level}`),
+    );
+    if (context?.coveHigherBosses && context.contentPacks?.includes("cove") && coveEntry) {
+      ensureCampaignBossScriptsRegistered(context.contentPacks);
+      const entry = getBossScript(coveEntry.scriptId)?.combatEntry;
+      const { scriptId, ...expected } = coveEntry;
       return context.imminentThreatDescriptionCardId === expected.descriptionAbilityCardId &&
         entry &&
         Object.entries(expected).every(([key, value]) => entry[key as keyof typeof entry] === value)

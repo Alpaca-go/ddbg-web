@@ -14,11 +14,15 @@ import { applyActiveBossThreatToDungeon } from "./apply-active-boss-threat";
 import { ensureCoreBossScriptsRegistered } from "./necromancer/necromancer-i";
 import { getBossScript } from "./registry";
 import {
+  coveBossIdentityForScriptId,
   imminentThreatPoolForCampaign,
   resolveScriptIdForDescriptionCard,
   ruinsBossIdentityForScriptId,
   unregisteredImminentThreatHold,
+  wealdBossIdentityForScriptId,
+  type CoveBossIdentity,
   type RuinsBossIdentity,
+  type WealdBossIdentity,
 } from "./threat-description-catalog";
 import { readActiveBossThreatScriptId } from "./threat-campaign";
 import type { BossScriptId } from "./types";
@@ -32,6 +36,7 @@ export type EstablishImminentThreatCommand = {
   readonly pounderBossBattles?: true | undefined;
   readonly shriekerBossBattles?: true | undefined;
   readonly wealdHigherBosses?: true | undefined;
+  readonly coveHigherBosses?: true | undefined;
 };
 
 export type DrawImminentThreatAfterActAdvanceCommand = {
@@ -88,6 +93,39 @@ export function recordRuinsBossDefeatOnThreatCleared(
   return { ...d, defeatedRuinsBossIdentities: appendDefeatedRuinsBoss(d, identity) };
 }
 
+function appendDefeatedLocationBoss<T extends string>(
+  prev: readonly T[] | undefined,
+  identity: T,
+): readonly T[] {
+  const list = prev ?? [];
+  if (list.includes(identity)) return list;
+  return [...list, identity];
+}
+
+/** 清除迫近威胁后记录地点 Boss 击败（遗迹／Weald／Cove 分轨）。 */
+export function recordLocationBossDefeatsOnThreatCleared(
+  d: DungeonState,
+  clearedScriptId: BossScriptId,
+): DungeonState {
+  let next = recordRuinsBossDefeatOnThreatCleared(d, clearedScriptId);
+  if (!d.locationBossThreats) return next;
+  const weald: WealdBossIdentity | undefined = wealdBossIdentityForScriptId(clearedScriptId);
+  if (weald) {
+    next = {
+      ...next,
+      defeatedWealdBossIdentities: appendDefeatedLocationBoss(next.defeatedWealdBossIdentities, weald),
+    };
+  }
+  const cove: CoveBossIdentity | undefined = coveBossIdentityForScriptId(clearedScriptId);
+  if (cove) {
+    next = {
+      ...next,
+      defeatedCoveBossIdentities: appendDefeatedLocationBoss(next.defeatedCoveBossIdentities, cove),
+    };
+  }
+  return next;
+}
+
 function applyImminentThreatDraw(
   state: GameState,
   pool: readonly string[],
@@ -109,6 +147,7 @@ function applyImminentThreatDraw(
     d.pounderDungeonThreats,
     d.shriekerBossBattles,
     d.wealdHigherBosses,
+    d.coveHigherBosses,
   );
   ensureCoreBossScriptsRegistered();
   if (d.locationBossThreats) ensureCampaignBossScriptsRegistered(d.contentPacks);
@@ -198,6 +237,11 @@ export function establishImminentThreat(
       !command.pounderBossBattles)
   )
     return rejectBattleCommand(state, "Weald 高等级版本需要完整地点与 Boss 版本");
+  if (
+    command.coveHigherBosses &&
+    (!command.locationSources || !command.locationBosses || !d.contentPacks?.includes("cove"))
+  )
+    return rejectBattleCommand(state, "Cove 高等级版本需要完整地点来源且已选 Cove 包");
   if (readActiveBossThreatScriptId(d))
     return rejectBattleCommand(state, "已有激活迫近威胁；请先击败 Boss 或清除后再定威胁");
   if (d.imminentThreatDescriptionCardId)
@@ -226,29 +270,39 @@ export function establishImminentThreat(
             ...(command.pounderHamletThreats ? { pounderHamletThreats: true } : {}),
             ...(command.shriekerBossBattles ? { shriekerBossBattles: true } : {}),
             ...(command.pounderBossBattles ? { pounderBossBattles: true } : {}),
+            ...(command.coveHigherBosses ? { coveHigherBosses: true } : {}),
           },
         }
       : state,
     pool,
     command.locationBosses
-      ? "Weald W3：混洗启用地点的 I 级 Boss 描述卡"
+      ? "W3：混洗启用地点的 I 级 Boss 描述卡抽 1 张"
       : "spec §2.4 洗 4 张 I 级 Ruins Boss 描述卡抽 1 张",
   );
   let next = result.state.dungeon!;
+  const coveBossOnP019 =
+    next.activeBossThreatScriptId?.startsWith("boss:cove:") &&
+    next.contentPacks?.includes("cove");
   if (
     command.locationSources &&
     (next.activeBossThreatScriptId === "boss:weald:hag:1" ||
       (command.shriekerBossBattles && next.activeBossThreatScriptId === "boss:weald:shrieker:1") ||
       (command.pounderBossBattles &&
-        next.activeBossThreatScriptId === "boss:weald:brigandPounder:1")) &&
+        next.activeBossThreatScriptId === "boss:weald:brigandPounder:1") ||
+      coveBossOnP019) &&
     d.questDistribution?.questId === "quest:p019"
   ) {
     if (d.phase !== "awaitingProvisions")
       return rejectBattleCommand(state, "Weald Boss 地点来源只能在 p019 开局补给前重建（W3）");
     try {
       const decks = nextExpeditionLocationDecks(next, "quest:p019");
-      if (!decks) return rejectBattleCommand(state, "Weald Boss 缺少地点来源（W3）");
-      next = { ...next, ...decks, bossExpeditionRegion: "weald" };
+      if (!decks)
+        return rejectBattleCommand(
+          state,
+          coveBossOnP019 ? "Cove Boss 缺少地点来源（W3）" : "Weald Boss 缺少地点来源（W3）",
+        );
+      const bossExpeditionRegion = coveBossOnP019 ? ("cove" as const) : ("weald" as const);
+      next = { ...next, ...decks, bossExpeditionRegion };
     } catch (error) {
       return rejectBattleCommand(
         state,
@@ -295,16 +349,24 @@ export function drawImminentThreatAfterActAdvance(
       state,
       "升幕抽迫近威胁须战役 II 级及以上（spec §2.2 / R35）；完整升幕步骤仍待接",
     );
-  if (d.locationBossThreats && !d.wealdHigherBosses)
+  if (
+    d.locationBossThreats &&
+    d.contentPacks?.includes("weald") &&
+    !d.wealdHigherBosses
+  )
     return rejectBattleCommand(
       state,
       "Weald II／III 级 Boss 描述来源及升幕尚未核准接通（W3／R-048）",
     );
+  if (d.locationBossThreats && d.contentPacks?.includes("cove") && !d.coveHigherBosses)
+    return rejectBattleCommand(
+      state,
+      "Cove II／III 级 Boss 描述来源及升幕尚未核准接通（W3／R-048）",
+    );
   const defeated = d.defeatedRuinsBossIdentities ?? [];
-  if (
-    defeated.length + (d.wealdHigherBosses ? (d.defeatedWealdBossIdentities?.length ?? 0) : 0) !==
-    ((level - 1) as number)
-  )
+  const defeatedWeald = d.wealdHigherBosses ? (d.defeatedWealdBossIdentities?.length ?? 0) : 0;
+  const defeatedCove = d.coveHigherBosses ? (d.defeatedCoveBossIdentities?.length ?? 0) : 0;
+  if (defeated.length + defeatedWeald + defeatedCove !== ((level - 1) as number))
     return rejectBattleCommand(
       state,
       `升幕抽牌需已击败 ${level - 1} 个 Ruins Boss（当前 ${defeated.length}）；击败 Boss 后由 finishDungeonBattle 记录`,

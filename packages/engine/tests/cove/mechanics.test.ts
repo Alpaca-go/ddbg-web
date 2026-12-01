@@ -247,12 +247,13 @@ describe("Cove 零容量区域", () => {
       battleBase({ coveMechanics: true, tile: fixtureZeroCapacityTile, heroArea: "Z" }),
       1,
     );
+    const { coveMechanics: _omitCove, ...wealdBattleRest } = onZero.battle!;
+    void _omitCove;
     const wealdFlagOnly = {
       ...onZero,
       dungeon: dungeonStub(["core", "weald"]),
       battle: {
-        ...onZero.battle!,
-        coveMechanics: undefined,
+        ...wealdBattleRest,
         wealdMechanics: true as const,
       },
     } as GameState;
