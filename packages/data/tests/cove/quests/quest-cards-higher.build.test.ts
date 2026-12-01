@@ -47,10 +47,10 @@ describe("Cove II/III 任务印刷目录（未接 basicQuests / 出征）", () =
     }
   });
 
-  it("II/III 目录未写入 basicQuests", () => {
+  it("II/III 已登记 basicQuests（SPECIAL 运行时）；村庄混合池仍不含 Cove", () => {
     const basicIds = new Set(basicQuests.map((q) => q.id));
     for (const card of built.cards) {
-      expect((basicIds as Set<string>).has(card.id)).toBe(false);
+      expect(basicIds.has(card.id)).toBe(true);
     }
     const withCove = questsForContentPacks(2, ["core", "cove"]).map((q) => q.id);
     for (const card of built.cards) {

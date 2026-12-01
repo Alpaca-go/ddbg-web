@@ -329,6 +329,11 @@ export type DungeonState = {
   readonly wealdViragoKills?: number;
   readonly wealdBurnedOakRoomIds?: readonly string[];
   readonly wealdSecuredRoomCardIds?: readonly string[];
+  /** Cove p009 / p013：已清理目标房旁置牌不再参与抽取。 */
+  readonly coveSecuredRoomCardIds?: readonly string[];
+  /** Cove p014：按房间记录是否已出过 idol。 */
+  readonly coveShipwreckIdolsByRoom?: Readonly<Record<string, true>>;
+  readonly coveShipwreckIdolCount?: number;
   readonly monsterPool?: import("../core/monster-pool-runtime").MonsterPoolDeckState & {
     readonly remaining: readonly string[] | null;
     readonly discarded: readonly string[];

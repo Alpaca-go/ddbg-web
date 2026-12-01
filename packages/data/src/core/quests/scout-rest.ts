@@ -4,7 +4,11 @@ import type { BasicQuestId } from "./basic-quests";
 
 /** QUEST：已接通任务的休息点数；R15休息后弃柴火。 */
 export const SCOUT_REST_POINTS = 8;
-export const restPoints = (id: BasicQuestId) => basicQuests.find((q) => q.id === id)!.restPoints;
+export const restPoints = (id: BasicQuestId): number => {
+  const rp = basicQuests.find((q) => q.id === id)!.restPoints;
+  if (rp === null) throw new Error(`${id} 印刷休息点为「-」，不参与柴火休息（Cove p015 等）`);
+  return rp;
+};
 /** 旧命令未登记印刷口径时，Searching in the Dark 沿用其已发布的 8 点分配。 */
 export function scoutRestBudget(
   rest: Pick<ScoutRest, "questId" | "restPointOverride" | "printedRestBudget">,

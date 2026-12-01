@@ -13,6 +13,7 @@ import {
 } from "./expedition-room-catalog";
 import { createRng } from "../core/rng";
 import { isQuestProvisionId, readObjectiveRecoveryProvision } from "../quest/quest-provisions";
+import { coveSecuredForObjectiveDraw } from "../../cove/quests/set-aside";
 
 const refuse = (state: GameState, message: string): ApplyResult => ({
   state,
@@ -146,7 +147,7 @@ export function prepareObjectiveRoomBattle(state: GameState): ApplyResult | null
         ? (d.wealdSecuredRoomCardIds ?? [])
         : readBasicQuest(d.questDistribution)?.id === "quest:weald:p001"
           ? (d.fungalResearchSecuredRoomCardIds ?? [])
-          : [];
+          : [...coveSecuredForObjectiveDraw(d)];
     if (new Set(secured).size !== secured.length || secured.some((id) => !aside.includes(id)))
       return refuse(state, "Fungal Research 已取得旁置房间记录无效（R-246、R-048）");
     const candidates = aside

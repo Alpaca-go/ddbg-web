@@ -1,5 +1,7 @@
 import coreQuestCards from "../../../normalized/corebox/quest_cards.json";
 import coveQuestCards from "../../../normalized/extension/cove/quest_cards.json";
+import coveQuestHigherCards from "../../../normalized/extension/cove/quest_cards_higher.json";
+import { COVE_UNCLEAN_BY_QUEST } from "../../cove/quests/runtime-quest-flags";
 import wealdQuestCards from "../../../normalized/extension/weald/quest_cards.json";
 import wealdHigherQuestCards from "../../../normalized/extension/weald/higher_quests.json";
 import scout from "../../../normalized/corebox/scout_ahead_distribution.json";
@@ -200,6 +202,8 @@ const questDefinitions = [
     roomsPerXp: 1,
     maxRooms: 3,
     expeditionRegion: "cove" as const,
+    setAsideRoomCardIds: ["room:cove:02", "room:cove:05", "room:cove:08"] as const,
+    coveReturnSetAsideAfterObjective: true as const,
     distribution: roomDistributionSchema.parse(
       coveQuestCards.cards.find((c) => c.id === "quest:cove:p001")!.distribution,
     ),
@@ -212,6 +216,7 @@ const questDefinitions = [
     roomsPerXp: 2,
     maxRooms: 6,
     expeditionRegion: "cove" as const,
+    curioRoomsAlwaysGuarded: true as const,
     distribution: roomDistributionSchema.parse(
       coveQuestCards.cards.find((c) => c.id === "quest:cove:p002")!.distribution,
     ),
@@ -224,6 +229,7 @@ const questDefinitions = [
     roomsPerXp: 1,
     maxRooms: 1,
     expeditionRegion: "cove" as const,
+    coveObjectiveForcedSpawn: "deepHorrorsI" as const,
     distribution: roomDistributionSchema.parse(
       coveQuestCards.cards.find((c) => c.id === "quest:cove:p003")!.distribution,
     ),
@@ -236,6 +242,7 @@ const questDefinitions = [
     roomsPerXp: 1,
     maxRooms: 3,
     expeditionRegion: "cove" as const,
+    coveUncleanWaters: COVE_UNCLEAN_BY_QUEST["quest:cove:p004"],
     distribution: roomDistributionSchema.parse(
       coveQuestCards.cards.find((c) => c.id === "quest:cove:p004")!.distribution,
     ),
@@ -248,8 +255,148 @@ const questDefinitions = [
     roomsPerXp: 1,
     maxRooms: 3,
     expeditionRegion: "cove" as const,
+    setAsideRoomCardIds: ["room:cove:01", "room:cove:09"] as const,
+    coveReturnSetAsideAfterObjective: true as const,
     distribution: roomDistributionSchema.parse(
       coveQuestCards.cards.find((c) => c.id === "quest:cove:p005")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p006",
+    name: "Deep Waters 2",
+    level: 2 as const,
+    xpKind: "all" as const,
+    roomsPerXp: 2,
+    maxRooms: 6,
+    expeditionRegion: "cove" as const,
+    curioRoomsAlwaysGuarded: true as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p006")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p007",
+    name: "Unclean Waters 2",
+    level: 2 as const,
+    xpKind: "lair" as const,
+    roomsPerXp: 1,
+    maxRooms: 3,
+    expeditionRegion: "cove" as const,
+    coveUncleanWaters: COVE_UNCLEAN_BY_QUEST["quest:cove:p007"],
+    distribution: roomDistributionSchema.parse(
+      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p007")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p008",
+    name: "Deep Horrors 2",
+    level: 2 as const,
+    xpKind: "objective" as const,
+    roomsPerXp: 1,
+    maxRooms: 1,
+    expeditionRegion: "cove" as const,
+    coveObjectiveForcedSpawn: "deepHorrorsII" as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p008")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p009",
+    name: "The Deep Ones",
+    level: 2 as const,
+    xpKind: "objective" as const,
+    roomsPerXp: 1,
+    maxRooms: 3,
+    expeditionRegion: "cove" as const,
+    setAsideRoomCardIds: ["room:cove:02", "room:cove:05", "room:cove:06", "room:cove:08"] as const,
+    coveObjectiveCoveMonstersOnly: true as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p009")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p010",
+    name: "Eldritch Purging",
+    level: 2 as const,
+    xpKind: "curio" as const,
+    roomsPerXp: 1,
+    maxRooms: 3,
+    expeditionRegion: "cove" as const,
+    curioRoomsAlwaysGuarded: true as const,
+    coveCurioNegativeEffectsOnly: true as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p010")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p011",
+    name: "Deep Waters 3",
+    level: 3 as const,
+    xpKind: "all" as const,
+    roomsPerXp: 2,
+    maxRooms: 6,
+    expeditionRegion: "cove" as const,
+    curioRoomsAlwaysGuarded: true as const,
+    coveCurioNegativeEffectsOnly: true as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p011")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p012",
+    name: "Unclean Waters 3",
+    level: 3 as const,
+    xpKind: "lair" as const,
+    roomsPerXp: 1,
+    maxRooms: 3,
+    expeditionRegion: "cove" as const,
+    coveUncleanWaters: COVE_UNCLEAN_BY_QUEST["quest:cove:p012"],
+    distribution: roomDistributionSchema.parse(
+      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p012")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p013",
+    name: "The Deep Ones 2",
+    level: 3 as const,
+    xpKind: "objective" as const,
+    roomsPerXp: 1,
+    maxRooms: 3,
+    expeditionRegion: "cove" as const,
+    setAsideRoomCardIds: ["room:cove:02", "room:cove:05", "room:cove:06", "room:cove:08"] as const,
+    coveObjectiveCoveMonstersOnly: true as const,
+    coveObjectiveForcedSpawn: "deepOnes2Squiffy" as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p013")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p014",
+    name: "The Shipwrecks",
+    level: 3 as const,
+    xpKind: "objective" as const,
+    roomsPerXp: 1,
+    maxRooms: 3,
+    expeditionRegion: "cove" as const,
+    setAsideRoomCardId: "room:cove:07" as const,
+    coveReturnSetAsideAfterObjective: true as const,
+    coveShipwrecks: true as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p014")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p015",
+    name: "Tainted Trinkets",
+    level: 3 as const,
+    xpKind: "objective" as const,
+    roomsPerXp: 1,
+    maxRooms: 3,
+    expeditionRegion: "cove" as const,
+    setAsideRoomCardIds: ["room:cove:01", "room:cove:05", "room:cove:09"] as const,
+    coveTaintedTrinkets: true as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p015")!.distribution,
     ),
   },
   {
@@ -616,6 +763,7 @@ const printedQuestCards = new Map(
     ...wealdQuestCards.cards,
     ...wealdHigherQuestCards.cards,
     ...coveQuestCards.cards,
+    ...coveQuestHigherCards.cards,
   ].map((card) => [card.id, card] as const),
 );
 

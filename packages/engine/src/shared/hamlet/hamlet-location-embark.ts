@@ -171,6 +171,7 @@ export function nextExpeditionLocationDecks(d: DungeonState, questId: string) {
       roomCards: { cards: COVE_APPROVED_ROOM_CARDS, deck: null, discard: [], active: null },
       monsterPool: decks.monsterPool,
       curio: { cards: decks.curios, deck: null, discard: [], active: null },
+      ...("setAsideRoomCardId" in quest ? { setAsideRoomCardId: quest.setAsideRoomCardId } : {}),
     } satisfies Partial<DungeonState>;
   }
 
