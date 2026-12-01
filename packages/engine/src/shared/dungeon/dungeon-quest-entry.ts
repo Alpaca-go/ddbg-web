@@ -8,6 +8,7 @@ import {
 } from "../../../../data/src/core/quests/basic-quests";
 import { sandboxExpeditionEmbarkBlockReason } from "../../../../data/src/core/quests/quest-map-pairing";
 import {
+  isFormalCoveHigherEmbarkQuest,
   isSandboxCoveEmbarkQuest,
   isSandboxWealdEmbarkQuest,
 } from "../../../../data/src/core/quests/basic-quests";
@@ -118,12 +119,15 @@ export function createCoreDungeonQuest(
     (!whispering || initialQuestDrawMode !== undefined || !contentPacks?.includes("weald"))
   )
     throw new Error("Whispering Woods 需要显式版本、Weald 包与单任务入口");
+  const formalCoveHigher =
+    quest?.expeditionRegion === "cove" && isFormalCoveHigherEmbarkQuest(questId);
   const sandboxEmbarkOk =
     quest &&
     (quest.level === 1 ||
       ("bossQuest" in quest && quest.bossQuest) ||
       isSandboxWealdEmbarkQuest(questId) ||
       isSandboxCoveEmbarkQuest(questId) ||
+      formalCoveHigher ||
       whispering ||
       advanced);
   const locationBlock = quest

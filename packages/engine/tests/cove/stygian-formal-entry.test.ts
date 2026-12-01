@@ -38,12 +38,15 @@ const sources = {
   },
 };
 
-it("Cove I 级正式 Stygian 闸门与包隔离", () => {
+it("Cove I–III 正式 Stygian 闸门与包隔离", () => {
   expect(formalCoveStygianProductionEmbarkAllowed("cove", "quest:cove:p001", [...packs])).toBe(true);
   expect(formalCoveProductionEmbarkAllowed("cove", "quest:cove:p001", [...packs])).toBe(true);
-  expect(formalCoveStygianProductionEmbarkAllowed("cove", "quest:cove:p006", [...packs])).toBe(false);
+  expect(formalCoveStygianProductionEmbarkAllowed("cove", "quest:cove:p006", [...packs])).toBe(true);
+  expect(formalCoveStygianProductionEmbarkAllowed("cove", "quest:cove:p015", [...packs])).toBe(true);
+  expect(sandboxExpeditionEmbarkBlockReason("cove", "quest:cove:p010", packs)).toBeNull();
   expect(sandboxExpeditionEmbarkBlockReason("cove", "quest:cove:p003", packs)).toBeNull();
   expect(sandboxExpeditionEmbarkBlockReason("cove", "quest:cove:p001", ["core"])).toMatch(/R-272/);
+  expect(formalCoveStygianProductionEmbarkAllowed("cove", "quest:cove:p006", ["core"])).toBe(false);
   expect(formalWealdProductionEmbarkAllowed("cove", "quest:cove:p001", [...packs])).toBe(false);
 });
 
