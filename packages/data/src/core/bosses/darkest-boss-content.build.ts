@@ -1,3 +1,4 @@
+import { GESTATING_HEART } from "./gestating-heart";
 import { SHUFFLING_HORROR, SHUFFLING_HORROR_SUMMON_IDS } from "./shuffling-horror";
 import {
   ANCESTOR_FIRST_FORM,
@@ -162,7 +163,14 @@ export function buildDarkestBossContent(
         },
         {
           id: "gestatingHeart",
-          actor: actor("monster_large:p019", 36, "Gestating Heart", "aggressive", 1, 1),
+          actor: actor(
+            GESTATING_HEART.cardId,
+            GESTATING_HEART.abilityPage,
+            GESTATING_HEART.name,
+            "aggressive",
+            GESTATING_HEART.initiativeCards,
+            GESTATING_HEART.actionsPerRound,
+          ),
           supportCardIds: [],
           combatReady: true,
         },

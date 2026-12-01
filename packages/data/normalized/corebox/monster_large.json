@@ -32881,6 +32881,7 @@
     "shuffleResist": false,
     "shuffleImmune": true
    },
+   "dodge": 3,
    "speed": 0,
    "resistances": [
     {
@@ -33038,7 +33039,14 @@
         }
        }
       ]
-     ]
+     ],
+     "rules": {
+      "coreNoAcc": {
+       "side": "summon",
+       "target": null,
+       "pool": "darkestDungeon"
+      }
+     }
     }
    ],
    "footer_lines": [

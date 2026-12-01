@@ -1,3 +1,4 @@
+import { GESTATING_HEART } from "../bosses/gestating-heart";
 import {
   ANCESTOR_FIRST_FORM,
   ANCESTOR_FIRST_FORM_SKILLS,
@@ -117,7 +118,9 @@ export function attachCoreMonsterAttacks<
   const collector = COLLECTOR_HEADERS.find(({ id }) => id === card.id);
   const boss =
     collector ??
-    [ANCESTOR_FIRST_FORM, ANCESTOR_SECOND_FORM].find(({ cardId }) => cardId === card.id) ??
+    [ANCESTOR_FIRST_FORM, ANCESTOR_SECOND_FORM, GESTATING_HEART].find(
+      ({ cardId }) => cardId === card.id,
+    ) ??
     [MAMMOTH_CYST, WHITE_CELL_STALK].find(({ id }) => id === card.id) ??
     (SHUFFLING_HORROR.id === card.id ? SHUFFLING_HORROR : undefined) ??
     Object.values(TEMPLARS).find(({ id }) => id === card.id) ??
@@ -177,23 +180,28 @@ export function attachCoreMonsterAttacks<
           effectLines.length !== 1 ||
           JSON.stringify(effectLines) !== JSON.stringify(skill.effect_lines) ||
           !signatures ||
-          (rule.side === "self"
-            ? text !== start + rule.target + (revivify ? rule.target : "") ||
-              (range !== undefined && !(selfRangeIcon && matches(range, "range"))) ||
+          (rule.side === "summon"
+            ? text !== start ||
+              range !== undefined ||
               targets.length !== 0 ||
               skill.unlabeled_numbers.length !== 0
-            : (text !== start + rule.target.replace(/\s/g, "") + rule.range &&
-                text !== start + rule.range + rule.target.replace(/\s/g, "")) ||
-              !matches(range, "range") ||
-              targets.length !== (rule.side === "hero" ? rule.targets : 1) ||
-              targets.some(
-                (icon) => !matches(icon, rule.side === "hero" ? "target_hero" : "target_monster"),
-              ) ||
-              skill.unlabeled_numbers.length !== 1 ||
-              number?.numeric !== rule.range ||
-              number.anchor.type !== "beside_icon" ||
-              number.anchor.inside_icon !== null ||
-              number.anchor.left_icon?.iconId !== range?.icon.iconId)
+            : rule.side === "self"
+              ? text !== start + rule.target + (revivify ? rule.target : "") ||
+                (range !== undefined && !(selfRangeIcon && matches(range, "range"))) ||
+                targets.length !== 0 ||
+                skill.unlabeled_numbers.length !== 0
+              : (text !== start + rule.target.replace(/\s/g, "") + rule.range &&
+                  text !== start + rule.range + rule.target.replace(/\s/g, "")) ||
+                !matches(range, "range") ||
+                targets.length !== (rule.side === "hero" ? rule.targets : 1) ||
+                targets.some(
+                  (icon) => !matches(icon, rule.side === "hero" ? "target_hero" : "target_monster"),
+                ) ||
+                skill.unlabeled_numbers.length !== 1 ||
+                number?.numeric !== rule.range ||
+                number.anchor.type !== "beside_icon" ||
+                number.anchor.inside_icon !== null ||
+                number.anchor.left_icon?.iconId !== range?.icon.iconId)
         )
           return fail(entry.slot);
         return {

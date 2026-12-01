@@ -1,3 +1,4 @@
+import { GESTATING_HEART_DISPERSION } from "../bosses/gestating-heart";
 import { COLLECTED_VESTAL_SKILLS } from "../bosses/collector";
 import { TIME_HEALS_ALL } from "../bosses/ancestor";
 import {
@@ -18,6 +19,11 @@ export const coreMonsterNoAccSchema = z.union([
     target: z.literal("Crowded"),
     range,
     targets: z.int().min(1).max(4),
+  }),
+  z.strictObject({
+    side: z.literal("summon"),
+    target: z.null(),
+    pool: z.literal("darkestDungeon"),
   }),
   z.strictObject({ side: z.literal("self"), target: z.literal("Self") }),
   z.strictObject({
@@ -73,6 +79,7 @@ export const CORE_MONSTER_NO_ACC: readonly ApprovedNoAccSkill[] = [
   ...COLLECTED_VESTAL_SKILLS,
   ...MAMMOTH_CYST_NO_ACC,
   TIME_HEALS_ALL,
+  GESTATING_HEART_DISPERSION,
   WICKED_SURGE,
   BONE_BEARER_RALLY,
   {
@@ -144,6 +151,7 @@ export const CORE_MONSTER_NO_ACC: readonly ApprovedNoAccSkill[] = [
 
 export function coreMonsterNoAccPrint(entry: ApprovedNoAccSkill): string {
   const { rule, effects } = entry;
+  if (rule.side === "summon") return "{target_effects}{summon}";
   if ("heal" in rule) return `{target_effects}{buff}${rule.buffDuration}t,{heal}All{heal}`;
   const ordinary = effects?.filter((effect) => effect.type !== "cleanse") ?? [];
   const lines = monsterEffectLines(ordinary, `${entry.id} / ${entry.slot}`).join("");

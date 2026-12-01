@@ -1,3 +1,4 @@
+import { GESTATING_HEART } from "./gestating-heart";
 import { SHUFFLING_HORROR } from "./shuffling-horror";
 import { ANCESTOR_FIRST_FORM, ANCESTOR_REFLECTIONS, ANCESTOR_SECOND_FORM } from "./ancestor";
 import { MAMMOTH_CYST, WHITE_CELL_STALK } from "./mammoth-cyst";
@@ -22,7 +23,7 @@ const darkestBossAbilityManifest = [
     ANCESTOR_SECOND_FORM.abilityName,
     ANCESTOR_SECOND_FORM.actionsPerRound,
   ],
-  [36, "Gestating Heart", 1],
+  [GESTATING_HEART.abilityPage, GESTATING_HEART.name, GESTATING_HEART.actionsPerRound],
   [37, "Heart of Darkness", 2],
 ] as const;
 
@@ -48,6 +49,20 @@ export function buildDarkestBossAbilities(raw: RawFile) {
           )
       )
         throw new Error("Imperfect Reflection 的死亡伤口与印刷转录不符");
+      if (page === GESTATING_HEART.abilityPage) {
+        const text = textLines
+          .join(" ")
+          .replace(/\{icon:[^}]+\}/g, "")
+          .replace(/\s+/g, " ");
+        const { heal, blight } = GESTATING_HEART.ichor;
+        if (
+          !text.includes(
+            `Ichor: Each time a Hero deals damage to the Gestating Heart, they ${heal} and suffer ${blight.amount} ${blight.duration}t.`,
+          ) ||
+          !text.includes("Summon : a random Darkest Dungeon Monster.")
+        )
+          throw new Error("Gestating Heart 能力卡的治疗、中毒或召唤文本漂移");
+      }
       return {
         id,
         name,

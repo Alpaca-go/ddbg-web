@@ -1,3 +1,4 @@
+import { GESTATING_HEART, GESTATING_HEART_DISPERSION } from "../bosses/gestating-heart";
 import { z } from "zod";
 import { monsterStanceGroupsSchema } from "../../shared/monster-stance";
 import { normalizedMonsterLargeCardSchema } from "../../shared/schema";
@@ -309,14 +310,18 @@ export const verifiedLargeMonsterFields = z.array(entrySchema).parse([
       },
     ],
   },
-  // R-187：Gestating Heart · FRONT p019；卡面无移动靴印 Speed 0；仅 slot 1 Dispersion，四姿态固定 skill 1（Ichor / 随机召唤走 boss_ability 与专用运行时）。
   {
-    id: "monster_large:p019",
-    name: "Gestating Heart",
-    level: 3,
+    id: GESTATING_HEART.cardId,
+    name: GESTATING_HEART.name,
+    level: GESTATING_HEART.level,
     pages: [19],
-    speed: 0,
-    stanceGroups: [{ stances: ["aggressive", "defensive", "ranged", "support"], skill: 1 }],
+    speed: GESTATING_HEART.speed,
+    stanceGroups: [
+      {
+        stances: ["aggressive", "defensive", "ranged", "support"],
+        skill: GESTATING_HEART_DISPERSION.slot,
+      },
+    ],
   },
   // R-187：Heart of Darkness · FRONT p020；卡面无移动靴印 Speed 0；四姿态 footer 1–4 / 5–7 / 8–10 → slot 1–3（与 R-139 Impending Doom 映射一致；Impending Doom 仍走专用落骰）。
   {

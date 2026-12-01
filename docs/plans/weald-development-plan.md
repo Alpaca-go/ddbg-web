@@ -9,6 +9,10 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 
 ## 当前进度与下一步
 
+- **2026-12-01 Gestating Heart 修改完成，待验收。** 对照大型怪物 FRONT p019、Boss Abilities FRONT p036 和核心规则书第 41 页。Dispersion 发布无攻击骰的最暗怪物池召唤规则，两种命令入口共用现有结算。Dodge 3 写入战斗目录，Speed 0 与固定选招由同一形态定义提供。Ichor 的治疗 2、Blight 2／3t 在同一定义录入，沿用英雄技能实际造成伤害后的结算。
+
+- **验证与下一步。** 临时重建 20 份核心盒文件，均与发布目录逐字节一致。相比本批基线，只有大型怪物 FRONT p019 增加 Dodge 与 Dispersion 规则。待集中验收随机抽选、满轨及满区挤占、当轮先攻、单目标与多目标 Ichor、禁疗和旧目录严格回放及续玩重存。常规质量闸门和冒烟留到集中验收。无新增待裁定项，接续 Heart of Darkness。 [R-034](../rulings.md#r-034) · [R-035](../rulings.md#r-035) · [R-187](../rulings.md#r-187) · [R-218](../rulings.md#r-218) · [R-271](../rulings.md#r-271召唤入场空间不足时的连锁挤占q-189)
+
 - **2026-12-01 Ancestor 两形态与 Absolute Nothingness 本批修改完成，待验收。** 对照中型怪物 FRONT p105、大型怪物 FRONT p018、Boss Abilities FRONT p034–035。Time Heals All 登记友方目标、射程和治疗量，第二形态三招改用核准攻击与效果，Swift Teleportation 的骰面表归入形态定义。两形态分别发布 Dodge 3、2，速度均为 3。Absolute Nothingness 目录登记为区域棋子，保留部署、不可选中及无先攻行为。Time Heals All 的射程移动与传送和棋子同区的处理继续沿用现行运行时，分别登记在 [Q-202](../rulings.md#q-202time-heals-all-的射程与移动) 和 [Q-203](../rulings.md#q-203swift-teleportation-与区域棋子同区)。
 
 - **验证与下一步。** 临时重建 20 份核心盒文件，发布差异仅涉及两份怪物目录与一份区域棋子目录。集中验收核对满轨治疗与无选招骰、Refashion Them 的双目标与降光、Unmake Them All 的流血、Embrace Futility 的位移待选及传送续接、传送骰序、棋子容量与无先攻，以及旧档严格回放和续玩重存。常规测试、typecheck、lint、生产 build、回放和冒烟留到集中验收。接续 Gestating Heart 的技能与召唤，再迁 Heart of Darkness。 [R-187](../rulings.md#r-187) · [R-218](../rulings.md#r-218)
@@ -392,7 +396,7 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 | 3    | 最暗地牢普通怪物             | 9 张、21 招已迁移，修改完成，待验收                      | 实施约 10 分钟     |
 | 4    | 普通怪物属性及选招           | 33 张卡的已核准字段修改完成，待验收                      | 实施约 17 分钟     |
 | 5    | 遗迹 Boss 与附属单位         | 四组已核准内容及 Fanatic／Pyre 补裁修改完成，待验收 | 实施约 41 分钟 |
-| 6    | 最暗地牢 Boss 与附属单位     | 三组中途 Boss、Ancestor 两形态与附属单位已改，待验收。续迁 Gestating Heart 与 Heart of Darkness | 整步预计 4–8 小时 |
+| 6    | 最暗地牢 Boss 与附属单位     | 三组中途 Boss、Ancestor 两形态与附属单位、Gestating Heart 已改，待验收。续迁 Heart of Darkness | 整步预计 4–8 小时 |
 | 7    | 其余核心内容                 | 奇物、村庄、任务、房间、板块、饰品及英雄交叉检查         | 5–11 小时          |
 | 8    | 集中验收                     | 临时目录重建对比、定向战斗及旧档回放、质量闸门与关键冒烟 | 1–3 小时           |
 

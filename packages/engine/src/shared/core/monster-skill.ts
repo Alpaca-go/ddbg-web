@@ -271,6 +271,7 @@ export function readMonsterAttackView(
     const approved = readCoreMonsterNoAcc(monster, skillSlot);
     if (!approved) return { status: "refused", reason: "核心怪物缺少核准的无骰技能规则" };
     const { rule, effects } = approved;
+    if (rule.side === "summon") return { status: "refused", reason: "召唤技能由遭遇专用命令结算" };
     const icon = (key: string): SkillSegment => ({
       type: "icon",
       icon: { key, naming: "confirmed" },

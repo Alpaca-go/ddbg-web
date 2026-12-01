@@ -1,3 +1,4 @@
+import { GESTATING_HEART } from "../../../../../data/src/core/bosses/gestating-heart";
 import type { ApplyResult, GameEvent, GameState } from "../../../shared/core/command";
 import {
   rejectBattleCommand,
@@ -13,12 +14,9 @@ import { applyPassiveStatus } from "../../../shared/core/passive-runtime";
 import { statusProjection } from "../../../shared/core/status";
 import { readFinalFormSequence } from "./final-form-sequence";
 
-/** boss_ability:p036 · Gestating Heart 主体。 */
-export const GESTATING_HEART_MONSTER_CARD_ID = "monster_large:p019" as const;
+export const GESTATING_HEART_MONSTER_CARD_ID = GESTATING_HEART.cardId;
 
-const ICHOR_HEAL = 2;
-const ICHOR_BLIGHT_AMOUNT = 2;
-const ICHOR_BLIGHT_DURATION = 3;
+const { heal: ICHOR_HEAL, blight: ICHOR_BLIGHT } = GESTATING_HEART.ichor;
 
 function ichorActive(state: GameState): boolean {
   const sequence = readFinalFormSequence(state);
@@ -76,7 +74,7 @@ function applyIchorOnce(
     events.push({
       type: "healingPrevented",
       entityId: actorId,
-      message: "Ichor：当前区域禁止治疗（boss_ability:p036、R-067）",
+      message: "Ichor：当前区域禁止治疗",
     });
   } else {
     const healEffect = {
@@ -92,7 +90,7 @@ function applyIchorOnce(
     if (health.status !== "resolved")
       return {
         ok: false,
-        reason: health.status === "refused" ? health.reason : "Ichor 治疗未完成死门骰（R-048）",
+        reason: health.status === "refused" ? health.reason : "Ichor 治疗未完成死门骰",
       };
     rngCursor = health.rngCursor;
     hero = { ...hero, ...health.state };
@@ -101,18 +99,13 @@ function applyIchorOnce(
       entityId: actorId,
       effect: healEffect,
       resolution: health,
-      message: "Ichor：英雄治疗 2（boss_ability:p036）",
+      message: `Ichor：英雄治疗 ${healEffect.amount}`,
     });
   }
 
   const defence = readHeroPassiveDefence(battle, hero);
-  if (!defence) return { ok: false, reason: "Ichor Blight 缺少获批英雄抗性 / 免疫（R-048）" };
-  const blight = applyPassiveStatus(
-    hero,
-    { kind: "blight", amount: ICHOR_BLIGHT_AMOUNT, duration: ICHOR_BLIGHT_DURATION },
-    "target",
-    defence,
-  );
+  if (!defence) return { ok: false, reason: "Ichor Blight 缺少获批英雄抗性 / 免疫" };
+  const blight = applyPassiveStatus(hero, { kind: "blight", ...ICHOR_BLIGHT }, "target", defence);
   if (blight.status === "refused") return { ok: false, reason: blight.reason };
   hero = blight.hero;
   if (blight.wounds.length) {
@@ -135,7 +128,7 @@ function applyIchorOnce(
       entityId: actorId,
       effect: woundEffect,
       resolution: health,
-      message: "Ichor Blight 疾病追加伤口（R-063）",
+      message: "Ichor Blight 疾病追加伤口",
     });
   }
 
@@ -180,7 +173,7 @@ export function applyGestatingHeartIchor(
     events: [
       {
         type: "dungeonUpdated",
-        message: `Gestating Heart · Ichor：${actorId} 对心造成伤害 → 治疗 ${ICHOR_HEAL}、Blight ${ICHOR_BLIGHT_AMOUNT}/${ICHOR_BLIGHT_DURATION}t（boss_ability:p036）`,
+        message: `Gestating Heart · Ichor：${actorId} 对心造成伤害 → 治疗 ${ICHOR_HEAL}、Blight ${ICHOR_BLIGHT.amount}/${ICHOR_BLIGHT.duration}t`,
       },
       ...events,
     ],

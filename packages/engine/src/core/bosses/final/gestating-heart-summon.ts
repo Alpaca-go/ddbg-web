@@ -1,3 +1,4 @@
+import { GESTATING_HEART_DISPERSION } from "../../../../../data/src/core/bosses/gestating-heart";
 import { planSummonCrowding } from "../../../shared/core/summon-crowding";
 import poolFile from "../../../../../data/normalized/corebox/darkest_monster_pool.json";
 import { darkestMonsterPoolFileSchema } from "../../../../../data/src/core/monsters/darkest-monster-pool";
@@ -10,7 +11,7 @@ import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { finishTurn } from "../../../shared/dungeon/encounter";
 import { insertMonsterInitiative } from "../monster-initiative";
 import type { SkillStance } from "../../heroes/hero-skill";
-import type { MonsterCardView } from "../../../shared/core/monster-skill";
+import { readCoreMonsterNoAcc, type MonsterCardView } from "../../../shared/core/monster-skill";
 import { createRng } from "../../../shared/core/rng";
 import { FINAL_BATTLE_MONSTER_STANCE_AREAS } from "./final-battle-deploy";
 import { GESTATING_HEART_MONSTER_CARD_ID } from "./gestating-heart-ichor";
@@ -19,7 +20,7 @@ import { readFinalFormSequence } from "./final-form-sequence";
 const STANCE_ORDER: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
 
 const DARKEST_SUMMON_POOL = darkestMonsterPoolFileSchema.parse(poolFile).cards;
-/** 按 combatCardId 字典序固定，供 `battle.rngCursor` 可复现抽选（R-048）。 */
+/** 按 combatCardId 字典序固定，使同一种子和游标产生相同抽选结果。 */
 const DARKEST_SUMMON_POOL_CARD_IDS = [...DARKEST_SUMMON_POOL.map((card) => card.combatCardId)].sort(
   (a, b) => a.localeCompare(b),
 );
@@ -40,16 +41,10 @@ function gestatingHeartActor(
   const battle = state.battle;
   if (!battle?.encounter) return rejectBattleCommand(state, "尚未进入战斗回合");
   if (!summonActive(state))
-    return rejectBattleCommand(
-      state,
-      "Summon 仅适用于最终战 Gestating Heart 形态（boss_ability:p036）",
-    );
+    return rejectBattleCommand(state, "Summon 仅适用于最终战 Gestating Heart 形态");
   const turn = battle.encounter.turn;
   if (turn?.type !== "monster" || turn.actorId !== actorId)
-    return rejectBattleCommand(
-      state,
-      "Summon 须于 Gestating Heart 怪物回合执行（boss_ability:p036）",
-    );
+    return rejectBattleCommand(state, "Summon 须于 Gestating Heart 怪物回合执行");
   const actor = battle.entities.find((entity) => entity.id === actorId);
   if (
     !actor ||
@@ -57,7 +52,7 @@ function gestatingHeartActor(
     actor.dead ||
     actor.monsterCardId !== GESTATING_HEART_MONSTER_CARD_ID
   )
-    return rejectBattleCommand(state, "仅 Gestating Heart 实体可执行 Summon（R-048）");
+    return rejectBattleCommand(state, "仅 Gestating Heart 实体可执行 Summon");
   return { battle, actor };
 }
 
@@ -125,8 +120,7 @@ function pickRandomDarkestMonsterCardId(
   const eligible = summonablePoolCardIds(state, battle);
   if (!eligible.length)
     return {
-      error:
-        "Summon：最暗怪物牌池无可用 Life/Dodge 目录项（darkest_monster_pool.json + battleCatalog；R-048）",
+      error: "Summon：最暗怪物牌池无可用 Life/Dodge 目录项",
     };
   const rng = createRng(state.seed);
   for (let index = 0; index < battle.rngCursor; index += 1) rng.next();
@@ -135,14 +129,21 @@ function pickRandomDarkestMonsterCardId(
 }
 
 /**
- * boss_ability:p036 第二句：随机召唤一只最暗地牢怪物到下一可用姿态位。
- * 随机源：`darkest_monster_pool.json` 九身份 + 战斗 `rngCursor`（最终战无独立 26 堆；R-048）。
+ * 从最暗地牢怪物池抽选并部署到第一个可用姿态。
  * 同 cardId 已在场仍允许再召唤（卡面 random；引擎无唯一约束）。
  */
 export function applyGestatingHeartSummon(state: GameState, actorId: string): ApplyResult {
   const resolved = gestatingHeartActor(state, actorId);
   if ("events" in resolved) return resolved;
   const { battle } = resolved;
+  const heartCard = readMonsterCard(state, battle, GESTATING_HEART_MONSTER_CARD_ID);
+  const dispersion = heartCard?.skills.find(({ slot }) => slot === GESTATING_HEART_DISPERSION.slot);
+  if (
+    dispersion?.rules?.coreNoAcc &&
+    heartCard &&
+    !readCoreMonsterNoAcc(heartCard, GESTATING_HEART_DISPERSION.slot)
+  )
+    return rejectBattleCommand(state, "Dispersion 缺少核准召唤规则");
 
   const occupied = occupiedMonsterStanceIndexes(battle);
   const picked = pickRandomDarkestMonsterCardId(state, battle);
@@ -150,15 +151,13 @@ export function applyGestatingHeartSummon(state: GameState, actorId: string): Ap
 
   const stanceSlots = readPoolStanceSlots(picked.cardId);
   const stance = pickOpenMonsterStance(occupied, stanceSlots);
-  if (!stance)
-    return rejectBattleCommand(state, "Summon：无可用怪物姿态占位（R-165 E/B/A/J；R-048）");
+  if (!stance) return rejectBattleCommand(state, "Summon：无可用怪物姿态占位");
 
   const card = readMonsterCard(state, battle, picked.cardId);
   if (!card || !Number.isInteger(card.life) || card.life < 1)
-    return rejectBattleCommand(state, `${picked.cardId} 缺少 Life 或战斗目录条目（R-048）`);
+    return rejectBattleCommand(state, `${picked.cardId} 缺少 Life 或战斗目录条目`);
   const dodge = readMonsterDodge(card);
-  if (dodge === undefined)
-    return rejectBattleCommand(state, `${picked.cardId} 缺少已核实 Dodge，保留 hold（R-048）`);
+  if (dodge === undefined) return rejectBattleCommand(state, `${picked.cardId} 缺少已核实 Dodge`);
 
   const entity: BattleEntity = {
     id: `gestating-summon:${picked.cardId}:${battle.choiceCursor}`,
@@ -192,7 +191,7 @@ export function applyGestatingHeartSummon(state: GameState, actorId: string): Ap
     return finishTurn(
       { ...state, battle: { ...battle, rngCursor: picked.rngCursor, monsterAction: null } },
       actorId,
-      [{ type: "dungeonUpdated", message: "R-271：连锁挤占不能完成，此次召唤无效" }],
+      [{ type: "dungeonUpdated", message: "Summon：连锁挤占无法腾出足够空间" }],
     );
   const placed = placement?.battle ?? battle;
   const nextBattle = {
@@ -205,7 +204,7 @@ export function applyGestatingHeartSummon(state: GameState, actorId: string): Ap
   return finishTurn(insertMonsterInitiative({ ...state, battle: nextBattle }), actorId, [
     {
       type: "dungeonUpdated",
-      message: `Gestating Heart · Summon：随机召唤 ${picked.cardId} → ${stance}（boss_ability:p036；darkest_monster_pool + rngCursor；洗入 1 张怪物先攻）`,
+      message: `Gestating Heart · Summon：随机召唤 ${picked.cardId} → ${stance}，洗入 1 张怪物先攻`,
     },
   ]);
 }
@@ -231,7 +230,7 @@ export function gestatingHeartSkillAiShouldReplacePrepare(
 
 /**
  * 自动选招：`monster_large:p019` slot 1 Dispersion 的卡面效果只有 Summon。
- * 有可用姿态位 → 走既有随机召唤；无位或召唤被拒 → 本回合结束并记录原因，不发明替代效果（R-048）。
+ * 有可用姿态位 → 走既有随机召唤；无位或召唤被拒 → 本回合结束并记录原因。
  */
 export function applyGestatingHeartDispersion(state: GameState, actorId: string): ApplyResult {
   const resolved = gestatingHeartActor(state, actorId);
@@ -242,7 +241,7 @@ export function applyGestatingHeartDispersion(state: GameState, actorId: string)
   return finishTurn(state, actorId, [
     {
       type: "dungeonUpdated",
-      message: `Gestating Heart · Dispersion：召唤未执行（${refused.message}），本回合结束（R-048）`,
+      message: `Gestating Heart · Dispersion：召唤未执行（${refused.message}），本回合结束`,
     },
   ]);
 }
