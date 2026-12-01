@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { normalizedMonsterMediumFileSchema } from "../../shared/schema";
-import { COVE_LEVEL_ONE_MONSTER_IDENTITIES } from "./monsters.build";
+import { COVE_HIGHER_MONSTER_IDENTITIES, COVE_LEVEL_ONE_MONSTER_IDENTITIES } from "./monsters.build";
+import { normalizedMonsterLargeFileSchema } from "../../shared/schema";
 
 const instanceSchema = z.strictObject({
   instanceId: z.string().regex(/^monster-deck:cove:p\d{3}$/),
@@ -59,4 +60,124 @@ export function buildCoveLevelOneMonsterInstances(
     }));
   });
   return coveLevelOneMonsterInstancesSchema.parse(instances);
+}
+
+const higherInstanceSchema = z.strictObject({
+  instanceId: z.string().regex(/^monster-deck:cove:p\d{3}$/),
+  cardId: z.string().regex(/^monster_(medium|large):cove:p\d{3}$/),
+  edge: z.enum(["front", "back"]),
+  stanceSlots: z.union([z.literal(1), z.literal(2)]),
+  combatReady: z.literal(false),
+});
+
+/** R9–R10、C1：II／III 当地实体清单；Uca Major 参考卡按印刷页映射两张大型战斗卡。 */
+export function coveHigherMonsterInstancesSchema(level: 2 | 3) {
+  const pages = level === 2 ? [18, 19] : [20, 21, 22];
+  return z
+    .array(higherInstanceSchema)
+    .length(pages.length)
+    .superRefine((instances, ctx) => {
+      const cardIds =
+        level === 2
+          ? (["monster_large:cove:p001", "monster_large:cove:p002"] as const)
+          : (["monster_medium:cove:p020", "monster_medium:cove:p020", "monster_medium:cove:p020"] as const);
+      const stanceSlots = level === 2 ? ([2, 2] as const) : ([1, 1, 1] as const);
+      const edges = level === 2 ? (["front", "front"] as const) : (["back", "back", "back"] as const);
+      const expected = pages.map((page, index) => ({
+        instanceId: `monster-deck:cove:p${String(page).padStart(3, "0")}`,
+        cardId: cardIds[index]!,
+        edge: edges[index]!,
+        stanceSlots: stanceSlots[index]!,
+        combatReady: false as const,
+      }));
+      if (
+        new Set(instances.map((entry) => entry.instanceId)).size !== pages.length ||
+        expected.some(
+          (entry) =>
+            !instances.some(
+              (row) =>
+                row.instanceId === entry.instanceId &&
+                row.cardId === entry.cardId &&
+                row.edge === entry.edge &&
+                row.stanceSlots === entry.stanceSlots &&
+                row.combatReady === false,
+            ),
+        )
+      )
+        ctx.addIssue({ code: "custom", message: "Cove 高等级实体、副本或部署身份不符" });
+    });
+}
+
+export type CoveHigherMonsterInstance = z.infer<typeof higherInstanceSchema>;
+
+/** 从 II／III 核准分文件目录构造未洗牌当地实例；不开放战斗运行时。 */
+export function buildCoveHigherMonsterInstances(
+  level: 2 | 3,
+  mediumInput: unknown,
+  largeInput: unknown,
+): CoveHigherMonsterInstance[] {
+  if (level !== 2 && level !== 3) throw new Error("Cove 高等级仅支持 II／III");
+  const medium = normalizedMonsterMediumFileSchema.parse(mediumInput);
+  const large = normalizedMonsterLargeFileSchema.parse(largeInput);
+  if (
+    medium.sources.raw !== "extract/extension/cove/raw/monster_medium.json" ||
+    medium.sources.parsed !== "extract/extension/cove/parsed/monster_medium.json" ||
+    large.sources.raw !== "extract/extension/cove/raw/monster_large.json" ||
+    large.sources.parsed !== "extract/extension/cove/parsed/monster_large.json"
+  )
+    throw new Error("Cove 高等级怪物牌堆来源不符");
+  const mediumIds = new Set<string>(
+    COVE_HIGHER_MONSTER_IDENTITIES.filter((entry) => entry.level === level && entry.id.startsWith("monster_medium:")).map(
+      (entry) => entry.id,
+    ),
+  );
+  const mediumCards = medium.cards.filter((card) => mediumIds.has(card.id) && card.level === level);
+  const largeCards = large.cards.filter((card) => card.level === level);
+  if (level === 2) {
+    if (mediumCards.length !== 1 || largeCards.length !== 2)
+      throw new Error("Cove II 怪物目录缺卡或混入未登记实体");
+    const reference = mediumCards[0]!;
+    if (
+      "card_kind" in reference &&
+      reference.card_kind === "large_monster_reference" &&
+      reference.id === "monster_medium:cove:p018" &&
+      reference.copies === 2 &&
+      reference.pages.length === 2
+    ) {
+      const combatByPage = new Map<number, (typeof largeCards)[number]>([
+        [18, largeCards.find((card) => card.id === "monster_large:cove:p001")!],
+        [19, largeCards.find((card) => card.id === "monster_large:cove:p002")!],
+      ]);
+      const instances = reference.pages.map((page) => {
+        const combat = combatByPage.get(page);
+        if (!combat) throw new Error(`Cove II Uca Major 参考卡页映射缺失：p${page}`);
+        const edges = reference.type_position_tags.filter((tag) => tag === "Front" || tag === "Back");
+        if (edges.length !== 1 || edges[0] !== "Front")
+          throw new Error("Cove II Uca Major 参考卡部署身份不符");
+        return {
+          instanceId: `monster-deck:cove:p${String(page).padStart(3, "0")}`,
+          cardId: combat.id,
+          edge: "front" as const,
+          stanceSlots: 2 as const,
+          combatReady: false as const,
+        };
+      });
+      return coveHigherMonsterInstancesSchema(2).parse(instances);
+    }
+    throw new Error("Cove II 怪物目录身份不符");
+  }
+  const squiffy = mediumCards.find((card) => card.id === "monster_medium:cove:p020");
+  if (!squiffy || squiffy.copies !== 3 || squiffy.pages.length !== 3)
+    throw new Error("Cove III 怪物目录缺卡或份数不符");
+  const edges = squiffy.type_position_tags.filter((tag) => tag === "Front" || tag === "Back");
+  if (edges.length !== 1 || edges[0] !== "Back")
+    throw new Error("Cove III Squiffy Ghast 部署身份不符");
+  const instances = squiffy.pages.map((page) => ({
+    instanceId: `monster-deck:cove:p${String(page).padStart(3, "0")}`,
+    cardId: squiffy.id,
+    edge: "back" as const,
+    stanceSlots: 1 as const,
+    combatReady: false as const,
+  }));
+  return coveHigherMonsterInstancesSchema(3).parse(instances);
 }
