@@ -1,5 +1,6 @@
 import { createRng } from "../core/rng";
 import {
+  FORMAL_COVE_HIGHER_TASK_QUEST_IDS,
   SANDBOX_COVE_EMBARK_QUEST_IDS,
   SANDBOX_WEALD_EMBARK_QUEST_IDS,
   type BasicQuestId,
@@ -96,7 +97,10 @@ export function questIdsForLocationDeck(
     return questsForCampaignLevel(campaignLevel).map((q) => q.id);
   }
   if (deck === "cove") {
-    if (!contentPacks?.includes("cove") || campaignLevel !== 1) return [];
+    if (!contentPacks?.includes("cove")) return [];
+    if (campaignLevel === 2) return FORMAL_COVE_HIGHER_TASK_QUEST_IDS.slice(0, 5);
+    if (campaignLevel === 3) return FORMAL_COVE_HIGHER_TASK_QUEST_IDS.slice(5);
+    if (campaignLevel !== 1) return [];
     return SANDBOX_COVE_EMBARK_QUEST_IDS;
   }
   if (!contentPacks?.includes("weald")) return [];

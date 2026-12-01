@@ -23,7 +23,7 @@ if (process.env.WRITE_NORMALIZED === "1") writeNormalizedCoveHigherQuestCards();
 const raw = rawFileSchema.parse(read("extract/extension/cove/raw/quest.json"));
 const built = loadNormalizedCoveHigherQuestCards();
 
-describe("Cove II/III 任务印刷目录（未接 basicQuests / 出征）", () => {
+describe("Cove II/III 任务印刷目录", () => {
   it("重建结果与提交的 quest_cards_higher.json 一致", () => {
     expect(
       coveQuestHigherCardsSchema.parse(read("normalized/extension/cove/quest_cards_higher.json")),
@@ -47,10 +47,10 @@ describe("Cove II/III 任务印刷目录（未接 basicQuests / 出征）", () =
     }
   });
 
-  it("II/III 目录未写入 basicQuests", () => {
+  it("II/III 已登记 basicQuests 且不进混合 I 级战役池", () => {
     const basicIds = new Set(basicQuests.map((q) => q.id));
     for (const card of built.cards) {
-      expect((basicIds as Set<string>).has(card.id)).toBe(false);
+      expect((basicIds as Set<string>).has(card.id)).toBe(true);
     }
     const withCove = questsForContentPacks(2, ["core", "cove"]).map((q) => q.id);
     for (const card of built.cards) {

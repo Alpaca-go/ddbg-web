@@ -8,6 +8,7 @@ import {
 } from "../../../../data/src/core/quests/basic-quests";
 import { sandboxExpeditionEmbarkBlockReason } from "../../../../data/src/core/quests/quest-map-pairing";
 import {
+  isFormalCoveHigherTaskQuest,
   isSandboxCoveEmbarkQuest,
   isSandboxWealdEmbarkQuest,
 } from "../../../../data/src/core/quests/basic-quests";
@@ -124,6 +125,7 @@ export function createCoreDungeonQuest(
       ("bossQuest" in quest && quest.bossQuest) ||
       isSandboxWealdEmbarkQuest(questId) ||
       isSandboxCoveEmbarkQuest(questId) ||
+      isFormalCoveHigherTaskQuest(questId) ||
       whispering ||
       advanced);
   const locationBlock = quest

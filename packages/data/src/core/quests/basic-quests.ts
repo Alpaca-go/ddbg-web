@@ -1,5 +1,6 @@
 import coreQuestCards from "../../../normalized/corebox/quest_cards.json";
 import coveQuestCards from "../../../normalized/extension/cove/quest_cards.json";
+import coveQuestHigherCards from "../../../normalized/extension/cove/quest_cards_higher.json";
 import wealdQuestCards from "../../../normalized/extension/weald/quest_cards.json";
 import wealdHigherQuestCards from "../../../normalized/extension/weald/higher_quests.json";
 import scout from "../../../normalized/corebox/scout_ahead_distribution.json";
@@ -250,6 +251,126 @@ const questDefinitions = [
     expeditionRegion: "cove" as const,
     distribution: roomDistributionSchema.parse(
       coveQuestCards.cards.find((c) => c.id === "quest:cove:p005")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p006",
+    name: "Deep Waters 2",
+    level: 2 as const,
+    xpKind: "all" as const,
+    roomsPerXp: 2,
+    maxRooms: 6,
+    expeditionRegion: "cove" as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p006")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p007",
+    name: "Unclean Waters 2",
+    level: 2 as const,
+    xpKind: "lair" as const,
+    roomsPerXp: 1,
+    maxRooms: 3,
+    expeditionRegion: "cove" as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p007")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p008",
+    name: "Deep Horrors 2",
+    level: 2 as const,
+    xpKind: "objective" as const,
+    roomsPerXp: 1,
+    maxRooms: 1,
+    expeditionRegion: "cove" as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p008")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p009",
+    name: "The Deep Ones",
+    level: 2 as const,
+    xpKind: "objective" as const,
+    roomsPerXp: 1,
+    maxRooms: 3,
+    expeditionRegion: "cove" as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p009")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p010",
+    name: "Eldritch Purging",
+    level: 2 as const,
+    xpKind: "curio" as const,
+    roomsPerXp: 1,
+    maxRooms: 3,
+    expeditionRegion: "cove" as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p010")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p011",
+    name: "Deep Waters 3",
+    level: 3 as const,
+    xpKind: "all" as const,
+    roomsPerXp: 2,
+    maxRooms: 6,
+    expeditionRegion: "cove" as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p011")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p012",
+    name: "Unclean Waters 3",
+    level: 3 as const,
+    xpKind: "lair" as const,
+    roomsPerXp: 1,
+    maxRooms: 3,
+    expeditionRegion: "cove" as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p012")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p013",
+    name: "The Deep Ones 2",
+    level: 3 as const,
+    xpKind: "objective" as const,
+    roomsPerXp: 1,
+    maxRooms: 3,
+    expeditionRegion: "cove" as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p013")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p014",
+    name: "The Shipwrecks",
+    level: 3 as const,
+    xpKind: "objective" as const,
+    roomsPerXp: 1,
+    maxRooms: 3,
+    expeditionRegion: "cove" as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p014")!.distribution,
+    ),
+  },
+  {
+    id: "quest:cove:p015",
+    name: "Tainted Trinkets",
+    level: 3 as const,
+    xpKind: "objective" as const,
+    roomsPerXp: 1,
+    maxRooms: 3,
+    expeditionRegion: "cove" as const,
+    distribution: roomDistributionSchema.parse(
+      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p015")!.distribution,
     ),
   },
   {
@@ -616,6 +737,7 @@ const printedQuestCards = new Map(
     ...wealdQuestCards.cards,
     ...wealdHigherQuestCards.cards,
     ...coveQuestCards.cards,
+    ...coveQuestHigherCards.cards,
   ].map((card) => [card.id, card] as const),
 );
 
@@ -686,6 +808,27 @@ export function isSandboxCoveEmbarkQuest(questId: string): questId is SandboxCov
   return (SANDBOX_COVE_EMBARK_QUEST_IDS as readonly string[]).includes(questId);
 }
 
+/** II／III 正式生产路径（须选 Cove 包；村庄 II/III 堆与沙盒列表；无 SPECIAL 运行时）。 */
+export const FORMAL_COVE_HIGHER_TASK_QUEST_IDS = [
+  "quest:cove:p006",
+  "quest:cove:p007",
+  "quest:cove:p008",
+  "quest:cove:p009",
+  "quest:cove:p010",
+  "quest:cove:p011",
+  "quest:cove:p012",
+  "quest:cove:p013",
+  "quest:cove:p014",
+  "quest:cove:p015",
+] as const;
+export type FormalCoveHigherTaskQuestId = (typeof FORMAL_COVE_HIGHER_TASK_QUEST_IDS)[number];
+
+export function isFormalCoveHigherTaskQuest(
+  questId: string,
+): questId is FormalCoveHigherTaskQuestId {
+  return (FORMAL_COVE_HIGHER_TASK_QUEST_IDS as readonly string[]).includes(questId);
+}
+
 /** II／III 正式生产路径（`wealdHigherQuestOffers: "tasks-v1"`，R-264／R-265／R-272）。 */
 export const FORMAL_WEALD_HIGHER_TASK_QUEST_IDS = [
   "quest:weald:p006",
@@ -716,7 +859,12 @@ export function sandboxEmbarkQuestsForPacks(packs?: readonly ContentPackId[]) {
     result = [...result, ...basicQuests.filter((q) => isSandboxWealdEmbarkQuest(q.id))];
   }
   if (packs?.includes("cove")) {
-    result = [...result, ...basicQuests.filter((q) => isSandboxCoveEmbarkQuest(q.id))];
+    result = [
+      ...result,
+      ...basicQuests.filter(
+        (q) => isSandboxCoveEmbarkQuest(q.id) || isFormalCoveHigherTaskQuest(q.id),
+      ),
+    ];
   }
   return result;
 }

@@ -7,6 +7,7 @@ import {
 } from "../tiles/dungeon-layout";
 import {
   FORMAL_WEALD_HIGHER_TASK_QUEST_IDS,
+  isFormalCoveHigherTaskQuest,
   isSandboxCoveEmbarkQuest,
   isSandboxWealdEmbarkQuest,
 } from "./basic-quests";
@@ -48,7 +49,7 @@ export function formalCoveProductionEmbarkAllowed(
   packs?: readonly ContentPackId[],
 ): boolean {
   if (expeditionRegion !== "cove" || !packs?.includes("cove")) return false;
-  return isSandboxCoveEmbarkQuest(questId);
+  return isSandboxCoveEmbarkQuest(questId) || isFormalCoveHigherTaskQuest(questId);
 }
 
 /** 村庄与战役起点共用；允许任务返回 null，否则回退 `expeditionLocationEmbarkBlockReason`。 */
