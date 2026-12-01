@@ -302,7 +302,7 @@ describe("Collector I · deployCollectorI · Collected 技能闭环", () => {
       battle: {
         ...base.battle!,
         entities: base.battle!.entities.map((entity) =>
-          entity.id === ACTOR_ID ? { ...entity, wounds: 20 } : entity,
+          entity.id === ACTOR_ID ? { ...entity, wounds: 20, areaId: "D" } : entity,
         ),
       },
     };
@@ -334,7 +334,7 @@ describe("Collector I · deployCollectorI · Collected 技能闭环", () => {
               battle: {
                 ...state.battle!,
                 entities: state.battle!.entities.map((entity) =>
-                  entity.id === ACTOR_ID ? { ...entity, wounds: 15 } : entity,
+                  entity.id === ACTOR_ID ? { ...entity, wounds: 15, areaId: "D" } : entity,
                 ),
               },
             }
@@ -352,11 +352,19 @@ describe("Collector I · deployCollectorI · Collected 技能闭环", () => {
   it("rules.effects 漂移时 playMonsterSkill 整次拒绝", () => {
     const base = afterCollectAll(fightingDeployed());
     const turnBase = monsterTurn(base, "collected:highwayman");
+    const prepared = ok(turnBase, {
+      type: "prepareMonsterAction",
+      actorId: "collected:highwayman",
+    });
+    const positioned = ok(prepared.state, {
+      type: "moveMonsterToRange",
+      actorId: "collected:highwayman",
+    });
     const drifted = {
-      ...turnBase,
+      ...positioned.state,
       battle: {
-        ...turnBase.battle!,
-        monsters: turnBase.battle!.monsters!.map((entry) =>
+        ...positioned.state.battle!,
+        monsters: positioned.state.battle!.monsters!.map((entry) =>
           entry.id === COLLECTOR_I_COLLECTED_HIGHWAYMAN_CARD_ID
             ? {
                 ...entry,
@@ -372,21 +380,13 @@ describe("Collector I · deployCollectorI · Collected 技能闭环", () => {
         ),
       },
     };
-    const prepared = ok(drifted, {
-      type: "prepareMonsterAction",
-      actorId: "collected:highwayman",
-    });
-    const positioned = ok(prepared.state, {
-      type: "moveMonsterToRange",
-      actorId: "collected:highwayman",
-    });
-    const played = applyCommand(positioned.state, {
+    const played = applyCommand(drifted, {
       type: "playMonsterSkill",
       actorId: "collected:highwayman",
       targetId: prepared.state.battle!.monsterAction!.targetId,
       skillSlot: 1,
     });
     expect(played.events.some((event) => event.type === "commandRefused")).toBe(true);
-    expect(played.state).toBe(positioned.state);
+    expect(played.state).toBe(drifted);
   });
 });

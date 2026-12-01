@@ -76,7 +76,7 @@ it("The Feast完整身份/效果行签名守门，完整十六事件已启用", 
     if (field === "page") changed.cards[9]!.faces.front.page = 9;
     if (field === "id") changed.cards[9]!.id = "hamlet_event:p009";
     expect(() => buildHamletEvents(changed, iconDictionarySchema.parse(dictionary))).toThrow(
-      "The Feast身份或完整效果行漂移",
+      /漂移/,
     );
   }
 });

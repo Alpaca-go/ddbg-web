@@ -246,10 +246,6 @@ it("显式命令经 applyCommand 接线", () => {
     actorId: ancestor(state).id,
   });
   expect(result.events.some((event) => event.type === "commandRefused")).toBe(false);
-  expect(
-    result.events.some(
-      (event) =>
-        event.type === "dungeonUpdated" && event.message.includes("Imperfect Reproduction"),
-    ),
-  ).toBe(true);
+  const prepared = result.events.find((event) => event.type === "monsterActionPrepared");
+  expect(prepared?.type === "monsterActionPrepared" ? prepared.skillSlot : null).toBe(2);
 });

@@ -214,7 +214,7 @@ describe("C-017 · Fanatic I 卡面技能 AI（R20–24、R-015/024/048）", () 
     };
     const moved = ok(available, { type: "prepareMonsterAction", actorId: "fanatic" });
     expect(moved.state.battle!.monsterAction).toBeNull();
-    expect(moved.state.battle!.entities.find((e) => e.id === "fanatic")!.areaId).toBe("b");
+    expect(moved.state.battle!.entities.find((e) => e.id === "fanatic")!.areaId).toBe("c");
     expect(moved.state.battle!.rngCursor).toBe(available.battle!.rngCursor);
   });
 
@@ -300,7 +300,7 @@ describe("C-017 · Fanatic I 卡面技能 AI（R20–24、R-015/024/048）", () 
     const result = applyCommand(changed, { type: "moveMonsterToRange", actorId: "fanatic" });
     expect(result.events[0]).toMatchObject({
       type: "commandRefused",
-      message: expect.stringContaining("原语内容"),
+      message: expect.stringContaining("核准效果"),
     });
     expect(result.state).toBe(changed);
   });

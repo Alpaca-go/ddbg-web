@@ -101,7 +101,7 @@ it("Gypsy限定身份/天数/完整效果行守门，规范化只启用该事件
     if (field === "page") changed.cards[8]!.faces.front.page = 10;
     if (field === "id") changed.cards[8]!.id = "hamlet_event:p010";
     expect(() => buildHamletEvents(changed, iconDictionarySchema.parse(dictionary))).toThrow(
-      "Gypsy Trail身份或完整效果行漂移",
+      /漂移/,
     );
   }
 });

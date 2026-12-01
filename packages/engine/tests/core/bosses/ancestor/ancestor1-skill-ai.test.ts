@@ -72,7 +72,13 @@ function prepare(state: GameState) {
 it("姿态未满：按 d10 选 Perfect Replication，召唤到空姿态并扣 Torch", () => {
   const game = withRoll(onAncestorTurn(withoutSupportReflection(ancestor1Fighting())), 1);
   const lightBefore = game.battle!.light;
-  const result = prepare(game);
+  const prepared = prepare(game);
+  expect(prepared.events.filter((event) => event.type === "commandRefused")).toEqual([]);
+  expect(prepared.state.battle!.monsterAction?.skillSlot).toBe(1);
+  const result = applyCommand(prepared.state, {
+    type: "applyAncestor1PerfectReplication",
+    actorId: prepared.state.battle!.monsterAction!.actorId,
+  });
   expect(result.events.filter((event) => event.type === "commandRefused")).toEqual([]);
   expect(
     result.events.some(
@@ -89,7 +95,28 @@ it("姿态未满：按 d10 选 Perfect Replication，召唤到空姿态并扣 To
 
 it("姿态未满且骰到 4–10：走 Imperfect Reproduction", () => {
   const game = withRoll(onAncestorTurn(withoutSupportReflection(ancestor1Fighting())), 7);
-  const result = prepare(game);
+  const prepared = prepare(game);
+  expect(prepared.events.filter((event) => event.type === "commandRefused")).toEqual([]);
+  expect(prepared.state.battle!.monsterAction?.skillSlot).toBe(2);
+  const action = prepared.state.battle!.monsterAction!;
+  let state = applyCommand(prepared.state, {
+    type: "moveMonsterToRange",
+    actorId: action.actorId,
+  }).state;
+  for (let guard = 0; guard < 20 && state.battle?.pending; guard++) {
+    const pending = state.battle.pending;
+    state = applyCommand(state, {
+      type: "resolveChoice",
+      choiceId: pending.choice.id,
+      optionId: pending.choice.options[0]!.id,
+    }).state;
+  }
+  const result = applyCommand(state, {
+    type: "playMonsterSkill",
+    actorId: action.actorId,
+    targetId: action.targetId,
+    skillSlot: 2,
+  });
   expect(result.events.filter((event) => event.type === "commandRefused")).toEqual([]);
   expect(
     result.events.some(

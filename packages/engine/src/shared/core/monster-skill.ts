@@ -16,6 +16,7 @@ import {
   resolveMonsterAttackEffects,
 } from "../../core/heroes/hero-skill";
 import type { MonsterStanceGroup } from "./monster-stance";
+import { sameJsonValue } from "./stable-json";
 import {
   monsterEffectPlanSchema,
   type MonsterEffectPlan,
@@ -199,8 +200,8 @@ export function readCoreMonsterNoAcc(card: MonsterCardView, slot: number) {
   if (
     rule.success &&
     effects.success &&
-    JSON.stringify(rule.data) === JSON.stringify(approved.rule) &&
-    JSON.stringify(effects.data?.effects) === JSON.stringify(approved.effects)
+    sameJsonValue(rule.data, approved.rule) &&
+    sameJsonValue(effects.data?.effects, approved.effects)
   )
     return approved;
 }
@@ -280,6 +281,7 @@ export function readMonsterAttackView(
       id: `${monster.id}:skill${skillSlot}`,
       hero: null,
       verification: monster.verification,
+      ...(rule.side === "self" && { target: "Self" as const }),
       printed_labels: [],
       unlabeled_numbers:
         rule.side === "self"
@@ -321,13 +323,13 @@ export function readMonsterAttackView(
       monster.verification.unverified ||
       !approved ||
       skill.name !== approved.skill ||
-      JSON.stringify(checked.data) !== JSON.stringify(approved.attack)
+      !sameJsonValue(checked.data, approved.attack)
     )
       return { status: "refused", reason: "核心怪物缺少核准攻击参数" };
     const checkedEffects = monsterEffectPlanSchema.optional().safeParse(effectsPlan);
     if (
       !checkedEffects.success ||
-      JSON.stringify(checkedEffects.data?.effects) !== JSON.stringify(approved.effects)
+      !sameJsonValue(checkedEffects.data?.effects, approved.effects)
     )
       return { status: "refused", reason: "核心怪物缺少核准效果参数" };
     const { acc } = checked.data;

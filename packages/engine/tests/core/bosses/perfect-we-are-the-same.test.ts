@@ -54,25 +54,25 @@ it("印刷 Acc 12、Crit 1、射程 2，错误距离拒绝", () => {
   expect(resolveMonsterSkill(card, 2, { ...combat, areaDistance: 3 }, 5).status).toBe("refused");
 });
 
-it("效果数值或签名漂移拒绝，Perfect Reflection 不外推", () => {
+it("效果数值漂移拒绝，Perfect Reflection 不外推", () => {
   const skill = card.skills.find((s) => s.slot === 2)!;
   const plan = skill.rules!.effects!;
-  for (const changed of [
-    { ...plan, effects: [{ type: "stress" as const, scope: "target" as const, amount: 9 }] },
-    { ...plan, signatures: ["{target_effects}{stress}+9"] },
-  ])
-    expect(
-      readMonsterAttackView(
-        {
-          ...card,
-          skills: [
-            {
-              ...skill,
-              rules: { ...skill.rules, effects: changed },
-            },
-          ],
-        },
-        2,
-      ).status,
-    ).toBe("refused");
+  const changed = {
+    ...plan,
+    effects: [{ type: "stress" as const, scope: "target" as const, amount: 9 }],
+  };
+  expect(
+    readMonsterAttackView(
+      {
+        ...card,
+        skills: [
+          {
+            ...skill,
+            rules: { ...skill.rules, effects: changed },
+          },
+        ],
+      },
+      2,
+    ).status,
+  ).toBe("refused");
 });

@@ -357,11 +357,25 @@ describe("已选怪物攻击的纯结算（R19–21）", () => {
   });
 });
 
-const approvedAttacks = [...cards.cards, ...largeCards.cards].flatMap((base) =>
-  (base.skills ?? []).flatMap((skill) =>
-    skill.rules?.coreAttack ? [[skill.name, base, skill, skill.rules.coreAttack] as const] : [],
-  ),
-);
+/**
+ * Boss、召唤与 Collected 卡由各自的运行时测试覆盖；本文件只比较核心盒普通怪物的 69 招。
+ * 这些卡也带 `coreAttack`，但它们的路径包含召唤、复制或 Boss 专属规则，不能按普通攻击的
+ * `coreAttack` / 旧路径等价比较。
+ */
+function isBossOrSummonAttacker(id: string) {
+  if (id.startsWith("monster_medium:ADD_014")) return true;
+  const page = Number(id.slice(-3));
+  if (id.startsWith("monster_large:")) return (page >= 5 && page <= 10) || (page >= 14 && page <= 20);
+  return id.startsWith("monster_medium:") && page >= 89;
+}
+
+const approvedAttacks = [...cards.cards, ...largeCards.cards]
+  .filter((base) => !isBossOrSummonAttacker(base.id))
+  .flatMap((base) =>
+    (base.skills ?? []).flatMap((skill) =>
+      skill.rules?.coreAttack ? [[skill.name, base, skill, skill.rules.coreAttack] as const] : [],
+    ),
+  );
 
 it("核心盒普通怪物的 69 招攻击已录入核准规则", () => {
   expect(approvedAttacks).toHaveLength(69);

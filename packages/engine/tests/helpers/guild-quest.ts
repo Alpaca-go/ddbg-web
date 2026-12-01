@@ -6,7 +6,7 @@ import { createQuestSave } from "../../src/shared/quest/quest-save";
 
 /** 固定路线回村并揭示首日看守人；不要求此刻能访问 Guild，不改种子或策略。 */
 export function naturalHamletStart(sources = coreQuestSources, seed = 11) {
-  const run = naturalQuest(seed, "quest:p001", false, sources, 4),
+  const run = naturalQuest(seed, "quest:p001", false, sources, 4, { handleDeaths: true }),
     commands = [...run.commands];
   let game = run.state;
   const step = (command: Command) => {

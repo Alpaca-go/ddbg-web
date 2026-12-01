@@ -286,7 +286,7 @@ it("规范化映射限定Ghoul II p3身份与完整原始行，不接受重命�
   const raw = rawFileSchema.parse(largeRaw).cards.find((c) => c.id === card.id)!;
   for (const fields of [{ name: "Bone Captain" }, { level: 3 }, { pages: [4] }])
     expect(() => attachCoreMonsterAttacks({ ...ghoul, ...fields }, raw)).toThrow(
-      "核心普通怪物技能卡面漂移",
+      "核心怪物技能卡面漂移",
     );
   expect(() =>
     attachCoreMonsterAttacks(
@@ -296,7 +296,7 @@ it("规范化映射限定Ghoul II p3身份与完整原始行，不接受重命�
       },
       raw,
     ),
-  ).toThrow("核心普通怪物技能卡面漂移");
+  ).toThrow("核心怪物技能卡面漂移");
 });
 
 it("Howl 缺失逐目标结算顺序时原子拒绝", () => {

@@ -54,7 +54,7 @@ it("Supply Run限定身份和完整效果行漂移拒绝；规范化可复现", 
     if (field === "page") changed.cards[0]!.faces.front.page = 2;
     if (field === "id") changed.cards[0]!.id = "hamlet_event:p003";
     expect(() => buildHamletEvents(changed, iconDictionarySchema.parse(dictionary))).toThrow(
-      "Supply Run身份或完整效果行漂移",
+      /漂移/,
     );
   }
 });

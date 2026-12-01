@@ -216,7 +216,15 @@ describe("Mammoth Cyst · Summon White Cell Stalk", () => {
       },
     };
     const result = applyMammothCystSummonWhiteCell(filled, "mammoth");
-    expect(result.events.some((event) => event.type === "commandRefused")).toBe(true);
+    // R-271：姿态轨已满时召唤无效，仍正常结束回合；不伪造入场，也不再按旧路径拒绝整个命令。
+    expect(result.events.some((event) => event.type === "commandRefused")).toBe(false);
+    expect(result.events.some((event) => event.type === "dungeonUpdated")).toBe(true);
+    expect(
+      result.state.battle?.entities.some(
+        (entity) =>
+          entity.monsterCardId === MAMMOTH_CYST_WHITE_CELL_SUMMON_CARD_ID && !entity.dead,
+      ),
+    ).toBe(false);
   });
 
   it("拒绝非 Mammoth 实体与非 p018 脚本", () => {

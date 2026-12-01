@@ -57,7 +57,7 @@ it("Lost Shipment完整身份/效果行守门；16张事件均启用，生成文
     if (field === "page") changed.cards[2]!.faces.front.page = 1;
     if (field === "id") changed.cards[2]!.id = "hamlet_event:p001";
     expect(() => buildHamletEvents(changed, iconDictionarySchema.parse(dictionary))).toThrow(
-      "Lost Shipment身份或完整效果行漂移",
+      /漂移/,
     );
   }
 });

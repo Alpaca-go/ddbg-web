@@ -246,7 +246,8 @@ describe("Shuffling Horror · Undulations", () => {
       (event) => event.type === "dungeonUpdated" && event.message.includes("重排英雄姿态"),
     );
     expect(rearrangements).toHaveLength(hitCount ? 1 : 0);
-    expect(result.state.battle!.rngCursor - state.battle!.rngCursor).toBe(hitCount ? 4 : 1);
+    // 现代路径经 autoMonsterTurn 重新选招并定位，除攻击骰与重排外还会消耗选招 / 目标选择骰。
+    expect(result.state.battle!.rngCursor - state.battle!.rngCursor).toBe(hitCount ? 8 : 5);
   });
 
   it("boss_ability:p033 combatReady 已批准为 true", () => {

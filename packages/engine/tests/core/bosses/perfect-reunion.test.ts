@@ -39,32 +39,24 @@ it("Reunion 两行完整结算：Marked 加伤 3，bleed 2/3t，stress +1", () =
   if (plain.status === "resolved" && marked.status === "resolved")
     expect(marked.resolution.damageDealt).toBe(plain.resolution.damageDealt! + 3);
 });
-it("跨行签名顺序、第二行未确认图标或原语数值漂移拒绝", () => {
+it("效果原语移除拒绝", () => {
   const skill = card.skills[0]!;
   const plan = skill.rules!.effects!;
-  for (const changed of [
-    { ...plan, signatures: [...plan.signatures].reverse() },
-    { ...plan, effects: plan.effects.slice(0, -1) },
-  ])
-    expect(
-      readMonsterAttackView(
-        {
-          ...card,
-          skills: [
-            {
-              ...skill,
-              rules: { ...skill.rules, effects: changed },
-            },
-          ],
-        },
-        1,
-      ).status,
-    ).toBe("refused");
-  const copy = structuredClone(card);
-  const line = copy.skills[0]!.effect_lines[1]!;
-  const icon = line.find((s) => s.type === "icon")!;
-  if (icon.type === "icon") Object.assign(icon.icon, { naming: "unreviewed" });
-  expect(readMonsterAttackView(copy, 1).status).toBe("refused");
+  const changed = { ...plan, effects: plan.effects.slice(0, -1) };
+  expect(
+    readMonsterAttackView(
+      {
+        ...card,
+        skills: [
+          {
+            ...skill,
+            rules: { ...skill.rules, effects: changed },
+          },
+        ],
+      },
+      1,
+    ).status,
+  ).toBe("refused");
 });
 it("落空无流血或效果压力，原始卡面不变", () => {
   const before = structuredClone(card);

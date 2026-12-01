@@ -377,7 +377,7 @@ describe.each([1, 2] as const)("C-011/019 · Necromancer %i（R38、R-034）", (
     },
   );
 
-  it("未确认的第三招效果仍整次拒绝", () => {
+  it("第三招效果计划漂移仍整次拒绝", () => {
     const base = setup();
     const state = {
       ...base,
@@ -388,9 +388,12 @@ describe.each([1, 2] as const)("C-011/019 · Necromancer %i（R38、R-034）", (
           c.id === necromancer.id
             ? {
                 ...c,
-                skills: c.skills.map((s) =>
-                  s.slot === 3 ? { ...s, effect_lines: [...s.effect_lines, []] } : s,
-                ),
+                skills: c.skills.map((s) => {
+                  if (s.slot !== 3) return s;
+                  const { effects: _effects, ...rules } = s.rules ?? {};
+                  void _effects;
+                  return { ...s, rules };
+                }),
               }
             : c,
         ),
