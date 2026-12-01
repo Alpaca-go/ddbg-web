@@ -39,10 +39,16 @@ export function applyCoveEchoMirror(
     }
     return next;
   });
-  let nextState: GameState = { ...state, battle: { ...b, entities } };
+  const mirroredBattle: BattleState = { ...b, entities };
+  let nextState: GameState = { ...state, battle: mirroredBattle };
   const stress = echoStress(state);
   if (stress > 0) {
-    const passive = triggerBattlePassive(b, state.seed, [heroId], { type: "stress", amount: stress });
+    const passive = triggerBattlePassive(
+      mirroredBattle,
+      state.seed,
+      [heroId],
+      { type: "stress", amount: stress },
+    );
     if (passive.status !== "refused") {
       const pressure = resolveBattlePressure({
         state: { ...nextState, battle: passive.battle },
@@ -58,6 +64,16 @@ function buffRemainingSum(entity: BattleEntity): number {
   return (entity.statusStacks ?? [])
     .filter((s) => s.kind === "buff")
     .reduce((n, s) => n + (s.remaining ?? 0), 0);
+}
+
+/** 任意战斗实体更新后对比治疗/增益，触发 Echo（技能、补给、房间效果等）。 */
+export function withCoveEchoAfterBattleUpdate(
+  state: GameState,
+  before: readonly BattleEntity[],
+): GameState {
+  const after = state.battle?.entities;
+  if (!after) return state;
+  return applyCoveEchoEntityDelta(state, before, after);
 }
 
 /** 对比技能结算前后英雄实体，对 Echo 区治疗/增益触发镜像。 */

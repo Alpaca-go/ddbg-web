@@ -16,7 +16,8 @@
 | 06 | Sharp Stones：shuffle 进区 + 回合结束；Hideout `coveHideout` |
 | 07 | Old Storage：`coveOldStorageSearch`（d10 表）；Stygian 搜索前 +1 压力 |
 | 08 | Sea Rites：开局 `coveHeroStartAreas`；Sea Waters SPD/Acc；轮末 Rite push/治疗 |
-| 09 | Echo：`applyCoveEchoMirror`（技能结算前后对比）；Stygian +1 压力 |
+| 09 | Echo：**任意来源**治疗/增益（技能、`useProvision`、回合结束治疗等）均 `withCoveEchoAfterBattleUpdate`；Stygian +1 压力 |
+| 08 Push | `resolveShuffle` Pull 朝 `coveHeroStartAreas`；满员截断（R-020/R-021）；等距邻接 tie-break **区域 id 升序**（**待确认**谁选落点） |
 | 命令 | `command.ts` + `quest-save`：`coveStashSearch` / `coveUnearth` / `coveHideout` / `coveOldStorageSearch` / `coveBlessedIdol` |
 | 测试 | `room-effects.test.ts`：各房普通 vs Stygian 行为差异 + Weald 回归夹具未改 |
 
@@ -27,8 +28,7 @@
 | 编号 | 内容 |
 | ---- | ---- |
 | 待确认 | Cove Stygian **正式出征**是否与 Weald 同路径开放（本刀不接村庄入口）。 |
-| 待确认 | 08 Rite Push 沿邻接最短路径 2 步的落点与满员冲突。 |
-| 待确认 | 09 Echo 是否覆盖补给/房间非技能治疗（当前：技能 `playHeroSkill` 生命与增益堆对比）。 |
+| 待确认 | **08** 多条等距合法 Pull 路径时由谁选落点（R-020 仅写技能；实现暂用邻接 id 稳定排序，非已拍板）。 |
 
 ## 本刀故意未接
 

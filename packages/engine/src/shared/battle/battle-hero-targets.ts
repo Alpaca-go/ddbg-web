@@ -5,6 +5,7 @@ import { applySkillHealth } from "./battle-health";
 import { cancelSkillAfterRoll } from "./battle-passive";
 import { applyBattleSkillStatuses } from "./battle-skill-status";
 import { finishHeroSkillStatuses } from "./battle-hero-light";
+import { applyCoveEchoEntityDelta } from "../../cove/rooms/battle-echo";
 import { multiTargetHealthEffects, projectActorWounds } from "../../core/heroes/skill-actor-health";
 import {
   encounterSkillProblem,
@@ -319,8 +320,14 @@ export function playHeroSkillTargets(
     },
     events: [event, ...settled.events],
   };
+  const echoed = applyCoveEchoEntityDelta(
+    result.state,
+    battle.entities,
+    result.state.battle!.entities,
+  );
+  const echoedResult = { ...result, state: echoed };
   const chained = chainGestatingHeartIchorAfterHeroSkill(
-    chainSwinePrinceIEnragedDestructionAfterHeroSkill(result, battle.entities, actor.id),
+    chainSwinePrinceIEnragedDestructionAfterHeroSkill(echoedResult, battle.entities, actor.id),
     battle.entities,
     actor.id,
   );

@@ -84,6 +84,7 @@ import { beginHeroTurnCoveDeepPool } from "../../cove/rooms/battle-deep-pool";
 import { endTurnCoveSharpStones } from "../../cove/rooms/battle-sharp-stones";
 import { endTurnCoveTwinIdols } from "../../cove/rooms/battle-twin-idols";
 import { endRoundCoveSeaRites, snapshotCoveHeroStartAreas } from "../../cove/rooms/battle-sea-rites";
+import { withCoveEchoAfterBattleUpdate } from "../../cove/rooms/battle-echo";
 import { rejectIfWealdZeroCapacityEndTurn } from "../../weald/mechanics";
 import { applyFanaticIPyreBattleStart } from "../../core/bosses/fanatic/fanatic-i-combat-runtime";
 import { applyFleshIOneBodyBattleStart } from "../../warrens/bosses/flesh/flesh-i-combat-runtime";
@@ -385,15 +386,19 @@ export function finishTurn(
         state,
         health.status === "refused" ? health.reason : "Healing Waters治疗不应请求死门骰",
       );
-    state = {
-      ...state,
-      battle: {
-        ...original,
-        entities: original.entities.map((e) =>
-          e.id === actorId ? { ...e, wounds: health.state.wounds } : e,
-        ),
+    const beforeHeal = original.entities;
+    state = withCoveEchoAfterBattleUpdate(
+      {
+        ...state,
+        battle: {
+          ...original,
+          entities: original.entities.map((e) =>
+            e.id === actorId ? { ...e, wounds: health.state.wounds } : e,
+          ),
+        },
       },
-    };
+      beforeHeal,
+    );
     events = [
       ...events,
       {
@@ -401,7 +406,7 @@ export function finishTurn(
         entityId: actorId,
         effect,
         resolution: health,
-        message: `Healing Waters：英雄在本面获批泉水区结束回合治疗${amount}（R-065）`,
+        message: `Healing Waters：英雄在本面获批泉水区治疗${amount}（R-065）`,
       },
     ];
   }

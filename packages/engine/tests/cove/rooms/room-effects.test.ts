@@ -15,7 +15,12 @@ import { applyCommand, type GameState } from "../../../src/shared/core/command";
 import { applyCoveSharpStones } from "../../../src/cove/rooms/battle-sharp-stones";
 import { coveEffectiveHeroSpeed } from "../../../src/cove/rooms/cove-speed";
 import { coveRoomEffectActive } from "../../../src/cove/rooms/room-active-effect";
-import { endRoundCoveSeaRites } from "../../../src/cove/rooms/battle-sea-rites";
+import {
+  endRoundCoveSeaRites,
+  ritePushHeroTowardStart,
+} from "../../../src/cove/rooms/battle-sea-rites";
+import { applyCoveEchoMirror } from "../../../src/cove/rooms/battle-echo";
+import { useProvision } from "../../../src/shared/core/provision-use";
 import type { DungeonState } from "../../../src/shared/dungeon/dungeon";
 import statsFile from "../../../../data/normalized/corebox/hero_stat.json";
 import resolveFile from "../../../../data/normalized/corebox/virtue_affliction.json";
@@ -287,7 +292,57 @@ describe("Cove 房间运行时差异", () => {
     expect(applyCoveSharpStones(stygian, "h0")).not.toBeNull();
     expect(stygianAreas.find((a) => a.id === "E")?.coveSharpStones).toBe(true);
   });
-  it("9 号 Echo：Stygian mirrorStress 与区域激活", () => {
+  it("9 号 Echo：房间效果治疗入口 applyCoveEchoMirror", () => {
+    const areas = applyCoveRoomEffectToAreas(baseAreas(["A", "D"]), coveOrdinaryRoomEffects[9]!);
+    let state = battleState("room:cove:09", areas);
+    state = {
+      ...state,
+      battle: {
+        ...state.battle!,
+        entities: state.battle!.entities.map((e) =>
+          e.id === "h0"
+            ? { ...e, areaId: "D", wounds: 4 }
+            : e.id === "m0"
+              ? { ...e, wounds: 6 }
+              : e,
+        ),
+      },
+    };
+    const mirrored = applyCoveEchoMirror(state, "h0", { healWounds: 2 });
+    expect(mirrored.battle!.entities.find((e) => e.id === "m0")!.wounds).toBe(4);
+  });
+
+  it("9 号 Echo：补给治疗同样镜像怪物并触发 Stygian 压力", () => {
+    const areas = applyCoveRoomEffectToAreas(baseAreas(["A", "D"]), coveStygianReviewedEffects[9]!);
+    let state = battleState("room:cove:09", areas, "stygian");
+    state = {
+      ...state,
+      battle: {
+        ...state.battle!,
+        provisions: [{ id: "prov:food:1", face: "food" as const }],
+        entities: state.battle!.entities.map((e) =>
+          e.id === "h0"
+            ? { ...e, areaId: "D", wounds: 5, stress: 0, life: 32 }
+            : e.id === "m0"
+              ? { ...e, wounds: 4, areaId: "A" }
+              : e,
+        ),
+      },
+    };
+    const used = useProvision(state, {
+      type: "useProvision",
+      provisionId: "prov:food:1",
+      targetId: "h0",
+      effect: "heal",
+    });
+    expect(used.events.some((e) => e.type === "commandRefused")).toBe(false);
+    const hero = used.state.battle!.entities.find((e) => e.id === "h0")!;
+    expect(hero.wounds).toBeLessThan(5);
+    expect(used.state.battle!.entities.find((e) => e.id === "m0")!.wounds).toBeLessThan(4);
+    expect(hero.stress).toBeGreaterThan(0);
+  });
+
+  it("9 号 Echo：区域激活与 Stygian mirrorStress 数据", () => {
     const areas = applyCoveRoomEffectToAreas(
       baseAreas(["A", "D"]),
       coveStygianReviewedEffects[9]!,
@@ -298,7 +353,7 @@ describe("Cove 房间运行时差异", () => {
     expect(coveRoomEffectActive(state, "echo")).toBe(true);
     expect(coveOrdinaryRoomEffects[9]).toMatchObject({ mirrorStress: 0 });
   });
-  it("8 号 Sea Rites 轮末：怪物治疗与英雄位移", () => {
+  it("8 号 Sea Rites：仪式区怪物治疗；英雄朝起始 Pull", () => {
     const areas = applyCoveRoomEffectToAreas(
       baseAreas(["A", "B", "D", "E", "F"]),
       coveOrdinaryRoomEffects[8]!,
@@ -314,16 +369,92 @@ describe("Cove 房间运行时差异", () => {
         entities: [
           { ...h0, areaId: "B" },
           { ...m0, id: "m-rite", areaId: "F", wounds: 0 },
-          {
-            ...m0,
-            id: "m-heal",
-            areaId: "B",
-            wounds: 6,
-          },
+          { ...m0, id: "m-heal", areaId: "F", wounds: 6 },
         ],
       },
     };
     const round = endRoundCoveSeaRites({ state, events: [] });
     expect(round.state.battle!.entities.find((e) => e.id === "m-heal")!.wounds).toBe(2);
+    expect(round.state.battle!.entities.find((e) => e.id === "h0")!.areaId).toBe("A");
+  });
+
+  it("8 号 Push：满员邻接截断只走 1 步", () => {
+    const areas = [
+      { id: "A", capacity: 1, elevation: "normal" as const, adjacent: ["B"] },
+      { id: "B", capacity: 2, elevation: "normal" as const, adjacent: ["A", "C"] },
+      { id: "C", capacity: 2, elevation: "normal" as const, adjacent: ["B"] },
+    ];
+    const heroC = {
+      id: "hC",
+      side: "hero" as const,
+      hero: "CRUSADER",
+      heroStatId: crusaderStat.id,
+      heroLevel: 1,
+      life: crusaderStat.life,
+      wounds: 0,
+      stress: 0,
+      areaId: "C",
+      stance: "aggressive" as const,
+      skillIds: [],
+      dodge: crusaderStat.dodge,
+      guard: false,
+      dead: false,
+      bleed: [],
+      blight: [],
+    };
+    const blocker = {
+      id: "mBlock",
+      side: "monster" as const,
+      hero: null,
+      areaId: "A",
+      stance: "aggressive" as const,
+      stanceSlots: 1 as const,
+      monsterCardId: "m",
+      life: 5,
+      wounds: 0,
+      dodge: 0,
+      skillIds: [],
+      guard: false,
+      dead: false,
+      bleed: [],
+      blight: [],
+    };
+    let state = battleState("room:cove:08", areas);
+    state = { ...state, battle: { ...state.battle!, entities: [heroC, blocker] } };
+    const pushed = ritePushHeroTowardStart(state, heroC, "A", 2);
+    expect(pushed.areaSteps).toBe(1);
+    expect(pushed.state.battle!.entities.find((e) => e.id === "hC")!.areaId).toBe("B");
+  });
+
+  it("8 号 Push：无法移动时原地且可仍有姿态位移", () => {
+    const areas = [
+      { id: "A", capacity: 1, elevation: "normal" as const, adjacent: ["B"] },
+      { id: "B", capacity: 1, elevation: "normal" as const, adjacent: ["A"] },
+    ];
+    const hero = {
+      id: "hX",
+      side: "hero" as const,
+      hero: "CRUSADER",
+      heroStatId: crusaderStat.id,
+      heroLevel: 1,
+      life: crusaderStat.life,
+      wounds: 0,
+      stress: 0,
+      areaId: "B",
+      stance: "support" as const,
+      skillIds: [],
+      dodge: crusaderStat.dodge,
+      guard: false,
+      dead: false,
+      bleed: [],
+      blight: [],
+    };
+    const blocker = { ...hero, id: "hY", areaId: "A" as const, stance: "aggressive" as const };
+    let state = battleState("room:cove:08", areas);
+    state = { ...state, battle: { ...state.battle!, entities: [hero, blocker] } };
+    const pushed = ritePushHeroTowardStart(state, hero, "A", 2);
+    expect(pushed.areaSteps).toBe(0);
+    expect(pushed.state.battle!.entities.find((e) => e.id === "hX")!.areaId).toBe("B");
+    expect(pushed.stanceSteps).toBeGreaterThanOrEqual(0);
   });
 });

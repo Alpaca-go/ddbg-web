@@ -1,6 +1,6 @@
-import { rejectBattleCommand } from "../../shared/battle/battle";
-import type { ApplyResult, GameState } from "../../shared/core/command";
-import { distance } from "../../shared/battle/battle";
+import type { ApplyResult, GameEvent, GameState } from "../../shared/core/command";
+import type { BattleEntity } from "../../shared/battle/battle";
+import { resolveShuffle } from "../../shared/core/shuffle";
 import type { CoveRoomReviewedEffect } from "../../../../data/src/cove/rooms/room-effect-catalog";
 import { coveMechanicsActive } from "../mechanics";
 import { coveRoomEffectActive, readActiveCoveRoomEffect } from "./room-active-effect";
@@ -21,28 +21,31 @@ export function snapshotCoveHeroStartAreas(state: GameState): GameState {
   return { ...state, battle: { ...b, coveHeroStartAreas: areas } };
 }
 
-function pushToward(
-  areas: GameState["battle"] extends infer B ? (B extends { areas: infer A } ? A : never) : never,
-  from: string,
-  to: string,
+/** R-020/R-021：向本回合起始区域 Pull；满员截断；等距邻接按区域 id 稳定排序（落点待 Kyries 拍板）。 */
+export function ritePushHeroTowardStart(
+  state: GameState,
+  hero: BattleEntity,
+  startAreaId: string,
   steps: number,
-): string {
-  let current = from;
-  for (let i = 0; i < steps; i++) {
-    const nextDist = distance(areas, current, to);
-    if (nextDist === null || nextDist === 0) break;
-    const area = areas.find((a) => a.id === current);
-    const step = area?.adjacent
-      .map((id) => ({ id, d: distance(areas, id, to) }))
-      .filter((e) => e.d !== null)
-      .sort((a, b) => a.d! - b.d!)[0];
-    if (!step || step.d === null || step.d >= nextDist) break;
-    current = step.id;
-  }
-  return current;
+): { readonly state: GameState; readonly areaSteps: number; readonly stanceSteps: number } {
+  const b = state.battle!;
+  const result = resolveShuffle(
+    { entities: b.entities, areas: b.areas },
+    {
+      entityId: hero.id,
+      relativeToAreaId: startAreaId,
+      move: { direction: "pull", distance: steps },
+    },
+  );
+  if (result.status !== "resolved") return { state, areaSteps: 0, stanceSteps: 0 };
+  return {
+    state: { ...state, battle: { ...b, entities: result.entities } },
+    areaSteps: result.areaSteps,
+    stanceSteps: result.stanceSteps,
+  };
 }
 
-/** 轮末：D/F 有怪物时，Sea Waters 内英雄被推回 2 步，同区怪物治疗。 */
+/** 轮末：D/F 有怪物时，Sea Waters 内英雄向起始区域 Pull（最多 2）；该怪物治疗。 */
 export function endRoundCoveSeaRites(result: ApplyResult): ApplyResult {
   if (!coveMechanicsActive(result.state) || !coveRoomEffectActive(result.state, "seaRites"))
     return result;
@@ -59,27 +62,35 @@ export function endRoundCoveSeaRites(result: ApplyResult): ApplyResult {
   const level = result.state.dungeon?.explorationSetup?.dungeonLevel ?? 1;
   const heal = effect.riteHeal === "perDungeonLevel" ? level : effect.riteHeal;
   const starts = b.coveHeroStartAreas ?? {};
-  let entities = b.entities.map((e) => {
-    if (e.side === "monster" && !e.dead && b.areas.find((a) => a.id === e.areaId)?.coveSeaWaters)
-      return { ...e, wounds: Math.max(0, e.wounds - heal) };
-    if (e.side !== "hero" || e.dead) return e;
-    const area = b.areas.find((a) => a.id === e.areaId);
-    if (!area?.coveSeaWaters) return e;
-    const start = starts[e.id];
-    if (!start) return e;
-    const to = pushToward(b.areas, e.areaId, start, effect.ritePush);
-    return to === e.areaId ? e : { ...e, areaId: to };
+  let state = result.state;
+  const events: GameEvent[] = [...result.events];
+  let totalAreaSteps = 0;
+  let totalStanceSteps = 0;
+  for (const hero of b.entities.filter((e) => e.side === "hero" && !e.dead)) {
+    const area = b.areas.find((a) => a.id === hero.areaId);
+    if (!area?.coveSeaWaters) continue;
+    const start = starts[hero.id];
+    if (!start || start === hero.areaId) continue;
+    const pushed = ritePushHeroTowardStart(state, hero, start, effect.ritePush);
+    state = pushed.state;
+    totalAreaSteps += pushed.areaSteps;
+    totalStanceSteps += pushed.stanceSteps;
+  }
+  const healed = state.battle!.entities.map((e) => {
+    if (e.side !== "monster" || e.dead) return e;
+    if (!state.battle!.areas.find((a) => a.id === e.areaId)?.coveRiteOfTheDeep) return e;
+    return { ...e, wounds: Math.max(0, e.wounds - heal) };
   });
   return {
     ...result,
-    state: { ...result.state, battle: { ...b, entities } },
+    state: { ...state, battle: { ...state.battle!, entities: healed } },
     events: [
-      ...result.events,
+      ...events,
       {
         type: "passiveTriggered",
         entityId: "room:cove:08",
         trigger: "coveSeaRites",
-        message: `Rite of the Deep：Sea Waters 英雄 Push ${effect.ritePush}；怪物治疗 ${heal}`,
+        message: `Rite of the Deep：Sea Waters 英雄 Pull≤${effect.ritePush}（实走 ${totalAreaSteps} 区、姿态 ${totalStanceSteps}）；仪式区怪物治疗 ${heal}`,
       },
     ],
   };
