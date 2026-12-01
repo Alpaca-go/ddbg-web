@@ -1,3 +1,4 @@
+import { MAMMOTH_CYST, WHITE_CELL_STALK } from "../../../../../data/src/core/bosses/mammoth-cyst";
 import {
   rejectBattleCommand,
   type BattleEntity,
@@ -13,8 +14,8 @@ import { DARKEST_MAMMOTH_CYST_SCRIPT_ID } from "../darkest/darkest-mid-boss-scri
 import { DARKEST_MID_BOSS_MONSTER_STANCE_AREAS } from "../shuffling-horror/darkest-shuffling-horror-combat-runtime";
 import { getBossScript } from "../registry";
 
-export const MAMMOTH_CYST_COMBAT_MONSTER_CARD_ID = "monster_large:p016" as const;
-export const MAMMOTH_CYST_WHITE_CELL_SUMMON_CARD_ID = "monster_medium:p104" as const;
+export const MAMMOTH_CYST_COMBAT_MONSTER_CARD_ID = MAMMOTH_CYST.id;
+export const MAMMOTH_CYST_WHITE_CELL_SUMMON_CARD_ID = WHITE_CELL_STALK.id;
 
 const STANCE_ORDER: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
 

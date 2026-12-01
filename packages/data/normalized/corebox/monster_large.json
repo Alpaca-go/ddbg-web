@@ -27143,6 +27143,7 @@
     "shuffleResist": true,
     "shuffleImmune": false
    },
+   "dodge": 3,
    "speed": 1,
    "resistances": [
     {
@@ -27503,6 +27504,15 @@
          "amount": 1
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 1,
+       "targets": 2,
+       "crit": 0,
+       "criticalDamage": 14,
+       "acc": 12,
+       "damage": 11
       }
      }
     },
@@ -27766,6 +27776,15 @@
          "amount": 3
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Crowded",
+       "range": 1,
+       "targets": 2,
+       "crit": 1,
+       "criticalDamage": 19,
+       "acc": 12,
+       "damage": 10
       }
      }
     },
@@ -27976,6 +27995,10 @@
          "amount": 15
         }
        ]
+      },
+      "coreNoAcc": {
+       "side": "self",
+       "target": "Self"
       }
      }
     }

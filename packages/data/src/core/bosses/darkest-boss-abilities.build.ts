@@ -1,4 +1,5 @@
 import { SHUFFLING_HORROR } from "./shuffling-horror";
+import { MAMMOTH_CYST, WHITE_CELL_STALK } from "./mammoth-cyst";
 import { TEMPLARS, TEMPLAR_ACTIONS_PER_ROUND } from "./templars";
 import { readBossAbilityFront } from "./boss-ability-source.build";
 import type { RawFile } from "../../shared/extract/raw";
@@ -7,8 +8,8 @@ import { darkestBossAbilitiesSchema } from "./darkest-boss-abilities";
 const darkestBossAbilityManifest = [
   [TEMPLARS.warlord.abilityPage, TEMPLARS.warlord.name, TEMPLAR_ACTIONS_PER_ROUND],
   [TEMPLARS.impaler.abilityPage, TEMPLARS.impaler.name, TEMPLAR_ACTIONS_PER_ROUND],
-  [30, "Mammoth Cyst", 2],
-  [31, "White Cell Stalk", 2],
+  [MAMMOTH_CYST.abilityPage, MAMMOTH_CYST.name, MAMMOTH_CYST.actionsPerRound],
+  [WHITE_CELL_STALK.abilityPage, WHITE_CELL_STALK.name, WHITE_CELL_STALK.actionsPerRound],
   [SHUFFLING_HORROR.abilityPage, SHUFFLING_HORROR.name, SHUFFLING_HORROR.actionsPerRound],
   [34, "Ancestor 1st Form", "special"],
   [35, "Ancestor 2nd Form", 2],

@@ -1,4 +1,5 @@
 import { SHUFFLING_HORROR } from "../../../../data/src/core/bosses/shuffling-horror";
+import { MAMMOTH_CYST, WHITE_CELL_STALK } from "../../../../data/src/core/bosses/mammoth-cyst";
 import { TEMPLARS } from "../../../../data/src/core/bosses/templars";
 import { FANATIC_COMBAT } from "../../../../data/src/core/bosses/fanatic/fanatic";
 import { isPyreCard, PYRE_DODGE } from "../../../../data/src/core/bosses/fanatic/pyre";
@@ -91,6 +92,7 @@ function upgradeCoreBossDodge(
   equal: (old: unknown, current: unknown) => boolean,
 ): RecordView {
   const boss =
+    [MAMMOTH_CYST, WHITE_CELL_STALK].find(({ id }) => id === before.id) ??
     (SHUFFLING_HORROR.id === before.id ? SHUFFLING_HORROR : undefined) ??
     Object.values(TEMPLARS).find(({ id }) => id === before.id) ??
     FANATIC_COMBAT.find(({ id }) => id === before.id) ??

@@ -66216,6 +66216,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 4,
    "resistances": [
     {
      "iconId": "9d0ef9dd87",
@@ -66501,6 +66502,11 @@
          "duration": 2
         }
        ]
+      },
+      "coreNoAcc": {
+       "side": "ally",
+       "target": "Mammoth Cyst",
+       "range": 2
       }
      }
     },
@@ -66787,6 +66793,15 @@
          "distance": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Closest",
+       "range": 1,
+       "targets": 1,
+       "crit": 0,
+       "criticalDamage": 4,
+       "acc": 12,
+       "damage": 2
       }
      }
     },
@@ -66973,6 +66988,12 @@
          "amount": 2
         }
        ]
+      },
+      "coreAttack": {
+       "target": "Furthest",
+       "range": 2,
+       "targets": 1,
+       "acc": 12
       }
      }
     }

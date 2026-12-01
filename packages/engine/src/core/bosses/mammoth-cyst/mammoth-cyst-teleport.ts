@@ -1,3 +1,5 @@
+import { TELEPORT_SLOT } from "../../../../../data/src/core/bosses/mammoth-cyst";
+import { MAMMOTH_TELEPORT_AREAS } from "../../../../../data/src/core/rooms/mammoth-cyst-room";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import type { MonsterSkillResolvedEvent } from "../../../shared/core/command";
@@ -5,20 +7,11 @@ import { nextBattleRoll } from "../../../shared/dungeon/encounter";
 import { MAMMOTH_CYST_WHITE_CELL_SUMMON_CARD_ID } from "./darkest-mammoth-cyst-combat-runtime";
 import { mammothCystProductionCombatActive } from "./mammoth-cyst-i-deploy";
 
-/** R-195：White Cell Stalk 的 Teleport 技能槽位（FRONT p104；`boss_ability:p031`）。 */
-export const WHITE_CELL_TELEPORT_SKILL_SLOT = 3 as const;
+export const WHITE_CELL_TELEPORT_SKILL_SLOT = TELEPORT_SLOT;
 
-/**
- * R-195 / R-164：紫星印刷编号直读为 d10 落点。
- * 1–2→A、3–4→C、5–6→B、7–8→G、9–10→I（图面 A=1–2、C=3–4、B=5–6、G=7–8、I=9–10）。
- */
 export function mammothTeleportTargetArea(roll: number): string | null {
-  if (!Number.isSafeInteger(roll) || roll < 1 || roll > 10) return null;
-  if (roll <= 2) return "A";
-  if (roll <= 4) return "C";
-  if (roll <= 6) return "B";
-  if (roll <= 8) return "G";
-  return "I";
+  if (!Number.isSafeInteger(roll)) return null;
+  return MAMMOTH_TELEPORT_AREAS.find(([, first, last]) => first <= roll && roll <= last)?.[0] ?? null;
 }
 
 function areaVacancy(

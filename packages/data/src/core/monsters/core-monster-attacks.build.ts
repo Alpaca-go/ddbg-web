@@ -1,4 +1,5 @@
 import { SHUFFLING_HORROR } from "../bosses/shuffling-horror";
+import { MAMMOTH_CYST, REVIVIFY_SLOT, TELEPORT_SLOT, WHITE_CELL_STALK } from "../bosses/mammoth-cyst";
 import { TEMPLARS, hasTemplarPitToss } from "../bosses/templars";
 import { FANATIC_COMBAT } from "../bosses/fanatic/fanatic";
 import { COLLECTOR_HEADERS } from "../bosses/collector";
@@ -101,6 +102,7 @@ export function attachCoreMonsterAttacks<
   const collector = COLLECTOR_HEADERS.find(({ id }) => id === card.id);
   const boss =
     collector ??
+    [MAMMOTH_CYST, WHITE_CELL_STALK].find(({ id }) => id === card.id) ??
     (SHUFFLING_HORROR.id === card.id ? SHUFFLING_HORROR : undefined) ??
     Object.values(TEMPLARS).find(({ id }) => id === card.id) ??
     FANATIC_COMBAT.find(({ id }) => id === card.id) ??
@@ -150,6 +152,8 @@ export function attachCoreMonsterAttacks<
         );
         const start = compact(`${entry.slot}${entry.skill}`);
         const number = skill.unlabeled_numbers[0];
+        const revivify = entry.id === MAMMOTH_CYST.id && entry.slot === REVIVIFY_SLOT;
+        const selfRangeIcon = entry.id === "monster_medium:p069" || revivify;
         if (
           skill.target !== rule.target ||
           skill.printed_labels.length !== 0 ||
@@ -158,9 +162,9 @@ export function attachCoreMonsterAttacks<
           JSON.stringify(effectLines) !== JSON.stringify(skill.effect_lines) ||
           !signatures ||
           (rule.side === "self"
-            ? text !== start + rule.target ||
+            ? text !== start + rule.target + (revivify ? rule.target : "") ||
               (range !== undefined &&
-                !(entry.id === "monster_medium:p069" && matches(range, "range"))) ||
+                !(selfRangeIcon && matches(range, "range"))) ||
               targets.length !== 0 ||
               skill.unlabeled_numbers.length !== 0
             : (text !== start + rule.target.replace(/\s/g, "") + rule.range &&
@@ -201,6 +205,8 @@ export function attachCoreMonsterAttacks<
         else effectLinesFromRules.push(summon);
       }
       let expectedEffects = effectLinesFromRules.join("");
+      if (entry.id === WHITE_CELL_STALK.id && entry.slot === TELEPORT_SLOT)
+        expectedEffects += ",Teleport";
       if (hasTemplarPitToss(attack)) expectedEffects += ",PitToss";
       if ("shufflingHorrorEffect" in attack) {
         if (attack.shufflingHorrorEffect === "rearrangeHeroStances")

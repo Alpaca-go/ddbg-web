@@ -1,4 +1,11 @@
 import { COLLECTED_VESTAL_SKILLS } from "../bosses/collector";
+import {
+  MAMMOTH_CYST,
+  MAMMOTH_CYST_NO_ACC,
+  RECONSTITUTE_SLOT,
+  REVIVIFY_SLOT,
+  WHITE_CELL_STALK,
+} from "../bosses/mammoth-cyst";
 import { z } from "zod";
 import type { MonsterEffectPlan } from "./monster-effects";
 import { monsterEffectLines } from "../../shared/monsters/monster-effect-line";
@@ -21,7 +28,7 @@ export const coreMonsterNoAccSchema = z.union([
   }),
   z.strictObject({
     side: z.literal("ally"),
-    target: z.enum(["Closest", "Most Wounded"]),
+    target: z.enum(["Closest", "Most Wounded", MAMMOTH_CYST.name]),
     range,
   }),
 ]);
@@ -63,6 +70,7 @@ export const WICKED_SURGE = {
 
 export const CORE_MONSTER_NO_ACC: readonly ApprovedNoAccSkill[] = [
   ...COLLECTED_VESTAL_SKILLS,
+  ...MAMMOTH_CYST_NO_ACC,
   WICKED_SURGE,
   BONE_BEARER_RALLY,
   {
@@ -137,6 +145,10 @@ export function coreMonsterNoAccPrint(entry: ApprovedNoAccSkill): string {
   if ("heal" in rule) return `{target_effects}{buff}${rule.buffDuration}t,{heal}All{heal}`;
   const ordinary = effects?.filter((effect) => effect.type !== "cleanse") ?? [];
   const lines = monsterEffectLines(ordinary, `${entry.id} / ${entry.slot}`).join("");
+  if (entry.id === MAMMOTH_CYST.id && entry.slot === REVIVIFY_SLOT)
+    return lines.replace("{heal}", "{damage_or_heal_combined_marker}") + "{heal}";
+  if (entry.id === WHITE_CELL_STALK.id && entry.slot === RECONSTITUTE_SLOT)
+    return lines.replace(",{buff}", "{heal},{buff}");
   if (entry.id === "monster_medium:p069" && entry.slot === 2)
     return lines.replace("{heal}", "{damage_or_heal_combined_marker}{heal}");
   if (entry.id === "monster_medium:p086" && entry.slot === 2) return lines + "{heal}";

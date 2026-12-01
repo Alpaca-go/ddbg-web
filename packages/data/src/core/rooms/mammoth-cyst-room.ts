@@ -81,6 +81,14 @@ const tileShape = z.strictObject({
 });
 
 // R-164批准图面，紫星只记录颜色和印刷编号，不推定运行时效果。
+export const MAMMOTH_TELEPORT_AREAS = [
+  ["A", 1, 2],
+  ["C", 3, 4],
+  ["B", 5, 6],
+  ["G", 7, 8],
+  ["I", 9, 10],
+] as const;
+
 export const approvedMammothCystRoom = tileShape.parse({
   id: "room_tile:darkest:11",
   rawId: "dungeon_tile:p014",
@@ -94,17 +102,11 @@ export const approvedMammothCystRoom = tileShape.parse({
   usable: false,
   effectSource: { roomId: "room:darkest:11", file: ROOM_FRONT, page: 24, ruling: "R-164" },
   specialRegions: [],
-  printedMarkers: [
-    ["A", "1-2"],
-    ["C", "3-4"],
-    ["B", "5-6"],
-    ["G", "7-8"],
-    ["I", "9-10"],
-  ].map(([areaId, printedRange]) => ({
+  printedMarkers: MAMMOTH_TELEPORT_AREAS.map(([areaId, first, last]) => ({
     areaId,
     iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p014:front:11"),
     color: "purple",
-    printedRange,
+    printedRange: `${first}-${last}`,
     status: "confirmed",
   })),
   deployment: {

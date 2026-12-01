@@ -1,4 +1,5 @@
 import { SHUFFLING_HORROR_ATTACKS } from "../bosses/shuffling-horror";
+import { MAMMOTH_CYST_ATTACKS } from "../bosses/mammoth-cyst";
 import { TEMPLAR_ATTACKS } from "../bosses/templars";
 import { FANATIC_ATTACKS } from "../bosses/fanatic/fanatic";
 import { z } from "zod";
@@ -67,6 +68,7 @@ export const CORE_MONSTER_ATTACKS: readonly ApprovedAttack[] = [
   ...FANATIC_ATTACKS,
   ...TEMPLAR_ATTACKS,
   ...SHUFFLING_HORROR_ATTACKS,
+  ...MAMMOTH_CYST_ATTACKS,
   {
     id: "monster_medium:p001",
     name: "Bone Soldier",

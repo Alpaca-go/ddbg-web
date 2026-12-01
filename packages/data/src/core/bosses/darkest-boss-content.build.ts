@@ -1,4 +1,5 @@
 import { SHUFFLING_HORROR, SHUFFLING_HORROR_SUMMON_IDS } from "./shuffling-horror";
+import { MAMMOTH_CYST, WHITE_CELL_STALK } from "./mammoth-cyst";
 import { TEMPLARS, TEMPLAR_ACTIONS_PER_ROUND } from "./templars";
 import type { RawFile } from "../../shared/extract/raw";
 import { darkestBossContentSchema } from "./darkest-boss-content";
@@ -46,6 +47,13 @@ export function buildDarkestBossContent(
     if (card.name !== (normalizedNames[name] ?? name)) throw new Error("最暗Boss战斗卡名称漂移");
     return { cardId, abilityCardId: ability.id, stance, initiativeCards, actionsPerRound };
   };
+  const mammothActor = ({
+    id,
+    abilityPage,
+    name,
+    actionsPerRound,
+  }: typeof MAMMOTH_CYST | typeof WHITE_CELL_STALK) =>
+    actor(id, abilityPage, name, "aggressive", actionsPerRound, actionsPerRound);
   const encounters = [
     {
       questId: "quest:p016",
@@ -79,11 +87,9 @@ export function buildDarkestBossContent(
     {
       questId: "quest:p018",
       roomCardId: "room:darkest:11",
-      actors: [actor("monster_large:p016", 30, "Mammoth Cyst", "aggressive", 2, 2)],
-      supportCardIds: ["monster_medium:p104"],
-      supportAbilityCardIds: [
-        actor("monster_medium:p104", 31, "White Cell Stalk", "aggressive", 2, 2).abilityCardId,
-      ],
+      actors: [mammothActor(MAMMOTH_CYST)],
+      supportCardIds: [WHITE_CELL_STALK.id],
+      supportAbilityCardIds: [mammothActor(WHITE_CELL_STALK).abilityCardId],
       skipFinalForm: "gestatingHeart",
       combatReady: true,
     },

@@ -1,11 +1,16 @@
+import {
+  MAMMOTH_CYST,
+  RECONSTITUTE_SLOT,
+  WHITE_CELL_STALK,
+} from "../../../../../data/src/core/bosses/mammoth-cyst";
 import { distance, rejectBattleCommand } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { finishTurn } from "../../../shared/dungeon/encounter";
 import { readPrintedRange } from "../../heroes/hero-skill";
-import { readMonsterAttackView } from "../../../shared/core/monster-skill";
+import { monsterSkillTarget, readMonsterAttackView } from "../../../shared/core/monster-skill";
 import { addStatusStack, statusProjection } from "../../../shared/core/status";
 
-/** FRONT p104 / R20–24：指定 Mammoth Cyst 的无 Acc 友方技能。 */
+/** 指定 Mammoth Cyst 的无 Acc 友方技能。 */
 export function playWhiteCellReconstitute(
   state: GameState,
   actorId: string,
@@ -21,14 +26,14 @@ export function playWhiteCellReconstitute(
     !actor ||
     actor.dead ||
     actor.side !== "monster" ||
-    card?.id !== "monster_medium:p104" ||
+    card?.id !== WHITE_CELL_STALK.id ||
     actor.life !== card.life ||
     !target ||
     target.dead ||
     target.side !== "monster" ||
-    target.monsterCardId !== "monster_large:p016" ||
-    slot !== 1 ||
-    skill?.target !== "Mammoth Cyst" ||
+    target.monsterCardId !== MAMMOTH_CYST.id ||
+    slot !== RECONSTITUTE_SLOT ||
+    monsterSkillTarget(skill) !== MAMMOTH_CYST.name ||
     b.encounter?.turn.type !== "monster" ||
     b.encounter.turn.actorId !== actorId
   )
@@ -45,7 +50,7 @@ export function playWhiteCellReconstitute(
   const destination = b.areas.find((a) => a.id === target.areaId);
   const lower =
     !!origin && !!destination && heights[origin.elevation] > heights[destination.elevation];
-  const effects = skill.rules?.effects?.effects;
+  const effects = skill?.rules?.effects?.effects;
   const heal = effects?.find((e) => e.type === "heal" && e.scope === "target");
   const buff = effects?.find(
     (e) => e.type === "status" && e.kind === "buff" && e.scope === "target",

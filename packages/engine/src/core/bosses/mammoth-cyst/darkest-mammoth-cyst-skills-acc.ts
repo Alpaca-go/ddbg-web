@@ -1,3 +1,9 @@
+import {
+  BULGING_GAZE_SLOT,
+  DIGESTION_SLOT,
+  MAMMOTH_CYST,
+  REVIVIFY_SLOT,
+} from "../../../../../data/src/core/bosses/mammoth-cyst";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { DARKEST_MAMMOTH_CYST_SCRIPT_ID } from "../darkest/darkest-mid-boss-scripts";
 import { MAMMOTH_CYST_COMBAT_MONSTER_CARD_ID } from "./darkest-mammoth-cyst-combat-runtime";
@@ -5,14 +11,14 @@ import { runDarkestMidBossSkillAcc } from "../darkest/darkest-mid-boss-skill-acc
 import { runDarkestMidBossSkillSelf } from "../darkest/darkest-mid-boss-skill-self-core";
 
 /** slot 3 Revivify 为 Self、无 Acc 伤害行，走 Self 效果命令（非 Acc 路径）。 */
-export const MAMMOTH_BULGING_GAZE_SKILL_SLOT = 1;
-export const MAMMOTH_DIGESTION_SKILL_SLOT = 2;
-export const MAMMOTH_REVIVIFY_SKILL_SLOT = 3;
+export const MAMMOTH_BULGING_GAZE_SKILL_SLOT = BULGING_GAZE_SLOT;
+export const MAMMOTH_DIGESTION_SKILL_SLOT = DIGESTION_SLOT;
+export const MAMMOTH_REVIVIFY_SKILL_SLOT = REVIVIFY_SLOT;
 
 const MAMMOTH_CTX = {
   scriptId: DARKEST_MAMMOTH_CYST_SCRIPT_ID,
   monsterCardId: MAMMOTH_CYST_COMBAT_MONSTER_CARD_ID,
-  bossLabel: "Mammoth Cyst",
+  bossLabel: MAMMOTH_CYST.name,
   abilityRef: "boss_ability:p029",
 } as const;
 
