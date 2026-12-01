@@ -1,3 +1,4 @@
+import { MILITIA_TRAINING } from "../../../../data/src/core/hamlet/hamlet-event-rules";
 import rawEvents from "../../../../data/normalized/corebox/hamlet_event.json";
 import { hamletEventFileSchema } from "../../../../data/src/core/hamlet/hamlet-event";
 import type { HamletEventCard } from "../../../../data/src/core/hamlet/hamlet-event";
@@ -251,12 +252,15 @@ export function hamletEventCompletionProblem(d: DungeonState) {
     : null;
 }
 /** R32/33：事件全部英雄选择完成后，才洗回并启用印刷准备天数。 */
-export function completeHamletEvent(state: GameState, militiaDays?: 0 | 3): ApplyResult {
+export function completeHamletEvent(
+  state: GameState,
+  militiaDays?: typeof MILITIA_TRAINING.trainedDays | typeof MILITIA_TRAINING.declinedDays,
+): ApplyResult {
   const d = state.dungeon!,
     h = d.hamlet!;
   const card = catalog.find((candidate) => candidate.id === h.active)!;
   const days =
-    card?.runtime === "militiaTraining" && card.id === "hamlet_event:p016"
+    card?.runtime === "militiaTraining" && card.id === MILITIA_TRAINING.id
       ? militiaDays
       : card?.days;
   if (

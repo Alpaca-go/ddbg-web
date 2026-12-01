@@ -1,3 +1,5 @@
+import { iconDictionarySchema } from "../../../../data/src/shared/dictionary/schema";
+import dictionary from "../../../../data/dictionary/icon-dictionary-v1.8.json";
 import { expect, it } from "vitest";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
@@ -10,10 +12,7 @@ import events from "../../../../data/normalized/corebox/hamlet_event.json";
 import raw from "../../../../data/extract/corebox/raw/hamlet_event.json";
 import { rawFileSchema } from "../../../../data/src/shared/extract/raw";
 import { buildHamletEvents } from "../../../../data/src/core/hamlet/hamlet-event.build";
-import {
-  hamletEventFileSchema,
-  approvedHamletEffectIcons,
-} from "../../../../data/src/core/hamlet/hamlet-event";
+import { hamletEventFileSchema } from "../../../../data/src/core/hamlet/hamlet-event";
 
 const cards = hamletEventFileSchema.parse(events).cards;
 const seed = Array.from({ length: 300 }, (_, i) => i + 1).find((seed) => {
@@ -120,7 +119,7 @@ function roundTrip(game: GameState, commands: Command[]) {
   ).game;
 }
 
-it("R-077 Militia无未审图标且完整行守门；R-085仅四卡效果映射，十六事件均已启用", () => {
+it("Militia 保留可变准备天数并校验完整效果，十六事件均已启用", () => {
   expect(cards[15]).toMatchObject({
     name: "Militia Training",
     days: null,
@@ -128,16 +127,12 @@ it("R-077 Militia无未审图标且完整行守门；R-085仅四卡效果映射�
     runtime: "militiaTraining",
     permanentlyRemoved: false,
   });
-  expect(Object.keys(approvedHamletEffectIcons)).toEqual([
-    "hamlet_event:p001",
-    "hamlet_event:p003",
-    "hamlet_event:p009",
-    "hamlet_event:p010",
-  ]);
   expect(cards.filter((c) => c.runtime === "unimplemented")).toEqual([]);
   const changed = structuredClone(rawFileSchema.parse(raw));
   changed.cards[15]!.faces.front.lines.at(-1)!.text = "do, 0 days. Else 4 days.";
-  expect(() => buildHamletEvents(changed)).toThrow("完整效果行漂移");
+  expect(() => buildHamletEvents(changed, iconDictionarySchema.parse(dictionary))).toThrow(
+    "完整效果行漂移",
+  );
 });
 
 it("完整16张自然抽Militia，拒绝升级保留3天、无技能/金币/XP变更，洗回后看守人及存档正常", () => {

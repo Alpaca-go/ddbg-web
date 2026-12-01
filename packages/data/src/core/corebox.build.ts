@@ -204,7 +204,7 @@ export function buildNormalizedCorebox(input: NormalizedCoreboxInput): Normalize
     );
   return {
     disease: buildDiseases(input.diseases, input.dictionary),
-    hamlet_event: buildHamletEvents(input.hamletEvents),
+    hamlet_event: buildHamletEvents(input.hamletEvents, input.dictionary),
     monster_pool: buildMonsterPool(input.monsterMediumRaw, medium, large),
     darkest_monster_pool: buildDarkestMonsterPool(input.monsterMediumRaw, medium),
     darkest_boss_content: buildDarkestBossContent(

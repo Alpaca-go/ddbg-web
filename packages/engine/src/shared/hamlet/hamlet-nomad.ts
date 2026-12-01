@@ -1,3 +1,4 @@
+import { GYPSY_TRAIL } from "../../../../data/src/core/hamlet/hamlet-event-rules";
 import type { ApplyResult, GameState } from "../core/command";
 import { rejectBattleCommand } from "../battle/battle";
 import { currentHamletHero, finishHamletAction } from "./hamlet-actions";
@@ -87,12 +88,12 @@ function shopping(state: GameState): ApplyResult {
     pendingChoice: pending,
   };
 }
-/** Gypsy Trail p9 / R-085：本次村庄出售加5金；离村后hamlet不再保留，不继承加价。 */
+/** Gypsy Trail 的加价适用于本次村庄的饰品出售。 */
 function saleGold(state: GameState, cardId: string) {
   return (
     state.dungeon!.trinkets!.cards.find((c) => c.id === cardId)!.level +
     1 +
-    (state.dungeon!.hamlet!.last === "hamlet_event:p009" ? 5 : 0)
+    (state.dungeon!.hamlet!.last === GYPSY_TRAIL.id ? GYPSY_TRAIL.saleBonus : 0)
   );
 }
 const buyGold = (pool: TrinketPool, id: string) =>
@@ -256,7 +257,7 @@ export function chooseNomadWagon(
       events: [
         {
           type: "dungeonUpdated",
-          message: `${actorId}出售${pool.cards.find((c) => c.id === cardId)!.name}获得${price}金${d.hamlet!.last === "hamlet_event:p009" ? "（Gypsy Trail加5金，R-085）" : ""}，立即洗回${["I", "II", "III"][level - 1]}级牌堆；可继续购买，尚未结束行动（R33、R-078）`,
+          message: `${actorId}出售${pool.cards.find((c) => c.id === cardId)!.name}获得${price}金${d.hamlet!.last === GYPSY_TRAIL.id ? `（Gypsy Trail加${GYPSY_TRAIL.saleBonus}金）` : ""}，立即洗回${["I", "II", "III"][level - 1]}级牌堆；可继续购买，尚未结束行动（R33、R-078）`,
         },
         ...next.events,
       ],

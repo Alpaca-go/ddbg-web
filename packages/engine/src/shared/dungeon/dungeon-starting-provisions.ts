@@ -1,3 +1,4 @@
+import { LOST_SHIPMENT, SUPPLY_RUN } from "../../../../data/src/core/hamlet/hamlet-event-rules";
 import { settleInventoryOverflow } from "../core/inventory-overflow";
 import { wealdTaskActive } from "../../weald/quests/higher-task-effects";
 import {
@@ -187,7 +188,10 @@ export function setupDungeonProvisions(
     (id) => !(shriekerHigherThreatLevel(state) === 3 && id.endsWith(":1")),
   );
   const omitted = d.startingProvisionOmittedIds ?? [];
-  if (d.nextQuestPartyProvisionDice !== undefined && d.nextQuestPartyProvisionDice !== 2)
+  if (
+    d.nextQuestPartyProvisionDice !== undefined &&
+    d.nextQuestPartyProvisionDice !== SUPPLY_RUN.bonusDice
+  )
     return refuse();
   if (
     d.heroes.some(
@@ -201,18 +205,20 @@ export function setupDungeonProvisions(
     return refuse();
   if (
     !Array.isArray(omitted) ||
-    omitted.length > 2 ||
+    omitted.length > LOST_SHIPMENT.cancelledDice ||
     new Set(omitted).size !== omitted.length ||
     omitted.some((id) => !normalBase.includes(id)) ||
     (d.nextQuestLostShipment !== undefined && d.nextQuestLostShipment !== true) ||
-    (!d.nextQuestLostShipment && omitted.length !== 0 && omitted.length !== 2)
+    (!d.nextQuestLostShipment &&
+      omitted.length !== 0 &&
+      omitted.length !== LOST_SHIPMENT.cancelledDice)
   )
     return refuse();
   if (d.nextQuestLostShipment && !wealdTaskActive(state, 10)) {
     if (
       d.explorationSetup.provisions.length ||
       d.startingProvisionChoices ||
-      omitted.length >= 2 ||
+      omitted.length >= LOST_SHIPMENT.cancelledDice ||
       !Number.isSafeInteger(d.decision + 2)
     )
       return refuse();
@@ -233,7 +239,7 @@ export function setupDungeonProvisions(
       cancelled = [...omitted, command.optionId];
       cancelledLabel = d.pending.options.find((o) => o.id === command.optionId)!.label;
     }
-    if (cancelled.length === 2) {
+    if (cancelled.length === LOST_SHIPMENT.cancelledDice) {
       const { nextQuestLostShipment: _plan, ...remaining } = d;
       void _plan;
       const rolled = setupDungeonProvisions(
@@ -250,7 +256,7 @@ export function setupDungeonProvisions(
             events: [
               {
                 type: "dungeonUpdated",
-                message: `Lost Shipment：${cancelledLabel}；两颗取消完成（R-087）`,
+                message: `Lost Shipment：${cancelledLabel}；已取消 ${LOST_SHIPMENT.cancelledDice} 颗常规补给`,
               },
               ...rolled.events,
             ],
@@ -259,7 +265,7 @@ export function setupDungeonProvisions(
     const pending = {
       id: `dungeon-lost-shipment:${d.decision}`,
       actorId: "party",
-      prompt: `Lost Shipment：掷骰前取消第${cancelled.length + 1}颗常规补给（共2颗，R-087）`,
+      prompt: `Lost Shipment：掷骰前取消第${cancelled.length + 1}颗常规补给（共${LOST_SHIPMENT.cancelledDice}颗，R-087）`,
       options: STANCES.flatMap((stance, i) =>
         [0, 1].flatMap((index) => {
           const id = `dungeon-starting-provision:${stance}:${index}`;

@@ -1,3 +1,4 @@
+import { iconDictionarySchema } from "../../../../data/src/shared/dictionary/schema";
 import { printIcon } from "../../../../data/src/shared/print-icons";
 import { expect, it } from "vitest";
 import events from "../../../../data/normalized/corebox/hamlet_event.json";
@@ -53,8 +54,10 @@ function firstEvent(seed: number) {
 }
 const seedFor = (id: string) =>
   Array.from({ length: 300 }, (_, i) => i + 1).find((seed) => firstEvent(seed) === id)!;
-it("完整16卡逐页原文保留；准备天数仅R-077卡面位置，occupancy不改，生成文件可复现", () => {
-  expect(buildHamletEvents(rawFileSchema.parse(raw))).toEqual(events);
+it("完整 16 张事件保留原文并按卡位校验准备天数", () => {
+  expect(
+    buildHamletEvents(rawFileSchema.parse(raw), iconDictionarySchema.parse(dictionary)),
+  ).toEqual(events);
   expect(cards.map((c) => c.days)).toEqual([2, 2, 4, 3, 3, 3, 1, 2, 2, 1, 3, 2, 4, 3, 2, null]);
   expect(cards.filter((c) => c.permanentlyRemoved).map((c) => c.source.page)).toEqual([6, 15]);
   expect(cards.filter((c) => c.runtime !== "unimplemented").map((c) => c.source.page)).toEqual([
@@ -65,6 +68,28 @@ it("完整16卡逐页原文保留；准备天数仅R-077卡面位置，occupancy
   );
   expect(hamletEventFileSchema.safeParse({ ...events, cards: cards.slice(1) }).success).toBe(false);
 });
+it("同位置的新徽记和补给骰图样沿用已核准规则", () => {
+  const changed = rawFileSchema.parse(raw);
+  const face = changed.cards[0]!.faces.front;
+  const previousIcons = face.icons.map(({ iconId }) => iconId);
+  const aliases = ["1111111111", "2222222222"];
+  face.icons = face.icons.map((icon, index) => ({ ...icon, iconId: aliases[index]! }));
+  face.lines = face.lines.map((line) => ({
+    ...line,
+    text: previousIcons.reduce(
+      (text, iconId, index) => text.replaceAll(iconId, aliases[index]!),
+      line.text,
+    ),
+  }));
+  const rebuilt = buildHamletEvents(changed, iconDictionarySchema.parse(dictionary)).cards[0]!;
+  expect(rebuilt).toMatchObject({
+    days: 2,
+    runtime: "supplyRun",
+    dayBadge: { iconId: aliases[0] },
+    effectIconIds: [aliases[1]],
+  });
+});
+
 it("完整牌池抽Lost Shipment：记录下次减骰、洗回并开始四天，不重复发放", () => {
   const s = returned(seedFor("hamlet_event:p003"));
   const before = structuredClone(s.game),

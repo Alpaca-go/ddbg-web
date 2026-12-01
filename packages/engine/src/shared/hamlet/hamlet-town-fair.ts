@@ -1,3 +1,4 @@
+import { TOWN_FAIR } from "../../../../data/src/core/hamlet/hamlet-event-rules";
 import { healingTrinketReaction } from "../trinkets/trinket-reactions";
 import type { ApplyResult, GameState } from "../core/command";
 import type { DungeonState } from "../dungeon/dungeon";
@@ -7,7 +8,7 @@ import { resolveHeroHealth } from "../../core/heroes/hero-health";
 import { passiveHeal, passiveStress } from "../core/passive";
 import { completeHamletEvent, hamletEventCompletionProblem } from "./hamlet-event";
 
-/** Town Fair p7、R27/R29/R32：全体压力-3并治疗2×HL；全部校验成功才提交/洗回。 */
+/** 全体减压并按英雄等级治疗，全部校验成功后提交并洗回事件。 */
 export function applyTownFair(state: GameState): ApplyResult {
   const d = state.dungeon;
   if (
@@ -16,7 +17,7 @@ export function applyTownFair(state: GameState): ApplyResult {
     d.phase !== "inHamlet" ||
     d.hamletReturn?.phase !== "complete" ||
     d.pending ||
-    d.hamlet?.active !== "hamlet_event:p007" ||
+    d.hamlet?.active !== TOWN_FAIR.id ||
     d.heroes.length !== 4 ||
     new Set(d.heroes.map((hero) => hero.id)).size !== 4 ||
     !d.conditions ||
@@ -49,7 +50,10 @@ export function applyTownFair(state: GameState): ApplyResult {
       { life: hero.life, wounds: hero.wounds, dead: false },
       {
         type: "heal",
-        amount: passiveHeal(hero, healingTrinketReaction(d, undefined, hero.id, 2 * hero.level!)),
+        amount: passiveHeal(
+          hero,
+          healingTrinketReaction(d, undefined, hero.id, TOWN_FAIR.healingPerLevel * hero.level!),
+        ),
       },
     );
     if (health.status !== "resolved")
@@ -57,7 +61,7 @@ export function applyTownFair(state: GameState): ApplyResult {
         state,
         health.status === "refused" ? health.reason : "事件治疗不应请求死门骰（R29）",
       );
-    const stress = Math.max(0, hero.stress + passiveStress(hero, -3, 5).amount);
+    const stress = Math.max(0, hero.stress + passiveStress(hero, TOWN_FAIR.stressDelta, 5).amount);
     heroes.push({
       ...hero,
       wounds: health.state.wounds,
@@ -71,8 +75,7 @@ export function applyTownFair(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message:
-          "Town Fair：全体压力−3，治疗2×英雄等级，已应用Resilient/Infirm/Fast Healer修正（卡面p7、R27/R29）",
+        message: `Town Fair：全体压力减少 ${Math.abs(TOWN_FAIR.stressDelta)}，治疗 ${TOWN_FAIR.healingPerLevel}×英雄等级，已应用 Resilient、Infirm 和 Fast Healer 修正`,
       },
       ...completed.events,
     ],

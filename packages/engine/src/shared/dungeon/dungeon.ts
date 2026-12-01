@@ -1,3 +1,7 @@
+import type {
+  SUPPLY_RUN,
+  UNSETTLING_DARKNESS,
+} from "../../../../data/src/core/hamlet/hamlet-event-rules";
 import { higherRuinsScoutingStress } from "../../core/bosses/ruins/higher-ruins-threat";
 import { scoutTrinketReaction } from "../trinkets/trinket-reactions";
 import {
@@ -224,11 +228,11 @@ export type DungeonState = {
   /** 准备结束后抽到的下一任务候选项，选定后清除。 */
   readonly nextQuestOffers?: readonly string[];
   /** Unsettling Darkness：下次出征起始光照（印刷 Light 4）。 */
-  readonly nextQuestStartingLight?: 4;
+  readonly nextQuestStartingLight?: typeof UNSETTLING_DARKNESS.startingLight;
   /** Traveling Merchants：下次开局补给掷完后，每名英雄可改一颗己方骰面。 */
   readonly nextQuestProvisionFaceChoice?: true;
   /** Supply Run p1 / R-085：队伍下次开局额外掷两颗，独立于英雄奖励。 */
-  readonly nextQuestPartyProvisionDice?: 2;
+  readonly nextQuestPartyProvisionDice?: typeof SUPPLY_RUN.bonusDice;
   /** Lost Shipment / R-087：下次出征由队伍在掷骰前取消两颗常规补给。 */
   readonly nextQuestLostShipment?: true;
   /** Hero STAT FRONT p5：每次 Scout Ahead 在下次地牢揭示一个房间代币。 */

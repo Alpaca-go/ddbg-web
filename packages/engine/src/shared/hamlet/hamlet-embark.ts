@@ -1,3 +1,4 @@
+import { UNSETTLING_DARKNESS } from "../../../../data/src/core/hamlet/hamlet-event-rules";
 import { WEALD_HIGHER_BOSS_ENTRIES } from "../../weald/bosses/higher-boss-entries";
 import { skillBelongsToFormalHero } from "../core/formal-roster-catalog";
 import { asQuestMapPairingQuest, basicQuests } from "../../../../data/src/core/quests/basic-quests";
@@ -618,7 +619,10 @@ export function chooseNextQuest(
       : {}),
     explorationSetup: {
       dungeonLevel: campaignLevel,
-      light: d.nextQuestStartingLight === 4 ? 4 : 5,
+      light:
+        d.nextQuestStartingLight === UNSETTLING_DARKNESS.startingLight
+          ? UNSETTLING_DARKNESS.startingLight
+          : 5,
       provisions: [],
     },
     rest: { questId: quest.id, used: false },
@@ -682,7 +686,10 @@ export function chooseNextQuest(
       ],
     };
   }
-  const lightNote = d.nextQuestStartingLight === 4 ? "；Unsettling Darkness起始光照4" : "";
+  const lightNote =
+    d.nextQuestStartingLight === UNSETTLING_DARKNESS.startingLight
+      ? `；Unsettling Darkness起始光照${UNSETTLING_DARKNESS.startingLight}`
+      : "";
   const merchantNote = d.nextQuestProvisionFaceChoice ? "；Traveling Merchants待改骰" : "";
   const warmUpNote =
     quest.id === "quest:p011" ? "；Warm Up the Halls待开局改Torch（QUEST p11）" : "";

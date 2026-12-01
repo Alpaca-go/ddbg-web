@@ -1,3 +1,4 @@
+import { MILITIA_TRAINING } from "../../../../data/src/core/hamlet/hamlet-event-rules";
 import { skillBelongsToFormalHero } from "../core/formal-roster-catalog";
 import type { ApplyResult, GameState } from "../core/command";
 import { rejectBattleCommand } from "../battle/battle";
@@ -12,7 +13,7 @@ function problem(state: GameState) {
     state.battle ||
     d.phase !== "inHamlet" ||
     d.hamletReturn?.phase !== "complete" ||
-    !["hamlet_event:p015", "hamlet_event:p016"].includes(d.hamlet?.active ?? "") ||
+    !["hamlet_event:p015", MILITIA_TRAINING.id].includes(d.hamlet?.active ?? "") ||
     d.heroes.length !== 4 ||
     new Set(d.heroes.map((h) => h.id)).size !== 4 ||
     d.heroes.some((h) => h.dead) ||
@@ -42,7 +43,7 @@ function skillUpgrades(state: GameState, heroId: string) {
         !hero.permanentlyRemovedSkillIds?.includes(s.id),
     );
     return old.level < 3 &&
-      (d.hamlet?.active !== "hamlet_event:p016" || old.level === 1) &&
+      (d.hamlet?.active !== MILITIA_TRAINING.id || old.level === MILITIA_TRAINING.eligibleLevel) &&
       next.length === 1
       ? [{ old, next: next[0]! }]
       : [];
@@ -53,8 +54,8 @@ function continueGuildTraining(state: GameState): ApplyResult {
   const d = state.dungeon!,
     h = d.hamlet!;
   const id = h.eventRemainingHeroes?.[0];
-  const militia = h.active === "hamlet_event:p016";
-  if (!id) return completeHamletEvent(state, militia ? 0 : undefined);
+  const militia = h.active === MILITIA_TRAINING.id;
+  if (!id) return completeHamletEvent(state, militia ? MILITIA_TRAINING.trainedDays : undefined);
   const hero = d.heroes.find((candidate) => candidate.id === id)!;
   const upgrades = skillUpgrades(state, id);
   if (!upgrades.length && militia)
@@ -108,7 +109,7 @@ export function beginGuildTraining(state: GameState): ApplyResult {
 /** p16 / R-077：先集体决定，接受才逐英雄必选一项I→II；不产生半队免费升级。 */
 export function beginMilitiaTraining(state: GameState): ApplyResult {
   const reason = problem(state);
-  if (reason || state.dungeon?.hamlet?.active !== "hamlet_event:p016")
+  if (reason || state.dungeon?.hamlet?.active !== MILITIA_TRAINING.id)
     return rejectBattleCommand(state, reason ?? "当前不是Militia Training");
   const d = state.dungeon!;
   if (d.heroes.some((hero) => !ownedHeroSkills(hero, d.battleCatalog!)))
@@ -117,10 +118,12 @@ export function beginMilitiaTraining(state: GameState): ApplyResult {
   const pending = {
     id: `hamlet-militia:${d.decision}`,
     actorId: "party",
-    prompt: "Militia Training：全员各免费升级一项I级技能并跳过村庄准备，或保留3天准备",
+    prompt: `Militia Training：全员各免费升级一项I级技能并跳过村庄准备，或保留${MILITIA_TRAINING.declinedDays}天准备`,
     options: [
-      ...(canTrain ? [{ id: "train", label: "全员升级，0天准备" }] : []),
-      { id: "decline", label: "不升级，3天准备" },
+      ...(canTrain
+        ? [{ id: "train", label: `全员升级，${MILITIA_TRAINING.trainedDays}天准备` }]
+        : []),
+      { id: "decline", label: `不升级，${MILITIA_TRAINING.declinedDays}天准备` },
     ],
   };
   return {
@@ -140,13 +143,13 @@ export function chooseMilitiaTraining(
     p = d?.pending;
   if (
     reason ||
-    d?.hamlet?.active !== "hamlet_event:p016" ||
+    d?.hamlet?.active !== MILITIA_TRAINING.id ||
     !p?.id.startsWith("hamlet-militia:") ||
     p.id !== choiceId ||
     !p.options.some((o) => o.id === optionId)
   )
     return rejectBattleCommand(state, reason ?? "Militia Training集体选择已过期或无效");
-  if (optionId === "decline") return completeHamletEvent(state, 3);
+  if (optionId === "decline") return completeHamletEvent(state, MILITIA_TRAINING.declinedDays);
   if (
     optionId !== "train" ||
     d.heroes.some(
@@ -251,7 +254,7 @@ export function chooseGuildTraining(
     events: [
       {
         type: "dungeonUpdated",
-        message: `${hero.id}：${optionId === "skip" ? "放弃免费技能升级" : `免费永久升级 ${optionId}`}（${h.active === "hamlet_event:p016" ? "Militia Training、卡面p16" : "Guild Training、卡面p15"}）`,
+        message: `${hero.id}：${optionId === "skip" ? "放弃免费技能升级" : `免费永久升级 ${optionId}`}（${h.active === MILITIA_TRAINING.id ? "Militia Training、卡面p16" : "Guild Training、卡面p15"}）`,
       },
       ...next.events,
     ],
