@@ -64,6 +64,7 @@ import {
   chooseHigherRuinsTheft,
 } from "../../core/bosses/ruins/higher-ruins-hamlet";
 import { applyHigherRuinsBattleSpawn } from "../../core/bosses/ruins/higher-ruins-threat";
+import { applyDrownedCrewShantiesOnMonsterSpawn } from "../../cove/bosses/drowned-crew/drowned-crew-shanties-runtime";
 import { applyCreepingDarknessUnholySpawnStress } from "../../core/quests/creeping-darkness-unholy-stress";
 import { useCoreTrinket } from "../trinkets/core-trinket-free";
 import type { UseCoreTrinketCommand } from "../trinkets/core-trinket-free";
@@ -1281,9 +1282,12 @@ function applyCommandCore(
       command,
       applyCreepingDarknessUnholySpawnStress(
         state,
-        applyHigherRuinsBattleSpawn(
+        applyDrownedCrewShantiesOnMonsterSpawn(
           state,
-          applyHigherRuinsHamlet(state, command, dispatchCommand(state, command, legacyCardReview)),
+          applyHigherRuinsBattleSpawn(
+            state,
+            applyHigherRuinsHamlet(state, command, dispatchCommand(state, command, legacyCardReview)),
+          ),
         ),
       ),
     ),

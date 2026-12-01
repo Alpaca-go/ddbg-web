@@ -66,6 +66,10 @@ import {
   applyDrownedCrewAllHandsSummon,
   drownedCrewAllHandsShouldReplaceSkill,
 } from "../../cove/bosses/drowned-crew/drowned-crew-combat-runtime";
+import {
+  applySirenSongOfDesireBeforeFirstAction,
+  sirenSongOfDesireShouldApply,
+} from "../../cove/bosses/siren/siren-song-of-desire-runtime";
 import { getBossScript } from "../../core/bosses/registry";
 import { resolveEncounterBossScriptId } from "../../core/bosses/encounter-rules";
 import { readMonsterSelfStatuses } from "../core/monster-self-status";
@@ -131,6 +135,12 @@ export function prepareMonsterAction(
     return rejectBattleCommand(state, "怪物姿态占格超出轨道（R17）");
   const pounderTurn = preparePounderITurn(state, actor.id);
   if (pounderTurn) return pounderTurn;
+  const songOfDesire = sirenSongOfDesireShouldApply(state, actor.id)
+    ? applySirenSongOfDesireBeforeFirstAction(state, actor.id)
+    : null;
+  if (songOfDesire?.events.some((event) => event.type === "commandRefused")) return songOfDesire;
+  const afterSong = songOfDesire?.events.length ? songOfDesire : { state, events: [] as const };
+  state = afterSong.state;
   if (drownedCrewAllHandsShouldReplaceSkill(state, actor.id)) {
     return applyDrownedCrewAllHandsSummon(state, actor.id);
   }

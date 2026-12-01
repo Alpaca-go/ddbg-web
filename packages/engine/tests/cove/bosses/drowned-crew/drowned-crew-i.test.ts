@@ -43,24 +43,30 @@ describe("Drowned Crew I Boss 脚本", () => {
     );
   });
 
-  it("地牢侧威胁 Merry Shanties 登记为 stub", () => {
+  it("地牢侧威胁 Merry Shanties：开战 Buff 2t", () => {
     const script = getBossScript(DROWNED_CREW_I_SCRIPT_ID)!;
     const passive = runBossHook(script, "threatPassiveDungeon", {
       scriptId: DROWNED_CREW_I_SCRIPT_ID,
       side: "dungeon",
     });
-    expect(passive.status).toBe("stub");
-    expect(passive).toMatchObject({ message: expect.stringContaining("Merry Shanties") });
+    expect(passive).toMatchObject({
+      status: "ok",
+      effect: "merryShantiesBuffOnBattleStart",
+      buffTurns: 2,
+    });
   });
 
-  it("村庄侧威胁 Repay 登记为 stub", () => {
+  it("村庄侧威胁 Repay：建筑服务 +1 金", () => {
     const script = getBossScript(DROWNED_CREW_I_SCRIPT_ID)!;
     const passive = runBossHook(script, "threatPassiveHamlet", {
       scriptId: DROWNED_CREW_I_SCRIPT_ID,
       side: "hamlet",
     });
-    expect(passive.status).toBe("stub");
-    expect(passive).toMatchObject({ message: expect.stringContaining("Repay") });
+    expect(passive).toMatchObject({
+      status: "ok",
+      effect: "hamletServiceGoldDelta",
+      goldDelta: 1,
+    });
   });
 
   it("每回合 2 次行动（ACTIONS / Round: 2）", () => {

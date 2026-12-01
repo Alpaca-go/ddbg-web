@@ -1,4 +1,5 @@
 import { higherRuinsScoutingStress } from "../../core/bosses/ruins/higher-ruins-threat";
+import { applySirenScoutTorchDrop } from "../../cove/bosses/siren/siren-threat-runtime";
 import { scoutTrinketReaction } from "../trinkets/trinket-reactions";
 import {
   dungeonLayoutSchema,
@@ -440,6 +441,7 @@ export type DungeonState = {
       readonly face: ExplorationFace;
       readonly resolved: boolean;
     }[];
+    readonly sirenBlankRerolls?: Readonly<Record<string, true>>;
   } | null;
 };
 export type DungeonCommand =
@@ -716,7 +718,14 @@ export function applyDungeonCommand(
         },
         "全员同意：每名英雄压力 +1；揭示相邻房间，下一次探索减骰（R14、R-013）",
       );
-      return { ...scouted, events: [...passive.events, ...scouted.events] };
+      const torchDrop = applySirenScoutTorchDrop({
+        ...state,
+        dungeon: scouted.state.dungeon!,
+      });
+      return {
+        ...torchDrop,
+        events: [...passive.events, ...scouted.events, ...torchDrop.events],
+      };
     }
     return finish(
       {

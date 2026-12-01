@@ -26,6 +26,7 @@ import {
 } from "../../cove/bosses/shambler/shambler-hamlet-runtime";
 import { readActiveBossThreatScript } from "../../core/bosses/threat-passive-runtime";
 import { beginHauntedGraveyard } from "../../core/bosses/necromancer/necromancer-ii-graveyard";
+import { applySirenLuringTunesOnHeroActions } from "../../cove/bosses/siren/siren-hamlet-luring-tunes";
 import { requiresRuinsActAdvance } from "./act-transition-readiness";
 
 const catalog = hamletEventFileSchema.parse(rawEvents).cards;
@@ -62,6 +63,9 @@ export type HamletEventState = {
     readonly rolls: readonly { readonly heroId: string; readonly roll: number }[];
     readonly guardHeroId?: string;
   };
+  /** Siren Luring Tunes：已施加抽签的 hamlet day，避免重复。 */
+  readonly luringTunesAppliedDay?: number;
+  readonly prepDaysTotal?: number;
 };
 function shuffle(ids: readonly string[], seed: number, cursor: number) {
   const rng = createRng(seed),
@@ -465,5 +469,10 @@ export function rollHamletCaretaker(state: GameState): ApplyResult {
   };
   const haunted = beginHauntedGraveyard(result);
   const refused = haunted.events.find((e) => e.type === "commandRefused");
-  return refused ? rejectBattleCommand(state, refused.message) : haunted;
+  if (refused) return rejectBattleCommand(state, refused.message);
+  const luring = applySirenLuringTunesOnHeroActions(haunted.state);
+  const luringRefused = luring.events.find((e) => e.type === "commandRefused");
+  return luringRefused
+    ? rejectBattleCommand(state, luringRefused.message)
+    : { ...luring, events: [...haunted.events, ...luring.events] };
 }

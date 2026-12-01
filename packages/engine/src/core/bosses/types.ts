@@ -121,6 +121,40 @@ export type BossThreatPassiveDungeonOk =
       readonly lightDrop: number;
       readonly sourceAbilityCardId: string;
       readonly rulesRef: readonly string[];
+    }
+  | {
+      readonly status: "ok";
+      readonly effect: "scoutTorchDropOnScout";
+      readonly torchDrop: number;
+      readonly sourceAbilityCardId: string;
+      readonly rulesRef: readonly string[];
+    }
+  | {
+      readonly status: "ok";
+      readonly effect: "explorationBlankFaceRerollOnce";
+      readonly sourceAbilityCardId: string;
+      readonly rulesRef: readonly string[];
+    }
+  | {
+      readonly status: "ok";
+      readonly effect: "merryShantiesBuffOnBattleStart";
+      readonly buffTurns: number;
+      readonly sourceAbilityCardId: string;
+      readonly rulesRef: readonly string[];
+    }
+  | {
+      readonly status: "ok";
+      readonly effect: "hauntedShantiesGuardOnSpawn";
+      readonly guardTurns: number;
+      readonly sourceAbilityCardId: string;
+      readonly rulesRef: readonly string[];
+    }
+  | {
+      readonly status: "ok";
+      readonly effect: "eldritchShantiesProtectionOnSpawn";
+      readonly protectionTurns: number;
+      readonly sourceAbilityCardId: string;
+      readonly rulesRef: readonly string[];
     };
 
 export type BossThreatPassiveHamletOk =
@@ -223,6 +257,21 @@ export type BossThreatPassiveHamletOk =
       readonly effect: "shamblerDarkSunHamlet";
       readonly preparationDaysDelta: number;
       readonly minimumPreparationDays: number;
+      readonly sourceAbilityCardId: string;
+      readonly rulesRef: readonly string[];
+    }
+  | {
+      readonly status: "ok";
+      readonly effect: "hamletServiceGoldDelta";
+      readonly goldDelta: number;
+      readonly sourceAbilityCardId: string;
+      readonly rulesRef: readonly string[];
+    }
+  | {
+      readonly status: "ok";
+      readonly effect: "luringTunesPrepDayVisit";
+      readonly prepDaysAffected: number;
+      readonly randomHeroOnly: boolean;
       readonly sourceAbilityCardId: string;
       readonly rulesRef: readonly string[];
     };

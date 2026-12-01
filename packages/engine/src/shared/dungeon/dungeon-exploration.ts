@@ -10,6 +10,10 @@ import { triggerDungeonPassive } from "./dungeon-passive";
 import { applyBossThreatStressOnProvisionUse } from "../../core/bosses/threat-passive-runtime";
 import { resolveDungeonTrap } from "./dungeon-trap";
 import { changeDungeonLight } from "./dungeon-light";
+import {
+  rerollSirenExplorationBlankFace,
+  sirenExplorationBlankMayReroll,
+} from "../../cove/bosses/siren/siren-threat-runtime";
 import { PROVISION_FACES } from "../trinkets/loot";
 import { readBasicQuest } from "../../../../data/src/core/quests/basic-quests";
 
@@ -198,8 +202,30 @@ export function applyDungeonExploration(
         : { ...d, exploration: { ...e, rolls: rolls.map((r) => (r.id === roll.id ? roll : r)) } };
     if (roll.resolved)
       return complete(state, activeDungeon, roll.id, "Survival Guide：忽略探索危险（R26）");
-    if (roll.face === "blank")
+    if (roll.face === "blank") {
+      if (sirenExplorationBlankMayReroll(activeDungeon, roll.id)) {
+        const rerolled = rerollSirenExplorationBlankFace(
+          { ...state, dungeon: activeDungeon },
+          roll.id,
+        );
+        if (rerolled.events.length) {
+          const nextRoll = rerolled.state.dungeon!.exploration!.rolls!.find((r) => r.id === roll.id)!;
+          if (nextRoll.face === "blank") {
+            return complete(
+              rerolled.state,
+              rerolled.state.dungeon!,
+              roll.id,
+              "空白：重掷仍为空白，无事发生（Songs in the Dark II）",
+            );
+          }
+          return continueDungeonExploration({
+            ...rerolled,
+            events: [...rerolled.events],
+          });
+        }
+      }
       return complete(state, activeDungeon, roll.id, "空白：无事发生，不触发 Curio（R-012）");
+    }
     const required =
       roll.face === "hunger"
         ? "food"

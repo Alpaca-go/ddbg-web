@@ -42,7 +42,7 @@ export const sirenIBossScript: BossScriptDefinition = {
   displayName: "Siren I",
   rules: DEFAULT_BOSS_BATTLE_RULES,
   notes:
-    "R38：先攻 2；Devour / Pressure Crash → targetArea 召唤已接；Song of Desire 魅惑 / 完整 AI hold。",
+    "R38：先攻 2；Devour / Pressure Crash → targetArea 召唤已接；Song of Desire 首动强制位移已接（无 charm）；完整 AI 仍 hold。",
   combatEntry: SIREN_I_DEPLOYMENT_ENTRY,
   hooks: {
     threatPassiveDungeon: () => sirenThreatPassiveDungeon(COVE_SIREN_I_CONTENT.abilities),

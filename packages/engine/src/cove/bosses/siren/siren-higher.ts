@@ -23,7 +23,7 @@ const scripts: BossScriptDefinition[] = COVE_SIREN_HIGHER_CONTENT.cards.map(
     displayName: `Siren ${card.level === 2 ? "II" : "III"}`,
     rules: DEFAULT_BOSS_BATTLE_RULES,
     notes:
-      "R38：先攻 2、ACTIONS / Round: 2；Devour / Pressure Crash 召唤已声明；Song of Desire 魅惑 hold。",
+      "R38：先攻 2、ACTIONS / Round: 2；Devour / Pressure Crash 召唤已声明；Song of Desire 首动强制位移已接（无 charm）。",
     combatEntry: {
       descriptionAbilityCardId: card.abilities.descriptionCardId,
       combatAbilityCardId: card.abilities.combatCardId,

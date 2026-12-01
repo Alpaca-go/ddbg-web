@@ -1,8 +1,7 @@
 import type { CoveSirenContent, CoveSirenHigherContent } from "./siren";
 
 const pendingRuleDetails = [
-  "Song of Desire 魅惑与回合首动强制位移仍 hold（R38–R39）",
-  "Luring Tunes 村庄建筑抽签与 Songs in the Dark 侦察／探索被动运行时尚未接满",
+  "Siren 完整技能 AI / 非 Devour·Pressure 召唤仍 hold（R38–R39）",
   "Sea Maggot · Brine 2t 绿溅图标语义待确认（构建暂按 blight 2×2t）",
   "Drowned Thrall · The Revenge 结算后「10」生命效果待确认",
   "Pelagic Guardian · Octosestus 2t 副效与 Barnacle Barrier 护盾语义待确认",

@@ -3,7 +3,6 @@ import type { CoveDrownedCrewHigherContent } from "./drowned-crew-higher";
 
 const pendingRuleDetails = [
   "All Hands On Deck 召唤落点 / 姿态语义待 #845 几何核实",
-  "Merry / Haunted / Eldritch Shanties 与 Repay 系列威胁被动运行时 partial",
   "Mutiny 4t 副效图标、Anchorman Self 治疗图标语义已按 debuff / heal 录入，待印复核",
 ] as const;
 

@@ -94,6 +94,8 @@ import {
   hagIEmptyCauldronSkipsAction,
 } from "../../weald/bosses/hag/hag-i-combat-runtime";
 import { applyShamblerBattleStart } from "../../cove/bosses/shambler/shambler-i-combat-runtime";
+import { applyDrownedCrewMerryShantiesOnBattleStart } from "../../cove/bosses/drowned-crew/drowned-crew-shanties-runtime";
+import { bumpSirenActionRoundCount } from "../../cove/bosses/siren/siren-song-of-desire-runtime";
 import {
   bumpProphetIActionRoundCount,
   expandProphetIInitiativeDeckSides,
@@ -264,6 +266,7 @@ function startRound(
     shriekerActionsThisRound: _shriekerRoundActions,
     hagSecondSkillPending: _hagSecond,
     fanaticActionsThisRound: _fanaticRoundActions,
+    sirenActionsThisRound: _sirenRoundActions,
     ...battleRest
   } = battle;
   void _calamitousRoundFlag;
@@ -272,6 +275,7 @@ function startRound(
   void _shriekerRoundActions;
   void _hagSecond;
   void _fanaticRoundActions;
+  void _sirenRoundActions;
   return {
     ...battleRest,
     ...(gameState && elderGiantActive(gameState) ? { wealdElderActions: 0 } : {}),
@@ -513,6 +517,7 @@ export function finishTurn(
       battle: { ...state.battle!, wealdElderActions: (state.battle!.wealdElderActions ?? 0) + 1 },
     };
   state = bumpFanaticIActionRoundCount(state, actorId);
+  state = bumpSirenActionRoundCount(state, actorId);
   state = bumpHeartOfDarknessImpendingDoomAfterAction(state, actorId);
   state = bumpAncestor2SwiftTeleportationAfterAction(state, actorId);
   const battle = state.battle!;
@@ -1286,9 +1291,16 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
     );
     if (!deployed)
       return rejectBattleCommand(state, "战利品池必须保留十枚真实实例的可用 / 已拾取分区");
-    const next = startRound(state.seed, deployed, 1, impendingDoom.state);
+    const merry = applyDrownedCrewMerryShantiesOnBattleStart({
+      ...impendingDoom.state,
+      battle: deployed,
+    });
+    if (merry.events.some((event) => event.type === "commandRefused")) {
+      return { state, events: [...impendingDoom.events, ...merry.events] };
+    }
+    const next = startRound(state.seed, merry.state.battle!, 1, merry.state);
     return {
-      state: { ...impendingDoom.state, battle: next },
+      state: { ...merry.state, battle: next },
       events: [
         ...marked.events,
         ...pyre.events,
@@ -1297,6 +1309,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
         ...cauldron.events,
         ...shambler.events,
         ...impendingDoom.events,
+        ...merry.events,
         ...(collectorLoot.status === "ready"
           ? [
               {

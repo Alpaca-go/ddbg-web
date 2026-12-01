@@ -11,9 +11,9 @@ const PENDING_CATALOG = "Q-186：Cove Boss 战斗／召唤卡未核准，不得�
 const PENDING_SHAMBLER =
   "Q-186：speed 未录入；抗性未收录图标；summon/life/buff−1 运行时；开战站位 hold";
 const PENDING_SIREN =
-  "Song of Desire 魅惑 hold；召唤姿态语义待 #845 / 图标；Luring Tunes / Songs in the Dark 威胁被动 partial";
+  "召唤姿态语义待 #845 / 图标；Siren 非 Devour·Pressure 召唤与完整 AI hold";
 const PENDING_DROWNED_CREW =
-  "All Hands On Deck 召唤姿态 hold；Merry/Haunted/Eldritch Shanties 与 Repay 威胁被动 stub";
+  "All Hands On Deck 召唤姿态 hold；Mutiny / Anchorman 图标对齐 hold";
 
 function printedName(lines: readonly string[]) {
   const raw = lines[0] ?? "";
