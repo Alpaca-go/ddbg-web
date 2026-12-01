@@ -155,7 +155,29 @@ export type BattleArea = {
   /** 已复核 Cornered；只接明确印刷值，不给未命名特殊标记补值。 */
   readonly endTurnStress?: 1 | 2 | -1;
   readonly endTurnStressName?:
-    "Cornered" | "Stressful Darkness" | "Beacon of Light" | "Healing Waters" | "Clearing";
+    | "Cornered"
+    | "Stressful Darkness"
+    | "Beacon of Light"
+    | "Healing Waters"
+    | "Clearing"
+    | "Cove Deep Pool"
+    | "Cove Old Storage";
+  /** Cove Circle of Protection 星区（room:cove:01 B）。 */
+  readonly coveCircleOfProtection?: true;
+  /** Cove Deep Pool（room:cove:02）；含 Stygian 回合开始压力时为 1。 */
+  readonly coveDeepPoolStress?: 0 | 1;
+  readonly coveDeepPool?: true;
+  readonly coveStash?: true;
+  readonly coveUnearth?: true;
+  readonly coveRunningWater?: true;
+  readonly coveCursedIdol?: true;
+  readonly coveBlessedIdol?: true;
+  readonly coveSharpStones?: true;
+  readonly coveHideout?: true;
+  readonly coveOldStorage?: true;
+  readonly coveSeaWaters?: true;
+  readonly coveRiteOfTheDeep?: true;
+  readonly coveEcho?: true;
   readonly id: string;
   /** 板块已核实的容量；未提供时位移解析器拒绝，不补默认值。 */
   readonly capacity?: number;

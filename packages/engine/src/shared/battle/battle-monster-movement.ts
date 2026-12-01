@@ -19,6 +19,10 @@ import {
   preferEldritchPowerMoveOptions,
   scoreEldritchPowerApproachSteps,
 } from "../../core/rooms/battle-eldritch-power";
+import {
+  afterCoveMonsterPositioned,
+  coveCircleOfProtectionMoveRefusal,
+} from "../../cove/rooms/battle-circle-of-protection";
 
 export type MoveMonsterToRangeCommand = {
   readonly type: "moveMonsterToRange";
@@ -499,6 +503,8 @@ export function moveMonsterToRange(
     };
   }
   const to = chosenArea ?? options[0]!;
+  const coveLeave = coveCircleOfProtectionMoveRefusal(state, actor.id, to);
+  if (coveLeave) return rejectBattleCommand(state, coveLeave);
   const destination = battle.areas.find((area) => area.id === to)!;
   const living = battle.entities.filter((entity) => !entity.dead && entity.id !== actor.id);
   const slots = (entity: typeof actor) => (entity.side === "hero" ? 1 : entity.stanceSlots!);
@@ -570,7 +576,7 @@ export function moveMonsterToRange(
       candidates.find((candidate) => candidate.id === chosenDisplacement) ?? candidates[0]!;
     displaced = { entityId: selected.entityId, from: to, to: selected.to };
   }
-  const next: GameState = {
+  const next: GameState = afterCoveMonsterPositioned({
     ...state,
     battle: {
       ...battle,
@@ -587,7 +593,7 @@ export function moveMonsterToRange(
         ),
       ),
     },
-  };
+  });
   const event: MonsterPositionedEvent = {
     type: "monsterPositioned",
     actorId: actor.id,

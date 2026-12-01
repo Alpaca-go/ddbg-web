@@ -3,6 +3,7 @@ import {
   coveStygianRoomsSchema,
   readCoveStygianRoomReplacement,
 } from "../../../../data/src/cove/rooms/stygian-rooms";
+import type { CoveRoomReviewedEffect } from "../../../../data/src/cove/rooms/room-effect-catalog";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { covePackSelected } from "../mechanics";
 
@@ -17,4 +18,13 @@ export function readActiveCoveStygianRoom(d: DungeonState): ActiveCoveStygianRoo
   const cardId = d.roomCards?.active?.cardId;
   if (!cardId?.startsWith("room:cove:")) return undefined;
   return readCoveStygianRoomReplacement(coveStygianRooms, cardId);
+}
+
+export function coveStygianEffect<K extends CoveRoomReviewedEffect["kind"]>(
+  d: DungeonState | undefined,
+  kind: K,
+): CoveRoomReviewedEffect | undefined {
+  const effect = d ? readActiveCoveStygianRoom(d)?.reviewedEffect : undefined;
+  if (!effect || effect.kind !== kind) return undefined;
+  return effect;
 }
