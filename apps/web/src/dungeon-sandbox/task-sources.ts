@@ -9,6 +9,7 @@ import { battleData as questBattleData } from "virtual:quest-battle-data";
 import { battleData as previousQuestBattleData } from "virtual:quest-battle-data-v1";
 import { battleData as sixHeroQuestBattleData } from "virtual:quest-battle-data-v2";
 import { heroSkillIdForPage } from "../../../../packages/data/src/core/heroes/hero-registry";
+import { isRevisedHigherDefence } from "../../../../packages/data/src/core/heroes/hero-higher-defence";
 import { coreMonsterPool, coreRooms, coreTrinkets, curios } from "./dungeon-data";
 import darkestPool from "../../../../packages/data/normalized/corebox/darkest_monster_pool.json";
 import { darkestMonsterPoolFileSchema } from "../../../../packages/data/src/core/monsters/darkest-monster-pool";
@@ -58,7 +59,9 @@ export const preHeroStatReviewTaskSources: CoreQuestSources = {
   catalog: {
     ...taskSources.catalog,
     heroStats: taskSources.catalog.heroStats.map((stat) => {
-      if (stat.rules?.higherConditionDefence?.approval !== "kyries_review_2026-11-10") return stat;
+      // 复核批次按已核准卡身份识别；审阅日期只留在数据里作审核出处，不参与分支。
+      const key = stat.rawId && stat.face ? `${stat.rawId}:${stat.face}` : undefined;
+      if (!stat.rules?.higherConditionDefence || !key || !isRevisedHigherDefence(key)) return stat;
       const { higherConditionDefence: reviewed, ...rulesRest } = stat.rules ?? {};
       const old = { ...stat, rules: rulesRest };
       if (stat.id === "hero_stat:warrens:h14:p028:front")

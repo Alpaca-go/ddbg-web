@@ -251,6 +251,11 @@ export function approvedHigherDefence(id: string): HigherHeroDefence | undefined
     : originalHigherDefence(id);
 }
 
+/** 复核批次以已核准卡身份区分，不按审阅日期字符串分支。 */
+export function isRevisedHigherDefence(id: string): boolean {
+  return reviewedHeroDefences.has(id);
+}
+
 export function readHigherHeroDefence(
   card:
     | {

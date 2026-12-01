@@ -9,7 +9,10 @@ import {
   normalizedHeroStatCardSchema,
 } from "../../../src/core/heroes/hero-stat.build";
 import { buildHigherHeroDefence } from "../../../src/core/heroes/hero-higher-defence.build";
-import { readHigherHeroDefence } from "../../../src/core/heroes/hero-higher-defence";
+import {
+  isRevisedHigherDefence,
+  readHigherHeroDefence,
+} from "../../../src/core/heroes/hero-higher-defence";
 
 const json = (path: string) =>
   JSON.parse(readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8"));
@@ -24,7 +27,7 @@ it("R-081八卡独立黄金表：完整左右栏，不把Shuffle/Disease当作�
       .filter(
         (c) =>
           c.rules?.higherConditionDefence &&
-          c.rules?.higherConditionDefence.approval !== "kyries_review_2026-11-10" &&
+          !isRevisedHigherDefence(`${c.rawId}:${c.face}`) &&
           !["BOUNTY HUNTER", "PLAGUE DOCTOR", "GRAVE ROBBER", "OCCULTIST"].includes(c.name),
       )
       .map((c) => [
