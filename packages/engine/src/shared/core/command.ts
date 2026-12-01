@@ -242,7 +242,9 @@ import { chooseCovePurifyProvisionFlip } from "../../cove/quests/cove-provision-
 import {
   chooseEmbarkTaintedTrinket,
   chooseCoveTaintedTrinketHamletReturn,
+  chooseCoveTaintedPurifyQuirk,
 } from "../../cove/quests/cove-tainted-trinkets";
+import { chooseCoveShipwreckProvision } from "../../cove/quests/shipwrecks";
 import { convertResolve } from "../hamlet/hamlet-return";
 import { beginHallAscension, chooseHallAscension } from "../../core/rooms/battle-hall-ascension";
 import { beginEldritchVault } from "../../core/rooms/battle-eldritch-vault";
@@ -746,6 +748,12 @@ function dispatchCommand(
   if (state.dungeon?.hamletReturn && !finalBattleCombatActive(state)) {
     if (
       command.type === "resolveChoice" &&
+      state.dungeon.pending?.id.startsWith("hamlet-quirk:") &&
+      state.dungeon.hamletReturn.phase === "taintedTrinkets"
+    )
+      return chooseCoveTaintedPurifyQuirk(state, command.choiceId, command.optionId);
+    if (
+      command.type === "resolveChoice" &&
       state.dungeon.pending?.id.startsWith("cove-tainted-return:")
     ) {
       const picked = chooseCoveTaintedTrinketHamletReturn(
@@ -774,6 +782,10 @@ function dispatchCommand(
     return command.type === "resolveChoice"
       ? chooseCovePurifyProvisionFlip(state, command.choiceId, command.optionId)
       : rejectBattleCommand(state, "请先完成 Cove 补给翻 Potion");
+  if (state.dungeon?.pending?.id.startsWith("cove-shipwreck-provision:"))
+    return command.type === "resolveChoice"
+      ? chooseCoveShipwreckProvision(state, command.choiceId, command.optionId)
+      : rejectBattleCommand(state, "请先完成 Old Storage 补给选择");
   if (state.dungeon?.pending?.id.startsWith("cove-tainted-pick:"))
     return command.type === "resolveChoice"
       ? chooseEmbarkTaintedTrinket(state, command.choiceId, command.optionId)

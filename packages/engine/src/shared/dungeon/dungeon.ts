@@ -259,6 +259,8 @@ export type DungeonState = {
       | "complete"
       | "taintedTrinkets";
     readonly taintedTrinketResolvedHeroIds?: readonly string[];
+    /** p015：purify-keep 获得怪癖时，第四怪癖待选后接续。 */
+    readonly coveTaintedPurifyResume?: { readonly heroId: string; readonly quirkIndex: number };
     readonly order: readonly string[];
     readonly resolveRoles: Readonly<Record<string, "virtue" | "affliction">>;
     readonly convertedHeroIds: readonly string[];
@@ -349,8 +351,8 @@ export type DungeonState = {
   readonly coveCleansedTrinketCount?: number;
   /** Cove p005：开局补给翻 Potion 待选。 */
   readonly covePurifyProvisionFlip?: true;
-  /** Cove p014：本房已执行 shipwreck 搜寻（每间一次）。 */
-  readonly coveShipwreckSearchedRoomIds?: readonly string[];
+  /** Cove p014：Old Storage 自选补给待选时的搜寻英雄。 */
+  readonly coveShipwreckProvisionActorId?: string;
   readonly monsterPool?: import("../core/monster-pool-runtime").MonsterPoolDeckState & {
     readonly remaining: readonly string[] | null;
     readonly discarded: readonly string[];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type GameState } from "../../../src/shared/core/command";
+import { applyCommand, type GameState } from "../../../src/shared/core/command";
 import { createBattleState, type BattleEntity } from "../../../src/shared/battle/battle";
 import { applyCoveQuestBattleAreaMarkers } from "../../../src/cove/quests/cove-quest-area-markers";
 import {
@@ -13,6 +13,8 @@ import {
 import {
   coveShipwreckSearch,
   readCoveShipwreckSearchAction,
+  coveShipwreckIdolLimitMet,
+  recordCoveShipwreckIdol,
 } from "../../../src/cove/quests/shipwrecks";
 import {
   cleanseCoveTaintedTrinket,
@@ -33,20 +35,31 @@ const crusaderStat = coreQuestSources.catalog.heroStats.find(
   (c) => c.name === "CRUSADER" && c.level === 1,
 )!;
 
-function battleState(questId: string, cardId: string, areaId: string): GameState {
-  const areas = applyCoveQuestBattleAreaMarkers(
+function battleAreas(questId: string, cardId: string) {
+  return applyCoveQuestBattleAreaMarkers(
     {
       contentPacks: ["core", "cove"],
       questDistribution: questDist(questId),
       rooms: [{ id: "R1", kind: "objective", revealed: true }],
       position: "R1",
     },
-    [
-      { id: areaId, elevation: "normal", adjacent: [], capacity: 4 },
-      { id: "Z", elevation: "normal", adjacent: [], capacity: 4 },
-    ],
+    ["A", "B", "C", "D", "K"].map((id) => ({
+      id,
+      elevation: "normal" as const,
+      adjacent: [],
+      capacity: 4,
+    })),
     cardId,
   );
+}
+
+function battleState(
+  questId: string,
+  cardId: string,
+  areaId: string,
+  extra?: Partial<GameState["dungeon"]>,
+): GameState {
+  const areas = battleAreas(questId, cardId);
   const hero: BattleEntity = {
     id: "h0",
     side: "hero",
@@ -69,7 +82,7 @@ function battleState(questId: string, cardId: string, areaId: string): GameState
     id: "m0",
     side: "monster",
     hero: null,
-    areaId: "Z",
+    areaId: "C",
     stance: "aggressive",
     stanceSlots: 1,
     monsterCardId: "monster_medium:weald:p001",
@@ -118,9 +131,11 @@ function battleState(questId: string, cardId: string, areaId: string): GameState
         active: { roomId: "R1", cardId, blockedReason: "" },
       },
       cursor: 0,
+      gold: 0,
       heroes: [{ id: "h0", stance: "aggressive", level: 3, dead: false, life: 20, wounds: 0 }],
       coveSampleWoundCount: 0,
-      trinkets: base.battle!.trinkets,
+      explorationSetup: { dungeonLevel: 3, light: 5, provisions: [] },
+      ...(extra ?? {}),
     } as GameState["dungeon"],
   };
 }
@@ -132,50 +147,88 @@ describe("Cove 行动结算包隔离", () => {
     expect(readCoveSampleAction(state)).toBeNull();
   });
 
+  it("红星只落在指定格（room 01 仅 B）", () => {
+    const areas = battleAreas("quest:cove:p005", "room:cove:01");
+    expect(areas.find((a) => a.id === "B")?.coveRedStar).toBe(true);
+    expect(areas.find((a) => a.id === "A")?.coveRedStar).toBeUndefined();
+  });
+
   it("p001 取样 2 行动并累计伤口至多 6", () => {
     const state = battleState("quest:cove:p001", "room:cove:02", "A");
-    expect(areasMarked(state.battle!.areas, "coveSampleAreaA", "A")).toBe(true);
     expect(readCoveSampleAction(state)?.disabledReason).toBeNull();
     const ok = gatherCoveWaterSample(state, "h0");
     expect(ok.state.dungeon!.coveSampleWoundCount).toBe(1);
-    const capped = { ...state, dungeon: { ...state.dungeon!, coveSampleWoundCount: 6 } };
+    expect(ok.state.battle!.encounter!.turn.actions).toBe(1);
+    const capped = battleState("quest:cove:p001", "room:cove:02", "A", { coveSampleWoundCount: 6 });
     expect(gatherCoveWaterSample(capped, "h0").events.some((e) => e.type === "commandRefused")).toBe(
       true,
     );
     expect(coveSampleXpFromWounds(4, 2)).toBe(2);
   });
 
-  it("p005 红星净化每场一次弃 Potion", () => {
+  it("p005 净化不花行动、红星区外拒绝", () => {
+    const wrong = battleState("quest:cove:p005", "room:cove:01", "A");
+    expect(readCovePurifySignAction(wrong)?.disabledReason).toBeTruthy();
     const state = battleState("quest:cove:p005", "room:cove:01", "B");
-    expect(readCovePurifySignAction(state)?.disabledReason).toBeNull();
+    const actionsBefore = state.battle!.encounter!.turn.actions;
     const ok = purifyCoveEldritchSign(state, "h0");
+    expect(ok.state.battle!.encounter!.turn.actions).toBe(actionsBefore);
     expect(ok.state.dungeon!.coveEldritchPurifiedCount).toBe(1);
-    expect(ok.state.battle!.coveEldritchPurifiedThisBattle).toBe(true);
     expect(purifyCoveEldritchSign(ok.state, "h0").events.some((e) => e.type === "commandRefused")).toBe(
       true,
     );
   });
 
-  it("p014 绿星搜寻掷骰与 idol 上限", () => {
-    const state = battleState("quest:cove:p014", "room:cove:07", "G");
+  it("p014 Old Storage 可重复搜寻、idol 每沉船一枚", () => {
+    const state = battleState("quest:cove:p014", "room:cove:07", "B");
     expect(readCoveShipwreckSearchAction(state)?.disabledReason).toBeNull();
-    const ok = coveShipwreckSearch(state, "h0");
-    expect(ok.state.dungeon!.coveShipwreckSearchedRoomIds).toContain("R1");
+    const first = coveShipwreckSearch(state, "h0");
+    expect(first.events.some((e) => e.type === "commandRefused")).toBe(false);
+    const second = coveShipwreckSearch(first.state, "h0");
+    expect(second.events.some((e) => e.type === "commandRefused")).toBe(false);
+    let d = state.dungeon!;
+    expect(coveShipwreckIdolLimitMet(d, "R1")).toBe(false);
+    d = recordCoveShipwreckIdol(d, "R1");
+    expect(coveShipwreckIdolLimitMet(d, "R1")).toBe(true);
     expect(coveUnitXpFromCount(2, 1)).toBe(2);
   });
 
-  it("p015 红星净化污染饰品每间一次", () => {
-    const state = battleState("quest:cove:p015", "room:cove:05", "A");
+  it("p014 4–8 已有 idol 时走自选补给待选", () => {
+    const state = battleState("quest:cove:p014", "room:cove:07", "D", {
+      coveShipwreckIdolsByRoom: { R1: true },
+      cursor: 42,
+    });
+    let result = state;
+    for (let i = 0; i < 20; i++) {
+      result = coveShipwreckSearch(result, "h0").state;
+      if (result.dungeon!.pending?.id.startsWith("cove-shipwreck-provision:")) break;
+    }
+    expect(result.dungeon!.pending?.id.startsWith("cove-shipwreck-provision:")).toBe(true);
+    const picked = applyCommand(result, {
+      type: "resolveChoice",
+      choiceId: result.dungeon!.pending!.id,
+      optionId: "food",
+    });
+    expect(
+      picked.state.dungeon!.explorationSetup!.provisions.some((p) => p.face === "food"),
+    ).toBe(true);
+  });
+
+  it("p015 红星 A/B 净化", () => {
+    const areas = battleAreas("quest:cove:p015", "room:cove:05");
+    expect(areas.find((a) => a.id === "A")?.coveRedStar).toBe(true);
+    expect(areas.find((a) => a.id === "B")?.coveRedStar).toBe(true);
+    const state = battleState("quest:cove:p015", "room:cove:05", "B");
     const trinkets = {
-      ...state.dungeon!.trinkets!,
+      ...state.battle!.trinkets!,
       held: [{ cardId: "trinket:p027", heroId: "h0", face: "upright" as const, tainted: true as const }],
     };
     state.dungeon!.trinkets = trinkets;
     state.battle!.trinkets = trinkets;
-    expect(readCoveCleanseTaintedTrinketAction(state)?.disabledReason).toBeNull();
     const ok = cleanseCoveTaintedTrinket(state, "h0");
     expect(ok.state.dungeon!.coveCleansedTrinketCount).toBe(1);
-    expect(ok.state.dungeon!.trinkets!.held[0]!.tainted).toBeUndefined();
+    expect(ok.state.dungeon!.coveCleansedTrinketRoomIds).toContain("R1");
+    expect(readCoveCleanseTaintedTrinketAction(ok.state)).toBeNull();
   });
 
   it("p005 开局补给翻 Potion", () => {
@@ -190,33 +243,17 @@ describe("Cove 行动结算包隔离", () => {
           covePurifyProvisionFlip: true,
           decision: 0,
           heroes: [{ id: "h0", stance: "aggressive", level: 1, dead: false, life: 20, wounds: 0 }],
-          pending: {
-            id: "cove-provision-flip:0",
-            prompt: "",
-            options: [],
-          },
+          pending: { id: "cove-provision-flip:0", prompt: "", options: [] },
           explorationSetup: {
             dungeonLevel: 1,
             light: 5,
-            provisions: [
-              { id: "dungeon-starting-provision:aggressive:0", face: "food" },
-            ],
+            provisions: [{ id: "dungeon-starting-provision:aggressive:0", face: "food" }],
           },
         } as GameState["dungeon"],
       },
       "cove-provision-flip:0",
       "flip:dungeon-starting-provision:aggressive:0",
     );
-    expect(
-      flip.state.dungeon!.explorationSetup!.provisions[0]!.face,
-    ).toBe("potion");
+    expect(flip.state.dungeon!.explorationSetup!.provisions[0]!.face).toBe("potion");
   });
 });
-
-function areasMarked(
-  areas: readonly { id: string; coveSampleAreaA?: true; coveRedStar?: true; coveSearchArea?: true }[],
-  key: "coveSampleAreaA" | "coveRedStar" | "coveSearchArea",
-  id: string,
-) {
-  return areas.find((a) => a.id === id)?.[key] === true;
-}

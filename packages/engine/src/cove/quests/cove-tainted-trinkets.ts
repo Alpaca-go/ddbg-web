@@ -1,6 +1,6 @@
 import { rejectBattleCommand } from "../../shared/battle/battle";
 import type { ApplyResult, GameEvent, GameState } from "../../shared/core/command";
-import { gainNegativeQuirk } from "../../shared/core/conditions";
+import { gainNegativeQuirk, replaceConditionQuirk } from "../../shared/core/conditions";
 import { finishTurn } from "../../shared/dungeon/encounter";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import {
@@ -203,6 +203,145 @@ export function chooseEmbarkTaintedTrinket(
   };
 }
 
+function finishTaintedHeroAndContinue(
+  state: GameState,
+  dungeon: DungeonState,
+  heroId: string,
+  events: GameEvent[],
+): ApplyResult {
+  const resolvedIds = [...(dungeon.hamletReturn!.taintedTrinketResolvedHeroIds ?? []), heroId];
+  const nextDungeon: DungeonState = {
+    ...dungeon,
+    pending: null,
+    coveTaintedPurifyResume: undefined,
+    hamletReturn: {
+      ...dungeon.hamletReturn!,
+      taintedTrinketResolvedHeroIds: resolvedIds,
+    },
+  };
+  const more = beginCoveTaintedTrinketHamletReturn({ ...state, dungeon: nextDungeon });
+  if (more?.pendingChoice) return { ...more, events: [...events, ...more.events] };
+  return {
+    state: {
+      ...state,
+      dungeon: {
+        ...nextDungeon,
+        hamletReturn: { ...nextDungeon.hamletReturn!, phase: "converting" },
+      },
+    },
+    events: [
+      ...events,
+      { type: "dungeonUpdated", message: "污染饰品回村问询结束，接续意志转换" },
+    ],
+  };
+}
+
+function applyPurifyKeepQuirks(state: GameState, heroId: string, fromIndex: number): ApplyResult {
+  const d = state.dungeon!;
+  let heroes = d.heroes;
+  let conditions = d.conditions!;
+  let cursor = d.cursor;
+  let pool = d.trinkets!;
+  const events: GameEvent[] = [];
+  for (let i = fromIndex; i < 2; i++) {
+    const gained = gainNegativeQuirk(conditions, heroes, heroId, state.seed, cursor);
+    if (gained.status === "refused") return rejectBattleCommand(state, gained.reason);
+    heroes = gained.heroes;
+    conditions = gained.pool;
+    cursor = gained.cursor;
+    events.push({
+      type: "dungeonUpdated",
+      message: `${heroId}：为保留污染饰品获得负面怪癖 ${gained.quirkId}`,
+    });
+    if (heroes.some((h) => h.id === heroId && h.dead)) {
+      return finishTaintedHeroAndContinue(
+        { ...state, dungeon: { ...d, heroes, conditions, cursor, trinkets: pool } },
+        { ...d, heroes, conditions, cursor, trinkets: pool },
+        heroId,
+        [
+          ...events,
+          { type: "dungeonUpdated", message: `${heroId}：第四负面怪癖永久死亡（核心第 26 页）` },
+        ],
+      );
+    }
+    if (gained.replaceOptions) {
+      const pending = {
+        id: `hamlet-quirk:${d.decision}`,
+        actorId: heroId,
+        prompt: "第四负面怪癖：选择替换正面怪癖（永久死亡规则第 26 页）",
+        options: gained.replaceOptions.map((cardId) => ({
+          id: cardId,
+          label: conditions.quirks.find((q) => q.id === cardId)!.name,
+        })),
+      };
+      return {
+        state: {
+          ...state,
+          dungeon: {
+            ...d,
+            heroes,
+            conditions,
+            cursor,
+            hamletReturn: {
+              ...d.hamletReturn!,
+              phase: "taintedTrinkets",
+              coveTaintedPurifyResume: { heroId, quirkIndex: i },
+            },
+            pending,
+            decision: d.decision + 1,
+          },
+        },
+        events,
+        pendingChoice: pending,
+      };
+    }
+  }
+  pool = {
+    ...pool,
+    held: pool.held.map((h) =>
+      h.heroId === heroId && h.tainted ? { ...h, tainted: undefined } : h,
+    ),
+  };
+  if (trinketPoolProblem(pool, heroes))
+    return rejectBattleCommand(state, trinketPoolProblem(pool, heroes)!);
+  events.push({ type: "dungeonUpdated", message: `${heroId}：净化并保留饰品` });
+  return finishTaintedHeroAndContinue(
+    { ...state, dungeon: { ...d, heroes, conditions, cursor, trinkets: pool } },
+    { ...d, heroes, conditions, cursor, trinkets: pool },
+    heroId,
+    events,
+  );
+}
+
+export function chooseCoveTaintedPurifyQuirk(
+  state: GameState,
+  choiceId: string,
+  optionId: string,
+): ApplyResult {
+  const d = state.dungeon!;
+  const resume = d.hamletReturn?.coveTaintedPurifyResume;
+  if (
+    d.hamletReturn?.phase !== "taintedTrinkets" ||
+    !resume ||
+    !d.pending?.id.startsWith("hamlet-quirk:") ||
+    d.pending.id !== choiceId
+  )
+    return rejectBattleCommand(state, "污染饰品怪癖替换已过期");
+  const replaced = replaceConditionQuirk(d.conditions!, d.heroes, optionId);
+  if (replaced.status === "refused") return rejectBattleCommand(state, replaced.reason);
+  const nextDungeon = {
+    ...d,
+    heroes: replaced.heroes,
+    conditions: replaced.pool,
+    pending: null,
+  };
+  return applyPurifyKeepQuirks(
+    { ...state, dungeon: nextDungeon },
+    resume.heroId,
+    resume.quirkIndex + 1,
+  );
+}
+
 export function beginCoveTaintedTrinketHamletReturn(state: GameState): ApplyResult | null {
   const d = state.dungeon;
   if (!d?.trinkets || !d.hamletReturn || d.hamletReturn.phase !== "converting" || d.pending)
@@ -215,10 +354,11 @@ export function beginCoveTaintedTrinketHamletReturn(state: GameState): ApplyResu
   if (!nextHero) return null;
   const pending = {
     id: `cove-tainted-return:${d.decision}:${nextHero.heroId}`,
-    prompt: `${nextHero.heroId} 仍持有污染饰品：净化留下（2 负面怪癖）或移除并洗回牌堆`,
+    prompt: `${nextHero.heroId} 仍持有污染饰品（可选）：2 负面怪癖净化留下，或移除洗回，或暂不处理`,
     options: [
       { id: "purify-keep", label: "获得 2 张负面怪癖并净化留下" },
       { id: "remove-shuffle", label: "移除并洗回 3 级牌堆" },
+      { id: "defer", label: "暂不处理，继续带着污染饰品" },
     ],
   };
   return {
@@ -234,7 +374,7 @@ export function beginCoveTaintedTrinketHamletReturn(state: GameState): ApplyResu
     events: [
       {
         type: "dungeonUpdated",
-        message: `${nextHero.heroId}：选择污染饰品回村处置（非强制）`,
+        message: `${nextHero.heroId}：可选处置污染饰品（非强制）`,
       },
     ],
     pendingChoice: pending,
@@ -270,89 +410,35 @@ export function chooseCoveTaintedTrinketHamletReturn(
   if (!d.pending || d.pending.id !== choiceId || !d.hamletReturn)
     return rejectBattleCommand(state, "污染饰品回村选择无效");
   const heroId = choiceId.split(":").pop()!;
-  const heldEntry = d.trinkets!.held.find((h) => h.heroId === heroId && h.tainted);
-  if (!heldEntry) return rejectBattleCommand(state, "该英雄已无污染饰品");
-  let pool = d.trinkets!;
-  let cursor = d.cursor;
-  const events: GameEvent[] = [];
-  let heroes = d.heroes;
-  let conditions = d.conditions;
-  if (optionId === "purify-keep") {
-    for (let i = 0; i < 2; i++) {
-      const gained = gainNegativeQuirk(conditions!, heroes, heroId, state.seed, cursor);
-      if (gained.status === "refused") return rejectBattleCommand(state, gained.reason);
-      heroes = gained.heroes;
-      conditions = gained.pool;
-      cursor = gained.cursor;
-      events.push({
-        type: "dungeonUpdated",
-        message: `${heroId}：为保留污染饰品获得负面怪癖 ${gained.quirkId}`,
-      });
-      if (gained.replaceOptions) {
-        const pending = {
-          id: `hamlet-quirk:${d.decision}`,
-          actorId: heroId,
-          prompt: "第四负面怪癖：选择替换正面怪癖（永久死亡规则第 26 页）",
-          options: gained.replaceOptions.map((cardId) => ({
-            id: cardId,
-            label: conditions!.quirks.find((q) => q.id === cardId)!.name,
-          })),
-        };
-        return {
-          state: {
-            ...state,
-            dungeon: { ...d, heroes, conditions, cursor, pending, decision: d.decision + 1 },
-          },
-          events,
-          pendingChoice: pending,
-        };
-      }
-    }
-    pool = {
-      ...pool,
-      held: pool.held.map((h) =>
-        h.heroId === heroId && h.tainted ? { ...h, tainted: undefined } : h,
-      ),
-    };
-    events.push({ type: "dungeonUpdated", message: `${heroId}：净化并保留饰品` });
-  } else if (optionId === "remove-shuffle") {
-    pool = {
-      ...pool,
-      held: pool.held.filter((h) => !(h.heroId === heroId && h.cardId === heldEntry.cardId)),
-    };
-    const shuffled = shuffleCardBack(pool, heldEntry.cardId, state.seed, cursor);
-    pool = shuffled.pool;
-    cursor = shuffled.cursor;
-    events.push({ type: "dungeonUpdated", message: `${heroId}：移除污染饰品并洗回牌堆` });
-  } else {
-    return rejectBattleCommand(state, "无效选项");
+  if (optionId === "defer") {
+    return finishTaintedHeroAndContinue(state, d, heroId, [
+      { type: "dungeonUpdated", message: `${heroId}：暂不处置污染饰品` },
+    ]);
   }
-  if (trinketPoolProblem(pool, heroes))
-    return rejectBattleCommand(state, trinketPoolProblem(pool, heroes)!);
-  const resolvedIds = [...(d.hamletReturn.taintedTrinketResolvedHeroIds ?? []), heroId];
-  const nextDungeon: DungeonState = {
-    ...d,
-    heroes,
-    conditions,
-    cursor,
-    trinkets: pool,
-    pending: null,
-    hamletReturn: {
-      ...d.hamletReturn,
-      taintedTrinketResolvedHeroIds: resolvedIds,
-    },
-  };
-  const nextState = { ...state, dungeon: nextDungeon };
-  const more = beginCoveTaintedTrinketHamletReturn(nextState);
-  if (more?.pendingChoice) return { ...more, events: [...events, ...more.events] };
-  return {
-    state: {
-      ...nextState,
-      dungeon: {
-        ...nextDungeon,
-        hamletReturn: { ...nextDungeon.hamletReturn!, phase: "converting" },
+  const heldEntry = d.trinkets!.held.find((h) => h.heroId === heroId && h.tainted);
+  if (!heldEntry && optionId !== "defer")
+    return rejectBattleCommand(state, "该英雄已无污染饰品");
+  if (optionId === "purify-keep") return applyPurifyKeepQuirks(state, heroId, 0);
+  if (optionId === "remove-shuffle") {
+    let pool = d.trinkets!;
+    const cursor = d.cursor;
+    pool = {
+      ...pool,
+      held: pool.held.filter((h) => !(h.heroId === heroId && h.cardId === heldEntry!.cardId)),
+    };
+    const shuffled = shuffleCardBack(pool, heldEntry!.cardId, state.seed, cursor);
+    pool = shuffled.pool;
+    if (trinketPoolProblem(pool, d.heroes))
+      return rejectBattleCommand(state, trinketPoolProblem(pool, d.heroes)!);
+    return finishTaintedHeroAndContinue(
+      {
+        ...state,
+        dungeon: { ...d, trinkets: pool, cursor: shuffled.cursor },
       },
-    },
-    events: [...events, { type: "dungeonUpdated", message: "污染饰品回村处置完成，继续意志转换" }],
-  };
+      { ...d, trinkets: pool, cursor: shuffled.cursor },
+      heroId,
+      [{ type: "dungeonUpdated", message: `${heroId}：移除污染饰品并洗回牌堆` }],
+    );
+  }
+  return rejectBattleCommand(state, "无效选项");
 }

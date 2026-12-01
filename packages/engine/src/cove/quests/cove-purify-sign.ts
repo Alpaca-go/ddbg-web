@@ -1,6 +1,5 @@
 import { rejectBattleCommand } from "../../shared/battle/battle";
 import type { ApplyResult, GameEvent, GameState } from "../../shared/core/command";
-import { finishTurn } from "../../shared/dungeon/encounter";
 import { covePackSelected } from "../mechanics";
 import { coveQuestActive } from "./cove-quest-active";
 
@@ -22,7 +21,6 @@ function purifyProblem(state: GameState, actorId: string): string | null {
     !b ||
     turn?.type !== "hero" ||
     turn.actorId !== actorId ||
-    turn.actions < 1 ||
     turn.mustMove ||
     !hero ||
     hero.dead ||
@@ -31,7 +29,7 @@ function purifyProblem(state: GameState, actorId: string): string | null {
     b.shuffleContinuation ||
     !b.areas.find((a) => a.id === hero.areaId)?.coveRedStar
   )
-    return context ?? "净化须站在红星区、至少 1 行动且本场尚未净化";
+    return context ?? "净化须站在红星区且本场尚未净化（印刷：不弃行动，只弃 Potion）";
   if (b.coveEldritchPurifiedThisBattle) return "本场战斗已净化一次 Eldritch Sign";
   if (!b.provisions?.some((p) => p.face === "potion"))
     return "净化须弃置 1 枚 Potion（核心规则书第 12 页瓶形语义）";
@@ -47,12 +45,11 @@ export function readCovePurifySignAction(state: GameState) {
   };
 }
 
+/** 印刷：只弃 Potion，每场一次，不花行动。 */
 export function purifyCoveEldritchSign(state: GameState, actorId: string): ApplyResult {
   const problem = purifyProblem(state, actorId);
   if (problem) return rejectBattleCommand(state, problem);
   const b = state.battle!;
-  const turn = b.encounter!.turn;
-  if (turn.type !== "hero") return rejectBattleCommand(state, "当前不是英雄回合");
   const pool = b.provisions ?? [];
   const potionIndex = pool.findIndex((p) => p.face === "potion");
   const provisions = pool.filter((_, i) => i !== potionIndex);
@@ -61,10 +58,10 @@ export function purifyCoveEldritchSign(state: GameState, actorId: string): Apply
     {
       type: "roomInteractionResolved",
       actorId,
-      message: `Purify the Eldritch Signs：弃 1 Potion 净化；累计 ${purified} 次`,
+      message: `Purify the Eldritch Signs：弃 1 Potion 净化；累计 ${purified} 次（无行动消耗）`,
     },
   ];
-  const next: ApplyResult = {
+  return {
     state: {
       ...state,
       dungeon: { ...state.dungeon!, coveEldritchPurifiedCount: purified },
@@ -72,10 +69,8 @@ export function purifyCoveEldritchSign(state: GameState, actorId: string): Apply
         ...b,
         coveEldritchPurifiedThisBattle: true,
         provisions,
-        encounter: { ...b.encounter!, turn: { ...turn, actions: turn.actions - 1 } },
       },
     },
     events,
   };
-  return turn.actions === 1 ? finishTurn(next.state, actorId, next.events) : next;
 }
