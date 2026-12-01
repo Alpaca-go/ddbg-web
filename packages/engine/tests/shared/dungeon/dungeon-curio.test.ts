@@ -105,7 +105,7 @@ function resolveCurioPendingChoice(pending: {
   }
   return "food";
 }
-it("R-064 全池逐卡：Torch 后二十四张可完成；已核实饰品优先装备", () => {
+it("全池逐卡：Torch 后二十四张可完成；已核实饰品优先装备", () => {
   const completed: number[] = [];
   for (let page = 1; page <= 24; page++) {
     const drawn = protectedPage(page);
@@ -648,7 +648,7 @@ it("补给上限在本行掷骰前停点，损坏实例预检；修复后只续�
   }
 });
 
-it("R-069未用Torch的全24张按行序完成，负面状态／怪癖先于后续奖励", () => {
+it("未用 Torch 的全 24 张按行序完成，负面状态／怪癖先于后续奖励", () => {
   for (let page = 1; page <= 24; page++) {
     const drawn = protectedPage(page);
     const initial = {
@@ -1011,7 +1011,7 @@ it("完整牌池包含未核实卡：抽到实际 p1 后保留具体行，即使
   };
   const drawn = choose(ordered, "use:p4").state;
   const stopped = applyCommand(drawn, { type: "resolveDungeonCurio" }).state;
-  expect(stopped.dungeon!.curio!.active!.blockedReason).toContain("Q-60");
+  expect(stopped.dungeon!.curio!.active!.blockedReason).toContain("效果行待复核");
   expect(stopped.dungeon!.curio!.active!.blockedReason).toContain(
     printIcon("draw_negative_quirk", 978),
   );
@@ -1098,7 +1098,7 @@ it("同一已核实卡丢失转录时停住；恢复原资料后原牌续接，�
     },
   };
   const stopped = applyCommand(missing, { type: "resolveDungeonCurio" }).state;
-  expect(stopped.dungeon!.curio!.active!.blockedReason).toContain("Q-60");
+  expect(stopped.dungeon!.curio!.active!.blockedReason).toContain("效果行待复核");
   expect(stopped.dungeon!.gold).toBe(0);
   const repaired = {
     ...stopped,

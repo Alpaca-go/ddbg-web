@@ -1,3 +1,4 @@
+import { curioCardSchema, planCurioEffects } from "../../../../data/src/core/curios/curio";
 import { HEART_OF_DARKNESS } from "../../../../data/src/core/bosses/heart-of-darkness";
 import { GESTATING_HEART } from "../../../../data/src/core/bosses/gestating-heart";
 import {
@@ -125,6 +126,29 @@ function upgradeCoreBossDodge(
   return equal(before, previous) ? after : before;
 }
 
+// 只升级完整匹配旧文案的停点。整张牌池及其他状态仍参加快照比较。
+function upgradeCurioStop(old: unknown, current: unknown): unknown {
+  const before = record(old);
+  const after = record(current);
+  if (!before || !after || !Array.isArray(after.cards)) return old;
+  const active = record(before.active);
+  const replayActive = record(after.active);
+  if (!active || !replayActive || active.cardId !== replayActive.cardId) return old;
+  const card = curioCardSchema.safeParse(
+    after.cards.find((item) => record(item)?.id === active.cardId),
+  );
+  if (!card.success) return old;
+  const plan = planCurioEffects(card.data, false);
+  if (plan.status !== "pending") return old;
+  const label = `${card.data.id} p${card.data.source.page}`;
+  const rows = plan.rows.map((row) => `${row.printed}（${row.reason}）`).join("；");
+  const previous = `${label} 待确认（R-048 / Q-60 停点模板）：${rows}；未结算任何效果，不把未知行判作负面或装饰`;
+  const currentReason = `${label} 效果行待复核：${rows}；整张卡暂缓结算`;
+  return active.blockedReason === previous && replayActive.blockedReason === currentReason
+    ? { ...before, active: { ...active, blockedReason: currentReason } }
+    : old;
+}
+
 export function upgradeLegacyCatalogRules(
   snapshot: unknown,
   replay: unknown,
@@ -235,7 +259,7 @@ export function upgradeLegacyCatalogRules(
     return upgradeCoreBossDodge(upgradeCoreOrdinaryHeader(next, after, equal), after, equal);
   };
 
-  // Only catalogue records are eligible. All remaining snapshot fields still compare verbatim.
+  // 未登记兼容转换的快照字段仍按原值比较。
   const upgradeFields = (
     old: unknown,
     current: unknown,
@@ -267,7 +291,11 @@ export function upgradeLegacyCatalogRules(
   const upgradeGame = (old: unknown, current: unknown): unknown =>
     upgradeFields(old, current, {
       dungeon: (old, current) =>
-        upgradeFields(old, current, { battleCatalog: catalog, resolveCards: upgradeRows }),
+        upgradeFields(old, current, {
+          battleCatalog: catalog,
+          resolveCards: upgradeRows,
+          curio: upgradeCurioStop,
+        }),
       battle: upgradeBattle,
       trinketChoice: (old, current) => upgradeFields(old, current, { original: upgradeGame }),
     });

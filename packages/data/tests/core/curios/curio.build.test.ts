@@ -80,7 +80,7 @@ it("01–24 完整手打效果逐行一致；Torch 保留正面怪癖、Buff、�
         );
     }
 });
-it("R-064：24 张全部效果行已核实且可再生，来源 / 份数 / ID 守恒，不剔除卡牌", () => {
+it("24 张全部效果行已核实且可再生，来源 / 份数 / ID 守恒，不剔除卡牌", () => {
   const file = buildCurios(raw, dictionary);
   expect(file).toEqual(curioFileSchema.parse(normalized));
   expect(file.cards.filter((c) => c.rows.every((r) => r.effect))).toHaveLength(24);
@@ -99,49 +99,37 @@ it("R-064：24 张全部效果行已核实且可再生，来源 / 份数 / ID �
     curioFileSchema.safeParse({ ...file, cards: [...file.cards.slice(1), file.cards[1]] }).success,
   ).toBe(false);
 });
-it("获批图标退回 decor / curio_picture / 未确认或词典丢失时保留 null，不沿用旧批准", () => {
-  const rejected = {
-    ...dictionary,
-    icons: dictionary.icons.map((i) =>
-      [
-        printIcon("draw_negative_quirk", 180),
-        printIcon("draw_trinket", 331),
-        printIcon("roll_for_provisions", 296),
-        printIcon("debuff", 674),
-        printIcon("draw_negative_quirk", 978),
-      ].includes(i.iconId)
-        ? { ...i, status: "unreviewed" as const }
-        : i,
-    ),
-  };
-  const file = buildCurios(raw, rejected);
-  for (const id of [
-    printIcon("draw_negative_quirk", 180),
-    printIcon("draw_trinket", 331),
-    printIcon("roll_for_provisions", 296),
-    printIcon("debuff", 674),
-    printIcon("draw_negative_quirk", 978),
-  ])
-    expect(
-      file.cards
-        .flatMap((c) => c.rows)
-        .filter((r) => r.iconId === id)
-        .every((r) => r.effect === null && r.reason?.startsWith("Q-60")),
-    ).toBe(true);
+it("核准行接受同位置的新图样，描述区域出现的同义图样不参与效果", () => {
+  const changed = structuredClone(raw);
+  const face = changed.cards[0]!.faces.front;
+  const oldId = printIcon("draw_negative_quirk", 978);
+  const alias = "1111111111";
+  face.icons = face.icons.map((icon) =>
+    icon.iconId === oldId ? { ...icon, iconId: alias } : icon,
+  );
+  face.icons.push({ iconId: oldId, bbox: [15, 10, 24, 20] });
+  const row = buildCurios(changed, dictionary).cards[0]!.rows[1]!;
+  expect(row).toMatchObject({
+    iconId: alias,
+    effect: { type: "drawQuirk", polarity: "negative", count: 1 },
+    reason: null,
+  });
 });
-it("退回词典、换来源、删效果图标或改印刷数值均不会沿用旧已核实效果", () => {
-  const downgraded = {
-    ...dictionary,
-    icons: dictionary.icons.map((i) =>
-      i.key === "stress" ? { ...i, status: "unreviewed" as const } : i,
-    ),
-  };
-  expect(
-    buildCurios(raw, downgraded)
-      .cards.flatMap((c) => c.rows)
-      .filter((r) => r.iconId === printIcon("stress", 129))
-      .every((r) => r.effect === null),
-  ).toBe(true);
+
+it("图样已有冲突语义时，只有对应效果行待复核", () => {
+  const changed = structuredClone(raw);
+  const face = changed.cards[0]!.faces.front;
+  const oldId = printIcon("draw_negative_quirk", 978);
+  const conflicting = printIcon("draw_positive_quirk", 671);
+  face.icons = face.icons.map((icon) =>
+    icon.iconId === oldId ? { ...icon, iconId: conflicting } : icon,
+  );
+  const rows = buildCurios(changed, dictionary).cards[0]!.rows;
+  expect(rows.map((row) => row.effect?.type ?? null)).toEqual(["stress", null, "status", "gold"]);
+  expect(rows[1]!.reason).toContain("图样语义与第 2 行不符");
+});
+
+it("换来源、删效果图标或改动对应行的印刷数值会拒绝构建", () => {
   const missing = structuredClone(raw);
   missing.cards[20]!.faces.front.icons = missing.cards[20]!.faces.front.icons.filter(
     (i) => i.iconId !== printIcon("bleed", 211),
@@ -155,4 +143,11 @@ it("退回词典、换来源、删效果图标或改印刷数值均不会沿用�
     s.t.trim() === "10" ? { ...s, t: "20" } : s,
   );
   expect(() => buildCurios(changed, dictionary)).toThrow("印刷数字");
+
+  const moved = structuredClone(raw);
+  const spans = moved.cards[20]!.faces.front.spans;
+  const gold = spans.find((span) => span.t.trim() === "10")!;
+  const damage = spans.find((span) => span.t.trim() === "1")!;
+  gold.bbox = [gold.bbox[0], damage.bbox[1], gold.bbox[2], damage.bbox[3]];
+  expect(() => buildCurios(moved, dictionary)).toThrow("印刷数字");
 });

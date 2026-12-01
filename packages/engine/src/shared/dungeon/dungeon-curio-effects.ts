@@ -57,7 +57,7 @@ function complete(state: GameState, d: DungeonState, events: readonly GameEvent[
       ...events,
       {
         type: "dungeonUpdated",
-        message: `${active.cardId} 已结算${dead ? "；英雄死亡，取消剩余效果及未发奖励（R-069）" : ""}；弃牌一次，${fromRoom ? "房间清理完成" : "续接剩余探索骰"}`,
+        message: `${active.cardId} 已结算${dead ? "；英雄死亡，取消剩余效果及未发奖励" : ""}；弃牌一次，${fromRoom ? "房间清理完成" : "续接剩余探索骰"}`,
       },
     ],
   });
@@ -121,7 +121,7 @@ export function resolveCurioRows(state: GameState): ApplyResult {
   const plan = planCurioEffects(card, active.protected);
   if (plan.status === "pending")
     return block(
-      `${card.id} p${card.source.page} 待确认（R-048 / Q-60 停点模板）：${plan.rows.map((r) => `${r.printed}（${r.reason}）`).join("；")}；未结算任何效果，不把未知行判作负面或装饰`,
+      `${card.id} p${card.source.page} 效果行待复核：${plan.rows.map((r) => `${r.printed}（${r.reason}）`).join("；")}；整张卡暂缓结算`,
     );
   const effects = plan.effects;
   const index = active.effectIndex ?? 0;
@@ -197,7 +197,7 @@ export function resolveCurioRows(state: GameState): ApplyResult {
       d = { ...d, gold, ...(d.lootPool ? { lootPool: { ...d.lootPool, gold } } : {}) };
       events.push({
         type: "dungeonUpdated",
-        message: `${hero.id} Curio：金币 +${effect.amount}（印刷行序，R-069）`,
+        message: `${hero.id} Curio：金币 +${effect.amount}`,
       });
     } else if (effect.type === "stress") {
       const paid = triggerDungeonPassive(d, state.seed, [hero.id], {
