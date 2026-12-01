@@ -1007,7 +1007,7 @@ draw(card):
 | Necromancer | 1 | 按 Boss 等级召唤 Bone Rabble / Bone Soldier / Bone Spearman；Necromancer 死亡后移除其他怪物。III 级 Reanimation：每场首个死亡的非 Large 怪物清伤口与条件后同卡重生（无空间则忽略）（R-135）。Necro II Army-of-Dead 的 Bone Captain 以 Boss-first 加入该场（R-204） | R38、R-135、R-204 |
 | Prophet | 3 | 每轮第 1 次行动：不用技能，改为掷 4 颗 d10，按点数把 4 张木长椅（Wooden Pew）放到对应区域；第 3 次行动：必定用 Rubble of Ruin 攻击每个有长椅的区域（每张长椅分别掷骰）；长椅不占空间、不能被选为目标 | R38–R39 |
 | Collector | 1 | 房间指定区域放 3 个宝箱；轮到他时如果场上没有 Collected，改为召唤 Collected Man-at-Arms（防御）/ Highwayman（远程）/ Vestal（支援），并为成功召唤的每个 Collected 洗入一张先攻卡。落区及同距随机见 R-278。III 级 Snatch! 偷走饰品后放入原等级弃牌堆（R-137） | R39、R-137 |
-| Fanatic | 4（Fanatic 3 + Pyre 1）| Pyre 放在远程姿态；Fanatic 每回合如果 Pyre 还在、而且 Pyre 所在区域有空间，就移向最近的英雄，够得到就把他丢进 Pyre（英雄棋子移到 Pyre 区域）。Pyre Burn the Heretic 对最近同区英雄自动命中（R-136）。I 级 Black Sheep：村庄揭示事件前最低 d10（含并列）英雄获减益 4t（R-226） | R39、R-136、R-226 |
+| Fanatic | 4（Fanatic 3 + Pyre 1）| Pyre 放在远程姿态，免疫眩晕、腐蚀、流血、减益及位移（R-279）。Fanatic 行动时，如 Pyre 在场且其区域有空间，按自身 Speed 移向最近的英雄，抵达后在同一行动把该英雄移入 Pyre 区域（R-280）。Pyre Burn the Heretic 对最近同区英雄自动命中（R-136）。I 级 Black Sheep：村庄揭示事件前最低 d10（含并列）英雄获减益 4t（R-226） | R39、R-136、R-226 |
 | Templars（Impaler + Warlord）| 4（各 2）| Impaler 在进攻姿态、Warlord 在远程姿态；Body Slam 命中 → Pit Toss：掷 d10，把英雄放进对应的尖刺坑（落点与尖刺触发见 R-193） | R39、R-193 |
 | Mammoth Cyst | 2 | 场上没有 White Cell Stalk 时，改为召唤它（洗入 2 张先攻卡）；Teleportation：掷 d10 传送英雄（落点与满区截断见 R-195） | R39、R-195 |
 | Shuffling Horror | 2 | 怪物姿态轨没满时用 Echoing Disassembly，召唤不在场的 Cultist Priest 和 / 或 Malignant Growth；Undulations = 把英雄姿态代币洗混后随机重排 | R40 |

@@ -1,8 +1,43 @@
+import type { RawCard } from "../../../shared/card-normalization";
+import type { IconLookup } from "../../../shared/icons";
 import type { NormalizedMonsterLargeCard } from "../../../shared/schema";
-import { BURN_THE_HERETIC, isPyreCard, PYRE_DODGE } from "./pyre";
+import {
+  BURN_THE_HERETIC,
+  isPyreCard,
+  PYRE_DODGE,
+  PYRE_IMMUNITIES,
+  PYRE_SHUFFLE_IMMUNE,
+} from "./pyre";
 
-export function verifyPyrePrint(card: NormalizedMonsterLargeCard): NormalizedMonsterLargeCard {
+export function verifyPyrePrint(
+  card: NormalizedMonsterLargeCard,
+  raw: RawCard,
+  lookup: IconLookup,
+): NormalizedMonsterLargeCard {
   if (!isPyreCard(card.id)) return card;
+  const front = raw.faces.front;
+  const heading = front.lines.findIndex(({ text }) => /Resistances\s+Immunities/.test(text));
+  const rows = front.lines.slice(heading + 1, heading + 3);
+  const printed = rows.map(({ text }) =>
+    Array.from(text.matchAll(/\{icon:([a-f0-9]{10})\}/g), ([, id]) => lookup.resolve(id!)),
+  );
+  const expected = [...PYRE_IMMUNITIES, "shuffle"];
+  const icons = printed.flat();
+  if (
+    raw.id !== card.id ||
+    front.page !== card.pages[0] ||
+    heading < 0 ||
+    printed[0]?.length !== 3 ||
+    printed[1]?.length !== 2 ||
+    icons.some(
+      (icon, index) =>
+        !front.icons.some((entry) => entry.iconId === icon.iconId && !entry.decor) ||
+        (!["confirmed", "confirmed_rulebook"].includes(icon.naming)
+          ? icon.naming !== "unverified"
+          : icon.key !== expected[index] && icon.key !== `${expected[index]}_resist`),
+    )
+  )
+    throw new Error(`${card.id} Pyre 免疫栏卡面漂移`);
   const rule = BURN_THE_HERETIC;
   const skill = card.skills[0];
   const signature = skill?.effect_lines.map((line) =>
@@ -39,5 +74,15 @@ export function verifyPyrePrint(card: NormalizedMonsterLargeCard): NormalizedMon
     signature[0] !== `{damage}${rule.damage}`
   )
     throw new Error(card.id + " Pyre 射程、伤害或 Dodge 卡面漂移");
-  return { ...card, dodge: PYRE_DODGE };
+  return {
+    ...card,
+    dodge: PYRE_DODGE,
+    rules: {
+      ...card.rules,
+      resistances: [],
+      immunities: [...PYRE_IMMUNITIES],
+      shuffleResist: false,
+      shuffleImmune: PYRE_SHUFFLE_IMMUNE,
+    },
+  };
 }

@@ -180,7 +180,11 @@ export function buildMonsterLarge(
     const printed = requireRaw(rawCards, card.id);
     const normalized = buildMonsterCard(card, printed, lookup);
     return sourceRoot === "extract/corebox"
-      ? attachCoreMonsterAttacks(attachCoreOrdinaryMonsterHeader(normalized, printed), printed)
+      ? verifyPyrePrint(
+          attachCoreMonsterAttacks(attachCoreOrdinaryMonsterHeader(normalized, printed), printed),
+          printed,
+          lookup,
+        )
       : normalized;
   });
   return normalizedMonsterLargeFileSchema.parse({
@@ -197,10 +201,7 @@ export function buildMonsterLarge(
       (sourceRoot === "extract/corebox"
         ? attachVerifiedMonsterEffects(
             attachVerifiedHeartOfDarknessSkillRanges(
-              attachVerifiedMonsterProtection(
-                attachVerifiedLargeMonsterFields(cards.map(verifyPyrePrint)),
-                true,
-              ),
+              attachVerifiedMonsterProtection(attachVerifiedLargeMonsterFields(cards), true),
             ),
             true,
           )

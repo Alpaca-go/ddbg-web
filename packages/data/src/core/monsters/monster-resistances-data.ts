@@ -45,27 +45,6 @@ export const MONSTER_RESISTANCES: readonly MonsterResistanceEntry[] = [
     shuffleImmune: false,
   },
   {
-    id: "monster_large:p011",
-    resistances: [],
-    immunities: ["stun", "blight", "bleed"],
-    shuffleResist: false,
-    shuffleImmune: false,
-  },
-  {
-    id: "monster_large:p012",
-    resistances: [],
-    immunities: ["stun", "blight", "bleed"],
-    shuffleResist: false,
-    shuffleImmune: false,
-  },
-  {
-    id: "monster_large:p013",
-    resistances: [],
-    immunities: ["stun", "blight", "bleed"],
-    shuffleResist: false,
-    shuffleImmune: false,
-  },
-  {
     id: "monster_large:p014",
     resistances: ["blight"],
     immunities: [],

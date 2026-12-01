@@ -1,3 +1,4 @@
+import { isPyreCard } from "../../../../data/src/core/bosses/fanatic/pyre";
 import { createRng } from "../core/rng";
 import { completeMonsterSupport } from "./battle-monster-support";
 import { rejectBattleCommand } from "./battle";
@@ -81,6 +82,10 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
     const targetMonster = next.monsters?.find((card) => card.id === entity?.monsterCardId);
     if (entity?.side === "hero" && stat && stat.level !== 1 && !defence)
       return rejectBattleCommand(state, "英雄位移防御不符合限定审批（R-081）");
+    const pyreImmune =
+      targetMonster !== undefined &&
+      isPyreCard(targetMonster.id) &&
+      monsterShuffleImmune(targetMonster);
     // R20自身效果无视免疫；目标Shuffle在当前A4被免疫，不触发位移被动。
     if (
       entity &&
@@ -88,6 +93,7 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
         (state.chainCrowding && entity.side === "monster")) &&
       (ancestorGlory(next.areas, entity) ||
         defence?.shuffleImmune ||
+        pyreImmune ||
         (state.chainCrowding && targetMonster !== undefined && monsterShuffleImmune(targetMonster)))
     ) {
       next = { ...next, shuffleIntents: next.shuffleIntents.slice(1) };
@@ -95,7 +101,7 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
       events.push({
         type: "passiveTriggered",
         entityId: entity.id,
-        trigger: defence?.shuffleImmune ? "shuffleImmunity" : "ancestorGlory",
+        trigger: defence?.shuffleImmune || pyreImmune ? "shuffleImmunity" : "ancestorGlory",
         message: `${entity.id}：免疫目标Shuffle（R21、R-065/067、R-081）；自身效果仍按R20`,
       });
       continue;

@@ -101,6 +101,7 @@ export function prepareMonsterAction(
   state: GameState,
   command: PrepareMonsterActionCommand,
   historicalCollectorPlacement = false,
+  historicalFanaticRules = false,
 ): ApplyResult {
   const battle = state.battle;
   if (!battle) return rejectBattleCommand(state, "尚未创建战斗沙盒");
@@ -139,7 +140,7 @@ export function prepareMonsterAction(
     return applyProphetRubbleOfRuin(state, actor.id);
   }
   if (fanaticSentenceRenderedShouldReplaceSkill(state, actor.id)) {
-    return applyFanaticSentenceRendered(state, actor.id);
+    return applyFanaticSentenceRendered(state, actor.id, historicalFanaticRules);
   }
   if (heartOfDarknessImpendingDoomShouldReplaceSkill(state, actor.id)) {
     return applyHeartOfDarknessImpendingDoomFromEncounter(state, actor.id);

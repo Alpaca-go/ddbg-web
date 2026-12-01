@@ -1,3 +1,4 @@
+import { withFanaticRules } from "../../core/bosses/fanatic/fanatic-rules-compat";
 import { restoreLegacyWealdTargets } from "../../weald/monsters/weald-target-compat";
 import { withCoreMonsterHeaderRules } from "../../core/monsters/core-monster-header-compat";
 import { upgradeLegacyCatalogRules } from "./legacy-catalog-rules";
@@ -92,6 +93,10 @@ function replay(
   const collectorPlacement = start.collectorPlacementRules;
   const legacyCollectorCount =
     typeof collectorPlacement === "object" ? collectorPlacement.legacyCommandCount : 0;
+  const fanaticRules = start.fanaticRules;
+  const legacyFanaticCount =
+    typeof fanaticRules === "object" ? fanaticRules.legacyCommandCount : null;
+  if (legacyFanaticCount !== null) game = withFanaticRules(game, true);
   let events: readonly GameEvent[] = [];
   for (const [index, command] of commands.entries()) {
     const oldPlan = game.dungeon?.faceTheThreatEmbarkPlan;
@@ -104,6 +109,7 @@ function replay(
       legacyWealdTargets,
       historicalCoreMonsterHeaders,
       index < legacyCollectorCount,
+      index < (legacyFanaticCount ?? 0),
     );
     const refused = result.events.find((e) => e.type === "commandRefused");
     if (refused) throw new Error(`存档第${index + 1}条命令无法回放：${refused.message}`);
@@ -260,6 +266,7 @@ export function createQuestSave(
       ...start,
       coreMonsterHeaderRules: start.coreMonsterHeaderRules ?? "printed-v1",
       collectorPlacementRules: start.collectorPlacementRules ?? "nearest-area",
+      fanaticRules: start.fanaticRules ?? "printed-immunity-and-speed",
       ...(game.dungeon?.initialQuestDrawMode
         ? { initialQuestDrawMode: game.dungeon.initialQuestDrawMode }
         : {}),
@@ -281,6 +288,9 @@ export function createQuestSave(
     collectorPlacement.legacyCommandCount > save.commands.length
   )
     throw new Error("旧 Collect All 口径的命令范围超出日志");
+  const fanaticRules = save.start.fanaticRules;
+  if (typeof fanaticRules === "object" && fanaticRules.legacyCommandCount > save.commands.length)
+    throw new Error("旧 Fanatic 口径的命令范围超出日志");
   const legacyWealdCount = save.start.legacyWealdTargetCommandCount;
   if (
     legacyWealdCount !== undefined &&
@@ -341,6 +351,9 @@ export function loadQuestSave(
     collectorPlacement.legacyCommandCount > commands.length
   )
     throw new Error("旧 Collect All 口径的命令范围超出日志");
+  const fanaticRules = save.start.fanaticRules ?? { legacyCommandCount: commands.length };
+  if (typeof fanaticRules === "object" && fanaticRules.legacyCommandCount > commands.length)
+    throw new Error("旧 Fanatic 口径的命令范围超出日志");
   if (typeof coreHeaders === "object" && coreHeaders.legacyCommandCount > commands.length)
     throw new Error("旧怪物属性口径的命令范围超出日志");
   const legacySave = save.rulesVersion === "core-quest-2026-10-14";
@@ -360,6 +373,7 @@ export function loadQuestSave(
     ...save.start,
     coreMonsterHeaderRules: coreHeaders,
     collectorPlacementRules: collectorPlacement,
+    fanaticRules,
     ...(legacySave && commands.length ? { legacyCardReviewCommandCount: commands.length } : {}),
     ...(weald && save.rulesVersion !== "core-quest-r275"
       ? { legacyWealdTargetCommandCount: commands.length }

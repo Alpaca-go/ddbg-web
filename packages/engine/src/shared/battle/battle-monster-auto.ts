@@ -18,6 +18,7 @@ export function autoMonsterTurn(
   state: GameState,
   command: AutoMonsterTurnCommand,
   historicalCollectorPlacement = false,
+  historicalFanaticRules = false,
 ): ApplyResult {
   const battle = state.battle;
   const turn = battle?.encounter?.turn;
@@ -35,6 +36,7 @@ export function autoMonsterTurn(
         actorId: command.actorId,
       },
       historicalCollectorPlacement,
+      historicalFanaticRules,
     );
     if (prepared.events.some((event) => event.type === "commandRefused")) return prepared;
     events.push(...prepared.events);

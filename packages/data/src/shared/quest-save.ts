@@ -325,6 +325,12 @@ export const questStartSchema = z.strictObject({
       z.strictObject({ legacyCommandCount: z.int().min(0).max(10000) }),
     ])
     .optional(),
+  fanaticRules: z
+    .union([
+      z.literal("printed-immunity-and-speed"),
+      z.strictObject({ legacyCommandCount: z.int().min(0).max(10000) }),
+    ])
+    .optional(),
   legacyWealdTargetCommandCount: z.int().min(0).max(10000).optional(),
   legacyCardReviewCommandCount: z.int().min(1).max(10000).optional(),
   seed: z.int().min(0).max(0xffffffff),

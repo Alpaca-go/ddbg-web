@@ -525,6 +525,41 @@ describe("Fanatic I · 先攻 4 洗入与 Pit Toss 钩子", () => {
     expect(hook).toMatchObject({ status: "ok", effect: "tossReachHeroIntoPyreArea" });
   });
 
+  it("按 Speed 抵达英雄所在区并在同一行动投掷，旧口径仍只走一步", () => {
+    const started = applyFanaticIPyreBattleStart(fanaticBattle()).state;
+    const battle = started.battle!;
+    const state: GameState = {
+      ...started,
+      battle: {
+        ...battle,
+        entities: battle.entities.map((e) => ({
+          ...e,
+          areaId: e.side === "hero" ? "c" : e.id === "fanatic" ? "a" : "d",
+        })),
+        areas: [
+          { id: "a", elevation: "normal", adjacent: ["b"], capacity: 10 },
+          { id: "b", elevation: "normal", adjacent: ["a", "c"], capacity: 10 },
+          { id: "c", elevation: "normal", adjacent: ["b", "d"], capacity: 10 },
+          { id: "d", elevation: "normal", adjacent: ["c"], capacity: 10 },
+        ],
+        encounter: {
+          round: 1,
+          deck: ["hero"],
+          actedIds: [],
+          turn: { type: "monster", actorId: "fanatic" },
+        },
+      },
+    };
+    const modern = applyCommand(state, { type: "prepareMonsterAction", actorId: "fanatic" });
+    expect(modern.state.battle!.entities.find((e) => e.id === "fanatic")?.areaId).toBe("c");
+    expect(modern.state.battle!.entities.find((e) => e.id === "h0")?.areaId).toBe("d");
+    expect(modern.state.battle!.fanaticActionsThisRound).toBe(1);
+    expect(modern.state.battle!.rngCursor).toBe(battle.rngCursor);
+    const old = applyFanaticSentenceRendered(state, "fanatic", true);
+    expect(old.state.battle!.entities.find((e) => e.id === "fanatic")?.areaId).toBe("b");
+    expect(old.state.battle!.entities.find((e) => e.id === "h0")?.areaId).toBe("c");
+  });
+
   it("Sentence Rendered 第 1 次行动后 Fanatic 未进入 actedIds", () => {
     let state = fanaticBattle();
     state = applyFanaticIPyreBattleStart(state).state;

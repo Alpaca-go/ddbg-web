@@ -20702,10 +20702,11 @@
     "immunities": [
      "stun",
      "blight",
-     "bleed"
+     "bleed",
+     "debuff"
     ],
     "shuffleResist": false,
-    "shuffleImmune": false
+    "shuffleImmune": true
    },
    "dodge": 0,
    "speed": 0,
@@ -21475,10 +21476,11 @@
     "immunities": [
      "stun",
      "blight",
-     "bleed"
+     "bleed",
+     "debuff"
     ],
     "shuffleResist": false,
-    "shuffleImmune": false
+    "shuffleImmune": true
    },
    "dodge": 0,
    "speed": 0,
@@ -22248,10 +22250,11 @@
     "immunities": [
      "stun",
      "blight",
-     "bleed"
+     "bleed",
+     "debuff"
     ],
     "shuffleResist": false,
-    "shuffleImmune": false
+    "shuffleImmune": true
    },
    "dodge": 0,
    "speed": 0,

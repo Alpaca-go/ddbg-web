@@ -371,6 +371,31 @@ function nextAreaTowardHero(
   return tied[0]?.id ?? null;
 }
 
+function sentenceMoveDestination(
+  battle: BattleState,
+  actor: BattleEntity,
+  hero: BattleEntity,
+  speed: number,
+): string {
+  const remaining = distance(battle.areas, actor.areaId, hero.areaId)!;
+  const candidates = battle.areas.flatMap((area) => {
+    if (area.id === actor.areaId) return [];
+    const steps = distance(battle.areas, actor.areaId, area.id);
+    const distanceToHero = distance(battle.areas, area.id, hero.areaId);
+    if (
+      steps === null ||
+      steps > speed ||
+      distanceToHero === null ||
+      distanceToHero >= remaining ||
+      areaOccupancy(battle, area.id) + actor.stanceSlots! > area.capacity!
+    )
+      return [];
+    return [{ id: area.id, distanceToHero }];
+  });
+  candidates.sort((a, b) => a.distanceToHero - b.distanceToHero || a.id.localeCompare(b.id));
+  return candidates[0]?.id ?? actor.areaId;
+}
+
 /**
  * Fanatic Pit Toss（hold 文档用语）：boss_ability Sentence Rendered 同区分支——
  * 将目标英雄棋子移到 Pyre 所在区域（非 Templar Impaler d10 尖刺坑）。
@@ -400,7 +425,7 @@ export function applyFanaticPitTossHeroIntoPyreArea(
       ],
     };
   }
-  if (!pyreAreaHasSpaceForHero(battle, pyre)) {
+  if (hero.areaId !== pyre.areaId && !pyreAreaHasSpaceForHero(battle, pyre)) {
     return {
       state,
       events: [{ type: "commandRefused", message: "Fanatic Pit Toss：Pyre 区域无空间（R-048）" }],
@@ -417,14 +442,55 @@ export function applyFanaticPitTossHeroIntoPyreArea(
   ]);
 }
 
-/** Sentence Rendered：同区丢入 Pyre 区域，否则向最近英雄移动一步并结束本怪物回合。 */
-export function applyFanaticSentenceRendered(state: GameState, actorId: string): ApplyResult {
+/** 按自身 Speed 接近最近英雄，抵达同区时接续投掷。 */
+export function applyFanaticSentenceRendered(
+  state: GameState,
+  actorId: string,
+  historical = false,
+): ApplyResult {
   const battle = state.battle!;
   const actor = battle.entities.find((entity) => entity.id === actorId)!;
   const hero = closestLivingHero(battle, actor.areaId)!;
 
   if (actor.areaId === hero.areaId) {
     return applyFanaticPitTossHeroIntoPyreArea(state, actorId, hero.id);
+  }
+
+  if (!historical) {
+    const card = battle.monsters?.find((entry) => entry.id === actor.monsterCardId);
+    const speed = card?.speed;
+    if (
+      !card ||
+      card.verification.unverified ||
+      !Number.isSafeInteger(speed) ||
+      speed! < 0 ||
+      battle.areas.some((area) => !Number.isSafeInteger(area.capacity) || area.capacity! < 0) ||
+      livingMonsters(battle).some((entity) => entity.stanceSlots !== 1 && entity.stanceSlots !== 2)
+    )
+      return {
+        state,
+        events: [
+          { type: "commandRefused", message: "Sentence Rendered 缺少已核实的 Speed、容量或占格" },
+        ],
+      };
+
+    const destination = sentenceMoveDestination(battle, actor, hero, speed!);
+    const entities = battle.entities.map((e) =>
+      e.id === actor.id ? { ...e, areaId: destination } : e,
+    );
+    const next = { ...state, battle: { ...battle, entities, monsterAction: null } };
+    const moveEvent = {
+      type: "dungeonUpdated" as const,
+      message:
+        destination === actor.areaId
+          ? `Sentence Rendered：${actorId} 无可用落点，留在 ${actor.areaId}`
+          : `Sentence Rendered：${actorId} ${actor.areaId}→${destination} 靠近 ${hero.id}`,
+    };
+    if (destination !== hero.areaId) return finishTurn(next, actorId, [moveEvent]);
+    const tossed = applyFanaticPitTossHeroIntoPyreArea(next, actorId, hero.id);
+    return tossed.events.some((event) => event.type === "commandRefused")
+      ? { ...tossed, state }
+      : { ...tossed, events: [moveEvent, ...tossed.events] };
   }
 
   const nextArea = nextAreaTowardHero(battle, actor.areaId, hero.areaId);

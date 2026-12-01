@@ -7,6 +7,8 @@ export const PYRE_CARD_IDS = [
 
 export const PYRE_ACTIONS_PER_ROUND = 1;
 export const PYRE_DODGE = 0;
+export const PYRE_IMMUNITIES = ["stun", "blight", "bleed", "debuff"] as const;
+export const PYRE_SHUFFLE_IMMUNE = true;
 export const PYRE_START_STANCE = "ranged";
 export const PYRE_STANCE_SLOTS = 2;
 
