@@ -11,7 +11,7 @@ import { readFinalFormSequence } from "../final/final-form-sequence";
 
 const STANCES: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
 
-function ancestor1Fighting(state: GameState): boolean {
+export function ancestor1Fighting(state: GameState): boolean {
   const sequence = readFinalFormSequence(state);
   return sequence?.current?.id === "ancestor1" && sequence.progress.status === "fighting";
 }
@@ -30,6 +30,10 @@ function occupiedMonsterStanceIndexes(battle: BattleState): Set<number> {
     for (let slot = start; slot < start + width; slot += 1) occupied.add(slot);
   }
   return occupied;
+}
+
+export function ancestor1StanceTrackFull(battle: BattleState): boolean {
+  return occupiedMonsterStanceIndexes(battle).size >= STANCES.length;
 }
 
 /** 最终战 Ancestor 1 怪物回合：由本模块接管选招，不落回通用 `playMonsterSkill`。 */
@@ -79,7 +83,7 @@ export function applyAncestor1SkillFromStanceSelection(
   if (!ancestor1Fighting(state))
     return rejectBattleCommand(state, "Ancestor 1 选招 AI 仅适用于最终战 ancestor1 形态");
 
-  if (occupiedMonsterStanceIndexes(battle).size >= STANCES.length) {
+  if (ancestor1StanceTrackFull(battle)) {
     const healed = applyAncestor1TimeHealsAll(state, actorId);
     if (healed.events.some((event) => event.type === "commandRefused")) return healed;
     return {

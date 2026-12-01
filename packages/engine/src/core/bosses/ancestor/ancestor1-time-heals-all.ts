@@ -1,4 +1,4 @@
-import { ANCESTOR_FIRST_FORM } from "../../../../../data/src/core/bosses/ancestor";
+import { ANCESTOR_FIRST_FORM, ANCESTOR_FIRST_FORM_SKILLS } from "../../../../../data/src/core/bosses/ancestor";
 import {
   distance,
   rejectBattleCommand,
@@ -12,9 +12,8 @@ import { selectMonsterTarget, type MonsterTargetHero } from "../../../shared/cor
 import { readFinalFormSequence } from "../final/final-form-sequence";
 
 export const ANCESTOR_1_MONSTER_CARD_ID = ANCESTOR_FIRST_FORM.cardId;
-/** `monster_medium:p105` slot 3 · Time Heals All（R-048：效果线 heal 10）。 */
-export const TIME_HEALS_ALL_SKILL_SLOT = 3;
-export const TIME_HEALS_ALL_HEAL_AMOUNT = 10;
+export const TIME_HEALS_ALL_SKILL_SLOT = ANCESTOR_FIRST_FORM_SKILLS.timeHealsAll.slot;
+export const TIME_HEALS_ALL_HEAL_AMOUNT = ANCESTOR_FIRST_FORM_SKILLS.timeHealsAll.heal;
 
 const STANCE_ORDER: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
 

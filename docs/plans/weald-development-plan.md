@@ -9,6 +9,12 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 
 ## 当前进度与下一步
 
+- **2026-12-01 Ancestor 第一形态复制术补裁修改完成，待验收。** Q-201 已结案。两招使用印刷攻击参数，Imperfect Reproduction 只对命中目标施加压力，Perfect Replication 每次降光，两招都在命中与落空后尝试召唤一次。自动选招与显式命令共用攻击及收尾，旧命令保留原时序。本批主动实施约 12 分钟。20 份发布数据已重建比对，差异为中型怪物 FRONT p105 的两项攻击规则及 Imperfect Reproduction 目标压力投影。集中验收覆盖命中／落空、目标死亡与先攻、伤害待选的续接、旧档严格恢复与续玩重存。下一批接 Time Heals All 与 Ancestor 第二形态。 [R-283](../rulings.md#r-283ancestor-复制术的命中与每次使用效果)
+
+- **2026-12-01 Ancestor 附属 Reflection 技能修改完成，待验收。** 对照核心中型怪物 FRONT p105、p106、p109 和 ADD_014 FRONT p001、p003。Perfect／Imperfect Reflection 四招共用四份核准语义与参数，原版两张及两张补印记录生成八个结构化攻击。旧效果表移除八条重复登记，保留 Reunion 原有的跨行印刷签名、条件伤害、流血和压力投影。第一形态三招现行的降光、压力、治疗和召唤对象归入同一模块，沿用专用结算入口。 [R-187](../rulings.md#r-187)
+
+- **验证与下一步。** 本批主动实施约 9 分钟。重建并比对 20 份核心盒发布文件。只有中型怪物目录新增八项 `rules.coreAttack`，原有签名和效果投影一致。集中验收核对 Reunion 对标记目标的额外伤害、两版 Reflection 攻击与原有 Guard、旧目录严格恢复与续玩重存。常规测试、typecheck、lint、生产 build 和回放留到集中验收。复制术的后续补裁见 R-283。下一批接 Time Heals All 和 Ancestor 第二形态／Absolute Nothingness。 [Q-201](../rulings.md#q-201ancestor-第一形态复制术的攻击与召唤时序)
+
 - **2026-12-01 中途 Boss 召唤、清场与 Ancestor 首批修改完成，待验收。** 对照正式核心规则书第 39–40 页和 Boss Abilities FRONT p030、p031、p033、p034。White Cell Stalk 召唤成功时立即将两张先攻随机插入当前牌堆，在场时后续轮保有两次行动。Echoing 按 Cultist Priest、Malignant Growth 的顺序独立入场，每只成功后立即插入一张先攻。两处共享满区连锁挤占，失败不占姿态、不移动棋子、不消费入场骰或洗入先攻。Shuffling Horror 死亡经统一伤亡入口移出其余怪物。Ancestor 第一形态与 Reflection 的卡引用、开局四张先攻和 Imperfect Reflection 死亡造成的 10 伤口归入同一核准模块。 [R-034](../rulings.md#r-034) · [R-271](../rulings.md#r-271召唤入场空间不足时的连锁挤占q-189)
 
 - **验证与下一步。** 本批主动实施约 15 分钟。20 份核心盒发布数据在临时目录重建后逐字节一致，`git diff --check` 通过。集中验收核对连锁成功／失败与随机游标、White Cell Stalk 当轮及后续轮先攻、Echoing 两只的顺序与部分成功、Boss 从直接伤害或持续效果死亡时的清场、旧命令日志严格恢复与续玩重存。常规测试、typecheck、lint、生产 build 和回放留到集中验收。无新增待裁定项。Mammoth 的召唤继续使用现有专用命令。下一批接 Ancestor 第一形态三招、Reflection 技能和专用结算，然后迁第二形态与 Absolute Nothingness。
@@ -382,7 +388,7 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 | 3    | 最暗地牢普通怪物             | 9 张、21 招已迁移，修改完成，待验收                      | 实施约 10 分钟     |
 | 4    | 普通怪物属性及选招           | 33 张卡的已核准字段修改完成，待验收                      | 实施约 17 分钟     |
 | 5    | 遗迹 Boss 与附属单位         | 四组已核准内容及 Fanatic／Pyre 补裁修改完成，待验收 | 实施约 41 分钟 |
-| 6    | 最暗地牢 Boss 与附属单位     | 三组中途 Boss 的战斗数据、两组召唤与清场补丁、Ancestor 第一形态开局数据已改，待验收。续迁最终战技能 | 已实施约 39 分钟，整步预计 4–8 小时 |
+| 6    | 最暗地牢 Boss 与附属单位     | 三组中途 Boss、Ancestor 第一形态开局和 Reflection 技能已改，待验收。续迁最终战技能 | 已实施约 48 分钟，整步预计 4–8 小时 |
 | 7    | 其余核心内容                 | 奇物、村庄、任务、房间、板块、饰品及英雄交叉检查         | 5–11 小时          |
 | 8    | 集中验收                     | 临时目录重建对比、定向战斗及旧档回放、质量闸门与关键冒烟 | 1–3 小时           |
 

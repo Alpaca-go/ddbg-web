@@ -1043,7 +1043,7 @@ draw(card):
 3. 全程在同一个房间板块（Ancestor Room）上进行。
 4. 一个形态被击败 → 战斗暂停 → 重洗先攻 → 新形态按标准生成规则登场，新的一轮开始；**形态之间不能休息、不能恢复 Life 或压力、不能自由重排姿态**（R36、R-035）；战斗进行中，技能治疗、补给、Gestating Heart 的治疗照常有效（R-035，暂定）。
 5. 各形态的要点（R40–R41；部署与先攻数见 R-217／R-218）：
-   - **I Ancestor 1st Form**：主体放进攻；开场部署 2 只 Perfect Reflection、1 只 Imperfect Reflection，在防御／远程／支援三个空姿态随机落位（两只 Perfect 等价，用一次种子 RNG 等概率确定 Imperfect 姿态）；开场合计 4 张怪物先攻；姿态位全满时用 Time Heals All，否则一直行动直到填满；Reflections 始终有 Guard；Imperfect Reflection 被消灭时 Ancestor 受到 10 个伤口；Reflections 被消灭时**不移除**先攻卡（始终保持 4 张怪物卡；已行动的 Reflection 不再行动，余下怪物先攻由 Ancestor 承担）。
+   - **I Ancestor 1st Form**：主体放进攻；开场部署 2 只 Perfect Reflection、1 只 Imperfect Reflection，在防御／远程／支援三个空姿态随机落位（两只 Perfect 等价，用一次种子 RNG 等概率确定 Imperfect 姿态）；开场合计 4 张怪物先攻；姿态位全满时用 Time Heals All，否则一直行动直到填满；两招复制术按卡面攻击，Imperfect Reproduction 命中才施加 +2 压力，降光与各自的召唤每次使用都结算一次（R-283）；Reflections 始终有 Guard；Imperfect Reflection 被消灭时 Ancestor 受到 10 个伤口；Reflections 被消灭时**不移除**先攻卡（始终保持 4 张怪物卡；已行动的 Reflection 不再行动，余下怪物先攻由 Ancestor 承担）。
    - **II Ancestor 2nd Form**：Absolute Nothingness 棋子放在怪物防御 / 远程 / 支援区域各 1 个（不能被选为目标，但占空间）；2 张先攻卡；Ancestor 每次行动后掷 d10 传送：1–3 怪物防御区，4–6 远程区，7–9 支援区，10 不传送。
    - **III Gestating Heart**（不叫 Ancestor）：1 张先攻卡；用 Dispersion（R41 原文拼作「Sispersion」）时，随机召唤 1 只最暗地牢怪物到下一个可用姿态位，并洗入 1 张先攻卡；英雄攻击并造成伤口时，该英雄承受「2 [图标] 3t」并被治疗 2。
    - **IV Heart of Darkness**（不叫 Ancestor；不能跳过）：2 张先攻卡；战斗开始时和每次行动后使用 Impending Doom：掷 d10 放在卡旁边，决定它**下一回合**用哪个技能（英雄可以提前知道；d10→技能映射见 R-139）；**击败第 4 形态 = 战役胜利**（R-188）。

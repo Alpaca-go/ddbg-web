@@ -174,8 +174,8 @@ import {
 import { applyMammothCystSummonWhiteCell } from "../../core/bosses/mammoth-cyst/darkest-mammoth-cyst-combat-runtime";
 import { applyGestatingHeartSummon } from "../../core/bosses/final/gestating-heart-summon";
 import { applyAncestor1TimeHealsAll } from "../../core/bosses/ancestor/ancestor1-time-heals-all";
-import { applyAncestor1PerfectReplication } from "../../core/bosses/ancestor/ancestor1-perfect-replication";
-import { applyAncestor1ImperfectReproduction } from "../../core/bosses/ancestor/ancestor1-imperfect-reproduction";
+import { applyAncestor1PerfectReplication, PERFECT_REPLICATION_SKILL_SLOT } from "../../core/bosses/ancestor/ancestor1-perfect-replication";
+import { applyAncestor1ImperfectReproduction, IMPERFECT_REPRODUCTION_SKILL_SLOT } from "../../core/bosses/ancestor/ancestor1-imperfect-reproduction";
 import { applyHeartOfDarknessImpendingDoomRoll } from "../../core/bosses/final/heart-of-darkness-impending-doom";
 import { applyAncestor2SwiftTeleportation } from "../../core/bosses/ancestor/ancestor2-swift-teleportation";
 import { applyAncestor2DeployAbsoluteNothingness } from "../../core/bosses/ancestor/ancestor2-absolute-nothingness";
@@ -259,6 +259,7 @@ import type {
 export type GameState = {
   /** Transient replay context, removed before returning a command result. */
   readonly legacyDarkestMidBossResolution?: true;
+  readonly legacyAncestorReplication?: true;
   readonly chainCrowding?: true;
   readonly inventoryOverflow?: true;
   readonly inventoryOverflowHold?: import("./inventory-overflow").InventoryOverflowHold;
@@ -1028,9 +1029,19 @@ function dispatchCommand(
   if (command.type === "applyAncestor1TimeHealsAll")
     return applyAncestor1TimeHealsAll(state, command.actorId);
   if (command.type === "applyAncestor1PerfectReplication")
-    return applyAncestor1PerfectReplication(state, command.actorId);
+    return state.legacyAncestorReplication
+      ? applyAncestor1PerfectReplication(state, command.actorId)
+      : autoMonsterTurn(
+          state, { type: "autoMonsterTurn", actorId: command.actorId },
+          false, false, false, PERFECT_REPLICATION_SKILL_SLOT,
+        );
   if (command.type === "applyAncestor1ImperfectReproduction")
-    return applyAncestor1ImperfectReproduction(state, command.actorId);
+    return state.legacyAncestorReplication
+      ? applyAncestor1ImperfectReproduction(state, command.actorId)
+      : autoMonsterTurn(
+          state, { type: "autoMonsterTurn", actorId: command.actorId },
+          false, false, false, IMPERFECT_REPRODUCTION_SKILL_SLOT,
+        );
   if (command.type === "applyHeartOfDarknessImpendingDoomRoll")
     return applyHeartOfDarknessImpendingDoomRoll(state, command.actorId);
   if (command.type === "applyHeartOfDarknessImpendingDoomSkill")
@@ -1137,13 +1148,18 @@ export function applyCommand(
   historicalFanaticRules = false,
   historicalShufflingHorror = false,
   historicalDarkestMidBossResolution = false,
+  historicalAncestorReplication = false,
 ): ApplyResult {
   const weald = legacyWealdTargets ? state : upgradeWealdExpeditionTargets(state);
   const headers = historicalCoreMonsterHeaders ? weald : withCoreMonsterHeaderRules(weald, false);
   const prepared = withFanaticRules(headers, historicalFanaticRules);
   const result = applyCommandRules(
-    historicalDarkestMidBossResolution
-      ? { ...prepared, legacyDarkestMidBossResolution: true }
+    historicalDarkestMidBossResolution || historicalAncestorReplication
+      ? {
+          ...prepared,
+          ...(historicalDarkestMidBossResolution && { legacyDarkestMidBossResolution: true }),
+          ...(historicalAncestorReplication && { legacyAncestorReplication: true }),
+        }
       : prepared,
     command,
     legacy,
@@ -1151,11 +1167,17 @@ export function applyCommand(
     historicalFanaticRules,
     historicalShufflingHorror,
   );
-  if (prepared === state && !historicalDarkestMidBossResolution) return result;
+  const historicalBossRules = historicalDarkestMidBossResolution || historicalAncestorReplication;
+  if (prepared === state && !historicalBossRules) return result;
   if (result.events.some((event) => event.type === "commandRefused")) return { ...result, state };
-  if (!historicalDarkestMidBossResolution) return result;
-  const { legacyDarkestMidBossResolution: _legacy, ...resolvedState } = result.state;
-  void _legacy;
+  if (!historicalBossRules) return result;
+  const {
+    legacyDarkestMidBossResolution: _midBoss,
+    legacyAncestorReplication: _replication,
+    ...resolvedState
+  } = result.state;
+  void _midBoss;
+  void _replication;
   return { ...result, state: resolvedState };
 }
 

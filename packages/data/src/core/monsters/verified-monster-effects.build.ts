@@ -15,51 +15,6 @@ const entries: readonly {
   signature: string | readonly string[];
   effects: MonsterEffectPlan["effects"];
 }[] = [
-  {
-    id: "monster_medium:p106",
-    name: "Perfect Reflection",
-    level: 3,
-    pages: [106, 107, 108],
-    slot: 1,
-    signature: ["{target_effects}{damage}+3vs{mark},2{bleed}3t,", "{stress}+1"],
-    effects: [
-      { type: "damageBonus", condition: "marked", amount: 3 },
-      { type: "status", scope: "target", kind: "bleed", amount: 2, duration: 3 },
-      { type: "stress", scope: "target", amount: 1 },
-    ],
-  },
-  {
-    id: "monster_medium:p106",
-    name: "Perfect Reflection",
-    level: 3,
-    pages: [106, 107, 108],
-    slot: 2,
-    signature: "{target_effects}{stress}+2",
-    effects: [{ type: "stress", scope: "target", amount: 2 }],
-  },
-  // K-002：Imperfect Reflection We Are the Same · FRONT p109–111。
-  {
-    id: "monster_medium:p109",
-    name: "Imperfect Reflection",
-    level: 3,
-    pages: [109, 110, 111],
-    slot: 2,
-    signature: "{target_effects}{stress}+1",
-    effects: [{ type: "stress", scope: "target", amount: 1 }],
-  },
-  // K-002：Imperfect Reflection It Chooses · FRONT p109（R-001 / R-048）。
-  {
-    id: "monster_medium:p109",
-    name: "Imperfect Reflection",
-    level: 3,
-    pages: [109, 110, 111],
-    slot: 1,
-    signature: "{target_effects}{mark}2t,{stun}1t",
-    effects: [
-      { type: "status", scope: "target", kind: "mark", duration: 2 },
-      { type: "status", scope: "target", kind: "stun", duration: 1 },
-    ],
-  },
   // A-01：`monster_large:p018` slot 1 Refashion Them · FRONT p018（R-001 / R-048）。
   {
     id: "monster_large:p018",
@@ -140,49 +95,6 @@ const entries: readonly {
       { type: "status", scope: "target", kind: "blight", amount: 3, duration: 3 },
       { type: "stress", scope: "target", amount: 1 },
     ],
-  },
-  {
-    id: "monster_medium:ADD_014:p001",
-    name: "Perfect Reflection",
-    level: 3,
-    pages: [1, 2],
-    slot: 1,
-    signature: ["{target_effects}{damage}+3vs{mark},2{bleed}3t,", "{stress}+1"],
-    effects: [
-      { type: "damageBonus", condition: "marked", amount: 3 },
-      { type: "status", scope: "target", kind: "bleed", amount: 2, duration: 3 },
-      { type: "stress", scope: "target", amount: 1 },
-    ],
-  },
-  {
-    id: "monster_medium:ADD_014:p001",
-    name: "Perfect Reflection",
-    level: 3,
-    pages: [1, 2],
-    slot: 2,
-    signature: "{target_effects}{stress}+2",
-    effects: [{ type: "stress", scope: "target", amount: 2 }],
-  },
-  {
-    id: "monster_medium:ADD_014:p003",
-    name: "Imperfect Reflection",
-    level: 3,
-    pages: [3, 4],
-    slot: 1,
-    signature: "{target_effects}{mark}2t,{stun}1t",
-    effects: [
-      { type: "status", scope: "target", kind: "mark", duration: 2 },
-      { type: "status", scope: "target", kind: "stun", duration: 1 },
-    ],
-  },
-  {
-    id: "monster_medium:ADD_014:p003",
-    name: "Imperfect Reflection",
-    level: 3,
-    pages: [3, 4],
-    slot: 2,
-    signature: "{target_effects}{stress}+1",
-    effects: [{ type: "stress", scope: "target", amount: 1 }],
   },
 ];
 

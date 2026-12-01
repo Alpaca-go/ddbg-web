@@ -344,6 +344,12 @@ export const questStartSchema = z.strictObject({
     ])
     .optional(),
   legacyWealdTargetCommandCount: z.int().min(0).max(10000).optional(),
+  ancestorReplicationRules: z
+    .union([
+      z.literal("printed-attacks"),
+      z.strictObject({ legacyCommandCount: z.int().min(0).max(10000) }),
+    ])
+    .optional(),
   legacyCardReviewCommandCount: z.int().min(1).max(10000).optional(),
   seed: z.int().min(0).max(0xffffffff),
   questId: z.enum(phase3QuestIds),

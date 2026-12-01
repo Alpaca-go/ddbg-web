@@ -20,6 +20,7 @@ export function autoMonsterTurn(
   historicalCollectorPlacement = false,
   historicalFanaticRules = false,
   historicalShufflingHorror = false,
+  ancestorReplicationSlot?: number,
 ): ApplyResult {
   const battle = state.battle;
   const turn = battle?.encounter?.turn;
@@ -29,6 +30,8 @@ export function autoMonsterTurn(
   let current = state;
 
   const action = battle.monsterAction?.actorId === command.actorId ? battle.monsterAction : null;
+  if (ancestorReplicationSlot !== undefined && action && action.skillSlot !== ancestorReplicationSlot)
+    return rejectBattleCommand(state, "必须使用本回合已保存的复制术");
   if (!action) {
     const prepared = prepareMonsterAction(
       current,
@@ -39,6 +42,7 @@ export function autoMonsterTurn(
       historicalCollectorPlacement,
       historicalFanaticRules,
       historicalShufflingHorror,
+      ancestorReplicationSlot,
     );
     if (prepared.events.some((event) => event.type === "commandRefused")) return prepared;
     events.push(...prepared.events);

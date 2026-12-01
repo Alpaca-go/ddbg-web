@@ -102,6 +102,9 @@ function replay(
   const midBossResolution = start.darkestMidBossResolution;
   const legacyMidBossCount =
     typeof midBossResolution === "object" ? midBossResolution.legacyCommandCount : 0;
+  const ancestorReplication = start.ancestorReplicationRules;
+  const legacyReplicationCount =
+    typeof ancestorReplication === "object" ? ancestorReplication.legacyCommandCount : 0;
   let events: readonly GameEvent[] = [];
   for (const [index, command] of commands.entries()) {
     const oldPlan = game.dungeon?.faceTheThreatEmbarkPlan;
@@ -117,6 +120,7 @@ function replay(
       index < (legacyFanaticCount ?? 0),
       index < legacyHorrorCount,
       index < legacyMidBossCount,
+      index < legacyReplicationCount,
     );
     const refused = result.events.find((e) => e.type === "commandRefused");
     if (refused) throw new Error(`存档第${index + 1}条命令无法回放：${refused.message}`);
@@ -276,6 +280,7 @@ export function createQuestSave(
       fanaticRules: start.fanaticRules ?? "printed-immunity-and-speed",
       shufflingHorrorRules: start.shufflingHorrorRules ?? "printed-attacks",
       darkestMidBossResolution: start.darkestMidBossResolution ?? "summon-placement-and-cleanup",
+      ancestorReplicationRules: start.ancestorReplicationRules ?? "printed-attacks",
       ...(game.dungeon?.initialQuestDrawMode
         ? { initialQuestDrawMode: game.dungeon.initialQuestDrawMode }
         : {}),
@@ -302,6 +307,9 @@ export function createQuestSave(
     throw new Error("旧 Fanatic 口径的命令范围超出日志");
   const shufflingHorrorRules = save.start.shufflingHorrorRules;
   const midBossResolution = save.start.darkestMidBossResolution;
+  const ancestorReplication = save.start.ancestorReplicationRules;
+  if (typeof ancestorReplication === "object" && ancestorReplication.legacyCommandCount > commands.length)
+    throw new Error("旧 Ancestor 复制术命令范围超出日志");
   if (typeof midBossResolution === "object" && midBossResolution.legacyCommandCount > commands.length)
     throw new Error("旧最暗中途 Boss 结算的命令范围超出日志");
   if (
@@ -378,6 +386,14 @@ export function loadQuestSave(
   const darkestMidBossResolution = save.start.darkestMidBossResolution ?? {
     legacyCommandCount: commands.length,
   };
+  const ancestorReplicationRules = save.start.ancestorReplicationRules ?? {
+    legacyCommandCount: commands.length,
+  };
+  if (
+    typeof ancestorReplicationRules === "object" &&
+    ancestorReplicationRules.legacyCommandCount > commands.length
+  )
+    throw new Error("旧 Ancestor 复制术命令范围超出日志");
   if (
     typeof darkestMidBossResolution === "object" &&
     darkestMidBossResolution.legacyCommandCount > commands.length
@@ -410,6 +426,7 @@ export function loadQuestSave(
     fanaticRules,
     shufflingHorrorRules,
     darkestMidBossResolution,
+    ancestorReplicationRules,
     ...(legacySave && commands.length ? { legacyCardReviewCommandCount: commands.length } : {}),
     ...(weald && save.rulesVersion !== "core-quest-r275"
       ? { legacyWealdTargetCommandCount: commands.length }

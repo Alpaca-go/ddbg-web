@@ -1,3 +1,4 @@
+import { ANCESTOR_FIRST_FORM_SKILLS } from "../../../../../data/src/core/bosses/ancestor";
 import {
   distance,
   rejectBattleCommand,
@@ -6,24 +7,21 @@ import {
 } from "../../../shared/battle/battle";
 import { readHeroPassiveDefence } from "../../../shared/battle/battle-skill-status";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
-import { finishTurn } from "../../../shared/dungeon/encounter";
+import { endAfterCasualties, finishTurn } from "../../../shared/dungeon/encounter";
 import type { SkillStance } from "../../heroes/hero-skill";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
 import { selectMonsterTarget, type MonsterTargetHero } from "../../../shared/core/monster-target";
 import { applyPassiveHero } from "../../../shared/core/passive-runtime";
 import { resolveBattlePressure } from "../../../shared/core/pressure";
-import {
-  IMPERFECT_REFLECTION_MONSTER_CARD_ID,
-  withAncestor1ReflectionsGuardState,
-} from "./ancestor1-reflections-guard";
+import { withAncestor1ReflectionsGuardState } from "./ancestor1-reflections-guard";
 import { ANCESTOR_1_MONSTER_CARD_ID } from "./ancestor1-time-heals-all";
 import { FINAL_BATTLE_MONSTER_STANCE_AREAS } from "../final/final-battle-deploy";
 import { readFinalFormSequence } from "../final/final-form-sequence";
 
-/** `monster_medium:p105` slot 2 · Imperfect Reproduction（R-048：效果线 stress +2 + summon Imperfect Reflection）。 */
-export const IMPERFECT_REPRODUCTION_SKILL_SLOT = 2;
-export const IMPERFECT_REPRODUCTION_SUMMON_CARD_ID = IMPERFECT_REFLECTION_MONSTER_CARD_ID;
-export const IMPERFECT_REPRODUCTION_STRESS_AMOUNT = 2;
+const imperfectReproduction = ANCESTOR_FIRST_FORM_SKILLS.imperfectReproduction;
+export const IMPERFECT_REPRODUCTION_SKILL_SLOT = imperfectReproduction.slot;
+export const IMPERFECT_REPRODUCTION_SUMMON_CARD_ID = imperfectReproduction.summon;
+export const IMPERFECT_REPRODUCTION_STRESS_AMOUNT = imperfectReproduction.stress;
 
 const STANCE_ORDER: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
 
@@ -205,6 +203,23 @@ export function applyAncestor1ImperfectReproduction(
     ...(battle.provisions ? { provisions: stressed.provisions } : {}),
   };
 
+  return summonImperfectReflection(
+    { ...state, battle },
+    actorId,
+    stressed.events,
+    stressTarget.id,
+  );
+}
+
+export function summonImperfectReflection(
+  state: GameState,
+  actorId: string,
+  events: ApplyResult["events"],
+  legacyStressTarget?: string,
+): ApplyResult {
+  const resolved = ancestor1Actor(state, actorId);
+  if ("events" in resolved) return resolved;
+  const { battle } = resolved;
   const cardId = IMPERFECT_REPRODUCTION_SUMMON_CARD_ID;
   const card = readMonsterCard(state, battle, cardId);
   if (!card || !Number.isInteger(card.life) || card.life < 1)
@@ -245,23 +260,28 @@ export function applyAncestor1ImperfectReproduction(
 
   const nextBattle = {
     ...battle,
-    entities: [...entities, entity],
+    entities: [...battle.entities, entity],
     choiceCursor: battle.choiceCursor + 1,
     monsterAction: null,
   };
   const guarded = withAncestor1ReflectionsGuardState({ ...state, battle: nextBattle });
-  const pressure = resolveBattlePressure({
+  const summonMessage = `召唤 ${cardId} → ${stance}（Guard）`;
+  const result: ApplyResult = {
     state: guarded,
     events: [
-      ...stressed.events,
+      ...events,
       {
         type: "dungeonUpdated",
-        message: `Ancestor 1 · Imperfect Reproduction：${stressTarget.id} 压力 +${IMPERFECT_REPRODUCTION_STRESS_AMOUNT}（Most Stressed）；召唤 ${cardId} → ${stance}（#448 Guard；boss_ability:p034；当前牌堆洗入1张先攻，R31）`,
+        message: legacyStressTarget
+          ? `Ancestor 1 · Imperfect Reproduction：${legacyStressTarget} 压力 +${IMPERFECT_REPRODUCTION_STRESS_AMOUNT}（Most Stressed）；召唤 ${cardId} → ${stance}（#448 Guard；boss_ability:p034；当前牌堆洗入1张先攻，R31）`
+          : `Ancestor 1 · Imperfect Reproduction：${summonMessage}`,
       },
     ],
-  });
-  if (pressure.events.some((event) => event.type === "commandRefused")) return pressure;
-  return finishTurn(pressure.state, actorId, pressure.events);
+  };
+  const settled = legacyStressTarget ? resolveBattlePressure(result) : result;
+  if (settled.events.some((event) => event.type === "commandRefused")) return settled;
+  const ended = legacyStressTarget ? null : endAfterCasualties(settled);
+  return ended ?? finishTurn(settled.state, actorId, settled.events);
 }
 
 export type ApplyAncestor1ImperfectReproductionCommand = {

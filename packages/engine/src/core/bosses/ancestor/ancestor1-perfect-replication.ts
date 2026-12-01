@@ -1,24 +1,22 @@
+import { ANCESTOR_FIRST_FORM_SKILLS } from "../../../../../data/src/core/bosses/ancestor";
 import {
   rejectBattleCommand,
   type BattleEntity,
   type BattleState,
 } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
-import { finishTurn } from "../../../shared/dungeon/encounter";
+import { endAfterCasualties, finishTurn } from "../../../shared/dungeon/encounter";
 import type { SkillStance } from "../../heroes/hero-skill";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
-import {
-  PERFECT_REFLECTION_MONSTER_CARD_ID,
-  withAncestor1ReflectionsGuardState,
-} from "./ancestor1-reflections-guard";
+import { withAncestor1ReflectionsGuardState } from "./ancestor1-reflections-guard";
 import { ANCESTOR_1_MONSTER_CARD_ID } from "./ancestor1-time-heals-all";
 import { FINAL_BATTLE_MONSTER_STANCE_AREAS } from "../final/final-battle-deploy";
 import { readFinalFormSequence } from "../final/final-form-sequence";
 
-/** `monster_medium:p105` slot 1 · Perfect Replication（R-048：效果线 light −1 + summon Perfect Reflection）。 */
-export const PERFECT_REPLICATION_SKILL_SLOT = 1;
-export const PERFECT_REPLICATION_SUMMON_CARD_ID = PERFECT_REFLECTION_MONSTER_CARD_ID;
-export const PERFECT_REPLICATION_LIGHT_DELTA = -1;
+const perfectReplication = ANCESTOR_FIRST_FORM_SKILLS.perfectReplication;
+export const PERFECT_REPLICATION_SKILL_SLOT = perfectReplication.slot;
+export const PERFECT_REPLICATION_SUMMON_CARD_ID = perfectReplication.summon;
+export const PERFECT_REPLICATION_LIGHT_DELTA = perfectReplication.lightDelta;
 
 const STANCE_ORDER: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
 
@@ -122,7 +120,11 @@ function ancestor1Actor(
  * 效果线：战斗 Torch（`battle.light`）−1（钳制 0–5）；召唤 Perfect Reflection 到下一空姿态位。
  * 同 cardId 已在场仍允许再召唤（卡面未声明唯一；R-048）。
  */
-export function applyAncestor1PerfectReplication(state: GameState, actorId: string): ApplyResult {
+export function applyAncestor1PerfectReplication(
+  state: GameState,
+  actorId: string,
+  attackEvents: ApplyResult["events"] = [],
+): ApplyResult {
   const resolved = ancestor1Actor(state, actorId);
   if ("events" in resolved) return resolved;
   const { battle } = resolved;
@@ -174,12 +176,20 @@ export function applyAncestor1PerfectReplication(state: GameState, actorId: stri
     monsterAction: null,
   };
   const guarded = withAncestor1ReflectionsGuardState({ ...state, battle: nextBattle });
-  return finishTurn(guarded, actorId, [
+  const description =
+    `Ancestor 1 · Perfect Replication：Torch ${PERFECT_REPLICATION_LIGHT_DELTA}（${light}）；` +
+    `召唤 ${cardId} → ${stance}`;
+  const events: ApplyResult["events"] = [
+    ...attackEvents,
     {
       type: "dungeonUpdated",
-      message: `Ancestor 1 · Perfect Replication：Torch ${PERFECT_REPLICATION_LIGHT_DELTA}（${light}）；召唤 ${cardId} → ${stance}（Guard；boss_ability:p034；当前牌堆洗入1张先攻，R31）`,
+      message: description + (attackEvents.length
+        ? "（Guard）"
+        : "（Guard；boss_ability:p034；当前牌堆洗入1张先攻，R31）"),
     },
-  ]);
+  ];
+  const ended = attackEvents.length ? endAfterCasualties({ state: guarded, events }) : null;
+  return ended ?? finishTurn(guarded, actorId, events);
 }
 
 export type ApplyAncestor1PerfectReplicationCommand = {

@@ -1,3 +1,4 @@
+import { ANCESTOR_FIRST_FORM, ANCESTOR_FIRST_FORM_SKILLS, REFLECTION_REPRINTS } from "../bosses/ancestor";
 import { SHUFFLING_HORROR } from "../bosses/shuffling-horror";
 import { MAMMOTH_CYST, REVIVIFY_SLOT, TELEPORT_SLOT, WHITE_CELL_STALK } from "../bosses/mammoth-cyst";
 import { TEMPLARS, hasTemplarPitToss } from "../bosses/templars";
@@ -74,16 +75,19 @@ export function attachCoreMonsterAttacks<
   const fail = (slot: number) => {
     throw new Error(`核心怪物技能卡面漂移：${card.id} / ${slot}`);
   };
-  const printFile = card.id.startsWith("monster_large:")
-    ? "DD_EN_COREBOX_CARDS_140x140_monster_large_FRONT.pdf"
-    : "DD_EN_COREBOX_CARDS_70_120_monsters_medium_FRONT.pdf";
+  const reprint = Object.hasOwn(REFLECTION_REPRINTS, card.id);
+  const printFile = reprint
+    ? "00_ADD_014_CORE/DD_EN_COREBOX_CARDS_70_120_monsters_medium_FRONT_ADD.pdf"
+    : card.id.startsWith("monster_large:")
+      ? "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_140x140_monster_large_FRONT.pdf"
+      : "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_monsters_medium_FRONT.pdf";
   if (
     !("skills" in card) ||
     card.name !== entries[0]!.name ||
     entries.some(({ level }) => card.level !== (level ?? 1)) ||
     raw.id !== card.id ||
     raw.faces.front.page !== card.pages[0] ||
-    raw.faces.front.file !== `02_DD_CARDS_COREBOX/${printFile}` ||
+    raw.faces.front.file !== printFile ||
     entries.some(({ slot }) => card.skills.filter((skill) => skill.slot === slot).length !== 1)
   )
     return fail(entries[0]!.slot);
@@ -193,7 +197,12 @@ export function attachCoreMonsterAttacks<
         };
       }
       const { attack, effects } = entry;
-      const [header = [], numbers = [], ...effectLines] = skill.lines;
+      const ancestorReplication = entry.id === ANCESTOR_FIRST_FORM.cardId;
+      const perfectReplication =
+        ancestorReplication && entry.slot === ANCESTOR_FIRST_FORM_SKILLS.perfectReplication.slot;
+      // 转录把属性栏的两个免疫图标附在第一招前面。
+      const lines = perfectReplication ? skill.lines.slice(1) : skill.lines;
+      const [header = [], numbers = [], ...effectLines] = lines;
       const effectLinesFromRules = effects
         ? monsterEffectLines(effects, `${entry.id} / ${entry.slot}`)
         : [];
@@ -205,6 +214,9 @@ export function attachCoreMonsterAttacks<
         else effectLinesFromRules.push(summon);
       }
       let expectedEffects = effectLinesFromRules.join("");
+      if (perfectReplication)
+        expectedEffects = `{target_effects}{light}${ANCESTOR_FIRST_FORM_SKILLS.perfectReplication.lightDelta},{summon}PerfectReflection`;
+      else if (ancestorReplication) expectedEffects += ",{summon}ImperfectReflection";
       if (entry.id === WHITE_CELL_STALK.id && entry.slot === TELEPORT_SLOT)
         expectedEffects += ",Teleport";
       if (hasTemplarPitToss(attack)) expectedEffects += ",PitToss";

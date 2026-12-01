@@ -1,3 +1,4 @@
+import { ANCESTOR_FIRST_FORM, ANCESTOR_FIRST_FORM_SKILLS } from "../../../../data/src/core/bosses/ancestor";
 import { SHUFFLING_HORROR } from "../../../../data/src/core/bosses/shuffling-horror";
 import { MAMMOTH_CYST, WHITE_CELL_STALK } from "../../../../data/src/core/bosses/mammoth-cyst";
 import { TEMPLARS } from "../../../../data/src/core/bosses/templars";
@@ -20,7 +21,11 @@ const coreMonsterRuleMigrations = [
     slot,
     key: "coreAttack",
     value: attack,
-    addedEffects: attack.summonOnHit ? effects : undefined,
+    addedEffects:
+      attack.summonOnHit ||
+      (id === ANCESTOR_FIRST_FORM.cardId && slot === ANCESTOR_FIRST_FORM_SKILLS.imperfectReproduction.slot)
+        ? effects
+        : undefined,
   })),
   ...CORE_MONSTER_NO_ACC.map(({ id, name, slot, rule }) => ({
     id,

@@ -22,6 +22,7 @@ import {
 } from "../../core/bosses/ancestor/ancestor2-skill-ai";
 import {
   ancestor1SkillAiShouldReplacePrepare,
+  ancestor1StanceTrackFull,
   applyAncestor1SkillFromStanceSelection,
 } from "../../core/bosses/ancestor/ancestor1-skill-ai";
 import {
@@ -107,6 +108,7 @@ export function prepareMonsterAction(
   historicalCollectorPlacement = false,
   historicalFanaticRules = false,
   historicalShufflingHorror = false,
+  ancestorReplicationSlot?: number,
 ): ApplyResult {
   const battle = state.battle;
   if (!battle) return rejectBattleCommand(state, "尚未创建战斗沙盒");
@@ -153,7 +155,13 @@ export function prepareMonsterAction(
   if (ancestor2SkillAiShouldReplacePrepare(state, actor.id)) {
     return applyAncestor2SkillFromStanceSelection(state, actor.id);
   }
-  if (ancestor1SkillAiShouldReplacePrepare(state, actor.id)) {
+  const ancestorTurn = ancestor1SkillAiShouldReplacePrepare(state, actor.id);
+  if (ancestorReplicationSlot !== undefined && (!ancestorTurn || ancestor1StanceTrackFull(battle)))
+    return rejectBattleCommand(state, "复制术需要 Ancestor 第一形态回合和空怪物姿态");
+  if (
+    ancestorTurn &&
+    (state.legacyAncestorReplication || ancestor1StanceTrackFull(battle))
+  ) {
     return applyAncestor1SkillFromStanceSelection(state, actor.id);
   }
   if (gestatingHeartSkillAiShouldReplacePrepare(state, actor.id)) {
@@ -169,7 +177,9 @@ export function prepareMonsterAction(
     card.id === SHUFFLING_HORROR_COMBAT_MONSTER_CARD_ID;
   let selected: MonsterSkillSelection;
   let needsRoll = false;
-  if (horrorTurn && !historicalShufflingHorror && !allMonsterStanceSlotsFilled(battle)) {
+  if (ancestorReplicationSlot !== undefined) {
+    selected = { status: "selected", skillSlot: ancestorReplicationSlot, roll: null };
+  } else if (horrorTurn && !historicalShufflingHorror && !allMonsterStanceSlotsFilled(battle)) {
     selected = {
       status: "selected",
       skillSlot: SHUFFLING_HORROR_ECHOING_DISASSEMBLY_SKILL_SLOT,

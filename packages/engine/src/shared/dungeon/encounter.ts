@@ -30,6 +30,16 @@ import { readFinalFormSequence } from "../../core/bosses/final/final-form-sequen
 import { beginHagIRelease } from "../../weald/bosses/hag/hag-i-release";
 import { continueHagIIntoPot, finishHagISkillTurn } from "../../weald/bosses/hag/hag-i-into-pot";
 import { applyAncestor1ImperfectReflectionDeath } from "../../core/bosses/ancestor/ancestor1-reflections-death";
+import { ancestor1Fighting } from "../../core/bosses/ancestor/ancestor1-skill-ai";
+import {
+  applyAncestor1PerfectReplication,
+  PERFECT_REPLICATION_SKILL_SLOT,
+} from "../../core/bosses/ancestor/ancestor1-perfect-replication";
+import {
+  summonImperfectReflection,
+  IMPERFECT_REPRODUCTION_SKILL_SLOT,
+} from "../../core/bosses/ancestor/ancestor1-imperfect-reproduction";
+import { ANCESTOR_1_MONSTER_CARD_ID } from "../../core/bosses/ancestor/ancestor1-time-heals-all";
 import { withAncestor1ReflectionsGuardState } from "../../core/bosses/ancestor/ancestor1-reflections-guard";
 import { clearRuinsBossCompanions } from "../../core/bosses/ruins/ruins-boss-death";
 import { applyNecromancerIIIReanimation } from "../../core/bosses/necromancer/necromancer-iii-reanimation";
@@ -1025,9 +1035,27 @@ export function recordMonsterSkill(
   const hagSecond = continueHagIIntoPot(removed, resolved);
   if (hagSecond) return hagSecond;
   const morphed = chainHagICauldronFullAfterIntoThePot(removed, resolved);
+  const post = morphed.state.battle!;
+  if (
+    !morphed.state.legacyAncestorReplication &&
+    !resolved.actorDead &&
+    post.shuffleIntents.length === 0 &&
+    post.shuffleContinuation === null &&
+    ancestor1Fighting(morphed.state) &&
+    post.entities.some(
+      (entity) =>
+        entity.id === resolved.actorId &&
+        !entity.dead &&
+        entity.monsterCardId === ANCESTOR_1_MONSTER_CARD_ID,
+    )
+  ) {
+    if (resolved.skillSlot === PERFECT_REPLICATION_SKILL_SLOT)
+      return applyAncestor1PerfectReplication(morphed.state, resolved.actorId, morphed.events);
+    if (resolved.skillSlot === IMPERFECT_REPRODUCTION_SKILL_SLOT)
+      return summonImperfectReflection(morphed.state, resolved.actorId, morphed.events);
+  }
   const ended = endAfterCasualties(morphed);
   if (ended) return ended;
-  const post = morphed.state.battle!;
   if (post.shuffleIntents.length > 0 || post.shuffleContinuation !== null) return morphed;
   if (post.deferTemplarsPitToss === true) {
     const battleRest = { ...post };

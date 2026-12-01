@@ -1516,6 +1516,12 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **问题**：正式自动入口补上印刷攻击时，压力是否只对命中的英雄生效？降光和召唤是每次使用一次，还是须至少一名英雄命中才各结算一次？若多名命中，召唤是否仍只跑一次？
 - **状态**：已确认。只对命中的英雄施加 +2 压力。降光和召唤每次使用各结算一次，命中与否均生效。见 [R-282](#r-282echoing-disassembly-的命中及每次使用效果)。
 
+### Q-201：Ancestor 第一形态复制术的攻击与召唤时序
+
+- **卡面和规则**：中型怪物 FRONT p105（`monster_medium:p105`）技能 1 Perfect Replication 为 Closest、射程 0、1 个英雄目标，下方印有 Crit 2／暴击伤害 4、Acc 12／普通伤害 2，以及降光 1、召唤 Perfect Reflection。技能 2 Imperfect Reproduction 为 Most Stressed、射程 1、1 个英雄目标，下方印有 Crit 1／暴击伤害 4、Acc 12／普通伤害 2，以及目标压力 +2、召唤 Imperfect Reflection。Boss Abilities FRONT p034 和正式核心规则书第 40 页规定 Ancestor 行动至姿态轨填满。
+- **问题**：两招是否先按印刷射程、Acc、Crit 与伤害结算攻击？若落空，Perfect Replication 的降光和两招各自的召唤是否仍执行？Imperfect Reproduction 的 +2 压力是否仅在命中时结算？若轨上仍有空位但落空不会召唤，如何结束或接续本次行动？
+- **状态**：已确认。两招按印刷攻击结算，目标压力只在命中时生效，降光和各自召唤无论命中与否都各结算一次。见 [R-283](#r-283ancestor-复制术的命中与每次使用效果)。
+
 ### Q-52
 
 - **问题**：最后一名英雄与最后一只怪物在同次技能中阵亡（如 Riposte），单场胜利与英雄全灭的收尾如何排序？
@@ -3745,3 +3751,10 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **裁定**：Echoing Disassembly 对每名命中的英雄施加 +2 压力。每次使用降光 1，并尝试按顺序召唤不在场的 Cultist Priest、Malignant Growth。降光和召唤各结算一次，全落空时照常结算，多名命中时不叠加。姿态轨有空位时自动行动优先使用该招。
 - **依据**：核心盒大型怪物 FRONT p017 技能 3、Boss Abilities FRONT p033、核心规则书第 40 页及 Kyries 本次确认。Q-200 结案。
 - **存档**：旧命令按各自原结算回放，续玩中新发起的攻击使用 R-281、R-282。
+
+### R-283：Ancestor 复制术的命中与每次使用效果
+
+- **日期**：2026-12-01（Asia/Shanghai）。
+- **裁定**：Perfect Replication 和 Imperfect Reproduction 按印刷目标、射程、Acc、Crit 和伤害结算。攻击附带的目标压力、流血、腐蚀类效果只在命中时生效，因此 Imperfect Reproduction 的 +2 压力落空时不施加。Perfect Replication 每次使用降光 1 并尝试召唤一个 Perfect Reflection，Imperfect Reproduction 每次使用尝试召唤一个 Imperfect Reflection，命中或落空都执行一次。仍按第一形态的规则维持四张怪物先攻。
+- **依据**：核心盒中型怪物 FRONT p105 技能 1–2、Boss Abilities FRONT p034、核心规则书第 40 页及 Kyries 本次确认。Q-201 结案。
+- **存档**：旧命令保留原时序。续玩中新使用的复制术按本条结算。

@@ -1,3 +1,4 @@
+import { ANCESTOR_REPLICATION_ATTACKS, REFLECTION_ATTACKS } from "../bosses/ancestor";
 import { SHUFFLING_HORROR_ATTACKS } from "../bosses/shuffling-horror";
 import { MAMMOTH_CYST_ATTACKS } from "../bosses/mammoth-cyst";
 import { TEMPLAR_ATTACKS } from "../bosses/templars";
@@ -61,6 +62,8 @@ const selfPull = { type: "shuffle", scope: "self", direction: "pull", distance: 
 const selfPush = { type: "shuffle", scope: "self", direction: "push", distance: 1 } as const;
 
 export const CORE_MONSTER_ATTACKS: readonly ApprovedAttack[] = [
+  ...REFLECTION_ATTACKS,
+  ...ANCESTOR_REPLICATION_ATTACKS,
   ...DARKEST_MONSTER_ATTACKS,
   ...NECROMANCER_ATTACKS,
   ...PROPHET_ATTACKS,
