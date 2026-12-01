@@ -252,7 +252,13 @@ export type DungeonState = {
   /** Warm Up 改 Torch 进行中：尚未处理的英雄顺序。 */
   readonly warmUpProvisionTorchRemaining?: readonly string[];
   readonly hamletReturn?: {
-    readonly phase: "converting" | "provisions" | "awaitingReplacement" | "complete";
+    readonly phase:
+      | "converting"
+      | "provisions"
+      | "awaitingReplacement"
+      | "complete"
+      | "taintedTrinkets";
+    readonly taintedTrinketResolvedHeroIds?: readonly string[];
     readonly order: readonly string[];
     readonly resolveRoles: Readonly<Record<string, "virtue" | "affliction">>;
     readonly convertedHeroIds: readonly string[];
@@ -334,6 +340,17 @@ export type DungeonState = {
   /** Cove p014：按房间记录是否已出过 idol。 */
   readonly coveShipwreckIdolsByRoom?: Readonly<Record<string, true>>;
   readonly coveShipwreckIdolCount?: number;
+  /** Cove p001：任务卡 Wound 计数（样本），上限 6。 */
+  readonly coveSampleWoundCount?: number;
+  /** Cove p005：已净化 Eldritch Sign 计数。 */
+  readonly coveEldritchPurifiedCount?: number;
+  /** Cove p015：已在目标房净化（cleanse）的地图房间 id。 */
+  readonly coveCleansedTrinketRoomIds?: readonly string[];
+  readonly coveCleansedTrinketCount?: number;
+  /** Cove p005：开局补给翻 Potion 待选。 */
+  readonly covePurifyProvisionFlip?: true;
+  /** Cove p014：本房已执行 shipwreck 搜寻（每间一次）。 */
+  readonly coveShipwreckSearchedRoomIds?: readonly string[];
   readonly monsterPool?: import("../core/monster-pool-runtime").MonsterPoolDeckState & {
     readonly remaining: readonly string[] | null;
     readonly discarded: readonly string[];

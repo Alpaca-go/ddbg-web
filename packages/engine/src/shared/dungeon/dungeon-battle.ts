@@ -85,6 +85,7 @@ import {
   wealdRoomCardFromUnknown,
 } from "../../weald/rooms/room-tile-selection";
 import { wealdPackSelected } from "../../weald/mechanics";
+import { applyCoveQuestBattleAreaMarkers } from "../../cove/quests/cove-quest-area-markers";
 import {
   fungalResearchProgressFromBattle,
   isFungalResearchQuest,
@@ -506,7 +507,13 @@ export function startDungeonBattle(state: GameState): ApplyResult {
       provisionWindows: true as const,
     };
     if (wealdTile) battleSetup = applyWealdBattleSetup(battleSetup, wealdTile, wealdMechanics);
-    const battle = createBattleState(state.seed, battleSetup).battle!;
+    const battleBase = createBattleState(state.seed, battleSetup).battle!;
+    const battleAreas = applyCoveQuestBattleAreaMarkers(
+      d,
+      battleBase.areas,
+      d.roomCards?.active?.cardId,
+    );
+    const battle = { ...battleBase, areas: battleAreas };
     for (const probe of selfProbes) {
       const statuses = applyBattleSkillStatuses(
         battle,

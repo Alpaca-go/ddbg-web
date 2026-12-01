@@ -137,6 +137,12 @@ export type BattleArea = {
   readonly endTurnToxicBlight?: { readonly amount: 1; readonly duration: 3 };
   /** R-245 Infected Oak：Poisonous Roots 星标区。 */
   readonly poisonousRoots?: true;
+  /** Cove p001：Area A 取样区（任务层标记，不依赖 geometryVerified）。 */
+  readonly coveSampleAreaA?: true;
+  /** Cove p005 / p015：无字母红星区。 */
+  readonly coveRedStar?: true;
+  /** Cove p014：绿星搜寻区（hash d5d738b619 语义，不并入其他 area_marker）。 */
+  readonly coveSearchArea?: true;
   /** R-156：Eldritch Vault 饰品交互区。 */
   readonly eldritchVaultTrinkets?: true;
   readonly eldritchVaultPayBeforeDraw?: true;
@@ -272,6 +278,8 @@ export type BattleState = BattleSetup & {
   readonly evilEyeDestroyed?: true;
   /** R-245：本场战斗已在星区完成消毒。 */
   readonly infectedOakDisinfected?: true;
+  /** Cove p005：本场战斗已净化 Eldritch Sign。 */
+  readonly coveEldritchPurifiedThisBattle?: true;
   /** R-156：Vault 抽牌队列中尚未处理的 III 级饰品 id。 */
   readonly eldritchVaultDrawsRemaining?: number;
   readonly eldritchVaultReward?: true;

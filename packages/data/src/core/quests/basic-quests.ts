@@ -199,7 +199,8 @@ const questDefinitions = [
     name: "Test the Waters",
     level: 1 as const,
     xpKind: "objective" as const,
-    roomsPerXp: 1,
+    /** 印刷 1 XP / 2 samples；按伤口计数在引擎分支结算。 */
+    roomsPerXp: 2,
     maxRooms: 3,
     expeditionRegion: "cove" as const,
     setAsideRoomCardIds: ["room:cove:02", "room:cove:05", "room:cove:08"] as const,

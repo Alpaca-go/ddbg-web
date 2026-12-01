@@ -249,6 +249,82 @@ export const bossFlatQuestSummarySchema = z
       ctx.addIssue({ code: "custom", message: "Boss 定额任务身份不一致" });
   });
 
+export const coveTestTheWatersQuestSummarySchema = z
+  .strictObject({
+    questId: z.literal("quest:cove:p001"),
+    name: z.literal("Test the Waters"),
+    clearedRoomIds: z.array(z.string().min(1)),
+    sampleWoundCount: z.int().min(0).max(6),
+    xpPerHero: z.int().min(0).max(3),
+    stagecoachXp: z.int().min(0).max(3),
+    awarded: z.boolean(),
+  })
+  .superRefine((s, ctx) => {
+    if (
+      s.xpPerHero !== Math.min(3, Math.floor(s.sampleWoundCount / 2)) ||
+      s.stagecoachXp !== s.xpPerHero ||
+      new Set(s.clearedRoomIds).size !== s.clearedRoomIds.length
+    )
+      ctx.addIssue({ code: "custom", message: "Test the Waters 样本 / 待发 XP 不一致" });
+  });
+
+export const covePurifySignQuestSummarySchema = z
+  .strictObject({
+    questId: z.literal("quest:cove:p005"),
+    name: z.literal("Purify the Eldritch Signs"),
+    clearedRoomIds: z.array(z.string().min(1)),
+    signsPurified: z.int().min(0).max(3),
+    xpPerHero: z.int().min(0).max(3),
+    stagecoachXp: z.int().min(0).max(3),
+    awarded: z.boolean(),
+  })
+  .superRefine((s, ctx) => {
+    if (
+      s.xpPerHero !== Math.min(3, s.signsPurified) ||
+      s.stagecoachXp !== s.xpPerHero ||
+      new Set(s.clearedRoomIds).size !== s.clearedRoomIds.length
+    )
+      ctx.addIssue({ code: "custom", message: "Purify 净化次数 / 待发 XP 不一致" });
+  });
+
+export const coveShipwrecksQuestSummarySchema = z
+  .strictObject({
+    questId: z.literal("quest:cove:p014"),
+    name: z.literal("The Shipwrecks"),
+    clearedRoomIds: z.array(z.string().min(1)),
+    idolsFound: z.int().min(0).max(3),
+    xpPerHero: z.int().min(0).max(3),
+    stagecoachXp: z.int().min(0).max(3),
+    awarded: z.boolean(),
+  })
+  .superRefine((s, ctx) => {
+    if (
+      s.xpPerHero !== Math.min(3, s.idolsFound) ||
+      s.stagecoachXp !== s.xpPerHero ||
+      new Set(s.clearedRoomIds).size !== s.clearedRoomIds.length
+    )
+      ctx.addIssue({ code: "custom", message: "Shipwrecks idol / 待发 XP 不一致" });
+  });
+
+export const coveTaintedTrinketsQuestSummarySchema = z
+  .strictObject({
+    questId: z.literal("quest:cove:p015"),
+    name: z.literal("Tainted Trinkets"),
+    clearedRoomIds: z.array(z.string().min(1)),
+    trinketsCleansed: z.int().min(0).max(3),
+    xpPerHero: z.int().min(0).max(3),
+    stagecoachXp: z.int().min(0).max(3),
+    awarded: z.boolean(),
+  })
+  .superRefine((s, ctx) => {
+    if (
+      s.xpPerHero !== Math.min(3, s.trinketsCleansed) ||
+      s.stagecoachXp !== s.xpPerHero ||
+      new Set(s.clearedRoomIds).size !== s.clearedRoomIds.length
+    )
+      ctx.addIssue({ code: "custom", message: "Tainted Trinkets 净化 / 待发 XP 不一致" });
+  });
+
 export const wealdSpecialTaskSummarySchema = z
   .strictObject({
     questId: z.enum(["quest:weald:p006", "quest:weald:p010", "quest:weald:p011"]),
@@ -282,6 +358,10 @@ export const dungeonQuestSummarySchema = z.union([
   disinfectionQuestSummarySchema,
   standardBasicQuestSummarySchema,
   fungalResearchQuestSummarySchema,
+  coveTestTheWatersQuestSummarySchema,
+  covePurifySignQuestSummarySchema,
+  coveShipwrecksQuestSummarySchema,
+  coveTaintedTrinketsQuestSummarySchema,
   bossFlatQuestSummarySchema,
 ]);
 export type DungeonQuestSummary = z.infer<typeof dungeonQuestSummarySchema>;

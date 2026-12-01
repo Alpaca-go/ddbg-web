@@ -22,6 +22,8 @@ import {
 import { scoutAheadPlanProblem } from "../hamlet/hamlet-scout-ahead";
 import { readFinalBattlePlanAfterDarkestVictory } from "../../core/bosses/darkest/darkest-content";
 import { rejectBattleCommand } from "../battle/battle";
+import { beginCovePurifyProvisionFlip } from "../../cove/quests/cove-provision-flip";
+import { resolveEmbarkTaintedTrinketGaps } from "../../cove/quests/cove-tainted-trinkets";
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 
@@ -45,6 +47,10 @@ export function finishQuestProvisionFlow(
     if (theft.pendingChoice) return theft;
   }
   const d = state.dungeon!;
+  if (d.covePurifyProvisionFlip) {
+    const flip = beginCovePurifyProvisionFlip({ ...state, dungeon: { ...d, pending: null } });
+    return { ...flip, events: [...events, ...flip.events] };
+  }
   if (d.nextQuestProvisionFaceChoice) {
     const merchant = beginTravelingMerchantsChoice({ ...state, dungeon: { ...d, pending: null } });
     return { ...merchant, events: [...events, ...merchant.events] };

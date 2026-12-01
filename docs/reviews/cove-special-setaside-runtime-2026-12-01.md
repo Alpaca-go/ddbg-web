@@ -1,35 +1,39 @@
 # Cove SPECIAL / setAside 运行时接线审阅（2026-12-01）
 
-基线：`origin/cove` @ `b523cfaf3421b9c665a7f7ed9cf06258739be1a9`。草稿 PR，**先不合入**。
+基线：`origin/cove` @ `b523cfaf3421b9c665a7f7ed9cf06258739be1a9`。草稿 **PR #872**（`cursor/cove-special-setaside-runtime-918e`），**先不合入**。
 
-## 改动摘要
+## 本轮接上（行动结算）
+
+| 任务 | 行为 | 引擎入口 | XP（印刷） |
+| --- | --- | --- | --- |
+| p001 Test the Waters | 目标房 Area A 花 **2 行动**取样；`coveSampleWoundCount` 任务卡伤口 ≤6 | `gatherCoveWaterSample` / `readCoveSampleAction` | 1 XP / **2 samples**（`roomsPerXp: 2`，`coveTestTheWatersQuestSummarySchema`） |
+| p005 Purify the Eldritch Signs | 开局任意补给可翻 **Potion**（瓶形 `dfb88662b8` 语义）；目标房红星区每场一次弃 Potion 净化 | `covePurifyProvisionFlip` + `purifyCoveEldritchSign` | 1 XP / Eldritch Sign purified |
+| p014 The Shipwrecks | room 7 绿星区（任务层 `coveSearchArea`，hash `d5d738b619` 不合并）**1 行动**搜寻 + d10；4–8 得 idol（每间至多 1） | `coveShipwreckSearch` | 1 XP / Per Idol found |
+| p015 Tainted Trinkets | 出征随机 3 级 tainted 饰品（满员则待选标污）；红星区 1 行动 cleanse；回村可选 2 负面怪癖留下或洗回 | `assignCoveTaintedTrinketsOnEmbark`、`cleanseCoveTaintedTrinket`、回村 `cove-tainted-return` | 1 XP / Cleansed Trinket；`restPoints: null` 不变 |
+
+任务层区域标记：`cove-quest-area-markers.ts`（不翻 `geometryVerified`）。战斗创建时叠加 marker（`dungeon-battle.ts`）。
+
+## 首刀摘要（setAside / 旁置）
 
 | 区域 | 文件 |
 | --- | --- |
-| II/III 底栏 counts | `packages/data/normalized/extension/cove/quest_cards_higher.json`（`COVE_QUEST_TOKEN_HASH` 与 I 级同源裁定后重建） |
-| 15 张任务 SPECIAL 元数据 | `packages/data/src/core/quests/basic-quests.ts`、`packages/data/src/cove/quests/runtime-quest-flags.ts` |
-| 引擎接线 | `packages/engine/src/cove/quests/*`，`dungeon-objective.ts`、`dungeon-battle.ts`、`dungeon-curio-room.ts`、`dungeon-monsters.ts`、`quest-monster-spawn.ts`、`hamlet-location-embark.ts`、`dungeon.ts` |
-| 测试 | `packages/engine/tests/cove/quests/cove-special-setaside.test.ts` |
+| II/III 底栏 counts | `packages/data/normalized/extension/cove/quest_cards_higher.json` |
+| 15 张任务 SPECIAL 元数据 | `packages/data/src/core/quests/basic-quests.ts`、`runtime-quest-flags.ts` |
+| setAside / 抽怪 / 腐蚀登记 | `packages/engine/src/cove/quests/*` 与 `dungeon-objective` 等 |
 
-## counts 补全（已裁定 hash）
+## 仍 hold（未改）
 
-自 I 级已写入的 `2efab15a07→objective`、`37173ff105→empty`、`2140042d06→trap`、`7608a63135→curio`、`04e53fa5cc→empty`、`af3ce426ec→dark`、`67dc216fc3→curio`、`a488fd5ff1→treasure` 同步解析 II/III 底栏。p014 等卡现为 objective×3 + empty×2 等与印刷一致（见 normalized diff）。
+- p009「只抽 Cove 怪」未强制抽出；Unclean Waters 腐蚀未接入击杀链；p010/p013 未签字 hash；p003 补到 4 张；p009/p013 遭遇后消耗等已记录缺口。
+- 未签字 hash、未核准奇物效果、Boss/Stygian 正式出征、全板块 `geometryVerified`、Q-60 奇物 DSL、p001–p015 **UI 行动按钮**（引擎 `read*Action` 已导出逻辑，web 未接）。
+- `packages/engine/tests/cove/mechanics.test.ts` 基线类型问题、CI flake、全仓 Prettier。
 
-## 仍 hold（本刀未写）
+## 测试
 
-- `be78e95113`、`584507e207` 及仍未签字的 `3ee6243549`、`e473d2b695`、`afe6664db9` 等 hash。
-- p004 I 级开图仍不足 8 枚（`cove-i-embark-map` 行为保持）。
-- II/III 正式开图出征（#868 范围）、Boss、Stygian、板块 `geometryVerified`、p015 饰品全流程、Q-60 未知奇物行结算、p001 样本与 p005 净化行动 UI。
-- p010/p011 任务层仅登记 `coveCurioNegativeEffectsOnly` 与挂起助手，未改共享奇物 DSL。
+```bash
+pnpm exec vitest run packages/engine/tests/cove/quests/cove-special-setaside.test.ts
+pnpm exec vitest run packages/engine/tests/cove/quests/cove-special-actions.test.ts
+```
 
 ## 规则依据
 
-Kyries 2026-12-01 裁定 + 核心规则书 p15（紫色卷轴目标房 / set aside）、p014 印刷（房间 7、三间各 1 idol）。
-
-## 验证
-
-```bash
-pnpm exec vitest run packages/data/tests/cove/quests/quest-cards-higher.build.test.ts
-pnpm exec vitest run packages/engine/tests/cove/quests/cove-special-setaside.test.ts
-pnpm exec vitest run packages/engine/tests/cove/basic-quests.test.ts packages/engine/tests/cove/cove-i-embark-map.test.ts
-```
+Kyries 2026-12-01 裁定；核心规则书第 12（Potion）、第 18（搜寻 d10）、第 26（饰品/怪癖）；印刷对照 `cove-special-setaside-print-2026-12-01.md` 与 p001/p005/p014/p015 卡面。

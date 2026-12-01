@@ -234,6 +234,16 @@ import { useTrinket } from "../battle/battle-fortunate-armlet";
 import type { UseTrinketCommand } from "../battle/battle-fortunate-armlet";
 import { chooseEvilEyeQuirk, destroyEvilEye } from "../../core/rooms/battle-evil-eye";
 import { disinfectInfectedOak } from "../../weald/rooms/battle-infected-oak";
+import { gatherCoveWaterSample } from "../../cove/quests/cove-sample";
+import { purifyCoveEldritchSign } from "../../cove/quests/cove-purify-sign";
+import { coveShipwreckSearch } from "../../cove/quests/shipwrecks";
+import { cleanseCoveTaintedTrinket } from "../../cove/quests/cove-tainted-trinkets";
+import { chooseCovePurifyProvisionFlip } from "../../cove/quests/cove-provision-flip";
+import {
+  chooseEmbarkTaintedTrinket,
+  chooseCoveTaintedTrinketHamletReturn,
+} from "../../cove/quests/cove-tainted-trinkets";
+import { convertResolve } from "../hamlet/hamlet-return";
 import { beginHallAscension, chooseHallAscension } from "../../core/rooms/battle-hall-ascension";
 import { beginEldritchVault } from "../../core/rooms/battle-eldritch-vault";
 import { hideAndHeal } from "../../core/rooms/battle-hide-and-heal";
@@ -396,6 +406,10 @@ type BaseCommand =
   | { readonly type: "lootTreasureChest"; readonly actorId: string }
   | { readonly type: "destroyEvilEye"; readonly actorId: string }
   | { readonly type: "disinfectInfectedOak"; readonly actorId: string }
+  | { readonly type: "gatherCoveWaterSample"; readonly actorId: string }
+  | { readonly type: "purifyCoveEldritchSign"; readonly actorId: string }
+  | { readonly type: "coveShipwreckSearch"; readonly actorId: string }
+  | { readonly type: "cleanseCoveTaintedTrinket"; readonly actorId: string }
   | { readonly type: "igniteWealdOak"; readonly actorId: string }
   | { readonly type: "hallAscension"; readonly actorId: string }
   | { readonly type: "eldritchVault"; readonly actorId: string }
@@ -730,6 +744,22 @@ function dispatchCommand(
   if (command.type === "beginReturnToHamlet") return beginReturnToHamlet(state);
   if (command.type === "finishReturnToHamlet") return finishReturnToHamlet(state);
   if (state.dungeon?.hamletReturn && !finalBattleCombatActive(state)) {
+    if (
+      command.type === "resolveChoice" &&
+      state.dungeon.pending?.id.startsWith("cove-tainted-return:")
+    ) {
+      const picked = chooseCoveTaintedTrinketHamletReturn(
+        state,
+        command.choiceId,
+        command.optionId,
+      );
+      if (
+        !picked.pendingChoice &&
+        picked.state.dungeon?.hamletReturn?.phase === "converting"
+      )
+        return convertResolve(picked);
+      return picked;
+    }
     if (command.type === "resolveChoice")
       return chooseHamletQuirk(state, command.choiceId, command.optionId);
     if (command.type === "useProvision" && state.dungeon.hamletReturn.phase === "provisions")
@@ -740,6 +770,14 @@ function dispatchCommand(
     return command.type === "resolveChoice"
       ? chooseScoutAheadReveal(state, command.choiceId, command.optionId)
       : rejectBattleCommand(state, "请先完成Scout Ahead房间揭示");
+  if (state.dungeon?.pending?.id.startsWith("cove-provision-flip:"))
+    return command.type === "resolveChoice"
+      ? chooseCovePurifyProvisionFlip(state, command.choiceId, command.optionId)
+      : rejectBattleCommand(state, "请先完成 Cove 补给翻 Potion");
+  if (state.dungeon?.pending?.id.startsWith("cove-tainted-pick:"))
+    return command.type === "resolveChoice"
+      ? chooseEmbarkTaintedTrinket(state, command.choiceId, command.optionId)
+      : rejectBattleCommand(state, "请先完成污染饰品出征选择");
   if (state.dungeon?.pending?.id.startsWith("dungeon-traveling-merchants:"))
     return command.type === "resolveChoice"
       ? chooseTravelingMerchants(state, command.choiceId, command.optionId)
@@ -981,6 +1019,13 @@ function dispatchCommand(
   if (command.type === "destroyEvilEye") return destroyEvilEye(state, command.actorId);
   if (command.type === "igniteWealdOak") return igniteWealdOak(state, command.actorId);
   if (command.type === "disinfectInfectedOak") return disinfectInfectedOak(state, command.actorId);
+  if (command.type === "gatherCoveWaterSample")
+    return gatherCoveWaterSample(state, command.actorId);
+  if (command.type === "purifyCoveEldritchSign")
+    return purifyCoveEldritchSign(state, command.actorId);
+  if (command.type === "coveShipwreckSearch") return coveShipwreckSearch(state, command.actorId);
+  if (command.type === "cleanseCoveTaintedTrinket")
+    return cleanseCoveTaintedTrinket(state, command.actorId);
   if (command.type === "hallAscension") return beginHallAscension(state, command.actorId);
   if (command.type === "eldritchVault") return beginEldritchVault(state, command.actorId);
   if (command.type === "hideAndHeal") return hideAndHeal(state, command.actorId);

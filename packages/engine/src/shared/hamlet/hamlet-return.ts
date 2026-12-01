@@ -14,9 +14,10 @@ import { useDungeonProvision } from "../dungeon/dungeon-provision-use";
 import type { UseProvisionCommand } from "../core/provision-use";
 import { restoreTemporarySkillUpgrades } from "./hamlet-embark";
 import { resolveDungeonPressure } from "../dungeon/dungeon-pressure";
+import { beginCoveTaintedTrinketHamletReturn } from "../../cove/quests/cove-tainted-trinkets";
 
 /** R32 a-c已完成后，R-074按当前姿态顺序逐英雄转换；待选只续接，不重抽。 */
-function convertResolve(result: ApplyResult): ApplyResult {
+export function convertResolve(result: ApplyResult): ApplyResult {
   let d = result.state.dungeon!;
   const events: GameEvent[] = [...result.events];
   for (const id of d.hamletReturn!.order) {
@@ -245,7 +246,7 @@ export function beginReturnToHamlet(state: GameState): ApplyResult {
     d.heroes.flatMap((h) => (h.resolveCardId ? [h.resolveCardId] : [])),
     state.seed,
   );
-  return convertResolve({
+  const prelude = {
     state: { ...state, dungeon: next },
     events: [
       {
@@ -253,7 +254,10 @@ export function beginReturnToHamlet(state: GameState): ApplyResult {
         message: "回村：弃牌洗回、移除状态、光照5、饰品正置；伤口/压力不恢复（R32 a-c）",
       },
     ],
-  });
+  } satisfies ApplyResult;
+  const tainted = beginCoveTaintedTrinketHamletReturn(prelude.state);
+  if (tainted?.pendingChoice) return { ...tainted, events: [...prelude.events, ...tainted.events] };
+  return convertResolve(prelude);
 }
 
 function recycleResolve(d: DungeonState, held: readonly string[], seed: number): DungeonState {
