@@ -247,14 +247,12 @@ describe("Cove 零容量区域", () => {
       battleBase({ coveMechanics: true, tile: fixtureZeroCapacityTile, heroArea: "Z" }),
       1,
     );
+    const { coveMechanics: _dropCove, ...wealdBattle } = onZero.battle!;
+    void _dropCove;
     const wealdFlagOnly = {
       ...onZero,
       dungeon: dungeonStub(["core", "weald"]),
-      battle: {
-        ...onZero.battle!,
-        coveMechanics: undefined,
-        wealdMechanics: true as const,
-      },
+      battle: { ...wealdBattle, wealdMechanics: true as const },
     } as GameState;
     expect(coveZeroCapacityEndTurnRefusal(wealdFlagOnly, "h0")).toBeNull();
     expect(wealdZeroCapacityEndTurnRefusal(wealdFlagOnly, "h0")).toContain("零容量");

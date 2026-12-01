@@ -801,6 +801,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   ).toEqual(smithHero);
   await page.screenshot({ path: testInfo.outputPath("blacksmith-plan-saved.png"), fullPage: true });
   // seed11真实四房间Scout任务奖励2XP；公开恢复姿态，Guild待选、付款与完成均保存刷新。
+  await page.evaluate(() => localStorage.clear());
   await page.evaluate(
     (save) => localStorage.setItem("ddbg.core-quest.save.v1", save),
     JSON.stringify(guild.save),
