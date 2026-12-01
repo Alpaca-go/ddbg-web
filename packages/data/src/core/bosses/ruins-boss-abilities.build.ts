@@ -8,7 +8,7 @@ export function buildRuinsBossAbilities(raw: RawFile) {
   return ruinsBossAbilitiesSchema.parse({
     schema: "ddbg-ruins-boss-abilities-v1",
     textOnly: true,
-    cards: ruinsBossAbilityManifest.map(([page, bossId, name, level, actionsPerRound]) => {
+    cards: ruinsBossAbilityManifest.map(({ page, bossId, name, level, actionsPerRound }) => {
       const { id, card, front, lines, textLines } = readBossAbilityFront(
         raw,
         page,

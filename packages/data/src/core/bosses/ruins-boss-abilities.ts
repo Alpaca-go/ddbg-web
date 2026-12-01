@@ -4,20 +4,101 @@ import { z } from "zod";
 import { PROPHET_ACTIONS_PER_ROUND } from "./prophet";
 import { NECROMANCER_ACTIONS_PER_ROUND } from "./necromancer";
 
-export const ruinsBossAbilityManifest = [
-  [4, "necromancer", "Necromancer", 1, NECROMANCER_ACTIONS_PER_ROUND],
-  [5, "necromancer", "Necromancer", 2, NECROMANCER_ACTIONS_PER_ROUND],
-  [6, "necromancer", "Necromancer", 3, NECROMANCER_ACTIONS_PER_ROUND],
-  [10, "prophet", "Prophet", 1, PROPHET_ACTIONS_PER_ROUND],
-  [11, "prophet", "Prophet", 2, PROPHET_ACTIONS_PER_ROUND],
-  [12, "prophet", "Prophet", 3, PROPHET_ACTIONS_PER_ROUND],
-  [16, "collector", "Collector", 1, COLLECTOR_ACTIONS_PER_ROUND],
-  [17, "collector", "Collector", 2, COLLECTOR_ACTIONS_PER_ROUND],
-  [18, "collector", "Collector", 3, COLLECTOR_ACTIONS_PER_ROUND],
-  [22, "fanatic", "Fanatic", 1, FANATIC_ACTIONS_PER_ROUND],
-  [23, "fanatic", "Fanatic", 2, FANATIC_ACTIONS_PER_ROUND],
-  [24, "fanatic", "Fanatic", 3, FANATIC_ACTIONS_PER_ROUND],
-] as const;
+/** 遗迹 Boss 能力卡：印刷页、Boss、名称、等级与每轮行动数。 */
+export type RuinsBossAbilityManifestEntry = {
+  readonly page: number;
+  readonly bossId: "necromancer" | "prophet" | "collector" | "fanatic";
+  readonly name: string;
+  readonly level: 1 | 2 | 3;
+  readonly actionsPerRound: number;
+};
+
+export const ruinsBossAbilityManifest: readonly RuinsBossAbilityManifestEntry[] = [
+  {
+    page: 4,
+    bossId: "necromancer",
+    name: "Necromancer",
+    level: 1,
+    actionsPerRound: NECROMANCER_ACTIONS_PER_ROUND,
+  },
+  {
+    page: 5,
+    bossId: "necromancer",
+    name: "Necromancer",
+    level: 2,
+    actionsPerRound: NECROMANCER_ACTIONS_PER_ROUND,
+  },
+  {
+    page: 6,
+    bossId: "necromancer",
+    name: "Necromancer",
+    level: 3,
+    actionsPerRound: NECROMANCER_ACTIONS_PER_ROUND,
+  },
+  {
+    page: 10,
+    bossId: "prophet",
+    name: "Prophet",
+    level: 1,
+    actionsPerRound: PROPHET_ACTIONS_PER_ROUND,
+  },
+  {
+    page: 11,
+    bossId: "prophet",
+    name: "Prophet",
+    level: 2,
+    actionsPerRound: PROPHET_ACTIONS_PER_ROUND,
+  },
+  {
+    page: 12,
+    bossId: "prophet",
+    name: "Prophet",
+    level: 3,
+    actionsPerRound: PROPHET_ACTIONS_PER_ROUND,
+  },
+  {
+    page: 16,
+    bossId: "collector",
+    name: "Collector",
+    level: 1,
+    actionsPerRound: COLLECTOR_ACTIONS_PER_ROUND,
+  },
+  {
+    page: 17,
+    bossId: "collector",
+    name: "Collector",
+    level: 2,
+    actionsPerRound: COLLECTOR_ACTIONS_PER_ROUND,
+  },
+  {
+    page: 18,
+    bossId: "collector",
+    name: "Collector",
+    level: 3,
+    actionsPerRound: COLLECTOR_ACTIONS_PER_ROUND,
+  },
+  {
+    page: 22,
+    bossId: "fanatic",
+    name: "Fanatic",
+    level: 1,
+    actionsPerRound: FANATIC_ACTIONS_PER_ROUND,
+  },
+  {
+    page: 23,
+    bossId: "fanatic",
+    name: "Fanatic",
+    level: 2,
+    actionsPerRound: FANATIC_ACTIONS_PER_ROUND,
+  },
+  {
+    page: 24,
+    bossId: "fanatic",
+    name: "Fanatic",
+    level: 3,
+    actionsPerRound: FANATIC_ACTIONS_PER_ROUND,
+  },
+];
 
 const sourcePrefix = "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_Boss_Abilities_";
 export const ruinsBossAbilitiesSchema = z
@@ -46,16 +127,16 @@ export const ruinsBossAbilitiesSchema = z
       .length(12),
   })
   .superRefine((file, ctx) => {
-    for (const [i, [page, boss, name, level, actions]] of ruinsBossAbilityManifest.entries()) {
+    for (const [i, entry] of ruinsBossAbilityManifest.entries()) {
       const c = file.cards[i]!;
       if (
         !c ||
-        c.id !== `boss_ability:p${String(page).padStart(3, "0")}` ||
-        c.sourcePage !== page ||
-        c.bossId !== boss ||
-        c.name !== name ||
-        c.level !== level ||
-        c.actionsPerRound !== actions
+        c.id !== `boss_ability:p${String(entry.page).padStart(3, "0")}` ||
+        c.sourcePage !== entry.page ||
+        c.bossId !== entry.bossId ||
+        c.name !== entry.name ||
+        c.level !== entry.level ||
+        c.actionsPerRound !== entry.actionsPerRound
       )
         ctx.addIssue({ code: "custom", message: "遗迹能力卡身份/等级/行动数不符" });
     }
