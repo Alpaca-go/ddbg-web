@@ -1,6 +1,8 @@
+import { ANCESTOR_SECOND_FORM } from "./ancestor";
 import type { RawFile } from "../../shared/extract/raw";
 import type { NormalizedMonsterLargeFile, NormalizedMonsterMediumFile } from "../../shared/schema";
 import {
+  ABSOLUTE_NOTHINGNESS_PLACEMENTS,
   BOSS_ABILITY_SOURCE,
   MONSTER_MEDIUM_SOURCE,
   MONSTER_LARGE_SOURCE,
@@ -12,14 +14,15 @@ import {
 
 function assertBossAbilityP035(abilities: RawFile) {
   const ability = abilities.cards.find((c) => c.id === "boss_ability:p035");
-  const text = ability?.faces.front.lines.map((l) => l.text ?? "").join("\n") ?? "";
+  const text = ability?.faces.front.lines.map((line) => line.text ?? "").join(" ") ?? "";
   if (
     !ability ||
     ability.source_set !== "base" ||
     ability.faces.front.page !== 35 ||
     ability.faces.front.file !== BOSS_ABILITY_SOURCE ||
     !text.includes("Absolute Nothingness") ||
-    !text.includes("untargetable")
+    !text.includes("untargetable") ||
+    !text.includes("occupy one space in their Areas")
   )
     throw new Error("Absolute Nothingness 能力卡 boss_ability:p035 与印刷转录不符");
 }
@@ -39,7 +42,7 @@ function validateLinkedCard(cardId: string, mediumRaw: RawFile, largeRaw: RawFil
     throw new Error(`Absolute Nothingness 战斗卡页码与 id 不一致：${cardId}`);
 }
 
-/** 在已规范化怪物目录中探测 Absolute Nothingness 战斗卡；无卡则返回 pending，有卡则校验并产出 supportCardIds。 */
+/** 在已规范化怪物目录中探测 Absolute Nothingness 战斗卡；无卡则登记区域棋子，有卡则校验并产出 supportCardIds。 */
 export function buildAbsoluteNothingnessSupport(
   medium: NormalizedMonsterMediumFile,
   large: NormalizedMonsterLargeFile,
@@ -57,47 +60,15 @@ export function buildAbsoluteNothingnessSupport(
     validateLinkedCard(card.id, mediumRaw, largeRaw);
   }
 
-  const baseNotes = [
-    "官方规则 R40 / boss_ability:p035：3 枚 Absolute Nothingness 棋子各占怪物防御/远程/支援区域一格，不可被选为目标。",
-    "核心盒规则书组件表为「3x Absolute Nothingness」棋子，非 Monster & Boss Cards 168 张之一；对照 Reflections 有独立 medium 战斗卡。",
-  ];
-
-  if (matches.length === 0) {
-    return absoluteNothingnessSupportSchema.parse({
-      schema: "ddbg-absolute-nothingness-support-v1",
-      status: "pending_monster_card",
-      expectedName: ABSOLUTE_NOTHINGNESS_PRINTED_NAME,
-      miniatureCount: 3,
-      bossActorCardId: "monster_large:p018",
-      abilityCardId: "boss_ability:p035",
-      supportCardIds: [],
-      placements: ["monster_defense", "monster_ranged", "monster_support"],
-      combatReady: true,
-      sources: {
-        rules: "02_DD_CARDS_COREBOX/DD_EN_COREBOX_RULES.pdf",
-        bossAbility: BOSS_ABILITY_SOURCE,
-        bossAbilityPage: 35,
-        monsterMediumPdf: MONSTER_MEDIUM_SOURCE,
-        monsterLargePdf: MONSTER_LARGE_SOURCE,
-        searchedMediumPages: "1-111",
-        searchedLargePages: "1-20",
-      },
-      notes: [
-        ...baseNotes,
-        "待确认（Q-AN-001）：若后续在 medium/large PDF 发现独立战斗卡，经 raw→normalize 入库后本目录可转为 linked 并写入 supportCardIds。",
-      ],
-    });
-  }
-
   return absoluteNothingnessSupportSchema.parse({
     schema: "ddbg-absolute-nothingness-support-v1",
-    status: "linked",
+    status: ids.length ? "linked" : "area_tokens",
     expectedName: ABSOLUTE_NOTHINGNESS_PRINTED_NAME,
-    miniatureCount: 3,
-    bossActorCardId: "monster_large:p018",
+    miniatureCount: ABSOLUTE_NOTHINGNESS_PLACEMENTS.length,
+    bossActorCardId: ANCESTOR_SECOND_FORM.cardId,
     abilityCardId: "boss_ability:p035",
     supportCardIds: ids,
-    placements: ["monster_defense", "monster_ranged", "monster_support"],
+    placements: [...ABSOLUTE_NOTHINGNESS_PLACEMENTS],
     combatReady: true,
     sources: {
       rules: "02_DD_CARDS_COREBOX/DD_EN_COREBOX_RULES.pdf",
@@ -108,6 +79,5 @@ export function buildAbsoluteNothingnessSupport(
       searchedMediumPages: "1-111",
       searchedLargePages: "1-20",
     },
-    notes: baseNotes,
   });
 }

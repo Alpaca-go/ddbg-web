@@ -1,4 +1,5 @@
 import { COLLECTED_VESTAL_SKILLS } from "../bosses/collector";
+import { TIME_HEALS_ALL } from "../bosses/ancestor";
 import {
   MAMMOTH_CYST,
   MAMMOTH_CYST_NO_ACC,
@@ -71,6 +72,7 @@ export const WICKED_SURGE = {
 export const CORE_MONSTER_NO_ACC: readonly ApprovedNoAccSkill[] = [
   ...COLLECTED_VESTAL_SKILLS,
   ...MAMMOTH_CYST_NO_ACC,
+  TIME_HEALS_ALL,
   WICKED_SURGE,
   BONE_BEARER_RALLY,
   {

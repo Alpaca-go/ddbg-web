@@ -67972,6 +67972,7 @@
     "shuffleResist": false,
     "shuffleImmune": false
    },
+   "dodge": 3,
    "speed": 3,
    "resistances": [],
    "immunities": [
@@ -68860,7 +68861,27 @@
         }
        }
       ]
-     ]
+     ],
+     "rules": {
+      "effects": {
+       "source": "print_front",
+       "signatures": [
+        "{target_effects}{heal}10{heal}"
+       ],
+       "effects": [
+        {
+         "type": "heal",
+         "scope": "target",
+         "amount": 10
+        }
+       ]
+      },
+      "coreNoAcc": {
+       "side": "ally",
+       "target": "Most Wounded",
+       "range": 1
+      }
+     }
     }
    ],
    "footer_lines": [

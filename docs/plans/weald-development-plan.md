@@ -9,6 +9,10 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 
 ## 当前进度与下一步
 
+- **2026-12-01 Ancestor 两形态与 Absolute Nothingness 本批修改完成，待验收。** 对照中型怪物 FRONT p105、大型怪物 FRONT p018、Boss Abilities FRONT p034–035。Time Heals All 登记友方目标、射程和治疗量，第二形态三招改用核准攻击与效果，Swift Teleportation 的骰面表归入形态定义。两形态分别发布 Dodge 3、2，速度均为 3。Absolute Nothingness 目录登记为区域棋子，保留部署、不可选中及无先攻行为。Time Heals All 的射程移动与传送和棋子同区的处理继续沿用现行运行时，分别登记在 [Q-202](../rulings.md#q-202time-heals-all-的射程与移动) 和 [Q-203](../rulings.md#q-203swift-teleportation-与区域棋子同区)。
+
+- **验证与下一步。** 临时重建 20 份核心盒文件，发布差异仅涉及两份怪物目录与一份区域棋子目录。集中验收核对满轨治疗与无选招骰、Refashion Them 的双目标与降光、Unmake Them All 的流血、Embrace Futility 的位移待选及传送续接、传送骰序、棋子容量与无先攻，以及旧档严格回放和续玩重存。常规测试、typecheck、lint、生产 build、回放和冒烟留到集中验收。接续 Gestating Heart 的技能与召唤，再迁 Heart of Darkness。 [R-187](../rulings.md#r-187) · [R-218](../rulings.md#r-218)
+
 - **2026-12-01 Ancestor 第一形态复制术补裁修改完成，待验收。** Q-201 已结案。两招使用印刷攻击参数，Imperfect Reproduction 只对命中目标施加压力，Perfect Replication 每次降光，两招都在命中与落空后尝试召唤一次。自动选招与显式命令共用攻击及收尾，旧命令保留原时序。本批主动实施约 12 分钟。20 份发布数据已重建比对，差异为中型怪物 FRONT p105 的两项攻击规则及 Imperfect Reproduction 目标压力投影。集中验收覆盖命中／落空、目标死亡与先攻、伤害待选的续接、旧档严格恢复与续玩重存。下一批接 Time Heals All 与 Ancestor 第二形态。 [R-283](../rulings.md#r-283ancestor-复制术的命中与每次使用效果)
 
 - **2026-12-01 Ancestor 附属 Reflection 技能修改完成，待验收。** 对照核心中型怪物 FRONT p105、p106、p109 和 ADD_014 FRONT p001、p003。Perfect／Imperfect Reflection 四招共用四份核准语义与参数，原版两张及两张补印记录生成八个结构化攻击。旧效果表移除八条重复登记，保留 Reunion 原有的跨行印刷签名、条件伤害、流血和压力投影。第一形态三招现行的降光、压力、治疗和召唤对象归入同一模块，沿用专用结算入口。 [R-187](../rulings.md#r-187)
@@ -388,7 +392,7 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 | 3    | 最暗地牢普通怪物             | 9 张、21 招已迁移，修改完成，待验收                      | 实施约 10 分钟     |
 | 4    | 普通怪物属性及选招           | 33 张卡的已核准字段修改完成，待验收                      | 实施约 17 分钟     |
 | 5    | 遗迹 Boss 与附属单位         | 四组已核准内容及 Fanatic／Pyre 补裁修改完成，待验收 | 实施约 41 分钟 |
-| 6    | 最暗地牢 Boss 与附属单位     | 三组中途 Boss、Ancestor 第一形态开局和 Reflection 技能已改，待验收。续迁最终战技能 | 已实施约 48 分钟，整步预计 4–8 小时 |
+| 6    | 最暗地牢 Boss 与附属单位     | 三组中途 Boss、Ancestor 两形态与附属单位已改，待验收。续迁 Gestating Heart 与 Heart of Darkness | 整步预计 4–8 小时 |
 | 7    | 其余核心内容                 | 奇物、村庄、任务、房间、板块、饰品及英雄交叉检查         | 5–11 小时          |
 | 8    | 集中验收                     | 临时目录重建对比、定向战斗及旧档回放、质量闸门与关键冒烟 | 1–3 小时           |
 

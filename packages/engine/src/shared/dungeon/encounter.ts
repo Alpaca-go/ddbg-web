@@ -1161,8 +1161,7 @@ export function finishTurnStartAfterStatus(
           ...removed.events,
           {
             type: "dungeonUpdated",
-            message:
-              "Absolute Nothingness 无战斗行动，自动结束怪物回合（boss_ability:p035；wiki 占位）",
+            message: "Absolute Nothingness 无战斗行动，自动结束怪物回合",
           },
         ])
       : hagIEmptyCauldronSkipsAction(removed.state, actorId)

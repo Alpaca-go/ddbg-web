@@ -25,6 +25,7 @@ import {
 } from "../ancestor/ancestor1-reflections-guard";
 import { readFinalBattlePlanAfterDarkestVictory } from "../darkest/darkest-content";
 import { appendAbsoluteNothingnessSupportEntities } from "../ancestor/ancestor2-absolute-nothingness";
+import { ABSOLUTE_NOTHINGNESS_PLACEMENTS } from "../../../../../data/src/core/bosses/absolute-nothingness-support";
 import roomCatalog from "../../../../../data/normalized/corebox/room_tile_geometry.json";
 import {
   ancestorRoomSchema,
@@ -274,7 +275,7 @@ export function deployFinalBattleForm(state: GameState): ApplyResult {
     monsters = appended.monsters;
     spawnedMonsters = appended.entities.filter((entity) => entity.side === "monster");
     if (appended.placed.length)
-      nothingnessDeployMessage = `；Absolute Nothingness ${appended.placed.length}/3（${appended.placed.join("、")}；boss_ability:p035）`;
+      nothingnessDeployMessage = `；Absolute Nothingness ${appended.placed.length}/${ABSOLUTE_NOTHINGNESS_PLACEMENTS.length}（${appended.placed.join("、")}）`;
   }
 
   if (!state.battle) {

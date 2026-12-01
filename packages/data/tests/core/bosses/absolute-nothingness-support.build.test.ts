@@ -35,17 +35,19 @@ if (process.env.WRITE_ABSOLUTE_NOTHINGNESS === "1")
   writeFileSync(target, `${JSON.stringify(built, null, 1)}\n`);
 const file = absoluteNothingnessSupportSchema.parse(JSON.parse(readFileSync(target, "utf8")));
 
-it("核心盒怪物 PDF 无 Absolute Nothingness 战斗卡；目录为 pending 且 supportCardIds 为空", () => {
+it("核心盒怪物 PDF 无 Absolute Nothingness 战斗卡；目录启用区域棋子", () => {
   expect(loadNormalizedCorebox().absolute_nothingness_support).toEqual(built);
   expect(built).toEqual(file);
   expect(findAbsoluteNothingnessMonsterCards(medium, large)).toEqual([]);
-  expect(built.status).toBe("pending_monster_card");
+  expect(built.status).toBe("area_tokens");
   expect(built.supportCardIds).toEqual([]);
   expect(built.abilityCardId).toBe("boss_ability:p035");
   expect(built.combatReady).toBe(true);
-  expect(readAbsoluteNothingnessSupport(built).notes.join(" ")).toContain(
-    "3x Absolute Nothingness",
-  );
+  expect(readAbsoluteNothingnessSupport(built).placements).toEqual([
+    "monster_defense",
+    "monster_ranged",
+    "monster_support",
+  ]);
 });
 
 it("ancestor2 形态 supportCardIds 与 Absolute Nothingness 目录一致（当前皆为空）", () => {

@@ -1,3 +1,4 @@
+import { ANCESTOR_SECOND_FORM_ATTACKS } from "../../../../../data/src/core/bosses/ancestor";
 import {
   distance,
   rejectBattleCommand,
@@ -7,14 +8,13 @@ import {
 import { playMonsterSkill } from "../../../shared/battle/battle-monster";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { selectMonsterTarget, type MonsterTargetHero } from "../../../shared/core/monster-target";
-import { readMonsterAttackView } from "../../../shared/core/monster-skill";
+import { monsterSkillTarget, readMonsterAttackView } from "../../../shared/core/monster-skill";
 import { ANCESTOR_2_MONSTER_CARD_ID } from "./ancestor2-swift-teleportation";
 import { readFinalFormSequence } from "../final/final-form-sequence";
 
-/** `monster_large:p018` · boss_ability:p035 三招 Acc/Crit/伤害（slot 1/2/3 效果线均已 verified）。 */
-export const REFASHION_THEM_SKILL_SLOT = 1;
-export const UNMAKE_THEM_ALL_SKILL_SLOT = 2;
-export const EMBRACE_FUTILITY_SKILL_SLOT = 3;
+export const REFASHION_THEM_SKILL_SLOT = ANCESTOR_SECOND_FORM_ATTACKS[0].slot;
+export const UNMAKE_THEM_ALL_SKILL_SLOT = ANCESTOR_SECOND_FORM_ATTACKS[1].slot;
+export const EMBRACE_FUTILITY_SKILL_SLOT = ANCESTOR_SECOND_FORM_ATTACKS[2].slot;
 
 function ancestor2Active(state: GameState): boolean {
   const sequence = readFinalFormSequence(state);
@@ -29,16 +29,10 @@ function resolveAncestor2Actor(
   const battle = state.battle;
   if (!battle?.encounter) return rejectBattleCommand(state, "尚未进入战斗回合");
   if (!ancestor2Active(state))
-    return rejectBattleCommand(
-      state,
-      `${skillLabel} 仅适用于最终战 Ancestor 2 形态（boss_ability:p035）`,
-    );
+    return rejectBattleCommand(state, `${skillLabel} 仅适用于最终战 Ancestor 2 形态`);
   const turn = battle.encounter.turn;
   if (turn?.type !== "monster" || turn.actorId !== actorId)
-    return rejectBattleCommand(
-      state,
-      `${skillLabel} 须于 Ancestor 2 怪物回合执行（boss_ability:p035）`,
-    );
+    return rejectBattleCommand(state, `${skillLabel} 须于 Ancestor 2 怪物回合执行`);
   const actor = battle.entities.find((entity) => entity.id === actorId);
   if (
     !actor ||
@@ -46,12 +40,12 @@ function resolveAncestor2Actor(
     actor.dead ||
     actor.monsterCardId !== ANCESTOR_2_MONSTER_CARD_ID
   )
-    return rejectBattleCommand(state, `仅 Ancestor 2 实体可执行 ${skillLabel}（R-048）`);
-  if (actor.life === undefined) return rejectBattleCommand(state, "Ancestor 2 缺少 Life（R-048）");
+    return rejectBattleCommand(state, `仅 Ancestor 2 实体可执行 ${skillLabel}`);
+  if (actor.life === undefined) return rejectBattleCommand(state, "Ancestor 2 缺少 Life");
   return { battle, actor };
 }
 
-function selectPrintedHeroTarget(
+function selectAncestor2Target(
   state: GameState,
   battle: BattleState,
   actor: BattleEntity,
@@ -59,7 +53,7 @@ function selectPrintedHeroTarget(
   skillLabel: string,
 ): { readonly targetId: string } | ApplyResult {
   const card = battle.monsters?.find((entry) => entry.id === actor.monsterCardId);
-  if (!card) return rejectBattleCommand(state, "Ancestor 2 战斗目录缺失（R-048）");
+  if (!card) return rejectBattleCommand(state, "Ancestor 2 战斗目录缺失");
   const attack = readMonsterAttackView(card, skillSlot);
   if (attack.status === "refused") return rejectBattleCommand(state, attack.reason);
   const heroes: MonsterTargetHero[] = [];
@@ -68,7 +62,7 @@ function selectPrintedHeroTarget(
       !battle.areas.some((area) => area.id === actor.areaId) ||
       !battle.areas.some((area) => area.id === hero.areaId)
     )
-      return rejectBattleCommand(state, "角色区域不在已核实几何内（R-048）");
+      return rejectBattleCommand(state, "角色区域不在已核实几何内");
     heroes.push({
       id: hero.id,
       areaId: hero.areaId,
@@ -84,14 +78,14 @@ function selectPrintedHeroTarget(
   const picked = selectMonsterTarget(
     {
       verification: card.verification,
-      skills: card.skills.map((skill) => ({ slot: skill.slot, target: skill.target ?? null })),
+      skills: card.skills.map((skill) => ({ slot: skill.slot, target: monsterSkillTarget(skill) })),
     },
     skillSlot,
     heroes,
   );
   if (picked.status === "refused") return rejectBattleCommand(state, picked.reason);
   if (picked.status === "noFiniteTarget")
-    return rejectBattleCommand(state, `${skillLabel}：无卡面目标优先级下的有限距离英雄（R-048）`);
+    return rejectBattleCommand(state, `${skillLabel}：无卡面目标优先级下的有限距离英雄`);
   return { targetId: picked.targetId };
 }
 
@@ -106,8 +100,8 @@ function runAncestor2SkillAcc(
   const { battle, actor } = resolved;
   const card = battle.monsters?.find((entry) => entry.id === actor.monsterCardId);
   if (!card || actor.life !== card.life)
-    return rejectBattleCommand(state, "Ancestor 2 Life 与规范化卡不一致（R-048）");
-  const targetPick = selectPrintedHeroTarget(state, battle, actor, skillSlot, skillLabel);
+    return rejectBattleCommand(state, "Ancestor 2 Life 与规范化卡不一致");
+  const targetPick = selectAncestor2Target(state, battle, actor, skillSlot, skillLabel);
   if ("events" in targetPick) return targetPick;
 
   const prepared: GameState = {
@@ -122,8 +116,6 @@ function runAncestor2SkillAcc(
       },
     },
   };
-  const skill = card.skills.find((entry) => entry.slot === skillSlot);
-  const skillPlan = skill?.rules?.effects;
   const played = playMonsterSkill(prepared, {
     type: "playMonsterSkill",
     actorId: actor.id,
@@ -131,13 +123,12 @@ function runAncestor2SkillAcc(
     targetId: targetPick.targetId,
   });
   if (played.events.some((event) => event.type === "commandRefused")) return played;
-  const effectNote = skillPlan ? "含 verified 效果线" : "效果线 hold";
   return {
     ...played,
     events: [
       {
         type: "dungeonUpdated",
-        message: `Ancestor 2 · ${skillLabel}：Acc 最小结算（slot ${skillSlot}；目标 ${targetPick.targetId}；${effectNote}；boss_ability:p035）`,
+        message: `Ancestor 2 · ${skillLabel}：选定目标 ${targetPick.targetId}`,
       },
       ...played.events,
     ],
@@ -145,15 +136,30 @@ function runAncestor2SkillAcc(
 }
 
 export function applyAncestor2RefashionThem(state: GameState, actorId: string): ApplyResult {
-  return runAncestor2SkillAcc(state, actorId, REFASHION_THEM_SKILL_SLOT, "Refashion Them");
+  return runAncestor2SkillAcc(
+    state,
+    actorId,
+    REFASHION_THEM_SKILL_SLOT,
+    ANCESTOR_SECOND_FORM_ATTACKS[0].skill,
+  );
 }
 
 export function applyAncestor2UnmakeThemAll(state: GameState, actorId: string): ApplyResult {
-  return runAncestor2SkillAcc(state, actorId, UNMAKE_THEM_ALL_SKILL_SLOT, "Unmake Them All");
+  return runAncestor2SkillAcc(
+    state,
+    actorId,
+    UNMAKE_THEM_ALL_SKILL_SLOT,
+    ANCESTOR_SECOND_FORM_ATTACKS[1].skill,
+  );
 }
 
 export function applyAncestor2EmbraceFutility(state: GameState, actorId: string): ApplyResult {
-  return runAncestor2SkillAcc(state, actorId, EMBRACE_FUTILITY_SKILL_SLOT, "Embrace Futility");
+  return runAncestor2SkillAcc(
+    state,
+    actorId,
+    EMBRACE_FUTILITY_SKILL_SLOT,
+    ANCESTOR_SECOND_FORM_ATTACKS[2].skill,
+  );
 }
 
 export type ApplyAncestor2RefashionThemCommand = {

@@ -81,7 +81,7 @@ export type BattleEntity = PassiveHolder &
     /** 怪物占姿态格数，必须由已核实数据提供；先攻接入时不猜大型与否。 */
     readonly stanceSlots?: 1 | 2;
     readonly monsterCardId?: string;
-    /** boss_ability:p035 · Absolute Nothingness 等不可被选为技能目标（仍占姿态位）。 */
+    /** Absolute Nothingness 等不可被选为技能目标（仍占姿态位）。 */
     readonly untargetable?: true;
     /** Weald W-04：坏死真菌，非法技能先攻目标。 */
     readonly necroticFungus?: true;
@@ -561,7 +561,7 @@ export function createBattleState(seed: number, setup: BattleSetup): GameState {
           (entity.stanceSlots ?? 1) !== 1
         )
           throw new Error(
-            "Absolute Nothingness 合成实体须 wiki Life/Dodge、untargetable 与 1 格占位（R-048）",
+            "Absolute Nothingness 合成实体须符合区域棋子的存档属性、不可选中和单格占位",
           );
       } else if (entity.necroticFungus === true) {
         if (

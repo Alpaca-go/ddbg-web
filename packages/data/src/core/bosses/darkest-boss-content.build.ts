@@ -1,5 +1,9 @@
 import { SHUFFLING_HORROR, SHUFFLING_HORROR_SUMMON_IDS } from "./shuffling-horror";
-import { ANCESTOR_FIRST_FORM, ANCESTOR_STARTING_REFLECTIONS } from "./ancestor";
+import {
+  ANCESTOR_FIRST_FORM,
+  ANCESTOR_SECOND_FORM,
+  ANCESTOR_STARTING_REFLECTIONS,
+} from "./ancestor";
 import { MAMMOTH_CYST, WHITE_CELL_STALK } from "./mammoth-cyst";
 import { TEMPLARS, TEMPLAR_ACTIONS_PER_ROUND } from "./templars";
 import type { RawFile } from "../../shared/extract/raw";
@@ -145,7 +149,14 @@ export function buildDarkestBossContent(
         },
         {
           id: "ancestor2",
-          actor: actor("monster_large:p018", 35, "Ancestor 2nd Form", "aggressive", 2, 2),
+          actor: actor(
+            ANCESTOR_SECOND_FORM.cardId,
+            ANCESTOR_SECOND_FORM.abilityPage,
+            ANCESTOR_SECOND_FORM.abilityName,
+            "aggressive",
+            ANCESTOR_SECOND_FORM.initiativeCards,
+            ANCESTOR_SECOND_FORM.actionsPerRound,
+          ),
           supportCardIds: absoluteNothingness.supportCardIds,
           combatReady: true,
         },

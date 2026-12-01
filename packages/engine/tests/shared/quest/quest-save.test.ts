@@ -6,6 +6,7 @@ import type { Command, GameState } from "../../../src/shared/core/command";
 import type { QuestStart } from "../../../../data/src/shared/quest-save";
 import { HERO_SKILL_TRINKET_IDS } from "../../../../data/src/core/heroes/hero-skill-trinkets";
 import { DARKEST_MONSTER_IDENTITIES } from "../../../../data/src/core/monsters/darkest-monster-pool";
+import { TIME_HEALS_ALL } from "../../../../data/src/core/bosses/ancestor";
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";
 import { naturalParty, naturalQuest } from "../../helpers/natural-quest";
 
@@ -881,6 +882,8 @@ it.each([0, 3, 9, 52])(
             const { coreAttack: _attack, coreNoAcc: _noAcc, ...previousRules } = rules;
             void _attack;
             void _noAcc;
+            if (card.id === TIME_HEALS_ALL.id && skill.slot === TIME_HEALS_ALL.slot)
+              delete previousRules.effects;
             return Object.keys(previousRules).length ? { ...legacy, rules: previousRules } : legacy;
           }),
         })),

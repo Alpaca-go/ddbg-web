@@ -1,4 +1,9 @@
-import { ANCESTOR_FIRST_FORM, ANCESTOR_FIRST_FORM_SKILLS } from "../../../../data/src/core/bosses/ancestor";
+import {
+  ANCESTOR_FIRST_FORM,
+  ANCESTOR_FIRST_FORM_SKILLS,
+  ANCESTOR_SECOND_FORM,
+  TIME_HEALS_ALL,
+} from "../../../../data/src/core/bosses/ancestor";
 import { SHUFFLING_HORROR } from "../../../../data/src/core/bosses/shuffling-horror";
 import { MAMMOTH_CYST, WHITE_CELL_STALK } from "../../../../data/src/core/bosses/mammoth-cyst";
 import { TEMPLARS } from "../../../../data/src/core/bosses/templars";
@@ -23,7 +28,8 @@ const coreMonsterRuleMigrations = [
     value: attack,
     addedEffects:
       attack.summonOnHit ||
-      (id === ANCESTOR_FIRST_FORM.cardId && slot === ANCESTOR_FIRST_FORM_SKILLS.imperfectReproduction.slot)
+      (id === ANCESTOR_FIRST_FORM.cardId &&
+        slot === ANCESTOR_FIRST_FORM_SKILLS.imperfectReproduction.slot)
         ? effects
         : undefined,
   })),
@@ -33,7 +39,8 @@ const coreMonsterRuleMigrations = [
     slot,
     key: "coreNoAcc",
     value: rule,
-    addedEffects: undefined,
+    addedEffects:
+      id === TIME_HEALS_ALL.id && slot === TIME_HEALS_ALL.slot ? TIME_HEALS_ALL.effects : undefined,
   })),
 ];
 
@@ -97,6 +104,7 @@ function upgradeCoreBossDodge(
   equal: (old: unknown, current: unknown) => boolean,
 ): RecordView {
   const boss =
+    [ANCESTOR_FIRST_FORM, ANCESTOR_SECOND_FORM].find(({ cardId }) => cardId === before.id) ??
     [MAMMOTH_CYST, WHITE_CELL_STALK].find(({ id }) => id === before.id) ??
     (SHUFFLING_HORROR.id === before.id ? SHUFFLING_HORROR : undefined) ??
     Object.values(TEMPLARS).find(({ id }) => id === before.id) ??

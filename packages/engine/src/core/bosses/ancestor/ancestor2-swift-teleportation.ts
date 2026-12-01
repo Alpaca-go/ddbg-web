@@ -1,3 +1,4 @@
+import { ANCESTOR_SECOND_FORM } from "../../../../../data/src/core/bosses/ancestor";
 import type { ApplyResult, GameEvent, GameState } from "../../../shared/core/command";
 import {
   rejectBattleCommand,
@@ -9,8 +10,7 @@ import type { SkillStance } from "../../heroes/hero-skill";
 import { FINAL_BATTLE_MONSTER_STANCE_AREAS } from "../final/final-battle-deploy";
 import { readFinalFormSequence } from "../final/final-form-sequence";
 
-/** boss_ability:p035 · Ancestor 2nd Form 主体。 */
-export const ANCESTOR_2_MONSTER_CARD_ID = "monster_large:p018" as const;
+export const ANCESTOR_2_MONSTER_CARD_ID = ANCESTOR_SECOND_FORM.cardId;
 
 const STANCE_ORDER: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
 
@@ -35,12 +35,8 @@ function occupiedMonsterStanceIndexes(battle: BattleState, excludeEntityId?: str
   return occupied;
 }
 
-/** boss_ability:p035 骰面 → 目标姿态（10 为不传送）。 */
 export function swiftTeleportStanceFromDie(die: number): SkillStance | null {
-  if (die >= 1 && die <= 3) return "defensive";
-  if (die >= 4 && die <= 6) return "ranged";
-  if (die >= 7 && die <= 9) return "support";
-  return null;
+  return ANCESTOR_SECOND_FORM.swiftTeleportation[die - 1] ?? null;
 }
 
 function canOccupyMonsterStance(occupied: Set<number>, width: 1 | 2, stance: SkillStance): boolean {
@@ -63,7 +59,7 @@ function rollSwiftTeleportDie(
     events: [
       {
         type: "dungeonUpdated",
-        message: `Ancestor 2 · Swift Teleportation：d10=${die}（boss_ability:p035）`,
+        message: `Ancestor 2 · Swift Teleportation：d10=${die}`,
       },
     ],
   };
@@ -87,7 +83,7 @@ function applySwiftTeleportToStance(
       events: [
         {
           type: "dungeonUpdated",
-          message: `Ancestor 2 · Swift Teleportation：${stance} 姿态轨无连续空位，不移动（与 Summon 占位规则一致；R-048）`,
+          message: `Ancestor 2 · Swift Teleportation：${stance} 姿态轨无连续空位，不移动`,
         },
       ],
     };
@@ -102,7 +98,7 @@ function applySwiftTeleportToStance(
     events: [
       {
         type: "dungeonUpdated",
-        message: `Ancestor 2 · Swift Teleportation：${actor.id} → ${stance}（${areaId}；boss_ability:p035）`,
+        message: `Ancestor 2 · Swift Teleportation：${actor.id} → ${stance}（${areaId}）`,
       },
     ],
   };
@@ -115,16 +111,10 @@ function resolveAncestor2ActorForSwiftTeleport(
   const battle = state.battle;
   if (!battle?.encounter) return rejectBattleCommand(state, "尚未进入战斗回合");
   if (!ancestor2Active(state))
-    return rejectBattleCommand(
-      state,
-      "Swift Teleportation 仅适用于最终战 Ancestor 2 形态（boss_ability:p035）",
-    );
+    return rejectBattleCommand(state, "Swift Teleportation 仅适用于最终战 Ancestor 2 形态");
   const turn = battle.encounter.turn;
   if (turn?.type !== "monster" || turn.actorId !== actorId)
-    return rejectBattleCommand(
-      state,
-      "Swift Teleportation 须在 Ancestor 2 怪物行动后执行（boss_ability:p035）",
-    );
+    return rejectBattleCommand(state, "Swift Teleportation 须在 Ancestor 2 怪物行动后执行");
   const actor = battle.entities.find((entity) => entity.id === actorId);
   if (
     !actor ||
@@ -132,7 +122,7 @@ function resolveAncestor2ActorForSwiftTeleport(
     actor.dead ||
     actor.monsterCardId !== ANCESTOR_2_MONSTER_CARD_ID
   )
-    return rejectBattleCommand(state, "仅 Ancestor 2 实体可 Swift Teleportation（R-048）");
+    return rejectBattleCommand(state, "仅 Ancestor 2 实体可 Swift Teleportation");
   return { battle, actor };
 }
 
@@ -150,7 +140,7 @@ function runSwiftTeleportation(state: GameState, actorId: string): ApplyResult {
         ...rolled.events,
         {
           type: "dungeonUpdated",
-          message: "Ancestor 2 · Swift Teleportation：10 不传送（boss_ability:p035）",
+          message: "Ancestor 2 · Swift Teleportation：10 不传送",
         },
       ],
     };
@@ -164,7 +154,7 @@ function runSwiftTeleportation(state: GameState, actorId: string): ApplyResult {
 }
 
 /**
- * 显式命令：Ancestor 2 结束一次行动后掷 d10 并按 boss_ability:p035 传送（不代替 finishTurn）。
+ * 显式命令：Ancestor 2 结束一次行动后掷 d10 并尝试传送（不代替 finishTurn）。
  */
 export function applyAncestor2SwiftTeleportation(state: GameState, actorId: string): ApplyResult {
   return runSwiftTeleportation(state, actorId);

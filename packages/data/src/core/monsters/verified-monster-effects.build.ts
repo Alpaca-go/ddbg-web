@@ -15,47 +15,6 @@ const entries: readonly {
   signature: string | readonly string[];
   effects: MonsterEffectPlan["effects"];
 }[] = [
-  // A-01：`monster_large:p018` slot 1 Refashion Them · FRONT p018（R-001 / R-048）。
-  {
-    id: "monster_large:p018",
-    name: "Ancestor 2",
-    level: 3,
-    pages: [18],
-    slot: 1,
-    signature: "{target_effects}3{bleed}3t,{stress}+1,{light}-1",
-    effects: [
-      { type: "status", scope: "target", kind: "bleed", amount: 3, duration: 3 },
-      { type: "stress", scope: "target", amount: 1 },
-      { type: "light", scope: "target", amount: -1 },
-    ],
-  },
-  // A-01：`monster_large:p018` slot 2 Unmake Them All · FRONT p018（R-001 / R-048）。
-  {
-    id: "monster_large:p018",
-    name: "Ancestor 2",
-    level: 3,
-    pages: [18],
-    slot: 2,
-    signature: "{target_effects}2{bleed}4t,{stress}+1",
-    effects: [
-      { type: "status", scope: "target", kind: "bleed", amount: 2, duration: 4 },
-      { type: "stress", scope: "target", amount: 1 },
-    ],
-  },
-  // A-01：`monster_large:p018` slot 3 Embrace Futility · FRONT p018（R-001 / R-048）。
-  {
-    id: "monster_large:p018",
-    name: "Ancestor 2",
-    level: 3,
-    pages: [18],
-    slot: 3,
-    signature: "{target_effects}{debuff}2t,{stress}+2,{shuffle}Push2",
-    effects: [
-      { type: "status", scope: "target", kind: "debuff", duration: 2 },
-      { type: "stress", scope: "target", amount: 2 },
-      { type: "shuffle", scope: "target", direction: "push", distance: 2 },
-    ],
-  },
   // A-01：`monster_large:p020` slot 1 Know This · FRONT p020（R-001 / R-048）。
   {
     id: "monster_large:p020",

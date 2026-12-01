@@ -91,7 +91,7 @@ export function applyAncestor1SkillFromStanceSelection(
       events: [
         {
           type: "dungeonUpdated",
-          message: "Ancestor 1 · 姿态轨全满 → Time Heals All（slot 3；boss_ability:p034）",
+          message: "Ancestor 1 · 姿态轨全满，使用 Time Heals All",
         },
         ...healed.events,
       ],

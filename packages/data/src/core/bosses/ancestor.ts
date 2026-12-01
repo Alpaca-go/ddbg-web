@@ -1,11 +1,34 @@
 import type { ApprovedAttack } from "../monsters/core-monster-attacks";
+import type { ApprovedNoAccSkill } from "../monsters/core-monster-no-acc";
 
 export const ANCESTOR_FIRST_FORM = {
   cardId: "monster_medium:p105",
   abilityPage: 34,
   abilityName: "Ancestor 1st Form",
+  dodge: 3,
   initiativeCards: 4,
   actionsPerRound: "special",
+} as const;
+
+export const ANCESTOR_SECOND_FORM = {
+  cardId: "monster_large:p018",
+  abilityPage: 35,
+  abilityName: "Ancestor 2nd Form",
+  dodge: 2,
+  initiativeCards: 2,
+  actionsPerRound: 2,
+  swiftTeleportation: [
+    "defensive",
+    "defensive",
+    "defensive",
+    "ranged",
+    "ranged",
+    "ranged",
+    "support",
+    "support",
+    "support",
+    null,
+  ],
 } as const;
 
 export const ANCESTOR_REFLECTIONS = {
@@ -20,12 +43,80 @@ export const ANCESTOR_STARTING_REFLECTIONS = [
   ANCESTOR_REFLECTIONS.perfect,
 ] as const;
 
-
 export const ANCESTOR_FIRST_FORM_SKILLS = {
   perfectReplication: { slot: 1, lightDelta: -1, summon: ANCESTOR_REFLECTIONS.perfect },
   imperfectReproduction: { slot: 2, stress: 2, summon: ANCESTOR_REFLECTIONS.imperfect },
-  timeHealsAll: { slot: 3, heal: 10 },
 } as const;
+
+export const TIME_HEALS_ALL = {
+  id: ANCESTOR_FIRST_FORM.cardId,
+  name: "Ancestor 1",
+  level: 3,
+  slot: 3,
+  skill: "Time Heals All",
+  rule: { side: "ally", target: "Most Wounded", range: 1 },
+  effects: [{ type: "heal", scope: "target", amount: 10 }],
+} as const satisfies ApprovedNoAccSkill;
+
+const secondForm = { id: ANCESTOR_SECOND_FORM.cardId, name: "Ancestor 2", level: 3 } as const;
+export const ANCESTOR_SECOND_FORM_ATTACKS = [
+  {
+    ...secondForm,
+    slot: 1,
+    skill: "Refashion Them",
+    attack: {
+      target: "Crowded",
+      range: 1,
+      targets: 2,
+      crit: 2,
+      criticalDamage: 16,
+      acc: 12,
+      damage: 9,
+    },
+    effects: [
+      { type: "status", scope: "target", kind: "bleed", duration: 3, amount: 3 },
+      { type: "stress", scope: "target", amount: 1 },
+      { type: "light", scope: "target", amount: -1 },
+    ],
+  },
+  {
+    ...secondForm,
+    slot: 2,
+    skill: "Unmake Them All",
+    attack: {
+      target: "Furthest",
+      range: 2,
+      targets: 1,
+      crit: 1,
+      criticalDamage: 8,
+      acc: 12,
+      damage: 4,
+    },
+    effects: [
+      { type: "status", scope: "target", kind: "bleed", duration: 4, amount: 2 },
+      { type: "stress", scope: "target", amount: 1 },
+    ],
+  },
+  {
+    ...secondForm,
+    slot: 3,
+    skill: "Embrace Futility",
+    attack: {
+      target: "Closest",
+      range: 0,
+      targets: 1,
+      crit: 0,
+      criticalDamage: 4,
+      acc: 12,
+      damage: 2,
+    },
+    effects: [
+      { type: "status", scope: "target", kind: "debuff", duration: 2 },
+      { type: "stress", scope: "target", amount: 2 },
+      { type: "shuffle", scope: "target", direction: "push", distance: 2 },
+    ],
+  },
+] as const satisfies readonly ApprovedAttack[];
 
 export const REFLECTION_REPRINTS: Readonly<Record<string, string>> = {
   "monster_medium:ADD_014:p001": ANCESTOR_REFLECTIONS.perfect,
@@ -45,7 +136,13 @@ export const ANCESTOR_REPLICATION_ATTACKS: readonly ApprovedAttack[] = [
     slot: ANCESTOR_FIRST_FORM_SKILLS.perfectReplication.slot,
     skill: "Perfect Replication",
     attack: {
-      target: "Closest", range: 0, targets: 1, crit: 2, criticalDamage: 4, acc: 12, damage: 2,
+      target: "Closest",
+      range: 0,
+      targets: 1,
+      crit: 2,
+      criticalDamage: 4,
+      acc: 12,
+      damage: 2,
     },
   },
   {
@@ -53,10 +150,20 @@ export const ANCESTOR_REPLICATION_ATTACKS: readonly ApprovedAttack[] = [
     slot: ANCESTOR_FIRST_FORM_SKILLS.imperfectReproduction.slot,
     skill: "Imperfect Reproduction",
     attack: {
-      target: "Most Stressed", range: 1, targets: 1, crit: 1, criticalDamage: 4, acc: 12, damage: 2,
+      target: "Most Stressed",
+      range: 1,
+      targets: 1,
+      crit: 1,
+      criticalDamage: 4,
+      acc: 12,
+      damage: 2,
     },
     effects: [
-      { type: "stress", scope: "target", amount: ANCESTOR_FIRST_FORM_SKILLS.imperfectReproduction.stress },
+      {
+        type: "stress",
+        scope: "target",
+        amount: ANCESTOR_FIRST_FORM_SKILLS.imperfectReproduction.stress,
+      },
     ],
   },
 ];

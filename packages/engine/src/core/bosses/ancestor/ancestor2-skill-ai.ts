@@ -1,3 +1,4 @@
+import { ANCESTOR_SECOND_FORM_ATTACKS } from "../../../../../data/src/core/bosses/ancestor";
 import type { SkillStance } from "../../heroes/hero-skill";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
@@ -30,13 +31,6 @@ export function ancestor2SkillAiShouldReplacePrepare(state: GameState, actorId: 
   );
 }
 
-function skillLabelFromSlot(slot: number): string | null {
-  if (slot === REFASHION_THEM_SKILL_SLOT) return "Refashion Them";
-  if (slot === UNMAKE_THEM_ALL_SKILL_SLOT) return "Unmake Them All";
-  if (slot === EMBRACE_FUTILITY_SKILL_SLOT) return "Embrace Futility";
-  return null;
-}
-
 function applyAncestor2SkillBySlot(
   state: GameState,
   actorId: string,
@@ -46,15 +40,12 @@ function applyAncestor2SkillBySlot(
   if (skillSlot === UNMAKE_THEM_ALL_SKILL_SLOT) return applyAncestor2UnmakeThemAll(state, actorId);
   if (skillSlot === EMBRACE_FUTILITY_SKILL_SLOT)
     return applyAncestor2EmbraceFutility(state, actorId);
-  return rejectBattleCommand(
-    state,
-    `Ancestor 2 姿态选招 slot ${skillSlot} 非 Acc 三招（1–3；boss_ability:p035 / R-048）`,
-  );
+  return rejectBattleCommand(state, `Ancestor 2 姿态选招 slot ${skillSlot} 非 Acc 三招`);
 }
 
 /**
  * `prepareMonsterAction` 专用：按 `monster_large:p018` 已核实 `stanceGroups` 掷选招骰，
- * 映射 slot 1–3 后调用 #455 Acc 显式命令（含 `finishTurn` 与 Swift Teleportation 钩子）。
+ * 选招后调用同一显式攻击入口，行动结束时执行 Swift Teleportation。
  */
 export function applyAncestor2SkillFromStanceSelection(
   state: GameState,
@@ -75,13 +66,13 @@ export function applyAncestor2SkillFromStanceSelection(
     !card ||
     actor.monsterCardId !== ANCESTOR_2_MONSTER_CARD_ID
   )
-    return rejectBattleCommand(state, "Ancestor 2 或战斗目录不可用（R-048）");
+    return rejectBattleCommand(state, "Ancestor 2 或战斗目录不可用");
   if (!ancestor2Fighting(state))
     return rejectBattleCommand(state, "Ancestor 2 选招 AI 仅适用于最终战 ancestor2 形态");
 
   const position = STANCES.indexOf(actor.stance!);
   if (position < 0 || (actor.stanceSlots !== 1 && actor.stanceSlots !== 2))
-    return rejectBattleCommand(state, "缺少已核实的怪物姿态 / 占格数（R-048）");
+    return rejectBattleCommand(state, "缺少已核实的怪物姿态 / 占格数");
   const occupied = STANCES.slice(position, position + actor.stanceSlots);
 
   let pick = selectMonsterSkill(card, occupied);
@@ -95,12 +86,9 @@ export function applyAncestor2SkillFromStanceSelection(
     return rejectBattleCommand(state, pick.status === "refused" ? pick.reason : "选招骰表无效");
   }
 
-  const label = skillLabelFromSlot(pick.skillSlot);
+  const label = ANCESTOR_SECOND_FORM_ATTACKS.find(({ slot }) => slot === pick.skillSlot)?.skill;
   if (!label)
-    return rejectBattleCommand(
-      state,
-      `Ancestor 2 选招 slot ${pick.skillSlot} 不在 Acc 三招范围（R-048）`,
-    );
+    return rejectBattleCommand(state, `Ancestor 2 选招 slot ${pick.skillSlot} 不在 Acc 三招范围`);
 
   const rolledState: GameState = {
     ...state,
@@ -119,7 +107,7 @@ export function applyAncestor2SkillFromStanceSelection(
     events: [
       {
         type: "dungeonUpdated",
-        message: `Ancestor 2 · 姿态选招：${rollNote} → ${label}（slot ${pick.skillSlot}；boss_ability:p035）`,
+        message: `Ancestor 2 · 姿态选招：${rollNote} → ${label}（slot ${pick.skillSlot}）`,
       },
       ...played.events,
     ],

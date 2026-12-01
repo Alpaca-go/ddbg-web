@@ -14,10 +14,10 @@ import type { MonsterCardView } from "../../../shared/core/monster-skill";
 import { FINAL_BATTLE_MONSTER_STANCE_AREAS } from "../final/final-battle-deploy";
 import { readFinalFormSequence } from "../final/final-form-sequence";
 
-/** 无印刷战斗卡时的稳定合成 id（`absolute_nothingness_support.json` / Q-AN-001）。 */
+/** 存档使用的区域棋子目录 ID。 */
 export const ABSOLUTE_NOTHINGNESS_MONSTER_CARD_ID = "support:absolute_nothingness" as const;
 
-/** Kyries 批准采用 DD wiki 数值（非印刷卡；见 phase5 运行时文档）。 */
+/** 区域棋子的历史存档属性。 */
 export const ABSOLUTE_NOTHINGNESS_LIFE = 999;
 export const ABSOLUTE_NOTHINGNESS_DODGE = 999;
 
@@ -42,12 +42,11 @@ export function isAbsoluteNothingnessEntity(entity: BattleEntity): boolean {
 }
 
 export function absoluteNothingnessTargetRefusal(target: BattleEntity | undefined): string | null {
-  if (target && isAbsoluteNothingnessEntity(target))
-    return "Absolute Nothingness 不可被选为目标（boss_ability:p035）";
+  if (target && isAbsoluteNothingnessEntity(target)) return "Absolute Nothingness 不可被选为目标";
   return null;
 }
 
-/** 合成目录卡：Life 与 wiki 一致；`Cosmic` 写入 `type_position_tags`（无独立 type 字段）。 */
+/** 为区域棋子提供与历史存档一致的目录记录。 */
 export function absoluteNothingnessSyntheticMonsterCard(): MonsterCardView {
   return {
     id: ABSOLUTE_NOTHINGNESS_MONSTER_CARD_ID,
@@ -152,14 +151,11 @@ export function applyAncestor2DeployAbsoluteNothingness(state: GameState): Apply
   if (!ancestor2FormActive(state))
     return rejectBattleCommand(
       state,
-      "Absolute Nothingness 部署仅适用于最终战 Ancestor 2 形态 fighting（boss_ability:p035）",
+      "Absolute Nothingness 部署仅适用于最终战 Ancestor 2 形态 fighting",
     );
   const { entities, monsters, placed } = appendAbsoluteNothingnessSupportEntities(battle);
   if (!placed.length)
-    return rejectBattleCommand(
-      state,
-      "Absolute Nothingness：无可用怪物姿态位或已全部部署（R-165 E/B/A/J；R-048）",
-    );
+    return rejectBattleCommand(state, "Absolute Nothingness：无可用怪物姿态位或已全部部署");
   return {
     state: {
       ...state,
@@ -168,7 +164,7 @@ export function applyAncestor2DeployAbsoluteNothingness(state: GameState): Apply
     events: [
       {
         type: "dungeonUpdated",
-        message: `Ancestor 2 · Absolute Nothingness：部署 ${placed.length}/${SUPPORT.miniatureCount}（${placed.join("、")}；wiki HP/Dodge 999；untargetable；boss_ability:p035）`,
+        message: `Ancestor 2 · Absolute Nothingness：部署 ${placed.length}/${SUPPORT.miniatureCount}（${placed.join("、")}）`,
       },
     ],
   };

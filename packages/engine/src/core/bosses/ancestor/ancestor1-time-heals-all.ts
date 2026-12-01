@@ -1,4 +1,4 @@
-import { ANCESTOR_FIRST_FORM, ANCESTOR_FIRST_FORM_SKILLS } from "../../../../../data/src/core/bosses/ancestor";
+import { ANCESTOR_FIRST_FORM, TIME_HEALS_ALL } from "../../../../../data/src/core/bosses/ancestor";
 import {
   distance,
   rejectBattleCommand,
@@ -9,11 +9,12 @@ import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { finishTurn } from "../../../shared/dungeon/encounter";
 import type { SkillStance } from "../../heroes/hero-skill";
 import { selectMonsterTarget, type MonsterTargetHero } from "../../../shared/core/monster-target";
+import { readCoreMonsterNoAcc } from "../../../shared/core/monster-skill";
 import { readFinalFormSequence } from "../final/final-form-sequence";
 
 export const ANCESTOR_1_MONSTER_CARD_ID = ANCESTOR_FIRST_FORM.cardId;
-export const TIME_HEALS_ALL_SKILL_SLOT = ANCESTOR_FIRST_FORM_SKILLS.timeHealsAll.slot;
-export const TIME_HEALS_ALL_HEAL_AMOUNT = ANCESTOR_FIRST_FORM_SKILLS.timeHealsAll.heal;
+export const TIME_HEALS_ALL_SKILL_SLOT = TIME_HEALS_ALL.slot;
+export const TIME_HEALS_ALL_HEAL_AMOUNT = TIME_HEALS_ALL.effects[0].amount;
 
 const STANCE_ORDER: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
 
@@ -49,16 +50,10 @@ function ancestor1Actor(
   const battle = state.battle;
   if (!battle?.encounter) return rejectBattleCommand(state, "尚未进入战斗回合");
   if (!ancestor1Active(state))
-    return rejectBattleCommand(
-      state,
-      "Time Heals All 仅适用于最终战 Ancestor 1 形态（boss_ability:p034）",
-    );
+    return rejectBattleCommand(state, "Time Heals All 仅适用于最终战 Ancestor 1 形态");
   const turn = battle.encounter.turn;
   if (turn?.type !== "monster" || turn.actorId !== actorId)
-    return rejectBattleCommand(
-      state,
-      "Time Heals All 须于 Ancestor 1 怪物回合执行（boss_ability:p034）",
-    );
+    return rejectBattleCommand(state, "Time Heals All 须于 Ancestor 1 怪物回合执行");
   const actor = battle.entities.find((entity) => entity.id === actorId);
   if (
     !actor ||
@@ -66,12 +61,9 @@ function ancestor1Actor(
     actor.dead ||
     actor.monsterCardId !== ANCESTOR_1_MONSTER_CARD_ID
   )
-    return rejectBattleCommand(state, "仅 Ancestor 1 实体可执行 Time Heals All（R-048）");
+    return rejectBattleCommand(state, "仅 Ancestor 1 实体可执行 Time Heals All");
   if (!allMonsterStanceSlotsOccupied(battle))
-    return rejectBattleCommand(
-      state,
-      "Time Heals All：怪物姿态轨须全部占用（boss_ability:p034；final-monster-* 占位）",
-    );
+    return rejectBattleCommand(state, "Time Heals All：怪物姿态轨须全部占用");
   return { battle, actor };
 }
 
@@ -81,14 +73,21 @@ function selectMostWoundedAlly(
   actor: BattleEntity,
 ): { readonly targetId: string } | ApplyResult {
   const card = battle.monsters?.find((entry) => entry.id === actor.monsterCardId);
-  if (!card) return rejectBattleCommand(state, "Ancestor 1 战斗目录缺失（R-048）");
+  if (!card) return rejectBattleCommand(state, "Ancestor 1 战斗目录缺失");
+  const skills = card.skills.filter(({ slot }) => slot === TIME_HEALS_ALL.slot);
+  const skill = skills[0];
+  if (skills.length !== 1 || !skill)
+    return rejectBattleCommand(state, "Ancestor 1 缺少唯一的 Time Heals All");
+  const approved = readCoreMonsterNoAcc(card, TIME_HEALS_ALL.slot);
+  if (skill.rules?.coreNoAcc && !approved)
+    return rejectBattleCommand(state, "Time Heals All 缺少核准的治疗规则");
   const allies: MonsterTargetHero[] = [];
   for (const monster of livingMonsters(battle)) {
     if (
       !battle.areas.some((area) => area.id === actor.areaId) ||
       !battle.areas.some((area) => area.id === monster.areaId)
     )
-      return rejectBattleCommand(state, "怪物区域不在已核实几何内（R-048）");
+      return rejectBattleCommand(state, "怪物区域不在战场几何内");
     allies.push({
       id: monster.id,
       areaId: monster.areaId,
@@ -104,21 +103,21 @@ function selectMostWoundedAlly(
   const picked = selectMonsterTarget(
     {
       verification: card.verification,
-      skills: card.skills.map((skill) => ({ slot: skill.slot, target: skill.target ?? null })),
+      skills: [
+        { slot: TIME_HEALS_ALL.slot, target: approved?.rule.target ?? skill.target ?? null },
+      ],
     },
     TIME_HEALS_ALL_SKILL_SLOT,
     allies,
   );
   if (picked.status === "refused") return rejectBattleCommand(state, picked.reason);
   if (picked.status === "noFiniteTarget")
-    return rejectBattleCommand(state, "Time Heals All：无 Most Wounded 友方目标（R-048）");
+    return rejectBattleCommand(state, "Time Heals All：无可达的友方目标");
   return { targetId: picked.targetId };
 }
 
 /**
- * boss_ability:p034：姿态轨全满时 Ancestor 使用 Time Heals All（slot 3）。
- * 目标：卡面 Most Wounded 存活友方怪物；治疗量 heal 10（`monster_medium:p105` 效果线）。
- * 目标选择复用 `selectMonsterTarget`（与 Collected Vestal 友方分支相同；不含 Guard/Mark 英雄规则）。
+ * 姿态轨全满时，选择伤口最多的存活友方并治疗。
  */
 export function applyAncestor1TimeHealsAll(state: GameState, actorId: string): ApplyResult {
   const resolved = ancestor1Actor(state, actorId);
@@ -130,7 +129,7 @@ export function applyAncestor1TimeHealsAll(state: GameState, actorId: string): A
 
   const target = battle.entities.find((entity) => entity.id === targetPick.targetId);
   if (!target || target.dead || target.side !== "monster" || target.life === undefined)
-    return rejectBattleCommand(state, "Time Heals All 目标无效（R-048）");
+    return rejectBattleCommand(state, "Time Heals All 目标无效");
 
   const wounds = Math.max(0, target.wounds - TIME_HEALS_ALL_HEAL_AMOUNT);
   const entities = battle.entities.map((entity) =>
@@ -145,7 +144,7 @@ export function applyAncestor1TimeHealsAll(state: GameState, actorId: string): A
   return finishTurn({ ...state, battle: nextBattle }, actorId, [
     {
       type: "dungeonUpdated",
-      message: `Ancestor 1 · Time Heals All：${target.id} 治疗 ${TIME_HEALS_ALL_HEAL_AMOUNT}（Most Wounded；boss_ability:p034；先攻洗入 hold）`,
+      message: `Ancestor 1 · Time Heals All：${target.id} 治疗 ${target.wounds - wounds}`,
     },
   ]);
 }

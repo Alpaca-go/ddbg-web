@@ -1,6 +1,17 @@
-import { ANCESTOR_FIRST_FORM, ANCESTOR_FIRST_FORM_SKILLS, REFLECTION_REPRINTS } from "../bosses/ancestor";
+import {
+  ANCESTOR_FIRST_FORM,
+  ANCESTOR_FIRST_FORM_SKILLS,
+  ANCESTOR_SECOND_FORM,
+  REFLECTION_REPRINTS,
+  TIME_HEALS_ALL,
+} from "../bosses/ancestor";
 import { SHUFFLING_HORROR } from "../bosses/shuffling-horror";
-import { MAMMOTH_CYST, REVIVIFY_SLOT, TELEPORT_SLOT, WHITE_CELL_STALK } from "../bosses/mammoth-cyst";
+import {
+  MAMMOTH_CYST,
+  REVIVIFY_SLOT,
+  TELEPORT_SLOT,
+  WHITE_CELL_STALK,
+} from "../bosses/mammoth-cyst";
 import { TEMPLARS, hasTemplarPitToss } from "../bosses/templars";
 import { FANATIC_COMBAT } from "../bosses/fanatic/fanatic";
 import { COLLECTOR_HEADERS } from "../bosses/collector";
@@ -106,6 +117,7 @@ export function attachCoreMonsterAttacks<
   const collector = COLLECTOR_HEADERS.find(({ id }) => id === card.id);
   const boss =
     collector ??
+    [ANCESTOR_FIRST_FORM, ANCESTOR_SECOND_FORM].find(({ cardId }) => cardId === card.id) ??
     [MAMMOTH_CYST, WHITE_CELL_STALK].find(({ id }) => id === card.id) ??
     (SHUFFLING_HORROR.id === card.id ? SHUFFLING_HORROR : undefined) ??
     Object.values(TEMPLARS).find(({ id }) => id === card.id) ??
@@ -146,7 +158,7 @@ export function attachCoreMonsterAttacks<
           signature,
           matches,
           false,
-          Boolean(collector),
+          Boolean(collector) || entry === TIME_HEALS_ALL,
         );
         const [badge, range, ...targets] = header
           .filter(isIcon)
@@ -167,8 +179,7 @@ export function attachCoreMonsterAttacks<
           !signatures ||
           (rule.side === "self"
             ? text !== start + rule.target + (revivify ? rule.target : "") ||
-              (range !== undefined &&
-                !(selfRangeIcon && matches(range, "range"))) ||
+              (range !== undefined && !(selfRangeIcon && matches(range, "range"))) ||
               targets.length !== 0 ||
               skill.unlabeled_numbers.length !== 0
             : (text !== start + rule.target.replace(/\s/g, "") + rule.range &&

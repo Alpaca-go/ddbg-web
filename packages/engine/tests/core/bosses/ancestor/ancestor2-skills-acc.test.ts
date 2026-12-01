@@ -206,7 +206,7 @@ it("Refashion Them · Crowded 选最拥挤区英雄 · 命中 3 流血 3t + 1 �
   expect(result.state.battle!.light).toBe(3);
   expect(
     result.events.some(
-      (event) => event.type === "dungeonUpdated" && event.message.includes("含 verified 效果线"),
+      (event) => event.type === "dungeonUpdated" && event.message.includes("选定目标"),
     ),
   ).toBe(true);
 });
@@ -318,7 +318,7 @@ it("Unmake Them All · Furthest 选最远英雄 · 命中 2 流血 4t + 1 压力
   );
   expect(
     result.events.some(
-      (event) => event.type === "dungeonUpdated" && event.message.includes("含 verified 效果线"),
+      (event) => event.type === "dungeonUpdated" && event.message.includes("选定目标"),
     ),
   ).toBe(true);
 });
@@ -422,7 +422,7 @@ it("Embrace Futility · Closest 0 同区命中 · debuff 2t + 2 压力 + Push 2"
   });
   expect(
     result.events.some(
-      (event) => event.type === "dungeonUpdated" && event.message.includes("含 verified 效果线"),
+      (event) => event.type === "dungeonUpdated" && event.message.includes("选定目标"),
     ),
   ).toBe(true);
 });

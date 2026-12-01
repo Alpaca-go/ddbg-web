@@ -1,5 +1,5 @@
 import { SHUFFLING_HORROR } from "./shuffling-horror";
-import { ANCESTOR_FIRST_FORM, ANCESTOR_REFLECTIONS } from "./ancestor";
+import { ANCESTOR_FIRST_FORM, ANCESTOR_REFLECTIONS, ANCESTOR_SECOND_FORM } from "./ancestor";
 import { MAMMOTH_CYST, WHITE_CELL_STALK } from "./mammoth-cyst";
 import { TEMPLARS, TEMPLAR_ACTIONS_PER_ROUND } from "./templars";
 import { readBossAbilityFront } from "./boss-ability-source.build";
@@ -17,7 +17,11 @@ const darkestBossAbilityManifest = [
     ANCESTOR_FIRST_FORM.abilityName,
     ANCESTOR_FIRST_FORM.actionsPerRound,
   ],
-  [35, "Ancestor 2nd Form", 2],
+  [
+    ANCESTOR_SECOND_FORM.abilityPage,
+    ANCESTOR_SECOND_FORM.abilityName,
+    ANCESTOR_SECOND_FORM.actionsPerRound,
+  ],
   [36, "Gestating Heart", 1],
   [37, "Heart of Darkness", 2],
 ] as const;
@@ -39,7 +43,9 @@ export function buildDarkestBossAbilities(raw: RawFile) {
         page === ANCESTOR_FIRST_FORM.abilityPage &&
         !textLines
           .join(" ")
-          .includes(`Reflection dies, the Ancestor suffers ${ANCESTOR_REFLECTIONS.imperfectDeathWounds} {`)
+          .includes(
+            `Reflection dies, the Ancestor suffers ${ANCESTOR_REFLECTIONS.imperfectDeathWounds} {`,
+          )
       )
         throw new Error("Imperfect Reflection 的死亡伤口与印刷转录不符");
       return {
