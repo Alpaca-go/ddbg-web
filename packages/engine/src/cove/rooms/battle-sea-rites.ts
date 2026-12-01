@@ -1,5 +1,6 @@
 import type { ApplyResult, GameEvent, GameState } from "../../shared/core/command";
 import type { BattleEntity } from "../../shared/battle/battle";
+import { createRng } from "../../shared/core/rng";
 import { resolveShuffle } from "../../shared/core/shuffle";
 import type { CoveRoomReviewedEffect } from "../../../../data/src/cove/rooms/room-effect-catalog";
 import { coveMechanicsActive } from "../mechanics";
@@ -21,7 +22,7 @@ export function snapshotCoveHeroStartAreas(state: GameState): GameState {
   return { ...state, battle: { ...b, coveHeroStartAreas: areas } };
 }
 
-/** R-020/R-021：向本回合起始区域 Pull；满员截断；等距邻接按区域 id 稳定排序（落点待 Kyries 拍板）。 */
+/** R-020/R-021：向本回合起始区域 Pull；满员截断；等距合法邻接 Kyries 拍板随机（种子可复现）。 */
 export function ritePushHeroTowardStart(
   state: GameState,
   hero: BattleEntity,
@@ -29,20 +30,33 @@ export function ritePushHeroTowardStart(
   steps: number,
 ): { readonly state: GameState; readonly areaSteps: number; readonly stanceSteps: number } {
   const b = state.battle!;
-  const result = resolveShuffle(
-    { entities: b.entities, areas: b.areas },
-    {
-      entityId: hero.id,
-      relativeToAreaId: startAreaId,
-      move: { direction: "pull", distance: steps },
-    },
-  );
-  if (result.status !== "resolved") return { state, areaSteps: 0, stanceSteps: 0 };
-  return {
-    state: { ...state, battle: { ...b, entities: result.entities } },
-    areaSteps: result.areaSteps,
-    stanceSteps: result.stanceSteps,
+  const intent = {
+    entityId: hero.id,
+    relativeToAreaId: startAreaId,
+    move: { direction: "pull" as const, distance: steps },
   };
+  let choices: string[] = [];
+  let rngCursor = b.rngCursor;
+  let entities = b.entities;
+  for (;;) {
+    const result = resolveShuffle({ entities, areas: b.areas }, intent, choices);
+    if (result.status === "resolved") {
+      return {
+        state: { ...state, battle: { ...b, entities: result.entities, rngCursor } },
+        areaSteps: result.areaSteps,
+        stanceSteps: result.stanceSteps,
+      };
+    }
+    if (result.status === "needsChoice") {
+      const rng = createRng(state.seed);
+      for (let i = 0; i < rngCursor; i += 1) rng.next();
+      const pick = Math.floor(rng.next() * result.options.length);
+      rngCursor += 1;
+      choices = [...result.path, result.options[pick]!];
+      continue;
+    }
+    return { state, areaSteps: 0, stanceSteps: 0 };
+  }
 }
 
 /** 轮末：D/F 有怪物时，Sea Waters 内英雄向起始区域 Pull（最多 2）；该怪物治疗。 */

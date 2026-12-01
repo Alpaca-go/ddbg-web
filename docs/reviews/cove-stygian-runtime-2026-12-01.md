@@ -17,7 +17,7 @@
 | 07 | Old Storage：`coveOldStorageSearch`（d10 表）；Stygian 搜索前 +1 压力 |
 | 08 | Sea Rites：开局 `coveHeroStartAreas`；Sea Waters SPD/Acc；轮末 Rite push/治疗 |
 | 09 | Echo：**任意来源**治疗/增益（技能、`useProvision`、回合结束治疗等）均 `withCoveEchoAfterBattleUpdate`；Stygian +1 压力 |
-| 08 Push | `resolveShuffle` Pull 朝 `coveHeroStartAreas`；满员截断（R-020/R-021）；等距邻接 tie-break **区域 id 升序**（**待确认**谁选落点） |
+| 08 Push | `resolveShuffle` Pull 朝 `coveHeroStartAreas`；满员截断（R-020/R-021）；等距合法邻接 **随机落点**（Kyries 2026-12-01 拍板，消费 `state.seed` + `battle.rngCursor`） |
 | 命令 | `command.ts` + `quest-save`：`coveStashSearch` / `coveUnearth` / `coveHideout` / `coveOldStorageSearch` / `coveBlessedIdol` |
 | 测试 | `room-effects.test.ts`：各房普通 vs Stygian 行为差异 + Weald 回归夹具未改 |
 
@@ -28,7 +28,6 @@
 | 编号 | 内容 |
 | ---- | ---- |
 | 待确认 | Cove Stygian **正式出征**是否与 Weald 同路径开放（本刀不接村庄入口）。 |
-| 待确认 | **08** 多条等距合法 Pull 路径时由谁选落点（R-020 仅写技能；实现暂用邻接 id 稳定排序，非已拍板）。 |
 
 ## 本刀故意未接
 

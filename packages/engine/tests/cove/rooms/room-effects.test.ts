@@ -426,6 +426,46 @@ describe("Cove 房间运行时差异", () => {
     expect(pushed.state.battle!.entities.find((e) => e.id === "hC")!.areaId).toBe("B");
   });
 
+  it("8 号 Push：两条等距合法路径随机落点且同一种子可复现", () => {
+    const areas = [
+      { id: "A", capacity: 4, elevation: "normal" as const, adjacent: ["B", "C"] },
+      { id: "B", capacity: 4, elevation: "normal" as const, adjacent: ["A", "D"] },
+      { id: "C", capacity: 4, elevation: "normal" as const, adjacent: ["A", "D"] },
+      { id: "D", capacity: 4, elevation: "normal" as const, adjacent: ["B", "C"] },
+    ];
+    const heroAtD = {
+      id: "hFork",
+      side: "hero" as const,
+      hero: "CRUSADER",
+      heroStatId: crusaderStat.id,
+      heroLevel: 1,
+      life: crusaderStat.life,
+      wounds: 0,
+      stress: 0,
+      areaId: "D",
+      stance: "aggressive" as const,
+      skillIds: [],
+      dodge: crusaderStat.dodge,
+      guard: false,
+      dead: false,
+      bleed: [],
+      blight: [],
+    };
+  const run = (seed: number) => {
+      let state = battleState("room:cove:08", areas);
+      state = { ...state, seed, battle: { ...state.battle!, entities: [heroAtD] } };
+      return ritePushHeroTowardStart(state, heroAtD, "A", 1).state.battle!.entities.find(
+        (e) => e.id === "hFork",
+      )!.areaId;
+    };
+    const first = run(42);
+    const second = run(42);
+    expect(["B", "C"]).toContain(first);
+    expect(second).toBe(first);
+    const otherSeed = run(99);
+    expect(["B", "C"]).toContain(otherSeed);
+  });
+
   it("8 号 Push：无法移动时原地且可仍有姿态位移", () => {
     const areas = [
       { id: "A", capacity: 1, elevation: "normal" as const, adjacent: ["B"] },
