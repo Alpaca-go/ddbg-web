@@ -38,6 +38,8 @@ import type { PlayHeroSkillTargetsCommand } from "./battle-hero-targets";
 import type { PreparedMonsterAction } from "./battle-monster-action";
 import { healingForbidden, healingForbiddenMessage } from "./battle-healing";
 import { clearAncestorConditions } from "../../core/rooms/battle-ancestor";
+import { coveSeaWatersAccuracyPenalty } from "../../cove/rooms/cove-speed";
+import { applyCoveEchoEntityDelta } from "../../cove/rooms/battle-echo";
 import { applySkillHealth } from "./battle-health";
 import { applyBattleSkillStatuses, readHeroPassiveDefence } from "./battle-skill-status";
 import { finishHeroSkillStatuses } from "./battle-hero-light";
@@ -481,6 +483,16 @@ export type BattleState = BattleSetup & {
         readonly choice: PendingChoice;
         readonly path: readonly string[];
       }
+    | {
+        readonly type: "coveHideoutProvision";
+        readonly actorId: string;
+        readonly choice: PendingChoice;
+      }
+    | {
+        readonly type: "coveOldStorageProvision";
+        readonly actorId: string;
+        readonly choice: PendingChoice;
+      }
     | null;
   /** 自身意图先于目标意图；显式 resolveShuffles 命令完成位置应用。 */
   readonly shuffleIntents: readonly ShuffleIntent[];
@@ -514,6 +526,10 @@ export type BattleState = BattleSetup & {
   readonly wealdOurs?: true;
   readonly wealdClearingMonsters?: true;
   readonly wealdAbyssalPuff?: true;
+  /** Cove Stash：本场战斗已搜索。 */
+  readonly coveStashUsed?: true;
+  /** Cove Sea Rites：开战时英雄起始区域（Push 回退用）。 */
+  readonly coveHeroStartAreas?: Readonly<Record<string, string>>;
 };
 
 export function createBattleState(seed: number, setup: BattleSetup): GameState {
@@ -733,7 +749,10 @@ export function playHeroSkill(
     ...((resume?.trinketAttack ?? trinketAttack)
       ? { trinketModifiers: (resume?.trinketAttack ?? trinketAttack)!.modifiers }
       : {}),
-    ...(actorArea.toxicVapors ? { standingAccuracyPenalty: -3 } : {}),
+    ...{
+      standingAccuracyPenalty:
+        (actorArea.toxicVapors ? -3 : 0) + coveSeaWatersAccuracyPenalty(state, actor),
+    },
     actor: actor.hero === "ABOMINATION" && !actor.form ? { ...actor, form: "human" } : actor,
     target: skillTargetView(target, battle),
     light: battle.light,
@@ -940,11 +959,16 @@ export function playHeroSkill(
     { ...settled.state.battle!, entities: guardedEntities },
     guardedEntities,
   );
+  const echoed = applyCoveEchoEntityDelta(
+    { ...settled.state, battle: { ...syncedBattle, entities: guardedEntities } },
+    battle.entities,
+    guardedEntities,
+  );
   const result: ApplyResult = {
     state: {
-      ...settled.state,
+      ...echoed,
       battle: {
-        ...syncedBattle,
+        ...(echoed.battle ?? syncedBattle),
         shuffleIntents,
         pending: null,
         shuffleContinuation: shuffleIntents.length

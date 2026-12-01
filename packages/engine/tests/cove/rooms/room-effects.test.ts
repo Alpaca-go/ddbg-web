@@ -11,7 +11,11 @@ import { applyCoveCircleOfProtectionOnBattleStart } from "../../../src/cove/room
 import { beginHeroTurnCoveDeepPool } from "../../../src/cove/rooms/battle-deep-pool";
 import { completeTurnStart } from "../../../src/shared/dungeon/encounter";
 import { createBattleState, type BattleSetup } from "../../../src/shared/battle/battle";
-import type { GameState } from "../../../src/shared/core/command";
+import { applyCommand, type GameState } from "../../../src/shared/core/command";
+import { applyCoveSharpStones } from "../../../src/cove/rooms/battle-sharp-stones";
+import { coveEffectiveHeroSpeed } from "../../../src/cove/rooms/cove-speed";
+import { coveRoomEffectActive } from "../../../src/cove/rooms/room-active-effect";
+import { endRoundCoveSeaRites } from "../../../src/cove/rooms/battle-sea-rites";
 import type { DungeonState } from "../../../src/shared/dungeon/dungeon";
 import statsFile from "../../../../data/normalized/corebox/hero_stat.json";
 import resolveFile from "../../../../data/normalized/corebox/virtue_affliction.json";
@@ -50,6 +54,8 @@ function battleState(
   areas: NonNullable<BattleSetup["areas"]>,
   mode: "radiant" | "stygian" = "radiant",
 ): GameState {
+  const heroArea = areas.find((a) => a.id === "C")?.id ?? areas[0]!.id;
+  const monsterArea = areas.find((a) => a.id === "B")?.id ?? areas[0]!.id;
   const created = createBattleState(11, {
     coveMechanics: true,
     areas,
@@ -74,7 +80,7 @@ function battleState(
         life: crusaderStat.life,
         wounds: 0,
         stress: 0,
-        areaId: "C",
+        areaId: heroArea,
         stance: "aggressive",
         skillIds: [],
         dodge: crusaderStat.dodge,
@@ -87,7 +93,7 @@ function battleState(
         id: "m0",
         side: "monster",
         hero: null,
-        areaId: "B",
+        areaId: monsterArea,
         stance: "aggressive",
         stanceSlots: 1,
         monsterCardId: "m",
@@ -203,5 +209,121 @@ describe("Cove 房间运行时差异", () => {
     const state = battleState("room:cove:02", areas);
     const done = completeTurnStart({ state, events: [] }, "h0");
     expect(done.state.battle!.encounter!.turn).toMatchObject({ type: "hero", actions: 1 });
+  });
+  it("3 号 Stash：2 行动 +10 金；Stygian +2×DL 伤口", () => {
+    const areas = applyCoveRoomEffectToAreas(baseAreas(["B", "C"]), coveOrdinaryRoomEffects[3]!);
+    let state = battleState("room:cove:03", areas);
+    state = {
+      ...state,
+      battle: {
+        ...state.battle!,
+        entities: state.battle!.entities.map((e) =>
+          e.id === "h0" ? { ...e, areaId: "C" } : { ...e, dead: true },
+        ),
+        loot: { ...state.battle!.loot!, gold: 0 },
+      },
+    };
+    const ordinary = applyCommand(state, { type: "coveStashSearch", actorId: "h0" });
+    expect(ordinary.state.battle!.loot!.gold).toBe(10);
+    expect(ordinary.state.battle!.coveStashUsed).toBe(true);
+    expect(ordinary.state.battle!.encounter!.turn.type).toBe("awaitingInitiative");
+    const stygianAreas = applyCoveRoomEffectToAreas(baseAreas(["B", "C"]), coveStygianReviewedEffects[3]!);
+    state = {
+      ...battleState("room:cove:03", stygianAreas, "stygian"),
+      battle: {
+        ...battleState("room:cove:03", stygianAreas, "stygian").battle!,
+        entities: battleState("room:cove:03", stygianAreas, "stygian").battle!.entities.map((e) =>
+          e.id === "h0" ? { ...e, areaId: "C", wounds: 0 } : { ...e, dead: true },
+        ),
+        loot: { ...battleState("room:cove:03", stygianAreas, "stygian").battle!.loot!, gold: 0 },
+        encounter: {
+          round: 1,
+          deck: ["hero"],
+          actedIds: [],
+          turn: { type: "hero", actorId: "h0", actions: 2, usedSkillIds: [], mustMove: false },
+        },
+      },
+    };
+    const stygian = applyCommand(state, { type: "coveStashSearch", actorId: "h0" });
+    expect(stygian.state.battle!.entities.find((e) => e.id === "h0")!.wounds).toBe(6);
+  });
+  it("5 号 Running Water：Stygian 英雄有效速度为 0", () => {
+    const areaIds = ["A", "B", "C", "H", "I"];
+    const areas = applyCoveRoomEffectToAreas(baseAreas(areaIds), coveStygianReviewedEffects[5]!);
+    let state = battleState("room:cove:05", areas, "stygian");
+    state = {
+      ...state,
+      battle: {
+        ...state.battle!,
+        entities: state.battle!.entities.map((e) => (e.id === "h0" ? { ...e, areaId: "H" } : e)),
+      },
+    };
+    const hero = state.battle!.entities.find((e) => e.id === "h0")!;
+    expect(coveEffectiveHeroSpeed(state, hero, 4)).toBe(0);
+    const ordinaryAreas = applyCoveRoomEffectToAreas(baseAreas(areaIds), coveOrdinaryRoomEffects[5]!);
+    state = battleState("room:cove:05", ordinaryAreas);
+    state = {
+      ...state,
+      battle: {
+        ...state.battle!,
+        entities: state.battle!.entities.map((e) => (e.id === "h0" ? { ...e, areaId: "H" } : e)),
+      },
+    };
+    expect(coveEffectiveHeroSpeed(state, hero, 4)).toBe(2);
+  });
+  it("6 号 Sharp Stones：进区触发；Stygian 伤害按 DL", () => {
+    const stygianAreas = applyCoveRoomEffectToAreas(baseAreas(["C", "E"]), coveStygianReviewedEffects[6]!);
+    let stygian = battleState("room:cove:06", stygianAreas, "stygian");
+    stygian = {
+      ...stygian,
+      battle: {
+        ...stygian.battle!,
+        entities: stygian.battle!.entities.map((e) =>
+          e.id === "h0" ? { ...e, areaId: "E", wounds: 0 } : e,
+        ),
+      },
+    };
+    expect(coveRoomEffectActive(stygian, "lairsInTunnels")).toBe(true);
+    expect(applyCoveSharpStones(stygian, "h0")).not.toBeNull();
+    expect(stygianAreas.find((a) => a.id === "E")?.coveSharpStones).toBe(true);
+  });
+  it("9 号 Echo：Stygian mirrorStress 与区域激活", () => {
+    const areas = applyCoveRoomEffectToAreas(
+      baseAreas(["A", "D"]),
+      coveStygianReviewedEffects[9]!,
+    );
+    const state = battleState("room:cove:09", areas, "stygian");
+    expect(areas.find((a) => a.id === "D")?.coveEcho).toBe(true);
+    expect(coveStygianReviewedEffects[9]).toMatchObject({ mirrorStress: 1 });
+    expect(coveRoomEffectActive(state, "echo")).toBe(true);
+    expect(coveOrdinaryRoomEffects[9]).toMatchObject({ mirrorStress: 0 });
+  });
+  it("8 号 Sea Rites 轮末：怪物治疗与英雄位移", () => {
+    const areas = applyCoveRoomEffectToAreas(
+      baseAreas(["A", "B", "D", "E", "F"]),
+      coveOrdinaryRoomEffects[8]!,
+    );
+    let state = battleState("room:cove:08", areas);
+    const h0 = state.battle!.entities.find((e) => e.id === "h0")!;
+    const m0 = state.battle!.entities.find((e) => e.id === "m0")!;
+    state = {
+      ...state,
+      battle: {
+        ...state.battle!,
+        coveHeroStartAreas: { h0: "A" },
+        entities: [
+          { ...h0, areaId: "B" },
+          { ...m0, id: "m-rite", areaId: "F", wounds: 0 },
+          {
+            ...m0,
+            id: "m-heal",
+            areaId: "B",
+            wounds: 6,
+          },
+        ],
+      },
+    };
+    const round = endRoundCoveSeaRites({ state, events: [] });
+    expect(round.state.battle!.entities.find((e) => e.id === "m-heal")!.wounds).toBe(2);
   });
 });

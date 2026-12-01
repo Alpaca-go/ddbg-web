@@ -18,6 +18,7 @@ import {
   skillIgnoresGuard,
 } from "../../core/heroes/hero-skill";
 import type { ShuffleIntent } from "../core/shuffle";
+import { coveSeaWatersAccuracyPenalty } from "../../cove/rooms/cove-speed";
 import type { SkillCombatState } from "../../core/heroes/hero-skill";
 import type { ApplyResult, GameState, HeroSkillTargetsResolvedEvent } from "../core/command";
 import { beginSkillOwnEffects, afterHeroOwnCombat } from "./battle-own-effects";
@@ -86,7 +87,10 @@ export function playHeroSkillTargets(
     ...((resume?.trinketAttack ?? trinketAttack)
       ? { trinketModifiers: (resume?.trinketAttack ?? trinketAttack)!.modifiers }
       : {}),
-    ...(actorArea.toxicVapors ? { standingAccuracyPenalty: -3 } : {}),
+    ...{
+      standingAccuracyPenalty:
+        (actorArea.toxicVapors ? -3 : 0) + coveSeaWatersAccuracyPenalty(state, actor),
+    },
     actor: actor.hero === "ABOMINATION" && !actor.form ? { ...actor, form: "human" } : actor,
     target: skillTargetView(target, battle),
     light: battle.light,

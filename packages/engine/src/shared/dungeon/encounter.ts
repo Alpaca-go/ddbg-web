@@ -82,6 +82,8 @@ import { rejectIfCoveZeroCapacityEndTurn } from "../../cove/mechanics";
 import { applyCoveCircleOfProtectionOnBattleStart } from "../../cove/rooms/battle-circle-of-protection";
 import { beginHeroTurnCoveDeepPool } from "../../cove/rooms/battle-deep-pool";
 import { endTurnCoveSharpStones } from "../../cove/rooms/battle-sharp-stones";
+import { endTurnCoveTwinIdols } from "../../cove/rooms/battle-twin-idols";
+import { endRoundCoveSeaRites, snapshotCoveHeroStartAreas } from "../../cove/rooms/battle-sea-rites";
 import { rejectIfWealdZeroCapacityEndTurn } from "../../weald/mechanics";
 import { applyFanaticIPyreBattleStart } from "../../core/bosses/fanatic/fanatic-i-combat-runtime";
 import { applyFleshIOneBodyBattleStart } from "../../warrens/bosses/flesh/flesh-i-combat-runtime";
@@ -350,6 +352,17 @@ export function finishTurn(
       return sharpStones;
     state = sharpStones.state;
     events = sharpStones.events;
+  }
+  const twinIdols = endTurnCoveTwinIdols(state, actorId, events);
+  if (twinIdols) {
+    if (
+      twinIdols.pendingChoice ||
+      twinIdols.events.some((e) => e.type === "commandRefused") ||
+      ["halted", "finished"].includes(twinIdols.state.battle!.encounter!.turn.type)
+    )
+      return twinIdols;
+    state = twinIdols.state;
+    events = twinIdols.events;
   }
   const original = state.battle!;
   const actor = original.entities.find((entity) => entity.id === actorId)!;
@@ -623,7 +636,7 @@ function finishEncounterRound(result: ApplyResult): ApplyResult {
     ["halted", "finished"].includes(invoked.state.battle!.encounter!.turn.type)
   )
     return invoked;
-  return advanceAfterRound(endRoundWealdOak(invoked));
+  return advanceAfterRound(endRoundCoveSeaRites(endRoundWealdOak(invoked)));
 }
 
 /** 状态代币缺 duration 时，不跳过回合开始结算继续运行（R-048）。 */
@@ -1292,19 +1305,20 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
         ],
       };
     const coveCircle = applyCoveCircleOfProtectionOnBattleStart(impendingDoom.state);
-    const collectorLoot = readCollectorIRoomLootPlacement(coveCircle.state);
+    const coveStart = snapshotCoveHeroStartAreas(coveCircle.state);
+    const collectorLoot = readCollectorIRoomLootPlacement(coveStart);
     if (collectorLoot.status === "refused")
       return rejectBattleCommand(state, collectorLoot.message);
     const deployed = placeBattleLoot(
-      coveCircle.state.battle!,
+      coveStart.battle!,
       state.seed,
       collectorLoot.status === "ready" ? collectorLoot.placements : undefined,
     );
     if (!deployed)
       return rejectBattleCommand(state, "战利品池必须保留十枚真实实例的可用 / 已拾取分区");
-    const next = startRound(state.seed, deployed, 1, coveCircle.state);
+    const next = startRound(state.seed, deployed, 1, coveStart);
     return {
-      state: { ...coveCircle.state, battle: next },
+      state: { ...coveStart, battle: next },
       events: [
         ...marked.events,
         ...pyre.events,

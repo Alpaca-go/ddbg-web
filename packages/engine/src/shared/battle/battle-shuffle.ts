@@ -11,6 +11,7 @@ import { hasQuirk } from "../core/passive";
 import { ancestorGlory, clearAncestorConditions } from "../../core/rooms/battle-ancestor";
 import { resumeSkillOwnEffects } from "./battle-own-effects";
 import { applySpikedPit } from "../../core/rooms/battle-spiked-pit";
+import { applyCoveSharpStones } from "../../cove/rooms/battle-sharp-stones";
 import { applyTemplarsSpikes } from "../../core/bosses/templars/battle-templars-spikes";
 import { readHeroPassiveDefence } from "./battle-skill-status";
 
@@ -219,6 +220,13 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
       next = pit.state.battle!;
       pitState = { ...state, battle: next };
       events.push(...pit.events);
+    }
+    const stones = applyCoveSharpStones(pitState, intent.entityId);
+    if (stones) {
+      if (stones.events.some((event) => event.type === "commandRefused")) return stones;
+      next = stones.state.battle!;
+      pitState = { ...state, battle: next };
+      events.push(...stones.events);
     }
     const shuffledHero = pitState.battle!.entities.find((entry) => entry.id === intent.entityId);
     if (

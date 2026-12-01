@@ -23,6 +23,7 @@ import {
   afterCoveMonsterPositioned,
   coveCircleOfProtectionMoveRefusal,
 } from "../../cove/rooms/battle-circle-of-protection";
+import { coveEffectiveMonsterSpeed } from "../../cove/rooms/cove-speed";
 
 export type MoveMonsterToRangeCommand = {
   readonly type: "moveMonsterToRange";
@@ -429,6 +430,7 @@ export function moveMonsterToRange(
   if (!inRange(origin) && !unreachable) {
     if (!Number.isSafeInteger(card.speed) || card.speed! < 0)
       return rejectBattleCommand(state, "缺少已核实 Speed 非负整数（R-048）");
+    const moveSpeed = coveEffectiveMonsterSpeed(state, actor, card.speed!);
     const living = battle.entities.filter((entity) => !entity.dead && entity.id !== actor.id);
     if (
       living.some(
@@ -439,7 +441,7 @@ export function moveMonsterToRange(
       return rejectBattleCommand(state, "缺少占格数，不能猜容量占用（R-048）");
     const reachable = movementAreas.filter((area) => {
       const steps = distance(movementAreas, origin.id, area.id);
-      return steps !== null && steps <= card.speed!;
+      return steps !== null && steps <= moveSpeed;
     });
     if (reachable.some((area) => !Number.isSafeInteger(area.capacity) || area.capacity! < 0))
       return rejectBattleCommand(state, "移动候选区域缺少已核实容量（R-048）");

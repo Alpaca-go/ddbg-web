@@ -237,6 +237,14 @@ import { disinfectInfectedOak } from "../../weald/rooms/battle-infected-oak";
 import { beginHallAscension, chooseHallAscension } from "../../core/rooms/battle-hall-ascension";
 import { beginEldritchVault } from "../../core/rooms/battle-eldritch-vault";
 import { hideAndHeal } from "../../core/rooms/battle-hide-and-heal";
+import { coveStashSearch } from "../../cove/rooms/battle-stash";
+import { coveUnearth } from "../../cove/rooms/battle-unearth";
+import { coveHideout, resolveCoveHideoutProvision } from "../../cove/rooms/battle-hideout";
+import {
+  coveOldStorageSearch,
+  resolveCoveOldStorageProvision,
+} from "../../cove/rooms/battle-old-storage";
+import { coveBlessedIdol } from "../../cove/rooms/battle-twin-idols";
 import { interactLoot, resolveLootChoice } from "../trinkets/loot";
 import { chooseStartingProvision, startWithProvisions } from "../hamlet/starting-provisions";
 import { useProvision } from "./provision-use";
@@ -400,6 +408,11 @@ type BaseCommand =
   | { readonly type: "hallAscension"; readonly actorId: string }
   | { readonly type: "eldritchVault"; readonly actorId: string }
   | { readonly type: "hideAndHeal"; readonly actorId: string }
+  | { readonly type: "coveStashSearch"; readonly actorId: string }
+  | { readonly type: "coveUnearth"; readonly actorId: string }
+  | { readonly type: "coveHideout"; readonly actorId: string }
+  | { readonly type: "coveOldStorageSearch"; readonly actorId: string }
+  | { readonly type: "coveBlessedIdol"; readonly actorId: string }
   | { readonly type: "interactLoot"; readonly actorId: string }
   | EncounterCommand
   | PlayHeroSkillCommand
@@ -917,6 +930,10 @@ function dispatchCommand(
     if (pending.type === "resolveProvision")
       return consumeResolveProvision(state, command.optionId);
     if (pending.type === "evilEyeQuirk") return chooseEvilEyeQuirk(state, command.optionId);
+    if (pending.type === "coveHideoutProvision")
+      return resolveCoveHideoutProvision(state, command.optionId);
+    if (pending.type === "coveOldStorageProvision")
+      return resolveCoveOldStorageProvision(state, command.optionId);
     if (pending.type === "hallAscension") return chooseHallAscension(state, command.optionId);
     if (pending.type === "trinketReward")
       return resolveBattleTrinketChoice(state, command.optionId);
@@ -984,6 +1001,11 @@ function dispatchCommand(
   if (command.type === "hallAscension") return beginHallAscension(state, command.actorId);
   if (command.type === "eldritchVault") return beginEldritchVault(state, command.actorId);
   if (command.type === "hideAndHeal") return hideAndHeal(state, command.actorId);
+  if (command.type === "coveStashSearch") return coveStashSearch(state, command.actorId);
+  if (command.type === "coveUnearth") return coveUnearth(state, command.actorId);
+  if (command.type === "coveHideout") return coveHideout(state, command.actorId);
+  if (command.type === "coveOldStorageSearch") return coveOldStorageSearch(state, command.actorId);
+  if (command.type === "coveBlessedIdol") return coveBlessedIdol(state, command.actorId);
   if (command.type === "interactLoot") return interactLoot(state, command.actorId);
   if (command.type === "prepareMonsterAction") return prepareMonsterAction(state, command);
   if (command.type === "autoMonsterTurn") return autoMonsterTurn(state, command);
