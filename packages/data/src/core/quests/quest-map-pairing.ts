@@ -51,6 +51,15 @@ export function formalCoveProductionEmbarkAllowed(
   return isSandboxCoveEmbarkQuest(questId);
 }
 
+/** Kyries 2026-12-01：Cove I 级正式 Stygian（与 Standard/Radiant 共用 p001–p005 白名单；II/III 待 #868）。 */
+export function formalCoveStygianProductionEmbarkAllowed(
+  expeditionRegion: QuestExpeditionRegion,
+  questId: string,
+  packs?: readonly ContentPackId[],
+): boolean {
+  return formalCoveProductionEmbarkAllowed(expeditionRegion, questId, packs);
+}
+
 /** 村庄与战役起点共用；允许任务返回 null，否则回退 `expeditionLocationEmbarkBlockReason`。 */
 export function sandboxExpeditionEmbarkBlockReason(
   expeditionRegion: QuestExpeditionRegion,
