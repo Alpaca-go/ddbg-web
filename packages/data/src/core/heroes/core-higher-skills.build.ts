@@ -24,7 +24,7 @@ export function attachCoreHigherSkills(cards: readonly NormalizedHeroSkillCard[]
           (s) => s.type === "icon" && !["confirmed", "confirmed_rulebook"].includes(s.icon.naming),
         )
     )
-      throw new Error(`${card.id}: higher skill transcription changed (R-048)`);
+      throw new Error(`${card.id}: higher skill transcription changed `);
     const effect_lines = card.effect_lines.map((line, i) => {
       if (lines[i] === original[i]) return line;
       if (lines[i] === original[i]!.replace(/,$/, ""))

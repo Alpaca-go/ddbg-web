@@ -28,5 +28,5 @@ export function assertNecromancerRoomSource(rooms: RawFile): void {
     card.faces.front.page !== 10 ||
     JSON.stringify(card.faces.front.lines.map((l) => l.text)) !== JSON.stringify(approvedRoomLines)
   )
-    throw new Error("R-166：Necromancer Room p10来源或无额外卡文记录漂移");
+    throw new Error("Necromancer Room p10来源或无额外卡文记录漂移");
 }

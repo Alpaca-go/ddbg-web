@@ -29,7 +29,7 @@ export function assertShufflingHorrorRoomSource(rooms: RawFile): void {
     card.faces.front.page !== 23 ||
     JSON.stringify(card.faces.front.lines.map((l) => l.text)) !== JSON.stringify(approvedRoomLines)
   )
-    throw new Error("R-163：Shuffling Horror Room p23来源或无额外卡文记录漂移");
+    throw new Error("Shuffling Horror Room p23来源或无额外卡文记录漂移");
 }
 export function assertShufflingHorrorTileLabels(raw: RawFile): void {
   const face = raw.cards.find((c) => c.id === "dungeon_tile:p013")?.faces.back;
@@ -40,5 +40,5 @@ export function assertShufflingHorrorTileLabels(raw: RawFile): void {
         i.iconId === printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:30"),
     ).length !== 2
   )
-    throw new Error("R-163：Shuffling Horror Room两个高地图标漂移");
+    throw new Error("Shuffling Horror Room两个高地图标漂移");
 }

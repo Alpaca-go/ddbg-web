@@ -34,13 +34,13 @@ export function attachReviewedHeroStances(
   return cards.map((card) => {
     if (!reviewedIds.has(card.id)) return card;
     const stances = stancesById.get(card.id);
-    if (!stances) throw new Error(`${card.id} 缺少核准姿态（R-206）`);
+    if (!stances) throw new Error(`${card.id} 缺少核准姿态`);
     const row = card.top_row_icons.filter((icon) => icon.key !== "text_plate");
     if (
       row.length !== slots.length ||
       row.some((icon, index) => !icon.key?.startsWith(`stance_${slots[index]}_`))
     ) {
-      throw new Error(`${card.id} 审校姿态行漂移（R-048 / R-206）`);
+      throw new Error(`${card.id} 审校姿态行漂移`);
     }
     return {
       ...card,
@@ -49,7 +49,7 @@ export function attachReviewedHeroStances(
         const slot = slots[row.indexOf(icon)]!;
         const key = `stance_${slot}_${stances.includes(slot) ? "lit" : "unlit"}`;
         const reference = references.get(key);
-        if (!reference) throw new Error(`缺少已确认的姿态图标 ${key}（R-048）`);
+        if (!reference) throw new Error(`缺少已确认的姿态图标 ${key}`);
         return reference;
       }),
     };

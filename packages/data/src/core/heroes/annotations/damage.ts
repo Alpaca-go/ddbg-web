@@ -82,7 +82,7 @@ export function applyDamage(
               s.type === "icon" && !["confirmed", "confirmed_rulebook"].includes(s.icon.naming),
           )
       )
-        throw new Error(`${dual.label}完整伤害字段漂移（R-048）`);
+        throw new Error(`${dual.label}完整伤害字段漂移`);
       if (card.rules?.damageBonuses) return card;
       return { ...card, annotation_damage_bonuses: dual.bonuses };
     }

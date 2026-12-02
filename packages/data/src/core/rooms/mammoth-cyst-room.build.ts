@@ -39,7 +39,7 @@ export function assertMammothCystRoomSource(rooms: RawFile): void {
     card.faces.front.page !== 24 ||
     JSON.stringify(card.faces.front.lines.map((l) => l.text)) !== JSON.stringify(approvedRoomLines)
   )
-    throw new Error("R-164：Mammoth Cyst Room p24来源或无额外卡文记录漂移");
+    throw new Error("Mammoth Cyst Room p24来源或无额外卡文记录漂移");
 }
 export function assertMammothCystTileLabels(raw: RawFile): void {
   const face = raw.cards.find((c) => c.id === "dungeon_tile:p014")?.faces.front;
@@ -59,5 +59,5 @@ export function assertMammothCystTileLabels(raw: RawFile): void {
         ),
     )
   )
-    throw new Error("R-164：Mammoth Cyst Room五个紫星或编号漂移");
+    throw new Error("Mammoth Cyst Room五个紫星或编号漂移");
 }

@@ -31,7 +31,7 @@ export function assertTeleportersEffectSource(rooms: RawFile): void {
     ) ||
     !card.faces.front.icons.some((i) => i.iconId === printIcon("stress", 305))
   )
-    throw new Error("Teleporters Room p19来源或效果行漂移（R-159）");
+    throw new Error("Teleporters Room p19来源或效果行漂移");
 }
 
 const placements = z.strictObject({

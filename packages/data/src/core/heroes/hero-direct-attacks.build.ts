@@ -78,7 +78,7 @@ function attachDirectHeroAttack(
       moves.has(scope) ||
       effects.some((e) => e.lineIndex === lineIndex && e.scope !== scope)
     )
-      throw new Error(card.id + " 位移效果与已核作用范围不符（R-048）");
+      throw new Error(card.id + " 位移效果与已核作用范围不符");
     moves.set(scope, {
       direction: move[1] === "Pull" ? "pull" : "push",
       distance: Number(move[2]),
@@ -107,7 +107,7 @@ function attachDirectHeroAttack(
   const healStatus = heal ? statusesAt.get(heal.lineIndex) : undefined;
   if (heal) {
     if (healStatus !== undefined && !healStatus.startsWith(selfPrefix))
-      throw new Error(card.id + " 同行治疗与状态的作用范围不符（R-048）");
+      throw new Error(card.id + " 同行治疗与状态的作用范围不符");
     const marker = healStatus === undefined ? "{damage_or_heal_combined_marker}" : "";
     expectedEffects.set(
       heal.lineIndex,
@@ -118,7 +118,7 @@ function attachDirectHeroAttack(
     expectedEffects.set(0, `{self_effects}Self${review.selfWound}{wound}`);
   if (review.targetLight !== undefined) {
     const target = effects.find(({ scope }) => scope === "target");
-    if (!target) throw new Error(card.id + " 光照效果缺少目标状态行（R-048）");
+    if (!target) throw new Error(card.id + " 光照效果缺少目标状态行");
     const { lineIndex } = target;
     const sign = review.targetLight > 0 ? "+" : "";
     expectedEffects.set(
@@ -183,7 +183,7 @@ function attachDirectHeroAttack(
       )) ||
     (singleDamage !== undefined && card.rules.damageBonuses !== undefined)
   ) {
-    throw new Error(card.id + " 效果词条与已核卡面不符（R-048）");
+    throw new Error(card.id + " 效果词条与已核卡面不符");
   }
   const bonuses = damageBonuses.map(({ condition, amount }) => ({ condition, amount }));
   const selfShuffle = moves.get("self");
@@ -212,13 +212,13 @@ export function applyDirectHeroAttacks(
   cards: readonly NormalizedHeroSkillCard[],
 ): NormalizedHeroSkillCard[] {
   const cardsById = new Map(cards.map((card) => [card.id, card]));
-  if (cardsById.size !== cards.length) throw new Error("技能目录存在重复 ID（R-048）");
+  if (cardsById.size !== cards.length) throw new Error("技能目录存在重复 ID");
   const reviewedById = new Map<string, ReviewedAttack>();
   for (const { hero, entries } of HERO_ANNOTATIONS) {
     for (const { id, name, ...review } of entries.directAttack ?? []) {
       const card = cardsById.get(id);
       if (card?.hero !== hero || card.name !== name || reviewedById.has(id))
-        throw new Error(`${id} 直攻注解归属不符、缺卡或重复（R-048）`);
+        throw new Error(`${id} 直攻注解归属不符、缺卡或重复`);
       reviewedById.set(id, review);
     }
   }

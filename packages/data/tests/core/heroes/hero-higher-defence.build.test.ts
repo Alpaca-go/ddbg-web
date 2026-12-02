@@ -111,7 +111,7 @@ it("生成确定/不突变，图标缺失/重复/跨左右栏/标题漂移及身
   ]) {
     const face = structuredClone(original);
     mutate(face);
-    expect(() => buildHigherHeroDefence("hero_stat:p001:back", face, lookup)).toThrow(/R-081/);
+    expect(() => buildHigherHeroDefence("hero_stat:p001:back", face, lookup)).toThrow(/高等级防御/);
   }
   expect(buildHigherHeroDefence("hero_stat:p001:front", original, lookup)).toBeUndefined();
 });

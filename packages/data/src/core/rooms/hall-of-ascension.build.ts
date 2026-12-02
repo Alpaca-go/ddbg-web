@@ -24,7 +24,7 @@ export function assertHallOfAscensionEffectSource(rooms: RawFile): void {
     !card.faces.front.icons.some((i) => i.iconId === printIcon("stress", 145)) ||
     !card.faces.front.icons.some((i) => i.iconId === printIcon("area_marker", 312))
   )
-    throw new Error("Hall of Ascension Room p15来源或效果行漂移（R-153）");
+    throw new Error("Hall of Ascension Room p15来源或效果行漂移");
 }
 
 const placements = z.strictObject({

@@ -29,7 +29,7 @@ export function assertFanaticRoomSource(rooms: RawFile): void {
     card.faces.front.page !== 13 ||
     JSON.stringify(card.faces.front.lines.map((l) => l.text)) !== JSON.stringify(approvedRoomLines)
   )
-    throw new Error("R-169：Fanatic Room p13来源或无额外卡文记录漂移");
+    throw new Error("Fanatic Room p13来源或无额外卡文记录漂移");
 }
 const approvedTileLines = [
   printLine(
@@ -90,5 +90,5 @@ export function assertFanaticTileLabels(raw: RawFile): void {
         i.iconId === printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p007:front:0"),
     )
   )
-    throw new Error("R-169：狂热者高地、部署与印刷编号漂移");
+    throw new Error("狂热者高地、部署与印刷编号漂移");
 }

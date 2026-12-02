@@ -33,7 +33,7 @@ export function assertCollectorRoomSource(rooms: RawFile): void {
     card.faces.front.page !== 12 ||
     JSON.stringify(card.faces.front.lines.map((l) => l.text)) !== JSON.stringify(approvedRoomLines)
   )
-    throw new Error("R-168：Collector Room p12来源或无额外卡文记录漂移");
+    throw new Error("Collector Room p12来源或无额外卡文记录漂移");
 }
 const approvedTileLines = [
   printLine(
@@ -82,5 +82,5 @@ export function assertCollectorTileLabels(raw: RawFile): void {
       printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:19"),
     ].some((id) => face.icons.filter((i) => i.iconId === id).length !== 3)
   )
-    throw new Error("R-168：收藏家三宝箱、叹号与印刷编号漂移");
+    throw new Error("收藏家三宝箱、叹号与印刷编号漂移");
 }

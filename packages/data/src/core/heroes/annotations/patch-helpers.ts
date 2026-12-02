@@ -33,7 +33,7 @@ function iconFromCard(card: NormalizedHeroSkillCard, key: string): IconSegment {
       s.icon.key === key &&
       ["confirmed", "confirmed_rulebook"].includes(s.icon.naming),
   );
-  if (!hit) throw new Error(`${card.id} 缺少已确认图标 {${key}}（R-048）`);
+  if (!hit) throw new Error(`${card.id} 缺少已确认图标 {${key}}`);
   return hit;
 }
 
@@ -53,7 +53,7 @@ function assertCardMeta(
     card.pages[0] !== page ||
     card.verification.unverified
   )
-    throw new Error(`${card.id} 元数据漂移（R-048）`);
+    throw new Error(`${card.id} 元数据漂移`);
 }
 
 function correctionIcon(
@@ -71,12 +71,12 @@ function correctionIcon(
       !["confirmed", "confirmed_rulebook"].includes(segment.icon.naming) ||
       !hasPrintIconMeaning(segment.icon.iconId, ref.expectKey)
     )
-      throw new Error(`${card.id} 印刷行图标漂移：${ref.expectKey}（R-048）`);
+      throw new Error(`${card.id} 印刷行图标漂移：${ref.expectKey}`);
     icon = segment;
   } else if ("sourceIcon" in ref) {
     const source = HERO_PRINT_SOURCES[ref.sourceIcon];
     const matches = pool.filter((candidate) => candidate.id === source.sourceCardId);
-    if (matches.length !== 1) throw new Error(source.sourceCardId + " 图标来源必须唯一（R-048）");
+    if (matches.length !== 1) throw new Error(source.sourceCardId + " 图标来源必须唯一");
     icon = correctionIcon({ ...source, expectKey: ref.sourceIcon }, matches[0]!, pool);
   } else {
     icon = iconFromCard(card, ref.icon);
@@ -150,7 +150,7 @@ function applyCorrection(
     (entry.expectedLabels &&
       JSON.stringify(card.printed_labels) !== JSON.stringify(entry.expectedLabels))
   )
-    throw new Error(`${card.id} ${entry.name} 印刷数据漂移（R-048）`);
+    throw new Error(`${card.id} ${entry.name} 印刷数据漂移`);
 
   const icon = (ref: CorrectionIcon) => correctionIcon(ref, card, pool);
   for (const ref of entry.requireIcons ?? []) icon(ref);
@@ -203,7 +203,7 @@ export function defineHeroModule(config: {
       .filter((entry) => entry.kind === "transfer")
       .map((entry) => [entry.id, entry]),
   );
-  if (byId.size !== (fixes?.length ?? 0)) throw new Error(`${id} 技能修正 ID 重复（R-048）`);
+  if (byId.size !== (fixes?.length ?? 0)) throw new Error(`${id} 技能修正 ID 重复`);
   return {
     id,
     hero,
@@ -211,7 +211,7 @@ export function defineHeroModule(config: {
     apply(cards) {
       for (const id of byId.keys()) {
         if (cards.filter((card) => card.id === id).length !== 1)
-          throw new Error(`${id} 注解必须唯一命中一张卡（R-048）`);
+          throw new Error(`${id} 注解必须唯一命中一张卡`);
       }
       return cards.map((card) => {
         const entry = byId.get(card.id);

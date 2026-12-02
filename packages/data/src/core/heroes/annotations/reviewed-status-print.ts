@@ -18,22 +18,22 @@ export function resolveReviewedStatusPrint(
     for (const review of reviews) {
       if (review.lineIndex !== lineIndex) continue;
       if (review.effectSegments.length !== review.effects.length) {
-        throw new Error(`${id} 状态效果与核准位置数量不符（R-048）`);
+        throw new Error(`${id} 状态效果与核准位置数量不符`);
       }
       review.effectSegments.forEach((segmentIndex, effectIndex) => {
         const segment = segments[segmentIndex];
         const kind = review.effects[effectIndex]!.kind;
         if (segment?.type !== "icon") {
-          throw new Error(`${id} 核准状态图标位置漂移：${lineIndex}/${segmentIndex}（R-048）`);
+          throw new Error(`${id} 核准状态图标位置漂移：${lineIndex}/${segmentIndex}`);
         }
         const original = segment.icon;
         if (original.naming === "confirmed" || original.naming === "confirmed_rulebook") {
           if (original.key === kind) return;
-          throw new Error(`${id} 核准状态与已识别图标冲突：${lineIndex}/${segmentIndex}（R-048）`);
+          throw new Error(`${id} 核准状态与已识别图标冲突：${lineIndex}/${segmentIndex}`);
         }
         const meaning = semantics.keys.find((entry) => entry.key === kind);
         if (original.naming !== "unverified" || !meaning) {
-          throw new Error(`${id} 核准状态图标不符：${lineIndex}/${segmentIndex}（R-048）`);
+          throw new Error(`${id} 核准状态图标不符：${lineIndex}/${segmentIndex}`);
         }
         // 指纹仅用于连接同一份提取中的效果段和正面图标清单。
         const matches = front.icons.flatMap((icon, index) =>
@@ -41,7 +41,7 @@ export function resolveReviewedStatusPrint(
         );
         const [position] = matches;
         if (position === undefined || matches.length !== 1 || placements.has(position)) {
-          throw new Error(`${id} 无法唯一定位正面状态图标：${lineIndex}/${segmentIndex}（R-048）`);
+          throw new Error(`${id} 无法唯一定位正面状态图标：${lineIndex}/${segmentIndex}`);
         }
         const icon: NormalizedIcon = {
           iconId: original.iconId,

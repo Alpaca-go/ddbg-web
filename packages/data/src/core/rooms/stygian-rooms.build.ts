@@ -53,7 +53,7 @@ export function buildStygianRooms(raw: RawFile, standardRaw: RawFile) {
             ) ||
               !printed.includes(printLine("their turn here suffer {print:stress@248} +3."))))
         )
-          throw new Error(`Stygian 房间核准效果的来源文字漂移（R-227～R-229）：${card.id}`);
+          throw new Error(`Stygian 房间核准效果的来源文字漂移：${card.id}`);
         return {
           name: titles[0]!.replace(/^\d+—/, "").trim(),
           copies: 1,

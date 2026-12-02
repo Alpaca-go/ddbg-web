@@ -27,7 +27,7 @@ export function assertEvilEyeEffectSource(rooms: RawFile): void {
     card.faces.front.icons.filter((i) => i.iconId === printIcon("area_marker", 223)).length !== 2 ||
     card.faces.front.icons.filter((i) => i.iconId === printIcon("stress", 29)).length !== 2
   )
-    throw new Error("EvilEye Room p20来源或效果行漂移（R-160）");
+    throw new Error("EvilEye Room p20来源或效果行漂移");
 }
 
 export function assertEvilEyeTileLabels(raw: RawFile): void {
@@ -41,7 +41,7 @@ export function assertEvilEyeTileLabels(raw: RawFile): void {
       (i) => i.iconId === printSourceIcon("corebox/raw/room.json:room:p002:front:22"),
     ).length !== 5
   )
-    throw new Error("R-160：Evil Eye印刷A/B星标来源漂移");
+    throw new Error("Evil Eye印刷A/B星标来源漂移");
 }
 
 const placements = z.strictObject({

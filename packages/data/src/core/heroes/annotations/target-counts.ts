@@ -44,7 +44,7 @@ export function expectedTargetCounts(card: NormalizedHeroSkillCard): TargetCount
     card.rules?.rallyingFlare !== undefined ||
     card.rules?.target?.support !== undefined
   )
-    throw new Error(`${card.id} 目标计数不覆盖特殊目标卡（R-048）`);
+    throw new Error(`${card.id} 目标计数不覆盖特殊目标卡`);
   const stats = countsOfIcons(lineIcons(card.stats_line ?? []));
   if (stats.hero > 0 || stats.monster > 0 || stats.heroOrMonster > 0) return stats;
   const effectHasHeroMonster = card.effect_lines.some((line) =>
@@ -72,14 +72,14 @@ export function applyTargetCounts(
     if (card.rules?.targets) return card;
     const entry = byId.get(card.id);
     if (!entry) return card;
-    if (card.verification.unverified) throw new Error(`${card.id} 目标计数来自未验证卡（R-048）`);
+    if (card.verification.unverified) throw new Error(`${card.id} 目标计数来自未验证卡`);
     const expected = expectedTargetCounts(card);
     if (
       entry.hero !== expected.hero ||
       entry.monster !== expected.monster ||
       entry.heroOrMonster !== expected.heroOrMonster
     )
-      throw new Error(`${card.id} 目标计数与已确认图标不符（R-048）`);
+      throw new Error(`${card.id} 目标计数与已确认图标不符`);
     const rules = {
       ...(card.rules ?? {}),
       targets: {

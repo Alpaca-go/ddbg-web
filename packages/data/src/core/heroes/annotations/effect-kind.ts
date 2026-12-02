@@ -14,7 +14,7 @@ export function statsEffect(card: NormalizedHeroSkillCard): EffectKind | null {
     if (segment.icon.key === "damage") kinds.add("damage");
     if (segment.icon.key === "heal") kinds.add("heal");
   }
-  if (kinds.size > 1) throw new Error(`${card.id} stats 行同时有 damage 与 heal（R-048）`);
+  if (kinds.size > 1) throw new Error(`${card.id} stats 行同时有 damage 与 heal`);
   return [...kinds][0] ?? null;
 }
 
@@ -35,7 +35,7 @@ export function applyEffectKind(
     const expected = statsEffect(card);
     if (!entry) return card;
     if (expected === null || expected !== entry.effect)
-      throw new Error(`${card.id} 主效果与已确认 stats 图标不符（R-048）`);
+      throw new Error(`${card.id} 主效果与已确认 stats 图标不符`);
     const rules = { ...(card.rules ?? {}), effect: entry.effect };
     return parseAnnotatedHeroSkillCard({ ...card, rules });
   });

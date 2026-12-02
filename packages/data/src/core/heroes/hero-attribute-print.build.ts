@@ -31,13 +31,13 @@ export function reviewedHeroAttributeLookup(
   for (const { index, key } of attributeIconsSchema.parse(reviews)) {
     const placement = face.icons[index];
     if (!placement || placement.decor || positions.has(index))
-      throw new Error(`${face.file} p${face.page} 属性图标核准位置无效：${index}（R-048）`);
+      throw new Error(`${face.file} p${face.page} 属性图标核准位置无效：${index}`);
     positions.add(index);
     const icon = lookup.resolve(placement.iconId);
     if (icon.in_dictionary || icon.naming !== "unverified") {
       if (icon.key === key && (icon.naming === "confirmed" || icon.naming === "confirmed_rulebook"))
         continue;
-      throw new Error(`${face.file} p${face.page} 属性图标核准与现有词典冲突：${index}（R-048）`);
+      throw new Error(`${face.file} p${face.page} 属性图标核准与现有词典冲突：${index}`);
     }
     const matches = face.icons.filter((candidate) => candidate.iconId === icon.iconId);
     const references = face.lines.reduce(
@@ -46,7 +46,7 @@ export function reviewedHeroAttributeLookup(
     );
     const meaning = semantics.keys.find((entry) => entry.key === key);
     if (matches.length !== 1 || references > 1 || !meaning)
-      throw new Error(`${face.file} p${face.page} 无法唯一定位核准属性图标：${index}（R-048）`);
+      throw new Error(`${face.file} p${face.page} 无法唯一定位核准属性图标：${index}`);
     confirmed.set(icon.iconId, {
       ...icon,
       status: "confirmed",
@@ -76,8 +76,7 @@ export function assertPrintedHeroAttributes(
   });
   const checkNumber = (key: "life" | "dodge") => {
     const [placement, duplicate] = icons.filter((icon) => icon.key === key);
-    if (!placement || duplicate)
-      throw new Error(`${attributes.rawId} 缺少唯一的已确认图标 ${key}（R-048）`);
+    if (!placement || duplicate) throw new Error(`${attributes.rawId} 缺少唯一的已确认图标 ${key}`);
     const [left, top, right, bottom] = placement.bbox;
     const values = face.spans.filter(({ t, bbox }) => {
       const x = (bbox[0] + bbox[2]) / 2;
@@ -96,7 +95,7 @@ export function assertPrintedHeroAttributes(
     (life.approval === "card_position" || dodge.approval === "card_position") &&
     (dodge.bbox[2] > left || dodgeY < top || dodgeY > bottom)
   )
-    throw new Error(`${attributes.rawId} 核准 Life 和 Dodge 不在同一属性栏（R-048）`);
+    throw new Error(`${attributes.rawId} 核准 Life 和 Dodge 不在同一属性栏`);
   const isSpeedPosition = ({ bbox }: (typeof icons)[number]) => {
     const y = (bbox[1] + bbox[3]) / 2;
     return bbox[0] >= right && y >= top && y <= bottom;
@@ -132,7 +131,7 @@ export function assertPrintedHeroResistance(
     )
       return;
   }
-  throw new Error(`${face.file} p${face.page} 条件防御图标漂移（R-048）`);
+  throw new Error(`${face.file} p${face.page} 条件防御图标漂移`);
 }
 
 /** R-104 至 R-107：标题中线的窄竖条只分隔抗性栏与免疫栏。 */

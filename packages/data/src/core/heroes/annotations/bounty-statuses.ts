@@ -34,7 +34,7 @@ export function applyBountyStatuses(
       acc[0]!.raw !== "Acc 1O" ||
       ![null, 10].includes(acc[0]!.value)
     )
-      throw new Error("Collect Bounty II 核图数值来源漂移（R-141）");
+      throw new Error("Collect Bounty II 核图数值来源漂移");
     const hit = card.unlabeled_numbers.filter(
       (n) =>
         n.text === "8" &&
@@ -44,7 +44,7 @@ export function applyBountyStatuses(
             n.anchor.left_icon === null &&
             n.anchor.inside_icon?.key === "damage")),
     );
-    if (hit.length !== 1) throw new Error("Collect Bounty II 命中伤害来源漂移（R-141）");
+    if (hit.length !== 1) throw new Error("Collect Bounty II 命中伤害来源漂移");
     return parseAnnotatedHeroSkillCard({
       ...card,
       printed_labels: card.printed_labels.map((l) => (l.label === "Acc" ? { ...l, value: 10 } : l)),
@@ -55,7 +55,7 @@ export function applyBountyStatuses(
   });
   for (const row of rows)
     if (cards.filter((c) => c.id === row.id).length !== 1)
-      throw new Error(`赏金猎人限定状态卡必须唯一存在（R-089）：${row.id}`);
+      throw new Error(`赏金猎人限定状态卡必须唯一存在：${row.id}`);
   const rowsById = new Map(rows.map((row) => [row.id, row]));
   return cards.map((card) => {
     const row = rowsById.get(card.id);
@@ -65,7 +65,7 @@ export function applyBountyStatuses(
       const effects = row.effects.filter(({ lineIndex }) => lineIndex === index);
       const scope = effects[0]?.scope;
       if (scope === undefined || effects.some((effect) => effect.scope !== scope))
-        throw new Error(`赏金猎人状态行作用域不符（R-089）：${card.id}`);
+        throw new Error(`赏金猎人状态行作用域不符：${card.id}`);
       const prefix = scope === "self" ? "{self_effects}Self" : "{target_effects}";
       return prefix + effects.map(formatPrintedStatus).join(",").replace(/\s+/g, "");
     });
@@ -92,7 +92,7 @@ export function applyBountyStatuses(
         );
       })
     )
-      throw new Error(`赏金猎人卡名/等级/页码/统计/完整效果行漂移（R-089）：${card.id}`);
+      throw new Error(`赏金猎人卡名/等级/页码/统计/完整效果行漂移：${card.id}`);
     const [debuff, duplicate] = row.effects.filter(
       ({ kind, scope }) => kind === "debuff" && scope === "target",
     );
@@ -109,7 +109,7 @@ export function applyBountyStatuses(
         ),
       )
     )
-      throw new Error("限定减益图标缺失/重复或同行未确认（R-089）");
+      throw new Error("限定减益图标缺失/重复或同行未确认");
     const effect_lines = card.effect_lines.map((line, i) =>
       i !== debuff.lineIndex
         ? line
@@ -130,7 +130,7 @@ export function applyBountyStatuses(
     const annotation_status_effects = row.effects.map((effect) => {
       const segment = effect_lines[effect.lineIndex]?.[effect.segmentIndex];
       if (segment?.type !== "icon" || segment.icon.key !== effect.kind)
-        throw new Error("限定状态图标位置不符（R-089）");
+        throw new Error("限定状态图标位置不符");
       return effect;
     });
     const isMarkForDeath =
@@ -143,7 +143,7 @@ export function applyBountyStatuses(
           n.anchor.inside_icon === null,
       );
       if (ranges.length !== 1 || ranges[0]!.text !== "0-2" || ranges[0]!.numeric !== null)
-        throw new Error("Mark for Death I区间射程漂移（R-089）");
+        throw new Error("Mark for Death I区间射程漂移");
     }
     if (card.rules?.statuses) return card;
     return parseAnnotatedHeroSkillCard({

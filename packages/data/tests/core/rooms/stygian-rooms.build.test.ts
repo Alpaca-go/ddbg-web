@@ -70,7 +70,7 @@ it("拒绝缺卡、重复、错来源/双面页码/标题及错替换目标", ()
     ),
   )!;
   pool.text = pool.text.replace("+2", "+1");
-  expect(() => buildStygianRooms(printed, standard)).toThrow(/R-227/);
+  expect(() => buildStygianRooms(printed, standard)).toThrow(/Stygian 房间核准效果的来源文字漂移/);
   const changed = structuredClone(built);
   changed.cards[9]!.replacesCardId = "room:ruins:10";
   expect(stygianRoomsSchema.safeParse(changed).success).toBe(false);

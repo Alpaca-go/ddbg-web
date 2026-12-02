@@ -23,16 +23,16 @@ export function applySelfEffects(
     let fields: Record<string, unknown> = {};
     for (const entry of rows) {
       if (card.name !== entry.name || card.level !== entry.level || card.verification.unverified)
-        throw new Error(`${card.id} 自身效果元数据漂移（R-048）`);
+        throw new Error(`${card.id} 自身效果元数据漂移`);
       const line = card.effect_lines[entry.lineIndex];
-      if (!line) throw new Error(`${card.id} 自身效果行缺失（R-048）`);
+      if (!line) throw new Error(`${card.id} 自身效果行缺失`);
       const iconKeys = line.filter((s) => s.type === "icon").map((s) => s.icon.key);
       if (!iconKeys.includes("self_effects") || !iconKeys.includes(entry.kind))
-        throw new Error(`${card.id} 自身效果图标不符（R-048）`);
+        throw new Error(`${card.id} 自身效果图标不符`);
       const text = line.map((s) => (s.type === "text" ? s.text : `{${s.icon.key}}`)).join("");
       const printed =
         entry.kind === "stress" && entry.amount > 0 ? `+${entry.amount}` : `${entry.amount}`;
-      if (!text.includes(printed)) throw new Error(`${card.id} 自身效果数字不符（R-048）`);
+      if (!text.includes(printed)) throw new Error(`${card.id} 自身效果数字不符`);
       fields =
         entry.kind === "heal"
           ? {

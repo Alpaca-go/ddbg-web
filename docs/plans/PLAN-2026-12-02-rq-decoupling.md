@@ -38,7 +38,7 @@
 | ---- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | P1.1 | 核心任务审阅字段  | **完成（2026-12-02）**：15 条 `verifiedRuleRulings` 从 `basic-quests` 移到 Weald 审阅映射；发布数据零差异                       |
 | P1.2 | 核心图样元数据    | **完成（2026-12-02）**：`R-089` 含义语义化、`R-056` approval 移除；旧档精确转换 + 单元测试；核心盒发布数据已无 R/Q              |
-| P1.3 | 核心构建错误      | 仅构建期错误消息去掉 R 号（不影响存档），测试改语义断言；**未开始**                                                             |
+| P1.3 | 核心构建错误      | **完成（2026-12-02）**：43 个 core 数据文件、139 条构建期错误去掉 R 号；相关测试改语义断言；存档不受影响                        |
 | P2   | Weald provenance  | 清 `ruling` / `rulings` / `verifiedRules` / `verifiedRuleRulings` / `pendingReview`；构建守卫改语义状态；旧档转换；归档审阅文档 |
 | P3   | Cove provenance   | 在 `origin/cove` 分支做；保留 `Q-186` 到内容核准时一起清                                                                        |
 | P4   | 跨包运行时消息/UI | 核心 + Weald + web 一次清理；按 bosses → hamlet → dungeon → web 分小批；测试改语义断言                                          |
@@ -64,9 +64,12 @@
   `upgradeLegacyIconMetadata`，只按精确旧值升级旧档，并加单元测试。
   重新生成后核心盒 `hero_skill.json`、`virtue_affliction.json` 只剩预期差异；
   `packages/data/normalized/corebox` 已无 R/Q 引用。
+- P1.3：`packages/data/src/core` 的 139 条构建期 `throw` 消息去掉 R 号；对应
+  compiled-support / bounty / higher-defence / stygian-rooms 测试改为语义断言。
+  核心数据构建错误已无 R/Q 引用。
 - 验证：data typecheck、normalize 15 项、quest-cards / basic-quests / 旧档 quest-save /
   bounty / resolve-trigger / legacy 图标测试通过。
-- 下一步：P1.3 核心构建错误消息；随后 P2 Weald provenance。
+- 下一步：P2 Weald provenance（字段、构建守卫、旧档转换、审阅归档）。
 
 ## 6. 验收与风险
 

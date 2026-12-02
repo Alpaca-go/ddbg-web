@@ -24,16 +24,16 @@ export function applyTargetStress(
     let fields: Record<string, unknown> = {};
     for (const entry of rows) {
       if (card.name !== entry.name || card.level !== entry.level || card.verification.unverified)
-        throw new Error(`${card.id} 目标压力元数据漂移（R-048）`);
+        throw new Error(`${card.id} 目标压力元数据漂移`);
       const line = card.effect_lines[entry.lineIndex];
-      if (!line) throw new Error(`${card.id} 目标压力行缺失（R-048）`);
+      if (!line) throw new Error(`${card.id} 目标压力行缺失`);
       const iconKeys = line.filter((s) => s.type === "icon").map((s) => s.icon.key);
       if (!iconKeys.includes("target_effects") || !iconKeys.includes("stress"))
-        throw new Error(`${card.id} 目标压力图标不符（R-048）`);
+        throw new Error(`${card.id} 目标压力图标不符`);
       const text = line.map((s) => (s.type === "text" ? s.text : `{${s.icon.key}}`)).join("");
       const printed = entry.amount > 0 ? `+${entry.amount}` : `${entry.amount}`;
       if (!text.includes(printed) || iconKeys.includes("self_effects"))
-        throw new Error(`${card.id} 目标压力数字不符（R-048）`);
+        throw new Error(`${card.id} 目标压力数字不符`);
       fields = {
         ...fields,
         annotation_target_stress: {

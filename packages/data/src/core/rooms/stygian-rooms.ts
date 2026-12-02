@@ -156,6 +156,6 @@ export function validateStygianRoomNames(
       target.location !== card.location ||
       target.number !== card.number
     )
-      throw new Error("Stygian替换目标须为同名同地点编号的非Boss房间（R-036）");
+      throw new Error("Stygian替换目标须为同名同地点编号的非Boss房间");
   }
 }

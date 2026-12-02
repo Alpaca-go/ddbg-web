@@ -13,8 +13,7 @@ export function buildHigherHeroDefence(
   const row = higherHeroDefenceApprovals.find((r) => r.id === id)!;
   const labels = face.spans.filter((s) => s.t === "Resistances        Immunities"),
     hamlet = face.spans.filter((s) => s.t === "Hamlet Skill:");
-  if (labels.length !== 1 || hamlet.length !== 1)
-    throw new Error("高等级防御完整栏定位不唯一（R-081）");
+  if (labels.length !== 1 || hamlet.length !== 1) throw new Error("高等级防御完整栏定位不唯一");
   const [left, , right, bottom] = labels[0]!.bbox,
     split = (left + right) / 2;
   const separator = heroDefenceSeparator(face);
@@ -47,7 +46,7 @@ export function buildHigherHeroDefence(
         }
         return key === expectedKey && (naming === "confirmed" || naming === "confirmed_rulebook");
       });
-    if (!matches) throw new Error("高等级防御图标/左右栏漂移（R-081）");
+    if (!matches) throw new Error("高等级防御图标/左右栏漂移");
   }
   return approved;
 }

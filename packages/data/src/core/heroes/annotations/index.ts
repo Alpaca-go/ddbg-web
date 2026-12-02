@@ -166,11 +166,11 @@ if (
   compiledIds.size !==
   directAttacks.length + supportEntries.length + controls.length + specials.length
 )
-  throw new Error("同一张技能卡只能登记一条迁移规则（R-048）");
+  throw new Error("同一张技能卡只能登记一条迁移规则");
 const reviewedTargets = entriesOf("targetCount");
 const reviewedEffects = entriesOf("effectKind");
 for (const { id } of [...reviewedTargets, ...reviewedEffects]) {
-  if (compiledIds.has(id)) throw new Error(`${id} 已迁移卡的目标数与主效果由构建器生成（R-048）`);
+  if (compiledIds.has(id)) throw new Error(`${id} 已迁移卡的目标数与主效果由构建器生成`);
 }
 
 /** 已迁移直攻的旧规则字段由核准条目生成，继续走原印刷校验。 */

@@ -29,5 +29,5 @@ export function assertAncestorRoomSource(rooms: RawFile): void {
     card.faces.front.page !== 25 ||
     JSON.stringify(card.faces.front.lines.map((l) => l.text)) !== JSON.stringify(approvedRoomLines)
   )
-    throw new Error("R-165：Ancestor Room p25来源或无额外卡文记录漂移");
+    throw new Error("Ancestor Room p25来源或无额外卡文记录漂移");
 }

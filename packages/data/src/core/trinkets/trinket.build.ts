@@ -64,7 +64,7 @@ export function buildTrinkets(
         (reviewedId === "trinket:p013" && !matchesBracerFrontStance(normalized)) ||
         (reviewedId === FORTUNATE_ARMLET_ID && !matchesFortunateArmletPrint(normalized)))
     )
-      throw new Error(reviewedId + " 饰品效果规则与已核卡面不符（R-048）");
+      throw new Error(reviewedId + " 饰品效果规则与已核卡面不符");
     // 引擎读取的攻击 / 状态参数必须与同一份整面签名一致。
     const printProblem = Object.hasOwn(ATTACK_TRINKET_RULES, card.id)
       ? attackTrinketPrintProblem(card.id as keyof typeof ATTACK_TRINKET_RULES)

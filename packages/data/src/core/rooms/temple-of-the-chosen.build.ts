@@ -29,7 +29,7 @@ export function assertTempleOfTheChosenEffectSource(rooms: RawFile): void {
       printIcon("stress", 145),
     ].some((id) => !card.faces.front.icons.some((i) => i.iconId === id))
   )
-    throw new Error("Temple of the Chosen Room p21来源或效果行漂移（R-161）");
+    throw new Error("Temple of the Chosen Room p21来源或效果行漂移");
 }
 
 const placements = z.strictObject({

@@ -23,7 +23,7 @@ function assertHealEffectLines(card: NormalizedHeroSkillCard, review: ReviewedHe
   const unmarkedRemoval = new Set<number>();
   const add = (index: number, prefix: string, effect: string) => {
     const line = expected.get(index) ?? prefix;
-    if (!line.startsWith(prefix)) throw new Error(card.id + " 效果作用范围冲突（R-048）");
+    if (!line.startsWith(prefix)) throw new Error(card.id + " 效果作用范围冲突");
     expected.set(index, line + effect);
   };
   if (rules?.target?.header || rules?.target?.support)
@@ -69,7 +69,7 @@ function assertHealEffectLines(card: NormalizedHeroSkillCard, review: ReviewedHe
       return !unmarkedRemoval.has(index) || actual !== "Remove{bleed}{blight}";
     })
   )
-    throw new Error(card.id + " 治疗减压效果行与已核注解不符（R-048）");
+    throw new Error(card.id + " 治疗减压效果行与已核注解不符");
 }
 
 function hasRangeSelf(card: NormalizedHeroSkillCard): boolean {
@@ -92,7 +92,7 @@ function attachHealSupport(
 ): NormalizedHeroSkillCard {
   const projection = ABOMINATION_PROJECTIONS.find(({ id }) => id === card.id);
   if (projection && (projection.name !== card.name || projection.level !== card.level))
-    throw new Error(card.id + " 憎恶形态注解身份不符（R-212）");
+    throw new Error(card.id + " 憎恶形态注解身份不符");
   const labels = new Map(card.printed_labels.map(({ label, value }) => [label, value]));
   const number = (label: string) =>
     card.unlabeled_numbers.find(
@@ -174,7 +174,7 @@ function attachHealSupport(
     card.effect_lines.some((line) => !line.every(namedIcon)) ||
     (card.stats_line !== null && !card.stats_line.every(namedIcon))
   ) {
-    throw new Error(card.id + " 效果词条与已核卡面不符（R-048）");
+    throw new Error(card.id + " 效果词条与已核卡面不符");
   }
   assertHealEffectLines(card, review);
   const packed = healSupportSchema.parse({
@@ -211,13 +211,13 @@ export function applyHealSupport(
   cards: readonly NormalizedHeroSkillCard[],
 ): NormalizedHeroSkillCard[] {
   const cardsById = new Map(cards.map((card) => [card.id, card]));
-  if (cardsById.size !== cards.length) throw new Error("技能目录存在重复 ID（R-048）");
+  if (cardsById.size !== cards.length) throw new Error("技能目录存在重复 ID");
   const reviewedById = new Map<string, ReviewedHeal>();
   for (const { hero, entries } of HERO_ANNOTATIONS) {
     for (const { id, name, ...review } of entries.healSupport ?? []) {
       const card = cardsById.get(id);
       if (card?.hero !== hero || card.name !== name || reviewedById.has(id))
-        throw new Error(`${id} 治疗减压注解归属不符、缺卡或重复（R-048）`);
+        throw new Error(`${id} 治疗减压注解归属不符、缺卡或重复`);
       reviewedById.set(id, review);
     }
   }

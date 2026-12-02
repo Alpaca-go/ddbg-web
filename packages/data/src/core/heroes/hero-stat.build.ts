@@ -175,7 +175,7 @@ export function buildHeroStats(
       const lines = face.lines.map((line) => line.text);
       const start = lines.indexOf("Resistances        Immunities");
       const end = lines.findIndex((line) => line.startsWith("Hamlet Skill:"));
-      if (start < 0 || end !== start + 2) throw new Error("已复核 Buff 抗性 / 免疫框漂移（R-048）");
+      if (start < 0 || end !== start + 2) throw new Error("已复核 Buff 抗性 / 免疫框漂移");
       const label = face.spans.filter((s) => s.t === "Resistances        Immunities");
       const hamlet = face.spans.filter((s) => s.t === "Hamlet Skill:");
       if (label.length !== 1 || hamlet.length !== 1) throw new Error("条件防御完整框定位不唯一");
@@ -192,7 +192,7 @@ export function buildHeroStats(
         frameIcons.length !== 1 ||
         (frameIcons[0]!.bbox[0] + frameIcons[0]!.bbox[2]) / 2 >= (left + right) / 2
       )
-        throw new Error("条件防御抗性 / 空免疫完整框漂移（R-048）");
+        throw new Error("条件防御抗性 / 空免疫完整框漂移");
       const { iconId } = frameIcons[0]!;
       const icon = lookup.resolve(iconId);
       const confirmed =
@@ -204,7 +204,7 @@ export function buildHeroStats(
           : frameIcons[0] === face.icons[defence.iconPosition] &&
             (icon.naming === "unverified" || confirmed);
       if (!matches || lines[start + 1] !== `{icon:${iconId}}`)
-        throw new Error("已复核 Buff 抗性 / 免疫框漂移（R-048）");
+        throw new Error("已复核 Buff 抗性 / 免疫框漂移");
     }
     const higher = buildHigherHeroDefence(`${attributes.rawId}:${attributes.face}`, face, lookup);
     const rules = {

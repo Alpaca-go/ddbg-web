@@ -94,28 +94,27 @@ export function applyRemoval(
     const unmarked: ("self" | "target")[] = [];
     for (const entry of sorted) {
       if (card.name !== entry.name || card.level !== entry.level || card.verification.unverified)
-        throw new Error(`${card.id} 条件移除元数据漂移（R-048）`);
+        throw new Error(`${card.id} 条件移除元数据漂移`);
       if (
         entry.kinds.length !== 2 ||
         !entry.kinds.includes("bleed") ||
         !entry.kinds.includes("blight")
       )
-        throw new Error(`${card.id} 条件移除种类不符（R-048）`);
+        throw new Error(`${card.id} 条件移除种类不符`);
       const line = card.effect_lines[entry.lineIndex];
-      if (!line) throw new Error(`${card.id} 条件移除行缺失（R-048）`);
+      if (!line) throw new Error(`${card.id} 条件移除行缺失`);
       const kind = removalLineKind(line);
-      if (kind === null) throw new Error(`${card.id} 条件移除图标或文字不符（R-048）`);
+      if (kind === null) throw new Error(`${card.id} 条件移除图标或文字不符`);
       if (kind === "unmarked") {
         unmarked.push(entry.scope);
         continue;
       }
-      if (kind !== entry.scope) throw new Error(`${card.id} 条件移除作用侧不符（R-048）`);
+      if (kind !== entry.scope) throw new Error(`${card.id} 条件移除作用侧不符`);
     }
-    if (unmarked.length !== openBoxes.length)
-      throw new Error(`${card.id} 条件移除配对行数量不符（R-048）`);
+    if (unmarked.length !== openBoxes.length) throw new Error(`${card.id} 条件移除配对行数量不符`);
     for (let index = 0; index < unmarked.length; index++) {
       if (unmarked[index] !== openBoxes[index])
-        throw new Error(`${card.id} 条件移除配对作用侧不符（R-048）`);
+        throw new Error(`${card.id} 条件移除配对作用侧不符`);
     }
     const rules = {
       ...(card.rules ?? {}),

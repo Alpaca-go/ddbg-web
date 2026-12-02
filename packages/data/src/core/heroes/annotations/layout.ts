@@ -29,7 +29,7 @@ export function applyLayouts(
         lineSignature(move) !== entry.expected[0] ||
         lineSignature(guard) !== entry.expected[1]
       )
-        throw new Error(`${card.id} 匕首刺卡面行漂移（R-048）`);
+        throw new Error(`${card.id} 匕首刺卡面行漂移`);
       return {
         ...card,
         effect_lines: [
@@ -55,10 +55,10 @@ export function applyLayouts(
         signatures[0] !== entry.first ||
         !entry.second.includes(signatures[1]!)
       )
-        throw new Error(`${entry.label}完整目标效果框漂移（R-048）`);
+        throw new Error(`${entry.label}完整目标效果框漂移`);
       const marker = card.effect_lines[0]![0]!;
       if (marker.type !== "icon" || marker.icon.key !== "target_effects" || !confirmedOnly(card))
-        throw new Error(`${entry.label}目标框图标未确认（R-048）`);
+        throw new Error(`${entry.label}目标框图标未确认`);
       return signatures[1]!.startsWith("{target_effects}")
         ? card
         : {

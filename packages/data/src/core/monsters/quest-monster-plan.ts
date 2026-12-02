@@ -28,7 +28,7 @@ export function readQuestMonsterPlan(
     card.level !== (bearer ? 2 : 3) ||
     JSON.stringify(card.specialRuleLines) !== JSON.stringify(expected)
   )
-    throw new Error("任务指定怪物文字与生成计划不符，需重新核对 QUEST p9/p13（R-048）");
+    throw new Error("任务指定怪物文字与生成计划不符，需重新核对 QUEST p9/p13");
   return {
     questId,
     roomKind: "objective",

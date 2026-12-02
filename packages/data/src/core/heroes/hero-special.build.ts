@@ -12,7 +12,7 @@ function attachSpecial(card: Card, entry: SpecialEntry): Card {
   const stances = entry.stances.map((stance) => `stance_${stance}_lit`);
   const frontStances = card.top_row_icons.filter(({ key }) => key !== "text_plate");
   const check = (condition: unknown) => {
-    if (!condition) throw new Error(`${id} 特殊结算规则与已核卡面不符（R-048）`);
+    if (!condition) throw new Error(`${id} 特殊结算规则与已核卡面不符`);
   };
   check(
     card.name === name &&
@@ -147,7 +147,7 @@ function attachSpecial(card: Card, entry: SpecialEntry): Card {
 export function applyHeroSpecial(cards: readonly Card[]): Card[] {
   const reviewed = new Map<string, SpecialEntry>();
   const byId = new Map(cards.map((card) => [card.id, card]));
-  if (byId.size !== cards.length) throw new Error("技能目录存在重复 ID（R-048）");
+  if (byId.size !== cards.length) throw new Error("技能目录存在重复 ID");
   for (const { hero, entries } of HERO_ANNOTATIONS) {
     for (const entry of entries.special ?? []) {
       const card = byId.get(entry.id);
@@ -156,7 +156,7 @@ export function applyHeroSpecial(cards: readonly Card[]): Card[] {
         card.hero !== (entry.kind === "transform" ? null : hero) ||
         reviewed.has(entry.id)
       )
-        throw new Error(`${entry.id} 特殊技能归属不符、缺卡或重复（R-048）`);
+        throw new Error(`${entry.id} 特殊技能归属不符、缺卡或重复`);
       reviewed.set(entry.id, entry);
     }
   }

@@ -37,12 +37,12 @@ export function applyTextRules(
     if (shuffles) {
       for (const entry of shuffles) {
         if (card.name !== entry.name || card.level !== entry.level || card.verification.unverified)
-          throw new Error(`${card.id} 位移规则元数据漂移（R-048）`);
+          throw new Error(`${card.id} 位移规则元数据漂移`);
         const line = card.effect_lines[entry.lineIndex];
         if (!line || !line.some((s) => s.type === "icon" && s.icon.key === "shuffle"))
-          throw new Error(`${card.id} 位移行缺失（R-048）`);
+          throw new Error(`${card.id} 位移行缺失`);
         if (!lineText(line).replace(/\s+/g, " ").includes(entry.text.replace(/\s+/g, " ")))
-          throw new Error(`${card.id} 位移文本不符（R-048）`);
+          throw new Error(`${card.id} 位移文本不符`);
         rules.shuffle = [
           ...(rules.shuffle ?? []),
           { lineIndex: entry.lineIndex, scope: entry.scope, text: entry.text },
@@ -52,12 +52,11 @@ export function applyTextRules(
     if (ignores) {
       for (const entry of ignores) {
         if (card.name !== entry.name || card.level !== entry.level || card.verification.unverified)
-          throw new Error(`${card.id} Ignores 规则元数据漂移（R-048）`);
+          throw new Error(`${card.id} Ignores 规则元数据漂移`);
         const line = card.effect_lines[entry.lineIndex];
-        if (!line || !/Ignores/i.test(lineText(line)))
-          throw new Error(`${card.id} Ignores 行缺失（R-048）`);
+        if (!line || !/Ignores/i.test(lineText(line))) throw new Error(`${card.id} Ignores 行缺失`);
         if (!line.some((s) => s.type === "icon" && s.icon.key === entry.kind))
-          throw new Error(`${card.id} Ignores 图标不符（R-048）`);
+          throw new Error(`${card.id} Ignores 图标不符`);
         rules.ignores = [
           ...(rules.ignores ?? []),
           { lineIndex: entry.lineIndex, kind: entry.kind },

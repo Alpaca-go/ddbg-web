@@ -24,7 +24,7 @@ export function assertEldritchPowerChamberEffectSource(rooms: RawFile): void {
       JSON.stringify(eldritchPowerChamberEffectLines) ||
     !card.faces.front.icons.some((i) => i.iconId === printIcon("area_marker", 337))
   )
-    throw new Error("Eldritch Power Chamber Room p18来源或效果行漂移（R-158）");
+    throw new Error("Eldritch Power Chamber Room p18来源或效果行漂移");
 }
 
 const placements = z.strictObject({

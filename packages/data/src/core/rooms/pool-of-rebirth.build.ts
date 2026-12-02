@@ -35,7 +35,7 @@ export function assertPoolOfRebirthEffectSource(rooms: RawFile): void {
     JSON.stringify(card.faces.front.lines.slice(-6).map((line) => line.text)) !==
       JSON.stringify(poolOfRebirthEffectLines)
   )
-    throw new Error("Pool of Rebirth对应Room p14身份、来源或效果行漂移（R-145）");
+    throw new Error("Pool of Rebirth对应Room p14身份、来源或效果行漂移");
 }
 
 const placements = z.strictObject({

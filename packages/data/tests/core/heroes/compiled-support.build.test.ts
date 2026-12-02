@@ -20,7 +20,7 @@ it.each([
   const changed = cards.map((card) =>
     card.id === id ? { ...card, effect_lines: [...card.effect_lines, confirmedEffect] } : card,
   );
-  expect(() => build(changed)).toThrow(new RegExp(id + ".*R-048"));
+  expect(() => build(changed)).toThrow(new RegExp(id + ".*(特殊结算规则|未经核验|效果|不符)"));
 });
 
 it("双面变身拒绝背面版式中增加的未核效果", () => {
@@ -36,5 +36,7 @@ it("双面变身拒绝背面版式中增加的未核效果", () => {
       },
     };
   });
-  expect(() => applyHeroSpecial(changed)).toThrow(new RegExp(id + ".*R-048"));
+  expect(() => applyHeroSpecial(changed)).toThrow(
+    new RegExp(id + ".*(特殊结算规则|未经核验|效果|不符)"),
+  );
 });

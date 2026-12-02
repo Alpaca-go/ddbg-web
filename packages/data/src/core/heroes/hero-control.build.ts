@@ -47,7 +47,7 @@ function attachControl(
     (base.critical ? labels.get("Crit") !== base.critical.threshold : labels.has("Crit")) ||
     card.top_row_icons.map(({ key }) => key).join() !== expectedStances.join()
   )
-    throw new Error(card.id + " 控制技能准入与已核卡面不符（R-048）");
+    throw new Error(card.id + " 控制技能准入与已核卡面不符");
 
   const effects = rules.statuses ?? [];
   const expected = new Map<number, string>();
@@ -72,7 +72,7 @@ function attachControl(
         shuffle.lineIndex !== inherited.scopeLineIndex ||
         shuffle.text !== `Push ${choiceDistance} or Pull ${choiceDistance}`
       )
-        throw new Error(card.id + " 目标位移续行与已核注解不符（R-048）");
+        throw new Error(card.id + " 目标位移续行与已核注解不符");
       expected.set(
         shuffle.lineIndex,
         `${TARGET}{shuffle}Push${choiceDistance}orPull${choiceDistance}`,
@@ -80,7 +80,7 @@ function attachControl(
     } else {
       const status = effects[0];
       if (!status || status.scope !== "target" || shuffles.length)
-        throw new Error(card.id + " 目标位移与已核状态行不符（R-048）");
+        throw new Error(card.id + " 目标位移与已核状态行不符");
       const line = expected.get(status.lineIndex);
       expected.set(
         status.lineIndex,
@@ -92,7 +92,7 @@ function attachControl(
     const move = /^Pull ([1-9]\d*)$/.exec(shuffle.text);
     const line = expected.get(shuffle.lineIndex);
     if (shuffles.length !== 1 || shuffle.scope !== "self" || !line?.startsWith(SELF) || !move)
-      throw new Error(card.id + " 自身位移与已核状态行不符（R-048）");
+      throw new Error(card.id + " 自身位移与已核状态行不符");
     selfShuffle = { direction: "pull", distance: Number(move[1]) };
     expected.set(shuffle.lineIndex, line + `{shuffle}Pull${move[1]}`);
   }
@@ -108,7 +108,7 @@ function attachControl(
         ),
     )
   )
-    throw new Error(card.id + " 控制技能效果行与已核注解不符（R-048）");
+    throw new Error(card.id + " 控制技能效果行与已核注解不符");
 
   const statusRules = (scope: "self" | "target") =>
     effects
@@ -140,13 +140,13 @@ export function applyHeroControl(
   cards: readonly NormalizedHeroSkillCard[],
 ): NormalizedHeroSkillCard[] {
   const byId = new Map(cards.map((card) => [card.id, card]));
-  if (byId.size !== cards.length) throw new Error("技能目录存在重复 ID（R-048）");
+  if (byId.size !== cards.length) throw new Error("技能目录存在重复 ID");
   const reviewed = new Map<string, Omit<ControlEntry, "id" | "name">>();
   for (const { hero, entries } of HERO_ANNOTATIONS) {
     for (const { id, name, ...review } of entries.control ?? []) {
       const card = byId.get(id);
       if (card?.hero !== hero || card.name !== name || reviewed.has(id))
-        throw new Error(`${id} 控制技能归属不符、缺卡或重复（R-048）`);
+        throw new Error(`${id} 控制技能归属不符、缺卡或重复`);
       reviewed.set(id, review);
     }
   }

@@ -133,7 +133,7 @@ export type DarkestBossContent = z.infer<typeof darkestBossContentSchema>;
 export function finalBattlePlanForQuest(content: DarkestBossContent, questId: string) {
   const valid = darkestBossContentSchema.parse(content);
   const encounter = valid.encounters.find((e) => e.questId === questId);
-  if (!encounter) throw new Error("最终战须有已完成的最暗任务身份（R36）");
+  if (!encounter) throw new Error("最终战须有已完成的最暗任务身份");
   return {
     ...valid.finalBattle,
     skippedForm: encounter.skipFinalForm,

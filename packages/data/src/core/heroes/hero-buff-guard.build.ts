@@ -72,7 +72,7 @@ function consumeRemainder(
   }
   for (const [lineIndex, group] of groups) {
     const line = card.effect_lines[lineIndex];
-    if (!line) throw new Error(card.id + " 状态注解行缺失（R-048）");
+    if (!line) throw new Error(card.id + " 状态注解行缺失");
     const parts = line.map((segment) =>
       segment.type === "text" ? segment.text : `{${segment.icon.key}}`,
     );
@@ -83,11 +83,11 @@ function consumeRemainder(
         segment?.type !== "icon" ||
         segment.icon.key !== entry.kind
       )
-        throw new Error(card.id + " 状态图标位置或作用范围与已核注解不符（R-048）");
+        throw new Error(card.id + " 状态图标位置或作用范围与已核注解不符");
       parts[entry.segmentIndex] = "";
       const following = parts[entry.segmentIndex + 1];
       if (typeof following !== "string" || !following.trimStart().startsWith(`${entry.duration}t`))
-        throw new Error(card.id + " 状态注解持续时间与卡面文字不符（R-048）");
+        throw new Error(card.id + " 状态注解持续时间与卡面文字不符");
       parts[entry.segmentIndex + 1] = following.replace(`${entry.duration}t`, "");
     }
     const scope = group[0]!.scope;
@@ -98,7 +98,7 @@ function consumeRemainder(
       .join("")
       .replace(/[\s,]+/g, "");
     if (!token.startsWith(prefix))
-      throw new Error(card.id + " 状态同行缺少正确的自身 / 目标效果标记（R-048）");
+      throw new Error(card.id + " 状态同行缺少正确的自身 / 目标效果标记");
     const rest = token.slice(prefix.length);
     if (rest === "") continue;
     if (rest === "Remove{bleed}{blight}") {
@@ -108,7 +108,7 @@ function consumeRemainder(
     if (/^\{light\}[+-]\d+$/.test(rest)) {
       const amount = Number(rest.slice("{light}".length));
       if (!Number.isSafeInteger(amount) || amount < -5 || amount > 5)
-        throw new Error(card.id + " 光照数值无法打包（R-048）");
+        throw new Error(card.id + " 光照数值无法打包");
       if (scope === "self") packed.selfLight = (packed.selfLight ?? 0) + amount;
       else packed.targetLight = (packed.targetLight ?? 0) + amount;
       continue;
@@ -121,10 +121,10 @@ function consumeRemainder(
       };
       if (scope === "self") {
         if (packed.selfShuffle || packed.selfShufflePushOptions)
-          throw new Error(card.id + " 自身位移重复（R-048）");
+          throw new Error(card.id + " 自身位移重复");
         packed.selfShuffle = move;
       } else {
-        if (packed.targetShuffle) throw new Error(card.id + " 目标位移重复（R-048）");
+        if (packed.targetShuffle) throw new Error(card.id + " 目标位移重复");
         packed.targetShuffle = move;
       }
       continue;
@@ -138,7 +138,7 @@ function consumeRemainder(
       packed.selfShufflePushOptions = [a, b];
       continue;
     }
-    throw new Error(card.id + " 状态同行残余无法打包，保留原伤口（R-048）");
+    throw new Error(card.id + " 状态同行残余无法打包，保留原伤口");
   }
   return packed;
 }
@@ -223,7 +223,7 @@ function attachBuffGuard(
     card.effect_lines.some((line) => !line.every(namedIcon)) ||
     (card.stats_line !== null && !card.stats_line.every(namedIcon))
   ) {
-    throw new Error(card.id + " 效果词条与已核卡面不符（R-048）");
+    throw new Error(card.id + " 效果词条与已核卡面不符");
   }
   const effects = card.rules?.statuses ?? [];
   const statuses: StatusRule[] = effects.map((effect) => ({
@@ -241,7 +241,7 @@ function attachBuffGuard(
       compactEffect(lineSignature(card.effect_lines[0]!)) !==
       `{range}${review.range}` + "{target_hero}".repeat(review.heroTargets)
     )
-      throw new Error(card.id + " 目标栏与核准射程、目标数不符（R-048）");
+      throw new Error(card.id + " 目标栏与核准射程、目标数不符");
     consumed.add(0);
   }
   if (
@@ -271,14 +271,14 @@ function attachBuffGuard(
     const marked = text === prefix + "Remove{bleed}{blight}";
     const unmarked = text === "Remove{bleed}{blight}";
     if (removalLines.has(key) && consumed.has(rule.lineIndex)) continue;
-    if (!marked && !unmarked) throw new Error(card.id + " 移除注解行无法打包（R-048）");
+    if (!marked && !unmarked) throw new Error(card.id + " 移除注解行无法打包");
     consumed.add(rule.lineIndex);
     remainder.removal.push({ scope: rule.scope, kinds: [...rule.kinds] });
     removalLines.add(key);
   }
   for (const rule of card.rules?.shuffle ?? []) {
     const parsed = parsePureShuffle(rule.text);
-    if (!parsed) throw new Error(card.id + " 位移注解无法打包（R-048）");
+    if (!parsed) throw new Error(card.id + " 位移注解无法打包");
     const line = card.effect_lines[rule.lineIndex];
     const wasConsumed = consumed.has(rule.lineIndex);
     if (!wasConsumed) {
@@ -287,7 +287,7 @@ function attachBuffGuard(
         !line ||
         compactEffect(lineSignature(line)) !== prefix + "{shuffle}" + compactEffect(rule.text)
       )
-        throw new Error(card.id + " 位移效果行与已核注解不符（R-048）");
+        throw new Error(card.id + " 位移效果行与已核注解不符");
       consumed.add(rule.lineIndex);
     }
     if ("options" in parsed) {
@@ -300,8 +300,8 @@ function attachBuffGuard(
       )
         continue;
       if (remainder.selfShuffle || remainder.selfShufflePushOptions)
-        throw new Error(card.id + " 自身位移重复（R-048）");
-      if (wasConsumed) throw new Error(card.id + " 可选位移行不是纯效果行，保留原伤口（R-048）");
+        throw new Error(card.id + " 自身位移重复");
+      if (wasConsumed) throw new Error(card.id + " 可选位移行不是纯效果行，保留原伤口");
       remainder.selfShufflePushOptions = parsed.options;
       continue;
     }
@@ -314,8 +314,8 @@ function attachBuffGuard(
       )
         continue;
       if (remainder.selfShuffle || remainder.selfShufflePushOptions)
-        throw new Error(card.id + " 自身位移重复（R-048）");
-      if (wasConsumed) throw new Error(card.id + " 位移行不是纯效果行，保留原伤口（R-048）");
+        throw new Error(card.id + " 自身位移重复");
+      if (wasConsumed) throw new Error(card.id + " 位移行不是纯效果行，保留原伤口");
       remainder.selfShuffle = parsed;
     } else {
       if (
@@ -325,13 +325,13 @@ function attachBuffGuard(
         remainder.targetShuffle.distance === parsed.distance
       )
         continue;
-      if (remainder.targetShuffle) throw new Error(card.id + " 目标位移重复（R-048）");
-      if (wasConsumed) throw new Error(card.id + " 位移行不是纯效果行，保留原伤口（R-048）");
+      if (remainder.targetShuffle) throw new Error(card.id + " 目标位移重复");
+      if (wasConsumed) throw new Error(card.id + " 位移行不是纯效果行，保留原伤口");
       remainder.targetShuffle = parsed;
     }
   }
   if (card.effect_lines.length !== consumed.size)
-    throw new Error(card.id + " 存在未经核验的增益防护效果行（R-048）");
+    throw new Error(card.id + " 存在未经核验的增益防护效果行");
   const packed = buffGuardSchema.parse({
     ...review,
     ...(remainder.selfLight !== undefined ? { selfLight: remainder.selfLight } : {}),
@@ -353,13 +353,13 @@ export function applyBuffGuard(
   cards: readonly NormalizedHeroSkillCard[],
 ): NormalizedHeroSkillCard[] {
   const cardsById = new Map(cards.map((card) => [card.id, card]));
-  if (cardsById.size !== cards.length) throw new Error("技能目录存在重复 ID（R-048）");
+  if (cardsById.size !== cards.length) throw new Error("技能目录存在重复 ID");
   const reviewedById = new Map<string, ReviewedBuff>();
   for (const { hero, entries } of HERO_ANNOTATIONS) {
     for (const { id, name, ...review } of entries.buffGuard ?? []) {
       const card = cardsById.get(id);
       if (card?.hero !== hero || card.name !== name || reviewedById.has(id))
-        throw new Error(`${id} 增益防护注解归属不符、缺卡或重复（R-048）`);
+        throw new Error(`${id} 增益防护注解归属不符、缺卡或重复`);
       reviewedById.set(id, review);
     }
   }

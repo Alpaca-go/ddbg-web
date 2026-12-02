@@ -22,7 +22,7 @@ export function assertToxicChamberEffectSource(rooms: RawFile): void {
       JSON.stringify(toxicChamberEffectLines) ||
     !card.faces.front.icons.some((i) => i.iconId === printIcon("area_marker", 337))
   )
-    throw new Error("Toxic Chamber Room p17来源或效果行漂移（R-157）");
+    throw new Error("Toxic Chamber Room p17来源或效果行漂移");
 }
 
 const placements = z.strictObject({

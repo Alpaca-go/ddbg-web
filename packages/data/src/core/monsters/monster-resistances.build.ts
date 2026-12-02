@@ -74,14 +74,14 @@ export function applyMonsterResistances<
     const entry = byId.get(card.id);
     if (!entry) return card;
     const expected = expectedMonsterDefence(card as MonsterCardWithDefence);
-    if (!expected) throw new Error(`${card.id} 抗性 / 免疫不能结构化（R-048）`);
+    if (!expected) throw new Error(`${card.id} 抗性 / 免疫不能结构化`);
     if (
       JSON.stringify(entry.resistances) !== JSON.stringify(expected.resistances) ||
       JSON.stringify(entry.immunities) !== JSON.stringify(expected.immunities) ||
       entry.shuffleResist !== expected.shuffleResist ||
       entry.shuffleImmune !== expected.shuffleImmune
     )
-      throw new Error(`${card.id} 抗性 / 免疫与已确认图标不符（R-048）`);
+      throw new Error(`${card.id} 抗性 / 免疫与已确认图标不符`);
     return {
       ...card,
       rules: {

@@ -25,7 +25,7 @@ export function assertEldritchVaultEffectSource(rooms: RawFile): void {
     !card.faces.front.icons.some((i) => i.iconId === printIcon("stress", 305)) ||
     !card.faces.front.icons.some((i) => i.iconId === printIcon("area_marker", 312))
   )
-    throw new Error("Eldritch Vault Room p16来源或效果行漂移（R-156）");
+    throw new Error("Eldritch Vault Room p16来源或效果行漂移");
 }
 
 const placements = z.strictObject({

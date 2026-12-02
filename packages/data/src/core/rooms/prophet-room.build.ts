@@ -37,7 +37,7 @@ export function assertProphetRoomSource(rooms: RawFile): void {
     card.faces.front.page !== 11 ||
     JSON.stringify(card.faces.front.lines.map((l) => l.text)) !== JSON.stringify(approvedRoomLines)
   )
-    throw new Error("R-167：Prophet Room p11来源或无额外卡文记录漂移");
+    throw new Error("Prophet Room p11来源或无额外卡文记录漂移");
 }
 const approvedTileLines = [
   printLine(
@@ -96,5 +96,5 @@ export function assertProphetTileLabels(raw: RawFile): void {
         i.iconId === printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p006:front:14"),
     ).length !== 8
   )
-    throw new Error("R-167：先知橙色标记与印刷编号漂移");
+    throw new Error("先知橙色标记与印刷编号漂移");
 }
