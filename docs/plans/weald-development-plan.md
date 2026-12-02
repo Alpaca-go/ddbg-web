@@ -9,6 +9,8 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 
 ## 当前进度与下一步
 
+- **2026-12-02 Phase D6 Boss 首批。** 已迁移核心盒及 Weald Boss 的直接拒绝与事件文案，以及四类入档待选。旧档只升级与回放完整匹配的历史提示。下一批核对 Boss 房间停点、脚本说明和仍由变量传递的事件，再接村庄、地牢与 Web。本批测试留到集中验收。 [Boss 消息与待选记录](../reviews/boss-runtime-messages-2026-12-02.md)
+
 - **2026-12-02 Weald D4 第 3、4 批。** I 级普通怪物技能与 Crone II 的旧战斗目录按整张历史记录匹配后转换。高等级怪物、普通板块和三组 Boss 目录已移出审阅出处，普通板块保留完整几何和真实区域机制，Hag 的锅生命周期使用明确核准状态。Weald 发布 JSON 的 R/Q 引用已清零。 [怪物归档](../reviews/weald-monster-provenance-2026-12-02.md) · [板块与 Boss 归档](../reviews/weald-tiles-boss-provenance-2026-12-02.md)
 - **验证。** 12 份发布文件通过逐字段比对。数据重建 15 项通过，build/schema、房间部署及严格回放定向 18 文件 123 项通过，typecheck、lint 通过。单次全量 Vitest 通过，642 文件（641 通过、1 跳过）／5401 项（5390 通过、11 跳过，2221.47 秒）。
 - **待确认与接续。** `usable`／`runtimeReady` 的既有待确认项保留。D6 负责跨包运行时消息及界面文案。

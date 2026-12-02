@@ -108,7 +108,7 @@ function buildDarkestMidBossSupportPlacements(
   const supportMonsters: SpawnPlacement[] = [];
   for (const [index, cardId] of supportCardIds.entries()) {
     const meta = readMonsterSpawnMeta(state, cardId);
-    if (!meta) return refuse(`${cardId} 缺少目录前后排/占格，不能伪造支持怪部署（R-048）`);
+    if (!meta) return refuse(`${cardId} 缺少目录前后排/占格，不能伪造支持怪部署`);
     const stance = pickOpenStance(occupied, meta.stanceSlots);
     if (!stance) return refuse(`${cardId} 无可用姿态轨占位（Large Boss 占格后 R-048 拒绝重叠）`);
     const start = STANCE_ORDER.indexOf(stance);
@@ -142,13 +142,13 @@ export function prepareDarkestObjectiveBossRoom(state: GameState): ApplyResult |
     room.cleared ||
     d.mustLeaveRoomId === d.position
   )
-    return refuse("需要未清理的最暗目标房战斗入口（R36）");
+    return refuse("需要未清理的最暗目标房战斗入口");
   const catalog = d.roomCards;
   if (!catalog || !roomCatalogSchema.safeParse(catalog.cards).success)
-    return refuse("最暗 Boss 房间入口缺完整房间目录（R-048）");
-  if (catalog.active) return refuse("该房间牌已记录；不能重复绑定最暗 Boss 房间（R36）");
+    return refuse("最暗 Boss 房间入口缺完整房间目录");
+  if (catalog.active) return refuse("该房间牌已记录；不能重复绑定最暗 Boss 房间");
   const encounter = readDarkestBossEncounter(darkestQuestId);
-  if (!encounter) return refuse("最暗任务缺少 Boss 内容目录（R36）");
+  if (!encounter) return refuse("最暗任务缺少 Boss 内容目录");
   ensureDarkestMidBossScriptsRegistered();
   const scriptId = resolveBossScriptIdForQuest(darkestQuestId, d);
   const script = scriptId ? getBossScript(scriptId) : undefined;
@@ -162,7 +162,7 @@ export function prepareDarkestObjectiveBossRoom(state: GameState): ApplyResult |
   );
   const expectedName = ROOM_NAMES[encounter.roomCardId];
   if (!card || card.name !== expectedName)
-    return refuse("最暗 Boss 专属房间身份不一致，未替换普通房间（R-048）");
+    return refuse("最暗 Boss 专属房间身份不一致，未替换普通房间");
   const wiringHold = darkestMidBossWiringHold(darkestQuestId);
   const plan: StoredDarkestBossEncounterPlan = {
     resolvedScriptId: scriptId,
@@ -258,22 +258,20 @@ export function prepareDarkestMidBossDeployment(state: GameState): ApplyResult |
     active?.roomId !== d.position ||
     active.cardId !== plan.roomCardId
   )
-    return refuse("需要已绑定的最暗 Boss 房间牌与目标房（R36）");
+    return refuse("需要已绑定的最暗 Boss 房间牌与目标房");
   if (d.darkest.bossDeployment) return refuse("最暗 Boss 部署已记录；不能重抽 / 重洗 / 发奖励");
   if (plan.questId === "quest:p016")
-    return refuse(
-      "Shuffling Horror 目标房须 deployShufflingHorrorI 按 R-163 获批几何部署（R-182）",
-    );
+    return refuse("Shuffling Horror 目标房须 deployShufflingHorrorI 按核准几何部署");
   if (plan.questId === "quest:p017")
-    return refuse("Templars 目标房须 deployTemplarsI 按 R-162 获批几何部署（R-180）");
+    return refuse("Templars 目标房须 deployTemplarsI 按核准几何部署");
   if (plan.questId === "quest:p018")
-    return refuse("Mammoth Cyst 目标房须 deployMammothCystI 按 R-164 获批几何部署（R-184）");
+    return refuse("Mammoth Cyst 目标房须 deployMammothCystI 按核准几何部署");
   const encounter = readDarkestBossEncounter(plan.questId);
-  if (!encounter) return refuse("最暗 Boss 内容目录缺失（R36）");
+  if (!encounter) return refuse("最暗 Boss 内容目录缺失");
   const monsters: SpawnPlacement[] = [];
   for (const [index, actor] of encounter.actors.entries()) {
     const meta = readMonsterSpawnMeta(state, actor.cardId);
-    if (!meta) return refuse(`${actor.cardId} 缺少目录前后排/占格，不能伪造 Boss 部署（R-048）`);
+    if (!meta) return refuse(`${actor.cardId} 缺少目录前后排/占格，不能伪造 Boss 部署`);
     monsters.push({
       instanceId: `darkest-mid-boss:${plan.questId}:${index}`,
       cardId: actor.cardId,

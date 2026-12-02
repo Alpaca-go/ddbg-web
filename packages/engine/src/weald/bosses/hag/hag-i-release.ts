@@ -46,7 +46,7 @@ export function beginHagIRelease(
   if (!b || !captive || !context) return null;
   const pot = b.entities.find((e) => e.id === captive.cauldronId);
   if (!pot || pot.monsterCardId !== context.fullId)
-    return rejectBattleCommand(result.state, "R-255：锅内英雄缺少对应 Full 实体");
+    return rejectBattleCommand(result.state, "锅内英雄缺少对应 Full 实体");
   const hagDead = b.entities.some((e) => e.monsterCardId === context.hagId && e.dead);
   const atDoor = captive.hero.life !== undefined && captive.hero.wounds >= captive.hero.life;
   if (!hagDead && !pot.dead && !(pot.life !== undefined && pot.wounds >= pot.life) && !atDoor)
@@ -55,8 +55,7 @@ export function beginHagIRelease(
   const offered = releaseHagHero(result.state, context);
   if (offered.events.some((e) => e.type === "commandRefused")) return offered;
   const pending = offered.state.battle!.pending!;
-  if (pending.type !== "hagRelease")
-    return rejectBattleCommand(result.state, "R-255：释放选择上下文缺失");
+  if (pending.type !== "hagRelease") return rejectBattleCommand(result.state, "释放选择上下文缺失");
   return {
     ...offered,
     state: {

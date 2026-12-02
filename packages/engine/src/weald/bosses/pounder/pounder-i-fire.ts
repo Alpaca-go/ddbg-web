@@ -47,10 +47,10 @@ export function applyPounderIFireInTheHole(
   try {
     plan = planPounderIFireInTheHole(b.entities, actorId, context);
   } catch {
-    return rejectBattleCommand(state, "R-258：触发炮击需要核准活体 Matchman 与 Pounder");
+    return rejectBattleCommand(state, "触发炮击需要核准活体 Matchman 与 Pounder");
   }
   if (plan.kind !== "triggerSkill")
-    return rejectBattleCommand(state, "R-258：Matchman 必须与活体 Pounder 同区才能触发炮击");
+    return rejectBattleCommand(state, "Matchman 必须与活体 Pounder 同区才能触发炮击");
   const pounder = b.entities.find((e) => e.id === plan.actorId)!;
   const approvedCatalog = context.catalog;
   const approved = approvedCatalog.find((c) => c.id === plan.cardId)!;
@@ -62,10 +62,10 @@ export function applyPounderIFireInTheHole(
     matchman.life !== approvedMatchman.life ||
     JSON.stringify(matchmanCard) !== JSON.stringify(approvedMatchman)
   )
-    return rejectBattleCommand(state, "R-258：触发者需要核准 Matchman I 运行卡面");
+    return rejectBattleCommand(state, "触发者需要核准 Matchman I 运行卡面");
   const card = b.monsters?.find((c) => c.id === plan.cardId);
   if (!card || JSON.stringify(card) !== JSON.stringify(approved) || pounder.life !== approved.life)
-    return rejectBattleCommand(state, "R-258：炮击需要核准 Pounder I 运行卡面");
+    return rejectBattleCommand(state, "炮击需要核准 Pounder I 运行卡面");
   const target = selectMonsterTarget(
     { verification: card.verification, skills: [{ slot: plan.slot, target: "Crowded" }] },
     plan.slot,

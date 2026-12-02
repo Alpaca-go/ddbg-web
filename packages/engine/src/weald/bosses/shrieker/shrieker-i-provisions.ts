@@ -218,14 +218,12 @@ export function chooseShriekerTheft(
     !d.pending.options.some((o) => o.id === optionId) ||
     isQuestProvisionId(optionId)
   )
-    return rejectBattleCommand(state, "Shrieker 弃补给选择失效（R-262）");
+    return rejectBattleCommand(state, "Shrieker 弃补给选择失效");
   const provisions = pool(state, theft.side).filter((p) => p.id !== optionId);
   if (provisions.length === pool(state, theft.side).length)
     return rejectBattleCommand(state, "补给不在公共池");
   let next = writePool(state, theft.side, provisions);
-  const events = [
-    { type: "dungeonUpdated" as const, message: `Shrieker：玩家弃置 ${optionId}（R-261／R-262）` },
-  ];
+  const events = [{ type: "dungeonUpdated" as const, message: `Shrieker：玩家弃置 ${optionId}` }];
   if ((theft.remainingDiscards ?? 1) > 1 && provisions.some((p) => !isQuestProvisionId(p.id)))
     return present(
       { state: next, events },

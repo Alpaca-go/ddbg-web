@@ -157,7 +157,7 @@ export function establishImminentThreat(
 ): ApplyResult {
   if (command.locationSources && !command.locationBosses)
     return rejectBattleCommand(state, "地点出征来源须同时启用完整地点威胁池");
-  if (state.battle) return rejectBattleCommand(state, "战斗进行中不能定威胁（R-048）");
+  if (state.battle) return rejectBattleCommand(state, "战斗进行中不能定威胁");
   const d = state.dungeon;
   if (!d) return rejectBattleCommand(state, "缺少战役状态，不能定威胁");
   if (
@@ -284,7 +284,7 @@ export function drawImminentThreatAfterActAdvance(
   command: DrawImminentThreatAfterActAdvanceCommand,
 ): ApplyResult {
   void command;
-  if (state.battle) return rejectBattleCommand(state, "战斗进行中不能抽迫近威胁（R-048）");
+  if (state.battle) return rejectBattleCommand(state, "战斗进行中不能抽迫近威胁");
   const d = state.dungeon;
   if (!d) return rejectBattleCommand(state, "缺少战役状态");
   if (readActiveBossThreatScriptId(d))
@@ -296,10 +296,7 @@ export function drawImminentThreatAfterActAdvance(
       "升幕抽迫近威胁须战役 II 级及以上（spec §2.2 / R35）；完整升幕步骤仍待接",
     );
   if (d.locationBossThreats && !d.wealdHigherBosses)
-    return rejectBattleCommand(
-      state,
-      "Weald II／III 级 Boss 描述来源及升幕尚未核准接通（W3／R-048）",
-    );
+    return rejectBattleCommand(state, "Weald II／III 级 Boss 描述来源及升幕尚未核准接通");
   const defeated = d.defeatedRuinsBossIdentities ?? [];
   if (
     defeated.length + (d.wealdHigherBosses ? (d.defeatedWealdBossIdentities?.length ?? 0) : 0) !==

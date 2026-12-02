@@ -86,9 +86,9 @@ function spawnDeployedMonster(
   const card = monsters.find((entry) => entry.id === spawn.cardId) as
     (MonsterCardView & { readonly dodge?: number; readonly life?: number }) | undefined;
   if (!card || !("skills" in card) || card.life === undefined)
-    return refuse(`${spawn.cardId} 缺少 Life 或战斗目录条目，不能伪造 Boss 部署（R-048）`);
+    return refuse(`${spawn.cardId} 缺少 Life 或战斗目录条目，不能伪造 Boss 部署`);
   const dodge = readMonsterDodge(card);
-  if (dodge === undefined) return refuse(`${spawn.cardId} 缺少已核实 Dodge，保留 hold（R-048）`);
+  if (dodge === undefined) return refuse(`${spawn.cardId} 缺少已核实 Dodge，保留 hold`);
   return {
     id: spawn.instanceId,
     side: "monster",
@@ -145,7 +145,7 @@ function buildHeroEntities(
       ) ||
       !ownedHeroSkills(hero, d.battleCatalog!)
     )
-      return refuse(`${hero.id} 缺少获批属性或有效装备技能，不能进入最暗 Boss 战（R-048、R-051）`);
+      return refuse(`${hero.id} 缺少获批属性或有效装备技能，不能进入最暗 Boss 战`);
     heroes.push({
       ...hero.combat,
       diseaseId: hero.diseaseId ?? null,
@@ -195,14 +195,12 @@ export function deployDarkestMidBoss(state: GameState): ApplyResult {
   const refuse = (message: string) => rejectBattleCommand(state, message);
   if (plan?.questId === "quest:p016")
     return refuse(
-      "Shuffling Horror 须使用 deployShufflingHorrorI（R-182），不用 deployDarkestMidBoss 占位几何",
+      "Shuffling Horror 须使用 deployShufflingHorrorI，不用 deployDarkestMidBoss 占位几何",
     );
   if (plan?.questId === "quest:p017")
-    return refuse("Templars 须使用 deployTemplarsI（R-180），不用 deployDarkestMidBoss 占位几何");
+    return refuse("Templars 须使用 deployTemplarsI，不用 deployDarkestMidBoss 占位几何");
   if (plan?.questId === "quest:p018")
-    return refuse(
-      "Mammoth Cyst 须使用 deployMammothCystI（R-184），不用 deployDarkestMidBoss 占位几何",
-    );
+    return refuse("Mammoth Cyst 须使用 deployMammothCystI，不用 deployDarkestMidBoss 占位几何");
   if (
     !d?.darkest ||
     !plan ||
@@ -218,9 +216,9 @@ export function deployDarkestMidBoss(state: GameState): ApplyResult {
     d.roomCards?.active?.roomId !== d.position ||
     d.roomCards.active.cardId !== plan.roomCardId
   )
-    return refuse("须在已记录最暗 Boss 部署的目标房 awaitingRoom 执行 deployDarkestMidBoss（R36）");
+    return refuse("须在已记录最暗 Boss 部署的目标房 awaitingRoom 执行 deployDarkestMidBoss");
   const encounter = readDarkestBossEncounter(plan.questId);
-  if (!encounter) return refuse("最暗 Boss 内容目录缺失（R36）");
+  if (!encounter) return refuse("最暗 Boss 内容目录缺失");
   const monsters = d.battleCatalog.monsters;
   const spawned: BattleEntity[] = [];
   for (const placement of [...deployment.monsters, ...deployment.supportMonsters]) {
@@ -272,7 +270,7 @@ export function deployDarkestMidBoss(state: GameState): ApplyResult {
       events: [
         {
           type: "dungeonUpdated",
-          message: `${geometryNote}；已登记 ${plan.resolvedScriptId} 实体，等待 startBattle，不宣称 Boss 技能已可玩（R36、R-048）`,
+          message: `${geometryNote}；已登记 ${plan.resolvedScriptId} 实体，等待 startBattle，不宣称 Boss 技能已可玩`,
         },
       ],
     };

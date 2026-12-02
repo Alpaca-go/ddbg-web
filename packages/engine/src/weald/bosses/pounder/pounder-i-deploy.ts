@@ -22,7 +22,7 @@ export function preparePounderIObjectiveRoom(state: GameState): ApplyResult {
 export function preparePounderHigherObjectiveRoom(state: GameState): ApplyResult {
   const level = state.dungeon?.campaignLevel;
   if ((level !== 2 && level !== 3) || !state.dungeon?.wealdHigherBosses)
-    return rejectBattleCommand(state, "R-268：高等级Pounder需要显式版本与II／III级");
+    return rejectBattleCommand(state, "高等级Pounder需要显式版本与II／III级");
   return preparePounderObjectiveRoom(state, level);
 }
 function preparePounderObjectiveRoom(state: GameState, level: 1 | 2 | 3): ApplyResult {
@@ -67,10 +67,7 @@ function preparePounderObjectiveRoom(state: GameState, level: 1 | 2 | 3): ApplyR
       (key) => entry[key] !== plan.combatEntry[key],
     )
   )
-    return rejectBattleCommand(
-      state,
-      "R-258：需要 Weald I 级 Pounder 实际威胁、出征计划和未清目标房",
-    );
+    return rejectBattleCommand(state, "需要 Weald I 级 Pounder 实际威胁、出征计划和未清目标房");
   const message =
     level === 1
       ? "Pounder 专属房已绑定；下一步 deployPounderI，保留普通房间牌堆（W4／R-258）"
@@ -101,7 +98,7 @@ export function deployPounderI(state: GameState): ApplyResult {
 export function deployPounderHigher(state: GameState): ApplyResult {
   const level = state.dungeon?.campaignLevel;
   if ((level !== 2 && level !== 3) || !state.dungeon?.wealdHigherBosses)
-    return rejectBattleCommand(state, "R-268：高等级Pounder需要显式版本与II／III级");
+    return rejectBattleCommand(state, "高等级Pounder需要显式版本与II／III级");
   return deployPounder(state, level);
 }
 function deployPounder(state: GameState, level: 1 | 2 | 3): ApplyResult {
@@ -137,7 +134,7 @@ function deployPounder(state: GameState, level: 1 | 2 | 3): ApplyResult {
     new Set(d.heroes.map((h) => h.id)).size !== 4 ||
     new Set(d.heroes.map((h) => h.stance)).size !== 4
   )
-    return refuse("R-258：需要核准 Pounder I 目标房、四英雄与有效地牢上下文");
+    return refuse("需要核准 Pounder I 目标房、四英雄与有效地牢上下文");
   // 用同一入口复核实际威胁和计划；不修改输入，也不再次绑定房间。
   const probe = preparePounderObjectiveRoom(
     {
@@ -147,7 +144,7 @@ function deployPounder(state: GameState, level: 1 | 2 | 3): ApplyResult {
     level,
   );
   if (probe.events.some((e) => e.type === "commandRefused"))
-    return refuse("R-258：Pounder I 威胁或出征计划不一致");
+    return refuse("Pounder I 威胁或出征计划不一致");
   const heroes = buildBossHeroEntities(state, refuse, tile.deployment.heroes, "Pounder I");
   if (!Array.isArray(heroes)) return heroes;
   const deployment = binding.deployment;

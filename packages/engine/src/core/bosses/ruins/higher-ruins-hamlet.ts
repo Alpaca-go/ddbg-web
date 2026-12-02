@@ -60,7 +60,7 @@ export function applyHigherRuinsHamlet(
   if (effect.kind === "hamletSkillDebuff" && command.type === "useHamletSkill") {
     const hero = d.heroes.find((e) => e.id === command.actorId);
     if (!hero || !d.battleCatalog)
-      return rejectBattleCommand(before, "Stupid Acts 缺英雄或完整防御（R-048）");
+      return rejectBattleCommand(before, "Stupid Acts 缺英雄或完整防御");
     if (!hero.dead) {
       const applied = applyHamletThreatDebuff(d, hero, effect.amount);
       if (applied.status === "refused") return rejectBattleCommand(before, applied.reason);
@@ -123,7 +123,7 @@ export function applyHigherRuinsHamlet(
     }
   } else {
     if (!Number.isSafeInteger(hero.level) || hero.level! < 1 || hero.level! > 3)
-      return rejectBattleCommand(before, "Lynch Mob 缺英雄等级（R-048）");
+      return rejectBattleCommand(before, "Lynch Mob 缺英雄等级");
     const applied = triggerDungeonPassive(d, result.state.seed, [hero.id], {
       type: "stress",
       amount: effect.amount,

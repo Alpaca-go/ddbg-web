@@ -106,7 +106,7 @@ function ancestor1Actor(
     actor.dead ||
     actor.monsterCardId !== ANCESTOR_1_MONSTER_CARD_ID
   )
-    return rejectBattleCommand(state, "仅 Ancestor 1 实体可执行 Imperfect Reproduction（R-048）");
+    return rejectBattleCommand(state, "仅 Ancestor 1 实体可执行 Imperfect Reproduction");
   const occupied = occupiedMonsterStanceIndexes(battle);
   if (!pickOpenMonsterStance(occupied, 1))
     return rejectBattleCommand(
@@ -122,14 +122,14 @@ function selectMostStressedHero(
   actor: BattleEntity,
 ): { readonly targetId: string } | ApplyResult {
   const card = battle.monsters?.find((entry) => entry.id === actor.monsterCardId);
-  if (!card) return rejectBattleCommand(state, "Ancestor 1 战斗目录缺失（R-048）");
+  if (!card) return rejectBattleCommand(state, "Ancestor 1 战斗目录缺失");
   const heroes: MonsterTargetHero[] = [];
   for (const hero of battle.entities.filter((entry) => entry.side === "hero" && !entry.dead)) {
     if (
       !battle.areas.some((area) => area.id === actor.areaId) ||
       !battle.areas.some((area) => area.id === hero.areaId)
     )
-      return rejectBattleCommand(state, "角色区域不在已核实几何内（R-048）");
+      return rejectBattleCommand(state, "角色区域不在已核实几何内");
     heroes.push({
       id: hero.id,
       areaId: hero.areaId,
@@ -152,7 +152,7 @@ function selectMostStressedHero(
   );
   if (picked.status === "refused") return rejectBattleCommand(state, picked.reason);
   if (picked.status === "noFiniteTarget")
-    return rejectBattleCommand(state, "Imperfect Reproduction：无 Most Stressed 英雄目标（R-048）");
+    return rejectBattleCommand(state, "Imperfect Reproduction：无 Most Stressed 英雄目标");
   return { targetId: picked.targetId };
 }
 
@@ -180,7 +180,7 @@ export function applyAncestor1ImperfectReproduction(
     stressTarget.side !== "hero" ||
     stressTarget.stress === undefined
   )
-    return rejectBattleCommand(state, "Imperfect Reproduction 压力目标无效（R-048）");
+    return rejectBattleCommand(state, "Imperfect Reproduction 压力目标无效");
 
   const stressed = applyPassiveHero(
     stressTarget,
@@ -218,10 +218,10 @@ export function summonImperfectReflection(
   const cardId = IMPERFECT_REPRODUCTION_SUMMON_CARD_ID;
   const card = readMonsterCard(state, battle, cardId);
   if (!card || !Number.isInteger(card.life) || card.life < 1)
-    return rejectBattleCommand(state, `${cardId} 缺少 Life 或战斗目录条目（R-048）`);
+    return rejectBattleCommand(state, `${cardId} 缺少 Life 或战斗目录条目`);
   const dodge = readMonsterDodge(card);
   if (dodge === undefined)
-    return rejectBattleCommand(state, `${cardId} 缺少已核实 Dodge，保留 hold（R-048）`);
+    return rejectBattleCommand(state, `${cardId} 缺少已核实 Dodge，保留 hold`);
 
   const stanceSlots = readMonsterStanceSlots(card);
   const stance = pickOpenMonsterStance(occupiedMonsterStanceIndexes(battle), stanceSlots);

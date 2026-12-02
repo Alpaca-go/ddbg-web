@@ -66,10 +66,7 @@ function prepareShriekerObjectiveRoom(state: GameState, level: 1 | 2 | 3): Apply
       (key) => entry[key] !== plan.combatEntry[key],
     )
   )
-    return rejectBattleCommand(
-      state,
-      "R-261：需要 Weald I 级 Shrieker 实际威胁、出征计划和未清目标房",
-    );
+    return rejectBattleCommand(state, "需要 Weald I 级 Shrieker 实际威胁、出征计划和未清目标房");
   const message =
     level === 1
       ? "Shrieker 专属房已绑定；下一步 deployShriekerI，保留普通房间牌堆（W3／R-261）"
@@ -144,7 +141,7 @@ function deployShrieker(
     new Set(d.heroes.map((h) => h.id)).size !== 4 ||
     new Set(d.heroes.map((h) => h.stance)).size !== 4
   )
-    return refuse("R-261：需要核准 Shrieker I 目标房、四英雄与有效地牢上下文");
+    return refuse("需要核准 Shrieker I 目标房、四英雄与有效地牢上下文");
   // 用同一入口复核实际威胁和计划；不修改输入，也不再次绑定房间。
   const probe = prepareShriekerObjectiveRoom(
     {
@@ -154,7 +151,7 @@ function deployShrieker(
     level,
   );
   if (probe.events.some((e) => e.type === "commandRefused"))
-    return refuse("R-261：Shrieker I 威胁或出征计划不一致");
+    return refuse("Shrieker I 威胁或出征计划不一致");
   const heroes = buildBossHeroEntities(state, refuse, tile.deployment.heroes, "Shrieker I");
   if (!Array.isArray(heroes)) return heroes;
   const deployment = binding.deployment;

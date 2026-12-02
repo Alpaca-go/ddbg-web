@@ -63,7 +63,7 @@ function buildHeroEntities(
       ) ||
       !ownedHeroSkills(hero, d.battleCatalog!)
     )
-      return refuse(`${hero.id} 缺少获批属性或有效装备技能，不能部署 Templars（R-048、R-051）`);
+      return refuse(`${hero.id} 缺少获批属性或有效装备技能，不能部署 Templars`);
     heroes.push({
       ...hero.combat,
       diseaseId: hero.diseaseId ?? null,
@@ -143,9 +143,9 @@ export function deployTemplarsI(state: GameState): ApplyResult {
     d.heroes.some((hero) => hero.dead) ||
     new Set(d.heroes.map((h) => h.stance)).size !== 4
   )
-    return refuse("需要已绑定 Templars 专属目标房、bossEncounterPlan 与四英雄（R-180）");
+    return refuse("需要已绑定 Templars 专属目标房、bossEncounterPlan 与四英雄");
   const encounter = readDarkestBossEncounter("quest:p017");
-  if (!encounter) return refuse("Templars 内容目录缺失（R-048）");
+  if (!encounter) return refuse("Templars 内容目录缺失");
   const card = d.roomCards!.cards.find((c) => c.id === active.cardId);
   const tile = templarsRoomSchema.safeParse(geometry.tiles.find((t) => t.roomId === active.cardId));
   if (
@@ -156,7 +156,7 @@ export function deployTemplarsI(state: GameState): ApplyResult {
     !tile.success ||
     tile.data.usable !== false
   )
-    return refuse("Templars Room 身份或 R-162 获批几何无效（R-180）");
+    return refuse("Templars Room 身份或 核准几何无效");
   const monsters = d.battleCatalog.monsters;
   const deployment = tile.data.deployment;
   const spawned: BattleEntity[] = [];
@@ -169,9 +169,9 @@ export function deployTemplarsI(state: GameState): ApplyResult {
       !Number.isSafeInteger(bossCard.life) ||
       bossCard.life! <= 0
     )
-      return refuse(`${actor.cardId} 缺少 Life 或战斗目录条目（R-048）`);
+      return refuse(`${actor.cardId} 缺少 Life 或战斗目录条目`);
     const dodge = readMonsterDodge(bossCard);
-    if (dodge === undefined) return refuse(`${actor.cardId} 缺少已核实 Dodge（R-048）`);
+    if (dodge === undefined) return refuse(`${actor.cardId} 缺少已核实 Dodge`);
     spawned.push({
       id: `darkest-mid-boss:quest:p017:${index}`,
       side: "monster",
@@ -201,7 +201,7 @@ export function deployTemplarsI(state: GameState): ApplyResult {
     !spawned.some((e) => e.monsterCardId === TEMPLAR_IMPALER_MONSTER_CARD_ID && e.areaId === "M") ||
     !spawned.some((e) => e.monsterCardId === TEMPLAR_WARLORD_MONSTER_CARD_ID && e.areaId === "C")
   )
-    return refuse("Templars 须按目录部署 Impaler 与 Warlord（R-162、R-180）");
+    return refuse("Templars 须按目录部署 Impaler 与 Warlord");
   const heroes = buildHeroEntities(state, refuse, deployment.heroes);
   if (!Array.isArray(heroes)) return heroes;
   try {

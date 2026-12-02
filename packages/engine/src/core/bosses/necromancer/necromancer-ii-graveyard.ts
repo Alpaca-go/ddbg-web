@@ -24,7 +24,7 @@ export function beginHauntedGraveyard(result: ApplyResult): ApplyResult {
     d.cursor < 0 ||
     !Number.isSafeInteger(d.cursor + 4)
   )
-    return rejectBattleCommand(state, "Haunted Graveyard 缺四名有效英雄或 RNG 游标（R-048）");
+    return rejectBattleCommand(state, "Haunted Graveyard 缺四名有效英雄或 RNG 游标");
   let cursor = d.cursor;
   const rolls = h.heroOrder.map((heroId) => ({
     heroId,
@@ -41,7 +41,7 @@ export function beginHauntedGraveyard(result: ApplyResult): ApplyResult {
       ? {
           id: `hamlet-haunted:${d.decision}`,
           actorId: "party",
-          prompt: "Haunted Graveyard：从并列最低点数的英雄中选择一名首日墓地守卫（R-125）",
+          prompt: "Haunted Graveyard：从并列最低点数的英雄中选择一名首日墓地守卫",
           options: tied.map((r) => ({ id: r.heroId, label: `${name(r.heroId)}（d10 ${r.roll}）` })),
         }
       : undefined;
@@ -62,7 +62,7 @@ export function beginHauntedGraveyard(result: ApplyResult): ApplyResult {
       ...result.events,
       {
         type: "dungeonUpdated",
-        message: `Haunted Graveyard：${rolls.map((r) => `${r.heroId}:${r.roll}`).join("、")}；${choice ? "并列最低，等待玩家选择守卫" : `${tied[0]!.heroId} 首日必须去墓地守卫`}（R-125）`,
+        message: `Haunted Graveyard：${rolls.map((r) => `${r.heroId}:${r.roll}`).join("、")}；${choice ? "并列最低，等待玩家选择守卫" : `${tied[0]!.heroId} 首日必须去墓地守卫`}`,
       },
     ],
     ...(choice ? { pendingChoice: choice } : {}),
@@ -103,7 +103,7 @@ export function chooseHauntedGraveyard(
         hamlet: { ...h, hauntedGraveyard: { ...duty, guardHeroId: optionId } },
       },
     },
-    events: [{ type: "dungeonUpdated", message: `${optionId} 首日必须去墓地守卫（R-125）` }],
+    events: [{ type: "dungeonUpdated", message: `${optionId} 首日必须去墓地守卫` }],
   };
 }
 

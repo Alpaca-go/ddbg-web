@@ -38,7 +38,7 @@ export function buildBossHeroEntities(
       ) ||
       !ownedHeroSkills(hero, d.battleCatalog!)
     )
-      return refuse(`${hero.id} 缺少获批属性或有效装备技能，不能部署 ${label}（R-048、R-051）`);
+      return refuse(`${hero.id} 缺少获批属性或有效装备技能，不能部署 ${label}`);
     heroes.push({
       ...hero.combat,
       diseaseId: hero.diseaseId ?? null,

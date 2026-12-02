@@ -63,7 +63,7 @@ export function applyHigherRuinsBattleSpawn(before: GameState, result: ApplyResu
         continue;
       }
       const defence = readHeroPassiveDefence(b, e);
-      if (!defence) return rejectBattleCommand(before, "Fanatic 威胁缺完整英雄防御（R-048）");
+      if (!defence) return rejectBattleCommand(before, "Fanatic 威胁缺完整英雄防御");
       let stacks = e.statusStacks ?? [];
       for (const kind of effect.alsoDebuff ? (["mark", "debuff"] as const) : (["mark"] as const)) {
         const added = addStatusStack(stacks, { kind, duration: effect.amount }, "target", defence);

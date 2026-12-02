@@ -296,6 +296,37 @@ function previousWealdMonsterMetadata(card: RecordView): RecordView | undefined 
   return hasWealdAttack ? { ...card, skills } : undefined;
 }
 
+const legacyBossChoicePrompts = [
+  [/^necromancer-summon:\d+$/, "召唤区域已满：选择角色与最近可用区域", "R-034"],
+  [/^pounder-reinforcements:\d+$/, "增援区域已满：选择角色与最近可用区域", "R-034"],
+  [
+    /^hamlet-haunted:\d+$/,
+    "Haunted Graveyard：从并列最低点数的英雄中选择一名首日墓地守卫",
+    "R-125",
+  ],
+] as const;
+
+function upgradeLegacyBossChoicePrompt(
+  old: unknown,
+  current: unknown,
+  equal: (a: unknown, b: unknown) => boolean,
+): unknown {
+  const choice = record(current);
+  const id = choice?.id;
+  if (!choice || typeof id !== "string" || typeof choice.prompt !== "string") return old;
+  const match = legacyBossChoicePrompts.find(
+    ([pattern, text]) => pattern.test(id) && choice.prompt === text,
+  );
+  const collector = /^collector-summon:\d+:([^:]+)$/.exec(id);
+  const priorPrompt = match
+    ? match[1] + "（" + match[2] + "）"
+    : collector &&
+        choice.prompt === "Collect All · " + collector[1] + "：选择挤占角色与最近可用区域"
+      ? choice.prompt + "（R-034）"
+      : undefined;
+  return priorPrompt && equal(old, { ...choice, prompt: priorPrompt }) ? current : old;
+}
+
 export function upgradeLegacyCatalogRules(
   snapshot: unknown,
   replay: unknown,
@@ -448,6 +479,8 @@ export function upgradeLegacyCatalogRules(
       monsters: upgradeRows,
       conditions: upgradeConditions,
     });
+  const upgradeBossChoice = (old: unknown, current: unknown) =>
+    upgradeLegacyBossChoicePrompt(old, current, equal);
   const upgradeBattle = (old: unknown, current: unknown): unknown =>
     upgradeFields(catalog(old, current), current, {
       resolveCards: upgradeResolveCards,
@@ -456,6 +489,7 @@ export function upgradeLegacyCatalogRules(
       pending: (old, current) =>
         upgradeFields(old, current, {
           prefix: (old, current) => upgradeFields(old, current, { original: upgradeBattle }),
+          choice: upgradeBossChoice,
         }),
     });
   const upgradeGame = (old: unknown, current: unknown): unknown =>
@@ -468,6 +502,7 @@ export function upgradeLegacyCatalogRules(
           questDistribution: upgradeQuestDistribution,
           roomCards: (old, current) => upgradeWealdRoomCatalog(old, current, equal),
           curio: upgradeCurioStop,
+          pending: upgradeBossChoice,
         }),
       battle: upgradeBattle,
       trinketChoice: (old, current) => upgradeFields(old, current, { original: upgradeGame }),

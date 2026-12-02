@@ -36,14 +36,11 @@ function mammothCystActor(
   const battle = state.battle;
   if (!battle) return rejectBattleCommand(state, "尚未创建战斗沙盒");
   if (!isMammothCystMidBossBattle(state))
-    return rejectBattleCommand(
-      state,
-      `${skillLabel} 仅适用于 Mammoth Cyst 最暗中途 Boss 战（R-048）`,
-    );
+    return rejectBattleCommand(state, `${skillLabel} 仅适用于 Mammoth Cyst 最暗中途 Boss 战`);
   const script = getBossScript(DARKEST_MAMMOTH_CYST_SCRIPT_ID);
   const entry = script ? readBossCombatEntry(script) : undefined;
   if (!entry || entry.combatMonsterCardId !== MAMMOTH_CYST_COMBAT_MONSTER_CARD_ID)
-    return rejectBattleCommand(state, "Mammoth Cyst 战斗入口未声明（R-048）");
+    return rejectBattleCommand(state, "Mammoth Cyst 战斗入口未声明");
   const turn = battle.encounter?.turn;
   if (turn?.type !== "monster" || turn.actorId !== actorId)
     return rejectBattleCommand(
@@ -57,7 +54,7 @@ function mammothCystActor(
     actor.dead ||
     actor.monsterCardId !== MAMMOTH_CYST_COMBAT_MONSTER_CARD_ID
   )
-    return rejectBattleCommand(state, `仅 Mammoth Cyst 实体可执行 ${skillLabel}（R-048）`);
+    return rejectBattleCommand(state, `仅 Mammoth Cyst 实体可执行 ${skillLabel}`);
   return { battle, actor };
 }
 
@@ -135,7 +132,7 @@ export function applyMammothCystSummonWhiteCell(state: GameState, actorId: strin
 
   const cardId = MAMMOTH_CYST_WHITE_CELL_SUMMON_CARD_ID;
   const meta = readMonsterSpawnMeta(state, battle, cardId);
-  if (!meta) return rejectBattleCommand(state, `${cardId} 缺少目录占格，不能伪造召唤（R-048）`);
+  if (!meta) return rejectBattleCommand(state, `${cardId} 缺少目录占格，不能伪造召唤`);
   const occupied = occupiedMonsterStanceIndexes(battle);
   const stance = pickOpenMonsterStance(occupied, meta.stanceSlots);
   const legacy = state.legacyDarkestMidBossResolution;
@@ -150,10 +147,10 @@ export function applyMammothCystSummonWhiteCell(state: GameState, actorId: strin
   }
   const card = readMonsterCard(state, battle, cardId);
   if (!card || !Number.isInteger(card.life) || card.life < 1)
-    return rejectBattleCommand(state, `${cardId} 缺少 Life 或战斗目录条目（R-048）`);
+    return rejectBattleCommand(state, `${cardId} 缺少 Life 或战斗目录条目`);
   const dodge = readMonsterDodge(card);
   if (dodge === undefined)
-    return rejectBattleCommand(state, `${cardId} 缺少已核实 Dodge，保留 hold（R-048）`);
+    return rejectBattleCommand(state, `${cardId} 缺少已核实 Dodge，保留 hold`);
 
   const entity: BattleEntity = {
     id: `mammoth-summon:${cardId}:${battle.choiceCursor}`,

@@ -82,7 +82,7 @@ export function applyPounderIHamletThreat(
     ...result.events,
     {
       type: "dungeonUpdated" as const,
-      message: `Bombardment ${readPounderThreatContext(before)!.level === 1 ? "I" : readPounderThreatContext(before)!.level === 2 ? "II" : "III"}：d10 ${roll} → ${outcome.building}，${outcome.effect === "damageHero" ? `${outcome.heroId}受到${outcome.damage}伤害` : outcome.effect === "downgradeBuilding" ? `建筑降至${outcome.level}级` : outcome.reason === "caretaker" ? "看守人在场，轰炸无效" : "建筑已处于最低等级"}（R-259）`,
+      message: `Bombardment ${readPounderThreatContext(before)!.level === 1 ? "I" : readPounderThreatContext(before)!.level === 2 ? "II" : "III"}：d10 ${roll} → ${outcome.building}，${outcome.effect === "damageHero" ? `${outcome.heroId}受到${outcome.damage}伤害` : outcome.effect === "downgradeBuilding" ? `建筑降至${outcome.level}级` : outcome.reason === "caretaker" ? "看守人在场，轰炸无效" : "建筑已处于最低等级"}`,
     },
   ];
   if (outcome.effect === "downgradeBuilding") {

@@ -199,8 +199,7 @@ export function continueNecromancerISummon(
     if (displacement === undefined) {
       const choice = {
         id: `necromancer-summon:${battle.choiceCursor}`,
-        // 未完成的旧召唤选择在存档快照中保留此提示。
-        prompt: "召唤区域已满：选择角色与最近可用区域（R-034）",
+        prompt: "召唤区域已满：选择角色与最近可用区域",
         options,
       };
       return {

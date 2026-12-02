@@ -84,7 +84,7 @@ export function prepareBossObjectiveRoom(state: GameState): ApplyResult {
     plan?.questId !== FACE_THE_THREAT_QUEST_ID ||
     plan.roomPlacement !== "edgeRoomsR30"
   )
-    return refuse("需要 Face the Threat 未清理目标房和正式出征计划（R30）");
+    return refuse("需要 Face the Threat 未清理目标房和正式出征计划");
   if (
     d.wealdHigherBosses &&
     ["boss:weald:shrieker:2", "boss:weald:shrieker:3"].includes(d.activeBossThreatScriptId ?? "")
@@ -122,15 +122,15 @@ export function prepareBossObjectiveRoom(state: GameState): ApplyResult {
       (key) => registered[key] !== plan.combatEntry[key],
     )
   )
-    return refuse("实际迫近威胁、Boss 等级与出征战斗卡不一致，未绑定房间（R-124 / R30）");
+    return refuse("实际迫近威胁、Boss 等级与出征战斗卡不一致，未绑定房间");
   const catalog = d.roomCards;
   if (!catalog || !roomCatalogSchema.safeParse(catalog.cards).success)
-    return refuse("Boss 房间入口缺完整核心盒房间目录（R-048）");
-  if (catalog.active) return refuse("该房间牌已记录；不能重复绑定或替换 Boss 房间（R30）");
+    return refuse("Boss 房间入口缺完整核心盒房间目录");
+  if (catalog.active) return refuse("该房间牌已记录；不能重复绑定或替换 Boss 房间");
   const expected = rooms[family];
   const card = catalog.cards.find((c) => c.id === expected.id);
   if (!card || !card.boss || card.location !== "ruins" || card.name !== expected.name)
-    return refuse("对应 Boss 专属房间身份不一致，未替换普通房间（R-048）");
+    return refuse("对应 Boss 专属房间身份不一致，未替换普通房间");
   const blockedReason = ruinsBossObjectiveBlockedReason(
     card.name,
     scriptId,

@@ -338,7 +338,7 @@ export function applyCollectorCollectAll(
   if (collectedEntities(battle).length > 0) {
     return {
       state,
-      events: [{ type: "commandRefused", message: "Collect All：场上已有 Collected（R-048）" }],
+      events: [{ type: "commandRefused", message: "Collect All：场上已有 Collected" }],
     };
   }
 
@@ -347,12 +347,12 @@ export function applyCollectorCollectAll(
     if (!areaId || !battle.areas.some((a) => a.id === areaId))
       return rejectBattleCommand(
         state,
-        `Collect All：${part} 缺少有效显式姿态区域绑定（R-048；生产几何仍 hold）`,
+        `Collect All：${part} 缺少有效显式姿态区域绑定（生产几何仍 hold）`,
       );
     if (!readCollectedCard(battle, ruinsCombatForScript("collector", script.id)!.collected[part]))
       return rejectBattleCommand(
         state,
-        `Collect All：缺少已核实 ${ruinsCombatForScript("collector", script.id)!.collected[part]}（R-048）`,
+        `Collect All：缺少已核实 ${ruinsCombatForScript("collector", script.id)!.collected[part]}`,
       );
   }
   if (
@@ -379,7 +379,7 @@ export function applyCollectorCollectAll(
         events: [
           {
             type: "commandRefused",
-            message: `Collect All：${part} 召唤计划未核实（R-048）`,
+            message: `Collect All：${part} 召唤计划未核实`,
           },
         ],
       };
@@ -391,7 +391,7 @@ export function applyCollectorCollectAll(
         events: [
           {
             type: "commandRefused",
-            message: `Collect All：缺少已核实 ${cardId}（R-048）`,
+            message: `Collect All：缺少已核实 ${cardId}`,
           },
         ],
       };
@@ -404,7 +404,7 @@ export function applyCollectorCollectAll(
         events: [
           {
             type: "commandRefused",
-            message: `Collect All：姿态轨 ${stance} 无空间（R-048；最近区域挤占 hold）`,
+            message: `Collect All：姿态轨 ${stance} 无空间（最近区域挤占 hold）`,
           },
         ],
       };
@@ -416,7 +416,7 @@ export function applyCollectorCollectAll(
         events: [
           {
             type: "commandRefused",
-            message: `Collect All：${stance} 缺少显式姿态区域绑定（R-048；生产几何仍 hold）`,
+            message: `Collect All：${stance} 缺少显式姿态区域绑定（生产几何仍 hold）`,
           },
         ],
       };
@@ -432,7 +432,7 @@ export function applyCollectorCollectAll(
         const choice = {
           id: `collector-summon:${battle.choiceCursor}:${part}`,
           actorId,
-          prompt: `Collect All · ${part}：选择挤占角色与最近可用区域（R-034）`,
+          prompt: `Collect All · ${part}：选择挤占角色与最近可用区域`,
           options: placement.options,
         };
         return {
@@ -469,7 +469,7 @@ export function applyCollectorCollectAll(
   if (legacyDisplacement && added.length !== COLLECTOR_I_COLLECT_ALL_PART_ORDER.length) {
     return {
       state,
-      events: [{ type: "commandRefused", message: "Collect All：召唤未完成（R-048）" }],
+      events: [{ type: "commandRefused", message: "Collect All：召唤未完成" }],
     };
   }
 

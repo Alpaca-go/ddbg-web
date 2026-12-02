@@ -118,7 +118,7 @@ export function clearDeadHagHigherCaptive(state: GameState, level: 2 | 3) {
     (b.pending && b.pending.type !== "hagRelease") ||
     b.entities.some((e) => e.id === captive.hero.id)
   )
-    return rejectBattleCommand(state, "R-267：没有本等级已死亡的锅内英雄可清理");
+    return rejectBattleCommand(state, "没有本等级已死亡的锅内英雄可清理");
   const empty = context.catalog[1]!;
   const { hagCauldron: _captive, ...rest } = b;
   void _captive;
@@ -147,8 +147,6 @@ export function clearDeadHagHigherCaptive(state: GameState, level: 2 | 3) {
         ],
       },
     },
-    events: [
-      { type: "dungeonUpdated" as const, message: "R-267：移走死亡锅内英雄，空锅翻面并清伤口" },
-    ],
+    events: [{ type: "dungeonUpdated" as const, message: "移走死亡锅内英雄，空锅翻面并清伤口" }],
   };
 }

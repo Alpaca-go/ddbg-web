@@ -30,9 +30,8 @@ function resolveMidBossSelfActor(
     );
   const actor = battle.entities.find((entity) => entity.id === actorId);
   if (!actor || actor.side !== "monster" || actor.dead || actor.monsterCardId !== ctx.monsterCardId)
-    return rejectBattleCommand(state, `仅 ${ctx.bossLabel} 实体可执行 ${skillLabel}（R-048）`);
-  if (actor.life === undefined)
-    return rejectBattleCommand(state, `${ctx.bossLabel} 缺少 Life（R-048）`);
+    return rejectBattleCommand(state, `仅 ${ctx.bossLabel} 实体可执行 ${skillLabel}`);
+  if (actor.life === undefined) return rejectBattleCommand(state, `${ctx.bossLabel} 缺少 Life`);
   return { battle, actor };
 }
 
@@ -49,10 +48,10 @@ export function runDarkestMidBossSkillSelf(
   const { battle, actor } = resolved;
   const card = battle.monsters?.find((entry) => entry.id === actor.monsterCardId);
   if (!card || actor.life !== card.life)
-    return rejectBattleCommand(state, `${ctx.bossLabel} Life 与规范化卡不一致（R-048）`);
+    return rejectBattleCommand(state, `${ctx.bossLabel} Life 与规范化卡不一致`);
   const skill = card.skills.find((entry) => entry.slot === skillSlot);
   if (!skill || skill.target !== "Self")
-    return rejectBattleCommand(state, `${skillLabel} 卡面目标不是 Self（R-048）`);
+    return rejectBattleCommand(state, `${skillLabel} 卡面目标不是 Self`);
   const attack = readMonsterAttackView(card, skillSlot);
   if (attack.status === "refused") return rejectBattleCommand(state, attack.reason);
   if (
@@ -60,7 +59,7 @@ export function runDarkestMidBossSkillSelf(
       (segment) => segment.type === "text" && segment.text.includes("Acc"),
     )
   )
-    return rejectBattleCommand(state, `${skillLabel} 不是无 Acc 的 Self 效果技能（R-048）`);
+    return rejectBattleCommand(state, `${skillLabel} 不是无 Acc 的 Self 效果技能`);
 
   const prepared: GameState = {
     ...state,

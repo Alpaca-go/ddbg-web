@@ -74,7 +74,7 @@ export function playCollectedVestalSkill(
     b.encounter?.turn.type !== "monster" ||
     b.encounter.turn.actorId !== actorId
   )
-    return rejectBattleCommand(state, "Collected Vestal 友方目标或卡牌不符（R-048）");
+    return rejectBattleCommand(state, "Collected Vestal 友方目标或卡牌不符");
   if (
     b.monsterAction &&
     (b.monsterAction.actorId !== actorId ||
@@ -111,7 +111,7 @@ export function playCollectedVestalSkill(
     range > reach ||
     actor.life !== card.life
   )
-    return rejectBattleCommand(state, "Collected Vestal 缺完整效果或目标不在射程（R-048）");
+    return rejectBattleCommand(state, "Collected Vestal 缺完整效果或目标不在射程");
   const added = addStatusStack(
     target.statusStacks ?? [],
     { kind: "buff", duration: buffDuration },
@@ -136,7 +136,7 @@ export function playCollectedVestalSkill(
   return finishTurn({ ...state, battle: { ...b, entities, monsterAction: null } }, actorId, [
     {
       type: "dungeonUpdated",
-      message: `${actorId} ${rally ? BONE_BEARER_RALLY.skill : "Headache"} → ${targetId}：治疗 ${rally?.heal === "all" ? "全部伤口" : heal!.amount}，Buff ${buffDuration}t；无攻击骰（R20/R24）`,
+      message: `${actorId} ${rally ? BONE_BEARER_RALLY.skill : "Headache"} → ${targetId}：治疗 ${rally?.heal === "all" ? "全部伤口" : heal!.amount}，Buff ${buffDuration}t；无攻击骰`,
     },
   ]);
 }

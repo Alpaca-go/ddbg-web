@@ -63,7 +63,7 @@ export function applyPounderIRangedEntry(before: GameState, result: ApplyResult)
         entity.riposte ||
         (entity.protection && !entity.innateProtection))
     )
-      return rejectBattleCommand(before, "Pounder 威胁缺完整状态持续时间（R-048）");
+      return rejectBattleCommand(before, "Pounder 威胁缺完整状态持续时间");
     const applied = resolvePounderIRangedEntry(
       {
         ...entity,

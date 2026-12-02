@@ -59,10 +59,9 @@ export function chainWhiteCellTeleportAfterMonsterSkill(
     return result;
   const roll = nextBattleRoll(state.seed, battle.rngCursor);
   const areaId = mammothTeleportTargetArea(roll);
-  if (!areaId) return rejectBattleCommand(state, "White Cell Teleport d10 无效（R-048）");
+  if (!areaId) return rejectBattleCommand(state, "White Cell Teleport d10 无效");
   const { free, areaExists } = areaVacancy(battle, areaId);
-  if (!areaExists)
-    return rejectBattleCommand(state, "White Cell Teleport 紫星区不在几何内（R-048）");
+  if (!areaExists) return rejectBattleCommand(state, "White Cell Teleport 紫星区不在几何内");
   const alreadyThere = target.areaId === areaId;
   const truncated = !alreadyThere && free < 1;
   const moved =
@@ -83,7 +82,7 @@ export function chainWhiteCellTeleportAfterMonsterSkill(
       ...result.events,
       {
         type: "dungeonUpdated",
-        message: `White Cell Teleport：d10=${roll}→${areaId}${note}（R-195）`,
+        message: `White Cell Teleport：d10=${roll}→${areaId}${note}`,
       },
     ],
   };

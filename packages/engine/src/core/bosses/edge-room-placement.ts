@@ -28,7 +28,7 @@ export function placeFaceTheThreatRooms(
     !Number.isSafeInteger(cursor) ||
     cursor < 0
   )
-    throw new Error("Face the Threat 缺已确认八槽边缘图或唯一目标代币（R30 / R-048 / R-116）");
+    throw new Error("Face the Threat 缺已确认八槽边缘图或唯一目标代币");
   const rng = createRng(seed);
   for (let i = 0; i < cursor; i++) rng.next();
   const shuffle = (tokens: RoomTokenKind[]) => {

@@ -79,7 +79,7 @@ export function applyAncestor1SkillFromStanceSelection(
     !card ||
     actor.monsterCardId !== ANCESTOR_1_MONSTER_CARD_ID
   )
-    return rejectBattleCommand(state, "Ancestor 1 或战斗目录不可用（R-048）");
+    return rejectBattleCommand(state, "Ancestor 1 或战斗目录不可用");
   if (!ancestor1Fighting(state))
     return rejectBattleCommand(state, "Ancestor 1 选招 AI 仅适用于最终战 ancestor1 形态");
 
@@ -100,7 +100,7 @@ export function applyAncestor1SkillFromStanceSelection(
 
   const position = STANCES.indexOf(actor.stance!);
   if (position < 0 || (actor.stanceSlots !== 1 && actor.stanceSlots !== 2))
-    return rejectBattleCommand(state, "缺少已核实的怪物姿态 / 占格数（R-048）");
+    return rejectBattleCommand(state, "缺少已核实的怪物姿态 / 占格数");
   const occupied = STANCES.slice(position, position + actor.stanceSlots);
 
   let pick = selectMonsterSkill(card, occupied);

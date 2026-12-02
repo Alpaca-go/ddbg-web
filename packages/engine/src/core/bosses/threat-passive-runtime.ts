@@ -316,7 +316,7 @@ export function applyBossThreatBlackSheepBeforeHamletEvent(
   }
   return {
     state: { ...state, dungeon: { ...d, cursor, heroes } },
-    events: [{ type: "dungeonUpdated", message: `${message} 获得减益 ${debuffTurns}t（R-226）` }],
+    events: [{ type: "dungeonUpdated", message: `${message} 获得减益 ${debuffTurns}t` }],
   };
 }
 
@@ -472,9 +472,7 @@ export function applyBossThreatMarkedForDeathOnBattleStart(state: GameState): Ap
   if (order.some((entity) => !entity.stance || HAMLET_HERO_STANCES.indexOf(entity.stance) < 0)) {
     return {
       state,
-      events: [
-        { type: "commandRefused", message: "Marked for Death 缺英雄姿态，不能猜掷骰顺序（R-048）" },
-      ],
+      events: [{ type: "commandRefused", message: "Marked for Death 缺英雄姿态，不能猜掷骰顺序" }],
     };
   }
 
@@ -499,7 +497,7 @@ export function applyBossThreatMarkedForDeathOnBattleStart(state: GameState): Ap
         events: [
           {
             type: "commandRefused",
-            message: `Marked for Death：${heroId} 缺已核实条件防御，不能猜 Mark 抗性（R-048）`,
+            message: `Marked for Death：${heroId} 缺已核实条件防御，不能猜 Mark 抗性`,
           },
         ],
       };
@@ -510,7 +508,7 @@ export function applyBossThreatMarkedForDeathOnBattleStart(state: GameState): Ap
         events: [
           {
             type: "commandRefused",
-            message: `Marked for Death：${heroId} 已有状态缺少 duration，不能伪造堆叠（R-048）`,
+            message: `Marked for Death：${heroId} 已有状态缺少 duration，不能伪造堆叠`,
           },
         ],
       };

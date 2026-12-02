@@ -22,7 +22,7 @@ export function setActiveBossThreat(
   state: GameState,
   command: SetActiveBossThreatCommand,
 ): ApplyResult {
-  if (state.battle) return rejectBattleCommand(state, "战斗进行中不能定威胁（R-048）");
+  if (state.battle) return rejectBattleCommand(state, "战斗进行中不能定威胁");
   const d = state.dungeon;
   if (!d) return rejectBattleCommand(state, "缺少战役状态，不能定威胁");
   if (command.scriptId !== null) {
