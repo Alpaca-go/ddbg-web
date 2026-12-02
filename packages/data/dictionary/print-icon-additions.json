@@ -6135,5 +6135,29 @@
     "previous_status": null,
     "previous_meaning_en": null,
     "proposal": null
+  },
+  {
+    "iconId": "584507e207",
+    "rank": 1232,
+    "card_occurrences": 1,
+    "occurrences": 1,
+    "status": "confirmed",
+    "meaning_en": "Dark Room",
+    "meaning_zh": "黑暗房间",
+    "kind": "other",
+    "group": "room_type",
+    "key": "room_type",
+    "value": null,
+    "value_in_glyph": false,
+    "placeholder": "{icon:584507e207}",
+    "source": "kyries_approved_proposal_2026-12-03",
+    "categories": "quest:1",
+    "notes": "Cove 任务卡 B3；Kyries 2026-12-03 点名确认为 dark（copy-key keep-hash，语义模板 v1.8 9664a6209e）；不并入指纹：af3ce426ec、9664a6209e",
+    "rulebook_refs": [],
+    "confidence": null,
+    "evidence": null,
+    "previous_status": null,
+    "previous_meaning_en": null,
+    "proposal": null
   }
 ]

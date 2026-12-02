@@ -65,7 +65,7 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 
 | 项  | hash         | 原因                                                                                         |
 | --- | ------------ | -------------------------------------------------------------------------------------------- |
-| B3  | `584507e207` | 重叠误检；Kyries 尚未点头 remap                                                              |
+| B3  | `584507e207` | 已于 2026-12-03 独立确认 dark（见本 CHANGELOG 末段）                                         |
 | B5  | `be78e95113` | lair room：无已确认 Lair Room `room_type` 模板（`5281dfacce` unreviewed；禁并 `1154a8a4d4`） |
 
 ---
@@ -152,3 +152,24 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 重建：`node tools/pipeline/scripts/build-print-icon-index.mjs`、`node tools/pipeline/scripts/build-icon-semantics.mjs`。
 
 **未落盘其余 45 枚**；禁写 `be78e95113`；**未改执行层**；先不合入。
+
+---
+
+# Cove 任务 B3 `584507e207` → Dark Room（Kyries 2026-12-03）
+
+叠在 #850 之后追加 **1** 条，rank **1232**；`source` = `kyries_approved_proposal_2026-12-03`。
+
+## 口径
+
+- copy-key keep-hash：`room_type` / Dark Room，语义模板 v1.8 `9664a6209e`；**不写** `merged_into`。
+- 不并入指纹 `af3ce426ec`（Cove 已确认 dark）、`9664a6209e`（核心盒 dark）。
+- 底栏 counts：`extension/cove/raw/quest.json:quest:cove:p001:front:10` → `kind: dark`（仅 p001 印刷行出现该 hash；合计 8 枚房间 token，供 R-046 开图计数）。
+
+## 刻意未做
+
+- 未改 `be78e95113`、`afe6664db9`、`e473d2b695`；未改 Lair 词条或开图逻辑；未动 `docs/rulings.md`。
+- 未把 `584507e207` 的 counts「展开并进」`af3ce426ec` / `9664a6209e`。
+
+重建：`node tools/pipeline/scripts/build-icon-semantics.mjs`（`print-icon-index` 手工补 `p001:front:10` 来源）。
+
+**草稿 PR；先不合入** `origin/cove` / `origin/main`。

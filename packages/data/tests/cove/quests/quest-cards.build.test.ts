@@ -48,6 +48,13 @@ describe("Cove I 级五张任务印刷目录（未接 basicQuests / 出征）", 
     expect(raw.cards.map((c) => c.id)).toEqual(expect.arrayContaining([...COVE_QUEST_HIGHER_IDS]));
   });
 
+  it("quest:cove:p001 底栏合计 8 枚房间（含 584507e207→dark）", () => {
+    const card = built.cards.find((c) => c.id === "quest:cove:p001")!;
+    const total = card.distribution.counts.reduce((sum, entry) => sum + entry.count, 0);
+    expect(total).toBe(8);
+    expect(card.distribution.counts.some((e) => e.kind === "dark" && e.count === 1)).toBe(true);
+  });
+
   it("底栏已裁定 hash 与目录 distribution 一致", () => {
     for (const card of built.cards) {
       const rawCard = raw.cards.find((c) => c.id === card.id)!;

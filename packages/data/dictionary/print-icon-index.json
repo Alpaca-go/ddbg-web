@@ -680,7 +680,8 @@
       [1097, "2efab15a07"],
       [1126, "67dc216fc3"],
       [1127, "a488fd5ff1"],
-      [1128, "af3ce426ec"]
+      [1128, "af3ce426ec"],
+      [1232, "584507e207"]
     ],
     "rubble": [
       [403, "b90f83490a"],
@@ -1555,6 +1556,7 @@
     "extension/cove/raw/quest.json:quest:cove:p001:front:1": "e1c34ea8a2",
     "extension/cove/raw/quest.json:quest:cove:p001:front:7": "2efab15a07",
     "extension/cove/raw/quest.json:quest:cove:p001:front:8": "37173ff105",
+    "extension/cove/raw/quest.json:quest:cove:p001:front:10": "584507e207",
     "extension/cove/raw/quest.json:quest:cove:p002:front:5": "7608a63135",
     "extension/cove/raw/quest.json:quest:cove:p003:front:4": "04e53fa5cc",
     "extension/cove/raw/quest.json:quest:cove:p003:front:7": "2140042d06",
