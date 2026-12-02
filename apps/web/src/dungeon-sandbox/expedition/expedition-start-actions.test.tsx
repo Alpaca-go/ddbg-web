@@ -85,7 +85,7 @@ it("Stygian＋核心＋Weald 显示地点 Boss 池说明", () => {
       contentPacks: ["core", "weald"] as const,
     },
   };
-  expect(render(stygian)).toContain("Boss 描述池");
+  expect(render(stygian)).toContain("洗入同一堆");
   const production = {
     locationBosses: true,
     locationSources: true,
@@ -107,7 +107,7 @@ it("核心＋Weald 显示地点 Boss 池与未开放提示；未知 Boss 结果�
     ...base,
     dungeon: { ...base.dungeon!, contentPacks: ["core", "weald"] as const },
   };
-  expect(render(selected)).toContain("Boss 描述池");
+  expect(render(selected)).toContain("洗入同一堆");
   const held = {
     ...selected,
     dungeon: {

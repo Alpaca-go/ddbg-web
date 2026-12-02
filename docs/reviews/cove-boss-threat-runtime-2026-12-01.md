@@ -4,7 +4,7 @@
 
 | 区域 | 内容 |
 | --- | --- |
-| 威胁池 | 按已选地点组池；Cove II/III 不绑 `wealdHigherBosses`；仅核心+Cove 可抽 Siren/Shambler/Drowned Crew |
+| 威胁池 | 已选地点、该战役等级 Boss 描述卡洗入**同一堆**抽迫近威胁；Cove II/III 不绑 `wealdHigherBosses` |
 | 命令 | `defeatedCoveBossIdentities`；升幕 `useLocationThreatPoolOnActAdvance`（对齐 #878 池语义，未合并该 PR） |
 | R-273 | `bossScriptLocation` 识别 `boss:cove:`；`bossExpeditionRegion: cove`；地牢过滤与 Weald 对称 |
 | Face the Threat | I/II/III 出征门已齐（脚本注册 + Cove 包）；沙盒勾选 Cove 启用 `locationBosses` |
