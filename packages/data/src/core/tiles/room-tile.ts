@@ -1,24 +1,24 @@
 import { printIcon, printSourceIcon } from "../../shared/print-icons";
-import { fanaticRoomSchema } from "../rooms/fanatic-room";
-import { collectorRoomSchema } from "../rooms/collector-room";
-import { prophetRoomSchema } from "../rooms/prophet-room";
-import { necromancerRoomSchema } from "../rooms/necromancer-room";
-import { ancestorRoomSchema } from "../rooms/ancestor-room";
-import { mammothCystRoomSchema } from "../rooms/mammoth-cyst-room";
-import { shufflingHorrorRoomSchema } from "../rooms/shuffling-horror-room";
-import { templarsRoomSchema } from "../rooms/templars-room";
-import { templeOfTheChosenSchema } from "../rooms/temple-of-the-chosen.build";
-import { evilEyeSchema } from "../rooms/evil-eye.build";
-import { teleportersSchema } from "../rooms/teleporters.build";
-import { eldritchPowerChamberSchema } from "../rooms/eldritch-power-chamber.build";
-import { toxicChamberSchema } from "../rooms/toxic-chamber.build";
-import { eldritchVaultSchema } from "../rooms/eldritch-vault.build";
-import { hallOfAscensionSchema } from "../rooms/hall-of-ascension.build";
+import { fanaticRoomSchema } from "./fanatic-room-tile";
+import { collectorRoomSchema } from "./collector-room-tile";
+import { prophetRoomSchema } from "./prophet-room-tile";
+import { necromancerRoomSchema } from "./necromancer-room-tile";
+import { ancestorRoomSchema } from "./ancestor-room-tile";
+import { mammothCystRoomSchema } from "./mammoth-cyst-room-tile";
+import { shufflingHorrorRoomSchema } from "./shuffling-horror-room-tile";
+import { templarsRoomSchema } from "./templars-room-tile";
+import { templeOfTheChosenSchema } from "./temple-of-the-chosen-room-tile.build";
+import { evilEyeSchema } from "./evil-eye-room-tile.build";
+import { teleportersSchema } from "./teleporters-room-tile.build";
+import { eldritchPowerChamberSchema } from "./eldritch-power-chamber-room-tile.build";
+import { toxicChamberSchema } from "./toxic-chamber-room-tile.build";
+import { eldritchVaultSchema } from "./eldritch-vault-room-tile.build";
+import { hallOfAscensionSchema } from "./hall-of-ascension-room-tile.build";
 import { z } from "zod";
 import { iconIdSchema } from "../../shared/extract/common";
-import { tortureChamberSchema } from "../rooms/torture-chamber.build";
+import { tortureChamberSchema } from "./torture-chamber-room-tile.build";
 import { approvedExtraRuinsTileSchema } from "./approved-ruins-tiles.build";
-import { poolOfRebirthSchema } from "../rooms/pool-of-rebirth.build";
+import { poolOfRebirthSchema } from "./pool-of-rebirth-room-tile.build";
 
 /** 几何数据不是可用卡池；未命名图标只保留 ID，不补含义或数值（R-048）。 */
 export const ritualChamberSchema = z

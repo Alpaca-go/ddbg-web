@@ -87,7 +87,7 @@
 
 ## tiles
 
-- **文件**使用 `tiles/room-tile.ts`／`room-tile.build.ts`，普通房板块几何发布为 `room_tile_geometry.json`。走廊和地牢布局用各自的 schema 文件，房间专属校验仍可随对应房间或 Boss 保存。
+- **文件**使用 `tiles/room-tile.ts`／`room-tile.build.ts`，普通房板块几何发布为 `room_tile_geometry.json`。单房板块核准和构建文件使用 `<room>-room-tile.ts`／`<room>-room-tile.build.ts`，与房卡构建分开。走廊和地牢布局用各自的 schema 文件，由单个 Boss 目录持有的专属板块随对应 Boss 保存。
 - **身份**使用 `room_tile:<location>:NN`，与房间卡共享 `number`，`roomId` 指向同地点同号的房间。实际印刷面使用 `source: { file, page, face }`，需要追溯提取时保留 `rawId`。
 - **结构**用 `tiles` 容纳板块。每块板保留 `areas`、`edges`、印刷几何核准状态、部署和标记资料。区域 ID 唯一，边和标记只引用已登记区域，同一印刷面只能对应一条记录。保留 `unresolvedMarkers`，按各包 schema 校验 `usable` 与部署／几何核准条件。
 

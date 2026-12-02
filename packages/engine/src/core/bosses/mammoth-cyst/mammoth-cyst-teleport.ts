@@ -1,5 +1,5 @@
 import { TELEPORT_SLOT } from "../../../../../data/src/core/bosses/mammoth-cyst";
-import { MAMMOTH_TELEPORT_AREAS } from "../../../../../data/src/core/rooms/mammoth-cyst-room";
+import { MAMMOTH_TELEPORT_AREAS } from "../../../../../data/src/core/tiles/mammoth-cyst-room-tile";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import type { MonsterSkillResolvedEvent } from "../../../shared/core/command";

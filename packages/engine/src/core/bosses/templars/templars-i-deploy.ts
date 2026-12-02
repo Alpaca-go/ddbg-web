@@ -1,5 +1,5 @@
 import geometry from "../../../../../data/normalized/corebox/room_tile_geometry.json";
-import { templarsRoomSchema } from "../../../../../data/src/core/rooms/templars-room";
+import { templarsRoomSchema } from "../../../../../data/src/core/tiles/templars-room-tile";
 import { roomCatalogSchema } from "../../../../../data/src/core/rooms/room";
 import { createBattleState, rejectBattleCommand } from "../../../shared/battle/battle";
 import type { BattleEntity } from "../../../shared/battle/battle";

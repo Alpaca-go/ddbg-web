@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
-import { approvedToxicChamber as tile } from "../../../../data/src/core/rooms/toxic-chamber.build";
+import { approvedToxicChamber as tile } from "../../../../data/src/core/tiles/toxic-chamber-room-tile.build";
 import rooms from "../../../../data/normalized/corebox/room.json";
 import catalog from "../../../../data/normalized/corebox/room_tile_geometry.json";
-import { selectRoomTile } from "../../../../data/src/core/rooms/room-tile-selection";
+import { selectRoomTile } from "../../../../data/src/core/tiles/room-tile-selection";
 import { heroStandingAccuracyModifier } from "../../../src/shared/battle/battle-area-accuracy";
 import { roomTileBattleAreas } from "../../../src/shared/battle/battle-monster-movement";
 import { readRoomTile } from "../../../src/shared/core/room-tile-selection";
