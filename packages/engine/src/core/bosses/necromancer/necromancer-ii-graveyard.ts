@@ -128,7 +128,7 @@ export function hauntedHamletCommandProblem(
     h = d?.hamlet;
   if (!d || !isHauntedGraveyardGuard(d, h?.hauntedGraveyard?.guardHeroId)) return undefined;
   if (command.type === "useHamletSkill" && command.skill === "zealousSpeech")
-    return "请先完成 Haunted Graveyard 守卫，不能提前结束首日（R-125）";
+    return "请先完成 Haunted Graveyard 守卫，不能提前结束首日";
   const current = h!.heroOrder.find((id) => !h!.actedHeroes?.includes(id));
   if (!isHauntedGraveyardGuard(d, current)) return undefined;
   if (
@@ -145,6 +145,6 @@ export function hauntedHamletCommandProblem(
       "visitBlacksmith",
     ].includes(command.type)
   )
-    return "当前英雄首日必须去墓地守卫，可选择守卫或可用的墓地服务（R-125）";
+    return "当前英雄首日必须去墓地守卫，可选择守卫或可用的墓地服务";
   return undefined;
 }

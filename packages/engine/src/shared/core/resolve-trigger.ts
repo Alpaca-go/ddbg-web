@@ -25,7 +25,7 @@ export function beginResolveTurn(result: ApplyResult, actorId: string): ApplyRes
     trigger.rollMax < 1 ||
     trigger.rollMax > 10
   )
-    return rejectBattleCommand(result.state, "缺少完整获批的意志卡回合开始效果（R-048）");
+    return rejectBattleCommand(result.state, "缺少完整获批的意志卡回合开始效果");
   const roll = nextBattleRoll(result.state.seed, battle.rngCursor);
   const events: GameEvent[] = [
     ...result.events,
@@ -70,7 +70,7 @@ export function beginResolveTurn(result: ApplyResult, actorId: string): ApplyRes
             !Number.isSafeInteger(entity.stress) || entity.stress! < 0 || entity.stress! > 10,
         ))
     )
-      return rejectBattleCommand(result.state, "意志压力数值无效（R-048）");
+      return rejectBattleCommand(result.state, "意志压力数值无效");
     if (
       effect.type === "buff" &&
       (!Number.isSafeInteger(effect.duration) ||
@@ -89,7 +89,7 @@ export function beginResolveTurn(result: ApplyResult, actorId: string): ApplyRes
                 (entity.protection && !entity.innateProtection))),
         ))
     )
-      return rejectBattleCommand(result.state, "意志 Buff 缺 duration 或已有状态缺完整堆（R-048）");
+      return rejectBattleCommand(result.state, "意志 Buff 缺 duration 或已有状态缺完整堆");
     if (effect.type === "stress") {
       const passive = triggerBattlePassive(
         next,
@@ -129,15 +129,12 @@ export function beginResolveTurn(result: ApplyResult, actorId: string): ApplyRes
       actor.life === undefined ||
       effect.perHeroLevel !== true
     )
-      return rejectBattleCommand(
-        result.state,
-        "意志生命效果缺已核实 Hero Level / Life / 数值（R-048）",
-      );
+      return rejectBattleCommand(result.state, "意志生命效果缺已核实 Hero Level / Life / 数值");
     if (effect.type === "heal" && healingForbidden(next, actorId)) {
       events.push({
         type: "healingPrevented",
         entityId: actorId,
-        message: "Unholy Aura：意志治疗已阻止（R-067）",
+        message: "Unholy Aura：意志治疗已阻止",
       });
       return finish();
     }
@@ -184,11 +181,11 @@ export function beginResolveTurn(result: ApplyResult, actorId: string): ApplyRes
   }
   if (effect.type === "stanceMove") {
     if (effect.distance !== 1 || effect.forwardThrough !== 5)
-      return rejectBattleCommand(result.state, "未支持的意志姿态数值（R-048）");
+      return rejectBattleCommand(result.state, "未支持的意志姿态数值");
     const heroes = next.entities.filter((entity) => entity.side === "hero" && !entity.dead);
     const stances = ["aggressive", "defensive", "ranged", "support"] as const;
     const position = stances.indexOf(actor.stance!);
-    if (position < 0) return rejectBattleCommand(result.state, "意志姿态位置无效（R-048）");
+    if (position < 0) return rejectBattleCommand(result.state, "意志姿态位置无效");
     const destination = position + (roll <= effect.forwardThrough ? -1 : 1);
     if (destination < 0 || destination >= stances.length) return finish(); // R-057：尽头不移动。
     const stance = stances[destination]!;
@@ -207,7 +204,7 @@ export function beginResolveTurn(result: ApplyResult, actorId: string): ApplyRes
     return finish();
   }
   if (effect.type !== "consumeProvision" || effect.amount !== 1)
-    return rejectBattleCommand(result.state, "未知意志触发效果（R-048）");
+    return rejectBattleCommand(result.state, "未知意志触发效果");
   const provisions = next.provisions;
   const labels = { food: "食物", bandage: "绷带", potion: "药水", torch: "火把", tool: "工具" };
   if (
@@ -216,7 +213,7 @@ export function beginResolveTurn(result: ApplyResult, actorId: string): ApplyRes
     new Set(provisions.map((provision) => provision.id)).size !== provisions.length ||
     provisions.some((provision) => !provision.id || !Object.hasOwn(labels, provision.face))
   )
-    return rejectBattleCommand(result.state, "Selfish 缺已知补给池或池无效（R-048）");
+    return rejectBattleCommand(result.state, "Selfish 缺已知补给池或池无效");
   if (provisions.length === 0) return finish(); // R-057。
   const choice = {
     id: `resolve-provision:${next.choiceCursor}:${actorId}`,

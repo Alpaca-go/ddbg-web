@@ -131,7 +131,7 @@ export const hagIBossScript: BossScriptDefinition = {
       return {
         status: "stub",
         message: "Hag I：Cauldron 能力卡 boss_ability:weald:p019 / 技能召唤及锅完整生命周期未接",
-        hold: "R38–R39 / Hag 锅完整生命周期",
+        hold: "需要已接入的 Hag 锅结算流程",
       };
     },
     intoThePot: intoThePotHook,

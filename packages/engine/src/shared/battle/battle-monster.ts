@@ -88,7 +88,7 @@ function playMonsterSelfSkill(
   if (effects.resolution.status === "refused")
     return rejectBattleCommand(state, effects.resolution.reason ?? "Self 怪物技能拒绝");
   if (effects.resolution.skipped.length)
-    return rejectBattleCommand(state, "怪物完整效果尚未接入，整次拒绝（R-048）");
+    return rejectBattleCommand(state, "怪物完整效果尚未接入，整次拒绝");
   if (!resume) {
     const own = beginSkillOwnEffects(state, command, roll, effects);
     if (own) return own;
@@ -204,9 +204,9 @@ export function playMonsterSkill(
     ].includes(actor?.monsterCardId ?? "") &&
     !triggered
   )
-    return rejectBattleCommand(state, "R-258：Pounder 仅由同区 Matchman 的专属命令触发炮击");
+    return rejectBattleCommand(state, "Pounder 仅由同区 Matchman 的专属命令触发炮击");
   if (actor?.monsterCardId === HAG_I_CAULDRON_FULL_MONSTER_CARD_ID && battle.hagCauldron)
-    return rejectBattleCommand(state, "R-255：Boil 只允许从锅回合选招入口结算锅内英雄");
+    return rejectBattleCommand(state, "Boil 只允许从锅回合选招入口结算锅内英雄");
   if (actor?.monsterCardId === WHITE_CELL_STALK.id && command.skillSlot === RECONSTITUTE_SLOT)
     return playWhiteCellReconstitute(state, command.actorId, command.targetId, command.skillSlot);
   if (isDarkestSupportSkill(actor?.monsterCardId, command.skillSlot))
@@ -221,8 +221,7 @@ export function playMonsterSkill(
   const card = battle.monsters?.find((entry) => entry.id === actor?.monsterCardId);
   if (!actor || actor.side !== "monster" || actor.dead || !card)
     return rejectBattleCommand(state, "怪物或已关联怪物卡不可用");
-  if (actor.life !== card.life)
-    return rejectBattleCommand(state, "怪物 Life 与规范化卡不一致（R-048）");
+  if (actor.life !== card.life) return rejectBattleCommand(state, "怪物 Life 与规范化卡不一致");
   const attack = readMonsterAttackView(card, command.skillSlot);
   if (attack.status === "refused") return rejectBattleCommand(state, attack.reason);
   if (
@@ -230,10 +229,10 @@ export function playMonsterSkill(
     card.skills.some((s) => s.hagIntoPot) &&
     !prepared
   )
-    return rejectBattleCommand(state, "R-255：Hag 技能必须先完成正式选招与选目标");
+    return rejectBattleCommand(state, "Hag 技能必须先完成正式选招与选目标");
   if (attack.hagIntoPot) {
     if (battle.hagSecondSkillPending)
-      return rejectBattleCommand(state, "R-255：第二招不能重复 Into the Pot");
+      return rejectBattleCommand(state, "第二招不能重复 Into the Pot");
     const context = readHagRuntimeContext(state);
     if (!context) return rejectBattleCommand(state, "Hag 入锅上下文未核准");
     const probe = captureHagHero(state, command.targetId, context);
@@ -256,7 +255,7 @@ export function playMonsterSkill(
   const skillEntry = card.skills.find((entry) => entry.slot === command.skillSlot);
   if (monsterSkillTarget(skillEntry) === "Self") {
     if (command.targetId !== command.actorId)
-      return rejectBattleCommand(state, "Self 怪物技能只能以使用者自身为目标（R-048）");
+      return rejectBattleCommand(state, "Self 怪物技能只能以使用者自身为目标");
     return playMonsterSelfSkill(state, command, actor, card, attack.view, resume);
   }
   const target = battle.entities.find((entry) => entry.id === command.targetId);
@@ -308,7 +307,7 @@ export function playMonsterSkill(
   );
   if (probe.status === "refused") return rejectBattleCommand(state, probe.reason);
   if (probe.resolution.skipped.length)
-    return rejectBattleCommand(state, "怪物完整效果尚未接入，整次拒绝（R-048）");
+    return rejectBattleCommand(state, "怪物完整效果尚未接入，整次拒绝");
   const statusProbe = applyBattleSkillStatuses(battle, battle.entities, actor.id, [
     {
       ...probe.resolution,

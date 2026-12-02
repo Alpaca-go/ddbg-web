@@ -175,7 +175,7 @@ export function establishImminentThreat(
   )
     return rejectBattleCommand(
       state,
-      "Pounder Boss 版本需要 Weald 包；p019 开局须使用已核准 R30 边缘房",
+      "Pounder Boss 版本需要 Weald 包；p019 开局须先布置边缘房代币",
     );
   if (command.pounderHamletThreats && !command.pounderDungeonThreats)
     return rejectBattleCommand(state, "Pounder 村庄威胁版本须同时启用地牢威胁版本");
@@ -291,10 +291,7 @@ export function drawImminentThreatAfterActAdvance(
     return rejectBattleCommand(state, "当前仍有激活迫近威胁；须在 Boss 被击败后升幕再抽");
   const level = readCampaignLevel(d);
   if (level < 2)
-    return rejectBattleCommand(
-      state,
-      "升幕抽迫近威胁须战役 II 级及以上（spec §2.2 / R35）；完整升幕步骤仍待接",
-    );
+    return rejectBattleCommand(state, "升幕抽迫近威胁须战役 II 级及以上；完整升幕步骤仍待接");
   if (d.locationBossThreats && !d.wealdHigherBosses)
     return rejectBattleCommand(state, "Weald II／III 级 Boss 描述来源及升幕尚未核准接通");
   const defeated = d.defeatedRuinsBossIdentities ?? [];

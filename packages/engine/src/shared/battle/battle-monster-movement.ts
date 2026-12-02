@@ -65,7 +65,7 @@ export function roomTileBattleAreas(tile: {
     readonly cornerOnly: boolean;
   }[];
 }): readonly BattleArea[] {
-  if (tile.geometryVerified !== true) throw new Error("房间几何尚未核实（R-048）");
+  if (tile.geometryVerified !== true) throw new Error("房间几何尚未核实");
   const areas = tile.areas.map((area) => ({
     ...area,
     ...(tile.usable === true &&
@@ -351,7 +351,7 @@ export function moveMonsterToRange(
     !card ||
     actor.life !== card.life
   )
-    return rejectBattleCommand(state, "需要已关联卡牌、明确占格数的普通怪与存活英雄目标（R-048）");
+    return rejectBattleCommand(state, "需要已关联卡牌、明确占格数的普通怪与存活英雄目标");
   const attack = readMonsterAttackView(card, action.skillSlot);
   if (attack.status === "refused") return rejectBattleCommand(state, attack.reason);
   const range = readPrintedRange(attack.view);
@@ -360,7 +360,7 @@ export function moveMonsterToRange(
     ? { kind: "exact" as const, max: 1 }
     : readPrintedTargets(attack.view);
   if ((range.kind !== "exact" && range.kind !== "interval") || targets.kind !== "exact")
-    return rejectBattleCommand(state, "需要已核实射程与目标数量（R-048）");
+    return rejectBattleCommand(state, "需要已核实射程与目标数量");
   const minRange = range.kind === "exact" ? range.distance : range.min;
   const maxRange = range.kind === "exact" ? range.distance : range.max;
   // 复用纯技能校验，不掷骰或写伤害；预设印刷距离只用来排除未知数值 / 不支持效果。
@@ -394,8 +394,7 @@ export function moveMonsterToRange(
   const heights = { low: 0, normal: 1, high: 2 };
   const targetArea = battle.areas.find((area) => area.id === target.areaId);
   const origin = battle.areas.find((area) => area.id === actor.areaId);
-  if (!targetArea || !origin)
-    return rejectBattleCommand(state, "角色区域不在已核实几何内（R-048）");
+  if (!targetArea || !origin) return rejectBattleCommand(state, "角色区域不在已核实几何内");
   const inRange = (area: BattleArea) => {
     const steps = distance(battle.areas, area.id, target.areaId);
     return (
@@ -424,7 +423,7 @@ export function moveMonsterToRange(
   let skipped = unreachable;
   if (!inRange(origin) && !unreachable) {
     if (!Number.isSafeInteger(card.speed) || card.speed! < 0)
-      return rejectBattleCommand(state, "缺少已核实 Speed 非负整数（R-048）");
+      return rejectBattleCommand(state, "缺少已核实 Speed 非负整数");
     const living = battle.entities.filter((entity) => !entity.dead && entity.id !== actor.id);
     if (
       living.some(
@@ -432,13 +431,13 @@ export function moveMonsterToRange(
           entity.side === "monster" && entity.stanceSlots !== 1 && entity.stanceSlots !== 2,
       )
     )
-      return rejectBattleCommand(state, "缺少占格数，不能猜容量占用（R-048）");
+      return rejectBattleCommand(state, "缺少占格数，不能猜容量占用");
     const reachable = movementAreas.filter((area) => {
       const steps = distance(movementAreas, origin.id, area.id);
       return steps !== null && steps <= card.speed!;
     });
     if (reachable.some((area) => !Number.isSafeInteger(area.capacity) || area.capacity! < 0))
-      return rejectBattleCommand(state, "移动候选区域缺少已核实容量（R-048）");
+      return rejectBattleCommand(state, "移动候选区域缺少已核实容量");
     // 满员和敌方区域仍可穿过；最终落点按明确的 1 / 2 格计算（R18、R24）。
     const occupied = (area: BattleArea) =>
       living
@@ -471,7 +470,7 @@ export function moveMonsterToRange(
       }));
       const best = Math.min(...scored.map((area) => area.steps));
       if (!Number.isFinite(best))
-        return rejectBattleCommand(state, "没有容量允许的落点，需核对输入状态（R-048）");
+        return rejectBattleCommand(state, "没有容量允许的落点，需核对输入状态");
       options = scored.filter((area) => area.steps === best).map((area) => area.id);
     }
   }
@@ -512,7 +511,7 @@ export function moveMonsterToRange(
     if (
       adjacent.some((area) => !area || !Number.isSafeInteger(area.capacity) || area.capacity! < 0)
     )
-      return rejectBattleCommand(state, "挤出相邻区域缺少已核实容量（R-048）");
+      return rejectBattleCommand(state, "挤出相邻区域缺少已核实容量");
     const candidates = living
       .filter(
         (entity) =>
@@ -534,7 +533,7 @@ export function moveMonsterToRange(
       )
       .sort((a, b) => a.id.localeCompare(b.id));
     if (!candidates.length)
-      return rejectBattleCommand(state, "挤出角色没有合法相邻去处；保留移动、RNG 与回合（R-060）");
+      return rejectBattleCommand(state, "挤出角色没有合法相邻去处；保留移动、RNG 与回合");
     if (
       chosenDisplacement !== undefined &&
       !candidates.some((candidate) => candidate.id === chosenDisplacement)
@@ -546,8 +545,8 @@ export function moveMonsterToRange(
         actorId: target.id,
         prompt:
           actor.stanceSlots === 2
-            ? "选择一名非攻击目标角色及其有空间的相邻区域（R-060）"
-            : "选择一只 Small 及其有空间的相邻区域（R24）",
+            ? "选择一名非攻击目标角色及其有空间的相邻区域"
+            : "选择一只 Small 及其有空间的相邻区域",
         options: candidates.map((candidate) => ({
           id: candidate.id,
           label: `挤出 ${candidate.entityId} → 区域 ${candidate.to}`,
@@ -598,7 +597,7 @@ export function moveMonsterToRange(
     skipped,
     ...(displaced ? { displaced } : {}),
     message: unreachable
-      ? "几何出手位置完全不可达，原地跳过剩余回合（R-023 补充）"
+      ? "几何出手位置完全不可达，原地跳过剩余回合"
       : skipped
         ? "按 Speed 靠近出手位置并跳过剩余回合"
         : "已按射程完成 Speed 定位",

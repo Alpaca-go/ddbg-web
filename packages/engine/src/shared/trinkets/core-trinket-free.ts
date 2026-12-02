@@ -102,7 +102,7 @@ export function coreTrinketFreeProblem(
       ((id === "trinket:p028" || id === "trinket:p035") && held.face === "upright") ||
       ((id === "trinket:p005" || id === "trinket:p037") && held.face === "inverted"))
   )
-    return "村庄没有地牢光照或补给（R-133）";
+    return "村庄没有地牢光照或补给";
   const light = b?.light ?? d!.explorationSetup?.light;
   if (
     held.face === "upright" &&
@@ -218,7 +218,7 @@ export function useCoreTrinket(state: GameState, command: UseCoreTrinketCommand)
         events.push({
           type: "healingPrevented",
           entityId: id,
-          message: "当前区域禁止治疗（R-067）",
+          message: "当前区域禁止治疗",
         });
         continue;
       }
@@ -269,7 +269,7 @@ export function useCoreTrinket(state: GameState, command: UseCoreTrinketCommand)
         entityId: id,
         effect,
         resolution: r,
-        message: "饰品治疗（R26、R29）",
+        message: "饰品治疗",
       });
     }
   }

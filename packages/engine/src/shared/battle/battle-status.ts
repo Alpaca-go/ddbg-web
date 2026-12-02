@@ -36,7 +36,7 @@ export function resolveTurnStartStatus(
   ];
   if (tick.woundAmounts.some((amount) => amount > 0)) {
     if (entity.life === undefined)
-      return { status: "refused", reason: "状态伤口接收者缺少已核实 Life（R-048）" };
+      return { status: "refused", reason: "状态伤口接收者缺少已核实 Life" };
     if (entity.side === "hero") {
       const effect = { type: "wounds" as const, amounts: tick.woundAmounts };
       const health = resolveSeededHeroHealth(

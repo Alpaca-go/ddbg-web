@@ -326,8 +326,7 @@ export function deployFinalBattleForm(state: GameState): ApplyResult {
 
   const heroes = state.battle.entities.filter((entity) => entity.side === "hero");
   // R-044：最终战各形态之间不补人；阵亡英雄保留为阵亡实体继续续战，只要求四名英雄实体仍在场。
-  if (heroes.length !== 4)
-    return refuse("形态间续战须保留原四名英雄实体（阵亡者不补人；R-035、R-044）");
+  if (heroes.length !== 4) return refuse("形态间续战须保留原四名英雄实体（阵亡者不补人）");
   const {
     encounter: _encounter,
     pending: _pending,

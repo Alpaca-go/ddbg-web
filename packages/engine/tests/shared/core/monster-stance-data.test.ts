@@ -121,7 +121,7 @@ describe("真实卡获批姿态分组与未获批拒绝（R-015、R-048）", () 
       for (const roll of [undefined, 1, 5, 10]) {
         expect(selectMonsterSkill(card, [stance], roll), `${card.id}/${stance}/${roll}`).toEqual({
           status: "refused",
-          reason: "缺少已核实的姿态选招分组（R-015、R-048）",
+          reason: "缺少已核实的姿态选招分组",
         });
       }
     }

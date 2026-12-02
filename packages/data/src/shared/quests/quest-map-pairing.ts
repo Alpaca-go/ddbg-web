@@ -15,7 +15,7 @@ export type QuestExpeditionRegion = "ruins" | "darkestDungeon" | "weald";
 export function expeditionLocationEmbarkBlockReason(
   expeditionRegion: QuestExpeditionRegion,
 ): string | null {
-  if (expeditionRegion === "weald") return "Weald 任务未列入当前正式出征生产路径（R-272）";
+  if (expeditionRegion === "weald") return "Weald 任务未列入当前正式出征生产路径";
   return null;
 }
 
@@ -136,7 +136,7 @@ export function pickQuestMapLayout(
   const candidates = compatibleQuestMapLayouts(quest, layouts);
   if (!candidates.length) {
     throw new Error(
-      `无兼容 QuestMap：${quest.id} tokenTotal=${roomDistributionTokenTotal(quest.distribution)} region=${quest.expeditionRegion}（R-046 / R-116）`,
+      `无兼容 QuestMap：${quest.id} tokenTotal=${roomDistributionTokenTotal(quest.distribution)} region=${quest.expeditionRegion}`,
     );
   }
   const confirmed = candidates.filter((l) => l.review === "confirmed");
@@ -166,9 +166,7 @@ export function pickEmbarkQuestMapLayout(
     (l) => layoutEmbarkBlocked(l) === null,
   );
   if (!embarkReady.length) {
-    throw new Error(
-      `无可出征 QuestMap：${quest.id}（槽数/地点匹配但均 pending 或未解释标记，R-048 / R-116）`,
-    );
+    throw new Error(`无可出征 QuestMap：${quest.id}（槽数和地点匹配的地图仍待核实或有未解释标记）`);
   }
   const confirmed = embarkReady.filter((l) => l.review === "confirmed");
   const pool = (confirmed.length ? confirmed : embarkReady)

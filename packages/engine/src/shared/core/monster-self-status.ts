@@ -42,7 +42,7 @@ export function readMonsterSelfStatuses(
           : true,
     )
   )
-    return refuse("纯自身技能需要已核实的无Acc自身状态 / 治疗 / Remove完整效果（R-048）");
+    return refuse("纯自身技能需要已核实的无Acc自身状态 / 治疗 / Remove完整效果");
   const compiled = readMonsterAttackView(card, slot);
   if (compiled.status === "refused") return compiled;
   const header = compiled.view.stats_line ?? [];
@@ -61,12 +61,12 @@ export function readMonsterSelfStatuses(
         .join("")
         .replace(/\s/g, "") !== `${slot}${skill.name}Self`.replace(/\s/g, ""))
   )
-    return refuse("纯自身技能头部包含未支持内容，拒绝猜测（R-048）");
+    return refuse("纯自身技能头部包含未支持内容，拒绝猜测");
   const effects = readVerifiedStatusEffects(compiled.view);
   if (effects.status === "refused") return effects;
   const selfHeal = readSelfHeal(compiled.view);
   if (!effects.self.length && selfHeal.lineCount === 0 && !effects.selfRemove)
-    return refuse("纯自身技能没有已核实的自身效果（R-048）");
+    return refuse("纯自身技能没有已核实的自身效果");
   // 自身位移 / 光照走攻击结算器，这条路径不接管，保持拒绝而不是静默丢弃。
   if (
     effects.target.length ||
@@ -77,7 +77,7 @@ export function readMonsterSelfStatuses(
     effects.targetLight !== 0 ||
     effects.lineCount + selfHeal.lineCount !== compiled.view.effect_lines.length
   )
-    return refuse("纯自身技能效果未全部消费（R-048）");
+    return refuse("纯自身技能效果未全部消费");
   return {
     status: "ready",
     effects: effects.self,

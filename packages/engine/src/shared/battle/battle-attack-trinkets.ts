@@ -59,7 +59,7 @@ function readOffers(
     !actor ||
     actor.dead
   )
-    return { problem: "饰品能力名单或持有者无效，未掷骰 / 翻面（R-048）" };
+    return { problem: "饰品能力名单或持有者无效，未掷骰 / 翻面" };
   const held =
     b.trinkets?.held.filter(
       (h) => h.heroId === actor.id && ids.includes(h.cardId as HeroSkillTrinketId),
@@ -75,8 +75,7 @@ function readOffers(
     if (!item) continue;
     const card = b.trinkets!.cards.find((c) => c.id === id);
     const rule = readAttackTrinketRule(card, id);
-    if (!rule)
-      return { problem: `${ATTACK_TRINKET_RULES[id].name} 缺少已核准攻击效果规则（R-048）` };
+    if (!rule) return { problem: `${ATTACK_TRINKET_RULES[id].name} 缺少已核准攻击效果规则` };
     if (
       b.usedTrinketIds?.includes(id) ||
       (item.face === "inverted" && (rule.useStress !== undefined || rule.damage)) ||
@@ -267,7 +266,7 @@ export function chooseAttackTrinkets(state: GameState, optionId: string): ApplyR
         actorId: p.command.actorId,
         cardId: o.cardId,
         face: o.face,
-        message: `${o.name}：使用${o.face === "upright" ? "正面" : "反面"}并翻面（R26）`,
+        message: `${o.name}：使用${o.face === "upright" ? "正面" : "反面"}并翻面`,
       })),
       ...result.events,
     ],

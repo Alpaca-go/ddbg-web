@@ -89,6 +89,60 @@ it("村庄待选、部署停点和中断战斗事件各自校验完整历史记�
   expect(upgradeLegacyCatalogRules(old, current, equal, false)).toEqual(old);
 });
 
+it("共享战斗旧待选与缓冲事件只按完整历史记录升级", () => {
+  const current = {
+    battle: {
+      pending: {
+        type: "smallDisplace",
+        actorId: "hero-1",
+        choice: {
+          id: "small-displace:7",
+          actorId: "hero-1",
+          prompt: "结束回合：选择一只 Small 移到有空间的相邻区域",
+          options: [{ id: "small-1:area-b", label: "移动到 B" }],
+        },
+        events: [
+          {
+            type: "dungeonUpdated",
+            message: "Healing Waters：英雄在本面获批泉水区结束回合治疗2",
+          },
+        ],
+      },
+    },
+  };
+  const old = structuredClone(current);
+  old.battle.pending.choice.prompt += "（R24）";
+  old.battle.pending.events[0]!.message += "（R-065）";
+  const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  expect(upgradeLegacyCatalogRules(old, current, equal, false)).toEqual(current);
+  old.battle.pending.choice.options[0]!.label = "另一个落点";
+  old.battle.pending.events[0]!.message += "。";
+  expect(upgradeLegacyCatalogRules(old, current, equal, false)).toEqual(old);
+});
+
+it("Book of Constitution 旧待选要求提示和饰品选项同时匹配", () => {
+  const current = {
+    trinketChoice: {
+      choice: {
+        id: "trinket|command:0:hero-1:disease",
+        actorId: "hero-1",
+        prompt: "已获得疾病 disease:p001：Book of Constitution 可立即弃掉新疾病",
+        options: [
+          { id: "continue", label: "不使用饰品，继续" },
+          { id: "trinket:p016", label: "弃掉新疾病并翻面；保留此前替换与获得的负面怪癖" },
+        ],
+      },
+    },
+  };
+  const old = structuredClone(current);
+  old.trinketChoice.choice.prompt += "（R-130）";
+  old.trinketChoice.choice.options[1]!.label = "弃掉新疾病并翻面；不撤销R27的替换和负面怪癖";
+  const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  expect(upgradeLegacyCatalogRules(old, current, equal, false)).toEqual(current);
+  old.trinketChoice.choice.options[1]!.id = "trinket:p017";
+  expect(upgradeLegacyCatalogRules(old, current, equal, false)).toEqual(old);
+});
+
 it("旧房间族与英雄卡 ID 在严格回放前升级，重存只写 canonical ID", () => {
   const command = { type: "rollDungeonProvisions" } as const;
   const game = applyCommand(initial(), command).state;

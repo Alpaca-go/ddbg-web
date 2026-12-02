@@ -128,7 +128,7 @@ export const collectorIBossScript: BossScriptDefinition = {
       return {
         status: "stub",
         message: "Collector I：怪物技能召唤未接",
-        hold: "Collector 怪物技能 / R31",
+        hold: "等待 Collector 的完整战斗技能",
       };
     },
     collectAll: collectAllHook,

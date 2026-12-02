@@ -128,7 +128,7 @@ function finishLoot(
     "face" in reward &&
     (!battle.provisions || (!state.inventoryOverflow && battle.provisions.length >= 16))
   )
-    return rejectBattleCommand(state, "补给池已满或缺失，保留宝箱且不扣行动（R-059）");
+    return rejectBattleCommand(state, "补给池已满或缺失，保留宝箱且不扣行动");
   const next: GameState = {
     ...state,
     battle: {
@@ -162,7 +162,7 @@ function finishLoot(
       reward,
       message:
         "ignoredProvisions" in reward
-          ? "Shrieker II忽略补给：跳过补给骰与Wild，移除宝箱并消耗一个行动（R-270）"
+          ? "Shrieker II忽略补给：跳过补给骰与Wild，移除宝箱并消耗一个行动"
           : "拾取战利品，奖励已结算，移除宝箱并消耗一个行动",
     },
   ];
@@ -274,7 +274,7 @@ function lostSuppliesLoot(
       type: "provisionRolled",
       actorId,
       face,
-      message: `Lost Supplies：第${faces.length + 1}颗补给骰（R-264）`,
+      message: `Lost Supplies：第${faces.length + 1}颗补给骰`,
     });
     if (face === "wild")
       return rewardChoice(
@@ -336,15 +336,15 @@ export function interactLoot(state: GameState, actorId: string): ApplyResult {
   )
     return rejectBattleCommand(state, "同区没有宝箱或补给池缺失 / 无效");
   if (!state.inventoryOverflow && wealdTaskActive(state, 10) && battle.provisions.length === 16)
-    return rejectBattleCommand(state, "补给池已满，保留宝箱且不扣行动（R-059）");
+    return rejectBattleCommand(state, "补给池已满，保留宝箱且不扣行动");
   if (!state.inventoryOverflow && wealdTaskActive(state, 10) && battle.provisions.length === 15)
-    return rejectBattleCommand(state, "补给池只剩一格，双份奖励的处理待确认；暂不拾取（Q-188）");
+    return rejectBattleCommand(state, "补给池只剩一格，双份奖励的处理待确认；暂不拾取");
   if (
     !state.inventoryOverflow &&
     battle.provisions.length === 16 &&
     ["rollProvision", "chooseProvision"].includes(token.kind)
   )
-    return rejectBattleCommand(state, "补给池已满，保留纯补给宝箱且不扣行动（R-059）");
+    return rejectBattleCommand(state, "补给池已满，保留纯补给宝箱且不扣行动");
   const next = {
     ...state,
     battle: {
@@ -400,7 +400,7 @@ export function resolveLootChoice(state: GameState, optionId: string): ApplyResu
     !battle.provisions ||
     (!state.inventoryOverflow && battle.provisions.length >= 16)
   )
-    return rejectBattleCommand(state, "补给奖励无可用骰子（R-059）");
+    return rejectBattleCommand(state, "补给奖励无可用骰子");
   return token.kind === "doubleGoldOrChoose"
     ? rewardChoice(state, actorId, token, "face", [])
     : rollProvision(state, actorId, token, []);

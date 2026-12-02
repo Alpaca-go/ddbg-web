@@ -85,11 +85,15 @@ it("未列入生产路径时仍拒绝；p001–p005 正式路径（R-272）", ()
   for (const id of WEALD_IDS) {
     const quest = basicQuests.find((q) => q.id === id)!;
     expect(quest.expeditionRegion).toBe("weald");
-    expect(expeditionLocationEmbarkBlockReason(quest.expeditionRegion)).toMatch(/R-272/);
+    expect(expeditionLocationEmbarkBlockReason(quest.expeditionRegion)).toMatch(
+      /Weald 任务未列入当前正式出征生产路径/,
+    );
     if (sandboxOk.has(id)) {
       expect(sandboxExpeditionEmbarkBlockReason("weald", id, ["core", "weald"])).toBeNull();
     } else {
-      expect(sandboxExpeditionEmbarkBlockReason("weald", id, ["core", "weald"])).toMatch(/R-272/);
+      expect(sandboxExpeditionEmbarkBlockReason("weald", id, ["core", "weald"])).toMatch(
+        /Weald 任务未列入当前正式出征生产路径/,
+      );
     }
   }
 });

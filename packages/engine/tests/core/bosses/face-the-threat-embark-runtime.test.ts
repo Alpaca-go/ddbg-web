@@ -451,7 +451,7 @@ describe("R-126：II 级死灵法师幕末 offer 限定切片", () => {
     expect(shouldForceFaceTheThreatOfferAtNextQuest(base)).toBe(false);
     const result = applyCommand(base, { type: "offerNextQuest" });
     expect(result.events.some((e) => e.type === "commandRefused")).toBe(true);
-    expect(result.events.at(-1)?.message).toMatch(/R-124/);
+    expect(result.events.at(-1)?.message).toMatch(/需已注册且同级的实际迫近威胁/);
     expect(result.state).toBe(base);
     expect(result.pendingChoice).toBeUndefined();
   });

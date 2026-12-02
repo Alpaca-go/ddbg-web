@@ -11,5 +11,5 @@ export function healingForbidden(battle: BattleState, heroId: string | undefined
 export function healingForbiddenMessage(battle: BattleState): string {
   return necroticFungusBlocksHealing(battle)
     ? "Necrotic Fungus：场上有真菌时英雄不能被治疗（W-04）"
-    : "Unholy Aura：技能附带治疗已阻止（R-067）";
+    : "Unholy Aura：技能附带治疗已阻止";
 }

@@ -171,7 +171,7 @@ export function resolveCollectorCollectedAreaPlacement(
     ) ||
     battle.entities.some((e) => !e.dead && e.side === "monster" && ![1, 2].includes(e.stanceSlots!))
   ) {
-    return { status: "refused", message: "Collect All：姿态对应区域未核实（R-048）" };
+    return { status: "refused", message: "Collect All：姿态对应区域未核实" };
   }
   if (areaHasSpaceForCollected(battle, preferredAreaId, 1)) {
     return optionId === undefined
@@ -207,7 +207,7 @@ export function resolveCollectorCollectedAreaPlacement(
   if (!options.length)
     return {
       status: "refused",
-      message: "Collect All：挤占没有最近可用区域（R-034）；不能改放召唤物",
+      message: "Collect All：挤占没有最近可用区域；不能改放召唤物",
     };
   if (optionId !== undefined && !options.some((o) => o.id === optionId))
     return { status: "refused", message: "Collect All：挤占选择已过期" };
@@ -487,7 +487,7 @@ export function applyCollectorCollectAll(
     {
       type: "dungeonUpdated",
       message: historicalPlacement
-        ? `Collector I · Collect All：写入 ${added.join("、")}（${script.displayName}；洗入 ${initiativeShuffle} 张怪物先攻，spec §14.5 R39）`
+        ? `Collector I · Collect All：写入 ${added.join("、")}（${script.displayName}；洗入 ${initiativeShuffle} 张怪物先攻）`
         : `${script.displayName} · Collect All：放置 ${added.join("、") || "0 只"}，洗入 ${initiativeShuffle} 张怪物先攻${skipped.length ? `。没有可达空位：${skipped.join("、")}` : ""}`,
     },
   ]);

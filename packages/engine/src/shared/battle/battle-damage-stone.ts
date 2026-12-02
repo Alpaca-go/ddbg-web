@@ -66,13 +66,13 @@ function eligible(state: GameState, effects: readonly SkillHealthEffect[]): stri
 function poolProblem(state: GameState): string | null {
   const b = state.battle!,
     pool = b.trinkets!;
-  if (!pool) return "缺少完整饰品牌池（R-048）";
+  if (!pool) return "缺少完整饰品牌池";
   const problem = trinketPoolProblem(pool, battleTrinketHolders(b));
   if (problem) return problem;
   const card = pool.cards.find((c) => c.id === DAMAGE_STONE_ID);
   return readAttackTrinketRule(card, DAMAGE_STONE_ID)
     ? null
-    : "Damage Stone 缺少已核准伤口规则，保留停点（R-048）";
+    : "Damage Stone 缺少已核准伤口规则，保留停点";
 }
 export function beginDamageStoneWindow(
   state: GameState,
@@ -202,7 +202,7 @@ export function chooseDamageStone(state: GameState, optionId: string): ApplyResu
         actorId: p.heroId,
         cardId: DAMAGE_STONE_ID,
         face: "inverted",
-        message: "Damage Stone：受到伤害时承受2伤口并翻回正面（R26）",
+        message: "Damage Stone：受到伤害时承受2伤口并翻回正面",
       },
       ...result.events,
     ],

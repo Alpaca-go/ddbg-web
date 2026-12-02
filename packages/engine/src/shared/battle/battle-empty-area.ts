@@ -42,11 +42,11 @@ export function playHeroSkillEmptyArea(
   )
     return rejectBattleCommand(state, "使用者或装备技能不可用");
   if (!area || battle.entities.some((e) => !e.dead && e.areaId === area.id))
-    return rejectBattleCommand(state, "须选择没有存活角色的空区域（R19）");
+    return rejectBattleCommand(state, "须选择没有存活角色的空区域");
   const actorArea = battle.areas.find((a) => a.id === actor.areaId);
   const areaDistance = distance(battle.areas, actor.areaId, area.id);
   if (!actorArea || areaDistance === null)
-    return rejectBattleCommand(state, "空区域须与使用者连通（R19 / R-021）");
+    return rejectBattleCommand(state, "空区域须与使用者连通");
   const heights = { low: 0, normal: 1, high: 2 };
   const combat = {
     actor,
@@ -62,7 +62,7 @@ export function playHeroSkillEmptyArea(
   )
     return rejectBattleCommand(
       state,
-      probe.resolution.reason ?? "空区域技能效果未完整支持，整次拒绝（R-048）",
+      probe.resolution.reason ?? "空区域技能效果未完整支持，整次拒绝",
     );
   const statusProbe = applyBattleSkillStatuses(battle, battle.entities, actor.id, [
     probe.resolution,
@@ -103,7 +103,7 @@ export function playHeroSkillEmptyArea(
   if (statuses.status === "refused") return rejectBattleCommand(state, statuses.reason);
   const event: HeroSkillEmptyAreaResolvedEvent = {
     type: "heroSkillEmptyAreaResolved",
-    message: "英雄技能已对空区域使用，计为成功（R-025）",
+    message: "英雄技能已对空区域使用，计为成功",
     actorId: actor.id,
     skillId: skill.id,
     areaId: area.id,

@@ -228,7 +228,7 @@ export function summonImperfectReflection(
   if (!stance)
     return rejectBattleCommand(
       state,
-      "Imperfect Reproduction：无可用怪物姿态占位（final-monster-* 占位；R-048）",
+      "Imperfect Reproduction：无可用怪物姿态占位（使用最终战临时部署区域）",
     );
 
   const entity: BattleEntity = {
@@ -268,7 +268,7 @@ export function summonImperfectReflection(
       {
         type: "dungeonUpdated",
         message: legacyStressTarget
-          ? `Ancestor 1 · Imperfect Reproduction：${legacyStressTarget} 压力 +${IMPERFECT_REPRODUCTION_STRESS_AMOUNT}（Most Stressed）；召唤 ${cardId} → ${stance}（#448 Guard；boss_ability:p034；当前牌堆洗入1张先攻，R31）`
+          ? `Ancestor 1 · Imperfect Reproduction：${legacyStressTarget} 压力 +${IMPERFECT_REPRODUCTION_STRESS_AMOUNT}（Most Stressed）；召唤 ${cardId} → ${stance}（Guard；当前牌堆洗入1张先攻）`
           : `Ancestor 1 · Imperfect Reproduction：${summonMessage}`,
       },
     ],

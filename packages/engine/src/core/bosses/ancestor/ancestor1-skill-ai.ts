@@ -50,7 +50,7 @@ function applyReplicationBySlot(state: GameState, actorId: string, skillSlot: nu
   if (skillSlot === 2) return applyAncestor1ImperfectReproduction(state, actorId);
   return rejectBattleCommand(
     state,
-    `Ancestor 1 姿态选招 slot ${skillSlot} 不在 Replication 两招（1–2；boss_ability:p034 / R-048）`,
+    `Ancestor 1 姿态选招 slot ${skillSlot} 不在 Replication 两招（1–2）`,
   );
 }
 

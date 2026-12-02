@@ -82,7 +82,8 @@ it("III 级队伍固定指令结算到合法终点，胜负由战斗决定（R-1
   });
   expect(
     run.events.some(
-      (event) => event.type === "dungeonUpdated" && event.message.includes("战役胜利（R9、R41）"),
+      (event) =>
+        event.type === "dungeonUpdated" && event.message.includes("最终战全部形态完成：战役胜利"),
     ),
   ).toBe(true);
   // 终局后不再接受命令。

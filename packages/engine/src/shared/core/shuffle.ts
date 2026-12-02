@@ -85,7 +85,7 @@ export function resolveShuffle(
     !relativeAreaId ||
     !areas.some((area) => area.id === relativeAreaId)
   )
-    return refuse("须提供唯一且有效的参照角色或区域（R21）");
+    return refuse("须提供唯一且有效的参照角色或区域");
   // 自身效果先于伤害（R20）；参照目标随后死亡仍有本次技能的区域坐标。
   if (!actor || actor.dead) return refuse("被位移者不存在 / 已死亡");
   const amount = intent.move.distance;
@@ -111,7 +111,7 @@ export function resolveShuffle(
           !areas.some((other) => other.id === id && other.adjacent.includes(area.id)),
       )
     )
-      return refuse("区域容量未核实或邻接无效（R-021、R-048）");
+      return refuse("区域容量未核实或邻接无效");
   }
   const living = entities.filter((entity) => !entity.dead);
   if (
@@ -121,7 +121,7 @@ export function resolveShuffle(
         (width(entity) !== 1 && width(entity) !== 2),
     )
   )
-    return refuse("角色区域或占格数未核实（R24、R-048）");
+    return refuse("角色区域或占格数未核实");
 
   // W-04：真菌是技能目标，不占用英雄／怪物的姿态轨道。
   const peers = living.filter((entity) => entity.side === actor.side && !entity.necroticFungus);

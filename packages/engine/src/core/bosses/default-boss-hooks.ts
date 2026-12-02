@@ -29,8 +29,7 @@ export const R121_BOSS_SLOT_LAYOUTS = {
 
 export const FACE_EMBARK_WIRING_HOLD = "出征 Boss 与战斗卡已确定";
 
-export const BOSS_SLOT_WIRING_HOLD =
-  "目标 + 2 随机非目标洗入三格与 room token 写入 dungeon 未接（R-121 §6、R-046）";
+export const BOSS_SLOT_WIRING_HOLD = "目标 + 2 随机非目标洗入三格与 room token 写入 dungeon 未接";
 
 function sameStringSet(a: readonly string[], b: readonly string[]): boolean {
   if (a.length !== b.length) return false;
@@ -65,7 +64,7 @@ function faceTheThreatUnresolvedHold(
   const isP019 = questId === FACE_THE_THREAT_QUEST_ID;
   const hold =
     isP019 && (campaignLevel === 2 || campaignLevel === 3)
-      ? "II/III 需已注册且同级的实际迫近威胁（R-124）；缺失或未实现仍 hold"
+      ? "II/III 需已注册且同级的实际迫近威胁；缺失或未实现仍 hold"
       : isP019
         ? "faceTheThreatBossScriptByCampaignLevel / activeBossThreatScriptId"
         : "bossQuestScriptId 待脚本";
@@ -84,7 +83,7 @@ export function defaultFaceTheThreatEmbarkHook(
     return {
       status: "stub",
       message: `Face the Threat：quest=${ctx.questId} 非 Boss 任务卡`,
-      hold: "R-120",
+      hold: "需要 Face the Threat 任务卡",
     };
   }
 
@@ -130,8 +129,8 @@ export function defaultBossSlotPlacementHook(
   if (!canonical) {
     return {
       status: "stub",
-      message: `Boss 位：layout=${ctx.layoutId} 非 R-121 已批准边缘图（quest_map:p011/p012）`,
-      hold: "R-121 / 边缘房选图 hold",
+      message: `Boss 位：layout=${ctx.layoutId} 不是已绑定三处 Boss 位的边缘图（quest_map:p011/p012）`,
+      hold: "需要已绑定 Boss 位的边缘图",
     };
   }
 
@@ -139,15 +138,15 @@ export function defaultBossSlotPlacementHook(
     return {
       status: "stub",
       message: `Boss 位：layout=${ctx.layoutId} 需 3 格，收到 ${ctx.bossSlotNodeIds.length}`,
-      hold: "R-121",
+      hold: "需要地图上正确的三个 Boss 位",
     };
   }
 
   if (!sameStringSet(ctx.bossSlotNodeIds, canonical)) {
     return {
       status: "stub",
-      message: `Boss 位：layout=${ctx.layoutId} 节点 ${ctx.bossSlotNodeIds.join(",")} 与 R-121 ${canonical.join(",")} 不一致`,
-      hold: "R-121",
+      message: `Boss 位：layout=${ctx.layoutId} 节点 ${ctx.bossSlotNodeIds.join(",")} 与地图规定的 ${canonical.join(",")} 不一致`,
+      hold: "需要地图上正确的三个 Boss 位",
     };
   }
 

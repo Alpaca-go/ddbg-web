@@ -105,7 +105,7 @@ export function availableTrinket(
   if (problem) throw new InvalidTrinket(problem);
   const card = pool.cards.find((card) => card.id === id);
   if (!hasReviewedCoreTrinketIdentity(card, id))
-    throw new InvalidTrinket("饰品卡面变化（R-048）：" + CORE_TRINKET_BINDINGS[id].name);
+    throw new InvalidTrinket("饰品卡面变化：" + CORE_TRINKET_BINDINGS[id].name);
   return true;
 }
 export function spendTrinket(scope: Scope, heroId: string, id: CoreTrinketId): void {
@@ -119,7 +119,7 @@ export function spendTrinket(scope: Scope, heroId: string, id: CoreTrinketId): v
     actorId: heroId,
     cardId: id,
     face,
-    message: CORE_TRINKET_BINDINGS[id].name + "：结算并翻面（R26）",
+    message: CORE_TRINKET_BINDINGS[id].name + "：结算并翻面",
   });
 }
 export function statusCharmReaction(
@@ -152,7 +152,7 @@ export function statusCharmReaction(
       b,
       actorId,
       "condition:" + scope + ":" + targetId,
-      "选择本次施加状态适用的饰品（R26、R21）",
+      "选择本次施加状态适用的饰品",
       options,
     );
     if (chosen === "continue") return next;

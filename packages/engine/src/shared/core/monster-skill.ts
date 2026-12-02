@@ -260,7 +260,7 @@ export function readMonsterAttackView(
   if (skill.shriekerNestFlight)
     return {
       status: "refused",
-      reason: "Call the Murder：Nest 在场的飞行与治疗细则待裁定（R-261／Q-186）",
+      reason: "Call the Murder：Nest 在场的飞行与治疗细则待裁定",
     };
   if (skill.hagIntoPot) return readHagIIntoPotAttack(monster, skill);
   if (
@@ -396,7 +396,7 @@ export function readMonsterAttackView(
     if (indices.length !== 1 || excluded.has(indices[0]!))
       return {
         status: "refused",
-        reason: "怪物效果行不能唯一对应原始技能行，拒绝猜测版面（R-048）",
+        reason: "怪物效果行不能唯一对应原始技能行，拒绝猜测版面",
       };
     excluded.add(indices[0]!);
   }
@@ -465,9 +465,9 @@ function resolveMonsterSkillInternal(
     status: "refused",
     reason,
   });
-  if (monster.verification.unverified) return refused("未验证的怪物卡不结算（R-048）");
+  if (monster.verification.unverified) return refused("未验证的怪物卡不结算");
   if (!Number.isInteger(monster.life) || monster.life < 1) {
-    return refused("怪物 Life 必须是规范化卡上的正整数（R-048）");
+    return refused("怪物 Life 必须是规范化卡上的正整数");
   }
   if (!Number.isInteger(skillSlot) || skillSlot < 1 || skillSlot > 3) {
     return refused("怪物技能编号必须是 1 到 3 的整数");
@@ -564,7 +564,7 @@ function resolveMonsterSkillInternal(
       skillPlan?.effects.every((e) => e.type === "stress")
     )
   ) {
-    return refused("当前怪物攻击需要已命名的 damage，支援与纯状态技能尚未接入（R-048）");
+    return refused("当前怪物攻击需要已命名的 damage，支援与纯状态技能尚未接入");
   }
   const effects = resolveMonsterAttackEffects(
     view,

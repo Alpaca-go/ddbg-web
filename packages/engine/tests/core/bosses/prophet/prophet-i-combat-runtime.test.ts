@@ -443,7 +443,7 @@ describe("C-013 · Prophet Room d10 绑定与正式几何停点", () => {
     const start = applyCommand(initial, { type: "startBattle" });
     expect(start.events[0]).toMatchObject({
       type: "commandRefused",
-      message: expect.stringContaining("R-048"),
+      message: expect.stringContaining("Prophet Room"),
     });
     expect(start.state).toBe(initial);
     const acting = firstTurn(initial);

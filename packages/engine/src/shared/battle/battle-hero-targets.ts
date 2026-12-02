@@ -65,7 +65,7 @@ export function playHeroSkillTargets(
   const ids = new Set(command.targetIds);
   const targets = command.targetIds.map((id) => battle.entities.find((e) => e.id === id));
   if (!targets.length || ids.size !== targets.length || targets.some((e) => !e || e.dead))
-    return rejectBattleCommand(state, "须选择非空、不重复且存活的目标（R19）");
+    return rejectBattleCommand(state, "须选择非空、不重复且存活的目标");
   for (const target of targets) {
     const untargetable = absoluteNothingnessTargetRefusal(target);
     if (untargetable) return rejectBattleCommand(state, untargetable);
@@ -75,7 +75,7 @@ export function playHeroSkillTargets(
   const actorArea = battle.areas.find((a) => a.id === actor.areaId)!;
   const areaDistance = distance(battle.areas, actor.areaId, living[0]!.areaId);
   if (!targetArea || areaDistance === null || living.some((e) => e.areaId !== targetArea.id))
-    return rejectBattleCommand(state, "目标须在同一个可达区域（R19）");
+    return rejectBattleCommand(state, "目标须在同一个可达区域");
   const heights = { low: 0, normal: 1, high: 2 };
   const guardedEnemyOmitted = skillIgnoresGuard(skill!)
     ? false
@@ -135,7 +135,7 @@ export function playHeroSkillTargets(
   if (invalid)
     return rejectBattleCommand(
       state,
-      invalid.resolution.reason ?? "多目标未完整支持的效果，整次拒绝（R-048）",
+      invalid.resolution.reason ?? "多目标未完整支持的效果，整次拒绝",
     );
   if (
     probes.some((p) => p.resolution.effect === "heal") &&
@@ -183,10 +183,7 @@ export function playHeroSkillTargets(
   let effects = resolve(roll ?? 1);
   const failed = unsupported(effects);
   if (failed)
-    return rejectBattleCommand(
-      state,
-      failed.resolution.reason ?? "多目标效果未完整支持，整次拒绝（R-048）",
-    );
+    return rejectBattleCommand(state, failed.resolution.reason ?? "多目标效果未完整支持，整次拒绝");
   if (trinketAttack?.preview)
     return {
       state,

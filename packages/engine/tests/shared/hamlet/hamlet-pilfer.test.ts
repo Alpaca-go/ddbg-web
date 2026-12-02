@@ -121,10 +121,7 @@ it("R-096/R-098：I/II/III 抽取一枚入 claimed，消耗行动；不翻面结
     expect(next.dungeon!.hamlet!.actedHeroes).toHaveLength(acted + 1);
     expect(
       result.events.some(
-        (e) =>
-          e.type === "dungeonUpdated" &&
-          e.message.includes("未翻面结算") &&
-          e.message.includes("R-098"),
+        (e) => e.type === "dungeonUpdated" && e.message.includes("入已抽取堆；未翻面结算"),
       ),
     ).toBe(true);
   }
@@ -160,10 +157,7 @@ it("空堆与身份拒绝（R-098 / R-048）；UI 选项仅对获核 GR 出现",
   const emptyRefuse = refused(emptyPool);
   expect(
     emptyRefuse.events.some(
-      (e) =>
-        e.type === "commandRefused" &&
-        e.message.includes("可用堆已空") &&
-        e.message.includes("R-098"),
+      (e) => e.type === "commandRefused" && e.message.includes("Pilfer：战利品可用堆已空"),
     ),
   ).toBe(true);
   const wrong = fixture();

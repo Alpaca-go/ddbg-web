@@ -42,7 +42,7 @@ describe("Patrol the Woods 沙盒出征（步骤 5 第一刀）", () => {
         "full",
         ["core"],
       ),
-    ).toThrow(/R-272/);
+    ).toThrow(/Weald 任务未列入当前正式出征生产路径/);
   });
 
   it("选了包可读沙盒任务，村庄 I 级池仍不含 Weald", () => {

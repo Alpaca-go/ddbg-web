@@ -136,7 +136,7 @@ function applyStressToHeroes(
       },
       events: [
         ...events,
-        { type: "dungeonUpdated", message: "Boss 威胁压力导致死亡，等待英雄替换（R9）" },
+        { type: "dungeonUpdated", message: "Boss 威胁压力导致死亡，等待英雄替换" },
       ],
     };
   }
@@ -377,7 +377,7 @@ export function transferCreepingSicknessBuildingWoundsToHero(
   const woundsOnBuilding = d.hamlet?.buildingWounds?.[building] ?? 0;
   if (woundsOnBuilding <= 0) return { status: "ok", dungeon: d, hero };
   if (!hero.attributesVerified || hero.life === undefined || hero.wounds === undefined || hero.dead)
-    return { status: "refused", reason: "Creeping Sickness 转移伤口缺已核实 Life / 伤口（R-048）" };
+    return { status: "refused", reason: "Creeping Sickness 转移伤口缺已核实 Life / 伤口" };
 
   const health = resolveHeroHealth(
     { life: hero.life, wounds: hero.wounds, dead: false },
@@ -579,7 +579,7 @@ export function withLargeMonsterSpawnGuard<E extends SpawnGuardEntity>(
   const resistances = monsterStatusResistances(card);
   const immunities = monsterStatusImmunities(card);
   if (!resistances || !immunities) {
-    return { status: "refused", reason: "Large 生成 Guard 缺已确认抗性 / 免疫，不能猜（R-048）" };
+    return { status: "refused", reason: "Large 生成 Guard 缺已确认抗性 / 免疫，不能猜" };
   }
   const added = addStatusStack(
     entity.statusStacks ?? [],

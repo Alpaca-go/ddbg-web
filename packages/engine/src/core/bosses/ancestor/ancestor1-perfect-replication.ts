@@ -142,7 +142,7 @@ export function applyAncestor1PerfectReplication(
   if (!stance)
     return rejectBattleCommand(
       state,
-      "Perfect Replication：无可用怪物姿态占位（final-monster-* 占位；R-048）",
+      "Perfect Replication：无可用怪物姿态占位（使用最终战临时部署区域）",
     );
 
   const entity: BattleEntity = {
@@ -183,11 +183,7 @@ export function applyAncestor1PerfectReplication(
     ...attackEvents,
     {
       type: "dungeonUpdated",
-      message:
-        description +
-        (attackEvents.length
-          ? "（Guard）"
-          : "（Guard；boss_ability:p034；当前牌堆洗入1张先攻，R31）"),
+      message: description + (attackEvents.length ? "（Guard）" : "（Guard；当前牌堆洗入1张先攻）"),
     },
   ];
   const ended = attackEvents.length ? endAfterCasualties({ state: guarded, events }) : null;

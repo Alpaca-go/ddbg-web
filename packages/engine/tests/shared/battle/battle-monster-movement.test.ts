@@ -621,7 +621,7 @@ describe("普通怪单目标 Speed 定位（R18、R24–25；R-021/023/024/048/0
     );
     expect(applyCommand(targetOnly, move).events[0]).toMatchObject({
       type: "commandRefused",
-      message: expect.stringContaining("R-060"),
+      message: expect.stringContaining("挤出角色没有合法相邻去处"),
     });
     expect(applyCommand(targetOnly, move).state).toBe(targetOnly);
   });
@@ -640,7 +640,7 @@ describe("普通怪单目标 Speed 定位（R18、R24–25；R-021/023/024/048/0
     const result = applyCommand(initial, move);
     expect(result.events[0]).toMatchObject({
       type: "commandRefused",
-      message: expect.stringContaining("R-060"),
+      message: expect.stringContaining("挤出角色没有合法相邻去处"),
     });
     expect(result.state).toBe(initial);
     const unknown = {
@@ -656,7 +656,7 @@ describe("普通怪单目标 Speed 定位（R18、R24–25；R-021/023/024/048/0
     };
     expect(applyCommand(unknown, move).events[0]).toMatchObject({
       type: "commandRefused",
-      message: expect.stringContaining("R-048"),
+      message: expect.stringContaining("挤出相邻区域缺少已核实容量"),
     });
     expect(applyCommand(unknown, move).state).toBe(unknown);
   });

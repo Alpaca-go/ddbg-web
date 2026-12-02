@@ -29,11 +29,11 @@ it("R-272：正式生产路径闸门与旧核心-only 行为", () => {
   ).toBe(true);
   expect(formalWealdProductionEmbarkAllowed("weald", "quest:weald:p006", [...packs])).toBe(false);
   expect(sandboxExpeditionEmbarkBlockReason("weald", "quest:weald:p099", [...packs])).toMatch(
-    /R-272/,
+    /Weald 任务未列入当前正式出征生产路径/,
   );
   expect(sandboxExpeditionEmbarkBlockReason("ruins", "quest:p001", ["core"])).toBeNull();
   expect(sandboxExpeditionEmbarkBlockReason("weald", "quest:weald:p001", ["core"])).toMatch(
-    /R-272/,
+    /Weald 任务未列入当前正式出征生产路径/,
   );
 });
 

@@ -110,7 +110,7 @@ describe("Face the Threat 通用钩子", () => {
       bossSlotNodeIds: ["A", "B", "G"],
     });
     expect(badLayout.status).toBe("stub");
-    if (badLayout.status === "stub") expect(badLayout.hold).toMatch(/R-121/);
+    if (badLayout.status === "stub") expect(badLayout.hold).toMatch(/需要已绑定 Boss 位的边缘图/);
 
     expect(canonicalBossSlotNodeIdsForLayout("quest_map:p011")).toEqual(["A", "B", "G"]);
   });

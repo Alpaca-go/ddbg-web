@@ -46,7 +46,7 @@ export function proceedAfterProvisionFaceChoices(
   return finishStartingProvisionsToExploration(
     state,
     priorEvents,
-    "开局补给已入公共池，可以开始探索（R12/R-041）",
+    "开局补给已入公共池，可以开始探索",
   );
 }
 
@@ -112,7 +112,7 @@ function continueWarmUpProvisionTorchChoice(
     return finishStartingProvisionsToExploration(
       { ...state, dungeon: rest },
       priorEvents,
-      "Warm Up the Halls：开局改Torch结束，可以开始探索（QUEST p11、R-045）",
+      "Warm Up the Halls：开局改Torch结束，可以开始探索",
     );
   }
   const pending = {

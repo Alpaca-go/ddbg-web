@@ -25,7 +25,7 @@ export function autoMonsterTurn(
   const battle = state.battle;
   const turn = battle?.encounter?.turn;
   if (!battle || turn?.type !== "monster" || turn.actorId !== command.actorId)
-    return rejectBattleCommand(state, "自动回合只能由当前怪物回合的使用者发起（R-015）");
+    return rejectBattleCommand(state, "自动回合只能由当前怪物回合的使用者发起");
   const events: GameEvent[] = [];
   let current = state;
 
@@ -73,7 +73,7 @@ export function autoMonsterTurn(
   }
 
   const action2 = current.battle!.monsterAction;
-  if (!action2) return rejectBattleCommand(current, "自动回合缺少已保存的选招 / 目标（R-015）");
+  if (!action2) return rejectBattleCommand(current, "自动回合缺少已保存的选招 / 目标");
   const played = playMonsterSkill(current, {
     type: "playMonsterSkill",
     actorId: command.actorId,

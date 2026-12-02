@@ -42,7 +42,7 @@ it("Forward Camps 分布：empty×3、Objective×0、randomizeNonObjective×5，
 it("Q-112b：未展开模板仍拒出征；建局展开后可出征", () => {
   const template = roomDistributionSchema.parse(forwardCamps);
   const reason = roomDistributionEmbarkBlockReason(template);
-  expect(reason).toMatch(/Q-112b/);
+  expect(reason).toMatch(/尚未建局展开/);
   expect(reason).toContain("quest:p012");
 
   const { distribution } = expandRoomDistributionForEmbark(template, 42, 0);

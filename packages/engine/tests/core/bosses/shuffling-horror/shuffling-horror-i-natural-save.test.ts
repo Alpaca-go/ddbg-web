@@ -46,8 +46,8 @@ it("Shuffling Horror I固定自然路线：战斗停止点或胜利回村严格�
     },
   });
   expect(boundRoom).toBeDefined();
-  const deployed = checkpoints[0]!;
-  for (const point of [boundRoom!, deployed]) {
+  const deployedCheckpoint = checkpoints[0]!;
+  for (const point of [boundRoom!, deployedCheckpoint]) {
     const saved = createQuestSave(
       start,
       run.commands.slice(0, point.count),
@@ -60,7 +60,7 @@ it("Shuffling Horror I固定自然路线：战斗停止点或胜利回村严格�
       "Undulations + Echoing Disassembly 召唤（含先攻洗入，R-034）+ Lacerate Acc 已接；生产部署 deployShufflingHorrorI（R-163/R-182）；autoMonsterTurn 已接（Undulations 走专用运行时，召唤落真实 room tile 区域）；Echoing 仍走显式命令";
     const active = dungeon.roomCards.active;
     active.blockedReason =
-      point === deployed
+      point === deployedCheckpoint
         ? "Shuffling Horror 已按 R-182 部署：Boss 进攻/H，四英雄按 R-163 姿态区；等待显式 startBattle 洗先攻（combatReady: true）。"
         : active.blockedReason.replace(
             "下一步 deployShufflingHorrorI。保留专属房间牌。",

@@ -569,7 +569,8 @@ export function upgradeLegacyCatalogRules(
         });
       },
       battle: upgradeBattle,
-      trinketChoice: (old, current) => upgradeFields(old, current, { original: upgradeGame }),
+      trinketChoice: (old, current) =>
+        upgradeFields(old, current, { original: upgradeGame, choice: upgradeChoice }),
     });
   return upgradeLegacyIconMetadata(upgradeGame(snapshot, replay));
 }

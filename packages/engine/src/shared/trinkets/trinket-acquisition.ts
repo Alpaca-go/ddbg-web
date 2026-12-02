@@ -45,7 +45,7 @@ export function createTrinketPool(
     cards.some((c) => !normalizedTrinketCardSchema.safeParse(c).success) ||
     [1, 2, 3].some((l) => idsFor(l).some((id) => !cards.some((c) => c.id === id)))
   )
-    throw new Error("需要完整核心盒 38 张饰品，不能只留已核实子集（R-048）");
+    throw new Error("需要完整核心盒 38 张饰品，不能只留已核实子集");
   const pool: TrinketPool = {
     level,
     cards: cards.filter((c) => c.level === level),
@@ -118,7 +118,7 @@ export function trinketPoolProblem(pool: TrinketPool, heroes: readonly Hero[]): 
     new Set(foreignCards.map((c) => c.id)).size !== foreignIds.length ||
     foreignIds.some((id) => !foreignCards.some((c) => c.id === id && trinketCardOk(c)))
   )
-    return "饰品需要完整等级牌堆及获批身份，不能修改概率（R-048）";
+    return "饰品需要完整等级牌堆及获批身份，不能修改概率";
   const holders = [...heroes, ...(pool.reservedHeroes ?? [])];
   if (
     holders.some(
@@ -137,7 +137,7 @@ export function trinketPoolProblem(pool: TrinketPool, heroes: readonly Hero[]): 
       (!heroes.some((h) => h.id === pool.incoming!.actorId && !h.dead) ||
         ![...canonical, ...archivedIds].includes(pool.incoming.cardId)))
   )
-    return "饰品持有者、英雄等级、装备复核或容量无效（R26、R-048）";
+    return "饰品持有者、英雄等级、装备复核或容量无效";
   const dungeonHeld = pool.held.map((h) => h.cardId).filter((id) => canonical.includes(id));
   const parts = [
     ...(pool.deck ??
@@ -191,9 +191,9 @@ export function switchTrinketDungeonLevel(
   level: 1 | 2 | 3,
 ): TrinketPool | { readonly reason: string } {
   if (pool.level === level) return pool;
-  if (level !== pool.level + 1) return { reason: "饰品牌堆仅按相邻等级向上切换（R35）" };
+  if (level !== pool.level + 1) return { reason: "饰品牌堆仅按相邻等级向上切换" };
   if (pool.incoming || pool.display?.length)
-    return { reason: "须先清空游商陈列与待选饰品，才能切换地牢饰品等级（R35）" };
+    return { reason: "须先清空游商陈列与待选饰品，才能切换地牢饰品等级" };
   const next = createTrinketPool(catalog, level);
   const reserved = pool.inactive?.find((p) => p.level === level);
   const foreign = pool.held.filter((h) => !idsFor(level).includes(h.cardId));
@@ -201,7 +201,7 @@ export function switchTrinketDungeonLevel(
     (h) => pool.cards.find((c) => c.id === h.cardId) ?? catalog.find((c) => c.id === h.cardId),
   );
   if (foreignCards.some((c) => !c || !trinketCardOk(c) || c.verification.unverified))
-    return { reason: "已装备的上一级饰品缺失或未核实，不能切换地牢饰品等级（R-048）" };
+    return { reason: "已装备的上一级饰品缺失或未核实，不能切换地牢饰品等级" };
   return {
     ...next,
     ...(pool.reservedHeroes ? { reservedHeroes: pool.reservedHeroes } : {}),
@@ -259,7 +259,7 @@ export function drawTrinket(
       nextCursor++;
     }
   const cardId = deck.shift();
-  if (!cardId) return { status: "refused" as const, reason: "饰品牌堆耗尽，未擅自洗回弃牌（R32）" };
+  if (!cardId) return { status: "refused" as const, reason: "饰品牌堆耗尽，未擅自洗回弃牌" };
   return {
     status: "resolved" as const,
     pool: { ...pool, deck, incoming: { cardId, actorId } },
@@ -308,8 +308,7 @@ export function drawTrinketAtLevel(
       reason: problem ?? "饰品抽取需要有效英雄、RNG 且没有待选入牌",
     };
   const partition = trinketDeck(prepared, level);
-  if (!partition)
-    return { status: "refused" as const, reason: `缺少 ${level} 级完整饰品牌堆（R-048）` };
+  if (!partition) return { status: "refused" as const, reason: `缺少 ${level} 级完整饰品牌堆` };
   const deck = [...partition.deck];
   const rng = createRng(seed);
   for (let i = 0; i < cursor; i++) rng.next();
@@ -321,7 +320,7 @@ export function drawTrinketAtLevel(
       nextCursor++;
     }
   const cardId = deck.shift();
-  if (!cardId) return { status: "refused" as const, reason: "饰品牌堆耗尽，未擅自洗回弃牌（R32）" };
+  if (!cardId) return { status: "refused" as const, reason: "饰品牌堆耗尽，未擅自洗回弃牌" };
   const nextPool = setTrinketDeck({ ...prepared, incoming: { cardId, actorId } }, level, deck);
   return { status: "resolved" as const, pool: nextPool, cursor: nextCursor };
 }
@@ -408,7 +407,7 @@ function discardTrinket(pool: TrinketPool, cardId: string): TrinketPool {
 export function discardHeldTrinket(pool: TrinketPool, cardId: string) {
   const card = pool.cards.find((c) => c.id === cardId);
   if (!card || !pool.held.some((h) => h.cardId === cardId) || !trinketDeck(pool, card.level))
-    return { status: "refused" as const, reason: "持有饰品缺少原等级牌堆，未弃置（R26/R31）" };
+    return { status: "refused" as const, reason: "持有饰品缺少原等级牌堆，未弃置" };
   return {
     status: "resolved" as const,
     pool: {

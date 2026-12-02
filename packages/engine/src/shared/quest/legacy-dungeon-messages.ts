@@ -3,6 +3,25 @@ type HistoricalText = readonly [current: string, previous: string];
 
 // “＊” 保存回放已计算的动态字段。每一项以完整文案定位旧值。
 const choiceText: Readonly<Record<string, readonly HistoricalText[]>> = {
+  "monster-displace:": [
+    [
+      "选择一名非攻击目标角色及其有空间的相邻区域",
+      "选择一名非攻击目标角色及其有空间的相邻区域（R-060）",
+    ],
+    ["选择一只 Small 及其有空间的相邻区域", "选择一只 Small 及其有空间的相邻区域（R24）"],
+  ],
+  "shuffle-reduction:": [
+    [
+      "＊ · Balanced：是否将本次区域与姿态位移各减少 1？",
+      "＊ · Balanced：是否将本次区域与姿态位移各减少 1？（R27）",
+    ],
+  ],
+  "small-displace:": [
+    [
+      "结束回合：选择一只 Small 移到有空间的相邻区域",
+      "结束回合：选择一只 Small 移到有空间的相邻区域（R24）",
+    ],
+  ],
   "hamlet-next-quest:": [
     [
       "第 4 幕：最暗地牢任务随机抽 1 张（不是 2 选 1）——＊；本任务取消最终战的 ＊ 形态",
@@ -148,6 +167,39 @@ const deploymentText: readonly HistoricalText[] = [
 ];
 
 const curioText: readonly HistoricalText[] = [
+  [
+    "疾病 / 怪癖需要完整官方目录，身份、页码或数值无效",
+    "疾病 / 怪癖需要完整官方目录，身份、页码或数值无效（R26–28、R-048）",
+  ],
+  ["英雄怪癖未知或超过三张", "英雄怪癖未知或超过三张（R26）"],
+  ["疾病堆耗尽，未擅自洗回弃牌", "疾病堆耗尽，未擅自洗回弃牌（R32）"],
+  ["负面怪癖堆耗尽，未洗回弃牌", "负面怪癖堆耗尽，未洗回弃牌（R32）"],
+  ["必须选择该英雄已有的正面怪癖", "必须选择该英雄已有的正面怪癖（R26）"],
+  ["正面怪癖堆耗尽，未洗回弃牌", "正面怪癖堆耗尽，未洗回弃牌（R32）"],
+  [
+    "需要完整核心盒 38 张饰品，不能只留已核实子集",
+    "需要完整核心盒 38 张饰品，不能只留已核实子集（R-048）",
+  ],
+  [
+    "饰品需要完整等级牌堆及获批身份，不能修改概率",
+    "饰品需要完整等级牌堆及获批身份，不能修改概率（R-048）",
+  ],
+  [
+    "饰品持有者、英雄等级、装备复核或容量无效",
+    "饰品持有者、英雄等级、装备复核或容量无效（R26、R-048）",
+  ],
+  ["饰品牌堆仅按相邻等级向上切换", "饰品牌堆仅按相邻等级向上切换（R35）"],
+  [
+    "须先清空游商陈列与待选饰品，才能切换地牢饰品等级",
+    "须先清空游商陈列与待选饰品，才能切换地牢饰品等级（R35）",
+  ],
+  [
+    "已装备的上一级饰品缺失或未核实，不能切换地牢饰品等级",
+    "已装备的上一级饰品缺失或未核实，不能切换地牢饰品等级（R-048）",
+  ],
+  ["饰品牌堆耗尽，未擅自洗回弃牌", "饰品牌堆耗尽，未擅自洗回弃牌（R32）"],
+  ["饰品牌堆耗尽，未擅自洗回弃牌", "饰品牌堆耗尽，未擅自洗回弃牌（R32）"],
+  ["持有饰品缺少原等级牌堆，未弃置", "持有饰品缺少原等级牌堆，未弃置（R26/R31）"],
   ["Curio完整资料或牌池守恒无效，保持已抽卡", "Curio完整资料或牌池守恒无效（R-048），保持已抽卡"],
   ["金币 / 压力 / 行序数据无效", "金币 / 压力 / 行序数据无效（R-048）"],
   [
@@ -170,6 +222,127 @@ const curioText: readonly HistoricalText[] = [
 ];
 
 const battleEventText: readonly HistoricalText[] = [
+  ["Unholy Aura：英雄结束回合承受 ＊ 个伤口", "Unholy Aura：英雄结束回合承受 ＊ 个伤口（R-227）"],
+  ["Collect All：姿态对应区域未核实", "Collect All：姿态对应区域未核实（R-048）"],
+  [
+    "Collect All：挤占没有最近可用区域；不能改放召唤物",
+    "Collect All：挤占没有最近可用区域（R-034）；不能改放召唤物",
+  ],
+  [
+    "Collector Room 三宝箱缺少已核实的区域绑定",
+    "Collector Room 三宝箱缺少已核实的区域绑定（R39、R-168、R-175）",
+  ],
+  ["Collector 宝箱布置与当前房间身份不符", "Collector 宝箱布置与当前房间身份不符（R-048）"],
+  [
+    "Collector 宝箱已布置或与房间标记冲突，不能覆盖 / 重抽",
+    "Collector 宝箱已布置或与房间标记冲突，不能覆盖 / 重抽（R-047、R-048）",
+  ],
+  [
+    "Heart of Darkness已击败，最终战全部形态完成：战役胜利",
+    "Heart of Darkness已击败，最终战全部形态完成：战役胜利（R9、R41）",
+  ],
+  [
+    "当前形态已击败，战斗暂停等待下一形态部署；不休息、不恢复、不重排姿态",
+    "当前形态已击败，战斗暂停等待下一形态部署；不休息、不恢复、不重排姿态（R36、R-035）",
+  ],
+  [
+    "Prophet Room 缺少完整八组 d10 区域绑定",
+    "Prophet Room 缺少完整八组 d10 区域绑定（R38、R-048；生产部署须R-173完整绑定）",
+  ],
+  [
+    "Prophet Room d10 印刷标记缺失、重复或未知",
+    "Prophet Room d10 印刷标记缺失、重复或未知（R-048）",
+  ],
+  ["Prophet Room d10 引用未绑定的战斗区域", "Prophet Room d10 引用未绑定的战斗区域（R-048）"],
+  ["Prophet d10 绑定与当前房间身份不符", "Prophet d10 绑定与当前房间身份不符（R-048）"],
+  ["Boss 威胁压力导致死亡，等待英雄替换", "Boss 威胁压力导致死亡，等待英雄替换（R9）"],
+  [
+    "最后村庄阶段：固定准备4天，不抽村庄事件；按日进行看守人与英雄行动",
+    "最后村庄阶段：固定准备4天，不抽村庄事件；按日进行看守人与英雄行动（R36）",
+  ],
+  [
+    "最终战出征：临时技能已装备，游商陈列已洗回；等待掷补给，不进入探索",
+    "最终战出征：临时技能已装备，游商陈列已洗回；等待掷补给，不进入探索（R33/R34/R36）",
+  ],
+  ["补给超额：丢弃 ＊", "补给超额：丢弃 ＊（R-266）"],
+  ["Unholy Aura：被动治疗已阻止", "Unholy Aura：被动治疗已阻止（R-067）"],
+  ["官方疾病 / 怪癖被动伤口与死门已结算", "官方疾病 / 怪癖被动伤口与死门已结算（R26–29）"],
+  ["同次状态施加的疾病追加伤口已合并结算", "同次状态施加的疾病追加伤口已合并结算（R-063、R29）"],
+  ["Bulimic 弃掉另一 Food，弃置不算消耗 Food", "Bulimic 弃掉另一 Food（R27），弃置不算消耗 Food"],
+  ["疾病 / 怪癖触发：＊", "疾病 / 怪癖触发：＊（R26–28）"],
+  ["已有美德 / 苦难，压力到 10，心脏病死亡", "已有美德 / 苦难，压力到 10，心脏病死亡（R28）"],
+  ["首次意志检定，抽取美德 / 苦难后压力归零", "首次意志检定，抽取美德 / 苦难后压力归零（R28）"],
+  ["Unholy Aura：意志治疗已阻止", "Unholy Aura：意志治疗已阻止（R-067）"],
+  [
+    "Ancestor’s Glory：英雄结束回合，移除腐蚀、流血、减益、眩晕和标记",
+    "Ancestor’s Glory：英雄结束回合，移除腐蚀、流血、减益、眩晕和标记（R-036）",
+  ],
+  [
+    "Shrieker II忽略补给：跳过补给骰与Wild，移除宝箱并消耗一个行动",
+    "Shrieker II忽略补给：跳过补给骰与Wild，移除宝箱并消耗一个行动（R-270）",
+  ],
+  ["Lost Supplies：第＊颗补给骰", "Lost Supplies：第＊颗补给骰（R-264）"],
+  [
+    "Shrieker II忽略Camper’s Helmet补给，跳过补给骰与Wild",
+    "Shrieker II忽略Camper’s Helmet补给，跳过补给骰与Wild（R-270）",
+  ],
+  ["＊：使用＊并翻面", "＊：使用＊并翻面（R26）"],
+  [
+    "Damage Stone：受到伤害时承受2伤口并翻回正面",
+    "Damage Stone：受到伤害时承受2伤口并翻回正面（R26）",
+  ],
+  ["英雄技能已对空区域使用，计为成功", "英雄技能已对空区域使用，计为成功（R-025）"],
+  ["Fortunate Armlet：压力 +＊，翻回正面", "Fortunate Armlet：压力 +＊，翻回正面（R26）"],
+  ["当前区域禁止治疗", "当前区域禁止治疗（R-067）"],
+  ["饰品治疗", "饰品治疗（R26、R29）"],
+  ["：结算并翻面", "：结算并翻面（R26）"],
+  ["Unholy Aura：技能附带治疗已阻止", "Unholy Aura：技能附带治疗已阻止（R-067）"],
+  ["Bad Gambler：掷出 10，技能效果前结算伤口", "Bad Gambler：掷出 10，技能效果前结算伤口（R26）"],
+  [
+    "光照被动结清后，同区存活英雄结算暴击减压",
+    "光照被动结清后，同区存活英雄结算暴击减压（R20、R-031）",
+  ],
+  ["怪物纯自身状态技能已生效；不掷攻击骰", "怪物纯自身状态技能已生效；不掷攻击骰（R19–20/R24）"],
+  [
+    "Closest / Furthest 没有有限距离英雄，原地跳过剩余回合",
+    "Closest / Furthest 没有有限距离英雄，原地跳过剩余回合（R-023 补充）",
+  ],
+  [
+    "几何出手位置完全不可达，原地跳过剩余回合",
+    "几何出手位置完全不可达，原地跳过剩余回合（R-023 补充）",
+  ],
+  [
+    "原攻击目标死亡且无合法重选目标，跳过剩余怪物回合",
+    "原攻击目标死亡且无合法重选目标，跳过剩余怪物回合（R26）",
+  ],
+  ["＊ → ＊：已结算友方治疗/增益，无攻击骰", "＊ → ＊：已结算友方治疗/增益，无攻击骰（R20/R24）"],
+  ["Balanced：＊", "Balanced：＊（R27）"],
+  [
+    "＊：免疫目标 Shuffle；技能的自身位移仍会结算",
+    "＊：免疫目标Shuffle（R21、R-065/067、R-081）；自身效果仍按R20",
+  ],
+  ["状态施加的疾病追加伤口已合并", "状态施加的疾病追加伤口已合并（R-063）"],
+  ["结束回合挤出 Small：＊ → ＊", "结束回合挤出 Small：＊ → ＊（R24）"],
+  ["Critical Stone：使用＊并翻面", "Critical Stone：使用＊并翻面（R26）"],
+  ["Eldritch Vault：使用房间承受压力 +＊", "Eldritch Vault：使用房间承受压力 +＊（Q-141）"],
+  ["＊：支付2行动和压力 +＊", "＊：支付2行动和压力 +＊（R-036）"],
+  [
+    "Loot the Chest：从完整饰品牌堆抽1张，本场已使用",
+    "Loot the Chest：从完整饰品牌堆抽1张，本场已使用（R-036）",
+  ],
+  [
+    "Loot the Chest：花2行动，从完整饰品牌堆抽1张；本场已使用",
+    "Loot the Chest：花2行动，从完整饰品牌堆抽1张；本场已使用（R-065）",
+  ],
+  [
+    "Eldritch Vault 饰品处置完成；装备正置，不自动使用能力或翻面",
+    "Eldritch Vault 饰品处置完成；装备正置，不自动使用能力或翻面（R26）",
+  ],
+  [
+    "饰品获得选择完成；新装备正置，不自动使用能力或翻面",
+    "饰品获得选择完成；新装备正置，不自动使用能力或翻面（R26）",
+  ],
+  ["Eldritch Vault：＊ 装备饰品，压力 +2", "Eldritch Vault：＊ 装备饰品，压力 +2（R-156）"],
   [
     "Healing Waters：英雄在本面获批泉水区结束回合治疗＊",
     "Healing Waters：英雄在本面获批泉水区结束回合治疗＊（R-065）",
@@ -221,6 +394,16 @@ function previousText(value: string, versions: readonly ReturnType<typeof compil
   return undefined;
 }
 
+const trinketChoiceText: readonly HistoricalText[] = [
+  ["选择本次施加状态适用的饰品", "选择本次施加状态适用的饰品（R26、R21）"],
+  ["先替换正面怪癖，再选择是否弃掉新疾病", "先按R27替换正面怪癖，再选择是否弃掉新疾病"],
+  [
+    "已获得疾病 ＊：Book of Constitution 可立即弃掉新疾病",
+    "已获得疾病 ＊：Book of Constitution 可立即弃掉新疾病（R-130）",
+  ],
+];
+const trinketChoices = trinketChoiceText.map(compile);
+
 const choices = Object.entries(choiceText).map(([prefix, versions]) => ({
   prefix,
   versions: versions.map(compile),
@@ -245,8 +428,24 @@ function upgradeText(
 }
 
 export function upgradeLegacyDungeonChoice(old: unknown, replayed: unknown, equal: Equal): unknown {
-  const id = record(replayed)?.id;
-  if (typeof id !== "string") return old;
+  const current = record(replayed);
+  if (!current || typeof current.id !== "string") return old;
+  const { id } = current;
+  if (id.startsWith("trinket|") && typeof current.prompt === "string") {
+    const prompt = previousText(current.prompt, trinketChoices);
+    if (prompt === undefined) return old;
+    const options =
+      id.endsWith(":disease") && Array.isArray(current.options)
+        ? current.options.map((item) => {
+            const option = record(item);
+            return option?.id === "trinket:p016" &&
+              option.label === "弃掉新疾病并翻面；保留此前替换与获得的负面怪癖"
+              ? { ...option, label: "弃掉新疾病并翻面；不撤销R27的替换和负面怪癖" }
+              : item;
+          })
+        : current.options;
+    return equal(old, { ...current, prompt, options }) ? replayed : old;
+  }
   const versions = choices.find(({ prefix }) => id.startsWith(prefix))?.versions;
   return versions
     ? upgradeText(old, replayed, "prompt", (value) => previousText(value, versions), equal)

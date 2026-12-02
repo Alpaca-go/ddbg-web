@@ -48,14 +48,14 @@ export function resolvePressure(
     return { type: "refused", reason: "压力 / 意志检定状态无效" };
   if (cardId !== null && (typeof cardId !== "string" || !cardId))
     return { type: "refused", reason: "意志卡 id 无效" };
-  if (tested && !cardId) return { type: "refused", reason: "已检定英雄缺少意志卡（R-048）" };
+  if (tested && !cardId) return { type: "refused", reason: "已检定英雄缺少意志卡" };
   if (stress < 10) return { type: "unchanged" };
   if (cardId) return { type: "heartAttack" };
   if (roll === undefined) return { type: "needsRoll" };
   if (!Number.isInteger(roll) || roll < 1 || roll > 10)
     return { type: "refused", reason: "意志骰面无效" };
   if (!Number.isInteger(virtueThreshold) || virtueThreshold < 0 || virtueThreshold > 2)
-    return { type: "refused", reason: "美德阈值无效（R27–28）" };
+    return { type: "refused", reason: "美德阈值无效" };
   return { type: "draw", role: roll <= virtueThreshold ? "virtue" : "affliction" };
 }
 
@@ -82,7 +82,7 @@ export function resolveBattlePressure(result: ApplyResult): ApplyResult {
       events.push({
         type: "heartAttack",
         entityId: original.id,
-        message: "已有美德 / 苦难，压力到 10，心脏病死亡（R28）",
+        message: "已有美德 / 苦难，压力到 10，心脏病死亡",
       });
       continue;
     }
@@ -96,10 +96,7 @@ export function resolveBattlePressure(result: ApplyResult): ApplyResult {
       ) ||
       catalog.some((card) => card.verification.unverified)
     )
-      return rejectBattleCommand(
-        result.state,
-        "意志检定需要完整获批的五美德 / 五苦难牌堆（R-048）",
-      );
+      return rejectBattleCommand(result.state, "意志检定需要完整获批的五美德 / 五苦难牌堆");
     const rng = createRng(result.state.seed);
     for (let index = 0; index < battle.rngCursor; index++) rng.next();
     const roll = rollD10(rng);
@@ -180,7 +177,7 @@ export function resolveBattlePressure(result: ApplyResult): ApplyResult {
       entityId: original.id,
       roll,
       cardId,
-      message: "首次意志检定，抽取美德 / 苦难后压力归零（R28）",
+      message: "首次意志检定，抽取美德 / 苦难后压力归零",
     });
   }
   return { ...result, state: { ...result.state, battle }, events };

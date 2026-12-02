@@ -446,7 +446,8 @@ export function loadQuestSave(
       ),
     );
   if (restoredKey !== snapshotKey && save.start.questId === "quest:p019") {
-    const previousDungeon = (save.snapshot as GameState | null)?.dungeon;
+    const previousGame = save.snapshot as GameState | null;
+    const previousDungeon = previousGame?.dungeon;
     const oldSetup =
       previousDungeon?.campaignLevel === undefined &&
       previousDungeon?.explorationSetup?.dungeonLevel === 3;
@@ -472,7 +473,7 @@ export function loadQuestSave(
         };
         const legacySnapshot = previousDungeon
           ? {
-              ...(save.snapshot as GameState),
+              ...previousGame,
               dungeon: upgradeLegacyCoreBossDungeon(
                 previousDungeon,
                 d,

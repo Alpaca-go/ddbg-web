@@ -51,12 +51,12 @@ export function playDarkestSupportSkill(
     (action &&
       (action.actorId !== actorId || action.targetId !== targetId || action.skillSlot !== slot))
   )
-    return rejectBattleCommand(state, "最暗友方技能需要当前怪物回合与存活友方目标（R-048）");
+    return rejectBattleCommand(state, "最暗友方技能需要当前怪物回合与存活友方目标");
   const origin = b.areas.find((a) => a.id === actor.areaId);
   const destination = b.areas.find((a) => a.id === target.areaId);
   const steps = distance(b.areas, actor.areaId, target.areaId);
   if (!origin || !destination || steps === null)
-    return rejectBattleCommand(state, "最暗友方目标区域不可达（R-048）");
+    return rejectBattleCommand(state, "最暗友方目标区域不可达");
   const heights = { low: 0, normal: 1, high: 2 };
   const result = resolveDarkestMonsterSupport(card, slot, {
     targetSide: "monster",
@@ -73,7 +73,7 @@ export function playDarkestSupportSkill(
     skillSlot: slot,
     heal: target.wounds - result.targetWounds,
     statuses: result.targetStatusEffects,
-    message: `${actorId} → ${targetId}：已结算友方治疗/增益，无攻击骰（R20/R24）`,
+    message: `${actorId} → ${targetId}：已结算友方治疗/增益，无攻击骰`,
   };
   const next = { ...state, battle: { ...b, monsterAction: null } };
   if (!result.actorShuffle?.distance) return completeMonsterSupport(next, event);
@@ -86,7 +86,7 @@ export function playDarkestSupportSkill(
     },
   });
   if (moved.events.some((e) => e.type === "commandRefused"))
-    return rejectBattleCommand(state, "最暗友方技能自身位移无法完整结算（R-048）");
+    return rejectBattleCommand(state, "最暗友方技能自身位移无法完整结算");
   return moved;
 }
 

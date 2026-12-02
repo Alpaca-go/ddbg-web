@@ -274,9 +274,11 @@ it("R-100：II级可抽空而弃牌满时洗回弃牌并抽满陈列；合计仍
   const refused = applyCommand(exhausted, visit);
   expect(refused.state).toBe(exhausted);
   expect(
-    refused.events.some((e) => e.type === "commandRefused" && e.message.includes("R-100")),
+    refused.events.some(
+      (e) =>
+        e.type === "commandRefused" && e.message.includes("饰品牌堆与弃牌合计仍不足陈列所需数量"),
+    ),
   ).toBe(true);
-  expect(refused.events.some((e) => e.message.includes("Q-80"))).toBe(false);
   expect(exhausted.dungeon!.hamlet!.visitedBuildings).toEqual([]);
 }, 30000);
 

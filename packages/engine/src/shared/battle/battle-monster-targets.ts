@@ -46,7 +46,7 @@ export function playMonsterSkillTargets(
     (e) => e.side === "hero" && !e.dead && e.areaId === primary.areaId,
   );
   if (candidates.some((e) => !e.stance || !stances.includes(e.stance)))
-    return rejectBattleCommand(state, "多目标排序缺少已核实姿态（R19、R-048）");
+    return rejectBattleCommand(state, "多目标排序缺少已核实姿态");
   const targets = [...candidates]
     .sort(
       (a, b) =>
@@ -109,7 +109,7 @@ export function playMonsterSkillTargets(
   if (probe)
     return rejectBattleCommand(
       state,
-      probe.status === "refused" ? probe.reason : "多目标未知效果尚未接入，整次拒绝（R-048）",
+      probe.status === "refused" ? probe.reason : "多目标未知效果尚未接入，整次拒绝",
     );
   const statusProbe = applyBattleSkillStatuses(
     battle,
@@ -180,7 +180,7 @@ export function playMonsterSkillTargets(
   if (failure)
     return rejectBattleCommand(
       state,
-      failure.status === "refused" ? failure.reason : "多目标效果不完整，整次拒绝（R-048）",
+      failure.status === "refused" ? failure.reason : "多目标效果不完整，整次拒绝",
     );
   let results = effects.filter((e) => e.status === "resolved");
   if (!resume) {
