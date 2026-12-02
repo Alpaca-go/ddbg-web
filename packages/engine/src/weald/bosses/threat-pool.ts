@@ -69,7 +69,7 @@ export function expansionBossDefeatsForActAdvance(
   return total;
 }
 
-/** 已选扩展地点：按战役等级混洗各 Boss 描述卡入池（各地点互不混洗任务规则见村庄抽选；此处为开局迫近威胁池）。 */
+/** 已选扩展地点：该战役等级 Boss 描述卡洗入同一迫近威胁池（村庄普通任务仍按地点分堆，互不混洗）。 */
 export function locationThreatPool(
   d: LocationThreatPoolState,
   level: CampaignLevel,
