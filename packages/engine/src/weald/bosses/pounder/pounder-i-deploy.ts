@@ -70,8 +70,8 @@ function preparePounderObjectiveRoom(state: GameState, level: 1 | 2 | 3): ApplyR
     return rejectBattleCommand(state, "需要 Weald I 级 Pounder 实际威胁、出征计划和未清目标房");
   const message =
     level === 1
-      ? "Pounder 专属房已绑定；下一步 deployPounderI，保留普通房间牌堆（W4／R-258）"
-      : "Pounder高等级房已绑定；下一步deployPounderHigher（R-268）";
+      ? "Pounder 专属房已绑定；等待部署 Pounder I，普通房间牌堆保持原样"
+      : "Pounder 高等级专属房已绑定，等待部署";
   return {
     state: {
       ...state,
@@ -165,8 +165,8 @@ function deployPounder(state: GameState, level: 1 | 2 | 3): ApplyResult {
     }).battle!;
     const message =
       level === 1
-        ? "Pounder I 已按 W4／R-258 部署；等待 startBattle 洗先攻"
-        : `Pounder ${level === 2 ? "II" : "III"}已部署；等待startBattle（R-268）`;
+        ? "Pounder I 已部署；等待开始战斗并洗先攻"
+        : `Pounder ${level === 2 ? "II" : "III"} 已部署，等待开始战斗`;
     return {
       state: {
         ...state,

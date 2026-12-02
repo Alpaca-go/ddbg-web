@@ -74,8 +74,7 @@ export function preparePounderITurn(state: GameState, actorId: string): ApplyRes
         type: "monsterActionPrepared",
         skillId: `${matchman!.id}:skill1`,
         targetPriority: "Pounder",
-        message:
-          "Fire in the Hole!：固定目标 Pounder，按 Speed 移动至同区后触发炮击（R-258、R-023）",
+        message: "Fire in the Hole!：固定目标 Pounder，按 Speed 移动至同区后触发炮击",
       },
     ],
   };

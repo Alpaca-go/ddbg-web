@@ -31,7 +31,7 @@ export function readHagIIntoPotAttack(card: MonsterCardView, skill: MonsterSkill
     card.life !== face.life ||
     card.verification.unverified
   )
-    return { status: "refused" as const, reason: "R-254：Into the Pot 技能身份与核准记录不符" };
+    return { status: "refused" as const, reason: "Into the Pot 技能身份与核准记录不符" };
   const projected = projectHagCombatFaces([face], {
     hag: card.id,
     empty: "",

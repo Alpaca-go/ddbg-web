@@ -251,7 +251,7 @@ export function playMonsterSkill(
           c.innateProtection === full.innateProtection,
       )
     )
-      return rejectBattleCommand(state, "R-254：Into the Pot 缺少核准 Full 运行卡面");
+      return rejectBattleCommand(state, "Into the Pot 缺少核准 Full 运行卡面");
   }
   const skillEntry = card.skills.find((entry) => entry.slot === command.skillSlot);
   if (monsterSkillTarget(skillEntry) === "Self") {

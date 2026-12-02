@@ -26,6 +26,7 @@ import {
 } from "../../../../data/src/core/monsters/core-ordinary-monster-headers";
 
 import {
+  legacyWealdBossRoomReasons,
   legacyWealdDistributionSources,
   legacyWealdRoomEffects,
 } from "../../weald/legacy-save-metadata";
@@ -299,6 +300,19 @@ function previousWealdMonsterMetadata(card: RecordView): RecordView | undefined 
   return hasWealdAttack ? { ...card, skills } : undefined;
 }
 
+function upgradeLegacyWealdBossRoomReason(
+  old: unknown,
+  current: unknown,
+  equal: (a: unknown, b: unknown) => boolean,
+): unknown {
+  const active = record(current);
+  if (!active || typeof active.cardId !== "string") return old;
+  const previous = legacyWealdBossRoomReasons
+    .get(active.cardId)
+    ?.find(([reason]) => reason === active.blockedReason)?.[1];
+  return previous && equal(old, { ...active, blockedReason: previous }) ? current : old;
+}
+
 const legacyBossChoicePrompts = [
   [/^necromancer-summon:\d+$/, "召唤区域已满：选择角色与最近可用区域", "R-034"],
   [/^pounder-reinforcements:\d+$/, "增援区域已满：选择角色与最近可用区域", "R-034"],
@@ -484,6 +498,14 @@ export function upgradeLegacyCatalogRules(
     });
   const upgradeBossChoice = (old: unknown, current: unknown) =>
     upgradeLegacyBossChoicePrompt(old, current, equal);
+  const upgradeRoomCards = (old: unknown, current: unknown) =>
+    upgradeWealdRoomCatalog(
+      upgradeFields(old, current, {
+        active: (old, current) => upgradeLegacyWealdBossRoomReason(old, current, equal),
+      }),
+      current,
+      equal,
+    );
   const upgradeBattle = (old: unknown, current: unknown): unknown =>
     upgradeFields(catalog(old, current), current, {
       resolveCards: upgradeResolveCards,
@@ -503,7 +525,7 @@ export function upgradeLegacyCatalogRules(
           resolveCards: upgradeResolveCards,
           conditions: upgradeConditions,
           questDistribution: upgradeQuestDistribution,
-          roomCards: (old, current) => upgradeWealdRoomCatalog(old, current, equal),
+          roomCards: upgradeRoomCards,
           curio: upgradeCurioStop,
           pending: upgradeBossChoice,
         }),

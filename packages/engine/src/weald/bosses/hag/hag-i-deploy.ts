@@ -55,8 +55,8 @@ function prepareHagObjectiveRoom(state: GameState, level: 1 | 2 | 3): ApplyResul
     return rejectBattleCommand(state, "需要 Weald I 级 Hag 实际威胁、出征计划和未清目标房");
   const message =
     level === 1
-      ? "Hag 专属房已绑定；下一步 deployHagI，保留普通房间牌堆（W4／R-254）"
-      : `Hag ${level === 2 ? "II" : "III"}专属房已绑定；下一步 deployHagHigher，保留普通房间牌堆（W4／R-267／R-268）`;
+      ? "Hag 专属房已绑定；等待部署 Hag I，普通房间牌堆保持原样"
+      : `Hag ${level === 2 ? "II" : "III"} 专属房已绑定；等待部署，普通房间牌堆保持原样`;
   return {
     state: {
       ...state,
@@ -155,8 +155,8 @@ function deployHag(state: GameState, level: 1 | 2 | 3): ApplyResult {
     }).battle!;
     const message =
       level === 1
-        ? "Hag I 与 Empty 已按 W4／R-254 部署；等待 startBattle 洗先攻"
-        : `Hag ${level === 2 ? "II" : "III"}与 Empty 已按 R-267／R-268 部署；等待 startBattle 洗先攻`;
+        ? "Hag I 与 Empty 已部署；等待开始战斗并洗先攻"
+        : `Hag ${level === 2 ? "II" : "III"} 与 Empty 已部署；等待开始战斗并洗先攻`;
     return {
       state: {
         ...state,

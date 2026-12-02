@@ -69,8 +69,8 @@ function prepareShriekerObjectiveRoom(state: GameState, level: 1 | 2 | 3): Apply
     return rejectBattleCommand(state, "需要 Weald I 级 Shrieker 实际威胁、出征计划和未清目标房");
   const message =
     level === 1
-      ? "Shrieker 专属房已绑定；下一步 deployShriekerI，保留普通房间牌堆（W3／R-261）"
-      : "Shrieker 高等级专属房已绑定，等待部署（W3／R-268）";
+      ? "Shrieker 专属房已绑定；等待部署 Shrieker I，普通房间牌堆保持原样"
+      : "Shrieker 高等级专属房已绑定，等待部署";
   return {
     state: {
       ...state,
@@ -188,10 +188,10 @@ function deployShrieker(
     }).battle!;
     const message =
       level !== 1
-        ? `Shrieker ${level === 2 ? "II" : "III"} 已部署，等待开始战斗（W3／R-268）`
+        ? `Shrieker ${level === 2 ? "II" : "III"} 已部署，等待开始战斗`
         : d.shriekerBossBattles
-          ? "Shrieker I 已部署，等待开始战斗（W3／R-261／R-262）"
-          : "Shrieker I 已按 W3／R-261 部署；技能与威胁未完成，停在开战前";
+          ? "Shrieker I 已部署，等待开始战斗"
+          : "Shrieker I 已部署；技能与威胁未完成，停在开战前";
     return {
       state: {
         ...state,
