@@ -18,10 +18,7 @@ import {
   COVE_ROOM_TILE_GEOMETRIES,
   findCoveRoomTileGeometry,
 } from "../../src/cove/rooms/room-tile-catalog";
-import {
-  coveRoomTileBattleAreas,
-  coveZeroCapacityEndTurnRefusal,
-} from "../../src/cove/mechanics";
+import { coveRoomTileBattleAreas, coveZeroCapacityEndTurnRefusal } from "../../src/cove/mechanics";
 import { wealdZeroCapacityEndTurnRefusal } from "../../src/weald/mechanics";
 
 const crusaderStat = normalizedHeroStatFileSchema
@@ -198,11 +195,14 @@ describe("Cove 零容量区域", () => {
   });
 
   it("英雄可穿过零容量区；在该区结束回合非法", () => {
-    const through = applyCommand(heroTurn(battleBase({ coveMechanics: true, tile: fixtureZeroCapacityTile })), {
-      type: "moveHero",
-      actorId: "h0",
-      path: ["Z", "R"],
-    });
+    const through = applyCommand(
+      heroTurn(battleBase({ coveMechanics: true, tile: fixtureZeroCapacityTile })),
+      {
+        type: "moveHero",
+        actorId: "h0",
+        path: ["Z", "R"],
+      },
+    );
     expect(through.events.find((e) => e.type === "commandRefused")).toBeUndefined();
     expect(through.state.battle!.entities.find((e) => e.id === "h0")!.areaId).toBe("R");
 
@@ -247,7 +247,8 @@ describe("Cove 零容量区域", () => {
       battleBase({ coveMechanics: true, tile: fixtureZeroCapacityTile, heroArea: "Z" }),
       1,
     );
-    const { coveMechanics: _cove, ...battleWithoutCove } = onZero.battle!;
+    const battleWithoutCove = { ...onZero.battle! };
+    delete battleWithoutCove.coveMechanics;
     const wealdFlagOnly = {
       ...onZero,
       dungeon: dungeonStub(["core", "weald"]),
