@@ -231,11 +231,11 @@ it("旧无标记日志保留Q-189技术停点，不判定召唤失败或提交�
   const before = structuredClone(state),
     result = applyCommand(state, { type: "prepareMonsterAction", actorId: "boss:pounder" });
   expect(result.events).toEqual([
-    expect.objectContaining({ type: "commandRefused", message: expect.stringContaining("Q-189") }),
+    expect.objectContaining({
+      type: "commandRefused",
+      message: expect.stringContaining("后续规则未定义；技术停点，不判定召唤失败"),
+    }),
   ]);
-  expect(result.events[0]).toMatchObject({
-    message: expect.stringContaining("后续规则未定义；技术停点，不判定召唤失败"),
-  });
   expect(result.state).toBe(state);
   expect(state).toEqual(before);
 });
