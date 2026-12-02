@@ -1,4 +1,4 @@
-# 执行计划：图标语义解耦（A + C）
+# 执行计划：图标语义与 R/Q 引用解耦（A + C + D）
 
 日期：2026-11-23。交给 Codex 执行的长期计划。
 前置阅读：[AGENTS.md](../../AGENTS.md)、[docs/id-naming-rules.md](../id-naming-rules.md)、
@@ -338,6 +338,66 @@ git diff --stat packages/data/normalized
 
 验收：规则、注解、签名里不再出现十六进制 ID（历史文档除外）；
 全量测试、构建、e2e 通过。
+
+### Phase D：R/Q 引用解耦（2026-12-02 追加）
+
+目标：把 `R-xxx` / `Q-xxx`（含 `R20` 简写）从**发布数据、构建守卫和玩家可见消息**里移出，
+代码与数据只表达语义；裁定与审阅历史继续留在 `docs/`。不移动规则数值，不新增裁定。
+
+#### D1. 现状与分类
+
+| 区域                       | `R-xx` | `Rxx` | 性质                                       |
+| -------------------------- | ------ | ----- | ------------------------------------------ |
+| `docs/`                    | 9343   | 3105  | 裁定/规格/审阅，保留                       |
+| `packages/engine/src`      | 1603   | 766   | 主要是错误/事件消息，少量注释              |
+| `packages/data/src`        | 612    | 41    | 字段、构建守卫、消息                       |
+| `packages/data/normalized` | 210    | 2     | 扩展包 provenance 字段，核心少量图样元数据 |
+| `packages/engine/tests`    | 693    | 178   | 注释、标题、消息断言                       |
+| `apps/web`                 | 103    | 38    | 界面文案、注释                             |
+
+没有按 R/Q 编号分支的运行时代码；真正耦合在：扩展包 `ruling` / `rulings` / `verifiedRules` /
+`verifiedRuleRulings` / `pendingReview`，`higher-quests`、`crone`、`quest-cards.build`、
+`room-tile` 的“R 号存在”守卫，以及 `rejectBattleCommand`、事件 `message`、web 文案。
+
+#### D2. 原则
+
+1. `docs/` 里的 R/Q 保留；它们就是审阅历史的归档处。
+2. 数据/代码用显式状态或语义字段；R 号只在文档与测试标题里做追溯。
+3. 进入存档快照的字段（图样含义、`approval`、Weald `ruling`）先加精确旧形状转换，再改发布数据。
+4. 每批独立、保持测试绿线；全量只在批次边界跑。
+5. 不批量删注释；注释随所属代码改动顺手收敛。
+
+#### D3. 批次
+
+| 阶段 | 范围                                                                             | 状态                        |
+| ---- | -------------------------------------------------------------------------------- | --------------------------- |
+| D1   | 核心任务审阅字段：15 条 `verifiedRuleRulings` 移到 Weald 审阅映射                | 完成 2026-12-02             |
+| D2   | 核心图样元数据：`R-089` 含义、`R-056` approval 语义化 + 旧档转换                 | 完成 2026-12-02             |
+| D3   | 核心构建错误：43 个 core 数据文件、139 条 `throw` 去掉 R/Q                       | 完成 2026-12-02             |
+| D4   | Weald provenance：字段、构建守卫、旧档转换、审阅归档                             | 下一批，随 Weald 解耦一起做 |
+| D5   | Cove provenance：在 `origin/cove` 分支做，`Q-186` 留到内容核准                   | 待 Cove                     |
+| D6   | 跨包运行时消息/UI：核心 + Weald + web 一次清，按 bosses → hamlet → dungeon → web | 待 D4 后                    |
+| D7   | 注释/标题（可选）                                                                | 随批次顺手处理              |
+
+#### D4. Weald 批次执行清单
+
+- 清 `ruling` / `rulings` / `verifiedRules` / `verifiedRuleRulings` / `pendingReview`；
+  发布数据不再带 R/Q。
+- `higher-quests`、`crone`、`quest-cards.build`、`room-tile` 等守卫改成显式语义状态
+  （如 `rulesVerified`、`reviewStatus`），不再按 R 号是否存在判断。
+- 旧档：Weald `ruling` 等随 `battleCatalog` 入档，先提供精确旧形状转换；只升级完整旧形状。
+- 审阅历史归档到 `docs/reviews/weald-*-provenance-*.md`；测试改语义断言。
+- 运行时消息里的 `（R-048）` 等留给 D6，不在本批混做。
+- 验收：Weald 发布数据 R/Q 为 0、旧档回放通过、定向测试与全量绿线。
+
+#### D5. 核心执行记录（2026-12-02）
+
+- 15 条任务审阅字段从 `basic-quests` 移到 `weald/quests/quest-rule-provenance.ts`；
+  Weald 任务卡发布逐字节不变。
+- `bounty-statuses` 的 `R-089` 含义改为 `Debuff`/`减益`；`approved-resolve-icons` 不再写
+  `approval: "R-056"`；新增 `upgradeLegacyIconMetadata` 与单元测试。
+- 43 个 core 数据文件、139 条构建错误去掉 R/Q；核心盒 normalized 已无 R/Q。
+- 全量复跑：642 文件（641 通过、1 跳过）／5397 项（5386 通过、11 跳过），退出码 0。
 
 ## 3. 命令速查（Windows PowerShell）
 
