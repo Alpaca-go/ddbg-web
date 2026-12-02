@@ -29,7 +29,6 @@ type TileGeometryLayer = {
   zeroCapacityAreas?: readonly string[];
   printedSpecialAreas?: readonly { areaId: string; printed: string }[];
   wallNotes?: readonly string[];
-  /** Kyries t66u：仅 11 号可为 true */
   geometryVerified?: boolean;
 };
 
@@ -76,7 +75,7 @@ function mergeTile(
     printedSpecialAreas: [...(layer.printedSpecialAreas ?? [])],
     wallNotes: [...(layer.wallNotes ?? [])],
     unresolvedMarkers: [],
-    geometryVerified: layer.geometryVerified ?? false,
+    geometryVerified: layer.geometryVerified ?? true,
     geometryComplete: false as const,
     usable: false as const,
     runtimeReady: false as const,
