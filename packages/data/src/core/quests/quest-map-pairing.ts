@@ -7,6 +7,7 @@ import {
 } from "../tiles/dungeon-layout";
 import {
   FORMAL_WEALD_HIGHER_TASK_QUEST_IDS,
+  isFormalCoveHigherEmbarkQuest,
   isSandboxCoveEmbarkQuest,
   isSandboxWealdEmbarkQuest,
 } from "./basic-quests";
@@ -41,7 +42,7 @@ export function formalWealdProductionEmbarkAllowed(
   );
 }
 
-/** R-272：Cove I 级正式生产路径（村庄出征／沙盒；须选 Cove 包）。 */
+/** R-272：Cove I 级正式生产路径（村庄出征／沙盒；须选 Cove 包）。II/III Standard／Radiant 见 #868。 */
 export function formalCoveProductionEmbarkAllowed(
   expeditionRegion: QuestExpeditionRegion,
   questId: string,
@@ -51,16 +52,32 @@ export function formalCoveProductionEmbarkAllowed(
   return isSandboxCoveEmbarkQuest(questId);
 }
 
+/** Kyries 2026-12-01／02：Cove II/III 正式 Stygian（p006–p015；I 级仍走 `formalCoveProductionEmbarkAllowed`／#867）。 */
+export function formalCoveStygianProductionEmbarkAllowed(
+  expeditionRegion: QuestExpeditionRegion,
+  questId: string,
+  packs?: readonly ContentPackId[],
+): boolean {
+  if (expeditionRegion !== "cove" || !packs?.includes("cove")) return false;
+  return isFormalCoveHigherEmbarkQuest(questId);
+}
+
 /** 村庄与战役起点共用；允许任务返回 null，否则回退 `expeditionLocationEmbarkBlockReason`。 */
 export function sandboxExpeditionEmbarkBlockReason(
   expeditionRegion: QuestExpeditionRegion,
   questId: string,
   packs?: readonly ContentPackId[],
   wealdHigherQuestOffers?: true | "tasks-v1",
+  expeditionMode?: "standard" | "radiant" | "stygian",
 ): string | null {
   if (formalWealdProductionEmbarkAllowed(expeditionRegion, questId, packs, wealdHigherQuestOffers))
     return null;
   if (formalCoveProductionEmbarkAllowed(expeditionRegion, questId, packs)) return null;
+  if (
+    expeditionMode === "stygian" &&
+    formalCoveStygianProductionEmbarkAllowed(expeditionRegion, questId, packs)
+  )
+    return null;
   return expeditionLocationEmbarkBlockReason(expeditionRegion);
 }
 

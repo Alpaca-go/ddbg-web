@@ -60,6 +60,7 @@ export {
   questMapLayoutMatchesExpedition,
   questMapLayoutPageNumber,
   formalCoveProductionEmbarkAllowed,
+  formalCoveStygianProductionEmbarkAllowed,
   formalWealdProductionEmbarkAllowed,
   sandboxExpeditionEmbarkBlockReason,
 } from "./core/quests/quest-map-pairing";

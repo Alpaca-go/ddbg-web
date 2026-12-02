@@ -479,6 +479,7 @@ export function chooseNextQuest(
     quest.id,
     d.contentPacks,
     d.wealdHigherQuestOffers,
+    d.mode,
   );
   if (locationBlock) return rejectBattleCommand(state, locationBlock);
   const faceEmbark = resolveFaceTheThreatEmbarkForChoose(state, optionId);
