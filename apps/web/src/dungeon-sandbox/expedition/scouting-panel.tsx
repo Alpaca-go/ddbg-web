@@ -31,7 +31,7 @@ import { HamletEventSection } from "../hamlet/hamlet-event-section";
 import { QuestSummaryPanel } from "../quest-return/quest-summary-panel";
 import type { DungeonViewProps } from "../view-props";
 import type { DungeonState } from "@ddbg/engine";
-import { isNegativeCurioEffect } from "../../../../../packages/data/src/core/curios/curio";
+import { isNegativeCurioEffect } from "../../../../../packages/data/src/shared/curios/curio";
 import { QuestCardField } from "../quest-setup/quest-card-field";
 import { dungeonFlowStep } from "../../tabletop/phase/dungeon-flow-step";
 import { FormalTabletopScoutingPanel } from "./formal-tabletop-scouting-panel";

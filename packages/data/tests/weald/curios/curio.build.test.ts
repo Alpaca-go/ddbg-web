@@ -7,7 +7,7 @@ import {
   curioFileSchema,
   wealdCurioFileSchema,
   planCurioEffects,
-} from "../../../src/core/curios/curio";
+} from "../../../src/shared/curios/curio";
 import { buildWealdCurios } from "../../../src/weald/curios/curio.build";
 import { loadNormalizedWealdCurios, writeNormalizedWealdCurios } from "../../../src/weald/write";
 

@@ -20,8 +20,8 @@ export {
   coveCurioCatalogSchema,
   coveCurioFileSchema,
   planCurioEffects,
-} from "./core/curios/curio";
-export type { CurioCard, CurioEffect } from "./core/curios/curio";
+} from "./shared/curios/curio";
+export type { CurioCard, CurioEffect } from "./shared/curios/curio";
 export { diseaseCardSchema, diseaseFileSchema, diseaseRuleSchema } from "./core/hamlet/disease";
 export type { DiseaseCard, DiseaseFile, DiseaseRule } from "./core/hamlet/disease";
 export { buildDiseases } from "./core/hamlet/disease.build";
@@ -223,7 +223,7 @@ export {
 } from "./cove/rooms/room";
 export type { CoveBossRoomCard, CoveRoomCard } from "./cove/rooms/room";
 export type { StygianRooms } from "./core/rooms/stygian-rooms";
-export { curioPoolIdentity, locationCurioPool } from "./core/curios/curio-pool";
+export { curioPoolIdentity, locationCurioPool } from "./shared/curios/curio-pool";
 
 export { wealdPounderHigherContentSchema } from "./weald/bosses/pounder/pounder-higher";
 export type { WealdPounderHigherContent } from "./weald/bosses/pounder/pounder-higher";

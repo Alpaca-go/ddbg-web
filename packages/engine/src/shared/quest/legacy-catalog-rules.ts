@@ -1,4 +1,4 @@
-import { curioCardSchema, planCurioEffects } from "../../../../data/src/core/curios/curio";
+import { curioCardSchema, planCurioEffects } from "../../../../data/src/shared/curios/curio";
 import { HEART_OF_DARKNESS } from "../../../../data/src/core/bosses/heart-of-darkness";
 import { GESTATING_HEART } from "../../../../data/src/core/bosses/gestating-heart";
 import {

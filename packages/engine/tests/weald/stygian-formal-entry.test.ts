@@ -13,7 +13,7 @@ import { coreParty, coreQuestSources } from "../helpers/core-quest";
 import medium from "../../../data/normalized/extension/weald/monster_medium.json";
 import large from "../../../data/normalized/extension/weald/monster_large.json";
 import curios from "../../../data/normalized/extension/weald/curio.json";
-import { wealdCurioFileSchema } from "../../../data/src/core/curios/curio";
+import { wealdCurioFileSchema } from "../../../data/src/shared/curios/curio";
 import { createQuestSave, loadQuestSave } from "../../src/shared/quest/quest-save";
 
 const packs = ["core", "weald"] as const;

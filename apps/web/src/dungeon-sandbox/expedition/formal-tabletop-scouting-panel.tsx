@@ -32,7 +32,7 @@ import {
   isNegativeCurioEffect,
   type CurioCard,
   type CurioEffect,
-} from "../../../../../packages/data/src/core/curios/curio";
+} from "../../../../../packages/data/src/shared/curios/curio";
 import type { DungeonViewProps } from "../view-props";
 import { dungeonFlowStep } from "../../tabletop/phase/dungeon-flow-step";
 import { ReplacementHeroActions } from "./replacement-hero-actions";

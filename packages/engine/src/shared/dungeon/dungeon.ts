@@ -34,7 +34,7 @@ import { monsterPoolCatalogSchema } from "../../../../data/src/core/monsters/mon
 import type { MonsterPoolCard } from "../../../../data/src/core/monsters/monster-pool";
 import type { SpawnPlacement } from "../core/spawn";
 import { questCurioCatalogSchema } from "./dungeon-curio-catalog";
-import type { CurioCard } from "../../../../data/src/core/curios/curio";
+import type { CurioCard } from "../../../../data/src/shared/curios/curio";
 import { resolveDungeonCurio } from "./dungeon-curio";
 import { beginDungeonRoom, chooseDungeonTrap } from "./dungeon-room";
 import { chooseDungeonRoomCurio } from "./dungeon-curio-room";

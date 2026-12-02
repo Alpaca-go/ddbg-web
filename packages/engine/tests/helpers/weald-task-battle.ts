@@ -6,7 +6,7 @@ import { coreParty, coreQuestSources } from "./core-quest";
 import medium from "../../../data/normalized/extension/weald/monster_medium.json";
 import large from "../../../data/normalized/extension/weald/monster_large.json";
 import curios from "../../../data/normalized/extension/weald/curio.json";
-import { wealdCurioFileSchema } from "../../../data/src/core/curios/curio";
+import { wealdCurioFileSchema } from "../../../data/src/shared/curios/curio";
 export const wealdTaskSources = {
   ...coreQuestSources,
   weald: { medium, large, curios: wealdCurioFileSchema.parse(curios).cards },

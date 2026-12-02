@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import medium from "../../../data/normalized/extension/weald/monster_medium.json";
 import large from "../../../data/normalized/extension/weald/monster_large.json";
 import curio from "../../../data/normalized/extension/weald/curio.json";
-import { wealdCurioFileSchema } from "../../../data/src/core/curios/curio";
+import { wealdCurioFileSchema } from "../../../data/src/shared/curios/curio";
 import {
   questsForCampaignLevel,
   questsForContentPacks,

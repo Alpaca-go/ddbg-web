@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import normalized from "../../../normalized/corebox/curio.json";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { iconDictionarySchema } from "../../../src/shared/dictionary/schema";
-import { curioFileSchema, isNegativeCurioEffect } from "../../../src/core/curios/curio";
+import { curioFileSchema, isNegativeCurioEffect } from "../../../src/shared/curios/curio";
 import { buildCurios } from "../../../src/core/curios/curio.build";
 
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));

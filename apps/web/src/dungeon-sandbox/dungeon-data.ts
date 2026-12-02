@@ -1,7 +1,7 @@
 import rawLayouts from "../../../../packages/data/normalized/corebox/dungeon_layouts.json";
 import { dungeonLayoutFileSchema } from "../../../../packages/data/src/core/tiles/dungeon-layout";
 import rawCurios from "../../../../packages/data/normalized/corebox/curio.json";
-import { curioFileSchema } from "../../../../packages/data/src/core/curios/curio";
+import { curioFileSchema } from "../../../../packages/data/src/shared/curios/curio";
 
 import rawRooms from "../../../../packages/data/normalized/corebox/room.json";
 import { roomFileSchema } from "../../../../packages/data/src/core/rooms/room";

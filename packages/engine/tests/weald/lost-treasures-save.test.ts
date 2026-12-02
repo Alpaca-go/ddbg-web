@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import medium from "../../../data/normalized/extension/weald/monster_medium.json";
 import large from "../../../data/normalized/extension/weald/monster_large.json";
 import curios from "../../../data/normalized/extension/weald/curio.json";
-import { wealdCurioFileSchema } from "../../../data/src/core/curios/curio";
+import { wealdCurioFileSchema } from "../../../data/src/shared/curios/curio";
 import { createCoreDungeonQuest } from "../../src/shared/dungeon/dungeon-quest-entry";
 import { createQuestSave, loadQuestSave } from "../../src/shared/quest/quest-save";
 import { coreQuestSources } from "../helpers/core-quest";

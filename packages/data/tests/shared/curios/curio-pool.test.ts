@@ -5,8 +5,8 @@ import {
   coveCurioFileSchema,
   curioFileSchema,
   wealdCurioFileSchema,
-} from "../../../src/core/curios/curio";
-import { curioPoolIdentity, locationCurioPool } from "../../../src/core/curios/curio-pool";
+} from "../../../src/shared/curios/curio";
+import { curioPoolIdentity, locationCurioPool } from "../../../src/shared/curios/curio-pool";
 
 const read = (path: string): unknown =>
   JSON.parse(readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8")) as unknown;
@@ -53,7 +53,7 @@ describe("地点奇物组池（核心 R9–R10、Weald W3）", () => {
 });
 
 it("Weald 出征目录精确要求 8 通用＋16 当地，不能用任意 24 张凑数", async () => {
-  const { curioPoolSchemaForLocation } = await import("../../../src/core/curios/curio-pool");
+  const { curioPoolSchemaForLocation } = await import("../../../src/shared/curios/curio-pool");
   const pool = locationCurioPool(core, { location: "weald", cards: weald });
   const schema = curioPoolSchemaForLocation("weald");
   expect(schema.parse(pool)).toEqual(pool);
@@ -66,7 +66,7 @@ it("Weald 出征目录精确要求 8 通用＋16 当地，不能用任意 24 张
 });
 
 it("Cove 出征目录精确要求 8 通用＋16 当地", async () => {
-  const { curioPoolSchemaForLocation } = await import("../../../src/core/curios/curio-pool");
+  const { curioPoolSchemaForLocation } = await import("../../../src/shared/curios/curio-pool");
   const pool = locationCurioPool(core, { location: "cove", cards: cove });
   const schema = curioPoolSchemaForLocation("cove");
   expect(schema.parse(pool)).toEqual(pool);
