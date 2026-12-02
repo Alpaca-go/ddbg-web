@@ -1,10 +1,16 @@
 import { expect, it } from "vitest";
+import { basicQuests } from "../../../data/src/core/quests/basic-quests";
+import { WEALD_QUEST_FRONT } from "../../../data/src/weald/quests/quest-cards";
+import {
+  legacyWealdDistributionSources,
+  legacyWealdRoomEffects,
+} from "../../src/weald/legacy-save-metadata";
 import medium from "../../../data/normalized/extension/weald/monster_medium.json";
 import large from "../../../data/normalized/extension/weald/monster_large.json";
 import curios from "../../../data/normalized/extension/weald/curio.json";
 import { wealdCurioFileSchema } from "../../../data/src/core/curios/curio";
 import { restoreLegacyWealdTargets } from "../../src/weald/monsters/weald-target-compat";
-import { applyCommand, type Command } from "../../src/shared/core/command";
+import { applyCommand, type Command, type GameState } from "../../src/shared/core/command";
 import { createCoreDungeonQuest } from "../../src/shared/dungeon/dungeon-quest-entry";
 import { coreQuestSources } from "../helpers/core-quest";
 import { naturalParty, naturalQuest } from "../helpers/natural-quest";
@@ -19,6 +25,29 @@ const sources = {
   weald: { medium, large, curios: wealdCurioFileSchema.parse(curios).cards },
 };
 const packs = ["core", "weald"] as const;
+
+function withLegacyWealdMetadata(game: GameState) {
+  const dungeon = game.dungeon!;
+  const questDistribution = dungeon.questDistribution!;
+  const roomCards = dungeon.roomCards!;
+  const source = legacyWealdDistributionSources[questDistribution.questId];
+  if (!source) throw new Error("缺少旧分布夹具");
+  return {
+    ...game,
+    dungeon: {
+      ...dungeon,
+      questDistribution: { ...questDistribution, source },
+      roomCards: {
+        ...roomCards,
+        cards: roomCards.cards.map((card) => ({
+          ...card,
+          verifiedEffect: legacyWealdRoomEffects[card.id] ?? null,
+          pendingReview: [],
+        })),
+      },
+    },
+  };
+}
 
 function journey(questId: "quest:p001" | "quest:weald:p005" = "quest:p001") {
   const start = {
@@ -136,6 +165,9 @@ it("公开日志：遗迹 → Weald → 遗迹，抽法／任务待选与出征�
     d.monsterPool!.monsterDrawScope ? 14 : 45,
   );
   expect(d.discardedQuests).toContain("quest:p001");
+  const embarked = run.save();
+  const legacyEmbarked = { ...embarked, snapshot: withLegacyWealdMetadata(run.game) };
+  expect(loadQuestSave(JSON.parse(JSON.stringify(legacyEmbarked)), sources).game).toEqual(run.game);
   run.step({ type: "rollDungeonProvisions" });
   run.settle();
   run.save();
@@ -251,4 +283,113 @@ it("R-275 旧 Weald 存档严格保留原目录，续玩后按四目标目录保
   expect(() => loadQuestSave({ ...old, snapshot: initial }, sources)).toThrow(
     "存档快照与回放不一致",
   );
+});
+
+it("15 张 Weald 任务的完整旧分布逐张严格恢复，保留已展开的随机槽", () => {
+  const weald = basicQuests.filter((quest) => quest.expeditionRegion === "weald");
+  expect(weald).toHaveLength(15);
+  for (const quest of weald) {
+    const seed = 0;
+    const start = {
+      seed,
+      questId: quest.id,
+      mode: "radiant" as const,
+      party: naturalParty.map((hero) => ({ ...hero, skillIds: [...hero.skillIds] })),
+      contentPacks: [...packs],
+      bossEdgeRooms: true,
+      stygianRoomRules: "full" as const,
+      ...(quest.level > 1 ? { wealdHigherQuestOffers: "tasks-v1" as const } : {}),
+    };
+    const initial = createCoreDungeonQuest(
+      seed,
+      start.questId,
+      start.mode,
+      naturalParty,
+      sources,
+      true,
+      "full",
+      packs,
+      undefined,
+      undefined,
+      start.wealdHigherQuestOffers,
+    );
+    const saved = createQuestSave(start, [], initial, sources);
+    const old = withLegacyWealdMetadata(initial);
+    const restored = loadQuestSave(
+      JSON.parse(JSON.stringify({ ...saved, snapshot: old })),
+      sources,
+    );
+    const distribution = restored.game.dungeon!.questDistribution!;
+    expect(restored.game).toEqual(initial);
+    expect(distribution.source).toBe(WEALD_QUEST_FRONT + " p" + Number(quest.id.slice(-3)));
+    if (quest.id !== "quest:weald:p008") continue;
+    expect(distribution.counts.reduce((total, row) => total + row.count, 0)).toBe(8);
+    expect(distribution.randomizeNonObjective).toBeUndefined();
+    const command = { type: "rollDungeonProvisions" } as const;
+    const next = applyCommand(restored.game, command);
+    expect(next.events.some((event) => event.type === "commandRefused")).toBe(false);
+    const resaved = createQuestSave(restored.start, [command], next.state, sources);
+    expect(loadQuestSave(resaved, sources).game).toEqual(next.state);
+    expect(resaved.snapshot).toEqual(next.state);
+  }
+}, 60000);
+
+it("拒绝部分旧房卡、改写审阅字段和伪造任务分布", () => {
+  const run = journey("quest:weald:p005");
+  const saved = run.save();
+  const snapshot = withLegacyWealdMetadata(run.game);
+  const { dungeon } = snapshot;
+  const { questDistribution, roomCards } = dungeon;
+  const first = roomCards.cards[0]!;
+  const originalFirst = run.game.dungeon!.roomCards!.cards[0]!;
+  for (const changed of [
+    {
+      ...dungeon,
+      questDistribution: { ...questDistribution, source: questDistribution.source + "!" },
+    },
+    {
+      ...dungeon,
+      questDistribution: {
+        ...questDistribution,
+        source: run.game.dungeon!.questDistribution!.source + "; forged",
+      },
+    },
+    {
+      ...dungeon,
+      questDistribution: {
+        ...questDistribution,
+        counts: questDistribution.counts.map((row, index) =>
+          index === 0 ? { ...row, count: row.count + 1 } : row,
+        ),
+      },
+    },
+    {
+      ...dungeon,
+      roomCards: { ...roomCards, cards: [originalFirst, ...roomCards.cards.slice(1)] },
+    },
+    {
+      ...dungeon,
+      roomCards: {
+        ...roomCards,
+        cards: [{ ...first, pendingReview: ["伪造审阅"] }, ...roomCards.cards.slice(1)],
+      },
+    },
+    {
+      ...dungeon,
+      roomCards: {
+        ...roomCards,
+        cards: [{ ...first, verifiedEffect: null }, ...roomCards.cards.slice(1)],
+      },
+    },
+    {
+      ...dungeon,
+      roomCards: {
+        ...roomCards,
+        cards: [{ ...first, printedLines: ["伪造印刷"] }, ...roomCards.cards.slice(1)],
+      },
+    },
+  ]) {
+    const forged = { ...saved, snapshot: { ...snapshot, dungeon: changed } };
+    expect(() => loadQuestSave(forged, sources)).toThrow(/快照与回放不一致/);
+  }
 });

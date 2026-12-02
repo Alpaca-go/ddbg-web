@@ -22,6 +22,11 @@ import {
   coreOrdinaryMonsterHeader,
 } from "../../../../data/src/core/monsters/core-ordinary-monster-headers";
 
+import {
+  legacyWealdDistributionSources,
+  legacyWealdRoomEffects,
+} from "../../weald/legacy-save-metadata";
+
 const coreMonsterRuleMigrations = [
   ...CORE_MONSTER_ATTACKS.map(({ id, name, slot, attack, effects }) => ({
     id,
@@ -222,7 +227,7 @@ function upgradeConditionCards(
 
 /**
  * 旧任务分布把 R/Q、图样哈希和审阅日期写在 `source`。
- * 只有旧值以同一印刷文件页起头、其余字段逐项相等时才改为印刷定位。
+ * Weald 核对完整历史来源；核心沿用原有页前缀兼容。其余字段仍须逐项一致。
  */
 function upgradeQuestDistributionSource(
   old: unknown,
@@ -234,9 +239,41 @@ function upgradeQuestDistributionSource(
   if (!before || !after || before.questId !== after.questId) return old;
   if (typeof before.source !== "string" || typeof after.source !== "string") return old;
   if (before.source === after.source) return old;
-  const legacyPrefix = after.source.replace(/^02_DD_CARDS_COREBOX\//, "");
-  if (before.source !== legacyPrefix && !before.source.startsWith(`${legacyPrefix};`)) return old;
+  if (typeof after.questId === "string" && after.questId.startsWith("quest:weald:")) {
+    if (before.source !== legacyWealdDistributionSources[after.questId]) return old;
+  } else {
+    const legacyPrefix = after.source.replace(/^02_DD_CARDS_COREBOX\//, "");
+    if (before.source !== legacyPrefix && !before.source.startsWith(`${legacyPrefix};`)) return old;
+  }
   return equal({ ...before, source: after.source }, after) ? after : old;
+}
+
+function upgradeWealdRoomCatalog(
+  old: unknown,
+  current: unknown,
+  equal: (a: unknown, b: unknown) => boolean,
+): unknown {
+  const after = record(current);
+  if (!after || !Array.isArray(after.cards) || after.cards.length !== 9) return old;
+  const legacyCards: RecordView[] = [];
+  for (const entry of after.cards) {
+    const card = record(entry);
+    if (
+      !card ||
+      card.boss !== false ||
+      typeof card.id !== "string" ||
+      !/^room:weald:0[1-9]$/.test(card.id) ||
+      "verifiedEffect" in card ||
+      "pendingReview" in card
+    )
+      return old;
+    legacyCards.push({
+      ...card,
+      verifiedEffect: legacyWealdRoomEffects[card.id] ?? null,
+      pendingReview: [],
+    });
+  }
+  return equal(old, { ...after, cards: legacyCards }) ? after : old;
 }
 
 export function upgradeLegacyCatalogRules(
@@ -404,6 +441,7 @@ export function upgradeLegacyCatalogRules(
           resolveCards: upgradeResolveCards,
           conditions: upgradeConditions,
           questDistribution: upgradeQuestDistribution,
+          roomCards: (old, current) => upgradeWealdRoomCatalog(old, current, equal),
           curio: upgradeCurioStop,
         }),
       battle: upgradeBattle,

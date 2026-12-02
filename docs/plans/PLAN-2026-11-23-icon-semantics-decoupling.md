@@ -374,14 +374,16 @@ git diff --stat packages/data/normalized
 | D1   | 核心任务审阅字段：15 条 `verifiedRuleRulings` 移到 Weald 审阅映射                | 完成 2026-12-02                |
 | D2   | 核心图样元数据：`R-089` 含义、`R-056` approval 语义化 + 旧档转换                 | 完成 2026-12-02                |
 | D3   | 核心构建错误：43 个 core 数据文件、139 条 `throw` 去掉 R/Q                       | 完成 2026-12-02                |
-| D4   | Weald provenance：字段、构建守卫、旧档转换、审阅归档                             | 第 1 批验收通过，第 2 批待实施 |
+| D4   | Weald provenance：字段、构建守卫、旧档转换、审阅归档                             | 第 2 批验收通过，第 3 批待实施 |
 | D5   | Cove provenance：在 `origin/cove` 分支做，`Q-186` 留到内容核准                   | 待 Cove                        |
 | D6   | 跨包运行时消息/UI：核心 + Weald + web 一次清，按 bosses → hamlet → dungeon → web | 待 D4 后                       |
 | D7   | 注释/标题（可选）                                                                | 随批次顺手处理                 |
 
 #### D4. Weald 批次执行清单
 
-- 第 1 批已迁移任务卡基础和专项核准状态、Stygian 替换卡空待审列表。已确认这两类字段不入档。数据重建、定向严格回放、typecheck、lint 及全量 Vitest 通过（5387 项通过、11 项跳过）。下一批从任务分布来源和普通房卡的存档精确转换开始。 [逐卡审阅出处](../reviews/weald-quest-stygian-provenance-2026-12-02.md)
+- 第 2 批已迁移任务分布的印刷定位和普通房卡审阅字段，只转换与回放完整匹配的历史快照。数据重建、定向严格回放、typecheck、lint 和全量 Vitest 通过（5389 项通过、11 项跳过）。下一批接普通怪物和 Crone II 战斗目录。 [审阅归档](../reviews/weald-room-quest-distribution-provenance-2026-12-02.md)
+
+- 第 1 批已迁移任务卡基础和专项核准状态、Stygian 替换卡空待审列表。已确认这两类字段不入档。数据重建、定向严格回放、typecheck、lint 及全量 Vitest 通过（5387 项通过、11 项跳过）。 [逐卡审阅出处](../reviews/weald-quest-stygian-provenance-2026-12-02.md)
 
 - 清 `ruling` / `rulings` / `verifiedRules` / `verifiedRuleRulings` / `pendingReview`；
   发布数据不再带 R/Q。

@@ -4,12 +4,6 @@ export const WEALD_ROOM_FRONT =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_FRONT.pdf";
 export const WEALD_ROOM_BACK =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_BACK.pdf";
-const verifiedEffectSchema = z.strictObject({
-  ruling: z.enum(["R-234", "R-237", "R-238", "R-239"]),
-  summary: z.string().min(1),
-  runtimeReady: z.literal(false),
-  effectAreaBinding: z.enum(["pending", "partial", "confirmed"]),
-});
 
 const wealdRoomBase = z.strictObject({
   id: z.string().regex(/^room:weald:\d{2}$/),
@@ -23,8 +17,6 @@ const wealdRoomBase = z.strictObject({
     back: z.literal(WEALD_ROOM_BACK),
     page: z.int().min(1).max(12),
   }),
-  verifiedEffect: verifiedEffectSchema.nullable(),
-  pendingReview: z.array(z.string()),
 });
 
 /** 九张普通房间：进入房间牌堆。 */
@@ -44,10 +36,11 @@ export const wealdNormalRoomCardSchema = wealdRoomBase
 export const wealdBossRoomCardSchema = wealdRoomBase
   .extend({
     number: z.int().min(10).max(12),
+    verifiedEffect: z.null(),
+    pendingReview: z.array(z.string()).min(1),
     boss: z.literal(true),
     poolEligible: z.literal(false),
     classificationEvidence: z.array(z.string()).min(1),
-    pendingReview: z.array(z.string()).min(1),
     source: wealdRoomBase.shape.source.extend({ page: z.int().min(10).max(12) }),
   })
   .superRefine((card, ctx) => {

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { roomCatalogSchema } from "../../../src/core/rooms/room";
-import { wealdRoomFileSchema } from "../../../src/weald/rooms/room";
+import { wealdNormalRoomCardSchema, wealdRoomFileSchema } from "../../../src/weald/rooms/room";
 import {
   wealdRoomTileGeometryFileSchema,
   wealdRoomTileSchema,
@@ -10,12 +10,10 @@ import {
 import { cardContentPack } from "../../../src/shared/content-packs";
 import { buildWealdRooms } from "../../../src/weald/rooms/room.build";
 import { assertWealdRoomsPackIsolated } from "../../../src/weald/tiles/room-tile.build";
-import { loadNormalizedWealdRooms, writeNormalizedWealdRooms } from "../../../src/weald/write";
+import { loadNormalizedWealdRooms } from "../../../src/weald/write";
 
 const read = (file: string): unknown =>
   JSON.parse(readFileSync(new URL(`../../../${file}`, import.meta.url), "utf8")) as unknown;
-
-if (process.env.WRITE_NORMALIZED === "1") writeNormalizedWealdRooms();
 
 const { rooms: builtRooms, tiles: builtTiles } = loadNormalizedWealdRooms();
 
@@ -77,7 +75,9 @@ describe("Weald 普通房间与板块（R-234–R-239、包隔离）", () => {
     expect(normal).toHaveLength(9);
     for (const card of normal) {
       expect(cardContentPack(card)).toBe("weald");
-      expect(card.pendingReview).toEqual([]);
+      expect(wealdNormalRoomCardSchema.safeParse({ ...card, pendingReview: [] }).success).toBe(
+        false,
+      );
     }
     expect(roomCatalogSchema.safeParse(normal).success).toBe(false);
   });
@@ -148,9 +148,6 @@ describe("Weald 普通房间与板块（R-234–R-239、包隔离）", () => {
         ((e.from === "D" && e.to === "G") || (e.from === "G" && e.to === "D")),
     );
     expect(hasDG).toBe(false);
-    const room1 = builtRooms.cards.find((c) => c.number === 1)!;
-    expect(room1.verifiedEffect?.effectAreaBinding).toBe("confirmed");
-    expect(room1.verifiedEffect?.ruling).toBe("R-239");
   });
 
   it("5 号零容量 I 与真菌放置按 R-236", () => {

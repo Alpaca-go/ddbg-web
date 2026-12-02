@@ -21,6 +21,7 @@ import { loadNormalizedCorebox, writeNormalizedCorebox } from "../../src/write";
 import {
   writeNormalizedWealdHigherQuests,
   writeNormalizedWealdLevelOneQuestCards,
+  writeNormalizedWealdRooms,
   writeNormalizedWealdStygianRooms,
 } from "../../src/weald/write";
 
@@ -28,6 +29,7 @@ if (process.env.WRITE_NORMALIZED === "1") {
   writeNormalizedCorebox();
   writeNormalizedWealdLevelOneQuestCards();
   writeNormalizedWealdHigherQuests();
+  writeNormalizedWealdRooms();
   writeNormalizedWealdStygianRooms();
 }
 

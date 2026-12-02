@@ -34,6 +34,7 @@ import {
 import { cardContentPack, packEnabled, type ContentPackId } from "../../shared/content-packs";
 import type { QuestExpeditionRegion } from "./quest-map-pairing";
 import { QUEST_FRONT } from "./quest-cards";
+import { WEALD_QUEST_FRONT } from "../../weald/quests/quest-cards";
 
 export type QuestXpKind =
   | "all"
@@ -347,7 +348,7 @@ const questDefinitions = [
     expeditionRegion: "weald" as const,
     distribution: roomDistributionSchema.parse({
       questId: "quest:weald:p015",
-      source: "Weald QUEST FRONT p15 / R-264",
+      source: `${WEALD_QUEST_FRONT} p15`,
       counts: [
         { kind: "empty", count: 1 },
         { kind: "dark", count: 1 },
@@ -368,7 +369,7 @@ const questDefinitions = [
     expeditionRegion: "weald" as const,
     distribution: roomDistributionSchema.parse({
       questId: "quest:weald:p007",
-      source: "Weald QUEST FRONT p7 / R-264",
+      source: `${WEALD_QUEST_FRONT} p7`,
       counts: [
         { kind: "dark", count: 2 },
         { kind: "treasure", count: 3 },
@@ -387,7 +388,7 @@ const questDefinitions = [
     expeditionRegion: "weald" as const,
     distribution: roomDistributionSchema.parse({
       questId: "quest:weald:p013",
-      source: "Weald QUEST FRONT p13 / R-265",
+      source: `${WEALD_QUEST_FRONT} p13`,
       counts: [
         { kind: "dark", count: 1 },
         { kind: "curio", count: 2 },
@@ -407,7 +408,7 @@ const questDefinitions = [
     expeditionRegion: "weald" as const,
     distribution: roomDistributionSchema.parse({
       questId: "quest:weald:p014",
-      source: "Weald QUEST FRONT p14 / R-265",
+      source: `${WEALD_QUEST_FRONT} p14`,
       counts: [
         { kind: "dark", count: 2 },
         { kind: "curio", count: 1 },
@@ -426,7 +427,7 @@ const questDefinitions = [
     expeditionRegion: "weald" as const,
     distribution: roomDistributionSchema.parse({
       questId: "quest:weald:p006",
-      source: "Weald QUEST FRONT p6 / R-265",
+      source: `${WEALD_QUEST_FRONT} p6`,
       counts: [
         { kind: "objective", count: 3 },
         { kind: "empty", count: 1 },
@@ -448,7 +449,7 @@ const questDefinitions = [
     setAsideRoomCardIds: ["room:weald:01", "room:weald:03", "room:weald:06"] as const,
     distribution: roomDistributionSchema.parse({
       questId: "quest:weald:p009",
-      source: "Weald QUEST FRONT p9 / R-265",
+      source: `${WEALD_QUEST_FRONT} p9`,
       counts: [
         { kind: "objective", count: 3 },
         { kind: "empty", count: 1 },
@@ -468,7 +469,7 @@ const questDefinitions = [
     expeditionRegion: "weald" as const,
     distribution: roomDistributionSchema.parse({
       questId: "quest:weald:p012",
-      source: "Weald QUEST FRONT p12 / R-265",
+      source: `${WEALD_QUEST_FRONT} p12`,
       counts: [
         { kind: "objective", count: 3 },
         { kind: "empty", count: 2 },
@@ -488,7 +489,7 @@ const questDefinitions = [
     expeditionRegion: "weald" as const,
     distribution: roomDistributionSchema.parse({
       questId: "quest:weald:p008",
-      source: "Weald QUEST FRONT p8 / R-265",
+      source: `${WEALD_QUEST_FRONT} p8`,
       counts: [{ kind: "lair", count: 3 }],
       randomizeNonObjective: 5,
     }),
@@ -503,7 +504,7 @@ const questDefinitions = [
     expeditionRegion: "weald" as const,
     distribution: roomDistributionSchema.parse({
       questId: "quest:weald:p010",
-      source: "Weald QUEST FRONT p10 / R-264",
+      source: `${WEALD_QUEST_FRONT} p10`,
       counts: [
         { kind: "empty", count: 1 },
         { kind: "dark", count: 1 },
@@ -524,7 +525,7 @@ const questDefinitions = [
     setAsideRoomCardId: "room:weald:05",
     distribution: roomDistributionSchema.parse({
       questId: "quest:weald:p011",
-      source: "Weald QUEST FRONT p11 / R-264",
+      source: `${WEALD_QUEST_FRONT} p11`,
       counts: [
         { kind: "objective", count: 3 },
         { kind: "dark", count: 2 },
@@ -552,6 +553,9 @@ export const basicQuests = questDefinitions.map((quest) => {
   // 核心任务的分布来源只登记印刷定位；R/Q、图样哈希与审阅日期留在裁定和审阅文档。
   const corePage = /^quest:p(\d{3})$/.exec(quest.id)?.[1];
   if (corePage && quest.distribution.source !== `${QUEST_FRONT} p${Number(corePage)}`)
+    throw new Error(`${quest.id} 任务分布来源不是印刷定位`);
+  const wealdPage = /^quest:weald:p(\d{3})$/.exec(quest.id)?.[1];
+  if (wealdPage && quest.distribution.source !== `${WEALD_QUEST_FRONT} p${Number(wealdPage)}`)
     throw new Error(`${quest.id} 任务分布来源不是印刷定位`);
   return { ...quest, printedName: card.name, restPoints: card.restPoints };
 });
