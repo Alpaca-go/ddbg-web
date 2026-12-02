@@ -225,7 +225,7 @@ export function deployShufflingHorrorI(state: GameState): ApplyResult {
       provisionWindows: true,
     }).battle!;
     const message =
-      "Shuffling Horror 已按 R-182 部署：Boss 进攻/H，四英雄按 R-163 姿态区；等待显式 startBattle 洗先攻（combatReady: true）。";
+      "Shuffling Horror 已在专属房间部署：Boss 进攻/H，四英雄按姿态区；等待显式 startBattle 洗先攻（combatReady: true）。";
     return {
       state: {
         ...state,

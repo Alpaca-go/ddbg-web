@@ -39,8 +39,7 @@ export const shriekerIBossScript: BossScriptDefinition = {
               resolvedScriptId: SHRIEKER_I_SCRIPT_ID,
               questId: "quest:p019",
               combatEntry: SHRIEKER_I_DEPLOYMENT_ENTRY,
-              rulesRef: ["W3", "R30", "R-261", "R-262"],
-              wiringHold: "R30 边缘房由正式出征入口布置",
+              wiringHold: "出征 Boss 与战斗卡已确定",
             },
           }
         : { status: "stub", message: "Shrieker I 需要显式运行时版本与实际威胁" },

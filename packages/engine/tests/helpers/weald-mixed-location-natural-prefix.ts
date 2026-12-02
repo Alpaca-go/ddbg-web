@@ -299,7 +299,6 @@ export function wealdMixedLocationActTwoReadyBoundary(
         questId: "quest:p019",
         resolvedScriptId: entry.script,
         combatEntry: { ...getBossScript(entry.script)!.combatEntry! },
-        rulesRef: ["R35", "W3"],
         layoutWiringHold: "混合 II 遗迹最近击败（明示边界）",
       },
     },

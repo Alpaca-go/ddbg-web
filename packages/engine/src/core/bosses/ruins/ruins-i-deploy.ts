@@ -91,15 +91,11 @@ const FAMILY = {
     name: "Prophet",
     roomId: "room:ruins:11",
     roomName: "Prophet Room",
-    ruling: "R-173",
-    geometry: "R-167",
   },
   collector: {
     name: "Collector",
     roomId: "room:ruins:12",
     roomName: "Collector Room",
-    ruling: "R-175",
-    geometry: "R-168",
   },
 } as const;
 
@@ -134,7 +130,6 @@ function deployRuinsBoss(state: GameState, family: Family, level: 1 | 2 | 3): Ap
   const roomId = meta.roomId;
   const roomName = meta.roomName;
   const bossName = `${meta.name} ${ROMAN[level]}`;
-  const ruling = level === 1 ? meta.ruling : `${meta.geometry} 几何 / ${meta.ruling} 模式`;
   const collector = family === "collector";
   const d = state.dungeon;
   const plan = d?.faceTheThreatEmbarkPlan;
@@ -260,8 +255,8 @@ function deployRuinsBoss(state: GameState, family: Family, level: 1 | 2 | 3): Ap
       provisionWindows: true,
     }).battle!;
     const message = collector
-      ? `${bossName} 已按 ${ruling} 部署，等待开始战斗。`
-      : `${bossName} 已按 ${ruling} 部署：Boss 进攻姿态/E，英雄按姿态部署 C/D/H；等待显式 startBattle 洗先攻。完整 Boss 准入与 combatReady 停点保持。`;
+      ? `${bossName} 已在专属房间部署，等待开始战斗。`
+      : `${bossName} 已在专属房间部署：Boss 进攻姿态/E，英雄按姿态部署 C/D/H；等待显式 startBattle 洗先攻。完整 Boss 准入与 combatReady 停点保持。`;
     return {
       state: {
         ...state,

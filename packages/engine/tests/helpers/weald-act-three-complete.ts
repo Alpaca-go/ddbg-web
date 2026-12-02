@@ -48,7 +48,6 @@ export function wealdActThreeCompleteFixture(
         questId: "quest:p019",
         resolvedScriptId: entry.script,
         combatEntry: { ...getBossScript(entry.script)!.combatEntry! },
-        rulesRef: ["R35", "R-191"],
         layoutWiringHold: "明示几何未审夹具",
       },
       questSummary: {

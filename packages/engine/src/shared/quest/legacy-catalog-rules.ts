@@ -1,3 +1,5 @@
+import { upgradeLegacyCoreBossDungeon } from "../../core/bosses/legacy-save-metadata";
+import type { DungeonState } from "../dungeon/dungeon";
 import { curioCardSchema, planCurioEffects } from "../../../../data/src/shared/curios/curio";
 import { HEART_OF_DARKNESS } from "../../../../data/src/core/bosses/final/heart-of-darkness";
 import { GESTATING_HEART } from "../../../../data/src/core/bosses/final/gestating-heart";
@@ -519,8 +521,18 @@ export function upgradeLegacyCatalogRules(
     });
   const upgradeGame = (old: unknown, current: unknown): unknown =>
     upgradeFields(old, current, {
-      dungeon: (old, current) =>
-        upgradeFields(old, current, {
+      dungeon: (old, current) => {
+        const before = record(old);
+        const after = record(current);
+        const dungeon =
+          before && after
+            ? upgradeLegacyCoreBossDungeon(
+                before as unknown as DungeonState,
+                after as unknown as DungeonState,
+                equal,
+              )
+            : old;
+        return upgradeFields(dungeon, current, {
           battleCatalog: catalog,
           resolveCards: upgradeResolveCards,
           conditions: upgradeConditions,
@@ -528,7 +540,8 @@ export function upgradeLegacyCatalogRules(
           roomCards: upgradeRoomCards,
           curio: upgradeCurioStop,
           pending: upgradeBossChoice,
-        }),
+        });
+      },
       battle: upgradeBattle,
       trinketChoice: (old, current) => upgradeFields(old, current, { original: upgradeGame }),
     });

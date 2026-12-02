@@ -124,7 +124,6 @@ it("混合生产路径无 bossExpeditionRegion：I 级首击败遗迹 Boss 仍�
       questId: "quest:p019" as const,
       resolvedScriptId: entry.script,
       combatEntry: { ...getBossScript(entry.script)!.combatEntry! },
-      rulesRef: ["R35", "W3"],
       layoutWiringHold: "混合 I 级遗迹首击败",
     },
   };
@@ -147,7 +146,6 @@ it("混合生产路径无 bossExpeditionRegion：最近击败为遗迹脚本时 
     questId: "quest:p019" as const,
     resolvedScriptId: entry.script,
     combatEntry: { ...getBossScript(entry.script)!.combatEntry! },
-    rulesRef: ["R35", "W3"],
     layoutWiringHold: "混合 II 遗迹最近击败",
   };
   const state: GameState = {

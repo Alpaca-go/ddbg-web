@@ -35,6 +35,7 @@ import { scoutAheadPlanProblem } from "./hamlet-scout-ahead";
 import { expandRoomDistributionForEmbark } from "../core/room-distribution-expand";
 import { roomCardsForQuest } from "../dungeon/dungeon-objective";
 import {
+  FACE_EMBARK_LAYOUT_PLACED,
   resolveFaceTheThreatEmbarkForChoose,
   resolveFaceTheThreatOfferAtNextQuest,
 } from "../../core/bosses/face-the-threat-embark-runtime";
@@ -662,7 +663,7 @@ export function chooseNextQuest(
             ? {
                 ...faceEmbark.plan,
                 roomPlacement: "edgeRoomsR30" as const,
-                layoutWiringHold: "R30 边缘房代币已布置；Boss 专属战斗房间由各 Boss deploy* 绑定",
+                layoutWiringHold: FACE_EMBARK_LAYOUT_PLACED,
               }
             : faceEmbark.plan,
         }
@@ -698,7 +699,7 @@ export function chooseNextQuest(
     quest.id === "quest:p011" ? "；Warm Up the Halls待开局改Torch（QUEST p11）" : "";
   const faceNote =
     faceEmbark.kind === "ok"
-      ? `；Face the Threat→${faceEmbark.plan.resolvedScriptId}（${faceEmbark.plan.combatEntry.combatMonsterCardId}；${bossEdgeRooms ? "R30 边缘房与专属战斗房间已接线" : "layout hold"}）`
+      ? `；Face the Threat→${faceEmbark.plan.resolvedScriptId}（${faceEmbark.plan.combatEntry.combatMonsterCardId}；${bossEdgeRooms ? "边缘房代币已布置" : "等待布置边缘房代币"}）`
       : "";
   return {
     state: { ...state, dungeon: next },

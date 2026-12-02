@@ -27,7 +27,10 @@ import {
   isFormalHeroRosterPendingAttributes,
 } from "../core/formal-roster-catalog";
 import { FACE_THE_THREAT_QUEST_ID } from "../../core/bosses/quest-bridge";
-import { requireFaceTheThreatEmbarkPlanForSandbox } from "../../core/bosses/face-the-threat-embark-runtime";
+import {
+  FACE_EMBARK_LAYOUT_PLACED,
+  requireFaceTheThreatEmbarkPlanForSandbox,
+} from "../../core/bosses/face-the-threat-embark-runtime";
 
 import { placeFaceTheThreatRooms } from "../../core/bosses/edge-room-placement";
 
@@ -322,7 +325,7 @@ export function createCoreDungeonQuest(
         ? {
             ...plan,
             roomPlacement: "edgeRoomsR30" as const,
-            layoutWiringHold: "R30 边缘房代币已布置；Boss 专属战斗房间由各 Boss deploy* 绑定",
+            layoutWiringHold: FACE_EMBARK_LAYOUT_PLACED,
           }
         : plan,
     },

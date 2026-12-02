@@ -226,7 +226,7 @@ export function deployMammothCystI(state: GameState): ApplyResult {
       provisionWindows: true,
     }).battle!;
     const message =
-      "Mammoth Cyst 已按 R-184 部署：Boss 进攻/H，四英雄均 K；等待显式 startBattle 洗先攻（combatReady: true；开战不预置 White Cell）。";
+      "Mammoth Cyst 已在专属房间部署：Boss 进攻/H，四英雄均 K；等待显式 startBattle 洗先攻（combatReady: true；开战不预置 White Cell）。";
     return {
       state: {
         ...state,

@@ -25,8 +25,7 @@ export const R121_BOSS_SLOT_LAYOUTS = {
   "quest_map:p012": R121_BOSS_SLOTS_QUEST_MAP_P012,
 } as const satisfies Record<string, readonly string[]>;
 
-export const FACE_EMBARK_WIRING_HOLD =
-  "边缘房选图 / R-121 三格洗牌与 room token 写入 dungeon 未接（R-121 §6、R-046；最暗 p016–p018 Boss 击败判定仍 hold）";
+export const FACE_EMBARK_WIRING_HOLD = "出征 Boss 与战斗卡已确定";
 
 export const BOSS_SLOT_WIRING_HOLD =
   "目标 + 2 随机非目标洗入三格与 room token 写入 dungeon 未接（R-121 §6、R-046）";
@@ -116,7 +115,6 @@ export function defaultFaceTheThreatEmbarkHook(
       resolvedScriptId,
       questId: ctx.questId as BasicQuestId,
       combatEntry,
-      rulesRef: ["spec:§14.1", "R30", "R35", "R11", FACE_THE_THREAT_QUEST_ID, resolvedScriptId],
       wiringHold: FACE_EMBARK_WIRING_HOLD,
     },
   };

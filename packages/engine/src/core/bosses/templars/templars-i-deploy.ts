@@ -222,7 +222,7 @@ export function deployTemplarsI(state: GameState): ApplyResult {
       provisionWindows: true,
     }).battle!;
     const message =
-      "Templars 已按 R-180 部署：Impaler 进攻/M、Warlord 远程/C，四英雄按 R-162 姿态区；等待显式 startBattle 洗先攻（combatReady: true）。";
+      "Templars 已在专属房间部署：Impaler 进攻/M、Warlord 远程/C，四英雄按姿态区；等待显式 startBattle 洗先攻（combatReady: true）。";
     return {
       state: {
         ...state,

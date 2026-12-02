@@ -76,7 +76,7 @@ it("四 Boss I–III 按实际威胁绑定专属房间；不抽普通牌、不�
         expect(reason).toContain("deployCollectorIII");
       else if (family === "fanatic" && level === 2) expect(reason).toContain("deployFanaticII");
       else if (family === "fanatic" && level === 3) expect(reason).toContain("deployFanaticIII");
-      else expect(reason).toContain("生产战斗尚未获批接通");
+      else expect(reason).toContain("部署与战斗尚不可用");
       expect(after).toEqual({
         ...before,
         roomCards: { ...before.roomCards!, active: after.roomCards!.active },

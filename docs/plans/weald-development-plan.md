@@ -9,6 +9,8 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 
 ## 当前进度与下一步
 
+- **2026-12-03 Phase D6 核心 Boss 房间停点与存档说明。** 已迁移 Ruins 和 Darkest 中段 Boss 的活动房说明、最暗中段 Boss 遭遇与历史部署记录，以及 Face the Threat 出征说明。旧档按回放结果重建完整旧记录，补充遗迹部署、最暗绑房与部署、出征计划的严格回放用例。已核对历史文案、TypeScript 语法和补丁空白，Vitest 与质量命令待集中验收。无需新裁定，既有待确认项保留。下一批接村庄，再接地牢和 Web。 [本批出处与验收清单](../reviews/core-boss-stop-provenance-2026-12-03.md)
+
 - **2026-12-03 Phase D6 Weald Boss 房间停点。** Hag、Shrieker、Pounder 的专属房和部署停点已改用状态文案，同步清理技能拒绝、炮击与威胁事件。存档按 canonical 房卡、已知旧文案和完整活动房记录精确转换，可与 D4 的普通房卡目录转换叠加。已补 Hag 严格回放正反例，测试及质量命令留到集中验收。下一批处理核心 Boss 活动房停点、出征与部署计划中的存档说明，再接村庄、地牢及 Web。 [本批出处](../reviews/weald-boss-room-provenance-2026-12-03.md)
 
 - **2026-12-02 核心盒与 Weald 其余目录统一。** Curio 共用 schema 与牌池归入共享目录。两包的任务定义各自维护，共享目录保持原有出征顺序。两包的怪物构建入口同名，共享归一与包内核准各自归位。核心盒 Boss 数据和测试按 Boss 或地点分组，Weald 共用 Boss 印刷校验归入 Boss 目录。核心盒 20 份和 Weald 6 份生成文件与发布目录逐字节一致，共享任务目录 34 项及顺序一致。定向验证 54 文件 258 项通过，typecheck、lint、生产 build 通过。全量 Vitest 5392 项通过、11 项跳过、3 项因 D6 旧文案断言失败。三处断言已改成具体规则条件，定向复跑 3 文件 18 项全部通过。Evil Eye 与 Temple of the Chosen 页面冒烟 2 项通过。

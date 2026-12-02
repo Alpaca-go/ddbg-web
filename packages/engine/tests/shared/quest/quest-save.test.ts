@@ -426,9 +426,22 @@ it("Face the Threat 旧快照可缺布局说明，已有说明和其他布局字
   expect(after.dungeon!.faceTheThreatEmbarkPlan?.layoutWiringHold).toBeTruthy();
   const save = createQuestSave(bossStart, [command], after, coreQuestSources);
   const snapshot = save.snapshot as {
-    dungeon: { faceTheThreatEmbarkPlan: { layoutWiringHold?: string; resolvedScriptId: string } };
+    dungeon: {
+      faceTheThreatEmbarkPlan: {
+        layoutWiringHold?: string;
+        resolvedScriptId: string;
+        rulesRef?: string[];
+      };
+    };
   };
   const plan = snapshot.dungeon.faceTheThreatEmbarkPlan;
+  plan.rulesRef = ["spec:§14.1", "R30", "R35", "R11", "quest:p019", plan.resolvedScriptId];
+  plan.layoutWiringHold =
+    "边缘房选图 / R-121 三格洗牌与 room token 写入 dungeon 未接（R-121 §6、R-046；最暗 p016–p018 Boss 击败判定仍 hold）";
+  expect(roundTrip(save).game).toEqual(after);
+  plan.rulesRef.push("额外出处");
+  expect(() => roundTrip(save)).toThrow(/不一致/);
+  plan.rulesRef.pop();
   delete plan.layoutWiringHold;
   expect(roundTrip(save).game).toEqual(after);
   plan.layoutWiringHold = "篡改的说明";

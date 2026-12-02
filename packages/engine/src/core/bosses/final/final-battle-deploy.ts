@@ -232,7 +232,7 @@ export function deployFinalBattleForm(state: GameState): ApplyResult {
   const areas = [...roomTileBattleAreas(tile)];
   const deployment = tile.deployment;
   const geometryNote =
-    "Ancestor Room 已按 R-186 部署：十一区 R-165，英雄 K/I/K/C、怪物 E/B/A/J；tile usable 仍 false、无 ancestorGlory 运行时";
+    "Ancestor Room 已在十一区板块部署：英雄 K/I/K/C、怪物 E/B/A/J；板块仅用于最终战，Ancestor Glory 尚不可用";
   let monsters: readonly MonsterCardView[] = d.battleCatalog.monsters;
   const rngCursor = state.battle?.rngCursor ?? d.cursor;
   const reflectionStances: SkillStance[] = ["defensive", "ranged", "support"];

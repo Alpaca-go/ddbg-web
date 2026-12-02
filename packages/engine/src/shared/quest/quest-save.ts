@@ -1,6 +1,7 @@
 import { withFanaticRules } from "../../core/bosses/fanatic/fanatic-rules-compat";
 import { restoreLegacyWealdTargets } from "../../weald/monsters/weald-target-compat";
 import { withCoreMonsterHeaderRules } from "../../core/monsters/core-monster-header-compat";
+import { upgradeLegacyCoreBossDungeon } from "../../core/bosses/legacy-save-metadata";
 import { upgradeLegacyCatalogRules } from "./legacy-catalog-rules";
 import { migrateLegacyCardIds } from "./legacy-card-ids";
 import { DARKEST_BOSS_CATALOG_CARD_IDS } from "../../core/bosses/darkest/darkest-boss-catalog";
@@ -336,25 +337,6 @@ export function createQuestSave(
     throw new Error("当前状态与任务入口及命令日志不一致，未保存");
   return save;
 }
-/** 旧出征存档的可选布局说明可能没有序列化。仅补入与回放完全匹配的说明。 */
-function upgradeMissingFaceTheThreatLayoutNote(snapshot: unknown, replayed: GameState): unknown {
-  const old = snapshot as GameState | null;
-  const before = old?.dungeon?.faceTheThreatEmbarkPlan;
-  const after = replayed.dungeon?.faceTheThreatEmbarkPlan;
-  if (
-    !old?.dungeon ||
-    !before ||
-    typeof before !== "object" ||
-    !after?.layoutWiringHold ||
-    Object.hasOwn(before, "layoutWiringHold")
-  )
-    return snapshot;
-  const plan = { ...before, layoutWiringHold: after.layoutWiringHold };
-  return canonical(plan) === canonical(after)
-    ? { ...old, dungeon: { ...old.dungeon, faceTheThreatEmbarkPlan: plan } }
-    : snapshot;
-}
-
 export function loadQuestSave(
   input: unknown,
   sources: CoreQuestSources,
@@ -454,18 +436,12 @@ export function loadQuestSave(
     ),
   );
   let snapshotKey = canonical(
-    upgradeMissingFaceTheThreatLayoutNote(
-      upgradeFallenHeroSnapshot(upgradeNomadPrompt(snapshot, restored.game), restored.game),
-      restored.game,
-    ),
+    upgradeFallenHeroSnapshot(upgradeNomadPrompt(snapshot, restored.game), restored.game),
   );
   if (restoredKey !== snapshotKey)
     snapshotKey = canonical(
-      upgradeMissingFaceTheThreatLayoutNote(
-        upgradeFallenHeroSnapshot(
-          upgradeNomadPrompt(upgradeTrinketR127Metadata(snapshot), restored.game),
-          restored.game,
-        ),
+      upgradeFallenHeroSnapshot(
+        upgradeNomadPrompt(upgradeTrinketR127Metadata(snapshot), restored.game),
         restored.game,
       ),
     );
@@ -494,9 +470,19 @@ export function loadQuestSave(
               : {}),
           },
         };
+        const legacySnapshot = previousDungeon
+          ? {
+              ...(save.snapshot as GameState),
+              dungeon: upgradeLegacyCoreBossDungeon(
+                previousDungeon,
+                d,
+                (a, b) => canonical(a) === canonical(b),
+              ),
+            }
+          : save.snapshot;
         // 旧日志必须先完整匹配；仅固定入口字段/占位计划可升级，玩家、待选与RNG仍逐项相等。
         if (
-          canonicalReplay(legacy, legacySave) === canonical(save.snapshot) &&
+          canonicalReplay(legacy, legacySave) === canonical(legacySnapshot) &&
           canonicalReplay(upgraded, legacySave) === restoredKey
         ) {
           snapshotKey = restoredKey;

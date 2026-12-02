@@ -228,8 +228,7 @@ export function deployDarkestMidBoss(state: GameState): ApplyResult {
   }
   const heroes = buildHeroEntities(state, refuse);
   if (!Array.isArray(heroes)) return heroes;
-  const geometryNote =
-    "专属 Room Tile 几何与印刷部署仍 hold；使用 darkest-mid-boss-* 占位区域（R-048）";
+  const geometryNote = "该部署使用临时区域";
   try {
     const battle = createBattleState(state.seed, {
       roomName: roomLabel(plan),
@@ -270,7 +269,7 @@ export function deployDarkestMidBoss(state: GameState): ApplyResult {
       events: [
         {
           type: "dungeonUpdated",
-          message: `${geometryNote}；已登记 ${plan.resolvedScriptId} 实体，等待 startBattle，不宣称 Boss 技能已可玩`,
+          message: `${geometryNote}；已登记 ${plan.resolvedScriptId} 实体，等待 startBattle`,
         },
       ],
     };

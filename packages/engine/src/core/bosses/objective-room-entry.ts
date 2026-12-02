@@ -55,7 +55,7 @@ function ruinsBossObjectiveBlockedReason(
   family: keyof typeof rooms,
 ): string {
   const binding = `${cardName} 已绑定 ${scriptId}（${combatMonsterCardId}）`;
-  const tail = "保留房间牌，不能改抽普通房间（R30 / R-048）。";
+  const tail = "保留房间牌，不能改抽普通房间。";
   const deploy = scriptId.endsWith(":1")
     ? RUINS_I_DEPLOY_COMMAND[family as keyof typeof RUINS_I_DEPLOY_COMMAND]
     : scriptId.endsWith(":2")
@@ -64,7 +64,7 @@ function ruinsBossObjectiveBlockedReason(
         ? RUINS_III_DEPLOY_COMMAND[family as keyof typeof RUINS_III_DEPLOY_COMMAND]
         : undefined;
   if (deploy) return `${binding}；下一步专用 ${deploy}，${tail}`;
-  return `${binding}；专属房间几何、印刷部署及生产战斗尚未获批接通，${tail}`;
+  return `${binding}；专属房间、部署与战斗尚不可用，${tail}`;
 }
 
 /** R30：目标房使用实际 Boss 的专属房间，不抽普通房间牌、不消费 RNG。 */

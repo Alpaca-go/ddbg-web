@@ -118,7 +118,6 @@ export function wealdActReadyFixture(level: 1 | 2, boss: WealdBossIdentity): Gam
         questId: "quest:p019",
         resolvedScriptId: entry.script,
         combatEntry: { ...getBossScript(entry.script)!.combatEntry! },
-        rulesRef: ["R35"],
         layoutWiringHold: "明示几何未审夹具",
       },
       questSummary: {
@@ -160,7 +159,6 @@ export function wealdMixedActReadyFixture(
         questId: "quest:p019",
         resolvedScriptId: wealdEntry.script,
         combatEntry: { ...getBossScript(wealdEntry.script)!.combatEntry! },
-        rulesRef: ["R35", "W3"],
         layoutWiringHold: "混合地点夹具",
       },
       completedRegularQuests: [

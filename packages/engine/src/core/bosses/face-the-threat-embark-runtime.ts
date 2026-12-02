@@ -12,15 +12,15 @@ import type { BossCombatEntryRefs, BossFaceTheThreatEmbarkPlan, BossScriptId } f
 /** spec §2.1 / §14.1：每幕 2 个普通任务后再接 Face the Threat。 */
 export const REGULAR_QUESTS_PER_ACT_BEFORE_FACE_THE_THREAT = 2 as const;
 
-/** 与钩子 `wiringHold` 一致；layout / R-121 仍 hold。 */
 export const FACE_EMBARK_LAYOUT_WIRING_HOLD = FACE_EMBARK_WIRING_HOLD;
+
+export const FACE_EMBARK_LAYOUT_PLACED = "边缘房代币已布置；进入目标房后可部署 Boss 专属战斗房间";
 
 /** `chooseNextQuest` 成功后写入 dungeon；供 Boss 遭遇 / 后续 R-121 读取。 */
 export type StoredFaceTheThreatEmbarkPlan = {
   readonly resolvedScriptId: BossScriptId;
   readonly questId: typeof FACE_THE_THREAT_QUEST_ID;
   readonly combatEntry: BossCombatEntryRefs;
-  readonly rulesRef: readonly string[];
   readonly layoutWiringHold: string;
   readonly roomPlacement?: "edgeRoomsR30";
 };
@@ -37,7 +37,6 @@ export function storedFaceTheThreatEmbarkPlanFromHook(
     resolvedScriptId: value.resolvedScriptId,
     questId: FACE_THE_THREAT_QUEST_ID,
     combatEntry: value.combatEntry,
-    rulesRef: value.rulesRef,
     layoutWiringHold: FACE_EMBARK_LAYOUT_WIRING_HOLD,
   };
 }
@@ -105,7 +104,7 @@ export function faceTheThreatEmbarkLevelMismatchReason(
 ): string | null {
   const campaignLevel = readCampaignLevel(d);
   if (d.trinkets && d.trinkets.level !== campaignLevel) {
-    return "地牢饰品等级须等于战役等级，未出征 Face the Threat（R35）";
+    return "地牢饰品等级须等于战役等级，未出征 Face the Threat";
   }
   return null;
 }
