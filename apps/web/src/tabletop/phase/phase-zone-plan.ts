@@ -85,7 +85,7 @@ export const PHASE_ZONE_PLAN: Record<FlowPhaseId, PhaseZonePlan> = {
     topLeft: "任务名 · 完成目标",
     topRight: "金币 · 补给换金进度",
     party: "4 名英雄 · XP +n · 苦难/美德转怪癖 · 阵亡灰化",
-    initiative: "结算台步骤 R32 a→d",
+    initiative: "回村结算步骤",
     center: "苦难卡翻怪癖 · 补给骰变金币",
     deckStacks: false,
     detail: "任务 XP 计算明细",

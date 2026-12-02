@@ -40,7 +40,7 @@ export function drawDungeonCurio(state: GameState, rollId: string, optionId: str
     !dungeonCurioCatalogValid(d) ||
     c.active
   )
-    return refuse(state, "需要完整 24 张 Curio 与有效探索停点（R-048）；未抽牌、未消费 Torch");
+    return refuse(state, "需要完整 24 张 Curio 与有效探索停点；未抽牌、未消费 Torch");
   const heroId = fromRoom ? "" : roll?.heroId;
   if (!fromRoom && (!heroId || !d.heroes.some((h) => h.id === heroId && !h.dead)))
     return refuse(state, "Curio 处理英雄无效；未抽牌或消耗 Torch");
@@ -50,9 +50,9 @@ export function drawDungeonCurio(state: GameState, rollId: string, optionId: str
     new Set(available).size !== 24 ||
     available.some((id) => !c.cards.some((card) => card.id === id))
   )
-    return refuse(state, "Curio 牌池不守恒，拒绝缩减牌堆（R-048）");
+    return refuse(state, "Curio 牌池不守恒，拒绝缩减牌堆");
   if (c.deck?.length === 0)
-    return refuse(state, "Curio 已抽空；本次地牢不洗回弃牌，未消费 Torch（R-068；回村洗回见 R32）");
+    return refuse(state, "Curio 已抽空；本次地牢不洗回弃牌，未消费 Torch；弃牌在回村时洗回");
   const protectedCard = optionId.startsWith("use:");
   const tokenId = optionId.slice(4);
   if (
@@ -138,7 +138,7 @@ export function drawDungeonCurio(state: GameState, rollId: string, optionId: str
   if (fromRoom) {
     const pending = {
       id: `dungeon-room-curio-hero:${d.decision}`,
-      prompt: "选择处理已揭示房间 Curio 的英雄（R15）",
+      prompt: "选择处理已揭示房间 Curio 的英雄",
       options: d.heroes.filter((h) => !h.dead).map((h) => ({ id: h.id, label: h.id })),
     };
     let result: ApplyResult = {

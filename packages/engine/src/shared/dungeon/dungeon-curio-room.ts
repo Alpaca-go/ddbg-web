@@ -51,7 +51,7 @@ export function beginDungeonCurioRoom(state: GameState): ApplyResult {
     d.cursor < 0 ||
     d.heroes.some((h) => h.dead)
   )
-    return refuse(state, "需要未结算 Curio 房间与完整牌池；守卫骰不能重掷（R15）");
+    return refuse(state, "需要未结算 Curio 房间与完整牌池；守卫骰不能重掷");
   const forced = readCurioRoomAlwaysGuarded(d);
   const rng = createRng(state.seed);
   for (let i = 0; i < d.cursor; i++) rng.next();
@@ -81,8 +81,8 @@ export function beginDungeonCurioRoom(state: GameState): ApplyResult {
       {
         type: "dungeonUpdated",
         message: forced
-          ? "Rising Threat：Curio 房必有守卫（R-197），不掷守卫骰；守卫战只抽 1 只 II 级怪"
-          : `Curio 房间守卫骰 ${guardRoll}：${guarded ? "有守卫，须战斗胜利" : "无守卫，选择处理英雄"}（R15）`,
+          ? "Rising Threat：Curio 房必有守卫，不掷守卫骰；守卫战只抽 1 只 II 级怪"
+          : `Curio 房间守卫骰 ${guardRoll}：${guarded ? "有守卫，须战斗胜利" : "无守卫，选择处理英雄"}`,
       },
       ...result.events,
     ],
@@ -103,7 +103,7 @@ export function awaitDungeonRoomCurio(state: GameState): ApplyResult {
     return refuse(state, "Curio 房间奖励尚不可处理");
   const pending = {
     id: `dungeon-room-curio-draw:${d.decision}`,
-    prompt: "抽卡前决定是否使用 Torch 忽略负面效果（R14–15）",
+    prompt: "抽卡前决定是否使用 Torch 忽略负面效果",
     options: [
       ...(d.explorationSetup?.provisions ?? [])
         .filter((t) => t.face === "torch")
@@ -171,7 +171,7 @@ export function chooseDungeonRoomCurio(
       state: { ...state, dungeon: selected },
       events: [
         ...passive.events,
-        { type: "dungeonUpdated", message: `${hero.id} 处理已抽房间 Curio，等待结算（R15）` },
+        { type: "dungeonUpdated", message: `${hero.id} 处理已抽房间 Curio，等待结算` },
       ],
     };
   }

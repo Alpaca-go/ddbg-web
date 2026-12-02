@@ -62,9 +62,7 @@ export function resolveDungeonTrap(state: GameState, rollId: string, heroId: str
     d.cursor === Number.MAX_SAFE_INTEGER ||
     statusStackProblem(stacks)
   )
-    return refuse(
-      "陷阱攻击需要获批英雄身份、HL / Life / Dodge、有效生命 / 状态、DL / 光照及 RNG（R-048）",
-    );
+    return refuse("陷阱攻击需要获批英雄身份、HL / Life / Dodge、有效生命 / 状态、DL / 光照及 RNG");
   const rng = createRng(state.seed);
   for (let i = 0; i < d.cursor; i++) rng.next();
   const roll = rollD10(rng);
@@ -93,7 +91,7 @@ export function resolveDungeonTrap(state: GameState, rollId: string, heroId: str
     events.push(
       ...result.events.map((event) =>
         event.type === "heroHealthResolved" && typeof input !== "string" && input.woundAmounts
-          ? { ...event, message: "陷阱伤害与同批追加伤口、死门已结算（R14、R-026、R29）" }
+          ? { ...event, message: "陷阱伤害与同批追加伤口、死门已结算" }
           : event,
       ),
     );
@@ -166,7 +164,7 @@ export function resolveDungeonTrap(state: GameState, rollId: string, heroId: str
     state,
     changed,
     rollId,
-    `${heroId} Trap：d10=${roll}，Acc 8 − Dodge ${dodge}，Crit 2；${cancelled ? "英雄死亡，攻击中止" : hit ? `${critical ? "暴击" : "命中"}，${damage} 伤害${critical ? "、暴击基础压力1（追加压力按R-069合并）" : ""}` : "闪避"}（DL ${config.dungeonLevel}，R-003 / R-031）`,
+    `${heroId} Trap：d10=${roll}，Acc 8 − Dodge ${dodge}，Crit 2；${cancelled ? "英雄死亡，攻击中止" : hit ? `${critical ? "暴击" : "命中"}，${damage} 伤害${critical ? "、暴击基础压力1（计入同批追加压力）" : ""}` : "闪避"}（DL ${config.dungeonLevel}）`,
   );
   return { ...result, events: [...events, ...result.events] };
 }

@@ -92,7 +92,7 @@ export function visitBlacksmith(state: GameState, command: BlacksmithCommand): A
     h.blockedBuildings.includes("blacksmith") ||
     h.visitedBuildings?.includes("blacksmith")
   )
-    return rejectBattleCommand(state, "请按村庄当天顺序访问未封锁/占用的铁匠，需1金（R33/34）");
+    return rejectBattleCommand(state, "请按村庄当天顺序访问未封锁/占用的铁匠，需1金");
   const selected = options(state).find(({ original }) => original.id === command.skillId);
   const prior = hero.nextQuestSkillUpgrades === undefined ? [] : hero.nextQuestSkillUpgrades;
   if (
@@ -116,7 +116,7 @@ export function visitBlacksmith(state: GameState, command: BlacksmithCommand): A
     new Set(prior.map((u) => u.originalSkillId)).size !== prior.length ||
     !selected
   )
-    return rejectBattleCommand(state, "铁匠需要有效的已装备原卡与已核实高等级卡，未付款（R-048）");
+    return rejectBattleCommand(state, "铁匠需要有效的已装备原卡与已核实高等级卡，未付款");
   const level = recoveryBuildingLevel(d, "blacksmith"),
     previousDice = hero.nextQuestProvisionDice === undefined ? 0 : hero.nextQuestProvisionDice;
   if (
@@ -125,7 +125,7 @@ export function visitBlacksmith(state: GameState, command: BlacksmithCommand): A
       previousDice < 0 ||
       !Number.isSafeInteger(previousDice + 1))
   )
-    return rejectBattleCommand(state, "下次任务奖励补给骰数量无效，未付款或消耗行动（R-041）");
+    return rejectBattleCommand(state, "下次任务奖励补给骰数量无效，未付款或消耗行动");
   const updated = {
     ...hero,
     nextQuestSkillUpgrades: [
@@ -145,7 +145,7 @@ export function visitBlacksmith(state: GameState, command: BlacksmithCommand): A
     events: [
       {
         type: "dungeonUpdated",
-        message: `${hero.id}支付1金：${selected.original.name}下次任务按${selected.upgraded.level}级使用${level === 3 ? "，奖励补给骰+1" : ""}；原卡保留，出征时装备、任务结束归还（R34）`,
+        message: `${hero.id}支付1金：${selected.original.name}下次任务按${selected.upgraded.level}级使用${level === 3 ? "，奖励补给骰+1" : ""}；原卡保留，出征时装备、任务结束归还`,
       },
     ],
   };

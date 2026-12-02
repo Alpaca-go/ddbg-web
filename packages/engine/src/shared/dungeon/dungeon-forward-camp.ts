@@ -22,19 +22,19 @@ export function setupForwardCamp(
   const d = state.dungeon;
   const refuse = (message: string) => rejectBattleCommand(state, message);
   if (!d || state.battle || !dungeonProvisionWindow(d))
-    return refuse("设营须在导航就绪、完整效果之间进行（R-113）");
+    return refuse("设营须在导航就绪、完整效果之间进行");
   const quest = readBasicQuest(d.questDistribution);
-  if (quest?.id !== "quest:p012") return refuse("仅 Forward Camps III 可在 Empty 房设营（R-113）");
+  if (quest?.id !== "quest:p012") return refuse("仅 Forward Camps III 可在 Empty 房设营");
   const room = d.rooms.find((r) => r.id === d.position);
   if (room?.kind !== "empty" || !room.cleared)
-    return refuse("须在已清理的 Empty 房设营；不移除 Empty 代币（R-113）");
+    return refuse("须在已清理的 Empty 房设营；不移除 Empty 代币");
   const setup = d.explorationSetup;
-  if (!setup) return refuse("缺少探索补给池（R-048）");
+  if (!setup) return refuse("缺少探索补给池");
   const provision = setup.provisions.find((p) => p.id === command.provisionId);
   if (!provision || (provision.face !== "torch" && provision.face !== "tool"))
-    return refuse("设营须消耗 1 颗 Torch 或 1 颗 Tool（Shovel）（R-113）");
+    return refuse("设营须消耗 1 颗 Torch 或 1 颗 Tool（Shovel）");
   const setups = (d.forwardCampSetups ?? 0) + 1;
-  if (!Number.isSafeInteger(setups) || setups < 1) return refuse("设营次数记录无效（R-113）");
+  if (!Number.isSafeInteger(setups) || setups < 1) return refuse("设营次数记录无效");
   const label = provision.face === "torch" ? "Torch" : "Tool（Shovel）";
   return {
     state: {
@@ -52,7 +52,7 @@ export function setupForwardCamp(
     events: [
       {
         type: "dungeonUpdated",
-        message: `${d.position}：消耗 ${label} 设 forward camp（第 ${setups} 次）；Empty 代币保留（R-113）`,
+        message: `${d.position}：消耗 ${label} 设 forward camp（第 ${setups} 次）；Empty 代币保留`,
       },
     ],
   };

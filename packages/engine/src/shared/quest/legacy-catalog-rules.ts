@@ -1,3 +1,10 @@
+import {
+  upgradeLegacyCurioBlock,
+  upgradeLegacyDeploymentStop,
+  upgradeLegacyDungeonChoice,
+  upgradeLegacyRoomStop,
+  upgradeLegacySuspendedBattleEvents,
+} from "./legacy-dungeon-messages";
 import { upgradeLegacyCoreBossDungeon } from "../../core/bosses/legacy-save-metadata";
 import type { DungeonState } from "../dungeon/dungeon";
 import { curioCardSchema, planCurioEffects } from "../../../../data/src/shared/curios/curio";
@@ -498,12 +505,21 @@ export function upgradeLegacyCatalogRules(
       monsters: upgradeRows,
       conditions: upgradeConditions,
     });
-  const upgradeBossChoice = (old: unknown, current: unknown) =>
-    upgradeLegacyBossChoicePrompt(old, current, equal);
+  const upgradeChoice = (old: unknown, current: unknown) =>
+    upgradeLegacyDungeonChoice(upgradeLegacyBossChoicePrompt(old, current, equal), current, equal);
+  const upgradeDeployment = (old: unknown, current: unknown) =>
+    upgradeLegacyDeploymentStop(old, current, equal);
+  const upgradeCurioBlock = (old: unknown, current: unknown) =>
+    upgradeLegacyCurioBlock(old, current, equal);
   const upgradeRoomCards = (old: unknown, current: unknown) =>
     upgradeWealdRoomCatalog(
       upgradeFields(old, current, {
-        active: (old, current) => upgradeLegacyWealdBossRoomReason(old, current, equal),
+        active: (old, current) =>
+          upgradeLegacyRoomStop(
+            upgradeLegacyWealdBossRoomReason(old, current, equal),
+            current,
+            equal,
+          ),
       }),
       current,
       equal,
@@ -516,7 +532,8 @@ export function upgradeLegacyCatalogRules(
       pending: (old, current) =>
         upgradeFields(old, current, {
           prefix: (old, current) => upgradeFields(old, current, { original: upgradeBattle }),
-          choice: upgradeBossChoice,
+          choice: upgradeChoice,
+          events: (old, current) => upgradeLegacySuspendedBattleEvents(old, current, equal),
         }),
     });
   const upgradeGame = (old: unknown, current: unknown): unknown =>
@@ -538,8 +555,17 @@ export function upgradeLegacyCatalogRules(
           conditions: upgradeConditions,
           questDistribution: upgradeQuestDistribution,
           roomCards: upgradeRoomCards,
-          curio: upgradeCurioStop,
-          pending: upgradeBossChoice,
+          curio: (old, current) =>
+            upgradeFields(upgradeCurioStop(old, current), current, {
+              active: upgradeCurioBlock,
+              last: upgradeCurioBlock,
+            }),
+          darkest: (old, current) =>
+            upgradeFields(old, current, { ordinaryDeployment: upgradeDeployment }),
+          monsterPool: (old, current) => upgradeFields(old, current, { active: upgradeDeployment }),
+          replacementPreparation: (old, current) =>
+            upgradeFields(old, current, { choice: upgradeChoice }),
+          pending: upgradeChoice,
         });
       },
       battle: upgradeBattle,

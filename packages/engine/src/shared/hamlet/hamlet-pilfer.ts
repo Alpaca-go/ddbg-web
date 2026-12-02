@@ -30,7 +30,7 @@ function ensureLootPool(d: DungeonState): LootState | { reason: string } {
     !Number.isSafeInteger(loot.provisionCursor) ||
     loot.provisionCursor < 0
   )
-    return { reason: "Pilfer需要守恒的战利品池（R-047、R-048）" };
+    return { reason: "Pilfer需要守恒的战利品池" };
   return loot;
 }
 
@@ -53,9 +53,8 @@ export function usePilfer(state: GameState, hero: Hero): ApplyResult {
     stat.level !== row.level ||
     hero.level !== row.level
   )
-    return rejectBattleCommand(state, "Pilfer只接已核实盗墓者I–III（R-048、R-096）");
-  if (!pool.available.length)
-    return rejectBattleCommand(state, "Pilfer：战利品可用堆已空（R-098）");
+    return rejectBattleCommand(state, "Pilfer只接已核实盗墓者I–III");
+  if (!pool.available.length) return rejectBattleCommand(state, "Pilfer：战利品可用堆已空");
   if (!Number.isSafeInteger(d.cursor) || d.cursor < 0 || !Number.isSafeInteger(d.cursor + 1))
     return rejectBattleCommand(state, "Pilfer RNG游标无效");
   const rng = createRng(state.seed);
@@ -83,7 +82,7 @@ export function usePilfer(state: GameState, hero: Hero): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: `Pilfer：抽取战利品标记 ${drawn.id}（${drawn.kind}）入已抽取堆；未翻面结算（Hero STAT、R33、R-096、R-098）`,
+        message: `Pilfer：抽取战利品标记 ${drawn.id}（${drawn.kind}）入已抽取堆；未翻面结算`,
       },
     ],
   };

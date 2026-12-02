@@ -31,7 +31,7 @@ export function resolveDungeonPressure(
     catalog.some((c) => c.verification.unverified) ||
     ["virtue", "affliction"].some((role) => catalog.filter((c) => c.role === role).length !== 5)
   )
-    return blocked("压力已支付；等待完整获批五美德 / 五苦难牌堆（R-048），未掷骰");
+    return blocked("压力已支付；等待完整获批五美德 / 五苦难牌堆，未掷骰");
   const assigned = resolveHolders(d, d.heroes).flatMap((h) =>
     h.resolveCardId ? [h.resolveCardId] : [],
   );
@@ -68,7 +68,7 @@ export function resolveDungeonPressure(
       events.push({
         type: "heartAttack",
         entityId: hero.id,
-        message: "探索压力 10：已有美德 / 苦难，心脏病死亡（R28）",
+        message: "探索压力 10：已有美德 / 苦难，心脏病死亡",
       });
       continue;
     }
@@ -135,7 +135,7 @@ export function resolveDungeonPressure(
       entityId: hero.id,
       roll,
       cardId,
-      message: "探索首次意志检定：抽取意志卡，压力归零（R28）；不触发战斗回合效果",
+      message: "探索首次意志检定：抽取意志卡，压力归零；不触发战斗回合效果",
     });
   }
   // 内部事务只结算意志，不进入侦察/房间/村庄续接；失败由调用方整笔回滚。
@@ -213,7 +213,7 @@ export function resolveDungeonPressure(
     };
     events.push({
       type: "dungeonUpdated",
-      message: "已记录心脏病；等待驿站替换接口（R9），不追加侦察揭示，不推定战役失败",
+      message: "已记录心脏病；等待驿站替换接口，不追加侦察揭示，不推定战役失败",
     });
   } else if (d.pressureSource === "curioProvision") {
     d = { ...d, phase: "awaitingCurio", pending: null };

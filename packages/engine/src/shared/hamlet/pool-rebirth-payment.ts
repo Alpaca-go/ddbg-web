@@ -75,7 +75,7 @@ export function preparePoolRebirthPayment(
         !h.dead && d.battleCatalog?.heroStats.find((s) => s.id === h.heroStatId)?.name === name,
     )
   )
-    return refuse("复活身份缺少目录或已有同身份存活英雄（R-147）");
+    return refuse("复活身份缺少目录或已有同身份存活英雄");
   const preflight = returnPoolRebirthCards(fallen, d.heroes, d);
   if (preflight.status === "refused") return preflight;
   const ids = d.heroes.filter((h) => !h.dead).map((h) => h.id);
@@ -118,8 +118,7 @@ export function preparePoolRebirthPayment(
       ...released.events,
       {
         type: "dungeonUpdated",
-        message:
-          "重生池：存活队员各承受压力+4，意志/心脏病与原牌归还已准备；尚未复活或进入驿站（ROOMS FRONT p14、R-147–149）",
+        message: "重生池：存活队员各承受压力+4，意志/心脏病与原牌归还已准备；尚未复活或进入驿站",
       },
     ],
   };

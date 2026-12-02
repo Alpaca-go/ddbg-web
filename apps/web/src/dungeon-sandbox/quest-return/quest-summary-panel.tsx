@@ -81,10 +81,7 @@ export function QuestSummaryPanel({
           {d.hamletReturn.phase === "converting" && <p>按当前姿态顺序转换意志，请完成怪癖选择。</p>}
           {d.hamletReturn.phase === "awaitingReplacement" && (
             <>
-              <p>
-                有英雄永久死亡：先完成死者饰品与驿站替补准备，全部齐备后入队；XP
-                尚未发放（R29/R31）。
-              </p>
+              <p>有英雄永久死亡：先完成死者饰品与驿站替补准备，全部齐备后入队；XP 尚未发放。</p>
               <ReplacementHeroActions game={game} dispatch={dispatch} />
             </>
           )}
@@ -162,12 +159,12 @@ export function QuestSummaryPanel({
               <p data-testid="stagecoach-tokens">
                 驿站等待英雄代币：{stagecoachWaitingTokens(d) ?? "数据无效"}{" "}
                 枚（战役余额，每名替补消耗 1 枚）。升至 II / III 级各增加 1
-                枚上限；村庄英雄行动中驿站不作为可访问建筑，升级见上方按钮（R33）。
+                枚上限；村庄英雄行动中驿站不作为可访问建筑，升级见上方按钮。
               </p>
               <p data-testid="next-quest-provisions">
                 下次任务奖励补给骰：
                 {d.heroes.map((h) => `${h.id} +${h.nextQuestProvisionDice ?? 0}`).join(" · ")}。
-                村庄准备结束后在下方抽取下一任务；出征开局时掷出奖励骰，计入开局补给，公共池最多16颗（R-041）。
+                村庄准备结束后在下方抽取下一任务；出征开局时掷出奖励骰，计入开局补给，公共池最多16颗。
               </p>
               <p data-testid="blacksmith-plan">
                 下次任务铁匠临时技能：
@@ -217,7 +214,7 @@ export function QuestSummaryPanel({
                     (h) => `${h.id} ${d.resolveCards.find((c) => c.id === h.resolveCardId)!.name}`,
                   )
                   .join(" · ") || "无"}
-                。持有美德后，下次压力到10直接死亡（R28/R34）。
+                。持有美德后，下次压力到10直接死亡。
               </p>
             </>
           )}

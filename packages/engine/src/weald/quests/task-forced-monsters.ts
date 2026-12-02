@@ -68,7 +68,7 @@ export function prepareForcedWealdTaskMonsters(
     pool.discarded.length ||
     !Number.isSafeInteger(d.cursor)
   )
-    return refuse("任务指定怪物来源或牌池状态不符（R-265）");
+    return refuse("任务指定怪物来源或牌池状态不符");
   const catalog = dungeonMonsterPoolThrough(pool, d.explorationSetup!.dungeonLevel);
   const ids = pool.remaining ?? catalog.map((c) => c.instanceId);
   if (
@@ -76,7 +76,7 @@ export function prepareForcedWealdTaskMonsters(
     new Set(ids).size !== ids.length ||
     ids.some((id) => !catalog.some((c) => c.instanceId === id))
   )
-    return refuse("任务指定怪物组件／普通牌池不守恒（R-265）");
+    return refuse("任务指定怪物组件／普通牌池不守恒");
   const only = d.questDistribution!.questId === "quest:weald:p009";
   const deck = ids.map((id) => catalog.find((c) => c.instanceId === id)!);
   const rng = createRng(state.seed);
@@ -97,7 +97,7 @@ export function prepareForcedWealdTaskMonsters(
       const index = Math.floor(rng.next() * spawned.monsters.length);
       extraDraws++;
       const removed = spawned.monsters[index];
-      if (!removed) return refuse("指定怪满栏替换没有合法组件（R-265）");
+      if (!removed) return refuse("指定怪满栏替换没有合法组件");
       discarded.push(removed);
       const retried = spawnMonsters([card, ...spawned.remaining], deployment, {
         initial: spawned.monsters.filter((_, i) => i !== index),
@@ -110,7 +110,7 @@ export function prepareForcedWealdTaskMonsters(
   const discardedCards = discarded.filter(
     (c) => !forced.some((f) => f.instanceId === c.instanceId),
   );
-  const blockedReason = "任务指定真实组件已部署；按本任务池补满／三只独立遭遇，战后复用（R-265）";
+  const blockedReason = "任务指定真实组件已部署；按本任务池补满／三只独立遭遇，战后复用";
   return {
     state: {
       ...state,

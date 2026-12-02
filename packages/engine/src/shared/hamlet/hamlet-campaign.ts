@@ -44,7 +44,7 @@ export function advanceCampaignLevel(state: GameState): ApplyResult {
   )
     return rejectBattleCommand(
       state,
-      "须在村庄准备完成后、无待选时推进战役等级 I→II（§2.2 / R35）；本切片不含 Boss 战",
+      "须在村庄准备完成后、无待选时推进战役等级 I→II；本切片不含 Boss 战",
     );
   const buildings = buildingLevelsProblem(d);
   if (buildings) return rejectBattleCommand(state, buildings);
@@ -63,7 +63,7 @@ export function advanceCampaignLevel(state: GameState): ApplyResult {
     discarded.some((id) => typeof id !== "string" || !id) ||
     new Set(discarded).size !== discarded.length
   )
-    return rejectBattleCommand(state, "任务弃置记录无效，未推进战役等级（R-037）");
+    return rejectBattleCommand(state, "任务弃置记录无效，未推进战役等级");
   for (const quest of questsForCampaignLevel(1)) {
     if (!discarded.includes(quest.id)) discarded.push(quest.id);
   }

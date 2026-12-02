@@ -35,7 +35,7 @@ export function recoverHamletPools(d: DungeonState, seed: number) {
     !restingMonsterPoolValid(d) ||
     !expeditionRoomCatalogParses(rooms.cards, readExpeditionRoomRegion(d))
   )
-    return refuse("回村需要完整牌池且所有获得/房间效果已完成（R32、R-048）");
+    return refuse("回村需要完整牌池且所有获得/房间效果已完成");
   const problem =
     conditionPoolProblem(conditions, d.heroes) ?? trinketPoolProblem(trinkets, d.heroes);
   if (problem) return refuse(problem);
@@ -61,7 +61,7 @@ export function recoverHamletPools(d: DungeonState, seed: number) {
       ? !conserved(roomIds, pool)
       : pool.length !== roomIds.length || !poolConserved)
   )
-    return refuse("Curio或地点房间牌池不守恒，未回收（R32）");
+    return refuse("Curio或地点房间牌池不守恒，未回收");
   const tokens = createLootState().available;
   if (
     loot.placed.length ||
@@ -74,7 +74,7 @@ export function recoverHamletPools(d: DungeonState, seed: number) {
     ) ||
     loot.gold !== d.gold
   )
-    return refuse("战利品实例或金币不守恒，未回收（R-047、R32）");
+    return refuse("战利品实例或金币不守恒，未回收");
   if (!Number.isSafeInteger(d.cursor) || d.cursor < 0 || !Number.isSafeInteger(d.cursor + 200))
     return refuse("回村RNG游标无效");
   const rng = createRng(seed);

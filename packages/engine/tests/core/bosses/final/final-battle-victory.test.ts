@@ -96,7 +96,7 @@ it("终局不接受任何进一步命令，且不改写胜利状态", () => {
     const refused = result.events.find((event) => event.type === "commandRefused");
     expect(refused, command.type).toBeDefined();
     if (refused?.type === "commandRefused")
-      expect(refused.message).toContain("战役已胜利（R9、R41）");
+      expect(refused.message).toContain("最终战全部形态已击败");
   }
   expect(game.dungeon!.campaignVictory).toBe(true);
 });

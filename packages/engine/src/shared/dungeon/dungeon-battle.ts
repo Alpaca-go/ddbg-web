@@ -213,7 +213,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
             !p || typeof p.originalSkillId !== "string" || typeof p.temporarySkillId !== "string",
         ))
     )
-      return refuse(`${hero.id} 的临时技能计划无效（R34）`);
+      return refuse(`${hero.id} 的临时技能计划无效`);
     if (plans?.length) {
       const original = {
         ...hero,
@@ -225,7 +225,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
         !("heroes" in reapplied) ||
         JSON.stringify(reapplied.heroes[0]!.skillIds) !== JSON.stringify(hero.skillIds)
       )
-        return refuse(`${hero.id} 的临时技能与拥有原卡不符（R34、R-048）`);
+        return refuse(`${hero.id} 的临时技能与拥有原卡不符`);
     }
     const stat = stats.find((s) => s.id === hero.heroStatId);
     const selected = hero.skillIds?.map((id) => skills.find((s) => s.id === id));
@@ -267,7 +267,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
             })),
       )
     )
-      return refuse(`${hero.id} 缺少获批属性或${slots || "2+HL"}个有效装备技能（R-048、R-051）`);
+      return refuse(`${hero.id} 缺少获批属性或${slots || "2+HL"}个有效装备技能`);
     heroes.push({
       ...hero.combat,
       diseaseId: hero.diseaseId ?? null,
@@ -311,7 +311,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
       card.speed === undefined ||
       !card.stanceGroups
     )
-      return refuse(`${spawn.cardId} 的完整战斗字段待核实；保留真实部署，不重抽（R-048）`);
+      return refuse(`${spawn.cardId} 的完整战斗字段待核实；保留真实部署，不重抽`);
     const identity = d.monsterPool!.cards.find((entry) => entry.combatCardId === spawn.cardId);
     const questPlan = readQuestMonsterPlanAtRoom(d);
     const questSpawned =
@@ -380,7 +380,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
           !approvedWealdHigher &&
           !hasApprovedHigherMonsterFields(card)))
     )
-      return refuse(`${card.name} 的等级 / 高等级限定批准不符，保留部署（R-082、R-083、R-048）`);
+      return refuse(`${card.name} 的等级 / 高等级限定批准不符，保留部署`);
     if (!Number.isSafeInteger(card.dodge) || card.dodge < 0)
       return refuse(`${card.name} 缺少唯一已核实 Dodge`);
     const approvedDefence =
@@ -432,7 +432,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
         probe.resolution.skipped.some((e) => e.code === "effect_lines")
       )
         return refuse(
-          `${card.name} 技能 ${skill.slot} 的完整效果尚未接入${probe.status === "refused" ? `：${probe.reason}` : ""}，保留部署，不进入半场战斗（R-048）`,
+          `${card.name} 技能 ${skill.slot} 的完整效果尚未接入${probe.status === "refused" ? `：${probe.reason}` : ""}，保留部署，不进入半场战斗`,
         );
       statusProbes.push({
         actorId: spawn.instanceId,
@@ -445,7 +445,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
         },
       });
       if (probe.resolution.targetDisease && !d.conditions)
-        return refuse("真实疾病技能需要完整疾病 / 怪癖目录，保留部署，不进入半场战斗（R27）");
+        return refuse("真实疾病技能需要完整疾病 / 怪癖目录，保留部署，不进入半场战斗");
     }
     const statBonuses = readQuestMonsterStatBonuses(d, spawn.cardId);
     const spawnedMonster = {
@@ -531,7 +531,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
           { ...probe.resolution, targetId: hero.id },
         ]);
         if (statuses.status === "refused")
-          return refuse(`怪物完整效果尚未接入：${statuses.reason}，保留真实部署（R-048）`);
+          return refuse(`怪物完整效果尚未接入：${statuses.reason}，保留真实部署`);
       }
     }
     const firstBattle = firstBattleThreatEntry(d);
@@ -553,7 +553,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
       events: [
         {
           type: "dungeonUpdated",
-          message: `进入 ${tile.name}；保留英雄装备与状态，沿用地牢 RNG / 补给 / 有限宝箱池（R15–18）`,
+          message: `进入 ${tile.name}；保留英雄装备与状态，沿用地牢 RNG / 补给 / 有限宝箱池`,
         },
       ],
     };
@@ -602,10 +602,7 @@ export function finishDungeonBattle(state: GameState): ApplyResult {
     !b.loot ||
     b.loot.placed.length
   )
-    return rejectBattleCommand(
-      state,
-      "战斗尚未完成或仍有待选 / 全灭停点，不能回传奖励（R25、Q-52）",
-    );
+    return rejectBattleCommand(state, "战斗尚未完成或仍有待选 / 全灭停点，不能回传奖励");
   let pool = d.monsterPool!;
   if (
     !partitionsValid(d) ||
@@ -625,10 +622,7 @@ export function finishDungeonBattle(state: GameState): ApplyResult {
   )
     return rejectBattleCommand(state, "战后英雄 / 牌池 / RNG 交接不一致，保持原状态");
   if (turn.type === "finished" && b.entities.every((e) => e.side !== "hero" || e.dead))
-    return rejectBattleCommand(
-      state,
-      "英雄全灭不能伪装成胜利或第四轮撤退；保持全灭停点（R25/R-068）",
-    );
+    return rejectBattleCommand(state, "英雄全灭不能伪装成胜利或第四轮撤退；保持全灭停点");
   if (wipedOut) {
     const dead = b.entities.filter((e) => e.side === "hero");
     const prepared = d.preparedReplacements ?? [];
@@ -688,7 +682,7 @@ export function finishDungeonBattle(state: GameState): ApplyResult {
     )
       return rejectBattleCommand(
         state,
-        "普通任务全灭需要四名真实死者、匹配任务、有效驿站和替补记录（R9/R25）",
+        "普通任务全灭需要四名真实死者、匹配任务、有效驿站和替补记录",
       );
     if (waiting + prepared.length < 4)
       return {
@@ -696,7 +690,7 @@ export function finishDungeonBattle(state: GameState): ApplyResult {
         events: [
           {
             type: "dungeonUpdated",
-            message: "英雄全灭，驿站及已准备替补不足四人，战役失败；未扣代币或发奖励（R9/R25）",
+            message: "英雄全灭，驿站及已准备替补不足四人，战役失败；未扣代币或发奖励",
           },
         ],
       };
@@ -860,11 +854,11 @@ export function finishDungeonBattle(state: GameState): ApplyResult {
         type: "dungeonUpdated",
         message: victory
           ? objectiveRecovery
-            ? `胜利返回地图：须再花费行动拾取任务目标后目标房才算清理；旁置房间牌保留（R15、QUEST p4）`
-            : `胜利返回地图：房间已清理${bonus ? `，${kind === "treasure" ? "宝藏" : "Fundraiser巢穴"}奖励 +${bonus} 金币` : ""}；房间牌弃置、怪物洗回（R15、R25）${threatRemovedNote}${threatClearedNote}`
+            ? `胜利返回地图：须再花费行动拾取任务目标后目标房才算清理；旁置房间牌保留`
+            : `胜利返回地图：房间已清理${bonus ? `，${kind === "treasure" ? "宝藏" : "Fundraiser巢穴"}奖励 +${bonus} 金币` : ""}；房间牌弃置、怪物洗回${threatRemovedNote}${threatClearedNote}`
           : wipedOut
-            ? `英雄全灭按逃跑返回地图：房间未清理，无房间奖励，等待全部替补入队；房间牌弃置、怪物洗回（R9/R25/R31）${threatRemovedNote}`
-            : `第四轮撤退返回地图：房间未清理，必须先离开；房间牌弃置、怪物洗回（R25）${threatRemovedNote}`,
+            ? `英雄全灭按逃跑返回地图：房间未清理，无房间奖励，等待全部替补入队；房间牌弃置、怪物洗回${threatRemovedNote}`
+            : `第四轮撤退返回地图：房间未清理，必须先离开；房间牌弃置、怪物洗回${threatRemovedNote}`,
       },
     ],
   };

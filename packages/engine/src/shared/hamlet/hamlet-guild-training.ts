@@ -94,7 +94,7 @@ export function beginGuildTraining(state: GameState): ApplyResult {
     stances = ["aggressive", "defensive", "ranged", "support"];
   for (const hero of d.heroes) {
     if (!ownedHeroSkills(hero, d.battleCatalog!))
-      return rejectBattleCommand(state, "Guild Training缺已核实英雄技能拥有集（R-048）");
+      return rejectBattleCommand(state, "Guild Training缺已核实英雄技能拥有集");
   }
   const order = [...d.heroes]
     .sort((a, b) => stances.indexOf(a.stance!) - stances.indexOf(b.stance!))
@@ -113,7 +113,7 @@ export function beginMilitiaTraining(state: GameState): ApplyResult {
     return rejectBattleCommand(state, reason ?? "当前不是Militia Training");
   const d = state.dungeon!;
   if (d.heroes.some((hero) => !ownedHeroSkills(hero, d.battleCatalog!)))
-    return rejectBattleCommand(state, "Militia Training缺已核实英雄技能拥有集（R-048）");
+    return rejectBattleCommand(state, "Militia Training缺已核实英雄技能拥有集");
   const canTrain = d.heroes.every((hero) => skillUpgrades(state, hero.id).length > 0);
   const pending = {
     id: `hamlet-militia:${d.decision}`,

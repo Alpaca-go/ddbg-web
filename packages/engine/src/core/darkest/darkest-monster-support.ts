@@ -35,7 +35,7 @@ export function resolveDarkestMonsterSupport(
     !Number.isSafeInteger(context.areaDistance) ||
     context.areaDistance < 0
   )
-    return refuse("需要已验证的怪物友方技能、目标伤口与距离（R-048）");
+    return refuse("需要已验证的怪物友方技能、目标伤口与距离");
   const attack = readMonsterAttackView(card, slot);
   if (attack.status === "refused") return attack;
   if (
@@ -44,16 +44,16 @@ export function resolveDarkestMonsterSupport(
       (s) => s.type === "icon" && s.icon.key === "target_monster" && s.icon.naming === "confirmed",
     )
   )
-    return refuse("仅无 Acc 的已确认怪物友方技能（R-048）");
+    return refuse("仅无 Acc 的已确认怪物友方技能");
   const range = readPrintedRange(attack.view);
   if (
     range.kind !== "exact" ||
     context.areaDistance < range.distance ||
     context.areaDistance > range.distance + Number(context.targetAreaLower === true)
   )
-    return refuse("友方目标不在印刷射程内（R24）");
+    return refuse("友方目标不在印刷射程内");
   const plan = skill.rules?.effects;
-  if (!plan) return refuse("缺少已核实的友方效果计划（R-048）");
+  if (!plan) return refuse("缺少已核实的友方效果计划");
   let wounds = context.targetWounds;
   const statuses: StatusEffect[] = [];
   let actorShuffle: { direction: "push" | "pull"; distance: number } | null = null;
@@ -67,7 +67,7 @@ export function resolveDarkestMonsterSupport(
         direction: effect.direction,
         distance: Math.max(0, effect.distance - Number(context.actorShuffleResist === true)),
       };
-    else return refuse("友方计划含未接原语，整次拒绝（R-048）");
+    else return refuse("友方计划含未接原语，整次拒绝");
   }
   return { status: "resolved", targetWounds: wounds, targetStatusEffects: statuses, actorShuffle };
 }

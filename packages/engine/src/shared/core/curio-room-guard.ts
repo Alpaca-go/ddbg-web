@@ -40,7 +40,7 @@ export function prepareCurioRoomGuardMonsters(
     !pool ||
     !dungeonMonsterPoolCatalogValid(d)
   )
-    return refuse(state, "需要 Rising Threat 的 Curio 房守卫战与完整怪物池（R-197）");
+    return refuse(state, "需要 Rising Threat 的 Curio 房守卫战与完整怪物池");
   const catalog = dungeonMonsterPoolThrough(pool, level);
   const ids = pool.remaining ?? catalog.map((entry) => entry.instanceId);
   if (
@@ -48,14 +48,13 @@ export function prepareCurioRoomGuardMonsters(
     new Set(ids).size !== catalog.length ||
     ids.some((id) => !catalog.some((entry) => entry.instanceId === id))
   )
-    return refuse(state, "本层怪物牌堆不守恒，不能抽 Curio 房守卫（R-197）");
-  if (!Number.isSafeInteger(d.cursor) || d.cursor < 0)
-    return refuse(state, "RNG 游标无效（R-197）");
+    return refuse(state, "本层怪物牌堆不守恒，不能抽 Curio 房守卫");
+  if (!Number.isSafeInteger(d.cursor) || d.cursor < 0) return refuse(state, "RNG 游标无效");
   const removed = new Set(pool.permanentlyRemovedCombatCardIds ?? []);
   const guardCandidates = ruinsMonsterPool(pool.cards, mode.level).filter(
     (entry) => !removed.has(entry.cardId),
   );
-  if (!guardCandidates.length) return refuse(state, "Curio 房守卫战没有可抽的 II 级怪（R-197）");
+  if (!guardCandidates.length) return refuse(state, "Curio 房守卫战没有可抽的 II 级怪");
   const rng = createRng(state.seed);
   for (let index = 0; index < d.cursor; index += 1) rng.next();
   const guard = guardCandidates[Math.floor(rng.next() * guardCandidates.length)]!;
@@ -71,8 +70,8 @@ export function prepareCurioRoomGuardMonsters(
   const spawned = spawnMonsters([guard, ...deck], deployment);
   if (spawned.type === "refused") return refuse(state, spawned.reason);
   if (spawned.monsters.reduce((sum, monster) => sum + monster.stanceSlots, 0) !== 4)
-    return refuse(state, "Curio 房守卫战未填满四姿态，不提交半场部署（R-197）");
-  const blockedReason = `Rising Threat：Curio 房守卫战包含 1 只 II 级怪（${guard.cardId}，R-197）；其余位按本层池补满四姿态，不重抽。`;
+    return refuse(state, "Curio 房守卫战未填满四姿态，不提交半场部署");
+  const blockedReason = `Rising Threat：Curio 房守卫战包含 1 只 II 级怪（${guard.cardId}）；其余位按本层池补满四姿态，不重抽。`;
   return {
     state: {
       ...state,

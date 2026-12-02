@@ -34,7 +34,7 @@ function convertResolve(result: ApplyResult): ApplyResult {
       d = { ...d, heroes: gained.heroes, conditions: gained.pool, cursor: gained.cursor };
       events.push({
         type: "dungeonUpdated",
-        message: `${id}：${role === "virtue" ? "美德转正面" : "苦难转负面"}怪癖 ${gained.quirkId}（R32、R-074）`,
+        message: `${id}：${role === "virtue" ? "美德转正面" : "苦难转负面"}怪癖 ${gained.quirkId}`,
       });
       if (gained.replaceOptions) {
         const pending = {
@@ -69,7 +69,7 @@ function convertResolve(result: ApplyResult): ApplyResult {
           ...events,
           {
             type: "dungeonUpdated",
-            message: "回村转换产生永久死亡，等待驿站替换；尚未发XP或兑换补给（R26/R29）",
+            message: "回村转换产生永久死亡，等待驿站替换；尚未发XP或兑换补给",
           },
         ],
       };
@@ -83,7 +83,7 @@ function convertResolve(result: ApplyResult): ApplyResult {
       ...events,
       {
         type: "dungeonUpdated",
-        message: "意志转换完成：可使用剩余补给，或结束回村按每颗1金币兑换并发XP（R32/R29）",
+        message: "意志转换完成：可使用剩余补给，或结束回村按每颗1金币兑换并发XP",
       },
     ],
   };
@@ -132,10 +132,7 @@ export function beginReturnToHamlet(state: GameState): ApplyResult {
     !d.explorationSetup ||
     readDungeonQuestProgress(d).status !== "matched"
   )
-    return rejectBattleCommand(
-      state,
-      "回村须先离开、完成任务摘要及所有选择，且英雄替换已完成（R32）",
-    );
+    return rejectBattleCommand(state, "回村须先离开、完成任务摘要及所有选择，且英雄替换已完成");
   const stances = ["aggressive", "defensive", "ranged", "support"];
   const progress = readDungeonQuestProgress(d);
   if (
@@ -168,7 +165,7 @@ export function beginReturnToHamlet(state: GameState): ApplyResult {
       (role) => d.resolveCards.filter((c) => c.role === role).length !== 5,
     )
   )
-    return rejectBattleCommand(state, "回村缺完整意志牌池或当前姿态（R-048）");
+    return rejectBattleCommand(state, "回村缺完整意志牌池或当前姿态");
   const held = resolveHolders(d, d.heroes).flatMap((h) =>
     h.resolveCardId ? [h.resolveCardId] : [],
   );
@@ -250,7 +247,7 @@ export function beginReturnToHamlet(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: "回村：弃牌洗回、移除状态、光照5、饰品正置；伤口/压力不恢复（R32 a-c）",
+        message: "回村：弃牌洗回、移除状态、光照5、饰品正置；伤口/压力不恢复",
       },
     ],
   });
@@ -362,9 +359,7 @@ export function chooseHamletQuirk(
   );
   return convertResolve({
     state: { ...state, dungeon: next },
-    events: [
-      { type: "dungeonUpdated", message: "回村怪癖选择完成，从下一英雄继续，不重抽（R26、R-074）" },
-    ],
+    events: [{ type: "dungeonUpdated", message: "回村怪癖选择完成，从下一英雄继续，不重抽" }],
   });
 }
 /** 回村转换已完成的英雄保留标记，只处理原队伍余项。 */
@@ -382,10 +377,7 @@ export function finishReturnToHamlet(state: GameState): ApplyResult {
     d.questSummary.awarded ||
     !d.explorationSetup
   )
-    return rejectBattleCommand(
-      state,
-      "请先完成回村转换、补给效果与英雄替换；XP只发一次（R29/R32）",
-    );
+    return rejectBattleCommand(state, "请先完成回村转换、补给效果与英雄替换；XP只发一次");
   const extraGold = d.explorationSetup.provisions.length,
     summary = d.questSummary;
   const provisions = d.explorationSetup.provisions;
@@ -442,7 +434,7 @@ export function finishReturnToHamlet(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: `回村完成：剩余${extraGold}颗补给换${extraGold}金币，每英雄+${summary.xpPerHero}XP，驿站+${summary.stagecoachXp}XP；等待村庄事件（R29/R32）`,
+        message: `回村完成：剩余${extraGold}颗补给换${extraGold}金币，每英雄+${summary.xpPerHero}XP，驿站+${summary.stagecoachXp}XP；等待村庄事件`,
       },
     ],
   };

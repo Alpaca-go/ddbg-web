@@ -28,10 +28,7 @@ export function applyWhisperingWoodsRoundStart(
     (command.wealdWhisperingWoods === true || result.state.dungeon?.whisperingWoodsQuest === true);
   if (!enable && result.state.battle?.whisperingWoodsRound === undefined) return result;
   if (!active(result.state))
-    return rejectBattleCommand(
-      original,
-      "Whispering Woods 需要 Weald III 级显式来源与 p015 任务（R-264）",
-    );
+    return rejectBattleCommand(original, "Whispering Woods 需要 Weald III 级显式来源与 p015 任务");
   const battle = result.state.battle!;
   const round = battle.encounter?.round;
   if (
@@ -50,7 +47,7 @@ export function applyWhisperingWoodsRoundStart(
       ...paid.events,
       {
         type: "dungeonUpdated",
-        message: `Whispering Woods：第 ${round} 轮开始，存活英雄压力 +1（R-264）`,
+        message: `Whispering Woods：第 ${round} 轮开始，存活英雄压力 +1`,
       },
     ],
   });

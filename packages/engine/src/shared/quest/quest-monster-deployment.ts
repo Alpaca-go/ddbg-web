@@ -15,7 +15,7 @@ export function questMonsterDeploymentHold(d: DungeonState): string | undefined 
     plan.lifeBonus || plan.dodgeBonus ? `（生命+${plan.lifeBonus}、闪避+${plan.dodgeBonus}）` : "";
   if (questMonsterDeploymentMatchesPlan(d, plan)) {
     if (plan.combatReady) return undefined;
-    return `${quest.name} 目标房已部署${level} ${plan.monsterName}${bonus}；完整战斗字段未批准（combatReady: false），不能进入半场战斗（QUEST p${plan.source.page}、R-048）`;
+    return `${quest.name} 目标房已部署${level} ${plan.monsterName}${bonus}；完整战斗字段未批准（combatReady: false），不能进入半场战斗（QUEST p${plan.source.page}）`;
   }
-  return `${quest.name} 目标房须生成${level} ${plan.monsterName}${bonus}；不能用普通随机遭遇替代（QUEST p${plan.source.page}、R-048）`;
+  return `${quest.name} 目标房须生成${level} ${plan.monsterName}${bonus}；不能用普通随机遭遇替代（QUEST p${plan.source.page}）`;
 }

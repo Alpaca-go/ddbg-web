@@ -27,7 +27,7 @@ export function useScoutAhead(state: GameState, hero: Hero): ApplyResult {
     scoutAheadPlanProblem(d.nextQuestRoomReveals) ||
     count >= 8
   )
-    return rejectBattleCommand(state, "Scout Ahead只接已核实赏金猎人I，揭示计划须有效（R-048）");
+    return rejectBattleCommand(state, "Scout Ahead只接已核实赏金猎人I，揭示计划须有效");
   // 村庄没有地牢低光照；保留The Worries等既有压力/伤口被动。
   const applied = applyPassiveHero(hero, { type: "stress", amount: 1 }, state.seed, d.cursor, 5);
   if (applied.status === "refused") return rejectBattleCommand(state, applied.reason);
@@ -52,7 +52,7 @@ export function useScoutAhead(state: GameState, hero: Hero): ApplyResult {
       ...applied.events,
       {
         type: "dungeonUpdated",
-        message: "Scout Ahead：自身压力+1（Hero STAT FRONT p5、R33、R-090）",
+        message: "Scout Ahead：自身压力+1",
       },
       ...continued.events,
     ],
@@ -97,7 +97,7 @@ export function completeScoutAheadAction(state: GameState): ApplyResult {
       events: [
         {
           type: "dungeonUpdated",
-          message: "Scout Ahead压力导致死亡，等待补人后续接；未发揭示奖励（R31、R-090）",
+          message: "Scout Ahead压力导致死亡，等待补人后续接；未发揭示奖励",
         },
       ],
     };
@@ -114,7 +114,7 @@ export function completeScoutAheadAction(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: "Scout Ahead：记录下次地牢揭示一个房间，完成当天行动（Hero STAT FRONT p5、R33）",
+        message: "Scout Ahead：记录下次地牢揭示一个房间，完成当天行动",
       },
     ],
   };

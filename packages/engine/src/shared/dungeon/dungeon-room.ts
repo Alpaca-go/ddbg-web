@@ -27,7 +27,7 @@ export function beginDungeonRoom(state: GameState): ApplyResult {
   if (d.phase !== "awaitingRoom" || d.pending || (d.roomResolution && !d.roomResolution.completed))
     return refuse(state, "当前房间没有可开始的结算；不能重启已有分配");
   if (room?.kind === "dark" && !room.cleared) {
-    if (!d.explorationSetup) return refuse(state, "Dark 房间缺少光照配置（R-048）");
+    if (!d.explorationSetup) return refuse(state, "Dark 房间缺少光照配置");
     const changed = changeDungeonLight(
       {
         ...state,
@@ -47,8 +47,7 @@ export function beginDungeonRoom(state: GameState): ApplyResult {
     );
     return settleDungeonLight(changed);
   }
-  if (room?.kind !== "trap" || room.cleared)
-    return refuse(state, "本切片仅接未清理的 Trap 房间（R15）");
+  if (room?.kind !== "trap" || room.cleared) return refuse(state, "本切片仅接未清理的 Trap 房间");
   const level = d.explorationSetup?.dungeonLevel;
   if (
     !Number.isInteger(level) ||
@@ -71,7 +70,7 @@ export function beginDungeonRoom(state: GameState): ApplyResult {
         h.stress > 9,
     )
   )
-    return refuse(state, "需要已核实 Life / 伤口 / 压力、DL 1–3 与光照 0–5（R-048）");
+    return refuse(state, "需要已核实 Life / 伤口 / 压力、DL 1–3 与光照 0–5");
   return continueDungeonTrap({
     ...state,
     dungeon: {
@@ -109,7 +108,7 @@ export function completeDungeonDarkRoom(state: GameState): ApplyResult {
       ...(d.heroes.some((h) => h.dead) ? { replacementResume: "ready" as const } : {}),
       roomResolution: { ...active, completed: true },
     },
-    `Dark ${d.position} 已结算，保留代币；下次进入仍降低光照（R15）`,
+    `Dark ${d.position} 已结算，保留代币；下次进入仍降低光照`,
   );
 }
 
@@ -153,24 +152,24 @@ export function continueDungeonTrap(state: GameState): ApplyResult {
     events.push({
       type: "dungeonUpdated",
       message: hero.dead
-        ? `${hero.id} 已死亡，取消 Trap 剩余伤口（R-069）`
-        : `${hero.id} Trap 压力后伤口已结算（R-069）`,
+        ? `${hero.id} 已死亡，取消 Trap 剩余伤口`
+        : `${hero.id} Trap 压力后伤口已结算`,
     });
   }
   if (d.heroes.some((h) => h.dead))
     return emit(
       { ...d, pending: null, phase: "awaitingReplacement", replacementResume: "trap" },
-      `Trap 已记录死亡：队伍在 ${d.position}，等待替换接口；不推定任务 / 战役结果（R9）`,
+      `Trap 已记录死亡：队伍在 ${d.position}，等待替换接口；不推定任务 / 战役结果`,
     );
   const remaining = d.heroes.filter((h) => !active.resolvedHeroIds.includes(h.id));
   if (!remaining.length)
     return emit(
       { ...d, pending: null, phase: "ready", roomResolution: { ...active, completed: true } },
-      `Trap ${d.position} 全员结算完成，保留代币；下次进入仍需结算（R15）`,
+      `Trap ${d.position} 全员结算完成，保留代币；下次进入仍需结算`,
     );
   const pending = {
     id: `dungeon-trap-hero:${d.decision}`,
-    prompt: `Trap ${d.position}：选择尚未分配的英雄，每人总计 ${active.dungeonLevel} 点（R15）`,
+    prompt: `Trap ${d.position}：选择尚未分配的英雄，每人总计 ${active.dungeonLevel} 点`,
     options: remaining.map((h) => ({
       id: h.id,
       label: `${h.id}：分配陷阱房 ${active.dungeonLevel} 点`,
@@ -212,7 +211,7 @@ export function chooseDungeonTrap(
         pending: {
           id: `dungeon-trap-split:${d.decision}`,
           actorId: hero.id,
-          prompt: `${hero.id}：自行分配总计 ${active.dungeonLevel} 点，Tool 不能抵消（R15、R-045）`,
+          prompt: `${hero.id}：自行分配总计 ${active.dungeonLevel} 点，Tool 不能抵消`,
           options,
         },
       },
@@ -236,9 +235,8 @@ export function chooseDungeonTrap(
   )
     return refuse(state, "Trap 分配数值 / 英雄无效");
   let changed = d;
-  const message = `${hero.id}：Trap 承受 ${wounds} 伤口 + ${stress} 压力（R15、R-026）`;
-  if (wounds > 0 && hero.attributesVerified !== true)
-    return refuse(state, "英雄生命尚未核实（R-048）");
+  const message = `${hero.id}：Trap 承受 ${wounds} 伤口 + ${stress} 压力`;
+  if (wounds > 0 && hero.attributesVerified !== true) return refuse(state, "英雄生命尚未核实");
   const passive = triggerDungeonPassive(changed, state.seed, [hero.id], {
     type: "stress",
     amount: stress,

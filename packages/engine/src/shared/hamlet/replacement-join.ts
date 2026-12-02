@@ -34,7 +34,7 @@ export function joinPreparedReplacements(state: GameState): ApplyResult {
     (d.phase !== "awaitingReplacement" &&
       !(d.phase === "inHamlet" && d.hamletReturn?.phase === "awaitingReplacement"))
   )
-    return refuse("先完成死亡饰品和全部替补准备；战斗内不能入队（R31）");
+    return refuse("先完成死亡饰品和全部替补准备；战斗内不能入队");
   const dead = d.heroes.filter((h) => h.dead),
     alive = d.heroes.filter((h) => !h.dead);
   if (
@@ -56,7 +56,7 @@ export function joinPreparedReplacements(state: GameState): ApplyResult {
         ),
     )
   )
-    return refuse("死亡登记/姿态/替补对应关系无效，或共享卡尚未回收（R31、R-091）");
+    return refuse("死亡登记/姿态/替补对应关系无效，或共享卡尚未回收");
   const names = alive.map((h) => catalog.heroStats.find((s) => s.id === h.heroStatId)?.name);
   for (const { hero: h, source } of prepared) {
     const stat = catalog.heroStats.find((s) => s.id === h.heroStatId);
@@ -97,7 +97,7 @@ export function joinPreparedReplacements(state: GameState): ApplyResult {
       !ownedHeroSkills(h, catalog) ||
       (!reserved && d.deadHeroNames?.includes(stat.name))
     )
-      return refuse("替补属性/技能/初始状态无效或英雄本战役已死亡（R-039、R-048）");
+      return refuse("替补属性/技能/初始状态无效或英雄本战役已死亡");
     names.push(stat.name);
   }
   if (
@@ -324,8 +324,7 @@ export function joinPreparedReplacements(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message:
-          "替补正式入队：存活英雄向前补位，新英雄加入最后空姿态；不重扣代币或XP（R31、R-039、R-092）",
+        message: "替补正式入队：存活英雄向前补位，新英雄加入最后空姿态；不重扣代币或XP",
       },
       ...continued.events,
     ],

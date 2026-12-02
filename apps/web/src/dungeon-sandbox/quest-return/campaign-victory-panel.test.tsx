@@ -21,7 +21,7 @@ function victoryGame() {
 it("战役胜利面板显示终局与存活英雄，且不回村", () => {
   const markup = renderToStaticMarkup(<CampaignVictoryPanel game={victoryGame()} />);
   expect(markup).toContain("战役胜利");
-  expect(markup).toContain("R9、R41");
+  expect(markup).toContain("Heart of Darkness 已被击败");
   expect(markup).toContain("不回到村庄");
   expect(markup).not.toContain("返回村庄");
   expect(markup).toContain('data-testid="campaign-victory-hero"');

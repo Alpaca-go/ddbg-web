@@ -34,13 +34,13 @@ export function prepareDungeonBattle(state: GameState): ApplyResult {
     room?.cleared ||
     !isGuardedDungeonRoom(d)
   )
-    return refuse("需要未清理的 Lair / Treasure / Objective / 有守卫 Curio 战斗入口（R15）");
+    return refuse("需要未清理的 Lair / Treasure / Objective / 有守卫 Curio 战斗入口");
   if (d.darkest) return prepareDarkestRoom(state);
   const objective = prepareObjectiveRoomBattle(state);
   if (objective) return objective;
   const roomRegion = readExpeditionRoomRegion(d);
   if (!c || !expeditionRoomCatalogParses(c.cards, roomRegion))
-    return refuse("需要完整地点普通房间目录，不能只装入已获批板块对应的牌（R10）");
+    return refuse("需要完整地点普通房间目录，不能只装入已获批板块对应的牌");
   const pool = ordinaryRoomCardsInCatalog(c.cards, roomRegion);
   const aside = readSetAsideRoomCardIds(d);
   const defaultDeck = expeditionRoomDeckWithoutSetAside(c.cards, roomRegion, aside);
@@ -57,7 +57,7 @@ export function prepareDungeonBattle(state: GameState): ApplyResult {
   // 同一入口不重抽；本场完成交接后弃置已抽房间牌。
   if (c.active) return refuse("该房间牌已记录；等待板块 / 正式遭遇战接线，不能重抽");
   const deck = [...(c.deck ?? defaultDeck)];
-  if (!deck.length) return refuse("本地牢房间牌已用尽；不洗回弃牌（R25）");
+  if (!deck.length) return refuse("本地牢房间牌已用尽；不洗回弃牌");
   let cursor = d.cursor;
   if (c.deck === null) {
     const rng = createRng(state.seed);
@@ -77,13 +77,13 @@ export function prepareDungeonBattle(state: GameState): ApplyResult {
         return tile.status === "matched" && (tile.deployment.lootAreas?.length ?? 0) > 0;
       })
     : 0;
-  if (index < 0) return refuse("Lost Supplies：有宝箱的房间牌已用尽（R-264）");
+  if (index < 0) return refuse("Lost Supplies：有宝箱的房间牌已用尽");
   const cardId = deck.splice(index, 1)[0]!;
   const card = pool.find((card) => card.id === cardId)!;
   const selected = readExpeditionRoomTile(card, d);
   const blockedReason =
     selected.status === "matched"
-      ? `${selected.tile.name} 板块已获批；下一步从完整 Common + Ruins 怪物牌堆抽牌，再校验并进入房间战斗（R10、R15–17）。房间未清理，未发奖励。`
+      ? `${selected.tile.name} 板块已获批；下一步从完整 Common + Ruins 怪物牌堆抽牌，再校验并进入房间战斗。房间未清理，未发奖励。`
       : `${selected.reason.startsWith(card.name) ? selected.reason : `${card.name} ${selected.reason}`}；保留此牌，不能替换房间。`;
   return {
     state: {

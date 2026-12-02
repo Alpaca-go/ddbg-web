@@ -50,7 +50,7 @@ export function continueDungeonExploration(result: ApplyResult): ApplyResult {
     next = finish(
       result.state,
       { ...d, phase: "awaitingReplacement", replacementResume: "exploration" },
-      "英雄死亡：等待替换接口，队伍尚未移动（R9）",
+      "英雄死亡：等待替换接口，队伍尚未移动",
     );
   } else {
     const remaining = d.exploration.rolls.filter((r) => !r.resolved);
@@ -63,7 +63,7 @@ export function continueDungeonExploration(result: ApplyResult): ApplyResult {
           decision: d.decision + 1,
           pending: {
             id: `dungeon-die:${d.decision}`,
-            prompt: `${first.heroId}：选择自己的探索骰结算先后（R14）`,
+            prompt: `${first.heroId}：选择自己的探索骰结算先后`,
             options: remaining
               .filter((r) => r.heroId === first.heroId)
               .map((r) => ({ id: r.id, label: `${r.id} · ${faceLabels[r.face]}` })),
@@ -92,11 +92,11 @@ export function continueDungeonExploration(result: ApplyResult): ApplyResult {
         },
         cleared
           ? forwardCamps && room?.kind === "empty"
-            ? `进入 ${to}：Empty 已清理，保留代币供设营（R-113）`
-            : `进入 ${to}：Empty 自动清理，移除房间代币（R15）`
+            ? `进入 ${to}：Empty 已清理，保留代币供设营`
+            : `进入 ${to}：Empty 自动清理，移除房间代币`
           : room
             ? `进入 ${to}：等待 ${room.kind} 房间效果，未清理代币`
-            : `停在灰点 ${to}，下一段须再次探索，不能侦察（R14）`,
+            : `停在灰点 ${to}，下一段须再次探索，不能侦察`,
       );
     }
   }
@@ -144,7 +144,7 @@ export function applyDungeonExploration(
             h.wounds! > h.life!,
         ))
     )
-      return refuse(state, "需要已核实 HL / Life / 伤口、唯一姿态、DL、光照 0–5 与补给（R-048）");
+      return refuse(state, "需要已核实 HL / Life / 伤口、唯一姿态、DL、光照 0–5 与补给");
     const rng = createRng(state.seed);
     for (let i = 0; i < d.cursor; i++) rng.next();
     const heroes = [...d.heroes].sort(
@@ -176,7 +176,7 @@ export function applyDungeonExploration(
         rolled,
         rolls.length
           ? `探索骰：${rolls.map((r) => `${r.id} ${faceLabels[r.face]}`).join("；")}`
-          : "侦察后的 Radiant：每人 0 骰，不消耗 RNG（R-013）",
+          : "侦察后的 Radiant：每人 0 骰，不消耗 RNG",
       ),
     );
     return { ...continued, events: [...passiveEvents, ...continued.events] };
@@ -197,9 +197,9 @@ export function applyDungeonExploration(
         ? d
         : { ...d, exploration: { ...e, rolls: rolls.map((r) => (r.id === roll.id ? roll : r)) } };
     if (roll.resolved)
-      return complete(state, activeDungeon, roll.id, "Survival Guide：忽略探索危险（R26）");
+      return complete(state, activeDungeon, roll.id, "Survival Guide：忽略探索危险");
     if (roll.face === "blank")
-      return complete(state, activeDungeon, roll.id, "空白：无事发生，不触发 Curio（R-012）");
+      return complete(state, activeDungeon, roll.id, "空白：无事发生，不触发 Curio");
     const required =
       roll.face === "hunger"
         ? "food"
@@ -244,7 +244,7 @@ export function applyDungeonExploration(
       state,
       changed.state.dungeon!,
       roll.id,
-      `${roll.heroId} Stressful Darkness：选择光照 −1，不承受基础 2 压力（R14）`,
+      `${roll.heroId} Stressful Darkness：选择光照 −1，不承受基础 2 压力`,
     );
     return { ...completed, events: [...changed.events, ...completed.events] };
   }
@@ -276,7 +276,7 @@ export function applyDungeonExploration(
       state,
       paid,
       roll.id,
-      `${roll.heroId} 使用补给抵消 ${faceLabels[roll.face]}；弃掉 ${id}（R12、R14）`,
+      `${roll.heroId} 使用补给抵消 ${faceLabels[roll.face]}；弃掉 ${id}`,
     );
     const merged = { ...completed, events: [...events, ...completed.events] };
     const threat = applyBossThreatStressOnProvisionUse(
@@ -307,7 +307,7 @@ export function applyDungeonExploration(
     changed = passive.dungeon;
     passiveEvents.push(...passive.events);
     if (stress)
-      message += `、基础 ${stress} 压力（光照 ${d.explorationSetup!.light}，按 R-002 修正）`;
+      message += `、基础 ${stress} 压力（光照 ${d.explorationSetup!.light}，按当前光照修正）`;
   }
   if (roll.face === "rubble" || roll.face === "hunger") {
     const passive = triggerDungeonPassive(

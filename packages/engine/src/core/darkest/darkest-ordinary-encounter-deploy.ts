@@ -67,12 +67,12 @@ function spawnDeployedMonster(
   const card = monsters.find((entry) => entry.id === spawn.cardId) as
     (MonsterCardView & { readonly dodge?: number; readonly life?: number }) | undefined;
   if (!card || !("skills" in card) || card.life === undefined)
-    return refuse(`${spawn.cardId} 缺少 Life 或战斗目录条目，不能伪造最暗普通部署（R-048）`);
+    return refuse(`${spawn.cardId} 缺少 Life 或战斗目录条目，不能伪造最暗普通部署`);
   const poolCard = pool.cards.find((entry) => entry.combatCardId === spawn.cardId);
   if (poolCard?.battleReady)
-    return refuse(`${spawn.cardId} 的完整战斗字段尚未批准，battleReady 仍为 false（R-048）`);
+    return refuse(`${spawn.cardId} 的完整战斗字段尚未批准，battleReady 仍为 false`);
   const dodge = readMonsterDodge(card);
-  if (dodge === undefined) return refuse(`${spawn.cardId} 缺少已核实 Dodge，保留 hold（R-048）`);
+  if (dodge === undefined) return refuse(`${spawn.cardId} 缺少已核实 Dodge，保留 hold`);
   return {
     id: spawn.instanceId,
     side: "monster",
@@ -129,7 +129,7 @@ function buildHeroEntities(
       ) ||
       !ownedHeroSkills(hero, d.battleCatalog!)
     )
-      return refuse(`${hero.id} 缺少获批属性或有效装备技能，不能进入最暗普通遭遇（R-048、R-051）`);
+      return refuse(`${hero.id} 缺少获批属性或有效装备技能，不能进入最暗普通遭遇`);
     heroes.push({
       ...hero.combat,
       diseaseId: hero.diseaseId ?? null,
@@ -192,7 +192,7 @@ export function deployDarkestOrdinaryEncounter(state: GameState): ApplyResult {
     d.roomCards?.active?.roomId !== d.position
   )
     return refuse(
-      "须在已记录最暗普通 26 牌堆部署的非目标房 awaitingRoom 执行 deployDarkestOrdinaryEncounter（R36）",
+      "须在已记录最暗普通 26 牌堆部署的非目标房 awaitingRoom 执行 deployDarkestOrdinaryEncounter",
     );
   const monsters = d.battleCatalog.monsters;
   const pool = d.darkest.monsterPool;
@@ -213,7 +213,7 @@ export function deployDarkestOrdinaryEncounter(state: GameState): ApplyResult {
   const geometryNote =
     selected.status === "matched"
       ? `${selected.tile.name}：使用获批几何和部署`
-      : "专属 Room Tile 几何仍hold；使用 darkest-ordinary-* 占位区域（R-048）";
+      : "专属 Room Tile 几何仍hold；使用 darkest-ordinary-* 占位区域";
   try {
     const battle = createBattleState(state.seed, {
       roomName: roomLabel(d),
@@ -268,7 +268,7 @@ export function deployDarkestOrdinaryEncounter(state: GameState): ApplyResult {
       events: [
         {
           type: "dungeonUpdated",
-          message: `${geometryNote}；已登记 ${spawned.length} 枚最暗普通怪物实体，等待 startBattle，不宣称技能已可玩（R36、R-048）`,
+          message: `${geometryNote}；已登记 ${spawned.length} 枚最暗普通怪物实体，等待 startBattle，不宣称技能已可玩`,
         },
       ],
     };

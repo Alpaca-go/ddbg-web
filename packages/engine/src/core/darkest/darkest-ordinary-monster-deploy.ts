@@ -87,12 +87,12 @@ export function darkestOrdinaryDeploymentHold(d: DungeonState): string | undefin
     const identity = deployment!.monsters.map((m) => m.cardId).join("、");
     return (
       deployment!.blockedReason ||
-      `最暗普通遭遇已记录身份（${identity}）；可 deployDarkestOrdinaryEncounter 进入 BattleState 后显式 startBattle 洗先攻；battleReady: false 与 Room Tile 几何未获批，不可用 startDungeonBattle（R-048）。`
+      `最暗普通遭遇已记录身份（${identity}）；可 deployDarkestOrdinaryEncounter 进入 BattleState 后显式 startBattle 洗先攻；battleReady: false 与 Room Tile 几何未获批，不可用 startDungeonBattle。`
     );
   }
   const active = d.roomCards?.active;
   if (active?.roomId === d.position && !active.tileId)
-    return "最暗普通房间须先 prepareDungeonBattle 记录房间牌，再 prepareDungeonMonsters 从 26 张牌堆抽遭遇（R-048）。";
+    return "最暗普通房间须先 prepareDungeonBattle 记录房间牌，再 prepareDungeonMonsters 从 26 张牌堆抽遭遇。";
   return undefined;
 }
 
@@ -107,25 +107,23 @@ export function prepareDarkestOrdinaryMonsterDeployment(state: GameState): Apply
     events: [{ type: "commandRefused", message }],
   });
   if (d.phase !== "awaitingRoom" || d.pending || d.mustLeaveRoomId === d.position)
-    return refuse("需要未清理的最暗普通战斗入口（R36）");
+    return refuse("需要未清理的最暗普通战斗入口");
   const catalog = d.roomCards;
   if (!catalog || !roomCatalogSchema.safeParse(catalog.cards).success)
-    return refuse("最暗普通房间入口缺完整房间目录（R-048）");
+    return refuse("最暗普通房间入口缺完整房间目录");
   const active = catalog.active;
   if (!active || active.roomId !== d.position)
-    return refuse(
-      "需要已绑定的最暗普通房间牌（无获批 Room Tile）；不能替换房间或提前抽怪物（R-048）",
-    );
+    return refuse("需要已绑定的最暗普通房间牌（无获批 Room Tile）；不能替换房间或提前抽怪物");
   if (d.darkest.ordinaryDeployment)
     return refuse("本场最暗遭遇已记录或牌堆状态不一致；不能重抽 / 重洗 / 发奖励");
   if (d.darkest.bossDeployment && d.darkest.bossDeployment.roomId === d.position)
-    return refuse("最暗 Boss 部署与 26 张牌堆路径互斥（R36）");
+    return refuse("最暗 Boss 部署与 26 张牌堆路径互斥");
   const pool = d.darkest.monsterPool;
   const baseRemaining = d.darkest.monsterDeckRemaining ?? d.darkest.monsterDeck;
   const baseDiscarded = d.darkest.monsterDeckDiscarded ?? [];
   const deckCards = spawnCardsForDeck(pool, baseRemaining);
   if (!deckCards || deckCards.length !== baseRemaining.length)
-    return refuse("最暗怪物牌堆身份缺失，不能伪造遭遇（R-048）");
+    return refuse("最暗怪物牌堆身份缺失，不能伪造遭遇");
   const selected = readRoomTile(
     catalog.cards.find((c) => c.id === active.cardId),
     active.tileId,
@@ -151,7 +149,7 @@ export function prepareDarkestOrdinaryMonsterDeployment(state: GameState): Apply
   const blockedReason =
     selected.status === "matched"
       ? `${missing}${selected.tile.name}：已抽取并按获批区域布置怪物，可以进入房间战斗。`
-      : `${missing}已从 26 张最暗牌堆抽 ${spawned.drawn} 张（${identitySummary}）；可 deployDarkestOrdinaryEncounter 后 startBattle；占位 areaId 非获批板块；battleReady: false，Room Tile 几何未获批，不可用 startDungeonBattle（R-048）。部署顺序已记录；不重抽，房间未清理，未发奖励。`;
+      : `${missing}已从 26 张最暗牌堆抽 ${spawned.drawn} 张（${identitySummary}）；可 deployDarkestOrdinaryEncounter 后 startBattle；占位 areaId 非获批板块；battleReady: false，Room Tile 几何未获批，不可用 startDungeonBattle。部署顺序已记录；不重抽，房间未清理，未发奖励。`;
   return {
     state: {
       ...state,

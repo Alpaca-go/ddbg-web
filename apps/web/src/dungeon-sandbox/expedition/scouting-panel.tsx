@@ -259,7 +259,7 @@ export function ScoutingPanel({
       <h2>侦察流程</h2>
       <DungeonStanceOrder game={game} dispatch={dispatch} />
       {d.mustLeaveRoomId === d.position && (
-        <p>战斗按逃跑收尾：本房间未清理，须先离开才能再次进入（R25）。</p>
+        <p>战斗按逃跑收尾：本房间未清理，须先离开才能再次进入。</p>
       )}
       <p data-testid="dungeon-pressure">
         {d.heroes

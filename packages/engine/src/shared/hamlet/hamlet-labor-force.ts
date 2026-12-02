@@ -101,7 +101,7 @@ export function chooseLaborForce(
       {
         type: "dungeonUpdated",
         message: building
-          ? `Labor Force：免费升级${names[building]}一级，本次村庄准备期间不可访问（卡面p6、R33）`
+          ? `Labor Force：免费升级${names[building]}一级，本次村庄准备期间不可访问`
           : "Labor Force：放弃免费升级（卡面p6）",
       },
       ...next.events,

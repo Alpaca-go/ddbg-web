@@ -142,7 +142,7 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
     buildingLevelsProblem(d) ||
     d.gold < 0
   )
-    return rejectBattleCommand(state, "请按当天姿态顺序完成当前英雄的村庄行动（R33）");
+    return rejectBattleCommand(state, "请按当天姿态顺序完成当前英雄的村庄行动");
   const hauntedProblem = hauntedHamletCommandProblem(state, command);
   if (hauntedProblem) return rejectBattleCommand(state, hauntedProblem);
   let next: DungeonState,
@@ -156,7 +156,7 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
       !Array.isArray(command.quirkIds) ||
       command.quirkIds.length
     )
-      return rejectBattleCommand(state, "只有指定首日守卫可以选择仅完成墓地守卫（R-125）");
+      return rejectBattleCommand(state, "只有指定首日守卫可以选择仅完成墓地守卫");
     next = {
       ...d,
       hamlet: {
@@ -164,7 +164,7 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
         visitedBuildings: [...new Set([...(h.visitedBuildings ?? []), "graveyard"])],
       },
     };
-    message = `${hero.id} 完成墓地守卫，不使用建筑服务（R-125）`;
+    message = `${hero.id} 完成墓地守卫，不使用建筑服务`;
   } else if (command.type === "useHamletSkill") {
     if (command.skill === "experimentalVapours")
       return useExperimentalVapours(state, hero, command.targetId);
@@ -186,13 +186,13 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
           } as const
         )[command.skill]
     )
-      return rejectBattleCommand(state, "当前只接已核实I级英雄的这项村庄技能（R-048）");
+      return rejectBattleCommand(state, "当前只接已核实I级英雄的这项村庄技能");
     if (command.skill === "sharpenSpear") {
       // Hero_STAT_FRONT p3、R33/R-033：Self Buff 5t，不套目标抗性/免疫。
       const applied = applyPassiveStatus(hero, { kind: "buff", duration: 5 }, "self");
       if (applied.status === "refused") return rejectBattleCommand(state, applied.reason);
       next = { ...d, heroes: d.heroes.map((a) => (a.id === hero.id ? syncHero(applied.hero) : a)) };
-      message = "Sharpen Spear：自身Buff 5t，完成当天行动（Hellion I、R33）";
+      message = "Sharpen Spear：自身Buff 5t，完成当天行动（Hellion I）";
     } else if (command.skill === "pray" || command.skill === "chant") {
       const heroes: Hero[] = [];
       for (const target of d.heroes) {
@@ -212,7 +212,7 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
             typeof buff.resistant !== "boolean" ||
             typeof buff.immune !== "boolean")
         )
-          return rejectBattleCommand(state, "Chant目标缺少获批Buff防御（R-048）");
+          return rejectBattleCommand(state, "Chant目标缺少获批Buff防御");
         const applied = applyPassiveStatus(
           target,
           command.skill === "pray"
@@ -237,8 +237,8 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
       next = { ...d, heroes };
       message =
         command.skill === "pray"
-          ? "Pray：自身压力 −9，Debuff 6t；完成当天行动（Vestal I、R33）"
-          : "Chant：全体压力 −1、Buff 3t；完成当天行动（Vestal I、R33）";
+          ? "Pray：自身压力 −9，Debuff 6t；完成当天行动（Vestal I）"
+          : "Chant：全体压力 −1、Buff 3t；完成当天行动（Vestal I）";
     } else if (command.skill === "intimidate") {
       next = {
         ...d,
@@ -250,15 +250,15 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
           ),
         },
       };
-      message = "Intimidate：当天看守人移出，保留其他封锁和英雄占用（R-042）";
+      message = "Intimidate：当天看守人移出，保留其他封锁和英雄占用";
     } else if (command.skill === "zealousSpeech" && !h.actedHeroes?.length) {
       next = {
         ...d,
         heroes: d.heroes.map((a) => syncHero({ ...a, stress: recoverStress(a, 5) })),
       };
       endDay = true;
-      message = "Zealous Speech：全体压力 −5，当天立即结束，只消耗当天（R-042）";
-    } else return rejectBattleCommand(state, "Zealous Speech只能是当天第一个行动（R-042）");
+      message = "Zealous Speech：全体压力 −5，当天立即结束，只消耗当天";
+    } else return rejectBattleCommand(state, "Zealous Speech只能是当天第一个行动");
   } else {
     const service = [...recoveryServices(d), ...survivalistServices(d), ...graveyardServices].find(
       (s) => s.id === command.serviceId,
@@ -268,7 +268,7 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
       h.blockedBuildings.includes(service.building) ||
       h.visitedBuildings?.includes(service.building)
     )
-      return rejectBattleCommand(state, "该建筑已封锁或当天已接待英雄（R33）");
+      return rejectBattleCommand(state, "该建筑已封锁或当天已接待英雄");
     const ids = command.quirkIds;
     if (
       !Array.isArray(ids) ||
@@ -300,7 +300,7 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
         previous < 0 ||
         !Number.isSafeInteger(previous + service.amount)
       )
-        return rejectBattleCommand(state, "下次任务奖励补给骰数量无效，未付款或消耗行动（R-041）");
+        return rejectBattleCommand(state, "下次任务奖励补给骰数量无效，未付款或消耗行动");
       updated = { ...updated, nextQuestProvisionDice: previous + service.amount };
     } else if (service.effect === "stress")
       updated = {
@@ -312,7 +312,7 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
       };
     else if (service.effect === "heal") {
       if (!updated.attributesVerified || updated.life === undefined || updated.wounds === undefined)
-        return rejectBattleCommand(state, "治疗缺已核实Life / 伤口（R-048）");
+        return rejectBattleCommand(state, "治疗缺已核实Life / 伤口");
       const health = resolveHeroHealth(
         { life: updated.life, wounds: updated.wounds, dead: false },
         {
@@ -330,7 +330,7 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
           ),
         },
       );
-      if (health.status !== "resolved") return rejectBattleCommand(state, "治疗状态无效（R29）");
+      if (health.status !== "resolved") return rejectBattleCommand(state, "治疗状态无效");
       updated = { ...updated, wounds: health.state.wounds };
     } else {
       const pool = d.conditions,
@@ -365,7 +365,7 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
         updated = { ...hero, diseaseId: null };
       } else {
         if (ids.length < 1 || ids.length > 2 || ids.some((id) => !hero.quirkIds?.includes(id)))
-          return rejectBattleCommand(state, "请选择当前英雄持有的1或2张怪癖（R-043）");
+          return rejectBattleCommand(state, "请选择当前英雄持有的1或2张怪癖");
         next = { ...d, conditions: { ...pool, quirkDiscard: [...pool.quirkDiscard, ...ids] } };
         updated = { ...hero, quirkIds: hero.quirkIds!.filter((id) => !ids.includes(id)) };
       }
@@ -379,7 +379,7 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
         visitedBuildings: [...((next.hamlet ?? h).visitedBuildings ?? []), service.building],
       },
     };
-    message = `${hero.id}访问${service.building}，支付${cost}金币并完成一个选项（R33/34）`;
+    message = `${hero.id}访问${service.building}，支付${cost}金币并完成一个选项`;
   }
   if (pending)
     return {
@@ -445,7 +445,7 @@ export function chooseAbbeyQuirk(
     events: [
       {
         type: "dungeonUpdated",
-        message: "修道院正面怪癖选择完成，当前英雄的村庄行动已结束（R26/R33）",
+        message: "修道院正面怪癖选择完成，当前英雄的村庄行动已结束",
       },
     ],
   };
@@ -498,7 +498,7 @@ export function hamletActionOptions(state: GameState) {
       command: { type: "useHamletSkill", actorId: hero.id, skill: "scoutAhead" },
     },
     {
-      label: "Pilfer：抽取一枚战利品标记（R-096、R-098：抽取不翻面）",
+      label: "Pilfer：抽取一枚战利品标记（抽取后保持未翻面）",
       command: { type: "useHamletSkill", actorId: hero.id, skill: "pilfer" },
     },
     {

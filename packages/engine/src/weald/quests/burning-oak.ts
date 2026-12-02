@@ -38,7 +38,7 @@ function ignitionProblem(state: GameState, actorId: string): string | null {
     b.shuffleIntents.length ||
     b.shuffleContinuation
   )
-    return "点火须在当前英雄可行动的目标房战斗中（R-264）";
+    return "点火须在当前英雄可行动的目标房战斗中";
   if (
     b.wealdOakIgnitedRound !== undefined ||
     state.dungeon!.wealdBurnedOakRoomIds?.includes(state.dungeon!.position)
@@ -80,7 +80,7 @@ export function igniteWealdOak(state: GameState, actorId: string): ApplyResult {
       {
         type: "roomInteractionResolved",
         actorId,
-        message: `点燃橡树：本轮末补怪，第${b.encounter!.round + 1}轮末烧毁目标；战斗按实际终局交接（R-264）`,
+        message: `点燃橡树：本轮末补怪，第${b.encounter!.round + 1}轮末烧毁目标；战斗按实际终局交接`,
       },
     ],
   };
@@ -120,7 +120,7 @@ function continueRefill(result: ApplyResult, optionId?: string): ApplyResult {
       if (placement.status === "refused") return rejectBattleCommand(next.state, placement.message);
       const choice = {
         id: `weald-oak-refill:${b.choiceCursor}`,
-        prompt: "烧树轮末补怪：选择挤占落点（R-034）",
+        prompt: "烧树轮末补怪：选择挤占落点",
         options: placement.options,
       };
       return {
@@ -138,7 +138,7 @@ function continueRefill(result: ApplyResult, optionId?: string): ApplyResult {
     }
     const card = next.state.dungeon!.battleCatalog!.monsters.find((c) => c.id === spawn.cardId);
     if (!card || card.verification.unverified || !Number.isSafeInteger(card.dodge))
-      return rejectBattleCommand(next.state, "烧树补怪缺少已核准战斗目录（R-048）");
+      return rejectBattleCommand(next.state, "烧树补怪缺少已核准战斗目录");
     next = {
       state: {
         ...next.state,
@@ -174,7 +174,7 @@ function continueRefill(result: ApplyResult, optionId?: string): ApplyResult {
       },
       events: [
         ...next.events,
-        { type: "dungeonUpdated", message: `烧树轮末生成 ${spawn.instanceId}（R-264）` },
+        { type: "dungeonUpdated", message: `烧树轮末生成 ${spawn.instanceId}` },
       ],
     };
   }
@@ -198,7 +198,7 @@ export function endRoundWealdOak(result: ApplyResult): ApplyResult {
         ...result.events,
         {
           type: "dungeonUpdated",
-          message: "橡树烧毁，目标已清理；保留剩余怪物并按R25结束战斗（R-264）",
+          message: "橡树烧毁，目标已清理；保留剩余怪物并结束当前战斗",
         },
       ],
     };

@@ -101,7 +101,7 @@ export function resolveCurioRows(state: GameState): ApplyResult {
     new Set(held).size !== 24 ||
     held.some((id) => !c.cards.some((r) => r.id === id))
   )
-    return block("Curio完整资料或牌池守恒无效（R-048），保持已抽卡");
+    return block("Curio完整资料或牌池守恒无效，保持已抽卡");
   if (
     !card ||
     !hero ||
@@ -142,11 +142,10 @@ export function resolveCurioRows(state: GameState): ApplyResult {
       d.gold + effects.slice(index).reduce((sum, e) => sum + (e.type === "gold" ? e.amount : 0), 0),
     )
   )
-    return block("金币 / 压力 / 行序数据无效（R-048）");
+    return block("金币 / 压力 / 行序数据无效");
   // 依赖资料预检，不因未知防御或缩减目录先执行半张卡。
   if (effects.some((e) => e.type === "drawDisease" || e.type === "drawQuirk")) {
-    if (!d.conditions)
-      return block("Curio需要完整怪癖 / 疾病资料（35 / 11张），奖惩接口缺资料（R-048）");
+    if (!d.conditions) return block("Curio需要完整怪癖 / 疾病资料（35 / 11张），奖惩接口缺资料");
     const problem = conditionPoolProblem(d.conditions, d.heroes);
     if (problem) return block(problem);
   }
@@ -154,10 +153,10 @@ export function resolveCurioRows(state: GameState): ApplyResult {
     effects.some((e) => e.type === "status" || e.type === "drawDisease") &&
     (!d.battleCatalog || !readHeroPassiveDefence(d.battleCatalog, hero))
   )
-    return block("Curio状态需要获批完整英雄抗性 / 免疫（R21、R-048），尚未结算本卡");
+    return block("Curio状态需要获批完整英雄抗性 / 免疫，尚未结算本卡");
   if (effects.some((e) => e.type === "drawTrinket")) {
     if (!d.trinkets || d.explorationSetup?.dungeonLevel !== d.trinkets.level)
-      return block("饰品奖励缺完整当前等级牌堆，或地牢与饰品池等级不一致（R35、R-048）");
+      return block("饰品奖励缺完整当前等级牌堆，或地牢与饰品池等级不一致");
     const problem = trinketPoolProblem(d.trinkets, d.heroes);
     if (problem) return block(problem);
   }
@@ -169,7 +168,7 @@ export function resolveCurioRows(state: GameState): ApplyResult {
       new Set(pool.map((p) => p.id)).size !== pool.length ||
       pool.some((p) => !PROVISION_FACES.includes(p.face))
     )
-      return block("Curio补给池缺失或实例无效（R12、R-048），未开始本卡");
+      return block("Curio补给池缺失或实例无效，未开始本卡");
   }
   if (d.trinkets?.incoming) return awaitTrinket(state);
   const advance = (next: number) => {
@@ -236,7 +235,7 @@ export function resolveCurioRows(state: GameState): ApplyResult {
       d = { ...d, heroes: d.heroes.map((h) => (h.id === hero.id ? applied.hero : h)) };
       events.push({
         type: "dungeonUpdated",
-        message: `${hero.id} Curio：${effect.kind === "buff" ? "Buff" : effect.kind} ${effect.duration}t（R21）`,
+        message: `${hero.id} Curio：${effect.kind === "buff" ? "Buff" : effect.kind} ${effect.duration}t`,
       });
       if (applied.wounds.length) {
         const health = triggerDungeonPassive(d, state.seed, [hero.id], {
@@ -259,7 +258,7 @@ export function resolveCurioRows(state: GameState): ApplyResult {
       ) {
         events.push({
           type: "dungeonUpdated",
-          message: `${hero.id}：免疫本次疾病，保留已有疾病，不抽牌（R21、R-081）`,
+          message: `${hero.id}：免疫本次疾病，保留已有疾病，不抽牌`,
         });
         advance(i + 1);
         continue;
@@ -282,12 +281,12 @@ export function resolveCurioRows(state: GameState): ApplyResult {
           entityId: hero.id,
           diseaseId: acquired.diseaseId,
           ...(acquired.quirkId ? { quirkId: acquired.quirkId } : {}),
-          message: "Curio获得疾病；重复感染按R26–27抽负面怪癖",
+          message: "Curio获得疾病；重复感染时抽负面怪癖",
         });
       else
         events.push({
           type: "dungeonUpdated",
-          message: `${hero.id} Curio 抽到${effect.type === "drawQuirk" && effect.polarity === "positive" ? "正面" : "负面"}怪癖：${d.conditions!.quirks.find((q) => q.id === acquired.quirkId)?.name}（R26）`,
+          message: `${hero.id} Curio 抽到${effect.type === "drawQuirk" && effect.polarity === "positive" ? "正面" : "负面"}怪癖：${d.conditions!.quirks.find((q) => q.id === acquired.quirkId)?.name}`,
         });
       if (effect.type === "drawQuirk" && effect.polarity === "positive")
         d = {
@@ -333,7 +332,7 @@ export function resolveCurioRows(state: GameState): ApplyResult {
       if (shriekerSkipsProvisionRolls(d)) {
         events.push({
           type: "dungeonUpdated",
-          message: "Shrieker II忽略Curio补给，跳过补给骰与Wild（R-270）",
+          message: "Shrieker II忽略Curio补给，跳过补给骰与Wild",
         });
         advance(i + 1);
         continue;
@@ -346,7 +345,7 @@ export function resolveCurioRows(state: GameState): ApplyResult {
         new Set(provisions.map((p) => p.id)).size !== provisions.length ||
         provisions.some((p) => !PROVISION_FACES.includes(p.face) || p.id === id)
       )
-        return block("Curio补给池已满、缺失或实例无效（R12、R-048）；保留已完成行，未掷奖励骰");
+        return block("Curio补给池已满、缺失或实例无效；保留已完成行，未掷奖励骰");
       let face = d.curio!.active!.provisionFace;
       if (face === undefined) {
         face = nextProvisionFace(state.seed, d.cursor);
@@ -399,7 +398,7 @@ function awaitTrinket(state: GameState): ApplyResult {
     id: `dungeon-trinket:${d.decision}:${card.id}`,
     actorId: pool.incoming.actorId,
     prompt: card.verification.unverified
-      ? `${card.name} 卡面未核实（R-048）：可弃新卡或保留此停点等待复核`
+      ? `${card.name} 卡面未核实：可弃新卡或保留此停点等待复核`
       : `${card.name}：选择装备者、转交旧饰品腾位或弃牌`,
     options: options.map(({ id, label }) => ({ id, label })),
   };

@@ -51,9 +51,7 @@ export function prepareDungeonMonsters(state: GameState): ApplyResult {
     if (ordinaryDeploy) return ordinaryDeploy;
     const hold = darkestMidBossDeploymentHold(d) ?? darkestOrdinaryDeploymentHold(d);
     if (hold) return refuse(hold);
-    return refuse(
-      "最暗普通房间怪物部署与 Room Tile 几何仍 hold；目标房须先 prepareDungeonBattle（R-048）",
-    );
+    return refuse("最暗普通房间怪物部署与 Room Tile 几何仍 hold；目标房须先 prepareDungeonBattle");
   }
   if (
     d.phase !== "awaitingRoom" ||
@@ -65,7 +63,7 @@ export function prepareDungeonMonsters(state: GameState): ApplyResult {
     selected.status !== "matched" ||
     !expeditionRoomCatalogParses(d.roomCards?.cards, readExpeditionRoomRegion(d))
   )
-    return refuse("需要已抽房间与可用板块的获批部署；不能替换房间或提前抽怪物（R-048）");
+    return refuse("需要已抽房间与可用板块的获批部署；不能替换房间或提前抽怪物");
   const { deployment } = selected;
   if (curioRoomGuardBattleActive(d)) {
     return prepareCurioRoomGuardMonsters(state, deployment.monsters);
@@ -97,7 +95,7 @@ export function prepareDungeonMonsters(state: GameState): ApplyResult {
     !pool ||
     !dungeonMonsterPoolCatalogValid(d)
   )
-    return refuse("本入口需要完整 Common + Ruins 目录，且地牢等级等于战役等级（R35）");
+    return refuse("本入口需要完整 Common + Ruins 目录，且地牢等级等于战役等级");
   if (pool.active || pool.discarded.length)
     return refuse("本场怪物已记录或牌堆状态不一致；不能重抽 / 重洗 / 发奖励");
   if (!Number.isSafeInteger(d.cursor) || d.cursor < 0) return refuse("RNG 游标无效");

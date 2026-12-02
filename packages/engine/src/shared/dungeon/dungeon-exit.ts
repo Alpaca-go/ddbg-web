@@ -36,8 +36,8 @@ export function leaveDungeon(
         type: "commandRefused",
         message:
           isBossQuestId(d.questDistribution?.questId ?? "") && d.bossQuestVictory !== true
-            ? "Boss 任务须先击败 Boss，不能撤离地牢（R30、R-044）"
-            : "离开须在探索掷骰前且全员同意（R14）",
+            ? "Boss 任务须先击败 Boss，不能撤离地牢"
+            : "离开须在探索掷骰前且全员同意",
       },
     ],
   });
@@ -45,7 +45,7 @@ export function leaveDungeon(
     if (!canLeaveDungeon(state)) return refuse();
     const pending = {
       id: `dungeon-exit:${d.decision}`,
-      prompt: "离开地牢需要全员同意；按已完成目标结算，任务 XP 与回村接口尚未接线（R14）",
+      prompt: "离开地牢需要全员同意；按已完成目标结算",
       options: [
         { id: "agree", label: "全员同意离开" },
         { id: "decline", label: "取消离开" },
@@ -71,7 +71,7 @@ export function leaveDungeon(
       {
         type: "dungeonUpdated",
         message: agreed
-          ? `全员同意：从 ${d.position} 离开地牢；保留金币与英雄状态，等待任务 XP / 回村接口（R14）`
+          ? `全员同意：从 ${d.position} 离开地牢；保留金币与英雄状态，等待任务 XP / 回村接口`
           : "取消离开，恢复原探索窗口；未消耗骰子或补给",
       },
     ],

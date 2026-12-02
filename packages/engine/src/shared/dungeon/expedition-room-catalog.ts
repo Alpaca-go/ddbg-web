@@ -55,6 +55,6 @@ export function expeditionRoomDeckWithoutSetAside(
     aside.some((id) => !pool.some((c) => c.id === id)) ||
     pool.length !== ORDINARY_EXPEDITION_ROOM_COUNT
   )
-    throw new Error("旁置房间牌需要完整地点普通房间目录（R-048）");
+    throw new Error("旁置房间牌需要完整地点普通房间目录");
   return pool.filter((c) => !aside.includes(c.id)).map((c) => c.id);
 }

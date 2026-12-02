@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { upgradeLegacyCatalogRules } from "../../../src/shared/quest/legacy-catalog-rules";
 import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import { applyCommand } from "../../../src/shared/core/command";
@@ -20,6 +21,73 @@ const initial = () =>
   createCoreDungeonQuest(start.seed, start.questId, start.mode, start.party, coreQuestSources);
 const roundTrip = (save: unknown) =>
   loadQuestSave(JSON.parse(JSON.stringify(save)), coreQuestSources);
+
+it("离开地牢旧待选严格回放，提案选项保持回放值", () => {
+  const commands: Command[] = [{ type: "rollDungeonProvisions" }];
+  let game = applyCommand(initial(), commands[0]!).state;
+  for (let guard = 0; guard < 20 && game.dungeon?.pending; guard++) {
+    const pending = game.dungeon.pending;
+    const choice = {
+      type: "resolveChoice" as const,
+      choiceId: pending.id,
+      optionId: pending.options[0]!.id,
+    };
+    commands.push(choice);
+    game = applyCommand(game, choice).state;
+  }
+  const leave = { type: "leaveDungeon" } as const;
+  const offered = applyCommand(game, leave);
+  expect(offered.pendingChoice?.id).toMatch(/^dungeon-exit:/);
+  const save = createQuestSave(start, [...commands, leave], offered.state, coreQuestSources);
+  const old = JSON.parse(JSON.stringify(save));
+  old.snapshot.dungeon.pending.prompt =
+    "离开地牢需要全员同意；按已完成目标结算，任务 XP 与回村接口尚未接线（R14）";
+  expect(roundTrip(old).game).toEqual(offered.state);
+  old.snapshot.dungeon.pending.options[0].id = "changed";
+  expect(() => roundTrip(old)).toThrow(/快照与回放不一致/);
+});
+
+it("村庄待选、部署停点和中断战斗事件各自校验完整历史记录", () => {
+  const current = {
+    dungeon: {
+      pending: {
+        id: "hamlet-guild:7",
+        prompt: "公会：还可升级2项（英雄4 XP+2金 / 技能2 XP+1金，含未装备拥有技能）",
+        options: [{ id: "skip", label: "结束" }],
+      },
+      roomCards: {
+        active: {
+          roomId: "A",
+          cardId: "room:weald:06",
+          blockedReason: "任务指定真实组件已部署；按本任务池补满／三只独立遭遇，战后复用",
+        },
+      },
+    },
+    battle: {
+      pending: {
+        type: "conditionReplace",
+        events: [
+          {
+            type: "diseaseAcquired",
+            entityId: "hero-1",
+            message: "疾病已抽取；重复感染替换旧病并获得负面怪癖",
+          },
+        ],
+      },
+    },
+  };
+  const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  const old = structuredClone(current);
+  old.dungeon.pending.prompt = old.dungeon.pending.prompt.replace("技能）", "技能；R34）");
+  old.dungeon.roomCards.active.blockedReason += "（R-265）";
+  old.battle.pending.events[0]!.message += "（R26–27）";
+  expect(upgradeLegacyCatalogRules(old, current, equal, false)).toEqual(current);
+
+  old.dungeon.pending.options[0]!.id = "changed";
+  old.dungeon.roomCards.active.roomId = "B";
+  old.battle.pending.events[0]!.entityId = "hero-2";
+  expect(upgradeLegacyCatalogRules(old, current, equal, false)).toEqual(old);
+});
 
 it("旧房间族与英雄卡 ID 在严格回放前升级，重存只写 canonical ID", () => {
   const command = { type: "rollDungeonProvisions" } as const;

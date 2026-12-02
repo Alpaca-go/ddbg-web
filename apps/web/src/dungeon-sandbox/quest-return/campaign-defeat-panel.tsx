@@ -3,9 +3,9 @@ import type { GameState } from "@ddbg/engine";
 type CampaignFailure = NonNullable<GameState["dungeon"]>["campaignFailure"];
 
 const FAILURE_TEXT: Readonly<Record<NonNullable<CampaignFailure>, string>> = {
-  bossQuestHeroesDefeated: "Boss任务英雄全灭，战役失败（R-044）。",
-  insufficientWaitingHeroes: "英雄全灭，驿站等待英雄不足四人，战役失败（R9/R25）。",
-  noWaitingHeroes: "等待英雄代币耗尽，战役失败（R33）。",
+  bossQuestHeroesDefeated: "Boss任务英雄全灭，战役失败。",
+  insufficientWaitingHeroes: "英雄全灭，驿站等待英雄不足四人，战役失败。",
+  noWaitingHeroes: "等待英雄代币耗尽，战役失败。",
 };
 
 export function campaignFailureText(failure: CampaignFailure): string {

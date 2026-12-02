@@ -652,7 +652,7 @@ function dispatchCommand(
   if (state.dungeon?.darkest?.excavation?.stage === "provisions")
     return command.type === "resolveChoice"
       ? resolveExcavation(state, command)
-      : rejectBattleCommand(state, "请先完成挖掘点补给选择（R36）");
+      : rejectBattleCommand(state, "请先完成挖掘点补给选择");
   if (state.dungeon?.higherThreatTheft) return chooseHigherRuinsTheft(state, command);
   if (command.type === "useCoreTrinket") return useCoreTrinket(state, command);
   if (state.dungeon?.pending?.id.startsWith("hamlet-haunted:"))
@@ -764,11 +764,11 @@ function dispatchCommand(
   if (state.dungeon?.pending?.id.startsWith("dungeon-provision-discard:"))
     return command.type === "resolveChoice"
       ? chooseProvisionDiscard(state, command.choiceId, command.optionId)
-      : rejectBattleCommand(state, "请先选择要丢弃的既有补给（R-205）");
+      : rejectBattleCommand(state, "请先选择要丢弃的既有补给");
   if (command.type === "rollDungeonProvisions" || state.dungeon?.phase === "awaitingProvisions")
     return command.type === "rollDungeonProvisions" || command.type === "resolveChoice"
       ? setupDungeonProvisions(state, command)
-      : rejectBattleCommand(state, "请先完成地牢开局补给（R12）");
+      : rejectBattleCommand(state, "请先完成地牢开局补给");
   if (state.dungeon?.pending?.id.startsWith("dungeon-fundraiser:"))
     return command.type === "resolveChoice"
       ? resolveFundraiserGold(state, command)
@@ -1135,14 +1135,11 @@ function dispatchCommand(
   }
   if (command.type !== "ping") {
     if (command.type === "deployFinalBattleForm")
-      return rejectBattleCommand(state, "部署命令须于村庄最终战停点执行（R36）");
+      return rejectBattleCommand(state, "部署命令须于村庄最终战停点执行");
     if (command.type === "deployDarkestMidBoss")
-      return rejectBattleCommand(state, "deployDarkestMidBoss 须于最暗 Boss 目标房停点执行（R36）");
+      return rejectBattleCommand(state, "deployDarkestMidBoss 须于最暗 Boss 目标房停点执行");
     if (command.type === "deployDarkestOrdinaryEncounter")
-      return rejectBattleCommand(
-        state,
-        "deployDarkestOrdinaryEncounter 须于最暗普通房停点执行（R36）",
-      );
+      return rejectBattleCommand(state, "deployDarkestOrdinaryEncounter 须于最暗普通房停点执行");
     return applyEncounterCommand(state, command);
   }
   return {
@@ -1210,7 +1207,7 @@ function applyCommandRules(
       state.trinketChoice ||
       state.inventoryOverflowHold
     )
-      return rejectBattleCommand(state, "R-271：须先完成当前待选再切换挤占版本");
+      return rejectBattleCommand(state, "须先完成当前待选，再启用连锁挤占");
     const result = applyCommandRules(
       { ...state, chainCrowding: true },
       command,
@@ -1237,7 +1234,7 @@ function applyCommandRules(
     )
       return rejectBattleCommand(
         state,
-        "R-270：跳过补给骰版本需要完整Weald高等级版本，且须先完成当前待选",
+        "启用高等级 Shrieker 跳过补给骰前，需要完整 Weald 高等级规则并完成当前待选",
       );
     const result = applyCommandRules(
       { ...state, dungeon: { ...d, shriekerProvisionSkipRolls: true } },
@@ -1308,10 +1305,7 @@ function runCommand(
       : resolveTheft(state, command);
   }
   if (state.battle?.shriekerISetupHold)
-    return rejectBattleCommand(
-      state,
-      "Shrieker I 技能、威胁与 Nest 运行时尚未接入，停在开战前（R-261）",
-    );
+    return rejectBattleCommand(state, "Shrieker I 技能、威胁与 Nest 运行时尚未接入，停在开战前");
   if (
     d?.contentPacks &&
     d.activeBossThreatScriptId &&
@@ -1332,13 +1326,10 @@ function runCommand(
   }
   /** R9/R41：Heart of Darkness 被击败即战役胜利；终局不再接受命令，避免胜利后被改写。 */
   if (d?.campaignVictory)
-    return rejectBattleCommand(
-      state,
-      "战役已胜利（R9、R41）：最终战全部形态已击败，终局不接受进一步命令",
-    );
+    return rejectBattleCommand(state, "战役已胜利：最终战全部形态已击败，终局不接受进一步命令");
   /** R-044：最终战英雄全灭 = 战役失败，同为终局，拒绝任何续战/换形态命令。 */
   if (d?.finalFormSequence && d.campaignFailure)
-    return rejectBattleCommand(state, "战役已失败（R-044）：最终战不再接受部署、战斗或结算命令");
+    return rejectBattleCommand(state, "战役已失败：最终战不再接受部署、战斗或结算命令");
   if (command.type === "prepareFinalBattleForms") return prepareFinalBattleForms(state);
   if (command.type === "deployFinalBattleForm") {
     const deployed = deployFinalBattleForm(state);
@@ -1372,9 +1363,9 @@ function runCommand(
     if (state.dungeon.finalFormSequence)
       return rejectBattleCommand(
         state,
-        "最终战形态流程中；请部署当前形态或使用已接战斗命令，不能走普通村庄/探索流程（R36）",
+        "最终战形态流程中；请部署当前形态或使用已接战斗命令，不能走普通村庄/探索流程",
       );
-    return rejectBattleCommand(state, "最终战补给准备中或已完成；须先建立形态流程（R36）");
+    return rejectBattleCommand(state, "最终战补给准备中或已完成；须先建立形态流程");
   }
   if (command.type === "beginFinalBattleProvisions") return beginFinalBattleProvisions(state);
   return runTrinketCommand(state, command, apply, replayLegacyCardReview);
@@ -1399,7 +1390,7 @@ function applyCommandCore(
     const problem = conditionPoolProblem(pool, heroes);
     if (problem) return rejectBattleCommand(state, problem);
   } else if (heroes.some((h) => h.diseaseId || h.quirkIds?.length))
-    return rejectBattleCommand(state, "已持疾病 / 怪癖却缺少完整实体牌池（R-048）");
+    return rejectBattleCommand(state, "已持疾病 / 怪癖却缺少完整实体牌池");
   if (
     heroes.some(
       (h) =>
@@ -1409,12 +1400,12 @@ function applyCommandCore(
           (h.heroLevel ?? h.level)! > 3),
     )
   )
-    return rejectBattleCommand(state, "被动效果需要已核实英雄等级（R-048）");
+    return rejectBattleCommand(state, "被动效果需要已核实英雄等级");
   if (state.dungeon?.deathTrinketChoice) {
     const result =
       command.type === "resolveChoice"
         ? chooseDeathTrinket(state, command.choiceId, command.optionId)
-        : rejectBattleCommand(state, "请先处置死者饰品（R31）");
+        : rejectBattleCommand(state, "请先处置死者饰品");
     const refused = result.events.find((event) => event.type === "commandRefused");
     return refused ? rejectBattleCommand(state, refused.message) : continuePoolRebirth(result);
   }
@@ -1422,8 +1413,8 @@ function applyCommandCore(
     return rejectBattleCommand(
       state,
       state.dungeon.campaignFailure === "bossQuestHeroesDefeated"
-        ? "Boss任务英雄全灭，战役已失败（R-044）"
-        : "驿站等待英雄不足，战役已失败（R9/R25/R33）",
+        ? "Boss任务英雄全灭，战役已失败"
+        : "驿站等待英雄不足，战役已失败",
     );
   if (state.dungeon?.pending?.id.startsWith("pool-rebirth:")) {
     const chosen =
@@ -1437,7 +1428,7 @@ function applyCommandCore(
   if (state.dungeon?.replacementPreparation)
     return command.type === "resolveChoice"
       ? chooseReplacementPreparation(state, command.choiceId, command.optionId)
-      : rejectBattleCommand(state, "请先完成替补英雄准备（R31）");
+      : rejectBattleCommand(state, "请先完成替补英雄准备");
   const dispatched = applyPounderIRangedEntry(
     state,
     applyPounderIHamletThreat(

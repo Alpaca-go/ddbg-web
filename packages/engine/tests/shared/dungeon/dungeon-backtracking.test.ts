@@ -240,5 +240,5 @@ it("灰点长走廊、起点出入与岔路换边每段压力+1，不掷骰、�
   expect(replay().dungeon!.rooms).toEqual(initial.dungeon!.rooms);
   expect(
     applyCommand(patch(initial, { position: "S" }), { type: "scoutDungeon" }).events[0]!.message,
-  ).toContain("R-068");
+  ).toContain("仅房间节点允许侦察");
 });

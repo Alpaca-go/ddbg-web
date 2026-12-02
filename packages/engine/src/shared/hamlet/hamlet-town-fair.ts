@@ -25,7 +25,7 @@ export function applyTownFair(state: GameState): ApplyResult {
     conditionPoolProblem(d.conditions, d.heroes) ||
     hamletEventCompletionProblem(d)
   )
-    return rejectBattleCommand(state, "Town Fair须在完整回村和有效英雄/事件牌池下结算（R32）");
+    return rejectBattleCommand(state, "Town Fair须在完整回村和有效英雄/事件牌池下结算");
   const heroes: DungeonState["heroes"][number][] = [];
   for (const hero of d.heroes) {
     const stat = d.battleCatalog?.heroStats.find((card) => card.id === hero.heroStatId);
@@ -42,10 +42,7 @@ export function applyTownFair(state: GameState): ApplyResult {
       hero.stress < 0 ||
       hero.stress > 9
     )
-      return rejectBattleCommand(
-        state,
-        "Town Fair缺少获批英雄等级/Life，或生命/压力状态无效（R-048）",
-      );
+      return rejectBattleCommand(state, "Town Fair缺少获批英雄等级/Life，或生命/压力状态无效");
     const health = resolveHeroHealth(
       { life: hero.life, wounds: hero.wounds, dead: false },
       {
@@ -59,7 +56,7 @@ export function applyTownFair(state: GameState): ApplyResult {
     if (health.status !== "resolved")
       return rejectBattleCommand(
         state,
-        health.status === "refused" ? health.reason : "事件治疗不应请求死门骰（R29）",
+        health.status === "refused" ? health.reason : "事件治疗不应请求死门骰",
       );
     const stress = Math.max(0, hero.stress + passiveStress(hero, TOWN_FAIR.stressDelta, 5).amount);
     heroes.push({

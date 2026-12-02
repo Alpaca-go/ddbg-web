@@ -57,7 +57,7 @@ function resourcesProblem(d: DungeonState) {
   return stagecoachWaitingTokens(d) === null ||
     !Number.isSafeInteger(d.stagecoachXp ?? 0) ||
     (d.stagecoachXp ?? 0) < 0
-    ? "驿站代币/XP数据无效，未选择或扣资源（R33）"
+    ? "驿站代币/XP数据无效，未选择或扣资源"
     : null;
 }
 function deadHeroes(state: GameState) {
@@ -137,7 +137,7 @@ function present(state: GameState, draft: Draft, message: string): ApplyResult {
     actorId: draft.deadHeroId,
     prompt:
       draft.stage === "hero"
-        ? "驿站：选择替补英雄（R31/R33）"
+        ? "驿站：选择替补英雄"
         : draft.stage === "upgrades"
           ? `替补准备：剩余${draft.hero!.xp} XP，还可免费升级${2 - draft.upgrades}项`
           : `选择初始技能（${draft.hero!.skillIds!.length}/${heroSkillSlotCount(draft.hero!.level!)}）`,
@@ -184,17 +184,14 @@ export function beginReplacementPreparation(state: GameState): ApplyResult {
       deadHeroes(state).some((h) => h.id === t.heroId),
     )
   )
-    return rejectBattleCommand(state, "需有已登记、饰品处置完成且尚未准备替补的死者（R31）");
+    return rejectBattleCommand(state, "需有已登记、饰品处置完成且尚未准备替补的死者");
   if (stagecoachWaitingTokens(d) === 0 && !revivedCandidates(state).length)
     return {
       state: { ...state, dungeon: { ...d, campaignFailure: "noWaitingHeroes" } },
-      events: [{ type: "dungeonUpdated", message: "没有等待英雄代币可移除，战役失败（R33）" }],
+      events: [{ type: "dungeonUpdated", message: "没有等待英雄代币可移除，战役失败" }],
     };
   if (!candidates(state).length && !revivedCandidates(state).length)
-    return rejectBattleCommand(
-      state,
-      "当前获批可用英雄目录不足，保持停点；未扣代币、未判战役失败（R-048）",
-    );
+    return rejectBattleCommand(state, "当前获批可用英雄目录不足，保持停点；未扣代币、未判战役失败");
   return present(
     state,
     { deadHeroId: dead.id, stage: "hero", upgrades: 0 },
@@ -240,8 +237,7 @@ export function chooseReplacementPreparation(
         events: [
           {
             type: "dungeonUpdated",
-            message:
-              "复活英雄准备补位：不消耗等待代币，保留原等级、XP、技能与实体牌（R-147–149、R-152）",
+            message: "复活英雄准备补位：不消耗等待代币，保留原等级、XP、技能与实体牌",
           },
         ],
       };
@@ -267,18 +263,18 @@ export function chooseReplacementPreparation(
       resolveTested: false,
     };
     if (!ownedHeroSkills(hero, d.battleCatalog!))
-      return rejectBattleCommand(state, "替补技能目录不完整（R-048）");
+      return rejectBattleCommand(state, "替补技能目录不完整");
     return present(
       { ...state, dungeon: { ...d, waitingHeroTokens: tokens - 1 } },
       { deadHeroId: p.deadHeroId, hero, stage: "upgrades", upgrades: 0 },
-      "选择替补：扣1枚等待代币，继承全部驿站XP；驿站XP不扣（R31/R33）",
+      "选择替补：扣1枚等待代币，继承全部驿站XP；驿站XP不扣",
     );
   }
   let hero = p.hero!,
     count = p.upgrades;
   if (p.stage === "upgrades") {
     if (optionId !== "finish-upgrades") {
-      if (count >= 2) return rejectBattleCommand(state, "替补最多两项免费升级（R31）");
+      if (count >= 2) return rejectBattleCommand(state, "替补最多两项免费升级");
       const next = upgrades(state, hero);
       if (optionId === "upgrade-hero") {
         if (!next.stat) return rejectBattleCommand(state, "英雄升级条件不足");
@@ -309,7 +305,7 @@ export function chooseReplacementPreparation(
         upgrades: count,
         stage: optionId === "finish-upgrades" || count === 2 ? "skills" : "upgrades",
       },
-      "替补免费升级已处理，剩余XP保留（R-039）",
+      "替补免费升级已处理，剩余XP保留",
     );
   }
   hero = { ...hero, skillIds: [...hero.skillIds!, optionId] };
@@ -333,9 +329,7 @@ export function chooseReplacementPreparation(
         ],
       },
     },
-    events: [
-      { type: "dungeonUpdated", message: "替补准备完成，尚未入队；等待战后/探索/回村续接（R31）" },
-    ],
+    events: [{ type: "dungeonUpdated", message: "替补准备完成，尚未入队；等待战后/探索/回村续接" }],
     ...(pending ? { pendingChoice: pending } : {}),
   };
 }

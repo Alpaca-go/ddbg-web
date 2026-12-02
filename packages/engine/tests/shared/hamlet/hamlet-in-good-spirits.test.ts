@@ -193,5 +193,5 @@ it("已有意志卡的获奖者按R-099替换洗回：旧卡回堆、获新美�
     phase: "awaitingCaretaker",
     preparationDays: 3,
   });
-  expect(drawn.events[0]!.message).toMatch(/R-099/);
+  expect(drawn.events[0]!.message).toContain("获美德并翻红");
 });

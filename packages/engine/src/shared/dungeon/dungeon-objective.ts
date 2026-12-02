@@ -136,11 +136,11 @@ export function prepareObjectiveRoomBattle(state: GameState): ApplyResult | null
   const c = d.roomCards;
   const region = readExpeditionRoomRegion(d);
   if (!c || !expeditionRoomCatalogParses(c.cards, region))
-    return refuse(state, "需要完整地点普通房间目录（R-048）");
-  if (c.active) return refuse(state, "该房间牌已记录；不能重抽（R15）");
+    return refuse(state, "需要完整地点普通房间目录");
+  if (c.active) return refuse(state, "该房间牌已记录；不能重抽");
   if (aside.length) {
     if (!Number.isSafeInteger(d.cursor) || d.cursor < 0)
-      return refuse(state, "随机游标无效，未选择目标房间（R-048）");
+      return refuse(state, "随机游标无效，未选择目标房间");
     const secured =
       readBasicQuest(d.questDistribution)?.id === "quest:weald:p009"
         ? (d.wealdSecuredRoomCardIds ?? [])
@@ -148,14 +148,12 @@ export function prepareObjectiveRoomBattle(state: GameState): ApplyResult | null
           ? (d.fungalResearchSecuredRoomCardIds ?? [])
           : [];
     if (new Set(secured).size !== secured.length || secured.some((id) => !aside.includes(id)))
-      return refuse(state, "Fungal Research 已取得旁置房间记录无效（R-246、R-048）");
+      return refuse(state, "Fungal Research 已取得旁置房间记录无效");
     const candidates = aside
       .filter((id) => !secured.includes(id))
       .map((id) => ordinaryRoomCardsInCatalog(c.cards, region).find((entry) => entry.id === id));
-    if (candidates.some((card) => !card))
-      return refuse(state, "旁置目标房间牌不在地点目录中（R-048）");
-    if (!candidates.length)
-      return refuse(state, "Fungal Research 旁置目标房间牌已全部取得（R-246）");
+    if (candidates.some((card) => !card)) return refuse(state, "旁置目标房间牌不在地点目录中");
+    if (!candidates.length) return refuse(state, "Fungal Research 旁置目标房间牌已全部取得");
     const available = allRuinsRoomCardIds(d);
     if (
       available.length !== ORDINARY_EXPEDITION_ROOM_COUNT ||
@@ -166,7 +164,7 @@ export function prepareObjectiveRoomBattle(state: GameState): ApplyResult | null
       (c.deck ?? []).some((id) => aside.includes(id)) ||
       (c.discard ?? []).some((id) => aside.includes(id))
     )
-      return refuse(state, "旁置目标房间与普通牌堆不守恒（R15、R-048）");
+      return refuse(state, "旁置目标房间与普通牌堆不守恒");
     let cursor = d.cursor,
       index = 0;
     if (candidates.length > 1) {
@@ -179,8 +177,8 @@ export function prepareObjectiveRoomBattle(state: GameState): ApplyResult | null
     const selected = readExpeditionRoomTile(card, d);
     const blockedReason =
       selected.status === "matched"
-        ? `${selected.tile.name} 为任务旁置房间；下一步从怪物牌堆抽牌并进入守卫战（R15）。房间未清理。`
-        : `${card.name} ${selected.reason}；旁置房间不能替换（R-048）`;
+        ? `${selected.tile.name} 为任务旁置房间；下一步从怪物牌堆抽牌并进入守卫战。房间未清理。`
+        : `${card.name} ${selected.reason}；旁置房间不能替换`;
     return {
       state: {
         ...state,
@@ -219,12 +217,12 @@ export function beginDungeonObjectiveRoom(state: GameState): ApplyResult {
     room.cleared ||
     d.mustLeaveRoomId === d.position
   )
-    return refuse(state, "需要未清理的目标房与有效停点（R15）");
-  if (!recovery) return refuse(state, "该任务目标房拾取规则尚未接线；不能假定已清理（R-048）");
+    return refuse(state, "需要未清理的目标房与有效停点");
+  if (!recovery) return refuse(state, "该任务目标房拾取规则尚未接线；不能假定已清理");
   if (!active || active.kind !== "objective" || active.roomId !== d.position || active.completed)
     return refuse(
       state,
-      `目标房须先赢得守卫战，再花费行动${readObjectiveRecoveryStepLabel(d)}（R15、${objectiveRecoveryQuestRef(d)}）`,
+      `目标房须先赢得守卫战，再花费行动${readObjectiveRecoveryStepLabel(d)}（${objectiveRecoveryQuestRef(d)}）`,
     );
   const remaining = active.actionsRemaining ?? 0;
   if (remaining <= 0) return refuse(state, "目标拾取已完成或状态无效");
@@ -275,7 +273,7 @@ export function chooseObjectiveRecovery(
     const index = provisions.findIndex(
       (provision) => isQuestProvisionId(provision.id) && provision.face === recoveryProvision,
     );
-    if (index < 0) return refuse(state, `目标房${step}需要 1 个任务药水（R-197）`);
+    if (index < 0) return refuse(state, `目标房${step}需要 1 个任务药水`);
     provisions = provisions.filter((_, position) => position !== index);
   }
   const withProvisions = (dungeon: DungeonState): DungeonState =>

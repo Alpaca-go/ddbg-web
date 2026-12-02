@@ -56,19 +56,18 @@ export function finishQuestProvisionFlow(
   return finishStartingProvisionsToExploration(
     { ...state, dungeon: { ...d, pending: null } },
     events,
-    "开局补给已入公共池，可以开始探索（R12/R-041）",
+    "开局补给已入公共池，可以开始探索",
   );
 }
 
 function beginProvisionDiscard(state: GameState, events: GameEvent[]): ApplyResult {
   const d = state.dungeon!;
   const info = d.provisionDiscard;
-  if (!info) return rejectBattleCommand(state, "缺少待丢弃补给上下文（Q-142 / R-205）");
+  if (!info) return rejectBattleCommand(state, "缺少待丢弃补给上下文");
   const options = d
     .explorationSetup!.provisions.filter((provision) => !isQuestProvisionId(provision.id))
     .map((provision) => ({ id: provision.id, label: PROVISION_LABELS[provision.face] }));
-  if (!options.length)
-    return rejectBattleCommand(state, "补给池已满但没有可丢弃的既有补给（R-205）");
+  if (!options.length) return rejectBattleCommand(state, "补给池已满但没有可丢弃的既有补给");
   const pending = {
     id: `dungeon-provision-discard:${d.decision}`,
     prompt: `补给池将超过 16：选择要丢弃的既有补给（还需 ${info.remaining} 个；任务补给不可丢弃）`,
@@ -95,12 +94,12 @@ export function chooseProvisionDiscard(
     d.pending?.id !== choiceId ||
     !d.pending.options.some((option) => option.id === optionId)
   )
-    return rejectBattleCommand(state, "丢弃补给的选择无效（R-205）");
+    return rejectBattleCommand(state, "丢弃补给的选择无效");
   const provisions = d.explorationSetup!.provisions.filter(
     (provision) => provision.id !== optionId,
   );
   if (provisions.length === d.explorationSetup!.provisions.length)
-    return rejectBattleCommand(state, "选择的补给不在公共池中（R-205）");
+    return rejectBattleCommand(state, "选择的补给不在公共池中");
   const remaining = info.remaining - 1;
   const nextDungeon = {
     ...d,
@@ -110,7 +109,7 @@ export function chooseProvisionDiscard(
   const nextState: GameState = { ...state, dungeon: nextDungeon };
   const discardedEvent: GameEvent = {
     type: "dungeonUpdated",
-    message: `补给池超过 16：丢弃既有补给 ${optionId}（R-205）`,
+    message: `补给池超过 16：丢弃既有补给 ${optionId}`,
   };
   if (remaining > 0) return beginProvisionDiscard(nextState, [discardedEvent]);
   const { provisionDiscard: _finishedDiscard, ...finishedDungeon } = nextDungeon;
@@ -130,7 +129,7 @@ export function chooseProvisionDiscard(
     discardedEvent,
     {
       type: "dungeonUpdated",
-      message: `补给池已满 16：按玩家选择丢弃既有补给后加入任务补给（R-197 / R-205）`,
+      message: `补给池已满 16：按玩家选择丢弃既有补给后加入任务补给`,
     },
   ]);
 }
@@ -151,14 +150,14 @@ export function setupDungeonProvisions(
       events: [
         {
           type: "commandRefused",
-          message: "抽到的地点 Boss 尚未开放，保留结果等待后续支持（W3／R-048）",
+          message: "抽到的地点 Boss 尚未开放，保留结果等待后续支持",
         },
       ],
     };
   const final = d?.finalBattleProvisions === "awaiting";
   const refuse = (): ApplyResult => ({
     state,
-    events: [{ type: "commandRefused", message: "地牢开局补给上下文或选择无效（R12）" }],
+    events: [{ type: "commandRefused", message: "地牢开局补给上下文或选择无效" }],
   });
   if (
     !d ||
@@ -265,7 +264,7 @@ export function setupDungeonProvisions(
     const pending = {
       id: `dungeon-lost-shipment:${d.decision}`,
       actorId: "party",
-      prompt: `Lost Shipment：掷骰前取消第${cancelled.length + 1}颗常规补给（共${LOST_SHIPMENT.cancelledDice}颗，R-087）`,
+      prompt: `Lost Shipment：掷骰前取消第${cancelled.length + 1}颗常规补给（共${LOST_SHIPMENT.cancelledDice}颗）`,
       options: STANCES.flatMap((stance, i) =>
         [0, 1].flatMap((index) => {
           const id = `dungeon-starting-provision:${stance}:${index}`;
@@ -340,7 +339,7 @@ export function setupDungeonProvisions(
           ...events,
           {
             type: "dungeonUpdated",
-            message: "最终战补给已入公共池；等待最终战部署，不进入地牢探索（R36）",
+            message: "最终战补给已入公共池；等待最终战部署，不进入地牢探索",
           },
         ],
       };
@@ -370,7 +369,7 @@ export function setupDungeonProvisions(
           ...events,
           {
             type: "dungeonUpdated",
-            message: `开局补给将超过 16：须丢弃 ${overflow} 个既有补给后再加入任务道具与额外 Potion（R-197、R-245、R-205）`,
+            message: `开局补给将超过 16：须丢弃 ${overflow} 个既有补给后再加入任务道具与额外 Potion`,
           },
         ],
       );
@@ -387,7 +386,7 @@ export function setupDungeonProvisions(
         ? [
             {
               type: "dungeonUpdated" as const,
-              message: `任务补给（R-197）：加入 ${questInfo.questItems.length} 个（不可丢弃）`,
+              message: `任务补给：加入 ${questInfo.questItems.length} 个（不可丢弃）`,
             },
           ]
         : []),
@@ -395,7 +394,7 @@ export function setupDungeonProvisions(
         ? [
             {
               type: "dungeonUpdated" as const,
-              message: `Disinfection（R-245）：开局额外加入 ${potionItems.length} 枚公共池 Potion`,
+              message: `Disinfection：开局额外加入 ${potionItems.length} 枚公共池 Potion`,
             },
           ]
         : []),
@@ -455,7 +454,7 @@ export function setupDungeonProvisions(
           type: "provisionRolled",
           actorId: hero.id,
           face,
-          message: `奖励补给骰：${face === "wild" ? "Wild，待选面" : PROVISION_LABELS[face]}（R-041）`,
+          message: `奖励补给骰：${face === "wild" ? "Wild，待选面" : PROVISION_LABELS[face]}`,
         });
         if (face === "wild") choices.push({ id, actorId: hero.id });
         else pool.push({ id, face });
@@ -478,7 +477,7 @@ export function setupDungeonProvisions(
         type: "provisionRolled",
         actorId: "party",
         face,
-        message: `Supply Run队伍奖励补给骰：${face === "wild" ? "Wild，待选面" : PROVISION_LABELS[face]}（R-085）`,
+        message: `Supply Run队伍奖励补给骰：${face === "wild" ? "Wild，待选面" : PROVISION_LABELS[face]}`,
       });
       if (face === "wild") choices.push({ id, actorId: "party" });
       else pool.push({ id, face });

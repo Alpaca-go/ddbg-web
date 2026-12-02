@@ -106,7 +106,7 @@ export function prepareWealdQuestExceptionMonsterDeployment(
       events: [
         {
           type: "commandRefused",
-          message: "Circle of Witches 组件 Crone 未在任务组件区可用，不能重复部署（R-247）",
+          message: "Circle of Witches 组件 Crone 未在任务组件区可用，不能重复部署",
         },
       ],
     };
@@ -115,12 +115,11 @@ export function prepareWealdQuestExceptionMonsterDeployment(
     state,
     events: [{ type: "commandRefused", message }],
   });
-  if (!dungeonMonsterPoolCatalogValid(d))
-    return refuse("怪物目录地点或核准字段无效，未部署（R9、W3、R-048）");
+  if (!dungeonMonsterPoolCatalogValid(d)) return refuse("怪物目录地点或核准字段无效，未部署");
   if (pool.active || pool.discarded.length)
     return refuse("本场怪物已记录或牌堆状态不一致；不能重抽 / 重洗 / 发奖励");
   const crone = croneSpawnCard();
-  if (!crone) return refuse("II 级 Crone 例外目录未登记，不能伪造部署（R-244、R-048）");
+  if (!crone) return refuse("II 级 Crone 例外目录未登记，不能伪造部署");
   const active = d.roomCards!.active!;
   const roomRegion = readExpeditionRoomRegion(d);
   const roomIds = allRuinsRoomCardIds(d, active.cardId);
@@ -135,7 +134,7 @@ export function prepareWealdQuestExceptionMonsterDeployment(
     return refuse("房间牌堆不守恒，不能推进怪物部署");
   const dungeonLevel = d.explorationSetup?.dungeonLevel;
   if (!dungeonLevel || dungeonLevel !== 1)
-    return refuse("Circle of Witches 仅 I 级出征；Crone 为 II 级任务例外（R-244）");
+    return refuse("Circle of Witches 仅 I 级出征；Crone 为 II 级任务例外");
   const catalog = dungeonMonsterPoolThrough(pool, dungeonLevel);
   const ids = pool.remaining ?? catalog.map((card) => card.instanceId);
   if (
@@ -157,7 +156,7 @@ export function prepareWealdQuestExceptionMonsterDeployment(
   if (spawned.monsters.reduce((n, m) => n + m.stanceSlots, 0) !== 4)
     return refuse("牌堆未填满四姿态，不提交半场部署");
   if (!spawned.monsters.some((m) => m.cardId === WEALD_CRONE_EXCEPTION_CARD_ID))
-    return refuse("目标房未部署 II 级 Crone（R-247）");
+    return refuse("目标房未部署 II 级 Crone");
   const remaining = spawned.remaining.map((card) => card.instanceId);
   const discardedIds = [...pool.discarded, ...spawned.discarded.map((card) => card.instanceId)];
   if (
@@ -168,7 +167,7 @@ export function prepareWealdQuestExceptionMonsterDeployment(
   )
     return refuse("怪物牌堆不守恒，不能推进任务例外生成");
   const blockedReason =
-    "已部署 II 级 Crone（任务例外，不进 I 级 14 实体池）并由 Weald+Common I 级牌堆补满；战斗字段已核准（R-244、R-247、R-253）。";
+    "已部署 II 级 Crone（任务例外，不进 I 级 14 实体池）并由 Weald+Common I 级牌堆补满；战斗字段已核准。";
   return {
     state: {
       ...state,

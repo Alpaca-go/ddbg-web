@@ -245,8 +245,7 @@ export function DungeonQuest() {
           <p>正式十八英雄开局四人 · I级任务 · 单设备1–4人轮流操作</p>
           <p className="embark-roster-hint">
             可选身份共 {FORMAL_HERO_NAMES.length} 名（与替补白名单一致）。十八名属性与 I–III
-            级战斗技能均已核实接线（R-200）。缺 token/icon 不阻塞建队；未核实效果按 R-048
-            拒绝，不发明数值。
+            级战斗技能均已核实接线。缺 token/icon 不阻塞建队；未核实的效果暂不可用。
           </p>
           <a href="/?view=battle">打开战斗沙盒</a>
         </div>
@@ -274,7 +273,7 @@ export function DungeonQuest() {
             onClick={() => setMode("stygian")}
             title={
               contentPacks.includes("weald")
-                ? "Stygian：起始 0 金、Boss +1 Crit；核心 17 张 + Weald 9 张普通房 Stygian（Boss 房不替换，R-036）"
+                ? "Stygian：起始 0 金、Boss +1 Crit；核心 17 张 + Weald 9 张普通房 Stygian（Boss 房不替换）"
                 : "Stygian：起始 0 金、Boss +1 Crit，使用 17 张 Stygian 房间卡"
             }
           >
@@ -284,7 +283,7 @@ export function DungeonQuest() {
         {mode === "stygian" && (
           <p className="embark-roster-hint" data-testid="embark-stygian-warning">
             {contentPacks.includes("weald")
-              ? "Stygian：起始 0 金；自有 Boss Abilities 的角色（含 Cauldron）技能 +1 Crit；核心 17 + Weald 九张普通房 Stygian（Boss 房不替换，R-036）。"
+              ? "Stygian：起始 0 金；自有 Boss Abilities 的角色（含 Cauldron）技能 +1 Crit；核心 17 + Weald 九张普通房 Stygian（Boss 房不替换）。"
               : "Stygian：起始 0 金，Boss +1 Crit，17 张普通房间使用 Stygian 卡。"}
           </p>
         )}

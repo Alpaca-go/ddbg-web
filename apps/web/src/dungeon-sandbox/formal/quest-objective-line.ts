@@ -12,14 +12,14 @@ export function questObjectiveProgressLine(game: GameState): string {
   if (!quest) return "—";
 
   if (quest.xpKind === "flat") {
-    return `${quest.name} · 任务 XP —/${quest.flatXp} · 击败 Boss 后固定 ${quest.flatXp} XP（R-122）`;
+    return `${quest.name} · 任务 XP —/${quest.flatXp} · 击败 Boss 后固定 ${quest.flatXp} XP`;
   }
 
   if (quest.xpKind === "broughtBack") {
     const broughtBack = d.necroticFungusBroughtBackCount ?? 0;
     const xpEarned = Math.min(3, broughtBack);
     const objective = d.fungalResearchObjectiveMet === true ? "已获得" : "未获得";
-    return `${quest.name} · 任务 XP ${xpEarned}/3 · brought back ${broughtBack} · 任务目标 ${objective}（R-246、R-038）`;
+    return `${quest.name} · 任务 XP ${xpEarned}/3 · brought back ${broughtBack} · 任务目标 ${objective}`;
   }
 
   const clearedRooms = d.rooms.filter((r) => r.cleared);

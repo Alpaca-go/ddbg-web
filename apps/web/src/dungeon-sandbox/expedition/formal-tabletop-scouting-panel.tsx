@@ -211,7 +211,7 @@ export function FormalTabletopScoutingPanel({
         <DungeonStanceOrder game={game} dispatch={dispatch} />
         {d.mustLeaveRoomId === d.position && (
           <p className="tt-alert" role="status">
-            战斗按逃跑收尾：本房间未清理，须先离开才能再次进入（R25）。
+            战斗按逃跑收尾：本房间未清理，须先离开才能再次进入。
           </p>
         )}
         {pendingBlock}
