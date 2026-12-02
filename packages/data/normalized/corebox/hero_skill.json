@@ -22113,8 +22113,8 @@
        "status": "confirmed",
        "key": "debuff",
        "kind": "status",
-       "meaning_en": "Debuff (R-089 card-specific)",
-       "meaning_zh": "减益（R-089本卡限定）",
+       "meaning_en": "Debuff",
+       "meaning_zh": "减益",
        "value": null,
        "naming": "confirmed"
       }
@@ -23139,8 +23139,8 @@
        "status": "confirmed",
        "key": "debuff",
        "kind": "status",
-       "meaning_en": "Debuff (R-089 card-specific)",
-       "meaning_zh": "减益（R-089本卡限定）",
+       "meaning_en": "Debuff",
+       "meaning_zh": "减益",
        "value": null,
        "naming": "confirmed"
       }
@@ -29526,8 +29526,8 @@
        "status": "confirmed",
        "key": "debuff",
        "kind": "status",
-       "meaning_en": "Debuff (R-089 card-specific)",
-       "meaning_zh": "减益（R-089本卡限定）",
+       "meaning_en": "Debuff",
+       "meaning_zh": "减益",
        "value": null,
        "naming": "confirmed"
       }
@@ -30650,8 +30650,8 @@
        "status": "confirmed",
        "key": "debuff",
        "kind": "status",
-       "meaning_en": "Debuff (R-089 card-specific)",
-       "meaning_zh": "减益（R-089本卡限定）",
+       "meaning_en": "Debuff",
+       "meaning_zh": "减益",
        "value": null,
        "naming": "confirmed"
       }

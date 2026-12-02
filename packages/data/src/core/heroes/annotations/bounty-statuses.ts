@@ -120,8 +120,8 @@ export function applyBountyStatuses(
                   icon: {
                     ...s.icon,
                     key: "debuff",
-                    meaning_en: "Debuff (R-089 card-specific)",
-                    meaning_zh: "减益（R-089本卡限定）",
+                    meaning_en: "Debuff",
+                    meaning_zh: "减益",
                   },
                 }
               : s,

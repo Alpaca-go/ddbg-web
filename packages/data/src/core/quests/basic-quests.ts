@@ -135,7 +135,6 @@ const questDefinitions = [
     broughtBackSubject: "necroticFungus" as const,
     expeditionRegion: "weald" as const,
     setAsideRoomCardIds: ["room:weald:03", "room:weald:06", "room:weald:08"] as const,
-    verifiedRuleRulings: ["R-246", "R-240", "R-243", "R-038", "R-252"] as const,
     distribution: roomDistributionSchema.parse(fungalResearch),
   },
   {
@@ -152,7 +151,6 @@ const questDefinitions = [
       monsterLevel: 2 as const,
       count: 1 as const,
     },
-    verifiedRuleRulings: ["R-244", "R-247", "R-240"] as const,
     distribution: roomDistributionSchema.parse(circleOfWitches),
   },
   {
@@ -165,7 +163,6 @@ const questDefinitions = [
     expeditionRegion: "weald" as const,
     setAsideRoomCardId: "room:weald:05" as const,
     startingPotions: 3 as const,
-    verifiedRuleRulings: ["R-245", "R-240", "R-249"] as const,
     distribution: roomDistributionSchema.parse(disinfection),
   },
   {
@@ -178,7 +175,6 @@ const questDefinitions = [
     expeditionRegion: "weald" as const,
     /** R-248：出征怪物池 `monsterDrawScope: wealdLocalOnly`（仅 14 张当地实例可抽）。 */
     monsterDrawScope: "wealdLocalOnly" as const,
-    verifiedRuleRulings: ["R-241", "R-248", "R-249"] as const,
     distribution: roomDistributionSchema.parse(purgeTheWoods),
   },
   {
@@ -189,7 +185,6 @@ const questDefinitions = [
     roomsPerXp: 2,
     maxRooms: 6,
     expeditionRegion: "weald" as const,
-    verifiedRuleRulings: ["R-242", "R-249"] as const,
     distribution: roomDistributionSchema.parse(patrolTheWoods),
   },
   {
@@ -350,7 +345,6 @@ const questDefinitions = [
     roomsPerXp: 1,
     maxRooms: 3,
     expeditionRegion: "weald" as const,
-    verifiedRuleRulings: ["R-264"],
     distribution: roomDistributionSchema.parse({
       questId: "quest:weald:p015",
       source: "Weald QUEST FRONT p15 / R-264",
@@ -372,7 +366,6 @@ const questDefinitions = [
     roomsPerXp: 1,
     maxRooms: 3,
     expeditionRegion: "weald" as const,
-    verifiedRuleRulings: ["R-264"] as const,
     distribution: roomDistributionSchema.parse({
       questId: "quest:weald:p007",
       source: "Weald QUEST FRONT p7 / R-264",
@@ -392,7 +385,6 @@ const questDefinitions = [
     roomsPerXp: 2,
     maxRooms: 6,
     expeditionRegion: "weald" as const,
-    verifiedRuleRulings: ["R-264", "R-265"] as const,
     distribution: roomDistributionSchema.parse({
       questId: "quest:weald:p013",
       source: "Weald QUEST FRONT p13 / R-265",
@@ -413,7 +405,6 @@ const questDefinitions = [
     roomsPerXp: 1,
     maxRooms: 3,
     expeditionRegion: "weald" as const,
-    verifiedRuleRulings: ["R-264", "R-265"] as const,
     distribution: roomDistributionSchema.parse({
       questId: "quest:weald:p014",
       source: "Weald QUEST FRONT p14 / R-265",
@@ -433,7 +424,6 @@ const questDefinitions = [
     roomsPerXp: 1,
     maxRooms: 3,
     expeditionRegion: "weald" as const,
-    verifiedRuleRulings: ["R-264", "R-265"] as const,
     distribution: roomDistributionSchema.parse({
       questId: "quest:weald:p006",
       source: "Weald QUEST FRONT p6 / R-265",
@@ -455,7 +445,6 @@ const questDefinitions = [
     roomsPerXp: 1,
     maxRooms: 3,
     expeditionRegion: "weald" as const,
-    verifiedRuleRulings: ["R-264", "R-265"] as const,
     setAsideRoomCardIds: ["room:weald:01", "room:weald:03", "room:weald:06"] as const,
     distribution: roomDistributionSchema.parse({
       questId: "quest:weald:p009",
@@ -477,7 +466,6 @@ const questDefinitions = [
     roomsPerXp: 1,
     maxRooms: 3,
     expeditionRegion: "weald" as const,
-    verifiedRuleRulings: ["R-264", "R-265"] as const,
     distribution: roomDistributionSchema.parse({
       questId: "quest:weald:p012",
       source: "Weald QUEST FRONT p12 / R-265",
@@ -498,7 +486,6 @@ const questDefinitions = [
     roomsPerXp: 1,
     maxRooms: 3,
     expeditionRegion: "weald" as const,
-    verifiedRuleRulings: ["R-264", "R-265"] as const,
     distribution: roomDistributionSchema.parse({
       questId: "quest:weald:p008",
       source: "Weald QUEST FRONT p8 / R-265",
@@ -514,7 +501,6 @@ const questDefinitions = [
     roomsPerXp: 1,
     maxRooms: 3,
     expeditionRegion: "weald" as const,
-    verifiedRuleRulings: ["R-264", "R-265"] as const,
     distribution: roomDistributionSchema.parse({
       questId: "quest:weald:p010",
       source: "Weald QUEST FRONT p10 / R-264",
@@ -536,7 +522,6 @@ const questDefinitions = [
     maxRooms: 3,
     expeditionRegion: "weald" as const,
     setAsideRoomCardId: "room:weald:05",
-    verifiedRuleRulings: ["R-264"] as const,
     distribution: roomDistributionSchema.parse({
       questId: "quest:weald:p011",
       source: "Weald QUEST FRONT p11 / R-264",

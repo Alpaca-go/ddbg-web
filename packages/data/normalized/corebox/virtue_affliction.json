@@ -1550,8 +1550,7 @@
        "meaning_en": "Wound",
        "meaning_zh": "伤口",
        "value": null,
-       "naming": "confirmed",
-       "approval": "R-056"
+       "naming": "confirmed"
       }
      },
      {
@@ -1569,8 +1568,7 @@
        "meaning_en": "Wound",
        "meaning_zh": "伤口",
        "value": null,
-       "naming": "confirmed",
-       "approval": "R-056"
+       "naming": "confirmed"
       }
      }
     ],
@@ -1624,8 +1622,7 @@
      "meaning_en": "Wound",
      "meaning_zh": "伤口",
      "value": null,
-     "naming": "confirmed",
-     "approval": "R-056"
+     "naming": "confirmed"
     },
     {
      "iconId": "2c1824ea21",
@@ -1636,8 +1633,7 @@
      "meaning_en": "Wound",
      "meaning_zh": "伤口",
      "value": null,
-     "naming": "confirmed",
-     "approval": "R-056"
+     "naming": "confirmed"
     }
    ],
    "rules": {
@@ -2026,8 +2022,7 @@
        "meaning_en": "Result table pointer",
        "meaning_zh": "结果表指向标记",
        "value": null,
-       "naming": "confirmed",
-       "approval": "R-056"
+       "naming": "confirmed"
       }
      },
      {
@@ -2095,8 +2090,7 @@
        "meaning_en": "Result table pointer",
        "meaning_zh": "结果表指向标记",
        "value": null,
-       "naming": "confirmed",
-       "approval": "R-056"
+       "naming": "confirmed"
       }
      },
      {
@@ -2132,8 +2126,7 @@
      "meaning_en": "Result table pointer",
      "meaning_zh": "结果表指向标记",
      "value": null,
-     "naming": "confirmed",
-     "approval": "R-056"
+     "naming": "confirmed"
     },
     {
      "iconId": "7e404a95c6",
@@ -2166,8 +2159,7 @@
      "meaning_en": "Result table pointer",
      "meaning_zh": "结果表指向标记",
      "value": null,
-     "naming": "confirmed",
-     "approval": "R-056"
+     "naming": "confirmed"
     },
     {
      "iconId": "7e404a95c6",

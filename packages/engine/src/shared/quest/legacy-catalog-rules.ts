@@ -409,5 +409,28 @@ export function upgradeLegacyCatalogRules(
       battle: upgradeBattle,
       trinketChoice: (old, current) => upgradeFields(old, current, { original: upgradeGame }),
     });
-  return upgradeGame(snapshot, replay);
+  return upgradeLegacyIconMetadata(upgradeGame(snapshot, replay));
+}
+
+/**
+ * 旧档图样元数据只按精确旧值升级：
+ * - R-089 的两张赏金猎人卡曾把含义写成 `Debuff (R-089 card-specific)`；
+ * - R-056 的两张意志卡曾带 `approval: "R-056"` 审核标记。
+ * 其他含义或 approval 保持原样，不把篡改过的快照洗成新数据。
+ */
+export function upgradeLegacyIconMetadata(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(upgradeLegacyIconMetadata);
+  const before = record(value);
+  if (!before) return value;
+  const next: Record<string, unknown> = {};
+  for (const [key, field] of Object.entries(before)) next[key] = upgradeLegacyIconMetadata(field);
+  if (
+    before.meaning_en === "Debuff (R-089 card-specific)" &&
+    before.meaning_zh === "减益（R-089本卡限定）"
+  ) {
+    next.meaning_en = "Debuff";
+    next.meaning_zh = "减益";
+  }
+  if (before.approval === "R-056") delete next.approval;
+  return next;
 }

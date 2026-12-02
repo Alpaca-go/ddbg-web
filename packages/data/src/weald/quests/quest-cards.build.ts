@@ -8,6 +8,7 @@ import {
   wealdQuestCardsSchema,
   type WealdQuestCards,
 } from "./quest-cards";
+import { WEALD_QUEST_RULE_PROVENANCE } from "./quest-rule-provenance";
 
 function printTokenPattern(token: string) {
   return printLine(token).replace(/[{}]/g, "\\$&");
@@ -104,9 +105,8 @@ export function buildWealdLevelOneQuestCards(raw: RawFile): WealdQuestCards {
       const parsedCounts = parseWealdQuestDistributionLines(distLines);
       if (!matchesQuestCounts(parsedCounts, quest.distribution.counts))
         throw new Error(`卡底分布与登记不一致：${card.id}`);
-      const rulingIds =
-        "verifiedRuleRulings" in quest ? [...quest.verifiedRuleRulings] : ([] as string[]);
-      if (!rulingIds.length) throw new Error(`缺少 verifiedRuleRulings：${card.id}`);
+      const rulingIds = [...(WEALD_QUEST_RULE_PROVENANCE[quest.id] ?? [])];
+      if (!rulingIds.length) throw new Error(`缺少 Weald 任务审阅出处：${card.id}`);
       return {
         id: card.id,
         name,
