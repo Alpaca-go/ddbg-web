@@ -276,6 +276,26 @@ function upgradeWealdRoomCatalog(
   return equal(old, { ...after, cards: legacyCards }) ? after : old;
 }
 
+function previousWealdMonsterMetadata(card: RecordView): RecordView | undefined {
+  if (card.id === "monster_medium:weald:p015")
+    return { ...card, verifiedRuleRulings: ["R-244", "R-247", "R-253"] };
+  if (!Array.isArray(card.skills)) return undefined;
+  let hasWealdAttack = false;
+  const skills: unknown[] = [];
+  for (const row of card.skills) {
+    const skill = record(row);
+    const rules = record(skill?.rules);
+    const attack = record(rules?.wealdAttack);
+    if (attack && attack.cardId === card.id && attack.slot === skill?.slot) {
+      hasWealdAttack = true;
+      skills.push({ ...skill, rules: { ...rules, wealdAttack: { ...attack, ruling: "R-230" } } });
+    } else {
+      skills.push(row);
+    }
+  }
+  return hasWealdAttack ? { ...card, skills } : undefined;
+}
+
 export function upgradeLegacyCatalogRules(
   snapshot: unknown,
   replay: unknown,
@@ -287,10 +307,15 @@ export function upgradeLegacyCatalogRules(
     return old.map((value, index) => upgradeCard(value, current[index]));
   };
 
-  const upgradeCard = (old: unknown, current: unknown): unknown => {
+  const upgradeCard = (old: unknown, current: unknown, checkWeald = true): unknown => {
     const before = record(old);
     const after = record(current);
     if (!before || !after || before.id !== after.id || before.name !== after.name) return old;
+    const historical = checkWeald ? previousWealdMonsterMetadata(after) : undefined;
+    if (historical) {
+      const supplied = legacyIds ? upgradeCard(old, historical, false) : old;
+      if (equal(supplied, historical)) return after;
+    }
     const supplied = record(before.rules);
     if (!legacyIds) {
       const migrations = coreMonsterRuleMigrations.filter(

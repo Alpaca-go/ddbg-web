@@ -43,7 +43,6 @@ export function verifyWealdPounderPrint(
           source,
           actual,
           {
-            ruling: "R-258",
             cardId: approved.rawId,
             slot: skill.slot,
             name: skill.name,

@@ -28,8 +28,6 @@ function input() {
   };
 }
 
-if (process.env.WRITE_NORMALIZED === "1") writeNormalizedWealdHigherMonsters();
-
 it("R-263 独立目录重建逐字节一致", () => {
   using output = mkdtempDisposableSync(path.join(tmpdir(), "weald-higher-monsters-"));
   writeNormalizedWealdHigherMonsters(output.path);
@@ -64,5 +62,5 @@ it("Giant 技能 1 的位移距离印刷漂移会拒绝目录生成", () => {
   skill.effect_lines_raw[0] = skill.effect_lines_raw[0]!.replace("Push 1", "Push 2");
   skill.lines_raw[2] = skill.effect_lines_raw[0];
   source.largeParsed.cards[index] = parsed;
-  expect(() => buildWealdHigherMonsters(source)).toThrow("R-263 技能卡面漂移");
+  expect(() => buildWealdHigherMonsters(source)).toThrow("技能卡面漂移");
 });

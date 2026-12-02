@@ -7,7 +7,7 @@ import { resolveLines } from "../../shared/icons";
 import { wealdMonsterEffectLine } from "./monster-effect-line";
 import { verifyWealdAttackPrint } from "./monster-print.build";
 
-/** R-253：第三招的全局光照印在目标行，与运行时的结算作用域不同。 */
+/** 第三招的全局光照印在目标行，与运行时的结算作用域不同。 */
 export function verifyCronePrint(raw: RawCard, parsed: unknown, lookup: IconLookup): void {
   const card = monsterMediumCardSchema.parse(parsed);
   const profile = readWealdCroneProfile();
@@ -28,14 +28,14 @@ export function verifyCronePrint(raw: RawCard, parsed: unknown, lookup: IconLook
     card.resistances_icons.length !== profile.resistances.length ||
     card.immunities_icons.length !== 0
   )
-    throw new Error("Weald R-253 Crone 印刷来源或属性漂移");
+    throw new Error("Weald Crone 印刷来源或属性漂移");
   const frontIcons = new Set(
     raw.faces.front.icons.filter((icon) => !icon.decor).map(({ iconId }) => iconId),
   );
   for (const approved of CRONE_ATTACKS) {
     const matches = card.skills.filter(({ slot }) => slot === approved.slot);
     const source = matches[0];
-    if (matches.length !== 1 || !source) throw new Error("Weald R-253 Crone 技能位置漂移");
+    if (matches.length !== 1 || !source) throw new Error("Weald Crone 技能位置漂移");
     const { damage, ...rule } = approved;
     const numbers = damage
       ? { crit: damage[0], criticalDamage: damage[1], acc: damage[2], damage: damage[3] }
@@ -51,7 +51,7 @@ export function verifyCronePrint(raw: RawCard, parsed: unknown, lookup: IconLook
         lines: resolveLines(source.lines_raw, lookup, reasons),
         effect_lines: resolveLines(source.effect_lines_raw, lookup, reasons),
       },
-      { ...rule, ...numbers, ruling: "R-253" },
+      { ...rule, ...numbers },
       frontIcons,
       { effect: line },
     );

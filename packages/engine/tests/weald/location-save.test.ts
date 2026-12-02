@@ -26,6 +26,27 @@ const sources = {
 };
 const packs = ["core", "weald"] as const;
 
+function withLegacyMonsterMetadata<
+  T extends {
+    id: string;
+    skills: readonly { rules?: { wealdAttack?: object } }[];
+  },
+>(monsters: readonly T[]) {
+  return monsters.map((monster) =>
+    monster.id === "monster_medium:weald:p015"
+      ? { ...monster, verifiedRuleRulings: ["R-244", "R-247", "R-253"] }
+      : {
+          ...monster,
+          skills: monster.skills.map((skill) => {
+            const attack = skill.rules?.wealdAttack;
+            return attack
+              ? { ...skill, rules: { ...skill.rules, wealdAttack: { ...attack, ruling: "R-230" } } }
+              : skill;
+          }),
+        },
+  );
+}
+
 function withLegacyWealdMetadata(game: GameState) {
   const dungeon = game.dungeon!;
   const questDistribution = dungeon.questDistribution!;
@@ -37,6 +58,10 @@ function withLegacyWealdMetadata(game: GameState) {
     dungeon: {
       ...dungeon,
       questDistribution: { ...questDistribution, source },
+      battleCatalog: {
+        ...dungeon.battleCatalog!,
+        monsters: withLegacyMonsterMetadata(dungeon.battleCatalog!.monsters),
+      },
       roomCards: {
         ...roomCards,
         cards: roomCards.cards.map((card) => ({
@@ -206,6 +231,22 @@ it("Weald 探索与真实战斗创建停点可保存恢复，日志不得注入�
   run.save();
   run.step({ type: "drawInitiative" });
   const saved = run.save();
+  const battle = run.game.battle!;
+  const old = {
+    ...saved,
+    snapshot: {
+      ...withLegacyWealdMetadata(run.game),
+      battle: { ...battle, monsters: withLegacyMonsterMetadata(battle.monsters) },
+    },
+  };
+  expect(loadQuestSave(old, sources).game).toEqual(run.game);
+  const badRules = JSON.parse(JSON.stringify(old));
+  const skill = badRules.snapshot.dungeon.battleCatalog.monsters
+    .flatMap((monster: { skills: { rules?: { wealdAttack?: object } }[] }) => monster.skills)
+    .find((row: { rules?: { wealdAttack?: object } }) => row.rules?.wealdAttack);
+  expect(skill).toBeDefined();
+  skill.rules.wealdAttack.damage++;
+  expect(() => loadQuestSave(badRules, sources)).toThrow(/快照与回放不一致/);
   const forged = JSON.parse(JSON.stringify(saved));
   forged.snapshot.battle.rngCursor++;
   expect(() => loadQuestSave(forged, sources)).toThrow();
@@ -267,7 +308,11 @@ it("R-275 旧 Weald 存档严格保留原目录，续玩后按四目标目录保
   const original = createQuestSave(start, [], initial, sources);
   const snapshot = restoreLegacyWealdTargets(initial);
   expect(snapshot).not.toEqual(initial);
-  const old = { ...original, rulesVersion: "core-quest-r225-r227", snapshot };
+  const old = {
+    ...original,
+    rulesVersion: "core-quest-r225-r227",
+    snapshot: withLegacyWealdMetadata(snapshot),
+  };
   const restored = loadQuestSave(old, sources);
   expect(restored.game).toEqual(snapshot);
   expect(restored.start.legacyWealdTargetCommandCount).toBe(0);
@@ -280,9 +325,9 @@ it("R-275 旧 Weald 存档严格保留原目录，续玩后按四目标目录保
   expect(next.state.dungeon?.battleCatalog?.monsters).toEqual(
     initial.dungeon?.battleCatalog?.monsters,
   );
-  expect(() => loadQuestSave({ ...old, snapshot: initial }, sources)).toThrow(
-    "存档快照与回放不一致",
-  );
+  expect(() =>
+    loadQuestSave({ ...old, snapshot: withLegacyWealdMetadata(initial) }, sources),
+  ).toThrow("存档快照与回放不一致");
 });
 
 it("15 张 Weald 任务的完整旧分布逐张严格恢复，保留已展开的随机槽", () => {

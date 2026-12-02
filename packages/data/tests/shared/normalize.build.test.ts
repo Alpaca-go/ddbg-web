@@ -19,7 +19,9 @@ import { rawFileSchema } from "../../src/shared/extract/raw";
 import { loadNormalizedCorebox, writeNormalizedCorebox } from "../../src/write";
 
 import {
+  writeNormalizedWealdHigherMonsters,
   writeNormalizedWealdHigherQuests,
+  writeNormalizedWealdLevelOneMonsters,
   writeNormalizedWealdLevelOneQuestCards,
   writeNormalizedWealdRooms,
   writeNormalizedWealdStygianRooms,
@@ -29,6 +31,8 @@ if (process.env.WRITE_NORMALIZED === "1") {
   writeNormalizedCorebox();
   writeNormalizedWealdLevelOneQuestCards();
   writeNormalizedWealdHigherQuests();
+  writeNormalizedWealdLevelOneMonsters();
+  writeNormalizedWealdHigherMonsters();
   writeNormalizedWealdRooms();
   writeNormalizedWealdStygianRooms();
 }

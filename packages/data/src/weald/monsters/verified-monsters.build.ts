@@ -4,7 +4,7 @@ import { WEALD_MONSTER_PROFILES } from "./monster-profiles";
 import type { RawCard } from "../../shared/card-normalization";
 import type { NormalizedMonsterMediumCard } from "../../shared/schema";
 
-/** R-230、R-232：附加核准语义；原始图标命名状态保持原状。 */
+/** 附加核准语义；原始图标命名状态保持原状。 */
 export function attachVerifiedWealdMonsters(
   cards: readonly NormalizedMonsterMediumCard[],
   rawCards: readonly RawCard[],
@@ -25,7 +25,7 @@ export function attachVerifiedWealdMonsters(
       card.skills.length !== attacks.length ||
       new Set(card.skills.map((skill) => skill.slot)).size !== attacks.length
     )
-      throw new Error(`Weald R-230 卡身份不符：${card.id}`);
+      throw new Error(`Weald 卡身份不符：${card.id}`);
     const resistanceIcon = verifyWealdDefencePrint(card, front, profile.resistance);
     const frontIcons = new Set(
       front.icons.filter((icon) => !icon.decor).map((icon) => icon.iconId),
@@ -41,7 +41,7 @@ export function attachVerifiedWealdMonsters(
       stanceGroups: profile.stanceGroups,
       skills: card.skills.map((skill) => {
         const rule = attacks.find((entry) => entry.slot === skill.slot);
-        if (!rule) throw new Error(`Weald R-230 未核准技能：${card.id} / ${skill.slot}`);
+        if (!rule) throw new Error(`Weald 未核准技能：${card.id} / ${skill.slot}`);
         const effectSignatures = verifyWealdAttackPrint(skill, rule, frontIcons);
         return {
           ...skill,

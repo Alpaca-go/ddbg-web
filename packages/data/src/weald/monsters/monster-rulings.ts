@@ -3,9 +3,8 @@ import { monsterEffectPlanSchema } from "../../core/monsters/monster-effects";
 import type { MonsterEffectPlan } from "../../core/monsters/monster-effects";
 import { monsterStanceGroupsSchema } from "../../shared/monster-stance";
 
-/** R-232：已确认的完整战斗属性；原始图标命名状态单独保留。 */
+/** 已确认的完整战斗属性；原始图标命名状态单独保留。 */
 export const wealdMonsterProfileSchema = z.strictObject({
-  ruling: z.literal("R-232"),
   cardId: z.string().min(1),
   name: z.string().min(1),
   life: z.int().positive(),
@@ -23,9 +22,8 @@ export const wealdMonsterProfileRuleSchema = wealdMonsterProfileSchema.omit({
   resistanceIcon: true,
 });
 
-/** R-230：仅当前五种 I 级怪物；保留原始效果签名，不批准整卡或全局图标。 */
+/** 仅当前五种 I 级怪物；保留原始效果签名，不批准整卡或全局图标。 */
 export const wealdMonsterAttackSchema = z.strictObject({
-  ruling: z.literal("R-230"),
   cardId: z.string().regex(/^monster_(medium|large):weald:p\d{3}$/),
   slot: z.int().min(1).max(3),
   name: z.string().min(1),
@@ -64,7 +62,6 @@ function skill(
   summon?: "monster_medium:weald:p001" | "monster_large:weald:p001",
 ) {
   return wealdMonsterAttackRuleSchema.parse({
-    ruling: "R-230",
     cardId,
     slot,
     name,

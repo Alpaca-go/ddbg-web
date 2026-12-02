@@ -35,7 +35,6 @@ const cardRuleSchema = z.strictObject({
 });
 export const wealdHigherMonsterRulesSchema = z.strictObject({
   schema: z.literal("ddbg-weald-higher-monster-rules-v1"),
-  ruling: z.literal("R-263"),
   cards: z.tuple([cardRuleSchema, cardRuleSchema]),
 });
 
@@ -48,7 +47,7 @@ export const wealdHigherMonstersSchema = wealdHigherMonsterRulesSchema.extend({
   cards: z.tuple([cardSchema, cardSchema]),
 });
 
-/** R-263：独立高等级核准数据，不改变 I 级目录或任务例外。 */
+/** 独立高等级核准数据，不改变 I 级目录或任务例外。 */
 export function readWealdHigherMonsters() {
   return wealdHigherMonstersSchema.parse(file).cards;
 }

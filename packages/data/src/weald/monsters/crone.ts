@@ -4,7 +4,7 @@ import file from "../../../normalized/extension/weald/quest_exception_monsters.j
 import { monsterStanceGroupsSchema } from "../../shared/monster-stance";
 
 export const CRONE_CARD_ID = "monster_medium:weald:p015";
-/** R-253：核准任务例外，不授予随机池资格。 */
+/** 核准任务例外，不授予随机池资格。 */
 export function readWealdCroneProfile() {
   return z
     .object({
@@ -20,7 +20,6 @@ export function readWealdCroneProfile() {
       stanceGroups: monsterStanceGroupsSchema,
       combatReady: z.literal(true),
       deploymentOnly: z.literal(false),
-      verifiedRuleRulings: z.array(z.string()).refine((r) => r.includes("R-253")),
     })
     .parse(file.cards[0]);
 }
@@ -36,7 +35,7 @@ type CroneAttack = {
   effects: MonsterEffectPlan["effects"];
 };
 
-/** R-253：光照以 self scope 每次行动结算一次；纯效果技能无 Acc 和伤害。 */
+/** 光照以 self scope 每次行动结算一次；纯效果技能无 Acc 和伤害。 */
 export const CRONE_ATTACKS: readonly CroneAttack[] = [
   {
     cardId: CRONE_CARD_ID,

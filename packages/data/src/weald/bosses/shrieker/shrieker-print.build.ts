@@ -48,7 +48,6 @@ export function verifyWealdShriekerPrint(
           front,
           matches[0]!,
           {
-            ruling: "R-261",
             cardId: face.rawId,
             slot: skill.slot,
             name: skill.name,
