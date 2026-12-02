@@ -15,7 +15,6 @@ const face = wealdHagCombatFaceSchema.extend({
 export const wealdHagHigherContentSchema = z
   .strictObject({
     schema: z.literal("ddbg-weald-hag-higher-v1"),
-    ruling: z.literal("R-267"),
     combatReady: z.literal(false),
     sources: wealdHagContentSchema.shape.sources,
     cards: z
@@ -30,7 +29,7 @@ export const wealdHagHigherContentSchema = z
             hagActionsPerRound: z.literal(2),
             cauldronActionsPerRound: z.literal(1),
             captiveTargetable: z.literal(false),
-            lifecycleRulings: z.tuple([z.literal("R-255"), z.literal("R-256")]),
+            lifecycleVerified: z.literal(true),
             threats: z.strictObject({
               dungeon: z.strictObject({
                 name: z.string(),
@@ -77,7 +76,7 @@ export const wealdHagHigherContentSchema = z
         hamlet.name !== `No Rest for the Wicked ${roman}` ||
         hamlet.sanitariumHealingReduction !== (level === 2 ? 6 : 9)
       )
-        fail("高等级威胁与 R-267 不匹配");
+        fail("高等级威胁类型或参数不匹配");
       for (const f of card.faces) {
         const slots = f.skills.map((s) => s.slot);
         if (slots.join() !== (f.role === "hag" ? "1,2,3" : f.role === "full" ? "1" : ""))

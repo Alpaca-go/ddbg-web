@@ -94,7 +94,7 @@ export const wealdHeroStatCardSchema = wealdAttributesSchema
   })
   .superRefine((card, ctx) => {
     if (card.rules?.higherConditionDefence && !readHigherHeroDefence(card))
-      ctx.addIssue({ code: "custom", message: "英雄防御超出逐卡核准（R-215）" });
+      ctx.addIssue({ code: "custom", message: "英雄防御超出逐卡核准" });
     const defence = approvedWealdConditionDefences[card.id];
     if (defence) {
       if (
@@ -104,7 +104,7 @@ export const wealdHeroStatCardSchema = wealdAttributesSchema
         !card.rules?.conditionDefence ||
         card.rules.conditionDefence.resistances[0] !== defence.kind
       )
-        ctx.addIssue({ code: "custom", message: "Weald I 级条件防御与 R-106 不一致" });
+        ctx.addIssue({ code: "custom", message: "Weald I 级条件防御与核准记录不一致" });
     }
   });
 

@@ -49,7 +49,6 @@ const abilities = base.shape.abilities.extend({
 export const wealdPounderHigherContentSchema = z
   .strictObject({
     schema: z.literal("ddbg-weald-pounder-higher-v1"),
-    ruling: z.literal("R-268"),
     combatReady: z.literal(false),
     sources: base.shape.sources,
     cards: z
@@ -64,7 +63,7 @@ export const wealdPounderHigherContentSchema = z
   })
   .superRefine(({ cards }, ctx) => {
     const fail = () =>
-      ctx.addIssue({ code: "custom", message: "R-268 Pounder 等级、卡面或召唤来源不匹配" });
+      ctx.addIssue({ code: "custom", message: "Pounder 等级、卡面或召唤来源不匹配" });
     if (cards.map((c) => c.level).join() !== "2,3") fail();
     for (const c of cards) {
       const [boss, matchman] = c.faces;

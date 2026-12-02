@@ -54,7 +54,6 @@ export const wealdHagTileSchema = wealdRoomTileBaseSchema
     rawId: z.literal("dungeon_tile:weald:p005"),
     roomId: z.literal("room:weald:10"),
     number: z.literal(10),
-    ruling: z.literal("R-254"),
     geometryVerified: z.literal(true),
     geometryComplete: z.literal(true),
     source: z.strictObject({
@@ -71,14 +70,13 @@ export const wealdHagTileSchema = wealdRoomTileBaseSchema
       tile.areas.length !== 11 ||
       tile.areas.some((a) => a.elevation !== "normal" || a.capacity === 0)
     )
-      ctx.addIssue({ code: "custom", message: "R-254：10 号 11 区均为普通地形，无零容量区" });
+      ctx.addIssue({ code: "custom", message: "10 号 11 区均为普通地形，无零容量区" });
   });
 
 /** R-254 印刷目录；卡面身份由 rawId + face 标识，尚不分配背面运行 ID。 */
 export const wealdHagContentSchema = z
   .strictObject({
     schema: z.literal("ddbg-weald-hag-i-v1"),
-    ruling: z.literal("R-254"),
     combatReady: z.literal(false),
     sources: z.strictObject({
       combatFront: z.literal(`${PRINT}DD_EN_WEALD_CARDS_140x140_monster_large_FRONT.pdf`),

@@ -1,6 +1,5 @@
 {
  "schema": "ddbg-weald-pounder-i-v1",
- "rulings": ["R-258", "R-259"],
  "combatReady": false,
  "sources": {
   "combatFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT.pdf",
@@ -61,11 +60,9 @@
   "number": 12,
   "name": "Brigand Pounder",
   "source": {"file": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_WEALD_TILES_BACK.pdf", "page": 6, "face": "back"},
-  "ruling": "R-258",
   "geometryVerified": true,
   "geometryComplete": true,
   "usable": false,
-  "pendingReview": [],
   "deployment": {
    "printReview": "verified",
    "heroes": {"aggressive": "K", "defensive": "J", "ranged": "L", "support": "J"},

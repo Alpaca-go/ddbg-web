@@ -55,21 +55,9 @@ export const wealdRoomTileBaseSchema = z
       page: z.int().min(1).max(6),
       face: z.enum(["front", "back"]),
     }),
-    ruling: z.enum([
-      "R-234",
-      "R-235",
-      "R-236",
-      "R-237",
-      "R-238",
-      "R-239",
-      "R-254",
-      "R-258",
-      "R-261",
-    ]),
     geometryVerified: z.boolean(),
     geometryComplete: z.boolean(),
     usable: z.literal(false),
-    pendingReview: z.array(z.string()),
     deployment: deploymentSchema,
     areas: z
       .array(
@@ -122,7 +110,7 @@ export const wealdRoomTileBaseSchema = z
       )
         ctx.addIssue({
           code: "custom",
-          message: `特效 ${region.effect} 尚未允许 runtimeReady（R-048）`,
+          message: `特效 ${region.effect} 尚未允许 runtimeReady`,
         });
       if (
         region.runtimeReady &&
@@ -177,10 +165,6 @@ export const wealdRoomTileBaseSchema = z
       if (area && area.capacity !== 0)
         ctx.addIssue({ code: "custom", message: "零容量区容量必须为 0" });
     }
-    if (tile.geometryComplete && tile.pendingReview.length)
-      ctx.addIssue({ code: "custom", message: "完整几何不能挂待审项" });
-    if (!tile.geometryComplete && tile.pendingReview.length === 0)
-      ctx.addIssue({ code: "custom", message: "不完整几何必须显式保留待审" });
     if (tile.number === 7 && tile.geometryComplete) {
       const pair = (a: string, b: string) =>
         tile.edges.some(
@@ -196,7 +180,7 @@ export const wealdRoomTileBaseSchema = z
 /** 普通目录仍严格限制在 1–9 号及原有核准范围。 */
 export const wealdRoomTileSchema = wealdRoomTileBaseSchema.safeExtend({
   number: z.int().min(1).max(9),
-  ruling: z.enum(["R-234", "R-235", "R-236", "R-237", "R-238", "R-239"]),
+  geometryComplete: z.literal(true),
 });
 
 export const wealdRoomTileGeometryFileSchema = z

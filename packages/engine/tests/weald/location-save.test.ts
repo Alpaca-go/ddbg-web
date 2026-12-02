@@ -236,10 +236,10 @@ it("Weald 探索与真实战斗创建停点可保存恢复，日志不得注入�
     ...saved,
     snapshot: {
       ...withLegacyWealdMetadata(run.game),
-      battle: { ...battle, monsters: withLegacyMonsterMetadata(battle.monsters) },
+      battle: { ...battle, monsters: withLegacyMonsterMetadata(battle.monsters!) },
     },
   };
-  expect(loadQuestSave(old, sources).game).toEqual(run.game);
+  expect(loadQuestSave(JSON.parse(JSON.stringify(old)), sources).game).toEqual(run.game);
   const badRules = JSON.parse(JSON.stringify(old));
   const skill = badRules.snapshot.dungeon.battleCatalog.monsters
     .flatMap((monster: { skills: { rules?: { wealdAttack?: object } }[] }) => monster.skills)

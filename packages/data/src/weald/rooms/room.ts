@@ -36,8 +36,6 @@ export const wealdNormalRoomCardSchema = wealdRoomBase
 export const wealdBossRoomCardSchema = wealdRoomBase
   .extend({
     number: z.int().min(10).max(12),
-    verifiedEffect: z.null(),
-    pendingReview: z.array(z.string()).min(1),
     boss: z.literal(true),
     poolEligible: z.literal(false),
     classificationEvidence: z.array(z.string()).min(1),

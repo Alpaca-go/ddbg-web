@@ -14,11 +14,9 @@
     "page": 1,
     "face": "front"
    },
-   "ruling": "R-239",
    "geometryVerified": true,
    "geometryComplete": true,
    "usable": false,
-   "pendingReview": [],
    "deployment": {
     "printReview": "verified",
     "heroes": {
@@ -266,11 +264,9 @@
     "page": 1,
     "face": "back"
    },
-   "ruling": "R-237",
    "geometryVerified": true,
    "geometryComplete": true,
    "usable": false,
-   "pendingReview": [],
    "deployment": {
     "printReview": "verified",
     "heroes": {
@@ -494,11 +490,9 @@
     "page": 2,
     "face": "front"
    },
-   "ruling": "R-237",
    "geometryVerified": true,
    "geometryComplete": true,
    "usable": false,
-   "pendingReview": [],
    "deployment": {
     "printReview": "verified",
     "heroes": {
@@ -769,11 +763,9 @@
     "page": 2,
     "face": "back"
    },
-   "ruling": "R-237",
    "geometryVerified": true,
    "geometryComplete": true,
    "usable": false,
-   "pendingReview": [],
    "deployment": {
     "printReview": "verified",
     "heroes": {
@@ -999,11 +991,9 @@
     "page": 3,
     "face": "front"
    },
-   "ruling": "R-238",
    "geometryVerified": true,
    "geometryComplete": true,
    "usable": false,
-   "pendingReview": [],
    "deployment": {
     "printReview": "verified",
     "heroes": {
@@ -1310,11 +1300,9 @@
     "page": 3,
     "face": "back"
    },
-   "ruling": "R-238",
    "geometryVerified": true,
    "geometryComplete": true,
    "usable": false,
-   "pendingReview": [],
    "deployment": {
     "printReview": "verified",
     "heroes": {
@@ -1526,11 +1514,9 @@
     "page": 4,
     "face": "front"
    },
-   "ruling": "R-239",
    "geometryVerified": true,
    "geometryComplete": true,
    "usable": false,
-   "pendingReview": [],
    "deployment": {
     "printReview": "verified",
     "heroes": {
@@ -1807,11 +1793,9 @@
     "page": 4,
     "face": "back"
    },
-   "ruling": "R-238",
    "geometryVerified": true,
    "geometryComplete": true,
    "usable": false,
-   "pendingReview": [],
    "deployment": {
     "printReview": "verified",
     "heroes": {
@@ -2057,11 +2041,9 @@
     "page": 5,
     "face": "front"
    },
-   "ruling": "R-238",
    "geometryVerified": true,
    "geometryComplete": true,
    "usable": false,
-   "pendingReview": [],
    "deployment": {
     "printReview": "verified",
     "heroes": {
@@ -2251,7 +2233,7 @@
      "iconId": "41c31d63d8",
      "effect": "clearingOurs",
      "status": "confirmed",
-     "printedText": "Ours!: 英雄拾取宝箱时所有怪物减益 1t、增益 2t（范围沿用 R-234，不限于 B）",
+     "printedText": "Ours!: 英雄拾取宝箱时所有怪物减益 1t、增益 2t（不限于 B）",
      "runtimeReady": false
     }
    ],

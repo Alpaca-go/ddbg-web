@@ -120,7 +120,6 @@ describe("Weald 普通房间与板块（R-234–R-239、包隔离）", () => {
     const one = builtTiles.tiles.find((t) => t.number === 1)!;
     const seven = builtTiles.tiles.find((t) => t.number === 7)!;
     expect(one.geometryComplete).toBe(true);
-    expect(one.pendingReview).toHaveLength(0);
     const toxicAreas = one.specialRegions
       .filter((r) => r.effect === "toxicMushrooms")
       .map((r) => r.areaId)
@@ -140,7 +139,6 @@ describe("Weald 普通房间与板块（R-234–R-239、包隔离）", () => {
     for (const id of ["H", "I", "J"]) {
       expect(seven.areas.find((a) => a.id === id)?.capacity).toBe(0);
     }
-    expect(seven.pendingReview).toHaveLength(0);
     const hasDG = seven.edges.some(
       (e) =>
         !e.cornerOnly &&

@@ -56,7 +56,6 @@ export const wealdShriekerTileSchema = wealdRoomTileBaseSchema
     rawId: z.literal("dungeon_tile:weald:p006"),
     roomId: z.literal("room:weald:11"),
     number: z.literal(11),
-    ruling: z.literal("R-261"),
     geometryVerified: z.literal(true),
     geometryComplete: z.literal(true),
     source: z.strictObject({
@@ -77,13 +76,13 @@ export const wealdShriekerTileSchema = wealdRoomTileBaseSchema
           a.zeroCapacity,
       )
     )
-      ctx.addIssue({ code: "custom", message: "R-261 十区身份、容量或地形不符" });
+      ctx.addIssue({ code: "custom", message: "十区身份、容量或地形不符" });
     const pairs = tile.edges.map((e) => [e.from, e.to].sort().join(""));
     if (
       tile.edges.some((e) => e.blocked || e.cornerOnly) ||
       pairs.sort().join(" ") !== "AB AD BC BE CF DE DG EF EH FI GH GJ HI HJ"
     )
-      ctx.addIssue({ code: "custom", message: "R-261 14 对共边不符或重复" });
+      ctx.addIssue({ code: "custom", message: "14 对共边不符或重复" });
     const h = tile.deployment.heroes,
       m = tile.deployment.monsters;
     if (
@@ -94,13 +93,12 @@ export const wealdShriekerTileSchema = wealdRoomTileBaseSchema
       tile.zeroCapacityAreas.length ||
       tile.specialRegions.length
     )
-      ctx.addIssue({ code: "custom", message: "R-261 部署、宝箱或区域机制不符" });
+      ctx.addIssue({ code: "custom", message: "部署、宝箱或区域机制不符" });
   });
 /** R-261／R-262 核准 I 级数据与完整运行标记；旧命令准入仍由显式版本控制。 */
 export const wealdShriekerContentSchema = z
   .strictObject({
     schema: z.literal("ddbg-weald-shrieker-i-v2"),
-    rulings: z.tuple([z.literal("R-261"), z.literal("R-262")]),
     combatReady: z.literal(true),
     sources: z.strictObject({
       combatFront: z.literal(`${PRINT}DD_EN_WEALD_CARDS_140x140_monster_large_FRONT.pdf`),
@@ -135,7 +133,6 @@ export const wealdShriekerContentSchema = z
         }),
       }),
     }),
-    pendingRuleDetails: z.tuple([]),
     setup: z.strictObject({
       rule: z.literal("Weald W3"),
       shriekerStance: z.literal("aggressive"),
@@ -158,7 +155,7 @@ export const wealdShriekerContentSchema = z
       boss.resistances.join() !== "stun,bleed,shuffle" ||
       boss.immunities.join() !== "blight"
     )
-      ctx.addIssue({ code: "custom", message: "R-261 Shrieker 字段不符" });
+      ctx.addIssue({ code: "custom", message: "Shrieker 字段不符" });
     if (
       nest.role !== "nest" ||
       nest.rawId !== "monster_large:weald:p007" ||
@@ -171,7 +168,7 @@ export const wealdShriekerContentSchema = z
       nest.skills.length ||
       nest.selection.length
     )
-      ctx.addIssue({ code: "custom", message: "R-261 Nest 字段或无技能边界不符" });
+      ctx.addIssue({ code: "custom", message: "Nest 字段或无技能边界不符" });
     if (
       JSON.stringify(boss.selection) !==
       JSON.stringify([
@@ -180,7 +177,7 @@ export const wealdShriekerContentSchema = z
         { min: 10, max: 10, slot: 3 },
       ])
     )
-      ctx.addIssue({ code: "custom", message: "R-261 选招不符" });
+      ctx.addIssue({ code: "custom", message: "选招不符" });
     if (
       boss.skills.length !== 3 ||
       boss.skills.some((s, i) => {
@@ -216,7 +213,7 @@ export const wealdShriekerContentSchema = z
         );
       })
     )
-      ctx.addIssue({ code: "custom", message: "R-261 三技能字段不符" });
+      ctx.addIssue({ code: "custom", message: "三技能字段不符" });
   });
 export type WealdShriekerContent = z.infer<typeof wealdShriekerContentSchema>;
 

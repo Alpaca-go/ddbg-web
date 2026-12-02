@@ -1,8 +1,6 @@
 import type { RawFile } from "../../shared/extract/raw";
 import { WEALD_ROOM_FRONT, WEALD_ROOM_BACK, wealdRoomFileSchema } from "./room";
 
-const BOSS_PENDING = "Weald Boss 房留待专属 Boss 刀核准；不得进入普通房间牌堆";
-
 export function buildWealdRooms(raw: RawFile) {
   if (raw.category !== "room" || raw.cards.length !== 12)
     throw new Error("需要完整 Weald Room raw（12 面）");
@@ -50,8 +48,6 @@ export function buildWealdRooms(raw: RawFile) {
           `印刷正文含独立一行「BOSS」（FRONT p${front.page}）`,
           `标题解析为「${name}」（p${front.page} 破折号标题行）`,
         ],
-        pendingReview: [BOSS_PENDING],
-        verifiedEffect: null,
       };
     })
     .sort((a, b) => a.number - b.number);
