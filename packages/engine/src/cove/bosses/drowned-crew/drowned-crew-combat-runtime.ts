@@ -97,7 +97,7 @@ export function applyDrownedCrewAllHandsSummon(state: GameState, actorId: string
   const summoned = summonMonsterRulebook31(state, plan.summonMonsterCardId, {
     entityId: `boss:drowned-crew:summon:${battle.entities.length}`,
     logLabel: `Drowned Crew · All Hands On Deck（${script.displayName}）`,
-    withInitiative: false,
+    withInitiative: true,
   });
   if (summoned.events.some((event) => event.type === "commandRefused")) return summoned;
   if (summoned.pendingChoice) {

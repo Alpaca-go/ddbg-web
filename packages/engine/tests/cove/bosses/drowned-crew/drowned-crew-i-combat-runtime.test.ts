@@ -143,6 +143,8 @@ describe("Drowned Crew All Hands On Deck", () => {
     );
     expect(anchorman?.life).toBe(anchormanLife);
     expect(anchorman?.stance).toBe("aggressive");
+    const deck = result.state.battle!.encounter!.deck;
+    expect(deck.filter((t) => t === "monster").length).toBeGreaterThan(1);
   });
 
   it("已在场 Anchorman 时拒绝召唤", () => {

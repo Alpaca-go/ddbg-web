@@ -318,7 +318,7 @@ export function chooseRulebook31Summon(state: GameState, optionId: string): Appl
     displacement: optionId,
     ...(pending.logLabel ? { logLabel: pending.logLabel } : {}),
     ...(pending.chainEvents?.length ? { chainEvents: pending.chainEvents } : {}),
-    withInitiative: false,
+    withInitiative: true,
   });
 }
 
