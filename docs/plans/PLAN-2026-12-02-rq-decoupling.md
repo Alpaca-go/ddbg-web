@@ -69,6 +69,7 @@
   核心数据构建错误已无 R/Q 引用。
 - 验证：data typecheck、normalize 15 项、quest-cards / basic-quests / 旧档 quest-save /
   bounty / resolve-trigger / legacy 图标测试通过。
+- 全量复跑：**642 文件（641 通过、1 跳过）／5397 项（5386 通过、11 跳过，2384 秒）**，退出码 0。
 - 下一步：P2 Weald provenance（字段、构建守卫、旧档转换、审阅归档）。
 
 ## 6. 验收与风险
