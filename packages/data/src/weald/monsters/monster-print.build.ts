@@ -1,6 +1,6 @@
 import type { RawCard } from "../../shared/card-normalization";
 import type { NormalizedIcon, NormalizedMonsterLargeCard, Segment } from "../../shared/schema";
-import type { WealdMonsterAttack } from "./monster-rulings";
+import type { WealdMonsterAttack } from "./monster-rules";
 import { wealdMonsterEffectLine } from "./monster-effect-line";
 
 const compact = (text: string) => text.replace(/\s+/g, "");

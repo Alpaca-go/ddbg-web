@@ -1,4 +1,4 @@
-import { WEALD_MONSTER_ATTACK_RULES, wealdMonsterProfileSchema } from "./monster-rulings";
+import { WEALD_MONSTER_ATTACK_RULES, wealdMonsterProfileSchema } from "./monster-rules";
 import { verifyWealdAttackPrint, verifyWealdDefencePrint } from "./monster-print.build";
 import { WEALD_MONSTER_PROFILES } from "./monster-profiles";
 import type { RawCard } from "../../shared/card-normalization";

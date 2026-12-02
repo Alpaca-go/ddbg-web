@@ -1,8 +1,8 @@
 import {
   WEALD_MONSTER_ATTACK_RULES,
   wealdMonsterAttackSchema,
-} from "../../../../data/src/weald/monsters/monster-rulings";
-import type { MonsterEffectPlan } from "../../../../data/src/core/monsters/monster-effects";
+} from "../../../../data/src/weald/monsters/monster-rules";
+import type { MonsterEffectPlan } from "../../../../data/src/shared/monsters/monster-effects";
 import type { HeroSkillCardView, SkillSegment } from "../../core/heroes/hero-skill";
 import type { MonsterCardView, MonsterSkillView } from "../../shared/core/monster-skill";
 import { compileMonsterEffectPlan } from "../../shared/core/monster-effect-plan";

@@ -1,4 +1,4 @@
-import { wealdMonsterProfileRuleSchema } from "./monster-rulings";
+import { wealdMonsterProfileRuleSchema } from "./monster-rules";
 import type { NormalizedMonsterLargeCard } from "../../shared/schema";
 
 const all = ["aggressive", "defensive", "ranged", "support"] as const;

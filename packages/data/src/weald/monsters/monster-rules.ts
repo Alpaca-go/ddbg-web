@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { monsterEffectPlanSchema } from "../../core/monsters/monster-effects";
-import type { MonsterEffectPlan } from "../../core/monsters/monster-effects";
+import { monsterEffectPlanSchema } from "../../shared/monsters/monster-effects";
+import type { MonsterEffectPlan } from "../../shared/monsters/monster-effects";
 import { monsterStanceGroupsSchema } from "../../shared/monster-stance";
 
 /** 已确认的完整战斗属性；原始图标命名状态单独保留。 */

@@ -9,7 +9,7 @@ import {
   WHITE_CELL_STALK,
 } from "../bosses/mammoth-cyst";
 import { z } from "zod";
-import type { MonsterEffectPlan } from "./monster-effects";
+import type { MonsterEffectPlan } from "../../shared/monsters/monster-effects";
 import { monsterEffectLines } from "../../shared/monsters/monster-effect-line";
 
 const range = z.int().nonnegative();

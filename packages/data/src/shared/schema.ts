@@ -4,11 +4,11 @@ import { z } from "zod";
 import { HERO_SKILL_BASE, heroSkillId, isHeroName } from "../core/heroes/hero-registry";
 import { heroSkillSourcesSchema } from "../core/heroes/hero-sources";
 import { CONTENT_PACK_IDS, isCoreMonsterSupplementId } from "./content-packs";
-import { monsterEffectPlanSchema } from "../core/monsters/monster-effects";
+import { monsterEffectPlanSchema } from "./monsters/monster-effects";
 import {
   wealdMonsterAttackSchema,
   wealdMonsterProfileSchema,
-} from "../weald/monsters/monster-rulings";
+} from "../weald/monsters/monster-rules";
 
 import { iconStatusSchema } from "./dictionary/schema";
 import { iconIdSchema, levelSchema, pageListSchema } from "./extract/common";

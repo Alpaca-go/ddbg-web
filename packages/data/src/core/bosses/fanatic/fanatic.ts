@@ -1,5 +1,5 @@
 import type { ApprovedAttack } from "../../monsters/core-monster-attacks";
-import type { MonsterEffectPlan } from "../../monsters/monster-effects";
+import type { MonsterEffectPlan } from "../../../shared/monsters/monster-effects";
 import { PYRE_ACTIONS_PER_ROUND } from "./pyre";
 
 export const FANATIC_ACTIONS_PER_ROUND = 3;

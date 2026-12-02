@@ -8,7 +8,7 @@ import { compileMonsterEffectPlan } from "../../../shared/core/monster-effect-pl
 import { projectHagCombatFaces } from "./hag-i-projection";
 import { hagIPrintedFaceForRuntimeId } from "./hag-i-content";
 import { wealdMonsterEffectLine } from "../../../../../data/src/weald/monsters/monster-effect-line";
-import type { MonsterEffectPlan } from "../../../../../data/src/core/monsters/monster-effects";
+import type { MonsterEffectPlan } from "../../../../../data/src/shared/monsters/monster-effects";
 import { captureHagHero } from "./hag-i-captive";
 import { beginHagIRelease } from "./hag-i-release";
 import { readHagRuntimeContext } from "./hag-runtime-context";

@@ -4,7 +4,7 @@ import type { wealdHagHigherContentSchema } from "./hag-higher";
 import type { RawFile } from "../../../shared/extract/raw";
 import type { IconLookup } from "../../../shared/icons";
 import { monsterLargeCardSchema } from "../../../shared/extract/parsed";
-import type { MonsterEffectPlan } from "../../../core/monsters/monster-effects";
+import type { MonsterEffectPlan } from "../../../shared/monsters/monster-effects";
 import { wealdMonsterEffectLine } from "../../monsters/monster-effect-line";
 import {
   assertWealdBossPrintText,

@@ -2,7 +2,7 @@ import { projectShriekerEffect } from "../../../../../data/src/weald/bosses/shri
 import { wealdMonsterEffectLine } from "../../../../../data/src/weald/monsters/monster-effect-line";
 import type { MonsterCardView, MonsterSkillView } from "../../../shared/core/monster-skill";
 import type { SkillSegment } from "../../../core/heroes/hero-skill";
-import type { MonsterEffectPlan } from "../../../../../data/src/core/monsters/monster-effects";
+import type { MonsterEffectPlan } from "../../../../../data/src/shared/monsters/monster-effects";
 import { WEALD_SHRIEKER_I_CONTENT as content } from "./shrieker-i-content";
 
 const icon = (key: string): SkillSegment => ({ type: "icon", icon: { key, naming: "confirmed" } });

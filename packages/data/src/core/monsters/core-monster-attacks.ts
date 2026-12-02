@@ -9,7 +9,7 @@ import { MAMMOTH_CYST_ATTACKS } from "../bosses/mammoth-cyst";
 import { TEMPLAR_ATTACKS } from "../bosses/templars";
 import { FANATIC_ATTACKS } from "../bosses/fanatic/fanatic";
 import { z } from "zod";
-import type { MonsterEffectPlan } from "./monster-effects";
+import type { MonsterEffectPlan } from "../../shared/monsters/monster-effects";
 import { DARKEST_MONSTER_ATTACKS } from "./darkest-monster-attacks";
 import { NECROMANCER_ATTACKS } from "../bosses/necromancer";
 import { COLLECTOR_ATTACKS } from "../bosses/collector";

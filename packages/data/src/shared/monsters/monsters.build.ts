@@ -1,7 +1,3 @@
-import { attachCoreMonsterAttacks } from "../../core/monsters/core-monster-attacks.build";
-import { attachCoreOrdinaryMonsterHeader } from "../../core/monsters/core-ordinary-monster-headers.build";
-import { verifyPyrePrint } from "../../core/bosses/fanatic/pyre.build";
-import { attachVerifiedCollectedLife } from "../../core/bosses/verified-collected-life.build";
 import type {
   MonsterMediumCard,
   MonsterMediumFile,
@@ -11,14 +7,14 @@ import type {
 import type { RawFile } from "../extract/raw";
 import { finishVerification, noteIcon, resolveLines } from "../icons";
 import type { IconLookup } from "../icons";
-import { attachVerifiedMonsterStances } from "../../core/monsters/verified-monster-stances.build";
-import { attachVerifiedMonsterSpeeds } from "../../core/monsters/verified-monster-speeds.build";
-import { attachVerifiedLargeMonsterFields } from "../../core/monsters/verified-large-monster-fields.build";
-import { attachVerifiedMonsterProtection } from "../../core/monsters/verified-monster-protection.build";
-import { applyMonsterResistances } from "../../core/monsters/monster-resistances.build";
-import { MONSTER_RESISTANCES } from "../../core/monsters/monster-resistances-data";
 import { withMonsterCardRules } from "../rules";
-import type { NormalizedMonsterLargeFile, NormalizedMonsterMediumFile } from "../schema";
+import type {
+  NormalizedMonsterLargeCard,
+  NormalizedMonsterLargeFile,
+  NormalizedMonsterMediumCard,
+  NormalizedMonsterMediumFile,
+} from "../schema";
+import { applyMonsterResistances, type MonsterResistanceEntry } from "./monster-resistances.build";
 import { normalizedMonsterLargeFileSchema, normalizedMonsterMediumFileSchema } from "../schema";
 import type { RawCard, ParsedUnlabeled } from "../card-normalization";
 import {
@@ -106,11 +102,25 @@ function buildMonsterCard(
   };
 }
 
+type MonsterBuildOptions<Card, CombatCard = Card> = {
+  sourceRoot: string;
+  mapCombatCard?: (card: CombatCard, printed: RawCard) => CombatCard;
+  mapCatalog?: (cards: readonly Card[]) => readonly Card[];
+  resistances?: readonly MonsterResistanceEntry[];
+};
+
+type MediumCombatCard = Extract<NormalizedMonsterMediumCard, { skills: unknown }>;
+
 export function buildMonsterMedium(
   parsed: MonsterMediumFile,
   raw: RawFile,
   lookup: IconLookup,
-  sourceRoot: "extract/corebox" | "extract/extension/weald" = "extract/corebox",
+  {
+    sourceRoot,
+    mapCombatCard,
+    mapCatalog,
+    resistances = [],
+  }: MonsterBuildOptions<NormalizedMonsterMediumCard, MediumCombatCard>,
 ): NormalizedMonsterMediumFile {
   const rawCards = rawIndex(raw);
   const cards = parsed.cards.map((card) => {
@@ -137,9 +147,7 @@ export function buildMonsterMedium(
       };
     }
     const normalized = buildMonsterCard(card, printed, lookup);
-    return sourceRoot === "extract/corebox"
-      ? attachCoreMonsterAttacks(attachCoreOrdinaryMonsterHeader(normalized, printed), printed)
-      : normalized;
+    return mapCombatCard ? mapCombatCard(normalized, printed) : normalized;
   });
   return normalizedMonsterMediumFileSchema.parse({
     schema: "ddbg-normalized-v0",
@@ -152,15 +160,8 @@ export function buildMonsterMedium(
     },
     stats: cardStats(cards),
     cards: applyMonsterResistances(
-      (sourceRoot === "extract/corebox"
-        ? attachVerifiedMonsterProtection(
-            attachVerifiedMonsterSpeeds(
-              attachVerifiedMonsterStances(attachVerifiedCollectedLife(cards)),
-            ),
-          )
-        : cards
-      ).map((card) => withMonsterCardRules(card)),
-      MONSTER_RESISTANCES,
+      (mapCatalog ? mapCatalog(cards) : cards).map((card) => withMonsterCardRules(card)),
+      resistances,
     ),
   });
 }
@@ -169,19 +170,18 @@ export function buildMonsterLarge(
   parsed: MonsterLargeFile,
   raw: RawFile,
   lookup: IconLookup,
-  sourceRoot: "extract/corebox" | "extract/extension/weald" = "extract/corebox",
+  {
+    sourceRoot,
+    mapCombatCard,
+    mapCatalog,
+    resistances = [],
+  }: MonsterBuildOptions<NormalizedMonsterLargeCard>,
 ): NormalizedMonsterLargeFile {
   const rawCards = rawIndex(raw);
   const cards = parsed.cards.map((card) => {
     const printed = requireRaw(rawCards, card.id);
     const normalized = buildMonsterCard(card, printed, lookup);
-    return sourceRoot === "extract/corebox"
-      ? verifyPyrePrint(
-          attachCoreMonsterAttacks(attachCoreOrdinaryMonsterHeader(normalized, printed), printed),
-          printed,
-          lookup,
-        )
-      : normalized;
+    return mapCombatCard ? mapCombatCard(normalized, printed) : normalized;
   });
   return normalizedMonsterLargeFileSchema.parse({
     schema: "ddbg-normalized-v0",
@@ -194,11 +194,8 @@ export function buildMonsterLarge(
     },
     stats: cardStats(cards),
     cards: applyMonsterResistances(
-      (sourceRoot === "extract/corebox"
-        ? attachVerifiedMonsterProtection(attachVerifiedLargeMonsterFields(cards), true)
-        : cards
-      ).map((card) => withMonsterCardRules(card)),
-      MONSTER_RESISTANCES,
+      (mapCatalog ? mapCatalog(cards) : cards).map((card) => withMonsterCardRules(card)),
+      resistances,
     ),
   });
 }

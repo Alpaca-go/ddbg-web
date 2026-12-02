@@ -1,7 +1,7 @@
 import { z } from "zod";
 import file from "../../../normalized/extension/weald/higher_monsters.json";
 import { monsterStanceGroupsSchema } from "../../shared/monster-stance";
-import { monsterEffectPlanSchema } from "../../core/monsters/monster-effects";
+import { monsterEffectPlanSchema } from "../../shared/monsters/monster-effects";
 
 const skillRuleSchema = z.strictObject({
   slot: z.int().positive(),

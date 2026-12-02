@@ -1,9 +1,9 @@
-import { statusKindSchema } from "../../shared/schema";
+import { statusKindSchema } from "../schema";
 import type {
   NormalizedMonsterLargeCard,
   NormalizedMonsterMediumCard,
   StatusKindValue,
-} from "../../shared/schema";
+} from "../schema";
 
 const KINDS = statusKindSchema.options;
 const NAMED = new Set(["confirmed", "confirmed_rulebook"]);

@@ -1,4 +1,4 @@
-import type { MonsterEffectPlan } from "../../core/monsters/monster-effects";
+import type { MonsterEffectPlan } from "./monster-effects";
 
 /** 从核准原语生成效果行，按作用范围分行。 */
 export function monsterEffectLines(

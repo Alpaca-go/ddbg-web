@@ -10,7 +10,7 @@ import {
   type CoreMonsterNoAcc,
 } from "../../../../data/src/core/monsters/core-monster-no-acc";
 import { BURN_THE_HERETIC, isPyreCard } from "../../../../data/src/core/bosses/fanatic/pyre";
-import { WEALD_MONSTER_ATTACK_RULES } from "../../../../data/src/weald/monsters/monster-rulings";
+import { WEALD_MONSTER_ATTACK_RULES } from "../../../../data/src/weald/monsters/monster-rules";
 import {
   needsHeroSkillShuffleChoice,
   resolveMonsterAttackEffects,
@@ -20,10 +20,10 @@ import { sameJsonValue } from "./stable-json";
 import {
   monsterEffectPlanSchema,
   type MonsterEffectPlan,
-} from "../../../../data/src/core/monsters/monster-effects";
+} from "../../../../data/src/shared/monsters/monster-effects";
 import { compileApprovedMonsterEffectPlan, compileMonsterEffectPlan } from "./monster-effect-plan";
 import { readWealdMonsterAttack } from "../../weald/monsters/monster-attack";
-import type { WealdMonsterAttack } from "../../../../data/src/weald/monsters/monster-rulings";
+import type { WealdMonsterAttack } from "../../../../data/src/weald/monsters/monster-rules";
 import { readLegacyNecromancerSkill } from "../../core/bosses/necromancer/necromancer-i-skill";
 import { readHagIIntoPotAttack } from "../../weald/bosses/hag/hag-i-into-pot";
 import type {

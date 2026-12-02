@@ -1,4 +1,4 @@
-import type { MonsterEffectPlan } from "../../core/monsters/monster-effects";
+import type { MonsterEffectPlan } from "../../shared/monsters/monster-effects";
 import { z } from "zod";
 import file from "../../../normalized/extension/weald/quest_exception_monsters.json";
 import { monsterStanceGroupsSchema } from "../../shared/monster-stance";

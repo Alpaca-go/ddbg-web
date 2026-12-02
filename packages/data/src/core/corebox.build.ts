@@ -86,7 +86,7 @@ import {
 } from "../shared/schema";
 import { DICTIONARY_SOURCE } from "../shared/card-normalization";
 import { buildHeroSkills, canonicalHeroSkillCards } from "./heroes/hero-skill.build";
-import { buildMonsterMedium, buildMonsterLarge } from "../shared/monsters/monster.build";
+import { buildCoreMonsters } from "./monsters/monsters.build";
 import { buildTrinkets } from "./trinkets/trinket.build";
 import { buildQuirks } from "./hamlet/quirk.build";
 import { buildVirtues } from "./hamlet/virtue-affliction.build";
@@ -152,8 +152,7 @@ export type NormalizedCoreboxInput = {
 /** 用词典 v1.8 把 parsed / raw 收成规范化卡。纯函数，不读盘。 */
 export function buildNormalizedCorebox(input: NormalizedCoreboxInput): NormalizedCorebox {
   const lookup = createIconLookup(input.dictionary);
-  const medium = buildMonsterMedium(input.monsterMedium, input.monsterMediumRaw, lookup);
-  const large = buildMonsterLarge(input.monsterLarge, input.monsterLargeRaw, lookup);
+  const { medium, large } = buildCoreMonsters(input, lookup);
   for (const { summon } of Object.values(NECROMANCER_COMBAT)) {
     if (
       !medium.cards.some(

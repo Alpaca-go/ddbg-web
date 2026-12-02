@@ -6,7 +6,7 @@ import { WEALD_MONSTER_PROFILES } from "../../../../data/src/weald/monsters/mons
 import {
   WEALD_MONSTER_ATTACK_RULES,
   wealdMonsterProfileRuleSchema,
-} from "../../../../data/src/weald/monsters/monster-rulings";
+} from "../../../../data/src/weald/monsters/monster-rules";
 import type { MonsterCardView, MonsterSkillView } from "../../shared/core/monster-skill";
 import { readMonsterAttackView } from "../../shared/core/monster-skill";
 
