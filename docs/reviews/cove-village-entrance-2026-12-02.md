@@ -7,6 +7,7 @@
 ## 做了什么
 
 1. **开局地点 Boss 池**：`locationThreatPool` 在已选 **Cove**（可与遗迹、Weald 组合）时，将 **Siren / Shambler / Drowned Crew** 的当前战役等级描述卡并入迫近威胁洗牌池；**Uca Major 不计入 Boss**。未选 Cove 时池与行为与改前一致。
+   - **II／III**：仅核心+Cove 时不要求 `wealdHigherBosses`；升幕 `drawImminentThreatAfterActAdvance` 与 `locationThreatPool` 按 `contentPacks` 判断。Weald II／III 仍须 `wealdHigherBosses`。
 2. **村庄任务抽选**：沿用核心＋Weald 的按地点独立堆、先选抽法再洗牌的流程；Cove I 级堆为 `quest:cove:p001`–`p005`（仅 `SANDBOX_COVE_EMBARK_QUEST_IDS` 已注册项）。
 3. **I→II 预览弃置**：已选 Cove 时，`advanceCampaignLevel` 沙盒预览将剩余 Cove I 级普通任务记入 `discardedQuests`（与 Weald I 级同类）。
 4. **出征 UI**：`ExpeditionStartActions` 在勾选 Cove 或 Weald 时启用 `locationBosses`；Weald 专属生产标记仅在勾选 Weald 时附带。

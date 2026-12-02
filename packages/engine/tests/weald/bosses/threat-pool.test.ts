@@ -43,7 +43,10 @@ it("W3：四遗迹＋三 Weald 描述卡，未实现的 Boss 不从概率池删�
       1,
     ),
   ).toEqual(pool.filter((id) => id !== "boss_ability:weald:p013" && id !== "boss_ability:p007"));
-  expect(() => locationThreatPool({ contentPacks: packs }, 2)).toThrow();
+  expect(locationThreatPool({ contentPacks: packs }, 2)).toHaveLength(4);
+  expect(
+    locationThreatPool({ contentPacks: packs, wealdHigherBosses: true }, 2),
+  ).toHaveLength(7);
   expect(() => locationThreatPool({ contentPacks: ["core"] }, 1)).toThrow();
   expect(savedCommandSchema.parse(command)).toEqual(command);
 });

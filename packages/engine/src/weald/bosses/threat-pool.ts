@@ -26,11 +26,48 @@ function assertLocationThreatPacks(packs: readonly ContentPackId[] | undefined) 
 export type LocationThreatPoolState = Pick<
   DungeonState,
   | "contentPacks"
+  | "locationBossThreats"
   | "defeatedRuinsBossIdentities"
   | "defeatedWealdBossIdentities"
   | "defeatedCoveBossIdentities"
   | "wealdHigherBosses"
 >;
+
+/** 升幕抽恐胁：已开地点威胁且（Weald 高等级生产标记 或 已选 Cove）。 */
+export function useLocationThreatPoolOnActAdvance(
+  d: Pick<DungeonState, "locationBossThreats" | "contentPacks" | "wealdHigherBosses">,
+): boolean {
+  if (!d.locationBossThreats) return false;
+  if (d.wealdHigherBosses) return true;
+  return d.contentPacks?.includes("cove") === true;
+}
+
+/** II／III 仅 Weald、且无 Cove 兜底时，仍要求 wealdHigherBosses（W3）。 */
+export function actAdvanceLocationThreatDrawBlocked(
+  d: Pick<DungeonState, "locationBossThreats" | "contentPacks" | "wealdHigherBosses">,
+  level: CampaignLevel,
+): boolean {
+  if (!d.locationBossThreats || level < 2) return false;
+  const packs = d.contentPacks;
+  return packs?.includes("weald") === true && !d.wealdHigherBosses && !packs.includes("cove");
+}
+
+export function expansionBossDefeatsForActAdvance(
+  d: Pick<
+    DungeonState,
+    | "locationBossThreats"
+    | "contentPacks"
+    | "wealdHigherBosses"
+    | "defeatedWealdBossIdentities"
+    | "defeatedCoveBossIdentities"
+  >,
+): number {
+  if (!d.locationBossThreats) return 0;
+  let total = 0;
+  if (d.wealdHigherBosses) total += d.defeatedWealdBossIdentities?.length ?? 0;
+  if (d.contentPacks?.includes("cove")) total += d.defeatedCoveBossIdentities?.length ?? 0;
+  return total;
+}
 
 /** 已选扩展地点：按战役等级混洗各 Boss 描述卡入池（各地点互不混洗任务规则见村庄抽选；此处为开局迫近威胁池）。 */
 export function locationThreatPool(
@@ -41,8 +78,6 @@ export function locationThreatPool(
   assertLocationThreatPacks(packs);
   const hasWeald = packs!.includes("weald");
   const hasCove = packs!.includes("cove");
-  if (level !== 1 && !d.wealdHigherBosses)
-    throw new Error("扩展地点 II／III 级 Boss 描述来源尚未核准接通（W3／R-048）");
   const ruins = d.defeatedRuinsBossIdentities ?? [];
   if (
     new Set(ruins).size !== ruins.length ||
@@ -50,7 +85,8 @@ export function locationThreatPool(
   )
     throw new Error("遗迹 Boss 击败记录无效");
   const cards = [...imminentThreatPoolForCampaign(level, ruins)];
-  if (hasWeald) {
+  const wealdLevelReady = level === 1 || d.wealdHigherBosses === true;
+  if (hasWeald && wealdLevelReady) {
     const defeated = d.defeatedWealdBossIdentities ?? [];
     if (
       new Set(defeated).size !== defeated.length ||

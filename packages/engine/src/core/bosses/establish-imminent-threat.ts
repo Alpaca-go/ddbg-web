@@ -1,7 +1,12 @@
 import { ensureShriekerIBossScriptRegistered } from "../../weald/bosses/shrieker/shrieker-i";
 import { nextExpeditionLocationDecks } from "../../shared/hamlet/hamlet-location-embark";
 import { ensurePounderIBossScriptRegistered } from "../../weald/bosses/pounder/pounder-i";
-import { locationThreatPool } from "../../weald/bosses/threat-pool";
+import {
+  actAdvanceLocationThreatDrawBlocked,
+  expansionBossDefeatsForActAdvance,
+  locationThreatPool,
+  useLocationThreatPoolOnActAdvance,
+} from "../../weald/bosses/threat-pool";
 import { ensureCampaignBossScriptsRegistered } from "../../shared/core/registry";
 import { requireFaceTheThreatEmbarkPlanForSandbox } from "./face-the-threat-embark-runtime";
 import type { CampaignLevel } from "../../../../data/src/core/quests/basic-quests";
@@ -295,27 +300,23 @@ export function drawImminentThreatAfterActAdvance(
       state,
       "升幕抽迫近威胁须战役 II 级及以上（spec §2.2 / R35）；完整升幕步骤仍待接",
     );
-  if (d.locationBossThreats && !d.wealdHigherBosses)
+  if (actAdvanceLocationThreatDrawBlocked(d, level))
     return rejectBattleCommand(
       state,
       "Weald II／III 级 Boss 描述来源及升幕尚未核准接通（W3／R-048）",
     );
   const defeated = d.defeatedRuinsBossIdentities ?? [];
-  if (
-    defeated.length +
-      (d.wealdHigherBosses
-        ? (d.defeatedWealdBossIdentities?.length ?? 0) +
-          (d.contentPacks?.includes("cove") ? (d.defeatedCoveBossIdentities?.length ?? 0) : 0)
-        : 0) !==
-      ((level - 1) as number)
-  )
+  const expansionDefeats = expansionBossDefeatsForActAdvance(d);
+  if (defeated.length + expansionDefeats !== (level - 1))
     return rejectBattleCommand(
       state,
-      `升幕抽牌需已击败 ${level - 1} 个 Ruins Boss（当前 ${defeated.length}）；击败 Boss 后由 finishDungeonBattle 记录`,
+      useLocationThreatPoolOnActAdvance(d)
+        ? `升幕抽牌需已击败 ${level - 1} 个战役 Boss（遗迹与已选地点合计；当前遗迹 ${defeated.length}、扩展 ${expansionDefeats}）`
+        : `升幕抽牌需已击败 ${level - 1} 个 Ruins Boss（当前 ${defeated.length}）；击败 Boss 后由 finishDungeonBattle 记录`,
     );
   let pool: readonly string[];
   try {
-    pool = d.wealdHigherBosses
+    pool = useLocationThreatPoolOnActAdvance(d)
       ? locationThreatPool(d, level as CampaignLevel)
       : imminentThreatPoolForCampaign(level as CampaignLevel, defeated);
   } catch (error) {

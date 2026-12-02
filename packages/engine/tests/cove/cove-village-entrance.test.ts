@@ -88,3 +88,49 @@ it("core+weald+cove：合法抽法含 Weald 与 Cove 各 1", () => {
   const modes = legalHamletQuestDrawModes(1, ["core", "weald", "cove"], "quest:p001", []);
   expect(modes.map((m) => m.optionId)).toContain(HAMLET_QUEST_DRAW_OPTION.splitWealdCove);
 });
+
+it("core+cove 无 wealdHigherBosses：II 级恐胁池仍含 Cove 三 Boss 描述卡", () => {
+  const pool = locationThreatPool({ contentPacks: [...covePacks] }, 2);
+  expect(pool.length).toBeGreaterThan(3);
+  for (const identity of COVE_BOSS_IDENTITIES) {
+    expect(pool).toContain(COVE_BOSS_DESCRIPTION_CARD_ID[identity][2]);
+  }
+});
+
+it("core+cove：升幕 drawImminentThreatAfterActAdvance 不依赖 wealdHigherBosses", () => {
+  const established = applyCommand(
+    createCoreDungeonQuest(
+      19,
+      "quest:p001",
+      "radiant",
+      coreParty,
+      coreQuestSources,
+      true,
+      null,
+      covePacks,
+    ),
+    { type: "establishImminentThreat", locationBosses: true, locationSources: true },
+  );
+  expect(established.events.some((e) => e.type === "commandRefused")).toBe(false);
+  const {
+    activeBossThreatScriptId: _a,
+    imminentThreatDescriptionCardId: _c,
+    ...dungeonBase
+  } = established.state.dungeon!;
+  void _a;
+  void _c;
+  const level2 = {
+    ...established.state,
+    dungeon: {
+      ...dungeonBase,
+      campaignLevel: 2 as const,
+      defeatedCoveBossIdentities: ["siren" as const],
+      defeatedRuinsBossIdentities: [] as const,
+    },
+  };
+  const draw = applyCommand(level2, { type: "drawImminentThreatAfterActAdvance" });
+  expect(draw.events.some((e) => e.type === "commandRefused")).toBe(false);
+  expect(locationThreatPool({ contentPacks: [...covePacks] }, 2)).toContain(
+    draw.state.dungeon!.imminentThreatDescriptionCardId,
+  );
+});
