@@ -36,7 +36,6 @@
     "duration": 3,
     "standardDuration": 2
    },
-   "pendingReview": [],
    "source": {
     "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_Stygian_FRONT.pdf",
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_Stygian_BACK.pdf",
@@ -76,7 +75,6 @@
     "debuffDuration": 3,
     "standardDebuffDuration": 2
    },
-   "pendingReview": [],
    "source": {
     "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_Stygian_FRONT.pdf",
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_Stygian_BACK.pdf",
@@ -117,7 +115,6 @@
     "{icon:8556221f31} {icon:74f5c46f3d}"
    ],
    "reviewedEffect": null,
-   "pendingReview": [],
    "source": {
     "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_Stygian_FRONT.pdf",
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_Stygian_BACK.pdf",
@@ -161,7 +158,6 @@
     "buffApplications": 2,
     "standardBuffDuration": 2
    },
-   "pendingReview": [],
    "source": {
     "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_Stygian_FRONT.pdf",
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_Stygian_BACK.pdf",
@@ -205,7 +201,6 @@
     "duration": 3,
     "standardDuration": 2
    },
-   "pendingReview": [],
    "source": {
     "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_Stygian_FRONT.pdf",
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_Stygian_BACK.pdf",
@@ -240,7 +235,6 @@
     "{icon:89c8de39bb}"
    ],
    "reviewedEffect": null,
-   "pendingReview": [],
    "source": {
     "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_Stygian_FRONT.pdf",
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_Stygian_BACK.pdf",
@@ -274,7 +268,6 @@
     "{icon:f8e4a91e06} {icon:8556221f31}"
    ],
    "reviewedEffect": null,
-   "pendingReview": [],
    "source": {
     "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_Stygian_FRONT.pdf",
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_Stygian_BACK.pdf",
@@ -319,7 +312,6 @@
     "buffApplications": 2,
     "note": "两项独立增益 2t，非 2t→3t 加长"
    },
-   "pendingReview": [],
    "source": {
     "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_Stygian_FRONT.pdf",
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_Stygian_BACK.pdf",
@@ -365,7 +357,6 @@
     "monsterEndTurnRemoveLootChest": true,
     "note": "Ours! 仅增益 3t；Clearing 与普通相同"
    },
-   "pendingReview": [],
    "source": {
     "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_Stygian_FRONT.pdf",
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_Stygian_BACK.pdf",

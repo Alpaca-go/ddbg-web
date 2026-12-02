@@ -4,7 +4,6 @@ import {
   questPrintedXpCap,
   questsForContentPacks,
 } from "../../../data/src/core/quests/basic-quests";
-import { WEALD_QUEST_RULE_PROVENANCE } from "../../../data/src/weald/quests/quest-rule-provenance";
 import {
   expeditionLocationEmbarkBlockReason,
   sandboxExpeditionEmbarkBlockReason,
@@ -38,9 +37,6 @@ it("p001 XP 登记为 brought back，不再按清 8 房计 XP", () => {
   expect(() => questPrintedXpCap(p001)).toThrow(/broughtBackCount/);
   expect(questPrintedXpCap(p001, { broughtBackCount: 2 })).toBe(2);
   expect(questPrintedXpCap(p001, { broughtBackCount: 4 })).toBe(3);
-  expect(WEALD_QUEST_RULE_PROVENANCE["quest:weald:p001"]).toEqual(
-    expect.arrayContaining(["R-246", "R-038", "R-252"]),
-  );
 });
 
 it("p002–p005 印刷 XP 上限与 xpKind 不变", () => {

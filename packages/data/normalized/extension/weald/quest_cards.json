@@ -69,13 +69,7 @@
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
     "page": 1
    },
-   "verifiedRules": [
-    "R-246",
-    "R-240",
-    "R-243",
-    "R-038",
-    "R-252"
-   ]
+   "rulesVerified": true
   },
   {
    "id": "quest:weald:p002",
@@ -140,11 +134,7 @@
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
     "page": 2
    },
-   "verifiedRules": [
-    "R-244",
-    "R-247",
-    "R-240"
-   ]
+   "rulesVerified": true
   },
   {
    "id": "quest:weald:p003",
@@ -213,11 +203,7 @@
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
     "page": 3
    },
-   "verifiedRules": [
-    "R-245",
-    "R-240",
-    "R-249"
-   ]
+   "rulesVerified": true
   },
   {
    "id": "quest:weald:p004",
@@ -266,11 +252,7 @@
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
     "page": 4
    },
-   "verifiedRules": [
-    "R-241",
-    "R-248",
-    "R-249"
-   ]
+   "rulesVerified": true
   },
   {
    "id": "quest:weald:p005",
@@ -334,10 +316,7 @@
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
     "page": 5
    },
-   "verifiedRules": [
-    "R-242",
-    "R-249"
-   ]
+   "rulesVerified": true
   }
  ]
 }

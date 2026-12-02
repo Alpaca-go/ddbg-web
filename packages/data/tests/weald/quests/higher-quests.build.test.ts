@@ -4,14 +4,10 @@ import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { basicQuests } from "../../../src/core/quests/basic-quests";
 import { wealdHigherQuestsSchema } from "../../../src/weald/quests/higher-quests";
 import { buildWealdHigherQuests } from "../../../src/weald/quests/higher-quests.build";
-import {
-  loadNormalizedWealdHigherQuests,
-  writeNormalizedWealdHigherQuests,
-} from "../../../src/weald/write";
+import { loadNormalizedWealdHigherQuests } from "../../../src/weald/write";
 
 const read = (path: string): unknown =>
   JSON.parse(readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8")) as unknown;
-if (process.env.WRITE_NORMALIZED === "1") writeNormalizedWealdHigherQuests();
 const raw = rawFileSchema.parse(read("extract/extension/weald/raw/quest.json"));
 
 describe("R-264 高等级任务数据批", () => {
@@ -54,6 +50,28 @@ describe("R-264 高等级任务数据批", () => {
       "quest:weald:p015",
     ]);
   });
+  it("每张任务须通过基础核准，指定任务还须通过对应的专项核准", () => {
+    const { cards, schema } = buildWealdHigherQuests(raw);
+    expect(
+      cards
+        .filter((card) => card.supplementalReview === "specialRules")
+        .map((card) => card.source.page),
+    ).toEqual([6, 8, 9, 12, 13, 14]);
+    expect(
+      cards
+        .filter((card) => card.supplementalReview === "supplyOverflow")
+        .map((card) => card.source.page),
+    ).toEqual([10]);
+    for (const [index, change] of [
+      [1, { rulesVerified: false }],
+      [0, { supplementalReview: undefined }],
+      [4, { supplementalReview: "specialRules" }],
+    ] as const) {
+      const modified = cards.map((card, i) => (i === index ? { ...card, ...change } : card));
+      expect(wealdHigherQuestsSchema.safeParse({ schema, cards: modified }).success).toBe(false);
+    }
+  });
+
   it("p008 固定巢穴3＋随机5，不沿用核心问号分布或误作陷阱3", () => {
     expect(
       buildWealdHigherQuests(raw).cards.find((c) => c.source.page === 8)?.distribution,

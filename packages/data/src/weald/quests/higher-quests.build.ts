@@ -2,7 +2,7 @@ import { printSourceIcon } from "../../shared/print-icons";
 import type { z } from "zod";
 import type { RawFile } from "../../shared/extract/raw";
 import { WEALD_QUEST_FRONT, WEALD_QUEST_BACK } from "./quest-cards";
-import { wealdHigherQuestsSchema } from "./higher-quests";
+import { expectedWealdQuestSupplementalReview, wealdHigherQuestsSchema } from "./higher-quests";
 
 const rows = [
   [
@@ -90,17 +90,6 @@ const approvedOverridesByPage: Partial<Record<number, HigherQuest["approvedOverr
   14: [{ kind: "lairDeathBlight", amount: 2, duration: 2, stacks: 2 }],
 };
 
-const additionalRulingsByPage: Partial<Record<number, readonly string[]>> = {
-  6: ["R-265"],
-  8: ["R-265"],
-  9: ["R-265"],
-  10: ["R-266"],
-  12: ["R-265"],
-  13: ["R-265"],
-  14: ["R-265"],
-};
-
-/** R-264：核准印刷数据批；未完成专属运行时的任务不进入 basicQuests。 */
 export function buildWealdHigherQuests(raw: RawFile) {
   if (raw.category !== "quest" || raw.cards.length !== 15)
     throw new Error("需要完整 Weald 任务来源");
@@ -131,6 +120,7 @@ export function buildWealdHigherQuests(raw: RawFile) {
     const start = printedLines.indexOf("SPECIAL RULES"),
       end = printedLines.indexOf("XP");
     if (start < 0 || end <= start) throw new Error(`任务 SPECIAL／XP 缺失：${id}`);
+    const supplementalReview = expectedWealdQuestSupplementalReview(page);
     return {
       id,
       name,
@@ -144,7 +134,8 @@ export function buildWealdHigherQuests(raw: RawFile) {
       },
       xp: { subject, per, cap: 3 },
       approvedOverrides: approvedOverridesByPage[page] ?? [],
-      verifiedRules: ["R-264", ...(additionalRulingsByPage[page] ?? [])],
+      rulesVerified: true,
+      ...(supplementalReview ? { supplementalReview } : {}),
       runtimeReady: true,
     };
   });

@@ -2,6 +2,14 @@ import { z } from "zod";
 import { roomTokenKindSchema } from "../../core/tiles/dungeon-layout";
 import { WEALD_QUEST_FRONT, WEALD_QUEST_BACK } from "./quest-cards";
 
+const specialRuleReviewPages = [6, 8, 9, 12, 13, 14];
+
+export function expectedWealdQuestSupplementalReview(page: number) {
+  if (page === 10) return "supplyOverflow";
+  if (specialRuleReviewPages.includes(page)) return "specialRules";
+  return undefined;
+}
+
 export const wealdHigherQuestsSchema = z
   .strictObject({
     schema: z.literal("ddbg-weald-higher-quests-v1"),
@@ -62,7 +70,8 @@ export const wealdHigherQuestsSchema = z
               }),
             ]),
           ),
-          verifiedRules: z.array(z.enum(["R-264", "R-265", "R-266"])).min(1),
+          rulesVerified: z.literal(true),
+          supplementalReview: z.enum(["specialRules", "supplyOverflow"]).optional(),
           runtimeReady: z.boolean(),
         }),
       )
@@ -73,14 +82,12 @@ export const wealdHigherQuestsSchema = z
       ctx.addIssue({ code: "custom", message: "任务重复" });
     for (const card of cards) {
       const { counts, randomSlots } = card.distribution;
+      if (card.supplementalReview !== expectedWealdQuestSupplementalReview(card.source.page))
+        ctx.addIssue({ code: "custom", message: `任务专项核准状态不符：${card.id}` });
       if (
-        !card.verifiedRules.includes("R-264") ||
-        ([6, 8, 9, 12, 13, 14].includes(card.source.page) &&
-          !card.verifiedRules.includes("R-265")) ||
         card.id !== `quest:weald:p${String(card.source.page).padStart(3, "0")}` ||
         card.level !== (card.source.page <= 10 ? 2 : 3) ||
         !card.runtimeReady ||
-        (card.source.page === 10 && !card.verifiedRules.includes("R-266")) ||
         counts.reduce<number>((sum, row) => sum + row.count, randomSlots) !== 8 ||
         new Set(counts.map((row) => row.kind)).size !== counts.length ||
         (randomSlots === 5 &&
