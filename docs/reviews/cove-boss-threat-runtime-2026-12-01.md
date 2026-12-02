@@ -4,10 +4,10 @@
 
 | 区域 | 内容 |
 | --- | --- |
-| 威胁池 | `locationThreatPool`：核心＋Weald＋已选 Cove 包混洗 I–III 描述卡；未选 Cove 时与旧核心＋Weald 行为一致 |
-| 命令 | `establishImminentThreat` 新增 `coveHigherBosses`；`defeatedCoveBossIdentities` 存档字段 |
+| 威胁池 | 按已选地点组池；Cove II/III 不绑 `wealdHigherBosses`；仅核心+Cove 可抽 Siren/Shambler/Drowned Crew |
+| 命令 | `defeatedCoveBossIdentities`；升幕 `useLocationThreatPoolOnActAdvance`（对齐 #878 池语义，未合并该 PR） |
 | R-273 | `bossScriptLocation` 识别 `boss:cove:`；`bossExpeditionRegion: cove`；地牢过滤与 Weald 对称 |
-| Face the Threat | `COVE_HIGHER_BOSS_ENTRIES` + `quest-bridge` II/III 匹配；I 级 `defaultFaceTheThreatEmbarkHook` 出征门 |
+| Face the Threat | I/II/III 出征门已齐（脚本注册 + Cove 包）；沙盒勾选 Cove 启用 `locationBosses` |
 | 击败记录 | `recordLocationBossDefeatsOnThreatCleared`（遗迹／Weald／Cove 分轨）；`finishDungeonBattle` 通用路径 |
 | Shambler 村庄 | 既有 `shambler-hamlet-runtime` 随 `activeBossThreatScriptId` 生产挂接（Unfortunate Events / Dreamlight / Dark Sun） |
 | Stygian +1 Crit | `stygian-boss-crit.ts` 已含 Cove 大型战斗卡，本刀未改数值 |
@@ -37,8 +37,8 @@
 
 ## 范围外（本刀不做）
 
-- Warrens 威胁池、`origin/main` 合入、R-274 改 `docs/rulings.md`
-- Stygian 正式 Cove 出征入口（#867 续）、52 行未审奇物、Uca Major / Deep Horrors 入池
+- Cove **村庄普通任务抽选**（#878）、Cove II/III 任务堆（#868）——Face the Threat **出征解析**本刀已齐，整链自然战役仍待村庄入口合入
+- Warrens、`origin/main` 合入、R-274 改 `docs/rulings.md`、Stygian Cove（#867）、Uca Major 入池
 
 ## 验证
 

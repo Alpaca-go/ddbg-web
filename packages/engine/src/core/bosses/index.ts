@@ -94,7 +94,12 @@ export {
   recordLocationBossDefeatsOnThreatCleared,
   recordRuinsBossDefeatOnThreatCleared,
 } from "./establish-imminent-threat";
-export { locationThreatPool } from "./location-threat-pool";
+export {
+  actAdvanceLocationThreatDrawBlocked,
+  expansionBossDefeatsForActAdvance,
+  locationThreatPool,
+  useLocationThreatPoolOnActAdvance,
+} from "./location-threat-pool";
 export type {
   DrawImminentThreatAfterActAdvanceCommand,
   EstablishImminentThreatCommand,

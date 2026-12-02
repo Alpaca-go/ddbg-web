@@ -40,8 +40,7 @@ function coveBossExpeditionRegion(d: DungeonState, questId: string): ExpeditionR
       d.activeBossThreatScriptId?.startsWith("boss:cove:siren:1") ||
       d.activeBossThreatScriptId?.startsWith("boss:cove:shambler:1") ||
       d.activeBossThreatScriptId?.startsWith("boss:cove:drowned-crew:1") ||
-      (d.coveHigherBosses &&
-        COVE_HIGHER_BOSS_ENTRIES.some((e) => e.scriptId === d.activeBossThreatScriptId))
+      COVE_HIGHER_BOSS_ENTRIES.some((e) => e.scriptId === d.activeBossThreatScriptId)
     )
   )
     return null;

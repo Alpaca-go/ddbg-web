@@ -102,7 +102,7 @@ export function resolveBossScriptIdForQuest(
     const coveEntry = COVE_HIGHER_BOSS_ENTRIES.find(
       (e) => e.scriptId === context?.activeBossThreatScriptId && e.scriptId.endsWith(`:${level}`),
     );
-    if (context?.coveHigherBosses && context.contentPacks?.includes("cove") && coveEntry) {
+    if (context?.contentPacks?.includes("cove") && coveEntry) {
       ensureCampaignBossScriptsRegistered(context.contentPacks);
       const entry = getBossScript(coveEntry.scriptId)?.combatEntry;
       const { scriptId, ...expected } = coveEntry;

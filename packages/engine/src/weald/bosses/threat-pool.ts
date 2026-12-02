@@ -1,8 +1,20 @@
 import type { CampaignLevel } from "../../../../data/src/core/quests/basic-quests";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
-import { locationThreatPool } from "../../core/bosses/location-threat-pool";
+import {
+  actAdvanceLocationThreatDrawBlocked,
+  expansionBossDefeatsForActAdvance,
+  locationThreatPool,
+  useLocationThreatPoolOnActAdvance,
+} from "../../core/bosses/location-threat-pool";
 
-/** W3：完整启用地点描述池；未实现战斗的 Boss 不能从概率池剔除。 */
+export {
+  actAdvanceLocationThreatDrawBlocked,
+  expansionBossDefeatsForActAdvance,
+  locationThreatPool,
+  useLocationThreatPoolOnActAdvance,
+};
+
+/** @deprecated 名称沿用 Weald；语义同 `locationThreatPool`。 */
 export function wealdThreatPool(
   d: Pick<
     DungeonState,
@@ -11,7 +23,6 @@ export function wealdThreatPool(
     | "defeatedWealdBossIdentities"
     | "defeatedCoveBossIdentities"
     | "wealdHigherBosses"
-    | "coveHigherBosses"
   >,
   level: CampaignLevel,
 ): readonly string[] {

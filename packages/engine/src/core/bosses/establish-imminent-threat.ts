@@ -1,7 +1,12 @@
 import { ensureShriekerIBossScriptRegistered } from "../../weald/bosses/shrieker/shrieker-i";
 import { nextExpeditionLocationDecks } from "../../shared/hamlet/hamlet-location-embark";
 import { ensurePounderIBossScriptRegistered } from "../../weald/bosses/pounder/pounder-i";
-import { wealdThreatPool } from "../../weald/bosses/threat-pool";
+import {
+  actAdvanceLocationThreatDrawBlocked,
+  expansionBossDefeatsForActAdvance,
+  locationThreatPool,
+  useLocationThreatPoolOnActAdvance,
+} from "../../weald/bosses/threat-pool";
 import { ensureCampaignBossScriptsRegistered } from "../../shared/core/registry";
 import { requireFaceTheThreatEmbarkPlanForSandbox } from "./face-the-threat-embark-runtime";
 import type { CampaignLevel } from "../../../../data/src/core/quests/basic-quests";
@@ -140,14 +145,15 @@ function applyImminentThreatDraw(
   const cursor = d.cursor + rngDraws;
   if (d.shriekerBossBattles) ensureShriekerIBossScriptRegistered();
   if (d.pounderDungeonThreats) ensurePounderIBossScriptRegistered();
-  if (d.wealdHigherBosses) ensureCampaignBossScriptsRegistered(d.contentPacks);
+  if (d.wealdHigherBosses || d.contentPacks?.includes("cove")) {
+    ensureCampaignBossScriptsRegistered(d.contentPacks);
+  }
   const scriptId = resolveScriptIdForDescriptionCard(
     cardId,
     d.contentPacks,
     d.pounderDungeonThreats,
     d.shriekerBossBattles,
     d.wealdHigherBosses,
-    d.coveHigherBosses,
   );
   ensureCoreBossScriptsRegistered();
   if (d.locationBossThreats) ensureCampaignBossScriptsRegistered(d.contentPacks);
@@ -237,11 +243,6 @@ export function establishImminentThreat(
       !command.pounderBossBattles)
   )
     return rejectBattleCommand(state, "Weald 高等级版本需要完整地点与 Boss 版本");
-  if (
-    command.coveHigherBosses &&
-    (!command.locationSources || !command.locationBosses || !d.contentPacks?.includes("cove"))
-  )
-    return rejectBattleCommand(state, "Cove 高等级版本需要完整地点来源且已选 Cove 包");
   if (readActiveBossThreatScriptId(d))
     return rejectBattleCommand(state, "已有激活迫近威胁；请先击败 Boss 或清除后再定威胁");
   if (d.imminentThreatDescriptionCardId)
@@ -253,7 +254,7 @@ export function establishImminentThreat(
   if (level !== 1) return rejectBattleCommand(state, "战役开局定威胁须为战役 I 级（spec §2.4）");
   let pool: readonly string[];
   try {
-    pool = command.locationBosses ? wealdThreatPool(d, 1) : imminentThreatPoolForCampaign(1, []);
+    pool = command.locationBosses ? locationThreatPool(d, 1) : imminentThreatPoolForCampaign(1, []);
   } catch (error) {
     return rejectBattleCommand(state, error instanceof Error ? error.message : "地点威胁来源无效");
   }
@@ -270,7 +271,6 @@ export function establishImminentThreat(
             ...(command.pounderHamletThreats ? { pounderHamletThreats: true } : {}),
             ...(command.shriekerBossBattles ? { shriekerBossBattles: true } : {}),
             ...(command.pounderBossBattles ? { pounderBossBattles: true } : {}),
-            ...(command.coveHigherBosses ? { coveHigherBosses: true } : {}),
           },
         }
       : state,
@@ -349,32 +349,24 @@ export function drawImminentThreatAfterActAdvance(
       state,
       "升幕抽迫近威胁须战役 II 级及以上（spec §2.2 / R35）；完整升幕步骤仍待接",
     );
-  if (
-    d.locationBossThreats &&
-    d.contentPacks?.includes("weald") &&
-    !d.wealdHigherBosses
-  )
+  if (actAdvanceLocationThreatDrawBlocked(d, level))
     return rejectBattleCommand(
       state,
       "Weald II／III 级 Boss 描述来源及升幕尚未核准接通（W3／R-048）",
     );
-  if (d.locationBossThreats && d.contentPacks?.includes("cove") && !d.coveHigherBosses)
-    return rejectBattleCommand(
-      state,
-      "Cove II／III 级 Boss 描述来源及升幕尚未核准接通（W3／R-048）",
-    );
   const defeated = d.defeatedRuinsBossIdentities ?? [];
-  const defeatedWeald = d.wealdHigherBosses ? (d.defeatedWealdBossIdentities?.length ?? 0) : 0;
-  const defeatedCove = d.coveHigherBosses ? (d.defeatedCoveBossIdentities?.length ?? 0) : 0;
-  if (defeated.length + defeatedWeald + defeatedCove !== ((level - 1) as number))
+  const expansionDefeats = expansionBossDefeatsForActAdvance(d);
+  if (defeated.length + expansionDefeats !== (level - 1))
     return rejectBattleCommand(
       state,
-      `升幕抽牌需已击败 ${level - 1} 个 Ruins Boss（当前 ${defeated.length}）；击败 Boss 后由 finishDungeonBattle 记录`,
+      useLocationThreatPoolOnActAdvance(d)
+        ? `升幕抽牌需已击败 ${level - 1} 个战役 Boss（遗迹与已选地点合计；当前遗迹 ${defeated.length}、扩展 ${expansionDefeats}）`
+        : `升幕抽牌需已击败 ${level - 1} 个 Ruins Boss（当前 ${defeated.length}）；击败 Boss 后由 finishDungeonBattle 记录`,
     );
   let pool: readonly string[];
   try {
-    pool = d.wealdHigherBosses
-      ? wealdThreatPool(d, level as CampaignLevel)
+    pool = useLocationThreatPoolOnActAdvance(d)
+      ? locationThreatPool(d, level as CampaignLevel)
       : imminentThreatPoolForCampaign(level as CampaignLevel, defeated);
   } catch (error) {
     return rejectBattleCommand(state, error instanceof Error ? error.message : "地点威胁来源无效");
