@@ -1,4 +1,4 @@
-import { COLLECTOR_CAMP_REST_POINTS } from "../../../../data/src/core/bosses/collector";
+import { COLLECTOR_CAMP_REST_POINTS } from "../../../../data/src/core/bosses/collector/collector";
 import { finishExcavationRest } from "../../core/darkest/darkest-excavation";
 import { higherRuinsThreat } from "../../core/bosses/ruins/higher-ruins-threat";
 import { campingTrinketReaction } from "../trinkets/trinket-exploration-reactions";

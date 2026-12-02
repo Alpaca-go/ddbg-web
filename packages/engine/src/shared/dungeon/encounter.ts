@@ -1,4 +1,4 @@
-import { WHITE_CELL_STALK } from "../../../../data/src/core/bosses/mammoth-cyst";
+import { WHITE_CELL_STALK } from "../../../../data/src/core/bosses/mammoth-cyst/mammoth-cyst";
 import {
   clearShufflingHorrorCompanions,
   continueShufflingHorrorSkill,

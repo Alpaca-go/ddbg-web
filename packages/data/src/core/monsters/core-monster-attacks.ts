@@ -1,19 +1,19 @@
-import { HEART_OF_DARKNESS_ATTACKS } from "../bosses/heart-of-darkness";
+import { HEART_OF_DARKNESS_ATTACKS } from "../bosses/final/heart-of-darkness";
 import {
   ANCESTOR_REPLICATION_ATTACKS,
   ANCESTOR_SECOND_FORM_ATTACKS,
   REFLECTION_ATTACKS,
-} from "../bosses/ancestor";
-import { SHUFFLING_HORROR_ATTACKS } from "../bosses/shuffling-horror";
-import { MAMMOTH_CYST_ATTACKS } from "../bosses/mammoth-cyst";
-import { TEMPLAR_ATTACKS } from "../bosses/templars";
+} from "../bosses/ancestor/ancestor";
+import { SHUFFLING_HORROR_ATTACKS } from "../bosses/shuffling-horror/shuffling-horror";
+import { MAMMOTH_CYST_ATTACKS } from "../bosses/mammoth-cyst/mammoth-cyst";
+import { TEMPLAR_ATTACKS } from "../bosses/templars/templars";
 import { FANATIC_ATTACKS } from "../bosses/fanatic/fanatic";
 import { z } from "zod";
 import type { MonsterEffectPlan } from "../../shared/monsters/monster-effects";
 import { DARKEST_MONSTER_ATTACKS } from "./darkest-monster-attacks";
-import { NECROMANCER_ATTACKS } from "../bosses/necromancer";
-import { COLLECTOR_ATTACKS } from "../bosses/collector";
-import { PROPHET_ATTACKS } from "../bosses/prophet";
+import { NECROMANCER_ATTACKS } from "../bosses/necromancer/necromancer";
+import { COLLECTOR_ATTACKS } from "../bosses/collector/collector";
+import { PROPHET_ATTACKS } from "../bosses/prophet/prophet";
 
 const attackTarget = {
   target: z.enum([

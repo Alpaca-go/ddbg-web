@@ -1,5 +1,5 @@
 import type { HeroSkillCardView } from "../../heroes/hero-skill";
-import { NECROMANCER_ATTACKS } from "../../../../../data/src/core/bosses/necromancer";
+import { NECROMANCER_ATTACKS } from "../../../../../data/src/core/bosses/necromancer/necromancer";
 
 /** 旧战斗目录缺少结构化技能时，识别原有的整行格式。 */
 export function readLegacyNecromancerSkill(view: HeroSkillCardView): HeroSkillCardView | null {

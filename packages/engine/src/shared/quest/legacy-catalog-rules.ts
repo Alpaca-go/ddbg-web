@@ -1,22 +1,25 @@
 import { curioCardSchema, planCurioEffects } from "../../../../data/src/shared/curios/curio";
-import { HEART_OF_DARKNESS } from "../../../../data/src/core/bosses/heart-of-darkness";
-import { GESTATING_HEART } from "../../../../data/src/core/bosses/gestating-heart";
+import { HEART_OF_DARKNESS } from "../../../../data/src/core/bosses/final/heart-of-darkness";
+import { GESTATING_HEART } from "../../../../data/src/core/bosses/final/gestating-heart";
 import {
   ANCESTOR_FIRST_FORM,
   ANCESTOR_FIRST_FORM_SKILLS,
   ANCESTOR_SECOND_FORM,
   TIME_HEALS_ALL,
-} from "../../../../data/src/core/bosses/ancestor";
-import { SHUFFLING_HORROR } from "../../../../data/src/core/bosses/shuffling-horror";
-import { MAMMOTH_CYST, WHITE_CELL_STALK } from "../../../../data/src/core/bosses/mammoth-cyst";
-import { TEMPLARS } from "../../../../data/src/core/bosses/templars";
+} from "../../../../data/src/core/bosses/ancestor/ancestor";
+import { SHUFFLING_HORROR } from "../../../../data/src/core/bosses/shuffling-horror/shuffling-horror";
+import {
+  MAMMOTH_CYST,
+  WHITE_CELL_STALK,
+} from "../../../../data/src/core/bosses/mammoth-cyst/mammoth-cyst";
+import { TEMPLARS } from "../../../../data/src/core/bosses/templars/templars";
 import { FANATIC_COMBAT } from "../../../../data/src/core/bosses/fanatic/fanatic";
 import { isPyreCard, PYRE_DODGE } from "../../../../data/src/core/bosses/fanatic/pyre";
-import { COLLECTOR_HEADERS } from "../../../../data/src/core/bosses/collector";
+import { COLLECTOR_HEADERS } from "../../../../data/src/core/bosses/collector/collector";
 import { CORE_MONSTER_ATTACKS } from "../../../../data/src/core/monsters/core-monster-attacks";
 import { CORE_MONSTER_NO_ACC } from "../../../../data/src/core/monsters/core-monster-no-acc";
-import { PROPHET_COMBAT } from "../../../../data/src/core/bosses/prophet";
-import { NECROMANCER_COMBAT } from "../../../../data/src/core/bosses/necromancer";
+import { PROPHET_COMBAT } from "../../../../data/src/core/bosses/prophet/prophet";
+import { NECROMANCER_COMBAT } from "../../../../data/src/core/bosses/necromancer/necromancer";
 import {
   coreOrdinaryMonsterDefence,
   coreOrdinaryMonsterHeader,

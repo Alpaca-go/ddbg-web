@@ -1,4 +1,4 @@
-import type { ApprovedAttack } from "../monsters/core-monster-attacks";
+import type { ApprovedAttack } from "../../monsters/core-monster-attacks";
 
 export const SHUFFLING_HORROR = {
   id: "monster_large:p017",

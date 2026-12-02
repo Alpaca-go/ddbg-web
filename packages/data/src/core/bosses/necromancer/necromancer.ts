@@ -1,5 +1,5 @@
-import type { ApprovedAttack } from "../monsters/core-monster-attacks";
-import type { MonsterEffectPlan } from "../../shared/monsters/monster-effects";
+import type { ApprovedAttack } from "../../monsters/core-monster-attacks";
+import type { MonsterEffectPlan } from "../../../shared/monsters/monster-effects";
 
 export const NECROMANCER_ACTIONS_PER_ROUND = 1;
 export const NECROMANCER_SUMMON_PLACEMENT = "targetArea";

@@ -1,17 +1,23 @@
-import { HEART_OF_DARKNESS } from "./heart-of-darkness";
-import { GESTATING_HEART } from "./gestating-heart";
-import { SHUFFLING_HORROR, SHUFFLING_HORROR_SUMMON_IDS } from "./shuffling-horror";
+import { HEART_OF_DARKNESS } from "../final/heart-of-darkness";
+import { GESTATING_HEART } from "../final/gestating-heart";
+import {
+  SHUFFLING_HORROR,
+  SHUFFLING_HORROR_SUMMON_IDS,
+} from "../shuffling-horror/shuffling-horror";
 import {
   ANCESTOR_FIRST_FORM,
   ANCESTOR_SECOND_FORM,
   ANCESTOR_STARTING_REFLECTIONS,
-} from "./ancestor";
-import { MAMMOTH_CYST, WHITE_CELL_STALK } from "./mammoth-cyst";
-import { TEMPLARS, TEMPLAR_ACTIONS_PER_ROUND } from "./templars";
-import type { RawFile } from "../../shared/extract/raw";
+} from "../ancestor/ancestor";
+import { MAMMOTH_CYST, WHITE_CELL_STALK } from "../mammoth-cyst/mammoth-cyst";
+import { TEMPLARS, TEMPLAR_ACTIONS_PER_ROUND } from "../templars/templars";
+import type { RawFile } from "../../../shared/extract/raw";
 import { darkestBossContentSchema } from "./darkest-boss-content";
-import type { AbsoluteNothingnessSupport } from "./absolute-nothingness-support";
-import type { NormalizedMonsterMediumFile, NormalizedMonsterLargeFile } from "../../shared/schema";
+import type { AbsoluteNothingnessSupport } from "../ancestor/absolute-nothingness-support";
+import type {
+  NormalizedMonsterMediumFile,
+  NormalizedMonsterLargeFile,
+} from "../../../shared/schema";
 
 /** 仅录入R39–41明确的先攻/行动数量与卡牌身份，不补未审Speed/选招/几何。 */
 export function buildDarkestBossContent(

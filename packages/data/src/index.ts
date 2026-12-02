@@ -191,21 +191,24 @@ export {
   absoluteNothingnessSupportSchema,
   findAbsoluteNothingnessMonsterCards,
   readAbsoluteNothingnessSupport,
-} from "./core/bosses/absolute-nothingness-support";
-export { buildAbsoluteNothingnessSupport } from "./core/bosses/absolute-nothingness-support.build";
-export type { AbsoluteNothingnessSupport } from "./core/bosses/absolute-nothingness-support";
+} from "./core/bosses/ancestor/absolute-nothingness-support";
+export { buildAbsoluteNothingnessSupport } from "./core/bosses/ancestor/absolute-nothingness-support.build";
+export type { AbsoluteNothingnessSupport } from "./core/bosses/ancestor/absolute-nothingness-support";
 export {
   darkestBossContentSchema,
   finalBattlePlanForQuest,
-} from "./core/bosses/darkest-boss-content";
-export type { DarkestBossContent } from "./core/bosses/darkest-boss-content";
+} from "./core/bosses/darkest/darkest-boss-content";
+export type { DarkestBossContent } from "./core/bosses/darkest/darkest-boss-content";
 export {
   darkestBossAbilitiesSchema,
   readDarkestBossAbility,
-} from "./core/bosses/darkest-boss-abilities";
-export type { DarkestBossAbilities } from "./core/bosses/darkest-boss-abilities";
-export { ruinsBossAbilitiesSchema, readRuinsBossAbility } from "./core/bosses/ruins-boss-abilities";
-export type { RuinsBossAbilities } from "./core/bosses/ruins-boss-abilities";
+} from "./core/bosses/darkest/darkest-boss-abilities";
+export type { DarkestBossAbilities } from "./core/bosses/darkest/darkest-boss-abilities";
+export {
+  ruinsBossAbilitiesSchema,
+  readRuinsBossAbility,
+} from "./core/bosses/ruins/ruins-boss-abilities";
+export type { RuinsBossAbilities } from "./core/bosses/ruins/ruins-boss-abilities";
 export { questCardsSchema, readQuestCard } from "./core/quests/quest-cards";
 export type { QuestCards } from "./core/quests/quest-cards";
 export { readQuestMonsterPlan } from "./core/monsters/quest-monster-plan";

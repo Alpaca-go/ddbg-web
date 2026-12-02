@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { loadNormalizedCorebox } from "../../../src/core/write";
-import { attachVerifiedCollectedLife } from "../../../src/core/bosses/verified-collected-life.build";
+import { loadNormalizedCorebox } from "../../../../src/core/write";
+import { attachVerifiedCollectedLife } from "../../../../src/core/bosses/collector/collected-life.build";
 
 const built = loadNormalizedCorebox();
 const ids = {
@@ -9,7 +9,7 @@ const ids = {
   monster_large: [5, 6, 7, 9, 10, 11, 12, 13],
 } as const;
 for (const deck of ["monster_medium", "monster_large"] as const) {
-  const url = new URL(`../../../normalized/corebox/${deck}.json`, import.meta.url);
+  const url = new URL(`../../../../normalized/corebox/${deck}.json`, import.meta.url);
   const committed = JSON.parse(readFileSync(url, "utf8")) as (typeof built)[typeof deck];
   const selected = new Set<string>(ids[deck].map((n) => `${deck}:p${String(n).padStart(3, "0")}`));
   if (process.env.REBUILD_RUINS_BOSSES === "1") {

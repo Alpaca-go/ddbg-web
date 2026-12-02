@@ -1,5 +1,5 @@
-import { readBossAbilityFront } from "./boss-ability-source.build";
-import type { RawFile } from "../../shared/extract/raw";
+import { readBossAbilityFront } from "../boss-ability-source.build";
+import type { RawFile } from "../../../shared/extract/raw";
 import { ruinsBossAbilitiesSchema, ruinsBossAbilityManifest } from "./ruins-boss-abilities";
 
 /** 原始图标保留为占位符；不由印刷文本推断执行规则。 */

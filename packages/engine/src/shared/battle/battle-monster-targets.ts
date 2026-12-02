@@ -1,4 +1,4 @@
-import { ECHOING_LIGHT } from "../../../../data/src/core/bosses/shuffling-horror";
+import { ECHOING_LIGHT } from "../../../../data/src/core/bosses/shuffling-horror/shuffling-horror";
 import { withToxicMushrooms } from "../../weald/rooms/battle-toxic-mushrooms";
 import { beginDamageStoneWindow, damageStoneHealthEffects } from "./battle-damage-stone";
 import { distance, rejectBattleCommand, skillTargetView, writeResolution } from "./battle";

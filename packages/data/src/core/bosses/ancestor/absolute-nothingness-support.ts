@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-import type { NormalizedMonsterLargeFile, NormalizedMonsterMediumFile } from "../../shared/schema";
+import type {
+  NormalizedMonsterLargeFile,
+  NormalizedMonsterMediumFile,
+} from "../../../shared/schema";
 import { ANCESTOR_SECOND_FORM } from "./ancestor";
 
 export const ABSOLUTE_NOTHINGNESS_PRINTED_NAME = "Absolute Nothingness" as const;

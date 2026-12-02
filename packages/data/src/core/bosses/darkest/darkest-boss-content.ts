@@ -140,4 +140,4 @@ export function finalBattlePlanForQuest(content: DarkestBossContent, questId: st
     forms: valid.finalBattle.forms.filter((f) => f.id !== encounter.skipFinalForm),
   };
 }
-import { ANCESTOR_FIRST_FORM, ANCESTOR_STARTING_REFLECTIONS } from "./ancestor";
+import { ANCESTOR_FIRST_FORM, ANCESTOR_STARTING_REFLECTIONS } from "../ancestor/ancestor";

@@ -1,5 +1,5 @@
-import type { ApprovedAttack } from "../monsters/core-monster-attacks";
-import type { MonsterEffectPlan } from "../../shared/monsters/monster-effects";
+import type { ApprovedAttack } from "../../monsters/core-monster-attacks";
+import type { MonsterEffectPlan } from "../../../shared/monsters/monster-effects";
 
 export const PROPHET_ACTIONS_PER_ROUND = 3;
 export const PROPHET_WOODEN_PEW_INDICES = [0, 1, 2, 3] as const;

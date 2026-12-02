@@ -25,7 +25,7 @@ import {
 } from "../ancestor/ancestor1-reflections-guard";
 import { readFinalBattlePlanAfterDarkestVictory } from "../darkest/darkest-content";
 import { appendAbsoluteNothingnessSupportEntities } from "../ancestor/ancestor2-absolute-nothingness";
-import { ABSOLUTE_NOTHINGNESS_PLACEMENTS } from "../../../../../data/src/core/bosses/absolute-nothingness-support";
+import { ABSOLUTE_NOTHINGNESS_PLACEMENTS } from "../../../../../data/src/core/bosses/ancestor/absolute-nothingness-support";
 import roomCatalog from "../../../../../data/normalized/corebox/room_tile_geometry.json";
 import {
   ancestorRoomSchema,

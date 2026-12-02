@@ -1,4 +1,7 @@
-import { ANCESTOR_FIRST_FORM, TIME_HEALS_ALL } from "../../../../../data/src/core/bosses/ancestor";
+import {
+  ANCESTOR_FIRST_FORM,
+  TIME_HEALS_ALL,
+} from "../../../../../data/src/core/bosses/ancestor/ancestor";
 import {
   distance,
   rejectBattleCommand,

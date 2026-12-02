@@ -1,4 +1,7 @@
-import { TEMPLARS, TEMPLAR_MIDDLE_ATTACK_SLOT } from "../../../../data/src/core/bosses/templars";
+import {
+  TEMPLARS,
+  TEMPLAR_MIDDLE_ATTACK_SLOT,
+} from "../../../../data/src/core/bosses/templars/templars";
 import { monsterEffectPlanSchema } from "../../../../data/src/shared/monsters/monster-effects";
 import type { MonsterEffectPlan } from "../../../../data/src/shared/monsters/monster-effects";
 import type { HeroSkillCardView, SkillSegment } from "../../core/heroes/hero-skill";

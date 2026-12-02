@@ -1,6 +1,9 @@
 import { ANCESTOR_SECOND_FORM } from "./ancestor";
-import type { RawFile } from "../../shared/extract/raw";
-import type { NormalizedMonsterLargeFile, NormalizedMonsterMediumFile } from "../../shared/schema";
+import type { RawFile } from "../../../shared/extract/raw";
+import type {
+  NormalizedMonsterLargeFile,
+  NormalizedMonsterMediumFile,
+} from "../../../shared/schema";
 import {
   ABSOLUTE_NOTHINGNESS_PLACEMENTS,
   BOSS_ABILITY_SOURCE,

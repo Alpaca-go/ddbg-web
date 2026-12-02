@@ -1,21 +1,24 @@
-import { printLine } from "../../../src/shared/print-icons";
+import { printLine } from "../../../../src/shared/print-icons";
 import { readFileSync, writeFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { rawFileSchema } from "../../../src/shared/extract/raw";
-import { readDarkestBossAbility } from "../../../src/core/bosses/darkest-boss-abilities";
-import { buildDarkestBossAbilities } from "../../../src/core/bosses/darkest-boss-abilities.build";
-import { loadNormalizedCorebox } from "../../../src/core/write";
+import { rawFileSchema } from "../../../../src/shared/extract/raw";
+import { readDarkestBossAbility } from "../../../../src/core/bosses/darkest/darkest-boss-abilities";
+import { buildDarkestBossAbilities } from "../../../../src/core/bosses/darkest/darkest-boss-abilities.build";
+import { loadNormalizedCorebox } from "../../../../src/core/write";
 
 const raw = rawFileSchema.parse(
   JSON.parse(
     readFileSync(
-      new URL("../../../extract/corebox/raw/boss_ability.json", import.meta.url),
+      new URL("../../../../extract/corebox/raw/boss_ability.json", import.meta.url),
       "utf8",
     ),
   ),
 );
 const built = buildDarkestBossAbilities(raw);
-const target = new URL("../../../normalized/corebox/darkest_boss_abilities.json", import.meta.url);
+const target = new URL(
+  "../../../../normalized/corebox/darkest_boss_abilities.json",
+  import.meta.url,
+);
 if (process.env.WRITE_DARKEST_ABILITIES === "1")
   writeFileSync(target, `${JSON.stringify(built, null, 1)}\n`);
 

@@ -1,4 +1,4 @@
-import { ANCESTOR_REFLECTIONS } from "../../../../../data/src/core/bosses/ancestor";
+import { ANCESTOR_REFLECTIONS } from "../../../../../data/src/core/bosses/ancestor/ancestor";
 import type { BattleEntity } from "../../../shared/battle/battle";
 import type { GameState } from "../../../shared/core/command";
 import { readFinalFormSequence } from "../final/final-form-sequence";

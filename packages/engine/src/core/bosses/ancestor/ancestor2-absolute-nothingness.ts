@@ -2,7 +2,7 @@ import supportFile from "../../../../../data/normalized/corebox/absolute_nothing
 import {
   absoluteNothingnessSupportSchema,
   readAbsoluteNothingnessSupport,
-} from "../../../../../data/src/core/bosses/absolute-nothingness-support";
+} from "../../../../../data/src/core/bosses/ancestor/absolute-nothingness-support";
 import {
   rejectBattleCommand,
   type BattleEntity,

@@ -1,7 +1,7 @@
 import {
   PROPHET_WOODEN_PEW_COUNT,
   PROPHET_WOODEN_PEW_INDICES,
-} from "../../../../../data/src/core/bosses/prophet";
+} from "../../../../../data/src/core/bosses/prophet/prophet";
 import { ruinsCombatForScript, isRuinsCombatCard } from "../ruins/ruins-combat-levels";
 import { stygianBossCritApplies } from "../stygian-boss-crit";
 import { applyBattleSkillStatuses } from "../../../shared/battle/battle-skill-status";

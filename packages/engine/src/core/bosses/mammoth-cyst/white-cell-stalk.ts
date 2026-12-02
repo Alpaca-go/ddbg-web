@@ -2,7 +2,7 @@ import {
   MAMMOTH_CYST,
   RECONSTITUTE_SLOT,
   WHITE_CELL_STALK,
-} from "../../../../../data/src/core/bosses/mammoth-cyst";
+} from "../../../../../data/src/core/bosses/mammoth-cyst/mammoth-cyst";
 import { distance, rejectBattleCommand } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { finishTurn } from "../../../shared/dungeon/encounter";

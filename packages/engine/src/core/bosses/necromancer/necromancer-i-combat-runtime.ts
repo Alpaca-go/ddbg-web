@@ -19,7 +19,7 @@ import { runBossHook } from "../hooks";
 import {
   NECROMANCER_COMBAT,
   NECROMANCER_SUMMON_PLACEMENT,
-} from "../../../../../data/src/core/bosses/necromancer";
+} from "../../../../../data/src/core/bosses/necromancer/necromancer";
 import { NECROMANCER_I_SCRIPT_ID } from "./necromancer-i";
 import { NECROMANCER_II_SCRIPT_ID } from "./necromancer-ii";
 import { NECROMANCER_III_SCRIPT_ID } from "./necromancer-iii";

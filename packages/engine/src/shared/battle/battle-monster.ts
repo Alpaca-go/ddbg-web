@@ -12,7 +12,10 @@ import {
   playCollectedVestalSkill,
 } from "../../core/bosses/collector/collected-vestal";
 import { playWhiteCellReconstitute } from "../../core/bosses/mammoth-cyst/white-cell-stalk";
-import { RECONSTITUTE_SLOT, WHITE_CELL_STALK } from "../../../../data/src/core/bosses/mammoth-cyst";
+import {
+  RECONSTITUTE_SLOT,
+  WHITE_CELL_STALK,
+} from "../../../../data/src/core/bosses/mammoth-cyst/mammoth-cyst";
 import { beginDamageStoneWindow, damageStoneHealthEffects } from "./battle-damage-stone";
 import { isInvokingMonster } from "../../core/rooms/battle-invocation";
 import {

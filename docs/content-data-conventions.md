@@ -33,15 +33,15 @@
 - **战斗内容**按 Boss 保存已核准记录，引用 `monster_medium`／`monster_large` 战斗卡、`boss_ability` 能力卡、对应 `room` 和 `room_tile`。能力卡、怪物卡各自只有一个正式实体。现有 Weald Boss 的能力卡身份直接登记在每个 Boss 的 `abilities` 中，包含印刷页专用字段，如 Shrieker 的 `descriptionCardId` 和 `combatCardId`。派生牌池可以重复引用正式战斗卡。Boss 房间归入房间目录，Boss 专属板块资料可随 Boss 内容保存。
 - **Cove／Warrens**已分别录入 `raw/{boss_ability,monster_medium,monster_large}.json`，Siren／Swine Prince／Flesh 的 14 个占位 ID 已按首印页迁移。等级、页码与名称由印刷目录测试约束。地点战役及各卡的运行规则仍按相应核准流程接入。
 
-参考 [核心盒能力卡构建](../packages/data/src/core/bosses/ruins-boss-abilities.build.ts) 和 [Weald Hag 目录](../packages/data/src/weald/bosses/hag/hag.ts)。
+参考 [核心盒能力卡构建](../packages/data/src/core/bosses/ruins/ruins-boss-abilities.build.ts) 和 [Weald Hag 目录](../packages/data/src/weald/bosses/hag/hag.ts)。
 
 ## curios
 
-- **文件**使用 `curios/curio.build.ts`。沿用已有 Curio 公共 schema、效果判别联合和印刷行格式化函数。来源路径、页段和核准表按包登记，输出 `curio.json`。
+- **文件**使用 `curios/curio.build.ts`。公共 schema、效果判别联合、地点牌池和印刷行格式化函数放在 `shared/curios/`。来源路径、页段和核准表按包登记，输出 `curio.json`。
 - **卡牌**使用 `curio:<pack>:pNNN`。目录包含 `schema`、`dictionaryVersion`、`cards`。单卡保留 `id`、`name`、`text`、`copies`、`source: { front, back, page }` 和按印刷顺序排列的 `rows`。
 - **效果行**使用 `{ printed, iconId, effect, reason }`。核准行填写结构化 `effect`，`reason` 为 `null`。待确认行填写 `effect: null` 和停点原因。逐卡核准的图标含义按卡面范围使用。
 
-参考 [Curio schema](../packages/data/src/core/curios/curio.ts) 和 [Cove 构建器](../packages/data/src/cove/curios/curio.build.ts)。
+参考 [Curio schema](../packages/data/src/shared/curios/curio.ts) 和 [Cove 构建器](../packages/data/src/cove/curios/curio.build.ts)。
 
 ## hamlet
 
@@ -63,17 +63,17 @@
 
 ## monsters
 
-- **文件**扩展入口沿用 `monsters/monsters.build.ts`。跨包构建复用 `shared/monsters/monster.build.ts`。抗性、图标、战斗字段核准按独立数据表或审核模块维护。怪物池、特殊召唤和任务分布放相应子目录文件。
+- **文件**核心盒和 Weald 均使用各自的 `monsters/monsters.build.ts` 作为包内入口。跨包卡牌归一、怪物效果和抗性校验在 `shared/monsters/`。抗性、图标、战斗字段核准按独立数据表或审核模块维护。怪物池、特殊召唤和任务分布放相应子目录文件。
 - **卡牌**输出 `monster_medium.json` 与 `monster_large.json`。ID 为 `monster_medium:<pack>:pNNN` 或 `monster_large:<pack>:pNNN`。按同一实体的首印页生成 ID，`pages`、`copies` 和 `copy_variants` 记录副本信息。分面约定见 ID 规范。
 - **结构**保留名称、等级、印刷定位、正反面图标、技能行与审核状态。战斗卡用 `life`、`life_icon` 及经核准的速度、站姿、抗性、免疫等字段。大型怪物参考卡沿用 `card_kind: "large_monster_reference"` 分支。派生牌池通过 `combatCardId` 指向正式战斗卡。
 
-参考 [共享怪物构建器](../packages/data/src/shared/monsters/monster.build.ts)、[Weald 构建入口](../packages/data/src/weald/monsters/monsters.build.ts) 和 [核心盒牌池 schema](../packages/data/src/core/monsters/monster-pool.ts)。
+参考 [共享怪物构建器](../packages/data/src/shared/monsters/monsters.build.ts)、[Weald 构建入口](../packages/data/src/weald/monsters/monsters.build.ts) 和 [核心盒牌池 schema](../packages/data/src/core/monsters/monster-pool.ts)。
 
 ## quests
 
-- **文件**使用 `quests/quest-cards.ts`／`quest-cards.build.ts`。高等级目录单独发布时沿用 `higher-quests.ts`／`higher-quests.build.ts`。对应 JSON 为 `quest_cards.json`、`higher_quests.json`。任务板和分布按类型及既有目录拆分。
+- **文件**使用 `quests/quest-cards.ts`／`quest-cards.build.ts`。高等级目录单独发布时沿用 `higher-quests.ts`／`higher-quests.build.ts`。对应 JSON 为 `quest_cards.json`、`higher_quests.json`。出征定义放在所属包的 `quests/quest-definitions.ts`，跨包任务目录和任务板匹配在 `shared/quests/`。
 - **卡牌**使用 `quest:<pack>:pNNN`。普通印刷目录保留名称、印刷等级、休息点、印刷正文／特殊规则行和双面来源。派生的出征定义通过同一 ID 引用该卡，并校验等级与休息点。通用 Boss 任务分别记录印刷等级和战役等级。
-- **扩展任务**按印刷及裁定填写 `distribution`、`xp`、`approvedOverrides`、`verifiedRules` 与准入状态。核准的例外覆盖按任务页或 canonical ID 列成数据。保留房和替换房引用房间目录的 canonical ID。
+- **扩展任务**按印刷及裁定填写 `distribution`、`xp`、`approvedOverrides`、`rulesVerified` 与准入状态。核准的例外覆盖按任务页或 canonical ID 列成数据。保留房和替换房引用房间目录的 canonical ID。
 
 参考 [Weald I 级目录](../packages/data/src/weald/quests/quest-cards.ts)、[高等级目录](../packages/data/src/weald/quests/higher-quests.ts) 和 [高等级核准表](../packages/data/src/weald/quests/higher-quests.build.ts)。
 

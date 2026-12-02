@@ -6,7 +6,7 @@ import type { Command, GameState } from "../../../src/shared/core/command";
 import type { QuestStart } from "../../../../data/src/shared/quest-save";
 import { HERO_SKILL_TRINKET_IDS } from "../../../../data/src/core/heroes/hero-skill-trinkets";
 import { DARKEST_MONSTER_IDENTITIES } from "../../../../data/src/core/monsters/darkest-monster-pool";
-import { TIME_HEALS_ALL } from "../../../../data/src/core/bosses/ancestor";
+import { TIME_HEALS_ALL } from "../../../../data/src/core/bosses/ancestor/ancestor";
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";
 import { naturalParty, naturalQuest } from "../../helpers/natural-quest";
 

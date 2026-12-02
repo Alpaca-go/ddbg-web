@@ -1,11 +1,15 @@
-import { HEART_OF_DARKNESS } from "./heart-of-darkness";
-import { GESTATING_HEART } from "./gestating-heart";
-import { SHUFFLING_HORROR } from "./shuffling-horror";
-import { ANCESTOR_FIRST_FORM, ANCESTOR_REFLECTIONS, ANCESTOR_SECOND_FORM } from "./ancestor";
-import { MAMMOTH_CYST, WHITE_CELL_STALK } from "./mammoth-cyst";
-import { TEMPLARS, TEMPLAR_ACTIONS_PER_ROUND } from "./templars";
-import { readBossAbilityFront } from "./boss-ability-source.build";
-import type { RawFile } from "../../shared/extract/raw";
+import { HEART_OF_DARKNESS } from "../final/heart-of-darkness";
+import { GESTATING_HEART } from "../final/gestating-heart";
+import { SHUFFLING_HORROR } from "../shuffling-horror/shuffling-horror";
+import {
+  ANCESTOR_FIRST_FORM,
+  ANCESTOR_REFLECTIONS,
+  ANCESTOR_SECOND_FORM,
+} from "../ancestor/ancestor";
+import { MAMMOTH_CYST, WHITE_CELL_STALK } from "../mammoth-cyst/mammoth-cyst";
+import { TEMPLARS, TEMPLAR_ACTIONS_PER_ROUND } from "../templars/templars";
+import { readBossAbilityFront } from "../boss-ability-source.build";
+import type { RawFile } from "../../../shared/extract/raw";
 import { darkestBossAbilitiesSchema } from "./darkest-boss-abilities";
 
 const darkestBossAbilityManifest = [

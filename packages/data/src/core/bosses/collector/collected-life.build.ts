@@ -1,4 +1,4 @@
-import type { NormalizedMonsterMediumCard } from "../../shared/schema";
+import type { NormalizedMonsterMediumCard } from "../../../shared/schema";
 
 import { COLLECTED_CARDS } from "./collector";
 

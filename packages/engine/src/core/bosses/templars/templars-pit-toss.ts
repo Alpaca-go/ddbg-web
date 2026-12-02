@@ -1,4 +1,4 @@
-import { hasTemplarPitToss } from "../../../../../data/src/core/bosses/templars";
+import { hasTemplarPitToss } from "../../../../../data/src/core/bosses/templars/templars";
 import { TEMPLARS_SPIKE_AREAS } from "../../../../../data/src/core/tiles/templars-spikes";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
 import { rejectBattleCommand } from "../../../shared/battle/battle";

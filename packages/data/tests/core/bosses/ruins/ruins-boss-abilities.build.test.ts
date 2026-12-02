@@ -1,24 +1,24 @@
-import { printLine } from "../../../src/shared/print-icons";
+import { printLine } from "../../../../src/shared/print-icons";
 import { readFileSync, writeFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { rawFileSchema } from "../../../src/shared/extract/raw";
+import { rawFileSchema } from "../../../../src/shared/extract/raw";
 import {
   readRuinsBossAbility,
   ruinsBossAbilitiesSchema,
-} from "../../../src/core/bosses/ruins-boss-abilities";
-import { buildRuinsBossAbilities } from "../../../src/core/bosses/ruins-boss-abilities.build";
-import { loadNormalizedCorebox } from "../../../src/core/write";
+} from "../../../../src/core/bosses/ruins/ruins-boss-abilities";
+import { buildRuinsBossAbilities } from "../../../../src/core/bosses/ruins/ruins-boss-abilities.build";
+import { loadNormalizedCorebox } from "../../../../src/core/write";
 
 const raw = rawFileSchema.parse(
   JSON.parse(
     readFileSync(
-      new URL("../../../extract/corebox/raw/boss_ability.json", import.meta.url),
+      new URL("../../../../extract/corebox/raw/boss_ability.json", import.meta.url),
       "utf8",
     ),
   ),
 );
 const built = buildRuinsBossAbilities(raw);
-const target = new URL("../../../normalized/corebox/ruins_boss_abilities.json", import.meta.url);
+const target = new URL("../../../../normalized/corebox/ruins_boss_abilities.json", import.meta.url);
 if (process.env.WRITE_RUINS_ABILITIES === "1")
   writeFileSync(target, `${JSON.stringify(built, null, 1)}\n`);
 

@@ -1,19 +1,19 @@
-import { rawFileSchema } from "../../../src/shared/extract/raw";
+import { rawFileSchema } from "../../../../src/shared/extract/raw";
 import {
   normalizedMonsterMediumFileSchema,
   normalizedMonsterLargeFileSchema,
-} from "../../../src/shared/schema";
-import { buildDarkestBossContent } from "../../../src/core/bosses/darkest-boss-content.build";
+} from "../../../../src/shared/schema";
+import { buildDarkestBossContent } from "../../../../src/core/bosses/darkest/darkest-boss-content.build";
 import { readFileSync, writeFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { loadNormalizedCorebox } from "../../../src/core/write";
+import { loadNormalizedCorebox } from "../../../../src/core/write";
 import {
   darkestBossContentSchema,
   finalBattlePlanForQuest,
-} from "../../../src/core/bosses/darkest-boss-content";
+} from "../../../../src/core/bosses/darkest/darkest-boss-content";
 
 const built = loadNormalizedCorebox().darkest_boss_content;
-const target = new URL("../../../normalized/corebox/darkest_boss_content.json", import.meta.url);
+const target = new URL("../../../../normalized/corebox/darkest_boss_content.json", import.meta.url);
 if (process.env.WRITE_DARKEST_BOSSES === "1")
   writeFileSync(target, `${JSON.stringify(built, null, 1)}\n`);
 const file = darkestBossContentSchema.parse(JSON.parse(readFileSync(target, "utf8")));
@@ -63,13 +63,13 @@ it("p16取消二形态、p17取消一形态、p18取消孕育之心；最终形�
 
 it("能力卡行动数、战斗卡名字与任务SPECIAL漂移拒绝，不按同名或等级猜测", () => {
   const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
-  const quests = rawFileSchema.parse(read("../../../extract/corebox/raw/quest.json"));
-  const abilities = rawFileSchema.parse(read("../../../extract/corebox/raw/boss_ability.json"));
+  const quests = rawFileSchema.parse(read("../../../../extract/corebox/raw/quest.json"));
+  const abilities = rawFileSchema.parse(read("../../../../extract/corebox/raw/boss_ability.json"));
   const medium = normalizedMonsterMediumFileSchema.parse(
-    read("../../../normalized/corebox/monster_medium.json"),
+    read("../../../../normalized/corebox/monster_medium.json"),
   );
   const large = normalizedMonsterLargeFileSchema.parse(
-    read("../../../normalized/corebox/monster_large.json"),
+    read("../../../../normalized/corebox/monster_large.json"),
   );
   const absoluteNothingness = loadNormalizedCorebox().absolute_nothingness_support;
   const wrongActions = {

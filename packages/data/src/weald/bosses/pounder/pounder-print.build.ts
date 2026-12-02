@@ -7,7 +7,7 @@ import {
   assertWealdBossPrintText,
   requireWealdBossFace,
   verifyWealdBossAttack,
-} from "../../boss-print.build";
+} from "../boss-print.build";
 
 export function verifyWealdPounderPrint(
   normal: WealdPounderContent,

@@ -13,11 +13,11 @@ import { assertEldritchPowerChamberEffectSource } from "./tiles/eldritch-power-c
 import { assertToxicChamberEffectSource } from "./tiles/toxic-chamber-room-tile.build";
 import { assertEldritchVaultEffectSource } from "./tiles/eldritch-vault-room-tile.build";
 import { attachCoreHigherSkills } from "./heroes/core-higher-skills.build";
-import { buildDarkestBossContent } from "./bosses/darkest-boss-content.build";
-import { buildAbsoluteNothingnessSupport } from "./bosses/absolute-nothingness-support.build";
-import { buildDarkestBossAbilities } from "./bosses/darkest-boss-abilities.build";
-import { buildRuinsBossAbilities } from "./bosses/ruins-boss-abilities.build";
-import { NECROMANCER_ARMY, NECROMANCER_COMBAT } from "./bosses/necromancer";
+import { buildDarkestBossContent } from "./bosses/darkest/darkest-boss-content.build";
+import { buildAbsoluteNothingnessSupport } from "./bosses/ancestor/absolute-nothingness-support.build";
+import { buildDarkestBossAbilities } from "./bosses/darkest/darkest-boss-abilities.build";
+import { buildRuinsBossAbilities } from "./bosses/ruins/ruins-boss-abilities.build";
+import { NECROMANCER_ARMY, NECROMANCER_COMBAT } from "./bosses/necromancer/necromancer";
 import { buildQuestCards } from "./quests/quest-cards.build";
 import { buildStygianRooms } from "./rooms/stygian-rooms.build";
 import { buildDarkestMonsterPool } from "./monsters/darkest-monster-pool.build";

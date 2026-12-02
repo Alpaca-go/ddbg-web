@@ -1,5 +1,5 @@
-import type { ApprovedAttack } from "../monsters/core-monster-attacks";
-import type { ApprovedNoAccSkill } from "../monsters/core-monster-no-acc";
+import type { ApprovedAttack } from "../../monsters/core-monster-attacks";
+import type { ApprovedNoAccSkill } from "../../monsters/core-monster-no-acc";
 
 export const MAMMOTH_CYST = {
   id: "monster_large:p016",

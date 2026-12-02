@@ -1,13 +1,13 @@
-import { GESTATING_HEART_DISPERSION } from "../bosses/gestating-heart";
-import { COLLECTED_VESTAL_SKILLS } from "../bosses/collector";
-import { TIME_HEALS_ALL } from "../bosses/ancestor";
+import { GESTATING_HEART_DISPERSION } from "../bosses/final/gestating-heart";
+import { COLLECTED_VESTAL_SKILLS } from "../bosses/collector/collector";
+import { TIME_HEALS_ALL } from "../bosses/ancestor/ancestor";
 import {
   MAMMOTH_CYST,
   MAMMOTH_CYST_NO_ACC,
   RECONSTITUTE_SLOT,
   REVIVIFY_SLOT,
   WHITE_CELL_STALK,
-} from "../bosses/mammoth-cyst";
+} from "../bosses/mammoth-cyst/mammoth-cyst";
 import { z } from "zod";
 import type { MonsterEffectPlan } from "../../shared/monsters/monster-effects";
 import { monsterEffectLines } from "../../shared/monsters/monster-effect-line";

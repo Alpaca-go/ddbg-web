@@ -3,7 +3,7 @@ import type { RawFile } from "../../shared/extract/raw";
 import type { IconLookup } from "../../shared/icons";
 import { buildMonsterLarge, buildMonsterMedium } from "../../shared/monsters/monsters.build";
 import { verifyPyrePrint } from "../bosses/fanatic/pyre.build";
-import { attachVerifiedCollectedLife } from "../bosses/verified-collected-life.build";
+import { attachVerifiedCollectedLife } from "../bosses/collector/collected-life.build";
 import { attachCoreMonsterAttacks } from "./core-monster-attacks.build";
 import { attachCoreOrdinaryMonsterHeader } from "./core-ordinary-monster-headers.build";
 import { MONSTER_RESISTANCES } from "./monster-resistances-data";

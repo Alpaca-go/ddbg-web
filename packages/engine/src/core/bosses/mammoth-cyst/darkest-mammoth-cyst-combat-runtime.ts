@@ -1,4 +1,7 @@
-import { MAMMOTH_CYST, WHITE_CELL_STALK } from "../../../../../data/src/core/bosses/mammoth-cyst";
+import {
+  MAMMOTH_CYST,
+  WHITE_CELL_STALK,
+} from "../../../../../data/src/core/bosses/mammoth-cyst/mammoth-cyst";
 import {
   rejectBattleCommand,
   type BattleEntity,

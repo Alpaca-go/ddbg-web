@@ -2,7 +2,7 @@ import {
   PROPHET_ACTIONS_PER_ROUND,
   PROPHET_RUBBLE_SKILL_SLOT,
   PROPHET_WOODEN_PEW_COUNT,
-} from "../../../../../data/src/core/bosses/prophet";
+} from "../../../../../data/src/core/bosses/prophet/prophet";
 import { getBossScript, registerBossScript } from "../registry";
 import { DEFAULT_BOSS_BATTLE_RULES } from "../rules";
 import {

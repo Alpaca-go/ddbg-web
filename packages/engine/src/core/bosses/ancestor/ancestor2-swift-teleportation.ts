@@ -1,4 +1,4 @@
-import { ANCESTOR_SECOND_FORM } from "../../../../../data/src/core/bosses/ancestor";
+import { ANCESTOR_SECOND_FORM } from "../../../../../data/src/core/bosses/ancestor/ancestor";
 import type { ApplyResult, GameEvent, GameState } from "../../../shared/core/command";
 import {
   rejectBattleCommand,

@@ -1,4 +1,4 @@
-import { COLLECTED_VESTAL_SKILLS } from "../../../../../data/src/core/bosses/collector";
+import { COLLECTED_VESTAL_SKILLS } from "../../../../../data/src/core/bosses/collector/collector";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { distance, rejectBattleCommand } from "../../../shared/battle/battle";
 import { readCoreMonsterNoAcc, readMonsterAttackView } from "../../../shared/core/monster-skill";

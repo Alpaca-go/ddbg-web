@@ -1,4 +1,4 @@
-import type { ApprovedNoAccSkill } from "../monsters/core-monster-no-acc";
+import type { ApprovedNoAccSkill } from "../../monsters/core-monster-no-acc";
 
 export const GESTATING_HEART = {
   cardId: "monster_large:p019",

@@ -1,4 +1,4 @@
-import { COLLECTOR_CURIO_THEFT_MAX_ROLL } from "../../../../data/src/core/bosses/collector";
+import { COLLECTOR_CURIO_THEFT_MAX_ROLL } from "../../../../data/src/core/bosses/collector/collector";
 import { shriekerSkipsProvisionRolls } from "../../weald/bosses/shrieker/shrieker-provision-version";
 import { curioRewardTheft } from "../../core/bosses/ruins/higher-ruins-threat";
 import { planCurioEffects } from "../../../../data/src/shared/curios/curio";

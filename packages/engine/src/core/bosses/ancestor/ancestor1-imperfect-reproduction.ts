@@ -1,4 +1,4 @@
-import { ANCESTOR_FIRST_FORM_SKILLS } from "../../../../../data/src/core/bosses/ancestor";
+import { ANCESTOR_FIRST_FORM_SKILLS } from "../../../../../data/src/core/bosses/ancestor/ancestor";
 import {
   distance,
   rejectBattleCommand,

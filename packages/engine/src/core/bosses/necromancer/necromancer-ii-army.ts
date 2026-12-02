@@ -1,4 +1,4 @@
-import { NECROMANCER_ARMY } from "../../../../../data/src/core/bosses/necromancer";
+import { NECROMANCER_ARMY } from "../../../../../data/src/core/bosses/necromancer/necromancer";
 import type { DungeonState } from "../../../shared/dungeon/dungeon";
 import type { SpawnCard } from "../../../shared/core/spawn";
 import { readDungeonBossThreatScript } from "../threat-passive-runtime";

@@ -1,4 +1,4 @@
-import { buildAbsoluteNothingnessSupport } from "../../../src/core/bosses/absolute-nothingness-support.build";
+import { buildAbsoluteNothingnessSupport } from "../../../../src/core/bosses/ancestor/absolute-nothingness-support.build";
 import { readFileSync, writeFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
@@ -6,29 +6,29 @@ import {
   absoluteNothingnessSupportSchema,
   findAbsoluteNothingnessMonsterCards,
   readAbsoluteNothingnessSupport,
-} from "../../../src/core/bosses/absolute-nothingness-support";
-import { rawFileSchema } from "../../../src/shared/extract/raw";
+} from "../../../../src/core/bosses/ancestor/absolute-nothingness-support";
+import { rawFileSchema } from "../../../../src/shared/extract/raw";
 import {
   normalizedMonsterLargeFileSchema,
   normalizedMonsterMediumFileSchema,
-} from "../../../src/shared/schema";
-import { loadNormalizedCorebox } from "../../../src/core/write";
+} from "../../../../src/shared/schema";
+import { loadNormalizedCorebox } from "../../../../src/core/write";
 
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 
 const medium = normalizedMonsterMediumFileSchema.parse(
-  read("../../../normalized/corebox/monster_medium.json"),
+  read("../../../../normalized/corebox/monster_medium.json"),
 );
 const large = normalizedMonsterLargeFileSchema.parse(
-  read("../../../normalized/corebox/monster_large.json"),
+  read("../../../../normalized/corebox/monster_large.json"),
 );
-const mediumRaw = rawFileSchema.parse(read("../../../extract/corebox/raw/monster_medium.json"));
-const largeRaw = rawFileSchema.parse(read("../../../extract/corebox/raw/monster_large.json"));
-const abilities = rawFileSchema.parse(read("../../../extract/corebox/raw/boss_ability.json"));
+const mediumRaw = rawFileSchema.parse(read("../../../../extract/corebox/raw/monster_medium.json"));
+const largeRaw = rawFileSchema.parse(read("../../../../extract/corebox/raw/monster_large.json"));
+const abilities = rawFileSchema.parse(read("../../../../extract/corebox/raw/boss_ability.json"));
 
 const built = buildAbsoluteNothingnessSupport(medium, large, mediumRaw, largeRaw, abilities);
 const target = new URL(
-  "../../../normalized/corebox/absolute_nothingness_support.json",
+  "../../../../normalized/corebox/absolute_nothingness_support.json",
   import.meta.url,
 );
 if (process.env.WRITE_ABSOLUTE_NOTHINGNESS === "1")

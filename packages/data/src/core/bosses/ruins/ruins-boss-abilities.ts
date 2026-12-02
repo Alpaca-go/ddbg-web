@@ -1,8 +1,8 @@
-import { FANATIC_ACTIONS_PER_ROUND } from "./fanatic/fanatic";
-import { COLLECTOR_ACTIONS_PER_ROUND } from "./collector";
+import { FANATIC_ACTIONS_PER_ROUND } from "../fanatic/fanatic";
+import { COLLECTOR_ACTIONS_PER_ROUND } from "../collector/collector";
 import { z } from "zod";
-import { PROPHET_ACTIONS_PER_ROUND } from "./prophet";
-import { NECROMANCER_ACTIONS_PER_ROUND } from "./necromancer";
+import { PROPHET_ACTIONS_PER_ROUND } from "../prophet/prophet";
+import { NECROMANCER_ACTIONS_PER_ROUND } from "../necromancer/necromancer";
 
 /** 遗迹 Boss 能力卡：印刷页、Boss、名称、等级与每轮行动数。 */
 export type RuinsBossAbilityManifestEntry = {

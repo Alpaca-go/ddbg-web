@@ -1,5 +1,5 @@
-import type { ApprovedAttack, CoreMonsterAttack } from "../monsters/core-monster-attacks";
-import type { MonsterEffectPlan } from "../../shared/monsters/monster-effects";
+import type { ApprovedAttack, CoreMonsterAttack } from "../../monsters/core-monster-attacks";
+import type { MonsterEffectPlan } from "../../../shared/monsters/monster-effects";
 
 export const TEMPLAR_ACTIONS_PER_ROUND = 2;
 export const TEMPLAR_TORMENT_SLOT = 1;

@@ -2,7 +2,7 @@ import {
   COLLECTOR_ACTIONS_PER_ROUND,
   COLLECTOR_COMBAT,
   COLLECTED_STANCES,
-} from "../../../../../data/src/core/bosses/collector";
+} from "../../../../../data/src/core/bosses/collector/collector";
 import { getBossScript, registerBossScript } from "../registry";
 import { DEFAULT_BOSS_BATTLE_RULES } from "../rules";
 import {
