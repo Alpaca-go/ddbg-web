@@ -210,6 +210,16 @@ export function remainingWealdQuestIdsForCampaignDiscard(
   );
 }
 
+export function remainingCoveQuestIdsForCampaignDiscard(
+  campaignLevel: CampaignLevel,
+  contentPacks: readonly ContentPackId[] | undefined,
+  discarded: readonly string[],
+): readonly BasicQuestId[] {
+  return questIdsForLocationDeck("cove", campaignLevel, contentPacks).filter(
+    (id) => !discarded.includes(id),
+  );
+}
+
 export function shuffleIds(ids: readonly string[], seed: number, cursor: number) {
   const rng = createRng(seed),
     deck = [...ids];

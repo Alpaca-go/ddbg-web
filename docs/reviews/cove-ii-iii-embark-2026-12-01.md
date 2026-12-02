@@ -1,6 +1,6 @@
 # Cove II/III 任务出征与包隔离审阅
 
-状态：**2026-12-01 出征接线刀**（基于 `origin/cove` @ `b523cfaf`）。十张 II/III 普通任务接入与 I 级相同的包隔离、沙盒出征与 QuestMap 开图路径；未合入 `origin/cove` / `origin/main`。
+状态：**2026-12-02 任务堆收口**（PR #868）。十张 II/III 已登记 `basicQuests`／`FORMAL_COVE_HIGHER_TASK_QUEST_IDS`；村庄 II/III 分堆抽选、`formalCoveProductionEmbarkAllowed`、底栏满 8 的五张可正式出征；I→II 预览同步弃置 Cove I 级堆。
 
 依据：简报 `cove-ii-iii-embark-brief`；印刷 `DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf`；Kyries 2026-11-29 底栏裁定（`docs/handoffs/cove-icon-decisions-confirmed-2026-11-29.json`）。
 
