@@ -4,7 +4,7 @@ import {
   destroyedNecroticFungusCount,
   fungalResearchProgressFromBattle,
   fungalResearchXpFromBroughtBack,
-} from "../../../src/weald/quests/fungal-research-quest";
+} from "../../../src/weald/quests/p001-fungal-research-quest";
 
 const fungusEntity = (id: string, dead: boolean, wounds = 0) => ({
   id,

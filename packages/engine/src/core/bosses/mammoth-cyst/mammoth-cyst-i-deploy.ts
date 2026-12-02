@@ -1,5 +1,5 @@
 import geometry from "../../../../../data/normalized/corebox/room_tile_geometry.json";
-import { mammothCystRoomSchema } from "../../../../../data/src/core/tiles/mammoth-cyst-room-tile";
+import { mammothCystRoomSchema } from "../../../../../data/src/core/tiles/darkest-11-mammoth-cyst-room-tile";
 import { roomCatalogSchema } from "../../../../../data/src/core/rooms/room";
 import { createBattleState, rejectBattleCommand } from "../../../shared/battle/battle";
 import type { BattleEntity } from "../../../shared/battle/battle";

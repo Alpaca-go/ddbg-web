@@ -1,4 +1,4 @@
-import { TEMPLARS_SPIKE_AREAS, TEMPLARS_SPIKES } from "./templars-spikes";
+import { TEMPLARS_SPIKE_AREAS, TEMPLARS_SPIKES } from "./darkest-09-templars-spikes";
 import { printIcon, printLine, printSourceIcon } from "../../shared/print-icons";
 import type { RawFile } from "../../shared/extract/raw";
 import { ROOM_FRONT } from "../rooms/room";

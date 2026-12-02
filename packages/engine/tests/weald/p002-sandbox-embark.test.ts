@@ -22,7 +22,7 @@ import {
   WEALD_CRONE_EXCEPTION_CARD_ID,
   WEALD_CRONE_EXCEPTION_INSTANCE_ID,
   spawnCircleOfWitchesEncounter,
-} from "../../src/weald/quests/circle-of-witches-spawn";
+} from "../../src/weald/quests/p002-circle-of-witches-spawn";
 import { selectWealdRoomTile } from "../../src/weald/rooms/room-tile-selection";
 import { WEALD_APPROVED_ROOM_CARDS } from "../../src/weald/rooms/room-catalog";
 import type { SpawnCard } from "../../src/shared/core/spawn";

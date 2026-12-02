@@ -1,5 +1,5 @@
 export { applyCommand, createInitialState } from "./shared/core/command";
-export { readWealdOakAction } from "./weald/quests/burning-oak";
+export { readWealdOakAction } from "./weald/quests/p011-no-other-way-burning-oak";
 export { readInfectedOakAction } from "./weald/rooms/battle-infected-oak";
 export { buildWealdMonsterCatalog } from "./weald/monsters/monster-catalog";
 export { buildWealdHigherMonsterCatalog } from "./weald/monsters/higher-monster-catalog";

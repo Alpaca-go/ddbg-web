@@ -1,3 +1,5 @@
+import { bossSlotNodeIds as p011BossSlotNodeIds } from "../../../../data/src/core/tiles/quest-maps/p011-boss-slots";
+import { bossSlotNodeIds as p012BossSlotNodeIds } from "../../../../data/src/core/tiles/quest-maps/p012-boss-slots";
 import type { BasicQuestId, CampaignLevel } from "../../../../data/src/shared/quests/basic-quests";
 import { readBossCombatEntry } from "./combat-entry";
 import {
@@ -15,10 +17,10 @@ import type {
 } from "./types";
 
 /** R-121：quest_map:p011 三 Boss 位节点 id（VQ-08）。 */
-export const R121_BOSS_SLOTS_QUEST_MAP_P011 = ["A", "B", "G"] as const;
+export const R121_BOSS_SLOTS_QUEST_MAP_P011 = p011BossSlotNodeIds;
 
 /** R-121：quest_map:p012 三 Boss 位节点 id（VQ-09）。 */
-export const R121_BOSS_SLOTS_QUEST_MAP_P012 = ["A", "C", "D"] as const;
+export const R121_BOSS_SLOTS_QUEST_MAP_P012 = p012BossSlotNodeIds;
 
 export const R121_BOSS_SLOT_LAYOUTS = {
   "quest_map:p011": R121_BOSS_SLOTS_QUEST_MAP_P011,

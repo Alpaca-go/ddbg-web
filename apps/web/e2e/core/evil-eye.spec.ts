@@ -26,7 +26,7 @@ test("Evil Eye毁眼：两行动、正面怪癖、全体减压与按钮关闭", 
     const { approvedEvilEye: tile } = await server.ssrLoadModule(
       fileURLToPath(
         new URL(
-          "../../../../packages/data/src/core/tiles/evil-eye-room-tile.build.ts",
+          "../../../../packages/data/src/core/tiles/darkest-07-evil-eye-room-tile.build.ts",
           import.meta.url,
         ),
       ),

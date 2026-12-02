@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { approvedEldritchVault as tile } from "../../../../data/src/core/tiles/eldritch-vault-room-tile.build";
+import { approvedEldritchVault as tile } from "../../../../data/src/core/tiles/darkest-03-eldritch-vault-room-tile.build";
 import rooms from "../../../../data/normalized/corebox/room.json";
 import catalog from "../../../../data/normalized/corebox/room_tile_geometry.json";
 import { selectRoomTile } from "../../../../data/src/core/tiles/room-tile-selection";

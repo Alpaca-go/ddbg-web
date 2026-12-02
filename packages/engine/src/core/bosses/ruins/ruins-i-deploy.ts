@@ -1,6 +1,6 @@
 import geometry from "../../../../../data/normalized/corebox/room_tile_geometry.json";
-import { collectorRoomSchema } from "../../../../../data/src/core/tiles/collector-room-tile";
-import { prophetRoomSchema } from "../../../../../data/src/core/tiles/prophet-room-tile";
+import { collectorRoomSchema } from "../../../../../data/src/core/tiles/ruins-12-collector-room-tile";
+import { prophetRoomSchema } from "../../../../../data/src/core/tiles/ruins-11-prophet-room-tile";
 import { roomCatalogSchema } from "../../../../../data/src/core/rooms/room";
 import { createBattleState, rejectBattleCommand } from "../../../shared/battle/battle";
 import type { BattleEntity } from "../../../shared/battle/battle";

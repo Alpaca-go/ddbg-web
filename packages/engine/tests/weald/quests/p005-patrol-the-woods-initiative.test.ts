@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import {
   applyPatrolTheWoodsRoundOneInitiative,
   patrolTheWoodsInitiativeTriggered,
-} from "../../../src/weald/quests/patrol-the-woods-initiative";
+} from "../../../src/weald/quests/p005-patrol-the-woods-initiative";
 import type { GameState } from "../../../src/shared/core/command";
 
 const state = (light: number, questId = "quest:weald:p005"): GameState =>

@@ -9,6 +9,8 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 
 ## 当前进度与下一步
 
+- **2026-12-03 集中验收前整理任务、地图和板块文件编号。** 核心与 Weald 的单任务规则按所在包任务卡页命名，核心两张最暗地图的 Boss 位核准模块按地图页命名，核心独立单房板块及镜像测试按地点和房间号命名。保持 canonical ID、聚合入口和任务／地图配对逻辑。临时重建的核心盒 20 份和 Weald 5 份 JSON 与发布目录逐字节一致；34 条任务和 14 张地图的内容与顺序及两张地图的 Boss 位配置均与改前一致。相对模块引用核对和引擎入口加载通过。下一步继续 D6 集中验收，现有待确认项保留。
+
 - **2026-12-03 Phase D6 村庄、地牢与 Web 合批。** 村庄行动与出征，普通和最暗地牢探索、房间与任务遭遇，以及 Web 页面文案已迁移。旧待选、活动房间、怪物部署、Curio 停点和战斗中断事件按回放重建历史文本，并校验完整记录。已补旧档与篡改回归用例，TypeScript 语法、文案范围、非文案语法结构和补丁空白的静态核对通过。现有规则待确认项保留。下一步集中验收，并复核其他共享战斗入口间接传递到界面的文案。 [本批范围、出处与待验项](../reviews/hamlet-dungeon-web-provenance-2026-12-03.md)
 
 - **2026-12-03 Phase D6 核心 Boss 房间停点与存档说明。** 已迁移 Ruins 和 Darkest 中段 Boss 的活动房说明、最暗中段 Boss 遭遇与历史部署记录，以及 Face the Threat 出征说明。旧档按回放结果重建完整旧记录，补充遗迹部署、最暗绑房与部署、出征计划的严格回放用例。已核对历史文案、TypeScript 语法和补丁空白，Vitest 与质量命令待集中验收。无需新裁定，既有待确认项保留。下一批接村庄，再接地牢和 Web。 [本批出处与验收清单](../reviews/core-boss-stop-provenance-2026-12-03.md)
@@ -824,7 +826,7 @@ Weald 解耦批次同时完成 R/Q provenance，不另开纯文档批；详细�
 - **村庄闸门不变**：`questsForCampaignLevel`／`questsForContentPacks` 仍排除 `expeditionRegion === "weald"`；`expeditionLocationEmbarkBlockReason` 对 Hamlet 正式出征不变。
 - **创建**：`createCoreDungeonQuest` 在 Weald 沙盒任务时 `rebuildLocationQuestDecks` + `WEALD_APPROVED_ROOM_CARDS`（九张普通房间，`usable` 未改）；怪物池写入完整 `location: weald` 状态。
 - **QuestMap**：**R-250**（Kyries 2026-11-13）— 无 Weald 专属 QuestMap；`questMapLayoutMatchesExpedition` 使 Weald 八代币任务从核心 `dungeon_layouts.json` confirmed 八槽池择图（**R-116**）；已删除占位 `extension/weald/dungeon_layouts.json`。
-- **R-242**：`patrol-the-woods-initiative.ts` 于 `startRound` 第 1 轮掷 d10，严格大于光照则怪物先攻置顶。
+- **R-242**：`p005-patrol-the-woods-initiative.ts` 于 `startRound` 第 1 轮掷 d10，严格大于光照则怪物先攻置顶。
 - **回村守恒**：`expedition-room-catalog.ts` 泛化九房目录校验；Weald 怪物／奇物／房间牌池与 `recoverHamletPools` 针对性测试。
 - **未接线**：p001 brought back、p002–p004 SPECIAL、村庄抽 2 选 1、Playwright、房间 `usable: true`。
 - 验证：typecheck、lint、Prettier；Vitest `weald-p005-sandbox-embark.test.ts`、`patrol-the-woods-initiative.test.ts`、`weald-basic-quests.test.ts`；`git diff --check`。
@@ -862,7 +864,7 @@ Weald 解耦批次同时完成 R/Q provenance，不另开纯文档批；详细�
 - 起点 main `0069ca58`（#646 p001、#645 p004 已合）。分支 `cursor/weald-p002-sandbox-crone-c413`。
 - **沙盒 allowlist**：`quest:weald:p002` 与 p001、p004、p005 并列；村庄战役与 Hamlet 正式出征闸门不变。
 - **目标房**：旁置 `room:weald:p009`（The Clearing）；`readExpeditionRoomTile` 使 Weald 板块在 `prepareDungeonMonsters`／目标房链路可走 `selectWealdRoomTile`（`usable` 未改）。
-- **R-247 运行时**：`circle-of-witches-spawn.ts` — 目标房先部署 `monster_medium:weald:p015`（例外目录 `quest_exception_monsters.json`，**不**并入 I 级 14 实体池），再 I 级混池补满；战斗结束组件可再部署；`questExceptionCroneKills` 驱动回村 XP（**R-244** 1 XP／Crone，**R-038** 封顶 3）。
+- **R-247 运行时**：`p002-circle-of-witches-spawn.ts` — 目标房先部署 `monster_medium:weald:p015`（例外目录 `quest_exception_monsters.json`，**不**并入 I 级 14 实体池），再 I 级混池补满；战斗结束组件可再部署；`questExceptionCroneKills` 驱动回村 XP（**R-244** 1 XP／Crone，**R-038** 封顶 3）。
 - **未核准**：Crone dodge／技能／抗性未发明；`startDungeonBattle` 仍按 **R-048** 拒绝未核实技能；本刀止于半场部署／位序／守恒／摘要 XP。
 - **未做**：p003、村庄抽选、Playwright、房间 `usable: true`。
 - 验证：typecheck、lint、Prettier；Vitest `weald-p002-sandbox-embark.test.ts`、`weald-p001-sandbox-embark.test.ts`、`weald-p004-sandbox-embark.test.ts`、`weald-p005-sandbox-embark.test.ts`、`weald-basic-quests.test.ts`；`git diff --check`。

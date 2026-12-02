@@ -3386,7 +3386,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **范围**：不开放出征。
 - **依据**：Kyries 2026-11-13；Weald 任务 FRONT p2、中型怪物 FRONT p15–16；规则书第 15、16 页；Weald W3；**R-240**、**R-243**。
 - **后续确认（2026-11-13，「Weald 任务规则」群）**：见 **R-247**（关闭本条两项关联待确认）。
-- **运行时已接线（2026-11-13）**：沙盒 `quest:weald:p002` 目标房例外部署与回村击杀 XP 见 `circle-of-witches-spawn.ts`、`quest_exception_monsters.json`（**不**改 I 级 14 池；技能未核准）。
+- **运行时已接线（2026-11-13）**：沙盒 `quest:weald:p002` 目标房例外部署与回村击杀 XP 见 `p002-circle-of-witches-spawn.ts`、`quest_exception_monsters.json`（**不**改 I 级 14 池；技能未核准）。
 
 ### R-245
 

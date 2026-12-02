@@ -8,7 +8,7 @@ import {
   approvedHallOfAscension,
   hallOfAscensionSchema,
   assertHallOfAscensionEffectSource,
-} from "../../../src/core/tiles/hall-of-ascension-room-tile.build";
+} from "../../../src/core/tiles/darkest-02-hall-of-ascension-room-tile.build";
 import { buildRoomTileGeometry } from "../../../src/core/tiles/room-tile.build";
 import { selectRoomTile } from "../../../src/core/tiles/room-tile-selection";
 

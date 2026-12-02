@@ -7,7 +7,10 @@ import {
 } from "./inventory-overflow";
 import { upgradeWealdExpeditionTargets } from "../../weald/monsters/weald-target-compat";
 import { withCoreMonsterHeaderRules } from "../../core/monsters/core-monster-header-compat";
-import { igniteWealdOak, chooseWealdOakRefill } from "../../weald/quests/burning-oak";
+import {
+  igniteWealdOak,
+  chooseWealdOakRefill,
+} from "../../weald/quests/p011-no-other-way-burning-oak";
 import {
   beginShriekerDungeonTheft,
   chooseShriekerTheft,
@@ -17,7 +20,7 @@ import {
   deployShriekerHigher,
 } from "../../weald/bosses/shrieker/shrieker-i-deploy";
 import { withAbyssalPuff } from "../../weald/rooms/battle-abyssal-puff";
-import { applyWhisperingWoodsRoundStart } from "../../weald/quests/whispering-woods";
+import { applyWhisperingWoodsRoundStart } from "../../weald/quests/p015-whispering-woods";
 import { applyFinalSwipeSpawn } from "../../weald/quests/higher-task-effects";
 import { deployPounderI, deployPounderHigher } from "../../weald/bosses/pounder/pounder-i-deploy";
 import { deployHagI, deployHagHigher } from "../../weald/bosses/hag/hag-i-deploy";
@@ -68,7 +71,7 @@ import {
   chooseHigherRuinsTheft,
 } from "../../core/bosses/ruins/higher-ruins-hamlet";
 import { applyHigherRuinsBattleSpawn } from "../../core/bosses/ruins/higher-ruins-threat";
-import { applyCreepingDarknessUnholySpawnStress } from "../../core/quests/creeping-darkness-unholy-stress";
+import { applyCreepingDarknessUnholySpawnStress } from "../../core/quests/p014-creeping-darkness-unholy-stress";
 import { useCoreTrinket } from "../trinkets/core-trinket-free";
 import type { UseCoreTrinketCommand } from "../trinkets/core-trinket-free";
 import { runTrinketCommand } from "../trinkets/trinket-reactions";

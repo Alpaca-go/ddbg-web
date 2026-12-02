@@ -8,7 +8,7 @@ import {
   approvedEvilEye as tile,
   evilEyeSchema,
   assertEvilEyeEffectSource,
-} from "../../../src/core/tiles/evil-eye-room-tile.build";
+} from "../../../src/core/tiles/darkest-07-evil-eye-room-tile.build";
 import { buildRoomTileGeometry } from "../../../src/core/tiles/room-tile.build";
 import { selectRoomTile } from "../../../src/core/tiles/room-tile-selection";
 

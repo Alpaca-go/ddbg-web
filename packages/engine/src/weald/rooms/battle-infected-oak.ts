@@ -5,7 +5,7 @@ import {
   DISINFECTION_QUEST_ID,
   INFECTION_OAK_ROOM_CARD_ID,
   isDisinfectionQuest,
-} from "../quests/disinfection-quest";
+} from "../quests/p003-disinfection-quest";
 import { fixedDamageResolution } from "../../shared/battle/battle-fixed-damage";
 import { applyBattleSkillStatuses } from "../../shared/battle/battle-skill-status";
 import {

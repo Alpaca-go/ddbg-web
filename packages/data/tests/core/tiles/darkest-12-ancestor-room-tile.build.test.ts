@@ -4,11 +4,11 @@ import { expect, it } from "vitest";
 import geometry from "../../../normalized/corebox/room_tile_geometry.json";
 import rooms from "../../../normalized/corebox/room.json";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
-import { assertShufflingHorrorRoomSource } from "../../../src/core/tiles/shuffling-horror-room-tile.build";
+import { assertAncestorRoomSource } from "../../../src/core/tiles/darkest-12-ancestor-room-tile.build";
 import {
-  approvedShufflingHorrorRoom as tile,
-  shufflingHorrorRoomSchema,
-} from "../../../src/core/tiles/shuffling-horror-room-tile";
+  approvedAncestorRoom as tile,
+  ancestorRoomSchema,
+} from "../../../src/core/tiles/darkest-12-ancestor-room-tile";
 import { buildRoomTileGeometry } from "../../../src/core/tiles/room-tile.build";
 import { selectRoomTile } from "../../../src/core/tiles/room-tile-selection";
 
@@ -19,81 +19,89 @@ const raw = (name: string) =>
     ),
   );
 
-it("R-163：BACK p13九区、两高地及八姿态确定性生成，不改变输入或开放Boss", () => {
-  const source = raw("dungeon_tile");
-  const before = structuredClone(source);
+it("R-165：十一普通区与八姿态可确定性生成，保持最终战准入关闭", () => {
+  const source = raw("dungeon_tile"),
+    before = structuredClone(source);
   expect(buildRoomTileGeometry(source)).toEqual(geometry);
   expect(source).toEqual(before);
-  expect(tile.source).toEqual({ file: "DD_COREBOX_TILES_BACK.pdf", page: 13, face: "back" });
-  expect(tile.areas.map((a) => a.capacity)).toEqual([2, 3, 2, 3, 3, 3, 3, 3, 3]);
-  expect(tile.areas.filter((a) => a.elevation === "high").map((a) => a.id)).toEqual(["A", "C"]);
+  expect(tile.source).toEqual({ file: "DD_COREBOX_TILES_BACK.pdf", page: 14, face: "back" });
+  expect(tile.areas.map((a) => a.capacity)).toEqual([3, 4, 2, 3, 3, 3, 3, 3, 2, 4, 3]);
+  expect(tile.areas.every((a) => a.elevation === "normal")).toBe(true);
   expect(tile.deployment.heroes).toEqual({
-    aggressive: "G",
+    aggressive: "K",
     defensive: "I",
-    ranged: "I",
-    support: "B",
-  });
-  expect(tile.deployment.monsters).toEqual({
-    aggressive: "H",
-    defensive: "H",
-    ranged: "D",
+    ranged: "K",
     support: "C",
   });
+  expect(tile.deployment.monsters).toEqual({
+    aggressive: "E",
+    defensive: "B",
+    ranged: "A",
+    support: "J",
+  });
   expect(tile.edges.filter((e) => !e.cornerOnly).map((e) => e.from + "-" + e.to)).toEqual(
-    "A-D B-E C-F D-E D-G E-F F-I G-H H-I".split(" "),
+    "A-B A-D B-C B-E B-F C-F D-E D-G E-F E-G E-H F-H G-I G-J H-J H-K I-J J-K".split(" "),
   );
   expect(tile.edges.filter((e) => e.cornerOnly).map((e) => e.from + "-" + e.to)).toEqual([
     "B-D",
-    "B-F",
-    "D-H",
-    "F-H",
+    "E-J",
   ]);
   expect(tile.edges.some((e) => e.blocked)).toBe(false);
-  expect(tile.specialRegions).toEqual([]);
   expect(tile.deployment.lootAreas).toEqual([]);
+  expect(tile.specialRegions).toEqual([]);
   expect(
     selectRoomTile(
-      rooms.cards.find((c) => c.id === "room:p023"),
+      rooms.cards.find((c) => c.id === "room:p025"),
       geometry,
     ),
   ).toMatchObject({ status: "refused" });
 });
 
-it("拒绝高地、容量、部署、黑带通路或准入漂移", () => {
+it("拒绝共享边改角点、E-J误通行、部署、容量及准入漂移", () => {
   for (const patch of [
     { usable: true },
     { source: { ...tile.source, face: "front" } },
-    { areas: tile.areas.map((a) => (a.id === "A" ? { ...a, elevation: "normal" } : a)) },
-    { areas: tile.areas.map((a) => (a.id === "E" ? { ...a, capacity: 4 } : a)) },
-    { edges: [...tile.edges, { from: "E", to: "H", cornerOnly: false, blocked: false }] },
-    { edges: tile.edges.map((e) => ({ ...e, cornerOnly: false })) },
-    { deployment: { ...tile.deployment, heroes: { ...tile.deployment.heroes, support: "C" } } },
+    { areas: tile.areas.map((a) => (a.id === "J" ? { ...a, capacity: 3 } : a)) },
+    { areas: tile.areas.map((a) => ({ ...a, elevation: "high" })) },
+    ...[
+      ["D", "E"],
+      ["H", "J"],
+    ].map(([from, to]) => ({
+      edges: tile.edges.map((e) =>
+        e.from === from && e.to === to ? { ...e, cornerOnly: true } : e,
+      ),
+    })),
+    {
+      edges: tile.edges.map((e) =>
+        e.from === "E" && e.to === "J" ? { ...e, cornerOnly: false } : e,
+      ),
+    },
+    { deployment: { ...tile.deployment, heroes: { ...tile.deployment.heroes, support: "B" } } },
     { deployment: { ...tile.deployment, monsters: { ...tile.deployment.monsters, ranged: "G" } } },
     { deployment: { ...tile.deployment, lootAreas: ["A"] } },
     { specialRegions: [{ areaId: "E", effect: "invented" }] },
   ])
-    expect(shufflingHorrorRoomSchema.safeParse({ ...tile, ...patch }).success).toBe(false);
+    expect(ancestorRoomSchema.safeParse({ ...tile, ...patch }).success).toBe(false);
 });
 
-it("Room p23来源、无额外卡文记录漂移拒绝", () => {
-  expect(() => assertShufflingHorrorRoomSource(raw("room"))).not.toThrow();
+it("Room p25来源与无额外卡文记录漂移拒绝", () => {
+  expect(() => assertAncestorRoomSource(raw("room"))).not.toThrow();
   for (const kind of ["page", "file", "identity", "text"]) {
-    const source = raw("room");
-    const card = source.cards.find((c) => c.id === "room:p023")!;
-    if (kind === "page") card.faces.front.page = 22;
+    const source = raw("room"),
+      card = source.cards.find((c) => c.id === "room:p025")!;
+    if (kind === "page") card.faces.front.page = 24;
     if (kind === "file") card.faces.front.file = "wrong.pdf";
-    if (kind === "identity") card.id = "room:p022";
+    if (kind === "identity") card.id = "room:p024";
     if (kind === "text") card.faces.front.lines.at(-1)!.text += " changed";
-    expect(() => assertShufflingHorrorRoomSource(source)).toThrow();
+    expect(() => assertAncestorRoomSource(source)).toThrow();
   }
 });
 
-it("Tile BACK p13来源、编号、高地或部署图标缺失拒绝", () => {
+it("Tile BACK p14来源、编号与八姿态图标缺失拒绝", () => {
   for (const kind of [
     "page",
     "file",
     "number",
-    "high",
     printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
     printIcon("stance_support_monster_slot", 216),
     printIcon("stance_ranged_monster_slot", 808),
@@ -103,20 +111,11 @@ it("Tile BACK p13来源、编号、高地或部署图标缺失拒绝", () => {
     printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:53"),
     printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:26"),
   ]) {
-    const source = raw("dungeon_tile");
-    const face = source.cards.find((c) => c.id === "dungeon_tile:p013")!.faces.back!;
-    if (kind === "page") face.page = 12;
+    const source = raw("dungeon_tile"),
+      face = source.cards.find((c) => c.id === "dungeon_tile:p014")!.faces.back!;
+    if (kind === "page") face.page = 13;
     else if (kind === "file") face.file = "wrong.pdf";
-    else if (kind === "number") face.spans = face.spans.filter((s) => s.t !== "10");
-    else if (kind === "high")
-      face.icons.splice(
-        face.icons.findIndex(
-          (i) =>
-            i.iconId ===
-            printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:30"),
-        ),
-        1,
-      );
+    else if (kind === "number") face.spans = face.spans.filter((s) => s.t !== "12");
     else face.icons = face.icons.filter((i) => i.iconId !== kind);
     expect(() => buildRoomTileGeometry(source)).toThrow();
   }

@@ -8,7 +8,7 @@ import {
   approvedTeleporters as tile,
   teleportersSchema,
   assertTeleportersEffectSource,
-} from "../../../src/core/tiles/teleporters-room-tile.build";
+} from "../../../src/core/tiles/darkest-06-teleporters-room-tile.build";
 import { buildRoomTileGeometry } from "../../../src/core/tiles/room-tile.build";
 import { selectRoomTile } from "../../../src/core/tiles/room-tile-selection";
 

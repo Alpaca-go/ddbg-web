@@ -88,17 +88,17 @@ import { wealdPackSelected } from "../../weald/mechanics";
 import {
   fungalResearchProgressFromBattle,
   isFungalResearchQuest,
-} from "../../weald/quests/fungal-research-quest";
+} from "../../weald/quests/p001-fungal-research-quest";
 import {
   recordWealdCroneKillOnBattleFinish,
   wealdCroneExceptionObjectiveActive,
   WEALD_CRONE_EXCEPTION_CARD_ID,
   WEALD_CRONE_EXCEPTION_INSTANCE_ID,
-} from "../../weald/quests/circle-of-witches-spawn";
+} from "../../weald/quests/p002-circle-of-witches-spawn";
 import {
   recordDisinfectionOakOnBattleFinish,
   isDisinfectionQuest,
-} from "../../weald/quests/disinfection-quest";
+} from "../../weald/quests/p003-disinfection-quest";
 import { readDungeonQuestProgress } from "./dungeon-quest";
 import { readCampaignLevel } from "../hamlet/hamlet-campaign";
 import { hasApprovedHigherMonsterFields } from "../../../../data/src/core/monsters/verified-monster-entry";

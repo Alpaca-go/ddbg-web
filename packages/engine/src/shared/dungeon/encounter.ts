@@ -3,7 +3,10 @@ import {
   clearShufflingHorrorCompanions,
   continueShufflingHorrorSkill,
 } from "../../core/bosses/shuffling-horror/darkest-shuffling-horror-combat-runtime";
-import { endRoundWealdOak, waitingForWealdOak } from "../../weald/quests/burning-oak";
+import {
+  endRoundWealdOak,
+  waitingForWealdOak,
+} from "../../weald/quests/p011-no-other-way-burning-oak";
 import {
   expandShriekerIInitiative,
   shriekerINestHasNoInitiative,
@@ -123,7 +126,7 @@ import {
   applyPatrolTheWoodsRoundOneInitiative,
   patrolTheWoodsInitiativeTriggered,
   rollPatrolTheWoodsBattleStartD10,
-} from "../../weald/quests/patrol-the-woods-initiative";
+} from "../../weald/quests/p005-patrol-the-woods-initiative";
 import {
   bumpFanaticIActionRoundCount,
   clearFanaticIPyre,

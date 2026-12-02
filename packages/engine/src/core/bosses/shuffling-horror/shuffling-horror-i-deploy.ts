@@ -1,5 +1,5 @@
 import geometry from "../../../../../data/normalized/corebox/room_tile_geometry.json";
-import { shufflingHorrorRoomSchema } from "../../../../../data/src/core/tiles/shuffling-horror-room-tile";
+import { shufflingHorrorRoomSchema } from "../../../../../data/src/core/tiles/darkest-10-shuffling-horror-room-tile";
 import { roomCatalogSchema } from "../../../../../data/src/core/rooms/room";
 import { createBattleState, rejectBattleCommand } from "../../../shared/battle/battle";
 import type { BattleEntity } from "../../../shared/battle/battle";

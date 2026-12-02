@@ -1,5 +1,5 @@
 import geometry from "../../../../../data/normalized/corebox/room_tile_geometry.json";
-import { necromancerRoomSchema } from "../../../../../data/src/core/tiles/necromancer-room-tile";
+import { necromancerRoomSchema } from "../../../../../data/src/core/tiles/ruins-10-necromancer-room-tile";
 import { roomCatalogSchema } from "../../../../../data/src/core/rooms/room";
 import { createBattleState, rejectBattleCommand } from "../../../shared/battle/battle";
 import type { BattleEntity } from "../../../shared/battle/battle";

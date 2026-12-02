@@ -4,11 +4,11 @@ import { expect, it } from "vitest";
 import geometry from "../../../normalized/corebox/room_tile_geometry.json";
 import rooms from "../../../normalized/corebox/room.json";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
-import { assertCollectorRoomSource } from "../../../src/core/tiles/collector-room-tile.build";
+import { assertFanaticRoomSource } from "../../../src/core/tiles/ruins-13-fanatic-room-tile.build";
 import {
-  approvedCollectorRoom as tile,
-  collectorRoomSchema,
-} from "../../../src/core/tiles/collector-room-tile";
+  approvedFanaticRoom as tile,
+  fanaticRoomSchema,
+} from "../../../src/core/tiles/ruins-13-fanatic-room-tile";
 import { buildRoomTileGeometry } from "../../../src/core/tiles/room-tile.build";
 import { selectRoomTile } from "../../../src/core/tiles/room-tile-selection";
 
@@ -19,64 +19,55 @@ const raw = (name: string) =>
     ),
   );
 
-it("R-168：八区与三独立宝箱可确定性生成，保持Boss准入关闭", () => {
+it("R-169：九区、高地与折角可确定性生成，保持Boss准入关闭", () => {
   const source = raw("dungeon_tile"),
     before = structuredClone(source);
   expect(buildRoomTileGeometry(source)).toEqual(geometry);
   expect(source).toEqual(before);
-  expect(tile.source).toEqual({ file: "DD_COREBOX_TILES_BACK.pdf", page: 7, face: "back" });
-  expect(tile.areas.map((a) => a.capacity)).toEqual([2, 3, 3, 2, 2, 2, 2, 3]);
-  expect(tile.areas.every((a) => a.elevation === "normal")).toBe(true);
+  expect(tile.source).toEqual({ file: "DD_COREBOX_TILES_FRONT.pdf", page: 7, face: "front" });
+  expect(tile.areas.map((a) => a.capacity)).toEqual([3, 3, 3, 4, 3, 4, 3, 3, 3]);
+  expect(tile.areas.filter((a) => a.id !== "B").every((a) => a.elevation === "normal")).toBe(true);
   expect(tile.deployment.heroes).toEqual({
     aggressive: "H",
-    defensive: "B",
-    ranged: "B",
-    support: "H",
+    defensive: "A",
+    ranged: "H",
+    support: "C",
   });
   expect(tile.deployment.monsters).toEqual({
-    aggressive: "C",
-    defensive: "G",
+    aggressive: "B",
+    defensive: "B",
     ranged: "E",
-    support: "A",
+    support: "E",
   });
+  expect(tile.areas[1]?.elevation).toBe("high");
   expect(tile.edges.filter((e) => !e.cornerOnly).map((e) => e.from + "-" + e.to)).toEqual(
-    "A-C B-D C-D C-E C-G E-F G-H".split(" "),
+    "A-B A-D B-C B-E C-F D-E D-G E-F E-H F-I G-H H-I".split(" "),
   );
   expect(tile.edges.filter((e) => e.cornerOnly).map((e) => e.from + "-" + e.to)).toEqual(
-    "B-C C-F C-H".split(" "),
+    "B-D B-F D-H E-G E-I F-H".split(" "),
   );
   expect(tile.edges.some((e) => e.blocked)).toBe(false);
-  expect(tile.deployment.lootAreas).toEqual(["F", "F", "F"]);
-  expect(tile.printedLoot).toMatchObject({
-    areaId: "F",
-    count: 3,
-    printedOverlay: "!",
-    runtimeReady: true,
-  });
+  expect(tile.deployment.lootAreas).toEqual([]);
   expect(tile.specialRegions).toEqual([]);
   expect(
     selectRoomTile(
-      rooms.cards.find((c) => c.id === "room:ruins:12"),
+      rooms.cards.find((c) => c.id === "room:p013"),
       geometry,
     ),
-  ).toMatchObject({
-    status: "refused",
-    reason: "Boss房间留对应阶段，不开放普通战斗入口",
-  });
+  ).toMatchObject({ status: "refused" });
 });
 
-it("拒绝共享边改角点、C-H误通行、怪物姿态、容量及准入漂移", () => {
+it("拒绝共享边改角点、B-D误通行、怪物姿态、容量及准入漂移", () => {
   for (const patch of [
     { usable: true },
-    { printedLoot: { ...tile.printedLoot, count: 1 } },
-    { printedLoot: { ...tile.printedLoot, printedOverlay: "" } },
-    { deployment: { ...tile.deployment, lootAreas: ["F"] } },
-    { source: { ...tile.source, face: "front" } },
-    { areas: tile.areas.map((a) => (a.id === "F" ? { ...a, capacity: 3 } : a)) },
+    { edges: [...tile.edges, { from: "A", to: "E", cornerOnly: true, blocked: false }] },
+    { edges: [...tile.edges, { from: "C", to: "E", cornerOnly: false, blocked: false }] },
+    { source: { ...tile.source, face: "back" } },
+    { areas: tile.areas.map((a) => (a.id === "E" ? { ...a, capacity: 2 } : a)) },
     { areas: tile.areas.map((a) => ({ ...a, elevation: "high" })) },
     ...[
-      ["C", "G"],
-      ["E", "F"],
+      ["D", "E"],
+      ["F", "I"],
     ].map(([from, to]) => ({
       edges: tile.edges.map((e) =>
         e.from === from && e.to === to ? { ...e, cornerOnly: true } : e,
@@ -84,37 +75,36 @@ it("拒绝共享边改角点、C-H误通行、怪物姿态、容量及准入漂�
     })),
     {
       edges: tile.edges.map((e) =>
-        e.from === "C" && e.to === "H" ? { ...e, cornerOnly: false } : e,
+        e.from === "B" && e.to === "D" ? { ...e, cornerOnly: false } : e,
       ),
     },
     { deployment: { ...tile.deployment, heroes: { ...tile.deployment.heroes, support: "B" } } },
-    { deployment: { ...tile.deployment, monsters: { ...tile.deployment.monsters, ranged: "A" } } },
+    { deployment: { ...tile.deployment, monsters: { ...tile.deployment.monsters, ranged: "G" } } },
     { deployment: { ...tile.deployment, lootAreas: ["A"] } },
     { specialRegions: [{ areaId: "E", effect: "invented" }] },
   ])
-    expect(collectorRoomSchema.safeParse({ ...tile, ...patch }).success).toBe(false);
+    expect(fanaticRoomSchema.safeParse({ ...tile, ...patch }).success).toBe(false);
 });
 
-it("Room p12来源与无额外卡文记录漂移拒绝", () => {
-  expect(() => assertCollectorRoomSource(raw("room"))).not.toThrow();
+it("Room p13来源与无额外卡文记录漂移拒绝", () => {
+  expect(() => assertFanaticRoomSource(raw("room"))).not.toThrow();
   for (const kind of ["page", "file", "identity", "text"]) {
     const source = raw("room"),
-      card = source.cards.find((c) => c.id === "room:p012")!;
+      card = source.cards.find((c) => c.id === "room:p013")!;
     if (kind === "page") card.faces.front.page = 24;
     if (kind === "file") card.faces.front.file = "wrong.pdf";
     if (kind === "identity") card.id = "room:p024";
     if (kind === "text") card.faces.front.lines.at(-1)!.text += " changed";
-    expect(() => assertCollectorRoomSource(source)).toThrow();
+    expect(() => assertFanaticRoomSource(source)).toThrow();
   }
 });
 
-it("Tile BACK p7来源、编号、三宝箱与八姿态图标缺失拒绝", () => {
+it("Tile FRONT p7来源、高地与八姿态图标缺失拒绝", () => {
   for (const kind of [
     "page",
     "file",
     "number",
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:20"),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:19"),
+    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p007:front:0"),
     printIcon("stance_support_monster_slot", 216),
     printIcon("stance_ranged_monster_slot", 808),
     printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:38"),
@@ -125,24 +115,26 @@ it("Tile BACK p7来源、编号、三宝箱与八姿态图标缺失拒绝", () =
     printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:26"),
   ]) {
     const source = raw("dungeon_tile"),
-      face = source.cards.find((c) => c.id === "dungeon_tile:p007")!.faces.back!;
+      face = source.cards.find((c) => c.id === "dungeon_tile:p007")!.faces.front;
     if (kind === "page") face.page = 5;
     else if (kind === "file") face.file = "wrong.pdf";
-    else if (kind === "number") face.spans = face.spans.filter((s) => s.t !== "12");
+    else if (kind === "number") face.spans = face.spans.filter((s) => s.t !== "13");
     else face.icons = face.icons.filter((i) => i.iconId !== kind);
     expect(() => buildRoomTileGeometry(source)).toThrow();
   }
 });
 
-it("拒绝单个宝箱或叹号丢失，不能合并三个标记", () => {
-  for (const iconId of [
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:20"),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:19"),
-  ]) {
-    const source = raw("dungeon_tile");
-    const face = source.cards.find((c) => c.id === "dungeon_tile:p007")!.faces.back!;
-    const index = face.icons.findIndex((i) => i.iconId === iconId);
-    face.icons.splice(index, 1);
-    expect(() => buildRoomTileGeometry(source)).toThrow();
+it("25张具名Room均有唯一获批几何，八张Boss仍拒绝普通战斗入口", () => {
+  expect(geometry.tiles).toHaveLength(25);
+  expect(new Set(geometry.tiles.map((t) => t.roomId))).toEqual(
+    new Set(rooms.cards.map((c) => c.id)),
+  );
+  expect(geometry.tiles.every((t) => t.geometryVerified)).toBe(true);
+  expect(geometry.tiles.filter((t) => t.usable)).toHaveLength(17);
+  const bosses = rooms.cards.filter((c) => c.boss);
+  expect(bosses).toHaveLength(8);
+  for (const card of bosses) {
+    expect(geometry.tiles.find((t) => t.roomId === card.id)?.usable).toBe(false);
+    expect(selectRoomTile(card, geometry)).toMatchObject({ status: "refused" });
   }
 });

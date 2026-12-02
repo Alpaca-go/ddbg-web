@@ -10,7 +10,7 @@ import {
   approvedPoolOfRebirth,
   poolOfRebirthSchema,
   assertPoolOfRebirthEffectSource,
-} from "../../../src/core/tiles/pool-of-rebirth-room-tile.build";
+} from "../../../src/core/tiles/darkest-01-pool-of-rebirth-room-tile.build";
 import { selectRoomTile } from "../../../src/core/tiles/room-tile-selection";
 
 const raw = rawFileSchema.parse(

@@ -4,11 +4,11 @@ import { expect, it } from "vitest";
 import geometry from "../../../normalized/corebox/room_tile_geometry.json";
 import rooms from "../../../normalized/corebox/room.json";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
-import { assertMammothCystRoomSource } from "../../../src/core/tiles/mammoth-cyst-room-tile.build";
+import { assertMammothCystRoomSource } from "../../../src/core/tiles/darkest-11-mammoth-cyst-room-tile.build";
 import {
   approvedMammothCystRoom as tile,
   mammothCystRoomSchema,
-} from "../../../src/core/tiles/mammoth-cyst-room-tile";
+} from "../../../src/core/tiles/darkest-11-mammoth-cyst-room-tile";
 import { buildRoomTileGeometry } from "../../../src/core/tiles/room-tile.build";
 import { selectRoomTile } from "../../../src/core/tiles/room-tile-selection";
 

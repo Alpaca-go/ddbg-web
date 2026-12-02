@@ -5,10 +5,10 @@ import geometry from "../../../normalized/corebox/room_tile_geometry.json";
 import rooms from "../../../normalized/corebox/room.json";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import {
-  approvedTempleOfTheChosen as tile,
-  templeOfTheChosenSchema,
-  assertTempleOfTheChosenEffectSource,
-} from "../../../src/core/tiles/temple-of-the-chosen-room-tile.build";
+  approvedEldritchPowerChamber as tile,
+  eldritchPowerChamberSchema,
+  assertEldritchPowerChamberEffectSource,
+} from "../../../src/core/tiles/darkest-05-eldritch-power-chamber-room-tile.build";
 import { buildRoomTileGeometry } from "../../../src/core/tiles/room-tile.build";
 import { selectRoomTile } from "../../../src/core/tiles/room-tile-selection";
 
@@ -19,66 +19,62 @@ const raw = (name: string) =>
     ),
   );
 
-it("R-161：BACK p12完整几何、A高地、八姿态部署和两个独立宝箱可确定性生成", () => {
+it("R-158：FRONT p11完整几何与八姿态部署可确定性生成", () => {
   const source = raw("dungeon_tile");
   const before = structuredClone(source);
   expect(buildRoomTileGeometry(source)).toEqual(geometry);
   expect(source).toEqual(before);
-  expect(tile.source).toEqual({ file: "DD_COREBOX_TILES_BACK.pdf", page: 12, face: "back" });
-  expect(tile.areas.map((a) => a.capacity)).toEqual([4, 4, 3, 4, 3, 4, 4, 3]);
-  expect(
-    tile.areas.filter((a) => a.elevation !== "normal").map((a) => [a.id, a.elevation]),
-  ).toEqual([["A", "high"]]);
+  expect(tile.source).toEqual({ file: "DD_COREBOX_TILES_FRONT.pdf", page: 11, face: "front" });
+  expect(tile.areas.map((a) => a.capacity)).toEqual([2, 3, 4, 3, 3, 4, 4, 3]);
+  expect(tile.areas.every((a) => a.elevation === "normal")).toBe(true);
   expect(tile.edges.filter((e) => !e.cornerOnly).map((e) => e.from + "-" + e.to)).toEqual([
     "A-B",
-    "A-C",
     "A-D",
     "B-C",
-    "B-F",
-    "C-D",
+    "B-E",
     "C-E",
-    "D-H",
-    "E-G",
-    "F-G",
+    "C-F",
+    "D-E",
+    "D-G",
+    "E-F",
+    "F-H",
     "G-H",
   ]);
   expect(tile.edges.filter((e) => e.cornerOnly).map((e) => e.from + "-" + e.to)).toEqual([
-    "B-E",
-    "D-E",
-    "E-F",
-    "E-H",
+    "A-E",
+    "B-D",
   ]);
   expect(tile.edges.some((e) => e.blocked)).toBe(false);
   expect(tile.deployment.heroes).toEqual({
-    aggressive: "F",
-    defensive: "F",
-    ranged: "F",
-    support: "F",
+    aggressive: "G",
+    defensive: "G",
+    ranged: "C",
+    support: "C",
   });
   expect(tile.deployment.monsters).toEqual({
     aggressive: "E",
-    defensive: "G",
-    ranged: "C",
-    support: "A",
+    defensive: "E",
+    ranged: "A",
+    support: "F",
   });
-  expect(tile.deployment.lootAreas).toEqual(["E", "E"]);
-  expect(tile.specialRegions.map((r) => r.areaId)).toEqual(["A"]);
-  expect(tile.specialRegions[0]!.printedText).toContain(printLine("Monsters {print:heal@225} 5"));
+  expect(tile.deployment.lootAreas).toEqual(["A", "A"]);
+  expect(tile.specialRegions.map((r) => r.areaId)).toEqual(["C"]);
   expect(tile.specialRegions[0]!.printedText).toContain(
-    printLine("additional {print:stress@145} +1 / Negative Quirk."),
+    printLine("Heroes take {print:damage@1} 5 each."),
   );
 });
 
-it("运行时开放橙星效果交互；容量、部署、边和来源漂移拒绝", () => {
+it("R-158：完整运行时开放参战；容量、部署、边和来源漂移拒绝", () => {
+  expect(tile.usable).toBe(true);
   expect(tile.specialRegions[0]).toMatchObject({
-    areaId: "A",
-    effect: "riteOfTheChosen",
+    areaId: "C",
+    effect: "eldritchPower",
     status: "confirmed",
     runtimeReady: true,
   });
   expect(
     selectRoomTile(
-      rooms.cards.find((c) => c.id === "room:darkest:08"),
+      rooms.cards.find((c) => c.id === "room:darkest:05"),
       geometry,
     ),
   ).toMatchObject({ status: "matched" });
@@ -87,64 +83,44 @@ it("运行时开放橙星效果交互；容量、部署、边和来源漂移拒�
     { specialRegions: [{ ...tile.specialRegions[0], runtimeReady: false }] },
     { areas: tile.areas.map((a) => (a.id === "E" ? { ...a, capacity: 4 } : a)) },
     { edges: tile.edges.slice(1) },
-    { areas: tile.areas.map((a) => (a.id === "A" ? { ...a, elevation: "normal" } : a)) },
-    {
-      edges: tile.edges.map((e) =>
-        e.from === "B" && e.to === "E" ? { ...e, cornerOnly: false } : e,
-      ),
-    },
     {
       deployment: {
         ...tile.deployment,
         monsters: { ...tile.deployment.monsters, aggressive: "F", support: "D" },
       },
     },
-    { deployment: { ...tile.deployment, lootAreas: ["E"] } },
+    { deployment: { ...tile.deployment, lootAreas: ["A"] } },
     { specialRegions: tile.specialRegions.slice(1) },
-    { source: { ...tile.source, face: "front" } },
+    { source: { ...tile.source, face: "back" } },
     { deployment: { ...tile.deployment, heroes: { ...tile.deployment.heroes, support: "E" } } },
   ])
-    expect(templeOfTheChosenSchema.safeParse({ ...tile, ...patch }).success).toBe(false);
+    expect(eldritchPowerChamberSchema.safeParse({ ...tile, ...patch }).success).toBe(false);
 });
 
-it("Room p21来源、星标、卡文漂移拒绝", () => {
+it("Room p18来源、星标、卡文漂移拒绝", () => {
   const source = raw("room");
-  expect(() => assertTempleOfTheChosenEffectSource(source)).not.toThrow();
-  for (const kind of [
-    "page",
-    "file",
-    "text",
-    "star",
-    "heal",
-    "stress",
-    "extraStress",
-    "identity",
-  ] as const) {
+  expect(() => assertEldritchPowerChamberEffectSource(source)).not.toThrow();
+  for (const kind of ["page", "file", "text", "star", "identity"] as const) {
     const changed = structuredClone(source);
-    const card = changed.cards.find((c) => c.id === "room:p021")!;
+    const card = changed.cards.find((c) => c.id === "room:p018")!;
     const face = card.faces.front;
     if (kind === "page") face.page = 16;
     if (kind === "file") face.file = "wrong.pdf";
     if (kind === "text") face.lines.at(-1)!.text += " changed";
     if (kind === "star")
-      face.icons = face.icons.filter((i) => i.iconId !== printIcon("area_marker", 223));
-    if (kind === "heal") face.icons = face.icons.filter((i) => i.iconId !== printIcon("heal", 225));
-    if (kind === "stress")
-      face.icons = face.icons.filter((i) => i.iconId !== printIcon("stress", 305));
-    if (kind === "extraStress")
-      face.icons = face.icons.filter((i) => i.iconId !== printIcon("stress", 145));
+      face.icons = face.icons.filter((i) => i.iconId !== printIcon("area_marker", 337));
     if (kind === "identity") card.id = "room:p016";
-    expect(() => assertTempleOfTheChosenEffectSource(changed)).toThrow();
+    expect(() => assertEldritchPowerChamberEffectSource(changed)).toThrow();
   }
 });
 
-it("Tile p12来源、编号、部署或星标缺失时拒绝生成", () => {
+it("Tile p11来源、编号、部署或星标缺失时拒绝生成", () => {
   for (const kind of ["page", "file", "number", "star", "deployment"] as const) {
     const changed = raw("dungeon_tile");
-    const face = changed.cards.find((c) => c.id === "dungeon_tile:p012")!.faces.back!;
+    const face = changed.cards.find((c) => c.id === "dungeon_tile:p011")!.faces.front;
     if (kind === "page") face.page = 9;
     if (kind === "file") face.file = "wrong.pdf";
-    if (kind === "number") face.spans = face.spans.filter((s) => s.t !== "8");
+    if (kind === "number") face.spans = face.spans.filter((s) => s.t !== "5");
     if (kind === "star")
       face.icons = face.icons.filter(
         (i) => i.iconId !== printSourceIcon("corebox/raw/room.json:room:p002:front:22"),

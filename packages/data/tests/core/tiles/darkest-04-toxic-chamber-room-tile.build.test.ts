@@ -8,7 +8,7 @@ import {
   approvedToxicChamber as tile,
   toxicChamberSchema,
   assertToxicChamberEffectSource,
-} from "../../../src/core/tiles/toxic-chamber-room-tile.build";
+} from "../../../src/core/tiles/darkest-04-toxic-chamber-room-tile.build";
 import { buildRoomTileGeometry } from "../../../src/core/tiles/room-tile.build";
 import { selectRoomTile } from "../../../src/core/tiles/room-tile-selection";
 

@@ -1,5 +1,5 @@
-import { TEMPLARS_SPIKE_AREAS } from "./templars-spikes";
-import { templarsRoomEffectLines } from "./templars-room-tile.build";
+import { TEMPLARS_SPIKE_AREAS } from "./darkest-09-templars-spikes";
+import { templarsRoomEffectLines } from "./darkest-09-templars-room-tile.build";
 import { printIcon, printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import { iconIdSchema } from "../../shared/extract/common";

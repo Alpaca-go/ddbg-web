@@ -4,11 +4,11 @@ import { expect, it } from "vitest";
 import geometry from "../../../normalized/corebox/room_tile_geometry.json";
 import rooms from "../../../normalized/corebox/room.json";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
-import { assertTemplarsRoomEffectSource } from "../../../src/core/tiles/templars-room-tile.build";
+import { assertTemplarsRoomEffectSource } from "../../../src/core/tiles/darkest-09-templars-room-tile.build";
 import {
   approvedTemplarsRoom as tile,
   templarsRoomSchema,
-} from "../../../src/core/tiles/templars-room-tile";
+} from "../../../src/core/tiles/darkest-09-templars-room-tile";
 import { buildRoomTileGeometry } from "../../../src/core/tiles/room-tile.build";
 import { selectRoomTile } from "../../../src/core/tiles/room-tile-selection";
 

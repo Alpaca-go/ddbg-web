@@ -71,7 +71,7 @@
 
 ## quests
 
-- **文件**使用 `quests/quest-cards.ts`／`quest-cards.build.ts`。高等级目录单独发布时沿用 `higher-quests.ts`／`higher-quests.build.ts`。对应 JSON 为 `quest_cards.json`、`higher_quests.json`。出征定义放在所属包的 `quests/quest-definitions.ts`，跨包任务目录和任务板匹配在 `shared/quests/`。
+- **文件**使用 `quests/quest-cards.ts`／`quest-cards.build.ts`。高等级目录单独发布时沿用 `higher-quests.ts`／`higher-quests.build.ts`。对应 JSON 为 `quest_cards.json`、`higher_quests.json`。出征定义放在所属包的 `quests/quest-definitions.ts`，跨包任务目录和任务板匹配在 `shared/quests/`。单任务的独立规则或核准模块使用 `pNNN-<任务名>.ts`，详细用途可加后缀。编号采用该包的任务卡页码。共享规则和聚合表沿用功能名。
 - **卡牌**使用 `quest:<pack>:pNNN`。普通印刷目录保留名称、印刷等级、休息点、印刷正文／特殊规则行和双面来源。派生的出征定义通过同一 ID 引用该卡，并校验等级与休息点。通用 Boss 任务分别记录印刷等级和战役等级。
 - **扩展任务**按印刷及裁定填写 `distribution`、`xp`、`approvedOverrides`、`rulesVerified` 与准入状态。核准的例外覆盖按任务页或 canonical ID 列成数据。保留房和替换房引用房间目录的 canonical ID。
 
@@ -87,7 +87,7 @@
 
 ## tiles
 
-- **文件**使用 `tiles/room-tile.ts`／`room-tile.build.ts`，普通房板块几何发布为 `room_tile_geometry.json`。单房板块核准和构建文件使用 `<room>-room-tile.ts`／`<room>-room-tile.build.ts`，与房卡构建分开。走廊和地牢布局用各自的 schema 文件，由单个 Boss 目录持有的专属板块随对应 Boss 保存。
+- **文件**使用 `tiles/room-tile.ts`／`room-tile.build.ts`，普通房板块几何发布为 `room_tile_geometry.json`。独立的单房板块核准和构建文件使用 `<location>-NN-<room>-room-tile.ts`／`.build.ts`，编号取房间号，与房卡构建分开。由单个 Boss 目录持有的专属板块随对应 Boss 保存。单张 QuestMap 的独立核准模块放 `tiles/quest-maps/pNNN-<用途>.ts`，编号取地图自己的印刷页。地图候选仍按地点和槽数匹配。走廊、地牢布局 schema 及发布目录仍集中维护。
 - **身份**使用 `room_tile:<location>:NN`，与房间卡共享 `number`，`roomId` 指向同地点同号的房间。实际印刷面使用 `source: { file, page, face }`，需要追溯提取时保留 `rawId`。
 - **结构**用 `tiles` 容纳板块。每块板保留 `areas`、`edges`、印刷几何核准状态、部署和标记资料。区域 ID 唯一，边和标记只引用已登记区域，同一印刷面只能对应一条记录。保留 `unresolvedMarkers`，按各包 schema 校验 `usable` 与部署／几何核准条件。
 

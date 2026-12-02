@@ -8,7 +8,7 @@ import {
   approvedEldritchVault as tile,
   eldritchVaultSchema,
   assertEldritchVaultEffectSource,
-} from "../../../src/core/tiles/eldritch-vault-room-tile.build";
+} from "../../../src/core/tiles/darkest-03-eldritch-vault-room-tile.build";
 import { buildRoomTileGeometry } from "../../../src/core/tiles/room-tile.build";
 import { selectRoomTile } from "../../../src/core/tiles/room-tile-selection";
 
