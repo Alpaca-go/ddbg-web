@@ -33,7 +33,6 @@ import {
   type RoomDistribution,
 } from "../tiles/dungeon-layout";
 import { cardContentPack, packEnabled, type ContentPackId } from "../../shared/content-packs";
-import { COVE_QUEST_HIGHER_IDS } from "../../cove/quests/quest-cards-higher";
 import type { QuestExpeditionRegion } from "./quest-map-pairing";
 
 export type QuestXpKind =
@@ -685,16 +684,6 @@ export type SandboxCoveEmbarkQuestId = (typeof SANDBOX_COVE_EMBARK_QUEST_IDS)[nu
 
 export function isSandboxCoveEmbarkQuest(questId: string): questId is SandboxCoveEmbarkQuestId {
   return (SANDBOX_COVE_EMBARK_QUEST_IDS as readonly string[]).includes(questId);
-}
-
-/** II/III 正式 Stygian／Standard 出征白名单（Kyries 2026-12-02；任务登记与开图仍待 #868）。 */
-export const FORMAL_COVE_HIGHER_QUEST_IDS = COVE_QUEST_HIGHER_IDS;
-export type FormalCoveHigherQuestId = (typeof FORMAL_COVE_HIGHER_QUEST_IDS)[number];
-
-export function isFormalCoveHigherEmbarkQuest(
-  questId: string,
-): questId is FormalCoveHigherQuestId {
-  return (FORMAL_COVE_HIGHER_QUEST_IDS as readonly string[]).includes(questId);
 }
 
 /** II／III 正式生产路径（`wealdHigherQuestOffers: "tasks-v1"`，R-264／R-265／R-272）。 */
