@@ -9,7 +9,7 @@ import type { QuestStart } from "../../../data/src/shared/quest-save";
 
 it("R-230/R-237/R-238：自然召唤使用核准房间部署，召唤前后日志严格回放", () => {
   const start: QuestStart = {
-    seed: 1,
+    seed: 19,
     questId: "quest:weald:p001" as const,
     mode: "radiant" as const,
     party: naturalParty,
@@ -30,7 +30,7 @@ it("R-230/R-237/R-238：自然召唤使用核准房间部署，召唤前后日�
   let previous = initial;
   const commands: Command[] = [];
   const points: { game: GameState; commands: Command[] }[] = [];
-  const run = naturalQuest(1, start.questId, true, sources, 2, {
+  const run = naturalQuest(19, start.questId, true, sources, 2, {
     continueFrom: initial,
     exitAfterBattles: 1,
     survival: true,

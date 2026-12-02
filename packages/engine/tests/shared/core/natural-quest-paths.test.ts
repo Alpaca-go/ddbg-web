@@ -95,19 +95,21 @@ it.each([
       expect(
         run.events.filter((e) => e.message.includes("Curio：金币 +")).map((e) => e.message),
       ).toEqual([
-        "hero-0 Curio：金币 +10（印刷行序，R-069）",
-        "hero-2 Curio：金币 +5（印刷行序，R-069）",
-        "hero-0 Curio：金币 +5（印刷行序，R-069）",
-        "hero-2 Curio：金币 +10（印刷行序，R-069）",
+        "hero-0 Curio：金币 +10",
+        "hero-2 Curio：金币 +5",
+        "hero-0 Curio：金币 +5",
+        "hero-2 Curio：金币 +10",
       ]);
     }
   },
   20000,
 );
-it("Scout Ahead seed87：没有可用攻击时仍可合法移动，真实死亡停点可回放", () => {
-  const run = naturalQuest(87, "quest:p001", true);
+it("Scout Ahead seed2：没有可用攻击时仍可合法移动，真实死亡停点可回放", () => {
+  const run = naturalQuest(2, "quest:p001", true, coreQuestSources, 2, {
+    handleDeaths: false,
+  });
   expect(run.stopReason).toBe("dungeon halted awaitingReplacement");
-  expect(run.commands.some((c) => c.type === "moveHero" && c.actorId === "hero-3")).toBe(true);
+  expect(run.commands.some((c) => c.type === "moveHero")).toBe(true);
   expect(run.state.dungeon!.heroes.some((h) => h.dead)).toBe(true);
   expect(run.events.filter((e) => e.type === "commandRefused")).toEqual([]);
   expect(run.commands.reduce<GameState>((s, c) => applyCommand(s, c).state, run.initial)).toEqual(
@@ -115,7 +117,9 @@ it("Scout Ahead seed87：没有可用攻击时仍可合法移动，真实死亡�
   );
 });
 it("Fundraiser seed1：真实命令导致英雄死亡，保留状态／金币，等待替换而不伪造成功摘要", () => {
-  const run = naturalQuest(1, "quest:p003", true),
+  const run = naturalQuest(1, "quest:p003", true, coreQuestSources, 2, {
+      handleDeaths: false,
+    }),
     d = run.state.dungeon!;
   expect(run.stopReason).toBe("dungeon halted awaitingReplacement");
   expect(d.phase).toBe("awaitingReplacement");

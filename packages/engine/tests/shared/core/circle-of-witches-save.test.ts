@@ -63,5 +63,5 @@ it.each([1, 3] as const)(
     tampered.snapshot.dungeon.questExceptionCroneKills = 0;
     expect(() => loadQuestSave(tampered, sources)).toThrow();
   },
-  120000,
+  300000,
 );

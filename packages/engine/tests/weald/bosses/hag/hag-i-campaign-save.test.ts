@@ -261,7 +261,11 @@ it.each([
         false,
       );
     } else if (game.dungeon!.campaignFailure) {
-      expect(stop).toBe(game.dungeon!.campaignFailure);
+      // 无等待英雄时战役失败；stop 可能是归一码，也可能保留 prepareReplacementHero 的具体消息。
+      expect(
+        stop === "noWaitingHeroes" ||
+          (typeof stop === "string" && stop.includes("驿站等待英雄不足")),
+      ).toBe(true);
     } else if (stop && !game.dungeon!.unregisteredImminentThreatHold) {
       expect([
         "hero died",

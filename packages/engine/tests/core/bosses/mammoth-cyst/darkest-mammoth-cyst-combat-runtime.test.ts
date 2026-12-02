@@ -221,8 +221,7 @@ describe("Mammoth Cyst · Summon White Cell Stalk", () => {
     expect(result.events.some((event) => event.type === "dungeonUpdated")).toBe(true);
     expect(
       result.state.battle?.entities.some(
-        (entity) =>
-          entity.monsterCardId === MAMMOTH_CYST_WHITE_CELL_SUMMON_CARD_ID && !entity.dead,
+        (entity) => entity.monsterCardId === MAMMOTH_CYST_WHITE_CELL_SUMMON_CARD_ID && !entity.dead,
       ),
     ).toBe(false);
   });

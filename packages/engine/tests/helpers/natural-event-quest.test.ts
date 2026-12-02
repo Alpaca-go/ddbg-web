@@ -20,7 +20,7 @@ it("正式网页目录的事件 / 资金前置各自成立，事件和升级前�
     caregivers = caregiversQuest(sources),
     funded = paidUpgradeQuest(sources);
   expect(fair.start.seed).toBe(59);
-  expect(fair.game.dungeon!.gold).toBe(39);
+  expect(fair.game.dungeon!.gold).toBe(28);
   expect(fair.game.dungeon!.hamlet).toBeUndefined();
   expect(caregivers.game.dungeon!.hamlet!.active).toBe("hamlet_event:p012");
   expect(caregivers.game.dungeon!.pending!.actorId).toBe("hero-0");

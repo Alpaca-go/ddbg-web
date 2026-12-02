@@ -110,6 +110,7 @@ it.each([23, 7])(
       continueFrom: initial(seed),
       locationBosses: true,
       locationSources: true,
+      handleDeaths: false,
     });
     if (run.state.dungeon!.unregisteredImminentThreatHold)
       expect(run.stopReason).toBe(run.state.dungeon!.unregisteredImminentThreatHold);

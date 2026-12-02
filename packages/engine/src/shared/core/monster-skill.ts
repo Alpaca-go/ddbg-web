@@ -327,10 +327,7 @@ export function readMonsterAttackView(
     )
       return { status: "refused", reason: "核心怪物缺少核准攻击参数" };
     const checkedEffects = monsterEffectPlanSchema.optional().safeParse(effectsPlan);
-    if (
-      !checkedEffects.success ||
-      !sameJsonValue(checkedEffects.data?.effects, approved.effects)
-    )
+    if (!checkedEffects.success || !sameJsonValue(checkedEffects.data?.effects, approved.effects))
       return { status: "refused", reason: "核心怪物缺少核准效果参数" };
     const { acc } = checked.data;
     const targeting = checked.data.target === "Special" ? undefined : checked.data;

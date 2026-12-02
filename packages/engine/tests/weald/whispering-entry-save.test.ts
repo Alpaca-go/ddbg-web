@@ -45,6 +45,7 @@ it("p015 显式单任务入口：完整初始日志按固定原策略续跑并�
   const run = naturalQuest(0, start.questId, true, sources, 2, {
     continueFrom: state,
     exitAfterBattles: 1,
+    handleDeaths: false,
     toxicMushrooms: true,
     wealdUnprepared: true,
     wealdPrecious: true,

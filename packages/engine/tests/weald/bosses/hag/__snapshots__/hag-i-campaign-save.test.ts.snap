@@ -88,7 +88,7 @@ exports[`地点战役 seed 3／既有替补流程 true／追加技能 false：�
   "stages": [
     "quest:quest:p003",
   ],
-  "stop": "noWaitingHeroes",
+  "stop": "prepareReplacementHero: 驿站等待英雄不足，战役已失败（R9/R25/R33）",
 }
 `;
 
@@ -121,7 +121,9 @@ exports[`地点战役 seed 5／既有替补流程 false／追加技能 false：�
   "stages": [
     "quest:quest:p003",
     "returned:1",
-    "quest:quest:p005",
+    "quest:quest:p001",
+    "returned:2",
+    "quest:quest:p019",
   ],
   "stop": "dungeon halted awaitingReplacement",
 }
@@ -134,7 +136,7 @@ exports[`地点战役 seed 5／既有替补流程 true／追加技能 false：�
   "stages": [
     "quest:quest:p003",
     "returned:1",
-    "quest:quest:p005",
+    "quest:quest:p001",
     "returned:2",
     "quest:quest:p019",
   ],

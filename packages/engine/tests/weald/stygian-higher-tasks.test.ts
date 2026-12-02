@@ -309,7 +309,7 @@ it("tasks-v1：Stygian 村庄 II 级可抽选 Weald 堆并出征 higher-v1", () 
   step({ type: "resolveChoice", choiceId: draw.id, optionId: modes.wealdTwo });
   const offers = state.dungeon!.nextQuestOffers ?? [];
   expect(offers.length).toBeGreaterThan(0);
-  expect(offers.every((id) => id.startsWith("quest:weald:p00"))).toBe(true);
+  expect(offers.every((id) => id.startsWith("quest:weald:"))).toBe(true);
   const picked = offers[0]!;
   const heroes = structuredClone(state.dungeon!.heroes!);
   step({

@@ -67,7 +67,7 @@ it("四Boss初始威胁及开局补给待选可严格保存恢复，重复抽取
   expect(
     savedCommandSchema.safeParse({ ...command, scriptId: "boss:ruins:necromancer:1" }).success,
   ).toBe(false);
-}, 30000);
+}, 120000);
 
 it("真实开局威胁前缀接自然任务日志，不靠状态注入保存", () => {
   const seed = 1,

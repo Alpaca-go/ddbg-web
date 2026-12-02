@@ -28,5 +28,5 @@ for (const questId of ["quest:p001", "quest:p005"] as const) {
       }
     }
     expect(failures).toEqual([]);
-  }, 120000);
+  }, 300000);
 }

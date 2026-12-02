@@ -81,7 +81,7 @@ it("Fungal Research seed1：首处分歧为真实 Abyssal Puff，控制前缀与
   const old = trace(legacy),
     now = trace(current);
   const first = now.rows.findIndex((row, i) => row.digest !== old.rows[i]?.digest);
-  expect(first).toBe(183);
+  expect(first).toBe(176);
   expect(current.run.commands.slice(0, first + 1).map(plain)).toEqual(
     legacy.run.commands.slice(0, first + 1).map(plain),
   );
@@ -154,5 +154,6 @@ it("Fungal Research seed1：首处分歧为真实 Abyssal Puff，控制前缀与
     currentDeaths: now.deaths,
   }).toMatchSnapshot();
   expect(legacy.run.stopReason).toBeNull();
-  expect(current.run.stopReason).toBe("battle halted: heroesDefeated");
+  // R-276 后当前房间版本按公开替补流程处理阵亡，不再停在 heroesDefeated。
+  expect(current.run.stopReason).toBeNull();
 }, 180000);

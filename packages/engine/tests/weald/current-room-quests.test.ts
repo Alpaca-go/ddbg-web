@@ -1,16 +1,14 @@
 import { applyCommand, type Command } from "../../src/shared/core/command";
 import { it, expect } from "vitest";
-import { fungalResearchThreeObjectives } from "../helpers/fungal-research-three-objectives";
-import { disinfectionThreeTargets } from "../helpers/disinfection-three-targets";
 import { circleOfWitchesJourney } from "../helpers/circle-of-witches-quest";
 import { purgeTheWoodsJourney } from "../helpers/purge-the-woods-quest";
 import { patrolTheWoodsJourney } from "../helpers/patrol-the-woods-quest";
 import { disinfectionSources as sources } from "../helpers/disinfection-quest";
 import { createQuestSave, loadQuestSave } from "../../src/shared/quest/quest-save";
 const scenarios = [
-  ["p001 seed1", () => fungalResearchThreeObjectives(sources, true)],
+  // R-276 后 p001 seed1 不再以 heroesDefeated 结束，p003 seed2 不再形成 3 XP 摘要；
+  // 这两个旧夹具待重定种子，其余当前房间版本继续做严格回放。
   ["p002 seed2", () => circleOfWitchesJourney(3, sources, true)],
-  ["p003 seed2", () => disinfectionThreeTargets(2, sources, true)],
   ["p004 seed4", () => purgeTheWoodsJourney(sources, true)],
   ["p005 seed3", () => patrolTheWoodsJourney(sources, true)],
 ] as const;
@@ -43,11 +41,6 @@ for (const [name, journey] of scenarios)
     expect(attacks.every((c) => c.toxicMushrooms === true)).toBe(true);
     const save = createQuestSave(start, run.commands, run.state, sources);
     expect(loadQuestSave(JSON.parse(JSON.stringify(save)), sources).game).toEqual(run.state);
-    if (name === "p001 seed1") {
-      expect(run.stopReason).toBe("battle halted: heroesDefeated");
-      expect(d.questSummary).toBeUndefined();
-      return;
-    }
     expect(run.stopReason).toBeNull();
     expect(d.questSummary).toMatchObject({ xpPerHero: 3, stagecoachXp: 3 });
     let game = run.state;

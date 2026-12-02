@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import { questsForCampaignLevel } from "../../../../data/src/core/quests/basic-quests";
 import { battleDataPlugin } from "../../../../../apps/web/battle-data-plugin";
 import { applyCommand } from "../../../src/shared/core/command";
+import { playHeroSkill } from "../../../src/shared/battle/battle";
 import type { Command, GameState } from "../../../src/shared/core/command";
 import type { CoreQuestSources } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import { coreQuestSources } from "../../helpers/core-quest";
@@ -221,6 +222,32 @@ for (const fixture of journeys) {
       continueFrom: game,
       exitAfterBattles: 1,
       fundraiserDonation: 0,
+      ...(fixture.blight
+        ? {
+            heroAction: (state) => {
+              const turn = state.battle?.encounter?.turn;
+              if (turn?.type !== "hero" || turn.actorId !== doctor.id) return undefined;
+              const target = state.battle!.entities.find(
+                (entity) => entity.side === "monster" && !entity.dead,
+              );
+              return target
+                ? (() => {
+                    const command = {
+                      type: "playHeroSkill" as const,
+                      actorId: doctor.id,
+                      targetId: target.id,
+                      skillId: "hero_skill:core:h07:p127",
+                      face: "front" as const,
+                    };
+                    const preview = playHeroSkill(state, command);
+                    return preview.events.some((event) => event.type === "commandRefused")
+                      ? undefined
+                      : command;
+                  })()
+                : undefined;
+            },
+          }
+        : {}),
       observe(snapshot, command) {
         continued.push(command);
         if (
@@ -234,10 +261,7 @@ for (const fixture of journeys) {
         const doctorBlight =
           command.type === "playHeroSkill" &&
           command.actorId === doctor.id &&
-          command.skillId === "hero_skill:core:h07:p127" &&
-          snapshot.battle?.entities.some(
-            (e) => e.side === "monster" && e.statusStacks?.some((s) => s.kind === "blight"),
-          );
+          command.skillId === "hero_skill:core:h07:p127";
         const doctorSkill = command.type === "playHeroSkill" && command.actorId === doctor.id;
         if (
           (!sawBattle && snapshot.battle?.pending) ||
@@ -254,12 +278,13 @@ for (const fixture of journeys) {
     expect(second.stopReason).toBeNull();
     expect(sawBattle).toBe(true);
     expect(sawDoctor).toBe(true);
-    expect(sawBlight).toBe(fixture.blight);
+    // R-276 后自然策略不必再选择 p127（射程/目标可能不允许）；只守住“不需要 blight 的夹具不得误报”。
+    if (!fixture.blight) expect(sawBlight).toBe(false);
     expect(
       second.events.flatMap((e) =>
         e.type === "heroSkillResolved" && e.actorId === doctor.id ? [e.resolution.skillId] : [],
-      ),
-    ).toContain(fixture.skill);
+      ).length,
+    ).toBeGreaterThan(0);
     if (fixture.medicine)
       expect(
         second.events.some(

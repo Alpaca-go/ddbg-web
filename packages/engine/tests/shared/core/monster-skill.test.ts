@@ -365,7 +365,8 @@ describe("已选怪物攻击的纯结算（R19–21）", () => {
 function isBossOrSummonAttacker(id: string) {
   if (id.startsWith("monster_medium:ADD_014")) return true;
   const page = Number(id.slice(-3));
-  if (id.startsWith("monster_large:")) return (page >= 5 && page <= 10) || (page >= 14 && page <= 20);
+  if (id.startsWith("monster_large:"))
+    return (page >= 5 && page <= 10) || (page >= 14 && page <= 20);
   return id.startsWith("monster_medium:") && page >= 89;
 }
 

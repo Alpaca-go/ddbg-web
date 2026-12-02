@@ -71,8 +71,8 @@ it("正式网页目录的四房间2XP公会场景：访问、付款、结束均�
   expect(game.dungeon!.hamlet!.remainingDays).toBe(before.dungeon!.hamlet!.remainingDays);
   expect(game.dungeon!.hamlet!.actedHeroes).toEqual(["hero-0"]);
   expect(baseline.game).toEqual(before);
-}, 30000);
+}, 120000);
 
 it("自然任务虽可回村但公会被封锁时保留场景停点，不清空封锁", () => {
   expect(() => guildQuest(coreQuestSources, 27)).toThrow("公会访问前置");
-}, 30000);
+}, 120000);

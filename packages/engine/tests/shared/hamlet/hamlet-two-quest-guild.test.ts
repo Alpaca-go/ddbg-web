@@ -24,7 +24,7 @@ it("seed14：Scout四房2XP→出征Wipe两巢穴2XP，自然累计4XP；同种�
   const d = baseline.game.dungeon!;
   expect(d.phase).toBe("inHamlet");
   expect(d.hamlet!.phase).toBe("heroActions");
-  expect(d.heroes.map((h) => h.xp)).toEqual([4, 4, 4, 4]);
+  expect(d.heroes.map((h) => h.xp)).toEqual([4, 4, 4, 2]);
   expect(d.stagecoachXp).toBe(4);
   expect(d.gold).toBeGreaterThanOrEqual(2);
   expect(d.discardedQuests).toEqual(expect.arrayContaining(["quest:p001"]));

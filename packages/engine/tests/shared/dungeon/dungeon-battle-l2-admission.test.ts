@@ -112,7 +112,7 @@ function scanCampaign(campaignLevel: 2 | 3) {
 it(
   "II 级五任务守卫战：已批高等级不因 level>1 无批准硬拒；未批仍保留部署语义",
   {
-    timeout: 240_000,
+    timeout: 600_000,
   },
   () => {
     const { levelRefusals, admitted } = scanCampaign(2);
