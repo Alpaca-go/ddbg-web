@@ -2,7 +2,7 @@ import {
   questsForCampaignLevel as dataQuestsForCampaignLevel,
   questsForContentPacks as dataQuestsForContentPacks,
   type CampaignLevel,
-} from "../../../../data/src/core/quests/basic-quests";
+} from "../../../../data/src/shared/quests/basic-quests";
 import type { ContentPackId } from "../../../../data/src/shared/content-packs";
 
 type BasicQuest = ReturnType<typeof dataQuestsForCampaignLevel>[number];

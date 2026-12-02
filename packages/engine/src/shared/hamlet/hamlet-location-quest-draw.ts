@@ -3,7 +3,7 @@ import {
   SANDBOX_WEALD_EMBARK_QUEST_IDS,
   type BasicQuestId,
   type CampaignLevel,
-} from "../../../../data/src/core/quests/basic-quests";
+} from "../../../../data/src/shared/quests/basic-quests";
 import type { ContentPackId } from "../../../../data/src/shared/content-packs";
 import { questsForCampaignLevel, questsForContentPacks } from "./campaign-quest-pool";
 

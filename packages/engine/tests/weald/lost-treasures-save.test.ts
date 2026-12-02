@@ -1,4 +1,4 @@
-import { basicQuests } from "../../../data/src/core/quests/basic-quests";
+import { basicQuests } from "../../../data/src/shared/quests/basic-quests";
 import { expect, it } from "vitest";
 import medium from "../../../data/normalized/extension/weald/monster_medium.json";
 import large from "../../../data/normalized/extension/weald/monster_large.json";

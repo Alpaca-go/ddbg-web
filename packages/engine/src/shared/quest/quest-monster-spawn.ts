@@ -1,6 +1,6 @@
 import { dungeonMonsterPoolCatalogValid } from "../core/monster-pool-validation";
 import questCards from "../../../../data/normalized/corebox/quest_cards.json";
-import { readBasicQuest } from "../../../../data/src/core/quests/basic-quests";
+import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 import type { MonsterPoolCard } from "../../../../data/src/core/monsters/monster-pool";
 import { ruinsMonsterPool } from "../../../../data/src/core/monsters/monster-pool";
 import { questCardsSchema } from "../../../../data/src/core/quests/quest-cards";

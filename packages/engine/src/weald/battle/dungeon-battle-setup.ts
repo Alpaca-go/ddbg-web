@@ -1,4 +1,4 @@
-import { basicQuests } from "../../../../data/src/core/quests/basic-quests";
+import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
 import type { BattleSetup } from "../../shared/battle/battle";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import type { WealdRoomTile } from "../../../../data/src/weald/tiles/room-tile";

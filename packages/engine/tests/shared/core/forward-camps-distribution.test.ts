@@ -3,7 +3,7 @@ import forwardCamps from "../../../../data/normalized/corebox/forward_camps_dist
 import {
   basicQuests,
   storedDistributionMatchesQuest,
-} from "../../../../data/src/core/quests/basic-quests";
+} from "../../../../data/src/shared/quests/basic-quests";
 import {
   randomNonObjectiveRoomKinds,
   roomDistributionEmbarkBlockReason,

@@ -14,7 +14,7 @@ export const wealdTaskSources = {
 
 /** 已部署机制检查点，不伪装自然任务日志。 */
 export function wealdTaskBattleFixture(
-  id: import("../../../data/src/core/quests/basic-quests").BasicQuestId,
+  id: import("../../../data/src/shared/quests/basic-quests").BasicQuestId,
 ): GameState {
   let state = createCoreDungeonQuest(
     0,

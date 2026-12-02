@@ -1,6 +1,9 @@
 import monsterSource from "../../../../data/normalized/corebox/monster_pool.json";
 import trinketSource from "../../../../data/normalized/corebox/trinket.json";
-import { basicQuests, questsForCampaignLevel } from "../../../../data/src/core/quests/basic-quests";
+import {
+  basicQuests,
+  questsForCampaignLevel,
+} from "../../../../data/src/shared/quests/basic-quests";
 import {
   monsterPoolFileSchema,
   ruinsMonsterPool,

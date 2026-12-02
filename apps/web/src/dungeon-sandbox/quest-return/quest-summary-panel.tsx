@@ -2,7 +2,7 @@ import type { PendingChoice } from "@ddbg/engine";
 import {
   questPrintedXpCap,
   readBasicQuest,
-} from "../../../../../packages/data/src/core/quests/basic-quests";
+} from "../../../../../packages/data/src/shared/quests/basic-quests";
 import {
   upgradableBuildings,
   recoveryBuildingLevel,

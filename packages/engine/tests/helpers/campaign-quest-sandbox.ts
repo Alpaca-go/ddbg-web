@@ -2,8 +2,8 @@ import {
   asQuestMapPairingQuest,
   basicQuests,
   type BasicQuestId,
-} from "../../../data/src/core/quests/basic-quests";
-import { pickEmbarkQuestMapLayout } from "../../../data/src/core/quests/quest-map-pairing";
+} from "../../../data/src/shared/quests/basic-quests";
+import { pickEmbarkQuestMapLayout } from "../../../data/src/shared/quests/quest-map-pairing";
 import trinkets from "../../../data/normalized/corebox/trinket.json";
 import { normalizedTrinketFileSchema } from "../../../data/src/shared/schema";
 import { createDungeonSandbox } from "../../src/shared/dungeon/dungeon";

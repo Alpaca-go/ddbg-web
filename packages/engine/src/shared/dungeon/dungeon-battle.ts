@@ -133,7 +133,7 @@ import {
 import { heroSkillSlotCount, questHeroSkillCount } from "../../core/heroes/hero-loadout";
 import { readMonsterSelfStatuses } from "../core/monster-self-status";
 import type { StatusEffect } from "../core/status";
-import { readBasicQuest } from "../../../../data/src/core/quests/basic-quests";
+import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 import { stagecoachWaitingTokens, recoveryBuildingLevel } from "../hamlet/hamlet-buildings";
 import { ownedHeroSkills } from "../../core/heroes/hero-loadout";
 import {

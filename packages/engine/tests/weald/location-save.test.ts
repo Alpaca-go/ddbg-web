@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { basicQuests } from "../../../data/src/core/quests/basic-quests";
+import { basicQuests } from "../../../data/src/shared/quests/basic-quests";
 import { WEALD_QUEST_FRONT } from "../../../data/src/weald/quests/quest-cards";
 import {
   legacyWealdDistributionSources,

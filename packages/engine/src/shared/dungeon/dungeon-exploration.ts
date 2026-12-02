@@ -11,7 +11,7 @@ import { applyBossThreatStressOnProvisionUse } from "../../core/bosses/threat-pa
 import { resolveDungeonTrap } from "./dungeon-trap";
 import { changeDungeonLight } from "./dungeon-light";
 import { PROVISION_FACES } from "../trinkets/loot";
-import { readBasicQuest } from "../../../../data/src/core/quests/basic-quests";
+import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 
 const faces = explorationDieSchema.parse(die).faces;
 const stances = ["aggressive", "defensive", "ranged", "support"] as const;

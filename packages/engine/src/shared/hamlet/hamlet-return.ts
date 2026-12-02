@@ -1,4 +1,4 @@
-import { basicQuests } from "../../../../data/src/core/quests/basic-quests";
+import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
 import type { ApplyResult, GameState, GameEvent } from "../core/command";
 import { resolveHolders } from "./stagecoach-holdings";
 import type { DungeonState } from "../dungeon/dungeon";

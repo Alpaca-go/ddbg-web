@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { basicQuests } from "../../../../data/src/core/quests/basic-quests";
+import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
 import { ruinsMonsterPool } from "../../../../data/src/core/monsters/monster-pool";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";

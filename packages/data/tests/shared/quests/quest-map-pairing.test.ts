@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { asQuestMapPairingQuest, basicQuests } from "../../../src/core/quests/basic-quests";
+import { asQuestMapPairingQuest, basicQuests } from "../../../src/shared/quests/basic-quests";
 import { roomDistributionTokenTotal } from "../../../src/core/tiles/dungeon-layout";
 import {
   compatibleQuestMapLayouts,
@@ -9,7 +9,7 @@ import {
   isQuestMapPageHardBind,
   pickEmbarkQuestMapLayout,
   pickQuestMapLayout,
-} from "../../../src/core/quests/quest-map-pairing";
+} from "../../../src/shared/quests/quest-map-pairing";
 
 describe("QuestMap 选图配对（R-116）", () => {
   const layouts = coreQuestMapLayouts();

@@ -15,7 +15,7 @@ import {
   matchesQuestCounts,
   readBasicQuest,
   storedDistributionMatchesQuest,
-} from "../../../../data/src/core/quests/basic-quests";
+} from "../../../../data/src/shared/quests/basic-quests";
 import type { ApplyResult, GameState } from "../core/command";
 import type { DungeonState } from "./dungeon";
 import { fungalResearchXpFromBroughtBack } from "../../weald/quests/fungal-research-quest";

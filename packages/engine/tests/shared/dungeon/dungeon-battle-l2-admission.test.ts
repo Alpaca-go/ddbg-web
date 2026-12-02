@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { GameState } from "../../../src/shared/core/command";
-import type { BasicQuestId } from "../../../../data/src/core/quests/basic-quests";
-import { questsForCampaignLevel } from "../../../../data/src/core/quests/basic-quests";
+import type { BasicQuestId } from "../../../../data/src/shared/quests/basic-quests";
+import { questsForCampaignLevel } from "../../../../data/src/shared/quests/basic-quests";
 import {
   isSkillAdmissionRefusal,
   isLevelApprovalAdmissionRefusal,

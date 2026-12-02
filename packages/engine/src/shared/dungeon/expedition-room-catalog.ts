@@ -1,4 +1,4 @@
-import { basicQuests, readBasicQuest } from "../../../../data/src/core/quests/basic-quests";
+import { basicQuests, readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 import { roomCatalogSchema } from "../../../../data/src/core/rooms/room";
 import { wealdRoomCatalogSchema } from "../../../../data/src/weald/rooms/room";
 import type { DungeonState } from "./dungeon";

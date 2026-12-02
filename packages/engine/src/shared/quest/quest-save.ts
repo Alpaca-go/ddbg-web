@@ -17,7 +17,7 @@ import { applyCommand } from "../core/command";
 import { FUNDRAISER_PROMPT } from "../dungeon/dungeon-quest";
 import type { Command, GameEvent, GameState } from "../core/command";
 import { normalizeContentPacks } from "../../../../data/src/shared/content-packs";
-import { basicQuestEnabledForContentPacks } from "../../../../data/src/core/quests/basic-quests";
+import { basicQuestEnabledForContentPacks } from "../../../../data/src/shared/quests/basic-quests";
 
 /** 忽略JSON键顺序及不可序列化的undefined；保留数组/牌堆顺序。 */
 function canonical(value: unknown): string {

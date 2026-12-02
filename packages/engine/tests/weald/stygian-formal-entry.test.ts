@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import {
   formalWealdProductionEmbarkAllowed,
   sandboxExpeditionEmbarkBlockReason,
-} from "../../../data/src/core/quests/quest-map-pairing";
+} from "../../../data/src/shared/quests/quest-map-pairing";
 import { createCampaignQuest } from "../../src/shared/hamlet/campaign-entry";
 import {
   drawInitialQuestOffers,

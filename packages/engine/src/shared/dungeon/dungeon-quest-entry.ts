@@ -5,13 +5,13 @@ import {
   asQuestMapPairingQuest,
   basicQuestEnabledForContentPacks,
   basicQuests,
-} from "../../../../data/src/core/quests/basic-quests";
-import { sandboxExpeditionEmbarkBlockReason } from "../../../../data/src/core/quests/quest-map-pairing";
-import { isSandboxWealdEmbarkQuest } from "../../../../data/src/core/quests/basic-quests";
+} from "../../../../data/src/shared/quests/basic-quests";
+import { sandboxExpeditionEmbarkBlockReason } from "../../../../data/src/shared/quests/quest-map-pairing";
+import { isSandboxWealdEmbarkQuest } from "../../../../data/src/shared/quests/basic-quests";
 import { rebuildLocationQuestDecks } from "../quest/location-quest-sources";
 import { WEALD_APPROVED_ROOM_CARDS } from "../../weald/rooms/room-catalog";
-import { pickEmbarkQuestMapLayout } from "../../../../data/src/core/quests/quest-map-pairing";
-import type { BasicQuestId } from "../../../../data/src/core/quests/basic-quests";
+import { pickEmbarkQuestMapLayout } from "../../../../data/src/shared/quests/quest-map-pairing";
+import type { BasicQuestId } from "../../../../data/src/shared/quests/basic-quests";
 import type { CurioCard } from "../../../../data/src/shared/curios/curio";
 import type { RoomCard } from "../../../../data/src/core/rooms/room";
 import type { MonsterPoolCard } from "../../../../data/src/core/monsters/monster-pool";

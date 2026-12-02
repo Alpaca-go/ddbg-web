@@ -81,7 +81,7 @@ it.each(["quest:weald:p008"] as const)(
 import {
   basicQuests,
   storedDistributionMatchesQuest,
-} from "../../../data/src/core/quests/basic-quests";
+} from "../../../data/src/shared/quests/basic-quests";
 import { drawAndMaterializeRoomDistribution } from "../../../data/src/core/rooms/room-distribution-expand";
 import { createRng } from "../../src/shared/core/rng";
 it("p008 建局五格无放回，不增巢穴或目标，模板不变", () => {

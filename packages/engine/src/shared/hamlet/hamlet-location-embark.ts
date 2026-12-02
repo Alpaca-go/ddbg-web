@@ -10,7 +10,7 @@ import large from "../../../../data/normalized/extension/weald/monster_large.jso
 import wealdCurios from "../../../../data/normalized/extension/weald/curio.json";
 import { curioFileSchema, wealdCurioFileSchema } from "../../../../data/src/shared/curios/curio";
 import { roomFileSchema } from "../../../../data/src/core/rooms/room";
-import { basicQuests } from "../../../../data/src/core/quests/basic-quests";
+import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
 import { rebuildLocationQuestDecks } from "../quest/location-quest-sources";
 import { WEALD_APPROVED_ROOM_CARDS } from "../../weald/rooms/room-catalog";
 import type { DungeonState } from "../dungeon/dungeon";

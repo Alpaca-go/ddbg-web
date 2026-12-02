@@ -1,4 +1,4 @@
-import type { BasicQuestId, CampaignLevel } from "../../../../data/src/core/quests/basic-quests";
+import type { BasicQuestId, CampaignLevel } from "../../../../data/src/shared/quests/basic-quests";
 
 /** 引擎内 Boss 脚本标识；与印刷 monster id 分离，避免未核实卡面硬编码。 */
 export type BossScriptId = `boss:${string}`;

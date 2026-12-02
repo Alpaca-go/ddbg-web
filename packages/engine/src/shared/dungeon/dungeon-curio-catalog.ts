@@ -1,5 +1,5 @@
 import { readExpeditionRoomRegion } from "./expedition-room-catalog";
-import { basicQuests } from "../../../../data/src/core/quests/basic-quests";
+import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
 import { curioPoolSchemaForLocation } from "../../../../data/src/shared/curios/curio-pool";
 import type { DungeonState } from "./dungeon";
 

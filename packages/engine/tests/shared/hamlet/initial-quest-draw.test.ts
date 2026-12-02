@@ -3,8 +3,11 @@ import medium from "../../../../data/normalized/extension/weald/monster_medium.j
 import large from "../../../../data/normalized/extension/weald/monster_large.json";
 import curios from "../../../../data/normalized/extension/weald/curio.json";
 import { wealdCurioFileSchema } from "../../../../data/src/shared/curios/curio";
-import { basicQuests, asQuestMapPairingQuest } from "../../../../data/src/core/quests/basic-quests";
-import { pickEmbarkQuestMapLayout } from "../../../../data/src/core/quests/quest-map-pairing";
+import {
+  basicQuests,
+  asQuestMapPairingQuest,
+} from "../../../../data/src/shared/quests/basic-quests";
+import { pickEmbarkQuestMapLayout } from "../../../../data/src/shared/quests/quest-map-pairing";
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";
 import {
   initialQuestDrawModes,

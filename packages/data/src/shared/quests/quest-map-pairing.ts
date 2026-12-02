@@ -4,9 +4,9 @@ import {
   dungeonLayoutSchema,
   roomDistributionTokenTotal,
   type DungeonLayout,
-} from "../tiles/dungeon-layout";
+} from "../../core/tiles/dungeon-layout";
 import { FORMAL_WEALD_HIGHER_TASK_QUEST_IDS, isSandboxWealdEmbarkQuest } from "./basic-quests";
-import type { ContentPackId } from "../../shared/content-packs";
+import type { ContentPackId } from "../content-packs";
 
 /** R-046 / R-116：8 槽遗迹 vs 16 槽最暗地牢（红边 QuestMap p11/p12，VQ-08/09）。 */
 export type QuestExpeditionRegion = "ruins" | "darkestDungeon" | "weald";
@@ -98,7 +98,7 @@ export function isQuestMapPageHardBind(
 export type QuestMapPairingInput = {
   readonly id: string;
   readonly distribution: Pick<
-    import("../tiles/dungeon-layout").RoomDistribution,
+    import("../../core/tiles/dungeon-layout").RoomDistribution,
     "counts" | "randomizeNonObjective"
   >;
   readonly expeditionRegion: QuestExpeditionRegion;

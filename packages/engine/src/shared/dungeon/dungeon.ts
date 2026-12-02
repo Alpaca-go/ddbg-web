@@ -48,7 +48,7 @@ import { triggerDungeonPassive } from "./dungeon-passive";
 import type { TrinketPool } from "../trinkets/trinket-acquisition";
 import { leaveDungeon } from "./dungeon-exit";
 import type { DungeonQuestSummary } from "../../../../data/src/shared/quest-summary";
-import { readBasicQuest } from "../../../../data/src/core/quests/basic-quests";
+import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 import type { ScoutRest } from "../../../../data/src/core/quests/scout-rest";
 
 export type DungeonCurioDraw = {
@@ -218,7 +218,7 @@ export type DungeonState = {
   /** 新地点战役：只记录已完成回村 XP 结算的普通任务，未选卡不计。 */
   readonly completedRegularQuests?: readonly {
     readonly questId: string;
-    readonly campaignLevel: import("../../../../data/src/core/quests/basic-quests").CampaignLevel;
+    readonly campaignLevel: import("../../../../data/src/shared/quests/basic-quests").CampaignLevel;
   }[];
   /** W3：本趟 p019 的地点，威胁清除后仍供回村守恒读取。 */
   readonly bossExpeditionRegion?: "weald";

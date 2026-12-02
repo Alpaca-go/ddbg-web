@@ -7,12 +7,12 @@ import {
   questsForCampaignLevel,
   questsForContentPacks,
   sandboxEmbarkQuestsForPacks,
-} from "../../../data/src/core/quests/basic-quests";
+} from "../../../data/src/shared/quests/basic-quests";
 import {
   pickEmbarkQuestMapLayout,
   sandboxExpeditionEmbarkBlockReason,
-} from "../../../data/src/core/quests/quest-map-pairing";
-import { asQuestMapPairingQuest, basicQuests } from "../../../data/src/core/quests/basic-quests";
+} from "../../../data/src/shared/quests/quest-map-pairing";
+import { asQuestMapPairingQuest, basicQuests } from "../../../data/src/shared/quests/basic-quests";
 import { createCoreDungeonQuest } from "../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty, coreQuestSources } from "../helpers/core-quest";
 import { applyCommand } from "../../src/shared/core/command";

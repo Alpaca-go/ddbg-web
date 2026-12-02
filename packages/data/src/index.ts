@@ -43,7 +43,7 @@ export {
   sandboxEmbarkQuestsForPacks,
   isSandboxWealdEmbarkQuest,
   SANDBOX_WEALD_EMBARK_QUEST_IDS,
-} from "./core/quests/basic-quests";
+} from "./shared/quests/basic-quests";
 export {
   compatibleQuestMapLayouts,
   coreQuestMapLayouts,
@@ -59,8 +59,11 @@ export {
   questMapLayoutPageNumber,
   formalWealdProductionEmbarkAllowed,
   sandboxExpeditionEmbarkBlockReason,
-} from "./core/quests/quest-map-pairing";
-export type { QuestExpeditionRegion, QuestMapPairingInput } from "./core/quests/quest-map-pairing";
+} from "./shared/quests/quest-map-pairing";
+export type {
+  QuestExpeditionRegion,
+  QuestMapPairingInput,
+} from "./shared/quests/quest-map-pairing";
 export {
   buildNonObjectiveRoomTokenPool,
   drawAndMaterializeRoomDistribution,

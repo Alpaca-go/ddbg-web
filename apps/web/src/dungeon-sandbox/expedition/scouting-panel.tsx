@@ -14,7 +14,7 @@ import {
   warmUpDarkRoomNeedsTorch,
 } from "@ddbg/engine";
 import type { PendingChoice } from "@ddbg/engine";
-import { readBasicQuest } from "../../../../../packages/data/src/core/quests/basic-quests";
+import { readBasicQuest } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import { restPoints } from "../../../../../packages/data/src/core/quests/scout-rest";
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import { RoomCardFace } from "../../card-art/room-card-face";

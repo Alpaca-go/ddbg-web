@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { coreQuestMapLayouts } from "../../../../data/src/core/quests/quest-map-pairing";
+import { coreQuestMapLayouts } from "../../../../data/src/shared/quests/quest-map-pairing";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";
 import { prepareObjectiveRoomBattle } from "../../../src/shared/dungeon/dungeon-objective";

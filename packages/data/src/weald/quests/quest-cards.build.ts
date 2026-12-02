@@ -1,6 +1,6 @@
 import { printLine } from "../../shared/print-icons";
 import type { RawFile } from "../../shared/extract/raw";
-import { basicQuests, matchesQuestCounts } from "../../core/quests/basic-quests";
+import { basicQuests, matchesQuestCounts } from "../../shared/quests/basic-quests";
 import {
   WEALD_QUEST_BACK,
   WEALD_QUEST_FRONT,
