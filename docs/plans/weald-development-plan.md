@@ -13,6 +13,8 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 
 - **2026-12-03 结构整理合入。** `563a5030` 和 `12de70a3` 一并提交至 [PR #890](https://github.com/Alpaca-go/ddbg-web/pull/890)。本地验证见以下两条。CI 对照基线为 `efdec5b5`，该基线的质量检查通过，Playwright 为 82 项通过、1 项跳过、7 项失败；本批逐项比对和最终合入结果记在 PR。既有规则待确认项继续跟踪。QuestMap 单张测试副本、怪物和 Boss 目录整理留待相关功能变更。
 
+- **2026-12-03 Weald Crone p015 测试归位。** 三招正面印刷校验及纯效果招拒绝多出 Acc 的断言迁至 `tests/weald/monsters/p015-crone.build.test.ts`（R-253）。整包重建和牌池边界断言留在 `monsters.build.test.ts`，临时重建的两份发布文件逐字节一致。怪物数据与规则未改。定向 Vitest 4 文件、33 项通过，数据包 typecheck、改动文件 lint 和格式检查通过。人工实机继续暂缓，目录批次接续有明确单卡或单 Boss 归属的测试，既有规则待确认项保留。
+
 - **2026-12-03 QuestMap p001 测试副本整理。** 旧单张 JSON 与正式 `dungeon_layouts.json` 中的 p001 逐字段相同。引擎和 Web 的 36 个测试文件统一按 canonical ID 取正式目录中的 p001，移除只供测试引用的 JSON。数据测试继续核对 p001 节点、边及整套 14 张地图。正式 14 张地图的发布文件与 main 逐字节相同。定向 Vitest 38 文件、398 项通过，typecheck、改动文件 lint、格式检查和生产 build 通过。怪物和 Boss 目录后续按功能分批。
 
 - **2026-12-03 Weald 房间标记复核。** 当前房间卡已移除原 `verifiedEffect.runtimeReady`，历史元数据由严格回放兼容。板块 `usable` 在普通九块和三个 Boss 板块的共享基础 schema 中仍固定为 `false`；普通参战按房间身份、几何核准、部署审阅和未解析标记校验。区域 `specialRegions[].runtimeReady` 有独立用途，The Clearing 的两项 `false` 受 schema 限制，正式效果由版本化战斗命令启用。待确认项仅包括是否另立批次迁移板块 `usable`，候选变更需同批覆盖构建器、普通及 Boss 准入、旧档回放。现行标记值保留。定向构建与准入检查 3 文件、13 项通过。

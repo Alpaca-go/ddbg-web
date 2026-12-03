@@ -3,9 +3,6 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { iconDictionarySchema } from "../../../src/shared/dictionary/schema";
-import { CRONE_CARD_ID } from "../../../src/weald/monsters/p015-crone";
-import { verifyCronePrint } from "../../../src/weald/monsters/p015-crone.build";
-import { createIconLookup } from "../../../src/shared/icons";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { monsterMediumCardSchema } from "../../../src/shared/extract/parsed";
 import { buildWealdLevelOneMonsters } from "../../../src/weald/monsters/monsters.build";
@@ -119,19 +116,6 @@ describe("Weald I 级普通怪物规范化（W3 / 核心 R24 / Q-186）", () => 
     skill.lines_raw[2] = updated;
     source.mediumParsed.cards[0] = parsed;
     expect(() => buildWealdLevelOneMonsters(source)).toThrow("技能卡面漂移");
-  });
-
-  it("R-253 按正面核对 Crone 三招，纯效果招拒绝多出 Acc", () => {
-    const source = input();
-    const raw = source.mediumRaw.cards.find((card) => card.id === CRONE_CARD_ID)!;
-    const parsed = monsterMediumCardSchema.parse(
-      source.mediumParsed.cards.find((card) => card.id === CRONE_CARD_ID),
-    );
-    if (!("skills" in parsed)) throw new Error("缺少 Crone 战斗技能");
-    const lookup = createIconLookup(source.dictionary);
-    expect(() => verifyCronePrint(raw, parsed, lookup)).not.toThrow();
-    parsed.skills[2]!.acc = 9;
-    expect(() => verifyCronePrint(raw, parsed, lookup)).toThrow("技能卡面漂移");
   });
 
   it("保留 14 张牌堆卡与两张大型战斗卡，不把 Boss、召唤专属或高等级卡混入", () => {
