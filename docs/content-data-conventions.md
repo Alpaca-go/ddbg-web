@@ -71,7 +71,7 @@
 
 ## quests
 
-- **文件**使用 `quests/quest-cards.ts`／`quest-cards.build.ts`。高等级目录单独发布时沿用 `higher-quests.ts`／`higher-quests.build.ts`。对应 JSON 为 `quest_cards.json`、`higher_quests.json`。出征定义放在所属包的 `quests/quest-definitions.ts`，跨包任务目录和任务板匹配在 `shared/quests/`。单任务的独立规则或核准模块使用 `pNNN-<任务名>.ts`，详细用途可加后缀。编号采用该包的任务卡页码。共享规则和聚合表沿用功能名。
+- **文件**使用 `quests/quest-cards.ts`／`quest-cards.build.ts`。高等级目录单独发布时沿用 `higher-quests.ts`／`higher-quests.build.ts`。对应 JSON 为 `quest_cards.json`、`higher_quests.json`。出征定义按卡拆入所属包的 `quests/pNNN-<任务名>.ts`，`quest-definitions.ts` 按发布顺序聚合。单任务的独立规则、核准模块和测试复用页码及任务名，详细用途可加后缀。跨包任务目录和任务板匹配在 `shared/quests/`，共用规则与跨任务测试沿用功能名。
 - **卡牌**使用 `quest:<pack>:pNNN`。普通印刷目录保留名称、印刷等级、休息点、印刷正文／特殊规则行和双面来源。派生的出征定义通过同一 ID 引用该卡，并校验等级与休息点。通用 Boss 任务分别记录印刷等级和战役等级。
 - **扩展任务**按印刷及裁定填写 `distribution`、`xp`、`approvedOverrides`、`rulesVerified` 与准入状态。核准的例外覆盖按任务页或 canonical ID 列成数据。保留房和替换房引用房间目录的 canonical ID。
 

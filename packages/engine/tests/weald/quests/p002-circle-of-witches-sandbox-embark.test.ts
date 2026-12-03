@@ -1,32 +1,35 @@
 import { describe, expect, it } from "vitest";
-import medium from "../../../data/normalized/extension/weald/monster_medium.json";
-import large from "../../../data/normalized/extension/weald/monster_large.json";
-import curio from "../../../data/normalized/extension/weald/curio.json";
-import { wealdCurioFileSchema } from "../../../data/src/shared/curios/curio";
+import medium from "../../../../data/normalized/extension/weald/monster_medium.json";
+import large from "../../../../data/normalized/extension/weald/monster_large.json";
+import curio from "../../../../data/normalized/extension/weald/curio.json";
+import { wealdCurioFileSchema } from "../../../../data/src/shared/curios/curio";
 import {
   questsForCampaignLevel,
   questsForContentPacks,
   sandboxEmbarkQuestsForPacks,
-} from "../../../data/src/shared/quests/basic-quests";
+} from "../../../../data/src/shared/quests/basic-quests";
 import {
   pickEmbarkQuestMapLayout,
   sandboxExpeditionEmbarkBlockReason,
-} from "../../../data/src/shared/quests/quest-map-pairing";
-import { asQuestMapPairingQuest, basicQuests } from "../../../data/src/shared/quests/basic-quests";
-import { createCoreDungeonQuest } from "../../src/shared/dungeon/dungeon-quest-entry";
-import { coreParty, coreQuestSources } from "../helpers/core-quest";
-import { applyCommand, type GameState } from "../../src/shared/core/command";
-import { recoverHamletPools } from "../../src/shared/hamlet/hamlet-return-pools";
-import { dungeonMonsterPoolThrough } from "../../src/shared/core/monster-pool-runtime";
+} from "../../../../data/src/shared/quests/quest-map-pairing";
+import {
+  asQuestMapPairingQuest,
+  basicQuests,
+} from "../../../../data/src/shared/quests/basic-quests";
+import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
+import { coreParty, coreQuestSources } from "../../helpers/core-quest";
+import { applyCommand, type GameState } from "../../../src/shared/core/command";
+import { recoverHamletPools } from "../../../src/shared/hamlet/hamlet-return-pools";
+import { dungeonMonsterPoolThrough } from "../../../src/shared/core/monster-pool-runtime";
 import {
   WEALD_CRONE_EXCEPTION_CARD_ID,
   WEALD_CRONE_EXCEPTION_INSTANCE_ID,
   spawnCircleOfWitchesEncounter,
-} from "../../src/weald/quests/p002-circle-of-witches-spawn";
-import { selectWealdRoomTile } from "../../src/weald/rooms/room-tile-selection";
-import { WEALD_APPROVED_ROOM_CARDS } from "../../src/weald/rooms/room-catalog";
-import type { SpawnCard } from "../../src/shared/core/spawn";
-import { questMonsterOutsidePoolInstanceIds } from "../../src/shared/quest/quest-monster-spawn";
+} from "../../../src/weald/quests/p002-circle-of-witches-spawn";
+import { selectWealdRoomTile } from "../../../src/weald/rooms/room-tile-selection";
+import { WEALD_APPROVED_ROOM_CARDS } from "../../../src/weald/rooms/room-catalog";
+import type { SpawnCard } from "../../../src/shared/core/spawn";
+import { questMonsterOutsidePoolInstanceIds } from "../../../src/shared/quest/quest-monster-spawn";
 
 const wealdSources = {
   ...coreQuestSources,

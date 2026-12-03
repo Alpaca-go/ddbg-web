@@ -1,25 +1,25 @@
 import { describe, expect, it } from "vitest";
-import medium from "../../../data/normalized/extension/weald/monster_medium.json";
-import large from "../../../data/normalized/extension/weald/monster_large.json";
-import curio from "../../../data/normalized/extension/weald/curio.json";
-import { wealdCurioFileSchema } from "../../../data/src/shared/curios/curio";
+import medium from "../../../../data/normalized/extension/weald/monster_medium.json";
+import large from "../../../../data/normalized/extension/weald/monster_large.json";
+import curio from "../../../../data/normalized/extension/weald/curio.json";
+import { wealdCurioFileSchema } from "../../../../data/src/shared/curios/curio";
 import {
   questsForCampaignLevel,
   questsForContentPacks,
   sandboxEmbarkQuestsForPacks,
   asQuestMapPairingQuest,
   basicQuests,
-} from "../../../data/src/shared/quests/basic-quests";
+} from "../../../../data/src/shared/quests/basic-quests";
 import {
   pickEmbarkQuestMapLayout,
   sandboxExpeditionEmbarkBlockReason,
-} from "../../../data/src/shared/quests/quest-map-pairing";
-import { createCoreDungeonQuest } from "../../src/shared/dungeon/dungeon-quest-entry";
-import { coreParty, coreQuestSources } from "../helpers/core-quest";
-import { applyCommand, type Command, type GameState } from "../../src/shared/core/command";
-import { recoverHamletPools } from "../../src/shared/hamlet/hamlet-return-pools";
-import { dungeonMonsterPoolThrough } from "../../src/shared/core/monster-pool-runtime";
-import { isQuestProvisionId } from "../../src/shared/quest/quest-provisions";
+} from "../../../../data/src/shared/quests/quest-map-pairing";
+import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
+import { coreParty, coreQuestSources } from "../../helpers/core-quest";
+import { applyCommand, type Command, type GameState } from "../../../src/shared/core/command";
+import { recoverHamletPools } from "../../../src/shared/hamlet/hamlet-return-pools";
+import { dungeonMonsterPoolThrough } from "../../../src/shared/core/monster-pool-runtime";
+import { isQuestProvisionId } from "../../../src/shared/quest/quest-provisions";
 
 const wealdSources = {
   ...coreQuestSources,

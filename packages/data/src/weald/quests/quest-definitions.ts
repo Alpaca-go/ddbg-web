@@ -1,270 +1,37 @@
-import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
-import { WEALD_QUEST_FRONT } from "./quest-cards";
-import fungalResearch from "../../../normalized/extension/weald/fungal_research_distribution.json";
-import circleOfWitches from "../../../normalized/extension/weald/circle_of_witches_distribution.json";
-import disinfection from "../../../normalized/extension/weald/disinfection_distribution.json";
-import purgeTheWoods from "../../../normalized/extension/weald/purge_the_woods_distribution.json";
-import patrolTheWoods from "../../../normalized/extension/weald/patrol_the_woods_distribution.json";
+import { fungalResearchQuest } from "./p001-fungal-research";
+import { circleOfWitchesQuest } from "./p002-circle-of-witches";
+import { disinfectionQuest } from "./p003-disinfection";
+import { purgeTheWoodsQuest } from "./p004-purge-the-woods";
+import { patrolTheWoodsQuest } from "./p005-patrol-the-woods";
+import { spreadersOfMiasmaQuest } from "./p006-spreaders-of-miasma";
+import { lostTreasuresQuest } from "./p007-lost-treasures";
+import { searchingInTheDarkQuest } from "./p008-searching-in-the-dark";
+import { houndsOfTheWoodsQuest } from "./p009-hounds-of-the-woods";
+import { lostSuppliesQuest } from "./p010-lost-supplies";
+import { noOtherWayQuest } from "./p011-no-other-way";
+import { greatUncleanOnesQuest } from "./p012-great-unclean-ones";
+import { finalSwipeQuest } from "./p013-final-swipe";
+import { theInfectedQuest } from "./p014-the-infected";
+import { whisperingWoodsQuest } from "./p015-whispering-woods";
 
+// 保留任务目录的发布顺序。
 export const wealdLevelOneQuestDefinitions = [
-  {
-    id: "quest:weald:p001",
-    name: "Fungal Research",
-    level: 1 as const,
-    xpKind: "broughtBack" as const,
-    roomsPerXp: 1,
-    broughtBackSubject: "necroticFungus" as const,
-    expeditionRegion: "weald" as const,
-    setAsideRoomCardIds: ["room:weald:03", "room:weald:06", "room:weald:08"] as const,
-    distribution: roomDistributionSchema.parse(fungalResearch),
-  },
-  {
-    id: "quest:weald:p002",
-    name: "Circle of Witches",
-    level: 1 as const,
-    xpKind: "objective" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "weald" as const,
-    setAsideRoomCardId: "room:weald:09" as const,
-    questExceptionSpawn: {
-      combatCardId: "monster_medium:weald:p015" as const,
-      monsterLevel: 2 as const,
-      count: 1 as const,
-    },
-    distribution: roomDistributionSchema.parse(circleOfWitches),
-  },
-  {
-    id: "quest:weald:p003",
-    name: "Disinfection",
-    level: 1 as const,
-    xpKind: "objective" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "weald" as const,
-    setAsideRoomCardId: "room:weald:05" as const,
-    startingPotions: 3 as const,
-    distribution: roomDistributionSchema.parse(disinfection),
-  },
-  {
-    id: "quest:weald:p004",
-    name: "Purge the Woods",
-    level: 1 as const,
-    xpKind: "lair" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "weald" as const,
-    /** R-248：出征怪物池 `monsterDrawScope: wealdLocalOnly`（仅 14 张当地实例可抽）。 */
-    monsterDrawScope: "wealdLocalOnly" as const,
-    distribution: roomDistributionSchema.parse(purgeTheWoods),
-  },
-  {
-    id: "quest:weald:p005",
-    name: "Patrol the Woods",
-    level: 1 as const,
-    xpKind: "all" as const,
-    roomsPerXp: 2,
-    maxRooms: 6,
-    expeditionRegion: "weald" as const,
-    distribution: roomDistributionSchema.parse(patrolTheWoods),
-  },
+  fungalResearchQuest,
+  circleOfWitchesQuest,
+  disinfectionQuest,
+  purgeTheWoodsQuest,
+  patrolTheWoodsQuest,
 ] as const;
 
 export const wealdHigherQuestDefinitions = [
-  {
-    id: "quest:weald:p015",
-    name: "Whispering Woods",
-    level: 3 as const,
-    xpKind: "lair" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "weald" as const,
-    distribution: roomDistributionSchema.parse({
-      questId: "quest:weald:p015",
-      source: `${WEALD_QUEST_FRONT} p15`,
-      counts: [
-        { kind: "empty", count: 1 },
-        { kind: "dark", count: 1 },
-        { kind: "curio", count: 1 },
-        { kind: "treasure", count: 1 },
-        { kind: "lair", count: 3 },
-        { kind: "trap", count: 1 },
-      ],
-    }),
-  },
-  {
-    id: "quest:weald:p007",
-    name: "Lost Treasures",
-    level: 2 as const,
-    xpKind: "treasure" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "weald" as const,
-    distribution: roomDistributionSchema.parse({
-      questId: "quest:weald:p007",
-      source: `${WEALD_QUEST_FRONT} p7`,
-      counts: [
-        { kind: "dark", count: 2 },
-        { kind: "treasure", count: 3 },
-        { kind: "lair", count: 1 },
-        { kind: "trap", count: 2 },
-      ],
-    }),
-  },
-  {
-    id: "quest:weald:p013",
-    name: "Final Swipe",
-    level: 3 as const,
-    xpKind: "all" as const,
-    roomsPerXp: 2,
-    maxRooms: 6,
-    expeditionRegion: "weald" as const,
-    distribution: roomDistributionSchema.parse({
-      questId: "quest:weald:p013",
-      source: `${WEALD_QUEST_FRONT} p13`,
-      counts: [
-        { kind: "dark", count: 1 },
-        { kind: "curio", count: 2 },
-        { kind: "treasure", count: 2 },
-        { kind: "lair", count: 2 },
-        { kind: "trap", count: 1 },
-      ],
-    }),
-  },
-  {
-    id: "quest:weald:p014",
-    name: "The Infected",
-    level: 3 as const,
-    xpKind: "lair" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "weald" as const,
-    distribution: roomDistributionSchema.parse({
-      questId: "quest:weald:p014",
-      source: `${WEALD_QUEST_FRONT} p14`,
-      counts: [
-        { kind: "dark", count: 2 },
-        { kind: "curio", count: 1 },
-        { kind: "lair", count: 3 },
-        { kind: "trap", count: 2 },
-      ],
-    }),
-  },
-  {
-    id: "quest:weald:p006",
-    name: "Spreaders of Miasma",
-    level: 2 as const,
-    xpKind: "objective" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "weald" as const,
-    distribution: roomDistributionSchema.parse({
-      questId: "quest:weald:p006",
-      source: `${WEALD_QUEST_FRONT} p6`,
-      counts: [
-        { kind: "objective", count: 3 },
-        { kind: "empty", count: 1 },
-        { kind: "dark", count: 1 },
-        { kind: "curio", count: 1 },
-        { kind: "lair", count: 1 },
-        { kind: "trap", count: 1 },
-      ],
-    }),
-  },
-  {
-    id: "quest:weald:p009",
-    name: "Hounds of the Woods",
-    level: 2 as const,
-    xpKind: "objective" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "weald" as const,
-    setAsideRoomCardIds: ["room:weald:01", "room:weald:03", "room:weald:06"] as const,
-    distribution: roomDistributionSchema.parse({
-      questId: "quest:weald:p009",
-      source: `${WEALD_QUEST_FRONT} p9`,
-      counts: [
-        { kind: "objective", count: 3 },
-        { kind: "empty", count: 1 },
-        { kind: "dark", count: 2 },
-        { kind: "curio", count: 1 },
-        { kind: "lair", count: 1 },
-      ],
-    }),
-  },
-  {
-    id: "quest:weald:p012",
-    name: "Great Unclean Ones",
-    level: 3 as const,
-    xpKind: "objective" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "weald" as const,
-    distribution: roomDistributionSchema.parse({
-      questId: "quest:weald:p012",
-      source: `${WEALD_QUEST_FRONT} p12`,
-      counts: [
-        { kind: "objective", count: 3 },
-        { kind: "empty", count: 2 },
-        { kind: "curio", count: 1 },
-        { kind: "treasure", count: 1 },
-        { kind: "lair", count: 1 },
-      ],
-    }),
-  },
-  {
-    id: "quest:weald:p008",
-    name: "Searching in the Dark",
-    level: 2 as const,
-    xpKind: "lair" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "weald" as const,
-    distribution: roomDistributionSchema.parse({
-      questId: "quest:weald:p008",
-      source: `${WEALD_QUEST_FRONT} p8`,
-      counts: [{ kind: "lair", count: 3 }],
-      randomizeNonObjective: 5,
-    }),
-  },
-  {
-    id: "quest:weald:p010",
-    name: "Lost Supplies",
-    level: 2 as const,
-    xpKind: "objective" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "weald" as const,
-    distribution: roomDistributionSchema.parse({
-      questId: "quest:weald:p010",
-      source: `${WEALD_QUEST_FRONT} p10`,
-      counts: [
-        { kind: "empty", count: 1 },
-        { kind: "dark", count: 1 },
-        { kind: "treasure", count: 2 },
-        { kind: "lair", count: 2 },
-        { kind: "trap", count: 2 },
-      ],
-    }),
-  },
-  {
-    id: "quest:weald:p011",
-    name: "No Other Way",
-    level: 3 as const,
-    xpKind: "objective" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "weald" as const,
-    setAsideRoomCardId: "room:weald:05",
-    distribution: roomDistributionSchema.parse({
-      questId: "quest:weald:p011",
-      source: `${WEALD_QUEST_FRONT} p11`,
-      counts: [
-        { kind: "objective", count: 3 },
-        { kind: "dark", count: 2 },
-        { kind: "lair", count: 2 },
-        { kind: "trap", count: 1 },
-      ],
-    }),
-  },
+  whisperingWoodsQuest,
+  lostTreasuresQuest,
+  finalSwipeQuest,
+  theInfectedQuest,
+  spreadersOfMiasmaQuest,
+  houndsOfTheWoodsQuest,
+  greatUncleanOnesQuest,
+  searchingInTheDarkQuest,
+  lostSuppliesQuest,
+  noOtherWayQuest,
 ] as const;
