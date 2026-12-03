@@ -10,13 +10,41 @@ import medium from "../../../../data/normalized/extension/cove/monster_medium.js
 import mediumHigher from "../../../../data/normalized/extension/cove/monster_medium_higher.json";
 import largeHigher from "../../../../data/normalized/extension/cove/monster_large_higher.json";
 import type { MonsterCardView } from "../../shared/core/monster-skill";
+import type { SkillSegment } from "../../core/heroes/hero-skill";
+import { COVE_PELAGIC_GROUPER_CARD_ID } from "../../../../data/src/cove/monsters/monster-pool";
 
-/** Q-186 停点：仅身份占位供牌堆 cardId 解析，不开放普通怪战斗。 */
-export function buildCoveEmbarkMonsterCatalog(): (MonsterCardView & {
+type CoveEmbarkMonster = MonsterCardView & {
   readonly name: string;
   readonly level: number;
   readonly dodge: number;
-})[] {
+  readonly stanceSlots: 1;
+};
+
+const confirmedIcon = (key: string) => ({ key, naming: "confirmed" as const });
+
+/** 旧 Cove 出征存档的身份占位投影。 */
+export function legacyCoveLevelOneMonster(
+  card: Pick<MonsterCardView, "id" | "type_position_tags"> & { readonly name: string },
+): CoveEmbarkMonster {
+  return {
+    id: card.id,
+    name: card.name,
+    level: 1,
+    life: 1,
+    dodge: 0,
+    speed: 0,
+    stanceSlots: 1,
+    type_position_tags: [...(card.type_position_tags ?? [])],
+    stanceGroups: [],
+    resistances: [],
+    immunities: [],
+    skills: [],
+    verification: { unverified: true },
+  };
+}
+
+/** 只投影普通出征已核准的战斗面；其余卡保留身份停点。 */
+export function buildCoveEmbarkMonsterCatalog(): CoveEmbarkMonster[] {
   const file = normalizedMonsterMediumFileSchema.parse(medium);
   if (
     file.sources.raw !== "extract/extension/cove/raw/monster_medium.json" ||
@@ -26,28 +54,101 @@ export function buildCoveEmbarkMonsterCatalog(): (MonsterCardView & {
   return COVE_LEVEL_ONE_MONSTER_IDENTITIES.map((identity) => {
     const source = file.cards.find((card) => card.id === identity.id);
     if (!source || source.level !== 1) throw new Error(`Cove 出征目录缺卡：${identity.id}`);
-    return {
+    const base = {
       id: identity.id,
       name: identity.name,
       level: 1,
-      life: 1,
       dodge: 0,
-      speed: 0,
       stanceSlots: 1 as const,
       type_position_tags: [...source.type_position_tags],
-      stanceGroups: [],
-      resistances: [],
-      immunities: [],
+      life: 1,
       skills: [],
       verification: { unverified: true },
+    };
+    if (identity.id !== COVE_PELAGIC_GROUPER_CARD_ID) return legacyCoveLevelOneMonster(base);
+
+    const profile = "skills" in source ? source.rules?.coveProfile : undefined;
+    if (
+      !profile ||
+      profile.cardId !== identity.id ||
+      profile.level !== 1 ||
+      !("skills" in source) ||
+      source.skills.length !== 2 ||
+      new Set(source.skills.map((skill) => skill.slot)).size !== 2 ||
+      source.skills.some(
+        (skill) =>
+          !skill.rules?.coveAttack ||
+          skill.rules.coveAttack.cardId !== identity.id ||
+          skill.rules.coveAttack.slot !== skill.slot ||
+          skill.effect_lines.length !== 0,
+      )
+    )
+      throw new Error("Cove Pelagic Grouper 缺少已核准战斗字段");
+    return {
+      ...base,
+      life: profile.life,
+      speed: profile.speed,
+      dodge: profile.dodge,
+      stanceGroups: profile.stanceGroups,
+      resistances: profile.resistances.map((key) => ({
+        key: `${key}_resist`,
+        naming: "confirmed",
+      })),
+      immunities: profile.immunities.map((key) => ({ key: `${key}_resist`, naming: "confirmed" })),
+      skills: source.skills.map((skill) => {
+        const attack = skill.rules!.coveAttack!;
+        const { crit, criticalDamage, acc, damage, range, targets } = attack;
+        if (
+          crit === undefined ||
+          criticalDamage === undefined ||
+          acc === undefined ||
+          damage === undefined ||
+          range === undefined ||
+          targets === undefined ||
+          attack.effects?.length ||
+          attack.shuffle ||
+          skill.target !== attack.target
+        )
+          throw new Error(`Cove Pelagic Grouper 的普通攻击字段不完整：${skill.slot}`);
+        const rangeIcon = confirmedIcon("range");
+        const lines: SkillSegment[][] = [
+          [
+            { type: "icon", icon: confirmedIcon("damage") },
+            { type: "icon", icon: rangeIcon },
+            { type: "text", text: String(range) },
+            ...Array.from({ length: targets }, () => ({
+              type: "icon" as const,
+              icon: confirmedIcon("target_hero"),
+            })),
+          ],
+        ];
+        return {
+          slot: skill.slot,
+          name: attack.name,
+          target: attack.target,
+          printed_labels: [
+            { label: "Crit", value: crit },
+            { label: "Acc", value: acc },
+          ],
+          unlabeled_numbers: [
+            { numeric: criticalDamage, anchor: { type: "printed_label" as const, label: "Crit" } },
+            { numeric: damage, anchor: { type: "printed_label" as const, label: "Acc" } },
+            {
+              numeric: range,
+              anchor: { type: "beside_icon" as const, left_icon: rangeIcon, inside_icon: null },
+            },
+          ],
+          lines,
+          effect_lines: [],
+        };
+      }),
+      verification: { unverified: false },
     };
   });
 }
 
 /** Q-186 停点：II／III 身份占位；参考卡不进战斗目录，大型战斗卡入牌堆 cardId。 */
-export function buildCoveHigherEmbarkMonsterCatalog(
-  level: 2 | 3,
-): (MonsterCardView & {
+export function buildCoveHigherEmbarkMonsterCatalog(level: 2 | 3): (MonsterCardView & {
   readonly name: string;
   readonly level: number;
   readonly dodge: number;

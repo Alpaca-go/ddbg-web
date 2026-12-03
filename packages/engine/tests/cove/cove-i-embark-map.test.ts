@@ -14,6 +14,10 @@ import { asQuestMapPairingQuest, basicQuests } from "../../../data/src/core/ques
 import { roomDistributionTokenTotal } from "../../../data/src/core/tiles/dungeon-layout";
 import { rebuildLocationQuestDecks } from "../../src/shared/quest/location-quest-sources";
 import type { MonsterPoolDeckState } from "../../src/shared/core/monster-pool-runtime";
+import { dungeonMonsterPoolThrough } from "../../src/shared/core/monster-pool-runtime";
+import { applyCommand } from "../../src/shared/core/command";
+import { COVE_PELAGIC_GROUPER_CARD_ID } from "../../../data/src/cove/monsters/monster-pool";
+import { createQuestSave, loadQuestSave } from "../../src/shared/quest/quest-save";
 import { createCoreDungeonQuest } from "../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty, coreQuestSources } from "../helpers/core-quest";
 import { COVE_APPROVED_ROOM_CARDS } from "../../src/cove/rooms/room-catalog";
@@ -35,6 +39,153 @@ const coveSources = {
 };
 
 describe("Cove I 级开图出征（整合分支）", () => {
+  it("Pelagic Grouper 从正式地点牌堆部署并开战，待审怪仍保留部署", () => {
+    const game = createCoreDungeonQuest(
+      17,
+      "quest:cove:p002",
+      "radiant",
+      coreParty,
+      coveSources,
+      true,
+      "full",
+      packs,
+    );
+    const d = game.dungeon!;
+    const lair = d.rooms.find((room) => room.kind === "lair")!;
+    const roomCard = COVE_APPROVED_ROOM_CARDS[0]!;
+    const pool = d.monsterPool!;
+    const catalog = dungeonMonsterPoolThrough(pool, 1);
+    const ground = {
+      ...game,
+      dungeon: {
+        ...d,
+        phase: "awaitingRoom" as const,
+        position: lair.id,
+        rooms: d.rooms.map((room) => (room.id === lair.id ? { ...room, revealed: true } : room)),
+        roomCards: {
+          ...d.roomCards!,
+          deck: COVE_APPROVED_ROOM_CARDS.filter((card) => card.id !== roomCard.id).map(
+            (card) => card.id,
+          ),
+          active: {
+            roomId: lair.id,
+            cardId: roomCard.id,
+            tileId: "room_tile:cove:01",
+            blockedReason: "",
+          },
+        },
+      },
+    };
+    for (const cardId of [COVE_PELAGIC_GROUPER_CARD_ID, "monster_medium:cove:p004"]) {
+      const local = catalog.filter((entry) => entry.cardId === cardId);
+      const common = catalog.filter(
+        (entry) =>
+          !entry.cardId.includes(":cove:") &&
+          d.battleCatalog!.monsters.some(
+            (card) => card.id === entry.cardId && !card.verification.unverified,
+          ),
+      );
+      const first = [...local, ...common];
+      const remaining = [...new Set([...first, ...catalog].map((entry) => entry.instanceId))];
+      const deployed = applyCommand(
+        {
+          ...ground,
+          dungeon: { ...ground.dungeon, monsterPool: { ...pool, remaining } },
+        },
+        { type: "prepareDungeonMonsters" },
+      );
+      expect(deployed.events.filter((event) => event.type === "commandRefused")).toEqual([]);
+      expect(
+        deployed.state.dungeon?.monsterPool?.active?.monsters.some(
+          (entry) => entry.cardId === cardId,
+        ),
+      ).toBe(true);
+      const started = applyCommand(deployed.state, { type: "startDungeonBattle" });
+      if (cardId === COVE_PELAGIC_GROUPER_CARD_ID) {
+        expect(started.events.filter((event) => event.type === "commandRefused")).toEqual([]);
+        expect(
+          started.state.battle?.entities.find((entry) => entry.monsterCardId === cardId),
+        ).toMatchObject({
+          life: 9,
+          dodge: 0,
+        });
+        expect(started.state.battle?.monsters?.find((entry) => entry.id === cardId)).toMatchObject({
+          speed: 1,
+          resistances: [{ key: "bleed_resist", naming: "confirmed" }],
+        });
+      } else {
+        expect(started.state).toBe(deployed.state);
+        expect(started.events).toEqual([expect.objectContaining({ type: "commandRefused" })]);
+      }
+    }
+  });
+
+  it("Cove 出征可重放旧占位存档，玩家状态仍严格比对", () => {
+    const start = {
+      seed: 17,
+      questId: "quest:cove:p002" as const,
+      mode: "radiant" as const,
+      party: coreParty.map((hero) => ({ ...hero, skillIds: [...hero.skillIds] })),
+      contentPacks: [...packs],
+    };
+    const game = createCoreDungeonQuest(
+      start.seed,
+      start.questId,
+      start.mode,
+      coreParty,
+      coveSources,
+      false,
+      null,
+      packs,
+    );
+    const save = createQuestSave(start, [], game, coveSources);
+    const old = structuredClone(save);
+    const snapshot = old.snapshot as unknown as typeof game;
+    const d = snapshot.dungeon!;
+    const restoredOld = {
+      ...old,
+      snapshot: {
+        ...snapshot,
+        dungeon: {
+          ...d,
+          battleCatalog: {
+            ...d.battleCatalog!,
+            monsters: d.battleCatalog!.monsters.map((card) =>
+              card.id === COVE_PELAGIC_GROUPER_CARD_ID
+                ? {
+                    id: card.id,
+                    name: "Pelagic Grouper",
+                    level: 1,
+                    life: 1,
+                    dodge: 0,
+                    speed: 0,
+                    stanceSlots: 1,
+                    type_position_tags: card.type_position_tags,
+                    stanceGroups: [],
+                    resistances: [],
+                    immunities: [],
+                    skills: [],
+                    verification: { unverified: true },
+                  }
+                : card,
+            ),
+          },
+          monsterPool: {
+            ...d.monsterPool!,
+            coveInstances: d.monsterPool!.coveInstances!.map((entry) => ({
+              ...entry,
+              combatReady: false,
+            })),
+          },
+        },
+      },
+    };
+    expect(loadQuestSave(restoredOld, coveSources).game).toEqual(
+      loadQuestSave(save, coveSources).game,
+    );
+    restoredOld.snapshot.dungeon.gold++;
+    expect(() => loadQuestSave(restoredOld, coveSources)).toThrow(/快照与回放不一致/);
+  });
   it("未选 Cove 包时不重建地点牌堆", () => {
     expect(() => rebuildLocationQuestDecks(coveSources, "cove", 1, ["core"])).toThrow(/Cove/);
   });

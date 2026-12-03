@@ -1,15 +1,19 @@
 import { z } from "zod";
 import { normalizedMonsterMediumFileSchema } from "../../shared/schema";
-import { COVE_HIGHER_MONSTER_IDENTITIES, COVE_LEVEL_ONE_MONSTER_IDENTITIES } from "./monsters.build";
+import {
+  COVE_HIGHER_MONSTER_IDENTITIES,
+  COVE_LEVEL_ONE_MONSTER_IDENTITIES,
+} from "./monsters.build";
 import { normalizedMonsterLargeFileSchema } from "../../shared/schema";
+
+export const COVE_PELAGIC_GROUPER_CARD_ID = "monster_medium:cove:p007";
 
 const instanceSchema = z.strictObject({
   instanceId: z.string().regex(/^monster-deck:cove:p\d{3}$/),
   cardId: z.string().regex(/^monster_medium:cove:p\d{3}$/),
   edge: z.enum(["front", "back"]),
   stanceSlots: z.literal(1),
-  /** I 级目录仅登记牌堆实体身份；Q-186 未核准，不授予战斗运行时。 */
-  combatReady: z.literal(false),
+  combatReady: z.boolean(),
 });
 
 /** R9–R10、C1：medium 六种 I 级普通怪共 17 张印刷实体，无大型映射副本。 */
@@ -17,6 +21,10 @@ export const coveLevelOneMonsterInstancesSchema = z
   .array(instanceSchema)
   .length(17)
   .superRefine((instances, ctx) => {
+    if (
+      instances.some((entry) => entry.combatReady && entry.cardId !== COVE_PELAGIC_GROUPER_CARD_ID)
+    )
+      ctx.addIssue({ code: "custom", message: "Cove I 级实体包含未经核准的战斗卡" });
     if (new Set(instances.map((entry) => entry.instanceId)).size !== 17)
       ctx.addIssue({ code: "custom", message: "Cove I 级实体不可重复或截断" });
     const pages = instances
@@ -56,7 +64,7 @@ export function buildCoveLevelOneMonsterInstances(
       cardId: card.id,
       edge,
       stanceSlots: 1 as const,
-      combatReady: false as const,
+      combatReady: card.id === COVE_PELAGIC_GROUPER_CARD_ID,
     }));
   });
   return coveLevelOneMonsterInstancesSchema.parse(instances);
@@ -80,9 +88,14 @@ export function coveHigherMonsterInstancesSchema(level: 2 | 3) {
       const cardIds =
         level === 2
           ? (["monster_large:cove:p001", "monster_large:cove:p002"] as const)
-          : (["monster_medium:cove:p020", "monster_medium:cove:p020", "monster_medium:cove:p020"] as const);
+          : ([
+              "monster_medium:cove:p020",
+              "monster_medium:cove:p020",
+              "monster_medium:cove:p020",
+            ] as const);
       const stanceSlots = level === 2 ? ([2, 2] as const) : ([1, 1, 1] as const);
-      const edges = level === 2 ? (["front", "front"] as const) : (["back", "back", "back"] as const);
+      const edges =
+        level === 2 ? (["front", "front"] as const) : (["back", "back", "back"] as const);
       const expected = pages.map((page, index) => ({
         instanceId: `monster-deck:cove:p${String(page).padStart(3, "0")}`,
         cardId: cardIds[index]!,
@@ -127,9 +140,9 @@ export function buildCoveHigherMonsterInstances(
   )
     throw new Error("Cove 高等级怪物牌堆来源不符");
   const mediumIds = new Set<string>(
-    COVE_HIGHER_MONSTER_IDENTITIES.filter((entry) => entry.level === level && entry.id.startsWith("monster_medium:")).map(
-      (entry) => entry.id,
-    ),
+    COVE_HIGHER_MONSTER_IDENTITIES.filter(
+      (entry) => entry.level === level && entry.id.startsWith("monster_medium:"),
+    ).map((entry) => entry.id),
   );
   const mediumCards = medium.cards.filter((card) => mediumIds.has(card.id) && card.level === level);
   const largeCards = large.cards.filter((card) => card.level === level);
@@ -151,7 +164,9 @@ export function buildCoveHigherMonsterInstances(
       const instances = reference.pages.map((page) => {
         const combat = combatByPage.get(page);
         if (!combat) throw new Error(`Cove II Uca Major 参考卡页映射缺失：p${page}`);
-        const edges = reference.type_position_tags.filter((tag) => tag === "Front" || tag === "Back");
+        const edges = reference.type_position_tags.filter(
+          (tag) => tag === "Front" || tag === "Back",
+        );
         if (edges.length !== 1 || edges[0] !== "Front")
           throw new Error("Cove II Uca Major 参考卡部署身份不符");
         return {

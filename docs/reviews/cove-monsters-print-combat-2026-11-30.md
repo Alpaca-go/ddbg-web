@@ -53,3 +53,17 @@
 - `pnpm typecheck`、`pnpm lint`
 - `packages/data/tests/cove/monsters/monsters.build.test.ts`
 - `packages/engine/tests/shared/core/content-packs.test.ts`
+
+## 2026-12-03 普通出征接线
+
+Pelagic Grouper（medium FRONT p7–9）的 Seaward Slash 与 Spearfishing 均无附加效果行。正式 I 级地点牌堆的三张副本已接入战斗，使用本稿核对的攻击、抗性与选招记录。旧存档可从可信回放恢复原占位目录，继续严格校验牌序、游标和玩家状态。
+
+| 怪物                       | 接线进度与剩余复核                                                                                                                 |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Deep Stinger（p10–12）     | 12 月 3 日词典已核准 Shocker 的 1t Debuff、Salty Gouge 的 2t Debuff 和两招的 Disease 图样。下一批逐位置复核目标和触发后可接线。    |
+| Sea Maggot（p13–15）       | Brine 的 2t 图样已有 Debuff 词条，同行末项是 Disease。正式普通牌堆仍待接线。Siren 召唤物曾临时按 Blight 解释，需对照同页一并核对。 |
+| Pelagic Guardian（p16–17） | 当前提取为 Octosestus 目标流血 2×2t，Barnacle Barrier 自身 Guard 1t、Buff 2t。需对照卡面与召唤物版本，验证两种效果的实际结算。     |
+| Drowned Thrall（p4–6）     | The Revenge 的 10 点伤口已有 12 月 3 日核准记录。需落实攻击结算后的受伤主体、时序及死亡交接。                                      |
+| Pelagic Shaman（p1–3）     | 需核 Call of the Deep 的治疗和 Buff 目标，以及技能 3 的选招条件。                                                                  |
+
+图标依据见 [12 月 3 日 13 枚词典记录](./cove-kyries-2026-12-03-13-icons-dictionary.md) 与 [10 点伤口核准](./cove-t62u-merged-into-2026-12-03.md)。

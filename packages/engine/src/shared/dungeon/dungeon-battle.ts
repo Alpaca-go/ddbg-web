@@ -88,10 +88,7 @@ import {
   selectWealdRoomTile,
   wealdRoomCardFromUnknown,
 } from "../../weald/rooms/room-tile-selection";
-import {
-  coveRoomCardFromUnknown,
-  selectCoveRoomTile,
-} from "../../cove/rooms/room-tile-selection";
+import { coveRoomCardFromUnknown, selectCoveRoomTile } from "../../cove/rooms/room-tile-selection";
 import { wealdPackSelected } from "../../weald/mechanics";
 import { applyCoveQuestBattleAreaMarkers } from "../../cove/quests/cove-quest-area-markers";
 import { covePackSelected } from "../../cove/mechanics";
@@ -358,6 +355,17 @@ export function startDungeonBattle(state: GameState): ApplyResult {
           entry.cardId === card.id &&
           entry.stanceSlots === spawn.stanceSlots,
       );
+    const coveLocal =
+      covePackSelected(d.contentPacks) &&
+      d.monsterPool?.location === "cove" &&
+      d.monsterPool.coveSourceVersion === undefined &&
+      d.monsterPool.coveInstances?.some(
+        (entry) =>
+          entry.combatReady &&
+          entry.instanceId === spawn.instanceId &&
+          entry.cardId === card.id &&
+          entry.stanceSlots === spawn.stanceSlots,
+      );
     const approvedWealdHigher =
       wealdLocal &&
       ((d.whisperingWoodsQuest === true && d.questDistribution?.questId === "quest:weald:p015") ||
@@ -384,7 +392,9 @@ export function startDungeonBattle(state: GameState): ApplyResult {
             ? approvedWealdHigher
               ? d.monsterPool!.wealdMonsterLevel!
               : 1
-            : identity?.level) ||
+            : coveLocal
+              ? 1
+              : identity?.level) ||
         (!approvedForcedWeald &&
           !allowPrintedLevel &&
           !curioGuardSpawn &&

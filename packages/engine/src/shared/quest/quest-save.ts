@@ -15,6 +15,8 @@ import { FUNDRAISER_PROMPT } from "../dungeon/dungeon-quest";
 import type { Command, GameEvent, GameState } from "../core/command";
 import { normalizeContentPacks } from "../../../../data/src/shared/content-packs";
 import { basicQuestEnabledForContentPacks } from "../../../../data/src/core/quests/basic-quests";
+import { COVE_PELAGIC_GROUPER_CARD_ID } from "../../../../data/src/cove/monsters/monster-pool";
+import { legacyCoveLevelOneMonster } from "../../cove/monsters/embark-monster-catalog";
 
 /** 忽略JSON键顺序及不可序列化的undefined；保留数组/牌堆顺序。 */
 function canonical(value: unknown): string {
@@ -46,6 +48,52 @@ function canonicalReplay(game: GameState, legacySave: boolean): string {
   const { legacyCardReview: _legacy, ...trinketChoice } = game.trinketChoice;
   void _legacy;
   return canonical({ ...game, trinketChoice });
+}
+
+function legacyCoveGrouperSnapshot(game: GameState): GameState | undefined {
+  const d = game.dungeon;
+  const pool = d?.monsterPool;
+  const catalog = d?.battleCatalog;
+  const grouper = catalog?.monsters.find((card) => card.id === COVE_PELAGIC_GROUPER_CARD_ID);
+  if (
+    !d ||
+    pool?.location !== "cove" ||
+    pool.coveSourceVersion !== undefined ||
+    !pool.coveInstances ||
+    !catalog ||
+    !grouper ||
+    !("skills" in grouper) ||
+    grouper.verification.unverified ||
+    game.battle?.entities.some((entity) => entity.monsterCardId === grouper.id)
+  )
+    return undefined;
+  const placeholder = legacyCoveLevelOneMonster(grouper);
+  return {
+    ...game,
+    dungeon: {
+      ...d,
+      battleCatalog: {
+        ...catalog,
+        monsters: catalog.monsters.map((card) => (card.id === grouper.id ? placeholder : card)),
+      },
+      monsterPool: {
+        ...pool,
+        coveInstances: pool.coveInstances.map((entry) =>
+          entry.cardId === grouper.id ? { ...entry, combatReady: false } : entry,
+        ),
+      },
+    },
+    ...(game.battle?.monsters
+      ? {
+          battle: {
+            ...game.battle,
+            monsters: game.battle.monsters.map((card) =>
+              card.id === grouper.id ? placeholder : card,
+            ),
+          },
+        }
+      : {}),
+  };
 }
 
 function replay(
@@ -334,6 +382,12 @@ export function loadQuestSave(
         restored.game,
       ),
     );
+  if (restoredKey !== snapshotKey) {
+    // 只比对可信回放的旧占位投影，牌堆顺序、RNG 和玩家状态仍逐项匹配。
+    const legacyCove = legacyCoveGrouperSnapshot(restored.game);
+    if (legacyCove && canonicalReplay(legacyCove, legacySave) === snapshotKey)
+      snapshotKey = restoredKey;
+  }
   if (restoredKey !== snapshotKey && save.start.questId === "quest:p019") {
     const previousDungeon = (save.snapshot as GameState | null)?.dungeon;
     const oldSetup =
