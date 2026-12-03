@@ -1,9 +1,12 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { resolveMonsterSkill, type MonsterCardView } from "../../../src/shared/core/monster-skill";
+import {
+  resolveMonsterSkill,
+  type MonsterCardView,
+} from "../../../../src/shared/core/monster-skill";
 const cards: MonsterCardView[] = JSON.parse(
   readFileSync(
-    new URL("../../../../data/normalized/corebox/monster_large.json", import.meta.url),
+    new URL("../../../../../data/normalized/corebox/monster_large.json", import.meta.url),
     "utf8",
   ),
 ).cards;

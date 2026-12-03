@@ -9,6 +9,8 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 
 ## 当前进度与下一步
 
+- **2026-12-03 怪物与 Boss 测试目录整理首批。** 核心盒 Ghoul p003 与 Rattler p053 的三个单卡测试移入 `tests/core/monsters/` 并按印刷页命名。四个 Reflection 测试移入 `tests/core/bosses/ancestor/`，Templars 的 Torment 测试移入 `tests/core/bosses/templars/`。测试断言、运行时代码、canonical ID 和发布文件均保持原样。定向 Vitest 23 文件、136 项通过、1 项沿用原跳过；引擎 typecheck、改动文件 lint 和格式检查通过。人工实机暂缓，后续目录批次以具有明确单卡或单 Boss 归属的文件为范围，既有规则待确认项继续保留。
+
 - **2026-12-03 Playwright 核心存档夹具。** 再出征和 3 条村庄回归改用应用的本机存档写入与解码接口，等写入完成后再刷新或读取快照。本机 Node 24.20.0 下关闭重试串行验证 4 项全部通过，包含修道院 Chant 跨日断言；Web typecheck、改动文件 lint 和格式检查通过。Weald 的三个基线失败分批排查，既有规则待确认项继续保留。
 
 - **2026-12-03 结构整理合入。** `563a5030` 和 `12de70a3` 一并提交至 [PR #890](https://github.com/Alpaca-go/ddbg-web/pull/890)。本地验证见以下两条。CI 对照基线为 `efdec5b5`，该基线的质量检查通过，Playwright 为 82 项通过、1 项跳过、7 项失败；本批逐项比对和最终合入结果记在 PR。既有规则待确认项继续跟踪。QuestMap 单张测试副本、怪物和 Boss 目录整理留待相关功能变更。
