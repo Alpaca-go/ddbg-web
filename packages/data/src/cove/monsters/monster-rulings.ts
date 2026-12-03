@@ -23,6 +23,7 @@ export const coveMonsterProfileSchema = z.strictObject({
   immunities: z.array(z.enum(["stun", "bleed", "blight", "debuff"])),
   shuffleResist: z.boolean().optional(),
   shuffleImmune: z.boolean().optional(),
+  innateProtection: z.boolean().optional(),
 });
 
 /** R-COVE-230：技能 Crit / critDamage / Acc / damage 与印刷签名。 */
@@ -166,13 +167,25 @@ export const COVE_MONSTER_ATTACK_RULES = [
   combat(SG, 2, "Offkilter Jig", "Crowded", [0, 1, 9, 0], 2, 2, {
     shuffle: { scope: "self", direction: "push", distance: 2 },
   }),
-  combat(UM, 1, "Arterial Pinch", "Closest", [1, 4, 9, 2], 1, 1),
+  combat(UM, 1, "Arterial Pinch", "Closest", [1, 4, 9, 2], 1, 1, {
+    effects: [
+      { type: "status", scope: "target", kind: "bleed", amount: 3, duration: 3 },
+      { type: "status", scope: "target", kind: "debuff", duration: 2 },
+    ],
+  }),
   combat(UM, 2, "Tidal Slam", "Closest", [1, 11, 9, 7], 1, 1, {
     shuffle: { scope: "target", direction: "push", distance: 3 },
+    effects: [{ type: "status", scope: "target", kind: "stun", duration: 1 }],
   }),
-  combat(UM2, 1, "Arterial Pinch", "Closest", [1, 4, 9, 2], 1, 1),
+  combat(UM2, 1, "Arterial Pinch", "Closest", [1, 4, 9, 2], 1, 1, {
+    effects: [
+      { type: "status", scope: "target", kind: "bleed", amount: 3, duration: 3 },
+      { type: "status", scope: "target", kind: "debuff", duration: 2 },
+    ],
+  }),
   combat(UM2, 2, "Tidal Slam", "Closest", [1, 11, 9, 7], 1, 1, {
     shuffle: { scope: "target", direction: "push", distance: 3 },
+    effects: [{ type: "status", scope: "target", kind: "stun", duration: 1 }],
   }),
 ] as const;
 

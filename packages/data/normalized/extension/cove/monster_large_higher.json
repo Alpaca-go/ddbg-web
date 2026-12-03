@@ -630,12 +630,12 @@
           "life": 39,
           "pages": [1],
           "level": 2,
-          "dodge": 0,
+          "dodge": 1,
           "speed": 1,
           "stanceSlots": 2,
           "stanceGroups": [
             {
-              "stances": ["aggressive", "defensive", "ranged", "support"],
+              "stances": ["aggressive", "defensive"],
               "rollTable": [
                 {
                   "min": 1,
@@ -648,19 +648,24 @@
                   "skill": 2
                 }
               ]
+            },
+            {
+              "stances": ["ranged", "support"],
+              "skill": 1
             }
           ],
           "resistanceIcons": ["11005c7ecb", "ec94a38a82", "8caa75b6bb"],
           "immunityIcons": [],
           "resistances": ["stun", "bleed"],
           "immunities": [],
-          "shuffleImmune": true
+          "shuffleResist": true,
+          "innateProtection": true
         },
         "resistances": ["stun", "bleed"],
         "immunities": [],
-        "shuffleImmune": true
+        "shuffleResist": true
       },
-      "dodge": 0,
+      "dodge": 1,
       "speed": 1,
       "resistances": [
         {
@@ -996,7 +1001,22 @@
               "damage": 2,
               "range": 1,
               "targets": 1,
-              "effectSignatures": ["{45f3b5fdda}3{a7453810d8}3t,{f809025a0b}2t"]
+              "effectSignatures": ["{45f3b5fdda}3{a7453810d8}3t,{f809025a0b}2t"],
+              "effects": [
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "bleed",
+                  "duration": 3,
+                  "amount": 3
+                },
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "debuff",
+                  "duration": 2
+                }
+              ]
             }
           }
         },
@@ -1278,6 +1298,12 @@
               "targets": 1,
               "effectSignatures": ["{45f3b5fdda}{11005c7ecb}1t,{e1224986ff}Push3"],
               "effects": [
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "stun",
+                  "duration": 1
+                },
                 {
                   "type": "shuffle",
                   "scope": "target",
@@ -1602,7 +1628,7 @@
       ],
       "stanceGroups": [
         {
-          "stances": ["aggressive", "defensive", "ranged", "support"],
+          "stances": ["aggressive", "defensive"],
           "rollTable": [
             {
               "min": 1,
@@ -1615,9 +1641,14 @@
               "skill": 2
             }
           ]
+        },
+        {
+          "stances": ["ranged", "support"],
+          "skill": 1
         }
       ],
-      "back_texts": []
+      "back_texts": [],
+      "innateProtection": true
     },
     {
       "id": "monster_large:cove:p002",
@@ -2236,12 +2267,12 @@
           "life": 39,
           "pages": [2],
           "level": 2,
-          "dodge": 0,
+          "dodge": 1,
           "speed": 1,
           "stanceSlots": 2,
           "stanceGroups": [
             {
-              "stances": ["aggressive", "defensive", "ranged", "support"],
+              "stances": ["aggressive", "defensive"],
               "rollTable": [
                 {
                   "min": 1,
@@ -2254,19 +2285,24 @@
                   "skill": 2
                 }
               ]
+            },
+            {
+              "stances": ["ranged", "support"],
+              "skill": 1
             }
           ],
           "resistanceIcons": ["11005c7ecb", "ec94a38a82", "8caa75b6bb"],
           "immunityIcons": [],
           "resistances": ["stun", "bleed"],
           "immunities": [],
-          "shuffleImmune": true
+          "shuffleResist": true,
+          "innateProtection": true
         },
         "resistances": ["stun", "bleed"],
         "immunities": [],
-        "shuffleImmune": true
+        "shuffleResist": true
       },
-      "dodge": 0,
+      "dodge": 1,
       "speed": 1,
       "resistances": [
         {
@@ -2602,7 +2638,22 @@
               "damage": 2,
               "range": 1,
               "targets": 1,
-              "effectSignatures": ["{45f3b5fdda}3{a7453810d8}3t,{f809025a0b}2t"]
+              "effectSignatures": ["{45f3b5fdda}3{a7453810d8}3t,{f809025a0b}2t"],
+              "effects": [
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "bleed",
+                  "duration": 3,
+                  "amount": 3
+                },
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "debuff",
+                  "duration": 2
+                }
+              ]
             }
           }
         },
@@ -2884,6 +2935,12 @@
               "targets": 1,
               "effectSignatures": ["{45f3b5fdda}{11005c7ecb}1t,{e1224986ff}Push3"],
               "effects": [
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "stun",
+                  "duration": 1
+                },
                 {
                   "type": "shuffle",
                   "scope": "target",
@@ -3208,7 +3265,7 @@
       ],
       "stanceGroups": [
         {
-          "stances": ["aggressive", "defensive", "ranged", "support"],
+          "stances": ["aggressive", "defensive"],
           "rollTable": [
             {
               "min": 1,
@@ -3221,9 +3278,14 @@
               "skill": 2
             }
           ]
+        },
+        {
+          "stances": ["ranged", "support"],
+          "skill": 1
         }
       ],
-      "back_texts": []
+      "back_texts": [],
+      "innateProtection": true
     }
   ]
 }

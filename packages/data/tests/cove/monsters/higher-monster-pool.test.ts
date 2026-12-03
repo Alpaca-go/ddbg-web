@@ -16,9 +16,13 @@ const higher = () => ({
 
 describe("Cove II／III 当地实体目录", () => {
   it.each([2, 3] as const)("%i 级实例与印刷页、部署一致", (level) => {
-  const instances = buildCoveHigherMonsterInstances(level, higher().mediumHigher, higher().largeHigher);
+    const instances = buildCoveHigherMonsterInstances(
+      level,
+      higher().mediumHigher,
+      higher().largeHigher,
+    );
     expect(coveHigherMonsterInstancesSchema(level).parse(instances)).toEqual(instances);
-    expect(instances.every((entry) => entry.combatReady === false)).toBe(true);
+    expect(instances.every((entry) => entry.combatReady === (level === 2))).toBe(true);
     if (level === 2) {
       expect(instances).toHaveLength(2);
       expect(instances.map((entry) => entry.instanceId)).toEqual([

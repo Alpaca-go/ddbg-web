@@ -53,3 +53,9 @@
 - `pnpm typecheck`、`pnpm lint`
 - `packages/data/tests/cove/monsters/monsters.build.test.ts`
 - `packages/engine/tests/shared/core/content-packs.test.ts`（I 级隔离：medium=6、large=0；排除表 15 条）
+
+## 印刷核图续接
+
+- Uca Major：中型正面 p18 白色标记对应大型正面 p1，p19 黑色标记对应 p2。两张大型卡均为 Life 39、Dodge 1、Speed 1，立绘下的护甲为 R24 常驻 Protection。蓝色位移图标位于左侧抗性栏。进攻与防御 d10 1–5 选技能 1、6–10 选技能 2，远程与辅助固定技能 1。
+- Uca Major 普通 II 级牌堆两张实体已接战斗。Arterial Pinch 施加 Bleed 3×3t 与 Debuff 2t，Tidal Slam 施加 Stun 1t 与 Push 3。I 级任务 p003 的跨级指定部署仍需单独验收。
+- Squiffy Ghast：中型正面 p20 的 Offkilter Jig 确有四个黄色英雄目标标记，红色负面怪癖牌位于目标效果行、压力 +1 之后。印刷目标上限与现有目录写入的 2 不一致；当前批次保留 III 级战斗停点。

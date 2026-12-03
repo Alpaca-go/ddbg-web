@@ -13,6 +13,10 @@ export const COVE_LEVEL_ONE_COMBAT_CARD_IDS: readonly string[] = [
   "monster_medium:cove:p013",
   "monster_medium:cove:p016",
 ];
+export const COVE_LEVEL_TWO_COMBAT_CARD_IDS: readonly string[] = [
+  "monster_large:cove:p001",
+  "monster_large:cove:p002",
+];
 
 const instanceSchema = z.strictObject({
   instanceId: z.string().regex(/^monster-deck:cove:p\d{3}$/),
@@ -83,7 +87,7 @@ const higherInstanceSchema = z.strictObject({
   cardId: z.string().regex(/^monster_(medium|large):cove:p\d{3}$/),
   edge: z.enum(["front", "back"]),
   stanceSlots: z.union([z.literal(1), z.literal(2)]),
-  combatReady: z.literal(false),
+  combatReady: z.boolean(),
 });
 
 /** R9–R10、C1：II／III 当地实体清单；Uca Major 参考卡按印刷页映射两张大型战斗卡。 */
@@ -95,7 +99,7 @@ export function coveHigherMonsterInstancesSchema(level: 2 | 3) {
     .superRefine((instances, ctx) => {
       const cardIds =
         level === 2
-          ? (["monster_large:cove:p001", "monster_large:cove:p002"] as const)
+          ? COVE_LEVEL_TWO_COMBAT_CARD_IDS
           : ([
               "monster_medium:cove:p020",
               "monster_medium:cove:p020",
@@ -109,7 +113,6 @@ export function coveHigherMonsterInstancesSchema(level: 2 | 3) {
         cardId: cardIds[index]!,
         edge: edges[index]!,
         stanceSlots: stanceSlots[index]!,
-        combatReady: false as const,
       }));
       if (
         new Set(instances.map((entry) => entry.instanceId)).size !== pages.length ||
@@ -121,7 +124,7 @@ export function coveHigherMonsterInstancesSchema(level: 2 | 3) {
                 row.cardId === entry.cardId &&
                 row.edge === entry.edge &&
                 row.stanceSlots === entry.stanceSlots &&
-                row.combatReady === false,
+                (level === 2 || row.combatReady === false),
             ),
         )
       )
@@ -131,7 +134,7 @@ export function coveHigherMonsterInstancesSchema(level: 2 | 3) {
 
 export type CoveHigherMonsterInstance = z.infer<typeof higherInstanceSchema>;
 
-/** 从 II／III 核准分文件目录构造未洗牌当地实例；不开放战斗运行时。 */
+/** II 级参考卡白色 p18→大型 p1、黑色 p19→大型 p2，III 级保留停点。 */
 export function buildCoveHigherMonsterInstances(
   level: 2 | 3,
   mediumInput: unknown,
@@ -182,7 +185,7 @@ export function buildCoveHigherMonsterInstances(
           cardId: combat.id,
           edge: "front" as const,
           stanceSlots: 2 as const,
-          combatReady: false as const,
+          combatReady: true,
         };
       });
       return coveHigherMonsterInstancesSchema(2).parse(instances);

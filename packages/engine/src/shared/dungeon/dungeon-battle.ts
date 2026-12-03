@@ -358,7 +358,6 @@ export function startDungeonBattle(state: GameState): ApplyResult {
     const coveLocal =
       covePackSelected(d.contentPacks) &&
       d.monsterPool?.location === "cove" &&
-      d.monsterPool.coveSourceVersion === undefined &&
       d.monsterPool.coveInstances?.some(
         (entry) =>
           entry.combatReady &&
@@ -393,7 +392,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
               ? d.monsterPool!.wealdMonsterLevel!
               : 1
             : coveLocal
-              ? 1
+              ? (d.monsterPool!.coveMonsterLevel ?? 1)
               : identity?.level) ||
         (!approvedForcedWeald &&
           !allowPrintedLevel &&
@@ -402,6 +401,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
         (card.level !== 1 &&
           !approvedForcedWeald &&
           !approvedWealdHigher &&
+          !coveLocal &&
           !hasApprovedHigherMonsterFields(card)))
     )
       return refuse(`${card.name} 的等级 / 高等级限定批准不符，保留部署（R-082、R-083、R-048）`);

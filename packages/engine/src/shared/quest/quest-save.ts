@@ -15,8 +15,11 @@ import { FUNDRAISER_PROMPT } from "../dungeon/dungeon-quest";
 import type { Command, GameEvent, GameState } from "../core/command";
 import { normalizeContentPacks } from "../../../../data/src/shared/content-packs";
 import { basicQuestEnabledForContentPacks } from "../../../../data/src/core/quests/basic-quests";
-import { COVE_LEVEL_ONE_COMBAT_CARD_IDS } from "../../../../data/src/cove/monsters/monster-pool";
-import { legacyCoveLevelOneMonster } from "../../cove/monsters/embark-monster-catalog";
+import {
+  COVE_LEVEL_ONE_COMBAT_CARD_IDS,
+  COVE_LEVEL_TWO_COMBAT_CARD_IDS,
+} from "../../../../data/src/cove/monsters/monster-pool";
+import { legacyCoveMonster } from "../../cove/monsters/embark-monster-catalog";
 
 /** 忽略JSON键顺序及不可序列化的undefined；保留数组/牌堆顺序。 */
 function canonical(value: unknown): string {
@@ -54,23 +57,22 @@ function legacyCoveMonsterSnapshot(game: GameState): GameState | undefined {
   const d = game.dungeon;
   const pool = d?.monsterPool;
   const catalog = d?.battleCatalog;
+  const ids =
+    pool?.coveSourceVersion === undefined
+      ? COVE_LEVEL_ONE_COMBAT_CARD_IDS
+      : COVE_LEVEL_TWO_COMBAT_CARD_IDS;
   if (
     !d ||
     pool?.location !== "cove" ||
-    pool.coveSourceVersion !== undefined ||
     !pool.coveInstances ||
     !catalog ||
-    game.battle?.entities.some((entity) =>
-      COVE_LEVEL_ONE_COMBAT_CARD_IDS.includes(entity.monsterCardId ?? ""),
-    )
+    game.battle?.entities.some((entity) => ids.includes(entity.monsterCardId ?? ""))
   )
     return undefined;
   const placeholders = new Map(
     catalog.monsters.flatMap((card) =>
-      COVE_LEVEL_ONE_COMBAT_CARD_IDS.includes(card.id) &&
-      "skills" in card &&
-      !card.verification.unverified
-        ? [[card.id, legacyCoveLevelOneMonster(card)] as const]
+      ids.includes(card.id) && "skills" in card && !card.verification.unverified
+        ? [[card.id, legacyCoveMonster(card)] as const]
         : [],
     ),
   );

@@ -22,6 +22,11 @@ const rollSquiffy = [
   { min: 4, max: 10, skill: 2 },
 ] as const;
 
+const ucaStanceGroups = [
+  { stances: ["aggressive", "defensive"] as const, rollTable: roll15 },
+  { stances: ["ranged", "support"] as const, skill: 1 },
+];
+
 const profiles = [
   {
     cardId: "monster_medium:cove:p001",
@@ -153,10 +158,10 @@ const profiles = [
     life: 39,
     pages: [1],
     level: 2 as const,
-    dodge: 0,
+    dodge: 1,
     speed: 1,
     stanceSlots: 2 as const,
-    stanceGroups: [{ stances: [...COVE_MONSTER_STANCES], rollTable: roll15 }],
+    stanceGroups: ucaStanceGroups,
     resistanceIcons: [
       printSourceIcon("extension/cove/raw/monster_large.json:monster_large:cove:p001:front:8"),
       printSourceIcon("extension/cove/raw/monster_large.json:monster_large:cove:p001:front:9"),
@@ -165,7 +170,8 @@ const profiles = [
     immunityIcons: [],
     resistances: ["stun", "bleed"] as const,
     immunities: [] as const,
-    shuffleImmune: true,
+    shuffleResist: true,
+    innateProtection: true,
   },
   {
     cardId: "monster_large:cove:p002",
@@ -173,10 +179,10 @@ const profiles = [
     life: 39,
     pages: [2],
     level: 2 as const,
-    dodge: 0,
+    dodge: 1,
     speed: 1,
     stanceSlots: 2 as const,
-    stanceGroups: [{ stances: [...COVE_MONSTER_STANCES], rollTable: roll15 }],
+    stanceGroups: ucaStanceGroups,
     resistanceIcons: [
       printSourceIcon("extension/cove/raw/monster_large.json:monster_large:cove:p002:front:8"),
       printSourceIcon("extension/cove/raw/monster_large.json:monster_large:cove:p002:front:9"),
@@ -185,7 +191,8 @@ const profiles = [
     immunityIcons: [],
     resistances: ["stun", "bleed"] as const,
     immunities: [] as const,
-    shuffleImmune: true,
+    shuffleResist: true,
+    innateProtection: true,
   },
 ];
 
