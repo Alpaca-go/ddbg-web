@@ -173,3 +173,9 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 不写 `merged_into` 字段。见 `docs/handoffs/cove-icon-decisions-confirmed-2026-12-02-curio-14-hash.json`。
 
 **未改执行层**；先不合入。
+
+# Cove B4/B6 灰色数量角标（Kyries 2026-12-03）
+
+Kyries 在「Cove 扩展」群点名：**B4 `afe6664db9`、B6 `e473d2b695` 确定并入 `a2e7f1dd7b`**。rank **1094–1095** 仅更新 `notes`（2026-12-03 确认、非分布 kind、`merged_into=`）；指纹与 `decor` key 不变。见 [`docs/reviews/cove-b4b6-quantity-badge-merge-2026-12-03.md`](../../docs/reviews/cove-b4b6-quantity-badge-merge-2026-12-03.md)。
+
+**未改 rulings**；**先不合入**。
