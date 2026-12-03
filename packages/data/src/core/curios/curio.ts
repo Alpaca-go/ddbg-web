@@ -139,6 +139,29 @@ export function planCurioEffects(
   };
 }
 
+export function isCoveCurioCard(card: CurioCard): boolean {
+  return card.source.front === COVE_CURIO_FRONT;
+}
+
+export type CurioResolutionStep = { readonly tag: "effect"; readonly effect: CurioEffect };
+
+export type CurioResolutionPlan =
+  | { readonly status: "pending"; readonly rows: CurioCard["rows"] }
+  | { readonly status: "ready"; readonly steps: readonly CurioResolutionStep[] };
+
+/** R-069 / R-220、Q-60：有未核准行则整卡停点；全行就绪后按印刷行序结算（含 Torch 跳过负面）。 */
+export function buildCurioResolutionSteps(
+  card: CurioCard,
+  protectedByTorch: boolean,
+): CurioResolutionPlan {
+  const plan = planCurioEffects(card, protectedByTorch);
+  if (plan.status === "pending") return plan;
+  return {
+    status: "ready",
+    steps: plan.effects.map((effect) => ({ tag: "effect", effect }) as const),
+  };
+}
+
 /** R14：Torch 只抑制负面效果，Buff、正面怪癖与奖励仍结算。 */
 export function isNegativeCurioEffect(effect: CurioEffect): boolean {
   return (

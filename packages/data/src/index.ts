@@ -20,8 +20,10 @@ export {
   coveCurioCatalogSchema,
   coveCurioFileSchema,
   planCurioEffects,
+  buildCurioResolutionSteps,
+  isCoveCurioCard,
 } from "./core/curios/curio";
-export type { CurioCard, CurioEffect } from "./core/curios/curio";
+export type { CurioCard, CurioEffect, CurioResolutionPlan, CurioResolutionStep } from "./core/curios/curio";
 export { diseaseCardSchema, diseaseFileSchema, diseaseRuleSchema } from "./core/hamlet/disease";
 export type { DiseaseCard, DiseaseFile, DiseaseRule } from "./core/hamlet/disease";
 export { buildDiseases } from "./core/hamlet/disease.build";
