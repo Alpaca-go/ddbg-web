@@ -67,7 +67,7 @@ const dungeonThreatPassive = (): BossThreatPassiveDungeonOk => ({
   effect: "stressOnHeroProvisionUse",
   stressDelta: 1,
   sourceAbilityCardId: HAG_I_COMBAT_ABILITY_CARD_ID,
-  rulesRef: ["R11", "spec:§2.3", HAG_I_COMBAT_ABILITY_CARD_ID],
+  rulesRef: [HAG_I_COMBAT_ABILITY_CARD_ID],
 });
 
 const hamletThreatPassive = (): BossThreatPassiveHamletOk => ({
@@ -75,7 +75,7 @@ const hamletThreatPassive = (): BossThreatPassiveHamletOk => ({
   effect: "sanitariumHealLifeDelta",
   healDelta: -3,
   sourceAbilityCardId: HAG_I_COMBAT_ABILITY_CARD_ID,
-  rulesRef: ["R11", "R32", HAG_I_COMBAT_ABILITY_CARD_ID],
+  rulesRef: [HAG_I_COMBAT_ABILITY_CARD_ID],
 });
 
 const intoThePotHook = (): BossIntoThePotOk => ({
@@ -83,15 +83,13 @@ const intoThePotHook = (): BossIntoThePotOk => ({
   effect: "forceIntoThePotWhileCauldronEmptyEachTurn",
   skillSlot: HAG_I_INTO_THE_POT_SKILL_SLOT,
   sourceAbilityCardId: HAG_I_COMBAT_ABILITY_CARD_ID,
-  rulesRef: ["R39", "spec:§14.5", HAG_I_COMBAT_ABILITY_CARD_ID],
+  rulesRef: [HAG_I_COMBAT_ABILITY_CARD_ID],
 });
 
 export const hagIBossScript: BossScriptDefinition = {
   id: HAG_I_SCRIPT_ID,
   displayName: "Hag I",
   rules: DEFAULT_BOSS_BATTLE_RULES,
-  notes:
-    "W4／R-254：Hag 自身两张先攻、锅一张；Hag 每轮两次行动，空锅回合自动结束。入锅／释放与锅完整生命周期已接（R-255／R-256）。",
   combatEntry: {
     descriptionAbilityCardId: HAG_I_DESCRIPTION_ABILITY_CARD_ID,
     combatAbilityCardId: HAG_I_COMBAT_ABILITY_CARD_ID,
@@ -113,7 +111,7 @@ export const hagIBossScript: BossScriptDefinition = {
             summonMonsterCardId: HAG_I_CAULDRON_EMPTY_MONSTER_CARD_ID,
             miniaturePlacement: "stanceArea",
             fixedStance: hagICauldronBattleStartStance(),
-            rulesRef: ["R39", "spec:§14.5", "R-034", HAG_I_COMBAT_ABILITY_CARD_ID],
+            rulesRef: [HAG_I_COMBAT_ABILITY_CARD_ID],
           },
         };
       }
@@ -124,7 +122,7 @@ export const hagIBossScript: BossScriptDefinition = {
             summonMonsterCardId: HAG_I_CAULDRON_FULL_MONSTER_CARD_ID,
             miniaturePlacement: "stanceArea",
             fixedStance: hagICauldronBattleStartStance(),
-            rulesRef: ["R39", "spec:§14.5", HAG_I_CAULDRON_EMPTY_MONSTER_CARD_ID],
+            rulesRef: [HAG_I_CAULDRON_EMPTY_MONSTER_CARD_ID],
           },
         };
       }

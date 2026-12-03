@@ -22,13 +22,13 @@ const scripts: BossScriptDefinition[] = WEALD_SHRIEKER_HIGHER_CONTENT.cards.map(
         status: "ok",
         effect: "shriekerProvisionTheft",
         sourceAbilityCardId: card.abilities.combatCardId,
-        rulesRef: ["W3", "R-262", "R-268"],
+        rulesRef: [card.abilities.combatCardId],
       }),
       threatPassiveHamlet: () => ({
         status: "ok",
         effect: "shriekerReserveTheft",
         sourceAbilityCardId: card.abilities.combatCardId,
-        rulesRef: ["W3", "R-268"],
+        rulesRef: [card.abilities.combatCardId],
       }),
       faceTheThreatEmbark: (ctx) =>
         ctx.wealdHigherBosses && ctx.shriekerBossBattles && ctx.campaignLevel === card.level

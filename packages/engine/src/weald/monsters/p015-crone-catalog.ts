@@ -15,7 +15,7 @@ const text = (text: string): SkillSegment => ({ type: "text", text });
 export function buildWealdCroneCatalog(): DungeonBattleCatalog["monsters"][number] {
   const card = readWealdCroneProfile();
   const skills = CRONE_ATTACKS.map((rule): MonsterSkillView => {
-    const { slot, name, target, range, targets, damage, effects } = rule;
+    const { slot, name, target, range, targets, damageRoll, effects } = rule;
     const signatures = wealdMonsterEffectLines(rule);
     const effect_lines = signatures.map((signature) =>
       signature
@@ -24,7 +24,7 @@ export function buildWealdCroneCatalog(): DungeonBattleCatalog["monsters"][numbe
         .map((part) => (part.startsWith("{") ? icon(part.slice(1, -1)) : text(part))),
     );
     const stats = [
-      ...(damage ? [icon("damage")] : []),
+      ...(damageRoll ? [icon("damage")] : []),
       icon("range"),
       text(String(range)),
       ...Array.from({ length: targets }, () => icon("target_hero")),
@@ -38,23 +38,23 @@ export function buildWealdCroneCatalog(): DungeonBattleCatalog["monsters"][numbe
       slot,
       name,
       target,
-      printed_labels: damage
+      printed_labels: damageRoll
         ? [
-            { label: "Crit", value: damage[0] },
-            { label: "Acc", value: damage[2] },
+            { label: "Crit", value: damageRoll.crit },
+            { label: "Acc", value: damageRoll.acc },
           ]
         : [],
       unlabeled_numbers: [
-        ...(damage
+        ...(damageRoll
           ? [
               {
-                text: String(damage[1]),
-                numeric: damage[1],
+                text: String(damageRoll.criticalDamage),
+                numeric: damageRoll.criticalDamage,
                 anchor: { type: "printed_label" as const, label: "Crit" },
               },
               {
-                text: String(damage[3]),
-                numeric: damage[3],
+                text: String(damageRoll.damage),
+                numeric: damageRoll.damage,
                 anchor: { type: "printed_label" as const, label: "Acc" },
               },
             ]

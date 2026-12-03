@@ -45,6 +45,10 @@ export const wealdMonsterAttackSchema = z.strictObject({
 });
 const wealdMonsterAttackRuleSchema = wealdMonsterAttackSchema.omit({ effectSignatures: true });
 export type WealdMonsterAttack = z.infer<typeof wealdMonsterAttackSchema>;
+export type WealdMonsterDamageRoll = Pick<
+  WealdMonsterAttack,
+  "crit" | "criticalDamage" | "acc" | "damage"
+>;
 
 const E = "monster_medium:weald:p001";
 const G = "monster_medium:weald:p006";
@@ -55,7 +59,7 @@ function skill(
   cardId: string,
   slot: number,
   name: string,
-  numbers: [number, number, number, number],
+  damageRoll: WealdMonsterDamageRoll,
   range: number,
   targets: number,
   effects?: MonsterEffectPlan["effects"],
@@ -75,10 +79,7 @@ function skill(
           : cardId === S && slot === 2
             ? "Marked -> Closest"
             : "Closest",
-    crit: numbers[0],
-    criticalDamage: numbers[1],
-    acc: numbers[2],
-    damage: numbers[3],
+    ...damageRoll,
     range,
     targets,
     ...(effects ? { effects } : {}),
@@ -87,45 +88,45 @@ function skill(
 }
 
 export const WEALD_MONSTER_ATTACK_RULES = [
-  skill(E, 1, "Slime", [1, 7, 9, 4], 1, 1),
-  skill(E, 2, "Cytokinesis", [1, 2, 9, 1], 1, 1, undefined, E),
+  skill(E, 1, "Slime", { crit: 1, criticalDamage: 7, acc: 9, damage: 4 }, 1, 1),
+  skill(E, 2, "Cytokinesis", { crit: 1, criticalDamage: 2, acc: 9, damage: 1 }, 1, 1, undefined, E),
   skill(
     E,
     3,
     "Ectoplasmic Profusion",
-    [1, 2, 9, 1],
+    { crit: 1, criticalDamage: 2, acc: 9, damage: 1 },
     1,
     4,
     [{ type: "stress", scope: "target", amount: 1 }],
     L,
   ),
-  skill(G, 1, "Rabid Rush", [2, 4, 9, 2], 2, 1, [
+  skill(G, 1, "Rabid Rush", { crit: 2, criticalDamage: 4, acc: 9, damage: 2 }, 2, 1, [
     { type: "shuffle", scope: "self", direction: "pull", distance: 2 },
     { type: "status", scope: "target", kind: "bleed", amount: 1, duration: 3 },
     { type: "disease", scope: "target" },
   ]),
-  skill(S, 1, "Groping Swipe", [1, 7, 8, 4], 1, 1),
-  skill(S, 2, "Rend the Marked", [1, 6, 9, 4], 1, 1, [
+  skill(S, 1, "Groping Swipe", { crit: 1, criticalDamage: 7, acc: 8, damage: 4 }, 1, 1),
+  skill(S, 2, "Rend the Marked", { crit: 1, criticalDamage: 6, acc: 9, damage: 4 }, 1, 1, [
     { type: "damageBonus", condition: "marked", amount: 3 },
   ]),
-  skill(S, 3, "Harmless Swipe", [0, 6, 5, 3], 2, 1, [
+  skill(S, 3, "Harmless Swipe", { crit: 0, criticalDamage: 6, acc: 5, damage: 3 }, 2, 1, [
     { type: "shuffle", scope: "self", direction: "pull", distance: 1 },
   ]),
-  skill(A, 1, "Mark Prey", [1, 2, 10, 1], 2, 1, [
+  skill(A, 1, "Mark Prey", { crit: 1, criticalDamage: 2, acc: 10, damage: 1 }, 2, 1, [
     { type: "status", scope: "target", kind: "mark", duration: 2 },
     { type: "status", scope: "target", kind: "debuff", duration: 2 },
   ]),
-  skill(A, 2, "Rain of Blight", [1, 2, 10, 1], 2, 2, [
+  skill(A, 2, "Rain of Blight", { crit: 1, criticalDamage: 2, acc: 10, damage: 1 }, 2, 2, [
     { type: "status", scope: "target", kind: "blight", amount: 2, duration: 2 },
     { type: "disease", scope: "target" },
   ]),
-  skill(A, 3, "Escape Cloud", [1, 2, 10, 1], 1, 1, [
+  skill(A, 3, "Escape Cloud", { crit: 1, criticalDamage: 2, acc: 10, damage: 1 }, 1, 1, [
     { type: "shuffle", scope: "self", direction: "push", distance: 2 },
     { type: "status", scope: "target", kind: "blight", amount: 1, duration: 3 },
   ]),
-  skill(L, 1, "Big Slime", [1, 9, 9, 6], 1, 1),
-  skill(L, 2, "Slime Smack", [3, 6, 9, 3], 1, 2, [
+  skill(L, 1, "Big Slime", { crit: 1, criticalDamage: 9, acc: 9, damage: 6 }, 1, 1),
+  skill(L, 2, "Slime Smack", { crit: 3, criticalDamage: 6, acc: 9, damage: 3 }, 1, 2, [
     { type: "status", scope: "target", kind: "stun", duration: 1 },
   ]),
-  skill(L, 3, "Cytokinesis", [1, 6, 9, 3], 1, 1, undefined, L),
+  skill(L, 3, "Cytokinesis", { crit: 1, criticalDamage: 6, acc: 9, damage: 3 }, 1, 1, undefined, L),
 ] as const;
