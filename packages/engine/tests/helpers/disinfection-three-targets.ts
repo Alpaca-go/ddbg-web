@@ -9,7 +9,7 @@ import { disinfectionSources, disinfectionHeroAction } from "./disinfection-ques
 
 /** R-245：固定种子，经公开消毒、战斗和替补流程完成三棵橡树。 */
 export function disinfectionThreeTargets(
-  seed: 2 | 7,
+  seed: number,
   sources: CoreQuestSources = disinfectionSources,
   currentRooms = false,
 ) {
