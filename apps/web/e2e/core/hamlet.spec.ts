@@ -20,7 +20,7 @@ import type { nomadUpgradeQuest } from "../../../../packages/engine/tests/helper
 
 const test = ssrTest(import.meta.url);
 
-async function seedLocalQuestSave(page: import("@playwright/test").Page, save: QuestSave) {
+async function seedLocalQuestSave(page: import("@playwright/test").Page, save: unknown) {
   await page.evaluate(async (data) => {
     const path = "/src/dungeon-sandbox/quest-save-storage.ts";
     const { writeLocalQuestSave } = await import(/* @vite-ignore */ path);
@@ -28,13 +28,14 @@ async function seedLocalQuestSave(page: import("@playwright/test").Page, save: Q
   }, save);
 }
 
-async function readLocalQuestSave(page: import("@playwright/test").Page): Promise<QuestSave> {
+/** 读回地下城状态；返回值与原先 `page.evaluate` + `JSON.parse` 一致（供断言用）。 */
+async function readLocalDungeon(page: import("@playwright/test").Page) {
   return page.evaluate(async () => {
     const path = "/src/dungeon-sandbox/quest-save-storage.ts";
     const { decodeLocalQuestSave, questSaveKey } = await import(/* @vite-ignore */ path);
     const raw = localStorage.getItem(questSaveKey);
     if (!raw) throw new Error("缺少本机任务存档");
-    return JSON.parse(await decodeLocalQuestSave(raw)) as QuestSave;
+    return JSON.parse(await decodeLocalQuestSave(raw)).snapshot.dungeon;
   });
 }
 
@@ -348,7 +349,7 @@ test("Phase 4：修道院首次获得与第四怪癖待选、奖励和Chant跨�
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await expect(page.getByTestId("dungeon-gold")).toHaveText(`共享金币：${gold - 3}`);
-  expect((await readLocalQuestSave(page)).snapshot.dungeon.heroes[0].quirkIds).toEqual(
+  expect((await readLocalDungeon(page)).heroes[0].quirkIds).toEqual(
     result.state.dungeon!.heroes[0]!.quirkIds,
   );
   await page.screenshot({
@@ -373,7 +374,7 @@ test("Phase 4：修道院首次获得与第四怪癖待选、奖励和Chant跨�
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
-  const storedStacks = (await readLocalQuestSave(page)).snapshot.dungeon.heroes.map(
+  const storedStacks = (await readLocalDungeon(page)).heroes.map(
     (h: { statusStacks: { kind: string; remaining: number }[] }) => h.statusStacks,
   );
   expect(storedStacks).toEqual(Array.from({ length: 4 }, () => [{ kind: "buff", remaining: 3 }]));
@@ -405,7 +406,7 @@ test("Phase 4：修道院首次获得与第四怪癖待选、奖励和Chant跨�
   await expect(page.getByTestId("dungeon-gold")).toHaveText(`共享金币：${replacementGold}`);
   await expect(page.getByRole("button", { name: discard.label, exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
-  const replaced = (await readLocalQuestSave(page)).snapshot.dungeon;
+  const replaced = await readLocalDungeon(page);
   expect(replaced.heroes[2].quirkIds).toEqual(abbeyReplacement.state.dungeon!.heroes[2]!.quirkIds);
   expect(replaced.heroes[2].combat.quirkIds).toEqual(replaced.heroes[2].quirkIds);
   expect(replaced.conditions.quirkDiscard).toContain(discard.id);
@@ -469,7 +470,7 @@ test("Phase 4：自然村庄事件、付费驿站升级与跨日封锁保存刷�
   await page.getByRole("button", { name: "放弃移除怪癖", exact: true }).click();
   await expect(page.getByTestId("hamlet-event")).toContainText("村庄事件牌堆 16 张");
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
-  const storedQuirks = (await readLocalQuestSave(page)).snapshot.dungeon.heroes.map(
+  const storedQuirks = (await readLocalDungeon(page)).heroes.map(
     (hero: { quirkIds: string[] }) => hero.quirkIds,
   );
   expect(storedQuirks).toEqual([
@@ -498,7 +499,7 @@ test("Phase 4：自然村庄事件、付费驿站升级与跨日封锁保存刷�
   await expect(page.getByTestId("hamlet-event")).toContainText("治疗 2 × 自身英雄等级");
   await expect(page.getByTestId("hamlet-event")).toContainText("村庄事件牌堆 16 张");
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
-  const fairHealth = (await readLocalQuestSave(page)).snapshot.dungeon.heroes.map(
+  const fairHealth = (await readLocalDungeon(page)).heroes.map(
     (hero: { wounds: number; stress: number }) => [hero.wounds, hero.stress],
   );
   const expectedHealth = townFair.game.dungeon!.heroes.map((hero) => [
@@ -512,7 +513,7 @@ test("Phase 4：自然村庄事件、付费驿站升级与跨日封锁保存刷�
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
-  const restoredHealth = (await readLocalQuestSave(page)).snapshot.dungeon.heroes.map(
+  const restoredHealth = (await readLocalDungeon(page)).heroes.map(
     (hero: { wounds: number; stress: number }) => [hero.wounds, hero.stress],
   );
   expect(restoredHealth).toEqual(fairHealth);
@@ -631,15 +632,13 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
     page.getByRole("button", { name: "Intimidate：移出当天看守人", exact: true }),
   ).toHaveCount(0);
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
-  const spearStacks = (await readLocalQuestSave(page)).snapshot.dungeon.heroes[1].statusStacks;
+  const spearStacks = (await readLocalDungeon(page)).heroes[1].statusStacks;
   expect(spearStacks).toEqual([{ kind: "buff", remaining: 5 }]);
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await expect(page.getByTestId("hamlet-event")).toContainText(/当前行动英雄：\s*HIGHWAYMAN/);
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
-  expect((await readLocalQuestSave(page)).snapshot.dungeon.heroes[1].statusStacks).toEqual(
-    spearStacks,
-  );
+  expect((await readLocalDungeon(page)).heroes[1].statusStacks).toEqual(spearStacks);
   await page.screenshot({ path: testInfo.outputPath("sharpen-spear-saved.png"), fullPage: true });
   // 真实第四天未封锁的游商；陈列待选/付款待选刷新，装备后仅扣一次4金。
   await seedLocalQuestSave(page, nomad.save);
@@ -679,7 +678,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
     `共享金币：${nomad.game.dungeon!.gold - 4}`,
   );
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
-  const held = (await readLocalQuestSave(page)).snapshot.dungeon.trinkets;
+  const held = (await readLocalDungeon(page)).trinkets;
   expect(held.display).toHaveLength(2);
   expect(held.held).toHaveLength(1);
   expect(held.held[0].heroId).toBe("hero-0");
@@ -703,7 +702,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   expect(await readNomadDisplay()).toEqual(saleDisplay);
   await expect(page.getByTestId("hamlet-event")).toContainText(/当前行动英雄：\s*CRUSADER/);
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
-  const saleSnapshot = (await readLocalQuestSave(page)).snapshot.dungeon;
+  const saleSnapshot = await readLocalDungeon(page);
   expect(saleSnapshot.trinkets.held).toEqual([]);
   expect(saleSnapshot.trinkets.deck).toContain(nomadSale.game.dungeon!.trinkets!.held[0]!.cardId);
   await page.reload();
@@ -713,7 +712,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   );
   await expect(page.getByRole("button", { name: /^出售 / })).toHaveCount(0);
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
-  expect((await readLocalQuestSave(page)).snapshot.dungeon).toEqual(saleSnapshot);
+  expect(await readLocalDungeon(page)).toEqual(saleSnapshot);
   await page
     .getByRole("button", { name: /^购买 / })
     .first()
@@ -735,7 +734,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   );
   await expect(page.getByTestId("hamlet-event")).toContainText(/当前行动英雄：\s*HELLION/);
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
-  const smithHero = (await readLocalQuestSave(page)).snapshot.dungeon.heroes[0];
+  const smithHero = (await readLocalDungeon(page)).heroes[0];
   expect(smithHero.nextQuestSkillUpgrades).toEqual([
     { originalSkillId: "hero_skill:core:h01:p001", temporarySkillId: "hero_skill:core:h01:p002" },
   ]);
@@ -747,7 +746,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
     `共享金币：${journey.game.dungeon!.gold - 1}`,
   );
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
-  expect((await readLocalQuestSave(page)).snapshot.dungeon.heroes[0]).toEqual(smithHero);
+  expect((await readLocalDungeon(page)).heroes[0]).toEqual(smithHero);
   await page.screenshot({ path: testInfo.outputPath("blacksmith-plan-saved.png"), fullPage: true });
   // seed11真实四房间Scout任务奖励2XP；公开恢复姿态，Guild待选、付款与完成均保存刷新。
   await seedLocalQuestSave(page, guild.save);
@@ -809,7 +808,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await page.getByRole("button", { name: "结束公会访问", exact: true }).click();
   await page.getByTestId(`set-skills-${guildActor}`).click();
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
-  const levelTwo = (await readLocalQuestSave(page)).snapshot.dungeon;
+  const levelTwo = await readLocalDungeon(page);
   const upgradedHero = levelTwo.heroes.find((hero: { id: string }) => hero.id === guildActor);
   expect(upgradedHero).toMatchObject({
     heroStatId: levelTwoStat.id,
@@ -826,7 +825,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
     new RegExp(`当前行动英雄：\\s*${nextGuildStat.name}`),
   );
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
-  expect((await readLocalQuestSave(page)).snapshot.dungeon).toEqual(levelTwo);
+  expect(await readLocalDungeon(page)).toEqual(levelTwo);
   await page.screenshot({ path: testInfo.outputPath("guild-hero-ii-saved.png"), fullPage: true });
   // 同一条村庄冒烟：真实金币升级游商III，跨等级陈列/付款待选保存刷新。
   await seedLocalQuestSave(page, higherNomadSave);
@@ -875,7 +874,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await page.getByRole("button", { name: "装备 Blinding Gas 1", exact: true }).click();
   await page.getByRole("button", { name: "让1名替补入队并继续", exact: true }).click();
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
-  const joined = (await readLocalQuestSave(page)).snapshot.dungeon;
+  const joined = await readLocalDungeon(page);
   expect(joined.heroes).toHaveLength(4);
   expect(
     joined.heroes.some(
@@ -886,5 +885,5 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
-  expect((await readLocalQuestSave(page)).snapshot.dungeon).toEqual(joined);
+  expect(await readLocalDungeon(page)).toEqual(joined);
 });
