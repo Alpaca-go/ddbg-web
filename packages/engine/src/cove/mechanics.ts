@@ -3,6 +3,13 @@ import { rejectBattleCommand } from "../shared/battle/battle";
 import type { CoveRoomTileGeometry } from "../../../data/src/cove/tiles/room-tile-geometry";
 import { withTeleporterAdjacency } from "../core/rooms/battle-teleporters";
 import type { BattleArea } from "../shared/battle/battle";
+import { shamblerAltarSectionIds } from "./bosses/shambler/shambler-altar-geometry";
+
+function shamblerAltarSectionIdsForTile(
+  tile: Pick<CoveRoomTileGeometry, "printedSpecialAreas" | "geometryVerified" | "number">,
+): readonly string[] {
+  return shamblerAltarSectionIds(tile);
+}
 
 export function covePackSelected(packs: readonly string[] | undefined): boolean {
   return packs?.includes("cove") === true;
@@ -14,18 +21,19 @@ export function coveMechanicsActive(state: GameState): boolean {
 
 /** 从已核实 Cove 板块投影战斗区域；仅 coveMechanics 为 true 时标记零容量。 */
 export function coveRoomTileBattleAreas(
-  tile: Pick<
-    CoveRoomTileGeometry,
-    "geometryVerified" | "areas" | "edges" | "zeroCapacityAreas"
-  >,
+  tile: Pick<CoveRoomTileGeometry, "geometryVerified" | "areas" | "edges" | "zeroCapacityAreas">,
   options: { readonly coveMechanics: boolean },
 ): readonly BattleArea[] {
   if (tile.geometryVerified !== true) throw new Error("Cove 房间几何尚未核实（R-048）");
   const zeroSet = new Set(tile.zeroCapacityAreas);
+  const altarSections = new Set(
+    options.coveMechanics ? shamblerAltarSectionIdsForTile(tile) : [],
+  );
   const areas = tile.areas.map((area) => ({
     id: area.id,
     capacity: area.capacity,
     elevation: area.elevation,
+    ...(altarSections.has(area.id) ? { shamblerAltar: true as const } : {}),
     ...(options.coveMechanics && (area.zeroCapacity === true || zeroSet.has(area.id))
       ? { zeroCapacity: true as const }
       : {}),

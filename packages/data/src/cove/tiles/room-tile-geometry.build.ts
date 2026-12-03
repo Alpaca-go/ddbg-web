@@ -29,7 +29,6 @@ type TileGeometryLayer = {
   zeroCapacityAreas?: readonly string[];
   printedSpecialAreas?: readonly { areaId: string; printed: string }[];
   wallNotes?: readonly string[];
-  /** Kyries t66u：仅 11 号可为 true */
   geometryVerified?: boolean;
 };
 
@@ -104,6 +103,7 @@ const GEOMETRY_BY_NUMBER: Readonly<Record<number, TileGeometryLayer>> = {
     lootAreas: ["A", "C"],
     printedSpecialAreas: [{ areaId: "B", printed: "红，无字母" }],
     wallNotes: ["上半左右两道粗黑竖条隔开 A–B、B–C 及 D 上段–E、E–F 上段"],
+    geometryVerified: true,
   },
   2: {
     areas: [
@@ -145,6 +145,7 @@ const GEOMETRY_BY_NUMBER: Readonly<Record<number, TileGeometryLayer>> = {
       { areaId: "J", printed: "橙，A" },
     ],
     wallNotes: ["环绕高地 D 的连通 U/C 形粗黑空区"],
+    geometryVerified: true,
   },
   3: {
     areas: [
@@ -165,6 +166,7 @@ const GEOMETRY_BY_NUMBER: Readonly<Record<number, TileGeometryLayer>> = {
     lootAreas: [],
     printedSpecialAreas: [{ areaId: "C", printed: "绿，无字母" }],
     wallNotes: ["上排窄竖条与中部倒 L 粗黑"],
+    geometryVerified: true,
   },
   4: {
     areas: [
@@ -189,6 +191,7 @@ const GEOMETRY_BY_NUMBER: Readonly<Record<number, TileGeometryLayer>> = {
       { areaId: "C", printed: "绿，无字母" },
     ],
     wallNotes: ["左上 L、右侧大块、左下中竖条粗黑"],
+    geometryVerified: true,
   },
   5: {
     areas: [
@@ -234,6 +237,7 @@ const GEOMETRY_BY_NUMBER: Readonly<Record<number, TileGeometryLayer>> = {
       { areaId: "I", printed: "橙，A" },
     ],
     wallNotes: ["环绕高地 F 的宽 C/横条粗黑"],
+    geometryVerified: true,
   },
   6: {
     areas: [
@@ -257,6 +261,7 @@ const GEOMETRY_BY_NUMBER: Readonly<Record<number, TileGeometryLayer>> = {
       { areaId: "G", printed: "绿，无字母" },
     ],
     wallNotes: ["左上 L、右侧大块、左右下角与 G–H 间竖条粗黑"],
+    geometryVerified: true,
   },
   7: {
     areas: [
@@ -284,6 +289,7 @@ const GEOMETRY_BY_NUMBER: Readonly<Record<number, TileGeometryLayer>> = {
       { areaId: "K", printed: "绿，无字母" },
     ],
     wallNotes: ["左上通道、右上窄竖条、左中横条、中右曲尺与底中空区粗黑"],
+    geometryVerified: true,
   },
   8: {
     areas: [
@@ -334,6 +340,7 @@ const GEOMETRY_BY_NUMBER: Readonly<Record<number, TileGeometryLayer>> = {
       { areaId: "L", printed: "橙，A" },
     ],
     wallNotes: ["上排竖条、下中矩形与更高矩形粗黑；K 左上角黑填充仅阻断 G–K"],
+    geometryVerified: true,
   },
   9: {
     areas: [
@@ -352,6 +359,7 @@ const GEOMETRY_BY_NUMBER: Readonly<Record<number, TileGeometryLayer>> = {
     lootAreas: ["D"],
     printedSpecialAreas: [{ areaId: "D", printed: "橙/红，无字母" }],
     wallNotes: ["左上/左下大块与 E–F 间横条粗黑"],
+    geometryVerified: true,
   },
   10: {
     areas: [
@@ -386,6 +394,7 @@ const GEOMETRY_BY_NUMBER: Readonly<Record<number, TileGeometryLayer>> = {
     lootAreas: [],
     printedSpecialAreas: [{ areaId: "H", printed: "橙/红，无字母" }],
     wallNotes: ["第二排两道竖条与左下/右下角粗黑"],
+    geometryVerified: true,
   },
   11: {
     areas: [
@@ -464,6 +473,7 @@ const GEOMETRY_BY_NUMBER: Readonly<Record<number, TileGeometryLayer>> = {
       { areaId: "J", printed: "橙/红，无字母" },
     ],
     wallNotes: ["互不相连的左竖长空区与右中空区；左阻断 D–G，右阻断 G–F"],
+    geometryVerified: true,
   },
 };
 

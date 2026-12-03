@@ -101,6 +101,24 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 
 ---
 
+# Cove 07 夹 t62u named `merged_into`（Kyries 2026-12-03）
+
+在 #850 已入库 rank **1212–1228**（17 条）上**仅改词典 notes 与 F56 语义**；不指纹合并、不改 rank / iconId（15 枚 key 不变）。
+
+依据：Kyries 2026-12-03 10:58（Asia/Shanghai）「07 用 named merged_into 的方式」，取代 t62u 旧口径（只拷 key、不写 `merged_into`）。
+
+| 处理 | 清单 |
+| --- | --- |
+| `merged_into` in notes | E5/E20/E34、E13、E14、E43、E46/F11、E1/E6/E21/E10、F12、F38、F32（15） |
+| 保持独立 `life` | E44 |
+| `life` → `wound` + `merged_into=163b31751a` | F56 |
+
+审阅：`docs/reviews/cove-t62u-merged-into-2026-12-03.md`。
+
+**未改执行层**；先不合入 `origin/cove` / `origin/main`。
+
+---
+
 # Cove 第二批未决图标（Kyries t62u，2026-11-29）
 
 叠在 #847（rank 1098–1211）之后追加 **17** 条，rank **1212–1228**；`source` = `kyries_approved_proposal_2026-11-29`（本批口径 Kyries t62u：只拷贝 key、保留新 hash，不写 `merged_into`）。
@@ -152,3 +170,68 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 重建：`node tools/pipeline/scripts/build-print-icon-index.mjs`、`node tools/pipeline/scripts/build-icon-semantics.mjs`。
 
 **未落盘其余 45 枚**；禁写 `be78e95113`；**未改执行层**；先不合入。
+
+---
+
+# Cove 奇物 14 枚 hash（Kyries 2026-12-02）
+
+独立草稿 PR，base `cove` @ `b523cfaf`。数据已在 2026-11-28 批次 rank **984–997**；本 PR 正式验收 copy-key keep-hash、修正 `curio:cove:p011` 誊写，并补测试与审阅。
+
+| iconId | key |
+| --- | --- |
+| `eebbb64c26`、`fd239b3b43` | bleed |
+| `d05cfb9165` | blight |
+| `604a7d83ac`、`8585fa8523` | debuff |
+| `011ae63e02`、`bbe8342098` | gold |
+| `188b149a77`、`bc4c4c71d2`、`51ee2324e3` | draw_negative_quirk |
+| `4fbd5890e2`、`4bfe02849b` | draw_positive_quirk |
+| `1951b03736` | disease |
+| `780a0a8ba6` | draw_trinket |
+
+不写 `merged_into` 字段。见 `docs/handoffs/cove-icon-decisions-confirmed-2026-12-02-curio-14-hash.json`。
+
+**未改执行层**；先不合入。
+
+# Cove B4/B6 灰色数量角标（Kyries 2026-12-03）
+
+Kyries 在「Cove 扩展」群点名：**B4 `afe6664db9`、B6 `e473d2b695` 确定并入 `a2e7f1dd7b`**。rank **1094–1095** 仅更新 `notes`（2026-12-03 确认、非分布 kind、`merged_into=`）；指纹与 `decor` key 不变。见 [`docs/reviews/cove-b4b6-quantity-badge-merge-2026-12-03.md`](../../docs/reviews/cove-b4b6-quantity-badge-merge-2026-12-03.md)。
+
+**未改 rulings**；**先不合入**。
+
+# Cove 巢穴房 be78e95113（Kyries 2026-12-03）
+
+rank **1232**；独立 `room_type`（Lair Room／巢穴房）；copy-key keep-hash。
+
+| iconId       | key         | 说明                                                                              |
+| ------------ | ----------- | --------------------------------------------------------------------------------- |
+| `be78e95113` | `room_type` | Kyries 点名；任务分布 kind: lair；不并入 `5281dfacce`／`1154a8a4d4`／`2140042d06` |
+
+同步：`COVE_QUEST_TOKEN_HASH` 写入 `lair`；Cove 任务 normalized 底栏 counts 重建（p002、p004、p006–p007、p010–p012）。
+
+# Cove p001 Dark Room `584507e207`（Kyries 2026-12-03）
+
+整合分支 rank **1233**（错开 #883 的 1232）。
+
+| iconId       | key        | merged_into（notes） |
+| ------------ | ---------- | -------------------- |
+| `584507e207` | `room_type` | `af3ce426ec`         |
+
+底栏：`COVE_QUEST_TOKEN_HASH` 登记 `quest:cove:p001:front:10` → `dark`；p001 分布合计 **8**。
+
+# Cove Kyries 2026-12-03 点名（13 枚）
+
+整合分支叠在 rank **1233** 之后追加 **13** 条，rank **1234–1246**（错开 #883/#887）。
+
+| 类型 | 条数 |
+| --- | --- |
+| 拷贝已有 key（不写 `merged_into`） | 10 |
+| 新建语义 key | 3 |
+| **合计** | **13** |
+
+新建 key：`monster_support`（E31）、`negative_quirk`（F90）、`high_ground`（I40）。
+
+审阅：`docs/reviews/cove-kyries-2026-12-03-13-icons-dictionary.md`。
+
+**F6/F72 图内数值按 #889 原样合入**（待印复核，整合分支不修正）。
+
+**未改执行层**；**先不合入** `origin/cove` 与 `origin/main`。

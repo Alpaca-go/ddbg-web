@@ -26,6 +26,7 @@ import {
 } from "../../core/bosses/templars/darkest-templars-skills-acc";
 import { templarsProductionCombatActive } from "../../core/bosses/templars/templars-i-deploy";
 import { chainSirenSummonAfterMonsterSkill } from "../../cove/bosses/siren/siren-combat-runtime";
+import { applyDrownedCrewShantiesOnMonsterSpawn } from "../../cove/bosses/drowned-crew/drowned-crew-shanties-runtime";
 
 const stances = ["aggressive", "defensive", "ranged", "support"];
 
@@ -311,5 +312,8 @@ export function playMonsterSkillTargets(
   if (roomApplied.events.some((event) => event.type === "commandRefused")) return roomApplied;
   if (intents.length) return roomApplied;
   const recorded = recordMonsterSkill(roomApplied, continuation, casualtyIds);
-  return chainSirenSummonAfterMonsterSkill(recorded, actor.id, command.skillSlot, primary.areaId);
+  return applyDrownedCrewShantiesOnMonsterSpawn(
+    state,
+    chainSirenSummonAfterMonsterSkill(recorded, actor.id, command.skillSlot),
+  );
 }

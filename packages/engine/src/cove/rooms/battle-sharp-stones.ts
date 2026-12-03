@@ -1,0 +1,114 @@
+import { rejectBattleCommand } from "../../shared/battle/battle";
+import type { ApplyResult, GameEvent, GameState } from "../../shared/core/command";
+import { resolveAttackDamage } from "../../shared/core/attack-damage";
+import { readCampaignLevel } from "../../shared/hamlet/hamlet-campaign";
+import { applyBattleSkillStatuses } from "../../shared/battle/battle-skill-status";
+import { fixedDamageResolution } from "../../shared/battle/battle-fixed-damage";
+import { applySkillHealth } from "../../shared/battle/battle-health";
+import { passiveDamageWounds } from "../../shared/core/passive";
+import type { CoveRoomReviewedEffect } from "../../../../data/src/cove/rooms/room-effect-catalog";
+import { coveMechanicsActive } from "../mechanics";
+import { coveRoomEffectActive, readActiveCoveRoomEffect } from "./room-active-effect";
+
+function lairsEffect(state: GameState): Extract<CoveRoomReviewedEffect, { kind: "lairsInTunnels" }> | undefined {
+  const effect = readActiveCoveRoomEffect(state.dungeon);
+  return effect?.kind === "lairsInTunnels" ? effect : undefined;
+}
+
+function sharpDamageAmount(
+  state: GameState,
+  effect: Extract<CoveRoomReviewedEffect, { kind: "lairsInTunnels" }>,
+) {
+  if (effect.sharpDamage === "perDungeonLevel")
+    return state.dungeon?.explorationSetup?.dungeonLevel ?? readCampaignLevel(state.dungeon!);
+  return effect.sharpDamage;
+}
+
+/** 非 Cove 英雄进入或于 Sharp Stones 结束回合时触发。 */
+export function applyCoveSharpStones(state: GameState, entityId: string): ApplyResult | null {
+  if (!coveMechanicsActive(state) || !coveRoomEffectActive(state, "lairsInTunnels")) return null;
+  const effect = lairsEffect(state);
+  if (!effect) return null;
+  const battle = state.battle!;
+  const entity = battle.entities.find((e) => e.id === entityId);
+  const area = battle.areas.find((a) => a.id === entity?.areaId);
+  if (!entity || entity.dead || !area?.coveSharpStones) return null;
+  if (entity.side === "monster") {
+    const card = battle.monsters?.find((m) => m.id === entity.monsterCardId) as
+      | { readonly location?: string }
+      | undefined;
+    if (card?.location === "cove") return null;
+  }
+  if (!Number.isSafeInteger(entity.life) || entity.life! <= 0)
+    return rejectBattleCommand(state, "Sharp Stones 需要已核实 Life（R-048）");
+  const damage = sharpDamageAmount(state, effect);
+  const resolution = fixedDamageResolution(entity, "area:coveSharpStones");
+  const rolled = resolveAttackDamage(entity, damage, false, entity.protection === true).damageDealt;
+  const health = applySkillHealth(
+    battle,
+    battle.entities,
+    {
+      resolution,
+      healthEffects:
+        rolled > 0
+          ? [
+              {
+                entityId,
+                side: "hero",
+                source: "attack",
+                effect: {
+                  type: "wounds",
+                  amounts: [rolled, ...passiveDamageWounds(entity)],
+                },
+              },
+            ]
+          : [],
+    },
+    state.seed,
+    battle.rngCursor,
+  );
+  if (health.status === "refused") return rejectBattleCommand(state, health.reason);
+  const statuses = applyBattleSkillStatuses(
+    battle,
+    health.entities,
+    "",
+    [
+      {
+        ...resolution,
+        targetStatusEffects: [
+          { kind: "bleed", amount: 3, duration: effect.sharpBleedDuration },
+          { kind: "blight", amount: 1, duration: effect.sharpBlightDuration },
+        ],
+      },
+    ],
+    state.seed,
+    health.rngCursor,
+  );
+  if (statuses.status === "refused") return rejectBattleCommand(state, statuses.reason);
+  return {
+    state: {
+      ...state,
+      battle: { ...battle, entities: statuses.entities, rngCursor: statuses.rngCursor },
+    },
+    events: [
+      {
+        type: "passiveTriggered",
+        entityId,
+        trigger: "coveSharpStones",
+        message: `Sharp Stones：伤害 ${damage}、流血 3·${effect.sharpBleedDuration}t、凋零 1·${effect.sharpBlightDuration}t`,
+      },
+      ...health.events,
+      ...statuses.events,
+    ],
+  };
+}
+
+export function endTurnCoveSharpStones(
+  state: GameState,
+  actorId: string,
+  events: readonly GameEvent[],
+): ApplyResult | null {
+  const result = applyCoveSharpStones(state, actorId);
+  if (!result) return null;
+  return { ...result, events: [...events, ...result.events] };
+}

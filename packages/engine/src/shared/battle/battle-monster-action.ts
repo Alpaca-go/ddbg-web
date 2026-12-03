@@ -66,6 +66,10 @@ import {
   applyDrownedCrewAllHandsSummon,
   drownedCrewAllHandsShouldReplaceSkill,
 } from "../../cove/bosses/drowned-crew/drowned-crew-combat-runtime";
+import {
+  applySirenSongOfDesireBeforeFirstAction,
+  sirenSongOfDesireShouldApply,
+} from "../../cove/bosses/siren/siren-song-of-desire-runtime";
 import { getBossScript } from "../../core/bosses/registry";
 import { resolveEncounterBossScriptId } from "../../core/bosses/encounter-rules";
 import { readMonsterSelfStatuses } from "../core/monster-self-status";
@@ -131,8 +135,16 @@ export function prepareMonsterAction(
     return rejectBattleCommand(state, "怪物姿态占格超出轨道（R17）");
   const pounderTurn = preparePounderITurn(state, actor.id);
   if (pounderTurn) return pounderTurn;
+  const songOfDesire = sirenSongOfDesireShouldApply(state, actor.id)
+    ? applySirenSongOfDesireBeforeFirstAction(state, actor.id)
+    : null;
+  if (songOfDesire?.events.some((event) => event.type === "commandRefused")) return songOfDesire;
+  const songEvents = songOfDesire?.events ?? [];
+  if (songOfDesire?.state) state = songOfDesire.state;
+  const attachSong = (result: ApplyResult): ApplyResult =>
+    songEvents.length ? { ...result, events: [...songEvents, ...result.events] } : result;
   if (drownedCrewAllHandsShouldReplaceSkill(state, actor.id)) {
-    return applyDrownedCrewAllHandsSummon(state, actor.id);
+    return attachSong(applyDrownedCrewAllHandsSummon(state, actor.id));
   }
   if (isInvokingMonster(battle, actor.id)) return moveInvokingMonster(state, actor.id);
   if (collectorCollectAllShouldReplaceSkill(state, actor.id)) {
@@ -391,7 +403,7 @@ export function prepareMonsterAction(
     targetId: target.targetId,
     selectionRoll: selected.roll,
   };
-  return {
+  return attachSong({
     state: {
       ...state,
       battle: {
@@ -408,5 +420,5 @@ export function prepareMonsterAction(
         message: "已按姿态选招并确定英雄目标",
       },
     ],
-  };
+  });
 }

@@ -11,6 +11,7 @@ import {
   recordTaskViragoDeaths,
 } from "../../weald/quests/higher-task-effects";
 import { elderGiantActive } from "../../weald/quests/task-forced-monsters";
+import { applyCoveUncleanWatersHeroKills } from "../../cove/quests/unclean-waters";
 import {
   enableClearingHeroes,
   enableClearingMonsters,
@@ -79,6 +80,12 @@ import { bumpAncestor2SwiftTeleportationAfterAction } from "../../core/bosses/an
 import { isAbsoluteNothingnessEntity } from "../../core/bosses/ancestor/ancestor2-absolute-nothingness";
 import { isLivingCombatMonster, isNecroticFungusEntity } from "../../weald/quests/necrotic-fungus";
 import { rejectIfCoveZeroCapacityEndTurn } from "../../cove/mechanics";
+import { applyCoveCircleOfProtectionOnBattleStart } from "../../cove/rooms/battle-circle-of-protection";
+import { beginHeroTurnCoveDeepPool } from "../../cove/rooms/battle-deep-pool";
+import { endTurnCoveSharpStones } from "../../cove/rooms/battle-sharp-stones";
+import { endTurnCoveTwinIdols } from "../../cove/rooms/battle-twin-idols";
+import { endRoundCoveSeaRites, snapshotCoveHeroStartAreas } from "../../cove/rooms/battle-sea-rites";
+import { withCoveEchoAfterBattleUpdate } from "../../cove/rooms/battle-echo";
 import { rejectIfWealdZeroCapacityEndTurn } from "../../weald/mechanics";
 import { applyFanaticIPyreBattleStart } from "../../core/bosses/fanatic/fanatic-i-combat-runtime";
 import { applyFleshIOneBodyBattleStart } from "../../warrens/bosses/flesh/flesh-i-combat-runtime";
@@ -94,6 +101,8 @@ import {
   hagIEmptyCauldronSkipsAction,
 } from "../../weald/bosses/hag/hag-i-combat-runtime";
 import { applyShamblerBattleStart } from "../../cove/bosses/shambler/shambler-i-combat-runtime";
+import { applyDrownedCrewMerryShantiesOnBattleStart } from "../../cove/bosses/drowned-crew/drowned-crew-shanties-runtime";
+import { bumpSirenActionRoundCount } from "../../cove/bosses/siren/siren-song-of-desire-runtime";
 import {
   bumpProphetIActionRoundCount,
   expandProphetIInitiativeDeckSides,
@@ -264,6 +273,7 @@ function startRound(
     shriekerActionsThisRound: _shriekerRoundActions,
     hagSecondSkillPending: _hagSecond,
     fanaticActionsThisRound: _fanaticRoundActions,
+    sirenActionsThisRound: _sirenRoundActions,
     ...battleRest
   } = battle;
   void _calamitousRoundFlag;
@@ -272,6 +282,7 @@ function startRound(
   void _shriekerRoundActions;
   void _hagSecond;
   void _fanaticRoundActions;
+  void _sirenRoundActions;
   return {
     ...battleRest,
     ...(gameState && elderGiantActive(gameState) ? { wealdElderActions: 0 } : {}),
@@ -338,6 +349,27 @@ export function finishTurn(
   if (wealdZeroCapacity) return wealdZeroCapacity;
   const coveZeroCapacity = rejectIfCoveZeroCapacityEndTurn(state, actorId);
   if (coveZeroCapacity) return coveZeroCapacity;
+  const sharpStones = endTurnCoveSharpStones(state, actorId, events);
+  if (sharpStones) {
+    if (
+      sharpStones.events.some((e) => e.type === "commandRefused") ||
+      ["halted", "finished"].includes(sharpStones.state.battle!.encounter!.turn.type)
+    )
+      return sharpStones;
+    state = sharpStones.state;
+    events = sharpStones.events;
+  }
+  const twinIdols = endTurnCoveTwinIdols(state, actorId, events);
+  if (twinIdols) {
+    if (
+      twinIdols.pendingChoice ||
+      twinIdols.events.some((e) => e.type === "commandRefused") ||
+      ["halted", "finished"].includes(twinIdols.state.battle!.encounter!.turn.type)
+    )
+      return twinIdols;
+    state = twinIdols.state;
+    events = twinIdols.events;
+  }
   const original = state.battle!;
   const actor = original.entities.find((entity) => entity.id === actorId)!;
   const area = original.areas.find((area) => area.id === actor.areaId);
@@ -359,15 +391,19 @@ export function finishTurn(
         state,
         health.status === "refused" ? health.reason : "Healing Waters治疗不应请求死门骰",
       );
-    state = {
-      ...state,
-      battle: {
-        ...original,
-        entities: original.entities.map((e) =>
-          e.id === actorId ? { ...e, wounds: health.state.wounds } : e,
-        ),
+    const beforeHeal = original.entities;
+    state = withCoveEchoAfterBattleUpdate(
+      {
+        ...state,
+        battle: {
+          ...original,
+          entities: original.entities.map((e) =>
+            e.id === actorId ? { ...e, wounds: health.state.wounds } : e,
+          ),
+        },
       },
-    };
+      beforeHeal,
+    );
     events = [
       ...events,
       {
@@ -375,7 +411,7 @@ export function finishTurn(
         entityId: actorId,
         effect,
         resolution: health,
-        message: `Healing Waters：英雄在本面获批泉水区结束回合治疗${amount}（R-065）`,
+        message: `Healing Waters：英雄在本面获批泉水区治疗${amount}（R-065）`,
       },
     ];
   }
@@ -513,6 +549,7 @@ export function finishTurn(
       battle: { ...state.battle!, wealdElderActions: (state.battle!.wealdElderActions ?? 0) + 1 },
     };
   state = bumpFanaticIActionRoundCount(state, actorId);
+  state = bumpSirenActionRoundCount(state, actorId);
   state = bumpHeartOfDarknessImpendingDoomAfterAction(state, actorId);
   state = bumpAncestor2SwiftTeleportationAfterAction(state, actorId);
   const battle = state.battle!;
@@ -610,7 +647,7 @@ function finishEncounterRound(result: ApplyResult): ApplyResult {
     ["halted", "finished"].includes(invoked.state.battle!.encounter!.turn.type)
   )
     return invoked;
-  return advanceAfterRound(endRoundWealdOak(invoked));
+  return advanceAfterRound(endRoundCoveSeaRites(endRoundWealdOak(invoked)));
 }
 
 /** 状态代币缺 duration 时，不跳过回合开始结算继续运行（R-048）。 */
@@ -784,7 +821,12 @@ export function recordEncounterSkill(
   ];
   const release = beginHagIRelease(pressure, { type: "heroSkill", resolved, casualtyIds: ids });
   if (release) return release;
-  const removed = removeCasualties(pressure, ids);
+  const unclean =
+    resolved.type === "heroSkillResolved"
+      ? applyCoveUncleanWatersHeroKills(pressure, resolved.actorId, ids)
+      : pressure;
+  if (unclean.events.some((e) => e.type === "commandRefused")) return unclean;
+  const removed = removeCasualties(unclean, ids);
   const ended = endAfterCasualties(removed);
   if (ended) return ended;
   const state = removed.state;
@@ -1079,11 +1121,13 @@ export function completeTurnStart(result: ApplyResult, actorId: string): ApplyRe
     },
     events: [...pressure.events, ...status.events],
   };
+  const deepPool = beginHeroTurnCoveDeepPool(started, actorId);
+  const afterPool = deepPool ?? started;
   const triggerDeaths = pressure.events.flatMap((event) =>
     event.type === "heroHealthResolved" && event.resolution.deathblow ? [event.entityId] : [],
   );
   return finishTurnStartAfterStatus(
-    started,
+    afterPool,
     actorId,
     status.entity.dead,
     status.stunned,
@@ -1276,19 +1320,41 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
           ...impendingDoom.events,
         ],
       };
-    const collectorLoot = readCollectorIRoomLootPlacement(impendingDoom.state);
+    const coveCircle = applyCoveCircleOfProtectionOnBattleStart(impendingDoom.state);
+    const coveStart = snapshotCoveHeroStartAreas(coveCircle.state);
+    const collectorLoot = readCollectorIRoomLootPlacement(coveStart);
     if (collectorLoot.status === "refused")
       return rejectBattleCommand(state, collectorLoot.message);
     const deployed = placeBattleLoot(
-      impendingDoom.state.battle!,
+      coveStart.battle!,
       state.seed,
       collectorLoot.status === "ready" ? collectorLoot.placements : undefined,
     );
     if (!deployed)
       return rejectBattleCommand(state, "战利品池必须保留十枚真实实例的可用 / 已拾取分区");
-    const next = startRound(state.seed, deployed, 1, impendingDoom.state);
+    const merry = applyDrownedCrewMerryShantiesOnBattleStart({
+      ...coveStart,
+      battle: deployed,
+    });
+    if (merry.events.some((event) => event.type === "commandRefused")) {
+      return {
+        state,
+        events: [
+          ...marked.events,
+          ...pyre.events,
+          ...oneBody.events,
+          ...wilbur.events,
+          ...cauldron.events,
+          ...shambler.events,
+          ...impendingDoom.events,
+          ...coveCircle.events,
+          ...merry.events,
+        ],
+      };
+    }
+    const next = startRound(state.seed, merry.state.battle!, 1, merry.state);
     return {
-      state: { ...impendingDoom.state, battle: next },
+      state: { ...merry.state, battle: next },
       events: [
         ...marked.events,
         ...pyre.events,
@@ -1297,6 +1363,8 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
         ...cauldron.events,
         ...shambler.events,
         ...impendingDoom.events,
+        ...coveCircle.events,
+        ...merry.events,
         ...(collectorLoot.status === "ready"
           ? [
               {

@@ -8,28 +8,30 @@ import type { CoveSirenContent } from "../../../../../data/src/cove/bosses/siren
 
 type SirenAbilitiesThreat = Pick<CoveSirenContent["abilities"], "combatCardId" | "threats">;
 
-export function sirenPelagicSummonStance(): "support" {
-  return "support";
-}
+export const SIREN_SONG_OF_DESIRE_RED_STAR_AREA_ID = "H" as const;
 
-/** 能力卡背面「Songs in the Dark」：scout / 探索被动；运行时尚未全接时以 stub 登记原文。 */
 export function sirenThreatPassiveDungeon(
   abilities: SirenAbilitiesThreat,
 ): BossThreatPassiveDungeonResult {
   const { dungeon } = abilities.threats;
+  const combatCardId = abilities.combatCardId;
+  const rulesRef = ["R11", "spec:§2.3", combatCardId] as const;
   if (dungeon.mode === "scoutTorchDrop" && dungeon.torchDrop) {
     return {
-      status: "stub",
-      message: `${dungeon.name}：When scouting, drop the torch by ${dungeon.torchDrop}.（R-048）`,
-      hold: "R11 / scout 火把威胁",
-    };
+      status: "ok",
+      effect: "scoutTorchDropOnScout",
+      torchDrop: dungeon.torchDrop,
+      sourceAbilityCardId: combatCardId,
+      rulesRef,
+    } satisfies BossThreatPassiveDungeonOk;
   }
   if (dungeon.mode === "explorationBlankReroll") {
     return {
-      status: "stub",
-      message: `${dungeon.name}：exploration 空白重掷一次。（R-048）`,
-      hold: "R11 / 探索骰威胁",
-    };
+      status: "ok",
+      effect: "explorationBlankFaceRerollOnce",
+      sourceAbilityCardId: combatCardId,
+      rulesRef,
+    } satisfies BossThreatPassiveDungeonOk;
   }
   return {
     status: "stub",
@@ -38,21 +40,18 @@ export function sirenThreatPassiveDungeon(
   };
 }
 
-/** 能力卡背面「Luring Tunes」：准备日建筑访问抽签。 */
 export function sirenThreatPassiveHamlet(
   abilities: SirenAbilitiesThreat,
 ): BossThreatPassiveHamletResult {
   const hamlet = abilities.threats.hamlet;
-  const scope = hamlet.randomHeroOnly
-    ? "one randomly chosen Hero"
-    : hamlet.prepDaysAffected > 1
-      ? "Heroes"
-      : "Heroes";
   return {
-    status: "stub",
-    message: `${hamlet.name}：prep day 建筑访问抽签（${scope}，${hamlet.prepDaysAffected} 天）。（R-048）`,
-    hold: "R11·R32 / Luring Tunes",
-  };
+    status: "ok",
+    effect: "luringTunesPrepDayVisit",
+    prepDaysAffected: hamlet.prepDaysAffected,
+    randomHeroOnly: hamlet.randomHeroOnly,
+    sourceAbilityCardId: abilities.combatCardId,
+    rulesRef: ["R11", "R32", abilities.combatCardId],
+  } satisfies BossThreatPassiveHamletOk;
 }
 
 export function sirenThreatPassiveDungeonOkForTest(

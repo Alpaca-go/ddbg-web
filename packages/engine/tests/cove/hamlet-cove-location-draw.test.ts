@@ -1,18 +1,43 @@
 import { expect, it } from "vitest";
+import coveCurio from "../../../data/normalized/extension/cove/curio.json";
+import coveRoom from "../../../data/normalized/extension/cove/room.json";
+import coveMedium from "../../../data/normalized/extension/cove/monster_medium.json";
+import { coveCurioFileSchema } from "../../../data/src/core/curios/curio";
+import { coveRoomFileSchema } from "../../../data/src/cove/rooms/room";
+import { normalizedMonsterMediumFileSchema } from "../../../data/src/shared/schema";
+import { COVE_MONSTER_CATALOG_EXCLUSIONS } from "../../../data/src/cove/monsters/excluded-monsters";
 import {
+  FORMAL_COVE_HIGHER_TASK_QUEST_IDS,
   SANDBOX_COVE_EMBARK_QUEST_IDS,
   questsForCampaignLevel,
 } from "../../../data/src/core/quests/basic-quests";
 import { applyCommand } from "../../src/shared/core/command";
 import type { GameState } from "../../src/shared/core/command";
+import { createCampaignQuest } from "../../src/shared/hamlet/campaign-entry";
 import {
   HAMLET_QUEST_DRAW_OPTION,
   hamletExpansionLocationDrawEnabled,
   legalHamletQuestDrawModes,
   questIdsForLocationDeck,
 } from "../../src/shared/hamlet/hamlet-location-quest-draw";
+import { advanceCampaignLevel } from "../../src/shared/hamlet/hamlet-campaign";
 import { naturalHamletStart } from "../helpers/guild-quest";
-import { coreQuestSources } from "../helpers/core-quest";
+import { coreParty, coreQuestSources } from "../helpers/core-quest";
+
+const packs = ["core", "cove"] as const;
+const coveSources = {
+  ...coreQuestSources,
+  cove: {
+    curios: coveCurioFileSchema.parse(coveCurio).cards,
+    rooms: coveRoomFileSchema.parse(coveRoom).cards.filter((card) => !card.boss),
+    bossRoomSources: coveRoomFileSchema.parse(coveRoom).cards.filter((card) => card.boss),
+    monsters: {
+      medium: normalizedMonsterMediumFileSchema.parse(coveMedium).cards,
+      large: [],
+      excludedSources: COVE_MONSTER_CATALOG_EXCLUSIONS,
+    },
+  },
+};
 
 function preparationReady(game: GameState): GameState {
   const d = game.dungeon!;
@@ -100,4 +125,42 @@ it("hamletExpansionLocationDrawEnabled 在 Cove 或 Weald 包时开启", () => {
   expect(hamletExpansionLocationDrawEnabled(["core", "cove"])).toBe(true);
   expect(hamletExpansionLocationDrawEnabled(["core", "weald"])).toBe(true);
   expect(hamletExpansionLocationDrawEnabled(["core"])).toBe(false);
+});
+
+it("II/III 级 Cove 地点堆分别为 p006–p010、p011–p015", () => {
+  expect(questIdsForLocationDeck("cove", 2, packs)).toEqual(
+    FORMAL_COVE_HIGHER_TASK_QUEST_IDS.slice(0, 5),
+  );
+  expect(questIdsForLocationDeck("cove", 3, packs)).toEqual(
+    FORMAL_COVE_HIGHER_TASK_QUEST_IDS.slice(5),
+  );
+});
+
+it("II 级合法抽法含 Cove 抽 2", () => {
+  const modes = legalHamletQuestDrawModes(2, packs, "quest:p006", []);
+  expect(modes.map((m) => m.optionId)).toContain(HAMLET_QUEST_DRAW_OPTION.coveTwo);
+});
+
+it("I→II 预览弃置剩余 Cove I 任务", () => {
+  const base = preparationReady(naturalHamletStart(coreQuestSources, 6).game);
+  const advanced = advanceCampaignLevel({
+    ...base,
+    dungeon: {
+      ...base.dungeon!,
+      contentPacks: packs,
+      pending: null,
+    },
+  });
+  expect(advanced.events.some((e) => e.type === "commandRefused")).toBe(false);
+  const discarded = advanced.state.dungeon!.discardedQuests ?? [];
+  for (const id of SANDBOX_COVE_EMBARK_QUEST_IDS) {
+    expect(discarded).toContain(id);
+  }
+});
+
+it("createCampaignQuest：core+cove 可正式出征底栏满 8 的 II 级任务", () => {
+  const game = createCampaignQuest(11, "quest:cove:p008", "standard", coreParty, coveSources, packs);
+  expect(game.dungeon!.campaignLevel).toBe(2);
+  expect(game.dungeon!.phase).toBe("awaitingProvisions");
+  expect(game.dungeon!.rooms).toHaveLength(8);
 });

@@ -17,7 +17,6 @@ import {
   getBossScript,
   readSirenIHighTidePelagicPlan,
   runBossHook,
-  sirenIPelagicHighTideStance,
   sirenIHighTideShouldSummonPelagic,
   FACE_THE_THREAT_QUEST_ID,
 } from "../../../../src/core/bosses/index";
@@ -124,6 +123,12 @@ function sirenBattle(extra?: Partial<GameState["battle"]>): GameState {
       skills: [smite],
       heroStats: heroProfiles,
       lootPool: createLootState(),
+      monsterStanceAreas: {
+        aggressive: "b",
+        defensive: "a",
+        ranged: "b",
+        support: "b",
+      },
       encounter: {
         round: 1,
         deck: ["monster"],
@@ -148,13 +153,12 @@ describe("Siren I · High Tide Pelagic 最小运行时", () => {
     ensureSirenIBossScriptRegistered();
   });
 
-  it("summon(highTidePelagic) 声明 Pelagic + targetArea", () => {
+  it("summon(highTidePelagic) 声明 Pelagic + stanceArea", () => {
     const script = getBossScript(SIREN_I_SCRIPT_ID)!;
     const plan = readSirenIHighTidePelagicPlan(script, SIREN_I_HIGH_TIDE_SKILL_SLOT);
     expect(plan).toMatchObject({
       summonMonsterCardId: SIREN_I_PELAGIC_MONSTER_CARD_ID,
-      miniaturePlacement: "targetArea",
-      fixedStance: sirenIPelagicHighTideStance(),
+      miniaturePlacement: "stanceArea",
     });
     const pressure = runBossHook(script, "summon", {
       scriptId: SIREN_I_SCRIPT_ID,
@@ -170,18 +174,14 @@ describe("Siren I · High Tide Pelagic 最小运行时", () => {
     expect(stub.status).toBe("stub");
   });
 
-  it("applySirenIHighTidePelagicSummon 在目标区域写入 Pelagic", () => {
-    const applied = applySirenIHighTidePelagicSummon(
-      sirenBattle(),
-      SIREN_I_HIGH_TIDE_SKILL_SLOT,
-      "a",
-    );
+  it("applySirenIHighTidePelagicSummon 按首空姿态写入 Pelagic", () => {
+    const applied = applySirenIHighTidePelagicSummon(sirenBattle(), SIREN_I_HIGH_TIDE_SKILL_SLOT);
     const pelagic = applied.state.battle!.entities.find(
       (entity) => entity.monsterCardId === SIREN_I_PELAGIC_MONSTER_CARD_ID,
     );
     expect(pelagic).toMatchObject({
-      areaId: "a",
-      stance: sirenIPelagicHighTideStance(),
+      areaId: "b",
+      stance: "aggressive",
     });
   });
 
@@ -199,7 +199,6 @@ describe("Siren I · High Tide Pelagic 最小运行时", () => {
       { state, events: [] },
       "siren",
       SIREN_I_HIGH_TIDE_SKILL_SLOT,
-      "a",
     );
     const pelagic = chained.state.battle!.entities.find(
       (entity) => entity.monsterCardId === SIREN_I_PELAGIC_MONSTER_CARD_ID,

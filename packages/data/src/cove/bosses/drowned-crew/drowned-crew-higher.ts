@@ -9,7 +9,6 @@ export const coveDrownedCrewHigherContentSchema = z
     combatReady: z.literal(true),
     sources: coveDrownedCrewContentSchema.shape.sources,
     roomId: z.literal("room:cove:12"),
-    anchormanSummonStances: coveDrownedCrewContentSchema.shape.anchormanSummonStances,
     cards: z
       .array(
         z.strictObject({

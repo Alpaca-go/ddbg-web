@@ -1,10 +1,16 @@
 import { z } from "zod";
 import { coveRoomFileSchema } from "./room";
+import {
+  coveRoomReviewedEffectSchema,
+  coveStygianReviewedEffects,
+  type CoveRoomReviewedEffect,
+} from "./room-effect-catalog";
 
 export const COVE_STYGIAN_ROOM_FRONT =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_63x88_rooms_Stygian_FRONT.pdf";
 
-export const COVE_STYGIAN_PENDING = "Q-186：Cove Stygian 房间效果待 Kyries 逐卡核准";
+export const COVE_STYGIAN_RUNTIME_NOTE =
+  "Cove Stygian 房间特殊区域效果已核准（2026-12-01 简报）；出征入口仍 Q-186 停点";
 
 /** 九张 Cove 普通非 Boss 房间；按印刷页 p1–p9 替换同名同编号卡（类推核心 R-036 / Weald Stygian，不新增裁定号）。 */
 export function coveStygianRoomIdentity(page: number) {
@@ -16,6 +22,8 @@ export function coveStygianRoomIdentity(page: number) {
   };
 }
 
+export type CoveStygianReviewedEffect = CoveRoomReviewedEffect;
+
 const coveStygianRoomCardSchema = z
   .strictObject({
     id: z.string().regex(/^stygian_room:cove:\d{2}$/),
@@ -25,7 +33,8 @@ const coveStygianRoomCardSchema = z
     number: z.int().min(1).max(9),
     replacesCardId: z.string().regex(/^room:cove:0[1-9]$/),
     printedLines: z.array(z.string()).min(1),
-    pendingReview: z.array(z.string()).min(1),
+    reviewedEffect: coveRoomReviewedEffectSchema,
+    pendingReview: z.array(z.string()),
     expeditionRoomPoolEligible: z.literal(false),
     source: z.strictObject({
       front: z.literal(COVE_STYGIAN_ROOM_FRONT),
@@ -41,8 +50,11 @@ const coveStygianRoomCardSchema = z
       card.replacesCardId !== expected.replacesCardId
     )
       ctx.addIssue({ code: "custom", message: "Cove Stygian 房间身份或替换关系不符" });
-    if (!card.pendingReview.some((line) => line.includes("Q-186")))
-      ctx.addIssue({ code: "custom", message: "Cove Stygian 房间效果须保留 Q-186 停点" });
+    const expectedEffect = coveStygianReviewedEffects[card.source.page];
+    if (!expectedEffect)
+      ctx.addIssue({ code: "custom", message: "Cove Stygian 核准效果与页码表不一致" });
+    else if (JSON.stringify(card.reviewedEffect) !== JSON.stringify(expectedEffect))
+      ctx.addIssue({ code: "custom", message: "Cove Stygian 核准效果与页码表不一致" });
   });
 
 export const coveStygianRoomsSchema = z

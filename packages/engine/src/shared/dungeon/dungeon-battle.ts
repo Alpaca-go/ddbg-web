@@ -81,10 +81,21 @@ import {
   wealdBattleCreationEnabled,
 } from "../../weald/battle/dungeon-battle-setup";
 import {
+  applyCoveBattleSetup,
+  coveBattleCreationEnabled,
+} from "../../cove/battle/dungeon-battle-setup";
+import {
   selectWealdRoomTile,
   wealdRoomCardFromUnknown,
 } from "../../weald/rooms/room-tile-selection";
+import {
+  coveRoomCardFromUnknown,
+  selectCoveRoomTile,
+} from "../../cove/rooms/room-tile-selection";
 import { wealdPackSelected } from "../../weald/mechanics";
+import { applyCoveQuestBattleAreaMarkers } from "../../cove/quests/cove-quest-area-markers";
+import { covePackSelected } from "../../cove/mechanics";
+import type { CoveRoomTileGeometry } from "../../../../data/src/cove/tiles/room-tile-geometry";
 import {
   fungalResearchProgressFromBattle,
   isFungalResearchQuest,
@@ -95,6 +106,7 @@ import {
   WEALD_CRONE_EXCEPTION_CARD_ID,
   WEALD_CRONE_EXCEPTION_INSTANCE_ID,
 } from "../../weald/quests/circle-of-witches-spawn";
+import { coveConsumeSetAsideAfterEncounter } from "../../cove/quests/set-aside";
 import {
   recordDisinfectionOakOnBattleFinish,
   isDisinfectionQuest,
@@ -149,7 +161,7 @@ import {
   shouldSkipCurioDrawInCurioRoom,
   withLargeMonsterSpawnGuard,
 } from "../../core/bosses/threat-passive-runtime";
-import { recordRuinsBossDefeatOnThreatCleared } from "../../core/bosses/establish-imminent-threat";
+import { recordLocationBossDefeatsOnThreatCleared } from "../../core/bosses/establish-imminent-threat";
 import { buildWealdHigherMonsterCatalog } from "../../weald/monsters/higher-monster-catalog";
 import { approvedWealdTaskMonster } from "../../weald/monsters/task-monster-catalog";
 import { forcedWealdTaskOutsideIds } from "../../weald/quests/task-forced-monsters";
@@ -162,10 +174,13 @@ export function startDungeonBattle(state: GameState): ApplyResult {
   const d = state.dungeon;
   const roomCard = d?.roomCards?.cards.find((c) => c.id === d.roomCards?.active?.cardId);
   const wealdCard = wealdRoomCardFromUnknown(roomCard);
+  const coveCard = coveRoomCardFromUnknown(roomCard);
   const selected =
     wealdCard && wealdPackSelected(d?.contentPacks)
       ? selectWealdRoomTile(wealdCard, d?.roomCards?.active?.tileId)
-      : readRoomTile(roomCard, d?.roomCards?.active?.tileId);
+      : coveCard && covePackSelected(d?.contentPacks)
+        ? selectCoveRoomTile(coveCard, d?.roomCards?.active?.tileId)
+        : readRoomTile(roomCard, d?.roomCards?.active?.tileId);
   const active = d?.monsterPool?.active;
   const room = d?.rooms.find((r) => r.id === d.position);
   const refuse = (message: string) => rejectBattleCommand(state, message);
@@ -472,7 +487,12 @@ export function startDungeonBattle(state: GameState): ApplyResult {
   try {
     const wealdTile: WealdRoomTile | undefined =
       wealdCard && selected.status === "matched" ? (selected.tile as WealdRoomTile) : undefined;
+    const coveTile: CoveRoomTileGeometry | undefined =
+      coveCard && selected.status === "matched"
+        ? (selected.tile as CoveRoomTileGeometry)
+        : undefined;
     const wealdMechanics = wealdTile && d ? wealdBattleCreationEnabled(d, wealdTile) : false;
+    const coveMechanics = coveTile && d ? coveBattleCreationEnabled(d, coveTile) : false;
     let battleSetup: BattleSetup = {
       roomName: tile.name,
       ...(d.trinkets ? { trinkets: d.trinkets } : {}),
@@ -484,27 +504,35 @@ export function startDungeonBattle(state: GameState): ApplyResult {
         const bonus = readQuestMonsterStatBonuses(d, card.id);
         return bonus?.lifeBonus ? { ...card, life: card.life + bonus.lifeBonus } : card;
       }),
-      areas: wealdTile
-        ? []
-        : objectiveRoomBattleAreas(
-            stygianRoomBattleAreas(
-              roomTileBattleAreas(tile as Parameters<typeof roomTileBattleAreas>[0]),
+      areas:
+        wealdTile || coveTile
+          ? []
+          : objectiveRoomBattleAreas(
+              stygianRoomBattleAreas(
+                roomTileBattleAreas(tile as Parameters<typeof roomTileBattleAreas>[0]),
+                d,
+              ),
               d,
             ),
-            d,
-          ),
       light: d.explorationSetup.light,
       provisions: d.explorationSetup.provisions,
       resolveCards: d.resolveCards,
       lootAreas: deployment.lootAreas,
-      ...(wealdTile || d.activeBossThreatScriptId === "boss:ruins:necromancer:3"
+      ...(wealdTile || coveTile || d.activeBossThreatScriptId === "boss:ruins:necromancer:3"
         ? { monsterStanceAreas: deployment.monsters }
         : {}),
       lootPool: { ...(d.lootPool ?? createLootState()), gold: d.gold },
       provisionWindows: true as const,
     };
     if (wealdTile) battleSetup = applyWealdBattleSetup(battleSetup, wealdTile, wealdMechanics);
-    const battle = createBattleState(state.seed, battleSetup).battle!;
+    if (coveTile) battleSetup = applyCoveBattleSetup(battleSetup, coveTile, coveMechanics, d);
+    const battleBase = createBattleState(state.seed, battleSetup).battle!;
+    const battleAreas = applyCoveQuestBattleAreaMarkers(
+      d,
+      battleBase.areas,
+      d.roomCards?.active?.cardId,
+    );
+    const battle = { ...battleBase, areas: battleAreas };
     for (const probe of selfProbes) {
       const statuses = applyBattleSkillStatuses(
         battle,
@@ -775,7 +803,7 @@ export function finishDungeonBattle(state: GameState): ApplyResult {
       ? (() => {
           const { activeBossThreatScriptId: _cleared, ...rest } = returnedDungeon;
           void _cleared;
-          return recordRuinsBossDefeatOnThreatCleared(rest, clearedThreatId);
+          return recordLocationBossDefeatsOnThreatCleared(rest, clearedThreatId);
         })()
       : returnedDungeon,
     defeatedMonsterCardIds,
@@ -842,6 +870,7 @@ export function finishDungeonBattle(state: GameState): ApplyResult {
         questId === "quest:weald:p009"
           ? { wealdSecuredRoomCardIds: [...(d.wealdSecuredRoomCardIds ?? []), activeCardId] }
           : {}),
+        ...(coveConsumeSetAsideAfterEncounter(d, activeCardId, kind) ?? {}),
         rooms: d.rooms.map((r) =>
           r.id === d.position && clearsRoom ? { ...r, cleared: true } : r,
         ),

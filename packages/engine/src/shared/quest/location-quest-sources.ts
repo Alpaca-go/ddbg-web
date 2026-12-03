@@ -10,7 +10,11 @@ import { createWealdLevelOneMonsterPoolState } from "../../weald/monsters/monste
 import { createWealdHigherMonsterPoolState } from "../../weald/monsters/higher-monster-pool";
 import { buildWealdHigherMonsterCatalog } from "../../weald/monsters/higher-monster-catalog";
 import { buildWealdTaskMonsterCatalog } from "../../weald/monsters/task-monster-catalog";
-import { buildCoveEmbarkMonsterCatalog } from "../../cove/monsters/embark-monster-catalog";
+import {
+  buildCoveEmbarkMonsterCatalog,
+  buildCoveHigherEmbarkMonsterCatalog,
+} from "../../cove/monsters/embark-monster-catalog";
+import { createCoveHigherMonsterPoolState } from "../../cove/monsters/higher-monster-pool";
 import { createCoveLevelOneMonsterPoolState } from "../../cove/monsters/monster-pool";
 import type { CoveQuestSources } from "../dungeon/dungeon-quest-entry";
 
@@ -31,17 +35,20 @@ export function rebuildLocationQuestDecks(
   const selected = packs === undefined ? sources : sourcesForContentPacks(sources, packs);
   if (location === "ruins") return rebuildCoreQuestDecks(selected);
   if (location === "cove") {
-    if (level !== 1 || !packs?.includes("cove") || !selected.cove)
-      throw new Error("Cove 地点来源需要已选内容包、I 级任务与完整核准目录");
+    const higher = level === 2 || level === 3;
+    if ((level !== 1 && level !== 2 && level !== 3) || !packs?.includes("cove") || !selected.cove)
+      throw new Error("Cove 地点来源需要已选内容包、已登记任务等级与完整核准目录");
     const local: CoveQuestSources = selected.cove;
     const commonIds = new Set(
       selected.monsters
-        .filter((card) => card.location === "common" && card.level === 1)
+        .filter((card) => card.location === "common" && card.level === level)
         .map((card) => card.combatCardId),
     );
     const common = selected.catalog.monsters.filter((card) => commonIds.has(card.id));
     if (common.length !== commonIds.size) throw new Error("Cove 通用战斗目录缺失或重复");
-    const coveCatalog = buildCoveEmbarkMonsterCatalog();
+    const coveCatalog = higher
+      ? buildCoveHigherEmbarkMonsterCatalog(level as 2 | 3)
+      : buildCoveEmbarkMonsterCatalog();
     return {
       catalog: {
         ...selected.catalog,
@@ -51,10 +58,16 @@ export function rebuildLocationQuestDecks(
         location: "cove",
         cards: local.curios,
       }),
-      monsterPool: createCoveLevelOneMonsterPoolState({
-        contentPacks: packs,
-        core: selected.monsters,
-      }),
+      monsterPool: higher
+        ? createCoveHigherMonsterPoolState({
+            contentPacks: packs,
+            core: selected.monsters,
+            level: level as 2 | 3,
+          })
+        : createCoveLevelOneMonsterPoolState({
+            contentPacks: packs,
+            core: selected.monsters,
+          }),
     };
   }
   const higher =

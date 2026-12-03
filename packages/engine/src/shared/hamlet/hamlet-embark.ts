@@ -25,6 +25,7 @@ import { createRng } from "../core/rng";
 import { buildingLevelsProblem } from "./hamlet-buildings";
 import { conditionPoolProblem } from "../core/conditions";
 import { trinketPoolProblem, trinketDeck, setTrinketDeck } from "../trinkets/trinket-acquisition";
+import { assignCoveTaintedTrinketsOnEmbark } from "../../cove/quests/cove-tainted-trinkets";
 import { heroSkillSlotCount } from "../../core/heroes/hero-loadout";
 import { readCampaignLevel } from "./hamlet-campaign";
 import { scoutAheadPlanProblem } from "./hamlet-scout-ahead";
@@ -479,6 +480,7 @@ export function chooseNextQuest(
     quest.id,
     d.contentPacks,
     d.wealdHigherQuestOffers,
+    d.mode,
   );
   if (locationBlock) return rejectBattleCommand(state, locationBlock);
   const faceEmbark = resolveFaceTheThreatEmbarkForChoose(state, optionId);
@@ -611,6 +613,7 @@ export function chooseNextQuest(
       : {}),
     ...(d.bossLocationSources ? { bossLocationSources: true as const } : {}),
     ...(d.wealdHigherBosses ? { wealdHigherBosses: true as const } : {}),
+    ...(d.coveHigherBosses ? { coveHigherBosses: true as const } : {}),
     ...(d.shriekerProvisionSkipRolls ? { shriekerProvisionSkipRolls: true as const } : {}),
     ...(d.pounderDungeonThreats ? { pounderDungeonThreats: true as const } : {}),
     ...(d.pounderHamletThreats ? { pounderHamletThreats: true as const } : {}),
@@ -621,8 +624,14 @@ export function chooseNextQuest(
     ...(d.defeatedWealdBossIdentities
       ? { defeatedWealdBossIdentities: d.defeatedWealdBossIdentities }
       : {}),
+    ...(d.defeatedCoveBossIdentities
+      ? { defeatedCoveBossIdentities: d.defeatedCoveBossIdentities }
+      : {}),
     ...(d.defeatedRuinsBossIdentities
       ? { defeatedRuinsBossIdentities: d.defeatedRuinsBossIdentities }
+      : {}),
+    ...(d.defeatedCoveBossIdentities
+      ? { defeatedCoveBossIdentities: d.defeatedCoveBossIdentities }
       : {}),
     explorationSetup: {
       dungeonLevel: campaignLevel,
@@ -638,6 +647,7 @@ export function chooseNextQuest(
     ...(d.stagecoachXp !== undefined ? { stagecoachXp: d.stagecoachXp } : {}),
     ...(d.waitingHeroTokens !== undefined ? { waitingHeroTokens: d.waitingHeroTokens } : {}),
     ...(d.nextQuestProvisionFaceChoice ? { nextQuestProvisionFaceChoice: true as const } : {}),
+    ...(quest.id === "quest:cove:p005" ? { covePurifyProvisionFlip: true as const } : {}),
     ...(quest.id === "quest:p011" ? { warmUpStartingProvisionTorchChoice: true as const } : {}),
     ...(d.nextQuestPartyProvisionDice !== undefined
       ? { nextQuestPartyProvisionDice: d.nextQuestPartyProvisionDice }
@@ -698,8 +708,12 @@ export function chooseNextQuest(
     faceEmbark.kind === "ok"
       ? `；Face the Threat→${faceEmbark.plan.resolvedScriptId}（${faceEmbark.plan.combatEntry.combatMonsterCardId}；${bossEdgeRooms ? "R30 边缘房与专属战斗房间已接线" : "layout hold"}）`
       : "";
+  const dungeon =
+    quest.id === "quest:cove:p015"
+      ? assignCoveTaintedTrinketsOnEmbark(next, state.seed, next.cursor)
+      : next;
   return {
-    state: { ...state, dungeon: next },
+    state: { ...state, dungeon },
     events: [
       {
         type: "dungeonUpdated",

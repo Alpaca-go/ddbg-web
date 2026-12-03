@@ -8,6 +8,8 @@ import {
 } from "../../../../data/src/core/quests/basic-quests";
 import { sandboxExpeditionEmbarkBlockReason } from "../../../../data/src/core/quests/quest-map-pairing";
 import {
+  isFormalCoveHigherEmbarkQuest,
+  isFormalCoveHigherTaskQuest,
   isSandboxCoveEmbarkQuest,
   isSandboxWealdEmbarkQuest,
 } from "../../../../data/src/core/quests/basic-quests";
@@ -118,12 +120,18 @@ export function createCoreDungeonQuest(
     (!whispering || initialQuestDrawMode !== undefined || !contentPacks?.includes("weald"))
   )
     throw new Error("Whispering Woods 需要显式版本、Weald 包与单任务入口");
+  const formalCoveStygianHigher =
+    mode === "stygian" &&
+    quest?.expeditionRegion === "cove" &&
+    isFormalCoveHigherEmbarkQuest(questId);
   const sandboxEmbarkOk =
     quest &&
     (quest.level === 1 ||
       ("bossQuest" in quest && quest.bossQuest) ||
       isSandboxWealdEmbarkQuest(questId) ||
       isSandboxCoveEmbarkQuest(questId) ||
+      isFormalCoveHigherTaskQuest(questId) ||
+      formalCoveStygianHigher ||
       whispering ||
       advanced);
   const locationBlock = quest
@@ -132,9 +140,11 @@ export function createCoreDungeonQuest(
         questId,
         contentPacks,
         wealdHigherQuestOffers,
+        mode,
       )
     : null;
-  if (locationBlock && !whispering && !advanced) throw new Error(locationBlock);
+  if (locationBlock && !whispering && !advanced && !formalCoveStygianHigher)
+    throw new Error(locationBlock);
   if (!basicQuestEnabledForContentPacks(questId, contentPacks))
     throw new Error("任务与所选内容包不一致，未创建地牢");
   if (
@@ -276,8 +286,10 @@ export function createCoreDungeonQuest(
   let game: GameState = { ...initial, skillLightBeforeCrit: true };
   if (wealdHigherQuestOffers && game.dungeon)
     game = { ...game, dungeon: { ...game.dungeon, wealdHigherQuestOffers } };
-  if (advanced && game.dungeon)
+  if ((advanced || formalCoveStygianHigher) && game.dungeon)
     game = { ...game, dungeon: { ...game.dungeon, campaignLevel: quest.level } };
+  if (coveSandbox && quest && isFormalCoveHigherTaskQuest(questId) && game.dungeon)
+    game = { ...game, dungeon: { ...game.dungeon, campaignLevel: quest.level as 2 | 3 } };
   if (whispering && game.dungeon)
     game = { ...game, dungeon: { ...game.dungeon, whisperingWoodsQuest: true, campaignLevel: 3 } };
   if (draw && game.dungeon)

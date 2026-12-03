@@ -38,6 +38,8 @@ import type { PlayHeroSkillTargetsCommand } from "./battle-hero-targets";
 import type { PreparedMonsterAction } from "./battle-monster-action";
 import { healingForbidden, healingForbiddenMessage } from "./battle-healing";
 import { clearAncestorConditions } from "../../core/rooms/battle-ancestor";
+import { coveSeaWatersAccuracyPenalty } from "../../cove/rooms/cove-speed";
+import { applyCoveEchoEntityDelta } from "../../cove/rooms/battle-echo";
 import { applySkillHealth } from "./battle-health";
 import { applyBattleSkillStatuses, readHeroPassiveDefence } from "./battle-skill-status";
 import { finishHeroSkillStatuses } from "./battle-hero-light";
@@ -110,6 +112,8 @@ export type BattleArea = {
   readonly hallOfAscensionStress?: 5;
   readonly hideAndHeal?: true;
   readonly hideAndHealStress?: 3;
+  /** Cove Shambler's Room：v3 已签 11 面 C/I 绿区（祭坛）。 */
+  readonly shamblerAltar?: true;
   readonly lootTheChest?: true;
   readonly lootTheChestStress?: 1;
   readonly invokerGoal?: true;
@@ -137,6 +141,12 @@ export type BattleArea = {
   readonly endTurnToxicBlight?: { readonly amount: 1; readonly duration: 3 };
   /** R-245 Infected Oak：Poisonous Roots 星标区。 */
   readonly poisonousRoots?: true;
+  /** Cove p001：Area A 取样区（任务层标记，不依赖 geometryVerified）。 */
+  readonly coveSampleAreaA?: true;
+  /** Cove p005 / p015：无字母红星区。 */
+  readonly coveRedStar?: true;
+  /** Cove p014：绿星搜寻区（hash d5d738b619 语义，不并入其他 area_marker）。 */
+  readonly coveSearchArea?: true;
   /** R-156：Eldritch Vault 饰品交互区。 */
   readonly eldritchVaultTrinkets?: true;
   readonly eldritchVaultPayBeforeDraw?: true;
@@ -155,7 +165,29 @@ export type BattleArea = {
   /** 已复核 Cornered；只接明确印刷值，不给未命名特殊标记补值。 */
   readonly endTurnStress?: 1 | 2 | -1;
   readonly endTurnStressName?:
-    "Cornered" | "Stressful Darkness" | "Beacon of Light" | "Healing Waters" | "Clearing";
+    | "Cornered"
+    | "Stressful Darkness"
+    | "Beacon of Light"
+    | "Healing Waters"
+    | "Clearing"
+    | "Cove Deep Pool"
+    | "Cove Old Storage";
+  /** Cove Circle of Protection 星区（room:cove:01 B）。 */
+  readonly coveCircleOfProtection?: true;
+  /** Cove Deep Pool（room:cove:02）；含 Stygian 回合开始压力时为 1。 */
+  readonly coveDeepPoolStress?: 0 | 1;
+  readonly coveDeepPool?: true;
+  readonly coveStash?: true;
+  readonly coveUnearth?: true;
+  readonly coveRunningWater?: true;
+  readonly coveCursedIdol?: true;
+  readonly coveBlessedIdol?: true;
+  readonly coveSharpStones?: true;
+  readonly coveHideout?: true;
+  readonly coveOldStorage?: true;
+  readonly coveSeaWaters?: true;
+  readonly coveRiteOfTheDeep?: true;
+  readonly coveEcho?: true;
   readonly id: string;
   /** 板块已核实的容量；未提供时位移解析器拒绝，不补默认值。 */
   readonly capacity?: number;
@@ -272,6 +304,8 @@ export type BattleState = BattleSetup & {
   readonly evilEyeDestroyed?: true;
   /** R-245：本场战斗已在星区完成消毒。 */
   readonly infectedOakDisinfected?: true;
+  /** Cove p005：本场战斗已净化 Eldritch Sign。 */
+  readonly coveEldritchPurifiedThisBattle?: true;
   /** R-156：Vault 抽牌队列中尚未处理的 III 级饰品 id。 */
   readonly eldritchVaultDrawsRemaining?: number;
   readonly eldritchVaultReward?: true;
@@ -296,6 +330,8 @@ export type BattleState = BattleSetup & {
   };
   /** Fanatic I：本战斗轮内已完成的 Fanatic 行动次数（G-05 / 先攻 3 张配合）。 */
   readonly fanaticActionsThisRound?: number;
+  /** Siren I–III：本战斗轮内已完成的 Siren 行动次数（Song of Desire 在首次行动前触发）。 */
+  readonly sirenActionsThisRound?: number;
   /** 最终战 Heart of Darkness · Impending Doom 当前落位 d10（1–10；boss_ability:p037）。 */
   readonly impendingDoomDie?: number;
   readonly skillPrefix?: SkillPrefix | null;
@@ -374,6 +410,14 @@ export type BattleState = BattleSetup & {
         readonly choice: PendingChoice;
         readonly resolved: MonsterSkillResolvedEvent;
         readonly casualtyIds: readonly string[];
+      }
+    | {
+        readonly type: "rulebook31Summon";
+        readonly choice: PendingChoice;
+        readonly cardId: string;
+        readonly entityId: string;
+        readonly logLabel?: string;
+        readonly chainEvents?: readonly import("../core/command").GameEvent[];
       }
     | {
         readonly type: "evilEyeQuirk";
@@ -459,6 +503,16 @@ export type BattleState = BattleSetup & {
         readonly choice: PendingChoice;
         readonly path: readonly string[];
       }
+    | {
+        readonly type: "coveHideoutProvision";
+        readonly actorId: string;
+        readonly choice: PendingChoice;
+      }
+    | {
+        readonly type: "coveOldStorageProvision";
+        readonly actorId: string;
+        readonly choice: PendingChoice;
+      }
     | null;
   /** 自身意图先于目标意图；显式 resolveShuffles 命令完成位置应用。 */
   readonly shuffleIntents: readonly ShuffleIntent[];
@@ -492,6 +546,10 @@ export type BattleState = BattleSetup & {
   readonly wealdOurs?: true;
   readonly wealdClearingMonsters?: true;
   readonly wealdAbyssalPuff?: true;
+  /** Cove Stash：本场战斗已搜索。 */
+  readonly coveStashUsed?: true;
+  /** Cove Sea Rites：开战时英雄起始区域（Push 回退用）。 */
+  readonly coveHeroStartAreas?: Readonly<Record<string, string>>;
 };
 
 export function createBattleState(seed: number, setup: BattleSetup): GameState {
@@ -711,7 +769,10 @@ export function playHeroSkill(
     ...((resume?.trinketAttack ?? trinketAttack)
       ? { trinketModifiers: (resume?.trinketAttack ?? trinketAttack)!.modifiers }
       : {}),
-    ...(actorArea.toxicVapors ? { standingAccuracyPenalty: -3 } : {}),
+    ...{
+      standingAccuracyPenalty:
+        (actorArea.toxicVapors ? -3 : 0) + coveSeaWatersAccuracyPenalty(state, actor),
+    },
     actor: actor.hero === "ABOMINATION" && !actor.form ? { ...actor, form: "human" } : actor,
     target: skillTargetView(target, battle),
     light: battle.light,
@@ -918,11 +979,16 @@ export function playHeroSkill(
     { ...settled.state.battle!, entities: guardedEntities },
     guardedEntities,
   );
+  const echoed = applyCoveEchoEntityDelta(
+    { ...settled.state, battle: { ...syncedBattle, entities: guardedEntities } },
+    battle.entities,
+    guardedEntities,
+  );
   const result: ApplyResult = {
     state: {
-      ...settled.state,
+      ...echoed,
       battle: {
-        ...syncedBattle,
+        ...(echoed.battle ?? syncedBattle),
         shuffleIntents,
         pending: null,
         shuffleContinuation: shuffleIntents.length

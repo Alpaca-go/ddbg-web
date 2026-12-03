@@ -1,8 +1,9 @@
 import type { RawFile } from "../../shared/extract/raw";
 import type { z } from "zod";
 import { coveRoomFileSchema } from "./room";
+import { coveStygianReviewedEffects } from "./room-effect-catalog";
 import {
-  COVE_STYGIAN_PENDING,
+  COVE_STYGIAN_RUNTIME_NOTE,
   COVE_STYGIAN_ROOM_FRONT,
   coveStygianRoomIdentity,
   coveStygianRoomsSchema,
@@ -27,7 +28,7 @@ function parsePrintedName(lines: readonly string[], page: number): string {
   return name;
 }
 
-/** 保留印刷转录；效果未核准，一律 Q-186 停点；`source.back` 为 null（印刷包无 Stygian BACK）。 */
+/** 保留印刷转录；核准效果来自 room-effect-catalog；`source.back` 为 null（印刷包无 Stygian BACK）。 */
 export function buildCoveStygianRooms(raw: RawFile, standardRooms: CoveRoomFile) {
   if (raw.category !== "stygian_room" || raw.cards.length !== 9)
     throw new Error("需要完整 9 张 Cove Stygian 房间 raw");
@@ -50,13 +51,16 @@ export function buildCoveStygianRooms(raw: RawFile, standardRooms: CoveRoomFile)
           throw new Error("Cove Stygian 房间来源/份数/FRONT-only 或 ID 不一致");
         const lines = front.lines.map((line) => line.text);
         const name = parsePrintedName(lines, front.page);
+        const reviewedEffect = coveStygianReviewedEffects[front.page];
+        if (!reviewedEffect) throw new Error(`缺少已核对的 Cove Stygian 房间效果：p${front.page}`);
         return {
           id: `stygian_room:cove:${String(front.page).padStart(2, "0")}`,
           name,
           copies: 1 as const,
           ...identity,
           printedLines: lines,
-          pendingReview: [COVE_STYGIAN_PENDING],
+          reviewedEffect,
+          pendingReview: [COVE_STYGIAN_RUNTIME_NOTE],
           expeditionRoomPoolEligible: false as const,
           source: {
             front: COVE_STYGIAN_ROOM_FRONT,

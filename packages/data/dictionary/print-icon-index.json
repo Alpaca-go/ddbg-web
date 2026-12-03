@@ -62,7 +62,8 @@
       [1168, "a7c056e02a"],
       [1177, "e3479fd8fd"],
       [1184, "eed8b5a202"],
-      [1185, "f228d562eb"]
+      [1185, "f228d562eb"],
+      [1240, "9ef3662236"]
     ],
     "bleed_blight": [
       [280, "5781549905"],
@@ -182,7 +183,8 @@
       [580, "ad20127dd4"],
       [1004, "3d72d38b38"],
       [1134, "6d6fd12fe3"],
-      [1143, "c5ca664d0d"]
+      [1143, "c5ca664d0d"],
+      [1241, "a94f653061"]
     ],
     "damage_or_heal_combined_marker": [[42, "e8a4b7eebf"]],
     "debuff": [
@@ -201,7 +203,10 @@
       [718, "b30ebecacd"],
       [990, "604a7d83ac"],
       [991, "8585fa8523"],
-      [1229, "730a1c073a"]
+      [1229, "730a1c073a"],
+      [1237, "1d881fa183"],
+      [1238, "6e3eba6f1a"],
+      [1239, "f809025a0b"]
     ],
     "debuff_resist": [
       [412, "d164267de0"],
@@ -330,7 +335,8 @@
       [466, "28b10f3fb7"],
       [742, "e546d025cd"],
       [839, "96dfcd2af2"],
-      [989, "1951b03736"]
+      [989, "1951b03736"],
+      [1242, "c3ad16245d"]
     ],
     "dodge": [
       [22, "c13f61abd5"],
@@ -449,6 +455,7 @@
       [595, "be780e3d42"],
       [637, "f9b2a22c96"]
     ],
+    "high_ground": [[1246, "a1f68d40d7"]],
     "hunger": [
       [349, "0269e8e744"],
       [809, "66254314c8"]
@@ -474,7 +481,8 @@
       [1147, "12012d6f71"],
       [1186, "f7e863bff1"],
       [1224, "d6782c39ad"],
-      [1225, "8af845ad07"]
+      [1234, "0f98c11a08"],
+      [1235, "3954e5a006"]
     ],
     "light": [
       [169, "9ffbd6087a"],
@@ -522,7 +530,8 @@
       [1016, "20f30de8e1"],
       [1017, "35cdd82190"],
       [1018, "93164dece8"],
-      [1209, "f9f205b9e1"]
+      [1209, "f9f205b9e1"],
+      [1243, "6c5de8d976"]
     ],
     "mark": [
       [110, "d41f8f865f"],
@@ -550,7 +559,9 @@
       [385, "9156a1fd04"],
       [698, "71f198286a"]
     ],
+    "monster_support": [[1244, "9a4d9c733a"]],
     "needs_review": [[335, "9b1134d0b0"]],
+    "negative_quirk": [[1245, "d47ccadef0"]],
     "occupancy_limit": [[91, "700c7def3e"]],
     "occupancy_pips": [
       [46, "812394dcdd"],
@@ -680,7 +691,9 @@
       [1097, "2efab15a07"],
       [1126, "67dc216fc3"],
       [1127, "a488fd5ff1"],
-      [1128, "af3ce426ec"]
+      [1128, "af3ce426ec"],
+      [1232, "be78e95113"],
+      [1233, "584507e207"]
     ],
     "rubble": [
       [403, "b90f83490a"],
@@ -923,7 +936,8 @@
       [1174, "d9c4a6f358"],
       [1178, "e3be4c99dc"],
       [1183, "ed60b9a293"],
-      [1187, "f8f441a0ac"]
+      [1187, "f8f441a0ac"],
+      [1236, "3b173828d1"]
     ],
     "speed": [
       [4, "4648c9e5ec"],
@@ -1420,7 +1434,8 @@
       [731, "d42d7955d3"],
       [793, "48ca9f366e"],
       [804, "5c9604da90"],
-      [1084, "4d5b975539"]
+      [1084, "4d5b975539"],
+      [1225, "8af845ad07"]
     ]
   },
   "sources": {
@@ -1495,6 +1510,8 @@
     "extension/cove/raw/curio.json:curio:cove:p005:front:5": "4fbd5890e2",
     "extension/cove/raw/curio.json:curio:cove:p006:front:6": "780a0a8ba6",
     "extension/cove/raw/curio.json:curio:cove:p010:front:6": "8585fa8523",
+    "extension/cove/raw/curio.json:curio:cove:p011:front:3": "188b149a77",
+    "extension/cove/raw/curio.json:curio:cove:p011:front:4": "d05cfb9165",
     "extension/cove/raw/curio.json:curio:cove:p013:front:5": "4bfe02849b",
     "extension/cove/raw/monster_large.json:monster_large:cove:p001:front:33": "a7453810d8",
     "extension/cove/raw/monster_large.json:monster_large:cove:p001:front:34": "f809025a0b",
@@ -1553,9 +1570,11 @@
     "extension/cove/raw/monster_medium.json:monster_medium:cove:p020:front:25": "45f3b5fdda",
     "extension/cove/raw/monster_medium.json:monster_medium:cove:p020:front:38": "e1224986ff",
     "extension/cove/raw/quest.json:quest:cove:p001:front:1": "e1c34ea8a2",
+    "extension/cove/raw/quest.json:quest:cove:p001:front:10": "584507e207",
     "extension/cove/raw/quest.json:quest:cove:p001:front:7": "2efab15a07",
     "extension/cove/raw/quest.json:quest:cove:p001:front:8": "37173ff105",
     "extension/cove/raw/quest.json:quest:cove:p002:front:5": "7608a63135",
+    "extension/cove/raw/quest.json:quest:cove:p002:front:8": "be78e95113",
     "extension/cove/raw/quest.json:quest:cove:p003:front:4": "04e53fa5cc",
     "extension/cove/raw/quest.json:quest:cove:p003:front:7": "2140042d06",
     "extension/weald/raw/curio.json:curio:weald:p001:front:3": "f8686db45a",

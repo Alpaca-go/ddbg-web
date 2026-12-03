@@ -18,10 +18,7 @@ import {
   COVE_ROOM_TILE_GEOMETRIES,
   findCoveRoomTileGeometry,
 } from "../../src/cove/rooms/room-tile-catalog";
-import {
-  coveRoomTileBattleAreas,
-  coveZeroCapacityEndTurnRefusal,
-} from "../../src/cove/mechanics";
+import { coveRoomTileBattleAreas, coveZeroCapacityEndTurnRefusal } from "../../src/cove/mechanics";
 import { wealdZeroCapacityEndTurnRefusal } from "../../src/weald/mechanics";
 
 const crusaderStat = normalizedHeroStatFileSchema
@@ -31,7 +28,7 @@ const skillCards = (skillsFile as { cards: HeroSkillCardView[] }).cards;
 const smite = skillCards.find((c) => c.id === "hero_skill:core:h01:p001")!;
 
 const tileEleven = COVE_GEOMETRY_VERIFIED_TILES.find((t) => t.number === 11)!;
-const tileFiveUnverified = COVE_ROOM_TILE_GEOMETRIES.find((t) => t.number === 5)!;
+const tileFive = COVE_ROOM_TILE_GEOMETRIES.find((t) => t.number === 5)!;
 
 /** 测试夹具：已核实、含 A/D 零容量的简化 Cove 板块（不依赖生产 tile 05 未核状态）。 */
 const fixtureZeroCapacityTile: CoveRoomTileGeometry = {
@@ -176,10 +173,11 @@ function monsterTurn(state: GameState): GameState {
 }
 
 describe("Cove 零容量区域", () => {
-  it("生产 tile 05 未核实几何时拒绝投影", () => {
-    expect(tileFiveUnverified.geometryVerified).toBe(false);
-    expect(tileFiveUnverified.zeroCapacityAreas).toEqual(["A", "D"]);
-    expect(() => coveRoomTileBattleAreas(tileFiveUnverified, { coveMechanics: true })).toThrow(
+  it("未核实几何时拒绝投影（tile 05 几何已签署，用夹具覆盖）", () => {
+    const unverified = { ...tileFive, geometryVerified: false as boolean };
+    expect(tileFive.geometryVerified).toBe(true);
+    expect(tileFive.zeroCapacityAreas).toEqual(["A", "D"]);
+    expect(() => coveRoomTileBattleAreas(unverified, { coveMechanics: true })).toThrow(
       /尚未核实/,
     );
   });
@@ -188,6 +186,7 @@ describe("Cove 零容量区域", () => {
     const on = coveRoomTileBattleAreas(tileEleven, { coveMechanics: true });
     expect(on.every((a) => a.zeroCapacity !== true)).toBe(true);
     expect(findCoveRoomTileGeometry("room_tile:cove:11")?.zeroCapacityAreas).toEqual([]);
+    expect(on.filter((a) => a.shamblerAltar).map((a) => a.id).sort()).toEqual(["C", "I"]);
   });
 
   it("零容量标记仅在启用 coveMechanics 时投影", () => {
@@ -198,11 +197,14 @@ describe("Cove 零容量区域", () => {
   });
 
   it("英雄可穿过零容量区；在该区结束回合非法", () => {
-    const through = applyCommand(heroTurn(battleBase({ coveMechanics: true, tile: fixtureZeroCapacityTile })), {
-      type: "moveHero",
-      actorId: "h0",
-      path: ["Z", "R"],
-    });
+    const through = applyCommand(
+      heroTurn(battleBase({ coveMechanics: true, tile: fixtureZeroCapacityTile })),
+      {
+        type: "moveHero",
+        actorId: "h0",
+        path: ["Z", "R"],
+      },
+    );
     expect(through.events.find((e) => e.type === "commandRefused")).toBeUndefined();
     expect(through.state.battle!.entities.find((e) => e.id === "h0")!.areaId).toBe("R");
 
@@ -247,14 +249,12 @@ describe("Cove 零容量区域", () => {
       battleBase({ coveMechanics: true, tile: fixtureZeroCapacityTile, heroArea: "Z" }),
       1,
     );
+    const { coveMechanics: _omitWealdProbe, ...wealdBattleRest } = onZero.battle!;
+    void _omitWealdProbe;
     const wealdFlagOnly = {
       ...onZero,
       dungeon: dungeonStub(["core", "weald"]),
-      battle: {
-        ...onZero.battle!,
-        coveMechanics: undefined,
-        wealdMechanics: true as const,
-      },
+      battle: { ...wealdBattleRest, wealdMechanics: true as const },
     } as GameState;
     expect(coveZeroCapacityEndTurnRefusal(wealdFlagOnly, "h0")).toBeNull();
     expect(wealdZeroCapacityEndTurnRefusal(wealdFlagOnly, "h0")).toContain("零容量");

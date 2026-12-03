@@ -2,9 +2,9 @@ import type { CoveDrownedCrewContent } from "./drowned-crew";
 import type { CoveDrownedCrewHigherContent } from "./drowned-crew-higher";
 
 const pendingRuleDetails = [
-  "All Hands On Deck 召唤落点 / 姿态语义待 #845 几何核实",
-  "Merry / Haunted / Eldritch Shanties 与 Repay 系列威胁被动运行时 partial",
-  "Mutiny 4t 副效图标、Anchorman Self 治疗图标语义已按 debuff / heal 录入，待印复核",
+  "All Hands On Deck：规则书 p.31 首空姿态已接线；板块 monsterStanceAreas 几何仍 hold（#845）",
+  "Mutiny 对目标 debuff 4t（Kyries 已拍板）；图标待印复核",
+  "Heave To! 自疗 I/II/III = 9/14/19 已拍板（Kyries）；图标待印复核",
 ] as const;
 
 const crewSelection = [
@@ -217,7 +217,6 @@ export function buildCoveDrownedCrewIContent(): CoveDrownedCrewContent {
     roomId: "room:cove:12",
     faces: [drownedCrewBossFace(1), drownedAnchormanFace(1)],
     abilities: drownedAbilities(1),
-    anchormanSummonStances: ["ranged", "support"],
     pendingRuleDetails: [...pendingRuleDetails],
     setup: {
       monsterInitiativeCards: 2,
@@ -232,7 +231,6 @@ export function buildCoveDrownedCrewHigherContent(): CoveDrownedCrewHigherConten
     combatReady: true,
     sources: buildCoveDrownedCrewIContent().sources,
     roomId: "room:cove:12",
-    anchormanSummonStances: ["ranged", "support"],
     cards: ([2, 3] as const).map((level) => ({
       level,
       faces: [drownedCrewBossFace(level), drownedAnchormanFace(level)],

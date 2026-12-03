@@ -8,7 +8,7 @@ const tileFile = coveRoomTileGeometryFileSchema.parse(tiles);
 
 export const COVE_ROOM_TILE_GEOMETRIES: readonly CoveRoomTileGeometry[] = tileFile.tiles;
 
-/** 生产数据里 geometryVerified=true 的板块（当前仅 11 号）。 */
+/** 生产数据里 geometryVerified=true 的板块（当前 01–12，含祭坛 11）。 */
 export const COVE_GEOMETRY_VERIFIED_TILES: readonly CoveRoomTileGeometry[] =
   COVE_ROOM_TILE_GEOMETRIES.filter((t) => t.geometryVerified === true);
 

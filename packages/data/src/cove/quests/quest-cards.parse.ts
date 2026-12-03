@@ -22,7 +22,7 @@ const DISTRIBUTION_SUFFIX = new RegExp(
 );
 const DIST_LINE = /\{icon:[a-f0-9]+\}/;
 
-/** Kyries 2026-11-29/30：灰色数量角标，merged_into decor@262；不是分布 kind（R-249）。 */
+/** Kyries 2026-11-29/30、2026-12-03（B4/B6 点名）：灰色数量角标 merged_into decor@262；不是分布 kind（R-249）。 */
 const COVE_DISTRIBUTION_QUANTITY_MARKERS = [
   printIcon("decor", 262),
   printIcon("decor", 1093),

@@ -7,6 +7,7 @@ import {
   applyBossThreatTorchDropOnDungeonEntry,
 } from "../../core/bosses/threat-passive-runtime";
 import { heroStartingProvisionIds } from "../hamlet/starting-provision-hero-ids";
+import { resolveEmbarkTaintedTrinketGaps } from "../../cove/quests/cove-tainted-trinkets";
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 
@@ -16,6 +17,9 @@ export function finishStartingProvisionsToExploration(
   priorEvents: readonly GameEvent[],
   message: string,
 ): ApplyResult {
+  const gap = resolveEmbarkTaintedTrinketGaps(state);
+  if (gap?.pendingChoice)
+    return { ...gap, events: [...priorEvents, ...gap.events] };
   const d = state.dungeon!;
   const ready: ApplyResult = {
     state: {

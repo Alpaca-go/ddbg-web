@@ -16,6 +16,14 @@ const pendingSteps: Record<
     label: "等待升华升级选择",
     hint: "选择升级英雄或一项技能；确认后支付行动、压力及对应XP/金币。",
   },
+  coveHideoutProvision: {
+    label: "Hideout 自选补给",
+    hint: "选择一枚补给牌加入冒险补给池。",
+  },
+  coveOldStorageProvision: {
+    label: "Old Storage 自选补给",
+    hint: "搜索掷骰 4–8：选择一枚补给牌。",
+  },
   damageStone: {
     label: "等待受伤饰品选择",
     hint: "骰面已确定；选择是否使用Damage Stone反面，再结算伤害。",
@@ -45,6 +53,10 @@ const pendingSteps: Record<
   wealdSummon: {
     label: "等待 Weald 召唤挤占选择",
     hint: "选择角色与最近可用区域，完成 R-230 召唤部署。",
+  },
+  rulebook31Summon: {
+    label: "等待召唤挤占选择",
+    hint: "选择角色与最近可用区域，完成规则书 p.31 召唤部署。",
   },
   pounderReinforcements: {
     label: "等待 Pounder 增援挤占选择",

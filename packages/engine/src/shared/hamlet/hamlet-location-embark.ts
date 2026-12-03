@@ -1,3 +1,4 @@
+import { COVE_HIGHER_BOSS_ENTRIES } from "../../cove/bosses/higher-boss-entries";
 import { WEALD_HIGHER_BOSS_ENTRIES } from "../../weald/bosses/higher-boss-entries";
 import {
   readExpeditionRoomRegion,
@@ -28,6 +29,23 @@ import { WEALD_APPROVED_ROOM_CARDS } from "../../weald/rooms/room-catalog";
 import { COVE_APPROVED_ROOM_CARDS } from "../../cove/rooms/room-catalog";
 import type { CoreQuestSources } from "../dungeon/dungeon-quest-entry";
 import type { DungeonState } from "../dungeon/dungeon";
+
+function coveBossExpeditionRegion(d: DungeonState, questId: string): ExpeditionRoomRegion | null {
+  if (
+    !d.bossLocationSources ||
+    !d.locationBossThreats ||
+    questId !== "quest:p019" ||
+    !d.contentPacks?.includes("cove") ||
+    !(
+      d.activeBossThreatScriptId?.startsWith("boss:cove:siren:1") ||
+      d.activeBossThreatScriptId?.startsWith("boss:cove:shambler:1") ||
+      d.activeBossThreatScriptId?.startsWith("boss:cove:drowned-crew:1") ||
+      COVE_HIGHER_BOSS_ENTRIES.some((e) => e.scriptId === d.activeBossThreatScriptId)
+    )
+  )
+    return null;
+  return "cove";
+}
 
 function wealdBossExpeditionRegion(d: DungeonState, questId: string): ExpeditionRoomRegion | null {
   if (
@@ -91,7 +109,10 @@ function expeditionCoreSources(d: DungeonState): CoreQuestSources {
 /** W-02 / R9–10：地点来源来自随程序交付的数据；不把上一趟活动堆当新地点来源。 */
 export function nextExpeditionLocationDecks(d: DungeonState, questId: string) {
   const quest = basicQuests.find((q) => q.id === questId)!;
-  const region = wealdBossExpeditionRegion(d, questId) ?? expeditionRegionForQuestId(questId);
+  const region =
+    coveBossExpeditionRegion(d, questId) ??
+    wealdBossExpeditionRegion(d, questId) ??
+    expeditionRegionForQuestId(questId);
   const currentRegion = readExpeditionRoomRegion(d);
   if (region === currentRegion && region === "ruins") return null;
   if (!d.battleCatalog || !d.monsterPool) throw new Error("地点切换需要完整目录（W-02）");
@@ -171,6 +192,7 @@ export function nextExpeditionLocationDecks(d: DungeonState, questId: string) {
       roomCards: { cards: COVE_APPROVED_ROOM_CARDS, deck: null, discard: [], active: null },
       monsterPool: decks.monsterPool,
       curio: { cards: decks.curios, deck: null, discard: [], active: null },
+      ...("setAsideRoomCardId" in quest ? { setAsideRoomCardId: quest.setAsideRoomCardId } : {}),
     } satisfies Partial<DungeonState>;
   }
 

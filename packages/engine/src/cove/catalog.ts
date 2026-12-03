@@ -4,7 +4,7 @@ import { SIREN_I_DESCRIPTION_ABILITY_CARD_ID } from "./bosses/siren/siren-i";
 import { SHAMBLER_I_DESCRIPTION_ABILITY_CARD_ID } from "./bosses/shambler/shambler-i";
 import { COVE_DROWNED_CREW_HIGHER_CONTENT } from "./bosses/drowned-crew/drowned-crew-higher-content";
 import { DROWNED_CREW_I_DESCRIPTION_ABILITY_CARD_ID } from "./bosses/drowned-crew/drowned-crew-i";
-/** Cove 三 Boss（spec 扩展 §2.3；迫近威胁池接线仍 hold）。 */
+/** Cove 三 Boss（spec 扩展 §2.3；迫近威胁池与 Face the Threat 出征门已接线）。 */
 export type CoveBossIdentity = "siren" | "shambler" | "drownedCrew";
 
 export const COVE_BOSS_DESCRIPTION_CARD_ID: Record<

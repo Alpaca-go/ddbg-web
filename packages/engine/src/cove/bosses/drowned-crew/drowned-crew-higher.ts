@@ -11,11 +11,7 @@ import type {
   BossThreatPassiveDungeonResult,
   BossThreatPassiveHamletResult,
 } from "../../../core/bosses/types";
-import {
-  drownedCrewAnchormanSummonStances,
-  drownedCrewThreatPassiveDungeon,
-  drownedCrewThreatPassiveHamlet,
-} from "./drowned-crew-shared";
+import { drownedCrewThreatPassiveDungeon, drownedCrewThreatPassiveHamlet } from "./drowned-crew-shared";
 
 const scripts: BossScriptDefinition[] = COVE_DROWNED_CREW_HIGHER_CONTENT.cards.map(
   (card): BossScriptDefinition => ({
@@ -23,7 +19,7 @@ const scripts: BossScriptDefinition[] = COVE_DROWNED_CREW_HIGHER_CONTENT.cards.m
     displayName: `Drowned Crew ${card.level === 2 ? "II" : "III"}`,
     rules: DEFAULT_BOSS_BATTLE_RULES,
     notes:
-      "R38：先攻 2、ACTIONS / Round: 2；All Hands On Deck 已声明；Shanties / Repay 威胁 stub。",
+      "R38：先攻 2、ACTIONS / Round: 2；All Hands On Deck 已声明；Shanties / Repay 威胁运行时已接（召唤落点 hold）。",
     combatEntry: {
       descriptionAbilityCardId: card.abilities.descriptionCardId,
       combatAbilityCardId: card.abilities.combatCardId,
@@ -58,10 +54,6 @@ const scripts: BossScriptDefinition[] = COVE_DROWNED_CREW_HIGHER_CONTENT.cards.m
     },
   }),
 );
-
-export function drownedCrewHigherAnchormanOpeningStances(): readonly ["ranged", "support"] {
-  return drownedCrewAnchormanSummonStances();
-}
 
 export function ensureDrownedCrewHigherScriptsRegistered(): void {
   for (const script of scripts) if (!getBossScript(script.id)) registerBossScript(script);

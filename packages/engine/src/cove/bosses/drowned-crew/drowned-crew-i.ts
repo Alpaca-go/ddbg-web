@@ -11,11 +11,7 @@ import {
   DROWNED_CREW_I_DEPLOYMENT_ENTRY,
   DROWNED_CREW_I_SCRIPT_ID,
 } from "./drowned-crew-i-content";
-import {
-  drownedCrewAnchormanSummonStances,
-  drownedCrewThreatPassiveDungeon,
-  drownedCrewThreatPassiveHamlet,
-} from "./drowned-crew-shared";
+import { drownedCrewThreatPassiveDungeon, drownedCrewThreatPassiveHamlet } from "./drowned-crew-shared";
 
 export {
   DROWNED_CREW_I_SCRIPT_ID,
@@ -33,7 +29,7 @@ export const drownedCrewIBossScript: BossScriptDefinition = {
   displayName: "Drowned Crew I",
   rules: DEFAULT_BOSS_BATTLE_RULES,
   notes:
-    "R38：先攻 2、ACTIONS / Round: 2；All Hands On Deck 回合开始无 Anchorman 则召唤已接；Shanties / Repay 威胁 stub。",
+    "R38：先攻 2、ACTIONS / Round: 2；All Hands On Deck 已接；Merry/Haunted/Eldritch Shanties 与 Repay 威胁运行时已接（召唤落点 hold）。",
   combatEntry: DROWNED_CREW_I_DEPLOYMENT_ENTRY,
   hooks: {
     threatPassiveDungeon: () =>
@@ -62,10 +58,6 @@ export const drownedCrewIBossScript: BossScriptDefinition = {
     },
   },
 };
-
-export function drownedCrewIAnchormanOpeningStances(): readonly ["ranged", "support"] {
-  return drownedCrewAnchormanSummonStances();
-}
 
 export function ensureDrownedCrewIBossScriptRegistered(): void {
   if (getBossScript(DROWNED_CREW_I_SCRIPT_ID)) return;

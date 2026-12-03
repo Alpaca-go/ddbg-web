@@ -11,11 +11,7 @@ import type {
   BossThreatPassiveDungeonResult,
   BossThreatPassiveHamletResult,
 } from "../../../core/bosses/types";
-import {
-  sirenPelagicSummonStance,
-  sirenThreatPassiveDungeon,
-  sirenThreatPassiveHamlet,
-} from "./siren-shared";
+import { sirenThreatPassiveDungeon, sirenThreatPassiveHamlet } from "./siren-shared";
 
 const scripts: BossScriptDefinition[] = COVE_SIREN_HIGHER_CONTENT.cards.map(
   (card): BossScriptDefinition => ({
@@ -23,7 +19,7 @@ const scripts: BossScriptDefinition[] = COVE_SIREN_HIGHER_CONTENT.cards.map(
     displayName: `Siren ${card.level === 2 ? "II" : "III"}`,
     rules: DEFAULT_BOSS_BATTLE_RULES,
     notes:
-      "R38：先攻 2、ACTIONS / Round: 2；Devour / Pressure Crash 召唤已声明；Song of Desire 魅惑 hold。",
+      "R38：先攻 2、ACTIONS / Round: 2；Devour / Pressure Crash 召唤已声明；Song of Desire 首动强制位移已接（无 charm）。",
     combatEntry: {
       descriptionAbilityCardId: card.abilities.descriptionCardId,
       combatAbilityCardId: card.abilities.combatCardId,
@@ -52,8 +48,7 @@ const scripts: BossScriptDefinition[] = COVE_SIREN_HIGHER_CONTENT.cards.map(
             status: "ok",
             value: {
               summonMonsterCardId: card.abilities.devourSummonCardId,
-              miniaturePlacement: "targetArea",
-              fixedStance: sirenPelagicSummonStance(),
+              miniaturePlacement: "stanceArea",
               rulesRef: ["R31", "R-034", "R38", card.abilities.combatCardId],
             },
           };
@@ -63,8 +58,7 @@ const scripts: BossScriptDefinition[] = COVE_SIREN_HIGHER_CONTENT.cards.map(
             status: "ok",
             value: {
               summonMonsterCardId: card.abilities.pressureCrashSummonCardId,
-              miniaturePlacement: "targetArea",
-              fixedStance: sirenPelagicSummonStance(),
+              miniaturePlacement: "stanceArea",
               rulesRef: ["R31", "R-034", "R38", card.abilities.combatCardId],
             },
           };

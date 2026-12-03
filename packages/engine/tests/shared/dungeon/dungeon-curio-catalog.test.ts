@@ -1,11 +1,17 @@
 import { expect, it } from "vitest";
 import coreRaw from "../../../../data/normalized/corebox/curio.json";
 import wealdRaw from "../../../../data/normalized/extension/weald/curio.json";
+import coveRaw from "../../../../data/normalized/extension/cove/curio.json";
 import layout from "../../../../data/normalized/corebox/dungeon_layout_p001.json";
 import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
-import { curioFileSchema, wealdCurioFileSchema } from "../../../../data/src/core/curios/curio";
+import {
+  curioFileSchema,
+  coveCurioFileSchema,
+  wealdCurioFileSchema,
+} from "../../../../data/src/core/curios/curio";
 import { locationCurioPool } from "../../../../data/src/core/curios/curio-pool";
 import { basicQuests } from "../../../../data/src/core/quests/basic-quests";
+import type { DungeonState } from "../../../src/shared/dungeon/dungeon";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import {
   dungeonCurioCatalogValid,
@@ -17,6 +23,10 @@ const core = curioFileSchema.parse(coreRaw).cards;
 const weald = locationCurioPool(core, {
   location: "weald",
   cards: wealdCurioFileSchema.parse(wealdRaw).cards,
+});
+const cove = locationCurioPool(core, {
+  location: "cove",
+  cards: coveCurioFileSchema.parse(coveRaw).cards,
 });
 const create = (cards = core) =>
   createDungeonSandbox(
@@ -39,6 +49,11 @@ it("已登记核心任务和旧沙盒保持原核心目录，不添加快照字�
       expect(questCurioCatalogSchema(questId).parse(weald)).toEqual(weald);
       continue;
     }
+    if (quest.expeditionRegion === "cove") {
+      expect(questCurioCatalogSchema(questId).safeParse(core).success).toBe(false);
+      expect(questCurioCatalogSchema(questId).parse(cove)).toEqual(cove);
+      continue;
+    }
     expect(questCurioCatalogSchema(questId).parse(core)).toEqual(core);
     expect(questCurioCatalogSchema(questId).safeParse(weald).success).toBe(false);
   }
@@ -46,6 +61,19 @@ it("已登记核心任务和旧沙盒保持原核心目录，不添加快照字�
   expect(questCurioCatalogSchema(undefined).safeParse(weald).success).toBe(false);
   expect(create().dungeon!.curio).toEqual({ cards: core, deck: null, discard: [], active: null });
   expect(dungeonCurioCatalogValid(create().dungeon!)).toBe(true);
+});
+
+it("Cove 任务目录仅在校验含 8 通用 + 16 当地且勾选 Cove 包时有效", () => {
+  const coveQuest = basicQuests.find((q) => q.id === "quest:cove:p001")!;
+  const initial = create();
+  const dungeon: DungeonState = {
+    ...initial.dungeon!,
+    contentPacks: ["core", "cove"],
+    questDistribution: { ...coveQuest.distribution, counts: coveQuest.distribution.counts.map((c) => ({ ...c })) },
+    curio: { ...initial.dungeon!.curio!, cards: cove },
+  };
+  expect(dungeonCurioCatalogValid(dungeon)).toBe(true);
+  expect(dungeonCurioCatalogValid({ ...dungeon, contentPacks: ["core"] })).toBe(false);
 });
 
 it("即使启用 Weald，遗迹创建与抽牌也拒绝同为 24 张的异地目录", () => {

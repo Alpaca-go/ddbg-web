@@ -1,4 +1,5 @@
 import { higherRuinsScoutingStress } from "../../core/bosses/ruins/higher-ruins-threat";
+import { applySirenScoutTorchDrop } from "../../cove/bosses/siren/siren-threat-runtime";
 import { scoutTrinketReaction } from "../trinkets/trinket-reactions";
 import {
   dungeonLayoutSchema,
@@ -207,6 +208,7 @@ export type DungeonState = {
   readonly bossLocationSources?: true;
   /** W3：显式高等级描述来源；缺失保留原高等级停点。 */
   readonly wealdHigherBosses?: true;
+  readonly coveHigherBosses?: true;
   /** R-270：新命令显式启用，旧日志仍完整掷骰后忽略。 */
   readonly shriekerProvisionSkipRolls?: true;
   /** 显式试验版本：仅接 Pounder I 地牢威胁，村庄仍保留停点。 */
@@ -219,8 +221,9 @@ export type DungeonState = {
     readonly campaignLevel: import("../../../../data/src/core/quests/basic-quests").CampaignLevel;
   }[];
   /** W3：本趟 p019 的地点，威胁清除后仍供回村守恒读取。 */
-  readonly bossExpeditionRegion?: "weald";
+  readonly bossExpeditionRegion?: "weald" | "cove";
   readonly defeatedWealdBossIdentities?: readonly import("../../weald/catalog").WealdBossIdentity[];
+  readonly defeatedCoveBossIdentities?: readonly import("../../cove/catalog").CoveBossIdentity[];
   /** 本战役已击败的 Ruins Boss（升幕抽下一张威胁时排除，spec §2.2）。 */
   readonly defeatedRuinsBossIdentities?: readonly import("../../core/bosses/threat-description-catalog").RuinsBossIdentity[];
   /** 准备结束后抽到的下一任务候选项，选定后清除。 */
@@ -252,7 +255,15 @@ export type DungeonState = {
   /** Warm Up 改 Torch 进行中：尚未处理的英雄顺序。 */
   readonly warmUpProvisionTorchRemaining?: readonly string[];
   readonly hamletReturn?: {
-    readonly phase: "converting" | "provisions" | "awaitingReplacement" | "complete";
+    readonly phase:
+      | "converting"
+      | "provisions"
+      | "awaitingReplacement"
+      | "complete"
+      | "taintedTrinkets";
+    readonly taintedTrinketResolvedHeroIds?: readonly string[];
+    /** p015：purify-keep 获得怪癖时，第四怪癖待选后接续。 */
+    readonly coveTaintedPurifyResume?: { readonly heroId: string; readonly quirkIndex: number };
     readonly order: readonly string[];
     readonly resolveRoles: Readonly<Record<string, "virtue" | "affliction">>;
     readonly convertedHeroIds: readonly string[];
@@ -329,6 +340,22 @@ export type DungeonState = {
   readonly wealdViragoKills?: number;
   readonly wealdBurnedOakRoomIds?: readonly string[];
   readonly wealdSecuredRoomCardIds?: readonly string[];
+  /** Cove p009 / p013：已清理目标房旁置牌不再参与抽取。 */
+  readonly coveSecuredRoomCardIds?: readonly string[];
+  /** Cove p014：按房间记录是否已出过 idol。 */
+  readonly coveShipwreckIdolsByRoom?: Readonly<Record<string, true>>;
+  readonly coveShipwreckIdolCount?: number;
+  /** Cove p001：任务卡 Wound 计数（样本），上限 6。 */
+  readonly coveSampleWoundCount?: number;
+  /** Cove p005：已净化 Eldritch Sign 计数。 */
+  readonly coveEldritchPurifiedCount?: number;
+  /** Cove p015：已在目标房净化（cleanse）的地图房间 id。 */
+  readonly coveCleansedTrinketRoomIds?: readonly string[];
+  readonly coveCleansedTrinketCount?: number;
+  /** Cove p005：开局补给翻 Potion 待选。 */
+  readonly covePurifyProvisionFlip?: true;
+  /** Cove p014：Old Storage 自选补给待选时的搜寻英雄。 */
+  readonly coveShipwreckProvisionActorId?: string;
   readonly monsterPool?: import("../core/monster-pool-runtime").MonsterPoolDeckState & {
     readonly remaining: readonly string[] | null;
     readonly discarded: readonly string[];
@@ -440,6 +467,7 @@ export type DungeonState = {
       readonly face: ExplorationFace;
       readonly resolved: boolean;
     }[];
+    readonly sirenBlankRerolls?: Readonly<Record<string, true>>;
   } | null;
 };
 export type DungeonCommand =
@@ -716,7 +744,14 @@ export function applyDungeonCommand(
         },
         "全员同意：每名英雄压力 +1；揭示相邻房间，下一次探索减骰（R14、R-013）",
       );
-      return { ...scouted, events: [...passive.events, ...scouted.events] };
+      const torchDrop = applySirenScoutTorchDrop({
+        ...state,
+        dungeon: scouted.state.dungeon!,
+      });
+      return {
+        ...torchDrop,
+        events: [...passive.events, ...scouted.events, ...torchDrop.events],
+      };
     }
     return finish(
       {

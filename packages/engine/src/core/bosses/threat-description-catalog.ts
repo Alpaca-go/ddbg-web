@@ -86,18 +86,49 @@ import {
 export { COVE_BOSS_IDENTITIES, COVE_BOSS_DESCRIPTION_CARD_ID };
 export type { CoveBossIdentity };
 
-const coveDescriptionToIdentity = new Map<string, CoveBossIdentity>();
-for (const identity of COVE_BOSS_IDENTITIES) {
-  for (const level of [1, 2, 3] as const) {
-    const cardId = COVE_BOSS_DESCRIPTION_CARD_ID[identity][level];
-    if (cardId) coveDescriptionToIdentity.set(cardId, identity);
+let coveDescriptionToIdentity: Map<string, CoveBossIdentity> | undefined;
+
+function readCoveDescriptionToIdentity(): Map<string, CoveBossIdentity> {
+  if (!coveDescriptionToIdentity) {
+    coveDescriptionToIdentity = new Map();
+    for (const identity of COVE_BOSS_IDENTITIES) {
+      for (const level of [1, 2, 3] as const) {
+        const cardId = COVE_BOSS_DESCRIPTION_CARD_ID[identity][level];
+        if (cardId) coveDescriptionToIdentity.set(cardId, identity);
+      }
+    }
   }
+  return coveDescriptionToIdentity;
 }
 
 export function coveBossIdentityForDescriptionCard(
   descriptionCardId: string,
 ): CoveBossIdentity | undefined {
-  return coveDescriptionToIdentity.get(descriptionCardId);
+  return readCoveDescriptionToIdentity().get(descriptionCardId);
+}
+
+const COVE_SCRIPT_IDENTITY: Record<string, CoveBossIdentity> = {
+  siren: "siren",
+  shambler: "shambler",
+  "drowned-crew": "drownedCrew",
+};
+
+export function coveBossIdentityForScriptId(scriptId: BossScriptId): CoveBossIdentity | undefined {
+  if (!scriptId.startsWith("boss:cove:")) return undefined;
+  const slug = scriptId.split(":")[2];
+  return slug ? COVE_SCRIPT_IDENTITY[slug] : undefined;
+}
+
+const WEALD_SCRIPT_IDENTITY: Record<string, WealdBossIdentity> = {
+  hag: "hag",
+  shrieker: "shrieker",
+  brigandPounder: "brigandPounder",
+};
+
+export function wealdBossIdentityForScriptId(scriptId: BossScriptId): WealdBossIdentity | undefined {
+  if (!scriptId.startsWith("boss:weald:")) return undefined;
+  const slug = scriptId.split(":")[2];
+  return slug ? WEALD_SCRIPT_IDENTITY[slug] : undefined;
 }
 
 const warrensDescriptionToIdentity = new Map<string, WarrensBossIdentity>();

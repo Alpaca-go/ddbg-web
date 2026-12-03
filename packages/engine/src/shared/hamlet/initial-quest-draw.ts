@@ -23,7 +23,7 @@ export function drawInitialQuestOffers(
     seed > 0xffffffff ||
     !initialQuestDrawModes(packs).some((plan) => plan.optionId === mode)
   )
-    throw new Error("首趟任务抽法需要已选 Weald 包和合法抽法（W-02）");
+    throw new Error("首趟任务抽法需要已选扩展地点包与合法抽法（W-02）");
   const drawn = executeHamletQuestDrawMode(mode, seed, 0, 1, packs, "", []);
   if ("reason" in drawn) throw new Error(drawn.reason);
   const pendingChoice: PendingChoice = {

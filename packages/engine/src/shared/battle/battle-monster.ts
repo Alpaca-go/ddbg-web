@@ -34,6 +34,7 @@ import type {
 import { nextBattleRoll, newlyDefeatedIds, recordMonsterSkill } from "../dungeon/encounter";
 import { monsterCombatThreatDamageBonus } from "../../core/bosses/threat-passive-runtime";
 import { chainSirenSummonAfterMonsterSkill } from "../../cove/bosses/siren/siren-combat-runtime";
+import { applyDrownedCrewShantiesOnMonsterSpawn } from "../../cove/bosses/drowned-crew/drowned-crew-shanties-runtime";
 import { chainShamblerTentacleAfterMonsterSkill } from "../../cove/bosses/shambler/shambler-i-combat-runtime";
 import {
   TEMPLAR_BODY_SLAM_SKILL_SLOT,
@@ -474,10 +475,8 @@ export function playMonsterSkill(
     actor.id,
     command.skillSlot,
   );
-  return chainSirenSummonAfterMonsterSkill(
-    shamblerChained,
-    actor.id,
-    command.skillSlot,
-    target.areaId,
+  return applyDrownedCrewShantiesOnMonsterSpawn(
+    state,
+    chainSirenSummonAfterMonsterSkill(shamblerChained, actor.id, command.skillSlot),
   );
 }
