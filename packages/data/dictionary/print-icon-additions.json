@@ -6135,5 +6135,29 @@
     "previous_status": null,
     "previous_meaning_en": null,
     "proposal": null
+  },
+  {
+    "iconId": "584507e207",
+    "rank": 1232,
+    "card_occurrences": 1,
+    "occurrences": 1,
+    "status": "confirmed",
+    "meaning_en": "Dark Room",
+    "meaning_zh": "黑暗房间",
+    "kind": "other",
+    "group": "room_type",
+    "key": "room_type",
+    "value": null,
+    "value_in_glyph": false,
+    "placeholder": "{icon:584507e207}",
+    "source": "kyries_approved_proposal_2026-12-03",
+    "categories": "quest:1",
+    "notes": "Kyries 2026-12-03（Cove 扩展 / 一对一）点名 dark room；named merged_into=af3ce426ec（保留 Cove 印刷指纹 584507e207，语义挂已有词条；不并入 af3ce426ec 或核心 9664a6209e 的指纹）",
+    "rulebook_refs": [],
+    "confidence": null,
+    "evidence": null,
+    "previous_status": null,
+    "previous_meaning_en": null,
+    "proposal": null
   }
 ]

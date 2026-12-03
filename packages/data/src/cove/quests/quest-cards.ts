@@ -11,11 +11,13 @@ export const COVE_QUEST_FRONT =
 
 /**
  * 底栏分布 hash → kind（R-048 / Kyries 2026-11-29 Cove 任务图标审阈；见 docs/handoffs/cove-icon-decisions-confirmed-2026-11-29.json）。
- * 不并入 Weald 指纹；`be78e95113`（lair）、`584507e207`（重叠误检）仍待确认，不写入。
+ * Kyries 2026-12-03：`584507e207` named merged_into `af3ce426ec`（dark，保留指纹）。
+ * 不并入 Weald 指纹；`be78e95113`（lair）仍待确认，不写入（#883）。
  */
 export const COVE_QUEST_TOKEN_HASH: Readonly<Record<string, RoomTokenKind>> = {
   [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p001:front:7")]: "objective",
   [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p001:front:8")]: "empty",
+  [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p001:front:10")]: "dark",
   [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p003:front:7")]: "trap",
   [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p002:front:5")]: "curio",
   [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p003:front:4")]: "empty",

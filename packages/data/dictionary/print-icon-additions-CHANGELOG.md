@@ -152,3 +152,23 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 重建：`node tools/pipeline/scripts/build-print-icon-index.mjs`、`node tools/pipeline/scripts/build-icon-semantics.mjs`。
 
 **未落盘其余 45 枚**；禁写 `be78e95113`；**未改执行层**；先不合入。
+
+---
+
+# Cove p001 Dark Room `584507e207`（Kyries 2026-12-03）
+
+叠在 rank **1231** 之后追加 **1** 条，rank **1232**。
+
+| iconId       | key        | merged_into（notes） |
+| ------------ | ---------- | -------------------- |
+| `584507e207` | `room_type` | `af3ce426ec`         |
+
+拷贝已核准 dark room `af3ce426ec`（rank 1128）；保留 Cove 印刷指纹；不并入 `9664a6209e`。
+
+底栏：`COVE_QUEST_TOKEN_HASH` 登记 `quest:cove:p001:front:10` → `dark`；p001 分布合计 **8**。
+
+`be78e95113`（lair）仍禁写（#883）。与 #883 Lair 草案同用 rank 1232 时，合入前须错开 rank。
+
+重建：`node tools/pipeline/scripts/build-print-icon-index.mjs`、`node tools/pipeline/scripts/build-icon-semantics.mjs`。
+
+**draft PR**；**先不合入** `origin/cove` 与 `origin/main`。
