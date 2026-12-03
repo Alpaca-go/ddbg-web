@@ -35,6 +35,7 @@ import {
   type RoomDistribution,
 } from "../tiles/dungeon-layout";
 import { cardContentPack, packEnabled, type ContentPackId } from "../../shared/content-packs";
+import { COVE_QUEST_HIGHER_IDS } from "../../cove/quests/quest-cards-higher";
 import type { QuestExpeditionRegion } from "./quest-map-pairing";
 
 export type QuestXpKind =
@@ -856,6 +857,16 @@ export function isFormalCoveHigherTaskQuest(
   questId: string,
 ): questId is FormalCoveHigherTaskQuestId {
   return (FORMAL_COVE_HIGHER_TASK_QUEST_IDS as readonly string[]).includes(questId);
+}
+
+/** Cove II/III 印刷目录任务 ID（p006–p015）；Stygian 正式出征闸门（#882）。 */
+export const FORMAL_COVE_HIGHER_EMBARK_QUEST_IDS = COVE_QUEST_HIGHER_IDS;
+export type FormalCoveHigherEmbarkQuestId = (typeof FORMAL_COVE_HIGHER_EMBARK_QUEST_IDS)[number];
+
+export function isFormalCoveHigherEmbarkQuest(
+  questId: string,
+): questId is FormalCoveHigherEmbarkQuestId {
+  return (FORMAL_COVE_HIGHER_EMBARK_QUEST_IDS as readonly string[]).includes(questId);
 }
 
 /** II／III 正式生产路径（`wealdHigherQuestOffers: "tasks-v1"`，R-264／R-265／R-272）。 */
