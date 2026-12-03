@@ -98,11 +98,15 @@ test("seed1 Abyssal Puff：页面技能摧毁真菌与全房间增益", async ({
         const path = "/src/dungeon-sandbox/store.ts";
         const { useDungeonStore } = await import(/* @vite-ignore */ path);
         const { game, commands, events } = useDungeonStore.getState();
+        const command: Command | undefined = commands.at(-1);
         return {
           entities: game.battle.entities,
           encounter: game.battle.encounter,
           rngCursor: game.battle.rngCursor,
-          command: commands.at(-1),
+          command:
+            command?.type === "playHeroSkill"
+              ? { ...command, face: command.face ?? "front" }
+              : command,
           triggered: events.filter(
             (e: { type: string; trigger?: string }) =>
               e.type === "passiveTriggered" && e.trigger === "abyssalPuff",

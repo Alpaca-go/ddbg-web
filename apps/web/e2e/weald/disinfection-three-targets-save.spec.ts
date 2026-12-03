@@ -24,8 +24,18 @@ test("Disinfection：三房清理／仅两房清理均按三棵消毒计 XP，�
     const { createQuestSave } = await load(
       "../../../../packages/engine/src/shared/quest/quest-save.ts",
     );
-    for (const seed of [7, 2]) {
+    for (const { seed, cleared } of [
+      { seed: 7, cleared: 3 },
+      { seed: 19, cleared: 2 },
+    ]) {
       const journey = disinfectionThreeTargets(seed, taskSources);
+      const dungeon = journey.run.state.dungeon;
+      expect(dungeon.questSummary).toMatchObject({ oaksDisinfected: 3, xpPerHero: 3 });
+      expect(
+        dungeon.rooms.filter(
+          (room: { kind: string; cleared?: boolean }) => room.kind === "objective" && room.cleared,
+        ),
+      ).toHaveLength(cleared);
       saves.push({
         seed,
         save: createQuestSave(journey.start, journey.run.commands, journey.run.state, taskSources),
@@ -34,8 +44,8 @@ test("Disinfection：三房清理／仅两房清理均按三棵消毒计 XP，�
   } finally {
     await server.close();
   }
-  await page.goto("/");
   for (const { seed, save } of saves) {
+    await page.goto("/");
     await page.evaluate(async (data) => {
       const path = "/src/dungeon-sandbox/quest-save-storage.ts";
       const { writeLocalQuestSave } = await import(/* @vite-ignore */ path);

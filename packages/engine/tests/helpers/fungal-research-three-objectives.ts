@@ -9,14 +9,15 @@ import { disinfectionSources } from "./disinfection-quest";
 import { livingNecroticFungus } from "../../src/weald/quests/necrotic-fungus";
 import { destroyedNecroticFungusCount } from "../../src/weald/quests/p001-fungal-research-quest";
 
-/** R-246/R-252：seed 1，保留真菌取得三目标；只执行公开命令。 */
+/** R-246/R-252：保留真菌取得三目标；只执行公开命令。 */
 export function fungalResearchThreeObjectives(
   sources: CoreQuestSources = disinfectionSources,
   currentRooms = false,
   fungusStrategy: "retain-one" | "retain-all" = "retain-one",
+  seed = 1,
 ) {
   const start: QuestStart = {
-    seed: 1,
+    seed,
     questId: "quest:weald:p001",
     mode: "radiant",
     party: naturalParty,

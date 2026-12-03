@@ -27,11 +27,16 @@ for (const quest of ["fungal", "patrol"] as const)
               await load(
                 "../../../../packages/engine/tests/helpers/fungal-research-three-objectives.ts",
               )
-            ).fungalResearchThreeObjectives(taskSources, true, "retain-all")
+            ).fungalResearchThreeObjectives(taskSources, true, "retain-all", 2)
           : (
               await load("../../../../packages/engine/tests/helpers/patrol-the-woods-quest.ts")
             ).patrolTheWoodsJourney(taskSources, true);
       expect(journey.run.stopReason).toBeNull();
+      expect(journey.run.state.dungeon?.questSummary).toMatchObject(
+        quest === "fungal"
+          ? { objectiveMet: true, broughtBackCount: 0, xpPerHero: 0 }
+          : { xpPerHero: 3 },
+      );
       save = createQuestSave(journey.start, journey.run.commands, journey.run.state, taskSources);
     } finally {
       await server.close();
