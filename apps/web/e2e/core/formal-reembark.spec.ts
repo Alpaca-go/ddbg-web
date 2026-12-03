@@ -1,4 +1,5 @@
 import { expect } from "@playwright/test";
+import { seedLocalQuestSave } from "./local-quest-save";
 import { ssrTest } from "./ssr-test";
 import { createServer } from "vite";
 import { fileURLToPath } from "node:url";
@@ -48,10 +49,7 @@ test("B12：回村结算后抽取下一任务并进入第二任务开局补给",
   }
 
   await page.goto("/");
-  await page.evaluate(
-    (payload) => localStorage.setItem("ddbg.core-quest.save.v1", payload),
-    JSON.stringify(save),
-  );
+  await seedLocalQuestSave(page, save);
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
 
   await expect(page.getByTestId("tabletop-view")).toHaveAttribute("data-phase", "hamlet");
