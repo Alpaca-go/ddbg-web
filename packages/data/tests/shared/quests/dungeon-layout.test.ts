@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import file from "../../../normalized/corebox/dungeon_layouts.json";
-import first from "../../../normalized/corebox/dungeon_layout_p001.json";
 import {
   dungeonLayoutFileSchema,
   dungeonLayoutSchema,
@@ -35,7 +34,8 @@ describe("QuestMap 14 页印刷标注（Q-45、R-048）", () => {
     expect(parsed.layouts[0]!.review).toBe("confirmed"); // R-065 / VQ-07 quest_map:p001
     expect(parsed.layouts[10]!.review).toBe("confirmed"); // R-119 quest_map:p011
     expect(parsed.layouts[11]!.review).toBe("confirmed"); // R-118 quest_map:p012
-    expect(parsed.layouts[0]).toEqual(first);
+    const first = parsed.layouts[0]!;
+    expect(first.id).toBe("quest_map:p001");
     expect(first.edges).toEqual([
       ["S", "G"],
       ["G", "F"],

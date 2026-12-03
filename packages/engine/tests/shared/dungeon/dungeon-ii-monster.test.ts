@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import layout from "../../../../data/normalized/corebox/dungeon_layout_p001.json";
+import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
 import distribution from "../../../../data/normalized/corebox/clear_the_path_distribution.json";
 import trinkets from "../../../../data/normalized/corebox/trinket.json";
 import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";

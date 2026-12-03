@@ -4,7 +4,7 @@ import { diseaseFileSchema } from "../../../../data/src/core/hamlet/disease";
 import { normalizedQuirkFileSchema } from "../../../../data/src/shared/schema";
 import { createConditionPool } from "../../../src/shared/core/conditions";
 import { describe, expect, it } from "vitest";
-import layout from "../../../../data/normalized/corebox/dungeon_layout_p001.json";
+import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
 import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
 import stats from "../../../../data/normalized/corebox/hero_stat.json";
 import { applyCommand } from "../../../src/shared/core/command";

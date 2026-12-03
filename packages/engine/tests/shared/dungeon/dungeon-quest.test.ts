@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import layout from "../../../../data/normalized/corebox/dungeon_layout_p001.json";
+import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
 import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
 import { scoutQuestSummarySchema } from "../../../../data/src/shared/quest-summary";
 import { roomDistributionSchema } from "../../../../data/src/shared/quests/dungeon-layout";

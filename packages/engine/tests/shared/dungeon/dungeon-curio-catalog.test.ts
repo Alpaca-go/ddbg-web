@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import coreRaw from "../../../../data/normalized/corebox/curio.json";
 import wealdRaw from "../../../../data/normalized/extension/weald/curio.json";
-import layout from "../../../../data/normalized/corebox/dungeon_layout_p001.json";
+import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
 import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
 import { curioFileSchema, wealdCurioFileSchema } from "../../../../data/src/shared/curios/curio";
 import { locationCurioPool } from "../../../../data/src/shared/curios/curio-pool";
