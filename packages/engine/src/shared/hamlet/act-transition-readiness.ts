@@ -1,15 +1,25 @@
 import { bossFlatQuestSummarySchema } from "../../../../data/src/shared/quest-summary";
-import { buildRuinsActTransitionPlan, buildWealdActTransitionPlan } from "./act-transition-plan";
+import {
+  buildLocationActTransitionPlan,
+  buildRuinsActTransitionPlan,
+  buildWealdActTransitionPlan,
+} from "./act-transition-plan";
 import type { GameState } from "../core/command";
 import type { DungeonState } from "../dungeon/dungeon";
 import { RUINS_COMBAT_LEVELS } from "../../core/bosses/ruins/ruins-combat-levels";
-import { RUINS_BOSS_IDENTITIES } from "../../core/bosses/threat-description-catalog";
+import {
+  RUINS_BOSS_IDENTITIES,
+  coveBossIdentityForScriptId,
+  ruinsBossIdentityForScriptId,
+  wealdBossIdentityForScriptId,
+} from "../../core/bosses/threat-description-catalog";
 import { countCompletedRegularQuestsAtCampaignLevel } from "../../core/bosses/face-the-threat-embark-runtime";
 import { WEALD_HIGHER_BOSS_ENTRIES } from "../../weald/bosses/higher-boss-entries";
 import { WEALD_BOSS_IDENTITIES, type WealdBossIdentity } from "../../weald/catalog";
 import {
   allDefeatedBossIdentityKeys,
   bossActEntryFromCeasedScript,
+  coveLocationActAdvanceEnabled,
   readCampaignBossDefeatCounts,
 } from "./campaign-boss-defeats";
 
@@ -36,6 +46,19 @@ export function requiresRuinsActAdvance(d: DungeonState): boolean {
   )
     return false;
   if (level === 1) return true;
+  if (coveLocationActAdvanceEnabled(d)) {
+    const script = d.activeBossThreatScriptId;
+    const entry = script && bossActEntryFromCeasedScript(script, level);
+    return !(
+      entry &&
+      !d.faceTheThreatEmbarkPlan &&
+      !d.bossCombatThreatCeased &&
+      entry.description === d.imminentThreatDescriptionCardId &&
+      !d.unregisteredImminentThreatHold &&
+      readCampaignBossDefeatCounts(d).total === 1 &&
+      !recordedActBoss(d, script)
+    );
+  }
   const weald = wealdLocationActAdvanceEnabled(d);
   const { ruins, weald: wealdDefeated, total } = readCampaignBossDefeatCounts(d);
   const defeatedIds = allDefeatedBossIdentityKeys(ruins, wealdDefeated);
@@ -74,21 +97,43 @@ export type RuinsActTransitionReadiness =
   | {
       readonly kind: "ready";
       readonly plan: ReturnType<typeof buildRuinsActTransitionPlan>;
-      readonly location: "ruins" | "weald";
+      readonly location: "ruins" | "weald" | "cove";
     };
 
-function readWealdActTransitionReadiness(state: GameState): RuinsActTransitionReadiness {
+function recordedActBoss(
+  d: DungeonState,
+  script: NonNullable<DungeonState["activeBossThreatScriptId"]>,
+) {
+  const ruins = ruinsBossIdentityForScriptId(script);
+  const weald = wealdBossIdentityForScriptId(script);
+  const cove = coveBossIdentityForScriptId(script);
+  return (
+    (ruins !== undefined && d.defeatedRuinsBossIdentities?.includes(ruins)) ||
+    (weald !== undefined &&
+      wealdLocationActAdvanceEnabled(d) &&
+      d.defeatedWealdBossIdentities?.includes(weald)) ||
+    (cove !== undefined &&
+      coveLocationActAdvanceEnabled(d) &&
+      d.defeatedCoveBossIdentities?.includes(cove))
+  );
+}
+
+function readLocationActTransitionReadiness(state: GameState): RuinsActTransitionReadiness {
   const blocked = (reason: string): RuinsActTransitionReadiness => ({ kind: "blocked", reason });
   const d = state.dungeon!;
-  if (d.wealdHigherQuestOffers === true)
+  const coveEnabled = coveLocationActAdvanceEnabled(d);
+  const wealdEnabled = wealdLocationActAdvanceEnabled(d);
+  if (wealdEnabled && d.wealdHigherQuestOffers === true)
     return blocked("已弃用的 wealdHigherQuestOffers:true 不能接通 II 级生产池（R-264）");
   const level = d.campaignLevel ?? 1;
-  if (level === 2 && d.wealdHigherQuestOffers !== "tasks-v1")
+  if (wealdEnabled && level === 2 && d.wealdHigherQuestOffers !== "tasks-v1")
     return blocked("Weald II 级升幕须 production tasks-v1 普通任务版本（R-264／R-265）");
-  const { ruins, weald: wealdDefeated, total } = readCampaignBossDefeatCounts(d);
+  const { ruins, weald, cove } = readCampaignBossDefeatCounts(d);
+  const wealdDefeated = wealdEnabled ? weald : [];
+  const total = ruins.length + wealdDefeated.length + cove.length;
   if (total !== level)
     return blocked(
-      `本幕须已击败 ${level} 个战役 Boss（遗迹与 Weald 合计）；当前合计 ${total}（§2.2／W3）`,
+      `本幕须已击败 ${level} 个战役 Boss（遗迹与已选地点合计）；当前合计 ${total}（§2.2／R35）`,
     );
   if (
     new Set(ruins).size !== ruins.length ||
@@ -102,6 +147,7 @@ function readWealdActTransitionReadiness(state: GameState): RuinsActTransitionRe
   const embark = d.faceTheThreatEmbarkPlan;
   if (
     !entry ||
+    (coveEnabled && (!ceased || !recordedActBoss(d, ceased))) ||
     !embark ||
     embark.questId !== "quest:p019" ||
     embark.resolvedScriptId !== entry.script ||
@@ -115,13 +161,26 @@ function readWealdActTransitionReadiness(state: GameState): RuinsActTransitionRe
   try {
     return {
       kind: "ready",
-      location: "weald",
-      plan: buildWealdActTransitionPlan(
-        level as 1 | 2,
-        ruins,
-        wealdDefeated,
-        d.discardedQuests ?? [],
-      ),
+      location: coveEnabled ? "cove" : "weald",
+      plan: coveEnabled
+        ? buildLocationActTransitionPlan(
+            level as 1 | 2,
+            // 村庄换任务会记录上一趟 p019；升幕只退役普通任务堆。
+            (d.discardedQuests ?? []).filter((id) => id !== "quest:p019"),
+            {
+              contentPacks: d.contentPacks!,
+              ...(wealdEnabled ? { wealdHigherBosses: true } : {}),
+              defeatedRuinsBossIdentities: ruins,
+              defeatedWealdBossIdentities: wealdDefeated,
+              defeatedCoveBossIdentities: cove,
+            },
+          )
+        : buildWealdActTransitionPlan(
+            level as 1 | 2,
+            ruins,
+            wealdDefeated,
+            d.discardedQuests ?? [],
+          ),
     };
   } catch (error) {
     return blocked(error instanceof Error ? error.message : "升幕记录无效");
@@ -159,7 +218,8 @@ export function readRuinsActTransitionReadiness(state: GameState): RuinsActTrans
   if (d.activeBossThreatScriptId) return blocked("已击败Boss的迫近威胁须先清除");
   if (countCompletedRegularQuestsAtCampaignLevel(d, level) !== 2)
     return blocked("本幕须已完成两个普通任务再击败Boss（§2.1）");
-  if (wealdLocationActAdvanceEnabled(d)) return readWealdActTransitionReadiness(state);
+  if (coveLocationActAdvanceEnabled(d) || wealdLocationActAdvanceEnabled(d))
+    return readLocationActTransitionReadiness(state);
   if (d.locationBossThreats && !d.wealdHigherBosses)
     return blocked("Weald II／III 级 Boss 描述来源及升幕尚未核准接通（W3／R-048）");
   const defeated = d.defeatedRuinsBossIdentities ?? [];

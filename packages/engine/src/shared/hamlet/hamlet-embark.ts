@@ -40,7 +40,7 @@ import { darkestActEntryPending } from "../../core/darkest/darkest-entry";
 import { isDarkestQuest, setupDarkestDungeon } from "../../core/darkest/darkest-setup";
 
 import { placeFaceTheThreatRooms } from "../../core/bosses/edge-room-placement";
-import { nextExpeditionLocationDecks } from "./hamlet-location-embark";
+import { coveBossExpeditionRegion, nextExpeditionLocationDecks } from "./hamlet-location-embark";
 
 type Hero = DungeonState["heroes"][number];
 
@@ -574,6 +574,7 @@ export function chooseNextQuest(
           ))))
       ? { bossExpeditionRegion: "weald" as const }
       : {}),
+    ...(coveBossExpeditionRegion(d, quest.id) ? { bossExpeditionRegion: "cove" as const } : {}),
     battleCatalog: locationDecks?.battleCatalog ?? d.battleCatalog!,
     conditions: d.conditions!,
     trinkets: washed.pool,
@@ -629,9 +630,6 @@ export function chooseNextQuest(
       : {}),
     ...(d.defeatedRuinsBossIdentities
       ? { defeatedRuinsBossIdentities: d.defeatedRuinsBossIdentities }
-      : {}),
-    ...(d.defeatedCoveBossIdentities
-      ? { defeatedCoveBossIdentities: d.defeatedCoveBossIdentities }
       : {}),
     explorationSetup: {
       dungeonLevel: campaignLevel,

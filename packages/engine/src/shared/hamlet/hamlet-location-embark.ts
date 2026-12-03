@@ -30,16 +30,16 @@ import { COVE_APPROVED_ROOM_CARDS } from "../../cove/rooms/room-catalog";
 import type { CoreQuestSources } from "../dungeon/dungeon-quest-entry";
 import type { DungeonState } from "../dungeon/dungeon";
 
-function coveBossExpeditionRegion(d: DungeonState, questId: string): ExpeditionRoomRegion | null {
+export function coveBossExpeditionRegion(d: DungeonState, questId: string): "cove" | null {
   if (
     !d.bossLocationSources ||
     !d.locationBossThreats ||
     questId !== "quest:p019" ||
     !d.contentPacks?.includes("cove") ||
     !(
-      d.activeBossThreatScriptId?.startsWith("boss:cove:siren:1") ||
-      d.activeBossThreatScriptId?.startsWith("boss:cove:shambler:1") ||
-      d.activeBossThreatScriptId?.startsWith("boss:cove:drowned-crew:1") ||
+      d.activeBossThreatScriptId === "boss:cove:siren:1" ||
+      d.activeBossThreatScriptId === "boss:cove:shambler:1" ||
+      d.activeBossThreatScriptId === "boss:cove:drowned-crew:1" ||
       COVE_HIGHER_BOSS_ENTRIES.some((e) => e.scriptId === d.activeBossThreatScriptId)
     )
   )
@@ -180,7 +180,8 @@ export function nextExpeditionLocationDecks(d: DungeonState, questId: string) {
   if (region === "cove") {
     if (!d.contentPacks?.includes("cove"))
       throw new Error("地点切换需要已选 Cove 包与完整核准目录（W-02）");
-    const decks = rebuildLocationQuestDecks(coreSources, "cove", quest.level, d.contentPacks);
+    const level = questId === "quest:p019" ? (d.campaignLevel ?? 1) : quest.level;
+    const decks = rebuildLocationQuestDecks(coreSources, "cove", level, d.contentPacks);
     return {
       battleCatalog: {
         ...coreSources.catalog,

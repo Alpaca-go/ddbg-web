@@ -1,7 +1,7 @@
 import type { ApplyResult, GameState } from "./command";
 import { rejectBattleCommand } from "../battle/battle";
 import { readRuinsActTransitionReadiness } from "../hamlet/act-transition-readiness";
-import { switchRuinsActPools, switchWealdActPools } from "../hamlet/act-transition-pools";
+import { switchExpansionActPools, switchRuinsActPools } from "../hamlet/act-transition-pools";
 import { wealdLocationActAdvanceEnabled } from "../hamlet/act-transition-readiness";
 import { drawImminentThreatAfterActAdvance } from "../../core/bosses/establish-imminent-threat";
 import { conditionPoolProblem } from "./conditions";
@@ -29,17 +29,19 @@ export function advanceRuinsAct(state: GameState): ApplyResult {
     return rejectBattleCommand(state, "升幕须在抽村庄事件前，具有完整牌池与有效RNG游标");
   const issue = buildingLevelsProblem(d) ?? conditionPoolProblem(d.conditions, d.heroes);
   if (issue) return rejectBattleCommand(state, issue);
-  const switched = wealdLocationActAdvanceEnabled(d)
-    ? d.monsterPool?.location === "weald"
-      ? switchWealdActPools(
+  const location = d.monsterPool.location;
+  const switched =
+    (location === "cove" && readiness.location === "cove") ||
+    (location === "weald" && wealdLocationActAdvanceEnabled(d))
+      ? switchExpansionActPools(
+          location,
           readiness.plan.fromLevel,
           d.monsterPool,
           d.trinkets,
           d.heroes,
           d.contentPacks ?? ["core"],
         )
-      : switchRuinsActPools(readiness.plan.fromLevel, d.monsterPool, d.trinkets, d.heroes)
-    : switchRuinsActPools(readiness.plan.fromLevel, d.monsterPool, d.trinkets, d.heroes);
+      : switchRuinsActPools(readiness.plan.fromLevel, d.monsterPool, d.trinkets, d.heroes);
   if (switched.kind === "blocked") return rejectBattleCommand(state, switched.reason);
   const {
     faceTheThreatEmbarkPlan: _embark,
