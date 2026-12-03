@@ -2,8 +2,8 @@
   "schema": "ddbg-icon-semantics-v1",
   "source": "dictionary/icon-dictionary-v1.8.json",
   "additions": "dictionary/print-icon-additions.json",
-  "keyCount": 119,
-  "aliasCount": 1092,
+  "keyCount": 122,
+  "aliasCount": 1105,
   "keys": [
     {
       "key": "area_d10_marker",
@@ -173,11 +173,12 @@
         "a7c056e02a",
         "e3479fd8fd",
         "eed8b5a202",
-        "f228d562eb"
+        "f228d562eb",
+        "9ef3662236"
       ],
-      "aliasCount": 30,
-      "cardOccurrences": 215,
-      "occurrences": 244,
+      "aliasCount": 31,
+      "cardOccurrences": 216,
+      "occurrences": 245,
       "rulebookRefs": [],
       "variants": [
         {
@@ -608,7 +609,7 @@
       "kind": "damage_type",
       "status": "confirmed",
       "statuses": ["confirmed"],
-      "valueInGlyph": false,
+      "valueInGlyph": true,
       "aliases": [
         "8d4bbe5e11",
         "a0ff30c692",
@@ -619,11 +620,12 @@
         "ad20127dd4",
         "3d72d38b38",
         "6d6fd12fe3",
-        "c5ca664d0d"
+        "c5ca664d0d",
+        "a94f653061"
       ],
-      "aliasCount": 10,
-      "cardOccurrences": 1140,
-      "occurrences": 1140,
+      "aliasCount": 11,
+      "cardOccurrences": 1164,
+      "occurrences": 1232,
       "rulebookRefs": [],
       "variants": [
         {
@@ -684,11 +686,14 @@
         "b30ebecacd",
         "604a7d83ac",
         "8585fa8523",
-        "730a1c073a"
+        "730a1c073a",
+        "1d881fa183",
+        "6e3eba6f1a",
+        "f809025a0b"
       ],
-      "aliasCount": 16,
-      "cardOccurrences": 145,
-      "occurrences": 148,
+      "aliasCount": 19,
+      "cardOccurrences": 157,
+      "occurrences": 160,
       "rulebookRefs": [],
       "variants": [
         { "iconId": "58cd5040a4", "nameEn": "Debuff (large)", "nameZh": "减益（大）" },
@@ -853,11 +858,12 @@
         "28b10f3fb7",
         "e546d025cd",
         "96dfcd2af2",
-        "1951b03736"
+        "1951b03736",
+        "c3ad16245d"
       ],
-      "aliasCount": 6,
-      "cardOccurrences": 24,
-      "occurrences": 24,
+      "aliasCount": 7,
+      "cardOccurrences": 26,
+      "occurrences": 27,
       "rulebookRefs": [],
       "variants": [{ "iconId": "96dfcd2af2", "nameEn": "Disease", "nameZh": "疾病" }]
     },
@@ -1303,6 +1309,21 @@
       ]
     },
     {
+      "key": "high_ground",
+      "nameEn": "High Ground",
+      "nameZh": "高地",
+      "kind": "other",
+      "status": "confirmed",
+      "statuses": ["confirmed"],
+      "valueInGlyph": false,
+      "aliases": ["a1f68d40d7"],
+      "aliasCount": 1,
+      "cardOccurrences": 1,
+      "occurrences": 1,
+      "rulebookRefs": [],
+      "variants": []
+    },
+    {
       "key": "hunger",
       "nameEn": "Hunger",
       "nameZh": "饥饿",
@@ -1368,7 +1389,7 @@
       "kind": "other",
       "status": "confirmed",
       "statuses": ["confirmed"],
-      "valueInGlyph": false,
+      "valueInGlyph": true,
       "aliases": [
         "6c0295c4e8",
         "9534ad5184",
@@ -1376,11 +1397,13 @@
         "12012d6f71",
         "f7e863bff1",
         "d6782c39ad",
-        "8af845ad07"
+        "8af845ad07",
+        "0f98c11a08",
+        "3954e5a006"
       ],
-      "aliasCount": 7,
-      "cardOccurrences": 263,
-      "occurrences": 310,
+      "aliasCount": 9,
+      "cardOccurrences": 270,
+      "occurrences": 317,
       "rulebookRefs": [],
       "variants": [
         {
@@ -1526,11 +1549,12 @@
         "20f30de8e1",
         "35cdd82190",
         "93164dece8",
-        "f9f205b9e1"
+        "f9f205b9e1",
+        "6c5de8d976"
       ],
-      "aliasCount": 7,
-      "cardOccurrences": 78,
-      "occurrences": 177,
+      "aliasCount": 8,
+      "cardOccurrences": 83,
+      "occurrences": 198,
       "rulebookRefs": [
         "Core p.16 step 7 \"Place Loot Token(s)\": the arrow points to the Area holding the chest box (same box on the figure Room Card, rulebook icon match to r65: pHash distance 10)",
         "Core p.18 \"Special lootable items and interaction with them are usually indicated on the Room Card\"; Loot Chest interaction rules"
@@ -1674,6 +1698,36 @@
           "nameZh": "怪物站位栏（含技能编号）待确认"
         }
       ]
+    },
+    {
+      "key": "monster_support",
+      "nameEn": "Monster Support",
+      "nameZh": "怪物支援",
+      "kind": "other",
+      "status": "confirmed",
+      "statuses": ["confirmed"],
+      "valueInGlyph": false,
+      "aliases": ["9a4d9c733a"],
+      "aliasCount": 1,
+      "cardOccurrences": 3,
+      "occurrences": 3,
+      "rulebookRefs": [],
+      "variants": []
+    },
+    {
+      "key": "negative_quirk",
+      "nameEn": "Negative Quirk",
+      "nameZh": "负面怪癖",
+      "kind": "other",
+      "status": "confirmed",
+      "statuses": ["confirmed"],
+      "valueInGlyph": false,
+      "aliases": ["d47ccadef0"],
+      "aliasCount": 1,
+      "cardOccurrences": 1,
+      "occurrences": 1,
+      "rulebookRefs": [],
+      "variants": []
     },
     {
       "key": "occupancy_limit",
@@ -2587,11 +2641,12 @@
         "d9c4a6f358",
         "e3be4c99dc",
         "ed60b9a293",
-        "f8f441a0ac"
+        "f8f441a0ac",
+        "3b173828d1"
       ],
-      "aliasCount": 42,
-      "cardOccurrences": 1147,
-      "occurrences": 1397,
+      "aliasCount": 43,
+      "cardOccurrences": 1153,
+      "occurrences": 1403,
       "rulebookRefs": [],
       "variants": [
         {

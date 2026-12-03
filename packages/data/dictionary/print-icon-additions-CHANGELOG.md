@@ -152,3 +152,27 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 重建：`node tools/pipeline/scripts/build-print-icon-index.mjs`、`node tools/pipeline/scripts/build-icon-semantics.mjs`。
 
 **未落盘其余 45 枚**；禁写 `be78e95113`；**未改执行层**；先不合入。
+
+---
+
+# Cove Kyries 2026-12-03 点名（13 枚）
+
+叠在 tip（rank 1231 / `ec94a38a82`）之后追加 **13** 条，rank **1232–1244**；`source` = `kyries_approved_proposal_2026-12-03`（notes 注明 Kyries 2026-12-03 点名）。
+
+| 类型 | 条数 |
+| --- | --- |
+| 拷贝已有 key（不写 `merged_into`） | 10 |
+| 新建语义 key | 3 |
+| **合计** | **13** |
+
+新建 key：`monster_support`（E31）、`negative_quirk`（F90）、`high_ground`（I40）。
+
+审阅：`docs/reviews/cove-kyries-2026-12-03-13-icons-dictionary.md`（说明为何不写 `merged_into`）。
+
+重建：`node tools/pipeline/scripts/build-print-icon-index.mjs`、`node tools/pipeline/scripts/build-icon-semantics.mjs`。
+
+**刻意未写入**：F35/F51/F103（已在 tip）；夹 03 skill_art 与其余未点名批次。
+
+与 #883 / #887 同用 rank 1232：合入前须错开 rank；本刀不改彼 PR。
+
+**未改执行层**；**先不合入** `origin/cove` 与 `origin/main`。
