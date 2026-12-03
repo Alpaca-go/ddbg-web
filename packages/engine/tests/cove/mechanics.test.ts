@@ -189,6 +189,7 @@ describe("Cove 零容量区域", () => {
     const on = coveRoomTileBattleAreas(tileEleven, { coveMechanics: true });
     expect(on.every((a) => a.zeroCapacity !== true)).toBe(true);
     expect(findCoveRoomTileGeometry("room_tile:cove:11")?.zeroCapacityAreas).toEqual([]);
+    expect(on.filter((a) => a.shamblerAltar).map((a) => a.id).sort()).toEqual(["C", "I"]);
   });
 
   it("零容量标记仅在启用 coveMechanics 时投影", () => {

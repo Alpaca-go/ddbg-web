@@ -18,7 +18,7 @@
 | 开战            | Shambler aggressive+defensive；触手 remote+support                                  |
 | 选招            | 骰表接入；`unverified: false`                                                       |
 | 村庄            | I Unfortunate Events 双抽；II Dreamlight；III Dark Sun（准备日 −1，min 1）          |
-| Altar           | `useShamblersAltar`（C/I，Torch +1）；**1 行动**与板块落点待 #845 几何              |
+| Altar           | 战斗内 `useShamblersAltar`：`room_tile:cove:11` 已签 C/I 绿区 + 1 行动；地城房间阶段待确认 |
 
 构建源：语义 key，无 hash。词典新图标在 #850，不叠入 #856。
 
@@ -28,7 +28,7 @@ dodge、II 技能 1–2 `critDamage` 3、Clapperclaw buff 2t、Torch→0、触�
 
 ## 仍待
 
-- 祭坛花费 1 探索行动 + C/I 与 `room_tile` 对齐（#845 `geometryVerified`）
+- 祭坛地城房间阶段：英雄板块站位与探索行动预算（room:cove:11 FRONT p11）
 - #850：`debuff` / `light` / F7→`stun` 图标
 
 ## 验证

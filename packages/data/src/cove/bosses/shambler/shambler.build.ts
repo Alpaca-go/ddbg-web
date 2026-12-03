@@ -2,7 +2,7 @@ import type { CoveShamblerContent } from "./shambler";
 import type { CoveShamblerHigherContent } from "./shambler-higher";
 
 const pendingRuleDetails = [
-  "room:cove:11 祭坛 C/I 与板块落点依赖 #845 geometryVerified；本 PR 仅登记能力+命令接线",
+  "Shambler's Altar：战斗内已接 room_tile:cove:11 已签 C/I 绿区；地城房间阶段站位与探索行动花费待确认（room:cove:11 FRONT p11）",
 ] as const;
 
 const shamblerSelection = [

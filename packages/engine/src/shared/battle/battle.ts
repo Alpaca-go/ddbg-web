@@ -110,6 +110,8 @@ export type BattleArea = {
   readonly hallOfAscensionStress?: 5;
   readonly hideAndHeal?: true;
   readonly hideAndHealStress?: 3;
+  /** Cove Shambler's Room：v3 已签 11 面 C/I 绿区（祭坛）。 */
+  readonly shamblerAltar?: true;
   readonly lootTheChest?: true;
   readonly lootTheChestStress?: 1;
   readonly invokerGoal?: true;
