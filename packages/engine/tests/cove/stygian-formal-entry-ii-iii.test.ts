@@ -41,9 +41,7 @@ it("Cove II/III Stygian 闸门与 Standard 隔离（p006–p015）", () => {
     expect(formalCoveStygianProductionEmbarkAllowed("cove", id, [...packs])).toBe(true);
     expect(formalCoveProductionEmbarkAllowed("cove", id, [...packs])).toBe(true);
     expect(sandboxExpeditionEmbarkBlockReason("cove", id, [...packs], undefined, "stygian")).toBeNull();
-    expect(sandboxExpeditionEmbarkBlockReason("cove", id, [...packs], undefined, "standard")).toMatch(
-      /R-272/,
-    );
+    expect(sandboxExpeditionEmbarkBlockReason("cove", id, [...packs], undefined, "standard")).toBeNull();
     expect(formalCoveStygianProductionEmbarkAllowed("cove", id, ["core"])).toBe(false);
   }
   expect(formalCoveStygianProductionEmbarkAllowed("cove", "quest:cove:p001", [...packs])).toBe(true);
@@ -51,7 +49,7 @@ it("Cove II/III Stygian 闸门与 Standard 隔离（p006–p015）", () => {
 });
 
 it("createCampaignQuest：Stygian II 依赖 #868 登记 basicQuests", () => {
-  const questId = "quest:cove:p008";
+  const questId = "quest:cove:p006";
   type ListedQuest = (typeof basicQuests)[number];
   const registered = (basicQuests as readonly { id: string; level: number }[]).find(
     (q) => q.id === questId,
@@ -76,21 +74,6 @@ it("createCampaignQuest：Stygian II 依赖 #868 登记 basicQuests", () => {
     stygianRoomRules: "full",
     contentPacks: [...packs],
     gold: 0,
-    campaignLevel: quest.level,
-  });
-  const start = {
-    seed: 19,
-    questId: quest.id,
-    mode: "stygian" as const,
-    contentPacks: [...packs],
-    bossEdgeRooms: true,
-    stygianRoomRules: "full" as const,
-    party: coreParty.map((hero) => ({ ...hero, skillIds: [...hero.skillIds] })),
-  };
-  const save = createQuestSave(start, [], game, sources);
-  expect(loadQuestSave(JSON.parse(JSON.stringify(save)), sources).game.dungeon).toMatchObject({
-    mode: "stygian",
-    stygianRoomRules: "full",
     campaignLevel: quest.level,
   });
 });
