@@ -1375,10 +1375,9 @@
         "799fbb848f",
         "12012d6f71",
         "f7e863bff1",
-        "d6782c39ad",
-        "8af845ad07"
+        "d6782c39ad"
       ],
-      "aliasCount": 7,
+      "aliasCount": 6,
       "cardOccurrences": 263,
       "occurrences": 310,
       "rulebookRefs": [],
@@ -3756,9 +3755,10 @@
         "d42d7955d3",
         "48ca9f366e",
         "5c9604da90",
-        "4d5b975539"
+        "4d5b975539",
+        "8af845ad07"
       ],
-      "aliasCount": 9,
+      "aliasCount": 10,
       "cardOccurrences": 28,
       "occurrences": 28,
       "rulebookRefs": ["Core p.27"],

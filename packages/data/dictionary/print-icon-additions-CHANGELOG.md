@@ -101,6 +101,24 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 
 ---
 
+# Cove 07 夹 t62u named `merged_into`（Kyries 2026-12-03）
+
+在 #850 已入库 rank **1212–1228**（17 条）上**仅改词典 notes 与 F56 语义**；不指纹合并、不改 rank / iconId（15 枚 key 不变）。
+
+依据：Kyries 2026-12-03 10:58（Asia/Shanghai）「07 用 named merged_into 的方式」，取代 t62u 旧口径（只拷 key、不写 `merged_into`）。
+
+| 处理 | 清单 |
+| --- | --- |
+| `merged_into` in notes | E5/E20/E34、E13、E14、E43、E46/F11、E1/E6/E21/E10、F12、F38、F32（15） |
+| 保持独立 `life` | E44 |
+| `life` → `wound` + `merged_into=163b31751a` | F56 |
+
+审阅：`docs/reviews/cove-t62u-merged-into-2026-12-03.md`。
+
+**未改执行层**；先不合入 `origin/cove` / `origin/main`。
+
+---
+
 # Cove 第二批未决图标（Kyries t62u，2026-11-29）
 
 叠在 #847（rank 1098–1211）之后追加 **17** 条，rank **1212–1228**；`source` = `kyries_approved_proposal_2026-11-29`（本批口径 Kyries t62u：只拷贝 key、保留新 hash，不写 `merged_into`）。
