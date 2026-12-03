@@ -25,6 +25,7 @@ import { createRng } from "../core/rng";
 import { buildingLevelsProblem } from "./hamlet-buildings";
 import { conditionPoolProblem } from "../core/conditions";
 import { trinketPoolProblem, trinketDeck, setTrinketDeck } from "../trinkets/trinket-acquisition";
+import { assignCoveTaintedTrinketsOnEmbark } from "../../cove/quests/cove-tainted-trinkets";
 import { heroSkillSlotCount } from "../../core/heroes/hero-loadout";
 import { readCampaignLevel } from "./hamlet-campaign";
 import { scoutAheadPlanProblem } from "./hamlet-scout-ahead";
@@ -638,6 +639,7 @@ export function chooseNextQuest(
     ...(d.stagecoachXp !== undefined ? { stagecoachXp: d.stagecoachXp } : {}),
     ...(d.waitingHeroTokens !== undefined ? { waitingHeroTokens: d.waitingHeroTokens } : {}),
     ...(d.nextQuestProvisionFaceChoice ? { nextQuestProvisionFaceChoice: true as const } : {}),
+    ...(quest.id === "quest:cove:p005" ? { covePurifyProvisionFlip: true as const } : {}),
     ...(quest.id === "quest:p011" ? { warmUpStartingProvisionTorchChoice: true as const } : {}),
     ...(d.nextQuestPartyProvisionDice !== undefined
       ? { nextQuestPartyProvisionDice: d.nextQuestPartyProvisionDice }
@@ -698,8 +700,12 @@ export function chooseNextQuest(
     faceEmbark.kind === "ok"
       ? `；Face the Threat→${faceEmbark.plan.resolvedScriptId}（${faceEmbark.plan.combatEntry.combatMonsterCardId}；${bossEdgeRooms ? "R30 边缘房与专属战斗房间已接线" : "layout hold"}）`
       : "";
+  const dungeon =
+    quest.id === "quest:cove:p015"
+      ? assignCoveTaintedTrinketsOnEmbark(next, state.seed, next.cursor)
+      : next;
   return {
-    state: { ...state, dungeon: next },
+    state: { ...state, dungeon },
     events: [
       {
         type: "dungeonUpdated",

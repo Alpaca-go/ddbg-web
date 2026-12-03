@@ -252,7 +252,15 @@ export type DungeonState = {
   /** Warm Up 改 Torch 进行中：尚未处理的英雄顺序。 */
   readonly warmUpProvisionTorchRemaining?: readonly string[];
   readonly hamletReturn?: {
-    readonly phase: "converting" | "provisions" | "awaitingReplacement" | "complete";
+    readonly phase:
+      | "converting"
+      | "provisions"
+      | "awaitingReplacement"
+      | "complete"
+      | "taintedTrinkets";
+    readonly taintedTrinketResolvedHeroIds?: readonly string[];
+    /** p015：purify-keep 获得怪癖时，第四怪癖待选后接续。 */
+    readonly coveTaintedPurifyResume?: { readonly heroId: string; readonly quirkIndex: number };
     readonly order: readonly string[];
     readonly resolveRoles: Readonly<Record<string, "virtue" | "affliction">>;
     readonly convertedHeroIds: readonly string[];
@@ -329,6 +337,22 @@ export type DungeonState = {
   readonly wealdViragoKills?: number;
   readonly wealdBurnedOakRoomIds?: readonly string[];
   readonly wealdSecuredRoomCardIds?: readonly string[];
+  /** Cove p009 / p013：已清理目标房旁置牌不再参与抽取。 */
+  readonly coveSecuredRoomCardIds?: readonly string[];
+  /** Cove p014：按房间记录是否已出过 idol。 */
+  readonly coveShipwreckIdolsByRoom?: Readonly<Record<string, true>>;
+  readonly coveShipwreckIdolCount?: number;
+  /** Cove p001：任务卡 Wound 计数（样本），上限 6。 */
+  readonly coveSampleWoundCount?: number;
+  /** Cove p005：已净化 Eldritch Sign 计数。 */
+  readonly coveEldritchPurifiedCount?: number;
+  /** Cove p015：已在目标房净化（cleanse）的地图房间 id。 */
+  readonly coveCleansedTrinketRoomIds?: readonly string[];
+  readonly coveCleansedTrinketCount?: number;
+  /** Cove p005：开局补给翻 Potion 待选。 */
+  readonly covePurifyProvisionFlip?: true;
+  /** Cove p014：Old Storage 自选补给待选时的搜寻英雄。 */
+  readonly coveShipwreckProvisionActorId?: string;
   readonly monsterPool?: import("../core/monster-pool-runtime").MonsterPoolDeckState & {
     readonly remaining: readonly string[] | null;
     readonly discarded: readonly string[];

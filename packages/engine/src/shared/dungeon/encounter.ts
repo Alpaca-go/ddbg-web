@@ -11,6 +11,7 @@ import {
   recordTaskViragoDeaths,
 } from "../../weald/quests/higher-task-effects";
 import { elderGiantActive } from "../../weald/quests/task-forced-monsters";
+import { applyCoveUncleanWatersHeroKills } from "../../cove/quests/unclean-waters";
 import {
   enableClearingHeroes,
   enableClearingMonsters,
@@ -784,7 +785,12 @@ export function recordEncounterSkill(
   ];
   const release = beginHagIRelease(pressure, { type: "heroSkill", resolved, casualtyIds: ids });
   if (release) return release;
-  const removed = removeCasualties(pressure, ids);
+  const unclean =
+    resolved.type === "heroSkillResolved"
+      ? applyCoveUncleanWatersHeroKills(pressure, resolved.actorId, ids)
+      : pressure;
+  if (unclean.events.some((e) => e.type === "commandRefused")) return unclean;
+  const removed = removeCasualties(unclean, ids);
   const ended = endAfterCasualties(removed);
   if (ended) return ended;
   const state = removed.state;
