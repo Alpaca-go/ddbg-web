@@ -122,7 +122,6 @@ export const coveDrownedCrewContentSchema = z
     roomId: z.literal("room:cove:12"),
     faces: z.tuple([drownedBossFaceSchema, drownedAnchormanFaceSchema]),
     abilities: drownedAbilitiesSchema,
-    anchormanSummonStances: z.tuple([z.literal("ranged"), z.literal("support")]),
     pendingRuleDetails: z.array(z.string()),
     setup: z.strictObject({
       monsterInitiativeCards: z.literal(2),

@@ -154,7 +154,10 @@ import {
   applyPounderIFireInTheHole,
   settlePounderIFireContext,
 } from "../../weald/bosses/pounder/pounder-i-fire";
-import { chooseWealdMonsterSummon } from "../../weald/monsters/monster-summon";
+import {
+  chooseRulebook31Summon,
+  chooseWealdMonsterSummon,
+} from "../../weald/monsters/monster-summon";
 import { chooseCollectorISummon } from "../../core/bosses/collector/collector-i-combat-runtime";
 import {
   applyShufflingHorrorEchoingDisassembly,
@@ -936,6 +939,7 @@ function dispatchCommand(
       return rejectBattleCommand(state, "补给超额续接上下文缺失");
     if (pending.type === "wealdOakRefill") return chooseWealdOakRefill(state, command.optionId);
     if (pending.type === "wealdSummon") return chooseWealdMonsterSummon(state, command.optionId);
+    if (pending.type === "rulebook31Summon") return chooseRulebook31Summon(state, command.optionId);
     if (pending.type === "hagRelease") return chooseHagIRelease(state, command.optionId);
     if (pending.type === "allTrinkets") return rejectBattleCommand(state, "饰品续接上下文缺失");
     if (pending.type === "monsterRetarget")

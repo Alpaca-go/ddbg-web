@@ -169,6 +169,24 @@ export function dungeonTorchDropOnDungeonEntryFromBossThreat(script: BossScriptD
 }
 
 /** Shambler I · Unfortunate Events：周始额外村庄事件抽取数（运行时接线 hold 可返回 0 执行）。 */
+export function scoutTorchDropOnScoutFromBossThreat(script: BossScriptDefinition): number {
+  const passive = runBossHook(script, "threatPassiveDungeon", {
+    scriptId: script.id,
+    side: "dungeon",
+  });
+  if (passive.status !== "ok" || passive.effect !== "scoutTorchDropOnScout") return 0;
+  return passive.torchDrop;
+}
+
+export function hamletServiceGoldDeltaFromBossThreat(script: BossScriptDefinition): number {
+  const passive = runBossHook(script, "threatPassiveHamlet", {
+    scriptId: script.id,
+    side: "hamlet",
+  }) as BossThreatPassiveHamletResult;
+  if (passive.status !== "ok" || passive.effect !== "hamletServiceGoldDelta") return 0;
+  return passive.goldDelta;
+}
+
 export function shamblerHamletEventDrawCountFromBossThreat(script: BossScriptDefinition): number {
   const passive = runBossHook(script, "threatPassiveHamlet", {
     scriptId: script.id,

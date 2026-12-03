@@ -45,27 +45,30 @@ describe("Siren I Boss 脚本", () => {
     );
   });
 
-  it("地牢侧威胁登记 Songs in the Dark I（stub，scout 火把 −1）", () => {
+  it("地牢侧威胁 Songs in the Dark I：scout 火把 −1", () => {
     const script = getBossScript(SIREN_I_SCRIPT_ID)!;
     const passive = runBossHook(script, "threatPassiveDungeon", {
       scriptId: SIREN_I_SCRIPT_ID,
       side: "dungeon",
     });
-    expect(passive.status).toBe("stub");
     expect(passive).toMatchObject({
-      message: expect.stringContaining("Songs in the Dark I"),
+      status: "ok",
+      effect: "scoutTorchDropOnScout",
+      torchDrop: 1,
     });
   });
 
-  it("村庄侧威胁登记 Luring Tunes I（stub）", () => {
+  it("村庄侧威胁 Luring Tunes I：首日随机英雄建筑抽签", () => {
     const script = getBossScript(SIREN_I_SCRIPT_ID)!;
     const passive = runBossHook(script, "threatPassiveHamlet", {
       scriptId: SIREN_I_SCRIPT_ID,
       side: "hamlet",
     });
-    expect(passive.status).toBe("stub");
     expect(passive).toMatchObject({
-      message: expect.stringContaining("Luring Tunes I"),
+      status: "ok",
+      effect: "luringTunesPrepDayVisit",
+      prepDaysAffected: 1,
+      randomHeroOnly: true,
     });
   });
 
@@ -79,7 +82,7 @@ describe("Siren I Boss 脚本", () => {
     expect(count).toEqual({ status: "ok", value: 2 });
   });
 
-  it("summon(Devour) 声明 Pelagic Grouper + targetArea", () => {
+  it("summon(Devour) 声明 Pelagic Grouper + stanceArea（规则书 p.31）", () => {
     const script = getBossScript(SIREN_I_SCRIPT_ID)!;
     const pelagic = runBossHook(script, "summon", {
       scriptId: SIREN_I_SCRIPT_ID,
@@ -90,12 +93,12 @@ describe("Siren I Boss 脚本", () => {
       status: "ok",
       value: {
         summonMonsterCardId: SIREN_I_DEVOUR_SUMMON_CARD_ID,
-        miniaturePlacement: "targetArea",
+        miniaturePlacement: "stanceArea",
       },
     });
   });
 
-  it("summon(Pressure Crash) 声明 Sea Maggot + targetArea", () => {
+  it("summon(Pressure Crash) 声明 Sea Maggot + stanceArea", () => {
     const script = getBossScript(SIREN_I_SCRIPT_ID)!;
     const summon = runBossHook(script, "summon", {
       scriptId: SIREN_I_SCRIPT_ID,
@@ -106,7 +109,7 @@ describe("Siren I Boss 脚本", () => {
       status: "ok",
       value: {
         summonMonsterCardId: SIREN_I_PRESSURE_SUMMON_CARD_ID,
-        miniaturePlacement: "targetArea",
+        miniaturePlacement: "stanceArea",
       },
     });
   });

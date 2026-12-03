@@ -240,7 +240,6 @@ export {
   SIREN_I_PELAGIC_MONSTER_CARD_ID,
   SIREN_I_SCRIPT_ID,
   sirenIBossScript,
-  sirenIPelagicHighTideStance,
 } from "../../cove/bosses/siren/siren-i";
 export {
   applySirenIHighTidePelagicSummon,
