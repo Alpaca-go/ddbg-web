@@ -44,7 +44,7 @@ export function useProvision(state: GameState, command: UseProvisionCommand): Ap
     battle.shuffleContinuation ||
     (turn.type === "monster" && !window && !battle.monsterAction?.positioned)
   )
-    return rejectBattleCommand(state, "补给只能在 R-027 许可窗口使用，不能插入未完成结算");
+    return rejectBattleCommand(state, "请在补给使用窗口操作（等当前结算完成后再使用）");
   const pool = battle.provisions;
   if (!pool || pool.length > 16 || new Set(pool.map((item) => item.id)).size !== pool.length)
     return rejectBattleCommand(state, "补给池缺失 / 无效");
@@ -57,14 +57,13 @@ export function useProvision(state: GameState, command: UseProvisionCommand): Ap
     target.dead ||
     !(PROVISION_EFFECTS[provision.face] as readonly string[] | undefined)?.includes(command.effect)
   )
-    return rejectBattleCommand(state, "补给、存活英雄或战斗效果无效；工具只在探索中使用（R12）");
+    return rejectBattleCommand(state, "补给、存活英雄或战斗效果无效；工具只在探索中使用");
   let updated = target;
   let light = battle.light;
   if (command.effect === "heal") {
     if (healingForbidden(battle, target.id))
-      return rejectBattleCommand(state, "Unholy Aura：此区域英雄不能被治疗（R-067）");
-    if (target.life === undefined)
-      return rejectBattleCommand(state, "补给治疗缺已核实 Life（R-048）");
+      return rejectBattleCommand(state, "Unholy Aura：此区域英雄不能被治疗");
+    if (target.life === undefined) return rejectBattleCommand(state, "补给治疗缺已核实 Life");
     const health = resolveHeroHealth(
       { life: target.life, wounds: target.wounds, dead: target.dead },
       {
@@ -80,7 +79,7 @@ export function useProvision(state: GameState, command: UseProvisionCommand): Ap
     updated = { ...target, wounds: health.state.wounds };
   } else if (command.effect === "reduceStress") {
     if (!Number.isSafeInteger(target.stress) || target.stress! < 0 || target.stress! > 10)
-      return rejectBattleCommand(state, "补给减压缺已知压力（R-048）");
+      return rejectBattleCommand(state, "补给减压缺已知压力");
     updated = {
       ...target,
       stress: Math.max(0, target.stress! + passiveStress(target, -1, battle.light).amount),

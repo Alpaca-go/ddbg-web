@@ -21,7 +21,7 @@ export function endTurnPoolOfRebirth(
   if (actor.dead || actor.side !== "hero" || !pool) return null;
   const stressPerQuirk = pool === true ? 1 : pool.stressPerNegativeQuirk;
   const healPerQuirk = pool === true ? 3 : pool.healPerNegativeQuirk;
-  const ruling = pool === true ? "R-146" : "R-227";
+  const roomName = pool === true ? "Pool of Rebirth" : "Stygian Pool of Rebirth";
   const held = actor.quirkIds ?? [];
   if (
     held.length &&
@@ -31,7 +31,7 @@ export function endTurnPoolOfRebirth(
         battle.entities.filter((e) => e.side === "hero"),
       ))
   )
-    return rejectBattleCommand(state, "Pool of Rebirth需要完整已核实怪癖池（R-048）");
+    return rejectBattleCommand(state, "Pool of Rebirth需要完整已核实怪癖池");
   const count = (polarity: "positive" | "negative") =>
     held.filter((id) =>
       battle.conditions!.quirks.some((q) => q.id === id && q.polarity === polarity),
@@ -53,7 +53,7 @@ export function endTurnPoolOfRebirth(
         {
           type: "areaStressResolved",
           actorId,
-          message: `Pool of Rebirth：负面怪癖${negative}个，单次压力 +${stress}（${ruling}）`,
+          message: `${roomName}：负面怪癖${negative}个，单次压力 +${stress}`,
         },
       ],
     });
@@ -72,7 +72,7 @@ export function endTurnPoolOfRebirth(
           {
             type: "healingPrevented",
             entityId: actorId,
-            message: "Unholy Aura：Pool of Rebirth自动治疗已阻止（R-067）",
+            message: "Unholy Aura：Pool of Rebirth自动治疗已阻止",
           },
         ],
       };
@@ -109,7 +109,7 @@ export function endTurnPoolOfRebirth(
           entityId: actorId,
           effect,
           resolution: health,
-          message: `Pool of Rebirth：存活英雄按负面怪癖${negative}个 × ${healPerQuirk}治疗，恢复修正一次（${ruling}）`,
+          message: `${roomName}：存活英雄按负面怪癖${negative}个 × ${healPerQuirk}治疗，恢复修正一次`,
         },
       ],
     };

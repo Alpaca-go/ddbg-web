@@ -65,7 +65,7 @@ export function resolveToxicMushrooms(
         type: "passiveTriggered",
         entityId: actorId,
         trigger: "toxicMushrooms",
-        message: `Toxic Mushrooms：未命中目标所在星区所有英雄腐蚀 1·${duration}t（R-234、R-239）`,
+        message: `Toxic Mushrooms：未命中目标所在星区所有英雄腐蚀 1·${duration}t`,
       },
     ],
   };

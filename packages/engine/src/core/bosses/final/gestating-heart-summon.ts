@@ -1,4 +1,4 @@
-import { GESTATING_HEART_DISPERSION } from "../../../../../data/src/core/bosses/gestating-heart";
+import { GESTATING_HEART_DISPERSION } from "../../../../../data/src/core/bosses/final/gestating-heart";
 import { planSummonCrowding } from "../../../shared/core/summon-crowding";
 import poolFile from "../../../../../data/normalized/corebox/darkest_monster_pool.json";
 import { darkestMonsterPoolFileSchema } from "../../../../../data/src/core/monsters/darkest-monster-pool";

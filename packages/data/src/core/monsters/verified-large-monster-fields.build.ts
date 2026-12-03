@@ -1,5 +1,5 @@
-import { HEART_OF_DARKNESS, IMPENDING_DOOM_ROLL_TABLE } from "../bosses/heart-of-darkness";
-import { GESTATING_HEART, GESTATING_HEART_DISPERSION } from "../bosses/gestating-heart";
+import { HEART_OF_DARKNESS, IMPENDING_DOOM_ROLL_TABLE } from "../bosses/final/heart-of-darkness";
+import { GESTATING_HEART, GESTATING_HEART_DISPERSION } from "../bosses/final/gestating-heart";
 import { z } from "zod";
 import { monsterStanceGroupsSchema } from "../../shared/monster-stance";
 import { normalizedMonsterLargeCardSchema } from "../../shared/schema";

@@ -1,4 +1,4 @@
-import type { BasicQuestId, CampaignLevel } from "../../../../data/src/core/quests/basic-quests";
+import type { BasicQuestId, CampaignLevel } from "../../../../data/src/shared/quests/basic-quests";
 
 /** 引擎内 Boss 脚本标识；与印刷 monster id 分离，避免未核实卡面硬编码。 */
 export type BossScriptId = `boss:${string}`;
@@ -447,8 +447,7 @@ export type BossFaceTheThreatEmbarkPlan = {
   readonly resolvedScriptId: BossScriptId;
   readonly questId: BasicQuestId;
   readonly combatEntry: BossCombatEntryRefs;
-  readonly rulesRef: readonly string[];
-  /** 已解析脚本与 combatEntry；边缘房 / R-121 dungeon 写入已接线（出征 plan 见 faceTheThreatEmbarkPlan）。 */
+  /** 已解析 Boss 脚本和战斗卡后的布局状态。 */
   readonly wiringHold: string;
 };
 

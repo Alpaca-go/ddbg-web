@@ -88,6 +88,17 @@ it.each([0, 1, 2, 3, 4, 5, 6])(
     if (seed === 6) {
       const deployed = checkpoints.get("deployed")!;
       const prefix = run.commands.slice(0, deployed.count);
+      const deployedSave = createQuestSave(start, prefix, deployed.state, coreQuestSources);
+      const oldRoomSave = JSON.parse(JSON.stringify(deployedSave));
+      const activeRoom = oldRoomSave.snapshot.dungeon.roomCards.active;
+      const previousReason = "Hag I 与 Empty 已按 W4／R-254 部署；等待 startBattle 洗先攻";
+      activeRoom.blockedReason = previousReason;
+      expect(loadQuestSave(oldRoomSave, coreQuestSources).game).toEqual(deployed.state);
+      activeRoom.blockedReason += "！";
+      expect(() => loadQuestSave(oldRoomSave, coreQuestSources)).toThrow(/快照/);
+      activeRoom.blockedReason = previousReason;
+      activeRoom.cardId = "room:weald:11";
+      expect(() => loadQuestSave(oldRoomSave, coreQuestSources)).toThrow(/快照/);
       const archived = createQuestSave(
         { ...start, legacyWealdTargetCommandCount: deployed.count },
         prefix,

@@ -33,7 +33,7 @@ export function finishHagIBattle(state: GameState): ApplyResult {
 export function finishHagHigherBattle(state: GameState): ApplyResult {
   const level = state.dungeon?.campaignLevel;
   if ((level !== 2 && level !== 3) || !state.dungeon?.wealdHigherBosses)
-    return rejectBattleCommand(state, "R-268：高等级 Hag 结算缺少版本或等级");
+    return rejectBattleCommand(state, "高等级 Hag 结算缺少版本或等级");
   return finishHagBattle(state, level);
 }
 function finishHagBattle(state: GameState, level: 1 | 2 | 3): ApplyResult {
@@ -44,7 +44,6 @@ function finishHagBattle(state: GameState, level: 1 | 2 | 3): ApplyResult {
     description: binding.description,
     entity: "boss:hag",
     label: level === 1 ? "Hag I" : `Hag ${level === 2 ? "II" : "III"}`,
-    ruling: "W4／R-254–256",
   };
   const d = state.dungeon;
   const b = state.battle;
@@ -89,7 +88,7 @@ function finishHagBattle(state: GameState, level: 1 | 2 | 3): ApplyResult {
     loot.gold < 0
   )
     return refuse(
-      `需要${boss.ruling}真实部署的${boss.label}胜利或英雄全灭、无待选及未处置战利品（R-044/R30/R38）`,
+      `只有专属部署的 ${boss.label} 战斗获胜或英雄全灭，且待选和战利品都已处理，才能结算`,
     );
   const bosses = b.entities.filter((e) => e.side === "monster" && e.monsterCardId === boss.card);
   const heroes = b.entities.filter((e) => e.side === "hero");
@@ -117,9 +116,7 @@ function finishHagBattle(state: GameState, level: 1 | 2 | 3): ApplyResult {
         ),
     )
   )
-    return refuse(
-      `${boss.label}身份、英雄或RNG交接不一致，不清理房间、不记录奖励（R30/R38、R-048）`,
-    );
+    return refuse(`${boss.label}身份、英雄或RNG交接不一致，不清理房间、不记录奖励`);
   if (wipedOut) {
     if (
       heroes.some((e) => !e.dead) ||
@@ -127,13 +124,13 @@ function finishHagBattle(state: GameState, level: 1 | 2 | 3): ApplyResult {
       turn.monstersDefeated === true ||
       d.bossQuestVictory
     )
-      return refuse("英雄全灭事实不一致；双方全灭保留停点，不推定战役失败（R-044/R-068）");
+      return refuse("英雄全灭事实不一致；双方全灭保留停点，不推定战役失败");
     return {
       state: { ...state, dungeon: { ...d, campaignFailure: "bossQuestHeroesDefeated" } },
       events: [
         {
           type: "dungeonUpdated",
-          message: `${boss.label}战斗英雄全灭，战役失败；保留战场，不消耗替补、不清房、不发奖励（R-044）`,
+          message: `${boss.label}战斗英雄全灭，战役失败；保留战场，不消耗替补、不清房、不发奖励`,
         },
       ],
     };
@@ -144,7 +141,7 @@ function finishHagBattle(state: GameState, level: 1 | 2 | 3): ApplyResult {
     !heroes.some((e) => !e.dead) ||
     clearedBossThreatScriptIdAfterVictory(state) !== boss.script
   )
-    return refuse(`${boss.label}胜利事实不一致，不清理房间、不记录奖励（R30/R38）`);
+    return refuse(`${boss.label}胜利事实不一致，不清理房间、不记录奖励`);
   const returned = d.heroes.map((hero) => {
     const e = heroes.find((h) => h.id === hero.id)!;
     return {
@@ -201,7 +198,7 @@ function finishHagBattle(state: GameState, level: 1 | 2 | 3): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: `${boss.label}胜利返回地图：清理目标房、清除迫近威胁并记录任务胜利；保留普通房间/怪物牌池，不额外洗牌或发XP（R30/R38、R-122）`,
+        message: `${boss.label}胜利返回地图：清理目标房、清除迫近威胁并记录任务胜利；保留普通房间/怪物牌池，不额外洗牌或发XP`,
       },
     ],
   };

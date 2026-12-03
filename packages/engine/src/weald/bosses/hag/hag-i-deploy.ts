@@ -16,7 +16,7 @@ export function prepareHagIObjectiveRoom(state: GameState): ApplyResult {
 export function prepareHagHigherObjectiveRoom(state: GameState): ApplyResult {
   const level = state.dungeon?.campaignLevel;
   if ((level !== 2 && level !== 3) || !state.dungeon?.wealdHigherBosses)
-    return rejectBattleCommand(state, "R-268：高等级 Hag 需要显式版本及II／III级");
+    return rejectBattleCommand(state, "高等级 Hag 需要显式版本及II／III级");
   return prepareHagObjectiveRoom(state, level);
 }
 function prepareHagObjectiveRoom(state: GameState, level: 1 | 2 | 3): ApplyResult {
@@ -52,11 +52,11 @@ function prepareHagObjectiveRoom(state: GameState, level: 1 | 2 | 3): ApplyResul
       (key) => entry[key] !== plan.combatEntry[key],
     )
   )
-    return rejectBattleCommand(state, "R-254：需要 Weald I 级 Hag 实际威胁、出征计划和未清目标房");
+    return rejectBattleCommand(state, "需要 Weald I 级 Hag 实际威胁、出征计划和未清目标房");
   const message =
     level === 1
-      ? "Hag 专属房已绑定；下一步 deployHagI，保留普通房间牌堆（W4／R-254）"
-      : `Hag ${level === 2 ? "II" : "III"}专属房已绑定；下一步 deployHagHigher，保留普通房间牌堆（W4／R-267／R-268）`;
+      ? "Hag 专属房已绑定；等待部署 Hag I，普通房间牌堆保持原样"
+      : `Hag ${level === 2 ? "II" : "III"} 专属房已绑定；等待部署，普通房间牌堆保持原样`;
   return {
     state: {
       ...state,
@@ -83,7 +83,7 @@ export function deployHagI(state: GameState): ApplyResult {
 export function deployHagHigher(state: GameState): ApplyResult {
   const level = state.dungeon?.campaignLevel;
   if ((level !== 2 && level !== 3) || !state.dungeon?.wealdHigherBosses)
-    return rejectBattleCommand(state, "R-268：高等级 Hag 需要显式版本及II／III级");
+    return rejectBattleCommand(state, "高等级 Hag 需要显式版本及II／III级");
   return deployHag(state, level);
 }
 function deployHag(state: GameState, level: 1 | 2 | 3): ApplyResult {
@@ -119,7 +119,7 @@ function deployHag(state: GameState, level: 1 | 2 | 3): ApplyResult {
     new Set(d.heroes.map((h) => h.id)).size !== 4 ||
     new Set(d.heroes.map((h) => h.stance)).size !== 4
   )
-    return refuse("R-254：需要核准 Hag I 目标房、四英雄与有效地牢上下文");
+    return refuse("需要核准 Hag I 目标房、四英雄与有效地牢上下文");
   // 用同一入口复核实际威胁和计划；不修改输入，也不再次绑定房间。
   const probe = prepareHagObjectiveRoom(
     {
@@ -129,7 +129,7 @@ function deployHag(state: GameState, level: 1 | 2 | 3): ApplyResult {
     level,
   );
   if (probe.events.some((e) => e.type === "commandRefused"))
-    return refuse("R-254：Hag I 威胁或出征计划不一致");
+    return refuse("Hag I 威胁或出征计划不一致");
   const heroes = buildBossHeroEntities(
     state,
     refuse,
@@ -155,8 +155,8 @@ function deployHag(state: GameState, level: 1 | 2 | 3): ApplyResult {
     }).battle!;
     const message =
       level === 1
-        ? "Hag I 与 Empty 已按 W4／R-254 部署；等待 startBattle 洗先攻"
-        : `Hag ${level === 2 ? "II" : "III"}与 Empty 已按 R-267／R-268 部署；等待 startBattle 洗先攻`;
+        ? "Hag I 与 Empty 已部署；等待开始战斗并洗先攻"
+        : `Hag ${level === 2 ? "II" : "III"} 与 Empty 已部署；等待开始战斗并洗先攻`;
     return {
       state: {
         ...state,

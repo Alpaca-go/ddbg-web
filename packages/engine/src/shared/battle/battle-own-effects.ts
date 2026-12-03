@@ -200,7 +200,7 @@ export function beginSkillOwnEffects(
             )[actor.monsterCardId!],
       )
     : undefined;
-  if (flight && !nest) return rejectBattleCommand(state, "Shrieker 飞行缺少在场 Nest（R-262）");
+  if (flight && !nest) return rejectBattleCommand(state, "Shrieker 飞行缺少在场 Nest");
   const ownEntities = nest
     ? statuses.entities.map((e) => (e.id === actor.id ? { ...e, areaId: nest.areaId } : e))
     : statuses.entities;

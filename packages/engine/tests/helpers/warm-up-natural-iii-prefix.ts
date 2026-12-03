@@ -5,7 +5,7 @@ import {
   RUINS_BOSS_IDENTITIES,
   type RuinsBossIdentity,
 } from "../../src/core/bosses/threat-description-catalog";
-import { basicQuests, type BasicQuestId } from "../../../data/src/core/quests/basic-quests";
+import { basicQuests, type BasicQuestId } from "../../../data/src/shared/quests/basic-quests";
 import { coreParty, coreQuestSources } from "./core-quest";
 import { guildQuest } from "./guild-quest";
 import { ruinsActInitial, ruinsActReadyFixture } from "./ruins-act";

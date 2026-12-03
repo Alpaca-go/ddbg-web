@@ -39,7 +39,7 @@ export const fixtureBossSkeletonScript: BossScriptDefinition = {
     bossSlotPlacement: (ctx) => ({
       status: "stub",
       message: `fixture：Boss 位布置 layout=${ctx.layoutId} slots=${ctx.bossSlotNodeIds.length}`,
-      hold: "R-121 / 归任务卡",
+      hold: "任务卡决定 Boss 位布置",
     }),
     monsterTurnActionCount: () => ({ status: "ok", value: 2 }),
     summon: () => ({

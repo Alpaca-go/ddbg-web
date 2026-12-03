@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { coreQuestMapLayouts } from "../../../../data/src/core/quests/quest-map-pairing";
+import { coreQuestMapLayouts } from "../../../../data/src/shared/quests/quest-map-pairing";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";
 import { prepareObjectiveRoomBattle } from "../../../src/shared/dungeon/dungeon-objective";
@@ -55,7 +55,9 @@ it("灰点是走廊邻点，坐标靠近画布边界不构成边缘房", () => {
 it("拒绝最暗三格、待确认地图、无边缘图或非唯一目标，不猜生产几何", () => {
   const layout = layouts[0]!;
   const darkest = coreQuestMapLayouts().find((l) => l.nodes.some((n) => n.slotKind === "boss"))!;
-  expect(() => placeFaceTheThreatRooms(darkest, kinds, 1, 0)).toThrow(/R30/);
+  expect(() => placeFaceTheThreatRooms(darkest, kinds, 1, 0)).toThrow(
+    /缺已确认八槽边缘图或唯一目标代币/,
+  );
   expect(() => placeFaceTheThreatRooms({ ...layout, review: "pending" }, kinds, 1, 0)).toThrow();
   expect(() => placeFaceTheThreatRooms({ ...layout, edges: [] }, kinds, 1, 0)).toThrow();
   expect(() =>

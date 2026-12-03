@@ -42,12 +42,12 @@ export function stagecoachHoldingsProblem(
     new Set(ids).size !== ids.length ||
     reserved.some((h) => h.dead || ![1, 2, 3].includes(h.level!))
   )
-    return "驿站英雄身份重复、仍死亡或等级无效（R-147）";
+    return "驿站英雄身份重复、仍死亡或等级无效";
   const expected = stagecoachProjections(reserved);
   if (
     JSON.stringify(d.conditions?.reservedHeroes ?? []) !== JSON.stringify(expected.conditions) ||
     JSON.stringify(d.trinkets?.reservedHeroes ?? []) !== JSON.stringify(expected.trinkets)
   )
-    return "驿站完整英雄与共享牌持有投影不一致（R-147/R-148）";
+    return "驿站完整英雄与共享牌持有投影不一致";
   return null;
 }

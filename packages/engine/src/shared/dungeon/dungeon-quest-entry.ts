@@ -5,14 +5,14 @@ import {
   asQuestMapPairingQuest,
   basicQuestEnabledForContentPacks,
   basicQuests,
-} from "../../../../data/src/core/quests/basic-quests";
-import { sandboxExpeditionEmbarkBlockReason } from "../../../../data/src/core/quests/quest-map-pairing";
-import { isSandboxWealdEmbarkQuest } from "../../../../data/src/core/quests/basic-quests";
+} from "../../../../data/src/shared/quests/basic-quests";
+import { sandboxExpeditionEmbarkBlockReason } from "../../../../data/src/shared/quests/quest-map-pairing";
+import { isSandboxWealdEmbarkQuest } from "../../../../data/src/shared/quests/basic-quests";
 import { rebuildLocationQuestDecks } from "../quest/location-quest-sources";
 import { WEALD_APPROVED_ROOM_CARDS } from "../../weald/rooms/room-catalog";
-import { pickEmbarkQuestMapLayout } from "../../../../data/src/core/quests/quest-map-pairing";
-import type { BasicQuestId } from "../../../../data/src/core/quests/basic-quests";
-import type { CurioCard } from "../../../../data/src/core/curios/curio";
+import { pickEmbarkQuestMapLayout } from "../../../../data/src/shared/quests/quest-map-pairing";
+import type { BasicQuestId } from "../../../../data/src/shared/quests/basic-quests";
+import type { CurioCard } from "../../../../data/src/shared/curios/curio";
 import type { RoomCard } from "../../../../data/src/core/rooms/room";
 import type { MonsterPoolCard } from "../../../../data/src/core/monsters/monster-pool";
 import { createDungeonSandbox } from "./dungeon";
@@ -27,7 +27,10 @@ import {
   isFormalHeroRosterPendingAttributes,
 } from "../core/formal-roster-catalog";
 import { FACE_THE_THREAT_QUEST_ID } from "../../core/bosses/quest-bridge";
-import { requireFaceTheThreatEmbarkPlanForSandbox } from "../../core/bosses/face-the-threat-embark-runtime";
+import {
+  FACE_EMBARK_LAYOUT_PLACED,
+  requireFaceTheThreatEmbarkPlanForSandbox,
+} from "../../core/bosses/face-the-threat-embark-runtime";
 
 import { placeFaceTheThreatRooms } from "../../core/bosses/edge-room-placement";
 
@@ -322,7 +325,7 @@ export function createCoreDungeonQuest(
         ? {
             ...plan,
             roomPlacement: "edgeRoomsR30" as const,
-            layoutWiringHold: "R30 边缘房代币已布置；Boss 专属战斗房间由各 Boss deploy* 绑定",
+            layoutWiringHold: FACE_EMBARK_LAYOUT_PLACED,
           }
         : plan,
     },

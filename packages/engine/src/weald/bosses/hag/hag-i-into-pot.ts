@@ -8,7 +8,7 @@ import { compileMonsterEffectPlan } from "../../../shared/core/monster-effect-pl
 import { projectHagCombatFaces } from "./hag-i-projection";
 import { hagIPrintedFaceForRuntimeId } from "./hag-i-content";
 import { wealdMonsterEffectLine } from "../../../../../data/src/weald/monsters/monster-effect-line";
-import type { MonsterEffectPlan } from "../../../../../data/src/core/monsters/monster-effects";
+import type { MonsterEffectPlan } from "../../../../../data/src/shared/monsters/monster-effects";
 import { captureHagHero } from "./hag-i-captive";
 import { beginHagIRelease } from "./hag-i-release";
 import { readHagRuntimeContext } from "./hag-runtime-context";
@@ -31,7 +31,7 @@ export function readHagIIntoPotAttack(card: MonsterCardView, skill: MonsterSkill
     card.life !== face.life ||
     card.verification.unverified
   )
-    return { status: "refused" as const, reason: "R-254：Into the Pot 技能身份与核准记录不符" };
+    return { status: "refused" as const, reason: "Into the Pot 技能身份与核准记录不符" };
   const projected = projectHagCombatFaces([face], {
     hag: card.id,
     empty: "",
@@ -80,7 +80,7 @@ export function continueHagIIntoPot(
   if (b.hagSecondSkillPending)
     return {
       state: result.state,
-      events: [{ type: "commandRefused", message: "R-255：第二招不能重复 Into the Pot" }],
+      events: [{ type: "commandRefused", message: "第二招不能重复 Into the Pot" }],
     };
   let next = result;
   if (resolved.resolution.outcome === "hit" || resolved.resolution.outcome === "crit") {
@@ -96,7 +96,7 @@ export function continueHagIIntoPot(
     },
     events: [
       ...next.events,
-      { type: "dungeonUpdated", message: "R-255：Into the Pot 完成，继续本次 Hag 回合的第二招" },
+      { type: "dungeonUpdated", message: "Into the Pot 完成，继续本次 Hag 回合的第二招" },
     ],
   };
   return beginHagIRelease(completed, { type: "hagSecond" }) ?? completed;

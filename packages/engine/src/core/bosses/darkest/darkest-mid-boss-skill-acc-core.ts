@@ -41,9 +41,8 @@ function resolveMidBossActor(
     );
   const actor = battle.entities.find((entity) => entity.id === actorId);
   if (!actor || actor.side !== "monster" || actor.dead || actor.monsterCardId !== ctx.monsterCardId)
-    return rejectBattleCommand(state, `仅 ${ctx.bossLabel} 实体可执行 ${skillLabel}（R-048）`);
-  if (actor.life === undefined)
-    return rejectBattleCommand(state, `${ctx.bossLabel} 缺少 Life（R-048）`);
+    return rejectBattleCommand(state, `仅 ${ctx.bossLabel} 实体可执行 ${skillLabel}`);
+  if (actor.life === undefined) return rejectBattleCommand(state, `${ctx.bossLabel} 缺少 Life`);
   return { battle, actor };
 }
 
@@ -55,7 +54,7 @@ function selectPrintedHeroTarget(
   skillLabel: string,
 ): { readonly targetId: string } | ApplyResult {
   const card = battle.monsters?.find((entry) => entry.id === actor.monsterCardId);
-  if (!card) return rejectBattleCommand(state, `${skillLabel} 战斗目录缺失（R-048）`);
+  if (!card) return rejectBattleCommand(state, `${skillLabel} 战斗目录缺失`);
   const attack = readMonsterAttackView(card, skillSlot);
   if (attack.status === "refused") return rejectBattleCommand(state, attack.reason);
   const heroes: MonsterTargetHero[] = [];
@@ -64,7 +63,7 @@ function selectPrintedHeroTarget(
       !battle.areas.some((area) => area.id === actor.areaId) ||
       !battle.areas.some((area) => area.id === hero.areaId)
     )
-      return rejectBattleCommand(state, "角色区域不在已核实几何内（R-048）");
+      return rejectBattleCommand(state, "角色区域不在已核实几何内");
     heroes.push({
       id: hero.id,
       areaId: hero.areaId,
@@ -87,7 +86,7 @@ function selectPrintedHeroTarget(
   );
   if (picked.status === "refused") return rejectBattleCommand(state, picked.reason);
   if (picked.status === "noFiniteTarget")
-    return rejectBattleCommand(state, `${skillLabel}：无卡面目标优先级下的有限距离英雄（R-048）`);
+    return rejectBattleCommand(state, `${skillLabel}：无卡面目标优先级下的有限距离英雄`);
   return { targetId: picked.targetId };
 }
 
@@ -104,7 +103,7 @@ export function runDarkestMidBossSkillAcc(
   const { battle, actor } = resolved;
   const card = battle.monsters?.find((entry) => entry.id === actor.monsterCardId);
   if (!card || actor.life !== card.life)
-    return rejectBattleCommand(state, `${ctx.bossLabel} Life 与规范化卡不一致（R-048）`);
+    return rejectBattleCommand(state, `${ctx.bossLabel} Life 与规范化卡不一致`);
   const targetPick = selectPrintedHeroTarget(state, battle, actor, skillSlot, skillLabel);
   if ("events" in targetPick) return targetPick;
 

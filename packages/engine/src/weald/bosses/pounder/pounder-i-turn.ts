@@ -48,7 +48,7 @@ export function preparePounderITurn(state: GameState, actorId: string): ApplyRes
   const approved = actor.monsterCardId === pounder!.id ? pounder! : matchman!;
   const card = b.monsters?.find((c) => c.id === actor.monsterCardId);
   if (actor.life !== approved.life || JSON.stringify(card) !== JSON.stringify(approved))
-    return rejectBattleCommand(state, "R-258：怪物回合需要核准 Pounder／Matchman I 卡面");
+    return rejectBattleCommand(state, "怪物回合需要核准 Pounder／Matchman I 卡面");
   if (actor.monsterCardId === pounder!.id) {
     if (
       !b.entities.some((e) => e.side === "monster" && !e.dead && e.monsterCardId === matchman!.id)
@@ -57,14 +57,14 @@ export function preparePounderITurn(state: GameState, actorId: string): ApplyRes
     return finishTurn(state, actorId, [
       {
         type: "dungeonUpdated",
-        message: "R-258：Matchman 已在场，Pounder 不增援也不自行炮击；行动结束",
+        message: "Matchman 已在场，Pounder 不增援也不自行炮击；行动结束",
       },
     ]);
   }
   const target = b.entities.find(
     (e) => e.side === "monster" && !e.dead && e.monsterCardId === pounder!.id,
   );
-  if (!target) return rejectBattleCommand(state, "R-258：Matchman 缺少活体 Pounder 目标");
+  if (!target) return rejectBattleCommand(state, "Matchman 缺少活体 Pounder 目标");
   const action = { actorId, targetId: target.id, skillSlot: 1, selectionRoll: null } as const;
   return {
     state: { ...state, battle: { ...b, monsterAction: action } },
@@ -74,8 +74,7 @@ export function preparePounderITurn(state: GameState, actorId: string): ApplyRes
         type: "monsterActionPrepared",
         skillId: `${matchman!.id}:skill1`,
         targetPriority: "Pounder",
-        message:
-          "Fire in the Hole!：固定目标 Pounder，按 Speed 移动至同区后触发炮击（R-258、R-023）",
+        message: "Fire in the Hole!：固定目标 Pounder，按 Speed 移动至同区后触发炮击",
       },
     ],
   };

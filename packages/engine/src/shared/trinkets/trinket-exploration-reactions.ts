@@ -67,7 +67,7 @@ export function campingTrinketReaction(
       if (shriekerSkipsProvisionRolls(d)) {
         events.push({
           type: "dungeonUpdated",
-          message: "Shrieker II忽略Camper’s Helmet补给，跳过补给骰与Wild（R-270）",
+          message: "Shrieker II忽略Camper’s Helmet补给，跳过补给骰与Wild",
         });
         continue;
       }

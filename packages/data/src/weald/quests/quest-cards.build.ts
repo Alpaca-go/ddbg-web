@@ -1,6 +1,6 @@
 import { printLine } from "../../shared/print-icons";
 import type { RawFile } from "../../shared/extract/raw";
-import { basicQuests, matchesQuestCounts } from "../../core/quests/basic-quests";
+import { basicQuests, matchesQuestCounts } from "../../shared/quests/basic-quests";
 import {
   WEALD_QUEST_BACK,
   WEALD_QUEST_FRONT,
@@ -8,7 +8,6 @@ import {
   wealdQuestCardsSchema,
   type WealdQuestCards,
 } from "./quest-cards";
-import { WEALD_QUEST_RULE_PROVENANCE } from "./quest-rule-provenance";
 
 function printTokenPattern(token: string) {
   return printLine(token).replace(/[{}]/g, "\\$&");
@@ -43,7 +42,7 @@ function countAfterDistributionIcon(line: string, hash: string, index: number) {
   return embedded ? Number(embedded[1]) : 1;
 }
 
-/** 自底栏行抽取各图标数量。灰色角标只作数量后缀（R-249）。 */
+/** 自底栏行抽取各图标数量。灰色角标只作数量后缀。 */
 export function parseWealdQuestDistributionLines(lines: readonly string[]) {
   const counts = new Map<string, number>();
   for (const line of lines.filter((l) => DIST_LINE.test(l))) {
@@ -105,8 +104,6 @@ export function buildWealdLevelOneQuestCards(raw: RawFile): WealdQuestCards {
       const parsedCounts = parseWealdQuestDistributionLines(distLines);
       if (!matchesQuestCounts(parsedCounts, quest.distribution.counts))
         throw new Error(`卡底分布与登记不一致：${card.id}`);
-      const rulingIds = [...(WEALD_QUEST_RULE_PROVENANCE[quest.id] ?? [])];
-      if (!rulingIds.length) throw new Error(`缺少 Weald 任务审阅出处：${card.id}`);
       return {
         id: card.id,
         name,
@@ -116,7 +113,7 @@ export function buildWealdLevelOneQuestCards(raw: RawFile): WealdQuestCards {
         specialRuleLines,
         distribution: quest.distribution,
         source: { front: WEALD_QUEST_FRONT, back: WEALD_QUEST_BACK, page: front.page },
-        verifiedRules: rulingIds,
+        rulesVerified: true,
       };
     });
   if (cards.length !== 5) throw new Error("I 级五张筛选失败");

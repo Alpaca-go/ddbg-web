@@ -14,7 +14,7 @@ import {
   warmUpDarkRoomNeedsTorch,
 } from "@ddbg/engine";
 import type { PendingChoice } from "@ddbg/engine";
-import { readBasicQuest } from "../../../../../packages/data/src/core/quests/basic-quests";
+import { readBasicQuest } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import { restPoints } from "../../../../../packages/data/src/core/quests/scout-rest";
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import { RoomCardFace } from "../../card-art/room-card-face";
@@ -31,7 +31,7 @@ import { HamletEventSection } from "../hamlet/hamlet-event-section";
 import { QuestSummaryPanel } from "../quest-return/quest-summary-panel";
 import type { DungeonViewProps } from "../view-props";
 import type { DungeonState } from "@ddbg/engine";
-import { isNegativeCurioEffect } from "../../../../../packages/data/src/core/curios/curio";
+import { isNegativeCurioEffect } from "../../../../../packages/data/src/shared/curios/curio";
 import { QuestCardField } from "../quest-setup/quest-card-field";
 import { dungeonFlowStep } from "../../tabletop/phase/dungeon-flow-step";
 import { FormalTabletopScoutingPanel } from "./formal-tabletop-scouting-panel";
@@ -259,7 +259,7 @@ export function ScoutingPanel({
       <h2>侦察流程</h2>
       <DungeonStanceOrder game={game} dispatch={dispatch} />
       {d.mustLeaveRoomId === d.position && (
-        <p>战斗按逃跑收尾：本房间未清理，须先离开才能再次进入（R25）。</p>
+        <p>战斗按逃跑收尾：本房间未清理，须先离开才能再次进入。</p>
       )}
       <p data-testid="dungeon-pressure">
         {d.heroes

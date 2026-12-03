@@ -44,7 +44,7 @@ export function spawnMonsters(
     ) ||
     STANCES.some((stance) => typeof starts[stance] !== "string" || !starts[stance])
   )
-    return { type: "refused", reason: "生成需要唯一实例、已核实前后排 / 占格和起点（R-048）" };
+    return { type: "refused", reason: "生成需要唯一实例、已核实前后排 / 占格和起点" };
   let placed: { card: SpawnCard; position: number }[] = (options?.initial ?? []).map((card) => ({
     card,
     position: STANCES.indexOf(card.stance),
@@ -58,7 +58,7 @@ export function spawnMonsters(
     new Set([...deck, ...(options?.initial ?? [])].map((c) => c.instanceId)).size !==
       deck.length + placed.length
   )
-    return { type: "refused", reason: "补怪的已有姿态或组件身份无效（R-029）" };
+    return { type: "refused", reason: "补怪的已有姿态或组件身份无效" };
   const discarded: SpawnCard[] = [];
   const skippedCards: SpawnCard[] = [];
   let drawn = 0;
@@ -94,8 +94,7 @@ export function spawnMonsters(
     let position = destination(card);
     if (position === undefined && card.stanceSlots === 2) {
       const lastSmall = placed.map((entry) => entry.card.stanceSlots).lastIndexOf(1);
-      if (lastSmall < 0)
-        return { type: "refused", reason: "大型怪无空间且没有可替换的小型怪（R-029）" };
+      if (lastSmall < 0) return { type: "refused", reason: "大型怪无空间且没有可替换的小型怪" };
       discarded.push(placed[lastSmall]!.card);
       placed = placed.filter((_, index) => index !== lastSmall);
       if (destination(card) === undefined) {

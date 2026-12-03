@@ -13,7 +13,7 @@ import { wealdTaskSources as productionQuestSources } from "./weald-task-battle"
 import { createQuestSave } from "../../src/shared/quest/quest-save";
 import type { QuestStart } from "../../../data/src/shared/quest-save";
 import { createCoreDungeonQuest } from "../../src/shared/dungeon/dungeon-quest-entry";
-import type { BasicQuestId } from "../../../data/src/core/quests/basic-quests";
+import type { BasicQuestId } from "../../../data/src/shared/quests/basic-quests";
 import {
   WEALD_PRODUCTION_ESTABLISH_THREAT,
   type WealdNaturalActOneDriveOptions,
@@ -299,7 +299,6 @@ export function wealdMixedLocationActTwoReadyBoundary(
         questId: "quest:p019",
         resolvedScriptId: entry.script,
         combatEntry: { ...getBossScript(entry.script)!.combatEntry! },
-        rulesRef: ["R35", "W3"],
         layoutWiringHold: "混合 II 遗迹最近击败（明示边界）",
       },
     },

@@ -50,12 +50,12 @@ function buildDarkestMidBossScript(questId: DarkestQuestId): BossScriptDefinitio
       threatPassiveDungeon: () => ({
         status: "stub",
         message: `${DISPLAY[questId]}：最暗任务 Boss 无村庄威胁被动`,
-        hold: "R35",
+        hold: "需要已确立的战役等级",
       }),
       threatPassiveHamlet: () => ({
         status: "stub",
         message: `${DISPLAY[questId]}：最暗任务 Boss 无 hamlet 威胁被动`,
-        hold: "R35",
+        hold: "需要已确立的战役等级",
       }),
       faceTheThreatEmbark: () => ({
         status: "stub",
@@ -65,20 +65,20 @@ function buildDarkestMidBossScript(questId: DarkestQuestId): BossScriptDefinitio
       bossSlotPlacement: () => ({
         status: "stub",
         message: `${DISPLAY[questId]}：目标房专属房间几何 hold`,
-        hold: "R-048 / Room Tile",
+        hold: "需要已核实的专属房间板块",
       }),
       monsterTurnActionCount: () =>
         actions === undefined
           ? {
               status: "stub",
               message: `${DISPLAY[questId]} 行动数为 Special 或多主体，待 encounter 接线`,
-              hold: "R39–41",
+              hold: "需要已经绑定的 Boss 遭遇",
             }
           : { status: "ok", value: actions },
       summon: () => ({
         status: "stub",
         message: `${DISPLAY[questId]} 召唤/传送/Pit Toss 未接`,
-        hold: "R39–41 / darkest_boss_abilities",
+        hold: "当前能力尚未接入结算",
       }),
     },
   };

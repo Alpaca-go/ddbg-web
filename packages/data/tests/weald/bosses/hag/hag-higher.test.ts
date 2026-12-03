@@ -37,6 +37,19 @@ describe("R-267 Hag II／III 印刷目录", () => {
       ),
     ).not.toThrow();
   });
+  it("要求高等级 Hag 的锅生命周期已核准", () => {
+    expect(
+      wealdHagHigherContentSchema.safeParse({
+        ...content,
+        cards: content.cards.map((card, index) =>
+          index === 0
+            ? { ...card, abilities: { ...card.abilities, lifecycleVerified: false } }
+            : card,
+        ),
+      }).success,
+    ).toBe(false);
+  });
+
   it("真实英文页码与卡面相符，满锅背面不增加实体", () => {
     const monsters = raw("monster_large");
     const abilities = raw("boss_ability");

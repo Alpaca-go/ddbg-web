@@ -3,12 +3,11 @@ import {
   basicQuests,
   questPrintedXpCap,
   questsForContentPacks,
-} from "../../../data/src/core/quests/basic-quests";
-import { WEALD_QUEST_RULE_PROVENANCE } from "../../../data/src/weald/quests/quest-rule-provenance";
+} from "../../../data/src/shared/quests/basic-quests";
 import {
   expeditionLocationEmbarkBlockReason,
   sandboxExpeditionEmbarkBlockReason,
-} from "../../../data/src/core/quests/quest-map-pairing";
+} from "../../../data/src/shared/quests/quest-map-pairing";
 import { chooseNextQuest } from "../../src/shared/hamlet/hamlet-embark";
 import { naturalHamletStart } from "../helpers/guild-quest";
 import { coreQuestSources } from "../helpers/core-quest";
@@ -38,9 +37,6 @@ it("p001 XP 登记为 brought back，不再按清 8 房计 XP", () => {
   expect(() => questPrintedXpCap(p001)).toThrow(/broughtBackCount/);
   expect(questPrintedXpCap(p001, { broughtBackCount: 2 })).toBe(2);
   expect(questPrintedXpCap(p001, { broughtBackCount: 4 })).toBe(3);
-  expect(WEALD_QUEST_RULE_PROVENANCE["quest:weald:p001"]).toEqual(
-    expect.arrayContaining(["R-246", "R-038", "R-252"]),
-  );
 });
 
 it("p002–p005 印刷 XP 上限与 xpKind 不变", () => {
@@ -89,11 +85,15 @@ it("未列入生产路径时仍拒绝；p001–p005 正式路径（R-272）", ()
   for (const id of WEALD_IDS) {
     const quest = basicQuests.find((q) => q.id === id)!;
     expect(quest.expeditionRegion).toBe("weald");
-    expect(expeditionLocationEmbarkBlockReason(quest.expeditionRegion)).toMatch(/R-272/);
+    expect(expeditionLocationEmbarkBlockReason(quest.expeditionRegion)).toMatch(
+      /Weald 任务未列入当前正式出征生产路径/,
+    );
     if (sandboxOk.has(id)) {
       expect(sandboxExpeditionEmbarkBlockReason("weald", id, ["core", "weald"])).toBeNull();
     } else {
-      expect(sandboxExpeditionEmbarkBlockReason("weald", id, ["core", "weald"])).toMatch(/R-272/);
+      expect(sandboxExpeditionEmbarkBlockReason("weald", id, ["core", "weald"])).toMatch(
+        /Weald 任务未列入当前正式出征生产路径/,
+      );
     }
   }
 });

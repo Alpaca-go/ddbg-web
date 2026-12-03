@@ -1,4 +1,4 @@
-import { basicQuests, readBasicQuest } from "../../../../data/src/core/quests/basic-quests";
+import { basicQuests, readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 import { roomCatalogSchema } from "../../../../data/src/core/rooms/room";
 import { wealdRoomCatalogSchema } from "../../../../data/src/weald/rooms/room";
 import type { DungeonState } from "./dungeon";
@@ -55,6 +55,6 @@ export function expeditionRoomDeckWithoutSetAside(
     aside.some((id) => !pool.some((c) => c.id === id)) ||
     pool.length !== ORDINARY_EXPEDITION_ROOM_COUNT
   )
-    throw new Error("旁置房间牌需要完整地点普通房间目录（R-048）");
+    throw new Error("旁置房间牌需要完整地点普通房间目录");
   return pool.filter((c) => !aside.includes(c.id)).map((c) => c.id);
 }

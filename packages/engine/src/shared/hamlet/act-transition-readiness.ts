@@ -81,10 +81,10 @@ function readWealdActTransitionReadiness(state: GameState): RuinsActTransitionRe
   const blocked = (reason: string): RuinsActTransitionReadiness => ({ kind: "blocked", reason });
   const d = state.dungeon!;
   if (d.wealdHigherQuestOffers === true)
-    return blocked("已弃用的 wealdHigherQuestOffers:true 不能接通 II 级生产池（R-264）");
+    return blocked("已弃用的 wealdHigherQuestOffers:true 不能接通 II 级生产池");
   const level = d.campaignLevel ?? 1;
   if (level === 2 && d.wealdHigherQuestOffers !== "tasks-v1")
-    return blocked("Weald II 级升幕须 production tasks-v1 普通任务版本（R-264／R-265）");
+    return blocked("Weald II 级升幕须 production tasks-v1 普通任务版本");
   const { ruins, weald: wealdDefeated, total } = readCampaignBossDefeatCounts(d);
   if (total !== level)
     return blocked(
@@ -133,7 +133,7 @@ export function readRuinsActTransitionReadiness(state: GameState): RuinsActTrans
   const blocked = (reason: string): RuinsActTransitionReadiness => ({ kind: "blocked", reason });
   const d = state.dungeon;
   if (!d || state.battle || d.darkest || d.phase !== "inHamlet")
-    return blocked("须在 Boss 任务结束并回村后读取升幕计划（R35）");
+    return blocked("须在 Boss 任务结束并回村后读取升幕计划");
   const level = d.campaignLevel ?? 1;
   if (level !== 1 && level !== 2)
     return blocked("本接口只处理I→II和II→III；III幕后最暗地牢另行处理");
@@ -146,7 +146,7 @@ export function readRuinsActTransitionReadiness(state: GameState): RuinsActTrans
     !summary.data.awarded ||
     d.hamletReturn?.phase !== "complete"
   )
-    return blocked("Boss任务须已结算3 XP并完成回村流程（R-122）");
+    return blocked("Boss任务须已结算3 XP并完成回村流程");
   if (
     d.pending ||
     d.hamlet?.active ||
@@ -161,7 +161,7 @@ export function readRuinsActTransitionReadiness(state: GameState): RuinsActTrans
     return blocked("本幕须已完成两个普通任务再击败Boss（§2.1）");
   if (wealdLocationActAdvanceEnabled(d)) return readWealdActTransitionReadiness(state);
   if (d.locationBossThreats && !d.wealdHigherBosses)
-    return blocked("Weald II／III 级 Boss 描述来源及升幕尚未核准接通（W3／R-048）");
+    return blocked("Weald II／III 级 Boss 描述来源及升幕尚未核准接通");
   const defeated = d.defeatedRuinsBossIdentities ?? [];
   const latest = defeated.at(-1);
   const entry =

@@ -44,8 +44,8 @@ export function resolveHeroHealth(
     state.wounds > state.life ||
     typeof state.dead !== "boolean"
   )
-    return refuse("缺少已核实 Life 或英雄伤口 / 死亡状态无效（R-048）");
-  if (state.dead) return refuse("已死亡英雄不能继续受伤或通过治疗复活（R9、R29）");
+    return refuse("缺少已核实 Life 或英雄伤口 / 死亡状态无效");
+  if (state.dead) return refuse("已死亡英雄不能继续受伤或通过治疗复活");
   let amount: number;
   if (effect.type === "wounds") {
     if (
@@ -53,16 +53,16 @@ export function resolveHeroHealth(
       !effect.amounts.length ||
       ![...effect.amounts].every(integer)
     )
-      return refuse("同一时刻的伤口必须是非空的已命名非负整数数组（R-048）");
+      return refuse("同一时刻的伤口必须是非空的已命名非负整数数组");
     amount = effect.amounts.reduce((sum, value) => sum + value, 0);
   } else if (effect.type === "heal") {
     amount = effect.amount;
   } else return refuse("不支持的英雄生命效果");
-  if (!integer(amount)) return refuse("伤口 / 治疗数值无效或超出安全整数范围（R-048）");
+  if (!integer(amount)) return refuse("伤口 / 治疗数值无效或超出安全整数范围");
   const atDoor = state.wounds === state.life;
   const needsRoll = effect.type === "wounds" && amount > 0 && atDoor;
   if (face !== undefined && (!needsRoll || (face !== "skull" && face !== "blank")))
-    return refuse("死门骰面无效或本次效果不应掷死门骰（R29）");
+    return refuse("死门骰面无效或本次效果不应掷死门骰");
   if (needsRoll && face === undefined) return { status: "needsRoll", state };
   // 用剩余 Life 算实际增加量，避免在封顶前做可能溢出的 wounds + amount。
   const wounds =

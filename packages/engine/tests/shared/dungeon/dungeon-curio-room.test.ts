@@ -10,7 +10,7 @@ import { diseaseFileSchema } from "../../../../data/src/core/hamlet/disease";
 import { normalizedQuirkFileSchema } from "../../../../data/src/shared/schema";
 import { createConditionPool } from "../../../src/shared/core/conditions";
 import type { ResolveCard } from "../../../src/shared/core/pressure";
-import { curioFileSchema } from "../../../../data/src/core/curios/curio";
+import { curioFileSchema } from "../../../../data/src/shared/curios/curio";
 import { roomFileSchema } from "../../../../data/src/core/rooms/room";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import { applyCommand } from "../../../src/shared/core/command";

@@ -46,14 +46,12 @@ const abilities = base.shape.abilities.extend({
 export const wealdShriekerHigherContentSchema = z
   .strictObject({
     schema: z.literal("ddbg-weald-shrieker-higher-v2"),
-    ruling: z.literal("R-270"),
     combatReady: z.literal(false),
     sources: base.shape.sources,
     cards: z.array(z.strictObject({ level, faces: z.tuple([face, face]), abilities })).length(2),
   })
   .superRefine(({ cards }, ctx) => {
-    const fail = () =>
-      ctx.addIssue({ code: "custom", message: "R-270 Shrieker 等级、卡面或能力不符" });
+    const fail = () => ctx.addIssue({ code: "custom", message: "Shrieker 等级、卡面或能力不符" });
     if (cards.map((c) => c.level).join() !== "2,3") fail();
     for (const c of cards) {
       const [boss, nest] = c.faces,

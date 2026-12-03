@@ -1,23 +1,23 @@
-import { assertFanaticRoomSource } from "./rooms/fanatic-room.build";
-import { assertCollectorRoomSource } from "./rooms/collector-room.build";
-import { assertProphetRoomSource } from "./rooms/prophet-room.build";
-import { assertNecromancerRoomSource } from "./rooms/necromancer-room.build";
-import { assertAncestorRoomSource } from "./rooms/ancestor-room.build";
-import { assertMammothCystRoomSource } from "./rooms/mammoth-cyst-room.build";
-import { assertShufflingHorrorRoomSource } from "./rooms/shuffling-horror-room.build";
-import { assertTemplarsRoomEffectSource } from "./rooms/templars-room.build";
-import { assertTempleOfTheChosenEffectSource } from "./rooms/temple-of-the-chosen.build";
-import { assertEvilEyeEffectSource } from "./rooms/evil-eye.build";
-import { assertTeleportersEffectSource } from "./rooms/teleporters.build";
-import { assertEldritchPowerChamberEffectSource } from "./rooms/eldritch-power-chamber.build";
-import { assertToxicChamberEffectSource } from "./rooms/toxic-chamber.build";
-import { assertEldritchVaultEffectSource } from "./rooms/eldritch-vault.build";
+import { assertFanaticRoomSource } from "./tiles/ruins-13-fanatic-room-tile.build";
+import { assertCollectorRoomSource } from "./tiles/ruins-12-collector-room-tile.build";
+import { assertProphetRoomSource } from "./tiles/ruins-11-prophet-room-tile.build";
+import { assertNecromancerRoomSource } from "./tiles/ruins-10-necromancer-room-tile.build";
+import { assertAncestorRoomSource } from "./tiles/darkest-12-ancestor-room-tile.build";
+import { assertMammothCystRoomSource } from "./tiles/darkest-11-mammoth-cyst-room-tile.build";
+import { assertShufflingHorrorRoomSource } from "./tiles/darkest-10-shuffling-horror-room-tile.build";
+import { assertTemplarsRoomEffectSource } from "./tiles/darkest-09-templars-room-tile.build";
+import { assertTempleOfTheChosenEffectSource } from "./tiles/darkest-08-temple-of-the-chosen-room-tile.build";
+import { assertEvilEyeEffectSource } from "./tiles/darkest-07-evil-eye-room-tile.build";
+import { assertTeleportersEffectSource } from "./tiles/darkest-06-teleporters-room-tile.build";
+import { assertEldritchPowerChamberEffectSource } from "./tiles/darkest-05-eldritch-power-chamber-room-tile.build";
+import { assertToxicChamberEffectSource } from "./tiles/darkest-04-toxic-chamber-room-tile.build";
+import { assertEldritchVaultEffectSource } from "./tiles/darkest-03-eldritch-vault-room-tile.build";
 import { attachCoreHigherSkills } from "./heroes/core-higher-skills.build";
-import { buildDarkestBossContent } from "./bosses/darkest-boss-content.build";
-import { buildAbsoluteNothingnessSupport } from "./bosses/absolute-nothingness-support.build";
-import { buildDarkestBossAbilities } from "./bosses/darkest-boss-abilities.build";
-import { buildRuinsBossAbilities } from "./bosses/ruins-boss-abilities.build";
-import { NECROMANCER_ARMY, NECROMANCER_COMBAT } from "./bosses/necromancer";
+import { buildDarkestBossContent } from "./bosses/darkest/darkest-boss-content.build";
+import { buildAbsoluteNothingnessSupport } from "./bosses/ancestor/absolute-nothingness-support.build";
+import { buildDarkestBossAbilities } from "./bosses/darkest/darkest-boss-abilities.build";
+import { buildRuinsBossAbilities } from "./bosses/ruins/ruins-boss-abilities.build";
+import { NECROMANCER_ARMY, NECROMANCER_COMBAT } from "./bosses/necromancer/necromancer";
 import { buildQuestCards } from "./quests/quest-cards.build";
 import { buildStygianRooms } from "./rooms/stygian-rooms.build";
 import { buildDarkestMonsterPool } from "./monsters/darkest-monster-pool.build";
@@ -56,8 +56,8 @@ import { applyBuffGuard } from "./heroes/hero-buff-guard.build";
 import { applyHeroControl } from "./heroes/hero-control.build";
 import { applyHeroSpecial } from "./heroes/hero-special.build";
 import { buildRoomTileGeometry } from "./tiles/room-tile.build";
-import { assertHallOfAscensionEffectSource } from "./rooms/hall-of-ascension.build";
-import { assertPoolOfRebirthEffectSource } from "./rooms/pool-of-rebirth.build";
+import { assertHallOfAscensionEffectSource } from "./tiles/darkest-02-hall-of-ascension-room-tile.build";
+import { assertPoolOfRebirthEffectSource } from "./tiles/darkest-01-pool-of-rebirth-room-tile.build";
 import type { RoomTileGeometryFile } from "./tiles/room-tile";
 import { buildHeroStats } from "./heroes/hero-stat.build";
 import { normalizedHeroStatFileSchema } from "./heroes/hero-stat";
@@ -86,7 +86,7 @@ import {
 } from "../shared/schema";
 import { DICTIONARY_SOURCE } from "../shared/card-normalization";
 import { buildHeroSkills, canonicalHeroSkillCards } from "./heroes/hero-skill.build";
-import { buildMonsterMedium, buildMonsterLarge } from "../shared/monsters/monster.build";
+import { buildCoreMonsters } from "./monsters/monsters.build";
 import { buildTrinkets } from "./trinkets/trinket.build";
 import { buildQuirks } from "./hamlet/quirk.build";
 import { buildVirtues } from "./hamlet/virtue-affliction.build";
@@ -152,8 +152,7 @@ export type NormalizedCoreboxInput = {
 /** 用词典 v1.8 把 parsed / raw 收成规范化卡。纯函数，不读盘。 */
 export function buildNormalizedCorebox(input: NormalizedCoreboxInput): NormalizedCorebox {
   const lookup = createIconLookup(input.dictionary);
-  const medium = buildMonsterMedium(input.monsterMedium, input.monsterMediumRaw, lookup);
-  const large = buildMonsterLarge(input.monsterLarge, input.monsterLargeRaw, lookup);
+  const { medium, large } = buildCoreMonsters(input, lookup);
   for (const { summon } of Object.values(NECROMANCER_COMBAT)) {
     if (
       !medium.cards.some(

@@ -8,7 +8,7 @@ import {
   chooseTrinket,
 } from "../../../src/shared/trinkets/trinket-acquisition";
 import rawCurios from "../../../../data/normalized/corebox/curio.json";
-import { curioFileSchema } from "../../../../data/src/core/curios/curio";
+import { curioFileSchema } from "../../../../data/src/shared/curios/curio";
 import { expect, it } from "vitest";
 import layout from "../../../../data/normalized/corebox/dungeon_layout_p001.json";
 import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";

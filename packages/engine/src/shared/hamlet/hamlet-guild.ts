@@ -29,7 +29,7 @@ function problem(state: GameState) {
     buildingLevelsProblem(d) ||
     (d.trinkets !== undefined && trinketPoolProblem(d.trinkets, d.heroes))
   )
-    return "请按村庄当天顺序访问公会（R33/34）";
+    return "请按村庄当天顺序访问公会";
   const stat = d.battleCatalog?.heroStats.find((s) => s.id === hero.heroStatId);
   const owned = d.battleCatalog ? ownedHeroSkills(hero, d.battleCatalog) : null;
   const equipped = Array.isArray(hero.skillIds)
@@ -64,7 +64,7 @@ function problem(state: GameState) {
             !s.verification.unverified,
         ),
     )
-    ? "公会缺已核实英雄/技能、有效个人XP或永久移除记录（R-004、R-048）"
+    ? "公会缺已核实英雄/技能、有效个人XP或永久移除记录"
     : null;
 }
 function skillUpgrades(state: GameState) {
@@ -110,7 +110,7 @@ function pending(state: GameState): ApplyResult {
   const choice = {
     id: `hamlet-guild:${d.decision}`,
     actorId: hero.id,
-    prompt: `公会：还可升级${remaining}项（英雄4 XP+2金 / 技能2 XP+1金，含未装备拥有技能；R34）`,
+    prompt: `公会：还可升级${remaining}项（英雄4 XP+2金 / 技能2 XP+1金，含未装备拥有技能）`,
     options: [
       ...(nextHero
         ? [
@@ -170,9 +170,7 @@ function finish(state: GameState): ApplyResult {
       ...state,
       dungeon: finishHamletAction({ ...d, hamlet: h, pending: null }, actor.id, false),
     },
-    events: [
-      { type: "dungeonUpdated", message: `${actor.id}结束公会访问；每次最多两项升级（R34）` },
-    ],
+    events: [{ type: "dungeonUpdated", message: `${actor.id}结束公会访问；每次最多两项升级` }],
   };
 }
 function applySkillUpgrade(state: GameState, optionId: string): ApplyResult {
@@ -248,7 +246,7 @@ function applySkillUpgrade(state: GameState, optionId: string): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: `${hero.id}支付2 XP和1金：${selected.old.name}永久升至${selected.next.level}级${equipped ? "" : "（未装备）"}，旧卡永久移出；铁匠归还卡按R-080同步（R29/34、R-004）`,
+        message: `${hero.id}支付2 XP和1金：${selected.old.name}永久升至${selected.next.level}级${equipped ? "" : "（未装备）"}，旧卡永久移出；铁匠归还卡同步更新`,
       },
       ...result.events,
     ],
@@ -286,7 +284,7 @@ function applyHeroUpgrade(state: GameState): ApplyResult {
   };
   const heroes = d.heroes.map((a) => (a.id === hero.id ? updated : a));
   if (d.trinkets && trinketPoolProblem(d.trinkets, heroes))
-    return rejectBattleCommand(state, "饰品容量与新英雄等级不一致，未付款（R26、R-051）");
+    return rejectBattleCommand(state, "饰品容量与新英雄等级不一致，未付款");
   const count = d.hamlet!.guildUpgrades! + 1;
   const next = {
     ...state,
@@ -304,7 +302,7 @@ function applyHeroUpgrade(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: `${hero.id}支付4 XP和2金：英雄永久升至${nextStat.level}级，技能槽${2 + nextStat.level}、饰品槽${nextStat.level}；已有疾病/状态不因新免疫清除（R29/34、R21、R-051）`,
+        message: `${hero.id}支付4 XP和2金：英雄永久升至${nextStat.level}级，技能槽${2 + nextStat.level}、饰品槽${nextStat.level}；已有疾病/状态不因新免疫清除`,
       },
       ...result.events,
     ],

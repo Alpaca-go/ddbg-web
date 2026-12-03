@@ -15,14 +15,14 @@ import {
   matchesQuestCounts,
   readBasicQuest,
   storedDistributionMatchesQuest,
-} from "../../../../data/src/core/quests/basic-quests";
+} from "../../../../data/src/shared/quests/basic-quests";
 import type { ApplyResult, GameState } from "../core/command";
 import type { DungeonState } from "./dungeon";
-import { fungalResearchXpFromBroughtBack } from "../../weald/quests/fungal-research-quest";
-import { disinfectionXpFromOakCount } from "../../weald/quests/disinfection-quest";
+import { fungalResearchXpFromBroughtBack } from "../../weald/quests/p001-fungal-research-quest";
+import { disinfectionXpFromOakCount } from "../../weald/quests/p003-disinfection-quest";
 
 export const FUNDRAISER_PROMPT =
-  "Fundraiser：可捐献任意不超过余额的整数金币。每 20 金币得 1 XP，最多 3 XP。0 金币表示不捐献（R-216）。";
+  "Fundraiser：可捐献任意不超过余额的整数金币。每 20 金币得 1 XP，最多 3 XP。0 金币表示不捐献。";
 
 /** 已核对QUEST：按初始任务身份核构成与目标，不从地图或房间名猜测。 */
 export function readDungeonQuestProgress(d: DungeonState) {
@@ -31,7 +31,7 @@ export function readDungeonQuestProgress(d: DungeonState) {
   const layout = dungeonLayoutSchema.safeParse(d.layout);
   const rooms = questRoomsSchema.safeParse(d.rooms);
   if (!quest || !layout.success || !rooms.success)
-    return refuse("任务身份或清理记录缺失 / 无效；仅接已核对基础任务（R-048）");
+    return refuse("任务身份或清理记录缺失 / 无效；仅接已核对基础任务");
   const slots = layout.data.nodes.filter((n) => n.kind === "room").map((n) => n.id);
   const actualCounts = [...new Set(rooms.data.map((r) => r.kind))].map((kind) => ({
     kind,
@@ -67,7 +67,7 @@ export function readDungeonQuestProgress(d: DungeonState) {
     d.exploration?.rolls?.some((r) => !r.resolved) ||
     (d.roomResolution && !d.roomResolution.completed)
   )
-    return refuse("任务代币 / 房间槽 / 清理或结算记录不一致，不计算 XP（R15、R-038、R-048）");
+    return refuse("任务代币 / 房间槽 / 清理或结算记录不一致，不计算 XP");
   const clearedRoomIds = rooms.data
     .filter((r) => r.cleared)
     .map((r) => r.id)
@@ -78,13 +78,13 @@ export function readDungeonQuestProgress(d: DungeonState) {
     (!Number.isSafeInteger(d.necroticFungusBroughtBackCount) ||
       d.necroticFungusBroughtBackCount < 0)
   )
-    return refuse("Fungal Research brought back 计数无效（R-246）");
+    return refuse("Fungal Research brought back 计数无效");
   if (
     quest.id === "quest:weald:p003" &&
     d.disinfectionOakCount !== undefined &&
     (!Number.isSafeInteger(d.disinfectionOakCount) || d.disinfectionOakCount < 0)
   )
-    return refuse("Disinfection 消毒计数无效（R-245）");
+    return refuse("Disinfection 消毒计数无效");
   if (
     quest.id === "quest:weald:p011" &&
     d.wealdBurnedOakRoomIds !== undefined &&
@@ -93,7 +93,7 @@ export function readDungeonQuestProgress(d: DungeonState) {
         (id) => !rooms.data.some((r) => r.id === id && r.kind === "objective" && r.revealed),
       ))
   )
-    return refuse("No Other Way 烧毁目标记录无效（R-264）");
+    return refuse("No Other Way 烧毁目标记录无效");
   const completedRoomIds =
     quest.xpKind === "camp" || quest.xpKind === "broughtBack"
       ? clearedRoomIds
@@ -112,7 +112,7 @@ export function readDungeonQuestProgress(d: DungeonState) {
     d.forwardCampSetups !== undefined &&
     (!Number.isSafeInteger(d.forwardCampSetups) || d.forwardCampSetups < 0)
   )
-    return refuse("Forward Camps 设营记录无效（R-113）");
+    return refuse("Forward Camps 设营记录无效");
   return { status: "matched" as const, clearedRoomIds, completedRoomIds, quest };
 }
 
@@ -150,7 +150,7 @@ export function summarizeDungeonQuest(state: GameState): ApplyResult {
       stagecoachXp: xpPerHero,
       awarded: false,
     });
-    if (!summary.success) return refuse("Weald 任务专属进度无效（R-264／R-265）");
+    if (!summary.success) return refuse("Weald 任务专属进度无效");
     return {
       state: { ...state, dungeon: { ...d, questSummary: summary.data } },
       events: [
@@ -183,7 +183,7 @@ export function summarizeDungeonQuest(state: GameState): ApplyResult {
           {
             type: "dungeonUpdated",
             message:
-              "Fundraiser提前离开：最低巢穴目标未完成，保留金币，跳过捐献；不判任务或战役失败（R-068）",
+              "Fundraiser提前离开：最低巢穴目标未完成，保留金币，跳过捐献；不判任务或战役失败",
           },
         ],
       };
@@ -214,10 +214,10 @@ export function summarizeDungeonQuest(state: GameState): ApplyResult {
   }
   if (quest.xpKind === "flat") {
     if (!d.bossQuestVictory) {
-      return refuse("须确认目标 Boss 全部击败后方可生成定额 XP 摘要（R-122）");
+      return refuse("须确认目标 Boss 全部击败后方可生成定额 XP 摘要");
     }
     if (quest.flatXp !== 3) {
-      return refuse("Boss 定额 XP 与 R-122 不一致，待确认");
+      return refuse("Boss 定额 XP 配置不一致，无法结算");
     }
     const questSummary = bossFlatQuestSummarySchema.parse({
       questId: quest.id,
@@ -232,7 +232,7 @@ export function summarizeDungeonQuest(state: GameState): ApplyResult {
       events: [
         {
           type: "dungeonUpdated",
-          message: `${quest.name}：击败 Boss，每名英雄与驿站待发 3 XP；于兑换剩余补给并完成回村时发放（R-122、R-038）`,
+          message: `${quest.name}：击败 Boss，每名英雄与驿站待发 3 XP；于兑换剩余补给并完成回村时发放`,
         },
       ],
     };
@@ -240,7 +240,7 @@ export function summarizeDungeonQuest(state: GameState): ApplyResult {
   if (quest.xpKind === "broughtBack") {
     const broughtBackCount = d.necroticFungusBroughtBackCount ?? 0;
     if (!Number.isSafeInteger(broughtBackCount) || broughtBackCount < 0)
-      return refuse("Fungal Research brought back 计数无效（R-246）");
+      return refuse("Fungal Research brought back 计数无效");
     const xpPerHero = fungalResearchXpFromBroughtBack(broughtBackCount, quest.roomsPerXp);
     const questSummary = fungalResearchQuestSummarySchema.parse({
       questId: quest.id,
@@ -257,7 +257,7 @@ export function summarizeDungeonQuest(state: GameState): ApplyResult {
       events: [
         {
           type: "dungeonUpdated",
-          message: `${quest.name}：brought back ${broughtBackCount}，每名英雄与驿站待发 ${xpPerHero} XP（R-246、R-038、核心规则书第 29 页）`,
+          message: `${quest.name}：brought back ${broughtBackCount}，每名英雄与驿站待发 ${xpPerHero} XP`,
         },
       ],
     };
@@ -279,15 +279,14 @@ export function summarizeDungeonQuest(state: GameState): ApplyResult {
       events: [
         {
           type: "dungeonUpdated",
-          message: `${quest.name}：击杀 Crone ${kills} 只，每名英雄与驿站待发 ${xpPerHero} XP（R-244、R-247、R-038）；于兑换剩余补给并完成回村时发放`,
+          message: `${quest.name}：击杀 Crone ${kills} 只，每名英雄与驿站待发 ${xpPerHero} XP；于兑换剩余补给并完成回村时发放`,
         },
       ],
     };
   }
   if (quest.id === "quest:weald:p003") {
     const oaks = d.disinfectionOakCount ?? 0;
-    if (!Number.isSafeInteger(oaks) || oaks < 0)
-      return refuse("Disinfection 消毒计数无效（R-245）");
+    if (!Number.isSafeInteger(oaks) || oaks < 0) return refuse("Disinfection 消毒计数无效");
     const oaksDisinfected = Math.min(3, oaks);
     const xpPerHero = disinfectionXpFromOakCount(oaks, quest.roomsPerXp);
     const questSummary = disinfectionQuestSummarySchema.parse({
@@ -304,7 +303,7 @@ export function summarizeDungeonQuest(state: GameState): ApplyResult {
       events: [
         {
           type: "dungeonUpdated",
-          message: `${quest.name}：消毒橡树 ${oaks} 棵，每名英雄与驿站待发 ${xpPerHero} XP（R-245、R-038）；于兑换剩余补给并完成回村时发放`,
+          message: `${quest.name}：消毒橡树 ${oaks} 棵，每名英雄与驿站待发 ${xpPerHero} XP；于兑换剩余补给并完成回村时发放`,
         },
       ],
     };
@@ -326,7 +325,7 @@ export function summarizeDungeonQuest(state: GameState): ApplyResult {
       events: [
         {
           type: "dungeonUpdated",
-          message: `${quest.name}：设营 ${forwardCampSetups} 次，每名英雄与驿站待发 ${xpPerHero} XP；于兑换剩余补给并完成回村时发放（R29、R-038、R-113）`,
+          message: `${quest.name}：设营 ${forwardCampSetups} 次，每名英雄与驿站待发 ${xpPerHero} XP；于兑换剩余补给并完成回村时发放`,
         },
       ],
     };
@@ -358,7 +357,7 @@ export function summarizeDungeonQuest(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: `${quest.name}：${xpUnit}清理 ${clearedRoomIds.length} 间，每名英雄与驿站待发 ${xpPerHero} XP；于兑换剩余补给并完成回村时发放（R29、R-216）`,
+        message: `${quest.name}：${xpUnit}清理 ${clearedRoomIds.length} 间，每名英雄与驿站待发 ${xpPerHero} XP；于兑换剩余补给并完成回村时发放`,
       },
     ],
   };
@@ -428,7 +427,7 @@ export function resolveFundraiserGold(
     events: [
       {
         type: "dungeonUpdated",
-        message: `Fundraiser捐献${gold}金币，每名英雄与驿站待发${xp}XP；于兑换剩余补给并完成回村时发放（R29、R-038）`,
+        message: `Fundraiser捐献${gold}金币，每名英雄与驿站待发${xp}XP；于兑换剩余补给并完成回村时发放`,
       },
     ],
   };

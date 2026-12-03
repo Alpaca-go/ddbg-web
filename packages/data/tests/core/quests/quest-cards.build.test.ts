@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { questCardsSchema, readQuestCard } from "../../../src/core/quests/quest-cards";
-import { basicQuests } from "../../../src/core/quests/basic-quests";
+import { basicQuests } from "../../../src/shared/quests/basic-quests";
 import { buildQuestCards } from "../../../src/core/quests/quest-cards.build";
 import { loadNormalizedCorebox } from "../../../src/core/write";
 

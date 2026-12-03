@@ -106,7 +106,7 @@ export function applyBattleSkillStatuses(
       stat.level !== 1 &&
       !readHeroPassiveDefence(battle, entity)
     )
-      return "英雄条件防御不符合限定审批（R-081），整次未提交";
+      return "英雄条件防御不符合限定审批，整次未提交";
     if (!entity) return effects.length ? "状态效果接收者不存在" : null;
     if (entity.dead) return null;
     if (seed !== undefined)
@@ -133,7 +133,7 @@ export function applyBattleSkillStatuses(
         entity.riposte ||
         (entity.protection && !entity.innateProtection))
     )
-      return "已有状态缺少 duration，不能伪造堆叠迁移（R-048）";
+      return "已有状态缺少 duration，不能伪造堆叠迁移";
     let resistances: StatusKind[] = [];
     let immunities: StatusKind[] = [];
     if (scope === "target") {
@@ -144,7 +144,7 @@ export function applyBattleSkillStatuses(
         const defence = hero?.rules?.conditionDefence;
         if (defence || (hero && (higherDefence || hero.level !== 1))) {
           const approved = readHeroPassiveDefence(battle, entity);
-          if (!approved) return "英雄条件防御不符合限定审批（R-048）";
+          if (!approved) return "英雄条件防御不符合限定审批";
           resistances = [...approved.resistances];
           immunities = [...approved.immunities];
         } else {
@@ -156,7 +156,7 @@ export function applyBattleSkillStatuses(
             typeof buff.immune !== "boolean" ||
             effects.some((effect) => effect.kind !== "buff")
           )
-            return "英雄目标缺少该状态的已核实抗性 / 免疫栏（R-048）";
+            return "英雄目标缺少该状态的已核实抗性 / 免疫栏";
           resistances = buff.resistant ? ["buff"] : [];
           immunities = buff.immune ? ["buff"] : [];
         }
@@ -168,11 +168,10 @@ export function applyBattleSkillStatuses(
           card.resistances === undefined ||
           card.immunities === undefined
         )
-          return "目标缺少已核实抗性 / 免疫栏（R-048）";
+          return "目标缺少已核实抗性 / 免疫栏";
         const resistance = monsterStatusResistances(card);
         const immunity = monsterStatusImmunities(card);
-        if (resistance === null || immunity === null)
-          return "目标抗性 / 免疫图标未确认或未支持（R-048）";
+        if (resistance === null || immunity === null) return "目标抗性 / 免疫图标未确认或未支持";
         resistances = [...resistance];
         immunities = [...immunity];
       }
@@ -190,7 +189,7 @@ export function applyBattleSkillStatuses(
         stacks = applied.hero.statusStacks ?? [];
         let hero = applied.hero;
         if (applied.wounds.length) {
-          if (hero.life === undefined) return "疾病追加伤口缺少已核实 Life（R-048）";
+          if (hero.life === undefined) return "疾病追加伤口缺少已核实 Life";
           if (seed !== undefined) {
             const woundEffect = { type: "wounds" as const, amounts: applied.wounds };
             const health = resolveSeededHeroHealth(
@@ -208,7 +207,7 @@ export function applyBattleSkillStatuses(
               entityId: id,
               effect: woundEffect,
               resolution: health,
-              message: "状态施加的疾病追加伤口已合并（R-063）",
+              message: "状态施加的疾病追加伤口已合并",
             });
           }
         }
@@ -282,7 +281,7 @@ export function applyBattleSkillStatuses(
         )
           return {
             status: "refused",
-            reason: "旧存档的技能结算顺序不支持该光照与暴击压力组合（R20、R28）",
+            reason: "旧存档的技能结算顺序不支持该光照与暴击压力组合",
           };
       }
       const applied = applyPassiveHero(

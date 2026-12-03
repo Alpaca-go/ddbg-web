@@ -14,7 +14,7 @@ import { canRestDungeon } from "../../../src/shared/dungeon/dungeon-rest";
 import { scoutRestSchema } from "../../../../data/src/core/quests/scout-rest";
 import { QUIRK_NAMES } from "../../../src/shared/core/passive";
 
-import { basicQuests } from "../../../../data/src/core/quests/basic-quests";
+import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
 import { savedCommandSchema } from "../../../../data/src/shared/quest-save";
 
 function setup(roomDistribution: unknown = distribution, dungeonLevel: 1 | 2 = 1): GameState {

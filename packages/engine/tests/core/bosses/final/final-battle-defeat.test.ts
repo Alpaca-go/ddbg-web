@@ -47,7 +47,8 @@ it("最终战英雄全灭 = 战役失败（R-044），不是形态推进", () =>
   });
   expect(
     result.events.some(
-      (event) => event.type === "dungeonUpdated" && event.message.includes("战役失败（R-044）"),
+      (event) =>
+        event.type === "dungeonUpdated" && event.message.includes("最终战英雄全灭：战役失败"),
     ),
   ).toBe(true);
 

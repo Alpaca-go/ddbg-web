@@ -18,7 +18,7 @@ export function CampaignVictoryPanel({
     <main className="shell" data-testid="campaign-victory">
       <section aria-label="战役胜利">
         <h1>战役胜利</h1>
-        <p>第 4 幕 · Heart of Darkness 已被击败（R9、R41）。最终战全部形态完成，本战役到此结束。</p>
+        <p>第 4 幕 · Heart of Darkness 已被击败。最终战全部形态完成，本战役到此结束。</p>
         <ul>
           {survivors.map((hero) => (
             <li key={hero.id} data-testid="campaign-victory-hero">

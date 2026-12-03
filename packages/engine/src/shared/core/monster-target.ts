@@ -41,7 +41,7 @@ export function selectMonsterTarget(
   heroes: readonly MonsterTargetHero[],
 ): MonsterTargetSelection {
   const refused = (reason: string): MonsterTargetSelection => ({ status: "refused", reason });
-  if (monster.verification.unverified) return refused("未验证的怪物卡不选目标（R-048）");
+  if (monster.verification.unverified) return refused("未验证的怪物卡不选目标");
   if (!Number.isInteger(skillSlot) || skillSlot < 1 || skillSlot > 3)
     return refused("怪物技能编号必须是 1 到 3 的整数");
   const skills = monster.skills.filter((entry) => entry.slot === skillSlot);
@@ -50,14 +50,14 @@ export function selectMonsterTarget(
   const marked = text?.startsWith("Marked -> ") ?? false;
   const priority = marked ? text!.slice("Marked -> ".length) : text;
   if (priority === null || !priorities.includes(priority))
-    return refused("目标优先级未核实或尚不支持，拒绝猜测（R-048）");
+    return refused("目标优先级未核实或尚不支持，拒绝猜测");
 
   if (heroes.some((hero) => typeof hero.dead !== "boolean"))
     return refused("必须提供已核实的英雄死亡标记");
   const living = heroes.filter((hero) => !hero.dead);
   if (!living.length) return refused("没有存活英雄目标");
   if (priority === "Crowded" && living.some((hero) => !hero.areaId))
-    return refused("Crowded 需要已核实的英雄区域（R-048）");
+    return refused("Crowded 需要已核实的英雄区域");
   if (
     new Set(living.map((hero) => hero.id)).size !== living.length ||
     new Set(living.map((hero) => hero.stance)).size !== living.length ||

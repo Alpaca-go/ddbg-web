@@ -5,7 +5,7 @@ import {
   SHUFFLING_HORROR,
   SHUFFLING_HORROR_SUMMON_IDS,
   UNDULATIONS_SLOT,
-} from "../../../../../data/src/core/bosses/shuffling-horror";
+} from "../../../../../data/src/core/bosses/shuffling-horror/shuffling-horror";
 import {
   distance,
   rejectBattleCommand,

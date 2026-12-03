@@ -2,7 +2,7 @@ import { applyCommand } from "../../src/shared/core/command";
 import type { Command, GameState } from "../../src/shared/core/command";
 import { createCoreDungeonQuest } from "../../src/shared/dungeon/dungeon-quest-entry";
 import type { QuestParty } from "../../src/shared/dungeon/dungeon-quest-entry";
-import type { BasicQuestId } from "../../../data/src/core/quests/basic-quests";
+import type { BasicQuestId } from "../../../data/src/shared/quests/basic-quests";
 import { drawInitialQuestOffers } from "../../src/shared/hamlet/initial-quest-draw";
 import { currentHamletHero, hamletActionOptions } from "../../src/shared/hamlet/hamlet-actions";
 import {

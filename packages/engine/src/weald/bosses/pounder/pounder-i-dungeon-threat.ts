@@ -63,7 +63,7 @@ export function applyPounderIRangedEntry(before: GameState, result: ApplyResult)
         entity.riposte ||
         (entity.protection && !entity.innateProtection))
     )
-      return rejectBattleCommand(before, "Pounder 威胁缺完整状态持续时间（R-048）");
+      return rejectBattleCommand(before, "Pounder 威胁缺完整状态持续时间");
     const applied = resolvePounderIRangedEntry(
       {
         ...entity,
@@ -83,8 +83,8 @@ export function applyPounderIRangedEntry(before: GameState, result: ApplyResult)
       type: "dungeonUpdated" as const,
       message:
         context.level === 1
-          ? `Bullseye Guillotine I：${entity.id} 进入 Ranged，增益2t＋反击1t（R-259）`
-          : `${context.threats.dungeon.name}：${entity.id} 进入 Ranged，增益${context.threats.dungeon.buffDuration}t＋反击${context.threats.dungeon.riposteDuration}t（R-268）`,
+          ? `Bullseye Guillotine I：${entity.id} 进入 Ranged，增益2t＋反击1t`
+          : `${context.threats.dungeon.name}：${entity.id} 进入 Ranged，增益${context.threats.dungeon.buffDuration}t＋反击${context.threats.dungeon.riposteDuration}t`,
     });
   }
   return { ...result, state: { ...result.state, battle: { ...battle, entities } }, events };

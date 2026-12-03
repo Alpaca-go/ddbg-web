@@ -34,7 +34,7 @@ import {
   normalizedHeroStatFileSchema,
 } from "../../src/core/heroes/hero-stat";
 import { HERO_ORDER } from "../../src/core/heroes/hero-registry";
-import { basicQuests } from "../../src/core/quests/basic-quests";
+import { basicQuests } from "../../src/shared/quests/basic-quests";
 import { hamletEventCardSchema } from "../../src/core/hamlet/hamlet-event";
 import { canonicalHeroSkillFileSchema } from "../../src/shared/schema";
 

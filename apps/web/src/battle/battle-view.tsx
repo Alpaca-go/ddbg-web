@@ -72,14 +72,14 @@ export function BattleView({
   const roomTileId = resolveBattleRoomTileId(game, battle.roomName ?? displayData.tileName);
   const turn = battle.encounter?.turn;
   const step = game.dungeon?.campaignFailure
-    ? { label: "战役失败", hint: "驿站等待英雄不足，无法补齐队伍（R9/R25/R33）。" }
+    ? { label: "战役失败", hint: "驿站等待英雄不足，无法补齐队伍。" }
     : layout === "dungeon" && turn?.type === "halted"
       ? turn.reason === "heroesDefeated"
         ? {
             label: "英雄全灭",
-            hint: "先处置死者饰品，再点击「结算英雄全灭」检查驿站人数（R9/R25）。",
+            hint: "先处置死者饰品，再点击「结算英雄全灭」检查驿站人数。",
           }
-        : { label: "双方全灭", hint: "单场停止，无胜利或撤退奖励；保留双方全灭停点（R-068）。" }
+        : { label: "双方全灭", hint: "单场停止，无胜利或撤退奖励；保留双方全灭停点。" }
       : battleStep(battle);
   const actor =
     turn && "actorId" in turn ? battle.entities.find((e) => e.id === turn.actorId) : undefined;
@@ -381,7 +381,8 @@ export function BattleView({
                   {area.ancestorGlory && (
                     <p>
                       Ancestor’s Glory：站立英雄免疫并移除
-                      Blight／Bleed／Debuff／Stun／Mark，免疫目标 Shuffle；自身效果遵循 R20。
+                      Blight／Bleed／Debuff／Stun／Mark，免疫目标
+                      Shuffle；技能的自身效果无视这项免疫。
                     </p>
                   )}
                   {area.endTurnAncestorCleanse && (
@@ -613,10 +614,10 @@ export function BattleView({
           {game.dungeon?.campaignFailure && (
             <p>
               {game.dungeon.campaignFailure === "bossQuestHeroesDefeated"
-                ? "Boss任务英雄全灭，战役失败（R-044）。"
+                ? "Boss任务英雄全灭，战役失败。"
                 : game.dungeon.campaignFailure === "insufficientWaitingHeroes"
-                  ? "英雄全灭，驿站等待英雄不足四人，战役失败（R9/R25）。"
-                  : "等待英雄代币耗尽，战役失败（R33）。"}
+                  ? "英雄全灭，驿站等待英雄不足四人，战役失败。"
+                  : "等待英雄代币耗尽，战役失败。"}
             </p>
           )}
           {!!game.dungeon?.preparedReplacements?.length && <p>替补已准备，等待战斗结束后入队。</p>}

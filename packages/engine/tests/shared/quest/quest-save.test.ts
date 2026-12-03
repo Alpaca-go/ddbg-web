@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { upgradeLegacyCatalogRules } from "../../../src/shared/quest/legacy-catalog-rules";
 import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import { applyCommand } from "../../../src/shared/core/command";
@@ -6,7 +7,7 @@ import type { Command, GameState } from "../../../src/shared/core/command";
 import type { QuestStart } from "../../../../data/src/shared/quest-save";
 import { HERO_SKILL_TRINKET_IDS } from "../../../../data/src/core/heroes/hero-skill-trinkets";
 import { DARKEST_MONSTER_IDENTITIES } from "../../../../data/src/core/monsters/darkest-monster-pool";
-import { TIME_HEALS_ALL } from "../../../../data/src/core/bosses/ancestor";
+import { TIME_HEALS_ALL } from "../../../../data/src/core/bosses/ancestor/ancestor";
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";
 import { naturalParty, naturalQuest } from "../../helpers/natural-quest";
 
@@ -20,6 +21,185 @@ const initial = () =>
   createCoreDungeonQuest(start.seed, start.questId, start.mode, start.party, coreQuestSources);
 const roundTrip = (save: unknown) =>
   loadQuestSave(JSON.parse(JSON.stringify(save)), coreQuestSources);
+
+it("离开地牢旧待选严格回放，提案选项保持回放值", () => {
+  const commands: Command[] = [{ type: "rollDungeonProvisions" }];
+  let game = applyCommand(initial(), commands[0]!).state;
+  for (let guard = 0; guard < 20 && game.dungeon?.pending; guard++) {
+    const pending = game.dungeon.pending;
+    const choice = {
+      type: "resolveChoice" as const,
+      choiceId: pending.id,
+      optionId: pending.options[0]!.id,
+    };
+    commands.push(choice);
+    game = applyCommand(game, choice).state;
+  }
+  const leave = { type: "leaveDungeon" } as const;
+  const offered = applyCommand(game, leave);
+  expect(offered.pendingChoice?.id).toMatch(/^dungeon-exit:/);
+  const save = createQuestSave(start, [...commands, leave], offered.state, coreQuestSources);
+  const old = JSON.parse(JSON.stringify(save));
+  old.snapshot.dungeon.pending.prompt =
+    "离开地牢需要全员同意；按已完成目标结算，任务 XP 与回村接口尚未接线（R14）";
+  expect(roundTrip(old).game).toEqual(offered.state);
+  old.snapshot.dungeon.pending.options[0].id = "changed";
+  expect(() => roundTrip(old)).toThrow(/快照与回放不一致/);
+});
+
+it("村庄待选、部署停点和中断战斗事件各自校验完整历史记录", () => {
+  const current = {
+    dungeon: {
+      pending: {
+        id: "hamlet-guild:7",
+        prompt: "公会：还可升级2项（英雄4 XP+2金 / 技能2 XP+1金，含未装备拥有技能）",
+        options: [{ id: "skip", label: "结束" }],
+      },
+      roomCards: {
+        active: {
+          roomId: "A",
+          cardId: "room:weald:06",
+          blockedReason: "任务指定真实组件已部署；按本任务池补满／三只独立遭遇，战后复用",
+        },
+      },
+    },
+    battle: {
+      pending: {
+        type: "conditionReplace",
+        events: [
+          {
+            type: "diseaseAcquired",
+            entityId: "hero-1",
+            message: "疾病已抽取；重复感染替换旧病并获得负面怪癖",
+          },
+        ],
+      },
+    },
+  };
+  const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  const old = structuredClone(current);
+  old.dungeon.pending.prompt = old.dungeon.pending.prompt.replace("技能）", "技能；R34）");
+  old.dungeon.roomCards.active.blockedReason += "（R-265）";
+  old.battle.pending.events[0]!.message += "（R26–27）";
+  expect(upgradeLegacyCatalogRules(old, current, equal, false)).toEqual(current);
+
+  old.dungeon.pending.options[0]!.id = "changed";
+  old.dungeon.roomCards.active.roomId = "B";
+  old.battle.pending.events[0]!.entityId = "hero-2";
+  expect(upgradeLegacyCatalogRules(old, current, equal, false)).toEqual(old);
+});
+
+it("共享战斗旧待选与缓冲事件只按完整历史记录升级", () => {
+  const current = {
+    battle: {
+      pending: {
+        type: "smallDisplace",
+        actorId: "hero-1",
+        choice: {
+          id: "small-displace:7",
+          actorId: "hero-1",
+          prompt: "结束回合：选择一只 Small 移到有空间的相邻区域",
+          options: [{ id: "small-1:area-b", label: "移动到 B" }],
+        },
+        events: [
+          {
+            type: "dungeonUpdated",
+            message: "Healing Waters：英雄在本面获批泉水区结束回合治疗2",
+          },
+        ],
+      },
+    },
+  };
+  const old = structuredClone(current);
+  old.battle.pending.choice.prompt += "（R24）";
+  old.battle.pending.events[0]!.message += "（R-065）";
+  const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  expect(upgradeLegacyCatalogRules(old, current, equal, false)).toEqual(current);
+  old.battle.pending.choice.options[0]!.label = "另一个落点";
+  old.battle.pending.events[0]!.message += "。";
+  expect(upgradeLegacyCatalogRules(old, current, equal, false)).toEqual(old);
+});
+
+it("Book of Constitution 旧待选要求提示和饰品选项同时匹配", () => {
+  const current = {
+    trinketChoice: {
+      choice: {
+        id: "trinket|command:0:hero-1:disease",
+        actorId: "hero-1",
+        prompt: "已获得疾病 disease:p001：Book of Constitution 可立即弃掉新疾病",
+        options: [
+          { id: "continue", label: "不使用饰品，继续" },
+          { id: "trinket:p016", label: "弃掉新疾病并翻面；保留此前替换与获得的负面怪癖" },
+        ],
+      },
+    },
+  };
+  const old = structuredClone(current);
+  old.trinketChoice.choice.prompt += "（R-130）";
+  old.trinketChoice.choice.options[1]!.label = "弃掉新疾病并翻面；不撤销R27的替换和负面怪癖";
+  const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  expect(upgradeLegacyCatalogRules(old, current, equal, false)).toEqual(current);
+  old.trinketChoice.choice.options[1]!.id = "trinket:p017";
+  expect(upgradeLegacyCatalogRules(old, current, equal, false)).toEqual(old);
+});
+
+it("专属房间遗留待选、死者饰品与中断事件按完整记录转换", () => {
+  const current = {
+    dungeon: {
+      pending: {
+        id: "pool-rebirth:3",
+        prompt:
+          "重生池：本次清场仅一次机会，可全队各承受压力+4复活一名英雄进入驿站；放弃也结束机会",
+        options: [{ id: "decline", label: "放弃" }],
+      },
+      deathTrinketChoice: {
+        id: "death-trinket:2:trinket:p001",
+        actorId: "hero-1",
+        prompt: "英雄死亡：由存活队友接收饰品或弃置",
+        options: [{ id: "discard", label: "弃置" }],
+      },
+    },
+    battle: {
+      pending: {
+        type: "evilEyeQuirk",
+        events: [
+          {
+            type: "areaStressResolved",
+            actorId: "hero-1",
+            message: "Staring Eyes：英雄结束回合压力 +3",
+          },
+          {
+            type: "areaStressResolved",
+            actorId: "hero-1",
+            message: "Stygian Pool of Rebirth：负面怪癖1个，单次压力 +2",
+          },
+        ],
+      },
+    },
+  };
+  const old = structuredClone(current);
+  old.dungeon.pending.prompt += "（R-150/R-151）";
+  old.dungeon.deathTrinketChoice.prompt += "（R31）";
+  const [, pool] = old.battle.pending.events;
+  old.battle.pending.events[0]!.message += "（R-229）";
+  pool!.message = "Pool of Rebirth：负面怪癖1个，单次压力 +2（R-227）";
+  const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  expect(upgradeLegacyCatalogRules(old, current, equal, false)).toEqual(current);
+
+  old.battle.pending.events[0]!.message = "Staring Eyes：英雄结束回合压力 +3（R-160）";
+  old.dungeon.deathTrinketChoice.options[0]!.id = "changed";
+  const loaded = upgradeLegacyCatalogRules(old, current, equal, false);
+  expect(loaded).toEqual({
+    ...current,
+    dungeon: { ...current.dungeon, deathTrinketChoice: old.dungeon.deathTrinketChoice },
+    battle: {
+      pending: {
+        ...current.battle.pending,
+        events: [old.battle.pending.events[0], current.battle.pending.events[1]],
+      },
+    },
+  });
+});
 
 it("旧房间族与英雄卡 ID 在严格回放前升级，重存只写 canonical ID", () => {
   const command = { type: "rollDungeonProvisions" } as const;
@@ -426,9 +606,22 @@ it("Face the Threat 旧快照可缺布局说明，已有说明和其他布局字
   expect(after.dungeon!.faceTheThreatEmbarkPlan?.layoutWiringHold).toBeTruthy();
   const save = createQuestSave(bossStart, [command], after, coreQuestSources);
   const snapshot = save.snapshot as {
-    dungeon: { faceTheThreatEmbarkPlan: { layoutWiringHold?: string; resolvedScriptId: string } };
+    dungeon: {
+      faceTheThreatEmbarkPlan: {
+        layoutWiringHold?: string;
+        resolvedScriptId: string;
+        rulesRef?: string[];
+      };
+    };
   };
   const plan = snapshot.dungeon.faceTheThreatEmbarkPlan;
+  plan.rulesRef = ["spec:§14.1", "R30", "R35", "R11", "quest:p019", plan.resolvedScriptId];
+  plan.layoutWiringHold =
+    "边缘房选图 / R-121 三格洗牌与 room token 写入 dungeon 未接（R-121 §6、R-046；最暗 p016–p018 Boss 击败判定仍 hold）";
+  expect(roundTrip(save).game).toEqual(after);
+  plan.rulesRef.push("额外出处");
+  expect(() => roundTrip(save)).toThrow(/不一致/);
+  plan.rulesRef.pop();
   delete plan.layoutWiringHold;
   expect(roundTrip(save).game).toEqual(after);
   plan.layoutWiringHold = "篡改的说明";

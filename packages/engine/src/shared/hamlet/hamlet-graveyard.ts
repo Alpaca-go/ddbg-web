@@ -13,7 +13,7 @@ function returnResolveToRoleDeck(
   | { readonly status: "refused"; readonly reason: string } {
   const card = d.resolveCards.find((c) => c.id === cardId);
   if (!card || (card.role !== "virtue" && card.role !== "affliction"))
-    return { status: "refused", reason: "墓地归还意志卡不在完整获批牌池（R-048）" };
+    return { status: "refused", reason: "墓地归还意志卡不在完整获批牌池" };
   const held = resolveHolders(d, d.heroes).flatMap((h) =>
     h.id !== heroId && h.resolveCardId ? [h.resolveCardId] : [],
   );
@@ -30,9 +30,9 @@ function returnResolveToRoleDeck(
       new Set(existing).size !== existing.length ||
       existing.some((id) => !available.includes(id)))
   )
-    return { status: "refused", reason: "墓地归还前意志牌堆不守恒，未换卡（R-099）" };
+    return { status: "refused", reason: "墓地归还前意志牌堆不守恒，未换卡" };
   if (!Number.isSafeInteger(d.cursor) || d.cursor < 0 || !Number.isSafeInteger(d.cursor + 8))
-    return { status: "refused", reason: "墓地归还缺有效RNG游标（R-048）" };
+    return { status: "refused", reason: "墓地归还缺有效RNG游标" };
   const deck = [...(existing ?? available), cardId];
   const rng = createRng(seed);
   let cursor = d.cursor;
@@ -92,7 +92,7 @@ export function grantGraveyardVirtue(
     working.cursor < 0 ||
     !Number.isSafeInteger(working.cursor + 4)
   )
-    return { status: "refused", reason: "墓地缺完整获批五美德/五苦难牌池或有效RNG游标（R-048）" };
+    return { status: "refused", reason: "墓地缺完整获批五美德/五苦难牌池或有效RNG游标" };
   const held = resolveHolders(working, working.heroes).flatMap((h) =>
     h.resolveCardId ? [h.resolveCardId] : [],
   );

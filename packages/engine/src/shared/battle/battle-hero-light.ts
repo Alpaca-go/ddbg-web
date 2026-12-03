@@ -78,7 +78,7 @@ export function finishHeroSkillStatuses(
       {
         type: "heroCritAreaResolved",
         actorId,
-        message: "光照被动结清后，同区存活英雄结算暴击减压（R20、R-031）",
+        message: "光照被动结清后，同区存活英雄结算暴击减压",
       },
     ],
   };

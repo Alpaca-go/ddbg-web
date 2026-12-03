@@ -664,7 +664,6 @@
    },
    "rules": {
     "wealdProfile": {
-     "ruling": "R-232",
      "cardId": "monster_medium:weald:p001",
      "name": "Ectoplasm",
      "life": 6,
@@ -898,7 +897,6 @@
      ],
      "rules": {
       "wealdAttack": {
-       "ruling": "R-230",
        "cardId": "monster_medium:weald:p001",
        "slot": 1,
        "name": "Slime",
@@ -1142,7 +1140,6 @@
      ],
      "rules": {
       "wealdAttack": {
-       "ruling": "R-230",
        "cardId": "monster_medium:weald:p001",
        "slot": 2,
        "name": "Cytokinesis",
@@ -1482,7 +1479,6 @@
      ],
      "rules": {
       "wealdAttack": {
-       "ruling": "R-230",
        "cardId": "monster_medium:weald:p001",
        "slot": 3,
        "name": "Ectoplasmic Profusion",
@@ -5052,7 +5048,6 @@
    },
    "rules": {
     "wealdProfile": {
-     "ruling": "R-232",
      "cardId": "monster_medium:weald:p006",
      "name": "Rabid Gnasher",
      "life": 7,
@@ -5447,7 +5442,6 @@
      ],
      "rules": {
       "wealdAttack": {
-       "ruling": "R-230",
        "cardId": "monster_medium:weald:p006",
        "slot": 1,
        "name": "Rabid Rush",
@@ -6221,7 +6215,6 @@
    },
    "rules": {
     "wealdProfile": {
-     "ruling": "R-232",
      "cardId": "monster_medium:weald:p009",
      "name": "Fungal Scratcher",
      "life": 14,
@@ -6455,7 +6448,6 @@
      ],
      "rules": {
       "wealdAttack": {
-       "ruling": "R-230",
        "cardId": "monster_medium:weald:p009",
        "slot": 1,
        "name": "Groping Swipe",
@@ -6727,7 +6719,6 @@
      ],
      "rules": {
       "wealdAttack": {
-       "ruling": "R-230",
        "cardId": "monster_medium:weald:p009",
        "slot": 2,
        "name": "Rend the Marked",
@@ -6980,7 +6971,6 @@
      ],
      "rules": {
       "wealdAttack": {
-       "ruling": "R-230",
        "cardId": "monster_medium:weald:p009",
        "slot": 3,
        "name": "Harmless Swipe",
@@ -7918,7 +7908,6 @@
    },
    "rules": {
     "wealdProfile": {
-     "ruling": "R-232",
      "cardId": "monster_medium:weald:p012",
      "name": "Fungal Artillery",
      "life": 9,
@@ -8265,7 +8254,6 @@
      ],
      "rules": {
       "wealdAttack": {
-       "ruling": "R-230",
        "cardId": "monster_medium:weald:p012",
        "slot": 1,
        "name": "Mark Prey",
@@ -8571,7 +8559,6 @@
      ],
      "rules": {
       "wealdAttack": {
-       "ruling": "R-230",
        "cardId": "monster_medium:weald:p012",
        "slot": 2,
        "name": "Rain of Blight",
@@ -8902,7 +8889,6 @@
      ],
      "rules": {
       "wealdAttack": {
-       "ruling": "R-230",
        "cardId": "monster_medium:weald:p012",
        "slot": 3,
        "name": "Escape Cloud",

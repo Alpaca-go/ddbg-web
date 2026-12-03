@@ -25,7 +25,7 @@ function problem(state: GameState) {
     d.decision < 0 ||
     !Number.isSafeInteger(d.decision + 4)
   )
-    return "The Feast须在完整回村、四名存活英雄与完整事件牌池下结算（R32）";
+    return "The Feast须在完整回村、四名存活英雄与完整事件牌池下结算";
   for (const hero of d.heroes) {
     const stat = d.battleCatalog.heroStats.find((s) => s.id === hero.heroStatId);
     if (
@@ -45,7 +45,7 @@ function problem(state: GameState) {
         { type: "heal", amount: 0 },
       ).status !== "resolved"
     )
-      return "The Feast缺已核实等级/Life，或英雄生命/压力状态无效（R-048）";
+      return "The Feast缺已核实等级/Life，或英雄生命/压力状态无效";
   }
   return conditionPoolProblem(d.conditions, d.heroes) ?? hamletEventCompletionProblem(d);
 }
@@ -57,7 +57,7 @@ function continueFeast(state: GameState): ApplyResult {
   const pending = {
     id: `hamlet-feast:${d.decision}`,
     actorId,
-    prompt: `The Feast：${actorId}可完全恢复压力或移除全部伤口，或放弃（卡面p10、R-086）`,
+    prompt: `The Feast：${actorId}可完全恢复压力或移除全部伤口，或放弃`,
     options: [
       { id: "stress", label: "完全恢复压力（归零）" },
       { id: "wounds", label: "移除全部伤口（不套治疗数值修正）" },
@@ -128,7 +128,7 @@ export function chooseFeast(state: GameState, choiceId: string, optionId: string
     events: [
       {
         type: "dungeonUpdated",
-        message: `The Feast：${p.actorId}${optionId === "skip" ? "放弃恢复" : optionId === "stress" ? "压力归零" : "全部伤口归零，不应用Infirm/Fast Healer修正"}（卡面p10、R-086）`,
+        message: `The Feast：${p.actorId}${optionId === "skip" ? "放弃恢复" : optionId === "stress" ? "压力归零" : "全部伤口归零，不应用Infirm/Fast Healer修正"}`,
       },
       ...next.events,
     ],

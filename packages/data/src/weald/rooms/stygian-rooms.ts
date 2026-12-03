@@ -117,7 +117,6 @@ const wealdStygianRoomCardSchema = z
     replacesCardId: z.string().regex(/^room:weald:\d{2}$/),
     printedLines: z.array(z.string()).min(1),
     reviewedEffect: wealdStygianReviewedEffectSchema.nullable(),
-    pendingReview: z.array(z.string()),
     source: z.strictObject({
       front: z.literal(WEALD_STYGIAN_ROOM_FRONT),
       back: z.literal(WEALD_STYGIAN_ROOM_BACK),

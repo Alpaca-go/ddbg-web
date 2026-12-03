@@ -68,7 +68,7 @@ export function settleInventoryOverflow(
     location === "battle" ? state.battle?.provisions : state.dungeon?.explorationSetup?.provisions;
   if (!pool || pool.length <= 16) return result;
   if (new Set(pool.map((p) => p.id)).size !== pool.length)
-    return rejectBattleCommand(state, "超额补给实例重复，不能丢弃（R-048）");
+    return rejectBattleCommand(state, "超额补给实例重复，不能丢弃");
   const decision = state.inventoryOverflowDecision ?? 0;
   const choice: PendingChoice = {
     id: `inventory-overflow:${decision}`,
@@ -80,7 +80,7 @@ export function settleInventoryOverflow(
         label: `丢弃${PROVISION_LABELS[p.face]}（${i + 1}）`,
       })),
   };
-  if (!choice.options.length) return rejectBattleCommand(state, "没有可丢弃的普通补给（R-205）");
+  if (!choice.options.length) return rejectBattleCommand(state, "没有可丢弃的普通补给");
   return {
     state: {
       ...state,
@@ -108,7 +108,7 @@ export function chooseInventoryOverflow(state: GameState, command: Command): App
     command.choiceId !== hold.choice.id ||
     !hold.choice.options.some((o) => o.id === command.optionId)
   )
-    return rejectBattleCommand(state, "请先选择丢弃超出容量的补给（R-266）");
+    return rejectBattleCommand(state, "请先选择丢弃超出容量的补给");
   const pool =
     hold.location === "battle"
       ? state.battle?.provisions
@@ -134,7 +134,7 @@ export function chooseInventoryOverflow(state: GameState, command: Command): App
     events: [
       {
         type: "dungeonUpdated",
-        message: `补给超额：丢弃 ${PROVISION_LABELS[pool.find((p) => p.id === command.optionId)!.face]}（R-266）`,
+        message: `补给超额：丢弃 ${PROVISION_LABELS[pool.find((p) => p.id === command.optionId)!.face]}`,
       },
     ],
     ...(hold.pendingChoice ? { pendingChoice: hold.pendingChoice } : {}),

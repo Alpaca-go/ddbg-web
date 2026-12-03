@@ -20,7 +20,7 @@ export function useDungeonProvision(state: GameState, command: UseProvisionComma
   const target = d?.heroes.find((h) => h.id === command.targetId);
   const provision = setup?.provisions.find((p) => p.id === command.provisionId);
   if (provision && isQuestProvisionId(provision.id))
-    return rejectBattleCommand(state, "任务药水只用于净化喷泉，不能作普通药水使用（R-197）");
+    return rejectBattleCommand(state, "任务药水只用于净化喷泉，不能作普通药水使用");
   if (
     !d ||
     state.battle ||
@@ -52,10 +52,7 @@ export function useDungeonProvision(state: GameState, command: UseProvisionComma
     d.pendingCurioDraw ||
     (d.roomResolution && !d.roomResolution.completed)
   )
-    return rejectBattleCommand(
-      state,
-      "地牢补给须在导航就绪、完整效果之间使用；补给或目标无效（R12）",
-    );
+    return rejectBattleCommand(state, "地牢补给须在导航就绪、完整效果之间使用；补给或目标无效");
   let updated = target;
   if (command.effect === "heal") {
     if (
@@ -63,7 +60,7 @@ export function useDungeonProvision(state: GameState, command: UseProvisionComma
       target.life === undefined ||
       target.wounds === undefined
     )
-      return rejectBattleCommand(state, "补给治疗缺已核实Life / 伤口（R-048）");
+      return rejectBattleCommand(state, "补给治疗缺已核实Life / 伤口");
     const health = resolveHeroHealth(
       { life: target.life, wounds: target.wounds, dead: false },
       {
@@ -75,7 +72,7 @@ export function useDungeonProvision(state: GameState, command: UseProvisionComma
     updated = { ...target, wounds: health.state.wounds };
   } else if (command.effect === "reduceStress") {
     if (!Number.isSafeInteger(target.stress) || target.stress < 0 || target.stress > 9)
-      return rejectBattleCommand(state, "补给减压缺有效压力（R-048）");
+      return rejectBattleCommand(state, "补给减压缺有效压力");
     updated = {
       ...target,
       stress: Math.max(0, target.stress + passiveStress(target, -1, setup.light).amount),
@@ -83,7 +80,7 @@ export function useDungeonProvision(state: GameState, command: UseProvisionComma
   } else {
     const stacks = target.statusStacks ?? target.combat?.statusStacks;
     if (!stacks || statusStackProblem(stacks))
-      return rejectBattleCommand(state, "移除状态需要完整已知状态堆叠（R-048）");
+      return rejectBattleCommand(state, "移除状态需要完整已知状态堆叠");
     const kind = command.effect === "clearBleed" ? "bleed" : "blight";
     const remaining = stacks.filter((s) => s.kind !== kind);
     updated = {
@@ -112,7 +109,7 @@ export function useDungeonProvision(state: GameState, command: UseProvisionComma
         provisionId: provision.id,
         face: provision.face,
         effect: command.effect,
-        message: "探索间使用补给，效果已结算，移除一颗骰子（R12）",
+        message: "探索间使用补给，效果已结算，移除一颗骰子",
       },
     ],
   };

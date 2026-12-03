@@ -9,7 +9,7 @@ import {
   assertWealdBossPrintText,
   requireWealdBossFace,
   verifyWealdBossAttack,
-} from "../../boss-print.build";
+} from "../boss-print.build";
 
 type Higher = z.infer<typeof wealdShriekerHigherContentSchema>;
 
@@ -48,7 +48,6 @@ export function verifyWealdShriekerPrint(
           front,
           matches[0]!,
           {
-            ruling: "R-261",
             cardId: face.rawId,
             slot: skill.slot,
             name: skill.name,

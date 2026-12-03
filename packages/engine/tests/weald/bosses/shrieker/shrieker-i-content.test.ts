@@ -49,7 +49,6 @@ it("数据不会把 Boss 加进普通房间或移出原描述概率池", () => {
   expect(wealdThreatPool({ contentPacks: ["core", "weald"] }, 1)).toContain(
     content.abilities.descriptionCardId,
   );
-  expect(content.pendingRuleDetails).toHaveLength(0);
 });
 it.each([
   "identity",

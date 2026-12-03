@@ -99,7 +99,7 @@ function continueReinforcements(
     )
       return rejectBattleCommand(
         original,
-        "Q-189：单次挤占后仍无空间的后续规则未定义；技术停点，不判定召唤失败",
+        "单次挤占后仍无空间的后续规则未定义；技术停点，不判定召唤失败",
       );
     const placement = resolveWealdSummonAreaPlacement(
       next,
@@ -112,7 +112,7 @@ function continueReinforcements(
       if (placement.status === "refused") return rejectBattleCommand(original, placement.message);
       const choice = {
         id: `pounder-reinforcements:${battle.choiceCursor}`,
-        prompt: "增援区域已满：选择角色与最近可用区域（R-034）",
+        prompt: "增援区域已满：选择角色与最近可用区域",
         options: placement.options,
       };
       return {
@@ -143,7 +143,7 @@ function continueReinforcements(
     )
       return rejectBattleCommand(
         original,
-        "Q-189：单次挤占后仍无空间的后续规则未定义；技术停点，不判定召唤失败",
+        "单次挤占后仍无空间的后续规则未定义；技术停点，不判定召唤失败",
       );
     const entity = summonEntity(
       next,
@@ -171,7 +171,7 @@ function continueReinforcements(
   return finishTurn({ ...next, battle: { ...next.battle!, pending: null } }, actorId, [
     {
       type: "dungeonUpdated",
-      message: "Pounder I 增援完成；成功召唤逐只洗入先攻（R-258、R31、R-034）",
+      message: "Pounder I 增援完成；成功召唤逐只洗入先攻",
     },
   ]);
 }
@@ -192,7 +192,7 @@ export function applyPounderIReinforcements(state: GameState, actorId: string): 
     return rejectBattleCommand(state, "Pounder I 增援需要显式新版本、I级 Boss 战及当前本体回合");
   const plan = planPounderIReinforcements(b.entities, context);
   if (plan.kind !== "reinforcements" || plan.sourceId !== actorId)
-    return rejectBattleCommand(state, "R-258：只有活体 Pounder 且 Matchman 缺席时才能增援");
+    return rejectBattleCommand(state, "只有活体 Pounder 且 Matchman 缺席时才能增援");
   return continueReinforcements(
     state,
     actorId,

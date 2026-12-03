@@ -41,7 +41,7 @@ export function applyUnprepared(state: GameState): ApplyResult {
         type: "passiveTriggered",
         entityId: "room:weald:02",
         trigger: "unprepared",
-        message: `Unprepared!：战斗开始时所有英雄减益 ${duration}t（R-234）`,
+        message: `Unprepared!：战斗开始时所有英雄减益 ${duration}t`,
       },
     ],
   };

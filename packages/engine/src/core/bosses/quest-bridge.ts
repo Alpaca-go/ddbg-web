@@ -6,7 +6,7 @@ import {
   basicQuests,
   type BasicQuestId,
   type CampaignLevel,
-} from "../../../../data/src/core/quests/basic-quests";
+} from "../../../../data/src/shared/quests/basic-quests";
 import { readCampaignLevel } from "../../shared/hamlet/hamlet-campaign";
 import { ensureCoreBossScriptsRegistered } from "./ensure-core-boss-scripts";
 import {

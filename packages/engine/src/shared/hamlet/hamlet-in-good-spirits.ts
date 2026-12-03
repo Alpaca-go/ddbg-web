@@ -33,10 +33,7 @@ export function applyInGoodSpirits(state: GameState): ApplyResult {
     !Number.isSafeInteger(d.cursor + 40) ||
     hamletEventCompletionProblem(d)
   )
-    return rejectBattleCommand(
-      state,
-      "In Good Spirits须在完整回村且美德牌池齐全下结算（R28/R32、R-099）",
-    );
+    return rejectBattleCommand(state, "In Good Spirits须在完整回村且美德牌池齐全下结算");
 
   const order = [...d.heroes].sort(
     (a, b) =>
@@ -68,7 +65,7 @@ export function applyInGoodSpirits(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: `In Good Spirits：d10 ${rollSummary}，最高${highest}获美德并翻红（${gained.join("；")}）（卡面p14、R28、R-099）`,
+        message: `In Good Spirits：d10 ${rollSummary}，最高${highest}获美德并翻红（${gained.join("；")}）`,
       },
       ...completed.events,
     ],

@@ -21,7 +21,7 @@ import {
 import { diseaseFileSchema } from "../../../data/src/core/hamlet/disease";
 import { roomFileSchema } from "../../../data/src/core/rooms/room";
 import { monsterPoolFileSchema } from "../../../data/src/core/monsters/monster-pool";
-import { curioFileSchema } from "../../../data/src/core/curios/curio";
+import { curioFileSchema } from "../../../data/src/shared/curios/curio";
 import { createConditionPool } from "../../src/shared/core/conditions";
 import { createTrinketPool } from "../../src/shared/trinkets/trinket-acquisition";
 import type { CoreQuestSources, QuestParty } from "../../src/shared/dungeon/dungeon-quest-entry";

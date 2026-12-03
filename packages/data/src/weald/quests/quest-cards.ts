@@ -11,7 +11,7 @@ export const WEALD_QUEST_FRONT =
 export const WEALD_QUEST_BACK =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf";
 
-/** R-240、R-249：Weald 任务底栏分布图标 → 房间代币 kind；重叠检出 hash 映射到已裁定 kind。 */
+/** Weald 任务底栏图标及重叠图样对应的房间代币。 */
 export const WEALD_QUEST_TOKEN_HASH: Readonly<Record<string, RoomTokenKind>> = {
   [printSourceIcon("extension/weald/raw/quest.json:quest:weald:p001:front:5")]: "objective",
   [printIcon("decor", 167)]: "empty",
@@ -38,8 +38,7 @@ export const wealdQuestCardSchema = z
       back: z.literal(WEALD_QUEST_BACK),
       page: z.int().min(1).max(5),
     }),
-    /** 数据层裁定摘要；不含未确认运行时状态机（R-246 等）。 */
-    verifiedRules: z.array(z.string()).min(1),
+    rulesVerified: z.literal(true),
   })
   .superRefine((card, ctx) => {
     const expectedId = `quest:weald:p${String(card.source.page).padStart(3, "0")}`;

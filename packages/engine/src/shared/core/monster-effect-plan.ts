@@ -1,6 +1,9 @@
-import { TEMPLARS, TEMPLAR_MIDDLE_ATTACK_SLOT } from "../../../../data/src/core/bosses/templars";
-import { monsterEffectPlanSchema } from "../../../../data/src/core/monsters/monster-effects";
-import type { MonsterEffectPlan } from "../../../../data/src/core/monsters/monster-effects";
+import {
+  TEMPLARS,
+  TEMPLAR_MIDDLE_ATTACK_SLOT,
+} from "../../../../data/src/core/bosses/templars/templars";
+import { monsterEffectPlanSchema } from "../../../../data/src/shared/monsters/monster-effects";
+import type { MonsterEffectPlan } from "../../../../data/src/shared/monsters/monster-effects";
 import type { HeroSkillCardView, SkillSegment } from "../../core/heroes/hero-skill";
 
 /** R21、Q-163：cleanse 的 Remove 行按卡面顺序归一为 bleed、blight 两枚图标。 */
@@ -48,7 +51,7 @@ export function compileMonsterEffectPlan(
   | { status: "ready"; view: HeroSkillCardView; selfLight: number; targetLight: number } {
   const refuse = (reason: string) => ({ status: "refused" as const, reason });
   const parsed = monsterEffectPlanSchema.safeParse(input);
-  if (!parsed.success) return refuse("怪物效果计划缺值或不合法（R-048）");
+  if (!parsed.success) return refuse("怪物效果计划缺值或不合法");
   const plan = parsed.data;
   const signatures = view.effect_lines.map((line) =>
     line
@@ -57,7 +60,7 @@ export function compileMonsterEffectPlan(
       .replace(/\s+/g, ""),
   );
   if (JSON.stringify(signatures) !== JSON.stringify(plan.signatures))
-    return refuse("怪物效果计划与卡面整行不符（R-048）");
+    return refuse("怪物效果计划与卡面整行不符");
   // 旧目录的 Fate’s Pull 只接受已核实的抗性图样变体。
   const witchPull =
     view.id === "monster_medium:p066:skill3" &&
@@ -119,12 +122,12 @@ export function compileMonsterEffectPlan(
         .replace(/\{heal\}(?:\{heal\})?(\d+)(?:\{heal\})?/g, "{heal}$1"),
     ) !== canonicalRemoveSignature(plannedSignature)
   )
-    return refuse("怪物原语内容或作用范围与整行卡面不符（R-048）");
+    return refuse("怪物原语内容或作用范围与整行卡面不符");
   const icons = new Map<string, Extract<SkillSegment, { type: "icon" }>>();
   for (const segment of view.effect_lines.flat()) {
     if (segment.type !== "icon") continue;
     if (!segment.icon.key || !["confirmed", "confirmed_rulebook"].includes(segment.icon.naming))
-      return refuse("怪物效果包含未确认图标（R-048）");
+      return refuse("怪物效果包含未确认图标");
     icons.set(segment.icon.key, segment);
   }
   if (witchPull) {
@@ -222,9 +225,9 @@ function compileMonsterEffects(
             lastSelfStatusLine === null ||
             effect.kinds.length !== CLEANSE_ORDER.length
           )
-            return refuse("cleanse 需要与自身状态同一行且同时移除 Bleed / Blight（R-048）");
+            return refuse("cleanse 需要与自身状态同一行且同时移除 Bleed / Blight");
           const target = lines[lastSelfStatusLine];
-          if (!target) return refuse("cleanse 找不到自身状态行（R-048）");
+          if (!target) return refuse("cleanse 找不到自身状态行");
           target.push(text("Remove"));
           for (const kind of CLEANSE_ORDER) {
             const printed = getIcon(kind);

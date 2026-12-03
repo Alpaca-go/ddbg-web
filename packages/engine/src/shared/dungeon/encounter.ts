@@ -1,9 +1,12 @@
-import { WHITE_CELL_STALK } from "../../../../data/src/core/bosses/mammoth-cyst";
+import { WHITE_CELL_STALK } from "../../../../data/src/core/bosses/mammoth-cyst/mammoth-cyst";
 import {
   clearShufflingHorrorCompanions,
   continueShufflingHorrorSkill,
 } from "../../core/bosses/shuffling-horror/darkest-shuffling-horror-combat-runtime";
-import { endRoundWealdOak, waitingForWealdOak } from "../../weald/quests/burning-oak";
+import {
+  endRoundWealdOak,
+  waitingForWealdOak,
+} from "../../weald/quests/p011-no-other-way-burning-oak";
 import {
   expandShriekerIInitiative,
   shriekerINestHasNoInitiative,
@@ -123,7 +126,7 @@ import {
   applyPatrolTheWoodsRoundOneInitiative,
   patrolTheWoodsInitiativeTriggered,
   rollPatrolTheWoodsBattleStartD10,
-} from "../../weald/quests/patrol-the-woods-initiative";
+} from "../../weald/quests/p005-patrol-the-woods-initiative";
 import {
   bumpFanaticIActionRoundCount,
   clearFanaticIPyre,
@@ -355,7 +358,7 @@ export function finishTurn(
   if (!actor.dead && actor.side === "hero" && area?.endTurnHeal === 3) {
     const perLevel = area.endTurnHealPerHeroLevel;
     if (perLevel && ![1, 2, 3].includes(actor.heroLevel ?? 0))
-      return rejectBattleCommand(state, "Healing Waters 需要已核实的英雄等级（R-036）");
+      return rejectBattleCommand(state, "Healing Waters 需要已核实的英雄等级");
     const amount = perLevel ? perLevel * actor.heroLevel! : area.endTurnHeal;
     const effect = {
       type: "heal" as const,
@@ -386,14 +389,14 @@ export function finishTurn(
         entityId: actorId,
         effect,
         resolution: health,
-        message: `Healing Waters：英雄在本面获批泉水区结束回合治疗${amount}（R-065）`,
+        message: `Healing Waters：英雄在本面获批泉水区结束回合治疗${amount}`,
       },
     ];
   }
   if (!actor.dead && actor.side === "hero" && area?.endTurnStress !== undefined) {
     const name = area.endTurnStressName ?? "Cornered";
     if (!Number.isSafeInteger(actor.stress) || actor.stress! < 0 || actor.stress! > 10)
-      return rejectBattleCommand(state, `${name} 缺少已知压力（R-048）`);
+      return rejectBattleCommand(state, `${name} 缺少已知压力`);
     const passive = triggerBattlePassive(state.battle!, state.seed, [actorId], {
       type: "stress",
       amount: area.endTurnStress,
@@ -664,8 +667,8 @@ export function encounterSkillProblem(
   const turn = battle.encounter.turn;
   if (turn.type !== "hero" || turn.actorId !== actorId || turn.actions <= 0)
     return "当前不是这名英雄的行动回合";
-  if (turn.usedSkillIds.includes(skillId)) return "本回合已成功使用该技能（R-025）";
-  if (turn.mustMove) return "必须用下一行动离开无空间区域（R18）";
+  if (turn.usedSkillIds.includes(skillId)) return "本回合已成功使用该技能";
+  if (turn.mustMove) return "必须用下一行动离开无空间区域";
   return null;
 }
 
@@ -755,8 +758,8 @@ export function endAfterCasualties(result: ApplyResult): ApplyResult | null {
             battle,
             "battleHalted",
             monstersDefeated
-              ? "双方同次全灭：停止单场，无胜利或撤退奖励，不自动判战役失败（R-068）"
-              : "英雄全灭，停止单场战斗，等待战役层处理（R25、R-044）",
+              ? "双方同次全灭：停止单场，无胜利或撤退奖励，不自动判战役失败"
+              : "英雄全灭，停止单场战斗，等待战役层处理",
           ),
           monstersDefeated,
           haltReason: monstersDefeated ? "mutualWipeout" : "heroesDefeated",
@@ -946,16 +949,13 @@ export function recordMonsterSkill(
         if (hero.dead) continue;
       }
       if (!next.conditions || !readHeroPassiveDefence(next, hero))
-        return rejectBattleCommand(
-          result.state,
-          "疾病需要完整实体牌堆与已核实免疫栏（R27、R-048）",
-        );
+        return rejectBattleCommand(result.state, "疾病需要完整实体牌堆与已核实免疫栏");
       if (readHeroPassiveDefence(next, hero)?.diseaseImmune) {
         events.push({
           type: "passiveTriggered",
           entityId: hero.id,
           trigger: "diseaseImmunity",
-          message: "免疫本次疾病；保留已有疾病，不抽牌或推进RNG（R21、R-081）",
+          message: "免疫本次疾病；保留已有疾病，不抽牌或推进RNG",
         });
         continue;
       }
@@ -982,7 +982,7 @@ export function recordMonsterSkill(
         entityId: hero.id,
         diseaseId: acquired.diseaseId,
         ...(acquired.quirkId ? { quirkId: acquired.quirkId } : {}),
-        message: "疾病已抽取；重复感染替换旧病并获得负面怪癖（R26–27）",
+        message: "疾病已抽取；重复感染替换旧病并获得负面怪癖",
       });
       if (acquired.replaceOptions?.length) {
         const choice = {
@@ -1196,10 +1196,8 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
     const livingHeroes = living.filter((entity) => entity.side === "hero").length;
     // R-044：最终战各形态之间不补人，阵亡者不参与先攻；只要求至少一名英雄存活。
     if (state.dungeon?.finalFormSequence?.status === "fighting") {
-      if (livingHeroes === 0)
-        return rejectBattleCommand(state, "最终战全员阵亡，不能开始下一形态（R-044）");
-    } else if (livingHeroes !== 4)
-      return rejectBattleCommand(state, "普通遭遇战需要 4 名存活英雄（R16）");
+      if (livingHeroes === 0) return rejectBattleCommand(state, "最终战全员阵亡，不能开始下一形态");
+    } else if (livingHeroes !== 4) return rejectBattleCommand(state, "普通遭遇战需要 4 名存活英雄");
     for (const side of ["hero", "monster"] as const) {
       const occupied = new Set<number>();
       for (const entity of living.filter((entry) => entry.side === side)) {
@@ -1232,7 +1230,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
       );
     }
     if (living.some(unsupportedTurnStart))
-      return rejectBattleCommand(state, "回合开始状态 / 压力检定尚未接入（R-048）");
+      return rejectBattleCommand(state, "回合开始状态 / 压力检定尚未接入");
     const prophetBinding = readProphetIRoomD10Binding(state);
     if (prophetBinding.status === "refused")
       return rejectBattleCommand(state, prophetBinding.message);
@@ -1326,7 +1324,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
           ? [
               {
                 type: "dungeonUpdated" as const,
-                message: `Collector Room：指定区域布置 ${deployed.loot!.placed.length} 个宝箱（R39；有限堆按 R-047 抽空即止）`,
+                message: `Collector Room：指定区域布置 ${deployed.loot!.placed.length} 个宝箱（有限堆抽空即止）`,
               },
             ]
           : []),
@@ -1369,7 +1367,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
         continue;
       }
       if (unsupportedTurnStart(actor))
-        return rejectBattleCommand(state, "回合开始状态 / 压力检定尚未接入（R-048）");
+        return rejectBattleCommand(state, "回合开始状态 / 压力检定尚未接入");
       const turn: EncounterState["turn"] =
         side === "hero"
           ? { type: "hero", actorId: actor.id, actions: 2, usedSkillIds: [] }
@@ -1439,7 +1437,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
   }
   if (turn.type !== "hero" || turn.actorId !== command.actorId)
     return rejectBattleCommand(state, "当前不是这名英雄的行动回合");
-  if (turn.mustMove) return rejectBattleCommand(state, "必须用下一行动离开无空间区域（R18）");
+  if (turn.mustMove) return rejectBattleCommand(state, "必须用下一行动离开无空间区域");
   const actor = battle.entities.find((entity) => entity.id === command.actorId)!;
   const position = STANCES.indexOf(actor.stance!);
   const nextPosition = position + (command.direction === "forward" ? -1 : 1);
@@ -1447,7 +1445,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
   const other = battle.entities.find(
     (entity) => entity.side === "hero" && !entity.dead && entity.stance === stance,
   );
-  if (!stance || !other) return rejectBattleCommand(state, "换姿态必须和相邻英雄交换（R19）");
+  if (!stance || !other) return rejectBattleCommand(state, "换姿态必须和相邻英雄交换");
   const next: GameState = {
     ...state,
     battle: {

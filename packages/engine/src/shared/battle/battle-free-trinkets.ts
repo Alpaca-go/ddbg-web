@@ -65,25 +65,25 @@ export function freeTrinketUseProblem(
     b.shuffleContinuation ||
     (turn.type === "monster" && !b.monsterAction?.positioned)
   )
-    return "需要角色回合内完整效果间隙（R26）";
+    return "需要角色回合内完整效果间隙";
   const actor = b.entities.find((e) => e.id === actorId && e.side === "hero" && !e.dead);
   if (!actor || !Number.isSafeInteger(actor.stress) || actor.stress! < 0 || actor.stress! >= 10)
-    return "持有者或压力无效（R-048）";
+    return "持有者或压力无效";
   const pool = b.trinkets;
   if (!pool) return "缺少饰品牌池";
   const problem = trinketPoolProblem(pool, battleTrinketHolders(b));
   if (problem) return problem;
   const card = pool.cards.find((c) => c.id === id),
     held = pool.held.find((h) => h.cardId === id && h.heroId === actorId);
-  if (!hasReviewedCoreTrinketIdentity(card, id)) return "饰品卡面发生变化（R-048）";
-  if (!held || b.usedTrinketIds?.includes(id)) return "未持有或本角色回合已使用（R26、R-028）";
+  if (!hasReviewedCoreTrinketIdentity(card, id)) return "饰品卡面发生变化";
+  if (!held || b.usedTrinketIds?.includes(id)) return "未持有或本角色回合已使用";
   if (held.face === "inverted") {
     if (id === "trinket:p028" || id === "trinket:p035")
-      return "此反面须在意志骰结果确定前的饰品选择中使用，不接受免费翻面（R26）";
+      return "此反面须在意志骰结果确定前的饰品选择中使用，不接受免费翻面";
     if ((FREE_TRINKET_INVERTED_DEFENCE_REACTION as readonly string[]).includes(id))
-      return "此反面在受击防御窗选用，不可用独立命令（R26、R-048）";
+      return "此反面在受击防御窗选用，不可用独立命令";
     if (!(FREE_TRINKET_INVERTED_ACTIVE_USE as readonly string[]).includes(id))
-      return "此反面所需时点尚未接通（R-048）";
+      return "此反面所需时点尚未接通";
   }
   if (held.face === "upright") {
     if ((id === "trinket:p028" && b.light > 3) || (id === "trinket:p035" && b.light < 3))
@@ -164,7 +164,7 @@ export function useFreeTrinket(
         events.push({
           type: "healingPrevented",
           entityId: hero.id,
-          message: "当前区域禁止治疗（R-067）",
+          message: "当前区域禁止治疗",
         });
         continue;
       }
@@ -194,7 +194,7 @@ export function useFreeTrinket(
         entityId: hero.id,
         effect,
         resolution: health,
-        message: "饰品治疗（R26、R29）",
+        message: "饰品治疗",
       });
     }
     if (cardId === "trinket:p015") {
@@ -242,7 +242,7 @@ export function useFreeTrinket(
     actorId,
     cardId,
     face: held.face,
-    message: CORE_TRINKET_BINDINGS[cardId].name + "：结算并翻面（R26）",
+    message: CORE_TRINKET_BINDINGS[cardId].name + "：结算并翻面",
   });
   const result = resolveBattlePressure({ state: { ...state, battle: b }, events });
   if (result.events.some((e) => e.type === "commandRefused"))

@@ -63,12 +63,12 @@ function supportDeployedHoldSummary(supportMonsters: readonly SpawnPlacement[]):
 
 function darkestMidBossWiringHold(questId: StoredDarkestBossEncounterPlan["questId"]): string {
   if (questId === "quest:p016") {
-    return "Undulations + Echoing Disassembly 召唤（含先攻洗入，R-034）+ Lacerate Acc 已接；生产部署 deployShufflingHorrorI（R-163/R-182）；autoMonsterTurn 已接（Undulations 走专用运行时，召唤落真实 room tile 区域）；Echoing 仍走显式命令";
+    return "专属房部署使用 deployShufflingHorrorI；Undulations 在怪物回合按板块区域召唤并洗入先攻，Echoing Disassembly 召唤需显式命令，Lacerate 支持命中结算";
   }
   if (questId === "quest:p018") {
-    return "Summon White Cell Stalk + Bulging Gaze/Digestion Acc + Revivify Self 最小结算已接；White Cell Teleport 已接（R-195）；生产部署 deployMammothCystI（R-164/R-184）；autoMonsterTurn 已接；Summon White Cell 仍走显式能力命令";
+    return "专属房部署使用 deployMammothCystI；已支持怪物自动回合、Bulging Gaze 与 Digestion 命中、Revivify Self 和 White Cell Teleport；Summon White Cell Stalk 需显式能力命令";
   }
-  return "Templars Torment/Body Slam/Revelation/Stinger Shot Acc 最小结算已接；生产部署 deployTemplarsI（R-162/R-180）；Spikes / Pit Toss 已接（R-193）；autoMonsterTurn 已接（Pit Toss 仍由位移结算触发）";
+  return "专属房部署使用 deployTemplarsI；已支持怪物自动回合、Torment、Body Slam、Revelation 与 Stinger Shot 命中，以及 Spikes；Pit Toss 由位移结算触发";
 }
 
 const STANCE_ORDER: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
@@ -108,9 +108,9 @@ function buildDarkestMidBossSupportPlacements(
   const supportMonsters: SpawnPlacement[] = [];
   for (const [index, cardId] of supportCardIds.entries()) {
     const meta = readMonsterSpawnMeta(state, cardId);
-    if (!meta) return refuse(`${cardId} 缺少目录前后排/占格，不能伪造支持怪部署（R-048）`);
+    if (!meta) return refuse(`${cardId} 缺少目录前后排/占格，不能伪造支持怪部署`);
     const stance = pickOpenStance(occupied, meta.stanceSlots);
-    if (!stance) return refuse(`${cardId} 无可用姿态轨占位（Large Boss 占格后 R-048 拒绝重叠）`);
+    if (!stance) return refuse(`${cardId} 无可用姿态轨占位（大型 Boss 已占用其余候选位置）`);
     const start = STANCE_ORDER.indexOf(stance);
     for (let slot = start; slot < start + meta.stanceSlots; slot += 1) occupied.add(slot);
     supportMonsters.push({
@@ -126,7 +126,7 @@ function buildDarkestMidBossSupportPlacements(
   return supportMonsters;
 }
 
-/** R36 / R39–41：目标房绑定专属房间与 Boss 脚本；几何与战斗仍 hold。 */
+/** 目标房绑定专属房间与 Boss 脚本，等待部署。 */
 export function prepareDarkestObjectiveBossRoom(state: GameState): ApplyResult | undefined {
   const d = state.dungeon!;
   const room = d.rooms.find((entry) => entry.id === d.position);
@@ -142,18 +142,18 @@ export function prepareDarkestObjectiveBossRoom(state: GameState): ApplyResult |
     room.cleared ||
     d.mustLeaveRoomId === d.position
   )
-    return refuse("需要未清理的最暗目标房战斗入口（R36）");
+    return refuse("需要未清理的最暗目标房战斗入口");
   const catalog = d.roomCards;
   if (!catalog || !roomCatalogSchema.safeParse(catalog.cards).success)
-    return refuse("最暗 Boss 房间入口缺完整房间目录（R-048）");
-  if (catalog.active) return refuse("该房间牌已记录；不能重复绑定最暗 Boss 房间（R36）");
+    return refuse("最暗 Boss 房间入口缺完整房间目录");
+  if (catalog.active) return refuse("该房间牌已记录；不能重复绑定最暗 Boss 房间");
   const encounter = readDarkestBossEncounter(darkestQuestId);
-  if (!encounter) return refuse("最暗任务缺少 Boss 内容目录（R36）");
+  if (!encounter) return refuse("最暗任务缺少 Boss 内容目录");
   ensureDarkestMidBossScriptsRegistered();
   const scriptId = resolveBossScriptIdForQuest(darkestQuestId, d);
   const script = scriptId ? getBossScript(scriptId) : undefined;
   if (!scriptId || !script?.combatEntry)
-    return refuse("最暗 Boss 脚本未注册或未映射，不能绑定房间（A-4）");
+    return refuse("最暗 Boss 脚本未注册或未映射，不能绑定房间");
   const card = catalog.cards.find(
     (entry) =>
       entry.id === encounter.roomCardId &&
@@ -162,7 +162,7 @@ export function prepareDarkestObjectiveBossRoom(state: GameState): ApplyResult |
   );
   const expectedName = ROOM_NAMES[encounter.roomCardId];
   if (!card || card.name !== expectedName)
-    return refuse("最暗 Boss 专属房间身份不一致，未替换普通房间（R-048）");
+    return refuse("最暗 Boss 专属房间身份不一致，未替换普通房间");
   const wiringHold = darkestMidBossWiringHold(darkestQuestId);
   const plan: StoredDarkestBossEncounterPlan = {
     resolvedScriptId: scriptId,
@@ -177,13 +177,13 @@ export function prepareDarkestObjectiveBossRoom(state: GameState): ApplyResult |
     .join("、");
   const blockedReason = `${card.name} 已绑定 ${scriptId}：${actorLabel}${supportPlanHoldSummary(encounter.supportCardIds)}；${
     darkestQuestId === "quest:p016"
-      ? "下一步 deployShufflingHorrorI（R-182）"
+      ? "下一步 deployShufflingHorrorI"
       : darkestQuestId === "quest:p017"
-        ? "下一步 deployTemplarsI（R-180）"
+        ? "下一步 deployTemplarsI"
         : darkestQuestId === "quest:p018"
-          ? "下一步 deployMammothCystI（R-184）"
+          ? "下一步 deployMammothCystI"
           : wiringHold
-  }。保留原牌，不改抽遗迹房间（R36 / R-048）。`;
+  }。保留专属房间牌。`;
   return {
     state: {
       ...state,
@@ -226,18 +226,18 @@ export function darkestMidBossDeploymentHold(d: DungeonState): string | undefine
     const supportHold = deployment?.supportMonsters.length
       ? supportDeployedHoldSummary(deployment.supportMonsters)
       : supportPlanHoldSummary(plan.supportCardIds);
-    return `${label} 目标房已记录 Boss 身份（${plan.actorCardIds.join("、")}）${supportHold}；可 deployDarkestMidBoss 进入 BattleState 后显式 startBattle 洗先攻；${plan.wiringHold}，不可用 startDungeonBattle（R-048）。`;
+    return `${label} 目标房已记录 Boss 身份（${plan.actorCardIds.join("、")}）${supportHold}；可 deployDarkestMidBoss 进入 BattleState 后显式 startBattle 洗先攻；${plan.wiringHold}，不可用 startDungeonBattle。`;
   }
   if (plan.questId === "quest:p016") {
-    return `${label} 目标房下一步 deployShufflingHorrorI → startBattle（R-182）；${plan.wiringHold}，不可用 startDungeonBattle / prepareDungeonMonsters 占位部署（R-048）。`;
+    return `${label} 目标房下一步 deployShufflingHorrorI → startBattle；${plan.wiringHold}，不可用 startDungeonBattle / prepareDungeonMonsters 占位部署。`;
   }
   if (plan.questId === "quest:p017") {
-    return `${label} 目标房下一步 deployTemplarsI → startBattle（R-180）；${plan.wiringHold}，不可用 startDungeonBattle / prepareDungeonMonsters 占位部署（R-048）。`;
+    return `${label} 目标房下一步 deployTemplarsI → startBattle；${plan.wiringHold}，不可用 startDungeonBattle / prepareDungeonMonsters 占位部署。`;
   }
   if (plan.questId === "quest:p018") {
-    return `${label} 目标房下一步 deployMammothCystI → startBattle（R-184）；${plan.wiringHold}，不可用 startDungeonBattle / prepareDungeonMonsters 占位部署（R-048）。`;
+    return `${label} 目标房下一步 deployMammothCystI → startBattle；${plan.wiringHold}，不可用 startDungeonBattle / prepareDungeonMonsters 占位部署。`;
   }
-  return `${label} 目标房须按目录部署 ${plan.actorCardIds.join("、")}；不能用最暗 26 张牌堆随机遭遇替代（R36 / R-048）。`;
+  return `${label} 目标房须按目录部署 ${plan.actorCardIds.join("、")}；不能用最暗 26 张牌堆随机遭遇替代。`;
 }
 
 /** 目标房：按 darkest_boss_content 记录 Boss 棋子身份；不消费最暗怪物牌堆。 */
@@ -258,22 +258,20 @@ export function prepareDarkestMidBossDeployment(state: GameState): ApplyResult |
     active?.roomId !== d.position ||
     active.cardId !== plan.roomCardId
   )
-    return refuse("需要已绑定的最暗 Boss 房间牌与目标房（R36）");
+    return refuse("需要已绑定的最暗 Boss 房间牌与目标房");
   if (d.darkest.bossDeployment) return refuse("最暗 Boss 部署已记录；不能重抽 / 重洗 / 发奖励");
   if (plan.questId === "quest:p016")
-    return refuse(
-      "Shuffling Horror 目标房须 deployShufflingHorrorI 按 R-163 获批几何部署（R-182）",
-    );
+    return refuse("Shuffling Horror 目标房须 deployShufflingHorrorI 按核准几何部署");
   if (plan.questId === "quest:p017")
-    return refuse("Templars 目标房须 deployTemplarsI 按 R-162 获批几何部署（R-180）");
+    return refuse("Templars 目标房须 deployTemplarsI 按核准几何部署");
   if (plan.questId === "quest:p018")
-    return refuse("Mammoth Cyst 目标房须 deployMammothCystI 按 R-164 获批几何部署（R-184）");
+    return refuse("Mammoth Cyst 目标房须 deployMammothCystI 按核准几何部署");
   const encounter = readDarkestBossEncounter(plan.questId);
-  if (!encounter) return refuse("最暗 Boss 内容目录缺失（R36）");
+  if (!encounter) return refuse("最暗 Boss 内容目录缺失");
   const monsters: SpawnPlacement[] = [];
   for (const [index, actor] of encounter.actors.entries()) {
     const meta = readMonsterSpawnMeta(state, actor.cardId);
-    if (!meta) return refuse(`${actor.cardId} 缺少目录前后排/占格，不能伪造 Boss 部署（R-048）`);
+    if (!meta) return refuse(`${actor.cardId} 缺少目录前后排/占格，不能伪造 Boss 部署`);
     monsters.push({
       instanceId: `darkest-mid-boss:${plan.questId}:${index}`,
       cardId: actor.cardId,
@@ -293,7 +291,7 @@ export function prepareDarkestMidBossDeployment(state: GameState): ApplyResult |
   );
   if ("events" in supportBuilt) return supportBuilt;
   const supportMonsters = supportBuilt;
-  const blockedReason = `${plan.resolvedScriptId} 已部署 ${monsters.map((m) => m.cardId).join("、")}${supportDeployedHoldSummary(supportMonsters)}；可 deployDarkestMidBoss 后 startBattle；${plan.wiringHold}（R-048）。`;
+  const blockedReason = `${plan.resolvedScriptId} 已部署 ${monsters.map((m) => m.cardId).join("、")}${supportDeployedHoldSummary(supportMonsters)}；可 deployDarkestMidBoss 后 startBattle；${plan.wiringHold}。`;
   return {
     state: {
       ...state,

@@ -110,9 +110,9 @@ export function readVerifiedStatusEffects(
     if (guard.selfShufflePushOptions) {
       const [left, right] = guard.selfShufflePushOptions;
       if (shufflePushDistance !== left && shufflePushDistance !== right)
-        return { status: "refused", reason: "自身 Push 距离须为卡面所列二选一（Q-168）" };
+        return { status: "refused", reason: "自身 Push 距离须为卡面所列二选一" };
       if (shufflePushDistance === undefined)
-        return { status: "refused", reason: "自身 Push 距离尚需选择（Q-168）" };
+        return { status: "refused", reason: "自身 Push 距离尚需选择" };
       selfShuffle = { direction: "push", distance: shufflePushDistance };
     }
     return {
@@ -159,7 +159,7 @@ export function readVerifiedStatusEffects(
     )
       return {
         status: "refused",
-        reason: problem ?? "状态注解缺值或与已确认图标位置不符（R-048）",
+        reason: problem ?? "状态注解缺值或与已确认图标位置不符",
       };
     const following = line[annotation.segmentIndex + 1];
     if (
@@ -198,7 +198,7 @@ export function readVerifiedStatusEffects(
           (s) => s.type === "icon" && !["confirmed", "confirmed_rulebook"].includes(s.icon.naming),
         )
       )
-        return { status: "refused", reason: "Rallying Flare 怪物减益行与注解不符（R-103）" };
+        return { status: "refused", reason: "Rallying Flare 怪物减益行与注解不符" };
       const entry = group[0]!;
       target.push({
         kind: entry.kind,
@@ -212,7 +212,7 @@ export function readVerifiedStatusEffects(
         (s) => s.type === "icon" && !["confirmed", "confirmed_rulebook"].includes(s.icon.naming),
       )
     )
-      return { status: "refused", reason: "状态同行含未确认图标（R-048）" };
+      return { status: "refused", reason: "状态同行含未确认图标" };
     const parts = line.map((s) => (s.type === "text" ? s.text : `{${s.icon.key}}`));
     for (const entry of group) {
       parts[entry.segmentIndex] = "";
@@ -252,7 +252,7 @@ export function readVerifiedStatusEffects(
         ) ||
         token !== ""
       )
-        return { status: "refused", reason: "状态续行与已核目标作用域不符（R-048）" };
+        return { status: "refused", reason: "状态续行与已核目标作用域不符" };
       token = prefix;
     }
     if (!token.startsWith(prefix))
@@ -302,9 +302,9 @@ export function readVerifiedStatusEffects(
       if (!Number.isSafeInteger(a) || !Number.isSafeInteger(b))
         return { status: "refused", reason: "自身可选 Push 距离溢出" };
       if (shufflePushDistance !== a && shufflePushDistance !== b)
-        return { status: "refused", reason: "自身 Push 距离须为卡面所列二选一（Q-168）" };
+        return { status: "refused", reason: "自身 Push 距离须为卡面所列二选一" };
       if (shufflePushDistance === undefined)
-        return { status: "refused", reason: "自身 Push 距离尚需选择（Q-168）" };
+        return { status: "refused", reason: "自身 Push 距离尚需选择" };
       selfShuffle = { direction: "push", distance: shufflePushDistance };
     } else if (/^\{heal\}[1-9]\d*$/.test(rest)) {
       const amount = Number(rest.slice("{heal}".length));
@@ -318,10 +318,9 @@ export function readVerifiedStatusEffects(
       )
         return {
           status: "refused",
-          reason: "状态同行剩余治疗与 rules.self.heal 不符（R-048）",
+          reason: "状态同行剩余治疗与 rules.self.heal 不符",
         };
-    } else if (rest !== "")
-      return { status: "refused", reason: "状态同行尚未完整支持，整次拒绝（R-048）" };
+    } else if (rest !== "") return { status: "refused", reason: "状态同行尚未完整支持，整次拒绝" };
     for (const entry of group)
       (scope === "self" ? self : target).push({
         kind: entry.kind,

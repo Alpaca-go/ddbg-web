@@ -25,12 +25,12 @@ import {
 } from "../ancestor/ancestor1-reflections-guard";
 import { readFinalBattlePlanAfterDarkestVictory } from "../darkest/darkest-content";
 import { appendAbsoluteNothingnessSupportEntities } from "../ancestor/ancestor2-absolute-nothingness";
-import { ABSOLUTE_NOTHINGNESS_PLACEMENTS } from "../../../../../data/src/core/bosses/absolute-nothingness-support";
+import { ABSOLUTE_NOTHINGNESS_PLACEMENTS } from "../../../../../data/src/core/bosses/ancestor/absolute-nothingness-support";
 import roomCatalog from "../../../../../data/normalized/corebox/room_tile_geometry.json";
 import {
   ancestorRoomSchema,
   approvedAncestorRoom,
-} from "../../../../../data/src/core/rooms/ancestor-room";
+} from "../../../../../data/src/core/tiles/darkest-12-ancestor-room-tile";
 import { roomTileGeometryFileSchema } from "../../../../../data/src/core/tiles/room-tile";
 
 const ANCESTOR_ROOM_TILE_ID = "room_tile:darkest:12" as const;
@@ -66,7 +66,7 @@ function spawnFormMonsters(
   reflectionStances: readonly SkillStance[],
   refuse: (message: string) => ApplyResult,
 ): BattleEntity[] | ApplyResult {
-  if (!form) return refuse("当前最终战形态缺失（R36）");
+  if (!form) return refuse("当前最终战形态缺失");
   const spawned: BattleEntity[] = [];
   const spawnOne = (
     cardId: string,
@@ -76,9 +76,9 @@ function spawnFormMonsters(
     const card = monsters.find((entry) => entry.id === cardId) as
       (MonsterCardView & { readonly dodge?: number }) | undefined;
     if (!card || !("skills" in card) || card.life === undefined)
-      return refuse(`${cardId} 缺少 Life 或战斗目录条目，不能伪造 Boss 部署（R-048）`);
+      return refuse(`${cardId} 缺少 Life 或战斗目录条目，不能伪造 Boss 部署`);
     const dodge = readMonsterDodge(card);
-    if (dodge === undefined) return refuse(`${cardId} 缺少已核实 Dodge，保留 hold（R-048）`);
+    if (dodge === undefined) return refuse(`${cardId} 缺少已核实 Dodge，保留 hold`);
     const reflectionsGuard = form.id === "ancestor1" && isAncestor1ReflectionMonsterCardId(card.id);
     return {
       id,
@@ -107,7 +107,7 @@ function spawnFormMonsters(
   spawned.push(actor);
   for (const [index, cardId] of form.supportCardIds.entries()) {
     const stance = reflectionStances[index];
-    if (!stance) return refuse("最终战支援配置缺少已核实的姿态（R-217）");
+    if (!stance) return refuse("最终战支援配置缺少已核实的姿态");
     const support = spawnOne(cardId, stance, `final-${form.id}-support-${index}`);
     if ("events" in support) return support;
     spawned.push(support);
@@ -133,7 +133,7 @@ function buildHeroEntities(
             !p || typeof p.originalSkillId !== "string" || typeof p.temporarySkillId !== "string",
         ))
     )
-      return refuse(`${hero.id} 的临时技能计划无效（R34）`);
+      return refuse(`${hero.id} 的临时技能计划无效`);
     if (plans?.length) {
       const original = {
         ...hero,
@@ -145,7 +145,7 @@ function buildHeroEntities(
         !("heroes" in reapplied) ||
         JSON.stringify(reapplied.heroes[0]!.skillIds) !== JSON.stringify(hero.skillIds)
       )
-        return refuse(`${hero.id} 的临时技能与拥有原卡不符（R34、R-048）`);
+        return refuse(`${hero.id} 的临时技能与拥有原卡不符`);
     }
     const stat = stats.find((entry) => entry.id === hero.heroStatId);
     const selected = hero.skillIds?.map((id) => skills.find((skill) => skill.id === id));
@@ -172,7 +172,7 @@ function buildHeroEntities(
       ) ||
       (!plans?.length && !ownedHeroSkills(hero, d.battleCatalog!))
     )
-      return refuse(`${hero.id} 缺少获批属性或有效装备技能，不能进入最终战（R-048、R-051）`);
+      return refuse(`${hero.id} 缺少获批属性或有效装备技能，不能进入最终战`);
     heroes.push({
       ...hero.combat,
       diseaseId: hero.diseaseId ?? null,
@@ -224,18 +224,15 @@ export function deployFinalBattleForm(state: GameState): ApplyResult {
     d.heroes.length !== 4 ||
     (sequence.progress.completedForms.length === 0 && d.heroes.some((hero) => hero.dead))
   )
-    return refuse("须在完成最终战补给与形态流程后，于 awaitingDeployment 部署当前形态（R36）");
+    return refuse("须在完成最终战补给与形态流程后，于 awaitingDeployment 部署当前形态");
   if (state.battle && sequence.progress.completedForms.length === 0)
-    return refuse("首形态开战前不能保留其它战斗沙盒（R36）");
+    return refuse("首形态开战前不能保留其它战斗沙盒");
   const tile = readAncestorRoomProductionTile();
-  if (!tile)
-    return refuse(
-      "Ancestor Room（room:darkest:12 / room_tile:darkest:12）R-165 获批几何无效（R-186）",
-    );
+  if (!tile) return refuse("Ancestor Room（room:darkest:12 / room_tile:darkest:12）核准几何无效");
   const areas = [...roomTileBattleAreas(tile)];
   const deployment = tile.deployment;
   const geometryNote =
-    "Ancestor Room 已按 R-186 部署：十一区 R-165，英雄 K/I/K/C、怪物 E/B/A/J；tile usable 仍 false、无 ancestorGlory 运行时";
+    "Ancestor Room 已在十一区板块部署：英雄 K/I/K/C、怪物 E/B/A/J；板块仅用于最终战，Ancestor Glory 尚不可用";
   let monsters: readonly MonsterCardView[] = d.battleCatalog.monsters;
   const rngCursor = state.battle?.rngCursor ?? d.cursor;
   const reflectionStances: SkillStance[] = ["defensive", "ranged", "support"];
@@ -316,7 +313,7 @@ export function deployFinalBattleForm(state: GameState): ApplyResult {
         events: [
           {
             type: "dungeonUpdated",
-            message: `${geometryNote}；已登记 ${sequence.current.id} Boss 实体${nothingnessDeployMessage}，等待 startBattle，不宣称形态技能已可玩（R36、R-048）`,
+            message: `${geometryNote}；已登记 ${sequence.current.id} Boss 实体${nothingnessDeployMessage}，等待 startBattle，不宣称形态技能已可玩`,
           },
         ],
       };
@@ -329,8 +326,7 @@ export function deployFinalBattleForm(state: GameState): ApplyResult {
 
   const heroes = state.battle.entities.filter((entity) => entity.side === "hero");
   // R-044：最终战各形态之间不补人；阵亡英雄保留为阵亡实体继续续战，只要求四名英雄实体仍在场。
-  if (heroes.length !== 4)
-    return refuse("形态间续战须保留原四名英雄实体（阵亡者不补人；R-035、R-044）");
+  if (heroes.length !== 4) return refuse("形态间续战须保留原四名英雄实体（阵亡者不补人）");
   const {
     encounter: _encounter,
     pending: _pending,
@@ -362,7 +358,7 @@ export function deployFinalBattleForm(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: `${geometryNote}；同一 BattleState 续接 ${sequence.current.id}${nothingnessDeployMessage}，清除上一形态怪物并等待 startBattle（R-035、R-048）`,
+        message: `${geometryNote}；同一 BattleState 续接 ${sequence.current.id}${nothingnessDeployMessage}，清除上一形态怪物并等待 startBattle`,
       },
     ],
   };

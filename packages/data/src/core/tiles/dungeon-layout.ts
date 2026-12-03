@@ -131,5 +131,5 @@ export function roomDistributionEmbarkBlockReason(
 ): string | null {
   const n = distribution.randomizeNonObjective;
   if (!n) return null;
-  return `任务 ${distribution.questId}：底栏 ?×${n}（randomize non-Objective）尚未建局展开（Q-112b / R-112），拒出征`;
+  return `任务 ${distribution.questId}：底栏 ?×${n}（randomize non-Objective）尚未建局展开，拒出征`;
 }

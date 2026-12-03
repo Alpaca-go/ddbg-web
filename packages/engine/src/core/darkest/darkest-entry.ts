@@ -1,4 +1,4 @@
-import { basicQuests } from "../../../../data/src/core/quests/basic-quests";
+import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import { rejectBattleCommand } from "../../shared/battle/battle";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
@@ -45,7 +45,7 @@ export function darkestActEntryPending(d: DungeonState): boolean {
 /** R-192：3 张最暗任务洗混后取首张；命令无载荷，种子 + 游标即可重放。 */
 function drawDarkestQuest(seed: number, cursor: number) {
   if (!Number.isSafeInteger(seed) || !Number.isSafeInteger(cursor) || cursor < 0)
-    throw new Error("最暗任务抽签需要有效种子与RNG游标（R-192）");
+    throw new Error("最暗任务抽签需要有效种子与RNG游标");
   const rng = createRng(seed);
   for (let i = 0; i < cursor; i++) rng.next();
   const deck: DarkestQuestId[] = [...DARKEST_QUEST_IDS];
@@ -75,7 +75,7 @@ export function readDarkestDungeonEntryReadiness(state: GameState): DarkestDunge
   if (d.heroes.length !== 4 || d.heroes.some((hero) => hero.dead))
     return blocked("最暗地牢出征需要四名存活英雄（§2.4）");
   if (!d.battleCatalog || !d.conditions || !d.trinkets || !d.roomCards)
-    return blocked("最暗地牢出征需要完整牌池与战斗目录（R-048）");
+    return blocked("最暗地牢出征需要完整牌池与战斗目录");
   return { kind: "ok" };
 }
 
@@ -91,21 +91,17 @@ export function enterDarkestDungeon(state: GameState): ApplyResult {
   try {
     drawn = drawDarkestQuest(state.seed, d.cursor);
   } catch (error) {
-    return rejectBattleCommand(
-      state,
-      error instanceof Error ? error.message : "最暗任务抽签失败（R-192）",
-    );
+    return rejectBattleCommand(state, error instanceof Error ? error.message : "最暗任务抽签失败");
   }
   const quest = basicQuests.find((entry) => entry.id === drawn.questId);
-  if (!quest) return rejectBattleCommand(state, "最暗任务卡缺失，未进入最暗地牢（R-048）");
+  if (!quest) return rejectBattleCommand(state, "最暗任务卡缺失，未进入最暗地牢");
   const encounter = readDarkestBossEncounter(drawn.questId);
   const skipped = encounter ? SKIPPED_FORM_LABELS[encounter.skipFinalForm] : undefined;
-  if (!skipped)
-    return rejectBattleCommand(state, "最暗任务缺少最终形态取消数据，未进入最暗地牢（R-048）");
+  if (!skipped) return rejectBattleCommand(state, "最暗任务缺少最终形态取消数据，未进入最暗地牢");
   const pending = {
     id: `hamlet-next-quest:${d.decision}`,
     actorId: "party",
-    prompt: `第 4 幕：最暗地牢任务随机抽 1 张（不是 2 选 1）——${quest.name}；本任务取消最终战的 ${skipped} 形态（§14.7.3 / R-192）`,
+    prompt: `第 4 幕：最暗地牢任务随机抽 1 张（不是 2 选 1）——${quest.name}；本任务取消最终战的 ${skipped} 形态`,
     options: [{ id: quest.id, label: quest.name }],
   };
   return {
@@ -122,7 +118,7 @@ export function enterDarkestDungeon(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: `最暗地牢入口：随机抽到 ${quest.name}（取消最终战 ${skipped}；§14.7.3 / R-192）`,
+        message: `最暗地牢入口：随机抽到 ${quest.name}（取消最终战 ${skipped}）`,
       },
     ],
     pendingChoice: pending,

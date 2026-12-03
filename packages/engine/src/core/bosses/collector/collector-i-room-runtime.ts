@@ -25,15 +25,15 @@ export function readCollectorIRoomLootPlacement(
   if (!areaId || !battle.areas.some((a) => a.id === areaId))
     return {
       status: "refused",
-      message: "Collector Room 三宝箱缺少已核实的区域绑定（R39、R-168、R-175）",
+      message: "Collector Room 三宝箱缺少已核实的区域绑定",
     };
   const activeRoom = state.dungeon?.roomCards?.active?.cardId;
   if (activeRoom && activeRoom !== COLLECTOR_ROOM_CARD_ID)
-    return { status: "refused", message: "Collector 宝箱布置与当前房间身份不符（R-048）" };
+    return { status: "refused", message: "Collector 宝箱布置与当前房间身份不符" };
   if (battle.loot || battle.lootAreas?.some((id) => id !== areaId))
     return {
       status: "refused",
-      message: "Collector 宝箱已布置或与房间标记冲突，不能覆盖 / 重抽（R-047、R-048）",
+      message: "Collector 宝箱已布置或与房间标记冲突，不能覆盖 / 重抽",
     };
   return {
     status: "ready",

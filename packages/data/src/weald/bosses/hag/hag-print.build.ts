@@ -4,13 +4,13 @@ import type { wealdHagHigherContentSchema } from "./hag-higher";
 import type { RawFile } from "../../../shared/extract/raw";
 import type { IconLookup } from "../../../shared/icons";
 import { monsterLargeCardSchema } from "../../../shared/extract/parsed";
-import type { MonsterEffectPlan } from "../../../core/monsters/monster-effects";
+import type { MonsterEffectPlan } from "../../../shared/monsters/monster-effects";
 import { wealdMonsterEffectLine } from "../../monsters/monster-effect-line";
 import {
   assertWealdBossPrintText,
   requireWealdBossFace,
   verifyWealdBossAttack,
-} from "../../boss-print.build";
+} from "../boss-print.build";
 
 type Higher = z.infer<typeof wealdHagHigherContentSchema>;
 
@@ -80,7 +80,6 @@ export function verifyWealdHagPrint(
             effects.push({ type: "stress", scope: "target", amount: effect.amount });
         }
         const rule: Parameters<typeof verifyWealdBossAttack>[2] = {
-          ruling: "R-254" as const,
           cardId: face.rawId,
           slot: skill.slot,
           name: skill.name,

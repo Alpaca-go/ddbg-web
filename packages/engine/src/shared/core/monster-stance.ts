@@ -41,9 +41,9 @@ export function selectMonsterSkill(
   roll?: number,
 ): MonsterSkillSelection {
   const refused = (reason: string): MonsterSkillSelection => ({ status: "refused", reason });
-  if (monster.verification.unverified) return refused("未验证的怪物卡不选招（R-048）");
+  if (monster.verification.unverified) return refused("未验证的怪物卡不选招");
   const groups = monster.stanceGroups;
-  if (!groups?.length) return refused("缺少已核实的姿态选招分组（R-015、R-048）");
+  if (!groups?.length) return refused("缺少已核实的姿态选招分组");
   const occupied = occupiedStances.map((stance) => stances.indexOf(stance)).sort((a, b) => a - b);
   if (
     occupied.length < 1 ||
@@ -51,7 +51,7 @@ export function selectMonsterSkill(
     occupied.some((position) => position < 0) ||
     (occupied.length === 2 && occupied[1] !== occupied[0]! + 1)
   )
-    return refused("怪物必须占据一个姿态或相邻的两个姿态（R17）");
+    return refused("怪物必须占据一个姿态或相邻的两个姿态");
   if (roll !== undefined && (!Number.isInteger(roll) || roll < 1 || roll > 10))
     return refused("选招骰必须是 1–10 的整数");
 
@@ -66,7 +66,7 @@ export function selectMonsterSkill(
       group.stances.some((stance) => seen.has(stance)) ||
       positions.some((position, i) => i > 0 && position !== positions[i - 1]! + 1)
     )
-      return refused("姿态分组必须相邻且不能重复（R-015）");
+      return refused("姿态分组必须相邻且不能重复");
     group.stances.forEach((stance) => seen.add(stance));
     if (group.unavailable === true) {
       if (group.skill !== undefined || group.rollTable !== undefined)
@@ -77,7 +77,7 @@ export function selectMonsterSkill(
       if (group.rollTable !== undefined || !skillExists(group.skill))
         return refused("固定选招必须只引用一个卡上唯一存在的技能");
     } else {
-      if (!group.rollTable?.length) return refused("选招分组缺少固定技能或骰表（R-048）");
+      if (!group.rollTable?.length) return refused("选招分组缺少固定技能或骰表");
       const faces = new Set<number>();
       for (const row of group.rollTable) {
         if (
@@ -97,10 +97,10 @@ export function selectMonsterSkill(
       if (faces.size !== 10) return refused("选招骰表必须完整覆盖 1–10，不补默认技能");
     }
   }
-  if (seen.size !== 4) return refused("姿态分组必须完整覆盖四种姿态（R-048）");
+  if (seen.size !== 4) return refused("姿态分组必须完整覆盖四种姿态");
   const stance = stances[occupied[0]!]!;
   const group = groups.find((entry) => entry.stances.includes(stance))!;
-  if (group.unavailable === true) return refused("当前印刷姿态没有可用技能（R-142）");
+  if (group.unavailable === true) return refused("当前印刷姿态没有可用技能");
   if (group.skill !== undefined) return { status: "selected", skillSlot: group.skill, roll: null };
   if (roll === undefined) return { status: "needsRoll", stance };
   const row = group.rollTable!.find((entry) => roll >= entry.min && roll <= entry.max)!;

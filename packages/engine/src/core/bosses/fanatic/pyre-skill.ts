@@ -44,7 +44,7 @@ export function playPyreSkill(
     b.encounter?.turn.type !== "monster" ||
     b.encounter.turn.actorId !== actorId
   )
-    return rejectBattleCommand(state, "Pyre 自动命中缺完整核图卡或同区英雄目标（R-048）");
+    return rejectBattleCommand(state, "Pyre 自动命中缺完整核图卡或同区英雄目标");
   if (
     b.monsterAction &&
     (b.monsterAction.actorId !== actorId ||

@@ -68,7 +68,7 @@ export function endTurnPrecious(
         type: "passiveTriggered",
         entityId: actorId,
         trigger: "precious",
-        message: `Precious：D 区怪物结束回合，其他怪物分别获得两项增益 ${duration}t（R-234、R-237）`,
+        message: `Precious：D 区怪物结束回合，其他怪物分别获得两项增益 ${duration}t`,
       },
     ],
   };

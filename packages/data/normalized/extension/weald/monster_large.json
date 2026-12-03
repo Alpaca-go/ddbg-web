@@ -658,7 +658,6 @@
    },
    "rules": {
     "wealdProfile": {
-     "ruling": "R-232",
      "cardId": "monster_large:weald:p001",
      "name": "Large Ectoplasm",
      "life": 22,
@@ -891,7 +890,6 @@
      ],
      "rules": {
       "wealdAttack": {
-       "ruling": "R-230",
        "cardId": "monster_large:weald:p001",
        "slot": 1,
        "name": "Big Slime",
@@ -1153,7 +1151,6 @@
      ],
      "rules": {
       "wealdAttack": {
-       "ruling": "R-230",
        "cardId": "monster_large:weald:p001",
        "slot": 2,
        "name": "Slime Smack",
@@ -1407,7 +1404,6 @@
      ],
      "rules": {
       "wealdAttack": {
-       "ruling": "R-230",
        "cardId": "monster_large:weald:p001",
        "slot": 3,
        "name": "Cytokinesis",

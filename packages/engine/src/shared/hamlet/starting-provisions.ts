@@ -56,7 +56,7 @@ export function startWithProvisions(state: GameState): ApplyResult {
     heroes.length !== 4 ||
     stances.some((stance) => heroes.filter((hero) => hero.stance === stance).length !== 1)
   )
-    return rejectBattleCommand(state, "开局补给需要四名已定位的存活英雄（R12）");
+    return rejectBattleCommand(state, "开局补给需要四名已定位的存活英雄");
   const provisions = [...battle.provisions];
   const wilds: StartingWild[] = [];
   const events: GameEvent[] = [];

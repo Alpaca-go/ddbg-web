@@ -139,7 +139,7 @@ describe("C-015 · Collector Room 三宝箱布置（R39、R-047/048/059）", () 
     const result = applyCommand(initial, { type: "startBattle" });
     expect(result.events[0]).toMatchObject({
       type: "commandRefused",
-      message: expect.stringContaining("R-168"),
+      message: expect.stringContaining("三宝箱缺少已核实的区域绑定"),
     });
     expect(result.state).toBe(initial);
     expect(result.state.battle!.rngCursor).toBe(0);

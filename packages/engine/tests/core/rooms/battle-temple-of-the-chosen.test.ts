@@ -1,9 +1,9 @@
 import resolveFile from "../../../../data/normalized/corebox/virtue_affliction.json";
 import { expect, it } from "vitest";
-import { approvedTempleOfTheChosen as tile } from "../../../../data/src/core/rooms/temple-of-the-chosen.build";
+import { approvedTempleOfTheChosen as tile } from "../../../../data/src/core/tiles/darkest-08-temple-of-the-chosen-room-tile.build";
 import rooms from "../../../../data/normalized/corebox/room.json";
 import catalog from "../../../../data/normalized/corebox/room_tile_geometry.json";
-import { selectRoomTile } from "../../../../data/src/core/rooms/room-tile-selection";
+import { selectRoomTile } from "../../../../data/src/core/tiles/room-tile-selection";
 import { roomTileBattleAreas } from "../../../src/shared/battle/battle-monster-movement";
 import { roomEffectFixture } from "../../helpers/room-effects";
 import { applyCommand } from "../../../src/shared/core/command";

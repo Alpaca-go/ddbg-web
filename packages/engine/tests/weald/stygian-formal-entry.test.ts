@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import {
   formalWealdProductionEmbarkAllowed,
   sandboxExpeditionEmbarkBlockReason,
-} from "../../../data/src/core/quests/quest-map-pairing";
+} from "../../../data/src/shared/quests/quest-map-pairing";
 import { createCampaignQuest } from "../../src/shared/hamlet/campaign-entry";
 import {
   drawInitialQuestOffers,
@@ -13,7 +13,7 @@ import { coreParty, coreQuestSources } from "../helpers/core-quest";
 import medium from "../../../data/normalized/extension/weald/monster_medium.json";
 import large from "../../../data/normalized/extension/weald/monster_large.json";
 import curios from "../../../data/normalized/extension/weald/curio.json";
-import { wealdCurioFileSchema } from "../../../data/src/core/curios/curio";
+import { wealdCurioFileSchema } from "../../../data/src/shared/curios/curio";
 import { createQuestSave, loadQuestSave } from "../../src/shared/quest/quest-save";
 
 const packs = ["core", "weald"] as const;
@@ -29,11 +29,11 @@ it("R-272：正式生产路径闸门与旧核心-only 行为", () => {
   ).toBe(true);
   expect(formalWealdProductionEmbarkAllowed("weald", "quest:weald:p006", [...packs])).toBe(false);
   expect(sandboxExpeditionEmbarkBlockReason("weald", "quest:weald:p099", [...packs])).toMatch(
-    /R-272/,
+    /Weald 任务未列入当前正式出征生产路径/,
   );
   expect(sandboxExpeditionEmbarkBlockReason("ruins", "quest:p001", ["core"])).toBeNull();
   expect(sandboxExpeditionEmbarkBlockReason("weald", "quest:weald:p001", ["core"])).toMatch(
-    /R-272/,
+    /Weald 任务未列入当前正式出征生产路径/,
   );
 });
 

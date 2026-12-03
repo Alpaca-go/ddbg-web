@@ -221,7 +221,7 @@ describe("C-018 · Boss 任务在击败前不能撤离（R30、R-044）", () => 
     const refused = applyCommand(state, { type: "leaveDungeon" });
     expect(refused.state).toBe(state);
     expect(refused.events).toEqual([
-      { type: "commandRefused", message: expect.stringContaining("R-044") },
+      { type: "commandRefused", message: expect.stringContaining("须先击败 Boss，不能撤离地牢") },
     ]);
     expect(refused.pendingChoice).toBeUndefined();
     expect(state).toEqual(before);
@@ -254,7 +254,7 @@ describe("C-018 · Boss 任务在击败前不能撤离（R30、R-044）", () => 
     expect(result.state).toBe(legacy);
     expect(result.events[0]).toMatchObject({
       type: "commandRefused",
-      message: expect.stringContaining("R-044"),
+      message: expect.stringContaining("须先击败 Boss，不能撤离地牢"),
     });
   });
   it("普通任务带迫近威胁仍允许离开；不把威胁被动当成 Boss 任务", () => {

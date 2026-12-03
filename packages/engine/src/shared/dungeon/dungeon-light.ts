@@ -6,7 +6,7 @@ import { resolveCurioRows } from "./dungeon-curio-effects";
 import { resolveDungeonPressure } from "./dungeon-pressure";
 import { completeDungeonDarkRoom } from "./dungeon-room";
 import type { UseProvisionCommand } from "../core/provision-use";
-import { readBasicQuest } from "../../../../data/src/core/quests/basic-quests";
+import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 import type { DungeonState } from "./dungeon";
 
 /** QUEST p11 / R-045：光照已满也可点亮尚未清理的任务暗房。 */
@@ -37,7 +37,7 @@ export function changeDungeonLight(state: GameState, light: number): ApplyResult
     new Set(d.heroes.map((h) => h.id)).size !== d.heroes.length ||
     d.heroes.some((h) => h.dead || !Number.isInteger(h.stress) || h.stress < 0 || h.stress > 9)
   )
-    return rejectBattleCommand(state, "光照 / 英雄压力无效，或仍需英雄替换（R-048）");
+    return rejectBattleCommand(state, "光照 / 英雄压力无效，或仍需英雄替换");
   const changed = { ...d, explorationSetup: { ...setup, light } };
   const applied =
     light === setup.light
@@ -166,14 +166,14 @@ export function useDungeonTorch(state: GameState, command: UseProvisionCommand):
         provisionId: command.provisionId,
         face: "torch",
         effect: "raiseLight",
-        message: "使用 Torch：光照 +1，移除一颗补给骰（R12）",
+        message: "使用 Torch：光照 +1，移除一颗补给骰",
       },
       ...changed.events,
       ...(clearDark
         ? [
             {
               type: "dungeonUpdated" as const,
-              message: `Warm Up the Halls：暗房 ${d.position} 已用Torch点亮并清理；XP留待回村结算（QUEST p11、R-045）`,
+              message: `Warm Up the Halls：暗房 ${d.position} 已用Torch点亮并清理；XP留待回村结算`,
             },
           ]
         : []),

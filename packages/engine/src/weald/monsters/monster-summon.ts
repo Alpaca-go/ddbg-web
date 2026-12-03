@@ -118,7 +118,7 @@ export function resolveWealdSummonAreaPlacement(
   if (!preferred || !areaLegalForSummonEnd(state, preferredAreaId))
     return {
       status: "refused",
-      message: "Weald 召唤：姿态对应区域未核实或为零容量禁居格（R-048、W-03）",
+      message: "Weald 召唤：姿态对应区域未核实或为零容量禁居格",
     };
   if (areaHasSpace(state, battle, preferredAreaId, summonWidth))
     return optionId === undefined
@@ -150,8 +150,7 @@ export function resolveWealdSummonAreaPlacement(
         }));
     })
     .sort((a, b) => a.id.localeCompare(b.id));
-  if (!options.length)
-    return { status: "refused", message: "Weald 召唤：挤占没有最近可用区域（R-034）" };
+  if (!options.length) return { status: "refused", message: "Weald 召唤：挤占没有最近可用区域" };
   if (optionId !== undefined && !options.some((o) => o.id === optionId))
     return { status: "refused", message: "Weald 召唤：挤占选择已过期" };
   if (optionId === undefined && (monstersFull || options.length > 1))
@@ -185,7 +184,7 @@ export function continueWealdMonsterSummon(
   if (!summon) return null;
   const state = result.state;
   if (!wealdPackSelected(state.dungeon?.contentPacks))
-    return rejectBattleCommand(state, "Weald 召唤仅在启用 weald 内容包时生效（R-048）");
+    return rejectBattleCommand(state, "Weald 召唤仅在启用 weald 内容包时生效");
   const battle = state.battle!;
   const actor = battle.entities.find((e) => e.id === resolved.actorId);
   if (actor?.dead) return recordMonsterSkill(result, continued, casualtyIds);
@@ -199,10 +198,7 @@ export function continueWealdMonsterSummon(
     card.life < 1 ||
     dodge === undefined
   )
-    return rejectBattleCommand(
-      state,
-      `Weald 召唤缺少已核准目录卡 ${summon.cardId}（R-230、R-232）`,
-    );
+    return rejectBattleCommand(state, `Weald 召唤缺少已核准目录卡 ${summon.cardId}`);
 
   const width = stanceSlotsFor(card);
   const occupied = occupiedMonsterStanceIndexes(battle);
@@ -213,7 +209,7 @@ export function continueWealdMonsterSummon(
         ...result,
         events: [
           ...result.events,
-          { type: "dungeonUpdated", message: "Weald 召唤：姿态轨已满，召唤无效（R31）" },
+          { type: "dungeonUpdated", message: "Weald 召唤：姿态轨已满，召唤无效" },
         ],
       },
       continued,
@@ -222,7 +218,7 @@ export function continueWealdMonsterSummon(
   }
   const preferredAreaId = stanceAreaId(battle, stance);
   if (!preferredAreaId)
-    return rejectBattleCommand(state, "Weald 召唤缺少已核实 monsterStanceAreas（R-048）");
+    return rejectBattleCommand(state, "Weald 召唤缺少已核实 monsterStanceAreas");
 
   const placement = resolveWealdSummonAreaPlacement(state, preferredAreaId, width, displacement);
   if ("status" in placement) {
@@ -230,7 +226,7 @@ export function continueWealdMonsterSummon(
     if (placement.status === "refused") return rejectBattleCommand(state, placement.message);
     const choice = {
       id: `weald-summon:${battle.choiceCursor}`,
-      prompt: "召唤区域已满：选择角色与最近可用区域（R-034）",
+      prompt: "召唤区域已满：选择角色与最近可用区域",
       options: placement.options,
     };
     return {
@@ -284,7 +280,7 @@ export function continueWealdMonsterSummon(
         ...result.events,
         {
           type: "dungeonUpdated",
-          message: `Weald 召唤：${card.id} → ${stance} / ${areaId}，先攻洗入当前牌堆（R31、R-034）`,
+          message: `Weald 召唤：${card.id} → ${stance} / ${areaId}，先攻洗入当前牌堆`,
         },
       ],
     },

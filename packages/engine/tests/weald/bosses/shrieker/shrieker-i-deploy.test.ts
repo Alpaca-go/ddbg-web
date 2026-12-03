@@ -55,7 +55,6 @@ function atObjective(): GameState {
         resolvedScriptId: SHRIEKER_I_SCRIPT_ID,
         questId: "quest:p019",
         combatEntry: SHRIEKER_I_DEPLOYMENT_ENTRY,
-        rulesRef: ["W3", "R-261"],
         layoutWiringHold: "受控部署夹具，未开放出征",
         roomPlacement: "edgeRoomsR30",
       },

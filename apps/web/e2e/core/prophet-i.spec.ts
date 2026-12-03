@@ -121,9 +121,7 @@ for (const mode of ["standard", "radiant"] as const) {
       await expect(page.getByTestId("formal-dungeon-exploration")).toBeVisible();
       await expect(deploy).toHaveCount(0);
     } else {
-      await expect(
-        page.getByText("Boss任务英雄全灭，战役失败（R-044）。", { exact: true }),
-      ).toBeVisible();
+      await expect(page.getByText("Boss任务英雄全灭，战役失败。", { exact: true })).toBeVisible();
       await expect(page.getByRole("button", { name: "结算英雄全灭", exact: true })).toHaveCount(0);
     }
     const result = await page.evaluate(async () => {

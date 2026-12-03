@@ -40,7 +40,7 @@
    ],
    "distribution": {
     "questId": "quest:weald:p001",
-    "source": "DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf p1; R-240–R-246; d3a3e38ee9→objective, 6f701b5f5f empty, af3ce426ec dark, 67dc216fc3 curio, e7b30e2005 trap; Kyries 2026-11-13",
+    "source": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf p1",
     "counts": [
      {
       "kind": "objective",
@@ -69,13 +69,7 @@
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
     "page": 1
    },
-   "verifiedRules": [
-    "R-246",
-    "R-240",
-    "R-243",
-    "R-038",
-    "R-252"
-   ]
+   "rulesVerified": true
   },
   {
    "id": "quest:weald:p002",
@@ -107,7 +101,7 @@
    ],
    "distribution": {
     "questId": "quest:weald:p002",
-    "source": "DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf p2; R-240–R-247; adcdfc394a 重叠→dark; a2e7 角标; Kyries 2026-11-13",
+    "source": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf p2",
     "counts": [
      {
       "kind": "objective",
@@ -140,11 +134,7 @@
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
     "page": 2
    },
-   "verifiedRules": [
-    "R-244",
-    "R-247",
-    "R-240"
-   ]
+   "rulesVerified": true
   },
   {
    "id": "quest:weald:p003",
@@ -184,7 +174,7 @@
    ],
    "distribution": {
     "questId": "quest:weald:p003",
-    "source": "DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf p3; R-240–R-245; 1154a8a4d4→lair（R-249，不与核心 5281dfacce 合并）; Kyries 2026-11-13",
+    "source": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf p3",
     "counts": [
      {
       "kind": "objective",
@@ -213,11 +203,7 @@
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
     "page": 3
    },
-   "verifiedRules": [
-    "R-245",
-    "R-240",
-    "R-249"
-   ]
+   "rulesVerified": true
   },
   {
    "id": "quest:weald:p004",
@@ -245,7 +231,7 @@
    ],
    "distribution": {
     "questId": "quest:weald:p004",
-    "source": "DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf p4; R-240–R-241、R-248; 1154a8a4d4→lair; 无 objective 代币; Kyries 2026-11-13",
+    "source": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf p4",
     "counts": [
      {
       "kind": "dark",
@@ -266,11 +252,7 @@
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
     "page": 4
    },
-   "verifiedRules": [
-    "R-241",
-    "R-248",
-    "R-249"
-   ]
+   "rulesVerified": true
   },
   {
    "id": "quest:weald:p005",
@@ -305,7 +287,7 @@
    ],
    "distribution": {
     "questId": "quest:weald:p005",
-    "source": "DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf p5; R-240–R-242; 509c4a958c 重叠→curio; 1154a8a4d4→lair; Kyries 2026-11-13",
+    "source": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf p5",
     "counts": [
      {
       "kind": "empty",
@@ -334,10 +316,7 @@
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
     "page": 5
    },
-   "verifiedRules": [
-    "R-242",
-    "R-249"
-   ]
+   "rulesVerified": true
   }
  ]
 }

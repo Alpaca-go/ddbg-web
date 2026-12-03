@@ -75,7 +75,7 @@ export function upgradeHamletBuilding(
   )
     return rejectBattleCommand(
       state,
-      "升级须在已完成回村、没有待选或未结算事件时进行；建筑/代币数据有效、每级20金（铁匠/游商10金）、最高III级（R33）",
+      "升级须在已完成回村、没有待选或未结算事件时进行；建筑/代币数据有效、每级20金（铁匠/游商10金）、最高III级",
     );
   const next = raiseHamletBuilding(d, command.building),
     level = recoveryBuildingLevel(next, command.building),
@@ -91,7 +91,7 @@ export function upgradeHamletBuilding(
     events: [
       {
         type: "dungeonUpdated",
-        message: `团队支付${cost}金，将${command.building}升至${level === 2 ? "II" : "III"}级${command.building === "stagecoach" ? "，增加1枚等待英雄代币" : ""}；不消耗英雄行动（R33）`,
+        message: `团队支付${cost}金，将${command.building}升至${level === 2 ? "II" : "III"}级${command.building === "stagecoach" ? "，增加1枚等待英雄代币" : ""}；不消耗英雄行动`,
       },
     ],
   };

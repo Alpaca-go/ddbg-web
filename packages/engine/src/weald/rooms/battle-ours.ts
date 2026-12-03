@@ -57,8 +57,8 @@ export function resolveOurs(
         trigger: "ours",
         message:
           stygian?.kind === "clearing"
-            ? `Ours!：拾取宝箱，房内怪物增益 ${stygian.oursBuffDuration}t（R-234、R-238）`
-            : "Ours!：拾取宝箱，房内怪物减益 1t、增益 2t（R-234、R-238）",
+            ? `Ours!：拾取宝箱，房内怪物增益 ${stygian.oursBuffDuration}t`
+            : "Ours!：拾取宝箱，房内怪物减益 1t、增益 2t",
       },
     ],
   };

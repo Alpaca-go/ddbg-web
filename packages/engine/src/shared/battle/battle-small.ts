@@ -45,15 +45,14 @@ export function displaceSmallForHero(
       (o) => occupancy(area.id) - slots(living.find((e) => e.id === o.entityId)!) <= area.capacity!,
     )
     .sort((a, c) => a.id.localeCompare(c.id));
-  if (!options.length)
-    return rejectBattleCommand(state, "Small 没有合法相邻去处；不能结束回合（R18、R24）");
+  if (!options.length) return rejectBattleCommand(state, "Small 没有合法相邻去处；不能结束回合");
   if (optionId !== undefined && !options.some((o) => o.id === optionId))
     return rejectBattleCommand(state, "选择的 Small / 相邻区域无效");
   if (optionId === undefined && options.length > 1) {
     const choice = {
       id: `small-displace:${b.choiceCursor}`,
       actorId,
-      prompt: "结束回合：选择一只 Small 移到有空间的相邻区域（R24）",
+      prompt: "结束回合：选择一只 Small 移到有空间的相邻区域",
       options: options.map(({ id, label }) => ({ id, label })),
     };
     return {
@@ -89,7 +88,7 @@ export function displaceSmallForHero(
         entityId: selected.entityId,
         from: area.id,
         to: selected.to,
-        message: `结束回合挤出 Small：${selected.entityId} → ${selected.to}（R24）`,
+        message: `结束回合挤出 Small：${selected.entityId} → ${selected.to}`,
       },
     ],
   };

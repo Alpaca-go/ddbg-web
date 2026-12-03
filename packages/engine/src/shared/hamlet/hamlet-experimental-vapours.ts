@@ -68,7 +68,7 @@ export function useExperimentalVapours(
   )
     return rejectBattleCommand(
       state,
-      "Experimental Vapours需要获核瘟疫医生与存活目标、Life和完整疾病/怪癖池（R-048）",
+      "Experimental Vapours需要获核瘟疫医生与存活目标、Life和完整疾病/怪癖池",
     );
   const health = resolveHeroHealth(
     { life: target.life!, wounds: target.wounds!, dead: false },
@@ -108,7 +108,7 @@ export function useExperimentalVapours(
       ...applied.events,
       {
         type: "dungeonUpdated",
-        message: `Experimental Vapours：${target.id}治疗${row.heal}、移除疾病、压力+3（Hero STAT、R33/R-090）`,
+        message: `Experimental Vapours：${target.id}治疗${row.heal}、移除疾病、压力+3`,
       },
       ...next.events,
     ],
@@ -147,7 +147,7 @@ export function completeExperimentalVapoursAction(state: GameState): ApplyResult
       events: [
         {
           type: "dungeonUpdated",
-          message: "Experimental Vapours压力导致死亡，等待补人后结束原行动（R31/R-090）",
+          message: "Experimental Vapours压力导致死亡，等待补人后结束原行动",
         },
       ],
     };
@@ -168,6 +168,6 @@ export function completeExperimentalVapoursAction(state: GameState): ApplyResult
         false,
       ),
     },
-    events: [{ type: "dungeonUpdated", message: "Experimental Vapours完成当天一个行动（R33）" }],
+    events: [{ type: "dungeonUpdated", message: "Experimental Vapours完成当天一个行动" }],
   };
 }

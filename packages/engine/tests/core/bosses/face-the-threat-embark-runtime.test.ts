@@ -244,7 +244,7 @@ describe("Face the Threat 出征 applyCommand 最小运行时", () => {
     const plan = readStoredFaceTheThreatEmbarkPlan(result.state.dungeon);
     expect(plan?.resolvedScriptId).toBe(NECROMANCER_I_SCRIPT_ID);
     expect(plan?.combatEntry.combatMonsterCardId).toBe(NECROMANCER_I_COMBAT_MONSTER_CARD_ID);
-    expect(plan?.layoutWiringHold).toMatch(/R30/);
+    expect(plan?.layoutWiringHold).toContain("边缘房代币已布置");
     expect(result.state.dungeon!.phase).toBe("awaitingProvisions");
     expect(result.state.dungeon!.cursor).toBeGreaterThan(cursorBefore);
     expect(result.events.at(-1)?.message).toMatch(/Face the Threat→/);
@@ -369,8 +369,8 @@ describe("R-126：II 级死灵法师幕末 offer 限定切片", () => {
       defeatedRuinsBossIdentities: ["prophet"],
       faceTheThreatEmbarkPlan: { resolvedScriptId: NECROMANCER_II_SCRIPT_ID },
     });
-    expect(readStoredFaceTheThreatEmbarkPlan(embarked.state.dungeon)?.layoutWiringHold).toMatch(
-      /R-121/,
+    expect(readStoredFaceTheThreatEmbarkPlan(embarked.state.dungeon)?.layoutWiringHold).toContain(
+      "出征 Boss 与战斗卡已确定",
     );
     expect(embarked).toEqual(applyCommand(JSON.parse(JSON.stringify(offered.state)), command));
     const repeated = applyCommand(embarked.state, command);
@@ -451,7 +451,7 @@ describe("R-126：II 级死灵法师幕末 offer 限定切片", () => {
     expect(shouldForceFaceTheThreatOfferAtNextQuest(base)).toBe(false);
     const result = applyCommand(base, { type: "offerNextQuest" });
     expect(result.events.some((e) => e.type === "commandRefused")).toBe(true);
-    expect(result.events.at(-1)?.message).toMatch(/R-124/);
+    expect(result.events.at(-1)?.message).toMatch(/需已注册且同级的实际迫近威胁/);
     expect(result.state).toBe(base);
     expect(result.pendingChoice).toBeUndefined();
   });

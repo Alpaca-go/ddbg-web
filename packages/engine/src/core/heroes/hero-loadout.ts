@@ -116,7 +116,7 @@ export function setEquippedSkills(
     !d.battleCatalog ||
     (d.trinkets !== undefined && trinketPoolProblem(d.trinkets, d.heroes))
   )
-    return rejectBattleCommand(state, "换装技能须在已完成回村、没有待选或未结算事件时进行（R32）");
+    return rejectBattleCommand(state, "换装技能须在已完成回村、没有待选或未结算事件时进行");
   const hero = d.heroes.find((h) => h.id === command.actorId);
   const level = hero?.level;
   const slots = level !== undefined ? heroSkillSlotCount(level) : 0;
@@ -136,10 +136,7 @@ export function setEquippedSkills(
     command.skillIds.some((id) => !owned.some((s) => s.id === id)) ||
     command.skillIds.some((id) => hero.permanentlyRemovedSkillIds?.includes(id))
   )
-    return rejectBattleCommand(
-      state,
-      "须从已拥有且未永久移除的技能中装配恰好2+HL张（R-051、R-048）",
-    );
+    return rejectBattleCommand(state, "须从已拥有且未永久移除的技能中装配恰好2+HL张");
   const skillIds = [...command.skillIds];
   const updated = {
     ...hero,
@@ -158,7 +155,7 @@ export function setEquippedSkills(
     events: [
       {
         type: "dungeonUpdated",
-        message: `${hero.id}换装${slots}个技能槽；未装备的拥有技能保留永久等级，饰品槽容量仍为HL=${level}（R11/R32、R-051）`,
+        message: `${hero.id}换装${slots}个技能槽；未装备的拥有技能保留永久等级，饰品槽容量仍为HL=${level}`,
       },
     ],
   };

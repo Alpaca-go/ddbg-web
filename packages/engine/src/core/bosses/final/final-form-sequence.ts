@@ -48,7 +48,7 @@ export function prepareFinalBattleForms(state: GameState): ApplyResult {
     d.hamlet.phase !== "preparationComplete" ||
     !readFinalBattlePlanAfterDarkestVictory(d)
   )
-    return rejectBattleCommand(state, "须完成最终战补给后准备形态流程，不能重复或跳过准备（R36）");
+    return rejectBattleCommand(state, "须完成最终战补给后准备形态流程，不能重复或跳过准备");
   return {
     state: {
       ...state,
@@ -57,7 +57,7 @@ export function prepareFinalBattleForms(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: "最终战形态流程已建立；等待已核实Boss与房间部署，不开始战斗（R36、R-048）",
+        message: "最终战形态流程已建立；等待已核实Boss与房间部署，不开始战斗",
       },
     ],
   };
@@ -69,10 +69,7 @@ export function finishFinalBattleForm(state: GameState): ApplyResult {
     b = state.battle,
     sequence = readFinalFormSequence(state);
   if (!d || !b || !sequence?.current || sequence.progress.status !== "fighting")
-    return rejectBattleCommand(
-      state,
-      "须确认当前最终战形态实际被击败；不能凭普通战胜利推进（R36）",
-    );
+    return rejectBattleCommand(state, "须确认当前最终战形态实际被击败；不能凭普通战胜利推进");
   const turn = b.encounter?.turn;
   // R-044：Boss 战（含最终战）任何一场战斗英雄全灭 = 战役失败，不是形态推进。
   if (turn?.type === "halted" && turn.reason === "heroesDefeated")
@@ -81,7 +78,7 @@ export function finishFinalBattleForm(state: GameState): ApplyResult {
       events: [
         {
           type: "dungeonUpdated",
-          message: "最终战英雄全灭：战役失败（R-044）；不补人、不撤退、不推进下一形态",
+          message: "最终战英雄全灭：战役失败；不补人、不撤退、不推进下一形态",
         },
       ],
     };
@@ -100,10 +97,7 @@ export function finishFinalBattleForm(state: GameState): ApplyResult {
     bosses.some((e) => !e.dead) ||
     !b.entities.some((e) => e.side === "hero" && !e.dead)
   )
-    return rejectBattleCommand(
-      state,
-      "须确认当前最终战形态实际被击败；不能凭普通战胜利推进（R36）",
-    );
+    return rejectBattleCommand(state, "须确认当前最终战形态实际被击败；不能凭普通战胜利推进");
   const completedForms = [...sequence.progress.completedForms, sequence.current.id];
   const complete = completedForms.length === sequence.forms.length;
   return {
@@ -122,8 +116,8 @@ export function finishFinalBattleForm(state: GameState): ApplyResult {
       {
         type: "dungeonUpdated",
         message: complete
-          ? "Heart of Darkness已击败，最终战全部形态完成：战役胜利（R9、R41）"
-          : "当前形态已击败，战斗暂停等待下一形态部署；不休息、不恢复、不重排姿态（R36、R-035）",
+          ? "Heart of Darkness已击败，最终战全部形态完成：战役胜利"
+          : "当前形态已击败，战斗暂停等待下一形态部署；不休息、不恢复、不重排姿态",
       },
     ],
   };

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { basicQuests } from "./basic-quests";
-import type { BasicQuestId } from "./basic-quests";
+import { basicQuests } from "../../shared/quests/basic-quests";
+import type { BasicQuestId } from "../../shared/quests/basic-quests";
 
 /** QUEST：已接通任务的休息点数；R15休息后弃柴火。 */
 export const restPoints = (id: BasicQuestId) => basicQuests.find((q) => q.id === id)!.restPoints;

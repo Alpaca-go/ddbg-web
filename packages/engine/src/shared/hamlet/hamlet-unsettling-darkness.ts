@@ -17,7 +17,7 @@ export function applyUnsettlingDarkness(state: GameState): ApplyResult {
     d.heroes.some((hero) => hero.dead) ||
     hamletEventCompletionProblem(d)
   )
-    return rejectBattleCommand(state, "Unsettling Darkness须在完整回村与事件牌池下结算（R32）");
+    return rejectBattleCommand(state, "Unsettling Darkness须在完整回村与事件牌池下结算");
   const completed = completeHamletEvent({
     ...state,
     dungeon: { ...d, nextQuestStartingLight: UNSETTLING_DARKNESS.startingLight },
@@ -27,7 +27,7 @@ export function applyUnsettlingDarkness(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: "Unsettling Darkness：下次出征起始光照为4（卡面p4、R-048）",
+        message: "Unsettling Darkness：下次出征起始光照为4",
       },
       ...completed.events,
     ],

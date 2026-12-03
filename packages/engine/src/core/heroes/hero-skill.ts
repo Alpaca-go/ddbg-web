@@ -1854,7 +1854,7 @@ function formRequirementProblem(skill: HeroSkillCardView, combat: SkillCombatSta
   const direct = skill.rules?.directAttack;
   const heal = skill.rules?.healSupport;
   const requiredForm = direct?.requiredForm ?? heal?.requiredForm ?? skill.requiredForm;
-  if (requiredForm && combat.actor?.form !== requiredForm) return "技能需要对应的憎恶形态（R38）";
+  if (requiredForm && combat.actor?.form !== requiredForm) return "技能需要对应的憎恶形态";
   if (direct || heal || skill.rules?.special) return null;
   const required: SkillForm[] = [];
   for (const line of skill.effect_lines) {
@@ -1864,7 +1864,7 @@ function formRequirementProblem(skill: HeroSkillCardView, combat: SkillCombatSta
   if (required.length === 0) return null;
   const form = required[0];
   if (form === undefined || required.length !== 1 || required.some((item) => item !== form)) {
-    return "这张技能的形态限定读不清，不能确定要人形还是兽形（规则书第 38 页，R-048）";
+    return "这张技能的形态限定读不清，不能确定要人形还是兽形";
   }
   const current = combat.actor?.form;
   if (current === undefined) return null;
@@ -1941,17 +1941,17 @@ function selectFace(
   if (skill.rules?.directAttack) {
     if (face === "front") return { ok: true, skill };
     if (skill.rules.directAttack.requiredForm)
-      return { ok: false, reason: "憎恶技能身份、效果或背面与已核实卡面不符（R-048）" };
+      return { ok: false, reason: "憎恶技能身份、效果或背面与已核实卡面不符" };
   }
   if (skill.rules?.healSupport || skill.rules?.buffGuard || skill.rules?.control) {
     if (face === "front") return { ok: true, skill };
-    return { ok: false, reason: "憎恶技能身份、效果或背面与已核实卡面不符（R-048）" };
+    return { ok: false, reason: "憎恶技能身份、效果或背面与已核实卡面不符" };
   }
   try {
     const projected = projectAbominationSkill(skill, face);
     if (projected) return { ok: true, skill: projected };
   } catch {
-    return { ok: false, reason: "憎恶技能身份、效果或背面与已核实卡面不符（R-048）" };
+    return { ok: false, reason: "憎恶技能身份、效果或背面与已核实卡面不符" };
   }
   if (face === "front") return { ok: true, skill };
   const back = skill.back_face_skill;
@@ -2257,7 +2257,7 @@ function stanceProblem(skill: HeroSkillCardView, combat: SkillCombatState): stri
   if (mark === "unlit") {
     return "当前姿态没有点亮，不能使用这张技能（规则书第 19 页）";
   }
-  return "这张技能的该姿态没有标明点亮或未点亮，不能当作可用（R-048）";
+  return "这张技能的该姿态没有标明点亮或未点亮，不能当作可用";
 }
 
 type PrintedRange =
@@ -2372,10 +2372,10 @@ function rangeProblem(skill: HeroSkillCardView, combat: SkillCombatState): strin
       : "目标区域与使用者的距离不是卡面印的射程（规则书第 19 页）";
   }
   if (printed.kind === "null_numeric") {
-    return "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离（规则书第 19 页，R-048）";
+    return "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离";
   }
   if (printed.kind !== "exact") {
-    return "卡面没有恰好一个射程整数，不能把 Self 或 All Allies 当成距离 0（规则书第 19 页，R-048）";
+    return "卡面没有恰好一个射程整数，不能把 Self 或 All Allies 当成距离 0";
   }
   const reach = combat.targetAreaLower === true ? printed.distance + 1 : printed.distance;
   if (combat.areaDistance < printed.distance || combat.areaDistance > reach) {
@@ -2583,7 +2583,7 @@ function targetCountProblem(skill: HeroSkillCardView, combat: SkillCombatState):
     }
     return null;
   }
-  return "stats 行没有已命名的目标图标，不能把 Self、All Allies 或效果行里的图标当成区域内能选几个（规则书第 19 页，R-048）";
+  return "stats 行没有已命名的目标图标，不能把 Self、All Allies 或效果行里的图标当成区域内能选几个";
 }
 
 function combatProblem(combat: SkillCombatState): string | null {
@@ -2597,7 +2597,7 @@ function combatProblem(combat: SkillCombatState): string | null {
       (combat.trinketModifiers.dealNoDamage !== undefined &&
         typeof combat.trinketModifiers.dealNoDamage !== "boolean"))
   )
-    return "饰品修正必须是已核实整数（R26、R-048）";
+    return "饰品修正必须是已核实整数";
   const target = combat.target;
   if (target.side !== "hero" && target.side !== "monster") {
     return "目标阵营必须是 hero 或 monster";
@@ -2615,7 +2615,7 @@ function combatProblem(combat: SkillCombatState): string | null {
   }
   if (target.life !== undefined && !positiveInteger(target.life)) return "Life 必须是正整数";
   if (target.side === "hero" && target.life !== undefined) {
-    return "英雄 Life 不在这一层结算：规范化数据没有英雄 Life，死门骰哪几面是骷髅也没有命名（R-005）";
+    return "英雄 Life 不在这一层结算：规范化数据没有英雄 Life，死门骰哪几面是骷髅也没有命名";
   }
   if (target.side === "monster" && target.stress !== undefined) return "怪物没有压力轨";
   if (target.stress !== undefined && !isStress(target.stress)) {
@@ -2631,15 +2631,15 @@ function combatProblem(combat: SkillCombatState): string | null {
     return "targetInActorArea 必须是布尔值";
   }
   if (combat.targetInActorArea === true && target.side !== "hero") {
-    return "怪物目标不能算进使用者区域的压力（R-031）";
+    return "怪物目标不能算进使用者区域的压力";
   }
   if (combat.targetInActorArea === true && target.stress === undefined) {
-    return "目标在使用者的区域里，但没有压力（R-031）";
+    return "目标在使用者的区域里，但没有压力";
   }
 
   const actor = combat.actor;
   if (target.riposte === true && actor === undefined) {
-    return "目标有 Riposte，但没有攻击者可以承受反弹（R-017）";
+    return "目标有 Riposte，但没有攻击者可以承受反弹";
   }
   if (actor !== undefined) {
     if (typeof actor.id !== "string" || actor.id.length === 0) return "攻击者缺少 id";
@@ -2704,7 +2704,7 @@ function combatProblem(combat: SkillCombatState): string | null {
   if (!untargeted.ok) return untargeted.reason;
 
   if (beside.heroes !== null && beside.heroes.length > 0 && actor?.stress === undefined) {
-    return "同区域英雄的暴击压力要和使用者的压力一起结算（R-031）";
+    return "同区域英雄的暴击压力要和使用者的压力一起结算";
   }
   if (
     beside.heroes !== null &&
@@ -2801,17 +2801,17 @@ export function resolveHeroSkillEmptyAreaEffects(
   };
   if (readsAsSelfTarget(skill))
     return {
-      resolution: refuse(skill, context, "Self 技能不能选择空区域（R19）"),
+      resolution: refuse(skill, context, "Self 技能不能选择空区域"),
       healthEffects: [],
     };
   if (readPrintedTargets(skill).kind !== "exact")
     return {
-      resolution: refuse(skill, context, "空区域技能缺少已核实目标图标（R-048）"),
+      resolution: refuse(skill, context, "空区域技能缺少已核实目标图标"),
       healthEffects: [],
     };
   if (counts.monster > 0 && combat.guardedEnemyOmitted)
     return {
-      resolution: refuse(skill, context, "空区域没有选中必须优先攻击的 Guard 敌人（R-024）"),
+      resolution: refuse(skill, context, "空区域没有选中必须优先攻击的 Guard 敌人"),
       healthEffects: [],
     };
   const {
@@ -2859,7 +2859,7 @@ function resolveSkill(
   readonly critRecoveryDeferred?: true;
 } {
   if (skill.verification.unverified) {
-    return refuse(skill, combat, "未验证的技能不结算（R-048）");
+    return refuse(skill, combat, "未验证的技能不结算");
   }
   if (!Number.isInteger(roll) || roll < 1 || roll > 10) {
     return refuse(skill, combat, "d10 必须是 1 到 10 的整数");
@@ -2941,7 +2941,7 @@ function resolveSkill(
     allies &&
     (!allies.ok || allies.heroes === null || allies.heroes.some((h) => h.id === combat.actor?.id))
   )
-    return refuse(skill, combat, "变身需要完整且不含自身的存活队友列表（R38）");
+    return refuse(skill, combat, "变身需要完整且不含自身的存活队友列表");
   const stance = sourceSide === "hero" ? stanceProblem(active, combat) : null;
   if (stance !== null) return refuse(skill, combat, stance);
   const formLimit = formRequirementProblem(active, combat);
@@ -2975,7 +2975,7 @@ function resolveSkill(
         (s) => s.type === "icon" && !["confirmed", "confirmed_rulebook"].includes(s.icon.naming),
       )
     )
-      return refuse(skill, combat, "使用者条件伤害注解与已确认卡面不符（Q-172，R-048）");
+      return refuse(skill, combat, "使用者条件伤害注解与已确认卡面不符");
   }
   const legacyTransfer = activeRules.transfer;
   const statusTransfer = special?.kind === "transfer" || legacyTransfer !== undefined;
@@ -2994,13 +2994,12 @@ function resolveSkill(
         (s) => s.type === "icon" && !["confirmed", "confirmed_rulebook"].includes(s.icon.naming),
       )
     )
-      return refuse(skill, combat, "流血/腐蚀转移注解与已确认卡面不符（Q-173，R-048）");
+      return refuse(skill, combat, "流血/腐蚀转移注解与已确认卡面不符");
   }
   if (statusTransfer) {
-    if (target.side !== "hero")
-      return refuse(skill, combat, "流血/腐蚀转移只能以队友为目标（Q-173）");
+    if (target.side !== "hero") return refuse(skill, combat, "流血/腐蚀转移只能以队友为目标");
     if (!Array.isArray(target.statusStacks) || statusStackProblem(target.statusStacks))
-      return refuse(skill, combat, "流血/腐蚀转移缺少合法的队友状态堆（Q-173）");
+      return refuse(skill, combat, "流血/腐蚀转移缺少合法的队友状态堆");
   }
   for (const receipt of activeRules.receipts ?? []) {
     const line = active.effect_lines[receipt.lineIndex];
@@ -3017,7 +3016,7 @@ function resolveSkill(
         (s) => s.type === "icon" && !["confirmed", "confirmed_rulebook"].includes(s.icon.naming),
       )
     )
-      return refuse(skill, combat, "效果行签收与已确认卡面不符（R-048）");
+      return refuse(skill, combat, "效果行签收与已确认卡面不符");
     effectLineReceiptCount += 1;
   }
   const approvedHeal = activeRules.healSupport;
@@ -3045,7 +3044,7 @@ function resolveSkill(
         (s) => s.type === "icon" && !["confirmed", "confirmed_rulebook"].includes(s.icon.naming),
       )
     )
-      return refuse(skill, combat, "友方治疗注解与已确认卡面不符（R-048）");
+      return refuse(skill, combat, "友方治疗注解与已确认卡面不符");
     if (target.side !== "hero" || target.wounds === undefined) {
       return refuse(skill, combat, "友方治疗缺少英雄伤口轨");
     }
@@ -3088,7 +3087,7 @@ function resolveSkill(
         (s) => s.type === "icon" && !["confirmed", "confirmed_rulebook"].includes(s.icon.naming),
       )
     )
-      return refuse(skill, combat, "目标支持注解与已确认卡面不符（R-048）");
+      return refuse(skill, combat, "目标支持注解与已确认卡面不符");
     if (combat.light === undefined || (!emptyArea && target.stress === undefined))
       return refuse(skill, combat, "目标支持效果缺少光照或压力轨");
   }
@@ -3129,7 +3128,7 @@ function resolveSkill(
         (s) => s.type === "icon" && !["confirmed", "confirmed_rulebook"].includes(s.icon.naming),
       )
     )
-      return refuse(skill, combat, "目标压力注解与已确认卡面不符（R-048）");
+      return refuse(skill, combat, "目标压力注解与已确认卡面不符");
   }
   const damageBonusesAnn = activeRules.damageBonuses;
   const damageBonusAnn = activeRules.damage;
@@ -3141,7 +3140,7 @@ function resolveSkill(
       Array.from(damageBonusesAnn).some((b) => !b || typeof b !== "object") ||
       new Set(damageBonusesAnn.map((b) => b.lineIndex)).size !== damageBonusesAnn.length)
   )
-    return refuse(skill, combat, "多条条件伤害注解重复、缺失或与单条注解冲突（R-048）");
+    return refuse(skill, combat, "多条条件伤害注解重复、缺失或与单条注解冲突");
   const printedBonuses: readonly NonNullable<SkillRules["damage"]>[] =
     damageBonusesAnn ?? (damageBonusAnn ? [damageBonusAnn] : []);
   for (const bonus of printedBonuses) {
@@ -3163,7 +3162,7 @@ function resolveSkill(
         (s) => s.type === "icon" && !["confirmed", "confirmed_rulebook"].includes(s.icon.naming),
       )
     )
-      return refuse(skill, combat, "条件伤害注解与已确认卡面不符（R-048）");
+      return refuse(skill, combat, "条件伤害注解与已确认卡面不符");
   }
   const direct = activeRules.directAttack;
   const bonuses =
@@ -3178,7 +3177,7 @@ function resolveSkill(
       (!target.monsterTypeTags?.length ||
         target.monsterTypeTags.some((tag) => typeof tag !== "string" || !tag.trim()))
     )
-      return refuse(skill, combat, "条件伤害缺少已验证怪物类型（R-048）");
+      return refuse(skill, combat, "条件伤害缺少已验证怪物类型");
     if (
       !emptyArea &&
       (bonus.condition === "stunned" || bonus.condition === "blighted") &&
@@ -3188,8 +3187,8 @@ function resolveSkill(
         skill,
         combat,
         bonus.condition === "stunned"
-          ? "眩晕条件伤害缺少合法的当前状态堆（R-048）"
-          : "腐蚀条件伤害缺少合法的当前状态堆（R-048）",
+          ? "眩晕条件伤害缺少合法的当前状态堆"
+          : "腐蚀条件伤害缺少合法的当前状态堆",
       );
   }
   const statusesRead = readVerifiedStatusEffects(
@@ -3244,7 +3243,7 @@ function resolveSkill(
         (s) => s.type === "icon" && !["confirmed", "confirmed_rulebook"].includes(s.icon.naming),
       )
     )
-      return refuse(skill, combat, "Rallying Flare 注解与已确认卡面不符（R-048）");
+      return refuse(skill, combat, "Rallying Flare 注解与已确认卡面不符");
   }
   if (rallyingFlare && target.side === "hero") {
     statuses = {
@@ -3324,7 +3323,7 @@ function resolveSkill(
         return refuse(
           skill,
           combat,
-          "不以友方为目标的技能必须把有 Guard 的敌人选为目标之一，这次没有选中（规则书第 21 页，R-024）",
+          "不以友方为目标的技能必须把有 Guard 的敌人选为目标之一，这次没有选中",
         );
       }
     } else if (targets.size !== 1) {
@@ -3348,7 +3347,7 @@ function resolveSkill(
         return refuse(
           skill,
           combat,
-          "不以友方为目标的技能必须把有 Guard 的敌人选为目标之一，这次没有选中（规则书第 21 页，R-024）",
+          "不以友方为目标的技能必须把有 Guard 的敌人选为目标之一，这次没有选中",
         );
       }
     }

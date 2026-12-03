@@ -62,10 +62,7 @@ export function setDungeonStances(
     new Set(command.heroIds).size !== 4 ||
     command.heroIds.some((id) => !d.heroes.some((h) => h.id === id))
   )
-    return rejectBattleCommand(
-      state,
-      "探索姿态须在导航就绪/掷骰前，以四名存活英雄完整排列调整（R14、R-039）",
-    );
+    return rejectBattleCommand(state, "探索姿态须在导航就绪/掷骰前，以四名存活英雄完整排列调整");
   const heroes = command.heroIds.map((id, i) => {
     const hero = d.heroes.find((h) => h.id === id)!;
     const stance = DUNGEON_HERO_STANCES[i]!;
@@ -76,7 +73,7 @@ export function setDungeonStances(
     events: [
       {
         type: "dungeonUpdated",
-        message: `探索姿态：${command.heroIds.join(" → ")}；未花行动/资源或RNG（R14）`,
+        message: `探索姿态：${command.heroIds.join(" → ")}；未花行动/资源或RNG`,
       },
     ],
   };

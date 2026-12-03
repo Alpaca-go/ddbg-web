@@ -1,6 +1,5 @@
 {
  "schema": "ddbg-weald-hag-i-v1",
- "ruling": "R-254",
  "combatReady": false,
  "sources": {
   "combatFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_140x140_monster_large_FRONT.pdf",
@@ -77,8 +76,7 @@
   "id": "room_tile:weald:10", "rawId": "dungeon_tile:weald:p005",
   "roomId": "room:weald:10", "location": "weald", "number": 10, "name": "Hag",
   "source": {"file": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_WEALD_TILES_BACK.pdf", "page": 5, "face": "back"},
-  "ruling": "R-254", "geometryVerified": true, "geometryComplete": true, "usable": false,
-  "pendingReview": [],
+  "geometryVerified": true, "geometryComplete": true, "usable": false,
   "deployment": {
    "printReview": "verified",
    "heroes": {"aggressive": "A", "defensive": "I", "ranged": "J", "support": "J"},

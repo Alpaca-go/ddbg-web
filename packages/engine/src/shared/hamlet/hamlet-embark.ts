@@ -1,9 +1,12 @@
 import { UNSETTLING_DARKNESS } from "../../../../data/src/core/hamlet/hamlet-event-rules";
 import { WEALD_HIGHER_BOSS_ENTRIES } from "../../weald/bosses/higher-boss-entries";
 import { skillBelongsToFormalHero } from "../core/formal-roster-catalog";
-import { asQuestMapPairingQuest, basicQuests } from "../../../../data/src/core/quests/basic-quests";
-import { pickEmbarkQuestMapLayout } from "../../../../data/src/core/quests/quest-map-pairing";
-import { sandboxExpeditionEmbarkBlockReason } from "../../../../data/src/core/quests/quest-map-pairing";
+import {
+  asQuestMapPairingQuest,
+  basicQuests,
+} from "../../../../data/src/shared/quests/basic-quests";
+import { pickEmbarkQuestMapLayout } from "../../../../data/src/shared/quests/quest-map-pairing";
+import { sandboxExpeditionEmbarkBlockReason } from "../../../../data/src/shared/quests/quest-map-pairing";
 import {
   executeHamletQuestDrawMode,
   shuffleIds,
@@ -13,7 +16,7 @@ import {
   remainingQuestIdsSinglePool,
   type HamletQuestDrawOptionId,
 } from "./hamlet-location-quest-draw";
-import type { BasicQuestId } from "../../../../data/src/core/quests/basic-quests";
+import type { BasicQuestId } from "../../../../data/src/shared/quests/basic-quests";
 import {
   roomDistributionEmbarkBlockReason,
   roomDistributionSchema,
@@ -32,6 +35,7 @@ import { scoutAheadPlanProblem } from "./hamlet-scout-ahead";
 import { expandRoomDistributionForEmbark } from "../core/room-distribution-expand";
 import { roomCardsForQuest } from "../dungeon/dungeon-objective";
 import {
+  FACE_EMBARK_LAYOUT_PLACED,
   resolveFaceTheThreatEmbarkForChoose,
   resolveFaceTheThreatOfferAtNextQuest,
 } from "../../core/bosses/face-the-threat-embark-runtime";
@@ -56,8 +60,8 @@ function presentHamletNextQuestOffer(
     actorId: "party",
     prompt:
       offers.length === 1
-        ? `仅剩一张已接通${["", "I", "II", "III"][campaignLevel]}级任务：确认出征（R33、R-037）`
-        : "选择下一任务：抽到的两张中保留一张，另一张永久移出（R33、R-037）",
+        ? `仅剩一张已接通${["", "I", "II", "III"][campaignLevel]}级任务：确认出征`
+        : "选择下一任务：抽到的两张中保留一张，另一张永久移出",
     options: offers.map((id) => {
       const quest = basicQuests.find((q) => q.id === id)!;
       return { id, label: quest.name };
@@ -122,7 +126,7 @@ export function applyTemporarySkillUpgrades(
       !Array.isArray(hero.skillIds) ||
       new Set(hero.skillIds).size !== hero.skillIds.length
     )
-      return { reason: "铁匠临时技能计划无效，未出征（R34）" };
+      return { reason: "铁匠临时技能计划无效，未出征" };
     let skillIds = [...hero.skillIds];
     for (const plan of plans) {
       const original = catalog.skills.find((s) => s.id === plan.originalSkillId);
@@ -139,7 +143,7 @@ export function applyTemporarySkillUpgrades(
         ![2, 3].includes(temporary.level) ||
         temporary.level < original.level
       )
-        return { reason: "临时技能卡缺失、未核实或与原卡不匹配，未出征（R-048/R34）" };
+        return { reason: "临时技能卡缺失、未核实或与原卡不匹配，未出征" };
       skillIds = skillIds.map((id) => (id === plan.originalSkillId ? plan.temporarySkillId : id));
     }
     next.push({
@@ -201,8 +205,7 @@ export function washNomadDisplay(
 function embarkProblem(state: GameState, allowPending: boolean): string | null {
   const d = state.dungeon,
     h = d?.hamlet;
-  if (h?.finalPreparation)
-    return "最后村庄准备后应进入最终战，不能重新抽普通任务；最终战尚未接线（R36）";
+  if (h?.finalPreparation) return "最后村庄准备后应进入最终战，不能重新抽普通任务；最终战尚未接线";
   if (
     !d ||
     state.battle ||
@@ -247,7 +250,7 @@ function embarkProblem(state: GameState, allowPending: boolean): string | null {
     !Number.isSafeInteger(d.cursor) ||
     d.cursor < 0
   )
-    return "须在村庄准备完成后、无待选且四名已核实英雄（I–III，技能槽=2+HL）齐全时出征下一任务（R32/R33、R-051）";
+    return "须在村庄准备完成后、无待选且四名已核实英雄（I–III，技能槽=2+HL）齐全时出征下一任务";
   return (
     scoutAheadPlanProblem(d.nextQuestRoomReveals) ??
     buildingLevelsProblem(d) ??
@@ -273,13 +276,13 @@ export function offerNextQuest(state: GameState): ApplyResult {
     // 同级内上一任务必须已记入弃置才算非法重复；跨级推进后旧任务本就在弃置中（R-037）。
     (discarded.includes(current) && currentQuest.level === campaignLevel)
   )
-    return rejectBattleCommand(state, "上一任务弃置记录无效，未抽下一任务（R-037）");
+    return rejectBattleCommand(state, "上一任务弃置记录无效，未抽下一任务");
 
   // §14.7.1 / §14.7.3 / R-191：Act III Boss 后不再抽普通任务或 2 选 1，唯一入口是最暗地牢。
   if (darkestActEntryPending(d))
     return rejectBattleCommand(
       state,
-      "第 4 幕只打一张最暗任务：Act III Boss 后的村庄阶段结束后用「进入最暗地牢」入口（§14.7.1/§14.7.3 / R-191），不再抽普通任务",
+      "第 4 幕只打一张最暗任务：Act III Boss 后的村庄阶段结束后用「进入最暗地牢」入口，不再抽普通任务",
     );
 
   const faceOffer = resolveFaceTheThreatOfferAtNextQuest(state);
@@ -290,7 +293,7 @@ export function offerNextQuest(state: GameState): ApplyResult {
     const pending = {
       id: `hamlet-next-quest:${d.decision}`,
       actorId: "party",
-      prompt: "当前幕普通任务已完成：出征 Face the Threat!（spec §14.1 / R30；不抽任务卡）",
+      prompt: "当前幕普通任务已完成：出征 Face the Threat!（不抽任务卡）",
       options: [{ id: FACE_THE_THREAT_QUEST_ID, label: faceQuest.name }],
     };
     return {
@@ -334,7 +337,7 @@ export function offerNextQuest(state: GameState): ApplyResult {
     if (!allRemaining.length)
       return rejectBattleCommand(
         state,
-        `已无剩余已接通${["", "I", "II", "III"][campaignLevel]}级任务可出征（R-037）`,
+        `已无剩余已接通${["", "I", "II", "III"][campaignLevel]}级任务可出征`,
       );
     if (allRemaining.length === 1)
       return presentHamletNextQuestOffer(state, d, campaignLevel, [allRemaining[0]!], d.cursor);
@@ -348,7 +351,7 @@ export function offerNextQuest(state: GameState): ApplyResult {
     if (!modes.length)
       return rejectBattleCommand(
         state,
-        `已无剩余已接通${["", "I", "II", "III"][campaignLevel]}级任务可出征（R-037）`,
+        `已无剩余已接通${["", "I", "II", "III"][campaignLevel]}级任务可出征`,
       );
     if (modes.length === 1) {
       const drawn = executeHamletQuestDrawMode(
@@ -393,7 +396,7 @@ export function offerNextQuest(state: GameState): ApplyResult {
   if (!remaining.length)
     return rejectBattleCommand(
       state,
-      `已无剩余已接通${["", "I", "II", "III"][campaignLevel]}级任务可出征（R-037）`,
+      `已无剩余已接通${["", "I", "II", "III"][campaignLevel]}级任务可出征`,
     );
   const drawn = shuffleIds(remaining, state.seed, d.cursor);
   const offers = drawn.deck.slice(0, Math.min(2, remaining.length)) as BasicQuestId[];
@@ -477,9 +480,9 @@ export function chooseNextQuest(
   const faceEmbark = resolveFaceTheThreatEmbarkForChoose(state, optionId);
   if (faceEmbark.kind === "refused") return faceEmbark.result;
   if (!isFaceTheThreatQuestId(quest.id) && quest.level !== campaignLevel)
-    return rejectBattleCommand(state, "任务等级与战役等级不符，未出征（R35 / R-037）");
+    return rejectBattleCommand(state, "任务等级与战役等级不符，未出征");
   if (d.trinkets!.level !== campaignLevel)
-    return rejectBattleCommand(state, "地牢饰品等级须等于战役等级，未出征（R35）");
+    return rejectBattleCommand(state, "地牢饰品等级须等于战役等级，未出征");
   const applied = applyTemporarySkillUpgrades(d.heroes, d.battleCatalog!);
   if ("reason" in applied) return rejectBattleCommand(state, applied.reason);
   const washed = washNomadDisplay(d.trinkets!, state.seed, d.cursor);
@@ -498,7 +501,7 @@ export function chooseNextQuest(
   const slots = parsedLayout.nodes.filter((n) => n.kind === "room");
   const kinds = distribution.counts.flatMap((c) => Array.from({ length: c.count }, () => c.kind));
   if (kinds.length !== slots.length || parsedLayout.unresolvedMarkers?.length)
-    return rejectBattleCommand(state, "下一任务地图/代币不一致，未出征（R-046）");
+    return rejectBattleCommand(state, "下一任务地图/代币不一致，未出征");
   let shuffled;
   try {
     shuffled =
@@ -515,7 +518,7 @@ export function chooseNextQuest(
   ].filter((id) => !priorDiscarded.includes(id));
   const discardedQuests = [...priorDiscarded, ...newlyDiscarded];
   if (new Set(discardedQuests).size !== discardedQuests.length)
-    return rejectBattleCommand(state, "任务弃置列表冲突，未出征（R-037）");
+    return rejectBattleCommand(state, "任务弃置列表冲突，未出征");
   const { last: _last, ...curioBase } = d.curio!;
   void _last;
   let locationDecks;
@@ -659,7 +662,7 @@ export function chooseNextQuest(
             ? {
                 ...faceEmbark.plan,
                 roomPlacement: "edgeRoomsR30" as const,
-                layoutWiringHold: "R30 边缘房代币已布置；Boss 专属战斗房间由各 Boss deploy* 绑定",
+                layoutWiringHold: FACE_EMBARK_LAYOUT_PLACED,
               }
             : faceEmbark.plan,
         }
@@ -673,7 +676,7 @@ export function chooseNextQuest(
     } catch (error) {
       return rejectBattleCommand(
         state,
-        error instanceof Error ? error.message : "最暗地牢布置失败（R-048）",
+        error instanceof Error ? error.message : "最暗地牢布置失败",
       );
     }
     return {
@@ -681,7 +684,7 @@ export function chooseNextQuest(
       events: [
         {
           type: "dungeonUpdated",
-          message: `出征 ${quest.name}：最暗地牢布置完成（16 房间、3 Boss 位、最暗怪物池；R36/R-121）；第 4 幕只此一张最暗任务（§14.7.3 / R-191）`,
+          message: `出征 ${quest.name}：最暗地牢布置完成（16 房间、3 Boss 位、最暗怪物池）；第 4 幕只此一张最暗任务`,
         },
       ],
     };
@@ -695,14 +698,14 @@ export function chooseNextQuest(
     quest.id === "quest:p011" ? "；Warm Up the Halls待开局改Torch（QUEST p11）" : "";
   const faceNote =
     faceEmbark.kind === "ok"
-      ? `；Face the Threat→${faceEmbark.plan.resolvedScriptId}（${faceEmbark.plan.combatEntry.combatMonsterCardId}；${bossEdgeRooms ? "R30 边缘房与专属战斗房间已接线" : "layout hold"}）`
+      ? `；Face the Threat→${faceEmbark.plan.resolvedScriptId}（${faceEmbark.plan.combatEntry.combatMonsterCardId}；${bossEdgeRooms ? "边缘房代币已布置" : "等待布置边缘房代币"}）`
       : "";
   return {
     state: { ...state, dungeon: next },
     events: [
       {
         type: "dungeonUpdated",
-        message: `出征 ${quest.name}：临时技能已装备，游商陈列已洗回，等待开局补给（R12/R33/R34）；未选/已完成任务永久弃置${lightNote}${merchantNote}${warmUpNote}${faceNote}`,
+        message: `出征 ${quest.name}：临时技能已装备，游商陈列已洗回，等待开局补给；未选/已完成任务永久弃置${lightNote}${merchantNote}${warmUpNote}${faceNote}`,
       },
     ],
   };

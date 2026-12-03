@@ -1,4 +1,4 @@
-import { ANCESTOR_FIRST_FORM_SKILLS } from "../../../../../data/src/core/bosses/ancestor";
+import { ANCESTOR_FIRST_FORM_SKILLS } from "../../../../../data/src/core/bosses/ancestor/ancestor";
 import {
   rejectBattleCommand,
   type BattleEntity,
@@ -105,7 +105,7 @@ function ancestor1Actor(
     actor.dead ||
     actor.monsterCardId !== ANCESTOR_1_MONSTER_CARD_ID
   )
-    return rejectBattleCommand(state, "仅 Ancestor 1 实体可执行 Perfect Replication（R-048）");
+    return rejectBattleCommand(state, "仅 Ancestor 1 实体可执行 Perfect Replication");
   const occupied = occupiedMonsterStanceIndexes(battle);
   if (!pickOpenMonsterStance(occupied, 1))
     return rejectBattleCommand(
@@ -132,17 +132,17 @@ export function applyAncestor1PerfectReplication(
   const cardId = PERFECT_REPLICATION_SUMMON_CARD_ID;
   const card = readMonsterCard(state, battle, cardId);
   if (!card || !Number.isInteger(card.life) || card.life < 1)
-    return rejectBattleCommand(state, `${cardId} 缺少 Life 或战斗目录条目（R-048）`);
+    return rejectBattleCommand(state, `${cardId} 缺少 Life 或战斗目录条目`);
   const dodge = readMonsterDodge(card);
   if (dodge === undefined)
-    return rejectBattleCommand(state, `${cardId} 缺少已核实 Dodge，保留 hold（R-048）`);
+    return rejectBattleCommand(state, `${cardId} 缺少已核实 Dodge，保留 hold`);
 
   const stanceSlots = readMonsterStanceSlots(card);
   const stance = pickOpenMonsterStance(occupiedMonsterStanceIndexes(battle), stanceSlots);
   if (!stance)
     return rejectBattleCommand(
       state,
-      "Perfect Replication：无可用怪物姿态占位（final-monster-* 占位；R-048）",
+      "Perfect Replication：无可用怪物姿态占位（使用最终战临时部署区域）",
     );
 
   const entity: BattleEntity = {
@@ -183,11 +183,7 @@ export function applyAncestor1PerfectReplication(
     ...attackEvents,
     {
       type: "dungeonUpdated",
-      message:
-        description +
-        (attackEvents.length
-          ? "（Guard）"
-          : "（Guard；boss_ability:p034；当前牌堆洗入1张先攻，R31）"),
+      message: description + (attackEvents.length ? "（Guard）" : "（Guard；当前牌堆洗入1张先攻）"),
     },
   ];
   const ended = attackEvents.length ? endAfterCasualties({ state: guarded, events }) : null;

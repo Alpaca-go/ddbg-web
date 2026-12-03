@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import rooms from "../../../../data/normalized/corebox/stygian_rooms.json";
-import { basicQuests } from "../../../../data/src/core/quests/basic-quests";
+import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
 import type { BattleArea, BattleEntity } from "../../../src/shared/battle/battle";
 import { applySpikedPit } from "../../../src/core/rooms/battle-spiked-pit";
 import { endRoundInvocation } from "../../../src/core/rooms/battle-invocation";

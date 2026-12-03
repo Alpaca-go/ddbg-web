@@ -7,7 +7,7 @@ import {
   darkestMonsterPoolFileSchema,
   darkestDungeonMonsterInstances,
 } from "../../../../data/src/core/monsters/darkest-monster-pool";
-import { coreQuestMapLayouts } from "../../../../data/src/core/quests/quest-map-pairing";
+import { coreQuestMapLayouts } from "../../../../data/src/shared/quests/quest-map-pairing";
 import type { DungeonLayout, RoomTokenKind } from "../../../../data/src/core/tiles/dungeon-layout";
 import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
 import { R121_BOSS_SLOT_LAYOUTS } from "../bosses/default-boss-hooks";
@@ -48,7 +48,7 @@ export function placeDarkestRooms(seed: number, kinds: readonly RoomTokenKind[],
     kinds.length !== 16 ||
     kinds.filter((k) => k === "objective").length !== 1
   )
-    throw new Error("最暗布置需要两张获批地图与16枚含唯一目标的代币（R36）");
+    throw new Error("最暗布置需要两张获批地图与16枚含唯一目标的代币");
   const layout: DungeonLayout = shuffle(maps)[0]!;
   const bossIds = R121_BOSS_SLOT_LAYOUTS[layout.id as keyof typeof R121_BOSS_SLOT_LAYOUTS];
   if (
@@ -59,7 +59,7 @@ export function placeDarkestRooms(seed: number, kinds: readonly RoomTokenKind[],
     layout.nodes.filter((n) => n.slotKind === "boss").length !== 3 ||
     bossIds.some((id) => !layout.nodes.some((n) => n.id === id && n.slotKind === "boss"))
   )
-    throw new Error("最暗 Boss 位布局未获批（R-121）");
+    throw new Error("最暗 Boss 位布局未获批");
   const other = shuffle(kinds.filter((k) => k !== "objective"));
   const special = shuffle(["objective" as RoomTokenKind, ...other.slice(0, 2)]);
   const rest = shuffle(other.slice(2));
@@ -107,7 +107,7 @@ export function setupDarkestDungeon(
   const roomDeck = placed.shuffle(
     d.roomCards.cards.filter((c) => c.location === "darkestDungeon" && !c.boss).map((c) => c.id),
   );
-  if (roomDeck.length !== 8) throw new Error("最暗房间牌池须为完整八张普通房间（R36）");
+  if (roomDeck.length !== 8) throw new Error("最暗房间牌池须为完整八张普通房间");
   let trinkets = d.trinkets;
   while (trinkets.level < 3) {
     const switched = switchTrinketDungeonLevel(
@@ -154,12 +154,12 @@ export function prepareDarkestRoom(state: GameState): ApplyResult {
   const card = cards.cards.find(
     (c) => c.id === cardId && c.location === "darkestDungeon" && c.boss === objective,
   );
-  if (!card) return refuse("最暗房间堆已空或专属房间身份缺失（R36）");
+  if (!card) return refuse("最暗房间堆已空或专属房间身份缺失");
   const selected = readRoomTile(card);
   const blockedReason =
     selected.status === "matched"
       ? `${card.name}：已匹配获批板块；下一步从最暗26张牌堆部署怪物`
-      : `${card.name}：最暗房间几何与战斗部署待审核；已记录原牌，不改抽遗迹房间（R-048）`;
+      : `${card.name}：最暗房间几何与战斗部署待审核；已记录原牌，不改抽遗迹房间`;
   return {
     state: {
       ...state,

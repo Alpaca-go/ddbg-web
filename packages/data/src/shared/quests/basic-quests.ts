@@ -1,0 +1,218 @@
+import {
+  coreFirstQuestDefinitions,
+  coreLaterQuestDefinitions,
+} from "../../core/quests/quest-definitions";
+import {
+  wealdHigherQuestDefinitions,
+  wealdLevelOneQuestDefinitions,
+} from "../../weald/quests/quest-definitions";
+import coreQuestCards from "../../../normalized/corebox/quest_cards.json";
+import wealdQuestCards from "../../../normalized/extension/weald/quest_cards.json";
+import wealdHigherQuestCards from "../../../normalized/extension/weald/higher_quests.json";
+import {
+  randomNonObjectiveRoomKinds,
+  roomDistributionSchema,
+  roomDistributionTokenTotal,
+  type RoomDistribution,
+} from "../../core/tiles/dungeon-layout";
+import { cardContentPack, packEnabled, type ContentPackId } from "../content-packs";
+import type { QuestExpeditionRegion } from "./quest-map-pairing";
+import { QUEST_FRONT } from "../../core/quests/quest-cards";
+import { WEALD_QUEST_FRONT } from "../../weald/quests/quest-cards";
+
+export type QuestXpKind =
+  | "all"
+  | "treasure"
+  | "lair"
+  | "gold"
+  | "objective"
+  | "curio"
+  | "dark"
+  | "camp"
+  | "flat"
+  | "broughtBack";
+
+/** R-246：卡面「1 XP / Necrotic Fungus brought back」计数对象（非清房）。 */
+export type QuestBroughtBackSubject = "necroticFungus";
+
+export type QuestPrintedXpCapOptions = {
+  /** brought back 数量；`xpKind: broughtBack` 时必填。 */
+  readonly broughtBackCount?: number;
+};
+
+/** 遗迹任务默认出征地点；单任务以 `expeditionRegion` 为准（R-116）。 */
+export const basicQuestExpeditionRegion: QuestExpeditionRegion = "ruins";
+
+export function asQuestMapPairingQuest(quest: (typeof basicQuests)[number]) {
+  return {
+    id: quest.id,
+    distribution: quest.distribution,
+    expeditionRegion: quest.expeditionRegion,
+  };
+}
+
+/** 官方R15 / R29、QUEST：已核对可出征任务；name 沿用界面与旧存档中的显示名称。 */
+const questDefinitions = [
+  ...coreFirstQuestDefinitions,
+  ...wealdLevelOneQuestDefinitions,
+  ...coreLaterQuestDefinitions,
+  ...wealdHigherQuestDefinitions,
+] as const;
+
+const printedQuestCards = new Map(
+  [...coreQuestCards.cards, ...wealdQuestCards.cards, ...wealdHigherQuestCards.cards].map(
+    (card) => [card.id, card] as const,
+  ),
+);
+
+export const basicQuests = questDefinitions.map((quest) => {
+  const card = printedQuestCards.get(quest.id);
+  if (
+    !card ||
+    (card.level !== quest.level &&
+      !(card.level === null && "bossQuest" in quest && quest.bossQuest))
+  )
+    throw new Error(`${quest.id} 任务目录缺印刷卡或等级不一致`);
+  // 核心任务的分布来源只登记印刷定位；R/Q、图样哈希与审阅日期留在裁定和审阅文档。
+  const corePage = /^quest:p(\d{3})$/.exec(quest.id)?.[1];
+  if (corePage && quest.distribution.source !== `${QUEST_FRONT} p${Number(corePage)}`)
+    throw new Error(`${quest.id} 任务分布来源不是印刷定位`);
+  const wealdPage = /^quest:weald:p(\d{3})$/.exec(quest.id)?.[1];
+  if (wealdPage && quest.distribution.source !== `${WEALD_QUEST_FRONT} p${Number(wealdPage)}`)
+    throw new Error(`${quest.id} 任务分布来源不是印刷定位`);
+  return { ...quest, printedName: card.name, restPoints: card.restPoints };
+});
+
+export type BasicQuestId = (typeof basicQuests)[number]["id"];
+export type CampaignLevel = 1 | 2 | 3;
+
+/** 战役「抽 2 选 1」普通出征池（R33、R-030）；不含 Boss 任务卡（R-120）与未开放地点战役。 */
+export function questsForCampaignLevel(level: CampaignLevel) {
+  return basicQuests.filter(
+    (q) =>
+      q.level === level && !("bossQuest" in q && q.bossQuest) && q.expeditionRegion !== "weald",
+  );
+}
+
+/** 按战役内容包过滤已登记任务（W-02；与 `sourcesForContentPacks` 同一 packEnabled 语义）。 */
+export function questsForContentPacks(level: CampaignLevel, packs?: readonly ContentPackId[]) {
+  return questsForCampaignLevel(level).filter((q) => packEnabled(packs, cardContentPack(q)));
+}
+
+export function basicQuestEnabledForContentPacks(
+  questId: string,
+  packs?: readonly ContentPackId[],
+): boolean {
+  const quest = basicQuests.find((q) => q.id === questId);
+  if (!quest) return false;
+  return packEnabled(packs, cardContentPack(quest));
+}
+
+/** I 级正式生产路径（R-272）：p001–p005（须选 Weald 包）；村庄 I 级池仍经 `questsForCampaignLevel` 排除 Weald。 */
+export const SANDBOX_WEALD_EMBARK_QUEST_IDS = [
+  "quest:weald:p001",
+  "quest:weald:p002",
+  "quest:weald:p003",
+  "quest:weald:p004",
+  "quest:weald:p005",
+] as const;
+export type SandboxWealdEmbarkQuestId = (typeof SANDBOX_WEALD_EMBARK_QUEST_IDS)[number];
+
+export function isSandboxWealdEmbarkQuest(questId: string): questId is SandboxWealdEmbarkQuestId {
+  return (SANDBOX_WEALD_EMBARK_QUEST_IDS as readonly string[]).includes(questId);
+}
+
+/** II／III 正式生产路径（`wealdHigherQuestOffers: "tasks-v1"`，R-264／R-265／R-272）。 */
+export const FORMAL_WEALD_HIGHER_TASK_QUEST_IDS = [
+  "quest:weald:p006",
+  "quest:weald:p007",
+  "quest:weald:p008",
+  "quest:weald:p009",
+  "quest:weald:p010",
+  "quest:weald:p011",
+  "quest:weald:p012",
+  "quest:weald:p013",
+  "quest:weald:p014",
+  "quest:weald:p015",
+] as const;
+
+/** 沙盒 / 调试出征：I 级普通任务 + 已接通的 Boss 任务卡（R-120）；不含未开放 Weald 地点。 */
+export function sandboxEmbarkQuests() {
+  return basicQuests.filter(
+    (q) => (q.level === 1 && q.expeditionRegion !== "weald") || ("bossQuest" in q && q.bossQuest),
+  );
+}
+
+/** 按内容包追加已接线沙盒 Weald 任务（须含 weald 包）。 */
+export function sandboxEmbarkQuestsForPacks(packs?: readonly ContentPackId[]) {
+  const base = sandboxEmbarkQuests();
+  if (!packs?.includes("weald")) return base;
+  const extra = basicQuests.filter((q) => isSandboxWealdEmbarkQuest(q.id));
+  return [...base, ...extra];
+}
+
+/** 任务卡印刷 XP 上限（R-038）；Boss 定额见 R-122 `flatXp`。 */
+export function questPrintedXpCap(
+  quest: (typeof basicQuests)[number],
+  options?: QuestPrintedXpCapOptions,
+): number {
+  if (quest.xpKind === "flat") return quest.flatXp;
+  if (quest.xpKind === "gold" || quest.xpKind === "camp") return 3;
+  if (quest.xpKind === "broughtBack") {
+    const count = options?.broughtBackCount;
+    if (count === undefined) {
+      throw new Error(
+        `${quest.id}：questPrintedXpCap 需要 broughtBackCount（R-246；1 XP / Necrotic Fungus brought back）`,
+      );
+    }
+    return Math.min(3, count * quest.roomsPerXp);
+  }
+  const roomQuest = quest as Extract<(typeof basicQuests)[number], { maxRooms: number }>;
+  return Math.min(3, roomQuest.maxRooms / roomQuest.roomsPerXp);
+}
+
+export function readBasicQuest(input: unknown) {
+  const parsed = roomDistributionSchema.safeParse(input);
+  if (!parsed.success) return null;
+  const quest = basicQuests.find((q) => q.id === parsed.data.questId);
+  if (!quest || !storedDistributionMatchesQuest(parsed.data, quest.distribution)) return null;
+  return quest;
+}
+
+/** 出征后 state 存展开 counts；模板 JSON 可含 randomizeNonObjective。 */
+export function storedDistributionMatchesQuest(
+  stored: RoomDistribution,
+  template: RoomDistribution,
+) {
+  if (stored.questId !== template.questId) return false;
+  if (!template.randomizeNonObjective) return matchesQuestCounts(stored.counts, template.counts);
+  const fixed = template.counts;
+  for (const f of fixed) {
+    const row = stored.counts.find((c) => c.kind === f.kind);
+    if (!row || row.count !== f.count) return false;
+  }
+  const fixedKinds = new Set(fixed.map((c) => c.kind));
+  const randomRows = stored.counts.filter((c) => !fixedKinds.has(c.kind));
+  const randomTotal = randomRows.reduce((n, c) => n + c.count, 0);
+  if (randomTotal !== template.randomizeNonObjective) return false;
+  const allowed =
+    template.questId === "quest:weald:p008"
+      ? ["empty", "dark", "curio", "treasure", "trap"]
+      : randomNonObjectiveRoomKinds;
+  if (
+    randomRows.some(
+      (c) => !allowed.includes(c.kind) || (template.questId === "quest:weald:p008" && c.count > 3),
+    )
+  )
+    return false;
+  return roomDistributionTokenTotal(stored) === roomDistributionTokenTotal(template);
+}
+export function matchesQuestCounts(
+  actual: readonly { kind: string; count: number }[],
+  expected: readonly { kind: string; count: number }[],
+) {
+  return (
+    actual.length === expected.length &&
+    expected.every((e) => actual.some((a) => a.kind === e.kind && a.count === e.count))
+  );
+}

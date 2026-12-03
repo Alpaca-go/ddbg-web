@@ -1,6 +1,9 @@
 import monsterSource from "../../../../data/normalized/corebox/monster_pool.json";
 import trinketSource from "../../../../data/normalized/corebox/trinket.json";
-import { basicQuests, questsForCampaignLevel } from "../../../../data/src/core/quests/basic-quests";
+import {
+  basicQuests,
+  questsForCampaignLevel,
+} from "../../../../data/src/shared/quests/basic-quests";
 import {
   monsterPoolFileSchema,
   ruinsMonsterPool,
@@ -31,7 +34,7 @@ export function buildRuinsActTransitionPlan(
     new Set(defeatedBosses).size !== defeatedBosses.length ||
     defeatedBosses.some((id) => !RUINS_BOSS_IDENTITIES.includes(id))
   )
-    throw new Error("升幕计划须有对应数量的不重复Ruins Boss击败记录（R35）");
+    throw new Error("升幕计划须有对应数量的不重复Ruins Boss击败记录");
   if (
     new Set(removedQuestIds).size !== removedQuestIds.length ||
     removedQuestIds.some(
@@ -39,7 +42,7 @@ export function buildRuinsActTransitionPlan(
         !basicQuests.some((q) => q.id === id && q.level <= fromLevel && q.id !== "quest:p019"),
     )
   )
-    throw new Error("任务移出记录须为当前或先前等级的普通任务（R-037）");
+    throw new Error("任务移出记录须为当前或先前等级的普通任务");
   const toLevel = (fromLevel + 1) as 2 | 3;
   const retiredQuestIds = [
     ...new Set([
@@ -94,9 +97,7 @@ export function buildWealdActTransitionPlan(
     new Set(defeatedWealdBosses).size !== defeatedWealdBosses.length ||
     defeatedWealdBosses.some((id) => !WEALD_BOSS_IDENTITIES.includes(id))
   )
-    throw new Error(
-      "升幕计划须有对应幕次的不重复战役 Boss 击败记录（遗迹与 Weald 合计）（W3／R35）",
-    );
+    throw new Error("升幕计划须有对应幕次的不重复战役 Boss 击败记录（遗迹与 Weald 合计）");
   if (
     new Set(removedQuestIds).size !== removedQuestIds.length ||
     removedQuestIds.some((id) => {
@@ -108,7 +109,7 @@ export function buildWealdActTransitionPlan(
       return quest.expeditionRegion !== undefined && quest.expeditionRegion !== "ruins";
     })
   )
-    throw new Error("任务移出记录须为当前或先前等级的普通任务（遗迹或 Weald）（R-037）");
+    throw new Error("任务移出记录须为当前或先前等级的普通任务（遗迹或 Weald）");
   const toLevel = (fromLevel + 1) as 2 | 3;
   const higherTasks = "tasks-v1" as const;
   const retiredQuestIds = [

@@ -119,21 +119,19 @@ export function prepareMonsterAction(
   const actor = battle.entities.find((entry) => entry.id === command.actorId);
   const card = battle.monsters?.find((entry) => entry.id === actor?.monsterCardId);
   if (!actor || actor.side !== "monster" || actor.dead || !card)
-    return rejectBattleCommand(state, "怪物或已关联卡牌不可用（R-048）");
+    return rejectBattleCommand(state, "怪物或已关联卡牌不可用");
   if (actor.monsterCardId === HAG_I_CAULDRON_FULL_MONSTER_CARD_ID && battle.hagCauldron)
     return applyHagIBoil(state, actor.id);
   if (actor.oneBodyPoolId) {
-    if (actor.life === undefined)
-      return rejectBattleCommand(state, "One Body 部位缺少共享 Life（R-048）");
-  } else if (actor.life !== card.life)
-    return rejectBattleCommand(state, "怪物或已关联卡牌不可用（R-048）");
+    if (actor.life === undefined) return rejectBattleCommand(state, "One Body 部位缺少共享 Life");
+  } else if (actor.life !== card.life) return rejectBattleCommand(state, "怪物或已关联卡牌不可用");
   const stances: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
   const position = stances.indexOf(actor.stance!);
   if (position < 0 || (actor.stanceSlots !== 1 && actor.stanceSlots !== 2))
-    return rejectBattleCommand(state, "缺少已核实的怪物姿态 / 占格数（R-048）");
+    return rejectBattleCommand(state, "缺少已核实的怪物姿态 / 占格数");
   const occupied = stances.slice(position, position + actor.stanceSlots);
   if (occupied.length !== actor.stanceSlots)
-    return rejectBattleCommand(state, "怪物姿态占格超出轨道（R17）");
+    return rejectBattleCommand(state, "怪物姿态占格超出轨道");
   const pounderTurn = preparePounderITurn(state, actor.id);
   if (pounderTurn) return pounderTurn;
   if (isInvokingMonster(battle, actor.id)) return moveInvokingMonster(state, actor.id);
@@ -187,7 +185,7 @@ export function prepareMonsterAction(
     const script = scriptId ? getBossScript(scriptId) : undefined;
     const slot = script ? readSwinePrinceIWilburMarkSkillSlot(script) : null;
     if (slot === null) {
-      return rejectBattleCommand(state, "Wilbur Mark AI 未声明（R-048）");
+      return rejectBattleCommand(state, "Wilbur Mark AI 未声明");
     }
     const attack = readMonsterAttackView(card, slot);
     if (attack.status === "refused") {
@@ -199,7 +197,7 @@ export function prepareMonsterAction(
     const script = scriptId ? getBossScript(scriptId) : undefined;
     const slot = script ? readHagIIntoThePotSkillSlot(script) : null;
     if (slot === null) {
-      return rejectBattleCommand(state, "Hag Into the Pot! AI 未声明（R-048）");
+      return rejectBattleCommand(state, "Hag Into the Pot! AI 未声明");
     }
     const attack = readMonsterAttackView(card, slot);
     if (attack.status === "refused") {
@@ -312,7 +310,7 @@ export function prepareMonsterAction(
           effects: self.effects,
           ...(self.selfHeal === undefined ? {} : { selfHeal: self.selfHeal }),
           ...(self.cleanse ? { cleanse: true as const } : {}),
-          message: "怪物纯自身状态技能已生效；不掷攻击骰（R19–20/R24）",
+          message: "怪物纯自身状态技能已生效；不掷攻击骰",
         },
         ...applied.events,
       ],
@@ -330,7 +328,7 @@ export function prepareMonsterAction(
       !battle.areas.some((area) => area.id === actor.areaId) ||
       !battle.areas.some((area) => area.id === hero.areaId)
     )
-      return rejectBattleCommand(state, "角色区域不在已核实几何内（R-048）");
+      return rejectBattleCommand(state, "角色区域不在已核实几何内");
     if (isDarkestSupportSkill(card.id, selected.skillSlot) && hero.id === actor.id) {
       const attack = readMonsterAttackView(card, selected.skillSlot);
       if (attack.status === "refused") return rejectBattleCommand(state, attack.reason);
@@ -377,7 +375,7 @@ export function prepareMonsterAction(
       !["exact", "interval"].includes(readPrintedRange(attack.view).kind) ||
       targets.kind !== "exact"
     )
-      return rejectBattleCommand(state, "无有限距离目标的跳过需要已核实射程与目标数量（R-048）");
+      return rejectBattleCommand(state, "无有限距离目标的跳过需要已核实射程与目标数量");
     const finished = applyEncounterCommand(
       {
         ...state,
@@ -397,7 +395,7 @@ export function prepareMonsterAction(
           skillSlot: selected.skillSlot,
           selectionRoll: selected.roll,
           ...selectionDetails,
-          message: "Closest / Furthest 没有有限距离英雄，原地跳过剩余回合（R-023 补充）",
+          message: "Closest / Furthest 没有有限距离英雄，原地跳过剩余回合",
         },
         ...finished.events,
       ],

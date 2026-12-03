@@ -59,7 +59,7 @@ export function applyHeroTeleporterMoveStress(
     const hero = live.entities.find((entry) => entry.id === actorId)!;
     if (hero.dead) break;
     if (!Number.isSafeInteger(hero.stress) || hero.stress! < 0 || hero.stress! > 10)
-      return rejectBattleCommand(result.state, "Teleporters 压力需要已知英雄压力（R-048）");
+      return rejectBattleCommand(result.state, "Teleporters 压力需要已知英雄压力");
     const amount = area.teleporterStress ?? 1;
     const passive = triggerBattlePassive(live, result.state.seed, [actorId], {
       type: "stress",
@@ -74,7 +74,7 @@ export function applyHeroTeleporterMoveStress(
         {
           type: "areaStressResolved",
           actorId,
-          message: `Teleporters：英雄穿过橙星区 ${area.id} 压力 +${amount}（R-159；Q-145）`,
+          message: `Teleporters：英雄穿过橙星区 ${area.id} 压力 +${amount}`,
         },
       ],
     });

@@ -1,6 +1,6 @@
 import geometry from "../../../../../data/normalized/corebox/room_tile_geometry.json";
-import { collectorRoomSchema } from "../../../../../data/src/core/rooms/collector-room";
-import { prophetRoomSchema } from "../../../../../data/src/core/rooms/prophet-room";
+import { collectorRoomSchema } from "../../../../../data/src/core/tiles/ruins-12-collector-room-tile";
+import { prophetRoomSchema } from "../../../../../data/src/core/tiles/ruins-11-prophet-room-tile";
 import { roomCatalogSchema } from "../../../../../data/src/core/rooms/room";
 import { createBattleState, rejectBattleCommand } from "../../../shared/battle/battle";
 import type { BattleEntity } from "../../../shared/battle/battle";
@@ -49,7 +49,7 @@ function buildHeroEntities(
       ) ||
       !ownedHeroSkills(hero, d.battleCatalog!)
     )
-      return refuse(`${hero.id} 缺少获批属性或有效装备技能，不能部署 ${bossName}（R-048、R-051）`);
+      return refuse(`${hero.id} 缺少获批属性或有效装备技能，不能部署 ${bossName}`);
     heroes.push({
       ...hero.combat,
       diseaseId: hero.diseaseId ?? null,
@@ -91,15 +91,11 @@ const FAMILY = {
     name: "Prophet",
     roomId: "room:ruins:11",
     roomName: "Prophet Room",
-    ruling: "R-173",
-    geometry: "R-167",
   },
   collector: {
     name: "Collector",
     roomId: "room:ruins:12",
     roomName: "Collector Room",
-    ruling: "R-175",
-    geometry: "R-168",
   },
 } as const;
 
@@ -134,7 +130,6 @@ function deployRuinsBoss(state: GameState, family: Family, level: 1 | 2 | 3): Ap
   const roomId = meta.roomId;
   const roomName = meta.roomName;
   const bossName = `${meta.name} ${ROMAN[level]}`;
-  const ruling = level === 1 ? meta.ruling : `${meta.geometry} 几何 / ${meta.ruling} 模式`;
   const collector = family === "collector";
   const d = state.dungeon;
   const plan = d?.faceTheThreatEmbarkPlan;
@@ -171,7 +166,7 @@ function deployRuinsBoss(state: GameState, family: Family, level: 1 | 2 | 3): Ap
     d.heroes.length !== 4 ||
     new Set(d.heroes.map((h) => h.stance)).size !== 4
   )
-    return refuse(`需要已绑定${bossName}专属目标房、真实出征计划和四英雄（${ruling}）`);
+    return refuse(`需要已绑定${bossName}专属目标房、真实出征计划和四名英雄`);
   const id = resolveBossScriptIdForQuest("quest:p019", d);
   const entry = id ? getBossScript(id)?.combatEntry : undefined;
   if (
@@ -179,7 +174,7 @@ function deployRuinsBoss(state: GameState, family: Family, level: 1 | 2 | 3): Ap
     !entry ||
     (Object.keys(entry) as (keyof typeof entry)[]).some((k) => entry[k] !== plan.combatEntry[k])
   )
-    return refuse(`${bossName}出征战斗卡与实际威胁不一致（R30、${ruling}）`);
+    return refuse(`${bossName}出征战斗卡与实际威胁不一致`);
   const card = d.roomCards!.cards.find((c) => c.id === active.cardId);
   const rawTile = geometry.tiles.find((t) => t.roomId === active.cardId);
   const collectorTile = collector ? collectorRoomSchema.safeParse(rawTile).data : undefined;
@@ -192,18 +187,17 @@ function deployRuinsBoss(state: GameState, family: Family, level: 1 | 2 | 3): Ap
     card.location !== "ruins" ||
     !tile
   )
-    return refuse(`${roomName}身份或获批几何无效（${collector ? "R-168/175" : "R-167/173"}）`);
+    return refuse(`${roomName}身份或核准几何无效`);
   const monsters = d.battleCatalog.monsters;
   const boss = monsters.find((c) => c.id === monsterId);
   if (!boss || !Number.isSafeInteger(boss.life) || boss.life! <= 0)
-    return refuse(`缺少${bossName}真实战斗卡（${collector ? "R39" : "R38"}、R-048）`);
+    return refuse(`缺少${bossName}正式战斗卡`);
   const dodge =
     boss.dodge ??
     boss.header_unlabeled_numbers?.find(
       (n) => n.anchor.type === "beside_icon" && n.anchor.inside_icon?.key === "dodge",
     )?.numeric;
-  if (!Number.isSafeInteger(dodge) || dodge! < 0)
-    return refuse(`${bossName}缺少已核实Dodge（R-048）`);
+  if (!Number.isSafeInteger(dodge) || dodge! < 0) return refuse(`${bossName}缺少已核实Dodge`);
   const collectedIds = collector && "collected" in row ? Object.values(row.collected) : [];
   if (
     collector &&
@@ -219,7 +213,7 @@ function deployRuinsBoss(state: GameState, family: Family, level: 1 | 2 | 3): Ap
           ),
       ))
   )
-    return refuse(`${bossName} 或 Collected 缺少获批战斗卡（R39、R-048）`);
+    return refuse(`${bossName} 或 Collected 缺少获批战斗卡`);
   const heroes = buildHeroEntities(state, refuse, tile.deployment.heroes, bossName);
   if (!Array.isArray(heroes)) return heroes;
   try {
@@ -261,8 +255,8 @@ function deployRuinsBoss(state: GameState, family: Family, level: 1 | 2 | 3): Ap
       provisionWindows: true,
     }).battle!;
     const message = collector
-      ? `${bossName} 已按 ${ruling} 部署，等待开始战斗。`
-      : `${bossName} 已按 ${ruling} 部署：Boss 进攻姿态/E，英雄按姿态部署 C/D/H；等待显式 startBattle 洗先攻。完整 Boss 准入与 combatReady 停点保持。`;
+      ? `${bossName} 已在专属房间部署，等待开始战斗。`
+      : `${bossName} 已在专属房间部署：Boss 进攻姿态/E，英雄按姿态部署 C/D/H；等待显式 startBattle 洗先攻。完整 Boss 准入与 combatReady 停点保持。`;
     return {
       state: {
         ...state,

@@ -49,12 +49,12 @@ export function moveInvokingMonster(
     !origin ||
     goals.length !== 1
   )
-    return rejectBattleCommand(state, "The Invokers 缺少已核实怪物 / 唯一目标区（R-048）");
+    return rejectBattleCommand(state, "The Invokers 缺少已核实怪物 / 唯一目标区");
   const goal = goals[0]!;
   let options = [origin.id];
   if (origin.id !== goal.id && distance(battle.areas, origin.id, goal.id) !== null) {
     if (!Number.isSafeInteger(card.speed) || card.speed! < 0)
-      return rejectBattleCommand(state, "缺少已核实 Speed 非负整数（R-048）");
+      return rejectBattleCommand(state, "缺少已核实 Speed 非负整数");
     const living = battle.entities.filter((entity) => !entity.dead && entity.id !== actor.id);
     if (
       living.some(
@@ -62,13 +62,13 @@ export function moveInvokingMonster(
           entity.side === "monster" && entity.stanceSlots !== 1 && entity.stanceSlots !== 2,
       )
     )
-      return rejectBattleCommand(state, "缺少占格数，不能猜容量占用（R-048）");
+      return rejectBattleCommand(state, "缺少占格数，不能猜容量占用");
     const reachable = battle.areas.filter((area) => {
       const steps = distance(battle.areas, origin.id, area.id);
       return steps !== null && steps <= card.speed!;
     });
     if (reachable.some((area) => !Number.isSafeInteger(area.capacity) || area.capacity! < 0))
-      return rejectBattleCommand(state, "移动候选区域缺少已核实容量（R-048）");
+      return rejectBattleCommand(state, "移动候选区域缺少已核实容量");
     // 满员和敌方区域仍可穿过；最终落点按明确的 1 / 2 格计算（R18、R24）。
     const occupied = (area: BattleArea) =>
       living
@@ -86,8 +86,7 @@ export function moveInvokingMonster(
       steps: distance(battle.areas, area.id, goal.id) ?? Infinity,
     }));
     const best = Math.min(...scored.map((area) => area.steps));
-    if (!Number.isFinite(best))
-      return rejectBattleCommand(state, "没有容量允许的靠近落点（R-048）");
+    if (!Number.isFinite(best)) return rejectBattleCommand(state, "没有容量允许的靠近落点");
     options = scored.filter((area) => area.steps === best).map((area) => area.id);
   }
   options.sort();
@@ -126,7 +125,7 @@ export function moveInvokingMonster(
     if (
       adjacent.some((area) => !area || !Number.isSafeInteger(area.capacity) || area.capacity! < 0)
     )
-      return rejectBattleCommand(state, "挤出相邻区域缺少已核实容量（R-048）");
+      return rejectBattleCommand(state, "挤出相邻区域缺少已核实容量");
     const candidates = living
       .filter(
         (entity) =>
@@ -143,7 +142,7 @@ export function moveInvokingMonster(
       )
       .sort((a, b) => a.id.localeCompare(b.id));
     if (!candidates.length)
-      return rejectBattleCommand(state, "挤出角色没有合法相邻去处；保留移动、RNG 与回合（R-060）");
+      return rejectBattleCommand(state, "挤出角色没有合法相邻去处；保留移动、RNG 与回合");
     if (
       chosenDisplacement !== undefined &&
       !candidates.some((candidate) => candidate.id === chosenDisplacement)
@@ -154,8 +153,8 @@ export function moveInvokingMonster(
         id: `monster-displace:${battle.choiceCursor}`,
         prompt:
           actor.stanceSlots === 2
-            ? "选择一名角色及其有空间的相邻区域（R-060）"
-            : "选择一只 Small 及其有空间的相邻区域（R24）",
+            ? "选择一名角色及其有空间的相邻区域"
+            : "选择一只 Small 及其有空间的相邻区域",
         options: candidates.map((candidate) => ({
           id: candidate.id,
           label: `挤出 ${candidate.entityId} → 区域 ${candidate.to}`,
@@ -237,7 +236,7 @@ export function endRoundInvocation(result: ApplyResult): ApplyResult {
         {
           type: "areaStressResolved",
           actorId: id,
-          message: `Invoking Abyss：轮末红星有怪物，压力 +${amount}（R-065/069）`,
+          message: `Invoking Abyss：轮末红星有怪物，压力 +${amount}`,
         },
       ],
     });

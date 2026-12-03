@@ -1,8 +1,8 @@
 import { formatCurioPrintedRow } from "../../shared/curios/printed-row";
 import type { RawFile } from "../../shared/extract/raw";
 import type { IconDictionary } from "../../shared/dictionary/schema";
-import { CURIO_FRONT, CURIO_BACK, curioFileSchema } from "./curio";
-import type { CurioEffect } from "./curio";
+import { CURIO_FRONT, CURIO_BACK, curioFileSchema } from "../../shared/curios/curio";
+import type { CurioEffect } from "../../shared/curios/curio";
 
 type RawFace = RawFile["cards"][number]["faces"]["front"];
 

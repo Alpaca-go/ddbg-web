@@ -1,5 +1,5 @@
 import geometry from "../../../../../data/normalized/corebox/room_tile_geometry.json";
-import { shufflingHorrorRoomSchema } from "../../../../../data/src/core/rooms/shuffling-horror-room";
+import { shufflingHorrorRoomSchema } from "../../../../../data/src/core/tiles/darkest-10-shuffling-horror-room-tile";
 import { roomCatalogSchema } from "../../../../../data/src/core/rooms/room";
 import { createBattleState, rejectBattleCommand } from "../../../shared/battle/battle";
 import type { BattleEntity } from "../../../shared/battle/battle";
@@ -60,9 +60,7 @@ function buildHeroEntities(
       ) ||
       !ownedHeroSkills(hero, d.battleCatalog!)
     )
-      return refuse(
-        `${hero.id} 缺少获批属性或有效装备技能，不能部署 Shuffling Horror（R-048、R-051）`,
-      );
+      return refuse(`${hero.id} 缺少获批属性或有效装备技能，不能部署 Shuffling Horror`);
     heroes.push({
       ...hero.combat,
       diseaseId: hero.diseaseId ?? null,
@@ -142,9 +140,9 @@ export function deployShufflingHorrorI(state: GameState): ApplyResult {
     d.heroes.some((hero) => hero.dead) ||
     new Set(d.heroes.map((h) => h.stance)).size !== 4
   )
-    return refuse("需要已绑定 Shuffling Horror 专属目标房、bossEncounterPlan 与四英雄（R-182）");
+    return refuse("需要已绑定 Shuffling Horror 专属目标房、bossEncounterPlan 与四英雄");
   const encounter = readDarkestBossEncounter("quest:p016");
-  if (!encounter) return refuse("Shuffling Horror 内容目录缺失（R-048）");
+  if (!encounter) return refuse("Shuffling Horror 内容目录缺失");
   const card = d.roomCards!.cards.find((c) => c.id === active.cardId);
   const tile = shufflingHorrorRoomSchema.safeParse(
     geometry.tiles.find((t) => t.roomId === active.cardId),
@@ -157,7 +155,7 @@ export function deployShufflingHorrorI(state: GameState): ApplyResult {
     !tile.success ||
     tile.data.usable !== false
   )
-    return refuse("Shuffling Horror Room 身份或 R-163 获批几何无效（R-182）");
+    return refuse("Shuffling Horror Room 身份或 核准几何无效");
   const monsters = d.battleCatalog.monsters;
   const deployment = tile.data.deployment;
   const spawned: BattleEntity[] = [];
@@ -170,9 +168,9 @@ export function deployShufflingHorrorI(state: GameState): ApplyResult {
       !Number.isSafeInteger(bossCard.life) ||
       bossCard.life! <= 0
     )
-      return refuse(`${actor.cardId} 缺少 Life 或战斗目录条目（R-048）`);
+      return refuse(`${actor.cardId} 缺少 Life 或战斗目录条目`);
     const dodge = readMonsterDodge(bossCard);
-    if (dodge === undefined) return refuse(`${actor.cardId} 缺少已核实 Dodge（R-048）`);
+    if (dodge === undefined) return refuse(`${actor.cardId} 缺少已核实 Dodge`);
     spawned.push({
       id: `darkest-mid-boss:quest:p016:${index}`,
       side: "monster",
@@ -206,7 +204,7 @@ export function deployShufflingHorrorI(state: GameState): ApplyResult {
         e.areaId === "H",
     )
   )
-    return refuse("Shuffling Horror 须按目录进攻/H 部署（R-163、R-182）");
+    return refuse("Shuffling Horror 须按目录进攻/H 部署");
   const heroes = buildHeroEntities(state, refuse, deployment.heroes);
   if (!Array.isArray(heroes)) return heroes;
   try {
@@ -227,7 +225,7 @@ export function deployShufflingHorrorI(state: GameState): ApplyResult {
       provisionWindows: true,
     }).battle!;
     const message =
-      "Shuffling Horror 已按 R-182 部署：Boss 进攻/H，四英雄按 R-163 姿态区；等待显式 startBattle 洗先攻（combatReady: true）。";
+      "Shuffling Horror 已在专属房间部署：Boss 进攻/H，四英雄按姿态区；等待显式 startBattle 洗先攻（combatReady: true）。";
     return {
       state: {
         ...state,

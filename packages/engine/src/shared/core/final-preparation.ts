@@ -19,7 +19,7 @@ export function beginFinalPreparation(state: GameState): ApplyResult {
     d.heroes.some((h) => h.dead) ||
     !readFinalBattlePlanAfterDarkestVictory(d)
   )
-    return rejectBattleCommand(state, "须完成最暗Boss胜利、XP与回村后开始最后四天准备（R36）");
+    return rejectBattleCommand(state, "须完成最暗Boss胜利、XP与回村后开始最后四天准备");
   return {
     state: {
       ...state,
@@ -46,7 +46,7 @@ export function beginFinalPreparation(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: "最后村庄阶段：固定准备4天，不抽村庄事件；按日进行看守人与英雄行动（R36）",
+        message: "最后村庄阶段：固定准备4天，不抽村庄事件；按日进行看守人与英雄行动",
       },
     ],
   };
@@ -74,7 +74,7 @@ export function beginFinalBattleProvisions(state: GameState): ApplyResult {
     d.cursor < 0 ||
     d.heroes.some((h) => h.dead)
   )
-    return rejectBattleCommand(state, "须完成最后四天准备且补给池为空，才能准备最终战补给（R36）");
+    return rejectBattleCommand(state, "须完成最后四天准备且补给池为空，才能准备最终战补给");
   if (
     !d.battleCatalog ||
     !d.trinkets ||
@@ -89,10 +89,7 @@ export function beginFinalBattleProvisions(state: GameState): ApplyResult {
         !ownedHeroSkills(h, d.battleCatalog!),
     )
   )
-    return rejectBattleCommand(
-      state,
-      "最终战出征需要完整英雄装备、真实持有技能与无待分配饰品（R-048/R-051）",
-    );
+    return rejectBattleCommand(state, "最终战出征需要完整英雄装备、真实持有技能与无待分配饰品");
   const problem = trinketPoolProblem(d.trinkets, d.heroes);
   if (problem) return rejectBattleCommand(state, problem);
   const applied = applyTemporarySkillUpgrades(d.heroes, d.battleCatalog);
@@ -115,8 +112,7 @@ export function beginFinalBattleProvisions(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message:
-          "最终战出征：临时技能已装备，游商陈列已洗回；等待掷补给，不进入探索（R33/R34/R36）",
+        message: "最终战出征：临时技能已装备，游商陈列已洗回；等待掷补给，不进入探索",
       },
     ],
   };

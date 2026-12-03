@@ -14,7 +14,7 @@ import {
   warmUpDarkRoomNeedsTorch,
 } from "@ddbg/engine";
 import type { DungeonState, GameState, PendingChoice } from "@ddbg/engine";
-import { readBasicQuest } from "../../../../../packages/data/src/core/quests/basic-quests";
+import { readBasicQuest } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import { restPoints } from "../../../../../packages/data/src/core/quests/scout-rest";
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import { MonsterCardFace } from "../../card-art/monster-card-face";
@@ -32,7 +32,7 @@ import {
   isNegativeCurioEffect,
   type CurioCard,
   type CurioEffect,
-} from "../../../../../packages/data/src/core/curios/curio";
+} from "../../../../../packages/data/src/shared/curios/curio";
 import type { DungeonViewProps } from "../view-props";
 import { dungeonFlowStep } from "../../tabletop/phase/dungeon-flow-step";
 import { ReplacementHeroActions } from "./replacement-hero-actions";
@@ -211,7 +211,7 @@ export function FormalTabletopScoutingPanel({
         <DungeonStanceOrder game={game} dispatch={dispatch} />
         {d.mustLeaveRoomId === d.position && (
           <p className="tt-alert" role="status">
-            战斗按逃跑收尾：本房间未清理，须先离开才能再次进入（R25）。
+            战斗按逃跑收尾：本房间未清理，须先离开才能再次进入。
           </p>
         )}
         {pendingBlock}

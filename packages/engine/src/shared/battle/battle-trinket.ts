@@ -29,8 +29,7 @@ export function openBattleTrinketChoice(
   const battle = state.battle!,
     pool = battle.trinkets!;
   const options = trinketOptions(pool, heroes(battle)).map(({ id, label }) => ({ id, label }));
-  if (!options.length)
-    return rejectBattleCommand(state, "饰品获得缺少完整牌池或合法接收选项（R-048）");
+  if (!options.length) return rejectBattleCommand(state, "饰品获得缺少完整牌池或合法接收选项");
   const card = pool.cards.find((card) => card.id === pool.incoming!.cardId)!;
   const choice = {
     id: `battle-trinket:${battle.choiceCursor}`,
@@ -85,7 +84,7 @@ function continueVaultDraws(state: GameState, actorId: string, events: GameEvent
         {
           type: "areaStressResolved",
           actorId,
-          message: `Eldritch Vault：使用房间承受压力 +${stress}（Q-141）`,
+          message: `Eldritch Vault：使用房间承受压力 +${stress}`,
         },
       ],
     });
@@ -125,7 +124,7 @@ export function payRoomTrinketCost(
       {
         type: "roomInteractionResolved",
         actorId,
-        message: `${room}：支付2行动和压力 +${amount}（R-036）`,
+        message: `${room}：支付2行动和压力 +${amount}`,
       },
     ],
   });
@@ -155,15 +154,12 @@ export function lootTreasureChest(state: GameState, actorId: string): ApplyResul
     original.shuffleIntents.length ||
     original.shuffleContinuation
   )
-    return rejectBattleCommand(
-      state,
-      "Loot the Chest需要当前英雄在T5、两个可用行动且本场尚未使用（R-065）",
-    );
+    return rejectBattleCommand(state, "Loot the Chest需要当前英雄在T5、两个可用行动且本场尚未使用");
   if (
     !original.trinkets ||
     (state.dungeon && original.trinkets.level !== state.dungeon.explorationSetup?.dungeonLevel)
   )
-    return rejectBattleCommand(state, "缺少本地牢等级的完整饰品牌池（R26/R35、R-048）");
+    return rejectBattleCommand(state, "缺少本地牢等级的完整饰品牌池");
   const cost = area.lootTheChestStress;
   const paid = cost
     ? payRoomTrinketCost(state, actorId, cost, "Loot the Chest")
@@ -199,8 +195,8 @@ export function lootTreasureChest(state: GameState, actorId: string): ApplyResul
         type: "roomInteractionResolved",
         actorId,
         message: cost
-          ? "Loot the Chest：从完整饰品牌堆抽1张，本场已使用（R-036）"
-          : "Loot the Chest：花2行动，从完整饰品牌堆抽1张；本场已使用（R-065）",
+          ? "Loot the Chest：从完整饰品牌堆抽1张，本场已使用"
+          : "Loot the Chest：花2行动，从完整饰品牌堆抽1张；本场已使用",
       },
     ],
   );
@@ -235,8 +231,8 @@ export function resolveBattleTrinketChoice(state: GameState, optionId: string): 
       message: chosen.pool.incoming
         ? "饰品转交／腾位完成，继续处理原入牌；不重抽、不重复扣行动"
         : vault
-          ? "Eldritch Vault 饰品处置完成；装备正置，不自动使用能力或翻面（R26）"
-          : "饰品获得选择完成；新装备正置，不自动使用能力或翻面（R26）",
+          ? "Eldritch Vault 饰品处置完成；装备正置，不自动使用能力或翻面"
+          : "饰品获得选择完成；新装备正置，不自动使用能力或翻面",
     },
   ];
   if (chosen.pool.incoming) return pendingTrinket(next, pending.actorId, events);
@@ -261,7 +257,7 @@ export function resolveBattleTrinketChoice(state: GameState, optionId: string): 
         {
           type: "roomInteractionResolved",
           actorId: pending.actorId,
-          message: `Eldritch Vault：${equipHero} 装备饰品，压力 +2（R-156）`,
+          message: `Eldritch Vault：${equipHero} 装备饰品，压力 +2`,
         },
       ],
     });

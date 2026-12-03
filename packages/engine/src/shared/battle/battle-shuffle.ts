@@ -58,7 +58,7 @@ export function chooseBalancedShuffle(state: GameState, optionId: string): Apply
         type: "passiveTriggered",
         entityId: hero.id,
         trigger: "balancedChoice",
-        message: `Balanced：${optionId === "reduce" ? "位移少移 1" : "保持位移距离"}（R27）`,
+        message: `Balanced：${optionId === "reduce" ? "位移少移 1" : "保持位移距离"}`,
       },
       ...result.events,
     ],
@@ -81,7 +81,7 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
     const defence = entity?.side === "hero" ? readHeroPassiveDefence(next, entity) : undefined;
     const targetMonster = next.monsters?.find((card) => card.id === entity?.monsterCardId);
     if (entity?.side === "hero" && stat && stat.level !== 1 && !defence)
-      return rejectBattleCommand(state, "英雄位移防御不符合限定审批（R-081）");
+      return rejectBattleCommand(state, "英雄位移防御不符合限定审批");
     const pyreImmune =
       targetMonster !== undefined &&
       isPyreCard(targetMonster.id) &&
@@ -102,7 +102,7 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
         type: "passiveTriggered",
         entityId: entity.id,
         trigger: defence?.shuffleImmune || pyreImmune ? "shuffleImmunity" : "ancestorGlory",
-        message: `${entity.id}：免疫目标Shuffle（R21、R-065/067、R-081）；自身效果仍按R20`,
+        message: `${entity.id}：免疫目标 Shuffle；技能的自身位移仍会结算`,
       });
       continue;
     }
@@ -122,7 +122,7 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
       const choice: PendingChoice = {
         id: `shuffle-reduction:${next.choiceCursor}:${entity.id}`,
         actorId: entity.id,
-        prompt: `${entity.id} · Balanced：是否将本次区域与姿态位移各减少 1？（R27）`,
+        prompt: `${entity.id} · Balanced：是否将本次区域与姿态位移各减少 1？`,
         options: [
           { id: "keep", label: `保持位移 ${intent.move.distance}` },
           { id: "reduce", label: `位移少移 1（${intent.move.distance - 1}）` },

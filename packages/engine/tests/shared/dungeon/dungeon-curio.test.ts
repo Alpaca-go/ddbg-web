@@ -4,7 +4,7 @@ import layout from "../../../../data/normalized/corebox/dungeon_layout_p001.json
 import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
 import rawCurios from "../../../../data/normalized/corebox/curio.json";
 import stats from "../../../../data/normalized/corebox/hero_stat.json";
-import { curioFileSchema } from "../../../../data/src/core/curios/curio";
+import { curioFileSchema } from "../../../../data/src/shared/curios/curio";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";

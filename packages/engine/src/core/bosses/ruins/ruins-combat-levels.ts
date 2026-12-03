@@ -1,6 +1,6 @@
 import { FANATIC_COMBAT } from "../../../../../data/src/core/bosses/fanatic/fanatic";
 import { PYRE_CARD_IDS } from "../../../../../data/src/core/bosses/fanatic/pyre";
-import { COLLECTOR_COMBAT } from "../../../../../data/src/core/bosses/collector";
+import { COLLECTOR_COMBAT } from "../../../../../data/src/core/bosses/collector/collector";
 
 /** 当前版独立卡面引用；不按名称或等级回退到其它卡。 */
 export const RUINS_COMBAT_LEVELS = {

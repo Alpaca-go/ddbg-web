@@ -22,7 +22,7 @@ function readSource(
 ) {
   const parsed = parsedDeckSchema.parse(parsedInput);
   if (raw.category !== category || parsed.source !== `raw/extension/weald/${category}.json`)
-    throw new Error(`Weald R-263 ${category} 目录来源不符`);
+    throw new Error(`Weald ${category} 目录来源不符`);
   const stem =
     category === "monster_large"
       ? "DD_EN_WEALD_CARDS_140x140_monster_large"
@@ -40,7 +40,7 @@ function readSource(
       printed[0]?.source_set !== "extension" ||
       JSON.stringify(printed[0]?.pages) !== JSON.stringify(identity.pages)
     )
-      throw new Error(`Weald R-263 印刷来源漂移：${identity.id}`);
+      throw new Error(`Weald 印刷来源漂移：${identity.id}`);
     return { front, extracted: extracted[0] };
   };
 }
@@ -74,7 +74,7 @@ export function buildWealdHigherMonsters(input: {
       parsed.skills.length !== card.skills.length ||
       new Set(parsed.skills.map(({ slot }) => slot)).size !== card.skills.length
     )
-      throw new Error(`Weald R-263 战斗卡属性漂移：${card.id}`);
+      throw new Error(`Weald 战斗卡属性漂移：${card.id}`);
 
     if (isLarge) {
       const [page] = card.entityPages;
@@ -89,9 +89,9 @@ export function buildWealdHigherMonsters(input: {
         reference.level !== card.level ||
         JSON.stringify(reference.pages) !== JSON.stringify(card.entityPages)
       )
-        throw new Error(`Weald R-263 大型怪物实体参考漂移：${card.id}`);
+        throw new Error(`Weald 大型怪物实体参考漂移：${card.id}`);
     } else if (JSON.stringify(card.entityPages) !== JSON.stringify(card.pages)) {
-      throw new Error(`Weald R-263 中型副本页漂移：${card.id}`);
+      throw new Error(`Weald 中型副本页漂移：${card.id}`);
     }
 
     const placements = printed.front.icons.filter((icon) => !icon.decor);
@@ -129,13 +129,13 @@ export function buildWealdHigherMonsters(input: {
       !matchesDefences(defences(5, 18), parsed.resistances_icons, card.resistances) ||
       !matchesDefences(defences(21, 33), parsed.immunities_icons, card.immunities)
     )
-      throw new Error(`Weald R-263 速度或防御栏漂移：${card.id}`);
+      throw new Error(`Weald 速度或防御栏漂移：${card.id}`);
 
     return {
       ...card,
       skills: card.skills.map(({ effects, ...skill }) => {
         const source = parsed.skills.find(({ slot }) => slot === skill.slot);
-        if (!source) throw new Error(`Weald R-263 缺少技能：${card.id} / ${skill.slot}`);
+        if (!source) throw new Error(`Weald 缺少技能：${card.id} / ${skill.slot}`);
         const [left, top, right, bottom] = source.block_bbox;
         const rowIcons = new Set(
           placements
@@ -150,7 +150,6 @@ export function buildWealdHigherMonsters(input: {
         const [crit, criticalDamage, acc, damage] = skill.damage;
         const rule = {
           ...skill,
-          ruling: "R-263" as const,
           cardId: card.id,
           crit,
           criticalDamage,

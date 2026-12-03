@@ -2,7 +2,7 @@ import {
   MAMMOTH_CYST,
   RECONSTITUTE_SLOT,
   WHITE_CELL_STALK,
-} from "../../../../../data/src/core/bosses/mammoth-cyst";
+} from "../../../../../data/src/core/bosses/mammoth-cyst/mammoth-cyst";
 import { distance, rejectBattleCommand } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { finishTurn } from "../../../shared/dungeon/encounter";
@@ -37,10 +37,7 @@ export function playWhiteCellReconstitute(
     b.encounter?.turn.type !== "monster" ||
     b.encounter.turn.actorId !== actorId
   )
-    return rejectBattleCommand(
-      state,
-      "Reconstitute 需要 White Cell Stalk 回合与存活 Mammoth Cyst（R-048）",
-    );
+    return rejectBattleCommand(state, "Reconstitute 需要 White Cell Stalk 回合与存活 Mammoth Cyst");
   const attack = readMonsterAttackView(card, slot);
   if (attack.status !== "ready") return rejectBattleCommand(state, attack.reason);
   const printed = readPrintedRange(attack.view);
@@ -64,7 +61,7 @@ export function playWhiteCellReconstitute(
     !buff ||
     buff.type !== "status"
   )
-    return rejectBattleCommand(state, "Reconstitute 缺完整效果或目标不在射程（R-048）");
+    return rejectBattleCommand(state, "Reconstitute 缺完整效果或目标不在射程");
   const added = addStatusStack(
     target.statusStacks ?? [],
     { kind: "buff", duration: buff.duration },
@@ -88,7 +85,7 @@ export function playWhiteCellReconstitute(
   return finishTurn({ ...state, battle: { ...b, entities, monsterAction: null } }, actorId, [
     {
       type: "dungeonUpdated",
-      message: `${actorId} Reconstitute → ${targetId}：治疗 ${heal.amount}，Buff ${buff.duration}t；无攻击骰（R20/R24）`,
+      message: `${actorId} Reconstitute → ${targetId}：治疗 ${heal.amount}，Buff ${buff.duration}t；无攻击骰`,
     },
   ]);
 }

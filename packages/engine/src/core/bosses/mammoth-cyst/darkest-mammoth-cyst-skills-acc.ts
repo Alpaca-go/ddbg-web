@@ -3,7 +3,7 @@ import {
   DIGESTION_SLOT,
   MAMMOTH_CYST,
   REVIVIFY_SLOT,
-} from "../../../../../data/src/core/bosses/mammoth-cyst";
+} from "../../../../../data/src/core/bosses/mammoth-cyst/mammoth-cyst";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { DARKEST_MAMMOTH_CYST_SCRIPT_ID } from "../darkest/darkest-mid-boss-scripts";
 import { MAMMOTH_CYST_COMBAT_MONSTER_CARD_ID } from "./darkest-mammoth-cyst-combat-runtime";

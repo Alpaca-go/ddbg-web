@@ -50,10 +50,8 @@
     "cap": 3
    },
    "approvedOverrides": [],
-   "verifiedRules": [
-    "R-264",
-    "R-265"
-   ],
+   "rulesVerified": true,
+   "supplementalReview": "specialRules",
    "runtimeReady": true
   },
   {
@@ -97,9 +95,7 @@
     "cap": 3
    },
    "approvedOverrides": [],
-   "verifiedRules": [
-    "R-264"
-   ],
+   "rulesVerified": true,
    "runtimeReady": true
   },
   {
@@ -132,10 +128,8 @@
     "cap": 3
    },
    "approvedOverrides": [],
-   "verifiedRules": [
-    "R-264",
-    "R-265"
-   ],
+   "rulesVerified": true,
+   "supplementalReview": "specialRules",
    "runtimeReady": true
   },
   {
@@ -186,10 +180,8 @@
     "cap": 3
    },
    "approvedOverrides": [],
-   "verifiedRules": [
-    "R-264",
-    "R-265"
-   ],
+   "rulesVerified": true,
+   "supplementalReview": "specialRules",
    "runtimeReady": true
   },
   {
@@ -252,10 +244,8 @@
      "returnedGoldPerProvision": 1
     }
    ],
-   "verifiedRules": [
-    "R-264",
-    "R-266"
-   ],
+   "rulesVerified": true,
+   "supplementalReview": "supplyOverflow",
    "runtimeReady": true
   },
   {
@@ -316,9 +306,7 @@
      "retainObjectiveOnForcedRetreat": true
     }
    ],
-   "verifiedRules": [
-    "R-264"
-   ],
+   "rulesVerified": true,
    "runtimeReady": true
   },
   {
@@ -369,10 +357,8 @@
     "cap": 3
    },
    "approvedOverrides": [],
-   "verifiedRules": [
-    "R-264",
-    "R-265"
-   ],
+   "rulesVerified": true,
+   "supplementalReview": "specialRules",
    "runtimeReady": true
   },
   {
@@ -420,10 +406,8 @@
     "cap": 3
    },
    "approvedOverrides": [],
-   "verifiedRules": [
-    "R-264",
-    "R-265"
-   ],
+   "rulesVerified": true,
+   "supplementalReview": "specialRules",
    "runtimeReady": true
   },
   {
@@ -474,10 +458,8 @@
      "duration": 2
     }
    ],
-   "verifiedRules": [
-    "R-264",
-    "R-265"
-   ],
+   "rulesVerified": true,
+   "supplementalReview": "specialRules",
    "runtimeReady": true
   },
   {
@@ -529,9 +511,7 @@
     "cap": 3
    },
    "approvedOverrides": [],
-   "verifiedRules": [
-    "R-264"
-   ],
+   "rulesVerified": true,
    "runtimeReady": true
   }
  ]

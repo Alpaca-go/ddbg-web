@@ -54,7 +54,6 @@ function atObjective(): GameState {
         resolvedScriptId: POUNDER_I_SCRIPT_ID,
         questId: "quest:p019",
         combatEntry: getBossScript(POUNDER_I_SCRIPT_ID)!.combatEntry!,
-        rulesRef: ["W4", "R-258"],
         layoutWiringHold: "受控部署夹具，未开放出征",
         roomPlacement: "edgeRoomsR30",
       },

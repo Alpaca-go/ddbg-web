@@ -66,7 +66,7 @@ export function endTurnEldritchPower(
     const liveBattle = result.state.battle!;
     const hero = liveBattle.entities.find((entry) => entry.id === heroId)!;
     if (hero.dead || !Number.isSafeInteger(hero.life) || hero.life! <= 0)
-      return rejectBattleCommand(result.state, "Eldritch Power 伤害需要已核实英雄 Life（R-048）");
+      return rejectBattleCommand(result.state, "Eldritch Power 伤害需要已核实英雄 Life");
     const resolution = fixedDamageResolution(hero, "area:eldritchPower");
     const damage = resolveAttackDamage(
       hero,
@@ -109,7 +109,7 @@ export function endTurnEldritchPower(
           type: "passiveTriggered",
           entityId: actorId,
           trigger: "eldritchPower",
-          message: `Eldritch Power：怪物在 ${area.id} 结束回合，${heroId} 受到 ${damage} 点伤害（R-158）`,
+          message: `Eldritch Power：怪物在 ${area.id} 结束回合，${heroId} 受到 ${damage} 点伤害`,
         },
         ...health.events,
       ],

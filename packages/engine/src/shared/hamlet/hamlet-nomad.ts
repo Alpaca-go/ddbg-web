@@ -39,7 +39,7 @@ function problem(state: GameState) {
     d.cursor < 0 ||
     !Number.isSafeInteger(d.cursor + 40) ||
     !d.trinkets
-    ? "游商访问须在完成回村后按当天顺序行动，且牌池有效（R33）"
+    ? "游商访问须在完成回村后按当天顺序行动，且牌池有效"
     : (buildingLevelsProblem(d) ?? trinketPoolProblem(d.trinkets, d.heroes));
 }
 function shopping(state: GameState): ApplyResult {
@@ -78,8 +78,8 @@ function shopping(state: GameState): ApplyResult {
     id: `hamlet-nomad:${pool.incoming ? "equip" : "shop"}:${d.decision}`,
     actorId: actor.id,
     prompt: pool.incoming
-      ? "游商购买已付款：选择装备、转交或弃置，不重复收费（R26）"
-      : `游商马车${["I", "II", "III"][recoveryBuildingLevel(d, "nomadWagon") - 1]}：可先出售一件已装备饰品，再购买一件陈列品（R33、R-078）`,
+      ? "游商购买已付款：选择装备、转交或弃置，不重复收费"
+      : `游商马车${["I", "II", "III"][recoveryBuildingLevel(d, "nomadWagon") - 1]}：可先出售一件已装备饰品，再购买一件陈列品`,
     options,
   };
   return {
@@ -159,7 +159,7 @@ export function visitNomadWagon(state: GameState, actorId: string): ApplyResult 
       if (deck.length < count)
         return rejectBattleCommand(
           state,
-          "饰品牌堆与弃牌合计仍不足陈列所需数量，无法补满货架（R-100）；不支付、不占用、不陈列不足货架",
+          "饰品牌堆与弃牌合计仍不足陈列所需数量，无法补满货架；不支付、不占用、不陈列不足货架",
         );
       if (!recycled && partition.unshuffled)
         for (let i = deck.length - 1; i > 0; i--) {
@@ -229,7 +229,7 @@ export function chooseNomadWagon(
       !Number.isSafeInteger(d.gold + price) ||
       !pool.held.some((held) => held.cardId === cardId && held.heroId === actorId)
     )
-      return rejectBattleCommand(state, "一次游商访问至多出售自己的一件已装备饰品（R33）");
+      return rejectBattleCommand(state, "一次游商访问至多出售自己的一件已装备饰品");
     // R-078：只洗当前牌堆及售出卡；陈列、弃牌、其他持牌不参与。
     const held = pool.held.filter((item) => item.cardId !== cardId);
     const deck = [...partition.deck, cardId];
@@ -257,7 +257,7 @@ export function chooseNomadWagon(
       events: [
         {
           type: "dungeonUpdated",
-          message: `${actorId}出售${pool.cards.find((c) => c.id === cardId)!.name}获得${price}金${d.hamlet!.last === GYPSY_TRAIL.id ? `（Gypsy Trail加${GYPSY_TRAIL.saleBonus}金）` : ""}，立即洗回${["I", "II", "III"][level - 1]}级牌堆；可继续购买，尚未结束行动（R33、R-078）`,
+          message: `${actorId}出售${pool.cards.find((c) => c.id === cardId)!.name}获得${price}金${d.hamlet!.last === GYPSY_TRAIL.id ? `（Gypsy Trail加${GYPSY_TRAIL.saleBonus}金）` : ""}，立即洗回${["I", "II", "III"][level - 1]}级牌堆；可继续购买，尚未结束行动`,
         },
         ...next.events,
       ],
@@ -295,7 +295,7 @@ function finish(state: GameState, actorId: string): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: `${actorId}游商访问完成；本次访问至多购买一件，陈列保持到离村（R26/33）`,
+        message: `${actorId}游商访问完成；本次访问至多购买一件，陈列保持到离村`,
       },
     ],
   };

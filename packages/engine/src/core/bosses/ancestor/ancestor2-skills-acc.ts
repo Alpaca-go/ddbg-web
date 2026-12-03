@@ -1,4 +1,4 @@
-import { ANCESTOR_SECOND_FORM_ATTACKS } from "../../../../../data/src/core/bosses/ancestor";
+import { ANCESTOR_SECOND_FORM_ATTACKS } from "../../../../../data/src/core/bosses/ancestor/ancestor";
 import {
   distance,
   rejectBattleCommand,

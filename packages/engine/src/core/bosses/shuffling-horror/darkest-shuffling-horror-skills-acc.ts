@@ -3,7 +3,7 @@ import {
   ECHOING_DISASSEMBLY_SLOT,
   LACERATE_SLOT,
   UNDULATIONS_SLOT,
-} from "../../../../../data/src/core/bosses/shuffling-horror";
+} from "../../../../../data/src/core/bosses/shuffling-horror/shuffling-horror";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { DARKEST_SHUFFLING_HORROR_SCRIPT_ID } from "../darkest/darkest-mid-boss-scripts";
 import {

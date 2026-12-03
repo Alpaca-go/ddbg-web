@@ -1,4 +1,4 @@
-import type { MonsterResistanceEntry } from "./monster-resistances.build";
+import type { MonsterResistanceEntry } from "../../shared/monsters/monster-resistances.build";
 
 /** 怪物卡（核心盒）的抗性 / 免疫；未确认或无法归类的图标仍走 icon fallback。 */
 export const MONSTER_RESISTANCES: readonly MonsterResistanceEntry[] = [

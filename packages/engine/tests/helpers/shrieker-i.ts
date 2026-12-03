@@ -43,7 +43,6 @@ export function shriekerMechanismFixture() {
         resolvedScriptId: "boss:weald:shrieker:1",
         roomPlacement: "edgeRoomsR30",
         layoutWiringHold: "明确机制夹具",
-        rulesRef: ["W3", "R-261", "R-262"],
         combatEntry: SHRIEKER_I_DEPLOYMENT_ENTRY,
       },
     },

@@ -136,7 +136,7 @@ function applyStressToHeroes(
       },
       events: [
         ...events,
-        { type: "dungeonUpdated", message: "Boss 威胁压力导致死亡，等待英雄替换（R9）" },
+        { type: "dungeonUpdated", message: "Boss 威胁压力导致死亡，等待英雄替换" },
       ],
     };
   }
@@ -316,7 +316,7 @@ export function applyBossThreatBlackSheepBeforeHamletEvent(
   }
   return {
     state: { ...state, dungeon: { ...d, cursor, heroes } },
-    events: [{ type: "dungeonUpdated", message: `${message} 获得减益 ${debuffTurns}t（R-226）` }],
+    events: [{ type: "dungeonUpdated", message: `${message} 获得减益 ${debuffTurns}t` }],
   };
 }
 
@@ -377,7 +377,7 @@ export function transferCreepingSicknessBuildingWoundsToHero(
   const woundsOnBuilding = d.hamlet?.buildingWounds?.[building] ?? 0;
   if (woundsOnBuilding <= 0) return { status: "ok", dungeon: d, hero };
   if (!hero.attributesVerified || hero.life === undefined || hero.wounds === undefined || hero.dead)
-    return { status: "refused", reason: "Creeping Sickness 转移伤口缺已核实 Life / 伤口（R-048）" };
+    return { status: "refused", reason: "Creeping Sickness 转移伤口缺已核实 Life / 伤口" };
 
   const health = resolveHeroHealth(
     { life: hero.life, wounds: hero.wounds, dead: false },
@@ -472,9 +472,7 @@ export function applyBossThreatMarkedForDeathOnBattleStart(state: GameState): Ap
   if (order.some((entity) => !entity.stance || HAMLET_HERO_STANCES.indexOf(entity.stance) < 0)) {
     return {
       state,
-      events: [
-        { type: "commandRefused", message: "Marked for Death 缺英雄姿态，不能猜掷骰顺序（R-048）" },
-      ],
+      events: [{ type: "commandRefused", message: "Marked for Death 缺英雄姿态，不能猜掷骰顺序" }],
     };
   }
 
@@ -499,7 +497,7 @@ export function applyBossThreatMarkedForDeathOnBattleStart(state: GameState): Ap
         events: [
           {
             type: "commandRefused",
-            message: `Marked for Death：${heroId} 缺已核实条件防御，不能猜 Mark 抗性（R-048）`,
+            message: `Marked for Death：${heroId} 缺已核实条件防御，不能猜 Mark 抗性`,
           },
         ],
       };
@@ -510,7 +508,7 @@ export function applyBossThreatMarkedForDeathOnBattleStart(state: GameState): Ap
         events: [
           {
             type: "commandRefused",
-            message: `Marked for Death：${heroId} 已有状态缺少 duration，不能伪造堆叠（R-048）`,
+            message: `Marked for Death：${heroId} 已有状态缺少 duration，不能伪造堆叠`,
           },
         ],
       };
@@ -581,7 +579,7 @@ export function withLargeMonsterSpawnGuard<E extends SpawnGuardEntity>(
   const resistances = monsterStatusResistances(card);
   const immunities = monsterStatusImmunities(card);
   if (!resistances || !immunities) {
-    return { status: "refused", reason: "Large 生成 Guard 缺已确认抗性 / 免疫，不能猜（R-048）" };
+    return { status: "refused", reason: "Large 生成 Guard 缺已确认抗性 / 免疫，不能猜" };
   }
   const added = addStatusStack(
     entity.statusStacks ?? [],

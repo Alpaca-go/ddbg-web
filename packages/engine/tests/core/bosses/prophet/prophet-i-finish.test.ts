@@ -302,7 +302,7 @@ it.each([0, 4])(
       expect(refused.state).toBe(result.state);
       expect(refused.events[0]).toMatchObject({
         type: "commandRefused",
-        message: expect.stringContaining("R-044"),
+        message: expect.stringContaining("Boss任务英雄全灭"),
       });
     }
   },

@@ -1,4 +1,4 @@
-import type { CampaignLevel } from "../../../../data/src/core/quests/basic-quests";
+import type { CampaignLevel } from "../../../../data/src/shared/quests/basic-quests";
 import { bossEnabledForPacks, type ContentPackId } from "../../../../data/src/shared/content-packs";
 import { ensureCoreBossScriptsRegistered } from "./necromancer/necromancer-i";
 import {

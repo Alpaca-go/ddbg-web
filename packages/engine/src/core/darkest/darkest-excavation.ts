@@ -25,7 +25,7 @@ export function resolveExcavation(
   const room = d.rooms.find((r) => r.id === d.position);
   const refuse = (): ApplyResult => ({
     state: original,
-    events: [{ type: "commandRefused", message: "挖掘点上下文或待选无效（R36）" }],
+    events: [{ type: "commandRefused", message: "挖掘点上下文或待选无效" }],
   });
   if (
     !d.darkest ||
@@ -104,7 +104,7 @@ export function resolveExcavation(
     if (!state.inventoryOverflow && provisions.length === 16)
       return finish(
         provisions.map((p) => ({ id: `discard:${p.id}`, label: `弃 ${PROVISION_LABELS[p.face]}` })),
-        "补给已满16颗：弃已有一颗后领取挖掘点已掷奖励，不重掷（R-138）",
+        "补给已满16颗：弃已有一颗后领取挖掘点已掷奖励，不重掷",
       );
     if (excavation.reward === "wild")
       return finish(
@@ -120,7 +120,7 @@ export function resolveExcavation(
   excavation = { ...excavation, stage: "rest" };
   const pending = {
     id: `dungeon-rest:${d.decision}`,
-    prompt: "挖掘点免费休息8点：共同分配或每人2点，不消耗柴火（R36）",
+    prompt: "挖掘点免费休息8点：共同分配或每人2点，不消耗柴火",
     options: [
       { id: "collective", label: "共同分配8点" },
       { id: "equal", label: "每名英雄分配2点" },
@@ -167,7 +167,7 @@ export function finishExcavationRest(result: ApplyResult): ApplyResult {
     },
     events: [
       ...result.events,
-      { type: "dungeonUpdated", message: "挖掘点已清理；免费休息完成，原柴火保留（R36）" },
+      { type: "dungeonUpdated", message: "挖掘点已清理；免费休息完成，原柴火保留" },
     ],
   };
 }

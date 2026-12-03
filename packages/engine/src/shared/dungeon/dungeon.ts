@@ -34,7 +34,7 @@ import { monsterPoolCatalogSchema } from "../../../../data/src/core/monsters/mon
 import type { MonsterPoolCard } from "../../../../data/src/core/monsters/monster-pool";
 import type { SpawnPlacement } from "../core/spawn";
 import { questCurioCatalogSchema } from "./dungeon-curio-catalog";
-import type { CurioCard } from "../../../../data/src/core/curios/curio";
+import type { CurioCard } from "../../../../data/src/shared/curios/curio";
 import { resolveDungeonCurio } from "./dungeon-curio";
 import { beginDungeonRoom, chooseDungeonTrap } from "./dungeon-room";
 import { chooseDungeonRoomCurio } from "./dungeon-curio-room";
@@ -48,7 +48,7 @@ import { triggerDungeonPassive } from "./dungeon-passive";
 import type { TrinketPool } from "../trinkets/trinket-acquisition";
 import { leaveDungeon } from "./dungeon-exit";
 import type { DungeonQuestSummary } from "../../../../data/src/shared/quest-summary";
-import { readBasicQuest } from "../../../../data/src/core/quests/basic-quests";
+import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 import type { ScoutRest } from "../../../../data/src/core/quests/scout-rest";
 
 export type DungeonCurioDraw = {
@@ -218,7 +218,7 @@ export type DungeonState = {
   /** 新地点战役：只记录已完成回村 XP 结算的普通任务，未选卡不计。 */
   readonly completedRegularQuests?: readonly {
     readonly questId: string;
-    readonly campaignLevel: import("../../../../data/src/core/quests/basic-quests").CampaignLevel;
+    readonly campaignLevel: import("../../../../data/src/shared/quests/basic-quests").CampaignLevel;
   }[];
   /** W3：本趟 p019 的地点，威胁清除后仍供回村守恒读取。 */
   readonly bossExpeditionRegion?: "weald";
@@ -485,9 +485,9 @@ export function createDungeonSandbox(
   if (embarkBlock) throw new Error(embarkBlock);
   const slots = layout.nodes.filter((n) => n.kind === "room");
   if (layout.unresolvedMarkers?.length || layout.nodes.some((n) => n.kind === "unresolved"))
-    throw new Error("地图含未解释标记，只能预览（R-048）");
+    throw new Error("地图含未解释标记，只能预览");
   const tokens = distribution.counts.flatMap((c) => Array.from({ length: c.count }, () => c.kind));
-  if (tokens.length !== slots.length) throw new Error("房间槽与任务代币总数不一致（R-046）");
+  if (tokens.length !== slots.length) throw new Error("房间槽与任务代币总数不一致");
   if (mode !== "standard" && mode !== "radiant" && mode !== "stygian") throw new Error("未知模式");
   if (!layout.nodes.some((n) => n.id === position)) throw new Error("当前位置不存在");
   if (
@@ -501,7 +501,7 @@ export function createDungeonSandbox(
         (stance) => heroes.filter((h) => h.stance === stance).length !== 1,
       ))
   )
-    throw new Error("开局补给需要起点、光照5、空池与四名已定位存活英雄（R12）");
+    throw new Error("开局补给需要起点、光照5、空池与四名已定位存活英雄");
   if (
     heroes.length < 1 ||
     heroes.length > 4 ||
@@ -550,7 +550,7 @@ export function createDungeonSandbox(
         ? (() => {
             const region = expeditionRegionForQuestId(distribution.questId);
             if (!expeditionRoomCatalogParses(roomCards, region))
-              throw new Error("房间目录与任务出征地点不一致（R-048）");
+              throw new Error("房间目录与任务出征地点不一致");
             const parsed =
               region === "weald"
                 ? wealdRoomCatalogSchema.parse(roomCards)
@@ -613,7 +613,7 @@ export function applyDungeonCommand(
     ...(dungeon.pending ? { pendingChoice: dungeon.pending } : {}),
   });
   if (!d || state.battle) return refuse("需要独立地牢沙盒");
-  if (d.phase === "awaitingProvisions") return refuse("请先完成地牢开局补给（R12）");
+  if (d.phase === "awaitingProvisions") return refuse("请先完成地牢开局补给");
   if (d.phase === "exited") return refuse("已离开地牢，等待任务结算 / 回村接口");
   if (
     command.type === "leaveDungeon" ||
@@ -680,7 +680,7 @@ export function applyDungeonCommand(
             scoutBonus: false,
             replacementResume: "scout",
           },
-          "侦察压力被动导致死亡，等待英雄替换（R9）",
+          "侦察压力被动导致死亡，等待英雄替换",
         );
         return { ...stopped, events: [...passive.events, ...stopped.events] };
       }
@@ -707,7 +707,7 @@ export function applyDungeonCommand(
           scoutBonus: true,
           rooms: d.rooms.map((r) => (nearby.includes(r.id) ? { ...r, revealed: true } : r)),
         },
-        "全员同意：每名英雄压力 +1；揭示相邻房间，下一次探索减骰（R14、R-013）",
+        "全员同意：每名英雄压力 +1；揭示相邻房间，下一次探索减骰",
       );
       return { ...scouted, events: [...passive.events, ...scouted.events] };
     }
@@ -730,9 +730,9 @@ export function applyDungeonCommand(
   }
   if (d.pending) return refuse("请先完成待选决定");
   if (command.type === "scoutDungeon") {
-    if (d.mustLeaveRoomId === d.position) return refuse("第四轮撤退后须先离开房间（R25）");
+    if (d.mustLeaveRoomId === d.position) return refuse("第四轮撤退后须先离开房间");
     if (d.layout.nodes.find((n) => n.id === d.position)?.kind !== "room")
-      return refuse("仅房间节点允许侦察；灰点和起点不允许（R-068）");
+      return refuse("仅房间节点允许侦察；灰点和起点不允许");
     return finish(
       {
         ...d,

@@ -34,8 +34,7 @@ describe("Face the Threat 通用钩子", () => {
     if (result.status === "ok") {
       expect(result.value.resolvedScriptId).toBe(PROPHET_I_SCRIPT_ID);
       expect(result.value.combatEntry.combatMonsterCardId).toBeTruthy();
-      expect(result.value.wiringHold).toMatch(/R-121/);
-      expect(result.value.rulesRef).toContain("spec:§14.1");
+      expect(result.value.wiringHold).toContain("出征 Boss 与战斗卡已确定");
     }
   });
 
@@ -111,7 +110,7 @@ describe("Face the Threat 通用钩子", () => {
       bossSlotNodeIds: ["A", "B", "G"],
     });
     expect(badLayout.status).toBe("stub");
-    if (badLayout.status === "stub") expect(badLayout.hold).toMatch(/R-121/);
+    if (badLayout.status === "stub") expect(badLayout.hold).toMatch(/需要已绑定 Boss 位的边缘图/);
 
     expect(canonicalBossSlotNodeIdsForLayout("quest_map:p011")).toEqual(["A", "B", "G"]);
   });

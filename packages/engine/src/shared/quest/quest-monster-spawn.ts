@@ -1,6 +1,6 @@
 import { dungeonMonsterPoolCatalogValid } from "../core/monster-pool-validation";
 import questCards from "../../../../data/normalized/corebox/quest_cards.json";
-import { readBasicQuest } from "../../../../data/src/core/quests/basic-quests";
+import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 import type { MonsterPoolCard } from "../../../../data/src/core/monsters/monster-pool";
 import { ruinsMonsterPool } from "../../../../data/src/core/monsters/monster-pool";
 import { questCardsSchema } from "../../../../data/src/core/quests/quest-cards";
@@ -11,7 +11,7 @@ import type { DungeonState } from "../dungeon/dungeon";
 import { dungeonMonsterPoolThrough } from "../core/monster-pool-runtime";
 import type { SkillStance } from "../../core/heroes/hero-skill";
 import { spawnMonsters, type SpawnCard } from "../core/spawn";
-import { wealdCroneExceptionOutsidePoolIds } from "../../weald/quests/circle-of-witches-spawn";
+import { wealdCroneExceptionOutsidePoolIds } from "../../weald/quests/p002-circle-of-witches-spawn";
 import { forcedWealdTaskOutsideIds } from "../../weald/quests/task-forced-monsters";
 
 const cards = questCardsSchema.parse(questCards);
@@ -125,20 +125,19 @@ export function prepareQuestMonsterDeployment(
     state,
     events: [{ type: "commandRefused", message }],
   });
-  if (!dungeonMonsterPoolCatalogValid(d))
-    return refuse("怪物目录地点或核准字段无效，未部署（R9、W3、R-048）");
+  if (!dungeonMonsterPoolCatalogValid(d)) return refuse("怪物目录地点或核准字段无效，未部署");
   if (pool.active || pool.discarded.length)
     return refuse("本场怪物已记录或牌堆状态不一致；不能重抽 / 重洗 / 发奖励");
   const poolCard = findQuestMonsterPoolCard(pool.cards, plan);
   if (!poolCard)
     return refuse(
-      `${plan.monsterName} 缺少唯一牌池目录条目，不能伪造任务指定生成（QUEST p${plan.source.page}、R-048）`,
+      `${plan.monsterName} 缺少唯一牌池目录条目，不能伪造任务指定生成（QUEST p${plan.source.page}）`,
     );
   const catalog = dungeonMonsterPoolThrough(pool, dungeonLevel);
   const spawnCard = questMonsterSpawnCard(pool.cards, plan, dungeonLevel, pool.remaining);
   if (!spawnCard)
     return refuse(
-      `${plan.monsterName} 缺少真实牌池实例，不能伪造任务指定生成（QUEST p${plan.source.page}、R-048）`,
+      `${plan.monsterName} 缺少真实牌池实例，不能伪造任务指定生成（QUEST p${plan.source.page}）`,
     );
   const spawned = spawnMonsters([spawnCard], deployment);
   if (spawned.type === "refused") return refuse(spawned.reason);
@@ -167,7 +166,7 @@ export function prepareQuestMonsterDeployment(
       ? `任务加成 Life +${plan.lifeBonus}、Dodge +${plan.dodgeBonus}；`
       : "";
   const level = plan.printedMonsterLevel === null ? "" : ` ${plan.printedMonsterLevel} 级`;
-  const blockedReason = `${bonus}${missing}任务指定已部署${level} ${plan.monsterName}；按已批字段检查后入场。不洗牌、不填满四姿态、不推断额外生成（QUEST p${plan.source.page}、R-142）。`;
+  const blockedReason = `${bonus}${missing}任务指定已部署${level} ${plan.monsterName}；按已批字段检查后入场。不洗牌、不填满四姿态、不推断额外生成（QUEST p${plan.source.page}）。`;
   const active = d.roomCards!.active!;
   return {
     state: {

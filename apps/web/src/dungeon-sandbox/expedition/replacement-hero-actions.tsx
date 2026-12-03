@@ -25,10 +25,10 @@ export function ReplacementHeroActions({
       {d.campaignFailure && (
         <p className="tt-alert" role="status">
           {d.campaignFailure === "bossQuestHeroesDefeated"
-            ? "Boss任务英雄全灭，战役失败（R-044）。"
+            ? "Boss任务英雄全灭，战役失败。"
             : d.campaignFailure === "insufficientWaitingHeroes"
-              ? "英雄全灭，驿站等待英雄不足四人，战役失败（R9/R25）。"
-              : "等待英雄代币耗尽，战役失败（R33）。"}
+              ? "英雄全灭，驿站等待英雄不足四人，战役失败。"
+              : "等待英雄代币耗尽，战役失败。"}
         </p>
       )}
       {d.heroes.some(
@@ -58,7 +58,7 @@ export function ReplacementHeroActions({
         </button>
       )}
       {game.battle && preparedCount > 0 && !d.campaignFailure && (
-        <p className="muted">替补已准备；须先结束战斗并返回探索后才能入队（R31）。</p>
+        <p className="muted">替补已准备；须先结束战斗并返回探索后才能入队。</p>
       )}
     </div>
   );

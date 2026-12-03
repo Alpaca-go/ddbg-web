@@ -77,7 +77,8 @@ export function buildWealdHigherMonsterCatalog(level: 2 | 3): DungeonBattleCatal
       };
       for (const skill of skills) {
         const attack = readMonsterAttackView(monster, skill.slot);
-        if (attack.status === "refused") throw new Error(`R-263 技能投影失败：${attack.reason}`);
+        if (attack.status === "refused")
+          throw new Error(`Weald 高等级技能投影失败：${attack.reason}`);
       }
       return monster;
     });

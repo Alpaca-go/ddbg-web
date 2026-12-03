@@ -2,7 +2,7 @@ import {
   HEART_OF_DARKNESS,
   HEART_OF_DARKNESS_ATTACKS,
   IMPENDING_DOOM_ROLL_TABLE,
-} from "../../../../../data/src/core/bosses/heart-of-darkness";
+} from "../../../../../data/src/core/bosses/final/heart-of-darkness";
 import type { ApplyResult, GameEvent, GameState } from "../../../shared/core/command";
 import { rejectBattleCommand, type BattleState } from "../../../shared/battle/battle";
 import { nextBattleRoll } from "../../../shared/battle/battle-roll";

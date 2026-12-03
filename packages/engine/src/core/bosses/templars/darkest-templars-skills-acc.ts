@@ -3,7 +3,7 @@ import {
   TEMPLAR_TORMENT_SLOT,
   TEMPLAR_MIDDLE_ATTACK_SLOT,
   TEMPLAR_REVELATION_SLOT,
-} from "../../../../../data/src/core/bosses/templars";
+} from "../../../../../data/src/core/bosses/templars/templars";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { DARKEST_TEMPLARS_SCRIPT_ID } from "../darkest/darkest-mid-boss-scripts";
 import { runDarkestMidBossSkillAcc } from "../darkest/darkest-mid-boss-skill-acc-core";

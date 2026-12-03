@@ -42,7 +42,7 @@ describe("Phase 5 Boss 框架骨架", () => {
       bossSlotNodeIds: ["A", "B", "G"],
     });
     expect(placement.status).toBe("stub");
-    if (placement.status === "stub") expect(placement.hold).toMatch(/R-121/);
+    if (placement.status === "stub") expect(placement.hold).toBe("任务卡决定 Boss 位布置");
 
     const face = runBossHook(script!, "faceTheThreatEmbark", {
       scriptId: FIXTURE_BOSS_SCRIPT_ID,

@@ -29,9 +29,9 @@ export function releaseDeadHeroCards(result: ApplyResult): ApplyResult {
     cursor < 0 ||
     !Number.isSafeInteger(cursor + 100)
   )
-    return refuse("死亡回收RNG游标无效（R-091）");
+    return refuse("死亡回收RNG游标无效");
   if (diseases.length || quirks.length) {
-    if (!conditions) return refuse("死者持牌缺少疾病/怪癖池，未回收（R-048）");
+    if (!conditions) return refuse("死者持牌缺少疾病/怪癖池，未回收");
     const problem = conditionPoolProblem(conditions, heroes);
     if (problem) return refuse(problem);
   }
@@ -45,7 +45,7 @@ export function releaseDeadHeroCards(result: ApplyResult): ApplyResult {
       new Set(held).size !== held.length ||
       held.some((id) => !cards.some((c) => c.id === id))
     )
-      return refuse("死亡回收需要完整且持牌唯一的意志牌池（R-048）");
+      return refuse("死亡回收需要完整且持牌唯一的意志牌池");
     for (const role of ["affliction", "virtue"] as const) {
       const available = cards.filter((c) => c.role === role && !held.includes(c.id));
       const deck = resolveDecks[role];
@@ -56,7 +56,7 @@ export function releaseDeadHeroCards(result: ApplyResult): ApplyResult {
             new Set(deck).size !== deck.length ||
             deck.some((id) => !available.some((c) => c.id === id))))
       )
-        return refuse("死亡回收前意志牌堆不守恒，未洗牌（R-091）");
+        return refuse("死亡回收前意志牌堆不守恒，未洗牌");
     }
   }
   const rng = createRng(state.seed);
@@ -161,7 +161,7 @@ export function releaseDeadHeroCards(result: ApplyResult): ApplyResult {
       ...result.events,
       {
         type: "dungeonUpdated",
-        message: "死者疾病/怪癖/美德/苦难立即洗回对应堆；保留存活者持牌，不转怪癖（R31、R-091）",
+        message: "死者疾病/怪癖/美德/苦难立即洗回对应堆；保留存活者持牌，不转怪癖",
       },
     ],
   };

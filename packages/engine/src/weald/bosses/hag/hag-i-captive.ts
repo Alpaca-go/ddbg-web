@@ -61,7 +61,7 @@ export function captureHagHero(
     !hero.stance ||
     stances.indexOf(hero.stance) < 0
   )
-    return rejectBattleCommand(state, "R-255：入锅需要 Hag 回合、空锅与存活英雄，且无其它待选");
+    return rejectBattleCommand(state, "入锅需要 Hag 回合、空锅与存活英雄，且无其它待选");
   const full = context.catalog.find((c) => c.id === context.fullId)!;
   const { areaId: _area, stance: _stance, ...captive } = hero;
   void _area;
@@ -99,9 +99,7 @@ export function captureHagHero(
         encounter: { ...b.encounter!, deck },
       },
     },
-    events: [
-      { type: "dungeonUpdated", message: `R-255：${hero.id} 离开板块入锅，后方英雄姿态前移` },
-    ],
+    events: [{ type: "dungeonUpdated", message: `${hero.id} 离开板块入锅，后方英雄姿态前移` }],
   };
 }
 
@@ -147,13 +145,13 @@ export function releaseHagHero(
     b.entities.some((e) => e.id === captive.hero.id) ||
     captive.hero.dead
   )
-    return rejectBattleCommand(state, "R-255：没有可释放的锅内英雄或释放上下文无效");
+    return rejectBattleCommand(state, "没有可释放的锅内英雄或释放上下文无效");
   const heroes = b.entities.filter((e) => e.side === "hero" && !e.dead);
   if (heroes.some((e) => !e.stance || stances.indexOf(e.stance) < 0 || e.stance === "support"))
-    return rejectBattleCommand(state, "R-255：释放需要已核实且有后移空间的英雄姿态");
+    return rejectBattleCommand(state, "释放需要已核实且有后移空间的英雄姿态");
   const areas = hagIReleaseAreas(state);
   if (!areas.length)
-    return rejectBattleCommand(state, "R-255：无已核实且有容量的邻接区域，释放尚不可交接");
+    return rejectBattleCommand(state, "无已核实且有容量的邻接区域，释放尚不可交接");
   if (areaId === undefined) {
     if (b.pending?.type === "hagRelease")
       return { state, events: [], pendingChoice: b.pending.choice };
@@ -172,7 +170,7 @@ export function releaseHagHero(
       pendingChoice: choice,
     };
   }
-  if (!areas.includes(areaId)) return rejectBattleCommand(state, "R-255：释放区域非合法邻接区域");
+  if (!areas.includes(areaId)) return rejectBattleCommand(state, "释放区域非合法邻接区域");
   const empty = context.catalog.find((c) => c.id === context.emptyId)!;
   const { hagCauldron: _captive, ...rest } = b;
   void _captive;
@@ -211,7 +209,7 @@ export function releaseHagHero(
     events: [
       {
         type: "dungeonUpdated",
-        message: `R-255：${captive.hero.id} 释放到 ${areaId} 并进入 Aggressive，其余英雄姿态后移`,
+        message: `${captive.hero.id} 释放到 ${areaId} 并进入 Aggressive，其余英雄姿态后移`,
       },
     ],
   };

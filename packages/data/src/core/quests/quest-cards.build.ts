@@ -1,5 +1,5 @@
 import type { RawFile } from "../../shared/extract/raw";
-import { basicQuests } from "./basic-quests";
+import { basicQuests } from "../../shared/quests/basic-quests";
 import { questCardsSchema } from "./quest-cards";
 
 /** R15 / QUEST：休息点与既有出征定义交叉核对，图标仍保留原始占位。 */

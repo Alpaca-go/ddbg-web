@@ -90,7 +90,7 @@ export function projectAbominationSkill(
     skill.verification.unverified ||
     JSON.stringify(skill.effect_lines.map(signature)) !== JSON.stringify(expected)
   )
-    throw new Error("Abomination verified card identity/effects changed (R-048)");
+    throw new Error("Abomination verified card identity/effects changed");
   if (face === "back" && !transform) throw new Error("Only Transform has a playable back");
   const source = face === "back" ? skill.back_face_skill?.lines : skill.effect_lines;
   if (
@@ -101,13 +101,13 @@ export function projectAbominationSkill(
         (s) => s.type === "icon" && !["confirmed", "confirmed_rulebook"].includes(s.icon.naming),
       )
   )
-    throw new Error("Abomination effect icons require verification (R-048)");
+    throw new Error("Abomination effect icons require verification");
   if (transform && face === "back") {
     if (
       skill.back_face_skill?.name !== "Transform to Human" ||
       skill.back_face_skill.level !== identity.level
     )
-      throw new Error("Abomination reverse identity changed (R-048)");
+      throw new Error("Abomination reverse identity changed");
     const duration = 4 - level;
     const tail = [
       "{range} All Allies",
@@ -119,12 +119,12 @@ export function projectAbominationSkill(
       JSON.stringify(source.slice(-4).map(signature)) !== JSON.stringify(tail) ||
       !source.some((l) => signature(l) === "{text_plate} Beast Form Only")
     )
-      throw new Error("Abomination reverse effects changed (R-048)");
+      throw new Error("Abomination reverse effects changed");
   }
   if (!row || row.name !== identity.name || row.level !== level)
-    throw new Error("Abomination projection data changed (R-048)");
+    throw new Error("Abomination projection data changed");
   const faceRow = face === "front" ? row.front : row.back;
-  if (!faceRow) throw new Error("Abomination projection face missing (R-048)");
+  if (!faceRow) throw new Error("Abomination projection face missing");
   const pool = [...source.flat(), ...skill.effect_lines.flat(), ...(skill.stats_line ?? [])];
   const line = (text: string): SkillSegment[] =>
     text

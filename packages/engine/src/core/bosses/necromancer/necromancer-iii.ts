@@ -2,7 +2,7 @@ import {
   NECROMANCER_ACTIONS_PER_ROUND,
   NECROMANCER_COMBAT,
   NECROMANCER_SUMMON_PLACEMENT,
-} from "../../../../../data/src/core/bosses/necromancer";
+} from "../../../../../data/src/core/bosses/necromancer/necromancer";
 import { getBossScript, registerBossScript } from "../registry";
 import { DEFAULT_BOSS_BATTLE_RULES } from "../rules";
 import {

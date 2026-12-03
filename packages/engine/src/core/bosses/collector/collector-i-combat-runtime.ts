@@ -171,7 +171,7 @@ export function resolveCollectorCollectedAreaPlacement(
     ) ||
     battle.entities.some((e) => !e.dead && e.side === "monster" && ![1, 2].includes(e.stanceSlots!))
   ) {
-    return { status: "refused", message: "Collect All：姿态对应区域未核实（R-048）" };
+    return { status: "refused", message: "Collect All：姿态对应区域未核实" };
   }
   if (areaHasSpaceForCollected(battle, preferredAreaId, 1)) {
     return optionId === undefined
@@ -207,7 +207,7 @@ export function resolveCollectorCollectedAreaPlacement(
   if (!options.length)
     return {
       status: "refused",
-      message: "Collect All：挤占没有最近可用区域（R-034）；不能改放召唤物",
+      message: "Collect All：挤占没有最近可用区域；不能改放召唤物",
     };
   if (optionId !== undefined && !options.some((o) => o.id === optionId))
     return { status: "refused", message: "Collect All：挤占选择已过期" };
@@ -338,7 +338,7 @@ export function applyCollectorCollectAll(
   if (collectedEntities(battle).length > 0) {
     return {
       state,
-      events: [{ type: "commandRefused", message: "Collect All：场上已有 Collected（R-048）" }],
+      events: [{ type: "commandRefused", message: "Collect All：场上已有 Collected" }],
     };
   }
 
@@ -347,12 +347,12 @@ export function applyCollectorCollectAll(
     if (!areaId || !battle.areas.some((a) => a.id === areaId))
       return rejectBattleCommand(
         state,
-        `Collect All：${part} 缺少有效显式姿态区域绑定（R-048；生产几何仍 hold）`,
+        `Collect All：${part} 缺少有效显式姿态区域绑定（生产几何仍 hold）`,
       );
     if (!readCollectedCard(battle, ruinsCombatForScript("collector", script.id)!.collected[part]))
       return rejectBattleCommand(
         state,
-        `Collect All：缺少已核实 ${ruinsCombatForScript("collector", script.id)!.collected[part]}（R-048）`,
+        `Collect All：缺少已核实 ${ruinsCombatForScript("collector", script.id)!.collected[part]}`,
       );
   }
   if (
@@ -379,7 +379,7 @@ export function applyCollectorCollectAll(
         events: [
           {
             type: "commandRefused",
-            message: `Collect All：${part} 召唤计划未核实（R-048）`,
+            message: `Collect All：${part} 召唤计划未核实`,
           },
         ],
       };
@@ -391,7 +391,7 @@ export function applyCollectorCollectAll(
         events: [
           {
             type: "commandRefused",
-            message: `Collect All：缺少已核实 ${cardId}（R-048）`,
+            message: `Collect All：缺少已核实 ${cardId}`,
           },
         ],
       };
@@ -404,7 +404,7 @@ export function applyCollectorCollectAll(
         events: [
           {
             type: "commandRefused",
-            message: `Collect All：姿态轨 ${stance} 无空间（R-048；最近区域挤占 hold）`,
+            message: `Collect All：姿态轨 ${stance} 无空间（最近区域挤占 hold）`,
           },
         ],
       };
@@ -416,7 +416,7 @@ export function applyCollectorCollectAll(
         events: [
           {
             type: "commandRefused",
-            message: `Collect All：${stance} 缺少显式姿态区域绑定（R-048；生产几何仍 hold）`,
+            message: `Collect All：${stance} 缺少显式姿态区域绑定（生产几何仍 hold）`,
           },
         ],
       };
@@ -432,7 +432,7 @@ export function applyCollectorCollectAll(
         const choice = {
           id: `collector-summon:${battle.choiceCursor}:${part}`,
           actorId,
-          prompt: `Collect All · ${part}：选择挤占角色与最近可用区域（R-034）`,
+          prompt: `Collect All · ${part}：选择挤占角色与最近可用区域`,
           options: placement.options,
         };
         return {
@@ -469,7 +469,7 @@ export function applyCollectorCollectAll(
   if (legacyDisplacement && added.length !== COLLECTOR_I_COLLECT_ALL_PART_ORDER.length) {
     return {
       state,
-      events: [{ type: "commandRefused", message: "Collect All：召唤未完成（R-048）" }],
+      events: [{ type: "commandRefused", message: "Collect All：召唤未完成" }],
     };
   }
 
@@ -487,7 +487,7 @@ export function applyCollectorCollectAll(
     {
       type: "dungeonUpdated",
       message: historicalPlacement
-        ? `Collector I · Collect All：写入 ${added.join("、")}（${script.displayName}；洗入 ${initiativeShuffle} 张怪物先攻，spec §14.5 R39）`
+        ? `Collector I · Collect All：写入 ${added.join("、")}（${script.displayName}；洗入 ${initiativeShuffle} 张怪物先攻）`
         : `${script.displayName} · Collect All：放置 ${added.join("、") || "0 只"}，洗入 ${initiativeShuffle} 张怪物先攻${skipped.length ? `。没有可达空位：${skipped.join("、")}` : ""}`,
     },
   ]);

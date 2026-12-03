@@ -23,7 +23,7 @@ export function applyTravelingMerchants(state: GameState): ApplyResult {
     d.heroes.some((hero) => hero.dead) ||
     hamletEventCompletionProblem(d)
   )
-    return rejectBattleCommand(state, "Traveling Merchants须在完整回村与事件牌池下结算（R32）");
+    return rejectBattleCommand(state, "Traveling Merchants须在完整回村与事件牌池下结算");
   const completed = completeHamletEvent({
     ...state,
     dungeon: { ...d, nextQuestProvisionFaceChoice: true },
@@ -86,7 +86,7 @@ function continueTravelingMerchants(state: GameState): ApplyResult {
     return proceedAfterProvisionFaceChoices({ ...state, dungeon: rest }, [
       {
         type: "dungeonUpdated",
-        message: "Traveling Merchants改骰结束（卡面p8、R12）",
+        message: "Traveling Merchants改骰结束",
       },
     ]);
   }

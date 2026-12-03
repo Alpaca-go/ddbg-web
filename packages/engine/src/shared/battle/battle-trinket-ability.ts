@@ -34,7 +34,7 @@ function stone(state: GameState, actorId: string) {
   const card = b.trinkets!.cards.find((c) => c.id === CRITICAL_STONE);
   const problem = trinketPoolProblem(b.trinkets!, battleTrinketHolders(b));
   if (problem || !readAttackTrinketRule(card, CRITICAL_STONE))
-    return { problem: problem ?? "Critical Stone 缺少 R26 核准效果（R-048）" };
+    return { problem: problem ?? "Critical Stone 缺少已核实的效果" };
   return { held };
 }
 
@@ -145,7 +145,7 @@ export function chooseHeroTrinket(state: GameState, optionId: string): ApplyResu
             actorId: pending.command.actorId,
             cardId: CRITICAL_STONE,
             face: pending.face,
-            message: `Critical Stone：使用${pending.face === "upright" ? "正面 Crit +2" : "反面 Acc −2"}并翻面（R26）`,
+            message: `Critical Stone：使用${pending.face === "upright" ? "正面 Crit +2" : "反面 Acc −2"}并翻面`,
           },
           ...result.events,
         ],

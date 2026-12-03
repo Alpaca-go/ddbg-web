@@ -93,7 +93,7 @@ export function conditionPoolProblem(
     new Set(pool.diseases.map((c) => c.id)).size !== 11 ||
     new Set(pool.quirks.map((c) => c.id)).size !== 35
   )
-    return "疾病 / 怪癖需要完整官方目录，身份、页码或数值无效（R26–28、R-048）";
+    return "疾病 / 怪癖需要完整官方目录，身份、页码或数值无效";
   if (
     holders.some(
       (h) =>
@@ -101,7 +101,7 @@ export function conditionPoolProblem(
         h.quirkIds?.some((id) => !pool.quirks.some((c) => c.id === id)),
     )
   )
-    return "英雄怪癖未知或超过三张（R26）";
+    return "英雄怪癖未知或超过三张";
   const heldDiseases = holders.flatMap((h) => (h.diseaseId ? [h.diseaseId] : []));
   const heldQuirks = holders.flatMap((h) => h.quirkIds ?? []);
   const negativeIds = pool.quirks.filter((c) => c.polarity === "negative").map((c) => c.id);
@@ -227,7 +227,7 @@ export function gainDisease<T extends ConditionHero>(
       ),
   );
   const diseaseId = diseaseDeck.shift();
-  if (!diseaseId) return { status: "refused", reason: "疾病堆耗尽，未擅自洗回弃牌（R32）" };
+  if (!diseaseId) return { status: "refused", reason: "疾病堆耗尽，未擅自洗回弃牌" };
   let nextPool: ConditionPool = {
     ...pool,
     diseaseDeck,
@@ -256,7 +256,7 @@ export function gainDisease<T extends ConditionHero>(
         scope,
         heroId,
         "disease-quirk",
-        "先按R27替换正面怪癖，再选择是否弃掉新疾病",
+        "先替换正面怪癖，再选择是否弃掉新疾病",
         replaceOptions.map((id) => ({ id, label: id })),
         true,
       );
@@ -270,8 +270,8 @@ export function gainDisease<T extends ConditionHero>(
       scope,
       heroId,
       "disease",
-      "已获得疾病 " + diseaseId + "：Book of Constitution 可立即弃掉新疾病（R-130）",
-      [{ id: "trinket:p016", label: "弃掉新疾病并翻面；不撤销R27的替换和负面怪癖" }],
+      "已获得疾病 " + diseaseId + "：Book of Constitution 可立即弃掉新疾病",
+      [{ id: "trinket:p016", label: "弃掉新疾病并翻面；保留此前替换与获得的负面怪癖" }],
     );
     if (selected === "trinket:p016") {
       nextPool = { ...nextPool, diseaseDiscard: [...nextPool.diseaseDiscard, diseaseId] };
@@ -332,7 +332,7 @@ export function gainNegativeQuirk<T extends ConditionHero>(
         )
         .map((c) => c.id)),
   ];
-  if (!deck.length) return { status: "refused", reason: "负面怪癖堆耗尽，未洗回弃牌（R32）" };
+  if (!deck.length) return { status: "refused", reason: "负面怪癖堆耗尽，未洗回弃牌" };
   const shuffleSteps = pool.negativeDeck === null ? deck.length - 1 : 0;
   if (!Number.isSafeInteger(cursor + shuffleSteps))
     return { status: "refused", reason: "负面怪癖洗牌游标超出安全范围" };
@@ -394,7 +394,7 @@ export function replaceConditionQuirk<T extends ConditionHero>(
       (!hero.quirkIds?.includes(cardId) ||
         !pool.quirks.some((c) => c.id === cardId && c.polarity === "positive")))
   )
-    return { status: "refused", reason: problem ?? "必须选择该英雄已有的正面怪癖（R26）" };
+    return { status: "refused", reason: problem ?? "必须选择该英雄已有的正面怪癖" };
   const { incomingQuirk: _incoming, ...remaining } = pool;
   void _incoming;
   return {
@@ -461,7 +461,7 @@ export function gainPositiveQuirk<T extends ConditionHero>(
       nextCursor++;
     }
   const quirkId = deck.shift();
-  if (!quirkId) return { status: "refused", reason: "正面怪癖堆耗尽，未洗回弃牌（R32）" };
+  if (!quirkId) return { status: "refused", reason: "正面怪癖堆耗尽，未洗回弃牌" };
   let nextPool: ConditionPool = { ...pool, positiveDeck: deck };
   const held = hero.quirkIds ?? [];
   let updated = hero;

@@ -38,23 +38,23 @@ export function legalMonsterRetargetHeroIds(
   const actor = battle.entities.find((entry) => entry.id === action.actorId);
   const card = battle.monsters?.find((entry) => entry.id === actor?.monsterCardId);
   if (!actor || actor.side !== "monster" || actor.dead || !card)
-    return { status: "refused", reason: "怪物或关联卡不可用（R-048）" };
+    return { status: "refused", reason: "怪物或关联卡不可用" };
   if (
     isPyreCard(card.id) ||
     isCollectedVestalCard(card.id) ||
     isBoneBearerRally(card.id, action.skillSlot)
   )
-    return { status: "refused", reason: "该怪物攻击不支持重选目标（R-048）" };
+    return { status: "refused", reason: "该怪物攻击不支持重选目标" };
   const attack = readMonsterAttackView(card, action.skillSlot);
   if (attack.status === "refused") return { status: "refused", reason: attack.reason };
   const range = readPrintedRange(attack.view);
   const targetSpec = readPrintedTargets(attack.view);
   if ((range.kind !== "exact" && range.kind !== "interval") || targetSpec.kind !== "exact")
-    return { status: "refused", reason: "重选目标需要已核实射程与目标数量（R-048）" };
+    return { status: "refused", reason: "重选目标需要已核实射程与目标数量" };
   const minRange = range.kind === "exact" ? range.distance : range.min;
   const maxRange = range.kind === "exact" ? range.distance : range.max;
   const actorArea = battle.areas.find((area) => area.id === actor.areaId);
-  if (!actorArea) return { status: "refused", reason: "怪物区域无效（R-048）" };
+  if (!actorArea) return { status: "refused", reason: "怪物区域无效" };
   const heights = { low: 0, normal: 1, high: 2 };
   const living = battle.entities.filter((entry) => entry.side === "hero" && !entry.dead);
   const inRange = (hero: BattleEntity) => {
@@ -112,7 +112,7 @@ function skipMonsterAttackAfterDeadTarget(
         selectionRoll: action.selectionRoll,
         skillId: `${card.id}:skill${action.skillSlot}`,
         targetPriority: monsterSkillTarget(skill) ?? "",
-        message: "原攻击目标死亡且无合法重选目标，跳过剩余怪物回合（R26）",
+        message: "原攻击目标死亡且无合法重选目标，跳过剩余怪物回合",
       },
       ...finished.events,
     ],
@@ -181,14 +181,14 @@ export function chooseMonsterRetargetAfterFreeTrinket(
 ): ApplyResult {
   const pending = state.battle?.pending;
   if (!pending || pending.type !== "monsterRetarget")
-    return rejectBattleCommand(state, "缺少怪物重选目标续接（R-048）");
+    return rejectBattleCommand(state, "缺少怪物重选目标续接");
   if (!pending.choice.options.some((option) => option.id === optionId))
     return rejectBattleCommand(state, "重选目标无效或已过期");
   const action = state.battle!.monsterAction!;
   const legal = legalMonsterRetargetHeroIds(state.battle!, action);
   if (legal.status === "refused") return rejectBattleCommand(state, legal.reason);
   if (!legal.ids.includes(optionId))
-    return rejectBattleCommand(state, "所选英雄不是当前技能的合法目标（R-048）");
+    return rejectBattleCommand(state, "所选英雄不是当前技能的合法目标");
   const before = state.battle!;
   const updatedAction = { ...action, targetId: optionId };
   let prefix = pending.skillPrefix;

@@ -51,10 +51,9 @@ export function beginEldritchVault(state: GameState, actorId: string): ApplyResu
     !original.trinkets ||
     (state.dungeon && original.trinkets.level !== state.dungeon.explorationSetup?.dungeonLevel)
   )
-    return rejectBattleCommand(state, "缺少本地牢等级的完整饰品牌池（R26/R35、R-048）");
+    return rejectBattleCommand(state, "缺少本地牢等级的完整饰品牌池");
   const heroCount = original.entities.filter((e) => e.side === "hero" && !e.dead).length;
-  if (!heroCount)
-    return rejectBattleCommand(state, "没有在场英雄，无法按人数抽 III 级饰品（R-156）");
+  if (!heroCount) return rejectBattleCommand(state, "没有在场英雄，无法按人数抽 III 级饰品");
   const actor = original.entities.find((e) => e.id === actorId)!;
   const prepaid = original.areas.some((a) => a.id === actor.areaId && a.eldritchVaultPayBeforeDraw);
   const paid = prepaid
@@ -79,7 +78,7 @@ export function beginEldritchVault(state: GameState, actorId: string): ApplyResu
       ? drawn.pool.deck
       : drawn.pool.inactive?.find((p) => p.level === 3)?.deck;
   if (prepaid && (deck?.length ?? 0) < heroCount - 1)
-    return rejectBattleCommand(state, "III 级饰品牌堆不足以为在场英雄各抽一张（R32）");
+    return rejectBattleCommand(state, "III 级饰品牌堆不足以为在场英雄各抽一张");
   const turn = b.encounter!.turn;
   if (turn.type !== "hero") return rejectBattleCommand(state, "Vault需要当前英雄回合");
   return openBattleTrinketChoice(
@@ -105,7 +104,7 @@ export function beginEldritchVault(state: GameState, actorId: string): ApplyResu
       {
         type: "roomInteractionResolved",
         actorId,
-        message: `Eldritch Vault：花 2 行动，开始处理 ${heroCount} 张 III 级饰品（R-156）`,
+        message: `Eldritch Vault：花 2 行动，开始处理 ${heroCount} 张 III 级饰品`,
       },
     ],
   );

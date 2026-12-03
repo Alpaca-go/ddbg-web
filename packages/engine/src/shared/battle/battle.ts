@@ -528,7 +528,7 @@ export function createBattleState(seed: number, setup: BattleSetup): GameState {
           !setup.areas.some((other) => other.id === id && other.adjacent.includes(area.id)),
       )
     ) {
-      throw new Error("区域邻接必须连接已知区域且双向（R-021）");
+      throw new Error("区域邻接必须连接已知区域且双向");
     }
   }
   for (const entity of setup.entities) {
@@ -549,7 +549,7 @@ export function createBattleState(seed: number, setup: BattleSetup): GameState {
         card.life !== entity.life ||
         entity.wounds > card.life
       )
-        throw new Error("英雄 Life 必须关联匹配的已核实属性面，伤口不得超过 Life（R-048、R29）");
+        throw new Error("英雄 Life 必须关联匹配的已核实属性面，伤口不得超过 Life");
     }
     if (entity.monsterCardId !== undefined) {
       if (isAbsoluteNothingnessMonsterCardId(entity.monsterCardId)) {
@@ -572,14 +572,14 @@ export function createBattleState(seed: number, setup: BattleSetup): GameState {
           entity.wounds > 1 ||
           entity.necroticFungus !== true
         )
-          throw new Error("坏死真菌实体须 Dodge 0、Life 1、无压力（W-04、R-048）");
+          throw new Error("坏死真菌实体须 Dodge 0、Life 1、无压力");
         const card = setup.monsters?.find((entry) => entry.id === entity.monsterCardId);
         if (!card || card.life !== 1)
           throw new Error("坏死真菌须关联核准目录卡 weald:necrotic-fungus（W-04）");
       } else {
         const card = setup.monsters?.find((entry) => entry.id === entity.monsterCardId);
         if (entity.side !== "monster" || !card || card.life !== entity.life)
-          throw new Error("怪物实体必须关联已知卡牌，Life 与规范化卡一致（R-048）");
+          throw new Error("怪物实体必须关联已知卡牌，Life 与规范化卡一致");
       }
     }
     const integer = (value: number) => Number.isInteger(value) && value >= 0;
@@ -754,7 +754,7 @@ export function playHeroSkill(
     (skill.rules?.statuses !== undefined || probe.targetShuffle !== null || needsChoice) &&
     probe.skipped.some((skip) => skip.code === "effect_lines")
   )
-    return rejectBattleCommand(state, "已核实状态与同行效果尚未完整支持，整次拒绝（R-048）");
+    return rejectBattleCommand(state, "已核实状态与同行效果尚未完整支持，整次拒绝");
   if (
     probe.effect === "heal" &&
     (healingForbidden(battle, actor.id) || healingForbidden(battle, target.id))

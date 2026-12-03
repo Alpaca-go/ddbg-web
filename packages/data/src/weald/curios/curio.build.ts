@@ -1,8 +1,12 @@
 import { printIcon, printSourceIcon } from "../../shared/print-icons";
 import { formatCurioPrintedRow } from "../../shared/curios/printed-row";
 import type { RawFile } from "../../shared/extract/raw";
-import { WEALD_CURIO_FRONT, WEALD_CURIO_BACK, wealdCurioFileSchema } from "../../core/curios/curio";
-import type { CurioEffect } from "../../core/curios/curio";
+import {
+  WEALD_CURIO_FRONT,
+  WEALD_CURIO_BACK,
+  wealdCurioFileSchema,
+} from "../../shared/curios/curio";
+import type { CurioEffect } from "../../shared/curios/curio";
 
 type Row = readonly [iconId: string, printed: string, effect: CurioEffect];
 const stress: Row = [printIcon("stress", 129), "+1", { type: "stress", amount: 1 }];

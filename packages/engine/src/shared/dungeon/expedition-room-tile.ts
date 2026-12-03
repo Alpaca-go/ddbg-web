@@ -14,7 +14,7 @@ export function readExpeditionRoomTile(
 ) {
   if (readExpeditionRoomRegion(d as DungeonState) === "weald") {
     const wealdCard = wealdRoomCardFromUnknown(card);
-    if (!wealdCard) return { status: "refused" as const, reason: "Weald 房间身份无效（R-048）" };
+    if (!wealdCard) return { status: "refused" as const, reason: "Weald 房间身份无效" };
     return selectWealdRoomTile(wealdCard, expectedTileId);
   }
   return readRoomTile(card, expectedTileId);

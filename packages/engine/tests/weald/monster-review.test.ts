@@ -34,7 +34,7 @@ describe("Weald 普通怪物审阅边界（R-048 / Q-186）", () => {
             },
             1,
           ),
-        ).toMatchObject({ status: "refused", reason: "未验证的怪物卡不结算（R-048）" });
+        ).toMatchObject({ status: "refused", reason: "未验证的怪物卡不结算" });
         const attack = readMonsterAttackView(card, skill.slot);
         if (attack.status === "ready") expect(attack.view.verification.unverified).toBe(true);
         checked += 1;

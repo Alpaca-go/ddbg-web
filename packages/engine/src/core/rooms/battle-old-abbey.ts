@@ -28,7 +28,7 @@ export function endTurnOldAbbey(
         battle.entities.filter((e) => e.side === "hero"),
       ))
   )
-    return rejectBattleCommand(state, "Feeling the Presence需要完整已核实怪癖池（R-048）");
+    return rejectBattleCommand(state, "Feeling the Presence需要完整已核实怪癖池");
   const count = (polarity: "positive" | "negative") =>
     held.filter((id) =>
       battle.conditions!.quirks.some((q) => q.id === id && q.polarity === polarity),
@@ -39,7 +39,7 @@ export function endTurnOldAbbey(
     positive &&
     (!Number.isInteger(actor.heroLevel) || actor.heroLevel! < 1 || actor.heroLevel! > 3)
   )
-    return rejectBattleCommand(state, "Feeling the Presence治疗需要已核实英雄等级（R-048）");
+    return rejectBattleCommand(state, "Feeling the Presence治疗需要已核实英雄等级");
   let result: ApplyResult = { state, events };
   if (negative) {
     const amount = negative * (area.feelingThePresenceStressPerNegativeQuirk ?? 1);
@@ -56,7 +56,7 @@ export function endTurnOldAbbey(
         {
           type: "areaStressResolved",
           actorId,
-          message: `Feeling the Presence：负面怪癖${negative}个，单次压力 +${amount}（R-069）`,
+          message: `Feeling the Presence：负面怪癖${negative}个，单次压力 +${amount}`,
         },
       ],
     });
@@ -75,7 +75,7 @@ export function endTurnOldAbbey(
           {
             type: "healingPrevented",
             entityId: actorId,
-            message: "Unholy Aura：Old Abbey自动治疗已阻止（R-067）",
+            message: "Unholy Aura：Old Abbey自动治疗已阻止",
           },
         ],
       };
@@ -117,7 +117,7 @@ export function endTurnOldAbbey(
           entityId: actorId,
           effect,
           resolution: health,
-          message: `Feeling the Presence：存活英雄按HL ${live.heroLevel} × 正面怪癖${positive}个治疗，恢复修正一次（R-069）`,
+          message: `Feeling the Presence：存活英雄按HL ${live.heroLevel} × 正面怪癖${positive}个治疗，恢复修正一次`,
         },
       ],
     };

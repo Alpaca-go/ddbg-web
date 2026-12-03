@@ -65,7 +65,7 @@ export function applyFinalSwipeSpawn(original: GameState, result: ApplyResult): 
   );
   let next = result;
   for (const entity of spawned) {
-    next = blight(next, 1, 1, `Final Swipe：生成 ${entity.id}，全体英雄腐蚀1／2t（R-265）`);
+    next = blight(next, 1, 1, `Final Swipe：生成 ${entity.id}，全体英雄腐蚀1／2t`);
     if (next.events.some((e) => e.type === "commandRefused")) return next;
   }
   return next;
@@ -84,7 +84,7 @@ export function applyInfectedDeaths(result: ApplyResult, ids: readonly string[])
   for (const entity of result.state.battle.entities.filter(
     (e) => e.side === "monster" && e.dead && ids.includes(e.id) && !isNecroticFungusEntity(e),
   )) {
-    next = blight(next, 2, 2, `The Infected：击杀 ${entity.id}，全体英雄两份腐蚀2／2t（R-265）`);
+    next = blight(next, 2, 2, `The Infected：击杀 ${entity.id}，全体英雄两份腐蚀2／2t`);
     if (next.events.some((e) => e.type === "commandRefused")) return next;
   }
   return next;
@@ -96,7 +96,7 @@ export function recordTaskViragoDeaths(result: ApplyResult, ids: readonly string
   for (const entity of result.state.battle.entities.filter(
     (e) => e.dead && e.monsterCardId === "monster_medium:weald:p018" && ids.includes(e.id),
   )) {
-    const key = `Spreaders of Miasma：击杀 ${entity.id}（R-265）`;
+    const key = `Spreaders of Miasma：击杀 ${entity.id}`;
     if (next.events.some((e) => e.type === "dungeonUpdated" && e.message === key)) continue;
     next = {
       state: {

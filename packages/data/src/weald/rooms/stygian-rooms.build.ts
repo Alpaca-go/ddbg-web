@@ -78,7 +78,6 @@ export function buildWealdStygianRooms(raw: RawFile, standardRooms: WealdRoomFil
           ...identity,
           printedLines: lines,
           reviewedEffect,
-          pendingReview: [],
           source: {
             front: WEALD_STYGIAN_ROOM_FRONT,
             back: WEALD_STYGIAN_ROOM_BACK,

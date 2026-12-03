@@ -6,7 +6,7 @@ import roomData from "../../../../data/normalized/corebox/room.json";
 import curioData from "../../../../data/normalized/corebox/curio.json";
 import poolData from "../../../../data/normalized/corebox/monster_pool.json";
 import { roomFileSchema } from "../../../../data/src/core/rooms/room";
-import { curioFileSchema } from "../../../../data/src/core/curios/curio";
+import { curioFileSchema } from "../../../../data/src/shared/curios/curio";
 import { monsterPoolFileSchema } from "../../../../data/src/core/monsters/monster-pool";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import { applyCommand, type GameState } from "../../../src/shared/core/command";

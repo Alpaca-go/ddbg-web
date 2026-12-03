@@ -7,7 +7,7 @@ import {
   assertWealdBossPrintText,
   requireWealdBossFace,
   verifyWealdBossAttack,
-} from "../../boss-print.build";
+} from "../boss-print.build";
 
 export function verifyWealdPounderPrint(
   normal: WealdPounderContent,
@@ -43,7 +43,6 @@ export function verifyWealdPounderPrint(
           source,
           actual,
           {
-            ruling: "R-258",
             cardId: approved.rawId,
             slot: skill.slot,
             name: skill.name,

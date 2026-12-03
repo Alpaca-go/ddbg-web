@@ -97,7 +97,7 @@ function applyOrder(state: GameState, ids: readonly string[], reorder: boolean):
     events: [
       {
         type: "dungeonUpdated",
-        message: "村庄姿态已调整；保留已花行动、建筑访问与资源（R32、R-093）",
+        message: "村庄姿态已调整；保留已花行动、建筑访问与资源",
       },
     ],
   };
@@ -116,7 +116,7 @@ export function setHamletStances(state: GameState, command: SetHamletStancesComm
         const hero = d.heroes.find((h) => h.id === id)!;
         return d.battleCatalog?.heroStats.find((s) => s.id === hero.heroStatId)?.name ?? id;
       })
-      .join(" → ")}。请玩家协商当日剩余行动顺序（R-093）`,
+      .join(" → ")}。请玩家协商当日剩余行动顺序`,
     options: [
       { id: "new-stances", label: "按新姿态重排余下英雄" },
       { id: "keep-day-order", label: "保留当天原行动队列" },

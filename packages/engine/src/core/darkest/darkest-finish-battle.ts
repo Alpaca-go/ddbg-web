@@ -84,7 +84,7 @@ export function finishDarkestDungeonBattle(state: GameState): ApplyResult {
   const midBoss = darkestMidBossCombatActive(state);
   const wipedOut = turn?.type === "halted" && turn.reason === "heroesDefeated";
   if (!d?.darkest || (!ordinary && !midBoss))
-    return reject(state, "最暗战后回传需要已登记的最暗普通或中途 Boss 半场（R36）");
+    return reject(state, "最暗战后回传需要已登记的最暗普通或中途 Boss 半场");
   const loot = b?.loot ?? b?.lootPool ?? createLootState();
   if (
     !b ||
@@ -96,8 +96,8 @@ export function finishDarkestDungeonBattle(state: GameState): ApplyResult {
     b.shuffleContinuation ||
     loot.placed.length
   )
-    return reject(state, "战斗尚未完成或仍有待选 / 全灭停点，不能回传奖励（R25、Q-52）");
-  if (wipedOut) return reject(state, "最暗任务英雄全灭交接待确认，保持停点（R25、R-048）");
+    return reject(state, "战斗尚未完成或仍有待选 / 全灭停点，不能回传奖励");
+  if (wipedOut) return reject(state, "最暗任务英雄全灭交接待确认，保持停点");
   if (
     !Number.isSafeInteger(b.rngCursor) ||
     b.rngCursor < d.cursor ||
@@ -118,10 +118,10 @@ export function finishDarkestDungeonBattle(state: GameState): ApplyResult {
     turn.type === "finished" &&
     b.entities.every((entity) => entity.side !== "hero" || entity.dead)
   )
-    return reject(state, "英雄全灭不能伪装成胜利或第四轮撤退；保持全灭停点（R25/R-068）");
+    return reject(state, "英雄全灭不能伪装成胜利或第四轮撤退；保持全灭停点");
   if (ordinary) {
     if (!darkestOrdinaryDeploymentMatches(d))
-      return reject(state, "最暗普通部署与当前房间不一致，不能回传（R36）");
+      return reject(state, "最暗普通部署与当前房间不一致，不能回传");
     const conservation = darkestDeckConservation(
       d,
       d.darkest!.ordinaryDeployment!.monsters.map((monster) => monster.instanceId),
@@ -136,7 +136,7 @@ export function finishDarkestDungeonBattle(state: GameState): ApplyResult {
 
   const victory = turn.type === "finished" && turn.outcome === "victory";
   if (midBoss && victory && !darkestBossVictoryAfterEncounter(state))
-    return reject(state, "最暗目标 Boss 未全部确认击败，不能清理任务目标或记录胜利（R36 / R-122）");
+    return reject(state, "最暗目标 Boss 未全部确认击败，不能清理任务目标或记录胜利");
   const questId = d.questDistribution?.questId;
   const bossQuestVictory =
     victory && questId && isBossQuestId(questId) && darkestBossVictoryAfterEncounter(state)
@@ -215,9 +215,9 @@ export function finishDarkestDungeonBattle(state: GameState): ApplyResult {
         type: "dungeonUpdated",
         message: victory
           ? objectiveRecovery
-            ? `最暗胜利返回地图：须再花费行动拾取任务目标后目标房才算清理（R15、QUEST p4）`
-            : `最暗胜利返回地图：${ordinary ? "26 堆遭遇牌入弃" : "中途 Boss 半场结束"}${bonus ? `，宝藏奖励 +${bonus} 金币` : ""}；房间牌弃置（R15、R25）${bossQuestVictory ? "；目标 Boss 击败边界已记录" : ""}`
-          : `最暗第四轮撤退返回地图：房间未清理，必须先离开；${ordinary ? "26 堆遭遇牌回到余牌" : "Boss 部署已清除"}（R25）`,
+            ? `最暗胜利返回地图：须再花费行动拾取任务目标后目标房才算清理`
+            : `最暗胜利返回地图：${ordinary ? "26 堆遭遇牌入弃" : "中途 Boss 半场结束"}${bonus ? `，宝藏奖励 +${bonus} 金币` : ""}；房间牌弃置${bossQuestVictory ? "；目标 Boss 击败边界已记录" : ""}`
+          : `最暗第四轮撤退返回地图：房间未清理，必须先离开；${ordinary ? "26 堆遭遇牌回到余牌" : "Boss 部署已清除"}`,
       },
     ],
   };
@@ -231,7 +231,7 @@ export function finishDarkestDungeonBattle(state: GameState): ApplyResult {
       result.state.dungeon!.darkest!.monsterDeckRemaining !== d.darkest!.monsterDeckRemaining ||
       result.state.dungeon!.darkest!.monsterDeckDiscarded !== d.darkest!.monsterDeckDiscarded
     )
-      return reject(state, "中途 Boss 战后不能改写 26 张牌堆（R36）");
+      return reject(state, "中途 Boss 战后不能改写 26 张牌堆");
   }
   if (ordinary) {
     const conservation = darkestDeckConservation(result.state.dungeon!, []);

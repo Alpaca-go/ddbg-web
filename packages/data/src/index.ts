@@ -20,8 +20,8 @@ export {
   coveCurioCatalogSchema,
   coveCurioFileSchema,
   planCurioEffects,
-} from "./core/curios/curio";
-export type { CurioCard, CurioEffect } from "./core/curios/curio";
+} from "./shared/curios/curio";
+export type { CurioCard, CurioEffect } from "./shared/curios/curio";
 export { diseaseCardSchema, diseaseFileSchema, diseaseRuleSchema } from "./core/hamlet/disease";
 export type { DiseaseCard, DiseaseFile, DiseaseRule } from "./core/hamlet/disease";
 export { buildDiseases } from "./core/hamlet/disease.build";
@@ -43,7 +43,7 @@ export {
   sandboxEmbarkQuestsForPacks,
   isSandboxWealdEmbarkQuest,
   SANDBOX_WEALD_EMBARK_QUEST_IDS,
-} from "./core/quests/basic-quests";
+} from "./shared/quests/basic-quests";
 export {
   compatibleQuestMapLayouts,
   coreQuestMapLayouts,
@@ -59,8 +59,11 @@ export {
   questMapLayoutPageNumber,
   formalWealdProductionEmbarkAllowed,
   sandboxExpeditionEmbarkBlockReason,
-} from "./core/quests/quest-map-pairing";
-export type { QuestExpeditionRegion, QuestMapPairingInput } from "./core/quests/quest-map-pairing";
+} from "./shared/quests/quest-map-pairing";
+export type {
+  QuestExpeditionRegion,
+  QuestMapPairingInput,
+} from "./shared/quests/quest-map-pairing";
 export {
   buildNonObjectiveRoomTokenPool,
   drawAndMaterializeRoomDistribution,
@@ -188,21 +191,24 @@ export {
   absoluteNothingnessSupportSchema,
   findAbsoluteNothingnessMonsterCards,
   readAbsoluteNothingnessSupport,
-} from "./core/bosses/absolute-nothingness-support";
-export { buildAbsoluteNothingnessSupport } from "./core/bosses/absolute-nothingness-support.build";
-export type { AbsoluteNothingnessSupport } from "./core/bosses/absolute-nothingness-support";
+} from "./core/bosses/ancestor/absolute-nothingness-support";
+export { buildAbsoluteNothingnessSupport } from "./core/bosses/ancestor/absolute-nothingness-support.build";
+export type { AbsoluteNothingnessSupport } from "./core/bosses/ancestor/absolute-nothingness-support";
 export {
   darkestBossContentSchema,
   finalBattlePlanForQuest,
-} from "./core/bosses/darkest-boss-content";
-export type { DarkestBossContent } from "./core/bosses/darkest-boss-content";
+} from "./core/bosses/darkest/darkest-boss-content";
+export type { DarkestBossContent } from "./core/bosses/darkest/darkest-boss-content";
 export {
   darkestBossAbilitiesSchema,
   readDarkestBossAbility,
-} from "./core/bosses/darkest-boss-abilities";
-export type { DarkestBossAbilities } from "./core/bosses/darkest-boss-abilities";
-export { ruinsBossAbilitiesSchema, readRuinsBossAbility } from "./core/bosses/ruins-boss-abilities";
-export type { RuinsBossAbilities } from "./core/bosses/ruins-boss-abilities";
+} from "./core/bosses/darkest/darkest-boss-abilities";
+export type { DarkestBossAbilities } from "./core/bosses/darkest/darkest-boss-abilities";
+export {
+  ruinsBossAbilitiesSchema,
+  readRuinsBossAbility,
+} from "./core/bosses/ruins/ruins-boss-abilities";
+export type { RuinsBossAbilities } from "./core/bosses/ruins/ruins-boss-abilities";
 export { questCardsSchema, readQuestCard } from "./core/quests/quest-cards";
 export type { QuestCards } from "./core/quests/quest-cards";
 export { readQuestMonsterPlan } from "./core/monsters/quest-monster-plan";
@@ -223,7 +229,7 @@ export {
 } from "./cove/rooms/room";
 export type { CoveBossRoomCard, CoveRoomCard } from "./cove/rooms/room";
 export type { StygianRooms } from "./core/rooms/stygian-rooms";
-export { curioPoolIdentity, locationCurioPool } from "./core/curios/curio-pool";
+export { curioPoolIdentity, locationCurioPool } from "./shared/curios/curio-pool";
 
 export { wealdPounderHigherContentSchema } from "./weald/bosses/pounder/pounder-higher";
 export type { WealdPounderHigherContent } from "./weald/bosses/pounder/pounder-higher";

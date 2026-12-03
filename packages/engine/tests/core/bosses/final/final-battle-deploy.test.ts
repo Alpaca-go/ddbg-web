@@ -68,7 +68,7 @@ it("首形态部署进入 fighting 并登记 Boss 实体，不重复部署", () 
     support: "J",
   });
   expect(result.events[0]?.type === "dungeonUpdated" && result.events[0].message).toContain(
-    "R-186",
+    "Ancestor Room 已在十一区板块部署",
   );
   expect(applyCommand(game, { type: "deployFinalBattleForm" }).state).toBe(game);
   expect(applyCommand(JSON.parse(JSON.stringify(game)), { type: "deployFinalBattleForm" })).toEqual(

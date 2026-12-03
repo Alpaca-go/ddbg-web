@@ -1,4 +1,4 @@
-import { curioCatalogSchema } from "../../../../data/src/core/curios/curio";
+import { curioCatalogSchema } from "../../../../data/src/shared/curios/curio";
 import { monsterPoolCatalogSchema } from "../../../../data/src/core/monsters/monster-pool";
 import type { CoreQuestSources } from "../dungeon/dungeon-quest-entry";
 

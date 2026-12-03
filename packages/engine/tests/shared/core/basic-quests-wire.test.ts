@@ -10,8 +10,8 @@ import {
   asQuestMapPairingQuest,
   basicQuests,
   questsForCampaignLevel,
-} from "../../../../data/src/core/quests/basic-quests";
-import { pickEmbarkQuestMapLayout } from "../../../../data/src/core/quests/quest-map-pairing";
+} from "../../../../data/src/shared/quests/basic-quests";
+import { pickEmbarkQuestMapLayout } from "../../../../data/src/shared/quests/quest-map-pairing";
 import {
   bossFlatQuestSummarySchema,
   standardBasicQuestSummarySchema,

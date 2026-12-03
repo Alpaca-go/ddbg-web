@@ -226,7 +226,7 @@ export function chooseHallAscension(state: GameState, optionId: string): ApplyRe
       {
         type: "roomInteractionResolved",
         actorId: p.actorId,
-        message: `升华大厅：支付2行动，先完整结算压力+${amount}（R-069、R-154）`,
+        message: `升华大厅：支付2行动，先完整结算压力+${amount}`,
       },
     ],
   });
@@ -270,7 +270,7 @@ export function chooseHallAscension(state: GameState, optionId: string): ApplyRe
         {
           type: "roomInteractionResolved",
           actorId: p.actorId,
-          message: `升华大厅：${selected.label}；旧卡永久移出，已有伤口、疾病及状态保留（R29/R34、R-154/155）`,
+          message: `升华大厅：${selected.label}；旧卡永久移出，已有伤口、疾病及状态保留`,
         },
       ],
     };

@@ -7,7 +7,7 @@ import {
   type CoreQuestSources,
   type QuestParty,
 } from "../dungeon/dungeon-quest-entry";
-import type { BasicQuestId } from "../../../../data/src/core/quests/basic-quests";
+import type { BasicQuestId } from "../../../../data/src/shared/quests/basic-quests";
 import type { DungeonState } from "../dungeon/dungeon";
 import type { HamletQuestDrawOptionId } from "./hamlet-location-quest-draw";
 

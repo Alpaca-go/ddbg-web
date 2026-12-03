@@ -6,7 +6,7 @@ import { WEALD_APPROVED_ROOM_TILES } from "./room-catalog";
 export function selectWealdRoomTile(cardInput: unknown, expectedTileId?: string) {
   const card = wealdRoomCardSchema.safeParse(cardInput);
   const refused = (reason: string) => ({ status: "refused" as const, reason });
-  if (!card.success) return refused("Weald 房间身份无效（R-048）");
+  if (!card.success) return refused("Weald 房间身份无效");
   if (card.data.boss) return refused("Boss 房间留对应阶段，不开放普通战斗入口");
   const matches = WEALD_APPROVED_ROOM_TILES.filter(
     (tile) =>
@@ -14,14 +14,14 @@ export function selectWealdRoomTile(cardInput: unknown, expectedTileId?: string)
       tile.location === card.data.location &&
       tile.number === card.data.number,
   );
-  if (matches.length !== 1) return refused("对应 Weald 板块几何尚未获批（R-048）");
+  if (matches.length !== 1) return refused("对应 Weald 板块几何尚未获批");
   const tile = matches[0]!;
   if (tile.name !== card.data.name || (expectedTileId !== undefined && tile.id !== expectedTileId))
-    return refused("Weald 房间身份与已记录板块不一致（R-048）");
+    return refused("Weald 房间身份与已记录板块不一致");
   if (!tile.geometryVerified || tile.deployment.printReview !== "verified") {
-    return refused(`${tile.name} 几何或部署尚未获批，不可参战（R-048）`);
+    return refused(`${tile.name} 几何或部署尚未获批，不可参战`);
   }
-  if (tile.unresolvedMarkers.length) return refused(`${tile.name} 仍有未解析部署标记（R-048）`);
+  if (tile.unresolvedMarkers.length) return refused(`${tile.name} 仍有未解析部署标记`);
   return {
     status: "matched" as const,
     tile,

@@ -25,8 +25,8 @@ import {
 } from "../../core/darkest/darkest-ordinary-monster-deploy";
 import { questMonsterDeploymentHold } from "../quest/quest-monster-deployment";
 import { prepareQuestMonsterDeployment } from "../quest/quest-monster-spawn";
-import { threatIsRealNoL1LairSkipSpawn } from "../../core/quests/threat-is-real-no-l1-lair";
-import { prepareWealdQuestExceptionMonsterDeployment } from "../../weald/quests/circle-of-witches-spawn";
+import { threatIsRealNoL1LairSkipSpawn } from "../../core/quests/p015-threat-is-real-no-l1-lair";
+import { prepareWealdQuestExceptionMonsterDeployment } from "../../weald/quests/p002-circle-of-witches-spawn";
 import { prepareForcedWealdTaskMonsters } from "../../weald/quests/task-forced-monsters";
 
 /** R10、R16–17：完整 Common + Ruins（1..DL 累加）一次洗牌，真实抽牌后记录部署，不筛掉缺战斗字段的卡。 */
@@ -51,9 +51,7 @@ export function prepareDungeonMonsters(state: GameState): ApplyResult {
     if (ordinaryDeploy) return ordinaryDeploy;
     const hold = darkestMidBossDeploymentHold(d) ?? darkestOrdinaryDeploymentHold(d);
     if (hold) return refuse(hold);
-    return refuse(
-      "最暗普通房间怪物部署与 Room Tile 几何仍 hold；目标房须先 prepareDungeonBattle（R-048）",
-    );
+    return refuse("最暗普通房间怪物部署与 Room Tile 几何仍 hold；目标房须先 prepareDungeonBattle");
   }
   if (
     d.phase !== "awaitingRoom" ||
@@ -65,7 +63,7 @@ export function prepareDungeonMonsters(state: GameState): ApplyResult {
     selected.status !== "matched" ||
     !expeditionRoomCatalogParses(d.roomCards?.cards, readExpeditionRoomRegion(d))
   )
-    return refuse("需要已抽房间与可用板块的获批部署；不能替换房间或提前抽怪物（R-048）");
+    return refuse("需要已抽房间与可用板块的获批部署；不能替换房间或提前抽怪物");
   const { deployment } = selected;
   if (curioRoomGuardBattleActive(d)) {
     return prepareCurioRoomGuardMonsters(state, deployment.monsters);
@@ -97,7 +95,7 @@ export function prepareDungeonMonsters(state: GameState): ApplyResult {
     !pool ||
     !dungeonMonsterPoolCatalogValid(d)
   )
-    return refuse("本入口需要完整 Common + Ruins 目录，且地牢等级等于战役等级（R35）");
+    return refuse("本入口需要完整 Common + Ruins 目录，且地牢等级等于战役等级");
   if (pool.active || pool.discarded.length)
     return refuse("本场怪物已记录或牌堆状态不一致；不能重抽 / 重洗 / 发奖励");
   if (!Number.isSafeInteger(d.cursor) || d.cursor < 0) return refuse("RNG 游标无效");

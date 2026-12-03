@@ -23,7 +23,7 @@ function resolveProblem(pools: Pools, heroes: readonly Hero[]): string | null {
     new Set(held).size !== held.length ||
     held.some((id) => !cards.some((c) => c.id === id))
   )
-    return "重生池需要完整且持牌唯一的意志牌池（R-048）";
+    return "重生池需要完整且持牌唯一的意志牌池";
   for (const role of ["affliction", "virtue"] as const) {
     const available = cards.filter((c) => c.role === role && !held.includes(c.id));
     const deck = pools.resolveDecks[role];
@@ -34,7 +34,7 @@ function resolveProblem(pools: Pools, heroes: readonly Hero[]): string | null {
           new Set(deck).size !== deck.length ||
           deck.some((id) => !available.some((c) => c.id === id))))
     )
-      return "重生池意志牌堆不守恒（R-148）";
+      return "重生池意志牌堆不守恒";
   }
   return null;
 }
@@ -92,9 +92,8 @@ function returnCards(fallen: FallenHero, heroes: readonly Hero[], pools: Pools):
     pools.conditions?.incomingQuirk ||
     pools.trinkets?.incoming
   )
-    return refuse("重生池归还需已回收死者、完整档案且无待选入牌（R-147/R-148）");
-  if (!pools.conditions || !pools.trinkets)
-    return refuse("重生池缺少完整疾病/怪癖/饰品池（R-048）");
+    return refuse("重生池归还需已回收死者、完整档案且无待选入牌");
+  if (!pools.conditions || !pools.trinkets) return refuse("重生池缺少完整疾病/怪癖/饰品池");
   const problem =
     conditionPoolProblem(pools.conditions, heroes) ??
     trinketPoolProblem(pools.trinkets, heroes) ??
@@ -105,7 +104,7 @@ function returnCards(fallen: FallenHero, heroes: readonly Hero[], pools: Pools):
     new Set(trinketIds).size !== trinketIds.length ||
     trinketIds.some((id) => !pools.trinkets!.cards.some((c) => c.id === id))
   )
-    return refuse("重生池原饰品缺少当前目录或档案重复（R-048/R-148）");
+    return refuse("重生池原饰品缺少当前目录或档案重复");
 
   const quirks = target.quirkIds ?? [];
   const strip = <

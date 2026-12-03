@@ -7,8 +7,8 @@ import {
   COLLECTOR_ACTIONS_PER_ROUND,
   COLLECTOR_CURIO_THEFT_MAX_ROLL,
   COLLECTOR_CAMP_REST_POINTS,
-} from "../../../../../data/src/core/bosses/collector";
-import { PROPHET_ACTIONS_PER_ROUND } from "../../../../../data/src/core/bosses/prophet";
+} from "../../../../../data/src/core/bosses/collector/collector";
+import { PROPHET_ACTIONS_PER_ROUND } from "../../../../../data/src/core/bosses/prophet/prophet";
 import { prophetRoundHooks } from "../prophet/prophet-i";
 import { getBossScript, registerBossScript } from "../registry";
 import { DEFAULT_BOSS_BATTLE_RULES } from "../rules";

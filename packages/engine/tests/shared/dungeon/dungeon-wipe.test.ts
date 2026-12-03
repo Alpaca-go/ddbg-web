@@ -6,7 +6,7 @@ import stats from "../../../../data/normalized/corebox/hero_stat.json";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { GameState } from "../../../src/shared/core/command";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
-import { readBasicQuest } from "../../../../data/src/core/quests/basic-quests";
+import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 import { dungeonQuestSummarySchema } from "../../../../data/src/shared/quest-summary";
 import { scoutRestSchema } from "../../../../data/src/core/quests/scout-rest";
 

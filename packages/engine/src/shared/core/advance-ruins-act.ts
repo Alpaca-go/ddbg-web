@@ -93,7 +93,7 @@ export function advanceRuinsAct(state: GameState): ApplyResult {
       ...drawn.events,
       {
         type: "dungeonUpdated",
-        message: `战役升至${readiness.plan.toLevel}级：旧任务移出、怪物累加洗牌、地牢饰品换级，等待村庄事件（R35/R-037）`,
+        message: `战役升至${readiness.plan.toLevel}级：旧任务移出、怪物累加洗牌、地牢饰品换级，等待村庄事件`,
       },
     ],
   };

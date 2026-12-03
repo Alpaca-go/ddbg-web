@@ -3,7 +3,7 @@ import type { IconDictionary } from "../../shared/dictionary/schema";
 import { monsterLargeFileSchema, monsterMediumFileSchema } from "../../shared/extract/parsed";
 import type { RawFile } from "../../shared/extract/raw";
 import { rawFileSchema } from "../../shared/extract/raw";
-import { buildMonsterLarge, buildMonsterMedium } from "../../shared/monsters/monster.build";
+import { buildMonsterLarge, buildMonsterMedium } from "../../shared/monsters/monsters.build";
 import { createIconLookup } from "../../shared/icons";
 import { attachVerifiedWealdMonsters } from "./verified-monsters.build";
 import { withMonsterCardRules } from "../../shared/rules";
@@ -103,13 +103,13 @@ export function buildWealdLevelOneMonsters(input: {
       monsterMediumFileSchema.parse(medium.parsed),
       medium.raw,
       lookup,
-      SOURCE_ROOT,
+      { sourceRoot: SOURCE_ROOT },
     ),
     monster_large: buildMonsterLarge(
       monsterLargeFileSchema.parse(large.parsed),
       large.raw,
       lookup,
-      SOURCE_ROOT,
+      { sourceRoot: SOURCE_ROOT },
     ),
   };
   return {

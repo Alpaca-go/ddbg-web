@@ -31,10 +31,10 @@ export function applyDungeonBacktracking(
     );
   if (command.type === "beginDungeonBacktrack") {
     if (d.pending) return refuse(state, "请先完成待选决定");
-    if (!routes.length) return refuse(state, "没有已走过的相邻边可原路返回（R-068）");
+    if (!routes.length) return refuse(state, "没有已走过的相邻边可原路返回");
     const pending = {
       id: `dungeon-backtrack:${d.decision}`,
-      prompt: "原路返回：不掷探索骰，每名英雄压力 +1（R14）",
+      prompt: "原路返回：不掷探索骰，每名英雄压力 +1",
       options: [
         ...routes.map((id) => ({ id, label: `返回 ${id}（全员压力 +1）` })),
         { id: "cancel", label: "取消返回" },
@@ -100,7 +100,7 @@ export function applyDungeonBacktracking(
       ...passive.events,
       {
         type: "dungeonUpdated",
-        message: "沿一条图上边返回，全员压力 +1；没有掷探索骰（R14、R-068）",
+        message: "沿一条图上边返回，全员压力 +1；没有掷探索骰",
       },
       ...next.events,
     ],
@@ -138,10 +138,10 @@ export function completeDungeonBacktrack(state: GameState): ApplyResult {
       {
         type: "dungeonUpdated",
         message: !room
-          ? `已返回 ${to}：${node.kind === "start" ? "起点" : "灰点"}；本边压力已支付，无房间效果（R-068）`
+          ? `已返回 ${to}：${node.kind === "start" ? "起点" : "灰点"}；本边压力已支付，无房间效果`
           : cleared
-            ? `已返回 ${to}：无房间代币，不重复发奖励；侦察减骰仍留给下一次探索（R14–15）`
-            : `已返回 ${to}：等待 ${room!.kind} 房间效果，未清理代币（R15）`,
+            ? `已返回 ${to}：无房间代币，不重复发奖励；侦察减骰仍留给下一次探索`
+            : `已返回 ${to}：等待 ${room!.kind} 房间效果，未清理代币`,
       },
     ],
   };

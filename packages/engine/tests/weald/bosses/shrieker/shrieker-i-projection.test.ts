@@ -117,7 +117,7 @@ it("R-261 Peck／Regurgitate 的效果计划不丢流血、减益或疾病；Nes
   expect(readMonsterAttackView(withNest!, 3).status).toBe("ready");
   expect(readMonsterAttackView(withNest!, 2)).toMatchObject({
     status: "refused",
-    reason: expect.stringContaining("Q-186"),
+    reason: expect.stringContaining("Nest 在场的飞行与治疗细则待裁定"),
   });
   expect(resolveMonsterSkill(withNest!, 2, combat, 5).status).toBe("refused");
 });

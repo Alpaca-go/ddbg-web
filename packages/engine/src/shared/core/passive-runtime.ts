@@ -39,7 +39,7 @@ export function applyPassiveStatus<T extends PassiveHero>(
   | { status: "refused"; reason: string }
   | { status: "resolved"; hero: T; wounds: readonly number[] } {
   if (scope === "target" && !defence)
-    return { status: "refused", reason: "被动状态缺少获批完整抗性 / 免疫（R-048）" };
+    return { status: "refused", reason: "被动状态缺少获批完整抗性 / 免疫" };
   let stacks = hero.statusStacks ?? [];
   const wounds: number[] = [],
     triggered = new Set<string>();
@@ -47,7 +47,7 @@ export function applyPassiveStatus<T extends PassiveHero>(
   while (queue.length) {
     const item = queue.shift()!;
     if (item.scope === "target" && !defence)
-      return { status: "refused", reason: "追加状态缺少获批完整抗性 / 免疫（R-063、R-048）" };
+      return { status: "refused", reason: "追加状态缺少获批完整抗性 / 免疫" };
     const duration = passiveDuration(hero, item.effect);
     if (duration <= 0) continue;
     const applied = addStatusStack(
@@ -152,7 +152,7 @@ export function applyPassiveHero<T extends PassiveHero>(
     events.push({
       type: "healingPrevented",
       entityId: hero.id,
-      message: "Unholy Aura：被动治疗已阻止（R-067）",
+      message: "Unholy Aura：被动治疗已阻止",
     });
   const healthEffects = [
     ...(plan?.heal && !options.healingForbidden
@@ -187,7 +187,7 @@ export function applyPassiveHero<T extends PassiveHero>(
       entityId: hero.id,
       effect,
       resolution: health,
-      message: "官方疾病 / 怪癖被动伤口与死门已结算（R26–29）",
+      message: "官方疾病 / 怪癖被动伤口与死门已结算",
     });
   }
   for (const effect of plan?.statuses ?? []) {
@@ -217,7 +217,7 @@ export function applyPassiveHero<T extends PassiveHero>(
         entityId: hero.id,
         effect,
         resolution: health,
-        message: "同次状态施加的疾病追加伤口已合并结算（R-063、R29）",
+        message: "同次状态施加的疾病追加伤口已合并结算",
       });
     }
   }
@@ -231,7 +231,7 @@ export function applyPassiveHero<T extends PassiveHero>(
         provisionId: food.id,
         face: "food",
         effect: "discard",
-        message: "Bulimic 弃掉另一 Food（R27），弃置不算消耗 Food",
+        message: "Bulimic 弃掉另一 Food，弃置不算消耗 Food",
       });
     }
   }
@@ -247,7 +247,7 @@ export function applyPassiveHero<T extends PassiveHero>(
       type: "passiveTriggered",
       entityId: hero.id,
       trigger: typeof input === "string" ? input : "stress",
-      message: `疾病 / 怪癖触发：${typeof input === "string" ? input : "stress"}（R26–28）`,
+      message: `疾病 / 怪癖触发：${typeof input === "string" ? input : "stress"}`,
     });
   return { status: "resolved", hero, cursor: nextCursor, provisions: pool, events };
 }

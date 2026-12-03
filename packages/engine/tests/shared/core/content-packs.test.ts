@@ -19,7 +19,7 @@ import { resolveScriptIdForDescriptionCard } from "../../../src/core/bosses/thre
 import { HAG_I_DESCRIPTION_ABILITY_CARD_ID } from "../../../src/weald/bosses/hag/hag-i";
 import coveCurio from "../../../../data/normalized/extension/cove/curio.json";
 import coveRoom from "../../../../data/normalized/extension/cove/room.json";
-import { coveCurioFileSchema } from "../../../../data/src/core/curios/curio";
+import { coveCurioFileSchema } from "../../../../data/src/shared/curios/curio";
 import { coveRoomFileSchema } from "../../../../data/src/cove/rooms/room";
 
 beforeEach(clearBossScriptsForTest);

@@ -1,26 +1,44 @@
-import { curioCardSchema, planCurioEffects } from "../../../../data/src/core/curios/curio";
-import { HEART_OF_DARKNESS } from "../../../../data/src/core/bosses/heart-of-darkness";
-import { GESTATING_HEART } from "../../../../data/src/core/bosses/gestating-heart";
+import {
+  upgradeLegacyCurioBlock,
+  upgradeLegacyDeploymentStop,
+  upgradeLegacyDungeonChoice,
+  upgradeLegacyRoomStop,
+  upgradeLegacySuspendedBattleEvents,
+} from "./legacy-dungeon-messages";
+import { upgradeLegacyCoreBossDungeon } from "../../core/bosses/legacy-save-metadata";
+import type { DungeonState } from "../dungeon/dungeon";
+import { curioCardSchema, planCurioEffects } from "../../../../data/src/shared/curios/curio";
+import { HEART_OF_DARKNESS } from "../../../../data/src/core/bosses/final/heart-of-darkness";
+import { GESTATING_HEART } from "../../../../data/src/core/bosses/final/gestating-heart";
 import {
   ANCESTOR_FIRST_FORM,
   ANCESTOR_FIRST_FORM_SKILLS,
   ANCESTOR_SECOND_FORM,
   TIME_HEALS_ALL,
-} from "../../../../data/src/core/bosses/ancestor";
-import { SHUFFLING_HORROR } from "../../../../data/src/core/bosses/shuffling-horror";
-import { MAMMOTH_CYST, WHITE_CELL_STALK } from "../../../../data/src/core/bosses/mammoth-cyst";
-import { TEMPLARS } from "../../../../data/src/core/bosses/templars";
+} from "../../../../data/src/core/bosses/ancestor/ancestor";
+import { SHUFFLING_HORROR } from "../../../../data/src/core/bosses/shuffling-horror/shuffling-horror";
+import {
+  MAMMOTH_CYST,
+  WHITE_CELL_STALK,
+} from "../../../../data/src/core/bosses/mammoth-cyst/mammoth-cyst";
+import { TEMPLARS } from "../../../../data/src/core/bosses/templars/templars";
 import { FANATIC_COMBAT } from "../../../../data/src/core/bosses/fanatic/fanatic";
 import { isPyreCard, PYRE_DODGE } from "../../../../data/src/core/bosses/fanatic/pyre";
-import { COLLECTOR_HEADERS } from "../../../../data/src/core/bosses/collector";
+import { COLLECTOR_HEADERS } from "../../../../data/src/core/bosses/collector/collector";
 import { CORE_MONSTER_ATTACKS } from "../../../../data/src/core/monsters/core-monster-attacks";
 import { CORE_MONSTER_NO_ACC } from "../../../../data/src/core/monsters/core-monster-no-acc";
-import { PROPHET_COMBAT } from "../../../../data/src/core/bosses/prophet";
-import { NECROMANCER_COMBAT } from "../../../../data/src/core/bosses/necromancer";
+import { PROPHET_COMBAT } from "../../../../data/src/core/bosses/prophet/prophet";
+import { NECROMANCER_COMBAT } from "../../../../data/src/core/bosses/necromancer/necromancer";
 import {
   coreOrdinaryMonsterDefence,
   coreOrdinaryMonsterHeader,
 } from "../../../../data/src/core/monsters/core-ordinary-monster-headers";
+
+import {
+  legacyWealdBossRoomReasons,
+  legacyWealdDistributionSources,
+  legacyWealdRoomEffects,
+} from "../../weald/legacy-save-metadata";
 
 const coreMonsterRuleMigrations = [
   ...CORE_MONSTER_ATTACKS.map(({ id, name, slot, attack, effects }) => ({
@@ -222,7 +240,7 @@ function upgradeConditionCards(
 
 /**
  * 旧任务分布把 R/Q、图样哈希和审阅日期写在 `source`。
- * 只有旧值以同一印刷文件页起头、其余字段逐项相等时才改为印刷定位。
+ * Weald 核对完整历史来源；核心沿用原有页前缀兼容。其余字段仍须逐项一致。
  */
 function upgradeQuestDistributionSource(
   old: unknown,
@@ -234,9 +252,105 @@ function upgradeQuestDistributionSource(
   if (!before || !after || before.questId !== after.questId) return old;
   if (typeof before.source !== "string" || typeof after.source !== "string") return old;
   if (before.source === after.source) return old;
-  const legacyPrefix = after.source.replace(/^02_DD_CARDS_COREBOX\//, "");
-  if (before.source !== legacyPrefix && !before.source.startsWith(`${legacyPrefix};`)) return old;
+  if (typeof after.questId === "string" && after.questId.startsWith("quest:weald:")) {
+    if (before.source !== legacyWealdDistributionSources[after.questId]) return old;
+  } else {
+    const legacyPrefix = after.source.replace(/^02_DD_CARDS_COREBOX\//, "");
+    if (before.source !== legacyPrefix && !before.source.startsWith(`${legacyPrefix};`)) return old;
+  }
   return equal({ ...before, source: after.source }, after) ? after : old;
+}
+
+function upgradeWealdRoomCatalog(
+  old: unknown,
+  current: unknown,
+  equal: (a: unknown, b: unknown) => boolean,
+): unknown {
+  const after = record(current);
+  if (!after || !Array.isArray(after.cards) || after.cards.length !== 9) return old;
+  const legacyCards: RecordView[] = [];
+  for (const entry of after.cards) {
+    const card = record(entry);
+    if (
+      !card ||
+      card.boss !== false ||
+      typeof card.id !== "string" ||
+      !/^room:weald:0[1-9]$/.test(card.id) ||
+      "verifiedEffect" in card ||
+      "pendingReview" in card
+    )
+      return old;
+    legacyCards.push({
+      ...card,
+      verifiedEffect: legacyWealdRoomEffects[card.id] ?? null,
+      pendingReview: [],
+    });
+  }
+  return equal(old, { ...after, cards: legacyCards }) ? after : old;
+}
+
+function previousWealdMonsterMetadata(card: RecordView): RecordView | undefined {
+  if (card.id === "monster_medium:weald:p015")
+    return { ...card, verifiedRuleRulings: ["R-244", "R-247", "R-253"] };
+  if (!Array.isArray(card.skills)) return undefined;
+  let hasWealdAttack = false;
+  const skills: unknown[] = [];
+  for (const row of card.skills) {
+    const skill = record(row);
+    const rules = record(skill?.rules);
+    const attack = record(rules?.wealdAttack);
+    if (attack && attack.cardId === card.id && attack.slot === skill?.slot) {
+      hasWealdAttack = true;
+      skills.push({ ...skill, rules: { ...rules, wealdAttack: { ...attack, ruling: "R-230" } } });
+    } else {
+      skills.push(row);
+    }
+  }
+  return hasWealdAttack ? { ...card, skills } : undefined;
+}
+
+function upgradeLegacyWealdBossRoomReason(
+  old: unknown,
+  current: unknown,
+  equal: (a: unknown, b: unknown) => boolean,
+): unknown {
+  const active = record(current);
+  if (!active || typeof active.cardId !== "string") return old;
+  const previous = legacyWealdBossRoomReasons
+    .get(active.cardId)
+    ?.find(([reason]) => reason === active.blockedReason)?.[1];
+  return previous && equal(old, { ...active, blockedReason: previous }) ? current : old;
+}
+
+const legacyBossChoicePrompts = [
+  [/^necromancer-summon:\d+$/, "召唤区域已满：选择角色与最近可用区域", "R-034"],
+  [/^pounder-reinforcements:\d+$/, "增援区域已满：选择角色与最近可用区域", "R-034"],
+  [
+    /^hamlet-haunted:\d+$/,
+    "Haunted Graveyard：从并列最低点数的英雄中选择一名首日墓地守卫",
+    "R-125",
+  ],
+] as const;
+
+function upgradeLegacyBossChoicePrompt(
+  old: unknown,
+  current: unknown,
+  equal: (a: unknown, b: unknown) => boolean,
+): unknown {
+  const choice = record(current);
+  const id = choice?.id;
+  if (!choice || typeof id !== "string" || typeof choice.prompt !== "string") return old;
+  const match = legacyBossChoicePrompts.find(
+    ([pattern, text]) => pattern.test(id) && choice.prompt === text,
+  );
+  const collector = /^collector-summon:\d+:([^:]+)$/.exec(id);
+  const priorPrompt = match
+    ? match[1] + "（" + match[2] + "）"
+    : collector &&
+        choice.prompt === "Collect All · " + collector[1] + "：选择挤占角色与最近可用区域"
+      ? choice.prompt + "（R-034）"
+      : undefined;
+  return priorPrompt && equal(old, { ...choice, prompt: priorPrompt }) ? current : old;
 }
 
 export function upgradeLegacyCatalogRules(
@@ -250,10 +364,15 @@ export function upgradeLegacyCatalogRules(
     return old.map((value, index) => upgradeCard(value, current[index]));
   };
 
-  const upgradeCard = (old: unknown, current: unknown): unknown => {
+  const upgradeCard = (old: unknown, current: unknown, checkWeald = true): unknown => {
     const before = record(old);
     const after = record(current);
     if (!before || !after || before.id !== after.id || before.name !== after.name) return old;
+    const historical = checkWeald ? previousWealdMonsterMetadata(after) : undefined;
+    if (historical) {
+      const supplied = legacyIds ? upgradeCard(old, historical, false) : old;
+      if (equal(supplied, historical)) return after;
+    }
     const supplied = record(before.rules);
     if (!legacyIds) {
       const migrations = coreMonsterRuleMigrations.filter(
@@ -386,6 +505,25 @@ export function upgradeLegacyCatalogRules(
       monsters: upgradeRows,
       conditions: upgradeConditions,
     });
+  const upgradeChoice = (old: unknown, current: unknown) =>
+    upgradeLegacyDungeonChoice(upgradeLegacyBossChoicePrompt(old, current, equal), current, equal);
+  const upgradeDeployment = (old: unknown, current: unknown) =>
+    upgradeLegacyDeploymentStop(old, current, equal);
+  const upgradeCurioBlock = (old: unknown, current: unknown) =>
+    upgradeLegacyCurioBlock(old, current, equal);
+  const upgradeRoomCards = (old: unknown, current: unknown) =>
+    upgradeWealdRoomCatalog(
+      upgradeFields(old, current, {
+        active: (old, current) =>
+          upgradeLegacyRoomStop(
+            upgradeLegacyWealdBossRoomReason(old, current, equal),
+            current,
+            equal,
+          ),
+      }),
+      current,
+      equal,
+    );
   const upgradeBattle = (old: unknown, current: unknown): unknown =>
     upgradeFields(catalog(old, current), current, {
       resolveCards: upgradeResolveCards,
@@ -394,20 +532,46 @@ export function upgradeLegacyCatalogRules(
       pending: (old, current) =>
         upgradeFields(old, current, {
           prefix: (old, current) => upgradeFields(old, current, { original: upgradeBattle }),
+          choice: upgradeChoice,
+          events: (old, current) => upgradeLegacySuspendedBattleEvents(old, current, equal),
         }),
     });
   const upgradeGame = (old: unknown, current: unknown): unknown =>
     upgradeFields(old, current, {
-      dungeon: (old, current) =>
-        upgradeFields(old, current, {
+      dungeon: (old, current) => {
+        const before = record(old);
+        const after = record(current);
+        const dungeon =
+          before && after
+            ? upgradeLegacyCoreBossDungeon(
+                before as unknown as DungeonState,
+                after as unknown as DungeonState,
+                equal,
+              )
+            : old;
+        return upgradeFields(dungeon, current, {
           battleCatalog: catalog,
           resolveCards: upgradeResolveCards,
           conditions: upgradeConditions,
           questDistribution: upgradeQuestDistribution,
-          curio: upgradeCurioStop,
-        }),
+          roomCards: upgradeRoomCards,
+          curio: (old, current) =>
+            upgradeFields(upgradeCurioStop(old, current), current, {
+              active: upgradeCurioBlock,
+              last: upgradeCurioBlock,
+            }),
+          darkest: (old, current) =>
+            upgradeFields(old, current, { ordinaryDeployment: upgradeDeployment }),
+          monsterPool: (old, current) => upgradeFields(old, current, { active: upgradeDeployment }),
+          replacementPreparation: (old, current) =>
+            upgradeFields(old, current, { choice: upgradeChoice }),
+          pending: upgradeChoice,
+          deathTrinketChoice: upgradeChoice,
+        });
+      },
       battle: upgradeBattle,
-      trinketChoice: (old, current) => upgradeFields(old, current, { original: upgradeGame }),
+      trinketChoice: (old, current) =>
+        upgradeFields(old, current, { original: upgradeGame, choice: upgradeChoice }),
     });
   return upgradeLegacyIconMetadata(upgradeGame(snapshot, replay));
 }

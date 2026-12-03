@@ -89,14 +89,14 @@ export function applySkillHealth(
   // 保留旧无 Life 测试沙盒；它不代表完整的英雄生命规则。
   if (!battle.entities.some((entry) => entry.side === "hero" && entry.life !== undefined))
     return prevented.size
-      ? { status: "refused", reason: "禁疗接收者缺已核实 Life（R-048）" }
+      ? { status: "refused", reason: "禁疗接收者缺已核实 Life" }
       : { status: "resolved", entities, rngCursor, events: [] };
   const ids = new Set(
     originalEffects.filter((effect) => effect.side === "hero").map((effect) => effect.entityId),
   );
   let heroes = battle.entities.filter((entry) => ids.has(entry.id));
   if (heroes.some((entry) => entry.side !== "hero" || entry.life === undefined))
-    return { status: "refused", reason: "生命效果接收者缺少已核实 Life（R-048）" };
+    return { status: "refused", reason: "生命效果接收者缺少已核实 Life" };
   const rollEffects = skill.healthEffects.filter((e) => e.rollPassive);
   const rollEvents: GameEvent[] = [];
   if (rollEffects.length) {
@@ -115,7 +115,7 @@ export function applySkillHealth(
         entityId: step.effect.entityId,
         effect: step.effect.effect,
         resolution: step.resolution,
-        message: "Bad Gambler：掷出 10，技能效果前结算伤口（R26）",
+        message: "Bad Gambler：掷出 10，技能效果前结算伤口",
       })),
     );
     if (rollEffects.some((e) => heroes.find((h) => h.id === e.entityId)?.dead))

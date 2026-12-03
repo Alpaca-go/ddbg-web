@@ -61,6 +61,14 @@ it("Prophet I从任务起点自然探索、击败与回村；战斗中及回村�
     expect(loadQuestSave(JSON.parse(JSON.stringify(save)), coreQuestSources).game).toEqual(
       checkpoint.state,
     );
+    const legacy = JSON.parse(JSON.stringify(save));
+    const active = legacy.snapshot.dungeon.roomCards.active;
+    active.blockedReason =
+      "Prophet I 已按 R-173 部署：Boss 进攻姿态/E，英雄按姿态部署 C/D/H；等待显式 startBattle 洗先攻。完整 Boss 准入与 combatReady 停点保持。";
+    expect(loadQuestSave(legacy, coreQuestSources).game).toEqual(checkpoint.state);
+    active.tileId = "room_tile:ruins:12";
+    expect(() => loadQuestSave(legacy, coreQuestSources)).toThrow(/快照/);
+
     const forged = JSON.parse(JSON.stringify(save));
     forged.snapshot.battle.entities.find((e: { id: string }) => e.id === "boss:prophet:1").wounds++;
     expect(() => loadQuestSave(forged, coreQuestSources)).toThrow();

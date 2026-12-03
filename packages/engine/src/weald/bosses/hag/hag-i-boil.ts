@@ -40,7 +40,7 @@ export function applyHagIBoil(state: GameState, actorId: string): ApplyResult {
     card.verification.unverified ||
     JSON.stringify(card.skills) !== JSON.stringify(full.skills)
   )
-    return rejectBattleCommand(state, "R-254：Boil 需要核准 Full 卡面、当前锅回合和锅内英雄");
+    return rejectBattleCommand(state, "Boil 需要核准 Full 卡面、当前锅回合和锅内英雄");
   const captiveView = { ...captive.hero, areaId: actor.areaId };
   const roll = nextBattleRoll(state.seed, b.rngCursor);
   const effects = resolveMonsterSkillEffects(

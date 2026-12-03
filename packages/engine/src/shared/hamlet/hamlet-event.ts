@@ -78,9 +78,9 @@ export function currentHamletEvent(state: GameState): HamletEventCard | undefine
 /** R32/33：首轮洗满16张；后续出征后从hamletMemory续抽。未接通卡保留原入牌，不能改概率或先启用准备天数。 */
 export function drawHamletEvent(state: GameState, legacyCardReview = false): ApplyResult {
   const d = state.dungeon;
-  if (d?.darkest) return rejectBattleCommand(state, "最暗地牢之后固定准备4天，不抽村庄事件（R36）");
+  if (d?.darkest) return rejectBattleCommand(state, "最暗地牢之后固定准备4天，不抽村庄事件");
   if (d && requiresRuinsActAdvance(d))
-    return rejectBattleCommand(state, "请先推进战役等级，再抽村庄事件（R35）");
+    return rejectBattleCommand(state, "请先推进战役等级，再抽村庄事件");
   if (
     !d ||
     state.battle ||
@@ -91,7 +91,7 @@ export function drawHamletEvent(state: GameState, legacyCardReview = false): App
     d.hamlet ||
     !Number.isSafeInteger(d.cursor + 40)
   )
-    return rejectBattleCommand(state, "村庄事件须在回村完成后抽取一次（R32/33）");
+    return rejectBattleCommand(state, "村庄事件须在回村完成后抽取一次");
   const memory = d.hamletMemory;
   if (
     memory &&
@@ -102,11 +102,11 @@ export function drawHamletEvent(state: GameState, legacyCardReview = false): App
       new Set(memory.deck).size !== memory.deck.length ||
       memory.permanentlyRemoved.some((id) => memory.deck.includes(id)))
   )
-    return rejectBattleCommand(state, "村庄事件牌堆记忆无效，未抽牌（R32/33）");
+    return rejectBattleCommand(state, "村庄事件牌堆记忆无效，未抽牌");
   const source = memory
     ? memory.deck.filter((id) => !memory.permanentlyRemoved.includes(id))
     : catalog.map((c) => c.id);
-  if (!source.length) return rejectBattleCommand(state, "村庄事件牌堆已空，未抽牌（R32/33）");
+  if (!source.length) return rejectBattleCommand(state, "村庄事件牌堆已空，未抽牌");
   const blackSheep = applyBossThreatBlackSheepBeforeHamletEvent(state, legacyCardReview);
   if (blackSheep.events.some((event) => event.type === "commandRefused")) {
     const refused = blackSheep.events.find((event) => event.type === "commandRefused");
@@ -124,7 +124,7 @@ export function drawHamletEvent(state: GameState, legacyCardReview = false): App
       : shuffle(source, state.seed, dAfterSheep.cursor),
     id = drawn.deck.shift()!;
   const card = catalog.find((c) => c.id === id);
-  if (!card) return rejectBattleCommand(state, "村庄事件卡缺失，未抽牌（R-048）");
+  if (!card) return rejectBattleCommand(state, "村庄事件卡缺失，未抽牌");
   const implemented =
     card.runtime !== "unimplemented" && card.dayBadge.status === "confirmed" && card.days !== null;
   if (card.runtime === "removeDisease" || card.runtime === "removeQuirks") {
@@ -132,7 +132,7 @@ export function drawHamletEvent(state: GameState, legacyCardReview = false): App
       ? conditionPoolProblem(dAfterSheep.conditions, dAfterSheep.heroes)
       : "缺疾病牌池";
     if (problem || dAfterSheep.heroes.some((hero) => hero.dead))
-      return rejectBattleCommand(state, problem ?? "请先完成死亡英雄补位（R33）");
+      return rejectBattleCommand(state, problem ?? "请先完成死亡英雄补位");
   }
   const candidates =
     card.runtime === "removeDisease" ? dAfterSheep.heroes.filter((hero) => hero.diseaseId) : [];
@@ -226,7 +226,7 @@ export function drawHamletEvent(state: GameState, legacyCardReview = false): App
       {
         type: "dungeonUpdated",
         message: ready
-          ? `${card.name}：准备${card.days}天，事件已结算并洗回；等待首日看守人（R32/33）`
+          ? `${card.name}：准备${card.days}天，事件已结算并洗回；等待首日看守人`
           : pending
             ? `${card.name}：等待队伍选择移除疾病的英雄，尚未开始准备日`
             : `${card.name}：事件效果尚未接通，保留原卡；准备天数和看守人尚未开始`,
@@ -268,7 +268,7 @@ export function completeHamletEvent(
     days == null ||
     (militiaDays !== undefined && card?.runtime !== "militiaTraining")
   )
-    return rejectBattleCommand(state, "当前事件不能完成并洗回（R32）");
+    return rejectBattleCommand(state, "当前事件不能完成并洗回");
   const returned = card.permanentlyRemoved
     ? { deck: h.deck, cursor: d.cursor }
     : shuffle([...h.deck, h.active!], state.seed, d.cursor);
@@ -297,7 +297,7 @@ export function completeHamletEvent(
     events: [
       {
         type: "dungeonUpdated",
-        message: `${card.name}：事件已结算并${card.permanentlyRemoved ? "永久移出牌堆" : "洗回"}；准备${days}天，${days === 0 ? "可选择下一任务" : "等待首日看守人"}（R32/33）`,
+        message: `${card.name}：事件已结算并${card.permanentlyRemoved ? "永久移出牌堆" : "洗回"}；准备${days}天，${days === 0 ? "可选择下一任务" : "等待首日看守人"}`,
       },
     ],
   };
@@ -369,7 +369,7 @@ export function chooseMedicalBreakthrough(
     events: [
       {
         type: "dungeonUpdated",
-        message: `Medical Breakthrough：${hero.id}移除疾病；事件已洗回，准备3天，等待首日看守人（卡面p11、R32/33）`,
+        message: `Medical Breakthrough：${hero.id}移除疾病；事件已洗回，准备3天，等待首日看守人`,
       },
     ],
   };
@@ -403,7 +403,7 @@ export function rollHamletCaretaker(state: GameState): ApplyResult {
     d.pending ||
     !Number.isSafeInteger(d.cursor + 10000)
   )
-    return rejectBattleCommand(state, "请先完成村庄事件，再开始当天看守人（R33）");
+    return rejectBattleCommand(state, "请先完成村庄事件，再开始当天看守人");
   let cursor = d.cursor;
   const rolls: number[] = [],
     blocked: string[] = [];
@@ -445,7 +445,7 @@ export function rollHamletCaretaker(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: `第${h.day}天：${h.noCaretaker ? "Busy Week不放置看守人、不掷骰" : `d10 ${rolls.join("→")}，封锁${blocked.join("、")}`}；等待${heroOrder[0]}的村庄行动（R33）`,
+        message: `第${h.day}天：${h.noCaretaker ? "Busy Week不放置看守人、不掷骰" : `d10 ${rolls.join("→")}，封锁${blocked.join("、")}`}；等待${heroOrder[0]}的村庄行动`,
       },
     ],
   };

@@ -9,7 +9,7 @@ import { trinketPoolProblem } from "../../../src/shared/trinkets/trinket-acquisi
 import { coreQuestSources as sources } from "../../helpers/core-quest";
 import { guildQuest } from "../../helpers/guild-quest";
 import { naturalQuest } from "../../helpers/natural-quest";
-import { questsForCampaignLevel } from "../../../../data/src/core/quests/basic-quests";
+import { questsForCampaignLevel } from "../../../../data/src/shared/quests/basic-quests";
 
 const prefixes = new Map<number, ReturnType<typeof guildQuest>>();
 beforeAll(() => {

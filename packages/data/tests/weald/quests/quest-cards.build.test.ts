@@ -7,7 +7,7 @@ import {
   matchesQuestCounts,
   questsForCampaignLevel,
   questsForContentPacks,
-} from "../../../src/core/quests/basic-quests";
+} from "../../../src/shared/quests/basic-quests";
 import {
   WEALD_QUEST_TOKEN_HASH,
   wealdQuestCardSchema,
@@ -18,15 +18,10 @@ import {
   buildWealdLevelOneQuestCards,
   parseWealdQuestDistributionLines,
 } from "../../../src/weald/quests/quest-cards.build";
-import {
-  loadNormalizedWealdLevelOneQuestCards,
-  writeNormalizedWealdLevelOneQuestCards,
-} from "../../../src/weald/write";
+import { loadNormalizedWealdLevelOneQuestCards } from "../../../src/weald/write";
 
 const read = (file: string): unknown =>
   JSON.parse(readFileSync(new URL(`../../../${file}`, import.meta.url), "utf8")) as unknown;
-
-if (process.env.WRITE_NORMALIZED === "1") writeNormalizedWealdLevelOneQuestCards();
 
 const raw = rawFileSchema.parse(read("extract/extension/weald/raw/quest.json"));
 const built = loadNormalizedWealdLevelOneQuestCards();
@@ -42,6 +37,7 @@ describe("Weald I 级五张任务规范化（R-240–R-249）", () => {
   it("单卡拒绝印刷页与任务 ID 漂移，也拒绝引用其他任务的分布", () => {
     const card = built.cards[0]!;
     const other = built.cards[1]!;
+    expect(wealdQuestCardSchema.safeParse({ ...card, rulesVerified: false }).success).toBe(false);
     expect(wealdQuestCardSchema.safeParse({ ...card, id: other.id }).success).toBe(false);
     expect(
       wealdQuestCardSchema.safeParse({ ...card, distribution: other.distribution }).success,

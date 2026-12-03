@@ -33,13 +33,6 @@
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_BACK.pdf",
     "page": 1
    },
-   "verifiedEffect": {
-    "ruling": "R-239",
-    "summary": "Toxic Mushrooms: 攻击未命中时该区域英雄 1 腐蚀 2t",
-    "runtimeReady": false,
-    "effectAreaBinding": "confirmed"
-   },
-   "pendingReview": [],
    "boss": false
   },
   {
@@ -73,13 +66,6 @@
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_BACK.pdf",
     "page": 2
    },
-   "verifiedEffect": {
-    "ruling": "R-234",
-    "summary": "Unprepared!: 战斗开始英雄减益 2t",
-    "runtimeReady": false,
-    "effectAreaBinding": "confirmed"
-   },
-   "pendingReview": [],
    "boss": false
   },
   {
@@ -119,8 +105,6 @@
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_BACK.pdf",
     "page": 3
    },
-   "verifiedEffect": null,
-   "pendingReview": [],
    "boss": false
   },
   {
@@ -157,13 +141,6 @@
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_BACK.pdf",
     "page": 4
    },
-   "verifiedEffect": {
-    "ruling": "R-237",
-    "summary": "Precious: 怪物在 D 结束回合使其他怪物增益 2t ×2",
-    "runtimeReady": false,
-    "effectAreaBinding": "confirmed"
-   },
-   "pendingReview": [],
    "boss": false
   },
   {
@@ -200,13 +177,6 @@
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_BACK.pdf",
     "page": 5
    },
-   "verifiedEffect": {
-    "ruling": "R-238",
-    "summary": "Poisonous Roots: 英雄在 B/D/E/G 结束回合 2 腐蚀 2t",
-    "runtimeReady": false,
-    "effectAreaBinding": "confirmed"
-   },
-   "pendingReview": [],
    "boss": false
   },
   {
@@ -240,8 +210,6 @@
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_BACK.pdf",
     "page": 6
    },
-   "verifiedEffect": null,
-   "pendingReview": [],
    "boss": false
   },
   {
@@ -274,8 +242,6 @@
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_BACK.pdf",
     "page": 7
    },
-   "verifiedEffect": null,
-   "pendingReview": [],
    "boss": false
   },
   {
@@ -313,13 +279,6 @@
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_BACK.pdf",
     "page": 8
    },
-   "verifiedEffect": {
-    "ruling": "R-234",
-    "summary": "Abyssal Puff: 本房间真菌被摧毁时所有怪物增益 2t",
-    "runtimeReady": false,
-    "effectAreaBinding": "confirmed"
-   },
-   "pendingReview": [],
    "boss": false
   },
   {
@@ -356,13 +315,6 @@
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_BACK.pdf",
     "page": 9
    },
-   "verifiedEffect": {
-    "ruling": "R-238",
-    "summary": "Ours! + Clearing（B 绿星绑定）",
-    "runtimeReady": false,
-    "effectAreaBinding": "confirmed"
-   },
-   "pendingReview": [],
    "boss": false
   },
   {
@@ -398,10 +350,6 @@
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_BACK.pdf",
     "page": 10
    },
-   "verifiedEffect": null,
-   "pendingReview": [
-    "Weald Boss 房留待专属 Boss 刀核准；不得进入普通房间牌堆"
-   ],
    "boss": true,
    "poolEligible": false,
    "classificationEvidence": [
@@ -443,10 +391,6 @@
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_BACK.pdf",
     "page": 11
    },
-   "verifiedEffect": null,
-   "pendingReview": [
-    "Weald Boss 房留待专属 Boss 刀核准；不得进入普通房间牌堆"
-   ],
    "boss": true,
    "poolEligible": false,
    "classificationEvidence": [
@@ -489,10 +433,6 @@
     "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_BACK.pdf",
     "page": 12
    },
-   "verifiedEffect": null,
-   "pendingReview": [
-    "Weald Boss 房留待专属 Boss 刀核准；不得进入普通房间牌堆"
-   ],
    "boss": true,
    "poolEligible": false,
    "classificationEvidence": [

@@ -1,4 +1,4 @@
-import { COLLECTOR_CAMP_REST_POINTS } from "../../../../data/src/core/bosses/collector";
+import { COLLECTOR_CAMP_REST_POINTS } from "../../../../data/src/core/bosses/collector/collector";
 import { finishExcavationRest } from "../../core/darkest/darkest-excavation";
 import { higherRuinsThreat } from "../../core/bosses/ruins/higher-ruins-threat";
 import { campingTrinketReaction } from "../trinkets/trinket-exploration-reactions";
@@ -70,7 +70,7 @@ function allocate(d: DungeonState, rest: ScoutRest): PendingChoice {
       : undefined;
   return {
     id: `dungeon-rest:${d.decision}`,
-    prompt: `分配休息点：剩余 ${effectiveRestPoints(d, rest) - spent} / ${effectiveRestPoints(d, rest)}${actor ? `；${actor} 自选用途（每人${effectiveRestPoints(d, rest) / 4}点）` : "；全队共同分配"}，分配完成后恢复并弃柴火（R15）`,
+    prompt: `分配休息点：剩余 ${effectiveRestPoints(d, rest) - spent} / ${effectiveRestPoints(d, rest)}${actor ? `；${actor} 自选用途（每人${effectiveRestPoints(d, rest) / 4}点）` : "；全队共同分配"}，分配完成后恢复并弃柴火`,
     ...(actor ? { actorId: actor } : {}),
     options: d.heroes.flatMap((h, i) =>
       actor && h.id !== actor
@@ -93,8 +93,7 @@ export function restDungeon(
     state,
     events: [{ type: "commandRefused", message }],
   });
-  if (!d)
-    return refuse("休息须有当前任务的已核实柴火、四名存活英雄与已清理房间；先完成当前结算（R15）");
+  if (!d) return refuse("休息须有当前任务的已核实柴火、四名存活英雄与已清理房间；先完成当前结算");
   const finish = (
     rest: ScoutRest,
     pending: PendingChoice | null,
@@ -120,7 +119,7 @@ export function restDungeon(
       nextRest,
       {
         id: `dungeon-rest:${d.decision}`,
-        prompt: "全员是否同意休息（R15）？",
+        prompt: "全员是否同意休息？",
         options: [
           { id: "collective", label: "全员同意休息，共同分配" },
           {
@@ -194,7 +193,7 @@ export function restDungeon(
   const result = finish(
     { ...rest, used: true },
     null,
-    "休息完成：按分配恢复Life / 压力，弃置柴火（R15）；金币、光照、补给与RNG不变",
+    "休息完成：按分配恢复Life / 压力，弃置柴火；金币、光照、补给与RNG不变",
   );
   const camping = campingTrinketReaction({ ...result.state.dungeon!, heroes }, state.seed);
   return finishExcavationRest({

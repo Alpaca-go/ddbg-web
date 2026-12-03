@@ -20,7 +20,7 @@ export function wealdRoomTileBattleAreas(
   >,
   options: { readonly wealdMechanics: boolean },
 ): readonly BattleArea[] {
-  if (tile.geometryVerified !== true) throw new Error("Weald 房间几何尚未核实（R-048）");
+  if (tile.geometryVerified !== true) throw new Error("Weald 房间几何尚未核实");
   const zeroSet = new Set(tile.zeroCapacityAreas);
   const areas = tile.areas.map((area) => ({
     id: area.id,

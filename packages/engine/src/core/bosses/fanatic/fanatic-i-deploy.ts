@@ -2,7 +2,7 @@ import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import { buildBossHeroEntities } from "../deploy-heroes";
 import geometry from "../../../../../data/normalized/corebox/room_tile_geometry.json";
-import { fanaticRoomSchema } from "../../../../../data/src/core/rooms/fanatic-room";
+import { fanaticRoomSchema } from "../../../../../data/src/core/tiles/ruins-13-fanatic-room-tile";
 import { roomCatalogSchema } from "../../../../../data/src/core/rooms/room";
 import { createBattleState, rejectBattleCommand } from "../../../shared/battle/battle";
 import { roomTileBattleAreas } from "../../../shared/battle/battle-monster-movement";
@@ -30,7 +30,6 @@ function deployFanatic(state: GameState, level: 1 | 2 | 3): ApplyResult {
   const bossCardId = row.card;
   const pyreCardId = row.pyre;
   const bossName = `Fanatic ${ROMAN[level]}`;
-  const ruling = level === 1 ? "R-178" : "R-136 / R-169 几何 / R-178 模式";
   const d = state.dungeon;
   const plan = d?.faceTheThreatEmbarkPlan;
   const active = d?.roomCards?.active;
@@ -66,7 +65,7 @@ function deployFanatic(state: GameState, level: 1 | 2 | 3): ApplyResult {
     d.heroes.length !== 4 ||
     new Set(d.heroes.map((h) => h.stance)).size !== 4
   )
-    return refuse(`需要已绑定 ${bossName} 专属目标房、真实出征计划和四英雄（${ruling}）`);
+    return refuse(`需要已绑定 ${bossName} 专属目标房、真实出征计划和四英雄`);
   const id = resolveBossScriptIdForQuest("quest:p019", d);
   const entry = id ? getBossScript(id)?.combatEntry : undefined;
   if (
@@ -74,7 +73,7 @@ function deployFanatic(state: GameState, level: 1 | 2 | 3): ApplyResult {
     !entry ||
     (Object.keys(entry) as (keyof typeof entry)[]).some((k) => entry[k] !== plan.combatEntry[k])
   )
-    return refuse(`${bossName} 出征战斗卡与实际威胁不一致（R30、R39、${ruling}）`);
+    return refuse(`${bossName} 出征战斗卡与实际威胁不一致`);
   const card = d.roomCards!.cards.find((c) => c.id === active.cardId);
   const tile = fanaticRoomSchema.safeParse(geometry.tiles.find((t) => t.roomId === active.cardId));
   if (
@@ -84,7 +83,7 @@ function deployFanatic(state: GameState, level: 1 | 2 | 3): ApplyResult {
     card.location !== "ruins" ||
     !tile.success
   )
-    return refuse("Fanatic Room 身份或获批几何无效（R-169、R-178）");
+    return refuse("Fanatic Room 身份或获批几何无效");
   const monsters = d.battleCatalog.monsters;
   const boss = monsters.find((c) => c.id === bossCardId);
   const pyre = monsters.find((c) => c.id === pyreCardId);
@@ -98,14 +97,13 @@ function deployFanatic(state: GameState, level: 1 | 2 | 3): ApplyResult {
     !Number.isSafeInteger(pyre.life) ||
     pyre.life! <= 0
   )
-    return refuse(`缺少 ${bossName} 或 Pyre 真实战斗卡（R39、R-048）`);
+    return refuse(`缺少 ${bossName} 或 Pyre 真实战斗卡`);
   const dodge =
     boss.dodge ??
     boss.header_unlabeled_numbers?.find(
       (n) => n.anchor.type === "beside_icon" && n.anchor.inside_icon?.key === "dodge",
     )?.numeric;
-  if (!Number.isSafeInteger(dodge) || dodge! < 0)
-    return refuse(`${bossName} 缺少已核实 Dodge（R-048）`);
+  if (!Number.isSafeInteger(dodge) || dodge! < 0) return refuse(`${bossName} 缺少已核实 Dodge`);
   const heroes = buildBossHeroEntities(state, refuse, tile.data.deployment.heroes, bossName);
   if (!Array.isArray(heroes)) return heroes;
   const deployment = tile.data.deployment;
@@ -149,7 +147,7 @@ function deployFanatic(state: GameState, level: 1 | 2 | 3): ApplyResult {
       lootPool: { ...(d.lootPool ?? createLootState()), gold: d.gold },
       provisionWindows: true,
     }).battle!;
-    const message = `${bossName} 已按 ${ruling} 部署：Boss 进攻姿态/B，四英雄按 R-169 姿态区部署；Pyre 由 startBattle 写入远程/E；等待显式 startBattle 洗先攻。`;
+    const message = `${bossName} 已在专属房间部署：Boss 进攻姿态/B，四英雄按姿态区部署；Pyre 由 startBattle 写入远程/E；等待显式 startBattle 洗先攻。`;
     return {
       state: {
         ...state,

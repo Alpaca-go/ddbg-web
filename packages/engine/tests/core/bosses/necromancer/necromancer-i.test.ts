@@ -100,7 +100,7 @@ describe("Necromancer I Boss 脚本", () => {
     expect(face.status).toBe("ok");
     if (face.status === "ok") {
       expect(face.value.resolvedScriptId).toBe(NECROMANCER_I_SCRIPT_ID);
-      expect(face.value.wiringHold).toMatch(/R-121/);
+      expect(face.value.wiringHold).toContain("出征 Boss 与战斗卡已确定");
     }
 
     const placement = runBossHook(script, "bossSlotPlacement", {

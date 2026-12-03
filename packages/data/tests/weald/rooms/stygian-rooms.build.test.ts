@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cardContentPack } from "../../../src/shared/content-packs";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
@@ -30,8 +30,6 @@ const stygianRaw = readRaw("stygian_room");
 const standardRooms = buildWealdRooms(readRaw("room"));
 const built = buildWealdStygianRooms(stygianRaw, standardRooms);
 const target = new URL("../../../normalized/extension/weald/stygian_rooms.json", import.meta.url);
-if (process.env.WRITE_NORMALIZED === "1")
-  writeFileSync(target, `${JSON.stringify(built, null, 1)}\n`);
 
 describe("Weald Stygian 九张房间卡（审阅入库、包隔离）", () => {
   it("九张可再生，只替换同名九张 Weald 普通房，保留印刷正文", () => {

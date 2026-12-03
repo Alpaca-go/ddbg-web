@@ -1,4 +1,4 @@
-import { GESTATING_HEART } from "../../../../../data/src/core/bosses/gestating-heart";
+import { GESTATING_HEART } from "../../../../../data/src/core/bosses/final/gestating-heart";
 import type { ApplyResult, GameEvent, GameState } from "../../../shared/core/command";
 import {
   rejectBattleCommand,

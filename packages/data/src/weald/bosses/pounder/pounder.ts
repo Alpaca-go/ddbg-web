@@ -52,7 +52,6 @@ export const wealdPounderTileSchema = wealdRoomTileBaseSchema
     rawId: z.literal("dungeon_tile:weald:p006"),
     roomId: z.literal("room:weald:12"),
     number: z.literal(12),
-    ruling: z.literal("R-258"),
     geometryVerified: z.literal(true),
     geometryComplete: z.literal(true),
     source: z.strictObject({
@@ -69,14 +68,13 @@ export const wealdPounderTileSchema = wealdRoomTileBaseSchema
       tile.areas.length !== 12 ||
       tile.areas.some((a) => a.elevation !== "normal" || a.capacity === 0)
     )
-      ctx.addIssue({ code: "custom", message: "R-258：12 号十二区无高低地或零容量区" });
+      ctx.addIssue({ code: "custom", message: "12 号十二区无高低地或零容量区" });
   });
 
 /** R-258／R-259 核准内容；不赋予 Boss 注册或 combatReady。 */
 export const wealdPounderContentSchema = z
   .strictObject({
     schema: z.literal("ddbg-weald-pounder-i-v1"),
-    rulings: z.tuple([z.literal("R-258"), z.literal("R-259")]),
     combatReady: z.literal(false),
     sources: z.strictObject({
       combatFront: z.literal(`${PRINT}DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT.pdf`),

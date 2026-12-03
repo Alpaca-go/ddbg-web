@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { basicQuests } from "../core/quests/basic-quests";
+import { basicQuests } from "./quests/basic-quests";
 
 export const questRoomsSchema = z.array(
   z.strictObject({

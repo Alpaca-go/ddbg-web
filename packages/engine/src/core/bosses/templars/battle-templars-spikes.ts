@@ -1,4 +1,4 @@
-import { TEMPLARS_SPIKES } from "../../../../../data/src/core/rooms/templars-spikes";
+import { TEMPLARS_SPIKES } from "../../../../../data/src/core/tiles/darkest-09-templars-spikes";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
 import type { BattleEntity } from "../../../shared/battle/battle";
 import type { ApplyResult, GameEvent, GameState } from "../../../shared/core/command";

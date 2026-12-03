@@ -229,7 +229,7 @@ export function applyHagICauldronEmptyToFullMorph(
       events: [
         {
           type: "commandRefused",
-          message: "Hag Cauldron Full morph 计划未核实（R-048）",
+          message: "Hag Cauldron Full morph 计划未核实",
         },
       ],
     };
@@ -242,7 +242,7 @@ export function applyHagICauldronEmptyToFullMorph(
       events: [
         {
           type: "commandRefused",
-          message: `Hag Cauldron Full 缺少已核实 ${HAG_I_CAULDRON_FULL_MONSTER_CARD_ID}（R-048）`,
+          message: `Hag Cauldron Full 缺少已核实 ${HAG_I_CAULDRON_FULL_MONSTER_CARD_ID}`,
         },
       ],
     };
@@ -348,7 +348,7 @@ export function applyHagICauldronBattleStart(state: GameState): ApplyResult {
       events: [
         {
           type: "commandRefused",
-          message: "Hag Cauldron 开战姿态未核实（R-048）",
+          message: "Hag Cauldron 开战姿态未核实",
         },
       ],
     };
@@ -361,7 +361,7 @@ export function applyHagICauldronBattleStart(state: GameState): ApplyResult {
       events: [
         {
           type: "commandRefused",
-          message: `Hag Cauldron 缺少已核实 ${HAG_I_CAULDRON_EMPTY_MONSTER_CARD_ID}，不能猜开战布置（R-048）`,
+          message: `Hag Cauldron 缺少已核实 ${HAG_I_CAULDRON_EMPTY_MONSTER_CARD_ID}，不能猜开战布置`,
         },
       ],
     };
@@ -375,7 +375,7 @@ export function applyHagICauldronBattleStart(state: GameState): ApplyResult {
       events: [
         {
           type: "commandRefused",
-          message: "Hag Cauldron 姿态轨无空间，不能猜开战布置（R-048）",
+          message: "Hag Cauldron 姿态轨无空间，不能猜开战布置",
         },
       ],
     };
@@ -388,7 +388,7 @@ export function applyHagICauldronBattleStart(state: GameState): ApplyResult {
       events: [
         {
           type: "commandRefused",
-          message: "Hag Cauldron 缺对应姿态区域，不能猜落点（R-048）",
+          message: "Hag Cauldron 缺对应姿态区域，不能猜落点",
         },
       ],
     };

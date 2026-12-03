@@ -2,7 +2,7 @@ import {
   COLLECTOR_ACTIONS_PER_ROUND,
   COLLECTOR_COMBAT,
   COLLECTED_STANCES,
-} from "../../../../../data/src/core/bosses/collector";
+} from "../../../../../data/src/core/bosses/collector/collector";
 import { getBossScript, registerBossScript } from "../registry";
 import { DEFAULT_BOSS_BATTLE_RULES } from "../rules";
 import {
@@ -128,7 +128,7 @@ export const collectorIBossScript: BossScriptDefinition = {
       return {
         status: "stub",
         message: "Collector I：怪物技能召唤未接",
-        hold: "Collector 怪物技能 / R31",
+        hold: "等待 Collector 的完整战斗技能",
       };
     },
     collectAll: collectAllHook,

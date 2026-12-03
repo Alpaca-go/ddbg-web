@@ -22,14 +22,6 @@ const NAMES = {
 
 const ROMAN = { 1: "I", 2: "II", 3: "III" } as const;
 
-/** I 级沿用已批 R；II/III 沿用同族几何与 I 级部署模式。 */
-const RULINGS: Record<Identity, readonly [string, string, string]> = {
-  necromancer: ["R-172", "R-166 几何 / R-172 模式", "R-135 / R-166 几何 / R-172 模式"],
-  prophet: ["R-173", "R-167 几何 / R-173 模式", "R-167 几何 / R-173 模式"],
-  collector: ["R-175", "R-168 几何 / R-175 模式", "R-168 几何 / R-175 模式"],
-  fanatic: ["R-178", "R-169 几何 / R-178 模式", "R-169 几何 / R-178 模式"],
-};
-
 function bossDefinition(identity: Identity, level: 1 | 2 | 3) {
   const row = RUINS_COMBAT_LEVELS[identity][(level - 1) as 0 | 1 | 2];
   const room = ROOMS[identity];
@@ -41,7 +33,6 @@ function bossDefinition(identity: Identity, level: 1 | 2 | 3) {
     tile: room.tile,
     entity: `boss:${identity}:${level}`,
     label: `${NAMES[identity]} ${ROMAN[level]}`,
-    ruling: RULINGS[identity][(level - 1) as 0 | 1 | 2],
   };
 }
 
@@ -69,7 +60,7 @@ export function finishRuinsIBattle(
   level: 1 | 2 | 3 = 1,
 ): ApplyResult {
   const boss = bossDefinition(identity, level);
-  if (!boss) return rejectBattleCommand(state, "该遗迹 Boss 等级尚无专用部署（R-048）");
+  if (!boss) return rejectBattleCommand(state, "该遗迹 Boss 等级尚无专用部署");
   const d = state.dungeon;
   const b = state.battle;
   const active = d?.roomCards?.active;
@@ -110,7 +101,7 @@ export function finishRuinsIBattle(
     loot.gold < 0
   )
     return refuse(
-      `需要${boss.ruling}真实部署的${boss.label}胜利或英雄全灭、无待选及未处置战利品（R-044/R30/R38）`,
+      `只有专属部署的 ${boss.label} 战斗获胜或英雄全灭，且待选和战利品都已处理，才能结算`,
     );
   const bosses = b.entities.filter((e) => e.side === "monster" && e.monsterCardId === boss.card);
   const heroes = b.entities.filter((e) => e.side === "hero");
@@ -138,9 +129,7 @@ export function finishRuinsIBattle(
         ),
     )
   )
-    return refuse(
-      `${boss.label}身份、英雄或RNG交接不一致，不清理房间、不记录奖励（R30/R38、R-048）`,
-    );
+    return refuse(`${boss.label}身份、英雄或RNG交接不一致，不清理房间、不记录奖励`);
   if (wipedOut) {
     if (
       heroes.some((e) => !e.dead) ||
@@ -148,13 +137,13 @@ export function finishRuinsIBattle(
       turn.monstersDefeated === true ||
       d.bossQuestVictory
     )
-      return refuse("英雄全灭事实不一致；双方全灭保留停点，不推定战役失败（R-044/R-068）");
+      return refuse("英雄全灭事实不一致；双方全灭保留停点，不推定战役失败");
     return {
       state: { ...state, dungeon: { ...d, campaignFailure: "bossQuestHeroesDefeated" } },
       events: [
         {
           type: "dungeonUpdated",
-          message: `${boss.label}战斗英雄全灭，战役失败；保留战场，不消耗替补、不清房、不发奖励（R-044）`,
+          message: `${boss.label}战斗英雄全灭，战役失败；保留战场，不消耗替补、不清房、不发奖励`,
         },
       ],
     };
@@ -165,7 +154,7 @@ export function finishRuinsIBattle(
     !heroes.some((e) => !e.dead) ||
     clearedBossThreatScriptIdAfterVictory(state) !== boss.script
   )
-    return refuse(`${boss.label}胜利事实不一致，不清理房间、不记录奖励（R30/R38）`);
+    return refuse(`${boss.label}胜利事实不一致，不清理房间、不记录奖励`);
   const returned = d.heroes.map((hero) => {
     const e = heroes.find((h) => h.id === hero.id)!;
     return {
@@ -215,7 +204,7 @@ export function finishRuinsIBattle(
     events: [
       {
         type: "dungeonUpdated",
-        message: `${boss.label}胜利返回地图：清理目标房、清除迫近威胁并记录Boss击败；保留普通房间/怪物牌池，不额外洗牌或发XP（R30/R38、R-122）`,
+        message: `${boss.label}胜利返回地图：清理目标房、清除迫近威胁并记录Boss击败；保留普通房间/怪物牌池，不额外洗牌或发XP`,
       },
     ],
   };

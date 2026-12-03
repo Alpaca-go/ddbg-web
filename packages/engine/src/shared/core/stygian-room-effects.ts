@@ -59,7 +59,7 @@ export function endTurnStygianArea(
           type: "passiveTriggered",
           entityId: actorId,
           trigger: "ancestorGlory",
-          message: "Ancestor’s Glory：英雄结束回合，移除腐蚀、流血、减益、眩晕和标记（R-036）",
+          message: "Ancestor’s Glory：英雄结束回合，移除腐蚀、流血、减益、眩晕和标记",
         },
       ],
     };
@@ -90,13 +90,13 @@ export function endTurnStygianArea(
   const rate = area.endTurnWoundsPerHeroLevel;
   if (!rate) return null;
   if (!actor.heroLevel || ![1, 2, 3].includes(actor.heroLevel))
-    return rejectBattleCommand(state, "Unholy Aura 需要已核实的 Hero Level 和 Life（R-227）");
+    return rejectBattleCommand(state, "Unholy Aura 需要已核实的 Hero Level 和 Life");
   const amount = rate * actor.heroLevel;
   const result = applyStygianRoomWounds(
     { state, events },
     actorId,
     amount,
-    `Unholy Aura：英雄结束回合承受 ${amount} 个伤口（R-227）`,
+    `Unholy Aura：英雄结束回合承受 ${amount} 个伤口`,
   );
   if (!result.state.battle!.entities.find((e) => e.id === actorId)!.dead) return result;
   const removed = removeCasualties(result, [actorId]);
@@ -114,8 +114,7 @@ export function applyStygianRoomWounds(
   const battle = state.battle!;
   const actor = battle.entities.find((e) => e.id === actorId)!;
   if (!amount || actor.dead) return result;
-  if (actor.life === undefined)
-    return rejectBattleCommand(state, "房间伤口需要已核实的英雄 Life（R-048）");
+  if (actor.life === undefined) return rejectBattleCommand(state, "房间伤口需要已核实的英雄 Life");
   const effect = { type: "wounds" as const, amounts: [amount] };
   const health = resolveSeededHeroHealth(
     { life: actor.life, wounds: actor.wounds, dead: actor.dead },
@@ -123,7 +122,7 @@ export function applyStygianRoomWounds(
     state.seed,
     battle.rngCursor,
   );
-  if (health.status !== "resolved") return rejectBattleCommand(state, "房间伤口无法结算（R-048）");
+  if (health.status !== "resolved") return rejectBattleCommand(state, "房间伤口无法结算");
   return {
     state: {
       ...state,

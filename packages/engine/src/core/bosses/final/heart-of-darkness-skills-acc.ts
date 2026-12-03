@@ -1,4 +1,4 @@
-import { HEART_OF_DARKNESS_ATTACKS } from "../../../../../data/src/core/bosses/heart-of-darkness";
+import { HEART_OF_DARKNESS_ATTACKS } from "../../../../../data/src/core/bosses/final/heart-of-darkness";
 import {
   distance,
   rejectBattleCommand,

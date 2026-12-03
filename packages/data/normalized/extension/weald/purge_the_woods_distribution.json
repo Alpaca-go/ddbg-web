@@ -1,6 +1,6 @@
 {
   "questId": "quest:weald:p004",
-  "source": "DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf p4; R-240–R-241、R-248; 1154a8a4d4→lair; 无 objective 代币; Kyries 2026-11-13",
+  "source": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf p4",
   "counts": [
     { "kind": "dark", "count": 3 },
     { "kind": "lair", "count": 3 },

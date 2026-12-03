@@ -58,7 +58,7 @@ export function clearFanaticIPyre(result: ApplyResult, ids: readonly string[]) {
       },
       events: [
         ...result.events,
-        { type: "dungeonUpdated" as const, message: "Fanatic I 被击败：移出火刑架 Pyre（R39）" },
+        { type: "dungeonUpdated" as const, message: "Fanatic I 被击败：移出火刑架 Pyre" },
       ],
     },
   };
@@ -225,7 +225,7 @@ export function applyFanaticIPyreBattleStart(state: GameState): ApplyResult {
   if (fixedStance !== PYRE_START_STANCE) {
     return {
       state,
-      events: [{ type: "commandRefused", message: "Fanatic Pyre 开局姿态未核实（R-048）" }],
+      events: [{ type: "commandRefused", message: "Fanatic Pyre 开局姿态未核实" }],
     };
   }
 
@@ -250,7 +250,7 @@ export function applyFanaticIPyreBattleStart(state: GameState): ApplyResult {
       events: [
         {
           type: "commandRefused",
-          message: "Fanatic Pyre 远程姿态轨无 2 格空间，不能猜开战布置（R-048）",
+          message: "Fanatic Pyre 远程姿态轨无 2 格空间，不能猜开战布置",
         },
       ],
     };
@@ -264,7 +264,7 @@ export function applyFanaticIPyreBattleStart(state: GameState): ApplyResult {
       events: [
         {
           type: "commandRefused",
-          message: "Fanatic Pyre 缺远程姿态对应区域，不能猜落点（R-048）",
+          message: "Fanatic Pyre 缺远程姿态对应区域，不能猜落点",
         },
       ],
     };
@@ -411,7 +411,7 @@ export function applyFanaticPitTossHeroIntoPyreArea(
   if (!script || !readFanaticIPitTossEnabled(script)) {
     return {
       state,
-      events: [{ type: "commandRefused", message: "Fanatic Pit Toss 未声明（R-048）" }],
+      events: [{ type: "commandRefused", message: "Fanatic Pit Toss 未声明" }],
     };
   }
   const actor = battle.entities.find((entity) => entity.id === fanaticId);
@@ -420,15 +420,13 @@ export function applyFanaticPitTossHeroIntoPyreArea(
   if (!actor || !hero || !pyre || actor.areaId !== hero.areaId) {
     return {
       state,
-      events: [
-        { type: "commandRefused", message: "Fanatic Pit Toss：需 Fanatic 与英雄同区（R-048）" },
-      ],
+      events: [{ type: "commandRefused", message: "Fanatic Pit Toss：需 Fanatic 与英雄同区" }],
     };
   }
   if (hero.areaId !== pyre.areaId && !pyreAreaHasSpaceForHero(battle, pyre)) {
     return {
       state,
-      events: [{ type: "commandRefused", message: "Fanatic Pit Toss：Pyre 区域无空间（R-048）" }],
+      events: [{ type: "commandRefused", message: "Fanatic Pit Toss：Pyre 区域无空间" }],
     };
   }
   const entities = battle.entities.map((entity) =>
@@ -500,7 +498,7 @@ export function applyFanaticSentenceRendered(
       events: [
         {
           type: "commandRefused",
-          message: "Sentence Rendered：无法向最近英雄移动（R-048）",
+          message: "Sentence Rendered：无法向最近英雄移动",
         },
       ],
     };
@@ -514,7 +512,7 @@ export function applyFanaticSentenceRendered(
       events: [
         {
           type: "commandRefused",
-          message: "Sentence Rendered：落点区域容量不足（R-048）",
+          message: "Sentence Rendered：落点区域容量不足",
         },
       ],
     };

@@ -1,4 +1,4 @@
-import { readBasicQuest } from "../../../../../packages/data/src/core/quests/basic-quests";
+import { readBasicQuest } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import type { GameState } from "@ddbg/engine";
 import type { DungeonLayout } from "../../../../../packages/data/src/core/tiles/dungeon-layout";
 import type { Fixture } from "../fixture-types";

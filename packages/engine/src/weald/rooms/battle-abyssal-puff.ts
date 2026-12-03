@@ -71,8 +71,8 @@ export function withAbyssalPuff(original: GameState, result: ApplyResult): Apply
         trigger: "abyssalPuff",
         message:
           applications === 1
-            ? `Abyssal Puff：真菌被摧毁，房内所有怪物增益 ${duration}t（R-234、R-236、W-04）`
-            : `Abyssal Puff：真菌被摧毁，房内所有怪物两项增益 ${duration}t（R-234、R-236、W-04）`,
+            ? `Abyssal Puff：真菌被摧毁，房内所有怪物增益 ${duration}t`
+            : `Abyssal Puff：真菌被摧毁，房内所有怪物两项增益 ${duration}t`,
       })),
     ],
   };

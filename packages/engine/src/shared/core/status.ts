@@ -22,7 +22,7 @@ export function statusStackProblem(stacks: readonly StatusStack[]): string | nul
       !nonnegative(stack.remaining) ||
       stack.remaining === 0
     )
-      return "状态种类 / 持续时间无效，不能补默认值（R-048）";
+      return "状态种类 / 持续时间无效，不能补默认值";
     const damage = STATUS_DEFINITIONS[stack.kind].turnStart === "wounds";
     if (damage ? !nonnegative(stack.amount) : stack.amount !== undefined)
       return "Bleed / Blight 必须有明确面值，其他状态不能携带伤口面值";

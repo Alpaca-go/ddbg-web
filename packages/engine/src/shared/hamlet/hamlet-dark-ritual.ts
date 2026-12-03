@@ -84,7 +84,7 @@ export function useDarkRitual(state: GameState, actor: Hero, targetId: string): 
   )
     return rejectBattleCommand(
       state,
-      "Dark Ritual需要获核秘术师I–III与存活目标、Life和获批Buff防御（R-048/R-097）",
+      "Dark Ritual需要获核秘术师I–III与存活目标、Life和获批Buff防御",
     );
 
   // 1) Self stress +1
@@ -146,7 +146,7 @@ export function useDarkRitual(state: GameState, actor: Hero, targetId: string): 
       ...eased.events,
       {
         type: "dungeonUpdated",
-        message: `Dark Ritual：自身压力+1；${target.id}治疗${row.heal}、压力−2、Buff 3t（Hero STAT、R33、R-097）`,
+        message: `Dark Ritual：自身压力+1；${target.id}治疗${row.heal}、压力−2、Buff 3t`,
       },
       ...next.events,
     ],
@@ -184,7 +184,7 @@ export function completeDarkRitualAction(state: GameState): ApplyResult {
       events: [
         {
           type: "dungeonUpdated",
-          message: "Dark Ritual压力导致死亡，等待补人后结束原行动（R31）",
+          message: "Dark Ritual压力导致死亡，等待补人后结束原行动",
         },
       ],
     };
@@ -205,6 +205,6 @@ export function completeDarkRitualAction(state: GameState): ApplyResult {
         false,
       ),
     },
-    events: [{ type: "dungeonUpdated", message: "Dark Ritual完成当天一个行动（R33）" }],
+    events: [{ type: "dungeonUpdated", message: "Dark Ritual完成当天一个行动" }],
   };
 }

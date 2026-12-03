@@ -35,22 +35,22 @@ export function fortunateArmletUseProblem(state: GameState, actorId: string): st
     b.shuffleContinuation ||
     (turn.type === "monster" && !b.monsterAction?.positioned)
   )
-    return "饰品反面需要角色回合内的完整效果间隙，不能打断结算（R26）";
+    return "饰品反面需要角色回合内的完整效果间隙，不能打断结算";
   const actor = b.entities.find((e) => e.id === actorId && e.side === "hero" && !e.dead);
   if (!actor || !Number.isSafeInteger(actor.stress) || actor.stress! < 0 || actor.stress! >= 10)
-    return "饰品持有者或压力无效（R-048）";
+    return "饰品持有者或压力无效";
   const pool = b.trinkets;
-  if (!pool) return "缺少完整饰品牌池（R-048）";
+  if (!pool) return "缺少完整饰品牌池";
   const problem = trinketPoolProblem(pool, battleTrinketHolders(b));
   if (problem) return problem;
   const card = pool.cards.find((c) => c.id === FORTUNATE_ARMLET_ID);
   if (!card || !readAttackTrinketRule(card, FORTUNATE_ARMLET_ID))
-    return "Fortunate Armlet 缺少已核实效果词条（R-048）";
+    return "Fortunate Armlet 缺少已核实效果词条";
   if (
     !pool.held.some((h) => h.heroId === actorId && h.cardId === card.id && h.face === "inverted") ||
     b.usedTrinketIds?.includes(card.id)
   )
-    return "必须持有反面 Fortunate Armlet，且本角色回合尚未使用（R26、R-028）";
+    return "必须持有反面 Fortunate Armlet，且本角色回合尚未使用";
   return null;
 }
 
@@ -61,7 +61,7 @@ export function useTrinket(
   if (isFreeTrinketId(command.cardId))
     return useFreeTrinket(state, { ...command, cardId: command.cardId });
   if (command.cardId !== FORTUNATE_ARMLET_ID)
-    return rejectBattleCommand(state, "该饰品的独立使用能力尚未接通（R-048）");
+    return rejectBattleCommand(state, "该饰品的独立使用能力尚未接通");
   const problem = fortunateArmletUseProblem(state, command.actorId);
   if (problem) return rejectBattleCommand(state, problem);
   const b = state.battle!;
@@ -92,7 +92,7 @@ export function useTrinket(
         actorId: command.actorId,
         cardId: command.cardId,
         face: "inverted",
-        message: `Fortunate Armlet：压力 +${useStress}，翻回正面（R26）`,
+        message: `Fortunate Armlet：压力 +${useStress}，翻回正面`,
       },
     ],
   });

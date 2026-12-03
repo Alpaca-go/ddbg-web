@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
-import { approvedEvilEye as tile } from "../../../../data/src/core/rooms/evil-eye.build";
+import { approvedEvilEye as tile } from "../../../../data/src/core/tiles/darkest-07-evil-eye-room-tile.build";
 import rooms from "../../../../data/normalized/corebox/room.json";
 import catalog from "../../../../data/normalized/corebox/room_tile_geometry.json";
-import { selectRoomTile } from "../../../../data/src/core/rooms/room-tile-selection";
+import { selectRoomTile } from "../../../../data/src/core/tiles/room-tile-selection";
 import { savedCommandSchema } from "../../../../data/src/shared/quest-save";
 import { roomTileBattleAreas } from "../../../src/shared/battle/battle-monster-movement";
 import { applyCommand } from "../../../src/shared/core/command";

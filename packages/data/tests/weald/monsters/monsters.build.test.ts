@@ -29,7 +29,6 @@ function input() {
   };
 }
 
-if (process.env.WRITE_NORMALIZED === "1") writeNormalizedWealdLevelOneMonsters();
 const built = loadNormalizedWealdLevelOneMonsters();
 
 describe("Weald I 级普通怪物规范化（W3 / 核心 R24 / Q-186）", () => {
@@ -105,7 +104,7 @@ describe("Weald I 级普通怪物规范化（W3 / 核心 R24 / Q-186）", () => 
       (candidate) => candidate.iconId === parsed.resistances_icons[0],
     )!;
     icon.bbox = [23, 32, 27, 36];
-    expect(() => buildWealdLevelOneMonsters(source)).toThrow("R-232 抗性或免疫栏漂移");
+    expect(() => buildWealdLevelOneMonsters(source)).toThrow("抗性或免疫栏漂移");
   });
 
   it.each(["位置", "数值"])("拒绝召唤行的%s漂移", (mutation) => {
@@ -119,7 +118,7 @@ describe("Weald I 级普通怪物规范化（W3 / 核心 R24 / Q-186）", () => 
     skill.effect_lines_raw[0] = updated;
     skill.lines_raw[2] = updated;
     source.mediumParsed.cards[0] = parsed;
-    expect(() => buildWealdLevelOneMonsters(source)).toThrow("R-230 技能卡面漂移");
+    expect(() => buildWealdLevelOneMonsters(source)).toThrow("技能卡面漂移");
   });
 
   it("R-253 按正面核对 Crone 三招，纯效果招拒绝多出 Acc", () => {
@@ -132,7 +131,7 @@ describe("Weald I 级普通怪物规范化（W3 / 核心 R24 / Q-186）", () => 
     const lookup = createIconLookup(source.dictionary);
     expect(() => verifyCronePrint(raw, parsed, lookup)).not.toThrow();
     parsed.skills[2]!.acc = 9;
-    expect(() => verifyCronePrint(raw, parsed, lookup)).toThrow("R-253 技能卡面漂移");
+    expect(() => verifyCronePrint(raw, parsed, lookup)).toThrow("技能卡面漂移");
   });
 
   it("保留 14 张牌堆卡与两张大型战斗卡，不把 Boss、召唤专属或高等级卡混入", () => {
@@ -170,7 +169,6 @@ describe("Weald I 级普通怪物规范化（W3 / 核心 R24 / Q-186）", () => 
       expect(card.verification.unverified).toBe(true);
       expect(card.verification.reasons.length).toBeGreaterThan(0);
       if (!("skills" in card)) continue;
-      expect(card.rules?.wealdProfile?.ruling).toBe("R-232");
       expect(card.rules?.wealdProfile?.immunities).toEqual([]);
       expect(card.speed).toBeGreaterThan(0);
       expect(card.stanceGroups).toBeDefined();
@@ -178,7 +176,6 @@ describe("Weald I 级普通怪物规范化（W3 / 核心 R24 / Q-186）", () => 
         expect(skill).not.toHaveProperty("annotation_damage");
         expect(skill).not.toHaveProperty("annotation_range");
         expect(skill).not.toHaveProperty("annotation_monster_effects");
-        expect(skill.rules?.wealdAttack?.ruling).toBe("R-230");
       }
     }
   });

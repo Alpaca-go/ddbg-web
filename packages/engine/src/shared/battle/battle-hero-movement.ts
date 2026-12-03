@@ -56,7 +56,7 @@ export function moveHero(state: GameState, command: MoveHeroCommand): ApplyResul
     !Number.isSafeInteger(stat.speed) ||
     stat.speed! < 0
   )
-    return rejectBattleCommand(state, "移动需要关联已核实 Speed 的英雄属性面（R-048）");
+    return rejectBattleCommand(state, "移动需要关联已核实 Speed 的英雄属性面");
   if (
     !Array.isArray(command.path) ||
     (!command.path.length && !battle.trinketRuntime) ||
@@ -69,20 +69,20 @@ export function moveHero(state: GameState, command: MoveHeroCommand): ApplyResul
     (command.path.length === 0 && !battle.trinketRuntime) ||
     command.path.length > speed
   )
-    return rejectBattleCommand(state, "移动路径步数不得超过本次 Speed（R18、R-132）");
+    return rejectBattleCommand(state, "移动路径步数不得超过本次 Speed");
   let from = actor.areaId;
   for (const id of command.path) {
     if (!battle.areas.find((area) => area.id === from)?.adjacent.includes(id))
-      return rejectBattleCommand(state, "移动路径必须逐步相邻，不可穿墙或跨断图（R-021）");
+      return rejectBattleCommand(state, "移动路径必须逐步相邻，不可穿墙或跨断图");
     if (!shriekerINestAllowsEntry(battle.entities, actor, id))
-      return rejectBattleCommand(state, "Nest 在场时只有 Shrieker 可进入其区域（R-261）");
+      return rejectBattleCommand(state, "Nest 在场时只有 Shrieker 可进入其区域");
     from = id;
   }
   if (turn.mustMove && from === actor.areaId)
-    return rejectBattleCommand(state, "必须移动离开无空间区域（R18）");
+    return rejectBattleCommand(state, "必须移动离开无空间区域");
   const area = battle.areas.find((entry) => entry.id === from)!;
   if (!Number.isSafeInteger(area.capacity) || area.capacity! < 0)
-    return rejectBattleCommand(state, "落点缺少已核实容量（R-048）");
+    return rejectBattleCommand(state, "落点缺少已核实容量");
   const others = battle.entities.filter(
     (entity) => !entity.dead && entity.id !== actor.id && entity.areaId === from,
   );
@@ -91,14 +91,14 @@ export function moveHero(state: GameState, command: MoveHeroCommand): ApplyResul
       (entity) => entity.side === "monster" && entity.stanceSlots !== 1 && entity.stanceSlots !== 2,
     )
   )
-    return rejectBattleCommand(state, "落点怪物缺少已核实占格数（R-048）");
+    return rejectBattleCommand(state, "落点怪物缺少已核实占格数");
   const occupied = others.reduce(
     (sum, entity) => sum + (entity.side === "hero" ? 1 : entity.stanceSlots!),
     0,
   );
   const mustMove = occupied + 1 > area.capacity! && !others.some((e) => isSmallMonster(battle, e));
   if (mustMove && turn.actions === 1)
-    return rejectBattleCommand(state, "最后行动不能停在无空间区域；小型怪挤占尚未接入（R18、R24）");
+    return rejectBattleCommand(state, "最后行动不能停在无空间区域；小型怪挤占尚未接入");
   let next: GameState = {
     ...state,
     battle: {

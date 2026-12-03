@@ -2,18 +2,18 @@ import { describe, expect, it } from "vitest";
 import medium from "../../../data/normalized/extension/weald/monster_medium.json";
 import large from "../../../data/normalized/extension/weald/monster_large.json";
 import curio from "../../../data/normalized/extension/weald/curio.json";
-import { wealdCurioFileSchema } from "../../../data/src/core/curios/curio";
+import { wealdCurioFileSchema } from "../../../data/src/shared/curios/curio";
 import {
   questsForCampaignLevel,
   questsForContentPacks,
   sandboxEmbarkQuestsForPacks,
   asQuestMapPairingQuest,
   basicQuests,
-} from "../../../data/src/core/quests/basic-quests";
+} from "../../../data/src/shared/quests/basic-quests";
 import {
   pickEmbarkQuestMapLayout,
   sandboxExpeditionEmbarkBlockReason,
-} from "../../../data/src/core/quests/quest-map-pairing";
+} from "../../../data/src/shared/quests/quest-map-pairing";
 import { createCoreDungeonQuest } from "../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty, coreQuestSources } from "../helpers/core-quest";
 import { applyCommand, type Command, type GameState } from "../../src/shared/core/command";
@@ -51,7 +51,7 @@ describe("Disinfection 沙盒出征（R-245）", () => {
     expect(sandboxEmbarkQuestsForPacks(["core"]).map((q) => q.id)).not.toContain(QUEST);
     expect(() =>
       createCoreDungeonQuest(3, QUEST, "radiant", coreParty, wealdSources, true, "full", ["core"]),
-    ).toThrow(/R-272/);
+    ).toThrow(/Weald 任务未列入当前正式出征生产路径/);
   });
 
   it("选了包可读沙盒任务，村庄 I 级池仍不含 Weald", () => {

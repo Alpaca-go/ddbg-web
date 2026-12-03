@@ -18,8 +18,23 @@ import { heroSkillFileSchema } from "../../src/shared/extract/parsed";
 import { rawFileSchema } from "../../src/shared/extract/raw";
 import { loadNormalizedCorebox, writeNormalizedCorebox } from "../../src/write";
 
+import {
+  writeNormalizedWealdHigherMonsters,
+  writeNormalizedWealdHigherQuests,
+  writeNormalizedWealdLevelOneMonsters,
+  writeNormalizedWealdLevelOneQuestCards,
+  writeNormalizedWealdRooms,
+  writeNormalizedWealdStygianRooms,
+} from "../../src/weald/write";
+
 if (process.env.WRITE_NORMALIZED === "1") {
   writeNormalizedCorebox();
+  writeNormalizedWealdLevelOneQuestCards();
+  writeNormalizedWealdHigherQuests();
+  writeNormalizedWealdLevelOneMonsters();
+  writeNormalizedWealdHigherMonsters();
+  writeNormalizedWealdRooms();
+  writeNormalizedWealdStygianRooms();
 }
 
 const NORMALIZED_ROOT = path.resolve(
