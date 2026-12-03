@@ -9,12 +9,12 @@
 
 ## 本次改动
 
-| 文件 | 说明 |
-| ---- | ---- |
-| `packages/data/dictionary/print-icon-additions.json` | rank 1094/1095 更新 notes（2026-12-03 点名、非分布 kind、`merged_into=a2e7f1dd7b`） |
-| `packages/data/src/cove/quests/quest-cards.parse.ts` | 注释补充 B4/B6 点名；数量角标仍经 `printIcon("decor", 1094\|1095)`，**不**写入底栏 kind 计数 |
-| `packages/data/normalized/extension/cove/quest_cards_higher.json` | `WRITE_NORMALIZED=1` 重建：p10/p13 `source` 待确认列表去掉 B4/B6；**不**将 B4/B6 写入 `distribution.counts` |
-| `packages/data/tests/cove/dictionary/cove-b4b6-quantity-badge.test.ts` | 词典与 `distributionSource` 闸门 |
+| 文件                                                                   | 说明                                                                                                        |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `packages/data/dictionary/print-icon-additions.json`                   | rank 1094/1095 更新 notes（2026-12-03 点名、非分布 kind、`merged_into=a2e7f1dd7b`）                         |
+| `packages/data/src/cove/quests/quest-cards.parse.ts`                   | 注释补充 B4/B6 点名；数量角标仍经 `printIcon("decor", 1094\|1095)`，**不**写入底栏 kind 计数                |
+| `packages/data/normalized/extension/cove/quest_cards_higher.json`      | `WRITE_NORMALIZED=1` 重建：p10/p13 `source` 待确认列表去掉 B4/B6；**不**将 B4/B6 写入 `distribution.counts` |
+| `packages/data/tests/cove/dictionary/cove-b4b6-quantity-badge.test.ts` | 词典与 `distributionSource` 闸门                                                                            |
 
 ## 故意未做
 
