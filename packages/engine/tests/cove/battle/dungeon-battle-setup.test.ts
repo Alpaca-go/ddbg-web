@@ -39,15 +39,18 @@ const coveDungeon = {
 >;
 
 describe("selectCoveRoomTile", () => {
-  it("普通房 05 几何未核实，不进入 matched", () => {
-    expect(tileFive.geometryVerified).toBe(false);
-    const picked = selectCoveRoomTile(cardFive, "room_tile:cove:05");
-    expect(picked).toMatchObject({ status: "refused", reason: expect.stringMatching(/几何尚未获批/) });
+  it("tileId 与房间身份不一致时不进入 matched", () => {
+    const picked = selectCoveRoomTile(cardFive, "room_tile:cove:99");
+    expect(picked).toMatchObject({
+      status: "refused",
+      reason: expect.stringMatching(/房间身份与已记录板块不一致/),
+    });
   });
 
-  it("房间身份与板块目录一致时指到对应板块", () => {
+  it("房间身份与板块目录一致时指到对应板块（01–09 已签署）", () => {
+    expect(tileOne.geometryVerified).toBe(true);
     const picked = selectCoveRoomTile(cardOne, "room_tile:cove:01");
-    expect(picked).toMatchObject({ status: "refused", reason: expect.stringMatching(/几何尚未获批/) });
+    expect(picked).toMatchObject({ status: "matched", tile: tileOne });
     expect(coveRoomCardFromUnknown(cardOne)?.id).toBe("room:cove:01");
   });
 });
@@ -58,7 +61,7 @@ describe("readExpeditionRoomTile", () => {
       ...coveDungeon,
       roomCards: { active: { tileId: "room_tile:cove:01" } },
     } as DungeonState);
-    expect(result).toMatchObject({ status: "refused", reason: expect.stringMatching(/几何尚未获批/) });
+    expect(result).toMatchObject({ status: "matched" });
   });
 
   it("未选 Cove 包时不走 Cove 选板", () => {
@@ -75,7 +78,8 @@ describe("readExpeditionRoomTile", () => {
 
 describe("coveBattleCreationEnabled", () => {
   it("未核实几何不开启 mechanics", () => {
-    expect(coveBattleCreationEnabled(coveDungeon, tileFive)).toBe(false);
+    const unverified = { ...tileFive, geometryVerified: false as const };
+    expect(coveBattleCreationEnabled(coveDungeon, unverified)).toBe(false);
   });
 
   it("缺 Cove 包不开启", () => {

@@ -90,21 +90,22 @@ describe("Cove I 级开图出征（整合分支）", () => {
     expect(d.phase).toBe("awaitingProvisions");
   });
 
-  it("p004 因 Cove lair 底栏 hash 仍待确认、不足 8 枚，开图被拒", () => {
+  it("p004 底栏满 8（含 lair×3）可沙盒开图", () => {
     const quest = basicQuests.find((q) => q.id === "quest:cove:p004")!;
-    expect(roomDistributionTokenTotal(quest.distribution)).toBe(5);
-    expect(() => pickEmbarkQuestMapLayout(asQuestMapPairingQuest(quest), 1)).toThrow(/QuestMap/);
-    expect(() =>
-      createCoreDungeonQuest(
-        1,
-        "quest:cove:p004",
-        "radiant",
-        coreParty,
-        coveSources,
-        true,
-        "full",
-        packs,
-      ),
-    ).toThrow(/房间槽|代币|QuestMap/);
+    expect(roomDistributionTokenTotal(quest.distribution)).toBe(8);
+    expect(sandboxExpeditionEmbarkBlockReason("cove", quest.id, packs)).toBeNull();
+    expect(() => pickEmbarkQuestMapLayout(asQuestMapPairingQuest(quest), 1)).not.toThrow();
+    const game = createCoreDungeonQuest(
+      1,
+      "quest:cove:p004",
+      "radiant",
+      coreParty,
+      coveSources,
+      true,
+      "full",
+      packs,
+    );
+    expect(game.dungeon!.phase).toBe("awaitingProvisions");
+    expect(game.dungeon!.rooms).toHaveLength(8);
   });
 });

@@ -39,14 +39,14 @@ it("Cove II/III Stygian 闸门与 Standard 隔离（p006–p015）", () => {
   for (const id of FORMAL_COVE_HIGHER_EMBARK_QUEST_IDS) {
     expect(isFormalCoveHigherEmbarkQuest(id)).toBe(true);
     expect(formalCoveStygianProductionEmbarkAllowed("cove", id, [...packs])).toBe(true);
-    expect(formalCoveProductionEmbarkAllowed("cove", id, [...packs])).toBe(false);
+    expect(formalCoveProductionEmbarkAllowed("cove", id, [...packs])).toBe(true);
     expect(sandboxExpeditionEmbarkBlockReason("cove", id, [...packs], undefined, "stygian")).toBeNull();
     expect(sandboxExpeditionEmbarkBlockReason("cove", id, [...packs], undefined, "standard")).toMatch(
       /R-272/,
     );
     expect(formalCoveStygianProductionEmbarkAllowed("cove", id, ["core"])).toBe(false);
   }
-  expect(formalCoveStygianProductionEmbarkAllowed("cove", "quest:cove:p001", [...packs])).toBe(false);
+  expect(formalCoveStygianProductionEmbarkAllowed("cove", "quest:cove:p001", [...packs])).toBe(true);
   expect(sandboxExpeditionEmbarkBlockReason("cove", "quest:cove:p001", [...packs])).toBeNull();
 });
 
