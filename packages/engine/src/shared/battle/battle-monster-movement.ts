@@ -19,6 +19,11 @@ import {
   preferEldritchPowerMoveOptions,
   scoreEldritchPowerApproachSteps,
 } from "../../core/rooms/battle-eldritch-power";
+import {
+  afterCoveMonsterPositioned,
+  coveCircleOfProtectionMoveRefusal,
+} from "../../cove/rooms/battle-circle-of-protection";
+import { coveEffectiveMonsterSpeed } from "../../cove/rooms/cove-speed";
 
 export type MoveMonsterToRangeCommand = {
   readonly type: "moveMonsterToRange";
@@ -425,6 +430,7 @@ export function moveMonsterToRange(
   if (!inRange(origin) && !unreachable) {
     if (!Number.isSafeInteger(card.speed) || card.speed! < 0)
       return rejectBattleCommand(state, "缺少已核实 Speed 非负整数（R-048）");
+    const moveSpeed = coveEffectiveMonsterSpeed(state, actor, card.speed!);
     const living = battle.entities.filter((entity) => !entity.dead && entity.id !== actor.id);
     if (
       living.some(
@@ -435,7 +441,7 @@ export function moveMonsterToRange(
       return rejectBattleCommand(state, "缺少占格数，不能猜容量占用（R-048）");
     const reachable = movementAreas.filter((area) => {
       const steps = distance(movementAreas, origin.id, area.id);
-      return steps !== null && steps <= card.speed!;
+      return steps !== null && steps <= moveSpeed;
     });
     if (reachable.some((area) => !Number.isSafeInteger(area.capacity) || area.capacity! < 0))
       return rejectBattleCommand(state, "移动候选区域缺少已核实容量（R-048）");
@@ -499,6 +505,8 @@ export function moveMonsterToRange(
     };
   }
   const to = chosenArea ?? options[0]!;
+  const coveLeave = coveCircleOfProtectionMoveRefusal(state, actor.id, to);
+  if (coveLeave) return rejectBattleCommand(state, coveLeave);
   const destination = battle.areas.find((area) => area.id === to)!;
   const living = battle.entities.filter((entity) => !entity.dead && entity.id !== actor.id);
   const slots = (entity: typeof actor) => (entity.side === "hero" ? 1 : entity.stanceSlots!);
@@ -570,7 +578,7 @@ export function moveMonsterToRange(
       candidates.find((candidate) => candidate.id === chosenDisplacement) ?? candidates[0]!;
     displaced = { entityId: selected.entityId, from: to, to: selected.to };
   }
-  const next: GameState = {
+  const next: GameState = afterCoveMonsterPositioned({
     ...state,
     battle: {
       ...battle,
@@ -587,7 +595,7 @@ export function moveMonsterToRange(
         ),
       ),
     },
-  };
+  });
   const event: MonsterPositionedEvent = {
     type: "monsterPositioned",
     actorId: actor.id,

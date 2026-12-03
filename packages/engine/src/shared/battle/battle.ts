@@ -38,6 +38,8 @@ import type { PlayHeroSkillTargetsCommand } from "./battle-hero-targets";
 import type { PreparedMonsterAction } from "./battle-monster-action";
 import { healingForbidden, healingForbiddenMessage } from "./battle-healing";
 import { clearAncestorConditions } from "../../core/rooms/battle-ancestor";
+import { coveSeaWatersAccuracyPenalty } from "../../cove/rooms/cove-speed";
+import { applyCoveEchoEntityDelta } from "../../cove/rooms/battle-echo";
 import { applySkillHealth } from "./battle-health";
 import { applyBattleSkillStatuses, readHeroPassiveDefence } from "./battle-skill-status";
 import { finishHeroSkillStatuses } from "./battle-hero-light";
@@ -163,7 +165,29 @@ export type BattleArea = {
   /** 已复核 Cornered；只接明确印刷值，不给未命名特殊标记补值。 */
   readonly endTurnStress?: 1 | 2 | -1;
   readonly endTurnStressName?:
-    "Cornered" | "Stressful Darkness" | "Beacon of Light" | "Healing Waters" | "Clearing";
+    | "Cornered"
+    | "Stressful Darkness"
+    | "Beacon of Light"
+    | "Healing Waters"
+    | "Clearing"
+    | "Cove Deep Pool"
+    | "Cove Old Storage";
+  /** Cove Circle of Protection 星区（room:cove:01 B）。 */
+  readonly coveCircleOfProtection?: true;
+  /** Cove Deep Pool（room:cove:02）；含 Stygian 回合开始压力时为 1。 */
+  readonly coveDeepPoolStress?: 0 | 1;
+  readonly coveDeepPool?: true;
+  readonly coveStash?: true;
+  readonly coveUnearth?: true;
+  readonly coveRunningWater?: true;
+  readonly coveCursedIdol?: true;
+  readonly coveBlessedIdol?: true;
+  readonly coveSharpStones?: true;
+  readonly coveHideout?: true;
+  readonly coveOldStorage?: true;
+  readonly coveSeaWaters?: true;
+  readonly coveRiteOfTheDeep?: true;
+  readonly coveEcho?: true;
   readonly id: string;
   /** 板块已核实的容量；未提供时位移解析器拒绝，不补默认值。 */
   readonly capacity?: number;
@@ -469,6 +493,16 @@ export type BattleState = BattleSetup & {
         readonly choice: PendingChoice;
         readonly path: readonly string[];
       }
+    | {
+        readonly type: "coveHideoutProvision";
+        readonly actorId: string;
+        readonly choice: PendingChoice;
+      }
+    | {
+        readonly type: "coveOldStorageProvision";
+        readonly actorId: string;
+        readonly choice: PendingChoice;
+      }
     | null;
   /** 自身意图先于目标意图；显式 resolveShuffles 命令完成位置应用。 */
   readonly shuffleIntents: readonly ShuffleIntent[];
@@ -502,6 +536,10 @@ export type BattleState = BattleSetup & {
   readonly wealdOurs?: true;
   readonly wealdClearingMonsters?: true;
   readonly wealdAbyssalPuff?: true;
+  /** Cove Stash：本场战斗已搜索。 */
+  readonly coveStashUsed?: true;
+  /** Cove Sea Rites：开战时英雄起始区域（Push 回退用）。 */
+  readonly coveHeroStartAreas?: Readonly<Record<string, string>>;
 };
 
 export function createBattleState(seed: number, setup: BattleSetup): GameState {
@@ -721,7 +759,10 @@ export function playHeroSkill(
     ...((resume?.trinketAttack ?? trinketAttack)
       ? { trinketModifiers: (resume?.trinketAttack ?? trinketAttack)!.modifiers }
       : {}),
-    ...(actorArea.toxicVapors ? { standingAccuracyPenalty: -3 } : {}),
+    ...{
+      standingAccuracyPenalty:
+        (actorArea.toxicVapors ? -3 : 0) + coveSeaWatersAccuracyPenalty(state, actor),
+    },
     actor: actor.hero === "ABOMINATION" && !actor.form ? { ...actor, form: "human" } : actor,
     target: skillTargetView(target, battle),
     light: battle.light,
@@ -928,11 +969,16 @@ export function playHeroSkill(
     { ...settled.state.battle!, entities: guardedEntities },
     guardedEntities,
   );
+  const echoed = applyCoveEchoEntityDelta(
+    { ...settled.state, battle: { ...syncedBattle, entities: guardedEntities } },
+    battle.entities,
+    guardedEntities,
+  );
   const result: ApplyResult = {
     state: {
-      ...settled.state,
+      ...echoed,
       battle: {
-        ...syncedBattle,
+        ...(echoed.battle ?? syncedBattle),
         shuffleIntents,
         pending: null,
         shuffleContinuation: shuffleIntents.length

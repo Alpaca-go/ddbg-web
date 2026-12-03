@@ -188,6 +188,11 @@ export const savedCommandSchema = z.union([
     type: z.enum([
       "lootTreasureChest",
       "hideAndHeal",
+      "coveStashSearch",
+      "coveUnearth",
+      "coveHideout",
+      "coveOldStorageSearch",
+      "coveBlessedIdol",
       "hallAscension",
       "destroyEvilEye",
       "eldritchVault",

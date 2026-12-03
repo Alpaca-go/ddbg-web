@@ -2,6 +2,7 @@ import type { BattleSetup } from "../../shared/battle/battle";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import type { CoveRoomTileGeometry } from "../../../../data/src/cove/tiles/room-tile-geometry";
 import { covePackSelected, coveRoomTileBattleAreas } from "../mechanics";
+import { applyCoveRoomEffectBattleAreas } from "../rooms/room-battle-areas";
 import { readExpeditionRoomRegion } from "../../shared/dungeon/expedition-room-catalog";
 
 export function coveBattleCreationEnabled(
@@ -21,8 +22,10 @@ export function applyCoveBattleSetup<T extends BattleSetup>(
   setup: T,
   tile: CoveRoomTileGeometry,
   enableMechanics: boolean,
+  dungeon?: Pick<DungeonState, "roomCards" | "mode" | "stygianRoomRules" | "contentPacks">,
 ): T {
-  const areas = coveRoomTileBattleAreas(tile, { coveMechanics: enableMechanics });
+  let areas = coveRoomTileBattleAreas(tile, { coveMechanics: enableMechanics });
+  if (enableMechanics) areas = applyCoveRoomEffectBattleAreas(areas, dungeon);
   if (!enableMechanics) return { ...setup, areas };
   return {
     ...setup,

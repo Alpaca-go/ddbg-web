@@ -57,7 +57,8 @@ describe("Cove Stygian 九张房间卡（印刷目录、包隔离）", () => {
   it("包属与 schema 隔离：不入核心/Weald Stygian 或普通房间目录", () => {
     for (const card of built.cards) {
       expect(cardContentPack(card)).toBe("cove");
-      expect(card.pendingReview[0]).toContain("Q-186");
+      expect(card.reviewedEffect.runtimeReady).toBe(true);
+      expect(card.pendingReview[0]).toContain("2026-12-01");
     }
     expect(coveRoomFileSchema.safeParse(built).success).toBe(false);
     expect(stygianRoomsSchema.safeParse(built).success).toBe(false);

@@ -14,6 +14,7 @@ import {
   finishTurn,
 } from "../dungeon/encounter";
 import { applyBossThreatStressOnProvisionUse } from "../../core/bosses/threat-passive-runtime";
+import { withCoveEchoAfterBattleUpdate } from "../../cove/rooms/battle-echo";
 
 export type ProvisionEffect = "heal" | "clearBleed" | "clearBlight" | "reduceStress" | "raiseLight";
 export type UseProvisionCommand = {
@@ -103,6 +104,7 @@ export function useProvision(state: GameState, command: UseProvisionCommand): Ap
     }
     updated = { ...updated, [kind]: [] };
   }
+  const entitiesBefore = battle.entities.map((entity) => ({ ...entity }));
   let result: ApplyResult = {
     state: {
       ...state,
@@ -164,6 +166,7 @@ export function useProvision(state: GameState, command: UseProvisionCommand): Ap
   const pending = threat.state.battle?.pending;
   return {
     ...threat,
+    state: withCoveEchoAfterBattleUpdate(threat.state, entitiesBefore),
     events: [...removed.events, ...threat.events],
     ...(pending ? { pendingChoice: pending.choice } : {}),
   };
