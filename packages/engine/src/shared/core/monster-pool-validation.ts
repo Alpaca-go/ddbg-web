@@ -15,6 +15,8 @@ export function monsterPoolCatalogValidForLocation(
       (pool.location === undefined || pool.location === "ruins") &&
       pool.wealdInstances === undefined &&
       pool.coveInstances === undefined &&
+      pool.coveSourceVersion === undefined &&
+      pool.coveMonsterLevel === undefined &&
       pool.wealdSourceVersion === undefined &&
       pool.wealdMonsterLevel === undefined &&
       monsterPoolCatalogSchema.safeParse(pool.cards).success
