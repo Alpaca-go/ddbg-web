@@ -23,7 +23,7 @@ const scripts: BossScriptDefinition[] = WEALD_POUNDER_HIGHER_CONTENT.cards.map(
         buffTurns: card.abilities.threats.dungeon.buffDuration,
         riposteTurns: card.abilities.threats.dungeon.riposteDuration,
         sourceAbilityCardId: card.abilities.combatCardId,
-        rulesRef: ["R-268", "Weald W4"],
+        rulesRef: [card.abilities.combatCardId],
       }),
       threatPassiveHamlet: () => ({
         status: "ok",
@@ -31,7 +31,7 @@ const scripts: BossScriptDefinition[] = WEALD_POUNDER_HIGHER_CONTENT.cards.map(
         damage: card.abilities.threats.hamlet.heroDamage,
         caretakerPreventsAll: true,
         sourceAbilityCardId: card.abilities.combatCardId,
-        rulesRef: ["R-268", "Weald W4"],
+        rulesRef: [card.abilities.combatCardId],
       }),
       faceTheThreatEmbark: (ctx) =>
         ctx.wealdHigherBosses && ctx.pounderBossBattles && ctx.campaignLevel === card.level

@@ -36,10 +36,7 @@ export function verifyCronePrint(raw: RawCard, parsed: unknown, lookup: IconLook
     const matches = card.skills.filter(({ slot }) => slot === approved.slot);
     const source = matches[0];
     if (matches.length !== 1 || !source) throw new Error("Weald Crone 技能位置漂移");
-    const { damage, ...rule } = approved;
-    const numbers = damage
-      ? { crit: damage[0], criticalDamage: damage[1], acc: damage[2], damage: damage[3] }
-      : {};
+    const { damageRoll, ...rule } = approved;
     const line = wealdMonsterEffectLine(rule).replace("{self_effects}Self{light}", ",{light}");
     const reasons = new Set<string>();
     verifyWealdAttackPrint(
@@ -51,7 +48,7 @@ export function verifyCronePrint(raw: RawCard, parsed: unknown, lookup: IconLook
         lines: resolveLines(source.lines_raw, lookup, reasons),
         effect_lines: resolveLines(source.effect_lines_raw, lookup, reasons),
       },
-      { ...rule, ...numbers },
+      { ...rule, ...damageRoll },
       frontIcons,
       { effect: line },
     );

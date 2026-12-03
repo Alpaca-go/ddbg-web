@@ -12,19 +12,18 @@ export const shriekerIBossScript: BossScriptDefinition = {
   displayName: "Shrieker I",
   rules: DEFAULT_BOSS_BATTLE_RULES,
   combatEntry: SHRIEKER_I_DEPLOYMENT_ENTRY,
-  notes: "W3／R-261／R-262：三行动；Nest 无主动回合；飞行治疗与补给威胁。",
   hooks: {
     threatPassiveDungeon: () => ({
       status: "ok",
       effect: "shriekerProvisionTheft",
       sourceAbilityCardId: content.abilities.combatCardId,
-      rulesRef: ["R-261", "R-262"],
+      rulesRef: [content.abilities.combatCardId],
     }),
     threatPassiveHamlet: () => ({
       status: "ok",
       effect: "shriekerReserveTheft",
       sourceAbilityCardId: content.abilities.combatCardId,
-      rulesRef: ["R-261"],
+      rulesRef: [content.abilities.combatCardId],
     }),
     faceTheThreatEmbark: (ctx) =>
       ctx.questId === "quest:p019" &&

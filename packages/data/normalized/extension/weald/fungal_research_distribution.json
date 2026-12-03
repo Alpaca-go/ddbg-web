@@ -1,11 +1,26 @@
 {
-  "questId": "quest:weald:p001",
-  "source": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf p1",
-  "counts": [
-    { "kind": "objective", "count": 3 },
-    { "kind": "empty", "count": 1 },
-    { "kind": "dark", "count": 1 },
-    { "kind": "curio", "count": 1 },
-    { "kind": "trap", "count": 2 }
-  ]
+ "questId": "quest:weald:p001",
+ "source": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf p1",
+ "counts": [
+  {
+   "kind": "objective",
+   "count": 3
+  },
+  {
+   "kind": "empty",
+   "count": 1
+  },
+  {
+   "kind": "dark",
+   "count": 1
+  },
+  {
+   "kind": "curio",
+   "count": 1
+  },
+  {
+   "kind": "trap",
+   "count": 2
+  }
+ ]
 }

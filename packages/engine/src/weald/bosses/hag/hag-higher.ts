@@ -69,7 +69,7 @@ const scripts: BossScriptDefinition[] = content.cards.map((card) => {
         effect: "forceIntoThePotWhileCauldronEmptyEachTurn",
         skillSlot: 1,
         sourceAbilityCardId: ability,
-        rulesRef: ["R-267", ability],
+        rulesRef: [ability],
       }),
       monsterTurnActionCount: () => ({ status: "ok", value: card.abilities.hagActionsPerRound }),
       threatPassiveDungeon: () => ({
@@ -78,14 +78,14 @@ const scripts: BossScriptDefinition[] = content.cards.map((card) => {
         stressDelta: card.abilities.threats.dungeon.stressPerUse,
         provisions: card.abilities.threats.dungeon.provisions,
         sourceAbilityCardId: ability,
-        rulesRef: ["R-267", ability],
+        rulesRef: [ability],
       }),
       threatPassiveHamlet: () => ({
         status: "ok",
         effect: "sanitariumHealLifeDelta",
         healDelta: -card.abilities.threats.hamlet.sanitariumHealingReduction,
         sourceAbilityCardId: ability,
-        rulesRef: ["R-267", ability],
+        rulesRef: [ability],
       }),
     },
   };

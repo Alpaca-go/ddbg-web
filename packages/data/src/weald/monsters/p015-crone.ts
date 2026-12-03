@@ -2,6 +2,7 @@ import type { MonsterEffectPlan } from "../../shared/monsters/monster-effects";
 import { z } from "zod";
 import file from "../../../normalized/extension/weald/quest_exception_monsters.json";
 import { monsterStanceGroupsSchema } from "../../shared/monster-stance";
+import type { WealdMonsterDamageRoll } from "./monster-rules";
 
 export const CRONE_CARD_ID = "monster_medium:weald:p015";
 /** 核准任务例外，不授予随机池资格。 */
@@ -31,7 +32,7 @@ type CroneAttack = {
   target: "Crowded" | "Closest";
   range: number;
   targets: number;
-  damage: readonly [number, number, number, number] | null;
+  damageRoll: WealdMonsterDamageRoll | null;
   effects: MonsterEffectPlan["effects"];
 };
 
@@ -44,7 +45,7 @@ export const CRONE_ATTACKS: readonly CroneAttack[] = [
     target: "Crowded",
     range: 2,
     targets: 2,
-    damage: [1, 4, 9, 2],
+    damageRoll: { crit: 1, criticalDamage: 4, acc: 9, damage: 2 },
     effects: [
       { type: "status", scope: "target", kind: "mark", duration: 2 },
       { type: "status", scope: "target", kind: "debuff", duration: 2 },
@@ -57,7 +58,7 @@ export const CRONE_ATTACKS: readonly CroneAttack[] = [
     target: "Closest",
     range: 0,
     targets: 1,
-    damage: [1, 6, 9, 3],
+    damageRoll: { crit: 1, criticalDamage: 6, acc: 9, damage: 3 },
     effects: [
       { type: "status", scope: "target", kind: "blight", amount: 3, duration: 2 },
       { type: "stress", scope: "target", amount: 1 },
@@ -71,7 +72,7 @@ export const CRONE_ATTACKS: readonly CroneAttack[] = [
     target: "Crowded",
     range: 2,
     targets: 2,
-    damage: null,
+    damageRoll: null,
     effects: [
       { type: "stress", scope: "target", amount: 1 },
       { type: "light", scope: "self", amount: -1 },
