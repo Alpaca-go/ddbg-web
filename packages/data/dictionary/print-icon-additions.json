@@ -6135,5 +6135,29 @@
     "previous_status": null,
     "previous_meaning_en": null,
     "proposal": null
+  },
+  {
+    "iconId": "be78e95113",
+    "rank": 1232,
+    "card_occurrences": 7,
+    "occurrences": 7,
+    "status": "confirmed",
+    "meaning_en": "Lair Room",
+    "meaning_zh": "巢穴房",
+    "kind": "other",
+    "group": "room_type",
+    "key": "room_type",
+    "value": null,
+    "value_in_glyph": false,
+    "placeholder": "{icon:be78e95113}",
+    "source": "kyries_approved_proposal_2026-12-03",
+    "categories": "quest:7",
+    "notes": "Kyries 2026-12-03（Cove 扩展群）点名：Cove 任务底栏巢穴房独立词条（copy-key keep-hash；不写 merged_into）。任务分布 kind: lair，语义对齐 R-111（核心 5281dfacce→lair）与 R-249（Weald 1154a8a4d4→lair 的写法口径），但不并入 5281dfacce、1154a8a4d4；不拷贝陷阱房 2140042d06（kind=trap）。出现于 quest p002、p004、p006、p007、p010、p011、p012。v1.8 player_aid 尚无已确认 Lair Room 模板。",
+    "rulebook_refs": [],
+    "confidence": null,
+    "evidence": null,
+    "previous_status": null,
+    "previous_meaning_en": null,
+    "proposal": null
   }
 ]

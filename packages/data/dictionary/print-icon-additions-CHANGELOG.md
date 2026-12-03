@@ -179,3 +179,14 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 Kyries 在「Cove 扩展」群点名：**B4 `afe6664db9`、B6 `e473d2b695` 确定并入 `a2e7f1dd7b`**。rank **1094–1095** 仅更新 `notes`（2026-12-03 确认、非分布 kind、`merged_into=`）；指纹与 `decor` key 不变。见 [`docs/reviews/cove-b4b6-quantity-badge-merge-2026-12-03.md`](../../docs/reviews/cove-b4b6-quantity-badge-merge-2026-12-03.md)。
 
 **未改 rulings**；**先不合入**。
+# Cove 巢穴房 be78e95113（Kyries 2026-12-03）
+
+rank **1232**；独立 `room_type`（Lair Room／巢穴房）；copy-key keep-hash。
+
+| iconId       | key         | 说明                                                                              |
+| ------------ | ----------- | --------------------------------------------------------------------------------- |
+| `be78e95113` | `room_type` | Kyries 点名；任务分布 kind: lair；不并入 `5281dfacce`／`1154a8a4d4`／`2140042d06` |
+
+同步：`COVE_QUEST_TOKEN_HASH` 写入 `lair`；Cove 任务 normalized 底栏 counts 重建（p002、p004、p006–p007、p010–p012）。
+
+禁写未动：`584507e207`、`5281dfacce`、`1154a8a4d4`；未改开图逻辑、未改 `docs/rulings.md`。**先不合入**。
