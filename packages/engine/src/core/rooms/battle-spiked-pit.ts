@@ -26,7 +26,7 @@ export function applySpikedPit(state: GameState, entityId: string): ApplyResult 
   )
     return null;
   if (!Number.isSafeInteger(entity.life) || entity.life! <= 0)
-    return rejectBattleCommand(state, "Spiked Pit伤害需要已核实Life（R-048）");
+    return rejectBattleCommand(state, "Spiked Pit伤害需要已核实Life");
   const resolution = fixedDamageResolution(entity, "area:spikedPit");
   const damage = resolveAttackDamage(entity, 3, false, entity.protection === true).damageDealt;
   const entities =
@@ -75,7 +75,7 @@ export function applySpikedPit(state: GameState, entityId: string): ApplyResult 
         type: "passiveTriggered",
         entityId,
         trigger: "spikedPit",
-        message: "Spiked Pit：伤害3，存活后施加Bleed 1·3t（R-071/072）",
+        message: "Spiked Pit：伤害3，存活后施加Bleed 1·3t",
       },
       ...health.events,
     ],
@@ -132,7 +132,7 @@ export function endTurnSpikedPit(
           type: "passiveTriggered",
           entityId: actorId,
           trigger: "circleOfPower",
-          message: `Circle of Power：怪物在本区结束回合治疗${amount}（R-065/067）`,
+          message: `Circle of Power：怪物在本区结束回合治疗${amount}`,
         },
       ],
     };

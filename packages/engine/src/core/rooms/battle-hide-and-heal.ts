@@ -28,13 +28,10 @@ export function hideAndHeal(state: GameState, actorId: string): ApplyResult {
   )
     return rejectBattleCommand(
       state,
-      "Hide and Heal需要当前英雄在无怪物的T6、有1行动且无需强制移动（R-065）",
+      "Hide and Heal需要当前英雄在无怪物的T6、有1行动且无需强制移动",
     );
   if (healingForbidden(battle, actorId))
-    return rejectBattleCommand(
-      state,
-      "Unholy Aura禁止Hide and Heal，未支付行动或压力（R-067/073）",
-    );
+    return rejectBattleCommand(state, "Unholy Aura禁止Hide and Heal，未支付行动或压力");
   const health = resolveHeroHealth(
     { life: actor.life!, wounds: actor.wounds, dead: actor.dead },
     { type: "heal", amount: actor.wounds },
@@ -60,7 +57,7 @@ export function hideAndHeal(state: GameState, actorId: string): ApplyResult {
       {
         type: "roomInteractionResolved",
         actorId,
-        message: `Hide and Heal：花1行动，先结算压力 +${amount}及追加伤口／死门／意志（R-069）`,
+        message: `Hide and Heal：花1行动，先结算压力 +${amount}及追加伤口／死门／意志`,
       },
     ],
   });
@@ -87,7 +84,7 @@ export function hideAndHeal(state: GameState, actorId: string): ApplyResult {
         {
           type: "roomInteractionResolved",
           actorId,
-          message: `Hide and Heal：存活，移除全部${live.wounds}伤口；不应用Infirm／Fast Healer（R-073）`,
+          message: `Hide and Heal：存活，移除全部${live.wounds}伤口；不应用Infirm／Fast Healer`,
         },
       ],
     };

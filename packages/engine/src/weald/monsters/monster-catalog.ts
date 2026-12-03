@@ -76,7 +76,7 @@ export function buildWealdMonsterCatalog(
       source.resistances.length !== 1 ||
       source.immunities.length !== profile.immunities.length
     )
-      throw new Error(`Weald R-232 属性或来源漂移：${source.id}`);
+      throw new Error(`Weald 已核准属性或来源与目录不符：${source.id}`);
     const expected = WEALD_MONSTER_ATTACK_RULES.filter((entry) => entry.cardId === source.id);
     if (
       source.skills.length !== expected.length ||
@@ -86,7 +86,7 @@ export function buildWealdMonsterCatalog(
     const skills: (MonsterSkillView & { readonly target: string })[] = source.skills.map(
       (skill) => {
         const attack = skill.rules?.wealdAttack;
-        if (!attack || skill.target === null) throw new Error("Weald 技能未经 R-230 核准");
+        if (!attack || skill.target === null) throw new Error("Weald 技能缺少已核准效果");
         return {
           slot: skill.slot,
           name: skill.name,

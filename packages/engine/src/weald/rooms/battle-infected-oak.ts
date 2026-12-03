@@ -21,15 +21,15 @@ function disinfectionBattleContext(state: GameState): string | null {
   const b = state.battle;
   if (!d || !b || !isDisinfectionQuest(d)) return "非 Disinfection 任务";
   if (!d.contentPacks?.includes("weald") || !b.wealdMechanics)
-    return "消毒需要已启用 Weald 内容包与房间机制（R-245）";
+    return "消毒需要已启用 Weald 内容包与房间机制";
   const room = d.rooms.find((r) => r.id === d.position);
-  if (room?.kind !== "objective") return "消毒仅在 Weald 目标房生效（R-245）";
+  if (room?.kind !== "objective") return "消毒仅在 Weald 目标房生效";
   if (d.roomCards?.active?.cardId !== INFECTION_OAK_ROOM_CARD_ID)
-    return "当前板块不是 Infected Oak（R-243、R-245）";
+    return "当前板块不是 Infected Oak";
   const livingMonsters = b.entities.filter(
     (e) => e.side === "monster" && !e.dead && isLivingCombatMonster(e),
   );
-  if (!livingMonsters.length) return "无存活怪物，战斗交互已结束（R-245）";
+  if (!livingMonsters.length) return "无存活怪物，战斗交互已结束";
   return null;
 }
 
@@ -60,9 +60,8 @@ function disinfectionProblem(state: GameState, actorId: string): string | null {
     b.shuffleContinuation ||
     !b.areas.find((a) => a.id === hero.areaId)?.poisonousRoots
   )
-    return context ?? "消毒需要当前英雄在 Poisonous Roots 星区、至少 1 行动且仍有存活敌人（R-245）";
-  if (!b.provisions?.some((item) => item.face === "potion"))
-    return "消毒需要消耗 1 枚 Potion（R-245）";
+    return context ?? "消毒需要当前英雄在 Poisonous Roots 星区、至少 1 行动且仍有存活敌人";
+  if (!b.provisions?.some((item) => item.face === "potion")) return "消毒需要消耗 1 枚 Potion";
   return null;
 }
 
@@ -97,7 +96,7 @@ export function disinfectInfectedOak(state: GameState, actorId: string): ApplyRe
     {
       type: "roomInteractionResolved",
       actorId,
-      message: "Infected Oak：花费 1 行动与 1 枚 Potion 消毒橡树（R-245）",
+      message: "Infected Oak：花费 1 行动与 1 枚 Potion 消毒橡树",
     },
   ];
   const next: ApplyResult = {
@@ -163,7 +162,7 @@ export function endTurnPoisonousRoots(
         type: "passiveTriggered",
         entityId: actorId,
         trigger: "poisonousRoots",
-        message: `Poisonous Roots：英雄结束回合受到腐蚀 ${amount}·${duration}t（R-245、R-234）`,
+        message: `Poisonous Roots：英雄结束回合受到腐蚀 ${amount}·${duration}t`,
       },
     ],
   };

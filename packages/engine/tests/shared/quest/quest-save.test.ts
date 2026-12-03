@@ -143,6 +143,64 @@ it("Book of Constitution 旧待选要求提示和饰品选项同时匹配", () =
   expect(upgradeLegacyCatalogRules(old, current, equal, false)).toEqual(old);
 });
 
+it("专属房间遗留待选、死者饰品与中断事件按完整记录转换", () => {
+  const current = {
+    dungeon: {
+      pending: {
+        id: "pool-rebirth:3",
+        prompt:
+          "重生池：本次清场仅一次机会，可全队各承受压力+4复活一名英雄进入驿站；放弃也结束机会",
+        options: [{ id: "decline", label: "放弃" }],
+      },
+      deathTrinketChoice: {
+        id: "death-trinket:2:trinket:p001",
+        actorId: "hero-1",
+        prompt: "英雄死亡：由存活队友接收饰品或弃置",
+        options: [{ id: "discard", label: "弃置" }],
+      },
+    },
+    battle: {
+      pending: {
+        type: "evilEyeQuirk",
+        events: [
+          {
+            type: "areaStressResolved",
+            actorId: "hero-1",
+            message: "Staring Eyes：英雄结束回合压力 +3",
+          },
+          {
+            type: "areaStressResolved",
+            actorId: "hero-1",
+            message: "Stygian Pool of Rebirth：负面怪癖1个，单次压力 +2",
+          },
+        ],
+      },
+    },
+  };
+  const old = structuredClone(current);
+  old.dungeon.pending.prompt += "（R-150/R-151）";
+  old.dungeon.deathTrinketChoice.prompt += "（R31）";
+  const [, pool] = old.battle.pending.events;
+  old.battle.pending.events[0]!.message += "（R-229）";
+  pool!.message = "Pool of Rebirth：负面怪癖1个，单次压力 +2（R-227）";
+  const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  expect(upgradeLegacyCatalogRules(old, current, equal, false)).toEqual(current);
+
+  old.battle.pending.events[0]!.message = "Staring Eyes：英雄结束回合压力 +3（R-160）";
+  old.dungeon.deathTrinketChoice.options[0]!.id = "changed";
+  const loaded = upgradeLegacyCatalogRules(old, current, equal, false);
+  expect(loaded).toEqual({
+    ...current,
+    dungeon: { ...current.dungeon, deathTrinketChoice: old.dungeon.deathTrinketChoice },
+    battle: {
+      pending: {
+        ...current.battle.pending,
+        events: [old.battle.pending.events[0], current.battle.pending.events[1]],
+      },
+    },
+  });
+});
+
 it("旧房间族与英雄卡 ID 在严格回放前升级，重存只写 canonical ID", () => {
   const command = { type: "rollDungeonProvisions" } as const;
   const game = applyCommand(initial(), command).state;

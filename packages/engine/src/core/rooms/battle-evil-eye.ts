@@ -28,7 +28,6 @@ export function endTurnEvilEye(
   const area = b.areas.find((a) => a.id === actor.areaId);
   if (area?.staringEyes) {
     const amount = area.staringEyesStress ?? 2;
-    const ruling = area.staringEyesStress ? "R-229" : "R-160";
     const paid = triggerBattlePassive(b, state.seed, [actorId], { type: "stress", amount });
     if (paid.status === "refused") return rejectBattleCommand(state, paid.reason);
     const pressure = resolveBattlePressure({
@@ -39,7 +38,7 @@ export function endTurnEvilEye(
         {
           type: "areaStressResolved",
           actorId,
-          message: `Staring Eyes：英雄结束回合压力 +${amount}（${ruling}）`,
+          message: `Staring Eyes：英雄结束回合压力 +${amount}`,
         },
       ],
     });
@@ -58,7 +57,7 @@ function gainEyeQuirk(
   destroyed: boolean,
 ): ApplyResult {
   const b = state.battle!;
-  if (!b.conditions) return rejectBattleCommand(state, "Evil Gaze需要完整怪癖池（R26、R-160）");
+  if (!b.conditions) return rejectBattleCommand(state, "Evil Gaze需要完整怪癖池");
   const gained = (destroyed ? gainPositiveQuirk : gainNegativeQuirk)(
     b.conditions,
     b.entities.filter((e) => e.side === "hero"),
@@ -82,7 +81,7 @@ function gainEyeQuirk(
       type: "passiveTriggered",
       entityId: actorId,
       trigger: "evilGaze",
-      message: `Evil Eye：获得${destroyed ? "正面" : "负面"}怪癖 ${gained.quirkId}（R26、R-160）`,
+      message: `Evil Eye：获得${destroyed ? "正面" : "负面"}怪癖 ${gained.quirkId}`,
     },
   ];
   if (gained.replaceOptions)
@@ -147,7 +146,7 @@ function gainEyeDisease(result: ApplyResult, actorId: string): ApplyResult {
   if (actor.dead || !b.areas.find((a) => a.id === actor.areaId)?.evilGazeDisease) return result;
   const defence = readHeroPassiveDefence(b, actor);
   if (!b.conditions || !defence)
-    return rejectBattleCommand(state, "Evil Gaze 疾病需要完整牌堆与已核实的英雄免疫（R-229）");
+    return rejectBattleCommand(state, "Evil Gaze 疾病需要完整牌堆与已核实的英雄免疫");
   if (defence.diseaseImmune)
     return {
       ...result,
@@ -157,7 +156,7 @@ function gainEyeDisease(result: ApplyResult, actorId: string): ApplyResult {
           type: "passiveTriggered",
           entityId: actorId,
           trigger: "diseaseImmunity",
-          message: "Evil Gaze：英雄免疫本次疾病（R-081、R-229）",
+          message: "Evil Gaze：英雄免疫本次疾病",
         },
       ],
     };
@@ -183,7 +182,7 @@ function gainEyeDisease(result: ApplyResult, actorId: string): ApplyResult {
         entityId: actorId,
         diseaseId: gained.diseaseId,
         ...(gained.quirkId ? { quirkId: gained.quirkId } : {}),
-        message: "Evil Gaze：已在怪癖结算后抽取疾病（R-229）",
+        message: "Evil Gaze：已在怪癖结算后抽取疾病",
       },
     ],
   };
@@ -245,10 +244,7 @@ export function destroyEvilEye(state: GameState, actorId: string): ApplyResult {
     b.shuffleIntents.length ||
     b.shuffleContinuation
   )
-    return rejectBattleCommand(
-      state,
-      "毁眼需要当前存活英雄在E区、有2行动且眼睛尚未摧毁（R-160/170）",
-    );
+    return rejectBattleCommand(state, "毁眼需要当前存活英雄在E区、有2行动且眼睛尚未摧毁");
   return gainEyeQuirk(
     {
       ...state,
@@ -263,7 +259,7 @@ export function destroyEvilEye(state: GameState, actorId: string): ApplyResult {
       {
         type: "roomInteractionResolved",
         actorId,
-        message: "Evil Eye：花2行动摧毁眼睛（R-160/170）",
+        message: "Evil Eye：花2行动摧毁眼睛",
       },
     ],
     true,

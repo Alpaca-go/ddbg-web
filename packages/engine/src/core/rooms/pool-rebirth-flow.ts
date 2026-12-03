@@ -67,8 +67,7 @@ export function continuePoolRebirth(result: ApplyResult): ApplyResult {
     return result;
   const pending = {
     id: `pool-rebirth:${d.decision}`,
-    prompt:
-      "重生池：本次清场仅一次机会，可全队各承受压力+4复活一名英雄进入驿站；放弃也结束机会（R-150/R-151）",
+    prompt: "重生池：本次清场仅一次机会，可全队各承受压力+4复活一名英雄进入驿站；放弃也结束机会",
     options: [
       ...candidates(result.state).map((f) => ({
         id: f.hero.id,
@@ -115,7 +114,7 @@ export function choosePoolRebirth(
       events: [
         {
           type: "dungeonUpdated",
-          message: "重生池：已放弃本次机会，离开重返不会重新开启（R-150）",
+          message: "重生池：已放弃本次机会，离开重返不会重新开启",
         },
       ],
     };
@@ -143,7 +142,7 @@ export function choosePoolRebirth(
       ...prepared.events,
       {
         type: "dungeonUpdated",
-        message: "重生池：已完成压力支付与复活，英雄进入驿站，本次机会已消耗（R-147–151）",
+        message: "重生池：已完成压力支付与复活，英雄进入驿站，本次机会已消耗",
       },
     ],
   };

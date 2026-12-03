@@ -49,7 +49,7 @@ export function endTurnClearingMonster(
   const actor = battle.entities.find((e) => e.id === actorId);
   if (!actor || !isLivingCombatMonster(actor) || actor.areaId !== "B") return null;
   const loot = battle.loot;
-  if (!loot) return rejectBattleCommand(state, "Clearing 缺少已部署宝箱池（R-048）");
+  if (!loot) return rejectBattleCommand(state, "Clearing 缺少已部署宝箱池");
   const canonical = createLootState().available;
   const tokens = [...loot.available, ...loot.placed];
   const ids = [...tokens.map((t) => t.id), ...loot.claimedIds];
@@ -59,7 +59,7 @@ export function endTurnClearingMonster(
     ids.some((id) => !canonical.some((t) => t.id === id)) ||
     tokens.some((t) => !canonical.some((c) => c.id === t.id && c.kind === t.kind))
   )
-    return rejectBattleCommand(state, "Clearing 宝箱有限池不守恒（R-047、R-260）");
+    return rejectBattleCommand(state, "Clearing 宝箱有限池不守恒");
   if (!loot.placed.length) return null;
   const rng = createRng(state.seed);
   for (let i = 0; i < battle.rngCursor; i++) rng.next();
@@ -83,7 +83,7 @@ export function endTurnClearingMonster(
         type: "passiveTriggered",
         entityId: actorId,
         trigger: "clearing",
-        message: `Clearing：随机移除宝箱 ${chosen.id}，归还本次地牢可用池（R-260）`,
+        message: `Clearing：随机移除宝箱 ${chosen.id}，归还本次地牢可用池`,
       },
     ],
   };

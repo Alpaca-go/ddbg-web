@@ -27,7 +27,7 @@ export function endTurnRiteOfTheChosen(
     heroes.some((e) => e.quirkIds?.length) &&
     (!b.conditions || conditionPoolProblem(b.conditions, heroes))
   )
-    return rejectBattleCommand(state, "Rite of the Chosen需要完整怪癖池（R-048）");
+    return rejectBattleCommand(state, "Rite of the Chosen需要完整怪癖池");
   if (
     b.entities.some(
       (e) =>
@@ -39,7 +39,7 @@ export function endTurnRiteOfTheChosen(
           e.wounds < 0),
     )
   )
-    return rejectBattleCommand(state, "Rite of the Chosen治疗需要已核实Life和伤口（R-048）");
+    return rejectBattleCommand(state, "Rite of the Chosen治疗需要已核实Life和伤口");
   let result: ApplyResult = {
     state: {
       ...state,
@@ -56,7 +56,7 @@ export function endTurnRiteOfTheChosen(
         type: "passiveTriggered",
         entityId: actorId,
         trigger: "riteOfTheChosen",
-        message: "Rite of the Chosen：全体存活怪物治疗5，不超过Life（R-161/171）",
+        message: "Rite of the Chosen：全体存活怪物治疗5，不超过Life",
       },
     ],
   };
@@ -86,8 +86,8 @@ export function endTurnRiteOfTheChosen(
           type: "areaStressResolved",
           actorId: id,
           message: stygian
-            ? `Rite of the Chosen：先结算压力+${amount}（R-036）`
-            : `Rite of the Chosen：自身负面怪癖${negative}个，单次压力+${amount}（R-171）`,
+            ? `Rite of the Chosen：先结算压力+${amount}`
+            : `Rite of the Chosen：自身负面怪癖${negative}个，单次压力+${amount}`,
         },
       ],
     });
@@ -98,7 +98,7 @@ export function endTurnRiteOfTheChosen(
           pressure,
           id,
           wounds,
-          `Rite of the Chosen：${negative} 个负面怪癖，共承受 ${wounds} 个伤口（R-036）`,
+          `Rite of the Chosen：${negative} 个负面怪癖，共承受 ${wounds} 个伤口`,
         )
       : pressure;
     if (settled.events.some((e) => e.type === "commandRefused")) return settled;

@@ -500,7 +500,7 @@ describe("resolveHeroSkill", () => {
       ),
     ).toMatchObject({
       status: "refused",
-      reason: "未验证的技能不结算（R-048）",
+      reason: "未验证的技能不结算",
       outcome: null,
       effect: null,
       printedAmount: null,
@@ -777,7 +777,7 @@ describe("resolveHeroSkill", () => {
       ),
     ).toMatchObject({
       status: "refused",
-      reason: "目标有 Riposte，但没有攻击者可以承受反弹（R-017）",
+      reason: "目标有 Riposte，但没有攻击者可以承受反弹",
       wounds: 1,
       actorWounds: null,
     });
@@ -877,7 +877,7 @@ describe("resolveHeroSkill", () => {
         },
         1,
       ).reason,
-    ).toBe("同区域英雄的暴击压力要和使用者的压力一起结算（R-031）");
+    ).toBe("同区域英雄的暴击压力要和使用者的压力一起结算");
   });
 
   it("英雄 Life、死门和非法的压力或 Life 不结算", () => {
@@ -885,8 +885,7 @@ describe("resolveHeroSkill", () => {
       use("hero_skill:core:h01:p014", { target: { ...target("hero", 4, 0).target, life: 33 } }, 10),
     ).toMatchObject({
       status: "refused",
-      reason:
-        "英雄 Life 不在这一层结算：规范化数据没有英雄 Life，死门骰哪几面是骷髅也没有命名（R-005）",
+      reason: "英雄 Life 不在这一层结算：规范化数据没有英雄 Life，死门骰哪几面是骷髅也没有命名",
       wounds: 4,
     });
     expect(
@@ -3076,8 +3075,7 @@ describe("resolveHeroSkill", () => {
       ),
     ).toMatchObject({
       status: "refused",
-      reason:
-        "卡面没有恰好一个射程整数，不能把 Self 或 All Allies 当成距离 0（规则书第 19 页，R-048）",
+      reason: "卡面没有恰好一个射程整数，不能把 Self 或 All Allies 当成距离 0",
       actorForm: null,
       actorBleedCleared: false,
       actorBlightCleared: false,
@@ -3098,7 +3096,7 @@ describe("resolveHeroSkill", () => {
     ).toMatchObject({
       status: "refused",
       reason:
-        "stats 行没有已命名的目标图标，不能把 Self、All Allies 或效果行里的图标当成区域内能选几个（规则书第 19 页，R-048）",
+        "stats 行没有已命名的目标图标，不能把 Self、All Allies 或效果行里的图标当成区域内能选几个",
       actorForm: null,
       actorBleedCleared: false,
       actorBlightCleared: false,
@@ -4266,8 +4264,7 @@ describe("resolveHeroSkill", () => {
     for (const areaDistance of [0, 1]) {
       expect(use("hero_skill:core:h01:p013", { target: ally, areaDistance }, 10)).toMatchObject({
         status: "refused",
-        reason:
-          "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离（规则书第 19 页，R-048）",
+        reason: "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离",
         outcome: null,
         effect: null,
         printedAmount: null,
@@ -4296,8 +4293,7 @@ describe("resolveHeroSkill", () => {
     };
     expect(use("hero_skill:core:h11:p217", self, 5)).toMatchObject({
       status: "refused",
-      reason:
-        "卡面没有恰好一个射程整数，不能把 Self 或 All Allies 当成距离 0（规则书第 19 页，R-048）",
+      reason: "卡面没有恰好一个射程整数，不能把 Self 或 All Allies 当成距离 0",
       outcome: null,
       effect: null,
       printedAmount: null,
@@ -4331,8 +4327,7 @@ describe("resolveHeroSkill", () => {
       ),
     ).toMatchObject({
       status: "refused",
-      reason:
-        "卡面没有恰好一个射程整数，不能把 Self 或 All Allies 当成距离 0（规则书第 19 页，R-048）",
+      reason: "卡面没有恰好一个射程整数，不能把 Self 或 All Allies 当成距离 0",
       wounds: 2,
       actorWounds: 2,
       actorStress: 3,
@@ -4364,7 +4359,7 @@ describe("resolveHeroSkill", () => {
       ),
     ).toMatchObject({
       status: "refused",
-      reason: "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离（规则书第 19 页，R-048）",
+      reason: "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离",
       outcome: null,
       printedAmount: null,
       damageDealt: null,
@@ -4671,7 +4666,7 @@ describe("resolveHeroSkill", () => {
     ).toMatchObject({
       status: "refused",
       reason:
-        "stats 行没有已命名的目标图标，不能把 Self、All Allies 或效果行里的图标当成区域内能选几个（规则书第 19 页，R-048）",
+        "stats 行没有已命名的目标图标，不能把 Self、All Allies 或效果行里的图标当成区域内能选几个",
       outcome: null,
       effect: null,
       printedAmount: null,
@@ -4699,7 +4694,7 @@ describe("resolveHeroSkill", () => {
     ).toMatchObject({
       status: "refused",
       reason:
-        "stats 行没有已命名的目标图标，不能把 Self、All Allies 或效果行里的图标当成区域内能选几个（规则书第 19 页，R-048）",
+        "stats 行没有已命名的目标图标，不能把 Self、All Allies 或效果行里的图标当成区域内能选几个",
       wounds: 2,
       actorWounds: 2,
       actorStress: 3,
@@ -4740,7 +4735,7 @@ describe("resolveHeroSkill", () => {
     ).toMatchObject({
       status: "refused",
       reason:
-        "stats 行没有已命名的目标图标，不能把 Self、All Allies 或效果行里的图标当成区域内能选几个（规则书第 19 页，R-048）",
+        "stats 行没有已命名的目标图标，不能把 Self、All Allies 或效果行里的图标当成区域内能选几个",
       outcome: null,
       wounds: 1,
       actorWounds: 1,
@@ -5046,7 +5041,7 @@ describe("resolveHeroSkill", () => {
       ),
     ).toMatchObject({
       status: "refused",
-      reason: "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离（规则书第 19 页，R-048）",
+      reason: "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离",
       outcome: null,
       wounds: 6,
       actorWounds: 1,
@@ -7016,7 +7011,7 @@ describe("resolveHeroSkill", () => {
       ),
     ).toMatchObject({
       status: "refused",
-      reason: "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离（规则书第 19 页，R-048）",
+      reason: "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离",
       wounds: 2,
       actorWounds: 0,
       actorStress: 3,
@@ -7465,8 +7460,7 @@ describe("resolveHeroSkill", () => {
         ),
       ).toMatchObject({
         status: "refused",
-        reason:
-          "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离（规则书第 19 页，R-048）",
+        reason: "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离",
         wounds: 2,
         actorWounds: 0,
         actorStress: 3,
@@ -9108,7 +9102,7 @@ describe("resolveHeroSkill", () => {
       ),
     ).toMatchObject({
       status: "refused",
-      reason: "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离（规则书第 19 页，R-048）",
+      reason: "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离",
       outcome: null,
       printedAmount: null,
       damageDealt: null,
@@ -10013,7 +10007,7 @@ describe("resolveHeroSkill", () => {
     ).toMatchObject({
       status: "refused",
       reason:
-        "stats 行没有已命名的目标图标，不能把 Self、All Allies 或效果行里的图标当成区域内能选几个（规则书第 19 页，R-048）",
+        "stats 行没有已命名的目标图标，不能把 Self、All Allies 或效果行里的图标当成区域内能选几个",
       wounds: 4,
       actorWounds: 3,
       actorStress: 8,
@@ -10264,7 +10258,7 @@ describe("resolveHeroSkill", () => {
     // 射程印成 0-1，numeric 为 null。传入距离就整次拒绝，治疗和流血都不发生。
     expect(use("hero_skill:core:h10:p199", { ...combat, areaDistance: 0 }, 4)).toMatchObject({
       status: "refused",
-      reason: "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离（规则书第 19 页，R-048）",
+      reason: "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离",
       outcome: null,
       effect: null,
       printedAmount: null,
@@ -10276,7 +10270,7 @@ describe("resolveHeroSkill", () => {
     });
     expect(use("hero_skill:core:h10:p199", { ...combat, areaDistance: 1 }, 4)).toMatchObject({
       status: "refused",
-      reason: "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离（规则书第 19 页，R-048）",
+      reason: "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离",
       wounds: 6,
       actorWounds: 2,
       actorStress: 4,
@@ -10408,8 +10402,7 @@ describe("resolveHeroSkill", () => {
     // 掷 1 本来会暴击并给自己减压力，掷 2 本来会命中 7。漏选 Guard 时两者都不发生，自身 Pull 1 也不记。
     expect(use("hero_skill:core:h01:p016", omitted, 1)).toMatchObject({
       status: "refused",
-      reason:
-        "不以友方为目标的技能必须把有 Guard 的敌人选为目标之一，这次没有选中（规则书第 21 页，R-024）",
+      reason: "不以友方为目标的技能必须把有 Guard 的敌人选为目标之一，这次没有选中",
       outcome: null,
       effect: null,
       printedAmount: null,
@@ -10422,8 +10415,7 @@ describe("resolveHeroSkill", () => {
     });
     expect(use("hero_skill:core:h01:p016", omitted, 2)).toMatchObject({
       status: "refused",
-      reason:
-        "不以友方为目标的技能必须把有 Guard 的敌人选为目标之一，这次没有选中（规则书第 21 页，R-024）",
+      reason: "不以友方为目标的技能必须把有 Guard 的敌人选为目标之一，这次没有选中",
       wounds: 3,
       actorWounds: 1,
       actorStress: 2,
@@ -10522,8 +10514,7 @@ describe("resolveHeroSkill", () => {
       ),
     ).toMatchObject({
       status: "refused",
-      reason:
-        "不以友方为目标的技能必须把有 Guard 的敌人选为目标之一，这次没有选中（规则书第 21 页，R-024）",
+      reason: "不以友方为目标的技能必须把有 Guard 的敌人选为目标之一，这次没有选中",
       wounds: 1,
       actorWounds: 2,
       actorStress: 3,
@@ -10916,7 +10907,7 @@ describe("resolveHeroSkill", () => {
       ),
     ).toMatchObject({
       status: "refused",
-      reason: "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离（规则书第 19 页，R-048）",
+      reason: "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离",
       wounds: 6,
       actorWounds: 2,
       actorStress: 3,
@@ -11061,7 +11052,7 @@ describe("resolveHeroSkill", () => {
     // 区间射程 numeric 为 null。对不上时整次拒绝，自身的移除也不发生。
     expect(use("hero_skill:core:h02:p039", { ...combat, areaDistance: 1 }, 3)).toMatchObject({
       status: "refused",
-      reason: "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离（规则书第 19 页，R-048）",
+      reason: "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离",
       wounds: 5,
       actorWounds: 3,
       actorStress: 4,
@@ -11073,7 +11064,7 @@ describe("resolveHeroSkill", () => {
     expect(use("hero_skill:core:h02:p039", { ...combat, targetsInArea: 2 }, 3)).toMatchObject({
       status: "refused",
       reason:
-        "stats 行没有已命名的目标图标，不能把 Self、All Allies 或效果行里的图标当成区域内能选几个（规则书第 19 页，R-048）",
+        "stats 行没有已命名的目标图标，不能把 Self、All Allies 或效果行里的图标当成区域内能选几个",
       actorBleedCleared: false,
       actorBlightCleared: false,
       targetBleedCleared: false,
@@ -11203,8 +11194,7 @@ describe("resolveHeroSkill", () => {
     // 射程旁边是 Self，不是整数 0。传入距离就整次拒绝，移除也不发生。
     expect(use("hero_skill:core:h09:p187", { ...self, areaDistance: 0 }, 3)).toMatchObject({
       status: "refused",
-      reason:
-        "卡面没有恰好一个射程整数，不能把 Self 或 All Allies 当成距离 0（规则书第 19 页，R-048）",
+      reason: "卡面没有恰好一个射程整数，不能把 Self 或 All Allies 当成距离 0",
       actorBleedCleared: false,
       actorBlightCleared: false,
       wounds: 2,
@@ -11273,7 +11263,7 @@ describe("resolveHeroSkill", () => {
     expect(use("hero_skill:core:h09:p188", { ...ally, targetsInArea: 1 }, 1)).toMatchObject({
       status: "refused",
       reason:
-        "stats 行没有已命名的目标图标，不能把 Self、All Allies 或效果行里的图标当成区域内能选几个（规则书第 19 页，R-048）",
+        "stats 行没有已命名的目标图标，不能把 Self、All Allies 或效果行里的图标当成区域内能选几个",
       actorBleedCleared: false,
       actorBlightCleared: false,
       targetBleedCleared: false,
@@ -11651,8 +11641,7 @@ describe("resolveHeroSkill", () => {
       ),
     ).toMatchObject({
       status: "refused",
-      reason:
-        "不以友方为目标的技能必须把有 Guard 的敌人选为目标之一，这次没有选中（规则书第 21 页，R-024）",
+      reason: "不以友方为目标的技能必须把有 Guard 的敌人选为目标之一，这次没有选中",
       wounds: 4,
       targetShuffle: null,
     });
@@ -11698,7 +11687,7 @@ describe("resolveHeroSkill", () => {
       ),
     ).toMatchObject({
       status: "refused",
-      reason: "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离（规则书第 19 页，R-048）",
+      reason: "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离",
       wounds: 4,
       targetShuffle: null,
     });
@@ -11710,7 +11699,7 @@ describe("resolveHeroSkill", () => {
       ),
     ).toMatchObject({
       status: "refused",
-      reason: "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离（规则书第 19 页，R-048）",
+      reason: "射程印成区间，旁边数字的 numeric 为 null，不能核对不同距离",
       wounds: 4,
       targetShuffle: null,
     });

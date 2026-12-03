@@ -3,7 +3,20 @@ type HistoricalText = readonly [current: string, previous: string];
 
 // “＊” 保存回放已计算的动态字段。每一项以完整文案定位旧值。
 const choiceText: Readonly<Record<string, readonly HistoricalText[]>> = {
+  "death-trinket:": [
+    ["英雄死亡：由存活队友接收饰品或弃置", "英雄死亡：由存活队友接收饰品或弃置（R31）"],
+  ],
+  "pool-rebirth:": [
+    [
+      "重生池：本次清场仅一次机会，可全队各承受压力+4复活一名英雄进入驿站；放弃也结束机会",
+      "重生池：本次清场仅一次机会，可全队各承受压力+4复活一名英雄进入驿站；放弃也结束机会（R-150/R-151）",
+    ],
+  ],
+  "weald-summon:": [
+    ["召唤区域已满：选择角色与最近可用区域", "召唤区域已满：选择角色与最近可用区域（R-034）"],
+  ],
   "monster-displace:": [
+    ["选择一名角色及其有空间的相邻区域", "选择一名角色及其有空间的相邻区域（R-060）"],
     [
       "选择一名非攻击目标角色及其有空间的相邻区域",
       "选择一名非攻击目标角色及其有空间的相邻区域（R-060）",
@@ -222,6 +235,153 @@ const curioText: readonly HistoricalText[] = [
 ];
 
 const battleEventText: readonly HistoricalText[] = [
+  [
+    "死者疾病/怪癖/美德/苦难立即洗回对应堆；保留存活者持牌，不转怪癖",
+    "死者疾病/怪癖/美德/苦难立即洗回对应堆；保留存活者持牌，不转怪癖（R31、R-091）",
+  ],
+  ["战役死亡名单：＊；本战役不可再选", "战役死亡名单：＊；本战役不可再选（R31）"],
+  ["＊弃置 ＊，正面装备 ＊；未消耗行动或RNG", "＊弃置 ＊，正面装备 ＊；未消耗行动或RNG（R26/R31）"],
+  ["＊正面装备 ＊；未消耗行动或RNG", "＊正面装备 ＊；未消耗行动或RNG（R26/R31）"],
+  ["弃置死者饰品 ＊；未消耗行动或RNG", "弃置死者饰品 ＊；未消耗行动或RNG（R26/R31）"],
+  [
+    "＊换装＊个技能槽；未装备的拥有技能保留永久等级，饰品槽容量仍为HL=＊",
+    "＊换装＊个技能槽；未装备的拥有技能保留永久等级，饰品槽容量仍为HL=＊（R11/R32、R-051）",
+  ],
+  [
+    "Eldritch Power：怪物在 ＊ 结束回合，＊ 受到 ＊ 点伤害",
+    "Eldritch Power：怪物在 ＊ 结束回合，＊ 受到 ＊ 点伤害（R-158）",
+  ],
+  [
+    "Eldritch Vault：花 2 行动，开始处理 ＊ 张 III 级饰品",
+    "Eldritch Vault：花 2 行动，开始处理 ＊ 张 III 级饰品（R-156）",
+  ],
+  ["Evil Eye：获得＊怪癖 ＊", "Evil Eye：获得＊怪癖 ＊（R26、R-160）"],
+  ["Evil Gaze：英雄免疫本次疾病", "Evil Gaze：英雄免疫本次疾病（R-081、R-229）"],
+  ["Evil Gaze：已在怪癖结算后抽取疾病", "Evil Gaze：已在怪癖结算后抽取疾病（R-229）"],
+  ["Evil Eye：花2行动摧毁眼睛", "Evil Eye：花2行动摧毁眼睛（R-160/170）"],
+  [
+    "升华大厅：支付2行动，先完整结算压力+＊",
+    "升华大厅：支付2行动，先完整结算压力+＊（R-069、R-154）",
+  ],
+  [
+    "升华大厅：＊；旧卡永久移出，已有伤口、疾病及状态保留",
+    "升华大厅：＊；旧卡永久移出，已有伤口、疾病及状态保留（R29/R34、R-154/155）",
+  ],
+  [
+    "Hide and Heal：花1行动，先结算压力 +＊及追加伤口／死门／意志",
+    "Hide and Heal：花1行动，先结算压力 +＊及追加伤口／死门／意志（R-069）",
+  ],
+  [
+    "Hide and Heal：存活，移除全部＊伤口；不应用Infirm／Fast Healer",
+    "Hide and Heal：存活，移除全部＊伤口；不应用Infirm／Fast Healer（R-073）",
+  ],
+  [
+    "Invoking Abyss：轮末红星有怪物，压力 +＊",
+    "Invoking Abyss：轮末红星有怪物，压力 +＊（R-065/069）",
+  ],
+  [
+    "Feeling the Presence：负面怪癖＊个，单次压力 +＊",
+    "Feeling the Presence：负面怪癖＊个，单次压力 +＊（R-069）",
+  ],
+  ["Unholy Aura：Old Abbey自动治疗已阻止", "Unholy Aura：Old Abbey自动治疗已阻止（R-067）"],
+  [
+    "Feeling the Presence：存活英雄按HL ＊ × 正面怪癖＊个治疗，恢复修正一次",
+    "Feeling the Presence：存活英雄按HL ＊ × 正面怪癖＊个治疗，恢复修正一次（R-069）",
+  ],
+  [
+    "Unholy Aura：Pool of Rebirth自动治疗已阻止",
+    "Unholy Aura：Pool of Rebirth自动治疗已阻止（R-067）",
+  ],
+  [
+    "Spiked Pit：伤害3，存活后施加Bleed 1·3t",
+    "Spiked Pit：伤害3，存活后施加Bleed 1·3t（R-071/072）",
+  ],
+  [
+    "Circle of Power：怪物在本区结束回合治疗＊",
+    "Circle of Power：怪物在本区结束回合治疗＊（R-065/067）",
+  ],
+  [
+    "Teleporters：英雄穿过橙星区 ＊ 压力 +＊",
+    "Teleporters：英雄穿过橙星区 ＊ 压力 +＊（R-159；Q-145）",
+  ],
+  [
+    "Rite of the Chosen：全体存活怪物治疗5，不超过Life",
+    "Rite of the Chosen：全体存活怪物治疗5，不超过Life（R-161/171）",
+  ],
+  ["Rite of the Chosen：先结算压力+＊", "Rite of the Chosen：先结算压力+＊（R-036）"],
+  [
+    "Rite of the Chosen：自身负面怪癖＊个，单次压力+＊",
+    "Rite of the Chosen：自身负面怪癖＊个，单次压力+＊（R-171）",
+  ],
+  [
+    "Rite of the Chosen：＊ 个负面怪癖，共承受 ＊ 个伤口",
+    "Rite of the Chosen：＊ 个负面怪癖，共承受 ＊ 个伤口（R-036）",
+  ],
+  [
+    "重生池：已放弃本次机会，离开重返不会重新开启",
+    "重生池：已放弃本次机会，离开重返不会重新开启（R-150）",
+  ],
+  [
+    "重生池：已完成压力支付与复活，英雄进入驿站，本次机会已消耗",
+    "重生池：已完成压力支付与复活，英雄进入驿站，本次机会已消耗（R-147–151）",
+  ],
+  ["Weald 召唤：姿态轨已满，召唤无效", "Weald 召唤：姿态轨已满，召唤无效（R31）"],
+  [
+    "Weald 召唤：＊ → ＊ / ＊，先攻洗入当前牌堆",
+    "Weald 召唤：＊ → ＊ / ＊，先攻洗入当前牌堆（R31、R-034）",
+  ],
+  [
+    "Abyssal Puff：真菌被摧毁，房内所有怪物增益 ＊t",
+    "Abyssal Puff：真菌被摧毁，房内所有怪物增益 ＊t（R-234、R-236、W-04）",
+  ],
+  [
+    "Abyssal Puff：真菌被摧毁，房内所有怪物两项增益 ＊t",
+    "Abyssal Puff：真菌被摧毁，房内所有怪物两项增益 ＊t（R-234、R-236、W-04）",
+  ],
+  [
+    "Clearing：随机移除宝箱 ＊，归还本次地牢可用池",
+    "Clearing：随机移除宝箱 ＊，归还本次地牢可用池（R-260）",
+  ],
+  [
+    "Infected Oak：花费 1 行动与 1 枚 Potion 消毒橡树",
+    "Infected Oak：花费 1 行动与 1 枚 Potion 消毒橡树（R-245）",
+  ],
+  [
+    "Poisonous Roots：英雄结束回合受到腐蚀 ＊·＊t",
+    "Poisonous Roots：英雄结束回合受到腐蚀 ＊·＊t（R-245、R-234）",
+  ],
+  ["Ours!：拾取宝箱，房内怪物增益 ＊t", "Ours!：拾取宝箱，房内怪物增益 ＊t（R-234、R-238）"],
+  [
+    "Ours!：拾取宝箱，房内怪物减益 1t、增益 2t",
+    "Ours!：拾取宝箱，房内怪物减益 1t、增益 2t（R-234、R-238）",
+  ],
+  [
+    "Precious：D 区怪物结束回合，其他怪物分别获得两项增益 ＊t",
+    "Precious：D 区怪物结束回合，其他怪物分别获得两项增益 ＊t（R-234、R-237）",
+  ],
+  [
+    "Toxic Mushrooms：未命中目标所在星区所有英雄腐蚀 1·＊t",
+    "Toxic Mushrooms：未命中目标所在星区所有英雄腐蚀 1·＊t（R-234、R-239）",
+  ],
+  ["Unprepared!：战斗开始时所有英雄减益 ＊t", "Unprepared!：战斗开始时所有英雄减益 ＊t（R-234）"],
+  ["Staring Eyes：英雄结束回合压力 +2", "Staring Eyes：英雄结束回合压力 +2（R-160）"],
+  ["Staring Eyes：英雄结束回合压力 +3", "Staring Eyes：英雄结束回合压力 +3（R-229）"],
+  [
+    "Pool of Rebirth：负面怪癖＊个，单次压力 +＊",
+    "Pool of Rebirth：负面怪癖＊个，单次压力 +＊（R-146）",
+  ],
+  [
+    "Pool of Rebirth：存活英雄按负面怪癖＊个 × ＊治疗，恢复修正一次",
+    "Pool of Rebirth：存活英雄按负面怪癖＊个 × ＊治疗，恢复修正一次（R-146）",
+  ],
+  [
+    "Stygian Pool of Rebirth：负面怪癖＊个，单次压力 +＊",
+    "Pool of Rebirth：负面怪癖＊个，单次压力 +＊（R-227）",
+  ],
+  [
+    "Stygian Pool of Rebirth：存活英雄按负面怪癖＊个 × ＊治疗，恢复修正一次",
+    "Pool of Rebirth：存活英雄按负面怪癖＊个 × ＊治疗，恢复修正一次（R-227）",
+  ],
   ["Unholy Aura：英雄结束回合承受 ＊ 个伤口", "Unholy Aura：英雄结束回合承受 ＊ 个伤口（R-227）"],
   ["Collect All：姿态对应区域未核实", "Collect All：姿态对应区域未核实（R-048）"],
   [

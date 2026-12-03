@@ -113,7 +113,7 @@ export function continueDeathEstates(result: ApplyResult): ApplyResult {
       ? [
           {
             type: "dungeonUpdated" as const,
-            message: `战役死亡名单：${added.join("、")}；本战役不可再选（R31）`,
+            message: `战役死亡名单：${added.join("、")}；本战役不可再选`,
           },
         ]
       : []),
@@ -123,7 +123,7 @@ export function continueDeathEstates(result: ApplyResult): ApplyResult {
   const choice: PendingChoice = {
     id: `death-trinket:${cursor}:${estate.held.cardId}`,
     actorId: estate.held.heroId,
-    prompt: "英雄死亡：由存活队友接收饰品或弃置（R31）",
+    prompt: "英雄死亡：由存活队友接收饰品或弃置",
     options: estate.options.map(({ id, label }) => ({ id, label })),
   };
   next = {
@@ -177,7 +177,7 @@ export function chooseDeathTrinket(
   const pending = next.battle?.pending?.choice ?? next.dungeon?.pending;
   return continueDeathEstates({
     state: next,
-    events: [{ type: "dungeonUpdated", message: `${option.label}；未消耗行动或RNG（R26/R31）` }],
+    events: [{ type: "dungeonUpdated", message: `${option.label}；未消耗行动或RNG` }],
     ...(pending ? { pendingChoice: pending } : {}),
   });
 }

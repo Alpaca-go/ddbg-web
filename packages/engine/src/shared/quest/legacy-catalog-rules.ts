@@ -566,6 +566,7 @@ export function upgradeLegacyCatalogRules(
           replacementPreparation: (old, current) =>
             upgradeFields(old, current, { choice: upgradeChoice }),
           pending: upgradeChoice,
+          deathTrinketChoice: upgradeChoice,
         });
       },
       battle: upgradeBattle,

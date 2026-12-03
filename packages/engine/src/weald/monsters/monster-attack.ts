@@ -64,7 +64,7 @@ export function readWealdMonsterAttack(
 ): WealdMonsterAttackReady | { readonly status: "refused"; readonly reason: string } {
   const refuse = (reason: string) => ({ status: "refused" as const, reason });
   const parsed = wealdMonsterAttackSchema.safeParse(skill.rules?.wealdAttack);
-  if (!parsed.success) return refuse("Weald 技能核准记录与 R-230 不符");
+  if (!parsed.success) return refuse("Weald 技能与已核准效果不符");
   delete parsed.data.effectSignatures;
   const approved = WEALD_MONSTER_ATTACK_RULES.find(
     (entry) => entry.cardId === monster.id && entry.slot === skill.slot,
@@ -76,8 +76,8 @@ export function readWealdMonsterAttack(
       ? { ...approved, targets: 3 }
       : approved;
   if (!entry || JSON.stringify(parsed.data) !== JSON.stringify(entry))
-    return refuse("Weald 技能核准记录与 R-230 不符");
-  if (skill.target !== entry.target) return refuse("Weald 技能目标与 R-230 不符");
+    return refuse("Weald 技能与已核准效果不符");
+  if (skill.target !== entry.target) return refuse("Weald 技能目标与已核准记录不符");
 
   const rangeIcon = { key: "range", naming: "confirmed" };
   const view: HeroSkillCardView = {
@@ -127,7 +127,7 @@ export function readWealdMonsterAttack(
   }
 
   const lines = effectLines(entry.effects);
-  if (!lines) return refuse("Weald 技能包含未接入的效果原语（R-230）");
+  if (!lines) return refuse("Weald 技能包含未接入的效果原语");
 
   const lineSignatures = lines.map((line) =>
     line
