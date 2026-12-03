@@ -217,3 +217,21 @@ rank **1232**；独立 `room_type`（Lair Room／巢穴房）；copy-key keep-ha
 | `584507e207` | `room_type` | `af3ce426ec`         |
 
 底栏：`COVE_QUEST_TOKEN_HASH` 登记 `quest:cove:p001:front:10` → `dark`；p001 分布合计 **8**。
+
+# Cove Kyries 2026-12-03 点名（13 枚）
+
+整合分支叠在 rank **1233** 之后追加 **13** 条，rank **1234–1246**（错开 #883/#887）。
+
+| 类型 | 条数 |
+| --- | --- |
+| 拷贝已有 key（不写 `merged_into`） | 10 |
+| 新建语义 key | 3 |
+| **合计** | **13** |
+
+新建 key：`monster_support`（E31）、`negative_quirk`（F90）、`high_ground`（I40）。
+
+审阅：`docs/reviews/cove-kyries-2026-12-03-13-icons-dictionary.md`。
+
+**F6/F72 图内数值按 #889 原样合入**（待印复核，整合分支不修正）。
+
+**未改执行层**；**先不合入** `origin/cove` 与 `origin/main`。
