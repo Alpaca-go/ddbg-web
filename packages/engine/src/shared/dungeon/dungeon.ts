@@ -8,11 +8,11 @@ import {
   dungeonLayoutSchema,
   roomDistributionEmbarkBlockReason,
   roomDistributionSchema,
-} from "../../../../data/src/core/tiles/dungeon-layout";
+} from "../../../../data/src/shared/quests/dungeon-layout";
 import type {
   DungeonLayout,
   RoomDistribution,
-} from "../../../../data/src/core/tiles/dungeon-layout";
+} from "../../../../data/src/shared/quests/dungeon-layout";
 import type { ApplyResult, GameState, PendingChoice, GameEvent } from "../core/command";
 import { createRng } from "../core/rng";
 import { expandRoomDistributionForEmbark } from "../core/room-distribution-expand";
@@ -49,7 +49,7 @@ import type { TrinketPool } from "../trinkets/trinket-acquisition";
 import { leaveDungeon } from "./dungeon-exit";
 import type { DungeonQuestSummary } from "../../../../data/src/shared/quest-summary";
 import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
-import type { ScoutRest } from "../../../../data/src/core/quests/scout-rest";
+import type { ScoutRest } from "../../../../data/src/shared/quests/scout-rest";
 
 export type DungeonCurioDraw = {
   readonly effectIndex?: number;
@@ -165,7 +165,7 @@ export type DungeonState = {
   readonly fallenHeroes?: readonly import("../../core/heroes/fallen-heroes").FallenHero[];
   /** R-147：复活后在驿站等待的完整英雄；不占当前四人队伍或等待代币。 */
   readonly stagecoachHeroes?: readonly DungeonState["heroes"][number][];
-  readonly poolRebirthRooms?: readonly import("../../core/rooms/pool-rebirth-flow").PoolRebirthRoom[];
+  readonly poolRebirthRooms?: readonly import("../../core/rooms/darkest-01-pool-of-rebirth-flow").PoolRebirthRoom[];
   /** 独立于原流程待选：处置死者饰品后恢复原待选。 */
   readonly deathTrinketChoice?: PendingChoice;
   readonly deathChoiceCursor?: number;

@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import content from "../../../../normalized/extension/weald/hag_i.json";
 import ordinaryTiles from "../../../../normalized/extension/weald/room_tile_geometry.json";
 import { rawFileSchema } from "../../../../src/shared/extract/raw";
-import { wealdHagContentSchema, wealdHagTileSchema } from "../../../../src/weald/bosses/hag/hag";
+import { wealdHagContentSchema } from "../../../../src/weald/bosses/hag/hag";
+import { wealdHagTileSchema } from "../../../../src/weald/tiles/weald-10-hag-room-tile";
 import { wealdRoomTileGeometryFileSchema } from "../../../../src/weald/tiles/room-tile";
 import { loadNormalizedWealdLevelOneMonsters } from "../../../../src/weald/write";
 

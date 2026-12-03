@@ -3,7 +3,7 @@ import forwardCamps from "../../../../data/normalized/corebox/forward_camps_dist
 import layout from "../../../../data/normalized/corebox/dungeon_layout_p001.json";
 import scoutDistribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
 import { forwardCampsQuestSummarySchema } from "../../../../data/src/shared/quest-summary";
-import { roomDistributionSchema } from "../../../../data/src/core/tiles/dungeon-layout";
+import { roomDistributionSchema } from "../../../../data/src/shared/quests/dungeon-layout";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { GameState } from "../../../src/shared/core/command";
 import {

@@ -25,7 +25,10 @@ import type { MonsterCardView } from "../../../src/shared/core/monster-skill";
 import type { HeroSkillCardView } from "../../../src/core/heroes/hero-skill";
 import type { ResolveCard } from "../../../src/shared/core/pressure";
 
-import { endRoundInvocation, isInvokingMonster } from "../../../src/core/rooms/battle-invocation";
+import {
+  endRoundInvocation,
+  isInvokingMonster,
+} from "../../../src/core/rooms/ruins-08-invocation-chamber-battle";
 
 const clean = <T>(value: unknown): T => JSON.parse(JSON.stringify(value));
 const tile = approvedExtraRuinsTiles.find((tile) => tile.number === 8)!;

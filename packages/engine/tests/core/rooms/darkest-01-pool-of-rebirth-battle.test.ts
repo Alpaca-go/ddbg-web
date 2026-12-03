@@ -14,7 +14,7 @@ import type { GameState } from "../../../src/shared/core/command";
 import { roomTileBattleAreas } from "../../../src/shared/battle/battle-monster-movement";
 import { createConditionPool, conditionPoolProblem } from "../../../src/shared/core/conditions";
 import type { ResolveCard } from "../../../src/shared/core/pressure";
-import { endTurnPoolOfRebirth } from "../../../src/core/rooms/battle-pool-of-rebirth";
+import { endTurnPoolOfRebirth } from "../../../src/core/rooms/darkest-01-pool-of-rebirth-battle";
 import { nextBattleRoll } from "../../../src/shared/dungeon/encounter";
 import { stygianRoomBattleAreas } from "../../../src/shared/core/stygian-room-effects";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";

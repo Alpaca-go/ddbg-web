@@ -19,7 +19,7 @@ import {
   deployShriekerI,
   deployShriekerHigher,
 } from "../../weald/bosses/shrieker/shrieker-i-deploy";
-import { withAbyssalPuff } from "../../weald/rooms/battle-abyssal-puff";
+import { withAbyssalPuff } from "../../weald/rooms/weald-08-fungal-overgrowth-battle";
 import { applyWhisperingWoodsRoundStart } from "../../weald/quests/p015-whispering-woods";
 import { applyFinalSwipeSpawn } from "../../weald/quests/higher-task-effects";
 import { deployPounderI, deployPounderHigher } from "../../weald/bosses/pounder/pounder-i-deploy";
@@ -33,7 +33,10 @@ import { bossEnabledForPacks } from "../../../../data/src/shared/content-packs";
 import { chooseHagIRelease } from "../../weald/bosses/hag/hag-i-release";
 import type { MonsterSupportResolvedEvent } from "../battle/battle-monster-support";
 import { stagecoachHoldingsProblem } from "../hamlet/stagecoach-holdings";
-import { continuePoolRebirth, choosePoolRebirth } from "../../core/rooms/pool-rebirth-flow";
+import {
+  continuePoolRebirth,
+  choosePoolRebirth,
+} from "../../core/rooms/darkest-01-pool-of-rebirth-flow";
 import { resolveExcavation } from "../../core/darkest/darkest-excavation";
 import {
   prepareFinalBattleForms,
@@ -235,7 +238,7 @@ import type { PlayMonsterSkillCommand } from "../battle/battle-monster";
 import { prepareMonsterAction } from "../battle/battle-monster-action";
 import { autoMonsterTurn } from "../battle/battle-monster-auto";
 import type { AutoMonsterTurnCommand } from "../battle/battle-monster-auto";
-import { moveInvokingMonster } from "../../core/rooms/battle-invocation";
+import { moveInvokingMonster } from "../../core/rooms/ruins-08-invocation-chamber-battle";
 import { moveMonsterToRange } from "../battle/battle-monster-movement";
 import type {
   MoveMonsterToRangeCommand,
@@ -249,11 +252,14 @@ import { chooseAttackTrinkets } from "../battle/battle-attack-trinkets";
 import { chooseMonsterRetargetAfterFreeTrinket } from "../battle/battle-monster-retarget";
 import { useTrinket } from "../battle/battle-fortunate-armlet";
 import type { UseTrinketCommand } from "../battle/battle-fortunate-armlet";
-import { chooseEvilEyeQuirk, destroyEvilEye } from "../../core/rooms/battle-evil-eye";
-import { disinfectInfectedOak } from "../../weald/rooms/battle-infected-oak";
-import { beginHallAscension, chooseHallAscension } from "../../core/rooms/battle-hall-ascension";
-import { beginEldritchVault } from "../../core/rooms/battle-eldritch-vault";
-import { hideAndHeal } from "../../core/rooms/battle-hide-and-heal";
+import { chooseEvilEyeQuirk, destroyEvilEye } from "../../core/rooms/darkest-07-evil-eye-battle";
+import { disinfectInfectedOak } from "../../weald/rooms/weald-05-infected-oak-battle";
+import {
+  beginHallAscension,
+  chooseHallAscension,
+} from "../../core/rooms/darkest-02-hall-of-ascension-battle";
+import { beginEldritchVault } from "../../core/rooms/darkest-03-eldritch-vault-battle";
+import { hideAndHeal } from "../../core/rooms/ruins-06-treasure-chamber-battle";
 import { interactLoot, resolveLootChoice } from "../trinkets/loot";
 import { chooseStartingProvision, startWithProvisions } from "../hamlet/starting-provisions";
 import { useProvision } from "./provision-use";

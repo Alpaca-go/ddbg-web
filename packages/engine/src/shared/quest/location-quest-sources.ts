@@ -5,7 +5,7 @@ import type { CoreQuestSources } from "../dungeon/dungeon-quest-entry";
 import type { ContentPackId } from "../core/content-packs";
 import { sourcesForContentPacks } from "../core/content-packs";
 import { buildWealdMonsterCatalog } from "../../weald/monsters/monster-catalog";
-import { buildWealdCroneCatalog } from "../../weald/monsters/crone-catalog";
+import { buildWealdCroneCatalog } from "../../weald/monsters/p015-crone-catalog";
 import { createWealdLevelOneMonsterPoolState } from "../../weald/monsters/monster-pool";
 import { createWealdHigherMonsterPoolState } from "../../weald/monsters/higher-monster-pool";
 import { buildWealdHigherMonsterCatalog } from "../../weald/monsters/higher-monster-catalog";

@@ -4,7 +4,7 @@ import {
   roomDistributionSchema,
   type RoomDistribution,
   type RoomTokenKind,
-} from "../../core/tiles/dungeon-layout";
+} from "../../shared/quests/dungeon-layout";
 
 export const WEALD_QUEST_FRONT =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf";

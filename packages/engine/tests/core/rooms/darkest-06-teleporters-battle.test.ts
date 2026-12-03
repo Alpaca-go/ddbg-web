@@ -9,7 +9,7 @@ import type { BattleArea, BattleEntity, GameState, MonsterCardView } from "../..
 import { distance } from "../../../src/shared/battle/battle";
 import { roomTileBattleAreas } from "../../../src/shared/battle/battle-monster-movement";
 import { readRoomTile } from "../../../src/shared/core/room-tile-selection";
-import { withTeleporterAdjacency } from "../../../src/core/rooms/battle-teleporters";
+import { withTeleporterAdjacency } from "../../../src/core/rooms/darkest-06-teleporters-battle";
 import { coreQuestSources } from "../../helpers/core-quest";
 
 const heroStat = coreQuestSources.catalog.heroStats.find(

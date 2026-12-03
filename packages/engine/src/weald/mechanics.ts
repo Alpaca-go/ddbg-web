@@ -1,7 +1,7 @@
 import type { GameState } from "../shared/core/command";
 import { rejectBattleCommand } from "../shared/battle/battle";
 import type { WealdRoomTile } from "../../../data/src/weald/tiles/room-tile";
-import { withTeleporterAdjacency } from "../core/rooms/battle-teleporters";
+import { withTeleporterAdjacency } from "../core/rooms/darkest-06-teleporters-battle";
 import type { BattleArea } from "../shared/battle/battle";
 
 export function wealdPackSelected(packs: readonly string[] | undefined): boolean {

@@ -26,7 +26,10 @@ import type { MonsterCardView } from "../../../src/shared/core/monster-skill";
 import type { HeroSkillCardView } from "../../../src/core/heroes/hero-skill";
 import type { ResolveCard } from "../../../src/shared/core/pressure";
 import { nextBattleRoll } from "../../../src/shared/dungeon/encounter";
-import { applySpikedPit, endTurnSpikedPit } from "../../../src/core/rooms/battle-spiked-pit";
+import {
+  applySpikedPit,
+  endTurnSpikedPit,
+} from "../../../src/core/rooms/ruins-04-spiked-pit-battle";
 
 const clean = <T>(value: unknown): T => JSON.parse(JSON.stringify(value));
 const tile = approvedExtraRuinsTiles.find((tile) => tile.number === 4)!;

@@ -20,7 +20,7 @@ import type { BasicQuestId } from "../../../../data/src/shared/quests/basic-ques
 import {
   roomDistributionEmbarkBlockReason,
   roomDistributionSchema,
-} from "../../../../data/src/core/tiles/dungeon-layout";
+} from "../../../../data/src/shared/quests/dungeon-layout";
 import type { ApplyResult, GameState } from "../core/command";
 import { rejectBattleCommand } from "../battle/battle";
 import type { DungeonState } from "../dungeon/dungeon";

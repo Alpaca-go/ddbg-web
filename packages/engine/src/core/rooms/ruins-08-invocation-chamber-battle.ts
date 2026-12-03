@@ -1,7 +1,7 @@
 import { distance, rejectBattleCommand } from "../../shared/battle/battle";
 import type { BattleArea, BattleState } from "../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../shared/core/command";
-import { clearAncestorConditions } from "./battle-ancestor";
+import { clearAncestorConditions } from "./ruins-07-tomb-of-ancestor-battle";
 import { isSmallMonster } from "../../shared/battle/battle-small";
 import { endAfterCasualties, finishTurn, removeCasualties } from "../../shared/dungeon/encounter";
 import { triggerBattlePassive } from "../../shared/battle/battle-passive";

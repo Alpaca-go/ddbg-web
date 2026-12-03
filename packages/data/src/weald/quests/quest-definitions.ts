@@ -1,4 +1,4 @@
-import { roomDistributionSchema } from "../../core/tiles/dungeon-layout";
+import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
 import { WEALD_QUEST_FRONT } from "./quest-cards";
 import fungalResearch from "../../../normalized/extension/weald/fungal_research_distribution.json";
 import circleOfWitches from "../../../normalized/extension/weald/circle_of_witches_distribution.json";

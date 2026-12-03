@@ -4,7 +4,7 @@ import {
   dungeonLayoutSchema,
   roomDistributionTokenTotal,
   type DungeonLayout,
-} from "../../core/tiles/dungeon-layout";
+} from "./dungeon-layout";
 import { FORMAL_WEALD_HIGHER_TASK_QUEST_IDS, isSandboxWealdEmbarkQuest } from "./basic-quests";
 import type { ContentPackId } from "../content-packs";
 
@@ -98,7 +98,7 @@ export function isQuestMapPageHardBind(
 export type QuestMapPairingInput = {
   readonly id: string;
   readonly distribution: Pick<
-    import("../../core/tiles/dungeon-layout").RoomDistribution,
+    import("./dungeon-layout").RoomDistribution,
     "counts" | "randomizeNonObjective"
   >;
   readonly expeditionRegion: QuestExpeditionRegion;

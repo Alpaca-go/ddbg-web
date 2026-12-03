@@ -1,4 +1,4 @@
-import { roomDistributionSchema } from "../tiles/dungeon-layout";
+import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
 import scout from "../../../normalized/corebox/scout_ahead_distribution.json";
 import wipe from "../../../normalized/corebox/wipe_em_out_distribution.json";
 import fundraiser from "../../../normalized/corebox/fundraiser_distribution.json";

@@ -12,8 +12,8 @@ import { finishTurnWithTemplarsSpikes } from "../../core/bosses/templars/battle-
 import { resolveBattlePressure } from "../core/pressure";
 import { triggerBattlePassive } from "./battle-passive";
 import { isSmallMonster } from "./battle-small";
-import { clearAncestorConditions } from "../../core/rooms/battle-ancestor";
-import { applyHeroTeleporterMoveStress } from "../../core/rooms/battle-teleporters";
+import { clearAncestorConditions } from "../../core/rooms/ruins-07-tomb-of-ancestor-battle";
+import { applyHeroTeleporterMoveStress } from "../../core/rooms/darkest-06-teleporters-battle";
 import { templarsProductionCombatActive } from "../../core/bosses/templars/templars-i-deploy";
 
 export type MoveHeroCommand = {

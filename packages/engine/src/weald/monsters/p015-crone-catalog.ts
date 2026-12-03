@@ -1,4 +1,7 @@
-import { CRONE_ATTACKS, readWealdCroneProfile } from "../../../../data/src/weald/monsters/crone";
+import {
+  CRONE_ATTACKS,
+  readWealdCroneProfile,
+} from "../../../../data/src/weald/monsters/p015-crone";
 import type { DungeonBattleCatalog } from "../../shared/dungeon/dungeon";
 import type { MonsterSkillView } from "../../shared/core/monster-skill";
 import type { SkillSegment } from "../../core/heroes/hero-skill";

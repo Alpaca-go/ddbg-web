@@ -4,7 +4,7 @@ import first from "../../../normalized/corebox/dungeon_layout_p001.json";
 import {
   dungeonLayoutFileSchema,
   dungeonLayoutSchema,
-} from "../../../src/core/tiles/dungeon-layout";
+} from "../../../src/shared/quests/dungeon-layout";
 
 describe("QuestMap 14 页印刷标注（Q-45、R-048）", () => {
   const parsed = dungeonLayoutFileSchema.parse(file);

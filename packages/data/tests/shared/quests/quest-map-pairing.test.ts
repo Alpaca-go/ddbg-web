@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { asQuestMapPairingQuest, basicQuests } from "../../../src/shared/quests/basic-quests";
-import { roomDistributionTokenTotal } from "../../../src/core/tiles/dungeon-layout";
+import { roomDistributionTokenTotal } from "../../../src/shared/quests/dungeon-layout";
 import {
   compatibleQuestMapLayouts,
   coreQuestMapLayouts,

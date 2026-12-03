@@ -8,7 +8,7 @@ import {
   NECROTIC_FUNGUS_MONSTER_CARD,
 } from "../../../src/weald/quests/necrotic-fungus";
 import { wealdRoomTileBattleAreas } from "../../../src/weald/mechanics";
-import { withAbyssalPuff } from "../../../src/weald/rooms/battle-abyssal-puff";
+import { withAbyssalPuff } from "../../../src/weald/rooms/weald-08-fungal-overgrowth-battle";
 import { savedCommandSchema } from "../../../../data/src/shared/quest-save";
 
 const tile = WEALD_APPROVED_ROOM_TILES.find((t) => t.number === 8)!;

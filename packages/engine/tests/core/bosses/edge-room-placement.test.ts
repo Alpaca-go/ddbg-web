@@ -8,7 +8,7 @@ import {
   edgeRoomNodeIds,
   placeFaceTheThreatRooms,
 } from "../../../src/core/bosses/edge-room-placement";
-import type { RoomTokenKind } from "../../../../data/src/core/tiles/dungeon-layout";
+import type { RoomTokenKind } from "../../../../data/src/shared/quests/dungeon-layout";
 
 const kinds: RoomTokenKind[] = [
   "objective",

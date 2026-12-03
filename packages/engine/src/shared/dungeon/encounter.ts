@@ -23,11 +23,11 @@ import {
   enableClearingHeroes,
   enableClearingMonsters,
   endTurnClearingMonster,
-} from "../../weald/rooms/battle-clearing";
-import { enableOurs } from "../../weald/rooms/battle-ours";
-import { enableAbyssalPuff } from "../../weald/rooms/battle-abyssal-puff";
-import { enablePrecious, endTurnPrecious } from "../../weald/rooms/battle-precious";
-import { applyUnprepared } from "../../weald/rooms/battle-unprepared";
+} from "../../weald/rooms/weald-09-the-clearing-battle";
+import { enableOurs } from "../../weald/rooms/weald-09-the-clearing-ours";
+import { enableAbyssalPuff } from "../../weald/rooms/weald-08-fungal-overgrowth-battle";
+import { enablePrecious, endTurnPrecious } from "../../weald/rooms/weald-04-stash-battle";
+import { applyUnprepared } from "../../weald/rooms/weald-02-ambush-battle";
 import { clearPounderIBrigands } from "../../weald/bosses/pounder/pounder-i-cleanup";
 import { readFinalFormSequence } from "../../core/bosses/final/final-form-sequence";
 import { beginHagIRelease } from "../../weald/bosses/hag/hag-i-release";
@@ -72,18 +72,21 @@ import { gainDisease } from "../core/conditions";
 import { battleHeroCardHolders } from "../battle/battle-hero-card-holders";
 import { applyBattleSkillStatuses, readHeroPassiveDefence } from "../battle/battle-skill-status";
 import { applyPassiveHero } from "../core/passive-runtime";
-import { endTurnOldAbbey } from "../../core/rooms/battle-old-abbey";
-import { endTurnPoolOfRebirth } from "../../core/rooms/battle-pool-of-rebirth";
+import { endTurnOldAbbey } from "../../core/rooms/ruins-09-old-abbey-battle";
+import { endTurnPoolOfRebirth } from "../../core/rooms/darkest-01-pool-of-rebirth-battle";
 import { endTurnStygianArea } from "../core/stygian-room-effects";
-import { endRoundInvocation, isInvokingMonster } from "../../core/rooms/battle-invocation";
-import { endTurnSpikedPit } from "../../core/rooms/battle-spiked-pit";
+import {
+  endRoundInvocation,
+  isInvokingMonster,
+} from "../../core/rooms/ruins-08-invocation-chamber-battle";
+import { endTurnSpikedPit } from "../../core/rooms/ruins-04-spiked-pit-battle";
 import { clearTemplarsSpikesTurnTracking } from "../../core/bosses/templars/battle-templars-spikes";
 import { chainTemplarImpalerBodySlamPitTossAfterMonsterSkill } from "../../core/bosses/templars/templars-pit-toss";
 import { chainWhiteCellTeleportAfterMonsterSkill } from "../../core/bosses/mammoth-cyst/mammoth-cyst-teleport";
-import { endTurnRiteOfTheChosen } from "../../core/rooms/battle-temple-of-the-chosen";
-import { endTurnEvilEye } from "../../core/rooms/battle-evil-eye";
-import { endTurnPoisonousRoots } from "../../weald/rooms/battle-infected-oak";
-import { endTurnEldritchPower } from "../../core/rooms/battle-eldritch-power";
+import { endTurnRiteOfTheChosen } from "../../core/rooms/darkest-08-temple-of-the-chosen-battle";
+import { endTurnEvilEye } from "../../core/rooms/darkest-07-evil-eye-battle";
+import { endTurnPoisonousRoots } from "../../weald/rooms/weald-05-infected-oak-battle";
+import { endTurnEldritchPower } from "../../core/rooms/darkest-05-eldritch-power-chamber-battle";
 import {
   ceaseThreatForBossCombat,
   encounterForcesRetreatAfterRound,

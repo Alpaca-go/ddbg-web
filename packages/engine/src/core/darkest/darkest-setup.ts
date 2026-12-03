@@ -8,7 +8,10 @@ import {
   darkestDungeonMonsterInstances,
 } from "../../../../data/src/core/monsters/darkest-monster-pool";
 import { coreQuestMapLayouts } from "../../../../data/src/shared/quests/quest-map-pairing";
-import type { DungeonLayout, RoomTokenKind } from "../../../../data/src/core/tiles/dungeon-layout";
+import type {
+  DungeonLayout,
+  RoomTokenKind,
+} from "../../../../data/src/shared/quests/dungeon-layout";
 import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
 import { R121_BOSS_SLOT_LAYOUTS } from "../bosses/default-boss-hooks";
 import { switchTrinketDungeonLevel } from "../../shared/trinkets/trinket-acquisition";

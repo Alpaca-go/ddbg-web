@@ -38,7 +38,7 @@
 - 包内 `<type>.build.ts` 接收已读取的 raw / parsed 数据，完成印刷校验、核准数据应用和 schema 解析。运行时 schema 与读取函数放在同类型的普通 `.ts` 文件。
 - 各类型按卡牌 ID 或印刷页维护核准表，已有页序与卡牌身份校验由构建器执行。数据表只含核准事实，纯数据表使用普通 `.ts`。
 - 核心盒总构建在 `core/corebox.build.ts`。英雄、村庄卡牌和饰品构建按类型归位，核心与 Weald 共用怪物归一构建器。核心盒与 Weald 的 Boss 专属资料放在 `bosses/<boss>/`，同地点的聚合能力目录放在地点子目录。跨包 Curio schema、牌池，任务汇总、任务板匹配，以及怪物归一和效果类型位于 `shared/` 的对应类别。
-- 核心盒与 Weald 的房间卡及 Stygian 替换放在各自的 `rooms/`。板块总 schema、构建器和选择器在 `tiles/`，核心盒单房几何及印刷校验使用 `<room>-room-tile.ts`／`<room>-room-tile.build.ts`。由单个 Boss 目录持有的专属板块继续随对应 Boss 维护。
+- 核心盒与 Weald 的房间卡及 Stygian 替换放在各自的 `rooms/`。普通房与 Boss 房板块都归入各包的 `tiles/`。单房模块使用 `<location>-NN-<room>-room-tile.ts`／`.build.ts`，包级 schema、构建器和选择器保留功能名。
 - 三个包的读写入口共用 JSON 文件读写，消费者仍从 `@ddbg/data/write` 使用各包写入入口。
 
 ### Web 数据入口
@@ -49,7 +49,7 @@
 
 ### 规则引擎目录
 
-- 核心盒与各扩展包的专属规则放在对应包下。房间效果放 `rooms/`，任务特例放 `quests/`，怪物目录及机制放 `monsters/`。
+- 核心盒与各扩展包的专属规则放在对应包下。房间效果放 `rooms/`，专属入口及测试使用 `<location>-NN-<room>-<purpose>`。单张任务和怪物资料按印刷页加 `pNNN`，分别放在 `quests/` 和 `monsters/`。QuestMap schema、配对和探索休息数据由 `packages/data/src/shared/quests/` 共用。
 - Boss 专属脚本、部署和结算集中在 `<pack>/bosses/<boss>/`。多个 Boss 共用的接口与调度保留在 `bosses/`。
 - 可复用的状态结算原语留在 `shared/`。测试专用脚本和夹具放在 `packages/engine/tests/helpers/`。
 

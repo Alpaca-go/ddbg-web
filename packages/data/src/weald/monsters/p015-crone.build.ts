@@ -1,4 +1,4 @@
-import { CRONE_ATTACKS, CRONE_CARD_ID, readWealdCroneProfile } from "./crone";
+import { CRONE_ATTACKS, CRONE_CARD_ID, readWealdCroneProfile } from "./p015-crone";
 import { monsterMediumCardSchema } from "../../shared/extract/parsed";
 import { printedLabels, unlabeledNumbers } from "../../shared/card-normalization";
 import type { RawCard } from "../../shared/card-normalization";

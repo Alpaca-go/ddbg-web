@@ -7,7 +7,7 @@ import fundraiserDistribution from "../../../../packages/data/normalized/corebox
 import {
   roomDistributionSchema,
   roomDistributionTokenTotal,
-} from "../../../../packages/data/src/core/tiles/dungeon-layout";
+} from "../../../../packages/data/src/shared/quests/dungeon-layout";
 import { coreMonsterPool, coreRooms, coreTrinkets, curios, layouts } from "./dungeon-data";
 import type { Fixture } from "./fixture-types";
 

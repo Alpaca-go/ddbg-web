@@ -10,7 +10,7 @@ import { applyCommand } from "../../../src/shared/core/command";
 import type { GameState } from "../../../src/shared/core/command";
 import { readRoomTile } from "../../../src/shared/core/room-tile-selection";
 import { hallAscensionFixture } from "../../helpers/hall-ascension";
-import { endTurnRiteOfTheChosen } from "../../../src/core/rooms/battle-temple-of-the-chosen";
+import { endTurnRiteOfTheChosen } from "../../../src/core/rooms/darkest-08-temple-of-the-chosen-battle";
 
 function setup(areaId = "A", wounds = 8): GameState {
   const state = roomEffectFixture(roomTileBattleAreas(tile));

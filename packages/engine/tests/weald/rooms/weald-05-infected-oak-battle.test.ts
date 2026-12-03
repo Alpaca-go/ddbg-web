@@ -17,7 +17,7 @@ import {
   disinfectInfectedOak,
   endTurnPoisonousRoots,
   readInfectedOakAction,
-} from "../../../src/weald/rooms/battle-infected-oak";
+} from "../../../src/weald/rooms/weald-05-infected-oak-battle";
 
 const tileFive = WEALD_APPROVED_ROOM_TILES.find((t) => t.number === 5)!;
 const crusaderStat = coreQuestSources.catalog.heroStats.find(

@@ -18,7 +18,10 @@ import type { HeroSkillCardView } from "../../../src/core/heroes/hero-skill";
 import type { MonsterCardView } from "../../../src/shared/core/monster-skill";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { GameState } from "../../../src/shared/core/command";
-import { ANCESTOR_CONDITIONS, ancestorGlory } from "../../../src/core/rooms/battle-ancestor";
+import {
+  ANCESTOR_CONDITIONS,
+  ancestorGlory,
+} from "../../../src/core/rooms/ruins-07-tomb-of-ancestor-battle";
 import { readHeroPassiveDefence } from "../../../src/shared/battle/battle-skill-status";
 import { nextBattleRoll } from "../../../src/shared/dungeon/encounter";
 import diseaseData from "../../../../data/normalized/corebox/disease.json";

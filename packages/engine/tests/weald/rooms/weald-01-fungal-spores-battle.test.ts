@@ -3,7 +3,7 @@ import { createBattleState, type BattleEntity } from "../../../src/shared/battle
 import type { GameState } from "../../../src/shared/core/command";
 import { coreQuestSources } from "../../helpers/core-quest";
 import { fixedDamageResolution } from "../../../src/shared/battle/battle-fixed-damage";
-import { resolveToxicMushrooms } from "../../../src/weald/rooms/battle-toxic-mushrooms";
+import { resolveToxicMushrooms } from "../../../src/weald/rooms/weald-01-fungal-spores-battle";
 
 const stat = coreQuestSources.catalog.heroStats.find(
   (card) => card.name === "CRUSADER" && card.level === 1,

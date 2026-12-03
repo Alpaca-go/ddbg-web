@@ -19,7 +19,7 @@ import {
   endTurnEldritchPower,
   preferEldritchPowerMoveOptions,
   scoreEldritchPowerApproachSteps,
-} from "../../../src/core/rooms/battle-eldritch-power";
+} from "../../../src/core/rooms/darkest-05-eldritch-power-chamber-battle";
 import { coreQuestSources } from "../../helpers/core-quest";
 
 const soldier = (

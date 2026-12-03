@@ -17,7 +17,7 @@ import type { GameState } from "../../../src/shared/core/command";
 import { roomTileBattleAreas } from "../../../src/shared/battle/battle-monster-movement";
 import { createConditionPool, conditionPoolProblem } from "../../../src/shared/core/conditions";
 import type { ResolveCard } from "../../../src/shared/core/pressure";
-import { endTurnOldAbbey } from "../../../src/core/rooms/battle-old-abbey";
+import { endTurnOldAbbey } from "../../../src/core/rooms/ruins-09-old-abbey-battle";
 import { nextBattleRoll } from "../../../src/shared/dungeon/encounter";
 
 const tile = approvedExtraRuinsTiles.find((t) => t.number === 9)!;

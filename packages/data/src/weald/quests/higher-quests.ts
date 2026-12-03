@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { roomTokenKindSchema } from "../../core/tiles/dungeon-layout";
+import { roomTokenKindSchema } from "../../shared/quests/dungeon-layout";
 import { WEALD_QUEST_FRONT, WEALD_QUEST_BACK } from "./quest-cards";
 
 const specialRuleReviewPages = [6, 8, 9, 12, 13, 14];

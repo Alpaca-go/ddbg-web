@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildWealdCroneCatalog } from "../../../src/weald/monsters/crone-catalog";
+import { buildWealdCroneCatalog } from "../../../src/weald/monsters/p015-crone-catalog";
 import { resolveMonsterSkill, readMonsterAttackView } from "../../../src/shared/core/monster-skill";
 import { selectMonsterSkill } from "../../../src/shared/core/monster-stance";
 import { applyCommand } from "../../../src/shared/core/command";

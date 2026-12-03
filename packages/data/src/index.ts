@@ -34,8 +34,12 @@ export {
   roomDistributionEmbarkBlockReason,
   roomDistributionSchema,
   roomDistributionTokenTotal,
-} from "./core/tiles/dungeon-layout";
-export type { DungeonLayout, RoomDistribution, RoomTokenKind } from "./core/tiles/dungeon-layout";
+} from "./shared/quests/dungeon-layout";
+export type {
+  DungeonLayout,
+  RoomDistribution,
+  RoomTokenKind,
+} from "./shared/quests/dungeon-layout";
 export {
   asQuestMapPairingQuest,
   basicQuestExpeditionRegion,
@@ -182,7 +186,8 @@ export { wealdRoomCardSchema, wealdRoomFileSchema } from "./weald/rooms/room";
 export type { WealdRoomCard } from "./weald/rooms/room";
 export { wealdRoomTileGeometryFileSchema, wealdRoomTileSchema } from "./weald/tiles/room-tile";
 export type { WealdRoomTile } from "./weald/tiles/room-tile";
-export { wealdHagContentSchema, wealdHagTileSchema } from "./weald/bosses/hag/hag";
+export { wealdHagContentSchema } from "./weald/bosses/hag/hag";
+export { wealdHagTileSchema } from "./weald/tiles/weald-10-hag-room-tile";
 export type { WealdHagContent } from "./weald/bosses/hag/hag";
 export { wealdHagHigherContentSchema } from "./weald/bosses/hag/hag-higher";
 export type { WealdHagHigherContent } from "./weald/bosses/hag/hag-higher";

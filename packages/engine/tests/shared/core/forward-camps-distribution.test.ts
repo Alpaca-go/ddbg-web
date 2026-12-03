@@ -9,7 +9,7 @@ import {
   roomDistributionEmbarkBlockReason,
   roomDistributionSchema,
   roomDistributionTokenTotal,
-} from "../../../../data/src/core/tiles/dungeon-layout";
+} from "../../../../data/src/shared/quests/dungeon-layout";
 import {
   buildNonObjectiveRoomTokenPool,
   drawAndMaterializeRoomDistribution,
