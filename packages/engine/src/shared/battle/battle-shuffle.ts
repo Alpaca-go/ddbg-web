@@ -9,9 +9,12 @@ import { triggerBattlePassive } from "./battle-passive";
 import { monsterShuffleImmune } from "../core/monster-defence";
 import { newlyDefeatedIds } from "../dungeon/encounter";
 import { hasQuirk } from "../core/passive";
-import { ancestorGlory, clearAncestorConditions } from "../../core/rooms/battle-ancestor";
+import {
+  ancestorGlory,
+  clearAncestorConditions,
+} from "../../core/rooms/ruins-07-tomb-of-ancestor-battle";
 import { resumeSkillOwnEffects } from "./battle-own-effects";
-import { applySpikedPit } from "../../core/rooms/battle-spiked-pit";
+import { applySpikedPit } from "../../core/rooms/ruins-04-spiked-pit-battle";
 import { applyTemplarsSpikes } from "../../core/bosses/templars/battle-templars-spikes";
 import { readHeroPassiveDefence } from "./battle-skill-status";
 

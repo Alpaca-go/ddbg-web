@@ -5,7 +5,7 @@ import layouts from "../../../../data/normalized/corebox/dungeon_layouts.json";
 import {
   dungeonLayoutSchema,
   roomDistributionSchema,
-} from "../../../../data/src/core/tiles/dungeon-layout";
+} from "../../../../data/src/shared/quests/dungeon-layout";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { GameState } from "../../../src/shared/core/command";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";

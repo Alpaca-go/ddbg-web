@@ -88,7 +88,7 @@ const FILE_MAP = {
   "weald/bosses/hag/hag-i-projection.ts": ["漂移断言", "signature only"],
   "weald/bosses/pounder/pounder-i-projection.ts": ["漂移断言", "signature only"],
   "weald/bosses/shrieker/shrieker-i-projection.ts": ["漂移断言", "signature only"],
-  "weald/monsters/crone-catalog.ts": ["漂移断言", "signature only"],
+  "weald/monsters/p015-crone-catalog.ts": ["漂移断言", "signature only"],
   "weald/monsters/higher-monster-catalog.ts": ["漂移断言", "signature only"],
   "weald/monsters/monster-catalog.ts": ["显示标签", "数据传递/display only"],
   "shared/core/monster-effect-plan.ts": ["规则语义", "rules.monster_effects"],

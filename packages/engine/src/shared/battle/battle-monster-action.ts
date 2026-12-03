@@ -7,7 +7,10 @@ import {
   isCollectedVestalCard,
   isBoneBearerRally,
 } from "../../core/bosses/collector/collected-vestal";
-import { isInvokingMonster, moveInvokingMonster } from "../../core/rooms/battle-invocation";
+import {
+  isInvokingMonster,
+  moveInvokingMonster,
+} from "../../core/rooms/ruins-08-invocation-chamber-battle";
 import { distance, rejectBattleCommand } from "./battle";
 import { statusProjection } from "../core/status";
 import type { ApplyResult, GameState } from "../core/command";

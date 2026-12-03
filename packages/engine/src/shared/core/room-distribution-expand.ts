@@ -1,4 +1,4 @@
-import type { RoomDistribution } from "../../../../data/src/core/tiles/dungeon-layout";
+import type { RoomDistribution } from "../../../../data/src/shared/quests/dungeon-layout";
 import { drawAndMaterializeRoomDistribution } from "../../../../data/src/core/rooms/room-distribution-expand";
 import { createRng } from "./rng";
 

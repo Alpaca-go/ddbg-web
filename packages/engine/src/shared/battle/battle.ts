@@ -37,7 +37,7 @@ import type { PlayMonsterSkillCommand } from "./battle-monster";
 import type { PlayHeroSkillTargetsCommand } from "./battle-hero-targets";
 import type { PreparedMonsterAction } from "./battle-monster-action";
 import { healingForbidden, healingForbiddenMessage } from "./battle-healing";
-import { clearAncestorConditions } from "../../core/rooms/battle-ancestor";
+import { clearAncestorConditions } from "../../core/rooms/ruins-07-tomb-of-ancestor-battle";
 import { applySkillHealth } from "./battle-health";
 import { applyBattleSkillStatuses, readHeroPassiveDefence } from "./battle-skill-status";
 import { finishHeroSkillStatuses } from "./battle-hero-light";

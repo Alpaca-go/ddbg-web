@@ -1,5 +1,5 @@
 import { readHagRuntimeContext } from "../../weald/bosses/hag/hag-runtime-context";
-import { withToxicMushrooms } from "../../weald/rooms/battle-toxic-mushrooms";
+import { withToxicMushrooms } from "../../weald/rooms/weald-01-fungal-spores-battle";
 import { isPounderMatchmanAction } from "../../weald/bosses/pounder/pounder-i-turn";
 import { applyPounderIFireInTheHole } from "../../weald/bosses/pounder/pounder-i-fire";
 import { isDarkestSupportSkill, playDarkestSupportSkill } from "./battle-monster-support";
@@ -17,7 +17,7 @@ import {
   WHITE_CELL_STALK,
 } from "../../../../data/src/core/bosses/mammoth-cyst/mammoth-cyst";
 import { beginDamageStoneWindow, damageStoneHealthEffects } from "./battle-damage-stone";
-import { isInvokingMonster } from "../../core/rooms/battle-invocation";
+import { isInvokingMonster } from "../../core/rooms/ruins-08-invocation-chamber-battle";
 import {
   distance,
   rejectBattleCommand,

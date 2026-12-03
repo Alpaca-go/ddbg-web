@@ -30,7 +30,7 @@
 
 - **文件**使用 `bosses/<boss>/<boss>.ts` 存首级或主体内容，已有高等级独立目录时沿用 `<boss>-higher.ts`。从提取记录构建目录时配套 `.build.ts`。多位 Boss 的印刷能力卡可聚合在 `boss-abilities.ts`／`boss-abilities.build.ts`。
 - **能力卡**使用 `boss_ability:<pack>:pNNN`，页码来自 Boss Abilities 印刷目录。保留身份、行动数、原始文字及可核对的印刷来源。双面独立核对的能力卡保留 `front`／`back`，当前核心盒双面能力目录还有 `bossId`、`level` 和 `sourcePage`。
-- **战斗内容**按 Boss 保存已核准记录，引用 `monster_medium`／`monster_large` 战斗卡、`boss_ability` 能力卡、对应 `room` 和 `room_tile`。能力卡、怪物卡各自只有一个正式实体。现有 Weald Boss 的能力卡身份直接登记在每个 Boss 的 `abilities` 中，包含印刷页专用字段，如 Shrieker 的 `descriptionCardId` 和 `combatCardId`。派生牌池可以重复引用正式战斗卡。Boss 房间归入房间目录，Boss 专属板块资料可随 Boss 内容保存。
+- **战斗内容**按 Boss 保存已核准记录，引用 `monster_medium`／`monster_large` 战斗卡、`boss_ability` 能力卡、对应 `room` 和 `room_tile`。能力卡、怪物卡各自只有一个正式实体。现有 Weald Boss 的能力卡身份直接登记在每个 Boss 的 `abilities` 中，包含印刷页专用字段，如 Shrieker 的 `descriptionCardId` 和 `combatCardId`。派生牌池可以重复引用正式战斗卡。Boss 房间归入房间目录，Boss 专属板块的 schema、构建与印刷校验按房间号放在包内 `tiles/`。现有 Boss 发布目录继续通过 `tile` 字段提供几何。
 - **Cove／Warrens**已分别录入 `raw/{boss_ability,monster_medium,monster_large}.json`，Siren／Swine Prince／Flesh 的 14 个占位 ID 已按首印页迁移。等级、页码与名称由印刷目录测试约束。地点战役及各卡的运行规则仍按相应核准流程接入。
 
 参考 [核心盒能力卡构建](../packages/data/src/core/bosses/ruins/ruins-boss-abilities.build.ts) 和 [Weald Hag 目录](../packages/data/src/weald/bosses/hag/hag.ts)。
@@ -71,7 +71,7 @@
 
 ## quests
 
-- **文件**使用 `quests/quest-cards.ts`／`quest-cards.build.ts`。高等级目录单独发布时沿用 `higher-quests.ts`／`higher-quests.build.ts`。对应 JSON 为 `quest_cards.json`、`higher_quests.json`。出征定义放在所属包的 `quests/quest-definitions.ts`，跨包任务目录和任务板匹配在 `shared/quests/`。单任务的独立规则或核准模块使用 `pNNN-<任务名>.ts`，详细用途可加后缀。编号采用该包的任务卡页码。共享规则和聚合表沿用功能名。
+- **文件**使用 `quests/quest-cards.ts`／`quest-cards.build.ts`。高等级目录单独发布时沿用 `higher-quests.ts`／`higher-quests.build.ts`。对应 JSON 为 `quest_cards.json`、`higher_quests.json`。出征定义按卡拆入所属包的 `quests/pNNN-<任务名>.ts`，`quest-definitions.ts` 按发布顺序聚合。单任务的独立规则、核准模块和测试复用页码及任务名，详细用途可加后缀。跨包任务目录和任务板匹配在 `shared/quests/`，共用规则与跨任务测试沿用功能名。
 - **卡牌**使用 `quest:<pack>:pNNN`。普通印刷目录保留名称、印刷等级、休息点、印刷正文／特殊规则行和双面来源。派生的出征定义通过同一 ID 引用该卡，并校验等级与休息点。通用 Boss 任务分别记录印刷等级和战役等级。
 - **扩展任务**按印刷及裁定填写 `distribution`、`xp`、`approvedOverrides`、`rulesVerified` 与准入状态。核准的例外覆盖按任务页或 canonical ID 列成数据。保留房和替换房引用房间目录的 canonical ID。
 
@@ -87,7 +87,7 @@
 
 ## tiles
 
-- **文件**使用 `tiles/room-tile.ts`／`room-tile.build.ts`，普通房板块几何发布为 `room_tile_geometry.json`。独立的单房板块核准和构建文件使用 `<location>-NN-<room>-room-tile.ts`／`.build.ts`，编号取房间号，与房卡构建分开。由单个 Boss 目录持有的专属板块随对应 Boss 保存。单张 QuestMap 的独立核准模块放 `tiles/quest-maps/pNNN-<用途>.ts`，编号取地图自己的印刷页。地图候选仍按地点和槽数匹配。走廊、地牢布局 schema 及发布目录仍集中维护。
+- **文件**使用 `tiles/room-tile.ts`／`room-tile.build.ts`，普通房板块几何发布为 `room_tile_geometry.json`。Core 和 Weald 的单房板块按 `<location>-NN-<room>-room-tile.ts`／`.build.ts` 命名，编号取房间号。包内聚合构建器负责按发布顺序组装，共用的几何构建函数留在包内。单张 QuestMap 的独立核准模块按地图印刷页命名，放在 `core/tiles/quest-maps/pNNN-<用途>.ts`。各地点共用 `shared/quests/dungeon-layout.ts` 的 schema 和 `normalized/corebox/dungeon_layouts.json` 的地图目录，按地点和房槽数选择地图。
 - **身份**使用 `room_tile:<location>:NN`，与房间卡共享 `number`，`roomId` 指向同地点同号的房间。实际印刷面使用 `source: { file, page, face }`，需要追溯提取时保留 `rawId`。
 - **结构**用 `tiles` 容纳板块。每块板保留 `areas`、`edges`、印刷几何核准状态、部署和标记资料。区域 ID 唯一，边和标记只引用已登记区域，同一印刷面只能对应一条记录。保留 `unresolvedMarkers`，按各包 schema 校验 `usable` 与部署／几何核准条件。
 

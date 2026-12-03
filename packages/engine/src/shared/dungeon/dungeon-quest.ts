@@ -1,4 +1,4 @@
-import { dungeonLayoutSchema } from "../../../../data/src/core/tiles/dungeon-layout";
+import { dungeonLayoutSchema } from "../../../../data/src/shared/quests/dungeon-layout";
 import {
   questRoomsSchema,
   dungeonQuestSummarySchema,

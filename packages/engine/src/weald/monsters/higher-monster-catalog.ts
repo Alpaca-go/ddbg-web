@@ -4,7 +4,7 @@ import type { DungeonBattleCatalog } from "../../shared/dungeon/dungeon";
 import type { SkillSegment } from "../../core/heroes/hero-skill";
 import type { MonsterSkillView } from "../../shared/core/monster-skill";
 import { readMonsterAttackView } from "../../shared/core/monster-skill";
-import { buildWealdCroneCatalog } from "./crone-catalog";
+import { buildWealdCroneCatalog } from "./p015-crone-catalog";
 
 const icon = (key: string): SkillSegment => ({ type: "icon", icon: { key, naming: "confirmed" } });
 const text = (value: string): SkillSegment => ({ type: "text", text: value });

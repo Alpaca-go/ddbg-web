@@ -3,15 +3,15 @@ import coreStygian from "../../../../data/normalized/corebox/stygian_rooms.json"
 import wealdStygian from "../../../../data/normalized/extension/weald/stygian_rooms.json";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import { createBattleState, type BattleEntity } from "../../../src/shared/battle/battle";
-import { applyUnprepared } from "../../../src/weald/rooms/battle-unprepared";
-import { resolveToxicMushrooms } from "../../../src/weald/rooms/battle-toxic-mushrooms";
+import { applyUnprepared } from "../../../src/weald/rooms/weald-02-ambush-battle";
+import { resolveToxicMushrooms } from "../../../src/weald/rooms/weald-01-fungal-spores-battle";
 import { fixedDamageResolution } from "../../../src/shared/battle/battle-fixed-damage";
 import { readActiveStygianRoom } from "../../../src/shared/core/stygian-room-effects";
 import { readActiveWealdStygianRoom } from "../../../src/weald/rooms/stygian-room-effects";
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";
-import { endTurnPoisonousRoots } from "../../../src/weald/rooms/battle-infected-oak";
-import { resolveOurs } from "../../../src/weald/rooms/battle-ours";
-import { withAbyssalPuff } from "../../../src/weald/rooms/battle-abyssal-puff";
+import { endTurnPoisonousRoots } from "../../../src/weald/rooms/weald-05-infected-oak-battle";
+import { resolveOurs } from "../../../src/weald/rooms/weald-09-the-clearing-ours";
+import { withAbyssalPuff } from "../../../src/weald/rooms/weald-08-fungal-overgrowth-battle";
 import type { GameState } from "../../../src/shared/core/command";
 
 const monsterCard = coreQuestSources.catalog.monsters.find((c) => c.id === "monster_medium:p001")!;

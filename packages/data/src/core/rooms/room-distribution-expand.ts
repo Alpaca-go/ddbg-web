@@ -3,7 +3,7 @@ import {
   roomDistributionSchema,
   type RoomDistribution,
   type RoomTokenKind,
-} from "../tiles/dungeon-layout";
+} from "../../shared/quests/dungeon-layout";
 
 /** 冲压板非 Objective 五类实体代币枚数；规则书未逐类核实，待确认时不阻塞 Q-112b（R-112）。 */
 export const nonObjectiveRoomTokenPoolCopiesPerKind = 3;

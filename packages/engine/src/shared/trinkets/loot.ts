@@ -2,7 +2,7 @@ import { shriekerSkipsProvisionRolls } from "../../weald/bosses/shrieker/shrieke
 import { beginHigherShriekerGain } from "../../weald/bosses/shrieker/shrieker-i-provisions";
 import { settleInventoryOverflow } from "../core/inventory-overflow";
 import { wealdTaskActive } from "../../weald/quests/higher-task-effects";
-import { resolveOurs } from "../../weald/rooms/battle-ours";
+import { resolveOurs } from "../../weald/rooms/weald-09-the-clearing-ours";
 import { rejectBattleCommand } from "../battle/battle";
 import type { BattleState } from "../battle/battle";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";

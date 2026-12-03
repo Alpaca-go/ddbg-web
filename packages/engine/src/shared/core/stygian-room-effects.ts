@@ -9,7 +9,7 @@ import { resolveSeededHeroHealth } from "../../core/heroes/hero-health";
 import { readCampaignLevel } from "../hamlet/hamlet-campaign";
 import { applyBattleSkillStatuses } from "../battle/battle-skill-status";
 import { fixedDamageResolution } from "../battle/battle-fixed-damage";
-import { removeAncestorConditions } from "../../core/rooms/battle-ancestor";
+import { removeAncestorConditions } from "../../core/rooms/ruins-07-tomb-of-ancestor-battle";
 import { readActiveWealdStygianRoom } from "../../weald/rooms/stygian-room-effects";
 
 const reviewedRooms = stygianRoomsSchema.parse(rawStygianRooms).cards;

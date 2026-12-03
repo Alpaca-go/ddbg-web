@@ -1,5 +1,5 @@
 import rawLayouts from "../../../../packages/data/normalized/corebox/dungeon_layouts.json";
-import { dungeonLayoutFileSchema } from "../../../../packages/data/src/core/tiles/dungeon-layout";
+import { dungeonLayoutFileSchema } from "../../../../packages/data/src/shared/quests/dungeon-layout";
 import rawCurios from "../../../../packages/data/normalized/corebox/curio.json";
 import { curioFileSchema } from "../../../../packages/data/src/shared/curios/curio";
 

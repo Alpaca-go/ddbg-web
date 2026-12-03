@@ -12,7 +12,7 @@ import {
   ancestorGlory,
   ANCESTOR_CONDITIONS,
   clearAncestorConditions,
-} from "../../core/rooms/battle-ancestor";
+} from "../../core/rooms/ruins-07-tomb-of-ancestor-battle";
 import { hasQuirk, passivePlan, passiveStress } from "../core/passive";
 import {
   approvedHeroConditionDefences,

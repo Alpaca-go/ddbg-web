@@ -1,6 +1,6 @@
 import { shriekerINestAllowsEntry } from "../../weald/bosses/shrieker/shrieker-i-nest";
 import { isPounderMatchmanAction } from "../../weald/bosses/pounder/pounder-i-turn";
-import { withTeleporterAdjacency } from "../../core/rooms/battle-teleporters";
+import { withTeleporterAdjacency } from "../../core/rooms/darkest-06-teleporters-battle";
 import { isDarkestSupportSkill } from "./battle-monster-support";
 import { isPyreCard } from "../../core/bosses/fanatic/pyre-skill";
 import {
@@ -14,11 +14,11 @@ import { applyEncounterCommand } from "../dungeon/encounter";
 import { readPrintedRange, readPrintedTargets } from "../../core/heroes/hero-skill";
 import { readMonsterAttackView, resolveMonsterSkill } from "../core/monster-skill";
 import { isSmallMonster } from "./battle-small";
-import { clearAncestorConditions } from "../../core/rooms/battle-ancestor";
+import { clearAncestorConditions } from "../../core/rooms/ruins-07-tomb-of-ancestor-battle";
 import {
   preferEldritchPowerMoveOptions,
   scoreEldritchPowerApproachSteps,
-} from "../../core/rooms/battle-eldritch-power";
+} from "../../core/rooms/darkest-05-eldritch-power-chamber-battle";
 
 export type MoveMonsterToRangeCommand = {
   readonly type: "moveMonsterToRange";

@@ -1,6 +1,6 @@
 export { applyCommand, createInitialState } from "./shared/core/command";
 export { readWealdOakAction } from "./weald/quests/p011-no-other-way-burning-oak";
-export { readInfectedOakAction } from "./weald/rooms/battle-infected-oak";
+export { readInfectedOakAction } from "./weald/rooms/weald-05-infected-oak-battle";
 export { buildWealdMonsterCatalog } from "./weald/monsters/monster-catalog";
 export { buildWealdHigherMonsterCatalog } from "./weald/monsters/higher-monster-catalog";
 export { buildWealdHigherMonsterPool } from "./weald/monsters/higher-monster-pool";
@@ -146,7 +146,7 @@ export { canRestDungeon } from "./shared/dungeon/dungeon-rest";
 export { canSetupForwardCamp, setupForwardCamp } from "./shared/dungeon/dungeon-forward-camp";
 export { dungeonProvisionWindow } from "./shared/dungeon/dungeon-provision-window";
 
-export { isInvokingMonster } from "./core/rooms/battle-invocation";
+export { isInvokingMonster } from "./core/rooms/ruins-08-invocation-chamber-battle";
 
 export { createCoreDungeonQuest } from "./shared/dungeon/dungeon-quest-entry";
 export type { CoreQuestSources, QuestParty } from "./shared/dungeon/dungeon-quest-entry";

@@ -14,7 +14,7 @@ import {
   roomDistributionSchema,
   roomDistributionTokenTotal,
   type RoomDistribution,
-} from "../../core/tiles/dungeon-layout";
+} from "./dungeon-layout";
 import { cardContentPack, packEnabled, type ContentPackId } from "../content-packs";
 import type { QuestExpeditionRegion } from "./quest-map-pairing";
 import { QUEST_FRONT } from "../../core/quests/quest-cards";

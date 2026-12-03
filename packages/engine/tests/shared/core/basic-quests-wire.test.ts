@@ -5,7 +5,7 @@ import creepingDarkness from "../../../../data/normalized/corebox/creeping_darkn
 import forwardCamps from "../../../../data/normalized/corebox/forward_camps_distribution.json";
 import weAreTheFlame from "../../../../data/normalized/corebox/we_are_the_flame_distribution.json";
 import faceTheThreat from "../../../../data/normalized/corebox/face_the_threat_distribution.json";
-import { roomDistributionTokenTotal } from "../../../../data/src/core/tiles/dungeon-layout";
+import { roomDistributionTokenTotal } from "../../../../data/src/shared/quests/dungeon-layout";
 import {
   asQuestMapPairingQuest,
   basicQuests,

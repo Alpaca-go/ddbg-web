@@ -9,7 +9,7 @@ import { endAfterCasualties, removeCasualties } from "../dungeon/encounter";
 import {
   clearEldritchVaultReward,
   drawNextEldritchVaultTrinket,
-} from "../../core/rooms/battle-eldritch-vault";
+} from "../../core/rooms/darkest-03-eldritch-vault-battle";
 
 const heroes = (battle: BattleState) =>
   battle.entities
