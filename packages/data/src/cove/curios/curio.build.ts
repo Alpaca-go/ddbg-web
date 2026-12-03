@@ -114,13 +114,13 @@ const rowsByPage: readonly (readonly Row[])[] = [
   ],
   [
     [printIcon("stress", 129), "+1", stress, null],
+    [printSourceIcon("extension/cove/raw/curio.json:curio:cove:p011:front:3"), "", null, pending],
     [
-      printSourceIcon("extension/cove/raw/curio.json:curio:cove:p002:front:2"),
+      printSourceIcon("extension/cove/raw/curio.json:curio:cove:p011:front:4"),
       "1 · 3t",
       null,
       pending,
     ],
-    [printSourceIcon("extension/cove/raw/curio.json:curio:cove:p002:front:3"), "", null, pending],
     [printIcon("roll_for_provisions", 296), "", provision, null],
   ],
   [

@@ -414,13 +414,13 @@
           "reason": null
         },
         {
-          "printed": "1 {icon:188b149a77} 3t",
+          "printed": "{icon:188b149a77}",
           "iconId": "188b149a77",
           "effect": null,
           "reason": "Q-186：Cove Curio 效果图标待核对"
         },
         {
-          "printed": "{icon:d05cfb9165}",
+          "printed": "1 {icon:d05cfb9165} 3t",
           "iconId": "d05cfb9165",
           "effect": null,
           "reason": "Q-186：Cove Curio 效果图标待核对"
