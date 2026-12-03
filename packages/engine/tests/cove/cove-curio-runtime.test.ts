@@ -10,7 +10,7 @@ import {
 import { locationCurioPool } from "../../../data/src/core/curios/curio-pool";
 import { basicQuests } from "../../../data/src/core/quests/basic-quests";
 import { applyCommand } from "../../src/shared/core/command";
-import type { GameState } from "../../src/shared/core/command";
+import type { Command, GameState } from "../../src/shared/core/command";
 import { createCoreDungeonQuest } from "../../src/shared/dungeon/dungeon-quest-entry";
 import { dungeonCurioCatalogValid } from "../../src/shared/dungeon/dungeon-curio-catalog";
 import { drawDungeonCurio, resolveDungeonCurio } from "../../src/shared/dungeon/dungeon-curio";
@@ -21,6 +21,8 @@ import { coveRoomFileSchema } from "../../../data/src/cove/rooms/room";
 import { normalizedMonsterMediumFileSchema } from "../../../data/src/shared/schema";
 import { COVE_MONSTER_CATALOG_EXCLUSIONS } from "../../../data/src/cove/monsters/excluded-monsters";
 import { upgradeLegacyCatalogRules } from "../../src/shared/quest/legacy-catalog-rules";
+import { createQuestSave, loadQuestSave } from "../../src/shared/quest/quest-save";
+import { legacyCoveCurioCard } from "../../src/cove/curios/legacy-curio";
 
 const packs = ["core", "cove"] as const;
 const coreCurios = curioFileSchema.parse(coreCurioRaw).cards;
@@ -91,6 +93,85 @@ function coveDungeonCurio(seed: number, cardId: string): GameState {
 }
 
 describe("Cove 奇物运行时", () => {
+  it("自然抽到旧版挂起奇物后可读档、继续结算并严格重存", () => {
+    const legacySources = {
+      ...coveSources,
+      cove: { ...coveSources.cove, curios: coveCards.map(legacyCoveCurioCard) },
+    };
+    for (let seed = 1; seed <= 300; seed++) {
+      const start = {
+        seed,
+        questId: "quest:cove:p001" as const,
+        mode: "radiant" as const,
+        party: coreParty.map((hero) => ({ ...hero, skillIds: [...hero.skillIds] })),
+        contentPacks: [...packs],
+      };
+      let game = createCoreDungeonQuest(
+        seed,
+        start.questId,
+        start.mode,
+        coreParty,
+        legacySources,
+        false,
+        null,
+        packs,
+      );
+      const commands: Command[] = [];
+      const step = (command: Command) => {
+        const result = applyCommand(game, command);
+        expect(result.events.filter((event) => event.type === "commandRefused")).toEqual([]);
+        commands.push(command);
+        game = result.state;
+      };
+      const choose = (optionId: string) =>
+        step({ type: "resolveChoice", choiceId: game.dungeon!.pending!.id, optionId });
+      step({ type: "establishImminentThreat" });
+      step({ type: "rollDungeonProvisions" });
+      while (game.dungeon?.pending) choose(game.dungeon.pending.options[0]!.id);
+      step({ type: "beginDungeonExploration" });
+      choose(game.dungeon!.pending!.options[0]!.id);
+      step({ type: "rollDungeonExploration" });
+      const die = game.dungeon!.exploration!.rolls!.find(
+        (roll) =>
+          roll.face === "curio" &&
+          game.dungeon!.pending?.options.some((option) => option.id === roll.id),
+      );
+      if (!die) continue;
+      choose(die.id);
+      if (!game.dungeon?.pending?.options.some((option) => option.id === "draw")) continue;
+      choose("draw");
+      if (game.dungeon!.curio?.active?.cardId !== "curio:cove:p001") continue;
+      step({ type: "resolveDungeonCurio" });
+      step({ type: "resolveDungeonCurio" });
+      expect(game.dungeon!.curio!.active!.blockedReason).toContain("Q-60");
+      const old = createQuestSave(start, commands, game, legacySources);
+      const loaded = loadQuestSave(old, coveSources);
+      expect(loaded.start.legacyCoveCurioCommandCount).toBe(commands.length);
+      expect(loaded.game.dungeon!.cursor).toBe(game.dungeon!.cursor);
+      expect(loaded.game.dungeon!.curio!.deck).toEqual(game.dungeon!.curio!.deck);
+      expect(loaded.game.dungeon!.heroes).toEqual(game.dungeon!.heroes);
+      const resume = { type: "resolveDungeonCurio" } as const;
+      const continued = applyCommand(loaded.game, resume);
+      expect(continued.state.dungeon!.gold).toBe(game.dungeon!.gold + 10);
+      const resaved = createQuestSave(
+        loaded.start,
+        [...loaded.commands, resume],
+        continued.state,
+        coveSources,
+      );
+      expect(loadQuestSave(resaved, coveSources).game).toEqual(continued.state);
+      const tampered = {
+        ...old,
+        snapshot: { ...game, dungeon: { ...game.dungeon!, gold: game.dungeon!.gold + 1 } },
+      };
+      expect(() => loadQuestSave(JSON.parse(JSON.stringify(tampered)), coveSources)).toThrow(
+        /快照与回放不一致/,
+      );
+      return;
+    }
+    throw new Error("指定种子范围未自然抽到 Cove p001");
+  }, 30000);
+
   it("旧存档只替换完全匹配历史转录的 Cove 奇物目录行", () => {
     const state = coveDungeonCurio(123, "curio:cove:p001");
     const d = state.dungeon!;

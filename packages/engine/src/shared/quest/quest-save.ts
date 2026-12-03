@@ -15,6 +15,7 @@ import { FUNDRAISER_PROMPT } from "../dungeon/dungeon-quest";
 import type { Command, GameEvent, GameState } from "../core/command";
 import { normalizeContentPacks } from "../../../../data/src/shared/content-packs";
 import { basicQuestEnabledForContentPacks } from "../../../../data/src/core/quests/basic-quests";
+import { legacyCoveCurioCard } from "../../cove/curios/legacy-curio";
 
 /** 忽略JSON键顺序及不可序列化的undefined；保留数组/牌堆顺序。 */
 function canonical(value: unknown): string {
@@ -85,15 +86,61 @@ function replay(
   let events: readonly GameEvent[] = [];
   for (const [index, command] of commands.entries()) {
     const oldPlan = game.dungeon?.faceTheThreatEmbarkPlan;
-    const result = applyCommand(game, command, index < (start.legacyCardReviewCommandCount ?? 0));
+    const legacyReview = index < (start.legacyCardReviewCommandCount ?? 0);
+    const d = game.dungeon;
+    const curio = d?.curio;
+    const activeCard = curio?.cards.find((card) => card.id === curio.active?.cardId);
+    const legacyCards =
+      index < (start.legacyCoveCurioCommandCount ?? 0) &&
+      activeCard?.id.startsWith("curio:cove:") &&
+      curio
+        ? curio.cards.map((card) => (card === activeCard ? legacyCoveCurioCard(card) : card))
+        : undefined;
+    const result = applyCommand(
+      legacyCards && curio && d
+        ? { ...game, dungeon: { ...d, curio: { ...curio, cards: legacyCards } } }
+        : game,
+      command,
+      legacyReview,
+    );
     const refused = result.events.find((e) => e.type === "commandRefused");
     if (refused) throw new Error(`存档第${index + 1}条命令无法回放：${refused.message}`);
     game = result.state;
+    // 旧口径只用于历史命令；实际读出的目录仍来自当前程序。
+    const after = game.dungeon;
+    if (legacyCards && curio && after?.curio?.cards === legacyCards)
+      game = { ...game, dungeon: { ...after, curio: { ...after.curio, cards: curio.cards } } };
     if (legacyFacePlan && command.type === "establishImminentThreat" && oldPlan && game.dungeon)
       game = { ...game, dungeon: { ...game.dungeon, faceTheThreatEmbarkPlan: oldPlan } };
     events = result.events;
   }
   return { game, events };
+}
+
+function legacyCoveCurioRangeInvalid(start: QuestStart, commandCount: number): boolean {
+  const legacyCount = start.legacyCoveCurioCommandCount;
+  return (
+    legacyCount !== undefined &&
+    (legacyCount > commandCount || !start.contentPacks?.includes("cove"))
+  );
+}
+
+function hasHistoricalCoveCurioHold(snapshot: unknown): boolean {
+  const curio = (snapshot as GameState | null)?.dungeon?.curio;
+  const active = curio?.active;
+  if (
+    typeof active?.cardId !== "string" ||
+    !active.cardId.startsWith("curio:cove:") ||
+    typeof active.blockedReason !== "string" ||
+    !active.blockedReason.includes("（R-048 / Q-60 停点模板）") ||
+    !Array.isArray(curio?.cards)
+  )
+    return false;
+  const card = curio.cards.find((card) => card?.id === active.cardId);
+  return (
+    Array.isArray(card?.rows) &&
+    card.rows.some((row: { effect?: unknown } | null) => row?.effect === null)
+  );
 }
 function replayCommands(commands: QuestSave["commands"]): Command[] {
   return commands.map((command): Command => {
@@ -248,6 +295,8 @@ export function createQuestSave(
   });
   if ((save.start.legacyCardReviewCommandCount ?? 0) > save.commands.length)
     throw new Error("旧卡牌口径的命令范围超出日志，未保存");
+  if (legacyCoveCurioRangeInvalid(save.start, save.commands.length))
+    throw new Error("旧 Cove 奇物口径与内容包或命令范围不一致，未保存");
   const restored = replay(save.start, replayCommands(save.commands), sources);
   if (save.campaignLevel !== readCampaignLevel(restored.game.dungeon ?? {}))
     throw new Error("战役等级与任务入口及命令日志不一致，未保存");
@@ -299,10 +348,19 @@ export function loadQuestSave(
     (save.start.legacyCardReviewCommandCount ?? 0) > commands.length
   )
     throw new Error("旧卡牌口径的命令范围与存档版本或日志不一致");
-  const start =
+  const legacyStart =
     legacySave && commands.length
       ? { ...save.start, legacyCardReviewCommandCount: commands.length }
       : save.start;
+  if (legacyCoveCurioRangeInvalid(legacyStart, commands.length))
+    throw new Error("旧 Cove 奇物口径与内容包或命令范围不一致，未替换当前进度");
+  const start =
+    legacyStart.legacyCoveCurioCommandCount === undefined &&
+    legacyStart.contentPacks?.includes("cove") &&
+    commands.length > 0 &&
+    hasHistoricalCoveCurioHold(save.snapshot)
+      ? { ...legacyStart, legacyCoveCurioCommandCount: commands.length }
+      : legacyStart;
   const restored = replay(start, commands, sources);
   if (
     save.campaignLevel !== undefined &&

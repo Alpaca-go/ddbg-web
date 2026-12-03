@@ -1,3 +1,6 @@
+import type { CurioCard } from "../../../../data/src/core/curios/curio";
+import { legacyCoveCurioCard } from "../../cove/curios/legacy-curio";
+
 const legacyRulePaths: Readonly<Record<string, readonly string[]>> = {
   actor_damage_bonus: ["actorDamage"],
   allies_stress: ["alliesStress"],
@@ -138,17 +141,7 @@ export function upgradeLegacyCatalogRules(
         !Array.isArray(card.rows)
       )
         return value;
-      const previous = {
-        ...card,
-        rows: card.rows.map((value: unknown) => {
-          const row = record(value);
-          const type = record(row?.effect)?.type;
-          return type === "stress" || type === "rollProvision"
-            ? value
-            : { ...row, effect: null, reason: "Q-186：Cove Curio 效果图标待核对" };
-        }),
-      };
-      return equal(value, previous) ? card : value;
+      return equal(value, legacyCoveCurioCard(card as CurioCard)) ? card : value;
     });
   };
   const upgradeBattle = (old: unknown, current: unknown): unknown =>
