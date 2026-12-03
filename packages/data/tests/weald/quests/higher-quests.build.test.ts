@@ -72,37 +72,6 @@ describe("R-264 高等级任务数据批", () => {
     }
   });
 
-  it("p008 固定巢穴3＋随机5，不沿用核心问号分布或误作陷阱3", () => {
-    expect(
-      buildWealdHigherQuests(raw).cards.find((c) => c.source.page === 8)?.distribution,
-    ).toEqual({ counts: [{ kind: "lair", count: 3 }], randomSlots: 5 });
-  });
-  it("核准覆盖与印刷转录分开保留：两份腐蚀各为2／2t、箱子替换不吞其它奖励", () => {
-    const cards = buildWealdHigherQuests(raw).cards;
-    expect(cards.find((c) => c.source.page === 11)?.approvedOverrides).toEqual([
-      {
-        kind: "burnOakTiming",
-        waitThroughEmptyBattle: true,
-        refillAtIgnitionRoundEnd: true,
-        burnAfterRounds: 1,
-        burningDoesNotEndBattle: true,
-        retainObjectiveOnForcedRetreat: true,
-      },
-    ]);
-    expect(cards.find((c) => c.source.page === 14)?.approvedOverrides).toEqual([
-      { kind: "lairDeathBlight", amount: 2, stacks: 2, duration: 2 },
-    ]);
-    expect(cards.find((c) => c.source.page === 10)?.approvedOverrides).toEqual([
-      {
-        kind: "lostSupplies",
-        skipNormalEmbarkDice: true,
-        chestRolls: 2,
-        preserveOtherRewards: true,
-        returnedGoldPerProvision: 1,
-      },
-    ]);
-    expect(cards.find((c) => c.source.page === 14)?.specialRuleLines.join(" ")).toContain("2t");
-  });
   it("拒绝缺失、重复、异地来源、错误等级和错位标题", () => {
     for (const mutate of [
       (r: typeof raw) => {

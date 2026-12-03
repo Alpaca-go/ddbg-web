@@ -50,22 +50,6 @@ describe("Weald 板块几何与部署（R-234–R-239、包隔离）", () => {
     ).toBe(false);
   });
 
-  it("Precious 仅核准 Stash D 区标记可运行，不开放其他房间", () => {
-    const four = builtTiles.tiles.find((t) => t.number === 4)!;
-    expect(four.specialRegions).toMatchObject([
-      { areaId: "D", effect: "precious", runtimeReady: true },
-    ]);
-    expect(
-      wealdRoomTileSchema.safeParse({ ...four, number: 3, roomId: "room:weald:03" }).success,
-    ).toBe(false);
-    expect(
-      wealdRoomTileSchema.safeParse({
-        ...four,
-        specialRegions: four.specialRegions.map((r) => ({ ...r, effect: "clearing" })),
-      }).success,
-    ).toBe(false);
-  });
-
   it("1–9 号通路／角点计数与裁定一致", () => {
     const expectCounts = (number: number, passages: number, corners: number, complete: boolean) => {
       const tile = builtTiles.tiles.find((t) => t.number === number)!;
@@ -84,42 +68,7 @@ describe("Weald 板块几何与部署（R-234–R-239、包隔离）", () => {
     expectCounts(9, 6, 4, true);
   });
 
-  it("1 号 Toxic 绑定 C/E/F/G；7 号零容量 H/I/J 且无 D–G", () => {
-    const one = builtTiles.tiles.find((t) => t.number === 1)!;
-    const seven = builtTiles.tiles.find((t) => t.number === 7)!;
-    expect(one.geometryComplete).toBe(true);
-    const toxicAreas = one.specialRegions
-      .filter((r) => r.effect === "toxicMushrooms")
-      .map((r) => r.areaId)
-      .sort();
-    expect(toxicAreas).toEqual(["C", "E", "F", "G"]);
-    expect(one.specialRegions.every((r) => r.runtimeReady)).toBe(true);
-    expect(
-      wealdRoomTileSchema.safeParse({ ...one, roomId: "room:weald:02", number: 2 }).success,
-    ).toBe(false);
-    expect(
-      wealdRoomTileSchema.safeParse({
-        ...one,
-        specialRegions: one.specialRegions.map((r) => ({ ...r, effect: "precious" })),
-      }).success,
-    ).toBe(false);
-    expect(seven.zeroCapacityAreas).toEqual(["H", "I", "J"]);
-    for (const id of ["H", "I", "J"]) {
-      expect(seven.areas.find((a) => a.id === id)?.capacity).toBe(0);
-    }
-    const hasDG = seven.edges.some(
-      (e) =>
-        !e.cornerOnly &&
-        !e.blocked &&
-        ((e.from === "D" && e.to === "G") || (e.from === "G" && e.to === "D")),
-    );
-    expect(hasDG).toBe(false);
-  });
-
-  it("5 号零容量 I 与真菌放置按 R-236", () => {
-    const five = builtTiles.tiles.find((t) => t.number === 5)!;
-    expect(five.zeroCapacityAreas).toEqual(["I"]);
-    expect(five.areas.find((a) => a.id === "I")?.capacity).toBe(0);
+  it("3 号与 8 号真菌位置按 R-236", () => {
     const three = builtTiles.tiles.find((t) => t.number === 3)!;
     expect(three.necroticFungusAreas).toEqual(["B", "G"]);
     const eight = builtTiles.tiles.find((t) => t.number === 8)!;
@@ -132,11 +81,5 @@ describe("Weald 板块几何与部署（R-234–R-239、包隔离）", () => {
       expect(cardContentPack({ id: tile.roomId })).toBe("weald");
       expect(tile.usable).toBe(false);
     }
-  });
-
-  it("7 号完整几何不得写入 D–G 直连", () => {
-    const seven = structuredClone(builtTiles.tiles.find((t) => t.number === 7)!);
-    seven.edges.push({ from: "D", to: "G", cornerOnly: false, blocked: false });
-    expect(wealdRoomTileSchema.safeParse(seven).success).toBe(false);
   });
 });

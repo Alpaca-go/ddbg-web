@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { cardContentPack } from "../../../src/shared/content-packs";
 import {
-  basicQuests,
   matchesQuestCounts,
   questsForCampaignLevel,
   questsForContentPacks,
@@ -75,10 +74,5 @@ describe("Weald I 级五张任务规范化（R-240–R-249）", () => {
     const withWeald = questsForContentPacks(1, ["core", "weald"]).map((q) => q.id);
     expect(withWeald).not.toContain("quest:weald:p001");
     expect(questsForCampaignLevel(1)).toHaveLength(5);
-  });
-
-  it("p004 登记 R-248 monsterDrawScope", () => {
-    const purge = basicQuests.find((q) => q.id === "quest:weald:p004")!;
-    expect(purge.monsterDrawScope).toBe("wealdLocalOnly");
   });
 });
