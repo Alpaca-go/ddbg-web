@@ -115,11 +115,16 @@ describe("Cove I 级开图出征（整合分支）", () => {
         if (cardId === COVE_PELAGIC_GROUPER_CARD_ID) {
           expect(card).toMatchObject({
             life: 9,
-            speed: 1,
-            dodge: 0,
+            speed: 2,
+            dodge: 1,
+            stanceGroups: [
+              { stances: ["aggressive", "defensive"], skill: 1 },
+              { stances: ["ranged", "support"], skill: 2 },
+            ],
             resistances: [{ key: "bleed_resist", naming: "confirmed" }],
           });
         } else if (cardId === "monster_medium:cove:p016") {
+          expect(card).toMatchObject({ innateProtection: true, rules: { shuffleResist: true } });
           expect(readMonsterAttackView(card, 1)).toMatchObject({
             status: "ready",
             view: {

@@ -74,7 +74,8 @@ describe("Cove I 级普通怪物规范化（Q-186 / 内容包隔离）", () => {
     const deep = built.monster_medium.cards.find((c) => c.id === "monster_medium:cove:p010");
     if (!deep || !hasMonsterSkills(deep)) throw new Error("Deep Stinger 缺失");
     expect(deep.life).toBe(7);
-    expect(deep.speed).toBe(1);
+    expect(deep.speed).toBe(2);
+    expect(deep.dodge).toBe(1);
     expect(deep.rules?.coveProfile?.ruling).toBe("R-COVE-232");
     expect(deep.skills[0]?.rules?.coveAttack).toMatchObject({
       name: "Shocker",

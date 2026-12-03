@@ -69,3 +69,7 @@ Pelagic Grouper（medium FRONT p7–9）的 Seaward Slash 与 Spearfishing 均�
 图标依据见 [12 月 3 日 13 枚词典记录](./cove-kyries-2026-12-03-13-icons-dictionary.md) 与 [10 点伤口核准](./cove-t62u-merged-into-2026-12-03.md)。
 
 II 级 Uca Major 的 Arterial Pinch 现有提取为 Bleed 3×3t、Debuff 2t，Tidal Slam 为 Stun 1t、Push 3。两张大型卡的色标与中型参考卡配对仍待核图。III 级 Squiffy Ghast 的 Offkilter Jig 红卡已核准为负面怪癖图标，仍需确认真实卡面位置、触发时机和是否实际抽牌，当前效果行漏录该图标。
+
+## 普通 I 级战斗面复核
+
+对照中型怪物 FRONT p7、p10、p13、p16 与核心规则书 R24。Pelagic Grouper 和 Deep Stinger 都是 Dodge 1、Speed 2。Pelagic Grouper 在进攻／防御固定用技能 1，远程／辅助固定用技能 2。Sea Maggot 和 Pelagic Guardian 都是 Dodge 0、Speed 1，胸甲标记为常驻 Protection。Guardian 左栏还印有位移抗性。以上复核只涉及普通出征目录，Boss 召唤面另行对齐。
