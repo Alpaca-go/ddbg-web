@@ -179,6 +179,7 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 Kyries 在「Cove 扩展」群点名：**B4 `afe6664db9`、B6 `e473d2b695` 确定并入 `a2e7f1dd7b`**。rank **1094–1095** 仅更新 `notes`（2026-12-03 确认、非分布 kind、`merged_into=`）；指纹与 `decor` key 不变。见 [`docs/reviews/cove-b4b6-quantity-badge-merge-2026-12-03.md`](../../docs/reviews/cove-b4b6-quantity-badge-merge-2026-12-03.md)。
 
 **未改 rulings**；**先不合入**。
+
 # Cove 巢穴房 be78e95113（Kyries 2026-12-03）
 
 rank **1232**；独立 `room_type`（Lair Room／巢穴房）；copy-key keep-hash。
@@ -189,4 +190,12 @@ rank **1232**；独立 `room_type`（Lair Room／巢穴房）；copy-key keep-ha
 
 同步：`COVE_QUEST_TOKEN_HASH` 写入 `lair`；Cove 任务 normalized 底栏 counts 重建（p002、p004、p006–p007、p010–p012）。
 
-禁写未动：`584507e207`、`5281dfacce`、`1154a8a4d4`；未改开图逻辑、未改 `docs/rulings.md`。**先不合入**。
+# Cove p001 Dark Room `584507e207`（Kyries 2026-12-03）
+
+整合分支 rank **1233**（错开 #883 的 1232）。
+
+| iconId       | key        | merged_into（notes） |
+| ------------ | ---------- | -------------------- |
+| `584507e207` | `room_type` | `af3ce426ec`         |
+
+底栏：`COVE_QUEST_TOKEN_HASH` 登记 `quest:cove:p001:front:10` → `dark`；p001 分布合计 **8**。
