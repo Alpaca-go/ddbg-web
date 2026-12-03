@@ -1,4 +1,5 @@
 import { upgradeLegacyCatalogRules } from "./legacy-catalog-rules";
+import { legacyCoveCurioCard } from "../../cove/curios/legacy-curio";
 import { migrateLegacyCardIds } from "./legacy-card-ids";
 import { DARKEST_BOSS_CATALOG_CARD_IDS } from "../../core/bosses/darkest/darkest-boss-catalog";
 import { RUINS_BOSS_CATALOG_CARD_IDS } from "../../core/bosses/ruins/ruins-combat-levels";
@@ -15,7 +16,6 @@ import { FUNDRAISER_PROMPT } from "../dungeon/dungeon-quest";
 import type { Command, GameEvent, GameState } from "../core/command";
 import { normalizeContentPacks } from "../../../../data/src/shared/content-packs";
 import { basicQuestEnabledForContentPacks } from "../../../../data/src/core/quests/basic-quests";
-import { legacyCoveCurioCard } from "../../cove/curios/legacy-curio";
 
 /** 忽略JSON键顺序及不可序列化的undefined；保留数组/牌堆顺序。 */
 function canonical(value: unknown): string {
