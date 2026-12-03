@@ -15,7 +15,7 @@ import {
   drawAndMaterializeRoomDistribution,
   nonObjectiveRoomTokenPoolCopiesPerKind,
 } from "../../../../data/src/core/rooms/room-distribution-expand";
-import layout from "../../../../data/normalized/corebox/dungeon_layout_p001.json";
+import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import { expandRoomDistributionForEmbark } from "../../../src/shared/core/room-distribution-expand";
 import { createRng } from "../../../src/shared/core/rng";

@@ -4,7 +4,7 @@ import { curioFileSchema } from "../../../../data/src/shared/curios/curio";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { GameState } from "../../../src/shared/core/command";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
-import layout from "../../../../data/normalized/corebox/dungeon_layout_p001.json";
+import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
 import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
 import { drawDungeonCurio } from "../../../src/shared/dungeon/dungeon-curio";
 

@@ -10,7 +10,7 @@ import type { ApplyResult, GameState, Command } from "../../../src/shared/core/c
 import type { CoreTrinketId } from "../../../../data/src/core/trinkets/core-trinket-bindings";
 import { nextBattleRoll } from "../../../src/shared/battle/battle-roll";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
-import layout from "../../../../data/normalized/corebox/dungeon_layout_p001.json";
+import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
 import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
 import trinkets from "../../../../data/normalized/corebox/trinket.json";
 import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";

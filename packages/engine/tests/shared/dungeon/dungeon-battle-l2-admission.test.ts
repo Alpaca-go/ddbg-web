@@ -10,7 +10,7 @@ import {
 import { createCampaignQuestSandbox } from "../../helpers/campaign-quest-sandbox";
 import { naturalHamletStart } from "../../helpers/guild-quest";
 import { coreQuestSources, coreParty } from "../../helpers/core-quest";
-import layout from "../../../../data/normalized/corebox/dungeon_layout_p001.json";
+import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
 import reduceDistribution from "../../../../data/normalized/corebox/reduce_to_rubble_distribution.json";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import { createTrinketPool } from "../../../src/shared/trinkets/trinket-acquisition";
