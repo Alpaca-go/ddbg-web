@@ -161,7 +161,7 @@ import {
   shouldSkipCurioDrawInCurioRoom,
   withLargeMonsterSpawnGuard,
 } from "../../core/bosses/threat-passive-runtime";
-import { recordRuinsBossDefeatOnThreatCleared } from "../../core/bosses/establish-imminent-threat";
+import { recordLocationBossDefeatsOnThreatCleared } from "../../core/bosses/establish-imminent-threat";
 import { buildWealdHigherMonsterCatalog } from "../../weald/monsters/higher-monster-catalog";
 import { approvedWealdTaskMonster } from "../../weald/monsters/task-monster-catalog";
 import { forcedWealdTaskOutsideIds } from "../../weald/quests/task-forced-monsters";
@@ -803,7 +803,7 @@ export function finishDungeonBattle(state: GameState): ApplyResult {
       ? (() => {
           const { activeBossThreatScriptId: _cleared, ...rest } = returnedDungeon;
           void _cleared;
-          return recordRuinsBossDefeatOnThreatCleared(rest, clearedThreatId);
+          return recordLocationBossDefeatsOnThreatCleared(rest, clearedThreatId);
         })()
       : returnedDungeon,
     defeatedMonsterCardIds,

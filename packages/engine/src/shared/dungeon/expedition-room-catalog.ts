@@ -24,10 +24,10 @@ export function readExpeditionRoomRegion(
   if (
     d.locationBossThreats &&
     d.bossLocationSources &&
-    d.bossExpeditionRegion === "weald" &&
+    (d.bossExpeditionRegion === "weald" || d.bossExpeditionRegion === "cove") &&
     d.questDistribution?.questId === "quest:p019"
   )
-    return "weald";
+    return d.bossExpeditionRegion;
   return expeditionRegionForQuestId(readBasicQuest(d.questDistribution)?.id);
 }
 

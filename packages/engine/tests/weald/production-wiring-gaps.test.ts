@@ -29,7 +29,7 @@ const wealdProduction = {
   contentPacks: ["core", "weald"] as const,
 };
 
-function withoutBossExpeditionRegion<T extends { bossExpeditionRegion?: "weald" }>(
+function withoutBossExpeditionRegion<T extends { bossExpeditionRegion?: "weald" | "cove" }>(
   dungeon: T,
 ): Omit<T, "bossExpeditionRegion"> {
   const { bossExpeditionRegion: _r, ...rest } = dungeon;

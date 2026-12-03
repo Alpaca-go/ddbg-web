@@ -1,7 +1,12 @@
 import { ensureShriekerIBossScriptRegistered } from "../../weald/bosses/shrieker/shrieker-i";
 import { nextExpeditionLocationDecks } from "../../shared/hamlet/hamlet-location-embark";
 import { ensurePounderIBossScriptRegistered } from "../../weald/bosses/pounder/pounder-i";
-import { wealdThreatPool } from "../../weald/bosses/threat-pool";
+import {
+  actAdvanceLocationThreatDrawBlocked,
+  expansionBossDefeatsForActAdvance,
+  locationThreatPool,
+  useLocationThreatPoolOnActAdvance,
+} from "../../weald/bosses/threat-pool";
 import { ensureCampaignBossScriptsRegistered } from "../../shared/core/registry";
 import { requireFaceTheThreatEmbarkPlanForSandbox } from "./face-the-threat-embark-runtime";
 import type { CampaignLevel } from "../../../../data/src/core/quests/basic-quests";
@@ -14,11 +19,15 @@ import { applyActiveBossThreatToDungeon } from "./apply-active-boss-threat";
 import { ensureCoreBossScriptsRegistered } from "./necromancer/necromancer-i";
 import { getBossScript } from "./registry";
 import {
+  coveBossIdentityForScriptId,
   imminentThreatPoolForCampaign,
   resolveScriptIdForDescriptionCard,
   ruinsBossIdentityForScriptId,
   unregisteredImminentThreatHold,
+  wealdBossIdentityForScriptId,
+  type CoveBossIdentity,
   type RuinsBossIdentity,
+  type WealdBossIdentity,
 } from "./threat-description-catalog";
 import { readActiveBossThreatScriptId } from "./threat-campaign";
 import type { BossScriptId } from "./types";
@@ -32,6 +41,7 @@ export type EstablishImminentThreatCommand = {
   readonly pounderBossBattles?: true | undefined;
   readonly shriekerBossBattles?: true | undefined;
   readonly wealdHigherBosses?: true | undefined;
+  readonly coveHigherBosses?: true | undefined;
 };
 
 export type DrawImminentThreatAfterActAdvanceCommand = {
@@ -88,6 +98,39 @@ export function recordRuinsBossDefeatOnThreatCleared(
   return { ...d, defeatedRuinsBossIdentities: appendDefeatedRuinsBoss(d, identity) };
 }
 
+function appendDefeatedLocationBoss<T extends string>(
+  prev: readonly T[] | undefined,
+  identity: T,
+): readonly T[] {
+  const list = prev ?? [];
+  if (list.includes(identity)) return list;
+  return [...list, identity];
+}
+
+/** 清除迫近威胁后记录地点 Boss 击败（遗迹／Weald／Cove 分轨）。 */
+export function recordLocationBossDefeatsOnThreatCleared(
+  d: DungeonState,
+  clearedScriptId: BossScriptId,
+): DungeonState {
+  let next = recordRuinsBossDefeatOnThreatCleared(d, clearedScriptId);
+  if (!d.locationBossThreats) return next;
+  const weald: WealdBossIdentity | undefined = wealdBossIdentityForScriptId(clearedScriptId);
+  if (weald) {
+    next = {
+      ...next,
+      defeatedWealdBossIdentities: appendDefeatedLocationBoss(next.defeatedWealdBossIdentities, weald),
+    };
+  }
+  const cove: CoveBossIdentity | undefined = coveBossIdentityForScriptId(clearedScriptId);
+  if (cove) {
+    next = {
+      ...next,
+      defeatedCoveBossIdentities: appendDefeatedLocationBoss(next.defeatedCoveBossIdentities, cove),
+    };
+  }
+  return next;
+}
+
 function applyImminentThreatDraw(
   state: GameState,
   pool: readonly string[],
@@ -102,7 +145,9 @@ function applyImminentThreatDraw(
   const cursor = d.cursor + rngDraws;
   if (d.shriekerBossBattles) ensureShriekerIBossScriptRegistered();
   if (d.pounderDungeonThreats) ensurePounderIBossScriptRegistered();
-  if (d.wealdHigherBosses) ensureCampaignBossScriptsRegistered(d.contentPacks);
+  if (d.wealdHigherBosses || d.contentPacks?.includes("cove")) {
+    ensureCampaignBossScriptsRegistered(d.contentPacks);
+  }
   const scriptId = resolveScriptIdForDescriptionCard(
     cardId,
     d.contentPacks,
@@ -209,7 +254,7 @@ export function establishImminentThreat(
   if (level !== 1) return rejectBattleCommand(state, "战役开局定威胁须为战役 I 级（spec §2.4）");
   let pool: readonly string[];
   try {
-    pool = command.locationBosses ? wealdThreatPool(d, 1) : imminentThreatPoolForCampaign(1, []);
+    pool = command.locationBosses ? locationThreatPool(d, 1) : imminentThreatPoolForCampaign(1, []);
   } catch (error) {
     return rejectBattleCommand(state, error instanceof Error ? error.message : "地点威胁来源无效");
   }
@@ -231,24 +276,33 @@ export function establishImminentThreat(
       : state,
     pool,
     command.locationBosses
-      ? "Weald W3：混洗启用地点的 I 级 Boss 描述卡"
+      ? "W3：混洗启用地点的 I 级 Boss 描述卡抽 1 张"
       : "spec §2.4 洗 4 张 I 级 Ruins Boss 描述卡抽 1 张",
   );
   let next = result.state.dungeon!;
+  const coveBossOnP019 =
+    next.activeBossThreatScriptId?.startsWith("boss:cove:") &&
+    next.contentPacks?.includes("cove");
   if (
     command.locationSources &&
     (next.activeBossThreatScriptId === "boss:weald:hag:1" ||
       (command.shriekerBossBattles && next.activeBossThreatScriptId === "boss:weald:shrieker:1") ||
       (command.pounderBossBattles &&
-        next.activeBossThreatScriptId === "boss:weald:brigandPounder:1")) &&
+        next.activeBossThreatScriptId === "boss:weald:brigandPounder:1") ||
+      coveBossOnP019) &&
     d.questDistribution?.questId === "quest:p019"
   ) {
     if (d.phase !== "awaitingProvisions")
       return rejectBattleCommand(state, "Weald Boss 地点来源只能在 p019 开局补给前重建（W3）");
     try {
       const decks = nextExpeditionLocationDecks(next, "quest:p019");
-      if (!decks) return rejectBattleCommand(state, "Weald Boss 缺少地点来源（W3）");
-      next = { ...next, ...decks, bossExpeditionRegion: "weald" };
+      if (!decks)
+        return rejectBattleCommand(
+          state,
+          coveBossOnP019 ? "Cove Boss 缺少地点来源（W3）" : "Weald Boss 缺少地点来源（W3）",
+        );
+      const bossExpeditionRegion = coveBossOnP019 ? ("cove" as const) : ("weald" as const);
+      next = { ...next, ...decks, bossExpeditionRegion };
     } catch (error) {
       return rejectBattleCommand(
         state,
@@ -295,24 +349,24 @@ export function drawImminentThreatAfterActAdvance(
       state,
       "升幕抽迫近威胁须战役 II 级及以上（spec §2.2 / R35）；完整升幕步骤仍待接",
     );
-  if (d.locationBossThreats && !d.wealdHigherBosses)
+  if (actAdvanceLocationThreatDrawBlocked(d, level))
     return rejectBattleCommand(
       state,
       "Weald II／III 级 Boss 描述来源及升幕尚未核准接通（W3／R-048）",
     );
   const defeated = d.defeatedRuinsBossIdentities ?? [];
-  if (
-    defeated.length + (d.wealdHigherBosses ? (d.defeatedWealdBossIdentities?.length ?? 0) : 0) !==
-    ((level - 1) as number)
-  )
+  const expansionDefeats = expansionBossDefeatsForActAdvance(d);
+  if (defeated.length + expansionDefeats !== (level - 1))
     return rejectBattleCommand(
       state,
-      `升幕抽牌需已击败 ${level - 1} 个 Ruins Boss（当前 ${defeated.length}）；击败 Boss 后由 finishDungeonBattle 记录`,
+      useLocationThreatPoolOnActAdvance(d)
+        ? `升幕抽牌需已击败 ${level - 1} 个战役 Boss（遗迹与已选地点合计；当前遗迹 ${defeated.length}、扩展 ${expansionDefeats}）`
+        : `升幕抽牌需已击败 ${level - 1} 个 Ruins Boss（当前 ${defeated.length}）；击败 Boss 后由 finishDungeonBattle 记录`,
     );
   let pool: readonly string[];
   try {
-    pool = d.wealdHigherBosses
-      ? wealdThreatPool(d, level as CampaignLevel)
+    pool = useLocationThreatPoolOnActAdvance(d)
+      ? locationThreatPool(d, level as CampaignLevel)
       : imminentThreatPoolForCampaign(level as CampaignLevel, defeated);
   } catch (error) {
     return rejectBattleCommand(state, error instanceof Error ? error.message : "地点威胁来源无效");

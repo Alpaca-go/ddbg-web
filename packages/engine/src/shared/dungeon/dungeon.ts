@@ -207,6 +207,7 @@ export type DungeonState = {
   readonly bossLocationSources?: true;
   /** W3：显式高等级描述来源；缺失保留原高等级停点。 */
   readonly wealdHigherBosses?: true;
+  readonly coveHigherBosses?: true;
   /** R-270：新命令显式启用，旧日志仍完整掷骰后忽略。 */
   readonly shriekerProvisionSkipRolls?: true;
   /** 显式试验版本：仅接 Pounder I 地牢威胁，村庄仍保留停点。 */
@@ -219,8 +220,9 @@ export type DungeonState = {
     readonly campaignLevel: import("../../../../data/src/core/quests/basic-quests").CampaignLevel;
   }[];
   /** W3：本趟 p019 的地点，威胁清除后仍供回村守恒读取。 */
-  readonly bossExpeditionRegion?: "weald";
+  readonly bossExpeditionRegion?: "weald" | "cove";
   readonly defeatedWealdBossIdentities?: readonly import("../../weald/catalog").WealdBossIdentity[];
+  readonly defeatedCoveBossIdentities?: readonly import("../../cove/catalog").CoveBossIdentity[];
   /** 本战役已击败的 Ruins Boss（升幕抽下一张威胁时排除，spec §2.2）。 */
   readonly defeatedRuinsBossIdentities?: readonly import("../../core/bosses/threat-description-catalog").RuinsBossIdentity[];
   /** 准备结束后抽到的下一任务候选项，选定后清除。 */

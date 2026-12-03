@@ -91,8 +91,15 @@ export type { SetActiveBossThreatCommand } from "./set-active-boss-threat";
 export {
   drawImminentThreatAfterActAdvance,
   establishImminentThreat,
+  recordLocationBossDefeatsOnThreatCleared,
   recordRuinsBossDefeatOnThreatCleared,
 } from "./establish-imminent-threat";
+export {
+  actAdvanceLocationThreatDrawBlocked,
+  expansionBossDefeatsForActAdvance,
+  locationThreatPool,
+  useLocationThreatPoolOnActAdvance,
+} from "./location-threat-pool";
 export type {
   DrawImminentThreatAfterActAdvanceCommand,
   EstablishImminentThreatCommand,
@@ -115,6 +122,8 @@ export {
   COVE_BOSS_DESCRIPTION_CARD_ID,
   COVE_BOSS_IDENTITIES,
   coveBossIdentityForDescriptionCard,
+  coveBossIdentityForScriptId,
+  wealdBossIdentityForScriptId,
 } from "./threat-description-catalog";
 export type {
   RuinsBossIdentity,

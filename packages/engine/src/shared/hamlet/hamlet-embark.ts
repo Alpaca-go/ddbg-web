@@ -613,6 +613,7 @@ export function chooseNextQuest(
       : {}),
     ...(d.bossLocationSources ? { bossLocationSources: true as const } : {}),
     ...(d.wealdHigherBosses ? { wealdHigherBosses: true as const } : {}),
+    ...(d.coveHigherBosses ? { coveHigherBosses: true as const } : {}),
     ...(d.shriekerProvisionSkipRolls ? { shriekerProvisionSkipRolls: true as const } : {}),
     ...(d.pounderDungeonThreats ? { pounderDungeonThreats: true as const } : {}),
     ...(d.pounderHamletThreats ? { pounderHamletThreats: true as const } : {}),
@@ -625,6 +626,9 @@ export function chooseNextQuest(
       : {}),
     ...(d.defeatedRuinsBossIdentities
       ? { defeatedRuinsBossIdentities: d.defeatedRuinsBossIdentities }
+      : {}),
+    ...(d.defeatedCoveBossIdentities
+      ? { defeatedCoveBossIdentities: d.defeatedCoveBossIdentities }
       : {}),
     explorationSetup: {
       dungeonLevel: campaignLevel,

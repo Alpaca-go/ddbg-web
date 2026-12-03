@@ -74,7 +74,7 @@ it("old provision rolls, higher acts, Darkest and returning campaigns do not acq
     expect(needsInitialThreat({ ...d, ...patch })).toBe(false);
 });
 
-it("Stygian＋核心＋Weald 显示七位 Boss 池说明", () => {
+it("Stygian＋核心＋Weald 显示地点 Boss 池说明", () => {
   const base = initial();
   const stygian = {
     ...base,
@@ -85,7 +85,7 @@ it("Stygian＋核心＋Weald 显示七位 Boss 池说明", () => {
       contentPacks: ["core", "weald"] as const,
     },
   };
-  expect(render(stygian)).toContain("七位 Boss");
+  expect(render(stygian)).toContain("洗入同一堆");
   const production = {
     locationBosses: true,
     locationSources: true,
@@ -101,13 +101,13 @@ it("Stygian＋核心＋Weald 显示七位 Boss 池说明", () => {
   expect(drawn.state.dungeon!.locationBossThreats).toBe(true);
 });
 
-it("核心＋Weald 显示七位 Boss 与未开放提示；未知 Boss 结果暂停补给", () => {
+it("核心＋Weald 显示地点 Boss 池与未开放提示；未知 Boss 结果暂停补给", () => {
   const base = initial();
   const selected = {
     ...base,
     dungeon: { ...base.dungeon!, contentPacks: ["core", "weald"] as const },
   };
-  expect(render(selected)).toContain("七位 Boss");
+  expect(render(selected)).toContain("洗入同一堆");
   const held = {
     ...selected,
     dungeon: {
