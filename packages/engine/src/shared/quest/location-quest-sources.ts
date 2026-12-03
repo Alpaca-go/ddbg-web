@@ -36,12 +36,8 @@ export function rebuildLocationQuestDecks(
   if (location === "ruins") return rebuildCoreQuestDecks(selected);
   if (location === "cove") {
     const higher = level === 2 || level === 3;
-    if (
-      (level !== 1 && !higher) ||
-      !packs?.includes("cove") ||
-      !selected.cove
-    )
-      throw new Error("Cove 地点来源需要已选内容包、核准等级与完整目录");
+    if ((level !== 1 && level !== 2 && level !== 3) || !packs?.includes("cove") || !selected.cove)
+      throw new Error("Cove 地点来源需要已选内容包、已登记任务等级与完整核准目录");
     const local: CoveQuestSources = selected.cove;
     const commonIds = new Set(
       selected.monsters

@@ -73,10 +73,7 @@ function areaLegalForSummonEnd(state: GameState, areaId: string): boolean {
   const battle = state.battle!;
   const area = battle.areas.find((a) => a.id === areaId);
   if (!area || !Number.isSafeInteger(area.capacity)) return false;
-  if (
-    (wealdMechanicsActive(state) || coveMechanicsActive(state)) &&
-    area.zeroCapacity === true
-  )
+  if ((wealdMechanicsActive(state) || coveMechanicsActive(state)) && area.zeroCapacity === true)
     return false;
   return area.capacity! >= 1;
 }

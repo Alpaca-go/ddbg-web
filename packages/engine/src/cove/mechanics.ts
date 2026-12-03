@@ -21,10 +21,7 @@ export function coveMechanicsActive(state: GameState): boolean {
 
 /** 从已核实 Cove 板块投影战斗区域；仅 coveMechanics 为 true 时标记零容量。 */
 export function coveRoomTileBattleAreas(
-  tile: Pick<
-    CoveRoomTileGeometry,
-    "geometryVerified" | "areas" | "edges" | "zeroCapacityAreas"
-  >,
+  tile: Pick<CoveRoomTileGeometry, "geometryVerified" | "areas" | "edges" | "zeroCapacityAreas">,
   options: { readonly coveMechanics: boolean },
 ): readonly BattleArea[] {
   if (tile.geometryVerified !== true) throw new Error("Cove 房间几何尚未核实（R-048）");

@@ -7,6 +7,7 @@ import {
 } from "../tiles/dungeon-layout";
 import {
   FORMAL_WEALD_HIGHER_TASK_QUEST_IDS,
+  isFormalCoveHigherTaskQuest,
   isSandboxCoveEmbarkQuest,
   isSandboxWealdEmbarkQuest,
 } from "./basic-quests";
@@ -48,7 +49,7 @@ export function formalCoveProductionEmbarkAllowed(
   packs?: readonly ContentPackId[],
 ): boolean {
   if (expeditionRegion !== "cove" || !packs?.includes("cove")) return false;
-  return isSandboxCoveEmbarkQuest(questId);
+  return isSandboxCoveEmbarkQuest(questId) || isFormalCoveHigherTaskQuest(questId);
 }
 
 /** Kyries 2026-12-01：Cove I 级正式 Stygian（与 Standard/Radiant 共用 p001–p005 白名单；II/III Stygian 见 #882）。 */

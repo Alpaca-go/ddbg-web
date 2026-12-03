@@ -8,6 +8,7 @@ import {
 } from "../../../../data/src/core/quests/basic-quests";
 import { sandboxExpeditionEmbarkBlockReason } from "../../../../data/src/core/quests/quest-map-pairing";
 import {
+  isFormalCoveHigherTaskQuest,
   isSandboxCoveEmbarkQuest,
   isSandboxWealdEmbarkQuest,
 } from "../../../../data/src/core/quests/basic-quests";
@@ -124,6 +125,7 @@ export function createCoreDungeonQuest(
       ("bossQuest" in quest && quest.bossQuest) ||
       isSandboxWealdEmbarkQuest(questId) ||
       isSandboxCoveEmbarkQuest(questId) ||
+      isFormalCoveHigherTaskQuest(questId) ||
       whispering ||
       advanced);
   const locationBlock = quest
@@ -278,6 +280,8 @@ export function createCoreDungeonQuest(
     game = { ...game, dungeon: { ...game.dungeon, wealdHigherQuestOffers } };
   if (advanced && game.dungeon)
     game = { ...game, dungeon: { ...game.dungeon, campaignLevel: quest.level } };
+  if (coveSandbox && quest && isFormalCoveHigherTaskQuest(questId) && game.dungeon)
+    game = { ...game, dungeon: { ...game.dungeon, campaignLevel: quest.level as 2 | 3 } };
   if (whispering && game.dungeon)
     game = { ...game, dungeon: { ...game.dungeon, whisperingWoodsQuest: true, campaignLevel: 3 } };
   if (draw && game.dungeon)

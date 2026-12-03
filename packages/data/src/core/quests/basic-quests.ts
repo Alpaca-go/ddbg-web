@@ -837,6 +837,27 @@ export function isSandboxCoveEmbarkQuest(questId: string): questId is SandboxCov
   return (SANDBOX_COVE_EMBARK_QUEST_IDS as readonly string[]).includes(questId);
 }
 
+/** II／III 正式生产路径（须选 Cove 包；村庄 II/III 堆与沙盒列表；无 SPECIAL 运行时）。 */
+export const FORMAL_COVE_HIGHER_TASK_QUEST_IDS = [
+  "quest:cove:p006",
+  "quest:cove:p007",
+  "quest:cove:p008",
+  "quest:cove:p009",
+  "quest:cove:p010",
+  "quest:cove:p011",
+  "quest:cove:p012",
+  "quest:cove:p013",
+  "quest:cove:p014",
+  "quest:cove:p015",
+] as const;
+export type FormalCoveHigherTaskQuestId = (typeof FORMAL_COVE_HIGHER_TASK_QUEST_IDS)[number];
+
+export function isFormalCoveHigherTaskQuest(
+  questId: string,
+): questId is FormalCoveHigherTaskQuestId {
+  return (FORMAL_COVE_HIGHER_TASK_QUEST_IDS as readonly string[]).includes(questId);
+}
+
 /** II／III 正式生产路径（`wealdHigherQuestOffers: "tasks-v1"`，R-264／R-265／R-272）。 */
 export const FORMAL_WEALD_HIGHER_TASK_QUEST_IDS = [
   "quest:weald:p006",
@@ -867,7 +888,12 @@ export function sandboxEmbarkQuestsForPacks(packs?: readonly ContentPackId[]) {
     result = [...result, ...basicQuests.filter((q) => isSandboxWealdEmbarkQuest(q.id))];
   }
   if (packs?.includes("cove")) {
-    result = [...result, ...basicQuests.filter((q) => isSandboxCoveEmbarkQuest(q.id))];
+    result = [
+      ...result,
+      ...basicQuests.filter(
+        (q) => isSandboxCoveEmbarkQuest(q.id) || isFormalCoveHigherTaskQuest(q.id),
+      ),
+    ];
   }
   return result;
 }

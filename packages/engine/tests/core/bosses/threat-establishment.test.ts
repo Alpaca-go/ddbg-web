@@ -245,8 +245,20 @@ describe("定威胁 / Imminent Threat 正式流程", () => {
     };
     expect(game.dungeon!.activeBossThreatScriptId).toBe(SIREN_I_SCRIPT_ID);
     const script = getBossScript(SIREN_I_SCRIPT_ID)!;
-    expect(eldritchMonsterDamageBonusFromBossThreat(script)).toBe(2);
-    expect(bossThreatHamletBlockedBuildings(game.dungeon!)).toContain("abbey");
+    expect(eldritchMonsterDamageBonusFromBossThreat(script)).toBe(0);
+    expect(bossThreatHamletBlockedBuildings(game.dungeon!)).not.toContain("abbey");
+    expect(
+      runBossHook(script, "threatPassiveDungeon", {
+        scriptId: SIREN_I_SCRIPT_ID,
+        side: "dungeon",
+      }).status,
+    ).toBe("stub");
+    expect(
+      runBossHook(script, "threatPassiveHamlet", {
+        scriptId: SIREN_I_SCRIPT_ID,
+        side: "hamlet",
+      }).status,
+    ).toBe("stub");
   });
 
   it("The Flesh I 描述卡解析脚本并挂接 activeBossThreatScriptId（Warrens；Ruins 开局池不含）", () => {
