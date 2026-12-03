@@ -25,20 +25,32 @@
         {
           "printed": "1 {icon:eebbb64c26} 3t",
           "iconId": "eebbb64c26",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "status",
+            "kind": "bleed",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
           "printed": "{icon:604a7d83ac} 2t",
           "iconId": "604a7d83ac",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "status",
+            "kind": "debuff",
+            "duration": 2
+          },
+          "reason": null
         },
         {
           "printed": "10 {icon:011ae63e02}",
           "iconId": "011ae63e02",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "gold",
+            "amount": 10
+          },
+          "reason": null
         }
       ]
     },
@@ -56,20 +68,32 @@
         {
           "printed": "{icon:188b149a77}",
           "iconId": "188b149a77",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "negative",
+            "count": 1
+          },
+          "reason": null
         },
         {
           "printed": "1 {icon:d05cfb9165} 3t",
           "iconId": "d05cfb9165",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "status",
+            "kind": "blight",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
           "printed": "5 {icon:bbe8342098}",
           "iconId": "bbe8342098",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "gold",
+            "amount": 5
+          },
+          "reason": null
         },
         {
           "printed": "{icon:ae45f5bcb3}",
@@ -105,20 +129,31 @@
         {
           "printed": "{icon:bc4c4c71d2}",
           "iconId": "bc4c4c71d2",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "negative",
+            "count": 1
+          },
+          "reason": null
         },
         {
           "printed": "{icon:604a7d83ac} 2t",
           "iconId": "604a7d83ac",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "status",
+            "kind": "debuff",
+            "duration": 2
+          },
+          "reason": null
         },
         {
           "printed": "10 {icon:011ae63e02}",
           "iconId": "011ae63e02",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "gold",
+            "amount": 10
+          },
+          "reason": null
         }
       ]
     },
@@ -145,20 +180,32 @@
         {
           "printed": "{icon:51ee2324e3}",
           "iconId": "51ee2324e3",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "negative",
+            "count": 1
+          },
+          "reason": null
         },
         {
           "printed": "{icon:1951b03736}",
           "iconId": "1951b03736",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawDisease",
+            "count": 1
+          },
+          "reason": null
         },
         {
           "printed": "1 {icon:fd239b3b43} 3t",
           "iconId": "fd239b3b43",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "status",
+            "kind": "bleed",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         }
       ]
     },
@@ -185,20 +232,33 @@
         {
           "printed": "1 {icon:d05cfb9165} 3t",
           "iconId": "d05cfb9165",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "status",
+            "kind": "blight",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
           "printed": "{icon:604a7d83ac} 2t",
           "iconId": "604a7d83ac",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "status",
+            "kind": "debuff",
+            "duration": 2
+          },
+          "reason": null
         },
         {
           "printed": "{icon:4fbd5890e2}",
           "iconId": "4fbd5890e2",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "positive",
+            "count": 1
+          },
+          "reason": null
         }
       ]
     },
@@ -216,26 +276,41 @@
         {
           "printed": "{icon:188b149a77}",
           "iconId": "188b149a77",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "negative",
+            "count": 1
+          },
+          "reason": null
         },
         {
           "printed": "1 {icon:d05cfb9165} 3t",
           "iconId": "d05cfb9165",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "status",
+            "kind": "blight",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
           "printed": "5 {icon:011ae63e02}",
           "iconId": "011ae63e02",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "gold",
+            "amount": 5
+          },
+          "reason": null
         },
         {
           "printed": "{icon:780a0a8ba6}",
           "iconId": "780a0a8ba6",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawTrinket",
+            "count": 1
+          },
+          "reason": null
         }
       ]
     },
@@ -253,26 +328,43 @@
         {
           "printed": "{icon:51ee2324e3}",
           "iconId": "51ee2324e3",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "negative",
+            "count": 1
+          },
+          "reason": null
         },
         {
           "printed": "1 {icon:eebbb64c26} 3t",
           "iconId": "eebbb64c26",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "status",
+            "kind": "bleed",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
           "printed": "{icon:604a7d83ac} 2t",
           "iconId": "604a7d83ac",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "status",
+            "kind": "debuff",
+            "duration": 2
+          },
+          "reason": null
         },
         {
           "printed": "{icon:4fbd5890e2}",
           "iconId": "4fbd5890e2",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "positive",
+            "count": 1
+          },
+          "reason": null
         }
       ]
     },
@@ -290,26 +382,42 @@
         {
           "printed": "1 {icon:eebbb64c26} 3t",
           "iconId": "eebbb64c26",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "status",
+            "kind": "bleed",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
           "printed": "{icon:1951b03736}",
           "iconId": "1951b03736",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawDisease",
+            "count": 1
+          },
+          "reason": null
         },
         {
           "printed": "{icon:604a7d83ac} 2t",
           "iconId": "604a7d83ac",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "status",
+            "kind": "debuff",
+            "duration": 2
+          },
+          "reason": null
         },
         {
           "printed": "{icon:4fbd5890e2}",
           "iconId": "4fbd5890e2",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "positive",
+            "count": 1
+          },
+          "reason": null
         }
       ]
     },
@@ -336,20 +444,31 @@
         {
           "printed": "{icon:bc4c4c71d2}",
           "iconId": "bc4c4c71d2",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "negative",
+            "count": 1
+          },
+          "reason": null
         },
         {
           "printed": "{icon:604a7d83ac} 2t",
           "iconId": "604a7d83ac",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "status",
+            "kind": "debuff",
+            "duration": 2
+          },
+          "reason": null
         },
         {
           "printed": "10 {icon:011ae63e02}",
           "iconId": "011ae63e02",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "gold",
+            "amount": 10
+          },
+          "reason": null
         }
       ]
     },
@@ -376,20 +495,31 @@
         {
           "printed": "{icon:51ee2324e3}",
           "iconId": "51ee2324e3",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "negative",
+            "count": 1
+          },
+          "reason": null
         },
         {
           "printed": "{icon:1951b03736}",
           "iconId": "1951b03736",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawDisease",
+            "count": 1
+          },
+          "reason": null
         },
         {
           "printed": "{icon:8585fa8523} 2t",
           "iconId": "8585fa8523",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "status",
+            "kind": "debuff",
+            "duration": 2
+          },
+          "reason": null
         }
       ]
     },
@@ -416,14 +546,23 @@
         {
           "printed": "{icon:188b149a77}",
           "iconId": "188b149a77",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "negative",
+            "count": 1
+          },
+          "reason": null
         },
         {
           "printed": "1 {icon:d05cfb9165} 3t",
           "iconId": "d05cfb9165",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "status",
+            "kind": "blight",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
           "printed": "{icon:ae45f5bcb3}",
@@ -450,20 +589,32 @@
         {
           "printed": "{icon:51ee2324e3}",
           "iconId": "51ee2324e3",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "negative",
+            "count": 1
+          },
+          "reason": null
         },
         {
           "printed": "1 {icon:eebbb64c26} 3t",
           "iconId": "eebbb64c26",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "status",
+            "kind": "bleed",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
           "printed": "{icon:1951b03736}",
           "iconId": "1951b03736",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawDisease",
+            "count": 1
+          },
+          "reason": null
         },
         {
           "printed": "{icon:ae45f5bcb3}",
@@ -490,26 +641,41 @@
         {
           "printed": "1 {icon:eebbb64c26} 3t",
           "iconId": "eebbb64c26",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "status",
+            "kind": "bleed",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
           "printed": "5 {icon:011ae63e02}",
           "iconId": "011ae63e02",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "gold",
+            "amount": 5
+          },
+          "reason": null
         },
         {
           "printed": "{icon:4bfe02849b}",
           "iconId": "4bfe02849b",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "positive",
+            "count": 1
+          },
+          "reason": null
         },
         {
           "printed": "{icon:780a0a8ba6}",
           "iconId": "780a0a8ba6",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawTrinket",
+            "count": 1
+          },
+          "reason": null
         }
       ]
     },
@@ -527,26 +693,41 @@
         {
           "printed": "{icon:51ee2324e3}",
           "iconId": "51ee2324e3",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "negative",
+            "count": 1
+          },
+          "reason": null
         },
         {
           "printed": "1 {icon:eebbb64c26} 3t",
           "iconId": "eebbb64c26",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "status",
+            "kind": "bleed",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
           "printed": "10 {icon:011ae63e02}",
           "iconId": "011ae63e02",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "gold",
+            "amount": 10
+          },
+          "reason": null
         },
         {
           "printed": "{icon:780a0a8ba6}",
           "iconId": "780a0a8ba6",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawTrinket",
+            "count": 1
+          },
+          "reason": null
         }
       ]
     },
@@ -573,14 +754,22 @@
         {
           "printed": "{icon:bc4c4c71d2}",
           "iconId": "bc4c4c71d2",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "negative",
+            "count": 1
+          },
+          "reason": null
         },
         {
           "printed": "{icon:604a7d83ac} 2t",
           "iconId": "604a7d83ac",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "status",
+            "kind": "debuff",
+            "duration": 2
+          },
+          "reason": null
         },
         {
           "printed": "{icon:ae45f5bcb3}",
@@ -607,26 +796,41 @@
         {
           "printed": "{icon:51ee2324e3}",
           "iconId": "51ee2324e3",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "negative",
+            "count": 1
+          },
+          "reason": null
         },
         {
           "printed": "1 {icon:eebbb64c26} 3t",
           "iconId": "eebbb64c26",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "status",
+            "kind": "bleed",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
           "printed": "5 {icon:011ae63e02}",
           "iconId": "011ae63e02",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "gold",
+            "amount": 5
+          },
+          "reason": null
         },
         {
           "printed": "{icon:780a0a8ba6}",
           "iconId": "780a0a8ba6",
-          "effect": null,
-          "reason": "Q-186：Cove Curio 效果图标待核对"
+          "effect": {
+            "type": "drawTrinket",
+            "count": 1
+          },
+          "reason": null
         }
       ]
     }

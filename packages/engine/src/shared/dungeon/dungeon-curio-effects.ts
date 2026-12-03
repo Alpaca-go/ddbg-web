@@ -1,6 +1,11 @@
 import { shriekerSkipsProvisionRolls } from "../../weald/bosses/shrieker/shrieker-provision-version";
 import { curioRewardTheft } from "../../core/bosses/ruins/higher-ruins-threat";
-import { buildCurioResolutionSteps, type CurioEffect } from "../../../../data/src/core/curios/curio";
+import {
+  buildCurioResolutionSteps,
+  isNegativeCurioEffect,
+  type CurioEffect,
+} from "../../../../data/src/core/curios/curio";
+import { coveCurioNegativeEffectsOnly } from "../../cove/quests/curio-quest";
 import { dungeonCurioCatalogValid } from "./dungeon-curio-catalog";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
 import type { DungeonState } from "./dungeon";
@@ -122,7 +127,10 @@ export function resolveCurioRows(state: GameState): ApplyResult {
     return block(
       `${card.id} p${card.source.page} 待确认（R-048 / Q-60 停点模板）：${resolved.rows.map((r) => `${r.printed}（${r.reason}）`).join("；")}；未结算任何效果，不把未知行判作负面或装饰`,
     );
-  const steps = resolved.steps;
+  const steps =
+    active.roomId !== undefined && coveCurioNegativeEffectsOnly(d)
+      ? resolved.steps.filter(({ effect }) => isNegativeCurioEffect(effect))
+      : resolved.steps;
   const index = active.effectIndex ?? 0;
   const remainingEffects = steps
     .slice(index)
@@ -141,8 +149,7 @@ export function resolveCurioRows(state: GameState): ApplyResult {
     hero.stress < 0 ||
     hero.stress > 9 ||
     !Number.isSafeInteger(
-      d.gold +
-        remainingEffects.reduce((sum, e) => sum + (e.type === "gold" ? e.amount : 0), 0),
+      d.gold + remainingEffects.reduce((sum, e) => sum + (e.type === "gold" ? e.amount : 0), 0),
     )
   )
     return block("金币 / 压力 / 行序数据无效（R-048）");
