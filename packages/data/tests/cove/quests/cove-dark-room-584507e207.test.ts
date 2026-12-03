@@ -16,7 +16,7 @@ describe("Cove dark room 584507e207（Kyries 2026-12-03 merged_into af3ce426ec�
   it("词典保留指纹并写明 merged_into=af3ce426ec", () => {
     const row = additions.find((icon) => icon.iconId === COVE_DARK_HASH);
     expect(row).toBeDefined();
-    expect(row!.rank).toBe(1232);
+    expect(row!.rank).toBe(1233);
     expect(row!.iconId).toBe("584507e207");
     expect(row!.key).toBe("room_type");
     expect(row!.meaning_en).toBe("Dark Room");

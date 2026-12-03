@@ -55,27 +55,15 @@ describe("Cove II/III 出征开图（包隔离）", () => {
   it.each([
     "quest:cove:p006",
     "quest:cove:p007",
+    "quest:cove:p008",
+    "quest:cove:p009",
     "quest:cove:p010",
     "quest:cove:p011",
     "quest:cove:p012",
-  ] as const)("底栏含待确认 lair hash、不足 8：%s 包隔离通过但开图被拒", (questId) => {
-    expect(sandboxExpeditionEmbarkBlockReason("cove", questId, ["core"])).toMatch(/R-272/);
-    const quest = basicQuests.find((q) => q.id === questId)!;
-    expect(roomDistributionTokenTotal(quest.distribution)).toBeLessThan(8);
-    expect(sandboxExpeditionEmbarkBlockReason("cove", questId, packs)).toBeNull();
-    expect(() => pickEmbarkQuestMapLayout(asQuestMapPairingQuest(quest), 1)).toThrow(/QuestMap/);
-    expect(() =>
-      createCoreDungeonQuest(1, questId, "radiant", coreParty, coveSources, true, "full", packs),
-    ).toThrow(/房间槽|代币|QuestMap/);
-  });
-
-  it.each([
-    "quest:cove:p008",
-    "quest:cove:p009",
     "quest:cove:p013",
     "quest:cove:p014",
     "quest:cove:p015",
-  ] as const)("%s 底栏满 8 可沙盒开图", (questId) => {
+  ] as const)("%s 底栏满 8 可沙盒开图（含 #883 lair 入典后）", (questId) => {
     const quest = basicQuests.find((q) => q.id === questId)!;
     expect(roomDistributionTokenTotal(quest.distribution)).toBe(8);
     expect(sandboxExpeditionEmbarkBlockReason("cove", questId, packs)).toBeNull();

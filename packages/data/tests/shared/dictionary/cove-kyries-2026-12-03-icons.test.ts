@@ -1,20 +1,21 @@
 import additions from "../../../dictionary/print-icon-additions.json";
 import { describe, expect, it } from "vitest";
 
+/** 整合分支错开 #883（1232）/#887（1233）后为 1234–1246 */
 const BATCH = [
-  { label: "F6", iconId: "0f98c11a08", key: "life", rank: 1232, value: 60, valueInGlyph: true },
-  { label: "F26", iconId: "3954e5a006", key: "life", rank: 1233, value: 30, valueInGlyph: true },
-  { label: "F27", iconId: "3b173828d1", key: "skill_number", rank: 1234 },
-  { label: "F13", iconId: "1d881fa183", key: "debuff", rank: 1235 },
-  { label: "F50", iconId: "6e3eba6f1a", key: "debuff", rank: 1236 },
-  { label: "F112", iconId: "f809025a0b", key: "debuff", rank: 1237 },
-  { label: "F63", iconId: "9ef3662236", key: "bleed", rank: 1238 },
-  { label: "F72", iconId: "a94f653061", key: "damage", rank: 1239, value: 2, valueInGlyph: true },
-  { label: "F80", iconId: "c3ad16245d", key: "disease", rank: 1240 },
-  { label: "I25", iconId: "6c5de8d976", key: "loot_token_placement", rank: 1241 },
-  { label: "E31", iconId: "9a4d9c733a", key: "monster_support", rank: 1242 },
-  { label: "F90", iconId: "d47ccadef0", key: "negative_quirk", rank: 1243 },
-  { label: "I40", iconId: "a1f68d40d7", key: "high_ground", rank: 1244 },
+  { label: "F6", iconId: "0f98c11a08", key: "life", rank: 1234, value: 60, valueInGlyph: true },
+  { label: "F26", iconId: "3954e5a006", key: "life", rank: 1235, value: 30, valueInGlyph: true },
+  { label: "F27", iconId: "3b173828d1", key: "skill_number", rank: 1236 },
+  { label: "F13", iconId: "1d881fa183", key: "debuff", rank: 1237 },
+  { label: "F50", iconId: "6e3eba6f1a", key: "debuff", rank: 1238 },
+  { label: "F112", iconId: "f809025a0b", key: "debuff", rank: 1239 },
+  { label: "F63", iconId: "9ef3662236", key: "bleed", rank: 1240 },
+  { label: "F72", iconId: "a94f653061", key: "damage", rank: 1241, value: 2, valueInGlyph: true },
+  { label: "F80", iconId: "c3ad16245d", key: "disease", rank: 1242 },
+  { label: "I25", iconId: "6c5de8d976", key: "loot_token_placement", rank: 1243 },
+  { label: "E31", iconId: "9a4d9c733a", key: "monster_support", rank: 1244 },
+  { label: "F90", iconId: "d47ccadef0", key: "negative_quirk", rank: 1245 },
+  { label: "I40", iconId: "a1f68d40d7", key: "high_ground", rank: 1246 },
 ] as const;
 
 const UNTOUCHED = new Set(["48dba55bf2", "730a1c073a", "ec94a38a82"]);
@@ -22,7 +23,7 @@ const UNTOUCHED = new Set(["48dba55bf2", "730a1c073a", "ec94a38a82"]);
 describe("Cove Kyries 2026-12-03：13 枚点名图标", () => {
   const byId = new Map(additions.map((row) => [row.iconId, row]));
 
-  it("rank 1232–1244 全部在 additions，key 与 merged_into 口径", () => {
+  it("rank 1234–1246 全部在 additions，key 与 merged_into 口径", () => {
     for (const row of BATCH) {
       const entry = byId.get(row.iconId);
       expect(entry, row.label).toBeDefined();
