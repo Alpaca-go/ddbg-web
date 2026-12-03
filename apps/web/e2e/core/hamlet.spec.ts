@@ -641,7 +641,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await saveQuestAndWait(page);
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
-  expect(await readNomadDisplay()).toEqual(display);
+  await expect.poll(readNomadDisplay).toEqual(display);
   await page
     .getByRole("button", { name: /^购买 / })
     .first()
