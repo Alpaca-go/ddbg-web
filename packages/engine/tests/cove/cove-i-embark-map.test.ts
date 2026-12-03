@@ -16,7 +16,12 @@ import { rebuildLocationQuestDecks } from "../../src/shared/quest/location-quest
 import type { MonsterPoolDeckState } from "../../src/shared/core/monster-pool-runtime";
 import { dungeonMonsterPoolThrough } from "../../src/shared/core/monster-pool-runtime";
 import { applyCommand } from "../../src/shared/core/command";
-import { COVE_PELAGIC_GROUPER_CARD_ID } from "../../../data/src/cove/monsters/monster-pool";
+import {
+  COVE_LEVEL_ONE_COMBAT_CARD_IDS,
+  COVE_PELAGIC_GROUPER_CARD_ID,
+} from "../../../data/src/cove/monsters/monster-pool";
+import { readMonsterAttackView } from "../../src/shared/core/monster-skill";
+import { readMonsterSelfStatuses } from "../../src/shared/core/monster-self-status";
 import { createQuestSave, loadQuestSave } from "../../src/shared/quest/quest-save";
 import { createCoreDungeonQuest } from "../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty, coreQuestSources } from "../helpers/core-quest";
@@ -39,7 +44,7 @@ const coveSources = {
 };
 
 describe("Cove I 级开图出征（整合分支）", () => {
-  it("Pelagic Grouper 从正式地点牌堆部署并开战，待审怪仍保留部署", () => {
+  it("核准怪从正式地点牌堆部署并开战，待审怪仍保留部署", () => {
     const game = createCoreDungeonQuest(
       17,
       "quest:cove:p002",
@@ -76,7 +81,7 @@ describe("Cove I 级开图出征（整合分支）", () => {
         },
       },
     };
-    for (const cardId of [COVE_PELAGIC_GROUPER_CARD_ID, "monster_medium:cove:p004"]) {
+    for (const cardId of [...COVE_LEVEL_ONE_COMBAT_CARD_IDS, "monster_medium:cove:p004"]) {
       const local = catalog.filter((entry) => entry.cardId === cardId);
       const common = catalog.filter(
         (entry) =>
@@ -101,18 +106,49 @@ describe("Cove I 级开图出征（整合分支）", () => {
         ),
       ).toBe(true);
       const started = applyCommand(deployed.state, { type: "startDungeonBattle" });
-      if (cardId === COVE_PELAGIC_GROUPER_CARD_ID) {
+      if (COVE_LEVEL_ONE_COMBAT_CARD_IDS.includes(cardId)) {
         expect(started.events.filter((event) => event.type === "commandRefused")).toEqual([]);
-        expect(
-          started.state.battle?.entities.find((entry) => entry.monsterCardId === cardId),
-        ).toMatchObject({
-          life: 9,
-          dodge: 0,
-        });
-        expect(started.state.battle?.monsters?.find((entry) => entry.id === cardId)).toMatchObject({
-          speed: 1,
-          resistances: [{ key: "bleed_resist", naming: "confirmed" }],
-        });
+        expect(started.state.battle?.entities.some((entry) => entry.monsterCardId === cardId)).toBe(
+          true,
+        );
+        const card = started.state.battle!.monsters!.find((entry) => entry.id === cardId)!;
+        if (cardId === COVE_PELAGIC_GROUPER_CARD_ID) {
+          expect(card).toMatchObject({
+            life: 9,
+            speed: 1,
+            dodge: 0,
+            resistances: [{ key: "bleed_resist", naming: "confirmed" }],
+          });
+        } else if (cardId === "monster_medium:cove:p016") {
+          expect(readMonsterAttackView(card, 1)).toMatchObject({
+            status: "ready",
+            view: {
+              rules: {
+                statuses: [expect.objectContaining({ kind: "bleed", amount: 2, duration: 2 })],
+              },
+            },
+          });
+          expect(readMonsterSelfStatuses(card, 2)).toMatchObject({
+            status: "ready",
+            effects: [
+              expect.objectContaining({ kind: "guard", duration: 1 }),
+              expect.objectContaining({ kind: "buff", duration: 2 }),
+            ],
+          });
+        } else {
+          for (const skill of card.skills)
+            expect(readMonsterAttackView(card, skill.slot)).toMatchObject({
+              status: "ready",
+              view: {
+                targetDisease: true,
+                rules: {
+                  statuses: expect.arrayContaining([
+                    expect.objectContaining({ kind: "debuff", scope: "target" }),
+                  ]),
+                },
+              },
+            });
+        }
       } else {
         expect(started.state).toBe(deployed.state);
         expect(started.events).toEqual([expect.objectContaining({ type: "commandRefused" })]);
@@ -151,10 +187,10 @@ describe("Cove I 级开图出征（整合分支）", () => {
           battleCatalog: {
             ...d.battleCatalog!,
             monsters: d.battleCatalog!.monsters.map((card) =>
-              card.id === COVE_PELAGIC_GROUPER_CARD_ID
+              COVE_LEVEL_ONE_COMBAT_CARD_IDS.includes(card.id)
                 ? {
                     id: card.id,
-                    name: "Pelagic Grouper",
+                    name: card.name,
                     level: 1,
                     life: 1,
                     dodge: 0,

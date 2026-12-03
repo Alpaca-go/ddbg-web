@@ -10,7 +10,7 @@ describe("Cove I 级怪物地点牌堆实体（R9–R10、C1；Q-186 未核准�
     const instances = buildCoveLevelOneMonsterInstances(medium);
     expect(instances).toHaveLength(17);
     expect(instances.filter((entry) => entry.combatReady).map((entry) => entry.instanceId)).toEqual(
-      ["monster-deck:cove:p007", "monster-deck:cove:p008", "monster-deck:cove:p009"],
+      Array.from({ length: 11 }, (_, i) => `monster-deck:cove:p${String(i + 7).padStart(3, "0")}`),
     );
     expect(new Set(instances.map((entry) => entry.instanceId)).size).toBe(17);
     expect(instances.map((entry) => entry.instanceId)).toEqual(

@@ -5260,7 +5260,25 @@
               "damage": 1,
               "range": 1,
               "targets": 1,
-              "effectSignatures": ["{45f3b5fdda}{11005c7ecb}1t,{6e3eba6f1a}1t,{c3ad16245d}"]
+              "effectSignatures": ["{45f3b5fdda}{11005c7ecb}1t,{6e3eba6f1a}1t,{c3ad16245d}"],
+              "effects": [
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "stun",
+                  "duration": 1
+                },
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "debuff",
+                  "duration": 1
+                },
+                {
+                  "type": "disease",
+                  "scope": "target"
+                }
+              ]
             }
           }
         },
@@ -5568,7 +5586,26 @@
               "damage": 3,
               "range": 0,
               "targets": 1,
-              "effectSignatures": ["{45f3b5fdda}2{eed8b5a202}2t,{f809025a0b}2t,{c3ad16245d}"]
+              "effectSignatures": ["{45f3b5fdda}2{eed8b5a202}2t,{f809025a0b}2t,{c3ad16245d}"],
+              "effects": [
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "bleed",
+                  "duration": 2,
+                  "amount": 2
+                },
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "debuff",
+                  "duration": 2
+                },
+                {
+                  "type": "disease",
+                  "scope": "target"
+                }
+              ]
             }
           }
         }
@@ -6620,7 +6657,19 @@
               "damage": 3,
               "range": 1,
               "targets": 1,
-              "effectSignatures": ["{45f3b5fdda}{1d881fa183}2t,{c3ad16245d}"]
+              "effectSignatures": ["{45f3b5fdda}{1d881fa183}2t,{c3ad16245d}"],
+              "effects": [
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "debuff",
+                  "duration": 2
+                },
+                {
+                  "type": "disease",
+                  "scope": "target"
+                }
+              ]
             }
           }
         }
@@ -7647,7 +7696,16 @@
               "damage": 4,
               "range": 1,
               "targets": 1,
-              "effectSignatures": ["{45f3b5fdda}2{2c09683bde}2t"]
+              "effectSignatures": ["{45f3b5fdda}2{2c09683bde}2t"],
+              "effects": [
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "bleed",
+                  "duration": 2,
+                  "amount": 2
+                }
+              ]
             }
           }
         },
@@ -7814,7 +7872,21 @@
               "slot": 2,
               "name": "Barnacle Barrier",
               "target": "Self",
-              "effectSignatures": ["{4dcff60584}Self{bfd00db7ca}1t,{ce0f6cf784}2t"]
+              "effectSignatures": ["{4dcff60584}Self{bfd00db7ca}1t,{ce0f6cf784}2t"],
+              "effects": [
+                {
+                  "type": "status",
+                  "scope": "self",
+                  "kind": "guard",
+                  "duration": 1
+                },
+                {
+                  "type": "status",
+                  "scope": "self",
+                  "kind": "buff",
+                  "duration": 2
+                }
+              ]
             }
           }
         }

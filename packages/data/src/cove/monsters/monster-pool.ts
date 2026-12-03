@@ -7,6 +7,12 @@ import {
 import { normalizedMonsterLargeFileSchema } from "../../shared/schema";
 
 export const COVE_PELAGIC_GROUPER_CARD_ID = "monster_medium:cove:p007";
+export const COVE_LEVEL_ONE_COMBAT_CARD_IDS: readonly string[] = [
+  COVE_PELAGIC_GROUPER_CARD_ID,
+  "monster_medium:cove:p010",
+  "monster_medium:cove:p013",
+  "monster_medium:cove:p016",
+];
 
 const instanceSchema = z.strictObject({
   instanceId: z.string().regex(/^monster-deck:cove:p\d{3}$/),
@@ -22,7 +28,9 @@ export const coveLevelOneMonsterInstancesSchema = z
   .length(17)
   .superRefine((instances, ctx) => {
     if (
-      instances.some((entry) => entry.combatReady && entry.cardId !== COVE_PELAGIC_GROUPER_CARD_ID)
+      instances.some(
+        (entry) => entry.combatReady && !COVE_LEVEL_ONE_COMBAT_CARD_IDS.includes(entry.cardId),
+      )
     )
       ctx.addIssue({ code: "custom", message: "Cove I 级实体包含未经核准的战斗卡" });
     if (new Set(instances.map((entry) => entry.instanceId)).size !== 17)
@@ -64,7 +72,7 @@ export function buildCoveLevelOneMonsterInstances(
       cardId: card.id,
       edge,
       stanceSlots: 1 as const,
-      combatReady: card.id === COVE_PELAGIC_GROUPER_CARD_ID,
+      combatReady: COVE_LEVEL_ONE_COMBAT_CARD_IDS.includes(card.id),
     }));
   });
   return coveLevelOneMonsterInstancesSchema.parse(instances);

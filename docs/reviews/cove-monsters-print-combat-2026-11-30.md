@@ -58,12 +58,14 @@
 
 Pelagic Grouper（medium FRONT p7–9）的 Seaward Slash 与 Spearfishing 均无附加效果行。正式 I 级地点牌堆的三张副本已接入战斗，使用本稿核对的攻击、抗性与选招记录。旧存档可从可信回放恢复原占位目录，继续严格校验牌序、游标和玩家状态。
 
-| 怪物                       | 接线进度与剩余复核                                                                                                                 |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Deep Stinger（p10–12）     | 12 月 3 日词典已核准 Shocker 的 1t Debuff、Salty Gouge 的 2t Debuff 和两招的 Disease 图样。下一批逐位置复核目标和触发后可接线。    |
-| Sea Maggot（p13–15）       | Brine 的 2t 图样已有 Debuff 词条，同行末项是 Disease。正式普通牌堆仍待接线。Siren 召唤物曾临时按 Blight 解释，需对照同页一并核对。 |
-| Pelagic Guardian（p16–17） | 当前提取为 Octosestus 目标流血 2×2t，Barnacle Barrier 自身 Guard 1t、Buff 2t。需对照卡面与召唤物版本，验证两种效果的实际结算。     |
-| Drowned Thrall（p4–6）     | The Revenge 的 10 点伤口已有 12 月 3 日核准记录。需落实攻击结算后的受伤主体、时序及死亡交接。                                      |
-| Pelagic Shaman（p1–3）     | 需核 Call of the Deep 的治疗和 Buff 目标，以及技能 3 的选招条件。                                                                  |
+| 怪物                       | 接线进度与剩余复核                                                                                                                        |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Deep Stinger（p10–12）     | 三张副本已接正式战斗。Shocker 结算 Stun 1t、Debuff 1t、Disease。Salty Gouge 结算 Bleed 2×2t、Debuff 2t、Disease。                         |
+| Sea Maggot（p13–15）       | 三张副本已接正式战斗。Brine 结算 Debuff 2t、Disease。Siren 召唤物同一处修正在独立 Boss PR。                                               |
+| Pelagic Guardian（p16–17） | 两张副本已接正式战斗。Octosestus 施加 Bleed 2×2t，Barnacle Barrier 无需攻骰，施加自身 Guard 1t、Buff 2t。Siren 的 II 级召唤版本仍待比对。 |
+| Drowned Thrall（p4–6）     | The Revenge 的 10 点伤口已有 12 月 3 日核准记录。需落实攻击结算后的受伤主体、时序及死亡交接。                                             |
+| Pelagic Shaman（p1–3）     | 需核 Call of the Deep 的治疗和 Buff 目标，以及技能 3 的选招条件。                                                                         |
 
 图标依据见 [12 月 3 日 13 枚词典记录](./cove-kyries-2026-12-03-13-icons-dictionary.md) 与 [10 点伤口核准](./cove-t62u-merged-into-2026-12-03.md)。
+
+II 级 Uca Major 的 Arterial Pinch 现有提取为 Bleed 3×3t、Debuff 2t，Tidal Slam 为 Stun 1t、Push 3。两张大型卡的色标与中型参考卡配对仍待核图。III 级 Squiffy Ghast 的 Offkilter Jig 红卡已核准为负面怪癖图标，仍需确认真实卡面位置、触发时机和是否实际抽牌，当前效果行漏录该图标。

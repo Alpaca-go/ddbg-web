@@ -11,7 +11,7 @@ import mediumHigher from "../../../../data/normalized/extension/cove/monster_med
 import largeHigher from "../../../../data/normalized/extension/cove/monster_large_higher.json";
 import type { MonsterCardView } from "../../shared/core/monster-skill";
 import type { SkillSegment } from "../../core/heroes/hero-skill";
-import { COVE_PELAGIC_GROUPER_CARD_ID } from "../../../../data/src/cove/monsters/monster-pool";
+import { COVE_LEVEL_ONE_COMBAT_CARD_IDS } from "../../../../data/src/cove/monsters/monster-pool";
 
 type CoveEmbarkMonster = MonsterCardView & {
   readonly name: string;
@@ -21,6 +21,8 @@ type CoveEmbarkMonster = MonsterCardView & {
 };
 
 const confirmedIcon = (key: string) => ({ key, naming: "confirmed" as const });
+const icon = (key: string): SkillSegment => ({ type: "icon", icon: confirmedIcon(key) });
+const text = (text: string): SkillSegment => ({ type: "text", text });
 
 /** 旧 Cove 出征存档的身份占位投影。 */
 export function legacyCoveLevelOneMonster(
@@ -65,7 +67,8 @@ export function buildCoveEmbarkMonsterCatalog(): CoveEmbarkMonster[] {
       skills: [],
       verification: { unverified: true },
     };
-    if (identity.id !== COVE_PELAGIC_GROUPER_CARD_ID) return legacyCoveLevelOneMonster(base);
+    if (!COVE_LEVEL_ONE_COMBAT_CARD_IDS.includes(identity.id))
+      return legacyCoveLevelOneMonster(base);
 
     const profile = "skills" in source ? source.rules?.coveProfile : undefined;
     if (
@@ -73,17 +76,17 @@ export function buildCoveEmbarkMonsterCatalog(): CoveEmbarkMonster[] {
       profile.cardId !== identity.id ||
       profile.level !== 1 ||
       !("skills" in source) ||
-      source.skills.length !== 2 ||
-      new Set(source.skills.map((skill) => skill.slot)).size !== 2 ||
+      source.skills.length < 1 ||
+      new Set(source.skills.map((skill) => skill.slot)).size !== source.skills.length ||
       source.skills.some(
         (skill) =>
           !skill.rules?.coveAttack ||
           skill.rules.coveAttack.cardId !== identity.id ||
           skill.rules.coveAttack.slot !== skill.slot ||
-          skill.effect_lines.length !== 0,
+          skill.effect_lines.length > 0 !== Boolean(skill.rules.coveAttack.effects?.length),
       )
     )
-      throw new Error("Cove Pelagic Grouper 缺少已核准战斗字段");
+      throw new Error(`Cove 缺少已核准战斗字段：${identity.id}`);
     return {
       ...base,
       life: profile.life,
@@ -98,19 +101,64 @@ export function buildCoveEmbarkMonsterCatalog(): CoveEmbarkMonster[] {
       skills: source.skills.map((skill) => {
         const attack = skill.rules!.coveAttack!;
         const { crit, criticalDamage, acc, damage, range, targets } = attack;
+        if (attack.shuffle || skill.target !== attack.target)
+          throw new Error(`Cove 普通攻击字段不完整：${identity.id} / ${skill.slot}`);
+        const self = attack.target === "Self";
+        const rangeIcon = confirmedIcon("range");
+        const effects = attack.effects;
+        const effectLines: SkillSegment[][] = [];
+        if (effects?.length) {
+          const line = self ? [icon("self_effects"), text("Self")] : [icon("target_effects")];
+          for (const [index, effect] of effects.entries()) {
+            if (index) line.push(text(","));
+            if (effect.type === "status" && effect.scope === (self ? "self" : "target")) {
+              if (effect.amount !== undefined) line.push(text(String(effect.amount)));
+              line.push(icon(effect.kind), text(`${effect.duration}t`));
+            } else if (effect.type === "disease" && !self) {
+              line.push(icon("disease"));
+            } else {
+              throw new Error(`Cove 普通攻击含未接线效果：${identity.id} / ${skill.slot}`);
+            }
+          }
+          effectLines.push(line);
+        }
+        const effectPlan = effects?.length
+          ? {
+              effects: {
+                source: "print_front" as const,
+                effects,
+                signatures: effectLines.map((line) =>
+                  line.map((s) => (s.type === "text" ? s.text : `{${s.icon.key}}`)).join(""),
+                ),
+              },
+            }
+          : {};
+        const base = {
+          slot: skill.slot,
+          name: attack.name,
+          target: attack.target,
+          effect_lines: effectLines,
+          rules: effectPlan,
+        };
+        if (self)
+          return {
+            ...base,
+            printed_labels: [],
+            unlabeled_numbers: [],
+            lines: [
+              [icon("skill_number"), text(`${skill.slot} ${attack.name} Self`)],
+              ...effectLines,
+            ],
+          };
         if (
           crit === undefined ||
           criticalDamage === undefined ||
           acc === undefined ||
           damage === undefined ||
           range === undefined ||
-          targets === undefined ||
-          attack.effects?.length ||
-          attack.shuffle ||
-          skill.target !== attack.target
+          targets === undefined
         )
-          throw new Error(`Cove Pelagic Grouper 的普通攻击字段不完整：${skill.slot}`);
-        const rangeIcon = confirmedIcon("range");
+          throw new Error(`Cove 普通攻击字段不完整：${identity.id} / ${skill.slot}`);
         const lines: SkillSegment[][] = [
           [
             { type: "icon", icon: confirmedIcon("damage") },
@@ -123,9 +171,7 @@ export function buildCoveEmbarkMonsterCatalog(): CoveEmbarkMonster[] {
           ],
         ];
         return {
-          slot: skill.slot,
-          name: attack.name,
-          target: attack.target,
+          ...base,
           printed_labels: [
             { label: "Crit", value: crit },
             { label: "Acc", value: acc },
@@ -138,8 +184,7 @@ export function buildCoveEmbarkMonsterCatalog(): CoveEmbarkMonster[] {
               anchor: { type: "beside_icon" as const, left_icon: rangeIcon, inside_icon: null },
             },
           ],
-          lines,
-          effect_lines: [],
+          lines: [...lines, ...effectLines],
         };
       }),
       verification: { unverified: false },

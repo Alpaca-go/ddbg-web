@@ -92,7 +92,12 @@ function nonCombat(
   slot: number,
   name: string,
   target: CoveMonsterAttack["target"],
-  extra?: { shuffle?: CoveMonsterAttack["shuffle"]; range?: number; targets?: number },
+  extra?: {
+    shuffle?: CoveMonsterAttack["shuffle"];
+    range?: number;
+    targets?: number;
+    effects?: MonsterEffectPlan["effects"];
+  },
 ) {
   return coveMonsterAttackRuleSchema.parse({
     ruling: "R-COVE-230",
@@ -126,11 +131,35 @@ export const COVE_MONSTER_ATTACK_RULES = [
   }),
   combat(PG, 1, "Seaward Slash", "Closest", [0, 11, 8, 7], 0, 1),
   combat(PG, 2, "Spearfishing", "Furthest", [1, 8, 8, 5], 2, 1),
-  combat(DS, 1, "Shocker", "Furthest", [1, 2, 10, 1], 1, 1),
-  combat(DS, 2, "Salty Gouge", "Closest", [1, 6, 10, 3], 0, 1),
-  combat(SM, 1, "Brine", "Closest", [0, 5, 7, 3], 1, 1),
-  combat(GU, 1, "Octosestus", "Closest", [1, 7, 8, 4], 1, 1),
-  nonCombat(GU, 2, "Barnacle Barrier", "Self"),
+  combat(DS, 1, "Shocker", "Furthest", [1, 2, 10, 1], 1, 1, {
+    effects: [
+      { type: "status", scope: "target", kind: "stun", duration: 1 },
+      { type: "status", scope: "target", kind: "debuff", duration: 1 },
+      { type: "disease", scope: "target" },
+    ],
+  }),
+  combat(DS, 2, "Salty Gouge", "Closest", [1, 6, 10, 3], 0, 1, {
+    effects: [
+      { type: "status", scope: "target", kind: "bleed", amount: 2, duration: 2 },
+      { type: "status", scope: "target", kind: "debuff", duration: 2 },
+      { type: "disease", scope: "target" },
+    ],
+  }),
+  combat(SM, 1, "Brine", "Closest", [0, 5, 7, 3], 1, 1, {
+    effects: [
+      { type: "status", scope: "target", kind: "debuff", duration: 2 },
+      { type: "disease", scope: "target" },
+    ],
+  }),
+  combat(GU, 1, "Octosestus", "Closest", [1, 7, 8, 4], 1, 1, {
+    effects: [{ type: "status", scope: "target", kind: "bleed", amount: 2, duration: 2 }],
+  }),
+  nonCombat(GU, 2, "Barnacle Barrier", "Self", {
+    effects: [
+      { type: "status", scope: "self", kind: "guard", duration: 1 },
+      { type: "status", scope: "self", kind: "buff", duration: 2 },
+    ],
+  }),
   combat(SG, 1, "Maddening Shanty", "Furthest", [0, 4, 9, 2], 2, 1, {
     shuffle: { scope: "self", direction: "pull", distance: 2 },
   }),
