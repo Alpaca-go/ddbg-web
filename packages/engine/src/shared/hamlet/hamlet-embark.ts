@@ -624,6 +624,9 @@ export function chooseNextQuest(
     ...(d.defeatedWealdBossIdentities
       ? { defeatedWealdBossIdentities: d.defeatedWealdBossIdentities }
       : {}),
+    ...(d.defeatedCoveBossIdentities
+      ? { defeatedCoveBossIdentities: d.defeatedCoveBossIdentities }
+      : {}),
     ...(d.defeatedRuinsBossIdentities
       ? { defeatedRuinsBossIdentities: d.defeatedRuinsBossIdentities }
       : {}),

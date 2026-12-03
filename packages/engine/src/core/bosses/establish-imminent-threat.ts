@@ -276,7 +276,7 @@ export function establishImminentThreat(
       : state,
     pool,
     command.locationBosses
-      ? "W3：混洗启用地点的 I 级 Boss 描述卡抽 1 张"
+      ? "地点扩展：混洗已选地点的 I 级 Boss 描述卡"
       : "spec §2.4 洗 4 张 I 级 Ruins Boss 描述卡抽 1 张",
   );
   let next = result.state.dungeon!;
