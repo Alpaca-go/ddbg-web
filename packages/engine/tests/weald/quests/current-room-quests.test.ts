@@ -1,10 +1,10 @@
-import { applyCommand, type Command } from "../../src/shared/core/command";
+import { applyCommand, type Command } from "../../../src/shared/core/command";
 import { it, expect } from "vitest";
-import { circleOfWitchesJourney } from "../helpers/circle-of-witches-quest";
-import { purgeTheWoodsJourney } from "../helpers/purge-the-woods-quest";
-import { patrolTheWoodsJourney } from "../helpers/patrol-the-woods-quest";
-import { disinfectionSources as sources } from "../helpers/disinfection-quest";
-import { createQuestSave, loadQuestSave } from "../../src/shared/quest/quest-save";
+import { circleOfWitchesJourney } from "../../helpers/circle-of-witches-quest";
+import { purgeTheWoodsJourney } from "../../helpers/purge-the-woods-quest";
+import { patrolTheWoodsJourney } from "../../helpers/patrol-the-woods-quest";
+import { disinfectionSources as sources } from "../../helpers/disinfection-quest";
+import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
 const scenarios = [
   // R-276 后 p001 seed1 不再以 heroesDefeated 结束，p003 seed2 不再形成 3 XP 摘要；
   // 这两个旧夹具待重定种子，其余当前房间版本继续做严格回放。

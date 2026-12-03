@@ -3,14 +3,14 @@ import {
   basicQuests,
   questPrintedXpCap,
   questsForContentPacks,
-} from "../../../data/src/shared/quests/basic-quests";
+} from "../../../../data/src/shared/quests/basic-quests";
 import {
   expeditionLocationEmbarkBlockReason,
   sandboxExpeditionEmbarkBlockReason,
-} from "../../../data/src/shared/quests/quest-map-pairing";
-import { chooseNextQuest } from "../../src/shared/hamlet/hamlet-embark";
-import { naturalHamletStart } from "../helpers/guild-quest";
-import { coreQuestSources } from "../helpers/core-quest";
+} from "../../../../data/src/shared/quests/quest-map-pairing";
+import { chooseNextQuest } from "../../../src/shared/hamlet/hamlet-embark";
+import { naturalHamletStart } from "../../helpers/guild-quest";
+import { coreQuestSources } from "../../helpers/core-quest";
 
 const WEALD_IDS = [
   "quest:weald:p001",

@@ -1,11 +1,11 @@
 import { expect, it } from "vitest";
-import type { Command, GameState } from "../../src/shared/core/command";
-import { createCoreDungeonQuest } from "../../src/shared/dungeon/dungeon-quest-entry";
-import { naturalParty, naturalQuest } from "../helpers/natural-quest";
-import { disinfectionSources as sources } from "../helpers/disinfection-quest";
-import { createQuestSave, loadQuestSave } from "../../src/shared/quest/quest-save";
-import { selectWealdRoomTile } from "../../src/weald/rooms/room-tile-selection";
-import type { QuestStart } from "../../../data/src/shared/quest-save";
+import type { Command, GameState } from "../../../src/shared/core/command";
+import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
+import { naturalParty, naturalQuest } from "../../helpers/natural-quest";
+import { disinfectionSources as sources } from "../../helpers/disinfection-quest";
+import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
+import { selectWealdRoomTile } from "../../../src/weald/rooms/room-tile-selection";
+import type { QuestStart } from "../../../../data/src/shared/quest-save";
 
 it("R-230/R-237/R-238：自然召唤使用核准房间部署，召唤前后日志严格回放", () => {
   const start: QuestStart = {
