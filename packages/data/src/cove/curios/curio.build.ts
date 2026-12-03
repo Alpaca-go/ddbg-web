@@ -1,4 +1,4 @@
-import { printIcon, printSourceIcon } from "../../shared/print-icons";
+import { hasPrintIconMeaning, printIcon, printSourceIcon } from "../../shared/print-icons";
 import { formatCurioPrintedRow } from "../../shared/curios/printed-row";
 import type { RawFile } from "../../shared/extract/raw";
 import { COVE_CURIO_FRONT, COVE_CURIO_BACK, coveCurioFileSchema } from "../../core/curios/curio";
@@ -15,7 +15,7 @@ const stress: CurioEffect = { type: "stress", amount: 1 };
 const provision: CurioEffect = { type: "rollProvision", count: 1 };
 const EFFECT_Y_MIN = 40;
 
-/** 按印刷 FRONT p1–16 登记；仅词典已确认的压力与补给骰效果，其余行停点。 */
+/** 按印刷 FRONT p1–16 登记；后续核准的效果由下方构建器按本行图标与数值生成。 */
 const rowsByPage: readonly (readonly Row[])[] = [
   [
     [printIcon("stress", 129), "+1", stress, null],
@@ -199,6 +199,25 @@ function effectIcons(rawCard: RawFile["cards"][number]) {
     .sort((a, b) => a.bbox[1] - b.bbox[1] || a.bbox[0] - b.bbox[0]);
 }
 
+function confirmedEffect(iconId: string, printed: string): CurioEffect | null {
+  for (const kind of ["bleed", "blight"] as const) {
+    if (hasPrintIconMeaning(iconId, kind) && printed === "1 · 3t")
+      return { type: "status", kind, amount: 1, duration: 3 };
+  }
+  if (hasPrintIconMeaning(iconId, "debuff") && printed === "2t")
+    return { type: "status", kind: "debuff", duration: 2 };
+  if (hasPrintIconMeaning(iconId, "gold") && (printed === "5" || printed === "10"))
+    return { type: "gold", amount: printed === "5" ? 5 : 10 };
+  if (printed !== "") return null;
+  if (hasPrintIconMeaning(iconId, "disease")) return { type: "drawDisease", count: 1 };
+  if (hasPrintIconMeaning(iconId, "draw_trinket")) return { type: "drawTrinket", count: 1 };
+  for (const polarity of ["negative", "positive"] as const) {
+    if (hasPrintIconMeaning(iconId, `draw_${polarity}_quirk`))
+      return { type: "drawQuirk", polarity, count: 1 };
+  }
+  return null;
+}
+
 /** R-048：逐卡核对来源与印刷数字；未知效果行保留停点，不扩充全局词典。 */
 export function buildCoveCurios(raw: RawFile) {
   if (raw.category !== "curio" || raw.cards.length !== 16 || raw.n_copies_total !== 16)
@@ -252,11 +271,12 @@ export function buildCoveCurios(raw: RawFile) {
           !front.spans.some((span) => span.t.trim() === printed)
         )
           throw new Error(`Cove Curio 印刷数字漂移：${card.id} / ${iconId}`);
+        const resolved = effect ?? confirmedEffect(iconId, printed);
         return {
           iconId,
           printed: formatCurioPrintedRow(printed, iconId),
-          effect,
-          reason,
+          effect: resolved,
+          reason: resolved ? null : reason,
         };
       }),
     };

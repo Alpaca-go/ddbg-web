@@ -128,6 +128,29 @@ export function upgradeLegacyCatalogRules(
       skills: upgradeRows,
       monsters: upgradeRows,
     });
+  const upgradeCoveCurioRows = (old: unknown, current: unknown): unknown => {
+    if (!Array.isArray(old) || !Array.isArray(current) || old.length !== current.length) return old;
+    return old.map((value, index) => {
+      const card = record(current[index]);
+      if (
+        typeof card?.id !== "string" ||
+        !card.id.startsWith("curio:cove:") ||
+        !Array.isArray(card.rows)
+      )
+        return value;
+      const previous = {
+        ...card,
+        rows: card.rows.map((value: unknown) => {
+          const row = record(value);
+          const type = record(row?.effect)?.type;
+          return type === "stress" || type === "rollProvision"
+            ? value
+            : { ...row, effect: null, reason: "Q-186：Cove Curio 效果图标待核对" };
+        }),
+      };
+      return equal(value, previous) ? card : value;
+    });
+  };
   const upgradeBattle = (old: unknown, current: unknown): unknown =>
     upgradeFields(catalog(old, current), current, {
       resolveCards: upgradeRows,
@@ -140,7 +163,11 @@ export function upgradeLegacyCatalogRules(
   const upgradeGame = (old: unknown, current: unknown): unknown =>
     upgradeFields(old, current, {
       dungeon: (old, current) =>
-        upgradeFields(old, current, { battleCatalog: catalog, resolveCards: upgradeRows }),
+        upgradeFields(old, current, {
+          battleCatalog: catalog,
+          resolveCards: upgradeRows,
+          curio: (old, current) => upgradeFields(old, current, { cards: upgradeCoveCurioRows }),
+        }),
       battle: upgradeBattle,
       trinketChoice: (old, current) => upgradeFields(old, current, { original: upgradeGame }),
     });

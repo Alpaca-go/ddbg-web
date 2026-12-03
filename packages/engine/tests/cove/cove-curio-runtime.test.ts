@@ -8,6 +8,7 @@ import {
   planCurioEffects,
 } from "../../../data/src/core/curios/curio";
 import { locationCurioPool } from "../../../data/src/core/curios/curio-pool";
+import { basicQuests } from "../../../data/src/core/quests/basic-quests";
 import { applyCommand } from "../../src/shared/core/command";
 import type { GameState } from "../../src/shared/core/command";
 import { createCoreDungeonQuest } from "../../src/shared/dungeon/dungeon-quest-entry";
@@ -19,6 +20,7 @@ import coveMedium from "../../../data/normalized/extension/cove/monster_medium.j
 import { coveRoomFileSchema } from "../../../data/src/cove/rooms/room";
 import { normalizedMonsterMediumFileSchema } from "../../../data/src/shared/schema";
 import { COVE_MONSTER_CATALOG_EXCLUSIONS } from "../../../data/src/cove/monsters/excluded-monsters";
+import { upgradeLegacyCatalogRules } from "../../src/shared/quest/legacy-catalog-rules";
 
 const packs = ["core", "cove"] as const;
 const coreCurios = curioFileSchema.parse(coreCurioRaw).cards;
@@ -88,11 +90,38 @@ function coveDungeonCurio(seed: number, cardId: string): GameState {
   };
 }
 
-describe("Cove 奇物运行时（Q-60 整卡停点）", () => {
-  it("有 effect: null 的 16 张均 pending，与 planCurioEffects 一致", () => {
+describe("Cove 奇物运行时", () => {
+  it("旧存档只替换完全匹配历史转录的 Cove 奇物目录行", () => {
+    const state = coveDungeonCurio(123, "curio:cove:p001");
+    const d = state.dungeon!;
+    const curio = d.curio!;
+    const legacyCards = curio.cards.map((card) =>
+      card.id.startsWith("curio:cove:")
+        ? {
+            ...card,
+            rows: card.rows.map((row) =>
+              row.effect?.type === "stress" || row.effect?.type === "rollProvision"
+                ? row
+                : { ...row, effect: null, reason: "Q-186：Cove Curio 效果图标待核对" },
+            ),
+          }
+        : card,
+    );
+    const old = { ...state, dungeon: { ...d, curio: { ...curio, cards: legacyCards } } };
+    const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+    expect(upgradeLegacyCatalogRules(old, state, equal, false)).toEqual(state);
+    const tamperedCard = legacyCards.find((card) => card.id === "curio:cove:p001")!;
+    tamperedCard.rows[1]!.printed = "不同的印刷行";
+    expect(upgradeLegacyCatalogRules(old, state, equal, false)).not.toEqual(state);
+  });
+
+  it("16 张均可按印刷行序生成结算步骤", () => {
     for (const card of coveCards) {
-      expect(buildCurioResolutionSteps(card, false)).toEqual(planCurioEffects(card, false));
-      expect(buildCurioResolutionSteps(card, false).status).toBe("pending");
+      expect(planCurioEffects(card, false).status).toBe("ready");
+      expect(buildCurioResolutionSteps(card, false)).toEqual({
+        status: "ready",
+        steps: card.rows.map((row) => ({ tag: "effect", effect: row.effect })),
+      });
     }
   });
 
@@ -118,31 +147,65 @@ describe("Cove 奇物运行时（Q-60 整卡停点）", () => {
     expect(draw.events[0]?.type).toBe("commandRefused");
   });
 
-  it("p001：首行虽为 stress，整卡 Q-60 停点，压力与弃牌不变", () => {
+  it("p001：结算压力、状态和金币，只弃牌一次", () => {
     const initial = coveDungeonCurio(123, "curio:cove:p001");
     expect(dungeonCurioCatalogValid(initial.dungeon!)).toBe(true);
     const result = applyCommand(initial, { type: "resolveDungeonCurio" });
-    expect(result.state.dungeon!.heroes.find((h) => h.id === "hero-0")!.stress).toBe(0);
-    const active = result.state.dungeon!.curio!.active!;
-    expect(active.blockedReason).toContain("Q-60");
-    expect(active.effectIndex ?? 0).toBe(0);
-    expect(active.protected).toBe(false);
-    expect(result.state.dungeon!.curio!.discard).toEqual([]);
+    expect(result.state.dungeon!.heroes.find((h) => h.id === "hero-0")!.stress).toBe(1);
+    expect(result.state.dungeon!.gold).toBe(initial.dungeon!.gold + 10);
+    expect(result.state.dungeon!.curio!.active).toBeNull();
+    expect(result.state.dungeon!.curio!.discard).toEqual(["curio:cove:p001"]);
   });
 
-  it("p006：全行未核准，不结算任何效果", () => {
+  it("未知行仍按 Q-60 整卡挂起", () => {
     const initial = coveDungeonCurio(99, "curio:cove:p006");
-    const result = applyCommand(initial, { type: "resolveDungeonCurio" });
+    const d = initial.dungeon!;
+    const cards = d.curio!.cards.map((card) =>
+      card.id === "curio:cove:p006"
+        ? {
+            ...card,
+            rows: card.rows.map((row, index) =>
+              index === 3 ? { ...row, effect: null, reason: "测试未核准行" } : row,
+            ),
+          }
+        : card,
+    );
+    const result = resolveDungeonCurio({
+      ...initial,
+      dungeon: { ...d, curio: { ...d.curio!, cards } },
+    });
     expect(result.state.dungeon!.heroes.find((h) => h.id === "hero-0")!.stress).toBe(0);
     expect(result.state.dungeon!.curio!.active!.blockedReason).toContain("Q-60");
     expect(result.state.dungeon!.curio!.active!.effectIndex ?? 0).toBe(0);
   });
 
-  it("p002：不跳到行末 rollProvision，整卡停点", () => {
-    const initial = coveDungeonCurio(55, "curio:cove:p002");
-    const result = resolveDungeonCurio(initial);
-    expect(result.state.dungeon!.curio!.active!.blockedReason).toContain("Q-60");
-    expect(result.state.dungeon!.explorationSetup!.provisions).toHaveLength(2);
-    expect(result.state.dungeon!.heroes.find((h) => h.id === "hero-0")!.stress).toBe(0);
-  });
+  it.each(["quest:cove:p010", "quest:cove:p011"] as const)(
+    "任务 %s 只过滤房间奇物的奖励",
+    (questId) => {
+      const initial = coveDungeonCurio(123, "curio:cove:p001");
+      const d = initial.dungeon!;
+      const questDistribution = basicQuests.find((quest) => quest.id === questId)!.distribution;
+      const roomId = d.rooms[0]!.id;
+      const active = d.curio!.active!;
+      const state: GameState = {
+        ...initial,
+        dungeon: {
+          ...d,
+          position: roomId,
+          questDistribution,
+          curioRoom: { roomId, guardRoll: 1, stage: "drawing", heroId: active.heroId },
+          curio: { ...d.curio!, active: { ...active, roomId, rollId: `room-curio:${roomId}` } },
+        },
+      };
+      const result = resolveDungeonCurio(state);
+      expect(result.state.dungeon!.curio!.discard).toEqual(["curio:cove:p001"]);
+      expect(result.state.dungeon!.heroes.find((h) => h.id === "hero-0")!.stress).toBe(1);
+      expect(result.state.dungeon!.gold).toBe(d.gold);
+      const corridor = resolveDungeonCurio({
+        ...initial,
+        dungeon: { ...d, questDistribution },
+      });
+      expect(corridor.state.dungeon!.gold).toBe(d.gold + 10);
+    },
+  );
 });
