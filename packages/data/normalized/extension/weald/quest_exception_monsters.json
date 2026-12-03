@@ -1,25 +1,70 @@
 {
-  "schema": "ddbg-normalized-v0",
-  "dictionary_version": "1.8",
-  "category": "quest_exception_monster",
-  "source": "Weald 中型怪物 FRONT p15–16",
-  "cards": [
+ "schema": "ddbg-normalized-v0",
+ "dictionary_version": "1.8",
+ "category": "quest_exception_monster",
+ "source": "Weald 中型怪物 FRONT p15–16",
+ "cards": [
+  {
+   "id": "monster_medium:weald:p015",
+   "name": "Crone",
+   "level": 2,
+   "type_position_tags": [
+    "Human",
+    "Back"
+   ],
+   "life": 12,
+   "speed": 3,
+   "dodge": 3,
+   "resistances": [
+    "blight",
+    "debuff"
+   ],
+   "immunities": [],
+   "stanceGroups": [
     {
-      "id": "monster_medium:weald:p015",
-      "name": "Crone",
-      "level": 2,
-      "type_position_tags": ["Human", "Back"],
-      "life": 12,
-      "speed": 3,
-      "dodge": 3,
-      "resistances": ["blight", "debuff"],
-      "immunities": [],
-      "stanceGroups": [
-        { "stances": ["aggressive", "defensive"], "rollTable": [{"min":1,"max":2,"skill":1},{"min":3,"max":8,"skill":2},{"min":9,"max":10,"skill":3}] },
-        { "stances": ["ranged", "support"], "rollTable": [{"min":1,"max":5,"skill":1},{"min":6,"max":10,"skill":3}] }
-      ],
-      "combatReady": true,
-      "deploymentOnly": false
+     "stances": [
+      "aggressive",
+      "defensive"
+     ],
+     "rollTable": [
+      {
+       "min": 1,
+       "max": 2,
+       "skill": 1
+      },
+      {
+       "min": 3,
+       "max": 8,
+       "skill": 2
+      },
+      {
+       "min": 9,
+       "max": 10,
+       "skill": 3
+      }
+     ]
+    },
+    {
+     "stances": [
+      "ranged",
+      "support"
+     ],
+     "rollTable": [
+      {
+       "min": 1,
+       "max": 5,
+       "skill": 1
+      },
+      {
+       "min": 6,
+       "max": 10,
+       "skill": 3
+      }
+     ]
     }
-  ]
+   ],
+   "combatReady": true,
+   "deploymentOnly": false
+  }
+ ]
 }

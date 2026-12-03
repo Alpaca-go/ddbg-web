@@ -1,7 +1,12 @@
 {
  "schema": "ddbg-weald-hag-higher-v1",
  "combatReady": false,
- "sources": {"combatFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_140x140_monster_large_FRONT.pdf", "combatBack": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_140x140_monster_large_BACK.pdf", "abilityFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_Boss_Abilities_FRONT.pdf", "abilityBack": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_Boss_Abilities_BACK.pdf"},
+ "sources": {
+  "combatFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_140x140_monster_large_FRONT.pdf",
+  "combatBack": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_140x140_monster_large_BACK.pdf",
+  "abilityFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_Boss_Abilities_FRONT.pdf",
+  "abilityBack": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_Boss_Abilities_BACK.pdf"
+ },
  "cards": [
   {
    "level": 2,
@@ -12,14 +17,22 @@
      "face": "front",
      "name": "Hag",
      "level": 2,
-     "types": ["human", "large"],
+     "types": [
+      "human",
+      "large"
+     ],
      "stanceSlots": 2,
      "life": 75,
      "speed": 2,
      "dodge": 1,
      "innateProtection": false,
-     "resistances": ["blight"],
-     "immunities": ["stun", "shuffle"],
+     "resistances": [
+      "blight"
+     ],
+     "immunities": [
+      "stun",
+      "shuffle"
+     ],
      "skills": [
       {
        "slot": 1,
@@ -32,8 +45,13 @@
        "accuracy": 11,
        "damage": null,
        "effects": [
-        {"kind": "selfPull", "distance": 1},
-        {"kind": "putInCauldron"}
+        {
+         "kind": "selfPull",
+         "distance": 1
+        },
+        {
+         "kind": "putInCauldron"
+        }
        ]
       },
       {
@@ -59,14 +77,28 @@
        "accuracy": 11,
        "damage": 2,
        "effects": [
-        {"kind": "debuff", "duration": 2},
-        {"kind": "stress", "amount": 1}
+        {
+         "kind": "debuff",
+         "duration": 2
+        },
+        {
+         "kind": "stress",
+         "amount": 1
+        }
        ]
       }
      ],
      "allStancesSelection": [
-      {"min": 1, "max": 6, "slot": 2},
-      {"min": 7, "max": 10, "slot": 3}
+      {
+       "min": 1,
+       "max": 6,
+       "slot": 2
+      },
+      {
+       "min": 7,
+       "max": 10,
+       "slot": 3
+      }
      ]
     },
     {
@@ -75,14 +107,22 @@
      "face": "front",
      "name": "Cauldron Empty",
      "level": 2,
-     "types": ["large"],
+     "types": [
+      "large"
+     ],
      "stanceSlots": 2,
      "life": 100,
      "speed": 0,
      "dodge": 0,
      "innateProtection": true,
      "resistances": [],
-     "immunities": ["stun", "bleed", "blight", "debuff", "shuffle"],
+     "immunities": [
+      "stun",
+      "bleed",
+      "blight",
+      "debuff",
+      "shuffle"
+     ],
      "skills": [],
      "allStancesSelection": []
     },
@@ -92,14 +132,22 @@
      "face": "back",
      "name": "Cauldron Full",
      "level": 2,
-     "types": ["large"],
+     "types": [
+      "large"
+     ],
      "stanceSlots": 2,
      "life": 14,
      "speed": 0,
      "dodge": 0,
      "innateProtection": false,
      "resistances": [],
-     "immunities": ["stun", "bleed", "blight", "debuff", "shuffle"],
+     "immunities": [
+      "stun",
+      "bleed",
+      "blight",
+      "debuff",
+      "shuffle"
+     ],
      "skills": [
       {
        "slot": 1,
@@ -112,7 +160,10 @@
        "accuracy": 14,
        "damage": 7,
        "effects": [
-        {"kind": "stress", "amount": 1}
+        {
+         "kind": "stress",
+         "amount": 1
+        }
        ]
       }
      ],
@@ -130,10 +181,16 @@
     "threats": {
      "dungeon": {
       "name": "Painfully Soothing II",
-      "provisions": ["potion", "food"],
+      "provisions": [
+       "potion",
+       "food"
+      ],
       "stressPerUse": 1
      },
-     "hamlet": {"name": "No Rest for the Wicked II", "sanitariumHealingReduction": 6}
+     "hamlet": {
+      "name": "No Rest for the Wicked II",
+      "sanitariumHealingReduction": 6
+     }
     }
    }
   },
@@ -146,14 +203,22 @@
      "face": "front",
      "name": "Hag",
      "level": 3,
-     "types": ["human", "large"],
+     "types": [
+      "human",
+      "large"
+     ],
      "stanceSlots": 2,
      "life": 95,
      "speed": 2,
      "dodge": 1,
      "innateProtection": false,
-     "resistances": ["blight"],
-     "immunities": ["stun", "shuffle"],
+     "resistances": [
+      "blight"
+     ],
+     "immunities": [
+      "stun",
+      "shuffle"
+     ],
      "skills": [
       {
        "slot": 1,
@@ -166,8 +231,13 @@
        "accuracy": 12,
        "damage": null,
        "effects": [
-        {"kind": "selfPull", "distance": 1},
-        {"kind": "putInCauldron"}
+        {
+         "kind": "selfPull",
+         "distance": 1
+        },
+        {
+         "kind": "putInCauldron"
+        }
        ]
       },
       {
@@ -193,14 +263,28 @@
        "accuracy": 12,
        "damage": 3,
        "effects": [
-        {"kind": "debuff", "duration": 2},
-        {"kind": "stress", "amount": 1}
+        {
+         "kind": "debuff",
+         "duration": 2
+        },
+        {
+         "kind": "stress",
+         "amount": 1
+        }
        ]
       }
      ],
      "allStancesSelection": [
-      {"min": 1, "max": 6, "slot": 2},
-      {"min": 7, "max": 10, "slot": 3}
+      {
+       "min": 1,
+       "max": 6,
+       "slot": 2
+      },
+      {
+       "min": 7,
+       "max": 10,
+       "slot": 3
+      }
      ]
     },
     {
@@ -209,14 +293,22 @@
      "face": "front",
      "name": "Cauldron Empty",
      "level": 3,
-     "types": ["large"],
+     "types": [
+      "large"
+     ],
      "stanceSlots": 2,
      "life": 136,
      "speed": 0,
      "dodge": 0,
      "innateProtection": true,
      "resistances": [],
-     "immunities": ["stun", "bleed", "blight", "debuff", "shuffle"],
+     "immunities": [
+      "stun",
+      "bleed",
+      "blight",
+      "debuff",
+      "shuffle"
+     ],
      "skills": [],
      "allStancesSelection": []
     },
@@ -226,14 +318,22 @@
      "face": "back",
      "name": "Cauldron Full",
      "level": 3,
-     "types": ["large"],
+     "types": [
+      "large"
+     ],
      "stanceSlots": 2,
      "life": 19,
      "speed": 0,
      "dodge": 0,
      "innateProtection": false,
      "resistances": [],
-     "immunities": ["stun", "bleed", "blight", "debuff", "shuffle"],
+     "immunities": [
+      "stun",
+      "bleed",
+      "blight",
+      "debuff",
+      "shuffle"
+     ],
      "skills": [
       {
        "slot": 1,
@@ -246,7 +346,10 @@
        "accuracy": 16,
        "damage": 9,
        "effects": [
-        {"kind": "stress", "amount": 1}
+        {
+         "kind": "stress",
+         "amount": 1
+        }
        ]
       }
      ],
@@ -264,10 +367,17 @@
     "threats": {
      "dungeon": {
       "name": "Painfully Soothing III",
-      "provisions": ["potion", "food", "bandage"],
+      "provisions": [
+       "potion",
+       "food",
+       "bandage"
+      ],
       "stressPerUse": 1
      },
-     "hamlet": {"name": "No Rest for the Wicked III", "sanitariumHealingReduction": 9}
+     "hamlet": {
+      "name": "No Rest for the Wicked III",
+      "sanitariumHealingReduction": 9
+     }
     }
    }
   }
