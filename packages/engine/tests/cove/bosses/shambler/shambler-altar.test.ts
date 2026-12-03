@@ -173,7 +173,9 @@ describe("Shambler 祭坛 × room_tile:cove:11 几何", () => {
     expect((noBattle.events[0] as { message: string }).message).toContain("待确认");
   });
 
-  it("仅 11 号纳入 COVE_GEOMETRY_VERIFIED_TILES", () => {
-    expect(COVE_GEOMETRY_VERIFIED_TILES.map((t) => t.number)).toEqual([11]);
+  it("01–12 纳入 COVE_GEOMETRY_VERIFIED_TILES", () => {
+    expect(COVE_GEOMETRY_VERIFIED_TILES.map((t) => t.number)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+    ]);
   });
 });
