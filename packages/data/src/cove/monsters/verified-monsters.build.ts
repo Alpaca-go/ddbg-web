@@ -47,6 +47,9 @@ export function attachVerifiedCoveMonster<
     dodge: profile.dodge,
     speed: profile.speed,
     stanceGroups: profile.stanceGroups,
+    ...(profile.innateProtection === undefined
+      ? {}
+      : { innateProtection: profile.innateProtection }),
     skills: card.skills.map((skill) => {
       const rule = attacks.find((entry) => entry.slot === skill.slot);
       const signature = COVE_ATTACK_SIGNATURES[`${card.id}:${skill.slot}`];

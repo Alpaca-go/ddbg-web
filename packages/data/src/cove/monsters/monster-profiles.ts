@@ -63,10 +63,13 @@ const profiles = [
     life: 9,
     pages: [7, 8, 9],
     level: 1 as const,
-    dodge: 0,
-    speed: 1,
+    dodge: 1,
+    speed: 2,
     stanceSlots: 1 as const,
-    stanceGroups: [{ stances: [...COVE_MONSTER_STANCES], rollTable: roll15 }],
+    stanceGroups: [
+      { stances: ["aggressive", "defensive"] as const, skill: 1 },
+      { stances: ["ranged", "support"] as const, skill: 2 },
+    ],
     resistanceIcons: [
       printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p007:front:10"),
     ],
@@ -80,8 +83,8 @@ const profiles = [
     life: 7,
     pages: [10, 11, 12],
     level: 1 as const,
-    dodge: 0,
-    speed: 1,
+    dodge: 1,
+    speed: 2,
     stanceSlots: 1 as const,
     stanceGroups: [{ stances: [...COVE_MONSTER_STANCES], rollTable: roll15 }],
     resistanceIcons: [
@@ -99,7 +102,7 @@ const profiles = [
     pages: [13, 14, 15],
     level: 1 as const,
     dodge: 0,
-    speed: 0,
+    speed: 1,
     stanceSlots: 1 as const,
     stanceGroups: [{ stances: [...COVE_MONSTER_STANCES], skill: 1 }],
     resistanceIcons: [
@@ -108,6 +111,7 @@ const profiles = [
     immunityIcons: [],
     resistances: ["stun"] as const,
     immunities: [] as const,
+    innateProtection: true,
   },
   {
     cardId: "monster_medium:cove:p016",
@@ -116,7 +120,7 @@ const profiles = [
     pages: [16, 17],
     level: 1 as const,
     dodge: 0,
-    speed: 0,
+    speed: 1,
     stanceSlots: 1 as const,
     stanceGroups: [{ stances: [...COVE_MONSTER_STANCES], rollTable: rollGuardian }],
     resistanceIcons: [
@@ -127,6 +131,7 @@ const profiles = [
     resistances: ["bleed"] as const,
     immunities: [] as const,
     shuffleResist: true,
+    innateProtection: true,
   },
   {
     cardId: "monster_medium:cove:p020",

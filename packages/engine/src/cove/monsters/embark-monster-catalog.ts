@@ -93,6 +93,10 @@ export function buildCoveEmbarkMonsterCatalog(): CoveEmbarkMonster[] {
       speed: profile.speed,
       dodge: profile.dodge,
       stanceGroups: profile.stanceGroups,
+      ...(profile.innateProtection === undefined
+        ? {}
+        : { innateProtection: profile.innateProtection }),
+      ...(profile.shuffleResist ? { rules: { shuffleResist: true } } : {}),
       resistances: profile.resistances.map((key) => ({
         key: `${key}_resist`,
         naming: "confirmed",

@@ -23,6 +23,7 @@ export const coveMonsterProfileSchema = z.strictObject({
   immunities: z.array(z.enum(["stun", "bleed", "blight", "debuff"])),
   shuffleResist: z.boolean().optional(),
   shuffleImmune: z.boolean().optional(),
+  innateProtection: z.boolean().optional(),
 });
 
 /** R-COVE-230：技能 Crit / critDamage / Acc / damage 与印刷签名。 */
