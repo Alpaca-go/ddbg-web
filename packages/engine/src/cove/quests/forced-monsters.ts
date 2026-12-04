@@ -60,6 +60,7 @@ export function coveForcedOutsidePoolIds(d: DungeonState): readonly string[] {
         (m) =>
           m.instanceId === card.instanceId &&
           m.cardId === card.cardId &&
+          m.edge === card.edge &&
           m.stanceSlots === card.stanceSlots,
       ),
     )
@@ -102,9 +103,7 @@ export function prepareCoveForcedMonsterDeployment(
   for (let i = 0; i < d.cursor; i++) rng.next();
   const shuffleDeck = [...deck];
   const needsShuffle =
-    pool.remaining === null &&
-    shuffleDeck.length > 0 &&
-    (forced.length > 0 || localOnly);
+    pool.remaining === null && shuffleDeck.length > 0 && (forced.length > 0 || localOnly);
   if (needsShuffle) {
     for (let i = shuffleDeck.length - 1; i > 0; i--) {
       const j = Math.floor(rng.next() * (i + 1));
@@ -119,8 +118,8 @@ export function prepareCoveForcedMonsterDeployment(
       : forced.length || localOnly
         ? shuffleDeck
         : [];
-  const spawnList = [...forced, ...tail];
-  const spawned = spawnMonsters(spawnList, deployment);
+  // Q-194 / R17：p008 的补抽大型怪也可替换最后生成的非大型怪。
+  const spawned = spawnMonsters([...forced, ...tail], deployment);
   if (spawned.type === "refused") return refuse(spawned.reason);
   if (spawned.monsters.reduce((n, m) => n + m.stanceSlots, 0) !== 4)
     return refuse("Cove 任务部署未填满四姿态格");

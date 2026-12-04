@@ -17,6 +17,7 @@ import { withAbyssalPuff } from "../../weald/rooms/battle-abyssal-puff";
 import { applyWhisperingWoodsRoundStart } from "../../weald/quests/whispering-woods";
 import { applyFinalSwipeSpawn } from "../../weald/quests/higher-task-effects";
 import { deployPounderI, deployPounderHigher } from "../../weald/bosses/pounder/pounder-i-deploy";
+import { deploySiren } from "../../cove/bosses/siren/siren-deploy";
 import { deployHagI, deployHagHigher } from "../../weald/bosses/hag/hag-i-deploy";
 import { applyPounderIHamletThreat } from "../../weald/bosses/pounder/pounder-i-hamlet-threat";
 import {
@@ -395,6 +396,7 @@ type BaseCommand =
   | { readonly type: "deployPounderHigher" }
   | { readonly type: "deployShriekerHigher" }
   | { readonly type: "deployShriekerI"; readonly shriekerSkills?: true | undefined }
+  | { readonly type: "deploySiren" }
   | { readonly type: "deployHagI" }
   | { readonly type: "deployHagHigher" }
   | { readonly type: "deployFanaticI" }
@@ -768,10 +770,7 @@ function dispatchCommand(
       state.dungeon.hamletReturn.phase === "taintedTrinkets"
     ) {
       const picked = chooseCoveTaintedPurifyQuirk(state, command.choiceId, command.optionId);
-      if (
-        !picked.pendingChoice &&
-        picked.state.dungeon?.hamletReturn?.phase === "converting"
-      )
+      if (!picked.pendingChoice && picked.state.dungeon?.hamletReturn?.phase === "converting")
         return convertResolve(picked);
       return picked;
     }
@@ -784,10 +783,7 @@ function dispatchCommand(
         command.choiceId,
         command.optionId,
       );
-      if (
-        !picked.pendingChoice &&
-        picked.state.dungeon?.hamletReturn?.phase === "converting"
-      )
+      if (!picked.pendingChoice && picked.state.dungeon?.hamletReturn?.phase === "converting")
         return convertResolve(picked);
       return picked;
     }
@@ -883,6 +879,7 @@ function dispatchCommand(
   if (command.type === "deployShriekerI") return deployShriekerI(state, command);
   if (command.type === "deployPounderI") return deployPounderI(state);
   if (command.type === "deployPounderHigher") return deployPounderHigher(state);
+  if (command.type === "deploySiren") return deploySiren(state);
   if (command.type === "deployHagI") return deployHagI(state);
   if (command.type === "deployHagHigher") return deployHagHigher(state);
   if (command.type === "deployFanaticI") return deployFanaticI(state);

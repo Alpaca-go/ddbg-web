@@ -76,6 +76,7 @@ export const savedCommandSchema = z.union([
   commandObject({ type: z.literal("deployCollectorI") }),
   commandObject({ type: z.literal("deployCollectorII") }),
   commandObject({ type: z.literal("deployCollectorIII") }),
+  commandObject({ type: z.literal("deploySiren") }),
   commandObject({ type: z.literal("deployHagI") }),
   commandObject({ type: z.literal("deployHagHigher") }),
   commandObject({ type: z.literal("deployPounderI") }),

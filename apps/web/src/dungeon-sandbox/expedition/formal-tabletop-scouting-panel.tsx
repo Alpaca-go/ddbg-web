@@ -232,19 +232,20 @@ export function FormalTabletopScoutingPanel({
         {d.roomCards?.active &&
           (() => {
             const active = d.roomCards.active;
-            if (["room:weald:10", "room:weald:11", "room:weald:12"].includes(active.cardId)) {
-              const label =
-                active.cardId === "room:weald:10"
-                  ? "Hag"
-                  : active.cardId === "room:weald:11"
-                    ? "Shrieker"
-                    : "Brigand Pounder";
+            const bossLabel = {
+              "room:weald:10": "Hag",
+              "room:weald:11": "Shrieker",
+              "room:weald:12": "Brigand Pounder",
+              "room:cove:10": "Siren’s Room",
+            } as Partial<Record<string, string>>;
+            const bossRoomName = bossLabel[active.cardId];
+            if (bossRoomName) {
               return (
                 <div className="panel" data-testid="dungeon-room-card">
                   <div className="dungeon-room-card-row">
-                    <RoomCardFace roomCardId={active.cardId} label={label} />
+                    <RoomCardFace roomCardId={active.cardId} label={bossRoomName} />
                     <div>
-                      <h3>{label}</h3>
+                      <h3>{bossRoomName}</h3>
                       <RuinsBossRoomActions dungeon={d} dispatch={dispatch} />
                     </div>
                   </div>

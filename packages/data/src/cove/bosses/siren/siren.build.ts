@@ -6,7 +6,6 @@ const pendingRuleDetails = [
   "Pelagic Guardian · Octosestus 2t 副效与 Barnacle Barrier 护盾语义待确认",
   "Pelagic Shaman · Call of the Deep 治疗 9 / 技能 3 选招骰表待确认",
   "Squiffy Ghast · Maddening Shanty 2t 副效与 Offkilter Jig 红卡效果待确认",
-  "Siren 大型卡 FRONT 无独立 dodge 数字，构建未录入 dodge",
 ] as const;
 
 const sirenSelection = [
@@ -43,7 +42,8 @@ function sirenBossFace(level: 1 | 2 | 3): CoveSirenContent["faces"][0] {
     types: ["eldritch", "large"],
     stanceSlots: 2,
     life,
-    speed: level,
+    speed: 2,
+    dodge: level,
     resistances: ["bleed"],
     immunities: ["stun"],
     selection: [...sirenSelection],
@@ -70,7 +70,10 @@ function sirenBossFace(level: 1 | 2 | 3): CoveSirenContent["faces"][0] {
         critDamage: devour.critDamage,
         accuracy: devour.acc,
         damage: devour.damage,
-        effects: [{ kind: "stun", duration: 3 }, { kind: "summon" }],
+        effects: [
+          { kind: "bleed", amount: level, duration: 3 },
+          ...(level < 3 ? ([{ kind: "summon" }] as const) : []),
+        ],
       },
     ],
   };

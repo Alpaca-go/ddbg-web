@@ -163,7 +163,13 @@ import {
 import { recordLocationBossDefeatsOnThreatCleared } from "../../core/bosses/establish-imminent-threat";
 import { buildWealdHigherMonsterCatalog } from "../../weald/monsters/higher-monster-catalog";
 import { approvedWealdTaskMonster } from "../../weald/monsters/task-monster-catalog";
+import { buildCoveHigherEmbarkMonsterCatalog } from "../../cove/monsters/embark-monster-catalog";
+import { coveForcedOutsidePoolIds } from "../../cove/quests/forced-monsters";
 import { forcedWealdTaskOutsideIds } from "../../weald/quests/task-forced-monsters";
+import {
+  finishSirenBattle,
+  readSirenDeployedCombatEntry,
+} from "../../cove/bosses/siren/siren-deploy";
 import { resolveEncounterBossScriptId } from "../../core/bosses/encounter-rules";
 import { isBossQuestId } from "../../core/bosses/quest-bridge";
 import { firstBattleThreatEntry } from "../../core/bosses/necromancer/necromancer-ii-army";
@@ -213,8 +219,23 @@ export function startDungeonBattle(state: GameState): ApplyResult {
   const { tile, deployment } = selected;
   const questHold = questMonsterDeploymentHold(d);
   if (questHold) return refuse(questHold);
-  const { heroStats: stats, skills, monsters } = d.battleCatalog;
+  const { heroStats: stats, skills, monsters: catalogMonsters } = d.battleCatalog;
   if (!partitionsValid(d)) return refuse("房间 / 怪物牌池不守恒，拒绝战斗交接");
+  const forcedCoveIds = coveForcedOutsidePoolIds(d);
+  const forcedCoveSpawns = active.monsters.filter((spawn) =>
+    forcedCoveIds.includes(spawn.instanceId),
+  );
+  const forcedCoveCards = forcedCoveSpawns.length
+    ? [...buildCoveHigherEmbarkMonsterCatalog(2), ...buildCoveHigherEmbarkMonsterCatalog(3)].filter(
+        (card) => forcedCoveSpawns.some((spawn) => spawn.cardId === card.id),
+      )
+    : [];
+  const monsters = [
+    ...catalogMonsters.map(
+      (card) => forcedCoveCards.find((forced) => forced.id === card.id) ?? card,
+    ),
+    ...forcedCoveCards.filter((forced) => !catalogMonsters.some((card) => card.id === forced.id)),
+  ];
   const heroes: BattleEntity[] = [];
   for (const hero of d.heroes) {
     const plans = hero.nextQuestSkillUpgrades;
@@ -383,11 +404,17 @@ export function startDungeonBattle(state: GameState): ApplyResult {
       d.wealdHigherQuestOffers === "tasks-v1" &&
       forcedWealdTaskOutsideIds(d).includes(spawn.instanceId) &&
       JSON.stringify(card) === JSON.stringify(approvedWealdTaskMonster(card.id));
+    const approvedForcedCove =
+      covePackSelected(d.contentPacks) &&
+      d.monsterPool?.location === "cove" &&
+      forcedCoveIds.includes(spawn.instanceId) &&
+      forcedCoveCards.some((forced) => forced === card);
+    const approvedForced = approvedForcedWeald || approvedForcedCove;
     // C-008 / R-082–083 与 R-263：核准范围和真实当地实例同时匹配才放行。
     if (
       !croneException &&
       (card.level !==
-        (approvedForcedWeald
+        (approvedForced
           ? card.level
           : wealdLocal
             ? approvedWealdHigher
@@ -396,12 +423,12 @@ export function startDungeonBattle(state: GameState): ApplyResult {
             : coveLocal
               ? (d.monsterPool!.coveMonsterLevel ?? 1)
               : identity?.level) ||
-        (!approvedForcedWeald &&
+        (!approvedForced &&
           !allowPrintedLevel &&
           !curioGuardSpawn &&
           card.level > d.explorationSetup.dungeonLevel) ||
         (card.level !== 1 &&
-          !approvedForcedWeald &&
+          !approvedForced &&
           !approvedWealdHigher &&
           !coveLocal &&
           !hasApprovedHigherMonsterFields(card)))
@@ -605,6 +632,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
 
 /** R25、R-059：仅完成的战斗可回传一次；R-068 / mutualWipeout 不发胜利或撤退奖励。 */
 export function finishDungeonBattle(state: GameState): ApplyResult {
+  if (readSirenDeployedCombatEntry(state)) return finishSirenBattle(state);
   if (shriekerHigherRealCombatActive(state)) return finishShriekerHigherBattle(state);
   if (shriekerIRealCombatActive(state)) return finishShriekerIBattle(state);
   if (pounderIRealCombatActive(state)) return finishPounderIBattle(state);

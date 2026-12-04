@@ -105,6 +105,7 @@ import {
 } from "../../weald/bosses/hag/hag-i-combat-runtime";
 import { applyShamblerBattleStart } from "../../cove/bosses/shambler/shambler-i-combat-runtime";
 import { applyDrownedCrewMerryShantiesOnBattleStart } from "../../cove/bosses/drowned-crew/drowned-crew-shanties-runtime";
+import { readSirenDeployedCombatEntry } from "../../cove/bosses/siren/siren-deploy";
 import { bumpSirenActionRoundCount } from "../../cove/bosses/siren/siren-song-of-desire-runtime";
 import {
   bumpProphetIActionRoundCount,
@@ -236,6 +237,15 @@ function startRound(
     deck = expandHagIInitiativeDeckSides(deck, battle, gameState);
     deck = expandShriekerIInitiative(deck, battle, gameState);
     deck = expandDarkestMidBossInitiativeDeckSides(deck, battle, gameState);
+    const siren = readSirenDeployedCombatEntry(gameState);
+    if (
+      siren &&
+      battle.entities.some(
+        (entity) => !entity.dead && entity.monsterCardId === siren.combatMonsterCardId,
+      )
+    ) {
+      for (let count = 1; count < siren.printedInitiativeCards; count++) deck.push("monster");
+    }
     const final = currentFinalActor(gameState);
     if (final && battle.entities.some((e) => !e.dead && e.monsterCardId === final.cardId)) {
       if (final.actionsPerRound === "special") deck = deck.filter((side) => side === "hero");
@@ -574,6 +584,7 @@ export function finishTurn(
     darkestBossActions = { ...darkestBossActions, [actorId]: used };
     reachedQuota = used >= quota;
   }
+  const siren = readSirenDeployedCombatEntry(state);
   const actedIds =
     reachedQuota &&
     !encounter.actedIds.includes(actorId) &&
@@ -581,7 +592,10 @@ export function finishTurn(
     hagShouldEnterActedIdsAfterTurn(state, actorId) &&
     shriekerIActionQuotaReached(state, actorId) &&
     (!elderGiantActive(state, actorId) || (state.battle!.wealdElderActions ?? 0) >= 2) &&
-    fanaticShouldEnterActedIdsAfterTurn(state, actorId)
+    fanaticShouldEnterActedIdsAfterTurn(state, actorId) &&
+    (!siren ||
+      actor.monsterCardId !== siren.combatMonsterCardId ||
+      (battle.sirenActionsThisRound ?? 0) >= siren.printedActionsPerRound)
       ? [...encounter.actedIds, actorId]
       : encounter.actedIds;
   const updatedEncounter = {

@@ -30,6 +30,33 @@ export function RuinsBossRoomActions({
 
 const entries = [
   {
+    id: "siren",
+    level: 1,
+    name: "Siren I",
+    roomName: "Siren’s Room",
+    room: "room:cove:10",
+    script: "boss:cove:siren:1",
+    command: "deploySiren",
+  },
+  {
+    id: "siren",
+    level: 2,
+    name: "Siren II",
+    roomName: "Siren’s Room",
+    room: "room:cove:10",
+    script: "boss:cove:siren:2",
+    command: "deploySiren",
+  },
+  {
+    id: "siren",
+    level: 3,
+    name: "Siren III",
+    roomName: "Siren’s Room",
+    room: "room:cove:10",
+    script: "boss:cove:siren:3",
+    command: "deploySiren",
+  },
+  {
     id: "hag",
     level: 2,
     name: "Hag II",
@@ -237,6 +264,10 @@ function bossRoomEntry(d: DungeonState) {
         (d.contentPacks?.includes("weald") &&
           d.bossLocationSources &&
           d.bossExpeditionRegion === "weald")) &&
+      (e.id !== "siren" ||
+        (d.contentPacks?.includes("cove") &&
+          d.bossLocationSources &&
+          d.bossExpeditionRegion === "cove")) &&
       d.campaignLevel === e.level &&
       d.roomCards?.active?.cardId === e.room &&
       d.activeBossThreatScriptId === e.script &&

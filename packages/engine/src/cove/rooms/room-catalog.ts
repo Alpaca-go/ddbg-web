@@ -7,3 +7,5 @@ const roomFile = coveRoomFileSchema.parse(rooms);
 export const COVE_APPROVED_ROOM_CARDS: readonly CoveRoomCard[] = roomFile.cards.filter(
   (card) => !card.boss,
 );
+
+export const COVE_BOSS_ROOM_CARDS = roomFile.cards.filter((card) => card.boss);

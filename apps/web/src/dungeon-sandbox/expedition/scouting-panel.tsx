@@ -347,6 +347,14 @@ export function ScoutingPanel({
       {d.roomCards?.active &&
         (() => {
           const active = d.roomCards.active;
+          if (active.cardId === "room:cove:10") {
+            return (
+              <div className="panel" data-testid="dungeon-room-card">
+                <RoomCardFace roomCardId={active.cardId} label="Siren’s Room" />
+                <RuinsBossRoomActions dungeon={d} dispatch={dispatch} />
+              </div>
+            );
+          }
           const roomCard = d.roomCards.cards.find((c) => c.id === active.cardId)!;
           const stygianCard = readActiveStygianRoom(d);
           const printedCard = stygianCard ?? roomCard;

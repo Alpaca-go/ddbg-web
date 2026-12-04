@@ -109,8 +109,9 @@ export function prepareMonsterAction(
   state: GameState,
   command: PrepareMonsterActionCommand,
 ): ApplyResult {
-  const battle = state.battle;
-  if (!battle) return rejectBattleCommand(state, "尚未创建战斗沙盒");
+  const initial = state.battle;
+  if (!initial) return rejectBattleCommand(state, "尚未创建战斗沙盒");
+  let battle = initial;
   const turn = battle.encounter?.turn;
   if (turn?.type !== "monster" || turn.actorId !== command.actorId)
     return rejectBattleCommand(state, "只能为当前遭遇战怪物回合选招");
@@ -140,7 +141,10 @@ export function prepareMonsterAction(
     : null;
   if (songOfDesire?.events.some((event) => event.type === "commandRefused")) return songOfDesire;
   const songEvents = songOfDesire?.events ?? [];
-  if (songOfDesire?.state) state = songOfDesire.state;
+  if (songOfDesire?.state.battle) {
+    state = songOfDesire.state;
+    battle = songOfDesire.state.battle;
+  }
   const attachSong = (result: ApplyResult): ApplyResult =>
     songEvents.length ? { ...result, events: [...songEvents, ...result.events] } : result;
   if (drownedCrewAllHandsShouldReplaceSkill(state, actor.id)) {

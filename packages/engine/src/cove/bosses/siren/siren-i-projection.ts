@@ -9,10 +9,10 @@ const text = (value: string): SkillSegment => ({ type: "text", text: value });
 type PrintedFace = (typeof COVE_SIREN_I_CONTENT.faces)[number];
 
 export function buildSirenICombatCatalog(): MonsterCardView[] {
-  return COVE_SIREN_I_CONTENT.faces.map((face): MonsterCardView => projectFace(face));
+  return COVE_SIREN_I_CONTENT.faces.map((face): MonsterCardView => projectSirenCombatFace(face));
 }
 
-function projectFace(face: PrintedFace): MonsterCardView {
+export function projectSirenCombatFace(face: PrintedFace): MonsterCardView {
   const typeMap = {
     eldritch: "Eldritch",
     large: "Large",

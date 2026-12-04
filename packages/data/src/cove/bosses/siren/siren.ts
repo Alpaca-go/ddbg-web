@@ -142,7 +142,13 @@ export const coveSirenContentSchema = z
     }),
   })
   .superRefine(({ faces: [boss] }, ctx) => {
-    if (boss.level !== 1 || boss.rawId !== "monster_large:cove:p006" || boss.life !== 62) {
+    if (
+      boss.level !== 1 ||
+      boss.rawId !== "monster_large:cove:p006" ||
+      boss.life !== 62 ||
+      boss.dodge !== 1 ||
+      boss.speed !== 2
+    ) {
       ctx.addIssue({
         code: "custom",
         message: "Siren I 大型战斗卡生命或身份不符（印刷 FRONT p6）",
@@ -177,12 +183,14 @@ export const coveSirenHigherContentSchema = z
     if (
       ii?.faces[0].life !== 118 ||
       ii.faces[0].speed !== 2 ||
+      ii.faces[0].dodge !== 2 ||
       iii?.faces[0].life !== 158 ||
-      iii.faces[0].speed !== 3
+      iii.faces[0].speed !== 2 ||
+      iii.faces[0].dodge !== 3
     ) {
       ctx.addIssue({
         code: "custom",
-        message: "Siren II/III 生命或 speed 不符（印刷 FRONT p7/p8）",
+        message: "Siren II/III Life、Dodge 或 Speed 不符（印刷 FRONT p7/p8）",
       });
     }
   });
