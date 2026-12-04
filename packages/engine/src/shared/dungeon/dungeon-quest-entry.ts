@@ -16,6 +16,7 @@ import {
 import { rebuildLocationQuestDecks } from "../quest/location-quest-sources";
 import { WEALD_APPROVED_ROOM_CARDS } from "../../weald/rooms/room-catalog";
 import { COVE_APPROVED_ROOM_CARDS } from "../../cove/rooms/room-catalog";
+import type { CoveQuestSources } from "../../cove/quests/quest-sources";
 import { pickEmbarkQuestMapLayout } from "../../../../data/src/core/quests/quest-map-pairing";
 import type { BasicQuestId } from "../../../../data/src/core/quests/basic-quests";
 import type { CurioCard } from "../../../../data/src/core/curios/curio";
@@ -44,19 +45,6 @@ import {
   normalizeContentPacks,
   type ContentPackId,
 } from "../../../../data/src/shared/content-packs";
-
-export type CoveQuestSources = {
-  readonly curios: readonly CurioCard[];
-  readonly rooms: readonly import("../../../../data/src/cove/rooms/room").CoveRoomCard[];
-  readonly bossRoomSources: readonly import("../../../../data/src/cove/rooms/room").CoveBossRoomCard[];
-  /** 印刷板块目录；仅登记身份，未接线几何或部署。 */
-  readonly roomTileCatalog?: import("../../../../data/src/cove/tiles/room-tile").CoveRoomTileCatalogEntry[];
-  readonly monsters: {
-    readonly medium: readonly import("../../../../data/src/shared/schema").NormalizedMonsterMediumCard[];
-    readonly large: readonly import("../../../../data/src/shared/schema").NormalizedMonsterLargeCard[];
-    readonly excludedSources: readonly import("../../../../data/src/cove/monsters/excluded-monsters").CoveMonsterCatalogExclusion[];
-  };
-};
 
 export type CoreQuestSources = {
   readonly weald?: import("../quest/location-quest-sources").WealdQuestSources;
