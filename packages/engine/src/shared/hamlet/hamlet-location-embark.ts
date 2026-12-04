@@ -1,4 +1,5 @@
 import { COVE_HIGHER_BOSS_ENTRIES } from "../../cove/bosses/higher-boss-entries";
+import { loadCoveQuestSources } from "../../cove/quests/quest-sources";
 import { WEALD_HIGHER_BOSS_ENTRIES } from "../../weald/bosses/higher-boss-entries";
 import {
   readExpeditionRoomRegion,
@@ -10,17 +11,7 @@ import coreRooms from "../../../../data/normalized/corebox/room.json";
 import wealdMedium from "../../../../data/normalized/extension/weald/monster_medium.json";
 import wealdLarge from "../../../../data/normalized/extension/weald/monster_large.json";
 import wealdCurios from "../../../../data/normalized/extension/weald/curio.json";
-import coveCurios from "../../../../data/normalized/extension/cove/curio.json";
-import coveRooms from "../../../../data/normalized/extension/cove/room.json";
-import coveMedium from "../../../../data/normalized/extension/cove/monster_medium.json";
-import {
-  curioFileSchema,
-  wealdCurioFileSchema,
-  coveCurioFileSchema,
-} from "../../../../data/src/core/curios/curio";
-import { coveRoomFileSchema } from "../../../../data/src/cove/rooms/room";
-import { normalizedMonsterMediumFileSchema } from "../../../../data/src/shared/schema";
-import { COVE_MONSTER_CATALOG_EXCLUSIONS } from "../../../../data/src/cove/monsters/excluded-monsters";
+import { curioFileSchema, wealdCurioFileSchema } from "../../../../data/src/core/curios/curio";
 import { roomFileSchema } from "../../../../data/src/core/rooms/room";
 import { basicQuests } from "../../../../data/src/core/quests/basic-quests";
 import { rebuildLocationQuestDecks } from "../quest/location-quest-sources";
@@ -67,8 +58,6 @@ function wealdBossExpeditionRegion(d: DungeonState, questId: string): Expedition
 }
 
 function expeditionCoreSources(d: DungeonState): CoreQuestSources {
-  const coveRoomFile = coveRoomFileSchema.parse(coveRooms);
-  const coveMediumFile = normalizedMonsterMediumFileSchema.parse(coveMedium);
   return {
     catalog: {
       ...d.battleCatalog!,
@@ -89,20 +78,7 @@ function expeditionCoreSources(d: DungeonState): CoreQuestSources {
           },
         }
       : {}),
-    ...(d.contentPacks?.includes("cove")
-      ? {
-          cove: {
-            curios: coveCurioFileSchema.parse(coveCurios).cards,
-            rooms: coveRoomFile.cards.filter((card) => !card.boss),
-            bossRoomSources: coveRoomFile.cards.filter((card) => card.boss),
-            monsters: {
-              medium: coveMediumFile.cards,
-              large: [],
-              excludedSources: COVE_MONSTER_CATALOG_EXCLUSIONS,
-            },
-          },
-        }
-      : {}),
+    ...(d.contentPacks?.includes("cove") ? { cove: loadCoveQuestSources() } : {}),
   };
 }
 
