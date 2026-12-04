@@ -289,47 +289,47 @@
         },
         {
           "iconId": "a94f653061",
-          "in_dictionary": false,
-          "status": null,
-          "key": null,
-          "kind": null,
-          "meaning_en": null,
-          "meaning_zh": null,
-          "value": null,
-          "naming": "unverified"
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "damage",
+          "kind": "damage_type",
+          "meaning_en": "Damage (value printed inside)",
+          "meaning_zh": "伤害（图标内数字为伤害值）",
+          "value": 2,
+          "naming": "confirmed"
         },
         {
           "iconId": "a94f653061",
-          "in_dictionary": false,
-          "status": null,
-          "key": null,
-          "kind": null,
-          "meaning_en": null,
-          "meaning_zh": null,
-          "value": null,
-          "naming": "unverified"
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "damage",
+          "kind": "damage_type",
+          "meaning_en": "Damage (value printed inside)",
+          "meaning_zh": "伤害（图标内数字为伤害值）",
+          "value": 2,
+          "naming": "confirmed"
         },
         {
           "iconId": "a94f653061",
-          "in_dictionary": false,
-          "status": null,
-          "key": null,
-          "kind": null,
-          "meaning_en": null,
-          "meaning_zh": null,
-          "value": null,
-          "naming": "unverified"
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "damage",
+          "kind": "damage_type",
+          "meaning_en": "Damage (value printed inside)",
+          "meaning_zh": "伤害（图标内数字为伤害值）",
+          "value": 2,
+          "naming": "confirmed"
         },
         {
           "iconId": "a94f653061",
-          "in_dictionary": false,
-          "status": null,
-          "key": null,
-          "kind": null,
-          "meaning_en": null,
-          "meaning_zh": null,
-          "value": null,
-          "naming": "unverified"
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "damage",
+          "kind": "damage_type",
+          "meaning_en": "Damage (value printed inside)",
+          "meaning_zh": "伤害（图标内数字为伤害值）",
+          "value": 2,
+          "naming": "confirmed"
         },
         {
           "iconId": "11005c7ecb",
@@ -355,14 +355,14 @@
         },
         {
           "iconId": "f809025a0b",
-          "in_dictionary": false,
-          "status": null,
-          "key": null,
-          "kind": null,
-          "meaning_en": null,
-          "meaning_zh": null,
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "debuff",
+          "kind": "status",
+          "meaning_en": "Debuff",
+          "meaning_zh": "减益",
           "value": null,
-          "naming": "unverified"
+          "naming": "confirmed"
         },
         {
           "iconId": "e1224986ff",
@@ -602,12 +602,10 @@
           "icon:8b5ce59f3a",
           "icon:8caa75b6bb",
           "icon:8f0287e57d",
-          "icon:a94f653061",
           "icon:aacd060ba5",
           "icon:c62d8b02b3",
           "icon:ccb59f53cc",
-          "icon:ed3571b02c",
-          "icon:f809025a0b"
+          "icon:ed3571b02c"
         ]
       },
       "life": 39,
@@ -630,12 +628,12 @@
           "life": 39,
           "pages": [1],
           "level": 2,
-          "dodge": 0,
+          "dodge": 1,
           "speed": 1,
           "stanceSlots": 2,
           "stanceGroups": [
             {
-              "stances": ["aggressive", "defensive", "ranged", "support"],
+              "stances": ["aggressive", "defensive"],
               "rollTable": [
                 {
                   "min": 1,
@@ -648,20 +646,26 @@
                   "skill": 2
                 }
               ]
+            },
+            {
+              "stances": ["ranged", "support"],
+              "skill": 1
             }
           ],
           "resistanceIcons": ["11005c7ecb", "ec94a38a82", "8caa75b6bb"],
           "immunityIcons": [],
           "resistances": ["stun", "bleed"],
           "immunities": [],
-          "shuffleImmune": true
+          "shuffleResist": true,
+          "innateProtection": true
         },
         "resistances": ["stun", "bleed"],
         "immunities": [],
-        "shuffleImmune": true
+        "shuffleResist": true
       },
-      "dodge": 0,
+      "dodge": 1,
       "speed": 1,
+      "innateProtection": true,
       "resistances": [
         {
           "iconId": "11005c7ecb",
@@ -815,14 +819,14 @@
                 "type": "icon",
                 "icon": {
                   "iconId": "f809025a0b",
-                  "in_dictionary": false,
-                  "status": null,
-                  "key": null,
-                  "kind": null,
-                  "meaning_en": null,
-                  "meaning_zh": null,
+                  "in_dictionary": true,
+                  "status": "confirmed",
+                  "key": "debuff",
+                  "kind": "status",
+                  "meaning_en": "Debuff",
+                  "meaning_zh": "减益",
                   "value": null,
-                  "naming": "unverified"
+                  "naming": "confirmed"
                 }
               },
               {
@@ -893,14 +897,14 @@
                 "type": "icon",
                 "icon": {
                   "iconId": "a94f653061",
-                  "in_dictionary": false,
-                  "status": null,
-                  "key": null,
-                  "kind": null,
-                  "meaning_en": null,
-                  "meaning_zh": null,
-                  "value": null,
-                  "naming": "unverified"
+                  "in_dictionary": true,
+                  "status": "confirmed",
+                  "key": "damage",
+                  "kind": "damage_type",
+                  "meaning_en": "Damage (value printed inside)",
+                  "meaning_zh": "伤害（图标内数字为伤害值）",
+                  "value": 2,
+                  "naming": "confirmed"
                 }
               },
               {
@@ -911,14 +915,14 @@
                 "type": "icon",
                 "icon": {
                   "iconId": "a94f653061",
-                  "in_dictionary": false,
-                  "status": null,
-                  "key": null,
-                  "kind": null,
-                  "meaning_en": null,
-                  "meaning_zh": null,
-                  "value": null,
-                  "naming": "unverified"
+                  "in_dictionary": true,
+                  "status": "confirmed",
+                  "key": "damage",
+                  "kind": "damage_type",
+                  "meaning_en": "Damage (value printed inside)",
+                  "meaning_zh": "伤害（图标内数字为伤害值）",
+                  "value": 2,
+                  "naming": "confirmed"
                 }
               },
               {
@@ -967,14 +971,14 @@
                 "type": "icon",
                 "icon": {
                   "iconId": "f809025a0b",
-                  "in_dictionary": false,
-                  "status": null,
-                  "key": null,
-                  "kind": null,
-                  "meaning_en": null,
-                  "meaning_zh": null,
+                  "in_dictionary": true,
+                  "status": "confirmed",
+                  "key": "debuff",
+                  "kind": "status",
+                  "meaning_en": "Debuff",
+                  "meaning_zh": "减益",
                   "value": null,
-                  "naming": "unverified"
+                  "naming": "confirmed"
                 }
               },
               {
@@ -996,7 +1000,22 @@
               "damage": 2,
               "range": 1,
               "targets": 1,
-              "effectSignatures": ["{45f3b5fdda}3{a7453810d8}3t,{f809025a0b}2t"]
+              "effectSignatures": ["{45f3b5fdda}3{a7453810d8}3t,{f809025a0b}2t"],
+              "effects": [
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "bleed",
+                  "duration": 3,
+                  "amount": 3
+                },
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "debuff",
+                  "duration": 2
+                }
+              ]
             }
           }
         },
@@ -1173,14 +1192,14 @@
                 "type": "icon",
                 "icon": {
                   "iconId": "a94f653061",
-                  "in_dictionary": false,
-                  "status": null,
-                  "key": null,
-                  "kind": null,
-                  "meaning_en": null,
-                  "meaning_zh": null,
-                  "value": null,
-                  "naming": "unverified"
+                  "in_dictionary": true,
+                  "status": "confirmed",
+                  "key": "damage",
+                  "kind": "damage_type",
+                  "meaning_en": "Damage (value printed inside)",
+                  "meaning_zh": "伤害（图标内数字为伤害值）",
+                  "value": 2,
+                  "naming": "confirmed"
                 }
               },
               {
@@ -1191,14 +1210,14 @@
                 "type": "icon",
                 "icon": {
                   "iconId": "a94f653061",
-                  "in_dictionary": false,
-                  "status": null,
-                  "key": null,
-                  "kind": null,
-                  "meaning_en": null,
-                  "meaning_zh": null,
-                  "value": null,
-                  "naming": "unverified"
+                  "in_dictionary": true,
+                  "status": "confirmed",
+                  "key": "damage",
+                  "kind": "damage_type",
+                  "meaning_en": "Damage (value printed inside)",
+                  "meaning_zh": "伤害（图标内数字为伤害值）",
+                  "value": 2,
+                  "naming": "confirmed"
                 }
               },
               {
@@ -1278,6 +1297,12 @@
               "targets": 1,
               "effectSignatures": ["{45f3b5fdda}{11005c7ecb}1t,{e1224986ff}Push3"],
               "effects": [
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "stun",
+                  "duration": 1
+                },
                 {
                   "type": "shuffle",
                   "scope": "target",
@@ -1602,7 +1627,7 @@
       ],
       "stanceGroups": [
         {
-          "stances": ["aggressive", "defensive", "ranged", "support"],
+          "stances": ["aggressive", "defensive"],
           "rollTable": [
             {
               "min": 1,
@@ -1615,6 +1640,10 @@
               "skill": 2
             }
           ]
+        },
+        {
+          "stances": ["ranged", "support"],
+          "skill": 1
         }
       ],
       "back_texts": []
@@ -1895,47 +1924,47 @@
         },
         {
           "iconId": "a94f653061",
-          "in_dictionary": false,
-          "status": null,
-          "key": null,
-          "kind": null,
-          "meaning_en": null,
-          "meaning_zh": null,
-          "value": null,
-          "naming": "unverified"
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "damage",
+          "kind": "damage_type",
+          "meaning_en": "Damage (value printed inside)",
+          "meaning_zh": "伤害（图标内数字为伤害值）",
+          "value": 2,
+          "naming": "confirmed"
         },
         {
           "iconId": "a94f653061",
-          "in_dictionary": false,
-          "status": null,
-          "key": null,
-          "kind": null,
-          "meaning_en": null,
-          "meaning_zh": null,
-          "value": null,
-          "naming": "unverified"
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "damage",
+          "kind": "damage_type",
+          "meaning_en": "Damage (value printed inside)",
+          "meaning_zh": "伤害（图标内数字为伤害值）",
+          "value": 2,
+          "naming": "confirmed"
         },
         {
           "iconId": "a94f653061",
-          "in_dictionary": false,
-          "status": null,
-          "key": null,
-          "kind": null,
-          "meaning_en": null,
-          "meaning_zh": null,
-          "value": null,
-          "naming": "unverified"
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "damage",
+          "kind": "damage_type",
+          "meaning_en": "Damage (value printed inside)",
+          "meaning_zh": "伤害（图标内数字为伤害值）",
+          "value": 2,
+          "naming": "confirmed"
         },
         {
           "iconId": "a94f653061",
-          "in_dictionary": false,
-          "status": null,
-          "key": null,
-          "kind": null,
-          "meaning_en": null,
-          "meaning_zh": null,
-          "value": null,
-          "naming": "unverified"
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "damage",
+          "kind": "damage_type",
+          "meaning_en": "Damage (value printed inside)",
+          "meaning_zh": "伤害（图标内数字为伤害值）",
+          "value": 2,
+          "naming": "confirmed"
         },
         {
           "iconId": "11005c7ecb",
@@ -1961,14 +1990,14 @@
         },
         {
           "iconId": "f809025a0b",
-          "in_dictionary": false,
-          "status": null,
-          "key": null,
-          "kind": null,
-          "meaning_en": null,
-          "meaning_zh": null,
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "debuff",
+          "kind": "status",
+          "meaning_en": "Debuff",
+          "meaning_zh": "减益",
           "value": null,
-          "naming": "unverified"
+          "naming": "confirmed"
         },
         {
           "iconId": "e1224986ff",
@@ -2208,12 +2237,10 @@
           "icon:8b5ce59f3a",
           "icon:8caa75b6bb",
           "icon:8f0287e57d",
-          "icon:a94f653061",
           "icon:aacd060ba5",
           "icon:c62d8b02b3",
           "icon:ccb59f53cc",
-          "icon:ed3571b02c",
-          "icon:f809025a0b"
+          "icon:ed3571b02c"
         ]
       },
       "life": 39,
@@ -2236,12 +2263,12 @@
           "life": 39,
           "pages": [2],
           "level": 2,
-          "dodge": 0,
+          "dodge": 1,
           "speed": 1,
           "stanceSlots": 2,
           "stanceGroups": [
             {
-              "stances": ["aggressive", "defensive", "ranged", "support"],
+              "stances": ["aggressive", "defensive"],
               "rollTable": [
                 {
                   "min": 1,
@@ -2254,20 +2281,26 @@
                   "skill": 2
                 }
               ]
+            },
+            {
+              "stances": ["ranged", "support"],
+              "skill": 1
             }
           ],
           "resistanceIcons": ["11005c7ecb", "ec94a38a82", "8caa75b6bb"],
           "immunityIcons": [],
           "resistances": ["stun", "bleed"],
           "immunities": [],
-          "shuffleImmune": true
+          "shuffleResist": true,
+          "innateProtection": true
         },
         "resistances": ["stun", "bleed"],
         "immunities": [],
-        "shuffleImmune": true
+        "shuffleResist": true
       },
-      "dodge": 0,
+      "dodge": 1,
       "speed": 1,
+      "innateProtection": true,
       "resistances": [
         {
           "iconId": "11005c7ecb",
@@ -2421,14 +2454,14 @@
                 "type": "icon",
                 "icon": {
                   "iconId": "f809025a0b",
-                  "in_dictionary": false,
-                  "status": null,
-                  "key": null,
-                  "kind": null,
-                  "meaning_en": null,
-                  "meaning_zh": null,
+                  "in_dictionary": true,
+                  "status": "confirmed",
+                  "key": "debuff",
+                  "kind": "status",
+                  "meaning_en": "Debuff",
+                  "meaning_zh": "减益",
                   "value": null,
-                  "naming": "unverified"
+                  "naming": "confirmed"
                 }
               },
               {
@@ -2499,14 +2532,14 @@
                 "type": "icon",
                 "icon": {
                   "iconId": "a94f653061",
-                  "in_dictionary": false,
-                  "status": null,
-                  "key": null,
-                  "kind": null,
-                  "meaning_en": null,
-                  "meaning_zh": null,
-                  "value": null,
-                  "naming": "unverified"
+                  "in_dictionary": true,
+                  "status": "confirmed",
+                  "key": "damage",
+                  "kind": "damage_type",
+                  "meaning_en": "Damage (value printed inside)",
+                  "meaning_zh": "伤害（图标内数字为伤害值）",
+                  "value": 2,
+                  "naming": "confirmed"
                 }
               },
               {
@@ -2517,14 +2550,14 @@
                 "type": "icon",
                 "icon": {
                   "iconId": "a94f653061",
-                  "in_dictionary": false,
-                  "status": null,
-                  "key": null,
-                  "kind": null,
-                  "meaning_en": null,
-                  "meaning_zh": null,
-                  "value": null,
-                  "naming": "unverified"
+                  "in_dictionary": true,
+                  "status": "confirmed",
+                  "key": "damage",
+                  "kind": "damage_type",
+                  "meaning_en": "Damage (value printed inside)",
+                  "meaning_zh": "伤害（图标内数字为伤害值）",
+                  "value": 2,
+                  "naming": "confirmed"
                 }
               },
               {
@@ -2573,14 +2606,14 @@
                 "type": "icon",
                 "icon": {
                   "iconId": "f809025a0b",
-                  "in_dictionary": false,
-                  "status": null,
-                  "key": null,
-                  "kind": null,
-                  "meaning_en": null,
-                  "meaning_zh": null,
+                  "in_dictionary": true,
+                  "status": "confirmed",
+                  "key": "debuff",
+                  "kind": "status",
+                  "meaning_en": "Debuff",
+                  "meaning_zh": "减益",
                   "value": null,
-                  "naming": "unverified"
+                  "naming": "confirmed"
                 }
               },
               {
@@ -2602,7 +2635,22 @@
               "damage": 2,
               "range": 1,
               "targets": 1,
-              "effectSignatures": ["{45f3b5fdda}3{a7453810d8}3t,{f809025a0b}2t"]
+              "effectSignatures": ["{45f3b5fdda}3{a7453810d8}3t,{f809025a0b}2t"],
+              "effects": [
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "bleed",
+                  "duration": 3,
+                  "amount": 3
+                },
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "debuff",
+                  "duration": 2
+                }
+              ]
             }
           }
         },
@@ -2779,14 +2827,14 @@
                 "type": "icon",
                 "icon": {
                   "iconId": "a94f653061",
-                  "in_dictionary": false,
-                  "status": null,
-                  "key": null,
-                  "kind": null,
-                  "meaning_en": null,
-                  "meaning_zh": null,
-                  "value": null,
-                  "naming": "unverified"
+                  "in_dictionary": true,
+                  "status": "confirmed",
+                  "key": "damage",
+                  "kind": "damage_type",
+                  "meaning_en": "Damage (value printed inside)",
+                  "meaning_zh": "伤害（图标内数字为伤害值）",
+                  "value": 2,
+                  "naming": "confirmed"
                 }
               },
               {
@@ -2797,14 +2845,14 @@
                 "type": "icon",
                 "icon": {
                   "iconId": "a94f653061",
-                  "in_dictionary": false,
-                  "status": null,
-                  "key": null,
-                  "kind": null,
-                  "meaning_en": null,
-                  "meaning_zh": null,
-                  "value": null,
-                  "naming": "unverified"
+                  "in_dictionary": true,
+                  "status": "confirmed",
+                  "key": "damage",
+                  "kind": "damage_type",
+                  "meaning_en": "Damage (value printed inside)",
+                  "meaning_zh": "伤害（图标内数字为伤害值）",
+                  "value": 2,
+                  "naming": "confirmed"
                 }
               },
               {
@@ -2884,6 +2932,12 @@
               "targets": 1,
               "effectSignatures": ["{45f3b5fdda}{11005c7ecb}1t,{e1224986ff}Push3"],
               "effects": [
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "stun",
+                  "duration": 1
+                },
                 {
                   "type": "shuffle",
                   "scope": "target",
@@ -3208,7 +3262,7 @@
       ],
       "stanceGroups": [
         {
-          "stances": ["aggressive", "defensive", "ranged", "support"],
+          "stances": ["aggressive", "defensive"],
           "rollTable": [
             {
               "min": 1,
@@ -3221,6 +3275,10 @@
               "skill": 2
             }
           ]
+        },
+        {
+          "stances": ["ranged", "support"],
+          "skill": 1
         }
       ],
       "back_texts": []

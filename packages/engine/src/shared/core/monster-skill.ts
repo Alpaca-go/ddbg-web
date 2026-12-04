@@ -56,6 +56,7 @@ export type MonsterSkillView = Pick<
   /** 规则命名空间；effect plan / Weald 攻击都放在 rules 下。 */
   readonly rules?: SkillRules & {
     readonly effects?: MonsterEffectPlan;
+    readonly afterAttackSelfWounds?: number;
     readonly wealdAttack?: WealdMonsterAttack;
   };
   /** R-254／R-255 专属入锅效果；未印刷伤害不得补成普通攻击数字。 */
@@ -407,6 +408,9 @@ function resolveMonsterSkillInternal(
           ...baseResolution,
           ...(view.targetDisease && baseResolution.outcome !== "miss"
             ? { targetDisease: true as const }
+            : {}),
+          ...(view.targetNegativeQuirk && baseResolution.outcome !== "miss"
+            ? { targetNegativeQuirk: view.targetNegativeQuirk }
             : {}),
           ...(ordered && baseResolution.outcome !== "miss"
             ? { orderedMonsterTargetEffects: { light: -1 as const, stress: 2 as const } }

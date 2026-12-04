@@ -9,7 +9,11 @@ describe("Cove I 级怪物地点牌堆实体（R9–R10、C1；Q-186 未核准�
   it("17 张当地实体对应六种 I 级中型卡，前后排取自卡面标签", () => {
     const instances = buildCoveLevelOneMonsterInstances(medium);
     expect(instances).toHaveLength(17);
-    expect(instances.every((entry) => entry.combatReady === false)).toBe(true);
+    expect(instances.filter((entry) => entry.combatReady).map((entry) => entry.instanceId)).toEqual(
+      [1, 2, 3, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].map(
+        (page) => `monster-deck:cove:p${String(page).padStart(3, "0")}`,
+      ),
+    );
     expect(new Set(instances.map((entry) => entry.instanceId)).size).toBe(17);
     expect(instances.map((entry) => entry.instanceId)).toEqual(
       Array.from({ length: 17 }, (_, i) => `monster-deck:cove:p${String(i + 1).padStart(3, "0")}`),

@@ -74,7 +74,8 @@ describe("Cove I 级普通怪物规范化（Q-186 / 内容包隔离）", () => {
     const deep = built.monster_medium.cards.find((c) => c.id === "monster_medium:cove:p010");
     if (!deep || !hasMonsterSkills(deep)) throw new Error("Deep Stinger 缺失");
     expect(deep.life).toBe(7);
-    expect(deep.speed).toBe(1);
+    expect(deep.speed).toBe(2);
+    expect(deep.dodge).toBe(1);
     expect(deep.rules?.coveProfile?.ruling).toBe("R-COVE-232");
     expect(deep.skills[0]?.rules?.coveAttack).toMatchObject({
       name: "Shocker",
@@ -178,7 +179,23 @@ describe("Cove II／III 普通怪物资料目录（与 I 级分文件）", () =>
     if (!ucaCard || !("skills" in ucaCard)) throw new Error("Uca Major large 缺失");
     const uca = ucaCard;
     expect(uca.life).toBe(39);
-    expect(uca.rules?.coveProfile?.shuffleImmune).toBe(true);
+    expect(uca).toMatchObject({
+      dodge: 1,
+      speed: 1,
+      innateProtection: true,
+      stanceGroups: [
+        {
+          stances: ["aggressive", "defensive"],
+          rollTable: [
+            { min: 1, max: 5, skill: 1 },
+            { min: 6, max: 10, skill: 2 },
+          ],
+        },
+        { stances: ["ranged", "support"], skill: 1 },
+      ],
+      rules: { shuffleResist: true },
+    });
+    expect(uca.rules?.shuffleImmune).toBeUndefined();
     expect(uca.skills[1]?.rules?.coveAttack?.shuffle).toEqual({
       scope: "target",
       direction: "push",

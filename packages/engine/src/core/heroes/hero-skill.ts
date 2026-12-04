@@ -367,6 +367,7 @@ export type HeroSkillCardView = {
   readonly rules?: SkillRules;
   readonly requiredForm?: SkillForm;
   readonly targetDisease?: true;
+  readonly targetNegativeQuirk?: { readonly stress: number };
   readonly id: string;
   readonly hero: string | null;
   readonly verification: { readonly unverified: boolean };
@@ -618,6 +619,7 @@ export type SkillEffectsResolution = {
 
 export type HeroSkillResolution = {
   readonly targetDisease?: true;
+  readonly targetNegativeQuirk?: { readonly stress: number };
   /** R-084：Howl的目标行在全部攻击后逐名执行；待选保留剩余目标。 */
   readonly orderedMonsterTargetEffects?: { readonly light: -1; readonly stress: 2 };
   readonly skillId: string;

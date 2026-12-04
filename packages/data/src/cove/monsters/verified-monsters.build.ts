@@ -47,14 +47,19 @@ export function attachVerifiedCoveMonster<
     dodge: profile.dodge,
     speed: profile.speed,
     stanceGroups: profile.stanceGroups,
+    ...(profile.innateProtection === undefined
+      ? {}
+      : { innateProtection: profile.innateProtection }),
     skills: card.skills.map((skill) => {
       const rule = attacks.find((entry) => entry.slot === skill.slot);
-      const signature = COVE_ATTACK_SIGNATURES[`${card.id}:${skill.slot}`];
+      const signature = COVE_ATTACK_SIGNATURES[`${card.id}:${skill.slot}`]?.map((line) =>
+        line.replace("{amount}", String(rule?.afterAttackSelfWounds ?? "")),
+      );
       const shuffle = rule ? shuffleEffects(rule) : undefined;
       const entry = rule && {
         ...rule,
         ...(signature ? { effectSignatures: [...signature] } : {}),
-        ...(shuffle ? { effects: shuffle } : {}),
+        ...(shuffle ? { effects: [...(rule.effects ?? []), ...shuffle] } : {}),
       };
       if (!entry || !matchesCoveAttackPrint(skill, entry))
         throw new Error(`Cove R-COVE-230 技能卡面漂移：${card.id} / ${skill.slot}`);

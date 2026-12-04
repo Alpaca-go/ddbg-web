@@ -51,7 +51,7 @@ import { displaceSmallForHero } from "../battle/battle-small";
 import { triggerBattlePassive } from "../battle/battle-passive";
 import { resolveHeroHealth } from "../../core/heroes/hero-health";
 import { passiveHeal } from "../core/passive";
-import { gainDisease } from "../core/conditions";
+import { gainDisease, gainNegativeQuirk } from "../core/conditions";
 import { battleHeroCardHolders } from "../battle/battle-hero-card-holders";
 import { applyBattleSkillStatuses, readHeroPassiveDefence } from "../battle/battle-skill-status";
 import { applyPassiveHero } from "../core/passive-runtime";
@@ -84,7 +84,10 @@ import { applyCoveCircleOfProtectionOnBattleStart } from "../../cove/rooms/battl
 import { beginHeroTurnCoveDeepPool } from "../../cove/rooms/battle-deep-pool";
 import { endTurnCoveSharpStones } from "../../cove/rooms/battle-sharp-stones";
 import { endTurnCoveTwinIdols } from "../../cove/rooms/battle-twin-idols";
-import { endRoundCoveSeaRites, snapshotCoveHeroStartAreas } from "../../cove/rooms/battle-sea-rites";
+import {
+  endRoundCoveSeaRites,
+  snapshotCoveHeroStartAreas,
+} from "../../cove/rooms/battle-sea-rites";
 import { withCoveEchoAfterBattleUpdate } from "../../cove/rooms/battle-echo";
 import { rejectIfWealdZeroCapacityEndTurn } from "../../weald/mechanics";
 import { applyFanaticIPyreBattleStart } from "../../core/bosses/fanatic/fanatic-i-combat-runtime";
@@ -102,6 +105,7 @@ import {
 } from "../../weald/bosses/hag/hag-i-combat-runtime";
 import { applyShamblerBattleStart } from "../../cove/bosses/shambler/shambler-i-combat-runtime";
 import { applyDrownedCrewMerryShantiesOnBattleStart } from "../../cove/bosses/drowned-crew/drowned-crew-shanties-runtime";
+import { readSirenDeployedCombatEntry } from "../../cove/bosses/siren/siren-deploy";
 import { bumpSirenActionRoundCount } from "../../cove/bosses/siren/siren-song-of-desire-runtime";
 import {
   bumpProphetIActionRoundCount,
@@ -233,6 +237,15 @@ function startRound(
     deck = expandHagIInitiativeDeckSides(deck, battle, gameState);
     deck = expandShriekerIInitiative(deck, battle, gameState);
     deck = expandDarkestMidBossInitiativeDeckSides(deck, battle, gameState);
+    const siren = readSirenDeployedCombatEntry(gameState);
+    if (
+      siren &&
+      battle.entities.some(
+        (entity) => !entity.dead && entity.monsterCardId === siren.combatMonsterCardId,
+      )
+    ) {
+      for (let count = 1; count < siren.printedInitiativeCards; count++) deck.push("monster");
+    }
     const final = currentFinalActor(gameState);
     if (final && battle.entities.some((e) => !e.dead && e.monsterCardId === final.cardId)) {
       if (final.actionsPerRound === "special") deck = deck.filter((side) => side === "hero");
@@ -571,6 +584,7 @@ export function finishTurn(
     darkestBossActions = { ...darkestBossActions, [actorId]: used };
     reachedQuota = used >= quota;
   }
+  const siren = readSirenDeployedCombatEntry(state);
   const actedIds =
     reachedQuota &&
     !encounter.actedIds.includes(actorId) &&
@@ -578,7 +592,10 @@ export function finishTurn(
     hagShouldEnterActedIdsAfterTurn(state, actorId) &&
     shriekerIActionQuotaReached(state, actorId) &&
     (!elderGiantActive(state, actorId) || (state.battle!.wealdElderActions ?? 0) >= 2) &&
-    fanaticShouldEnterActedIdsAfterTurn(state, actorId)
+    fanaticShouldEnterActedIdsAfterTurn(state, actorId) &&
+    (!siren ||
+      actor.monsterCardId !== siren.combatMonsterCardId ||
+      (battle.sirenActionsThisRound ?? 0) >= siren.printedActionsPerRound)
       ? [...encounter.actedIds, actorId]
       : encounter.actedIds;
   const updatedEncounter = {
@@ -854,13 +871,56 @@ export function recordEncounterSkill(
   };
 }
 
+function applyMonsterAfterAttackWounds(
+  result: ApplyResult,
+  resolved: MonsterSkillResolvedEvent,
+): ApplyResult {
+  const battle = result.state.battle!;
+  if (battle.shuffleIntents.length || battle.shuffleContinuation !== null) return result;
+  const actor = battle.entities.find((entity) => entity.id === resolved.actorId);
+  const card = battle.monsters?.find((monster) => monster.id === actor?.monsterCardId);
+  if (
+    !actor ||
+    actor.side !== "monster" ||
+    actor.dead ||
+    actor.life === undefined ||
+    !card ||
+    card.verification.unverified
+  )
+    return result;
+  const amount = card.skills.find((skill) => skill.slot === resolved.skillSlot)?.rules
+    ?.afterAttackSelfWounds;
+  if (amount === undefined) return result;
+  const wounds = actor.wounds + amount;
+  return {
+    state: {
+      ...result.state,
+      battle: {
+        ...battle,
+        entities: battle.entities.map((entity) =>
+          entity.id === actor.id ? { ...actor, wounds, dead: wounds >= actor.life! } : entity,
+        ),
+      },
+    },
+    events: [
+      ...result.events,
+      {
+        type: "passiveTriggered",
+        entityId: actor.id,
+        trigger: "afterAttackSelfWounds",
+        message: `${actor.id}：攻击结算后承受 ${amount} 点伤口`,
+      },
+    ],
+  };
+}
+
 /** 已选怪物技能结算完毕才结束回合；反弹死亡按 R24–25 补姿态空位。 */
 export function recordMonsterSkill(
   result: ApplyResult,
   resolved: MonsterSkillResolvedEvent,
   casualtyIds: readonly string[] = [],
   conditionsDone = false,
-  remainingInfections?: readonly import("../../core/heroes/hero-skill").HeroSkillResolution[],
+  remainingConditionTargets?: readonly import("../../core/heroes/hero-skill").HeroSkillResolution[],
 ): ApplyResult {
   const summoned = continueNecromancerISummon(result, resolved, casualtyIds);
   if (summoned) return summoned;
@@ -876,21 +936,24 @@ export function recordMonsterSkill(
           : [],
     );
     // 第四怪癖待选保留未处理目标，已完成的光照/压力/感染不重付。
-    const selectedInfections =
-      remainingInfections ??
+    const selectedConditionTargets =
+      remainingConditionTargets ??
       (targets.length
-        ? targets.filter((r) => r.targetDisease)
-        : resolved.resolution.targetDisease
+        ? targets.filter((r) => r.targetDisease || r.targetNegativeQuirk)
+        : resolved.resolution.targetDisease || resolved.resolution.targetNegativeQuirk
           ? [resolved.resolution]
           : []);
-    const infections =
-      !remainingInfections && selectedInfections.some((r) => r.orderedMonsterTargetEffects)
-        ? [...selectedInfections].sort(
+    const requiresOrderedEffects = selectedConditionTargets.some(
+      (r) => r.orderedMonsterTargetEffects || r.targetNegativeQuirk,
+    );
+    const conditionTargets =
+      !remainingConditionTargets && requiresOrderedEffects
+        ? [...selectedConditionTargets].sort(
             (a, b) =>
               STANCES.indexOf(initial.entities.find((e) => e.id === a.targetId)!.stance!) -
               STANCES.indexOf(initial.entities.find((e) => e.id === b.targetId)!.stance!),
           )
-        : selectedInfections;
+        : selectedConditionTargets;
     let next = initial;
     const events: GameEvent[] = [...result.events];
     const settlePressure = (): string | null => {
@@ -904,12 +967,12 @@ export function recordMonsterSkill(
       events.push(...pressure.events);
       return null;
     };
-    // R-084：先完成全部攻击/暴击压力，再逐名进入目标效果；续接不重复攻击阶段。
-    if (!remainingInfections && infections.some((r) => r.orderedMonsterTargetEffects)) {
+    // R-084、Q-193：先完成攻击／暴击压力，再逐名结算目标效果。
+    if (!remainingConditionTargets && requiresOrderedEffects) {
       const problem = settlePressure();
       if (problem) return rejectBattleCommand(result.state, problem);
     }
-    for (const [infectionIndex, resolution] of infections.entries()) {
+    for (const [conditionIndex, resolution] of conditionTargets.entries()) {
       let hero = next.entities.find((e) => e.id === resolution.targetId)!;
       if (hero.dead) continue;
       const ordered = resolution.orderedMonsterTargetEffects;
@@ -942,9 +1005,13 @@ export function recordMonsterSkill(
         if (lightProblem) return rejectBattleCommand(result.state, lightProblem);
         hero = next.entities.find((e) => e.id === resolution.targetId)!;
         if (hero.dead) continue;
+      }
+      const quirk = resolution.targetNegativeQuirk;
+      const stressAmount = ordered?.stress ?? quirk?.stress;
+      if (stressAmount !== undefined) {
         const stress = applyPassiveHero(
           hero,
-          { type: "stress", amount: ordered.stress },
+          { type: "stress", amount: stressAmount },
           result.state.seed,
           next.rngCursor,
           next.light,
@@ -963,19 +1030,24 @@ export function recordMonsterSkill(
           entityId: hero.id,
           light: next.light,
           stress: stress.hero.stress!,
-          message: `Howl：光照降至${next.light}，目标压力${stress.hero.stress}`,
+          message: quirk
+            ? `Offkilter Jig：目标压力${stress.hero.stress}（Q-193）`
+            : `Howl：光照降至${next.light}，目标压力${stress.hero.stress}`,
         });
         const stressProblem = settlePressure();
         if (stressProblem) return rejectBattleCommand(result.state, stressProblem);
         hero = next.entities.find((e) => e.id === resolution.targetId)!;
         if (hero.dead) continue;
       }
-      if (!next.conditions || !readHeroPassiveDefence(next, hero))
+      const defence = quirk ? undefined : readHeroPassiveDefence(next, hero);
+      if (!next.conditions || (!quirk && !defence))
         return rejectBattleCommand(
           result.state,
-          "疾病需要完整实体牌堆与已核实免疫栏（R27、R-048）",
+          quirk
+            ? "负面怪癖需要完整实体牌堆（R26）"
+            : "疾病需要完整实体牌堆与已核实免疫栏（R27、R-048）",
         );
-      if (readHeroPassiveDefence(next, hero)?.diseaseImmune) {
+      if (defence?.diseaseImmune) {
         events.push({
           type: "passiveTriggered",
           entityId: hero.id,
@@ -984,14 +1056,10 @@ export function recordMonsterSkill(
         });
         continue;
       }
-      const acquired = gainDisease(
-        next.conditions,
-        battleHeroCardHolders(next),
-        hero.id,
-        result.state.seed,
-        next.rngCursor,
-        next,
-      );
+      const holders = battleHeroCardHolders(next);
+      const acquired = quirk
+        ? gainNegativeQuirk(next.conditions, holders, hero.id, result.state.seed, next.rngCursor)
+        : gainDisease(next.conditions, holders, hero.id, result.state.seed, next.rngCursor, next);
       if (acquired.status === "refused") return rejectBattleCommand(result.state, acquired.reason);
       next = {
         ...next,
@@ -1002,13 +1070,22 @@ export function recordMonsterSkill(
           ...acquired.heroes.find((h) => h.id === e.id),
         })),
       };
-      events.push({
-        type: "diseaseAcquired",
-        entityId: hero.id,
-        diseaseId: acquired.diseaseId,
-        ...(acquired.quirkId ? { quirkId: acquired.quirkId } : {}),
-        message: "疾病已抽取；重复感染替换旧病并获得负面怪癖（R26–27）",
-      });
+      events.push(
+        "diseaseId" in acquired
+          ? {
+              type: "diseaseAcquired",
+              entityId: hero.id,
+              diseaseId: acquired.diseaseId,
+              ...(acquired.quirkId ? { quirkId: acquired.quirkId } : {}),
+              message: "疾病已抽取；重复感染替换旧病并获得负面怪癖（R26–27）",
+            }
+          : {
+              type: "passiveTriggered",
+              entityId: hero.id,
+              trigger: "negativeQuirkAcquired",
+              message: `Offkilter Jig：抽取负面怪癖 ${acquired.quirkId}（Q-193）`,
+            },
+      );
       if (acquired.replaceOptions?.length) {
         const choice = {
           id: `condition-replace:${next.choiceCursor}:${hero.id}`,
@@ -1030,7 +1107,7 @@ export function recordMonsterSkill(
                 choice,
                 resolved,
                 events,
-                remainingInfections: infections.slice(infectionIndex + 1),
+                remainingInfections: conditionTargets.slice(conditionIndex + 1),
                 casualtyIds: [
                   ...new Set([...casualtyIds, ...newlyDefeatedIds(initial, next.entities)]),
                 ],
@@ -1049,14 +1126,22 @@ export function recordMonsterSkill(
   if (!battle?.encounter || battle.encounter.turn.type !== "monster") return result;
   const pressure = resolveBattlePressure(result);
   if (pressure.events.some((event) => event.type === "commandRefused")) return pressure;
+  const afterAttack = applyMonsterAfterAttackWounds(pressure, resolved);
   const ids = [
     ...casualtyIds,
     ...pressureCasualties(battle, pressure),
+    ...(afterAttack === pressure
+      ? []
+      : newlyDefeatedIds(pressure.state.battle!, afterAttack.state.battle!.entities)),
     ...(resolved.actorDead ? [resolved.actorId] : []),
   ];
-  const release = beginHagIRelease(pressure, { type: "monsterSkill", resolved, casualtyIds: ids });
+  const release = beginHagIRelease(afterAttack, {
+    type: "monsterSkill",
+    resolved,
+    casualtyIds: ids,
+  });
   if (release) return release;
-  const removed = removeCasualties(pressure, ids);
+  const removed = removeCasualties(afterAttack, ids);
   const hagSecond = continueHagIIntoPot(removed, resolved);
   if (hagSecond) return hagSecond;
   const morphed = chainHagICauldronFullAfterIntoThePot(removed, resolved);

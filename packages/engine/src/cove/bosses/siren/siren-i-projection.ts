@@ -9,10 +9,10 @@ const text = (value: string): SkillSegment => ({ type: "text", text: value });
 type PrintedFace = (typeof COVE_SIREN_I_CONTENT.faces)[number];
 
 export function buildSirenICombatCatalog(): MonsterCardView[] {
-  return COVE_SIREN_I_CONTENT.faces.map((face): MonsterCardView => projectFace(face));
+  return COVE_SIREN_I_CONTENT.faces.map((face): MonsterCardView => projectSirenCombatFace(face));
 }
 
-function projectFace(face: PrintedFace): MonsterCardView {
+export function projectSirenCombatFace(face: PrintedFace): MonsterCardView {
   const typeMap = {
     eldritch: "Eldritch",
     large: "Large",
@@ -81,13 +81,18 @@ function projectFace(face: PrintedFace): MonsterCardView {
             tokens = [icon("stress"), text(String(effect.amount))];
             break;
           case "stun":
+          case "debuff":
             effects.push({
               type: "status",
               scope: "target",
-              kind: "stun",
+              kind: effect.kind,
               duration: effect.duration,
             });
-            tokens = [icon("stun"), text(`${effect.duration}t`)];
+            tokens = [icon(effect.kind), text(`${effect.duration}t`)];
+            break;
+          case "disease":
+            effects.push({ type: "disease", scope: "target" });
+            tokens = [icon("disease")];
             break;
           case "buff":
             effects.push({
@@ -170,7 +175,7 @@ function projectFace(face: PrintedFace): MonsterCardView {
           ...lines,
         ],
         effect_lines: lines,
-        rules: { effects: plan },
+        ...(lines.length ? { rules: { effects: plan } } : {}),
       };
     }),
   };

@@ -88,10 +88,7 @@ import {
   selectWealdRoomTile,
   wealdRoomCardFromUnknown,
 } from "../../weald/rooms/room-tile-selection";
-import {
-  coveRoomCardFromUnknown,
-  selectCoveRoomTile,
-} from "../../cove/rooms/room-tile-selection";
+import { coveRoomCardFromUnknown, selectCoveRoomTile } from "../../cove/rooms/room-tile-selection";
 import { wealdPackSelected } from "../../weald/mechanics";
 import { applyCoveQuestBattleAreaMarkers } from "../../cove/quests/cove-quest-area-markers";
 import { covePackSelected } from "../../cove/mechanics";
@@ -124,6 +121,8 @@ import { createRng } from "../core/rng";
 import type { ApplyResult, GameState } from "../core/command";
 import type { DungeonState } from "./dungeon";
 import { readMonsterAttackView, resolveMonsterSkillEffects } from "../core/monster-skill";
+import { isMonsterSupportSkill } from "../battle/battle-monster-support";
+import { resolveDarkestMonsterSupport } from "../../core/darkest/darkest-monster-support";
 import { readPrintedRange, readPrintedTargets } from "../../core/heroes/hero-skill";
 import type { HeroSkillResolution } from "../../core/heroes/hero-skill";
 import { applyBattleSkillStatuses } from "../battle/battle-skill-status";
@@ -164,7 +163,13 @@ import {
 import { recordLocationBossDefeatsOnThreatCleared } from "../../core/bosses/establish-imminent-threat";
 import { buildWealdHigherMonsterCatalog } from "../../weald/monsters/higher-monster-catalog";
 import { approvedWealdTaskMonster } from "../../weald/monsters/task-monster-catalog";
+import { buildCoveHigherEmbarkMonsterCatalog } from "../../cove/monsters/embark-monster-catalog";
+import { coveForcedOutsidePoolIds } from "../../cove/quests/forced-monsters";
 import { forcedWealdTaskOutsideIds } from "../../weald/quests/task-forced-monsters";
+import {
+  finishSirenBattle,
+  readSirenDeployedCombatEntry,
+} from "../../cove/bosses/siren/siren-deploy";
 import { resolveEncounterBossScriptId } from "../../core/bosses/encounter-rules";
 import { isBossQuestId } from "../../core/bosses/quest-bridge";
 import { firstBattleThreatEntry } from "../../core/bosses/necromancer/necromancer-ii-army";
@@ -214,8 +219,23 @@ export function startDungeonBattle(state: GameState): ApplyResult {
   const { tile, deployment } = selected;
   const questHold = questMonsterDeploymentHold(d);
   if (questHold) return refuse(questHold);
-  const { heroStats: stats, skills, monsters } = d.battleCatalog;
+  const { heroStats: stats, skills, monsters: catalogMonsters } = d.battleCatalog;
   if (!partitionsValid(d)) return refuse("房间 / 怪物牌池不守恒，拒绝战斗交接");
+  const forcedCoveIds = coveForcedOutsidePoolIds(d);
+  const forcedCoveSpawns = active.monsters.filter((spawn) =>
+    forcedCoveIds.includes(spawn.instanceId),
+  );
+  const forcedCoveCards = forcedCoveSpawns.length
+    ? [...buildCoveHigherEmbarkMonsterCatalog(2), ...buildCoveHigherEmbarkMonsterCatalog(3)].filter(
+        (card) => forcedCoveSpawns.some((spawn) => spawn.cardId === card.id),
+      )
+    : [];
+  const monsters = [
+    ...catalogMonsters.map(
+      (card) => forcedCoveCards.find((forced) => forced.id === card.id) ?? card,
+    ),
+    ...forcedCoveCards.filter((forced) => !catalogMonsters.some((card) => card.id === forced.id)),
+  ];
   const heroes: BattleEntity[] = [];
   for (const hero of d.heroes) {
     const plans = hero.nextQuestSkillUpgrades;
@@ -358,6 +378,16 @@ export function startDungeonBattle(state: GameState): ApplyResult {
           entry.cardId === card.id &&
           entry.stanceSlots === spawn.stanceSlots,
       );
+    const coveLocal =
+      covePackSelected(d.contentPacks) &&
+      d.monsterPool?.location === "cove" &&
+      d.monsterPool.coveInstances?.some(
+        (entry) =>
+          entry.combatReady &&
+          entry.instanceId === spawn.instanceId &&
+          entry.cardId === card.id &&
+          entry.stanceSlots === spawn.stanceSlots,
+      );
     const approvedWealdHigher =
       wealdLocal &&
       ((d.whisperingWoodsQuest === true && d.questDistribution?.questId === "quest:weald:p015") ||
@@ -374,24 +404,33 @@ export function startDungeonBattle(state: GameState): ApplyResult {
       d.wealdHigherQuestOffers === "tasks-v1" &&
       forcedWealdTaskOutsideIds(d).includes(spawn.instanceId) &&
       JSON.stringify(card) === JSON.stringify(approvedWealdTaskMonster(card.id));
+    const approvedForcedCove =
+      covePackSelected(d.contentPacks) &&
+      d.monsterPool?.location === "cove" &&
+      forcedCoveIds.includes(spawn.instanceId) &&
+      forcedCoveCards.some((forced) => forced === card);
+    const approvedForced = approvedForcedWeald || approvedForcedCove;
     // C-008 / R-082–083 与 R-263：核准范围和真实当地实例同时匹配才放行。
     if (
       !croneException &&
       (card.level !==
-        (approvedForcedWeald
+        (approvedForced
           ? card.level
           : wealdLocal
             ? approvedWealdHigher
               ? d.monsterPool!.wealdMonsterLevel!
               : 1
-            : identity?.level) ||
-        (!approvedForcedWeald &&
+            : coveLocal
+              ? (d.monsterPool!.coveMonsterLevel ?? 1)
+              : identity?.level) ||
+        (!approvedForced &&
           !allowPrintedLevel &&
           !curioGuardSpawn &&
           card.level > d.explorationSetup.dungeonLevel) ||
         (card.level !== 1 &&
-          !approvedForcedWeald &&
+          !approvedForced &&
           !approvedWealdHigher &&
+          !coveLocal &&
           !hasApprovedHigherMonsterFields(card)))
     )
       return refuse(`${card.name} 的等级 / 高等级限定批准不符，保留部署（R-082、R-083、R-048）`);
@@ -420,6 +459,15 @@ export function startDungeonBattle(state: GameState): ApplyResult {
         targets = readPrintedTargets(attack.view);
       if (range.kind !== "exact" || targets.kind !== "exact")
         return refuse(`${card.name} 的技能射程 / 目标尚未完整接入`);
+      if (isMonsterSupportSkill(card.id, skill.slot)) {
+        const support = resolveDarkestMonsterSupport(card, skill.slot, {
+          targetSide: "monster",
+          targetWounds: 0,
+          areaDistance: range.distance,
+        });
+        if (support.status === "refused") return refuse(`${card.name}：${support.reason}`);
+        continue;
+      }
       const probe = resolveMonsterSkillEffects(
         card,
         skill.slot,
@@ -451,8 +499,8 @@ export function startDungeonBattle(state: GameState): ApplyResult {
             [],
         },
       });
-      if (probe.resolution.targetDisease && !d.conditions)
-        return refuse("真实疾病技能需要完整疾病 / 怪癖目录，保留部署，不进入半场战斗（R27）");
+      if ((probe.resolution.targetDisease || probe.resolution.targetNegativeQuirk) && !d.conditions)
+        return refuse("疾病或怪癖技能需要完整条件目录，保留部署（R26–27）");
     }
     const statBonuses = readQuestMonsterStatBonuses(d, spawn.cardId);
     const spawnedMonster = {
@@ -584,6 +632,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
 
 /** R25、R-059：仅完成的战斗可回传一次；R-068 / mutualWipeout 不发胜利或撤退奖励。 */
 export function finishDungeonBattle(state: GameState): ApplyResult {
+  if (readSirenDeployedCombatEntry(state)) return finishSirenBattle(state);
   if (shriekerHigherRealCombatActive(state)) return finishShriekerHigherBattle(state);
   if (shriekerIRealCombatActive(state)) return finishShriekerIBattle(state);
   if (pounderIRealCombatActive(state)) return finishPounderIBattle(state);

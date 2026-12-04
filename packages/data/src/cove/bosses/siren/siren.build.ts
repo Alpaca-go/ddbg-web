@@ -2,12 +2,10 @@ import type { CoveSirenContent, CoveSirenHigherContent } from "./siren";
 
 const pendingRuleDetails = [
   "Siren 完整技能 AI / 非 Devour·Pressure 召唤仍 hold（R38–R39）",
-  "Sea Maggot · Brine 2t 绿溅图标语义待确认（构建暂按 blight 2×2t）",
   "Drowned Thrall · The Revenge 结算后「10」生命效果待确认",
   "Pelagic Guardian · Octosestus 2t 副效与 Barnacle Barrier 护盾语义待确认",
   "Pelagic Shaman · Call of the Deep 治疗 9 / 技能 3 选招骰表待确认",
   "Squiffy Ghast · Maddening Shanty 2t 副效与 Offkilter Jig 红卡效果待确认",
-  "Siren 大型卡 FRONT 无独立 dodge 数字，构建未录入 dodge",
 ] as const;
 
 const sirenSelection = [
@@ -44,7 +42,8 @@ function sirenBossFace(level: 1 | 2 | 3): CoveSirenContent["faces"][0] {
     types: ["eldritch", "large"],
     stanceSlots: 2,
     life,
-    speed: level,
+    speed: 2,
+    dodge: level,
     resistances: ["bleed"],
     immunities: ["stun"],
     selection: [...sirenSelection],
@@ -71,7 +70,10 @@ function sirenBossFace(level: 1 | 2 | 3): CoveSirenContent["faces"][0] {
         critDamage: devour.critDamage,
         accuracy: devour.acc,
         damage: devour.damage,
-        effects: [{ kind: "stun", duration: 3 }, { kind: "summon" }],
+        effects: [
+          { kind: "bleed", amount: level, duration: 3 },
+          ...(level < 3 ? ([{ kind: "summon" }] as const) : []),
+        ],
       },
     ],
   };
@@ -148,7 +150,7 @@ function seaMaggotFace(): CoveSirenContent["faces"][2] {
         critDamage: 5,
         accuracy: 7,
         damage: 3,
-        effects: [{ kind: "blight", amount: 2, duration: 2 }],
+        effects: [{ kind: "debuff", duration: 2 }, { kind: "disease" }],
       },
     ],
   };

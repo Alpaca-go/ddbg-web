@@ -20,6 +20,10 @@ import { roomDistributionTokenTotal } from "../../../data/src/core/tiles/dungeon
 import { rebuildLocationQuestDecks } from "../../src/shared/quest/location-quest-sources";
 import { createCoreDungeonQuest } from "../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty, coreQuestSources } from "../helpers/core-quest";
+import { applyCommand } from "../../src/shared/core/command";
+import { dungeonMonsterPoolThrough } from "../../src/shared/core/monster-pool-runtime";
+import { readMonsterAttackView } from "../../src/shared/core/monster-skill";
+import { COVE_APPROVED_ROOM_CARDS } from "../../src/cove/rooms/room-catalog";
 
 const packs = ["core", "cove"] as const;
 
@@ -84,5 +88,94 @@ describe("Cove II/III 出征开图（包隔离）", () => {
 
   it("II 级可重建 Cove 地点牌堆", () => {
     expect(() => rebuildLocationQuestDecks(coveSources, "cove", 2, packs)).not.toThrow();
+  });
+
+  it("II 级白、黑 Uca Major 引用可按正式地点牌堆部署并开战", () => {
+    const start = {
+      seed: 17,
+      questId: "quest:cove:p006" as const,
+      mode: "radiant" as const,
+      party: coreParty.map((hero) => ({ ...hero, skillIds: [...hero.skillIds] })),
+      contentPacks: [...packs],
+    };
+    const game = createCoreDungeonQuest(
+      start.seed,
+      start.questId,
+      start.mode,
+      coreParty,
+      coveSources,
+      false,
+      null,
+      packs,
+    );
+    const d = game.dungeon!;
+    const lair = d.rooms.find((room) => room.kind === "lair")!;
+    const roomCard = COVE_APPROVED_ROOM_CARDS[0]!;
+    const instances = dungeonMonsterPoolThrough(d.monsterPool!, 2);
+    const uca = instances.filter((entry) => entry.cardId.startsWith("monster_large:cove:"));
+    const remaining = [...new Set([...uca, ...instances].map((entry) => entry.instanceId))];
+    const prepared = applyCommand(
+      {
+        ...game,
+        dungeon: {
+          ...d,
+          phase: "awaitingRoom",
+          position: lair.id,
+          rooms: d.rooms.map((room) => (room.id === lair.id ? { ...room, revealed: true } : room)),
+          roomCards: {
+            ...d.roomCards!,
+            deck: COVE_APPROVED_ROOM_CARDS.filter((card) => card.id !== roomCard.id).map(
+              (card) => card.id,
+            ),
+            active: {
+              roomId: lair.id,
+              cardId: roomCard.id,
+              tileId: "room_tile:cove:01",
+              blockedReason: "",
+            },
+          },
+          monsterPool: { ...d.monsterPool!, remaining },
+        },
+      },
+      { type: "prepareDungeonMonsters" },
+    );
+    expect(prepared.events.filter((event) => event.type === "commandRefused")).toEqual([]);
+    expect(
+      prepared.state.dungeon!.monsterPool!.active!.monsters.map((entry) => [
+        entry.instanceId,
+        entry.cardId,
+        entry.stanceSlots,
+      ]),
+    ).toEqual([
+      ["monster-deck:cove:p018", "monster_large:cove:p001", 2],
+      ["monster-deck:cove:p019", "monster_large:cove:p002", 2],
+    ]);
+    const started = applyCommand(prepared.state, { type: "startDungeonBattle" });
+    expect(started.events.filter((event) => event.type === "commandRefused")).toEqual([]);
+    const battle = started.state.battle!;
+    for (const entry of uca) {
+      expect(battle.entities.find((actor) => actor.id === entry.instanceId)).toMatchObject({
+        life: 39,
+        dodge: 1,
+        shuffleResist: true,
+        protection: true,
+      });
+      const card = battle.monsters!.find((monster) => monster.id === entry.cardId)!;
+      expect(readMonsterAttackView(card, 1)).toMatchObject({
+        status: "ready",
+        view: {
+          rules: {
+            statuses: [
+              expect.objectContaining({ kind: "bleed", amount: 3, duration: 3 }),
+              expect.objectContaining({ kind: "debuff", duration: 2 }),
+            ],
+          },
+        },
+      });
+      expect(readMonsterAttackView(card, 2)).toMatchObject({
+        status: "ready",
+        view: { rules: { statuses: [expect.objectContaining({ kind: "stun", duration: 1 })] } },
+      });
+    }
   });
 });

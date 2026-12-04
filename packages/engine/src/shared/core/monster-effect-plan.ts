@@ -81,6 +81,9 @@ export function compileMonsterEffectPlan(
         case "disease":
           token = "{disease}";
           break;
+        case "negativeQuirk":
+          token = "{negative_quirk}";
+          break;
         case "cleanse":
           token = `Remove${CLEANSE_ORDER.filter((kind) => effect.kinds.includes(kind))
             .map((kind) => `{${kind}}`)
@@ -118,6 +121,10 @@ export function compileMonsterEffectPlan(
     const original = icons.get("shuffle_resist")!;
     icons.set("shuffle", { ...original, icon: { ...original.icon, key: "shuffle" } });
   }
+  const quirkIndex = plan.effects.findIndex((effect) => effect.type === "negativeQuirk");
+  const quirkStress = plan.effects[quirkIndex - 1];
+  if (quirkIndex >= 0 && quirkStress?.type !== "stress")
+    return refuse("负面怪癖需紧接已核实的目标压力（Q-193）");
   const lines: SkillSegment[][] = [];
   type Rules = NonNullable<HeroSkillCardView["rules"]>;
   type SelfRules = NonNullable<Rules["self"]>;
@@ -142,6 +149,14 @@ export function compileMonsterEffectPlan(
       if (effect.type === "disease") {
         icon("disease");
         disease = true;
+        continue;
+      }
+      if (effect.type === "negativeQuirk") {
+        icon("negative_quirk");
+        continue;
+      }
+      if (effect === quirkStress) {
+        icon("stress");
         continue;
       }
       if (effect.type === "light") {
@@ -254,6 +269,9 @@ export function compileMonsterEffectPlan(
       rules,
       effect_lines: lines,
       ...(disease ? { targetDisease: true as const } : {}),
+      ...(quirkStress?.type === "stress"
+        ? { targetNegativeQuirk: { stress: quirkStress.amount } }
+        : {}),
     },
   };
 }
