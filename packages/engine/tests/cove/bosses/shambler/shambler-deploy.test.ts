@@ -1,53 +1,12 @@
 import { expect, it } from "vitest";
-import { savedCommandSchema } from "../../../../../data/src/shared/quest-save";
-import { requireFaceTheThreatEmbarkPlanForSandbox } from "../../../../src/core/bosses/face-the-threat-embark-runtime";
 import { readMonsterAttackView } from "../../../../src/shared/core/monster-skill";
-import { ensureCampaignBossScriptsRegistered } from "../../../../src/shared/core/registry";
-import { applyCommand, type Command, type GameState } from "../../../../src/shared/core/command";
-import { createCoreDungeonQuest } from "../../../../src/shared/dungeon/dungeon-quest-entry";
+import { applyCommand, type GameState } from "../../../../src/shared/core/command";
 import { endAfterCasualties, nextBattleRoll } from "../../../../src/shared/dungeon/encounter";
-import { nextExpeditionLocationDecks } from "../../../../src/shared/hamlet/hamlet-location-embark";
 import { closeBattleLoot } from "../../../../src/shared/trinkets/loot";
-import { coreParty, coreQuestSources } from "../../../helpers/core-quest";
-
-function apply(state: GameState, command: Command): GameState {
-  const result = applyCommand(state, savedCommandSchema.parse(command) as Command);
-  expect(result.events.filter((event) => event.type === "commandRefused")).toEqual([]);
-  return result.state;
-}
-
-function objective(level: 1 | 2 | 3, description: string) {
-  const state = createCoreDungeonQuest(17, "quest:p019", "standard", coreParty, coreQuestSources);
-  const d = state.dungeon!;
-  const expedition = {
-    ...d,
-    campaignLevel: level,
-    contentPacks: ["core", "cove"] as const,
-    locationBossThreats: true as const,
-    bossLocationSources: true as const,
-    activeBossThreatScriptId: `boss:cove:shambler:${level}` as const,
-    imminentThreatDescriptionCardId: description,
-  };
-  ensureCampaignBossScriptsRegistered(expedition.contentPacks);
-  return {
-    ...state,
-    dungeon: {
-      ...expedition,
-      ...nextExpeditionLocationDecks(expedition, "quest:p019"),
-      bossExpeditionRegion: "cove",
-      explorationSetup: { ...d.explorationSetup!, dungeonLevel: level },
-      phase: "awaitingRoom",
-      position: d.rooms.find((room) => room.kind === "objective")!.id,
-      rooms: d.rooms.map((room) =>
-        room.kind === "objective" ? { ...room, revealed: true } : room,
-      ),
-      faceTheThreatEmbarkPlan: {
-        ...requireFaceTheThreatEmbarkPlanForSandbox(expedition),
-        roomPlacement: "edgeRoomsR30",
-      },
-    },
-  } satisfies GameState;
-}
+import {
+  applyCoveBossCommand as apply,
+  createCoveBossObjective,
+} from "../../../helpers/cove-boss-encounter";
 
 const cases = [
   [1, "boss_ability:cove:p001", "monster_large:cove:p003", "monster_medium:cove:p023"],
@@ -58,7 +17,7 @@ const cases = [
 it.each(cases)(
   "Shambler %i 正式目标房、开战触手、胜利与全灭交接",
   (level, description, bossId, tentacleId) => {
-    const before = objective(level, description);
+    const before = createCoveBossObjective("shambler", level, description);
     expect(applyCommand(before, { type: "deployShambler" }).state).toBe(before);
     const entered = apply(before, { type: "prepareDungeonBattle" });
     expect(entered.dungeon!.roomCards!.active?.cardId).toBe("room:cove:11");
@@ -149,9 +108,12 @@ it.each(cases)(
 
 it("Shambler 的多目标位移结算后补召触手，并在本轮洗入先攻", () => {
   const started = apply(
-    apply(apply(objective(1, cases[0][1]), { type: "prepareDungeonBattle" }), {
-      type: "deployShambler",
-    }),
+    apply(
+      apply(createCoveBossObjective("shambler", 1, cases[0][1]), { type: "prepareDungeonBattle" }),
+      {
+        type: "deployShambler",
+      },
+    ),
     { type: "startBattle" },
   );
   const battle = started.battle!;

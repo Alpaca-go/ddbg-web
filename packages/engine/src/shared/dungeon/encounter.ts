@@ -104,12 +104,15 @@ import {
   hagIEmptyCauldronSkipsAction,
 } from "../../weald/bosses/hag/hag-i-combat-runtime";
 import {
-  applyShamblerBattleStart,
-  chainShamblerTentacleAfterMonsterSkill,
-} from "../../cove/bosses/shambler/shambler-i-combat-runtime";
-import { applyDrownedCrewShantiesOnBattleStart } from "../../cove/bosses/drowned-crew/drowned-crew-shanties-runtime";
-import { readCoveDeployedCombatEntry } from "../../cove/bosses/boss-deploy";
-import { bumpSirenActionRoundCount } from "../../cove/bosses/siren/siren-song-of-desire-runtime";
+  applyCoveBossBattleStart,
+  applyCoveBossBattleStartAfterLoot,
+  bumpSirenActionRoundCount,
+  clearCoveBossRoundActions,
+  coveBossActionQuotaReached,
+  expandCoveBossInitiativeDeckSides,
+  recordCoveDrownedCrewTurn,
+  resolveCoveEncounterMonsterSkill,
+} from "../../cove/bosses/encounter";
 import {
   bumpProphetIActionRoundCount,
   expandProphetIInitiativeDeckSides,
@@ -241,17 +244,7 @@ function startRound(
     deck = expandHagIInitiativeDeckSides(deck, battle, gameState);
     deck = expandShriekerIInitiative(deck, battle, gameState);
     deck = expandDarkestMidBossInitiativeDeckSides(deck, battle, gameState);
-    const coveBoss =
-      readCoveDeployedCombatEntry(gameState, "siren") ??
-      readCoveDeployedCombatEntry(gameState, "drowned-crew");
-    if (
-      coveBoss &&
-      battle.entities.some(
-        (entity) => !entity.dead && entity.monsterCardId === coveBoss.combatMonsterCardId,
-      )
-    ) {
-      for (let count = 1; count < coveBoss.printedInitiativeCards; count++) deck.push("monster");
-    }
+    deck = expandCoveBossInitiativeDeckSides(deck, battle, gameState);
     const final = currentFinalActor(gameState);
     if (final && battle.entities.some((e) => !e.dead && e.monsterCardId === final.cardId)) {
       if (final.actionsPerRound === "special") deck = deck.filter((side) => side === "hero");
@@ -292,18 +285,14 @@ function startRound(
     shriekerActionsThisRound: _shriekerRoundActions,
     hagSecondSkillPending: _hagSecond,
     fanaticActionsThisRound: _fanaticRoundActions,
-    sirenActionsThisRound: _sirenRoundActions,
-    drownedCrewActionsThisRound: _drownedCrewRoundActions,
     ...battleRest
-  } = battle;
+  } = clearCoveBossRoundActions(battle);
   void _calamitousRoundFlag;
   void _prophetRoundActions;
   void _hagRoundActions;
   void _shriekerRoundActions;
   void _hagSecond;
   void _fanaticRoundActions;
-  void _sirenRoundActions;
-  void _drownedCrewRoundActions;
   return {
     ...battleRest,
     ...(gameState && elderGiantActive(gameState) ? { wealdElderActions: 0 } : {}),
@@ -573,17 +562,7 @@ export function finishTurn(
   state = bumpSirenActionRoundCount(state, actorId);
   state = bumpHeartOfDarknessImpendingDoomAfterAction(state, actorId);
   state = bumpAncestor2SwiftTeleportationAfterAction(state, actorId);
-  const drownedCrew = readCoveDeployedCombatEntry(state, "drowned-crew");
-  if (drownedCrew && !actor.dead && actor.monsterCardId === drownedCrew.combatMonsterCardId) {
-    const battle = state.battle!;
-    state = {
-      ...state,
-      battle: {
-        ...battle,
-        drownedCrewActionsThisRound: (battle.drownedCrewActionsThisRound ?? 0) + 1,
-      },
-    };
-  }
+  state = recordCoveDrownedCrewTurn(state, actor);
   const battle = state.battle!;
   const encounter = battle.encounter!;
   const final = currentFinalActor(state);
@@ -603,7 +582,6 @@ export function finishTurn(
     darkestBossActions = { ...darkestBossActions, [actorId]: used };
     reachedQuota = used >= quota;
   }
-  const siren = readCoveDeployedCombatEntry(state, "siren");
   const actedIds =
     reachedQuota &&
     !encounter.actedIds.includes(actorId) &&
@@ -612,12 +590,7 @@ export function finishTurn(
     shriekerIActionQuotaReached(state, actorId) &&
     (!elderGiantActive(state, actorId) || (state.battle!.wealdElderActions ?? 0) >= 2) &&
     fanaticShouldEnterActedIdsAfterTurn(state, actorId) &&
-    (!drownedCrew ||
-      actor.monsterCardId !== drownedCrew.combatMonsterCardId ||
-      (battle.drownedCrewActionsThisRound ?? 0) >= drownedCrew.printedActionsPerRound) &&
-    (!siren ||
-      actor.monsterCardId !== siren.combatMonsterCardId ||
-      (battle.sirenActionsThisRound ?? 0) >= siren.printedActionsPerRound)
+    coveBossActionQuotaReached(state, actor)
       ? [...encounter.actedIds, actorId]
       : encounter.actedIds;
   const updatedEncounter = {
@@ -1182,7 +1155,7 @@ export function recordMonsterSkill(
   }
   const withPitToss = chainTemplarImpalerBodySlamPitTossAfterMonsterSkill(morphed, resolved);
   const withTeleport = chainWhiteCellTeleportAfterMonsterSkill(withPitToss, resolved);
-  const withTentacles = chainShamblerTentacleAfterMonsterSkill(
+  const withTentacles = resolveCoveEncounterMonsterSkill(
     withTeleport,
     resolved.actorId,
     resolved.skillSlot,
@@ -1405,7 +1378,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
           ...cauldron.events,
         ],
       };
-    const shambler = applyShamblerBattleStart(cauldron.state);
+    const shambler = applyCoveBossBattleStart(cauldron.state);
     if (shambler.events.some((entry) => entry.type === "commandRefused"))
       return {
         state,
@@ -1444,12 +1417,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
     );
     if (!deployed)
       return rejectBattleCommand(state, "战利品池必须保留十枚真实实例的可用 / 已拾取分区");
-    const shanties = command.coveShanties
-      ? applyDrownedCrewShantiesOnBattleStart({
-          ...coveStart,
-          battle: { ...deployed, coveShanties: command.coveShanties },
-        })
-      : { state: { ...coveStart, battle: deployed }, events: [] };
+    const shanties = applyCoveBossBattleStartAfterLoot(coveStart, deployed, command.coveShanties);
     if (shanties.events.some((event) => event.type === "commandRefused")) {
       return {
         state,
