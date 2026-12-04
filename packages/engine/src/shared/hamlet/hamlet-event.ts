@@ -470,6 +470,7 @@ export function rollHamletCaretaker(state: GameState): ApplyResult {
   const haunted = beginHauntedGraveyard(result);
   const refused = haunted.events.find((e) => e.type === "commandRefused");
   if (refused) return rejectBattleCommand(state, refused.message);
+  if (haunted.pendingChoice) return haunted;
   const luring = applySirenLuringTunesOnHeroActions(haunted.state);
   const luringRefused = luring.events.find((e) => e.type === "commandRefused");
   return luringRefused

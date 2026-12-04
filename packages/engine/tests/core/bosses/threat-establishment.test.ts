@@ -251,14 +251,14 @@ describe("定威胁 / Imminent Threat 正式流程", () => {
       runBossHook(script, "threatPassiveDungeon", {
         scriptId: SIREN_I_SCRIPT_ID,
         side: "dungeon",
-      }).status,
-    ).toBe("stub");
+      }),
+    ).toMatchObject({ status: "ok", effect: "scoutTorchDropOnScout", torchDrop: 1 });
     expect(
       runBossHook(script, "threatPassiveHamlet", {
         scriptId: SIREN_I_SCRIPT_ID,
         side: "hamlet",
-      }).status,
-    ).toBe("stub");
+      }),
+    ).toMatchObject({ status: "ok", effect: "luringTunesPrepDayVisit", prepDaysAffected: 1 });
   });
 
   it("The Flesh I 描述卡解析脚本并挂接 activeBossThreatScriptId（Warrens；Ruins 开局池不含）", () => {
