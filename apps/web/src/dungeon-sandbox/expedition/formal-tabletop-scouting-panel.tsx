@@ -238,6 +238,7 @@ export function FormalTabletopScoutingPanel({
               "room:weald:12": "Brigand Pounder",
               "room:cove:10": "Siren’s Room",
               "room:cove:11": "Shambler’s Room",
+              "room:cove:12": "Drowned Crew Room",
             } as Partial<Record<string, string>>;
             const bossRoomName = bossLabel[active.cardId];
             if (bossRoomName) {

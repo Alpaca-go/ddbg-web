@@ -80,13 +80,15 @@ function applyTimedStatusToMonster(
 }
 
 /** Merry Shanties：开战时场上 Unholy / Eldritch 怪物获得 Buff 2t。 */
-export function applyDrownedCrewMerryShantiesOnBattleStart(state: GameState): ApplyResult {
+export function applyDrownedCrewShantiesOnBattleStart(state: GameState): ApplyResult {
   const passive = readShantiesDungeonPassive(state);
-  if (!passive || passive.effect !== "merryShantiesBuffOnBattleStart") {
+  if (!passive || !state.battle) {
     return { state, events: [] };
   }
   const battle = state.battle;
-  if (!battle?.encounter) return { state, events: [] };
+  if (passive.effect !== "merryShantiesBuffOnBattleStart") {
+    return applyDrownedCrewSpawnEffects({ state, events: [] }, new Set(), passive);
+  }
   let current = state;
   const applied: string[] = [];
   for (const entity of battle.entities) {
@@ -115,7 +117,10 @@ export function applyDrownedCrewMerryShantiesOnBattleStart(state: GameState): Ap
   };
 }
 
-function pickHighestLifeShantiesMonster(battle: BattleState, oldIds: Set<string>): BattleEntity[] {
+function pickHighestLifeShantiesMonsters(
+  battle: BattleState,
+  oldIds: ReadonlySet<string>,
+): BattleEntity[] {
   const spawned = battle.entities.filter((entity) => {
     if (entity.side !== "monster" || entity.dead || oldIds.has(entity.id)) return false;
     const card = monsterCard(battle, entity);
@@ -146,7 +151,19 @@ export function applyDrownedCrewShantiesOnMonsterSpawn(
   const battleBefore = before.battle;
   const battleAfter = result.state.battle;
   if (!battleBefore?.encounter || !battleAfter?.encounter) return result;
-  const oldIds = new Set(battleBefore.entities.map((entity) => entity.id));
+  return applyDrownedCrewSpawnEffects(
+    result,
+    new Set(battleBefore.entities.map((entity) => entity.id)),
+    passive,
+  );
+}
+
+function applyDrownedCrewSpawnEffects(
+  result: ApplyResult,
+  oldIds: ReadonlySet<string>,
+  passive: BossThreatPassiveDungeonOk,
+): ApplyResult {
+  const battleAfter = result.state.battle!;
   const spawned = battleAfter.entities.filter(
     (entity) => entity.side === "monster" && !entity.dead && !oldIds.has(entity.id),
   );
@@ -172,22 +189,32 @@ export function applyDrownedCrewShantiesOnMonsterSpawn(
   }
 
   if (passive.effect === "hauntedShantiesGuardOnSpawn") {
-    const targets = pickHighestLifeShantiesMonster(battleAfter, oldIds);
+    const targets = pickHighestLifeShantiesMonsters(battleAfter, oldIds);
     if (!targets.length) return result;
-    let current = result.state;
-    const events = [...result.events];
-    for (const entity of targets) {
+    if (targets.length > 1 && battleAfter.coveShanties) {
+      return {
+        ...result,
+        events: [
+          ...result.events,
+          {
+            type: "dungeonUpdated",
+            message: "Haunted Shanties：最高 Life 并列，Guard 分配待 Q-196",
+          },
+        ],
+      };
+    }
+    let current = result;
+    for (const target of targets) {
       const next = applyTimedStatusToMonster(
-        current,
-        entity.id,
+        current.state,
+        target.id,
         { kind: "guard", duration: passive.guardTurns },
-        `迫近威胁 · Haunted Shanties：${entity.id} Guard ${passive.guardTurns}t`,
+        `迫近威胁 · Haunted Shanties：${target.id} Guard ${passive.guardTurns}t`,
       );
       if (next.events.some((event) => event.type === "commandRefused")) return next;
-      current = next.state;
-      events.push(...next.events);
+      current = { state: next.state, events: [...current.events, ...next.events] };
     }
-    return { state: current, events };
+    return current;
   }
 
   return result;

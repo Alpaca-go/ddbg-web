@@ -26,8 +26,10 @@ export const coveDrownedCrewHigherContentSchema = z
     if (cards.map((c) => c.level).join() !== "2,3") fail("Drowned Crew II/III 等级顺序不符");
     const ii = cards[0]?.faces[0];
     const iii = cards[1]?.faces[0];
-    if (ii?.life !== 100 || ii.speed !== 1) fail("Drowned Crew II Life/Speed 不符（印刷 p10）");
-    if (iii?.life !== 139 || iii.speed !== 2) fail("Drowned Crew III Life/Speed 不符（印刷 p11）");
+    if (ii?.life !== 100 || ii.dodge !== 1) fail("Drowned Crew II Life/Dodge 不符（印刷 p10）");
+    if (iii?.life !== 139 || iii.dodge !== 2) fail("Drowned Crew III Life/Dodge 不符（印刷 p11）");
+    if (cards[0]?.faces[1].dodge !== 1 || cards[1]?.faces[1].dodge !== 2)
+      fail("Anchorman II/III 闪避不符（印刷 p30 / p31）");
     const anchormanIii = cards[1]?.faces[1]?.skills[0];
     if (anchormanIii && anchormanIii.damage !== 7) {
       fail("Anchorman III Heave To! damage 应为 7（印刷核对）");

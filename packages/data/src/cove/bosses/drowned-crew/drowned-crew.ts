@@ -47,8 +47,8 @@ const drownedBossFaceSchema = z.strictObject({
   types: z.tuple([z.literal("unholy"), z.literal("large")]),
   stanceSlots: z.literal(2),
   life: z.int().positive(),
-  speed: z.int().nonnegative(),
-  dodge: z.int().nonnegative().optional(),
+  speed: z.literal(1),
+  dodge: z.int().min(0).max(2),
   resistances: z.tuple([z.literal("stun"), z.literal("bleed")]),
   immunities: z.tuple([z.literal("shuffle")]),
   selection: z.array(
@@ -74,8 +74,8 @@ const drownedAnchormanFaceSchema = z.strictObject({
   types: z.tuple([z.literal("unholy"), z.literal("small")]),
   stanceSlots: z.literal(1),
   life: z.int().positive(),
-  speed: z.int().nonnegative(),
-  dodge: z.int().nonnegative().optional(),
+  speed: z.literal(1),
+  dodge: z.int().min(0).max(2),
   resistances: z.tuple([z.literal("bleed")]),
   immunities: z.tuple([z.literal("shuffle")]),
   selection: z.array(
@@ -133,7 +133,7 @@ export const coveDrownedCrewContentSchema = z
     if (boss.level !== 1 || boss.rawId !== "monster_large:cove:p009" || boss.life !== 66) {
       fail("Drowned Crew I 大型卡身份或 Life 不符（印刷 p9）");
     }
-    if (boss.speed !== 0) fail("Drowned Crew I Speed 应为 0（印刷 p9）");
+    if (boss.dodge !== 0 || anchorman.dodge !== 0) fail("I 级闪避应为 0（印刷 p9 / p29）");
     if (
       anchorman.level !== 1 ||
       anchorman.rawId !== "monster_medium:cove:p029" ||

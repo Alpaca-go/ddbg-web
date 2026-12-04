@@ -635,6 +635,8 @@ export function finishDungeonBattle(state: GameState): ApplyResult {
   if (readCoveDeployedCombatEntry(state, "siren")) return finishCoveBossBattle(state, "siren");
   if (readCoveDeployedCombatEntry(state, "shambler"))
     return finishCoveBossBattle(state, "shambler");
+  if (readCoveDeployedCombatEntry(state, "drowned-crew"))
+    return finishCoveBossBattle(state, "drowned-crew");
   if (shriekerHigherRealCombatActive(state)) return finishShriekerHigherBattle(state);
   if (shriekerIRealCombatActive(state)) return finishShriekerIBattle(state);
   if (pounderIRealCombatActive(state)) return finishPounderIBattle(state);

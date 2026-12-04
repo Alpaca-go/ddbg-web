@@ -33,7 +33,7 @@ import { BattleAreaCell } from "../card-art/battle-area-tile";
 import { BattleRoomTileBoard } from "../card-art/battle-room-tile-board";
 import { resolveBattleRoomTileId } from "./resolve-battle-room-tile-id";
 
-import { shamblerDisplayCards } from "../tabletop/resolve-monster-skill-display";
+import { coveBossDisplayCards } from "../tabletop/resolve-monster-skill-display";
 
 const stances: SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
 export function BattleView({
@@ -73,7 +73,7 @@ export function BattleView({
   const displayMonsters = [
     ...displayData.monsters,
     ...(displayData.bossMonsters ?? []),
-    ...shamblerDisplayCards,
+    ...coveBossDisplayCards,
   ];
   const roomTileId = resolveBattleRoomTileId(game, battle.roomName ?? displayData.tileName);
   const turn = battle.encounter?.turn;
@@ -370,6 +370,9 @@ export function BattleView({
                     <p className="muted">
                       {area.endTurnStressName ?? "Beacon of Light"}：英雄结束回合恢复 1 压力
                     </p>
+                  )}
+                  {area.monsterAttackAccuracyBonus && (
+                    <p className="muted">Drowning Waters：怪物攻击本区英雄时命中 +1</p>
                   )}
                   {area.healingForbidden && (
                     <p className="muted">

@@ -112,6 +112,8 @@ export function prepareBossObjectiveRoom(state: GameState): ApplyResult {
     return prepareCoveBossObjectiveRoom(state, "siren");
   if (d.activeBossThreatScriptId?.startsWith("boss:cove:shambler:"))
     return prepareCoveBossObjectiveRoom(state, "shambler");
+  if (d.activeBossThreatScriptId?.startsWith("boss:cove:drowned-crew:"))
+    return prepareCoveBossObjectiveRoom(state, "drowned-crew");
   const scriptId = resolveBossScriptIdForQuest(FACE_THE_THREAT_QUEST_ID, d);
   const registered = scriptId ? getBossScript(scriptId)?.combatEntry : undefined;
   const family = (Object.keys(rooms) as (keyof typeof rooms)[]).find((key) =>

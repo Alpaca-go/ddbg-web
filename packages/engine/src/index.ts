@@ -399,3 +399,8 @@ export {
 export { rebuildLocationQuestDecks } from "./shared/quest/location-quest-sources";
 
 export { buildShamblerCombatCatalog } from "./cove/bosses/shambler/shambler-i-projection";
+
+export {
+  buildDrownedCrewICombatCatalog,
+  buildDrownedCrewHigherCombatCatalog,
+} from "./cove/bosses/drowned-crew/drowned-crew-i-projection";

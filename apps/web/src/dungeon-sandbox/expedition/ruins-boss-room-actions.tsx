@@ -32,6 +32,18 @@ const entries = [
   ...([1, 2, 3] as const).map(
     (level) =>
       ({
+        id: "drowned-crew",
+        level,
+        name: `Drowned Crew ${["I", "II", "III"][level - 1]}`,
+        roomName: "Drowned Crew Room",
+        room: "room:cove:12",
+        script: `boss:cove:drowned-crew:${level}`,
+        command: "deployDrownedCrew",
+      }) as const,
+  ),
+  ...([1, 2, 3] as const).map(
+    (level) =>
+      ({
         id: "shambler",
         level,
         name: `Shambler ${["I", "II", "III"][level - 1]}`,
@@ -276,7 +288,7 @@ function bossRoomEntry(d: DungeonState) {
         (d.contentPacks?.includes("weald") &&
           d.bossLocationSources &&
           d.bossExpeditionRegion === "weald")) &&
-      (!["siren", "shambler"].includes(e.id) ||
+      (!["siren", "shambler", "drowned-crew"].includes(e.id) ||
         (d.contentPacks?.includes("cove") &&
           d.bossLocationSources &&
           d.bossExpeditionRegion === "cove")) &&

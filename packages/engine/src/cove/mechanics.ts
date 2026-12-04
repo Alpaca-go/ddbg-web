@@ -30,10 +30,18 @@ export function coveRoomTileBattleAreas(
   if (tile.geometryVerified !== true) throw new Error("Cove 房间几何尚未核实（R-048）");
   const zeroSet = new Set(tile.zeroCapacityAreas);
   const altarSections = new Set(options.coveMechanics ? shamblerAltarSectionIdsForTile(tile) : []);
+  const drowningWaters = new Set(
+    options.coveMechanics && tile.number === 12
+      ? tile.printedSpecialAreas
+          .filter((marker) => marker.printed === "橙/红，无字母")
+          .map((marker) => marker.areaId)
+      : [],
+  );
   const areas = tile.areas.map((area) => ({
     id: area.id,
     capacity: area.capacity,
     elevation: area.elevation,
+    ...(drowningWaters.has(area.id) ? { monsterAttackAccuracyBonus: 1 as const } : {}),
     ...(altarSections.has(area.id) ? { shamblerAltar: true as const } : {}),
     ...(options.coveMechanics && (area.zeroCapacity === true || zeroSet.has(area.id))
       ? { zeroCapacity: true as const }

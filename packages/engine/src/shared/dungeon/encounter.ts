@@ -107,7 +107,7 @@ import {
   applyShamblerBattleStart,
   chainShamblerTentacleAfterMonsterSkill,
 } from "../../cove/bosses/shambler/shambler-i-combat-runtime";
-import { applyDrownedCrewMerryShantiesOnBattleStart } from "../../cove/bosses/drowned-crew/drowned-crew-shanties-runtime";
+import { applyDrownedCrewShantiesOnBattleStart } from "../../cove/bosses/drowned-crew/drowned-crew-shanties-runtime";
 import { readCoveDeployedCombatEntry } from "../../cove/bosses/cove-boss-deploy";
 import { bumpSirenActionRoundCount } from "../../cove/bosses/siren/siren-song-of-desire-runtime";
 import {
@@ -170,6 +170,7 @@ export type EncounterState = {
 export type EncounterCommand =
   | {
       readonly type: "startBattle";
+      readonly coveShanties?: true;
       readonly wealdUnprepared?: true;
       readonly wealdPrecious?: true;
       readonly wealdAbyssalPuff?: true;
@@ -240,14 +241,16 @@ function startRound(
     deck = expandHagIInitiativeDeckSides(deck, battle, gameState);
     deck = expandShriekerIInitiative(deck, battle, gameState);
     deck = expandDarkestMidBossInitiativeDeckSides(deck, battle, gameState);
-    const siren = readCoveDeployedCombatEntry(gameState, "siren");
+    const coveBoss =
+      readCoveDeployedCombatEntry(gameState, "siren") ??
+      readCoveDeployedCombatEntry(gameState, "drowned-crew");
     if (
-      siren &&
+      coveBoss &&
       battle.entities.some(
-        (entity) => !entity.dead && entity.monsterCardId === siren.combatMonsterCardId,
+        (entity) => !entity.dead && entity.monsterCardId === coveBoss.combatMonsterCardId,
       )
     ) {
-      for (let count = 1; count < siren.printedInitiativeCards; count++) deck.push("monster");
+      for (let count = 1; count < coveBoss.printedInitiativeCards; count++) deck.push("monster");
     }
     const final = currentFinalActor(gameState);
     if (final && battle.entities.some((e) => !e.dead && e.monsterCardId === final.cardId)) {
@@ -290,6 +293,7 @@ function startRound(
     hagSecondSkillPending: _hagSecond,
     fanaticActionsThisRound: _fanaticRoundActions,
     sirenActionsThisRound: _sirenRoundActions,
+    drownedCrewActionsThisRound: _drownedCrewRoundActions,
     ...battleRest
   } = battle;
   void _calamitousRoundFlag;
@@ -299,6 +303,7 @@ function startRound(
   void _hagSecond;
   void _fanaticRoundActions;
   void _sirenRoundActions;
+  void _drownedCrewRoundActions;
   return {
     ...battleRest,
     ...(gameState && elderGiantActive(gameState) ? { wealdElderActions: 0 } : {}),
@@ -568,6 +573,17 @@ export function finishTurn(
   state = bumpSirenActionRoundCount(state, actorId);
   state = bumpHeartOfDarknessImpendingDoomAfterAction(state, actorId);
   state = bumpAncestor2SwiftTeleportationAfterAction(state, actorId);
+  const drownedCrew = readCoveDeployedCombatEntry(state, "drowned-crew");
+  if (drownedCrew && !actor.dead && actor.monsterCardId === drownedCrew.combatMonsterCardId) {
+    const battle = state.battle!;
+    state = {
+      ...state,
+      battle: {
+        ...battle,
+        drownedCrewActionsThisRound: (battle.drownedCrewActionsThisRound ?? 0) + 1,
+      },
+    };
+  }
   const battle = state.battle!;
   const encounter = battle.encounter!;
   const final = currentFinalActor(state);
@@ -596,6 +612,9 @@ export function finishTurn(
     shriekerIActionQuotaReached(state, actorId) &&
     (!elderGiantActive(state, actorId) || (state.battle!.wealdElderActions ?? 0) >= 2) &&
     fanaticShouldEnterActedIdsAfterTurn(state, actorId) &&
+    (!drownedCrew ||
+      actor.monsterCardId !== drownedCrew.combatMonsterCardId ||
+      (battle.drownedCrewActionsThisRound ?? 0) >= drownedCrew.printedActionsPerRound) &&
     (!siren ||
       actor.monsterCardId !== siren.combatMonsterCardId ||
       (battle.sirenActionsThisRound ?? 0) >= siren.printedActionsPerRound)
@@ -1425,11 +1444,13 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
     );
     if (!deployed)
       return rejectBattleCommand(state, "战利品池必须保留十枚真实实例的可用 / 已拾取分区");
-    const merry = applyDrownedCrewMerryShantiesOnBattleStart({
-      ...coveStart,
-      battle: deployed,
-    });
-    if (merry.events.some((event) => event.type === "commandRefused")) {
+    const shanties = command.coveShanties
+      ? applyDrownedCrewShantiesOnBattleStart({
+          ...coveStart,
+          battle: { ...deployed, coveShanties: true },
+        })
+      : { state: { ...coveStart, battle: deployed }, events: [] };
+    if (shanties.events.some((event) => event.type === "commandRefused")) {
       return {
         state,
         events: [
@@ -1441,13 +1462,13 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
           ...shambler.events,
           ...impendingDoom.events,
           ...coveCircle.events,
-          ...merry.events,
+          ...shanties.events,
         ],
       };
     }
-    const next = startRound(state.seed, merry.state.battle!, 1, merry.state);
+    const next = startRound(state.seed, shanties.state.battle!, 1, shanties.state);
     return {
-      state: { ...merry.state, battle: next },
+      state: { ...shanties.state, battle: next },
       events: [
         ...marked.events,
         ...pyre.events,
@@ -1457,7 +1478,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
         ...shambler.events,
         ...impendingDoom.events,
         ...coveCircle.events,
-        ...merry.events,
+        ...shanties.events,
         ...(collectorLoot.status === "ready"
           ? [
               {

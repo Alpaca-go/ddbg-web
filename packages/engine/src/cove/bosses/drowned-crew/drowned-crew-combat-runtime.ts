@@ -6,7 +6,10 @@ import { resolveEncounterBossScriptId } from "../../../core/bosses/encounter-rul
 import { getBossScript } from "../../../core/bosses/registry";
 import type { BossScriptDefinition, BossSummonOk } from "../../../core/bosses/types";
 import { applyDrownedCrewShantiesOnMonsterSpawn } from "./drowned-crew-shanties-runtime";
-import { summonMonsterRulebook31 } from "../../../weald/monsters/monster-summon";
+import {
+  chooseRulebook31Summon,
+  summonMonsterRulebook31,
+} from "../../../weald/monsters/monster-summon";
 
 const DROWNED_CREW_SCRIPT_IDS = new Set([
   "boss:cove:drowned-crew:1",
@@ -100,19 +103,39 @@ export function applyDrownedCrewAllHandsSummon(state: GameState, actorId: string
     withInitiative: true,
   });
   if (summoned.events.some((event) => event.type === "commandRefused")) return summoned;
-  if (summoned.pendingChoice) {
-    if (!summoned.state.battle) return summoned;
+  const pending = summoned.state.battle?.pending;
+  if (pending?.type === "rulebook31Summon") {
     return {
       ...summoned,
       state: {
         ...summoned.state,
-        battle: { ...summoned.state.battle, monsterAction: null },
+        battle: {
+          ...summoned.state.battle!,
+          monsterAction: null,
+          pending: { ...pending, finishDrownedCrewTurn: actorId },
+        },
       },
     };
   }
-  if (!summoned.state.battle) return summoned;
-  const nextBattle = { ...summoned.state.battle, monsterAction: null };
-  const before = state;
-  const finished = finishTurn({ ...summoned.state, battle: nextBattle }, actorId, summoned.events);
-  return applyDrownedCrewShantiesOnMonsterSpawn(before, finished);
+  return finishDrownedCrewSummon(state, summoned, actorId);
+}
+
+export function chooseDrownedCrewSummon(
+  state: GameState,
+  optionId: string,
+  actorId: string,
+): ApplyResult {
+  const summoned = chooseRulebook31Summon(state, optionId);
+  if (summoned.events.some((event) => event.type === "commandRefused")) return summoned;
+  return finishDrownedCrewSummon(state, summoned, actorId);
+}
+
+function finishDrownedCrewSummon(before: GameState, summoned: ApplyResult, actorId: string) {
+  const battle = summoned.state.battle!;
+  const applied = applyDrownedCrewShantiesOnMonsterSpawn(before, {
+    ...summoned,
+    state: { ...summoned.state, battle: { ...battle, monsterAction: null } },
+  });
+  if (applied.events.some((event) => event.type === "commandRefused")) return applied;
+  return finishTurn(applied.state, actorId, applied.events);
 }

@@ -114,6 +114,7 @@ export type BattleArea = {
   readonly hideAndHealStress?: 3;
   /** Cove Shambler's Room：v3 已签 11 面 C/I 绿区（祭坛）。 */
   readonly shamblerAltar?: true;
+  readonly monsterAttackAccuracyBonus?: 1;
   readonly lootTheChest?: true;
   readonly lootTheChestStress?: 1;
   readonly invokerGoal?: true;
@@ -332,6 +333,8 @@ export type BattleState = BattleSetup & {
   readonly fanaticActionsThisRound?: number;
   /** Siren I–III：本战斗轮内已完成的 Siren 行动次数（Song of Desire 在首次行动前触发）。 */
   readonly sirenActionsThisRound?: number;
+  readonly drownedCrewActionsThisRound?: number;
+  readonly coveShanties?: true;
   /** 最终战 Heart of Darkness · Impending Doom 当前落位 d10（1–10；boss_ability:p037）。 */
   readonly impendingDoomDie?: number;
   readonly skillPrefix?: SkillPrefix | null;
@@ -413,6 +416,7 @@ export type BattleState = BattleSetup & {
       }
     | {
         readonly type: "rulebook31Summon";
+        readonly finishDrownedCrewTurn?: string;
         readonly choice: PendingChoice;
         readonly cardId: string;
         readonly entityId: string;

@@ -29,7 +29,11 @@ import {
   COVE_SHAMBLER_ROOM_TILE_ID,
 } from "./shambler/shambler-altar-geometry";
 
-type CoveBoss = "siren" | "shambler";
+import { COVE_DROWNED_CREW_I_CONTENT } from "./drowned-crew/drowned-crew-i-content";
+import { COVE_DROWNED_CREW_HIGHER_CONTENT } from "./drowned-crew/drowned-crew-higher-content";
+import { projectDrownedCrewCombatFace } from "./drowned-crew/drowned-crew-i-projection";
+
+type CoveBoss = "siren" | "shambler" | "drowned-crew";
 
 function coveBossDeployment(family: CoveBoss, level: number | undefined) {
   if (level !== 1 && level !== 2 && level !== 3) return undefined;
@@ -49,6 +53,27 @@ function coveBossDeployment(family: CoveBoss, level: number | undefined) {
       label: `Shambler ${["I", "II", "III"][level - 1]}`,
       ruling: "R30 / R38",
       project: () => [projectShamblerCombatFace(face), projectShamblerCombatFace(tentacle)],
+    } as const;
+  }
+
+  if (family === "drowned-crew") {
+    const content =
+      level === 1
+        ? COVE_DROWNED_CREW_I_CONTENT
+        : COVE_DROWNED_CREW_HIGHER_CONTENT.cards[level - 2]!;
+    const [face, anchorman] = content.faces;
+    return {
+      level,
+      face,
+      script: `boss:cove:drowned-crew:${level}`,
+      card: face.rawId,
+      description: content.abilities.descriptionCardId,
+      room: COVE_DROWNED_CREW_I_CONTENT.roomId,
+      tile: "room_tile:cove:12",
+      entity: `boss:drowned-crew:${level}`,
+      label: `Drowned Crew ${["I", "II", "III"][level - 1]}`,
+      ruling: "R30 / R38",
+      project: () => [projectDrownedCrewCombatFace(face), projectDrownedCrewCombatFace(anchorman)],
     } as const;
   }
 

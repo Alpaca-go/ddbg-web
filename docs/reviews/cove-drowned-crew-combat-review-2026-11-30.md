@@ -9,8 +9,8 @@
 
 ## 印刷核对（2026-11-30）
 
-- 技能行 **Crit / critDamage / Acc / damage**；大型卡无独立 dodge，未录入 dodge。
-- Drowned Crew Speed **0 / 1 / 2**；Life **66 / 100 / 139**；抗性 stun + bleed；免疫 shuffle。
+- 技能行 **Crit / critDamage / Acc / damage**。
+- 2026-12-04 复核大型 FRONT p9–11 和中型 FRONT p29–31。Drowned Crew 和 Anchorman 的黄色 Dodge 栏均为 **0 / 1 / 2**，各面一枚蓝色 Speed 图标，速度均为 **1**。Drowned Crew Life **66 / 100 / 139**，抗性 stun + bleed，免疫 shuffle。
 - 选招 **1 = 1–2，2 = 3–4，3 = 5–10**。
 - Mutiny 4t 按 **debuff** 录入；Boarding Clutch 出血按 bleed 录入。
 - Anchorman Heave To!：III damage **7**（PNG 核对）；Self +Life 按 **heal** 录入；1t stun、2t debuff、Pull 3。
@@ -24,11 +24,11 @@
 - `COVE_BOSS_DESCRIPTION_CARD_ID`：Drowned Crew `p013`–`p015`
 - R-036：Stygian +1 Crit 写入 Drowned Crew 大型卡（不含 Anchorman）
 
-## 待确认 / hold
+## 2026-12-04 正式部署
 
-- All Hands On Deck 召唤落点 / 姿态（当前优先 ranged→support 占位；#845 几何）
-- Shanties buff 图标语义、Repay 金币 key、完整威胁被动运行时
-- Mutiny 4t / Anchorman Self 治疗图标与引擎语义最终对齐
+- 12 号已签板块用于 Face the Threat。按核心规则书第 31 页，All Hands On Deck 取首个空姿态位，根据板块映射摆放锚工并将先攻洗入本轮。
+- 房间卡 FRONT p12 的 Drowning Waters 作用于 G／H／J。怪物攻击这些区域内的英雄时 Acc +1。
+- 复核 Mutiny 的 Debuff 4t 和 Heave To! 的自疗图标。Shanties 效果及 Repay 见 [12-02 审阅](./cove-boss-ability-runtime-2026-12-02.md)。Haunted Shanties 的最高 Life 并列待 Q-196。
 
 ## 验证
 

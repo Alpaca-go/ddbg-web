@@ -3662,3 +3662,9 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **待确认**：英雄在房间探索的哪个窗口可以使用祭坛。如何确认英雄站在 C／I 区，以及从哪一项探索行动预算扣除行动。
 - **来源**：Shambler’s Room 房间卡 FRONT p11、11 号板块 FRONT p6 与 [Shambler 战斗审阅](./reviews/cove-shambler-combat-review-2026-11-30.md)。
 - **已实现范围**：战斗回合中，当前英雄站在 C／I 祭坛区可花 1 行动令火把 +1。
+
+### Q-196：Haunted Shanties 的最高生命值并列
+
+- **待确认**：Cove II 级威胁 Haunted Shanties 仅给一只怪物 Guard 3t。合格的 Eldritch 或 Unholy 怪物中出现最高 Life 并列时，按什么顺序或由谁选定。
+- **来源**：Cove Boss Abilities BACK p17 的 Dungeon 半面，以及 [能力审阅](./reviews/cove-boss-ability-runtime-2026-12-02.md) 的 Guard 语义核准。
+- **当前实装**：唯一最高者获得 Guard。新命令遇到并列会在战报提示待裁定。

@@ -170,6 +170,7 @@ import { applyGestatingHeartSummon } from "../../core/bosses/final/gestating-hea
 import { applyAncestor1TimeHealsAll } from "../../core/bosses/ancestor/ancestor1-time-heals-all";
 import { applyAncestor1PerfectReplication } from "../../core/bosses/ancestor/ancestor1-perfect-replication";
 import { applyAncestor1ImperfectReproduction } from "../../core/bosses/ancestor/ancestor1-imperfect-reproduction";
+import { chooseDrownedCrewSummon } from "../../cove/bosses/drowned-crew/drowned-crew-combat-runtime";
 import { chooseShamblerUnfortunateEvent } from "../../cove/bosses/shambler/shambler-hamlet-runtime";
 import { useShamblersAltar } from "../../cove/bosses/shambler/shambler-altar";
 import { applyHeartOfDarknessImpendingDoomRoll } from "../../core/bosses/final/heart-of-darkness-impending-doom";
@@ -398,6 +399,7 @@ type BaseCommand =
   | { readonly type: "deployShriekerI"; readonly shriekerSkills?: true | undefined }
   | { readonly type: "deploySiren" }
   | { readonly type: "deployShambler" }
+  | { readonly type: "deployDrownedCrew" }
   | { readonly type: "deployHagI" }
   | { readonly type: "deployHagHigher" }
   | { readonly type: "deployFanaticI" }
@@ -882,6 +884,7 @@ function dispatchCommand(
   if (command.type === "deployPounderHigher") return deployPounderHigher(state);
   if (command.type === "deploySiren") return deployCoveBoss(state, "siren");
   if (command.type === "deployShambler") return deployCoveBoss(state, "shambler");
+  if (command.type === "deployDrownedCrew") return deployCoveBoss(state, "drowned-crew");
   if (command.type === "deployHagI") return deployHagI(state);
   if (command.type === "deployHagHigher") return deployHagHigher(state);
   if (command.type === "deployFanaticI") return deployFanaticI(state);
@@ -938,7 +941,10 @@ function dispatchCommand(
       return rejectBattleCommand(state, "补给超额续接上下文缺失");
     if (pending.type === "wealdOakRefill") return chooseWealdOakRefill(state, command.optionId);
     if (pending.type === "wealdSummon") return chooseWealdMonsterSummon(state, command.optionId);
-    if (pending.type === "rulebook31Summon") return chooseRulebook31Summon(state, command.optionId);
+    if (pending.type === "rulebook31Summon")
+      return pending.finishDrownedCrewTurn
+        ? chooseDrownedCrewSummon(state, command.optionId, pending.finishDrownedCrewTurn)
+        : chooseRulebook31Summon(state, command.optionId);
     if (pending.type === "hagRelease") return chooseHagIRelease(state, command.optionId);
     if (pending.type === "allTrinkets") return rejectBattleCommand(state, "饰品续接上下文缺失");
     if (pending.type === "monsterRetarget")

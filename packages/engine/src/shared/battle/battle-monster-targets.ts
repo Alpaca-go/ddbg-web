@@ -71,6 +71,9 @@ export function playMonsterSkillTargets(
     },
     target: skillTargetView(target, battle),
     areaDistance: steps,
+    ...(battle.areas.some((area) => area.id === target.areaId && area.monsterAttackAccuracyBonus)
+      ? { roomAccuracyBonus: 1 as const }
+      : {}),
     light: battle.light,
     targetsInArea: targets.length,
     targetAreaLower:

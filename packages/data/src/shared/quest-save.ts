@@ -57,6 +57,7 @@ export const savedCommandSchema = z.union([
   commandObject({ type: z.literal("restDungeon"), printedRestBudget: z.literal(true).optional() }),
   commandObject({
     type: z.literal("startBattle"),
+    coveShanties: z.literal(true).optional(),
     wealdUnprepared: z.literal(true).optional(),
     wealdPrecious: z.literal(true).optional(),
     wealdAbyssalPuff: z.literal(true).optional(),
@@ -78,6 +79,7 @@ export const savedCommandSchema = z.union([
   commandObject({ type: z.literal("deployCollectorIII") }),
   commandObject({ type: z.literal("deploySiren") }),
   commandObject({ type: z.literal("deployShambler") }),
+  commandObject({ type: z.literal("deployDrownedCrew") }),
   commandObject({
     type: z.literal("useShamblersAltar"),
     ...actor,

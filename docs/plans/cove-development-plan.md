@@ -1,6 +1,6 @@
 # Cove 正式战役收尾计划
 
-2026-12-04。目标是在 Cove 集成分支跑通 I–III 级普通出征、三组 Boss、正式升幕和回村存档，最后集中验证。当前开发分支为 `codex/cove-shambler`，集成目标为 `origin/cove`。
+2026-12-04。目标是在 Cove 集成分支跑通 I–III 级普通出征、三组 Boss、正式升幕和回村存档，最后集中验证。Cove 的集成分支为 `cove`，远端为 `origin/cove`。
 
 按熟悉仓库的一名开发者估算，总量约 10–21 人日，排期以 15 人日为参考。估算含印刷核对、实现和合并冲突修复。等待裁定、审阅及 CI 排队另计。
 
@@ -15,7 +15,7 @@
 | Siren I–III 已接线，待验 | 正式 Boss 共用入口 | 复用已签板块和脚本，接通定威胁、出征、部署、先攻、胜负、回村和清除威胁。以 Siren I 带通首条路径。                     | 2–4 日     |
 | I–III 已接线，待验       | Siren I–III        | 完成三级战斗目录和选招，校对普通怪物召唤，重点覆盖 III 级 Shaman 与 Ghast。                                           | 1.5–3 日   |
 | 正式战斗已接线           | Shambler I–III     | 三级专属房部署、触手、战斗内祭坛及胜负交接已接线。房间探索祭坛待 Q-195。                                              | 1–2 日     |
-| 待接续                   | Drowned Crew I–III | 接通三级正式部署，核对 Anchorman、Mutiny、Heave To! 和 Shanties 的正式时序。                                          | 1.5–3 日   |
+| 正式战斗已接线，待验     | Drowned Crew I–III | 三级正式部署、锚工、技能、Shanties 和胜负交接已接线。最高 Life 并列待 Q-196。                                         | 1.5–3 日   |
 | 待接续                   | SPECIAL 任务操作   | 接通净化、搜寻和污染饰品的网页命令，补齐 Old Storage 死门续接，核对旁置房间回池。                                     | 1–2 日     |
 | 待接续                   | 仓库质量闸门       | 修复类型、lint、目录再生成及历史断言问题。以当前分支复核旧问题范围。                                                  | 1–2 日     |
 | 最后集中处理             | 验证               | 更新牌堆断言，补齐多目标、第四怪癖、旧档和升幕场景。集中运行 typecheck、lint、测试、build 与 1–3 条 Playwright 冒烟。 | 1–2 日     |
@@ -28,6 +28,7 @@
 - [Q-194 已确认](../rulings.md#q-194)。p008 补抽的大型怪放不下时，按 R17 替换最后生成的非大型怪 Squiffy Ghast，必要时向进攻端补位。指定 Ghast 实例在牌堆之外，替换后不计入常规牌堆。集中验证时覆盖占一格和占两格两种补抽。
 - Siren I–III 已接目标房、部署命令与两个网页入口，共用正式 Boss 胜负交接。大型怪物 FRONT p6–8 核对结果为 Dodge 1／2／3、Speed 均为 2，Devour 依等级施加 Bleed 1／2／3×3t。按能力 FRONT p10–12，每轮两张先攻、两次行动，首次行动前执行 Song of Desire。三阶召唤沿用核准的普通怪物战斗面。
 - Shambler I–III 已接入 Face the Threat 的 11 号专属房。开战火把降为 0，ranged／support 触手用各自板块落点。技能 1／2 在攻击和位移后补召，触手先攻洗入本轮剩余牌堆（核心规则书第 30–31、38 页，R-271）。胜利清除威胁并记录击败，英雄全灭按 R-044 结算。
-- 下一项是 Drowned Crew I–III。
+- Drowned Crew I–III 已接 Face the Threat 的 12 号专属房、每轮两张先攻、All Hands On Deck 与胜负交接（核心规则书第 30–31、38 页）。六张战斗面复核了 Dodge／Speed，Drowning Waters 覆盖 G／H／J。迫近威胁仍生效时，初始部署结算 Shanties。Haunted Shanties 最高 Life 并列待 Q-196。
+- 下一项是 SPECIAL 任务操作。本批按约定暂缓测试。 [Drowned Crew 复核](../reviews/cove-drowned-crew-combat-review-2026-11-30.md)
 - 战斗内祭坛已接到页面移动栏。地城房间阶段的触发窗口、站位与行动预算待 [Q-195](../rulings.md#q-195shambler-祭坛的地城房间阶段) 确认。
 - 本批 Cove Boss、升幕及相关网页回归 91 项通过。已覆盖正式连锁挤占下的 Shambler 技能位移和补召。生产构建、改动文件的 ESLint 和格式检查通过。全仓 typecheck 与 lint 仍报基线错误。此次全量测试出现目录和历史场景失败，并在长场景超时后停止。完整回归与 Playwright 冒烟留待阶段收尾。

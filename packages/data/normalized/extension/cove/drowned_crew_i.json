@@ -21,7 +21,8 @@
    ],
    "stanceSlots": 2,
    "life": 66,
-   "speed": 0,
+   "speed": 1,
+   "dodge": 0,
    "resistances": [
     "stun",
     "bleed"
@@ -113,7 +114,8 @@
    ],
    "stanceSlots": 1,
    "life": 9,
-   "speed": 0,
+   "speed": 1,
+   "dodge": 0,
    "resistances": [
     "bleed"
    ],
@@ -179,11 +181,7 @@
    }
   }
  },
- "pendingRuleDetails": [
-  "All Hands On Deck：规则书 p.31 首空姿态已接线；板块 monsterStanceAreas 几何仍 hold（#845）",
-  "Mutiny 对目标 debuff 4t（Kyries 已拍板）；图标待印复核",
-  "Heave To! 自疗 I/II/III = 9/14/19 已拍板（Kyries）；图标待印复核"
- ],
+ "pendingRuleDetails": [],
  "setup": {
   "monsterInitiativeCards": 2,
   "heroInitiativeCards": 4

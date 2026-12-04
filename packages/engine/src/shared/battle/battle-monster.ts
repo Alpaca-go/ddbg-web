@@ -280,6 +280,9 @@ export function playMonsterSkill(
     },
     target: skillTargetView(target, battle),
     areaDistance,
+    ...(battle.areas.some((area) => area.id === target.areaId && area.monsterAttackAccuracyBonus)
+      ? { roomAccuracyBonus: 1 as const }
+      : {}),
     light: battle.light,
     targetAreaLower: heights[actorArea.elevation] > heights[targetArea.elevation],
     guardedHeroOmitted:

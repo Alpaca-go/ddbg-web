@@ -11,17 +11,19 @@ type PrintedFace =
   | (typeof COVE_DROWNED_CREW_I_CONTENT.faces)[number]
   | (typeof COVE_DROWNED_CREW_HIGHER_CONTENT.cards)[number]["faces"][number];
 
-export function buildDrownedCrewICombatCatalog(): MonsterCardView[] {
-  return COVE_DROWNED_CREW_I_CONTENT.faces.map((face): MonsterCardView => projectFace(face));
+export function buildDrownedCrewICombatCatalog() {
+  return COVE_DROWNED_CREW_I_CONTENT.faces.map(projectDrownedCrewCombatFace);
 }
 
-export function buildDrownedCrewHigherCombatCatalog(): MonsterCardView[] {
+export function buildDrownedCrewHigherCombatCatalog() {
   return COVE_DROWNED_CREW_HIGHER_CONTENT.cards.flatMap((card) =>
-    card.faces.map((face) => projectFace(face)),
+    card.faces.map((face) => projectDrownedCrewCombatFace(face)),
   );
 }
 
-function projectFace(face: PrintedFace): MonsterCardView {
+export function projectDrownedCrewCombatFace(
+  face: PrintedFace,
+): MonsterCardView & { readonly name: string; readonly level: number } {
   const typeMap = {
     large: "Large",
     small: "Small",
@@ -29,9 +31,11 @@ function projectFace(face: PrintedFace): MonsterCardView {
   } as const;
   return {
     id: face.rawId,
+    name: face.name,
+    level: face.level,
     life: face.life,
     speed: face.speed,
-    ...(face.dodge === undefined ? {} : { dodge: face.dodge }),
+    dodge: face.dodge,
     type_position_tags: face.types.map((t) => typeMap[t as keyof typeof typeMap] ?? t),
     verification: { unverified: false },
     resistances: face.resistances.map((key) => ({ key: `${key}_resist`, naming: "confirmed" })),
@@ -60,7 +64,7 @@ function projectFace(face: PrintedFace): MonsterCardView {
               amount: effect.amount,
               duration: effect.duration,
             });
-            tokens = [icon("bleed"), text(`${effect.amount}`), text(`${effect.duration}t`)];
+            tokens = [text(String(effect.amount)), icon("bleed"), text(`${effect.duration}t`)];
             break;
           case "stress":
             effects.push({ type: "stress", scope: "target", amount: effect.amount });
@@ -86,7 +90,7 @@ function projectFace(face: PrintedFace): MonsterCardView {
             break;
           case "heal":
             effects.push({ type: "heal", scope: "self", amount: effect.amount });
-            tokens = [icon("heal"), text(`+${effect.amount}`)];
+            tokens = [icon("heal"), text(String(effect.amount))];
             break;
           case "targetPull":
             effects.push({
@@ -95,7 +99,7 @@ function projectFace(face: PrintedFace): MonsterCardView {
               direction: "pull",
               distance: effect.distance,
             });
-            tokens = [icon("shuffle"), text(`Pull ${effect.distance}`)];
+            tokens = [icon("shuffle"), text(`Pull${effect.distance}`)];
             break;
           default:
             tokens = [];

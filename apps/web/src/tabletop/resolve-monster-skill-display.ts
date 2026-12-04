@@ -1,13 +1,22 @@
 import { battleData as questBattleData } from "virtual:quest-battle-data";
-import { buildShamblerCombatCatalog, type PreparedMonsterAction } from "@ddbg/engine";
+import {
+  buildShamblerCombatCatalog,
+  buildDrownedCrewICombatCatalog,
+  buildDrownedCrewHigherCombatCatalog,
+  type PreparedMonsterAction,
+} from "@ddbg/engine";
 import { battleData } from "virtual:battle-data";
 import type { TabletopMonsterPreparedSkill } from "./tabletop-detail-types";
 
-export const shamblerDisplayCards = buildShamblerCombatCatalog();
+export const coveBossDisplayCards = [
+  ...buildShamblerCombatCatalog(),
+  ...buildDrownedCrewICombatCatalog(),
+  ...buildDrownedCrewHigherCombatCatalog(),
+];
 
 export function monsterCardName(monsterCardId: string): string {
   return (
-    [...battleData.monsters, ...(questBattleData.bossMonsters ?? []), ...shamblerDisplayCards].find(
+    [...battleData.monsters, ...(questBattleData.bossMonsters ?? []), ...coveBossDisplayCards].find(
       (m) => m.id === monsterCardId,
     )?.name ?? monsterCardId
   );
@@ -17,7 +26,7 @@ export function resolveMonsterSkillName(monsterCardId: string, skillSlot: number
   const card = [
     ...battleData.monsters,
     ...(questBattleData.bossMonsters ?? []),
-    ...shamblerDisplayCards,
+    ...coveBossDisplayCards,
   ].find((m) => m.id === monsterCardId);
   const skill = card?.skills.find((s) => s.slot === skillSlot);
   return skill?.name ?? `技能位 ${skillSlot}`;

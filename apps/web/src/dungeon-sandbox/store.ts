@@ -29,6 +29,9 @@ export const useDungeonStore = create<{
         ...command,
         allTrinkets: true,
         inventoryOverflow: true,
+        ...(command.type === "startBattle" && s.game.dungeon?.contentPacks?.includes("cove")
+          ? { coveShanties: true as const }
+          : {}),
         ...(!s.game.battle?.pending &&
         !s.game.dungeon?.pending &&
         !s.game.trinketChoice &&

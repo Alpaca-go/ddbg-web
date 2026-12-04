@@ -1,12 +1,6 @@
 import type { CoveDrownedCrewContent } from "./drowned-crew";
 import type { CoveDrownedCrewHigherContent } from "./drowned-crew-higher";
 
-const pendingRuleDetails = [
-  "All Hands On Deck：规则书 p.31 首空姿态已接线；板块 monsterStanceAreas 几何仍 hold（#845）",
-  "Mutiny 对目标 debuff 4t（Kyries 已拍板）；图标待印复核",
-  "Heave To! 自疗 I/II/III = 9/14/19 已拍板（Kyries）；图标待印复核",
-] as const;
-
 const crewSelection = [
   { min: 1, max: 2, slot: 1 as const },
   { min: 3, max: 4, slot: 2 as const },
@@ -17,11 +11,11 @@ type CrewLevel = 1 | 2 | 3;
 
 const crewStats: Record<
   CrewLevel,
-  { life: number; speed: number; rawId: CoveDrownedCrewContent["faces"][0]["rawId"] }
+  { life: number; dodge: number; rawId: CoveDrownedCrewContent["faces"][0]["rawId"] }
 > = {
-  1: { life: 66, speed: 0, rawId: "monster_large:cove:p009" },
-  2: { life: 100, speed: 1, rawId: "monster_large:cove:p010" },
-  3: { life: 139, speed: 2, rawId: "monster_large:cove:p011" },
+  1: { life: 66, dodge: 0, rawId: "monster_large:cove:p009" },
+  2: { life: 100, dodge: 1, rawId: "monster_large:cove:p010" },
+  3: { life: 139, dodge: 2, rawId: "monster_large:cove:p011" },
 };
 
 const crewSkillRow = (
@@ -65,7 +59,8 @@ function drownedCrewBossFace(level: CrewLevel): CoveDrownedCrewContent["faces"][
     types: ["unholy", "large"],
     stanceSlots: 2,
     life: stat.life,
-    speed: stat.speed,
+    speed: 1,
+    dodge: stat.dodge,
     resistances: ["stun", "bleed"],
     immunities: ["shuffle"],
     selection: [...crewSelection],
@@ -114,15 +109,15 @@ const anchormanStats: Record<
   CrewLevel,
   {
     life: number;
-    speed: number;
+    dodge: number;
     rawId: CoveDrownedCrewContent["faces"][1]["rawId"];
     row: [number, number, number, number];
     heal: number;
   }
 > = {
-  1: { life: 9, speed: 0, rawId: "monster_medium:cove:p029", row: [0, 5, 10, 3], heal: 9 },
-  2: { life: 14, speed: 1, rawId: "monster_medium:cove:p030", row: [0, 8, 11, 5], heal: 14 },
-  3: { life: 19, speed: 2, rawId: "monster_medium:cove:p031", row: [0, 12, 12, 7], heal: 19 },
+  1: { life: 9, dodge: 0, rawId: "monster_medium:cove:p029", row: [0, 5, 10, 3], heal: 9 },
+  2: { life: 14, dodge: 1, rawId: "monster_medium:cove:p030", row: [0, 8, 11, 5], heal: 14 },
+  3: { life: 19, dodge: 2, rawId: "monster_medium:cove:p031", row: [0, 12, 12, 7], heal: 19 },
 };
 
 function drownedAnchormanFace(level: CrewLevel): CoveDrownedCrewContent["faces"][1] {
@@ -136,7 +131,8 @@ function drownedAnchormanFace(level: CrewLevel): CoveDrownedCrewContent["faces"]
     types: ["unholy", "small"],
     stanceSlots: 1,
     life: stat.life,
-    speed: stat.speed,
+    speed: 1,
+    dodge: stat.dodge,
     resistances: ["bleed"],
     immunities: ["shuffle"],
     selection: [{ min: 1, max: 10, slot: 1 }],
@@ -217,7 +213,7 @@ export function buildCoveDrownedCrewIContent(): CoveDrownedCrewContent {
     roomId: "room:cove:12",
     faces: [drownedCrewBossFace(1), drownedAnchormanFace(1)],
     abilities: drownedAbilities(1),
-    pendingRuleDetails: [...pendingRuleDetails],
+    pendingRuleDetails: [],
     setup: {
       monsterInitiativeCards: 2,
       heroInitiativeCards: 4,
@@ -236,7 +232,7 @@ export function buildCoveDrownedCrewHigherContent(): CoveDrownedCrewHigherConten
       faces: [drownedCrewBossFace(level), drownedAnchormanFace(level)],
       abilities: drownedAbilities(level),
     })),
-    pendingRuleDetails: [...pendingRuleDetails],
+    pendingRuleDetails: [],
     setup: buildCoveDrownedCrewIContent().setup,
   };
 }
