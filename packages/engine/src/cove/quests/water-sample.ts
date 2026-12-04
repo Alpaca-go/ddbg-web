@@ -2,7 +2,7 @@ import { rejectBattleCommand } from "../../shared/battle/battle";
 import type { ApplyResult, GameEvent, GameState } from "../../shared/core/command";
 import { finishTurn } from "../../shared/dungeon/encounter";
 import { covePackSelected } from "../mechanics";
-import { coveQuestActive } from "./cove-quest-active";
+import { coveQuestActive } from "./quest-active";
 
 const MAX_SAMPLES = 6;
 

@@ -7,7 +7,7 @@ import {
   applyBossThreatTorchDropOnDungeonEntry,
 } from "../../core/bosses/threat-passive-runtime";
 import { heroStartingProvisionIds } from "../hamlet/starting-provision-hero-ids";
-import { resolveEmbarkTaintedTrinketGaps } from "../../cove/quests/cove-tainted-trinkets";
+import { resolveEmbarkTaintedTrinketGaps } from "../../cove/quests/tainted-trinkets";
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 

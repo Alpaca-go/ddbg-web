@@ -23,7 +23,7 @@ import {
   afterCoveMonsterPositioned,
   coveCircleOfProtectionMoveRefusal,
 } from "../../cove/rooms/battle-circle-of-protection";
-import { coveEffectiveMonsterSpeed } from "../../cove/rooms/cove-speed";
+import { coveEffectiveMonsterSpeed } from "../../cove/rooms/room-speed";
 
 export type MoveMonsterToRangeCommand = {
   readonly type: "moveMonsterToRange";

@@ -13,7 +13,7 @@ import { completeTurnStart } from "../../../src/shared/dungeon/encounter";
 import { createBattleState, type BattleSetup } from "../../../src/shared/battle/battle";
 import { applyCommand, type GameState } from "../../../src/shared/core/command";
 import { applyCoveSharpStones } from "../../../src/cove/rooms/battle-sharp-stones";
-import { coveEffectiveHeroSpeed } from "../../../src/cove/rooms/cove-speed";
+import { coveEffectiveHeroSpeed } from "../../../src/cove/rooms/room-speed";
 import { coveRoomEffectActive } from "../../../src/cove/rooms/room-active-effect";
 import {
   endRoundCoveSeaRites,

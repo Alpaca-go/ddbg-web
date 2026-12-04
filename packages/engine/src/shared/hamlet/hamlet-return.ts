@@ -14,7 +14,7 @@ import { useDungeonProvision } from "../dungeon/dungeon-provision-use";
 import type { UseProvisionCommand } from "../core/provision-use";
 import { restoreTemporarySkillUpgrades } from "./hamlet-embark";
 import { resolveDungeonPressure } from "../dungeon/dungeon-pressure";
-import { beginCoveTaintedTrinketHamletReturn } from "../../cove/quests/cove-tainted-trinkets";
+import { beginCoveTaintedTrinketHamletReturn } from "../../cove/quests/tainted-trinkets";
 import { coveConsumeSetAsideActive } from "../../cove/quests/set-aside";
 
 /** R32 a-c已完成后，R-074按当前姿态顺序逐英雄转换；待选只续接，不重抽。 */

@@ -1,7 +1,7 @@
 import type { BattleArea } from "../../shared/battle/battle";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { covePackSelected } from "../mechanics";
-import { coveQuestActive } from "./cove-quest-active";
+import { coveQuestActive } from "./quest-active";
 
 /**
  * 任务层特殊格（不翻 geometryVerified）。

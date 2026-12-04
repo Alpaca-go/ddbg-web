@@ -1,6 +1,6 @@
 import type { CoveRoomTileGeometry } from "../../../../../data/src/cove/tiles/room-tile-geometry";
 import { COVE_SHAMBLER_I_CONTENT } from "./shambler-i-content";
-import { findCoveRoomTileGeometry } from "../../rooms/room-tile-catalog";
+import { findCoveRoomTileGeometry } from "../../tiles/room-tile-catalog";
 
 export const COVE_SHAMBLER_ROOM_TILE_ID = "room_tile:cove:11" as const;
 

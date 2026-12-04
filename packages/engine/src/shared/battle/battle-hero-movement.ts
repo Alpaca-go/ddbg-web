@@ -1,6 +1,6 @@
 import { shriekerINestAllowsEntry } from "../../weald/bosses/shrieker/shrieker-i-nest";
 import { speedTrinketReaction } from "../trinkets/trinket-reactions";
-import { coveEffectiveHeroSpeed } from "../../cove/rooms/cove-speed";
+import { coveEffectiveHeroSpeed } from "../../cove/rooms/room-speed";
 import { rejectBattleCommand } from "./battle";
 import type { ApplyResult, GameState } from "../core/command";
 import {

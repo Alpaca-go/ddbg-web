@@ -239,16 +239,16 @@ import { useTrinket } from "../battle/battle-fortunate-armlet";
 import type { UseTrinketCommand } from "../battle/battle-fortunate-armlet";
 import { chooseEvilEyeQuirk, destroyEvilEye } from "../../core/rooms/battle-evil-eye";
 import { disinfectInfectedOak } from "../../weald/rooms/battle-infected-oak";
-import { gatherCoveWaterSample } from "../../cove/quests/cove-sample";
-import { purifyCoveEldritchSign } from "../../cove/quests/cove-purify-sign";
+import { gatherCoveWaterSample } from "../../cove/quests/water-sample";
+import { purifyCoveEldritchSign } from "../../cove/quests/purify-sign";
 import { coveShipwreckSearch } from "../../cove/quests/shipwrecks";
-import { cleanseCoveTaintedTrinket } from "../../cove/quests/cove-tainted-trinkets";
-import { chooseCovePurifyProvisionFlip } from "../../cove/quests/cove-provision-flip";
+import { cleanseCoveTaintedTrinket } from "../../cove/quests/tainted-trinkets";
+import { chooseCovePurifyProvisionFlip } from "../../cove/quests/provision-flip";
 import {
   chooseEmbarkTaintedTrinket,
   chooseCoveTaintedTrinketHamletReturn,
   chooseCoveTaintedPurifyQuirk,
-} from "../../cove/quests/cove-tainted-trinkets";
+} from "../../cove/quests/tainted-trinkets";
 import { chooseCoveShipwreckProvision } from "../../cove/quests/shipwrecks";
 import { convertResolve } from "../hamlet/hamlet-return";
 import { beginHallAscension, chooseHallAscension } from "../../core/rooms/battle-hall-ascension";

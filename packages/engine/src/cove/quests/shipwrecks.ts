@@ -6,7 +6,7 @@ import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { resolveSeededHeroHealth } from "../../core/heroes/hero-health";
 import { PROVISION_FACES, PROVISION_LABELS, type ProvisionFace } from "../../shared/trinkets/loot";
 import { covePackSelected } from "../mechanics";
-import { coveQuestActive } from "./cove-quest-active";
+import { coveQuestActive } from "./quest-active";
 
 /** p014：每艘沉船（地图目标房）至多 1 个 idol。 */
 export function coveShipwreckIdolLimitMet(d: DungeonState, roomId: string): boolean {

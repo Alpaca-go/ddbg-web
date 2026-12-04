@@ -88,9 +88,9 @@ import {
   selectWealdRoomTile,
   wealdRoomCardFromUnknown,
 } from "../../weald/rooms/room-tile-selection";
-import { coveRoomCardFromUnknown, selectCoveRoomTile } from "../../cove/rooms/room-tile-selection";
+import { coveRoomCardFromUnknown, selectCoveRoomTile } from "../../cove/tiles/room-tile-selection";
 import { wealdPackSelected } from "../../weald/mechanics";
-import { applyCoveQuestBattleAreaMarkers } from "../../cove/quests/cove-quest-area-markers";
+import { applyCoveQuestBattleAreaMarkers } from "../../cove/quests/quest-area-markers";
 import { covePackSelected } from "../../cove/mechanics";
 import type { CoveRoomTileGeometry } from "../../../../data/src/cove/tiles/room-tile-geometry";
 import {

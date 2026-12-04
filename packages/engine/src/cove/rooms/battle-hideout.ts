@@ -3,7 +3,7 @@ import type { ApplyResult, GameState } from "../../shared/core/command";
 import { PROVISION_FACES, PROVISION_LABELS, type ProvisionFace } from "../../shared/trinkets/loot";
 import { finishTurn } from "../../shared/dungeon/encounter";
 import { coveRoomEffectActive, readActiveCoveRoomEffect } from "./room-active-effect";
-import { coveHeroInteractProblem } from "./cove-room-interact";
+import { coveHeroInteractProblem } from "./room-interact";
 
 export function coveHideout(state: GameState, actorId: string): ApplyResult {
   if (!coveRoomEffectActive(state, "lairsInTunnels"))

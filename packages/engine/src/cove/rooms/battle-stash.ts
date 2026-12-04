@@ -4,7 +4,7 @@ import { applyStygianRoomWounds } from "../../shared/core/stygian-room-effects";
 import { finishTurn } from "../../shared/dungeon/encounter";
 import type { CoveRoomReviewedEffect } from "../../../../data/src/cove/rooms/room-effect-catalog";
 import { coveRoomEffectActive, readActiveCoveRoomEffect } from "./room-active-effect";
-import { coveAreaEmptyOfMonsters, coveHeroInteractProblem } from "./cove-room-interact";
+import { coveAreaEmptyOfMonsters, coveHeroInteractProblem } from "./room-interact";
 
 function stashEffect(
   state: GameState,

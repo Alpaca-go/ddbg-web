@@ -16,7 +16,7 @@ import {
   buildCoveHigherEmbarkMonsterCatalog,
 } from "../monsters/embark-monster-catalog";
 import { COVE_BOSS_ROOM_CARDS } from "../rooms/room-catalog";
-import { COVE_ROOM_TILE_GEOMETRIES } from "../rooms/room-tile-catalog";
+import { COVE_ROOM_TILE_GEOMETRIES } from "../tiles/room-tile-catalog";
 import { COVE_SIREN_I_CONTENT } from "./siren/siren-i-content";
 import { COVE_SIREN_HIGHER_CONTENT } from "./siren/siren-higher-content";
 import { projectSirenCombatFace } from "./siren/siren-i-projection";

@@ -38,7 +38,7 @@ import type { PlayHeroSkillTargetsCommand } from "./battle-hero-targets";
 import type { PreparedMonsterAction } from "./battle-monster-action";
 import { healingForbidden, healingForbiddenMessage } from "./battle-healing";
 import { clearAncestorConditions } from "../../core/rooms/battle-ancestor";
-import { coveSeaWatersAccuracyPenalty } from "../../cove/rooms/cove-speed";
+import { coveSeaWatersAccuracyPenalty } from "../../cove/rooms/room-speed";
 import { applyCoveEchoEntityDelta } from "../../cove/rooms/battle-echo";
 import { applySkillHealth } from "./battle-health";
 import { applyBattleSkillStatuses, readHeroPassiveDefence } from "./battle-skill-status";

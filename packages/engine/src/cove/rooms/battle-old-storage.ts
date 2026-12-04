@@ -9,7 +9,7 @@ import { fixedDamageResolution } from "../../shared/battle/battle-fixed-damage";
 import { PROVISION_FACES, PROVISION_LABELS, type ProvisionFace } from "../../shared/trinkets/loot";
 import type { CoveRoomReviewedEffect } from "../../../../data/src/cove/rooms/room-effect-catalog";
 import { coveRoomEffectActive, readActiveCoveRoomEffect } from "./room-active-effect";
-import { coveHeroInteractProblem } from "./cove-room-interact";
+import { coveHeroInteractProblem } from "./room-interact";
 
 function storageEffect(
   state: GameState,

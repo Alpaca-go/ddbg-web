@@ -19,7 +19,7 @@ import {
   skillIgnoresGuard,
 } from "../../core/heroes/hero-skill";
 import type { ShuffleIntent } from "../core/shuffle";
-import { coveSeaWatersAccuracyPenalty } from "../../cove/rooms/cove-speed";
+import { coveSeaWatersAccuracyPenalty } from "../../cove/rooms/room-speed";
 import type { SkillCombatState } from "../../core/heroes/hero-skill";
 import type { ApplyResult, GameState, HeroSkillTargetsResolvedEvent } from "../core/command";
 import { beginSkillOwnEffects, afterHeroOwnCombat } from "./battle-own-effects";

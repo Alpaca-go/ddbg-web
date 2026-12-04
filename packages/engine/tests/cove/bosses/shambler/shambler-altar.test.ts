@@ -16,7 +16,7 @@ import type { ResolveCard } from "../../../../src/shared/core/pressure";
 import {
   COVE_GEOMETRY_VERIFIED_TILES,
   findCoveRoomTileGeometry,
-} from "../../../../src/cove/rooms/room-tile-catalog";
+} from "../../../../src/cove/tiles/room-tile-catalog";
 import { coveRoomTileBattleAreas } from "../../../../src/cove/mechanics";
 import {
   assertShamblerAltarGeometry,

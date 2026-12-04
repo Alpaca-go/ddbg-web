@@ -13,7 +13,7 @@ import {
 import { createRng } from "../../shared/core/rng";
 import { finishStartingProvisionsToExploration } from "../../shared/core/warm-up-starting-provisions";
 import { covePackSelected } from "../mechanics";
-import { coveQuestActive } from "./cove-quest-active";
+import { coveQuestActive } from "./quest-active";
 
 const TAINTED_LEVEL = 3 as const;
 

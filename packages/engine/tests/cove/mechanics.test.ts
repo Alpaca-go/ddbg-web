@@ -17,7 +17,7 @@ import {
   COVE_GEOMETRY_VERIFIED_TILES,
   COVE_ROOM_TILE_GEOMETRIES,
   findCoveRoomTileGeometry,
-} from "../../src/cove/rooms/room-tile-catalog";
+} from "../../src/cove/tiles/room-tile-catalog";
 import { coveRoomTileBattleAreas, coveZeroCapacityEndTurnRefusal } from "../../src/cove/mechanics";
 import { wealdZeroCapacityEndTurnRefusal } from "../../src/weald/mechanics";
 

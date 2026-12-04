@@ -3,7 +3,7 @@ import type { ApplyResult, GameState } from "../../shared/core/command";
 import { PROVISION_LABELS } from "../../shared/trinkets/loot";
 import { finishQuestProvisionFlow } from "../../shared/dungeon/dungeon-starting-provisions";
 import { covePackSelected } from "../mechanics";
-import { coveQuestActive } from "./cove-quest-active";
+import { coveQuestActive } from "./quest-active";
 
 /** Potion 瓶形语义 dfb88662b8；face 仍以引擎 potion 键表示。 */
 export function beginCovePurifyProvisionFlip(state: GameState): ApplyResult {

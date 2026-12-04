@@ -10,7 +10,7 @@ import {
 import type { CoveRoomReviewedEffect } from "../../../../data/src/cove/rooms/room-effect-catalog";
 import { coveMechanicsActive } from "../mechanics";
 import { coveRoomEffectActive, readActiveCoveRoomEffect } from "./room-active-effect";
-import { coveHeroInteractProblem } from "./cove-room-interact";
+import { coveHeroInteractProblem } from "./room-interact";
 
 function twinEffect(
   state: GameState,

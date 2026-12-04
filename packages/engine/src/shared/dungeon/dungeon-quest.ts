@@ -24,7 +24,7 @@ import type { ApplyResult, GameState } from "../core/command";
 import type { DungeonState } from "./dungeon";
 import { fungalResearchXpFromBroughtBack } from "../../weald/quests/fungal-research-quest";
 import { disinfectionXpFromOakCount } from "../../weald/quests/disinfection-quest";
-import { coveSampleXpFromWounds, coveUnitXpFromCount } from "../../cove/quests/cove-quest-xp";
+import { coveSampleXpFromWounds, coveUnitXpFromCount } from "../../cove/quests/quest-xp";
 
 export const FUNDRAISER_PROMPT =
   "Fundraiser：可捐献任意不超过余额的整数金币。每 20 金币得 1 XP，最多 3 XP。0 金币表示不捐献（R-216）。";

@@ -5,11 +5,11 @@ import {
   applyCoveBattleSetup,
   coveBattleCreationEnabled,
 } from "../../../src/cove/battle/dungeon-battle-setup";
-import { COVE_ROOM_TILE_GEOMETRIES } from "../../../src/cove/rooms/room-tile-catalog";
+import { COVE_ROOM_TILE_GEOMETRIES } from "../../../src/cove/tiles/room-tile-catalog";
 import {
   coveRoomCardFromUnknown,
   selectCoveRoomTile,
-} from "../../../src/cove/rooms/room-tile-selection";
+} from "../../../src/cove/tiles/room-tile-selection";
 import { readExpeditionRoomTile } from "../../../src/shared/dungeon/expedition-room-tile";
 import type { BattleSetup } from "../../../src/shared/battle/battle";
 import type { DungeonState } from "../../../src/shared/dungeon/dungeon";
