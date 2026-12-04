@@ -1,4 +1,6 @@
 import type { BattleEntity, BattleState } from "../../../shared/battle/battle";
+import { insertMonsterInitiative } from "../../../core/bosses/monster-initiative";
+import { planSummonCrowding } from "../../../shared/core/summon-crowding";
 import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import type { ApplyResult, GameEvent, GameState } from "../../../shared/core/command";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
@@ -12,7 +14,8 @@ import {
   SHAMBLER_I_TENTACLE_MONSTER_CARD_ID,
 } from "./shambler-i";
 
-type BattleStance = "aggressive" | "defensive" | "ranged" | "support";
+const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
+type BattleStance = (typeof STANCES)[number];
 const TENTACLE_OPENING_STANCES = COVE_SHAMBLER_I_CONTENT.setup.tentacleOpeningStances;
 const SHAMBLER_SCRIPT_IDS = new Set([
   SHAMBLER_I_SCRIPT_ID,
@@ -60,6 +63,7 @@ function readMonsterCard(battle: BattleState, cardId: string): MonsterCardView |
 }
 
 function stanceAreaId(battle: BattleState, stance: BattleStance): string | null {
+  if (battle.monsterStanceAreas) return battle.monsterStanceAreas[stance] ?? null;
   const hero = battle.entities.find(
     (entity) => entity.side === "hero" && !entity.dead && entity.stance === stance,
   );
@@ -96,23 +100,26 @@ function appendTentacles(
   const allowance = Math.min(stances.length, Math.max(0, cap - living));
   if (allowance === 0) return { state, events: [] };
 
-  const entities = [...battle.entities];
+  let next = { ...state, battle };
   const events: GameEvent[] = [];
-  let summoned = 0;
   for (const fixedStance of stances.slice(0, allowance)) {
-    const areaId = stanceAreaId({ ...battle, entities }, fixedStance);
-    if (!areaId) break;
-    const clash = entities.some(
-      (entity) =>
-        !entity.dead &&
-        entity.side === "monster" &&
-        entity.stance === fixedStance &&
-        entity.monsterCardId !== tentacleId,
-    );
-    if (clash) continue;
+    const current = next.battle;
+    const areaId = stanceAreaId(current, fixedStance);
+    if (!areaId) continue;
+    const slot = STANCES.indexOf(fixedStance);
+    const occupied = livingMonsters(current).some((entity) => {
+      if (!entity.stance) return false;
+      const start = STANCES.indexOf(entity.stance);
+      return start >= 0 && slot >= start && slot < start + (entity.stanceSlots ?? 1);
+    });
+    if (occupied) continue;
+    const placement = current.monsterStanceAreas
+      ? planSummonCrowding(next, areaId, 1)
+      : { battle: current };
+    if ("status" in placement) continue;
     const dodge = card.dodge ?? 0;
-    entities.push({
-      id: `${idPrefix}:${battle.choiceCursor}:${summoned}`,
+    const tentacle: BattleEntity = {
+      id: `${idPrefix}:${battle.choiceCursor}:${events.length}`,
       side: "monster",
       hero: null,
       monsterCardId: card.id,
@@ -128,28 +135,24 @@ function appendTentacles(
       dead: false,
       bleed: [],
       blight: [],
-    });
-    summoned += 1;
+    };
+    next = {
+      ...next,
+      battle: {
+        ...placement.battle,
+        entities: [...placement.battle.entities, tentacle],
+        choiceCursor: current.choiceCursor + 1,
+      },
+    };
+    if (current.monsterStanceAreas && current.encounter) {
+      next = { ...next, battle: insertMonsterInitiative(next).battle! };
+    }
     events.push({
       type: "dungeonUpdated",
       message: `Shambler：召唤 ${tentacleId} → ${fixedStance}（${script.displayName}）`,
     });
   }
-  if (!summoned) return { state, events: [] };
-  return {
-    state: {
-      ...state,
-      battle: {
-        ...battle,
-        entities,
-        choiceCursor: battle.choiceCursor + summoned,
-        monsters: battle.monsters?.some((entry) => entry.id === card.id)
-          ? battle.monsters
-          : [...(battle.monsters ?? []), card],
-      },
-    },
-    events,
-  };
+  return { state: events.length ? next : state, events };
 }
 
 export function readShamblerBattleStartTentaclePlan(
@@ -237,7 +240,7 @@ export function applyShamblerBattleStart(state: GameState): ApplyResult {
     nextState.battle!,
     script,
     tentacleId,
-    vacant.length ? vacant : [...TENTACLE_OPENING_STANCES],
+    vacant,
     "boss:shambler:tentacle",
   );
   return {

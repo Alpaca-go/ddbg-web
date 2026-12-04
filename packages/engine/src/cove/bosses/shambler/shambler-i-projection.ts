@@ -3,19 +3,34 @@ import type { SkillSegment } from "../../../core/heroes/hero-skill";
 import type { MonsterEffectPlan } from "../../../../../data/src/core/monsters/monster-effects";
 import { COVE_SHAMBLER_I_CONTENT } from "./shambler-i-content";
 
+import { COVE_SHAMBLER_HIGHER_CONTENT } from "./shambler-higher-content";
+
 const icon = (key: string): SkillSegment => ({ type: "icon", icon: { key, naming: "confirmed" } });
 const text = (value: string): SkillSegment => ({ type: "text", text: value });
 
-type PrintedFace = (typeof COVE_SHAMBLER_I_CONTENT.faces)[number];
+type PrintedFace =
+  | (typeof COVE_SHAMBLER_I_CONTENT.faces)[number]
+  | (typeof COVE_SHAMBLER_HIGHER_CONTENT.cards)[number]["faces"][number];
 
 export function buildShamblerICombatCatalog(): MonsterCardView[] {
-  return COVE_SHAMBLER_I_CONTENT.faces.map((face): MonsterCardView => projectFace(face));
+  return COVE_SHAMBLER_I_CONTENT.faces.map(projectShamblerCombatFace);
 }
 
-function projectFace(face: PrintedFace): MonsterCardView {
+export function buildShamblerCombatCatalog() {
+  return [
+    ...COVE_SHAMBLER_I_CONTENT.faces,
+    ...COVE_SHAMBLER_HIGHER_CONTENT.cards.flatMap((card) => card.faces),
+  ].map(projectShamblerCombatFace);
+}
+
+export function projectShamblerCombatFace(
+  face: PrintedFace,
+): MonsterCardView & { readonly name: string; readonly level: number } {
   const typeMap = { eldritch: "Eldritch", large: "Large", small: "Small" } as const;
   return {
     id: face.rawId,
+    name: face.name,
+    level: face.level,
     life: face.life,
     speed: face.speed,
     dodge: face.dodge,
@@ -68,11 +83,11 @@ function projectFace(face: PrintedFace): MonsterCardView {
               amount: effect.amount,
               duration: effect.duration,
             });
-            tokens = [icon(effect.kind), text(`${effect.amount}`), text(`${effect.duration}t`)];
+            tokens = [text(String(effect.amount)), icon(effect.kind), text(`${effect.duration}t`)];
             break;
           case "stress":
             effects.push({ type: "stress", scope: "target", amount: effect.amount });
-            tokens = [icon("stress"), text(String(effect.amount))];
+            tokens = [icon("stress"), text(`+${effect.amount}`)];
             break;
           case "stun":
             effects.push({

@@ -10,7 +10,7 @@ import {
   prepareHagIObjectiveRoom,
   prepareHagHigherObjectiveRoom,
 } from "../../weald/bosses/hag/hag-i-deploy";
-import { prepareSirenObjectiveRoom } from "../../cove/bosses/siren/siren-deploy";
+import { prepareCoveBossObjectiveRoom } from "../../cove/bosses/cove-boss-deploy";
 import { roomCatalogSchema } from "../../../../data/src/core/rooms/room";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import { rejectBattleCommand } from "../../shared/battle/battle";
@@ -109,7 +109,9 @@ export function prepareBossObjectiveRoom(state: GameState): ApplyResult {
   )
     return prepareHagHigherObjectiveRoom(state);
   if (d.activeBossThreatScriptId?.startsWith("boss:cove:siren:"))
-    return prepareSirenObjectiveRoom(state);
+    return prepareCoveBossObjectiveRoom(state, "siren");
+  if (d.activeBossThreatScriptId?.startsWith("boss:cove:shambler:"))
+    return prepareCoveBossObjectiveRoom(state, "shambler");
   const scriptId = resolveBossScriptIdForQuest(FACE_THE_THREAT_QUEST_ID, d);
   const registered = scriptId ? getBossScript(scriptId)?.combatEntry : undefined;
   const family = (Object.keys(rooms) as (keyof typeof rooms)[]).find((key) =>

@@ -29,6 +29,18 @@ export function RuinsBossRoomActions({
 }
 
 const entries = [
+  ...([1, 2, 3] as const).map(
+    (level) =>
+      ({
+        id: "shambler",
+        level,
+        name: `Shambler ${["I", "II", "III"][level - 1]}`,
+        roomName: "Shambler’s Room",
+        room: "room:cove:11",
+        script: `boss:cove:shambler:${level}`,
+        command: "deployShambler",
+      }) as const,
+  ),
   {
     id: "siren",
     level: 1,
@@ -264,7 +276,7 @@ function bossRoomEntry(d: DungeonState) {
         (d.contentPacks?.includes("weald") &&
           d.bossLocationSources &&
           d.bossExpeditionRegion === "weald")) &&
-      (e.id !== "siren" ||
+      (!["siren", "shambler"].includes(e.id) ||
         (d.contentPacks?.includes("cove") &&
           d.bossLocationSources &&
           d.bossExpeditionRegion === "cove")) &&

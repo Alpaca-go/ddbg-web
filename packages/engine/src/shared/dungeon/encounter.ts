@@ -103,9 +103,12 @@ import {
   hagShouldEnterActedIdsAfterTurn,
   hagIEmptyCauldronSkipsAction,
 } from "../../weald/bosses/hag/hag-i-combat-runtime";
-import { applyShamblerBattleStart } from "../../cove/bosses/shambler/shambler-i-combat-runtime";
+import {
+  applyShamblerBattleStart,
+  chainShamblerTentacleAfterMonsterSkill,
+} from "../../cove/bosses/shambler/shambler-i-combat-runtime";
 import { applyDrownedCrewMerryShantiesOnBattleStart } from "../../cove/bosses/drowned-crew/drowned-crew-shanties-runtime";
-import { readSirenDeployedCombatEntry } from "../../cove/bosses/siren/siren-deploy";
+import { readCoveDeployedCombatEntry } from "../../cove/bosses/cove-boss-deploy";
 import { bumpSirenActionRoundCount } from "../../cove/bosses/siren/siren-song-of-desire-runtime";
 import {
   bumpProphetIActionRoundCount,
@@ -237,7 +240,7 @@ function startRound(
     deck = expandHagIInitiativeDeckSides(deck, battle, gameState);
     deck = expandShriekerIInitiative(deck, battle, gameState);
     deck = expandDarkestMidBossInitiativeDeckSides(deck, battle, gameState);
-    const siren = readSirenDeployedCombatEntry(gameState);
+    const siren = readCoveDeployedCombatEntry(gameState, "siren");
     if (
       siren &&
       battle.entities.some(
@@ -584,7 +587,7 @@ export function finishTurn(
     darkestBossActions = { ...darkestBossActions, [actorId]: used };
     reachedQuota = used >= quota;
   }
-  const siren = readSirenDeployedCombatEntry(state);
+  const siren = readCoveDeployedCombatEntry(state, "siren");
   const actedIds =
     reachedQuota &&
     !encounter.actedIds.includes(actorId) &&
@@ -1160,7 +1163,12 @@ export function recordMonsterSkill(
   }
   const withPitToss = chainTemplarImpalerBodySlamPitTossAfterMonsterSkill(morphed, resolved);
   const withTeleport = chainWhiteCellTeleportAfterMonsterSkill(withPitToss, resolved);
-  return finishTurn(withTeleport.state, resolved.actorId, withTeleport.events);
+  const withTentacles = chainShamblerTentacleAfterMonsterSkill(
+    withTeleport,
+    resolved.actorId,
+    resolved.skillSlot,
+  );
+  return finishTurn(withTentacles.state, resolved.actorId, withTentacles.events);
 }
 
 /** 意志触发（含待选补给）完成后，只执行一次压力、状态与死亡收尾。 */

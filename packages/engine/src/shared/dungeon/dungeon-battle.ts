@@ -167,9 +167,9 @@ import { buildCoveHigherEmbarkMonsterCatalog } from "../../cove/monsters/embark-
 import { coveForcedOutsidePoolIds } from "../../cove/quests/forced-monsters";
 import { forcedWealdTaskOutsideIds } from "../../weald/quests/task-forced-monsters";
 import {
-  finishSirenBattle,
-  readSirenDeployedCombatEntry,
-} from "../../cove/bosses/siren/siren-deploy";
+  finishCoveBossBattle,
+  readCoveDeployedCombatEntry,
+} from "../../cove/bosses/cove-boss-deploy";
 import { resolveEncounterBossScriptId } from "../../core/bosses/encounter-rules";
 import { isBossQuestId } from "../../core/bosses/quest-bridge";
 import { firstBattleThreatEntry } from "../../core/bosses/necromancer/necromancer-ii-army";
@@ -632,7 +632,9 @@ export function startDungeonBattle(state: GameState): ApplyResult {
 
 /** R25、R-059：仅完成的战斗可回传一次；R-068 / mutualWipeout 不发胜利或撤退奖励。 */
 export function finishDungeonBattle(state: GameState): ApplyResult {
-  if (readSirenDeployedCombatEntry(state)) return finishSirenBattle(state);
+  if (readCoveDeployedCombatEntry(state, "siren")) return finishCoveBossBattle(state, "siren");
+  if (readCoveDeployedCombatEntry(state, "shambler"))
+    return finishCoveBossBattle(state, "shambler");
   if (shriekerHigherRealCombatActive(state)) return finishShriekerHigherBattle(state);
   if (shriekerIRealCombatActive(state)) return finishShriekerIBattle(state);
   if (pounderIRealCombatActive(state)) return finishPounderIBattle(state);

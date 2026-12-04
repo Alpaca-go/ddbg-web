@@ -397,3 +397,5 @@ export {
   wealdZeroCapacityEndTurnRefusal,
 } from "./weald/mechanics";
 export { rebuildLocationQuestDecks } from "./shared/quest/location-quest-sources";
+
+export { buildShamblerCombatCatalog } from "./cove/bosses/shambler/shambler-i-projection";

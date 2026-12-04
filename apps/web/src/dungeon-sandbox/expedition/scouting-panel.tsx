@@ -347,10 +347,13 @@ export function ScoutingPanel({
       {d.roomCards?.active &&
         (() => {
           const active = d.roomCards.active;
-          if (active.cardId === "room:cove:10") {
+          if (active.cardId === "room:cove:10" || active.cardId === "room:cove:11") {
             return (
               <div className="panel" data-testid="dungeon-room-card">
-                <RoomCardFace roomCardId={active.cardId} label="Siren’s Room" />
+                <RoomCardFace
+                  roomCardId={active.cardId}
+                  label={active.cardId === "room:cove:10" ? "Siren’s Room" : "Shambler’s Room"}
+                />
                 <RuinsBossRoomActions dungeon={d} dispatch={dispatch} />
               </div>
             );

@@ -1,27 +1,57 @@
-import { finishDeployedBossBattle } from "../../../core/bosses/deployed-boss-finish";
-import { buildBossHeroEntities } from "../../../core/bosses/deploy-heroes";
+import { finishDeployedBossBattle } from "../../core/bosses/deployed-boss-finish";
+import { buildBossHeroEntities } from "../../core/bosses/deploy-heroes";
 import {
   FACE_THE_THREAT_QUEST_ID,
   resolveBossScriptIdForQuest,
-} from "../../../core/bosses/quest-bridge";
-import { getBossScript } from "../../../core/bosses/registry";
-import { createBattleState, rejectBattleCommand } from "../../../shared/battle/battle";
-import type { ApplyResult, GameState } from "../../../shared/core/command";
-import { isCampaignExpeditionMode } from "../../../shared/hamlet/campaign-expedition-mode";
-import { createLootState } from "../../../shared/trinkets/loot";
-import { covePackSelected, coveRoomTileBattleAreas } from "../../mechanics";
+} from "../../core/bosses/quest-bridge";
+import { ensureCampaignBossScriptsRegistered } from "../../shared/core/registry";
+import { getBossScript } from "../../core/bosses/registry";
+import { createBattleState, rejectBattleCommand } from "../../shared/battle/battle";
+import type { ApplyResult, GameState } from "../../shared/core/command";
+import { isCampaignExpeditionMode } from "../../shared/hamlet/campaign-expedition-mode";
+import { createLootState } from "../../shared/trinkets/loot";
+import { covePackSelected, coveRoomTileBattleAreas } from "../mechanics";
 import {
   buildCoveEmbarkMonsterCatalog,
   buildCoveHigherEmbarkMonsterCatalog,
-} from "../../monsters/embark-monster-catalog";
-import { COVE_BOSS_ROOM_CARDS } from "../../rooms/room-catalog";
-import { COVE_ROOM_TILE_GEOMETRIES } from "../../rooms/room-tile-catalog";
-import { COVE_SIREN_I_CONTENT } from "./siren-i-content";
-import { COVE_SIREN_HIGHER_CONTENT } from "./siren-higher-content";
-import { projectSirenCombatFace } from "./siren-i-projection";
+} from "../monsters/embark-monster-catalog";
+import { COVE_BOSS_ROOM_CARDS } from "../rooms/room-catalog";
+import { COVE_ROOM_TILE_GEOMETRIES } from "../rooms/room-tile-catalog";
+import { COVE_SIREN_I_CONTENT } from "./siren/siren-i-content";
+import { COVE_SIREN_HIGHER_CONTENT } from "./siren/siren-higher-content";
+import { projectSirenCombatFace } from "./siren/siren-i-projection";
 
-function sirenDeployment(level: number | undefined) {
+import { COVE_SHAMBLER_I_CONTENT } from "./shambler/shambler-i-content";
+import { COVE_SHAMBLER_HIGHER_CONTENT } from "./shambler/shambler-higher-content";
+import { projectShamblerCombatFace } from "./shambler/shambler-i-projection";
+import {
+  assertShamblerAltarGeometry,
+  COVE_SHAMBLER_ROOM_TILE_ID,
+} from "./shambler/shambler-altar-geometry";
+
+type CoveBoss = "siren" | "shambler";
+
+function coveBossDeployment(family: CoveBoss, level: number | undefined) {
   if (level !== 1 && level !== 2 && level !== 3) return undefined;
+  if (family === "shambler") {
+    const content =
+      level === 1 ? COVE_SHAMBLER_I_CONTENT : COVE_SHAMBLER_HIGHER_CONTENT.cards[level - 2]!;
+    const [face, tentacle] = content.faces;
+    return {
+      level,
+      face,
+      script: `boss:cove:shambler:${level}`,
+      card: face.rawId,
+      description: content.abilities.descriptionCardId,
+      room: COVE_SHAMBLER_I_CONTENT.roomId,
+      tile: COVE_SHAMBLER_ROOM_TILE_ID,
+      entity: `boss:shambler:${level}`,
+      label: `Shambler ${["I", "II", "III"][level - 1]}`,
+      ruling: "R30 / R38",
+      project: () => [projectShamblerCombatFace(face), projectShamblerCombatFace(tentacle)],
+    } as const;
+  }
+
   const content = level === 1 ? COVE_SIREN_I_CONTENT : COVE_SIREN_HIGHER_CONTENT.cards[level - 2]!;
   const face = content.faces[0];
   return {
@@ -35,13 +65,26 @@ function sirenDeployment(level: number | undefined) {
     entity: `boss:siren:${level}`,
     label: `Siren ${level === 1 ? "I" : level === 2 ? "II" : "III"}`,
     ruling: "R30 / R38",
-    summons: [content.abilities.devourSummonCardId, content.abilities.pressureCrashSummonCardId],
+    project: () => {
+      const ordinaryMonsters = [
+        ...buildCoveEmbarkMonsterCatalog(),
+        ...(level === 3 ? buildCoveHigherEmbarkMonsterCatalog(3) : []),
+      ];
+      const summons = [
+        content.abilities.devourSummonCardId,
+        content.abilities.pressureCrashSummonCardId,
+      ];
+      return [
+        projectSirenCombatFace(face),
+        ...ordinaryMonsters.filter((card) => summons.some((id) => id === card.id)),
+      ];
+    },
   } as const;
 }
 
-function sirenObjectiveMatches(
+function coveBossObjectiveMatches(
   state: GameState,
-  boss: NonNullable<ReturnType<typeof sirenDeployment>>,
+  boss: NonNullable<ReturnType<typeof coveBossDeployment>>,
 ): boolean {
   const d = state.dungeon;
   if (
@@ -63,6 +106,7 @@ function sirenObjectiveMatches(
     return false;
   const room = d.rooms.find((entry) => entry.id === d.position);
   const plan = d.faceTheThreatEmbarkPlan;
+  ensureCampaignBossScriptsRegistered(d.contentPacks);
   const script = resolveBossScriptIdForQuest(FACE_THE_THREAT_QUEST_ID, d);
   const entry = script ? getBossScript(script)?.combatEntry : undefined;
   return (
@@ -82,12 +126,18 @@ function sirenObjectiveMatches(
   );
 }
 
-export function prepareSirenObjectiveRoom(state: GameState): ApplyResult {
+export function prepareCoveBossObjectiveRoom(state: GameState, family: CoveBoss): ApplyResult {
   const d = state.dungeon;
-  const boss = sirenDeployment(d?.campaignLevel);
+  const boss = coveBossDeployment(family, d?.campaignLevel);
   const room = COVE_BOSS_ROOM_CARDS.find((entry) => entry.id === boss?.room);
-  if (!boss || !d?.roomCards || d.roomCards.active || !room || !sirenObjectiveMatches(state, boss))
-    return rejectBattleCommand(state, "需要 Siren 实际迫近威胁及未清目标房（R30）");
+  if (
+    !boss ||
+    !d?.roomCards ||
+    d.roomCards.active ||
+    !room ||
+    !coveBossObjectiveMatches(state, boss)
+  )
+    return rejectBattleCommand(state, "需要 Cove 实际迫近威胁及未清目标房（R30）");
   const message = `${room.name} 已绑定实际迫近威胁，保留普通房间牌堆（R30）`;
   return {
     state: {
@@ -104,17 +154,17 @@ export function prepareSirenObjectiveRoom(state: GameState): ApplyResult {
   };
 }
 
-export function deploySiren(state: GameState): ApplyResult {
+export function deployCoveBoss(state: GameState, family: CoveBoss): ApplyResult {
   const d = state.dungeon;
-  const boss = sirenDeployment(d?.campaignLevel);
-  if (!boss) return rejectBattleCommand(state, "Siren 部署需要有效战役等级（R30）");
+  const boss = coveBossDeployment(family, d?.campaignLevel);
+  if (!boss) return rejectBattleCommand(state, "Cove Boss 部署需要有效战役等级（R30）");
   const active = d?.roomCards?.active;
   const tile = COVE_ROOM_TILE_GEOMETRIES.find(
     (entry) => entry.id === boss.tile && entry.roomId === boss.room && entry.boss,
   );
   const refuse = (message: string) => rejectBattleCommand(state, message);
   if (
-    !sirenObjectiveMatches(state, boss) ||
+    !coveBossObjectiveMatches(state, boss) ||
     !d?.battleCatalog ||
     !d.explorationSetup ||
     d.monsterPool?.active ||
@@ -136,14 +186,16 @@ export function deploySiren(state: GameState): ApplyResult {
 
   const heroes = buildBossHeroEntities(state, refuse, tile.deployment.heroes, boss.label);
   if (!Array.isArray(heroes)) return heroes;
-  const card = projectSirenCombatFace(boss.face);
-  const ordinaryMonsters = buildCoveEmbarkMonsterCatalog();
-  if (boss.level === 3) ordinaryMonsters.push(...buildCoveHigherEmbarkMonsterCatalog(3));
-  const summons = ordinaryMonsters.filter((entry) => boss.summons.some((id) => id === entry.id));
+  if (family === "shambler") {
+    const geometryHold = assertShamblerAltarGeometry();
+    if (geometryHold) return refuse(geometryHold);
+  }
+  const monsters = boss.project();
+  const card = monsters[0]!;
   if (
     card.dodge === undefined ||
-    summons.length !== 2 ||
-    summons.some((entry) => entry.verification.unverified)
+    monsters.length !== (family === "siren" ? 3 : 2) ||
+    monsters.some((entry) => entry.verification.unverified)
   )
     return refuse(`${boss.label} 缺少核准战斗卡或召唤战斗卡（R-048）`);
 
@@ -175,7 +227,7 @@ export function deploySiren(state: GameState): ApplyResult {
       coveMechanics: true,
       heroStats: d.battleCatalog.heroStats,
       skills: d.battleCatalog.skills,
-      monsters: [card, ...summons],
+      monsters,
       light: d.explorationSetup.light,
       provisions: d.explorationSetup.provisions,
       resolveCards: d.resolveCards,
@@ -211,9 +263,9 @@ export function deploySiren(state: GameState): ApplyResult {
   }
 }
 
-export function readSirenDeployedCombatEntry(state: GameState) {
+export function readCoveDeployedCombatEntry(state: GameState, family: CoveBoss) {
   const d = state.dungeon;
-  const boss = sirenDeployment(d?.campaignLevel);
+  const boss = coveBossDeployment(family, d?.campaignLevel);
   if (
     boss &&
     state.battle &&
@@ -226,9 +278,9 @@ export function readSirenDeployedCombatEntry(state: GameState) {
   return undefined;
 }
 
-export function finishSirenBattle(state: GameState): ApplyResult {
-  const boss = sirenDeployment(state.dungeon?.campaignLevel);
+export function finishCoveBossBattle(state: GameState, family: CoveBoss): ApplyResult {
+  const boss = coveBossDeployment(family, state.dungeon?.campaignLevel);
   return boss
     ? finishDeployedBossBattle(state, boss, boss.level)
-    : rejectBattleCommand(state, "Siren 胜负交接需要有效战役等级（R30）");
+    : rejectBattleCommand(state, "Cove Boss 胜负交接需要有效战役等级（R30）");
 }

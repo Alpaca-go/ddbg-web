@@ -3656,3 +3656,9 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 
 - **确认**（Kyries，2026-12-04）：Cove 任务 Deep Horrors 2（`quest:cove:p008`）先生成 Uca Major 和 Squiffy Ghast，再从怪物牌堆补抽一张。若补抽的大型怪因姿态位不足而放不下，按核心规则书第 17 页替换最后生成的非大型怪 Squiffy Ghast，必要时向进攻姿态端调整存留怪物的位置。
 - **来源**：核心规则书第 17 页 Large Monsters、R-029／R-058 与 Cove 任务 FRONT p8。Squiffy Ghast 是本场任务指定的牌堆外实例，被替换后不进入常规怪物弃牌或回池。
+
+### Q-195：Shambler 祭坛的地城房间阶段
+
+- **待确认**：英雄在房间探索的哪个窗口可以使用祭坛。如何确认英雄站在 C／I 区，以及从哪一项探索行动预算扣除行动。
+- **来源**：Shambler’s Room 房间卡 FRONT p11、11 号板块 FRONT p6 与 [Shambler 战斗审阅](./reviews/cove-shambler-combat-review-2026-11-30.md)。
+- **已实现范围**：战斗回合中，当前英雄站在 C／I 祭坛区可花 1 行动令火把 +1。

@@ -5,6 +5,7 @@ import type { ApplyResult, GameEvent, GameState, PendingChoice } from "../core/c
 import { recordEncounterSkill, recordMonsterSkill } from "../dungeon/encounter";
 import { resolveShuffle } from "../core/shuffle";
 import { triggerBattlePassive } from "./battle-passive";
+import { readCoveDeployedCombatEntry } from "../../cove/bosses/cove-boss-deploy";
 import { monsterShuffleImmune } from "../core/monster-defence";
 import { newlyDefeatedIds } from "../dungeon/encounter";
 import { hasQuirk } from "../core/passive";
@@ -71,6 +72,7 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
   const continuation = battle?.shuffleContinuation;
   if (!battle || !continuation || battle.shuffleIntents.length === 0)
     return rejectBattleCommand(state, "没有待结算的技能位移");
+  const shamblerCardId = readCoveDeployedCombatEntry(state, "shambler")?.combatMonsterCardId;
   let next = battle;
   let choices = path;
   const events: GameEvent[] = [];
@@ -86,7 +88,9 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
     if (
       entity &&
       (intent.entityId !== continuation.actorId ||
-        (state.chainCrowding && entity.side === "monster")) &&
+        (state.chainCrowding &&
+          entity.side === "monster" &&
+          entity.monsterCardId !== shamblerCardId)) &&
       (ancestorGlory(next.areas, entity) ||
         defence?.shuffleImmune ||
         (state.chainCrowding && targetMonster !== undefined && monsterShuffleImmune(targetMonster)))

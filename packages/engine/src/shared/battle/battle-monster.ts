@@ -470,11 +470,9 @@ export function playMonsterSkill(
   if (roomApplied.events.some((event) => event.type === "commandRefused")) return roomApplied;
   const recorded = recordMonsterSkill(roomApplied, event, casualtyIds);
   if (intents.length) return roomApplied;
-  const shamblerChained = chainShamblerTentacleAfterMonsterSkill(
-    recorded,
-    actor.id,
-    command.skillSlot,
-  );
+  const shamblerChained = recorded.state.battle?.encounter
+    ? recorded
+    : chainShamblerTentacleAfterMonsterSkill(recorded, actor.id, command.skillSlot);
   return applyDrownedCrewShantiesOnMonsterSpawn(
     state,
     chainSirenSummonAfterMonsterSkill(shamblerChained, actor.id, command.skillSlot),

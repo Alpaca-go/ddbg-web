@@ -33,6 +33,8 @@ import { BattleAreaCell } from "../card-art/battle-area-tile";
 import { BattleRoomTileBoard } from "../card-art/battle-room-tile-board";
 import { resolveBattleRoomTileId } from "./resolve-battle-room-tile-id";
 
+import { shamblerDisplayCards } from "../tabletop/resolve-monster-skill-display";
+
 const stances: SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
 export function BattleView({
   game,
@@ -68,7 +70,11 @@ export function BattleView({
   const battle = game.battle!;
   const collectorLootPending = game.dungeon?.roomCards?.active?.tileId === "room_tile:ruins:12";
   const displayData = formal ? questBattleData : battleData;
-  const displayMonsters = [...displayData.monsters, ...(displayData.bossMonsters ?? [])];
+  const displayMonsters = [
+    ...displayData.monsters,
+    ...(displayData.bossMonsters ?? []),
+    ...shamblerDisplayCards,
+  ];
   const roomTileId = resolveBattleRoomTileId(game, battle.roomName ?? displayData.tileName);
   const turn = battle.encounter?.turn;
   const step = game.dungeon?.campaignFailure
@@ -123,6 +129,7 @@ export function BattleView({
       ? selection.ids.filter((id) => areaTargets.some((e) => e.id === id))
       : [];
   const heroTurn = turn?.type === "hero" && !frozen;
+  const altarSection = actor?.areaId === "C" || actor?.areaId === "I" ? actor.areaId : undefined;
   const canChangeStance = (direction: "forward" | "backward") => {
     const index = stances.indexOf(actor?.stance as SkillStance);
     const neighbor = stances[index + (direction === "forward" ? -1 : 1)];
@@ -656,6 +663,23 @@ export function BattleView({
           {turn?.type === "hero" && (
             <>
               <fieldset data-action-group="move" disabled={!heroTurn}>
+                {battle.coveMechanics &&
+                  game.dungeon?.roomCards?.active?.tileId === "room_tile:cove:11" &&
+                  altarSection &&
+                  battle.areas.some((area) => area.id === altarSection && area.shamblerAltar) && (
+                    <button
+                      disabled={turn.mustMove || turn.actions < 1}
+                      onClick={() =>
+                        send({
+                          type: "useShamblersAltar",
+                          actorId: actor!.id,
+                          tileSection: altarSection,
+                        })
+                      }
+                    >
+                      使用 Shambler 祭坛（1 行动，火把 +1）
+                    </button>
+                  )}
                 <legend>移动 · Speed {stat?.speed}</legend>
                 <p>
                   路径：{actor?.areaId}
