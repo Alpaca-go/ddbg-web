@@ -3645,3 +3645,9 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **依据 / 出处**：Kyries 2026-11-21 对核心规格 §22.C 第 6 项的核准与措辞更正；R-001；R-036；R-048；R-011／Q-10（被本条修订）；R-227–R-229；R-272；[phase6-stygian-rooms-review-2026-11-08.md](./phases/phase6/phase6-stygian-rooms-review-2026-11-08.md)；[weald-stygian-room-review-2026-11-17.md](./reviews/weald-stygian-room-review-2026-11-17.md)。
 - **关联待确认**：Q-10（仅余「仍有未确认部分的个别房间」跟踪；整模式封锁已结清）。
 - **状态**：已裁定。
+
+### Q-193
+
+- **确认**（Kyries，2026-12-04）：Squiffy Ghast 的 Offkilter Jig 命中后，每名仍存活的英雄先承受卡面压力 +1。结算压力后仍存活的英雄抽一张负面怪癖。
+- **第四怪癖**按核心规则书第 26 页处理。需要替换时先完成该英雄的选择，再继续下一名命中目标。
+- **来源**：Cove 中型怪物 FRONT p20–22，Offkilter Jig 目标效果行。红卡语义见 [F90 核准](./reviews/cove-kyries-2026-12-03-13-icons-dictionary.md)。

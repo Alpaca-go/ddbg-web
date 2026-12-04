@@ -150,6 +150,9 @@ function projectCoveEncounterMonster(
             case "disease":
               line.push(icon("disease"));
               break;
+            case "negativeQuirk":
+              line.push(icon("negative_quirk"));
+              break;
             default:
               throw new Error(`Cove 普通攻击含未接线效果：${identity.id} / ${skill.slot}`);
           }
@@ -245,7 +248,7 @@ function projectCoveEncounterMonster(
   };
 }
 
-/** II 级使用两张大型战斗面，III 级仍保留身份占位。 */
+/** II 级使用两张 Uca Major 战斗面，III 级使用 Squiffy Ghast 战斗面。 */
 export function buildCoveHigherEmbarkMonsterCatalog(level: 2 | 3): (MonsterCardView & {
   readonly name: string;
   readonly level: number;
@@ -264,8 +267,6 @@ export function buildCoveHigherEmbarkMonsterCatalog(level: 2 | 3): (MonsterCardV
     const file = id.startsWith("monster_large:") ? large : medium;
     const source = file.cards.find((card) => card.id === id);
     if (!source || source.level !== level) throw new Error(`Cove 出征目录缺卡：${id}`);
-    return level === 2
-      ? projectCoveEncounterMonster(source, identity)
-      : legacyCoveMonster({ ...source, name: identity.name });
+    return projectCoveEncounterMonster(source, identity);
   });
 }

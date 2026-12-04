@@ -409,6 +409,9 @@ function resolveMonsterSkillInternal(
           ...(view.targetDisease && baseResolution.outcome !== "miss"
             ? { targetDisease: true as const }
             : {}),
+          ...(view.targetNegativeQuirk && baseResolution.outcome !== "miss"
+            ? { targetNegativeQuirk: view.targetNegativeQuirk }
+            : {}),
           ...(ordered && baseResolution.outcome !== "miss"
             ? { orderedMonsterTargetEffects: { light: -1 as const, stress: 2 as const } }
             : {}),

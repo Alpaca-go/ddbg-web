@@ -651,7 +651,7 @@
           "acc": 9,
           "acc_value": 0,
           "effect_lines_raw": [
-            "{icon:4dcff60584} Self {icon:e1224986ff} Push 2 {icon:45f3b5fdda} {icon:34a2a004de} +1 ,"
+            "{icon:4dcff60584} Self {icon:e1224986ff} Push 2 {icon:45f3b5fdda} {icon:34a2a004de} +1 , {icon:d47ccadef0}"
           ],
           "lines_raw": [
             "{icon:4879ef90c3} 2 Offkilter Jig {icon:4eff074330} 2 {icon:070f8b9747} Crowded {icon:070f8b9747} {icon:070f8b9747} {icon:070f8b9747}",

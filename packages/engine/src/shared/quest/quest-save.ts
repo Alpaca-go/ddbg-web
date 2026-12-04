@@ -18,6 +18,7 @@ import { basicQuestEnabledForContentPacks } from "../../../../data/src/core/ques
 import {
   COVE_LEVEL_ONE_COMBAT_CARD_IDS,
   COVE_LEVEL_TWO_COMBAT_CARD_IDS,
+  COVE_SQUIFFY_GHAST_CARD_ID,
 } from "../../../../data/src/cove/monsters/monster-pool";
 import { legacyCoveMonster } from "../../cove/monsters/embark-monster-catalog";
 
@@ -62,7 +63,7 @@ function legacyCoveMonsterSnapshot(game: GameState, saved: unknown): GameState |
   const ids =
     pool?.coveSourceVersion === undefined
       ? COVE_LEVEL_ONE_COMBAT_CARD_IDS
-      : COVE_LEVEL_TWO_COMBAT_CARD_IDS;
+      : [...COVE_LEVEL_TWO_COMBAT_CARD_IDS, COVE_SQUIFFY_GHAST_CARD_ID];
   if (!d || pool?.location !== "cove" || !pool.coveInstances || !catalog) return undefined;
   const placeholders = new Map(
     catalog.monsters.flatMap((card) =>

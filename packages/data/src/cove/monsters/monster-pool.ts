@@ -16,6 +16,7 @@ export const COVE_LEVEL_ONE_COMBAT_CARD_IDS: readonly string[] = [
   "monster_medium:cove:p013",
   "monster_medium:cove:p016",
 ];
+export const COVE_SQUIFFY_GHAST_CARD_ID = "monster_medium:cove:p020";
 export const COVE_LEVEL_TWO_COMBAT_CARD_IDS: readonly string[] = [
   "monster_large:cove:p001",
   "monster_large:cove:p002",
@@ -104,9 +105,9 @@ export function coveHigherMonsterInstancesSchema(level: 2 | 3) {
         level === 2
           ? COVE_LEVEL_TWO_COMBAT_CARD_IDS
           : ([
-              "monster_medium:cove:p020",
-              "monster_medium:cove:p020",
-              "monster_medium:cove:p020",
+              COVE_SQUIFFY_GHAST_CARD_ID,
+              COVE_SQUIFFY_GHAST_CARD_ID,
+              COVE_SQUIFFY_GHAST_CARD_ID,
             ] as const);
       const stanceSlots = level === 2 ? ([2, 2] as const) : ([1, 1, 1] as const);
       const edges =
@@ -126,8 +127,7 @@ export function coveHigherMonsterInstancesSchema(level: 2 | 3) {
                 row.instanceId === entry.instanceId &&
                 row.cardId === entry.cardId &&
                 row.edge === entry.edge &&
-                row.stanceSlots === entry.stanceSlots &&
-                (level === 2 || row.combatReady === false),
+                row.stanceSlots === entry.stanceSlots,
             ),
         )
       )
@@ -137,7 +137,7 @@ export function coveHigherMonsterInstancesSchema(level: 2 | 3) {
 
 export type CoveHigherMonsterInstance = z.infer<typeof higherInstanceSchema>;
 
-/** II 级参考卡白色 p18→大型 p1、黑色 p19→大型 p2，III 级保留停点。 */
+/** II 级参考卡白色 p18→大型 p1、黑色 p19→大型 p2，III 级 p20–22 使用同一张 Squiffy Ghast 战斗卡。 */
 export function buildCoveHigherMonsterInstances(
   level: 2 | 3,
   mediumInput: unknown,
@@ -195,7 +195,7 @@ export function buildCoveHigherMonsterInstances(
     }
     throw new Error("Cove II 怪物目录身份不符");
   }
-  const squiffy = mediumCards.find((card) => card.id === "monster_medium:cove:p020");
+  const squiffy = mediumCards.find((card) => card.id === COVE_SQUIFFY_GHAST_CARD_ID);
   if (!squiffy || squiffy.copies !== 3 || squiffy.pages.length !== 3)
     throw new Error("Cove III 怪物目录缺卡或份数不符");
   const edges = squiffy.type_position_tags.filter((tag) => tag === "Front" || tag === "Back");
@@ -206,7 +206,7 @@ export function buildCoveHigherMonsterInstances(
     cardId: squiffy.id,
     edge: "back" as const,
     stanceSlots: 1 as const,
-    combatReady: false as const,
+    combatReady: true as const,
   }));
   return coveHigherMonsterInstancesSchema(3).parse(instances);
 }

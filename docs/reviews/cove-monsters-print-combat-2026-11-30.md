@@ -6,17 +6,17 @@
 
 ## 已录入（R-COVE-230 / R-COVE-232）
 
-| Canonical ID               | 名称             |  级 | Speed | Life | 抗性 / 免疫（语义）         | 选招                      |
-| -------------------------- | ---------------- | --: | ----: | ---: | --------------------------- | ------------------------- |
-| `monster_medium:cove:p001` | Pelagic Shaman   |   I |     3 |    8 | bleed                       | 进攻固定 3，其余 1–5/6–10 |
-| `monster_medium:cove:p004` | Drowned Thrall   |   I |     1 |   10 | stun                        | 1–9/10                    |
-| `monster_medium:cove:p007` | Pelagic Grouper  |   I |     1 |    9 | bleed                       | 1–5/6–10                  |
-| `monster_medium:cove:p010` | Deep Stinger     |   I |     1 |    7 | stun + bleed                | 1–5/6–10                  |
-| `monster_medium:cove:p013` | Sea Maggot       |   I |     0 |    4 | stun                        | 仅技能 1                  |
-| `monster_medium:cove:p016` | Pelagic Guardian |   I |     0 |   16 | bleed + shuffle 抗          | 1–8/9–10                  |
-| `monster_medium:cove:p020` | Squiffy Ghast    | III |     4 |   33 | bleed 抗，stun 免           | 1–3/4–10                  |
-| `monster_large:cove:p001`  | Uca Major        |  II |     1 |   39 | stun + bleed 抗，shuffle 免 | 1–5/6–10                  |
-| `monster_large:cove:p002`  | Uca Major        |  II |     1 |   39 | 同 p001                     | 同 p001                   |
+| Canonical ID               | 名称             |  级 | Speed | Life | 抗性 / 免疫（语义）         | 选招                                    |
+| -------------------------- | ---------------- | --: | ----: | ---: | --------------------------- | --------------------------------------- |
+| `monster_medium:cove:p001` | Pelagic Shaman   |   I |     3 |    8 | bleed                       | 进攻固定 3，其余 1–5/6–10               |
+| `monster_medium:cove:p004` | Drowned Thrall   |   I |     1 |   10 | stun                        | 1–9/10                                  |
+| `monster_medium:cove:p007` | Pelagic Grouper  |   I |     1 |    9 | bleed                       | 1–5/6–10                                |
+| `monster_medium:cove:p010` | Deep Stinger     |   I |     1 |    7 | stun + bleed                | 1–5/6–10                                |
+| `monster_medium:cove:p013` | Sea Maggot       |   I |     0 |    4 | stun                        | 仅技能 1                                |
+| `monster_medium:cove:p016` | Pelagic Guardian |   I |     0 |   16 | bleed + shuffle 抗          | 1–8/9–10                                |
+| `monster_medium:cove:p020` | Squiffy Ghast    | III |     3 |   33 | bleed 抗，stun 免           | 进攻／防御 1–3 / 4–10，远程／辅助固定 1 |
+| `monster_large:cove:p001`  | Uca Major        |  II |     1 |   39 | stun + bleed 抗，shuffle 免 | 1–5/6–10                                |
+| `monster_large:cove:p002`  | Uca Major        |  II |     1 |   39 | 同 p001                     | 同 p001                                 |
 
 `monster_medium:cove:p018` 保持 `large_monster_reference`，不写入战斗面。
 
@@ -32,14 +32,13 @@
 
 ## 仍待确认（效果图标）
 
-| 实体             | 技能                          | 印刷副效（未写入语义 effects）                                      |
-| ---------------- | ----------------------------- | ------------------------------------------------------------------- |
-| Deep Stinger     | Shocker                       | 1t stun? + 1t debuff/blight? + 未命名图标                           |
-| Deep Stinger     | Salty Gouge                   | 2×2t bleed? + 2t 副效 + 未命名图标                                  |
-| Sea Maggot       | Brine                         | 2t 副效 + 未命名图标                                                |
-| Pelagic Guardian | Octosestus / Barnacle Barrier | 2t 副效、Self 增益行                                                |
-| Squiffy Ghast    | 两技能                        | 2t 副效、红卡 `d47ccadef0`（仅出现在 lines_raw，未进 effect_lines） |
-| Uca Major        | Arterial Pinch                | 3×3t + 2t 副效图标语义                                              |
+| 实体             | 技能                          | 印刷副效（未写入语义 effects）            |
+| ---------------- | ----------------------------- | ----------------------------------------- |
+| Deep Stinger     | Shocker                       | 1t stun? + 1t debuff/blight? + 未命名图标 |
+| Deep Stinger     | Salty Gouge                   | 2×2t bleed? + 2t 副效 + 未命名图标        |
+| Sea Maggot       | Brine                         | 2t 副效 + 未命名图标                      |
+| Pelagic Guardian | Octosestus / Barnacle Barrier | 2t 副效、Self 增益行                      |
+| Uca Major        | Arterial Pinch                | 3×3t + 2t 副效图标语义                    |
 
 ## 明确未做
 
@@ -65,7 +64,7 @@ Pelagic Grouper（medium FRONT p7–9）的 Seaward Slash 与 Spearfishing 均�
 
 图标依据见 [12 月 3 日 13 枚词典记录](./cove-kyries-2026-12-03-13-icons-dictionary.md) 与 [10 点伤口核准](./cove-t62u-merged-into-2026-12-03.md)。
 
-II 级 Uca Major 的 Arterial Pinch 现有提取为 Bleed 3×3t、Debuff 2t，Tidal Slam 为 Stun 1t、Push 3。两张大型卡的色标与中型参考卡配对仍待核图。III 级 Squiffy Ghast 的 Offkilter Jig 红卡已核准为负面怪癖图标，仍需确认真实卡面位置、触发时机和是否实际抽牌，当前效果行漏录该图标。
+II 级 Uca Major 的 Arterial Pinch 现有提取为 Bleed 3×3t、Debuff 2t，Tidal Slam 为 Stun 1t、Push 3。两张大型卡的色标与中型参考卡配对仍待核图。III 级 Squiffy Ghast 的 Offkilter Jig 红卡已核准为负面怪癖图标，具体结算与准入见下方 Q-193。
 
 ## 普通 I 级战斗面复核
 
@@ -88,4 +87,13 @@ II 级 Uca Major 的 Arterial Pinch 现有提取为 Bleed 3×3t、Debuff 2t，Ti
 - Gargling Grab 精确射程 0，选择最近的一名英雄。命中目标压力 +1。
 - The Revenge 精确射程 1，以英雄最多的区域为目标，最多四名英雄共用一次攻骰。自身先 Pull 1，命中目标压力 +1。整次攻击结算完毕后，自身只承受一次 10 点伤口，按核心规则书 p24–25 处理阵亡、补位与胜负。10 点伤口采用 [12 月 3 日 F56 核准](./cove-t62u-merged-into-2026-12-03.md)。
 
-本轮完成常规出征接线。最终集中测试时更新 17 张 I 级当地实体的参战断言，并覆盖 The Revenge 的多目标结算、位移续接、一次性自身伤口、阵亡和旧占位存档。III 级 Squiffy Ghast 是普通怪物牌池的下一项，Offkilter Jig 的负面怪癖结算仍有待确认项。
+本轮完成常规出征接线。最终集中测试时更新 17 张 I 级当地实体的参战断言，并覆盖 The Revenge 的多目标结算、位移续接、一次性自身伤口、阵亡和旧占位存档。III 级 Squiffy Ghast 的后续复核见下方。
+
+## 2026-12-04 Squiffy Ghast
+
+逐页核对 Cove 中型怪物 FRONT p20–22。III 级后排三张副本使用 Life 33、Dodge 4、Speed 3、流血抗性和眩晕免疫。进攻／防御共用选招表，d10 1–3 使用技能 1，4–10 使用技能 2。远程／辅助固定使用技能 1。卡面栏位和姿态组按核心规则书 p24 解释。
+
+- Maddening Shanty 精确射程 2，选择最远的一名英雄。自身 Pull 2，命中目标 Debuff 2t、压力 +2。
+- Offkilter Jig 精确射程 2，以英雄最多的区域为目标，最多四名英雄。自身 Push 2，目标效果行依次印有压力 +1 和红色负面怪癖牌。按原页补齐提取中的红卡位置及原行核对，已核实的目标上限和效果写入规则数据。
+
+[Q-193 已确认](../rulings.md#q-193)。Offkilter Jig 按姿态顺序处理每名命中并存活的英雄，先结算压力 +1，存活者再抽一张负面怪癖。第四怪癖沿用核心规则书 p26，需替换时从下一名目标续接。三张副本已接 III 级普通遭遇，旧档占位目录走严格回放兼容。最终集中核验覆盖姿态、四目标、压力致死时跳过抽牌、第四怪癖选择与旧档。

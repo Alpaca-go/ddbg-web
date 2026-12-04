@@ -180,10 +180,18 @@ export const COVE_MONSTER_ATTACK_RULES = [
     ],
   }),
   combat(SG, 1, "Maddening Shanty", "Furthest", [0, 4, 9, 2], 2, 1, {
-    shuffle: { scope: "self", direction: "pull", distance: 2 },
+    effects: [
+      { type: "shuffle", scope: "self", direction: "pull", distance: 2 },
+      { type: "status", scope: "target", kind: "debuff", duration: 2 },
+      { type: "stress", scope: "target", amount: 2 },
+    ],
   }),
-  combat(SG, 2, "Offkilter Jig", "Crowded", [0, 1, 9, 0], 2, 2, {
-    shuffle: { scope: "self", direction: "push", distance: 2 },
+  combat(SG, 2, "Offkilter Jig", "Crowded", [0, 1, 9, 0], 2, 4, {
+    effects: [
+      { type: "shuffle", scope: "self", direction: "push", distance: 2 },
+      { type: "stress", scope: "target", amount: 1 },
+      { type: "negativeQuirk", scope: "target" },
+    ],
   }),
   combat(UM, 1, "Arterial Pinch", "Closest", [1, 4, 9, 2], 1, 1, {
     effects: [

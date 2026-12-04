@@ -147,10 +147,13 @@ const profiles = [
     life: 33,
     pages: [20, 21, 22],
     level: 3 as const,
-    dodge: 0,
-    speed: 4,
+    dodge: 4,
+    speed: 3,
     stanceSlots: 1 as const,
-    stanceGroups: [{ stances: [...COVE_MONSTER_STANCES], rollTable: rollSquiffy }],
+    stanceGroups: [
+      { stances: ["aggressive", "defensive"] as const, rollTable: rollSquiffy },
+      { stances: ["ranged", "support"] as const, skill: 1 as const },
+    ],
     resistanceIcons: [
       printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p020:front:11"),
     ],

@@ -51,7 +51,7 @@ import { displaceSmallForHero } from "../battle/battle-small";
 import { triggerBattlePassive } from "../battle/battle-passive";
 import { resolveHeroHealth } from "../../core/heroes/hero-health";
 import { passiveHeal } from "../core/passive";
-import { gainDisease } from "../core/conditions";
+import { gainDisease, gainNegativeQuirk } from "../core/conditions";
 import { battleHeroCardHolders } from "../battle/battle-hero-card-holders";
 import { applyBattleSkillStatuses, readHeroPassiveDefence } from "../battle/battle-skill-status";
 import { applyPassiveHero } from "../core/passive-runtime";
@@ -906,7 +906,7 @@ export function recordMonsterSkill(
   resolved: MonsterSkillResolvedEvent,
   casualtyIds: readonly string[] = [],
   conditionsDone = false,
-  remainingInfections?: readonly import("../../core/heroes/hero-skill").HeroSkillResolution[],
+  remainingConditionTargets?: readonly import("../../core/heroes/hero-skill").HeroSkillResolution[],
 ): ApplyResult {
   const summoned = continueNecromancerISummon(result, resolved, casualtyIds);
   if (summoned) return summoned;
@@ -922,21 +922,24 @@ export function recordMonsterSkill(
           : [],
     );
     // 第四怪癖待选保留未处理目标，已完成的光照/压力/感染不重付。
-    const selectedInfections =
-      remainingInfections ??
+    const selectedConditionTargets =
+      remainingConditionTargets ??
       (targets.length
-        ? targets.filter((r) => r.targetDisease)
-        : resolved.resolution.targetDisease
+        ? targets.filter((r) => r.targetDisease || r.targetNegativeQuirk)
+        : resolved.resolution.targetDisease || resolved.resolution.targetNegativeQuirk
           ? [resolved.resolution]
           : []);
-    const infections =
-      !remainingInfections && selectedInfections.some((r) => r.orderedMonsterTargetEffects)
-        ? [...selectedInfections].sort(
+    const requiresOrderedEffects = selectedConditionTargets.some(
+      (r) => r.orderedMonsterTargetEffects || r.targetNegativeQuirk,
+    );
+    const conditionTargets =
+      !remainingConditionTargets && requiresOrderedEffects
+        ? [...selectedConditionTargets].sort(
             (a, b) =>
               STANCES.indexOf(initial.entities.find((e) => e.id === a.targetId)!.stance!) -
               STANCES.indexOf(initial.entities.find((e) => e.id === b.targetId)!.stance!),
           )
-        : selectedInfections;
+        : selectedConditionTargets;
     let next = initial;
     const events: GameEvent[] = [...result.events];
     const settlePressure = (): string | null => {
@@ -950,12 +953,12 @@ export function recordMonsterSkill(
       events.push(...pressure.events);
       return null;
     };
-    // R-084：先完成全部攻击/暴击压力，再逐名进入目标效果；续接不重复攻击阶段。
-    if (!remainingInfections && infections.some((r) => r.orderedMonsterTargetEffects)) {
+    // R-084、Q-193：先完成攻击／暴击压力，再逐名结算目标效果。
+    if (!remainingConditionTargets && requiresOrderedEffects) {
       const problem = settlePressure();
       if (problem) return rejectBattleCommand(result.state, problem);
     }
-    for (const [infectionIndex, resolution] of infections.entries()) {
+    for (const [conditionIndex, resolution] of conditionTargets.entries()) {
       let hero = next.entities.find((e) => e.id === resolution.targetId)!;
       if (hero.dead) continue;
       const ordered = resolution.orderedMonsterTargetEffects;
@@ -988,9 +991,13 @@ export function recordMonsterSkill(
         if (lightProblem) return rejectBattleCommand(result.state, lightProblem);
         hero = next.entities.find((e) => e.id === resolution.targetId)!;
         if (hero.dead) continue;
+      }
+      const quirk = resolution.targetNegativeQuirk;
+      const stressAmount = ordered?.stress ?? quirk?.stress;
+      if (stressAmount !== undefined) {
         const stress = applyPassiveHero(
           hero,
-          { type: "stress", amount: ordered.stress },
+          { type: "stress", amount: stressAmount },
           result.state.seed,
           next.rngCursor,
           next.light,
@@ -1009,19 +1016,24 @@ export function recordMonsterSkill(
           entityId: hero.id,
           light: next.light,
           stress: stress.hero.stress!,
-          message: `Howl：光照降至${next.light}，目标压力${stress.hero.stress}`,
+          message: quirk
+            ? `Offkilter Jig：目标压力${stress.hero.stress}（Q-193）`
+            : `Howl：光照降至${next.light}，目标压力${stress.hero.stress}`,
         });
         const stressProblem = settlePressure();
         if (stressProblem) return rejectBattleCommand(result.state, stressProblem);
         hero = next.entities.find((e) => e.id === resolution.targetId)!;
         if (hero.dead) continue;
       }
-      if (!next.conditions || !readHeroPassiveDefence(next, hero))
+      const defence = quirk ? undefined : readHeroPassiveDefence(next, hero);
+      if (!next.conditions || (!quirk && !defence))
         return rejectBattleCommand(
           result.state,
-          "疾病需要完整实体牌堆与已核实免疫栏（R27、R-048）",
+          quirk
+            ? "负面怪癖需要完整实体牌堆（R26）"
+            : "疾病需要完整实体牌堆与已核实免疫栏（R27、R-048）",
         );
-      if (readHeroPassiveDefence(next, hero)?.diseaseImmune) {
+      if (defence?.diseaseImmune) {
         events.push({
           type: "passiveTriggered",
           entityId: hero.id,
@@ -1030,14 +1042,10 @@ export function recordMonsterSkill(
         });
         continue;
       }
-      const acquired = gainDisease(
-        next.conditions,
-        battleHeroCardHolders(next),
-        hero.id,
-        result.state.seed,
-        next.rngCursor,
-        next,
-      );
+      const holders = battleHeroCardHolders(next);
+      const acquired = quirk
+        ? gainNegativeQuirk(next.conditions, holders, hero.id, result.state.seed, next.rngCursor)
+        : gainDisease(next.conditions, holders, hero.id, result.state.seed, next.rngCursor, next);
       if (acquired.status === "refused") return rejectBattleCommand(result.state, acquired.reason);
       next = {
         ...next,
@@ -1048,13 +1056,22 @@ export function recordMonsterSkill(
           ...acquired.heroes.find((h) => h.id === e.id),
         })),
       };
-      events.push({
-        type: "diseaseAcquired",
-        entityId: hero.id,
-        diseaseId: acquired.diseaseId,
-        ...(acquired.quirkId ? { quirkId: acquired.quirkId } : {}),
-        message: "疾病已抽取；重复感染替换旧病并获得负面怪癖（R26–27）",
-      });
+      events.push(
+        "diseaseId" in acquired
+          ? {
+              type: "diseaseAcquired",
+              entityId: hero.id,
+              diseaseId: acquired.diseaseId,
+              ...(acquired.quirkId ? { quirkId: acquired.quirkId } : {}),
+              message: "疾病已抽取；重复感染替换旧病并获得负面怪癖（R26–27）",
+            }
+          : {
+              type: "passiveTriggered",
+              entityId: hero.id,
+              trigger: "negativeQuirkAcquired",
+              message: `Offkilter Jig：抽取负面怪癖 ${acquired.quirkId}（Q-193）`,
+            },
+      );
       if (acquired.replaceOptions?.length) {
         const choice = {
           id: `condition-replace:${next.choiceCursor}:${hero.id}`,
@@ -1076,7 +1093,7 @@ export function recordMonsterSkill(
                 choice,
                 resolved,
                 events,
-                remainingInfections: infections.slice(infectionIndex + 1),
+                remainingInfections: conditionTargets.slice(conditionIndex + 1),
                 casualtyIds: [
                   ...new Set([...casualtyIds, ...newlyDefeatedIds(initial, next.entities)]),
                 ],

@@ -472,8 +472,8 @@ export function startDungeonBattle(state: GameState): ApplyResult {
             [],
         },
       });
-      if (probe.resolution.targetDisease && !d.conditions)
-        return refuse("真实疾病技能需要完整疾病 / 怪癖目录，保留部署，不进入半场战斗（R27）");
+      if ((probe.resolution.targetDisease || probe.resolution.targetNegativeQuirk) && !d.conditions)
+        return refuse("疾病或怪癖技能需要完整条件目录，保留部署（R26–27）");
     }
     const statBonuses = readQuestMonsterStatBonuses(d, spawn.cardId);
     const spawnedMonster = {
