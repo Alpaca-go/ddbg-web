@@ -1,3 +1,4 @@
+import { applyCoveRoomBattleStart, resolveCoveRoomTurnEnd } from "../../cove/rooms/encounter";
 import { endRoundWealdOak, waitingForWealdOak } from "../../weald/quests/burning-oak";
 import {
   expandShriekerIInitiative,
@@ -79,15 +80,8 @@ import {
 import { bumpAncestor2SwiftTeleportationAfterAction } from "../../core/bosses/ancestor/ancestor2-swift-teleportation";
 import { isAbsoluteNothingnessEntity } from "../../core/bosses/ancestor/ancestor2-absolute-nothingness";
 import { isLivingCombatMonster, isNecroticFungusEntity } from "../../weald/quests/necrotic-fungus";
-import { rejectIfCoveZeroCapacityEndTurn } from "../../cove/mechanics";
-import { applyCoveCircleOfProtectionOnBattleStart } from "../../cove/rooms/battle-circle-of-protection";
 import { beginHeroTurnCoveDeepPool } from "../../cove/rooms/battle-deep-pool";
-import { endTurnCoveSharpStones } from "../../cove/rooms/battle-sharp-stones";
-import { endTurnCoveTwinIdols } from "../../cove/rooms/battle-twin-idols";
-import {
-  endRoundCoveSeaRites,
-  snapshotCoveHeroStartAreas,
-} from "../../cove/rooms/battle-sea-rites";
+import { endRoundCoveSeaRites } from "../../cove/rooms/battle-sea-rites";
 import { withCoveEchoAfterBattleUpdate } from "../../cove/rooms/battle-echo";
 import { rejectIfWealdZeroCapacityEndTurn } from "../../weald/mechanics";
 import { applyFanaticIPyreBattleStart } from "../../core/bosses/fanatic/fanatic-i-combat-runtime";
@@ -357,29 +351,10 @@ export function finishTurn(
   }
   const wealdZeroCapacity = rejectIfWealdZeroCapacityEndTurn(state, actorId);
   if (wealdZeroCapacity) return wealdZeroCapacity;
-  const coveZeroCapacity = rejectIfCoveZeroCapacityEndTurn(state, actorId);
-  if (coveZeroCapacity) return coveZeroCapacity;
-  const sharpStones = endTurnCoveSharpStones(state, actorId, events);
-  if (sharpStones) {
-    if (
-      sharpStones.events.some((e) => e.type === "commandRefused") ||
-      ["halted", "finished"].includes(sharpStones.state.battle!.encounter!.turn.type)
-    )
-      return sharpStones;
-    state = sharpStones.state;
-    events = sharpStones.events;
-  }
-  const twinIdols = endTurnCoveTwinIdols(state, actorId, events);
-  if (twinIdols) {
-    if (
-      twinIdols.pendingChoice ||
-      twinIdols.events.some((e) => e.type === "commandRefused") ||
-      ["halted", "finished"].includes(twinIdols.state.battle!.encounter!.turn.type)
-    )
-      return twinIdols;
-    state = twinIdols.state;
-    events = twinIdols.events;
-  }
+  const roomTurn = resolveCoveRoomTurnEnd(state, actorId, events);
+  if (roomTurn.stop) return roomTurn.result;
+  state = roomTurn.result.state;
+  events = roomTurn.result.events;
   const original = state.battle!;
   const actor = original.entities.find((entity) => entity.id === actorId)!;
   const area = original.areas.find((area) => area.id === actor.areaId);
@@ -1405,8 +1380,8 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
           ...impendingDoom.events,
         ],
       };
-    const coveCircle = applyCoveCircleOfProtectionOnBattleStart(impendingDoom.state);
-    const coveStart = snapshotCoveHeroStartAreas(coveCircle.state);
+    const coveRoomStart = applyCoveRoomBattleStart(impendingDoom.state);
+    const coveStart = coveRoomStart.state;
     const collectorLoot = readCollectorIRoomLootPlacement(coveStart);
     if (collectorLoot.status === "refused")
       return rejectBattleCommand(state, collectorLoot.message);
@@ -1429,7 +1404,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
           ...cauldron.events,
           ...shambler.events,
           ...impendingDoom.events,
-          ...coveCircle.events,
+          ...coveRoomStart.events,
           ...shanties.events,
         ],
       };
@@ -1445,7 +1420,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
         ...cauldron.events,
         ...shambler.events,
         ...impendingDoom.events,
-        ...coveCircle.events,
+        ...coveRoomStart.events,
         ...shanties.events,
         ...(collectorLoot.status === "ready"
           ? [
