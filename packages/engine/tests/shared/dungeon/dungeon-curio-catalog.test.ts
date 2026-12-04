@@ -69,7 +69,10 @@ it("Cove 任务目录仅在校验含 8 通用 + 16 当地且勾选 Cove 包时�
   const dungeon: DungeonState = {
     ...initial.dungeon!,
     contentPacks: ["core", "cove"],
-    questDistribution: { ...coveQuest.distribution, counts: coveQuest.distribution.counts.map((c) => ({ ...c })) },
+    questDistribution: {
+      ...coveQuest.distribution,
+      counts: coveQuest.distribution.counts.map((c) => ({ ...c })),
+    },
     curio: { ...initial.dungeon!.curio!, cards: cove },
   };
   expect(dungeonCurioCatalogValid(dungeon)).toBe(true);

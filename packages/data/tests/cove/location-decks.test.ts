@@ -8,7 +8,10 @@ import {
   buildCoveLevelOneLocationDecks,
 } from "../../src/cove/location-decks";
 import { coveRoomFileSchema } from "../../src/cove/rooms/room";
-import { loadNormalizedCoveHigherMonsters, loadNormalizedCoveLevelOneMonsters } from "../../src/cove/write";
+import {
+  loadNormalizedCoveHigherMonsters,
+  loadNormalizedCoveLevelOneMonsters,
+} from "../../src/cove/write";
 
 const root = new URL("../../", import.meta.url);
 const read = (file: string): unknown =>

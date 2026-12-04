@@ -60,4 +60,3 @@ export function drownedCrewThreatPassiveHamlet(
     rulesRef: ["R11", "R32", abilities.combatCardId],
   } satisfies BossThreatPassiveHamletOk;
 }
-

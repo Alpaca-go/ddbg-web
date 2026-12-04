@@ -159,7 +159,14 @@ it("I→II 预览弃置剩余 Cove I 任务", () => {
 });
 
 it("createCampaignQuest：core+cove 可正式出征底栏满 8 的 II 级任务", () => {
-  const game = createCampaignQuest(11, "quest:cove:p008", "standard", coreParty, coveSources, packs);
+  const game = createCampaignQuest(
+    11,
+    "quest:cove:p008",
+    "standard",
+    coreParty,
+    coveSources,
+    packs,
+  );
   expect(game.dungeon!.campaignLevel).toBe(2);
   expect(game.dungeon!.phase).toBe("awaitingProvisions");
   expect(game.dungeon!.rooms).toHaveLength(8);

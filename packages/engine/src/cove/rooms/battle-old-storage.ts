@@ -6,11 +6,7 @@ import { triggerBattlePassive } from "../../shared/battle/battle-passive";
 import { resolveBattlePressure } from "../../shared/core/pressure";
 import { applyBattleSkillStatuses } from "../../shared/battle/battle-skill-status";
 import { fixedDamageResolution } from "../../shared/battle/battle-fixed-damage";
-import {
-  PROVISION_FACES,
-  PROVISION_LABELS,
-  type ProvisionFace,
-} from "../../shared/trinkets/loot";
+import { PROVISION_FACES, PROVISION_LABELS, type ProvisionFace } from "../../shared/trinkets/loot";
 import type { CoveRoomReviewedEffect } from "../../../../data/src/cove/rooms/room-effect-catalog";
 import { coveRoomEffectActive, readActiveCoveRoomEffect } from "./room-active-effect";
 import { coveHeroInteractProblem } from "./cove-room-interact";
@@ -141,7 +137,10 @@ export function coveOldStorageSearch(state: GameState, actorId: string): ApplyRe
     next.battle!.rngCursor,
   );
   if (statuses.status === "refused") return rejectBattleCommand(state, statuses.reason);
-  next = { ...next, battle: { ...next.battle!, entities: statuses.entities, rngCursor: statuses.rngCursor } };
+  next = {
+    ...next,
+    battle: { ...next.battle!, entities: statuses.entities, rngCursor: statuses.rngCursor },
+  };
   events.push(
     {
       type: "passiveTriggered",
@@ -170,8 +169,7 @@ export function resolveCoveOldStorageProvision(state: GameState, optionId: strin
     return rejectBattleCommand(state, "Old Storage 选择已失效");
   if (!PROVISION_FACES.includes(optionId as ProvisionFace))
     return rejectBattleCommand(state, "补给面无效");
-  if (!b.provisions || b.provisions.length >= 16)
-    return rejectBattleCommand(state, "补给池已满");
+  if (!b.provisions || b.provisions.length >= 16) return rejectBattleCommand(state, "补给池已满");
   const face = optionId as ProvisionFace;
   const turn = b.encounter!.turn;
   const next = {

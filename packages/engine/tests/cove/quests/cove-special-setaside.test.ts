@@ -13,8 +13,14 @@ import {
   coveShipwreckSearchingRollGrantsIdol,
   recordCoveShipwreckIdol,
 } from "../../../src/cove/quests/shipwrecks";
-import { coveCurioNegativeEffectsOnly, shouldHoldCoveCurioResolution } from "../../../src/cove/quests/curio-quest";
-import { coveObjectiveCoveMonstersOnly, coveForcedSpawnPlan } from "../../../src/cove/quests/forced-monsters";
+import {
+  coveCurioNegativeEffectsOnly,
+  shouldHoldCoveCurioResolution,
+} from "../../../src/cove/quests/curio-quest";
+import {
+  coveObjectiveCoveMonstersOnly,
+  coveForcedSpawnPlan,
+} from "../../../src/cove/quests/forced-monsters";
 import type { DungeonState } from "../../../src/shared/dungeon/dungeon";
 
 function questField(id: string) {

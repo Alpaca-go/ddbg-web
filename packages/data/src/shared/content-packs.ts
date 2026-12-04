@@ -25,7 +25,8 @@ export const CONTENT_PACKS = [
   {
     id: "cove",
     name: "Cove",
-    description: "I 级普通任务（p001–p005）与 Siren／Shambler／Drowned Crew；II／III 出征与威胁脚本部分 hold",
+    description:
+      "I 级普通任务（p001–p005）与 Siren／Shambler／Drowned Crew；II／III 出征与威胁脚本部分 hold",
   },
 ] as const;
 

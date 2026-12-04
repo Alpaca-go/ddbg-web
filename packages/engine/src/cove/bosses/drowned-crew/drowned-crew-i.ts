@@ -11,7 +11,10 @@ import {
   DROWNED_CREW_I_DEPLOYMENT_ENTRY,
   DROWNED_CREW_I_SCRIPT_ID,
 } from "./drowned-crew-i-content";
-import { drownedCrewThreatPassiveDungeon, drownedCrewThreatPassiveHamlet } from "./drowned-crew-shared";
+import {
+  drownedCrewThreatPassiveDungeon,
+  drownedCrewThreatPassiveHamlet,
+} from "./drowned-crew-shared";
 
 export {
   DROWNED_CREW_I_SCRIPT_ID,

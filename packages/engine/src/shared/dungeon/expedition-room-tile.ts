@@ -5,10 +5,7 @@ import {
   selectWealdRoomTile,
   wealdRoomCardFromUnknown,
 } from "../../weald/rooms/room-tile-selection";
-import {
-  coveRoomCardFromUnknown,
-  selectCoveRoomTile,
-} from "../../cove/rooms/room-tile-selection";
+import { coveRoomCardFromUnknown, selectCoveRoomTile } from "../../cove/rooms/room-tile-selection";
 import { covePackSelected } from "../../cove/mechanics";
 
 /** 按出征地点选择房间板块校验（Weald / Cove 走扩展选板，遗迹走核心目录）。 */

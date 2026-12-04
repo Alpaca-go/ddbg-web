@@ -1,10 +1,6 @@
 import { rejectBattleCommand } from "../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../shared/core/command";
-import {
-  PROVISION_FACES,
-  PROVISION_LABELS,
-  type ProvisionFace,
-} from "../../shared/trinkets/loot";
+import { PROVISION_FACES, PROVISION_LABELS, type ProvisionFace } from "../../shared/trinkets/loot";
 import { finishTurn } from "../../shared/dungeon/encounter";
 import { coveRoomEffectActive, readActiveCoveRoomEffect } from "./room-active-effect";
 import { coveHeroInteractProblem } from "./cove-room-interact";
@@ -13,14 +9,8 @@ export function coveHideout(state: GameState, actorId: string): ApplyResult {
   if (!coveRoomEffectActive(state, "lairsInTunnels"))
     return rejectBattleCommand(state, "当前房间无 Hideout 效果");
   const effect = readActiveCoveRoomEffect(state.dungeon);
-  if (effect?.kind !== "lairsInTunnels")
-    return rejectBattleCommand(state, "缺少 Hideout 区域数据");
-  const problem = coveHeroInteractProblem(
-    state,
-    actorId,
-    (id) => id === effect.hideoutAreaId,
-    1,
-  );
+  if (effect?.kind !== "lairsInTunnels") return rejectBattleCommand(state, "缺少 Hideout 区域数据");
+  const problem = coveHeroInteractProblem(state, actorId, (id) => id === effect.hideoutAreaId, 1);
   if (problem) return rejectBattleCommand(state, problem);
   const b = state.battle!;
   const turn = b.encounter!.turn;
@@ -83,7 +73,5 @@ export function resolveCoveHideoutProvision(state: GameState, optionId: string):
       message: `Hideout：获得 ${PROVISION_LABELS[face]}`,
     },
   ];
-  return turn.actions <= 0
-    ? finishTurn(next, pending.actorId, events)
-    : { state: next, events };
+  return turn.actions <= 0 ? finishTurn(next, pending.actorId, events) : { state: next, events };
 }

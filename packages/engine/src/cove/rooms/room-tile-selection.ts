@@ -18,10 +18,8 @@ export function selectCoveRoomTile(cardInput: unknown, expectedTileId?: string) 
   const tile = matches[0]!;
   if (tile.name !== card.data.name || (expectedTileId !== undefined && tile.id !== expectedTileId))
     return refused("Cove 房间身份与已记录板块不一致（R-048）");
-  if (!tile.geometryVerified)
-    return refused(`${tile.name} 几何尚未获批，不可参战（R-048）`);
-  if (tile.unresolvedMarkers.length)
-    return refused(`${tile.name} 仍有未解析部署标记（R-048）`);
+  if (!tile.geometryVerified) return refused(`${tile.name} 几何尚未获批，不可参战（R-048）`);
+  if (tile.unresolvedMarkers.length) return refused(`${tile.name} 仍有未解析部署标记（R-048）`);
   return {
     status: "matched" as const,
     tile,
@@ -30,8 +28,7 @@ export function selectCoveRoomTile(cardInput: unknown, expectedTileId?: string) 
 }
 
 export type CoveRoomTileSelection =
-  | ReturnType<typeof selectCoveRoomTile>
-  | { readonly status: "refused"; readonly reason: string };
+  ReturnType<typeof selectCoveRoomTile> | { readonly status: "refused"; readonly reason: string };
 
 export function isMatchedCoveTile(selection: CoveRoomTileSelection): selection is {
   readonly status: "matched";

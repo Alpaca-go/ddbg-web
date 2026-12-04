@@ -3,10 +3,7 @@ import { resolveEncounterBossScriptId } from "../../../core/bosses/encounter-rul
 import { SHAMBLER_I_SCRIPT_ID } from "./shambler-i-content";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
-import {
-  assertShamblerAltarGeometry,
-  COVE_SHAMBLER_ROOM_TILE_ID,
-} from "./shambler-altar-geometry";
+import { assertShamblerAltarGeometry, COVE_SHAMBLER_ROOM_TILE_ID } from "./shambler-altar-geometry";
 import { coveMechanicsActive } from "../../mechanics";
 import { finishTurn } from "../../../shared/dungeon/encounter";
 

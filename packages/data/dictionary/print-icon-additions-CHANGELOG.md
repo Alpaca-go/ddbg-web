@@ -107,11 +107,11 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 
 依据：Kyries 2026-12-03 10:58（Asia/Shanghai）「07 用 named merged_into 的方式」，取代 t62u 旧口径（只拷 key、不写 `merged_into`）。
 
-| 处理 | 清单 |
-| --- | --- |
-| `merged_into` in notes | E5/E20/E34、E13、E14、E43、E46/F11、E1/E6/E21/E10、F12、F38、F32（15） |
-| 保持独立 `life` | E44 |
-| `life` → `wound` + `merged_into=163b31751a` | F56 |
+| 处理                                        | 清单                                                                   |
+| ------------------------------------------- | ---------------------------------------------------------------------- |
+| `merged_into` in notes                      | E5/E20/E34、E13、E14、E43、E46/F11、E1/E6/E21/E10、F12、F38、F32（15） |
+| 保持独立 `life`                             | E44                                                                    |
+| `life` → `wound` + `merged_into=163b31751a` | F56                                                                    |
 
 审阅：`docs/reviews/cove-t62u-merged-into-2026-12-03.md`。
 
@@ -177,16 +177,16 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 
 独立草稿 PR，base `cove` @ `b523cfaf`。数据已在 2026-11-28 批次 rank **984–997**；本 PR 正式验收 copy-key keep-hash、修正 `curio:cove:p011` 誊写，并补测试与审阅。
 
-| iconId | key |
-| --- | --- |
-| `eebbb64c26`、`fd239b3b43` | bleed |
-| `d05cfb9165` | blight |
-| `604a7d83ac`、`8585fa8523` | debuff |
-| `011ae63e02`、`bbe8342098` | gold |
+| iconId                                   | key                 |
+| ---------------------------------------- | ------------------- |
+| `eebbb64c26`、`fd239b3b43`               | bleed               |
+| `d05cfb9165`                             | blight              |
+| `604a7d83ac`、`8585fa8523`               | debuff              |
+| `011ae63e02`、`bbe8342098`               | gold                |
 | `188b149a77`、`bc4c4c71d2`、`51ee2324e3` | draw_negative_quirk |
-| `4fbd5890e2`、`4bfe02849b` | draw_positive_quirk |
-| `1951b03736` | disease |
-| `780a0a8ba6` | draw_trinket |
+| `4fbd5890e2`、`4bfe02849b`               | draw_positive_quirk |
+| `1951b03736`                             | disease             |
+| `780a0a8ba6`                             | draw_trinket        |
 
 不写 `merged_into` 字段。见 `docs/handoffs/cove-icon-decisions-confirmed-2026-12-02-curio-14-hash.json`。
 
@@ -212,8 +212,8 @@ rank **1232**；独立 `room_type`（Lair Room／巢穴房）；copy-key keep-ha
 
 整合分支 rank **1233**（错开 #883 的 1232）。
 
-| iconId       | key        | merged_into（notes） |
-| ------------ | ---------- | -------------------- |
+| iconId       | key         | merged_into（notes） |
+| ------------ | ----------- | -------------------- |
 | `584507e207` | `room_type` | `af3ce426ec`         |
 
 底栏：`COVE_QUEST_TOKEN_HASH` 登记 `quest:cove:p001:front:10` → `dark`；p001 分布合计 **8**。
@@ -222,11 +222,11 @@ rank **1232**；独立 `room_type`（Lair Room／巢穴房）；copy-key keep-ha
 
 整合分支叠在 rank **1233** 之后追加 **13** 条，rank **1234–1246**（错开 #883/#887）。
 
-| 类型 | 条数 |
-| --- | --- |
-| 拷贝已有 key（不写 `merged_into`） | 10 |
-| 新建语义 key | 3 |
-| **合计** | **13** |
+| 类型                               | 条数   |
+| ---------------------------------- | ------ |
+| 拷贝已有 key（不写 `merged_into`） | 10     |
+| 新建语义 key                       | 3      |
+| **合计**                           | **13** |
 
 新建 key：`monster_support`（E31）、`negative_quirk`（F90）、`high_ground`（I40）。
 

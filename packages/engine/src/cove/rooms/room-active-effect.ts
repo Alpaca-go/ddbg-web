@@ -28,7 +28,10 @@ export function readActiveCoveRoomEffect(
   return coveOrdinaryRoomEffects[page];
 }
 
-export function coveRoomEffectActive(state: GameState, kind: CoveRoomReviewedEffect["kind"]): boolean {
+export function coveRoomEffectActive(
+  state: GameState,
+  kind: CoveRoomReviewedEffect["kind"],
+): boolean {
   if (!coveMechanicsActive(state)) return false;
   const effect = readActiveCoveRoomEffect(state.dungeon);
   return effect?.kind === kind;

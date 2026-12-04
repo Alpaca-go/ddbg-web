@@ -28,16 +28,14 @@ export function coveUnearth(state: GameState, actorId: string): ApplyResult {
   const b = state.battle!;
   const actor = b.entities.find((e) => e.id === actorId);
   const area = b.areas.find((a) => a.id === actor?.areaId);
-  if (!area?.coveUnearth)
-    return rejectBattleCommand(state, "Unearth：须站在已标记区域");
+  if (!area?.coveUnearth) return rejectBattleCommand(state, "Unearth：须站在已标记区域");
   const problem = coveHeroInteractProblem(state, actorId, () => true, 1);
   if (problem) return rejectBattleCommand(state, problem);
   if (!coveAreaEmptyOfMonsters(state, actor!.areaId))
     return rejectBattleCommand(state, "Unearth：区域内不能有存活怪物");
   const shovelIndex = b.provisions?.findIndex((p) => p.face === "tool") ?? -1;
   if (shovelIndex < 0) return rejectBattleCommand(state, "Unearth：需要一枚铲子（tool）补给");
-  if (!b.trinkets)
-    return rejectBattleCommand(state, "缺少与地牢等级匹配的饰品牌池（R-048）");
+  if (!b.trinkets) return rejectBattleCommand(state, "缺少与地牢等级匹配的饰品牌池（R-048）");
   const turn = b.encounter!.turn;
   if (turn.type !== "hero") return rejectBattleCommand(state, "需要英雄回合");
   const provisions = b.provisions!.filter((_, i) => i !== shovelIndex);
@@ -76,19 +74,14 @@ export function coveUnearth(state: GameState, actorId: string): ApplyResult {
       encounter: { ...live.encounter!, turn: { ...turn, actions: turn.actions - 1 } },
     },
   };
-  const opened = openBattleTrinketChoice(
-    next,
-    actorId,
-    "Unearth：抽 1 张饰品",
-    [
-      ...paid.events,
-      {
-        type: "roomInteractionResolved",
-        actorId,
-        message: "Unearth：花费 1 行动与 1 把铲子抽饰品",
-      },
-    ],
-  );
+  const opened = openBattleTrinketChoice(next, actorId, "Unearth：抽 1 张饰品", [
+    ...paid.events,
+    {
+      type: "roomInteractionResolved",
+      actorId,
+      message: "Unearth：花费 1 行动与 1 把铲子抽饰品",
+    },
+  ]);
   if (opened.pendingChoice) return opened;
   return turn.actions - 1 <= 0 ? finishTurn(opened.state, actorId, opened.events) : opened;
 }

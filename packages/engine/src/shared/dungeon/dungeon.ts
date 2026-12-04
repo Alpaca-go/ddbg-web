@@ -256,11 +256,7 @@ export type DungeonState = {
   readonly warmUpProvisionTorchRemaining?: readonly string[];
   readonly hamletReturn?: {
     readonly phase:
-      | "converting"
-      | "provisions"
-      | "awaitingReplacement"
-      | "complete"
-      | "taintedTrinkets";
+      "converting" | "provisions" | "awaitingReplacement" | "complete" | "taintedTrinkets";
     readonly taintedTrinketResolvedHeroIds?: readonly string[];
     /** p015：purify-keep 获得怪癖时，第四怪癖待选后接续。 */
     readonly coveTaintedPurifyResume?: { readonly heroId: string; readonly quirkIndex: number };

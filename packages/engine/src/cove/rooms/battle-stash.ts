@@ -18,12 +18,7 @@ export function coveStashSearch(state: GameState, actorId: string): ApplyResult 
     return rejectBattleCommand(state, "当前房间无 Stash 效果");
   const effect = stashEffect(state);
   if (!effect) return rejectBattleCommand(state, "缺少 Stash 效果数据");
-  const problem = coveHeroInteractProblem(
-    state,
-    actorId,
-    (areaId) => areaId === effect.areaId,
-    2,
-  );
+  const problem = coveHeroInteractProblem(state, actorId, (areaId) => areaId === effect.areaId, 2);
   if (problem) return rejectBattleCommand(state, problem);
   const b = state.battle!;
   if (b.coveStashUsed) return rejectBattleCommand(state, "本场战斗 Stash 已搜索过");
@@ -63,7 +58,6 @@ export function coveStashSearch(state: GameState, actorId: string): ApplyResult 
     );
     if (result.events.some((e) => e.type === "commandRefused")) return result;
   }
-  if (result.state.battle!.entities.find((e) => e.id === actorId)!.dead)
-    return result;
+  if (result.state.battle!.entities.find((e) => e.id === actorId)!.dead) return result;
   return turn.actions - 2 <= 0 ? finishTurn(result.state, actorId, result.events) : result;
 }

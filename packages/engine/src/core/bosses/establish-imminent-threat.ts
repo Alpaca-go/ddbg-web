@@ -118,7 +118,10 @@ export function recordLocationBossDefeatsOnThreatCleared(
   if (weald) {
     next = {
       ...next,
-      defeatedWealdBossIdentities: appendDefeatedLocationBoss(next.defeatedWealdBossIdentities, weald),
+      defeatedWealdBossIdentities: appendDefeatedLocationBoss(
+        next.defeatedWealdBossIdentities,
+        weald,
+      ),
     };
   }
   const cove: CoveBossIdentity | undefined = coveBossIdentityForScriptId(clearedScriptId);
@@ -281,8 +284,7 @@ export function establishImminentThreat(
   );
   let next = result.state.dungeon!;
   const coveBossOnP019 =
-    next.activeBossThreatScriptId?.startsWith("boss:cove:") &&
-    next.contentPacks?.includes("cove");
+    next.activeBossThreatScriptId?.startsWith("boss:cove:") && next.contentPacks?.includes("cove");
   if (
     command.locationSources &&
     (next.activeBossThreatScriptId === "boss:weald:hag:1" ||
@@ -356,7 +358,7 @@ export function drawImminentThreatAfterActAdvance(
     );
   const defeated = d.defeatedRuinsBossIdentities ?? [];
   const expansionDefeats = expansionBossDefeatsForActAdvance(d);
-  if (defeated.length + expansionDefeats !== (level - 1))
+  if (defeated.length + expansionDefeats !== level - 1)
     return rejectBattleCommand(
       state,
       useLocationThreatPoolOnActAdvance(d)

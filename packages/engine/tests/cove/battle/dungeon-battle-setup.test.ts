@@ -84,9 +84,9 @@ describe("coveBattleCreationEnabled", () => {
 
   it("缺 Cove 包不开启", () => {
     const verifiedFixture = { ...tileOne, geometryVerified: true as const };
-    expect(coveBattleCreationEnabled({ ...coveDungeon, contentPacks: ["core"] }, verifiedFixture)).toBe(
-      false,
-    );
+    expect(
+      coveBattleCreationEnabled({ ...coveDungeon, contentPacks: ["core"] }, verifiedFixture),
+    ).toBe(false);
   });
 
   it("Cove 包 + 核实几何 + Cove 出征区域时开启", () => {

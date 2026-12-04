@@ -39,10 +39,7 @@ const baseAreas = (ids: string[]) =>
     adjacent: ids.filter((x) => x !== id),
   }));
 
-function coveDungeon(
-  roomId: string,
-  mode: "radiant" | "stygian" = "radiant",
-): DungeonState {
+function coveDungeon(roomId: string, mode: "radiant" | "stygian" = "radiant"): DungeonState {
   return {
     phase: "inBattle",
     contentPacks: ["core", "cove"],
@@ -161,7 +158,10 @@ describe.each([1, 2, 3, 4, 5, 6, 7, 8, 9] as const)("Cove 房间 %i 区域标记
 
 describe("Cove 房间运行时差异", () => {
   it("1 号 Circle of Protection：星区怪物赋予全体 Protection", () => {
-    const areas = applyCoveRoomEffectToAreas(baseAreas(["A", "B", "C"]), coveOrdinaryRoomEffects[1]!);
+    const areas = applyCoveRoomEffectToAreas(
+      baseAreas(["A", "B", "C"]),
+      coveOrdinaryRoomEffects[1]!,
+    );
     const state = battleState("room:cove:01", areas);
     const synced = applyCoveCircleOfProtectionOnBattleStart(state).state;
     expect(synced.battle!.entities.find((e) => e.id === "m0")!.protection).toBe(true);
@@ -172,10 +172,7 @@ describe("Cove 房间运行时差异", () => {
       coveOrdinaryRoomEffects[2]!,
     );
     const ordinary = battleState("room:cove:02", areas);
-    const pool = beginHeroTurnCoveDeepPool(
-      { state: ordinary, events: [] },
-      "h0",
-    )!;
+    const pool = beginHeroTurnCoveDeepPool({ state: ordinary, events: [] }, "h0")!;
     expect(pool.state.battle!.encounter!.turn).toMatchObject({ actions: 1 });
     const stygianAreas = applyCoveRoomEffectToAreas(
       baseAreas(["A", "B", "C"]),
@@ -200,7 +197,10 @@ describe("Cove 房间运行时差异", () => {
       sharpBleedDuration: 2,
       sharpBlightDuration: 1,
     });
-    const areas = applyCoveRoomEffectToAreas(baseAreas(["B", "C", "E"]), coveOrdinaryRoomEffects[6]!);
+    const areas = applyCoveRoomEffectToAreas(
+      baseAreas(["B", "C", "E"]),
+      coveOrdinaryRoomEffects[6]!,
+    );
     expect(areas.find((a) => a.id === "E")?.coveSharpStones).toBe(true);
   });
   it("8 号 Stygian Sea Rites：治疗按地牢等级、-1 Acc", () => {
@@ -210,7 +210,10 @@ describe("Cove 房间运行时差异", () => {
     });
   });
   it("completeTurnStart 接入 Deep Pool（回归链）", () => {
-    const areas = applyCoveRoomEffectToAreas(baseAreas(["A", "B", "C"]), coveOrdinaryRoomEffects[2]!);
+    const areas = applyCoveRoomEffectToAreas(
+      baseAreas(["A", "B", "C"]),
+      coveOrdinaryRoomEffects[2]!,
+    );
     const state = battleState("room:cove:02", areas);
     const done = completeTurnStart({ state, events: [] }, "h0");
     expect(done.state.battle!.encounter!.turn).toMatchObject({ type: "hero", actions: 1 });
@@ -232,7 +235,10 @@ describe("Cove 房间运行时差异", () => {
     expect(ordinary.state.battle!.loot!.gold).toBe(10);
     expect(ordinary.state.battle!.coveStashUsed).toBe(true);
     expect(ordinary.state.battle!.encounter!.turn.type).toBe("awaitingInitiative");
-    const stygianAreas = applyCoveRoomEffectToAreas(baseAreas(["B", "C"]), coveStygianReviewedEffects[3]!);
+    const stygianAreas = applyCoveRoomEffectToAreas(
+      baseAreas(["B", "C"]),
+      coveStygianReviewedEffects[3]!,
+    );
     state = {
       ...battleState("room:cove:03", stygianAreas, "stygian"),
       battle: {
@@ -265,7 +271,10 @@ describe("Cove 房间运行时差异", () => {
     };
     const hero = state.battle!.entities.find((e) => e.id === "h0")!;
     expect(coveEffectiveHeroSpeed(state, hero, 4)).toBe(0);
-    const ordinaryAreas = applyCoveRoomEffectToAreas(baseAreas(areaIds), coveOrdinaryRoomEffects[5]!);
+    const ordinaryAreas = applyCoveRoomEffectToAreas(
+      baseAreas(areaIds),
+      coveOrdinaryRoomEffects[5]!,
+    );
     state = battleState("room:cove:05", ordinaryAreas);
     state = {
       ...state,
@@ -277,7 +286,10 @@ describe("Cove 房间运行时差异", () => {
     expect(coveEffectiveHeroSpeed(state, hero, 4)).toBe(2);
   });
   it("6 号 Sharp Stones：进区触发；Stygian 伤害按 DL", () => {
-    const stygianAreas = applyCoveRoomEffectToAreas(baseAreas(["C", "E"]), coveStygianReviewedEffects[6]!);
+    const stygianAreas = applyCoveRoomEffectToAreas(
+      baseAreas(["C", "E"]),
+      coveStygianReviewedEffects[6]!,
+    );
     let stygian = battleState("room:cove:06", stygianAreas, "stygian");
     stygian = {
       ...stygian,
@@ -343,10 +355,7 @@ describe("Cove 房间运行时差异", () => {
   });
 
   it("9 号 Echo：区域激活与 Stygian mirrorStress 数据", () => {
-    const areas = applyCoveRoomEffectToAreas(
-      baseAreas(["A", "D"]),
-      coveStygianReviewedEffects[9]!,
-    );
+    const areas = applyCoveRoomEffectToAreas(baseAreas(["A", "D"]), coveStygianReviewedEffects[9]!);
     const state = battleState("room:cove:09", areas, "stygian");
     expect(areas.find((a) => a.id === "D")?.coveEcho).toBe(true);
     expect(coveStygianReviewedEffects[9]).toMatchObject({ mirrorStress: 1 });
@@ -451,7 +460,7 @@ describe("Cove 房间运行时差异", () => {
       bleed: [],
       blight: [],
     };
-  const run = (seed: number) => {
+    const run = (seed: number) => {
       let state = battleState("room:cove:08", areas);
       state = { ...state, seed, battle: { ...state.battle!, entities: [heroAtD] } };
       return ritePushHeroTowardStart(state, heroAtD, "A", 1).state.battle!.entities.find(

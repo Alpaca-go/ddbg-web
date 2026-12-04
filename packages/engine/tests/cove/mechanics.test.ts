@@ -177,16 +177,19 @@ describe("Cove 零容量区域", () => {
     const unverified = { ...tileFive, geometryVerified: false as boolean };
     expect(tileFive.geometryVerified).toBe(true);
     expect(tileFive.zeroCapacityAreas).toEqual(["A", "D"]);
-    expect(() => coveRoomTileBattleAreas(unverified, { coveMechanics: true })).toThrow(
-      /尚未核实/,
-    );
+    expect(() => coveRoomTileBattleAreas(unverified, { coveMechanics: true })).toThrow(/尚未核实/);
   });
 
   it("tile 11 投影不含零容量标记", () => {
     const on = coveRoomTileBattleAreas(tileEleven, { coveMechanics: true });
     expect(on.every((a) => a.zeroCapacity !== true)).toBe(true);
     expect(findCoveRoomTileGeometry("room_tile:cove:11")?.zeroCapacityAreas).toEqual([]);
-    expect(on.filter((a) => a.shamblerAltar).map((a) => a.id).sort()).toEqual(["C", "I"]);
+    expect(
+      on
+        .filter((a) => a.shamblerAltar)
+        .map((a) => a.id)
+        .sort(),
+    ).toEqual(["C", "I"]);
   });
 
   it("零容量标记仅在启用 coveMechanics 时投影", () => {

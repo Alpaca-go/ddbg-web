@@ -144,7 +144,9 @@ export function buildCoveHigherLocationDecks(input: {
       .filter((card) => card.location === "common" && card.level === input.level)
       .map((card) => card.combatCardId),
   );
-  const common = ruinsMonsterPool(core, input.level).filter((card) => commonCombatIds.has(card.cardId));
+  const common = ruinsMonsterPool(core, input.level).filter((card) =>
+    commonCombatIds.has(card.cardId),
+  );
   if (
     common.some((card) => !commonCombatIds.has(card.cardId)) ||
     [...commonCombatIds].some((id) => !common.some((card) => card.cardId === id)) ||

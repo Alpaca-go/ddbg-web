@@ -9,9 +9,7 @@ import { locationThreatPool } from "../../src/weald/bosses/threat-pool";
 import { coreParty, coreQuestSources } from "../helpers/core-quest";
 import { advanceCampaignLevel } from "../../src/shared/hamlet/hamlet-campaign";
 import { naturalHamletStart } from "../helpers/guild-quest";
-import {
-  SANDBOX_COVE_EMBARK_QUEST_IDS,
-} from "../../../data/src/core/quests/basic-quests";
+import { SANDBOX_COVE_EMBARK_QUEST_IDS } from "../../../data/src/core/quests/basic-quests";
 import {
   HAMLET_QUEST_DRAW_OPTION,
   legalHamletQuestDrawModes,
@@ -21,9 +19,9 @@ const covePacks = ["core", "cove"] as const;
 
 it("未选 Cove：开局威胁池与任务候选均不含 Cove", () => {
   const pool = locationThreatPool({ contentPacks: ["core", "weald"] }, 1);
-  expect(pool.some((id) => COVE_BOSS_IDENTITIES.some((b) => COVE_BOSS_DESCRIPTION_CARD_ID[b][1] === id))).toBe(
-    false,
-  );
+  expect(
+    pool.some((id) => COVE_BOSS_IDENTITIES.some((b) => COVE_BOSS_DESCRIPTION_CARD_ID[b][1] === id)),
+  ).toBe(false);
 });
 
 it("已选 Cove：I 级开局威胁池含遗迹四张与 Cove 三 Boss", () => {

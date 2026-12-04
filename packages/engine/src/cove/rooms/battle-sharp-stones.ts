@@ -10,7 +10,9 @@ import type { CoveRoomReviewedEffect } from "../../../../data/src/cove/rooms/roo
 import { coveMechanicsActive } from "../mechanics";
 import { coveRoomEffectActive, readActiveCoveRoomEffect } from "./room-active-effect";
 
-function lairsEffect(state: GameState): Extract<CoveRoomReviewedEffect, { kind: "lairsInTunnels" }> | undefined {
+function lairsEffect(
+  state: GameState,
+): Extract<CoveRoomReviewedEffect, { kind: "lairsInTunnels" }> | undefined {
   const effect = readActiveCoveRoomEffect(state.dungeon);
   return effect?.kind === "lairsInTunnels" ? effect : undefined;
 }
@@ -35,8 +37,7 @@ export function applyCoveSharpStones(state: GameState, entityId: string): ApplyR
   if (!entity || entity.dead || !area?.coveSharpStones) return null;
   if (entity.side === "monster") {
     const card = battle.monsters?.find((m) => m.id === entity.monsterCardId) as
-      | { readonly location?: string }
-      | undefined;
+      { readonly location?: string } | undefined;
     if (card?.location === "cove") return null;
   }
   if (!Number.isSafeInteger(entity.life) || entity.life! <= 0)

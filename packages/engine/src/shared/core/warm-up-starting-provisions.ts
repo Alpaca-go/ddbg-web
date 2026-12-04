@@ -18,8 +18,7 @@ export function finishStartingProvisionsToExploration(
   message: string,
 ): ApplyResult {
   const gap = resolveEmbarkTaintedTrinketGaps(state);
-  if (gap?.pendingChoice)
-    return { ...gap, events: [...priorEvents, ...gap.events] };
+  if (gap?.pendingChoice) return { ...gap, events: [...priorEvents, ...gap.events] };
   const d = state.dungeon!;
   const ready: ApplyResult = {
     state: {

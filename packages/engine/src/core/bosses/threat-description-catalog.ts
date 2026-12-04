@@ -125,7 +125,9 @@ const WEALD_SCRIPT_IDENTITY: Record<string, WealdBossIdentity> = {
   brigandPounder: "brigandPounder",
 };
 
-export function wealdBossIdentityForScriptId(scriptId: BossScriptId): WealdBossIdentity | undefined {
+export function wealdBossIdentityForScriptId(
+  scriptId: BossScriptId,
+): WealdBossIdentity | undefined {
   if (!scriptId.startsWith("boss:weald:")) return undefined;
   const slug = scriptId.split(":")[2];
   return slug ? WEALD_SCRIPT_IDENTITY[slug] : undefined;

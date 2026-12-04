@@ -18,9 +18,7 @@ const refuse = (state: GameState, message: string): ApplyResult => ({
 });
 
 /** R-197 / QUEST p5：Rising Threat 的 Curio 房必有守卫，守卫战只抽 1 只 II 级怪。 */
-export function readCurioRoomAlwaysGuarded(
-  d: DungeonState,
-): { readonly level: 1 | 2 | 3 } | null {
+export function readCurioRoomAlwaysGuarded(d: DungeonState): { readonly level: 1 | 2 | 3 } | null {
   const cove = readCoveCurioAlwaysGuarded(d);
   if (cove) return cove;
   const quest = readBasicQuest(d.questDistribution);

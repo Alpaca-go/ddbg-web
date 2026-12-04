@@ -44,9 +44,7 @@ it("W3：四遗迹＋三 Weald 描述卡，未实现的 Boss 不从概率池删�
     ),
   ).toEqual(pool.filter((id) => id !== "boss_ability:weald:p013" && id !== "boss_ability:p007"));
   expect(locationThreatPool({ contentPacks: packs }, 2)).toHaveLength(4);
-  expect(
-    locationThreatPool({ contentPacks: packs, wealdHigherBosses: true }, 2),
-  ).toHaveLength(7);
+  expect(locationThreatPool({ contentPacks: packs, wealdHigherBosses: true }, 2)).toHaveLength(7);
   expect(locationThreatPool({ contentPacks: ["core", "weald", "cove"] }, 1)).toHaveLength(10);
   expect(() => locationThreatPool({ contentPacks: ["core"] }, 1)).toThrow();
   expect(savedCommandSchema.parse(command)).toEqual(command);
@@ -55,9 +53,9 @@ it("W3：四遗迹＋三 Weald 描述卡，未实现的 Boss 不从概率池删�
 it("Cove：core+cove 七张；三包十张且含 Cove 三 Boss，不含 Uca", () => {
   const coveOnly = locationThreatPool({ contentPacks: ["core", "cove"] }, 1);
   expect(coveOnly).toHaveLength(7);
-  expect(coveOnly.filter((id) => id.includes(":cove:") || id.startsWith("boss_ability:cove"))).toHaveLength(
-    3,
-  );
+  expect(
+    coveOnly.filter((id) => id.includes(":cove:") || id.startsWith("boss_ability:cove")),
+  ).toHaveLength(3);
   expect(coveOnly.some((id) => id.includes("uca"))).toBe(false);
   const mixed = locationThreatPool({ contentPacks: ["core", "weald", "cove"] }, 1);
   expect(mixed).toHaveLength(10);

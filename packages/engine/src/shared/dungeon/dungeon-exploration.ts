@@ -207,10 +207,7 @@ export function applyDungeonExploration(
       );
     }
     if (command.optionId !== "reroll") return refuse(state, "选择不存在、已过期或无效");
-    const rerolled = rerollSirenExplorationBlankFace(
-      { ...state, dungeon: activeDungeon },
-      roll.id,
-    );
+    const rerolled = rerollSirenExplorationBlankFace({ ...state, dungeon: activeDungeon }, roll.id);
     if (!rerolled.events.length) return refuse(state, "Songs in the Dark II 重掷不可用");
     const nextRoll = rerolled.state.dungeon!.exploration!.rolls!.find((r) => r.id === roll.id)!;
     if (nextRoll.face === "blank") {

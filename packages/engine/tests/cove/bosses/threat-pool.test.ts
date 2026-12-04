@@ -1,8 +1,5 @@
 import { describe, expect, it, beforeEach } from "vitest";
-import {
-  COVE_BOSS_DESCRIPTION_CARD_ID,
-  COVE_BOSS_IDENTITIES,
-} from "../../../src/cove/catalog";
+import { COVE_BOSS_DESCRIPTION_CARD_ID, COVE_BOSS_IDENTITIES } from "../../../src/cove/catalog";
 import { applyCommand } from "../../../src/shared/core/command";
 import { locationThreatPool } from "../../../src/core/bosses/location-threat-pool";
 import {
@@ -98,7 +95,13 @@ describe("Cove 威胁运行时", () => {
   });
 
   it("R-273：Cove 威胁地牢侧仅在 Cove 远征生效", () => {
-    const ruinsQuest = createCoreDungeonQuest(3, "quest:p003", "standard", coreParty, coreQuestSources);
+    const ruinsQuest = createCoreDungeonQuest(
+      3,
+      "quest:p003",
+      "standard",
+      coreParty,
+      coreQuestSources,
+    );
     const threatFields = {
       contentPacks: [...fullPacks],
       locationBossThreats: true as const,
@@ -123,9 +126,16 @@ describe("Cove 威胁运行时", () => {
   });
 
   it("击败 Shambler 记录 defeatedCoveBossIdentities", () => {
-    const d = createCoreDungeonQuest(1, "quest:p019", "standard", coreParty, coreQuestSources, true, null, [
-      ...fullPacks,
-    ]).dungeon!;
+    const d = createCoreDungeonQuest(
+      1,
+      "quest:p019",
+      "standard",
+      coreParty,
+      coreQuestSources,
+      true,
+      null,
+      [...fullPacks],
+    ).dungeon!;
     const after = recordLocationBossDefeatsOnThreatCleared(
       { ...d, locationBossThreats: true },
       "boss:cove:shambler:1",

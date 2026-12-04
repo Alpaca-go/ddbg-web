@@ -45,10 +45,9 @@ export function combatCardIdForPoolInstance(
 ): string | undefined {
   if (pool.location === "weald" || pool.location === "cove") {
     try {
-      return monsterPoolInstances(
-        pool,
-        pool.wealdMonsterLevel ?? pool.coveMonsterLevel ?? 1,
-      ).find((entry) => entry.instanceId === instanceId)?.cardId;
+      return monsterPoolInstances(pool, pool.wealdMonsterLevel ?? pool.coveMonsterLevel ?? 1).find(
+        (entry) => entry.instanceId === instanceId,
+      )?.cardId;
     } catch {
       return undefined;
     }

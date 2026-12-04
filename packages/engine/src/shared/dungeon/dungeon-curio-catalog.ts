@@ -13,7 +13,9 @@ export function questCurioCatalogSchema(questId: string | undefined) {
 function curioExpeditionRegion(d: DungeonState): ExpeditionRoomRegion {
   const fromState = readExpeditionRoomRegion(d);
   if (fromState !== "ruins") return fromState;
-  const questRegion = basicQuests.find((q) => q.id === d.questDistribution?.questId)?.expeditionRegion;
+  const questRegion = basicQuests.find(
+    (q) => q.id === d.questDistribution?.questId,
+  )?.expeditionRegion;
   if (questRegion === "weald" || questRegion === "cove") return questRegion;
   return "ruins";
 }

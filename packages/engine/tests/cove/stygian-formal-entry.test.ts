@@ -39,9 +39,13 @@ const sources = {
 };
 
 it("Cove I 级正式 Stygian 闸门与包隔离", () => {
-  expect(formalCoveStygianProductionEmbarkAllowed("cove", "quest:cove:p001", [...packs])).toBe(true);
+  expect(formalCoveStygianProductionEmbarkAllowed("cove", "quest:cove:p001", [...packs])).toBe(
+    true,
+  );
   expect(formalCoveProductionEmbarkAllowed("cove", "quest:cove:p001", [...packs])).toBe(true);
-  expect(formalCoveStygianProductionEmbarkAllowed("cove", "quest:cove:p006", [...packs])).toBe(true);
+  expect(formalCoveStygianProductionEmbarkAllowed("cove", "quest:cove:p006", [...packs])).toBe(
+    true,
+  );
   expect(formalCoveProductionEmbarkAllowed("cove", "quest:cove:p015", [...packs])).toBe(true);
   expect(sandboxExpeditionEmbarkBlockReason("cove", "quest:cove:p010", packs)).toBeNull();
   expect(sandboxExpeditionEmbarkBlockReason("cove", "quest:cove:p003", packs)).toBeNull();
@@ -93,7 +97,9 @@ it("createCampaignQuest：core+Cove Stygian 首趟与房间替换", () => {
 });
 
 it("正式存档：Stygian+Cove 起点严格回放", () => {
-  const game = createCampaignQuest(11, "quest:cove:p003", "stygian", coreParty, sources, [...packs]);
+  const game = createCampaignQuest(11, "quest:cove:p003", "stygian", coreParty, sources, [
+    ...packs,
+  ]);
   const start = {
     seed: 11,
     questId: "quest:cove:p003" as const,

@@ -12,8 +12,7 @@ const PENDING_SHAMBLER =
   "Q-186：speed 未录入；抗性未收录图标；summon/life/buff−1 运行时；开战站位 hold";
 const PENDING_SIREN =
   "Devour/Pressure 已按规则书 p.31 接线；monsterStanceAreas 几何 hold；完整 AI hold";
-const PENDING_DROWNED_CREW =
-  "Mutiny debuff 4t 已拍板；Heave To! 自疗 9/14/19 已拍板；图标待印复核";
+const PENDING_DROWNED_CREW = "Mutiny debuff 4t 已拍板；Heave To! 自疗 9/14/19 已拍板；图标待印复核";
 
 function printedName(lines: readonly string[]) {
   const raw = lines[0] ?? "";

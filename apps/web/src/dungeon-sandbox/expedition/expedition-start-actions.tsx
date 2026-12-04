@@ -11,8 +11,7 @@ function locationBossPoolBlurb(packs: readonly ContentPackId[] | undefined): str
   const parts = ["遗迹"];
   if (packs?.includes("weald"))
     parts.push("Weald（Hag、Brigand Pounder、Shrieker 的 I–III 级战斗已部分开放）");
-  if (packs?.includes("cove"))
-    parts.push("Cove（Siren、Shambler、Drowned Crew；未核能力仍停点）");
+  if (packs?.includes("cove")) parts.push("Cove（Siren、Shambler、Drowned Crew；未核能力仍停点）");
   return `将遗迹与 ${parts.slice(1).join("、") || "（无扩展地点）"} 在该战役等级下的 Boss 描述卡洗入同一堆，再随机确定迫近威胁。`;
 }
 
