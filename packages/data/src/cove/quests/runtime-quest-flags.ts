@@ -1,6 +1,7 @@
+import { printIcon } from "../../shared/print-icons";
 /** Kyries 2026-12-01：腐蚀图标分键，不合并（印刷审定 hash，非 printSourceIcon 合并键）。 */
-export const COVE_CORROSION_C491 = "c491fb0b8e";
-export const COVE_CORROSION_6A5A = "6a5aaf626a";
+export const COVE_CORROSION_C491 = printIcon("blight", 1086);
+export const COVE_CORROSION_6A5A = printIcon("blight", 1085);
 
 export type CoveUncleanWatersRule = {
   readonly iconHash: string;
@@ -22,10 +23,7 @@ export const COVE_RETURN_SET_ASIDE_QUEST_IDS = [
 ] as const;
 
 /** 清理后从旁置池摘掉（p009、p013）。 */
-export const COVE_CONSUME_SET_ASIDE_ON_CLEAR_IDS = [
-  "quest:cove:p009",
-  "quest:cove:p013",
-] as const;
+export const COVE_CONSUME_SET_ASIDE_ON_CLEAR_IDS = ["quest:cove:p009", "quest:cove:p013"] as const;
 
 export const COVE_CURIO_ALWAYS_GUARDED_IDS = [
   "quest:cove:p002",

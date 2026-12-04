@@ -22,6 +22,7 @@ import {
   COVE_SQUIFFY_GHAST_CARD_ID,
 } from "../../../../data/src/cove/monsters/monster-pool";
 import { legacyCoveMonster } from "../../cove/monsters/embark-monster-catalog";
+import { matchesLegacyCoveDistributionSource } from "../../../../data/src/cove/quests/quest-cards";
 
 /** 忽略JSON键顺序及不可序列化的undefined；保留数组/牌堆顺序。 */
 function canonical(value: unknown): string {
@@ -338,6 +339,23 @@ function upgradeCoveProvisionPrompt(snapshot: unknown): unknown {
   return { ...state, dungeon: { ...dungeon, pending: { ...pending, prompt } } };
 }
 
+function upgradeCoveDistributionSource(snapshot: unknown, restored: GameState): unknown {
+  const state = snapshot as GameState | null;
+  const dungeon = state?.dungeon;
+  const saved = dungeon?.questDistribution;
+  const current = restored.dungeon?.questDistribution;
+  if (
+    !current ||
+    saved?.questId !== current.questId ||
+    !matchesLegacyCoveDistributionSource(current.questId, saved.source, current.source)
+  )
+    return snapshot;
+  return {
+    ...state,
+    dungeon: { ...dungeon, questDistribution: { ...saved, source: current.source } },
+  };
+}
+
 /** 大纲§3.3 / Phase4：种子+日志+版本快照；纯函数，不依赖浏览器存储。 */
 export function createQuestSave(
   start: QuestStart,
@@ -445,15 +463,18 @@ export function loadQuestSave(
   )
     throw new Error("存档声明的战役等级与回放不一致；未替换当前进度");
   const restoredKey = canonicalReplay(restored.game, legacySave);
-  const snapshot = upgradeCoveProvisionPrompt(
-    upgradeFundraiserPrompt(
-      upgradeLegacyCatalogRules(
-        save.snapshot,
-        restored.game,
-        (a, b) => canonical(a) === canonical(b),
-        oldIds,
+  const snapshot = upgradeCoveDistributionSource(
+    upgradeCoveProvisionPrompt(
+      upgradeFundraiserPrompt(
+        upgradeLegacyCatalogRules(
+          save.snapshot,
+          restored.game,
+          (a, b) => canonical(a) === canonical(b),
+          oldIds,
+        ),
       ),
     ),
+    restored.game,
   );
   let snapshotKey = canonical(
     upgradeMissingFaceTheThreatLayoutNote(

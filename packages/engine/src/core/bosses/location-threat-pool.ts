@@ -1,16 +1,8 @@
 import type { CampaignLevel } from "../../../../data/src/core/quests/basic-quests";
 import type { ContentPackId } from "../../../../data/src/shared/content-packs";
 import { coveBossThreatDescriptionCards } from "../../cove/bosses/threat-pool-cards";
-import {
-  imminentThreatPoolForCampaign,
-  RUINS_BOSS_IDENTITIES,
-  type RuinsBossIdentity,
-} from "./threat-description-catalog";
-import {
-  WEALD_BOSS_DESCRIPTION_CARD_ID,
-  WEALD_BOSS_IDENTITIES,
-  type WealdBossIdentity,
-} from "../../weald/catalog";
+import { imminentThreatPoolForCampaign, RUINS_BOSS_IDENTITIES } from "./threat-description-catalog";
+import { WEALD_BOSS_DESCRIPTION_CARD_ID, WEALD_BOSS_IDENTITIES } from "../../weald/catalog";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 
 const LOCATION_EXPANSION_PACKS: readonly ContentPackId[] = ["weald", "cove"];

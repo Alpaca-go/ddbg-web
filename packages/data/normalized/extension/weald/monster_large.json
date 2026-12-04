@@ -470,14 +470,14 @@
     },
     {
      "iconId": "3b173828d1",
-     "in_dictionary": false,
-     "status": null,
-     "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
+     "in_dictionary": true,
+     "status": "confirmed",
+     "key": "skill_number",
+     "kind": "other",
+     "meaning_en": "Monster skill number badge (1/2/3)",
+     "meaning_zh": "怪物技能编号牌（1/2/3）",
      "value": null,
-     "naming": "unverified"
+     "naming": "confirmed"
     },
     {
      "iconId": "8b5ce59f3a",
@@ -618,7 +618,6 @@
     "unverified": true,
     "reasons": [
      "icon:1bcf831fea",
-     "icon:3b173828d1",
      "icon:513f0c5b35",
      "icon:5a1ae218a7",
      "icon:701329b97c",
@@ -1573,14 +1572,14 @@
       "type": "icon",
       "icon": {
        "iconId": "3b173828d1",
-       "in_dictionary": false,
-       "status": null,
-       "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
+       "in_dictionary": true,
+       "status": "confirmed",
+       "key": "skill_number",
+       "kind": "other",
+       "meaning_en": "Monster skill number badge (1/2/3)",
+       "meaning_zh": "怪物技能编号牌（1/2/3）",
        "value": null,
-       "naming": "unverified"
+       "naming": "confirmed"
       }
      },
      {

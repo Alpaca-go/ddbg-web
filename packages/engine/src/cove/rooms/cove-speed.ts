@@ -1,4 +1,4 @@
-import type { BattleEntity, BattleState } from "../../shared/battle/battle";
+import type { BattleEntity } from "../../shared/battle/battle";
 import type { GameState } from "../../shared/core/command";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import type { CoveRoomReviewedEffect } from "../../../../data/src/cove/rooms/room-effect-catalog";
@@ -57,8 +57,7 @@ export function coveEffectiveMonsterSpeed(
   const area = state.battle!.areas.find((a) => a.id === entity.areaId);
   if (!area?.coveRunningWater) return cardSpeed;
   const card = state.battle!.monsters?.find((m) => m.id === entity.monsterCardId) as
-    | { readonly location?: string }
-    | undefined;
+    { readonly location?: string } | undefined;
   if (card?.location !== "cove") return cardSpeed;
   return cardSpeed + twin.monsterSpd;
 }

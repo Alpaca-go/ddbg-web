@@ -1,4 +1,3 @@
-import { rejectBattleCommand } from "../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import { statusProjection } from "../../shared/core/status";
 import { coveMechanicsActive } from "../mechanics";
@@ -55,7 +54,8 @@ export function coveCircleOfProtectionMoveRefusal(
   monsterId: string,
   toAreaId: string,
 ): string | null {
-  if (!coveMechanicsActive(state) || !coveRoomEffectActive(state, "circleOfProtection")) return null;
+  if (!coveMechanicsActive(state) || !coveRoomEffectActive(state, "circleOfProtection"))
+    return null;
   const anchor = protectionAreaId(state);
   if (!anchor) return null;
   const actor = state.battle!.entities.find((e) => e.id === monsterId);

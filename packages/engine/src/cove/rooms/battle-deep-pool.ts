@@ -1,5 +1,5 @@
 import { rejectBattleCommand } from "../../shared/battle/battle";
-import type { ApplyResult, GameEvent, GameState } from "../../shared/core/command";
+import type { ApplyResult, GameEvent } from "../../shared/core/command";
 import { triggerBattlePassive } from "../../shared/battle/battle-passive";
 import { resolveBattlePressure } from "../../shared/core/pressure";
 import { coveMechanicsActive } from "../mechanics";
@@ -50,10 +50,7 @@ export function beginHeroTurnCoveDeepPool(
         ...state.battle!,
         encounter: {
           ...state.battle!.encounter!,
-          turn:
-            turn.actions > 1
-              ? { ...turn, actions: 1 }
-              : turn,
+          turn: turn.actions > 1 ? { ...turn, actions: 1 } : turn,
         },
       },
     },

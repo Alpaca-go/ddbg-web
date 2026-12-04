@@ -22,7 +22,7 @@ describe("Cove II／III 当地实体目录", () => {
       higher().largeHigher,
     );
     expect(coveHigherMonsterInstancesSchema(level).parse(instances)).toEqual(instances);
-    expect(instances.every((entry) => entry.combatReady === (level === 2))).toBe(true);
+    expect(instances.every((entry) => entry.combatReady)).toBe(true);
     if (level === 2) {
       expect(instances).toHaveLength(2);
       expect(instances.map((entry) => entry.instanceId)).toEqual([

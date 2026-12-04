@@ -5,10 +5,14 @@ import coveMedium from "../../../../data/normalized/extension/cove/monster_mediu
 import coveLarge from "../../../../data/normalized/extension/cove/monster_large.json";
 import { coveCurioFileSchema } from "../../../../data/src/core/curios/curio";
 import { coveRoomFileSchema } from "../../../../data/src/cove/rooms/room";
-import { normalizedMonsterMediumFileSchema, normalizedMonsterLargeFileSchema } from "../../../../data/src/shared/schema";
+import {
+  normalizedMonsterMediumFileSchema,
+  normalizedMonsterLargeFileSchema,
+} from "../../../../data/src/shared/schema";
 import { COVE_MONSTER_CATALOG_EXCLUSIONS } from "../../../../data/src/cove/monsters/excluded-monsters";
 import { coreQuestSources } from "../../helpers/core-quest";
 import type { GameState } from "../../../src/shared/core/command";
+import type { DungeonState } from "../../../src/shared/dungeon/dungeon";
 import { rebuildLocationQuestDecks } from "../../../src/shared/quest/location-quest-sources";
 import { prepareCoveForcedMonsterDeployment } from "../../../src/cove/quests/forced-monsters";
 import { basicQuests } from "../../../../data/src/core/quests/basic-quests";
@@ -42,6 +46,7 @@ function coveObjectiveFixture(questId: string): GameState {
   const quest = basicQuests.find((q) => q.id === questId)!;
   return {
     seed: 9,
+    notes: [],
     dungeon: {
       contentPacks: [...packs],
       questDistribution: roomDistributionSchema.parse(quest.distribution),
@@ -61,12 +66,15 @@ function coveObjectiveFixture(questId: string): GameState {
         },
       },
       monsterPool: structuredClone(decks.monsterPool),
-    },
-  } as GameState;
+    } as unknown as DungeonState,
+  };
 }
 
 it("p009 仅 Cove 怪时从地点牌堆填满四格", () => {
-  const deployed = prepareCoveForcedMonsterDeployment(coveObjectiveFixture("quest:cove:p009"), deployment);
+  const deployed = prepareCoveForcedMonsterDeployment(
+    coveObjectiveFixture("quest:cove:p009"),
+    deployment,
+  );
   expect(deployed?.events.some((e) => e.type === "commandRefused")).toBe(false);
   const active = deployed!.state.dungeon!.monsterPool!.active!;
   expect(active.monsters.every((m) => m.cardId.includes(":cove:"))).toBe(true);
@@ -85,7 +93,10 @@ it("p003 先 Uca Major 再按容量补满", () => {
 });
 
 it("p013 含 Squiffy 且其余仅 Cove", () => {
-  const deployed = prepareCoveForcedMonsterDeployment(coveObjectiveFixture("quest:cove:p013"), deployment);
+  const deployed = prepareCoveForcedMonsterDeployment(
+    coveObjectiveFixture("quest:cove:p013"),
+    deployment,
+  );
   const active = deployed!.state.dungeon!.monsterPool!.active!;
   expect(active.monsters.some((m) => m.cardId === "monster_medium:cove:p020")).toBe(true);
   expect(active.monsters.every((m) => m.cardId.includes(":cove:"))).toBe(true);

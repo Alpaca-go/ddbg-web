@@ -28,7 +28,7 @@ export function applyCoveEchoMirror(
   const heal = options.healWounds ?? 0;
   const buff = options.buffDuration ?? 0;
   if (heal <= 0 && buff <= 0) return state;
-  let entities = b.entities.map((e) => {
+  const entities = b.entities.map((e) => {
     if (e.side !== "monster" || e.dead) return e;
     let next = e;
     if (heal > 0 && Number.isSafeInteger(e.life))
@@ -43,12 +43,10 @@ export function applyCoveEchoMirror(
   let nextState: GameState = { ...state, battle: mirroredBattle };
   const stress = echoStress(state);
   if (stress > 0) {
-    const passive = triggerBattlePassive(
-      mirroredBattle,
-      state.seed,
-      [heroId],
-      { type: "stress", amount: stress },
-    );
+    const passive = triggerBattlePassive(mirroredBattle, state.seed, [heroId], {
+      type: "stress",
+      amount: stress,
+    });
     if (passive.status !== "refused") {
       const pressure = resolveBattlePressure({
         state: { ...nextState, battle: passive.battle },

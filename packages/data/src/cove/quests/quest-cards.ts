@@ -69,6 +69,23 @@ export const coveQuestCardsSchema = z
 
 export type CoveQuestCards = z.infer<typeof coveQuestCardsSchema>;
 
+/** 旧 Cove 任务目录的来源说明未列全暗房和巢穴的核准印刷变体。 */
+export function matchesLegacyCoveDistributionSource(
+  questId: string,
+  savedSource: string,
+  currentSource: string,
+): boolean {
+  if (!/^quest:cove:p0(?:0[1-9]|1[0-5])$/.test(questId)) return false;
+  const missing =
+    questId === "quest:cove:p001"
+      ? `${printSourceIcon("extension/cove/raw/quest.json:quest:cove:p002:front:8")}→lair`
+      : `${printSourceIcon("extension/cove/raw/quest.json:quest:cove:p001:front:10")}→dark`;
+  return (
+    currentSource.includes(`, ${missing}`) &&
+    savedSource === currentSource.replace(`, ${missing}`, "")
+  );
+}
+
 export function coveDistributionMatchesCatalog(
   distribution: RoomDistribution,
   template: RoomDistribution,

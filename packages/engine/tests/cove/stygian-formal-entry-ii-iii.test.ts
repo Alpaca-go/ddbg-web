@@ -10,7 +10,6 @@ import {
   sandboxExpeditionEmbarkBlockReason,
 } from "../../../data/src/core/quests/quest-map-pairing";
 import { createCampaignQuest } from "../../src/shared/hamlet/campaign-entry";
-import { createQuestSave, loadQuestSave } from "../../src/shared/quest/quest-save";
 import { coreParty, coreQuestSources } from "../helpers/core-quest";
 import coveCurio from "../../../data/normalized/extension/cove/curio.json";
 import coveRoom from "../../../data/normalized/extension/cove/room.json";
@@ -40,11 +39,17 @@ it("Cove II/III Stygian 闸门与 Standard 隔离（p006–p015）", () => {
     expect(isFormalCoveHigherEmbarkQuest(id)).toBe(true);
     expect(formalCoveStygianProductionEmbarkAllowed("cove", id, [...packs])).toBe(true);
     expect(formalCoveProductionEmbarkAllowed("cove", id, [...packs])).toBe(true);
-    expect(sandboxExpeditionEmbarkBlockReason("cove", id, [...packs], undefined, "stygian")).toBeNull();
-    expect(sandboxExpeditionEmbarkBlockReason("cove", id, [...packs], undefined, "standard")).toBeNull();
+    expect(
+      sandboxExpeditionEmbarkBlockReason("cove", id, [...packs], undefined, "stygian"),
+    ).toBeNull();
+    expect(
+      sandboxExpeditionEmbarkBlockReason("cove", id, [...packs], undefined, "standard"),
+    ).toBeNull();
     expect(formalCoveStygianProductionEmbarkAllowed("cove", id, ["core"])).toBe(false);
   }
-  expect(formalCoveStygianProductionEmbarkAllowed("cove", "quest:cove:p001", [...packs])).toBe(true);
+  expect(formalCoveStygianProductionEmbarkAllowed("cove", "quest:cove:p001", [...packs])).toBe(
+    true,
+  );
   expect(sandboxExpeditionEmbarkBlockReason("cove", "quest:cove:p001", [...packs])).toBeNull();
 });
 
@@ -56,14 +61,9 @@ it("createCampaignQuest：Stygian II 依赖 #868 登记 basicQuests", () => {
   );
   if (!registered) {
     expect(() =>
-      createCampaignQuest(
-        19,
-        questId as ListedQuest["id"],
-        "stygian",
-        coreParty,
-        sources,
-        [...packs],
-      ),
+      createCampaignQuest(19, questId as ListedQuest["id"], "stygian", coreParty, sources, [
+        ...packs,
+      ]),
     ).toThrow();
     return;
   }

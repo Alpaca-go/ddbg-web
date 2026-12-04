@@ -11,6 +11,7 @@ import {
   type HeroSkillCardView,
 } from "../../../../src/index";
 import type { GameState } from "../../../../src/shared/core/command";
+import type { DungeonState } from "../../../../src/shared/dungeon/dungeon";
 import type { ResolveCard } from "../../../../src/shared/core/pressure";
 import {
   COVE_GEOMETRY_VERIFIED_TILES,
@@ -33,7 +34,7 @@ const crusaderStat = normalizedHeroStatFileSchema
 const skillCards = (skillsFile as { cards: HeroSkillCardView[] }).cards;
 const smite = skillCards.find((c) => c.id === "hero_skill:core:h01:p001")!;
 
-function altarBattle(heroArea: "C" | "I", light = 2): GameState {
+function altarBattle(heroArea: "C" | "I" | "J", light = 2): GameState {
   const areas = coveRoomTileBattleAreas(tileEleven, { coveMechanics: true });
   expect(areas.find((a) => a.id === "C")?.shamblerAltar).toBe(true);
   expect(areas.find((a) => a.id === "I")?.shamblerAltar).toBe(true);
@@ -129,8 +130,8 @@ function altarBattle(heroArea: "C" | "I", light = 2): GameState {
       },
       heroes: [{ id: "h0", dead: false }],
       activeBossThreatScriptId: SHAMBLER_I_SCRIPT_ID,
-    },
-  } as GameState;
+    } as unknown as DungeonState,
+  };
 }
 
 describe("Shambler 祭坛 × room_tile:cove:11 几何", () => {
@@ -165,10 +166,13 @@ describe("Shambler 祭坛 × room_tile:cove:11 几何", () => {
     });
     expect(wrongArea.events[0]).toMatchObject({ type: "commandRefused" });
 
-    const noBattle = applyCommand(
-      { ...altarBattle("C"), battle: undefined } as GameState,
-      { type: "useShamblersAltar", actorId: "h0", tileSection: "I" },
-    );
+    const { battle: _battle, ...outside } = altarBattle("C");
+    void _battle;
+    const noBattle = applyCommand(outside, {
+      type: "useShamblersAltar",
+      actorId: "h0",
+      tileSection: "I",
+    });
     expect(noBattle.events[0]?.type).toBe("commandRefused");
     expect((noBattle.events[0] as { message: string }).message).toContain("待确认");
   });

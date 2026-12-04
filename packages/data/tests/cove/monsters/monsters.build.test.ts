@@ -206,7 +206,7 @@ describe("Cove II／III 普通怪物资料目录（与 I 级分文件）", () =>
     );
     if (!squiffyCard || !hasMonsterSkills(squiffyCard)) throw new Error("Squiffy 缺失");
     const squiffy = squiffyCard;
-    expect(squiffy.speed).toBe(4);
+    expect(squiffy).toMatchObject({ life: 33, dodge: 4, speed: 3 });
     expect(squiffy.rules?.immunities).toEqual(["stun"]);
     for (const card of [...higherBuilt.monster_medium.cards, ...higherBuilt.monster_large.cards]) {
       if ("card_kind" in card && card.card_kind === "large_monster_reference") continue;

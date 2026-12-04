@@ -1,34 +1,31 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import additions from "../../../dictionary/print-icon-additions.json";
-import { printSourceIcon } from "../../../src/shared/print-icons";
+import { printIcon, printSourceIcon } from "../../../src/shared/print-icons";
 import { COVE_QUEST_TOKEN_HASH } from "../../../src/cove/quests/quest-cards";
 import { parseCoveQuestDistributionLines } from "../../../src/cove/quests/quest-cards.parse";
 
 const DARK_MERGE_TARGET = printSourceIcon(
   "extension/weald/raw/quest.json:quest:weald:p001:front:7",
 );
-const COVE_DARK_HASH = printSourceIcon(
-  "extension/cove/raw/quest.json:quest:cove:p001:front:10",
-);
+const COVE_DARK_HASH = printSourceIcon("extension/cove/raw/quest.json:quest:cove:p001:front:10");
 
-describe("Cove dark room 584507e207（Kyries 2026-12-03 merged_into af3ce426ec）", () => {
-  it("词典保留指纹并写明 merged_into=af3ce426ec", () => {
+describe("Cove 任务暗房图标（Kyries 2026-12-03）", () => {
+  it("词典保留印刷指纹并记录同义目标", () => {
     const row = additions.find((icon) => icon.iconId === COVE_DARK_HASH);
     expect(row).toBeDefined();
     expect(row!.rank).toBe(1233);
-    expect(row!.iconId).toBe("584507e207");
     expect(row!.key).toBe("room_type");
     expect(row!.meaning_en).toBe("Dark Room");
     expect(row!.notes).toContain(`merged_into=${DARK_MERGE_TARGET}`);
-    expect(row!.notes).toContain("9664a6209e");
+    expect(row!.notes).toContain(printIcon("room_type", 388));
     expect(row!.notes).toContain("不并入");
     expect(row!.iconId).not.toBe(DARK_MERGE_TARGET);
     expect(row!.notes).not.toContain("不入典");
     expect(row!.notes).not.toContain("展开进");
   });
 
-  it("底栏映射为 dark，与 af3ce426ec 同义", () => {
+  it("两种同义图标在任务底栏都映射为 dark", () => {
     expect(COVE_QUEST_TOKEN_HASH[COVE_DARK_HASH]).toBe("dark");
     expect(COVE_QUEST_TOKEN_HASH[DARK_MERGE_TARGET]).toBe("dark");
   });
@@ -40,7 +37,11 @@ describe("Cove dark room 584507e207（Kyries 2026-12-03 merged_into af3ce426ec�
         "utf8",
       ),
     ) as {
-      cards: { id: string; printedLines: string[]; distribution: { counts: { kind: string; count: number }[] } }[];
+      cards: {
+        id: string;
+        printedLines: string[];
+        distribution: { counts: { kind: string; count: number }[] };
+      }[];
     };
     const p001 = normalized.cards.find((c) => c.id === "quest:cove:p001")!;
     const xp = p001.printedLines.indexOf("XP");

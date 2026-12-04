@@ -12,6 +12,7 @@ import {
 } from "../../../data/src/core/quests/quest-map-pairing";
 import { asQuestMapPairingQuest, basicQuests } from "../../../data/src/core/quests/basic-quests";
 import { roomDistributionTokenTotal } from "../../../data/src/core/tiles/dungeon-layout";
+import { printSourceIcon } from "../../../data/src/shared/print-icons";
 import { rebuildLocationQuestDecks } from "../../src/shared/quest/location-quest-sources";
 import type { MonsterPoolDeckState } from "../../src/shared/core/monster-pool-runtime";
 import { dungeonMonsterPoolThrough } from "../../src/shared/core/monster-pool-runtime";
@@ -46,7 +47,7 @@ const coveSources = {
 };
 
 describe("Cove I 级开图出征（整合分支）", () => {
-  it("核准怪从正式地点牌堆部署并开战，待审怪仍保留部署", () => {
+  it("六种核准怪从正式地点牌堆部署并开战", () => {
     const game = createCoreDungeonQuest(
       17,
       "quest:cove:p002",
@@ -83,7 +84,7 @@ describe("Cove I 级开图出征（整合分支）", () => {
         },
       },
     };
-    for (const cardId of [...COVE_LEVEL_ONE_COMBAT_CARD_IDS, "monster_medium:cove:p004"]) {
+    for (const cardId of COVE_LEVEL_ONE_COMBAT_CARD_IDS) {
       const local = catalog.filter((entry) => entry.cardId === cardId);
       const common = catalog.filter(
         (entry) =>
@@ -108,120 +109,122 @@ describe("Cove I 级开图出征（整合分支）", () => {
         ),
       ).toBe(true);
       const started = applyCommand(deployed.state, { type: "startDungeonBattle" });
-      if (COVE_LEVEL_ONE_COMBAT_CARD_IDS.includes(cardId)) {
-        expect(started.events.filter((event) => event.type === "commandRefused")).toEqual([]);
-        expect(started.state.battle?.entities.some((entry) => entry.monsterCardId === cardId)).toBe(
-          true,
+      expect(started.events.filter((event) => event.type === "commandRefused")).toEqual([]);
+      expect(started.state.battle?.entities.some((entry) => entry.monsterCardId === cardId)).toBe(
+        true,
+      );
+      const card = started.state.battle!.monsters!.find((entry) => entry.id === cardId)!;
+      if (cardId === COVE_PELAGIC_GROUPER_CARD_ID) {
+        expect(card).toMatchObject({
+          life: 9,
+          speed: 2,
+          dodge: 1,
+          stanceGroups: [
+            { stances: ["aggressive", "defensive"], skill: 1 },
+            { stances: ["ranged", "support"], skill: 2 },
+          ],
+          resistances: [{ key: "bleed_resist", naming: "confirmed" }],
+        });
+      } else if (cardId === COVE_PELAGIC_SHAMAN_CARD_ID) {
+        expect(card).toMatchObject({ life: 8, speed: 3, dodge: 1 });
+        expect(readMonsterAttackView(card, 1)).toMatchObject({
+          status: "ready",
+          view: { rules: { target: { stress: { amount: 1 } } } },
+        });
+        const battle = started.state.battle!;
+        const shaman = battle.entities.find((entry) => entry.monsterCardId === cardId)!;
+        const ally = battle.entities.find(
+          (entry) => entry.side === "monster" && entry.id !== shaman.id,
+        )!;
+        const nextArea = battle.areas.find((area) => area.id === shaman.areaId)!.adjacent[0]!;
+        let rngCursor = battle.rngCursor;
+        const state = {
+          ...started.state,
+          battle: {
+            ...battle,
+            entities: battle.entities.map((entry) =>
+              entry.id === shaman.id
+                ? { ...entry, stance: "defensive" as const }
+                : entry.id === ally.id
+                  ? { ...entry, stance: "aggressive" as const, wounds: 2, areaId: nextArea }
+                  : entry,
+            ),
+            encounter: {
+              round: 1,
+              deck: ["hero" as const],
+              actedIds: [],
+              turn: { type: "monster" as const, actorId: shaman.id },
+            },
+          },
+        };
+        while (nextBattleRoll(state.seed, rngCursor) < 6) rngCursor++;
+        const support = applyCommand(
+          { ...state, battle: { ...state.battle, rngCursor } },
+          { type: "autoMonsterTurn", actorId: shaman.id },
         );
-        const card = started.state.battle!.monsters!.find((entry) => entry.id === cardId)!;
-        if (cardId === COVE_PELAGIC_GROUPER_CARD_ID) {
-          expect(card).toMatchObject({
-            life: 9,
-            speed: 2,
-            dodge: 1,
-            stanceGroups: [
-              { stances: ["aggressive", "defensive"], skill: 1 },
-              { stances: ["ranged", "support"], skill: 2 },
-            ],
-            resistances: [{ key: "bleed_resist", naming: "confirmed" }],
-          });
-        } else if (cardId === COVE_PELAGIC_SHAMAN_CARD_ID) {
-          expect(card).toMatchObject({ life: 8, speed: 3, dodge: 1 });
-          expect(readMonsterAttackView(card, 1)).toMatchObject({
+        expect(support.events).toContainEqual(
+          expect.objectContaining({
+            type: "monsterSupportResolved",
+            targetId: ally.id,
+            heal: 2,
+            statuses: [{ kind: "buff", duration: 2 }],
+          }),
+        );
+        expect(support.state.battle!.rngCursor).toBe(rngCursor + 1);
+        const melee = applyCommand(
+          {
+            ...state,
+            battle: {
+              ...state.battle,
+              entities: state.battle.entities.map((entry) =>
+                entry.id === shaman.id ? { ...entry, stance: "aggressive" as const } : entry,
+              ),
+            },
+          },
+          { type: "prepareMonsterAction", actorId: shaman.id },
+        );
+        expect(melee.state.battle?.monsterAction).toMatchObject({
+          skillSlot: 3,
+          selectionRoll: null,
+        });
+        expect(melee.state.battle!.rngCursor).toBe(battle.rngCursor);
+      } else if (cardId === "monster_medium:cove:p016") {
+        expect(card).toMatchObject({ innateProtection: true, rules: { shuffleResist: true } });
+        expect(readMonsterAttackView(card, 1)).toMatchObject({
+          status: "ready",
+          view: {
+            rules: {
+              statuses: [expect.objectContaining({ kind: "bleed", amount: 2, duration: 2 })],
+            },
+          },
+        });
+        expect(readMonsterSelfStatuses(card, 2)).toMatchObject({
+          status: "ready",
+          effects: [
+            expect.objectContaining({ kind: "guard", duration: 1 }),
+            expect.objectContaining({ kind: "buff", duration: 2 }),
+          ],
+        });
+      } else if (cardId === "monster_medium:cove:p004") {
+        expect(card).toMatchObject({ life: 10, speed: 1, dodge: 0 });
+        for (const skill of card.skills)
+          expect(readMonsterAttackView(card, skill.slot)).toMatchObject({
             status: "ready",
             view: { rules: { target: { stress: { amount: 1 } } } },
           });
-          const battle = started.state.battle!;
-          const shaman = battle.entities.find((entry) => entry.monsterCardId === cardId)!;
-          const ally = battle.entities.find(
-            (entry) => entry.side === "monster" && entry.id !== shaman.id,
-          )!;
-          const nextArea = battle.areas.find((area) => area.id === shaman.areaId)!.adjacent[0]!;
-          let rngCursor = battle.rngCursor;
-          const state = {
-            ...started.state,
-            battle: {
-              ...battle,
-              entities: battle.entities.map((entry) =>
-                entry.id === shaman.id
-                  ? { ...entry, stance: "defensive" as const }
-                  : entry.id === ally.id
-                    ? { ...entry, stance: "aggressive" as const, wounds: 2, areaId: nextArea }
-                    : entry,
-              ),
-              encounter: {
-                round: 1,
-                deck: ["hero" as const],
-                actedIds: [],
-                turn: { type: "monster" as const, actorId: shaman.id },
-              },
-            },
-          };
-          while (nextBattleRoll(state.seed, rngCursor) < 6) rngCursor++;
-          const support = applyCommand(
-            { ...state, battle: { ...state.battle, rngCursor } },
-            { type: "autoMonsterTurn", actorId: shaman.id },
-          );
-          expect(support.events).toContainEqual(
-            expect.objectContaining({
-              type: "monsterSupportResolved",
-              targetId: ally.id,
-              heal: 2,
-              statuses: [{ kind: "buff", duration: 2 }],
-            }),
-          );
-          expect(support.state.battle!.rngCursor).toBe(rngCursor + 1);
-          const melee = applyCommand(
-            {
-              ...state,
-              battle: {
-                ...state.battle,
-                entities: state.battle.entities.map((entry) =>
-                  entry.id === shaman.id ? { ...entry, stance: "aggressive" as const } : entry,
-                ),
-              },
-            },
-            { type: "prepareMonsterAction", actorId: shaman.id },
-          );
-          expect(melee.state.battle?.monsterAction).toMatchObject({
-            skillSlot: 3,
-            selectionRoll: null,
-          });
-          expect(melee.state.battle!.rngCursor).toBe(battle.rngCursor);
-        } else if (cardId === "monster_medium:cove:p016") {
-          expect(card).toMatchObject({ innateProtection: true, rules: { shuffleResist: true } });
-          expect(readMonsterAttackView(card, 1)).toMatchObject({
+      } else {
+        for (const skill of card.skills)
+          expect(readMonsterAttackView(card, skill.slot)).toMatchObject({
             status: "ready",
             view: {
+              targetDisease: true,
               rules: {
-                statuses: [expect.objectContaining({ kind: "bleed", amount: 2, duration: 2 })],
+                statuses: expect.arrayContaining([
+                  expect.objectContaining({ kind: "debuff", scope: "target" }),
+                ]),
               },
             },
           });
-          expect(readMonsterSelfStatuses(card, 2)).toMatchObject({
-            status: "ready",
-            effects: [
-              expect.objectContaining({ kind: "guard", duration: 1 }),
-              expect.objectContaining({ kind: "buff", duration: 2 }),
-            ],
-          });
-        } else {
-          for (const skill of card.skills)
-            expect(readMonsterAttackView(card, skill.slot)).toMatchObject({
-              status: "ready",
-              view: {
-                targetDisease: true,
-                rules: {
-                  statuses: expect.arrayContaining([
-                    expect.objectContaining({ kind: "debuff", scope: "target" }),
-                  ]),
-                },
-              },
-            });
-        }
-      } else {
-        expect(started.state).toBe(deployed.state);
-        expect(started.events).toEqual([expect.objectContaining({ type: "commandRefused" })]);
       }
     }
   });
@@ -256,6 +259,13 @@ describe("Cove I 级开图出征（整合分支）", () => {
           ...snapshot,
           dungeon: {
             ...d,
+            questDistribution: {
+              ...d.questDistribution!,
+              source: d.questDistribution!.source.replace(
+                `, ${printSourceIcon("extension/cove/raw/quest.json:quest:cove:p001:front:10")}→dark`,
+                "",
+              ),
+            },
             battleCatalog: {
               ...d.battleCatalog!,
               monsters: d.battleCatalog!.monsters.map((card) =>

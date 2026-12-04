@@ -4,9 +4,7 @@ import {
   ruinsMonsterPool,
   type MonsterPoolCard,
 } from "../../../../data/src/core/monsters/monster-pool";
-import {
-  coveHigherMonsterInstancesSchema,
-} from "../../../../data/src/cove/monsters/monster-pool";
+import { coveHigherMonsterInstancesSchema } from "../../../../data/src/cove/monsters/monster-pool";
 import {
   normalizeContentPacks,
   type ContentPackId,
@@ -52,14 +50,18 @@ export function buildCoveHigherMonsterPool(input: {
 export function createCoveHigherMonsterPoolState(
   input: Parameters<typeof buildCoveHigherMonsterPool>[0],
 ) {
-  const instances = buildCoveHigherMonsterPool(input);
+  buildCoveHigherMonsterPool(input);
   return {
     cards: monsterPoolCatalogSchema.parse(input.core),
     location: "cove" as const,
     coveSourceVersion: "higher-v1" as const,
     coveMonsterLevel: input.level,
     coveInstances: coveHigherMonsterInstancesSchema(input.level).parse(
-      buildCoveHigherMonsterInstances(input.level, normalizedCoveMediumHigher, normalizedCoveLargeHigher),
+      buildCoveHigherMonsterInstances(
+        input.level,
+        normalizedCoveMediumHigher,
+        normalizedCoveLargeHigher,
+      ),
     ),
     remaining: null,
     discarded: [],

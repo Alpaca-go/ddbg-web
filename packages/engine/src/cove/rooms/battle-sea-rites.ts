@@ -37,7 +37,7 @@ export function ritePushHeroTowardStart(
   };
   let choices: string[] = [];
   let rngCursor = b.rngCursor;
-  let entities = b.entities;
+  const entities = b.entities;
   for (;;) {
     const result = resolveShuffle({ entities, areas: b.areas }, intent, choices);
     if (result.status === "resolved") {
@@ -68,9 +68,7 @@ export function endRoundCoveSeaRites(result: ApplyResult): ApplyResult {
   const b = result.state.battle!;
   const riteOccupied = b.entities.some(
     (e) =>
-      e.side === "monster" &&
-      !e.dead &&
-      b.areas.find((a) => a.id === e.areaId)?.coveRiteOfTheDeep,
+      e.side === "monster" && !e.dead && b.areas.find((a) => a.id === e.areaId)?.coveRiteOfTheDeep,
   );
   if (!riteOccupied) return result;
   const level = result.state.dungeon?.explorationSetup?.dungeonLevel ?? 1;
