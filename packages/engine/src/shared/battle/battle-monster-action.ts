@@ -1,7 +1,7 @@
 import { readHagRuntimeContext } from "../../weald/bosses/hag/hag-runtime-context";
 import { preparePounderITurn } from "../../weald/bosses/pounder/pounder-i-turn";
 import { applyHagIBoil } from "../../weald/bosses/hag/hag-i-boil";
-import { isDarkestSupportSkill } from "./battle-monster-support";
+import { isMonsterSupportSkill } from "./battle-monster-support";
 import { HAG_I_CAULDRON_FULL_MONSTER_CARD_ID } from "../../weald/bosses/hag/hag-i";
 import {
   isCollectedVestalCard,
@@ -317,7 +317,7 @@ export function prepareMonsterAction(
   const support =
     isCollectedVestalCard(card.id) ||
     isBoneBearerRally(card.id, selected.skillSlot) ||
-    isDarkestSupportSkill(card.id, selected.skillSlot);
+    isMonsterSupportSkill(card.id, selected.skillSlot);
   const heroes: MonsterTargetHero[] = [];
   for (const hero of battle.entities.filter(
     (entry) => entry.side === (support ? "monster" : "hero") && !entry.dead,
@@ -327,7 +327,7 @@ export function prepareMonsterAction(
       !battle.areas.some((area) => area.id === hero.areaId)
     )
       return rejectBattleCommand(state, "角色区域不在已核实几何内（R-048）");
-    if (isDarkestSupportSkill(card.id, selected.skillSlot) && hero.id === actor.id) {
+    if (isMonsterSupportSkill(card.id, selected.skillSlot) && hero.id === actor.id) {
       const attack = readMonsterAttackView(card, selected.skillSlot);
       if (attack.status === "refused") return rejectBattleCommand(state, attack.reason);
       const range = readPrintedRange(attack.view);
@@ -391,7 +391,9 @@ export function prepareMonsterAction(
           skillSlot: selected.skillSlot,
           selectionRoll: selected.roll,
           ...selectionDetails,
-          message: "Closest / Furthest 没有有限距离英雄，原地跳过剩余回合（R-023 补充）",
+          message: support
+            ? "没有合法友方目标，原地跳过剩余回合（R24）"
+            : "Closest / Furthest 没有有限距离英雄，原地跳过剩余回合（R-023 补充）",
         },
         ...finished.events,
       ],
@@ -417,7 +419,7 @@ export function prepareMonsterAction(
         ...action,
         ...selectionDetails,
         type: "monsterActionPrepared",
-        message: "已按姿态选招并确定英雄目标",
+        message: support ? "已按姿态选招并确定友方目标" : "已按姿态选招并确定英雄目标",
       },
     ],
   });

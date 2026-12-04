@@ -52,7 +52,9 @@ export function attachVerifiedCoveMonster<
       : { innateProtection: profile.innateProtection }),
     skills: card.skills.map((skill) => {
       const rule = attacks.find((entry) => entry.slot === skill.slot);
-      const signature = COVE_ATTACK_SIGNATURES[`${card.id}:${skill.slot}`];
+      const signature = COVE_ATTACK_SIGNATURES[`${card.id}:${skill.slot}`]?.map((line) =>
+        line.replace("{amount}", String(rule?.afterAttackSelfWounds ?? "")),
+      );
       const shuffle = rule ? shuffleEffects(rule) : undefined;
       const entry = rule && {
         ...rule,

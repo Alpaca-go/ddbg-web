@@ -1,7 +1,7 @@
 import { shriekerINestAllowsEntry } from "../../weald/bosses/shrieker/shrieker-i-nest";
 import { isPounderMatchmanAction } from "../../weald/bosses/pounder/pounder-i-turn";
 import { withTeleporterAdjacency } from "../../core/rooms/battle-teleporters";
-import { isDarkestSupportSkill } from "./battle-monster-support";
+import { isMonsterSupportSkill } from "./battle-monster-support";
 import { isPyreCard } from "../../core/bosses/fanatic/pyre-skill";
 import {
   isCollectedVestalCard,
@@ -348,7 +348,7 @@ export function moveMonsterToRange(
       !(
         (isCollectedVestalCard(card?.id) ||
           isBoneBearerRally(card?.id, action.skillSlot) ||
-          isDarkestSupportSkill(card?.id, action.skillSlot) ||
+          isMonsterSupportSkill(card?.id, action.skillSlot) ||
           matchmanAction) &&
         target.side === "monster"
       )) ||
@@ -372,7 +372,7 @@ export function moveMonsterToRange(
   const probe =
     matchmanAction ||
     isCollectedVestalCard(card.id) ||
-    isDarkestSupportSkill(card.id, action.skillSlot) ||
+    isMonsterSupportSkill(card.id, action.skillSlot) ||
     isBoneBearerRally(card.id, action.skillSlot) ||
     isPyreCard(card.id)
       ? { status: "resolved" as const }

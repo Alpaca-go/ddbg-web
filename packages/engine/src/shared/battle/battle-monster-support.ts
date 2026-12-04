@@ -1,3 +1,4 @@
+import { COVE_PELAGIC_SHAMAN_CARD_ID } from "../../../../data/src/cove/monsters/monster-pool";
 import { distance, rejectBattleCommand } from "./battle";
 import type { ApplyResult, GameState } from "../core/command";
 import { finishTurn } from "../dungeon/encounter";
@@ -15,15 +16,16 @@ export type MonsterSupportResolvedEvent = {
   readonly message: string;
 };
 
-/** 已核实的最暗友方技能；目标与选招仍由印刷数据决定（R20/R24、R-048）。 */
-export function isDarkestSupportSkill(cardId: string | undefined, slot: number): boolean {
+/** 已核实的怪物友方技能；目标与选招仍由印刷数据决定（R20/R24、R-048）。 */
+export function isMonsterSupportSkill(cardId: string | undefined, slot: number): boolean {
   return (
+    (cardId === COVE_PELAGIC_SHAMAN_CARD_ID && slot === 2) ||
     (cardId === "monster_medium:p069" && slot === 2) ||
     (cardId === "monster_medium:p086" && (slot === 1 || slot === 2))
   );
 }
 
-export function playDarkestSupportSkill(
+export function playMonsterSupportSkill(
   state: GameState,
   actorId: string,
   targetId: string,
@@ -41,7 +43,7 @@ export function playDarkestSupportSkill(
     !card ||
     actor.life !== card.life ||
     actor.wounds >= card.life ||
-    !isDarkestSupportSkill(card.id, slot) ||
+    !isMonsterSupportSkill(card.id, slot) ||
     !target ||
     target.side !== "monster" ||
     target.dead ||
@@ -51,12 +53,12 @@ export function playDarkestSupportSkill(
     (action &&
       (action.actorId !== actorId || action.targetId !== targetId || action.skillSlot !== slot))
   )
-    return rejectBattleCommand(state, "最暗友方技能需要当前怪物回合与存活友方目标（R-048）");
+    return rejectBattleCommand(state, "怪物友方技能需要当前怪物回合与存活友方目标（R-048）");
   const origin = b.areas.find((a) => a.id === actor.areaId);
   const destination = b.areas.find((a) => a.id === target.areaId);
   const steps = distance(b.areas, actor.areaId, target.areaId);
   if (!origin || !destination || steps === null)
-    return rejectBattleCommand(state, "最暗友方目标区域不可达（R-048）");
+    return rejectBattleCommand(state, "怪物友方目标区域不可达（R-048）");
   const heights = { low: 0, normal: 1, high: 2 };
   const result = resolveDarkestMonsterSupport(card, slot, {
     targetSide: "monster",
@@ -86,7 +88,7 @@ export function playDarkestSupportSkill(
     },
   });
   if (moved.events.some((e) => e.type === "commandRefused"))
-    return rejectBattleCommand(state, "最暗友方技能自身位移无法完整结算（R-048）");
+    return rejectBattleCommand(state, "怪物友方技能自身位移无法完整结算（R-048）");
   return moved;
 }
 

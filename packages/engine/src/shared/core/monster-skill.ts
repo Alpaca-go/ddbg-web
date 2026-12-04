@@ -56,6 +56,7 @@ export type MonsterSkillView = Pick<
   /** 规则命名空间；effect plan / Weald 攻击都放在 rules 下。 */
   readonly rules?: SkillRules & {
     readonly effects?: MonsterEffectPlan;
+    readonly afterAttackSelfWounds?: number;
     readonly wealdAttack?: WealdMonsterAttack;
   };
   /** R-254／R-255 专属入锅效果；未印刷伤害不得补成普通攻击数字。 */

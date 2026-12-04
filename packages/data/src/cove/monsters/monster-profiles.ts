@@ -34,10 +34,13 @@ const profiles = [
     life: 8,
     pages: [1, 2, 3],
     level: 1 as const,
-    dodge: 0,
-    speed: 1,
+    dodge: 1,
+    speed: 3,
     stanceSlots: 1 as const,
-    stanceGroups: [{ stances: [...COVE_MONSTER_STANCES], rollTable: roll15 }],
+    stanceGroups: [
+      { stances: ["aggressive" as const], skill: 3 as const },
+      { stances: ["defensive", "ranged", "support"] as const, rollTable: roll15 },
+    ],
     resistanceIcons: [
       printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p001:front:11"),
     ],
@@ -52,7 +55,7 @@ const profiles = [
     pages: [4, 5, 6],
     level: 1 as const,
     dodge: 0,
-    speed: 0,
+    speed: 1,
     stanceSlots: 1 as const,
     stanceGroups: [{ stances: [...COVE_MONSTER_STANCES], rollTable: roll19 }],
     resistanceIcons: [

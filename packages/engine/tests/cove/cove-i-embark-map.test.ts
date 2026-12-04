@@ -19,7 +19,9 @@ import { applyCommand } from "../../src/shared/core/command";
 import {
   COVE_LEVEL_ONE_COMBAT_CARD_IDS,
   COVE_PELAGIC_GROUPER_CARD_ID,
+  COVE_PELAGIC_SHAMAN_CARD_ID,
 } from "../../../data/src/cove/monsters/monster-pool";
+import { nextBattleRoll } from "../../src/shared/dungeon/encounter";
 import { readMonsterAttackView } from "../../src/shared/core/monster-skill";
 import { readMonsterSelfStatuses } from "../../src/shared/core/monster-self-status";
 import { createQuestSave, loadQuestSave } from "../../src/shared/quest/quest-save";
@@ -123,6 +125,69 @@ describe("Cove I 级开图出征（整合分支）", () => {
             ],
             resistances: [{ key: "bleed_resist", naming: "confirmed" }],
           });
+        } else if (cardId === COVE_PELAGIC_SHAMAN_CARD_ID) {
+          expect(card).toMatchObject({ life: 8, speed: 3, dodge: 1 });
+          expect(readMonsterAttackView(card, 1)).toMatchObject({
+            status: "ready",
+            view: { rules: { target: { stress: { amount: 1 } } } },
+          });
+          const battle = started.state.battle!;
+          const shaman = battle.entities.find((entry) => entry.monsterCardId === cardId)!;
+          const ally = battle.entities.find(
+            (entry) => entry.side === "monster" && entry.id !== shaman.id,
+          )!;
+          const nextArea = battle.areas.find((area) => area.id === shaman.areaId)!.adjacent[0]!;
+          let rngCursor = battle.rngCursor;
+          const state = {
+            ...started.state,
+            battle: {
+              ...battle,
+              entities: battle.entities.map((entry) =>
+                entry.id === shaman.id
+                  ? { ...entry, stance: "defensive" as const }
+                  : entry.id === ally.id
+                    ? { ...entry, stance: "aggressive" as const, wounds: 2, areaId: nextArea }
+                    : entry,
+              ),
+              encounter: {
+                round: 1,
+                deck: ["hero" as const],
+                actedIds: [],
+                turn: { type: "monster" as const, actorId: shaman.id },
+              },
+            },
+          };
+          while (nextBattleRoll(state.seed, rngCursor) < 6) rngCursor++;
+          const support = applyCommand(
+            { ...state, battle: { ...state.battle, rngCursor } },
+            { type: "autoMonsterTurn", actorId: shaman.id },
+          );
+          expect(support.events).toContainEqual(
+            expect.objectContaining({
+              type: "monsterSupportResolved",
+              targetId: ally.id,
+              heal: 2,
+              statuses: [{ kind: "buff", duration: 2 }],
+            }),
+          );
+          expect(support.state.battle!.rngCursor).toBe(rngCursor + 1);
+          const melee = applyCommand(
+            {
+              ...state,
+              battle: {
+                ...state.battle,
+                entities: state.battle.entities.map((entry) =>
+                  entry.id === shaman.id ? { ...entry, stance: "aggressive" as const } : entry,
+                ),
+              },
+            },
+            { type: "prepareMonsterAction", actorId: shaman.id },
+          );
+          expect(melee.state.battle?.monsterAction).toMatchObject({
+            skillSlot: 3,
+            selectionRoll: null,
+          });
+          expect(melee.state.battle!.rngCursor).toBe(battle.rngCursor);
         } else if (cardId === "monster_medium:cove:p016") {
           expect(card).toMatchObject({ innateProtection: true, rules: { shuffleResist: true } });
           expect(readMonsterAttackView(card, 1)).toMatchObject({
@@ -161,72 +226,76 @@ describe("Cove I 级开图出征（整合分支）", () => {
     }
   });
 
-  it("Cove 出征可重放旧占位存档，玩家状态仍严格比对", () => {
-    const start = {
-      seed: 17,
-      questId: "quest:cove:p002" as const,
-      mode: "radiant" as const,
-      party: coreParty.map((hero) => ({ ...hero, skillIds: [...hero.skillIds] })),
-      contentPacks: [...packs],
-    };
-    const game = createCoreDungeonQuest(
-      start.seed,
-      start.questId,
-      start.mode,
-      coreParty,
-      coveSources,
-      false,
-      null,
-      packs,
-    );
-    const save = createQuestSave(start, [], game, coveSources);
-    const old = structuredClone(save);
-    const snapshot = old.snapshot as unknown as typeof game;
-    const d = snapshot.dungeon!;
-    const restoredOld = {
-      ...old,
-      snapshot: {
-        ...snapshot,
-        dungeon: {
-          ...d,
-          battleCatalog: {
-            ...d.battleCatalog!,
-            monsters: d.battleCatalog!.monsters.map((card) =>
-              COVE_LEVEL_ONE_COMBAT_CARD_IDS.includes(card.id)
-                ? {
-                    id: card.id,
-                    name: card.name,
-                    level: 1,
-                    life: 1,
-                    dodge: 0,
-                    speed: 0,
-                    stanceSlots: 1,
-                    type_position_tags: card.type_position_tags,
-                    stanceGroups: [],
-                    resistances: [],
-                    immunities: [],
-                    skills: [],
-                    verification: { unverified: true },
-                  }
-                : card,
-            ),
-          },
-          monsterPool: {
-            ...d.monsterPool!,
-            coveInstances: d.monsterPool!.coveInstances!.map((entry) => ({
-              ...entry,
-              combatReady: false,
-            })),
+  it.each([[COVE_LEVEL_ONE_COMBAT_CARD_IDS], [[COVE_PELAGIC_SHAMAN_CARD_ID]]] as const)(
+    "Cove 出征可重放旧占位存档 %j，玩家状态仍严格比对",
+    (legacyIds) => {
+      const start = {
+        seed: 17,
+        questId: "quest:cove:p002" as const,
+        mode: "radiant" as const,
+        party: coreParty.map((hero) => ({ ...hero, skillIds: [...hero.skillIds] })),
+        contentPacks: [...packs],
+      };
+      const game = createCoreDungeonQuest(
+        start.seed,
+        start.questId,
+        start.mode,
+        coreParty,
+        coveSources,
+        false,
+        null,
+        packs,
+      );
+      const save = createQuestSave(start, [], game, coveSources);
+      const old = structuredClone(save);
+      const snapshot = old.snapshot as unknown as typeof game;
+      const d = snapshot.dungeon!;
+      const restoredOld = {
+        ...old,
+        snapshot: {
+          ...snapshot,
+          dungeon: {
+            ...d,
+            battleCatalog: {
+              ...d.battleCatalog!,
+              monsters: d.battleCatalog!.monsters.map((card) =>
+                (legacyIds as readonly string[]).includes(card.id)
+                  ? {
+                      id: card.id,
+                      name: card.name,
+                      level: 1,
+                      life: 1,
+                      dodge: 0,
+                      speed: 0,
+                      stanceSlots: 1,
+                      type_position_tags: card.type_position_tags,
+                      stanceGroups: [],
+                      resistances: [],
+                      immunities: [],
+                      skills: [],
+                      verification: { unverified: true },
+                    }
+                  : card,
+              ),
+            },
+            monsterPool: {
+              ...d.monsterPool!,
+              coveInstances: d.monsterPool!.coveInstances!.map((entry) => ({
+                ...entry,
+                combatReady:
+                  entry.combatReady && !(legacyIds as readonly string[]).includes(entry.cardId),
+              })),
+            },
           },
         },
-      },
-    };
-    expect(loadQuestSave(restoredOld, coveSources).game).toEqual(
-      loadQuestSave(save, coveSources).game,
-    );
-    restoredOld.snapshot.dungeon.gold++;
-    expect(() => loadQuestSave(restoredOld, coveSources)).toThrow(/快照与回放不一致/);
-  });
+      };
+      expect(loadQuestSave(restoredOld, coveSources).game).toEqual(
+        loadQuestSave(save, coveSources).game,
+      );
+      restoredOld.snapshot.dungeon.gold++;
+      expect(() => loadQuestSave(restoredOld, coveSources)).toThrow(/快照与回放不一致/);
+    },
+  );
   it("未选 Cove 包时不重建地点牌堆", () => {
     expect(() => rebuildLocationQuestDecks(coveSources, "cove", 1, ["core"])).toThrow(/Cove/);
   });

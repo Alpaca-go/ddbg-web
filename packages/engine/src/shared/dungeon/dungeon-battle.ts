@@ -121,6 +121,8 @@ import { createRng } from "../core/rng";
 import type { ApplyResult, GameState } from "../core/command";
 import type { DungeonState } from "./dungeon";
 import { readMonsterAttackView, resolveMonsterSkillEffects } from "../core/monster-skill";
+import { isMonsterSupportSkill } from "../battle/battle-monster-support";
+import { resolveDarkestMonsterSupport } from "../../core/darkest/darkest-monster-support";
 import { readPrintedRange, readPrintedTargets } from "../../core/heroes/hero-skill";
 import type { HeroSkillResolution } from "../../core/heroes/hero-skill";
 import { applyBattleSkillStatuses } from "../battle/battle-skill-status";
@@ -430,6 +432,15 @@ export function startDungeonBattle(state: GameState): ApplyResult {
         targets = readPrintedTargets(attack.view);
       if (range.kind !== "exact" || targets.kind !== "exact")
         return refuse(`${card.name} 的技能射程 / 目标尚未完整接入`);
+      if (isMonsterSupportSkill(card.id, skill.slot)) {
+        const support = resolveDarkestMonsterSupport(card, skill.slot, {
+          targetSide: "monster",
+          targetWounds: 0,
+          areaDistance: range.distance,
+        });
+        if (support.status === "refused") return refuse(`${card.name}：${support.reason}`);
+        continue;
+      }
       const probe = resolveMonsterSkillEffects(
         card,
         skill.slot,

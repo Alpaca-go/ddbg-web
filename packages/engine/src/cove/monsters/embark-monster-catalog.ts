@@ -109,32 +109,51 @@ function projectCoveEncounterMonster(
     immunities: profile.immunities.map((key) => ({ key: `${key}_resist`, naming: "confirmed" })),
     skills: source.skills.map((skill) => {
       const attack = skill.rules!.coveAttack!;
-      const { crit, criticalDamage, acc, damage, range, targets } = attack;
+      const { crit, criticalDamage, acc, damage, range, targets, afterAttackSelfWounds } = attack;
       if (skill.target !== attack.target)
         throw new Error(`Cove 普通攻击字段不完整：${identity.id} / ${skill.slot}`);
       const self = attack.target === "Self";
+      const ally = attack.target === "Most Wounded Monster";
       const rangeIcon = confirmedIcon("range");
       const effects = attack.effects;
       const effectLines: SkillSegment[][] = [];
       if (effects?.length) {
-        const line = self ? [icon("self_effects"), text("Self")] : [icon("target_effects")];
-        for (const [index, effect] of effects.entries()) {
-          if (index) line.push(text(","));
-          if (effect.type === "status" && effect.scope === (self ? "self" : "target")) {
-            if (effect.amount !== undefined) line.push(text(String(effect.amount)));
-            line.push(icon(effect.kind), text(`${effect.duration}t`));
-          } else if (effect.type === "shuffle" && effect.scope === "target" && !self) {
-            line.push(
-              icon("shuffle"),
-              text((effect.direction === "push" ? "Push" : "Pull") + effect.distance),
+        let previousScope: "self" | "target" | undefined;
+        for (const effect of effects) {
+          const scope = effect.type === "damageBonus" ? "target" : effect.scope;
+          if (scope !== previousScope) {
+            effectLines.push(
+              scope === "self" ? [icon("self_effects"), text("Self")] : [icon("target_effects")],
             );
-          } else if (effect.type === "disease" && !self) {
-            line.push(icon("disease"));
+            previousScope = scope;
           } else {
-            throw new Error(`Cove 普通攻击含未接线效果：${identity.id} / ${skill.slot}`);
+            effectLines.at(-1)!.push(text(","));
+          }
+          const line = effectLines.at(-1)!;
+          switch (effect.type) {
+            case "status":
+              if (effect.amount !== undefined) line.push(text(String(effect.amount)));
+              line.push(icon(effect.kind), text(`${effect.duration}t`));
+              break;
+            case "shuffle":
+              line.push(
+                icon("shuffle"),
+                text((effect.direction === "push" ? "Push" : "Pull") + effect.distance),
+              );
+              break;
+            case "stress":
+              line.push(icon("stress"), text(`+${effect.amount}`));
+              break;
+            case "heal":
+              line.push(icon("heal"), text(String(effect.amount)));
+              break;
+            case "disease":
+              line.push(icon("disease"));
+              break;
+            default:
+              throw new Error(`Cove 普通攻击含未接线效果：${identity.id} / ${skill.slot}`);
           }
         }
-        effectLines.push(line);
       }
       const effectPlan = effects?.length
         ? {
@@ -152,7 +171,10 @@ function projectCoveEncounterMonster(
         name: attack.name,
         target: attack.target,
         effect_lines: effectLines,
-        rules: effectPlan,
+        rules: {
+          ...effectPlan,
+          ...(afterAttackSelfWounds === undefined ? {} : { afterAttackSelfWounds }),
+        },
       };
       if (self)
         return {
@@ -163,6 +185,18 @@ function projectCoveEncounterMonster(
             [icon("skill_number"), text(`${skill.slot} ${attack.name} Self`)],
             ...effectLines,
           ],
+        };
+      if (ally && range !== undefined && targets === 1)
+        return {
+          ...base,
+          printed_labels: [],
+          unlabeled_numbers: [
+            {
+              numeric: range,
+              anchor: { type: "beside_icon", left_icon: rangeIcon, inside_icon: null },
+            },
+          ],
+          lines: [[icon("range"), text(String(range)), icon("target_monster")], ...effectLines],
         };
       if (
         crit === undefined ||
@@ -198,7 +232,13 @@ function projectCoveEncounterMonster(
             anchor: { type: "beside_icon" as const, left_icon: rangeIcon, inside_icon: null },
           },
         ],
-        lines: [...lines, ...effectLines],
+        lines: [
+          ...lines,
+          ...effectLines,
+          ...(afterAttackSelfWounds === undefined
+            ? []
+            : [[text(`After resolving the attack: Self takes ${afterAttackSelfWounds} wounds`)]]),
+        ],
       };
     }),
     verification: { unverified: false },

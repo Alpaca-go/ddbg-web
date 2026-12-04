@@ -84,7 +84,10 @@ import { applyCoveCircleOfProtectionOnBattleStart } from "../../cove/rooms/battl
 import { beginHeroTurnCoveDeepPool } from "../../cove/rooms/battle-deep-pool";
 import { endTurnCoveSharpStones } from "../../cove/rooms/battle-sharp-stones";
 import { endTurnCoveTwinIdols } from "../../cove/rooms/battle-twin-idols";
-import { endRoundCoveSeaRites, snapshotCoveHeroStartAreas } from "../../cove/rooms/battle-sea-rites";
+import {
+  endRoundCoveSeaRites,
+  snapshotCoveHeroStartAreas,
+} from "../../cove/rooms/battle-sea-rites";
 import { withCoveEchoAfterBattleUpdate } from "../../cove/rooms/battle-echo";
 import { rejectIfWealdZeroCapacityEndTurn } from "../../weald/mechanics";
 import { applyFanaticIPyreBattleStart } from "../../core/bosses/fanatic/fanatic-i-combat-runtime";
@@ -854,6 +857,49 @@ export function recordEncounterSkill(
   };
 }
 
+function applyMonsterAfterAttackWounds(
+  result: ApplyResult,
+  resolved: MonsterSkillResolvedEvent,
+): ApplyResult {
+  const battle = result.state.battle!;
+  if (battle.shuffleIntents.length || battle.shuffleContinuation !== null) return result;
+  const actor = battle.entities.find((entity) => entity.id === resolved.actorId);
+  const card = battle.monsters?.find((monster) => monster.id === actor?.monsterCardId);
+  if (
+    !actor ||
+    actor.side !== "monster" ||
+    actor.dead ||
+    actor.life === undefined ||
+    !card ||
+    card.verification.unverified
+  )
+    return result;
+  const amount = card.skills.find((skill) => skill.slot === resolved.skillSlot)?.rules
+    ?.afterAttackSelfWounds;
+  if (amount === undefined) return result;
+  const wounds = actor.wounds + amount;
+  return {
+    state: {
+      ...result.state,
+      battle: {
+        ...battle,
+        entities: battle.entities.map((entity) =>
+          entity.id === actor.id ? { ...actor, wounds, dead: wounds >= actor.life! } : entity,
+        ),
+      },
+    },
+    events: [
+      ...result.events,
+      {
+        type: "passiveTriggered",
+        entityId: actor.id,
+        trigger: "afterAttackSelfWounds",
+        message: `${actor.id}：攻击结算后承受 ${amount} 点伤口`,
+      },
+    ],
+  };
+}
+
 /** 已选怪物技能结算完毕才结束回合；反弹死亡按 R24–25 补姿态空位。 */
 export function recordMonsterSkill(
   result: ApplyResult,
@@ -1049,14 +1095,22 @@ export function recordMonsterSkill(
   if (!battle?.encounter || battle.encounter.turn.type !== "monster") return result;
   const pressure = resolveBattlePressure(result);
   if (pressure.events.some((event) => event.type === "commandRefused")) return pressure;
+  const afterAttack = applyMonsterAfterAttackWounds(pressure, resolved);
   const ids = [
     ...casualtyIds,
     ...pressureCasualties(battle, pressure),
+    ...(afterAttack === pressure
+      ? []
+      : newlyDefeatedIds(pressure.state.battle!, afterAttack.state.battle!.entities)),
     ...(resolved.actorDead ? [resolved.actorId] : []),
   ];
-  const release = beginHagIRelease(pressure, { type: "monsterSkill", resolved, casualtyIds: ids });
+  const release = beginHagIRelease(afterAttack, {
+    type: "monsterSkill",
+    resolved,
+    casualtyIds: ids,
+  });
   if (release) return release;
-  const removed = removeCasualties(pressure, ids);
+  const removed = removeCasualties(afterAttack, ids);
   const hagSecond = continueHagIIntoPot(removed, resolved);
   if (hagSecond) return hagSecond;
   const morphed = chainHagICauldronFullAfterIntoThePot(removed, resolved);

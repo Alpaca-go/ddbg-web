@@ -7,7 +7,10 @@ import {
 import { normalizedMonsterLargeFileSchema } from "../../shared/schema";
 
 export const COVE_PELAGIC_GROUPER_CARD_ID = "monster_medium:cove:p007";
+export const COVE_PELAGIC_SHAMAN_CARD_ID = "monster_medium:cove:p001";
 export const COVE_LEVEL_ONE_COMBAT_CARD_IDS: readonly string[] = [
+  COVE_PELAGIC_SHAMAN_CARD_ID,
+  "monster_medium:cove:p004",
   COVE_PELAGIC_GROUPER_CARD_ID,
   "monster_medium:cove:p010",
   "monster_medium:cove:p013",

@@ -6,17 +6,17 @@
 
 ## 已录入（R-COVE-230 / R-COVE-232）
 
-| Canonical ID               | 名称             |  级 | Speed | Life | 抗性 / 免疫（语义）         | 选招               |
-| -------------------------- | ---------------- | --: | ----: | ---: | --------------------------- | ------------------ |
-| `monster_medium:cove:p001` | Pelagic Shaman   |   I |     1 |    8 | bleed                       | 1–5/6–10（三技能） |
-| `monster_medium:cove:p004` | Drowned Thrall   |   I |     0 |   10 | stun                        | 1–9/10             |
-| `monster_medium:cove:p007` | Pelagic Grouper  |   I |     1 |    9 | bleed                       | 1–5/6–10           |
-| `monster_medium:cove:p010` | Deep Stinger     |   I |     1 |    7 | stun + bleed                | 1–5/6–10           |
-| `monster_medium:cove:p013` | Sea Maggot       |   I |     0 |    4 | stun                        | 仅技能 1           |
-| `monster_medium:cove:p016` | Pelagic Guardian |   I |     0 |   16 | bleed + shuffle 抗          | 1–8/9–10           |
-| `monster_medium:cove:p020` | Squiffy Ghast    | III |     4 |   33 | bleed 抗，stun 免           | 1–3/4–10           |
-| `monster_large:cove:p001`  | Uca Major        |  II |     1 |   39 | stun + bleed 抗，shuffle 免 | 1–5/6–10           |
-| `monster_large:cove:p002`  | Uca Major        |  II |     1 |   39 | 同 p001                     | 同 p001            |
+| Canonical ID               | 名称             |  级 | Speed | Life | 抗性 / 免疫（语义）         | 选招                      |
+| -------------------------- | ---------------- | --: | ----: | ---: | --------------------------- | ------------------------- |
+| `monster_medium:cove:p001` | Pelagic Shaman   |   I |     3 |    8 | bleed                       | 进攻固定 3，其余 1–5/6–10 |
+| `monster_medium:cove:p004` | Drowned Thrall   |   I |     1 |   10 | stun                        | 1–9/10                    |
+| `monster_medium:cove:p007` | Pelagic Grouper  |   I |     1 |    9 | bleed                       | 1–5/6–10                  |
+| `monster_medium:cove:p010` | Deep Stinger     |   I |     1 |    7 | stun + bleed                | 1–5/6–10                  |
+| `monster_medium:cove:p013` | Sea Maggot       |   I |     0 |    4 | stun                        | 仅技能 1                  |
+| `monster_medium:cove:p016` | Pelagic Guardian |   I |     0 |   16 | bleed + shuffle 抗          | 1–8/9–10                  |
+| `monster_medium:cove:p020` | Squiffy Ghast    | III |     4 |   33 | bleed 抗，stun 免           | 1–3/4–10                  |
+| `monster_large:cove:p001`  | Uca Major        |  II |     1 |   39 | stun + bleed 抗，shuffle 免 | 1–5/6–10                  |
+| `monster_large:cove:p002`  | Uca Major        |  II |     1 |   39 | 同 p001                     | 同 p001                   |
 
 `monster_medium:cove:p018` 保持 `large_monster_reference`，不写入战斗面。
 
@@ -32,17 +32,14 @@
 
 ## 仍待确认（效果图标）
 
-| 实体             | 技能                           | 印刷副效（未写入语义 effects）                                      |
-| ---------------- | ------------------------------ | ------------------------------------------------------------------- |
-| Deep Stinger     | Shocker                        | 1t stun? + 1t debuff/blight? + 未命名图标                           |
-| Deep Stinger     | Salty Gouge                    | 2×2t bleed? + 2t 副效 + 未命名图标                                  |
-| Pelagic Shaman   | Stress Wave / Call of the Deep | +1 压力、治疗 9、2t 副效                                            |
-| Pelagic Shaman   | 技能 3                         | 脚注角标「3」含义                                                   |
-| Drowned Thrall   | 两技能                         | +1 压力；The Revenge 结算后 10♥                                     |
-| Sea Maggot       | Brine                          | 2t 副效 + 未命名图标                                                |
-| Pelagic Guardian | Octosestus / Barnacle Barrier  | 2t 副效、Self 增益行                                                |
-| Squiffy Ghast    | 两技能                         | 2t 副效、红卡 `d47ccadef0`（仅出现在 lines_raw，未进 effect_lines） |
-| Uca Major        | Arterial Pinch                 | 3×3t + 2t 副效图标语义                                              |
+| 实体             | 技能                          | 印刷副效（未写入语义 effects）                                      |
+| ---------------- | ----------------------------- | ------------------------------------------------------------------- |
+| Deep Stinger     | Shocker                       | 1t stun? + 1t debuff/blight? + 未命名图标                           |
+| Deep Stinger     | Salty Gouge                   | 2×2t bleed? + 2t 副效 + 未命名图标                                  |
+| Sea Maggot       | Brine                         | 2t 副效 + 未命名图标                                                |
+| Pelagic Guardian | Octosestus / Barnacle Barrier | 2t 副效、Self 增益行                                                |
+| Squiffy Ghast    | 两技能                        | 2t 副效、红卡 `d47ccadef0`（仅出现在 lines_raw，未进 effect_lines） |
+| Uca Major        | Arterial Pinch                | 3×3t + 2t 副效图标语义                                              |
 
 ## 明确未做
 
@@ -63,8 +60,8 @@ Pelagic Grouper（medium FRONT p7–9）的 Seaward Slash 与 Spearfishing 均�
 | Deep Stinger（p10–12）     | 三张副本已接正式战斗。Shocker 结算 Stun 1t、Debuff 1t、Disease。Salty Gouge 结算 Bleed 2×2t、Debuff 2t、Disease。                         |
 | Sea Maggot（p13–15）       | 三张副本已接正式战斗。Brine 结算 Debuff 2t、Disease。Siren 召唤物同一处修正在独立 Boss PR。                                               |
 | Pelagic Guardian（p16–17） | 两张副本已接正式战斗。Octosestus 施加 Bleed 2×2t，Barnacle Barrier 无需攻骰，施加自身 Guard 1t、Buff 2t。Siren 的 II 级召唤版本仍待比对。 |
-| Drowned Thrall（p4–6）     | The Revenge 的 10 点伤口已有 12 月 3 日核准记录。需落实攻击结算后的受伤主体、时序及死亡交接。                                             |
-| Pelagic Shaman（p1–3）     | 需核 Call of the Deep 的治疗和 Buff 目标，以及技能 3 的选招条件。                                                                         |
+| Drowned Thrall（p4–6）     | 三张副本已接正式战斗，2026-12-04 核对见下。                                                                                               |
+| Pelagic Shaman（p1–3）     | 三张副本已接正式战斗，2026-12-04 核对见下。                                                                                               |
 
 图标依据见 [12 月 3 日 13 枚词典记录](./cove-kyries-2026-12-03-13-icons-dictionary.md) 与 [10 点伤口核准](./cove-t62u-merged-into-2026-12-03.md)。
 
@@ -73,3 +70,22 @@ II 级 Uca Major 的 Arterial Pinch 现有提取为 Bleed 3×3t、Debuff 2t，Ti
 ## 普通 I 级战斗面复核
 
 对照中型怪物 FRONT p7、p10、p13、p16 与核心规则书 R24。Pelagic Grouper 和 Deep Stinger 都是 Dodge 1、Speed 2。Pelagic Grouper 在进攻／防御固定用技能 1，远程／辅助固定用技能 2。Sea Maggot 和 Pelagic Guardian 都是 Dodge 0、Speed 1，胸甲标记为常驻 Protection。Guardian 左栏还印有位移抗性。以上复核只涉及普通出征目录，Boss 召唤面另行对齐。
+
+## 2026-12-04 Pelagic Shaman
+
+逐页核对 Cove 中型怪物 FRONT p1–3，并按核心规则书 p19–20、p24（规格书 §6.5、§6.10）解释属性栏、效果作用域和姿态组。I 级后排三张副本使用 Life 8、Dodge 1、Speed 3、流血抗性。进攻固定使用技能 3，防御、远程和辅助共用 d10 表，1–5 使用技能 1，6–10 使用技能 2。
+
+- Stress Wave 精确射程 2，以英雄最多的区域为目标，最多选两名英雄。自身 Push 1，命中目标压力 +1。
+- Call of the Deep 精确射程 1，选择伤口最多的友方怪物，平手按姿态。该目标治疗 9 并获得 Buff 2t，结算不掷攻击骰。
+- Ceremonial Cut 精确射程 0，选择最近英雄。Crit 1/伤害 6，Acc 7/伤害 3。
+
+普通出征场景覆盖牌堆部署、开战校验、无攻击骰的治疗和增益、进攻姿态固定选招，以及仅 Shaman 为占位的旧档严格回放。Siren III 的单独召唤目录与 Boss 出征另行接线。重新生成 Cove 怪物目录时同步带入基线已经登记的印刷图标语义。
+
+## 2026-12-04 Drowned Thrall
+
+逐页核对 Cove 中型怪物 FRONT p4–6。I 级前排三张副本使用 Life 10、Dodge 0、Speed 1 和眩晕抗性。四种姿态共用 d10 表。1–9 使用 Gargling Grab，10 使用 The Revenge。
+
+- Gargling Grab 精确射程 0，选择最近的一名英雄。命中目标压力 +1。
+- The Revenge 精确射程 1，以英雄最多的区域为目标，最多四名英雄共用一次攻骰。自身先 Pull 1，命中目标压力 +1。整次攻击结算完毕后，自身只承受一次 10 点伤口，按核心规则书 p24–25 处理阵亡、补位与胜负。10 点伤口采用 [12 月 3 日 F56 核准](./cove-t62u-merged-into-2026-12-03.md)。
+
+本轮完成常规出征接线。最终集中测试时更新 17 张 I 级当地实体的参战断言，并覆盖 The Revenge 的多目标结算、位移续接、一次性自身伤口、阵亡和旧占位存档。III 级 Squiffy Ghast 是普通怪物牌池的下一项，Offkilter Jig 的负面怪癖结算仍有待确认项。

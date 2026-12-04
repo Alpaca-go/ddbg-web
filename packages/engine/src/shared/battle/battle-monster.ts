@@ -2,7 +2,7 @@ import { readHagRuntimeContext } from "../../weald/bosses/hag/hag-runtime-contex
 import { withToxicMushrooms } from "../../weald/rooms/battle-toxic-mushrooms";
 import { isPounderMatchmanAction } from "../../weald/bosses/pounder/pounder-i-turn";
 import { applyPounderIFireInTheHole } from "../../weald/bosses/pounder/pounder-i-fire";
-import { isDarkestSupportSkill, playDarkestSupportSkill } from "./battle-monster-support";
+import { isMonsterSupportSkill, playMonsterSupportSkill } from "./battle-monster-support";
 import { captureHagHero } from "../../weald/bosses/hag/hag-i-captive";
 import { HAG_I_CAULDRON_FULL_MONSTER_CARD_ID } from "../../weald/bosses/hag/hag-i";
 import { isPyreCard, playPyreSkill } from "../../core/bosses/fanatic/pyre-skill";
@@ -209,8 +209,8 @@ export function playMonsterSkill(
     return rejectBattleCommand(state, "R-255：Boil 只允许从锅回合选招入口结算锅内英雄");
   if (actor?.monsterCardId === "monster_medium:p104" && command.skillSlot === 1)
     return playWhiteCellReconstitute(state, command.actorId, command.targetId, command.skillSlot);
-  if (isDarkestSupportSkill(actor?.monsterCardId, command.skillSlot))
-    return playDarkestSupportSkill(state, command.actorId, command.targetId, command.skillSlot);
+  if (isMonsterSupportSkill(actor?.monsterCardId, command.skillSlot))
+    return playMonsterSupportSkill(state, command.actorId, command.targetId, command.skillSlot);
   if (isPyreCard(actor?.monsterCardId))
     return playPyreSkill(state, command.actorId, command.targetId, command.skillSlot);
   if (

@@ -13,7 +13,7 @@ export const COVE_ATTACK_SIGNATURES: Readonly<Partial<Record<string, readonly st
   ],
   "monster_medium:cove:p004:2": [
     `{${printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p004:front:33")}}Self{${printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p004:front:29")}}Pull1,{${printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p004:front:18")}}{${printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p004:front:17")}}+1`,
-    `afterresolvingtheattack:10{${printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p004:front:32")}}`,
+    `afterresolvingtheattack:{amount}{${printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p004:front:32")}}`,
   ],
   "monster_medium:cove:p010:1": [
     `{${printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p010:front:21")}}{${printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p010:front:11")}}1t,{${printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p010:front:19")}}1t,{${printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p010:front:20")}}`,

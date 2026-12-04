@@ -53,7 +53,9 @@ function canonicalReplay(game: GameState, legacySave: boolean): string {
   return canonical({ ...game, trinketChoice });
 }
 
-function legacyCoveMonsterSnapshot(game: GameState): GameState | undefined {
+function legacyCoveMonsterSnapshot(game: GameState, saved: unknown): GameState | undefined {
+  const oldCards = (saved as GameState | null)?.dungeon?.battleCatalog?.monsters;
+  if (!Array.isArray(oldCards)) return undefined;
   const d = game.dungeon;
   const pool = d?.monsterPool;
   const catalog = d?.battleCatalog;
@@ -61,22 +63,22 @@ function legacyCoveMonsterSnapshot(game: GameState): GameState | undefined {
     pool?.coveSourceVersion === undefined
       ? COVE_LEVEL_ONE_COMBAT_CARD_IDS
       : COVE_LEVEL_TWO_COMBAT_CARD_IDS;
-  if (
-    !d ||
-    pool?.location !== "cove" ||
-    !pool.coveInstances ||
-    !catalog ||
-    game.battle?.entities.some((entity) => ids.includes(entity.monsterCardId ?? ""))
-  )
-    return undefined;
+  if (!d || pool?.location !== "cove" || !pool.coveInstances || !catalog) return undefined;
   const placeholders = new Map(
     catalog.monsters.flatMap((card) =>
-      ids.includes(card.id) && "skills" in card && !card.verification.unverified
+      ids.includes(card.id) &&
+      "skills" in card &&
+      !card.verification.unverified &&
+      oldCards.some((old) => old?.id === card.id && old.verification?.unverified === true)
         ? [[card.id, legacyCoveMonster(card)] as const]
         : [],
     ),
   );
-  if (!placeholders.size) return undefined;
+  if (
+    !placeholders.size ||
+    game.battle?.entities.some((entity) => placeholders.has(entity.monsterCardId ?? ""))
+  )
+    return undefined;
   return {
     ...game,
     dungeon: {
@@ -391,7 +393,7 @@ export function loadQuestSave(
     );
   if (restoredKey !== snapshotKey) {
     // 只比对可信回放的旧占位投影，牌堆顺序、RNG 和玩家状态仍逐项匹配。
-    const legacyCove = legacyCoveMonsterSnapshot(restored.game);
+    const legacyCove = legacyCoveMonsterSnapshot(restored.game, save.snapshot);
     if (legacyCove && canonicalReplay(legacyCove, legacySave) === snapshotKey)
       snapshotKey = restoredKey;
   }
