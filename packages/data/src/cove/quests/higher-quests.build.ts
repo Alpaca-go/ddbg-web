@@ -11,7 +11,7 @@ import {
   parseHigherQuestLevel,
   parseHigherQuestTitle,
 } from "./quest-cards.parse";
-import { coveQuestHigherCardsSchema, type CoveQuestHigherCards } from "./quest-cards-higher";
+import { coveQuestHigherCardsSchema, type CoveQuestHigherCards } from "./higher-quests";
 
 export function buildCoveHigherQuestCards(raw: RawFile): CoveQuestHigherCards {
   assertCoveQuestRaw(raw);

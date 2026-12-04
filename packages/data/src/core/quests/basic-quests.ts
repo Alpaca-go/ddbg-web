@@ -1,6 +1,6 @@
 import coreQuestCards from "../../../normalized/corebox/quest_cards.json";
 import coveQuestCards from "../../../normalized/extension/cove/quest_cards.json";
-import coveQuestHigherCards from "../../../normalized/extension/cove/quest_cards_higher.json";
+import coveQuestHigherCards from "../../../normalized/extension/cove/higher_quests.json";
 import { COVE_UNCLEAN_BY_QUEST } from "../../cove/quests/runtime-quest-flags";
 import wealdQuestCards from "../../../normalized/extension/weald/quest_cards.json";
 import wealdHigherQuestCards from "../../../normalized/extension/weald/higher_quests.json";
@@ -35,7 +35,7 @@ import {
   type RoomDistribution,
 } from "../tiles/dungeon-layout";
 import { cardContentPack, packEnabled, type ContentPackId } from "../../shared/content-packs";
-import { COVE_QUEST_HIGHER_IDS } from "../../cove/quests/quest-cards-higher";
+import { COVE_QUEST_HIGHER_IDS } from "../../cove/quests/higher-quests";
 import type { QuestExpeditionRegion } from "./quest-map-pairing";
 
 export type QuestXpKind =

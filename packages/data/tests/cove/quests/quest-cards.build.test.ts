@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { cardContentPack } from "../../../src/shared/content-packs";
 import { basicQuests, questsForContentPacks } from "../../../src/core/quests/basic-quests";
-import { COVE_QUEST_HIGHER_IDS } from "../../../src/cove/quests/quest-cards-higher";
+import { COVE_QUEST_HIGHER_IDS } from "../../../src/cove/quests/higher-quests";
 import { coveQuestCardSchema, coveQuestCardsSchema } from "../../../src/cove/quests/quest-cards";
 import {
   buildCoveLevelOneQuestCards,

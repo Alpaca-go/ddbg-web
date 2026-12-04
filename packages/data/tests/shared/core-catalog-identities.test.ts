@@ -4,7 +4,7 @@ import tiles from "../../normalized/corebox/room_tile_geometry.json";
 import stygian from "../../normalized/corebox/stygian_rooms.json";
 import coveCurios from "../../normalized/extension/cove/curio.json";
 import coveQuests from "../../normalized/extension/cove/quest_cards.json";
-import coveHigherQuests from "../../normalized/extension/cove/quest_cards_higher.json";
+import coveHigherQuests from "../../normalized/extension/cove/higher_quests.json";
 import coveRooms from "../../normalized/extension/cove/room.json";
 import coveTiles from "../../normalized/extension/cove/room_tile_geometry.json";
 import coveStygian from "../../normalized/extension/cove/stygian_rooms.json";

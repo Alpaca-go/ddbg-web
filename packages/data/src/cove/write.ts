@@ -14,7 +14,7 @@ import {
 import { coveDrownedCrewContentSchema } from "./bosses/drowned-crew/drowned-crew";
 import { coveDrownedCrewHigherContentSchema } from "./bosses/drowned-crew/drowned-crew-higher";
 import { buildCoveLevelOneQuestCards } from "./quests/quest-cards.build";
-import { buildCoveHigherQuestCards } from "./quests/quest-cards-higher.build";
+import { buildCoveHigherQuestCards } from "./quests/higher-quests.build";
 import { buildCoveStygianRooms } from "./rooms/stygian-rooms.build";
 import {
   buildCoveShamblerHigherContent,
@@ -166,7 +166,7 @@ export function writeNormalizedCoveHigherQuestCards(
   outputDir = path.join(DATA_ROOT, "normalized/extension/cove"),
 ) {
   const built = loadNormalizedCoveHigherQuestCards();
-  writeDataFiles(outputDir, { "quest_cards_higher.json": built });
+  writeDataFiles(outputDir, { "higher_quests.json": built });
   return built;
 }
 

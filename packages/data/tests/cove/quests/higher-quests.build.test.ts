@@ -7,8 +7,8 @@ import {
   COVE_QUEST_HIGHER_IDS,
   coveQuestHigherCardSchema,
   coveQuestHigherCardsSchema,
-} from "../../../src/cove/quests/quest-cards-higher";
-import { buildCoveHigherQuestCards } from "../../../src/cove/quests/quest-cards-higher.build";
+} from "../../../src/cove/quests/higher-quests";
+import { buildCoveHigherQuestCards } from "../../../src/cove/quests/higher-quests.build";
 import { parseCoveQuestDistributionLines } from "../../../src/cove/quests/quest-cards.build";
 import {
   loadNormalizedCoveHigherQuestCards,
@@ -23,10 +23,10 @@ if (process.env.WRITE_NORMALIZED === "1") writeNormalizedCoveHigherQuestCards();
 const raw = rawFileSchema.parse(read("extract/extension/cove/raw/quest.json"));
 const built = loadNormalizedCoveHigherQuestCards();
 
-describe("Cove II/III 任务印刷目录（未接 basicQuests / 出征）", () => {
-  it("重建结果与提交的 quest_cards_higher.json 一致", () => {
+describe("Cove II/III 任务印刷目录", () => {
+  it("重建结果与提交的 higher_quests.json 一致", () => {
     expect(
-      coveQuestHigherCardsSchema.parse(read("normalized/extension/cove/quest_cards_higher.json")),
+      coveQuestHigherCardsSchema.parse(read("normalized/extension/cove/higher_quests.json")),
     ).toEqual(built);
     expect(buildCoveHigherQuestCards(raw)).toEqual(built);
   });
