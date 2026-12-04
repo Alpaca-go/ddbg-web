@@ -1,7 +1,8 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { createBattleState, type BattleEntity } from "../../../../src/shared/battle/battle";
-import type { GameState } from "../../../../src/shared/core/command";
+import { applyCommand, type GameState } from "../../../../src/shared/core/command";
+import { nextBattleRoll } from "../../../../src/shared/battle/battle-roll";
 import type { HeroSkillCardView } from "../../../../src/core/heroes/hero-skill";
 import type { MonsterCardView } from "../../../../src/shared/core/monster-skill";
 import { readMonsterAttackView } from "../../../../src/shared/core/monster-skill";
@@ -170,6 +171,40 @@ describe("Siren I · High Tide Pelagic 最小运行时", () => {
   beforeEach(() => {
     clearBossScriptsForTest();
     ensureSirenIBossScriptRegistered();
+  });
+
+  it("首次选招先结算 Song of Desire，再用原骰序选招", () => {
+    const monsters = buildSirenICombatCatalog();
+    const siren = monsters.find((card) => card.id === SIREN_I_COMBAT_MONSTER_CARD_ID)!;
+    const game = sirenBattle({ monsterAction: null });
+    const battle = game.battle!;
+    const state = {
+      ...game,
+      battle: {
+        ...battle,
+        monsters,
+        entities: battle.entities.map((entity) =>
+          entity.id === "siren" ? { ...entity, life: siren.life } : entity,
+        ),
+        areas: [
+          { id: "a", elevation: "normal" as const, adjacent: ["H"], capacity: 10 },
+          { id: "H", elevation: "normal" as const, adjacent: ["a"], capacity: 10 },
+        ],
+      },
+    };
+    const roll = nextBattleRoll(state.seed, battle.rngCursor);
+    const result = applyCommand(state, { type: "prepareMonsterAction", actorId: "siren" });
+
+    expect(result.events).toEqual([
+      expect.objectContaining({ type: "dungeonUpdated", message: expect.stringContaining("h0→H") }),
+      expect.objectContaining({
+        type: "monsterActionPrepared",
+        targetId: "h0",
+        selectionRoll: roll,
+      }),
+    ]);
+    expect(result.state.battle?.entities.find((entity) => entity.id === "h0")?.areaId).toBe("H");
+    expect(result.state.battle?.rngCursor).toBe(battle.rngCursor + 1);
   });
 
   it("summon(highTidePelagic) 声明 Pelagic + stanceArea", () => {

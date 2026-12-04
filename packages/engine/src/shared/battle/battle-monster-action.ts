@@ -62,14 +62,7 @@ import {
   SHUFFLING_HORROR_UNDULATIONS_SKILL_SLOT,
 } from "../../core/bosses/shuffling-horror/darkest-shuffling-horror-combat-runtime";
 import { shufflingHorrorProductionCombatActive } from "../../core/bosses/shuffling-horror/shuffling-horror-i-deploy";
-import {
-  applyDrownedCrewAllHandsSummon,
-  drownedCrewAllHandsShouldReplaceSkill,
-} from "../../cove/bosses/drowned-crew/drowned-crew-combat-runtime";
-import {
-  applySirenSongOfDesireBeforeFirstAction,
-  sirenSongOfDesireShouldApply,
-} from "../../cove/bosses/siren/siren-song-of-desire-runtime";
+import { prepareCoveMonsterAction } from "../../cove/bosses/monster-action";
 import { getBossScript } from "../../core/bosses/registry";
 import { resolveEncounterBossScriptId } from "../../core/bosses/encounter-rules";
 import { readMonsterSelfStatuses } from "../core/monster-self-status";
@@ -136,20 +129,10 @@ export function prepareMonsterAction(
     return rejectBattleCommand(state, "怪物姿态占格超出轨道（R17）");
   const pounderTurn = preparePounderITurn(state, actor.id);
   if (pounderTurn) return pounderTurn;
-  const songOfDesire = sirenSongOfDesireShouldApply(state, actor.id)
-    ? applySirenSongOfDesireBeforeFirstAction(state, actor.id)
-    : null;
-  if (songOfDesire?.events.some((event) => event.type === "commandRefused")) return songOfDesire;
-  const songEvents = songOfDesire?.events ?? [];
-  if (songOfDesire?.state.battle) {
-    state = songOfDesire.state;
-    battle = songOfDesire.state.battle;
-  }
-  const attachSong = (result: ApplyResult): ApplyResult =>
-    songEvents.length ? { ...result, events: [...songEvents, ...result.events] } : result;
-  if (drownedCrewAllHandsShouldReplaceSkill(state, actor.id)) {
-    return attachSong(applyDrownedCrewAllHandsSummon(state, actor.id));
-  }
+  const cove = prepareCoveMonsterAction(state, actor.id);
+  if (cove.kind === "complete") return cove.result;
+  state = cove.state;
+  battle = state.battle ?? battle;
   if (isInvokingMonster(battle, actor.id)) return moveInvokingMonster(state, actor.id);
   if (collectorCollectAllShouldReplaceSkill(state, actor.id)) {
     return applyCollectorCollectAll(state, actor.id);
@@ -409,7 +392,7 @@ export function prepareMonsterAction(
     targetId: target.targetId,
     selectionRoll: selected.roll,
   };
-  return attachSong({
+  return {
     state: {
       ...state,
       battle: {
@@ -419,6 +402,7 @@ export function prepareMonsterAction(
       },
     },
     events: [
+      ...cove.events,
       {
         ...action,
         ...selectionDetails,
@@ -426,5 +410,5 @@ export function prepareMonsterAction(
         message: support ? "已按姿态选招并确定友方目标" : "已按姿态选招并确定英雄目标",
       },
     ],
-  });
+  };
 }

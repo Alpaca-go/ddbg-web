@@ -33,9 +33,7 @@ import type {
 } from "../core/command";
 import { nextBattleRoll, newlyDefeatedIds, recordMonsterSkill } from "../dungeon/encounter";
 import { monsterCombatThreatDamageBonus } from "../../core/bosses/threat-passive-runtime";
-import { chainSirenSummonAfterMonsterSkill } from "../../cove/bosses/siren/siren-combat-runtime";
-import { applyDrownedCrewShantiesOnMonsterSpawn } from "../../cove/bosses/drowned-crew/drowned-crew-shanties-runtime";
-import { chainShamblerTentacleAfterMonsterSkill } from "../../cove/bosses/shambler/shambler-i-combat-runtime";
+import { resolveCoveMonsterSkillTriggers } from "../../cove/bosses/monster-action";
 import {
   TEMPLAR_BODY_SLAM_SKILL_SLOT,
   TEMPLAR_IMPALER_MONSTER_CARD_ID,
@@ -473,11 +471,5 @@ export function playMonsterSkill(
   if (roomApplied.events.some((event) => event.type === "commandRefused")) return roomApplied;
   const recorded = recordMonsterSkill(roomApplied, event, casualtyIds);
   if (intents.length) return roomApplied;
-  const shamblerChained = recorded.state.battle?.encounter
-    ? recorded
-    : chainShamblerTentacleAfterMonsterSkill(recorded, actor.id, command.skillSlot);
-  return applyDrownedCrewShantiesOnMonsterSpawn(
-    state,
-    chainSirenSummonAfterMonsterSkill(shamblerChained, actor.id, command.skillSlot),
-  );
+  return resolveCoveMonsterSkillTriggers(state, recorded, actor.id, command.skillSlot, "single");
 }
