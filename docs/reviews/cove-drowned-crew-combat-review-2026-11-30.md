@@ -28,7 +28,7 @@
 
 - 12 号已签板块用于 Face the Threat。按核心规则书第 31 页，All Hands On Deck 取首个空姿态位，根据板块映射摆放锚工并将先攻洗入本轮。
 - 房间卡 FRONT p12 的 Drowning Waters 作用于 G／H／J。怪物攻击这些区域内的英雄时 Acc +1。
-- 复核 Mutiny 的 Debuff 4t 和 Heave To! 的自疗图标。Shanties 效果及 Repay 见 [12-02 审阅](./cove-boss-ability-runtime-2026-12-02.md)。Haunted Shanties 的最高 Life 并列待 Q-196。
+- 复核 Mutiny 的 Debuff 4t 和 Heave To! 的自疗图标。Shanties 效果及 Repay 见 [12-02 审阅](./cove-boss-ability-runtime-2026-12-02.md)。Haunted Shanties 的最高 Life 并列按 Q-196 选姿态轨最靠前的单位。
 
 ## 验证
 

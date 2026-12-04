@@ -57,7 +57,7 @@ export const savedCommandSchema = z.union([
   commandObject({ type: z.literal("restDungeon"), printedRestBudget: z.literal(true).optional() }),
   commandObject({
     type: z.literal("startBattle"),
-    coveShanties: z.literal(true).optional(),
+    coveShanties: z.union([z.literal(true), z.literal("stance-tie")]).optional(),
     wealdUnprepared: z.literal(true).optional(),
     wealdPrecious: z.literal(true).optional(),
     wealdAbyssalPuff: z.literal(true).optional(),

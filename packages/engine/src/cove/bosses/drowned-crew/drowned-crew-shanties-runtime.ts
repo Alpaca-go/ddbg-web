@@ -8,6 +8,7 @@ import {
   type MonsterDefenceCard,
 } from "../../../shared/core/monster-defence";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
+import { DUNGEON_HERO_STANCES } from "../../../shared/dungeon/dungeon-stances";
 import { readDungeonBossThreatScript } from "../../../core/bosses/threat-passive-runtime";
 import { runBossHook } from "../../../core/bosses/hooks";
 import type { BossThreatPassiveDungeonOk } from "../../../core/bosses/types";
@@ -189,9 +190,9 @@ function applyDrownedCrewSpawnEffects(
   }
 
   if (passive.effect === "hauntedShantiesGuardOnSpawn") {
-    const targets = pickHighestLifeShantiesMonsters(battleAfter, oldIds);
+    let targets = pickHighestLifeShantiesMonsters(battleAfter, oldIds);
     if (!targets.length) return result;
-    if (targets.length > 1 && battleAfter.coveShanties) {
+    if (targets.length > 1 && battleAfter.coveShanties === true) {
       return {
         ...result,
         events: [
@@ -202,6 +203,19 @@ function applyDrownedCrewSpawnEffects(
           },
         ],
       };
+    }
+    if (targets.length > 1 && battleAfter.coveShanties === "stance-tie") {
+      const frontStance = DUNGEON_HERO_STANCES.find((stance) =>
+        targets.some((target) => target.stance === stance),
+      );
+      const frontmost = targets.filter((target) => target.stance === frontStance);
+      if (targets.some((target) => !target.stance) || frontmost.length !== 1) {
+        return rejectBattleCommand(
+          result.state,
+          "Haunted Shanties：并列目标缺少有效姿态位（Q-196）",
+        );
+      }
+      targets = frontmost;
     }
     let current = result;
     for (const target of targets) {

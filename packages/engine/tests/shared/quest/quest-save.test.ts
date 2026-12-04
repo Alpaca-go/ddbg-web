@@ -451,6 +451,18 @@ it("自然任务含真实战斗的日志可恢复到摘要，牌池、金币、X
   };
   const saved = createQuestSave(entry, run.commands, run.state, coreQuestSources);
   expect(JSON.stringify(roundTrip(saved).game)).toBe(JSON.stringify(run.state));
+  const firstBattle = run.commands.findIndex((command) => command.type === "startBattle");
+  expect(firstBattle).toBeGreaterThanOrEqual(0);
+  const setup = run.commands.slice(0, firstBattle);
+  const deployed = setup.reduce((game, command) => applyCommand(game, command).state, run.initial);
+  for (const coveShanties of [true, "stance-tie"] as const) {
+    const command = { type: "startBattle", coveShanties } as const;
+    const game = applyCommand(deployed, command).state;
+    const log = [...setup, command];
+    const restored = roundTrip(createQuestSave(entry, log, game, coreQuestSources));
+    expect(restored.commands).toEqual(log);
+    expect(restored.game.battle?.coveShanties).toBe(coveShanties);
+  }
   // 首场攻击尚无饰品；新版窗口标记必须随命令保存 / 恢复，旧日志仍不补默认标记。
   const firstAttack = run.commands.findIndex((command) => command.type === "playHeroSkill");
   expect(firstAttack).toBeGreaterThanOrEqual(0);

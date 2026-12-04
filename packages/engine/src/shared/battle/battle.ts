@@ -334,7 +334,8 @@ export type BattleState = BattleSetup & {
   /** Siren I–III：本战斗轮内已完成的 Siren 行动次数（Song of Desire 在首次行动前触发）。 */
   readonly sirenActionsThisRound?: number;
   readonly drownedCrewActionsThisRound?: number;
-  readonly coveShanties?: true;
+  /** true 用于按原规则回放旧命令。 */
+  readonly coveShanties?: true | "stance-tie";
   /** 最终战 Heart of Darkness · Impending Doom 当前落位 d10（1–10；boss_ability:p037）。 */
   readonly impendingDoomDie?: number;
   readonly skillPrefix?: SkillPrefix | null;

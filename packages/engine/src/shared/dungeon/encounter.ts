@@ -170,7 +170,7 @@ export type EncounterState = {
 export type EncounterCommand =
   | {
       readonly type: "startBattle";
-      readonly coveShanties?: true;
+      readonly coveShanties?: BattleState["coveShanties"];
       readonly wealdUnprepared?: true;
       readonly wealdPrecious?: true;
       readonly wealdAbyssalPuff?: true;
@@ -1447,7 +1447,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
     const shanties = command.coveShanties
       ? applyDrownedCrewShantiesOnBattleStart({
           ...coveStart,
-          battle: { ...deployed, coveShanties: true },
+          battle: { ...deployed, coveShanties: command.coveShanties },
         })
       : { state: { ...coveStart, battle: deployed }, events: [] };
     if (shanties.events.some((event) => event.type === "commandRefused")) {
