@@ -3,7 +3,6 @@ import { applyCommand, type GameState } from "../../../src/shared/core/command";
 import { roomDistributionSchema } from "../../../../data/src/core/tiles/dungeon-layout";
 import { basicQuests } from "../../../../data/src/core/quests/basic-quests";
 import { coreQuestSources } from "../../helpers/core-quest";
-import { createLootState } from "../../../src/shared/trinkets/loot";
 
 function hamletTaintedState(): GameState {
   const quest = basicQuests.find((q) => q.id === "quest:cove:p015")!;
@@ -30,7 +29,10 @@ function hamletTaintedState(): GameState {
         },
       ],
       conditions,
-      trinkets: { ...createLootState(), held: [{ cardId: "trinket:p027", heroId: "h0", face: "upright", tainted: true }] },
+      trinkets: {
+        ...coreQuestSources.catalog.trinkets!,
+        held: [{ cardId: "trinket:p001", heroId: "h0", face: "upright", tainted: true }],
+      },
       hamletReturn: {
         phase: "taintedTrinkets",
         order: ["h0"],
@@ -52,6 +54,37 @@ function hamletTaintedState(): GameState {
 }
 
 describe("p015 污染饰品回村", () => {
+  it("第一名英雄处理完后，先询问下一名仍持有污染饰品的英雄", () => {
+    const state = hamletTaintedState();
+    const d = state.dungeon!;
+    const pool = d.trinkets!;
+    const result = applyCommand(
+      {
+        ...state,
+        dungeon: {
+          ...d,
+          heroes: [...d.heroes, { ...d.heroes[0]!, id: "h1", stance: "defensive" }],
+          trinkets: {
+            ...pool,
+            held: [
+              ...pool.held,
+              { cardId: "trinket:p002", heroId: "h1", face: "upright", tainted: true },
+            ],
+          },
+        },
+      },
+      { type: "resolveChoice", choiceId: d.pending!.id, optionId: "remove-shuffle" },
+    );
+    expect(result.pendingChoice?.id).toMatch(/^cove-tainted-return:.*:h1$/);
+    expect(result.state.dungeon?.trinkets?.deck).toContain("trinket:p001");
+    expect(result.state.dungeon?.trinkets?.deck).not.toContain("trinket:p002");
+    expect(result.state.dungeon?.hamletReturn).toMatchObject({
+      phase: "taintedTrinkets",
+      convertedHeroIds: [],
+      taintedTrinketResolvedHeroIds: ["h0"],
+    });
+  });
+
   it("最后一名英雄暂不处理后进入意志转换", () => {
     const result = applyCommand(hamletTaintedState(), {
       type: "resolveChoice",

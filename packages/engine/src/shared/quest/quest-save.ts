@@ -320,6 +320,24 @@ function upgradeFundraiserPrompt(snapshot: unknown): unknown {
   return { ...state, dungeon: { ...dungeon, pending: { ...pending, prompt: FUNDRAISER_PROMPT } } };
 }
 
+/** Cove p005 旧待选含印刷指纹，只更新该提示文本。 */
+function upgradeCoveProvisionPrompt(snapshot: unknown): unknown {
+  const state = snapshot as GameState | null;
+  const dungeon = state?.dungeon;
+  const pending = dungeon?.pending;
+  if (
+    typeof pending?.id !== "string" ||
+    !pending.id.startsWith("cove-provision-flip:") ||
+    typeof pending.prompt !== "string"
+  )
+    return snapshot;
+  const prompt = pending.prompt.replace(
+    /^(Purify the Eldritch Signs：可将任意补给翻为 Potion)（瓶形 [0-9a-f]{10}）$/u,
+    "$1",
+  );
+  return { ...state, dungeon: { ...dungeon, pending: { ...pending, prompt } } };
+}
+
 /** 大纲§3.3 / Phase4：种子+日志+版本快照；纯函数，不依赖浏览器存储。 */
 export function createQuestSave(
   start: QuestStart,
@@ -427,12 +445,14 @@ export function loadQuestSave(
   )
     throw new Error("存档声明的战役等级与回放不一致；未替换当前进度");
   const restoredKey = canonicalReplay(restored.game, legacySave);
-  const snapshot = upgradeFundraiserPrompt(
-    upgradeLegacyCatalogRules(
-      save.snapshot,
-      restored.game,
-      (a, b) => canonical(a) === canonical(b),
-      oldIds,
+  const snapshot = upgradeCoveProvisionPrompt(
+    upgradeFundraiserPrompt(
+      upgradeLegacyCatalogRules(
+        save.snapshot,
+        restored.game,
+        (a, b) => canonical(a) === canonical(b),
+        oldIds,
+      ),
     ),
   );
   let snapshotKey = canonical(

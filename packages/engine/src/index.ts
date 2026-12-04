@@ -391,6 +391,10 @@ export {
   coveRoomTileBattleAreas,
   coveZeroCapacityEndTurnRefusal,
 } from "./cove/mechanics";
+export { readCoveSampleAction } from "./cove/quests/cove-sample";
+export { readCovePurifySignAction } from "./cove/quests/cove-purify-sign";
+export { readCoveShipwreckSearchAction } from "./cove/quests/shipwrecks";
+export { readCoveCleanseTaintedTrinketAction } from "./cove/quests/cove-tainted-trinkets";
 export {
   wealdMechanicsActive,
   wealdRoomTileBattleAreas,

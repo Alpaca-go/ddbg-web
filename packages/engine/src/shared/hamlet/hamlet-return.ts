@@ -192,10 +192,11 @@ export function beginReturnToHamlet(state: GameState): ApplyResult {
     return rejectBattleCommand(state, "意志持牌/牌堆不守恒，未开始回村");
   const recovered = recoverHamletPools(d, state.seed);
   if (recovered.status === "refused") return rejectBattleCommand(state, recovered.reason);
-  let next: DungeonState = {
-    ...recovered.dungeon,
-    ...(coveConsumeSetAsideActive(recovered.dungeon) ? { coveSecuredRoomCardIds: undefined } : {}),
-  };
+  const { coveSecuredRoomCardIds: _used, ...withReturnedRooms } = recovered.dungeon;
+  void _used;
+  let next: DungeonState = coveConsumeSetAsideActive(recovered.dungeon)
+    ? withReturnedRooms
+    : recovered.dungeon;
   // R34：任务结束归还铁匠临时技能（R-080归还目标可能已是Guild永久卡）。
   const restoredHeroes = restoreTemporarySkillUpgrades(next.heroes);
   // R32 b/c是回村重置；不作为治疗或探索升光事件，伤口和压力保持原值。

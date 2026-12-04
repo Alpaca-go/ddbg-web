@@ -9,6 +9,10 @@ import {
   PROVISION_EFFECTS,
   isInvokingMonster,
   HERO_SKILL_TRINKET_IDS,
+  readCoveSampleAction,
+  readCovePurifySignAction,
+  readCoveShipwreckSearchAction,
+  readCoveCleanseTaintedTrinketAction,
 } from "@ddbg/engine";
 import type { Command, SkillStance, ProvisionEffect, GameState, GameEvent } from "@ddbg/engine";
 import { battleData } from "virtual:battle-data";
@@ -90,10 +94,12 @@ export function BattleView({
   const actor =
     turn && "actorId" in turn ? battle.entities.find((e) => e.id === turn.actorId) : undefined;
   const actorArea = battle.areas.find((area) => area.id === actor?.areaId);
+  const dungeonChoice = game.dungeon?.pending;
   const pending =
     game.dungeon?.deathTrinketChoice ??
     game.dungeon?.replacementPreparation?.choice ??
-    battle.pending?.choice;
+    battle.pending?.choice ??
+    (dungeonChoice?.id.startsWith("cove-shipwreck-provision:") ? dungeonChoice : undefined);
   const pendingArea =
     battle.pending?.type === "shuffleArea" || battle.pending?.type === "monsterMove";
   const shuffled = battle.shuffleIntents[0];
@@ -129,6 +135,12 @@ export function BattleView({
       ? selection.ids.filter((id) => areaTargets.some((e) => e.id === id))
       : [];
   const heroTurn = turn?.type === "hero" && !frozen;
+  const coveQuestActions = [
+    { label: "取水样（2 行动）", action: readCoveSampleAction(game) },
+    { label: "净化异界印记（弃置 1 枚药水）", action: readCovePurifySignAction(game) },
+    { label: "搜寻沉船（1 行动）", action: readCoveShipwreckSearchAction(game) },
+    { label: "净化污染饰品（1 行动）", action: readCoveCleanseTaintedTrinketAction(game) },
+  ].flatMap(({ label, action }) => (action ? [{ label, ...action }] : []));
   const altarSection = actor?.areaId === "C" || actor?.areaId === "I" ? actor.areaId : undefined;
   const canChangeStance = (direction: "forward" | "backward") => {
     const index = stances.indexOf(actor?.stance as SkillStance);
@@ -725,6 +737,19 @@ export function BattleView({
                   拾取同区宝箱
                 </button>
               </fieldset>
+              {coveQuestActions.length > 0 && (
+                <fieldset data-action-group="loot" disabled={!heroTurn}>
+                  <legend>任务操作</legend>
+                  {coveQuestActions.map(({ label, command, disabledReason }) => (
+                    <div key={command.type}>
+                      <button disabled={!!disabledReason} onClick={() => send(command)}>
+                        {label}
+                      </button>
+                      {disabledReason && <p className="muted">{disabledReason}</p>}
+                    </div>
+                  ))}
+                </fieldset>
+              )}
               <InfectedOakAction game={game} dispatch={send} frozen={frozen} />
               {actorArea?.lootTheChest && (
                 <button

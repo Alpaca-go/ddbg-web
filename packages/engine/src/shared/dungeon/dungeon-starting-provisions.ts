@@ -23,7 +23,6 @@ import { scoutAheadPlanProblem } from "../hamlet/hamlet-scout-ahead";
 import { readFinalBattlePlanAfterDarkestVictory } from "../../core/bosses/darkest/darkest-content";
 import { rejectBattleCommand } from "../battle/battle";
 import { beginCovePurifyProvisionFlip } from "../../cove/quests/cove-provision-flip";
-import { resolveEmbarkTaintedTrinketGaps } from "../../cove/quests/cove-tainted-trinkets";
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 

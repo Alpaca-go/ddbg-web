@@ -3,9 +3,9 @@ import { COVE_CONSUME_SET_ASIDE_ON_CLEAR_IDS } from "../../../../data/src/cove/q
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { covePackSelected } from "../mechanics";
 
-function coveConsumeSetAsideQuest(
-  quest: ReturnType<typeof readBasicQuest>,
-): quest is NonNullable<typeof quest> & {
+function coveConsumeSetAsideQuest(quest: ReturnType<typeof readBasicQuest>): quest is NonNullable<
+  typeof quest
+> & {
   coveConsumeSetAsideAfterObjective: true;
   setAsideRoomCardIds: readonly string[];
 } {
@@ -36,7 +36,7 @@ export function coveConsumeSetAsideAfterEncounter(
   if (kind !== "objective" || !covePackSelected(d.contentPacks)) return undefined;
   const quest = readBasicQuest(d.questDistribution);
   if (!coveConsumeSetAsideQuest(quest)) return undefined;
-  if (!quest.setAsideRoomCardIds.includes(activeCardId)) return undefined;
+  if (!quest.setAsideRoomCardIds.some((id) => id === activeCardId)) return undefined;
   const used = d.coveSecuredRoomCardIds ?? [];
   if (used.includes(activeCardId)) return undefined;
   return {

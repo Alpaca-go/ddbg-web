@@ -11,12 +11,15 @@ import {
   type TrinketPool,
 } from "../../shared/trinkets/trinket-acquisition";
 import { createRng } from "../../shared/core/rng";
+import { finishStartingProvisionsToExploration } from "../../shared/core/warm-up-starting-provisions";
 import { covePackSelected } from "../mechanics";
 import { coveQuestActive } from "./cove-quest-active";
 
 const TAINTED_LEVEL = 3 as const;
 
-export function heldTaintedTrinkets(pool: TrinketPool): readonly { heroId: string; cardId: string }[] {
+export function heldTaintedTrinkets(
+  pool: TrinketPool,
+): readonly { heroId: string; cardId: string }[] {
   return pool.held.filter((h) => h.tainted).map((h) => ({ heroId: h.heroId, cardId: h.cardId }));
 }
 
@@ -64,6 +67,12 @@ function heroTaintedCard(pool: TrinketPool, heroId: string): string | null {
   return pool.held.find((h) => h.heroId === heroId && h.tainted)?.cardId ?? null;
 }
 
+function removeTaint(held: TrinketPool["held"][number]): TrinketPool["held"][number] {
+  const { tainted: _tainted, ...clean } = held;
+  void _tainted;
+  return clean;
+}
+
 function cleanseProblem(state: GameState, actorId: string): string | null {
   const b = state.battle;
   const turn = b?.encounter?.turn;
@@ -85,8 +94,7 @@ function cleanseProblem(state: GameState, actorId: string): string | null {
     !b.areas.find((a) => a.id === hero.areaId)?.coveRedStar
   )
     return context ?? "净化须站在红星区、至少 1 行动且持有污染饰品";
-  if (!heroTaintedCard(state.dungeon.trinkets, actorId))
-    return "该英雄没有污染饰品可净化";
+  if (!heroTaintedCard(state.dungeon.trinkets, actorId)) return "该英雄没有污染饰品可净化";
   return null;
 }
 
@@ -108,7 +116,7 @@ export function cleanseCoveTaintedTrinket(state: GameState, actorId: string): Ap
   if (turn.type !== "hero") return rejectBattleCommand(state, "当前不是英雄回合");
   const cardId = heroTaintedCard(d.trinkets!, actorId)!;
   const held = d.trinkets!.held.map((h) =>
-    h.heroId === actorId && h.cardId === cardId ? { ...h, tainted: undefined } : h,
+    h.heroId === actorId && h.cardId === cardId ? removeTaint(h) : h,
   );
   const cleansed = (d.coveCleansedTrinketCount ?? 0) + 1;
   const events: GameEvent[] = [
@@ -138,9 +146,7 @@ export function cleanseCoveTaintedTrinket(state: GameState, actorId: string): Ap
   return turn.actions === 1 ? finishTurn(next.state, actorId, next.events) : next;
 }
 
-export function resolveEmbarkTaintedTrinketGaps(
-  state: GameState,
-): ApplyResult | null {
+export function resolveEmbarkTaintedTrinketGaps(state: GameState): ApplyResult | null {
   const d = state.dungeon;
   if (!d?.trinkets || !coveQuestFieldActive(d) || d.phase !== "awaitingProvisions" || d.pending)
     return null;
@@ -175,7 +181,12 @@ export function chooseEmbarkTaintedTrinket(
   optionId: string,
 ): ApplyResult {
   const d = state.dungeon!;
-  if (!d.pending || d.pending.id !== choiceId || !optionId.startsWith("taint-held:"))
+  if (
+    !d.pending ||
+    d.pending.id !== choiceId ||
+    !optionId.startsWith("taint-held:") ||
+    !d.pending.options.some((option) => option.id === optionId)
+  )
     return rejectBattleCommand(state, "污染饰品选择无效");
   const cardId = optionId.slice("taint-held:".length);
   const held = d.trinkets!.held.map((h) =>
@@ -185,22 +196,11 @@ export function chooseEmbarkTaintedTrinket(
     ...state,
     dungeon: { ...d, trinkets: { ...d.trinkets!, held }, pending: null },
   };
-  const again = resolveEmbarkTaintedTrinketGaps(next);
-  if (again?.pendingChoice)
-    return {
-      ...again,
-      events: [
-        {
-          type: "dungeonUpdated",
-          message: `已将 ${cardId} 标为污染`,
-        },
-        ...again.events,
-      ],
-    };
-  return {
-    state: next.state,
-    events: [{ type: "dungeonUpdated", message: `已将 ${cardId} 标为污染` }],
-  };
+  return finishStartingProvisionsToExploration(
+    next,
+    [{ type: "dungeonUpdated", message: `已将 ${cardId} 标为污染` }],
+    "污染饰品已分配，可以开始探索",
+  );
 }
 
 function finishTaintedHeroAndContinue(
@@ -210,29 +210,22 @@ function finishTaintedHeroAndContinue(
   events: GameEvent[],
 ): ApplyResult {
   const resolvedIds = [...(dungeon.hamletReturn!.taintedTrinketResolvedHeroIds ?? []), heroId];
+  const { coveTaintedPurifyResume: _resume, ...hamletReturn } = dungeon.hamletReturn!;
+  void _resume;
   const nextDungeon: DungeonState = {
     ...dungeon,
     pending: null,
-    coveTaintedPurifyResume: undefined,
     hamletReturn: {
-      ...dungeon.hamletReturn!,
+      ...hamletReturn,
+      phase: "converting",
       taintedTrinketResolvedHeroIds: resolvedIds,
     },
   };
   const more = beginCoveTaintedTrinketHamletReturn({ ...state, dungeon: nextDungeon });
   if (more?.pendingChoice) return { ...more, events: [...events, ...more.events] };
   return {
-    state: {
-      ...state,
-      dungeon: {
-        ...nextDungeon,
-        hamletReturn: { ...nextDungeon.hamletReturn!, phase: "converting" },
-      },
-    },
-    events: [
-      ...events,
-      { type: "dungeonUpdated", message: "污染饰品回村问询结束，接续意志转换" },
-    ],
+    state: { ...state, dungeon: nextDungeon },
+    events: [...events, { type: "dungeonUpdated", message: "污染饰品回村问询结束，接续意志转换" }],
   };
 }
 
@@ -298,9 +291,7 @@ function applyPurifyKeepQuirks(state: GameState, heroId: string, fromIndex: numb
   }
   pool = {
     ...pool,
-    held: pool.held.map((h) =>
-      h.heroId === heroId && h.tainted ? { ...h, tainted: undefined } : h,
-    ),
+    held: pool.held.map((h) => (h.heroId === heroId && h.tainted ? removeTaint(h) : h)),
   };
   if (trinketPoolProblem(pool, heroes))
     return rejectBattleCommand(state, trinketPoolProblem(pool, heroes)!);
@@ -352,12 +343,16 @@ export function beginCoveTaintedTrinketHamletReturn(state: GameState): ApplyResu
   const resolved = new Set(d.hamletReturn.taintedTrinketResolvedHeroIds ?? []);
   const nextHero = tainted.find((t) => !resolved.has(t.heroId));
   if (!nextHero) return null;
+  const level = d.trinkets.cards.find((card) => card.id === nextHero.cardId)?.level;
   const pending = {
     id: `cove-tainted-return:${d.decision}:${nextHero.heroId}`,
     prompt: `${nextHero.heroId} 仍持有污染饰品（可选）：2 负面怪癖净化留下，或移除洗回，或暂不处理`,
     options: [
       { id: "purify-keep", label: "获得 2 张负面怪癖并净化留下" },
-      { id: "remove-shuffle", label: "移除并洗回 3 级牌堆" },
+      {
+        id: "remove-shuffle",
+        label: level ? `移除并洗回 ${level} 级牌堆` : "移除并洗回该饰品的牌堆",
+      },
       { id: "defer", label: "暂不处理，继续带着污染饰品" },
     ],
   };
@@ -381,13 +376,20 @@ export function beginCoveTaintedTrinketHamletReturn(state: GameState): ApplyResu
   };
 }
 
-function shuffleCardBack(pool: TrinketPool, cardId: string, seed: number, cursor: number): {
+function shuffleCardBack(
+  pool: TrinketPool,
+  cardId: string,
+  seed: number,
+  cursor: number,
+): {
   pool: TrinketPool;
   cursor: number;
-} {
-  const partition = trinketDeck(pool, TAINTED_LEVEL);
-  if (!partition) return { pool, cursor };
-  const deck = [...(partition.deck ?? [])];
+} | null {
+  const level = pool.cards.find((card) => card.id === cardId)?.level;
+  if (!level) return null;
+  const partition = trinketDeck(pool, level);
+  if (!partition) return null;
+  const deck = [...partition.deck];
   const rng = createRng(seed);
   for (let i = 0; i < cursor; i++) rng.next();
   deck.push(cardId);
@@ -396,7 +398,11 @@ function shuffleCardBack(pool: TrinketPool, cardId: string, seed: number, cursor
     [deck[i], deck[j]] = [deck[j]!, deck[i]!];
   }
   return {
-    pool: setTrinketDeck(pool, TAINTED_LEVEL, deck),
+    pool: setTrinketDeck(
+      { ...pool, held: pool.held.filter((held) => held.cardId !== cardId) },
+      level,
+      deck,
+    ),
     cursor: cursor + deck.length,
   };
 }
@@ -416,26 +422,16 @@ export function chooseCoveTaintedTrinketHamletReturn(
     ]);
   }
   const heldEntry = d.trinkets!.held.find((h) => h.heroId === heroId && h.tainted);
-  if (!heldEntry && optionId !== "defer")
-    return rejectBattleCommand(state, "该英雄已无污染饰品");
+  if (!heldEntry) return rejectBattleCommand(state, "该英雄已无污染饰品");
   if (optionId === "purify-keep") return applyPurifyKeepQuirks(state, heroId, 0);
   if (optionId === "remove-shuffle") {
-    let pool = d.trinkets!;
-    const cursor = d.cursor;
-    pool = {
-      ...pool,
-      held: pool.held.filter((h) => !(h.heroId === heroId && h.cardId === heldEntry!.cardId)),
-    };
-    const shuffled = shuffleCardBack(pool, heldEntry!.cardId, state.seed, cursor);
-    pool = shuffled.pool;
-    if (trinketPoolProblem(pool, d.heroes))
-      return rejectBattleCommand(state, trinketPoolProblem(pool, d.heroes)!);
+    const shuffled = shuffleCardBack(d.trinkets!, heldEntry.cardId, state.seed, d.cursor);
+    if (!shuffled) return rejectBattleCommand(state, "缺少污染饰品所属等级牌堆");
+    const problem = trinketPoolProblem(shuffled.pool, d.heroes);
+    if (problem) return rejectBattleCommand(state, problem);
     return finishTaintedHeroAndContinue(
-      {
-        ...state,
-        dungeon: { ...d, trinkets: pool, cursor: shuffled.cursor },
-      },
-      { ...d, trinkets: pool, cursor: shuffled.cursor },
+      state,
+      { ...d, trinkets: shuffled.pool, cursor: shuffled.cursor },
       heroId,
       [{ type: "dungeonUpdated", message: `${heroId}：移除污染饰品并洗回牌堆` }],
     );

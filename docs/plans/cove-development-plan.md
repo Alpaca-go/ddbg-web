@@ -16,7 +16,7 @@
 | I–III 已接线，待验       | Siren I–III        | 完成三级战斗目录和选招，校对普通怪物召唤，重点覆盖 III 级 Shaman 与 Ghast。                                           | 1.5–3 日   |
 | 正式战斗已接线           | Shambler I–III     | 三级专属房部署、触手、战斗内祭坛及胜负交接已接线。房间探索祭坛待 Q-195。                                              | 1–2 日     |
 | 正式战斗已接线，待验     | Drowned Crew I–III | 三级正式部署、锚工、技能、Shanties 和胜负交接已接线。最高 Life 并列待 Q-196。                                         | 1.5–3 日   |
-| 待接续                   | SPECIAL 任务操作   | 接通净化、搜寻和污染饰品的网页命令，补齐 Old Storage 死门续接，核对旁置房间回池。                                     | 1–2 日     |
+| 已接线，待集中验证       | SPECIAL 任务操作   | 接通取样、净化、沉船搜寻和污染饰品网页命令，补齐 Old Storage 死门续接，核对旁置房间回池。                             | 1–2 日     |
 | 待接续                   | 仓库质量闸门       | 修复类型、lint、目录再生成及历史断言问题。以当前分支复核旧问题范围。                                                  | 1–2 日     |
 | 最后集中处理             | 验证               | 更新牌堆断言，补齐多目标、第四怪癖、旧档和升幕场景。集中运行 typecheck、lint、测试、build 与 1–3 条 Playwright 冒烟。 | 1–2 日     |
 
@@ -29,6 +29,8 @@
 - Siren I–III 已接目标房、部署命令与两个网页入口，共用正式 Boss 胜负交接。大型怪物 FRONT p6–8 核对结果为 Dodge 1／2／3、Speed 均为 2，Devour 依等级施加 Bleed 1／2／3×3t。按能力 FRONT p10–12，每轮两张先攻、两次行动，首次行动前执行 Song of Desire。三阶召唤沿用核准的普通怪物战斗面。
 - Shambler I–III 已接入 Face the Threat 的 11 号专属房。开战火把降为 0，ranged／support 触手用各自板块落点。技能 1／2 在攻击和位移后补召，触手先攻洗入本轮剩余牌堆（核心规则书第 30–31、38 页，R-271）。胜利清除威胁并记录击败，英雄全灭按 R-044 结算。
 - Drowned Crew I–III 已接 Face the Threat 的 12 号专属房、每轮两张先攻、All Hands On Deck 与胜负交接（核心规则书第 30–31、38 页）。六张战斗面复核了 Dodge／Speed，Drowning Waters 覆盖 G／H／J。迫近威胁仍生效时，初始部署结算 Shanties。Haunted Shanties 最高 Life 并列待 Q-196。
-- 下一项是 SPECIAL 任务操作。本批按约定暂缓测试。 [Drowned Crew 复核](../reviews/cove-drowned-crew-combat-review-2026-11-30.md)
+- SPECIAL 网页操作已接入战斗栏，四条命令纳入存档校验。p014 的 Old Storage 与战斗共用骰序，按 R29 区分首次进入死门、空白与骷髅，自选补给通过战斗面板续接。p015 已接续出征污染饰品选择和回村逐人问询，移除时洗回饰品所属等级的牌堆。依据为 Cove 任务卡正面第 1、5、14、15 页和普通房间卡正面第 7 页。
+- 核对旁置房间流转。p001、p005、p014 的旁置牌在遭遇后重新可抽，p009、p013 的已用旁置牌在任务内排除，回村时归还（核心 R15／R25／R32）。 [SPECIAL 审阅](../reviews/cove-special-setaside-runtime-2026-12-01.md)
 - 战斗内祭坛已接到页面移动栏。地城房间阶段的触发窗口、站位与行动预算待 [Q-195](../rulings.md#q-195shambler-祭坛的地城房间阶段) 确认。
-- 本批 Cove Boss、升幕及相关网页回归 91 项通过。已覆盖正式连锁挤占下的 Shambler 技能位移和补召。生产构建、改动文件的 ESLint 和格式检查通过。全仓 typecheck 与 lint 仍报基线错误。此次全量测试出现目录和历史场景失败，并在长场景超时后停止。完整回归与 Playwright 冒烟留待阶段收尾。
+- 上一批 Cove Boss、升幕及相关网页回归 91 项通过，覆盖正式连锁挤占下的 Shambler 技能位移和补召。全量测试出现目录和历史场景失败，并在长场景超时后停止。
+- SPECIAL 批次 Cove 任务测试 32 项通过，含死门三种结果和污染饰品回村续接，生产构建通过。下一项是仓库质量闸门，全仓 typecheck 仍受既有测试类型错误阻断，lint 仍有既有印刷指纹和未使用变量错误。完整回归、旧档回放和 Playwright 冒烟留待集中验证。

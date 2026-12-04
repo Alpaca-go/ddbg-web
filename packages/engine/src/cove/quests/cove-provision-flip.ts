@@ -28,7 +28,7 @@ export function beginCovePurifyProvisionFlip(state: GameState): ApplyResult {
   ];
   const pending = {
     id: `cove-provision-flip:${d.decision}`,
-    prompt: "Purify the Eldritch Signs：可将任意补给翻为 Potion（瓶形 dfb88662b8）",
+    prompt: "Purify the Eldritch Signs：可将任意补给翻为 Potion",
     options,
   };
   return {
@@ -58,13 +58,11 @@ export function chooseCovePurifyProvisionFlip(
   )
     return rejectBattleCommand(state, "补给翻转选择已过期");
   if (optionId === "done") {
+    const { covePurifyProvisionFlip: _flip, ...dungeon } = d;
+    void _flip;
     const cleared = {
       ...state,
-      dungeon: {
-        ...d,
-        pending: null,
-        covePurifyProvisionFlip: undefined,
-      },
+      dungeon: { ...dungeon, pending: null },
     };
     return finishQuestProvisionFlow(cleared, [
       {
@@ -73,14 +71,12 @@ export function chooseCovePurifyProvisionFlip(
       },
     ]);
   }
-  if (!optionId.startsWith("flip:"))
-    return rejectBattleCommand(state, "无效的翻转选项");
+  if (!optionId.startsWith("flip:")) return rejectBattleCommand(state, "无效的翻转选项");
   const id = optionId.slice(5);
   const provisions = d.explorationSetup.provisions.map((p) =>
     p.id === id ? { ...p, face: "potion" as const } : p,
   );
-  if (!provisions.some((p) => p.id === id))
-    return rejectBattleCommand(state, "补给不存在");
+  if (!provisions.some((p) => p.id === id)) return rejectBattleCommand(state, "补给不存在");
   const nextDungeon = {
     ...d,
     explorationSetup: { ...d.explorationSetup, provisions },
