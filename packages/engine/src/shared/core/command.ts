@@ -17,7 +17,7 @@ import { withAbyssalPuff } from "../../weald/rooms/battle-abyssal-puff";
 import { applyWhisperingWoodsRoundStart } from "../../weald/quests/whispering-woods";
 import { applyFinalSwipeSpawn } from "../../weald/quests/higher-task-effects";
 import { deployPounderI, deployPounderHigher } from "../../weald/bosses/pounder/pounder-i-deploy";
-import { deployCoveBoss } from "../../cove/bosses/cove-boss-deploy";
+import { deployCoveBoss } from "../../cove/bosses/boss-deploy";
 import { deployHagI, deployHagHigher } from "../../weald/bosses/hag/hag-i-deploy";
 import { applyPounderIHamletThreat } from "../../weald/bosses/pounder/pounder-i-hamlet-threat";
 import {

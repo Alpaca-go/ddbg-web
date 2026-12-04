@@ -166,10 +166,7 @@ import { approvedWealdTaskMonster } from "../../weald/monsters/task-monster-cata
 import { buildCoveHigherEmbarkMonsterCatalog } from "../../cove/monsters/embark-monster-catalog";
 import { coveForcedOutsidePoolIds } from "../../cove/quests/forced-monsters";
 import { forcedWealdTaskOutsideIds } from "../../weald/quests/task-forced-monsters";
-import {
-  finishCoveBossBattle,
-  readCoveDeployedCombatEntry,
-} from "../../cove/bosses/cove-boss-deploy";
+import { finishCoveBossBattle, readCoveDeployedCombatEntry } from "../../cove/bosses/boss-deploy";
 import { resolveEncounterBossScriptId } from "../../core/bosses/encounter-rules";
 import { isBossQuestId } from "../../core/bosses/quest-bridge";
 import { firstBattleThreatEntry } from "../../core/bosses/necromancer/necromancer-ii-army";

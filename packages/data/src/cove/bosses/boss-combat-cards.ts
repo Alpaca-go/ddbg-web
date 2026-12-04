@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { coveBossIdSchema } from "./cove-boss-abilities";
+import { coveBossIdSchema } from "./boss-abilities";
 
 const PRINT_ROOT = "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/";
 export const COVE_BOSS_LARGE_FRONT = `${PRINT_ROOT}DD_EN_COVE_CARDS_140x140_monster_large_FRONT.pdf`;

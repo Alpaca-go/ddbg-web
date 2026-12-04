@@ -10,7 +10,7 @@ import {
   prepareHagIObjectiveRoom,
   prepareHagHigherObjectiveRoom,
 } from "../../weald/bosses/hag/hag-i-deploy";
-import { prepareCoveBossObjectiveRoom } from "../../cove/bosses/cove-boss-deploy";
+import { prepareCoveBossObjectiveRoom } from "../../cove/bosses/boss-deploy";
 import { roomCatalogSchema } from "../../../../data/src/core/rooms/room";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import { rejectBattleCommand } from "../../shared/battle/battle";

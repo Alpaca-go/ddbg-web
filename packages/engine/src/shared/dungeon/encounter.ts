@@ -108,7 +108,7 @@ import {
   chainShamblerTentacleAfterMonsterSkill,
 } from "../../cove/bosses/shambler/shambler-i-combat-runtime";
 import { applyDrownedCrewShantiesOnBattleStart } from "../../cove/bosses/drowned-crew/drowned-crew-shanties-runtime";
-import { readCoveDeployedCombatEntry } from "../../cove/bosses/cove-boss-deploy";
+import { readCoveDeployedCombatEntry } from "../../cove/bosses/boss-deploy";
 import { bumpSirenActionRoundCount } from "../../cove/bosses/siren/siren-song-of-desire-runtime";
 import {
   bumpProphetIActionRoundCount,

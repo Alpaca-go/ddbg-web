@@ -6,7 +6,7 @@ import {
   coveBossAbilitiesSchema,
   coveBossAbilityManifest,
   type CoveBossId,
-} from "./cove-boss-abilities";
+} from "./boss-abilities";
 
 function lineTexts(card: RawFile["cards"][number], face: "front" | "back") {
   return card.faces[face]?.lines.map((line) => line.text) ?? [];

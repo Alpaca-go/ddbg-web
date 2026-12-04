@@ -5,7 +5,7 @@ import {
   COVE_BOSS_COMBAT_READY_IDS,
   coveBossCombatCardManifest,
   coveBossCombatCardsSchema,
-} from "./cove-boss-combat-cards";
+} from "./boss-combat-cards";
 
 const PENDING_CATALOG = "Q-186：Cove Boss 战斗／召唤卡未核准，不得进入 I 级普通怪物牌堆";
 const PENDING_SHAMBLER =

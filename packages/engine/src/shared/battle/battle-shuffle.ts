@@ -5,7 +5,7 @@ import type { ApplyResult, GameEvent, GameState, PendingChoice } from "../core/c
 import { recordEncounterSkill, recordMonsterSkill } from "../dungeon/encounter";
 import { resolveShuffle } from "../core/shuffle";
 import { triggerBattlePassive } from "./battle-passive";
-import { readCoveDeployedCombatEntry } from "../../cove/bosses/cove-boss-deploy";
+import { readCoveDeployedCombatEntry } from "../../cove/bosses/boss-deploy";
 import { monsterShuffleImmune } from "../core/monster-defence";
 import { newlyDefeatedIds } from "../dungeon/encounter";
 import { hasQuirk } from "../core/passive";

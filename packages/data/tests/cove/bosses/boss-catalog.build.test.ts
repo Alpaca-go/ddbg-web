@@ -5,11 +5,11 @@ import { rawFileSchema } from "../../../src/shared/extract/raw";
 import {
   COVE_BOSS_ABILITY_READY_IDS,
   coveBossAbilityManifest,
-} from "../../../src/cove/bosses/cove-boss-abilities";
+} from "../../../src/cove/bosses/boss-abilities";
 import {
   COVE_BOSS_COMBAT_READY_IDS,
   coveBossCombatCardManifest,
-} from "../../../src/cove/bosses/cove-boss-combat-cards";
+} from "../../../src/cove/bosses/boss-combat-cards";
 import {
   loadNormalizedCoveBossAbilities,
   loadNormalizedCoveBossCombatCards,
