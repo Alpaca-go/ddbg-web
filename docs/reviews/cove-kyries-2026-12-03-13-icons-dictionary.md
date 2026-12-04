@@ -18,21 +18,21 @@ Kyries 对本批只点名气 semantic **key**，未逐枚指定 canonical `merge
 
 ## 写入清单（13）
 
-| 清单 | iconId | rank | key | 备注 |
-| --- | --- | --- | --- | --- |
-| F6 | `0f98c11a08` | 1232 | `life` | 图内 60；`value=60`，`value_in_glyph=true` |
-| F26 | `3954e5a006` | 1233 | `life` | 图内 30；`value=30`，`value_in_glyph=true` |
-| F27 | `3b173828d1` | 1234 | `skill_number` | 技能编号 |
-| F13 | `1d881fa183` | 1235 | `debuff` | 与 F50/F112/F51 不互并 |
-| F50 | `6e3eba6f1a` | 1236 | `debuff` | |
-| F112 | `f809025a0b` | 1237 | `debuff` | |
-| F63 | `9ef3662236` | 1238 | `bleed` | 模板 `784ec4fe7a` 仅作「不并入指纹」 |
-| F72 | `a94f653061` | 1239 | `damage` | 图内 2；`value=2`，`value_in_glyph=true` |
-| F80 | `c3ad16245d` | 1240 | `disease` | |
-| I25 | `6c5de8d976` | 1241 | `loot_token_placement` | 对齐 I70 / `f9f205b9e1` 字段 |
-| E31 | `9a4d9c733a` | 1242 | `monster_support` | **新 key**；非 PvP 站位 |
-| F90 | `d47ccadef0` | 1243 | `negative_quirk` | **新 key**；非 `draw_negative_quirk` |
-| I40 | `a1f68d40d7` | 1244 | `high_ground` | **新 key**；非组合容量高地 |
+| 清单 | iconId       | rank | key                    | 备注                                       |
+| ---- | ------------ | ---- | ---------------------- | ------------------------------------------ |
+| F6   | `0f98c11a08` | 1232 | `life`                 | 图内 60；`value=60`，`value_in_glyph=true` |
+| F26  | `3954e5a006` | 1233 | `life`                 | 图内 30；`value=30`，`value_in_glyph=true` |
+| F27  | `3b173828d1` | 1234 | `skill_number`         | 技能编号                                   |
+| F13  | `1d881fa183` | 1235 | `debuff`               | 与 F50/F112/F51 不互并                     |
+| F50  | `6e3eba6f1a` | 1236 | `debuff`               |                                            |
+| F112 | `f809025a0b` | 1237 | `debuff`               |                                            |
+| F63  | `9ef3662236` | 1238 | `bleed`                | 模板 `784ec4fe7a` 仅作「不并入指纹」       |
+| F72  | `a94f653061` | 1239 | `damage`               | 图内 2；`value=2`，`value_in_glyph=true`   |
+| F80  | `c3ad16245d` | 1240 | `disease`              |                                            |
+| I25  | `6c5de8d976` | 1241 | `loot_token_placement` | 对齐 I70 / `f9f205b9e1` 字段               |
+| E31  | `9a4d9c733a` | 1242 | `monster_support`      | **新 key**；非 PvP 站位                    |
+| F90  | `d47ccadef0` | 1243 | `negative_quirk`       | **新 key**；非 `draw_negative_quirk`       |
+| I40  | `a1f68d40d7` | 1244 | `high_ground`          | **新 key**；非组合容量高地                 |
 
 ## 刻意未动
 

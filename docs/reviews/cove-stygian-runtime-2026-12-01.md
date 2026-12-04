@@ -10,24 +10,24 @@
 
 ## 本刀已接
 
-| 项目 | 说明 |
-| ---- | ---- |
-| 数据 | `room-effect-catalog.ts` / `stygian_rooms.json`：01–09 `runtimeReady: true` |
-| 区域 | `applyCoveRoomEffectToAreas` + `applyCoveBattleSetup`（`coveMechanics` overlay） |
-| 01–09 效果 | 见上；Stygian 差值经 `readActiveCoveStygianRoom` |
-| 08 Push | `resolveShuffle` + `battle.rngCursor` 随机落点（Kyries 2026-12-01 拍板） |
-| dungeon-battle | `selectCoveRoomTile` → `applyCoveBattleSetup`；**`geometryVerified` 闸门未翻** |
-| **正式入口** | `formalCoveStygianProductionEmbarkAllowed`（I 级 `quest:cove:p001`–`p005`）；`createCampaignQuest` / `sandboxExpeditionEmbarkBlockReason` / 村庄任务抽选与 Weald 同形态；牌堆仍用标准 `room:cove:01–09`，运行时替换 Stygian；Boss 10–12 **不**替换 |
-| 测试 | `stygian-formal-entry.test.ts`、`room-effects.test.ts`、`dungeon-battle-setup.test.ts` 等 |
+| 项目           | 说明                                                                                                                                                                                                                                               |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 数据           | `room-effect-catalog.ts` / `stygian_rooms.json`：01–09 `runtimeReady: true`                                                                                                                                                                        |
+| 区域           | `applyCoveRoomEffectToAreas` + `applyCoveBattleSetup`（`coveMechanics` overlay）                                                                                                                                                                   |
+| 01–09 效果     | 见上；Stygian 差值经 `readActiveCoveStygianRoom`                                                                                                                                                                                                   |
+| 08 Push        | `resolveShuffle` + `battle.rngCursor` 随机落点（Kyries 2026-12-01 拍板）                                                                                                                                                                           |
+| dungeon-battle | `selectCoveRoomTile` → `applyCoveBattleSetup`；**`geometryVerified` 闸门未翻**                                                                                                                                                                     |
+| **正式入口**   | `formalCoveStygianProductionEmbarkAllowed`（I 级 `quest:cove:p001`–`p005`）；`createCampaignQuest` / `sandboxExpeditionEmbarkBlockReason` / 村庄任务抽选与 Weald 同形态；牌堆仍用标准 `room:cove:01–09`，运行时替换 Stygian；Boss 10–12 **不**替换 |
+| 测试           | `stygian-formal-entry.test.ts`、`room-effects.test.ts`、`dungeon-battle-setup.test.ts` 等                                                                                                                                                          |
 
 ## 待确认 / 故意未接
 
-| 项 | 说明 |
-| --- | --- |
-| **II/III Cove 出征** | Stygian 闸门见草稿 **#882**；Standard/Radiant、任务登记与 hamlet 开图见 **#868** |
-| **R-274 落盘** | 规则书条文更新仍等 Kyries；审阅稿仅记工程授权时间 |
-| 生产数据 | 不翻 `usable` / `geometryVerified` / `runtimeReady`；`coveMechanics` 仍受 `coveBattleCreationEnabled` 约束 |
-| 其他 | Boss 迫近威胁池独立 PR；英雄/PvP；合入 `origin/cove` |
+| 项                   | 说明                                                                                                       |
+| -------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **II/III Cove 出征** | Stygian 闸门见草稿 **#882**；Standard/Radiant、任务登记与 hamlet 开图见 **#868**                           |
+| **R-274 落盘**       | 规则书条文更新仍等 Kyries；审阅稿仅记工程授权时间                                                          |
+| 生产数据             | 不翻 `usable` / `geometryVerified` / `runtimeReady`；`coveMechanics` 仍受 `coveBattleCreationEnabled` 约束 |
+| 其他                 | Boss 迫近威胁池独立 PR；英雄/PvP；合入 `origin/cove`                                                       |
 
 ## 验证
 

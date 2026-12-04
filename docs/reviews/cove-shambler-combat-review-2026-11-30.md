@@ -9,15 +9,15 @@
 
 ## Kyries t66u / t67u（2026-11-30）已落地
 
-| 项              | 决议                                                                                |
-| --------------- | ----------------------------------------------------------------------------------- |
-| Speed           | Shambler 1，Tentacle 3                                                              |
-| 抗性 / 免疫     | Shambler：`blight+bleed+debuff` / 免疫 `stun+shuffle`；触手：抗性 `stun`，免疫 `[]` |
-| 技能 1/2 summon | 触手 &lt;2 补至 2；**ranged + support**                                             |
-| Lament          | `stun` 1t + stress +1；末效 **光照 −1**（`light` 原语 → `battle.light`）            |
-| 开战            | Shambler aggressive+defensive；触手 remote+support                                  |
-| 选招            | 骰表接入；`unverified: false`                                                       |
-| 村庄            | I Unfortunate Events 双抽；II Dreamlight；III Dark Sun（准备日 −1，min 1）          |
+| 项              | 决议                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------ |
+| Speed           | Shambler 1，Tentacle 3                                                                     |
+| 抗性 / 免疫     | Shambler：`blight+bleed+debuff` / 免疫 `stun+shuffle`；触手：抗性 `stun`，免疫 `[]`        |
+| 技能 1/2 summon | 触手 &lt;2 补至 2；**ranged + support**                                                    |
+| Lament          | `stun` 1t + stress +1；末效 **光照 −1**（`light` 原语 → `battle.light`）                   |
+| 开战            | Shambler aggressive+defensive；触手 remote+support                                         |
+| 选招            | 骰表接入；`unverified: false`                                                              |
+| 村庄            | I Unfortunate Events 双抽；II Dreamlight；III Dark Sun（准备日 −1，min 1）                 |
 | Altar           | 战斗内 `useShamblersAltar`：`room_tile:cove:11` 已签 C/I 绿区 + 1 行动；地城房间阶段待确认 |
 
 构建源：语义 key，无 hash。词典新图标在 #850，不叠入 #856。

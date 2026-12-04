@@ -6,16 +6,16 @@
 
 ## 14 枚（各自 iconId，抄语义 key）
 
-| 新哈希 | 源 key |
-| --- | --- |
-| `eebbb64c26`、`fd239b3b43` | `bleed` |
-| `d05cfb9165` | `blight` |
-| `604a7d83ac`、`8585fa8523` | `debuff` |
-| `011ae63e02`、`bbe8342098` | `gold`（卡面 5/10 为数值，非图标） |
-| `188b149a77`、`bc4c4c71d2`、`51ee2324e3` | `draw_negative_quirk` |
-| `4fbd5890e2`、`4bfe02849b` | `draw_positive_quirk` |
-| `1951b03736` | `disease`（无 `draw_disease`） |
-| `780a0a8ba6` | `draw_trinket` |
+| 新哈希                                   | 源 key                             |
+| ---------------------------------------- | ---------------------------------- |
+| `eebbb64c26`、`fd239b3b43`               | `bleed`                            |
+| `d05cfb9165`                             | `blight`                           |
+| `604a7d83ac`、`8585fa8523`               | `debuff`                           |
+| `011ae63e02`、`bbe8342098`               | `gold`（卡面 5/10 为数值，非图标） |
+| `188b149a77`、`bc4c4c71d2`、`51ee2324e3` | `draw_negative_quirk`              |
+| `4fbd5890e2`、`4bfe02849b`               | `draw_positive_quirk`              |
+| `1951b03736`                             | `disease`（无 `draw_disease`）     |
+| `780a0a8ba6`                             | `draw_trinket`                     |
 
 不写 `merged_into` 字段；不把 14 枚并进源词条同一 iconId。
 

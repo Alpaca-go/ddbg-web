@@ -12,11 +12,11 @@
 
 ## 每级牌堆构成（张数与来源）
 
-| 等级 | 通用怪物实例 | 当地怪物实体 | 奇物 | 房间 |
-| ---- | ------------ | ------------ | ---- | ---- |
-| I    | 31（core `monster_pool.json` level=1 common） | 17（`monster_medium.json` p001–p017） | 24（core 8 + cove 16） | 9 普通房 |
-| II   | 7（Ghoul×1 + Gargoyle×3 + Rattler×3） | 2：`monster-deck:cove:p018`→`monster_large:cove:p001`、`p019`→`p002`（Uca Major 参考卡） | 同 I | 同 I |
-| III  | 7（Brigand Raider×3 + Hunter×3 + Adder×1） | 3：`monster-deck:cove:p020–p022` → `monster_medium:cove:p020`（Squiffy Ghast，Back） | 同 I | 同 I |
+| 等级 | 通用怪物实例                                  | 当地怪物实体                                                                             | 奇物                   | 房间     |
+| ---- | --------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------- | -------- |
+| I    | 31（core `monster_pool.json` level=1 common） | 17（`monster_medium.json` p001–p017）                                                    | 24（core 8 + cove 16） | 9 普通房 |
+| II   | 7（Ghoul×1 + Gargoyle×3 + Rattler×3）         | 2：`monster-deck:cove:p018`→`monster_large:cove:p001`、`p019`→`p002`（Uca Major 参考卡） | 同 I                   | 同 I     |
+| III  | 7（Brigand Raider×3 + Hunter×3 + Adder×1）    | 3：`monster-deck:cove:p020–p022` → `monster_medium:cove:p020`（Squiffy Ghast，Back）     | 同 I                   | 同 I     |
 
 全部当地实体 `combatReady: false`（Q-186 未开放战斗运行时）。
 

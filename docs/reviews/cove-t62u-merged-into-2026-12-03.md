@@ -6,14 +6,14 @@
 
 ## 改动范围
 
-| 范围 | 处理 |
-| --- | --- |
+| 范围                                           | 处理                                                               |
+| ---------------------------------------------- | ------------------------------------------------------------------ |
 | `print-icon-additions.json` rank **1212–1228** | 15 枚补 `merged_into=` notes；**F56** 改 `key=wound`；**E44** 不变 |
-| `icon-semantics-v1.json` | 仅 **F56** alias 从 `life` 迁至 `wound`（与词典 key 对齐） |
-| `print-icon-index.json` | 仅 **F56** 标签从 `life` 迁至 `wound` |
-| 执行层 / raw / normalized / #876 | **未改** |
-| `docs/rulings.md` | **未改** |
-| 02 夹待决（F6/F26/F13/F35/F50 等） | **未动** |
+| `icon-semantics-v1.json`                       | 仅 **F56** alias 从 `life` 迁至 `wound`（与词典 key 对齐）         |
+| `print-icon-index.json`                        | 仅 **F56** 标签从 `life` 迁至 `wound`                              |
+| 执行层 / raw / normalized / #876               | **未改**                                                           |
+| `docs/rulings.md`                              | **未改**                                                           |
+| 02 夹待决（F6/F26/F13/F35/F50 等）             | **未动**                                                           |
 
 ## 口径
 

@@ -8,21 +8,21 @@
 
 ## 已接线（印刷审阅 + Kyries 拍板）
 
-| Boss           | 能力              | 运行时要点                                                                 |
-| -------------- | ----------------- | -------------------------------------------------------------------------- |
-| Shambler I–III | Thick Darkness    | 进探索 Torch：I −1、II −2、III −3（数据 + `dungeonTorchDropOnDungeonEntry`） |
-| Shambler       | 战斗/村庄         | 开战火把 0、触手上限 2、Unfortunate/Dreamlight/Dark Sun（既有）；祭坛 **hold** |
-| Siren I–III    | Song of Desire    | 每轮 Siren **首次行动前**，英雄按姿态序向红星 **H** 移 1；**无 charm**；事件保留在 `prepareMonsterAction` |
-| Siren          | 召唤              | Devour / Pressure Crash：**规则书 p.31** 首空 Stance Slot + `monsterStanceAreas` 落点 |
-| Siren          | Songs in the Dark | I scout −1；**II 空白面可选重掷 1 次**（玩家选择，非自动）；III scout −2 |
-| Siren          | Luring Tunes      | I 首日随机 1 英雄；II 首日全体；III 前两日全体；封锁建筑不访问                 |
-| Drowned Crew   | All Hands On Deck | 无 Anchorman 时按 **p.31** 召唤同级 Anchorman，代替本回合技能                 |
-| Drowned Crew   | Mutiny            | 目标最远、距离 2；对目标 **debuff 4t**（数据已录入，Kyries 拍板）             |
-| Drowned Crew   | Anchorman Heave To! | 目标最远、距离 3；stun/debuff/Pull 如上；**自疗 I/II/III = 9/14/19**（Kyries 已拍板，数据） |
-| Drowned Crew   | Merry Shanties    | 开战 Unholy/Eldritch 怪物 Buff 2t                                            |
-| Drowned Crew   | Haunted Shanties  | 生成后 Unholy/Eldritch 中 Life 最高者 **guard 3t**（Kyries 拍板）             |
-| Drowned Crew   | Eldritch Shanties | 生成 Unholy/Eldritch **protection 2t**（**仅** `playMonsterSkill` 路径叠一次，不重复） |
-| Drowned Crew   | Repay 系列        | 建筑服务费 +1/+2/+3 金                                                       |
+| Boss           | 能力                | 运行时要点                                                                                                |
+| -------------- | ------------------- | --------------------------------------------------------------------------------------------------------- |
+| Shambler I–III | Thick Darkness      | 进探索 Torch：I −1、II −2、III −3（数据 + `dungeonTorchDropOnDungeonEntry`）                              |
+| Shambler       | 战斗/村庄           | 开战火把 0、触手上限 2、Unfortunate/Dreamlight/Dark Sun（既有）；祭坛 **hold**                            |
+| Siren I–III    | Song of Desire      | 每轮 Siren **首次行动前**，英雄按姿态序向红星 **H** 移 1；**无 charm**；事件保留在 `prepareMonsterAction` |
+| Siren          | 召唤                | Devour / Pressure Crash：**规则书 p.31** 首空 Stance Slot + `monsterStanceAreas` 落点                     |
+| Siren          | Songs in the Dark   | I scout −1；**II 空白面可选重掷 1 次**（玩家选择，非自动）；III scout −2                                  |
+| Siren          | Luring Tunes        | I 首日随机 1 英雄；II 首日全体；III 前两日全体；封锁建筑不访问                                            |
+| Drowned Crew   | All Hands On Deck   | 无 Anchorman 时按 **p.31** 召唤同级 Anchorman，代替本回合技能                                             |
+| Drowned Crew   | Mutiny              | 目标最远、距离 2；对目标 **debuff 4t**（数据已录入，Kyries 拍板）                                         |
+| Drowned Crew   | Anchorman Heave To! | 目标最远、距离 3；stun/debuff/Pull 如上；**自疗 I/II/III = 9/14/19**（Kyries 已拍板，数据）               |
+| Drowned Crew   | Merry Shanties      | 开战 Unholy/Eldritch 怪物 Buff 2t                                                                         |
+| Drowned Crew   | Haunted Shanties    | 生成后 Unholy/Eldritch 中 Life 最高者 **guard 3t**（Kyries 拍板）                                         |
+| Drowned Crew   | Eldritch Shanties   | 生成 Unholy/Eldritch **protection 2t**（**仅** `playMonsterSkill` 路径叠一次，不重复）                    |
+| Drowned Crew   | Repay 系列          | 建筑服务费 +1/+2/+3 金                                                                                    |
 
 ## 保持 hold（未自行闭合）
 

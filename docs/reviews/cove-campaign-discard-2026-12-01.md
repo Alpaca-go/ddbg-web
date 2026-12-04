@@ -10,19 +10,19 @@
 
 ## 范围边界
 
-| 做 | 不做 |
-| --- | --- |
+| 做                                                                                | 不做                                                               |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | I 级 Cove 五张（`SANDBOX_COVE_EMBARK_QUEST_IDS`）在勾选 Cove 包时随 I→II 并入弃置 | II/III Cove 任务、Boss 威胁池、正式升幕、Stygian、geometryVerified |
-| 测试置于 `packages/engine/tests/cove/hamlet-campaign-discard.test.ts` | 改 `hamlet.spec.ts`、Weald 源文件、全仓 Prettier |
+| 测试置于 `packages/engine/tests/cove/hamlet-campaign-discard.test.ts`             | 改 `hamlet.spec.ts`、Weald 源文件、全仓 Prettier                   |
 
 ## 行为表
 
-| `contentPacks` | I→II 后 `discardedQuests` 含 Cove I |
-| --- | --- |
-| `core` | 否 |
-| `core` + `cove` | 是（p001–p005） |
-| `core` + `weald` | 否（Weald 仍按原逻辑） |
-| `core` + `weald` + `cove` | 是（Weald + Cove I 均弃置） |
+| `contentPacks`            | I→II 后 `discardedQuests` 含 Cove I |
+| ------------------------- | ----------------------------------- |
+| `core`                    | 否                                  |
+| `core` + `cove`           | 是（p001–p005）                     |
+| `core` + `weald`          | 否（Weald 仍按原逻辑）              |
+| `core` + `weald` + `cove` | 是（Weald + Cove I 均弃置）         |
 
 ## 验证
 
