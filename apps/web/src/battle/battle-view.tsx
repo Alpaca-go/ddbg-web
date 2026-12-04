@@ -28,6 +28,7 @@ import { ResolveEventDetails } from "../resolve-event-details";
 import { EncounterEventDetails } from "../encounter-event-details";
 import { humanizeChoiceOptionLabel } from "../choice-display-label";
 import { provisionLabels, provisionEffectLabels } from "../provision-labels";
+import { useTabletopFormalUi } from "../tabletop/tabletop-formal-ui-context";
 import { BattleActionsSurface } from "../tabletop/sections/battle-actions-surface";
 import { BattleAreaCell } from "../card-art/battle-area-tile";
 import { BattleRoomTileBoard } from "../card-art/battle-room-tile-board";
@@ -66,6 +67,7 @@ export function BattleView({
   const [provisionTargetId, setProvisionTargetId] = useState("hero-0");
   const [provisionEffect, setProvisionEffect] = useState<ProvisionEffect>("heal");
   const battle = game.battle!;
+  const formalUi = useTabletopFormalUi();
   const collectorLootPending = game.dungeon?.roomCards?.active?.tileId === "room_tile:ruins:12";
   const displayData = formal ? questBattleData : battleData;
   const displayMonsters = [...displayData.monsters, ...(displayData.bossMonsters ?? [])];
@@ -325,7 +327,8 @@ export function BattleView({
               battle={battle}
               entityName={entityName}
               actorId={actor?.id}
-              compact
+              compactSide="monster"
+              onSelectEntity={formalUi?.selectBattleEntity}
             />
           )}
           <BattleRoomTileBoard
@@ -500,9 +503,14 @@ export function BattleView({
               );
             })}
           </BattleRoomTileBoard>
-          {!formal && (
-            <BattleStanceTrack battle={battle} entityName={entityName} actorId={actor?.id} />
-          )}
+          <BattleStanceTrack
+            battle={battle}
+            entityName={entityName}
+            actorId={actor?.id}
+            {...(formal
+              ? { compactSide: "hero", onSelectEntity: formalUi?.selectBattleEntity }
+              : {})}
+          />
         </section>
         <BattleActionsSurface
           formal={formal}

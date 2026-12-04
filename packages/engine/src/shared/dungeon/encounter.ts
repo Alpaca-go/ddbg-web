@@ -1178,6 +1178,42 @@ export function finishTurnStartAfterStatus(
   );
 }
 
+/** 只读阵营候选，查询时无需知道牌堆的下一张牌。 */
+export function readInitiativeActor(state: GameState, side: SkillTargetSide) {
+  const battle = state.battle;
+  const encounter = battle?.encounter;
+  if (!battle || encounter?.turn.type !== "awaitingInitiative") return undefined;
+  const eligible = battle.entities
+    .filter(
+      (entity) =>
+        !entity.dead &&
+        entity.side === side &&
+        !encounter.actedIds.includes(entity.id) &&
+        !shriekerINestHasNoInitiative(state, entity) &&
+        !isAbsoluteNothingnessEntity(entity) &&
+        !isNecroticFungusEntity(entity),
+    )
+    .sort((left, right) => STANCES.indexOf(left.stance!) - STANCES.indexOf(right.stance!));
+  if (eligible[0] || side === "hero") return eligible[0];
+  const final = currentFinalActor(state);
+  return final?.actionsPerRound === "special"
+    ? battle.entities.find((entity) => !entity.dead && entity.monsterCardId === final.cardId)
+    : undefined;
+}
+
+export function readRevealedInitiative(
+  previous: readonly SkillTargetSide[],
+  events: readonly GameEvent[],
+): readonly SkillTargetSide[] {
+  let revealed = previous;
+  for (const event of events) {
+    if (event.type === "roundStarted") revealed = [];
+    if ((event.type === "turnStarted" || event.type === "initiativeDiscarded") && event.side)
+      revealed = [...revealed, event.side];
+  }
+  return revealed;
+}
+
 export function applyEncounterCommand(state: GameState, command: EncounterCommand): ApplyResult {
   const battle = state.battle;
   if (!battle) return rejectBattleCommand(state, "尚未创建战斗沙盒");
@@ -1343,25 +1379,9 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
       return rejectBattleCommand(state, "当前回合尚未结束");
     const events: GameEvent[] = [];
     const deck = [...encounter.deck];
-    const final = currentFinalActor(state);
     while (deck.length > 0) {
       const side = deck.shift()!;
-      const eligible = battle.entities
-        .filter(
-          (entity) =>
-            !entity.dead &&
-            entity.side === side &&
-            !encounter.actedIds.includes(entity.id) &&
-            !shriekerINestHasNoInitiative(state, entity) &&
-            !isAbsoluteNothingnessEntity(entity) &&
-            !isNecroticFungusEntity(entity),
-        )
-        .sort((left, right) => STANCES.indexOf(left.stance!) - STANCES.indexOf(right.stance!));
-      const actor =
-        eligible[0] ??
-        (side === "monster" && final?.actionsPerRound === "special"
-          ? battle.entities.find((e) => !e.dead && e.monsterCardId === final.cardId)
-          : undefined);
+      const actor = readInitiativeActor(state, side);
       if (!actor) {
         events.push({
           ...event(battle, "initiativeDiscarded", "对应阵营没有可行动角色，弃掉先攻卡"),

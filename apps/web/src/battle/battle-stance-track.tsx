@@ -24,52 +24,81 @@ export function BattleStanceTrack({
   battle,
   entityName,
   actorId,
-  compact = false,
+  compactSide,
+  onSelectEntity,
 }: {
   readonly battle: NonNullable<GameState["battle"]>;
   readonly entityName: (id: string) => string;
   readonly actorId?: string | undefined;
-  readonly compact?: boolean;
+  readonly compactSide?: "hero" | "monster";
+  readonly onSelectEntity?: ((side: "hero" | "monster", entityId: string) => void) | undefined;
 }) {
   const stanceRows = listMonsterStanceSlots();
 
-  if (compact) {
+  if (compactSide) {
+    const occupants = battle.entities.flatMap((entity) => {
+      if (entity.side !== compactSide || entity.dead || !entity.stance) return [];
+      const column = stanceRows.findIndex((row) => row.stance === entity.stance);
+      if (column < 0) return [];
+      const slots = Math.min(stanceRows.length - column, entity.stanceSlots === 2 ? 2 : 1);
+      return [{ entity, column, slots }];
+    });
     return (
-      <section className="tt-battle-stances" aria-label="站位轨道">
-        {(["hero", "monster"] as const).map((side) => (
-          <div key={side} className="tt-battle-stances__side">
-            <h3>{side === "hero" ? "英雄站位" : "怪物站位"}</h3>
-            <div className="tt-battle-stances__slots">
-              {stanceRows.map((slot) => (
-                <div key={slot.stance} className="tt-battle-stances__slot">
-                  <h4>{slot.labelZh}</h4>
-                  {battle.entities
-                    .filter((e) => e.side === side && !e.dead && e.stance === slot.stance)
-                    .map((e) => (
-                      <EntityChip
-                        key={e.id}
-                        entity={e}
-                        entityName={entityName}
-                        isActor={actorId === e.id}
-                        battle={battle}
-                        compact
-                        testId={`entity-${e.id}`}
-                      />
-                    ))}
-                  {!battle.entities.some(
-                    (e) => e.side === side && !e.dead && e.stance === slot.stance,
-                  ) && <span className="muted">空</span>}
-                </div>
-              ))}
+      <section
+        className="tt-battle-stances"
+        aria-label={compactSide === "hero" ? "英雄站位" : "怪物站位"}
+      >
+        <h3>{compactSide === "hero" ? "英雄站位" : "怪物站位"}</h3>
+        <div className="tt-battle-stances__slots">
+          {stanceRows.map((slot, index) => (
+            <h4 key={slot.stance} style={{ gridColumn: index + 1, gridRow: 1 }}>
+              {slot.labelZh}
+            </h4>
+          ))}
+          {stanceRows.map((slot, index) =>
+            occupants.some(
+              ({ column, slots }) => index >= column && index < column + slots,
+            ) ? null : (
+              <div
+                key={slot.stance}
+                className="tt-battle-stances__slot muted"
+                style={{ gridColumn: index + 1, gridRow: 2 }}
+              >
+                空
+              </div>
+            ),
+          )}
+          {occupants.map(({ entity, column, slots }) => (
+            <div
+              key={entity.id}
+              className="tt-battle-stances__slot"
+              style={{ gridColumn: `${column + 1} / span ${slots}`, gridRow: 2 }}
+            >
+              <EntityChip
+                entity={entity}
+                entityName={entityName}
+                isActor={actorId === entity.id}
+                battle={battle}
+                compact
+              />
+              {onSelectEntity && (
+                <button
+                  type="button"
+                  className="tt-battle-stances__detail"
+                  onClick={() => onSelectEntity(entity.side, entity.id)}
+                >
+                  查看 {entityName(entity.id)} 详情
+                </button>
+              )}
             </div>
-          </div>
-        ))}
-        {battle.entities.some((e) => e.dead) && (
+          ))}
+        </div>
+        {compactSide === "hero" && battle.entities.some((entity) => entity.dead) && (
           <p className="muted">
             阵亡：
             {battle.entities
-              .filter((e) => e.dead)
-              .map((e) => entityName(e.id))
+              .filter((entity) => entity.dead)
+              .map((entity) => entityName(entity.id))
               .join("、")}
           </p>
         )}

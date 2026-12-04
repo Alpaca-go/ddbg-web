@@ -2,6 +2,7 @@ import { createContext, useContext, type ReactNode } from "react";
 
 export type TabletopFormalUiApi = {
   readonly battleActionHost: HTMLDivElement | null;
+  readonly selectBattleEntity: (side: "hero" | "monster", entityId: string) => void;
   readonly selectRoomCard: (roomCardId: string) => void;
   readonly selectRoomNode: (roomNodeId: string) => void;
 };

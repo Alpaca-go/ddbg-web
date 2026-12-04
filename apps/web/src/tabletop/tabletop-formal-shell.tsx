@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { GameState } from "@ddbg/engine";
+import { readInitiativeActor, type GameState } from "@ddbg/engine";
 import { battleData } from "virtual:battle-data";
 import { useDungeonStore } from "../dungeon-sandbox/store";
 import { adaptQuestMetaFromGame } from "./phase/adapt-quest-meta-from-game";
@@ -190,6 +190,13 @@ export function TabletopFormalShell({
     },
     [rememberTrigger],
   );
+  const selectBattleEntity = useCallback(
+    (side: "hero" | "monster", entityId: string) => {
+      rememberTrigger();
+      dispatchUi({ type: "selectDetail", kind: side, targetId: entityId });
+    },
+    [rememberTrigger],
+  );
   const selectQuest = useCallback(
     (questCardId: string) => {
       rememberTrigger();
@@ -241,6 +248,7 @@ export function TabletopFormalShell({
   const toggleLog = useCallback(() => dispatchUi({ type: "toggleLog" }), []);
   const toggleAtmosphere = useCallback(() => dispatchUi({ type: "toggleAtmosphere" }), []);
 
+  const revealedInitiative = useDungeonStore((s) => s.revealedInitiative);
   const storeEvents = useDungeonStore((s) => s.events);
   const logLines = useMemo(() => {
     if (!engineGame) return [];
@@ -254,8 +262,8 @@ export function TabletopFormalShell({
   }, [engineGame, storeEvents]);
 
   const formalUiApi = useMemo(
-    () => ({ selectRoomCard, selectRoomNode, battleActionHost }),
-    [selectRoomCard, selectRoomNode, battleActionHost],
+    () => ({ selectBattleEntity, selectRoomCard, selectRoomNode, battleActionHost }),
+    [selectBattleEntity, selectRoomCard, selectRoomNode, battleActionHost],
   );
 
   const explorationObjective =
@@ -347,7 +355,18 @@ export function TabletopFormalShell({
         />
 
         {flowPhase === "battle" && engineGame?.battle && (
-          <FormalBattleInitiative encounter={engineGame.battle.encounter} entityName={entityName} />
+          <FormalBattleInitiative
+            encounter={engineGame.battle.encounter}
+            revealed={revealedInitiative}
+            candidateIds={Object.fromEntries(
+              (["hero", "monster"] as const).flatMap((side) => {
+                if (!engineGame.battle?.encounter?.deck.includes(side)) return [];
+                const actor = readInitiativeActor(engineGame, side);
+                return actor ? [[side, actor.id]] : [];
+              }),
+            )}
+            entityName={entityName}
+          />
         )}
         {flowPhase === "battle" && (
           <section

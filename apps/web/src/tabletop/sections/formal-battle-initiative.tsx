@@ -5,13 +5,17 @@ import { AssetPlaceholder } from "../asset-placeholder";
 export function FormalBattleInitiative({
   encounter,
   entityName,
+  revealed,
+  candidateIds,
 }: {
   readonly encounter: EncounterState | undefined;
+  readonly revealed: readonly ("hero" | "monster")[];
+  readonly candidateIds: Readonly<Partial<Record<"hero" | "monster", string>>>;
   readonly entityName: (id: string) => string;
 }) {
   const turn = encounter?.turn;
   const actor = turn && "actorId" in turn ? entityName(turn.actorId) : null;
-  const side = turn?.type === "hero" || turn?.type === "monster" ? turn.type : null;
+  const heroCount = encounter?.deck.filter((side) => side === "hero").length;
   return (
     <section
       className="tt-init tt-init--formal"
@@ -49,16 +53,33 @@ export function FormalBattleInitiative({
         <span data-testid="formal-initiative-remaining">
           余牌 {encounter?.deck.length ?? "—"} 张
         </span>
-      </div>
-      <div className="tt-init__revealed" aria-label="当前翻开先攻">
-        {side ? (
-          <span className="tt-init__card" aria-label={side === "hero" ? "英雄先攻" : "怪物先攻"}>
-            {side === "hero" ? "英" : "怪"}
-          </span>
-        ) : (
-          <span className="muted">当前翻牌：—</span>
+        {encounter && (
+          <small>
+            英雄 {heroCount} · 怪物 {encounter.deck.length - heroCount!}
+          </small>
         )}
       </div>
+      <div className="tt-init__revealed" aria-label="本轮已翻开先攻">
+        {revealed.length ? (
+          revealed.map((side, index) => (
+            <span
+              key={index}
+              className="tt-init__card"
+              aria-label={side === "hero" ? "英雄先攻" : "怪物先攻"}
+            >
+              {side === "hero" ? "英" : "怪"}
+            </span>
+          ))
+        ) : (
+          <span className="muted">本轮尚无翻牌</span>
+        )}
+      </div>
+      {turn?.type === "awaitingInitiative" && (
+        <div className="tt-init__candidates">
+          {candidateIds.hero && <div>抽到英雄时 · {entityName(candidateIds.hero)}</div>}
+          {candidateIds.monster && <div>抽到怪物时 · {entityName(candidateIds.monster)}</div>}
+        </div>
+      )}
     </section>
   );
 }

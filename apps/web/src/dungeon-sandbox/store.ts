@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { applyCommand } from "@ddbg/engine";
+import { applyCommand, readRevealedInitiative } from "@ddbg/engine";
 import type { QuestStart, Command, GameEvent, GameState, DungeonState } from "@ddbg/engine";
 import type { DungeonLayout } from "../../../../packages/data/src/shared/quests/dungeon-layout";
 import { loadQuestSave } from "@ddbg/engine";
@@ -12,6 +12,7 @@ export const useDungeonStore = create<{
   fixture: Fixture;
   preview: DungeonLayout | null;
   events: readonly GameEvent[];
+  revealedInitiative: ReturnType<typeof readRevealedInitiative>;
   commands: readonly Command[];
   questStart: QuestStart | null;
   dispatch: (command: Command) => void;
@@ -23,6 +24,7 @@ export const useDungeonStore = create<{
   // 当前房间为导航就绪的测试注入点；没有通过走廊，也没有获得奖励。
   ...setup("standard"),
   questStart: null,
+  revealedInitiative: [],
   dispatch: (command) =>
     set((s) => {
       const recorded: Command = {
@@ -53,24 +55,42 @@ export const useDungeonStore = create<{
       return {
         game: result.state,
         events: result.events,
+        revealedInitiative: result.state.battle?.encounter
+          ? readRevealedInitiative(s.revealedInitiative, result.events)
+          : [],
         commands: result.events.some((e) => e.type === "commandRefused")
           ? s.commands
           : [...s.commands, recorded],
       };
     }),
   beginTask: (game, questStart) =>
-    set({ game, questStart, page: 1, fixture: "neutral", preview: null, events: [], commands: [] }),
+    set({
+      game,
+      questStart,
+      page: 1,
+      fixture: "neutral",
+      preview: null,
+      events: [],
+      revealedInitiative: [],
+      commands: [],
+    }),
   restoreTask: (loaded) =>
     set({
       game: loaded.game,
       questStart: loaded.start,
       commands: loaded.commands,
       events: loaded.events,
+      revealedInitiative: loaded.revealedInitiative,
       page: 1,
       fixture: "neutral",
       preview: null,
     }),
-  reset: (mode) => set((s) => ({ ...setup(mode, s.page, s.fixture), questStart: null })),
+  reset: (mode) =>
+    set((s) => ({ ...setup(mode, s.page, s.fixture), questStart: null, revealedInitiative: [] })),
   select: (page, fixture) =>
-    set((s) => ({ ...setup(s.game.dungeon!.mode, page, fixture), questStart: null })),
+    set((s) => ({
+      ...setup(s.game.dungeon!.mode, page, fixture),
+      questStart: null,
+      revealedInitiative: [],
+    })),
 }));

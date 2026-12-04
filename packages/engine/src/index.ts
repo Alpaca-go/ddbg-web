@@ -37,6 +37,7 @@ export type {
   MoveMonsterToRangeCommand,
   MonsterPositionedEvent,
 } from "./shared/battle/battle-monster-movement";
+export { readInitiativeActor, readRevealedInitiative } from "./shared/dungeon/encounter";
 export type { EncounterCommand, EncounterEvent, EncounterState } from "./shared/dungeon/encounter";
 export type { PlayMonsterSkillCommand } from "./shared/battle/battle-monster";
 export type {

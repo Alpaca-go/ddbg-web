@@ -14,6 +14,7 @@ import type { QuestSave, QuestStart } from "../../../../data/src/shared/quest-sa
 import { createCoreDungeonQuest } from "../dungeon/dungeon-quest-entry";
 import type { CoreQuestSources } from "../dungeon/dungeon-quest-entry";
 import { readCampaignLevel } from "../hamlet/hamlet-campaign";
+import { readRevealedInitiative } from "../dungeon/encounter";
 import { applyCommand } from "../core/command";
 import { FUNDRAISER_PROMPT } from "../dungeon/dungeon-quest";
 import type { Command, GameEvent, GameState } from "../core/command";
@@ -107,6 +108,7 @@ function replay(
   const legacyReplicationCount =
     typeof ancestorReplication === "object" ? ancestorReplication.legacyCommandCount : 0;
   let events: readonly GameEvent[] = [];
+  let revealedInitiative: ReturnType<typeof readRevealedInitiative> = [];
   for (const [index, command] of commands.entries()) {
     const oldPlan = game.dungeon?.faceTheThreatEmbarkPlan;
     const legacyWealdTargets = index < (legacyWealdCount ?? 0);
@@ -130,8 +132,11 @@ function replay(
     if (legacyFacePlan && command.type === "establishImminentThreat" && oldPlan && game.dungeon)
       game = { ...game, dungeon: { ...game.dungeon, faceTheThreatEmbarkPlan: oldPlan } };
     events = result.events;
+    revealedInitiative = game.battle?.encounter
+      ? readRevealedInitiative(revealedInitiative, events)
+      : [];
   }
-  return { game, events };
+  return { game, events, revealedInitiative };
 }
 function replayCommands(commands: QuestSave["commands"]): Command[] {
   return commands.map((command): Command => {

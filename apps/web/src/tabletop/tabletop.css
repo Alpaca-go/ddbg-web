@@ -1884,12 +1884,9 @@
   flex-wrap: wrap;
 }
 .tt-battle-stances {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin-top: 0.6rem;
+  margin-block: 0.6rem;
 }
-.tt-battle-stances__side > h3 {
+.tt-battle-stances > h3 {
   font-size: 0.75rem;
   margin-bottom: 0.25rem;
   color: var(--tt-gold);
@@ -1908,17 +1905,16 @@
   font-size: 0.72rem;
   overflow-wrap: break-word;
 }
-.tt-battle-stances__slot h4 {
+.tt-battle-stances__slots > h4 {
   margin-bottom: 0.25rem;
   color: #c4bdb0;
 }
-.tt-battle-stances__slot summary {
-  cursor: pointer;
-}
-.tt-battle-stances__slot summary span {
-  display: block;
-  margin-top: 0.2rem;
-  font-size: 0.68rem;
+.tt-battle-stances__detail {
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.2rem;
+  font-size: inherit;
+  overflow-wrap: anywhere;
 }
 .tt-battle-stances__slot .stance-entity-chip {
   display: block;
