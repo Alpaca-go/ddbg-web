@@ -20,13 +20,11 @@ import { applyLostShipment } from "./hamlet-lost-shipment";
 import { mergeHamletCaretakerBlockedWithBossThreat } from "../../core/bosses/threat-campaign";
 import { applyBossThreatBlackSheepBeforeHamletEvent } from "../../core/bosses/threat-passive-runtime";
 import {
-  shamblerDarkSunPreparationDays,
-  shamblerDreamlightSkipsEventEffect,
-  tryShamblerUnfortunateEventsDraw,
-} from "../../cove/bosses/shambler/shambler-hamlet-runtime";
-import { readActiveBossThreatScript } from "../../core/bosses/threat-passive-runtime";
+  applyCoveHamletHeroActions,
+  readCoveHamletEventTiming,
+  tryCoveHamletThreatEventDraw,
+} from "../../cove/bosses/hamlet";
 import { beginHauntedGraveyard } from "../../core/bosses/necromancer/necromancer-ii-graveyard";
-import { applySirenLuringTunesOnHeroActions } from "../../cove/bosses/siren/siren-hamlet-luring-tunes";
 import { requiresRuinsActAdvance } from "./act-transition-readiness";
 
 const catalog = hamletEventFileSchema.parse(rawEvents).cards;
@@ -86,8 +84,8 @@ export function currentHamletEvent(state: GameState): HamletEventCard | undefine
 }
 /** R32/33：首轮洗满16张；后续出征后从hamletMemory续抽。未接通卡保留原入牌，不能改概率或先启用准备天数。 */
 export function drawHamletEvent(state: GameState, legacyCardReview = false): ApplyResult {
-  const shamblerDraw = tryShamblerUnfortunateEventsDraw(state, legacyCardReview);
-  if (shamblerDraw) return shamblerDraw;
+  const coveDraw = tryCoveHamletThreatEventDraw(state, legacyCardReview);
+  if (coveDraw) return coveDraw;
   const d = state.dungeon;
   if (d?.darkest) return rejectBattleCommand(state, "最暗地牢之后固定准备4天，不抽村庄事件（R36）");
   if (d && requiresRuinsActAdvance(d))
@@ -171,19 +169,13 @@ export function drawHamletEvent(state: GameState, legacyCardReview = false): App
     "militiaTraining",
     "inGoodSpirits",
   ];
-  const threatScript = readActiveBossThreatScript(dAfterSheep);
-  const dreamlightSkip = threatScript
-    ? shamblerDreamlightSkipsEventEffect(threatScript, card)
-    : false;
-  const ready = implemented && !pending && !dreamlightSkip && !deferred.includes(card.runtime);
+  const { dreamlightSkip, ready, preparationDays } = readCoveHamletEventTiming(
+    dAfterSheep,
+    card,
+    implemented && !pending && !deferred.includes(card.runtime),
+  );
   // R32明确结算后洗回；只有完成的事件才洗回，未完成不替换或重抽。
   const returned = ready ? shuffle([...drawn.deck, id], state.seed, drawn.cursor) : drawn;
-  const preparationDays =
-    ready || dreamlightSkip
-      ? threatScript
-        ? shamblerDarkSunPreparationDays(threatScript, card.days!)
-        : card.days
-      : null;
   const hamlet: HamletEventState = {
     deck: returned.deck,
     permanentlyRemoved: memory ? [...memory.permanentlyRemoved] : [],
@@ -471,9 +463,5 @@ export function rollHamletCaretaker(state: GameState): ApplyResult {
   const refused = haunted.events.find((e) => e.type === "commandRefused");
   if (refused) return rejectBattleCommand(state, refused.message);
   if (haunted.pendingChoice) return haunted;
-  const luring = applySirenLuringTunesOnHeroActions(haunted.state);
-  const luringRefused = luring.events.find((e) => e.type === "commandRefused");
-  return luringRefused
-    ? rejectBattleCommand(state, luringRefused.message)
-    : { ...luring, events: [...haunted.events, ...luring.events] };
+  return applyCoveHamletHeroActions(state, haunted);
 }

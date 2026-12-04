@@ -1,12 +1,57 @@
 import { readBasicQuest } from "../../../../data/src/core/quests/basic-quests";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
+import type { DungeonBattleCatalog } from "../../shared/dungeon/dungeon";
 import type { SkillStance } from "../../core/heroes/hero-skill";
-import { spawnMonsters, type SpawnCard } from "../../shared/core/spawn";
+import { spawnMonsters, type SpawnCard, type SpawnPlacement } from "../../shared/core/spawn";
 import { createRng } from "../../shared/core/rng";
 import { dungeonMonsterPoolThrough } from "../../shared/core/monster-pool-runtime";
 import { dungeonMonsterPoolCatalogValid } from "../../shared/core/monster-pool-validation";
 import { covePackSelected } from "../mechanics";
+import { buildCoveHigherEmbarkMonsterCatalog } from "../monsters/embark-monster-catalog";
+
+export function prepareCoveForcedBattleCatalog(
+  dungeon: DungeonState,
+  spawns: readonly SpawnPlacement[],
+  catalog: DungeonBattleCatalog["monsters"],
+) {
+  const ids = coveForcedOutsidePoolIds(dungeon);
+  const forcedSpawns = spawns.filter((spawn) => ids.includes(spawn.instanceId));
+  const forcedCards = forcedSpawns.length
+    ? [...buildCoveHigherEmbarkMonsterCatalog(2), ...buildCoveHigherEmbarkMonsterCatalog(3)].filter(
+        (card) => forcedSpawns.some((spawn) => spawn.cardId === card.id),
+      )
+    : [];
+  return {
+    cards: [
+      ...catalog.map((card) => forcedCards.find((forced) => forced.id === card.id) ?? card),
+      ...forcedCards.filter((forced) => !catalog.some((card) => card.id === forced.id)),
+    ],
+    allows: (spawn: SpawnPlacement, card: DungeonBattleCatalog["monsters"][number]) =>
+      covePackSelected(dungeon.contentPacks) &&
+      dungeon.monsterPool?.location === "cove" &&
+      ids.includes(spawn.instanceId) &&
+      forcedCards.some((forced) => forced === card),
+  };
+}
+
+export function isCoveLocalBattleMonster(
+  dungeon: DungeonState,
+  spawn: SpawnPlacement,
+  cardId: string,
+) {
+  return (
+    covePackSelected(dungeon.contentPacks) &&
+    dungeon.monsterPool?.location === "cove" &&
+    dungeon.monsterPool.coveInstances?.some(
+      (entry) =>
+        entry.combatReady &&
+        entry.instanceId === spawn.instanceId &&
+        entry.cardId === cardId &&
+        entry.stanceSlots === spawn.stanceSlots,
+    )
+  );
+}
 
 const UCA_MAJOR_LARGE: SpawnCard = {
   instanceId: "quest-exception:cove:uca-major:0",

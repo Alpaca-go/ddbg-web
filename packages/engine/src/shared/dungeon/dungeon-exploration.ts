@@ -11,9 +11,9 @@ import { applyBossThreatStressOnProvisionUse } from "../../core/bosses/threat-pa
 import { resolveDungeonTrap } from "./dungeon-trap";
 import { changeDungeonLight } from "./dungeon-light";
 import {
-  rerollSirenExplorationBlankFace,
-  sirenExplorationBlankMayReroll,
-} from "../../cove/bosses/siren/siren-threat-runtime";
+  offerCoveExplorationReroll,
+  resolveCoveExplorationReroll,
+} from "../../cove/bosses/siren/exploration";
 import { PROVISION_FACES } from "../trinkets/loot";
 import { readBasicQuest } from "../../../../data/src/core/quests/basic-quests";
 
@@ -193,36 +193,14 @@ export function applyDungeonExploration(
   )
     return refuse(state, "选择不存在、已过期或无效");
   const rolls = e.rolls!;
-  if (d.pending.id.startsWith("siren-blank-reroll:")) {
-    const rollId = d.pending.id.split(":").slice(-1)[0]!;
-    const roll = rolls.find((r) => r.id === rollId);
-    if (!roll) return refuse(state, "Songs in the Dark II 重掷状态无效");
-    const activeDungeon = { ...d, pending: null };
-    if (command.optionId === "accept") {
-      return complete(
-        state,
-        activeDungeon,
-        roll.id,
-        "空白：不重掷，无事发生（Songs in the Dark II）",
-      );
-    }
-    if (command.optionId !== "reroll") return refuse(state, "选择不存在、已过期或无效");
-    const rerolled = rerollSirenExplorationBlankFace({ ...state, dungeon: activeDungeon }, roll.id);
-    if (!rerolled.events.length) return refuse(state, "Songs in the Dark II 重掷不可用");
-    const nextRoll = rerolled.state.dungeon!.exploration!.rolls!.find((r) => r.id === roll.id)!;
-    if (nextRoll.face === "blank") {
-      return complete(
-        rerolled.state,
-        rerolled.state.dungeon!,
-        roll.id,
-        "空白：重掷仍为空白，无事发生（Songs in the Dark II）",
-      );
-    }
-    return continueDungeonExploration({
-      ...rerolled,
-      events: [...rerolled.events],
-    });
-  }
+  const coveReroll = resolveCoveExplorationReroll(
+    state,
+    d,
+    command.optionId,
+    complete,
+    continueDungeonExploration,
+  );
+  if (coveReroll) return coveReroll;
   if (d.pending.id.startsWith("dungeon-die:")) {
     const originalRoll = rolls.find((r) => r.id === command.optionId)!;
     const roll = explorationTrinketReaction(d, originalRoll);
@@ -233,24 +211,8 @@ export function applyDungeonExploration(
     if (roll.resolved)
       return complete(state, activeDungeon, roll.id, "Survival Guide：忽略探索危险（R26）");
     if (roll.face === "blank") {
-      if (sirenExplorationBlankMayReroll(activeDungeon, roll.id)) {
-        return finish(
-          state,
-          {
-            ...activeDungeon,
-            decision: d.decision + 1,
-            pending: {
-              id: `siren-blank-reroll:${d.decision}:${roll.id}`,
-              prompt: `${roll.heroId} · 空白面：可重掷一次（Songs in the Dark II）`,
-              options: [
-                { id: "reroll", label: "重掷探索骰" },
-                { id: "accept", label: "不重掷，按空白结算" },
-              ],
-            },
-          },
-          "Songs in the Dark II：等待是否重掷空白探索骰",
-        );
-      }
+      const coveReroll = offerCoveExplorationReroll(state, activeDungeon, roll);
+      if (coveReroll) return coveReroll;
       return complete(state, activeDungeon, roll.id, "空白：无事发生，不触发 Curio（R-012）");
     }
     const required =

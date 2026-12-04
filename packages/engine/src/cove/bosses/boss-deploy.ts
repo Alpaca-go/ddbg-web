@@ -309,3 +309,10 @@ export function finishCoveBossBattle(state: GameState, family: CoveBoss): ApplyR
     ? finishDeployedBossBattle(state, boss, boss.level)
     : rejectBattleCommand(state, "Cove Boss 胜负交接需要有效战役等级（R30）");
 }
+
+export function finishActiveCoveBossBattle(state: GameState): ApplyResult | undefined {
+  const family = (["siren", "shambler", "drowned-crew"] as const).find((entry) =>
+    readCoveDeployedCombatEntry(state, entry),
+  );
+  return family ? finishCoveBossBattle(state, family) : undefined;
+}

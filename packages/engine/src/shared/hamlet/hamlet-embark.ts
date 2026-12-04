@@ -40,7 +40,8 @@ import { darkestActEntryPending } from "../../core/darkest/darkest-entry";
 import { isDarkestQuest, setupDarkestDungeon } from "../../core/darkest/darkest-setup";
 
 import { placeFaceTheThreatRooms } from "../../core/bosses/edge-room-placement";
-import { coveBossExpeditionRegion, nextExpeditionLocationDecks } from "./hamlet-location-embark";
+import { nextExpeditionLocationDecks } from "./hamlet-location-embark";
+import { coveBossExpeditionRegion } from "../../cove/quests/campaign-expedition";
 
 type Hero = DungeonState["heroes"][number];
 

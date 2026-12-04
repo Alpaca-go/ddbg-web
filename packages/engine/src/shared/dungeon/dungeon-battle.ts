@@ -163,10 +163,12 @@ import {
 import { recordLocationBossDefeatsOnThreatCleared } from "../../core/bosses/establish-imminent-threat";
 import { buildWealdHigherMonsterCatalog } from "../../weald/monsters/higher-monster-catalog";
 import { approvedWealdTaskMonster } from "../../weald/monsters/task-monster-catalog";
-import { buildCoveHigherEmbarkMonsterCatalog } from "../../cove/monsters/embark-monster-catalog";
-import { coveForcedOutsidePoolIds } from "../../cove/quests/forced-monsters";
+import {
+  isCoveLocalBattleMonster,
+  prepareCoveForcedBattleCatalog,
+} from "../../cove/quests/forced-monsters";
 import { forcedWealdTaskOutsideIds } from "../../weald/quests/task-forced-monsters";
-import { finishCoveBossBattle, readCoveDeployedCombatEntry } from "../../cove/bosses/boss-deploy";
+import { finishActiveCoveBossBattle } from "../../cove/bosses/boss-deploy";
 import { resolveEncounterBossScriptId } from "../../core/bosses/encounter-rules";
 import { isBossQuestId } from "../../core/bosses/quest-bridge";
 import { firstBattleThreatEntry } from "../../core/bosses/necromancer/necromancer-ii-army";
@@ -218,21 +220,8 @@ export function startDungeonBattle(state: GameState): ApplyResult {
   if (questHold) return refuse(questHold);
   const { heroStats: stats, skills, monsters: catalogMonsters } = d.battleCatalog;
   if (!partitionsValid(d)) return refuse("房间 / 怪物牌池不守恒，拒绝战斗交接");
-  const forcedCoveIds = coveForcedOutsidePoolIds(d);
-  const forcedCoveSpawns = active.monsters.filter((spawn) =>
-    forcedCoveIds.includes(spawn.instanceId),
-  );
-  const forcedCoveCards = forcedCoveSpawns.length
-    ? [...buildCoveHigherEmbarkMonsterCatalog(2), ...buildCoveHigherEmbarkMonsterCatalog(3)].filter(
-        (card) => forcedCoveSpawns.some((spawn) => spawn.cardId === card.id),
-      )
-    : [];
-  const monsters = [
-    ...catalogMonsters.map(
-      (card) => forcedCoveCards.find((forced) => forced.id === card.id) ?? card,
-    ),
-    ...forcedCoveCards.filter((forced) => !catalogMonsters.some((card) => card.id === forced.id)),
-  ];
+  const forcedCove = prepareCoveForcedBattleCatalog(d, active.monsters, catalogMonsters);
+  const monsters = forcedCove.cards;
   const heroes: BattleEntity[] = [];
   for (const hero of d.heroes) {
     const plans = hero.nextQuestSkillUpgrades;
@@ -375,16 +364,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
           entry.cardId === card.id &&
           entry.stanceSlots === spawn.stanceSlots,
       );
-    const coveLocal =
-      covePackSelected(d.contentPacks) &&
-      d.monsterPool?.location === "cove" &&
-      d.monsterPool.coveInstances?.some(
-        (entry) =>
-          entry.combatReady &&
-          entry.instanceId === spawn.instanceId &&
-          entry.cardId === card.id &&
-          entry.stanceSlots === spawn.stanceSlots,
-      );
+    const coveLocal = isCoveLocalBattleMonster(d, spawn, card.id);
     const approvedWealdHigher =
       wealdLocal &&
       ((d.whisperingWoodsQuest === true && d.questDistribution?.questId === "quest:weald:p015") ||
@@ -401,11 +381,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
       d.wealdHigherQuestOffers === "tasks-v1" &&
       forcedWealdTaskOutsideIds(d).includes(spawn.instanceId) &&
       JSON.stringify(card) === JSON.stringify(approvedWealdTaskMonster(card.id));
-    const approvedForcedCove =
-      covePackSelected(d.contentPacks) &&
-      d.monsterPool?.location === "cove" &&
-      forcedCoveIds.includes(spawn.instanceId) &&
-      forcedCoveCards.some((forced) => forced === card);
+    const approvedForcedCove = forcedCove.allows(spawn, card);
     const approvedForced = approvedForcedWeald || approvedForcedCove;
     // C-008 / R-082–083 与 R-263：核准范围和真实当地实例同时匹配才放行。
     if (
@@ -629,11 +605,8 @@ export function startDungeonBattle(state: GameState): ApplyResult {
 
 /** R25、R-059：仅完成的战斗可回传一次；R-068 / mutualWipeout 不发胜利或撤退奖励。 */
 export function finishDungeonBattle(state: GameState): ApplyResult {
-  if (readCoveDeployedCombatEntry(state, "siren")) return finishCoveBossBattle(state, "siren");
-  if (readCoveDeployedCombatEntry(state, "shambler"))
-    return finishCoveBossBattle(state, "shambler");
-  if (readCoveDeployedCombatEntry(state, "drowned-crew"))
-    return finishCoveBossBattle(state, "drowned-crew");
+  const coveBossBattle = finishActiveCoveBossBattle(state);
+  if (coveBossBattle) return coveBossBattle;
   if (shriekerHigherRealCombatActive(state)) return finishShriekerHigherBattle(state);
   if (shriekerIRealCombatActive(state)) return finishShriekerIBattle(state);
   if (pounderIRealCombatActive(state)) return finishPounderIBattle(state);
