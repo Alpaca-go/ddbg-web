@@ -1,5 +1,4 @@
-import type { CurioCard } from "../../../../data/src/core/curios/curio";
-import { legacyCoveCurioCard } from "../../cove/curios/legacy-curio";
+import { upgradeLegacyCoveCurioRows } from "../../cove/curios/legacy-curio";
 
 const legacyRulePaths: Readonly<Record<string, readonly string[]>> = {
   actor_damage_bonus: ["actorDamage"],
@@ -131,19 +130,6 @@ export function upgradeLegacyCatalogRules(
       skills: upgradeRows,
       monsters: upgradeRows,
     });
-  const upgradeCoveCurioRows = (old: unknown, current: unknown): unknown => {
-    if (!Array.isArray(old) || !Array.isArray(current) || old.length !== current.length) return old;
-    return old.map((value, index) => {
-      const card = record(current[index]);
-      if (
-        typeof card?.id !== "string" ||
-        !card.id.startsWith("curio:cove:") ||
-        !Array.isArray(card.rows)
-      )
-        return value;
-      return equal(value, legacyCoveCurioCard(card as CurioCard)) ? card : value;
-    });
-  };
   const upgradeBattle = (old: unknown, current: unknown): unknown =>
     upgradeFields(catalog(old, current), current, {
       resolveCards: upgradeRows,
@@ -159,7 +145,10 @@ export function upgradeLegacyCatalogRules(
         upgradeFields(old, current, {
           battleCatalog: catalog,
           resolveCards: upgradeRows,
-          curio: (old, current) => upgradeFields(old, current, { cards: upgradeCoveCurioRows }),
+          curio: (old, current) =>
+            upgradeFields(old, current, {
+              cards: (old, current) => upgradeLegacyCoveCurioRows(old, current, equal),
+            }),
         }),
       battle: upgradeBattle,
       trinketChoice: (old, current) => upgradeFields(old, current, { original: upgradeGame }),

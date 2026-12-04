@@ -1,5 +1,12 @@
 import { upgradeLegacyCatalogRules } from "./legacy-catalog-rules";
-import { legacyCoveCurioCard } from "../../cove/curios/legacy-curio";
+import {
+  legacyCoveCurioRangeInvalid,
+  legacyCoveMonsterSnapshot,
+  legacyCoveQuestStart,
+  prepareLegacyCoveCurioReplay,
+  restoreLegacyCoveCurioReplay,
+  upgradeLegacyCoveQuestSnapshot,
+} from "../../cove/quests/legacy-quest-save";
 import { migrateLegacyCardIds } from "./legacy-card-ids";
 import { DARKEST_BOSS_CATALOG_CARD_IDS } from "../../core/bosses/darkest/darkest-boss-catalog";
 import { RUINS_BOSS_CATALOG_CARD_IDS } from "../../core/bosses/ruins/ruins-combat-levels";
@@ -16,14 +23,6 @@ import { FUNDRAISER_PROMPT } from "../dungeon/dungeon-quest";
 import type { Command, GameEvent, GameState } from "../core/command";
 import { normalizeContentPacks } from "../../../../data/src/shared/content-packs";
 import { basicQuestEnabledForContentPacks } from "../../../../data/src/core/quests/basic-quests";
-import {
-  COVE_LEVEL_ONE_COMBAT_CARD_IDS,
-  COVE_LEVEL_TWO_COMBAT_CARD_IDS,
-  COVE_SQUIFFY_GHAST_CARD_ID,
-} from "../../../../data/src/cove/monsters/monster-pool";
-import { legacyCoveMonster } from "../../cove/monsters/embark-monster-catalog";
-import { matchesLegacyCoveDistributionSource } from "../../../../data/src/cove/quests/quest-cards";
-
 /** 忽略JSON键顺序及不可序列化的undefined；保留数组/牌堆顺序。 */
 function canonical(value: unknown): string {
   const sort = (v: unknown): unknown => {
@@ -54,58 +53,6 @@ function canonicalReplay(game: GameState, legacySave: boolean): string {
   const { legacyCardReview: _legacy, ...trinketChoice } = game.trinketChoice;
   void _legacy;
   return canonical({ ...game, trinketChoice });
-}
-
-function legacyCoveMonsterSnapshot(game: GameState, saved: unknown): GameState | undefined {
-  const oldCards = (saved as GameState | null)?.dungeon?.battleCatalog?.monsters;
-  if (!Array.isArray(oldCards)) return undefined;
-  const d = game.dungeon;
-  const pool = d?.monsterPool;
-  const catalog = d?.battleCatalog;
-  const ids =
-    pool?.coveSourceVersion === undefined
-      ? COVE_LEVEL_ONE_COMBAT_CARD_IDS
-      : [...COVE_LEVEL_TWO_COMBAT_CARD_IDS, COVE_SQUIFFY_GHAST_CARD_ID];
-  if (!d || pool?.location !== "cove" || !pool.coveInstances || !catalog) return undefined;
-  const placeholders = new Map(
-    catalog.monsters.flatMap((card) =>
-      ids.includes(card.id) &&
-      "skills" in card &&
-      !card.verification.unverified &&
-      oldCards.some((old) => old?.id === card.id && old.verification?.unverified === true)
-        ? [[card.id, legacyCoveMonster(card)] as const]
-        : [],
-    ),
-  );
-  if (
-    !placeholders.size ||
-    game.battle?.entities.some((entity) => placeholders.has(entity.monsterCardId ?? ""))
-  )
-    return undefined;
-  return {
-    ...game,
-    dungeon: {
-      ...d,
-      battleCatalog: {
-        ...catalog,
-        monsters: catalog.monsters.map((card) => placeholders.get(card.id) ?? card),
-      },
-      monsterPool: {
-        ...pool,
-        coveInstances: pool.coveInstances.map((entry) =>
-          placeholders.has(entry.cardId) ? { ...entry, combatReady: false } : entry,
-        ),
-      },
-    },
-    ...(game.battle?.monsters
-      ? {
-          battle: {
-            ...game.battle,
-            monsters: game.battle.monsters.map((card) => placeholders.get(card.id) ?? card),
-          },
-        }
-      : {}),
-  };
 }
 
 function replay(
@@ -146,29 +93,11 @@ function replay(
   for (const [index, command] of commands.entries()) {
     const oldPlan = game.dungeon?.faceTheThreatEmbarkPlan;
     const legacyReview = index < (start.legacyCardReviewCommandCount ?? 0);
-    const d = game.dungeon;
-    const curio = d?.curio;
-    const activeCard = curio?.cards.find((card) => card.id === curio.active?.cardId);
-    const legacyCards =
-      index < (start.legacyCoveCurioCommandCount ?? 0) &&
-      activeCard?.id.startsWith("curio:cove:") &&
-      curio
-        ? curio.cards.map((card) => (card === activeCard ? legacyCoveCurioCard(card) : card))
-        : undefined;
-    const result = applyCommand(
-      legacyCards && curio && d
-        ? { ...game, dungeon: { ...d, curio: { ...curio, cards: legacyCards } } }
-        : game,
-      command,
-      legacyReview,
-    );
+    const replayGame = prepareLegacyCoveCurioReplay(game, start, index);
+    const result = applyCommand(replayGame, command, legacyReview);
     const refused = result.events.find((e) => e.type === "commandRefused");
     if (refused) throw new Error(`存档第${index + 1}条命令无法回放：${refused.message}`);
-    game = result.state;
-    // 旧口径只用于历史命令；实际读出的目录仍来自当前程序。
-    const after = game.dungeon;
-    if (legacyCards && curio && after?.curio?.cards === legacyCards)
-      game = { ...game, dungeon: { ...after, curio: { ...after.curio, cards: curio.cards } } };
+    game = restoreLegacyCoveCurioReplay(game, replayGame, result.state);
     if (legacyFacePlan && command.type === "establishImminentThreat" && oldPlan && game.dungeon)
       game = { ...game, dungeon: { ...game.dungeon, faceTheThreatEmbarkPlan: oldPlan } };
     events = result.events;
@@ -176,31 +105,6 @@ function replay(
   return { game, events };
 }
 
-function legacyCoveCurioRangeInvalid(start: QuestStart, commandCount: number): boolean {
-  const legacyCount = start.legacyCoveCurioCommandCount;
-  return (
-    legacyCount !== undefined &&
-    (legacyCount > commandCount || !start.contentPacks?.includes("cove"))
-  );
-}
-
-function hasHistoricalCoveCurioHold(snapshot: unknown): boolean {
-  const curio = (snapshot as GameState | null)?.dungeon?.curio;
-  const active = curio?.active;
-  if (
-    typeof active?.cardId !== "string" ||
-    !active.cardId.startsWith("curio:cove:") ||
-    typeof active.blockedReason !== "string" ||
-    !active.blockedReason.includes("（R-048 / Q-60 停点模板）") ||
-    !Array.isArray(curio?.cards)
-  )
-    return false;
-  const card = curio.cards.find((card) => card?.id === active.cardId);
-  return (
-    Array.isArray(card?.rows) &&
-    card.rows.some((row: { effect?: unknown } | null) => row?.effect === null)
-  );
-}
 function replayCommands(commands: QuestSave["commands"]): Command[] {
   return commands.map((command): Command => {
     if (command.type === "playHeroSkill") {
@@ -321,41 +225,6 @@ function upgradeFundraiserPrompt(snapshot: unknown): unknown {
   return { ...state, dungeon: { ...dungeon, pending: { ...pending, prompt: FUNDRAISER_PROMPT } } };
 }
 
-/** Cove p005 旧待选含印刷指纹，只更新该提示文本。 */
-function upgradeCoveProvisionPrompt(snapshot: unknown): unknown {
-  const state = snapshot as GameState | null;
-  const dungeon = state?.dungeon;
-  const pending = dungeon?.pending;
-  if (
-    typeof pending?.id !== "string" ||
-    !pending.id.startsWith("cove-provision-flip:") ||
-    typeof pending.prompt !== "string"
-  )
-    return snapshot;
-  const prompt = pending.prompt.replace(
-    /^(Purify the Eldritch Signs：可将任意补给翻为 Potion)（瓶形 [0-9a-f]{10}）$/u,
-    "$1",
-  );
-  return { ...state, dungeon: { ...dungeon, pending: { ...pending, prompt } } };
-}
-
-function upgradeCoveDistributionSource(snapshot: unknown, restored: GameState): unknown {
-  const state = snapshot as GameState | null;
-  const dungeon = state?.dungeon;
-  const saved = dungeon?.questDistribution;
-  const current = restored.dungeon?.questDistribution;
-  if (
-    !current ||
-    saved?.questId !== current.questId ||
-    !matchesLegacyCoveDistributionSource(current.questId, saved.source, current.source)
-  )
-    return snapshot;
-  return {
-    ...state,
-    dungeon: { ...dungeon, questDistribution: { ...saved, source: current.source } },
-  };
-}
-
 /** 大纲§3.3 / Phase4：种子+日志+版本快照；纯函数，不依赖浏览器存储。 */
 export function createQuestSave(
   start: QuestStart,
@@ -449,13 +318,7 @@ export function loadQuestSave(
       : save.start;
   if (legacyCoveCurioRangeInvalid(legacyStart, commands.length))
     throw new Error("旧 Cove 奇物口径与内容包或命令范围不一致，未替换当前进度");
-  const start =
-    legacyStart.legacyCoveCurioCommandCount === undefined &&
-    legacyStart.contentPacks?.includes("cove") &&
-    commands.length > 0 &&
-    hasHistoricalCoveCurioHold(save.snapshot)
-      ? { ...legacyStart, legacyCoveCurioCommandCount: commands.length }
-      : legacyStart;
+  const start = legacyCoveQuestStart(legacyStart, commands.length, save.snapshot);
   const restored = replay(start, commands, sources);
   if (
     save.campaignLevel !== undefined &&
@@ -463,15 +326,13 @@ export function loadQuestSave(
   )
     throw new Error("存档声明的战役等级与回放不一致；未替换当前进度");
   const restoredKey = canonicalReplay(restored.game, legacySave);
-  const snapshot = upgradeCoveDistributionSource(
-    upgradeCoveProvisionPrompt(
-      upgradeFundraiserPrompt(
-        upgradeLegacyCatalogRules(
-          save.snapshot,
-          restored.game,
-          (a, b) => canonical(a) === canonical(b),
-          oldIds,
-        ),
+  const snapshot = upgradeLegacyCoveQuestSnapshot(
+    upgradeFundraiserPrompt(
+      upgradeLegacyCatalogRules(
+        save.snapshot,
+        restored.game,
+        (a, b) => canonical(a) === canonical(b),
+        oldIds,
       ),
     ),
     restored.game,

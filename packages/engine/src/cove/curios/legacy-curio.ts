@@ -11,3 +11,23 @@ export function legacyCoveCurioCard(card: CurioCard): CurioCard {
     ),
   };
 }
+
+export function upgradeLegacyCoveCurioRows(
+  old: unknown,
+  current: unknown,
+  equal: (old: unknown, current: unknown) => boolean,
+): unknown {
+  if (!Array.isArray(old) || !Array.isArray(current) || old.length !== current.length) return old;
+  return old.map((value, index) => {
+    const entry: unknown = current[index];
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) return value;
+    const card = entry as Partial<CurioCard>;
+    if (
+      typeof card.id !== "string" ||
+      !card.id.startsWith("curio:cove:") ||
+      !Array.isArray(card.rows)
+    )
+      return value;
+    return equal(value, legacyCoveCurioCard(card as CurioCard)) ? entry : value;
+  });
+}
