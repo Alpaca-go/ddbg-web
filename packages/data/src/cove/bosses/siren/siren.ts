@@ -33,9 +33,10 @@ const sirenSkillSchema = z.strictObject({
       }),
       z.strictObject({ kind: z.literal("summon") }),
       z.strictObject({
-        kind: z.literal("stun"),
+        kind: z.enum(["stun", "debuff"]),
         duration: z.int().positive(),
       }),
+      z.strictObject({ kind: z.literal("disease") }),
       z.strictObject({
         kind: z.literal("light"),
         delta: z.int().refine((n) => n !== 0),

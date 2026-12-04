@@ -16,6 +16,7 @@ import { battleDataPlugin } from "../../../../../apps/web/battle-data-plugin";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import type { CoreQuestSources } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";
+import { guildQuest } from "../../helpers/guild-quest";
 
 const data = loadNormalizedCorebox();
 const clean = <T>(value: unknown): T => JSON.parse(JSON.stringify(value));
@@ -191,3 +192,74 @@ it("Crush I 可结算伤害；两人可替补且战斗已接线", () => {
     expect.arrayContaining(["MAN-AT-ARMS", "FLAGELLANT"]),
   );
 });
+
+it("Cove 两名英雄的 42 张技能和 6 面属性卡进入正式目录与三级公会升级", () => {
+  const sources = webQuestSources();
+  const village = guildQuest(sources).game;
+  const starter = village.dungeon!;
+  for (const [name, families, lives] of [
+    ["MAN-AT-ARMS", MAA_L1, [16, 22, 28]],
+    ["FLAGELLANT", FLAG_L1, [12, 16, 22]],
+  ] as const) {
+    const skills = sources.catalog.skills.filter((skill) => skill.hero === name);
+    expect(skills).toHaveLength(21);
+    for (const [, family] of families) {
+      const cards = skills.filter((skill) => skill.name === family);
+      expect(cards.map((skill) => skill.level).sort()).toEqual([1, 2, 3]);
+      expect(cards.every((skill) => !skill.verification.unverified)).toBe(true);
+    }
+    const stats = sources.catalog.heroStats
+      .filter((stat) => stat.name === name)
+      .sort((a, b) => a.level - b.level);
+    expect(stats.map((stat) => [stat.level, stat.life, stat.attributesVerified])).toEqual(
+      lives.map((life, index) => [index + 1, life, true]),
+    );
+    const squad = createCoreDungeonQuest(
+      41,
+      "quest:p001",
+      "radiant",
+      [
+        {
+          ...coreParty[0]!,
+          heroStatId: stats[0]!.id,
+          skillIds: families.slice(0, 3).map(([id]) => id),
+        },
+        ...coreParty.slice(1),
+      ],
+      sources,
+      false,
+      null,
+      ["core"],
+    );
+    const hero = squad.dungeon!.heroes[0]!;
+    const villageFor = (actor: typeof hero): GameState => ({
+      ...village,
+      dungeon: {
+        ...starter,
+        gold: 100,
+        conditions: squad.dungeon!.conditions!,
+        heroes: [{ ...actor, xp: 8 }, ...squad.dungeon!.heroes.slice(1)],
+        hamlet: { ...starter.hamlet!, blockedBuildings: [] },
+      },
+    });
+    const visit = (state: GameState) => play(state, { type: "visitGuild", actorId: hero.id }).state;
+    const choose = (state: GameState, optionId: string) =>
+      play(state, {
+        type: "resolveChoice",
+        choiceId: state.dungeon!.pending!.id,
+        optionId,
+      }).state;
+    const tierII = choose(visit(villageFor(hero)), "upgrade-hero");
+    const tierIII = choose(visit(villageFor(tierII.dungeon!.heroes[0]!)), "upgrade-hero");
+    expect(tierIII.dungeon!.heroes[0]).toMatchObject({ level: 3, heroStatId: stats[2]!.id });
+    const chain = skills
+      .filter((skill) => skill.name === families[0][1])
+      .sort((a, b) => a.level - b.level);
+    const first = choose(visit(villageFor(hero)), `upgrade:${chain[0]!.id}`);
+    const last = choose(first, `upgrade:${chain[1]!.id}`);
+    expect(last.dungeon!.heroes[0]!.skillIds).toContain(chain[2]!.id);
+    expect(last.dungeon!.heroes[0]!.permanentlyRemovedSkillIds).toEqual(
+      chain.slice(0, 2).map((skill) => skill.id),
+    );
+  }
+}, 30000);

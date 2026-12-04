@@ -4,6 +4,8 @@ import { createBattleState, type BattleEntity } from "../../../../src/shared/bat
 import type { GameState } from "../../../../src/shared/core/command";
 import type { HeroSkillCardView } from "../../../../src/core/heroes/hero-skill";
 import type { MonsterCardView } from "../../../../src/shared/core/monster-skill";
+import { readMonsterAttackView } from "../../../../src/shared/core/monster-skill";
+import { buildSirenICombatCatalog } from "../../../../src/cove/bosses/siren/siren-i-projection";
 import { createLootState } from "../../../../src/shared/trinkets/loot";
 import {
   SIREN_I_COMBAT_MONSTER_CARD_ID,
@@ -20,6 +22,23 @@ import {
   sirenIHighTideShouldSummonPelagic,
   FACE_THE_THREAT_QUEST_ID,
 } from "../../../../src/core/bosses/index";
+
+it("Siren I 召唤版 Brine 结算减益与疾病，Pelagic Grouper 无副效照常攻击", () => {
+  const catalog = buildSirenICombatCatalog();
+  const seaMaggot = catalog.find((card) => card.id === "monster_medium:cove:p013")!;
+  expect(readMonsterAttackView(seaMaggot, 1)).toMatchObject({
+    status: "ready",
+    view: {
+      targetDisease: true,
+      rules: {
+        statuses: [expect.objectContaining({ kind: "debuff", scope: "target", duration: 2 })],
+      },
+    },
+  });
+  const grouper = catalog.find((card) => card.id === SIREN_I_PELAGIC_MONSTER_CARD_ID)!;
+  for (const { slot } of grouper.skills)
+    expect(readMonsterAttackView(grouper, slot).status).toBe("ready");
+});
 
 function cards<T>(file: string): T[] {
   return (
