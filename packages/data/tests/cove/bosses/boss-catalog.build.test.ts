@@ -13,6 +13,8 @@ import {
 import {
   loadNormalizedCoveBossAbilities,
   loadNormalizedCoveBossCombatCards,
+  loadNormalizedCoveShamblerHigher,
+  loadNormalizedCoveShamblerI,
   writeNormalizedCoveBossCatalog,
 } from "../../../src/cove/write";
 
@@ -85,6 +87,14 @@ describe("Cove Boss 印刷目录", () => {
     );
     expect(JSON.parse(readFileSync(abilitiesPath, "utf8"))).toEqual(abilities);
     expect(JSON.parse(readFileSync(combatPath, "utf8"))).toEqual(combat);
+  });
+
+  it.each([
+    ["shambler_i.json", loadNormalizedCoveShamblerI],
+    ["shambler_higher.json", loadNormalizedCoveShamblerHigher],
+  ] as const)("Shambler 发布目录 %s 与重建结果一致", (filename, load) => {
+    const file = new URL(`../../../normalized/extension/cove/${filename}`, import.meta.url);
+    expect(JSON.parse(readFileSync(file, "utf8"))).toEqual(load());
   });
 
   it.each([

@@ -2,7 +2,7 @@ import type { CoveShamblerContent } from "./shambler";
 import type { CoveShamblerHigherContent } from "./shambler-higher";
 
 const pendingRuleDetails = [
-  "Shambler's Altar：战斗内已接 room_tile:cove:11 已签 C/I 绿区；地城房间阶段站位与探索行动花费待确认（room:cove:11 FRONT p11）",
+  "Shambler's Altar（Q-195）：战斗中 C／I 祭坛区花费 1 次可用行动令火把 +1。非战斗探索的站位关联与触发窗口留到板块拼图前端处理。",
 ] as const;
 
 const shamblerSelection = [

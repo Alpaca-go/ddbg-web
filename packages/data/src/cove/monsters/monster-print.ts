@@ -1,6 +1,6 @@
 import { printSourceIcon } from "../../shared/print-icons";
 import type { CoveMonsterAttack } from "./monster-rulings";
-import type { coveMonsterProfileSchema } from "./monster-rulings";
+import type { coveMonsterProfileSchema } from "../../shared/monsters/cove-compatibility";
 import type { z } from "zod";
 
 const rangeIconId = printSourceIcon(

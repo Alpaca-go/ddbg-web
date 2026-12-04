@@ -401,7 +401,7 @@
   "lightGain": 1
  },
  "pendingRuleDetails": [
-  "room:cove:11 祭坛 C/I 与板块落点依赖 #845 geometryVerified；本 PR 仅登记能力+命令接线"
+  "Shambler's Altar（Q-195）：战斗中 C／I 祭坛区花费 1 次可用行动令火把 +1。非战斗探索的站位关联与触发窗口留到板块拼图前端处理。"
  ],
  "setup": {
   "monsterInitiativeCards": 1,

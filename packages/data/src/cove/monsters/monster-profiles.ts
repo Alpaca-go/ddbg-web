@@ -1,6 +1,6 @@
 import { printSourceIcon } from "../../shared/print-icons";
 import { COVE_MONSTER_STANCES } from "./monster-rulings";
-import { coveMonsterProfileSchema } from "./monster-rulings";
+import { coveMonsterProfileSchema } from "../../shared/monsters/cove-compatibility";
 
 const roll15 = [
   { min: 1, max: 5, skill: 1 },

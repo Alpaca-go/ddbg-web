@@ -21,31 +21,25 @@ pnpm --filter @ddbg/pipeline normalize
 
 同一 normalize 命令生成 `extension/weald/curio.json`，独立校验 16 张、64 行，R-233 逐卡核准，同名卡不合并。来源、图标和印刷数字漂移会使生成失败，不修改全局图标词典。核心 24 张目录约束保持不变；当地目录与通用卡由地点牌堆组合。效果按印刷顺序规划，Torch 只抑制负面效果，未知行继续整卡停点。见 [奇物审阅记录](../../../docs/reviews/weald-curio-review-2026-11-11.md)。
 
-`extension/cove/curio.json` 由 `buildCoveCurios` 生成，独立校验 16 张、64 行；仅词典已确认的压力与补给骰写入效果，其余行 **Q-186** 停点。见 [Cove 奇物审阅](../../../docs/reviews/cove-curio-review-2026-11-21.md)。
+## Cove 奇物与房间
 
-## Cove 房间
+`extension/cove/curio.json` 发布 16 张奇物的印刷行和核准效果。`room.json` 发布 9 张普通房和 3 张 Boss 房。`stygian_rooms.json` 发布按同地点房号关联的 9 张替换卡。三者各沿用内容类别的 schema 和来源字段。
 
-`extension/cove/room.json`（`ddbg-cove-room-v0`）由 `buildCoveRooms` 生成，包含普通房 `room:cove:01`–`09` 及 Boss 房 `room:cove:10`–`12`。Boss 房保留 `boss: true`、`poolEligible: false` 及各自的印刷来源。Cove 战役出征仍待接入。见 [Cove 房间审阅](../../../docs/reviews/cove-room-review-2026-11-22.md)。
+## Cove 板块
 
-## Cove 板块印刷目录
+`room_tile_catalog.json` 登记 12 面板块的印刷身份和房间关联。`room_tile_geometry.json` 发布已核准的区域、邻接、部署和战利品资料。运行时按正式房间入口校验几何与部署。 [Cove 开发计划](../../../docs/plans/cove-development-plan.md)
 
-`extension/cove/room_tile_catalog.json`（`ddbg-cove-room-tile-catalog-v0`）由 `buildCoveRoomTiles` 生成，登记 `room_tile:cove:01`–`12` 与房间卡同名绑定。`DD_COVE_TILES_FRONT.pdf` / `DD_COVE_TILES_BACK.pdf` 各 6 页已对照印刷房间号登记 `source=verified`（#830 BACK 提取）。`packages/data/tests/cove/tiles/room-tile.build.test.ts` 校验；见 [Cove 板块审阅](../../../docs/reviews/cove-room-tile-review-2026-11-28.md)。
+## Cove 怪物与地点牌堆
 
-`extension/cove/room_tile_geometry.json`（`ddbg-cove-room-tile-geometry-v0`）由 `buildCoveRoomTileGeometry` 生成，写入 v3 审阅稿中的逻辑区域、邻接、部署与战利品区；**仅** `room_tile:cove:11` 为 Kyries t66u 核准的 `geometryVerified=true`；其余板块 `geometryVerified=false`。签字门栅见 [审阅 2026-12-02](../../../docs/reviews/cove-geometry-verified-sign-2026-12-02.md)（须 letter-map 入仓且与 v3 对齐后再签）。全体 `geometryComplete=false`、`usable=false`、`runtimeReady=false`，不注入 icon hash 部署标记。`packages/data/tests/cove/tiles/room-tile-geometry.build.test.ts` 校验；对照 [Cove 板块几何已填提案（v3）](../../../docs/reviews/Cove板块几何已填提案-2026-11-29-v3.md)。
+`monster_medium.json`、`monster_large.json` 发布 I 级普通怪物目录。`monster_medium_higher.json`、`monster_large_higher.json` 发布 II／III 级普通怪物目录。四份文件沿用 `ddbg-normalized-v0`。出征按等级与内容包从核准目录重建实例，指定怪物、Boss 与专属召唤物各按对应出征入口接入。
 
-## Cove I 级怪物与地点牌堆（数据登记）
+## Cove 任务
 
-`extension/cove/monster_medium.json`（#827）登记六种 I 级普通怪；`buildCoveLevelOneMonsterInstances` 生成 17 张 `monster-deck:cove:pNNN` 实体（`combatReady: false`，Q-186 停点）。`buildCoveLevelOneLocationDecks` 组合 31 通用怪物实例 + 17 当地怪物 + 24 奇物 + 9 普通房间；仅在内容包勾选 `cove` 时可用，不接线出征或存档。见 [地点牌堆审阅](../../../docs/reviews/cove-location-deck-review-2026-11-28.md)。
+`quest_cards.json` 发布 I 级五张任务，`higher_quests.json` 发布 II／III 级十张任务。两份目录保留各自的 schema 标识、FRONT 印刷来源、分布和特殊规则行。
 
-`extension/cove/stygian_rooms.json`（`ddbg-cove-stygian-rooms-v1`）由 `buildCoveStygianRooms` 生成：九张 FRONT-only Stygian 替换卡（`source.back: null`），`expeditionRoomPoolEligible: false`，效果 **Q-186** 停点。见 [Cove Stygian 房间审阅](../../../docs/reviews/cove-stygian-rooms-review-2026-11-28.md)。
+## Cove Boss
 
-## Cove I 级普通任务（印刷目录）
-
-`extension/cove/quest_cards.json`（`ddbg-cove-quest-cards-v1`，仅 I 级五张 FRONT p1–p5）由 `buildCoveLevelOneQuestCards` 生成。盒内无 `quests_BACK.pdf`，raw 与目录均为 **FRONT-only**（`source.back: null`）。底栏 `distribution.counts` 仅含与 Weald 已裁定 **同 hash** 的 dark/curio/treasure；其余底栏 hash 见审阅稿待确认项。**未**写入 `basicQuests`、不接出征。`WRITE_NORMALIZED=1` 可重写；`packages/data/tests/cove/quests/quest-cards.build.test.ts` 校验。见 [Cove 任务审阅](../../../docs/reviews/cove-quest-review-2026-11-28.md)。
-
-## Cove Boss 印刷目录
-
-`extension/cove/boss_abilities.json`（`ddbg-cove-boss-abilities-v1`）与 `boss_combat_cards.json`（`ddbg-cove-boss-combat-cards-v1`）由 `writeNormalizedCoveBossCatalog` 生成：18 张能力／故事卡、9 张大型 Boss 战斗卡、6 张专属召唤物。全部 `textOnly`、`boss: true`、`poolEligible: false`、`combatReady: false`，不进入 I 级普通怪物／房间牌堆。见 [Cove Boss 审阅](../../../docs/reviews/cove-boss-catalog-review-2026-11-28.md)。
+`boss_abilities.json` 发布 18 张能力与故事卡，`boss_combat_cards.json` 登记 9 张大型 Boss 战斗卡和 12 张专属召唤卡。三组 Boss 各有 `*_i.json` 和 `*_higher.json` 发布目录，正式战斗按 Boss、等级及出征来源读取。Shambler 两份目录由同一构建器发布 Q-195 说明。 [Q-195](../../../docs/rulings.md#q-195shambler-祭坛的地城房间阶段)
 
 ## Weald 普通房间与板块
 

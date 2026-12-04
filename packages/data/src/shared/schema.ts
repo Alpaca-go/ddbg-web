@@ -3,10 +3,7 @@ import { HERO_SKILL_BASE, heroSkillId, isHeroName } from "../core/heroes/hero-re
 import { heroSkillSourcesSchema } from "../core/heroes/hero-sources";
 import { CONTENT_PACK_IDS, isCoreMonsterSupplementId } from "./content-packs";
 import { monsterEffectPlanSchema } from "../core/monsters/monster-effects";
-import {
-  coveMonsterAttackSchema,
-  coveMonsterProfileSchema,
-} from "../cove/monsters/monster-rulings";
+import { coveMonsterAttackSchema, coveMonsterProfileSchema } from "./monsters/cove-compatibility";
 import {
   wealdMonsterAttackSchema,
   wealdMonsterProfileSchema,
