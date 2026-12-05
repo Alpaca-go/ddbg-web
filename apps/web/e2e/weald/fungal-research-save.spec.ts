@@ -36,7 +36,7 @@ test("Fungal Research：保留／全砸目标与带回 XP 分开展示，保存�
   await page.goto("/");
   for (const [index, save] of saves.entries()) {
     await page.evaluate(async (data) => {
-      const path = "/src/dungeon-sandbox/quest-save-storage.ts";
+      const path = "/src/dungeon-sandbox/save/quest-save-storage.ts";
       const { writeLocalQuestSave } = await import(/* @vite-ignore */ path);
       await writeLocalQuestSave(JSON.stringify(data));
     }, save);

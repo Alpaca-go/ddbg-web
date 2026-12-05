@@ -59,7 +59,7 @@ test.skip("自然 Templars I 任务存档：页面读取、开战、保存刷新
   }
   await page.goto("/");
   await page.evaluate(async (save) => {
-    const path = "/src/dungeon-sandbox/quest-save-storage.ts";
+    const path = "/src/dungeon-sandbox/save/quest-save-storage.ts";
     const { writeLocalQuestSave } = await import(/* @vite-ignore */ path);
     await writeLocalQuestSave(JSON.stringify(save));
   }, save);

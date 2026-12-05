@@ -52,7 +52,7 @@ test("自然Necromancer I任务存档：页面读取、开战、保存刷新后�
   await page.goto("/");
   // 存档由任务起点和公开命令生成；不注入页面game或伪造战斗快照。
   await page.evaluate(async (save) => {
-    const path = "/src/dungeon-sandbox/quest-save-storage.ts";
+    const path = "/src/dungeon-sandbox/save/quest-save-storage.ts";
     const { writeLocalQuestSave } = await import(/* @vite-ignore */ path);
     await writeLocalQuestSave(JSON.stringify(save));
   }, save);

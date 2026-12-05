@@ -22,7 +22,7 @@ const test = ssrTest(import.meta.url);
 
 async function seedLocalQuestSave(page: import("@playwright/test").Page, save: unknown) {
   await page.evaluate(async (data) => {
-    const path = "/src/dungeon-sandbox/quest-save-storage.ts";
+    const path = "/src/dungeon-sandbox/save/quest-save-storage.ts";
     const { writeLocalQuestSave } = await import(/* @vite-ignore */ path);
     await writeLocalQuestSave(JSON.stringify(data));
   }, save);
@@ -31,7 +31,7 @@ async function seedLocalQuestSave(page: import("@playwright/test").Page, save: u
 /** 读回地下城状态；返回值与原先 `page.evaluate` + `JSON.parse` 一致（供断言用）。 */
 async function readLocalDungeon(page: import("@playwright/test").Page) {
   return page.evaluate(async () => {
-    const path = "/src/dungeon-sandbox/quest-save-storage.ts";
+    const path = "/src/dungeon-sandbox/save/quest-save-storage.ts";
     const { decodeLocalQuestSave, questSaveKey } = await import(/* @vite-ignore */ path);
     const raw = localStorage.getItem(questSaveKey);
     if (!raw) throw new Error("缺少本机任务存档");

@@ -149,7 +149,7 @@ async function verifySpecialActions(page: Page, cases: readonly (typeof scenario
     await test.step(scenario.button, async () => {
       await page.goto("/");
       await page.evaluate(async (data) => {
-        const path = "/src/dungeon-sandbox/quest-save-storage.ts";
+        const path = "/src/dungeon-sandbox/save/quest-save-storage.ts";
         const { writeLocalQuestSave } = await import(/* @vite-ignore */ path);
         await writeLocalQuestSave(JSON.stringify(data));
       }, saves.get(scenario.questId));

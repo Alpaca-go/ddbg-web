@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CONTENT_PACKS, createQuestSave, loadQuestSave } from "@ddbg/engine";
-import { useDungeonStore } from "./store";
+import { useDungeonStore } from "../store";
 import { questSaveKey, writeLocalQuestSave, decodeLocalQuestSave } from "./quest-save-storage";
 import {
   legacyTaskSources,
@@ -15,7 +15,7 @@ import {
   preProphetTaskSources,
   preNecromancerTaskSources,
   taskSources,
-} from "./task-sources";
+} from "../task-sources";
 
 export function QuestSaveControls({ onLoad }: { onLoad?: () => void }) {
   const { game, commands, questStart, restoreTask } = useDungeonStore();

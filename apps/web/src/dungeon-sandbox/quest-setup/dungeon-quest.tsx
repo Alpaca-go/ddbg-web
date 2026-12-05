@@ -19,7 +19,7 @@ import type { BasicQuestId } from "../../../../../packages/data/src/core/quests/
 import { EmbarkPartyRosterBar } from "./embark-party-roster-bar";
 import { EmbarkSkillIconPicker } from "./embark-skill-icon-picker";
 import { DungeonSandbox } from "../dungeon-sandbox";
-import { QuestSaveControls } from "../quest-save-controls";
+import { QuestSaveControls } from "../save/quest-save-controls";
 import { useDungeonStore } from "../store";
 import { taskSources } from "../task-sources";
 import { TabletopFormalShell } from "../../tabletop/tabletop-formal-shell";

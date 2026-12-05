@@ -42,11 +42,8 @@
 - `resolve-monster-skill-display.ts`、`quest-objective-line.ts` 移入 `shared/`
 - 删除零引用 `resolve-monster-art.ts` 与 `tabletop/index.ts` 的死导出
 - `ssr-test.ts`、`initial-threat-setup.ts` 移入 `e2e/helpers/`，53 个 spec 的引用已更新
-
-下一批：
-
-- `quest-save-*` 归入 `dungeon-sandbox/save/`
-- `card-face.tsx` 改为 `hero-skill-card-face.tsx`
+- `quest-save-*` 归入 `dungeon-sandbox/save/`，同步 18 处 e2e 路径
+- `card-face.tsx` 改为 `hero-skill-card-face.tsx`，组件改为 `HeroSkillCardFace`
 
 ### B2 tools 与 docs 入口（进行中）
 

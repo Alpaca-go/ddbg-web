@@ -29,7 +29,7 @@ test("Fungal Research：三目标取得、带回 4 封顶 3 XP，保存刷新一
   }
   await page.goto("/");
   await page.evaluate(async (data) => {
-    const path = "/src/dungeon-sandbox/quest-save-storage.ts";
+    const path = "/src/dungeon-sandbox/save/quest-save-storage.ts";
     const { writeLocalQuestSave } = await import(/* @vite-ignore */ path);
     await writeLocalQuestSave(JSON.stringify(data));
   }, save);

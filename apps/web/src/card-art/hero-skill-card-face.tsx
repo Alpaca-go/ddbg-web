@@ -13,7 +13,7 @@ const LEVEL_ROMAN = ["I", "II", "III"] as const;
 /**
  * Hero skill face: Kyries-reviewed print PNG when cached; else placeholder (no TTS fallback).
  */
-export function CardFace({
+export function HeroSkillCardFace({
   skillId,
   label,
   size = "md",

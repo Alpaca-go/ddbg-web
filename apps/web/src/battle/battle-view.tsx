@@ -20,7 +20,7 @@ import { battleData as questBattleData } from "virtual:quest-battle-data";
 import type { SandboxLayout } from "./battle-store";
 import { battleStep } from "./battle-step";
 import { BattleEntityCardThumb } from "../card-art/battle/battle-entity-card-thumb";
-import { CardFace } from "../card-art/card-face";
+import { HeroSkillCardFace } from "../card-art/hero-skill-card-face";
 import { MonsterCardFace } from "../card-art/monster-card-face";
 import { BattleStanceTrack } from "./battle-stance-track";
 import { SkillCardText } from "./skill-card-text";
@@ -840,7 +840,7 @@ export function BattleView({
                       className="battle-skill-wrap"
                       data-used={formal && turn.usedSkillIds.includes(s.id) ? "true" : undefined}
                     >
-                      <CardFace
+                      <HeroSkillCardFace
                         skillId={s.id}
                         face={
                           actor?.form === "beast" &&
@@ -1043,7 +1043,7 @@ export function BattleView({
                   className="tt-battle-skill-detail"
                 >
                   <summary hidden={!formal}>技能详情 · {skillBack?.name ?? skill.name}</summary>
-                  <CardFace
+                  <HeroSkillCardFace
                     skillId={skill.id}
                     size="md"
                     face={

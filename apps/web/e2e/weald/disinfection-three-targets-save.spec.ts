@@ -37,7 +37,7 @@ test("Disinfection：三房清理／仅两房清理均按三棵消毒计 XP，�
   await page.goto("/");
   for (const { seed, save } of saves) {
     await page.evaluate(async (data) => {
-      const path = "/src/dungeon-sandbox/quest-save-storage.ts";
+      const path = "/src/dungeon-sandbox/save/quest-save-storage.ts";
       const { writeLocalQuestSave } = await import(/* @vite-ignore */ path);
       await writeLocalQuestSave(JSON.stringify(data));
     }, save);
