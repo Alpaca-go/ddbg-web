@@ -180,6 +180,7 @@ function replayCommands(commands: QuestSave["commands"]): Command[] {
     if (command.type === "startBattle") {
       return {
         type: "startBattle",
+        ...(command.coveShanties ? { coveShanties: command.coveShanties } : {}),
         ...(command.wealdUnprepared ? { wealdUnprepared: true as const } : {}),
         ...(command.wealdPrecious ? { wealdPrecious: true as const } : {}),
         ...(command.wealdAbyssalPuff ? { wealdAbyssalPuff: true as const } : {}),

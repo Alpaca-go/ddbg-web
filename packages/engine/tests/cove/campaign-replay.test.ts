@@ -35,10 +35,7 @@ function pickQuest(offers: readonly string[]) {
   return questOrder.find((id) => offers.includes(id)) ?? (offers[0]! as BasicQuestId);
 }
 
-// TODO(merge): 合入主线 T4 回合推进后，该固定 seed 日志第 414 条
-// prepareMonsterAction 的实时回合与重放回合不一致；先跳过以完成 Cove→main 合入，
-// 后续单独修复回合/先攻差异并恢复本用例。
-it.skip("Cove 同一命令日志击败 Drowned Crew I，读档后正式部署 Siren II", () => {
+it("Cove 同一命令日志击败 Drowned Crew I，读档后正式部署 Siren II", () => {
   const seed = 98;
   const start: QuestStart = {
     seed,
