@@ -160,7 +160,7 @@ import {
   shouldSkipCurioDrawInCurioRoom,
   withLargeMonsterSpawnGuard,
 } from "../../core/bosses/threat-passive-runtime";
-import { recordLocationBossDefeatsOnThreatCleared } from "../../core/bosses/establish-imminent-threat";
+import { recordLocationBossDefeatsOnThreatCleared } from "../../core/bosses/imminent-threat";
 import { buildWealdHigherMonsterCatalog } from "../../weald/monsters/higher-monster-catalog";
 import { approvedWealdTaskMonster } from "../../weald/monsters/task-monster-catalog";
 import {

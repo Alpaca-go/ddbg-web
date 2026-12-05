@@ -32,7 +32,7 @@ import {
   runBossHook,
   runFaceTheThreatEmbarkForQuest,
 } from "../../../src/index";
-import { applyActiveBossThreatToDungeon } from "../../../src/core/bosses/apply-active-boss-threat";
+import { applyActiveBossThreatToDungeon } from "../../../src/core/bosses/active-boss-threat";
 import { RUINS_BOSS_DESCRIPTION_CARD_ID } from "../../../src/core/bosses/threat-description-catalog";
 import { resolveScriptIdForDescriptionCard } from "../../../src/core/bosses/threat-description-catalog";
 import { bossThreatHamletBlockedBuildings } from "../../../src/core/bosses/threat-campaign";

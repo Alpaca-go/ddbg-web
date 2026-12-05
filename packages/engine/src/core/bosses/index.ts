@@ -86,14 +86,14 @@ export {
   readActiveBossThreatScriptId,
   syncHamletBlockedBuildingsForBossThreat,
 } from "./threat-campaign";
-export { setActiveBossThreat } from "./set-active-boss-threat";
-export type { SetActiveBossThreatCommand } from "./set-active-boss-threat";
+export { setActiveBossThreat } from "./active-boss-threat-command";
+export type { SetActiveBossThreatCommand } from "./active-boss-threat-command";
 export {
   drawImminentThreatAfterActAdvance,
   establishImminentThreat,
   recordLocationBossDefeatsOnThreatCleared,
   recordRuinsBossDefeatOnThreatCleared,
-} from "./establish-imminent-threat";
+} from "./imminent-threat";
 export {
   actAdvanceLocationThreatDrawBlocked,
   expansionBossDefeatsForActAdvance,
@@ -104,7 +104,7 @@ export type {
   DrawImminentThreatAfterActAdvanceCommand,
   EstablishImminentThreatCommand,
   ImminentThreatCommand,
-} from "./establish-imminent-threat";
+} from "./imminent-threat";
 export {
   RUINS_BOSS_DESCRIPTION_CARD_ID,
   RUINS_BOSS_IDENTITIES,
@@ -131,7 +131,7 @@ export type {
   WarrensBossIdentity,
   CoveBossIdentity,
 } from "./threat-description-catalog";
-export { applyActiveBossThreatToDungeon } from "./apply-active-boss-threat";
+export { applyActiveBossThreatToDungeon } from "./active-boss-threat";
 export {
   ensureCoreBossScriptsRegistered,
   ensureNecromancerIBossScriptRegistered,

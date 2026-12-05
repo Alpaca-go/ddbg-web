@@ -109,20 +109,20 @@ import {
 import { advanceCampaignLevel } from "../hamlet/hamlet-campaign";
 import { advanceRuinsAct } from "./advance-ruins-act";
 import { enterDarkestDungeon } from "../../core/quests/darkest-entry";
-import { setActiveBossThreat } from "../../core/bosses/set-active-boss-threat";
+import { setActiveBossThreat } from "../../core/bosses/active-boss-threat-command";
 import {
   chooseHauntedGraveyard,
   hauntedHamletCommandProblem,
 } from "../../core/bosses/necromancer/necromancer-ii-graveyard";
-import type { SetActiveBossThreatCommand } from "../../core/bosses/set-active-boss-threat";
+import type { SetActiveBossThreatCommand } from "../../core/bosses/active-boss-threat-command";
 import {
   drawImminentThreatAfterActAdvance,
   establishImminentThreat,
-} from "../../core/bosses/establish-imminent-threat";
+} from "../../core/bosses/imminent-threat";
 import type {
   DrawImminentThreatAfterActAdvanceCommand,
   EstablishImminentThreatCommand,
-} from "../../core/bosses/establish-imminent-threat";
+} from "../../core/bosses/imminent-threat";
 import type { BlacksmithCommand } from "../hamlet/hamlet-blacksmith";
 import type { HamletActionCommand } from "../hamlet/hamlet-actions";
 import { upgradeHamletBuilding } from "../hamlet/hamlet-buildings";

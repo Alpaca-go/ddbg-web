@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { applyCommand } from "../../src/shared/core/command";
-import { drawImminentThreatAfterActAdvance } from "../../src/core/bosses/establish-imminent-threat";
+import { drawImminentThreatAfterActAdvance } from "../../src/core/bosses/imminent-threat";
 import { clearBossScriptsForTest } from "../../src/core/bosses/registry";
 import {
   readRuinsActTransitionReadiness,

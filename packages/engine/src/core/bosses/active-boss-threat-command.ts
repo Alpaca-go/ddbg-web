@@ -2,7 +2,7 @@ import { bossEnabledForPacks } from "../../../../data/src/shared/content-packs";
 import { ensureCampaignBossScriptsRegistered } from "../../shared/core/registry";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import { rejectBattleCommand } from "../../shared/battle/battle";
-import { applyActiveBossThreatToDungeon } from "./apply-active-boss-threat";
+import { applyActiveBossThreatToDungeon } from "./active-boss-threat";
 import { getBossScript } from "./registry";
 import { bossThreatClearHoldReason, readActiveBossThreatScriptId } from "./threat-campaign";
 import type { BossScriptId } from "./types";

@@ -3,7 +3,7 @@ import { rejectBattleCommand } from "../battle/battle";
 import { readRuinsActTransitionReadiness } from "../hamlet/act-transition-readiness";
 import { switchExpansionActPools, switchRuinsActPools } from "../hamlet/act-transition-pools";
 import { wealdLocationActAdvanceEnabled } from "../hamlet/act-transition-readiness";
-import { drawImminentThreatAfterActAdvance } from "../../core/bosses/establish-imminent-threat";
+import { drawImminentThreatAfterActAdvance } from "../../core/bosses/imminent-threat";
 import { conditionPoolProblem } from "./conditions";
 import { buildingLevelsProblem } from "../hamlet/hamlet-buildings";
 import { createRng } from "./rng";

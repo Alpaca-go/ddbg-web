@@ -8,7 +8,7 @@ import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-
 import { clearBossScriptsForTest, listBossScripts } from "../../../src/core/bosses/registry";
 import { ensureCoreBossScriptsRegistered } from "../../../src/core/bosses/boss-scripts";
 import { ensureCampaignBossScriptsRegistered } from "../../../src/shared/core/registry";
-import { setActiveBossThreat } from "../../../src/core/bosses/set-active-boss-threat";
+import { setActiveBossThreat } from "../../../src/core/bosses/active-boss-threat-command";
 import { readActiveBossThreatScript } from "../../../src/core/bosses/threat-passive-runtime";
 import type { ContentPackId } from "../../../src/shared/core/content-packs";
 import { replacementHeroCandidates } from "../../../src/core/heroes/hero-death-estate";

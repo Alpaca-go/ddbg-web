@@ -73,10 +73,12 @@
 - `abomination-skills.ts` → `hero-abomination-skills.ts`
 - `skill-actor-health.ts` → `hero-skill-actor-health.ts`
 - `skill-hero-health.ts` → `hero-skill-health.ts`
+- `apply-active-boss-threat.ts` → `active-boss-threat.ts`
+- `set-active-boss-threat.ts` → `active-boss-threat-command.ts`
+- `establish-imminent-threat.ts` → `imminent-threat.ts`
 
 下一批：
 
-- threat 一族先定子方案，再改名
 - `default-boss-hooks.ts`、`face-the-threat-*.ts` 等长名模块
 - 任务场景名（`creeping-darkness-unholy-stress`、`threat-is-real-no-l1-lair`）
 - 每批跑 Core 全量测试
