@@ -1,6 +1,6 @@
 import { canSetDungeonStances, canSetHamletStances, DUNGEON_HERO_STANCES } from "@ddbg/engine";
 import type { Command, GameState } from "@ddbg/engine";
-import { HeroStatCardFace } from "./card-art/hero-stat-card-face";
+import { HeroStatCardFace } from "../../card-art/hero-stat-card-face";
 
 const labels = ["进攻", "防御", "远程", "支援"];
 export function DungeonStanceOrder({

@@ -1,0 +1,100 @@
+# 交付前整洁化计划
+
+2026-12-05 制定。目标不是“能跑”，而是交付时目录、文件名、模块边界和文档入口都经得起新维护者阅读。规则行为、卡牌数据和 `normalized/**` 输出不得改变。
+
+## 验收标准
+
+- 三个内容包（Core／Weald／Cove）的引擎、数据、测试骨架一致，`pnpm lint` 的结构检查通过。
+- 引擎和数据文件名按“类型 + 角色”命名，不按开发批次、日期或动作描述命名。
+- Web 的入口、共享展示层、战斗、正式桌面、沙盒各自边界清楚，根目录不再堆放组件。
+- `tools/pipeline/scripts` 只留可运行入口；一次性脚本归档并在 README 标注不可重放。
+- `docs/` 有索引，living 文档与历史记录分开；失效链接清零或明确标注历史。
+- 无零引用死文件、无重复实现、无“同名不同义”模块。
+- `typecheck`、`lint`、全量单元测试、生产构建通过；关键路径 Playwright 冒烟通过。
+
+## 审计结论（2026-12-05）
+
+| 区域     | 主要问题                                                                                                        | 处理批次     |
+| -------- | --------------------------------------------------------------------------------------------------------------- | ------------ |
+| 引擎三包 | 骨架已统一；Core 仍有动词式/场景式文件名，`heroes/` 前缀混用                                                    | B3           |
+| 数据三包 | 骨架已统一；Core 房间/英雄按实体拆文件，Cove/Weald 用目录汇总；少量历史命名                                     | B4           |
+| Web      | 根目录 13 个散落组件；`card-art` 混入战斗板件；`tabletop` 与 `dungeon-sandbox` 双向依赖；13 份卡图 URL 工具重复 | B1、B5       |
+| tools    | 4 个带日期的一次性图标脚本、3 个 CE 导入脚本、6 个同模板 export 脚本；无 README                                 | B2           |
+| docs     | 无总索引；`reviews/` 94 份、`phases/` 450 份、`handoffs/` 20 份历史记录未分层；7 处失效链接                     | B2、B6       |
+| 根目录   | `.cache/` 3 GB 本地缓存已忽略；`test-results/` 已忽略；`assets/` 仅字体且被引用                                 | 无需入库改动 |
+
+## 批次
+
+### B0 标准（已完成）
+
+- [扩展包结构标准](package-structure-standard.md)
+- `check-package-structure.mjs` 接入 `pnpm lint`
+
+### B1 Web 边界（进行中）
+
+已完成：
+
+- 8 个战斗专用组件移入 `apps/web/src/battle/`
+- 3 个跨功能展示工具移入 `apps/web/src/shared/`
+- `dungeon-stance-order.tsx` 移入 `dungeon-sandbox/expedition/`
+
+下一批：
+
+- `card-art` 的 4 个战斗板件移入 `card-art/battle/`
+- `battle-data-shared.ts` 从 `apps/web/` 根移入 `src/battle/`
+- `resolve-monster-skill-display.ts`、`quest-objective-line.ts` 移入 `shared/`
+- e2e 的 `ssr-test.ts`、`initial-threat-setup.ts` 移入 `e2e/helpers/`
+- 删除零引用 `resolve-monster-art.ts` 与 `tabletop/index.ts` 的死导出
+
+### B2 tools 与 docs 入口（进行中）
+
+已完成：
+
+- 新增 `docs/README.md`、`tools/pipeline/README.md`
+
+下一批：
+
+- 归档 4 个带日期的 Cove 图标脚本；删除零引用且会截断数据的 `build-cove-print-icon-additions.mjs`（或移入归档）
+- `import-*-extract-from-ce.mjs` 移入 `scripts/import/`
+- 删除零引用 `tools/pipeline/src/` 与 `vite.save-profile.config.ts` 错位配置（先确认 tsconfig/exports）
+- 修 7 处失效链接；补文档链接检查脚本
+
+### B3 引擎命名（待开始）
+
+- Core `bosses/` 动词式文件改为角色名：`deploy-heroes`、`deployed-boss-finish`、`ensure-core-boss-scripts`、`combat-entry`、`default-boss-hooks` 等
+- `heroes/` 统一 `hero-` 前缀：`abomination-skills`、`skill-actor-health`、`skill-hero-health`
+- `pool-rebirth-flow.ts` 补 `battle-` 前缀
+- threat 一族先定子方案，再改名
+- 每批跑 Core 全量测试
+
+### B4 数据命名（待开始）
+
+- Core 逐房间/逐英雄构建器是否收敛为目录 + 规则表，先做只读评估；不在未定方案前搬文件
+- 清理包根遗留、统一 schema/build 成对命名
+- 重建 `normalized` 并验证逐字节一致
+
+### B5 去重（待开始）
+
+- 13 份 `PRINT_CARD_ART_PUBLIC_PREFIX` / `cachedPrintXUrl` 抽到 `card-art/print-art-url.ts`
+- `scouting-panel` 与 `formal-tabletop-scouting-panel` 的重复补给行逻辑收敛（行为不变前提下）
+- `resolve-monster-art`、`tabletop/index` 死导出清理
+
+### B6 历史文档分层（最后做）
+
+`docs/phases`、`docs/reviews`、`docs/handoffs` 的整树归档会牵动 368 条内部相对链接和 31 处代码引用。先加链接检查，再一次性下移，不按月分桶；`handoffs/*.json` 是代码输入，必须留在原地。
+
+### B7 最终验证
+
+- `pnpm typecheck`
+- `pnpm lint`
+- `pnpm test`（全量）
+- `pnpm build`
+- `pnpm test:e2e`（核心 + Weald + Cove 关键路径）
+- `git status` 确认 `normalized/` 零 diff
+
+## 约束
+
+- 只做移动、改名、删除死代码和文档整理；不改规则、数值、卡牌 ID、schema 字符串。
+- 每次移动后先 `typecheck`，再跑受影响测试；涉及字符串路径（Vite、Playwright、工具脚本）时额外跑对应检查。
+- 一次性脚本不直接删除证据：优先移入 `tools/pipeline/archive/<YYYY-MM>/`，确认无引用且会破坏数据时才删除。
+- 不为了目录对称创建空壳模块或空目录。

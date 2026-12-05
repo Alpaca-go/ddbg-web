@@ -1,5 +1,5 @@
-import { CoreTrinketActions } from "../core-trinket-actions";
-import { InfectedOakAction } from "../infected-oak-action";
+import { CoreTrinketActions } from "../shared/core-trinket-actions";
+import { InfectedOakAction } from "./infected-oak-action";
 import { useState } from "react";
 import {
   ABOMINATION_DOUBLE_FACED_SKILL_IDS,
@@ -23,15 +23,15 @@ import { BattleEntityCardThumb } from "../card-art/battle-entity-card-thumb";
 import { CardFace } from "../card-art/card-face";
 import { MonsterCardFace } from "../card-art/monster-card-face";
 import { BattleStanceTrack } from "./battle-stance-track";
-import { SkillCardText } from "../skill-card-text";
-import { SkillRequirements } from "../skill-requirements";
-import { SkillResults } from "../skill-results";
-import { StateEventDetails } from "../state-event-details";
-import { MonsterActionDetails } from "../monster-action-details";
-import { ResolveEventDetails } from "../resolve-event-details";
-import { EncounterEventDetails } from "../encounter-event-details";
-import { humanizeChoiceOptionLabel } from "../choice-display-label";
-import { provisionLabels, provisionEffectLabels } from "../provision-labels";
+import { SkillCardText } from "./skill-card-text";
+import { SkillRequirements } from "./skill-requirements";
+import { SkillResults } from "./skill-results";
+import { StateEventDetails } from "./state-event-details";
+import { MonsterActionDetails } from "./monster-action-details";
+import { ResolveEventDetails } from "./resolve-event-details";
+import { EncounterEventDetails } from "./encounter-event-details";
+import { humanizeChoiceOptionLabel } from "../shared/choice-display-label";
+import { provisionLabels, provisionEffectLabels } from "../shared/provision-labels";
 import { BattleActionsSurface } from "../tabletop/sections/battle-actions-surface";
 import { BattleAreaCell } from "../card-art/battle-area-tile";
 import { BattleRoomTileBoard } from "../card-art/battle-room-tile-board";

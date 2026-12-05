@@ -1,7 +1,7 @@
 import { RuinsBossRoomActions, ruinsBossRoomEntryVisible } from "./ruins-boss-room-actions";
 import { DarkestBossRoomActions, darkestBossRoomEntryVisible } from "./darkest-boss-room-actions";
 import { ExpeditionStartActions } from "./expedition-start-actions";
-import { CoreTrinketActions } from "../../core-trinket-actions";
+import { CoreTrinketActions } from "../../shared/core-trinket-actions";
 import { useState, type ReactNode } from "react";
 import {
   canLeaveDungeon,
@@ -18,13 +18,13 @@ import { readBasicQuest } from "../../../../../packages/data/src/core/quests/bas
 import { restPoints } from "../../../../../packages/data/src/core/quests/scout-rest";
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import { RoomCardFace } from "../../card-art/room-card-face";
-import { DungeonStanceOrder } from "../../dungeon-stance-order";
+import { DungeonStanceOrder } from "./dungeon-stance-order";
 import {
   formatProvisionInventoryLine,
   formatProvisionUseButton,
   humanizeChoiceOptionLabel,
-} from "../../choice-display-label";
-import { provisionEffectLabels } from "../../provision-labels";
+} from "../../shared/choice-display-label";
+import { provisionEffectLabels } from "../../shared/provision-labels";
 import { curioEffectLabel } from "../curio-effect-label";
 import { FundraiserChoice } from "../fundraiser-choice";
 import { HamletEventSection } from "../hamlet/hamlet-event-section";

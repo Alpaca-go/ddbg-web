@@ -1,5 +1,5 @@
 import type { GameEvent } from "@ddbg/engine";
-import { provisionLabels, provisionEffectLabels } from "./provision-labels";
+import { provisionLabels, provisionEffectLabels } from "../shared/provision-labels";
 
 /** 只显示事件记录的历史事实；不从当前棋子位置 / 伤口补字段。 */
 export function StateEventDetails({
