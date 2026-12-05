@@ -14,6 +14,8 @@ import { createRng } from "../../shared/core/rng";
 import { finishStartingProvisionsToExploration } from "../../shared/core/warm-up-starting-provisions";
 import { covePackSelected } from "../mechanics";
 import { coveQuestActive } from "./quest-active";
+import trinketFile from "../../../../data/normalized/corebox/trinket.json";
+import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
 
 const TAINTED_LEVEL = 3 as const;
 
@@ -30,6 +32,7 @@ export function assignCoveTaintedTrinketsOnEmbark(
 ): DungeonState {
   if (!covePackSelected(d.contentPacks) || !coveQuestFieldActive(d)) return d;
   const heroes = d.heroes.filter((h) => !h.dead);
+  const catalog = normalizedTrinketFileSchema.parse(trinketFile).cards;
   let pool = d.trinkets!;
   let nextCursor = cursor;
   let held = [...pool.held];
@@ -37,7 +40,15 @@ export function assignCoveTaintedTrinketsOnEmbark(
     if (held.some((h) => h.heroId === hero.id && h.tainted)) continue;
     const slotsUsed = held.filter((h) => h.heroId === hero.id).length;
     if (slotsUsed >= (hero.level ?? 1)) continue;
-    const drawn = drawTrinketAtLevel(pool, heroes, hero.id, TAINTED_LEVEL, seed, nextCursor);
+    const drawn = drawTrinketAtLevel(
+      pool,
+      heroes,
+      hero.id,
+      TAINTED_LEVEL,
+      seed,
+      nextCursor,
+      catalog,
+    );
     if (drawn.status === "refused") continue;
     pool = drawn.pool;
     nextCursor = drawn.cursor;

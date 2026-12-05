@@ -16,7 +16,11 @@ import {
 import { rebuildLocationQuestDecks } from "../quest/location-quest-sources";
 import { WEALD_APPROVED_ROOM_CARDS } from "../../weald/rooms/room-catalog";
 import { COVE_APPROVED_ROOM_CARDS } from "../../cove/rooms/room-catalog";
-import type { CoveQuestSources } from "../../cove/quests/quest-sources";
+import {
+  mergeCoveExpeditionMonsters,
+  type CoveQuestSources,
+} from "../../cove/quests/quest-sources";
+import { assignCoveTaintedTrinketsOnEmbark } from "../../cove/quests/tainted-trinkets";
 import { pickEmbarkQuestMapLayout } from "../../../../data/src/core/quests/quest-map-pairing";
 import type { BasicQuestId } from "../../../../data/src/core/quests/basic-quests";
 import type { CurioCard } from "../../../../data/src/core/curios/curio";
@@ -259,10 +263,10 @@ export function createCoreDungeonQuest(
           }
         : coveSandbox
           ? {
-              monsters: [
-                ...sources.catalog.monsters.filter((m) => !m.id.includes(":cove:")),
-                ...decks.catalog.monsters.filter((m) => m.id.includes(":cove:")),
-              ],
+              monsters: mergeCoveExpeditionMonsters(
+                sources.catalog.monsters,
+                decks.catalog.monsters,
+              ),
             }
           : {}),
       conditions,
@@ -304,6 +308,11 @@ export function createCoreDungeonQuest(
     };
   }
   if (contentPacks && game.dungeon) game = { ...game, dungeon: { ...game.dungeon, contentPacks } };
+  if (questId === "quest:cove:p015" && game.dungeon)
+    game = {
+      ...game,
+      dungeon: assignCoveTaintedTrinketsOnEmbark(game.dungeon, seed, game.dungeon.cursor),
+    };
   if (questId === "quest:weald:p002" && game.dungeon)
     game = {
       ...game,

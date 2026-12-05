@@ -1,6 +1,10 @@
 import { CORE_TRINKET_IDS } from "../core/trinkets/core-trinket-bindings";
 import { z } from "zod";
-import { basicQuests, type BasicQuestId } from "../core/quests/basic-quests";
+import {
+  basicQuests,
+  isFormalCoveHigherTaskQuest,
+  type BasicQuestId,
+} from "../core/quests/basic-quests";
 import { HERO_SKILL_TRINKET_IDS } from "../core/heroes/hero-skill-trinkets";
 import { contentPacksSchema } from "./content-packs";
 
@@ -303,6 +307,7 @@ const phase3QuestIds = basicQuests
   .filter(
     (q) =>
       q.level === 1 ||
+      isFormalCoveHigherTaskQuest(q.id) ||
       q.expeditionRegion === "darkestDungeon" ||
       q.id === "quest:p019" ||
       q.id === "quest:weald:p015" ||

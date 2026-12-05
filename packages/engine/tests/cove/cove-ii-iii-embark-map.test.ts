@@ -24,6 +24,7 @@ import { applyCommand } from "../../src/shared/core/command";
 import { dungeonMonsterPoolThrough } from "../../src/shared/core/monster-pool-runtime";
 import { readMonsterAttackView } from "../../src/shared/core/monster-skill";
 import { COVE_APPROVED_ROOM_CARDS } from "../../src/cove/rooms/room-catalog";
+import { nextCoveExpeditionDecks } from "../../src/cove/quests/campaign-expedition";
 import { readSetAsideRoomCardIds } from "../../src/shared/dungeon/dungeon-objective";
 import { closeBattleLoot } from "../../src/shared/trinkets/loot";
 
@@ -90,6 +91,40 @@ describe("Cove II/III 出征开图（包隔离）", () => {
 
   it("II 级可重建 Cove 地点牌堆", () => {
     expect(() => rebuildLocationQuestDecks(coveSources, "cove", 2, packs)).not.toThrow();
+  });
+
+  it("Cove III 级首次出征和回村再出征均能补齐精简目录中的通用怪物", () => {
+    const commonIds = coveSources.monsters
+      .filter((card) => card.location === "common" && card.level === 3)
+      .map((card) => card.combatCardId);
+    expect(commonIds).toHaveLength(3);
+    const smallerSources = {
+      ...coveSources,
+      catalog: {
+        ...coveSources.catalog,
+        monsters: coveSources.catalog.monsters.filter((card) => !commonIds.includes(card.id)),
+      },
+    };
+    const quest = basicQuests.find((card) => card.id === "quest:cove:p014")!;
+    const initial = createCoreDungeonQuest(
+      17,
+      quest.id,
+      "radiant",
+      coreParty,
+      smallerSources,
+      false,
+      null,
+      packs,
+    );
+    const reembark = nextCoveExpeditionDecks(initial.dungeon!, quest, smallerSources);
+    for (const catalog of [initial.dungeon!.battleCatalog!, reembark.battleCatalog]) {
+      expect(
+        catalog.monsters
+          .filter((card) => commonIds.includes(card.id))
+          .map((card) => card.id)
+          .sort(),
+      ).toEqual([...commonIds].sort());
+    }
   });
 
   it.each([

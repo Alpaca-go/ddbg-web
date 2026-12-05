@@ -4,7 +4,7 @@ import type { basicQuests } from "../../../../data/src/core/quests/basic-quests"
 import { sourcesForContentPacks } from "../../shared/core/content-packs";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import type { CoreQuestSources } from "../../shared/dungeon/dungeon-quest-entry";
-import { rebuildCoveQuestDecks } from "./quest-sources";
+import { mergeCoveExpeditionMonsters, rebuildCoveQuestDecks } from "./quest-sources";
 
 export function coveBossExpeditionRegion(d: DungeonState, questId: string): "cove" | null {
   if (
@@ -39,10 +39,7 @@ export function nextCoveExpeditionDecks(
   return {
     battleCatalog: {
       ...coreSources.catalog,
-      monsters: [
-        ...coreSources.catalog.monsters,
-        ...decks.catalog.monsters.filter((m) => m.id.includes(":cove:")),
-      ],
+      monsters: mergeCoveExpeditionMonsters(coreSources.catalog.monsters, decks.catalog.monsters),
     },
     roomCards: { cards: COVE_APPROVED_ROOM_CARDS, deck: null, discard: [], active: null },
     monsterPool: decks.monsterPool,
