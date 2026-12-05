@@ -82,11 +82,11 @@
 
 保留：`face-the-threat-*` 保留模式名，避免把“迫近威胁”这一战役模式缩写成语义更弱的 `embark-*`。
 
-### B4 数据命名（待开始）
+### B4 数据命名（评估完成，不迁移）
 
-- Core 逐房间/逐英雄构建器是否收敛为目录 + 规则表，先做只读评估；不在未定方案前搬文件
-- 清理包根遗留、统一 schema/build 成对命名
-- 重建 `normalized` 并验证逐字节一致
+- Core 的房间与英雄数据按实体拆模块（`ancestor-room.ts` + `ancestor-room.build.ts`），Cove/Weald 用 `room.ts` + `room-effect-catalog.ts` 汇总。这是内容成熟度与表达方式差异，不是目录错误。
+- 迁移到统一目录会改动构建器输出和 `normalized` 生成路径，风险高于收益；[扩展包结构标准](package-structure-standard.md) 已把这类差异列为允许项。
+- 只做低风险整理：包根已清空、schema／build 成对命名已核对；后续新增数据按现行规范走。
 
 ### B5 去重（已完成）
 
@@ -94,9 +94,11 @@
 - `scouting-panel` 与 `formal-tabletop-scouting-panel` 的重复补给行收敛到 `expedition/provision-tally.ts`
 - `resolve-monster-art`、`tabletop/index` 死导出清理
 
-### B6 历史文档分层（最后做）
+### B6 历史文档分层（评估完成，保留目录）
 
-`docs/phases`、`docs/reviews`、`docs/handoffs` 的整树归档会牵动 368 条内部相对链接和 31 处代码引用。先加链接检查，再一次性下移，不按月分桶；`handoffs/*.json` 是代码输入，必须留在原地。
+- `phases/`、`reviews/`、`handoffs/` 已按记录类型分层；再按月下移会牵动 368 条内部相对链接和 31 处代码引用，收益低于风险，**不搬迁**。
+- 删除 5 个零引用 Office 二进制（`*review-2026-11-09.docx`）；保留被引用的 `hero-skill-review-2026-11-08.xlsx`。
+- `handoffs/*.json` 是代码输入，留原地；living 文档链接由 `check-doc-links.mjs` 持续校验。
 
 ### B7 最终验证
 
