@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { shareBattleCatalogs } from "../battle-data-shared";
-import { battleDataPlugin, buildBattleCatalog } from "../battle-data-plugin";
+import { shareBattleCatalogs } from "./battle-data-shared";
+import { battleDataPlugin, buildBattleCatalog } from "../../battle-data-plugin";
 
 it("构建共享条目保留目录顺序、空数组及同卡号历史差异", () => {
   const card = { id: "skill:1", damage: 2 };

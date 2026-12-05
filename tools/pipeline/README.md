@@ -12,7 +12,6 @@
 | `archive/<YYYY-MM>/` | 已执行、不可重放的历史脚本；只作证据保留               | 否    |
 | `extract-print/`     | 从印刷 PDF／图片提取原始 JSON 的离线工具               | 否    |
 | `print-card-art/`    | 卡图批处理与 Python 测试                               | 是    |
-| `src/`               | 已废弃的 TTS 时代 TypeScript 入口，待清理              | 否    |
 
 ## 交付相关入口（不可随意改名／移动）
 

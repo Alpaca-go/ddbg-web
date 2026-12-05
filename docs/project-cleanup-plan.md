@@ -37,26 +37,32 @@
 - 8 个战斗专用组件移入 `apps/web/src/battle/`
 - 3 个跨功能展示工具移入 `apps/web/src/shared/`
 - `dungeon-stance-order.tsx` 移入 `dungeon-sandbox/expedition/`
+- `battle-data-shared.ts` 从 `apps/web/` 根移入 `src/battle/`
+- 4 个战斗板件移入 `card-art/battle/`
+- `resolve-monster-skill-display.ts`、`quest-objective-line.ts` 移入 `shared/`
+- 删除零引用 `resolve-monster-art.ts` 与 `tabletop/index.ts` 的死导出
 
 下一批：
 
-- `card-art` 的 4 个战斗板件移入 `card-art/battle/`
-- `battle-data-shared.ts` 从 `apps/web/` 根移入 `src/battle/`
-- `resolve-monster-skill-display.ts`、`quest-objective-line.ts` 移入 `shared/`
 - e2e 的 `ssr-test.ts`、`initial-threat-setup.ts` 移入 `e2e/helpers/`
-- 删除零引用 `resolve-monster-art.ts` 与 `tabletop/index.ts` 的死导出
+- `quest-save-*` 归入 `dungeon-sandbox/save/`
+- 13 份卡图 URL 工具抽公共模块
+- `card-face.tsx` 改为 `hero-skill-card-face.tsx`
 
 ### B2 tools 与 docs 入口（进行中）
 
 已完成：
 
 - 新增 `docs/README.md`、`tools/pipeline/README.md`
+- 归档 3 个带日期的 Cove 图标脚本与 `audit-hero-annotations.mjs`
+- 删除零引用且会截断数据的 `build-cove-print-icon-additions.mjs`
+- 删除零引用 `tools/pipeline/src/`，同步清理 package exports 与 tsconfig
+- ESLint 忽略 `tools/pipeline/archive/**`
 
 下一批：
 
-- 归档 4 个带日期的 Cove 图标脚本；删除零引用且会截断数据的 `build-cove-print-icon-additions.mjs`（或移入归档）
 - `import-*-extract-from-ce.mjs` 移入 `scripts/import/`
-- 删除零引用 `tools/pipeline/src/` 与 `vite.save-profile.config.ts` 错位配置（先确认 tsconfig/exports）
+- `vite.save-profile.config.ts` 移入 pipeline 工具配置
 - 修 7 处失效链接；补文档链接检查脚本
 
 ### B3 引擎命名（待开始）

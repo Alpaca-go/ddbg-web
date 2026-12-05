@@ -12,7 +12,10 @@ vi.mock("virtual:quest-battle-data", () => ({
 import { expect, it, vi } from "vitest";
 import { createTabletopInitialState } from "../tabletop-initial-state";
 import { formalDetailIsValid } from "./formal-display-state";
-import { monsterCardName, resolveMonsterSkillName } from "../resolve-monster-skill-display";
+import {
+  monsterCardName,
+  resolveMonsterSkillName,
+} from "../../shared/resolve-monster-skill-display";
 import type { FlowPhaseId } from "./flow-phase";
 import type { TabletopDetailTargetKind } from "../tabletop-detail-types";
 

@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { monsterCardName } from "./resolve-monster-skill-display";
+import { monsterCardName } from "../shared/resolve-monster-skill-display";
 import type { TabletopHeroState, TabletopMonsterState } from "./tabletop-types";
 
 export function useTabletopEntityName(

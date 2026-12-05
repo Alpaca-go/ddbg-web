@@ -1,8 +1,8 @@
 import type { GameState } from "@ddbg/engine";
 import { BattlePositionRaster } from "./battle-position-raster";
-import { HeroStatCardFace } from "./hero-stat-card-face";
-import { MonsterCardFace } from "./monster-card-face";
-import { lookupHeroStandeeArt } from "./resolve-print-hero-standee-art";
+import { HeroStatCardFace } from "../hero-stat-card-face";
+import { MonsterCardFace } from "../monster-card-face";
+import { lookupHeroStandeeArt } from "../resolve-print-hero-standee-art";
 
 type BattleEntity = NonNullable<GameState["battle"]>["entities"][number];
 

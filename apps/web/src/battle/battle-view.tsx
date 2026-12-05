@@ -19,7 +19,7 @@ import { battleData } from "virtual:battle-data";
 import { battleData as questBattleData } from "virtual:quest-battle-data";
 import type { SandboxLayout } from "./battle-store";
 import { battleStep } from "./battle-step";
-import { BattleEntityCardThumb } from "../card-art/battle-entity-card-thumb";
+import { BattleEntityCardThumb } from "../card-art/battle/battle-entity-card-thumb";
 import { CardFace } from "../card-art/card-face";
 import { MonsterCardFace } from "../card-art/monster-card-face";
 import { BattleStanceTrack } from "./battle-stance-track";
@@ -33,11 +33,11 @@ import { EncounterEventDetails } from "./encounter-event-details";
 import { humanizeChoiceOptionLabel } from "../shared/choice-display-label";
 import { provisionLabels, provisionEffectLabels } from "../shared/provision-labels";
 import { BattleActionsSurface } from "../tabletop/sections/battle-actions-surface";
-import { BattleAreaCell } from "../card-art/battle-area-tile";
-import { BattleRoomTileBoard } from "../card-art/battle-room-tile-board";
+import { BattleAreaCell } from "../card-art/battle/battle-area-tile";
+import { BattleRoomTileBoard } from "../card-art/battle/battle-room-tile-board";
 import { resolveBattleRoomTileId } from "./resolve-battle-room-tile-id";
 
-import { coveBossDisplayCards } from "../tabletop/resolve-monster-skill-display";
+import { coveBossDisplayCards } from "../shared/resolve-monster-skill-display";
 
 const stances: SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
 export function BattleView({

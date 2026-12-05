@@ -6,7 +6,7 @@ import {
   type PreparedMonsterAction,
 } from "@ddbg/engine";
 import { battleData } from "virtual:battle-data";
-import type { TabletopMonsterPreparedSkill } from "./tabletop-detail-types";
+import type { TabletopMonsterPreparedSkill } from "../tabletop/tabletop-detail-types";
 
 export const coveBossDisplayCards = [
   ...buildShamblerCombatCatalog(),

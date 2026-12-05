@@ -1,4 +1,7 @@
-import { resolveMonsterSkillId, resolveMonsterSkillName } from "./resolve-monster-skill-display";
+import {
+  resolveMonsterSkillId,
+  resolveMonsterSkillName,
+} from "../shared/resolve-monster-skill-display";
 import type { TabletopHeroState, TabletopState } from "./tabletop-types";
 
 function mockHero(

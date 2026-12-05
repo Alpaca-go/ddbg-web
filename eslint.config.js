@@ -11,6 +11,7 @@ export default tseslint.config(
       "**/node_modules/**",
       "playwright-report/**",
       "test-results/**",
+      "tools/pipeline/archive/**",
     ],
   },
   eslint.configs.recommended,

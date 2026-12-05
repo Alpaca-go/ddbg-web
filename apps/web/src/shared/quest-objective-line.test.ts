@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createDungeonSandbox } from "@ddbg/engine";
-import layout from "../../../../../packages/data/normalized/corebox/dungeon_layout_p001.json";
-import distribution from "../../../../../packages/data/normalized/corebox/scout_ahead_distribution.json";
+import layout from "../../../../packages/data/normalized/corebox/dungeon_layout_p001.json";
+import distribution from "../../../../packages/data/normalized/corebox/scout_ahead_distribution.json";
 import { questObjectiveProgressLine, questXpProgressShort } from "./quest-objective-line";
 
 describe("questObjectiveProgressLine", () => {

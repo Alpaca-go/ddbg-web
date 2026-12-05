@@ -3,9 +3,6 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": {
-    ".": "./src/index.ts"
-  },
   "dependencies": {},
   "devDependencies": {
     "@types/node": "24.19.1"

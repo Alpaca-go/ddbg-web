@@ -46,7 +46,7 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 | 任务底栏 room_type（A1/A2，10:53）           | 2    |
 | **未写入**（B3 / B5）                        | 2    |
 
-重建脚本：`node tools/pipeline/scripts/build-cove-print-icon-additions-2026-11-29.mjs`（需已存在 #826 additions）。
+重建脚本（已归档，不可重放）：`node tools/pipeline/archive/2026-11/build-cove-print-icon-additions-2026-11-29.mjs`（需已存在 #826 additions）。
 
 ## A3 与 `room_type`
 
@@ -76,7 +76,7 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 
 权威交接：[`docs/handoffs/cove-icon-decisions-confirmed-2026-11-29-t59u.json`](../../docs/handoffs/cove-icon-decisions-confirmed-2026-11-29-t59u.json)。
 
-重建脚本：`node tools/pipeline/scripts/build-cove-print-icon-additions-2026-11-29-t59u.mjs`（需已存在 #846 additions；`occurrence_stats` 由仓库内 `packages/data/extract` 全量扫描写入 handoff）。
+重建脚本（已归档，不可重放）：`node tools/pipeline/archive/2026-11/build-cove-print-icon-additions-2026-11-29-t59u.mjs`（需已存在 #846 additions；`occurrence_stats` 由仓库内 `packages/data/extract` 全量扫描写入 handoff）。
 
 ## 口径（t59u）
 
@@ -125,7 +125,7 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 
 权威交接：[`docs/handoffs/cove-icon-decisions-confirmed-2026-11-29-t62u.json`](../../docs/handoffs/cove-icon-decisions-confirmed-2026-11-29-t62u.json)。
 
-重建脚本：`node tools/pipeline/scripts/build-cove-print-icon-additions-2026-11-29-t62u.mjs`（需已存在 #847 additions；`occurrence_stats` 由 `packages/data/extract` 全量扫描写入 handoff）。
+重建脚本（已归档，不可重放）：`node tools/pipeline/archive/2026-11/build-cove-print-icon-additions-2026-11-29-t62u.mjs`（需已存在 #847 additions；`occurrence_stats` 由 `packages/data/extract` 全量扫描写入 handoff）。
 
 ## 口径（t62u）
 

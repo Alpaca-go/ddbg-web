@@ -1,6 +1,6 @@
 import type { GameState } from "@ddbg/engine";
 import { basicQuests } from "../../../../../packages/data/src/core/quests/basic-quests";
-import { questXpProgressShort } from "../../dungeon-sandbox/formal/quest-objective-line";
+import { questXpProgressShort } from "../../shared/quest-objective-line";
 import type { TabletopQuestMeta } from "../tabletop-types";
 
 /** 从引擎地牢状态投影顶栏/详情用任务元数据（缺字段用「—」，不编造数值）。 */

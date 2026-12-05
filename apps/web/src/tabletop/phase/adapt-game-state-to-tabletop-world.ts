@@ -1,5 +1,8 @@
 import type { BattleEntity, GameState, SkillStance, TrinketPool } from "@ddbg/engine";
-import { monsterCardName, projectMonsterPreparedSkill } from "../resolve-monster-skill-display";
+import {
+  monsterCardName,
+  projectMonsterPreparedSkill,
+} from "../../shared/resolve-monster-skill-display";
 import type {
   TabletopBattleMeta,
   TabletopHeroState,

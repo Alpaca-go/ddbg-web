@@ -2,7 +2,7 @@ import { useState } from "react";
 import {
   cachedPrintHeroStandeeUrl,
   type HeroStandeeArtEntry,
-} from "./resolve-print-hero-standee-art";
+} from "../resolve-print-hero-standee-art";
 
 /**
  * Raster from gitignored print cache (DH punchboard hero standee).
