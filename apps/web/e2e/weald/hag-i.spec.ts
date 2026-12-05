@@ -60,7 +60,7 @@ test("Hag 真实自然检查点：页面部署、3 张怪物先攻与释放选�
   expect(released.captive).toBeUndefined();
   expect(released.cursor).toBe(fixture.release.battle!.rngCursor);
   await install(fixture.initial);
-  await expect(page.getByText(/遗迹与 Weald 的七位 Boss/)).toBeVisible();
+  await expect(page.getByText(/将遗迹与 Weald.*Boss 描述卡/)).toBeVisible();
   await page.getByRole("button", { name: "抽取迫近威胁", exact: true }).click();
   await expect(page.getByTestId("initial-threat-result")).toContainText("Brigand Pounder I");
   await expect(page.getByRole("button", { name: "掷开局补给骰", exact: true })).toBeEnabled();

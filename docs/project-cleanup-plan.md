@@ -100,13 +100,13 @@
 - 删除 5 个零引用 Office 二进制（`*review-2026-11-09.docx`）；保留被引用的 `hero-skill-review-2026-11-08.xlsx`。
 - `handoffs/*.json` 是代码输入，留原地；living 文档链接由 `check-doc-links.mjs` 持续校验。
 
-### B7 最终验证
+### B7 最终验证（已完成）
 
-- `pnpm typecheck`
-- `pnpm lint`
-- `pnpm test`（全量）
-- `pnpm build`
-- `pnpm test:e2e`（核心 + Weald + Cove 关键路径）
+- `pnpm typecheck`：通过
+- `pnpm lint`：通过（ESLint、Prettier、结构检查、living 文档链接、图标索引）
+- `pnpm test --maxWorkers=2`：**695 文件、5,608 项通过、1 项跳过**
+- `pnpm build`：通过
+- e2e：`core/smoke`、`core/formal-battle`、`weald/hag-i` 通过；`hag-i` 的原“七位 Boss”断言已按当前地点 Boss 池文案更新
 - `git status` 确认 `normalized/` 零 diff
 
 ## 约束
