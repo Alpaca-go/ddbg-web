@@ -79,8 +79,8 @@ export {
   moveEmbarkRosterSeatToSlot,
 } from "./shared/hamlet/embark-roster-placement";
 export type { EmbarkRosterSlotIndex } from "./shared/hamlet/embark-roster-placement";
-export { resolveSkillHeroHealth } from "./core/heroes/skill-hero-health";
-export type { SkillHeroHealth, SkillHeroHealthResult } from "./core/heroes/skill-hero-health";
+export { resolveSkillHeroHealth } from "./core/heroes/hero-skill-health";
+export type { SkillHeroHealth, SkillHeroHealthResult } from "./core/heroes/hero-skill-health";
 export type {
   SkillHealthEffect,
   SkillEffectsResolution,

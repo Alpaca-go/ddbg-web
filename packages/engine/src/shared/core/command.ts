@@ -28,7 +28,10 @@ import { bossEnabledForPacks } from "../../../../data/src/shared/content-packs";
 import { chooseHagIRelease } from "../../weald/bosses/hag/hag-i-release";
 import type { MonsterSupportResolvedEvent } from "../battle/battle-monster-support";
 import { stagecoachHoldingsProblem } from "../hamlet/stagecoach-holdings";
-import { continuePoolRebirth, choosePoolRebirth } from "../../core/rooms/pool-rebirth-flow";
+import {
+  continuePoolRebirth,
+  choosePoolRebirth,
+} from "../../core/rooms/battle-pool-of-rebirth-flow";
 import { resolveExcavation } from "../../core/quests/darkest-excavation";
 import {
   prepareFinalBattleForms,

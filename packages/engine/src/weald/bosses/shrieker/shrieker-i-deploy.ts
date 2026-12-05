@@ -5,7 +5,7 @@ export { SHRIEKER_I_SCRIPT_ID, SHRIEKER_I_DEPLOYMENT_ENTRY } from "./shrieker-i-
 import { buildShriekerICombatCatalog } from "./shrieker-i-projection";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { createBattleState, rejectBattleCommand } from "../../../shared/battle/battle";
-import { buildBossHeroEntities } from "../../../core/bosses/deploy-heroes";
+import { buildBossHeroEntities } from "../../../core/bosses/hero-deploy";
 
 import { createLootState } from "../../../shared/trinkets/loot";
 import {

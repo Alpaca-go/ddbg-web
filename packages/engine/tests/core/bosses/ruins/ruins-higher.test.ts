@@ -18,7 +18,7 @@ import type { MonsterCardView } from "../../../../src/shared/core/monster-skill"
 import { nextBattleRoll } from "../../../../src/shared/battle/battle-roll";
 import { createLootState } from "../../../../src/shared/trinkets/loot";
 import { RUINS_COMBAT_LEVELS } from "../../../../src/core/bosses/ruins/ruins-combat-levels";
-import { ensureCoreBossScriptsRegistered } from "../../../../src/core/bosses/ensure-core-boss-scripts";
+import { ensureCoreBossScriptsRegistered } from "../../../../src/core/bosses/boss-scripts";
 import { getBossScript } from "../../../../src/core/bosses/registry";
 import { resolveScriptIdForDescriptionCard } from "../../../../src/core/bosses/threat-description-catalog";
 import { resolveBossScriptIdForQuest } from "../../../../src/core/bosses/quest-bridge";

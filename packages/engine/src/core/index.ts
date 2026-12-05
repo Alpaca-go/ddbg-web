@@ -1,4 +1,4 @@
-import { ensureCoreBossScriptsRegistered } from "./bosses/ensure-core-boss-scripts";
+import { ensureCoreBossScriptsRegistered } from "./bosses/boss-scripts";
 
 export function registerCoreBosses(): void {
   ensureCoreBossScriptsRegistered();

@@ -4,7 +4,10 @@ import { distance, rejectBattleCommand, skillTargetView, writeResolution } from 
 import type { BattleEntity } from "./battle";
 import { applySkillHealth } from "./battle-health";
 import { applyBattleSkillStatuses } from "./battle-skill-status";
-import { multiTargetHealthEffects, projectActorWounds } from "../../core/heroes/skill-actor-health";
+import {
+  multiTargetHealthEffects,
+  projectActorWounds,
+} from "../../core/heroes/hero-skill-actor-health";
 import type { ApplyResult, GameState, MonsterSkillTargetsResolvedEvent } from "../core/command";
 import { monsterCombatThreatDamageBonus } from "../../core/bosses/threat-passive-runtime";
 import { stygianBossCritApplies } from "../../core/bosses/stygian-boss-crit";

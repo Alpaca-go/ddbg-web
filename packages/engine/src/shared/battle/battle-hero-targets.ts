@@ -6,7 +6,10 @@ import { cancelSkillAfterRoll } from "./battle-passive";
 import { applyBattleSkillStatuses } from "./battle-skill-status";
 import { finishHeroSkillStatuses } from "./battle-hero-light";
 import { applyCoveEchoEntityDelta } from "../../cove/rooms/battle-echo";
-import { multiTargetHealthEffects, projectActorWounds } from "../../core/heroes/skill-actor-health";
+import {
+  multiTargetHealthEffects,
+  projectActorWounds,
+} from "../../core/heroes/hero-skill-actor-health";
 import {
   encounterSkillProblem,
   newlyDefeatedIds,

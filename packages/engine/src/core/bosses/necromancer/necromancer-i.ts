@@ -80,4 +80,4 @@ export function ensureNecromancerIBossScriptRegistered(): void {
 }
 
 /** 注册当前已核实的核心盒 / Weald / Warrens / Cove Boss 脚本。 */
-export { ensureCoreBossScriptsRegistered } from "../ensure-core-boss-scripts";
+export { ensureCoreBossScriptsRegistered } from "../boss-scripts";

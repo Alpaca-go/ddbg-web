@@ -23,7 +23,7 @@ import {
   endAfterCasualties,
 } from "../../../shared/dungeon/encounter";
 import { resolveBattlePressure } from "../../../shared/core/pressure";
-import { multiTargetHealthEffects, projectActorWounds } from "../../heroes/skill-actor-health";
+import { multiTargetHealthEffects, projectActorWounds } from "../../heroes/hero-skill-actor-health";
 import { runBossHook } from "../hooks";
 import { resolveEncounterBossScriptId } from "../encounter-rules";
 import {
@@ -32,7 +32,7 @@ import {
   prophetRoomMarkerForD10Roll,
   type ProphetRoomD10Marker,
 } from "./prophet-i";
-import { readBossCombatEntry } from "../combat-entry";
+import { readBossCombatEntry } from "../boss-combat-entry";
 import { getBossScript } from "../registry";
 import { defaultMonsterTurnActionCount } from "../hooks";
 import type { BossScriptDefinition, BossSummonOk, ProphetWoodenPewIndex } from "../types";

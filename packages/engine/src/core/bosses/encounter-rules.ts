@@ -1,6 +1,6 @@
 import { ensureShriekerIBossScriptRegistered } from "../../weald/bosses/shrieker/shrieker-i";
 import type { GameState } from "../../shared/core/command";
-import { readBossCombatEntry } from "./combat-entry";
+import { readBossCombatEntry } from "./boss-combat-entry";
 import { readDarkestMidBossDeployedCardIds } from "./darkest/darkest-mid-boss-runtime";
 import { readDarkestMidBossRequiredCombatCardIds } from "./darkest/darkest-mid-boss-scripts";
 import { ensureCampaignBossScriptsRegistered } from "../../shared/core/registry";

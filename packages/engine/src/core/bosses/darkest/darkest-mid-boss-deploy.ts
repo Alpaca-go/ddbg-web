@@ -15,7 +15,7 @@ import { ownedHeroSkills } from "../../heroes/hero-loadout";
 import { statusProjection } from "../../../shared/core/status";
 import type { SpawnPlacement } from "../../../shared/core/spawn";
 import { readDarkestBossEncounter } from "./darkest-content";
-import { readBossCombatEntry } from "../combat-entry";
+import { readBossCombatEntry } from "../boss-combat-entry";
 import { resolveEncounterBossScriptId } from "../encounter-rules";
 import { getBossScript } from "../registry";
 import {

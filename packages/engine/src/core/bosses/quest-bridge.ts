@@ -9,7 +9,7 @@ import {
   type CampaignLevel,
 } from "../../../../data/src/core/quests/basic-quests";
 import { readCampaignLevel } from "../../shared/hamlet/hamlet-campaign";
-import { ensureCoreBossScriptsRegistered } from "./ensure-core-boss-scripts";
+import { ensureCoreBossScriptsRegistered } from "./boss-scripts";
 import {
   DARKEST_MAMMOTH_CYST_SCRIPT_ID,
   DARKEST_SHUFFLING_HORROR_SCRIPT_ID,

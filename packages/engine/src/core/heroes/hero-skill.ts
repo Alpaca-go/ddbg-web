@@ -15,7 +15,7 @@ import type {
   HealSupport,
   SpecialSkill,
 } from "../../../../data/src/shared/effects";
-import { projectAbominationSkill } from "./abomination-skills";
+import { projectAbominationSkill } from "./hero-abomination-skills";
 import { ABOMINATION_DOUBLE_FACED_SKILL_IDS } from "../../shared/core/formal-roster-catalog";
 import type { HeroHealthEffect } from "./hero-health";
 import { statusStackProblem } from "../../shared/core/status";

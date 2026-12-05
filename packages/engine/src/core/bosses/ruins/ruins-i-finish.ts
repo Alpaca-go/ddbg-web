@@ -1,7 +1,7 @@
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
 import { RUINS_COMBAT_LEVELS } from "./ruins-combat-levels";
-import { finishDeployedBossBattle } from "../deployed-boss-finish";
+import { finishDeployedBossBattle } from "../boss-finish";
 
 type Identity = keyof typeof RUINS_COMBAT_LEVELS;
 

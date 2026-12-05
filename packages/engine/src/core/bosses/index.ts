@@ -41,7 +41,7 @@ export type {
   FaceTheThreatQuestContext,
 } from "./types";
 export { isHauntedGraveyardGuard } from "./necromancer/necromancer-ii-graveyard";
-export { readBossCombatEntry } from "./combat-entry";
+export { readBossCombatEntry } from "./boss-combat-entry";
 export {
   cardIdsPermanentlyRemovedAfterBattle,
   hamletBuildingsBlockedByBossThreat,

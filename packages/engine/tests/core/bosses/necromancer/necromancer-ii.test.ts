@@ -5,7 +5,7 @@ import {
   NECROMANCER_II_SCRIPT_ID,
 } from "../../../../src/core/bosses/necromancer/necromancer-ii";
 import { clearBossScriptsForTest, getBossScript } from "../../../../src/core/bosses/registry";
-import { ensureCoreBossScriptsRegistered } from "../../../../src/core/bosses/ensure-core-boss-scripts";
+import { ensureCoreBossScriptsRegistered } from "../../../../src/core/bosses/boss-scripts";
 import { runBossHook } from "../../../../src/core/bosses/hooks";
 import { resolveScriptIdForDescriptionCard } from "../../../../src/core/bosses/threat-description-catalog";
 import { runFaceTheThreatEmbarkForQuest } from "../../../../src/core/bosses/face-the-threat-hooks";

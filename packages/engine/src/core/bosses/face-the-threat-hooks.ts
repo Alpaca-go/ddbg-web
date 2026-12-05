@@ -1,4 +1,4 @@
-import { ensureCoreBossScriptsRegistered } from "./ensure-core-boss-scripts";
+import { ensureCoreBossScriptsRegistered } from "./boss-scripts";
 import { runBossHook } from "./hooks";
 import { getBossScript } from "./registry";
 import type {

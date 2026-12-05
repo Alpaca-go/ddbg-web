@@ -65,12 +65,24 @@
 - `vite.save-profile.config.ts` 移入 pipeline 工具配置
 - 修 7 处失效链接；补文档链接检查脚本
 
-### B3 引擎命名（待开始）
+### B3 引擎命名（进行中）
 
-- Core `bosses/` 动词式文件改为角色名：`deploy-heroes`、`deployed-boss-finish`、`ensure-core-boss-scripts`、`combat-entry`、`default-boss-hooks` 等
-- `heroes/` 统一 `hero-` 前缀：`abomination-skills`、`skill-actor-health`、`skill-hero-health`
-- `pool-rebirth-flow.ts` 补 `battle-` 前缀
+已完成：
+
+- `deploy-heroes.ts` → `hero-deploy.ts`
+- `deployed-boss-finish.ts` → `boss-finish.ts`
+- `ensure-core-boss-scripts.ts` → `boss-scripts.ts`
+- `combat-entry.ts` → `boss-combat-entry.ts`
+- `pool-rebirth-flow.ts` → `battle-pool-of-rebirth-flow.ts`
+- `abomination-skills.ts` → `hero-abomination-skills.ts`
+- `skill-actor-health.ts` → `hero-skill-actor-health.ts`
+- `skill-hero-health.ts` → `hero-skill-health.ts`
+
+下一批：
+
 - threat 一族先定子方案，再改名
+- `default-boss-hooks.ts`、`face-the-threat-*.ts` 等长名模块
+- 任务场景名（`creeping-darkness-unholy-stress`、`threat-is-real-no-l1-lair`）
 - 每批跑 Core 全量测试
 
 ### B4 数据命名（待开始）

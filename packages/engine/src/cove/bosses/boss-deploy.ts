@@ -1,5 +1,5 @@
-import { finishDeployedBossBattle } from "../../core/bosses/deployed-boss-finish";
-import { buildBossHeroEntities } from "../../core/bosses/deploy-heroes";
+import { finishDeployedBossBattle } from "../../core/bosses/boss-finish";
+import { buildBossHeroEntities } from "../../core/bosses/hero-deploy";
 import {
   FACE_THE_THREAT_QUEST_ID,
   resolveBossScriptIdForQuest,
