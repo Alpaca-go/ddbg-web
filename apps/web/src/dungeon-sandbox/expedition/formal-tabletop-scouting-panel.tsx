@@ -13,7 +13,7 @@ import {
   dungeonProvisionWindow,
   warmUpDarkRoomNeedsTorch,
 } from "@ddbg/engine";
-import type { DungeonState, GameState, PendingChoice } from "@ddbg/engine";
+import type { DungeonState, PendingChoice } from "@ddbg/engine";
 import { readBasicQuest } from "../../../../../packages/data/src/core/quests/basic-quests";
 import { restPoints } from "../../../../../packages/data/src/core/quests/scout-rest";
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
@@ -21,11 +21,11 @@ import { MonsterCardFace } from "../../card-art/monster-card-face";
 import { RoomCardFace } from "../../card-art/room-card-face";
 import { DungeonStanceOrder } from "./dungeon-stance-order";
 import {
-  formatProvisionInventoryLine,
   formatProvisionUseButton,
   humanizeChoiceOptionLabel,
 } from "../../shared/choice-display-label";
 import { provisionEffectLabels } from "../../shared/provision-labels";
+import { provisionTallyLine } from "./provision-tally";
 import { curioEffectLabel } from "../curio-effect-label";
 import { FundraiserChoice } from "../fundraiser-choice";
 import {
@@ -36,17 +36,6 @@ import {
 import type { DungeonViewProps } from "../view-props";
 import { dungeonFlowStep } from "../../tabletop/phase/dungeon-flow-step";
 import { ReplacementHeroActions } from "./replacement-hero-actions";
-
-function provisionTallyLine(d: NonNullable<GameState["dungeon"]>): string {
-  const tallies = new Map<string, number>();
-  for (const p of d.explorationSetup!.provisions) {
-    tallies.set(p.face, (tallies.get(p.face) ?? 0) + 1);
-  }
-  const parts = [...tallies.entries()].map(([face, count]) =>
-    formatProvisionInventoryLine(face, count),
-  );
-  return parts.join(" · ") || "无";
-}
 
 function CurioBlock({
   card,

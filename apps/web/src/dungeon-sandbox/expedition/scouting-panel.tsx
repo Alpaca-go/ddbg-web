@@ -25,6 +25,7 @@ import {
   humanizeChoiceOptionLabel,
 } from "../../shared/choice-display-label";
 import { provisionEffectLabels } from "../../shared/provision-labels";
+import { provisionTallyLine } from "./provision-tally";
 import { curioEffectLabel } from "../curio-effect-label";
 import { FundraiserChoice } from "../fundraiser-choice";
 import { HamletEventSection } from "../hamlet/hamlet-event-section";
@@ -158,19 +159,7 @@ export function ScoutingPanel({
             )
             .join(" · ")}
         </p>
-        <p data-testid="dungeon-provisions">
-          剩余补给：
-          {(() => {
-            const tallies = new Map<string, number>();
-            for (const p of d.explorationSetup!.provisions) {
-              tallies.set(p.face, (tallies.get(p.face) ?? 0) + 1);
-            }
-            const parts = [...tallies.entries()].map(([face, count]) =>
-              formatProvisionInventoryLine(face, count),
-            );
-            return parts.join(" · ") || "无";
-          })()}
-        </p>
+        <p data-testid="dungeon-provisions">剩余补给：{provisionTallyLine(d)}</p>
         {pendingBlock}
         <ReplacementHeroActions game={game} dispatch={dispatch} />
         <p data-testid="dungeon-provision-count">

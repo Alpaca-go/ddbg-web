@@ -87,16 +87,11 @@
 - 清理包根遗留、统一 schema/build 成对命名
 - 重建 `normalized` 并验证逐字节一致
 
-### B5 去重（进行中）
-
-已完成：
+### B5 去重（已完成）
 
 - 14 份 `PRINT_CARD_ART_PUBLIC_PREFIX` / `cachedPrintXUrl` 收敛到 `card-art/print-art-url.ts`，各 `cachedPrintXUrl` 保留为薄包装
+- `scouting-panel` 与 `formal-tabletop-scouting-panel` 的重复补给行收敛到 `expedition/provision-tally.ts`
 - `resolve-monster-art`、`tabletop/index` 死导出清理
-
-下一批：
-
-- `scouting-panel` 与 `formal-tabletop-scouting-panel` 的重复补给行逻辑收敛（行为不变前提下）
 
 ### B6 历史文档分层（最后做）
 
