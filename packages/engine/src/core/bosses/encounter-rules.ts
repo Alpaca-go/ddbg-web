@@ -1,6 +1,6 @@
 import { ensureShriekerIBossScriptRegistered } from "../../weald/bosses/shrieker/shrieker-i";
 import type { GameState } from "../../shared/core/command";
-import { readBossCombatEntry } from "./combat-entry";
+import { readBossCombatEntry } from "./boss-combat-entry";
 import { readDarkestMidBossDeployedCardIds } from "./darkest/darkest-mid-boss-runtime";
 import { readDarkestMidBossRequiredCombatCardIds } from "./darkest/darkest-mid-boss-scripts";
 import { ensureCampaignBossScriptsRegistered } from "../../shared/core/registry";
@@ -8,7 +8,7 @@ import { bossEnabledForPacks } from "../../../../data/src/shared/content-packs";
 import { getBossScript } from "./registry";
 import { encounterRoundRetreatLimit } from "./rules";
 import { isBossQuestId, resolveBossScriptIdForQuest } from "./quest-bridge";
-import { isDarkestQuest } from "../darkest/darkest-setup";
+import { isDarkestQuest } from "../quests/darkest-setup";
 import type { BossBattleRules, BossScriptId } from "./types";
 
 function deployedMonsterCardIds(state: GameState): readonly string[] {

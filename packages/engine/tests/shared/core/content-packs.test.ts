@@ -6,21 +6,31 @@ import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-ques
 import { applyCommand } from "../../../src/shared/core/command";
 import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
 import { clearBossScriptsForTest, listBossScripts } from "../../../src/core/bosses/registry";
-import { ensureCoreBossScriptsRegistered } from "../../../src/core/bosses/ensure-core-boss-scripts";
+import { ensureCoreBossScriptsRegistered } from "../../../src/core/bosses/boss-scripts";
 import { ensureCampaignBossScriptsRegistered } from "../../../src/shared/core/registry";
-import { setActiveBossThreat } from "../../../src/core/bosses/set-active-boss-threat";
+import { setActiveBossThreat } from "../../../src/core/bosses/active-boss-threat-command";
 import { readActiveBossThreatScript } from "../../../src/core/bosses/threat-passive-runtime";
 import type { ContentPackId } from "../../../src/shared/core/content-packs";
 import { replacementHeroCandidates } from "../../../src/core/heroes/hero-death-estate";
 import { skillBelongsToFormalHero } from "../../../src/shared/core/formal-roster-catalog";
 import { naturalHamletStart } from "../../helpers/guild-quest";
+import { HAMLET_QUEST_DRAW_OPTION } from "../../../src/shared/hamlet/hamlet-location-quest-draw";
 import { cardContentPack } from "../../../../data/src/shared/content-packs";
 import { resolveScriptIdForDescriptionCard } from "../../../src/core/bosses/threat-description-catalog";
 import { HAG_I_DESCRIPTION_ABILITY_CARD_ID } from "../../../src/weald/bosses/hag/hag-i";
 import coveCurio from "../../../../data/normalized/extension/cove/curio.json";
+import coveMedium from "../../../../data/normalized/extension/cove/monster_medium.json";
+import coveLarge from "../../../../data/normalized/extension/cove/monster_large.json";
 import coveRoom from "../../../../data/normalized/extension/cove/room.json";
 import { coveCurioFileSchema } from "../../../../data/src/shared/curios/curio";
 import { coveRoomFileSchema } from "../../../../data/src/cove/rooms/room";
+import { COVE_LEVEL_ONE_MONSTER_IDENTITIES } from "../../../../data/src/cove/monsters/monsters.build";
+import { COVE_MONSTER_CATALOG_EXCLUSIONS } from "../../../../data/src/cove/monsters/excluded-monsters";
+import { buildCoveLevelOneLocationDecks } from "../../../../data/src/cove/quests/location-decks";
+import {
+  normalizedMonsterLargeFileSchema,
+  normalizedMonsterMediumFileSchema,
+} from "../../../../data/src/shared/schema";
 
 beforeEach(clearBossScriptsForTest);
 const start = {
@@ -101,11 +111,17 @@ it("核心包单独启用时，十八名英雄及全部等级技能仍可开局�
   expect(replacementHeroCandidates(game.dungeon!)).toHaveLength(14);
 });
 
-it("Cove Curio 与房间目录仅在勾选 Cove 包时进入战役来源", () => {
+it("Cove Curio、房间与 I 级怪物目录仅在勾选 Cove 包时进入战役来源", () => {
+  const monsters = {
+    medium: normalizedMonsterMediumFileSchema.parse(coveMedium).cards,
+    large: normalizedMonsterLargeFileSchema.parse(coveLarge).cards,
+    excludedSources: COVE_MONSTER_CATALOG_EXCLUSIONS,
+  };
   const cove = {
     curios: coveCurioFileSchema.parse(coveCurio).cards,
     rooms: coveRoomFileSchema.parse(coveRoom).cards.filter((card) => !card.boss),
     bossRoomSources: coveRoomFileSchema.parse(coveRoom).cards.filter((card) => card.boss),
+    monsters,
   };
   const sources = { ...coreQuestSources, cove };
   expect(sourcesForContentPacks(sources, ["core"]).cove).toBeUndefined();
@@ -117,13 +133,56 @@ it("Cove Curio 与房间目录仅在勾选 Cove 包时进入战役来源", () =>
   expect(enabled.cove?.rooms.every((card) => card.id.startsWith("room:cove:"))).toBe(true);
   expect(enabled.cove?.bossRoomSources).toHaveLength(3);
   expect(enabled.cove?.bossRoomSources.every((card) => card.poolEligible === false)).toBe(true);
+  expect(enabled.cove?.monsters.medium).toHaveLength(COVE_LEVEL_ONE_MONSTER_IDENTITIES.length);
+  expect(enabled.cove?.monsters.large).toHaveLength(0);
+  expect(
+    enabled.cove?.monsters.medium.every((card) => card.id.startsWith("monster_medium:cove:")),
+  ).toBe(true);
+  expect(enabled.cove?.monsters.excludedSources).toHaveLength(15);
   expect(cardContentPack(enabled.cove!.curios[0]!)).toBe("cove");
   expect(cardContentPack(enabled.cove!.rooms[0]!)).toBe("cove");
+  expect(cardContentPack(enabled.cove!.monsters.medium[0]!)).toBe("cove");
   expect(
     enabled.cove!.rooms.every(
       (card) => !enabled.cove!.bossRoomSources.some((boss) => boss.id === card.id),
     ),
   ).toBe(true);
+  expect(
+    sourcesForContentPacks(sources, ["core"]).catalog.monsters.every(
+      (card) => !card.id.startsWith("monster_medium:cove:"),
+    ),
+  ).toBe(true);
+});
+
+it("Cove I 级地点牌堆仅在选择 Cove 包时由可信来源登记，不串入 core/weald", () => {
+  const monsters = {
+    medium: normalizedMonsterMediumFileSchema.parse(coveMedium),
+    large: normalizedMonsterLargeFileSchema.parse(coveLarge).cards,
+    excludedSources: COVE_MONSTER_CATALOG_EXCLUSIONS,
+  };
+  const coveSources = {
+    medium: monsters.medium,
+    curios: coveCurioFileSchema.parse(coveCurio).cards,
+    rooms: coveRoomFileSchema.parse(coveRoom).cards.filter((card) => !card.boss),
+  };
+  const input = {
+    contentPacks: ["core", "cove"] as const,
+    coreMonsterPool: coreQuestSources.monsters,
+    coreCurios: coreQuestSources.curios,
+    cove: coveSources,
+  };
+  const decks = buildCoveLevelOneLocationDecks(input);
+  expect(decks.monsters.local).toHaveLength(17);
+  expect(decks.monsters.common).toHaveLength(31);
+  expect(decks.curios).toHaveLength(24);
+  expect(decks.rooms).toHaveLength(9);
+  expect(() =>
+    buildCoveLevelOneLocationDecks({ ...input, contentPacks: ["core", "weald"] }),
+  ).toThrow("未启用");
+  expect(() => buildCoveLevelOneLocationDecks({ ...input, contentPacks: ["core"] })).toThrow(
+    "未启用",
+  );
+  expect(sourcesForContentPacks(coreQuestSources, ["core"]).cove).toBeUndefined();
 });
 
 it("所有非英雄来源在建池前按包过滤，同包条目保序；不修改输入", () => {
@@ -225,11 +284,12 @@ it("回村再出征保留包选择和共享英雄目录", () => {
   expect(offered.events.some((e) => e.type === "commandRefused")).toBe(false);
   while (offered.state.dungeon!.pending?.id.startsWith("hamlet-quest-draw:")) {
     const draw = offered.state.dungeon!.pending!;
-    expect(draw.options.every((o) => !o.id.includes("cove"))).toBe(true);
+    const ruinsTwo = draw.options.find((o) => o.id === HAMLET_QUEST_DRAW_OPTION.ruinsTwo);
+    expect(ruinsTwo).toBeDefined();
     offered = applyCommand(offered.state, {
       type: "resolveChoice",
       choiceId: draw.id,
-      optionId: draw.options[0]!.id,
+      optionId: ruinsTwo!.id,
     });
     expect(offered.events.some((e) => e.type === "commandRefused")).toBe(false);
   }

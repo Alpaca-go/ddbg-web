@@ -4,7 +4,7 @@ import { ruinsActReadyFixture } from "../../helpers/ruins-act";
 import { RUINS_BOSS_IDENTITIES } from "../../../src/core/bosses/threat-description-catalog";
 import { savedCommandSchema } from "../../../../data/src/shared/quest-save";
 import { switchRuinsActPools } from "../../../src/shared/hamlet/act-transition-pools";
-import { drawImminentThreatAfterActAdvance } from "../../../src/core/bosses/establish-imminent-threat";
+import { drawImminentThreatAfterActAdvance } from "../../../src/core/bosses/imminent-threat";
 import type { DungeonState } from "../../../src/shared/dungeon/dungeon";
 import { createQuestSave } from "../../../src/shared/quest/quest-save";
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";

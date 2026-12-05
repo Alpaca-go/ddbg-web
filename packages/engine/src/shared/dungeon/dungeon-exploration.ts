@@ -10,6 +10,10 @@ import { triggerDungeonPassive } from "./dungeon-passive";
 import { applyBossThreatStressOnProvisionUse } from "../../core/bosses/threat-passive-runtime";
 import { resolveDungeonTrap } from "./dungeon-trap";
 import { changeDungeonLight } from "./dungeon-light";
+import {
+  offerCoveExplorationReroll,
+  resolveCoveExplorationReroll,
+} from "../../cove/bosses/siren/exploration";
 import { PROVISION_FACES } from "../trinkets/loot";
 import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 
@@ -189,6 +193,14 @@ export function applyDungeonExploration(
   )
     return refuse(state, "选择不存在、已过期或无效");
   const rolls = e.rolls!;
+  const coveReroll = resolveCoveExplorationReroll(
+    state,
+    d,
+    command.optionId,
+    complete,
+    continueDungeonExploration,
+  );
+  if (coveReroll) return coveReroll;
   if (d.pending.id.startsWith("dungeon-die:")) {
     const originalRoll = rolls.find((r) => r.id === command.optionId)!;
     const roll = explorationTrinketReaction(d, originalRoll);
@@ -198,8 +210,11 @@ export function applyDungeonExploration(
         : { ...d, exploration: { ...e, rolls: rolls.map((r) => (r.id === roll.id ? roll : r)) } };
     if (roll.resolved)
       return complete(state, activeDungeon, roll.id, "Survival Guide：忽略探索危险");
-    if (roll.face === "blank")
+    if (roll.face === "blank") {
+      const coveReroll = offerCoveExplorationReroll(state, activeDungeon, roll);
+      if (coveReroll) return coveReroll;
       return complete(state, activeDungeon, roll.id, "空白：无事发生，不触发 Curio");
+    }
     const required =
       roll.face === "hunger"
         ? "food"

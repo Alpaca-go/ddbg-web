@@ -13,7 +13,10 @@ import {
 import type { GameState } from "../../src/shared/core/command";
 import type { ResolveCard } from "../../src/shared/core/pressure";
 import { healingForbidden } from "../../src/shared/battle/battle-healing";
-import { WEALD_APPROVED_ROOM_TILES, findWealdRoomTile } from "../../src/weald/rooms/room-catalog";
+import {
+  findWealdRoomTile,
+  WEALD_APPROVED_ROOM_TILES,
+} from "../../src/weald/tiles/room-tile-catalog";
 import {
   NECROTIC_FUNGUS_MONSTER_CARD,
   isNecroticFungusEntity,

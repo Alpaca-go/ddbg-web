@@ -4,6 +4,8 @@ import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { coveCurioFileSchema, planCurioEffects } from "../../../src/core/curios/curio";
 import { buildCoveCurios } from "../../../src/cove/curios/curio.build";
 import { loadNormalizedCoveCurios, writeNormalizedCoveCurios } from "../../../src/cove/write";
+import { printSourceIcon } from "../../../src/shared/print-icons";
+import { formatCurioPrintedRow } from "../../../src/shared/curios/printed-row";
 
 const read = (file: string): unknown =>
   JSON.parse(readFileSync(new URL(`../../../${file}`, import.meta.url), "utf8")) as unknown;
@@ -24,17 +26,30 @@ describe("Cove 16 张 Curio 转录与审阅边界（C1、R14、R-048、Q-186）"
     expect(built.cards[0]?.rows).not.toEqual(built.cards[1]?.rows);
   });
 
-  it("仅词典确认的压力与补给骰可直接结算，其余行停点", () => {
+  it("p011 Fish Carcass 第 2 行裸抽负面怪癖、第 3 行 1 blight 3t", () => {
+    const card = built.cards.find((entry) => entry.id === "curio:cove:p011")!;
+    const negative = printSourceIcon("extension/cove/raw/curio.json:curio:cove:p011:front:3");
+    const blight = printSourceIcon("extension/cove/raw/curio.json:curio:cove:p011:front:4");
+    expect(card.rows[1]).toMatchObject({
+      iconId: negative,
+      printed: formatCurioPrintedRow("", negative),
+      effect: { type: "drawQuirk", polarity: "negative", count: 1 },
+    });
+    expect(card.rows[2]).toMatchObject({
+      iconId: blight,
+      printed: formatCurioPrintedRow("1 · 3t", blight),
+      effect: { type: "status", kind: "blight", amount: 1, duration: 3 },
+    });
+  });
+
+  it("64 行均按核准图标生成效果，整卡保留印刷结算顺序", () => {
     const ready = built.cards.flatMap((card) => card.rows).filter((row) => row.effect !== null);
-    expect(ready).toHaveLength(12);
-    expect(
-      ready.every(
-        (row) =>
-          row.effect?.type === "stress" ||
-          (row.effect?.type === "rollProvision" && row.effect.count === 1),
-      ),
-    ).toBe(true);
-    for (const card of built.cards) expect(planCurioEffects(card, false).status).toBe("pending");
+    expect(ready).toHaveLength(64);
+    for (const card of built.cards)
+      expect(planCurioEffects(card, false)).toEqual({
+        status: "ready",
+        effects: card.rows.map((row) => row.effect),
+      });
   });
 
   it("来源、图标顺序或印刷数字漂移会失败", () => {

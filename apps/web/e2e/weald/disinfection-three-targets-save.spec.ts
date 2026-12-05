@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { ssrTest } from "../core/ssr-test";
+import { ssrTest } from "../helpers/ssr-test";
 import { createServer } from "vite";
 import { fileURLToPath } from "node:url";
 
@@ -47,7 +47,7 @@ test("Disinfection：三房清理／仅两房清理均按三棵消毒计 XP，�
   for (const { seed, save } of saves) {
     await page.goto("/");
     await page.evaluate(async (data) => {
-      const path = "/src/dungeon-sandbox/quest-save-storage.ts";
+      const path = "/src/dungeon-sandbox/save/quest-save-storage.ts";
       const { writeLocalQuestSave } = await import(/* @vite-ignore */ path);
       await writeLocalQuestSave(JSON.stringify(data));
     }, save);

@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { ssrTest } from "./ssr-test";
+import { ssrTest } from "../helpers/ssr-test";
 import { createServer } from "vite";
 import { fileURLToPath } from "node:url";
 
@@ -87,7 +87,7 @@ test("自然最暗路线存档：真实停止点或最终战首形态可读取�
   }
   await page.goto("/");
   await page.evaluate(async (save) => {
-    const path = "/src/dungeon-sandbox/quest-save-storage.ts";
+    const path = "/src/dungeon-sandbox/save/quest-save-storage.ts";
     const { writeLocalQuestSave } = await import(/* @vite-ignore */ path);
     await writeLocalQuestSave(JSON.stringify(save));
   }, save);

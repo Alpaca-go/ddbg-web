@@ -14,6 +14,8 @@ export type TrinketPool = {
     readonly cardId: string;
     readonly heroId: string;
     readonly face: "upright" | "inverted";
+    /** Cove p015：出征发放或自选污染的饰品；净化后清除。 */
+    readonly tainted?: true;
   }[];
   readonly incoming: { readonly cardId: string; readonly actorId: string } | null;
   /** R33：村庄陈列品不属于牌堆/弃牌/持牌；首次来访后即使买空也不补货。 */

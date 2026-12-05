@@ -7,7 +7,7 @@ import { rawFileSchema } from "../shared/extract/raw";
 import { buildWealdLevelOneMonsters } from "./monsters/monsters.build";
 import { buildWealdCurios } from "./curios/curio.build";
 import { buildWealdRooms } from "./rooms/room.build";
-import { buildWealdRoomTiles } from "./tiles/room-tile.build";
+import { buildWealdRoomTiles } from "./tiles/room-tile-geometry.build";
 import { buildWealdStygianRooms } from "./rooms/stygian-rooms.build";
 import { buildWealdLevelOneQuestCards } from "./quests/quest-cards.build";
 import { buildWealdHigherQuests } from "./quests/higher-quests.build";

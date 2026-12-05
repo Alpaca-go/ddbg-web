@@ -1,9 +1,12 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { createBattleState, type BattleEntity } from "../../../../src/shared/battle/battle";
-import type { GameState } from "../../../../src/shared/core/command";
+import { applyCommand, type GameState } from "../../../../src/shared/core/command";
+import { nextBattleRoll } from "../../../../src/shared/battle/battle-roll";
 import type { HeroSkillCardView } from "../../../../src/core/heroes/hero-skill";
 import type { MonsterCardView } from "../../../../src/shared/core/monster-skill";
+import { readMonsterAttackView } from "../../../../src/shared/core/monster-skill";
+import { buildSirenICombatCatalog } from "../../../../src/cove/bosses/siren/siren-i-projection";
 import { createLootState } from "../../../../src/shared/trinkets/loot";
 import {
   SIREN_I_COMBAT_MONSTER_CARD_ID,
@@ -17,10 +20,26 @@ import {
   getBossScript,
   readSirenIHighTidePelagicPlan,
   runBossHook,
-  sirenIPelagicHighTideStance,
   sirenIHighTideShouldSummonPelagic,
   FACE_THE_THREAT_QUEST_ID,
 } from "../../../../src/core/bosses/index";
+
+it("Siren I 召唤版 Brine 结算减益与疾病，Pelagic Grouper 无副效照常攻击", () => {
+  const catalog = buildSirenICombatCatalog();
+  const seaMaggot = catalog.find((card) => card.id === "monster_medium:cove:p013")!;
+  expect(readMonsterAttackView(seaMaggot, 1)).toMatchObject({
+    status: "ready",
+    view: {
+      targetDisease: true,
+      rules: {
+        statuses: [expect.objectContaining({ kind: "debuff", scope: "target", duration: 2 })],
+      },
+    },
+  });
+  const grouper = catalog.find((card) => card.id === SIREN_I_PELAGIC_MONSTER_CARD_ID)!;
+  for (const { slot } of grouper.skills)
+    expect(readMonsterAttackView(grouper, slot).status).toBe("ready");
+});
 
 function cards<T>(file: string): T[] {
   return (
@@ -132,6 +151,12 @@ function sirenBattle(extra?: Partial<GameState["battle"]>): GameState {
       skills: [smite],
       heroStats: heroProfiles,
       lootPool: createLootState(),
+      monsterStanceAreas: {
+        aggressive: "b",
+        defensive: "a",
+        ranged: "b",
+        support: "b",
+      },
       encounter: {
         round: 1,
         deck: ["monster"],
@@ -156,34 +181,69 @@ describe("Siren I · High Tide Pelagic 最小运行时", () => {
     ensureSirenIBossScriptRegistered();
   });
 
-  it("summon(highTidePelagic) 声明 Pelagic + targetArea", () => {
+  it("首次选招先结算 Song of Desire，再用原骰序选招", () => {
+    const monsters = buildSirenICombatCatalog();
+    const siren = monsters.find((card) => card.id === SIREN_I_COMBAT_MONSTER_CARD_ID)!;
+    const game = sirenBattle({ monsterAction: null });
+    const battle = game.battle!;
+    const state = {
+      ...game,
+      battle: {
+        ...battle,
+        monsters,
+        entities: battle.entities.map((entity) =>
+          entity.id === "siren" ? { ...entity, life: siren.life } : entity,
+        ),
+        areas: [
+          { id: "a", elevation: "normal" as const, adjacent: ["H"], capacity: 10 },
+          { id: "H", elevation: "normal" as const, adjacent: ["a"], capacity: 10 },
+        ],
+      },
+    };
+    const roll = nextBattleRoll(state.seed, battle.rngCursor);
+    const result = applyCommand(state, { type: "prepareMonsterAction", actorId: "siren" });
+
+    expect(result.events).toEqual([
+      expect.objectContaining({ type: "dungeonUpdated", message: expect.stringContaining("h0→H") }),
+      expect.objectContaining({
+        type: "monsterActionPrepared",
+        targetId: "h0",
+        selectionRoll: roll,
+      }),
+    ]);
+    expect(result.state.battle?.entities.find((entity) => entity.id === "h0")?.areaId).toBe("H");
+    expect(result.state.battle?.rngCursor).toBe(battle.rngCursor + 1);
+  });
+
+  it("summon(highTidePelagic) 声明 Pelagic + stanceArea", () => {
     const script = getBossScript(SIREN_I_SCRIPT_ID)!;
     const plan = readSirenIHighTidePelagicPlan(script, SIREN_I_HIGH_TIDE_SKILL_SLOT);
     expect(plan).toMatchObject({
       summonMonsterCardId: SIREN_I_PELAGIC_MONSTER_CARD_ID,
-      miniaturePlacement: "targetArea",
-      fixedStance: sirenIPelagicHighTideStance(),
+      miniaturePlacement: "stanceArea",
     });
-    const stub = runBossHook(script, "summon", {
+    const pressure = runBossHook(script, "summon", {
       scriptId: SIREN_I_SCRIPT_ID,
       skillSlot: 1,
+      purpose: "skill",
+    });
+    expect(pressure.status).toBe("ok");
+    const stub = runBossHook(script, "summon", {
+      scriptId: SIREN_I_SCRIPT_ID,
+      skillSlot: 3,
       purpose: "skill",
     });
     expect(stub.status).toBe("stub");
   });
 
-  it("applySirenIHighTidePelagicSummon 在目标区域写入 Pelagic", () => {
-    const applied = applySirenIHighTidePelagicSummon(
-      sirenBattle(),
-      SIREN_I_HIGH_TIDE_SKILL_SLOT,
-      "a",
-    );
+  it("applySirenIHighTidePelagicSummon 按首空姿态写入 Pelagic", () => {
+    const applied = applySirenIHighTidePelagicSummon(sirenBattle(), SIREN_I_HIGH_TIDE_SKILL_SLOT);
     const pelagic = applied.state.battle!.entities.find(
       (entity) => entity.monsterCardId === SIREN_I_PELAGIC_MONSTER_CARD_ID,
     );
     expect(pelagic).toMatchObject({
-      areaId: "a",
-      stance: sirenIPelagicHighTideStance(),
+      areaId: "b",
+      stance: "aggressive",
     });
   });
 
@@ -201,7 +261,6 @@ describe("Siren I · High Tide Pelagic 最小运行时", () => {
       { state, events: [] },
       "siren",
       SIREN_I_HIGH_TIDE_SKILL_SLOT,
-      "a",
     );
     const pelagic = chained.state.battle!.entities.find(
       (entity) => entity.monsterCardId === SIREN_I_PELAGIC_MONSTER_CARD_ID,

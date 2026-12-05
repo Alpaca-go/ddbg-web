@@ -6,10 +6,7 @@ import {
 import { PYRE_CARD_IDS, PYRE_START_STANCE } from "../../../../../data/src/core/bosses/fanatic/pyre";
 import { getBossScript, registerBossScript } from "../registry";
 import { DEFAULT_BOSS_BATTLE_RULES } from "../rules";
-import {
-  defaultBossSlotPlacementHook,
-  defaultFaceTheThreatEmbarkHook,
-} from "../default-boss-hooks";
+import { defaultBossSlotPlacementHook, defaultFaceTheThreatEmbarkHook } from "../boss-hooks";
 import type {
   BossScriptDefinition,
   BossThreatPassiveDungeonOk,

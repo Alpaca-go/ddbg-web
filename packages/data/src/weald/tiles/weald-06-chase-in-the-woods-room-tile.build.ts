@@ -1,5 +1,5 @@
 import { edges, areas, tile } from "./weald-room-tile-geometry.build";
-import { WEALD_TILES_BACK } from "./room-tile";
+import { WEALD_TILES_BACK } from "./room-tile-geometry";
 
 export const weald06RoomTile = tile({
   id: "room_tile:weald:06",

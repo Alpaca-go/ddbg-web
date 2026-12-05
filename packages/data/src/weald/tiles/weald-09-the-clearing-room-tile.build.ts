@@ -1,6 +1,6 @@
 import { printSourceIcon } from "../../shared/print-icons";
 import { edges, areas, tile } from "./weald-room-tile-geometry.build";
-import { WEALD_TILES_FRONT } from "./room-tile";
+import { WEALD_TILES_FRONT } from "./room-tile-geometry";
 
 const GREEN_STAR = printSourceIcon(
   "extension/weald/raw/monster_medium.json:monster_medium:weald:p012:front:26",

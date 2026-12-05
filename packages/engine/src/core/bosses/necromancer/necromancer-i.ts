@@ -5,10 +5,7 @@ import {
 } from "../../../../../data/src/core/bosses/necromancer/necromancer";
 import { getBossScript, registerBossScript } from "../registry";
 import { DEFAULT_BOSS_BATTLE_RULES } from "../rules";
-import {
-  defaultBossSlotPlacementHook,
-  defaultFaceTheThreatEmbarkHook,
-} from "../default-boss-hooks";
+import { defaultBossSlotPlacementHook, defaultFaceTheThreatEmbarkHook } from "../boss-hooks";
 import type {
   BossScriptDefinition,
   BossSummonOk,
@@ -82,4 +79,4 @@ export function ensureNecromancerIBossScriptRegistered(): void {
 }
 
 /** 注册当前已核实的核心盒 / Weald / Warrens / Cove Boss 脚本。 */
-export { ensureCoreBossScriptsRegistered } from "../ensure-core-boss-scripts";
+export { ensureCoreBossScriptsRegistered } from "../boss-scripts";

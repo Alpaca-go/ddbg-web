@@ -4,7 +4,7 @@ import type { BattleEntity, BattleState } from "./battle";
 import type { GameEvent } from "../core/command";
 import type { SkillEffectsResolution } from "../../core/heroes/hero-skill";
 import { healingForbidden, healingForbiddenMessage } from "./battle-healing";
-import { resolveSkillHeroHealth } from "../../core/heroes/skill-hero-health";
+import { resolveSkillHeroHealth } from "../../core/heroes/hero-skill-health";
 import { triggerBattlePassive } from "./battle-passive";
 
 /** R20、R29：生命以原实体和有序效果结算，不从净伤口差倒推。 */

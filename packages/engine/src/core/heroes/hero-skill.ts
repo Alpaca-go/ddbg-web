@@ -15,7 +15,7 @@ import type {
   HealSupport,
   SpecialSkill,
 } from "../../../../data/src/shared/effects";
-import { projectAbominationSkill } from "./abomination-skills";
+import { projectAbominationSkill } from "./hero-abomination-skills";
 import { ABOMINATION_DOUBLE_FACED_SKILL_IDS } from "../../shared/core/formal-roster-catalog";
 import type { HeroHealthEffect } from "./hero-health";
 import { statusStackProblem } from "../../shared/core/status";
@@ -367,6 +367,7 @@ export type HeroSkillCardView = {
   readonly rules?: SkillRules;
   readonly requiredForm?: SkillForm;
   readonly targetDisease?: true;
+  readonly targetNegativeQuirk?: { readonly stress: number };
   readonly id: string;
   readonly hero: string | null;
   readonly verification: { readonly unverified: boolean };
@@ -565,6 +566,8 @@ export type SkillCombatState = {
    * 不传或为假都不加，从低打高也没有惩罚。已复核区间按 R-022 上限 +1。
    */
   readonly targetAreaLower?: boolean;
+  /** Drowning Waters：此区域内的英雄被怪物攻击时，怪物 Acc +1。 */
+  readonly roomAccuracyBonus?: 1;
   /**
    * 当前光照 0–5（规则书第 29 页，R-002）。0–4 让暴击阈值 +1。恰好 5 不加暴击，
    * 但目标是英雄时命中阈值再减 1（英雄 Dodge +1）。恰好 0 且目标是怪物时，命中
@@ -620,6 +623,7 @@ export type HeroSkillResolution = {
   readonly targetDisease?: true;
   /** 完成全部攻击后，逐名结算光照和压力，再为仍存活的目标处理疾病。 */
   readonly orderedMonsterTargetEffects?: { readonly light: number; readonly stress: number };
+  readonly targetNegativeQuirk?: { readonly stress: number };
   readonly skillId: string;
   readonly targetId: string;
   readonly status: "resolved" | "refused";
@@ -3472,7 +3476,8 @@ function resolveSkill(
         (combat.trinketModifiers?.accuracy ?? 0) +
         (combat.standingAccuracyPenalty ?? 0) +
         enemyMarkStacks +
-        lowerAreaAcc -
+        lowerAreaAcc +
+        (sourceSide === "monster" && target.side === "hero" ? (combat.roomAccuracyBonus ?? 0) : 0) -
         target.dodge -
         lightHeroDodge -
         lightMonsterDodge +

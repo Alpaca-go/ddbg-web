@@ -2,7 +2,7 @@ import { readHagRuntimeContext } from "../../weald/bosses/hag/hag-runtime-contex
 import { withToxicMushrooms } from "../../weald/rooms/weald-01-fungal-spores-battle";
 import { isPounderMatchmanAction } from "../../weald/bosses/pounder/pounder-i-turn";
 import { applyPounderIFireInTheHole } from "../../weald/bosses/pounder/pounder-i-fire";
-import { isDarkestSupportSkill, playDarkestSupportSkill } from "./battle-monster-support";
+import { isMonsterSupportSkill, playMonsterSupportSkill } from "./battle-monster-support";
 import { captureHagHero } from "../../weald/bosses/hag/hag-i-captive";
 import { HAG_I_CAULDRON_FULL_MONSTER_CARD_ID } from "../../weald/bosses/hag/hag-i";
 import { isPyreCard, playPyreSkill } from "../../core/bosses/fanatic/pyre-skill";
@@ -37,8 +37,8 @@ import type {
 } from "../core/command";
 import { nextBattleRoll, newlyDefeatedIds, recordMonsterSkill } from "../dungeon/encounter";
 import { monsterCombatThreatDamageBonus } from "../../core/bosses/threat-passive-runtime";
-import { chainSirenIHighTidePelagicAfterMonsterSkill } from "../../cove/bosses/siren/siren-i-combat-runtime";
 import { templarAttackTriggersPitToss } from "../../core/bosses/templars/templars-pit-toss";
+import { resolveCoveMonsterSkillTriggers } from "../../cove/bosses/monster-action";
 import { templarsProductionCombatActive } from "../../core/bosses/templars/templars-i-deploy";
 import {
   needsMonsterSkillShuffleChoice,
@@ -209,8 +209,8 @@ export function playMonsterSkill(
     return rejectBattleCommand(state, "Boil 只允许从锅回合选招入口结算锅内英雄");
   if (actor?.monsterCardId === WHITE_CELL_STALK.id && command.skillSlot === RECONSTITUTE_SLOT)
     return playWhiteCellReconstitute(state, command.actorId, command.targetId, command.skillSlot);
-  if (isDarkestSupportSkill(actor?.monsterCardId, command.skillSlot))
-    return playDarkestSupportSkill(state, command.actorId, command.targetId, command.skillSlot);
+  if (isMonsterSupportSkill(actor?.monsterCardId, command.skillSlot))
+    return playMonsterSupportSkill(state, command.actorId, command.targetId, command.skillSlot);
   if (isPyreCard(actor?.monsterCardId))
     return playPyreSkill(state, command.actorId, command.targetId, command.skillSlot);
   if (
@@ -279,6 +279,9 @@ export function playMonsterSkill(
     },
     target: skillTargetView(target, battle),
     areaDistance,
+    ...(battle.areas.some((area) => area.id === target.areaId && area.monsterAttackAccuracyBonus)
+      ? { roomAccuracyBonus: 1 as const }
+      : {}),
     light: battle.light,
     targetAreaLower: heights[actorArea.elevation] > heights[targetArea.elevation],
     guardedHeroOmitted:
@@ -465,12 +468,7 @@ export function playMonsterSkill(
     result.resolution,
   ]);
   if (roomApplied.events.some((event) => event.type === "commandRefused")) return roomApplied;
-  return intents.length
-    ? roomApplied
-    : chainSirenIHighTidePelagicAfterMonsterSkill(
-        recordMonsterSkill(roomApplied, event, casualtyIds),
-        actor.id,
-        command.skillSlot,
-        target.areaId,
-      );
+  const recorded = recordMonsterSkill(roomApplied, event, casualtyIds);
+  if (intents.length) return roomApplied;
+  return resolveCoveMonsterSkillTriggers(state, recorded, actor.id, command.skillSlot, "single");
 }

@@ -23,6 +23,7 @@ import { withAbyssalPuff } from "../../weald/rooms/weald-08-fungal-overgrowth-ba
 import { applyWhisperingWoodsRoundStart } from "../../weald/quests/p015-whispering-woods";
 import { applyFinalSwipeSpawn } from "../../weald/quests/higher-task-effects";
 import { deployPounderI, deployPounderHigher } from "../../weald/bosses/pounder/pounder-i-deploy";
+import { deployCoveBoss } from "../../cove/bosses/boss-deploy";
 import { deployHagI, deployHagHigher } from "../../weald/bosses/hag/hag-i-deploy";
 import { applyPounderIHamletThreat } from "../../weald/bosses/pounder/pounder-i-hamlet-threat";
 import {
@@ -37,7 +38,7 @@ import {
   continuePoolRebirth,
   choosePoolRebirth,
 } from "../../core/rooms/darkest-01-pool-of-rebirth-flow";
-import { resolveExcavation } from "../../core/darkest/darkest-excavation";
+import { resolveExcavation } from "../../core/quests/darkest-excavation";
 import {
   prepareFinalBattleForms,
   finishFinalBattleForm,
@@ -67,7 +68,7 @@ import {
   deployNecromancerIII,
 } from "../../core/bosses/necromancer/necromancer-i-deploy";
 import { deployDarkestMidBoss } from "../../core/bosses/darkest/darkest-mid-boss-deploy";
-import { deployDarkestOrdinaryEncounter } from "../../core/darkest/darkest-ordinary-encounter-deploy";
+import { deployDarkestOrdinaryEncounter } from "../../core/battle/darkest-ordinary-encounter-deploy";
 import { beginFinalPreparation, beginFinalBattleProvisions } from "./final-preparation";
 import {
   applyHigherRuinsHamlet,
@@ -114,21 +115,21 @@ import {
 } from "../hamlet/hamlet-embark";
 import { advanceCampaignLevel } from "../hamlet/hamlet-campaign";
 import { advanceRuinsAct } from "./advance-ruins-act";
-import { enterDarkestDungeon } from "../../core/darkest/darkest-entry";
-import { setActiveBossThreat } from "../../core/bosses/set-active-boss-threat";
+import { enterDarkestDungeon } from "../../core/quests/darkest-entry";
+import { setActiveBossThreat } from "../../core/bosses/active-boss-threat-command";
 import {
   chooseHauntedGraveyard,
   hauntedHamletCommandProblem,
 } from "../../core/bosses/necromancer/necromancer-ii-graveyard";
-import type { SetActiveBossThreatCommand } from "../../core/bosses/set-active-boss-threat";
+import type { SetActiveBossThreatCommand } from "../../core/bosses/active-boss-threat-command";
 import {
   drawImminentThreatAfterActAdvance,
   establishImminentThreat,
-} from "../../core/bosses/establish-imminent-threat";
+} from "../../core/bosses/imminent-threat";
 import type {
   DrawImminentThreatAfterActAdvanceCommand,
   EstablishImminentThreatCommand,
-} from "../../core/bosses/establish-imminent-threat";
+} from "../../core/bosses/imminent-threat";
 import type { BlacksmithCommand } from "../hamlet/hamlet-blacksmith";
 import type { HamletActionCommand } from "../hamlet/hamlet-actions";
 import { upgradeHamletBuilding } from "../hamlet/hamlet-buildings";
@@ -164,7 +165,10 @@ import {
   applyPounderIFireInTheHole,
   settlePounderIFireContext,
 } from "../../weald/bosses/pounder/pounder-i-fire";
-import { chooseWealdMonsterSummon } from "../../weald/monsters/monster-summon";
+import {
+  chooseRulebook31Summon,
+  chooseWealdMonsterSummon,
+} from "../../weald/monsters/monster-summon";
 import { chooseCollectorISummon } from "../../core/bosses/collector/collector-i-combat-runtime";
 import {
   allMonsterStanceSlotsFilled,
@@ -188,6 +192,9 @@ import {
   applyAncestor1ImperfectReproduction,
   IMPERFECT_REPRODUCTION_SKILL_SLOT,
 } from "../../core/bosses/ancestor/ancestor1-imperfect-reproduction";
+import { chooseDrownedCrewSummon } from "../../cove/bosses/drowned-crew/drowned-crew-combat-runtime";
+import { chooseShamblerUnfortunateEvent } from "../../cove/bosses/shambler/shambler-hamlet-runtime";
+import { useShamblersAltar } from "../../cove/bosses/shambler/shambler-altar";
 import { applyHeartOfDarknessImpendingDoomRoll } from "../../core/bosses/final/heart-of-darkness-impending-doom";
 import { applyAncestor2SwiftTeleportation } from "../../core/bosses/ancestor/ancestor2-swift-teleportation";
 import { applyAncestor2DeployAbsoluteNothingness } from "../../core/bosses/ancestor/ancestor2-absolute-nothingness";
@@ -260,6 +267,18 @@ import {
 } from "../../core/rooms/darkest-02-hall-of-ascension-battle";
 import { beginEldritchVault } from "../../core/rooms/darkest-03-eldritch-vault-battle";
 import { hideAndHeal } from "../../core/rooms/ruins-06-treasure-chamber-battle";
+import {
+  applyCoveQuestAction,
+  isCoveQuestAction,
+  resolveCoveQuestPending,
+  resolveCoveReturnChoice,
+} from "../../cove/quests/command";
+import {
+  applyCoveRoomAction,
+  isCoveRoomAction,
+  isCoveRoomChoice,
+  resolveCoveRoomChoice,
+} from "../../cove/rooms/command";
 import { interactLoot, resolveLootChoice } from "../trinkets/loot";
 import { chooseStartingProvision, startWithProvisions } from "../hamlet/starting-provisions";
 import { useProvision } from "./provision-use";
@@ -380,6 +399,11 @@ type BaseCommand =
   | { readonly type: "beginReturnToHamlet" }
   | { readonly type: "finishReturnToHamlet" }
   | { readonly type: "drawHamletEvent" }
+  | {
+      readonly type: "useShamblersAltar";
+      readonly actorId: string;
+      readonly tileSection: "C" | "I";
+    }
   | { readonly type: "beginFinalPreparation" }
   | { readonly type: "beginFinalBattleProvisions" }
   | { readonly type: "prepareFinalBattleForms" }
@@ -397,6 +421,9 @@ type BaseCommand =
   | { readonly type: "deployPounderHigher" }
   | { readonly type: "deployShriekerHigher" }
   | { readonly type: "deployShriekerI"; readonly shriekerSkills?: true | undefined }
+  | { readonly type: "deploySiren" }
+  | { readonly type: "deployShambler" }
+  | { readonly type: "deployDrownedCrew" }
   | { readonly type: "deployHagI" }
   | { readonly type: "deployHagHigher" }
   | { readonly type: "deployFanaticI" }
@@ -421,10 +448,19 @@ type BaseCommand =
   | { readonly type: "lootTreasureChest"; readonly actorId: string }
   | { readonly type: "destroyEvilEye"; readonly actorId: string }
   | { readonly type: "disinfectInfectedOak"; readonly actorId: string }
+  | { readonly type: "gatherCoveWaterSample"; readonly actorId: string }
+  | { readonly type: "purifyCoveEldritchSign"; readonly actorId: string }
+  | { readonly type: "coveShipwreckSearch"; readonly actorId: string }
+  | { readonly type: "cleanseCoveTaintedTrinket"; readonly actorId: string }
   | { readonly type: "igniteWealdOak"; readonly actorId: string }
   | { readonly type: "hallAscension"; readonly actorId: string }
   | { readonly type: "eldritchVault"; readonly actorId: string }
   | { readonly type: "hideAndHeal"; readonly actorId: string }
+  | { readonly type: "coveStashSearch"; readonly actorId: string }
+  | { readonly type: "coveUnearth"; readonly actorId: string }
+  | { readonly type: "coveHideout"; readonly actorId: string }
+  | { readonly type: "coveOldStorageSearch"; readonly actorId: string }
+  | { readonly type: "coveBlessedIdol"; readonly actorId: string }
   | { readonly type: "interactLoot"; readonly actorId: string }
   | EncounterCommand
   | PlayHeroSkillCommand
@@ -730,6 +766,10 @@ function dispatchCommand(
     return command.type === "resolveChoice"
       ? chooseMedicalBreakthrough(state, command.choiceId, command.optionId)
       : rejectBattleCommand(state, "请先完成Medical Breakthrough疾病选择");
+  if (state.dungeon?.pending?.id.startsWith("shambler-unfortunate:"))
+    return command.type === "resolveChoice"
+      ? chooseShamblerUnfortunateEvent(state, command.optionId)
+      : rejectBattleCommand(state, "请先完成 Unfortunate Events 事件选择");
   if (state.dungeon?.pending?.id.startsWith("hamlet-abbey-quirk:"))
     return command.type === "resolveChoice"
       ? chooseAbbeyQuirk(state, command.choiceId, command.optionId)
@@ -744,6 +784,8 @@ function dispatchCommand(
   if (command.type === "upgradeHamletBuilding") return upgradeHamletBuilding(state, command);
   if (command.type === "visitHamletBuilding" || command.type === "useHamletSkill")
     return applyHamletAction(state, command);
+  if (command.type === "useShamblersAltar")
+    return useShamblersAltar(state, command.actorId, command.tileSection);
   if (command.type === "drawHamletEvent") return drawHamletEvent(state, legacyCardReview);
   if (command.type === "beginFinalPreparation") return beginFinalPreparation(state);
   if (command.type === "prepareFinalBattleForms") return prepareFinalBattleForms(state);
@@ -752,6 +794,8 @@ function dispatchCommand(
   if (command.type === "beginReturnToHamlet") return beginReturnToHamlet(state);
   if (command.type === "finishReturnToHamlet") return finishReturnToHamlet(state);
   if (state.dungeon?.hamletReturn && !finalBattleCombatActive(state)) {
+    const coveReturn = resolveCoveReturnChoice(state, command);
+    if (coveReturn) return coveReturn;
     if (command.type === "resolveChoice")
       return chooseHamletQuirk(state, command.choiceId, command.optionId);
     if (command.type === "useProvision" && state.dungeon.hamletReturn.phase === "provisions")
@@ -762,6 +806,8 @@ function dispatchCommand(
     return command.type === "resolveChoice"
       ? chooseScoutAheadReveal(state, command.choiceId, command.optionId)
       : rejectBattleCommand(state, "请先完成Scout Ahead房间揭示");
+  const coveQuestPending = resolveCoveQuestPending(state, command);
+  if (coveQuestPending) return coveQuestPending;
   if (state.dungeon?.pending?.id.startsWith("dungeon-traveling-merchants:"))
     return command.type === "resolveChoice"
       ? chooseTravelingMerchants(state, command.choiceId, command.optionId)
@@ -832,6 +878,9 @@ function dispatchCommand(
   if (command.type === "deployShriekerI") return deployShriekerI(state, command);
   if (command.type === "deployPounderI") return deployPounderI(state);
   if (command.type === "deployPounderHigher") return deployPounderHigher(state);
+  if (command.type === "deploySiren") return deployCoveBoss(state, "siren");
+  if (command.type === "deployShambler") return deployCoveBoss(state, "shambler");
+  if (command.type === "deployDrownedCrew") return deployCoveBoss(state, "drowned-crew");
   if (command.type === "deployHagI") return deployHagI(state);
   if (command.type === "deployHagHigher") return deployHagHigher(state);
   if (command.type === "deployFanaticI") return deployFanaticI(state);
@@ -888,6 +937,10 @@ function dispatchCommand(
       return rejectBattleCommand(state, "补给超额续接上下文缺失");
     if (pending.type === "wealdOakRefill") return chooseWealdOakRefill(state, command.optionId);
     if (pending.type === "wealdSummon") return chooseWealdMonsterSummon(state, command.optionId);
+    if (pending.type === "rulebook31Summon")
+      return pending.finishDrownedCrewTurn
+        ? chooseDrownedCrewSummon(state, command.optionId, pending.finishDrownedCrewTurn)
+        : chooseRulebook31Summon(state, command.optionId);
     if (pending.type === "hagRelease") return chooseHagIRelease(state, command.optionId);
     if (pending.type === "allTrinkets") return rejectBattleCommand(state, "饰品续接上下文缺失");
     if (pending.type === "monsterRetarget")
@@ -939,6 +992,8 @@ function dispatchCommand(
     if (pending.type === "resolveProvision")
       return consumeResolveProvision(state, command.optionId);
     if (pending.type === "evilEyeQuirk") return chooseEvilEyeQuirk(state, command.optionId);
+    if (isCoveRoomChoice(pending))
+      return resolveCoveRoomChoice(state, pending.type, command.optionId);
     if (pending.type === "hallAscension") return chooseHallAscension(state, command.optionId);
     if (pending.type === "trinketReward")
       return resolveBattleTrinketChoice(state, command.optionId);
@@ -1003,9 +1058,11 @@ function dispatchCommand(
   if (command.type === "destroyEvilEye") return destroyEvilEye(state, command.actorId);
   if (command.type === "igniteWealdOak") return igniteWealdOak(state, command.actorId);
   if (command.type === "disinfectInfectedOak") return disinfectInfectedOak(state, command.actorId);
+  if (isCoveQuestAction(command)) return applyCoveQuestAction(state, command);
   if (command.type === "hallAscension") return beginHallAscension(state, command.actorId);
   if (command.type === "eldritchVault") return beginEldritchVault(state, command.actorId);
   if (command.type === "hideAndHeal") return hideAndHeal(state, command.actorId);
+  if (isCoveRoomAction(command)) return applyCoveRoomAction(state, command);
   if (command.type === "interactLoot") return interactLoot(state, command.actorId);
   if (command.type === "prepareMonsterAction")
     return prepareMonsterAction(

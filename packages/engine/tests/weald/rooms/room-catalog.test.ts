@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import coreRooms from "../../../../data/normalized/corebox/room.json";
+import { wealdRoomCatalogForPacks } from "../../../src/weald/rooms/room-catalog";
 import {
   findWealdRoomTile,
-  wealdRoomCatalogForPacks,
   WEALD_APPROVED_ROOM_TILES,
-} from "../../../src/weald/rooms/room-catalog";
+} from "../../../src/weald/tiles/room-tile-catalog";
 
 describe("Weald 房间目录包隔离", () => {
   it("未选 weald 包时目录为 null，核心房间不受影响", () => {

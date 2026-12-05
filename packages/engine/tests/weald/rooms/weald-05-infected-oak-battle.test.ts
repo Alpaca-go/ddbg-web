@@ -9,7 +9,7 @@ import { applyCommand, type GameState } from "../../../src/shared/core/command";
 import { createBattleState, type BattleEntity } from "../../../src/shared/battle/battle";
 import { coreQuestSources } from "../../helpers/core-quest";
 import type { ResolveCard } from "../../../src/shared/core/pressure";
-import { WEALD_APPROVED_ROOM_TILES } from "../../../src/weald/rooms/room-catalog";
+import { WEALD_APPROVED_ROOM_TILES } from "../../../src/weald/tiles/room-tile-catalog";
 import { wealdRoomTileBattleAreas } from "../../../src/weald/mechanics";
 import { INFECTION_OAK_ROOM_CARD_ID } from "../../../src/weald/quests/p003-disinfection-constants";
 import distribution from "../../../../data/normalized/extension/weald/disinfection_distribution.json";

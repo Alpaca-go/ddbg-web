@@ -20,6 +20,11 @@ import { beginFeast } from "./hamlet-feast";
 import { applyLostShipment } from "./hamlet-lost-shipment";
 import { mergeHamletCaretakerBlockedWithBossThreat } from "../../core/bosses/threat-campaign";
 import { applyBossThreatBlackSheepBeforeHamletEvent } from "../../core/bosses/threat-passive-runtime";
+import {
+  applyCoveHamletHeroActions,
+  readCoveHamletEventTiming,
+  tryCoveHamletThreatEventDraw,
+} from "../../cove/bosses/hamlet";
 import { beginHauntedGraveyard } from "../../core/bosses/necromancer/necromancer-ii-graveyard";
 import { requiresRuinsActAdvance } from "./act-transition-readiness";
 
@@ -57,6 +62,9 @@ export type HamletEventState = {
     readonly rolls: readonly { readonly heroId: string; readonly roll: number }[];
     readonly guardHeroId?: string;
   };
+  /** Siren Luring Tunes：已施加抽签的 hamlet day，避免重复。 */
+  readonly luringTunesAppliedDay?: number;
+  readonly prepDaysTotal?: number;
 };
 function shuffle(ids: readonly string[], seed: number, cursor: number) {
   const rng = createRng(seed),
@@ -77,6 +85,8 @@ export function currentHamletEvent(state: GameState): HamletEventCard | undefine
 }
 /** R32/33：首轮洗满16张；后续出征后从hamletMemory续抽。未接通卡保留原入牌，不能改概率或先启用准备天数。 */
 export function drawHamletEvent(state: GameState, legacyCardReview = false): ApplyResult {
+  const coveDraw = tryCoveHamletThreatEventDraw(state, legacyCardReview);
+  if (coveDraw) return coveDraw;
   const d = state.dungeon;
   if (d?.darkest) return rejectBattleCommand(state, "最暗地牢之后固定准备4天，不抽村庄事件");
   if (d && requiresRuinsActAdvance(d))
@@ -160,16 +170,20 @@ export function drawHamletEvent(state: GameState, legacyCardReview = false): App
     "militiaTraining",
     "inGoodSpirits",
   ];
-  const ready = implemented && !pending && !deferred.includes(card.runtime);
+  const { dreamlightSkip, ready, preparationDays } = readCoveHamletEventTiming(
+    dAfterSheep,
+    card,
+    implemented && !pending && !deferred.includes(card.runtime),
+  );
   // R32明确结算后洗回；只有完成的事件才洗回，未完成不替换或重抽。
   const returned = ready ? shuffle([...drawn.deck, id], state.seed, drawn.cursor) : drawn;
   const hamlet: HamletEventState = {
     deck: returned.deck,
     permanentlyRemoved: memory ? [...memory.permanentlyRemoved] : [],
-    active: ready ? null : id,
+    active: ready || dreamlightSkip ? null : id,
     last: id,
-    phase: ready ? "awaitingCaretaker" : "eventBlocked",
-    preparationDays: ready ? card.days : null,
+    phase: ready || dreamlightSkip ? "awaitingCaretaker" : "eventBlocked",
+    preparationDays,
     day: 1,
     noCaretaker: card.runtime === "noCaretaker",
     extraBlock: card.runtime === "extraBlock",
@@ -451,5 +465,7 @@ export function rollHamletCaretaker(state: GameState): ApplyResult {
   };
   const haunted = beginHauntedGraveyard(result);
   const refused = haunted.events.find((e) => e.type === "commandRefused");
-  return refused ? rejectBattleCommand(state, refused.message) : haunted;
+  if (refused) return rejectBattleCommand(state, refused.message);
+  if (haunted.pendingChoice) return haunted;
+  return applyCoveHamletHeroActions(state, haunted);
 }

@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { FormalHeroName, HeroSkillCardView } from "@ddbg/engine";
-import { CardFace } from "../../card-art/card-face";
+import { HeroSkillCardFace } from "../../card-art/hero-skill-card-face";
 import {
   HERO_ACTIVITY_CANCEL_BUTTON_HEIGHT_PX,
   HERO_ACTIVITY_CANCEL_BUTTON_WIDTH_PX,
@@ -185,7 +185,7 @@ function EmbarkSkillIcon({
             style={{ left: previewAnchor.x, top: previewAnchor.y }}
             aria-hidden={false}
           >
-            <CardFace skillId={skillId} size="md" />
+            <HeroSkillCardFace skillId={skillId} size="md" />
           </div>,
           document.body,
         )}

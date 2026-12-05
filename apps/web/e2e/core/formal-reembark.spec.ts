@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { seedLocalQuestSave } from "./local-quest-save";
-import { ssrTest } from "./ssr-test";
+import { ssrTest } from "../helpers/ssr-test";
 import { createServer } from "vite";
 import { fileURLToPath } from "node:url";
 import type { QuestSave } from "../../../../packages/data/src/shared/quest-save";

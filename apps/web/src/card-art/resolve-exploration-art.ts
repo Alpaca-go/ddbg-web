@@ -1,3 +1,4 @@
+import { printCardArtUrl } from "./print-art-url";
 import printMap from "./exploration-print-art-map.json";
 import roomTokenPrintMap from "./room-token-print-art-map.json";
 
@@ -61,8 +62,6 @@ const tokenByKind = new Map<string, RoomTokenArtEntry>(
 );
 
 /** Public URL path served by Vite from the gitignored print cache dir. */
-export const PRINT_CARD_ART_PUBLIC_PREFIX = "/print-card-art";
-
 export function lookupQuestMapArt(layoutId: string): QuestMapArtEntry | undefined {
   return questById.get(layoutId);
 }
@@ -85,8 +84,7 @@ export function lookupPrintExplorationArt(engineId: string): PrintExplorationArt
 
 /** Local cache path under `.cache/print-card-art/` (e.g. `png/page_….png`). */
 export function cachedPrintExplorationUrl(entry: Pick<PrintExplorationArtEntry, "pngRel">): string {
-  const rel = entry.pngRel.replace(/^\//, "");
-  return `${PRINT_CARD_ART_PUBLIC_PREFIX}/${rel}`;
+  return printCardArtUrl(entry.pngRel);
 }
 
 export function explorationArtMapMeta(): {

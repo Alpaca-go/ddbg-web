@@ -6,7 +6,11 @@ import {
   wealdHigherQuestDefinitions,
   wealdLevelOneQuestDefinitions,
 } from "../../weald/quests/quest-definitions";
+import { coveQuestDefinitions } from "../../cove/quests/quest-definitions";
+import { COVE_QUEST_HIGHER_IDS } from "../../cove/quests/higher-quests";
 import coreQuestCards from "../../../normalized/corebox/quest_cards.json";
+import coveQuestCards from "../../../normalized/extension/cove/quest_cards.json";
+import coveQuestHigherCards from "../../../normalized/extension/cove/higher_quests.json";
 import wealdQuestCards from "../../../normalized/extension/weald/quest_cards.json";
 import wealdHigherQuestCards from "../../../normalized/extension/weald/higher_quests.json";
 import {
@@ -55,14 +59,19 @@ export function asQuestMapPairingQuest(quest: (typeof basicQuests)[number]) {
 const questDefinitions = [
   ...coreFirstQuestDefinitions,
   ...wealdLevelOneQuestDefinitions,
+  ...coveQuestDefinitions,
   ...coreLaterQuestDefinitions,
   ...wealdHigherQuestDefinitions,
 ] as const;
 
 const printedQuestCards = new Map(
-  [...coreQuestCards.cards, ...wealdQuestCards.cards, ...wealdHigherQuestCards.cards].map(
-    (card) => [card.id, card] as const,
-  ),
+  [
+    ...coreQuestCards.cards,
+    ...coveQuestCards.cards,
+    ...coveQuestHigherCards.cards,
+    ...wealdQuestCards.cards,
+    ...wealdHigherQuestCards.cards,
+  ].map((card) => [card.id, card] as const),
 );
 
 export const basicQuests = questDefinitions.map((quest) => {
@@ -215,4 +224,49 @@ export function matchesQuestCounts(
     actual.length === expected.length &&
     expected.every((e) => actual.some((a) => a.kind === e.kind && a.count === e.count))
   );
+}
+
+/** I ����ʽ����·����R-272����p001�Cp005����ѡ Cove ��������ׯ I �����Ծ� `questsForCampaignLevel` �ų� Cove�� */
+export const SANDBOX_COVE_EMBARK_QUEST_IDS = [
+  "quest:cove:p001",
+  "quest:cove:p002",
+  "quest:cove:p003",
+  "quest:cove:p004",
+  "quest:cove:p005",
+] as const;
+export type SandboxCoveEmbarkQuestId = (typeof SANDBOX_COVE_EMBARK_QUEST_IDS)[number];
+
+export function isSandboxCoveEmbarkQuest(questId: string): questId is SandboxCoveEmbarkQuestId {
+  return (SANDBOX_COVE_EMBARK_QUEST_IDS as readonly string[]).includes(questId);
+}
+
+/** II��III ��ʽ����·������ѡ Cove ������ׯ II/III ����ɳ���б����� SPECIAL ����ʱ���� */
+export const FORMAL_COVE_HIGHER_TASK_QUEST_IDS = [
+  "quest:cove:p006",
+  "quest:cove:p007",
+  "quest:cove:p008",
+  "quest:cove:p009",
+  "quest:cove:p010",
+  "quest:cove:p011",
+  "quest:cove:p012",
+  "quest:cove:p013",
+  "quest:cove:p014",
+  "quest:cove:p015",
+] as const;
+export type FormalCoveHigherTaskQuestId = (typeof FORMAL_COVE_HIGHER_TASK_QUEST_IDS)[number];
+
+export function isFormalCoveHigherTaskQuest(
+  questId: string,
+): questId is FormalCoveHigherTaskQuestId {
+  return (FORMAL_COVE_HIGHER_TASK_QUEST_IDS as readonly string[]).includes(questId);
+}
+
+/** Cove II/III ӡˢĿ¼���� ID��p006�Cp015����Stygian ��ʽ�����ż���#882���� */
+export const FORMAL_COVE_HIGHER_EMBARK_QUEST_IDS = COVE_QUEST_HIGHER_IDS;
+export type FormalCoveHigherEmbarkQuestId = (typeof FORMAL_COVE_HIGHER_EMBARK_QUEST_IDS)[number];
+
+export function isFormalCoveHigherEmbarkQuest(
+  questId: string,
+): questId is FormalCoveHigherEmbarkQuestId {
+  return (FORMAL_COVE_HIGHER_EMBARK_QUEST_IDS as readonly string[]).includes(questId);
 }

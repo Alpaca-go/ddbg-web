@@ -1,6 +1,6 @@
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { monsterShuffleResist } from "../../../shared/core/monster-defence";
-import { buildBossHeroEntities } from "../deploy-heroes";
+import { buildBossHeroEntities } from "../hero-deploy";
 import geometry from "../../../../../data/normalized/corebox/room_tile_geometry.json";
 import { fanaticRoomSchema } from "../../../../../data/src/core/tiles/ruins-13-fanatic-room-tile";
 import { roomCatalogSchema } from "../../../../../data/src/core/rooms/room";

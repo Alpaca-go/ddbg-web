@@ -3777,3 +3777,10 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **裁定**：Perfect Replication 和 Imperfect Reproduction 按印刷目标、射程、Acc、Crit 和伤害结算。攻击附带的目标压力、流血、腐蚀类效果只在命中时生效，因此 Imperfect Reproduction 的 +2 压力落空时不施加。Perfect Replication 每次使用降光 1 并尝试召唤一个 Perfect Reflection，Imperfect Reproduction 每次使用尝试召唤一个 Imperfect Reflection，命中或落空都执行一次。仍按第一形态的规则维持四张怪物先攻。
 - **依据**：核心盒中型怪物 FRONT p105 技能 1–2、Boss Abilities FRONT p034、核心规则书第 40 页及 Kyries 本次确认。Q-201 结案。
 - **存档**：旧命令保留原时序。续玩中新使用的复制术按本条结算。
+### Q-193
+- **来源**：Cove 中型怪物 FRONT p20–22，Offkilter Jig 目标效果行。红卡语义见 [F90 核准](./reviews/cove-kyries-2026-12-03-13-icons-dictionary.md)。
+### Q-194
+- **确认**（Kyries，2026-12-04）：Cove 任务 Deep Horrors 2（`quest:cove:p008`）先生成 Uca Major 和 Squiffy Ghast，再从怪物牌堆补抽一张。若补抽的大型怪因姿态位不足而放不下，按核心规则书第 17 页替换最后生成的非大型怪 Squiffy Ghast，必要时向进攻姿态端调整存留怪物的位置。
+- **来源**：核心规则书第 17 页 Large Monsters、R-029／R-058 与 Cove 任务 FRONT p8。Squiffy Ghast 是本场任务指定的牌堆外实例，被替换后不进入常规怪物弃牌或回池。
+- **已确认**（Kyries，2026-12-04）：Cove II 级威胁 Haunted Shanties 在合格的 Eldritch 或 Unholy 怪物中选 Life 最高的一只，给予 Guard 3t。最高 Life 并列时选姿态轨最靠前的单位，按 Aggressive → Defensive → Ranged → Support 的顺序。
+- **来源**：Cove Boss Abilities BACK p17 的 Dungeon 半面，以及 [能力审阅](./reviews/cove-boss-ability-runtime-2026-12-02.md) 的 Guard 语义核准。

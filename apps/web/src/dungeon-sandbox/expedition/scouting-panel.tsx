@@ -1,7 +1,7 @@
 import { RuinsBossRoomActions, ruinsBossRoomEntryVisible } from "./ruins-boss-room-actions";
 import { DarkestBossRoomActions, darkestBossRoomEntryVisible } from "./darkest-boss-room-actions";
 import { ExpeditionStartActions } from "./expedition-start-actions";
-import { CoreTrinketActions } from "../../core-trinket-actions";
+import { CoreTrinketActions } from "../../shared/core-trinket-actions";
 import { useState, type ReactNode } from "react";
 import {
   canLeaveDungeon,
@@ -18,13 +18,14 @@ import { readBasicQuest } from "../../../../../packages/data/src/shared/quests/b
 import { restPoints } from "../../../../../packages/data/src/shared/quests/scout-rest";
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import { RoomCardFace } from "../../card-art/room-card-face";
-import { DungeonStanceOrder } from "../../dungeon-stance-order";
+import { DungeonStanceOrder } from "./dungeon-stance-order";
 import {
   formatProvisionInventoryLine,
   formatProvisionUseButton,
   humanizeChoiceOptionLabel,
-} from "../../choice-display-label";
-import { provisionEffectLabels } from "../../provision-labels";
+} from "../../shared/choice-display-label";
+import { provisionEffectLabels } from "../../shared/provision-labels";
+import { provisionTallyLine } from "./provision-tally";
 import { curioEffectLabel } from "../curio-effect-label";
 import { FundraiserChoice } from "../fundraiser-choice";
 import { HamletEventSection } from "../hamlet/hamlet-event-section";
@@ -158,19 +159,7 @@ export function ScoutingPanel({
             )
             .join(" · ")}
         </p>
-        <p data-testid="dungeon-provisions">
-          剩余补给：
-          {(() => {
-            const tallies = new Map<string, number>();
-            for (const p of d.explorationSetup!.provisions) {
-              tallies.set(p.face, (tallies.get(p.face) ?? 0) + 1);
-            }
-            const parts = [...tallies.entries()].map(([face, count]) =>
-              formatProvisionInventoryLine(face, count),
-            );
-            return parts.join(" · ") || "无";
-          })()}
-        </p>
+        <p data-testid="dungeon-provisions">剩余补给：{provisionTallyLine(d)}</p>
         {pendingBlock}
         <ReplacementHeroActions game={game} dispatch={dispatch} />
         <p data-testid="dungeon-provision-count">
@@ -347,6 +336,20 @@ export function ScoutingPanel({
       {d.roomCards?.active &&
         (() => {
           const active = d.roomCards.active;
+          const coveBossRoomName = {
+            "room:cove:10": "Siren’s Room",
+            "room:cove:11": "Shambler’s Room",
+            "room:cove:12": "Drowned Crew Room",
+          } as Partial<Record<string, string>>;
+          const coveBossRoom = coveBossRoomName[active.cardId];
+          if (coveBossRoom) {
+            return (
+              <div className="panel" data-testid="dungeon-room-card">
+                <RoomCardFace roomCardId={active.cardId} label={coveBossRoom} />
+                <RuinsBossRoomActions dungeon={d} dispatch={dispatch} />
+              </div>
+            );
+          }
           const roomCard = d.roomCards.cards.find((c) => c.id === active.cardId)!;
           const stygianCard = readActiveStygianRoom(d);
           const printedCard = stygianCard ?? roomCard;

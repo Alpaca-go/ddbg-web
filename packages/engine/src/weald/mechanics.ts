@@ -1,6 +1,6 @@
 import type { GameState } from "../shared/core/command";
 import { rejectBattleCommand } from "../shared/battle/battle";
-import type { WealdRoomTile } from "../../../data/src/weald/tiles/room-tile";
+import type { WealdRoomTile } from "../../../data/src/weald/tiles/room-tile-geometry";
 import { withTeleporterAdjacency } from "../core/rooms/darkest-06-teleporters-battle";
 import type { BattleArea } from "../shared/battle/battle";
 

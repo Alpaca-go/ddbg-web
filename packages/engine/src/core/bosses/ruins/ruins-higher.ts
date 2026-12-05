@@ -12,10 +12,7 @@ import { PROPHET_ACTIONS_PER_ROUND } from "../../../../../data/src/core/bosses/p
 import { prophetRoundHooks } from "../prophet/prophet-i";
 import { getBossScript, registerBossScript } from "../registry";
 import { DEFAULT_BOSS_BATTLE_RULES } from "../rules";
-import {
-  defaultBossSlotPlacementHook,
-  defaultFaceTheThreatEmbarkHook,
-} from "../default-boss-hooks";
+import { defaultBossSlotPlacementHook, defaultFaceTheThreatEmbarkHook } from "../boss-hooks";
 import { RUINS_COMBAT_LEVELS } from "./ruins-combat-levels";
 import { collectorCollectedPartStance } from "../collector/collector-i";
 import type { BossScriptDefinition, HigherRuinsThreat } from "../types";

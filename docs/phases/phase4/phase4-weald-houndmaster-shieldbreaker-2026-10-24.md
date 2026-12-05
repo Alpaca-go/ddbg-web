@@ -4,7 +4,7 @@
 
 ## 范围
 
-- `extract_weald_extension.py` + `import-weald-extract-from-ce.mjs` → `packages/data/extract/extension/weald`
+- `extract_weald_extension.py` + `scripts/import/import-weald-extract-from-ce.mjs` → `packages/data/extract/extension/weald`
 - `weald-hero-stat.ts`：六面 `attributesVerified`
 - `WEALD_VERIFIED_SKILL_PAGE_BLOCKS`；战役 `battle-data-plugin` 开放 14 张 I 级技能
 - 不打开 Weald Boss / 地点机制

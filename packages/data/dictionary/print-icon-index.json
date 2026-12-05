@@ -11,7 +11,19 @@
       [312, "0fd119772a"],
       [321, "337897984c"],
       [337, "a74b9dc080"],
-      [435, "0d13b745be"]
+      [435, "0d13b745be"],
+      [999, "15276792e1"],
+      [1000, "d168f2fa79"],
+      [1001, "2363e3b4f5"],
+      [1087, "9120cba1df"],
+      [1088, "d5d738b619"],
+      [1133, "4f6f323d06"],
+      [1139, "a9842fc625"],
+      [1140, "b87961ca90"],
+      [1142, "be75dfc6f4"],
+      [1192, "5ff4d1af7c"],
+      [1201, "77b6eda2c0"],
+      [1210, "fe27c0e959"]
     ],
     "bandages": [[425, "f537bc17c3"]],
     "banner_ornament": [
@@ -39,7 +51,19 @@
       [711, "9b6a2b779d"],
       [715, "a64616e9c5"],
       [909, "d9c36480ed"],
-      [977, "12b6af97f2"]
+      [977, "12b6af97f2"],
+      [986, "eebbb64c26"],
+      [987, "fd239b3b43"],
+      [1008, "200e601d87"],
+      [1129, "07fe3c7cbb"],
+      [1151, "220ff3edb0"],
+      [1153, "2c09683bde"],
+      [1166, "a7453810d8"],
+      [1168, "a7c056e02a"],
+      [1177, "e3479fd8fd"],
+      [1184, "eed8b5a202"],
+      [1185, "f228d562eb"],
+      [1240, "9ef3662236"]
     ],
     "bleed_blight": [
       [280, "5781549905"],
@@ -65,7 +89,12 @@
       [317, "1e762e1c58"],
       [339, "b75805594c"],
       [371, "4afe5a1a69"],
-      [876, "ce2f57ed90"]
+      [876, "ce2f57ed90"],
+      [988, "d05cfb9165"],
+      [1085, "6a5aaf626a"],
+      [1086, "c491fb0b8e"],
+      [1152, "2b5a6ff67f"],
+      [1157, "3f5e88e3f6"]
     ],
     "blight_resist": [
       [202, "303efb0a59"],
@@ -92,7 +121,10 @@
       [811, "69ab8837e5"],
       [853, "b145dba436"],
       [982, "73ea0990dd"],
-      [983, "3cd8b97ff0"]
+      [983, "3cd8b97ff0"],
+      [1167, "a7a0b9209f"],
+      [1172, "ce0f6cf784"],
+      [1196, "96cac9ddad"]
     ],
     "card_back_marker_red_down_arrow": [[108, "09f92af544"]],
     "card_back_marker_yellow_down_arrow": [
@@ -131,7 +163,14 @@
       [632, "edb10691e1"],
       [747, "f143a824e2"],
       [910, "72efe52ca5"],
-      [911, "adcab0541a"]
+      [911, "adcab0541a"],
+      [1002, "765d55822b"],
+      [1130, "32b34730ae"],
+      [1136, "77619c525f"],
+      [1148, "153e8477d7"],
+      [1165, "a6bb9cc289"],
+      [1173, "d14acf3666"],
+      [1179, "e8402e9734"]
     ],
     "d10_result_guide_arrow": [[687, "5a4fbf9781"]],
     "damage": [
@@ -141,7 +180,11 @@
       [396, "ade0d9ecad"],
       [434, "0453c84dbc"],
       [448, "18ee6577d6"],
-      [580, "ad20127dd4"]
+      [580, "ad20127dd4"],
+      [1004, "3d72d38b38"],
+      [1134, "6d6fd12fe3"],
+      [1143, "c5ca664d0d"],
+      [1241, "a94f653061"]
     ],
     "damage_or_heal_combined_marker": [[42, "e8a4b7eebf"]],
     "debuff": [
@@ -157,7 +200,13 @@
       [667, "2bc58148bf"],
       [674, "40c4cc438c"],
       [716, "aa731a7f72"],
-      [718, "b30ebecacd"]
+      [718, "b30ebecacd"],
+      [990, "604a7d83ac"],
+      [991, "8585fa8523"],
+      [1229, "730a1c073a"],
+      [1237, "1d881fa183"],
+      [1238, "6e3eba6f1a"],
+      [1239, "f809025a0b"]
     ],
     "debuff_resist": [
       [412, "d164267de0"],
@@ -275,14 +324,19 @@
       [899, "f1b57be7c8"],
       [900, "f1d1c251e0"],
       [903, "f699a41b7f"],
-      [905, "fa06b39c42"]
+      [905, "fa06b39c42"],
+      [1093, "3ee6243549"],
+      [1094, "afe6664db9"],
+      [1095, "e473d2b695"]
     ],
     "disease": [
       [214, "d745b188ce"],
       [401, "b4627031be"],
       [466, "28b10f3fb7"],
       [742, "e546d025cd"],
-      [839, "96dfcd2af2"]
+      [839, "96dfcd2af2"],
+      [989, "1951b03736"],
+      [1242, "c3ad16245d"]
     ],
     "dodge": [
       [22, "c13f61abd5"],
@@ -290,24 +344,34 @@
       [398, "b2ea38715d"],
       [458, "22c0a26f50"],
       [640, "003b470410"],
-      [912, "c3727c7056"]
+      [912, "c3727c7056"],
+      [1005, "919bf24e2f"],
+      [1124, "1f5d70530d"],
+      [1125, "e54dd5b3a4"],
+      [1216, "4a119d3e0a"]
     ],
     "draw_negative_quirk": [
       [180, "3fe634e723"],
       [476, "382acc9dc4"],
       [700, "7b1a554877"],
       [955, "b7d0cfd524"],
-      [978, "449d2d43ed"]
+      [978, "449d2d43ed"],
+      [992, "188b149a77"],
+      [993, "51ee2324e3"],
+      [994, "bc4c4c71d2"]
     ],
     "draw_positive_quirk": [
       [671, "3a7dfcb577"],
       [673, "3ae4312868"],
       [979, "3e2792bc5b"],
-      [980, "8b7f872f77"]
+      [980, "8b7f872f77"],
+      [995, "4bfe02849b"],
+      [996, "4fbd5890e2"]
     ],
     "draw_trinket": [
       [331, "85e094f269"],
-      [981, "1d9ad90d4a"]
+      [981, "1d9ad90d4a"],
+      [997, "780a0a8ba6"]
     ],
     "food": [
       [240, "6e68b2add8"],
@@ -317,12 +381,23 @@
     "gold": [
       [264, "aa81338d06"],
       [325, "4bcefdb4d9"],
-      [390, "989d655ff2"]
+      [390, "989d655ff2"],
+      [984, "011ae63e02"],
+      [985, "bbe8342098"],
+      [1003, "742ba183d6"],
+      [1112, "6fdb7d91e7"],
+      [1113, "f22bd32ab3"],
+      [1114, "ed2632cef4"],
+      [1141, "bdfee22cab"],
+      [1198, "b95f235082"],
+      [1200, "f51668b228"]
     ],
     "guard": [
       [285, "6bc7093e01"],
       [316, "1d1884bc2a"],
-      [569, "a2e7252e06"]
+      [569, "a2e7252e06"],
+      [1170, "bfd00db7ca"],
+      [1197, "998c722828"]
     ],
     "heal": [
       [25, "20ffe98e2d"],
@@ -335,7 +410,11 @@
       [558, "9824e0b432"],
       [842, "9939df0801"],
       [872, "c80e839741"],
-      [873, "c890c74db0"]
+      [873, "c890c74db0"],
+      [1006, "388026d6e1"],
+      [1137, "8e79f79fd2"],
+      [1171, "c3bf7c5de5"],
+      [1182, "eccbeaa68d"]
     ],
     "hero_emblem": [[45, "61fd969d50"]],
     "hero_portrait": [
@@ -376,6 +455,7 @@
       [595, "be780e3d42"],
       [637, "f9b2a22c96"]
     ],
+    "high_ground": [[1246, "a1f68d40d7"]],
     "hunger": [
       [349, "0269e8e744"],
       [809, "66254314c8"]
@@ -389,12 +469,20 @@
       [270, "f35c34b85b"],
       [395, "a54d817382"],
       [860, "b5ab209baa"],
-      [883, "da7dc436c3"]
+      [883, "da7dc436c3"],
+      [1090, "e1c34ea8a2"],
+      [1101, "56ea9289ab"],
+      [1195, "963f0628a8"]
     ],
     "life": [
       [21, "6c0295c4e8"],
       [34, "9534ad5184"],
-      [907, "799fbb848f"]
+      [907, "799fbb848f"],
+      [1147, "12012d6f71"],
+      [1186, "f7e863bff1"],
+      [1224, "d6782c39ad"],
+      [1234, "0f98c11a08"],
+      [1235, "3954e5a006"]
     ],
     "light": [
       [169, "9ffbd6087a"],
@@ -405,7 +493,10 @@
       [713, "9f080685f9"],
       [796, "49cd46c0d4"],
       [871, "c4fa19b296"],
-      [879, "d6b68d575f"]
+      [879, "d6b68d575f"],
+      [1012, "21af232d0b"],
+      [1199, "c5731a729f"],
+      [1230, "48dba55bf2"]
     ],
     "location": [
       [64, "4843c9b620"],
@@ -419,11 +510,28 @@
       [237, "3825ad46df"],
       [261, "a1e9e5ab21"],
       [279, "552a741a9a"],
-      [456, "21bef16313"]
+      [456, "21bef16313"],
+      [998, "432714b571"],
+      [1115, "409e1fa564"],
+      [1116, "45dd6b0c38"],
+      [1117, "52c98eccde"],
+      [1118, "7b3973ce4e"],
+      [1119, "81ae30f594"],
+      [1120, "b0117cb1fe"],
+      [1121, "d47e8d1f2f"],
+      [1122, "d8c51d2ad5"],
+      [1123, "e5419084cd"],
+      [1207, "ca7729301e"]
     ],
     "loot_token_placement": [
       [65, "7e288c22e5"],
-      [424, "efb68defdc"]
+      [424, "efb68defdc"],
+      [1015, "3835a8b053"],
+      [1016, "20f30de8e1"],
+      [1017, "35cdd82190"],
+      [1018, "93164dece8"],
+      [1209, "f9f205b9e1"],
+      [1243, "6c5de8d976"]
     ],
     "mark": [
       [110, "d41f8f865f"],
@@ -451,7 +559,9 @@
       [385, "9156a1fd04"],
       [698, "71f198286a"]
     ],
+    "monster_support": [[1244, "9a4d9c733a"]],
     "needs_review": [[335, "9b1134d0b0"]],
+    "negative_quirk": [[1245, "d47ccadef0"]],
     "occupancy_limit": [[91, "700c7def3e"]],
     "occupancy_pips": [
       [46, "812394dcdd"],
@@ -471,7 +581,29 @@
       [353, "0b980b3132"],
       [361, "27e9380df6"],
       [394, "a35a25150c"],
-      [486, "464b07fec1"]
+      [486, "464b07fec1"],
+      [1019, "08f3962158"],
+      [1020, "1cfb919e80"],
+      [1021, "301e60bc5d"],
+      [1022, "4057909759"],
+      [1023, "422c26536e"],
+      [1024, "68681d687e"],
+      [1025, "6be4283818"],
+      [1026, "7adef71a76"],
+      [1027, "8ba1ceffa6"],
+      [1028, "8ba5ee69bd"],
+      [1029, "91666d8351"],
+      [1030, "a1e7f27cf1"],
+      [1031, "a9c9a5ccb1"],
+      [1032, "ba7969d104"],
+      [1033, "d524e1dfba"],
+      [1034, "da2b08ade6"],
+      [1035, "f37ad8276d"],
+      [1036, "f4233fbf6a"],
+      [1220, "00f9b3d837"],
+      [1221, "2bdce7d16b"],
+      [1222, "67412cfed1"],
+      [1223, "35d2eef399"]
     ],
     "occupancy_pips_with_area_marker": [
       [183, "77f7d57f8d"],
@@ -479,26 +611,59 @@
       [236, "1f623cfca0"],
       [363, "37a120f76f"],
       [384, "8bbbde748d"],
-      [392, "a0ed98587f"]
+      [392, "a0ed98587f"],
+      [1037, "03524a7ece"],
+      [1038, "eee86b25fe"],
+      [1039, "ab27044bdb"],
+      [1040, "d0db4f8340"],
+      [1041, "3325186041"],
+      [1042, "8507f04bc8"],
+      [1043, "a5312a8b4f"],
+      [1044, "a68737946b"],
+      [1045, "b0f97be42d"],
+      [1046, "b86d600bf8"]
     ],
+    "occupancy_pips_with_high_ground": [
+      [1080, "0b3b996f9c"],
+      [1202, "94f08ce095"],
+      [1203, "99defa3f83"],
+      [1204, "a4752853a1"],
+      [1205, "aa1188cfce"],
+      [1206, "b609dfb7d1"],
+      [1208, "ef662409e2"],
+      [1211, "fe60b8b3f7"]
+    ],
+    "occupancy_pips_with_high_ground_and_area_marker": [[1081, "4d23d01af2"]],
     "pa_heading": [
       [245, "9bc725d484"],
       [381, "7f3f641dd0"],
       [408, "c68132c82e"]
     ],
-    "potion": [[380, "7c568783f1"]],
+    "potion": [
+      [380, "7c568783f1"],
+      [1089, "dfb88662b8"]
+    ],
     "preparation_days": [
       [307, "ef839b6878"],
       [315, "1cdbcf4cc7"]
     ],
     "protection": [
       [181, "4fcb32ac31"],
-      [411, "d018286d13"]
+      [411, "d018286d13"],
+      [1188, "1a5f757293"],
+      [1189, "7d356aa0fa"],
+      [1190, "fc4775d984"],
+      [1191, "5c791863e9"],
+      [1193, "7382930ba2"],
+      [1194, "85f18f26f9"]
     ],
     "provisions": [[326, "686ca3dd0a"]],
     "quirk": [[478, "3deae1ab2a"]],
     "quirk_disease_card_emblem": [[122, "02fb736f34"]],
-    "range": [[2, "3ab7e7544c"]],
+    "range": [
+      [2, "3ab7e7544c"],
+      [1227, "4eff074330"]
+    ],
     "res_panel": [
       [19, "7553310516"],
       [20, "f7b237b643"]
@@ -508,13 +673,27 @@
       [428, "f9991d2b32"]
     ],
     "roll_for_provisions": [[296, "ae45f5bcb3"]],
+    "room_number": [
+      [1079, "be4f829eb7"],
+      [1083, "0db3807e84"]
+    ],
     "room_type": [
       [374, "6373c1a98f"],
       [388, "9664a6209e"],
       [389, "973c3b8f2f"],
       [402, "b5e946ca1e"],
       [414, "d85cb831e4"],
-      [421, "e6bfc7f0e2"]
+      [421, "e6bfc7f0e2"],
+      [1082, "37173ff105"],
+      [1091, "7608a63135"],
+      [1092, "04e53fa5cc"],
+      [1096, "2140042d06"],
+      [1097, "2efab15a07"],
+      [1126, "67dc216fc3"],
+      [1127, "a488fd5ff1"],
+      [1128, "af3ce426ec"],
+      [1232, "be78e95113"],
+      [1233, "584507e207"]
     ],
     "rubble": [
       [403, "b90f83490a"],
@@ -524,9 +703,14 @@
       [30, "8fc8635162"],
       [59, "7885c978df"],
       [66, "8c17caf335"],
-      [97, "33466be235"]
+      [97, "33466be235"],
+      [1098, "4dcff60584"]
     ],
-    "self_plate": [[52, "c386328053"]],
+    "self_plate": [
+      [52, "c386328053"],
+      [1154, "34761ba833"],
+      [1156, "3e0a8a3c43"]
+    ],
     "shuffle": [
       [54, "f18923574c"],
       [55, "b034e44cb1"],
@@ -536,7 +720,15 @@
       [229, "ac56561b87"],
       [548, "8c4c3c2ec2"],
       [621, "e3c4380264"],
-      [782, "31f483557e"]
+      [782, "31f483557e"],
+      [1013, "2847746df8"],
+      [1014, "54380d8c59"],
+      [1132, "3c534efb34"],
+      [1144, "c89c1278a9"],
+      [1160, "4bb070fd6f"],
+      [1175, "e1224986ff"],
+      [1180, "e99bb6aa07"],
+      [1231, "ec94a38a82"]
     ],
     "shuffle_resist": [
       [73, "1202a8c5f4"],
@@ -735,11 +927,24 @@
       [835, "926308c455"],
       [844, "9c7c873a20"],
       [851, "ae6fa33200"],
-      [884, "dcecbb1734"]
+      [884, "dcecbb1734"],
+      [1158, "46ee75d104"],
+      [1159, "4879ef90c3"],
+      [1161, "5abee514e8"],
+      [1164, "a2c0bae6cc"],
+      [1169, "b904edf127"],
+      [1174, "d9c4a6f358"],
+      [1178, "e3be4c99dc"],
+      [1183, "ed60b9a293"],
+      [1187, "f8f441a0ac"],
+      [1236, "3b173828d1"]
     ],
     "speed": [
       [4, "4648c9e5ec"],
-      [397, "b0f4ca8612"]
+      [397, "b0f4ca8612"],
+      [1011, "bd5b25c15d"],
+      [1218, "f770e1364d"],
+      [1219, "1b78baf593"]
     ],
     "stance_aggressive_lit": [
       [18, "208e98c5d6"],
@@ -814,7 +1019,10 @@
       [218, "3b32f5de34"],
       [233, "09c6df8d2e"],
       [345, "e128e21432"],
-      [383, "87b236a78e"]
+      [383, "87b236a78e"],
+      [1052, "49d58f8be4"],
+      [1053, "d48ffdf75b"],
+      [1054, "ee951e3771"]
     ],
     "start_hero_any": [
       [127, "d4d6e375b6"],
@@ -824,21 +1032,39 @@
       [220, "544755f56d"],
       [221, "5867540e37"],
       [298, "b66a13ec73"],
-      [474, "324b070464"]
+      [474, "324b070464"],
+      [1047, "89d8f0b8db"],
+      [1048, "1773908fcf"],
+      [1049, "c18c29c0ad"],
+      [1050, "d097da1b47"],
+      [1051, "7321f0720d"],
+      [1212, "15c2ee46f7"],
+      [1213, "641e8d049c"],
+      [1214, "b2e6abce4b"]
     ],
     "start_hero_ranged": [
       [88, "67c08f463c"],
-      [328, "70bc0b2351"]
+      [328, "70bc0b2351"],
+      [1058, "52f18e6059"],
+      [1059, "b431ee24d4"],
+      [1069, "42fd3c115f"]
     ],
     "start_hero_support": [
       [306, "ec5b6362c8"],
       [314, "1bdc97b07d"],
-      [423, "e791ca9665"]
+      [423, "e791ca9665"],
+      [1055, "427c35ebd8"],
+      [1056, "6e7ac3e7ba"],
+      [1057, "b0906b14f5"]
     ],
     "start_monster_aggressive": [
       [107, "0591dde355"],
       [215, "0e2b0006bf"],
-      [453, "1dbb20856f"]
+      [453, "1dbb20856f"],
+      [1062, "45792e6820"],
+      [1063, "b3bed65cc7"],
+      [1064, "130e406a91"],
+      [1065, "a210285ad2"]
     ],
     "start_monster_any": [
       [259, "9990256f37"],
@@ -847,12 +1073,20 @@
     "start_monster_defensive": [
       [142, "7992756c4a"],
       [359, "24e6be3998"],
-      [365, "3ab2c5d940"]
+      [365, "3ab2c5d940"],
+      [1060, "14ed877df8"],
+      [1061, "fa03a59d48"],
+      [1070, "6fb6fe3130"],
+      [1071, "c3e0c15d60"]
     ],
     "start_monster_ranged": [
       [105, "4cd99e2a5c"],
       [241, "820463bba5"],
-      [376, "68effd780d"]
+      [376, "68effd780d"],
+      [1066, "04480583f0"],
+      [1067, "773b5a997f"],
+      [1068, "3a8dde7028"],
+      [1073, "2f58e6d463"]
     ],
     "start_monster_support": [
       [242, "8368f94a97"],
@@ -861,7 +1095,13 @@
       [364, "38668d05ef"],
       [391, "9e8ab90883"],
       [477, "3c35c71d73"],
-      [504, "59bb98a0c2"]
+      [504, "59bb98a0c2"],
+      [1072, "e32d996389"],
+      [1074, "7cb2ea5f88"],
+      [1075, "9d7233188f"],
+      [1076, "a70c926562"],
+      [1077, "d8e742198e"],
+      [1078, "5d4431c3fa"]
     ],
     "stress": [
       [29, "9d58d3d431"],
@@ -876,38 +1116,56 @@
       [248, "abf095b29d"],
       [268, "dd86508746"],
       [273, "1e36d5379b"],
-      [305, "df38279161"]
+      [305, "df38279161"],
+      [1007, "f53dfff5f0"],
+      [1131, "3467871a27"],
+      [1135, "6f0ed25732"],
+      [1138, "9a01d63aa3"],
+      [1155, "34a2a004de"]
     ],
     "stun": [
       [15, "1fd9f6ec6d"],
       [114, "8db71542d2"],
       [120, "e05f59c39a"],
       [347, "f122d682f4"],
-      [875, "ccca0ec836"]
+      [875, "ccca0ec836"],
+      [1009, "a76347ce0f"],
+      [1146, "11005c7ecb"],
+      [1217, "c8ab800643"]
     ],
     "summon": [
       [209, "ab045955ed"],
       [231, "e98de99670"],
       [702, "8707d5d8cf"],
-      [723, "bbbe3513eb"]
+      [723, "bbbe3513eb"],
+      [1226, "1cc634726b"]
     ],
     "target_effects": [
       [7, "b6afaa4d7b"],
-      [11, "a38154c523"]
+      [11, "a38154c523"],
+      [1228, "45f3b5fdda"]
     ],
     "target_hero": [
       [3, "7616568d52"],
-      [182, "5d95c49a05"]
+      [182, "5d95c49a05"],
+      [1100, "070f8b9747"]
     ],
     "target_hero_or_monster": [[195, "d93aef1e33"]],
     "target_monster": [
       [5, "a396e95c00"],
-      [320, "2a76f0dc4d"]
+      [320, "2a76f0dc4d"],
+      [1099, "bd8833e5c0"]
     ],
     "target_plate": [
       [128, "12114c0ffd"],
       [163, "e8447889a0"],
-      [194, "c16e73c099"]
+      [194, "c16e73c099"],
+      [1145, "0871e6f708"],
+      [1149, "1ec40993e7"],
+      [1150, "1f9725aec5"],
+      [1162, "6d2b6a9743"],
+      [1163, "8acc8afb32"],
+      [1181, "eba4fd0f87"]
     ],
     "text_plate": [
       [102, "41a528a693"],
@@ -922,11 +1180,24 @@
       [136, "0328c674d1"],
       [208, "8a36350c76"],
       [272, "0997fde3ed"],
-      [491, "4b08ecf53b"]
+      [491, "4b08ecf53b"],
+      [1102, "a71873e35d"],
+      [1103, "c16b1b4326"],
+      [1104, "55c9152b27"],
+      [1105, "97d99ffd11"],
+      [1106, "02d5c2a9dc"],
+      [1107, "1e4a1d40ef"],
+      [1108, "3c24532ea0"],
+      [1109, "4008b12811"],
+      [1110, "9f3af480e4"],
+      [1111, "c79b193992"],
+      [1176, "e16f5147a4"]
     ],
     "tool_provision": [
       [222, "58a22b11c6"],
-      [418, "e08aace22b"]
+      [418, "e08aace22b"],
+      [1010, "4ce7ef5f94"],
+      [1215, "4102a6197f"]
     ],
     "torch_provision": [
       [198, "edd5bed33f"],
@@ -1162,7 +1433,9 @@
       [693, "6888d0cf12"],
       [731, "d42d7955d3"],
       [793, "48ca9f366e"],
-      [804, "5c9604da90"]
+      [804, "5c9604da90"],
+      [1084, "4d5b975539"],
+      [1225, "8af845ad07"]
     ]
   },
   "sources": {
@@ -1234,7 +1507,73 @@
     "extension/cove/raw/curio.json:curio:cove:p005:front:5": "4fbd5890e2",
     "extension/cove/raw/curio.json:curio:cove:p006:front:6": "780a0a8ba6",
     "extension/cove/raw/curio.json:curio:cove:p010:front:6": "8585fa8523",
+    "extension/cove/raw/curio.json:curio:cove:p011:front:3": "188b149a77",
+    "extension/cove/raw/curio.json:curio:cove:p011:front:4": "d05cfb9165",
     "extension/cove/raw/curio.json:curio:cove:p013:front:5": "4bfe02849b",
+    "extension/cove/raw/monster_large.json:monster_large:cove:p001:front:33": "a7453810d8",
+    "extension/cove/raw/monster_large.json:monster_large:cove:p001:front:34": "f809025a0b",
+    "extension/cove/raw/monster_large.json:monster_large:cove:p001:front:35": "e1224986ff",
+    "extension/cove/raw/monster_large.json:monster_large:cove:p001:front:36": "45f3b5fdda",
+    "extension/cove/raw/monster_large.json:monster_large:cove:p001:front:7": "8caa75b6bb",
+    "extension/cove/raw/monster_large.json:monster_large:cove:p001:front:8": "11005c7ecb",
+    "extension/cove/raw/monster_large.json:monster_large:cove:p001:front:9": "ec94a38a82",
+    "extension/cove/raw/monster_large.json:monster_large:cove:p002:front:33": "a7453810d8",
+    "extension/cove/raw/monster_large.json:monster_large:cove:p002:front:34": "f809025a0b",
+    "extension/cove/raw/monster_large.json:monster_large:cove:p002:front:35": "e1224986ff",
+    "extension/cove/raw/monster_large.json:monster_large:cove:p002:front:36": "45f3b5fdda",
+    "extension/cove/raw/monster_large.json:monster_large:cove:p002:front:7": "8caa75b6bb",
+    "extension/cove/raw/monster_large.json:monster_large:cove:p002:front:8": "11005c7ecb",
+    "extension/cove/raw/monster_large.json:monster_large:cove:p002:front:9": "ec94a38a82",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p001:front:11": "e3479fd8fd",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p001:front:19": "ec94a38a82",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p001:front:20": "34a2a004de",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p001:front:22": "4dcff60584",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p001:front:23": "45f3b5fdda",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p001:front:27": "c3bf7c5de5",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p001:front:28": "ce0f6cf784",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p001:front:29": "eccbeaa68d",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p004:front:17": "34a2a004de",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p004:front:18": "45f3b5fdda",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p004:front:29": "e1224986ff",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p004:front:32": "8af845ad07",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p004:front:33": "4dcff60584",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p004:front:9": "11005c7ecb",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p007:front:10": "a7c056e02a",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p010:front:10": "a7c056e02a",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p010:front:11": "11005c7ecb",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p010:front:14": "4eff074330",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p010:front:19": "6e3eba6f1a",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p010:front:20": "c3ad16245d",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p010:front:21": "45f3b5fdda",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p010:front:28": "eed8b5a202",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p010:front:29": "f809025a0b",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p013:front:10": "11005c7ecb",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p013:front:24": "1d881fa183",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p013:front:25": "c3ad16245d",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p013:front:26": "45f3b5fdda",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p016:front:10": "9ef3662236",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p016:front:11": "4bb070fd6f",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p016:front:25": "2c09683bde",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p016:front:26": "45f3b5fdda",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p016:front:30": "ce0f6cf784",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p016:front:31": "bfd00db7ca",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p016:front:33": "4dcff60584",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p020:front:11": "e3479fd8fd",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p020:front:12": "11005c7ecb",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p020:front:20": "e99bb6aa07",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p020:front:21": "6e3eba6f1a",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p020:front:22": "34a2a004de",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p020:front:24": "4dcff60584",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p020:front:25": "45f3b5fdda",
+    "extension/cove/raw/monster_medium.json:monster_medium:cove:p020:front:38": "e1224986ff",
+    "extension/cove/raw/quest.json:quest:cove:p001:front:1": "e1c34ea8a2",
+    "extension/cove/raw/quest.json:quest:cove:p001:front:10": "584507e207",
+    "extension/cove/raw/quest.json:quest:cove:p001:front:7": "2efab15a07",
+    "extension/cove/raw/quest.json:quest:cove:p001:front:8": "37173ff105",
+    "extension/cove/raw/quest.json:quest:cove:p002:front:5": "7608a63135",
+    "extension/cove/raw/quest.json:quest:cove:p002:front:8": "be78e95113",
+    "extension/cove/raw/quest.json:quest:cove:p003:front:4": "04e53fa5cc",
+    "extension/cove/raw/quest.json:quest:cove:p003:front:7": "2140042d06",
     "extension/weald/raw/curio.json:curio:weald:p001:front:3": "f8686db45a",
     "extension/weald/raw/curio.json:curio:weald:p001:front:6": "c870a39e26",
     "extension/weald/raw/curio.json:curio:weald:p002:front:2": "74fa6b5e99",

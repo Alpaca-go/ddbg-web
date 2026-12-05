@@ -1,9 +1,26 @@
 export { loadNormalizedCorebox, writeNormalizedCorebox } from "./core/write";
 export {
+  loadNormalizedCoveBossAbilities,
+  loadNormalizedCoveBossCombatCards,
   loadNormalizedCoveCurios,
+  loadNormalizedCoveHigherMonsters,
+  loadNormalizedCoveLevelOneMonsters,
+  loadNormalizedCoveRoomTileGeometry,
+  loadNormalizedCoveRoomTiles,
+  loadNormalizedCoveHigherQuestCards,
+  loadNormalizedCoveLevelOneQuestCards,
   loadNormalizedCoveRooms,
+  loadNormalizedCoveStygianRooms,
+  writeNormalizedCoveBossCatalog,
   writeNormalizedCoveCurios,
+  writeNormalizedCoveHigherMonsters,
+  writeNormalizedCoveLevelOneMonsters,
+  writeNormalizedCoveRoomTileGeometry,
+  writeNormalizedCoveRoomTiles,
+  writeNormalizedCoveHigherQuestCards,
+  writeNormalizedCoveLevelOneQuestCards,
   writeNormalizedCoveRooms,
+  writeNormalizedCoveStygianRooms,
 } from "./cove/write";
 export {
   loadNormalizedWealdCurios,

@@ -1,0 +1,65 @@
+import type { GameState } from "@ddbg/engine";
+import {
+  questPrintedXpCap,
+  readBasicQuest,
+} from "../../../../packages/data/src/shared/quests/basic-quests";
+
+/** 任务目标进度文案（只读引擎与任务表，缺字段用「—」）。 */
+export function questObjectiveProgressLine(game: GameState): string {
+  const d = game.dungeon;
+  if (!d) return "—";
+  const quest = readBasicQuest(d.questDistribution);
+  if (!quest) return "—";
+
+  if (quest.xpKind === "flat") {
+    return `${quest.name} · 任务 XP —/${quest.flatXp} · 击败 Boss 后固定 ${quest.flatXp} XP`;
+  }
+
+  if (quest.xpKind === "broughtBack") {
+    const broughtBack = d.necroticFungusBroughtBackCount ?? 0;
+    const xpEarned = Math.min(3, broughtBack);
+    const objective = d.fungalResearchObjectiveMet === true ? "已获得" : "未获得";
+    return `${quest.name} · 任务 XP ${xpEarned}/3 · brought back ${broughtBack} · 任务目标 ${objective}`;
+  }
+
+  const clearedRooms = d.rooms.filter((r) => r.cleared);
+  const clearedForXp =
+    quest.xpKind === "camp"
+      ? (d.forwardCampSetups ?? 0)
+      : quest.xpKind === "all"
+        ? clearedRooms.length
+        : quest.xpKind === "gold"
+          ? clearedRooms.length
+          : clearedRooms.filter((r) => r.kind === quest.xpKind).length;
+
+  const maxXp = questPrintedXpCap(quest);
+  const xpEarned = Math.min(maxXp, Math.floor(clearedForXp / quest.roomsPerXp));
+  const unit =
+    quest.xpKind === "lair"
+      ? "巢穴"
+      : quest.xpKind === "gold"
+        ? "金币目标"
+        : quest.xpKind === "curio"
+          ? "Curio 房"
+          : quest.xpKind === "dark"
+            ? "暗房"
+            : quest.xpKind === "objective"
+              ? "目标房"
+              : quest.xpKind === "camp"
+                ? "次设营"
+                : "房间";
+  const progressDetail =
+    quest.xpKind === "gold"
+      ? `已清理 ${clearedRooms.length} 间`
+      : quest.xpKind === "camp"
+        ? `已设营 ${clearedForXp}/${quest.maxRooms} 次`
+        : `已计 ${clearedForXp}/${quest.maxRooms} ${unit}`;
+
+  return `${quest.name} · 任务 XP ${xpEarned}/${maxXp} · ${progressDetail}`;
+}
+
+export function questXpProgressShort(game: GameState): string {
+  const line = questObjectiveProgressLine(game);
+  const xpPart = line.split(" · ").find((part) => part.startsWith("任务 XP"));
+  return xpPart ?? "—";
+}

@@ -182,7 +182,7 @@ it("Disruption's three printed Objective tokens yield 3 pending XP, without awar
       ),
     },
   };
-  expect(quest.maxRooms).toBe(3);
+  expect("maxRooms" in quest ? quest.maxRooms : undefined).toBe(3);
   const result = applyCommand(completed, { type: "summarizeDungeonQuest" });
   expect(result.events.filter((e) => e.type === "commandRefused")).toEqual([]);
   expect(result.state.dungeon!.questSummary).toMatchObject({

@@ -3,6 +3,14 @@ import { restoreLegacyWealdTargets } from "../../weald/monsters/weald-target-com
 import { withCoreMonsterHeaderRules } from "../../core/monsters/core-monster-header-compat";
 import { upgradeLegacyCoreBossDungeon } from "../../core/bosses/legacy-save-metadata";
 import { upgradeLegacyCatalogRules } from "./legacy-catalog-rules";
+import {
+  legacyCoveCurioRangeInvalid,
+  legacyCoveMonsterSnapshot,
+  legacyCoveQuestStart,
+  prepareLegacyCoveCurioReplay,
+  restoreLegacyCoveCurioReplay,
+  upgradeLegacyCoveQuestSnapshot,
+} from "../../cove/quests/legacy-quest-save";
 import { migrateLegacyCardIds } from "./legacy-card-ids";
 import { DARKEST_BOSS_CATALOG_CARD_IDS } from "../../core/bosses/darkest/darkest-boss-catalog";
 import { RUINS_BOSS_CATALOG_CARD_IDS } from "../../core/bosses/ruins/ruins-combat-levels";
@@ -113,8 +121,9 @@ function replay(
     const oldPlan = game.dungeon?.faceTheThreatEmbarkPlan;
     const legacyWealdTargets = index < (legacyWealdCount ?? 0);
     const historicalCoreMonsterHeaders = index < (legacyHeaderCount ?? 0);
+    const replayGame = prepareLegacyCoveCurioReplay(game, start, index);
     const result = applyCommand(
-      game,
+      replayGame,
       command,
       index < (start.legacyCardReviewCommandCount ?? 0),
       legacyWealdTargets,
@@ -127,7 +136,8 @@ function replay(
     );
     const refused = result.events.find((e) => e.type === "commandRefused");
     if (refused) throw new Error(`存档第${index + 1}条命令无法回放：${refused.message}`);
-    game = legacyWealdTargets ? restoreLegacyWealdTargets(result.state) : result.state;
+    game = restoreLegacyCoveCurioReplay(game, replayGame, result.state);
+    if (legacyWealdTargets) game = restoreLegacyWealdTargets(game);
     if (historicalCoreMonsterHeaders) game = withCoreMonsterHeaderRules(game, true);
     if (legacyFacePlan && command.type === "establishImminentThreat" && oldPlan && game.dungeon)
       game = { ...game, dungeon: { ...game.dungeon, faceTheThreatEmbarkPlan: oldPlan } };
@@ -335,6 +345,8 @@ export function createQuestSave(
     (save.rulesVersion !== "core-quest-r275" || legacyWealdCount > commands.length)
   )
     throw new Error("旧 Weald 目标数口径的命令范围与存档版本或日志不一致，未保存");
+  if (legacyCoveCurioRangeInvalid(save.start, save.commands.length))
+    throw new Error("旧 Cove 奇物口径与内容包或命令范围不一致，未保存");
   const restored = replay(save.start, replayCommands(save.commands), sources);
   if (save.campaignLevel !== readCampaignLevel(restored.game.dungeon ?? {}))
     throw new Error("战役等级与任务入口及命令日志不一致，未保存");
@@ -412,7 +424,7 @@ export function loadQuestSave(
     (!weald || save.rulesVersion !== "core-quest-r275" || legacyWealdCount > commands.length)
   )
     throw new Error("旧 Weald 目标数口径的命令范围与存档版本或日志不一致");
-  const start = {
+  const mainStart = {
     ...save.start,
     coreMonsterHeaderRules: coreHeaders,
     collectorPlacementRules: collectorPlacement,
@@ -425,6 +437,9 @@ export function loadQuestSave(
       ? { legacyWealdTargetCommandCount: commands.length }
       : {}),
   };
+  if (legacyCoveCurioRangeInvalid(mainStart, commands.length))
+    throw new Error("旧 Cove 奇物口径与内容包或命令范围不一致，未替换当前进度");
+  const start = legacyCoveQuestStart(mainStart, commands.length, save.snapshot);
   const restored = replay(start, commands, sources);
   if (
     save.campaignLevel !== undefined &&
@@ -432,17 +447,25 @@ export function loadQuestSave(
   )
     throw new Error("存档声明的战役等级与回放不一致；未替换当前进度");
   const restoredKey = canonicalReplay(restored.game, legacySave);
-  const snapshot = upgradeFundraiserPrompt(
-    upgradeLegacyCatalogRules(
-      save.snapshot,
-      restored.game,
-      (a, b) => canonical(a) === canonical(b),
-      oldIds,
+  const snapshot = upgradeLegacyCoveQuestSnapshot(
+    upgradeFundraiserPrompt(
+      upgradeLegacyCatalogRules(
+        save.snapshot,
+        restored.game,
+        (a, b) => canonical(a) === canonical(b),
+        oldIds,
+      ),
     ),
+    restored.game,
   );
   let snapshotKey = canonical(
     upgradeFallenHeroSnapshot(upgradeNomadPrompt(snapshot, restored.game), restored.game),
   );
+  if (restoredKey !== snapshotKey) {
+    const legacyCove = legacyCoveMonsterSnapshot(restored.game, save.snapshot);
+    if (legacyCove && canonicalReplay(legacyCove, legacySave) === snapshotKey)
+      snapshotKey = restoredKey;
+  }
   if (restoredKey !== snapshotKey)
     snapshotKey = canonical(
       upgradeFallenHeroSnapshot(

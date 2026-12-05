@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { wealdRoomTileBaseSchema, WEALD_TILES_BACK } from "./room-tile";
+import { wealdRoomTileBaseSchema, WEALD_TILES_BACK } from "./room-tile-geometry";
 
 /** 独立 Boss 几何复用区域／引用校验，不扩大普通九房目录。 */
 export const wealdHagTileSchema = wealdRoomTileBaseSchema

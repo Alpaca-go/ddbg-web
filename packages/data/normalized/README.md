@@ -21,11 +21,25 @@ pnpm --filter @ddbg/pipeline normalize
 
 同一 normalize 命令生成 `extension/weald/curio.json`，独立校验 16 张、64 行，R-233 逐卡核准，同名卡不合并。来源、图标和印刷数字漂移会使生成失败，不修改全局图标词典。核心 24 张目录约束保持不变；当地目录与通用卡由地点牌堆组合。效果按印刷顺序规划，Torch 只抑制负面效果，未知行继续整卡停点。见 [奇物审阅记录](../../../docs/reviews/weald-curio-review-2026-11-11.md)。
 
-`extension/cove/curio.json` 由 `buildCoveCurios` 生成，独立校验 16 张、64 行；仅词典已确认的压力与补给骰写入效果，其余行 **Q-186** 停点。见 [Cove 奇物审阅](../../../docs/reviews/cove-curio-review-2026-11-21.md)。
+## Cove 奇物与房间
 
-## Cove 房间
+`extension/cove/curio.json` 发布 16 张奇物的印刷行和核准效果。`room.json` 发布 9 张普通房和 3 张 Boss 房。`stygian_rooms.json` 发布按同地点房号关联的 9 张替换卡。三者各沿用内容类别的 schema 和来源字段。
 
-`extension/cove/room.json`（`ddbg-cove-room-v0`）由 `buildCoveRooms` 生成，包含普通房 `room:cove:01`–`09` 及 Boss 房 `room:cove:10`–`12`。Boss 房保留 `boss: true`、`poolEligible: false` 及各自的印刷来源。Cove 战役出征仍待接入。见 [Cove 房间审阅](../../../docs/reviews/cove-room-review-2026-11-22.md)。
+## Cove 板块
+
+`room_tile_catalog.json` 登记 12 面板块的印刷身份和房间关联。`room_tile_geometry.json` 发布已核准的区域、邻接、部署和战利品资料。运行时按正式房间入口校验几何与部署。 [Cove 开发计划](../../../docs/plans/cove-development-plan.md)
+
+## Cove 怪物与地点牌堆
+
+`monster_medium.json`、`monster_large.json` 发布 I 级普通怪物目录。`monster_medium_higher.json`、`monster_large_higher.json` 发布 II／III 级普通怪物目录。四份文件沿用 `ddbg-normalized-v0`。出征按等级与内容包从核准目录重建实例，指定怪物、Boss 与专属召唤物各按对应出征入口接入。
+
+## Cove 任务
+
+`quest_cards.json` 发布 I 级五张任务，`higher_quests.json` 发布 II／III 级十张任务。两份目录保留各自的 schema 标识、FRONT 印刷来源、分布和特殊规则行。
+
+## Cove Boss
+
+`boss_abilities.json` 发布 18 张能力与故事卡，`boss_combat_cards.json` 登记 9 张大型 Boss 战斗卡和 12 张专属召唤卡。三组 Boss 各有 `*_i.json` 和 `*_higher.json` 发布目录，正式战斗按 Boss、等级及出征来源读取。Shambler 两份目录由同一构建器发布 Q-195 说明。 [Q-195](../../../docs/rulings.md#q-195shambler-祭坛的地城房间阶段)
 
 ## Weald 普通房间与板块
 

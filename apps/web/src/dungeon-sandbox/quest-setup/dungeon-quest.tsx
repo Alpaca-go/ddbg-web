@@ -19,7 +19,7 @@ import type { BasicQuestId } from "../../../../../packages/data/src/shared/quest
 import { EmbarkPartyRosterBar } from "./embark-party-roster-bar";
 import { EmbarkSkillIconPicker } from "./embark-skill-icon-picker";
 import { DungeonSandbox } from "../dungeon-sandbox";
-import { QuestSaveControls } from "../quest-save-controls";
+import { QuestSaveControls } from "../save/quest-save-controls";
 import { useDungeonStore } from "../store";
 import { taskSources } from "../task-sources";
 import { TabletopFormalShell } from "../../tabletop/tabletop-formal-shell";
@@ -272,9 +272,13 @@ export function DungeonQuest() {
             aria-pressed={mode === "stygian"}
             onClick={() => setMode("stygian")}
             title={
-              contentPacks.includes("weald")
-                ? "Stygian：起始 0 金、Boss +1 Crit；核心 17 张 + Weald 9 张普通房 Stygian（Boss 房不替换）"
-                : "Stygian：起始 0 金、Boss +1 Crit，使用 17 张 Stygian 房间卡"
+              contentPacks.includes("weald") && contentPacks.includes("cove")
+                ? "Stygian：起始 0 金、Boss +1 Crit；核心 17 + Weald/Cove 各 9 张普通房 Stygian（Boss 房不替换）"
+                : contentPacks.includes("cove")
+                  ? "Stygian：起始 0 金、Boss +1 Crit；核心 17 + Cove 九张普通房 Stygian（Boss 房不替换）"
+                  : contentPacks.includes("weald")
+                    ? "Stygian：起始 0 金、Boss +1 Crit；核心 17 张 + Weald 9 张普通房 Stygian（Boss 房不替换）"
+                    : "Stygian：起始 0 金、Boss +1 Crit，使用 17 张 Stygian 房间卡"
             }
           >
             Stygian
@@ -282,9 +286,13 @@ export function DungeonQuest() {
         </div>
         {mode === "stygian" && (
           <p className="embark-roster-hint" data-testid="embark-stygian-warning">
-            {contentPacks.includes("weald")
-              ? "Stygian：起始 0 金；自有 Boss Abilities 的角色（含 Cauldron）技能 +1 Crit；核心 17 + Weald 九张普通房 Stygian（Boss 房不替换）。"
-              : "Stygian：起始 0 金，Boss +1 Crit，17 张普通房间使用 Stygian 卡。"}
+            {contentPacks.includes("weald") && contentPacks.includes("cove")
+              ? "Stygian：起始 0 金；自有 Boss Abilities 的角色（含 Cauldron）技能 +1 Crit；核心 17 + Weald/Cove 各九张普通房 Stygian（Boss 10–12 不替换）。"
+              : contentPacks.includes("cove")
+                ? "Stygian：起始 0 金，Boss +1 Crit；核心 17 + Cove 九张普通房 Stygian（Boss 10–12 不替换）。"
+                : contentPacks.includes("weald")
+                  ? "Stygian：起始 0 金；自有 Boss Abilities 的角色（含 Cauldron）技能 +1 Crit；核心 17 + Weald 九张普通房 Stygian（Boss 房不替换）。"
+                  : "Stygian：起始 0 金，Boss +1 Crit，17 张普通房间使用 Stygian 卡。"}
           </p>
         )}
       </header>

@@ -2,7 +2,7 @@ import wealdMedium from "../../../../packages/data/normalized/extension/weald/mo
 import wealdLarge from "../../../../packages/data/normalized/extension/weald/monster_large.json";
 import wealdCurios from "../../../../packages/data/normalized/extension/weald/curio.json";
 import { wealdCurioFileSchema } from "../../../../packages/data/src/shared/curios/curio";
-import { createTrinketPool } from "@ddbg/engine";
+import { createTrinketPool, loadCoveQuestSources } from "@ddbg/engine";
 import type { CoreQuestSources } from "@ddbg/engine";
 import { battleData } from "virtual:battle-data";
 import { battleData as questBattleData } from "virtual:quest-battle-data";
@@ -41,6 +41,7 @@ export const preBossTaskSources: CoreQuestSources = {
 };
 
 export const taskSources: CoreQuestSources = {
+  cove: loadCoveQuestSources(),
   weald: {
     medium: wealdMedium,
     large: wealdLarge,

@@ -2,10 +2,10 @@ import { expect, it } from "vitest";
 import printed from "../../../../../data/normalized/extension/weald/shrieker_i.json";
 import raw from "../../../../../data/extract/extension/weald/raw/monster_large.json";
 import { wealdShriekerContentSchema } from "../../../../../data/src/weald/bosses/shrieker/shrieker";
-import { wealdRoomTileSchema } from "../../../../../data/src/weald/tiles/room-tile";
+import { wealdRoomTileSchema } from "../../../../../data/src/weald/tiles/room-tile-geometry";
 import { WEALD_SHRIEKER_I_CONTENT as content } from "../../../../src/weald/bosses/shrieker/shrieker-i-content";
 import { shriekerIApprovedBattleAreas } from "../../../../src/weald/bosses/shrieker/shrieker-i-geometry";
-import { findWealdRoomTile } from "../../../../src/weald/rooms/room-catalog";
+import { findWealdRoomTile } from "../../../../src/weald/tiles/room-tile-catalog";
 import { wealdThreatPool } from "../../../../src/weald/bosses/threat-pool";
 it("R-261 核准 Shrieker／Nest I 独立数据、完整原始身份与技能", () => {
   expect(content.faces.map((f) => [f.life, f.speed, f.dodge])).toEqual([

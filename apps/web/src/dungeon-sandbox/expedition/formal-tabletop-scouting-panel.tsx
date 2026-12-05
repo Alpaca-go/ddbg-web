@@ -1,7 +1,7 @@
 import { RuinsBossRoomActions, ruinsBossRoomEntryVisible } from "./ruins-boss-room-actions";
 import { DarkestBossRoomActions, darkestBossRoomEntryVisible } from "./darkest-boss-room-actions";
 import { ExpeditionStartActions } from "./expedition-start-actions";
-import { CoreTrinketActions } from "../../core-trinket-actions";
+import { CoreTrinketActions } from "../../shared/core-trinket-actions";
 import { useState } from "react";
 import {
   canLeaveDungeon,
@@ -13,19 +13,19 @@ import {
   dungeonProvisionWindow,
   warmUpDarkRoomNeedsTorch,
 } from "@ddbg/engine";
-import type { DungeonState, GameState, PendingChoice } from "@ddbg/engine";
+import type { DungeonState, PendingChoice } from "@ddbg/engine";
 import { readBasicQuest } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import { restPoints } from "../../../../../packages/data/src/shared/quests/scout-rest";
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import { MonsterCardFace } from "../../card-art/monster-card-face";
 import { RoomCardFace } from "../../card-art/room-card-face";
-import { DungeonStanceOrder } from "../../dungeon-stance-order";
+import { DungeonStanceOrder } from "./dungeon-stance-order";
 import {
-  formatProvisionInventoryLine,
   formatProvisionUseButton,
   humanizeChoiceOptionLabel,
-} from "../../choice-display-label";
-import { provisionEffectLabels } from "../../provision-labels";
+} from "../../shared/choice-display-label";
+import { provisionEffectLabels } from "../../shared/provision-labels";
+import { provisionTallyLine } from "./provision-tally";
 import { curioEffectLabel } from "../curio-effect-label";
 import { FundraiserChoice } from "../fundraiser-choice";
 import {
@@ -36,17 +36,6 @@ import {
 import type { DungeonViewProps } from "../view-props";
 import { dungeonFlowStep } from "../../tabletop/phase/dungeon-flow-step";
 import { ReplacementHeroActions } from "./replacement-hero-actions";
-
-function provisionTallyLine(d: NonNullable<GameState["dungeon"]>): string {
-  const tallies = new Map<string, number>();
-  for (const p of d.explorationSetup!.provisions) {
-    tallies.set(p.face, (tallies.get(p.face) ?? 0) + 1);
-  }
-  const parts = [...tallies.entries()].map(([face, count]) =>
-    formatProvisionInventoryLine(face, count),
-  );
-  return parts.join(" · ") || "无";
-}
 
 function CurioBlock({
   card,
@@ -232,19 +221,22 @@ export function FormalTabletopScoutingPanel({
         {d.roomCards?.active &&
           (() => {
             const active = d.roomCards.active;
-            if (["room:weald:10", "room:weald:11", "room:weald:12"].includes(active.cardId)) {
-              const label =
-                active.cardId === "room:weald:10"
-                  ? "Hag"
-                  : active.cardId === "room:weald:11"
-                    ? "Shrieker"
-                    : "Brigand Pounder";
+            const bossLabel = {
+              "room:weald:10": "Hag",
+              "room:weald:11": "Shrieker",
+              "room:weald:12": "Brigand Pounder",
+              "room:cove:10": "Siren’s Room",
+              "room:cove:11": "Shambler’s Room",
+              "room:cove:12": "Drowned Crew Room",
+            } as Partial<Record<string, string>>;
+            const bossRoomName = bossLabel[active.cardId];
+            if (bossRoomName) {
               return (
                 <div className="panel" data-testid="dungeon-room-card">
                   <div className="dungeon-room-card-row">
-                    <RoomCardFace roomCardId={active.cardId} label={label} />
+                    <RoomCardFace roomCardId={active.cardId} label={bossRoomName} />
                     <div>
-                      <h3>{label}</h3>
+                      <h3>{bossRoomName}</h3>
                       <RuinsBossRoomActions dungeon={d} dispatch={dispatch} />
                     </div>
                   </div>

@@ -12,7 +12,7 @@ import { insertSummonInitiative, planSummonCrowding } from "../../../shared/core
 import { finishTurn } from "../../../shared/dungeon/encounter";
 import type { SkillStance } from "../../heroes/hero-skill";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
-import { readBossCombatEntry } from "../combat-entry";
+import { readBossCombatEntry } from "../boss-combat-entry";
 import { resolveEncounterBossScriptId } from "../encounter-rules";
 import { DARKEST_MAMMOTH_CYST_SCRIPT_ID } from "../darkest/darkest-mid-boss-scripts";
 import { DARKEST_MID_BOSS_MONSTER_STANCE_AREAS } from "../shuffling-horror/darkest-shuffling-horror-combat-runtime";

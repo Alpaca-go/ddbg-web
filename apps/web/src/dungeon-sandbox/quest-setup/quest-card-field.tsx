@@ -4,7 +4,7 @@ import type { BasicQuestId } from "../../../../../packages/data/src/shared/quest
 export type QuestCardOption = {
   readonly id: BasicQuestId;
   readonly name: string;
-  readonly restPoints: number;
+  readonly restPoints: number | null;
   readonly xpKind:
     | "all"
     | "treasure"
@@ -31,10 +31,16 @@ export function QuestGoalNotes({ quest }: { readonly quest: QuestCardOption }) {
           : "先领取八颗开局补给。"}
         {quest.id.startsWith("quest:weald:")
           ? "本趟使用 Weald 房间、板块和地点牌堆。"
-          : "普通遗迹全部九面已接通。"}
+          : quest.id.startsWith("quest:cove:")
+            ? "本趟使用 Cove 房间、奇物与地点牌堆。"
+            : "普通遗迹全部九面已接通。"}
       </p>
       <p>
-        柴火休息 {quest.restPoints} 点。
+        {quest.restPoints !== null ? (
+          <>柴火休息 {quest.restPoints} 点。</>
+        ) : (
+          <>卡面无印刷休息点数。</>
+        )}
         {quest.id === "quest:weald:p006"
           ? "每击杀1只 Hateful Virago 获得1XP，最多3XP。"
           : quest.id === "quest:weald:p010"

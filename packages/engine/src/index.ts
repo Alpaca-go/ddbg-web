@@ -80,8 +80,8 @@ export {
   moveEmbarkRosterSeatToSlot,
 } from "./shared/hamlet/embark-roster-placement";
 export type { EmbarkRosterSlotIndex } from "./shared/hamlet/embark-roster-placement";
-export { resolveSkillHeroHealth } from "./core/heroes/skill-hero-health";
-export type { SkillHeroHealth, SkillHeroHealthResult } from "./core/heroes/skill-hero-health";
+export { resolveSkillHeroHealth } from "./core/heroes/hero-skill-health";
+export type { SkillHeroHealth, SkillHeroHealthResult } from "./core/heroes/hero-skill-health";
 export type {
   SkillHealthEffect,
   SkillEffectsResolution,
@@ -205,8 +205,8 @@ export {
   darkestActEntryPending,
   enterDarkestDungeon,
   readDarkestDungeonEntryReadiness,
-} from "./core/darkest/darkest-entry";
-export type { DarkestDungeonEntryReadiness, DarkestQuestId } from "./core/darkest/darkest-entry";
+} from "./core/quests/darkest-entry";
+export type { DarkestDungeonEntryReadiness, DarkestQuestId } from "./core/quests/darkest-entry";
 export { visitGuild } from "./shared/hamlet/hamlet-guild";
 export {
   setEquippedSkills,
@@ -388,8 +388,25 @@ export {
   necroticFungusEntitiesForTile,
 } from "./weald/quests/necrotic-fungus";
 export {
+  coveMechanicsActive,
+  coveRoomTileBattleAreas,
+  coveZeroCapacityEndTurnRefusal,
+} from "./cove/mechanics";
+export { readCoveSampleAction } from "./cove/quests/water-sample";
+export { loadCoveQuestSources } from "./cove/quests/quest-sources";
+export { readCovePurifySignAction } from "./cove/quests/purify-sign";
+export { readCoveShipwreckSearchAction } from "./cove/quests/shipwrecks";
+export { readCoveCleanseTaintedTrinketAction } from "./cove/quests/tainted-trinkets";
+export {
   wealdMechanicsActive,
   wealdRoomTileBattleAreas,
   wealdZeroCapacityEndTurnRefusal,
 } from "./weald/mechanics";
 export { rebuildLocationQuestDecks } from "./shared/quest/location-quest-sources";
+
+export { buildShamblerCombatCatalog } from "./cove/bosses/shambler/shambler-i-projection";
+
+export {
+  buildDrownedCrewICombatCatalog,
+  buildDrownedCrewHigherCombatCatalog,
+} from "./cove/bosses/drowned-crew/drowned-crew-i-projection";

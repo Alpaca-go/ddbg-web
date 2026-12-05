@@ -4,7 +4,7 @@ import { rejectBattleCommand } from "../../../shared/battle/battle";
 import type { DungeonState } from "../../../shared/dungeon/dungeon";
 import type { SkillStance } from "../../heroes/hero-skill";
 import type { SpawnPlacement } from "../../../shared/core/spawn";
-import { isDarkestQuest } from "../../darkest/darkest-setup";
+import { isDarkestQuest } from "../../quests/darkest-setup";
 import { readDarkestBossEncounter } from "./darkest-content";
 import {
   darkestMidBossScriptIdForQuest,

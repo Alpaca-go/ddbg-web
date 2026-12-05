@@ -1,3 +1,4 @@
+import { printCardArtUrl } from "./print-art-url";
 import printMap from "./room-tile-print-art-map.json";
 
 export type RoomTileArtEntry = {
@@ -11,8 +12,6 @@ export type RoomTileArtEntry = {
   readonly reviewVerdict: string;
   readonly areaIds: readonly string[];
 };
-
-export const PRINT_CARD_ART_PUBLIC_PREFIX = "/print-card-art";
 
 export const ROOM_TILE_FACE_MANUAL_DIR = "manual/room-tile-faces";
 
@@ -33,13 +32,11 @@ export function lookupRoomTileArt(tileId: string): RoomTileArtEntry | undefined 
 }
 
 export function cachedPrintRoomTileUrl(entry: Pick<RoomTileArtEntry, "facePngRel">): string {
-  const rel = entry.facePngRel.replace(/^\//, "");
-  return `${PRINT_CARD_ART_PUBLIC_PREFIX}/${rel}`;
+  return printCardArtUrl(entry.facePngRel);
 }
 
 export function cachedPrintRoomTileRelUrl(pngRel: string): string {
-  const rel = pngRel.replace(/^\//, "");
-  return `${PRINT_CARD_ART_PUBLIC_PREFIX}/${rel}`;
+  return printCardArtUrl(pngRel);
 }
 
 /** Whole room-tile face URL for battle board underlay (no per-area crops). */

@@ -14,9 +14,11 @@ import { useDungeonProvision } from "../dungeon/dungeon-provision-use";
 import type { UseProvisionCommand } from "../core/provision-use";
 import { restoreTemporarySkillUpgrades } from "./hamlet-embark";
 import { resolveDungeonPressure } from "../dungeon/dungeon-pressure";
+import { beginCoveTaintedTrinketHamletReturn } from "../../cove/quests/tainted-trinkets";
+import { coveConsumeSetAsideActive } from "../../cove/quests/set-aside";
 
 /** R32 a-c已完成后，R-074按当前姿态顺序逐英雄转换；待选只续接，不重抽。 */
-function convertResolve(result: ApplyResult): ApplyResult {
+export function convertResolve(result: ApplyResult): ApplyResult {
   let d = result.state.dungeon!;
   const events: GameEvent[] = [...result.events];
   for (const id of d.hamletReturn!.order) {
@@ -187,7 +189,11 @@ export function beginReturnToHamlet(state: GameState): ApplyResult {
     return rejectBattleCommand(state, "意志持牌/牌堆不守恒，未开始回村");
   const recovered = recoverHamletPools(d, state.seed);
   if (recovered.status === "refused") return rejectBattleCommand(state, recovered.reason);
-  let next: DungeonState = recovered.dungeon;
+  const { coveSecuredRoomCardIds: _used, ...withReturnedRooms } = recovered.dungeon;
+  void _used;
+  let next: DungeonState = coveConsumeSetAsideActive(recovered.dungeon)
+    ? withReturnedRooms
+    : recovered.dungeon;
   // R34：任务结束归还铁匠临时技能（R-080归还目标可能已是Guild永久卡）。
   const restoredHeroes = restoreTemporarySkillUpgrades(next.heroes);
   // R32 b/c是回村重置；不作为治疗或探索升光事件，伤口和压力保持原值。
@@ -242,7 +248,7 @@ export function beginReturnToHamlet(state: GameState): ApplyResult {
     d.heroes.flatMap((h) => (h.resolveCardId ? [h.resolveCardId] : [])),
     state.seed,
   );
-  return convertResolve({
+  const prelude = {
     state: { ...state, dungeon: next },
     events: [
       {
@@ -250,7 +256,10 @@ export function beginReturnToHamlet(state: GameState): ApplyResult {
         message: "回村：弃牌洗回、移除状态、光照5、饰品正置；伤口/压力不恢复",
       },
     ],
-  });
+  } satisfies ApplyResult;
+  const tainted = beginCoveTaintedTrinketHamletReturn(prelude.state);
+  if (tainted?.pendingChoice) return { ...tainted, events: [...prelude.events, ...tainted.events] };
+  return convertResolve(prelude);
 }
 
 function recycleResolve(d: DungeonState, held: readonly string[], seed: number): DungeonState {

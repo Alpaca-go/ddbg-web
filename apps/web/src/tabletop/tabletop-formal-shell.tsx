@@ -28,7 +28,7 @@ import type { TabletopHeroState, TabletopQuestMeta, TabletopState } from "./tabl
 import { mergeTabletopDisplayState } from "./use-tabletop-display-state";
 import { useTabletopEntityName } from "./use-tabletop-entity-name";
 import { TabletopFormalUiProvider } from "./tabletop-formal-ui-context";
-import { questObjectiveProgressLine } from "../dungeon-sandbox/formal/quest-objective-line";
+import { questObjectiveProgressLine } from "../shared/quest-objective-line";
 import "./tabletop.css";
 
 type FormalUiAction =

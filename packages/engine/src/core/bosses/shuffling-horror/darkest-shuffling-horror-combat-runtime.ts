@@ -22,7 +22,7 @@ import { selectMonsterTarget, type MonsterTargetHero } from "../../../shared/cor
 import { passiveStress } from "../../../shared/core/passive";
 import { createRng } from "../../../shared/core/rng";
 import { insertSummonInitiative, planSummonCrowding } from "../../../shared/core/summon-crowding";
-import { readBossCombatEntry } from "../combat-entry";
+import { readBossCombatEntry } from "../boss-combat-entry";
 import { resolveEncounterBossScriptId } from "../encounter-rules";
 import { getBossScript } from "../registry";
 import { DARKEST_SHUFFLING_HORROR_SCRIPT_ID } from "../darkest/darkest-mid-boss-scripts";

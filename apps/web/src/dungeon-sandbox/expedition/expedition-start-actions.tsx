@@ -1,7 +1,32 @@
 import { getBossScript } from "@ddbg/engine";
-import type { DungeonState } from "@ddbg/engine";
+import type { Command, ContentPackId, DungeonState } from "@ddbg/engine";
 import type { DungeonDispatch } from "../view-props";
 import { needsInitialThreat } from "../initial-threat";
+
+function locationBossPoolEnabled(packs: readonly ContentPackId[] | undefined): boolean {
+  return !!packs?.includes("core") && (!!packs.includes("weald") || !!packs.includes("cove"));
+}
+
+function locationBossPoolBlurb(packs: readonly ContentPackId[] | undefined): string {
+  const parts = ["遗迹"];
+  if (packs?.includes("weald"))
+    parts.push("Weald（Hag、Brigand Pounder、Shrieker 的 I–III 级战斗已部分开放）");
+  if (packs?.includes("cove")) parts.push("Cove（Siren、Shambler、Drowned Crew；未核能力仍停点）");
+  return `将遗迹与 ${parts.slice(1).join("、") || "（无扩展地点）"} 在该战役等级下的 Boss 描述卡洗入同一堆，再随机确定迫近威胁。`;
+}
+
+function productionLocationThreatExtras(
+  packs: readonly ContentPackId[] | undefined,
+): Partial<Extract<Command, { type: "establishImminentThreat" }>> {
+  if (!packs?.includes("weald")) return {};
+  return {
+    pounderDungeonThreats: true,
+    pounderHamletThreats: true,
+    pounderBossBattles: true,
+    shriekerBossBattles: true,
+    wealdHigherBosses: true,
+  };
+}
 
 export function ExpeditionStartActions({
   dungeon,
@@ -15,10 +40,7 @@ export function ExpeditionStartActions({
   readonly dispatch: DungeonDispatch;
 }) {
   const missing = formal && needsInitialThreat(dungeon);
-  const locationBosses =
-    dungeon.contentPacks?.length === 2 &&
-    dungeon.contentPacks.includes("core") &&
-    dungeon.contentPacks.includes("weald");
+  const locationBosses = locationBossPoolEnabled(dungeon.contentPacks);
   const unavailable = dungeon.bossLocationSources && !!dungeon.unregisteredImminentThreatHold;
   const threat = dungeon.activeBossThreatScriptId
     ? getBossScript(dungeon.activeBossThreatScriptId)
@@ -35,7 +57,7 @@ export function ExpeditionStartActions({
         <div data-testid="initial-threat-setup">
           <p>
             {locationBosses
-              ? "从遗迹与 Weald 的七位 Boss 中随机确定迫近威胁。Weald 已开放 Hag、Brigand Pounder 与 Shrieker 的 I／II／III 级战斗。"
+              ? locationBossPoolBlurb(dungeon.contentPacks)
               : "新战役先从四名遗迹 Boss 中随机确定迫近威胁，再掷开局补给骰。"}
           </p>
           <button
@@ -47,11 +69,7 @@ export function ExpeditionStartActions({
                   ? {
                       locationBosses: true,
                       locationSources: true,
-                      pounderDungeonThreats: true,
-                      pounderHamletThreats: true,
-                      pounderBossBattles: true,
-                      shriekerBossBattles: true,
-                      wealdHigherBosses: true,
+                      ...productionLocationThreatExtras(dungeon.contentPacks),
                     }
                   : {}),
               })

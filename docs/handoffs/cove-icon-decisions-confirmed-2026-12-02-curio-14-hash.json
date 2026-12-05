@@ -1,0 +1,26 @@
+{
+  "confirmed_at": "2026-12-02",
+  "source": "Kyries 2026-12-02（Cove 扩展群）+ DDBG·开发裁定",
+  "rules": {
+    "keep_new_iconId": true,
+    "copy_existing_key_and_meaning": true,
+    "no_merged_into_field": true,
+    "note": "各建新 iconId，语义抄源词条；哈希不并入源 iconId（对照 #873 copy-key keep-hash）"
+  },
+  "approved": [
+    { "iconId": "eebbb64c26", "key": "bleed" },
+    { "iconId": "fd239b3b43", "key": "bleed" },
+    { "iconId": "d05cfb9165", "key": "blight" },
+    { "iconId": "604a7d83ac", "key": "debuff" },
+    { "iconId": "8585fa8523", "key": "debuff" },
+    { "iconId": "011ae63e02", "key": "gold" },
+    { "iconId": "bbe8342098", "key": "gold" },
+    { "iconId": "188b149a77", "key": "draw_negative_quirk" },
+    { "iconId": "bc4c4c71d2", "key": "draw_negative_quirk" },
+    { "iconId": "51ee2324e3", "key": "draw_negative_quirk" },
+    { "iconId": "4fbd5890e2", "key": "draw_positive_quirk" },
+    { "iconId": "4bfe02849b", "key": "draw_positive_quirk" },
+    { "iconId": "1951b03736", "key": "disease" },
+    { "iconId": "780a0a8ba6", "key": "draw_trinket" }
+  ]
+}

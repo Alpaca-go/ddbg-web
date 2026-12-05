@@ -6,6 +6,8 @@ import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema"
 import type { DungeonState } from "../dungeon/dungeon";
 import { dungeonMonsterPoolThrough } from "../core/monster-pool-runtime";
 import { createWealdHigherMonsterPoolState } from "../../weald/monsters/higher-monster-pool";
+import { createCoveHigherMonsterPoolState } from "../../cove/monsters/higher-monster-pool";
+import { createCoveLevelOneMonsterPoolState } from "../../cove/monsters/monster-pool";
 import {
   switchTrinketDungeonLevel,
   trinketPoolProblem,
@@ -76,23 +78,51 @@ export function switchWealdActPools(
   heroes: DungeonState["heroes"],
   contentPacks: readonly ContentPackId[],
 ): ActPoolSwitch {
+  return switchExpansionActPools(
+    "weald",
+    fromLevel,
+    monsterPool,
+    trinketPool,
+    heroes,
+    contentPacks,
+  );
+}
+
+export function switchExpansionActPools(
+  location: "weald" | "cove",
+  fromLevel: 1 | 2,
+  monsterPool: MonsterPool,
+  trinketPool: TrinketPool,
+  heroes: DungeonState["heroes"],
+  contentPacks: readonly ContentPackId[],
+): ActPoolSwitch {
   const blocked = (reason: string): ActPoolSwitch => ({ kind: "blocked", reason });
-  if (!contentPacks.includes("weald")) return blocked("Weald 升幕须已选扩展包（W-02）");
+  if (!contentPacks.includes(location)) return blocked(`${location} 升幕须已选对应扩展包`);
   if (
     ![1, 2].includes(fromLevel) ||
-    monsterPool.location !== "weald" ||
-    !monsterPoolCatalogValidForLocation(monsterPool, "weald", fromLevel) ||
+    monsterPool.location !== location ||
+    !monsterPoolCatalogValidForLocation(monsterPool, location, fromLevel) ||
     monsterPool.active
   )
-    return blocked("升幕需要完整 Weald 怪物目录、有效源等级且无活动遭遇");
+    return blocked(`升幕需要完整 ${location} 怪物目录、有效源等级且无活动遭遇`);
   if (fromLevel === 1 && monsterPool.wealdSourceVersion === "higher-v1")
     return blocked("I 级升幕不能从高等级怪物版本状态提交");
   const removed = monsterPool.permanentlyRemovedCombatCardIds ?? [];
   const expected = dungeonMonsterPoolThrough(monsterPool, fromLevel).map((m) => m.instanceId);
-  const oldCatalog = dungeonMonsterPoolThrough(monsterPool, fromLevel);
+  const oldCatalog = dungeonMonsterPoolThrough(
+    location === "cove" ? { ...monsterPool, permanentlyRemovedCombatCardIds: [] } : monsterPool,
+    fromLevel,
+  );
+  const coveEarlierCatalog =
+    location === "cove" && fromLevel === 2
+      ? dungeonMonsterPoolThrough(
+          createCoveLevelOneMonsterPoolState({ core: monsterPool.cards, contentPacks }),
+          1,
+        )
+      : [];
   if (
     new Set(removed).size !== removed.length ||
-    removed.some((id) => !oldCatalog.some((m) => m.cardId === id))
+    removed.some((id) => ![...oldCatalog, ...coveEarlierCatalog].some((m) => m.cardId === id))
   )
     return blocked("怪物永久移出记录重复或含非当前/先前等级卡牌");
   if (monsterPool.remaining === null && monsterPool.discarded.length)
@@ -112,12 +142,18 @@ export function switchWealdActPools(
   if ("reason" in switched) return blocked(switched.reason);
   const afterIssue = trinketPoolProblem(switched, heroes);
   if (afterIssue) return blocked(afterIssue);
-  const higher = createWealdHigherMonsterPoolState({
+  const createHigher =
+    location === "cove" ? createCoveHigherMonsterPoolState : createWealdHigherMonsterPoolState;
+  // 地点池沿用正式出征的同级目录，遗迹由 switchRuinsActPools 处理累加。
+  const higher = createHigher({
     core: monsterPool.cards,
-    contentPacks: ["core", "weald"],
+    contentPacks,
     level: nextLevel,
   });
-  const nextExpected = dungeonMonsterPoolThrough(higher, nextLevel).map((m) => m.instanceId);
+  const nextExpected = dungeonMonsterPoolThrough(
+    location === "cove" ? { ...higher, permanentlyRemovedCombatCardIds: removed } : higher,
+    nextLevel,
+  ).map((m) => m.instanceId);
   const carry = actual.filter((id) => nextExpected.includes(id));
   const added = nextExpected.filter((id) => !carry.includes(id));
   const nextPool: MonsterPool = {

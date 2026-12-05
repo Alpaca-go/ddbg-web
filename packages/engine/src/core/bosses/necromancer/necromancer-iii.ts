@@ -5,10 +5,7 @@ import {
 } from "../../../../../data/src/core/bosses/necromancer/necromancer";
 import { getBossScript, registerBossScript } from "../registry";
 import { DEFAULT_BOSS_BATTLE_RULES } from "../rules";
-import {
-  defaultBossSlotPlacementHook,
-  defaultFaceTheThreatEmbarkHook,
-} from "../default-boss-hooks";
+import { defaultBossSlotPlacementHook, defaultFaceTheThreatEmbarkHook } from "../boss-hooks";
 import type { BossScriptDefinition } from "../types";
 
 export const NECROMANCER_III_SCRIPT_ID = "boss:ruins:necromancer:3" as const;

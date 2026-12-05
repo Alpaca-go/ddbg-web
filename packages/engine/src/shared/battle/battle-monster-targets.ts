@@ -5,7 +5,10 @@ import { distance, rejectBattleCommand, skillTargetView, writeResolution } from 
 import type { BattleEntity } from "./battle";
 import { applySkillHealth } from "./battle-health";
 import { applyBattleSkillStatuses } from "./battle-skill-status";
-import { multiTargetHealthEffects, projectActorWounds } from "../../core/heroes/skill-actor-health";
+import {
+  multiTargetHealthEffects,
+  projectActorWounds,
+} from "../../core/heroes/hero-skill-actor-health";
 import type { ApplyResult, GameState, MonsterSkillTargetsResolvedEvent } from "../core/command";
 import { monsterCombatThreatDamageBonus } from "../../core/bosses/threat-passive-runtime";
 import { stygianBossCritApplies } from "../../core/bosses/stygian-boss-crit";
@@ -26,6 +29,7 @@ import {
   TEMPLAR_IMPALER_MONSTER_CARD_ID,
 } from "../../core/bosses/templars/darkest-templars-skills-acc";
 import { templarsProductionCombatActive } from "../../core/bosses/templars/templars-i-deploy";
+import { resolveCoveMonsterSkillTriggers } from "../../cove/bosses/monster-action";
 
 const stances = ["aggressive", "defensive", "ranged", "support"];
 
@@ -70,6 +74,9 @@ export function playMonsterSkillTargets(
     },
     target: skillTargetView(target, battle),
     areaDistance: steps,
+    ...(battle.areas.some((area) => area.id === target.areaId && area.monsterAttackAccuracyBonus)
+      ? { roomAccuracyBonus: 1 as const }
+      : {}),
     light: battle.light,
     targetsInArea: targets.length,
     targetAreaLower:
@@ -323,5 +330,7 @@ export function playMonsterSkillTargets(
     resolutions,
   );
   if (roomApplied.events.some((event) => event.type === "commandRefused")) return roomApplied;
-  return intents.length ? roomApplied : recordMonsterSkill(roomApplied, continuation, casualtyIds);
+  if (intents.length) return roomApplied;
+  const recorded = recordMonsterSkill(roomApplied, continuation, casualtyIds);
+  return resolveCoveMonsterSkillTriggers(state, recorded, actor.id, command.skillSlot, "multiple");
 }

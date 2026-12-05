@@ -1,6 +1,6 @@
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { createBattleState, rejectBattleCommand } from "../../../shared/battle/battle";
-import { buildBossHeroEntities } from "../../../core/bosses/deploy-heroes";
+import { buildBossHeroEntities } from "../../../core/bosses/hero-deploy";
 import { resolveBossScriptIdForQuest } from "../../../core/bosses/quest-bridge";
 import { getBossScript } from "../../../core/bosses/registry";
 import { createLootState } from "../../../shared/trinkets/loot";

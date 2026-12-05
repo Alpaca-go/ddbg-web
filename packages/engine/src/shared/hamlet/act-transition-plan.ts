@@ -14,8 +14,11 @@ import {
   imminentThreatPoolForCampaign,
   type RuinsBossIdentity,
 } from "../../core/bosses/threat-description-catalog";
-import { wealdThreatPool } from "../../weald/bosses/threat-pool";
-import { WEALD_BOSS_IDENTITIES, type WealdBossIdentity } from "../../weald/catalog";
+import { locationThreatPool } from "../../core/bosses/location-threat-pool";
+import type { ContentPackId } from "../../../../data/src/shared/content-packs";
+import type { CoveBossIdentity } from "../../cove/catalog";
+import { buildCoveHigherMonsterPool } from "../../cove/monsters/higher-monster-pool";
+import type { WealdBossIdentity } from "../../weald/catalog";
 import { questIdsForLocationDeck } from "./hamlet-location-quest-draw";
 import { buildWealdHigherMonsterPool } from "../../weald/monsters/higher-monster-pool";
 
@@ -49,7 +52,11 @@ export function buildRuinsActTransitionPlan(
       ...removedQuestIds,
       ...basicQuests
         .filter(
-          (q) => q.level <= fromLevel && q.id !== "quest:p019" && q.expeditionRegion !== "weald",
+          (q) =>
+            q.level <= fromLevel &&
+            q.id !== "quest:p019" &&
+            q.expeditionRegion !== "weald" &&
+            q.expeditionRegion !== "cove",
         )
         .map((q) => q.id),
     ]),
@@ -89,15 +96,34 @@ export function buildWealdActTransitionPlan(
   defeatedWealdBosses: readonly WealdBossIdentity[],
   removedQuestIds: readonly string[],
 ) {
-  if (
-    ![1, 2].includes(fromLevel) ||
-    defeatedRuinsBosses.length + defeatedWealdBosses.length !== fromLevel ||
-    new Set(defeatedRuinsBosses).size !== defeatedRuinsBosses.length ||
-    defeatedRuinsBosses.some((id) => !RUINS_BOSS_IDENTITIES.includes(id)) ||
-    new Set(defeatedWealdBosses).size !== defeatedWealdBosses.length ||
-    defeatedWealdBosses.some((id) => !WEALD_BOSS_IDENTITIES.includes(id))
-  )
-    throw new Error("升幕计划须有对应幕次的不重复战役 Boss 击败记录（遗迹与 Weald 合计）");
+  return buildLocationActTransitionPlan(fromLevel, removedQuestIds, {
+    contentPacks: ["core", "weald"],
+    wealdHigherBosses: true,
+    defeatedRuinsBossIdentities: defeatedRuinsBosses,
+    defeatedWealdBossIdentities: defeatedWealdBosses,
+  });
+}
+
+export function buildLocationActTransitionPlan(
+  fromLevel: 1 | 2,
+  removedQuestIds: readonly string[],
+  campaign: {
+    readonly contentPacks: readonly ContentPackId[];
+    readonly wealdHigherBosses?: true;
+    readonly defeatedRuinsBossIdentities: readonly RuinsBossIdentity[];
+    readonly defeatedWealdBossIdentities: readonly WealdBossIdentity[];
+    readonly defeatedCoveBossIdentities?: readonly CoveBossIdentity[];
+  },
+) {
+  const packs = campaign.contentPacks;
+  const hasCove = packs.includes("cove");
+  const wealdReady = packs.includes("weald") && campaign.wealdHigherBosses === true;
+  const total =
+    campaign.defeatedRuinsBossIdentities.length +
+    (wealdReady ? campaign.defeatedWealdBossIdentities.length : 0) +
+    (hasCove ? (campaign.defeatedCoveBossIdentities?.length ?? 0) : 0);
+  if (![1, 2].includes(fromLevel) || total !== fromLevel)
+    throw new Error("升幕计划须有对应幕次的不重复战役 Boss 击败记录");
   if (
     new Set(removedQuestIds).size !== removedQuestIds.length ||
     removedQuestIds.some((id) => {
@@ -106,23 +132,31 @@ export function buildWealdActTransitionPlan(
       if (quest.level > fromLevel) return true;
       if ("bossQuest" in quest && quest.bossQuest) return true;
       if (quest.expeditionRegion === "weald") return !wealdOrdinaryQuestId(id);
-      return quest.expeditionRegion !== undefined && quest.expeditionRegion !== "ruins";
+      return (
+        quest.expeditionRegion !== undefined &&
+        quest.expeditionRegion !== "ruins" &&
+        quest.expeditionRegion !== "cove"
+      );
     })
   )
     throw new Error("任务移出记录须为当前或先前等级的普通任务（遗迹或 Weald）");
   const toLevel = (fromLevel + 1) as 2 | 3;
-  const higherTasks = "tasks-v1" as const;
+  const higherTasks = wealdReady ? ("tasks-v1" as const) : undefined;
+  const olderLevels = fromLevel === 1 ? ([1] as const) : ([1, 2] as const);
   const retiredQuestIds = [
     ...new Set([
       ...removedQuestIds,
-      ...([1, 2, 3] as const)
-        .filter((level) => level <= fromLevel)
-        .flatMap((level) =>
-          questIdsForLocationDeck("weald", level, ["core", "weald"], higherTasks),
-        ),
+      ...olderLevels.flatMap((level) => [
+        ...questIdsForLocationDeck("weald", level, packs, higherTasks),
+        ...questIdsForLocationDeck("cove", level, packs),
+      ]),
       ...basicQuests
         .filter(
-          (q) => q.level <= fromLevel && q.id !== "quest:p019" && q.expeditionRegion !== "weald",
+          (q) =>
+            q.level <= fromLevel &&
+            q.id !== "quest:p019" &&
+            q.expeditionRegion !== "weald" &&
+            q.expeditionRegion !== "cove",
         )
         .map((q) => q.id),
     ]),
@@ -130,24 +164,16 @@ export function buildWealdActTransitionPlan(
   return {
     fromLevel,
     toLevel,
-    imminentThreatDescriptionCardIds: [
-      ...wealdThreatPool(
-        {
-          contentPacks: ["core", "weald"],
-          wealdHigherBosses: true,
-          defeatedRuinsBossIdentities: defeatedRuinsBosses,
-          defeatedWealdBossIdentities: defeatedWealdBosses,
-        },
-        toLevel,
-      ),
-    ],
+    imminentThreatDescriptionCardIds: [...locationThreatPool(campaign, toLevel)],
     retiredQuestIds,
     nextOrdinaryQuestIds: [
-      ...questIdsForLocationDeck("weald", toLevel, ["core", "weald"], higherTasks),
+      ...(hasCove ? questIdsForLocationDeck("ruins", toLevel) : []),
+      ...questIdsForLocationDeck("weald", toLevel, packs, higherTasks),
+      ...questIdsForLocationDeck("cove", toLevel, packs),
     ],
     retainExistingMonsterInstances: true as const,
-    addedMonsterInstances: buildWealdHigherMonsterPool({
-      contentPacks: ["core", "weald"],
+    addedMonsterInstances: (hasCove ? buildCoveHigherMonsterPool : buildWealdHigherMonsterPool)({
+      contentPacks: packs,
       core: monsters,
       level: toLevel,
     }).map((m) => ({ instanceId: m.instanceId, cardId: m.cardId })),

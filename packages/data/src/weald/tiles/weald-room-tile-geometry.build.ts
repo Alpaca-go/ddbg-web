@@ -1,5 +1,5 @@
 import { printIcon, printSourceIcon } from "../../shared/print-icons";
-import { wealdRoomTileSchema, type WealdRoomTile } from "./room-tile";
+import { wealdRoomTileSchema, type WealdRoomTile } from "./room-tile-geometry";
 
 const MARKER = {
   hero_aggressive_start: printSourceIcon(

@@ -38,7 +38,7 @@ import {
   legacyWealdBossRoomReasons,
   legacyWealdDistributionSources,
   legacyWealdRoomEffects,
-} from "../../weald/legacy-save-metadata";
+} from "../../weald/quests/legacy-save-metadata";
 
 const coreMonsterRuleMigrations = [
   ...CORE_MONSTER_ATTACKS.map(({ id, name, slot, attack, effects }) => ({
@@ -64,6 +64,7 @@ const coreMonsterRuleMigrations = [
       id === TIME_HEALS_ALL.id && slot === TIME_HEALS_ALL.slot ? TIME_HEALS_ALL.effects : undefined,
   })),
 ];
+import { upgradeLegacyCoveCurioRows } from "../../cove/quests/legacy-curio";
 
 const legacyRulePaths: Readonly<Record<string, readonly string[]>> = {
   actor_damage_bonus: ["actorDamage"],
@@ -559,6 +560,7 @@ export function upgradeLegacyCatalogRules(
             upgradeFields(upgradeCurioStop(old, current), current, {
               active: upgradeCurioBlock,
               last: upgradeCurioBlock,
+              cards: (old, current) => upgradeLegacyCoveCurioRows(old, current, equal),
             }),
           darkest: (old, current) =>
             upgradeFields(old, current, { ordinaryDeployment: upgradeDeployment }),

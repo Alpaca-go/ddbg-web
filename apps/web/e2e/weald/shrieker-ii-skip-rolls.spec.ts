@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { ssrTest } from "../core/ssr-test";
+import { ssrTest } from "../helpers/ssr-test";
 import { createServer } from "vite";
 import { fileURLToPath } from "node:url";
 import type { GameState } from "../../../../packages/engine/src/shared/core/command";

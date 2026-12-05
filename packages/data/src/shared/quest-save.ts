@@ -1,6 +1,6 @@
 import { CORE_TRINKET_IDS } from "../core/trinkets/core-trinket-bindings";
 import { z } from "zod";
-import { basicQuests, type BasicQuestId } from "./quests/basic-quests";
+import { basicQuests, isFormalCoveHigherTaskQuest, type BasicQuestId } from "./quests/basic-quests";
 import { HERO_SKILL_TRINKET_IDS } from "../core/heroes/hero-skill-trinkets";
 import { contentPacksSchema } from "./content-packs";
 
@@ -57,6 +57,7 @@ export const savedCommandSchema = z.union([
   commandObject({ type: z.literal("restDungeon"), printedRestBudget: z.literal(true).optional() }),
   commandObject({
     type: z.literal("startBattle"),
+    coveShanties: z.union([z.literal(true), z.literal("stance-tie")]).optional(),
     wealdUnprepared: z.literal(true).optional(),
     wealdPrecious: z.literal(true).optional(),
     wealdAbyssalPuff: z.literal(true).optional(),
@@ -76,6 +77,14 @@ export const savedCommandSchema = z.union([
   commandObject({ type: z.literal("deployCollectorI") }),
   commandObject({ type: z.literal("deployCollectorII") }),
   commandObject({ type: z.literal("deployCollectorIII") }),
+  commandObject({ type: z.literal("deploySiren") }),
+  commandObject({ type: z.literal("deployShambler") }),
+  commandObject({ type: z.literal("deployDrownedCrew") }),
+  commandObject({
+    type: z.literal("useShamblersAltar"),
+    ...actor,
+    tileSection: z.enum(["C", "I"]),
+  }),
   commandObject({ type: z.literal("deployHagI") }),
   commandObject({ type: z.literal("deployHagHigher") }),
   commandObject({ type: z.literal("deployPounderI") }),
@@ -104,6 +113,7 @@ export const savedCommandSchema = z.union([
     pounderBossBattles: z.literal(true).optional(),
     shriekerBossBattles: z.literal(true).optional(),
     wealdHigherBosses: z.literal(true).optional(),
+    coveHigherBosses: z.literal(true).optional(),
   }),
   commandObject({ type: z.literal("advanceRuinsAct") }),
   commandObject({ type: z.literal("enterDarkestDungeon") }),
@@ -188,6 +198,15 @@ export const savedCommandSchema = z.union([
     type: z.enum([
       "lootTreasureChest",
       "hideAndHeal",
+      "coveStashSearch",
+      "coveUnearth",
+      "coveHideout",
+      "coveOldStorageSearch",
+      "gatherCoveWaterSample",
+      "purifyCoveEldritchSign",
+      "coveShipwreckSearch",
+      "cleanseCoveTaintedTrinket",
+      "coveBlessedIdol",
       "hallAscension",
       "destroyEvilEye",
       "eldritchVault",
@@ -284,6 +303,7 @@ const phase3QuestIds = basicQuests
   .filter(
     (q) =>
       q.level === 1 ||
+      isFormalCoveHigherTaskQuest(q.id) ||
       q.expeditionRegion === "darkestDungeon" ||
       q.id === "quest:p019" ||
       q.id === "quest:weald:p015" ||
@@ -306,7 +326,10 @@ export const questStartSchema = z.strictObject({
     .enum([
       "hamlet-quest-draw:ruins-two",
       "hamlet-quest-draw:weald-two",
+      "hamlet-quest-draw:cove-two",
       "hamlet-quest-draw:split-one-each",
+      "hamlet-quest-draw:split-ruins-cove",
+      "hamlet-quest-draw:split-weald-cove",
     ])
     .optional(),
   contentPacks: contentPacksSchema.optional(),
@@ -351,6 +374,7 @@ export const questStartSchema = z.strictObject({
     ])
     .optional(),
   legacyCardReviewCommandCount: z.int().min(1).max(10000).optional(),
+  legacyCoveCurioCommandCount: z.int().min(1).max(10000).optional(),
   seed: z.int().min(0).max(0xffffffff),
   questId: z.enum(phase3QuestIds),
   mode: z.enum(["standard", "radiant", "stygian"]),

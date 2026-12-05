@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { PRINT_CARD_ART_PUBLIC_PREFIX } from "../card-art/resolve-print-hero-skill-art";
+import { PRINT_CARD_ART_PUBLIC_PREFIX } from "../card-art/print-art-url";
 import { TabletopRasterImage } from "./tabletop-raster-image";
 
 export type TabletopPieceAspect = "skill" | "room" | "quest" | "quest-map" | "monster" | "square";

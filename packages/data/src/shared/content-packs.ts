@@ -22,7 +22,12 @@ export const CONTENT_PACKS = [
     name: "Warrens",
     description: "Swine Prince I、The Flesh I；地点战役尚未开放",
   },
-  { id: "cove", name: "Cove", description: "Siren I；地点战役尚未开放" },
+  {
+    id: "cove",
+    name: "Cove",
+    description:
+      "I 级普通任务（p001–p005）与 Siren／Shambler／Drowned Crew；II／III 出征与威胁脚本部分 hold",
+  },
 ] as const;
 
 /** R-214：最终战的补印 Reflection 属于核心盒，只登记两张已核实的卡。 */

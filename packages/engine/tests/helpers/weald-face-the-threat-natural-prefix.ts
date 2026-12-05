@@ -150,7 +150,7 @@ function settle(game: GameState, log: Command[], options: WealdNaturalActOneDriv
 const hamletSkillTargetOrder = ["hero-0", "hero-1", "hero-2", "hero-3"] as const;
 
 /** 公会升级后技能槽变宽；在下次出征前补满已拥有技能（R-051）。 */
-function normalizeSkillSlots(game: GameState, log: Command[]) {
+export function normalizeSkillSlots(game: GameState, log: Command[]) {
   let state = game;
   for (const hero of state.dungeon!.heroes) {
     if (hero.dead) continue;
@@ -282,7 +282,7 @@ function pickHamletActionCommand(
   return undefined;
 }
 
-function prepareHamlet(
+export function prepareHamlet(
   game: GameState,
   log: Command[],
   options: WealdNaturalActOneDriveOptions = {},
@@ -310,7 +310,7 @@ function prepareHamlet(
   return prepareHamletDay(state, log, options);
 }
 
-function prepareHamletDay(
+export function prepareHamletDay(
   game: GameState,
   log: Command[],
   options: WealdNaturalActOneDriveOptions,

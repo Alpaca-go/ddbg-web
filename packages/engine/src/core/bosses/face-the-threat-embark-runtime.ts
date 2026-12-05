@@ -4,7 +4,7 @@ import { rejectBattleCommand } from "../../shared/battle/battle";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { questsForCampaignLevel } from "../../shared/hamlet/campaign-quest-pool";
 import { readCampaignLevel } from "../../shared/hamlet/hamlet-campaign";
-import { FACE_EMBARK_WIRING_HOLD } from "./default-boss-hooks";
+import { FACE_EMBARK_WIRING_HOLD } from "./boss-hooks";
 import { runFaceTheThreatEmbarkForQuest } from "./face-the-threat-hooks";
 import { FACE_THE_THREAT_QUEST_ID, isFaceTheThreatQuestId } from "./quest-bridge";
 import type { BossCombatEntryRefs, BossFaceTheThreatEmbarkPlan, BossScriptId } from "./types";
@@ -121,6 +121,7 @@ function faceTheThreatQuestContext(
     | "pounderBossBattles"
     | "shriekerBossBattles"
     | "wealdHigherBosses"
+    | "coveHigherBosses"
     | "contentPacks"
   >,
 ): import("./types").FaceTheThreatQuestContext {
@@ -129,6 +130,7 @@ function faceTheThreatQuestContext(
     campaignLevel: readCampaignLevel(d),
     ...(d.contentPacks ? { contentPacks: d.contentPacks } : {}),
     ...(d.wealdHigherBosses ? { wealdHigherBosses: true as const } : {}),
+    ...(d.coveHigherBosses ? { coveHigherBosses: true as const } : {}),
     ...(d.shriekerBossBattles ? { shriekerBossBattles: true as const } : {}),
     ...(d.pounderBossBattles ? { pounderBossBattles: true as const } : {}),
   };
@@ -186,6 +188,7 @@ export function requireFaceTheThreatEmbarkPlanForSandbox(
     | "pounderBossBattles"
     | "shriekerBossBattles"
     | "wealdHigherBosses"
+    | "coveHigherBosses"
     | "contentPacks"
   >,
 ): StoredFaceTheThreatEmbarkPlan {

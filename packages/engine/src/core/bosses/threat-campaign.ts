@@ -3,7 +3,7 @@ import type { DungeonState } from "../../shared/dungeon/dungeon";
 import type { HamletEventState } from "../../shared/hamlet/hamlet-event";
 import { combatCardIdForPoolInstance } from "../../shared/core/monster-pool-runtime";
 import { readExpeditionRoomRegion } from "../../shared/dungeon/expedition-room-catalog";
-import { readBossCombatEntry } from "./combat-entry";
+import { readBossCombatEntry } from "./boss-combat-entry";
 import { ensureCampaignBossScriptsRegistered } from "../../shared/core/registry";
 import { bossEnabledForPacks } from "../../../../data/src/shared/content-packs";
 import { getBossScript } from "./registry";
@@ -33,16 +33,17 @@ export function readEffectiveBossThreatScriptId(d: DungeonState): BossScriptId |
 }
 
 /** R-273：Boss 脚本身份自带地点；未知地点不套用跨地点判断。 */
-export function bossScriptLocation(scriptId: BossScriptId): "ruins" | "weald" | undefined {
+export function bossScriptLocation(scriptId: BossScriptId): "ruins" | "weald" | "cove" | undefined {
   if (scriptId.startsWith("boss:weald:")) return "weald";
   if (scriptId.startsWith("boss:ruins:")) return "ruins";
+  if (scriptId.startsWith("boss:cove:")) return "cove";
   return undefined;
 }
 
 /**
  * R-273（Kyries 2026-11-18）：地牢侧威胁能力只在 Boss 所属地点的地牢生效。
  * 跨地点任务不应用该 Boss 的地牢侧能力；村庄侧能力不受影响。
- * 尚未接入地点制的旧脚本（如 Warrens／Cove 试验）保持原行为。
+ * 尚未接入地点制的旧脚本（如 Warrens 试验）保持原行为；Cove 三 Boss 已纳入地点过滤。
  */
 export function activeBossThreatMatchesDungeonLocation(d: DungeonState): boolean {
   const scriptId = readEffectiveBossThreatScriptId(d);
@@ -50,7 +51,11 @@ export function activeBossThreatMatchesDungeonLocation(d: DungeonState): boolean
   const location = bossScriptLocation(scriptId);
   if (!location) return true;
   const dungeonLocation =
-    d.bossExpeditionRegion === "weald" ? "weald" : readExpeditionRoomRegion(d);
+    d.bossExpeditionRegion === "weald"
+      ? "weald"
+      : d.bossExpeditionRegion === "cove"
+        ? "cove"
+        : readExpeditionRoomRegion(d);
   return location === dungeonLocation;
 }
 

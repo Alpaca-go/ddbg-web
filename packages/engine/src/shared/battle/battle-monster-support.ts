@@ -1,7 +1,8 @@
+import { COVE_PELAGIC_SHAMAN_CARD_ID } from "../../../../data/src/cove/monsters/monster-pool";
 import { distance, rejectBattleCommand } from "./battle";
 import type { ApplyResult, GameState } from "../core/command";
 import { finishTurn } from "../dungeon/encounter";
-import { resolveDarkestMonsterSupport } from "../../core/darkest/darkest-monster-support";
+import { resolveDarkestMonsterSupport } from "../../core/monsters/darkest-monster-support";
 import { addStatusStack, statusProjection, type StatusEffect } from "../core/status";
 import { applyBattleShuffles } from "./battle-shuffle";
 import { CORE_MONSTER_NO_ACC } from "../../../../data/src/core/monsters/core-monster-no-acc";
@@ -16,14 +17,21 @@ export type MonsterSupportResolvedEvent = {
   readonly message: string;
 };
 
-export function isDarkestSupportSkill(cardId: string | undefined, slot: number): boolean {
-  return CORE_MONSTER_NO_ACC.some(
-    ({ id, slot: skillSlot, rule }) =>
-      id === cardId && skillSlot === slot && rule.side === "ally" && !("heal" in rule),
+/** 已核实的怪物友方技能；目标与选招仍由印刷数据决定（R20/R24）。 */
+export function isMonsterSupportSkill(cardId: string | undefined, slot: number): boolean {
+  return (
+    CORE_MONSTER_NO_ACC.some(
+      ({ id, slot: skillSlot, rule }) =>
+        id === cardId && skillSlot === slot && rule.side === "ally" && !("heal" in rule),
+    ) ||
+    (cardId === COVE_PELAGIC_SHAMAN_CARD_ID && slot === 2)
   );
 }
 
-export function playDarkestSupportSkill(
+/** 旧名保留给核心盒调用点。 */
+export const isDarkestSupportSkill = isMonsterSupportSkill;
+
+export function playMonsterSupportSkill(
   state: GameState,
   actorId: string,
   targetId: string,
@@ -41,7 +49,7 @@ export function playDarkestSupportSkill(
     !card ||
     actor.life !== card.life ||
     actor.wounds >= card.life ||
-    !isDarkestSupportSkill(card.id, slot) ||
+    !isMonsterSupportSkill(card.id, slot) ||
     !target ||
     target.side !== "monster" ||
     target.dead ||

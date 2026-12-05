@@ -1,7 +1,7 @@
 import { shriekerINestAllowsEntry } from "../../weald/bosses/shrieker/shrieker-i-nest";
 import { isPounderMatchmanAction } from "../../weald/bosses/pounder/pounder-i-turn";
 import { withTeleporterAdjacency } from "../../core/rooms/darkest-06-teleporters-battle";
-import { isDarkestSupportSkill } from "./battle-monster-support";
+import { isMonsterSupportSkill } from "./battle-monster-support";
 import { isPyreCard } from "../../core/bosses/fanatic/pyre-skill";
 import {
   isCollectedVestalCard,
@@ -19,6 +19,11 @@ import {
   preferEldritchPowerMoveOptions,
   scoreEldritchPowerApproachSteps,
 } from "../../core/rooms/darkest-05-eldritch-power-chamber-battle";
+import {
+  afterCoveMonsterPositioned,
+  coveCircleOfProtectionMoveRefusal,
+} from "../../cove/rooms/battle-circle-of-protection";
+import { coveEffectiveMonsterSpeed } from "../../cove/rooms/room-speed";
 
 export type MoveMonsterToRangeCommand = {
   readonly type: "moveMonsterToRange";
@@ -343,7 +348,7 @@ export function moveMonsterToRange(
       !(
         (isCollectedVestalCard(card?.id) ||
           isBoneBearerRally(card?.id, action.skillSlot) ||
-          isDarkestSupportSkill(card?.id, action.skillSlot) ||
+          isMonsterSupportSkill(card?.id, action.skillSlot) ||
           matchmanAction) &&
         target.side === "monster"
       )) ||
@@ -367,7 +372,7 @@ export function moveMonsterToRange(
   const probe =
     matchmanAction ||
     isCollectedVestalCard(card.id) ||
-    isDarkestSupportSkill(card.id, action.skillSlot) ||
+    isMonsterSupportSkill(card.id, action.skillSlot) ||
     isBoneBearerRally(card.id, action.skillSlot) ||
     isPyreCard(card.id)
       ? { status: "resolved" as const }
@@ -407,7 +412,9 @@ export function moveMonsterToRange(
     battle.areas
       .filter(
         (area) =>
-          area.id === origin.id || shriekerINestAllowsEntry(battle.entities, actor, area.id),
+          area.id === origin.id ||
+          (shriekerINestAllowsEntry(battle.entities, actor, area.id) &&
+            !coveCircleOfProtectionMoveRefusal(state, actor.id, area.id)),
       )
       .map((area) => area.id),
   );
@@ -424,6 +431,7 @@ export function moveMonsterToRange(
   if (!inRange(origin) && !unreachable) {
     if (!Number.isSafeInteger(card.speed) || card.speed! < 0)
       return rejectBattleCommand(state, "缺少已核实 Speed 非负整数");
+    const moveSpeed = coveEffectiveMonsterSpeed(state, actor, card.speed!);
     const living = battle.entities.filter((entity) => !entity.dead && entity.id !== actor.id);
     if (
       living.some(
@@ -434,7 +442,7 @@ export function moveMonsterToRange(
       return rejectBattleCommand(state, "缺少占格数，不能猜容量占用");
     const reachable = movementAreas.filter((area) => {
       const steps = distance(movementAreas, origin.id, area.id);
-      return steps !== null && steps <= card.speed!;
+      return steps !== null && steps <= moveSpeed;
     });
     if (reachable.some((area) => !Number.isSafeInteger(area.capacity) || area.capacity! < 0))
       return rejectBattleCommand(state, "移动候选区域缺少已核实容量");
@@ -569,7 +577,7 @@ export function moveMonsterToRange(
       candidates.find((candidate) => candidate.id === chosenDisplacement) ?? candidates[0]!;
     displaced = { entityId: selected.entityId, from: to, to: selected.to };
   }
-  const next: GameState = {
+  const next: GameState = afterCoveMonsterPositioned({
     ...state,
     battle: {
       ...battle,
@@ -586,7 +594,7 @@ export function moveMonsterToRange(
         ),
       ),
     },
-  };
+  });
   const event: MonsterPositionedEvent = {
     type: "monsterPositioned",
     actorId: actor.id,

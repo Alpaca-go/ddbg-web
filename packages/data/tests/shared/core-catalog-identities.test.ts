@@ -3,7 +3,11 @@ import rooms from "../../normalized/corebox/room.json";
 import tiles from "../../normalized/corebox/room_tile_geometry.json";
 import stygian from "../../normalized/corebox/stygian_rooms.json";
 import coveCurios from "../../normalized/extension/cove/curio.json";
+import coveQuests from "../../normalized/extension/cove/quest_cards.json";
+import coveHigherQuests from "../../normalized/extension/cove/higher_quests.json";
 import coveRooms from "../../normalized/extension/cove/room.json";
+import coveTiles from "../../normalized/extension/cove/room_tile_geometry.json";
+import coveStygian from "../../normalized/extension/cove/stygian_rooms.json";
 import wealdMedium from "../../normalized/extension/weald/monster_medium.json";
 import wealdLarge from "../../normalized/extension/weald/monster_large.json";
 import wealdHigherMonsters from "../../normalized/extension/weald/higher_monsters.json";
@@ -58,7 +62,11 @@ it("核心和扩展正式目录的实体 ID 唯一，核心 Boss 引用解析到
     ...ruinsAbilities.cards,
     ...darkestAbilities.cards,
     ...coveCurios.cards,
+    ...coveQuests.cards,
+    ...coveHigherQuests.cards,
     ...coveRooms.cards,
+    ...coveTiles.tiles,
+    ...coveStygian.cards,
     ...wealdCurios.cards,
     ...wealdRooms.cards,
     ...wealdTiles.tiles,
@@ -87,18 +95,23 @@ it("核心和扩展正式目录的实体 ID 唯一，核心 Boss 引用解析到
 });
 
 it("房间、板块、替换牌和任务预留引用闭合", () => {
-  const standard = new Map([...rooms.cards, ...wealdRooms.cards].map((room) => [room.id, room]));
+  const standard = new Map(
+    [...rooms.cards, ...wealdRooms.cards, ...coveRooms.cards].map((room) => [room.id, room]),
+  );
   expect(new Set(tiles.tiles.map((tile) => tile.roomId))).toEqual(
     new Set(rooms.cards.map((room) => room.id)),
   );
   expect(new Set(wealdTiles.tiles.map((tile) => tile.roomId))).toEqual(
     new Set(wealdRooms.cards.filter((room) => !room.boss).map((room) => room.id)),
   );
-  for (const tile of [...tiles.tiles, ...wealdTiles.tiles]) {
+  expect(new Set(coveTiles.tiles.map((tile) => tile.roomId))).toEqual(
+    new Set(coveRooms.cards.map((room) => room.id)),
+  );
+  for (const tile of [...tiles.tiles, ...wealdTiles.tiles, ...coveTiles.tiles]) {
     expect(standard.get(tile.roomId)?.number).toBe(tile.number);
     expect(tile.id.replace("room_tile:", "room:")).toBe(tile.roomId);
   }
-  for (const replacement of [...stygian.cards, ...wealdStygian.cards]) {
+  for (const replacement of [...stygian.cards, ...wealdStygian.cards, ...coveStygian.cards]) {
     expect(standard.get(replacement.replacesCardId)?.number).toBe(replacement.number);
     expect(replacement.id.replace("stygian_room:", "room:")).toBe(replacement.replacesCardId);
   }
@@ -106,6 +119,7 @@ it("房间、板块、替换牌和任务预留引用闭合", () => {
   const locations = new Map([
     ...rooms.cards.map((room) => [room.id, room.location] as const),
     ...wealdRooms.cards.map((room) => [room.id, room.location] as const),
+    ...coveRooms.cards.map((room) => [room.id, room.location] as const),
   ]);
   for (const quest of basicQuests) {
     const reserved =

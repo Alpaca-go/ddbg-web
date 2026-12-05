@@ -10,6 +10,7 @@ import {
   prepareHagIObjectiveRoom,
   prepareHagHigherObjectiveRoom,
 } from "../../weald/bosses/hag/hag-i-deploy";
+import { prepareCoveBossObjectiveRoom } from "../../cove/bosses/boss-deploy";
 import { roomCatalogSchema } from "../../../../data/src/core/rooms/room";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import { rejectBattleCommand } from "../../shared/battle/battle";
@@ -107,6 +108,12 @@ export function prepareBossObjectiveRoom(state: GameState): ApplyResult {
     ["boss:weald:hag:2", "boss:weald:hag:3"].includes(d.activeBossThreatScriptId ?? "")
   )
     return prepareHagHigherObjectiveRoom(state);
+  if (d.activeBossThreatScriptId?.startsWith("boss:cove:siren:"))
+    return prepareCoveBossObjectiveRoom(state, "siren");
+  if (d.activeBossThreatScriptId?.startsWith("boss:cove:shambler:"))
+    return prepareCoveBossObjectiveRoom(state, "shambler");
+  if (d.activeBossThreatScriptId?.startsWith("boss:cove:drowned-crew:"))
+    return prepareCoveBossObjectiveRoom(state, "drowned-crew");
   const scriptId = resolveBossScriptIdForQuest(FACE_THE_THREAT_QUEST_ID, d);
   const registered = scriptId ? getBossScript(scriptId)?.combatEntry : undefined;
   const family = (Object.keys(rooms) as (keyof typeof rooms)[]).find((key) =>

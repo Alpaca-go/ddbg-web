@@ -1,3 +1,4 @@
+import { printCardArtUrl } from "./print-art-url";
 import printMap from "./curio-print-art-map.json";
 
 export type PrintCurioFaceEntry = {
@@ -23,8 +24,6 @@ const byId = new Map<string, PrintCurioArtCard>(
   (printMap.cards as PrintCurioArtCard[]).map((card) => [card.id, card]),
 );
 
-export const PRINT_CARD_ART_PUBLIC_PREFIX = "/print-card-art";
-
 export function lookupPrintCurioFace(
   curioId: string,
   face: "front" | "back" = "front",
@@ -35,8 +34,7 @@ export function lookupPrintCurioFace(
 }
 
 export function cachedPrintCurioUrl(entry: Pick<PrintCurioFaceEntry, "pngRel">): string {
-  const rel = entry.pngRel.replace(/^\//, "");
-  return `${PRINT_CARD_ART_PUBLIC_PREFIX}/${rel}`;
+  return printCardArtUrl(entry.pngRel);
 }
 
 export function printCurioArtMapMeta() {

@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { ssrTest } from "./ssr-test";
+import { ssrTest } from "../helpers/ssr-test";
 import { createServer } from "vite";
 import { fileURLToPath } from "node:url";
 
@@ -57,7 +57,7 @@ test("自然Collector I任务存档：页面读取、开战、保存刷新后继
   }
   await page.goto("/");
   await page.evaluate(async (save) => {
-    const path = "/src/dungeon-sandbox/quest-save-storage.ts";
+    const path = "/src/dungeon-sandbox/save/quest-save-storage.ts";
     const { writeLocalQuestSave } = await import(/* @vite-ignore */ path);
     await writeLocalQuestSave(JSON.stringify(save));
   }, save);

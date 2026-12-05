@@ -1,3 +1,4 @@
+import { printCardArtUrl } from "./print-art-url";
 import printMap from "./quest-print-art-map.json";
 
 export type PrintQuestFaceEntry = {
@@ -26,8 +27,6 @@ const byId = new Map<string, PrintQuestArtCard>(
   (printMap.cards as PrintQuestArtCard[]).map((card) => [card.id, card]),
 );
 
-export const PRINT_CARD_ART_PUBLIC_PREFIX = "/print-card-art";
-
 export function lookupPrintQuestFace(
   questId: string,
   face: "front" | "back" = "front",
@@ -38,8 +37,7 @@ export function lookupPrintQuestFace(
 }
 
 export function cachedPrintQuestUrl(entry: Pick<PrintQuestFaceEntry, "pngRel">): string {
-  const rel = entry.pngRel.replace(/^\//, "");
-  return `${PRINT_CARD_ART_PUBLIC_PREFIX}/${rel}`;
+  return printCardArtUrl(entry.pngRel);
 }
 
 export function printQuestArtMapMeta() {

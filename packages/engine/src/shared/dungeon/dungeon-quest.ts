@@ -10,6 +10,10 @@ import {
   circleOfWitchesQuestSummarySchema,
   disinfectionQuestSummarySchema,
   wealdSpecialTaskSummarySchema,
+  coveTestTheWatersQuestSummarySchema,
+  covePurifySignQuestSummarySchema,
+  coveShipwrecksQuestSummarySchema,
+  coveTaintedTrinketsQuestSummarySchema,
 } from "../../../../data/src/shared/quest-summary";
 import {
   matchesQuestCounts,
@@ -20,6 +24,7 @@ import type { ApplyResult, GameState } from "../core/command";
 import type { DungeonState } from "./dungeon";
 import { fungalResearchXpFromBroughtBack } from "../../weald/quests/p001-fungal-research-quest";
 import { disinfectionXpFromOakCount } from "../../weald/quests/p003-disinfection-quest";
+import { coveSampleXpFromWounds, coveUnitXpFromCount } from "../../cove/quests/quest-xp";
 
 export const FUNDRAISER_PROMPT =
   "Fundraiser：可捐献任意不超过余额的整数金币。每 20 金币得 1 XP，最多 3 XP。0 金币表示不捐献。";
@@ -280,6 +285,96 @@ export function summarizeDungeonQuest(state: GameState): ApplyResult {
         {
           type: "dungeonUpdated",
           message: `${quest.name}：击杀 Crone ${kills} 只，每名英雄与驿站待发 ${xpPerHero} XP；于兑换剩余补给并完成回村时发放`,
+        },
+      ],
+    };
+  }
+  if (quest.id === "quest:cove:p001") {
+    const wounds = d.coveSampleWoundCount ?? 0;
+    if (!Number.isSafeInteger(wounds) || wounds < 0 || wounds > 6)
+      return refuse("Test the Waters 样本伤口计数无效");
+    const xpPerHero = coveSampleXpFromWounds(wounds, quest.roomsPerXp);
+    const questSummary = coveTestTheWatersQuestSummarySchema.parse({
+      questId: quest.id,
+      name: quest.name,
+      clearedRoomIds,
+      sampleWoundCount: wounds,
+      xpPerHero,
+      stagecoachXp: xpPerHero,
+      awarded: false,
+    });
+    return {
+      state: { ...state, dungeon: { ...d, questSummary } },
+      events: [
+        {
+          type: "dungeonUpdated",
+          message: `${quest.name}：样本伤口标记 ${wounds}，待发 ${xpPerHero} XP（1 XP / 2 samples）`,
+        },
+      ],
+    };
+  }
+  if (quest.id === "quest:cove:p005") {
+    const signs = d.coveEldritchPurifiedCount ?? 0;
+    const xpPerHero = coveUnitXpFromCount(signs, quest.roomsPerXp);
+    const questSummary = covePurifySignQuestSummarySchema.parse({
+      questId: quest.id,
+      name: quest.name,
+      clearedRoomIds,
+      signsPurified: signs,
+      xpPerHero,
+      stagecoachXp: xpPerHero,
+      awarded: false,
+    });
+    return {
+      state: { ...state, dungeon: { ...d, questSummary } },
+      events: [
+        {
+          type: "dungeonUpdated",
+          message: `${quest.name}：净化 ${signs} 次，待发 ${xpPerHero} XP（1 XP / Eldritch Sign purified）`,
+        },
+      ],
+    };
+  }
+  if (quest.id === "quest:cove:p014") {
+    const idols = d.coveShipwreckIdolCount ?? 0;
+    const xpPerHero = coveUnitXpFromCount(idols, quest.roomsPerXp);
+    const questSummary = coveShipwrecksQuestSummarySchema.parse({
+      questId: quest.id,
+      name: quest.name,
+      clearedRoomIds,
+      idolsFound: idols,
+      xpPerHero,
+      stagecoachXp: xpPerHero,
+      awarded: false,
+    });
+    return {
+      state: { ...state, dungeon: { ...d, questSummary } },
+      events: [
+        {
+          type: "dungeonUpdated",
+          message: `${quest.name}：idol ${idols}，待发 ${xpPerHero} XP（1 XP / Per Idol found）`,
+        },
+      ],
+    };
+  }
+  if (quest.id === "quest:cove:p015") {
+    const cleansed = d.coveCleansedTrinketCount ?? 0;
+    const xpPerHero = coveUnitXpFromCount(cleansed, quest.roomsPerXp);
+    const questSummary = coveTaintedTrinketsQuestSummarySchema.parse({
+      questId: quest.id,
+      name: quest.name,
+      clearedRoomIds,
+      trinketsCleansed: cleansed,
+      xpPerHero,
+      stagecoachXp: xpPerHero,
+      awarded: false,
+    });
+    return {
+      state: { ...state, dungeon: { ...d, questSummary } },
+      events: [
+        {
+          type: "dungeonUpdated",
+          message: `${quest.name}：净化饰品 ${cleansed} 件，待发 ${xpPerHero} XP（1 XP / Cleansed Trinket）`,
         },
       ],
     };

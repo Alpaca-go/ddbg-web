@@ -17,6 +17,7 @@ import {
   applyBossThreatCreepingSicknessEndOfHamletDay,
   transferCreepingSicknessBuildingWoundsToHero,
 } from "../../core/bosses/threat-passive-runtime";
+import { drownedCrewRepayGoldDelta } from "../../cove/bosses/drowned-crew/drowned-crew-hamlet-repay";
 import { grantGraveyardVirtue } from "./hamlet-graveyard";
 import {
   hauntedHamletCommandProblem,
@@ -276,12 +277,13 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
       (command.serviceId !== "removeQuirks" && ids.length)
     )
       return rejectBattleCommand(state, "建筑选项或怪癖选择无效");
+    const repay = drownedCrewRepayGoldDelta(d);
     const cost =
-      service.effect === "quirks" && ids.length === 2
+      (service.effect === "quirks" && ids.length === 2
         ? service.level === 3
           ? 4
           : 5
-        : service.cost;
+        : service.cost) + repay;
     if (d.gold < cost) return rejectBattleCommand(state, "共享金币不足，未支付或消耗行动");
     const transferred = transferCreepingSicknessBuildingWoundsToHero(d, hero, service.building);
     if (transferred.status === "refused") return rejectBattleCommand(state, transferred.reason);

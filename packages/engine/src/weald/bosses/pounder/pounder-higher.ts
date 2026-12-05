@@ -1,6 +1,6 @@
 import { WEALD_POUNDER_HIGHER_CONTENT } from "./pounder-higher-content";
 import { DEFAULT_BOSS_BATTLE_RULES } from "../../../core/bosses/rules";
-import { defaultFaceTheThreatEmbarkHook } from "../../../core/bosses/default-boss-hooks";
+import { defaultFaceTheThreatEmbarkHook } from "../../../core/bosses/boss-hooks";
 import { getBossScript, registerBossScript } from "../../../core/bosses/registry";
 import type { BossScriptDefinition } from "../../../core/bosses/types";
 

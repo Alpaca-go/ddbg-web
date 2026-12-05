@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { wealdRoomTileSchema } from "../../../src/weald/tiles/room-tile";
-import { buildWealdRoomTiles } from "../../../src/weald/tiles/room-tile.build";
+import { wealdRoomTileSchema } from "../../../src/weald/tiles/room-tile-geometry";
+import { buildWealdRoomTiles } from "../../../src/weald/tiles/room-tile-geometry.build";
 
 const builtTiles = buildWealdRoomTiles();
 

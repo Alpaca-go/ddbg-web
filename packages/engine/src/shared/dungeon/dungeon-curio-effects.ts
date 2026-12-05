@@ -1,7 +1,12 @@
 import { COLLECTOR_CURIO_THEFT_MAX_ROLL } from "../../../../data/src/core/bosses/collector/collector";
 import { shriekerSkipsProvisionRolls } from "../../weald/bosses/shrieker/shrieker-provision-version";
 import { curioRewardTheft } from "../../core/bosses/ruins/higher-ruins-threat";
-import { planCurioEffects } from "../../../../data/src/shared/curios/curio";
+import {
+  buildCurioResolutionSteps,
+  isNegativeCurioEffect,
+  type CurioEffect,
+} from "../../../../data/src/shared/curios/curio";
+import { coveCurioNegativeEffectsOnly } from "../../cove/quests/curio-quest";
 import { dungeonCurioCatalogValid } from "./dungeon-curio-catalog";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
 import type { DungeonState } from "./dungeon";
@@ -118,20 +123,26 @@ export function resolveCurioRows(state: GameState): ApplyResult {
   )
     return block("Curio与英雄 / 未完成骰面不一致，保持停点");
   if (hero.dead) return complete(state, d, events);
-  const plan = planCurioEffects(card, active.protected);
-  if (plan.status === "pending")
+  const resolved = buildCurioResolutionSteps(card, active.protected);
+  if (resolved.status === "pending")
     return block(
-      `${card.id} p${card.source.page} 效果行待复核：${plan.rows.map((r) => `${r.printed}（${r.reason}）`).join("；")}；整张卡暂缓结算`,
+      `${card.id} p${card.source.page} 效果行待复核：${resolved.rows.map((r) => `${r.printed}（${r.reason}）`).join("；")}；整张卡暂缓结算`,
     );
-  const effects = plan.effects;
+  const steps =
+    active.roomId !== undefined && coveCurioNegativeEffectsOnly(d)
+      ? resolved.steps.filter(({ effect }) => isNegativeCurioEffect(effect))
+      : resolved.steps;
   const index = active.effectIndex ?? 0;
+  const remainingEffects = steps
+    .slice(index)
+    .flatMap((step) => (step.tag === "effect" ? [step.effect] : []));
   if (
     !Number.isInteger(index) ||
     !Number.isSafeInteger(state.seed) ||
     !Number.isSafeInteger(d.cursor) ||
     d.cursor < 0 ||
     index < 0 ||
-    index > effects.length ||
+    index > steps.length ||
     !Number.isSafeInteger(d.gold) ||
     d.gold < 0 ||
     (d.lootPool && d.lootPool.gold !== d.gold) ||
@@ -139,28 +150,28 @@ export function resolveCurioRows(state: GameState): ApplyResult {
     hero.stress < 0 ||
     hero.stress > 9 ||
     !Number.isSafeInteger(
-      d.gold + effects.slice(index).reduce((sum, e) => sum + (e.type === "gold" ? e.amount : 0), 0),
+      d.gold + remainingEffects.reduce((sum, e) => sum + (e.type === "gold" ? e.amount : 0), 0),
     )
   )
     return block("金币 / 压力 / 行序数据无效");
   // 依赖资料预检，不因未知防御或缩减目录先执行半张卡。
-  if (effects.some((e) => e.type === "drawDisease" || e.type === "drawQuirk")) {
+  if (remainingEffects.some((e) => e.type === "drawDisease" || e.type === "drawQuirk")) {
     if (!d.conditions) return block("Curio需要完整怪癖 / 疾病资料（35 / 11张），奖惩接口缺资料");
     const problem = conditionPoolProblem(d.conditions, d.heroes);
     if (problem) return block(problem);
   }
   if (
-    effects.some((e) => e.type === "status" || e.type === "drawDisease") &&
+    remainingEffects.some((e) => e.type === "status" || e.type === "drawDisease") &&
     (!d.battleCatalog || !readHeroPassiveDefence(d.battleCatalog, hero))
   )
     return block("Curio状态需要获批完整英雄抗性 / 免疫，尚未结算本卡");
-  if (effects.some((e) => e.type === "drawTrinket")) {
+  if (remainingEffects.some((e) => e.type === "drawTrinket")) {
     if (!d.trinkets || d.explorationSetup?.dungeonLevel !== d.trinkets.level)
       return block("饰品奖励缺完整当前等级牌堆，或地牢与饰品池等级不一致");
     const problem = trinketPoolProblem(d.trinkets, d.heroes);
     if (problem) return block(problem);
   }
-  if (effects.some((e) => e.type === "rollProvision")) {
+  if (remainingEffects.some((e) => e.type === "rollProvision")) {
     const pool = d.explorationSetup?.provisions;
     if (
       !pool ||
@@ -176,10 +187,10 @@ export function resolveCurioRows(state: GameState): ApplyResult {
     void _reason;
     d = { ...d, curio: { ...d.curio!, active: { ...draw, effectIndex: next } } };
   };
-  for (let i = index; i < effects.length; i++) {
+  for (let i = index; i < steps.length; i++) {
     const holder = d.heroes.find((h) => h.id === hero.id)!;
     if (holder.dead) return complete(state, d, events);
-    const effect = effects[i]!;
+    const effect: CurioEffect = steps[i]!.effect;
     if (effect.type === "gold" || effect.type === "drawTrinket") {
       d = curioRewardTheft(d, state.seed);
       if ((d.curio!.active!.collectorTheftRoll ?? 10) <= COLLECTOR_CURIO_THEFT_MAX_ROLL) {

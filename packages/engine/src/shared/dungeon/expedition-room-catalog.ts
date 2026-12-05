@@ -1,15 +1,18 @@
 import { basicQuests, readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 import { roomCatalogSchema } from "../../../../data/src/core/rooms/room";
 import { wealdRoomCatalogSchema } from "../../../../data/src/weald/rooms/room";
+import { coveExpeditionRoomPoolSchema } from "../../../../data/src/cove/rooms/room-pool";
 import type { DungeonState } from "./dungeon";
 
-export type ExpeditionRoomRegion = "ruins" | "weald";
+export type ExpeditionRoomRegion = "ruins" | "weald" | "cove";
 
 export const ORDINARY_EXPEDITION_ROOM_COUNT = 9 as const;
 
 export function expeditionRegionForQuestId(questId: string | undefined): ExpeditionRoomRegion {
   const quest = questId ? basicQuests.find((q) => q.id === questId) : undefined;
-  return quest?.expeditionRegion === "weald" ? "weald" : "ruins";
+  if (quest?.expeditionRegion === "weald") return "weald";
+  if (quest?.expeditionRegion === "cove") return "cove";
+  return "ruins";
 }
 
 export function readExpeditionRoomRegion(
@@ -21,23 +24,24 @@ export function readExpeditionRoomRegion(
   if (
     d.locationBossThreats &&
     d.bossLocationSources &&
-    d.bossExpeditionRegion === "weald" &&
+    (d.bossExpeditionRegion === "weald" || d.bossExpeditionRegion === "cove") &&
     d.questDistribution?.questId === "quest:p019"
   )
-    return "weald";
+    return d.bossExpeditionRegion;
   return expeditionRegionForQuestId(readBasicQuest(d.questDistribution)?.id);
 }
 
 export function expeditionRoomCatalogParses(cards: unknown, region: ExpeditionRoomRegion): boolean {
-  return region === "weald"
-    ? wealdRoomCatalogSchema.safeParse(cards).success
-    : roomCatalogSchema.safeParse(cards).success;
+  if (region === "weald") return wealdRoomCatalogSchema.safeParse(cards).success;
+  if (region === "cove") return coveExpeditionRoomPoolSchema.safeParse(cards).success;
+  return roomCatalogSchema.safeParse(cards).success;
 }
 
 export function ordinaryRoomCardsInCatalog<
   T extends { readonly id: string; readonly location: string; readonly boss?: boolean },
 >(cards: readonly T[], region: ExpeditionRoomRegion): readonly T[] {
   if (region === "weald") return cards.filter((c) => c.location === "weald" && !c.boss);
+  if (region === "cove") return cards.filter((c) => c.location === "cove" && !c.boss);
   return cards.filter((c) => c.location === "ruins" && !c.boss);
 }
 

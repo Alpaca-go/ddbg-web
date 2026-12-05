@@ -27,7 +27,14 @@ export type MonsterTargetSelection =
   | { readonly status: "refused"; readonly reason: string };
 
 const stances: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
-const priorities = ["Closest", "Furthest", "Most Wounded", "Most Stressed", "Crowded"];
+const priorities = [
+  "Closest",
+  "Furthest",
+  "Most Wounded",
+  "Most Wounded Monster",
+  "Most Stressed",
+  "Crowded",
+];
 
 /**
  * 说明书 §6.10（R24）、R-024、R-048。读取规范化 target 文字，确定单目标
@@ -55,6 +62,12 @@ export function selectMonsterTarget(
   if (heroes.some((hero) => typeof hero.dead !== "boolean"))
     return refused("必须提供已核实的英雄死亡标记");
   const living = heroes.filter((hero) => !hero.dead);
+  if (priority === "Most Wounded Monster") {
+    const target = living.sort(
+      (a, b) => b.wounds - a.wounds || stances.indexOf(a.stance) - stances.indexOf(b.stance),
+    )[0];
+    return target ? { status: "selected", targetId: target.id } : { status: "noFiniteTarget" };
+  }
   if (!living.length) return refused("没有存活英雄目标");
   if (priority === "Crowded" && living.some((hero) => !hero.areaId))
     return refused("Crowded 需要已核实的英雄区域");

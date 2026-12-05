@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { applyCommand, type GameState } from "../../../src/shared/core/command";
 import { createBattleState, type BattleEntity } from "../../../src/shared/battle/battle";
 import { coreQuestSources } from "../../helpers/core-quest";
-import { WEALD_APPROVED_ROOM_TILES } from "../../../src/weald/rooms/room-catalog";
+import { WEALD_APPROVED_ROOM_TILES } from "../../../src/weald/tiles/room-tile-catalog";
 import {
   necroticFungusEntitiesForTile,
   NECROTIC_FUNGUS_MONSTER_CARD,

@@ -7,9 +7,20 @@ import {
   basicQuests,
 } from "../../../../data/src/shared/quests/basic-quests";
 import { sandboxExpeditionEmbarkBlockReason } from "../../../../data/src/shared/quests/quest-map-pairing";
-import { isSandboxWealdEmbarkQuest } from "../../../../data/src/shared/quests/basic-quests";
+import {
+  isFormalCoveHigherEmbarkQuest,
+  isFormalCoveHigherTaskQuest,
+  isSandboxCoveEmbarkQuest,
+  isSandboxWealdEmbarkQuest,
+} from "../../../../data/src/shared/quests/basic-quests";
 import { rebuildLocationQuestDecks } from "../quest/location-quest-sources";
 import { WEALD_APPROVED_ROOM_CARDS } from "../../weald/rooms/room-catalog";
+import { COVE_APPROVED_ROOM_CARDS } from "../../cove/rooms/room-catalog";
+import {
+  mergeCoveExpeditionMonsters,
+  type CoveQuestSources,
+} from "../../cove/quests/quest-sources";
+import { assignCoveTaintedTrinketsOnEmbark } from "../../cove/quests/tainted-trinkets";
 import { pickEmbarkQuestMapLayout } from "../../../../data/src/shared/quests/quest-map-pairing";
 import type { BasicQuestId } from "../../../../data/src/shared/quests/basic-quests";
 import type { CurioCard } from "../../../../data/src/shared/curios/curio";
@@ -34,19 +45,13 @@ import {
 
 import { placeFaceTheThreatRooms } from "../../core/bosses/edge-room-placement";
 
-import { setupDarkestDungeon, isDarkestQuest } from "../../core/darkest/darkest-setup";
+import { setupDarkestDungeon, isDarkestQuest } from "../../core/quests/darkest-setup";
 import type { GameState } from "../core/command";
 import { sourcesForContentPacks } from "../core/content-packs";
 import {
   normalizeContentPacks,
   type ContentPackId,
 } from "../../../../data/src/shared/content-packs";
-
-export type CoveQuestSources = {
-  readonly curios: readonly CurioCard[];
-  readonly rooms: readonly import("../../../../data/src/cove/rooms/room").CoveRoomCard[];
-  readonly bossRoomSources: readonly import("../../../../data/src/cove/rooms/room").CoveBossRoomCard[];
-};
 
 export type CoreQuestSources = {
   readonly weald?: import("../quest/location-quest-sources").WealdQuestSources;
@@ -110,11 +115,18 @@ export function createCoreDungeonQuest(
     (!whispering || initialQuestDrawMode !== undefined || !contentPacks?.includes("weald"))
   )
     throw new Error("Whispering Woods 需要显式版本、Weald 包与单任务入口");
+  const formalCoveStygianHigher =
+    mode === "stygian" &&
+    quest?.expeditionRegion === "cove" &&
+    isFormalCoveHigherEmbarkQuest(questId);
   const sandboxEmbarkOk =
     quest &&
     (quest.level === 1 ||
       ("bossQuest" in quest && quest.bossQuest) ||
       isSandboxWealdEmbarkQuest(questId) ||
+      isSandboxCoveEmbarkQuest(questId) ||
+      isFormalCoveHigherTaskQuest(questId) ||
+      formalCoveStygianHigher ||
       whispering ||
       advanced);
   const locationBlock = quest
@@ -123,9 +135,11 @@ export function createCoreDungeonQuest(
         questId,
         contentPacks,
         wealdHigherQuestOffers,
+        mode,
       )
     : null;
-  if (locationBlock && !whispering && !advanced) throw new Error(locationBlock);
+  if (locationBlock && !whispering && !advanced && !formalCoveStygianHigher)
+    throw new Error(locationBlock);
   if (!basicQuestEnabledForContentPacks(questId, contentPacks))
     throw new Error("任务与所选内容包不一致，未创建地牢");
   if (
@@ -200,8 +214,11 @@ export function createCoreDungeonQuest(
   const problem = trinketPoolProblem(trinkets, heroes);
   if (problem) throw new Error(problem);
   const wealdSandbox = quest?.expeditionRegion === "weald";
+  const coveSandbox = quest?.expeditionRegion === "cove";
   if (wealdSandbox && (!contentPacks?.includes("weald") || !sources.weald))
     throw new Error("Weald 沙盒出征需要已选内容包与完整核准来源");
+  if (coveSandbox && (!contentPacks?.includes("cove") || !sources.cove))
+    throw new Error("Cove 沙盒出征需要已选内容包与完整核准来源");
   const decks = wealdSandbox
     ? rebuildLocationQuestDecks(
         sources,
@@ -210,7 +227,9 @@ export function createCoreDungeonQuest(
         contentPacks,
         advanced ? "weald-tasks-v1" : whispering ? "weald-higher-v1" : undefined,
       )
-    : rebuildCoreQuestDecks(sources);
+    : coveSandbox
+      ? rebuildLocationQuestDecks(sources, "cove", quest.level, contentPacks)
+      : rebuildCoreQuestDecks(sources);
   const draw = initialQuestDrawMode
     ? drawInitialQuestOffers(seed, contentPacks, initialQuestDrawMode)
     : undefined;
@@ -230,7 +249,11 @@ export function createCoreDungeonQuest(
       provisions: [],
     },
     decks.curios,
-    wealdSandbox ? WEALD_APPROVED_ROOM_CARDS : sources.rooms,
+    wealdSandbox
+      ? WEALD_APPROVED_ROOM_CARDS
+      : coveSandbox
+        ? COVE_APPROVED_ROOM_CARDS
+        : sources.rooms,
     decks.monsterPool.cards,
     {
       ...decks.catalog,
@@ -241,7 +264,14 @@ export function createCoreDungeonQuest(
               ...decks.catalog.monsters.filter((m) => m.id.includes(":weald:")),
             ],
           }
-        : {}),
+        : coveSandbox
+          ? {
+              monsters: mergeCoveExpeditionMonsters(
+                sources.catalog.monsters,
+                decks.catalog.monsters,
+              ),
+            }
+          : {}),
       conditions,
       trinkets,
     },
@@ -251,8 +281,10 @@ export function createCoreDungeonQuest(
   let game: GameState = { ...initial, skillLightBeforeCrit: true };
   if (wealdHigherQuestOffers && game.dungeon)
     game = { ...game, dungeon: { ...game.dungeon, wealdHigherQuestOffers } };
-  if (advanced && game.dungeon)
+  if ((advanced || formalCoveStygianHigher) && game.dungeon)
     game = { ...game, dungeon: { ...game.dungeon, campaignLevel: quest.level } };
+  if (coveSandbox && quest && isFormalCoveHigherTaskQuest(questId) && game.dungeon)
+    game = { ...game, dungeon: { ...game.dungeon, campaignLevel: quest.level as 2 | 3 } };
   if (whispering && game.dungeon)
     game = { ...game, dungeon: { ...game.dungeon, whisperingWoodsQuest: true, campaignLevel: 3 } };
   if (draw && game.dungeon)
@@ -264,8 +296,9 @@ export function createCoreDungeonQuest(
         discardedQuests: draw.offers.filter((id) => id !== questId),
       },
     };
-  if (wealdSandbox && game.dungeon) {
-    const drawScope = quest && "monsterDrawScope" in quest ? quest.monsterDrawScope : undefined;
+  if ((wealdSandbox || coveSandbox) && game.dungeon) {
+    const drawScope =
+      wealdSandbox && quest && "monsterDrawScope" in quest ? quest.monsterDrawScope : undefined;
     game = {
       ...game,
       dungeon: {
@@ -278,6 +311,11 @@ export function createCoreDungeonQuest(
     };
   }
   if (contentPacks && game.dungeon) game = { ...game, dungeon: { ...game.dungeon, contentPacks } };
+  if (questId === "quest:cove:p015" && game.dungeon)
+    game = {
+      ...game,
+      dungeon: assignCoveTaintedTrinketsOnEmbark(game.dungeon, seed, game.dungeon.cursor),
+    };
   if (questId === "quest:weald:p002" && game.dungeon)
     game = {
       ...game,

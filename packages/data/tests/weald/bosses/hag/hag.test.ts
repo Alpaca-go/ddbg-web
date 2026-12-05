@@ -5,7 +5,7 @@ import ordinaryTiles from "../../../../normalized/extension/weald/room_tile_geom
 import { rawFileSchema } from "../../../../src/shared/extract/raw";
 import { wealdHagContentSchema } from "../../../../src/weald/bosses/hag/hag";
 import { wealdHagTileSchema } from "../../../../src/weald/tiles/weald-10-hag-room-tile";
-import { wealdRoomTileGeometryFileSchema } from "../../../../src/weald/tiles/room-tile";
+import { wealdRoomTileGeometryFileSchema } from "../../../../src/weald/tiles/room-tile-geometry";
 import { loadNormalizedWealdLevelOneMonsters } from "../../../../src/weald/write";
 
 const approved = wealdHagContentSchema.parse(content);

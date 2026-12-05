@@ -1,5 +1,5 @@
 import { ABOMINATION_DOUBLE_FACED_SKILL_IDS } from "@ddbg/engine";
-import { CardFace } from "../../card-art/card-face";
+import { HeroSkillCardFace } from "../../card-art/hero-skill-card-face";
 import { AssetPlaceholder } from "../asset-placeholder";
 import type { FlowPhaseId } from "../phase/flow-phase";
 import { PhasePlaceholder } from "../phase/phase-placeholder";
@@ -72,7 +72,7 @@ export function TabletopActionDock({
                       ].join(" ")}
                       data-testid={`tabletop-skill-${skillId}`}
                     >
-                      <CardFace
+                      <HeroSkillCardFace
                         skillId={skillId}
                         face={
                           activeHero.form === "beast" &&

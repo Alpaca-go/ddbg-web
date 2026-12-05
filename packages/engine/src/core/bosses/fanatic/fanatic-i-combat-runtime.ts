@@ -15,7 +15,7 @@ import { finishTurn } from "../../../shared/dungeon/encounter";
 import type { SkillTargetSide } from "../../heroes/hero-skill";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
 import { defaultMonsterTurnActionCount, runBossHook } from "../hooks";
-import { readBossCombatEntry } from "../combat-entry";
+import { readBossCombatEntry } from "../boss-combat-entry";
 import { resolveEncounterBossScriptId } from "../encounter-rules";
 import { getBossScript } from "../registry";
 import type { BossScriptDefinition, BossSummonOk } from "../types";

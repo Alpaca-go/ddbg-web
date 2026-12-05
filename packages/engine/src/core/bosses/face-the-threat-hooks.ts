@@ -1,4 +1,4 @@
-import { ensureCoreBossScriptsRegistered } from "./ensure-core-boss-scripts";
+import { ensureCoreBossScriptsRegistered } from "./boss-scripts";
 import { runBossHook } from "./hooks";
 import { getBossScript } from "./registry";
 import type {
@@ -11,7 +11,7 @@ import type {
 import {
   defaultFaceTheThreatEmbarkHook,
   resolveBossScriptIdForFaceTheThreatContext,
-} from "./default-boss-hooks";
+} from "./boss-hooks";
 
 export {
   BOSS_SLOT_WIRING_HOLD,
@@ -23,7 +23,7 @@ export {
   R121_BOSS_SLOTS_QUEST_MAP_P012,
   R121_BOSS_SLOT_LAYOUTS,
   resolveBossScriptIdForFaceTheThreatContext,
-} from "./default-boss-hooks";
+} from "./boss-hooks";
 
 /**
  * 按 quest + `activeBossThreatScriptId` 解析并执行对应脚本的 Face the Threat 钩子。

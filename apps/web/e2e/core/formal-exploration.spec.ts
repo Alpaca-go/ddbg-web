@@ -1,4 +1,4 @@
-import { establishInitialThreatIfShown } from "./initial-threat-setup";
+import { establishInitialThreatIfShown } from "../helpers/initial-threat-setup";
 import { expect, test } from "@playwright/test";
 
 test("UX-02A：正式探索地图优先布局与顶栏资源", async ({ page }, testInfo) => {

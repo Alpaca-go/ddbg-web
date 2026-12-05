@@ -1,5 +1,5 @@
-import { CoreTrinketActions } from "../core-trinket-actions";
-import { InfectedOakAction } from "../infected-oak-action";
+import { CoreTrinketActions } from "../shared/core-trinket-actions";
+import { InfectedOakAction } from "./infected-oak-action";
 import { useState } from "react";
 import {
   ABOMINATION_DOUBLE_FACED_SKILL_IDS,
@@ -9,30 +9,36 @@ import {
   PROVISION_EFFECTS,
   isInvokingMonster,
   HERO_SKILL_TRINKET_IDS,
+  readCoveSampleAction,
+  readCovePurifySignAction,
+  readCoveShipwreckSearchAction,
+  readCoveCleanseTaintedTrinketAction,
 } from "@ddbg/engine";
 import type { Command, SkillStance, ProvisionEffect, GameState, GameEvent } from "@ddbg/engine";
 import { battleData } from "virtual:battle-data";
 import { battleData as questBattleData } from "virtual:quest-battle-data";
 import type { SandboxLayout } from "./battle-store";
 import { battleStep } from "./battle-step";
-import { BattleEntityCardThumb } from "../card-art/battle-entity-card-thumb";
-import { CardFace } from "../card-art/card-face";
+import { BattleEntityCardThumb } from "../card-art/battle/battle-entity-card-thumb";
+import { HeroSkillCardFace } from "../card-art/hero-skill-card-face";
 import { MonsterCardFace } from "../card-art/monster-card-face";
 import { BattleStanceTrack } from "./battle-stance-track";
-import { SkillCardText } from "../skill-card-text";
-import { SkillRequirements } from "../skill-requirements";
-import { SkillResults } from "../skill-results";
-import { StateEventDetails } from "../state-event-details";
-import { MonsterActionDetails } from "../monster-action-details";
-import { ResolveEventDetails } from "../resolve-event-details";
-import { EncounterEventDetails } from "../encounter-event-details";
-import { humanizeChoiceOptionLabel } from "../choice-display-label";
-import { provisionLabels, provisionEffectLabels } from "../provision-labels";
+import { SkillCardText } from "./skill-card-text";
+import { SkillRequirements } from "./skill-requirements";
+import { SkillResults } from "./skill-results";
+import { StateEventDetails } from "./state-event-details";
+import { MonsterActionDetails } from "./monster-action-details";
+import { ResolveEventDetails } from "./resolve-event-details";
+import { EncounterEventDetails } from "./encounter-event-details";
+import { humanizeChoiceOptionLabel } from "../shared/choice-display-label";
+import { provisionLabels, provisionEffectLabels } from "../shared/provision-labels";
 import { useTabletopFormalUi } from "../tabletop/tabletop-formal-ui-context";
 import { BattleActionsSurface } from "../tabletop/sections/battle-actions-surface";
-import { BattleAreaCell } from "../card-art/battle-area-tile";
-import { BattleRoomTileBoard } from "../card-art/battle-room-tile-board";
+import { BattleAreaCell } from "../card-art/battle/battle-area-tile";
+import { BattleRoomTileBoard } from "../card-art/battle/battle-room-tile-board";
 import { resolveBattleRoomTileId } from "./resolve-battle-room-tile-id";
+
+import { coveBossDisplayCards } from "../shared/resolve-monster-skill-display";
 
 const stances: SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
 export function BattleView({
@@ -70,7 +76,11 @@ export function BattleView({
   const formalUi = useTabletopFormalUi();
   const collectorLootPending = game.dungeon?.roomCards?.active?.tileId === "room_tile:ruins:12";
   const displayData = formal ? questBattleData : battleData;
-  const displayMonsters = [...displayData.monsters, ...(displayData.bossMonsters ?? [])];
+  const displayMonsters = [
+    ...displayData.monsters,
+    ...(displayData.bossMonsters ?? []),
+    ...coveBossDisplayCards,
+  ];
   const roomTileId = resolveBattleRoomTileId(game, battle.roomName ?? displayData.tileName);
   const turn = battle.encounter?.turn;
   const step = game.dungeon?.campaignFailure
@@ -86,10 +96,12 @@ export function BattleView({
   const actor =
     turn && "actorId" in turn ? battle.entities.find((e) => e.id === turn.actorId) : undefined;
   const actorArea = battle.areas.find((area) => area.id === actor?.areaId);
+  const dungeonChoice = game.dungeon?.pending;
   const pending =
     game.dungeon?.deathTrinketChoice ??
     game.dungeon?.replacementPreparation?.choice ??
-    battle.pending?.choice;
+    battle.pending?.choice ??
+    (dungeonChoice?.id.startsWith("cove-shipwreck-provision:") ? dungeonChoice : undefined);
   const pendingArea =
     battle.pending?.type === "shuffleArea" || battle.pending?.type === "monsterMove";
   const shuffled = battle.shuffleIntents[0];
@@ -125,6 +137,13 @@ export function BattleView({
       ? selection.ids.filter((id) => areaTargets.some((e) => e.id === id))
       : [];
   const heroTurn = turn?.type === "hero" && !frozen;
+  const coveQuestActions = [
+    { label: "取水样（2 行动）", action: readCoveSampleAction(game) },
+    { label: "净化异界印记（弃置 1 枚药水）", action: readCovePurifySignAction(game) },
+    { label: "搜寻沉船（1 行动）", action: readCoveShipwreckSearchAction(game) },
+    { label: "净化污染饰品（1 行动）", action: readCoveCleanseTaintedTrinketAction(game) },
+  ].flatMap(({ label, action }) => (action ? [{ label, ...action }] : []));
+  const altarSection = actor?.areaId === "C" || actor?.areaId === "I" ? actor.areaId : undefined;
   const canChangeStance = (direction: "forward" | "backward") => {
     const index = stances.indexOf(actor?.stance as SkillStance);
     const neighbor = stances[index + (direction === "forward" ? -1 : 1)];
@@ -366,6 +385,9 @@ export function BattleView({
                     <p className="muted">
                       {area.endTurnStressName ?? "Beacon of Light"}：英雄结束回合恢复 1 压力
                     </p>
+                  )}
+                  {area.monsterAttackAccuracyBonus && (
+                    <p className="muted">Drowning Waters：怪物攻击本区英雄时命中 +1</p>
                   )}
                   {area.healingForbidden && (
                     <p className="muted">
@@ -665,6 +687,23 @@ export function BattleView({
           {turn?.type === "hero" && (
             <>
               <fieldset data-action-group="move" disabled={!heroTurn}>
+                {battle.coveMechanics &&
+                  game.dungeon?.roomCards?.active?.tileId === "room_tile:cove:11" &&
+                  altarSection &&
+                  battle.areas.some((area) => area.id === altarSection && area.shamblerAltar) && (
+                    <button
+                      disabled={turn.mustMove || turn.actions < 1}
+                      onClick={() =>
+                        send({
+                          type: "useShamblersAltar",
+                          actorId: actor!.id,
+                          tileSection: altarSection,
+                        })
+                      }
+                    >
+                      使用 Shambler 祭坛（1 行动，火把 +1）
+                    </button>
+                  )}
                 <legend>移动 · Speed {stat?.speed}</legend>
                 <p>
                   路径：{actor?.areaId}
@@ -707,6 +746,19 @@ export function BattleView({
                   拾取同区宝箱
                 </button>
               </fieldset>
+              {coveQuestActions.length > 0 && (
+                <fieldset data-action-group="loot" disabled={!heroTurn}>
+                  <legend>任务操作</legend>
+                  {coveQuestActions.map(({ label, command, disabledReason }) => (
+                    <div key={command.type}>
+                      <button disabled={!!disabledReason} onClick={() => send(command)}>
+                        {label}
+                      </button>
+                      {disabledReason && <p className="muted">{disabledReason}</p>}
+                    </div>
+                  ))}
+                </fieldset>
+              )}
               <InfectedOakAction game={game} dispatch={send} frozen={frozen} />
               {actorArea?.lootTheChest && (
                 <button
@@ -797,7 +849,7 @@ export function BattleView({
                       className="battle-skill-wrap"
                       data-used={formal && turn.usedSkillIds.includes(s.id) ? "true" : undefined}
                     >
-                      <CardFace
+                      <HeroSkillCardFace
                         skillId={s.id}
                         face={
                           actor?.form === "beast" &&
@@ -1000,7 +1052,7 @@ export function BattleView({
                   className="tt-battle-skill-detail"
                 >
                   <summary hidden={!formal}>技能详情 · {skillBack?.name ?? skill.name}</summary>
-                  <CardFace
+                  <HeroSkillCardFace
                     skillId={skill.id}
                     size="md"
                     face={

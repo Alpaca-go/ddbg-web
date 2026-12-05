@@ -74,6 +74,7 @@ export type NaturalQuestOptions = {
   /** 显式当前页面命令版本；缺省保持旧日志。 */
   readonly allTrinkets?: true;
   readonly bossEdgeRooms?: true;
+  readonly coveShanties?: "stance-tie";
   /** 玩家策略：每间房后按这个「伤口 + 压力」阈值决定休息（默认 12，与既有自然策略一致）。 */
   readonly restThreshold?: number;
   /** 明亮模式下，用公开侦察减少探索骰；不在高压时支付侦察费用。 */
@@ -121,6 +122,8 @@ export function naturalQuest(
       command = { ...command, wealdClearingHeroes: true, wealdClearingMonsters: true };
     if (options.wealdOurs && command.type === "startBattle")
       command = { ...command, wealdOurs: true };
+    if (options.coveShanties && command.type === "startBattle")
+      command = { ...command, coveShanties: options.coveShanties };
     if (options.bossEdgeRooms && command.type === "resolveChoice")
       command = { ...command, bossEdgeRooms: true };
     if (options.allTrinkets) command = { ...command, allTrinkets: true };
@@ -270,6 +273,24 @@ export function naturalQuest(
         (kind === "curio" && state.dungeon!.curioRoom?.stage === "guarded")
       ) {
         step({ type: "prepareDungeonBattle" });
+        const coveBoss = state.dungeon!.activeBossThreatScriptId?.split(":");
+        const roomCardId = state.dungeon!.roomCards!.active!.cardId;
+        const coveDeploy =
+          coveBoss?.[1] === "cove"
+            ? coveBoss[2] === "siren" && roomCardId === "room:cove:10"
+              ? "deploySiren"
+              : coveBoss[2] === "shambler" && roomCardId === "room:cove:11"
+                ? "deployShambler"
+                : coveBoss[2] === "drowned-crew" && roomCardId === "room:cove:12"
+                  ? "deployDrownedCrew"
+                  : undefined
+            : undefined;
+        if (coveDeploy) {
+          step({ type: coveDeploy });
+          fight();
+          if (state.dungeon!.campaignFailure) return;
+          continue;
+        }
         if (
           state.dungeon!.roomCards!.active!.cardId === "room:ruins:10" &&
           state.dungeon!.activeBossThreatScriptId === "boss:ruins:necromancer:1"

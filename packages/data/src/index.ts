@@ -20,8 +20,15 @@ export {
   coveCurioCatalogSchema,
   coveCurioFileSchema,
   planCurioEffects,
+  buildCurioResolutionSteps,
+  isCoveCurioCard,
 } from "./shared/curios/curio";
-export type { CurioCard, CurioEffect } from "./shared/curios/curio";
+export type {
+  CurioCard,
+  CurioEffect,
+  CurioResolutionPlan,
+  CurioResolutionStep,
+} from "./shared/curios/curio";
 export { diseaseCardSchema, diseaseFileSchema, diseaseRuleSchema } from "./core/hamlet/disease";
 export type { DiseaseCard, DiseaseFile, DiseaseRule } from "./core/hamlet/disease";
 export { buildDiseases } from "./core/hamlet/disease.build";
@@ -45,7 +52,9 @@ export {
   basicQuestExpeditionRegion,
   sandboxEmbarkQuests,
   sandboxEmbarkQuestsForPacks,
+  isSandboxCoveEmbarkQuest,
   isSandboxWealdEmbarkQuest,
+  SANDBOX_COVE_EMBARK_QUEST_IDS,
   SANDBOX_WEALD_EMBARK_QUEST_IDS,
 } from "./shared/quests/basic-quests";
 export {
@@ -61,6 +70,8 @@ export {
   questIdPageNumber,
   questMapLayoutMatchesExpedition,
   questMapLayoutPageNumber,
+  formalCoveProductionEmbarkAllowed,
+  formalCoveStygianProductionEmbarkAllowed,
   formalWealdProductionEmbarkAllowed,
   sandboxExpeditionEmbarkBlockReason,
 } from "./shared/quests/quest-map-pairing";
@@ -184,8 +195,11 @@ export * from "./core/rooms/room";
 export { buildRooms } from "./core/rooms/room.build";
 export { wealdRoomCardSchema, wealdRoomFileSchema } from "./weald/rooms/room";
 export type { WealdRoomCard } from "./weald/rooms/room";
-export { wealdRoomTileGeometryFileSchema, wealdRoomTileSchema } from "./weald/tiles/room-tile";
-export type { WealdRoomTile } from "./weald/tiles/room-tile";
+export {
+  wealdRoomTileGeometryFileSchema,
+  wealdRoomTileSchema,
+} from "./weald/tiles/room-tile-geometry";
+export type { WealdRoomTile } from "./weald/tiles/room-tile-geometry";
 export { wealdHagContentSchema } from "./weald/bosses/hag/hag";
 export { wealdHagTileSchema } from "./weald/tiles/weald-10-hag-room-tile";
 export type { WealdHagContent } from "./weald/bosses/hag/hag";
@@ -233,6 +247,39 @@ export {
   COVE_ROOM_FRONT,
 } from "./cove/rooms/room";
 export type { CoveBossRoomCard, CoveRoomCard } from "./cove/rooms/room";
+export {
+  COVE_TILES_FRONT,
+  coveBossRoomTileCatalogSchema,
+  coveNormalRoomTileCatalogSchema,
+  coveRoomTileCatalogEntrySchema,
+  coveRoomTileCatalogFileSchema,
+} from "./cove/tiles/room-tile";
+export type { CoveRoomTileCatalogEntry } from "./cove/tiles/room-tile";
+export {
+  coveStygianRoomsSchema,
+  readCoveStygianRoomReplacement,
+  COVE_STYGIAN_ROOM_FRONT,
+} from "./cove/rooms/stygian-rooms";
+export type { CoveStygianRooms } from "./cove/rooms/stygian-rooms";
+export {
+  coveBossAbilitiesSchema,
+  coveBossAbilityManifest,
+  readCoveBossAbility,
+  COVE_BOSS_ABILITIES_FRONT,
+  COVE_BOSS_ABILITIES_BACK,
+} from "./cove/bosses/boss-abilities";
+export type { CoveBossAbilities, CoveBossId } from "./cove/bosses/boss-abilities";
+export {
+  coveBossCombatCardsSchema,
+  coveBossCombatCardManifest,
+  COVE_BOSS_LARGE_FRONT,
+  COVE_BOSS_MEDIUM_FRONT,
+} from "./cove/bosses/boss-combat-cards";
+export type { CoveBossCombatCards } from "./cove/bosses/boss-combat-cards";
+export { coveShamblerContentSchema } from "./cove/bosses/shambler/shambler";
+export type { CoveShamblerContent } from "./cove/bosses/shambler/shambler";
+export { coveShamblerHigherContentSchema } from "./cove/bosses/shambler/shambler-higher";
+export type { CoveShamblerHigherContent } from "./cove/bosses/shambler/shambler-higher";
 export type { StygianRooms } from "./core/rooms/stygian-rooms";
 export { curioPoolIdentity, locationCurioPool } from "./shared/curios/curio-pool";
 

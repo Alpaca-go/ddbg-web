@@ -12,7 +12,8 @@ import { dungeonMonsterPoolThrough } from "../core/monster-pool-runtime";
 import type { SkillStance } from "../../core/heroes/hero-skill";
 import { spawnMonsters, type SpawnCard } from "../core/spawn";
 import { wealdCroneExceptionOutsidePoolIds } from "../../weald/quests/p002-circle-of-witches-spawn";
-import { forcedWealdTaskOutsideIds } from "../../weald/quests/task-forced-monsters";
+import { forcedWealdTaskOutsideIds } from "../../weald/quests/forced-monsters";
+import { coveForcedOutsidePoolIds } from "../../cove/quests/forced-monsters";
 
 const cards = questCardsSchema.parse(questCards);
 
@@ -74,7 +75,11 @@ export function questMonsterOutsidePoolInstanceIds(d: DungeonState): readonly st
     !catalogIds.has(guard)
       ? [guard]
       : [];
-  const croneOutside = [...wealdCroneExceptionOutsidePoolIds(d), ...forcedWealdTaskOutsideIds(d)];
+  const croneOutside = [
+    ...wealdCroneExceptionOutsidePoolIds(d),
+    ...forcedWealdTaskOutsideIds(d),
+    ...coveForcedOutsidePoolIds(d),
+  ];
   const plan = readQuestMonsterPlanAtRoom(d);
   if (!plan || !questMonsterDeploymentMatchesPlan(d, plan))
     return [...guardOutside, ...croneOutside];

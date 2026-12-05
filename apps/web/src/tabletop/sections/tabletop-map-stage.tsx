@@ -1,7 +1,7 @@
 import { lookupQuestMapArt, lookupRoomCardArt } from "../../card-art/resolve-exploration-art";
 import { lookupHeroStandeeArt } from "../../card-art/resolve-print-hero-standee-art";
 import { lookupPrintMonsterFace } from "../../card-art/resolve-print-monster-art";
-import { PRINT_CARD_ART_PUBLIC_PREFIX } from "../../card-art/resolve-print-hero-skill-art";
+import { PRINT_CARD_ART_PUBLIC_PREFIX } from "../../card-art/print-art-url";
 import { ExplorationArtImage } from "../../card-art/exploration-art-image";
 import { AssetPlaceholder } from "../asset-placeholder";
 import type { FlowPhaseId } from "../phase/flow-phase";

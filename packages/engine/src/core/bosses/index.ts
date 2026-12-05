@@ -41,7 +41,7 @@ export type {
   FaceTheThreatQuestContext,
 } from "./types";
 export { isHauntedGraveyardGuard } from "./necromancer/necromancer-ii-graveyard";
-export { readBossCombatEntry } from "./combat-entry";
+export { readBossCombatEntry } from "./boss-combat-entry";
 export {
   cardIdsPermanentlyRemovedAfterBattle,
   hamletBuildingsBlockedByBossThreat,
@@ -56,6 +56,8 @@ export {
   tavernStressRecoveryDeltaFromBossThreat,
   blackSheepDebuffTurnsFromBossThreat,
   creepingSicknessWoundsPerUnvisitedBuildingFromBossThreat,
+  dungeonTorchDropOnDungeonEntryFromBossThreat,
+  shamblerHamletEventDrawCountFromBossThreat,
 } from "./threat-passive";
 export {
   applyBossThreatBlackSheepBeforeHamletEvent,
@@ -63,6 +65,7 @@ export {
   applyBossThreatMarkedForDeathOnBattleStart,
   withLargeMonsterSpawnGuard,
   applyBossThreatStressOnDungeonEntry,
+  applyBossThreatTorchDropOnDungeonEntry,
   applyBossThreatStressOnProvisionUse,
   completeCurioRoomWithoutCurioDraw,
   CREEPING_SICKNESS_HAMLET_BUILDINGS,
@@ -83,18 +86,25 @@ export {
   readActiveBossThreatScriptId,
   syncHamletBlockedBuildingsForBossThreat,
 } from "./threat-campaign";
-export { setActiveBossThreat } from "./set-active-boss-threat";
-export type { SetActiveBossThreatCommand } from "./set-active-boss-threat";
+export { setActiveBossThreat } from "./active-boss-threat-command";
+export type { SetActiveBossThreatCommand } from "./active-boss-threat-command";
 export {
   drawImminentThreatAfterActAdvance,
   establishImminentThreat,
+  recordLocationBossDefeatsOnThreatCleared,
   recordRuinsBossDefeatOnThreatCleared,
-} from "./establish-imminent-threat";
+} from "./imminent-threat";
+export {
+  actAdvanceLocationThreatDrawBlocked,
+  expansionBossDefeatsForActAdvance,
+  locationThreatPool,
+  useLocationThreatPoolOnActAdvance,
+} from "./location-threat-pool";
 export type {
   DrawImminentThreatAfterActAdvanceCommand,
   EstablishImminentThreatCommand,
   ImminentThreatCommand,
-} from "./establish-imminent-threat";
+} from "./imminent-threat";
 export {
   RUINS_BOSS_DESCRIPTION_CARD_ID,
   RUINS_BOSS_IDENTITIES,
@@ -112,6 +122,8 @@ export {
   COVE_BOSS_DESCRIPTION_CARD_ID,
   COVE_BOSS_IDENTITIES,
   coveBossIdentityForDescriptionCard,
+  coveBossIdentityForScriptId,
+  wealdBossIdentityForScriptId,
 } from "./threat-description-catalog";
 export type {
   RuinsBossIdentity,
@@ -119,7 +131,7 @@ export type {
   WarrensBossIdentity,
   CoveBossIdentity,
 } from "./threat-description-catalog";
-export { applyActiveBossThreatToDungeon } from "./apply-active-boss-threat";
+export { applyActiveBossThreatToDungeon } from "./active-boss-threat";
 export {
   ensureCoreBossScriptsRegistered,
   ensureNecromancerIBossScriptRegistered,
@@ -228,15 +240,61 @@ export {
   SIREN_I_PELAGIC_MONSTER_CARD_ID,
   SIREN_I_SCRIPT_ID,
   sirenIBossScript,
-  sirenIPelagicHighTideStance,
 } from "../../cove/bosses/siren/siren-i";
 export {
   applySirenIHighTidePelagicSummon,
+  applySirenTargetAreaSummon,
   chainSirenIHighTidePelagicAfterMonsterSkill,
+  chainSirenSummonAfterMonsterSkill,
   readSirenIHighTidePelagicPlan,
   readSirenIHighTideSkillSlot,
+  readSirenSummonPlan,
   sirenIHighTideShouldSummonPelagic,
-} from "../../cove/bosses/siren/siren-i-combat-runtime";
+  sirenShouldSummonAfterMonsterSkill,
+} from "../../cove/bosses/siren/siren-combat-runtime";
+export { ensureSirenHigherScriptsRegistered } from "../../cove/bosses/siren/siren-higher";
+export {
+  SIREN_II_SCRIPT_ID,
+  SIREN_III_SCRIPT_ID,
+} from "../../cove/bosses/siren/siren-higher-content";
+export { buildSirenICombatCatalog } from "../../cove/bosses/siren/siren-i-projection";
+export {
+  ensureDrownedCrewIBossScriptRegistered,
+  DROWNED_CREW_I_ANCHORMAN_SUMMON_CARD_ID,
+  DROWNED_CREW_I_COMBAT_ABILITY_CARD_ID,
+  DROWNED_CREW_I_COMBAT_MONSTER_CARD_ID,
+  DROWNED_CREW_I_DESCRIPTION_ABILITY_CARD_ID,
+  DROWNED_CREW_I_SCRIPT_ID,
+  drownedCrewIBossScript,
+} from "../../cove/bosses/drowned-crew/drowned-crew-i";
+export { ensureDrownedCrewHigherScriptsRegistered } from "../../cove/bosses/drowned-crew/drowned-crew-higher";
+export {
+  DROWNED_CREW_II_SCRIPT_ID,
+  DROWNED_CREW_III_SCRIPT_ID,
+} from "../../cove/bosses/drowned-crew/drowned-crew-higher-content";
+export {
+  applyDrownedCrewAllHandsSummon,
+  drownedCrewAllHandsShouldReplaceSkill,
+} from "../../cove/bosses/drowned-crew/drowned-crew-combat-runtime";
+export {
+  buildDrownedCrewICombatCatalog,
+  buildDrownedCrewHigherCombatCatalog,
+} from "../../cove/bosses/drowned-crew/drowned-crew-i-projection";
+export {
+  ensureShamblerIBossScriptRegistered,
+  SHAMBLER_I_COMBAT_ABILITY_CARD_ID,
+  SHAMBLER_I_COMBAT_MONSTER_CARD_ID,
+  SHAMBLER_I_DESCRIPTION_ABILITY_CARD_ID,
+  SHAMBLER_I_SCRIPT_ID,
+  SHAMBLER_I_TENTACLE_MONSTER_CARD_ID,
+  shamblerIBossScript,
+} from "../../cove/bosses/shambler/shambler-i";
+export { ensureShamblerHigherScriptsRegistered } from "../../cove/bosses/shambler/shambler-higher";
+export {
+  applyShamblerBattleStart,
+  readShamblerBattleStartTentaclePlan,
+} from "../../cove/bosses/shambler/shambler-i-combat-runtime";
+export { buildShamblerICombatCatalog } from "../../cove/bosses/shambler/shambler-i-projection";
 export {
   ensureFleshIBossScriptRegistered,
   FLESH_I_COMBAT_ABILITY_CARD_ID,

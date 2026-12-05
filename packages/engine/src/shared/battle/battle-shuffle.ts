@@ -6,6 +6,7 @@ import type { ApplyResult, GameEvent, GameState, PendingChoice } from "../core/c
 import { recordEncounterSkill, recordMonsterSkill } from "../dungeon/encounter";
 import { resolveShuffle } from "../core/shuffle";
 import { triggerBattlePassive } from "./battle-passive";
+import { readCoveSelfShuffleExemptionCardId } from "../../cove/bosses/encounter";
 import { monsterShuffleImmune } from "../core/monster-defence";
 import { newlyDefeatedIds } from "../dungeon/encounter";
 import { hasQuirk } from "../core/passive";
@@ -15,6 +16,7 @@ import {
 } from "../../core/rooms/ruins-07-tomb-of-ancestor-battle";
 import { resumeSkillOwnEffects } from "./battle-own-effects";
 import { applySpikedPit } from "../../core/rooms/ruins-04-spiked-pit-battle";
+import { applyCoveSharpStones } from "../../cove/rooms/battle-sharp-stones";
 import { applyTemplarsSpikes } from "../../core/bosses/templars/battle-templars-spikes";
 import { readHeroPassiveDefence } from "./battle-skill-status";
 
@@ -74,6 +76,7 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
   const continuation = battle?.shuffleContinuation;
   if (!battle || !continuation || battle.shuffleIntents.length === 0)
     return rejectBattleCommand(state, "没有待结算的技能位移");
+  const selfShuffleExemptionCardId = readCoveSelfShuffleExemptionCardId(state);
   let next = battle;
   let choices = path;
   const events: GameEvent[] = [];
@@ -93,7 +96,9 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
     if (
       entity &&
       (intent.entityId !== continuation.actorId ||
-        (state.chainCrowding && entity.side === "monster")) &&
+        (state.chainCrowding &&
+          entity.side === "monster" &&
+          entity.monsterCardId !== selfShuffleExemptionCardId)) &&
       (ancestorGlory(next.areas, entity) ||
         defence?.shuffleImmune ||
         pyreImmune ||
@@ -228,6 +233,13 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
       next = pit.state.battle!;
       pitState = { ...state, battle: next };
       events.push(...pit.events);
+    }
+    const stones = applyCoveSharpStones(pitState, intent.entityId);
+    if (stones) {
+      if (stones.events.some((event) => event.type === "commandRefused")) return stones;
+      next = stones.state.battle!;
+      pitState = { ...state, battle: next };
+      events.push(...stones.events);
     }
     const shuffledHero = pitState.battle!.entities.find((entry) => entry.id === intent.entityId);
     if (

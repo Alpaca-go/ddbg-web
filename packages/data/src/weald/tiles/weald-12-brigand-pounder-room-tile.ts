@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { wealdRoomTileBaseSchema, WEALD_TILES_BACK } from "./room-tile";
+import { wealdRoomTileBaseSchema, WEALD_TILES_BACK } from "./room-tile-geometry";
 
 /** 仅扩展独立 Boss 身份；普通九房 schema 的范围保持不变。 */
 export const wealdPounderTileSchema = wealdRoomTileBaseSchema

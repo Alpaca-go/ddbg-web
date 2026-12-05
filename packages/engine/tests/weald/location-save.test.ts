@@ -4,7 +4,7 @@ import { WEALD_QUEST_FRONT } from "../../../data/src/weald/quests/quest-cards";
 import {
   legacyWealdDistributionSources,
   legacyWealdRoomEffects,
-} from "../../src/weald/legacy-save-metadata";
+} from "../../src/weald/quests/legacy-save-metadata";
 import medium from "../../../data/normalized/extension/weald/monster_medium.json";
 import large from "../../../data/normalized/extension/weald/monster_large.json";
 import curios from "../../../data/normalized/extension/weald/curio.json";
@@ -279,7 +279,7 @@ it("Purge 的当地专用范围不传入其它任务；旁置目标房回村守�
       },
       "quest:weald:p005",
     )!;
-    expect(decks.monsterPool.monsterDrawScope).toBeUndefined();
+    expect((decks.monsterPool as { monsterDrawScope?: string }).monsterDrawScope).toBeUndefined();
     expect(dungeonMonsterPoolThrough(decks.monsterPool, 1)).toHaveLength(45);
   }
   expect(nextExpeditionLocationDecks(run.game.dungeon!, "quest:p001")).toBeNull();

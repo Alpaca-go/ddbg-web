@@ -28,7 +28,7 @@ preview 使用 8081，与开发服务器分离；复用首页和初始威胁的�
 ## 存档性能样本
 
 ```powershell
-pnpm --filter @ddbg/web exec vite build --config vite.save-profile.config.ts
+pnpm exec vite build --config tools/pipeline/save-profile.config.ts
 $env:DDBG_PROFILE_MAX_LOG='1'
 node .cache/quest-save-profile/profile.mjs
 ```

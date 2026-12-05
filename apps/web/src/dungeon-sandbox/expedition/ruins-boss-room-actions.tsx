@@ -29,6 +29,57 @@ export function RuinsBossRoomActions({
 }
 
 const entries = [
+  ...([1, 2, 3] as const).map(
+    (level) =>
+      ({
+        id: "drowned-crew",
+        level,
+        name: `Drowned Crew ${["I", "II", "III"][level - 1]}`,
+        roomName: "Drowned Crew Room",
+        room: "room:cove:12",
+        script: `boss:cove:drowned-crew:${level}`,
+        command: "deployDrownedCrew",
+      }) as const,
+  ),
+  ...([1, 2, 3] as const).map(
+    (level) =>
+      ({
+        id: "shambler",
+        level,
+        name: `Shambler ${["I", "II", "III"][level - 1]}`,
+        roomName: "Shambler’s Room",
+        room: "room:cove:11",
+        script: `boss:cove:shambler:${level}`,
+        command: "deployShambler",
+      }) as const,
+  ),
+  {
+    id: "siren",
+    level: 1,
+    name: "Siren I",
+    roomName: "Siren’s Room",
+    room: "room:cove:10",
+    script: "boss:cove:siren:1",
+    command: "deploySiren",
+  },
+  {
+    id: "siren",
+    level: 2,
+    name: "Siren II",
+    roomName: "Siren’s Room",
+    room: "room:cove:10",
+    script: "boss:cove:siren:2",
+    command: "deploySiren",
+  },
+  {
+    id: "siren",
+    level: 3,
+    name: "Siren III",
+    roomName: "Siren’s Room",
+    room: "room:cove:10",
+    script: "boss:cove:siren:3",
+    command: "deploySiren",
+  },
   {
     id: "hag",
     level: 2,
@@ -237,6 +288,10 @@ function bossRoomEntry(d: DungeonState) {
         (d.contentPacks?.includes("weald") &&
           d.bossLocationSources &&
           d.bossExpeditionRegion === "weald")) &&
+      (!["siren", "shambler", "drowned-crew"].includes(e.id) ||
+        (d.contentPacks?.includes("cove") &&
+          d.bossLocationSources &&
+          d.bossExpeditionRegion === "cove")) &&
       d.campaignLevel === e.level &&
       d.roomCards?.active?.cardId === e.room &&
       d.activeBossThreatScriptId === e.script &&

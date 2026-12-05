@@ -1,3 +1,4 @@
+import { printCardArtUrl } from "./print-art-url";
 import printMap from "./monster-stance-print-art-map.json";
 
 export type MonsterStanceBoardEntry = {
@@ -25,8 +26,6 @@ const boardBySide = new Map<string, MonsterStanceBoardEntry>(
 const stanceSlots = printMap.stanceSlots as MonsterStanceSlotEntry[];
 
 /** Public URL path served by Vite from the gitignored print cache dir. */
-export const PRINT_CARD_ART_PUBLIC_PREFIX = "/print-card-art";
-
 export function lookupMonsterStanceBoard(
   side: "front" | "back" = "front",
 ): MonsterStanceBoardEntry | undefined {
@@ -45,8 +44,7 @@ export function lookupMonsterStanceSlot(stance: string): MonsterStanceSlotEntry 
 export function cachedPrintMonsterStanceUrl(
   entry: Pick<MonsterStanceBoardEntry, "pngRel">,
 ): string {
-  const rel = entry.pngRel.replace(/^\//, "");
-  return `${PRINT_CARD_ART_PUBLIC_PREFIX}/${rel}`;
+  return printCardArtUrl(entry.pngRel);
 }
 
 export function monsterStanceArtMapMeta(): {

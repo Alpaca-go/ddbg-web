@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 import {
   wealdRoomTileGeometryFileSchema,
   wealdRoomTileSchema,
-} from "../../../src/weald/tiles/room-tile";
+} from "../../../src/weald/tiles/room-tile-geometry";
 import { cardContentPack } from "../../../src/shared/content-packs";
 import {
   assertWealdRoomsPackIsolated,
   buildWealdRoomTiles,
-} from "../../../src/weald/tiles/room-tile.build";
+} from "../../../src/weald/tiles/room-tile-geometry.build";
 
 const read = (file: string): unknown =>
   JSON.parse(readFileSync(new URL(`../../../${file}`, import.meta.url), "utf8")) as unknown;

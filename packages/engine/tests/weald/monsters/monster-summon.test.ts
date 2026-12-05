@@ -7,7 +7,7 @@ import type { HeroSkillCardView } from "../../../src/core/heroes/hero-skill";
 import { buildWealdMonsterCatalog } from "../../../src/weald/monsters/monster-catalog";
 import { mergeWealdBattleMonsters } from "../../../src/weald/monsters/monster-summon";
 import { wealdRoomTileBattleAreas } from "../../../src/weald/mechanics";
-import { WEALD_APPROVED_ROOM_TILES } from "../../../src/weald/rooms/room-catalog";
+import { WEALD_APPROVED_ROOM_TILES } from "../../../src/weald/tiles/room-tile-catalog";
 
 const read = (path: string): unknown =>
   JSON.parse(

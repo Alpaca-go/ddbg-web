@@ -115,6 +115,47 @@ export type BossThreatPassiveDungeonOk =
       readonly effect: "skipCurioDrawInCurioRooms";
       readonly sourceAbilityCardId: string;
       readonly rulesRef: readonly string[];
+    }
+  | {
+      readonly status: "ok";
+      readonly effect: "dungeonTorchDropOnDungeonEntry";
+      readonly lightDrop: number;
+      readonly sourceAbilityCardId: string;
+      readonly rulesRef: readonly string[];
+    }
+  | {
+      readonly status: "ok";
+      readonly effect: "scoutTorchDropOnScout";
+      readonly torchDrop: number;
+      readonly sourceAbilityCardId: string;
+      readonly rulesRef: readonly string[];
+    }
+  | {
+      readonly status: "ok";
+      readonly effect: "explorationBlankFaceRerollOnce";
+      readonly sourceAbilityCardId: string;
+      readonly rulesRef: readonly string[];
+    }
+  | {
+      readonly status: "ok";
+      readonly effect: "merryShantiesBuffOnBattleStart";
+      readonly buffTurns: number;
+      readonly sourceAbilityCardId: string;
+      readonly rulesRef: readonly string[];
+    }
+  | {
+      readonly status: "ok";
+      readonly effect: "hauntedShantiesGuardOnSpawn";
+      readonly guardTurns: number;
+      readonly sourceAbilityCardId: string;
+      readonly rulesRef: readonly string[];
+    }
+  | {
+      readonly status: "ok";
+      readonly effect: "eldritchShantiesProtectionOnSpawn";
+      readonly protectionTurns: number;
+      readonly sourceAbilityCardId: string;
+      readonly rulesRef: readonly string[];
     };
 
 export type BossThreatPassiveHamletOk =
@@ -198,6 +239,42 @@ export type BossThreatPassiveHamletOk =
       readonly woundsPerUnvisitedBuilding: number;
       readonly sourceAbilityCardId: string;
       readonly rulesRef: readonly string[];
+    }
+  | {
+      readonly status: "ok";
+      readonly effect: "shamblerUnfortunateEvents";
+      readonly hamletEventDrawCount: number;
+      readonly sourceAbilityCardId: string;
+      readonly rulesRef: readonly string[];
+    }
+  | {
+      readonly status: "ok";
+      readonly effect: "shamblerDreamlightHamlet";
+      readonly sourceAbilityCardId: string;
+      readonly rulesRef: readonly string[];
+    }
+  | {
+      readonly status: "ok";
+      readonly effect: "shamblerDarkSunHamlet";
+      readonly preparationDaysDelta: number;
+      readonly minimumPreparationDays: number;
+      readonly sourceAbilityCardId: string;
+      readonly rulesRef: readonly string[];
+    }
+  | {
+      readonly status: "ok";
+      readonly effect: "hamletServiceGoldDelta";
+      readonly goldDelta: number;
+      readonly sourceAbilityCardId: string;
+      readonly rulesRef: readonly string[];
+    }
+  | {
+      readonly status: "ok";
+      readonly effect: "luringTunesPrepDayVisit";
+      readonly prepDaysAffected: number;
+      readonly randomHeroOnly: boolean;
+      readonly sourceAbilityCardId: string;
+      readonly rulesRef: readonly string[];
     };
 
 export type BossThreatPassiveDungeonResult = BossThreatPassiveDungeonOk | BossHookStubResult;
@@ -205,16 +282,20 @@ export type BossThreatPassiveHamletResult = BossThreatPassiveHamletOk | BossHook
 
 export type BossSummonPlacement = "targetArea" | "stanceArea" | "areaD10Marker";
 
-/** `battleStartPyre`：Fanatic 战开局 Pyre；`battleStartWilbur`：Swine Prince 战开局 Wilbur；`battleStartCauldron`：Hag 战开局 Empty Cauldron；`battleStartOneBodyPart`：Flesh 四部位之一；`collectAllPart`：Collector Collect All 单卡；`calamitousWoodenPew`：Prophet 木长椅；`highTidePelagic`：Siren High Tide 召唤 Pelagic；`skill`：技能召唤（默认）。 */
+/** `battleStartPyre`：Fanatic 战开局 Pyre；`battleStartWilbur`：Swine Prince 战开局 Wilbur；`battleStartCauldron`：Hag 战开局 Empty Cauldron；`battleStartTentacle`：Shambler 战开局触手；`battleStartOneBodyPart`：Flesh 四部位之一；`collectAllPart`：Collector Collect All 单卡；`calamitousWoodenPew`：Prophet 木长椅；`highTidePelagic`：Siren Devour 历史别名；`devourSummon` / `pressureCrashSummon`：Siren 技能召唤；`skill`：技能召唤（默认）。 */
 export type BossSummonPurpose =
   | "skill"
   | "battleStartPyre"
   | "battleStartWilbur"
   | "battleStartCauldron"
+  | "battleStartTentacle"
   | "battleStartOneBodyPart"
   | "collectAllPart"
   | "calamitousWoodenPew"
   | "highTidePelagic"
+  | "devourSummon"
+  | "pressureCrashSummon"
+  | "allHandsOnDeck"
   | "cauldronFullMorph";
 
 export type ProphetWoodenPewIndex = 0 | 1 | 2 | 3;
@@ -469,6 +550,7 @@ export type BossSlotPlacementResult = BossHookOk<BossSlotPlacementPlan> | BossHo
 export type BossFaceTheThreatContext = {
   readonly contentPacks?: readonly import("../../../../data/src/shared/content-packs").ContentPackId[];
   readonly wealdHigherBosses?: true;
+  readonly coveHigherBosses?: true;
   readonly pounderBossBattles?: true;
   readonly shriekerBossBattles?: true;
   readonly scriptId: BossScriptId;
@@ -489,6 +571,7 @@ export type BossSlotPlacementContext = {
 export type FaceTheThreatQuestContext = {
   readonly contentPacks?: readonly import("../../../../data/src/shared/content-packs").ContentPackId[];
   readonly wealdHigherBosses?: true;
+  readonly coveHigherBosses?: true;
   readonly pounderBossBattles?: true;
   readonly shriekerBossBattles?: true;
   readonly questId: BasicQuestId;

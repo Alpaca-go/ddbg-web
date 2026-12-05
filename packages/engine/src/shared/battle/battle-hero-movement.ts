@@ -1,5 +1,6 @@
 import { shriekerINestAllowsEntry } from "../../weald/bosses/shrieker/shrieker-i-nest";
 import { speedTrinketReaction } from "../trinkets/trinket-reactions";
+import { coveEffectiveHeroSpeed } from "../../cove/rooms/room-speed";
 import { rejectBattleCommand } from "./battle";
 import type { ApplyResult, GameState } from "../core/command";
 import {
@@ -63,7 +64,11 @@ export function moveHero(state: GameState, command: MoveHeroCommand): ApplyResul
     command.path.length > heroMovePathLimit(state, actor.id)
   )
     return rejectBattleCommand(state, "移动路径无效或超过所有可用速度修正");
-  const speed = speedTrinketReaction(battle, actor.id, stat.speed!);
+  const speed = coveEffectiveHeroSpeed(
+    state,
+    actor,
+    speedTrinketReaction(battle, actor.id, stat.speed!),
+  );
   if (
     !Array.isArray(command.path) ||
     (command.path.length === 0 && !battle.trinketRuntime) ||
@@ -177,12 +182,14 @@ export function heroMovePathLimit(state: GameState, actorId: string): number {
     actor = b?.entities.find((e) => e.id === actorId),
     stat = b?.heroStats?.find((s) => s.id === actor?.heroStatId);
   if (!b || !actor || !Number.isSafeInteger(stat?.speed)) return 0;
-  return (
+  return coveEffectiveHeroSpeed(
+    state,
+    actor,
     stat!.speed! +
-    Number(
-      !!b.trinkets?.held.some(
-        (h) => h.heroId === actorId && h.cardId === "trinket:p010" && h.face === "upright",
-      ) && !b.usedTrinketIds?.includes("trinket:p010"),
-    )
+      Number(
+        !!b.trinkets?.held.some(
+          (h) => h.heroId === actorId && h.cardId === "trinket:p010" && h.face === "upright",
+        ) && !b.usedTrinketIds?.includes("trinket:p010"),
+      ),
   );
 }

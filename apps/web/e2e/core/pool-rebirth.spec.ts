@@ -1,10 +1,10 @@
 import { expect } from "@playwright/test";
-import { ssrTest } from "./ssr-test";
+import { ssrTest } from "../helpers/ssr-test";
 import { createServer } from "vite";
 import { fileURLToPath } from "node:url";
 import type { QuestSave } from "../../../../packages/data/src/shared/quest-save";
 import type { Command, GameState } from "../../../../packages/engine/src/shared/core/command";
-import { decodeLocalQuestSave } from "../../src/dungeon-sandbox/quest-save-storage";
+import { decodeLocalQuestSave } from "../../src/dungeon-sandbox/save/quest-save-storage";
 
 const test = ssrTest(import.meta.url);
 
@@ -63,7 +63,7 @@ test("重生池：真实战斗存档返回清场→复活→免费补位入队�
 
   await page.goto("/");
   await page.evaluate(async (payload) => {
-    const path = "/src/dungeon-sandbox/quest-save-storage.ts";
+    const path = "/src/dungeon-sandbox/save/quest-save-storage.ts";
     const storage = await import(/* @vite-ignore */ path);
     await storage.writeLocalQuestSave(payload);
   }, JSON.stringify(save));

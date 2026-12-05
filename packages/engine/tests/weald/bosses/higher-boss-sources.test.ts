@@ -1,5 +1,8 @@
 import { expect, it } from "vitest";
-import { wealdThreatPool } from "../../../src/weald/bosses/threat-pool";
+import {
+  actAdvanceLocationThreatDrawBlocked,
+  wealdThreatPool,
+} from "../../../src/weald/bosses/threat-pool";
 import { applyCommand, type GameState } from "../../../src/shared/core/command";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";
@@ -36,7 +39,9 @@ it("W3：显式高等级版本包含全部三个当地 Boss，击败身份跨等
     expect(wealdThreatPool({ ...d, defeatedWealdBossIdentities: ["hag"] }, level)).toEqual(
       pool.filter((id) => id !== pool[4]),
     );
-    expect(() => wealdThreatPool({ contentPacks: d.contentPacks }, level)).toThrow();
+    const withoutHigher = { contentPacks: d.contentPacks, locationBossThreats: true as const };
+    expect(wealdThreatPool(withoutHigher, level)).toEqual(pool.slice(0, 4));
+    expect(actAdvanceLocationThreatDrawBlocked(withoutHigher, level)).toBe(true);
   }
 });
 

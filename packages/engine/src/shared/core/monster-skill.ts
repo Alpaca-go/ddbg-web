@@ -71,6 +71,7 @@ export type MonsterSkillView = Pick<
   /** 规则命名空间；effect plan / Weald 攻击都放在 rules 下。 */
   readonly rules?: SkillRules & {
     readonly effects?: MonsterEffectPlan;
+    readonly afterAttackSelfWounds?: number;
     readonly wealdAttack?: WealdMonsterAttack;
     readonly coreAttack?: CoreMonsterAttack;
     readonly coreNoAcc?: CoreMonsterNoAcc;
@@ -127,6 +128,7 @@ export type MonsterCombatState = Pick<
   | "targetsInArea"
   | "ownEffectsApplied"
   | "effectLight"
+  | "roomAccuracyBonus"
 > & {
   readonly actor: Omit<SkillActorState, "stress" | "form" | "stance"> &
     Pick<SkillTargetState, "shuffleResist">;
@@ -574,6 +576,7 @@ function resolveMonsterSkillInternal(
       target: combat.target,
       areaDistance: combat.areaDistance,
       targetsInArea: combat.targetsInArea ?? 1,
+      ...(combat.roomAccuracyBonus ? { roomAccuracyBonus: combat.roomAccuracyBonus } : {}),
       ...(combat.light === undefined ? {} : { light: combat.light }),
       ...(combat.ownEffectsApplied ? { ownEffectsApplied: true as const } : {}),
       ...(combat.effectLight === undefined ? {} : { effectLight: combat.effectLight }),
@@ -596,6 +599,9 @@ function resolveMonsterSkillInternal(
           ...baseResolution,
           ...(view.targetDisease && baseResolution.outcome !== "miss"
             ? { targetDisease: true as const }
+            : {}),
+          ...(view.targetNegativeQuirk && baseResolution.outcome !== "miss"
+            ? { targetNegativeQuirk: view.targetNegativeQuirk }
             : {}),
           ...(orderedTargetEffects && baseResolution.outcome !== "miss"
             ? { orderedMonsterTargetEffects: orderedTargetEffects }

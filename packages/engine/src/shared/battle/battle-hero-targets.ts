@@ -5,7 +5,11 @@ import { applySkillHealth } from "./battle-health";
 import { cancelSkillAfterRoll } from "./battle-passive";
 import { applyBattleSkillStatuses } from "./battle-skill-status";
 import { finishHeroSkillStatuses } from "./battle-hero-light";
-import { multiTargetHealthEffects, projectActorWounds } from "../../core/heroes/skill-actor-health";
+import { applyCoveEchoEntityDelta } from "../../cove/rooms/battle-echo";
+import {
+  multiTargetHealthEffects,
+  projectActorWounds,
+} from "../../core/heroes/hero-skill-actor-health";
 import {
   encounterSkillProblem,
   newlyDefeatedIds,
@@ -18,6 +22,7 @@ import {
   skillIgnoresGuard,
 } from "../../core/heroes/hero-skill";
 import type { ShuffleIntent } from "../core/shuffle";
+import { coveSeaWatersAccuracyPenalty } from "../../cove/rooms/room-speed";
 import type { SkillCombatState } from "../../core/heroes/hero-skill";
 import type { ApplyResult, GameState, HeroSkillTargetsResolvedEvent } from "../core/command";
 import { beginSkillOwnEffects, afterHeroOwnCombat } from "./battle-own-effects";
@@ -86,7 +91,10 @@ export function playHeroSkillTargets(
     ...((resume?.trinketAttack ?? trinketAttack)
       ? { trinketModifiers: (resume?.trinketAttack ?? trinketAttack)!.modifiers }
       : {}),
-    ...(actorArea.toxicVapors ? { standingAccuracyPenalty: -3 } : {}),
+    ...{
+      standingAccuracyPenalty:
+        (actorArea.toxicVapors ? -3 : 0) + coveSeaWatersAccuracyPenalty(state, actor),
+    },
     actor: actor.hero === "ABOMINATION" && !actor.form ? { ...actor, form: "human" } : actor,
     target: skillTargetView(target, battle),
     light: battle.light,
@@ -312,8 +320,14 @@ export function playHeroSkillTargets(
     },
     events: [event, ...settled.events],
   };
+  const echoed = applyCoveEchoEntityDelta(
+    result.state,
+    battle.entities,
+    result.state.battle!.entities,
+  );
+  const echoedResult = { ...result, state: echoed };
   const chained = chainGestatingHeartIchorAfterHeroSkill(
-    chainSwinePrinceIEnragedDestructionAfterHeroSkill(result, battle.entities, actor.id),
+    chainSwinePrinceIEnragedDestructionAfterHeroSkill(echoedResult, battle.entities, actor.id),
     battle.entities,
     actor.id,
   );

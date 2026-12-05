@@ -68,7 +68,7 @@
 ### 2.3 英雄
 
 - 18 名正式英雄（R-200）；I–III 目录切流 **#625** 已合；扩展 7 名 II/III 核实批次 **#618～#624** 已合。
-- Kyries 正在用横版九列表 / `docs/hero-skill-review-2026-11-08.xlsx` **人工逐卡核对**；**未交回修正前不要批量改数据**。
+- Kyries 正在用横版九列表 / `docs/reviews/hero-skill-review-2026-11-08.xlsx` **人工逐卡核对**；**未交回修正前不要批量改数据**。
 - 全局图标词典修正：**Kyries 已决定先不做**；继续技能表。
 
 ### 2.4 已关闭 Q（勿翻案）
@@ -140,7 +140,7 @@ $env:WRITE_NORMALIZED='1'; pnpm exec vitest run packages/data/tests/shared/norma
 | 上一版机制交接         | `docs/handoffs/HANDOFF-2026-11-07-core-pack-next-session.md`                                                                            |
 | 裁定                   | `docs/rulings.md`（R-191～R-205、相关 Q）                                                                                               |
 | Stygian                | `docs/phases/phase6/phase6-stygian-skeleton-2026-11-08.md`、`phase6-stygian-rooms-review-2026-11-08.md`                                 |
-| 英雄审核               | `docs/hero-skill-review-2026-11-08.xlsx`、`hero-skill-audit-vs-grok-doc-2026-11-08.md`                                                  |
+| 英雄审核               | `docs/reviews/hero-skill-review-2026-11-08.xlsx`、`hero-skill-audit-vs-grok-doc-2026-11-08.md`                                          |
 | 战役存档               | `packages/engine/tests/shared/hamlet/campaign-quest-save.test.ts`、`quest-save.ts`；策略见 `phase5-player-strategy-act-i-2026-11-07.md` |
 | 中途 Boss / 自动回合   | `battle-monster-auto.ts`、`docs/phases/phase6/phase6-boss-auto-turn-2026-11-08.md`                                                      |
 | Purify / Rising Threat | 见 11-07 §5 表                                                                                                                          |

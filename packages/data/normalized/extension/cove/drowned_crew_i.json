@@ -1,0 +1,189 @@
+{
+ "schema": "ddbg-cove-drowned-crew-i-v1",
+ "combatReady": true,
+ "sources": {
+  "combatLargeFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_140x140_monster_large_FRONT.pdf",
+  "combatMediumFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf",
+  "abilityFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_FRONT.pdf",
+  "abilityBack": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_Boss_Abilities_BACK.pdf"
+ },
+ "roomId": "room:cove:12",
+ "faces": [
+  {
+   "role": "drownedCrew",
+   "rawId": "monster_large:cove:p009",
+   "face": "front",
+   "name": "Drowned Crew",
+   "level": 1,
+   "types": [
+    "unholy",
+    "large"
+   ],
+   "stanceSlots": 2,
+   "life": 66,
+   "speed": 1,
+   "dodge": 0,
+   "resistances": [
+    "stun",
+    "bleed"
+   ],
+   "immunities": [
+    "shuffle"
+   ],
+   "selection": [
+    {
+     "min": 1,
+     "max": 2,
+     "slot": 1
+    },
+    {
+     "min": 3,
+     "max": 4,
+     "slot": 2
+    },
+    {
+     "min": 5,
+     "max": 10,
+     "slot": 3
+    }
+   ],
+   "skills": [
+    {
+     "slot": 1,
+     "name": "Mutiny",
+     "target": "furthest",
+     "range": 2,
+     "maxTargets": 1,
+     "crit": 0,
+     "critDamage": 2,
+     "accuracy": 9,
+     "damage": 1,
+     "effects": [
+      {
+       "kind": "debuff",
+       "duration": 4
+      }
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "Drink with the Dead",
+     "target": "furthest",
+     "range": 2,
+     "maxTargets": 1,
+     "crit": 0,
+     "critDamage": 2,
+     "accuracy": 9,
+     "damage": 1,
+     "effects": [
+      {
+       "kind": "stress",
+       "amount": 2
+      }
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "Boarding Clutch",
+     "target": "closest",
+     "range": 1,
+     "maxTargets": 1,
+     "crit": 1,
+     "critDamage": 9,
+     "accuracy": 9,
+     "damage": 5,
+     "effects": [
+      {
+       "kind": "bleed",
+       "amount": 2,
+       "duration": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "role": "anchorman",
+   "rawId": "monster_medium:cove:p029",
+   "face": "front",
+   "name": "Drowned Anchorman",
+   "level": 1,
+   "types": [
+    "unholy",
+    "small"
+   ],
+   "stanceSlots": 1,
+   "life": 9,
+   "speed": 1,
+   "dodge": 0,
+   "resistances": [
+    "bleed"
+   ],
+   "immunities": [
+    "shuffle"
+   ],
+   "selection": [
+    {
+     "min": 1,
+     "max": 10,
+     "slot": 1
+    }
+   ],
+   "skills": [
+    {
+     "slot": 1,
+     "name": "Heave To!",
+     "target": "furthest",
+     "range": 3,
+     "maxTargets": 1,
+     "crit": 0,
+     "critDamage": 5,
+     "accuracy": 10,
+     "damage": 3,
+     "effects": [
+      {
+       "kind": "heal",
+       "amount": 9,
+       "scope": "self"
+      },
+      {
+       "kind": "stun",
+       "duration": 1
+      },
+      {
+       "kind": "debuff",
+       "duration": 2
+      },
+      {
+       "kind": "targetPull",
+       "distance": 3
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "abilities": {
+  "descriptionCardId": "boss_ability:cove:p013",
+  "combatCardId": "boss_ability:cove:p016",
+  "actionsPerRound": 2,
+  "anchormanSummonCardId": "monster_medium:cove:p029",
+  "threats": {
+   "dungeon": {
+    "name": "Merry Shanties",
+    "mode": "merryShanties",
+    "buffTurns": 2
+   },
+   "hamlet": {
+    "name": "Repay",
+    "mode": "repayServices",
+    "goldDelta": 1
+   }
+  }
+ },
+ "pendingRuleDetails": [],
+ "setup": {
+  "monsterInitiativeCards": 2,
+  "heroInitiativeCards": 4
+ }
+}

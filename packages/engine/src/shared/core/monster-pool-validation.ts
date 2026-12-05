@@ -14,10 +14,22 @@ export function monsterPoolCatalogValidForLocation(
     return (
       (pool.location === undefined || pool.location === "ruins") &&
       pool.wealdInstances === undefined &&
+      pool.coveInstances === undefined &&
+      pool.coveSourceVersion === undefined &&
+      pool.coveMonsterLevel === undefined &&
       pool.wealdSourceVersion === undefined &&
       pool.wealdMonsterLevel === undefined &&
       monsterPoolCatalogSchema.safeParse(pool.cards).success
     );
+  if (location === "cove") {
+    if (pool.location !== "cove" || pool.coveInstances === undefined) return false;
+    try {
+      dungeonMonsterPoolThrough(pool, level);
+      return true;
+    } catch {
+      return false;
+    }
+  }
   if (location !== "weald" || pool.location !== "weald") return false;
   try {
     dungeonMonsterPoolThrough(pool, level);
@@ -30,6 +42,7 @@ export function monsterPoolCatalogValidForLocation(
 export function dungeonMonsterPoolCatalogValid(d: DungeonState): boolean {
   const location = readExpeditionRoomRegion(d);
   if (location === "weald" && !d.contentPacks?.includes("weald")) return false;
+  if (location === "cove" && !d.contentPacks?.includes("cove")) return false;
   return monsterPoolCatalogValidForLocation(
     d.monsterPool,
     location,

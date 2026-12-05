@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { wealdRoomTileBaseSchema, WEALD_TILES_FRONT } from "./room-tile";
+import { wealdRoomTileBaseSchema, WEALD_TILES_FRONT } from "./room-tile-geometry";
 
 /** 独立 Boss 面，不放宽普通九房目录。 */
 export const wealdShriekerTileSchema = wealdRoomTileBaseSchema

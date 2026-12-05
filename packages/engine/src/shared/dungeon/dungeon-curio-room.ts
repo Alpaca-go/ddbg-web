@@ -10,6 +10,7 @@ import {
   completeCurioRoomWithoutCurioDraw,
   shouldSkipCurioDrawInCurioRoom,
 } from "../../core/bosses/threat-passive-runtime";
+import { readCoveCurioAlwaysGuarded } from "../../cove/quests/curio-quest";
 
 const refuse = (state: GameState, message: string): ApplyResult => ({
   state,
@@ -17,11 +18,15 @@ const refuse = (state: GameState, message: string): ApplyResult => ({
 });
 
 /** R-197 / QUEST p5：Rising Threat 的 Curio 房必有守卫，守卫战只抽 1 只 II 级怪。 */
-export function readCurioRoomAlwaysGuarded(d: DungeonState): { readonly level: 2 } | null {
+export function readCurioRoomAlwaysGuarded(d: DungeonState): { readonly level: 1 | 2 | 3 } | null {
+  const cove = readCoveCurioAlwaysGuarded(d);
+  if (cove) return cove;
   const quest = readBasicQuest(d.questDistribution);
   if (!quest || !("curioRoomsAlwaysGuarded" in quest) || quest.curioRoomsAlwaysGuarded !== true)
     return null;
-  return { level: quest.curioRoomGuardMonsterLevel };
+  const level =
+    "curioRoomGuardMonsterLevel" in quest ? quest.curioRoomGuardMonsterLevel : quest.level;
+  return { level };
 }
 
 /** 当前是否正处在「任务强制守卫」的 Curio 房守卫战。 */

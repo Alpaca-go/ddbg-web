@@ -2,8 +2,12 @@ import type { ApplyResult, GameEvent, GameState } from "./command";
 import { rejectBattleCommand } from "../battle/battle";
 import type { DungeonState } from "../dungeon/dungeon";
 import { beginScoutAheadReveal } from "../hamlet/hamlet-scout-ahead";
-import { applyBossThreatStressOnDungeonEntry } from "../../core/bosses/threat-passive-runtime";
+import {
+  applyBossThreatStressOnDungeonEntry,
+  applyBossThreatTorchDropOnDungeonEntry,
+} from "../../core/bosses/threat-passive-runtime";
 import { heroStartingProvisionIds } from "../hamlet/starting-provision-hero-ids";
+import { resolveEmbarkTaintedTrinketGaps } from "../../cove/quests/tainted-trinkets";
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 
@@ -13,6 +17,8 @@ export function finishStartingProvisionsToExploration(
   priorEvents: readonly GameEvent[],
   message: string,
 ): ApplyResult {
+  const gap = resolveEmbarkTaintedTrinketGaps(state);
+  if (gap?.pendingChoice) return { ...gap, events: [...priorEvents, ...gap.events] };
   const d = state.dungeon!;
   const ready: ApplyResult = {
     state: {
@@ -22,16 +28,19 @@ export function finishStartingProvisionsToExploration(
     events: [...priorEvents, { type: "dungeonUpdated", message }],
   };
   const revealed = beginScoutAheadReveal(ready.state);
-  const entryThreat = applyBossThreatStressOnDungeonEntry(revealed.state);
-  if (entryThreat.events.some((e) => e.type === "commandRefused")) {
+  const torchThreat = applyBossThreatTorchDropOnDungeonEntry(revealed.state);
+  const afterTorch = torchThreat.events.some((e) => e.type === "commandRefused")
+    ? torchThreat
+    : applyBossThreatStressOnDungeonEntry(torchThreat.state);
+  if (afterTorch.events.some((e) => e.type === "commandRefused")) {
     return {
-      ...entryThreat,
-      events: [...ready.events, ...revealed.events, ...entryThreat.events],
+      ...afterTorch,
+      events: [...ready.events, ...revealed.events, ...torchThreat.events, ...afterTorch.events],
     };
   }
   return {
-    ...entryThreat,
-    events: [...ready.events, ...revealed.events, ...entryThreat.events],
+    ...afterTorch,
+    events: [...ready.events, ...revealed.events, ...torchThreat.events, ...afterTorch.events],
   };
 }
 

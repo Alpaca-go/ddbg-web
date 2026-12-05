@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { ssrTest } from "../core/ssr-test";
+import { ssrTest } from "../helpers/ssr-test";
 import { createServer } from "vite";
 import { fileURLToPath } from "node:url";
 
@@ -37,7 +37,7 @@ test("Circle of Witches：一／三目标 Crone 击杀与 XP 摘要保存刷新�
   await page.goto("/");
   for (const { kills, save } of saves) {
     await page.evaluate(async (data) => {
-      const path = "/src/dungeon-sandbox/quest-save-storage.ts";
+      const path = "/src/dungeon-sandbox/save/quest-save-storage.ts";
       const { writeLocalQuestSave } = await import(/* @vite-ignore */ path);
       await writeLocalQuestSave(JSON.stringify(data));
     }, save);
