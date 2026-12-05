@@ -4,7 +4,7 @@ import type { GameState } from "../../../src/shared/core/command";
 import {
   readMonsterPoolInstanceLevel,
   THREAT_IS_REAL_III_QUEST_ID,
-} from "../../../src/core/quests/threat-is-real-no-l1-lair";
+} from "../../../src/core/quests/threat-is-real";
 import { createCampaignQuestSandbox } from "../../helpers/campaign-quest-sandbox";
 import { spawnMonsters } from "../../../src/shared/core/spawn";
 

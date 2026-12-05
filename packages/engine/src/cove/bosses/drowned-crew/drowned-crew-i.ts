@@ -3,7 +3,7 @@ import { DEFAULT_BOSS_BATTLE_RULES } from "../../../core/bosses/rules";
 import {
   defaultBossSlotPlacementHook,
   defaultFaceTheThreatEmbarkHook,
-} from "../../../core/bosses/default-boss-hooks";
+} from "../../../core/bosses/boss-hooks";
 import type { BossScriptDefinition, BossSummonOk } from "../../../core/bosses/types";
 import {
   COVE_DROWNED_CREW_I_CONTENT,

@@ -10,7 +10,7 @@ import {
 import { coreQuestMapLayouts } from "../../../../data/src/core/quests/quest-map-pairing";
 import type { DungeonLayout, RoomTokenKind } from "../../../../data/src/core/tiles/dungeon-layout";
 import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
-import { R121_BOSS_SLOT_LAYOUTS } from "../bosses/default-boss-hooks";
+import { R121_BOSS_SLOT_LAYOUTS } from "../bosses/boss-hooks";
 import { switchTrinketDungeonLevel } from "../../shared/trinkets/trinket-acquisition";
 import { createRng } from "../../shared/core/rng";
 import type { GameState, ApplyResult } from "../../shared/core/command";

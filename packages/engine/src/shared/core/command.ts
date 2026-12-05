@@ -68,7 +68,7 @@ import {
   chooseHigherRuinsTheft,
 } from "../../core/bosses/ruins/higher-ruins-hamlet";
 import { applyHigherRuinsBattleSpawn } from "../../core/bosses/ruins/higher-ruins-threat";
-import { applyCreepingDarknessUnholySpawnStress } from "../../core/quests/creeping-darkness-unholy-stress";
+import { applyCreepingDarknessUnholySpawnStress } from "../../core/quests/creeping-darkness";
 import { useCoreTrinket } from "../trinkets/core-trinket-free";
 import type { UseCoreTrinketCommand } from "../trinkets/core-trinket-free";
 import { runTrinketCommand } from "../trinkets/trinket-reactions";

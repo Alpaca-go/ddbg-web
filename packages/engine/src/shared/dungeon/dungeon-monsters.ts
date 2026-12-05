@@ -25,7 +25,7 @@ import {
 } from "../../core/monsters/darkest-ordinary-monster-deploy";
 import { questMonsterDeploymentHold } from "../quest/quest-monster-deployment";
 import { prepareQuestMonsterDeployment } from "../quest/quest-monster-spawn";
-import { threatIsRealNoL1LairSkipSpawn } from "../../core/quests/threat-is-real-no-l1-lair";
+import { threatIsRealNoL1LairSkipSpawn } from "../../core/quests/threat-is-real";
 import { prepareWealdQuestExceptionMonsterDeployment } from "../../weald/quests/circle-of-witches-spawn";
 import { prepareForcedWealdTaskMonsters } from "../../weald/quests/forced-monsters";
 import { prepareCoveForcedMonsterDeployment } from "../../cove/quests/forced-monsters";

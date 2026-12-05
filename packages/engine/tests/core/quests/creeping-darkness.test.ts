@@ -12,7 +12,7 @@ import { createLootState } from "../../../src/shared/trinkets/loot";
 import {
   applyCreepingDarknessUnholySpawnStress,
   CREEPING_DARKNESS_III_QUEST_ID,
-} from "../../../src/core/quests/creeping-darkness-unholy-stress";
+} from "../../../src/core/quests/creeping-darkness";
 
 function cards<T>(file: string): T[] {
   return JSON.parse(

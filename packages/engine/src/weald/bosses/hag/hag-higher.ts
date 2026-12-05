@@ -1,7 +1,7 @@
 import {
   defaultBossSlotPlacementHook,
   defaultFaceTheThreatEmbarkHook,
-} from "../../../core/bosses/default-boss-hooks";
+} from "../../../core/bosses/boss-hooks";
 import printed from "../../../../../data/normalized/extension/weald/hag_higher.json";
 import { wealdHagHigherContentSchema } from "../../../../../data/src/weald/bosses/hag/hag-higher";
 import { getBossScript, registerBossScript } from "../../../core/bosses/registry";

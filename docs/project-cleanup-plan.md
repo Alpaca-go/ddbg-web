@@ -76,12 +76,11 @@
 - `apply-active-boss-threat.ts` → `active-boss-threat.ts`
 - `set-active-boss-threat.ts` → `active-boss-threat-command.ts`
 - `establish-imminent-threat.ts` → `imminent-threat.ts`
+- `default-boss-hooks.ts` → `boss-hooks.ts`
+- `creeping-darkness-unholy-stress.ts` → `creeping-darkness.ts`
+- `threat-is-real-no-l1-lair.ts` → `threat-is-real.ts`
 
-下一批：
-
-- `default-boss-hooks.ts`、`face-the-threat-*.ts` 等长名模块
-- 任务场景名（`creeping-darkness-unholy-stress`、`threat-is-real-no-l1-lair`）
-- 每批跑 Core 全量测试
+保留：`face-the-threat-*` 保留模式名，避免把“迫近威胁”这一战役模式缩写成语义更弱的 `embark-*`。
 
 ### B4 数据命名（待开始）
 
