@@ -57,13 +57,15 @@
 - 归档 3 个带日期的 Cove 图标脚本与 `audit-hero-annotations.mjs`
 - 删除零引用且会截断数据的 `build-cove-print-icon-additions.mjs`
 - 删除零引用 `tools/pipeline/src/`，同步清理 package exports 与 tsconfig
+- `apps/web/docs/print-card-art-local.md` 移入 `docs/`，修正 `plan.md` 的规格书与卡图说明链接
+- 修正 Cove 板块提案的 `letter-maps-v2` 与英雄审阅 xlsx 路径
+- 新增 living 文档链接检查 `check-doc-links.mjs`，接入 `pnpm lint`
 - ESLint 忽略 `tools/pipeline/archive/**`
 
 下一批：
 
 - `import-*-extract-from-ce.mjs` 移入 `scripts/import/`
 - `vite.save-profile.config.ts` 移入 pipeline 工具配置
-- 修 7 处失效链接；补文档链接检查脚本
 
 ### B3 引擎命名（进行中）
 
