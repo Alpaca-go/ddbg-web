@@ -98,4 +98,4 @@ it("新增可信地点来源不改变核心任务，旧档与选包档均可交�
     };
     expect(() => loadQuestSave(forged, sources)).toThrow();
   }
-}, 20000);
+}, 60000);

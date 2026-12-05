@@ -99,7 +99,10 @@ export type CampaignLevel = 1 | 2 | 3;
 export function questsForCampaignLevel(level: CampaignLevel) {
   return basicQuests.filter(
     (q) =>
-      q.level === level && !("bossQuest" in q && q.bossQuest) && q.expeditionRegion !== "weald",
+      q.level === level &&
+      !("bossQuest" in q && q.bossQuest) &&
+      q.expeditionRegion !== "weald" &&
+      q.expeditionRegion !== "cove",
   );
 }
 
@@ -148,15 +151,21 @@ export const FORMAL_WEALD_HIGHER_TASK_QUEST_IDS = [
 /** 沙盒 / 调试出征：I 级普通任务 + 已接通的 Boss 任务卡（R-120）；不含未开放 Weald 地点。 */
 export function sandboxEmbarkQuests() {
   return basicQuests.filter(
-    (q) => (q.level === 1 && q.expeditionRegion !== "weald") || ("bossQuest" in q && q.bossQuest),
+    (q) =>
+      (q.level === 1 && q.expeditionRegion !== "weald" && q.expeditionRegion !== "cove") ||
+      ("bossQuest" in q && q.bossQuest),
   );
 }
 
-/** 按内容包追加已接线沙盒 Weald 任务（须含 weald 包）。 */
+/** 按内容包追加已接线沙盒地点任务（须含对应扩展包）。 */
 export function sandboxEmbarkQuestsForPacks(packs?: readonly ContentPackId[]) {
   const base = sandboxEmbarkQuests();
-  if (!packs?.includes("weald")) return base;
-  const extra = basicQuests.filter((q) => isSandboxWealdEmbarkQuest(q.id));
+  const extra = basicQuests.filter(
+    (q) =>
+      (packs?.includes("weald") === true && isSandboxWealdEmbarkQuest(q.id)) ||
+      (packs?.includes("cove") === true &&
+        (isSandboxCoveEmbarkQuest(q.id) || isFormalCoveHigherTaskQuest(q.id))),
+  );
   return [...base, ...extra];
 }
 

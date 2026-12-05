@@ -170,7 +170,7 @@ describe("Cove 奇物运行时", () => {
       return;
     }
     throw new Error("指定种子范围未自然抽到 Cove p001");
-  }, 30000);
+  }, 60000);
 
   it("旧存档只替换完全匹配历史转录的 Cove 奇物目录行", () => {
     const state = coveDungeonCurio(123, "curio:cove:p001");

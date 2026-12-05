@@ -126,7 +126,7 @@ export function resolveCurioRows(state: GameState): ApplyResult {
   const resolved = buildCurioResolutionSteps(card, active.protected);
   if (resolved.status === "pending")
     return block(
-      `${card.id} p${card.source.page} 效果行待复核：${resolved.rows.map((r) => `${r.printed}（${r.reason}）`).join("；")}；整张卡暂缓结算`,
+      `${card.id} p${card.source.page} 效果行待复核（R-048 / Q-60 停点模板）：${resolved.rows.map((r) => `${r.printed}（${r.reason}）`).join("；")}；整张卡暂缓结算`,
     );
   const steps =
     active.roomId !== undefined && coveCurioNegativeEffectsOnly(d)
