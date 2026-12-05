@@ -57,12 +57,12 @@ import {
 } from "../../core/bosses/fanatic/fanatic-iii-finish";
 import { skillBelongsToFormalHero } from "../core/formal-roster-catalog";
 import { questMonsterDeploymentHold } from "../quest/quest-monster-deployment";
-import { deployDarkestOrdinaryEncounter } from "../../core/darkest/darkest-ordinary-encounter-deploy";
-import { finishDarkestDungeonBattle } from "../../core/darkest/darkest-finish-battle";
-import { darkestOrdinaryDeploymentHold } from "../../core/darkest/darkest-ordinary-monster-deploy";
+import { deployDarkestOrdinaryEncounter } from "../../core/battle/darkest-ordinary-encounter-deploy";
+import { finishDarkestDungeonBattle } from "../../core/battle/darkest-finish-battle";
+import { darkestOrdinaryDeploymentHold } from "../../core/monsters/darkest-ordinary-monster-deploy";
 import { darkestMidBossDeploymentHold } from "../../core/bosses/darkest/darkest-mid-boss-runtime";
 import { darkestMidBossCombatActive } from "../../core/bosses/darkest/darkest-mid-boss-deploy";
-import { darkestOrdinaryCombatActive } from "../../core/darkest/darkest-ordinary-encounter-deploy";
+import { darkestOrdinaryCombatActive } from "../../core/battle/darkest-ordinary-encounter-deploy";
 import {
   questMonsterDeploymentMatchesPlan,
   questMonsterOutsidePoolInstanceIds,
@@ -87,7 +87,7 @@ import {
 import {
   selectWealdRoomTile,
   wealdRoomCardFromUnknown,
-} from "../../weald/rooms/room-tile-selection";
+} from "../../weald/tiles/room-tile-selection";
 import { coveRoomCardFromUnknown, selectCoveRoomTile } from "../../cove/tiles/room-tile-selection";
 import { wealdPackSelected } from "../../weald/mechanics";
 import { applyCoveQuestBattleAreaMarkers } from "../../cove/quests/quest-area-markers";
@@ -113,7 +113,7 @@ import { readCampaignLevel } from "../hamlet/hamlet-campaign";
 import { hasApprovedHigherMonsterFields } from "../../../../data/src/core/monsters/verified-monster-entry";
 import { createBattleState, rejectBattleCommand, skillTargetView } from "../battle/battle";
 import type { BattleEntity, BattleSetup } from "../battle/battle";
-import type { WealdRoomTile } from "../../../../data/src/weald/tiles/room-tile";
+import type { WealdRoomTile } from "../../../../data/src/weald/tiles/room-tile-geometry";
 import { roomTileBattleAreas } from "../battle/battle-monster-movement";
 import { readActiveStygianRoom, stygianRoomBattleAreas } from "../core/stygian-room-effects";
 import { createLootState } from "../trinkets/loot";
@@ -122,7 +122,7 @@ import type { ApplyResult, GameState } from "../core/command";
 import type { DungeonState } from "./dungeon";
 import { readMonsterAttackView, resolveMonsterSkillEffects } from "../core/monster-skill";
 import { isMonsterSupportSkill } from "../battle/battle-monster-support";
-import { resolveDarkestMonsterSupport } from "../../core/darkest/darkest-monster-support";
+import { resolveDarkestMonsterSupport } from "../../core/monsters/darkest-monster-support";
 import { readPrintedRange, readPrintedTargets } from "../../core/heroes/hero-skill";
 import type { HeroSkillResolution } from "../../core/heroes/hero-skill";
 import { applyBattleSkillStatuses } from "../battle/battle-skill-status";
@@ -167,7 +167,7 @@ import {
   isCoveLocalBattleMonster,
   prepareCoveForcedBattleCatalog,
 } from "../../cove/quests/forced-monsters";
-import { forcedWealdTaskOutsideIds } from "../../weald/quests/task-forced-monsters";
+import { forcedWealdTaskOutsideIds } from "../../weald/quests/forced-monsters";
 import { finishActiveCoveBossBattle } from "../../cove/bosses/boss-deploy";
 import { resolveEncounterBossScriptId } from "../../core/bosses/encounter-rules";
 import { isBossQuestId } from "../../core/bosses/quest-bridge";

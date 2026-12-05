@@ -1,10 +1,10 @@
-import type { MonsterLargeCard } from "../shared/extract/parsed";
-import type { RawFile } from "../shared/extract/raw";
-import type { RawCard } from "../shared/card-normalization";
-import { printedLabels, unlabeledNumbers } from "../shared/card-normalization";
-import type { IconLookup } from "../shared/icons";
-import { resolveLines } from "../shared/icons";
-import { verifyWealdAttackPrint } from "./monsters/monster-print.build";
+import type { MonsterLargeCard } from "../../shared/extract/parsed";
+import type { RawFile } from "../../shared/extract/raw";
+import type { RawCard } from "../../shared/card-normalization";
+import { printedLabels, unlabeledNumbers } from "../../shared/card-normalization";
+import type { IconLookup } from "../../shared/icons";
+import { resolveLines } from "../../shared/icons";
+import { verifyWealdAttackPrint } from "../monsters/monster-print.build";
 
 export function requireWealdBossFace(file: RawFile, id: string, side: "front" | "back") {
   const matches = file.cards.filter((card) => card.id === id && card.source_set === "extension");

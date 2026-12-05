@@ -188,8 +188,11 @@ export * from "./core/rooms/room";
 export { buildRooms } from "./core/rooms/room.build";
 export { wealdRoomCardSchema, wealdRoomFileSchema } from "./weald/rooms/room";
 export type { WealdRoomCard } from "./weald/rooms/room";
-export { wealdRoomTileGeometryFileSchema, wealdRoomTileSchema } from "./weald/tiles/room-tile";
-export type { WealdRoomTile } from "./weald/tiles/room-tile";
+export {
+  wealdRoomTileGeometryFileSchema,
+  wealdRoomTileSchema,
+} from "./weald/tiles/room-tile-geometry";
+export type { WealdRoomTile } from "./weald/tiles/room-tile-geometry";
 export { wealdHagContentSchema, wealdHagTileSchema } from "./weald/bosses/hag/hag";
 export type { WealdHagContent } from "./weald/bosses/hag/hag";
 export { wealdHagHigherContentSchema } from "./weald/bosses/hag/hag-higher";

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { cardContentPack } from "../../../src/shared/content-packs";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { roomCatalogSchema } from "../../../src/core/rooms/room";
-import { wealdRoomTileGeometryFileSchema } from "../../../src/weald/tiles/room-tile";
+import { wealdRoomTileGeometryFileSchema } from "../../../src/weald/tiles/room-tile-geometry";
 import {
   COVE_TILES_BACK,
   COVE_TILES_FRONT,

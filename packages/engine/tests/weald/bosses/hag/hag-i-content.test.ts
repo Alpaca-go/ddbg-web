@@ -3,7 +3,7 @@ import {
   WEALD_HAG_I_CONTENT,
   hagIApprovedBattleAreas,
 } from "../../../../src/weald/bosses/hag/hag-i-content";
-import { findWealdRoomTile } from "../../../../src/weald/rooms/room-catalog";
+import { findWealdRoomTile } from "../../../../src/weald/tiles/room-tile-catalog";
 
 describe("R-254 Hag I 生产几何投影", () => {
   it("角点和黑墙不形成相邻，剩余共边双向连通", () => {

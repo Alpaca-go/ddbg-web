@@ -1,6 +1,6 @@
 import { COVE_ATTACK_SIGNATURES } from "./monster-attack-print.build";
 import { COVE_MONSTER_ATTACK_RULES } from "./monster-rulings";
-import { matchesCoveAttackPrint, matchesCoveDefencePrint } from "./monster-print";
+import { matchesCoveAttackPrint, matchesCoveDefencePrint } from "./monster-print.build";
 import { COVE_MONSTER_PROFILES } from "./monster-profiles";
 import type { NormalizedMonsterLargeCard, NormalizedMonsterMediumCard } from "../../shared/schema";
 

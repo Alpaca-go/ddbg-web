@@ -1,6 +1,6 @@
 import type { QuestStart } from "../../../../data/src/shared/quest-save";
 import type { GameState } from "../../shared/core/command";
-import { legacyCoveCurioCard } from "../curios/legacy-curio";
+import { legacyCoveCurioCard } from "./legacy-curio";
 import {
   COVE_LEVEL_ONE_COMBAT_CARD_IDS,
   COVE_LEVEL_TWO_COMBAT_CARD_IDS,

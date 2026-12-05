@@ -6,10 +6,10 @@ import { wealdRoomFileSchema } from "../../../src/weald/rooms/room";
 import {
   wealdRoomTileGeometryFileSchema,
   wealdRoomTileSchema,
-} from "../../../src/weald/tiles/room-tile";
+} from "../../../src/weald/tiles/room-tile-geometry";
 import { cardContentPack } from "../../../src/shared/content-packs";
 import { buildWealdRooms } from "../../../src/weald/rooms/room.build";
-import { assertWealdRoomsPackIsolated } from "../../../src/weald/tiles/room-tile.build";
+import { assertWealdRoomsPackIsolated } from "../../../src/weald/tiles/room-tile-geometry.build";
 import { loadNormalizedWealdRooms, writeNormalizedWealdRooms } from "../../../src/weald/write";
 
 const read = (file: string): unknown =>

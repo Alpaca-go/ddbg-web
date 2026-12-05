@@ -4,7 +4,7 @@ import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-ques
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";
 import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
 import { applyCommand, type GameState, type Command } from "../../../src/shared/core/command";
-import { placeDarkestRooms } from "../../../src/core/darkest/darkest-setup";
+import { placeDarkestRooms } from "../../../src/core/quests/darkest-setup";
 
 const quests = ["quest:p016", "quest:p017", "quest:p018"] as const;
 const start = (seed = 7, questId: (typeof quests)[number] = "quest:p016") => ({

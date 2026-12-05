@@ -49,7 +49,8 @@
 
 ### 规则引擎目录
 
-- 核心盒与各扩展包的专属规则放在对应包下。房间效果放 `rooms/`，任务特例放 `quests/`，怪物目录及机制放 `monsters/`。
+- 核心盒与各扩展包的专属规则放在对应包下。房间效果放 `rooms/`，板块目录与选板校验放 `tiles/`，任务特例放 `quests/`，怪物目录及机制放 `monsters/`。旧存档的奇物行兼容与旧任务兼容一起放对应包的 `quests/`，不单独建内容目录。
+- Cove 与 Weald 使用同一顶层结构：`catalog.ts`、`index.ts`、`mechanics.ts`，以及 `battle/`、`bosses/`、`monsters/`、`quests/`、`rooms/`、`tiles/`。三包（含 Core）的完整骨架、允许的目录与命名规则见[扩展包结构标准](package-structure-standard.md)；`pnpm lint` 会用 `check-package-structure.mjs` 校验顶层目录。两包的牌堆重建各自放在 `<pack>/quests/quest-sources.ts`，共享入口只按地点分派。只在一包存在的机制不预建空目录，新增时按同一命名补在对应类型目录；确实不同的实现方式（例如 Cove 的聚合式 Boss 调度与 Weald 的逐 Boss 脚本）保留，不为了目录对称引入空壳模块。
 - Boss 专属脚本、部署和结算集中在 `<pack>/bosses/<boss>/`。多个 Boss 共用的接口与调度保留在 `bosses/`。
 - 可复用的状态结算原语留在 `shared/`。测试专用脚本和夹具放在 `packages/engine/tests/helpers/`。
 

@@ -1,4 +1,4 @@
-import { resolveExcavation } from "../../core/darkest/darkest-excavation";
+import { resolveExcavation } from "../../core/quests/darkest-excavation";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
 import type { DungeonState } from "./dungeon";
 import { triggerDungeonPassive } from "./dungeon-passive";

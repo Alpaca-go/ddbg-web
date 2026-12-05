@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
-import {
-  WEALD_APPROVED_ROOM_CARDS,
-  WEALD_APPROVED_ROOM_TILES,
-} from "../../../src/weald/rooms/room-catalog";
-import { selectWealdRoomTile } from "../../../src/weald/rooms/room-tile-selection";
+import { WEALD_APPROVED_ROOM_CARDS } from "../../../src/weald/rooms/room-catalog";
+import { WEALD_APPROVED_ROOM_TILES } from "../../../src/weald/tiles/room-tile-catalog";
+import { selectWealdRoomTile } from "../../../src/weald/tiles/room-tile-selection";
 
 describe("selectWealdRoomTile", () => {
   it("按核准目录匹配 Weald 房间与板块", () => {

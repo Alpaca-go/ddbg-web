@@ -1,4 +1,4 @@
-import { upgradeLegacyCoveCurioRows } from "../../cove/curios/legacy-curio";
+import { upgradeLegacyCoveCurioRows } from "../../cove/quests/legacy-curio";
 
 const legacyRulePaths: Readonly<Record<string, readonly string[]>> = {
   actor_damage_bonus: ["actorDamage"],

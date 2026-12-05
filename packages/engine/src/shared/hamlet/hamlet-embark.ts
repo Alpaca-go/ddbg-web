@@ -36,8 +36,8 @@ import {
   resolveFaceTheThreatOfferAtNextQuest,
 } from "../../core/bosses/face-the-threat-embark-runtime";
 import { FACE_THE_THREAT_QUEST_ID, isFaceTheThreatQuestId } from "../../core/bosses/quest-bridge";
-import { darkestActEntryPending } from "../../core/darkest/darkest-entry";
-import { isDarkestQuest, setupDarkestDungeon } from "../../core/darkest/darkest-setup";
+import { darkestActEntryPending } from "../../core/quests/darkest-entry";
+import { isDarkestQuest, setupDarkestDungeon } from "../../core/quests/darkest-setup";
 
 import { placeFaceTheThreatRooms } from "../../core/bosses/edge-room-placement";
 import { nextExpeditionLocationDecks } from "./hamlet-location-embark";

@@ -29,7 +29,7 @@ import { chooseHagIRelease } from "../../weald/bosses/hag/hag-i-release";
 import type { MonsterSupportResolvedEvent } from "../battle/battle-monster-support";
 import { stagecoachHoldingsProblem } from "../hamlet/stagecoach-holdings";
 import { continuePoolRebirth, choosePoolRebirth } from "../../core/rooms/pool-rebirth-flow";
-import { resolveExcavation } from "../../core/darkest/darkest-excavation";
+import { resolveExcavation } from "../../core/quests/darkest-excavation";
 import {
   prepareFinalBattleForms,
   finishFinalBattleForm,
@@ -58,7 +58,7 @@ import {
   deployNecromancerIII,
 } from "../../core/bosses/necromancer/necromancer-i-deploy";
 import { deployDarkestMidBoss } from "../../core/bosses/darkest/darkest-mid-boss-deploy";
-import { deployDarkestOrdinaryEncounter } from "../../core/darkest/darkest-ordinary-encounter-deploy";
+import { deployDarkestOrdinaryEncounter } from "../../core/battle/darkest-ordinary-encounter-deploy";
 import { beginFinalPreparation, beginFinalBattleProvisions } from "./final-preparation";
 import {
   applyHigherRuinsHamlet,
@@ -105,7 +105,7 @@ import {
 } from "../hamlet/hamlet-embark";
 import { advanceCampaignLevel } from "../hamlet/hamlet-campaign";
 import { advanceRuinsAct } from "./advance-ruins-act";
-import { enterDarkestDungeon } from "../../core/darkest/darkest-entry";
+import { enterDarkestDungeon } from "../../core/quests/darkest-entry";
 import { setActiveBossThreat } from "../../core/bosses/set-active-boss-threat";
 import {
   chooseHauntedGraveyard,

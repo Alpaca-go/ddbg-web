@@ -26,7 +26,7 @@ import { coveCurioFileSchema } from "../../../../data/src/core/curios/curio";
 import { coveRoomFileSchema } from "../../../../data/src/cove/rooms/room";
 import { COVE_LEVEL_ONE_MONSTER_IDENTITIES } from "../../../../data/src/cove/monsters/monsters.build";
 import { COVE_MONSTER_CATALOG_EXCLUSIONS } from "../../../../data/src/cove/monsters/excluded-monsters";
-import { buildCoveLevelOneLocationDecks } from "../../../../data/src/cove/location-decks";
+import { buildCoveLevelOneLocationDecks } from "../../../../data/src/cove/quests/location-decks";
 import {
   normalizedMonsterLargeFileSchema,
   normalizedMonsterMediumFileSchema,

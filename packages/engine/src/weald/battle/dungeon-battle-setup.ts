@@ -1,7 +1,7 @@
 import { basicQuests } from "../../../../data/src/core/quests/basic-quests";
 import type { BattleSetup } from "../../shared/battle/battle";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
-import type { WealdRoomTile } from "../../../../data/src/weald/tiles/room-tile";
+import type { WealdRoomTile } from "../../../../data/src/weald/tiles/room-tile-geometry";
 import {
   NECROTIC_FUNGUS_MONSTER_CARD,
   NECROTIC_FUNGUS_MONSTER_CARD_ID,

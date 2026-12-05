@@ -9,7 +9,7 @@ import {
   assertWealdBossPrintText,
   requireWealdBossFace,
   verifyWealdBossAttack,
-} from "../../boss-print.build";
+} from "../boss-print.build";
 
 type Higher = z.infer<typeof wealdShriekerHigherContentSchema>;
 

@@ -5,7 +5,7 @@ import {
   wealdBattleCreationEnabled,
 } from "../../../src/weald/battle/dungeon-battle-setup";
 import { NECROTIC_FUNGUS_MONSTER_CARD_ID } from "../../../src/weald/quests/necrotic-fungus";
-import { WEALD_APPROVED_ROOM_TILES } from "../../../src/weald/rooms/room-catalog";
+import { WEALD_APPROVED_ROOM_TILES } from "../../../src/weald/tiles/room-tile-catalog";
 import type { BattleSetup } from "../../../src/shared/battle/battle";
 
 const tileOne = WEALD_APPROVED_ROOM_TILES.find((t) => t.number === 1)!;

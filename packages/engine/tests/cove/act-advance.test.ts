@@ -8,7 +8,7 @@ import { getBossScript } from "../../src/core/bosses/registry";
 import { ensureCampaignBossScriptsRegistered } from "../../src/shared/core/registry";
 import { nextExpeditionLocationDecks } from "../../src/shared/hamlet/hamlet-location-embark";
 import { requiresRuinsActAdvance } from "../../src/shared/hamlet/act-transition-readiness";
-import { darkestActEntryPending } from "../../src/core/darkest/darkest-entry";
+import { darkestActEntryPending } from "../../src/core/quests/darkest-entry";
 import { locationThreatPool } from "../../src/core/bosses/location-threat-pool";
 
 const advance = { type: "advanceRuinsAct" } as const;

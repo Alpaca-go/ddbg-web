@@ -107,7 +107,7 @@ export type DungeonState = {
   readonly darkest?: {
     readonly monsterPool: import("../../../../data/src/core/monsters/darkest-monster-pool").DarkestMonsterPoolFile;
     readonly monsterDeck: readonly string[];
-    readonly excavation?: import("../../core/darkest/darkest-excavation").Excavation;
+    readonly excavation?: import("../../core/quests/darkest-excavation").Excavation;
     /** 目标房 prepareDungeonBattle 后：专属房间 + Boss 脚本身份（A-4）。 */
     readonly bossEncounterPlan?: import("../../core/bosses/darkest/darkest-mid-boss-runtime").StoredDarkestBossEncounterPlan;
     /** prepareDungeonMonsters 后：Boss 战斗卡身份占位部署；combatReady 仍为 false。 */

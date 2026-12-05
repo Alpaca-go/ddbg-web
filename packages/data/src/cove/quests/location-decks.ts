@@ -1,20 +1,20 @@
 import { z } from "zod";
-import { locationCurioPool, curioPoolSchemaForLocation } from "../core/curios/curio-pool";
-import type { CurioCard } from "../core/curios/curio";
+import { locationCurioPool, curioPoolSchemaForLocation } from "../../core/curios/curio-pool";
+import type { CurioCard } from "../../core/curios/curio";
 import {
   monsterPoolCatalogSchema,
   ruinsMonsterPool,
   type MonsterPoolCard,
-} from "../core/monsters/monster-pool";
-import { normalizeContentPacks, type ContentPackId } from "../shared/content-packs";
+} from "../../core/monsters/monster-pool";
+import { normalizeContentPacks, type ContentPackId } from "../../shared/content-packs";
 import {
   buildCoveHigherMonsterInstances,
   buildCoveLevelOneMonsterInstances,
   coveHigherMonsterInstancesSchema,
   coveLevelOneMonsterInstancesSchema,
-} from "./monsters/monster-pool";
-import { coveExpeditionRoomPool, coveExpeditionRoomPoolSchema } from "./rooms/room-pool";
-import type { CoveRoomCard } from "./rooms/room";
+} from "../monsters/monster-pool";
+import { coveExpeditionRoomPool, coveExpeditionRoomPoolSchema } from "../rooms/room-pool";
+import type { CoveRoomCard } from "../rooms/room";
 
 /** CoveQuestSources 子集：I 级普通地点牌堆登记所需字段。 */
 export type CoveLocationDeckSources = {

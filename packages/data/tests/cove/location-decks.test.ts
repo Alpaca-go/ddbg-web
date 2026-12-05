@@ -6,7 +6,7 @@ import { monsterPoolFileSchema } from "../../src/core/monsters/monster-pool";
 import {
   buildCoveHigherLocationDecks,
   buildCoveLevelOneLocationDecks,
-} from "../../src/cove/location-decks";
+} from "../../src/cove/quests/location-decks";
 import { coveRoomFileSchema } from "../../src/cove/rooms/room";
 import {
   loadNormalizedCoveHigherMonsters,

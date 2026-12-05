@@ -22,6 +22,8 @@
 
 ## 当前进度与下一步
 
+- **2026-12-05 三包结构标准。** 以 Cove 为基准新增[扩展包结构标准](../package-structure-standard.md)：Core 引擎 `darkest/` 按类型拆入 `battle/`、`monsters/`、`quests/`，补 `core/index.ts`、`core/catalog.ts`；Cove 数据 `location-decks.ts` 移入 `quests/`；`pnpm lint` 增加顶层结构检查。Core 引擎 166 文件 1,915 项通过、1 项跳过，Cove 数据 16 文件 84 项通过；`typecheck`、`lint` 通过。
+- **2026-12-05 与 Weald 目录和命名对齐。** 旧奇物兼容从 `cove/curios/legacy-curio.ts` 并入 `cove/quests/legacy-curio.ts`（旧存档兼容不属于独立奇物目录），新增 `cove/bosses/boss-act-entry.ts` 承接升幕战斗入口，`monsters/monster-print.ts` 改为 `monster-print.build.ts`。`typecheck`、`lint`、生产构建通过；引擎 Cove／Weald／Shared 355 文件 2,963 项、数据 Cove／Weald／Shared 46 文件 255 项通过，规则和发布数据不变。
 - **2026-12-05 验收范围。** Kyries 确认取消同一份自然战役存档贯穿 I–III 幕的验收项。Boss 胜负交接、升幕和最暗地牢入口沿用定向场景验证。Shambler 探索祭坛的站位和时机已确认，随板块拼图前端实施。
 - **2026-12-05 全仓集成回归。** 在 `505dc971` 运行 `pnpm test --maxWorkers=2`，695 个文件通过，5,608 项通过、1 项跳过，耗时 2,300.22 秒。运行版本为 Node 24.20.0、pnpm 12.9.1。
 - SPECIAL 网页回归发现三个出征与存档卡点。Cove III 级在地点目录重建时从核准核心牌面补足网页基础目录缺少的三张通用怪物（R9–10、R-048）。已开放的 Cove II／III 任务可以作为单任务存档起点，仍校验内容包和完整命令回放。p015 直接出征沿用回村再出征的污染饰品发放逻辑，抽牌时补齐 III 级饰品牌堆。依据为 Cove 任务卡 FRONT p15 SPECIAL RULES。

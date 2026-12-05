@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import type { MonsterCardView } from "../../../src/shared/core/monster-skill";
-import { resolveDarkestMonsterSupport } from "../../../src/core/darkest/darkest-monster-support";
+import { resolveDarkestMonsterSupport } from "../../../src/core/monsters/darkest-monster-support";
 const cards: MonsterCardView[] = JSON.parse(
   readFileSync(
     new URL("../../../../data/normalized/corebox/monster_medium.json", import.meta.url),

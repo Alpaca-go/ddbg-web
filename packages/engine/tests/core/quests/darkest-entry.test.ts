@@ -5,7 +5,7 @@ import {
   DARKEST_QUEST_IDS,
   darkestActEntryPending,
   readDarkestDungeonEntryReadiness,
-} from "../../../src/core/darkest/darkest-entry";
+} from "../../../src/core/quests/darkest-entry";
 import { actThreeCompleteFixture } from "../../helpers/act-three-complete";
 
 const SKIPPED_FORM_BY_QUEST = {

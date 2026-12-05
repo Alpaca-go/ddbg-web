@@ -1,6 +1,6 @@
 import { wealdRoomCardSchema, type WealdRoomCard } from "../../../../data/src/weald/rooms/room";
-import { type WealdRoomTile } from "../../../../data/src/weald/tiles/room-tile";
-import { WEALD_APPROVED_ROOM_TILES } from "./room-catalog";
+import { type WealdRoomTile } from "../../../../data/src/weald/tiles/room-tile-geometry";
+import { WEALD_APPROVED_ROOM_TILES } from "./room-tile-catalog";
 
 /** R-048：Weald 板块参战校验；不要求 usable=true（出征入口仍关，步骤 5 前不放宽）。 */
 export function selectWealdRoomTile(cardInput: unknown, expectedTileId?: string) {

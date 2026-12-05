@@ -22,7 +22,7 @@ import { normalizedMonsterMediumFileSchema } from "../../../data/src/shared/sche
 import { COVE_MONSTER_CATALOG_EXCLUSIONS } from "../../../data/src/cove/monsters/excluded-monsters";
 import { upgradeLegacyCatalogRules } from "../../src/shared/quest/legacy-catalog-rules";
 import { createQuestSave, loadQuestSave } from "../../src/shared/quest/quest-save";
-import { legacyCoveCurioCard } from "../../src/cove/curios/legacy-curio";
+import { legacyCoveCurioCard } from "../../src/cove/quests/legacy-curio";
 
 const packs = ["core", "cove"] as const;
 const coreCurios = curioFileSchema.parse(coreCurioRaw).cards;

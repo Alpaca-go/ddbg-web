@@ -204,8 +204,8 @@ export {
   darkestActEntryPending,
   enterDarkestDungeon,
   readDarkestDungeonEntryReadiness,
-} from "./core/darkest/darkest-entry";
-export type { DarkestDungeonEntryReadiness, DarkestQuestId } from "./core/darkest/darkest-entry";
+} from "./core/quests/darkest-entry";
+export type { DarkestDungeonEntryReadiness, DarkestQuestId } from "./core/quests/darkest-entry";
 export { visitGuild } from "./shared/hamlet/hamlet-guild";
 export {
   setEquippedSkills,

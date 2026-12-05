@@ -42,7 +42,7 @@ import { requireFaceTheThreatEmbarkPlanForSandbox } from "../../core/bosses/face
 
 import { placeFaceTheThreatRooms } from "../../core/bosses/edge-room-placement";
 
-import { setupDarkestDungeon, isDarkestQuest } from "../../core/darkest/darkest-setup";
+import { setupDarkestDungeon, isDarkestQuest } from "../../core/quests/darkest-setup";
 import type { GameState } from "../core/command";
 import { sourcesForContentPacks } from "../core/content-packs";
 import {

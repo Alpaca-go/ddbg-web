@@ -11,7 +11,7 @@ import {
   applyInfectedDeaths,
   recordTaskViragoDeaths,
 } from "../../weald/quests/higher-task-effects";
-import { elderGiantActive } from "../../weald/quests/task-forced-monsters";
+import { elderGiantActive } from "../../weald/quests/forced-monsters";
 import { applyCoveUncleanWatersHeroKills } from "../../cove/quests/unclean-waters";
 import {
   enableClearingHeroes,

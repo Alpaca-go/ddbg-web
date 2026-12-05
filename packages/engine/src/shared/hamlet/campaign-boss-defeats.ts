@@ -6,10 +6,7 @@ import type { DungeonState } from "../dungeon/dungeon";
 import { wealdBossActEntry } from "../../weald/bosses/boss-act-entry";
 import { WEALD_BOSS_IDENTITIES, type WealdBossIdentity } from "../../weald/catalog";
 import { COVE_BOSS_IDENTITIES } from "../../cove/catalog";
-import { COVE_HIGHER_BOSS_ENTRIES } from "../../cove/bosses/higher-boss-entries";
-import { SIREN_I_DEPLOYMENT_ENTRY } from "../../cove/bosses/siren/siren-i-content";
-import { SHAMBLER_I_DEPLOYMENT_ENTRY } from "../../cove/bosses/shambler/shambler-i-content";
-import { DROWNED_CREW_I_DEPLOYMENT_ENTRY } from "../../cove/bosses/drowned-crew/drowned-crew-i-content";
+import { coveBossActEntry } from "../../cove/bosses/boss-act-entry";
 
 export function coveLocationActAdvanceEnabled(
   d: Pick<DungeonState, "locationBossThreats" | "contentPacks">,
@@ -17,11 +14,6 @@ export function coveLocationActAdvanceEnabled(
   return d.locationBossThreats === true && d.contentPacks?.includes("cove") === true;
 }
 
-const COVE_LEVEL_ONE_ACT_ENTRIES = [
-  { scriptId: "boss:cove:siren:1", ...SIREN_I_DEPLOYMENT_ENTRY },
-  { scriptId: "boss:cove:shambler:1", ...SHAMBLER_I_DEPLOYMENT_ENTRY },
-  { scriptId: "boss:cove:drowned-crew:1", ...DROWNED_CREW_I_DEPLOYMENT_ENTRY },
-];
 export type BossActCombatEntry = {
   readonly script: string;
   readonly description: string;
@@ -79,16 +71,7 @@ export function bossActEntryFromCeasedScript(
   level: CampaignLevel,
 ): BossActCombatEntry | undefined {
   if (script.startsWith("boss:cove:")) {
-    const entries = level === 1 ? COVE_LEVEL_ONE_ACT_ENTRIES : COVE_HIGHER_BOSS_ENTRIES;
-    const row = entries.find((entry) => entry.scriptId === script && script.endsWith(`:${level}`));
-    return row
-      ? {
-          script,
-          card: row.combatMonsterCardId,
-          ability: row.combatAbilityCardId,
-          description: row.descriptionAbilityCardId,
-        }
-      : undefined;
+    return coveBossActEntry(script, level);
   }
   const wealdMatch = /^boss:weald:(hag|brigandPounder|shrieker):(\d)$/.exec(script);
   if (wealdMatch) {

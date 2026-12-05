@@ -5,7 +5,7 @@ import {
 import { roomCatalogSchema } from "../../../../data/src/core/rooms/room";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
-import { isDarkestQuest } from "./darkest-setup";
+import { isDarkestQuest } from "../quests/darkest-setup";
 import type { SkillStance } from "../heroes/hero-skill";
 import { spawnMonsters, type SpawnCard, type SpawnPlacement } from "../../shared/core/spawn";
 import { readRoomTile } from "../../shared/core/room-tile-selection";

@@ -4,7 +4,7 @@ import { readRoomTile } from "../core/room-tile-selection";
 import {
   selectWealdRoomTile,
   wealdRoomCardFromUnknown,
-} from "../../weald/rooms/room-tile-selection";
+} from "../../weald/tiles/room-tile-selection";
 import { coveRoomCardFromUnknown, selectCoveRoomTile } from "../../cove/tiles/room-tile-selection";
 import { covePackSelected } from "../../cove/mechanics";
 

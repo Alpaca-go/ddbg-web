@@ -14,7 +14,7 @@ import {
   readSetAsideRoomCardIds,
 } from "../../shared/dungeon/dungeon-objective";
 import { darkestOrdinaryCombatActive } from "./darkest-ordinary-encounter-deploy";
-import { darkestOrdinaryDeploymentMatches } from "./darkest-ordinary-monster-deploy";
+import { darkestOrdinaryDeploymentMatches } from "../monsters/darkest-ordinary-monster-deploy";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { registerPoolRebirthClear } from "../rooms/pool-rebirth-flow";

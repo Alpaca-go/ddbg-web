@@ -10,7 +10,7 @@ import { getBossScript } from "../../src/core/bosses/registry";
 import {
   darkestActEntryPending,
   readDarkestDungeonEntryReadiness,
-} from "../../src/core/darkest/darkest-entry";
+} from "../../src/core/quests/darkest-entry";
 import { shriekerSkipsProvisionRolls } from "../../src/weald/bosses/shrieker/shrieker-provision-version";
 import { wealdSuppliesLootFixture } from "../helpers/weald-task-battle";
 import { wealdActReadyFixture, wealdMixedActReadyFixture } from "../helpers/weald-act";

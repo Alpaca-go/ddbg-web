@@ -5,7 +5,7 @@ import {
   wealdRoomTileGeometryFileSchema,
   wealdRoomTileSchema,
   type WealdRoomTile,
-} from "./room-tile";
+} from "./room-tile-geometry";
 
 const MARKER = {
   hero_aggressive_start: printSourceIcon(

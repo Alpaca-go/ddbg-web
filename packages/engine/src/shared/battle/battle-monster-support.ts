@@ -2,7 +2,7 @@ import { COVE_PELAGIC_SHAMAN_CARD_ID } from "../../../../data/src/cove/monsters/
 import { distance, rejectBattleCommand } from "./battle";
 import type { ApplyResult, GameState } from "../core/command";
 import { finishTurn } from "../dungeon/encounter";
-import { resolveDarkestMonsterSupport } from "../../core/darkest/darkest-monster-support";
+import { resolveDarkestMonsterSupport } from "../../core/monsters/darkest-monster-support";
 import { addStatusStack, statusProjection, type StatusEffect } from "../core/status";
 import { applyBattleShuffles } from "./battle-shuffle";
 

@@ -5,7 +5,7 @@ import { applyCommand, type Command, type GameState } from "../../../src/shared/
 import {
   darkestOrdinaryDeploymentHold,
   prepareDarkestOrdinaryMonsterDeployment,
-} from "../../../src/core/darkest/darkest-ordinary-monster-deploy";
+} from "../../../src/core/monsters/darkest-ordinary-monster-deploy";
 import {
   darkestMidBossDeploymentHold,
   prepareDarkestMidBossDeployment,

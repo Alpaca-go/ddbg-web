@@ -8,7 +8,7 @@ import { bossEnabledForPacks } from "../../../../data/src/shared/content-packs";
 import { getBossScript } from "./registry";
 import { encounterRoundRetreatLimit } from "./rules";
 import { isBossQuestId, resolveBossScriptIdForQuest } from "./quest-bridge";
-import { isDarkestQuest } from "../darkest/darkest-setup";
+import { isDarkestQuest } from "../quests/darkest-setup";
 import type { BossBattleRules, BossScriptId } from "./types";
 
 function deployedMonsterCardIds(state: GameState): readonly string[] {

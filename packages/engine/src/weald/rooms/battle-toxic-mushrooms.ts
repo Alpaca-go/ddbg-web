@@ -3,7 +3,7 @@ import type { ApplyResult, GameEvent, GameState } from "../../shared/core/comman
 import type { HeroSkillResolution } from "../../core/heroes/hero-skill";
 import { applyBattleSkillStatuses } from "../../shared/battle/battle-skill-status";
 import { fixedDamageResolution } from "../../shared/battle/battle-fixed-damage";
-import { WEALD_APPROVED_ROOM_TILES } from "./room-catalog";
+import { WEALD_APPROVED_ROOM_TILES } from "../tiles/room-tile-catalog";
 import { wealdMechanicsActive } from "../mechanics";
 import { wealdStygianEffect } from "./stygian-room-effects";
 
