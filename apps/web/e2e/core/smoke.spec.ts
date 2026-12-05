@@ -1,4 +1,4 @@
-import { establishInitialThreatIfShown } from "./initial-threat-setup";
+import { establishInitialThreatIfShown } from "../helpers/initial-threat-setup";
 import { expect, test, type Page } from "@playwright/test";
 
 async function stanceLabelForChip(chip: ReturnType<Page["locator"]>): Promise<string> {

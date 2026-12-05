@@ -1,3 +1,4 @@
+import { printCardArtUrl } from "./print-art-url";
 import printMap from "./hero-standee-print-art-map.json";
 
 export type HeroStandeeArtEntry = {
@@ -17,8 +18,6 @@ const standeeByHero = new Map<string, HeroStandeeArtEntry>(
   (printMap.standees as HeroStandeeArtEntry[]).map((e) => [e.hero, e]),
 );
 
-export const PRINT_CARD_ART_PUBLIC_PREFIX = "/print-card-art";
-
 export function lookupHeroStandeeArt(heroName: string): HeroStandeeArtEntry | undefined {
   return standeeByHero.get(heroName);
 }
@@ -28,8 +27,7 @@ export function listHeroStandeeArt(): readonly HeroStandeeArtEntry[] {
 }
 
 export function cachedPrintHeroStandeeUrl(entry: Pick<HeroStandeeArtEntry, "pngRel">): string {
-  const rel = entry.pngRel.replace(/^\//, "");
-  return `${PRINT_CARD_ART_PUBLIC_PREFIX}/${rel}`;
+  return printCardArtUrl(entry.pngRel);
 }
 
 export function heroStandeeArtMapMeta(): {

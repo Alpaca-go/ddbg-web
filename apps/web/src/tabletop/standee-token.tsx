@@ -1,4 +1,4 @@
-import { PRINT_CARD_ART_PUBLIC_PREFIX } from "../card-art/resolve-print-hero-skill-art";
+import { PRINT_CARD_ART_PUBLIC_PREFIX } from "../card-art/print-art-url";
 import { TabletopRasterImage } from "./tabletop-raster-image";
 
 /** 战斗/列表用竖向立牌占位：图 + 底座 + 脚下伤口条（非 HP 条）。 */

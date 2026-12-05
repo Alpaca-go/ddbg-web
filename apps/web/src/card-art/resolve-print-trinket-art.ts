@@ -1,3 +1,4 @@
+import { printCardArtUrl } from "./print-art-url";
 import printMap from "./trinket-print-art-map.json";
 
 export type PrintTrinketFaceEntry = {
@@ -25,8 +26,6 @@ const byId = new Map<string, PrintTrinketArtCard>(
   (printMap.cards as PrintTrinketArtCard[]).map((card) => [card.id, card]),
 );
 
-export const PRINT_CARD_ART_PUBLIC_PREFIX = "/print-card-art";
-
 export function lookupPrintTrinketFace(
   trinketId: string,
   face: "front" | "back" = "front",
@@ -37,8 +36,7 @@ export function lookupPrintTrinketFace(
 }
 
 export function cachedPrintTrinketUrl(entry: Pick<PrintTrinketFaceEntry, "pngRel">): string {
-  const rel = entry.pngRel.replace(/^\//, "");
-  return `${PRINT_CARD_ART_PUBLIC_PREFIX}/${rel}`;
+  return printCardArtUrl(entry.pngRel);
 }
 
 export function printTrinketArtMapMeta() {

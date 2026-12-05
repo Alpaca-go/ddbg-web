@@ -1,4 +1,4 @@
-import { establishInitialThreatIfShown } from "./initial-threat-setup";
+import { establishInitialThreatIfShown } from "../helpers/initial-threat-setup";
 import { expect, test } from "@playwright/test";
 
 test("Phase 3：任务入口、侦察、补给与结算停点", async ({ page }, testInfo) => {

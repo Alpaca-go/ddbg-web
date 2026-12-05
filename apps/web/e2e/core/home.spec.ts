@@ -1,4 +1,4 @@
-import { establishInitialThreatIfShown } from "./initial-threat-setup";
+import { establishInitialThreatIfShown } from "../helpers/initial-threat-setup";
 import { expect, test } from "@playwright/test";
 
 test("正式开局可选完整 Stygian 并以 0 金出征", async ({ page }) => {

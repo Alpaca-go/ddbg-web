@@ -41,12 +41,11 @@
 - 4 个战斗板件移入 `card-art/battle/`
 - `resolve-monster-skill-display.ts`、`quest-objective-line.ts` 移入 `shared/`
 - 删除零引用 `resolve-monster-art.ts` 与 `tabletop/index.ts` 的死导出
+- `ssr-test.ts`、`initial-threat-setup.ts` 移入 `e2e/helpers/`，53 个 spec 的引用已更新
 
 下一批：
 
-- e2e 的 `ssr-test.ts`、`initial-threat-setup.ts` 移入 `e2e/helpers/`
 - `quest-save-*` 归入 `dungeon-sandbox/save/`
-- 13 份卡图 URL 工具抽公共模块
 - `card-face.tsx` 改为 `hero-skill-card-face.tsx`
 
 ### B2 tools 与 docs 入口（进行中）
@@ -93,11 +92,16 @@
 - 清理包根遗留、统一 schema/build 成对命名
 - 重建 `normalized` 并验证逐字节一致
 
-### B5 去重（待开始）
+### B5 去重（进行中）
 
-- 13 份 `PRINT_CARD_ART_PUBLIC_PREFIX` / `cachedPrintXUrl` 抽到 `card-art/print-art-url.ts`
-- `scouting-panel` 与 `formal-tabletop-scouting-panel` 的重复补给行逻辑收敛（行为不变前提下）
+已完成：
+
+- 14 份 `PRINT_CARD_ART_PUBLIC_PREFIX` / `cachedPrintXUrl` 收敛到 `card-art/print-art-url.ts`，各 `cachedPrintXUrl` 保留为薄包装
 - `resolve-monster-art`、`tabletop/index` 死导出清理
+
+下一批：
+
+- `scouting-panel` 与 `formal-tabletop-scouting-panel` 的重复补给行逻辑收敛（行为不变前提下）
 
 ### B6 历史文档分层（最后做）
 

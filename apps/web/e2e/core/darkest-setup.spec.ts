@@ -1,4 +1,4 @@
-import { establishInitialThreatIfShown } from "./initial-threat-setup";
+import { establishInitialThreatIfShown } from "../helpers/initial-threat-setup";
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 

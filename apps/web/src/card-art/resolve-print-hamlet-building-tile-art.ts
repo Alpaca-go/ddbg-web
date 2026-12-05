@@ -1,3 +1,4 @@
+import { printCardArtUrl } from "./print-art-url";
 import printMap from "./hamlet-building-tile-print-art-map.json";
 
 export type HamletBuildingTileArtEntry = {
@@ -17,8 +18,6 @@ const byKey = new Map<string, HamletBuildingTileArtEntry>(
     tile,
   ]),
 );
-
-export const PRINT_CARD_ART_PUBLIC_PREFIX = "/print-card-art";
 
 export const HAMLET_BUILDING_TILE_MANUAL_DIR = "manual/hamlet-building-tiles";
 
@@ -41,8 +40,7 @@ export function listHamletBuildingTileArt(): readonly HamletBuildingTileArtEntry
 export function cachedPrintHamletBuildingTileUrl(
   entry: Pick<HamletBuildingTileArtEntry, "pngRel">,
 ): string {
-  const rel = entry.pngRel.replace(/^\//, "");
-  return `${PRINT_CARD_ART_PUBLIC_PREFIX}/${rel}`;
+  return printCardArtUrl(entry.pngRel);
 }
 
 /**

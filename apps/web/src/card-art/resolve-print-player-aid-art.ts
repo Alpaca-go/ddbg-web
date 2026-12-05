@@ -1,3 +1,4 @@
+import { printCardArtUrl } from "./print-art-url";
 import printMap from "./player-aid-print-art-map.json";
 
 export type PrintPlayerAidFaceEntry = {
@@ -26,8 +27,6 @@ export type PrintPlayerAidArtCard = {
 
 export const PROVISION_PLAYER_AID_ID = "player_aid:p001";
 export const ROOMS_PLAYER_AID_ID = "player_aid:p005";
-
-export const PRINT_CARD_ART_PUBLIC_PREFIX = "/print-card-art";
 
 const byId = new Map<string, PrintPlayerAidArtCard>(
   (printMap.cards as PrintPlayerAidArtCard[]).map((card) => [card.id, card]),
@@ -63,8 +62,7 @@ export function lookupConditionsPlayerAidBack():
 }
 
 export function cachedPrintPlayerAidUrl(entry: Pick<PrintPlayerAidFaceEntry, "pngRel">): string {
-  const rel = entry.pngRel.replace(/^\//, "");
-  return `${PRINT_CARD_ART_PUBLIC_PREFIX}/${rel}`;
+  return printCardArtUrl(entry.pngRel);
 }
 
 export function printPlayerAidArtMapMeta() {

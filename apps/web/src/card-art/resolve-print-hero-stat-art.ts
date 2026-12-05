@@ -1,3 +1,4 @@
+import { printCardArtUrl } from "./print-art-url";
 import printMap from "./hero-stat-print-art-map.json";
 
 export type PrintHeroStatDataStatus = "verified-data" | "art-only";
@@ -20,15 +21,12 @@ const faces = printMap.faces as readonly PrintHeroStatFaceEntry[];
 const byId = new Map<string, PrintHeroStatFaceEntry>();
 for (const face of faces) if (face.id !== null) byId.set(face.id, face);
 
-export const PRINT_CARD_ART_PUBLIC_PREFIX = "/print-card-art";
-
 export function lookupPrintHeroStatFace(heroStatId: string): PrintHeroStatFaceEntry | undefined {
   return byId.get(heroStatId);
 }
 
 export function cachedPrintHeroStatUrl(entry: Pick<PrintHeroStatFaceEntry, "pngRel">): string {
-  const rel = entry.pngRel.replace(/^\//, "");
-  return `${PRINT_CARD_ART_PUBLIC_PREFIX}/${rel}`;
+  return printCardArtUrl(entry.pngRel);
 }
 
 export function printHeroStatArtMapMeta(): {

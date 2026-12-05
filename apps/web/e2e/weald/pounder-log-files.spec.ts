@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { createServer } from "vite";
 import { fileURLToPath } from "node:url";
-import { ssrTest } from "../core/ssr-test";
+import { ssrTest } from "../helpers/ssr-test";
 
 const test = ssrTest(import.meta.url);
 test("Pounder真实日志文件：导入、导出、篡改拒绝及刷新恢复", async ({ page }) => {

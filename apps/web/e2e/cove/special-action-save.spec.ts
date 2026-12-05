@@ -4,7 +4,7 @@ import { createServer } from "vite";
 import type { GameState } from "../../../../packages/engine/src/shared/core/command";
 import type { BattleArea } from "../../../../packages/engine/src/shared/battle/battle";
 import type { QuestStart } from "../../../../packages/data/src/shared/quest-save";
-import { ssrTest } from "../core/ssr-test";
+import { ssrTest } from "../helpers/ssr-test";
 
 const test = ssrTest(import.meta.url);
 
