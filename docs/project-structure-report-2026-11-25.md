@@ -294,17 +294,17 @@ GameState = {
 
 ### 5.1 根目录与构建
 
-| 文件                           | 作用                                                                                                        |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `index.html`                   | Vite 入口                                                                                                   |
-| `vite.config.ts`               | React + Tailwind 插件、`@ddbg/engine` 源码别名、`battle-catalogs`/`vendor` 分包                             |
-| `battle-data-plugin.ts`        | 虚拟模块：构建时读取 `normalized/corebox/*.json`，用 Zod 校验后只打包沙盒需要的卡；共享目录去重             |
-| `battle-data-shared.ts`        | 把多个虚拟目录的相同条目合并成 `entries[]`，避免重复打包                                                    |
-| `card-art-cache-plugin.ts`     | 开发/预览时把 `.cache/print-card-art/` 挂到静态路径；缺失时回退占位                                         |
-| `playwright.config.ts`         | 冒烟测试配置（端口 8080、`testDir: e2e`、本地串行）                                                         |
-| `playwright.preview.config.ts` | 构建产物冒烟（端口 8081，只跑 `home/initial-threat/content-packs` 三条）                                    |
-| `vite.save-profile.config.ts`  | 把 `tools/pipeline/scripts/quest-save-profile.ts` 编译成 Node 性能探针，输出到 `.cache/quest-save-profile/` |
-| `docs/print-card-art-local.md` | 本地卡图缓存说明                                                                                            |
+| 文件                                    | 作用                                                                                                        |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `index.html`                            | Vite 入口                                                                                                   |
+| `vite.config.ts`                        | React + Tailwind 插件、`@ddbg/engine` 源码别名、`battle-catalogs`/`vendor` 分包                             |
+| `battle-data-plugin.ts`                 | 虚拟模块：构建时读取 `normalized/corebox/*.json`，用 Zod 校验后只打包沙盒需要的卡；共享目录去重             |
+| `battle-data-shared.ts`                 | 把多个虚拟目录的相同条目合并成 `entries[]`，避免重复打包                                                    |
+| `card-art-cache-plugin.ts`              | 开发/预览时把 `.cache/print-card-art/` 挂到静态路径；缺失时回退占位                                         |
+| `playwright.config.ts`                  | 冒烟测试配置（端口 8080、`testDir: e2e`、本地串行）                                                         |
+| `playwright.preview.config.ts`          | 构建产物冒烟（端口 8081，只跑 `home/initial-threat/content-packs` 三条）                                    |
+| `tools/pipeline/save-profile.config.ts` | 把 `tools/pipeline/scripts/quest-save-profile.ts` 编译成 Node 性能探针，输出到 `.cache/quest-save-profile/` |
+| `docs/print-card-art-local.md`          | 本地卡图缓存说明                                                                                            |
 
 `src/App.tsx` 是唯一路由（查 query string）：
 

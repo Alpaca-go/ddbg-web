@@ -45,7 +45,7 @@
 - `quest-save-*` 归入 `dungeon-sandbox/save/`，同步 18 处 e2e 路径
 - `card-face.tsx` 改为 `hero-skill-card-face.tsx`，组件改为 `HeroSkillCardFace`
 
-### B2 tools 与 docs 入口（进行中）
+### B2 tools 与 docs 入口（已完成）
 
 已完成：
 
@@ -57,11 +57,9 @@
 - 修正 Cove 板块提案的 `letter-maps-v2` 与英雄审阅 xlsx 路径
 - 新增 living 文档链接检查 `check-doc-links.mjs`，接入 `pnpm lint`
 - ESLint 忽略 `tools/pipeline/archive/**`
-
-下一批：
-
-- `import-*-extract-from-ce.mjs` 移入 `scripts/import/`
-- `vite.save-profile.config.ts` 移入 pipeline 工具配置
+- 3 个 `import-*-extract-from-ce.mjs` 移入 `scripts/import/`，补 README 并修正根路径
+- `vite.save-profile.config.ts` 移入 `tools/pipeline/save-profile.config.ts`，改为无 `vite` 依赖的普通配置对象
+- 同步更新 phase4／phase6／结构报告中的工具路径
 
 ### B3 引擎命名（进行中）
 

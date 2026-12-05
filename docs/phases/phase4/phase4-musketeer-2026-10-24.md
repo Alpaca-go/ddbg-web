@@ -4,7 +4,7 @@
 
 ## 范围
 
-- `extract_musketeer_extension.py` + `import-musketeer-extract-from-ce.mjs` → `packages/data/extract/extension/musketeer`
+- `extract_musketeer_extension.py` + `scripts/import/import-musketeer-extract-from-ce.mjs` → `packages/data/extract/extension/musketeer`
 - `musketeer-hero-stat.ts`：三面 `attributesVerified`
 - `MUSKETEER_VERIFIED_SKILL_PAGE_BLOCKS`；战役 `battle-data-plugin` 开放 7 张 I 级技能
 - 不打开 PvP / Musketeer 专属扩展机制

@@ -4,14 +4,15 @@
 
 ## 目录
 
-| 路径                 | 用途                                                   | 进 CI |
-| -------------------- | ------------------------------------------------------ | ----- |
-| `scripts/`           | 可运行入口（build／export／check／normalize／package） | 部分  |
-| `scripts/lib/`       | 共享辅助函数                                           | 是    |
-| `scripts/import/`    | 从旧仓库或提取结果导入的一次性脚本                     | 否    |
-| `archive/<YYYY-MM>/` | 已执行、不可重放的历史脚本；只作证据保留               | 否    |
-| `extract-print/`     | 从印刷 PDF／图片提取原始 JSON 的离线工具               | 否    |
-| `print-card-art/`    | 卡图批处理与 Python 测试                               | 是    |
+| 路径                     | 用途                                                    | 进 CI |
+| ------------------------ | ------------------------------------------------------- | ----- |
+| `scripts/`               | 可运行入口（build／export／check／normalize／package）  | 部分  |
+| `scripts/lib/`           | 共享辅助函数                                            | 是    |
+| `scripts/import/`        | 从旧仓库或提取结果导入的一次性脚本                      | 否    |
+| `archive/<YYYY-MM>/`     | 已执行、不可重放的历史脚本；只作证据保留                | 否    |
+| `save-profile.config.ts` | 把 `scripts/quest-save-profile.ts` 编译成 Node 性能探针 | 否    |
+| `extract-print/`         | 从印刷 PDF／图片提取原始 JSON 的离线工具                | 否    |
+| `print-card-art/`        | 卡图批处理与 Python 测试                                | 是    |
 
 ## 交付相关入口（不可随意改名／移动）
 

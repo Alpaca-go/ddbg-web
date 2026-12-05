@@ -10,7 +10,6 @@
     "e2e",
     "vite.config.ts",
     "playwright.config.ts",
-    "playwright.preview.config.ts",
-    "vite.save-profile.config.ts"
+    "playwright.preview.config.ts"
   ]
 }
