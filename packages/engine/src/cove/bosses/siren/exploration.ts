@@ -20,7 +20,7 @@ export function resolveCoveExplorationReroll(
 ): ApplyResult | undefined {
   if (!d.pending?.id.startsWith("siren-blank-reroll:")) return undefined;
   const rolls = d.exploration!.rolls!;
-  const rollId = d.pending.id.split(":").slice(-1)[0]!;
+  const rollId = d.pending.id.split(":").slice(2).join(":");
   const roll = rolls.find((r) => r.id === rollId);
   if (!roll) return refuseReroll(state, "Songs in the Dark II 重掷状态无效");
   const activeDungeon = { ...d, pending: null };

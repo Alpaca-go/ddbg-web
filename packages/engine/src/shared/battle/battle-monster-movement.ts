@@ -413,7 +413,9 @@ export function moveMonsterToRange(
     battle.areas
       .filter(
         (area) =>
-          area.id === origin.id || shriekerINestAllowsEntry(battle.entities, actor, area.id),
+          area.id === origin.id ||
+          (shriekerINestAllowsEntry(battle.entities, actor, area.id) &&
+            !coveCircleOfProtectionMoveRefusal(state, actor.id, area.id)),
       )
       .map((area) => area.id),
   );
@@ -505,8 +507,6 @@ export function moveMonsterToRange(
     };
   }
   const to = chosenArea ?? options[0]!;
-  const coveLeave = coveCircleOfProtectionMoveRefusal(state, actor.id, to);
-  if (coveLeave) return rejectBattleCommand(state, coveLeave);
   const destination = battle.areas.find((area) => area.id === to)!;
   const living = battle.entities.filter((entity) => !entity.dead && entity.id !== actor.id);
   const slots = (entity: typeof actor) => (entity.side === "hero" ? 1 : entity.stanceSlots!);

@@ -1,8 +1,38 @@
 import type { BattleEntity } from "../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../shared/core/command";
+import type { DungeonBattleCatalog, DungeonState } from "../../shared/dungeon/dungeon";
 import { skillBelongsToFormalHero } from "../../shared/core/formal-roster-catalog";
 import { ownedHeroSkills, questHeroSkillCount } from "../heroes/hero-loadout";
 import { statusProjection } from "../../shared/core/status";
+import {
+  applyTemporarySkillUpgrades,
+  restoreTemporarySkillUpgrades,
+} from "../../shared/hamlet/hamlet-embark";
+
+function ownsBossLoadout(hero: DungeonState["heroes"][number], catalog: DungeonBattleCatalog) {
+  const plans = hero.nextQuestSkillUpgrades;
+  if (plans === undefined) return ownedHeroSkills(hero, catalog) !== null;
+  if (
+    !Array.isArray(plans) ||
+    plans.some(
+      (plan) =>
+        !plan ||
+        typeof plan.originalSkillId !== "string" ||
+        typeof plan.temporarySkillId !== "string",
+    )
+  )
+    return false;
+  const restored = { ...hero, skillIds: restoreTemporarySkillUpgrades([hero])[0]!.skillIds ?? [] };
+  if (!ownedHeroSkills(restored, catalog)) return false;
+  const reapplied = applyTemporarySkillUpgrades([restored], catalog);
+  const reappliedIds = "heroes" in reapplied ? reapplied.heroes[0]!.skillIds : undefined;
+  return Boolean(
+    reappliedIds &&
+    reappliedIds.length === hero.skillIds?.length &&
+    reappliedIds.every((id, index) => id === hero.skillIds![index]),
+  );
+}
+
 export function buildBossHeroEntities(
   state: GameState,
   refuse: (message: string) => ApplyResult,
@@ -36,7 +66,7 @@ export function buildBossHeroEntities(
           ![1, 2, 3].includes(skill.level) ||
           skill.verification.unverified,
       ) ||
-      !ownedHeroSkills(hero, d.battleCatalog!)
+      !ownsBossLoadout(hero, d.battleCatalog!)
     )
       return refuse(`${hero.id} 缺少获批属性或有效装备技能，不能部署 ${label}（R-048、R-051）`);
     heroes.push({

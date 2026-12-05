@@ -74,11 +74,11 @@ export function projectSirenCombatFace(face: PrintedFace): MonsterCardView {
               amount: effect.amount,
               duration: effect.duration,
             });
-            tokens = [icon(effect.kind), text(`${effect.amount}`), text(`${effect.duration}t`)];
+            tokens = [text(String(effect.amount)), icon(effect.kind), text(`${effect.duration}t`)];
             break;
           case "stress":
             effects.push({ type: "stress", scope: "target", amount: effect.amount });
-            tokens = [icon("stress"), text(String(effect.amount))];
+            tokens = [icon("stress"), text(`+${effect.amount}`)];
             break;
           case "stun":
           case "debuff":

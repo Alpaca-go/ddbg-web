@@ -26,7 +26,7 @@ function sharpDamageAmount(
   return effect.sharpDamage;
 }
 
-/** 非 Cove 英雄进入或于 Sharp Stones 结束回合时触发。 */
+/** 英雄与非 Cove 怪物进入或于 Sharp Stones 结束回合时触发。 */
 export function applyCoveSharpStones(state: GameState, entityId: string): ApplyResult | null {
   if (!coveMechanicsActive(state) || !coveRoomEffectActive(state, "lairsInTunnels")) return null;
   const effect = lairsEffect(state);
@@ -38,20 +38,32 @@ export function applyCoveSharpStones(state: GameState, entityId: string): ApplyR
   if (entity.side === "monster") {
     const card = battle.monsters?.find((m) => m.id === entity.monsterCardId) as
       { readonly location?: string } | undefined;
-    if (card?.location === "cove") return null;
+    if (card?.location === "cove" || entity.monsterCardId?.split(":")[1] === "cove") return null;
   }
   if (!Number.isSafeInteger(entity.life) || entity.life! <= 0)
     return rejectBattleCommand(state, "Sharp Stones 需要已核实 Life（R-048）");
   const damage = sharpDamageAmount(state, effect);
   const resolution = fixedDamageResolution(entity, "area:coveSharpStones");
   const rolled = resolveAttackDamage(entity, damage, false, entity.protection === true).damageDealt;
+  const entities =
+    entity.side === "monster" && rolled > 0
+      ? battle.entities.map((entry) =>
+          entry.id === entityId
+            ? {
+                ...entry,
+                wounds: entry.wounds + rolled,
+                dead: entry.wounds + rolled >= entry.life!,
+              }
+            : entry,
+        )
+      : battle.entities;
   const health = applySkillHealth(
     battle,
-    battle.entities,
+    entities,
     {
       resolution,
       healthEffects:
-        rolled > 0
+        rolled > 0 && entity.side === "hero"
           ? [
               {
                 entityId,

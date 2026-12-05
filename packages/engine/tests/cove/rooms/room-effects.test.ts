@@ -115,6 +115,8 @@ function battleState(
       {
         id: "m",
         life: 10,
+        resistances: [],
+        immunities: [],
         verification: { unverified: false },
         skills: [],
         stanceGroups: [{ stances: ["aggressive", "defensive", "ranged", "support"], skill: 1 }],
@@ -303,6 +305,27 @@ describe("Cove 房间运行时差异", () => {
     expect(coveRoomEffectActive(stygian, "lairsInTunnels")).toBe(true);
     expect(applyCoveSharpStones(stygian, "h0")).not.toBeNull();
     expect(stygianAreas.find((a) => a.id === "E")?.coveSharpStones).toBe(true);
+  });
+  it("6 号 Sharp Stones：Cove 怪物免疫，通用怪物用怪物生命结算", () => {
+    const areas = applyCoveRoomEffectToAreas(baseAreas(["C", "E"]), coveOrdinaryRoomEffects[6]!);
+    const state = battleState("room:cove:06", areas);
+    const onStones = (monsterCardId: string): GameState => ({
+      ...state,
+      battle: {
+        ...state.battle!,
+        entities: state.battle!.entities.map((entity) =>
+          entity.id === "m0" ? { ...entity, areaId: "E", monsterCardId } : entity,
+        ),
+      },
+    });
+    expect(applyCoveSharpStones(onStones("monster_large:cove:p002"), "m0")).toBeNull();
+    const common = applyCoveSharpStones(onStones("m"), "m0")!;
+    expect(common.events.some((event) => event.type === "commandRefused")).toBe(false);
+    expect(common.state.battle?.entities.find((entry) => entry.id === "m0")).toMatchObject({
+      wounds: 3,
+      dead: false,
+    });
+    expect(common.state.battle?.rngCursor).toBe(state.battle?.rngCursor);
   });
   it("9 号 Echo：房间效果治疗入口 applyCoveEchoMirror", () => {
     const areas = applyCoveRoomEffectToAreas(baseAreas(["A", "D"]), coveOrdinaryRoomEffects[9]!);
