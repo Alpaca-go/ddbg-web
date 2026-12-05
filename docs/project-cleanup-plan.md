@@ -30,7 +30,7 @@
 - [扩展包结构标准](package-structure-standard.md)
 - `check-package-structure.mjs` 接入 `pnpm lint`
 
-### B1 Web 边界（进行中）
+### B1 Web 边界（已完成）
 
 已完成：
 
