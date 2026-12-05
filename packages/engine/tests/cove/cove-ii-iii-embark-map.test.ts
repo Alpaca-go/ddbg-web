@@ -24,6 +24,7 @@ import { applyCommand } from "../../src/shared/core/command";
 import { dungeonMonsterPoolThrough } from "../../src/shared/core/monster-pool-runtime";
 import { readMonsterAttackView } from "../../src/shared/core/monster-skill";
 import { COVE_APPROVED_ROOM_CARDS } from "../../src/cove/rooms/room-catalog";
+import { readSetAsideRoomCardIds } from "../../src/shared/dungeon/dungeon-objective";
 import { closeBattleLoot } from "../../src/shared/trinkets/loot";
 
 const packs = ["core", "cove"] as const;
@@ -91,100 +92,119 @@ describe("Cove II/III 出征开图（包隔离）", () => {
     expect(() => rebuildLocationQuestDecks(coveSources, "cove", 2, packs)).not.toThrow();
   });
 
-  it.each([1, 2] as const)("Q-194：Deep Horrors II 补抽占 %i 格，撤退后普通牌堆守恒", (slots) => {
-    const game = createCoreDungeonQuest(
-      17,
+  it.each([
+    ["quest:cove:p003", 1, 1, ["quest-exception:cove:uca-major:0"]],
+    [
       "quest:cove:p008",
-      "radiant",
-      coreParty,
-      coveSources,
-      false,
-      null,
-      packs,
-    );
-    const d = game.dungeon!;
-    const objective = d.rooms.find((room) => room.kind === "objective")!;
-    const roomCard = COVE_APPROVED_ROOM_CARDS[0]!;
-    const pool = d.monsterPool!;
-    const instances = dungeonMonsterPoolThrough(pool, 2);
-    const drawn = instances.find((entry) => entry.stanceSlots === slots)!;
-    const ids = instances.map((entry) => entry.instanceId);
-    const prepared = applyCommand(
-      {
-        ...game,
-        dungeon: {
-          ...d,
-          phase: "awaitingRoom",
-          position: objective.id,
-          rooms: d.rooms.map((room) =>
-            room.id === objective.id ? { ...room, revealed: true } : room,
-          ),
-          roomCards: {
-            ...d.roomCards!,
-            deck: COVE_APPROVED_ROOM_CARDS.filter((card) => card.id !== roomCard.id).map(
-              (card) => card.id,
+      2,
+      1,
+      ["quest-exception:cove:uca-major:0", "quest-exception:cove:squiffy:0"],
+    ],
+    ["quest:cove:p008", 2, 2, ["quest-exception:cove:uca-major:0"]],
+    ["quest:cove:p009", 2, 1, []],
+    ["quest:cove:p013", 3, 1, ["quest-exception:cove:squiffy:0"]],
+  ] as const)(
+    "%s（DL %i，牌堆首卡占 %i 格）撤退后普通牌堆守恒",
+    (questId, level, slots, forcedIds) => {
+      const game = createCoreDungeonQuest(
+        17,
+        questId,
+        "radiant",
+        coreParty,
+        coveSources,
+        false,
+        null,
+        packs,
+      );
+      const d = game.dungeon!;
+      const objective = d.rooms.find((room) => room.kind === "objective")!;
+      const pool = d.monsterPool!;
+      const instances = dungeonMonsterPoolThrough(pool, level);
+      const drawn = instances.find((entry) => entry.stanceSlots === slots)!;
+      const ids = instances.map((entry) => entry.instanceId);
+      const aside = readSetAsideRoomCardIds(d);
+      const room = applyCommand(
+        {
+          ...game,
+          dungeon: {
+            ...d,
+            phase: "awaitingRoom",
+            position: objective.id,
+            rooms: d.rooms.map((room) =>
+              room.id === objective.id ? { ...room, revealed: true } : room,
             ),
-            active: {
-              roomId: objective.id,
-              cardId: roomCard.id,
-              tileId: "room_tile:cove:01",
-              blockedReason: "",
+            roomCards: {
+              ...d.roomCards!,
+              deck: COVE_APPROVED_ROOM_CARDS.map((card) => card.id).filter(
+                (id) => !aside.includes(id),
+              ),
+            },
+            monsterPool: {
+              ...pool,
+              remaining: [drawn.instanceId, ...ids.filter((id) => id !== drawn.instanceId)],
             },
           },
-          monsterPool: {
-            ...pool,
-            remaining: [drawn.instanceId, ...ids.filter((id) => id !== drawn.instanceId)],
-          },
         },
-      },
-      { type: "prepareDungeonMonsters" },
-    );
-    expect(prepared.events.filter((event) => event.type === "commandRefused")).toEqual([]);
-    const deployment = prepared.state.dungeon!.monsterPool!;
-    const placed = deployment.active!.monsters;
-    expect(placed.map((entry) => entry.instanceId)).toEqual([
-      "quest-exception:cove:uca-major:0",
-      ...(slots === 1 ? ["quest-exception:cove:squiffy:0"] : []),
-      drawn.instanceId,
-    ]);
-    expect(placed.reduce((total, entry) => total + entry.stanceSlots, 0)).toBe(4);
-    expect(placed[0]!.stance).toBe("aggressive");
-    if (slots === 2) expect(placed[1]!.stance).toBe("ranged");
-    expect(deployment.discarded).toEqual([]);
-    expect(deployment.remaining).toEqual(ids.filter((id) => id !== drawn.instanceId));
+        { type: "prepareDungeonBattle" },
+      );
+      expect(room.events.filter((event) => event.type === "commandRefused")).toEqual([]);
+      const prepared = applyCommand(room.state, { type: "prepareDungeonMonsters" });
+      expect(prepared.events.filter((event) => event.type === "commandRefused")).toEqual([]);
+      const deployment = prepared.state.dungeon!.monsterPool!;
+      const placed = deployment.active!.monsters;
+      expect(
+        placed.filter((entry) => !ids.includes(entry.instanceId)).map((entry) => entry.instanceId),
+      ).toEqual(forcedIds);
+      expect(placed.reduce((total, entry) => total + entry.stanceSlots, 0)).toBe(4);
+      if (questId === "quest:cove:p008") {
+        expect(placed.map((entry) => entry.instanceId)).toEqual([...forcedIds, drawn.instanceId]);
+        expect(placed[0]!.stance).toBe("aggressive");
+        if (slots === 2) expect(placed[1]!.stance).toBe("ranged");
+        expect(deployment.discarded).toEqual([]);
+        expect(deployment.remaining).toEqual(ids.filter((id) => id !== drawn.instanceId));
+      }
+      if (questId === "quest:cove:p009" || questId === "quest:cove:p013")
+        expect(placed.every((entry) => entry.cardId.includes(":cove:"))).toBe(true);
 
-    const started = applyCommand(prepared.state, { type: "startDungeonBattle" });
-    expect(started.events.filter((event) => event.type === "commandRefused")).toEqual([]);
-    const battle = started.state.battle!;
-    expect(
-      battle.entities.filter((entity) => entity.side === "monster").map((entity) => entity.id),
-    ).toEqual(placed.map((entry) => entry.instanceId));
-    const combat = applyCommand(started.state, { type: "startBattle" });
-    expect(combat.events.filter((event) => event.type === "commandRefused")).toEqual([]);
-    const returned = applyCommand(
-      {
-        ...combat.state,
-        // 从第四轮撤退停点验证交接，抽牌和开战使用正常命令。
-        battle: {
-          ...combat.state.battle!,
-          loot: closeBattleLoot(combat.state.battle!.loot),
-          encounter: {
-            round: 4,
-            deck: [],
-            actedIds: [],
-            turn: { type: "finished", outcome: "retreat" },
+      const started = applyCommand(prepared.state, { type: "startDungeonBattle" });
+      expect(started.events.filter((event) => event.type === "commandRefused")).toEqual([]);
+      const battle = started.state.battle!;
+      expect(
+        battle.entities.filter((entity) => entity.side === "monster").map((entity) => entity.id),
+      ).toEqual(placed.map((entry) => entry.instanceId));
+      const combat = applyCommand(started.state, { type: "startBattle" });
+      expect(combat.events.filter((event) => event.type === "commandRefused")).toEqual([]);
+      const returned = applyCommand(
+        {
+          ...combat.state,
+          // 从第四轮撤退停点验证交接，抽牌和开战使用正常命令。
+          battle: {
+            ...combat.state.battle!,
+            loot: closeBattleLoot(combat.state.battle!.loot),
+            encounter: {
+              round: 4,
+              deck: [],
+              actedIds: [],
+              turn: { type: "finished", outcome: "retreat" },
+            },
           },
         },
-      },
-      { type: "finishDungeonBattle" },
-    );
-    expect(returned.events.filter((event) => event.type === "commandRefused")).toEqual([]);
-    const returnedPool = returned.state.dungeon!.monsterPool!;
-    expect([...returnedPool.remaining!].sort()).toEqual([...ids].sort());
-    expect(returnedPool.active).toBeNull();
-    expect(returnedPool.discarded).toEqual([]);
-    expect(returned.state.dungeon!.mustLeaveRoomId).toBe(objective.id);
-  });
+        { type: "finishDungeonBattle" },
+      );
+      expect(returned.events.filter((event) => event.type === "commandRefused")).toEqual([]);
+      const returnedPool = returned.state.dungeon!.monsterPool!;
+      expect([...returnedPool.remaining!].sort()).toEqual([...ids].sort());
+      expect(returnedPool.active).toBeNull();
+      expect(returnedPool.discarded).toEqual([]);
+      expect(returned.state.dungeon!.mustLeaveRoomId).toBe(objective.id);
+      if (questId === "quest:cove:p009" || questId === "quest:cove:p013") {
+        const roomCardId = room.state.dungeon!.roomCards!.active!.cardId;
+        expect(returned.state.dungeon!.coveSecuredRoomCardIds).toEqual([roomCardId]);
+        expect(returned.state.dungeon!.roomCards!.deck).not.toContain(roomCardId);
+        expect(returned.state.dungeon!.roomCards!.discard).not.toContain(roomCardId);
+      }
+    },
+  );
 
   it("II 级白、黑 Uca Major 引用可按正式地点牌堆部署并开战", () => {
     const start = {
