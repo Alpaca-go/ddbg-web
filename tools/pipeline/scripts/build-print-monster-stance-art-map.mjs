@@ -11,7 +11,7 @@
  *     --manifest .cache/print-card-art/manifest.csv
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -122,7 +122,7 @@ if (!byId.has("front") || !byId.has("back")) {
 const map = {
   schema: "ddbg.print-monster-stance-art-map.v1",
   source: {
-    manifest: manifest.replace(repoRoot + "/", "").replace(/\\/g, "/"),
+    manifest: relative(repoRoot, manifest).replaceAll("\\", "/"),
     rowFilter: "Monster_Stance + trimbox",
     reviewedAt: "2026-10-19",
     notes: [
@@ -143,4 +143,4 @@ const map = {
 
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(map, null, 2) + "\n", "utf8");
-console.log(`Wrote ${boards.length} boards → ${out.replace(repoRoot + "/", "")}`);
+console.log(`Wrote ${boards.length} boards → ${relative(repoRoot, out).replaceAll("\\", "/")}`);

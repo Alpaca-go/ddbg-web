@@ -19,6 +19,6 @@
     "build-print-monster-stance-art-map": "node ./scripts/build-print-monster-stance-art-map.mjs",
     "export-print-all": "node ./scripts/export-print-all.mjs",
     "check-print-art-map-refs": "node ./scripts/check-print-art-map-refs.mjs",
-    "test:print-card-art": "python3 -m unittest discover -s print-card-art/tests -p test_*.py"
+    "test:print-card-art": "node ./scripts/run-python-tests.mjs"
   }
 }

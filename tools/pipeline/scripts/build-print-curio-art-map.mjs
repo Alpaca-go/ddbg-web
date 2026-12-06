@@ -3,7 +3,7 @@
  * Promote exploration CSV curio rows → apps/web curio-print-art-map.json
  */
 import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   loadExplorationOkRows,
@@ -94,4 +94,4 @@ const map = {
 
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(map, null, 2) + "\n", "utf8");
-console.log(`Wrote ${cards.length} curio cards → ${out.replace(repoRoot + "/", "")}`);
+console.log(`Wrote ${cards.length} curio cards → ${relative(repoRoot, out).replaceAll("\\", "/")}`);

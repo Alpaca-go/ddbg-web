@@ -2,7 +2,7 @@ import { GYPSY_TRAIL } from "../../../../data/src/core/hamlet/hamlet-event-rules
 import type { ApplyResult, GameState } from "../core/command";
 import { rejectBattleCommand } from "../battle/battle";
 import { currentHamletHero, finishHamletAction } from "./hamlet-actions";
-import { drownedCrewRepayGoldDelta } from "../../cove/bosses/drowned-crew/drowned-crew-hamlet-repay";
+import { hamletServiceGoldDeltaFromActiveBossThreat } from "../../core/bosses/threat-passive-runtime";
 import { buildingLevelsProblem, recoveryBuildingLevel } from "./hamlet-buildings";
 import {
   trinketPoolProblem,
@@ -98,7 +98,9 @@ function saleGold(state: GameState, cardId: string) {
   );
 }
 const buyGold = (d: NonNullable<GameState["dungeon"]>, pool: TrinketPool, id: string) =>
-  2 + 2 * pool.cards.find((c) => c.id === id)!.level + drownedCrewRepayGoldDelta(d);
+  2 +
+  2 * pool.cards.find((c) => c.id === id)!.level +
+  hamletServiceGoldDeltaFromActiveBossThreat(d);
 const catalog = normalizedTrinketFileSchema.parse(trinketFile).cards;
 /** R33–34：I级3/0/0、II级2/1/0、III级1/1/1；未核实卡不筛掉。 */
 export function visitNomadWagon(state: GameState, actorId: string): ApplyResult {

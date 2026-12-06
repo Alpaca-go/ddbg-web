@@ -8,7 +8,7 @@
  *     --export .cache/print-card-art/hero-standee-export.json
  */
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -87,7 +87,7 @@ if (existsSync(exportPath)) {
       matchMethod: "exported",
       reviewVerdict: "exported",
     }));
-  exportNote = `Merged from ${exportPath.replace(repoRoot + "/", "")}`;
+  exportNote = `Merged from ${relative(repoRoot, exportPath).replaceAll("\\", "/")}`;
 } else {
   standees = buildFromConvention();
 }
@@ -129,4 +129,4 @@ const map = {
 
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(map, null, 2) + "\n", "utf8");
-console.log(`Wrote ${standees.length} standees → ${out.replace(repoRoot + "/", "")}`);
+console.log(`Wrote ${standees.length} standees → ${relative(repoRoot, out).replaceAll("\\", "/")}`);

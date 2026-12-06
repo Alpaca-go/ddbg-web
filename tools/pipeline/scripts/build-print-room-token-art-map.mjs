@@ -8,7 +8,7 @@
  *     --export .cache/print-card-art/room-token-export.json
  */
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -85,7 +85,7 @@ if (existsSync(exportPath)) {
     matchMethod: t.crop_method,
     reviewVerdict: "exported",
   }));
-  exportNote = `Merged from ${exportPath.replace(repoRoot + "/", "")}`;
+  exportNote = `Merged from ${relative(repoRoot, exportPath).replaceAll("\\", "/")}`;
 } else {
   tokens = buildFromConvention();
 }
@@ -118,4 +118,4 @@ const map = {
 
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(map, null, 2) + "\n", "utf8");
-console.log(`Wrote ${tokens.length} tokens → ${out.replace(repoRoot + "/", "")}`);
+console.log(`Wrote ${tokens.length} tokens → ${relative(repoRoot, out).replaceAll("\\", "/")}`);

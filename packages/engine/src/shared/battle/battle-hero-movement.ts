@@ -1,6 +1,5 @@
-import { shriekerINestAllowsEntry } from "../../weald/bosses/shrieker/shrieker-i-nest";
+import { applyPackHeroSpeedModifiers, checkPackAreaEntryAllowed } from "../core/pack-hooks";
 import { speedTrinketReaction } from "../trinkets/trinket-reactions";
-import { coveEffectiveHeroSpeed } from "../../cove/rooms/room-speed";
 import { rejectBattleCommand } from "./battle";
 import type { ApplyResult, GameState } from "../core/command";
 import {
@@ -64,7 +63,7 @@ export function moveHero(state: GameState, command: MoveHeroCommand): ApplyResul
     command.path.length > heroMovePathLimit(state, actor.id)
   )
     return rejectBattleCommand(state, "移动路径无效或超过所有可用速度修正");
-  const speed = coveEffectiveHeroSpeed(
+  const speed = applyPackHeroSpeedModifiers(
     state,
     actor,
     speedTrinketReaction(battle, actor.id, stat.speed!),
@@ -79,8 +78,8 @@ export function moveHero(state: GameState, command: MoveHeroCommand): ApplyResul
   for (const id of command.path) {
     if (!battle.areas.find((area) => area.id === from)?.adjacent.includes(id))
       return rejectBattleCommand(state, "移动路径必须逐步相邻，不可穿墙或跨断图");
-    if (!shriekerINestAllowsEntry(battle.entities, actor, id))
-      return rejectBattleCommand(state, "Nest 在场时只有 Shrieker 可进入其区域");
+    const entryCheck = checkPackAreaEntryAllowed(battle.entities, actor, id);
+    if (!entryCheck.allowed) return rejectBattleCommand(state, entryCheck.reason);
     from = id;
   }
   if (turn.mustMove && from === actor.areaId)
@@ -182,7 +181,7 @@ export function heroMovePathLimit(state: GameState, actorId: string): number {
     actor = b?.entities.find((e) => e.id === actorId),
     stat = b?.heroStats?.find((s) => s.id === actor?.heroStatId);
   if (!b || !actor || !Number.isSafeInteger(stat?.speed)) return 0;
-  return coveEffectiveHeroSpeed(
+  return applyPackHeroSpeedModifiers(
     state,
     actor,
     stat!.speed! +

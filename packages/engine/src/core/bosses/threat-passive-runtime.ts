@@ -20,6 +20,7 @@ import {
 } from "../../shared/core/monster-defence";
 import { ensureCampaignBossScriptsRegistered } from "../../shared/core/registry";
 import { getBossScript } from "./registry";
+import { runBossHook } from "./hooks";
 import {
   activeBossThreatMatchesDungeonLocation,
   readEffectiveBossThreatScriptId,
@@ -106,6 +107,18 @@ export function effectiveHamletSanitariumHealAmount(d: DungeonState, baseAmount:
   if (!script) return baseAmount;
   const delta = sanitariumHealLifeDeltaFromBossThreat(script);
   return Math.max(0, baseAmount + delta);
+}
+
+/** 村庄建筑付费服务额外金币消耗（如 Drowned Crew Repay，按 R-287 仅作用于付费服务）。 */
+export function hamletServiceGoldDeltaFromActiveBossThreat(d: DungeonState): number {
+  const script = readActiveBossThreatScript(d);
+  if (!script) return 0;
+  const passive = runBossHook(script, "threatPassiveHamlet", {
+    scriptId: script.id,
+    side: "hamlet",
+  });
+  if (passive.status !== "ok" || passive.effect !== "hamletServiceGoldDelta") return 0;
+  return passive.goldDelta;
 }
 
 function applyStressToHeroes(

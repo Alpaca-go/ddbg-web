@@ -1,0 +1,169 @@
+import type { ContentPackId } from "../../../../data/src/shared/content-packs";
+import type { BattleEntity } from "../battle/battle";
+import type { ApplyResult, GameState } from "./command";
+import { compareCodeUnits } from "./stable-json";
+
+export type AreaEntryDecision =
+  { readonly allowed: true } | { readonly allowed: false; readonly reason: string };
+
+/**
+ * 扩展包向 `shared/` 战斗与移动流程注入规则的统一钩子协议。
+ * 本模块位于 `shared/core/`，禁止直接 import `weald/`、`cove/`、`warrens/`。
+ */
+export type BattlePackHooks = {
+  readonly packId: ContentPackId;
+  /** 修正英雄有效移动速度（如 Cove Running Water / Sea Waters）。 */
+  readonly modifyHeroSpeed?: (state: GameState, entity: BattleEntity, speed: number) => number;
+  /** 修正怪物有效移动速度（如 Cove Running Water）。 */
+  readonly modifyMonsterSpeed?: (state: GameState, entity: BattleEntity, speed: number) => number;
+  /** 是否允许角色进入指定区域（如 Weald Shrieker Nest 仅限 Shrieker 进入）。 */
+  readonly allowsAreaEntry?: (
+    entities: readonly BattleEntity[],
+    actor: BattleEntity,
+    destination: string,
+  ) => AreaEntryDecision;
+  /** 怪物移动禁入或禁止离开某区域判定（如 Cove Circle of Protection）。 */
+  readonly refusesMonsterMoveEntry?: (
+    state: GameState,
+    monsterId: string,
+    toAreaId: string,
+  ) => string | null;
+  /** 允许怪物以友方怪物为定位目标（如 Weald Pounder Matchman）。 */
+  readonly isMonsterAlliedTargetAction?: (state: GameState, actorId: string) => boolean;
+  /** 怪物完成定位后的额外状态同步（如 Cove Circle of Protection）。 */
+  readonly afterMonsterPositioned?: (state: GameState) => GameState;
+  /** 连锁挤占中豁免自身位移免疫检查的怪物卡 ID（如 Cove Shambler）。 */
+  readonly selfShuffleExemptionCardId?: (state: GameState) => string | undefined;
+  /** 位移落点后的额外区域伤害或状态触发（如 Cove Sharp Stones）。 */
+  readonly afterEntityShuffled?: (state: GameState, entityId: string) => ApplyResult | null;
+  /** 怪物技能记账后的扩展触发（如 Cove Shambler / Siren / Drowned Crew）。 */
+  readonly afterMonsterSkillRecorded?: (
+    before: GameState,
+    result: ApplyResult,
+    actorId: string,
+    skillSlot: number,
+    targetMode: "single" | "multiple",
+  ) => ApplyResult;
+};
+
+const battlePackHookMap = new Map<ContentPackId, BattlePackHooks>();
+
+export function registerBattlePackHooks(hooks: BattlePackHooks): void {
+  battlePackHookMap.set(hooks.packId, hooks);
+}
+
+export function listRegisteredBattlePackHooks(): readonly BattlePackHooks[] {
+  return [...battlePackHookMap.values()].sort((a, b) => compareCodeUnits(a.packId, b.packId));
+}
+
+export function applyPackHeroSpeedModifiers(
+  state: GameState,
+  entity: BattleEntity,
+  baseSpeed: number,
+): number {
+  let speed = baseSpeed;
+  for (const hooks of listRegisteredBattlePackHooks()) {
+    if (hooks.modifyHeroSpeed) speed = hooks.modifyHeroSpeed(state, entity, speed);
+  }
+  return speed;
+}
+
+export function applyPackMonsterSpeedModifiers(
+  state: GameState,
+  entity: BattleEntity,
+  baseSpeed: number,
+): number {
+  let speed = baseSpeed;
+  for (const hooks of listRegisteredBattlePackHooks()) {
+    if (hooks.modifyMonsterSpeed) speed = hooks.modifyMonsterSpeed(state, entity, speed);
+  }
+  return speed;
+}
+
+export function checkPackAreaEntryAllowed(
+  entities: readonly BattleEntity[],
+  actor: BattleEntity,
+  destination: string,
+): AreaEntryDecision {
+  for (const hooks of listRegisteredBattlePackHooks()) {
+    if (!hooks.allowsAreaEntry) continue;
+    const decision = hooks.allowsAreaEntry(entities, actor, destination);
+    if (!decision.allowed) return decision;
+  }
+  return { allowed: true };
+}
+
+export function checkPackMonsterMoveRefusal(
+  state: GameState,
+  monsterId: string,
+  toAreaId: string,
+): string | null {
+  for (const hooks of listRegisteredBattlePackHooks()) {
+    if (!hooks.refusesMonsterMoveEntry) continue;
+    const reason = hooks.refusesMonsterMoveEntry(state, monsterId, toAreaId);
+    if (reason) return reason;
+  }
+  return null;
+}
+
+export function isPackMonsterAlliedTargetAction(state: GameState, actorId: string): boolean {
+  return listRegisteredBattlePackHooks().some(
+    (hooks) => hooks.isMonsterAlliedTargetAction?.(state, actorId) === true,
+  );
+}
+
+export function runPackAfterMonsterPositioned(state: GameState): GameState {
+  let next = state;
+  for (const hooks of listRegisteredBattlePackHooks()) {
+    if (hooks.afterMonsterPositioned) next = hooks.afterMonsterPositioned(next);
+  }
+  return next;
+}
+
+export function readPackSelfShuffleExemptionCardIds(state: GameState): readonly string[] {
+  const ids: string[] = [];
+  for (const hooks of listRegisteredBattlePackHooks()) {
+    const id = hooks.selfShuffleExemptionCardId?.(state);
+    if (id !== undefined) ids.push(id);
+  }
+  return ids;
+}
+
+export function runPackAfterEntityShuffled(
+  state: GameState,
+  entityId: string,
+): {
+  readonly state: GameState;
+  readonly events: readonly ApplyResult["events"][number][];
+  readonly refused?: ApplyResult;
+} {
+  let current = state;
+  const events: ApplyResult["events"][number][] = [];
+  for (const hooks of listRegisteredBattlePackHooks()) {
+    if (!hooks.afterEntityShuffled) continue;
+    const triggered = hooks.afterEntityShuffled(current, entityId);
+    if (!triggered) continue;
+    if (triggered.events.some((event) => event.type === "commandRefused")) {
+      return { state: current, events, refused: triggered };
+    }
+    current = triggered.state;
+    events.push(...triggered.events);
+  }
+  return { state: current, events };
+}
+
+export function runPackAfterMonsterSkillRecorded(
+  before: GameState,
+  result: ApplyResult,
+  actorId: string,
+  skillSlot: number,
+  targetMode: "single" | "multiple",
+): ApplyResult {
+  let current = result;
+  for (const hooks of listRegisteredBattlePackHooks()) {
+    if (hooks.afterMonsterSkillRecorded) {
+      current = hooks.afterMonsterSkillRecorded(before, current, actorId, skillSlot, targetMode);
+    }
+  }
+  return current;
+}

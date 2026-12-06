@@ -4,7 +4,7 @@
  * (all 19 print pages; only basic-quests ids are gameplay-enabled)
  */
 import { writeFileSync, mkdirSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   loadExplorationOkRows,
@@ -144,5 +144,5 @@ const map = {
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(map, null, 2) + "\n", "utf8");
 console.log(
-  `Wrote ${cards.length} quest cards (${ENABLED_QUEST_IDS.length} enabled, ${ART_ONLY_QUEST_IDS.length} art-only) → ${out.replace(repoRoot + "/", "")}`,
+  `Wrote ${cards.length} quest cards (${ENABLED_QUEST_IDS.length} enabled, ${ART_ONLY_QUEST_IDS.length} art-only) → ${relative(repoRoot, out).replaceAll("\\", "/")}`,
 );

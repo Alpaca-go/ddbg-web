@@ -6,8 +6,11 @@ import type { ApplyResult, GameEvent, GameState, PendingChoice } from "../core/c
 import { recordEncounterSkill, recordMonsterSkill } from "../dungeon/encounter";
 import { resolveShuffle } from "../core/shuffle";
 import { triggerBattlePassive } from "./battle-passive";
-import { readCoveSelfShuffleExemptionCardId } from "../../cove/bosses/encounter";
-import { resolveCoveMonsterSkillTriggers } from "../../cove/bosses/monster-action";
+import {
+  readPackSelfShuffleExemptionCardIds,
+  runPackAfterEntityShuffled,
+  runPackAfterMonsterSkillRecorded,
+} from "../core/pack-hooks";
 import { monsterShuffleImmune } from "../core/monster-defence";
 import { newlyDefeatedIds } from "../dungeon/encounter";
 import { hasQuirk } from "../core/passive";
@@ -18,7 +21,6 @@ import {
 import { resumeSkillOwnEffects } from "./battle-own-effects";
 import { compareCodeUnits } from "../core/stable-json";
 import { applySpikedPit } from "../../core/rooms/ruins-04-spiked-pit-battle";
-import { applyCoveSharpStones } from "../../cove/rooms/battle-sharp-stones";
 import { applyTemplarsSpikes } from "../../core/bosses/templars/battle-templars-spikes";
 import { applyHeroTeleporterMoveStress } from "../../core/rooms/darkest-06-teleporters-battle";
 import { readHeroPassiveDefence } from "./battle-skill-status";
@@ -79,7 +81,7 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
   const continuation = battle?.shuffleContinuation;
   if (!battle || !continuation || battle.shuffleIntents.length === 0)
     return rejectBattleCommand(state, "没有待结算的技能位移");
-  const selfShuffleExemptionCardId = readCoveSelfShuffleExemptionCardId(state);
+  const selfShuffleExemptionCardIds = readPackSelfShuffleExemptionCardIds(state);
   let next = battle;
   let choices = path;
   const events: GameEvent[] = [];
@@ -101,7 +103,8 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
       (intent.entityId !== continuation.actorId ||
         (state.chainCrowding &&
           entity.side === "monster" &&
-          entity.monsterCardId !== selfShuffleExemptionCardId)) &&
+          (!entity.monsterCardId ||
+            !selfShuffleExemptionCardIds.includes(entity.monsterCardId)))) &&
       (ancestorGlory(next.areas, entity) ||
         defence?.shuffleImmune ||
         pyreImmune ||
@@ -238,12 +241,12 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
       pitState = { ...state, battle: next };
       events.push(...pit.events);
     }
-    const stones = applyCoveSharpStones(pitState, intent.entityId);
-    if (stones) {
-      if (stones.events.some((event) => event.type === "commandRefused")) return stones;
-      next = stones.state.battle!;
+    const packShuffleEffects = runPackAfterEntityShuffled(pitState, intent.entityId);
+    if (packShuffleEffects.refused) return packShuffleEffects.refused;
+    if (packShuffleEffects.events.length > 0 || packShuffleEffects.state !== pitState) {
+      next = packShuffleEffects.state.battle!;
       pitState = { ...state, battle: next };
-      events.push(...stones.events);
+      events.push(...packShuffleEffects.events);
     }
     const shuffledHero = pitState.battle!.entities.find((entry) => entry.id === intent.entityId);
     if (
@@ -377,7 +380,7 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
     ...(completed.casualtyIds ?? []),
     ...newlyDefeatedIds(battle, next.entities),
   ]);
-  return resolveCoveMonsterSkillTriggers(
+  return runPackAfterMonsterSkillRecorded(
     state,
     recorded,
     completed.actorId,

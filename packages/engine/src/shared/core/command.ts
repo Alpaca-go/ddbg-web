@@ -1,4 +1,5 @@
 import { withFanaticRules } from "../../core/bosses/fanatic/fanatic-rules-compat";
+import { ensurePackHooksRegistered } from "./registry";
 import {
   settleInventoryOverflow,
   chooseInventoryOverflow,
@@ -680,6 +681,8 @@ export function createInitialState(seed: number): GameState {
   return { seed, notes: [] };
 }
 
+ensurePackHooksRegistered();
+
 /**
  * Phase 2 单目标战斗沙盒；规则书第 19–21 页、R-024、R-031、R-048。
  * 等待位移方向 / 区域选择时冻结其他命令；区域选择不重掷骰子。
@@ -692,6 +695,7 @@ function dispatchCommand(
   historicalFanaticRules: boolean,
   historicalShufflingHorror: boolean,
 ): ApplyResult {
+  ensurePackHooksRegistered(state.dungeon?.contentPacks);
   if (state.dungeon?.darkest?.excavation?.stage === "provisions")
     return command.type === "resolveChoice"
       ? resolveExcavation(state, command)

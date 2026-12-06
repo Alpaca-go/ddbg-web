@@ -2,7 +2,7 @@ import { skillBelongsToFormalHero } from "../core/formal-roster-catalog";
 import type { ApplyResult, GameState } from "../core/command";
 import { rejectBattleCommand } from "../battle/battle";
 import { currentHamletHero, finishHamletAction } from "./hamlet-actions";
-import { drownedCrewRepayGoldDelta } from "../../cove/bosses/drowned-crew/drowned-crew-hamlet-repay";
+import { hamletServiceGoldDeltaFromActiveBossThreat } from "../../core/bosses/threat-passive-runtime";
 import { buildingLevelsProblem } from "./hamlet-buildings";
 import { ownedHeroSkills } from "../../core/heroes/hero-loadout";
 import { trinketPoolProblem } from "../trinkets/trinket-acquisition";
@@ -71,7 +71,7 @@ function problem(state: GameState) {
 function skillUpgrades(state: GameState) {
   const d = state.dungeon!,
     hero = currentHamletHero(state)!,
-    cost = 1 + drownedCrewRepayGoldDelta(d);
+    cost = 1 + hamletServiceGoldDeltaFromActiveBossThreat(d);
   if (d.gold < cost || (hero.xp ?? 0) < 2) return [];
   const owned = ownedHeroSkills(hero, d.battleCatalog!)!;
   return owned.flatMap((old) => {
@@ -93,7 +93,7 @@ function heroUpgrade(state: GameState) {
   const d = state.dungeon!,
     hero = currentHamletHero(state)!,
     stat = d.battleCatalog!.heroStats.find((s) => s.id === hero.heroStatId)!,
-    cost = 2 + drownedCrewRepayGoldDelta(d);
+    cost = 2 + hamletServiceGoldDeltaFromActiveBossThreat(d);
   if (d.gold < cost || (hero.xp ?? 0) < 4 || hero.level! >= 3) return null;
   const next = d.battleCatalog!.heroStats.filter(
     (s) =>
@@ -110,7 +110,7 @@ function pending(state: GameState): ApplyResult {
     hero = currentHamletHero(state)!,
     remaining = 2 - d.hamlet!.guildUpgrades!,
     nextHero = heroUpgrade(state),
-    repay = drownedCrewRepayGoldDelta(d),
+    repay = hamletServiceGoldDeltaFromActiveBossThreat(d),
     heroCost = 2 + repay,
     skillCost = 1 + repay;
   const choice = {
@@ -236,7 +236,7 @@ function applySkillUpgrade(state: GameState, optionId: string): ApplyResult {
       : {}),
   };
   const count = d.hamlet!.guildUpgrades! + 1;
-  const cost = 1 + drownedCrewRepayGoldDelta(d);
+  const cost = 1 + hamletServiceGoldDeltaFromActiveBossThreat(d);
   const next = {
     ...state,
     dungeon: {
@@ -293,7 +293,7 @@ function applyHeroUpgrade(state: GameState): ApplyResult {
   if (d.trinkets && trinketPoolProblem(d.trinkets, heroes))
     return rejectBattleCommand(state, "饰品容量与新英雄等级不一致，未付款");
   const count = d.hamlet!.guildUpgrades! + 1;
-  const cost = 2 + drownedCrewRepayGoldDelta(d);
+  const cost = 2 + hamletServiceGoldDeltaFromActiveBossThreat(d);
   const next = {
     ...state,
     dungeon: {

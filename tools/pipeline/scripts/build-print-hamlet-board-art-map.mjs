@@ -3,7 +3,7 @@
  * Promote hamlet-board-export.json → apps/web hamlet-board-print-art-map.json
  */
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -35,7 +35,7 @@ let exportNote = "pngRel from export_hamlet_board.py; run export then build.";
 if (existsSync(exportPath)) {
   const data = JSON.parse(readFileSync(exportPath, "utf8"));
   board = data.board;
-  exportNote = `Merged from ${exportPath.replace(repoRoot + "/", "")}`;
+  exportNote = `Merged from ${relative(repoRoot, exportPath).replaceAll("\\", "/")}`;
 } else {
   board = {
     png_rel: "png/hamlet-board-front.png",
@@ -75,4 +75,4 @@ const map = {
 
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(map, null, 2) + "\n", "utf8");
-console.log(`Wrote hamlet board map → ${out.replace(repoRoot + "/", "")}`);
+console.log(`Wrote hamlet board map → ${relative(repoRoot, out).replaceAll("\\", "/")}`);

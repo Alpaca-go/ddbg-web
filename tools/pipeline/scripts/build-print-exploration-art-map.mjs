@@ -107,4 +107,6 @@ const map = {
 
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(map, null, 2) + "\n", "utf8");
-console.log(`Wrote ${cards.length} cards (${uiCardCount} UI) → ${out.replace(repoRoot + "/", "")}`);
+console.log(
+  `Wrote ${cards.length} cards (${uiCardCount} UI) → ${relative(repoRoot, out).replaceAll("\\", "/")}`,
+);

@@ -7,7 +7,7 @@
  *     --csv tools/pipeline/print-card-art/fixtures/print-monster-review-ok-fixed-p021.csv
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -100,7 +100,7 @@ const uncoveredEngineIds = [
 const map = {
   schema: "ddbg.print-monster-art-map.v1",
   source: {
-    csv: csv.replace(repoRoot + "/", "").replace(/\\/g, "/"),
+    csv: relative(repoRoot, csv).replaceAll("\\", "/"),
     verdictFilter: "ok",
     rowCount: cards.length,
     notes: [
@@ -124,7 +124,7 @@ const map = {
 
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(map, null, 2) + "\n", "utf8");
-console.log(`Wrote ${cards.length} cards → ${out.replace(repoRoot + "/", "")}`);
+console.log(`Wrote ${cards.length} cards → ${relative(repoRoot, out).replaceAll("\\", "/")}`);
 if (uncoveredEngineIds.length) {
   console.log("Uncovered:", uncoveredEngineIds.join(", "));
 }

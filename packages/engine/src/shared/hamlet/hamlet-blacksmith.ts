@@ -3,7 +3,7 @@ import type { ApplyResult, GameState } from "../core/command";
 import { rejectBattleCommand } from "../battle/battle";
 import { currentHamletHero, finishHamletAction } from "./hamlet-actions";
 import { buildingLevelsProblem, recoveryBuildingLevel } from "./hamlet-buildings";
-import { drownedCrewRepayGoldDelta } from "../../cove/bosses/drowned-crew/drowned-crew-hamlet-repay";
+import { hamletServiceGoldDeltaFromActiveBossThreat } from "../../core/bosses/threat-passive-runtime";
 
 export type BlacksmithCommand = {
   readonly type: "visitBlacksmith";
@@ -57,7 +57,7 @@ export function blacksmithOptions(state: GameState) {
   if (!actor || !d || d.pending || state.battle || d.phase !== "inHamlet" || d.hamlet?.active)
     return [];
   const level = recoveryBuildingLevel(d, "blacksmith");
-  const cost = 1 + drownedCrewRepayGoldDelta(d);
+  const cost = 1 + hamletServiceGoldDeltaFromActiveBossThreat(d);
   return options(state).map(({ original, upgraded }) => ({
     label: `铁匠 ${["I", "II", "III"][level - 1]}：${original.name} → ${upgraded.level === 2 ? "II" : "III"}（${cost}金${level === 3 ? "，奖励补给骰+1" : ""}）`,
     command: {
@@ -72,7 +72,7 @@ export function visitBlacksmith(state: GameState, command: BlacksmithCommand): A
   const d = state.dungeon,
     h = d?.hamlet,
     hero = currentHamletHero(state);
-  const cost = d ? 1 + drownedCrewRepayGoldDelta(d) : 1;
+  const cost = d ? 1 + hamletServiceGoldDeltaFromActiveBossThreat(d) : 1;
   if (
     !d ||
     state.battle ||

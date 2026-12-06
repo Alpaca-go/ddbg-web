@@ -1,6 +1,11 @@
-import { shriekerINestAllowsEntry } from "../../weald/bosses/shrieker/shrieker-i-nest";
+import {
+  applyPackMonsterSpeedModifiers,
+  checkPackAreaEntryAllowed,
+  checkPackMonsterMoveRefusal,
+  isPackMonsterAlliedTargetAction,
+  runPackAfterMonsterPositioned,
+} from "../core/pack-hooks";
 import { compareCodeUnits } from "../core/stable-json";
-import { isPounderMatchmanAction } from "../../weald/bosses/pounder/pounder-i-turn";
 import {
   applyHeroTeleporterMoveStress,
   withTeleporterAdjacency,
@@ -23,11 +28,6 @@ import {
   preferEldritchPowerMoveOptions,
   scoreEldritchPowerApproachSteps,
 } from "../../core/rooms/darkest-05-eldritch-power-chamber-battle";
-import {
-  afterCoveMonsterPositioned,
-  coveCircleOfProtectionMoveRefusal,
-} from "../../cove/rooms/battle-circle-of-protection";
-import { coveEffectiveMonsterSpeed } from "../../cove/rooms/room-speed";
 
 export type MoveMonsterToRangeCommand = {
   readonly type: "moveMonsterToRange";
@@ -341,7 +341,7 @@ export function moveMonsterToRange(
   const actor = battle.entities.find((entity) => entity.id === action.actorId);
   const target = battle.entities.find((entity) => entity.id === action.targetId);
   const card = battle.monsters?.find((card) => card.id === actor?.monsterCardId);
-  const matchmanAction = isPounderMatchmanAction(state, command.actorId);
+  const matchmanAction = isPackMonsterAlliedTargetAction(state, command.actorId);
   if (
     !actor ||
     actor.side !== "monster" ||
@@ -417,8 +417,8 @@ export function moveMonsterToRange(
       .filter(
         (area) =>
           area.id === origin.id ||
-          (shriekerINestAllowsEntry(battle.entities, actor, area.id) &&
-            !coveCircleOfProtectionMoveRefusal(state, actor.id, area.id)),
+          (checkPackAreaEntryAllowed(battle.entities, actor, area.id).allowed &&
+            !checkPackMonsterMoveRefusal(state, actor.id, area.id)),
       )
       .map((area) => area.id),
   );
@@ -435,7 +435,7 @@ export function moveMonsterToRange(
   if (!inRange(origin) && !unreachable) {
     if (!Number.isSafeInteger(card.speed) || card.speed! < 0)
       return rejectBattleCommand(state, "缺少已核实 Speed 非负整数");
-    const moveSpeed = coveEffectiveMonsterSpeed(state, actor, card.speed!);
+    const moveSpeed = applyPackMonsterSpeedModifiers(state, actor, card.speed!);
     const living = battle.entities.filter((entity) => !entity.dead && entity.id !== actor.id);
     if (
       living.some(
@@ -539,7 +539,7 @@ export function moveMonsterToRange(
           .filter(
             (area) =>
               occupancy(area!.id) + slots(entity) <= area!.capacity! &&
-              shriekerINestAllowsEntry(battle.entities, entity, area!.id),
+              checkPackAreaEntryAllowed(battle.entities, entity, area!.id).allowed,
           )
           .map((area) => ({ id: `${entity.id}->${area!.id}`, entityId: entity.id, to: area!.id })),
       )
@@ -581,7 +581,7 @@ export function moveMonsterToRange(
       candidates.find((candidate) => candidate.id === chosenDisplacement) ?? candidates[0]!;
     displaced = { entityId: selected.entityId, from: to, to: selected.to };
   }
-  const next: GameState = afterCoveMonsterPositioned({
+  const next: GameState = runPackAfterMonsterPositioned({
     ...state,
     battle: {
       ...battle,

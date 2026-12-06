@@ -14,10 +14,10 @@ import { usePilfer } from "./hamlet-pilfer";
 import {
   effectiveHamletSanitariumHealAmount,
   effectiveHamletStressRecoveryAmount,
+  hamletServiceGoldDeltaFromActiveBossThreat,
   applyBossThreatCreepingSicknessEndOfHamletDay,
   transferCreepingSicknessBuildingWoundsToHero,
 } from "../../core/bosses/threat-passive-runtime";
-import { drownedCrewRepayGoldDelta } from "../../cove/bosses/drowned-crew/drowned-crew-hamlet-repay";
 import { grantGraveyardVirtue } from "./hamlet-graveyard";
 import {
   hauntedHamletCommandProblem,
@@ -277,7 +277,7 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
       (command.serviceId !== "removeQuirks" && ids.length)
     )
       return rejectBattleCommand(state, "建筑选项或怪癖选择无效");
-    const repay = drownedCrewRepayGoldDelta(d);
+    const repay = hamletServiceGoldDeltaFromActiveBossThreat(d);
     const baseCost =
       service.effect === "quirks" && ids.length === 2
         ? service.level === 3
@@ -481,7 +481,7 @@ export function hamletActionOptions(state: GameState) {
             ...all.slice(i + 1).map((other) => [id, other]),
           ])
         : [[]];
-    const repay = drownedCrewRepayGoldDelta(state.dungeon!);
+    const repay = hamletServiceGoldDeltaFromActiveBossThreat(state.dungeon!);
     for (const quirkIds of groups) {
       const baseCost =
         serviceId === "removeQuirks" && quirkIds.length === 2

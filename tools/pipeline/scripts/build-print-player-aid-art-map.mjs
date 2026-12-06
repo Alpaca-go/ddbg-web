@@ -4,7 +4,7 @@
  * Page order + TrimBox 70×120mm (198.43×340.16pt) from raw extract; R-048.
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -107,4 +107,6 @@ const map = {
 
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(map, null, 2) + "\n", "utf8");
-console.log(`Wrote ${cards.length} player aid card(s) → ${out.replace(repoRoot + "/", "")}`);
+console.log(
+  `Wrote ${cards.length} player aid card(s) → ${relative(repoRoot, out).replaceAll("\\", "/")}`,
+);

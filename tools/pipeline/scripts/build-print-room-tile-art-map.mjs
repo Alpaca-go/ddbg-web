@@ -4,7 +4,7 @@
  * PNGs: export_room_tile_faces.py (TrimBox page from each tile's source PDF/page).
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -62,4 +62,4 @@ const map = {
 
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(map, null, 2) + "\n", "utf8");
-console.log(`Wrote ${tiles.length} tiles → ${out.replace(repoRoot + "/", "")}`);
+console.log(`Wrote ${tiles.length} tiles → ${relative(repoRoot, out).replaceAll("\\", "/")}`);
