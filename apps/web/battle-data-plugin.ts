@@ -4,13 +4,13 @@ import { darkestMonsterPoolFileSchema } from "../../packages/data/src/core/monst
 import { coreHigherSkillAvailable } from "../../packages/engine/src/core/heroes/core-higher-skill-catalog";
 import { readFileSync } from "node:fs";
 import type { Plugin } from "vite";
+import { createConditionPool } from "../../packages/engine/src/shared/core/conditions";
+import { roomTileBattleAreas } from "../../packages/engine/src/shared/battle/room-tile-areas";
+import { FORMAL_HERO_NAMES } from "../../packages/engine/src/core/heroes/formal-heroes";
 import {
-  createConditionPool,
-  roomTileBattleAreas,
-  FORMAL_HERO_NAMES,
   formalRosterPendingHeroStats,
   skillBelongsToFormalHero,
-} from "../../packages/engine/src/index";
+} from "../../packages/engine/src/shared/core/formal-roster-catalog";
 import { diseaseFileSchema } from "../../packages/data/src/core/hamlet/disease";
 import { normalizedHeroStatFileSchema } from "../../packages/data/src/core/heroes/hero-stat";
 import { heroSkillIdForPage } from "../../packages/data/src/core/heroes/hero-registry";
