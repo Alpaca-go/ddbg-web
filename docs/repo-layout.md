@@ -80,7 +80,7 @@ export const hNN = defineHeroModule({
 2026-11-25 的 P2–P7 重组把测试从 `src` 移出：
 
 - `packages/engine/tests/**`、`packages/data/tests/**` 镜像各自 `src` 的目录结构；
-- `apps/web/e2e/{core,weald}/**` 按包分组，`apps/web/src` 内的测试保持就近；
+- `apps/web/e2e/{core,weald,cove}/**` 按包分组（每包只保留关键路径冒烟），`apps/web/src` 内的测试保持就近；
 - 两个包的 `tsconfig.json` 都要 `include: ["src", "tests"]`，否则搬出去的测试不会被 typecheck；
 - Vitest 的 `include` 是 `packages/**/*.test.ts`，子目录仍会被收集。
 

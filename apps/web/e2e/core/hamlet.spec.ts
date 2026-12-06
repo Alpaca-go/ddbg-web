@@ -1,5 +1,9 @@
 import { expect } from "@playwright/test";
-import { readSavedDungeon, saveQuestAndWait, seedLocalQuestSave } from "./local-quest-save";
+import {
+  readSavedDungeon,
+  saveQuestAndWait,
+  seedLocalQuestSave,
+} from "../helpers/local-quest-save";
 import { ssrTest } from "../helpers/ssr-test";
 import { createServer } from "vite";
 import { fileURLToPath } from "node:url";

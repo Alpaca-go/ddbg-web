@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { seedLocalQuestSave } from "./local-quest-save";
+import { seedLocalQuestSave } from "../helpers/local-quest-save";
 import { ssrTest } from "../helpers/ssr-test";
 import { createServer } from "vite";
 import { fileURLToPath } from "node:url";
