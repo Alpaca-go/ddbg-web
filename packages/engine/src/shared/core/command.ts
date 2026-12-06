@@ -165,10 +165,8 @@ import {
   applyPounderIFireInTheHole,
   settlePounderIFireContext,
 } from "../../weald/bosses/pounder/pounder-i-fire";
-import {
-  chooseRulebook31Summon,
-  chooseWealdMonsterSummon,
-} from "../../weald/monsters/monster-summon";
+import { chooseRulebook31Summon } from "../battle/battle-monster-summon";
+import { chooseWealdMonsterSummon } from "../../weald/monsters/monster-summon";
 import { chooseCollectorISummon } from "../../core/bosses/collector/collector-i-combat-runtime";
 import {
   allMonsterStanceSlotsFilled,

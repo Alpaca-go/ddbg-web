@@ -3,7 +3,7 @@ import { runBossHook } from "../../../core/bosses/hooks";
 import { resolveEncounterBossScriptId } from "../../../core/bosses/encounter-rules";
 import { getBossScript } from "../../../core/bosses/registry";
 import type { BossScriptDefinition, BossScriptId, BossSummonOk } from "../../../core/bosses/types";
-import { summonMonsterRulebook31 } from "../../../weald/monsters/monster-summon";
+import { summonMonsterRulebook31 } from "../../../shared/battle/battle-monster-summon";
 
 const SIREN_SCRIPT_IDS = ["boss:cove:siren:1", "boss:cove:siren:2", "boss:cove:siren:3"] as const;
 

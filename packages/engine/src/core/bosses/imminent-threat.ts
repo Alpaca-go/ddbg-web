@@ -6,7 +6,7 @@ import {
   expansionBossDefeatsForActAdvance,
   locationThreatPool,
   useLocationThreatPoolOnActAdvance,
-} from "../../weald/bosses/threat-pool";
+} from "./location-threat-pool";
 import { ensureCampaignBossScriptsRegistered } from "../../shared/core/registry";
 import { requireFaceTheThreatEmbarkPlanForSandbox } from "./face-the-threat-embark-runtime";
 import type { CampaignLevel } from "../../../../data/src/shared/quests/basic-quests";

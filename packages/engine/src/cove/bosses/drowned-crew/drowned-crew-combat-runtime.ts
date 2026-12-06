@@ -9,7 +9,7 @@ import { applyDrownedCrewShantiesOnMonsterSpawn } from "./drowned-crew-shanties-
 import {
   chooseRulebook31Summon,
   summonMonsterRulebook31,
-} from "../../../weald/monsters/monster-summon";
+} from "../../../shared/battle/battle-monster-summon";
 
 const DROWNED_CREW_SCRIPT_IDS = new Set([
   "boss:cove:drowned-crew:1",
