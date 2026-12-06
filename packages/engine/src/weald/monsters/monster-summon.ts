@@ -405,6 +405,7 @@ export function continueWealdMonsterSummon(
     areaId,
     stance,
     stanceSlots: width,
+    shuffleResist: monsterShuffleResist(card),
     wounds: 0,
     skillIds: [],
     guard: false,
@@ -412,6 +413,9 @@ export function continueWealdMonsterSummon(
     bleed: [],
     blight: [],
     statusStacks: [],
+    ...(card.innateProtection === undefined
+      ? {}
+      : { innateProtection: card.innateProtection, protection: card.innateProtection }),
   };
   const withEntity: BattleState = {
     ...placement.battle,

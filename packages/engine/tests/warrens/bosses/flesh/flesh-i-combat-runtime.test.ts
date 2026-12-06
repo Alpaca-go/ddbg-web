@@ -16,7 +16,7 @@ import {
   getBossScript,
   readFleshIOneBodyMorphEnabled,
   readFleshIOneBodyPartBattleStartPlan,
-  reconcileFleshOneBodyPools,
+  withFleshOneBodyPoolState,
   FACE_THE_THREAT_QUEST_ID,
 } from "../../../../src/core/bosses/index";
 
@@ -136,7 +136,7 @@ describe("The Flesh I · One Body 最小运行时", () => {
     });
   });
 
-  it("共享 Life：任一部位受伤同步到全池", () => {
+  it("共享 Life：任一部位受伤同步到全池，且致命一击同步击杀全部四部位并更新池 wounds", () => {
     const battle = fleshBattle().battle!;
     const withParts = applyFleshIOneBodyBattleStart({
       battle,
@@ -144,12 +144,31 @@ describe("The Flesh I · One Body 最小运行时", () => {
       dungeon: fleshBossDungeon(),
     } as GameState);
     expect(withParts.events.some((event) => event.type === "commandRefused")).toBe(false);
-    const entities = withParts.state.battle!.entities.map((entity) =>
+    const wounded = withParts.state.battle!.entities.map((entity) =>
       entity.id === "flesh:bone" ? { ...entity, wounds: 5 } : entity,
     );
-    const synced = reconcileFleshOneBodyPools(withParts.state.battle!, entities);
-    const flesh = synced.filter((entity) => entity.oneBodyPoolId === FLESH_I_ONE_BODY_POOL_ID);
-    expect(flesh.every((entity) => entity.wounds === 5)).toBe(true);
+    const syncedBattle = withFleshOneBodyPoolState(withParts.state.battle!, wounded);
+    const flesh = syncedBattle.entities.filter(
+      (entity) => entity.oneBodyPoolId === FLESH_I_ONE_BODY_POOL_ID,
+    );
+    expect(flesh.every((entity) => entity.wounds === 5 && !entity.dead)).toBe(true);
+    expect(syncedBattle.oneBodyPools?.[FLESH_I_ONE_BODY_POOL_ID]).toEqual({
+      life: sharedLife,
+      wounds: 5,
+    });
+
+    const lethal = syncedBattle.entities.map((entity) =>
+      entity.id === "flesh:heart" ? { ...entity, wounds: sharedLife, dead: true } : entity,
+    );
+    const killedBattle = withFleshOneBodyPoolState(syncedBattle, lethal);
+    const killedFlesh = killedBattle.entities.filter(
+      (entity) => entity.oneBodyPoolId === FLESH_I_ONE_BODY_POOL_ID,
+    );
+    expect(killedFlesh.every((entity) => entity.wounds === sharedLife && entity.dead)).toBe(true);
+    expect(killedBattle.oneBodyPools?.[FLESH_I_ONE_BODY_POOL_ID]).toEqual({
+      life: sharedLife,
+      wounds: sharedLife,
+    });
   });
 
   it("morph 第 2 轮起拒绝且不改状态", () => {

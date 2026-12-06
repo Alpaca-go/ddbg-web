@@ -68,7 +68,7 @@ export function endTurnCoveTwinIdols(
 ): ApplyResult | null {
   if (!coveMechanicsActive(state) || !coveRoomEffectActive(state, "twinIdols")) return null;
   const effect = twinEffect(state);
-  if (!effect || effect.blessedIdolActionCost) return null;
+  if (!effect) return null;
   const b = state.battle!;
   const actor = b.entities.find((e) => e.id === actorId);
   if (!actor || actor.dead || actor.side !== "hero") return null;
@@ -77,7 +77,7 @@ export function endTurnCoveTwinIdols(
     const result = gainIdolQuirk(state, actorId, events, false);
     return result ? (endAfterCasualties(result) ?? result) : null;
   }
-  if (area?.coveBlessedIdol) {
+  if (area?.coveBlessedIdol && !effect.blessedIdolActionCost) {
     const result = gainIdolQuirk(state, actorId, events, true);
     return result ? (endAfterCasualties(result) ?? result) : null;
   }

@@ -13,7 +13,12 @@ import { completeTurnStart } from "../../../src/shared/dungeon/encounter";
 import { createBattleState, type BattleSetup } from "../../../src/shared/battle/battle";
 import { applyCommand, type GameState } from "../../../src/shared/core/command";
 import { applyCoveSharpStones } from "../../../src/cove/rooms/battle-sharp-stones";
-import { coveEffectiveHeroSpeed } from "../../../src/cove/rooms/room-speed";
+import { endTurnCoveTwinIdols } from "../../../src/cove/rooms/battle-twin-idols";
+import {
+  coveEffectiveHeroSpeed,
+  coveEffectiveMonsterSpeed,
+  coveSeaWatersAccuracyPenalty,
+} from "../../../src/cove/rooms/room-speed";
 import { coveRoomEffectActive } from "../../../src/cove/rooms/room-active-effect";
 import {
   endRoundCoveSeaRites,
@@ -26,6 +31,7 @@ import statsFile from "../../../../data/normalized/corebox/hero_stat.json";
 import resolveFile from "../../../../data/normalized/corebox/virtue_affliction.json";
 import { normalizedHeroStatFileSchema } from "../../../../data/src/core/heroes/hero-stat";
 import type { ResolveCard } from "../../../src/shared/core/pressure";
+import { coreQuestSources } from "../../helpers/core-quest";
 
 const crusaderStat = normalizedHeroStatFileSchema
   .parse(statsFile)
@@ -528,5 +534,77 @@ describe("Cove 房间运行时差异", () => {
     expect(pushed.areaSteps).toBe(0);
     expect(pushed.state.battle!.entities.find((e) => e.id === "hX")!.areaId).toBe("B");
     expect(pushed.stanceSteps).toBeGreaterThanOrEqual(0);
+  });
+
+  it("5 号 Twin Idols（Stygian）：Cursed Idol 回合末仍触发负面怪癖，Blessed Idol 不自动触发", () => {
+    const effect = coveStygianReviewedEffects[5]!;
+    if (effect.kind !== "twinIdols") throw new Error("expected twinIdols");
+    const areas = applyCoveRoomEffectToAreas(
+      baseAreas([
+        ...new Set([
+          "A",
+          effect.blessedIdolAreaId,
+          effect.cursedIdolAreaId,
+          ...effect.runningWaterAreaIds,
+        ]),
+      ]),
+      effect,
+    );
+    const base = battleState("room:cove:05", areas, "stygian");
+    const onCursed = {
+      ...base,
+      battle: {
+        ...base.battle!,
+        conditions: coreQuestSources.catalog.conditions,
+        entities: base.battle!.entities.map((e) =>
+          e.id === "h0" ? { ...e, areaId: effect.cursedIdolAreaId } : e,
+        ),
+      },
+    };
+    const cursedResult = endTurnCoveTwinIdols(onCursed, "h0", []);
+    expect(cursedResult).not.toBeNull();
+    expect(
+      cursedResult!.events.some(
+        (e) => e.type === "passiveTriggered" && e.trigger === "coveCursedIdol",
+      ),
+    ).toBe(true);
+
+    const onBlessed = {
+      ...base,
+      battle: {
+        ...base.battle!,
+        entities: base.battle!.entities.map((e) =>
+          e.id === "h0" ? { ...e, areaId: effect.blessedIdolAreaId } : e,
+        ),
+      },
+    };
+    expect(endTurnCoveTwinIdols(onBlessed, "h0", [])).toBeNull();
+  });
+
+  it("5 号 Running Water：未显式附带 location 字段的 Cove 怪物按 ID 前缀仍获速度加成；8 号无 coveMechanics 时无命中惩罚", () => {
+    const effect5 = coveOrdinaryRoomEffects[5]!;
+    if (effect5.kind !== "twinIdols") throw new Error("expected twinIdols");
+    const waterArea = effect5.runningWaterAreaIds[0]!;
+    const areas5 = applyCoveRoomEffectToAreas(baseAreas(["A", waterArea]), effect5);
+    const state5 = battleState("room:cove:05", areas5);
+    const coveMonster = {
+      ...state5.battle!.entities.find((e) => e.id === "m0")!,
+      areaId: waterArea,
+      monsterCardId: "monster_medium:cove:p007",
+    };
+    expect(coveEffectiveMonsterSpeed(state5, coveMonster, 2)).toBe(2 + effect5.monsterSpd);
+
+    const effect8 = coveStygianReviewedEffects[8]!;
+    if (effect8.kind !== "seaRites") throw new Error("expected seaRites");
+    const seaArea = effect8.seaWatersAreaIds[0]!;
+    const areas8 = applyCoveRoomEffectToAreas(baseAreas(["A", seaArea]), effect8);
+    const state8 = battleState("room:cove:08", areas8, "stygian");
+    const heroInSea = { ...state8.battle!.entities.find((e) => e.id === "h0")!, areaId: seaArea };
+    expect(coveSeaWatersAccuracyPenalty(state8, heroInSea)).toBe(-1);
+    const { coveMechanics: _cove, ...battleWithoutCove } = state8.battle!;
+    void _cove;
+    expect(coveSeaWatersAccuracyPenalty({ ...state8, battle: battleWithoutCove }, heroInSea)).toBe(
+      0,
+    );
   });
 });

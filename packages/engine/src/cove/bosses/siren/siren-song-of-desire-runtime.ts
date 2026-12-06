@@ -47,14 +47,10 @@ function areaDistance(areas: readonly BattleArea[], from: string, target: string
   return Number.POSITIVE_INFINITY;
 }
 
-function heroOccupancy(battle: BattleState, areaId: string, ignoreHeroId: string): number {
-  return battle.entities.filter(
-    (entity) =>
-      !entity.dead &&
-      entity.side === "hero" &&
-      entity.areaId === areaId &&
-      entity.id !== ignoreHeroId,
-  ).length;
+function areaOccupancy(battle: BattleState, areaId: string, ignoreHeroId: string): number {
+  return battle.entities
+    .filter((entity) => !entity.dead && entity.areaId === areaId && entity.id !== ignoreHeroId)
+    .reduce((sum, entity) => sum + (entity.side === "hero" ? 1 : (entity.stanceSlots ?? 1)), 0);
 }
 
 function stepTowardRedStar(battle: BattleState, hero: BattleEntity): string | null {
@@ -68,8 +64,9 @@ function stepTowardRedStar(battle: BattleState, hero: BattleEntity): string | nu
   for (const next of adjacent) {
     const area = battle.areas.find((entry) => entry.id === next);
     const capacity = area?.capacity;
-    if (!area || capacity === undefined || !Number.isSafeInteger(capacity)) continue;
-    if (heroOccupancy(battle, next, hero.id) >= capacity) continue;
+    if (!area || area.zeroCapacity || capacity === undefined || !Number.isSafeInteger(capacity))
+      continue;
+    if (areaOccupancy(battle, next, hero.id) >= capacity) continue;
     const dist = areaDistance(battle.areas, next, target);
     if (dist < bestDist) {
       bestDist = dist;

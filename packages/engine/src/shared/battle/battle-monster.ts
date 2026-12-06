@@ -221,7 +221,8 @@ export function playMonsterSkill(
   const card = battle.monsters?.find((entry) => entry.id === actor?.monsterCardId);
   if (!actor || actor.side !== "monster" || actor.dead || !card)
     return rejectBattleCommand(state, "怪物或已关联怪物卡不可用");
-  if (actor.life !== card.life) return rejectBattleCommand(state, "怪物 Life 与规范化卡不一致");
+  if (!actor.oneBodyPoolId && actor.life !== card.life)
+    return rejectBattleCommand(state, "怪物 Life 与规范化卡不一致");
   const attack = readMonsterAttackView(card, command.skillSlot);
   if (attack.status === "refused") return rejectBattleCommand(state, attack.reason);
   if (

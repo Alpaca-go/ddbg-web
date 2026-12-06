@@ -6,6 +6,11 @@ import { applyBattleSkillStatuses } from "../../shared/battle/battle-skill-statu
 import { fixedDamageResolution } from "../../shared/battle/battle-fixed-damage";
 import { applySkillHealth } from "../../shared/battle/battle-health";
 import { passiveDamageWounds } from "../../shared/core/passive";
+import {
+  endAfterCasualties,
+  newlyDefeatedIds,
+  removeCasualties,
+} from "../../shared/dungeon/encounter";
 import type { CoveRoomReviewedEffect } from "../../../../data/src/cove/rooms/room-effect-catalog";
 import { coveMechanicsActive } from "../mechanics";
 import { coveRoomEffectActive, readActiveCoveRoomEffect } from "./room-active-effect";
@@ -98,22 +103,27 @@ export function applyCoveSharpStones(state: GameState, entityId: string): ApplyR
     health.rngCursor,
   );
   if (statuses.status === "refused") return rejectBattleCommand(state, statuses.reason);
-  return {
-    state: {
-      ...state,
-      battle: { ...battle, entities: statuses.entities, rngCursor: statuses.rngCursor },
-    },
-    events: [
-      {
-        type: "passiveTriggered",
-        entityId,
-        trigger: "coveSharpStones",
-        message: `Sharp Stones：伤害 ${damage}、流血 3·${effect.sharpBleedDuration}t、凋零 1·${effect.sharpBlightDuration}t`,
-      },
-      ...health.events,
-      ...statuses.events,
-    ],
+  const nextState: GameState = {
+    ...state,
+    battle: { ...battle, entities: statuses.entities, rngCursor: statuses.rngCursor },
   };
+  const resolved = removeCasualties(
+    {
+      state: nextState,
+      events: [
+        {
+          type: "passiveTriggered",
+          entityId,
+          trigger: "coveSharpStones",
+          message: `Sharp Stones：伤害 ${damage}、流血 3·${effect.sharpBleedDuration}t、凋零 1·${effect.sharpBlightDuration}t`,
+        },
+        ...health.events,
+        ...statuses.events,
+      ],
+    },
+    newlyDefeatedIds(battle, statuses.entities),
+  );
+  return endAfterCasualties(resolved) ?? resolved;
 }
 
 export function endTurnCoveSharpStones(

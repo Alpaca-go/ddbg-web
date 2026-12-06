@@ -1,3 +1,4 @@
+import { ensurePounderIBossScriptRegistered } from "../../weald/bosses/pounder/pounder-i";
 import { ensureShriekerIBossScriptRegistered } from "../../weald/bosses/shrieker/shrieker-i";
 import type { GameState } from "../../shared/core/command";
 import { readBossCombatEntry } from "./boss-combat-entry";
@@ -43,6 +44,7 @@ function deployedIncludesBossActors(state: GameState, scriptId: BossScriptId): b
  * Boss 任务但未映射脚本 / 非 Boss 怪物遭遇：仍走普通第 4 轮撤退（quest→Boss 映射待 Kyries）。
  */
 export function resolveEncounterBossScriptId(state: GameState): BossScriptId | undefined {
+  if (state.dungeon?.pounderBossBattles) ensurePounderIBossScriptRegistered();
   if (state.dungeon?.shriekerBossBattles) ensureShriekerIBossScriptRegistered();
   ensureCampaignBossScriptsRegistered(state.dungeon?.contentPacks);
   const questId = state.dungeon?.questDistribution?.questId;

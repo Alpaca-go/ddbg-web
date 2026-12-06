@@ -40,6 +40,7 @@ export function coveEffectiveHeroSpeed(
 }
 
 export function coveSeaWatersAccuracyPenalty(state: GameState, entity: BattleEntity): number {
+  if (!coveMechanicsActive(state)) return 0;
   const sea = seaEffect(state.dungeon);
   if (!sea || sea.seaAccPenalty === 0) return 0;
   const area = state.battle!.areas.find((a) => a.id === entity.areaId);
@@ -58,6 +59,6 @@ export function coveEffectiveMonsterSpeed(
   if (!area?.coveRunningWater) return cardSpeed;
   const card = state.battle!.monsters?.find((m) => m.id === entity.monsterCardId) as
     { readonly location?: string } | undefined;
-  if (card?.location !== "cove") return cardSpeed;
+  if (card?.location !== "cove" && entity.monsterCardId?.split(":")[1] !== "cove") return cardSpeed;
   return cardSpeed + twin.monsterSpd;
 }

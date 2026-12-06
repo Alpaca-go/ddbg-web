@@ -958,7 +958,11 @@ export function playHeroSkill(
     settled.state,
     settled.state.battle!.entities,
   );
-  const casualtyIds = newlyDefeatedIds(battle, guardedEntities);
+  const syncedBattle = withFleshOneBodyPoolState(
+    { ...settled.state.battle!, entities: guardedEntities },
+    guardedEntities,
+  );
+  const casualtyIds = newlyDefeatedIds(battle, syncedBattle.entities);
   const shuffleIntents = [...current.shuffleIntents];
   if (resolution.actorShuffle)
     shuffleIntents.push({
@@ -980,14 +984,10 @@ export function playHeroSkill(
     roll,
     resolution,
   };
-  const syncedBattle = withFleshOneBodyPoolState(
-    { ...settled.state.battle!, entities: guardedEntities },
-    guardedEntities,
-  );
   const echoed = applyCoveEchoEntityDelta(
-    { ...settled.state, battle: { ...syncedBattle, entities: guardedEntities } },
+    { ...settled.state, battle: syncedBattle },
     battle.entities,
-    guardedEntities,
+    syncedBattle.entities,
   );
   const result: ApplyResult = {
     state: {

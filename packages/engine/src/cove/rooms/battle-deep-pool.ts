@@ -27,6 +27,7 @@ export function beginHeroTurnCoveDeepPool(
     return null;
   const events: GameEvent[] = [...result.events];
   let state = result.state;
+  let pendingChoice = result.pendingChoice;
   if (area.coveDeepPoolStress) {
     const passive = triggerBattlePassive(battle, state.seed, [actorId], {
       type: "stress",
@@ -42,7 +43,13 @@ export function beginHeroTurnCoveDeepPool(
     state = pressure.state;
     events.length = 0;
     events.push(...pressure.events);
+    pendingChoice = pressure.pendingChoice;
   }
+  const currentTurn = state.battle!.encounter?.turn;
+  const updatedTurn =
+    currentTurn?.type === "hero" && currentTurn.actorId === actorId && currentTurn.actions > 1
+      ? { ...currentTurn, actions: 1 }
+      : currentTurn;
   return {
     state: {
       ...state,
@@ -50,7 +57,7 @@ export function beginHeroTurnCoveDeepPool(
         ...state.battle!,
         encounter: {
           ...state.battle!.encounter!,
-          turn: turn.actions > 1 ? { ...turn, actions: 1 } : turn,
+          ...(updatedTurn ? { turn: updatedTurn } : {}),
         },
       },
     },
@@ -63,5 +70,6 @@ export function beginHeroTurnCoveDeepPool(
         message: "A Deep Pool：本区开始回合跳过第一次行动",
       },
     ],
+    ...(pendingChoice ? { pendingChoice } : {}),
   };
 }

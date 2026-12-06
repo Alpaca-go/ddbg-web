@@ -32,6 +32,8 @@ import { beginHeroTrinketWindow } from "./battle-trinket-ability";
 import type { HeroTrinketAttack } from "./battle-trinket-ability";
 import type { HeroSkillTrinketWindow } from "../../../../data/src/core/heroes/hero-skill-trinkets";
 import { chainSwinePrinceIEnragedDestructionAfterHeroSkill } from "../../warrens/bosses/swine-prince/swine-prince-i-combat-runtime";
+import { withFleshOneBodyPoolState } from "../../warrens/bosses/flesh/flesh-i-combat-runtime";
+import { withAncestor1ReflectionsGuardEntities } from "../../core/bosses/ancestor/ancestor1-reflections-guard";
 import { chainGestatingHeartIchorAfterHeroSkill } from "../../core/bosses/final/gestating-heart-ichor";
 import { absoluteNothingnessTargetRefusal } from "../../core/bosses/ancestor/ancestor2-absolute-nothingness";
 
@@ -276,7 +278,14 @@ export function playHeroSkillTargets(
   if (pressure.events.some((event) => event.type === "commandRefused")) return pressure;
   const settled = finishHeroSkillStatuses(pressure, actor.id, resolutions, deferred);
   if (settled.events.some((e) => e.type === "commandRefused")) return settled;
-  const statuses = settled.state.battle!;
+  const guardedEntities = withAncestor1ReflectionsGuardEntities(
+    settled.state,
+    settled.state.battle!.entities,
+  );
+  const statuses = withFleshOneBodyPoolState(
+    { ...settled.state.battle!, entities: guardedEntities },
+    guardedEntities,
+  );
   const event: HeroSkillTargetsResolvedEvent = {
     ...(resume?.announced ? { phase: "afterOwn" as const } : {}),
     type: "heroSkillTargetsResolved",
@@ -286,15 +295,6 @@ export function playHeroSkillTargets(
     resolutions,
   };
   const success = resolutions.find((r) => r.outcome !== "miss") ?? resolutions[0]!;
-  const continuation = {
-    type: "heroSkillResolved" as const,
-    message: event.message,
-    actorId: actor.id,
-    roll,
-    resolution: success,
-    targetIds: living.map((e) => e.id),
-    casualtyIds: newlyDefeatedIds(battle, statuses.entities),
-  };
   const intents: ShuffleIntent[] = [];
   if (actorResult.actorShuffle)
     intents.push({
@@ -305,27 +305,40 @@ export function playHeroSkillTargets(
   for (const r of resolutions)
     if (r.targetShuffle)
       intents.push({ entityId: r.targetId, relativeToId: actor.id, move: r.targetShuffle });
-  const result: ApplyResult = {
+  const preEchoState: GameState = {
+    ...settled.state,
+    battle: {
+      ...statuses,
+      pending: null,
+      entities: statuses.entities,
+      light: statuses.light,
+      rngCursor: statuses.rngCursor,
+      shuffleIntents: intents,
+      shuffleContinuation: null,
+    },
+  };
+  const echoed = applyCoveEchoEntityDelta(preEchoState, battle.entities, statuses.entities);
+  const postEntities = echoed.battle?.entities ?? statuses.entities;
+  const casualtyIds = newlyDefeatedIds(battle, postEntities);
+  const continuation = {
+    type: "heroSkillResolved" as const,
+    message: event.message,
+    actorId: actor.id,
+    roll,
+    resolution: success,
+    targetIds: living.map((e) => e.id),
+    casualtyIds,
+  };
+  const echoedResult: ApplyResult = {
     state: {
-      ...settled.state,
+      ...echoed,
       battle: {
-        ...statuses,
-        pending: null,
-        entities: statuses.entities,
-        light: statuses.light,
-        rngCursor: statuses.rngCursor,
-        shuffleIntents: intents,
+        ...(echoed.battle ?? preEchoState.battle!),
         shuffleContinuation: intents.length ? continuation : null,
       },
     },
     events: [event, ...settled.events],
   };
-  const echoed = applyCoveEchoEntityDelta(
-    result.state,
-    battle.entities,
-    result.state.battle!.entities,
-  );
-  const echoedResult = { ...result, state: echoed };
   const chained = chainGestatingHeartIchorAfterHeroSkill(
     chainSwinePrinceIEnragedDestructionAfterHeroSkill(echoedResult, battle.entities, actor.id),
     battle.entities,
@@ -342,6 +355,6 @@ export function playHeroSkillTargets(
           roll,
           resolution: success,
         },
-        newlyDefeatedIds(battle, deferred ? statuses.entities : health.entities),
+        casualtyIds,
       );
 }

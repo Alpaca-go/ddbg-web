@@ -47,7 +47,8 @@ export function applySirenLuringTunesOnHeroActions(state: GameState): ApplyResul
   if (!building || !HAMLET_BUILDINGS.includes(building as (typeof HAMLET_BUILDINGS)[number])) {
     return rejectBattleCommand(state, "Luring Tunes 建筑落点无效（R-048）");
   }
-  const blocked = h.blockedBuildings.includes(building);
+  const blocked =
+    h.blockedBuildings.includes(building) || (h.weekBlockedBuildings ?? []).includes(building);
   let heroPool = heroes;
   if (passive.randomHeroOnly) {
     const heroRoll = nextBattleRoll(state.seed, cursor++);

@@ -7,6 +7,7 @@ import {
 import { ensureCampaignBossScriptsRegistered } from "../../shared/core/registry";
 import { getBossScript } from "../../core/bosses/registry";
 import { createBattleState, rejectBattleCommand } from "../../shared/battle/battle";
+import { monsterShuffleResist } from "../../shared/core/monster-defence";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import { isCampaignExpeditionMode } from "../../shared/hamlet/campaign-expedition-mode";
 import { createLootState } from "../../shared/trinkets/loot";
@@ -239,12 +240,16 @@ export function deployCoveBoss(state: GameState, family: CoveBoss): ApplyResult 
           areaId: tile.deployment.monsters.aggressive,
           stance: "aggressive",
           stanceSlots: boss.face.stanceSlots,
+          shuffleResist: monsterShuffleResist(card),
           wounds: 0,
           skillIds: [],
           guard: false,
           dead: false,
           bleed: [],
           blight: [],
+          ...(card.innateProtection === undefined
+            ? {}
+            : { innateProtection: card.innateProtection, protection: card.innateProtection }),
         },
       ],
       areas: coveRoomTileBattleAreas(tile, { coveMechanics: true }),

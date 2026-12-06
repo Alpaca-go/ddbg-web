@@ -87,28 +87,13 @@ function fleshEntities(battle: BattleState): readonly BattleEntity[] {
   );
 }
 
-function poolFromEntities(
-  entities: readonly BattleEntity[],
-  pools: BattleState["oneBodyPools"],
-): OneBodyLifePool | null {
-  const member = entities.find((entity) => entity.oneBodyPoolId === FLESH_I_ONE_BODY_POOL_ID);
-  if (!member) return null;
-  const stored = pools?.[FLESH_I_ONE_BODY_POOL_ID];
-  if (stored) return stored;
-  if (member.life === undefined) return null;
-  return { life: member.life, wounds: member.wounds };
-}
-
 /** 生命效果结算后同步 One Body 共享 Life / wounds。 */
 export function reconcileFleshOneBodyPools(
   battle: BattleState,
   entities: readonly BattleEntity[],
 ): readonly BattleEntity[] {
   const flesh = entities.filter(
-    (entity) =>
-      entity.side === "monster" &&
-      entity.oneBodyPoolId === FLESH_I_ONE_BODY_POOL_ID &&
-      !entity.dead,
+    (entity) => entity.side === "monster" && entity.oneBodyPoolId === FLESH_I_ONE_BODY_POOL_ID,
   );
   if (flesh.length === 0) return entities;
   const maxWounds = Math.max(...flesh.map((entity) => entity.wounds));
@@ -133,12 +118,14 @@ export function withFleshOneBodyPoolState(
   entities: readonly BattleEntity[],
 ): BattleState {
   const synced = reconcileFleshOneBodyPools(battle, entities);
-  const flesh = synced.filter(
-    (entity) => entity.oneBodyPoolId === FLESH_I_ONE_BODY_POOL_ID && !entity.dead,
-  );
+  const flesh = synced.filter((entity) => entity.oneBodyPoolId === FLESH_I_ONE_BODY_POOL_ID);
   if (flesh.length === 0) return { ...battle, entities: synced };
-  const pool = poolFromEntities(flesh, battle.oneBodyPools);
-  if (!pool) return { ...battle, entities: synced };
+  const member = flesh[0]!;
+  const life =
+    battle.oneBodyPools?.[FLESH_I_ONE_BODY_POOL_ID]?.life ??
+    flesh.find((entity) => entity.life !== undefined)?.life;
+  if (life === undefined) return { ...battle, entities: synced };
+  const pool: OneBodyLifePool = { life, wounds: member.wounds };
   return {
     ...battle,
     entities: synced,
