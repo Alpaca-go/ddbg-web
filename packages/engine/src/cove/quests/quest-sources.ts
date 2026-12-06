@@ -1,8 +1,7 @@
 import curios from "../../../../data/normalized/extension/cove/curio.json";
 import rooms from "../../../../data/normalized/extension/cove/room.json";
 import medium from "../../../../data/normalized/extension/cove/monster_medium.json";
-import coreMedium from "../../../../data/normalized/corebox/monster_medium.json";
-import coreLarge from "../../../../data/normalized/corebox/monster_large.json";
+import commonLevel3 from "../../../../data/normalized/corebox/common_level3_monsters.json";
 import { coveCurioFileSchema, type CurioCard } from "../../../../data/src/shared/curios/curio";
 import { locationCurioPool } from "../../../../data/src/shared/curios/curio-pool";
 import {
@@ -16,7 +15,6 @@ import {
 } from "../../../../data/src/cove/rooms/room";
 import type { CoveRoomTileCatalogEntry } from "../../../../data/src/cove/tiles/room-tile";
 import {
-  normalizedMonsterLargeFileSchema,
   normalizedMonsterMediumFileSchema,
   type NormalizedMonsterLargeCard,
   type NormalizedMonsterMediumCard,
@@ -78,11 +76,10 @@ export function rebuildCoveQuestDecks(
   if (common.length !== found.size || (level !== 3 && missing.length))
     throw new Error("Cove 通用战斗目录缺失或重复");
   if (missing.length) {
-    // 网页基础目录不带 III 级通用卡；只在 Cove III 级重建时补齐它们。
-    const printed = [
-      ...normalizedMonsterMediumFileSchema.parse(coreMedium).cards,
-      ...normalizedMonsterLargeFileSchema.parse(coreLarge).cards,
-    ];
+    // 网页基础目录不带 III 级通用卡；只在 Cove III 级重建时从轻量 III 级通用卡切片补齐。
+    const printed = commonLevel3.cards as readonly (
+      NormalizedMonsterMediumCard | NormalizedMonsterLargeCard
+    )[];
     for (const id of missing) {
       const matches = printed.filter((card) => card.id === id);
       const card = matches[0];

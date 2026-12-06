@@ -37,6 +37,163 @@ const sharedName = "virtual:battle-shared-data";
 const virtualId = (name: CatalogName) => "virtual:" + name;
 const resolvedId = (name: CatalogName) => "\0" + virtualId(name);
 
+type RawIcon = {
+  readonly iconId: string;
+  readonly key: string | null;
+  readonly naming: string;
+  readonly meaning_zh?: string | null;
+  readonly meaning_en?: string | null;
+};
+
+/** 仅保留运行时需要的图标字段；文本展示行按需保留已确认中英释义，裁剪词典审计冗余字段。 */
+function slimIcon(icon: RawIcon, keepMeaning = false) {
+  const confirmed = icon.naming === "confirmed" || icon.naming === "confirmed_rulebook";
+  return {
+    iconId: icon.iconId,
+    key: icon.key,
+    naming: icon.naming,
+    ...(keepMeaning && confirmed && icon.meaning_zh ? { meaning_zh: icon.meaning_zh } : {}),
+    ...(keepMeaning && confirmed && icon.meaning_en ? { meaning_en: icon.meaning_en } : {}),
+  };
+}
+
+type RawSegment =
+  | { readonly type: "text"; readonly text: string }
+  | { readonly type: "icon"; readonly icon: RawIcon };
+
+function slimSegments(segments: readonly RawSegment[], keepMeaning = false) {
+  return segments.map((seg) =>
+    seg.type === "icon" ? { type: "icon" as const, icon: slimIcon(seg.icon, keepMeaning) } : seg,
+  );
+}
+
+function slimLines(lines: readonly (readonly RawSegment[])[], keepMeaning = false) {
+  return lines.map((line) => slimSegments(line, keepMeaning));
+}
+
+function slimUnlabeledNumbers<T extends { readonly anchor: Record<string, unknown> }>(
+  list: readonly T[],
+) {
+  return list.map((entry) => {
+    const a = entry.anchor;
+    const anchor: Record<string, unknown> = { ...a };
+    if (a.icon && typeof a.icon === "object") anchor.icon = slimIcon(a.icon as RawIcon);
+    if (a.inside_icon && typeof a.inside_icon === "object")
+      anchor.inside_icon = slimIcon(a.inside_icon as RawIcon);
+    if (Array.isArray(a.icons)) anchor.icons = (a.icons as RawIcon[]).map((i) => slimIcon(i));
+    return { ...entry, anchor };
+  });
+}
+
+function slimHeroStat(card: Record<string, unknown>) {
+  return {
+    id: card.id,
+    ...(card.rawId !== undefined ? { rawId: card.rawId } : {}),
+    ...(card.face !== undefined ? { face: card.face } : {}),
+    name: card.name,
+    level: card.level,
+    life: card.life,
+    dodge: card.dodge,
+    speed: card.speed,
+    attributesVerified: card.attributesVerified,
+    ...(card.rules !== undefined ? { rules: card.rules } : {}),
+    ...(card.verification !== undefined ? { verification: card.verification } : {}),
+  };
+}
+
+function slimHeroSkill(card: Record<string, unknown>) {
+  const frontIcons = Array.isArray(card.front_icons)
+    ? (card.front_icons as RawIcon[])
+        .filter((icon) => typeof icon.key === "string" && icon.key.startsWith("target_"))
+        .map((icon) => slimIcon(icon))
+    : [];
+  const backFace = card.back_face_skill as
+    | { readonly lines: readonly (readonly RawSegment[])[]; readonly [k: string]: unknown }
+    | undefined;
+  return {
+    id: card.id,
+    ...(card.hero !== undefined ? { hero: card.hero } : {}),
+    name: card.name,
+    level: card.level,
+    ...(card.source !== undefined ? { source: card.source } : {}),
+    top_row_icons: Array.isArray(card.top_row_icons)
+      ? (card.top_row_icons as RawIcon[]).map((icon) => slimIcon(icon))
+      : [],
+    front_icons: frontIcons,
+    ...(Array.isArray(card.stats_line)
+      ? { stats_line: slimSegments(card.stats_line as RawSegment[], true) }
+      : {}),
+    ...(Array.isArray(card.effect_lines)
+      ? { effect_lines: slimLines(card.effect_lines as RawSegment[][], true) }
+      : {}),
+    ...(backFace
+      ? {
+          back_face_skill: {
+            ...backFace,
+            lines: slimLines(backFace.lines, true),
+          },
+        }
+      : {}),
+    ...(card.printed_labels !== undefined ? { printed_labels: card.printed_labels } : {}),
+    ...(Array.isArray(card.unlabeled_numbers)
+      ? {
+          unlabeled_numbers: slimUnlabeledNumbers(
+            card.unlabeled_numbers as { readonly anchor: Record<string, unknown> }[],
+          ),
+        }
+      : {}),
+    ...(card.rules !== undefined ? { rules: card.rules } : {}),
+    verification: card.verification,
+  };
+}
+
+function slimMonster(card: Record<string, unknown>) {
+  const skills = Array.isArray(card.skills)
+    ? (card.skills as Record<string, unknown>[]).map((skill) => ({
+        slot: skill.slot,
+        name: skill.name,
+        target: skill.target,
+        printed_labels: skill.printed_labels,
+        unlabeled_numbers: slimUnlabeledNumbers(
+          (skill.unlabeled_numbers ?? []) as { readonly anchor: Record<string, unknown> }[],
+        ),
+        effect_lines: slimLines((skill.effect_lines ?? []) as RawSegment[][]),
+        lines: slimLines((skill.lines ?? []) as RawSegment[][]),
+        ...(skill.rules !== undefined ? { rules: skill.rules } : {}),
+      }))
+    : [];
+  return {
+    id: card.id,
+    name: card.name,
+    level: card.level,
+    copies: card.copies,
+    type_position_tags: card.type_position_tags,
+    life: card.life,
+    dodge: card.dodge,
+    speed: card.speed,
+    ...(card.spawnEdge !== undefined ? { spawnEdge: card.spawnEdge } : {}),
+    stanceSlots: card.stanceSlots,
+    ...(card.innateProtection !== undefined ? { innateProtection: card.innateProtection } : {}),
+    ...(card.stanceGroups !== undefined ? { stanceGroups: card.stanceGroups } : {}),
+    ...(Array.isArray(card.resistances)
+      ? { resistances: (card.resistances as RawIcon[]).map((icon) => slimIcon(icon)) }
+      : {}),
+    ...(Array.isArray(card.immunities)
+      ? { immunities: (card.immunities as RawIcon[]).map((icon) => slimIcon(icon)) }
+      : {}),
+    ...(Array.isArray(card.header_unlabeled_numbers)
+      ? {
+          header_unlabeled_numbers: slimUnlabeledNumbers(
+            card.header_unlabeled_numbers as { readonly anchor: Record<string, unknown> }[],
+          ),
+        }
+      : {}),
+    skills,
+    ...(card.rules !== undefined ? { rules: card.rules } : {}),
+    verification: card.verification,
+  };
+}
+
 export function buildBattleCatalog(mode: CatalogName) {
   const read = (name: string): unknown =>
     JSON.parse(
@@ -226,10 +383,16 @@ export function buildBattleCatalog(mode: CatalogName) {
     throw new Error("战斗沙盒缺少获批卡牌，拒绝替换或补值（R-048）");
   return {
     conditions,
-    heroStats,
-    skills,
-    monsters,
-    ...(currentQuest ? { bossMonsters } : {}),
+    heroStats: heroStats.map((card) => slimHeroStat(card as unknown as Record<string, unknown>)),
+    skills: skills.map((card) => slimHeroSkill(card as unknown as Record<string, unknown>)),
+    monsters: monsters.map((card) => slimMonster(card as unknown as Record<string, unknown>)),
+    ...(currentQuest
+      ? {
+          bossMonsters: bossMonsters.map((card) =>
+            slimMonster(card as unknown as Record<string, unknown>),
+          ),
+        }
+      : {}),
     resolveCards,
     deployment: tile.deployment,
     areas: roomTileBattleAreas(tile),

@@ -1,7 +1,6 @@
 import { WEALD_POUNDER_HIGHER_CONTENT as higher } from "./pounder-higher-content";
 import corePool from "../../../../../data/normalized/corebox/monster_pool.json";
-import coreMedium from "../../../../../data/normalized/corebox/monster_medium.json";
-import coreLarge from "../../../../../data/normalized/corebox/monster_large.json";
+import pounderCompanions from "../../../../../data/normalized/extension/weald/pounder_companions.json";
 import type { GameState } from "../../../shared/core/command";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
 import { bossEnabledForPacks } from "../../../../../data/src/shared/content-packs";
@@ -20,9 +19,7 @@ export function pounderContextForLevel(level: 1 | 2 | 3) {
   const companions =
     "fusiliers" in reinforcement ? reinforcement.fusiliers : reinforcement.companions;
   const source = corePool.cards.find((c) => c.combatCardId === companionId)!;
-  const companion = [...coreMedium.cards, ...coreLarge.cards].find(
-    (c) => c.id === companionId,
-  )! as MonsterCardView;
+  const companion = pounderCompanions.cards.find((c) => c.id === companionId)! as MonsterCardView;
   if (
     !source ||
     !companion ||
