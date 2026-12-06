@@ -9,7 +9,7 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 
 ## 当前进度与下一步
 
-- **2026-12-03 Weald 元数据与格式收尾。** Hag、Pounder、Shrieker 的专属钩子只使用 canonical 内容引用，脚本审阅备注归入 [Boss 审阅出处](../reviews/weald-tiles-boss-provenance-2026-12-02.md#boss-脚本元数据2026-12-03)。Crone 与共用 I 级怪物的四个攻击数值改用具名字段。统一 12 份发布 JSON 的排版后，21 份均符合现有写入格式，去除空白后的原始 token 一致。已比对三个 Boss 各三级的专属钩子规则数据和 Crone 战斗目录，临时重建的 9 份 JSON 逐字节一致。旧档兼容与既有规则待确认项保留，人工实机继续暂缓。
+- **2026-12-03 Weald 元数据与格式收尾。** Hag、Pounder、Shrieker 的专属钩子只使用 canonical 内容引用，脚本审阅备注归入 [Boss 审阅出处](../reviews/provenance-audit-2026-12.md)。Crone 与共用 I 级怪物的四个攻击数值改用具名字段。统一 12 份发布 JSON 的排版后，21 份均符合现有写入格式，去除空白后的原始 token 一致。已比对三个 Boss 各三级的专属钩子规则数据和 Crone 战斗目录，临时重建的 9 份 JSON 逐字节一致。旧档兼容与既有规则待确认项保留，人工实机继续暂缓。
 
 - **2026-12-03 怪物与 Boss 测试目录整理首批。** 核心盒 Ghoul p003 与 Rattler p053 的三个单卡测试移入 `tests/core/monsters/` 并按印刷页命名。四个 Reflection 测试移入 `tests/core/bosses/ancestor/`，Templars 的 Torment 测试移入 `tests/core/bosses/templars/`。测试断言、运行时代码、canonical ID 和发布文件均保持原样。定向 Vitest 23 文件、136 项通过、1 项沿用原跳过；引擎 typecheck、改动文件 lint 和格式检查通过。人工实机暂缓，后续目录批次以具有明确单卡或单 Boss 归属的文件为范围，既有规则待确认项继续保留。
 
@@ -29,17 +29,17 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 
 - **2026-12-03 Weald Playwright 基线失败修正。** Abyssal Puff 断言按技能正面默认值比对实际命令；Disinfection 改用 seed 19 覆盖两间清理、三棵消毒和 3 XP，保留 seed 7 三间清理；当前版 Fungal Research 保全全部真菌改用 seed 2，在结算验证目标取得和 0 XP。两条旧种子均到达替补阶段而未生成摘要。关闭重试定向验证 4 条页面场景通过，定向 Vitest 3 项通过、1 项沿用原跳过；Web typecheck、改动文件 lint 和格式检查通过。既有规则待确认项与人工实机范围保持原计划。
 
-- **2026-12-03 Phase D6 专属入口收尾。** 核心英雄、核心专属房间和 Weald 房间／怪物的玩家文案已迁移。旧待选与中断事件按回放严格转换；普通与 Stygian 旧文案分别校验。定向覆盖 34 文件，英雄技能文件修正旧拒绝断言后 76 项通过，专属房间旧档回归通过。typecheck、lint、build 与三条冒烟通过。D6 玩家文案收尾，已登记的规则待确认项原样保留；D7 只在所属代码后续变更时整理注释。 [验收与出处](../reviews/hamlet-dungeon-web-provenance-2026-12-03.md#专属入口收尾)
+- **2026-12-03 Phase D6 专属入口收尾。** 核心英雄、核心专属房间和 Weald 房间／怪物的玩家文案已迁移。旧待选与中断事件按回放严格转换；普通与 Stygian 旧文案分别校验。定向覆盖 34 文件，英雄技能文件修正旧拒绝断言后 76 项通过，专属房间旧档回归通过。typecheck、lint、build 与三条冒烟通过。D6 玩家文案收尾，已登记的规则待确认项原样保留；D7 只在所属代码后续变更时整理注释。 [验收与出处](../reviews/provenance-audit-2026-12.md)
 
-- **2026-12-03 Phase D6 本轮集中验收。** 共享战斗及相邻入口已迁移玩家文案与旧档兼容。Node 24.21.0 下 typecheck、lint、build 通过，3 条 Playwright 冒烟通过。全量单 worker 仅运行一次，5393 项通过、11 项保留跳过、6 项失败。修正旧种子快照、游商断言和 Boss 夹具后，原失败的 3 个文件共 14 项定向复跑通过。下一步核对核心英雄、核心专属房间和 Weald 房间／怪物入口中的其余玩家文案，现有待确认规则保留。 [集中验收记录](../reviews/hamlet-dungeon-web-provenance-2026-12-03.md#2026-12-03-集中验收)
+- **2026-12-03 Phase D6 本轮集中验收。** 共享战斗及相邻入口已迁移玩家文案与旧档兼容。Node 24.21.0 下 typecheck、lint、build 通过，3 条 Playwright 冒烟通过。全量单 worker 仅运行一次，5393 项通过、11 项保留跳过、6 项失败。修正旧种子快照、游商断言和 Boss 夹具后，原失败的 3 个文件共 14 项定向复跑通过。下一步核对核心英雄、核心专属房间和 Weald 房间／怪物入口中的其余玩家文案，现有待确认规则保留。 [集中验收记录](../reviews/provenance-audit-2026-12.md)
 
 - **2026-12-03 集中验收前整理任务、地图和板块文件编号。** 核心与 Weald 的单任务规则按所在包任务卡页命名，核心两张最暗地图的 Boss 位核准模块按地图页命名，核心独立单房板块及镜像测试按地点和房间号命名。保持 canonical ID、聚合入口和任务／地图配对逻辑。临时重建的核心盒 20 份和 Weald 5 份 JSON 与发布目录逐字节一致；34 条任务和 14 张地图的内容与顺序及两张地图的 Boss 位配置均与改前一致。相对模块引用核对和引擎入口加载通过。下一步继续 D6 集中验收，现有待确认项保留。
 
-- **2026-12-03 Phase D6 村庄、地牢与 Web 合批。** 村庄行动与出征，普通和最暗地牢探索、房间与任务遭遇，以及 Web 页面文案已迁移。旧待选、活动房间、怪物部署、Curio 停点和战斗中断事件按回放重建历史文本，并校验完整记录。已补旧档与篡改回归用例，TypeScript 语法、文案范围、非文案语法结构和补丁空白的静态核对通过。现有规则待确认项保留。下一步集中验收，并复核其他共享战斗入口间接传递到界面的文案。 [本批范围、出处与待验项](../reviews/hamlet-dungeon-web-provenance-2026-12-03.md)
+- **2026-12-03 Phase D6 村庄、地牢与 Web 合批。** 村庄行动与出征，普通和最暗地牢探索、房间与任务遭遇，以及 Web 页面文案已迁移。旧待选、活动房间、怪物部署、Curio 停点和战斗中断事件按回放重建历史文本，并校验完整记录。已补旧档与篡改回归用例，TypeScript 语法、文案范围、非文案语法结构和补丁空白的静态核对通过。现有规则待确认项保留。下一步集中验收，并复核其他共享战斗入口间接传递到界面的文案。 [本批范围、出处与待验项](../reviews/provenance-audit-2026-12.md)
 
-- **2026-12-03 Phase D6 核心 Boss 房间停点与存档说明。** 已迁移 Ruins 和 Darkest 中段 Boss 的活动房说明、最暗中段 Boss 遭遇与历史部署记录，以及 Face the Threat 出征说明。旧档按回放结果重建完整旧记录，补充遗迹部署、最暗绑房与部署、出征计划的严格回放用例。已核对历史文案、TypeScript 语法和补丁空白，Vitest 与质量命令待集中验收。无需新裁定，既有待确认项保留。下一批接村庄，再接地牢和 Web。 [本批出处与验收清单](../reviews/core-boss-stop-provenance-2026-12-03.md)
+- **2026-12-03 Phase D6 核心 Boss 房间停点与存档说明。** 已迁移 Ruins 和 Darkest 中段 Boss 的活动房说明、最暗中段 Boss 遭遇与历史部署记录，以及 Face the Threat 出征说明。旧档按回放结果重建完整旧记录，补充遗迹部署、最暗绑房与部署、出征计划的严格回放用例。已核对历史文案、TypeScript 语法和补丁空白，Vitest 与质量命令待集中验收。无需新裁定，既有待确认项保留。下一批接村庄，再接地牢和 Web。 [本批出处与验收清单](../reviews/provenance-audit-2026-12.md)
 
-- **2026-12-03 Phase D6 Weald Boss 房间停点。** Hag、Shrieker、Pounder 的专属房和部署停点已改用状态文案，同步清理技能拒绝、炮击与威胁事件。存档按 canonical 房卡、已知旧文案和完整活动房记录精确转换，可与 D4 的普通房卡目录转换叠加。已补 Hag 严格回放正反例，测试及质量命令留到集中验收。下一批处理核心 Boss 活动房停点、出征与部署计划中的存档说明，再接村庄、地牢及 Web。 [本批出处](../reviews/weald-boss-room-provenance-2026-12-03.md)
+- **2026-12-03 Phase D6 Weald Boss 房间停点。** Hag、Shrieker、Pounder 的专属房和部署停点已改用状态文案，同步清理技能拒绝、炮击与威胁事件。存档按 canonical 房卡、已知旧文案和完整活动房记录精确转换，可与 D4 的普通房卡目录转换叠加。已补 Hag 严格回放正反例，测试及质量命令留到集中验收。下一批处理核心 Boss 活动房停点、出征与部署计划中的存档说明，再接村庄、地牢及 Web。 [本批出处](../reviews/provenance-audit-2026-12.md)
 
 - **2026-12-02 核心盒与 Weald 其余目录统一。** Curio 共用 schema 与牌池归入共享目录。两包的任务定义各自维护，共享目录保持原有出征顺序。两包的怪物构建入口同名，共享归一与包内核准各自归位。核心盒 Boss 数据和测试按 Boss 或地点分组，Weald 共用 Boss 印刷校验归入 Boss 目录。核心盒 20 份和 Weald 6 份生成文件与发布目录逐字节一致，共享任务目录 34 项及顺序一致。定向验证 54 文件 258 项通过，typecheck、lint、生产 build 通过。全量 Vitest 5392 项通过、11 项跳过、3 项因 D6 旧文案断言失败。三处断言已改成具体规则条件，定向复跑 3 文件 18 项全部通过。Evil Eye 与 Temple of the Chosen 页面冒烟 2 项通过。
 
@@ -47,15 +47,15 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 
 - **2026-12-02 Phase D6 Boss 首批。** 已迁移核心盒及 Weald Boss 的直接拒绝与事件文案，以及四类入档待选。旧档只升级与回放完整匹配的历史提示。下一批核对 Boss 房间停点、脚本说明和仍由变量传递的事件，再接村庄、地牢与 Web。本批测试留到集中验收。 [Boss 消息与待选记录](../reviews/boss-runtime-messages-2026-12-02.md)
 
-- **2026-12-02 Weald D4 第 3、4 批。** I 级普通怪物技能与 Crone II 的旧战斗目录按整张历史记录匹配后转换。高等级怪物、普通板块和三组 Boss 目录已移出审阅出处，普通板块保留完整几何和真实区域机制，Hag 的锅生命周期使用明确核准状态。Weald 发布 JSON 的 R/Q 引用已清零。 [怪物归档](../reviews/weald-monster-provenance-2026-12-02.md) · [板块与 Boss 归档](../reviews/weald-tiles-boss-provenance-2026-12-02.md)
+- **2026-12-02 Weald D4 第 3、4 批。** I 级普通怪物技能与 Crone II 的旧战斗目录按整张历史记录匹配后转换。高等级怪物、普通板块和三组 Boss 目录已移出审阅出处，普通板块保留完整几何和真实区域机制，Hag 的锅生命周期使用明确核准状态。Weald 发布 JSON 的 R/Q 引用已清零。 [怪物归档](../reviews/provenance-audit-2026-12.md) · [板块与 Boss 归档](../reviews/provenance-audit-2026-12.md)
 - **验证。** 12 份发布文件通过逐字段比对。数据重建 15 项通过，build/schema、房间部署及严格回放定向 18 文件 123 项通过，typecheck、lint 通过。单次全量 Vitest 通过，642 文件（641 通过、1 跳过）／5401 项（5390 通过、11 跳过，2221.47 秒）。
 - **待确认与接续。** `usable`／`runtimeReady` 的既有待确认项保留。D6 负责跨包运行时消息及界面文案。
 
-- **2026-12-02 Weald D4 第 2 批。** 15 张任务的出征分布来源收敛为正面文件与印刷页。九张普通房卡移出旧效果审阅记录和空待审列表。旧档只在任务 ID、完整历史来源、其余分布字段及九张房卡完整旧形状与回放一致时转换。发布差异集中于七份 Weald JSON，逐字段核对覆盖任务分布和普通房卡。 [审阅归档](../reviews/weald-room-quest-distribution-provenance-2026-12-02.md)
+- **2026-12-02 Weald D4 第 2 批。** 15 张任务的出征分布来源收敛为正面文件与印刷页。九张普通房卡移出旧效果审阅记录和空待审列表。旧档只在任务 ID、完整历史来源、其余分布字段及九张房卡完整旧形状与回放一致时转换。发布差异集中于七份 Weald JSON，逐字段核对覆盖任务分布和普通房卡。 [审阅归档](../reviews/provenance-audit-2026-12.md)
 - **验证。** Node 24.21.0／pnpm 12.9.1 下，数据重建 15 项通过，build/schema 与严格回放定向 7 文件（70 项通过、5 项跳过），新增旧档正反例复跑 2 项通过，typecheck、lint 通过。全量 Vitest 通过，642 文件（641 通过、1 跳过）／5400 项（5389 通过、11 跳过，2369.82 秒）。
 - **下一步。** 第 3 批先加 I 级普通怪物技能和 Crone II 战斗目录的精确旧档转换，再迁移普通怪物和任务例外的审阅字段。第 4 批处理普通板块和三组 Boss 目录。本批无新增待裁定项，既有 `usable`／`runtimeReady` 翻转待确认项沿用。
 
-- **2026-12-02 Weald D4 第 1 批。** 15 张任务卡改用 `rulesVerified` 和专项核准状态，九张 Stygian 替换卡删去空的 `pendingReview`。重建后只有三个 Weald 发布文件变动，逐字段比对仅涉及本批审阅字段。本批字段均不写入存档快照。 [逐卡审阅出处](../reviews/weald-quest-stygian-provenance-2026-12-02.md)
+- **2026-12-02 Weald D4 第 1 批。** 15 张任务卡改用 `rulesVerified` 和专项核准状态，九张 Stygian 替换卡删去空的 `pendingReview`。重建后只有三个 Weald 发布文件变动，逐字段比对仅涉及本批审阅字段。本批字段均不写入存档快照。 [逐卡审阅出处](../reviews/provenance-audit-2026-12.md)
 - **验证。** Node 24.21.0／pnpm 12.9.1 下，发布数据重建 15 项通过，build/schema 与 Weald 旧版目录、Stygian 严格回放定向共 7 文件 32 项通过，typecheck、lint 通过。全量 Vitest 通过，642 文件（641 通过、1 跳过）／5398 项（5387 通过、11 跳过，2241.77 秒）。
 
 - **2026-12-02 核心 R/Q 引用 P1 完成。** 核心盒 normalized 已无 R/Q；15 条任务审阅字段移出核心任务对象，139 条核心构建错误改为语义消息；`R-089` 图样含义与 `R-056` approval 语义化并加旧档精确转换。全量复跑 **642 文件（641 通过、1 跳过）／5397 项（5386 通过、11 跳过，2384 秒）**，typecheck、lint 通过。剩余核心注释、引擎运行时消息与 web 文案按 [图标语义与 R/Q 解耦执行计划](../archive/plans/PLAN-2026-11-23-icon-semantics-decoupling.md) 的 Phase D6 并入跨包消息批。
@@ -74,7 +74,7 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 
 - **验证与下一步。** 本批主动实施约 20 分钟。重建 20 份核心盒发布文件后逐字节一致，发布目录无差异（本轮只增加构建期校验）；临时把 Accuracy Stone 的 Acc 改为 3 后构建按预期拒绝，已还原。集中验收覆盖 18 张攻击／状态饰品的数值与签名一致、改动参数时构建拒绝、38 张使用窗口、旧档 5 张精确记录与续玩重存。常规测试、typecheck、lint、生产 build、回放和冒烟留到集中验收。无新增待裁定项；饰品参数仍在攻击表与签名两处，交叉校验保证一致，若要由签名派生参数另立批次。接续英雄交叉检查。
 
-- **2026-12-01 核心房间与板块修改完成，待验收。** 对照 ROOMS FRONT p001–025 与 25 面已获批板块几何、部署。25 面板块的卡级 `ruling`、`deployment.ruling`、`effectSource.ruling` 与 `approval` 从核准记录和发布目录移除，映射收进[房间板块来源与裁定映射](../reviews/core-room-tile-provenance-2026-12-01.md)；几何、容量、高低地、邻接、部署位置、区域效果语义与 `usable`／`printReview`／`runtimeReady` 判定逐项保留，整对象准入仍拒绝改写几何或部署。17 张 Stygian 房间继续按结构化 `reviewedEffect` 参数结算，25 张房间卡与印刷行未改。房间效果按房间身份与已核准字段驱动，R 编号只留在裁定、审阅文档和诊断文案。
+- **2026-12-01 核心房间与板块修改完成，待验收。** 对照 ROOMS FRONT p001–025 与 25 面已获批板块几何、部署。25 面板块的卡级 `ruling`、`deployment.ruling`、`effectSource.ruling` 与 `approval` 从核准记录和发布目录移除，映射收进[房间板块来源与裁定映射](../reviews/provenance-audit-2026-12.md)；几何、容量、高低地、邻接、部署位置、区域效果语义与 `usable`／`printReview`／`runtimeReady` 判定逐项保留，整对象准入仍拒绝改写几何或部署。17 张 Stygian 房间继续按结构化 `reviewedEffect` 参数结算，25 张房间卡与印刷行未改。房间效果按房间身份与已核准字段驱动，R 编号只留在裁定、审阅文档和诊断文案。
 
 - **验证与下一步。** 本批主动实施约 20 分钟。重建 20 份核心盒发布文件后，只有 `room_tile_geometry.json` 变化，其余 19 份逐字节一致；发布差异为该文件移除 66 行裁定／审阅字段（+16／−66，均为来源页尾逗号收拢）。集中验收覆盖 25 面几何与部署准入、Stygian 17 张替换与效果参数、房间效果触发、旧档（板块不落盘，无来源字段转换）与续玩重存。常规测试、typecheck、lint、生产 build、回放和冒烟留到集中验收。无新增待裁定项；核心特殊房间的数值参数仍分散在运行时模块（无重复登记），若要集中到数据层另立批次。接续饰品。
 
@@ -201,7 +201,7 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 - **2026-11-30 R-275 确认两招四目标。** Kyries 确认 Q-191 的 Ectoplasmic Profusion 和 Q-192 的 Hag I Meat Tenderizer 均以印刷页为准，最多四名英雄。构建直接核对四枚图标，沿用 Crowded 的选区规则。旧日志严格按旧三目标目录回放，已部署战斗保留原口径，续玩后的新战斗使用四目标。
   归一化差异仅为两张卡的目标数 3 → 4。定向 28 文件、241 项通过，覆盖四目标、单骰、一次召唤与新旧存档；typecheck、lint、build 通过。下一批接核心盒怪物。
 
-- **2026-12-05 与 Cove 目录和命名对齐。** 引擎新增 `weald/tiles/`（`room-tile-catalog.ts`、`room-tile-selection.ts`），`forced-monsters.ts` 去掉 `task-` 前缀，Weald 牌堆重建归入 `weald/quests/quest-sources.ts`；数据包 `tiles/room-tile.ts` 改为 `room-tile-geometry.ts`，构建器同名，`boss-print.build.ts` 归入 `bosses/`。三包骨架以 Cove 为基准，见[扩展包结构标准](../package-structure-standard.md)。共享入口只保留按地点分派。`typecheck`、`lint`、生产构建通过；引擎 Cove／Weald／Shared 355 文件 2,963 项、数据 Cove／Weald／Shared 46 文件 255 项、移动模块定向 15 文件 97 项通过，`normalized` 零 diff。
+- **2026-12-05 与 Cove 目录和命名对齐。** 引擎新增 `weald/tiles/`（`room-tile-catalog.ts`、`room-tile-selection.ts`），`forced-monsters.ts` 去掉 `task-` 前缀，Weald 牌堆重建归入 `weald/quests/quest-sources.ts`；数据包 `tiles/room-tile.ts` 改为 `room-tile-geometry.ts`，构建器同名，`boss-print.build.ts` 归入 `bosses/`。三包骨架以 Cove 为基准，见[扩展包结构标准](../repo-layout.md#扩展包结构标准)。共享入口只保留按地点分派。`typecheck`、`lint`、生产构建通过；引擎 Cove／Weald／Shared 355 文件 2,963 项、数据 Cove／Weald／Shared 46 文件 255 项、移动模块定向 15 文件 97 项通过，`normalized` 零 diff。
 - **2026-11-30 Shrieker／Nest I–III 图标解耦（R-261／R-262／R-270）。** 核对大型 FRONT p4–9 与能力 p1–6。九招与专属巢替代共用核准效果投影，I 级治疗读取能力卡参数，保留巢存在时飞行治疗、巢失效后 Push 与既有补给版本。按位置核对 Nest、三行动、治疗和能力背面。发布目录无差异，Shrieker 定向 12 文件、72 项通过。
   Weald 已核准普通怪物及三组 Boss 的图标和效果批次收尾。Q-191 与 Q-192 本批记录为待审，已由后续 R-275 结案。后续内容按计划接核心盒怪物，Weald 不在本次扩展新规则或自然战役验收。
 

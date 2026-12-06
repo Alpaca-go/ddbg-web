@@ -1,6 +1,6 @@
 # Cove 印刷图标补充映射（2026-11-28）
 
-依据 Kyries 2026-11-28 确认的 [`docs/handoffs/cove-icon-decisions-confirmed-2026-11-28.json`](../../docs/handoffs/cove-icon-decisions-confirmed-2026-11-28.json)。
+依据 Kyries 2026-11-28 确认的 [`docs/archive/cove-icon-decisions/cove-icon-decisions-confirmed-2026-11-28.json`](../../docs/archive/cove-icon-decisions/cove-icon-decisions-confirmed-2026-11-28.json)。
 
 ## 入库统计
 
@@ -36,7 +36,7 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 
 # Cove 任务卡图标补充映射（2026-11-29）
 
-依据 Kyries 2026-11-29 已填审阈稿与 [`docs/handoffs/cove-icon-decisions-confirmed-2026-11-29.json`](../../docs/handoffs/cove-icon-decisions-confirmed-2026-11-29.json)。叠在 #826（rank 984–1081）之后追加 **16** 条，rank **1082–1097**；`source` = `kyries_approved_proposal_2026-11-29`。
+依据 Kyries 2026-11-29 已填审阈稿与 [`docs/archive/cove-icon-decisions/cove-icon-decisions-confirmed-2026-11-29.json`](../../docs/archive/cove-icon-decisions/cove-icon-decisions-confirmed-2026-11-29.json)。叠在 #826（rank 984–1081）之后追加 **16** 条，rank **1082–1097**；`source` = `kyries_approved_proposal_2026-11-29`。
 
 | 类型                                         | 条数 |
 | -------------------------------------------- | ---- |
@@ -74,7 +74,7 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 
 叠在 #846（rank 1082–1097）之后追加 **114** 条，rank **1098–1211**；`source` = `kyries_approved_proposal_2026-11-29`（本批口径 Kyries t59u，见 notes）。
 
-权威交接：[`docs/handoffs/cove-icon-decisions-confirmed-2026-11-29-t59u.json`](../../docs/handoffs/cove-icon-decisions-confirmed-2026-11-29-t59u.json)。
+权威交接：[`docs/archive/cove-icon-decisions/cove-icon-decisions-confirmed-2026-11-29-t59u.json`](../../docs/archive/cove-icon-decisions/cove-icon-decisions-confirmed-2026-11-29-t59u.json)。
 
 重建脚本（已归档，不可重放）：`node tools/pipeline/archive/2026-11/build-cove-print-icon-additions-2026-11-29-t59u.mjs`（需已存在 #846 additions；`occurrence_stats` 由仓库内 `packages/data/extract` 全量扫描写入 handoff）。
 
@@ -113,7 +113,7 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 | 保持独立 `life`                             | E44                                                                    |
 | `life` → `wound` + `merged_into=163b31751a` | F56                                                                    |
 
-审阅：`docs/reviews/cove-t62u-merged-into-2026-12-03.md`。
+审阅：`docs/reviews/cove-icon-dictionary-reviews-2026-12.md`。
 
 **未改执行层**；先不合入 `origin/cove` / `origin/main`。
 
@@ -123,7 +123,7 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 
 叠在 #847（rank 1098–1211）之后追加 **17** 条，rank **1212–1228**；`source` = `kyries_approved_proposal_2026-11-29`（本批口径 Kyries t62u：只拷贝 key、保留新 hash，不写 `merged_into`）。
 
-权威交接：[`docs/handoffs/cove-icon-decisions-confirmed-2026-11-29-t62u.json`](../../docs/handoffs/cove-icon-decisions-confirmed-2026-11-29-t62u.json)。
+权威交接：[`docs/archive/cove-icon-decisions/cove-icon-decisions-confirmed-2026-11-29-t62u.json`](../../docs/archive/cove-icon-decisions/cove-icon-decisions-confirmed-2026-11-29-t62u.json)。
 
 重建脚本（已归档，不可重放）：`node tools/pipeline/archive/2026-11/build-cove-print-icon-additions-2026-11-29-t62u.mjs`（需已存在 #847 additions；`occurrence_stats` 由 `packages/data/extract` 全量扫描写入 handoff）。
 
@@ -188,13 +188,13 @@ rank 984–1081；`source` 均为 `kyries_approved_proposal_2026-11-28`。
 | `1951b03736`                             | disease             |
 | `780a0a8ba6`                             | draw_trinket        |
 
-不写 `merged_into` 字段。见 `docs/handoffs/cove-icon-decisions-confirmed-2026-12-02-curio-14-hash.json`。
+不写 `merged_into` 字段。见 `docs/archive/cove-icon-decisions/cove-icon-decisions-confirmed-2026-12-02-curio-14-hash.json`。
 
 **未改执行层**；先不合入。
 
 # Cove B4/B6 灰色数量角标（Kyries 2026-12-03）
 
-Kyries 在「Cove 扩展」群点名：**B4 `afe6664db9`、B6 `e473d2b695` 确定并入 `a2e7f1dd7b`**。rank **1094–1095** 仅更新 `notes`（2026-12-03 确认、非分布 kind、`merged_into=`）；指纹与 `decor` key 不变。见 [`docs/reviews/cove-b4b6-quantity-badge-merge-2026-12-03.md`](../../docs/reviews/cove-b4b6-quantity-badge-merge-2026-12-03.md)。
+Kyries 在「Cove 扩展」群点名：**B4 `afe6664db9`、B6 `e473d2b695` 确定并入 `a2e7f1dd7b`**。rank **1094–1095** 仅更新 `notes`（2026-12-03 确认、非分布 kind、`merged_into=`）；指纹与 `decor` key 不变。见 [`docs/reviews/cove-icon-dictionary-reviews-2026-12.md`](../../docs/reviews/cove-icon-dictionary-reviews-2026-12.md)。
 
 **未改 rulings**；**先不合入**。
 
@@ -230,7 +230,7 @@ rank **1232**；独立 `room_type`（Lair Room／巢穴房）；copy-key keep-ha
 
 新建 key：`monster_support`（E31）、`negative_quirk`（F90）、`high_ground`（I40）。
 
-审阅：`docs/reviews/cove-kyries-2026-12-03-13-icons-dictionary.md`。
+审阅：`docs/reviews/cove-icon-dictionary-reviews-2026-12.md`。
 
 **F6/F72 图内数值按 #889 原样合入**（待印复核，整合分支不修正）。
 

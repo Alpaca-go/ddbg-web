@@ -16,9 +16,6 @@ const files = [
   "docs/id-naming-rules.md",
   "docs/repo-layout.md",
   "docs/content-data-conventions.md",
-  "docs/package-structure-standard.md",
-  "docs/project-cleanup-plan.md",
-  "docs/icon-semantic-dictionary.md",
   "docs/print-card-art-local.md",
   ...readdirSync(`${docs}/spec`)
     .filter((name) => name.endsWith(".md"))

@@ -162,7 +162,7 @@ for (const pack of PACKS) {
 }
 
 if (failures.length) {
-  console.error("扩展包结构不符合 docs/package-structure-standard.md：");
+  console.error("扩展包结构不符合 docs/repo-layout.md#扩展包结构标准：");
   for (const failure of failures) console.error(`- ${failure}`);
   process.exitCode = 1;
 } else {

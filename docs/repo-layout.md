@@ -50,7 +50,7 @@
 ### 规则引擎目录
 
 - 核心盒与各扩展包的专属规则放在对应包下。房间效果放 `rooms/`，专属入口及测试使用 `<location>-NN-<room>-<purpose>`。单张任务和怪物资料按印刷页加 `pNNN`，分别放在 `quests/` 和 `monsters/`。QuestMap schema、配对和探索休息数据由 `packages/data/src/shared/quests/` 共用。
-- Cove 与 Weald 使用同一顶层结构：`catalog.ts`、`index.ts`、`mechanics.ts`，以及 `battle/`、`bosses/`、`monsters/`、`quests/`、`rooms/`、`tiles/`。三包（含 Core）的完整骨架、允许的目录与命名规则见[扩展包结构标准](package-structure-standard.md)；`pnpm lint` 会用 `check-package-structure.mjs` 校验顶层目录。两包的牌堆重建各自放在 `<pack>/quests/quest-sources.ts`，共享入口只按地点分派。只在一包存在的机制不预建空目录，新增时按同一命名补在对应类型目录；确实不同的实现方式（例如 Cove 的聚合式 Boss 调度与 Weald 的逐 Boss 脚本）保留，不为了目录对称引入空壳模块。
+- Cove 与 Weald 使用同一顶层结构：`catalog.ts`、`index.ts`、`mechanics.ts`，以及 `battle/`、`bosses/`、`monsters/`、`quests/`、`rooms/`、`tiles/`。三包（含 Core）的完整骨架、允许的目录与命名规则见下文[扩展包结构标准](#扩展包结构标准)；`pnpm lint` 会用 `check-package-structure.mjs` 校验。两包的牌堆重建各自放在 `<pack>/quests/quest-sources.ts`，共享入口只按地点分派。只在一包存在的机制不预建空目录，新增时按同一命名补在对应类型目录；确实不同的实现方式（例如 Cove 的聚合式 Boss 调度与 Weald 的逐 Boss 脚本）保留，不为了目录对称引入空壳模块。
 - Boss 专属脚本、部署和结算集中在 `<pack>/bosses/<boss>/`。多个 Boss 共用的接口与调度保留在 `bosses/`。
 - 可复用的状态结算原语留在 `shared/`。测试专用脚本和夹具放在 `packages/engine/tests/helpers/`。
 
@@ -122,3 +122,47 @@ pnpm package:web
 - 字体/图片等静态资源
 
 不要通过删除 `normalized` JSON 或测试文件来减小包体；测试本来就不在包里，`normalized` 删了会缺卡。
+
+---
+
+## 扩展包结构标准
+
+2026-12-05 定稿（2026-12-06 补齐二级目录与文件类型校验）。适用于 `packages/engine/src/{core,weald,cove,warrens}`、`packages/data/src/{core,weald,cove,warrens}` 及对应测试。目的：各包共用同一套“包 → 类型 → 模块”骨架，新增内容不再按开发批次另起目录。
+
+### 引擎层 `packages/engine/src/<pack>/`
+
+包根只允许：`index.ts`（包入口：注册本包 Boss 脚本、导出目录）、`catalog.ts`（Boss 身份与描述卡 ID 表）、`mechanics.ts`（本包开关/板块投影/零容量机制，无此机制可不建）。
+
+类型目录（存在该类型专属规则时才建，不预建空目录）：`battle/`、`bosses/`、`curios/`、`hamlet/`、`heroes/`、`monsters/`、`quests/`、`rooms/`、`tiles/`、`trinkets/`。
+
+- `bosses/` 根放 Boss 注册、调度、威胁与升幕入口；每个 Boss 一个 `<boss>/` 子目录。
+- `quests/` 放本包牌堆重建（`quest-sources.ts`）和逐任务机制（单任务用 `pNNN-<任务名>*.ts`）；旧存档的奇物／任务兼容也放这里，不单独建 `curios/`。
+- `rooms/` 放房间效果与房间目录（单房战斗用 `<location>-NN-<room>-battle.ts`，禁用 `battle-*`）；板块目录与选板校验放 `tiles/`。
+- 不允许按地点建目录（如 `core/darkest/`）。地点专属规则按它实现的类型归位，文件名保留地点前缀。
+- 测试镜像源码：`packages/engine/tests/<pack>/<type>/...`。
+
+### 数据层 `packages/data/src/<pack>/`
+
+包根只允许：`write.ts`（读写入口，经 `@ddbg/data/write` 导出）、`corebox.build.ts`（仅核心盒总构建入口）。
+
+类型目录：`bosses/`、`curios/`、`hamlet/`、`heroes/`、`monsters/`、`punchboard/`、`quests/`、`rooms/`、`tiles/`、`trinkets/`。
+
+- 运行时 schema／读取函数用 `<name>.ts`，构建器用 `<name>.build.ts`，同目录成对；`src/` 内只允许 `.ts`（或 `README.md`），不允许混入 `.json` 或非规范多点后缀。
+- `quests/` 逐任务拆为 `pNNN-<任务名>.ts`，由 `quest-definitions.ts` 聚合；跨类型的地点牌堆组合放 `quests/location-decks.ts`。
+- 扩展 `tiles/` 统一使用 `room-tile-geometry.{ts,build.ts}`、`room-tile-geometry-helpers.build.ts` 与逐房 `<pack>-NN-<room>-room-tile.build.ts`。
+- `bosses/` 下单 Boss 归入 `<boss>/` 子目录。
+- 测试镜像源码：`packages/data/tests/<pack>/<type>/...`（包根不允许散落测试文件）。
+
+### 命名与允许的差异
+
+- 包内文件名不带包前缀（逐房板块与房间规则的 `<location>-NN-` 除外）；Boss 家族文件用 `<boss>-i-*`、`<boss>-higher-*`。
+- 同类模块跨包同名：`boss-act-entry.ts`、`higher-boss-entries.ts`、`quest-sources.ts`、`room-catalog.ts`、`stygian-room-effects.ts`、`room-tile-catalog.ts`、`room-tile-selection.ts`。
+- ID 仍按 [ID 命名规范](id-naming-rules.md)，不因目录移动改变。
+- 允许内容或实现决定的差异：核心盒多 `heroes/`、`hamlet/`、`trinkets/` 与 `corebox.build.ts`；Cove 用集中式 Boss 调度与数据驱动房间效果目录，Weald 用逐 Boss 脚本与逐房模块；某包没有对应机制时不建空目录、不造空壳模块。
+
+### 校验与迁移记录
+
+`pnpm lint` 中的 `tools/pipeline/scripts/check-package-structure.mjs` 校验四包顶层目录／根文件、测试包顶层目录与散落文件、`src/` 文件类型与扩展包前缀、`quests/` 逐任务文件、`tiles/` 逐房板块与几何入口、`bosses/<boss>/` 子目录，以及 `engine/*/rooms/` 禁用 `battle-*`。新增类型目录前先更新本节与检查脚本。
+
+- 2026-12-05：Core 引擎 `darkest/` 拆入 `battle/`、`monsters/`、`quests/`；Cove 数据 `location-decks.ts` 移入 `quests/`；Weald 引擎补 `tiles/`、数据 `tiles/room-tile*` 改为 `room-tile-geometry*`。
+- 2026-12-06：Cove 与 Warrens 数据 `quests/` 拆出逐任务 `pNNN-*.ts`；`quest-cards.parse.ts` 改为 `quest-cards-parse.build.ts`；Weald `src/` 两份 `.json` 转为 `.ts`；Warrens `bosses/` 归入 `<boss>/`、Cove `siren/` 拆出 `siren-higher.ts`；Cove 与 Warrens `tiles/` 拆出逐房板块并统一 `room-tile-geometry`；Cove 引擎 `quests/` 与 `rooms/` 对齐 `pNNN-*` 与 `cove-NN-<room>-battle.ts`，清理包前缀并补强 `check-package-structure.mjs`。

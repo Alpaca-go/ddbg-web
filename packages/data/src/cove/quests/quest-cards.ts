@@ -10,7 +10,7 @@ export const COVE_QUEST_FRONT =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf";
 
 /**
- * 底栏分布 hash → kind（R-048 / Kyries 2026-11-29 Cove 任务图标审阈；见 docs/handoffs/cove-icon-decisions-confirmed-2026-11-29.json）。
+ * 底栏分布 hash → kind（R-048 / Kyries 2026-11-29 Cove 任务图标审阈；见 docs/archive/cove-icon-decisions/cove-icon-decisions-confirmed-2026-11-29.json）。
  * Kyries 2026-12-03：`584507e207` named merged_into `af3ce426ec`（dark，保留指纹）。
  * `be78e95113`→lair（Kyries 2026-12-03；R-111／R-249；独立 Cove 巢穴房 hash）。
  */

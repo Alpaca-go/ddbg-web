@@ -2006,7 +2006,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 
 - **编号**：R-144
 - **日期**：2026-11-02（Asia/Shanghai）
-- **裁定**：Kyries 明确回复“确认本面几何和部署”。批准 Pool of Rebirth（room:p014；最暗编号1）当前版 TILES FRONT p9 的12区容量、G高地、14条通路、9组仅角点及八姿态部署，具体按[核对表](./phases/phase5/phase5-pool-of-rebirth-geometry-review-2026-11-02.md)入库。
+- **裁定**：Kyries 明确回复“确认本面几何和部署”。批准 Pool of Rebirth（room:p014；最暗编号1）当前版 TILES FRONT p9 的12区容量、G高地、14条通路、9组仅角点及八姿态部署，具体按[核对表](./reviews/core-room-geometry-reviews-2026-11.md)入库。
 - **依据**：当前印刷整页及A–L区域标字核图；R16/R17部署、R18容量、R25高地、R-021邻接；R-001 / R-048。
 - **边界**：仅批准本面几何与部署。F区星形标记4591aebebd语义仍未确认，不套用其它房间的cornered；usable保持false。房间特殊效果、清理后复活、最暗遭遇生产准入及其它板块未随本次批准。
 - **状态**：Kyries 已确认。
@@ -2124,7 +2124,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 
 - **编号**：R-153
 - **日期**：2026-11-02（Asia/Shanghai）
-- **裁定**：Kyries逐项确认Hall of Ascension（最暗编号2，room:p015；TILES BACK p9）几何、部署与宝箱，唯一修正为L区容量3，其余按[核对表](./phases/phase5/phase5-hall-of-ascension-geometry-review-2026-11-02.md)。E/K为高地，13条通路、3组仅角点，A一个/C两个宝箱。
+- **裁定**：Kyries逐项确认Hall of Ascension（最暗编号2，room:p015；TILES BACK p9）几何、部署与宝箱，唯一修正为L区容量3，其余按[核对表](./reviews/core-room-geometry-reviews-2026-11.md)。E/K为高地，13条通路、3组仅角点，A一个/C两个宝箱。
 - **效果来源**：Kyries截图与ROOMS FRONT p15对应；B区绿色星标：英雄可在此花费2行动并承受压力+3，立即升级自身或一项技能。只绑定本卡，不改全局图标词典。
 - **边界**：几何及效果卡文对应获批；升级运行时尚未接通，usable=false、runtimeReady=false。未批准额外使用次数、升级限制或压力后中断顺序，也不解除其它板块停点。
 - **状态**：已确认，Q-134已解决。
@@ -2152,7 +2152,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 
 - **日期**：2026-11-03（Asia/Shanghai）
 - **问题**：Eldritch Vault（最暗地牢3，TILES FRONT p10 / ROOMS FRONT p16）的逐面几何、部署与绿色星标对应核对。
-- **候选**：见 [完整审核稿](./phases/phase5/phase5-eldritch-vault-geometry-review-2026-11-03.md)：A–I共9区，外侧4区容量4、内侧4区及中央容量2；内侧与中央为高地。英雄与怪物四姿态分区部署，8条通路；未见额外角点、阻挡与宝箱，E区绿色星标对应卡上抽III级饰品及装备压力+2的文字。
+- **候选**：见 [完整审核稿](./reviews/core-room-geometry-reviews-2026-11.md)：A–I共9区，外侧4区容量4、内侧4区及中央容量2；内侧与中央为高地。英雄与怪物四姿态分区部署，8条通路；未见额外角点、阻挡与宝箱，E区绿色星标对应卡上抽III级饰品及装备压力+2的文字。
 - **状态**：Kyries已确认，见R-156。
 
 ### R-156
@@ -2160,7 +2160,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **编号**：R-156
 - **日期**：2026-11-03（Asia/Shanghai）
 - **裁定**：批准Eldritch Vault（最暗地牢3，TILES FRONT p10，ROOMS FRONT p16）的完整审核稿：A/C/F/I容量4、普通；B/D/E/G/H容量2、高地。英雄Support A、Aggressive C、Defensive F、Ranged I；怪物Defensive B、Ranged D、Support G、Aggressive H。通路A-B、B-E、C-D、D-E、E-G、E-H、F-G、H-I；无额外角点、阻挡或宝箱。E绿色星标对应本房卡花费2行动、按在场英雄人数抽III级饰品、装备其中一张承受压力+2的卡文。
-- **依据**：Kyries在查看本面标字图、容量/部署表、连接表与星标效果后明确回复“通过”；详见[审核稿](./phases/phase5/phase5-eldritch-vault-geometry-review-2026-11-03.md)。
+- **依据**：Kyries在查看本面标字图、容量/部署表、连接表与星标效果后明确回复“通过”；详见[审核稿](./reviews/core-room-geometry-reviews-2026-11.md)。
 - **边界**：仅批准本面图面与效果来源，不外推其它面或补充饰品分配、装备时机、重复使用等规则。几何可入库，特殊效果运行时未完成前保持不可参战。
 - **状态**：Q-138已解决。
 
@@ -2168,7 +2168,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 
 - **日期**：2026-11-03（Asia/Shanghai）
 - **问题**：Toxic Chamber（最暗地牢4，TILES BACK p10 / ROOMS FRONT p17）的逐面几何、部署和Toxic Vapors区域对应。
-- **候选**：见[审核稿](./phases/phase5/phase5-toxic-chamber-geometry-review-2026-11-03.md)：10区，仅F高地；10条通路、4组仅角点，B/E各两个宝箱；A/B/C/E橙色星标对应英雄站立时Acc −3。容量与八姿态部署按完整表核对。
+- **候选**：见[审核稿](./reviews/core-room-geometry-reviews-2026-11.md)：10区，仅F高地；10条通路、4组仅角点，B/E各两个宝箱；A/B/C/E橙色星标对应英雄站立时Acc −3。容量与八姿态部署按完整表核对。
 - **状态**：Kyries修正D/F部署后确认其余正确，见R-157。
 
 ### R-157
@@ -2176,7 +2176,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **编号**：R-157
 - **日期**：2026-11-03（Asia/Shanghai）
 - **裁定**：批准Toxic Chamber（最暗地牢4，TILES BACK p10 / ROOMS FRONT p17）的完整审核稿，修正怪物部署为Aggressive D、Defensive G、Ranged F、Support F；英雄Aggressive/Ranged J、Defensive/Support H。A–J容量依次2、4、2、4、2、2、4、2、3、2，仅F高地。通路A-B、A-D、B-C、C-G、D-H、E-F、F-I、G-J、H-I、I-J；仅角点B-D、B-G、D-I、G-I，无额外阻挡。宝箱B/E各两个；橙星A/B/C/E对应Toxic Vapors：站在此处的英雄Acc −3。
-- **依据**：Kyries明确回复“D应该是怪物Aggressive，F应该是怪物Ranged／Support，其他正确”；见[本面审核稿](./phases/phase5/phase5-toxic-chamber-geometry-review-2026-11-03.md)。
+- **依据**：Kyries明确回复“D应该是怪物Aggressive，F应该是怪物Ranged／Support，其他正确”；见[本面审核稿](./reviews/core-room-geometry-reviews-2026-11.md)。
 - **边界**：本次批准图面与效果来源，不外推其它面或未决运行时边界。Toxic Vapors完整运行时未接通前，几何可入库但不可参战。
 - **状态**：Q-139已解决。
 
@@ -2191,7 +2191,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **编号**：R-158
 - **日期**：2026-11-03（Asia/Shanghai）
 - **裁定**：批准 Eldritch Power Chamber 完整审核稿：A–H容量依次2、3、4、3、3、4、4、3，均普通地形。英雄Aggressive/Defensive G、Ranged/Support C；怪物Aggressive/Defensive E、Ranged A、Support F。通路A-B、A-D、B-C、B-E、C-E、C-F、D-E、D-G、E-F、F-H、G-H；仅角点A-E、B-D，无额外阻挡；A有两个独立宝箱。C橙星对应：怪物需要移动至射程距离时朝橙星区域移动；怪物在橙星区域结束其回合，每名英雄受到5点伤害。
-- **依据**：Kyries 查看标字图及[审核稿](./phases/phase5/phase5-eldritch-power-chamber-geometry-review-2026-11-03.md)后回复“审核结果通过”；R-001 / R-048、核心规则R16–18、R25与R-021。
+- **依据**：Kyries 查看标字图及[审核稿](./reviews/core-room-geometry-reviews-2026-11.md)后回复“审核结果通过”；R-001 / R-048、核心规则R16–18、R25与R-021。
 - **边界**：批准本面图面及卡文来源，不外推其它面或未决路径选择、伤害减免等运行时细节。特殊效果完整运行时未接通前保持不可参战。
 - **状态**：Q-140 已解决。
 
@@ -2212,7 +2212,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **编号**：R-159
 - **日期**：2026-11-03（Asia/Shanghai）
 - **裁定**：批准 Teleporters 完整审核稿：A–H容量依次3、2、3、2、2、3、2、3，均普通地形。英雄Aggressive G、Defensive D、Ranged B、Support E；怪物Aggressive A、Defensive F、Ranged H、Support C。实体通路A-D、B-C、E-H、F-G，无仅角点或额外阻挡；C/F各一宝箱。A/C/F/H橙星对应房间卡文：角色可在橙星区域之间移动和攻击；英雄穿过橙星区域承受压力+1。
-- **依据**：Kyries 查看标字图及[审核稿](./phases/phase5/phase5-teleporters-geometry-review-2026-11-03.md)后回复“核对通过”；R-001 / R-048、核心规则R16–18、R25与R-021。
+- **依据**：Kyries 查看标字图及[审核稿](./reviews/core-room-geometry-reviews-2026-11.md)后回复“核对通过”；R-001 / R-048、核心规则R16–18、R25与R-021。
 - **边界**：橙星卡文对应不混为实体通路；不在本次几何批准中补移动消耗、射程、视线或压力触发次数等未决运行时细节。特殊效果完整运行时未接通前保持不可参战。
 - **状态**：Q-142 已解决。
 
@@ -2233,7 +2233,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **编号**：R-160
 - **日期**：2026-11-03（Asia/Shanghai）
 - **裁定**：批准 Evil Eye 完整审核稿：A–I容量依次2、3、4、2、3、3、4、4、2，均普通地形。英雄四姿态G、怪物四姿态C；通路A-B、A-D、B-C、B-E、C-F、D-E、D-G、E-F、E-H、F-I、G-H、H-I；仅角点A-E、B-D、B-F、C-E、D-H、E-G、E-I、F-H，无额外阻挡；A/I各一宝箱。E的印刷A橙星对应Evil Gaze：英雄在此结束回合获得负面怪癖；英雄可花2行动摧毁眼睛，执行者获正面怪癖，全体英雄压力−5。A/D/H/I的印刷B橙星对应Staring Eyes：英雄在此结束回合压力+2。定位区域字母与印刷效果字母分别记录。
-- **依据**：Kyries 查看标字图及[审核稿](./phases/phase5/phase5-evil-eye-geometry-review-2026-11-03.md)后回复“核对通过”；R-001 / R-048、核心规则R16–18、R25与R-021。
+- **依据**：Kyries 查看标字图及[审核稿](./reviews/core-room-geometry-reviews-2026-11.md)后回复“核对通过”；R-001 / R-048、核心规则R16–18、R25与R-021。
 - **边界**：批准图面与卡文来源，不补摧毁后的效果移除、重复交互、怪癖抽取/替换等运行时细节；完整特殊效果运行时未接通前保持不可参战。
 - **状态**：Q-143 已解决。
 
@@ -2248,7 +2248,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **编号**：R-161
 - **日期**：2026-11-03（Asia/Shanghai）
 - **裁定**：批准 Temple of the Chosen 完整审核稿：A–H容量依次4、4、3、4、3、4、4、3，仅A高地，其余普通。英雄四姿态F；怪物Support A、Ranged C、Aggressive E、Defensive G。通路A-B、A-C、A-D、B-C、B-F、C-D、C-E、D-H、E-G、F-G、G-H；仅角点B-E、D-E、E-F、E-H，无额外阻挡；E两个独立宝箱。A橙星对应Rite of the Chosen：一名怪物在此结束其回合时，所有怪物治疗5；英雄压力+1，另按负面怪癖追加压力+1 / Negative Quirk。
-- **依据**：Kyries 查看标字图及[审核稿](./phases/phase5/phase5-temple-of-the-chosen-geometry-review-2026-11-03.md)后回复“核对通过”；R-001 / R-048、核心规则R16–18、R25与R-021。
+- **依据**：Kyries 查看标字图及[审核稿](./reviews/core-room-geometry-reviews-2026-11.md)后回复“核对通过”；R-001 / R-048、核心规则R16–18、R25与R-021。
 - **边界**：批准本面图面与卡文来源，不补负面怪癖计数范围、治疗上限、触发顺序等运行时细节。特殊效果完整运行时未接通前保持不可参战。
 - **状态**：Q-144 已解决。
 
@@ -2263,7 +2263,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 
 - **编号**：R-162
 - **日期**：2026-11-03（Asia/Shanghai）
-- **裁定**：批准[Templars Room审核稿](./phases/phase5/phase5-templars-room-geometry-review-2026-11-03.md)，A–N容量依次2、1、2、4、1、4、2、1、3、4、1、4、2、1，均普通地形，无宝箱。英雄Aggressive I、Defensive F、Ranged G、Support F；怪物Aggressive M、Defensive M、Ranged C、Support C。22条共享边与4组仅角点按审核稿，无额外阻挡。B/E/H/K/N五个尖刺区分别保留印刷编号1–2、3–4、5–6、7–8、9–10，并关联Spikes原文。
+- **裁定**：批准[Templars Room审核稿](./reviews/core-room-geometry-reviews-2026-11.md)，A–N容量依次2、1、2、4、1、4、2、1、3、4、1、4、2、1，均普通地形，无宝箱。英雄Aggressive I、Defensive F、Ranged G、Support F；怪物Aggressive M、Defensive M、Ranged C、Support C。22条共享边与4组仅角点按审核稿，无额外阻挡。B/E/H/K/N五个尖刺区分别保留印刷编号1–2、3–4、5–6、7–8、9–10，并关联Spikes原文。
 - **依据**：Kyries明确修正C/G/I/M部署并确认“其他正确”；R-001 / R-048、核心规则R16–18、R25。
 - **边界**：仅批准图面与卡文来源；不推定数字区间的掷骰用途，不开放Boss参战或Pit Toss。尖刺触发与Boss运行时准入另行核实。
 - **状态**：Q-145 已解决。
@@ -2279,7 +2279,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 
 - **编号**：R-163
 - **日期**：2026-11-03（Asia/Shanghai）
-- **裁定**：批准[Shuffling Horror Room完整审核稿](./phases/phase5/phase5-shuffling-horror-room-geometry-review-2026-11-03.md)：A–I容量2、3、2、3、3、3、3、3、3，仅A/C高地。英雄Aggressive G、Defensive I、Ranged I、Support B；怪物Aggressive H、Defensive H、Ranged D、Support C。通路A-D、B-E、C-F、D-E、D-G、E-F、F-I、G-H、H-I；仅角点B-D、B-F、D-H、F-H，无额外阻挡、宝箱或特殊交互标记；配套room卡无额外效果文字。
+- **裁定**：批准[Shuffling Horror Room完整审核稿](./reviews/core-room-geometry-reviews-2026-11.md)：A–I容量2、3、2、3、3、3、3、3、3，仅A/C高地。英雄Aggressive G、Defensive I、Ranged I、Support B；怪物Aggressive H、Defensive H、Ranged D、Support C。通路A-D、B-E、C-F、D-E、D-G、E-F、F-I、G-H、H-I；仅角点B-D、B-F、D-H、F-H，无额外阻挡、宝箱或特殊交互标记；配套room卡无额外效果文字。
 - **依据**：Kyries查看审核稿与原图后回复“核对通过”；R-001 / R-048，核心规则R16–18、R25。
 - **边界**：几何批准不代表Boss技能、召唤或完整运行时已获准参战；保持usable=false，准入另行核实。
 - **状态**：Q-146 已解决。
@@ -2295,7 +2295,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 
 - **编号**：R-164
 - **日期**：2026-11-03（Asia/Shanghai）
-- **裁定**：批准[Mammoth Cyst Room审核稿](./phases/phase5/phase5-mammoth-cyst-room-geometry-review-2026-11-03.md)，J/L容量修正为2；A–L最终容量2、3、2、3、4、3、2、5、2、2、4、2，均普通地形。英雄四姿态K；怪物Aggressive/Defensive H、Ranged/Support E。13条通路按审核稿，无仅角点、额外阻挡或宝箱。紫星A=1–2、C=3–4、B=5–6、G=7–8、I=9–10。
+- **裁定**：批准[Mammoth Cyst Room审核稿](./reviews/core-room-geometry-reviews-2026-11.md)，J/L容量修正为2；A–L最终容量2、3、2、3、4、3、2、5、2、2、4、2，均普通地形。英雄四姿态K；怪物Aggressive/Defensive H、Ranged/Support E。13条通路按审核稿，无仅角点、额外阻挡或宝箱。紫星A=1–2、C=3–4、B=5–6、G=7–8、I=9–10。
 - **依据**：Kyries明确回复“J容量是2，L容量是2，其他都核对通过”；R-001 / R-048，核心规则R16–18、R25。
 - **边界**：仅批准图面与room卡无额外效果文字的来源；不推定紫星效果或数字掷骰用途，不开放Boss参战、召唤或传送运行时。
 - **状态**：Q-147已解决。
@@ -2311,7 +2311,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 
 - **编号**：R-165
 - **日期**：2026-11-03（Asia/Shanghai）
-- **裁定**：批准[Ancestor Room完整审核稿](./phases/phase5/phase5-ancestor-room-geometry-review-2026-11-03.md)：A–K容量3、4、2、3、3、3、3、3、2、4、3，均普通地形。英雄Aggressive K、Defensive I、Ranged K、Support C；怪物Aggressive E、Defensive B、Ranged A、Support J。18条通路按审核稿，D-E及H-J为共享边；仅角点B-D、E-J，无额外阻挡、宝箱或特殊标记；room卡无额外效果文字。
+- **裁定**：批准[Ancestor Room完整审核稿](./reviews/core-room-geometry-reviews-2026-11.md)：A–K容量3、4、2、3、3、3、3、3、2、4、3，均普通地形。英雄Aggressive K、Defensive I、Ranged K、Support C；怪物Aggressive E、Defensive B、Ranged A、Support J。18条通路按审核稿，D-E及H-J为共享边；仅角点B-D、E-J，无额外阻挡、宝箱或特殊标记；room卡无额外效果文字。
 - **依据**：Kyries查看审核稿及原图后回复“核对通过”；R-001 / R-048，核心规则R16–18、R25。
 - **边界**：仅批准图面，不批准最终战形态切换、召唤、战斗开局或先攻处理；Boss运行时准入另行核实，保持usable=false。
 - **状态**：Q-148已解决。
@@ -2319,14 +2319,14 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 ### Q-149
 
 - **日期**：2026-11-03（Asia/Shanghai）
-- **问题**：Necromancer Room（遗迹10，TILES BACK p6 / ROOMS FRONT p10）逐面几何、容量、地形与部署，见[审核稿](./phases/phase5/phase5-necromancer-room-geometry-review-2026-11-03.md)。
+- **问题**：Necromancer Room（遗迹10，TILES BACK p6 / ROOMS FRONT p10）逐面几何、容量、地形与部署，见[审核稿](./reviews/core-room-geometry-reviews-2026-11.md)。
 - **状态**：Kyries修正E容量为3，其余审核通过，见R-166。
 
 ### R-166
 
 - **编号**：R-166
 - **日期**：2026-11-03（Asia/Shanghai）
-- **裁定**：批准[Necromancer Room审核稿](./phases/phase5/phase5-necromancer-room-geometry-review-2026-11-03.md)，E容量修正为3；A–H容量3、4、3、4、3、2、4、2。A为高地，其余普通；英雄四姿态G，怪物仅Aggressive A。11条共享边、6组角点按审核稿；无额外阻挡、宝箱或星标，room卡无额外效果文字。
+- **裁定**：批准[Necromancer Room审核稿](./reviews/core-room-geometry-reviews-2026-11.md)，E容量修正为3；A–H容量3、4、3、4、3、2、4、2。A为高地，其余普通；英雄四姿态G，怪物仅Aggressive A。11条共享边、6组角点按审核稿；无额外阻挡、宝箱或星标，room卡无额外效果文字。
 - **依据**：Kyries明确回复“E容量是3，其他审核通过”；R-001、R-048、R-021，核心规则R16–18、R25。
 - **边界**：只批准图面，不补造怪物其余三姿态部署；Boss运行时准入另行核实，保持usable=false。
 - **状态**：Q-149已解决。
@@ -2334,14 +2334,14 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 ### Q-150
 
 - **日期**：2026-11-03（Asia/Shanghai）
-- **问题**：Prophet Room（遗迹11，TILES FRONT p6 / ROOMS FRONT p11）几何、容量与部署，见[审核稿](./phases/phase5/phase5-prophet-room-geometry-review-2026-11-03.md)。
+- **问题**：Prophet Room（遗迹11，TILES FRONT p6 / ROOMS FRONT p11）几何、容量与部署，见[审核稿](./reviews/core-room-geometry-reviews-2026-11.md)。
 - **状态**：Kyries回复“审核通过”，见R-167。
 
 ### R-167
 
 - **编号**：R-167
 - **日期**：2026-11-03（Asia/Shanghai）
-- **裁定**：批准[Prophet Room审核稿](./phases/phase5/phase5-prophet-room-geometry-review-2026-11-03.md)：A–H容量4、3、3、3、3、4、3、3，均普通地形。英雄Aggressive C、Support D、Ranged/Defensive H；怪物仅Aggressive E。12条共享边含D-H及F-H；仅角点A-E、B-F、C-E。橙色标记A=1–2、B=3、C=4、D=5、E=6、F=7–8、G=9、H=10；无宝箱或额外阻挡，room卡无额外效果文字。
+- **裁定**：批准[Prophet Room审核稿](./reviews/core-room-geometry-reviews-2026-11.md)：A–H容量4、3、3、3、3、4、3、3，均普通地形。英雄Aggressive C、Support D、Ranged/Defensive H；怪物仅Aggressive E。12条共享边含D-H及F-H；仅角点A-E、B-F、C-E。橙色标记A=1–2、B=3、C=4、D=5、E=6、F=7–8、G=9、H=10；无宝箱或额外阻挡，room卡无额外效果文字。
 - **依据**：Kyries回复“审核通过”；R-001、R-048、R-021，核心规则R16–18、R25。
 - **边界**：只批准图面，不补其余怪物姿态；不批准落石、掷骰表或Boss运行时准入，保持usable=false。
 - **状态**：Q-150已解决。
@@ -2349,14 +2349,14 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 ### Q-151
 
 - **日期**：2026-11-03（Asia/Shanghai）
-- **问题**：Collector Room（遗迹12，TILES BACK p7 / ROOMS FRONT p12）几何、容量、部署与三宝箱，见[审核稿](./phases/phase5/phase5-collector-room-geometry-review-2026-11-03.md)。
+- **问题**：Collector Room（遗迹12，TILES BACK p7 / ROOMS FRONT p12）几何、容量、部署与三宝箱，见[审核稿](./reviews/core-room-geometry-reviews-2026-11.md)。
 - **状态**：Kyries回复“核对通过”，见R-168。
 
 ### R-168
 
 - **编号**：R-168
 - **日期**：2026-11-03（Asia/Shanghai）
-- **裁定**：批准[Collector Room审核稿](./phases/phase5/phase5-collector-room-geometry-review-2026-11-03.md)：A–H容量2、3、3、2、2、2、2、3，均普通地形。英雄Aggressive/Support H、Ranged/Defensive B；怪物Aggressive C、Defensive G、Ranged E、Support A。7条共享边、3组角点按审核稿；F有三个独立宝箱标记，各带白色叹号；无额外阻挡或星标，room卡无额外效果文字。
+- **裁定**：批准[Collector Room审核稿](./reviews/core-room-geometry-reviews-2026-11.md)：A–H容量2、3、3、2、2、2、2、3，均普通地形。英雄Aggressive/Support H、Ranged/Defensive B；怪物Aggressive C、Defensive G、Ranged E、Support A。7条共享边、3组角点按审核稿；F有三个独立宝箱标记，各带白色叹号；无额外阻挡或星标，room卡无额外效果文字。
 - **依据**：Kyries回复“核对通过”；R-001、R-048、R-021，核心规则R16–18、R25。
 - **边界**：仅批准图面与宝箱数量，不推定叹号特殊奖励含义；Boss 准入仍另行核实，保持 usable=false。F 区宝箱交互与奖励见 R-177。
 - **状态**：Q-151已解决。
@@ -2364,14 +2364,14 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 ### Q-152
 
 - **日期**：2026-11-03（Asia/Shanghai）
-- **问题**：Fanatic Room（遗迹13，TILES FRONT p7 / ROOMS FRONT p13）几何、容量、高地与部署，见[审核稿](./phases/phase5/phase5-fanatic-room-geometry-review-2026-11-03.md)。
+- **问题**：Fanatic Room（遗迹13，TILES FRONT p7 / ROOMS FRONT p13）几何、容量、高地与部署，见[审核稿](./reviews/core-room-geometry-reviews-2026-11.md)。
 - **状态**：Kyries回复“核对通过”，见R-169。
 
 ### R-169
 
 - **编号**：R-169
 - **日期**：2026-11-03（Asia/Shanghai）
-- **裁定**：批准[Fanatic Room审核稿](./phases/phase5/phase5-fanatic-room-geometry-review-2026-11-03.md)：A–I容量3、3、3、4、3、4、3、3、3；B为高地，其余普通。英雄Aggressive/Ranged H、Defensive A、Support C；怪物Aggressive/Defensive B、Ranged/Support E。12条共享边及6组角点按审核稿；D/F保持独立折区，A-E及C-E不相连也非仅角点；无宝箱、星标、编号标记或额外阻挡，room卡无额外效果文字。
+- **裁定**：批准[Fanatic Room审核稿](./reviews/core-room-geometry-reviews-2026-11.md)：A–I容量3、3、3、4、3、4、3、3、3；B为高地，其余普通。英雄Aggressive/Ranged H、Defensive A、Support C；怪物Aggressive/Defensive B、Ranged/Support E。12条共享边及6组角点按审核稿；D/F保持独立折区，A-E及C-E不相连也非仅角点；无宝箱、星标、编号标记或额外阻挡，room卡无额外效果文字。
 - **依据**：Kyries回复“核对通过”；R-001、R-048、R-021，核心规则R16–18、R25。
 - **边界**：仅批准图面，不据篝火或囚笼插画推定效果；Fanatic/Pyre、Boss部署及准入另行核实，保持usable=false。
 - **状态**：Q-152已解决，核心盒25张Room均已获批几何。
@@ -2400,7 +2400,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 ### Q-153
 
 - **日期**：2026-11-04（Asia/Shanghai）
-- **问题**：是否批准 Prophet I 在 R-167 真实几何上的专用部署（Boss 进攻/E；英雄 Aggressive/C、Support/D、Ranged 与 Defensive/H），并将橙色编号映射为现有放长椅/落石运行时的骰点表：1–2/A、3/B、4/C、5/D、6/E、7–8/F、9/G、10/H？详见[具体方案](./phases/phase5/phase5-prophet-i-production-entry-review-2026-11-04.md)。
+- **问题**：是否批准 Prophet I 在 R-167 真实几何上的专用部署（Boss 进攻/E；英雄 Aggressive/C、Support/D、Ranged 与 Defensive/H），并将橙色编号映射为现有放长椅/落石运行时的骰点表：1–2/A、3/B、4/C、5/D、6/E、7–8/F、9/G、10/H？详见[具体方案](./reviews/core-boss-entry-reviews-2026-11.md)。
 - **依据**：R-167 仅批准图面，明确保留掷骰表与 Boss 运行时准入；规格书 §14.5、核心 R38–R39 已记载先知三次行动及长椅/落石流程。
 - **状态**：Kyries 回复“确认”，见 R-173。
 
@@ -2429,7 +2429,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 
 - **日期**：2026-11-04（Asia/Shanghai）
 - **裁定**：Collector I 战斗卡 `monster_medium:p092` 的 Speed 为 2。四姿态共用 d10 选招表，1–5 为 Show Collection（slot 1），6–10 为 Life Steal（slot 2）。
-- **依据**：Kyries 对 Q-154 回复“确认”。核心 R24、印刷 COREBOX 怪物中卡正面第 92 页及[字段核对稿](./phases/phase5/phase5-collector-i-page-entry-review-2026-11-04.md)。
+- **依据**：Kyries 对 Q-154 回复“确认”。核心 R24、印刷 COREBOX 怪物中卡正面第 92 页及[字段核对稿](./reviews/core-boss-entry-reviews-2026-11.md)。
 - **边界**：仅此卡字段与正式目录。Collect All 仍按核心 R39 与规格书 §14.5 接管相应行动。
 
 ### R-177
@@ -2443,7 +2443,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 
 - **日期**：2026-11-04（Asia/Shanghai）
 - **裁定**：批准 Fanatic I 在 R-169 房间（`room:p013` / `room_tile:p007:front`）的专用部署与生产胜负交接。公开命令 **`deployFanaticI`**：Boss 初始进攻/B，四英雄按 R-169 获批姿态区部署；保留英雄状态与 RNG 游标，部署不掷骰。显式 **`startBattle`** 时经 **`monsterStanceAreas.ranged`** 将 Pyre 落 **E**（R39 开战布置）。**`finishDungeonBattle`** 沿用遗迹 I 级共用交接，清除威胁、记录 Fanatic 击败并清理目标房；英雄全灭仍走 R-044。
-- **依据**：Kyries 确认 [#583](https://github.com/Alpaca-go/ddbg-web/pull/583) 与 R-178；R-169 图面、[审核稿](./phases/phase5/phase5-fanatic-i-production-entry-review-2026-11-04.md)、核心 R39、规格书 §14.5、对标 R-175。
+- **依据**：Kyries 确认 [#583](https://github.com/Alpaca-go/ddbg-web/pull/583) 与 R-178；R-169 图面、[审核稿](./reviews/core-boss-entry-reviews-2026-11.md)、核心 R39、规格书 §14.5、对标 R-175。
 - **边界**：限 I 级 Face the Threat 的实际 Fanatic 威胁与专属目标房；不修改 `combatReady`、任务白名单或 `room:p013` / 获批 tile 的 `usable=false`；不经 `selectRoomTile` 进 Boss 房；Fanatic II/III 与其余 Boss 分切片。
 
 ### R-186
@@ -2451,7 +2451,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **日期**：2026-11-04（Asia/Shanghai）
 - **裁定**：批准最终战在 R-165 房间（`room:p025` / `room_tile:p014:back`）的 **`deployFinalBattleForm`** 生产部署与形态间续接。四英雄按 R-165 落 **K/I/K/C**，各形态 Boss 与支持卡按目录 stance 落 **E/B/A/J**；十一区邻接经 `roomTileBattleAreas` 写入 BattleState，**不**经 `selectRoomTile` 或探索 tile 白名单。保留英雄状态与 RNG 游标，部署不掷骰；显式 **`startBattle`** 仍洗先攻。`room_tile` 与 `darkest_boss_content` 的 **`usable` / `combatReady` 保持 false**（无 `ancestorGlory` 等特殊区运行时）。
 - **补记**：Ancestor 首形态的三只 Reflection 与随机姿态部署见 R-217。
-- **依据**：Kyries 确认 [#595](https://github.com/Alpaca-go/ddbg-web/pull/595) 与 R-186；R-165 图面、[审核稿](./phases/phase5/phase5-ancestor-room-geometry-review-2026-11-03.md)、[生产入口审核稿](./phases/phase5/phase5-final-battle-production-entry-review-2026-11-04.md)、核心 R36/R-035、对标 R-184 / R-182。
+- **依据**：Kyries 确认 [#595](https://github.com/Alpaca-go/ddbg-web/pull/595) 与 R-186；R-165 图面、[审核稿](./reviews/core-room-geometry-reviews-2026-11.md)、[生产入口审核稿](./reviews/core-boss-entry-reviews-2026-11.md)、核心 R36/R-035、对标 R-184 / R-182。
 - **边界**：限最终战形态流程（`finalBattleProvisions` + `finalFormSequence`）；不修改任务白名单、自然战役严格存档、形态技能完整 AI、Stygian、扩展包。
 
 ### R-187
@@ -2464,7 +2464,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
   - **Ancestor 2** `monster_large:p018`：Speed **3**；四姿态 **1–2 / 3–6 / 7–10 → slot 1–3**（与既有 verified 一致）。
   - **Gestating Heart** `monster_large:p019`：卡面**无**移动靴印，Speed **0**；四姿态固定 **slot 1**（Dispersion）；Ichor 与随机召唤走 `boss_ability:p036` 与专用运行时。
   - **Heart of Darkness** `monster_large:p020`：卡面**无**移动靴印，Speed **0**；四姿态 footer **1–4 / 5–7 / 8–10 → slot 1–3**（与 **R-139** Impending Doom 映射一致；Impending Doom 仍走专用落骰）。
-- **依据**：Kyries 确认 [#596](https://github.com/Alpaca-go/ddbg-web/pull/596)；核心 R24、R-015、R-139；[字段核对稿](./phases/phase5/phase5-final-battle-page-entry-review-2026-11-04.md)；部署 R-186（[#595](https://github.com/Alpaca-go/ddbg-web/pull/595)）。自然任务与严格存档边界见 [phase5-final-battle-natural-save-2026-11-04.md](./phases/phase5/phase5-final-battle-natural-save-2026-11-04.md)（**Q-xxx 待确认**）。
+- **依据**：Kyries 确认 [#596](https://github.com/Alpaca-go/ddbg-web/pull/596)；核心 R24、R-015、R-139；[字段核对稿](./reviews/core-boss-entry-reviews-2026-11.md)；部署 R-186（[#595](https://github.com/Alpaca-go/ddbg-web/pull/595)）。自然任务与严格存档边界见 [phase5-final-battle-natural-save-2026-11-04.md](./phases/phase5/phase5-final-battle-natural-save-2026-11-04.md)（**Q-xxx 待确认**）。
 - **边界**：仅此六张卡字段与正式 `bossMonsters` 目录及 `preFinalBattleBossCatalogTaskSources` 迁移。不修改 `combatReady`、任务白名单或 R-186 部署几何；Absolute Nothingness / 完整 AI / 自然存档分切片。
 
 ### R-188
@@ -2495,49 +2495,49 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 
 - **日期**：2026-11-04（Asia/Shanghai）
 - **裁定**：Mammoth Cyst 战斗卡 `monster_large:p016` 的 Speed 为 1。四姿态共用 d10 选招表：1–4 为 slot 1（Bulging Gaze），5–8 为 slot 2（Digestion），9–10 为 slot 3（Revivify）。slot 3 虽为 Self 技能，但卡面 footer 与 Fanatic 同型分段表写入姿态骰表；White Cell 召唤与 boss_ability 替换行动仍走专用运行时，不另改表。
-- **依据**：Kyries 确认 [#593](https://github.com/Alpaca-go/ddbg-web/pull/593)；核心 R24、印刷 COREBOX 怪物大卡 FRONT p016 及[字段核对稿](./phases/phase5/phase5-mammoth-cyst-page-entry-review-2026-11-04.md)；部署 R-184（[#592](https://github.com/Alpaca-go/ddbg-web/pull/592)）。自然任务与严格存档见 [phase5-mammoth-cyst-natural-save-2026-11-04.md](./phases/phase5/phase5-mammoth-cyst-natural-save-2026-11-04.md)。
+- **依据**：Kyries 确认 [#593](https://github.com/Alpaca-go/ddbg-web/pull/593)；核心 R24、印刷 COREBOX 怪物大卡 FRONT p016 及[字段核对稿](./reviews/core-boss-entry-reviews-2026-11.md)；部署 R-184（[#592](https://github.com/Alpaca-go/ddbg-web/pull/592)）。自然任务与严格存档见 [phase5-mammoth-cyst-natural-save-2026-11-04.md](./phases/phase5/phase5-mammoth-cyst-natural-save-2026-11-04.md)。
 - **边界**：仅此卡字段与正式 `bossMonsters` 目录及 `preMammothCystTaskSources` 迁移。White Cell Teleport / 紫星运行时 / 完整 AI 与其余最暗 Boss 分切片。
 
 ### R-184
 
 - **日期**：2026-11-04（Asia/Shanghai）
 - **裁定**：批准 Mammoth Cyst（quest:p018）在 R-164 房间（`room:p024` / `room_tile:p014:front`）的专用部署与生产胜负交接。公开命令 **`deployMammothCystI`**：`monster_large:p016` 初始进攻/**H**，四英雄按 R-164 均落 **K**；保留英雄状态与 RNG 游标，部署不掷骰。显式 **`startBattle`** 洗先攻（目录 `initiativeCards: 2`、单 Boss 实体，经 `expandDarkestMidBossInitiativeDeckSides` 补全 monster 侧张数；开战不预置 `monster_medium:p104` White Cell）。**`finishDungeonBattle`** 沿用最暗中途 Boss 共用交接（`finishDarkestDungeonBattle`），记录 `bossQuestVictory` 与目标房清理；英雄全灭仍走 R-048 停点。
-- **依据**：Kyries 确认 [#592](https://github.com/Alpaca-go/ddbg-web/pull/592) 与 R-184；R-164 图面、[审核稿](./phases/phase5/phase5-mammoth-cyst-production-entry-review-2026-11-04.md)、核心 R36/R39、规格书 §14.x、对标 R-182 / R-180。
+- **依据**：Kyries 确认 [#592](https://github.com/Alpaca-go/ddbg-web/pull/592) 与 R-184；R-164 图面、[审核稿](./reviews/core-boss-entry-reviews-2026-11.md)、核心 R36/R39、规格书 §14.x、对标 R-182 / R-180。
 - **边界**：限 quest:p018 最暗目标房；不修改 `darkest_boss_content.combatReady`、任务白名单或 `room_tile` 的 `usable=false`；不经 `selectRoomTile` 或 `prepareDungeonMonsters` 占位 `darkest-mid-boss-*` 进 Mammoth Cyst 战；White Cell Teleport / 紫星运行时 / 完整 AI 与其余 Boss 分切片。
 
 ### R-183
 
 - **日期**：2026-11-04（Asia/Shanghai）
 - **裁定**：Shuffling Horror 战斗卡 `monster_large:p017` 的 Speed 为 1。四姿态共用 d10 选招表：1–7 为 slot 1（Lacerate），8–10 为 slot 2（Undulations）。slot 3（Echoing Disassembly）由 `boss_ability:p033` 与专用运行时处理，不写入姿态骰表。
-- **依据**：Kyries 确认 [#590](https://github.com/Alpaca-go/ddbg-web/pull/590)；核心 R24、印刷 COREBOX 怪物大卡 FRONT p017 及[字段核对稿](./phases/phase5/phase5-shuffling-horror-page-entry-review-2026-11-04.md)；部署 R-182（[#589](https://github.com/Alpaca-go/ddbg-web/pull/589)）。
+- **依据**：Kyries 确认 [#590](https://github.com/Alpaca-go/ddbg-web/pull/590)；核心 R24、印刷 COREBOX 怪物大卡 FRONT p017 及[字段核对稿](./reviews/core-boss-entry-reviews-2026-11.md)；部署 R-182（[#589](https://github.com/Alpaca-go/ddbg-web/pull/589)）。
 - **边界**：仅此卡字段与正式 `bossMonsters` 目录及 `preShufflingHorrorTaskSources` 迁移。Echoing / Undulations 深化、Mammoth / Templars 与其余 Boss 分切片。
 
 ### R-182
 
 - **日期**：2026-11-04（Asia/Shanghai）
 - **裁定**：批准 Shuffling Horror（quest:p016）在 R-163 房间（`room:p023` / `room_tile:p013:back`）的专用部署与生产胜负交接。公开命令 **`deployShufflingHorrorI`**：`monster_large:p017` 初始进攻/**H**，四英雄按 R-163 获批姿态区部署；保留英雄状态与 RNG 游标，部署不掷骰。显式 **`startBattle`** 洗先攻（目录 `initiativeCards: 2`、单 Boss 实体，经 `expandDarkestMidBossInitiativeDeckSides` 补全 monster 侧张数；开战不预置 support 召唤物）。**`finishDungeonBattle`** 沿用最暗中途 Boss 共用交接（`finishDarkestDungeonBattle`），记录 `bossQuestVictory` 与目标房清理；英雄全灭仍走 R-048 停点。
-- **依据**：Kyries 确认 [#589](https://github.com/Alpaca-go/ddbg-web/pull/589) 与 R-182；R-163 图面、[审核稿](./phases/phase5/phase5-shuffling-horror-room-geometry-review-2026-11-03.md)、核心 R36/R39、规格书 §14.x、对标 R-180 / R-178。
+- **依据**：Kyries 确认 [#589](https://github.com/Alpaca-go/ddbg-web/pull/589) 与 R-182；R-163 图面、[审核稿](./reviews/core-room-geometry-reviews-2026-11.md)、核心 R36/R39、规格书 §14.x、对标 R-180 / R-178。
 - **边界**：限 quest:p016 最暗目标房；不修改 `darkest_boss_content.combatReady`、任务白名单或 `room_tile` 的 `usable=false`；不经 `selectRoomTile` 或 `prepareDungeonMonsters` 占位 `darkest-mid-boss-*` 进 Shuffling Horror 战；Echoing / Undulations 完整生产、Mammoth / Templars 与其余 Boss 分切片。
 
 ### R-181
 
 - **日期**：2026-11-04（Asia/Shanghai）
 - **裁定**：Templar Warlord `monster_large:p014` 与 Templar Impaler `monster_large:p015` 的 Speed 均为 2。两卡共用姿态选招表：进攻姿态 d10 1–2 → slot 1（Torment），3–4 → slot 2（Body Slam / Stinger Shot），5–10 → slot 3（Revelation）；防御、远程、辅助姿态 d10 1–5 → slot 1，6–10 → slot 2。 两卡选招表以 R-214 各自的映射为准。
-- **依据**：Kyries 待确认本 PR；核心 R24、印刷 COREBOX 怪物大卡 FRONT p014–p015 及[字段核对稿](./phases/phase5/phase5-templars-page-entry-review-2026-11-04.md)；部署 R-180。
+- **依据**：Kyries 待确认本 PR；核心 R24、印刷 COREBOX 怪物大卡 FRONT p014–p015 及[字段核对稿](./reviews/core-boss-entry-reviews-2026-11.md)；部署 R-180。
 - **边界**：仅此两卡字段与正式 `bossMonsters` 目录及 `preTemplarsTaskSources` 迁移。Pit Toss / Spikes / 完整 AI 与其余最暗 Boss 分切片。
 
 ### R-180
 
 - **日期**：2026-11-04（Asia/Shanghai）
 - **裁定**：批准 Templars（quest:p017）在 R-162 房间（`room:p022` / `room_tile:p013:front`）的专用部署与生产胜负交接。公开命令 **`deployTemplarsI`**：Templar Impaler 进攻/M、Templar Warlord 远程/C，四英雄按 R-162 获批姿态区部署；保留英雄状态与 RNG 游标，部署不掷骰。显式 **`startBattle`** 洗先攻（两只 Templar 各 2 张怪物先攻牌，与四张英雄先攻牌合计 8 张，沿用 `expandDarkestMidBossInitiativeDeckSides`）。**`finishDungeonBattle`** 沿用最暗中途 Boss 共用交接（`finishDarkestDungeonBattle`），记录 `bossQuestVictory` 与目标房清理；英雄全灭仍走 R-048 停点。
-- **依据**：Kyries 确认 [#586](https://github.com/Alpaca-go/ddbg-web/pull/586) 与 R-180；R-162 图面、[审核稿](./phases/phase5/phase5-templars-room-geometry-review-2026-11-03.md)、核心 R36/R39、规格书 §14.x、对标 R-178 / R-175。
+- **依据**：Kyries 确认 [#586](https://github.com/Alpaca-go/ddbg-web/pull/586) 与 R-180；R-162 图面、[审核稿](./reviews/core-room-geometry-reviews-2026-11.md)、核心 R36/R39、规格书 §14.x、对标 R-178 / R-175。
 - **边界**：限 quest:p017 最暗目标房；不修改 `darkest_boss_content.combatReady`、任务白名单或 `room_tile` 的 `usable=false`；不经 `selectRoomTile` 或 `prepareDungeonMonsters` 占位 `darkest-mid-boss-*` 进 Templars 战；Pit Toss / Spikes / Shuffling Horror / Mammoth 与其余 Boss 分切片。
 
 ### R-179
 
 - **日期**：2026-11-04（Asia/Shanghai）
 - **裁定**：Fanatic I 战斗卡 `monster_large:p008` 的 Speed 为 2。四姿态共用 d10 选招表：1–2 为 slot 1（Righteous Condemnation），3–6 为 slot 2（Strike the Heretic），7–10 为 slot 3（Fury of the Righteous）。
-- **依据**：Kyries 确认 [#584](https://github.com/Alpaca-go/ddbg-web/pull/584) 与 R-179。C-017、核心 R24、印刷 COREBOX 怪物大卡正面第 8 页及[字段核对稿](./phases/phase5/phase5-fanatic-i-page-entry-review-2026-11-04.md)。
+- **依据**：Kyries 确认 [#584](https://github.com/Alpaca-go/ddbg-web/pull/584) 与 R-179。C-017、核心 R24、印刷 COREBOX 怪物大卡正面第 8 页及[字段核对稿](./reviews/core-boss-entry-reviews-2026-11.md)。
 - **边界**：仅此卡字段与正式目录。Pyre 仍仅开战布置；Sentence / Pit Toss / 先攻 4 沿用既有运行时。
 
 ### Q-154
@@ -3818,7 +3818,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 
 - **确认**（Kyries，2026-12-04）：Squiffy Ghast 的 Offkilter Jig 命中后，每名仍存活的英雄先承受卡面压力 +1。结算压力后仍存活的英雄抽一张负面怪癖。
 - **第四怪癖**按核心规则书第 26 页处理。需要替换时先完成该英雄的选择，再继续下一名命中目标。
-- **来源**：Cove 中型怪物 FRONT p20–22，Offkilter Jig 目标效果行。红卡语义见 [F90 核准](./reviews/cove-kyries-2026-12-03-13-icons-dictionary.md)。
+- **来源**：Cove 中型怪物 FRONT p20–22，Offkilter Jig 目标效果行。红卡语义见 [F90 核准](./reviews/cove-icon-dictionary-reviews-2026-12.md)。
 
 ### Q-194
 
@@ -3829,12 +3829,12 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 
 - **行动花费已确认**（Kyries，2026-12-04）：花费任意一次可用行动，令火把 +1，无需指定行动类型。
 - **探索站位与时机已确认**（Kyries，2026-12-05）：英雄可从相邻板块进入 C／I 祭坛区。每个玩家只在自己的回合内，且其英雄站在 C／I 区时，可以花费 1 次任意可用行动点亮祭坛，令火把 +1。
-- **来源**：Shambler’s Room 房间卡 FRONT p11、11 号板块 FRONT p6 与 [Shambler 战斗审阅](./reviews/cove-shambler-combat-review-2026-11-30.md)。
+- **来源**：Shambler’s Room 房间卡 FRONT p11、11 号板块 FRONT p6 与 [Shambler 战斗审阅](./reviews/cove-content-reviews-2026-11.md)。
 - **已实现范围**：战斗回合中，当前英雄站在 C／I 祭坛区可花 1 行动令火把 +1。
 - **实现安排**：探索站位、相邻板块移动和祭坛交互等板块拼图前端开工时一并实现。
 
 ### Q-196：Haunted Shanties 的最高生命值并列
 
 - **已确认**（Kyries，2026-12-04）：Cove II 级威胁 Haunted Shanties 在合格的 Eldritch 或 Unholy 怪物中选 Life 最高的一只，给予 Guard 3t。最高 Life 并列时选姿态轨最靠前的单位，按 Aggressive → Defensive → Ranged → Support 的顺序。
-- **来源**：Cove Boss Abilities BACK p17 的 Dungeon 半面，以及 [能力审阅](./reviews/cove-boss-ability-runtime-2026-12-02.md) 的 Guard 语义核准。
+- **来源**：Cove Boss Abilities BACK p17 的 Dungeon 半面，以及 [能力审阅](./reviews/cove-runtime-reviews-2026-12.md) 的 Guard 语义核准。
 - **已实现范围**：初始部署及战斗中同批新生成的怪物。旧命令按原规则回放。

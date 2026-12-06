@@ -22,7 +22,7 @@
 
 ## 当前进度与下一步
 
-- **2026-12-05 三包结构标准。** 以 Cove 为基准新增[扩展包结构标准](../package-structure-standard.md)：Core 引擎 `darkest/` 按类型拆入 `battle/`、`monsters/`、`quests/`，补 `core/index.ts`、`core/catalog.ts`；Cove 数据 `location-decks.ts` 移入 `quests/`；`pnpm lint` 增加顶层结构检查。Core 引擎 166 文件 1,915 项通过、1 项跳过，Cove 数据 16 文件 84 项通过；`typecheck`、`lint` 通过。
+- **2026-12-05 三包结构标准。** 以 Cove 为基准新增[扩展包结构标准](../repo-layout.md#扩展包结构标准)：Core 引擎 `darkest/` 按类型拆入 `battle/`、`monsters/`、`quests/`，补 `core/index.ts`、`core/catalog.ts`；Cove 数据 `location-decks.ts` 移入 `quests/`；`pnpm lint` 增加顶层结构检查。Core 引擎 166 文件 1,915 项通过、1 项跳过，Cove 数据 16 文件 84 项通过；`typecheck`、`lint` 通过。
 - **2026-12-05 与 Weald 目录和命名对齐。** 旧奇物兼容从 `cove/curios/legacy-curio.ts` 并入 `cove/quests/legacy-curio.ts`（旧存档兼容不属于独立奇物目录），新增 `cove/bosses/boss-act-entry.ts` 承接升幕战斗入口，`monsters/monster-print.ts` 改为 `monster-print.build.ts`。`typecheck`、`lint`、生产构建通过；引擎 Cove／Weald／Shared 355 文件 2,963 项、数据 Cove／Weald／Shared 46 文件 255 项通过，规则和发布数据不变。
 - **2026-12-05 验收范围。** Kyries 确认取消同一份自然战役存档贯穿 I–III 幕的验收项。Boss 胜负交接、升幕和最暗地牢入口沿用定向场景验证。Shambler 探索祭坛的站位和时机已确认，随板块拼图前端实施。
 - **2026-12-05 全仓集成回归。** 在 `505dc971` 运行 `pnpm test --maxWorkers=2`，695 个文件通过，5,608 项通过、1 项跳过，耗时 2,300.22 秒。运行版本为 Node 24.20.0、pnpm 12.9.1。
@@ -30,7 +30,7 @@
 - 四种任务操作均以种子 2 的公开命令日志进入可操作停点，在网页点击后保存并刷新读档。p005 验证只扣一枚药水、行动数不变，p014 复核搜寻后的骰序、回合和奖励，p015 验证一件饰品解除污染。Cove 三条 Playwright 冒烟无重试通过，Cove 与网页历史存档定向 40 个文件、240 项通过。typecheck、lint、生产构建和 diff 检查通过，本批未重跑全仓 Vitest。
 - 上一批 p001 的 Playwright 从明亮模式种子 2 的真实公开命令日志读入目标房，在页面取水样后保存、刷新并读回，伤口标记和取样命令各保留一次。Cove 两条网页冒烟及任务、Siren 和 Boss 目录定向测试 12 个文件、78 项通过。
 - 本批 typecheck、lint、生产构建和 diff 检查通过。本机 Node 24.20.0、pnpm 12.9.1，本批未重跑全仓 Vitest。
-- 已复核 Siren I–III 的六个召唤引用，与审阅表及正式遭遇目录一致。正式部署按 `abilities` 的 ID 从 Cove 普通怪物目录装入召唤物。发布目录另外保留历史 `faces` 参考，和正式规则存在差异，例如 Shaman 的 Call of the Deep 在参考记录中给自己 Buff，正式目录给受治疗目标 Buff。Ghast 的 Offkilter Jig 红卡已由 Q-193 核准并建立正式遭遇回归；发布目录仍保留原待审说明。此次核对未修改发布数据或旧投影。 [Siren 召唤引用](../reviews/cove-siren-combat-review-2026-11-30.md#召唤物-id遭遇对照)
+- 已复核 Siren I–III 的六个召唤引用，与审阅表及正式遭遇目录一致。正式部署按 `abilities` 的 ID 从 Cove 普通怪物目录装入召唤物。发布目录另外保留历史 `faces` 参考，和正式规则存在差异，例如 Shaman 的 Call of the Deep 在参考记录中给自己 Buff，正式目录给受治疗目标 Buff。Ghast 的 Offkilter Jig 红卡已由 Q-193 核准并建立正式遭遇回归；发布目录仍保留原待审说明。此次核对未修改发布数据或旧投影。 [Siren 召唤引用](../reviews/cove-content-reviews-2026-11.md)
 - p003、p008、p009、p013 从目标房入口开始，使用公开命令选房、部署、开战，以第四轮撤退停点验证战后交接。普通怪物完整回池，指定实例不混入普通牌堆；p009、p013 已使用的旁置房退出本任务的抽取池。p008 保留补抽占一格和两格的 Q-194 两条断言。相关测试文件 19 项通过。
 - 种子 98 的战役从同一段 I 幕日志续跑，在 II 幕调整配装和出征路线，经 1,192 条正式命令击倒 Siren II，保存时还有两只召唤物和一名存活英雄。已用网页目录重放并在浏览器导入该检查点。两条续打路线均在仅余一只召唤物时触发英雄全灭。种子 98 的实战验证到此结束。胜利回村和 II→III 升幕继续由定向场景覆盖。
 - 同档实战复现采用明亮模式、种子 98。四趟普通出征各结算一场战斗后按规则撤离，正式击败 Drowned Crew I 并回村升幕，从读回的同一份存档继续，累计 1,037 条命令部署 Siren II。已复验这两个存档检查点及 II 幕的空白探索骰重掷，并用网页目录重放相同日志，确认导入后进入 Siren II 战斗页。沿途修正 Siren II 重掷选择的探索骰 ID、Boss 部署识别铁匠临时技能、Circle of Protection 的怪物寻路，以及 Sharp Stones 的 Cove 怪物豁免和通用怪物生命结算。224 项 Cove 引擎测试、类型检查、lint 和生产构建通过。
@@ -46,7 +46,7 @@
 - Cove 引擎任务与房间模块已收敛包内文件名，板块目录和选板校验归入 `cove/tiles`，任务测试同步去掉包名前缀。42 个 TypeScript 文件在统一静态引用路径和格式后与基线一致，原始提取与发布数据零 diff。283 项 Cove 与共享存档定向回归、首趟出征读档冒烟、类型检查、lint 和生产构建通过。接续先收口共享出征目录重建，再处理存档与战斗入口。
 - Cove Boss 目录已统一能力卡、战斗卡、构建器、测试入口与引擎部署模块的文件名，并更新归一化与正式战斗引用。临时重建的 8 个发布文件中 6 个逐字节一致，Shambler 的 I 级和高等级目录在基线已有 `pendingRuleDetails` 说明文字差异，本批发布数据零 diff。63 项定向测试、首趟出征及刷新读档的 Playwright 冒烟、类型检查、lint 和生产构建通过。下一批整理任务、房间与板块模块，再收口共享运行时入口。
 - Cove 结构整理先统一 II／III 级任务目录，源码、构建器和测试使用 `higher-quests`，发布使用 `higher_quests.json`。临时重建经仓库格式化后与旧路径的 Git 内容逐字节一致。87 项定向回归、首趟出征及刷新读档的 Playwright 冒烟、类型检查、lint 和生产构建通过。下一批整理其他 Cove 内容文件名和目录，再按出征、存档与战斗入口收口共享依赖。
-- 基线 `fd23a787` 已接普通怪物 I–III 级主体，Q-193 已落实。12 面板块几何已签，正式升幕路径已有代码。 [普通怪物复核](../reviews/cove-monsters-print-combat-2026-11-30.md)
+- 基线 `fd23a787` 已接普通怪物 I–III 级主体，Q-193 已落实。12 面板块几何已签，正式升幕路径已有代码。 [普通怪物复核](../reviews/cove-content-reviews-2026-11.md)
 - `bbc7e8b6` 已整合奇物、旧档兼容、Siren Brine 与英雄三级公会覆盖。
 - p003、p008、p013 的指定实例从核准战斗目录取卡。高等级指定卡仅进入对应战斗目录，战后继续按既有规则排除指定实例。p009 继续使用当地牌堆。
 - [Q-194 已确认](../rulings.md#q-194)。p008 补抽的大型怪放不下时，按 R17 替换最后生成的非大型怪 Squiffy Ghast，必要时向进攻端补位。已验证补抽占一格和两格均可正式部署并开战，且第四轮撤退交接时普通怪物牌堆守恒。
@@ -54,7 +54,7 @@
 - Shambler I–III 已接入 Face the Threat 的 11 号专属房。开战火把降为 0，ranged／support 触手用各自板块落点。技能 1／2 在攻击和位移后补召，触手先攻洗入本轮剩余牌堆（核心规则书第 30–31、38 页，R-271）。胜利清除威胁并记录击败，英雄全灭按 R-044 结算。
 - Drowned Crew I–III 已接 Face the Threat 的 12 号专属房、每轮两张先攻、All Hands On Deck 与胜负交接（核心规则书第 30–31、38 页）。六张战斗面复核了 Dodge／Speed，Drowning Waters 覆盖 G／H／J。迫近威胁仍生效时，初始部署结算 Shanties。Haunted Shanties 最高 Life 并列时由姿态轨最靠前者获得 Guard 3t（Q-196）。
 - SPECIAL 网页操作已接入战斗栏，四条命令纳入存档校验。p014 的 Old Storage 与战斗共用骰序，按 R29 区分首次进入死门、空白与骷髅，自选补给通过战斗面板续接。p015 已接续出征污染饰品选择和回村逐人问询，移除时洗回饰品所属等级的牌堆。依据为 Cove 任务卡正面第 1、5、14、15 页和普通房间卡正面第 7 页。
-- 核对旁置房间流转。p001、p005、p014 的旁置牌在遭遇后重新可抽，p009、p013 的已用旁置牌在任务内排除，回村时归还（核心 R15／R25／R32）。 [SPECIAL 审阅](../reviews/cove-special-setaside-runtime-2026-12-01.md)
+- 核对旁置房间流转。p001、p005、p014 的旁置牌在遭遇后重新可抽，p009、p013 的已用旁置牌在任务内排除，回村时归还（核心 R15／R25／R32）。 [SPECIAL 审阅](../reviews/cove-runtime-reviews-2026-12.md)
 - 战斗内祭坛已接到页面移动栏。[Q-195](../rulings.md#q-195shambler-祭坛的地城房间阶段) 已确认探索时英雄可从相邻板块进入 C／I 祭坛区，玩家在自己的回合内、英雄站在 C／I 区时可花费 1 次任意可用行动令火把 +1。探索交互留到板块拼图前端开工时实现。
 - 上一批 Cove Boss、升幕及相关网页回归 91 项通过，覆盖正式连锁挤占下的 Shambler 技能位移和补召。全量测试出现目录和历史场景失败，并在长场景超时后停止。
 - SPECIAL 批次 35 项定向测试通过，含死门三种结果、污染饰品回村续接和网页存档校验。
