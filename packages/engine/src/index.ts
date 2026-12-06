@@ -425,3 +425,4 @@ export {
   buildDrownedCrewHigherCombatCatalog,
 } from "./cove/bosses/drowned-crew/drowned-crew-i-projection";
 export { withWarrensMonsterSources } from "./warrens/monsters/warrens-monster-sources";
+export { withWarrensQuestSources } from "./warrens/quests/quest-sources";

@@ -57,6 +57,9 @@ export type WarrensQuestSources = {
   readonly curios?: readonly CurioCard[];
   readonly rooms?: readonly import("../../../../data/src/warrens/rooms/room").WarrensNormalRoomCard[];
   readonly roomTiles?: readonly import("../../../../data/src/warrens/tiles/room-tile").WarrensRoomTile[];
+  readonly stygianRooms?: Readonly<
+    import("../../../../data/src/warrens/rooms/stygian-rooms").WarrensStygianRooms["cards"]
+  >;
   readonly medium?: unknown;
   readonly large?: unknown;
   readonly punchboard?: import("../../../../data/src/warrens/punchboard/punchboard").WarrensPunchboardFile;

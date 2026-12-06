@@ -22,10 +22,7 @@ import coveCurio from "../../../../data/normalized/extension/cove/curio.json";
 import coveMedium from "../../../../data/normalized/extension/cove/monster_medium.json";
 import coveLarge from "../../../../data/normalized/extension/cove/monster_large.json";
 import coveRoom from "../../../../data/normalized/extension/cove/room.json";
-import {
-  coveCurioFileSchema,
-  warrensCurioFileSchema,
-} from "../../../../data/src/shared/curios/curio";
+import { coveCurioFileSchema } from "../../../../data/src/shared/curios/curio";
 import { coveRoomFileSchema } from "../../../../data/src/cove/rooms/room";
 import { COVE_LEVEL_ONE_MONSTER_IDENTITIES } from "../../../../data/src/cove/monsters/monsters.build";
 import { COVE_MONSTER_CATALOG_EXCLUSIONS } from "../../../../data/src/cove/monsters/excluded-monsters";
@@ -34,18 +31,8 @@ import {
   normalizedMonsterLargeFileSchema,
   normalizedMonsterMediumFileSchema,
 } from "../../../../data/src/shared/schema";
-import warrensCurio from "../../../../data/normalized/extension/warrens/curio.json";
-import warrensRoom from "../../../../data/normalized/extension/warrens/room.json";
-import warrensTiles from "../../../../data/normalized/extension/warrens/room_tile_geometry.json";
-import warrensMedium from "../../../../data/normalized/extension/warrens/monster_medium.json";
-import warrensLarge from "../../../../data/normalized/extension/warrens/monster_large.json";
-import { buildWarrensMonsterCatalogViews } from "../../../src/warrens/monsters/warrens-monster-catalog";
-import { warrensRoomFileSchema } from "../../../../data/src/warrens/rooms/room";
-import { warrensRoomTileGeometryFileSchema } from "../../../../data/src/warrens/tiles/room-tile";
-import warrensPunchboard from "../../../../data/normalized/extension/warrens/punchboard.json";
-import { warrensPunchboardFileSchema } from "../../../../data/src/warrens/punchboard/punchboard";
-import warrensBossRooms from "../../../../data/normalized/extension/warrens/boss_rooms.json";
-import { warrensBossRoomFileSchema } from "../../../../data/src/warrens/rooms/room";
+
+import { withWarrensQuestSources } from "../../../src/warrens/quests/quest-sources";
 
 beforeEach(clearBossScriptsForTest);
 const start = {
@@ -126,76 +113,34 @@ it("核心包单独启用时，十八名英雄及全部等级技能仍可开局�
   expect(replacementHeroCandidates(game.dungeon!)).toHaveLength(14);
 });
 
-it("Warrens 目录仅在勾选 Warrens 包时进入战役来源", () => {
-  const warrens = {
-    curios: warrensCurioFileSchema.parse(warrensCurio).cards,
-    rooms: warrensRoomFileSchema.parse(warrensRoom).cards,
-    roomTiles: warrensRoomTileGeometryFileSchema.parse(warrensTiles).tiles,
-  };
-  const sources = { ...coreQuestSources, warrens };
-  expect(sourcesForContentPacks(sources, ["core"]).warrens).toBeUndefined();
-  expect(sourcesForContentPacks(sources, ["core", "cove"]).warrens).toBeUndefined();
+it("Warrens 的发布目录与怪物只随选中的内容包进入战役来源", () => {
+  const sources = withWarrensQuestSources(coreQuestSources);
+  for (const packs of [["core"], ["core", "cove"]] as const) {
+    const disabled = sourcesForContentPacks(sources, packs);
+    expect(disabled.warrens).toBeUndefined();
+    expect(disabled.catalog.monsters.some((card) => cardContentPack(card) === "warrens")).toBe(
+      false,
+    );
+  }
   const enabled = sourcesForContentPacks(sources, ["core", "warrens"]);
-  expect(enabled.warrens?.curios).toHaveLength(16);
-  expect(enabled.warrens?.rooms).toHaveLength(9);
-  expect(enabled.warrens?.roomTiles).toHaveLength(12);
-  expect(enabled.warrens?.rooms?.every((c) => c.id.startsWith("room:warrens:"))).toBe(true);
-  expect(cardContentPack(enabled.warrens!.curios![0]!)).toBe("warrens");
-});
-
-it("Warrens 普通怪物目录仅在勾选 Warrens 包时进入战役来源", () => {
-  const warrensViews = buildWarrensMonsterCatalogViews(warrensMedium, warrensLarge);
-  const sources = {
-    ...coreQuestSources,
-    warrens: { medium: warrensMedium, large: warrensLarge },
-    catalog: {
-      ...coreQuestSources.catalog,
-      monsters: [...coreQuestSources.catalog.monsters, ...warrensViews],
-    },
-  };
-  expect(sourcesForContentPacks(sources, ["core"]).warrens).toBeUndefined();
-  const coreWarrensIds = sourcesForContentPacks(sources, ["core"])
-    .catalog.monsters.filter((c) => c.id.startsWith("monster_"))
-    .map((c) => c.id);
-  expect(coreWarrensIds.every((id) => !id.includes(":warrens:"))).toBe(true);
-  const enabled = sourcesForContentPacks(sources, ["core", "warrens"]);
-  expect(enabled.warrens?.medium).toBe(warrensMedium);
-  const warrensIds = enabled.catalog.monsters
-    .filter((c) => c.id.includes(":warrens:"))
-    .map((c) => c.id);
-  expect(warrensIds).toHaveLength(7);
-  expect(warrensIds.every((id) => cardContentPack({ id }) === "warrens")).toBe(true);
-});
-
-it("Warrens 冲压板目录仅在勾选 Warrens 包时进入战役来源", () => {
-  const punchboard = warrensPunchboardFileSchema.parse(warrensPunchboard);
-  const sources = { ...coreQuestSources, warrens: { punchboard } };
-  expect(sourcesForContentPacks(sources, ["core"]).warrens).toBeUndefined();
-  expect(sourcesForContentPacks(sources, ["core", "cove"]).warrens).toBeUndefined();
-  const enabled = sourcesForContentPacks(sources, ["core", "warrens"]);
-  expect(enabled.warrens?.punchboard?.components).toHaveLength(4);
+  const local = enabled.warrens!;
+  expect(local.curios).toHaveLength(16);
+  expect(local.rooms).toHaveLength(9);
+  expect(local.roomTiles).toHaveLength(12);
+  expect(local.stygianRooms).toHaveLength(9);
+  expect(local.punchboard?.components).toHaveLength(4);
+  expect(local.punchboard?.sheet.geometryVerified).toBe(false);
+  expect(local.bossRoomSources).toHaveLength(3);
+  expect(local.bossRoomSources?.every((card) => !card.poolEligible)).toBe(true);
+  const roomIds = new Set(local.rooms?.map((card) => card.id));
+  const bossRoomIds = new Set<string>(local.bossRoomSources?.map((card) => card.id));
+  expect(new Set(local.stygianRooms?.map((card) => card.replacesCardId))).toEqual(roomIds);
+  for (const tile of local.roomTiles!) {
+    expect(roomIds.has(tile.roomId) || bossRoomIds.has(tile.roomId)).toBe(true);
+  }
   expect(
-    enabled.warrens?.punchboard?.components.every((c) =>
-      c.id.startsWith("punchboard_component:warrens:"),
-    ),
-  ).toBe(true);
-  expect(enabled.warrens?.punchboard?.sheet.geometryVerified).toBe(false);
-  expect(cardContentPack(enabled.warrens!.punchboard!.sheet)).toBe("warrens");
-});
-
-it("Warrens Boss 房仅在勾选 Warrens 包时进入战役来源", () => {
-  const warrens = {
-    bossRoomSources: warrensBossRoomFileSchema.parse(warrensBossRooms).cards,
-  };
-  const sources = { ...coreQuestSources, warrens };
-  expect(sourcesForContentPacks(sources, ["core"]).warrens).toBeUndefined();
-  const enabled = sourcesForContentPacks(sources, ["core", "warrens"]);
-  expect(enabled.warrens?.bossRoomSources).toHaveLength(3);
-  expect(enabled.warrens?.bossRoomSources?.every((c) => c.id.startsWith("room:warrens:"))).toBe(
-    true,
-  );
-  expect(enabled.warrens?.bossRoomSources?.every((c) => c.poolEligible === false)).toBe(true);
-  expect(cardContentPack(enabled.warrens!.bossRoomSources![0]!)).toBe("warrens");
+    enabled.catalog.monsters.filter((card) => cardContentPack(card) === "warrens"),
+  ).toHaveLength(7);
 });
 
 it("Cove Curio、房间与 I 级怪物目录仅在勾选 Cove 包时进入战役来源", () => {

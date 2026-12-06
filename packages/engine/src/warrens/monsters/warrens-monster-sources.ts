@@ -14,7 +14,7 @@ export const warrensMonsterQuestSources = {
 export function withWarrensMonsterSources(sources: CoreQuestSources): CoreQuestSources {
   return {
     ...sources,
-    warrens: warrensMonsterQuestSources,
+    warrens: { ...sources.warrens, ...warrensMonsterQuestSources },
     catalog: {
       ...sources.catalog,
       monsters: [...sources.catalog.monsters, ...warrensCatalogViews],
