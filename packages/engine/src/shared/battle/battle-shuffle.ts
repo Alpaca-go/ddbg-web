@@ -16,9 +16,11 @@ import {
   clearAncestorConditions,
 } from "../../core/rooms/ruins-07-tomb-of-ancestor-battle";
 import { resumeSkillOwnEffects } from "./battle-own-effects";
+import { compareCodeUnits } from "../core/stable-json";
 import { applySpikedPit } from "../../core/rooms/ruins-04-spiked-pit-battle";
 import { applyCoveSharpStones } from "../../cove/rooms/battle-sharp-stones";
 import { applyTemplarsSpikes } from "../../core/bosses/templars/battle-templars-spikes";
+import { applyHeroTeleporterMoveStress } from "../../core/rooms/darkest-06-teleporters-battle";
 import { readHeroPassiveDefence } from "./battle-skill-status";
 
 /** R27：持有 Balanced 的英雄决定是否少移 1；不改变原技能骰或其他位移意图。 */
@@ -150,6 +152,7 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
         pendingChoice: choice,
       };
     }
+    const prevAreaByEntityId = new Map(next.entities.map((entry) => [entry.id, entry.areaId]));
     const result = resolveShuffle(
       {
         ...next,
@@ -257,7 +260,44 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
       if (spikes) {
         if (spikes.events.some((event) => event.type === "commandRefused")) return spikes;
         next = spikes.state.battle!;
+        pitState = { ...state, battle: next };
         events.push(...spikes.events);
+      }
+    }
+    // R-286：技能位移、怪物 Push/Pull 及连锁挤占使英雄进入或经过橙星区时逐步触发压力 +1。
+    if (result.path.length > 0) {
+      const tele = applyHeroTeleporterMoveStress(pitState, intent.entityId, result.path, []);
+      if (tele.events.some((event) => event.type === "commandRefused")) return tele;
+      next = tele.state.battle!;
+      pitState = { ...state, battle: next };
+      events.push(...tele.events);
+      if (next.encounter?.turn.type === "finished" || next.encounter?.turn.type === "halted") {
+        return { state: pitState, events };
+      }
+    }
+    const crowdedHeroes = next.entities
+      .filter(
+        (entry) =>
+          entry.side === "hero" &&
+          !entry.dead &&
+          entry.id !== intent.entityId &&
+          prevAreaByEntityId.get(entry.id) !== undefined &&
+          prevAreaByEntityId.get(entry.id) !== entry.areaId,
+      )
+      .sort((a, b) => compareCodeUnits(a.id, b.id));
+    for (const displacedHero of crowdedHeroes) {
+      const tele = applyHeroTeleporterMoveStress(
+        pitState,
+        displacedHero.id,
+        [displacedHero.areaId],
+        [],
+      );
+      if (tele.events.some((event) => event.type === "commandRefused")) return tele;
+      next = tele.state.battle!;
+      pitState = { ...state, battle: next };
+      events.push(...tele.events);
+      if (next.encounter?.turn.type === "finished" || next.encounter?.turn.type === "halted") {
+        return { state: pitState, events };
       }
     }
     choices = [];

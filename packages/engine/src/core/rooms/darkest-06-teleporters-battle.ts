@@ -34,8 +34,8 @@ export function withTeleporterAdjacency(areas: readonly BattleArea[]): readonly 
 }
 
 /**
- * R-159：英雄移动路径上每步橙星区压力 +1。
- * 最小解释：只统计 `moveHero.path` 中的区域，不含起点；逐步分别触发（Q-145）。
+ * R-159、R-286：英雄进入、经过或停在橙星区均触发压力 +1，离开起点时不触发；
+ * 包含 `moveHero`、技能位移、怪物 Push/Pull 与挤占位移；经过多个或多次经过时每次分别触发。
  */
 export function applyHeroTeleporterMoveStress(
   state: GameState,

@@ -146,21 +146,80 @@ it("显式命令：10 不移动", () => {
   expect(result.state.battle!.rngCursor).toBe(cursor + 1);
 });
 
-it("大型怪 7–9 support 姿态轨无连续空位时不移动", () => {
+it("R-285：大型怪掷出 7–9 传至 Support 区时，2 格姿态暂定占 Ranged + Support", () => {
   let game = ancestor2Fighting();
   let cursor = 0;
   while (nextBattleRoll(game.seed, cursor) < 7 || nextBattleRoll(game.seed, cursor) > 9)
     cursor += 1;
   game = withBattleRngCursor(onAncestorTurn(game), cursor);
-  const before = ancestor(game);
 
   const result = applyAncestor2SwiftTeleportation(game, ancestor(game).id);
   expect(result.events.some((event) => event.type === "commandRefused")).toBe(false);
   expect(ancestor(result.state)).toMatchObject({
-    stance: before.stance,
-    areaId: before.areaId,
+    stance: "ranged",
+    stanceSlots: 2,
+    areaId: FINAL_BATTLE_MONSTER_STANCE_AREAS.support,
   });
-  expect(result.events.some((event) => event.message.includes("无连续空位"))).toBe(true);
+});
+
+it("R-285：目标区域有剩余容量时允许与 Absolute Nothingness 同区；容量已满则留原地", () => {
+  // 含 3 枚真实 Absolute Nothingness 棋子（位于 B/A/J）
+  const deployedWithTokens = applyCommand(ancestor2Deployed(), { type: "startBattle" }).state;
+  const base = onAncestorTurn(deployedWithTokens);
+  expect(base.battle!.entities.filter(isAbsoluteNothingnessEntity)).toHaveLength(3);
+
+  // 1) 掷 4–6 → Ranged（区域 A，容量 3，含 1 枚 Nothingness 占 1 + Ancestor 2 占 2 = 3 ≤ 3）→ 允许同区
+  let rangedCursor = 0;
+  while (nextBattleRoll(base.seed, rangedCursor) < 4 || nextBattleRoll(base.seed, rangedCursor) > 6)
+    rangedCursor += 1;
+  const movedWithToken = applyAncestor2SwiftTeleportation(
+    withBattleRngCursor(base, rangedCursor),
+    ancestor(base).id,
+  );
+  expect(movedWithToken.events.some((e) => e.type === "commandRefused")).toBe(false);
+  expect(ancestor(movedWithToken.state)).toMatchObject({
+    stance: "ranged",
+    areaId: FINAL_BATTLE_MONSTER_STANCE_AREAS.ranged,
+  });
+
+  // 2) 若 A 区另站 1 名英雄（容量占用 1+1=2，+2=4 > 3）→ 容量已满，留原地
+  const heroId = base.battle!.entities.find((e) => e.side === "hero" && !e.dead)!.id;
+  const crowdedA: GameState = {
+    ...withBattleRngCursor(base, rangedCursor),
+    battle: {
+      ...base.battle!,
+      rngCursor: rangedCursor,
+      entities: base.battle!.entities.map((e) =>
+        e.id === heroId ? { ...e, areaId: FINAL_BATTLE_MONSTER_STANCE_AREAS.ranged } : e,
+      ),
+    },
+  };
+  const beforeCrowded = ancestor(crowdedA);
+  const blocked = applyAncestor2SwiftTeleportation(crowdedA, beforeCrowded.id);
+  expect(blocked.events.some((e) => e.type === "commandRefused")).toBe(false);
+  expect(ancestor(blocked.state)).toMatchObject({
+    stance: beforeCrowded.stance,
+    areaId: beforeCrowded.areaId,
+  });
+  expect(blocked.events.some((e) => e.message.includes("容量已满"))).toBe(true);
+
+  // 3) 含 Nothingness 时掷 7–9 → Support（区域 J，容量 4，1+2=3 ≤ 4），姿态落 Ranged+Support
+  let supportCursor = 0;
+  while (
+    nextBattleRoll(base.seed, supportCursor) < 7 ||
+    nextBattleRoll(base.seed, supportCursor) > 9
+  )
+    supportCursor += 1;
+  const supportWithToken = applyAncestor2SwiftTeleportation(
+    withBattleRngCursor(base, supportCursor),
+    ancestor(base).id,
+  );
+  expect(supportWithToken.events.some((e) => e.type === "commandRefused")).toBe(false);
+  expect(ancestor(supportWithToken.state)).toMatchObject({
+    stance: "ranged",
+    stanceSlots: 2,
+    areaId: FINAL_BATTLE_MONSTER_STANCE_AREAS.support,
+  });
 });
 
 it("finishTurn 钩子落点与 rngCursor", () => {

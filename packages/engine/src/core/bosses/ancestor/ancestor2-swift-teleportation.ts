@@ -9,6 +9,7 @@ import { nextBattleRoll } from "../../../shared/battle/battle-roll";
 import type { SkillStance } from "../../heroes/hero-skill";
 import { FINAL_BATTLE_MONSTER_STANCE_AREAS } from "../final/final-battle-deploy";
 import { readFinalFormSequence } from "../final/final-form-sequence";
+import { isAbsoluteNothingnessEntity } from "./ancestor2-absolute-nothingness";
 
 export const ANCESTOR_2_MONSTER_CARD_ID = ANCESTOR_SECOND_FORM.cardId;
 
@@ -23,10 +24,12 @@ function livingMonsters(battle: BattleState): BattleEntity[] {
   return battle.entities.filter((entity) => entity.side === "monster" && !entity.dead);
 }
 
+/** R-285：Absolute Nothingness 为区域占位棋子，不阻挡怪物姿态轨，只计入区域容量。 */
 function occupiedMonsterStanceIndexes(battle: BattleState, excludeEntityId?: string): Set<number> {
   const occupied = new Set<number>();
   for (const entity of livingMonsters(battle)) {
     if (excludeEntityId && entity.id === excludeEntityId) continue;
+    if (isAbsoluteNothingnessEntity(entity)) continue;
     const start = STANCE_ORDER.indexOf(entity.stance!);
     if (start < 0) continue;
     const width = entity.stanceSlots ?? 1;
@@ -35,8 +38,24 @@ function occupiedMonsterStanceIndexes(battle: BattleState, excludeEntityId?: str
   return occupied;
 }
 
+function occupiedAreaCapacity(
+  battle: BattleState,
+  areaId: string,
+  excludeEntityId?: string,
+): number {
+  return battle.entities
+    .filter((entity) => !entity.dead && entity.areaId === areaId && entity.id !== excludeEntityId)
+    .reduce((sum, entity) => sum + (entity.side === "hero" ? 1 : (entity.stanceSlots ?? 1)), 0);
+}
+
 export function swiftTeleportStanceFromDie(die: number): SkillStance | null {
   return ANCESTOR_SECOND_FORM.swiftTeleportation[die - 1] ?? null;
+}
+
+/** R-285：大型怪（2 格）掷出 7–9 传至 Support 区时，姿态轨暂定落位于 Ranged + Support。 */
+function resolvedTeleportStance(stance: SkillStance, width: 1 | 2): SkillStance {
+  if (width === 2 && stance === "support") return "ranged";
+  return stance;
 }
 
 function canOccupyMonsterStance(occupied: Set<number>, width: 1 | 2, stance: SkillStance): boolean {
@@ -75,22 +94,41 @@ function applySwiftTeleportToStance(
   readonly events: readonly GameEvent[];
 } {
   const width = (actor.stanceSlots ?? 1) as 1 | 2;
-  const occupied = occupiedMonsterStanceIndexes(battle, actor.id);
-  if (!canOccupyMonsterStance(occupied, width, stance)) {
+  const areaId = FINAL_BATTLE_MONSTER_STANCE_AREAS[stance];
+  const targetArea = battle.areas.find((area) => area.id === areaId);
+  if (
+    !targetArea ||
+    !Number.isSafeInteger(targetArea.capacity) ||
+    targetArea.capacity! < 0 ||
+    occupiedAreaCapacity(battle, areaId, actor.id) + width > targetArea.capacity!
+  ) {
     return {
       battle,
       moved: false,
       events: [
         {
           type: "dungeonUpdated",
-          message: `Ancestor 2 · Swift Teleportation：${stance} 姿态轨无连续空位，不移动`,
+          message: `Ancestor 2 · Swift Teleportation：目标区域 ${areaId} 容量已满，留原地`,
         },
       ],
     };
   }
-  const areaId = FINAL_BATTLE_MONSTER_STANCE_AREAS[stance];
+  const effectiveStance = resolvedTeleportStance(stance, width);
+  const occupied = occupiedMonsterStanceIndexes(battle, actor.id);
+  if (!canOccupyMonsterStance(occupied, width, effectiveStance)) {
+    return {
+      battle,
+      moved: false,
+      events: [
+        {
+          type: "dungeonUpdated",
+          message: `Ancestor 2 · Swift Teleportation：${effectiveStance} 姿态轨无连续空位，不移动`,
+        },
+      ],
+    };
+  }
   const entities = battle.entities.map((entity) =>
-    entity.id === actor.id ? { ...entity, stance, areaId } : entity,
+    entity.id === actor.id ? { ...entity, stance: effectiveStance, areaId } : entity,
   );
   return {
     battle: { ...battle, entities },
@@ -98,7 +136,7 @@ function applySwiftTeleportToStance(
     events: [
       {
         type: "dungeonUpdated",
-        message: `Ancestor 2 · Swift Teleportation：${actor.id} → ${stance}（${areaId}）`,
+        message: `Ancestor 2 · Swift Teleportation：${actor.id} → ${effectiveStance}（${areaId}）`,
       },
     ],
   };

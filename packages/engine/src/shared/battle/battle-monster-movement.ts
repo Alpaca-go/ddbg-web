@@ -1,7 +1,10 @@
 import { shriekerINestAllowsEntry } from "../../weald/bosses/shrieker/shrieker-i-nest";
 import { compareCodeUnits } from "../core/stable-json";
 import { isPounderMatchmanAction } from "../../weald/bosses/pounder/pounder-i-turn";
-import { withTeleporterAdjacency } from "../../core/rooms/darkest-06-teleporters-battle";
+import {
+  applyHeroTeleporterMoveStress,
+  withTeleporterAdjacency,
+} from "../../core/rooms/darkest-06-teleporters-battle";
 import { isMonsterSupportSkill } from "./battle-monster-support";
 import { isPyreCard } from "../../core/bosses/fanatic/pyre-skill";
 import {
@@ -611,7 +614,26 @@ export function moveMonsterToRange(
         ? "按 Speed 靠近出手位置并跳过剩余回合"
         : "已按射程完成 Speed 定位",
   };
-  if (!skipped) return { state: next, events: [event] };
-  const finished = applyEncounterCommand(next, { type: "finishMonsterTurn", actorId: actor.id });
-  return { ...finished, events: [event, ...finished.events] };
+  let positionedResult: ApplyResult = { state: next, events: [event] };
+  if (displaced) {
+    const tele = applyHeroTeleporterMoveStress(
+      positionedResult.state,
+      displaced.entityId,
+      [displaced.to],
+      positionedResult.events,
+    );
+    if (
+      tele.events.some((e) => e.type === "commandRefused") ||
+      tele.state.battle?.encounter?.turn.type === "finished" ||
+      tele.state.battle?.encounter?.turn.type === "halted"
+    )
+      return tele;
+    positionedResult = tele;
+  }
+  if (!skipped) return positionedResult;
+  const finished = applyEncounterCommand(positionedResult.state, {
+    type: "finishMonsterTurn",
+    actorId: actor.id,
+  });
+  return { ...finished, events: [...positionedResult.events, ...finished.events] };
 }

@@ -160,3 +160,104 @@ it("回归 Reflections Imperfect 死亡反噬", () => {
   const result = killImperfectReflection(before);
   expect(ancestor(result.state).wounds).toBeGreaterThan(ancestor(before).wounds);
 });
+
+it("R-284：目标超出射程 1 时先按 Speed 移动至射程内再治疗；多合法落点按种子随机", () => {
+  // 显式摆放：Ancestor 1 在 E，Imperfect 在 A（距 E 为 2，B/D 均距 E 为 1 且距 A 为 1）
+  const baseRaw = withWounds(onAncestorTurn(ancestor1Fighting()), IMPERFECT, 12);
+  const actorId = ancestor(baseRaw).id;
+  const base: GameState = {
+    ...baseRaw,
+    battle: {
+      ...baseRaw.battle!,
+      entities: baseRaw.battle!.entities.map((e) =>
+        e.id === actorId
+          ? { ...e, areaId: "E" }
+          : e.monsterCardId === IMPERFECT
+            ? { ...e, areaId: "A" }
+            : e,
+      ),
+    },
+  };
+  const landedAreas = new Set<string>();
+  for (let cursor = 0; cursor < 20; cursor += 1) {
+    const seeded: GameState = { ...base, battle: { ...base.battle!, rngCursor: cursor } };
+    const res = applyAncestor1TimeHealsAll(seeded, actorId);
+    expect(res.events.some((e) => e.type === "commandRefused")).toBe(false);
+    const movedActor = res.state.battle!.entities.find((e) => e.id === actorId)!;
+    expect(["B", "D"]).toContain(movedActor.areaId);
+    landedAreas.add(movedActor.areaId);
+    const healed = res.state.battle!.entities.find((e) => e.monsterCardId === IMPERFECT)!;
+    expect(healed.wounds).toBe(2);
+    // 确定性：同 seed+cursor 落点一致
+    const replay = applyAncestor1TimeHealsAll(seeded, actorId);
+    expect(replay.state.battle!.entities.find((e) => e.id === actorId)!.areaId).toBe(
+      movedActor.areaId,
+    );
+  }
+  expect(landedAreas.size).toBe(2);
+});
+
+it("R-284：目标在 Speed 内无法进入射程 1 时仅尽量靠近后结束，不治疗", () => {
+  const base = withWounds(onAncestorTurn(ancestor1Fighting()), IMPERFECT, 12);
+  const actorId = ancestor(base).id;
+  // 把 Ancestor 1 放在 K，Imperfect 在 A（距 K 为 4，射程 1 区为 A/B/D，距 K 至少 3）；Speed 设为 1
+  const farState: GameState = {
+    ...base,
+    battle: {
+      ...base.battle!,
+      entities: base.battle!.entities.map((e) =>
+        e.id === actorId
+          ? { ...e, areaId: "K" }
+          : e.monsterCardId === IMPERFECT
+            ? { ...e, areaId: "A" }
+            : e,
+      ),
+      monsters: base.battle!.monsters!.map((m) =>
+        m.id === ANCESTOR_1_MONSTER_CARD_ID ? { ...m, speed: 1 } : m,
+      ),
+    },
+  };
+  const res = applyAncestor1TimeHealsAll(farState, actorId);
+  expect(res.events.some((e) => e.type === "commandRefused")).toBe(false);
+  // 靠近后移动了 1 步（H/J 均距射程区 B/D 为 2 步），未治疗，结束回合
+  expect(["H", "J"]).toContain(res.state.battle!.entities.find((e) => e.id === actorId)!.areaId);
+  expect(res.state.battle!.entities.find((e) => e.monsterCardId === IMPERFECT)!.wounds).toBe(12);
+  expect(res.state.battle!.encounter!.turn.type).not.toBe("monster");
+});
+
+it("R-284：多名友方伤口与距离并列时按种子随机择一锁定", () => {
+  // 显式摆放：Ancestor 1 在 E，Imperfect 在 A（距 E=2），一只 Perfect 在 J（距 E=2），两者伤口均为 12
+  const base = onAncestorTurn(ancestor1Fighting());
+  const actorId = ancestor(base).id;
+  const perfectOne = base.battle!.entities.find((e) => e.monsterCardId === PERFECT)!;
+  const imperfectOne = base.battle!.entities.find((e) => e.monsterCardId === IMPERFECT)!;
+  const tiedBase: GameState = {
+    ...base,
+    battle: {
+      ...base.battle!,
+      entities: base.battle!.entities.map((e) =>
+        e.id === actorId
+          ? { ...e, areaId: "E" }
+          : e.id === perfectOne.id
+            ? { ...e, areaId: "J", wounds: 12 }
+            : e.id === imperfectOne.id
+              ? { ...e, areaId: "A", wounds: 12 }
+              : e,
+      ),
+    },
+  };
+  const healedTargets = new Set<string>();
+  for (let cursor = 0; cursor < 20; cursor += 1) {
+    const res = applyAncestor1TimeHealsAll(
+      { ...tiedBase, battle: { ...tiedBase.battle!, rngCursor: cursor } },
+      actorId,
+    );
+    expect(res.events.some((e) => e.type === "commandRefused")).toBe(false);
+    const healedId = res.state.battle!.entities.find(
+      (e) => (e.id === perfectOne.id || e.id === imperfectOne.id) && e.wounds === 2,
+    )?.id;
+    expect(healedId).toBeTruthy();
+    healedTargets.add(healedId!);
+  }
+  expect(healedTargets.size).toBe(2);
+});

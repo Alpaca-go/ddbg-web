@@ -1,5 +1,6 @@
 import { monsterShuffleResist } from "../core/monster-defence";
 import { compareCodeUnits } from "../core/stable-json";
+import { applyHeroTeleporterMoveStress } from "../../core/rooms/darkest-06-teleporters-battle";
 import { planSummonCrowding } from "../core/summon-crowding";
 import { distance, rejectBattleCommand } from "./battle";
 import type { BattleEntity, BattleState } from "./battle";
@@ -312,7 +313,7 @@ export function summonMonsterRulebook31(
   const nextState = options.withInitiative
     ? insertMonsterInitiative({ ...state, battle: withEntity })
     : { ...state, battle: withEntity };
-  return {
+  let summonResult: ApplyResult = {
     state: nextState,
     events: [
       ...(options.chainEvents ?? []),
@@ -322,6 +323,32 @@ export function summonMonsterRulebook31(
       },
     ],
   };
+  const prevAreaByEntityId = new Map(battle.entities.map((entry) => [entry.id, entry.areaId]));
+  const displacedHeroes = entities
+    .filter(
+      (entry) =>
+        entry.side === "hero" &&
+        !entry.dead &&
+        prevAreaByEntityId.get(entry.id) !== undefined &&
+        prevAreaByEntityId.get(entry.id) !== entry.areaId,
+    )
+    .sort((a, b) => compareCodeUnits(a.id, b.id));
+  for (const displacedHero of displacedHeroes) {
+    const tele = applyHeroTeleporterMoveStress(
+      summonResult.state,
+      displacedHero.id,
+      [displacedHero.areaId],
+      summonResult.events,
+    );
+    if (
+      tele.events.some((event) => event.type === "commandRefused") ||
+      tele.state.battle?.encounter?.turn.type === "finished" ||
+      tele.state.battle?.encounter?.turn.type === "halted"
+    )
+      return tele;
+    summonResult = tele;
+  }
+  return summonResult;
 }
 
 export function chooseRulebook31Summon(state: GameState, optionId: string): ApplyResult {

@@ -5,14 +5,17 @@ import {
 import {
   distance,
   rejectBattleCommand,
+  type BattleArea,
   type BattleEntity,
   type BattleState,
 } from "../../../shared/battle/battle";
-import type { ApplyResult, GameState } from "../../../shared/core/command";
+import type { ApplyResult, GameEvent, GameState } from "../../../shared/core/command";
+import { createRng } from "../../../shared/core/rng";
+import { compareCodeUnits } from "../../../shared/core/stable-json";
 import { finishTurn } from "../../../shared/dungeon/encounter";
 import type { SkillStance } from "../../heroes/hero-skill";
-import { selectMonsterTarget, type MonsterTargetHero } from "../../../shared/core/monster-target";
 import { readCoreMonsterNoAcc } from "../../../shared/core/monster-skill";
+import { clearAncestorConditions } from "../../rooms/ruins-07-tomb-of-ancestor-battle";
 import { readFinalFormSequence } from "../final/final-form-sequence";
 
 export const ANCESTOR_1_MONSTER_CARD_ID = ANCESTOR_FIRST_FORM.cardId;
@@ -20,6 +23,17 @@ export const TIME_HEALS_ALL_SKILL_SLOT = TIME_HEALS_ALL.slot;
 export const TIME_HEALS_ALL_HEAL_AMOUNT = TIME_HEALS_ALL.effects[0].amount;
 
 const STANCE_ORDER: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
+const ELEVATION_HEIGHT: Record<BattleArea["elevation"], number> = {
+  low: 0,
+  normal: 1,
+  high: 2,
+};
+
+function pickSeededIndex(seed: number, cursor: number, count: number): number {
+  const rng = createRng(seed);
+  for (let i = 0; i < cursor; i += 1) rng.next();
+  return Math.floor(rng.next() * count);
+}
 
 function ancestor1Active(state: GameState): boolean {
   const sequence = readFinalFormSequence(state);
@@ -74,7 +88,14 @@ function selectMostWoundedAlly(
   state: GameState,
   battle: BattleState,
   actor: BattleEntity,
-): { readonly targetId: string } | ApplyResult {
+):
+  | {
+      readonly target: BattleEntity;
+      readonly maxRange: number;
+      readonly speed: number;
+      readonly rngCursor: number;
+    }
+  | ApplyResult {
   const card = battle.monsters?.find((entry) => entry.id === actor.monsterCardId);
   if (!card) return rejectBattleCommand(state, "Ancestor 1 战斗目录缺失");
   const skills = card.skills.filter(({ slot }) => slot === TIME_HEALS_ALL.slot);
@@ -84,43 +105,50 @@ function selectMostWoundedAlly(
   const approved = readCoreMonsterNoAcc(card, TIME_HEALS_ALL.slot);
   if (skill.rules?.coreNoAcc && !approved)
     return rejectBattleCommand(state, "Time Heals All 缺少核准的治疗规则");
-  const allies: MonsterTargetHero[] = [];
-  for (const monster of livingMonsters(battle)) {
-    if (
-      !battle.areas.some((area) => area.id === actor.areaId) ||
-      !battle.areas.some((area) => area.id === monster.areaId)
-    )
+  if (card.verification.unverified) return rejectBattleCommand(state, "未验证的怪物卡不选目标");
+
+  const allies = livingMonsters(battle).sort((a, b) => compareCodeUnits(a.id, b.id));
+  if (!allies.length) return rejectBattleCommand(state, "Time Heals All：无存活友方目标");
+  if (!battle.areas.some((area) => area.id === actor.areaId))
+    return rejectBattleCommand(state, "怪物区域不在战场几何内");
+  for (const monster of allies) {
+    if (!battle.areas.some((area) => area.id === monster.areaId))
       return rejectBattleCommand(state, "怪物区域不在战场几何内");
-    allies.push({
-      id: monster.id,
-      areaId: monster.areaId,
-      stance: monster.stance!,
-      areaDistance: distance(battle.areas, actor.areaId, monster.areaId),
-      wounds: monster.wounds,
-      stress: 0,
-      markStacks: 0,
-      guard: false,
-      dead: monster.dead,
-    });
+    if (!Number.isInteger(monster.wounds) || monster.wounds < 0)
+      return rejectBattleCommand(state, "Time Heals All 需要已核实的友方伤口数值");
   }
-  const picked = selectMonsterTarget(
-    {
-      verification: card.verification,
-      skills: [
-        { slot: TIME_HEALS_ALL.slot, target: approved?.rule.target ?? skill.target ?? null },
-      ],
-    },
-    TIME_HEALS_ALL_SKILL_SLOT,
-    allies,
-  );
-  if (picked.status === "refused") return rejectBattleCommand(state, picked.reason);
-  if (picked.status === "noFiniteTarget")
-    return rejectBattleCommand(state, "Time Heals All：无可达的友方目标");
-  return { targetId: picked.targetId };
+
+  // R-284：优先选 Most Wounded；受伤相同按最近距离收窄，同距离再以种子随机决定。
+  const maxWounds = Math.max(...allies.map((monster) => monster.wounds));
+  let candidates = allies.filter((monster) => monster.wounds === maxWounds);
+  if (candidates.length > 1) {
+    const withDist = candidates.map((monster) => ({
+      monster,
+      dist: distance(battle.areas, actor.areaId, monster.areaId),
+    }));
+    const finite = withDist.filter((entry) => entry.dist !== null);
+    if (finite.length > 0) {
+      const minDist = Math.min(...finite.map((entry) => entry.dist!));
+      candidates = finite.filter((entry) => entry.dist === minDist).map((entry) => entry.monster);
+    }
+  }
+  let rngCursor = battle.rngCursor;
+  let target = candidates[0]!;
+  if (candidates.length > 1) {
+    target = candidates[pickSeededIndex(state.seed, rngCursor, candidates.length)]!;
+    rngCursor += 1;
+  }
+
+  const maxRange =
+    approved?.rule && "range" in approved.rule ? approved.rule.range : TIME_HEALS_ALL.rule.range;
+  const speed = card.speed ?? 0;
+  return { target, maxRange, speed, rngCursor };
 }
 
 /**
- * 姿态轨全满时，选择伤口最多的存活友方并治疗。
+ * R-284：姿态轨全满时强制使用 Time Heals All：
+ * 照 R-023 先锁定 Most Wounded 友方；超出射程 1 时按 Speed 向射程内移动，
+ * 到达射程内则治疗 10，否则尽量靠近后结束行动。多个同等候选以种子随机决定。
  */
 export function applyAncestor1TimeHealsAll(state: GameState, actorId: string): ApplyResult {
   const resolved = ancestor1Actor(state, actorId);
@@ -129,27 +157,155 @@ export function applyAncestor1TimeHealsAll(state: GameState, actorId: string): A
 
   const targetPick = selectMostWoundedAlly(state, battle, actor);
   if ("events" in targetPick) return targetPick;
+  const { target, maxRange, speed } = targetPick;
+  let rngCursor = targetPick.rngCursor;
 
-  const target = battle.entities.find((entity) => entity.id === targetPick.targetId);
-  if (!target || target.dead || target.side !== "monster" || target.life === undefined)
+  if (target.dead || target.side !== "monster" || target.life === undefined)
     return rejectBattleCommand(state, "Time Heals All 目标无效");
 
-  const wounds = Math.max(0, target.wounds - TIME_HEALS_ALL_HEAL_AMOUNT);
-  const entities = battle.entities.map((entity) =>
-    entity.id === target.id ? { ...entity, wounds } : entity,
-  );
+  const origin = battle.areas.find((area) => area.id === actor.areaId)!;
+  const targetArea = battle.areas.find((area) => area.id === target.areaId)!;
+  const inRange = (area: BattleArea): boolean => {
+    const steps = distance(battle.areas, area.id, targetArea.id);
+    return (
+      steps !== null &&
+      steps <=
+        maxRange +
+          (ELEVATION_HEIGHT[area.elevation] > ELEVATION_HEIGHT[targetArea.elevation] ? 1 : 0)
+    );
+  };
 
-  const nextBattle = {
+  let destAreaId = origin.id;
+  let canHeal = inRange(origin);
+  let movedSteps = 0;
+
+  if (!canHeal) {
+    if (!Number.isSafeInteger(speed) || speed < 0)
+      return rejectBattleCommand(state, "缺少已核实 Speed 非负整数");
+    const firing = battle.areas.filter(inRange);
+    const reachableGoals = firing.filter(
+      (area) => distance(battle.areas, origin.id, area.id) !== null,
+    );
+    if (reachableGoals.length > 0) {
+      const livingOthers = battle.entities.filter(
+        (entity) => !entity.dead && entity.id !== actor.id,
+      );
+      if (
+        livingOthers.some(
+          (entity) =>
+            entity.side === "monster" && entity.stanceSlots !== 1 && entity.stanceSlots !== 2,
+        )
+      )
+        return rejectBattleCommand(state, "缺少占格数，不能猜容量占用");
+      const actorSlots = actor.stanceSlots ?? 1;
+      const reachable = battle.areas.filter((area) => {
+        const steps = distance(battle.areas, origin.id, area.id);
+        return steps !== null && steps <= speed;
+      });
+      if (reachable.some((area) => !Number.isSafeInteger(area.capacity) || area.capacity! < 0))
+        return rejectBattleCommand(state, "移动候选区域缺少已核实容量");
+      const occupied = (areaId: string) =>
+        livingOthers
+          .filter((entity) => entity.areaId === areaId)
+          .reduce((sum, entity) => sum + (entity.side === "hero" ? 1 : entity.stanceSlots!), 0);
+      const legal = reachable
+        .filter((area) => area.id === origin.id || occupied(area.id) + actorSlots <= area.capacity!)
+        .sort((a, b) => compareCodeUnits(a.id, b.id));
+
+      const inRangeLegal = legal.filter(inRange);
+      if (inRangeLegal.length > 0) {
+        const minMoveSteps = Math.min(
+          ...inRangeLegal.map((area) => distance(battle.areas, origin.id, area.id)!),
+        );
+        const bestAreas = inRangeLegal.filter(
+          (area) => distance(battle.areas, origin.id, area.id) === minMoveSteps,
+        );
+        if (bestAreas.length > 1) {
+          destAreaId = bestAreas[pickSeededIndex(state.seed, rngCursor, bestAreas.length)]!.id;
+          rngCursor += 1;
+        } else {
+          destAreaId = bestAreas[0]!.id;
+        }
+        movedSteps = minMoveSteps;
+        canHeal = true;
+      } else {
+        const scored = legal
+          .map((area) => ({
+            area,
+            distToGoal: Math.min(
+              ...reachableGoals.map(
+                (goal) => distance(battle.areas, area.id, goal.id) ?? Number.POSITIVE_INFINITY,
+              ),
+            ),
+          }))
+          .filter((entry) => Number.isFinite(entry.distToGoal));
+        if (scored.length > 0) {
+          const minDistToGoal = Math.min(...scored.map((entry) => entry.distToGoal));
+          const bestApproach = scored
+            .filter((entry) => entry.distToGoal === minDistToGoal)
+            .map((entry) => entry.area);
+          if (bestApproach.length > 1) {
+            destAreaId =
+              bestApproach[pickSeededIndex(state.seed, rngCursor, bestApproach.length)]!.id;
+            rngCursor += 1;
+          } else {
+            destAreaId = bestApproach[0]!.id;
+          }
+          movedSteps = distance(battle.areas, origin.id, destAreaId) ?? 0;
+        }
+      }
+    }
+  }
+
+  let entities = battle.entities;
+  if (destAreaId !== origin.id) {
+    entities = clearAncestorConditions(
+      battle.areas,
+      entities.map((entity) =>
+        entity.id === actor.id ? { ...entity, areaId: destAreaId } : entity,
+      ),
+    );
+  }
+  const events: GameEvent[] = [];
+  if (destAreaId !== origin.id) {
+    events.push({
+      type: "monsterPositioned",
+      actorId: actor.id,
+      targetId: target.id,
+      from: origin.id,
+      to: destAreaId,
+      steps: movedSteps,
+      skipped: !canHeal,
+      message: canHeal
+        ? `Ancestor 1 · Time Heals All：移动至 ${destAreaId}（射程内）`
+        : `Ancestor 1 · Time Heals All：靠近目标至 ${destAreaId}，仍超出射程`,
+    });
+  }
+
+  if (canHeal) {
+    const liveTarget = entities.find((entity) => entity.id === target.id)!;
+    const wounds = Math.max(0, liveTarget.wounds - TIME_HEALS_ALL_HEAL_AMOUNT);
+    entities = entities.map((entity) =>
+      entity.id === liveTarget.id ? { ...entity, wounds } : entity,
+    );
+    events.push({
+      type: "dungeonUpdated",
+      message: `Ancestor 1 · Time Heals All：${liveTarget.id} 治疗 ${liveTarget.wounds - wounds}`,
+    });
+  } else {
+    events.push({
+      type: "dungeonUpdated",
+      message: `Ancestor 1 · Time Heals All：${target.id} 超出射程，靠近后结束行动`,
+    });
+  }
+
+  const nextBattle: BattleState = {
     ...battle,
     entities,
+    rngCursor,
     monsterAction: null,
   };
-  return finishTurn({ ...state, battle: nextBattle }, actorId, [
-    {
-      type: "dungeonUpdated",
-      message: `Ancestor 1 · Time Heals All：${target.id} 治疗 ${target.wounds - wounds}`,
-    },
-  ]);
+  return finishTurn({ ...state, battle: nextBattle }, actorId, events);
 }
 
 export type ApplyAncestor1TimeHealsAllCommand = {
