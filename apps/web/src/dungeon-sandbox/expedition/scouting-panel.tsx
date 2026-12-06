@@ -3,31 +3,16 @@ import { DarkestBossRoomActions, darkestBossRoomEntryVisible } from "./darkest-b
 import { ExpeditionStartActions } from "./expedition-start-actions";
 import { CoreTrinketActions } from "../../shared/core-trinket-actions";
 import { useState, type ReactNode } from "react";
-import {
-  canLeaveDungeon,
-  canRestDungeon,
-  canSetupForwardCamp,
-  readRoomTile,
-  readActiveStygianRoom,
-  PROVISION_EFFECTS,
-  dungeonProvisionWindow,
-  warmUpDarkRoomNeedsTorch,
-} from "@ddbg/engine";
+import { readRoomTile, readActiveStygianRoom } from "@ddbg/engine";
 import type { PendingChoice } from "@ddbg/engine";
 import { readBasicQuest } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import { restPoints } from "../../../../../packages/data/src/shared/quests/scout-rest";
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import { RoomCardFace } from "../../card-art/room-card-face";
 import { DungeonStanceOrder } from "./dungeon-stance-order";
-import {
-  formatProvisionInventoryLine,
-  formatProvisionUseButton,
-  humanizeChoiceOptionLabel,
-} from "../../shared/choice-display-label";
-import { provisionEffectLabels } from "../../shared/provision-labels";
+import { formatProvisionInventoryLine } from "../../shared/choice-display-label";
 import { provisionTallyLine } from "./provision-tally";
 import { curioEffectLabel } from "../curio-effect-label";
-import { FundraiserChoice } from "../fundraiser-choice";
 import { HamletEventSection } from "../hamlet/hamlet-event-section";
 import { QuestSummaryPanel } from "../quest-return/quest-summary-panel";
 import type { DungeonViewProps } from "../view-props";
@@ -37,6 +22,17 @@ import { QuestCardField } from "../quest-setup/quest-card-field";
 import { dungeonFlowStep } from "../../tabletop/phase/dungeon-flow-step";
 import { FormalTabletopScoutingPanel } from "./formal-tabletop-scouting-panel";
 import { ReplacementHeroActions } from "./replacement-hero-actions";
+import {
+  BOSS_ROOM_LABELS,
+  ScoutingNavigationButtons,
+  ScoutingPendingChoice,
+  ScoutingProvisionFieldset,
+  ScoutingRoomEntryActions,
+  ScoutingRoomResolutionNotice,
+  formatConditionsLine,
+  formatScoutingEventsLine,
+  formatStatusStacksLine,
+} from "./scouting-shared-blocks";
 
 function FormalPhaseSection({
   testId,
@@ -102,36 +98,9 @@ export function ScoutingPanel({
       }
     : null;
 
-  const pendingBlock = pendingChoice ? (
-    <div data-testid="dungeon-pending-choice">
-      <p>{pendingChoice.prompt}</p>
-      {pendingChoice.id.startsWith("dungeon-fundraiser:") ? (
-        <FundraiserChoice
-          key={pendingChoice.id}
-          choice={pendingChoice}
-          availableGold={d.gold}
-          choose={(optionId) =>
-            dispatch({ type: "resolveChoice", choiceId: pendingChoice!.id, optionId })
-          }
-        />
-      ) : (
-        pendingChoice.options.map((o) => (
-          <button
-            key={o.id}
-            onClick={() =>
-              dispatch({
-                type: "resolveChoice",
-                choiceId: pendingChoice!.id,
-                optionId: o.id,
-              })
-            }
-          >
-            {humanizeChoiceOptionLabel(o.label, o.id)}
-          </button>
-        ))
-      )}
-    </div>
-  ) : null;
+  const pendingBlock = (
+    <ScoutingPendingChoice pendingChoice={pendingChoice} gold={d.gold} dispatch={dispatch} />
+  );
 
   if (d.hamletReturn || d.phase === "exited") {
     return (
@@ -261,15 +230,7 @@ export function ScoutingPanel({
       <p data-testid="dungeon-bonus">
         下一次探索：每人 {(d.mode === "radiant" ? 1 : 2) - (d.scoutBonus ? 1 : 0)} 骰 · {d.mode}
       </p>
-      <p data-testid="dungeon-conditions">
-        {d.heroes
-          .filter((h) => h.diseaseId || h.quirkIds?.length)
-          .map(
-            (h) =>
-              `${h.id} · 疾病：${d.conditions?.diseases.find((c) => c.id === h.diseaseId)?.name ?? "无"} · 怪癖：${h.quirkIds?.map((id) => d.conditions?.quirks.find((q) => q.id === id)?.name ?? id).join("、") || "无"}`,
-          )
-          .join("；") || "疾病 / 怪癖：无"}
-      </p>
+      <p data-testid="dungeon-conditions">{formatConditionsLine(d)}</p>
       <CoreTrinketActions game={game} send={dispatch} />
       <div data-testid="dungeon-trinkets">
         <p>携带饰品：</p>
@@ -302,49 +263,16 @@ export function ScoutingPanel({
       {d.phase === "blockedPressure" && (
         <button onClick={() => dispatch({ type: "resolveDungeonPressure" })}>恢复意志检定</button>
       )}
-      {d.phase === "awaitingRoom" &&
-        !pendingChoice &&
-        (currentRoom?.kind === "lair" ||
-          currentRoom?.kind === "treasure" ||
-          currentRoom?.kind === "objective" ||
-          (currentRoom?.kind === "curio" &&
-            d.curioRoom?.roomId === d.position &&
-            d.curioRoom.stage === "guarded")) &&
-        !d.roomCards?.active && (
-          <button onClick={() => dispatch({ type: "prepareDungeonBattle" })}>
-            抽房间牌并匹配战斗板块
-          </button>
-        )}
-      {d.darkest &&
-        d.phase === "awaitingRoom" &&
-        !pendingChoice &&
-        currentRoom?.kind === "empty" &&
-        !currentRoom.cleared && (
-          <button onClick={() => dispatch({ type: "resolveDungeonRoom" })}>
-            结算挖掘点：补给与免费休息
-          </button>
-        )}
-      {d.phase === "awaitingRoom" &&
-        !pendingChoice &&
-        currentRoom?.kind === "objective" &&
-        d.roomResolution?.kind === "objective" &&
-        !d.roomResolution.completed && (
-          <button onClick={() => dispatch({ type: "resolveDungeonRoom" })}>
-            拾取任务目标（骨骸）
-          </button>
-        )}
+      <ScoutingRoomEntryActions
+        d={d}
+        currentRoom={currentRoom}
+        pendingChoice={pendingChoice}
+        dispatch={dispatch}
+      />
       {d.roomCards?.active &&
         (() => {
           const active = d.roomCards.active;
-          const bossRoomName = {
-            "room:weald:10": "Hag",
-            "room:weald:11": "Shrieker",
-            "room:weald:12": "Brigand Pounder",
-            "room:cove:10": "Siren’s Room",
-            "room:cove:11": "Shambler’s Room",
-            "room:cove:12": "Drowned Crew Room",
-          } as Partial<Record<string, string>>;
-          const bossRoom = bossRoomName[active.cardId];
+          const bossRoom = BOSS_ROOM_LABELS[active.cardId];
           if (bossRoom) {
             return (
               <div className="panel" data-testid="dungeon-room-card">
@@ -446,31 +374,7 @@ export function ScoutingPanel({
             </div>
           );
         })()}
-      {d.phase === "awaitingRoom" &&
-        !pendingChoice &&
-        (["trap", "dark"].includes(currentRoom?.kind ?? "") ||
-          (currentRoom?.kind === "curio" && d.curioRoom?.roomId !== d.position)) && (
-          <button onClick={() => dispatch({ type: "resolveDungeonRoom" })}>
-            结算{" "}
-            {currentRoom?.kind === "dark"
-              ? "Dark"
-              : currentRoom?.kind === "curio"
-                ? "Curio 守卫骰"
-                : "Trap"}{" "}
-            房间
-          </button>
-        )}
-      {d.roomResolution?.roomId === d.position && (
-        <p data-testid="dungeon-room-resolution">
-          {d.roomResolution.kind === "dark"
-            ? "Dark 光照降低已支付"
-            : `Trap 已分配：${d.roomResolution.resolvedHeroIds.join("、") || "无"}`}
-          {d.roomResolution.completed ? "；全员完成，保留代币" : "；仍需完成房间结算"}
-          {d.roomResolution.kind !== "dark" && "；先压力，再对存活英雄结算分配伤口"}
-          {d.roomResolution.pendingAllocation &&
-            `；${d.roomResolution.pendingAllocation.heroId} 尚待 ${d.roomResolution.pendingAllocation.wounds} 伤口`}
-        </p>
-      )}
+      <ScoutingRoomResolutionNotice d={d} />
       {d.phase === "awaitingProvisions" && (
         <ExpeditionStartActions
           dungeon={d}
@@ -479,45 +383,12 @@ export function ScoutingPanel({
           dispatch={dispatch}
         />
       )}
-      <button
-        disabled={!!pendingChoice || d.phase !== "ready" || d.mustLeaveRoomId === d.position}
-        onClick={() => dispatch({ type: "scoutDungeon" })}
-      >
-        侦察
-      </button>{" "}
-      <button
-        disabled={!!pendingChoice || d.phase !== "ready"}
-        onClick={() => dispatch({ type: "beginDungeonExploration" })}
-      >
-        选择下一段探索
-      </button>{" "}
-      <button
-        disabled={!!pendingChoice || d.phase !== "ready"}
-        onClick={() => dispatch({ type: "beginDungeonBacktrack" })}
-      >
-        原路返回
-      </button>{" "}
-      <button disabled={!canLeaveDungeon(game)} onClick={() => dispatch({ type: "leaveDungeon" })}>
-        离开地牢
-      </button>{" "}
-      <button disabled={!canRestDungeon(game)} onClick={() => dispatch({ type: "restDungeon" })}>
-        柴火休息
-      </button>
-      {canSetupForwardCamp(game) &&
-        d
-          .explorationSetup!.provisions.filter((p) => p.face === "torch" || p.face === "tool")
-          .map((p) => (
-            <button
-              key={`forward-camp:${p.id}`}
-              type="button"
-              onClick={() => dispatch({ type: "setupForwardCamp", provisionId: p.id })}
-            >
-              设 forward camp（{p.face === "torch" ? "Torch" : "Shovel"}）
-            </button>
-          ))}
-      {quest?.id === "quest:p012" && (
-        <p data-testid="forward-camp-count">设营次数：{d.forwardCampSetups ?? 0}</p>
-      )}
+      <ScoutingNavigationButtons
+        game={game}
+        questId={quest?.id}
+        pendingChoice={pendingChoice}
+        dispatch={dispatch}
+      />
       <p data-testid="dungeon-firewood">
         {quest?.name ?? "任务"} 柴火：
         {(d.darkest?.excavation?.originalRest ?? d.rest)?.used
@@ -543,18 +414,7 @@ export function ScoutingPanel({
       <p data-testid="dungeon-provision-count">
         公共补给（{d.explorationSetup!.provisions.length}/16）
       </p>
-      <p data-testid="dungeon-status-stacks">
-        {d.heroes
-          .map(
-            (h) =>
-              `${h.id}：${
-                (h.statusStacks ?? h.combat?.statusStacks)
-                  ?.map((s) => `${s.kind} ${s.remaining}t`)
-                  .join("、") || "无状态"
-              }`,
-          )
-          .join("；")}
-      </p>
+      <p data-testid="dungeon-status-stacks">{formatStatusStacksLine(d)}</p>
       <p data-testid="dungeon-provisions">
         剩余补给：
         {(() => {
@@ -580,75 +440,12 @@ export function ScoutingPanel({
         events={events}
         commands={commands}
       />
-      {(() => {
-        const livingHeroes = d.heroes.filter((h) => !h.dead);
-        const activeProvisionTarget = livingHeroes.some((h) => h.id === provisionTarget)
-          ? provisionTarget
-          : (livingHeroes[0]?.id ?? "");
-        const torchHeroId = livingHeroes[0]?.id ?? "";
-        return (
-          <>
-            <fieldset>
-              <legend>探索间补给</legend>
-              <label>
-                补给接收英雄
-                <select
-                  aria-label="探索补给接收英雄"
-                  value={activeProvisionTarget}
-                  onChange={(e) => setProvisionTarget(e.target.value)}
-                >
-                  {livingHeroes.map((h) => (
-                    <option key={h.id} value={h.id}>
-                      {h.id}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {d
-                .explorationSetup!.provisions.filter((p) => p.face !== "torch")
-                .flatMap((p) =>
-                  PROVISION_EFFECTS[p.face].map((effect) => (
-                    <button
-                      key={`${p.id}:${effect}`}
-                      disabled={!dungeonProvisionWindow(d) || !activeProvisionTarget}
-                      onClick={() =>
-                        activeProvisionTarget &&
-                        dispatch({
-                          type: "useProvision",
-                          provisionId: p.id,
-                          targetId: activeProvisionTarget,
-                          effect,
-                        })
-                      }
-                    >
-                      {formatProvisionUseButton(p.face, provisionEffectLabels[effect])}
-                    </button>
-                  )),
-                )}
-            </fieldset>
-            {(d.explorationSetup!.light < 5 || warmUpDarkRoomNeedsTorch(d)) &&
-              d
-                .explorationSetup!.provisions.filter((p) => p.face === "torch")
-                .map((p) => (
-                  <button
-                    key={p.id}
-                    disabled={!dungeonProvisionWindow(d) || !torchHeroId}
-                    onClick={() =>
-                      torchHeroId &&
-                      dispatch({
-                        type: "useProvision",
-                        provisionId: p.id,
-                        targetId: torchHeroId,
-                        effect: "raiseLight",
-                      })
-                    }
-                  >
-                    使用火把：光照 +1
-                  </button>
-                ))}
-          </>
-        );
-      })()}
+      <ScoutingProvisionFieldset
+        d={d}
+        provisionTarget={provisionTarget}
+        setProvisionTarget={setProvisionTarget}
+        dispatch={dispatch}
+      />
       {card && shownCurio && (
         <div className="panel" data-testid="dungeon-curio">
           <div className="dungeon-room-card-row">
@@ -699,15 +496,7 @@ export function ScoutingPanel({
       <ReplacementHeroActions game={game} dispatch={dispatch} />
       {pendingBlock}
       <p data-testid="dungeon-checkpoint">{dungeonFlowStep(game)}</p>
-      <p data-testid="dungeon-events">
-        {events
-          .map((e) =>
-            e.type === "resolveTested"
-              ? `${e.entityId}：d10 ${e.roll}，${d.resolveCards.find((c) => c.id === e.cardId)?.name}，压力归零`
-              : e.message,
-          )
-          .join("；")}
-      </p>
+      <p data-testid="dungeon-events">{formatScoutingEventsLine(d, events)}</p>
       <p className="muted">
         命令 {commands.length} · 布置 RNG 游标 {d.cursor} · 探索按当前光照结算
       </p>
