@@ -7,7 +7,7 @@ import { wealdTaskSources } from "../../../helpers/weald-task-battle";
 import {
   beginShriekerDungeonTheft,
   beginShriekerReserveTheft,
-} from "../../../../src/weald/bosses/shrieker/shrieker-i-provisions";
+} from "../../../../src/weald/bosses/shrieker/shrieker-provisions-runtime";
 
 function fixture(): GameState {
   const state = createCoreDungeonQuest(

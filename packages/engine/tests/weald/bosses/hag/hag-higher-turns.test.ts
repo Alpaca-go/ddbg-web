@@ -17,9 +17,9 @@ import {
   FACE_THE_THREAT_QUEST_ID,
   resolveBossScriptIdForQuest,
 } from "../../../../src/core/bosses/quest-bridge";
-import { beginHagIRelease } from "../../../../src/weald/bosses/hag/hag-i-release";
+import { beginHagIRelease } from "../../../../src/weald/bosses/hag/hag-cauldron-runtime";
 import { applyEncounterCommand, removeCasualties } from "../../../../src/shared/dungeon/encounter";
-import { readHagRuntimeContext } from "../../../../src/weald/bosses/hag/hag-runtime-context";
+import { readHagRuntimeContext } from "../../../../src/weald/bosses/hag/hag-shared";
 
 // 受控的已开始战斗，不注入伤害／骰面；不冒充正式任务入口或自然日志验收。
 function fixture(level: 2 | 3, miss = false): GameState {

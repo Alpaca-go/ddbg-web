@@ -1,10 +1,7 @@
 import { LOST_SHIPMENT, SUPPLY_RUN } from "../../../../data/src/core/hamlet/hamlet-event-rules";
 import { settleInventoryOverflow } from "../core/inventory-overflow";
 import { wealdTaskActive } from "../../weald/quests/higher-task-effects";
-import {
-  beginShriekerReserveTheft,
-  shriekerHigherThreatLevel,
-} from "../../weald/bosses/shrieker/shrieker-i-provisions";
+import { beginShriekerReserveTheft, shriekerHigherThreatLevel } from "../../weald/bosses/hamlet";
 import type { ApplyResult, Command, GameEvent, GameState } from "../core/command";
 import type { DungeonState } from "./dungeon";
 import { nextProvisionFace, PROVISION_FACES, PROVISION_LABELS } from "../trinkets/loot";

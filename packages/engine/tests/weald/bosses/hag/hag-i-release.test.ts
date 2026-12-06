@@ -1,4 +1,4 @@
-import { applyHagIBoil } from "../../../../src/weald/bosses/hag/hag-i-boil";
+import { applyHagIBoil } from "../../../../src/weald/bosses/hag/hag-combat-runtime";
 import { readFileSync } from "node:fs";
 import { beforeEach, expect, it } from "vitest";
 import {
@@ -14,7 +14,7 @@ import {
   type ApplyResult,
 } from "../../../../src/shared/core/command";
 import { hagIInitialDeployment } from "../../../../src/weald/bosses/hag/hag-i-projection";
-import { captureHagIHero } from "../../../../src/weald/bosses/hag/hag-i-captive";
+import { captureHagIHero } from "../../../../src/weald/bosses/hag/hag-cauldron-runtime";
 import {
   ensureHagIBossScriptRegistered,
   HAG_I_SCRIPT_ID,

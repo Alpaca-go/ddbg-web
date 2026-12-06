@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import {
   planPounderIFireInTheHole as fire,
   planPounderIReinforcements as reinforce,
-} from "../../../../src/weald/bosses/pounder/pounder-i-combat-plans";
+} from "../../../../src/weald/bosses/pounder/pounder-combat-runtime";
 
 const entity = (id: string, card: string, dead = false, areaId = "B") => ({
   id,

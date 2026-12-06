@@ -1,5 +1,5 @@
 import { planCrowding } from "./crowding";
-import { shriekerINestAllowsEntry } from "../../weald/bosses/shrieker/shrieker-i-nest";
+import { shriekerINestAllowsEntry } from "../../weald/bosses/encounter";
 import type { BattleArea, BattleEntity } from "../battle/battle";
 import type { SkillShuffle, SkillStance } from "../../core/heroes/hero-skill";
 

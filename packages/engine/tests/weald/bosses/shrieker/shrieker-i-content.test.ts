@@ -4,7 +4,7 @@ import raw from "../../../../../data/extract/extension/weald/raw/monster_large.j
 import { wealdShriekerContentSchema } from "../../../../../data/src/weald/bosses/shrieker/shrieker";
 import { wealdRoomTileSchema } from "../../../../../data/src/weald/tiles/room-tile-geometry";
 import { WEALD_SHRIEKER_I_CONTENT as content } from "../../../../src/weald/bosses/shrieker/shrieker-i-content";
-import { shriekerIApprovedBattleAreas } from "../../../../src/weald/bosses/shrieker/shrieker-i-geometry";
+import { shriekerIApprovedBattleAreas } from "../../../../src/weald/bosses/shrieker/shrieker-i-projection";
 import { findWealdRoomTile } from "../../../../src/weald/tiles/room-tile-catalog";
 import { locationThreatPool } from "../../../../src/core/bosses/location-threat-pool";
 it("R-261 核准 Shrieker／Nest I 独立数据、完整原始身份与技能", () => {

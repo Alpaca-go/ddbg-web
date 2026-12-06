@@ -1,5 +1,4 @@
-import { shriekerSkipsProvisionRolls } from "../../weald/bosses/shrieker/shrieker-provision-version";
-import { beginHigherShriekerGain } from "../../weald/bosses/shrieker/shrieker-i-provisions";
+import { beginHigherShriekerGain, shriekerSkipsProvisionRolls } from "../../weald/bosses/hamlet";
 import { settleInventoryOverflow } from "../core/inventory-overflow";
 import { wealdTaskActive } from "../../weald/quests/higher-task-effects";
 import { resolveOurs } from "../../weald/rooms/weald-09-the-clearing-ours";

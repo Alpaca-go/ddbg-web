@@ -1,15 +1,11 @@
 import {
-  prepareShriekerIObjectiveRoom,
-  prepareShriekerHigherObjectiveRoom,
-} from "../../weald/bosses/shrieker/shrieker-i-deploy";
-import {
-  preparePounderIObjectiveRoom,
-  preparePounderHigherObjectiveRoom,
-} from "../../weald/bosses/pounder/pounder-i-deploy";
-import {
-  prepareHagIObjectiveRoom,
   prepareHagHigherObjectiveRoom,
-} from "../../weald/bosses/hag/hag-i-deploy";
+  prepareHagIObjectiveRoom,
+  preparePounderHigherObjectiveRoom,
+  preparePounderIObjectiveRoom,
+  prepareShriekerHigherObjectiveRoom,
+  prepareShriekerIObjectiveRoom,
+} from "../../weald/bosses/boss-deploy";
 import { prepareCoveBossObjectiveRoom } from "../../cove/bosses/boss-deploy";
 import { roomCatalogSchema } from "../../../../data/src/core/rooms/room";
 import type { ApplyResult, GameState } from "../../shared/core/command";

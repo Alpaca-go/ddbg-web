@@ -1,8 +1,12 @@
-import { readHagRuntimeContext } from "../../weald/bosses/hag/hag-runtime-context";
-import { preparePounderITurn } from "../../weald/bosses/pounder/pounder-i-turn";
-import { applyHagIBoil } from "../../weald/bosses/hag/hag-i-boil";
+import {
+  HAG_I_CAULDRON_FULL_MONSTER_CARD_ID,
+  applyHagIBoil,
+  hagIntoThePotShouldForceSkill,
+  preparePounderITurn,
+  readHagIIntoThePotSkillSlot,
+  readHagRuntimeContext,
+} from "../../weald/bosses/monster-action";
 import { isMonsterSupportSkill } from "./battle-monster-support";
-import { HAG_I_CAULDRON_FULL_MONSTER_CARD_ID } from "../../weald/bosses/hag/hag-i";
 import {
   isCollectedVestalCard,
   isBoneBearerRally,
@@ -46,10 +50,6 @@ import {
   readSwinePrinceIWilburMarkSkillSlot,
   swinePrinceIWilburMarkShouldForceSkill,
 } from "../../warrens/bosses/swine-prince/swine-prince-i-combat-runtime";
-import {
-  hagIntoThePotShouldForceSkill,
-  readHagIIntoThePotSkillSlot,
-} from "../../weald/bosses/hag/hag-i-combat-runtime";
 import {
   applyHeartOfDarknessImpendingDoomFromEncounter,
   heartOfDarknessImpendingDoomShouldReplaceSkill,

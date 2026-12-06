@@ -50,7 +50,7 @@
 ### 规则引擎目录
 
 - 核心盒与各扩展包的专属规则放在对应包下。房间效果放 `rooms/`，专属入口及测试使用 `<location>-NN-<room>-<purpose>`。单张任务和怪物资料按印刷页加 `pNNN`，分别放在 `quests/` 和 `monsters/`。QuestMap schema、配对和探索休息数据由 `packages/data/src/shared/quests/` 共用。
-- Cove 与 Weald 使用同一顶层结构：`catalog.ts`、`index.ts`、`mechanics.ts`，以及 `battle/`、`bosses/`、`monsters/`、`quests/`、`rooms/`、`tiles/`。三包（含 Core）的完整骨架、允许的目录与命名规则见下文[扩展包结构标准](#扩展包结构标准)；`pnpm lint` 会用 `check-package-structure.mjs` 校验。两包的牌堆重建各自放在 `<pack>/quests/quest-sources.ts`，共享入口只按地点分派。只在一包存在的机制不预建空目录，新增时按同一命名补在对应类型目录；确实不同的实现方式（例如 Cove 的聚合式 Boss 调度与 Weald 的逐 Boss 脚本）保留，不为了目录对称引入空壳模块。
+- Cove 与 Weald 使用同一顶层结构：`catalog.ts`、`index.ts`、`mechanics.ts`，以及 `battle/`、`bosses/`、`monsters/`、`quests/`、`rooms/`、`tiles/`。三包（含 Core）的完整骨架、允许的目录与命名规则见下文[扩展包结构标准](#扩展包结构标准)；`pnpm lint` 会用 `check-package-structure.mjs` 校验。两包的 `bosses/` 均采用包根统一门面（`boss-deploy.ts`、`encounter.ts`、`monster-action.ts`、`hamlet.ts`、`boss-act-entry.ts`、`higher-boss-entries.ts`）加逐 Boss 子目录；牌堆重建各自放在 `<pack>/quests/quest-sources.ts`，共享入口只按地点分派。只在一包存在的机制不预建空目录，新增时按同一命名补在对应类型目录，不为了目录对称引入空壳模块。
 - Boss 专属脚本、部署和结算集中在 `<pack>/bosses/<boss>/`。多个 Boss 共用的接口与调度保留在 `bosses/`。
 - 可复用的状态结算原语留在 `shared/`。测试专用脚本和夹具放在 `packages/engine/tests/helpers/`。
 
@@ -158,7 +158,7 @@ pnpm package:web
 - 包内文件名不带包前缀（逐房板块与房间规则的 `<location>-NN-` 除外）；Boss 家族文件用 `<boss>-i-*`、`<boss>-higher-*`。
 - 同类模块跨包同名：`boss-act-entry.ts`、`higher-boss-entries.ts`、`quest-sources.ts`、`room-catalog.ts`、`stygian-room-effects.ts`、`room-tile-catalog.ts`、`room-tile-selection.ts`。
 - ID 仍按 [ID 命名规范](id-naming-rules.md)，不因目录移动改变。
-- 允许内容或实现决定的差异：核心盒多 `heroes/`、`hamlet/`、`trinkets/` 与 `corebox.build.ts`；Cove 用集中式 Boss 调度与数据驱动房间效果目录，Weald 用逐 Boss 脚本与逐房模块；某包没有对应机制时不建空目录、不造空壳模块。
+- 允许内容或实现决定的差异：核心盒多 `heroes/`、`hamlet/`、`trinkets/` 与 `corebox.build.ts`；Cove 用数据驱动房间效果目录，Weald 用逐房模块；某包没有对应机制时不建空目录、不造空壳模块。
 
 ### 校验与迁移记录
 
@@ -166,3 +166,4 @@ pnpm package:web
 
 - 2026-12-05：Core 引擎 `darkest/` 拆入 `battle/`、`monsters/`、`quests/`；Cove 数据 `location-decks.ts` 移入 `quests/`；Weald 引擎补 `tiles/`、数据 `tiles/room-tile*` 改为 `room-tile-geometry*`。
 - 2026-12-06：Cove 与 Warrens 数据 `quests/` 拆出逐任务 `pNNN-*.ts`；`quest-cards.parse.ts` 改为 `quest-cards-parse.build.ts`；Weald `src/` 两份 `.json` 转为 `.ts`；Warrens `bosses/` 归入 `<boss>/` 并拆出 `<boss>-higher.ts`、Cove `siren/` 拆出 `siren-higher.ts`、Weald `bosses/<boss>/*-print.build.ts` 统一为 `<boss>.build.ts`；Cove 与 Warrens `tiles/` 拆出逐房板块并统一 `room-tile-geometry`；Cove 引擎 `quests/` 与 `rooms/` 对齐 `pNNN-*` 与 `cove-NN-<room>-battle.ts`；清理 `core/` 四个历史 re-export 壳、`room-distribution-expand.ts` 迁入 `shared/quests/`、`cove/monsters/monster-rulings.ts` 改为 `monster-rules.ts`，清理 `core-` 包前缀并补强 `check-package-structure.mjs`。
+- 2026-12-07：Weald 引擎 `bosses/` 对齐 Cove 架构——合并 10 个逐 Boss 部署/结算文件为 `boss-deploy.ts`，新增 `encounter.ts`、`monster-action.ts`、`hamlet.ts` 门面，`hag/`、`pounder/`、`shrieker/` 各自收拢为 8 文件标准结构（`*-i`、`*-higher`、`*-i-content`、`*-higher-content`、`*-i-projection`、`*-combat-runtime`、专项 runtime、`*-shared`）。

@@ -11,7 +11,7 @@ import {
 } from "../../../../src/shared/core/monster-skill";
 import { readPrintedRange, readPrintedTargets } from "../../../../src/core/heroes/hero-skill";
 import { selectMonsterSkill } from "../../../../src/shared/core/monster-stance";
-import { planPounderIFireInTheHole } from "../../../../src/weald/bosses/pounder/pounder-i-combat-plans";
+import { planPounderIFireInTheHole } from "../../../../src/weald/bosses/pounder/pounder-combat-runtime";
 
 it("R-258 两面属性、类型、抗性免疫保留；Pounder 不自行选招", () => {
   const before = structuredClone(content);

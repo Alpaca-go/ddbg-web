@@ -11,8 +11,8 @@ import {
   applyBossThreatStressOnProvisionUse,
   effectiveHamletSanitariumHealAmount,
 } from "../../../../src/core/bosses/threat-passive-runtime";
-import { captureHagIHero } from "../../../../src/weald/bosses/hag/hag-i-captive";
-import { applyHagIBoil } from "../../../../src/weald/bosses/hag/hag-i-boil";
+import { captureHagIHero } from "../../../../src/weald/bosses/hag/hag-cauldron-runtime";
+import { applyHagIBoil } from "../../../../src/weald/bosses/hag/hag-combat-runtime";
 import {
   clearDeadHagHigherCaptive,
   captureHagHigherHero,

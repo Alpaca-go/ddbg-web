@@ -13,7 +13,7 @@ import {
 import {
   resolvePounderIBombardment,
   resolvePounderIRangedEntry,
-} from "../../../../src/weald/bosses/pounder/pounder-i-threat";
+} from "../../../../src/weald/bosses/pounder/pounder-threat-runtime";
 
 afterEach(() => clearBossScriptsForTest());
 

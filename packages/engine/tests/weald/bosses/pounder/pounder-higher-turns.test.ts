@@ -10,7 +10,7 @@ import {
   pounderIInitialDeployment,
   createPounderIEntity,
 } from "../../../../src/weald/bosses/pounder/pounder-i-projection";
-import { pounderContextForLevel } from "../../../../src/weald/bosses/pounder/pounder-runtime-context";
+import { pounderContextForLevel } from "../../../../src/weald/bosses/pounder/pounder-shared";
 import { removeCasualties } from "../../../../src/shared/dungeon/encounter";
 
 function fixture(level: 2 | 3, matchman = false): GameState {

@@ -9,8 +9,8 @@ import { firstBattleThreatDeck } from "../../../src/core/bosses/necromancer/necr
 import {
   shriekerHigherThreatLevel,
   shriekerIThreatActive,
-} from "../../../src/weald/bosses/shrieker/shrieker-i-provisions";
-import { shriekerSkipsProvisionRolls } from "../../../src/weald/bosses/shrieker/shrieker-provision-version";
+} from "../../../src/weald/bosses/shrieker/shrieker-provisions-runtime";
+import { shriekerSkipsProvisionRolls } from "../../../src/weald/bosses/shrieker/shrieker-provisions-runtime";
 import {
   activeBossThreatMatchesDungeonLocation,
   bossThreatHamletBlockedBuildings,

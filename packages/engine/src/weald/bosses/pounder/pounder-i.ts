@@ -2,7 +2,7 @@ import { getBossScript, registerBossScript } from "../../../core/bosses/registry
 import { defaultFaceTheThreatEmbarkHook } from "../../../core/bosses/boss-hooks";
 import { DEFAULT_BOSS_BATTLE_RULES } from "../../../core/bosses/rules";
 import type { BossScriptDefinition } from "../../../core/bosses/types";
-import { WEALD_POUNDER_I_CONTENT as content } from "./pounder-i-data";
+import { WEALD_POUNDER_I_CONTENT as content } from "./pounder-i-content";
 
 export const POUNDER_I_SCRIPT_ID = "boss:weald:brigandPounder:1" as const;
 

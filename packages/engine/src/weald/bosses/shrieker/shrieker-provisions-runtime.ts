@@ -3,7 +3,8 @@ import {
   type InventoryOverflowResume,
 } from "../../../shared/core/inventory-overflow";
 import { finishTurn } from "../../../shared/dungeon/encounter";
-import { readShriekerRuntimeContext } from "./shrieker-runtime-context";
+import { readShriekerRuntimeContext } from "./shrieker-shared";
+import type { DungeonState } from "../../../shared/dungeon/dungeon";
 import type { ApplyResult, GameState, PendingChoice } from "../../../shared/core/command";
 import type { BattleState } from "../../../shared/battle/battle";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
@@ -254,4 +255,22 @@ export function chooseShriekerTheft(
   if (theft.finishTurnActorId) return finishTurn(next, theft.finishTurnActorId, events);
   const pending = theft.battlePending?.choice ?? theft.dungeonPending;
   return { state: next, events, ...(pending ? { pendingChoice: pending } : {}) };
+}
+
+/** R-270：显式新版本只作用于地牢中的II级描述面，不回改已掷骰／开局村庄补给。R-273：跨地点任务不生效。 */
+export function shriekerSkipsProvisionRolls(d: DungeonState | undefined): boolean {
+  return (
+    !!d &&
+    activeBossThreatMatchesDungeonLocation(d) &&
+    d.shriekerProvisionSkipRolls === true &&
+    d.wealdHigherBosses === true &&
+    d.shriekerBossBattles === true &&
+    d.campaignLevel === 2 &&
+    d.contentPacks?.includes("weald") === true &&
+    !d.darkest &&
+    !["awaitingProvisions", "inHamlet"].includes(d.phase) &&
+    d.activeBossThreatScriptId === "boss:weald:shrieker:2" &&
+    d.imminentThreatDescriptionCardId === "boss_ability:weald:p002" &&
+    d.bossCombatThreatCeased !== "boss:weald:shrieker:2"
+  );
 }

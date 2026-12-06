@@ -350,7 +350,7 @@ export type BattleState = BattleSetup & {
     | {
         readonly type: "hagRelease";
         readonly choice: PendingChoice;
-        readonly resume?: import("../../weald/bosses/hag/hag-i-release").HagReleaseResume;
+        readonly resume?: import("../../weald/bosses/hag/hag-cauldron-runtime").HagReleaseResume;
       }
     | { readonly type: "allTrinkets"; readonly choice: PendingChoice }
     | {

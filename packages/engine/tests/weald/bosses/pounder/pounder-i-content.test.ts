@@ -8,9 +8,9 @@ import { findWealdRoomTile } from "../../../../src/weald/tiles/room-tile-catalog
 import { resolveScriptIdForDescriptionCard } from "../../../../src/core/bosses/threat-description-catalog";
 import {
   WEALD_POUNDER_I_CONTENT as content,
-  pounderIApprovedBattleAreas,
   pounderIFusilierSource,
 } from "../../../../src/weald/bosses/pounder/pounder-i-content";
+import { pounderIApprovedBattleAreas } from "../../../../src/weald/bosses/pounder/pounder-i-projection";
 
 it("R-258 核准属性与实际卡面页码对应，不把 Dodge 当 Speed", () => {
   expect(content.faces.map((f) => [f.rawId, f.life, f.speed, f.dodge, f.innateProtection])).toEqual(

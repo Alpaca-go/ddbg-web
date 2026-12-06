@@ -10,7 +10,7 @@ import {
 } from "../../../../src/shared/core/command";
 import { createCoreDungeonQuest } from "../../../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty } from "../../../helpers/core-quest";
-import { beginHigherShriekerGain } from "../../../../src/weald/bosses/shrieker/shrieker-i-provisions";
+import { beginHigherShriekerGain } from "../../../../src/weald/bosses/shrieker/shrieker-provisions-runtime";
 const item = (id: string) => ({ id, face: "food" as const });
 function fixture(level: 2 | 3): GameState {
   const state = createCoreDungeonQuest(

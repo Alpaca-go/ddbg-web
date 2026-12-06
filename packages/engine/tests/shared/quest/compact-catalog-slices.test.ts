@@ -8,7 +8,7 @@ import pounderCompanions from "../../../../data/normalized/extension/weald/pound
 import {
   CORE_BRIGAND_ALL_CARD_IDS,
   CORE_BRIGAND_LEVEL_1_CARD_IDS,
-} from "../../../src/weald/bosses/pounder/pounder-i-cleanup";
+} from "../../../src/weald/bosses/pounder/pounder-combat-runtime";
 import { LEGACY_HERO_STAT_ALIASES } from "../../../src/shared/quest/legacy-card-ids";
 
 it("轻量化切片（Brigands / Pounder 增援 / III 级通用怪 / 旧英雄属性别名）与核心盒完整目录逐条一致", () => {

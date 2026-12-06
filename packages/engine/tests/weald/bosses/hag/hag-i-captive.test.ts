@@ -6,7 +6,7 @@ import {
   captureHagIHero,
   hagIReleaseAreas,
   releaseHagIHero,
-} from "../../../../src/weald/bosses/hag/hag-i-captive";
+} from "../../../../src/weald/bosses/hag/hag-cauldron-runtime";
 import {
   ensureHagIBossScriptRegistered,
   HAG_I_SCRIPT_ID,

@@ -207,7 +207,7 @@ export {
   readHagICauldronFullMorphPlan,
   readHagIIntoThePotEnabled,
   readHagIIntoThePotSkillSlot,
-} from "../../weald/bosses/hag/hag-i-combat-runtime";
+} from "../../weald/bosses/hag/hag-combat-runtime";
 export {
   ensureSwinePrinceIBossScriptRegistered,
   SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID,

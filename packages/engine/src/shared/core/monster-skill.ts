@@ -25,7 +25,7 @@ import { compileApprovedMonsterEffectPlan, compileMonsterEffectPlan } from "./mo
 import { readWealdMonsterAttack } from "../../weald/monsters/monster-attack";
 import type { WealdMonsterAttack } from "../../../../data/src/weald/monsters/monster-rules";
 import { readLegacyNecromancerSkill } from "../../core/bosses/necromancer/necromancer-i-skill";
-import { readHagIIntoPotAttack } from "../../weald/bosses/hag/hag-i-into-pot";
+import { readHagIIntoPotAttack } from "../../weald/bosses/monster-action";
 import type {
   HeroSkillCardView,
   HeroSkillResolution,

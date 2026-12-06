@@ -13,7 +13,7 @@ import { nextExpeditionLocationDecks } from "../../../../src/shared/hamlet/hamle
 import {
   SHRIEKER_I_DEPLOYMENT_ENTRY,
   SHRIEKER_I_SCRIPT_ID,
-} from "../../../../src/weald/bosses/shrieker/shrieker-i-deploy";
+} from "../../../../src/weald/bosses/shrieker/shrieker-i-content";
 
 function run(state: GameState, command: Command) {
   const result = applyCommand(state, command);

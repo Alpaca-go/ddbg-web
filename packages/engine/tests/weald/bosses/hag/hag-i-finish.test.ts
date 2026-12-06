@@ -1,4 +1,4 @@
-import { captureHagIHero } from "../../../../src/weald/bosses/hag/hag-i-captive";
+import { captureHagIHero } from "../../../../src/weald/bosses/hag/hag-cauldron-runtime";
 import { nextBattleRoll } from "../../../../src/shared/battle/battle-roll";
 import { expect, it } from "vitest";
 import { applyCommand, type GameState, type Command } from "../../../../src/shared/core/command";

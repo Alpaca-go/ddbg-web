@@ -13,26 +13,32 @@ import {
   chooseWealdOakRefill,
 } from "../../weald/quests/p011-no-other-way-burning-oak";
 import {
+  applyPounderIHamletThreat,
   beginShriekerDungeonTheft,
   chooseShriekerTheft,
-} from "../../weald/bosses/shrieker/shrieker-i-provisions";
+} from "../../weald/bosses/hamlet";
 import {
-  deployShriekerI,
+  deployHagHigher,
+  deployHagI,
+  deployPounderHigher,
+  deployPounderI,
   deployShriekerHigher,
-} from "../../weald/bosses/shrieker/shrieker-i-deploy";
+  deployShriekerI,
+} from "../../weald/bosses/boss-deploy";
 import { withAbyssalPuff } from "../../weald/rooms/weald-08-fungal-overgrowth-battle";
 import { applyWhisperingWoodsRoundStart } from "../../weald/quests/p015-whispering-woods";
 import { applyFinalSwipeSpawn } from "../../weald/quests/higher-task-effects";
-import { deployPounderI, deployPounderHigher } from "../../weald/bosses/pounder/pounder-i-deploy";
 import { deployCoveBoss } from "../../cove/bosses/boss-deploy";
-import { deployHagI, deployHagHigher } from "../../weald/bosses/hag/hag-i-deploy";
-import { applyPounderIHamletThreat } from "../../weald/bosses/pounder/pounder-i-hamlet-threat";
 import {
+  applyPounderIFireInTheHole,
   applyPounderIRangedEntry,
+  applyPounderIReinforcements,
+  chooseHagIRelease,
+  choosePounderIReinforcements,
   pounderDungeonThreatActive,
-} from "../../weald/bosses/pounder/pounder-i-dungeon-threat";
+  settlePounderIFireContext,
+} from "../../weald/bosses/monster-action";
 import { bossEnabledForPacks } from "../../../../data/src/shared/content-packs";
-import { chooseHagIRelease } from "../../weald/bosses/hag/hag-i-release";
 import type { MonsterSupportResolvedEvent } from "../battle/battle-monster-support";
 import { stagecoachHoldingsProblem } from "../hamlet/stagecoach-holdings";
 import {
@@ -158,14 +164,6 @@ import { conditionPoolProblem, replaceConditionQuirk } from "./conditions";
 import { battleHeroCardHolders } from "../battle/battle-hero-card-holders";
 import { recordMonsterSkill } from "../dungeon/encounter";
 import { chooseNecromancerISummon } from "../../core/bosses/necromancer/necromancer-i-combat-runtime";
-import {
-  applyPounderIReinforcements,
-  choosePounderIReinforcements,
-} from "../../weald/bosses/pounder/pounder-i-reinforcements";
-import {
-  applyPounderIFireInTheHole,
-  settlePounderIFireContext,
-} from "../../weald/bosses/pounder/pounder-i-fire";
 import { chooseRulebook31Summon } from "../battle/battle-monster-summon";
 import { chooseWealdMonsterSummon } from "../../weald/monsters/monster-summon";
 import { chooseCollectorISummon } from "../../core/bosses/collector/collector-i-combat-runtime";

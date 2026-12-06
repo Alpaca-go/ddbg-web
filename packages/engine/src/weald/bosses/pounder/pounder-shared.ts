@@ -4,7 +4,7 @@ import pounderCompanions from "../../../../../data/normalized/extension/weald/po
 import type { GameState } from "../../../shared/core/command";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
 import { bossEnabledForPacks } from "../../../../../data/src/shared/content-packs";
-import { WEALD_POUNDER_I_CONTENT as ordinary } from "./pounder-i-data";
+import { WEALD_POUNDER_I_CONTENT as ordinary } from "./pounder-i-content";
 import { projectPounderCombatFaces } from "./pounder-i-projection";
 import { resolveEncounterBossScriptId } from "../../../core/bosses/encounter-rules";
 import { isCampaignExpeditionMode } from "../../../shared/hamlet/campaign-expedition-mode";

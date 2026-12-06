@@ -6,8 +6,8 @@ import { wealdTaskSources } from "../../../helpers/weald-task-battle";
 import { caretakerBuilding } from "../../../../src/shared/hamlet/hamlet-event";
 import { nextBattleRoll } from "../../../../src/shared/battle/battle-roll";
 import { createBattleState, type BattleEntity } from "../../../../src/shared/battle/battle";
-import { applyPounderIRangedEntry } from "../../../../src/weald/bosses/pounder/pounder-i-dungeon-threat";
-import { pounderContextForLevel } from "../../../../src/weald/bosses/pounder/pounder-runtime-context";
+import { applyPounderIRangedEntry } from "../../../../src/weald/bosses/pounder/pounder-threat-runtime";
+import { pounderContextForLevel } from "../../../../src/weald/bosses/pounder/pounder-shared";
 
 const packs = ["core", "weald"] as const;
 /** R-273：Weald Boss 的地牢侧威胁只在 Weald 任务生效；取真实 Weald 任务的完整分布。 */

@@ -6,21 +6,17 @@ import { applyWealdBattleSetup, wealdBattleCreationEnabled } from "./battle/dung
 import {
   finishHagHigherBattle,
   finishHagIBattle,
-  hagHigherRealCombatActive,
-  hagIRealCombatActive,
-} from "./bosses/hag/hag-i-finish";
-import {
   finishPounderHigherBattle,
   finishPounderIBattle,
-  pounderHigherRealCombatActive,
-  pounderIRealCombatActive,
-} from "./bosses/pounder/pounder-i-finish";
-import {
   finishShriekerHigherBattle,
   finishShriekerIBattle,
+  hagHigherRealCombatActive,
+  hagIRealCombatActive,
+  pounderHigherRealCombatActive,
+  pounderIRealCombatActive,
   shriekerHigherRealCombatActive,
   shriekerIRealCombatActive,
-} from "./bosses/shrieker/shrieker-i-finish";
+} from "./bosses/boss-deploy";
 import { buildWealdHigherMonsterCatalog } from "./monsters/higher-monster-catalog";
 import { approvedWealdTaskMonster } from "./monsters/task-monster-catalog";
 import {
@@ -43,27 +39,26 @@ import { ensureShriekerHigherScriptsRegistered } from "./bosses/shrieker/shrieke
 import { ensurePounderHigherScriptsRegistered } from "./bosses/pounder/pounder-higher";
 import { ensureHagIBossScriptRegistered } from "./bosses/hag/hag-i";
 import { ensureHagHigherScriptsRegistered } from "./bosses/hag/hag-higher";
-import { shriekerINestAllowsEntry } from "./bosses/shrieker/shrieker-i-nest";
-import {
-  bumpShriekerIActionCount,
-  expandShriekerIInitiative,
-  shriekerIActionQuotaReached,
-  shriekerINestHasNoInitiative,
-} from "./bosses/shrieker/shrieker-i-actions";
-import { clearShriekerINest } from "./bosses/shrieker/shrieker-i-cleanup";
-import { isPounderMatchmanAction } from "./bosses/pounder/pounder-i-turn";
-import { clearPounderIBrigands } from "./bosses/pounder/pounder-i-cleanup";
 import {
   applyHagICauldronBattleStart,
+  beginHagIRelease,
   bumpHagIActionRoundCount,
+  bumpShriekerIActionCount,
   chainHagICauldronFullAfterIntoThePot,
   clearHagIEmptyCauldron,
+  clearPounderIBrigands,
+  clearShriekerINest,
+  continueHagIIntoPot,
   expandHagIInitiativeDeckSides,
+  expandShriekerIInitiative,
+  finishHagISkillTurn,
   hagIEmptyCauldronSkipsAction,
   hagShouldEnterActedIdsAfterTurn,
-} from "./bosses/hag/hag-i-combat-runtime";
-import { beginHagIRelease } from "./bosses/hag/hag-i-release";
-import { continueHagIIntoPot, finishHagISkillTurn } from "./bosses/hag/hag-i-into-pot";
+  isPounderMatchmanAction,
+  shriekerIActionQuotaReached,
+  shriekerINestAllowsEntry,
+  shriekerINestHasNoInitiative,
+} from "./bosses/encounter";
 import { rejectIfWealdZeroCapacityEndTurn } from "./mechanics";
 import { continueWealdMonsterSummon } from "./monsters/monster-summon";
 import { elderGiantActive, forcedWealdTaskOutsideIds } from "./quests/forced-monsters";

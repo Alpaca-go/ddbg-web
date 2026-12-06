@@ -1,4 +1,5 @@
 import type { GameState } from "../../../shared/core/command";
+import type { MonsterCardView } from "../../../shared/core/monster-skill";
 import { resolveEncounterBossScriptId } from "../../../core/bosses/encounter-rules";
 import {
   HAG_I_SCRIPT_ID,
@@ -8,19 +9,28 @@ import {
 } from "./hag-i";
 import { buildHagICombatCatalog } from "./hag-i-projection";
 import { hagHigherContext } from "./hag-higher";
-import type { HagCaptiveContext } from "./hag-i-captive";
+
+export interface HagCaptiveContext {
+  readonly scriptId: string;
+  readonly matchesEncounter: (state: GameState) => boolean;
+  readonly hagId: string;
+  readonly emptyId: string;
+  readonly fullId: string;
+  readonly catalog: readonly MonsterCardView[];
+}
+
+export const hagIContext = (): HagCaptiveContext => ({
+  scriptId: HAG_I_SCRIPT_ID,
+  matchesEncounter: (state) => resolveEncounterBossScriptId(state) === HAG_I_SCRIPT_ID,
+  hagId: HAG_I_COMBAT_MONSTER_CARD_ID,
+  emptyId: HAG_I_CAULDRON_EMPTY_MONSTER_CARD_ID,
+  fullId: HAG_I_CAULDRON_FULL_MONSTER_CARD_ID,
+  catalog: buildHagICombatCatalog(),
+});
 
 /** 独立高等级战斗接线；不放宽 Face the Threat 正式出征准入。 */
 export function readHagRuntimeContext(state: GameState): HagCaptiveContext | null {
-  if (resolveEncounterBossScriptId(state) === HAG_I_SCRIPT_ID)
-    return {
-      scriptId: HAG_I_SCRIPT_ID,
-      matchesEncounter: (s) => resolveEncounterBossScriptId(s) === HAG_I_SCRIPT_ID,
-      hagId: HAG_I_COMBAT_MONSTER_CARD_ID,
-      emptyId: HAG_I_CAULDRON_EMPTY_MONSTER_CARD_ID,
-      fullId: HAG_I_CAULDRON_FULL_MONSTER_CARD_ID,
-      catalog: buildHagICombatCatalog(),
-    };
+  if (resolveEncounterBossScriptId(state) === HAG_I_SCRIPT_ID) return hagIContext();
   const active = state.dungeon?.activeBossThreatScriptId;
   const level = active === "boss:weald:hag:2" ? 2 : active === "boss:weald:hag:3" ? 3 : null;
   if (!level) return null;

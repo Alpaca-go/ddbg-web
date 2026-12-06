@@ -7,7 +7,7 @@ import { getBossScript, registerBossScript } from "../../../core/bosses/registry
 import { DEFAULT_BOSS_BATTLE_RULES } from "../../../core/bosses/rules";
 import type { BossScriptDefinition } from "../../../core/bosses/types";
 import { projectHagCombatFaces } from "./hag-i-projection";
-import { captureHagHero, releaseHagHero } from "./hag-i-captive";
+import { captureHagHero, releaseHagHero } from "./hag-cauldron-runtime";
 import { bossEnabledForPacks } from "../../../../../data/src/shared/content-packs";
 import { FACE_THE_THREAT_QUEST_ID } from "../../../core/bosses/quest-bridge";
 import { rejectBattleCommand } from "../../../shared/battle/battle";

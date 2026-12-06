@@ -1,10 +1,10 @@
 import { expect, it } from "vitest";
 import { WEALD_SHRIEKER_I_CONTENT as content } from "../../../../src/weald/bosses/shrieker/shrieker-i-content";
+import { shriekerIInitialDeployment } from "../../../../src/weald/bosses/shrieker/shrieker-i-projection";
 import {
-  shriekerIInitialDeployment,
   shriekerINestAllowsEntry,
   shriekerINestRemovalIds,
-} from "../../../../src/weald/bosses/shrieker/shrieker-i-deployment";
+} from "../../../../src/weald/bosses/shrieker/shrieker-combat-runtime";
 
 it("W3／R-261 两个大型实体占满四姿态，共处容量五的 E；英雄在 J／C", () => {
   const before = structuredClone(content);

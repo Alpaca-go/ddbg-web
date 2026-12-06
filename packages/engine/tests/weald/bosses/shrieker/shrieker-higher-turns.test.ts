@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { applyCommand, type GameState } from "../../../../src/shared/core/command";
 import { shriekerMechanismFixture } from "../../../helpers/shrieker-i";
-import { shriekerContextForLevel } from "../../../../src/weald/bosses/shrieker/shrieker-runtime-context";
-import { shriekerINestAllowsEntry } from "../../../../src/weald/bosses/shrieker/shrieker-i-nest";
+import { shriekerContextForLevel } from "../../../../src/weald/bosses/shrieker/shrieker-shared";
+import { shriekerINestAllowsEntry } from "../../../../src/weald/bosses/shrieker/shrieker-combat-runtime";
 import { removeCasualties, finishTurn } from "../../../../src/shared/dungeon/encounter";
 function fixture(level: 2 | 3) {
   const state = shriekerMechanismFixture().started,
