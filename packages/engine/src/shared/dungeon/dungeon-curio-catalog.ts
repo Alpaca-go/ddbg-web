@@ -1,4 +1,4 @@
-import { readExpeditionRoomRegion, type ExpeditionRoomRegion } from "./expedition-room-catalog";
+import { readExpeditionRoomRegion } from "./expedition-room-catalog";
 import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
 import { curioPoolSchemaForLocation } from "../../../../data/src/shared/curios/curio-pool";
 import type { DungeonState } from "./dungeon";
@@ -10,28 +10,23 @@ export function questCurioCatalogSchema(questId: string | undefined) {
   return curioPoolSchemaForLocation(!region || region === "darkestDungeon" ? "ruins" : region);
 }
 
-function curioExpeditionRegion(d: DungeonState): ExpeditionRoomRegion {
+function curioExpeditionRegion(d: DungeonState) {
   const fromState = readExpeditionRoomRegion(d);
   if (fromState !== "ruins") return fromState;
   const questRegion = basicQuests.find(
     (q) => q.id === d.questDistribution?.questId,
   )?.expeditionRegion;
-  if (questRegion === "weald" || questRegion === "cove") return questRegion;
+  if (questRegion && questRegion !== "darkestDungeon") return questRegion;
   return "ruins";
 }
 
 export function dungeonCurioCatalogValid(d: DungeonState): boolean {
   try {
     const region = curioExpeditionRegion(d);
-    if (region === "weald")
+    if (region !== "ruins")
       return (
-        d.contentPacks?.includes("weald") === true &&
-        curioPoolSchemaForLocation("weald").safeParse(d.curio?.cards).success
-      );
-    if (region === "cove")
-      return (
-        d.contentPacks?.includes("cove") === true &&
-        curioPoolSchemaForLocation("cove").safeParse(d.curio?.cards).success
+        d.contentPacks?.includes(region) === true &&
+        curioPoolSchemaForLocation(region).safeParse(d.curio?.cards).success
       );
     return questCurioCatalogSchema(d.questDistribution?.questId).safeParse(d.curio?.cards).success;
   } catch {

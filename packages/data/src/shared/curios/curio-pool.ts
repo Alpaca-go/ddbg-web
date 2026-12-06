@@ -7,6 +7,7 @@ import {
   curioCatalogSchema,
   wealdCurioCatalogSchema,
   coveCurioCatalogSchema,
+  warrensCurioCatalogSchema,
   type CurioCard,
 } from "./curio";
 
@@ -21,66 +22,48 @@ export function curioPoolIdentity(
   return "cove";
 }
 
-/** 仅构造未洗牌目录；包选择、种子洗牌及存档由战役层负责。 */
+const localCurioCatalogs = {
+  weald: { name: "Weald", schema: wealdCurioCatalogSchema },
+  cove: { name: "Cove", schema: coveCurioCatalogSchema },
+  warrens: { name: "Warrens", schema: warrensCurioCatalogSchema },
+};
+
+type LocalCurioLocation = keyof typeof localCurioCatalogs;
+
+/** 仅构造未洗牌目录。包选择、种子洗牌及存档由战役层负责。 */
 export function locationCurioPool(
   core: readonly CurioCard[],
-  target:
-    | { location: "ruins" }
-    | { location: "weald"; cards: readonly CurioCard[] }
-    | { location: "cove"; cards: readonly CurioCard[] },
+  target: { location: "ruins" } | { location: LocalCurioLocation; cards: readonly CurioCard[] },
 ): CurioCard[] {
   const cards = curioCatalogSchema.parse(core);
-  switch (target.location) {
-    case "ruins":
-      return cards;
-    case "weald":
-      return [
-        ...cards.filter((card) => curioPoolIdentity(card) === "common"),
-        ...wealdCurioCatalogSchema.parse(target.cards),
-      ];
-    case "cove":
-      return [
-        ...cards.filter((card) => curioPoolIdentity(card) === "common"),
-        ...coveCurioCatalogSchema.parse(target.cards),
-      ];
-    default:
-      throw new Error("尚未支持的奇物地点");
-  }
+  if (target.location === "ruins") return cards;
+  if (!Object.hasOwn(localCurioCatalogs, target.location)) throw new Error("尚未支持的奇物地点");
+  return [
+    ...cards.filter((card) => curioPoolIdentity(card) === "common"),
+    ...localCurioCatalogs[target.location].schema.parse(target.cards),
+  ];
 }
 
 /** 完整出征目录校验：不能用任意 24 张代替当地＋通用卡。 */
 export function curioPoolSchemaForLocation(location: string) {
   if (location === "ruins") return curioCatalogSchema;
-  if (location === "cove") {
-    return z
-      .array(curioCardSchema)
-      .length(24)
-      .superRefine((cards, ctx) => {
-        const common = cards.filter((card) => curioPoolIdentity(card) === "common");
-        const local = cards.filter((card) => curioPoolIdentity(card) === "cove");
-        if (
-          common.length !== 8 ||
-          new Set(common.map((card) => card.id)).size !== 8 ||
-          !coveCurioCatalogSchema.safeParse(local).success
-        )
-          ctx.addIssue({
-            code: "custom",
-            message: "Cove 奇物必须完整包含 8 张通用和 16 张当地卡",
-          });
-      });
-  }
-  if (location !== "weald") throw new Error(`尚未支持的奇物地点：${location}`);
+  if (!Object.hasOwn(localCurioCatalogs, location))
+    throw new Error(`尚未支持的奇物地点：${location}`);
+  const { name, schema } = localCurioCatalogs[location as LocalCurioLocation];
   return z
     .array(curioCardSchema)
     .length(24)
     .superRefine((cards, ctx) => {
       const common = cards.filter((card) => curioPoolIdentity(card) === "common");
-      const local = cards.filter((card) => curioPoolIdentity(card) === "weald");
+      const local = cards.filter((card) => curioPoolIdentity(card) === location);
       if (
         common.length !== 8 ||
         new Set(common.map((card) => card.id)).size !== 8 ||
-        !wealdCurioCatalogSchema.safeParse(local).success
+        !schema.safeParse(local).success
       )
-        ctx.addIssue({ code: "custom", message: "Weald 奇物必须完整包含 8 张通用和 16 张当地卡" });
+        ctx.addIssue({
+          code: "custom",
+          message: `${name} 奇物必须完整包含 8 张通用和 16 张当地卡`,
+        });
     });
 }

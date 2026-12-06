@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import coreRaw from "../../../../data/normalized/corebox/curio.json";
 import wealdRaw from "../../../../data/normalized/extension/weald/curio.json";
+import warrensRaw from "../../../../data/normalized/extension/warrens/curio.json";
 import coveRaw from "../../../../data/normalized/extension/cove/curio.json";
 import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
 import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
@@ -8,6 +9,7 @@ import {
   curioFileSchema,
   coveCurioFileSchema,
   wealdCurioFileSchema,
+  warrensCurioFileSchema,
 } from "../../../../data/src/shared/curios/curio";
 import { locationCurioPool } from "../../../../data/src/shared/curios/curio-pool";
 import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
@@ -17,6 +19,9 @@ import {
   dungeonCurioCatalogValid,
   questCurioCatalogSchema,
 } from "../../../src/shared/dungeon/dungeon-curio-catalog";
+import { createCampaignQuest } from "../../../src/shared/hamlet/campaign-entry";
+import { withWarrensQuestSources } from "../../../src/warrens/quests/quest-sources";
+import { coreParty, coreQuestSources } from "../../helpers/core-quest";
 import { drawDungeonCurio } from "../../../src/shared/dungeon/dungeon-curio";
 
 const core = curioFileSchema.parse(coreRaw).cards;
@@ -27,6 +32,10 @@ const weald = locationCurioPool(core, {
 const cove = locationCurioPool(core, {
   location: "cove",
   cards: coveCurioFileSchema.parse(coveRaw).cards,
+});
+const warrens = locationCurioPool(core, {
+  location: "warrens",
+  cards: warrensCurioFileSchema.parse(warrensRaw).cards,
 });
 const create = (cards = core) =>
   createDungeonSandbox(
@@ -55,7 +64,8 @@ it("已登记核心任务和旧沙盒保持原核心目录，不添加快照字�
       continue;
     }
     if (quest.expeditionRegion === "warrens") {
-      expect(() => questCurioCatalogSchema(questId)).toThrow(/尚未支持的奇物地点：warrens/);
+      expect(questCurioCatalogSchema(questId).safeParse(cove).success).toBe(false);
+      expect(questCurioCatalogSchema(questId).parse(warrens)).toEqual(warrens);
       continue;
     }
     expect(questCurioCatalogSchema(questId).parse(core)).toEqual(core);
@@ -67,20 +77,32 @@ it("已登记核心任务和旧沙盒保持原核心目录，不添加快照字�
   expect(dungeonCurioCatalogValid(create().dungeon!)).toBe(true);
 });
 
-it("Cove 任务目录仅在校验含 8 通用 + 16 当地且勾选 Cove 包时有效", () => {
-  const coveQuest = basicQuests.find((q) => q.id === "quest:cove:p001")!;
+it.each([
+  ["cove", "quest:cove:p001", cove],
+  ["warrens", "quest:warrens:p001", warrens],
+] as const)("%s 任务要求完整地点奇物目录且已启用内容包", (pack, questId, cards) => {
+  const quest = basicQuests.find((q) => q.id === questId)!;
   const initial = create();
   const dungeon: DungeonState = {
     ...initial.dungeon!,
-    contentPacks: ["core", "cove"],
+    contentPacks: ["core", pack],
     questDistribution: {
-      ...coveQuest.distribution,
-      counts: coveQuest.distribution.counts.map((c) => ({ ...c })),
+      ...quest.distribution,
+      counts: quest.distribution.counts.map((c) => ({ ...c })),
     },
-    curio: { ...initial.dungeon!.curio!, cards: cove },
+    curio: { ...initial.dungeon!.curio!, cards },
   };
   expect(dungeonCurioCatalogValid(dungeon)).toBe(true);
   expect(dungeonCurioCatalogValid({ ...dungeon, contentPacks: ["core"] })).toBe(false);
+  expect(dungeonCurioCatalogValid({ ...dungeon, curio: { ...dungeon.curio!, cards: core } })).toBe(
+    false,
+  );
+  expect(
+    dungeonCurioCatalogValid({
+      ...dungeon,
+      curio: { ...dungeon.curio!, cards: [...cards.slice(1), cards[1]!] },
+    }),
+  ).toBe(false);
 });
 
 it("即使启用 Weald，遗迹创建与抽牌也拒绝同为 24 张的异地目录", () => {
@@ -107,4 +129,17 @@ it("即使启用 Weald，遗迹创建与抽牌也拒绝同为 24 张的异地目
   expect(result.state).toBe(state);
   expect(result.events[0]?.type).toBe("commandRefused");
   expect(state).toEqual(before);
+});
+
+it("Warrens 已能组奇物牌堆，正式出征仍受地点准入校验", () => {
+  const sources = withWarrensQuestSources(coreQuestSources);
+  expect(
+    locationCurioPool(sources.curios, { location: "warrens", cards: sources.warrens!.curios! }),
+  ).toEqual(warrens);
+  expect(() =>
+    createCampaignQuest(1237, "quest:warrens:p001", "standard", coreParty, sources, [
+      "core",
+      "warrens",
+    ]),
+  ).toThrow(/Warrens.*未开放/);
 });
