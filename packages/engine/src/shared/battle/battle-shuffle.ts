@@ -7,6 +7,7 @@ import { recordEncounterSkill, recordMonsterSkill } from "../dungeon/encounter";
 import { resolveShuffle } from "../core/shuffle";
 import { triggerBattlePassive } from "./battle-passive";
 import { readCoveSelfShuffleExemptionCardId } from "../../cove/bosses/encounter";
+import { resolveCoveMonsterSkillTriggers } from "../../cove/bosses/monster-action";
 import { monsterShuffleImmune } from "../core/monster-defence";
 import { newlyDefeatedIds } from "../dungeon/encounter";
 import { hasQuirk } from "../core/passive";
@@ -326,13 +327,21 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
   const completed = next.shuffleContinuation ?? continuation;
   if (completed.type === "monsterSupportResolved")
     return completeMonsterSupport(final.state, completed);
-  return completed.type === "heroSkillResolved" || completed.type === "heroSkillEmptyAreaResolved"
-    ? recordEncounterSkill(final, completed, [
-        ...(completed.casualtyIds ?? []),
-        ...newlyDefeatedIds(battle, next.entities),
-      ])
-    : recordMonsterSkill(final, completed, [
-        ...(completed.casualtyIds ?? []),
-        ...newlyDefeatedIds(battle, next.entities),
-      ]);
+  if (completed.type === "heroSkillResolved" || completed.type === "heroSkillEmptyAreaResolved") {
+    return recordEncounterSkill(final, completed, [
+      ...(completed.casualtyIds ?? []),
+      ...newlyDefeatedIds(battle, next.entities),
+    ]);
+  }
+  const recorded = recordMonsterSkill(final, completed, [
+    ...(completed.casualtyIds ?? []),
+    ...newlyDefeatedIds(battle, next.entities),
+  ]);
+  return resolveCoveMonsterSkillTriggers(
+    state,
+    recorded,
+    completed.actorId,
+    completed.skillSlot,
+    completed.targetIds ? "multiple" : "single",
+  );
 }

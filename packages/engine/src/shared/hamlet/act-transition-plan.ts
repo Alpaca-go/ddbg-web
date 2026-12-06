@@ -110,6 +110,7 @@ export function buildLocationActTransitionPlan(
   campaign: {
     readonly contentPacks: readonly ContentPackId[];
     readonly wealdHigherBosses?: true;
+    readonly poolLocation?: "weald" | "cove";
     readonly defeatedRuinsBossIdentities: readonly RuinsBossIdentity[];
     readonly defeatedWealdBossIdentities: readonly WealdBossIdentity[];
     readonly defeatedCoveBossIdentities?: readonly CoveBossIdentity[];
@@ -172,7 +173,9 @@ export function buildLocationActTransitionPlan(
       ...questIdsForLocationDeck("cove", toLevel, packs),
     ],
     retainExistingMonsterInstances: true as const,
-    addedMonsterInstances: (hasCove ? buildCoveHigherMonsterPool : buildWealdHigherMonsterPool)({
+    addedMonsterInstances: ((campaign.poolLocation ?? (hasCove ? "cove" : "weald")) === "cove"
+      ? buildCoveHigherMonsterPool
+      : buildWealdHigherMonsterPool)({
       contentPacks: packs,
       core: monsters,
       level: toLevel,

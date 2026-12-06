@@ -8,6 +8,7 @@ import type { GameState } from "../core/command";
 import type { DungeonState } from "../dungeon/dungeon";
 import { RUINS_COMBAT_LEVELS } from "../../core/bosses/ruins/ruins-combat-levels";
 import {
+  COVE_BOSS_IDENTITIES,
   RUINS_BOSS_IDENTITIES,
   coveBossIdentityForScriptId,
   ruinsBossIdentityForScriptId,
@@ -139,7 +140,9 @@ function readLocationActTransitionReadiness(state: GameState): RuinsActTransitio
     new Set(ruins).size !== ruins.length ||
     ruins.some((id) => !RUINS_BOSS_IDENTITIES.includes(id)) ||
     new Set(wealdDefeated).size !== wealdDefeated.length ||
-    wealdDefeated.some((id) => !WEALD_BOSS_IDENTITIES.includes(id))
+    wealdDefeated.some((id) => !WEALD_BOSS_IDENTITIES.includes(id)) ||
+    new Set(cove).size !== cove.length ||
+    cove.some((id) => !COVE_BOSS_IDENTITIES.includes(id))
   )
     return blocked("战役 Boss 击败记录重复或身份无效");
   const ceased = d.bossCombatThreatCeased;
@@ -159,9 +162,17 @@ function readLocationActTransitionReadiness(state: GameState): RuinsActTransitio
   )
     return blocked("最近击败 Boss 须与当前等级的出征、停止威胁面及描述卡身份一致");
   try {
+    const poolLocation: "weald" | "cove" =
+      d.monsterPool?.location === "weald" && wealdEnabled
+        ? "weald"
+        : d.monsterPool?.location === "cove" && coveEnabled
+          ? "cove"
+          : coveEnabled
+            ? "cove"
+            : "weald";
     return {
       kind: "ready",
-      location: coveEnabled ? "cove" : "weald",
+      location: poolLocation,
       plan: coveEnabled
         ? buildLocationActTransitionPlan(
             level as 1 | 2,
@@ -169,6 +180,7 @@ function readLocationActTransitionReadiness(state: GameState): RuinsActTransitio
             (d.discardedQuests ?? []).filter((id) => id !== "quest:p019"),
             {
               contentPacks: d.contentPacks!,
+              poolLocation,
               ...(wealdEnabled ? { wealdHigherBosses: true } : {}),
               defeatedRuinsBossIdentities: ruins,
               defeatedWealdBossIdentities: wealdDefeated,

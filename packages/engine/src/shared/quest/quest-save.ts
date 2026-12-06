@@ -181,6 +181,9 @@ function replayCommands(commands: QuestSave["commands"]): Command[] {
       return {
         type: "startBattle",
         ...(command.coveShanties ? { coveShanties: command.coveShanties } : {}),
+        ...(command.shriekerProvisionSkipRolls
+          ? { shriekerProvisionSkipRolls: true as const }
+          : {}),
         ...(command.wealdUnprepared ? { wealdUnprepared: true as const } : {}),
         ...(command.wealdPrecious ? { wealdPrecious: true as const } : {}),
         ...(command.wealdAbyssalPuff ? { wealdAbyssalPuff: true as const } : {}),

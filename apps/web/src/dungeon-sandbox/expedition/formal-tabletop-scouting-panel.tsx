@@ -434,64 +434,75 @@ export function FormalTabletopScoutingPanel({
         {quest?.id === "quest:p003" && (
           <p className="muted">Fundraiser：未达巢穴目标可提前离开并跳过捐献。</p>
         )}
-        <fieldset>
-          <legend>探索间补给</legend>
-          <label>
-            补给接收英雄
-            <select
-              aria-label="探索补给接收英雄"
-              value={provisionTarget}
-              onChange={(e) => setProvisionTarget(e.target.value)}
-            >
-              {d.heroes
-                .filter((h) => !h.dead)
-                .map((h) => (
-                  <option key={h.id} value={h.id}>
-                    {h.id}
-                  </option>
-                ))}
-            </select>
-          </label>
-          {d
-            .explorationSetup!.provisions.filter((p) => p.face !== "torch")
-            .flatMap((p) =>
-              PROVISION_EFFECTS[p.face].map((effect) => (
-                <button
-                  key={`${p.id}:${effect}`}
-                  disabled={!dungeonProvisionWindow(d)}
-                  onClick={() =>
-                    dispatch({
-                      type: "useProvision",
-                      provisionId: p.id,
-                      targetId: provisionTarget,
-                      effect,
-                    })
-                  }
-                >
-                  {formatProvisionUseButton(p.face, provisionEffectLabels[effect])}
-                </button>
-              )),
-            )}
-        </fieldset>
-        {(d.explorationSetup!.light < 5 || warmUpDarkRoomNeedsTorch(d)) &&
-          d
-            .explorationSetup!.provisions.filter((p) => p.face === "torch")
-            .map((p) => (
-              <button
-                key={p.id}
-                disabled={!dungeonProvisionWindow(d)}
-                onClick={() =>
-                  dispatch({
-                    type: "useProvision",
-                    provisionId: p.id,
-                    targetId: d.heroes.find((h) => !h.dead)!.id,
-                    effect: "raiseLight",
-                  })
-                }
-              >
-                使用火把：光照 +1
-              </button>
-            ))}
+        {(() => {
+          const livingHeroes = d.heroes.filter((h) => !h.dead);
+          const activeProvisionTarget = livingHeroes.some((h) => h.id === provisionTarget)
+            ? provisionTarget
+            : (livingHeroes[0]?.id ?? "");
+          const torchHeroId = livingHeroes[0]?.id ?? "";
+          return (
+            <>
+              <fieldset>
+                <legend>探索间补给</legend>
+                <label>
+                  补给接收英雄
+                  <select
+                    aria-label="探索补给接收英雄"
+                    value={activeProvisionTarget}
+                    onChange={(e) => setProvisionTarget(e.target.value)}
+                  >
+                    {livingHeroes.map((h) => (
+                      <option key={h.id} value={h.id}>
+                        {h.id}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {d
+                  .explorationSetup!.provisions.filter((p) => p.face !== "torch")
+                  .flatMap((p) =>
+                    PROVISION_EFFECTS[p.face].map((effect) => (
+                      <button
+                        key={`${p.id}:${effect}`}
+                        disabled={!dungeonProvisionWindow(d) || !activeProvisionTarget}
+                        onClick={() =>
+                          activeProvisionTarget &&
+                          dispatch({
+                            type: "useProvision",
+                            provisionId: p.id,
+                            targetId: activeProvisionTarget,
+                            effect,
+                          })
+                        }
+                      >
+                        {formatProvisionUseButton(p.face, provisionEffectLabels[effect])}
+                      </button>
+                    )),
+                  )}
+              </fieldset>
+              {(d.explorationSetup!.light < 5 || warmUpDarkRoomNeedsTorch(d)) &&
+                d
+                  .explorationSetup!.provisions.filter((p) => p.face === "torch")
+                  .map((p) => (
+                    <button
+                      key={p.id}
+                      disabled={!dungeonProvisionWindow(d) || !torchHeroId}
+                      onClick={() =>
+                        torchHeroId &&
+                        dispatch({
+                          type: "useProvision",
+                          provisionId: p.id,
+                          targetId: torchHeroId,
+                          effect: "raiseLight",
+                        })
+                      }
+                    >
+                      使用火把：光照 +1
+                    </button>
+                  ))}
+            </>
+          );
+        })()}
       </div>
 
       <details className="tt-scouting-tabletop__archive" data-testid="dungeon-exploration-archive">

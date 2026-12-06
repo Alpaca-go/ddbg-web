@@ -542,7 +542,7 @@ export type BattleState = BattleSetup & {
   /**
    * Templars 尖刺：本英雄回合内已结算过的场合键（含 reason + 路径等，R-193）。
    */
-  readonly templarsSpikesResolvedThisTurn?: ReadonlySet<string>;
+  readonly templarsSpikesResolvedThisTurn?: readonly string[];
   /** Impaler Body Slam 含 shuffle 意图：Pit Toss 延至 shuffle 完结后的 recordMonsterSkill（R-193）。 */
   readonly deferTemplarsPitToss?: true;
   readonly wealdMechanics?: true;

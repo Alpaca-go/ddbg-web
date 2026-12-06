@@ -54,17 +54,27 @@ export const useDungeonStore = create<{
           : {}),
         ...(command.type === "resolveChoice" ? { bossEdgeRooms: true } : {}),
       };
-      const result = applyCommand(s.game, recorded);
-      return {
-        game: result.state,
-        events: result.events,
-        revealedInitiative: result.state.battle?.encounter
-          ? readRevealedInitiative(s.revealedInitiative, result.events)
-          : [],
-        commands: result.events.some((e) => e.type === "commandRefused")
-          ? s.commands
-          : [...s.commands, recorded],
-      };
+      try {
+        const result = applyCommand(s.game, recorded);
+        return {
+          game: result.state,
+          events: result.events,
+          revealedInitiative: result.state.battle?.encounter
+            ? readRevealedInitiative(s.revealedInitiative, result.events)
+            : [],
+          commands: result.events.some((e) => e.type === "commandRefused")
+            ? s.commands
+            : [...s.commands, recorded],
+        };
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "命令执行发生未预期错误";
+        return {
+          game: s.game,
+          events: [{ type: "commandRefused", message }],
+          revealedInitiative: s.revealedInitiative,
+          commands: s.commands,
+        };
+      }
     }),
   beginTask: (game, questStart) =>
     set({

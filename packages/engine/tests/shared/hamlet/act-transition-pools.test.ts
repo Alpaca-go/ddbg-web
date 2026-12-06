@@ -1,5 +1,11 @@
 import { expect, it } from "vitest";
-import { switchRuinsActPools } from "../../../src/shared/hamlet/act-transition-pools";
+import {
+  switchExpansionActPools,
+  switchRuinsActPools,
+} from "../../../src/shared/hamlet/act-transition-pools";
+import wealdMediumSource from "../../../../data/normalized/extension/weald/monster_medium.json";
+import wealdLargeSource from "../../../../data/normalized/extension/weald/monster_large.json";
+import { createWealdLevelOneMonsterPoolState } from "../../../src/weald/monsters/monster-pool";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";
 import { dungeonMonsterPoolThrough } from "../../../src/shared/core/monster-pool-runtime";
@@ -94,4 +100,31 @@ it("缺失/重复/未来/已移出实例、坏移出记录和饰品错级均拒�
   expect(switchRuinsActPools(1, { ...pool, cards: pool.cards.slice(1) }, held, d.heroes).kind).toBe(
     "blocked",
   );
+});
+
+it("Weald 永久移出的怪物升幕 I→II→III 正常通过且不复活", () => {
+  const wealdPacks = ["core", "weald"] as const;
+  const wealdPool = createWealdLevelOneMonsterPoolState({
+    core: base.cards,
+    medium: wealdMediumSource,
+    large: wealdLargeSource,
+    contentPacks: wealdPacks,
+  });
+  const removedId = dungeonMonsterPoolThrough(wealdPool, 1)[0]!.cardId;
+  const withRemoved = { ...wealdPool, permanentlyRemovedCombatCardIds: [removedId] };
+  const first = switchExpansionActPools("weald", 1, withRemoved, held, d.heroes, wealdPacks);
+  expect(first.kind).toBe("ready");
+  if (first.kind !== "ready") throw new Error(first.reason);
+  expect(first.monsterPool.permanentlyRemovedCombatCardIds).toEqual([removedId]);
+  const second = switchExpansionActPools(
+    "weald",
+    2,
+    first.monsterPool,
+    first.trinkets,
+    d.heroes,
+    wealdPacks,
+  );
+  expect(second.kind).toBe("ready");
+  if (second.kind !== "ready") throw new Error(second.reason);
+  expect(second.monsterPool.permanentlyRemovedCombatCardIds).toEqual([removedId]);
 });

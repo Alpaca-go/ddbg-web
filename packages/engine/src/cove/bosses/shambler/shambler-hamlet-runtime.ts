@@ -3,6 +3,7 @@ import { hamletEventFileSchema } from "../../../../../data/src/core/hamlet/hamle
 import type { HamletEventCard } from "../../../../../data/src/core/hamlet/hamlet-event";
 import type { ApplyResult, GameEvent, GameState } from "../../../shared/core/command";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
+import { conditionPoolProblem } from "../../../shared/core/conditions";
 import { createRng } from "../../../shared/core/rng";
 import { runBossHook } from "../../../core/bosses/hooks";
 import {
@@ -112,25 +113,58 @@ function finalizeHamletDraw(
   state: GameState,
   script: BossScriptDefinition,
   effectCard: HamletEventCard,
+  otherId: string,
   preparationDays: number,
-  deck: readonly string[],
+  remainingDeck: readonly string[],
   cursor: number,
   prepEvents: GameEvent[] = [],
 ): ApplyResult {
+  const d = state.dungeon!;
   const adjustedDays = shamblerDarkSunPreparationDays(script, preparationDays);
   const skipEffect = shamblerDreamlightSkipsEventEffect(script, effectCard);
+  if (
+    !skipEffect &&
+    (effectCard.runtime === "removeDisease" || effectCard.runtime === "removeQuirks")
+  ) {
+    const problem = d.conditions ? conditionPoolProblem(d.conditions, d.heroes) : "缺疾病牌池";
+    if (problem || d.heroes.some((hero) => hero.dead)) {
+      return rejectBattleCommand(state, problem ?? "请先完成死亡英雄补位");
+    }
+  }
+  const candidates =
+    !skipEffect && effectCard.runtime === "removeDisease"
+      ? d.heroes.filter((hero) => hero.diseaseId)
+      : [];
+  const pending = candidates.length
+    ? {
+        id: `hamlet-medical:${d.decision}`,
+        actorId: "party",
+        prompt: "Medical Breakthrough：队伍选择一名英雄，移除其疾病（卡面 p11）",
+        options: candidates.map((hero) => ({
+          id: hero.id,
+          label: `${hero.id}：移除 ${d.conditions!.diseases.find((disease) => disease.id === hero.diseaseId)!.name}`,
+        })),
+      }
+    : null;
   const implemented =
     effectCard.runtime !== "unimplemented" &&
     effectCard.dayBadge.status === "confirmed" &&
     effectCard.days !== null;
   const ready =
-    implemented && !skipEffect && !deferredRuntimes.includes(effectCard.runtime as never);
+    implemented &&
+    !skipEffect &&
+    !pending &&
+    !deferredRuntimes.includes(effectCard.runtime as never);
+  const returned =
+    ready || skipEffect
+      ? shuffleIds([...remainingDeck, otherId, effectCard.id], state.seed, cursor)
+      : shuffleIds([...remainingDeck, otherId], state.seed, cursor);
   const hamlet: HamletEventState = {
-    deck: [...deck],
-    permanentlyRemoved: state.dungeon!.hamletMemory?.permanentlyRemoved ?? [],
-    active: ready ? null : effectCard.id,
+    deck: returned.deck,
+    permanentlyRemoved: d.hamletMemory?.permanentlyRemoved ?? [],
+    active: ready || skipEffect ? null : effectCard.id,
     last: effectCard.id,
-    phase: ready ? "awaitingCaretaker" : "eventBlocked",
+    phase: ready || skipEffect ? "awaitingCaretaker" : "eventBlocked",
     preparationDays: adjustedDays,
     day: 1,
     noCaretaker: effectCard.runtime === "noCaretaker",
@@ -139,19 +173,18 @@ function finalizeHamletDraw(
     blockedBuildings: [],
     heroOrder: [],
   };
+  const { shamblerUnfortunateTie: _tie, hamletMemory: _memory, ...dungeonBase } = d;
+  void _tie;
+  void _memory;
   if (skipEffect) {
     return {
       state: {
         ...state,
-        dungeon: (() => {
-          const { shamblerUnfortunateTie: _tie, ...dungeonBase } = state.dungeon!;
-          void _tie;
-          return {
-            ...dungeonBase,
-            cursor,
-            hamlet: { ...hamlet, phase: "awaitingCaretaker", active: null },
-          };
-        })(),
+        dungeon: {
+          ...dungeonBase,
+          cursor: returned.cursor,
+          hamlet: { ...hamlet, phase: "awaitingCaretaker", active: null },
+        },
       },
       events: [
         ...prepEvents,
@@ -163,31 +196,36 @@ function finalizeHamletDraw(
     };
   }
   if (deferredRuntimes.includes(effectCard.runtime as never)) {
-    const { shamblerUnfortunateTie: _tie, ...dungeonBase } = state.dungeon!;
-    void _tie;
     const result = applyDeferredHamletEvent(
-      { ...state, dungeon: { ...dungeonBase, cursor } },
+      { ...state, dungeon: { ...dungeonBase, cursor: returned.cursor } },
       effectCard,
       hamlet,
     );
-    return { ...result, events: [...prepEvents, ...result.events] };
+    const refused = result.events.find((event) => event.type === "commandRefused");
+    return refused
+      ? rejectBattleCommand(state, refused.message)
+      : { ...result, events: [...prepEvents, ...result.events] };
   }
   return {
     state: {
       ...state,
-      dungeon: (() => {
-        const { shamblerUnfortunateTie: _tie, ...dungeonBase } = state.dungeon!;
-        void _tie;
-        return { ...dungeonBase, cursor, hamlet };
-      })(),
+      dungeon: {
+        ...dungeonBase,
+        cursor: returned.cursor,
+        hamlet,
+        ...(pending ? { pending, decision: d.decision + 1 } : {}),
+      },
     },
     events: [
       ...prepEvents,
       {
         type: "dungeonUpdated",
-        message: `村庄事件：${effectCard.name}（准备 ${adjustedDays} 天）`,
+        message: pending
+          ? `${effectCard.name}：等待队伍选择移除疾病的英雄，尚未开始准备日`
+          : `村庄事件：${effectCard.name}（准备 ${adjustedDays} 天）`,
       },
     ],
+    ...(pending ? { pendingChoice: pending } : {}),
   };
 }
 
@@ -243,8 +281,6 @@ export function tryShamblerUnfortunateEventsDraw(
       message: `Shambler · Unfortunate Events：抽 ${cardA.id}（${cardA.days}d）与 ${cardB.id}（${cardB.days}d）`,
     },
   ];
-  const returned = shuffleIds([...drawn.deck, idA, idB], state.seed, drawn.cursor);
-
   if (cardA.days === cardB.days) {
     const pendingId = `shambler-unfortunate:${state.dungeon!.decision}`;
     const pending = {
@@ -261,13 +297,14 @@ export function tryShamblerUnfortunateEventsDraw(
         ...state,
         dungeon: {
           ...state.dungeon!,
-          cursor: returned.cursor,
+          cursor: drawn.cursor,
+          decision: state.dungeon!.decision + 1,
           pending,
           shamblerUnfortunateTie: {
             cardIds: [idA, idB],
             preparationDays: cardA.days,
-            deck: returned.deck,
-            cursor: returned.cursor,
+            deck: drawn.deck,
+            cursor: drawn.cursor,
           },
         },
       },
@@ -278,13 +315,15 @@ export function tryShamblerUnfortunateEventsDraw(
 
   const prepDays = Math.min(cardA.days, cardB.days);
   const effectCard = cardA.days < cardB.days ? cardB : cardA;
+  const otherId = effectCard.id === idA ? idB : idA;
   return finalizeHamletDraw(
     state,
     script,
     effectCard,
+    otherId,
     prepDays,
-    returned.deck,
-    returned.cursor,
+    drawn.deck,
+    drawn.cursor,
     prepEvents,
   );
 }
@@ -297,10 +336,12 @@ export function chooseShamblerUnfortunateEvent(state: GameState, optionId: strin
   }
   const card = catalog.find((entry) => entry.id === optionId);
   if (!card) return rejectBattleCommand(state, "Unfortunate Events：事件卡缺失");
+  const otherId = tie.cardIds.find((id) => id !== optionId) ?? tie.cardIds[0]!;
   return finalizeHamletDraw(
     { ...state, dungeon: { ...state.dungeon!, pending: null } },
     script,
     card,
+    otherId,
     tie.preparationDays,
     tie.deck,
     tie.cursor,

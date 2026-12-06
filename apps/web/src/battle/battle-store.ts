@@ -172,13 +172,24 @@ export const useBattleStore = create<BattleStore>((set) => ({
         inventoryOverflow: true,
         ...(!store.game.battle?.pending ? { chainCrowding: true as const } : {}),
       };
-      const result = applyCommand(store.game, recorded);
-      return {
-        game: result.state,
-        commands: [...store.commands, recorded],
-        events: [...store.events, ...result.events],
-        notice: result.pendingChoice?.prompt ?? result.events.at(-1)?.message ?? "命令已处理。",
-      };
+      try {
+        const result = applyCommand(store.game, recorded);
+        const refused = result.events.some((event) => event.type === "commandRefused");
+        return {
+          game: result.state,
+          commands: refused ? store.commands : [...store.commands, recorded],
+          events: [...store.events, ...result.events],
+          notice: result.pendingChoice?.prompt ?? result.events.at(-1)?.message ?? "命令已处理。",
+        };
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "命令执行发生未预期错误";
+        return {
+          game: store.game,
+          commands: store.commands,
+          events: [...store.events, { type: "commandRefused", message }],
+          notice: message,
+        };
+      }
     }),
   reset: (seed, layout) =>
     set({

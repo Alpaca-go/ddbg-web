@@ -38,7 +38,10 @@ import { BattleAreaCell } from "../card-art/battle/battle-area-tile";
 import { BattleRoomTileBoard } from "../card-art/battle/battle-room-tile-board";
 import { resolveBattleRoomTileId } from "./resolve-battle-room-tile-id";
 
-import { coveBossDisplayCards } from "../shared/resolve-monster-skill-display";
+import {
+  coveBossDisplayCards,
+  type MonsterDisplayEntry,
+} from "../shared/resolve-monster-skill-display";
 
 const stances: SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
 export function BattleView({
@@ -76,11 +79,16 @@ export function BattleView({
   const formalUi = useTabletopFormalUi();
   const collectorLootPending = game.dungeon?.roomCards?.active?.tileId === "room_tile:ruins:12";
   const displayData = formal ? questBattleData : battleData;
-  const displayMonsters = [
+  const displayMonsters: readonly MonsterDisplayEntry[] = [
     ...displayData.monsters,
     ...(displayData.bossMonsters ?? []),
     ...coveBossDisplayCards,
+    ...(battle.monsters ?? []),
   ];
+  const livingHeroes = battle.entities.filter((entity) => entity.side === "hero" && !entity.dead);
+  const activeProvisionTargetId = livingHeroes.some((entity) => entity.id === provisionTargetId)
+    ? provisionTargetId
+    : (livingHeroes[0]?.id ?? "");
   const roomTileId = resolveBattleRoomTileId(game, battle.roomName ?? displayData.tileName);
   const turn = battle.encounter?.turn;
   const step = game.dungeon?.campaignFailure
@@ -153,8 +161,10 @@ export function BattleView({
     );
   };
   const action = battle.monsterAction;
-  const monsterCard = displayMonsters.find((m) => m.id === actor?.monsterCardId);
-  const monsterSkill = monsterCard?.skills.find((s) => s.slot === action?.skillSlot);
+  const monsterCard =
+    displayMonsters.find((m) => m.id === actor?.monsterCardId && m.name) ??
+    displayMonsters.find((m) => m.id === actor?.monsterCardId);
+  const monsterSkill = monsterCard?.skills?.find((s) => s.slot === action?.skillSlot);
   const entityName = (id: string) => {
     const entity = battle.entities.find((e) => e.id === id);
     const duplicates = battle.entities.filter(
@@ -162,12 +172,8 @@ export function BattleView({
     );
     const instance =
       duplicates.length > 1 ? ` #${duplicates.findIndex((other) => other.id === id) + 1}` : "";
-    return (
-      entity?.hero ??
-      (displayMonsters.find((m) => m.id === entity?.monsterCardId)?.name
-        ? `${displayMonsters.find((m) => m.id === entity?.monsterCardId)!.name}${instance}`
-        : id)
-    );
+    const matchedName = displayMonsters.find((m) => m.id === entity?.monsterCardId && m.name)?.name;
+    return entity?.hero ?? (matchedName ? `${matchedName}${instance}` : id);
   };
   const send = (command: Command) => {
     dispatch(command);
@@ -176,7 +182,12 @@ export function BattleView({
   const skillName = (id: string) =>
     displayData.skills.find((s) => s.id === id)?.name ??
     displayMonsters
-      .flatMap((m) => m.skills.map((s) => ({ id: `${m.id}:skill${s.slot}`, name: s.name })))
+      .flatMap((m) =>
+        (m.skills ?? []).map((s) => ({
+          id: `${m.id}:skill${s.slot}`,
+          name: s.name ?? `技能位 ${s.slot}`,
+        })),
+      )
       .find((s) => s.id === id)?.name ??
     id;
   const turnText = !turn
@@ -561,16 +572,14 @@ export function BattleView({
               接收英雄
               <select
                 aria-label="补给接收英雄"
-                value={provisionTargetId}
+                value={activeProvisionTargetId}
                 onChange={(event) => setProvisionTargetId(event.target.value)}
               >
-                {battle.entities
-                  .filter((entity) => entity.side === "hero" && !entity.dead)
-                  .map((entity) => (
-                    <option key={entity.id} value={entity.id}>
-                      {entityName(entity.id)}
-                    </option>
-                  ))}
+                {livingHeroes.map((entity) => (
+                  <option key={entity.id} value={entity.id}>
+                    {entityName(entity.id)}
+                  </option>
+                ))}
               </select>
             </label>
             <label>
@@ -588,14 +597,15 @@ export function BattleView({
               </select>
             </label>
             <button
-              disabled={!provision || !effect}
+              disabled={!provision || !effect || !activeProvisionTargetId}
               onClick={() =>
                 provision &&
                 effect &&
+                activeProvisionTargetId &&
                 send({
                   type: "useProvision",
                   provisionId: provision.id,
-                  targetId: provisionTargetId,
+                  targetId: activeProvisionTargetId,
                   effect,
                 })
               }
@@ -1135,8 +1145,8 @@ export function BattleView({
               <MonsterCardFace monsterCardId={monsterCard.id} size="md" />
               <SkillCardText
                 name={monsterSkill.name ?? `技能位 ${monsterSkill.slot}`}
-                level={monsterCard.level}
-                lines={monsterSkill.lines}
+                level={monsterCard.level ?? 1}
+                lines={monsterSkill.lines ?? []}
               />
             </>
           )}

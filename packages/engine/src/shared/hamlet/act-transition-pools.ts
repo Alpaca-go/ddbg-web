@@ -1,11 +1,14 @@
 import type { ContentPackId } from "../../../../data/src/shared/content-packs";
 import { monsterPoolCatalogValidForLocation } from "../core/monster-pool-validation";
 import trinketSource from "../../../../data/normalized/corebox/trinket.json";
+import wealdMediumSource from "../../../../data/normalized/extension/weald/monster_medium.json";
+import wealdLargeSource from "../../../../data/normalized/extension/weald/monster_large.json";
 import { ruinsMonsterPoolThrough } from "../../../../data/src/core/monsters/monster-pool";
 import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
 import type { DungeonState } from "../dungeon/dungeon";
 import { dungeonMonsterPoolThrough } from "../core/monster-pool-runtime";
 import { createWealdHigherMonsterPoolState } from "../../weald/monsters/higher-monster-pool";
+import { createWealdLevelOneMonsterPoolState } from "../../weald/monsters/monster-pool";
 import { createCoveHigherMonsterPoolState } from "../../cove/monsters/higher-monster-pool";
 import { createCoveLevelOneMonsterPoolState } from "../../cove/monsters/monster-pool";
 import {
@@ -110,19 +113,26 @@ export function switchExpansionActPools(
   const removed = monsterPool.permanentlyRemovedCombatCardIds ?? [];
   const expected = dungeonMonsterPoolThrough(monsterPool, fromLevel).map((m) => m.instanceId);
   const oldCatalog = dungeonMonsterPoolThrough(
-    location === "cove" ? { ...monsterPool, permanentlyRemovedCombatCardIds: [] } : monsterPool,
+    { ...monsterPool, permanentlyRemovedCombatCardIds: [] },
     fromLevel,
   );
-  const coveEarlierCatalog =
-    location === "cove" && fromLevel === 2
+  const earlierCatalog =
+    fromLevel === 2
       ? dungeonMonsterPoolThrough(
-          createCoveLevelOneMonsterPoolState({ core: monsterPool.cards, contentPacks }),
+          location === "cove"
+            ? createCoveLevelOneMonsterPoolState({ core: monsterPool.cards, contentPacks })
+            : createWealdLevelOneMonsterPoolState({
+                core: monsterPool.cards,
+                medium: wealdMediumSource,
+                large: wealdLargeSource,
+                contentPacks,
+              }),
           1,
         )
       : [];
   if (
     new Set(removed).size !== removed.length ||
-    removed.some((id) => ![...oldCatalog, ...coveEarlierCatalog].some((m) => m.cardId === id))
+    removed.some((id) => ![...oldCatalog, ...earlierCatalog].some((m) => m.cardId === id))
   )
     return blocked("怪物永久移出记录重复或含非当前/先前等级卡牌");
   if (monsterPool.remaining === null && monsterPool.discarded.length)
@@ -151,13 +161,14 @@ export function switchExpansionActPools(
     level: nextLevel,
   });
   const nextExpected = dungeonMonsterPoolThrough(
-    location === "cove" ? { ...higher, permanentlyRemovedCombatCardIds: removed } : higher,
+    { ...higher, permanentlyRemovedCombatCardIds: removed },
     nextLevel,
   ).map((m) => m.instanceId);
   const carry = actual.filter((id) => nextExpected.includes(id));
   const added = nextExpected.filter((id) => !carry.includes(id));
   const nextPool: MonsterPool = {
     ...higher,
+    ...(removed.length ? { permanentlyRemovedCombatCardIds: removed } : {}),
     remaining: [...carry, ...added],
     discarded: [],
     active: null,

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { GameState } from "@ddbg/engine";
-import { battleData } from "virtual:battle-data";
+import { battleData as questBattleData } from "virtual:quest-battle-data";
 import { useBattleStore } from "../battle/battle-store";
 import { useDungeonStore } from "../dungeon-sandbox/store";
 import {
@@ -22,7 +22,7 @@ function heroDisplayNameFromCatalog(hero: {
   readonly heroStatId?: string;
 }): string {
   if (hero.hero) return hero.hero;
-  const stat = battleData.heroStats.find((s) => s.id === hero.heroStatId);
+  const stat = questBattleData.heroStats.find((s) => s.id === hero.heroStatId);
   return stat?.name ?? "—";
 }
 

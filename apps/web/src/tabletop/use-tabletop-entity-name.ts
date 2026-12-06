@@ -12,7 +12,8 @@ export function useTabletopEntityName(
       if (hero && !hero.isEmpty) return hero.hero;
       const monster = monsters.find((m) => m.id === id);
       if (monster) return monster.name;
-      if (id.startsWith("monster_medium:")) return monsterCardName(id);
+      if (id.startsWith("monster_medium:") || id.startsWith("monster_large:"))
+        return monsterCardName(id);
       return id;
     },
     [heroes, monsters],

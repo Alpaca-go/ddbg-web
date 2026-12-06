@@ -71,7 +71,7 @@ export function applyTemplarsSpikes(
   if (!Number.isSafeInteger(entity.life) || entity.life! <= 0)
     return rejectBattleCommand(state, "Templars 尖刺伤害需要已核实 Life");
   const key = `${entityId}:${context.reason}:${context.dedupeKey}`;
-  if (battle.templarsSpikesResolvedThisTurn?.has(key)) return null;
+  if (battle.templarsSpikesResolvedThisTurn?.includes(key)) return null;
   const resolution = templarsSpikesResolution(entity);
   const damage = resolveAttackDamage(
     entity,
@@ -110,10 +110,7 @@ export function applyTemplarsSpikes(
         ...battle,
         entities: health.entities,
         rngCursor: health.rngCursor,
-        templarsSpikesResolvedThisTurn: new Set([
-          ...(battle.templarsSpikesResolvedThisTurn ?? []),
-          key,
-        ]),
+        templarsSpikesResolvedThisTurn: [...(battle.templarsSpikesResolvedThisTurn ?? []), key],
       },
     },
     events: [
@@ -155,7 +152,7 @@ export function applyTemplarsSpikes(
 export function clearTemplarsSpikesTurnTracking(
   battle: NonNullable<GameState["battle"]>,
 ): NonNullable<GameState["battle"]> {
-  if (!battle.templarsSpikesResolvedThisTurn?.size) return battle;
+  if (!battle.templarsSpikesResolvedThisTurn?.length) return battle;
   const { templarsSpikesResolvedThisTurn: _tracked, ...rest } = battle;
   void _tracked;
   return rest;

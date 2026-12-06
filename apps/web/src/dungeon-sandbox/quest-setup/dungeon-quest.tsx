@@ -89,19 +89,22 @@ export function DungeonQuest() {
       questBattleData.heroStats.find((s) => s.id === hero.heroStatId)!.name as FormalHeroName,
   );
   const moveRosterSeat = (fromSeat: number, toSlot: EmbarkRosterSlotIndex) => {
-    setRosterSlotBySeat((prev) => {
-      const next = moveEmbarkRosterSeatToSlot(prev, fromSeat, toSlot);
-      setParty((partyState) => applyRosterSlotsToParty(partyState, next, skillsConfirmedBySeat));
-      return next;
-    });
+    const next = moveEmbarkRosterSeatToSlot(rosterSlotBySeat, fromSeat, toSlot);
+    setRosterSlotBySeat(next);
+    setParty((partyState) => applyRosterSlotsToParty(partyState, next, skillsConfirmedBySeat));
   };
   if (started) return <DungeonSandbox formal />;
 
   const drawModes = initialQuestDrawModes(contentPacks);
   const drawEnabled = drawModes.length > 0;
+  const effectiveDrawMode = drawModes.some((plan) => plan.optionId === drawMode)
+    ? drawMode
+    : (drawModes[0]?.optionId ?? drawMode);
+  const activeDrawnMode =
+    drawnMode && drawModes.some((plan) => plan.optionId === drawnMode) ? drawnMode : null;
   const initialDraw =
-    drawEnabled && drawnMode
-      ? drawInitialQuestOffers(resolveQuestSeed(), contentPacks, drawnMode)
+    drawEnabled && activeDrawnMode
+      ? drawInitialQuestOffers(resolveQuestSeed(), contentPacks, activeDrawnMode)
       : null;
   const availableQuests = sandboxEmbarkQuestsForPacks(contentPacks);
   const startQuests = initialDraw
@@ -196,8 +199,8 @@ export function DungeonQuest() {
                   首趟任务抽法
                   <select
                     aria-label="首趟任务抽法"
-                    value={drawMode}
-                    disabled={drawnMode !== null}
+                    value={effectiveDrawMode}
+                    disabled={activeDrawnMode !== null}
                     onChange={(event) => setDrawMode(event.target.value as HamletQuestDrawOptionId)}
                   >
                     {drawModes.map((plan) => (
@@ -209,8 +212,8 @@ export function DungeonQuest() {
                 </label>
                 <button
                   type="button"
-                  disabled={drawnMode !== null}
-                  onClick={() => setDrawnMode(drawMode)}
+                  disabled={activeDrawnMode !== null}
+                  onClick={() => setDrawnMode(effectiveDrawMode)}
                 >
                   抽取首趟任务
                 </button>

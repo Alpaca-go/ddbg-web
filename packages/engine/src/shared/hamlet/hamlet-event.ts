@@ -175,8 +175,10 @@ export function drawHamletEvent(state: GameState, legacyCardReview = false): App
     card,
     implemented && !pending && !deferred.includes(card.runtime),
   );
-  // R32明确结算后洗回；只有完成的事件才洗回，未完成不替换或重抽。
-  const returned = ready ? shuffle([...drawn.deck, id], state.seed, drawn.cursor) : drawn;
+  const activePending = dreamlightSkip ? null : pending;
+  // R32明确结算后洗回；只有完成的事件（或被 Dreamlight 忽略效果的事件）才洗回，未完成不替换或重抽。
+  const returned =
+    ready || dreamlightSkip ? shuffle([...drawn.deck, id], state.seed, drawn.cursor) : drawn;
   const hamlet: HamletEventState = {
     deck: returned.deck,
     permanentlyRemoved: memory ? [...memory.permanentlyRemoved] : [],
@@ -193,7 +195,7 @@ export function drawHamletEvent(state: GameState, legacyCardReview = false): App
   };
   const { hamletMemory: _memory, ...dungeonBase } = dAfterSheep;
   void _memory;
-  if (deferred.includes(card.runtime)) {
+  if (!dreamlightSkip && deferred.includes(card.runtime)) {
     const apply =
       card.runtime === "lostShipment"
         ? applyLostShipment
@@ -232,21 +234,23 @@ export function drawHamletEvent(state: GameState, legacyCardReview = false): App
         ...dungeonBase,
         cursor: returned.cursor,
         hamlet,
-        ...(pending ? { pending, decision: dAfterSheep.decision + 1 } : {}),
+        ...(activePending ? { pending: activePending, decision: dAfterSheep.decision + 1 } : {}),
       },
     },
     events: [
       ...blackSheepEvents,
       {
         type: "dungeonUpdated",
-        message: ready
-          ? `${card.name}：准备${card.days}天，事件已结算并洗回；等待首日看守人`
-          : pending
-            ? `${card.name}：等待队伍选择移除疾病的英雄，尚未开始准备日`
-            : `${card.name}：事件效果尚未接通，保留原卡；准备天数和看守人尚未开始`,
+        message: dreamlightSkip
+          ? `${card.name}：Shambler · Dreamlight 忽略 1–2 准备日事件效果，牌已洗回；准备${preparationDays}天，等待首日看守人`
+          : ready
+            ? `${card.name}：准备${card.days}天，事件已结算并洗回；等待首日看守人`
+            : activePending
+              ? `${card.name}：等待队伍选择移除疾病的英雄，尚未开始准备日`
+              : `${card.name}：事件效果尚未接通，保留原卡；准备天数和看守人尚未开始`,
       },
     ],
-    ...(pending ? { pendingChoice: pending } : {}),
+    ...(activePending ? { pendingChoice: activePending } : {}),
   };
 }
 /** R32：已抽出的事件与其他15张必须构成完整核心牌池。结算不得重抽或重复洗回。 */
@@ -276,7 +280,7 @@ export function completeHamletEvent(
   const days =
     card?.runtime === "militiaTraining" && card.id === MILITIA_TRAINING.id
       ? militiaDays
-      : card?.days;
+      : (h.preparationDays ?? card?.days);
   if (
     hamletEventCompletionProblem(d) ||
     days == null ||

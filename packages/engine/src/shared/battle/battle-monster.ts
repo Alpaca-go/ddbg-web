@@ -468,7 +468,7 @@ export function playMonsterSkill(
     result.resolution,
   ]);
   if (roomApplied.events.some((event) => event.type === "commandRefused")) return roomApplied;
-  const recorded = recordMonsterSkill(roomApplied, event, casualtyIds);
   if (intents.length) return roomApplied;
+  const recorded = recordMonsterSkill(roomApplied, event, casualtyIds);
   return resolveCoveMonsterSkillTriggers(state, recorded, actor.id, command.skillSlot, "single");
 }

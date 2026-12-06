@@ -336,33 +336,44 @@ export function ScoutingPanel({
       {d.roomCards?.active &&
         (() => {
           const active = d.roomCards.active;
-          const coveBossRoomName = {
+          const bossRoomName = {
+            "room:weald:10": "Hag",
+            "room:weald:11": "Shrieker",
+            "room:weald:12": "Brigand Pounder",
             "room:cove:10": "Siren’s Room",
             "room:cove:11": "Shambler’s Room",
             "room:cove:12": "Drowned Crew Room",
           } as Partial<Record<string, string>>;
-          const coveBossRoom = coveBossRoomName[active.cardId];
-          if (coveBossRoom) {
+          const bossRoom = bossRoomName[active.cardId];
+          if (bossRoom) {
             return (
               <div className="panel" data-testid="dungeon-room-card">
-                <RoomCardFace roomCardId={active.cardId} label={coveBossRoom} />
+                <RoomCardFace roomCardId={active.cardId} label={bossRoom} />
                 <RuinsBossRoomActions dungeon={d} dispatch={dispatch} />
               </div>
             );
           }
-          const roomCard = d.roomCards.cards.find((c) => c.id === active.cardId)!;
+          const roomCard = d.roomCards.cards.find((c) => c.id === active.cardId);
+          if (!roomCard) return null;
           const stygianCard = readActiveStygianRoom(d);
           const printedCard = stygianCard ?? roomCard;
           const label = stygianCard ? `${stygianCard.name} · Stygian` : roomCard.name;
           const selectedTile = readRoomTile(roomCard, active.tileId);
+          const roomLocationLabel =
+            roomCard.location === "ruins"
+              ? "遗迹"
+              : roomCard.location === "weald"
+                ? "荒野"
+                : roomCard.location === "cove"
+                  ? "海湾"
+                  : "最暗地牢";
           return (
             <div className="panel" data-testid="dungeon-room-card">
               <div className="dungeon-room-card-row">
                 <RoomCardFace key={printedCard.id} roomCardId={printedCard.id} label={label} />
                 <div>
                   <h3>
-                    {label} · {roomCard.location === "ruins" ? "遗迹" : "最暗地牢"}{" "}
-                    {roomCard.number}
+                    {label} · {roomLocationLabel} {roomCard.number}
                   </h3>
                   <p>
                     完整遗迹房间牌池 9 张 · 普通牌堆
@@ -569,64 +580,75 @@ export function ScoutingPanel({
         events={events}
         commands={commands}
       />
-      <fieldset>
-        <legend>探索间补给</legend>
-        <label>
-          补给接收英雄
-          <select
-            aria-label="探索补给接收英雄"
-            value={provisionTarget}
-            onChange={(e) => setProvisionTarget(e.target.value)}
-          >
-            {d.heroes
-              .filter((h) => !h.dead)
-              .map((h) => (
-                <option key={h.id} value={h.id}>
-                  {h.id}
-                </option>
-              ))}
-          </select>
-        </label>
-        {d
-          .explorationSetup!.provisions.filter((p) => p.face !== "torch")
-          .flatMap((p) =>
-            PROVISION_EFFECTS[p.face].map((effect) => (
-              <button
-                key={`${p.id}:${effect}`}
-                disabled={!dungeonProvisionWindow(d)}
-                onClick={() =>
-                  dispatch({
-                    type: "useProvision",
-                    provisionId: p.id,
-                    targetId: provisionTarget,
-                    effect,
-                  })
-                }
-              >
-                {formatProvisionUseButton(p.face, provisionEffectLabels[effect])}
-              </button>
-            )),
-          )}
-      </fieldset>
-      {(d.explorationSetup!.light < 5 || warmUpDarkRoomNeedsTorch(d)) &&
-        d
-          .explorationSetup!.provisions.filter((p) => p.face === "torch")
-          .map((p) => (
-            <button
-              key={p.id}
-              disabled={!dungeonProvisionWindow(d)}
-              onClick={() =>
-                dispatch({
-                  type: "useProvision",
-                  provisionId: p.id,
-                  targetId: d.heroes.find((h) => !h.dead)!.id,
-                  effect: "raiseLight",
-                })
-              }
-            >
-              使用火把：光照 +1
-            </button>
-          ))}
+      {(() => {
+        const livingHeroes = d.heroes.filter((h) => !h.dead);
+        const activeProvisionTarget = livingHeroes.some((h) => h.id === provisionTarget)
+          ? provisionTarget
+          : (livingHeroes[0]?.id ?? "");
+        const torchHeroId = livingHeroes[0]?.id ?? "";
+        return (
+          <>
+            <fieldset>
+              <legend>探索间补给</legend>
+              <label>
+                补给接收英雄
+                <select
+                  aria-label="探索补给接收英雄"
+                  value={activeProvisionTarget}
+                  onChange={(e) => setProvisionTarget(e.target.value)}
+                >
+                  {livingHeroes.map((h) => (
+                    <option key={h.id} value={h.id}>
+                      {h.id}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {d
+                .explorationSetup!.provisions.filter((p) => p.face !== "torch")
+                .flatMap((p) =>
+                  PROVISION_EFFECTS[p.face].map((effect) => (
+                    <button
+                      key={`${p.id}:${effect}`}
+                      disabled={!dungeonProvisionWindow(d) || !activeProvisionTarget}
+                      onClick={() =>
+                        activeProvisionTarget &&
+                        dispatch({
+                          type: "useProvision",
+                          provisionId: p.id,
+                          targetId: activeProvisionTarget,
+                          effect,
+                        })
+                      }
+                    >
+                      {formatProvisionUseButton(p.face, provisionEffectLabels[effect])}
+                    </button>
+                  )),
+                )}
+            </fieldset>
+            {(d.explorationSetup!.light < 5 || warmUpDarkRoomNeedsTorch(d)) &&
+              d
+                .explorationSetup!.provisions.filter((p) => p.face === "torch")
+                .map((p) => (
+                  <button
+                    key={p.id}
+                    disabled={!dungeonProvisionWindow(d) || !torchHeroId}
+                    onClick={() =>
+                      torchHeroId &&
+                      dispatch({
+                        type: "useProvision",
+                        provisionId: p.id,
+                        targetId: torchHeroId,
+                        effect: "raiseLight",
+                      })
+                    }
+                  >
+                    使用火把：光照 +1
+                  </button>
+                ))}
+          </>
+        );
+      })()}
       {card && shownCurio && (
         <div className="panel" data-testid="dungeon-curio">
           <div className="dungeon-room-card-row">

@@ -261,9 +261,9 @@ function projectBattleMonsters(game: GameState): TabletopMonsterState[] {
       const wounds = entity.wounds ?? 0;
       const skillForActor =
         prepared && prepared.actorId === entity.id
-          ? projectMonsterPreparedSkill(prepared, cardId)
+          ? projectMonsterPreparedSkill(prepared, cardId, battle.monsters)
           : null;
-      const name = cardId ? monsterCardName(cardId) : entity.id;
+      const name = cardId ? monsterCardName(cardId, battle.monsters) : entity.id;
       return {
         id: entity.id,
         monsterCardId: cardId,

@@ -1190,7 +1190,7 @@ export function recordMonsterSkill(
 /** 意志触发（含待选补给）完成后，只执行一次压力、状态与死亡收尾。 */
 export function completeTurnStart(result: ApplyResult, actorId: string): ApplyResult {
   const turnActor = result.state.battle!.entities.find((entity) => entity.id === actorId);
-  if (turnActor?.side === "hero" && result.state.battle!.templarsSpikesResolvedThisTurn?.size) {
+  if (turnActor?.side === "hero" && result.state.battle!.templarsSpikesResolvedThisTurn?.length) {
     result = {
       ...result,
       state: {

@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { readInitiativeActor, type GameState } from "@ddbg/engine";
-import { battleData } from "virtual:battle-data";
+import { battleData as questBattleData } from "virtual:quest-battle-data";
 import { useDungeonStore } from "../dungeon-sandbox/store";
 import { adaptQuestMetaFromGame } from "./phase/adapt-quest-meta-from-game";
 import {
@@ -84,7 +84,7 @@ function heroDisplayNameFromCatalog(hero: {
   readonly heroStatId?: string;
 }): string {
   if (hero.hero) return hero.hero;
-  const stat = battleData.heroStats.find((s) => s.id === hero.heroStatId);
+  const stat = questBattleData.heroStats.find((s) => s.id === hero.heroStatId);
   return stat?.name ?? "—";
 }
 
