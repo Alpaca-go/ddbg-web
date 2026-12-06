@@ -9,7 +9,10 @@ import {
 } from "./location-threat-pool";
 import { ensureCampaignBossScriptsRegistered } from "../../shared/core/registry";
 import { requireFaceTheThreatEmbarkPlanForSandbox } from "./face-the-threat-embark-runtime";
-import type { CampaignLevel } from "../../../../data/src/shared/quests/basic-quests";
+import {
+  readBasicQuest,
+  type CampaignLevel,
+} from "../../../../data/src/shared/quests/basic-quests";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import { rejectBattleCommand } from "../../shared/battle/battle";
 import { readCampaignLevel } from "../../shared/hamlet/hamlet-campaign";
@@ -50,6 +53,27 @@ export type DrawImminentThreatAfterActAdvanceCommand = {
 
 export type ImminentThreatCommand =
   EstablishImminentThreatCommand | DrawImminentThreatAfterActAdvanceCommand;
+
+/**
+ * 只读判断当前战役是否处于“新遗迹首趟出征、尚未抽取初始迫近威胁”的停点。
+ * 多包首次抽 2 选 1（`initialQuestDrawMode`）会把未选中的 1 张初始任务记入 `discardedQuests`，不应误判为老战役。
+ */
+export function needsInitialImminentThreat(d: DungeonState): boolean {
+  const maxInitialDiscards = d.initialQuestDrawMode ? 1 : 0;
+  return (
+    d.phase === "awaitingProvisions" &&
+    d.position === "S" &&
+    (d.campaignLevel ?? 1) === 1 &&
+    readBasicQuest(d.questDistribution)?.expeditionRegion === "ruins" &&
+    !d.activeBossThreatScriptId &&
+    !d.imminentThreatDescriptionCardId &&
+    !d.startingProvisionChoices?.length &&
+    !d.defeatedRuinsBossIdentities?.length &&
+    (d.discardedQuests?.length ?? 0) <= maxInitialDiscards &&
+    !d.hamletMemory &&
+    !d.hamlet
+  );
+}
 
 function shuffleWithRng(
   cards: readonly string[],

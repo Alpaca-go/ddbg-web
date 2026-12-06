@@ -188,7 +188,11 @@ export type {
   QuestStart,
 } from "../../data/src/shared/quest-save";
 export { currentHamletHero, hamletActionOptions } from "./shared/hamlet/hamlet-actions";
-export { visitNomadWagon } from "./shared/hamlet/hamlet-nomad";
+export {
+  canVisitNomadWagon,
+  nomadWagonBuyPrice,
+  visitNomadWagon,
+} from "./shared/hamlet/hamlet-nomad";
 export { blacksmithOptions } from "./shared/hamlet/hamlet-blacksmith";
 export { offerNextQuest } from "./shared/hamlet/hamlet-embark";
 export { advanceCampaignLevel, readCampaignLevel } from "./shared/hamlet/hamlet-campaign";
@@ -213,8 +217,9 @@ export {
   readDarkestDungeonEntryReadiness,
 } from "./core/quests/darkest-entry";
 export type { DarkestDungeonEntryReadiness, DarkestQuestId } from "./core/quests/darkest-entry";
-export { visitGuild } from "./shared/hamlet/hamlet-guild";
+export { canVisitGuild, visitGuild } from "./shared/hamlet/hamlet-guild";
 export {
+  canSetEquippedSkills,
   setEquippedSkills,
   ownedHeroSkills,
   unequippedHeroSkills,
@@ -226,8 +231,11 @@ export {
   upgradableBuildings,
   recoveryBuildingLevel,
   stagecoachWaitingTokens,
+  hamletUpgradeCost,
+  canUpgradeHamletBuilding,
   upgradeHamletBuilding,
 } from "./shared/hamlet/hamlet-buildings";
+export { needsInitialImminentThreat } from "./core/bosses/imminent-threat";
 export {
   bossQuestScriptId,
   faceTheThreatBossScriptByCampaignLevel,

@@ -249,7 +249,7 @@ export function TabletopFormalShell({
   const toggleAtmosphere = useCallback(() => dispatchUi({ type: "toggleAtmosphere" }), []);
 
   const revealedInitiative = useDungeonStore((s) => s.revealedInitiative);
-  const storeEvents = useDungeonStore((s) => s.events);
+  const storeEvents = useDungeonStore((s) => (s.eventLog.length ? s.eventLog : s.events));
   const logLines = useMemo(() => {
     if (!engineGame) return [];
     return storeEvents.map((e, index) => {

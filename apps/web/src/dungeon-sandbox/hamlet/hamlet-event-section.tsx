@@ -3,11 +3,12 @@ import {
   currentHamletHero,
   hamletActionOptions,
   blacksmithOptions,
-  visitGuild,
-  setEquippedSkills,
+  canVisitGuild,
+  canSetEquippedSkills,
   ownedHeroSkills,
   heroSkillSlotCount,
-  visitNomadWagon,
+  canVisitNomadWagon,
+  nomadWagonBuyPrice,
   isHauntedGraveyardGuard,
   readFinalFormSequence,
   readDarkestDungeonEntryReadiness,
@@ -50,7 +51,7 @@ export function HamletEventSection({
                 const card = d.trinkets!.cards.find((c) => c.id === id)!;
                 const price = card.verification.unverified
                   ? "待核实，暂不可购买"
-                  : `${2 + 2 * card.level} 金`;
+                  : `${nomadWagonBuyPrice(d, card.level)} 金`;
                 return (
                   <CoreboxPrintCardFace
                     key={id}
@@ -145,9 +146,7 @@ export function HamletEventSection({
           <div aria-label="村庄行动" hidden={pendingChoice?.id.startsWith("hamlet-haunted:")}>
             {!guarding &&
               currentHamletHero(game) &&
-              !visitGuild(game, currentHamletHero(game)!.id).events.some(
-                (e) => e.type === "commandRefused",
-              ) && (
+              canVisitGuild(game, currentHamletHero(game)!.id) && (
                 <button
                   onClick={() =>
                     dispatch({
@@ -174,12 +173,7 @@ export function HamletEventSection({
                   hero.skillIds.every((id, i) => id === candidate[i]))
               )
                 return null;
-              const probe = setEquippedSkills(game, {
-                type: "setEquippedSkills",
-                actorId: hero.id,
-                skillIds: candidate,
-              });
-              if (probe.events.some((e) => e.type === "commandRefused")) return null;
+              if (!canSetEquippedSkills(game, hero.id, candidate)) return null;
               return (
                 <button
                   key={`loadout-${hero.id}`}
@@ -198,9 +192,7 @@ export function HamletEventSection({
             })}
             {!guarding &&
               currentHamletHero(game) &&
-              !visitNomadWagon(game, currentHamletHero(game)!.id).events.some(
-                (e) => e.type === "commandRefused",
-              ) && (
+              canVisitNomadWagon(game, currentHamletHero(game)!.id) && (
                 <button
                   onClick={() =>
                     dispatch({

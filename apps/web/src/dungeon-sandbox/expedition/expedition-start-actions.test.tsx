@@ -72,6 +72,13 @@ it("old provision rolls, higher acts, Darkest and returning campaigns do not acq
     { imminentThreatDescriptionCardId: "boss_ability:p001" },
   ])
     expect(needsInitialThreat({ ...d, ...patch })).toBe(false);
+  expect(
+    needsInitialThreat({
+      ...d,
+      initialQuestDrawMode: "hamlet-quest-draw:split-one-each",
+      discardedQuests: ["quest:weald:p001"],
+    }),
+  ).toBe(true);
 });
 
 it("Stygian＋核心＋Weald 显示地点 Boss 池说明", () => {

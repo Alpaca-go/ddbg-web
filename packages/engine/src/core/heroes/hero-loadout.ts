@@ -96,6 +96,46 @@ export type SetEquippedSkillsCommand = {
   readonly skillIds: readonly string[];
 };
 
+/** 只读可用性查询：避免 UI 在渲染期试跑 `setEquippedSkills`。 */
+export function canSetEquippedSkills(
+  state: GameState,
+  actorId: string,
+  skillIds: readonly string[],
+): boolean {
+  const d = state.dungeon;
+  if (
+    !d ||
+    state.battle ||
+    d.phase !== "inHamlet" ||
+    d.hamletReturn?.phase !== "complete" ||
+    d.pending ||
+    d.hamlet?.phase === "eventBlocked" ||
+    buildingLevelsProblem(d) ||
+    !d.battleCatalog ||
+    (d.trinkets !== undefined && trinketPoolProblem(d.trinkets, d.heroes))
+  )
+    return false;
+  const hero = d.heroes.find((h) => h.id === actorId);
+  const level = hero?.level;
+  const slots = level !== undefined ? heroSkillSlotCount(level) : 0;
+  const owned = hero && d.battleCatalog ? ownedHeroSkills(hero, d.battleCatalog) : null;
+  const stat = hero ? d.battleCatalog.heroStats.find((s) => s.id === hero.heroStatId) : undefined;
+  return Boolean(
+    hero &&
+    !hero.dead &&
+    hero.attributesVerified &&
+    stat?.attributesVerified &&
+    [1, 2, 3].includes(level!) &&
+    stat.level === level &&
+    (hero.heroLevel === undefined || hero.heroLevel === level) &&
+    owned &&
+    skillIds.length === slots &&
+    new Set(skillIds).size === slots &&
+    !skillIds.some((id) => !owned.some((s) => s.id === id)) &&
+    !skillIds.some((id) => hero.permanentlyRemovedSkillIds?.includes(id)),
+  );
+}
+
 /**
  * R11/R32、R-051：村庄期间随时从已拥有的 7 张中装配恰好 2+HL 张。
  * 未装备技能保留永久等级；不占建筑/天数/RNG。饰品槽容量随 HL，不在此重排持牌。

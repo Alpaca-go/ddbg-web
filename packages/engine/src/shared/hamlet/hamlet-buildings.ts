@@ -53,30 +53,36 @@ export function raiseHamletBuilding(d: DungeonState, building: UpgradableBuildin
     ...(building === "stagecoach" ? { waitingHeroTokens: stagecoachWaitingTokens(d)! + 1 } : {}),
   };
 }
+/** 只读可用性查询：避免 UI 在渲染期试跑修改型命令。 */
+export function canUpgradeHamletBuilding(state: GameState, building: UpgradableBuilding): boolean {
+  const d = state.dungeon;
+  return Boolean(
+    d &&
+    !state.battle &&
+    d.phase === "inHamlet" &&
+    d.hamletReturn?.phase === "complete" &&
+    !d.pending &&
+    d.hamlet?.phase !== "eventBlocked" &&
+    !buildingLevelsProblem(d) &&
+    (building !== "stagecoach" || stagecoachWaitingTokens(d) !== null) &&
+    upgradableBuildings.includes(building) &&
+    Number.isSafeInteger(d.gold) &&
+    d.gold >= hamletUpgradeCost(building) &&
+    recoveryBuildingLevel(d, building) < 3,
+  );
+}
+
 /** R33：团队共同支付，不是英雄访问，不占建筑、不耗天数或RNG。 */
 export function upgradeHamletBuilding(
   state: GameState,
   command: UpgradeHamletBuildingCommand,
 ): ApplyResult {
-  const d = state.dungeon;
-  if (
-    !d ||
-    state.battle ||
-    d.phase !== "inHamlet" ||
-    d.hamletReturn?.phase !== "complete" ||
-    d.pending ||
-    d.hamlet?.phase === "eventBlocked" ||
-    buildingLevelsProblem(d) ||
-    (command.building === "stagecoach" && stagecoachWaitingTokens(d) === null) ||
-    !upgradableBuildings.includes(command.building) ||
-    !Number.isSafeInteger(d.gold) ||
-    d.gold < hamletUpgradeCost(command.building) ||
-    recoveryBuildingLevel(d, command.building) === 3
-  )
+  if (!canUpgradeHamletBuilding(state, command.building))
     return rejectBattleCommand(
       state,
       "升级须在已完成回村、没有待选或未结算事件时进行；建筑/代币数据有效、每级20金（铁匠/游商10金）、最高III级",
     );
+  const d = state.dungeon!;
   const next = raiseHamletBuilding(d, command.building),
     level = recoveryBuildingLevel(next, command.building),
     cost = hamletUpgradeCost(command.building);

@@ -158,6 +158,8 @@ type BattleStore = {
   dispatch(command: Command): void;
   reset(seed: number, layout: SandboxLayout): void;
 };
+const MAX_BATTLE_EVENTS = 200;
+
 export const useBattleStore = create<BattleStore>((set) => ({
   game: sandbox(1),
   layout: "basic",
@@ -178,7 +180,7 @@ export const useBattleStore = create<BattleStore>((set) => ({
         return {
           game: result.state,
           commands: refused ? store.commands : [...store.commands, recorded],
-          events: [...store.events, ...result.events],
+          events: [...store.events, ...result.events].slice(-MAX_BATTLE_EVENTS),
           notice: result.pendingChoice?.prompt ?? result.events.at(-1)?.message ?? "命令已处理。",
         };
       } catch (error) {
@@ -186,7 +188,9 @@ export const useBattleStore = create<BattleStore>((set) => ({
         return {
           game: store.game,
           commands: store.commands,
-          events: [...store.events, { type: "commandRefused", message }],
+          events: [...store.events, { type: "commandRefused" as const, message }].slice(
+            -MAX_BATTLE_EVENTS,
+          ),
           notice: message,
         };
       }

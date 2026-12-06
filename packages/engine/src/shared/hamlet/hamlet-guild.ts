@@ -139,6 +139,22 @@ function pending(state: GameState): ApplyResult {
     events: [{ type: "dungeonUpdated", message: choice.prompt }],
   };
 }
+/** 只读可用性查询：避免 UI 在渲染期试跑 `visitGuild`。 */
+export function canVisitGuild(state: GameState, actorId: string): boolean {
+  const d = state.dungeon;
+  const h = d?.hamlet;
+  return Boolean(
+    !problem(state) &&
+    d &&
+    h &&
+    !d.pending &&
+    h.guildUpgrades === undefined &&
+    currentHamletHero(state)?.id === actorId &&
+    !h.blockedBuildings.includes("guild") &&
+    !h.visitedBuildings?.includes("guild"),
+  );
+}
+
 export function visitGuild(state: GameState, actorId: string): ApplyResult {
   const reason = problem(state),
     d = state.dungeon,

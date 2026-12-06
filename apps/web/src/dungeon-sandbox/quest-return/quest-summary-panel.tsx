@@ -7,7 +7,8 @@ import {
   upgradableBuildings,
   recoveryBuildingLevel,
   stagecoachWaitingTokens,
-  upgradeHamletBuilding,
+  hamletUpgradeCost,
+  canUpgradeHamletBuilding,
   ownedHeroSkills,
   heroSkillSlotCount,
   requiresRuinsActAdvance,
@@ -137,15 +138,12 @@ export function QuestSummaryPanel({
                 {upgradableBuildings.map((building) => {
                   const level = recoveryBuildingLevel(d, building);
                   const command = { type: "upgradeHamletBuilding", building } as const;
-                  const allowed = !upgradeHamletBuilding(game, command).events.some(
-                    (e) => e.type === "commandRefused",
-                  );
+                  const allowed = canUpgradeHamletBuilding(game, building);
                   return (
                     <div key={building}>
                       {buildingLabels[building]} {["I", "II", "III"][level - 1]}
                       <button disabled={!allowed} onClick={() => dispatch(command)}>
-                        升级{buildingLabels[building]}（
-                        {building === "blacksmith" || building === "nomadWagon" ? 10 : 20} 金）
+                        升级{buildingLabels[building]}（{hamletUpgradeCost(building)} 金）
                       </button>
                     </div>
                   );

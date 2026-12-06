@@ -6,12 +6,15 @@ import { loadQuestSave } from "@ddbg/engine";
 import { setup } from "./fixture-setup";
 import type { Fixture } from "./fixture-types";
 
+const MAX_DUNGEON_EVENT_LOG = 200;
+
 export const useDungeonStore = create<{
   game: GameState;
   page: number;
   fixture: Fixture;
   preview: DungeonLayout | null;
   events: readonly GameEvent[];
+  eventLog: readonly GameEvent[];
   revealedInitiative: ReturnType<typeof readRevealedInitiative>;
   commands: readonly Command[];
   questStart: QuestStart | null;
@@ -23,6 +26,7 @@ export const useDungeonStore = create<{
 }>((set) => ({
   // 当前房间为导航就绪的测试注入点；没有通过走廊，也没有获得奖励。
   ...setup("standard"),
+  eventLog: [],
   questStart: null,
   revealedInitiative: [],
   dispatch: (command) =>
@@ -59,6 +63,7 @@ export const useDungeonStore = create<{
         return {
           game: result.state,
           events: result.events,
+          eventLog: [...s.eventLog, ...result.events].slice(-MAX_DUNGEON_EVENT_LOG),
           revealedInitiative: result.state.battle?.encounter
             ? readRevealedInitiative(s.revealedInitiative, result.events)
             : [],
@@ -68,9 +73,11 @@ export const useDungeonStore = create<{
         };
       } catch (error) {
         const message = error instanceof Error ? error.message : "命令执行发生未预期错误";
+        const refused: GameEvent = { type: "commandRefused", message };
         return {
           game: s.game,
-          events: [{ type: "commandRefused", message }],
+          events: [refused],
+          eventLog: [...s.eventLog, refused].slice(-MAX_DUNGEON_EVENT_LOG),
           revealedInitiative: s.revealedInitiative,
           commands: s.commands,
         };
@@ -84,6 +91,7 @@ export const useDungeonStore = create<{
       fixture: "neutral",
       preview: null,
       events: [],
+      eventLog: [],
       revealedInitiative: [],
       commands: [],
     }),
@@ -93,16 +101,23 @@ export const useDungeonStore = create<{
       questStart: loaded.start,
       commands: loaded.commands,
       events: loaded.events,
+      eventLog: loaded.events.slice(-MAX_DUNGEON_EVENT_LOG),
       revealedInitiative: loaded.revealedInitiative,
       page: 1,
       fixture: "neutral",
       preview: null,
     }),
   reset: (mode) =>
-    set((s) => ({ ...setup(mode, s.page, s.fixture), questStart: null, revealedInitiative: [] })),
+    set((s) => ({
+      ...setup(mode, s.page, s.fixture),
+      eventLog: [],
+      questStart: null,
+      revealedInitiative: [],
+    })),
   select: (page, fixture) =>
     set((s) => ({
       ...setup(s.game.dungeon!.mode, page, fixture),
+      eventLog: [],
       questStart: null,
       revealedInitiative: [],
     })),

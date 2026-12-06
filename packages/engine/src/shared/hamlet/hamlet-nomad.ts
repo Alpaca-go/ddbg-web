@@ -97,11 +97,49 @@ function saleGold(state: GameState, cardId: string) {
     (state.dungeon!.hamlet!.last === GYPSY_TRAIL.id ? GYPSY_TRAIL.saleBonus : 0)
   );
 }
+/** 游商陈列饰品购买价（含活跃 Boss 村庄威胁的付费加价，如 Drowned Crew Repay）。 */
+export function nomadWagonBuyPrice(d: NonNullable<GameState["dungeon"]>, level: number): number {
+  return 2 + 2 * level + hamletServiceGoldDeltaFromActiveBossThreat(d);
+}
+
 const buyGold = (d: NonNullable<GameState["dungeon"]>, pool: TrinketPool, id: string) =>
-  2 +
-  2 * pool.cards.find((c) => c.id === id)!.level +
-  hamletServiceGoldDeltaFromActiveBossThreat(d);
+  nomadWagonBuyPrice(d, pool.cards.find((c) => c.id === id)!.level);
 const catalog = normalizedTrinketFileSchema.parse(trinketFile).cards;
+/** 只读可用性查询：避免 UI 在渲染期试跑 `visitNomadWagon`（不触发陈列洗牌）。 */
+export function canVisitNomadWagon(state: GameState, actorId: string): boolean {
+  const d = state.dungeon;
+  const h = d?.hamlet;
+  if (
+    problem(state) ||
+    !d ||
+    !h ||
+    d.pending ||
+    d.trinkets!.incoming ||
+    h.nomadSold ||
+    currentHamletHero(state)?.id !== actorId ||
+    h.blockedBuildings.includes("nomadWagon") ||
+    h.visitedBuildings?.includes("nomadWagon")
+  )
+    return false;
+  const pool = d.trinkets!;
+  if (pool.display !== undefined) return true;
+  const building = recoveryBuildingLevel(d, "nomadWagon");
+  const counts = { 1: [3, 0, 0], 2: [2, 1, 0], 3: [1, 1, 1] } as const;
+  for (const level of [1, 2, 3] as const) {
+    const count = counts[building][level - 1]!;
+    if (!count) continue;
+    const partition = trinketDeck(pool, level);
+    if (!partition) {
+      const heldIds = new Set(pool.held.map((item) => item.cardId));
+      const available = catalog.filter((c) => c.level === level && !heldIds.has(c.id)).length;
+      if (available < count) return false;
+      continue;
+    }
+    if (partition.deck.length + partition.discard.length < count) return false;
+  }
+  return true;
+}
+
 /** R33–34：I级3/0/0、II级2/1/0、III级1/1/1；未核实卡不筛掉。 */
 export function visitNomadWagon(state: GameState, actorId: string): ApplyResult {
   const reason = problem(state),
