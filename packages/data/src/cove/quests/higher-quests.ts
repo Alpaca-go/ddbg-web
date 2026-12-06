@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { roomDistributionSchema, type RoomDistribution } from "../../core/tiles/dungeon-layout";
+import { roomDistributionSchema, type RoomDistribution } from "../../shared/quests/dungeon-layout";
 import { COVE_QUEST_FRONT } from "./quest-cards";
 
 /** II/III 级（FRONT p6–p15）可审印刷目录。 */

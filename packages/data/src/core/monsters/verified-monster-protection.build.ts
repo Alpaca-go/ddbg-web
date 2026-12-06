@@ -1,5 +1,5 @@
 import type { NormalizedMonsterLargeCard, NormalizedMonsterMediumCard } from "../../shared/schema";
-import { BONE_DEFENDER_MONSTER_ID } from "./core-ordinary-monster-headers";
+import { BONE_DEFENDER_MONSTER_ID } from "./ordinary-monster-headers";
 
 /** 常驻 Protection 按核准的战斗卡身份附加。 */
 export const verifiedMonsterProtection = [

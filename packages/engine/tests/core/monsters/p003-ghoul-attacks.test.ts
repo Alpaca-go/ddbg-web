@@ -6,7 +6,7 @@ import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
 import { nextBattleRoll } from "../../../src/shared/dungeon/encounter";
 import { readMonsterAttackView, resolveMonsterSkill } from "../../../src/shared/core/monster-skill";
-import { attachCoreMonsterAttacks } from "../../../../data/src/core/monsters/core-monster-attacks.build";
+import { attachCoreMonsterAttacks } from "../../../../data/src/core/monsters/monster-attacks.build";
 import large from "../../../../data/normalized/corebox/monster_large.json";
 import largeRaw from "../../../../data/extract/corebox/raw/monster_large.json";
 import { normalizedMonsterLargeFileSchema } from "../../../../data/src/shared/schema";

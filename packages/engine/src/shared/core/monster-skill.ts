@@ -1,14 +1,14 @@
 import {
   CORE_MONSTER_ATTACKS,
   coreMonsterAttackSchema,
-} from "../../../../data/src/core/monsters/core-monster-attacks";
-import type { CoreMonsterAttack } from "../../../../data/src/core/monsters/core-monster-attacks";
+} from "../../../../data/src/core/monsters/monster-attacks";
+import type { CoreMonsterAttack } from "../../../../data/src/core/monsters/monster-attacks";
 import {
   CORE_MONSTER_NO_ACC,
   WICKED_SURGE,
   coreMonsterNoAccSchema,
   type CoreMonsterNoAcc,
-} from "../../../../data/src/core/monsters/core-monster-no-acc";
+} from "../../../../data/src/core/monsters/monster-no-acc";
 import { BURN_THE_HERETIC, isPyreCard } from "../../../../data/src/core/bosses/fanatic/pyre";
 import { WEALD_MONSTER_ATTACK_RULES } from "../../../../data/src/weald/monsters/monster-rules";
 import {

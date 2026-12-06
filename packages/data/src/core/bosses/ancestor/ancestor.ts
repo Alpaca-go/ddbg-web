@@ -1,5 +1,5 @@
-import type { ApprovedAttack } from "../../monsters/core-monster-attacks";
-import type { ApprovedNoAccSkill } from "../../monsters/core-monster-no-acc";
+import type { ApprovedAttack } from "../../monsters/monster-attacks";
+import type { ApprovedNoAccSkill } from "../../monsters/monster-no-acc";
 
 export const ANCESTOR_FIRST_FORM = {
   cardId: "monster_medium:p105",

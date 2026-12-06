@@ -23,8 +23,8 @@ import {
 } from "../../../src/cove/quests/p015-tainted-trinkets";
 import { chooseCovePurifyProvisionFlip } from "../../../src/cove/quests/p005-purify-the-eldritch-signs-provision-flip";
 import { coveSampleXpFromWounds, coveUnitXpFromCount } from "../../../src/cove/quests/quest-xp";
-import { basicQuests } from "../../../../data/src/core/quests/basic-quests";
-import { roomDistributionSchema } from "../../../../data/src/core/tiles/dungeon-layout";
+import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
+import { roomDistributionSchema } from "../../../../data/src/shared/quests/dungeon-layout";
 import { coreQuestSources } from "../../helpers/core-quest";
 
 function questDist(id: string) {

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import base from "../../../../normalized/extension/weald/hag_i.json";
-import { verifyWealdHagPrint } from "../../../../src/weald/bosses/hag/hag-print.build";
+import { verifyWealdHagPrint } from "../../../../src/weald/bosses/hag/hag.build";
 import { createIconLookup } from "../../../../src/shared/icons";
 import { loadIconDictionary } from "../../../../src/shared/dictionary/load";
 import { readDataJson } from "../../../../src/shared/write-files";

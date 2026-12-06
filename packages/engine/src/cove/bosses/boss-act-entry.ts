@@ -1,4 +1,4 @@
-import type { CampaignLevel } from "../../../../data/src/core/quests/basic-quests";
+import type { CampaignLevel } from "../../../../data/src/shared/quests/basic-quests";
 import { COVE_HIGHER_BOSS_ENTRIES } from "./higher-boss-entries";
 import { SIREN_I_DEPLOYMENT_ENTRY } from "./siren/siren-i-content";
 import { SHAMBLER_I_DEPLOYMENT_ENTRY } from "./shambler/shambler-i-content";

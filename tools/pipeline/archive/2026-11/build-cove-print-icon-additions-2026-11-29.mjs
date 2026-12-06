@@ -6,7 +6,10 @@ import prettier from "prettier";
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const dictPath = join(root, "packages/data/dictionary/icon-dictionary-v1.8.json");
 const existingPath = join(root, "packages/data/dictionary/print-icon-additions.json");
-const decisionsPath = join(root, "docs/archive/cove-icon-decisions/cove-icon-decisions-confirmed-2026-11-29.json");
+const decisionsPath = join(
+  root,
+  "docs/archive/cove-icon-decisions/cove-icon-decisions-confirmed-2026-11-29.json",
+);
 const outputPath = existingPath;
 
 const dictionary = JSON.parse(readFileSync(dictPath, "utf8"));

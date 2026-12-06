@@ -1,5 +1,5 @@
 import { SHUFFLING_HORROR_SUPPORT } from "../bosses/shuffling-horror/shuffling-horror";
-import type { ApprovedAttack } from "./core-monster-attacks";
+import type { ApprovedAttack } from "./monster-attacks";
 
 export const DARKEST_MONSTER_ATTACKS: readonly ApprovedAttack[] = [
   {

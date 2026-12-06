@@ -1,4 +1,4 @@
-import type { ApprovedAttack } from "../../monsters/core-monster-attacks";
+import type { ApprovedAttack } from "../../monsters/monster-attacks";
 
 export const HEART_OF_DARKNESS = {
   cardId: "monster_large:p020",

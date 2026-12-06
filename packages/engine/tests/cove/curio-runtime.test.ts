@@ -8,7 +8,7 @@ import {
   planCurioEffects,
 } from "../../../data/src/shared/curios/curio";
 import { locationCurioPool } from "../../../data/src/shared/curios/curio-pool";
-import { basicQuests } from "../../../data/src/core/quests/basic-quests";
+import { basicQuests } from "../../../data/src/shared/quests/basic-quests";
 import { applyCommand } from "../../src/shared/core/command";
 import type { Command, GameState } from "../../src/shared/core/command";
 import { createCoreDungeonQuest } from "../../src/shared/dungeon/dungeon-quest-entry";

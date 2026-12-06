@@ -1,5 +1,5 @@
-import { attachCoreMonsterAttacks } from "../../src/core/monsters/core-monster-attacks.build";
-import { attachCoreOrdinaryMonsterHeader } from "../../src/core/monsters/core-ordinary-monster-headers.build";
+import { attachCoreMonsterAttacks } from "../../src/core/monsters/monster-attacks.build";
+import { attachCoreOrdinaryMonsterHeader } from "../../src/core/monsters/ordinary-monster-headers.build";
 import { createIconLookup } from "../../src/shared/icons";
 import { loadIconDictionary } from "../../src/shared/dictionary/load";
 import { readDataJson } from "../../src/shared/write-files";

@@ -1,6 +1,6 @@
 import { ATTACK_TRINKET_RULES } from "./attack-trinket-rules";
 import type { AttackTrinketDefinition } from "./attack-trinket-rules";
-import { CORE_TRINKET_BINDINGS } from "./core-trinket-bindings";
+import { CORE_TRINKET_BINDINGS } from "./trinket-bindings";
 import { STATUS_CHARM_RULES } from "./trinket-rules";
 
 /**

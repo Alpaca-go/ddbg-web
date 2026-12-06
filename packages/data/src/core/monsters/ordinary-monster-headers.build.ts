@@ -10,7 +10,7 @@ import {
   coreOrdinaryMonsterDefence,
   coreOrdinaryMonsterHeader,
   MAGGOT_MONSTER_ID,
-} from "./core-ordinary-monster-headers";
+} from "./ordinary-monster-headers";
 
 const LARGE_FRONT = "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_140x140_monster_large_FRONT.pdf";
 

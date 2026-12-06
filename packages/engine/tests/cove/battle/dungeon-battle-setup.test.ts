@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { basicQuests } from "../../../../data/src/core/quests/basic-quests";
+import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
 import coveRooms from "../../../../data/normalized/extension/cove/room.json";
 import {
   applyCoveBattleSetup,

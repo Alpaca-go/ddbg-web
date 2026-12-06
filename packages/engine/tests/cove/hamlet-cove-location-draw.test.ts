@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import coveCurio from "../../../data/normalized/extension/cove/curio.json";
 import coveRoom from "../../../data/normalized/extension/cove/room.json";
 import coveMedium from "../../../data/normalized/extension/cove/monster_medium.json";
-import { coveCurioFileSchema } from "../../../data/src/core/curios/curio";
+import { coveCurioFileSchema } from "../../../data/src/shared/curios/curio";
 import { coveRoomFileSchema } from "../../../data/src/cove/rooms/room";
 import { normalizedMonsterMediumFileSchema } from "../../../data/src/shared/schema";
 import { COVE_MONSTER_CATALOG_EXCLUSIONS } from "../../../data/src/cove/monsters/excluded-monsters";
@@ -10,7 +10,7 @@ import {
   FORMAL_COVE_HIGHER_TASK_QUEST_IDS,
   SANDBOX_COVE_EMBARK_QUEST_IDS,
   questsForCampaignLevel,
-} from "../../../data/src/core/quests/basic-quests";
+} from "../../../data/src/shared/quests/basic-quests";
 import { applyCommand } from "../../src/shared/core/command";
 import type { GameState } from "../../src/shared/core/command";
 import { createCampaignQuest } from "../../src/shared/hamlet/campaign-entry";

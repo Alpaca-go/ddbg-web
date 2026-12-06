@@ -1,5 +1,5 @@
 import { printSourceIcon } from "../../shared/print-icons";
-import type { CoveMonsterAttack } from "./monster-rulings";
+import type { CoveMonsterAttack } from "./monster-rules";
 import type { coveMonsterProfileSchema } from "../../shared/monsters/cove-compatibility";
 import type { z } from "zod";
 

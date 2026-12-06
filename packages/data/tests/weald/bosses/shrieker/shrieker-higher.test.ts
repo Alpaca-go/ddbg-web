@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import base from "../../../../normalized/extension/weald/shrieker_i.json";
-import { verifyWealdShriekerPrint } from "../../../../src/weald/bosses/shrieker/shrieker-print.build";
+import { verifyWealdShriekerPrint } from "../../../../src/weald/bosses/shrieker/shrieker.build";
 import { wealdShriekerContentSchema } from "../../../../src/weald/bosses/shrieker/shrieker";
 import { rawFileSchema } from "../../../../src/shared/extract/raw";
 import { createIconLookup } from "../../../../src/shared/icons";

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import coveCurio from "../../../data/normalized/extension/cove/curio.json";
 import coveRoom from "../../../data/normalized/extension/cove/room.json";
 import coveMedium from "../../../data/normalized/extension/cove/monster_medium.json";
-import { coveCurioFileSchema } from "../../../data/src/core/curios/curio";
+import { coveCurioFileSchema } from "../../../data/src/shared/curios/curio";
 import { coveRoomFileSchema } from "../../../data/src/cove/rooms/room";
 import { normalizedMonsterMediumFileSchema } from "../../../data/src/shared/schema";
 import { COVE_MONSTER_CATALOG_EXCLUSIONS } from "../../../data/src/cove/monsters/excluded-monsters";

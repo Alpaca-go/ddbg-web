@@ -9,7 +9,7 @@ import { locationThreatPool } from "../../src/weald/bosses/threat-pool";
 import { coreParty, coreQuestSources } from "../helpers/core-quest";
 import { advanceCampaignLevel } from "../../src/shared/hamlet/hamlet-campaign";
 import { naturalHamletStart } from "../helpers/guild-quest";
-import { SANDBOX_COVE_EMBARK_QUEST_IDS } from "../../../data/src/core/quests/basic-quests";
+import { SANDBOX_COVE_EMBARK_QUEST_IDS } from "../../../data/src/shared/quests/basic-quests";
 import {
   HAMLET_QUEST_DRAW_OPTION,
   legalHamletQuestDrawModes,

@@ -7,7 +7,7 @@ import { trinketBattle } from "../../helpers/trinket-battle";
 import { coreQuestSources } from "../../helpers/core-quest";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { ApplyResult, GameState, Command } from "../../../src/shared/core/command";
-import type { CoreTrinketId } from "../../../../data/src/core/trinkets/core-trinket-bindings";
+import type { CoreTrinketId } from "../../../../data/src/core/trinkets/trinket-bindings";
 import { nextBattleRoll } from "../../../src/shared/battle/battle-roll";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";

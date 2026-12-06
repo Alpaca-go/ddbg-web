@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { BasicQuestId } from "../../../data/src/core/quests/basic-quests";
+import type { BasicQuestId } from "../../../data/src/shared/quests/basic-quests";
 import type { QuestStart } from "../../../data/src/shared/quest-save";
 import { loadCoveQuestSources } from "../../src/cove/quests/quest-sources";
 import { applyCommand, type Command, type GameState } from "../../src/shared/core/command";

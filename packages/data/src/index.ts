@@ -83,7 +83,7 @@ export {
   drawRoomKindsWithoutReplacement,
   materializeRoomDistribution,
   nonObjectiveRoomTokenPoolCopiesPerKind,
-} from "./core/rooms/room-distribution-expand";
+} from "./shared/quests/room-distribution-expand";
 
 export {
   bboxSchema,
@@ -297,21 +297,15 @@ export {
   WARRENS_TILES_BACK,
   WARRENS_TILES_FRONT,
 } from "./warrens/bosses/print";
-export {
-  warrensSwinePrinceHigherContentSchema,
-  warrensSwinePrinceIContentSchema,
-} from "./warrens/bosses/swine-prince/swine-prince";
-export type {
-  WarrensSwinePrinceHigherContent,
-  WarrensSwinePrinceIContent,
-} from "./warrens/bosses/swine-prince/swine-prince";
-export {
-  warrensFleshHigherContentSchema,
-  warrensFleshIContentSchema,
-} from "./warrens/bosses/flesh/flesh";
-export type { WarrensFleshHigherContent, WarrensFleshIContent } from "./warrens/bosses/flesh/flesh";
-export {
-  warrensVvulfHigherContentSchema,
-  warrensVvulfIContentSchema,
-} from "./warrens/bosses/vvulf/vvulf";
-export type { WarrensVvulfHigherContent, WarrensVvulfIContent } from "./warrens/bosses/vvulf/vvulf";
+export { warrensSwinePrinceIContentSchema } from "./warrens/bosses/swine-prince/swine-prince";
+export type { WarrensSwinePrinceIContent } from "./warrens/bosses/swine-prince/swine-prince";
+export { warrensSwinePrinceHigherContentSchema } from "./warrens/bosses/swine-prince/swine-prince-higher";
+export type { WarrensSwinePrinceHigherContent } from "./warrens/bosses/swine-prince/swine-prince-higher";
+export { warrensFleshIContentSchema } from "./warrens/bosses/flesh/flesh";
+export type { WarrensFleshIContent } from "./warrens/bosses/flesh/flesh";
+export { warrensFleshHigherContentSchema } from "./warrens/bosses/flesh/flesh-higher";
+export type { WarrensFleshHigherContent } from "./warrens/bosses/flesh/flesh-higher";
+export { warrensVvulfIContentSchema } from "./warrens/bosses/vvulf/vvulf";
+export type { WarrensVvulfIContent } from "./warrens/bosses/vvulf/vvulf";
+export { warrensVvulfHigherContentSchema } from "./warrens/bosses/vvulf/vvulf-higher";
+export type { WarrensVvulfHigherContent } from "./warrens/bosses/vvulf/vvulf-higher";

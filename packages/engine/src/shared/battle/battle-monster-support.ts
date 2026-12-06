@@ -5,7 +5,7 @@ import { finishTurn } from "../dungeon/encounter";
 import { resolveDarkestMonsterSupport } from "../../core/monsters/darkest-monster-support";
 import { addStatusStack, statusProjection, type StatusEffect } from "../core/status";
 import { applyBattleShuffles } from "./battle-shuffle";
-import { CORE_MONSTER_NO_ACC } from "../../../../data/src/core/monsters/core-monster-no-acc";
+import { CORE_MONSTER_NO_ACC } from "../../../../data/src/core/monsters/monster-no-acc";
 
 export type MonsterSupportResolvedEvent = {
   readonly type: "monsterSupportResolved";

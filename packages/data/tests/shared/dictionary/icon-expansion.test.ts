@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { defineHeroModule } from "../../../src/core/heroes/annotations/patch-helpers";
-import { matchesCoreTrinketPrint } from "../../../src/core/trinkets/core-trinket-bindings";
+import { matchesCoreTrinketPrint } from "../../../src/core/trinkets/trinket-bindings";
 import { loadIconDictionary } from "../../../src/shared/dictionary/load";
 import { createIconLookup } from "../../../src/shared/icons";
 import { printIcon } from "../../../src/shared/print-icons";

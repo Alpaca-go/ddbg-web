@@ -1,5 +1,5 @@
-import type { ApprovedAttack } from "../../monsters/core-monster-attacks";
-import type { ApprovedNoAccSkill } from "../../monsters/core-monster-no-acc";
+import type { ApprovedAttack } from "../../monsters/monster-attacks";
+import type { ApprovedNoAccSkill } from "../../monsters/monster-no-acc";
 
 export const COLLECTOR_ACTIONS_PER_ROUND = 1;
 export const COLLECTOR_CURIO_THEFT_MAX_ROLL = 5;

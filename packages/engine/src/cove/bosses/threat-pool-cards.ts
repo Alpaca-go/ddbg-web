@@ -1,4 +1,4 @@
-import type { CampaignLevel } from "../../../../data/src/core/quests/basic-quests";
+import type { CampaignLevel } from "../../../../data/src/shared/quests/basic-quests";
 import {
   COVE_BOSS_DESCRIPTION_CARD_ID,
   COVE_BOSS_IDENTITIES,

@@ -1,8 +1,8 @@
 import { hasPrintIconMeaning, printIcon, printSourceIcon } from "../../shared/print-icons";
 import { formatCurioPrintedRow } from "../../shared/curios/printed-row";
 import type { RawFile } from "../../shared/extract/raw";
-import { COVE_CURIO_FRONT, COVE_CURIO_BACK, coveCurioFileSchema } from "../../core/curios/curio";
-import type { CurioEffect } from "../../core/curios/curio";
+import { COVE_CURIO_FRONT, COVE_CURIO_BACK, coveCurioFileSchema } from "../../shared/curios/curio";
+import type { CurioEffect } from "../../shared/curios/curio";
 
 type Row = readonly [
   iconId: string,

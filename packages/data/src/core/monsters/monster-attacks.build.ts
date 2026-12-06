@@ -17,10 +17,10 @@ import {
 import { TEMPLARS, hasTemplarPitToss } from "../bosses/templars/templars";
 import { FANATIC_COMBAT } from "../bosses/fanatic/fanatic";
 import { COLLECTOR_HEADERS } from "../bosses/collector/collector";
-import { CORE_MONSTER_ATTACKS } from "./core-monster-attacks";
+import { CORE_MONSTER_ATTACKS } from "./monster-attacks";
 import { PROPHET_COMBAT } from "../bosses/prophet/prophet";
 import { NECROMANCER_COMBAT } from "../bosses/necromancer/necromancer";
-import { CORE_MONSTER_NO_ACC, coreMonsterNoAccPrint } from "./core-monster-no-acc";
+import { CORE_MONSTER_NO_ACC, coreMonsterNoAccPrint } from "./monster-no-acc";
 import type { RawCard } from "../../shared/card-normalization";
 import { finishVerification } from "../../shared/icons";
 import { monsterEffectLines } from "../../shared/monsters/monster-effect-line";

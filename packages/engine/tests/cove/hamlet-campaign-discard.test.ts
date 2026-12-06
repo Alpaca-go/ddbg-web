@@ -3,7 +3,7 @@ import {
   SANDBOX_COVE_EMBARK_QUEST_IDS,
   SANDBOX_WEALD_EMBARK_QUEST_IDS,
   questsForCampaignLevel,
-} from "../../../data/src/core/quests/basic-quests";
+} from "../../../data/src/shared/quests/basic-quests";
 import { advanceCampaignLevel } from "../../src/shared/hamlet/hamlet-campaign";
 import { naturalHamletStart } from "../helpers/guild-quest";
 import { coreQuestSources } from "../helpers/core-quest";

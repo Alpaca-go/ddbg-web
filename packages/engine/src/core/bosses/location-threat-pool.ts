@@ -1,4 +1,4 @@
-import type { CampaignLevel } from "../../../../data/src/core/quests/basic-quests";
+import type { CampaignLevel } from "../../../../data/src/shared/quests/basic-quests";
 import type { ContentPackId } from "../../../../data/src/shared/content-packs";
 import { coveBossThreatDescriptionCards } from "../../cove/bosses/threat-pool-cards";
 import { imminentThreatPoolForCampaign, RUINS_BOSS_IDENTITIES } from "./threat-description-catalog";

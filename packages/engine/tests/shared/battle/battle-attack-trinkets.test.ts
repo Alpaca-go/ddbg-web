@@ -1,10 +1,10 @@
 import {
   matchesBracerFrontStance,
   matchesCoreTrinketPrint,
-} from "../../../../data/src/core/trinkets/core-trinket-bindings";
+} from "../../../../data/src/core/trinkets/trinket-bindings";
 import { printIcon } from "../../../../data/src/shared/print-icons";
-import { matchesFortunateArmletPrint } from "../../../../data/src/core/trinkets/core-trinket-bindings";
-import type { CoreTrinketId } from "../../../../data/src/core/trinkets/core-trinket-bindings";
+import { matchesFortunateArmletPrint } from "../../../../data/src/core/trinkets/trinket-bindings";
+import type { CoreTrinketId } from "../../../../data/src/core/trinkets/trinket-bindings";
 import { nextBattleRoll } from "../../../src/shared/battle/battle-roll";
 import type { PlayMonsterSkillCommand } from "../../../src/shared/battle/battle-monster";
 import { expect, it } from "vitest";

@@ -71,7 +71,7 @@ export const hNN = defineHeroModule({ id: "hNN", hero: "...", entries, fixes });
 | `bounty`       | [bounty-statuses.ts](./bounty-statuses.ts)                                                     |
 | `shuffle`      | [text-rules.ts](./text-rules.ts)                                                               |
 | `ignores`      | [text-rules.ts](./text-rules.ts)                                                               |
-| `higher`       | [../core-higher-skills.build.ts](../core-higher-skills.build.ts)                               |
+| `higher`       | [../higher-skills.build.ts](../higher-skills.build.ts)                                         |
 
 `index.ts` 只做泛型聚合：`HERO_ANNOTATIONS` 是 18 个模块，`entriesOf(key)` 拼出各 applier 的输入。
 

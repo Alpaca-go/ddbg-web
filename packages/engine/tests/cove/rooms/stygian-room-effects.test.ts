@@ -12,7 +12,7 @@ import type { GameState } from "../../../src/shared/core/command";
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";
 import coveCurio from "../../../../data/normalized/extension/cove/curio.json";
 import coveMedium from "../../../../data/normalized/extension/cove/monster_medium.json";
-import { coveCurioFileSchema } from "../../../../data/src/core/curios/curio";
+import { coveCurioFileSchema } from "../../../../data/src/shared/curios/curio";
 import { normalizedMonsterMediumFileSchema } from "../../../../data/src/shared/schema";
 import { COVE_MONSTER_CATALOG_EXCLUSIONS } from "../../../../data/src/cove/monsters/excluded-monsters";
 

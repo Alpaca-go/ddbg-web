@@ -7,7 +7,7 @@ import {
   matchesQuestCounts,
   questsForCampaignLevel,
   questsForContentPacks,
-} from "../../../src/core/quests/basic-quests";
+} from "../../../src/shared/quests/basic-quests";
 import {
   WARRENS_QUEST_TOKEN_HASH,
   warrensQuestCardSchema,

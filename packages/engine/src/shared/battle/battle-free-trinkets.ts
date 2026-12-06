@@ -1,7 +1,7 @@
 import {
   CORE_TRINKET_BINDINGS,
   hasReviewedCoreTrinketIdentity,
-} from "../../../../data/src/core/trinkets/core-trinket-bindings";
+} from "../../../../data/src/core/trinkets/trinket-bindings";
 import { battleTrinketHolders } from "./battle-hero-card-holders";
 import type { GameState, ApplyResult, GameEvent } from "../core/command";
 import { rejectBattleCommand } from "./battle";

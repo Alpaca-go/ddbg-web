@@ -3,7 +3,7 @@ import coveCurio from "../../../../data/normalized/extension/cove/curio.json";
 import coveRoom from "../../../../data/normalized/extension/cove/room.json";
 import coveMedium from "../../../../data/normalized/extension/cove/monster_medium.json";
 import coveLarge from "../../../../data/normalized/extension/cove/monster_large.json";
-import { coveCurioFileSchema } from "../../../../data/src/core/curios/curio";
+import { coveCurioFileSchema } from "../../../../data/src/shared/curios/curio";
 import { coveRoomFileSchema } from "../../../../data/src/cove/rooms/room";
 import {
   normalizedMonsterMediumFileSchema,
@@ -15,8 +15,8 @@ import type { GameState } from "../../../src/shared/core/command";
 import type { DungeonState } from "../../../src/shared/dungeon/dungeon";
 import { rebuildLocationQuestDecks } from "../../../src/shared/quest/location-quest-sources";
 import { prepareCoveForcedMonsterDeployment } from "../../../src/cove/quests/forced-monsters";
-import { basicQuests } from "../../../../data/src/core/quests/basic-quests";
-import { roomDistributionSchema } from "../../../../data/src/core/tiles/dungeon-layout";
+import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
+import { roomDistributionSchema } from "../../../../data/src/shared/quests/dungeon-layout";
 import type { SkillStance } from "../../../src/core/heroes/hero-skill";
 
 const packs = ["core", "cove"] as const;

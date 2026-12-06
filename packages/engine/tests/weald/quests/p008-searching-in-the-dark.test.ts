@@ -82,7 +82,7 @@ import {
   basicQuests,
   storedDistributionMatchesQuest,
 } from "../../../../data/src/shared/quests/basic-quests";
-import { drawAndMaterializeRoomDistribution } from "../../../../data/src/core/rooms/room-distribution-expand";
+import { drawAndMaterializeRoomDistribution } from "../../../../data/src/shared/quests/room-distribution-expand";
 import { createRng } from "../../../src/shared/core/rng";
 it("p008 建局五格无放回，不增巢穴或目标，模板不变", () => {
   const template = basicQuests.find((q) => q.id === "quest:weald:p008")!.distribution;

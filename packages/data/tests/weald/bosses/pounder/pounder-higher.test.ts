@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import base from "../../../../normalized/extension/weald/pounder_i.json";
-import { verifyWealdPounderPrint } from "../../../../src/weald/bosses/pounder/pounder-print.build";
+import { verifyWealdPounderPrint } from "../../../../src/weald/bosses/pounder/pounder.build";
 import { wealdPounderContentSchema } from "../../../../src/weald/bosses/pounder/pounder";
 import { createIconLookup } from "../../../../src/shared/icons";
 import { loadIconDictionary } from "../../../../src/shared/dictionary/load";

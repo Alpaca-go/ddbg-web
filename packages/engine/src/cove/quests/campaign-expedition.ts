@@ -1,6 +1,6 @@
 import { COVE_HIGHER_BOSS_ENTRIES } from "../bosses/higher-boss-entries";
 import { COVE_APPROVED_ROOM_CARDS } from "../rooms/room-catalog";
-import type { basicQuests } from "../../../../data/src/core/quests/basic-quests";
+import type { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
 import { sourcesForContentPacks } from "../../shared/core/content-packs";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import type { CoreQuestSources } from "../../shared/dungeon/dungeon-quest-entry";

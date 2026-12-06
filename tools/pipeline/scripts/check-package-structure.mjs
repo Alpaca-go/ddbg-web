@@ -95,7 +95,7 @@ function checkSrcFileTypesAndPrefixes(area, pack) {
       if (stem.includes("."))
         failures.push(`data/${pack}/${rel} 存在非规范多点后缀（只允许 .ts / .build.ts）`);
     }
-    if (EXTENSION_PACKS.includes(pack) && packPrefix.test(name)) {
+    if ((area === "data" || EXTENSION_PACKS.includes(pack)) && packPrefix.test(name)) {
       failures.push(`${area}/${pack}/${rel} 不允许携带包前缀 ${pack}-`);
     }
   }
@@ -112,12 +112,27 @@ function checkDataPackContents(pack) {
       failures.push(`data/${pack}/quests/ 含 quest-definitions.ts，但缺少逐任务 pNNN-*.ts 文件`);
   }
 
-  const bossRootFiles = entries(`${base}/bosses`, { optional: true })
-    .filter((e) => !e.isDirectory())
-    .map((e) => e.name);
-  for (const name of bossRootFiles) {
-    if (!/^boss-/.test(name) && name !== "print.ts")
-      failures.push(`data/${pack}/bosses/${name} 应归入 bosses/<boss>/ 子目录`);
+  const bossEntries = entries(`${base}/bosses`, { optional: true });
+  for (const entry of bossEntries) {
+    if (!entry.isDirectory()) {
+      if (!/^boss-/.test(entry.name) && entry.name !== "print.ts")
+        failures.push(`data/${pack}/bosses/${entry.name} 应归入 bosses/<boss>/ 子目录`);
+      continue;
+    }
+    if (EXTENSION_PACKS.includes(pack)) {
+      const boss = entry.name;
+      const bossFiles = entries(`${base}/bosses/${boss}`, { optional: true })
+        .filter((e) => !e.isDirectory())
+        .map((e) => e.name);
+      if (!bossFiles.includes(`${boss}.ts`) || !bossFiles.includes(`${boss}-higher.ts`)) {
+        failures.push(`data/${pack}/bosses/${boss}/ 必须包含 ${boss}.ts 与 ${boss}-higher.ts`);
+      }
+      for (const name of bossFiles) {
+        if (name.endsWith(".build.ts") && name !== `${boss}.build.ts`) {
+          failures.push(`data/${pack}/bosses/${boss}/${name} 构建器应命名为 ${boss}.build.ts`);
+        }
+      }
+    }
   }
 
   if (EXTENSION_PACKS.includes(pack)) {

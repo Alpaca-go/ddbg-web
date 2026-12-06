@@ -150,7 +150,7 @@ pnpm package:web
 - 运行时 schema／读取函数用 `<name>.ts`，构建器用 `<name>.build.ts`，同目录成对；`src/` 内只允许 `.ts`（或 `README.md`），不允许混入 `.json` 或非规范多点后缀。
 - `quests/` 逐任务拆为 `pNNN-<任务名>.ts`，由 `quest-definitions.ts` 聚合；跨类型的地点牌堆组合放 `quests/location-decks.ts`。
 - 扩展 `tiles/` 统一使用 `room-tile-geometry.{ts,build.ts}`、`room-tile-geometry-helpers.build.ts` 与逐房 `<pack>-NN-<room>-room-tile.build.ts`。
-- `bosses/` 下单 Boss 归入 `<boss>/` 子目录。
+- `bosses/` 下单 Boss 归入 `<boss>/` 子目录；扩展包的每个 Boss 子目录统一使用 `<boss>.ts`、`<boss>-higher.ts` 与可选 `<boss>.build.ts`。
 - 测试镜像源码：`packages/data/tests/<pack>/<type>/...`（包根不允许散落测试文件）。
 
 ### 命名与允许的差异
@@ -165,4 +165,4 @@ pnpm package:web
 `pnpm lint` 中的 `tools/pipeline/scripts/check-package-structure.mjs` 校验四包顶层目录／根文件、测试包顶层目录与散落文件、`src/` 文件类型与扩展包前缀、`quests/` 逐任务文件、`tiles/` 逐房板块与几何入口、`bosses/<boss>/` 子目录，以及 `engine/*/rooms/` 禁用 `battle-*`。新增类型目录前先更新本节与检查脚本。
 
 - 2026-12-05：Core 引擎 `darkest/` 拆入 `battle/`、`monsters/`、`quests/`；Cove 数据 `location-decks.ts` 移入 `quests/`；Weald 引擎补 `tiles/`、数据 `tiles/room-tile*` 改为 `room-tile-geometry*`。
-- 2026-12-06：Cove 与 Warrens 数据 `quests/` 拆出逐任务 `pNNN-*.ts`；`quest-cards.parse.ts` 改为 `quest-cards-parse.build.ts`；Weald `src/` 两份 `.json` 转为 `.ts`；Warrens `bosses/` 归入 `<boss>/`、Cove `siren/` 拆出 `siren-higher.ts`；Cove 与 Warrens `tiles/` 拆出逐房板块并统一 `room-tile-geometry`；Cove 引擎 `quests/` 与 `rooms/` 对齐 `pNNN-*` 与 `cove-NN-<room>-battle.ts`，清理包前缀并补强 `check-package-structure.mjs`。
+- 2026-12-06：Cove 与 Warrens 数据 `quests/` 拆出逐任务 `pNNN-*.ts`；`quest-cards.parse.ts` 改为 `quest-cards-parse.build.ts`；Weald `src/` 两份 `.json` 转为 `.ts`；Warrens `bosses/` 归入 `<boss>/` 并拆出 `<boss>-higher.ts`、Cove `siren/` 拆出 `siren-higher.ts`、Weald `bosses/<boss>/*-print.build.ts` 统一为 `<boss>.build.ts`；Cove 与 Warrens `tiles/` 拆出逐房板块并统一 `room-tile-geometry`；Cove 引擎 `quests/` 与 `rooms/` 对齐 `pNNN-*` 与 `cove-NN-<room>-battle.ts`；清理 `core/` 四个历史 re-export 壳、`room-distribution-expand.ts` 迁入 `shared/quests/`、`cove/monsters/monster-rulings.ts` 改为 `monster-rules.ts`，清理 `core-` 包前缀并补强 `check-package-structure.mjs`。

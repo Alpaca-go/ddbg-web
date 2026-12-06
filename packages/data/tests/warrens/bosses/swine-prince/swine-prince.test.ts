@@ -3,10 +3,8 @@ import { describe, expect, it } from "vitest";
 import swineI from "../../../../normalized/extension/warrens/swine_prince_i.json";
 import swineHigher from "../../../../normalized/extension/warrens/swine_prince_higher.json";
 import { rawFileSchema } from "../../../../src/shared/extract/raw";
-import {
-  warrensSwinePrinceHigherContentSchema,
-  warrensSwinePrinceIContentSchema,
-} from "../../../../src/warrens/bosses/swine-prince/swine-prince";
+import { warrensSwinePrinceIContentSchema } from "../../../../src/warrens/bosses/swine-prince/swine-prince";
+import { warrensSwinePrinceHigherContentSchema } from "../../../../src/warrens/bosses/swine-prince/swine-prince-higher";
 
 const readRaw = (name: string) =>
   rawFileSchema.parse(

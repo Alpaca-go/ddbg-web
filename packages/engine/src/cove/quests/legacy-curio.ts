@@ -1,4 +1,4 @@
-import type { CurioCard } from "../../../../data/src/core/curios/curio";
+import type { CurioCard } from "../../../../data/src/shared/curios/curio";
 
 /** 首批 Cove 目录只核准了压力及补给骰，用于重放已录入日志的旧结算停点。 */
 export function legacyCoveCurioCard(card: CurioCard): CurioCard {

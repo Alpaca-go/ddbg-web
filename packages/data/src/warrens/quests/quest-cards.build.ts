@@ -5,7 +5,7 @@ import exploreTheSewers from "../../../normalized/extension/warrens/explore_the_
 import familyTrinkets from "../../../normalized/extension/warrens/family_trinkets_distribution.json";
 import wormSquash from "../../../normalized/extension/warrens/worm_squash_distribution.json";
 import disarmThem from "../../../normalized/extension/warrens/disarm_them_distribution.json";
-import { roomDistributionSchema, type RoomDistribution } from "../../core/tiles/dungeon-layout";
+import { roomDistributionSchema, type RoomDistribution } from "../../shared/quests/dungeon-layout";
 function matchesQuestCounts(
   actual: readonly { kind: string; count: number }[],
   expected: readonly { kind: string; count: number }[],

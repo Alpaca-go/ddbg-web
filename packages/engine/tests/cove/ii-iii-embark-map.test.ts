@@ -15,8 +15,8 @@ import {
   basicQuests,
   FORMAL_COVE_HIGHER_TASK_QUEST_IDS,
   sandboxEmbarkQuestsForPacks,
-} from "../../../data/src/core/quests/basic-quests";
-import { roomDistributionTokenTotal } from "../../../data/src/core/tiles/dungeon-layout";
+} from "../../../data/src/shared/quests/basic-quests";
+import { roomDistributionTokenTotal } from "../../../data/src/shared/quests/dungeon-layout";
 import { rebuildLocationQuestDecks } from "../../src/shared/quest/location-quest-sources";
 import { createCoreDungeonQuest } from "../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty, coreQuestSources } from "../helpers/core-quest";

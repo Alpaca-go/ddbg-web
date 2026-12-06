@@ -4,7 +4,7 @@ import { recordEncounterSkill } from "../../../src/shared/dungeon/encounter";
 import type { DungeonState } from "../../../src/shared/dungeon/dungeon";
 import type { ApplyResult, GameState } from "../../../src/shared/core/command";
 import { applyCoveUncleanWatersHeroKills } from "../../../src/cove/quests/unclean-waters";
-import { basicQuests } from "../../../../data/src/core/quests/basic-quests";
+import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
 import { coreQuestSources } from "../../helpers/core-quest";
 
 function coveBattle(questId: string): GameState {

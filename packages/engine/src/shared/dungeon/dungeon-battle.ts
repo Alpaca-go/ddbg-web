@@ -71,7 +71,7 @@ import { readRoomTile } from "../core/room-tile-selection";
 import { readDungeonQuestProgress } from "./dungeon-quest";
 import { readCampaignLevel } from "../hamlet/hamlet-campaign";
 import { hasApprovedHigherMonsterFields } from "../../../../data/src/core/monsters/verified-monster-entry";
-import { coreOrdinaryMonsterHeader } from "../../../../data/src/core/monsters/core-ordinary-monster-headers";
+import { coreOrdinaryMonsterHeader } from "../../../../data/src/core/monsters/ordinary-monster-headers";
 import { createBattleState, rejectBattleCommand, skillTargetView } from "../battle/battle";
 import type { BattleEntity, BattleSetup } from "../battle/battle";
 import { roomTileBattleAreas } from "../battle/battle-monster-movement";

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { attachCoreHigherSkills } from "../../../src/core/heroes/core-higher-skills.build";
+import { attachCoreHigherSkills } from "../../../src/core/heroes/higher-skills.build";
 import { loadNormalizedCorebox } from "../../../src/core/write";
 
 const card = loadNormalizedCorebox().hero_skill.cards.find(

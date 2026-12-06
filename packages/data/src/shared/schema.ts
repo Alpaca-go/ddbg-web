@@ -1,5 +1,5 @@
-import { coreMonsterAttackSchema } from "../core/monsters/core-monster-attacks";
-import { coreMonsterNoAccSchema } from "../core/monsters/core-monster-no-acc";
+import { coreMonsterAttackSchema } from "../core/monsters/monster-attacks";
+import { coreMonsterNoAccSchema } from "../core/monsters/monster-no-acc";
 import { z } from "zod";
 import { HERO_SKILL_BASE, heroSkillId, isHeroName } from "../core/heroes/hero-registry";
 import { heroSkillSourcesSchema } from "../core/heroes/hero-sources";

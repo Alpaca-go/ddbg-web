@@ -1,4 +1,4 @@
-import { CORE_TRINKET_IDS } from "../core/trinkets/core-trinket-bindings";
+import { CORE_TRINKET_IDS } from "../core/trinkets/trinket-bindings";
 import { z } from "zod";
 import { basicQuests, isFormalCoveHigherTaskQuest, type BasicQuestId } from "./quests/basic-quests";
 import { HERO_SKILL_TRINKET_IDS } from "../core/heroes/hero-skill-trinkets";

@@ -10,8 +10,8 @@ import {
   pickEmbarkQuestMapLayout,
   sandboxExpeditionEmbarkBlockReason,
 } from "../../../data/src/shared/quests/quest-map-pairing";
-import { asQuestMapPairingQuest, basicQuests } from "../../../data/src/core/quests/basic-quests";
-import { roomDistributionTokenTotal } from "../../../data/src/core/tiles/dungeon-layout";
+import { asQuestMapPairingQuest, basicQuests } from "../../../data/src/shared/quests/basic-quests";
+import { roomDistributionTokenTotal } from "../../../data/src/shared/quests/dungeon-layout";
 import { printSourceIcon } from "../../../data/src/shared/print-icons";
 import { rebuildLocationQuestDecks } from "../../src/shared/quest/location-quest-sources";
 import type { MonsterPoolDeckState } from "../../src/shared/core/monster-pool-runtime";

@@ -10,7 +10,7 @@ import {
   matchesBracerFrontStance,
   matchesCoreTrinketPrint,
   matchesFortunateArmletPrint,
-} from "./core-trinket-bindings";
+} from "./trinket-bindings";
 import type { NormalizedTrinketFile } from "../../shared/schema";
 import { normalizedTrinketFileSchema } from "../../shared/schema";
 import {

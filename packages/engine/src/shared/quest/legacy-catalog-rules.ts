@@ -25,14 +25,14 @@ import { TEMPLARS } from "../../../../data/src/core/bosses/templars/templars";
 import { FANATIC_COMBAT } from "../../../../data/src/core/bosses/fanatic/fanatic";
 import { isPyreCard, PYRE_DODGE } from "../../../../data/src/core/bosses/fanatic/pyre";
 import { COLLECTOR_HEADERS } from "../../../../data/src/core/bosses/collector/collector";
-import { CORE_MONSTER_ATTACKS } from "../../../../data/src/core/monsters/core-monster-attacks";
-import { CORE_MONSTER_NO_ACC } from "../../../../data/src/core/monsters/core-monster-no-acc";
+import { CORE_MONSTER_ATTACKS } from "../../../../data/src/core/monsters/monster-attacks";
+import { CORE_MONSTER_NO_ACC } from "../../../../data/src/core/monsters/monster-no-acc";
 import { PROPHET_COMBAT } from "../../../../data/src/core/bosses/prophet/prophet";
 import { NECROMANCER_COMBAT } from "../../../../data/src/core/bosses/necromancer/necromancer";
 import {
   coreOrdinaryMonsterDefence,
   coreOrdinaryMonsterHeader,
-} from "../../../../data/src/core/monsters/core-ordinary-monster-headers";
+} from "../../../../data/src/core/monsters/ordinary-monster-headers";
 
 import {
   legacyWealdBossRoomReasons,

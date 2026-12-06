@@ -4,7 +4,7 @@ import {
   roomDistributionSchema,
   type RoomDistribution,
   type RoomTokenKind,
-} from "../../core/tiles/dungeon-layout";
+} from "../../shared/quests/dungeon-layout";
 
 export const COVE_QUEST_FRONT =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf";

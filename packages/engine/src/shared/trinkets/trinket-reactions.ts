@@ -1,8 +1,8 @@
 import {
   CORE_TRINKET_BINDINGS,
   hasReviewedCoreTrinketIdentity,
-} from "../../../../data/src/core/trinkets/core-trinket-bindings";
-import type { CoreTrinketId } from "../../../../data/src/core/trinkets/core-trinket-bindings";
+} from "../../../../data/src/core/trinkets/trinket-bindings";
+import type { CoreTrinketId } from "../../../../data/src/core/trinkets/trinket-bindings";
 import {
   STATUS_CHARM_RULES,
   isStatusCharm,

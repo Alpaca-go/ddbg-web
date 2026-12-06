@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { locationCurioPool, curioPoolSchemaForLocation } from "../../shared/curios/curio-pool";
-import type { CurioCard } from "../../core/curios/curio";
+import type { CurioCard } from "../../shared/curios/curio";
 import {
   monsterPoolCatalogSchema,
   ruinsMonsterPool,

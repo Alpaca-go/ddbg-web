@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cardContentPack } from "../../../src/shared/content-packs";
-import { warrensCurioFileSchema } from "../../../src/core/curios/curio";
+import { warrensCurioFileSchema } from "../../../src/shared/curios/curio";
 import {
   loadNormalizedWarrensCurios,
   writeNormalizedWarrensCurios,

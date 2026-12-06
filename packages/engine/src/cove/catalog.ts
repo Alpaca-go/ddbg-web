@@ -1,4 +1,4 @@
-import type { CampaignLevel } from "../../../data/src/core/quests/basic-quests";
+import type { CampaignLevel } from "../../../data/src/shared/quests/basic-quests";
 import { COVE_SIREN_HIGHER_CONTENT } from "./bosses/siren/siren-higher-content";
 import { SIREN_I_DESCRIPTION_ABILITY_CARD_ID } from "./bosses/siren/siren-i";
 import { SHAMBLER_I_DESCRIPTION_ABILITY_CARD_ID } from "./bosses/shambler/shambler-i";

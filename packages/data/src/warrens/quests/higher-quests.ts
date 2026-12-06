@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { roomTokenKindSchema } from "../../core/tiles/dungeon-layout";
+import { roomTokenKindSchema } from "../../shared/quests/dungeon-layout";
 import { WARRENS_QUEST_FRONT, WARRENS_QUEST_BACK } from "./quest-cards";
 
 export const warrensHigherQuestsSchema = z

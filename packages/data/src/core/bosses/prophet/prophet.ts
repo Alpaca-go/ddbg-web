@@ -1,4 +1,4 @@
-import type { ApprovedAttack } from "../../monsters/core-monster-attacks";
+import type { ApprovedAttack } from "../../monsters/monster-attacks";
 import type { MonsterEffectPlan } from "../../../shared/monsters/monster-effects";
 
 export const PROPHET_ACTIONS_PER_ROUND = 3;

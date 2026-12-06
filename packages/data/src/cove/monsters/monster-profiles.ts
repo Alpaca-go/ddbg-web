@@ -1,5 +1,5 @@
 import { printSourceIcon } from "../../shared/print-icons";
-import { COVE_MONSTER_STANCES } from "./monster-rulings";
+import { COVE_MONSTER_STANCES } from "./monster-rules";
 import { coveMonsterProfileSchema } from "../../shared/monsters/cove-compatibility";
 
 const roll15 = [

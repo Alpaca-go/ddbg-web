@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { basicQuests } from "../../../../data/src/core/quests/basic-quests";
+import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
 import { COVE_APPROVED_ROOM_CARDS } from "../../../src/cove/rooms/room-catalog";
 import {
   coveConsumeSetAsideAfterEncounter,

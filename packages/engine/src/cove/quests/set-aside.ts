@@ -1,4 +1,4 @@
-import { readBasicQuest } from "../../../../data/src/core/quests/basic-quests";
+import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 import { COVE_CONSUME_SET_ASIDE_ON_CLEAR_IDS } from "../../../../data/src/cove/quests/runtime-quest-flags";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { covePackSelected } from "../mechanics";

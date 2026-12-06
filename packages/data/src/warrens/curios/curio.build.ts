@@ -5,8 +5,8 @@ import {
   WARRENS_CURIO_BACK,
   WARRENS_CURIO_FRONT,
   warrensCurioFileSchema,
-} from "../../core/curios/curio";
-import type { CurioEffect } from "../../core/curios/curio";
+} from "../../shared/curios/curio";
+import type { CurioEffect } from "../../shared/curios/curio";
 
 type Row = readonly [
   iconId: string,

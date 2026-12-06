@@ -4,7 +4,7 @@ import {
   questsForCampaignLevel,
   questsForContentPacks,
   sandboxEmbarkQuestsForPacks,
-} from "../../../data/src/core/quests/basic-quests";
+} from "../../../data/src/shared/quests/basic-quests";
 import {
   expeditionLocationEmbarkBlockReason,
   sandboxExpeditionEmbarkBlockReason,

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { curioFileSchema } from "../../../src/core/curios/curio";
-import { coveCurioFileSchema } from "../../../src/core/curios/curio";
+import { curioFileSchema } from "../../../src/shared/curios/curio";
+import { coveCurioFileSchema } from "../../../src/shared/curios/curio";
 import { monsterPoolFileSchema } from "../../../src/core/monsters/monster-pool";
 import {
   buildCoveHigherLocationDecks,

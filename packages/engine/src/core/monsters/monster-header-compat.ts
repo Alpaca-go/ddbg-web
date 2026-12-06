@@ -2,7 +2,7 @@ import {
   BONE_DEFENDER_MONSTER_ID,
   MAGGOT_MONSTER_ID,
   coreOrdinaryMonsterHeader,
-} from "../../../../data/src/core/monsters/core-ordinary-monster-headers";
+} from "../../../../data/src/core/monsters/ordinary-monster-headers";
 import { verifiedMonsterProtection } from "../../../../data/src/core/monsters/verified-monster-protection.build";
 import type { GameState } from "../../shared/core/command";
 

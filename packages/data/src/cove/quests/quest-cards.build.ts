@@ -1,5 +1,5 @@
 import type { RawFile } from "../../shared/extract/raw";
-import { matchesQuestCounts } from "../../core/quests/basic-quests";
+import { matchesQuestCounts } from "../../shared/quests/basic-quests";
 import { COVE_QUEST_FRONT, coveQuestCardsSchema, type CoveQuestCards } from "./quest-cards";
 import {
   assertCoveQuestRaw,

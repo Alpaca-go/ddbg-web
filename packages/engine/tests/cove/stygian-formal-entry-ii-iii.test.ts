@@ -3,7 +3,7 @@ import {
   basicQuests,
   FORMAL_COVE_HIGHER_EMBARK_QUEST_IDS,
   isFormalCoveHigherEmbarkQuest,
-} from "../../../data/src/core/quests/basic-quests";
+} from "../../../data/src/shared/quests/basic-quests";
 import {
   formalCoveProductionEmbarkAllowed,
   formalCoveStygianProductionEmbarkAllowed,

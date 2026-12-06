@@ -9,7 +9,7 @@ import {
   BONE_BEARER_RALLY,
   coreMonsterNoAccPrint,
   type CoreMonsterAllySkill,
-} from "../../../../../data/src/core/monsters/core-monster-no-acc";
+} from "../../../../../data/src/core/monsters/monster-no-acc";
 
 export function isCollectedVestalCard(id: string | undefined): boolean {
   return COLLECTED_VESTAL_SKILLS.some((entry) => entry.id === id);

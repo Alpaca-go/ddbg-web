@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
-import { coveCurioFileSchema, planCurioEffects } from "../../../src/core/curios/curio";
+import { coveCurioFileSchema, planCurioEffects } from "../../../src/shared/curios/curio";
 import { buildCoveCurios } from "../../../src/cove/curios/curio.build";
 import { loadNormalizedCoveCurios, writeNormalizedCoveCurios } from "../../../src/cove/write";
 import { printSourceIcon } from "../../../src/shared/print-icons";

@@ -12,7 +12,7 @@ import { assertTeleportersEffectSource } from "./tiles/darkest-06-teleporters-ro
 import { assertEldritchPowerChamberEffectSource } from "./tiles/darkest-05-eldritch-power-chamber-room-tile.build";
 import { assertToxicChamberEffectSource } from "./tiles/darkest-04-toxic-chamber-room-tile.build";
 import { assertEldritchVaultEffectSource } from "./tiles/darkest-03-eldritch-vault-room-tile.build";
-import { attachCoreHigherSkills } from "./heroes/core-higher-skills.build";
+import { attachCoreHigherSkills } from "./heroes/higher-skills.build";
 import { buildDarkestBossContent } from "./bosses/darkest/darkest-boss-content.build";
 import { buildAbsoluteNothingnessSupport } from "./bosses/ancestor/absolute-nothingness-support.build";
 import { buildDarkestBossAbilities } from "./bosses/darkest/darkest-boss-abilities.build";

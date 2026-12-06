@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { cardContentPack } from "../../../src/shared/content-packs";
-import { basicQuests, questsForContentPacks } from "../../../src/core/quests/basic-quests";
+import { basicQuests, questsForContentPacks } from "../../../src/shared/quests/basic-quests";
 import {
   COVE_QUEST_HIGHER_IDS,
   coveQuestHigherCardSchema,
