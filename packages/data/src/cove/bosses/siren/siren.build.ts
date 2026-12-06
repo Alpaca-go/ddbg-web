@@ -1,4 +1,5 @@
-import type { CoveSirenContent, CoveSirenHigherContent } from "./siren";
+import type { CoveSirenContent } from "./siren";
+import type { CoveSirenHigherContent } from "./siren-higher";
 
 const pendingRuleDetails = [
   "Siren 完整技能 AI / 非 Devour·Pressure 召唤仍 hold（R38–R39）",

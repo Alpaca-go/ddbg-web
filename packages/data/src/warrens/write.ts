@@ -3,7 +3,7 @@ import { DATA_ROOT, readDataJson, writeDataFiles } from "../shared/write-files";
 import { rawFileSchema } from "../shared/extract/raw";
 import { buildWarrensCurios } from "./curios/curio.build";
 import { buildWarrensRooms } from "./rooms/room.build";
-import { buildWarrensRoomTiles } from "./tiles/room-tile.build";
+import { buildWarrensRoomTiles } from "./tiles/room-tile-geometry.build";
 import { loadIconDictionary } from "../shared/dictionary/load";
 import { buildWarrensNormalMonsters } from "./monsters/monsters.build";
 import { buildWarrensLevelOneQuestCards } from "./quests/quest-cards.build";

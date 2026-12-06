@@ -10,11 +10,11 @@ import {
   warrensBossRoomFileSchema,
 } from "../../../../data/src/warrens/rooms/room";
 import { warrensStygianRoomsSchema } from "../../../../data/src/warrens/rooms/stygian-rooms";
-import { warrensRoomTileGeometryFileSchema } from "../../../../data/src/warrens/tiles/room-tile";
+import { warrensRoomTileGeometryFileSchema } from "../../../../data/src/warrens/tiles/room-tile-geometry";
 import { warrensPunchboardFileSchema } from "../../../../data/src/warrens/punchboard/punchboard";
 import { warrensQuestDefinitions } from "../../../../data/src/warrens/quests/quest-definitions";
 import type { CoreQuestSources } from "../../shared/dungeon/dungeon-quest-entry";
-import { withWarrensMonsterSources } from "../monsters/warrens-monster-sources";
+import { withWarrensMonsterSources } from "../monsters/monster-sources";
 
 /** 已发布内容来源。各目录仍由对应的出征准入规则决定是否进入牌堆。 */
 export function withWarrensQuestSources(sources: CoreQuestSources): CoreQuestSources {

@@ -11,7 +11,7 @@ import type { HeroSkillCardView } from "../../../src/core/heroes/hero-skill";
 import {
   coreHigherSkillAvailable,
   CORE_HIGHER_SKILL_HOLDS,
-} from "../../../src/core/heroes/core-higher-skill-catalog";
+} from "../../../src/core/heroes/higher-skill-catalog";
 import { battleDataPlugin } from "../../../../../apps/web/battle-data-plugin";
 import { applyCommand } from "../../../src/shared/core/command";
 import { createBattleState } from "../../../src/shared/battle/battle";

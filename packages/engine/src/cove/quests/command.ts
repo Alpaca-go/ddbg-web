@@ -1,15 +1,15 @@
 import type { ApplyResult, Command, GameState } from "../../shared/core/command";
 import { rejectBattleCommand } from "../../shared/battle/battle";
-import { gatherCoveWaterSample } from "./water-sample";
-import { purifyCoveEldritchSign } from "./purify-sign";
-import { coveShipwreckSearch, chooseCoveShipwreckProvision } from "./shipwrecks";
-import { chooseCovePurifyProvisionFlip } from "./provision-flip";
+import { gatherCoveWaterSample } from "./p001-test-the-waters-sample";
+import { purifyCoveEldritchSign } from "./p005-purify-the-eldritch-signs-purify";
+import { coveShipwreckSearch, chooseCoveShipwreckProvision } from "./p014-the-shipwrecks";
+import { chooseCovePurifyProvisionFlip } from "./p005-purify-the-eldritch-signs-provision-flip";
 import {
   chooseEmbarkTaintedTrinket,
   chooseCoveTaintedTrinketHamletReturn,
   chooseCoveTaintedPurifyQuirk,
   cleanseCoveTaintedTrinket,
-} from "./tainted-trinkets";
+} from "./p015-tainted-trinkets";
 import { convertResolve } from "../../shared/hamlet/hamlet-return";
 
 export function isCoveQuestAction(command: Command) {

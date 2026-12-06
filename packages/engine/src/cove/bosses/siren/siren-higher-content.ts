@@ -1,5 +1,5 @@
 import printed from "../../../../../data/normalized/extension/cove/siren_higher.json";
-import { coveSirenHigherContentSchema } from "../../../../../data/src/cove/bosses/siren/siren";
+import { coveSirenHigherContentSchema } from "../../../../../data/src/cove/bosses/siren/siren-higher";
 
 export const COVE_SIREN_HIGHER_CONTENT = coveSirenHigherContentSchema.parse(printed);
 

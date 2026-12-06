@@ -1,10 +1,13 @@
 import type { ApplyResult, Command, GameState } from "../../shared/core/command";
 import type { BattleState } from "../../shared/battle/battle";
-import { coveStashSearch } from "./battle-stash";
-import { coveUnearth } from "./battle-unearth";
-import { coveHideout, resolveCoveHideoutProvision } from "./battle-hideout";
-import { coveOldStorageSearch, resolveCoveOldStorageProvision } from "./battle-old-storage";
-import { coveBlessedIdol } from "./battle-twin-idols";
+import { coveStashSearch } from "./cove-03-the-hoarders-battle";
+import { coveUnearth } from "./cove-04-buried-treasures-battle";
+import {
+  coveHideout,
+  resolveCoveHideoutProvision,
+} from "./cove-06-lairs-in-tunnels-hideout-battle";
+import { coveOldStorageSearch, resolveCoveOldStorageProvision } from "./cove-07-shipwreck-battle";
+import { coveBlessedIdol } from "./cove-05-twin-idols-battle";
 
 export function isCoveRoomAction(command: Command) {
   return (

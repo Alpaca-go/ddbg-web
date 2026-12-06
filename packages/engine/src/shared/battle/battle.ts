@@ -39,7 +39,7 @@ import type { PreparedMonsterAction } from "./battle-monster-action";
 import { healingForbidden, healingForbiddenMessage } from "./battle-healing";
 import { clearAncestorConditions } from "../../core/rooms/ruins-07-tomb-of-ancestor-battle";
 import { coveSeaWatersAccuracyPenalty } from "../../cove/rooms/room-speed";
-import { applyCoveEchoEntityDelta } from "../../cove/rooms/battle-echo";
+import { applyCoveEchoEntityDelta } from "../../cove/rooms/cove-09-temple-of-the-deep-one-battle";
 import { applySkillHealth } from "./battle-health";
 import { applyBattleSkillStatuses, readHeroPassiveDefence } from "./battle-skill-status";
 import { finishHeroSkillStatuses } from "./battle-hero-light";

@@ -1,5 +1,5 @@
 import { printSourceIcon } from "../../shared/print-icons";
-import { edges, areas, tile } from "./weald-room-tile-geometry.build";
+import { edges, areas, tile } from "./room-tile-geometry-helpers.build";
 import { WEALD_TILES_FRONT } from "./room-tile-geometry";
 
 const GREEN_STAR = printSourceIcon(

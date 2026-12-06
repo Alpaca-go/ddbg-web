@@ -1,215 +1,33 @@
-import coveQuestCards from "../../../normalized/extension/cove/quest_cards.json";
-import coveQuestHigherCards from "../../../normalized/extension/cove/higher_quests.json";
-import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
-import { COVE_UNCLEAN_BY_QUEST } from "./runtime-quest-flags";
+import { testTheWatersQuest } from "./p001-test-the-waters";
+import { deepWatersQuest } from "./p002-deep-waters";
+import { deepHorrorsQuest } from "./p003-deep-horrors";
+import { uncleanWatersQuest } from "./p004-unclean-waters";
+import { purifyTheEldritchSignsQuest } from "./p005-purify-the-eldritch-signs";
+import { deepWaters2Quest } from "./p006-deep-waters-2";
+import { uncleanWaters2Quest } from "./p007-unclean-waters-2";
+import { deepHorrors2Quest } from "./p008-deep-horrors-2";
+import { theDeepOnesQuest } from "./p009-the-deep-ones";
+import { eldritchPurgingQuest } from "./p010-eldritch-purging";
+import { deepWaters3Quest } from "./p011-deep-waters-3";
+import { uncleanWaters3Quest } from "./p012-unclean-waters-3";
+import { theDeepOnes2Quest } from "./p013-the-deep-ones-2";
+import { theShipwrecksQuest } from "./p014-the-shipwrecks";
+import { taintedTrinketsQuest } from "./p015-tainted-trinkets";
 
 export const coveQuestDefinitions = [
-  {
-    id: "quest:cove:p001",
-    name: "Test the Waters",
-    level: 1 as const,
-    xpKind: "objective" as const,
-    /** 印刷 1 XP / 2 samples；按伤口计数在引擎分支结算。 */
-    roomsPerXp: 2,
-    maxRooms: 3,
-    expeditionRegion: "cove" as const,
-    setAsideRoomCardIds: ["room:cove:02", "room:cove:05", "room:cove:08"] as const,
-    coveReturnSetAsideAfterObjective: true as const,
-    distribution: roomDistributionSchema.parse(
-      coveQuestCards.cards.find((c) => c.id === "quest:cove:p001")!.distribution,
-    ),
-  },
-  {
-    id: "quest:cove:p002",
-    name: "Deep Waters",
-    level: 1 as const,
-    xpKind: "all" as const,
-    roomsPerXp: 2,
-    maxRooms: 6,
-    expeditionRegion: "cove" as const,
-    curioRoomsAlwaysGuarded: true as const,
-    distribution: roomDistributionSchema.parse(
-      coveQuestCards.cards.find((c) => c.id === "quest:cove:p002")!.distribution,
-    ),
-  },
-  {
-    id: "quest:cove:p003",
-    name: "Deep Horrors",
-    level: 1 as const,
-    xpKind: "objective" as const,
-    roomsPerXp: 1,
-    maxRooms: 1,
-    expeditionRegion: "cove" as const,
-    coveObjectiveForcedSpawn: "deepHorrorsI" as const,
-    distribution: roomDistributionSchema.parse(
-      coveQuestCards.cards.find((c) => c.id === "quest:cove:p003")!.distribution,
-    ),
-  },
-  {
-    id: "quest:cove:p004",
-    name: "Unclean Waters",
-    level: 1 as const,
-    xpKind: "lair" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "cove" as const,
-    coveUncleanWaters: COVE_UNCLEAN_BY_QUEST["quest:cove:p004"],
-    distribution: roomDistributionSchema.parse(
-      coveQuestCards.cards.find((c) => c.id === "quest:cove:p004")!.distribution,
-    ),
-  },
-  {
-    id: "quest:cove:p005",
-    name: "Purify the Eldritch Signs",
-    level: 1 as const,
-    xpKind: "objective" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "cove" as const,
-    setAsideRoomCardIds: ["room:cove:01", "room:cove:09"] as const,
-    coveReturnSetAsideAfterObjective: true as const,
-    distribution: roomDistributionSchema.parse(
-      coveQuestCards.cards.find((c) => c.id === "quest:cove:p005")!.distribution,
-    ),
-  },
-  {
-    id: "quest:cove:p006",
-    name: "Deep Waters 2",
-    level: 2 as const,
-    xpKind: "all" as const,
-    roomsPerXp: 2,
-    maxRooms: 6,
-    expeditionRegion: "cove" as const,
-    curioRoomsAlwaysGuarded: true as const,
-    distribution: roomDistributionSchema.parse(
-      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p006")!.distribution,
-    ),
-  },
-  {
-    id: "quest:cove:p007",
-    name: "Unclean Waters 2",
-    level: 2 as const,
-    xpKind: "lair" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "cove" as const,
-    coveUncleanWaters: COVE_UNCLEAN_BY_QUEST["quest:cove:p007"],
-    distribution: roomDistributionSchema.parse(
-      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p007")!.distribution,
-    ),
-  },
-  {
-    id: "quest:cove:p008",
-    name: "Deep Horrors 2",
-    level: 2 as const,
-    xpKind: "objective" as const,
-    roomsPerXp: 1,
-    maxRooms: 1,
-    expeditionRegion: "cove" as const,
-    coveObjectiveForcedSpawn: "deepHorrorsII" as const,
-    distribution: roomDistributionSchema.parse(
-      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p008")!.distribution,
-    ),
-  },
-  {
-    id: "quest:cove:p009",
-    name: "The Deep Ones",
-    level: 2 as const,
-    xpKind: "objective" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "cove" as const,
-    setAsideRoomCardIds: ["room:cove:02", "room:cove:05", "room:cove:06", "room:cove:08"] as const,
-    coveConsumeSetAsideAfterObjective: true as const,
-    coveObjectiveCoveMonstersOnly: true as const,
-    distribution: roomDistributionSchema.parse(
-      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p009")!.distribution,
-    ),
-  },
-  {
-    id: "quest:cove:p010",
-    name: "Eldritch Purging",
-    level: 2 as const,
-    xpKind: "curio" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "cove" as const,
-    curioRoomsAlwaysGuarded: true as const,
-    coveCurioNegativeEffectsOnly: true as const,
-    distribution: roomDistributionSchema.parse(
-      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p010")!.distribution,
-    ),
-  },
-  {
-    id: "quest:cove:p011",
-    name: "Deep Waters 3",
-    level: 3 as const,
-    xpKind: "all" as const,
-    roomsPerXp: 2,
-    maxRooms: 6,
-    expeditionRegion: "cove" as const,
-    curioRoomsAlwaysGuarded: true as const,
-    coveCurioNegativeEffectsOnly: true as const,
-    distribution: roomDistributionSchema.parse(
-      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p011")!.distribution,
-    ),
-  },
-  {
-    id: "quest:cove:p012",
-    name: "Unclean Waters 3",
-    level: 3 as const,
-    xpKind: "lair" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "cove" as const,
-    coveUncleanWaters: COVE_UNCLEAN_BY_QUEST["quest:cove:p012"],
-    distribution: roomDistributionSchema.parse(
-      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p012")!.distribution,
-    ),
-  },
-  {
-    id: "quest:cove:p013",
-    name: "The Deep Ones 2",
-    level: 3 as const,
-    xpKind: "objective" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "cove" as const,
-    setAsideRoomCardIds: ["room:cove:02", "room:cove:05", "room:cove:06", "room:cove:08"] as const,
-    coveConsumeSetAsideAfterObjective: true as const,
-    coveObjectiveCoveMonstersOnly: true as const,
-    coveObjectiveForcedSpawn: "deepOnes2Squiffy" as const,
-    distribution: roomDistributionSchema.parse(
-      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p013")!.distribution,
-    ),
-  },
-  {
-    id: "quest:cove:p014",
-    name: "The Shipwrecks",
-    level: 3 as const,
-    xpKind: "objective" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "cove" as const,
-    setAsideRoomCardId: "room:cove:07" as const,
-    coveReturnSetAsideAfterObjective: true as const,
-    coveShipwrecks: true as const,
-    distribution: roomDistributionSchema.parse(
-      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p014")!.distribution,
-    ),
-  },
-  {
-    id: "quest:cove:p015",
-    name: "Tainted Trinkets",
-    level: 3 as const,
-    xpKind: "objective" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "cove" as const,
-    setAsideRoomCardIds: ["room:cove:01", "room:cove:05", "room:cove:09"] as const,
-    coveTaintedTrinkets: true as const,
-    distribution: roomDistributionSchema.parse(
-      coveQuestHigherCards.cards.find((c) => c.id === "quest:cove:p015")!.distribution,
-    ),
-  },
+  testTheWatersQuest,
+  deepWatersQuest,
+  deepHorrorsQuest,
+  uncleanWatersQuest,
+  purifyTheEldritchSignsQuest,
+  deepWaters2Quest,
+  uncleanWaters2Quest,
+  deepHorrors2Quest,
+  theDeepOnesQuest,
+  eldritchPurgingQuest,
+  deepWaters3Quest,
+  uncleanWaters3Quest,
+  theDeepOnes2Quest,
+  theShipwrecksQuest,
+  taintedTrinketsQuest,
 ];

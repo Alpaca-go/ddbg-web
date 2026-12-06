@@ -1,4 +1,4 @@
-import { edges, areas, tile, ORANGE_STAR } from "./weald-room-tile-geometry.build";
+import { edges, areas, tile, ORANGE_STAR } from "./room-tile-geometry-helpers.build";
 import { WEALD_TILES_FRONT } from "./room-tile-geometry";
 
 export const weald05RoomTile = tile({

@@ -7,13 +7,13 @@ import { coveStygianRoomsSchema } from "../../../../data/src/cove/rooms/stygian-
 import coveStygian from "../../../../data/normalized/extension/cove/stygian_rooms.json";
 import { applyCoveRoomEffectToAreas } from "../../../src/cove/rooms/room-battle-areas";
 import { readActiveCoveRoomEffect } from "../../../src/cove/rooms/room-active-effect";
-import { applyCoveCircleOfProtectionOnBattleStart } from "../../../src/cove/rooms/battle-circle-of-protection";
-import { beginHeroTurnCoveDeepPool } from "../../../src/cove/rooms/battle-deep-pool";
+import { applyCoveCircleOfProtectionOnBattleStart } from "../../../src/cove/rooms/cove-01-eldritch-augmentation-battle";
+import { beginHeroTurnCoveDeepPool } from "../../../src/cove/rooms/cove-02-flooded-room-battle";
 import { completeTurnStart } from "../../../src/shared/dungeon/encounter";
 import { createBattleState, type BattleSetup } from "../../../src/shared/battle/battle";
 import { applyCommand, type GameState } from "../../../src/shared/core/command";
-import { applyCoveSharpStones } from "../../../src/cove/rooms/battle-sharp-stones";
-import { endTurnCoveTwinIdols } from "../../../src/cove/rooms/battle-twin-idols";
+import { applyCoveSharpStones } from "../../../src/cove/rooms/cove-06-lairs-in-tunnels-sharp-stones-battle";
+import { endTurnCoveTwinIdols } from "../../../src/cove/rooms/cove-05-twin-idols-battle";
 import {
   coveEffectiveHeroSpeed,
   coveEffectiveMonsterSpeed,
@@ -23,8 +23,8 @@ import { coveRoomEffectActive } from "../../../src/cove/rooms/room-active-effect
 import {
   endRoundCoveSeaRites,
   ritePushHeroTowardStart,
-} from "../../../src/cove/rooms/battle-sea-rites";
-import { applyCoveEchoMirror } from "../../../src/cove/rooms/battle-echo";
+} from "../../../src/cove/rooms/cove-08-sea-rites-battle";
+import { applyCoveEchoMirror } from "../../../src/cove/rooms/cove-09-temple-of-the-deep-one-battle";
 import { useProvision } from "../../../src/shared/core/provision-use";
 import type { DungeonState } from "../../../src/shared/dungeon/dungeon";
 import statsFile from "../../../../data/normalized/corebox/hero_stat.json";

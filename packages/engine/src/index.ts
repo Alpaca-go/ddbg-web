@@ -406,11 +406,11 @@ export {
   coveRoomTileBattleAreas,
   coveZeroCapacityEndTurnRefusal,
 } from "./cove/mechanics";
-export { readCoveSampleAction } from "./cove/quests/water-sample";
+export { readCoveSampleAction } from "./cove/quests/p001-test-the-waters-sample";
 export { loadCoveQuestSources } from "./cove/quests/quest-sources";
-export { readCovePurifySignAction } from "./cove/quests/purify-sign";
-export { readCoveShipwreckSearchAction } from "./cove/quests/shipwrecks";
-export { readCoveCleanseTaintedTrinketAction } from "./cove/quests/tainted-trinkets";
+export { readCovePurifySignAction } from "./cove/quests/p005-purify-the-eldritch-signs-purify";
+export { readCoveShipwreckSearchAction } from "./cove/quests/p014-the-shipwrecks";
+export { readCoveCleanseTaintedTrinketAction } from "./cove/quests/p015-tainted-trinkets";
 export {
   wealdMechanicsActive,
   wealdRoomTileBattleAreas,
@@ -424,5 +424,5 @@ export {
   buildDrownedCrewICombatCatalog,
   buildDrownedCrewHigherCombatCatalog,
 } from "./cove/bosses/drowned-crew/drowned-crew-i-projection";
-export { withWarrensMonsterSources } from "./warrens/monsters/warrens-monster-sources";
+export { withWarrensMonsterSources } from "./warrens/monsters/monster-sources";
 export { withWarrensQuestSources } from "./warrens/quests/quest-sources";

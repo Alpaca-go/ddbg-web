@@ -31,11 +31,11 @@ import { applyCoveUncleanWatersHeroKills } from "./quests/unclean-waters";
 import {
   afterCoveMonsterPositioned,
   coveCircleOfProtectionMoveRefusal,
-} from "./rooms/battle-circle-of-protection";
-import { beginHeroTurnCoveDeepPool } from "./rooms/battle-deep-pool";
-import { withCoveEchoAfterBattleUpdate } from "./rooms/battle-echo";
-import { endRoundCoveSeaRites } from "./rooms/battle-sea-rites";
-import { applyCoveSharpStones } from "./rooms/battle-sharp-stones";
+} from "./rooms/cove-01-eldritch-augmentation-battle";
+import { beginHeroTurnCoveDeepPool } from "./rooms/cove-02-flooded-room-battle";
+import { withCoveEchoAfterBattleUpdate } from "./rooms/cove-09-temple-of-the-deep-one-battle";
+import { endRoundCoveSeaRites } from "./rooms/cove-08-sea-rites-battle";
+import { applyCoveSharpStones } from "./rooms/cove-06-lairs-in-tunnels-sharp-stones-battle";
 import { applyCoveRoomBattleStart, resolveCoveRoomTurnEnd } from "./rooms/encounter";
 import { coveEffectiveHeroSpeed, coveEffectiveMonsterSpeed } from "./rooms/room-speed";
 

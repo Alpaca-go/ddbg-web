@@ -1,7 +1,7 @@
 import { withFanaticRules } from "../../core/bosses/fanatic/fanatic-rules-compat";
 import { compareCodeUnits } from "../core/stable-json";
-import { restoreLegacyWealdTargets } from "../../weald/monsters/weald-target-compat";
-import { withCoreMonsterHeaderRules } from "../../core/monsters/core-monster-header-compat";
+import { restoreLegacyWealdTargets } from "../../weald/monsters/target-compat";
+import { withCoreMonsterHeaderRules } from "../../core/monsters/monster-header-compat";
 import { upgradeLegacyCoreBossDungeon } from "../../core/bosses/legacy-save-metadata";
 import { upgradeLegacyCatalogRules } from "./legacy-catalog-rules";
 import {

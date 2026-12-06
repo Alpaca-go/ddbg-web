@@ -3,22 +3,25 @@ import { applyCommand, type GameState } from "../../../src/shared/core/command";
 import { createBattleState, type BattleEntity } from "../../../src/shared/battle/battle";
 import type { DungeonState } from "../../../src/shared/dungeon/dungeon";
 import { applyCoveQuestBattleAreaMarkers } from "../../../src/cove/quests/quest-area-markers";
-import { gatherCoveWaterSample, readCoveSampleAction } from "../../../src/cove/quests/water-sample";
+import {
+  gatherCoveWaterSample,
+  readCoveSampleAction,
+} from "../../../src/cove/quests/p001-test-the-waters-sample";
 import {
   purifyCoveEldritchSign,
   readCovePurifySignAction,
-} from "../../../src/cove/quests/purify-sign";
+} from "../../../src/cove/quests/p005-purify-the-eldritch-signs-purify";
 import {
   coveShipwreckSearch,
   readCoveShipwreckSearchAction,
   coveShipwreckIdolLimitMet,
   recordCoveShipwreckIdol,
-} from "../../../src/cove/quests/shipwrecks";
+} from "../../../src/cove/quests/p014-the-shipwrecks";
 import {
   cleanseCoveTaintedTrinket,
   readCoveCleanseTaintedTrinketAction,
-} from "../../../src/cove/quests/tainted-trinkets";
-import { chooseCovePurifyProvisionFlip } from "../../../src/cove/quests/provision-flip";
+} from "../../../src/cove/quests/p015-tainted-trinkets";
+import { chooseCovePurifyProvisionFlip } from "../../../src/cove/quests/p005-purify-the-eldritch-signs-provision-flip";
 import { coveSampleXpFromWounds, coveUnitXpFromCount } from "../../../src/cove/quests/quest-xp";
 import { basicQuests } from "../../../../data/src/core/quests/basic-quests";
 import { roomDistributionSchema } from "../../../../data/src/core/tiles/dungeon-layout";

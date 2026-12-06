@@ -23,7 +23,8 @@ import {
 import { coveShamblerContentSchema } from "./bosses/shambler/shambler";
 import { coveShamblerHigherContentSchema } from "./bosses/shambler/shambler-higher";
 import { buildCoveSirenHigherContent, buildCoveSirenIContent } from "./bosses/siren/siren.build";
-import { coveSirenContentSchema, coveSirenHigherContentSchema } from "./bosses/siren/siren";
+import { coveSirenContentSchema } from "./bosses/siren/siren";
+import { coveSirenHigherContentSchema } from "./bosses/siren/siren-higher";
 import { buildCoveRoomTiles } from "./tiles/room-tile.build";
 import { buildCoveRoomTileGeometry } from "./tiles/room-tile-geometry.build";
 

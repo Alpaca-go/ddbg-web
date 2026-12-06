@@ -12,7 +12,7 @@ import {
   coveShipwreckIdolLimitMet,
   coveShipwreckSearchingRollGrantsIdol,
   recordCoveShipwreckIdol,
-} from "../../../src/cove/quests/shipwrecks";
+} from "../../../src/cove/quests/p014-the-shipwrecks";
 import {
   coveCurioNegativeEffectsOnly,
   shouldHoldCoveCurioResolution,

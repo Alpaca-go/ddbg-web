@@ -1,5 +1,5 @@
 import { applyCommand, type Command, type GameState } from "../../../../src/shared/core/command";
-import { restoreLegacyWealdTargets } from "../../../../src/weald/monsters/weald-target-compat";
+import { restoreLegacyWealdTargets } from "../../../../src/weald/monsters/target-compat";
 import { readMonsterAttackView } from "../../../../src/shared/core/monster-skill";
 import { readPrintedTargets } from "../../../../src/core/heroes/hero-skill";
 import { expect, it } from "vitest";

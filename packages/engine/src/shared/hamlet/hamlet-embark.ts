@@ -29,7 +29,7 @@ import { createRng } from "../core/rng";
 import { buildingLevelsProblem } from "./hamlet-buildings";
 import { conditionPoolProblem } from "../core/conditions";
 import { trinketPoolProblem, trinketDeck, setTrinketDeck } from "../trinkets/trinket-acquisition";
-import { assignCoveTaintedTrinketsOnEmbark } from "../../cove/quests/tainted-trinkets";
+import { assignCoveTaintedTrinketsOnEmbark } from "../../cove/quests/p015-tainted-trinkets";
 import { heroSkillSlotCount } from "../../core/heroes/hero-loadout";
 import { readCampaignLevel } from "./hamlet-campaign";
 import { scoutAheadPlanProblem } from "./hamlet-scout-ahead";

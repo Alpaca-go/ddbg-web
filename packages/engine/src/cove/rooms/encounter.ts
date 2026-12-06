@@ -1,9 +1,9 @@
 import type { ApplyResult, GameEvent, GameState } from "../../shared/core/command";
 import { rejectIfCoveZeroCapacityEndTurn } from "../mechanics";
-import { applyCoveCircleOfProtectionOnBattleStart } from "./battle-circle-of-protection";
-import { endTurnCoveSharpStones } from "./battle-sharp-stones";
-import { endTurnCoveTwinIdols } from "./battle-twin-idols";
-import { snapshotCoveHeroStartAreas } from "./battle-sea-rites";
+import { applyCoveCircleOfProtectionOnBattleStart } from "./cove-01-eldritch-augmentation-battle";
+import { endTurnCoveSharpStones } from "./cove-06-lairs-in-tunnels-sharp-stones-battle";
+import { endTurnCoveTwinIdols } from "./cove-05-twin-idols-battle";
+import { snapshotCoveHeroStartAreas } from "./cove-08-sea-rites-battle";
 
 export function applyCoveRoomBattleStart(state: GameState): ApplyResult {
   const circle = applyCoveCircleOfProtectionOnBattleStart(state);

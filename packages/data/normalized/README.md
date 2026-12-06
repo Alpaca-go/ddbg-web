@@ -43,7 +43,7 @@ pnpm --filter @ddbg/pipeline normalize
 
 ## Warrens 十二面板块几何
 
-`extension/warrens/room_tile_geometry.json`（`ddbg-warrens-room-tile-geometry-v0`）由 `buildWarrensRoomTiles` 生成，写入 Kyries 2026-11-29 审阅的十二面印刷几何（角标 1–12 同号绑 `room:warrens:01`–`12`；10–12 为 Boss 面且 `poolEligible=false`）。星标区仅记印刷颜色，`runtimeReady=false`。部署标记暂用词典通用姿态位图标，待 `dungeon_tile` 逐面 Pin 后可替换。`WRITE_NORMALIZED=1` 可重写；`packages/data/tests/warrens/tiles/room-tile.build.test.ts` 校验。
+`extension/warrens/room_tile_geometry.json`（`ddbg-warrens-room-tile-geometry-v0`）由 `buildWarrensRoomTiles` 生成，写入 Kyries 2026-11-29 审阅的十二面印刷几何（角标 1–12 同号绑 `room:warrens:01`–`12`；10–12 为 Boss 面且 `poolEligible=false`）。星标区仅记印刷颜色，`runtimeReady=false`。部署标记暂用词典通用姿态位图标，待 `dungeon_tile` 逐面 Pin 后可替换。`WRITE_NORMALIZED=1` 可重写；`packages/data/tests/warrens/tiles/room-tile-geometry.build.test.ts` 校验。
 
 ## Weald 普通房间与板块
 

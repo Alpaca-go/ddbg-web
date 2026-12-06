@@ -1,0 +1,42 @@
+import type { TileGeometryLayer } from "./room-tile-geometry-helpers.build";
+
+export const cove12RoomTileLayer: TileGeometryLayer = {
+  areas: [
+    { id: "A", capacity: 3 },
+    { id: "B", capacity: 4 },
+    { id: "C", capacity: 3 },
+    { id: "D", capacity: 4 },
+    { id: "E", capacity: 3 },
+    { id: "F", capacity: 3 },
+    { id: "G", capacity: 4 },
+    { id: "H", capacity: 2 },
+    { id: "I", capacity: 3 },
+    { id: "J", capacity: 4 },
+  ],
+  edgePairs: [
+    "A-B",
+    "A-D",
+    "B-C",
+    "B-E",
+    "C-F",
+    "D-E",
+    "D-I",
+    "E-F",
+    "E-G",
+    "F-H",
+    "G-H",
+    "G-J",
+    "H-J",
+    "I-J",
+  ],
+  heroes: { aggressive: "B", defensive: "A", ranged: "B", support: "C" },
+  monsters: { aggressive: "J", defensive: "J", ranged: "G", support: "G" },
+  lootAreas: ["H"],
+  printedSpecialAreas: [
+    { areaId: "G", printed: "橙/红，无字母" },
+    { areaId: "H", printed: "橙/红，无字母" },
+    { areaId: "J", printed: "橙/红，无字母" },
+  ],
+  wallNotes: ["互不相连的左竖长空区与右中空区；左阻断 D–G，右阻断 G–F"],
+  geometryVerified: true,
+};

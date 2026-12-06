@@ -300,18 +300,18 @@ export {
 export {
   warrensSwinePrinceHigherContentSchema,
   warrensSwinePrinceIContentSchema,
-} from "./warrens/bosses/swine-prince";
+} from "./warrens/bosses/swine-prince/swine-prince";
 export type {
   WarrensSwinePrinceHigherContent,
   WarrensSwinePrinceIContent,
-} from "./warrens/bosses/swine-prince";
+} from "./warrens/bosses/swine-prince/swine-prince";
 export {
   warrensFleshHigherContentSchema,
   warrensFleshIContentSchema,
-} from "./warrens/bosses/flesh";
-export type { WarrensFleshHigherContent, WarrensFleshIContent } from "./warrens/bosses/flesh";
+} from "./warrens/bosses/flesh/flesh";
+export type { WarrensFleshHigherContent, WarrensFleshIContent } from "./warrens/bosses/flesh/flesh";
 export {
   warrensVvulfHigherContentSchema,
   warrensVvulfIContentSchema,
-} from "./warrens/bosses/vvulf";
-export type { WarrensVvulfHigherContent, WarrensVvulfIContent } from "./warrens/bosses/vvulf";
+} from "./warrens/bosses/vvulf/vvulf";
+export type { WarrensVvulfHigherContent, WarrensVvulfIContent } from "./warrens/bosses/vvulf/vvulf";

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import rules from "./higher-monster-rules.json";
+import { wealdHigherMonsterRules as rules } from "./higher-monster-rules";
 import { wealdHigherMonsterRulesSchema, wealdHigherMonstersSchema } from "./higher-monsters";
 import { matchesMonsterPrintIcon, verifyWealdAttackPrint } from "./monster-print.build";
 import { wealdMonsterEffectLine } from "./monster-effect-line";

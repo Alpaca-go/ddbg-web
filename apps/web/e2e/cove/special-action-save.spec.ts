@@ -65,11 +65,17 @@ async function verifySpecialActions(page: Page, cases: readonly (typeof scenario
       `${engine}/src/shared/dungeon/dungeon-quest-entry.ts`,
     );
     const { createQuestSave } = await load(`${engine}/src/shared/quest/quest-save.ts`);
-    const { readCoveSampleAction } = await load(`${engine}/src/cove/quests/water-sample.ts`);
-    const { readCovePurifySignAction } = await load(`${engine}/src/cove/quests/purify-sign.ts`);
-    const { readCoveShipwreckSearchAction } = await load(`${engine}/src/cove/quests/shipwrecks.ts`);
+    const { readCoveSampleAction } = await load(
+      `${engine}/src/cove/quests/p001-test-the-waters-sample.ts`,
+    );
+    const { readCovePurifySignAction } = await load(
+      `${engine}/src/cove/quests/p005-purify-the-eldritch-signs-purify.ts`,
+    );
+    const { readCoveShipwreckSearchAction } = await load(
+      `${engine}/src/cove/quests/p014-the-shipwrecks.ts`,
+    );
     const { readCoveCleanseTaintedTrinketAction } = await load(
-      `${engine}/src/cove/quests/tainted-trinkets.ts`,
+      `${engine}/src/cove/quests/p015-tainted-trinkets.ts`,
     );
     const readActions = {
       gatherCoveWaterSample: readCoveSampleAction,

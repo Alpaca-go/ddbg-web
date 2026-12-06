@@ -12,7 +12,7 @@ import type { BossCombatEntryRefs, BossFaceTheThreatEmbarkPlan, BossScriptId } f
 /** spec §2.1 / §14.1：每幕 2 个普通任务后再接 Face the Threat。 */
 export const REGULAR_QUESTS_PER_ACT_BEFORE_FACE_THE_THREAT = 2 as const;
 
-export const FACE_EMBARK_LAYOUT_WIRING_HOLD = FACE_EMBARK_WIRING_HOLD;
+export { FACE_EMBARK_WIRING_HOLD as FACE_EMBARK_LAYOUT_WIRING_HOLD } from "./boss-hooks";
 
 export const FACE_EMBARK_LAYOUT_PLACED = "边缘房代币已布置；进入目标房后可部署 Boss 专属战斗房间";
 
@@ -37,7 +37,7 @@ export function storedFaceTheThreatEmbarkPlanFromHook(
     resolvedScriptId: value.resolvedScriptId,
     questId: FACE_THE_THREAT_QUEST_ID,
     combatEntry: value.combatEntry,
-    layoutWiringHold: FACE_EMBARK_LAYOUT_WIRING_HOLD,
+    layoutWiringHold: FACE_EMBARK_WIRING_HOLD,
   };
 }
 

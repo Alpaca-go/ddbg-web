@@ -87,7 +87,7 @@
 
 ## tiles
 
-- **文件**几何 schema 使用 `tiles/room-tile.ts`（核心盒）或 `tiles/room-tile-geometry.ts`（扩展），构建器同名加 `.build.ts`，普通房板块几何发布为 `room_tile_geometry.json`；需要独立板块目录时另用 `tiles/room-tile.ts`／`room-tile.build.ts` 发布 `room_tile_catalog.json`。Core 和 Weald 的单房板块按 `<location>-NN-<room>-room-tile.ts`／`.build.ts` 命名，单张 QuestMap 的独立核准模块放在 `core/tiles/quest-maps/pNNN-<用途>.ts`。各地点共用 `shared/quests/dungeon-layout.ts` 的 schema 和 `normalized/corebox/dungeon_layouts.json` 的地图目录。
+- **文件**几何 schema 使用 `tiles/room-tile.ts`（核心盒）或 `tiles/room-tile-geometry.ts`（扩展），构建器同名加 `.build.ts`，共享构建辅助使用 `tiles/room-tile-geometry-helpers.build.ts`，普通房板块几何发布为 `room_tile_geometry.json`；需要独立板块目录时另用 `tiles/room-tile.ts`／`room-tile.build.ts` 发布 `room_tile_catalog.json`。Core、Weald、Cove 与 Warrens 的单房板块均按 `<location>-NN-<room>-room-tile.ts`／`.build.ts` 命名，单张 QuestMap 的独立核准模块放在 `core/tiles/quest-maps/pNNN-<用途>.ts`。各地点共用 `shared/quests/dungeon-layout.ts` 的 schema 和 `normalized/corebox/dungeon_layouts.json` 的地图目录。
 - **身份**使用 `room_tile:<location>:NN`，与房间卡共享 `number`，`roomId` 指向同地点同号的房间。实际印刷面使用 `source: { file, page, face }`，需要追溯提取时保留 `rawId`。
 - **结构**用 `tiles` 容纳板块。每块板保留 `areas`、`edges`、印刷几何核准状态、部署和标记资料。区域 ID 唯一，边和标记只引用已登记区域，同一印刷面只能对应一条记录。保留 `unresolvedMarkers`，按各包 schema 校验 `usable` 与部署／几何核准条件。
 

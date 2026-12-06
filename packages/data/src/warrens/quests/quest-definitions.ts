@@ -1,269 +1,33 @@
-import porkChop from "../../../normalized/extension/warrens/pork_chop_distribution.json";
-import exploreTheSewers from "../../../normalized/extension/warrens/explore_the_sewers_distribution.json";
-import familyTrinkets from "../../../normalized/extension/warrens/family_trinkets_distribution.json";
-import wormSquash from "../../../normalized/extension/warrens/worm_squash_distribution.json";
-import disarmThem from "../../../normalized/extension/warrens/disarm_them_distribution.json";
-import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
+import { porkChopQuest } from "./p001-pork-chop";
+import { exploreTheSewersQuest } from "./p002-explore-the-sewers";
+import { familyTrinketsQuest } from "./p003-family-trinkets";
+import { wormSquashQuest } from "./p004-worm-squash";
+import { disarmThemQuest } from "./p005-disarm-them";
+import { ringleadersQuest } from "./p006-ringleaders";
+import { carrionInfestationQuest } from "./p007-carrion-infestation";
+import { baitThemOutQuest } from "./p008-bait-them-out";
+import { mappingTheSewersQuest } from "./p009-mapping-the-sewers";
+import { aNewBreedQuest } from "./p010-a-new-breed";
+import { deepInTheWarrensQuest } from "./p011-deep-in-the-warrens";
+import { alphaSwineQuest } from "./p012-alpha-swine";
+import { foulArsenalQuest } from "./p013-foul-arsenal";
+import { infightingQuest } from "./p014-infighting";
+import { drumsOfDoomQuest } from "./p015-drums-of-doom";
 
 export const warrensQuestDefinitions = [
-  {
-    id: "quest:warrens:p001",
-    name: "Pork Chop",
-    level: 1 as const,
-    xpKind: "lair" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "warrens" as const,
-    distribution: roomDistributionSchema.parse(porkChop),
-  },
-  {
-    id: "quest:warrens:p002",
-    name: "Explore the Sewers",
-    level: 1 as const,
-    xpKind: "all" as const,
-    roomsPerXp: 2,
-    maxRooms: 6,
-    expeditionRegion: "warrens" as const,
-    distribution: roomDistributionSchema.parse(exploreTheSewers),
-  },
-  {
-    id: "quest:warrens:p003",
-    name: "Family Trinkets",
-    level: 1 as const,
-    xpKind: "flat" as const,
-    flatXp: 3 as const,
-    expeditionRegion: "warrens" as const,
-    distribution: roomDistributionSchema.parse(familyTrinkets),
-  },
-  {
-    id: "quest:warrens:p004",
-    name: "Worm Squash",
-    level: 1 as const,
-    xpKind: "objective" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "warrens" as const,
-    setAsideRoomCardId: "room:warrens:08" as const,
-    distribution: roomDistributionSchema.parse(wormSquash),
-  },
-  {
-    id: "quest:warrens:p005",
-    name: "Disarm Them",
-    level: 1 as const,
-    xpKind: "objective" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "warrens" as const,
-    setAsideRoomCardId: "room:warrens:06" as const,
-    distribution: roomDistributionSchema.parse(disarmThem),
-  },
-  {
-    id: "quest:warrens:p006",
-    name: "Ringleaders",
-    level: 2 as const,
-    xpKind: "objective" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "warrens" as const,
-    setAsideRoomCardId: "room:warrens:09" as const,
-    verifiedRuleRulings: ["Q-WARRENS-00"] as const,
-    distribution: roomDistributionSchema.parse({
-      questId: "quest:warrens:p006",
-      source: "Warrens QUEST FRONT p6; Q-WARRENS-08",
-      counts: [
-        { kind: "objective", count: 3 },
-        { kind: "empty", count: 1 },
-        { kind: "dark", count: 1 },
-        { kind: "treasure", count: 2 },
-        { kind: "trap", count: 1 },
-      ],
-    }),
-  },
-  {
-    id: "quest:warrens:p007",
-    name: "Carrion Infestation",
-    level: 2 as const,
-    xpKind: "objective" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "warrens" as const,
-    verifiedRuleRulings: ["Q-WARRENS-00"] as const,
-    distribution: roomDistributionSchema.parse({
-      questId: "quest:warrens:p007",
-      source: "Warrens QUEST FRONT p7; Q-WARRENS-10",
-      counts: [
-        { kind: "objective", count: 3 },
-        { kind: "curio", count: 1 },
-        { kind: "dark", count: 2 },
-        { kind: "trap", count: 2 },
-      ],
-    }),
-  },
-  {
-    id: "quest:warrens:p008",
-    name: "Bait Them Out",
-    level: 2 as const,
-    xpKind: "lair" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "warrens" as const,
-    verifiedRuleRulings: ["Q-WARRENS-00"] as const,
-    distribution: roomDistributionSchema.parse({
-      questId: "quest:warrens:p008",
-      source: "Warrens QUEST FRONT p8; Q-WARRENS-12",
-      counts: [
-        { kind: "empty", count: 3 },
-        { kind: "curio", count: 1 },
-        { kind: "lair", count: 1 },
-        { kind: "treasure", count: 1 },
-        { kind: "trap", count: 2 },
-      ],
-    }),
-  },
-  {
-    id: "quest:warrens:p009",
-    name: "Mapping the Sewers",
-    level: 2 as const,
-    xpKind: "all" as const,
-    roomsPerXp: 2,
-    maxRooms: 6,
-    expeditionRegion: "warrens" as const,
-    verifiedRuleRulings: ["Q-WARRENS-00"] as const,
-    distribution: roomDistributionSchema.parse({
-      questId: "quest:warrens:p009",
-      source: "Warrens QUEST FRONT p9",
-      counts: [
-        { kind: "empty", count: 1 },
-        { kind: "dark", count: 1 },
-        { kind: "curio", count: 1 },
-        { kind: "lair", count: 2 },
-        { kind: "treasure", count: 2 },
-        { kind: "trap", count: 1 },
-      ],
-    }),
-  },
-  {
-    id: "quest:warrens:p010",
-    name: "A New Breed",
-    level: 2 as const,
-    xpKind: "lair" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "warrens" as const,
-    verifiedRuleRulings: ["Q-WARRENS-00"] as const,
-    distribution: roomDistributionSchema.parse({
-      questId: "quest:warrens:p010",
-      source: "Warrens QUEST FRONT p10; Q-WARRENS-13",
-      counts: [
-        { kind: "empty", count: 1 },
-        { kind: "dark", count: 1 },
-        { kind: "curio", count: 1 },
-        { kind: "lair", count: 3 },
-        { kind: "trap", count: 2 },
-      ],
-    }),
-  },
-  {
-    id: "quest:warrens:p011",
-    name: "Deep in the Warrens",
-    level: 3 as const,
-    xpKind: "all" as const,
-    roomsPerXp: 2,
-    maxRooms: 6,
-    expeditionRegion: "warrens" as const,
-    verifiedRuleRulings: ["Q-WARRENS-00"] as const,
-    distribution: roomDistributionSchema.parse({
-      questId: "quest:warrens:p011",
-      source: "Warrens QUEST FRONT p11; Q-WARRENS-14",
-      counts: [
-        { kind: "curio", count: 2 },
-        { kind: "objective", count: 2 },
-        { kind: "lair", count: 2 },
-        { kind: "trap", count: 2 },
-      ],
-    }),
-  },
-  {
-    id: "quest:warrens:p012",
-    name: "Alpha Swine",
-    level: 3 as const,
-    xpKind: "lair" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "warrens" as const,
-    verifiedRuleRulings: ["Q-WARRENS-00"] as const,
-    distribution: roomDistributionSchema.parse({
-      questId: "quest:warrens:p012",
-      source: "Warrens QUEST FRONT p12; Q-WARRENS-16",
-      counts: [
-        { kind: "dark", count: 2 },
-        { kind: "curio", count: 1 },
-        { kind: "lair", count: 3 },
-        { kind: "trap", count: 2 },
-      ],
-    }),
-  },
-  {
-    id: "quest:warrens:p013",
-    name: "Foul Arsenal",
-    level: 3 as const,
-    xpKind: "objective" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "warrens" as const,
-    setAsideRoomCardId: "room:warrens:06" as const,
-    verifiedRuleRulings: ["Q-WARRENS-00"] as const,
-    distribution: roomDistributionSchema.parse({
-      questId: "quest:warrens:p013",
-      source: "Warrens QUEST FRONT p13; Q-WARRENS-17",
-      counts: [
-        { kind: "objective", count: 3 },
-        { kind: "empty", count: 2 },
-        { kind: "dark", count: 1 },
-        { kind: "treasure", count: 1 },
-        { kind: "trap", count: 1 },
-      ],
-    }),
-  },
-  {
-    id: "quest:warrens:p014",
-    name: "Infighting",
-    level: 3 as const,
-    xpKind: "lair" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "warrens" as const,
-    verifiedRuleRulings: ["Q-WARRENS-00"] as const,
-    distribution: roomDistributionSchema.parse({
-      questId: "quest:warrens:p014",
-      source: "Warrens QUEST FRONT p14; Q-WARRENS-18",
-      counts: [
-        { kind: "empty", count: 2 },
-        { kind: "objective", count: 1 },
-        { kind: "lair", count: 3 },
-        { kind: "trap", count: 2 },
-      ],
-    }),
-  },
-  {
-    id: "quest:warrens:p015",
-    name: "Drums of Doom",
-    level: 3 as const,
-    xpKind: "lair" as const,
-    roomsPerXp: 1,
-    maxRooms: 3,
-    expeditionRegion: "warrens" as const,
-    verifiedRuleRulings: ["Q-WARRENS-00"] as const,
-    distribution: roomDistributionSchema.parse({
-      questId: "quest:warrens:p015",
-      source: "Warrens QUEST FRONT p15; Q-WARRENS-20",
-      counts: [
-        { kind: "dark", count: 1 },
-        { kind: "curio", count: 1 },
-        { kind: "empty", count: 1 },
-        { kind: "lair", count: 2 },
-        { kind: "trap", count: 3 },
-      ],
-    }),
-  },
+  porkChopQuest,
+  exploreTheSewersQuest,
+  familyTrinketsQuest,
+  wormSquashQuest,
+  disarmThemQuest,
+  ringleadersQuest,
+  carrionInfestationQuest,
+  baitThemOutQuest,
+  mappingTheSewersQuest,
+  aNewBreedQuest,
+  deepInTheWarrensQuest,
+  alphaSwineQuest,
+  foulArsenalQuest,
+  infightingQuest,
+  drumsOfDoomQuest,
 ] as const;

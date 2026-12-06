@@ -5,7 +5,7 @@ import { applySkillHealth } from "./battle-health";
 import { cancelSkillAfterRoll } from "./battle-passive";
 import { applyBattleSkillStatuses } from "./battle-skill-status";
 import { finishHeroSkillStatuses } from "./battle-hero-light";
-import { applyCoveEchoEntityDelta } from "../../cove/rooms/battle-echo";
+import { applyCoveEchoEntityDelta } from "../../cove/rooms/cove-09-temple-of-the-deep-one-battle";
 import {
   multiTargetHealthEffects,
   projectActorWounds,

@@ -14,7 +14,7 @@ import {
   finishTurn,
 } from "../dungeon/encounter";
 import { applyBossThreatStressOnProvisionUse } from "../../core/bosses/threat-passive-runtime";
-import { withCoveEchoAfterBattleUpdate } from "../../cove/rooms/battle-echo";
+import { withCoveEchoAfterBattleUpdate } from "../../cove/rooms/cove-09-temple-of-the-deep-one-battle";
 
 export type ProvisionEffect = "heal" | "clearBleed" | "clearBlight" | "reduceStress" | "raiseLight";
 export type UseProvisionCommand = {

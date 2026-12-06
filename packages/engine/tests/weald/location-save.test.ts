@@ -9,7 +9,7 @@ import medium from "../../../data/normalized/extension/weald/monster_medium.json
 import large from "../../../data/normalized/extension/weald/monster_large.json";
 import curios from "../../../data/normalized/extension/weald/curio.json";
 import { wealdCurioFileSchema } from "../../../data/src/shared/curios/curio";
-import { restoreLegacyWealdTargets } from "../../src/weald/monsters/weald-target-compat";
+import { restoreLegacyWealdTargets } from "../../src/weald/monsters/target-compat";
 import { applyCommand, type Command, type GameState } from "../../src/shared/core/command";
 import { createCoreDungeonQuest } from "../../src/shared/dungeon/dungeon-quest-entry";
 import { coreQuestSources } from "../helpers/core-quest";

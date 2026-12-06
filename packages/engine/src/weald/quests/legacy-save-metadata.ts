@@ -1,7 +1,8 @@
-import legacySources from "../../../../data/src/weald/quests/legacy-distribution-sources.json";
+import { legacyWealdDistributionSourceTable } from "../../../../data/src/weald/quests/legacy-distribution-sources";
 
 // 对照 ca6cf22a 的存档形状。发布目录变更后，这些值仅用于严格回放比较。
-export const legacyWealdDistributionSources: Readonly<Record<string, string>> = legacySources;
+export const legacyWealdDistributionSources: Readonly<Record<string, string>> =
+  legacyWealdDistributionSourceTable;
 
 type BossRoomReason = readonly [current: string, previous: string];
 

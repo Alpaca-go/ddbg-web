@@ -93,7 +93,7 @@ const FILE_MAP = {
   "weald/monsters/p015-crone-catalog.ts": ["漂移断言", "signature only"],
   "weald/monsters/higher-monster-catalog.ts": ["漂移断言", "signature only"],
   "weald/monsters/monster-catalog.ts": ["显示标签", "数据传递/display only"],
-  "weald/monsters/weald-target-compat.ts": ["规则语义", "历史存档目标兼容迁移"],
+  "weald/monsters/target-compat.ts": ["规则语义", "历史存档目标兼容迁移"],
   "shared/core/monster-defence.ts": [
     "规则语义",
     "抗性结构化（rules.resistances / rules.immunities）",

@@ -8,9 +8,9 @@ import {
   FRONT_LEVEL_I,
   parseCoveQuestDistributionLines,
   parseLevelOneTitle,
-} from "./quest-cards.parse";
+} from "./quest-cards-parse.build";
 
-export { parseCoveQuestDistributionLines } from "./quest-cards.parse";
+export { parseCoveQuestDistributionLines } from "./quest-cards-parse.build";
 
 export function buildCoveLevelOneQuestCards(raw: RawFile): CoveQuestCards {
   assertCoveQuestRaw(raw);

@@ -20,7 +20,7 @@ import {
   mergeCoveExpeditionMonsters,
   type CoveQuestSources,
 } from "../../cove/quests/quest-sources";
-import { assignCoveTaintedTrinketsOnEmbark } from "../../cove/quests/tainted-trinkets";
+import { assignCoveTaintedTrinketsOnEmbark } from "../../cove/quests/p015-tainted-trinkets";
 import { pickEmbarkQuestMapLayout } from "../../../../data/src/shared/quests/quest-map-pairing";
 import type { BasicQuestId } from "../../../../data/src/shared/quests/basic-quests";
 import type { CurioCard } from "../../../../data/src/shared/curios/curio";
@@ -56,7 +56,7 @@ import {
 export type WarrensQuestSources = {
   readonly curios?: readonly CurioCard[];
   readonly rooms?: readonly import("../../../../data/src/warrens/rooms/room").WarrensNormalRoomCard[];
-  readonly roomTiles?: readonly import("../../../../data/src/warrens/tiles/room-tile").WarrensRoomTile[];
+  readonly roomTiles?: readonly import("../../../../data/src/warrens/tiles/room-tile-geometry").WarrensRoomTile[];
   readonly stygianRooms?: Readonly<
     import("../../../../data/src/warrens/rooms/stygian-rooms").WarrensStygianRooms["cards"]
   >;

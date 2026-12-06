@@ -6,8 +6,8 @@ import {
   withInventoryOverflow,
   finishInventoryOverflowTurn,
 } from "./inventory-overflow";
-import { upgradeWealdExpeditionTargets } from "../../weald/monsters/weald-target-compat";
-import { withCoreMonsterHeaderRules } from "../../core/monsters/core-monster-header-compat";
+import { upgradeWealdExpeditionTargets } from "../../weald/monsters/target-compat";
+import { withCoreMonsterHeaderRules } from "../../core/monsters/monster-header-compat";
 import {
   igniteWealdOak,
   chooseWealdOakRefill,

@@ -64,9 +64,13 @@
 
 `pnpm lint` 中的 `check-package-structure.mjs` 会检查：
 
-- 三个引擎包和三个数据包的顶层目录／文件是否在允许清单内；
+- 四个引擎包和四个数据包的顶层目录／文件是否在允许清单内；
 - 是否存在 `darkest/` 这类地点目录；
-- 测试包顶层是否出现不允许的目录。
+- 测试包顶层是否出现不允许的目录（数据包测试顶层亦不允许散落测试文件）；
+- `src/` 内只允许 `.ts`（或 `README.md`），数据包只允许 `.ts` / `.build.ts` 后缀，不允许混入 `.json` 或非规范多点后缀；
+- 扩展包内文件名不带包前缀（逐房板块与房间规则的 `<location>-NN-` 除外）；
+- 数据层 `quests/` 具备逐任务 `pNNN-*.ts`、扩展 `tiles/` 具备 `room-tile-geometry.{ts,build.ts}` 与逐房 `<pack>-NN-*-room-tile.build.ts`、`bosses/` 下单 Boss 归入 `<boss>/` 子目录；
+- 引擎层 `rooms/` 不使用 `battle-*` 命名（统一 `<location>-NN-<room>-battle.ts`）。
 
 新增类型目录前先更新本文件与检查脚本。
 
@@ -74,3 +78,4 @@
 
 - 2026-12-05：Core 引擎 `darkest/` 拆入 `battle/`、`monsters/`、`quests/`；新增 `core/index.ts`、`core/catalog.ts`；Core 测试同步按类型归位。
 - 2026-12-05：Cove 数据 `location-decks.ts` 移入 `quests/`；Weald 引擎补 `tiles/`，数据 `tiles/room-tile*` 改为 `room-tile-geometry*`，`boss-print.build.ts` 归入 `bosses/`。
+- 2026-12-06：Cove 与 Warrens 数据 `quests/` 拆出逐任务 `pNNN-*.ts`，`cove/quests/quest-cards.parse.ts` 改为 `quest-cards-parse.build.ts`；Weald `src/` 两份 `.json` 改为 `.ts`；Warrens `bosses/` 按 `<boss>/` 子目录归位，Cove `siren/` 拆出 `siren-higher.ts`；Cove 与 Warrens `tiles/` 拆出逐房 `<location>-NN-<room>-room-tile.build.ts` 并统一三扩展包 `room-tile-geometry.{ts,build.ts}` 与 `room-tile-geometry-helpers.build.ts`；Cove 引擎 `quests/` 与 `rooms/` 统一为 `pNNN-*` 与 `cove-NN-<room>-battle.ts`，清理各包引擎文件包前缀与数据测试镜像错位；`check-package-structure.mjs` 补齐二级目录与文件类型校验。

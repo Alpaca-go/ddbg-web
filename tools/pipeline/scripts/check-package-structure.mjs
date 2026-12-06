@@ -1,9 +1,11 @@
 import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 
 const PACKS = ["core", "weald", "cove", "warrens"];
+const EXTENSION_PACKS = ["weald", "cove", "warrens"];
 const ENGINE_TYPE_DIRS = new Set([
   "battle",
   "bosses",
@@ -30,17 +32,28 @@ const DATA_TYPE_DIRS = new Set([
   "trinkets",
 ]);
 const DATA_ROOT_FILES = new Set(["write.ts", "corebox.build.ts"]);
-const TEST_EXTRA_DIRS = new Set(["dictionary", "__snapshots__"]);
+const TEST_EXTRA_DIRS = new Set(["__snapshots__"]);
 
 const failures = [];
 
-function entries(path) {
+function entries(path, { optional = false } = {}) {
   try {
     return readdirSync(path, { withFileTypes: true });
   } catch {
-    failures.push(`缺少目录：${path}`);
+    if (!optional) failures.push(`缺少目录：${path}`);
     return [];
   }
+}
+
+function walkFiles(dir, prefix = "") {
+  const result = [];
+  for (const entry of entries(dir, { optional: true })) {
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) result.push(...walkFiles(full, rel));
+    else result.push({ name: entry.name, rel });
+  }
+  return result;
 }
 
 function checkPack(area, pack, typeDirs, rootFiles) {
@@ -57,9 +70,83 @@ function checkPack(area, pack, typeDirs, rootFiles) {
 function checkTests(area, pack, typeDirs) {
   const base = `${root}/packages/${area}/tests/${pack}`;
   for (const entry of entries(base)) {
-    if (!entry.isDirectory()) continue;
-    if (!typeDirs.has(entry.name) && !TEST_EXTRA_DIRS.has(entry.name))
-      failures.push(`${area} tests/${pack} 顶层不允许目录：${entry.name}`);
+    if (entry.isDirectory()) {
+      if (!typeDirs.has(entry.name) && !TEST_EXTRA_DIRS.has(entry.name))
+        failures.push(`${area} tests/${pack} 顶层不允许目录：${entry.name}`);
+      continue;
+    }
+    if (area === "data")
+      failures.push(`data tests/${pack} 顶层不允许散落测试文件（应归入类型目录）：${entry.name}`);
+  }
+}
+
+function checkSrcFileTypesAndPrefixes(area, pack) {
+  const base = `${root}/packages/${area}/src/${pack}`;
+  const packPrefix = new RegExp(`^${pack}-(?!\\d{2}-)`);
+  for (const { name, rel } of walkFiles(base)) {
+    if (name !== "README.md" && !name.endsWith(".ts")) {
+      failures.push(`${area}/${pack}/${rel} 只允许 .ts 文件（或 README.md）`);
+      continue;
+    }
+    if (area === "data" && name.endsWith(".ts")) {
+      const stem = name.endsWith(".build.ts")
+        ? name.slice(0, -".build.ts".length)
+        : name.slice(0, -3);
+      if (stem.includes("."))
+        failures.push(`data/${pack}/${rel} 存在非规范多点后缀（只允许 .ts / .build.ts）`);
+    }
+    if (EXTENSION_PACKS.includes(pack) && packPrefix.test(name)) {
+      failures.push(`${area}/${pack}/${rel} 不允许携带包前缀 ${pack}-`);
+    }
+  }
+}
+
+function checkDataPackContents(pack) {
+  const base = `${root}/packages/data/src/${pack}`;
+  const questFiles = entries(`${base}/quests`, { optional: true })
+    .filter((e) => !e.isDirectory())
+    .map((e) => e.name);
+  if (questFiles.includes("quest-definitions.ts")) {
+    const perQuest = questFiles.filter((name) => /^p\d{3}-.+\.ts$/.test(name));
+    if (perQuest.length === 0)
+      failures.push(`data/${pack}/quests/ 含 quest-definitions.ts，但缺少逐任务 pNNN-*.ts 文件`);
+  }
+
+  const bossRootFiles = entries(`${base}/bosses`, { optional: true })
+    .filter((e) => !e.isDirectory())
+    .map((e) => e.name);
+  for (const name of bossRootFiles) {
+    if (!/^boss-/.test(name) && name !== "print.ts")
+      failures.push(`data/${pack}/bosses/${name} 应归入 bosses/<boss>/ 子目录`);
+  }
+
+  if (EXTENSION_PACKS.includes(pack)) {
+    const tileFiles = entries(`${base}/tiles`, { optional: true })
+      .filter((e) => !e.isDirectory())
+      .map((e) => e.name);
+    if (
+      !tileFiles.includes("room-tile-geometry.ts") ||
+      !tileFiles.includes("room-tile-geometry.build.ts")
+    ) {
+      failures.push(`data/${pack}/tiles/ 缺少 room-tile-geometry.{ts,build.ts}`);
+    }
+    const perTile = tileFiles.filter((name) =>
+      new RegExp(`^${pack}-\\d{2}-.+-room-tile\\.build\\.ts$`).test(name),
+    );
+    if (perTile.length === 0)
+      failures.push(`data/${pack}/tiles/ 缺少逐房 ${pack}-NN-<room>-room-tile.build.ts 文件`);
+  }
+}
+
+function checkEnginePackContents(pack) {
+  const roomFiles = entries(`${root}/packages/engine/src/${pack}/rooms`, { optional: true })
+    .filter((e) => !e.isDirectory())
+    .map((e) => e.name);
+  for (const name of roomFiles) {
+    if (name.startsWith("battle-"))
+      failures.push(
+        `engine/${pack}/rooms/${name} 不允许 battle-* 命名（应使用 <location>-NN-<room>-battle.ts）`,
+      );
   }
 }
 
@@ -68,6 +155,10 @@ for (const pack of PACKS) {
   checkPack("data", pack, DATA_TYPE_DIRS, DATA_ROOT_FILES);
   checkTests("engine", pack, ENGINE_TYPE_DIRS);
   checkTests("data", pack, DATA_TYPE_DIRS);
+  checkSrcFileTypesAndPrefixes("engine", pack);
+  checkSrcFileTypesAndPrefixes("data", pack);
+  checkDataPackContents(pack);
+  checkEnginePackContents(pack);
 }
 
 if (failures.length) {

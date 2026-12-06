@@ -23,7 +23,7 @@ import {
 import { scoutAheadPlanProblem } from "../hamlet/hamlet-scout-ahead";
 import { readFinalBattlePlanAfterDarkestVictory } from "../../core/bosses/darkest/darkest-content";
 import { rejectBattleCommand } from "../battle/battle";
-import { beginCovePurifyProvisionFlip } from "../../cove/quests/provision-flip";
+import { beginCovePurifyProvisionFlip } from "../../cove/quests/p005-purify-the-eldritch-signs-provision-flip";
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 

@@ -10,7 +10,7 @@ import {
   parseCoveQuestDistributionLines,
   parseHigherQuestLevel,
   parseHigherQuestTitle,
-} from "./quest-cards.parse";
+} from "./quest-cards-parse.build";
 import { coveQuestHigherCardsSchema, type CoveQuestHigherCards } from "./higher-quests";
 
 export function buildCoveHigherQuestCards(raw: RawFile): CoveQuestHigherCards {
