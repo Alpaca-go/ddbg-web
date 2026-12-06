@@ -3,37 +3,38 @@ import {
   clearShufflingHorrorCompanions,
   continueShufflingHorrorSkill,
 } from "../../core/bosses/shuffling-horror/darkest-shuffling-horror-combat-runtime";
-import {
-  endRoundWealdOak,
-  waitingForWealdOak,
-} from "../../weald/quests/p011-no-other-way-burning-oak";
-import { applyCoveRoomBattleStart, resolveCoveRoomTurnEnd } from "../../cove/rooms/encounter";
-import {
-  expandShriekerIInitiative,
-  shriekerINestHasNoInitiative,
-  bumpShriekerIActionCount,
-  shriekerIActionQuotaReached,
-} from "../../weald/bosses/shrieker/shrieker-i-actions";
-import { clearShriekerINest } from "../../weald/bosses/shrieker/shrieker-i-cleanup";
-import {
-  applyInfectedDeaths,
-  recordTaskViragoDeaths,
-} from "../../weald/quests/higher-task-effects";
-import { elderGiantActive } from "../../weald/quests/forced-monsters";
-import { applyCoveUncleanWatersHeroKills } from "../../cove/quests/unclean-waters";
-import {
-  enableClearingHeroes,
-  enableClearingMonsters,
-  endTurnClearingMonster,
-} from "../../weald/rooms/weald-09-the-clearing-battle";
-import { enableOurs } from "../../weald/rooms/weald-09-the-clearing-ours";
-import { enableAbyssalPuff } from "../../weald/rooms/weald-08-fungal-overgrowth-battle";
-import { enablePrecious, endTurnPrecious } from "../../weald/rooms/weald-04-stash-battle";
-import { applyUnprepared } from "../../weald/rooms/weald-02-ambush-battle";
-import { clearPounderIBrigands } from "../../weald/bosses/pounder/pounder-i-cleanup";
 import { readFinalFormSequence } from "../../core/bosses/final/final-form-sequence";
-import { beginHagIRelease } from "../../weald/bosses/hag/hag-i-release";
-import { continueHagIIntoPot, finishHagISkillTurn } from "../../weald/bosses/hag/hag-i-into-pot";
+import { ensurePackHooksRegistered } from "../core/registry";
+import {
+  packActionQuotaReached,
+  packEntityExcludedFromStanceTrack,
+  packEntityHasNoInitiative,
+  packIsLivingCombatMonster,
+  packPreventsVictoryOnAllMonstersDefeated,
+  readPackMonsterSkipActionMessage,
+  runPackAfterEndTurnAreaHeal,
+  runPackAfterHeroSkillPressure,
+  runPackAfterMonsterSkillCasualties,
+  runPackAfterMonsterSkillTurn,
+  runPackBattleStartAfterLoot,
+  runPackBattleStartStage,
+  runPackBeforeFinishTurn,
+  runPackBeforeFinishTurnStart,
+  runPackBeforeMonsterSkillCasualties,
+  runPackBeforeMonsterSkillConditions,
+  runPackBeforeRemoveCasualties,
+  runPackClearCompanionCasualties,
+  runPackClearRoundTracking,
+  runPackExpandInitiativeDeckSides,
+  runPackFinishTurnEarly,
+  runPackFinishTurnStep,
+  runPackHeroTurnStart,
+  runPackRecordTurnActionCount,
+  runPackRejectFinishTurn,
+  runPackRoundEnd,
+  runPackRoundOneInitiativePostShuffle,
+  runPackRoundOneInitiativePreShuffle,
+} from "../core/encounter-pack-hooks";
 import { applyAncestor1ImperfectReflectionDeath } from "../../core/bosses/ancestor/ancestor1-reflections-death";
 import { ancestor1Fighting } from "../../core/bosses/ancestor/ancestor1-skill-ai";
 import {
@@ -87,7 +88,6 @@ import { chainTemplarImpalerBodySlamPitTossAfterMonsterSkill } from "../../core/
 import { chainWhiteCellTeleportAfterMonsterSkill } from "../../core/bosses/mammoth-cyst/mammoth-cyst-teleport";
 import { endTurnRiteOfTheChosen } from "../../core/rooms/darkest-08-temple-of-the-chosen-battle";
 import { endTurnEvilEye } from "../../core/rooms/darkest-07-evil-eye-battle";
-import { endTurnPoisonousRoots } from "../../weald/rooms/weald-05-infected-oak-battle";
 import { endTurnEldritchPower } from "../../core/rooms/darkest-05-eldritch-power-chamber-battle";
 import {
   ceaseThreatForBossCombat,
@@ -100,34 +100,8 @@ import {
 } from "../../core/bosses/final/heart-of-darkness-impending-doom";
 import { bumpAncestor2SwiftTeleportationAfterAction } from "../../core/bosses/ancestor/ancestor2-swift-teleportation";
 import { isAbsoluteNothingnessEntity } from "../../core/bosses/ancestor/ancestor2-absolute-nothingness";
-import { isLivingCombatMonster, isNecroticFungusEntity } from "../../weald/quests/necrotic-fungus";
-import { beginHeroTurnCoveDeepPool } from "../../cove/rooms/battle-deep-pool";
-import { endRoundCoveSeaRites } from "../../cove/rooms/battle-sea-rites";
-import { withCoveEchoAfterBattleUpdate } from "../../cove/rooms/battle-echo";
-import { rejectIfWealdZeroCapacityEndTurn } from "../../weald/mechanics";
 import { applyFanaticIPyreBattleStart } from "../../core/bosses/fanatic/fanatic-i-combat-runtime";
-import { applyFleshIOneBodyBattleStart } from "../../warrens/bosses/flesh/flesh-i-combat-runtime";
-import { applySwinePrinceIWilburBattleStart } from "../../warrens/bosses/swine-prince/swine-prince-i-combat-runtime";
 import { applyNecromancerIIArmyBattleStart } from "../../core/bosses/necromancer/necromancer-ii-army";
-import {
-  applyHagICauldronBattleStart,
-  clearHagIEmptyCauldron,
-  bumpHagIActionRoundCount,
-  chainHagICauldronFullAfterIntoThePot,
-  expandHagIInitiativeDeckSides,
-  hagShouldEnterActedIdsAfterTurn,
-  hagIEmptyCauldronSkipsAction,
-} from "../../weald/bosses/hag/hag-i-combat-runtime";
-import {
-  applyCoveBossBattleStart,
-  applyCoveBossBattleStartAfterLoot,
-  bumpSirenActionRoundCount,
-  clearCoveBossRoundActions,
-  coveBossActionQuotaReached,
-  expandCoveBossInitiativeDeckSides,
-  recordCoveDrownedCrewTurn,
-  resolveCoveEncounterMonsterSkill,
-} from "../../cove/bosses/encounter";
 import {
   bumpProphetIActionRoundCount,
   expandProphetIInitiativeDeckSides,
@@ -139,12 +113,6 @@ import {
   clearNecromancerICompanions,
   continueNecromancerISummon,
 } from "../../core/bosses/necromancer/necromancer-i-combat-runtime";
-import { continueWealdMonsterSummon } from "../../weald/monsters/monster-summon";
-import {
-  applyPatrolTheWoodsRoundOneInitiative,
-  patrolTheWoodsInitiativeTriggered,
-  rollPatrolTheWoodsBattleStartD10,
-} from "../../weald/quests/p005-patrol-the-woods-initiative";
 import {
   bumpFanaticIActionRoundCount,
   clearFanaticIPyre,
@@ -239,27 +207,20 @@ function startRound(
   round: number,
   gameState?: GameState,
 ): BattleState {
+  ensurePackHooksRegistered();
   let deck: SkillTargetSide[] = battle.entities
     .filter(
       (entity) =>
         !entity.dead &&
         !isAbsoluteNothingnessEntity(entity) &&
-        !isNecroticFungusEntity(entity) &&
-        (!gameState || !shriekerINestHasNoInitiative(gameState, entity)),
+        !packEntityHasNoInitiative(gameState, entity),
     )
     .map((entity) => entity.side);
   if (gameState) {
-    if (
-      elderGiantActive(gameState) &&
-      battle.entities.some((e) => e.id === "monster-deck:weald:p017" && !e.dead)
-    )
-      deck.push("monster");
     deck = expandProphetIInitiativeDeckSides(deck, battle, gameState);
     deck = expandFanaticIInitiativeDeckSides(deck, battle, gameState);
-    deck = expandHagIInitiativeDeckSides(deck, battle, gameState);
-    deck = expandShriekerIInitiative(deck, battle, gameState);
     deck = expandDarkestMidBossInitiativeDeckSides(deck, battle, gameState);
-    deck = expandCoveBossInitiativeDeckSides(deck, battle, gameState);
+    deck = runPackExpandInitiativeDeckSides(deck, battle, gameState);
     const final = currentFinalActor(gameState);
     if (final && battle.entities.some((e) => !e.dead && e.monsterCardId === final.cardId)) {
       if (final.actionsPerRound === "special") deck = deck.filter((side) => side === "hero");
@@ -270,15 +231,12 @@ function startRound(
   const rng = createRng(seed);
   for (let index = 0; index < battle.rngCursor; index += 1) rng.next();
   let cursor = battle.rngCursor;
-  let patrolRoll: number | undefined;
-  if (
-    gameState &&
-    round === 1 &&
-    gameState.dungeon?.questDistribution?.questId === "quest:weald:p005"
-  ) {
-    const rolled = rollPatrolTheWoodsBattleStartD10(seed, cursor);
-    patrolRoll = rolled.roll;
-    cursor = rolled.cursor;
+  const roundOnePreShuffle =
+    gameState && round === 1
+      ? runPackRoundOneInitiativePreShuffle(gameState, seed, cursor)
+      : undefined;
+  if (roundOnePreShuffle) {
+    cursor = roundOnePreShuffle.cursor;
     // R-242：d10 已消耗一个随机数，洗牌须接着取下一个，不能重用该次掷骰。
     rng.next();
   }
@@ -287,30 +245,25 @@ function startRound(
     [deck[index], deck[other]] = [deck[other]!, deck[index]!];
     cursor += 1;
   }
-  if (gameState && round === 1 && patrolRoll !== undefined) {
-    deck = applyPatrolTheWoodsRoundOneInitiative(
+  if (gameState && round === 1 && roundOnePreShuffle) {
+    deck = runPackRoundOneInitiativePostShuffle(
+      gameState,
       deck,
-      patrolTheWoodsInitiativeTriggered(gameState, patrolRoll),
+      roundOnePreShuffle.packId,
+      roundOnePreShuffle.roll,
     );
   }
   const {
     prophetCalamitousUsedThisRound: _calamitousRoundFlag,
     prophetActionsThisRound: _prophetRoundActions,
-    hagActionsThisRound: _hagRoundActions,
-    shriekerActionsThisRound: _shriekerRoundActions,
-    hagSecondSkillPending: _hagSecond,
     fanaticActionsThisRound: _fanaticRoundActions,
     ...battleRest
-  } = clearCoveBossRoundActions(battle);
+  } = runPackClearRoundTracking(battle, gameState);
   void _calamitousRoundFlag;
   void _prophetRoundActions;
-  void _hagRoundActions;
-  void _shriekerRoundActions;
-  void _hagSecond;
   void _fanaticRoundActions;
   return {
     ...battleRest,
-    ...(gameState && elderGiantActive(gameState) ? { wealdElderActions: 0 } : {}),
     rngCursor: cursor,
     encounter: { round, deck, actedIds: [], turn: { type: "awaitingInitiative" } },
   };
@@ -356,6 +309,7 @@ export function finishTurn(
   events: readonly GameEvent[],
   evilEyeResolved = false,
 ): ApplyResult {
+  ensurePackHooksRegistered();
   const fire = state.battle?.pounderFire;
   if (fire && actorId === fire.pounderId) {
     actorId = fire.matchmanId;
@@ -363,16 +317,16 @@ export function finishTurn(
     void _fire;
     state = { ...state, battle };
   }
-  state = finishHagISkillTurn(state, actorId);
+  state = runPackBeforeFinishTurn(state, actorId);
   const small = displaceSmallForHero(state, actorId, events);
   if (small) {
     if (small.pendingChoice || small.events.some((e) => e.type === "commandRefused")) return small;
     state = small.state;
     events = small.events;
   }
-  const wealdZeroCapacity = rejectIfWealdZeroCapacityEndTurn(state, actorId);
-  if (wealdZeroCapacity) return wealdZeroCapacity;
-  const roomTurn = resolveCoveRoomTurnEnd(state, actorId, events);
+  const packRefused = runPackRejectFinishTurn(state, actorId);
+  if (packRefused) return packRefused;
+  const roomTurn = runPackFinishTurnEarly(state, actorId, events);
   if (roomTurn.stop) return roomTurn.result;
   state = roomTurn.result.state;
   events = roomTurn.result.events;
@@ -398,7 +352,7 @@ export function finishTurn(
         health.status === "refused" ? health.reason : "Healing Waters治疗不应请求死门骰",
       );
     const beforeHeal = original.entities;
-    state = withCoveEchoAfterBattleUpdate(
+    state = runPackAfterEndTurnAreaHeal(
       {
         ...state,
         battle: {
@@ -492,16 +446,10 @@ export function finishTurn(
     state = spiked.state;
     events = spiked.events;
   }
-  const roots = endTurnPoisonousRoots(state, actorId, events);
-  if (roots) {
-    if (
-      roots.events.some((e) => e.type === "commandRefused") ||
-      ["halted", "finished"].includes(roots.state.battle!.encounter!.turn.type)
-    )
-      return roots;
-    state = roots.state;
-    events = roots.events;
-  }
+  const packMid = runPackFinishTurnStep("mid", state, actorId, events);
+  if (packMid.stop) return packMid.result;
+  state = packMid.result.state;
+  events = packMid.result.events;
   const eye = evilEyeResolved ? null : endTurnEvilEye(state, actorId, events);
   if (eye) {
     if (
@@ -534,31 +482,15 @@ export function finishTurn(
     state = eldritch.state;
     events = eldritch.events;
   }
-  const clearing = endTurnClearingMonster(state, actorId, events);
-  if (clearing) {
-    if (clearing.events.some((e) => e.type === "commandRefused")) return clearing;
-    state = clearing.state;
-    events = clearing.events;
-  }
-  const precious = endTurnPrecious(state, actorId, events);
-  if (precious) {
-    if (precious.events.some((e) => e.type === "commandRefused")) return precious;
-    state = precious.state;
-    events = precious.events;
-  }
+  const packLate = runPackFinishTurnStep("late", state, actorId, events);
+  if (packLate.stop) return packLate.result;
+  state = packLate.result.state;
+  events = packLate.result.events;
   state = bumpProphetIActionRoundCount(state, actorId);
-  state = bumpHagIActionRoundCount(state, actorId);
-  state = bumpShriekerIActionCount(state, actorId);
-  if (elderGiantActive(state, actorId))
-    state = {
-      ...state,
-      battle: { ...state.battle!, wealdElderActions: (state.battle!.wealdElderActions ?? 0) + 1 },
-    };
   state = bumpFanaticIActionRoundCount(state, actorId);
-  state = bumpSirenActionRoundCount(state, actorId);
   state = bumpHeartOfDarknessImpendingDoomAfterAction(state, actorId);
   state = bumpAncestor2SwiftTeleportationAfterAction(state, actorId);
-  state = recordCoveDrownedCrewTurn(state, actor);
+  state = runPackRecordTurnActionCount(state, actor);
   const battle = state.battle!;
   const encounter = battle.encounter!;
   const final = currentFinalActor(state);
@@ -587,11 +519,8 @@ export function finishTurn(
     reachedQuota &&
     !encounter.actedIds.includes(actorId) &&
     prophetShouldEnterActedIdsAfterTurn(state, actorId) &&
-    hagShouldEnterActedIdsAfterTurn(state, actorId) &&
-    shriekerIActionQuotaReached(state, actorId) &&
-    (!elderGiantActive(state, actorId) || (state.battle!.wealdElderActions ?? 0) >= 2) &&
     fanaticShouldEnterActedIdsAfterTurn(state, actorId) &&
-    coveBossActionQuotaReached(state, actor)
+    packActionQuotaReached(state, actor)
       ? [...encounter.actedIds, actorId]
       : encounter.actedIds;
   const updatedEncounter = {
@@ -612,8 +541,7 @@ export function finishTurn(
           entity.dead ||
           actedIds.includes(entity.id) ||
           isAbsoluteNothingnessEntity(entity) ||
-          isNecroticFungusEntity(entity) ||
-          shriekerINestHasNoInitiative(state, entity),
+          packEntityHasNoInitiative(state, entity),
       ))
   ) {
     return finishEncounterRound({
@@ -660,7 +588,7 @@ function finishEncounterRound(result: ApplyResult): ApplyResult {
     ["halted", "finished"].includes(invoked.state.battle!.encounter!.turn.type)
   )
     return invoked;
-  return advanceAfterRound(endRoundCoveSeaRites(endRoundWealdOak(invoked)));
+  return advanceAfterRound(runPackRoundEnd(invoked));
 }
 
 /** 状态代币缺 duration 时，不跳过回合开始结算继续运行（R-048）。 */
@@ -705,14 +633,12 @@ export function encounterSkillProblem(
 
 /** R24–25、R-030：只补本次死亡空位；旧尸体保留日志身份，不再占位。 */
 export function removeCasualties(result: ApplyResult, ids: readonly string[]): ApplyResult {
-  result = recordTaskViragoDeaths(result, ids);
-  result = applyInfectedDeaths(result, ids);
+  ensurePackHooksRegistered();
+  result = runPackBeforeRemoveCasualties(result, ids);
   if (result.events.some((e) => e.type === "commandRefused")) return result;
   ({ result, ids } = clearNecromancerICompanions(result, ids));
   ({ result, ids } = clearFanaticIPyre(result, ids));
-  ({ result, ids } = clearHagIEmptyCauldron(result, ids));
-  ({ result, ids } = clearPounderIBrigands(result, ids));
-  ({ result, ids } = clearShriekerINest(result, ids));
+  ({ result, ids } = runPackClearCompanionCasualties(result, ids));
   ({ result, ids } = clearRuinsBossCompanions(result, ids));
   ({ result, ids } = clearShufflingHorrorCompanions(result, ids));
   ({ result, ids } = applyAncestor1ImperfectReflectionDeath(result, ids));
@@ -729,12 +655,12 @@ export function removeCasualties(result: ApplyResult, ids: readonly string[]): A
       battle: {
         ...battle,
         entities: battle.entities.map((entity) => {
-          if (entity.dead || isNecroticFungusEntity(entity)) return entity;
+          if (entity.dead || packEntityExcludedFromStanceTrack(entity)) return entity;
           const position = STANCES.indexOf(entity.stance!);
           const steps = casualties
             .filter(
               (dead) =>
-                !isNecroticFungusEntity(dead) &&
+                !packEntityExcludedFromStanceTrack(dead) &&
                 dead.side === entity.side &&
                 STANCES.indexOf(dead.stance!) < position,
             )
@@ -758,8 +684,9 @@ export function removeCasualties(result: ApplyResult, ids: readonly string[]): A
 }
 
 export function endAfterCasualties(result: ApplyResult): ApplyResult | null {
+  ensurePackHooksRegistered();
   const battle = result.state.battle!;
-  const monstersDefeated = battle.entities.every((entity) => !isLivingCombatMonster(entity));
+  const monstersDefeated = battle.entities.every((entity) => !packIsLivingCombatMonster(entity));
   if (
     battle.entities.every((entity) => entity.side !== "hero" || entity.dead) &&
     (!battle.hagCauldron || battle.hagCauldron.hero.dead)
@@ -798,7 +725,7 @@ export function endAfterCasualties(result: ApplyResult): ApplyResult | null {
       ],
     };
   }
-  return monstersDefeated && !waitingForWealdOak(result.state)
+  return monstersDefeated && !packPreventsVictoryOnAllMonstersDefeated(result.state)
     ? finishBattle(result.state, "victory", result.events)
     : null;
 }
@@ -833,14 +760,10 @@ export function recordEncounterSkill(
       ? [resolved.resolution.targetId]
       : []),
   ];
-  const release = beginHagIRelease(pressure, { type: "heroSkill", resolved, casualtyIds: ids });
-  if (release) return release;
-  const unclean =
-    resolved.type === "heroSkillResolved"
-      ? applyCoveUncleanWatersHeroKills(pressure, resolved.actorId, ids)
-      : pressure;
-  if (unclean.events.some((e) => e.type === "commandRefused")) return unclean;
-  const removed = removeCasualties(unclean, ids);
+  ensurePackHooksRegistered();
+  const packAfterHero = runPackAfterHeroSkillPressure(pressure, resolved, ids);
+  if (packAfterHero.intercept) return packAfterHero.intercept;
+  const removed = removeCasualties(packAfterHero.result, ids);
   const ended = endAfterCasualties(removed);
   if (ended) return ended;
   const state = removed.state;
@@ -919,10 +842,11 @@ export function recordMonsterSkill(
   conditionsDone = false,
   remainingConditionTargets?: readonly import("../../core/heroes/hero-skill").HeroSkillResolution[],
 ): ApplyResult {
+  ensurePackHooksRegistered();
   const summoned = continueNecromancerISummon(result, resolved, casualtyIds);
   if (summoned) return summoned;
-  const wealdSummoned = continueWealdMonsterSummon(result, resolved, casualtyIds);
-  if (wealdSummoned) return wealdSummoned;
+  const packSummoned = runPackBeforeMonsterSkillConditions(result, resolved, casualtyIds);
+  if (packSummoned) return packSummoned;
   if (!conditionsDone) {
     const initial = result.state.battle!;
     const targets = result.events.flatMap((e) =>
@@ -1130,16 +1054,12 @@ export function recordMonsterSkill(
       : newlyDefeatedIds(pressure.state.battle!, afterAttack.state.battle!.entities)),
     ...(resolved.actorDead ? [resolved.actorId] : []),
   ];
-  const release = beginHagIRelease(afterAttack, {
-    type: "monsterSkill",
-    resolved,
-    casualtyIds: ids,
-  });
-  if (release) return release;
+  const packBeforeCasualties = runPackBeforeMonsterSkillCasualties(afterAttack, resolved, ids);
+  if (packBeforeCasualties) return packBeforeCasualties;
   const removed = removeCasualties(afterAttack, ids);
-  const hagSecond = continueHagIIntoPot(removed, resolved);
-  if (hagSecond) return hagSecond;
-  const morphed = chainHagICauldronFullAfterIntoThePot(removed, resolved);
+  const packAfterCasualties = runPackAfterMonsterSkillCasualties(removed, resolved);
+  if (packAfterCasualties.intercept) return packAfterCasualties.intercept;
+  const morphed = packAfterCasualties.result;
   const post = morphed.state.battle!;
   if (
     !morphed.state.legacyAncestorReplication &&
@@ -1179,7 +1099,7 @@ export function recordMonsterSkill(
   }
   const withPitToss = chainTemplarImpalerBodySlamPitTossAfterMonsterSkill(morphed, resolved);
   const withTeleport = chainWhiteCellTeleportAfterMonsterSkill(withPitToss, resolved);
-  const withTentacles = resolveCoveEncounterMonsterSkill(
+  const withTentacles = runPackAfterMonsterSkillTurn(
     withTeleport,
     resolved.actorId,
     resolved.skillSlot,
@@ -1230,8 +1150,8 @@ export function completeTurnStart(result: ApplyResult, actorId: string): ApplyRe
     },
     events: [...pressure.events, ...status.events],
   };
-  const deepPool = beginHeroTurnCoveDeepPool(started, actorId);
-  const afterPool = deepPool ?? started;
+  ensurePackHooksRegistered();
+  const afterPool = runPackHeroTurnStart(started, actorId);
   const triggerDeaths = pressure.events.flatMap((event) =>
     event.type === "heroHealthResolved" && event.resolution.deathblow ? [event.entityId] : [],
   );
@@ -1256,8 +1176,8 @@ export function finishTurnStartAfterStatus(
   stunned: boolean,
   ids: readonly string[],
 ): ApplyResult {
-  const release = beginHagIRelease(result, {
-    type: "turnStart",
+  ensurePackHooksRegistered();
+  const release = runPackBeforeFinishTurnStart(result, {
     actorId,
     dead,
     stunned,
@@ -1266,6 +1186,7 @@ export function finishTurnStartAfterStatus(
   if (release) return release;
   const actor = result.state.battle!.entities.find((e) => e.id === actorId)!;
   const removed = removeCasualties(result, ids);
+  const packSkipMessage = readPackMonsterSkipActionMessage(removed.state, actorId);
   return (
     endAfterCasualties(removed) ??
     (isAbsoluteNothingnessEntity(actor)
@@ -1276,10 +1197,10 @@ export function finishTurnStartAfterStatus(
             message: "Absolute Nothingness 无战斗行动，自动结束怪物回合",
           },
         ])
-      : hagIEmptyCauldronSkipsAction(removed.state, actorId)
+      : packSkipMessage
         ? finishTurn(removed.state, actorId, [
             ...removed.events,
-            { type: "dungeonUpdated", message: "Weald W4：空锅不执行动作，结束回合" },
+            { type: "dungeonUpdated", message: packSkipMessage },
           ])
         : dead || (actor.side === "monster" && stunned)
           ? finishTurn(removed.state, actorId, removed.events)
@@ -1289,6 +1210,7 @@ export function finishTurnStartAfterStatus(
 
 /** 只读阵营候选，查询时无需知道牌堆的下一张牌。 */
 export function readInitiativeActor(state: GameState, side: SkillTargetSide) {
+  ensurePackHooksRegistered();
   const battle = state.battle;
   const encounter = battle?.encounter;
   if (!battle || encounter?.turn.type !== "awaitingInitiative") return undefined;
@@ -1298,9 +1220,8 @@ export function readInitiativeActor(state: GameState, side: SkillTargetSide) {
         !entity.dead &&
         entity.side === side &&
         !encounter.actedIds.includes(entity.id) &&
-        !shriekerINestHasNoInitiative(state, entity) &&
         !isAbsoluteNothingnessEntity(entity) &&
-        !isNecroticFungusEntity(entity),
+        !packEntityHasNoInitiative(state, entity),
     )
     .sort((left, right) => STANCES.indexOf(left.stance!) - STANCES.indexOf(right.stance!));
   if (eligible[0] || side === "hero") return eligible[0];
@@ -1324,6 +1245,7 @@ export function readRevealedInitiative(
 }
 
 export function applyEncounterCommand(state: GameState, command: EncounterCommand): ApplyResult {
+  ensurePackHooksRegistered();
   const battle = state.battle;
   if (!battle) return rejectBattleCommand(state, "尚未创建战斗沙盒");
   if (battle.shuffleIntents.length > 0)
@@ -1351,7 +1273,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
       for (const entity of living.filter((entry) => entry.side === side)) {
         if (
           side === "monster" &&
-          (isAbsoluteNothingnessEntity(entity) || isNecroticFungusEntity(entity))
+          (isAbsoluteNothingnessEntity(entity) || packEntityExcludedFromStanceTrack(entity))
         )
           continue;
         const width = side === "hero" ? 1 : entity.stanceSlots;
@@ -1364,7 +1286,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
         }
       }
     }
-    if (!living.some(isLivingCombatMonster)) {
+    if (!living.some(packIsLivingCombatMonster)) {
       return finishBattle(
         {
           ...state,
@@ -1382,18 +1304,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
     const prophetBinding = readProphetIRoomD10Binding(state);
     if (prophetBinding.status === "refused")
       return rejectBattleCommand(state, prophetBinding.message);
-    const monsterClearingState = command.wealdClearingMonsters
-      ? enableClearingMonsters(state)
-      : state;
-    const clearingState = command.wealdClearingHeroes
-      ? enableClearingHeroes(monsterClearingState)
-      : monsterClearingState;
-    const oursState = command.wealdOurs ? enableOurs(clearingState) : clearingState;
-    const puffState = command.wealdAbyssalPuff ? enableAbyssalPuff(oursState) : oursState;
-    const roomState = command.wealdPrecious ? enablePrecious(puffState) : puffState;
-    const room = command.wealdUnprepared
-      ? applyUnprepared(roomState)
-      : { state: roomState, events: [] };
+    const room = runPackBattleStartStage("preBoss", state, command);
     if (room.events.some((e) => e.type === "commandRefused")) return room;
     const threat = applyBossThreatMarkedForDeathOnBattleStart(ceaseThreatForBossCombat(room.state));
     const marked = { ...threat, events: [...room.events, ...threat.events] };
@@ -1402,68 +1313,42 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
     const pyre = applyFanaticIPyreBattleStart(marked.state);
     if (pyre.events.some((entry) => entry.type === "commandRefused"))
       return { state, events: [...marked.events, ...pyre.events] };
-    const oneBody = applyFleshIOneBodyBattleStart(pyre.state);
-    if (oneBody.events.some((entry) => entry.type === "commandRefused"))
-      return { state, events: [...marked.events, ...pyre.events, ...oneBody.events] };
-    const wilbur = applySwinePrinceIWilburBattleStart(oneBody.state);
-    if (wilbur.events.some((entry) => entry.type === "commandRefused"))
-      return {
-        state,
-        events: [...marked.events, ...pyre.events, ...oneBody.events, ...wilbur.events],
-      };
-    const army = applyNecromancerIIArmyBattleStart(wilbur.state);
+    const afterPyre = runPackBattleStartStage("afterPyre", pyre.state);
+    if (afterPyre.events.some((entry) => entry.type === "commandRefused"))
+      return { state, events: [...marked.events, ...pyre.events, ...afterPyre.events] };
+    const army = applyNecromancerIIArmyBattleStart(afterPyre.state);
     if (army.events.some((entry) => entry.type === "commandRefused"))
       return {
         state,
+        events: [...marked.events, ...pyre.events, ...afterPyre.events, ...army.events],
+      };
+    const afterArmy = runPackBattleStartStage("afterArmy", army.state);
+    if (afterArmy.events.some((entry) => entry.type === "commandRefused"))
+      return {
+        state,
         events: [
           ...marked.events,
           ...pyre.events,
-          ...oneBody.events,
-          ...wilbur.events,
+          ...afterPyre.events,
           ...army.events,
+          ...afterArmy.events,
         ],
       };
-    const cauldron = applyHagICauldronBattleStart(army.state);
-    if (cauldron.events.some((entry) => entry.type === "commandRefused"))
-      return {
-        state,
-        events: [
-          ...marked.events,
-          ...pyre.events,
-          ...oneBody.events,
-          ...wilbur.events,
-          ...cauldron.events,
-        ],
-      };
-    const shambler = applyCoveBossBattleStart(cauldron.state);
-    if (shambler.events.some((entry) => entry.type === "commandRefused"))
-      return {
-        state,
-        events: [
-          ...marked.events,
-          ...pyre.events,
-          ...oneBody.events,
-          ...wilbur.events,
-          ...cauldron.events,
-          ...shambler.events,
-        ],
-      };
-    const impendingDoom = applyHeartOfDarknessImpendingDoomOnBattleStart(shambler.state);
+    const impendingDoom = applyHeartOfDarknessImpendingDoomOnBattleStart(afterArmy.state);
     if (impendingDoom.events.some((entry) => entry.type === "commandRefused"))
       return {
         state,
         events: [
           ...marked.events,
           ...pyre.events,
-          ...oneBody.events,
-          ...wilbur.events,
-          ...cauldron.events,
-          ...shambler.events,
+          ...afterPyre.events,
+          ...army.events,
+          ...afterArmy.events,
           ...impendingDoom.events,
         ],
       };
-    const coveRoomStart = applyCoveRoomBattleStart(impendingDoom.state);
-    const coveStart = coveRoomStart.state;
+    const afterDoom = runPackBattleStartStage("afterImpendingDoom", impendingDoom.state);
+    const coveStart = afterDoom.state;
     const collectorLoot = readCollectorIRoomLootPlacement(coveStart);
     if (collectorLoot.status === "refused")
       return rejectBattleCommand(state, collectorLoot.message);
@@ -1474,36 +1359,34 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
     );
     if (!deployed)
       return rejectBattleCommand(state, "战利品池必须保留十枚真实实例的可用 / 已拾取分区");
-    const shanties = applyCoveBossBattleStartAfterLoot(coveStart, deployed, command.coveShanties);
-    if (shanties.events.some((event) => event.type === "commandRefused")) {
+    const afterLoot = runPackBattleStartAfterLoot(coveStart, deployed, command);
+    if (afterLoot.events.some((event) => event.type === "commandRefused")) {
       return {
         state,
         events: [
           ...marked.events,
           ...pyre.events,
-          ...oneBody.events,
-          ...wilbur.events,
-          ...cauldron.events,
-          ...shambler.events,
+          ...afterPyre.events,
+          ...army.events,
+          ...afterArmy.events,
           ...impendingDoom.events,
-          ...coveRoomStart.events,
-          ...shanties.events,
+          ...afterDoom.events,
+          ...afterLoot.events,
         ],
       };
     }
-    const next = startRound(state.seed, shanties.state.battle!, 1, shanties.state);
+    const next = startRound(state.seed, afterLoot.state.battle!, 1, afterLoot.state);
     return {
-      state: { ...shanties.state, battle: next },
+      state: { ...afterLoot.state, battle: next },
       events: [
         ...marked.events,
         ...pyre.events,
-        ...oneBody.events,
-        ...wilbur.events,
-        ...cauldron.events,
-        ...shambler.events,
+        ...afterPyre.events,
+        ...army.events,
+        ...afterArmy.events,
         ...impendingDoom.events,
-        ...coveRoomStart.events,
-        ...shanties.events,
+        ...afterDoom.events,
+        ...afterLoot.events,
         ...(collectorLoot.status === "ready"
           ? [
               {

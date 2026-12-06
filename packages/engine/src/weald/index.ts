@@ -1,10 +1,51 @@
 import { registerBattlePackHooks } from "../shared/core/pack-hooks";
+import { registerEncounterPackHooks } from "../shared/core/encounter-pack-hooks";
 import { ensureShriekerHigherScriptsRegistered } from "./bosses/shrieker/shrieker-higher";
 import { ensurePounderHigherScriptsRegistered } from "./bosses/pounder/pounder-higher";
 import { ensureHagIBossScriptRegistered } from "./bosses/hag/hag-i";
 import { ensureHagHigherScriptsRegistered } from "./bosses/hag/hag-higher";
 import { shriekerINestAllowsEntry } from "./bosses/shrieker/shrieker-i-nest";
+import {
+  bumpShriekerIActionCount,
+  expandShriekerIInitiative,
+  shriekerIActionQuotaReached,
+  shriekerINestHasNoInitiative,
+} from "./bosses/shrieker/shrieker-i-actions";
+import { clearShriekerINest } from "./bosses/shrieker/shrieker-i-cleanup";
 import { isPounderMatchmanAction } from "./bosses/pounder/pounder-i-turn";
+import { clearPounderIBrigands } from "./bosses/pounder/pounder-i-cleanup";
+import {
+  applyHagICauldronBattleStart,
+  bumpHagIActionRoundCount,
+  chainHagICauldronFullAfterIntoThePot,
+  clearHagIEmptyCauldron,
+  expandHagIInitiativeDeckSides,
+  hagIEmptyCauldronSkipsAction,
+  hagShouldEnterActedIdsAfterTurn,
+} from "./bosses/hag/hag-i-combat-runtime";
+import { beginHagIRelease } from "./bosses/hag/hag-i-release";
+import { continueHagIIntoPot, finishHagISkillTurn } from "./bosses/hag/hag-i-into-pot";
+import { rejectIfWealdZeroCapacityEndTurn } from "./mechanics";
+import { continueWealdMonsterSummon } from "./monsters/monster-summon";
+import { elderGiantActive } from "./quests/forced-monsters";
+import { applyInfectedDeaths, recordTaskViragoDeaths } from "./quests/higher-task-effects";
+import { isNecroticFungusEntity } from "./quests/necrotic-fungus";
+import {
+  applyPatrolTheWoodsRoundOneInitiative,
+  patrolTheWoodsInitiativeTriggered,
+  rollPatrolTheWoodsBattleStartD10,
+} from "./quests/p005-patrol-the-woods-initiative";
+import { endRoundWealdOak, waitingForWealdOak } from "./quests/p011-no-other-way-burning-oak";
+import { applyUnprepared } from "./rooms/weald-02-ambush-battle";
+import { enablePrecious, endTurnPrecious } from "./rooms/weald-04-stash-battle";
+import { endTurnPoisonousRoots } from "./rooms/weald-05-infected-oak-battle";
+import { enableAbyssalPuff } from "./rooms/weald-08-fungal-overgrowth-battle";
+import {
+  enableClearingHeroes,
+  enableClearingMonsters,
+  endTurnClearingMonster,
+} from "./rooms/weald-09-the-clearing-battle";
+import { enableOurs } from "./rooms/weald-09-the-clearing-ours";
 
 export function registerWealdBosses() {
   ensureShriekerHigherScriptsRegistered();
@@ -21,6 +62,127 @@ export function registerWealdPackHooks(): void {
         ? { allowed: true }
         : { allowed: false, reason: "Nest 在场时只有 Shrieker 可进入其区域" },
     isMonsterAlliedTargetAction: isPounderMatchmanAction,
+  });
+
+  registerEncounterPackHooks({
+    packId: "weald",
+    hasNoInitiative: (state, entity) =>
+      isNecroticFungusEntity(entity) ||
+      (Boolean(state) && shriekerINestHasNoInitiative(state!, entity)),
+    excludedFromStanceTrack: isNecroticFungusEntity,
+    excludedFromCombatVictory: isNecroticFungusEntity,
+    preventsVictoryOnAllMonstersDefeated: waitingForWealdOak,
+    expandInitiativeDeckSides: (deck, battle, state) => {
+      let next = deck;
+      if (
+        elderGiantActive(state) &&
+        battle.entities.some((e) => e.id === "monster-deck:weald:p017" && !e.dead)
+      )
+        next = [...next, "monster"];
+      next = expandHagIInitiativeDeckSides(next, battle, state);
+      next = expandShriekerIInitiative(next, battle, state);
+      return next;
+    },
+    rollRoundOneInitiativePreShuffle: (state, seed, cursor) =>
+      state.dungeon?.questDistribution?.questId === "quest:weald:p005"
+        ? rollPatrolTheWoodsBattleStartD10(seed, cursor)
+        : undefined,
+    adjustRoundOneInitiativePostShuffle: (state, deck, roll) =>
+      applyPatrolTheWoodsRoundOneInitiative(deck, patrolTheWoodsInitiativeTriggered(state, roll)),
+    clearRoundTracking: (battle, state) => {
+      const {
+        hagActionsThisRound: _hagRoundActions,
+        shriekerActionsThisRound: _shriekerRoundActions,
+        hagSecondSkillPending: _hagSecond,
+        ...rest
+      } = battle;
+      void _hagRoundActions;
+      void _shriekerRoundActions;
+      void _hagSecond;
+      return {
+        ...rest,
+        ...(state && elderGiantActive(state) ? { wealdElderActions: 0 } : {}),
+      };
+    },
+    prepareBattleStartPreBoss: (state, command) => {
+      const monsterClearingState = command.wealdClearingMonsters
+        ? enableClearingMonsters(state)
+        : state;
+      const clearingState = command.wealdClearingHeroes
+        ? enableClearingHeroes(monsterClearingState)
+        : monsterClearingState;
+      const oursState = command.wealdOurs ? enableOurs(clearingState) : clearingState;
+      const puffState = command.wealdAbyssalPuff ? enableAbyssalPuff(oursState) : oursState;
+      const roomState = command.wealdPrecious ? enablePrecious(puffState) : puffState;
+      return command.wealdUnprepared
+        ? applyUnprepared(roomState)
+        : { state: roomState, events: [] };
+    },
+    afterArmyBattleStart: applyHagICauldronBattleStart,
+    beforeFinishTurnStart: (result, context) =>
+      beginHagIRelease(result, {
+        type: "turnStart",
+        actorId: context.actorId,
+        dead: context.dead,
+        stunned: context.stunned,
+        casualtyIds: context.casualtyIds,
+      }),
+    monsterSkipsAction: (state, actorId) =>
+      hagIEmptyCauldronSkipsAction(state, actorId) ? "Weald W4：空锅不执行动作，结束回合" : null,
+    beforeFinishTurn: finishHagISkillTurn,
+    rejectFinishTurn: rejectIfWealdZeroCapacityEndTurn,
+    onFinishTurnMid: endTurnPoisonousRoots,
+    onFinishTurnLate: (state, actorId, events) => {
+      let currentState = state;
+      let currentEvents = events;
+      const clearing = endTurnClearingMonster(currentState, actorId, currentEvents);
+      if (clearing) {
+        if (clearing.events.some((e) => e.type === "commandRefused")) return clearing;
+        currentState = clearing.state;
+        currentEvents = clearing.events;
+      }
+      const precious = endTurnPrecious(currentState, actorId, currentEvents);
+      if (precious) return precious;
+      return clearing ? { state: currentState, events: currentEvents } : null;
+    },
+    recordTurnActionCount: (state, actor) => {
+      let next = bumpHagIActionRoundCount(state, actor.id);
+      next = bumpShriekerIActionCount(next, actor.id);
+      if (elderGiantActive(next, actor.id)) {
+        next = {
+          ...next,
+          battle: { ...next.battle!, wealdElderActions: (next.battle!.wealdElderActions ?? 0) + 1 },
+        };
+      }
+      return next;
+    },
+    actionQuotaReached: (state, actor) =>
+      hagShouldEnterActedIdsAfterTurn(state, actor.id) &&
+      shriekerIActionQuotaReached(state, actor.id) &&
+      (!elderGiantActive(state, actor.id) || (state.battle!.wealdElderActions ?? 0) >= 2),
+    onRoundEnd: endRoundWealdOak,
+    beforeRemoveCasualties: (result, ids) => {
+      const afterVirago = recordTaskViragoDeaths(result, ids);
+      return applyInfectedDeaths(afterVirago, ids);
+    },
+    clearCompanionCasualties: (result, ids) => {
+      let current = clearHagIEmptyCauldron(result, ids);
+      current = clearPounderIBrigands(current.result, current.ids);
+      current = clearShriekerINest(current.result, current.ids);
+      return current;
+    },
+    afterHeroSkillPressure: (result, resolved, casualtyIds) => {
+      const release = beginHagIRelease(result, { type: "heroSkill", resolved, casualtyIds });
+      return release ? { intercept: release, result } : { result };
+    },
+    beforeMonsterSkillConditions: continueWealdMonsterSummon,
+    beforeMonsterSkillCasualties: (result, resolved, casualtyIds) =>
+      beginHagIRelease(result, { type: "monsterSkill", resolved, casualtyIds }),
+    afterMonsterSkillCasualties: (result, resolved) => {
+      const hagSecond = continueHagIIntoPot(result, resolved);
+      if (hagSecond) return { intercept: hagSecond, result };
+      return { result: chainHagICauldronFullAfterIntoThePot(result, resolved) };
+    },
   });
 }
 
