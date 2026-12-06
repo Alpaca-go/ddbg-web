@@ -19,4 +19,4 @@ python3 scripts/run_all.py --force
 
 ## Weald 地点组件
 
-`scripts/extract_weald_location.py --input <EN_FILES根目录>` 复用同一提取器，输出到 `packages/data/extract/extension/weald/`，保留既有英雄文件。加 `--review` 可生成私有本地正反面审阅页。数据范围、解析停点及后续规范化顺序见 [Weald 导入记录](../../../docs/weald-location-intake-2026-11-11.md)。
+`scripts/extract_weald_location.py --input <EN_FILES根目录>` 复用同一提取器，输出到 `packages/data/extract/extension/weald/`，保留既有英雄文件。加 `--review` 可生成私有本地正反面审阅页。数据范围、解析停点及后续规范化顺序见 [Weald 导入记录](../../../docs/archive/weald-location-intake-2026-11-11.md)。

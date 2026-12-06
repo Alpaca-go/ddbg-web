@@ -58,7 +58,7 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 - **2026-12-02 Weald D4 第 1 批。** 15 张任务卡改用 `rulesVerified` 和专项核准状态，九张 Stygian 替换卡删去空的 `pendingReview`。重建后只有三个 Weald 发布文件变动，逐字段比对仅涉及本批审阅字段。本批字段均不写入存档快照。 [逐卡审阅出处](../reviews/weald-quest-stygian-provenance-2026-12-02.md)
 - **验证。** Node 24.21.0／pnpm 12.9.1 下，发布数据重建 15 项通过，build/schema 与 Weald 旧版目录、Stygian 严格回放定向共 7 文件 32 项通过，typecheck、lint 通过。全量 Vitest 通过，642 文件（641 通过、1 跳过）／5398 项（5387 通过、11 跳过，2241.77 秒）。
 
-- **2026-12-02 核心 R/Q 引用 P1 完成。** 核心盒 normalized 已无 R/Q；15 条任务审阅字段移出核心任务对象，139 条核心构建错误改为语义消息；`R-089` 图样含义与 `R-056` approval 语义化并加旧档精确转换。全量复跑 **642 文件（641 通过、1 跳过）／5397 项（5386 通过、11 跳过，2384 秒）**，typecheck、lint 通过。剩余核心注释、引擎运行时消息与 web 文案按 [图标语义与 R/Q 解耦执行计划](PLAN-2026-11-23-icon-semantics-decoupling.md) 的 Phase D6 并入跨包消息批。
+- **2026-12-02 核心 R/Q 引用 P1 完成。** 核心盒 normalized 已无 R/Q；15 条任务审阅字段移出核心任务对象，139 条核心构建错误改为语义消息；`R-089` 图样含义与 `R-056` approval 语义化并加旧档精确转换。全量复跑 **642 文件（641 通过、1 跳过）／5397 项（5386 通过、11 跳过，2384 秒）**，typecheck、lint 通过。剩余核心注释、引擎运行时消息与 web 文案按 [图标语义与 R/Q 解耦执行计划](../archive/plans/PLAN-2026-11-23-icon-semantics-decoupling.md) 的 Phase D6 并入跨包消息批。
 
 - **2026-12-02 自然运行稳定化完成，全量测试绿线。** 修复规则对象键顺序误判（HoD／Collector／Mammoth／Ancestor 等核准效果被误报漂移）与 Self 技能射程；自然运行默认走公开替补流程；公会前缀、Town Fair、B09、II 级任务等旧夹具重定种子；按 R-276 后的确定性结果重基线 10 份快照。最终全量 **641 文件（640 通过、1 跳过）／5395 项（5384 通过、11 跳过，2315 秒）**；typecheck、lint 通过。11 个跳过均已在测试内注明待重定种子的原因：II 自然 seed35／100（2）、三目标消毒 seed2（1）、旧档严格回放 5、Pounder seed7 战役（1）、真菌 retain-all seed1（1）。
 
@@ -499,7 +499,7 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 ### Weald 批次的 R/Q 引用清理（2026-12-02）
 
 Weald 解耦批次同时完成 R/Q provenance，不另开纯文档批；详细规则见
-[图标语义与 R/Q 解耦执行计划](PLAN-2026-11-23-icon-semantics-decoupling.md) 的 Phase D。
+[图标语义与 R/Q 解耦执行计划](../archive/plans/PLAN-2026-11-23-icon-semantics-decoupling.md) 的 Phase D。
 
 - 清 `ruling` / `rulings` / `verifiedRules` / `verifiedRuleRulings` / `pendingReview`，发布数据不再带 R/Q。
 - `higher-quests`、`crone`、`quest-cards.build`、`room-tile` 的“R 号存在”守卫改为显式语义状态。
@@ -609,8 +609,8 @@ Weald 解耦批次同时完成 R/Q provenance，不另开纯文档批；详细�
 ## 资料入口
 
 - [Weald 规则规格书](../spec/weald-rules-spec-v0.1.md)：W1–W4，含 W-01–W-05。
-- [导入记录与解析停点](../weald-location-intake-2026-11-11.md)。
-- [内容包隔离约定](../content-pack-isolation-2026-11-11.md)。
+- [导入记录与解析停点](../archive/weald-location-intake-2026-11-11.md)。
+- [内容包隔离约定](../archive/content-pack-isolation-2026-11-11.md)。
 - [裁定与 Q-186](../rulings.md)。
 - 原始资料目录：`C:\Users\kyrie\Desktop\新建文件夹\DARKEST DUNGEON EN_FILES\DARKEST_DUNGEON_PRINT_EN_WAVE 2\MG_DD_06_EN_WEALD`。
 - 已导入数据：`packages/data/extract/extension/weald/`。
@@ -2020,7 +2020,7 @@ Weald 解耦批次同时完成 R/Q provenance，不另开纯文档批；详细�
 - **已接线（引擎，#769 起）**：`hamlet-location-quest-draw`／`hamlet-embark`／`hamlet-location-embark` 对 `mode=stygian` 无独立拒绝；`tasks-v1` 在 II／III 级提供完整 Weald 任务堆（R-264／R-265）。
 - **正式新战役**：页面 `dungeon-quest.tsx` 在选 Weald 包时写 `tasks-v1`（含 Stygian），与 standard／radiant 一致；不启用已弃用的「`true` 版本 II 级池」试验路径。
 - **旧版 `true`**：仍仅 III 级 `quest:weald:p015`；campaignLevel 2 时 Weald 堆为空（与 radiant 相同），严格存档保留 `true`／无标记行为。
-- **本刀验收**：`weald-stygian-higher-tasks.test.ts` 补 Stygian 村庄 II 级 `offerNextQuest`→出征与正式战役起点；`docs/human-rulings-by-pdf-2026-10-30.md` 仅 Prettier（#398）。
+- **本刀验收**：`weald-stygian-higher-tasks.test.ts` 补 Stygian 村庄 II 级 `offerNextQuest`→出征与正式战役起点；`docs/archive/human-rulings-by-pdf-2026-10-30.md` 仅 Prettier（#398）。
 - **Stygian 剩余（未自然／人工验收）**：自然跨幕 II→III 养成；Boss 跨任务养成链；单独 `pounderDungeonThreats` 试验；Weald 自然幕次／`advanceRuinsAct`（待规则书）；完整战役实机。
 
 | 项目                                   | 状态                      |

@@ -1,6 +1,6 @@
 # 方案：图标语义 v2 与词典整理（2026-12-02，待确认）
 
-> 状态：设计稿，未实施。与 [图标语义解耦执行计划](PLAN-2026-11-23-icon-semantics-decoupling.md) 的
+> 状态：设计稿，未实施。与 [图标语义解耦执行计划](../archive/plans/PLAN-2026-11-23-icon-semantics-decoupling.md) 的
 > A/C 阶段衔接；本方案只处理「发布层引用什么、词典怎么收、哈希何时可以删」，不改规则数值、
 > 不新增裁定。前置阅读：[内容图标语义规范](content-icon-semantic-workflow.md)、
 > [ID 命名规范](../id-naming-rules.md)。
@@ -243,7 +243,7 @@ Kyries 2026-12-02 已确认：
 
 ## 10. 与既有计划的关系
 
-- [PLAN-2026-11-23-icon-semantics-decoupling.md](PLAN-2026-11-23-icon-semantics-decoupling.md)
+- [PLAN-2026-11-23-icon-semantics-decoupling.md](../archive/plans/PLAN-2026-11-23-icon-semantics-decoupling.md)
   负责 A（规则不读图标）与 C1/C2（提取聚类、语义族、指纹、alias）。
 - 本方案是 C2 之后的 **C3：发布格式与词典 v2**，把「语义族」落到发布层，并给出
   哈希删除与词典收编的时间表。

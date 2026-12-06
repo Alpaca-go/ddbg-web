@@ -11,4 +11,4 @@
 
 旧档按待选 ID 与完整历史提示匹配，角色、选项、顺序及其他字段须与重放完全相同。R/Q 仍用于文档及测试标题追溯。
 
-Boss 部署消息中复用的 `roomCards.active.blockedReason`、最暗目标房停点及脚本说明待逐一核对存档路径。实施顺序仍为 Boss、村庄、地牢、Web。常规测试集中至实施收尾。 [Phase D](../plans/PLAN-2026-11-23-icon-semantics-decoupling.md)
+Boss 部署消息中复用的 `roomCards.active.blockedReason`、最暗目标房停点及脚本说明待逐一核对存档路径。实施顺序仍为 Boss、村庄、地牢、Web。常规测试集中至实施收尾。 [Phase D](../archive/plans/PLAN-2026-11-23-icon-semantics-decoupling.md)

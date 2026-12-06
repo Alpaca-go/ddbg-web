@@ -25,9 +25,13 @@ const files = [
     .map((name) => `docs/spec/${name}`),
   "docs/plans/weald-development-plan.md",
   "docs/plans/cove-development-plan.md",
+  "docs/plans/warrens-development-plan.md",
   "docs/plans/content-icon-semantic-workflow.md",
   "docs/plans/hero-skill-effect-migration.md",
+  "docs/plans/PLAN-2026-12-02-icon-semantic-v2.md",
   "tools/pipeline/README.md",
+  "tools/pipeline/extract-print/README.md",
+  "tools/pipeline/print-card-art/README.md",
 ];
 
 const failures = [];
