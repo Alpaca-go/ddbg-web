@@ -78,6 +78,7 @@ const rawSourceSchema = z.strictObject({
   kind: z.enum(["card", "sheet"]),
   front_pages: z.int().positive(),
   back_pages: z.int().positive().nullable(),
+  pending_back_pdf: z.string().min(1).optional(),
 });
 
 const rawCardSchema = z.strictObject({

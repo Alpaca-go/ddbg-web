@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   CURIO_FRONT,
   WEALD_CURIO_FRONT,
+  WARRENS_CURIO_FRONT,
   curioCardSchema,
   curioCatalogSchema,
   wealdCurioCatalogSchema,
@@ -10,10 +11,13 @@ import {
 } from "./curio";
 
 /** 核心 R9–R10、Weald W3、Cove C1：旗帜无地点图标的核心 p1–8 为通用卡。 */
-export function curioPoolIdentity(input: CurioCard): "common" | "ruins" | "weald" | "cove" {
+export function curioPoolIdentity(
+  input: CurioCard,
+): "common" | "ruins" | "weald" | "cove" | "warrens" {
   const card = curioCardSchema.parse(input);
   if (card.source.front === CURIO_FRONT) return card.source.page <= 8 ? "common" : "ruins";
   if (card.source.front === WEALD_CURIO_FRONT) return "weald";
+  if (card.source.front === WARRENS_CURIO_FRONT) return "warrens";
   return "cove";
 }
 

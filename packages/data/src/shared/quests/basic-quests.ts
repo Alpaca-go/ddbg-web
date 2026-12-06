@@ -6,6 +6,9 @@ import {
   wealdHigherQuestDefinitions,
   wealdLevelOneQuestDefinitions,
 } from "../../weald/quests/quest-definitions";
+import { warrensQuestDefinitions } from "../../warrens/quests/quest-definitions";
+import warrensQuestCards from "../../../normalized/extension/warrens/quest_cards.json";
+import warrensHigherQuestCards from "../../../normalized/extension/warrens/higher_quests.json";
 import { coveQuestDefinitions } from "../../cove/quests/quest-definitions";
 import { COVE_QUEST_HIGHER_IDS } from "../../cove/quests/higher-quests";
 import coreQuestCards from "../../../normalized/corebox/quest_cards.json";
@@ -62,6 +65,7 @@ const questDefinitions = [
   ...coveQuestDefinitions,
   ...coreLaterQuestDefinitions,
   ...wealdHigherQuestDefinitions,
+  ...warrensQuestDefinitions,
 ] as const;
 
 const printedQuestCards = new Map(
@@ -71,6 +75,8 @@ const printedQuestCards = new Map(
     ...coveQuestHigherCards.cards,
     ...wealdQuestCards.cards,
     ...wealdHigherQuestCards.cards,
+    ...warrensQuestCards.cards,
+    ...warrensHigherQuestCards.cards,
   ].map((card) => [card.id, card] as const),
 );
 
@@ -102,7 +108,8 @@ export function questsForCampaignLevel(level: CampaignLevel) {
       q.level === level &&
       !("bossQuest" in q && q.bossQuest) &&
       q.expeditionRegion !== "weald" &&
-      q.expeditionRegion !== "cove",
+      q.expeditionRegion !== "cove" &&
+      q.expeditionRegion !== "warrens",
   );
 }
 
@@ -152,7 +159,10 @@ export const FORMAL_WEALD_HIGHER_TASK_QUEST_IDS = [
 export function sandboxEmbarkQuests() {
   return basicQuests.filter(
     (q) =>
-      (q.level === 1 && q.expeditionRegion !== "weald" && q.expeditionRegion !== "cove") ||
+      (q.level === 1 &&
+        q.expeditionRegion !== "weald" &&
+        q.expeditionRegion !== "cove" &&
+        q.expeditionRegion !== "warrens") ||
       ("bossQuest" in q && q.bossQuest),
   );
 }

@@ -4,7 +4,7 @@
 
 ## 当前开发入口
 
-核心盒、Weald 与 Cove 均已集成至 `origin/main`；Warrens 在 `origin/warrens` 上推进（完成后合入 `origin/main`）。扩展任务从所属分支开始，PR 的目标分支也选所属分支。
+核心盒、Weald、Cove 与 Warrens 已集成至 `origin/main`。Warrens 的地点战役仍在开发，后续以 `origin/main` 为 PR 目标。
 
 Weald 扩展按 Kyries 已确认的 [开发计划](./docs/plans/weald-development-plan.md) 顺序推进。新 session 先读该文档的“当前进度与下一步”，核对工作区后接续最早未完成步骤；结束前更新进度、待确认项、下一步和验证结果。
 

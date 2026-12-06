@@ -41,6 +41,10 @@ pnpm --filter @ddbg/pipeline normalize
 
 `boss_abilities.json` 发布 18 张能力与故事卡，`boss_combat_cards.json` 登记 9 张大型 Boss 战斗卡和 6 张专属召唤卡（Siren 召唤的 6 种普通怪物直接引用 `monster_medium*.json`）。三组 Boss 各有 `*_i.json` 和 `*_higher.json` 发布目录，正式战斗按 Boss、等级及出征来源读取。Shambler 两份目录由同一构建器发布祭坛说明。 [Q-195](../../../docs/rulings.md#q-195shambler-祭坛的地城房间阶段)
 
+## Warrens 十二面板块几何
+
+`extension/warrens/room_tile_geometry.json`（`ddbg-warrens-room-tile-geometry-v0`）由 `buildWarrensRoomTiles` 生成，写入 Kyries 2026-11-29 审阅的十二面印刷几何（角标 1–12 同号绑 `room:warrens:01`–`12`；10–12 为 Boss 面且 `poolEligible=false`）。星标区仅记印刷颜色，`runtimeReady=false`。部署标记暂用词典通用姿态位图标，待 `dungeon_tile` 逐面 Pin 后可替换。`WRITE_NORMALIZED=1` 可重写；`packages/data/tests/warrens/tiles/room-tile.build.test.ts` 校验。
+
 ## Weald 普通房间与板块
 
 `extension/weald/room.json` 与 `room_tile_geometry.json` 使用独立 schema（`ddbg-weald-room-v1` / `ddbg-weald-room-tile-geometry-v0`），写入 R-234–R-239 已核准的九张普通房间与对应板块。含完整通行几何、容量、部署、真菌与星标效果区域；5 号零容量 I、7 号零容量 H／I／J；1 号 C／E／F／G 绑定 Toxic Mushrooms（R-239）。`usable` 与正式出征的独立核准选择器分别校验；由 `pnpm --filter @ddbg/data test` 中 `packages/data/tests/weald/rooms/room.build.test.ts` 校验，可用 `WRITE_NORMALIZED=1` 重写 JSON。见 [房间审阅记录](../../../docs/reviews/weald-room-review-2026-11-12.md)。
@@ -48,6 +52,10 @@ pnpm --filter @ddbg/pipeline normalize
 ## Weald Stygian 九张房间（审阅入库）
 
 `extension/weald/stygian_rooms.json`（`ddbg-weald-stygian-rooms-v1`）由 `buildWealdStygianRooms` 生成，九张各 1 份，替换同名 `room:weald:01`–`09`；与核心 17 张 `corebox/stygian_rooms.json` 隔离。六张有效果段 `reviewedEffect.runtimeReady=true`；Boss 房 p010–p012 不在替换范围（R-036）。`WRITE_NORMALIZED=1` 可重写；`packages/data/tests/weald/rooms/stygian-rooms.build.test.ts` 校验。见 [Stygian 房间审阅记录](../../../docs/reviews/weald-stygian-room-review-2026-11-17.md)。
+
+## Warrens Stygian 九张房间（审阅入库）
+
+`extension/warrens/stygian_rooms.json`（`ddbg-warrens-stygian-rooms-v1`）由 `buildWarrensStygianRooms` 生成，九张各 1 份，替换 `room:warrens:01`–`09`（普通房 JSON 待独立 PR）。`reviewedEffect` 均为 `null`，待确认项自 Q-WARRENS-34；与核心及 Weald Stygian 目录隔离。`WRITE_NORMALIZED=1` 可重写；`packages/data/tests/warrens/rooms/stygian-rooms.build.test.ts` 校验。见 [Warrens Stygian 审阅记录](../../../docs/reviews/warrens-stygian-room-review-2026-11-28.md)。
 
 ## Weald I 级普通任务
 
@@ -61,7 +69,7 @@ pnpm --filter @ddbg/pipeline normalize
 - Abomination 变身卡用 `back_face_skill`。背面名字可以和正面不同。
 - 怪癖的正负都来自 `Quirks_FRONT.pdf`，对照规则书 R26–R27。美德和折磨都来自 `virtue_afflictions_FRONT.pdf`。两个 BACK 文件只有卡背，没有文字或图标。卡面没有印 Virtue / Affliction。`role` 按 R-053 写成 `virtue` 或 `affliction`（Kyries 称这一边为折磨，字段仍叫 affliction）；对不上名单的留空，原因是 `role_not_printed`。其余未确认图标仍使卡未验证。不使用卡背箭头来分组（rank 108、138、327 仍未决）。
 
-核心疾病见 `corebox/disease.json`，Weald II／III 级普通任务见 `extension/weald/higher_quests.json`。parsed 里大型怪物参考卡没有 `life`，数值在 `monster_large`。
+核心疾病见 `corebox/disease.json`，Weald II／III 级普通任务见 `extension/weald/higher_quests.json`，Warrens I 级五张与 II／III 十张见 `extension/warrens/quest_cards.json` / `higher_quests.json`（`runtimeReady` 全 false，停点 **Q-WARRENS-00**）。parsed 里大型怪物参考卡没有 `life`，数值在 `monster_large`。
 
 ## 单张获批战斗板块几何
 

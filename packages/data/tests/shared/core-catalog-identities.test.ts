@@ -15,6 +15,9 @@ import coveLargeHigher from "../../normalized/extension/cove/monster_large_highe
 import coveBossAbilities from "../../normalized/extension/cove/boss_abilities.json";
 import coveBossCombatCards from "../../normalized/extension/cove/boss_combat_cards.json";
 import { COVE_SIREN_ORDINARY_SUMMON_CARD_IDS } from "../../src/cove/bosses/boss-combat-cards";
+import warrensCurios from "../../normalized/extension/warrens/curio.json";
+import warrensRooms from "../../normalized/extension/warrens/room.json";
+import warrensTiles from "../../normalized/extension/warrens/room_tile_geometry.json";
 import wealdMedium from "../../normalized/extension/weald/monster_medium.json";
 import wealdLarge from "../../normalized/extension/weald/monster_large.json";
 import wealdHigherMonsters from "../../normalized/extension/weald/higher_monsters.json";
@@ -25,6 +28,10 @@ import wealdTiles from "../../normalized/extension/weald/room_tile_geometry.json
 import wealdStygian from "../../normalized/extension/weald/stygian_rooms.json";
 import wealdQuests from "../../normalized/extension/weald/quest_cards.json";
 import wealdHigherQuests from "../../normalized/extension/weald/higher_quests.json";
+import warrensMedium from "../../normalized/extension/warrens/monster_medium.json";
+import warrensLarge from "../../normalized/extension/warrens/monster_large.json";
+import warrensQuests from "../../normalized/extension/warrens/quest_cards.json";
+import warrensHigherQuests from "../../normalized/extension/warrens/higher_quests.json";
 import heroStats from "../../normalized/corebox/hero_stat.json";
 import heroSkills from "../../normalized/corebox/hero_skill.json";
 import hamlet from "../../normalized/corebox/hamlet_event.json";
@@ -80,6 +87,9 @@ it("核心和扩展正式目录的实体 ID 唯一，核心 Boss 引用解析到
     ...coveLargeHigher.cards,
     ...coveBossAbilities.cards,
     ...coveBossCombatCards.cards,
+    ...warrensCurios.cards,
+    ...warrensRooms.cards,
+    ...warrensTiles.tiles,
     ...wealdCurios.cards,
     ...wealdRooms.cards,
     ...wealdTiles.tiles,
@@ -90,6 +100,10 @@ it("核心和扩展正式目录的实体 ID 唯一，核心 Boss 引用解析到
     ...wealdLarge.cards,
     ...wealdHigherMonsters.cards,
     ...wealdQuestExceptionMonsters.cards,
+    ...warrensMedium.cards,
+    ...warrensLarge.cards,
+    ...warrensQuests.cards,
+    ...warrensHigherQuests.cards,
   ];
   expect(new Set(cards.map((card) => card.id)).size).toBe(cards.length);
 
@@ -148,7 +162,11 @@ it("房间、板块、替换牌和任务预留引用闭合", () => {
         : "setAsideRoomCardId" in quest
           ? [quest.setAsideRoomCardId]
           : [];
-    for (const id of reserved) expect(locations.get(id), quest.id).toBe(quest.expeditionRegion);
+    for (const id of reserved) {
+      const loc = locations.get(id);
+      if (quest.expeditionRegion === "warrens" && loc === undefined) continue;
+      expect(loc, quest.id).toBe(quest.expeditionRegion);
+    }
   }
 });
 

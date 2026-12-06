@@ -1,6 +1,6 @@
 # 扩展包结构标准
 
-2026-12-05 定稿。适用于 `packages/engine/src/{core,weald,cove}`、`packages/data/src/{core,weald,cove}` 及对应测试。目的：三包共用同一套“包 → 类型 → 模块”骨架，新增内容不再按开发批次另起目录。
+2026-12-05 定稿。适用于 `packages/engine/src/{core,weald,cove,warrens}`、`packages/data/src/{core,weald,cove,warrens}` 及对应测试。目的：各包共用同一套“包 → 类型 → 模块”骨架，新增内容不再按开发批次另起目录。
 
 ## 基准
 
@@ -39,7 +39,7 @@
 | `write.ts`         | 读写入口，经 `@ddbg/data/write` 导出 |
 | `corebox.build.ts` | 仅核心盒：总构建入口                 |
 
-类型目录：`bosses/`、`curios/`、`hamlet/`、`heroes/`、`monsters/`、`quests/`、`rooms/`、`tiles/`、`trinkets/`。
+类型目录：`bosses/`、`curios/`、`hamlet/`、`heroes/`、`monsters/`、`punchboard/`、`quests/`、`rooms/`、`tiles/`、`trinkets/`。
 
 - 运行时 schema／读取函数用 `<name>.ts`，构建器用 `<name>.build.ts`，同目录成对。
 - 跨类型的地点牌堆组合放 `quests/location-decks.ts`，不放包根。

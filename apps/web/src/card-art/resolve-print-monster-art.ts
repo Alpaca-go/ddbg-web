@@ -1,3 +1,4 @@
+import { lookupPrintWarrensMonsterFace } from "./resolve-warrens-monster-art";
 import { printCardArtUrl } from "./print-art-url";
 import printMap from "./monster-print-art-map.json";
 
@@ -20,7 +21,7 @@ const byId = new Map<string, PrintMonsterArtEntry>(
 
 /** Public URL path served by Vite from the gitignored print cache dir. */
 export function lookupPrintMonsterFace(monsterCardId: string): PrintMonsterArtEntry | undefined {
-  return byId.get(monsterCardId);
+  return byId.get(monsterCardId) ?? lookupPrintWarrensMonsterFace(monsterCardId);
 }
 
 /** Local cache path under `.cache/print-card-art/` (e.g. `png/page_….png`). */

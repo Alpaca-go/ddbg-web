@@ -10,12 +10,15 @@ describe("print monster art map (Kyries CSV)", () => {
   it("covers reviewed CSV monsters plus ADD_014 aliases with pngRel under png/", () => {
     const meta = printMonsterArtMapMeta();
     expect(meta.schema).toBe("ddbg.print-monster-art-map.v1");
-    expect(meta.cardCount).toBe(74);
-    expect(printMap.cards.length).toBe(74);
+    const warrensBossCards = printMap.cards.filter((card) => card.id.includes(":warrens:"));
+    expect(warrensBossCards).toHaveLength(21);
+    expect(meta.cardCount - warrensBossCards.length).toBe(74);
     expect(meta.uncoveredEngineIds).toEqual([]);
     for (const card of printMap.cards) {
       expect(card.pngRel).toMatch(/^png\/.+\.png$/);
-      expect(["ok", "alias"]).toContain(card.reviewVerdict);
+      expect(card.id.includes(":warrens:") ? ["pending"] : ["ok", "alias"]).toContain(
+        card.reviewVerdict,
+      );
       expect(lookupPrintMonsterFace(card.id)?.pngRel).toBe(card.pngRel);
       expect(cachedPrintMonsterUrl(card)).toBe(`/print-card-art/${card.pngRel}`);
     }

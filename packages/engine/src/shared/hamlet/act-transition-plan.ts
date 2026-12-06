@@ -56,7 +56,8 @@ export function buildRuinsActTransitionPlan(
             q.level <= fromLevel &&
             q.id !== "quest:p019" &&
             q.expeditionRegion !== "weald" &&
-            q.expeditionRegion !== "cove",
+            q.expeditionRegion !== "cove" &&
+            q.expeditionRegion !== "warrens",
         )
         .map((q) => q.id),
     ]),
@@ -157,7 +158,8 @@ export function buildLocationActTransitionPlan(
             q.level <= fromLevel &&
             q.id !== "quest:p019" &&
             q.expeditionRegion !== "weald" &&
-            q.expeditionRegion !== "cove",
+            q.expeditionRegion !== "cove" &&
+            q.expeditionRegion !== "warrens",
         )
         .map((q) => q.id),
     ]),

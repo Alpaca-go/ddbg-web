@@ -23,6 +23,7 @@ const DATA_TYPE_DIRS = new Set([
   "hamlet",
   "heroes",
   "monsters",
+  "punchboard",
   "quests",
   "rooms",
   "tiles",
