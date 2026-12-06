@@ -13,17 +13,17 @@ import { coreParty, coreQuestSources } from "../../helpers/core-quest";
 import { clearBossScriptsForTest } from "../../../src/core/bosses/registry";
 import { registerCoveBosses } from "../../../src/cove";
 import { SHAMBLER_I_DESCRIPTION_ABILITY_CARD_ID } from "../../../src/cove/bosses/shambler/shambler-i";
-import { wealdThreatPool } from "../../../src/weald/bosses/threat-pool";
 
 const wealdPacks = ["core", "weald"] as const;
 const fullPacks = ["core", "weald", "cove"] as const;
 
 describe("Cove 迫近威胁池", () => {
-  it("未选 Cove 包时池与核心＋Weald 一致", () => {
-    expect(locationThreatPool({ contentPacks: [...wealdPacks] }, 1)).toEqual(
-      wealdThreatPool({ contentPacks: [...wealdPacks] }, 1),
-    );
-    expect(wealdThreatPool({ contentPacks: [...wealdPacks] }, 1)).toHaveLength(7);
+  it("未选 Cove 包时池只含核心＋Weald（不含 Cove）", () => {
+    const pool = locationThreatPool({ contentPacks: [...wealdPacks] }, 1);
+    expect(pool).toHaveLength(7);
+    for (const identity of COVE_BOSS_IDENTITIES) {
+      expect(pool).not.toContain(COVE_BOSS_DESCRIPTION_CARD_ID[identity][1]);
+    }
   });
 
   it("选 Cove 包时 I 级池含三 Cove 描述卡", () => {

@@ -5,7 +5,7 @@ import {
   type CoveBossIdentity,
 } from "../catalog";
 
-/** Cove 描述卡入池贡献；独立模块避免 `weald/threat-pool` ↔ `threat-description-catalog` 循环依赖。 */
+/** Cove 描述卡入池贡献；独立模块避免 `location-threat-pool` ↔ `threat-description-catalog` 循环依赖。 */
 export function coveBossThreatDescriptionCards(
   level: CampaignLevel,
   defeated: readonly CoveBossIdentity[],

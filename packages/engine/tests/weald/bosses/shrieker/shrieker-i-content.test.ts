@@ -6,7 +6,7 @@ import { wealdRoomTileSchema } from "../../../../../data/src/weald/tiles/room-ti
 import { WEALD_SHRIEKER_I_CONTENT as content } from "../../../../src/weald/bosses/shrieker/shrieker-i-content";
 import { shriekerIApprovedBattleAreas } from "../../../../src/weald/bosses/shrieker/shrieker-i-geometry";
 import { findWealdRoomTile } from "../../../../src/weald/tiles/room-tile-catalog";
-import { wealdThreatPool } from "../../../../src/weald/bosses/threat-pool";
+import { locationThreatPool } from "../../../../src/core/bosses/location-threat-pool";
 it("R-261 核准 Shrieker／Nest I 独立数据、完整原始身份与技能", () => {
   expect(content.faces.map((f) => [f.life, f.speed, f.dodge])).toEqual([
     [49, 3, 2],
@@ -46,7 +46,7 @@ it("数据不会把 Boss 加进普通房间或移出原描述概率池", () => {
   expect(content.tile.usable).toBe(false);
   expect(findWealdRoomTile(content.tile.roomId)).toBeUndefined();
   expect(wealdRoomTileSchema.safeParse(content.tile).success).toBe(false);
-  expect(wealdThreatPool({ contentPacks: ["core", "weald"] }, 1)).toContain(
+  expect(locationThreatPool({ contentPacks: ["core", "weald"] }, 1)).toContain(
     content.abilities.descriptionCardId,
   );
 });

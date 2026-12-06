@@ -13,7 +13,7 @@ import { changeDungeonLight } from "./dungeon-light";
 import {
   offerCoveExplorationReroll,
   resolveCoveExplorationReroll,
-} from "../../cove/bosses/siren/exploration";
+} from "../../cove/bosses/siren/siren-exploration";
 import { PROVISION_FACES } from "../trinkets/loot";
 import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 

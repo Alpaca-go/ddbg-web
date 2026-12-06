@@ -5,7 +5,7 @@ import {
 } from "../../src/core/bosses/threat-description-catalog";
 import { applyCommand } from "../../src/shared/core/command";
 import { createCoreDungeonQuest } from "../../src/shared/dungeon/dungeon-quest-entry";
-import { locationThreatPool } from "../../src/weald/bosses/threat-pool";
+import { locationThreatPool } from "../../src/core/bosses/location-threat-pool";
 import { coreParty, coreQuestSources } from "../helpers/core-quest";
 import { advanceCampaignLevel } from "../../src/shared/hamlet/hamlet-campaign";
 import { naturalHamletStart } from "../helpers/guild-quest";

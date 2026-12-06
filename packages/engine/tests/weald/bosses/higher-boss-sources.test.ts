@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 import {
   actAdvanceLocationThreatDrawBlocked,
-  wealdThreatPool,
-} from "../../../src/weald/bosses/threat-pool";
+  locationThreatPool,
+} from "../../../src/core/bosses/location-threat-pool";
 import { applyCommand, type GameState } from "../../../src/shared/core/command";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";
@@ -29,18 +29,18 @@ const initial = () =>
 it("W3：显式高等级版本包含全部三个当地 Boss，击败身份跨等级排除", () => {
   for (const level of [2, 3] as const) {
     const d = { contentPacks: ["core", "weald"] as const, wealdHigherBosses: true as const };
-    const pool = wealdThreatPool(d, level);
+    const pool = locationThreatPool(d, level);
     expect(pool).toHaveLength(7);
     expect(pool.slice(4)).toEqual(
       level === 2
         ? ["boss_ability:weald:p014", "boss_ability:weald:p008", "boss_ability:weald:p002"]
         : ["boss_ability:weald:p015", "boss_ability:weald:p009", "boss_ability:weald:p003"],
     );
-    expect(wealdThreatPool({ ...d, defeatedWealdBossIdentities: ["hag"] }, level)).toEqual(
+    expect(locationThreatPool({ ...d, defeatedWealdBossIdentities: ["hag"] }, level)).toEqual(
       pool.filter((id) => id !== pool[4]),
     );
     const withoutHigher = { contentPacks: d.contentPacks, locationBossThreats: true as const };
-    expect(wealdThreatPool(withoutHigher, level)).toEqual(pool.slice(0, 4));
+    expect(locationThreatPool(withoutHigher, level)).toEqual(pool.slice(0, 4));
     expect(actAdvanceLocationThreatDrawBlocked(withoutHigher, level)).toBe(true);
   }
 });
@@ -87,7 +87,7 @@ it("高等级升幕后抽牌保持真实全池与固定 RNG，旧版继续保留
   const result = applyCommand(state, { type: "drawImminentThreatAfterActAdvance" });
   expect(result.events.filter((e) => e.type === "commandRefused")).toEqual([]);
   expect(result.state.dungeon!.cursor - state.dungeon!.cursor).toBe(5);
-  expect(wealdThreatPool(state.dungeon!, 2)).toContain(
+  expect(locationThreatPool(state.dungeon!, 2)).toContain(
     result.state.dungeon!.imminentThreatDescriptionCardId,
   );
   expect(applyCommand(state, { type: "drawImminentThreatAfterActAdvance" })).toEqual(result);

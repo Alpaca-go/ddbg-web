@@ -80,7 +80,7 @@ const FILE_MAP = {
   "shared/dungeon/dungeon-battle.ts": ["覆盖信号", "coverage + 抗性结构化"],
   "cove/bosses/drowned-crew/drowned-crew-i-projection.ts": ["漂移断言", "signature only"],
   "cove/bosses/shambler/shambler-i-projection.ts": ["漂移断言", "signature only"],
-  "cove/bosses/siren/siren-i-combat-runtime.ts": ["规则语义", "抗性结构化"],
+  "cove/bosses/siren/siren-combat-runtime.ts": ["规则语义", "抗性结构化"],
   "cove/bosses/siren/siren-i-projection.ts": ["漂移断言", "signature only"],
   "cove/monsters/embark-monster-catalog.ts": ["漂移断言", "signature + rules.coveAttack"],
   "warrens/bosses/swine-prince/swine-prince-i-combat-runtime.ts": ["规则语义", "抗性结构化"],

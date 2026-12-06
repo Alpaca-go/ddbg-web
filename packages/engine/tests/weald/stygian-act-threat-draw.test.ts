@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { applyCommand, type GameState } from "../../src/shared/core/command";
 import { createCoreDungeonQuest } from "../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty, coreQuestSources } from "../helpers/core-quest";
-import { wealdThreatPool } from "../../src/weald/bosses/threat-pool";
+import { locationThreatPool } from "../../src/core/bosses/location-threat-pool";
 import { clearBossScriptsForTest } from "../../src/core/bosses/registry";
 
 const packs = ["core", "weald"] as const;
@@ -52,7 +52,7 @@ it("生产版 Stygian：drawImminentThreatAfterActAdvance 与 standard 同池同
   const before = structuredClone(state);
   const draw = applyCommand(state, { type: "drawImminentThreatAfterActAdvance" });
   expect(draw.events.filter((e) => e.type === "commandRefused")).toEqual([]);
-  expect(wealdThreatPool(draw.state.dungeon!, 2)).toContain(
+  expect(locationThreatPool(draw.state.dungeon!, 2)).toContain(
     draw.state.dungeon!.imminentThreatDescriptionCardId,
   );
   expect(draw.state.dungeon!.mode).toBe("stygian");
@@ -147,7 +147,7 @@ it("III 级：剩余 Boss 按战役等级抽当前级描述卡（七位混合池
   clearBossScriptsForTest();
   const draw = applyCommand(state, { type: "drawImminentThreatAfterActAdvance" });
   expect(draw.events.filter((e) => e.type === "commandRefused")).toEqual([]);
-  const pool = wealdThreatPool(state.dungeon!, 3);
+  const pool = locationThreatPool(state.dungeon!, 3);
   expect(pool).toHaveLength(5);
   expect(pool).toContain(draw.state.dungeon!.imminentThreatDescriptionCardId);
 });

@@ -21,7 +21,7 @@ import {
 import { resumeSkillOwnEffects } from "./battle-own-effects";
 import { compareCodeUnits } from "../core/stable-json";
 import { applySpikedPit } from "../../core/rooms/ruins-04-spiked-pit-battle";
-import { applyTemplarsSpikes } from "../../core/bosses/templars/battle-templars-spikes";
+import { applyTemplarsSpikes } from "../../core/bosses/templars/templars-spikes";
 import { applyHeroTeleporterMoveStress } from "../../core/rooms/darkest-06-teleporters-battle";
 import { readHeroPassiveDefence } from "./battle-skill-status";
 

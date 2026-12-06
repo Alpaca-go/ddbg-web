@@ -8,7 +8,7 @@ import {
   endAfterCasualties,
   newlyDefeatedIds,
 } from "../dungeon/encounter";
-import { finishTurnWithTemplarsSpikes } from "../../core/bosses/templars/battle-templars-spikes";
+import { finishTurnWithTemplarsSpikes } from "../../core/bosses/templars/templars-spikes";
 import { resolveBattlePressure } from "../core/pressure";
 import { triggerBattlePassive } from "./battle-passive";
 import { isSmallMonster } from "./battle-small";

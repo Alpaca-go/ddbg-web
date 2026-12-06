@@ -2,8 +2,7 @@ import {
   defaultBossSlotPlacementHook,
   defaultFaceTheThreatEmbarkHook,
 } from "../../../core/bosses/boss-hooks";
-import printed from "../../../../../data/normalized/extension/weald/hag_higher.json";
-import { wealdHagHigherContentSchema } from "../../../../../data/src/weald/bosses/hag/hag-higher";
+import { WEALD_HAG_HIGHER_CONTENT } from "./hag-higher-content";
 import { getBossScript, registerBossScript } from "../../../core/bosses/registry";
 import { DEFAULT_BOSS_BATTLE_RULES } from "../../../core/bosses/rules";
 import type { BossScriptDefinition } from "../../../core/bosses/types";
@@ -14,7 +13,7 @@ import { FACE_THE_THREAT_QUEST_ID } from "../../../core/bosses/quest-bridge";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
 import type { GameState } from "../../../shared/core/command";
 
-const content = wealdHagHigherContentSchema.parse(printed);
+const content = WEALD_HAG_HIGHER_CONTENT;
 export function hagHigherPrintedFaceForRuntimeId(id: string) {
   return content.cards
     .flatMap((card) => card.faces)

@@ -1,7 +1,7 @@
 import type { QuestStart } from "../../../../data/src/shared/quest-save";
 import { naturalQuest } from "../../helpers/natural-quest";
 import { expect, it } from "vitest";
-import { locationThreatPool } from "../../../src/weald/bosses/threat-pool";
+import { locationThreatPool } from "../../../src/core/bosses/location-threat-pool";
 import { applyCommand, type Command } from "../../../src/shared/core/command";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";

@@ -83,7 +83,7 @@ import {
   isInvokingMonster,
 } from "../../core/rooms/ruins-08-invocation-chamber-battle";
 import { endTurnSpikedPit } from "../../core/rooms/ruins-04-spiked-pit-battle";
-import { clearTemplarsSpikesTurnTracking } from "../../core/bosses/templars/battle-templars-spikes";
+import { clearTemplarsSpikesTurnTracking } from "../../core/bosses/templars/templars-spikes";
 import { chainTemplarImpalerBodySlamPitTossAfterMonsterSkill } from "../../core/bosses/templars/templars-pit-toss";
 import { chainWhiteCellTeleportAfterMonsterSkill } from "../../core/bosses/mammoth-cyst/mammoth-cyst-teleport";
 import { endTurnRiteOfTheChosen } from "../../core/rooms/darkest-08-temple-of-the-chosen-battle";

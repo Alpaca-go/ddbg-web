@@ -8,7 +8,7 @@ import {
   wealdLocationActAdvanceEnabled,
 } from "../../src/shared/hamlet/act-transition-readiness";
 import { switchWealdActPools } from "../../src/shared/hamlet/act-transition-pools";
-import { wealdThreatPool } from "../../src/weald/bosses/threat-pool";
+import { locationThreatPool } from "../../src/core/bosses/location-threat-pool";
 import { WEALD_BOSS_IDENTITIES } from "../../src/weald/catalog";
 import { wealdActReadyFixture } from "../helpers/weald-act";
 
@@ -71,7 +71,7 @@ it.each([
         expect(result.state.dungeon?.mode).toBe(mode);
         if (stygianRoomRules) expect(result.state.dungeon?.stygianRoomRules).toBe(stygianRoomRules);
         expect(result.state.dungeon?.activeBossThreatScriptId).toBeDefined();
-        expect(wealdThreatPool(result.state.dungeon!, target)).toContain(
+        expect(locationThreatPool(result.state.dungeon!, target)).toContain(
           result.state.dungeon!.imminentThreatDescriptionCardId,
         );
         expect(result.state.dungeon?.imminentThreatDescriptionCardId).toBe(
