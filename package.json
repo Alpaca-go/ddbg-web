@@ -16,7 +16,8 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:changed": "vitest run --changed",
-    "test:e2e": "pnpm --filter @ddbg/web test:e2e"
+    "test:e2e": "pnpm --filter @ddbg/web test:e2e",
+    "test:e2e:preview": "pnpm --filter @ddbg/web test:e2e:preview"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

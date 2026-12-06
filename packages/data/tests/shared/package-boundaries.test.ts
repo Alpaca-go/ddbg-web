@@ -51,4 +51,10 @@ it("运行时入口保留 engine → data 依赖方向，文件系统通过写�
     );
   }
   expect(writers.imports.has("node:fs")).toBe(true);
+  const dataEntrySource = readFileSync(resolve(dataRoot, dataPackage.exports["."]), "utf8");
+  expect(
+    dataEntrySource
+      .split(/\r?\n/)
+      .filter((line) => /^\s*export\s+\{[^}]*\}\s+from\s+["'][^"']*\.build["']/.test(line)),
+  ).toEqual([]);
 });

@@ -6,7 +6,7 @@ import { monsterStanceGroupsSchema } from "../monster-stance";
 /** R-COVE-232：按 MG_DD_05 印刷核准的防御与选招字段。 */
 export const coveMonsterProfileSchema = z.strictObject({
   ruling: z.literal("R-COVE-232"),
-  cardId: z.string().min(1),
+  cardId: z.string().regex(/^monster_(medium|large):cove:p\d{3}$/),
   name: z.string().min(1),
   life: z.int().positive(),
   pages: z.array(z.int().positive()).min(1),

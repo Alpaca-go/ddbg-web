@@ -3,11 +3,15 @@
  * Verify relative PNG paths in apps/web *-print-art-map.json exist under the print cache.
  */
 import { readFileSync, existsSync, globSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "../../..");
+
+function toRepoRelativePosix(target) {
+  return relative(repoRoot, target).replace(/\\/g, "/");
+}
 
 function parseArgs(argv) {
   let cache = resolve(repoRoot, ".cache/print-card-art");
@@ -45,7 +49,7 @@ for (const mapPath of maps) {
     if (!includeManual && pngRel.startsWith("manual/hamlet-building-tiles/")) continue;
     const abs = resolve(cache, pngRel);
     if (!existsSync(abs)) {
-      missing.push({ map: mapPath.replace(repoRoot + "/", ""), pngRel });
+      missing.push({ map: toRepoRelativePosix(mapPath), pngRel });
     }
   }
 }
@@ -62,5 +66,5 @@ if (missing.length) {
 }
 
 console.log(
-  `OK: ${maps.length} map file(s), all pngRel targets exist under ${cache.replace(repoRoot + "/", "")}`,
+  `OK: ${maps.length} map file(s), all pngRel targets exist under ${toRepoRelativePosix(cache)}`,
 );

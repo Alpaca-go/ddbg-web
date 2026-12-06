@@ -1,4 +1,3 @@
-import { z } from "zod";
 export {
   monsterPoolCatalogSchema,
   monsterPoolFileSchema,
@@ -31,7 +30,6 @@ export type {
 } from "./shared/curios/curio";
 export { diseaseCardSchema, diseaseFileSchema, diseaseRuleSchema } from "./core/hamlet/disease";
 export type { DiseaseCard, DiseaseFile, DiseaseRule } from "./core/hamlet/disease";
-export { buildDiseases } from "./core/hamlet/disease.build";
 export { explorationFaceSchema, explorationDieSchema } from "./shared/exploration";
 export type { ExplorationFace } from "./shared/exploration";
 export {
@@ -87,13 +85,6 @@ export {
   nonObjectiveRoomTokenPoolCopiesPerKind,
 } from "./core/rooms/room-distribution-expand";
 
-/** 早期占位。卡牌数据用 normalize 里的 schema。 */
-export const placeholderRecordSchema = z.object({
-  id: z.string().min(1),
-});
-
-export type PlaceholderRecord = z.infer<typeof placeholderRecordSchema>;
-
 export {
   bboxSchema,
   copyVariantSchema,
@@ -136,7 +127,6 @@ export {
   iconStatusSchema,
 } from "./shared/dictionary/schema";
 export type { IconDictionary, IconEntry, IconStatus } from "./shared/dictionary/schema";
-export { buildNormalizedCorebox } from "./core/corebox.build";
 export { monsterStanceGroupsSchema } from "./shared/monster-stance";
 export type { MonsterStanceGroups } from "./shared/monster-stance";
 export type { NormalizedCorebox, NormalizedCoreboxInput } from "./core/corebox.build";
@@ -151,7 +141,6 @@ export {
 } from "./core/tiles/corridor-layout-bindings";
 export type { CorridorLayoutBinding } from "./core/tiles/corridor-layout-bindings";
 export { canonicalHeroStatCardSchema, normalizedHeroStatFileSchema } from "./core/heroes/hero-stat";
-export { normalizedHeroStatCardSchema } from "./core/heroes/hero-stat.build";
 export type { NormalizedHeroStatCard } from "./core/heroes/hero-stat.build";
 export type { NormalizedHeroStatFile } from "./core/heroes/hero-stat";
 export {
@@ -192,7 +181,6 @@ export type {
 } from "./shared/schema";
 
 export * from "./core/rooms/room";
-export { buildRooms } from "./core/rooms/room.build";
 export { wealdRoomCardSchema, wealdRoomFileSchema } from "./weald/rooms/room";
 export type { WealdRoomCard } from "./weald/rooms/room";
 export {
@@ -211,7 +199,6 @@ export {
   findAbsoluteNothingnessMonsterCards,
   readAbsoluteNothingnessSupport,
 } from "./core/bosses/ancestor/absolute-nothingness-support";
-export { buildAbsoluteNothingnessSupport } from "./core/bosses/ancestor/absolute-nothingness-support.build";
 export type { AbsoluteNothingnessSupport } from "./core/bosses/ancestor/absolute-nothingness-support";
 export {
   darkestBossContentSchema,

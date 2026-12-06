@@ -21,8 +21,8 @@
 
 历史快照 `icon-dictionary-v1.8.json` 的统计：
 
-- **116 个语义 key**；
-- **844 个 alias（iconId）**；
+- **122 个语义 key**；
+- **1107 个 alias（iconId）**；
 - 排除 `unknown_*` / `pending_*`（138 个 unreviewed，仍按 R-048 保留原始 ID）；
 - 装饰类 key（`decor`、`skill_art`、`trinket_picture`、`hero_portrait` 等）保留在词典中，用 `kind/status` 区分，不当作规则语义。
 
@@ -34,8 +34,8 @@
 {
   "schema": "ddbg-icon-semantics-v1",
   "source": "dictionary/icon-dictionary-v1.8.json",
-  "keyCount": 116,
-  "aliasCount": 844,
+  "keyCount": 122,
+  "aliasCount": 1107,
   "keys": [
     {
       "key": "bleed",

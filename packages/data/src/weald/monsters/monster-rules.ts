@@ -5,7 +5,7 @@ import { monsterStanceGroupsSchema } from "../../shared/monster-stance";
 
 /** 已确认的完整战斗属性；原始图标命名状态单独保留。 */
 export const wealdMonsterProfileSchema = z.strictObject({
-  cardId: z.string().min(1),
+  cardId: z.string().regex(/^monster_(medium|large):weald:p\d{3}$/),
   name: z.string().min(1),
   life: z.int().positive(),
   pages: z.array(z.int().positive()).min(1),

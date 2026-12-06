@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ANCESTOR_FIRST_FORM, ANCESTOR_STARTING_REFLECTIONS } from "../ancestor/ancestor";
 
 export const finalFormIdSchema = z.enum([
   "ancestor1",
@@ -140,4 +141,3 @@ export function finalBattlePlanForQuest(content: DarkestBossContent, questId: st
     forms: valid.finalBattle.forms.filter((f) => f.id !== encounter.skipFinalForm),
   };
 }
-import { ANCESTOR_FIRST_FORM, ANCESTOR_STARTING_REFLECTIONS } from "../ancestor/ancestor";

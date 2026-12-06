@@ -12,6 +12,9 @@ docs/spec
 packages/data/extract/corebox
 packages/data/extract/extension/weald/raw
 packages/data/extract/extension/weald/parsed
+packages/data/extract/extension/cove
+packages/data/extract/extension/warrens
+packages/data/extract/extension/musketeer
 packages/data/dictionary/icon-dictionary-v1.1-CHANGELOG.md
 packages/data/dictionary/icon-dictionary-v1.2-CHANGELOG.md
 packages/data/dictionary/icon-dictionary-v1.3-CHANGELOG.md
@@ -36,5 +39,6 @@ tools/pipeline/extract-print/scripts
 docs/HANDOFF-2026-11-01-codex-core-pack-remaining.md
 docs/HANDOFF-2026-11-03-codex-core-pack-remaining.md
 docs/HANDOFF-2026-11-05-core-pack-next-session.md
+docs/weald-codex-handoff-2026-11-13.md
 docs/manual-room-tile-survey.md
 docs/screenshots/_p001-geom-export.json

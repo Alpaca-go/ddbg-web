@@ -197,7 +197,7 @@ importers:
         specifier: 19.3.0
         version: 19.3.0(react@19.3.0)
       zustand:
-        specifier: ^5.0.15
+        specifier: 5.0.15
         version: 5.0.15(@types/react@19.3.0)(react@19.3.0)
     devDependencies:
       '@playwright/test':

@@ -18,8 +18,8 @@ const skillRuleSchema = z.strictObject({
   effects: monsterEffectPlanSchema.shape.effects,
 });
 const cardRuleSchema = z.strictObject({
-  id: z.string(),
-  name: z.string(),
+  id: z.string().regex(/^monster_(medium|large):weald:p\d{3}$/),
+  name: z.string().min(1),
   level: z.union([z.literal(2), z.literal(3)]),
   pages: z.array(z.int().positive()).min(1),
   entityPages: z.array(z.int().positive()).min(1),

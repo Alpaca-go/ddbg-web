@@ -4,7 +4,7 @@
 
 ## 当前开发入口
 
-Cove 和 Warrens 分别在 `origin/cove` 和 `origin/warrens` 上集成。扩展任务从所属分支开始，PR 的目标分支也选所属分支。等两套扩展均完成并确认合入后，再分别合入 `origin/main`。核心盒和 Weald 继续以 `origin/main` 为集成目标。
+核心盒、Weald 与 Cove 均已集成至 `origin/main`；Warrens 在 `origin/warrens` 上推进（完成后合入 `origin/main`）。扩展任务从所属分支开始，PR 的目标分支也选所属分支。
 
 Weald 扩展按 Kyries 已确认的 [开发计划](./docs/plans/weald-development-plan.md) 顺序推进。新 session 先读该文档的“当前进度与下一步”，核对工作区后接续最早未完成步骤；结束前更新进度、待确认项、下一步和验证结果。
 
@@ -31,7 +31,7 @@ Cove／Warrens 新增或调整内容数据时，先读并遵循[内容数据文�
 ## 项目目标与范围
 
 - 从零做《暗黑地牢桌游》网页客户端。先做核心盒（遗迹 Ruins + 最暗地牢 Darkest Dungeon），走通完整战役，再按地点扩展。
-- 默认顺序：Weald → Warrens → Cove → Crimson Court → The Color of Madness → Master Webber → Butcher's Circus（PvP）。Musketeer 已由 R-200 覆盖 R-008，纳入正式英雄与英雄选池；Warrens／Cove 尚未开始，当前只在游戏开始的拓展包条目中登记选项与数据，地点战役未开放。
+- 默认顺序：Weald → Cove → Warrens → Crimson Court → The Color of Madness → Master Webber → Butcher's Circus（PvP）。Musketeer 已由 R-200 覆盖 R-008，纳入正式英雄与英雄选池；Weald 与 Cove 已并入主干；Warrens 仅含部分原型与内容包登记，地点战役尚未开放。
 - 首版只做单设备、1–4 人轮流操作（hot-seat）、英文卡面 + 中文 UI。
 - 不在首版范围：联机多人、手机端深度适配、完整中文化卡面、动画与音效、AI 托管英雄、成就与统计。
 
@@ -59,7 +59,7 @@ packages/data/       # Zod schema + 规范化游戏数据 JSON
   tests/             # 与 src 镜像的测试目录
   extract/ normalized/  # 原始与归一化 JSON（按 corebox / extension/<pack> 分）
 apps/web/            # React + Tailwind UI
-  e2e/core|weald/    # Playwright 冒烟按包分组
+  e2e/core|weald|cove/  # Playwright 冒烟按包分组
 tools/pipeline/      # 印刷 PDF 导出与切图、转录辅助、校验、抽检页
 docs/spec/           # 规则规格书（中英术语对照，标页码）
 docs/phases|handoffs|plans|reviews/  # 批次记录、交接、计划、审阅
@@ -114,19 +114,20 @@ Node.js `24.21.0`（`.nvmrc`）和 pnpm `12.9.1`（根目录 `packageManager`）
 
 ```bash
 pnpm install
-pnpm dev        # 启动 apps/web
+pnpm dev            # 启动 apps/web（默认端口 8080）
 pnpm typecheck
-pnpm lint       # ESLint 与 Prettier
+pnpm lint           # ESLint、Prettier、包结构、文档链接与图标索引校验
 pnpm format
-pnpm test       # 引擎单元测试
-pnpm test:e2e   # Playwright 冒烟
+pnpm test           # 全仓单元测试（engine / data / web / pipeline）
+pnpm test:e2e       # Playwright E2E
+pnpm test:e2e:preview # 生产预览冒烟
 pnpm build
 ```
 
 ## 质量闸门
 
-- 本轮核心包解耦先完成选定范围的迁移，用清单登记待验项。实施阶段暂停常规测试和质量命令，进入集中验收后再跑 typecheck、lint、单元测试与场景测试、build。
-- 每个阶段末尾加 1–3 条 Playwright 冒烟，不做全量回归墙。
+- 提交前跑相关定向测试、`pnpm typecheck`、`pnpm lint`，涉及前端时跑 `pnpm build`。
+- 每个阶段末尾加 1–3 条 Playwright 冒烟，不做无节制的全量回归墙。
 - 不建立旧仓库那种 evidence / proof JSON 证据链。
 
 ## PR

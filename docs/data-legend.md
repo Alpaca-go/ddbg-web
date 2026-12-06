@@ -18,12 +18,12 @@
 
 | status               | 条数（共 983） | 意思                                                                                         |
 | -------------------- | -------------: | -------------------------------------------------------------------------------------------- |
-| `confirmed`          |            657 | Kyries 已确认。可以用来命名。                                                                |
-| `confirmed_rulebook` |             44 | 官方规则书页码给出的含义，Kyries 已批准。可以用来命名。                                      |
-| `needs_review`       |             31 | Kyries 批准先留下。key 为 `pending_<iconId>`，kind 为空，含义只描述外观。按 R-048 保持占位。 |
+| `confirmed`          |            685 | Kyries 已确认。可以用来命名。                                                                |
+| `confirmed_rulebook` |             49 | 官方规则书页码给出的含义，Kyries 已批准。可以用来命名。                                      |
+| `needs_review`       |              1 | Kyries 批准先留下。key 为 `pending_<iconId>`，kind 为空，含义只描述外观。按 R-048 保持占位。 |
 | `decor`              |            110 | 不是游戏图标（装饰、边框、画面碎片）。                                                       |
 | `unsure`             |              0 | 审阅者不能确定。没有含义，key 为 `unknown_<iconId>`。                                        |
-| `unreviewed`         |            141 | 尚未审阅。没有含义，key 为 `unknown_<iconId>`。                                              |
+| `unreviewed`         |            138 | 尚未审阅。没有含义，key 为 `unknown_<iconId>`。                                              |
 
 `needs_review`、`unsure`、`unreviewed`，以及词典未收的 iconId，在规范化层标成未验证。含这些图标的卡在进入可用卡池之前保持未验证。
 
@@ -39,6 +39,6 @@
 
 已知不一致清单在 JSON 的 `inconsistencies`，入库时原样保留。
 
-Musketeer 不在这批词典里（R-008）。
+Musketeer 不在核心盒词典 v1.8 批次内（早期按 R-008 排除；2026-11-21 起已由 R-200 纳入正式英雄选池）。
 
 2026-10-11：rank 544 / 668 / 693 / 731 / 793 已按 R-061 并入 Wound（`wound`）；上述批次的留下记录为历史状态。当前合并范围、卡片剩余原因见 [四核心整批接线清单](./phases/phase2/phase2-four-core-skills-2026-10-11.md)。

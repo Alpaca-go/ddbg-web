@@ -1,4 +1,8 @@
 import { z } from "zod";
+import { CONTENT_PACK_IDS } from "../content-packs";
+
+const EXPANSION_CURIO_PACKS = CONTENT_PACK_IDS.filter((pack) => pack !== "core").join("|");
+const CURIO_ID_PATTERN = new RegExp(`^curio:(?:(?:${EXPANSION_CURIO_PACKS}):)?p\\d{3}$`);
 
 export const CURIO_FRONT = "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_CURIO_FRONT_V2.pdf";
 export const CURIO_BACK = "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_CURIO_BACK.pdf";
@@ -43,7 +47,7 @@ export const curioEffectSchema = z.discriminatedUnion("type", [
 ]);
 export const curioCardSchema = z
   .strictObject({
-    id: z.string().regex(/^curio:(?:(?:weald|cove):)?p\d{3}$/),
+    id: z.string().regex(CURIO_ID_PATTERN),
     name: z.string().min(1),
     text: z.string().min(1),
     copies: z.literal(1),

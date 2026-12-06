@@ -5,7 +5,7 @@
 ## 准备步骤
 
 1. 按 `tools/pipeline/scripts/export-print-card-art.mjs` 与各 `build-print-*-art-map.mjs` 从印刷 PDF 导出 PNG 到 `.cache/print-card-art/`（Kyries 本机已有流程，见 `docs/phases/phase4/phase4-print-art-pipeline-2026-10-19.md` 等）。
-2. 在仓库根执行 `pnpm install` 后 `pnpm dev`，确认 `http://localhost:5173/print-card-art/...` 能打开样例 PNG。
+2. 在仓库根执行 `pnpm install` 后 `pnpm dev`，确认 `http://localhost:8080/print-card-art/...` 能打开样例 PNG。
 3. 无缓存时 UI 显示「无本地卡图」占位，不回退任何外部图源。TTS 对照路线已于 2026-11-23 移除：本地印刷 PDF 是美术资产的唯一真实来源。
 
 ## 本 PR 已接线的卡类（有 map 即尝试显示）
@@ -13,7 +13,7 @@
 | 卡类                | 组件 / 入口                                                |
 | ------------------- | ---------------------------------------------------------- |
 | 英雄 STAT           | `HeroStatCardFace` · 左栏队伍、建队、详情、战斗站位/区域格 |
-| 英雄技能            | `CardFace` · 建队选技能、战斗底栏手牌                      |
+| 英雄技能            | `HeroSkillCardFace` · 建队选技能、战斗底栏手牌             |
 | 怪物                | `MonsterCardFace` · 战斗站位、探索部署、详情               |
 | 任务 / Curio / 饰品 | `CoreboxPrintCardFace`                                     |
 | 房间 / QuestMap     | `RoomCardFace` / `ExplorationArtImage`                     |

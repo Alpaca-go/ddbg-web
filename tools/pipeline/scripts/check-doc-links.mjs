@@ -6,6 +6,8 @@ const root = fileURLToPath(new URL("../../../", import.meta.url));
 const docs = `${root}docs`;
 
 const files = [
+  "AGENTS.md",
+  "README.md",
   "docs/README.md",
   "docs/plan.md",
   "docs/rulings.md",

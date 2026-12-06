@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 
-const PACKS = ["core", "weald", "cove"];
+const PACKS = ["core", "weald", "cove", "warrens"];
 const ENGINE_TYPE_DIRS = new Set([
   "battle",
   "bosses",
@@ -74,5 +74,5 @@ if (failures.length) {
   for (const failure of failures) console.error(`- ${failure}`);
   process.exitCode = 1;
 } else {
-  console.log("扩展包结构检查通过（core / weald / cove）。");
+  console.log(`扩展包结构检查通过（${PACKS.join(" / ")}）。`);
 }
