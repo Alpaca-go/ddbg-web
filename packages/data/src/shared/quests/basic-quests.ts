@@ -88,6 +88,18 @@ export const basicQuests = questDefinitions.map((quest) => {
       !(card.level === null && "bossQuest" in quest && quest.bossQuest))
   )
     throw new Error(`${quest.id} 任务目录缺印刷卡或等级不一致`);
+  if (quest.expeditionRegion === "warrens" && quest.level === 1) {
+    const parsed = roomDistributionSchema.safeParse(
+      "distribution" in card ? card.distribution : undefined,
+    );
+    if (
+      !parsed.success ||
+      parsed.data.questId !== quest.id ||
+      parsed.data.randomizeNonObjective !== quest.distribution.randomizeNonObjective ||
+      !matchesQuestCounts(parsed.data.counts, quest.distribution.counts)
+    )
+      throw new Error(`${quest.id} 的出征定义与发布任务的房间分布不一致`);
+  }
   // 核心任务的分布来源只登记印刷定位；R/Q、图样哈希与审阅日期留在裁定和审阅文档。
   const corePage = /^quest:p(\d{3})$/.exec(quest.id)?.[1];
   if (corePage && quest.distribution.source !== `${QUEST_FRONT} p${Number(corePage)}`)

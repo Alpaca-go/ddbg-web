@@ -67,13 +67,16 @@ describe("Warrens I 级五张任务规范化", () => {
     expect(questsForCampaignLevel(1)).toHaveLength(5);
   });
 
-  it("p004 分布与登记表一致", () => {
-    const worm = built.cards.find((c) => c.id === "quest:warrens:p004")!;
-    expect(
-      warrensDistributionMatchesRegistry(
-        worm.distribution,
-        basicQuests.find((q) => q.id === worm.id)!.distribution,
-      ),
-    ).toBe(true);
+  it("五张 I 级任务出征定义与发布卡的房间分布一致", () => {
+    for (const card of built.cards) {
+      const quest = basicQuests.find((q) => q.id === card.id)!;
+      expect(
+        warrensDistributionMatchesRegistry(card.distribution, quest.distribution),
+        card.id,
+      ).toBe(true);
+      expect(card.distribution.randomizeNonObjective, card.id).toBe(
+        quest.distribution.randomizeNonObjective,
+      );
+    }
   });
 });

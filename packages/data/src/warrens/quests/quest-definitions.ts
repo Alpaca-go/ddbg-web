@@ -14,7 +14,6 @@ export const warrensQuestDefinitions = [
     roomsPerXp: 1,
     maxRooms: 3,
     expeditionRegion: "warrens" as const,
-    verifiedRuleRulings: ["Q-WARRENS-00", "Q-WARRENS-01"] as const,
     distribution: roomDistributionSchema.parse(porkChop),
   },
   {
@@ -25,7 +24,6 @@ export const warrensQuestDefinitions = [
     roomsPerXp: 2,
     maxRooms: 6,
     expeditionRegion: "warrens" as const,
-    verifiedRuleRulings: ["Q-WARRENS-00", "Q-WARRENS-02"] as const,
     distribution: roomDistributionSchema.parse(exploreTheSewers),
   },
   {
@@ -35,7 +33,6 @@ export const warrensQuestDefinitions = [
     xpKind: "flat" as const,
     flatXp: 3 as const,
     expeditionRegion: "warrens" as const,
-    verifiedRuleRulings: ["Q-WARRENS-00", "Q-WARRENS-03", "Q-WARRENS-04"] as const,
     distribution: roomDistributionSchema.parse(familyTrinkets),
   },
   {
@@ -47,7 +44,6 @@ export const warrensQuestDefinitions = [
     maxRooms: 3,
     expeditionRegion: "warrens" as const,
     setAsideRoomCardId: "room:warrens:08" as const,
-    verifiedRuleRulings: ["Q-WARRENS-00", "Q-WARRENS-05", "Q-WARRENS-06"] as const,
     distribution: roomDistributionSchema.parse(wormSquash),
   },
   {
@@ -59,7 +55,6 @@ export const warrensQuestDefinitions = [
     maxRooms: 3,
     expeditionRegion: "warrens" as const,
     setAsideRoomCardId: "room:warrens:06" as const,
-    verifiedRuleRulings: ["Q-WARRENS-00", "Q-WARRENS-05", "Q-WARRENS-07"] as const,
     distribution: roomDistributionSchema.parse(disarmThem),
   },
   {
