@@ -11,6 +11,7 @@ import {
   isFormalCoveHigherTaskQuest,
   isSandboxCoveEmbarkQuest,
   isSandboxWealdEmbarkQuest,
+  warrensLevelOneQuestAwaitingReview,
 } from "./basic-quests";
 import type { ContentPackId } from "../content-packs";
 
@@ -23,8 +24,7 @@ export function expeditionLocationEmbarkBlockReason(
 ): string | null {
   if (expeditionRegion === "weald") return "Weald 任务未列入当前正式出征生产路径";
   if (expeditionRegion === "cove") return "Cove 任务未列入当前正式出征生产路径（R-272）";
-  if (expeditionRegion === "warrens")
-    return "Warrens 地点任务数据已登记，战役出征与运行时未开放（Q-WARRENS-00）";
+  if (expeditionRegion === "warrens") return "Warrens 正式出征未开放";
   return null;
 }
 
@@ -81,6 +81,12 @@ export function sandboxExpeditionEmbarkBlockReason(
     formalCoveStygianProductionEmbarkAllowed(expeditionRegion, questId, packs)
   )
     return null;
+  if (
+    expeditionRegion === "warrens" &&
+    packs?.includes("warrens") &&
+    warrensLevelOneQuestAwaitingReview(questId)
+  )
+    return "Warrens I 级任务内容尚待核准，正式出征未开放";
   return expeditionLocationEmbarkBlockReason(expeditionRegion);
 }
 

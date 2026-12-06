@@ -110,6 +110,12 @@ export const basicQuests = questDefinitions.map((quest) => {
   return { ...quest, printedName: card.name, restPoints: card.restPoints };
 });
 
+export function warrensLevelOneQuestAwaitingReview(questId: string): boolean {
+  return warrensQuestCards.cards.some(
+    (card) => card.id === questId && card.pendingConfirmation.length > 0,
+  );
+}
+
 export type BasicQuestId = (typeof basicQuests)[number]["id"];
 export type CampaignLevel = 1 | 2 | 3;
 

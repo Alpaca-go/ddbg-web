@@ -1,6 +1,6 @@
 # Warrens 开发计划
 
-Warrens 内容目录已合入 `origin/main`（`f3b6b18d`）。以主干为后续 PR 目标。首个里程碑是从网页完成 I 级普通出征并回村，保存后能按命令日志重放。
+Warrens 内容目录与出征来源接线已合入 `origin/main`（`304cc798`）。后续在主干上分步开发。首个里程碑是从网页完成 I 级普通出征并回村，保存后能按命令日志重放。
 
 ## 当前进度
 
@@ -9,6 +9,7 @@ Warrens 内容目录已合入 `origin/main`（`f3b6b18d`）。以主干为后续
 - 2026-12-06 已通过 6 个文件、30 项定向测试，含 Cove 奇物结算及战役回放。类型检查、lint 和生产构建通过。
 - 任务 p004、p005、p006 和 p013 的旁置房间已改用规范房间号。出征来源加载时会校验旁置目标属于普通房、板块和房间的编号及 Boss 分类一致，以及 Stygian 替换目标是同号普通房。 [房间 ID 规范](../id-naming-rules.md#6-交叉引用与存档)
 - 房间引用批次已通过 17 个文件、57 项定向测试，含目录完整性和 Cove 战役回放。类型检查、lint 和生产构建通过。
+- 五张 I 级任务会在加载时校验出征定义与发布卡的房间分布。正式入口根据发布卡的待确认状态报告拒绝原因。五张卡均仍有待确认项。本批通过 18 个文件、67 项定向测试，含首趟出征入口和 Cove 战役回放。
 - 首条出征优先复核 `quest:warrens:p001`，以 `quest:warrens:p002` 为备选。这两张卡的特殊规则行均为空。p001 的巢穴分布标记待复核（Q-WARRENS-01），p002 的黑暗房分布标记待复核（Q-WARRENS-02）。 [p001 分布](../../packages/data/normalized/extension/warrens/pork_chop_distribution.json) · [p002 分布](../../packages/data/normalized/extension/warrens/explore_the_sewers_distribution.json)
 
 | 内容           | 当前状态                                                                  |

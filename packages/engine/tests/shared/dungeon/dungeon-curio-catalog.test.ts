@@ -141,5 +141,8 @@ it("Warrens 已能组奇物牌堆，正式出征仍受地点准入校验", () =>
       "core",
       "warrens",
     ]),
-  ).toThrow(/Warrens.*未开放/);
+  ).toThrow(/Warrens I 级任务内容尚待核准/);
+  expect(() =>
+    createCampaignQuest(1237, "quest:warrens:p001", "standard", coreParty, sources, ["core"]),
+  ).toThrow(/Warrens 正式出征未开放/);
 });
