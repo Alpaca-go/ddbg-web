@@ -5,8 +5,10 @@ Warrens 内容目录已合入 `origin/main`（`f3b6b18d`）。以主干为后续
 ## 当前进度
 
 - `c1a9968d` 将已发布的房间、板块、奇物、怪物与冲压板目录接入网页战役来源，按内容包选择过滤。
-- 本批接通奇物牌堆组装和状态校验。目录由 8 张通用牌和 16 张当地牌组成。错误地点、重复牌和未启用的内容包均不能通过校验。现有出征入口仍关闭 Warrens 正式任务。
+- `a633da7e` 接通奇物牌堆组装和状态校验。目录由 8 张通用牌和 16 张当地牌组成。错误地点、重复牌和未启用的内容包均不能通过校验。现有出征入口仍关闭 Warrens 正式任务。
 - 2026-12-06 已通过 6 个文件、30 项定向测试，含 Cove 奇物结算及战役回放。类型检查、lint 和生产构建通过。
+- 任务 p004、p005、p006 和 p013 的旁置房间已改用规范房间号。出征来源加载时会校验旁置目标属于普通房、板块和房间的编号及 Boss 分类一致，以及 Stygian 替换目标是同号普通房。 [房间 ID 规范](../id-naming-rules.md#6-交叉引用与存档)
+- 房间引用批次已通过 17 个文件、57 项定向测试，含目录完整性和 Cove 战役回放。类型检查、lint 和生产构建通过。
 - 首条出征优先复核 `quest:warrens:p001`，以 `quest:warrens:p002` 为备选。这两张卡的特殊规则行均为空。p001 的巢穴分布标记待复核（Q-WARRENS-01），p002 的黑暗房分布标记待复核（Q-WARRENS-02）。 [p001 分布](../../packages/data/normalized/extension/warrens/pork_chop_distribution.json) · [p002 分布](../../packages/data/normalized/extension/warrens/explore_the_sewers_distribution.json)
 
 | 内容           | 当前状态                                                                  |
