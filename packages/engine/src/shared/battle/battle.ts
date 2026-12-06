@@ -307,11 +307,9 @@ export type BattleState = BattleSetup & {
   readonly infectedOakDisinfected?: true;
   /** Cove p005：本场战斗已净化 Eldritch Sign。 */
   readonly coveEldritchPurifiedThisBattle?: true;
-  /** R-156：Vault 抽牌队列中尚未处理的 III 级饰品 id。 */
-  readonly eldritchVaultDrawsRemaining?: number;
+  /** R-156、R-289：Eldritch Vault 本次抽出的 III 级饰品候选（未选饰品洗回牌堆）。 */
+  readonly eldritchVaultOffer?: { readonly cardIds: readonly string[] };
   readonly eldritchVaultReward?: true;
-  /** Q-141：使用 Vault 时使用者要承受的压力（= 在场英雄数），在处理完抽牌后结算。 */
-  readonly eldritchVaultStress?: number;
   /** Prophet · Wooden Pew 区域标记（不占容量、非可选目标；room 代币）。 */
   readonly woodenPews?: readonly {
     readonly areaId: string;

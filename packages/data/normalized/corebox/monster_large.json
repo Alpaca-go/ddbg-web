@@ -33971,7 +33971,7 @@
    },
    "rules": {
     "resistances": [
-     "buff"
+     "debuff"
     ],
     "immunities": [
      "stun"

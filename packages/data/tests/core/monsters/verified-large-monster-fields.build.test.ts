@@ -242,9 +242,13 @@ it("R-187：Gestating Heart Speed0、四姿态固定 Dispersion", () => {
       });
   }
 });
-it("R-187：Heart of Darkness Speed0、四姿态十骰面", () => {
+it("R-187 / R-288：Heart of Darkness Speed0、四姿态十骰面与减益抗性/眩晕位移免疫", () => {
   const card = built.monster_large.cards.find((c) => c.id === "monster_large:p020")!;
   expect(card.speed).toBe(0);
+  expect(card.rules?.resistances).toEqual(["debuff"]);
+  expect(card.rules?.immunities).toEqual(["stun"]);
+  expect(card.rules?.shuffleResist).toBe(false);
+  expect(card.rules?.shuffleImmune).toBe(true);
   for (const stance of ["aggressive", "defensive", "ranged", "support"] as const) {
     for (let roll = 1; roll <= 10; roll++) {
       const slot = roll <= 4 ? 1 : roll <= 7 ? 2 : 3;

@@ -6,10 +6,7 @@ import { finishTurn } from "../dungeon/encounter";
 import { triggerBattlePassive } from "./battle-passive";
 import { pressureCasualties, resolveBattlePressure } from "../core/pressure";
 import { endAfterCasualties, removeCasualties } from "../dungeon/encounter";
-import {
-  clearEldritchVaultReward,
-  drawNextEldritchVaultTrinket,
-} from "../../core/rooms/darkest-03-eldritch-vault-battle";
+import { resolveEldritchVaultChoice } from "../../core/rooms/darkest-03-eldritch-vault-battle";
 
 const heroes = (battle: BattleState) =>
   battle.entities
@@ -58,45 +55,6 @@ function pendingTrinket(
   prompt = "Loot the Chest",
 ): ApplyResult {
   return openBattleTrinketChoice(state, actorId, prompt, events);
-}
-
-function continueVaultDraws(state: GameState, actorId: string, events: GameEvent[]): ApplyResult {
-  const b = state.battle!;
-  if ((b.eldritchVaultDrawsRemaining ?? 0) > 0) {
-    const next = drawNextEldritchVaultTrinket(state, actorId);
-    return { ...next, events: [...events, ...next.events] };
-  }
-  const stress = b.eldritchVaultStress ?? 0;
-  let cleared = clearEldritchVaultReward(state);
-  let merged = events;
-  if (stress > 0) {
-    // Q-141：使用 Vault 的承受压力 = 在场英雄数；装备再 +2 由饰品选项处理。
-    const passive = triggerBattlePassive(cleared.battle!, cleared.seed, [actorId], {
-      type: "stress",
-      amount: stress,
-    });
-    if (passive.status === "refused") return rejectBattleCommand(state, passive.reason);
-    const pressure = resolveBattlePressure({
-      state: { ...cleared, battle: passive.battle },
-      events: [
-        ...events,
-        ...passive.events,
-        {
-          type: "areaStressResolved",
-          actorId,
-          message: `Eldritch Vault：使用房间承受压力 +${stress}`,
-        },
-      ],
-    });
-    if (pressure.events.some((event) => event.type === "commandRefused")) return pressure;
-    if (pressure.state.battle?.pending) return pressure;
-    cleared = pressure.state;
-    merged = [...pressure.events];
-  }
-  const turn = cleared.battle?.encounter?.turn;
-  return turn?.type === "hero" && turn.actions === 0
-    ? finishTurn(cleared, turn.actorId, merged)
-    : { state: cleared, events: merged };
 }
 
 /** Stygian 宝箱与秘库先支付两行动及压力。调用方只给存活使用者开启抽牌。 */
@@ -203,73 +161,31 @@ export function lootTreasureChest(state: GameState, actorId: string): ApplyResul
 }
 
 export function resolveBattleTrinketChoice(state: GameState, optionId: string): ApplyResult {
-  const b = state.battle!,
-    pending = b.pending,
+  const b = state.battle!;
+  if (b.eldritchVaultOffer) return resolveEldritchVaultChoice(state, optionId);
+  const pending = b.pending,
     turn = b.encounter?.turn;
-  const vault = b.eldritchVaultReward === true;
-  const delegatedVault =
-    vault &&
-    b.areas.some((area) => area.eldritchVaultPayBeforeDraw) &&
-    b.entities.some((e) => turn?.type === "hero" && e.id === turn.actorId && e.dead);
   if (
     pending?.type !== "trinketReward" ||
     turn?.type !== "hero" ||
-    (turn.actorId !== pending.actorId && !delegatedVault) ||
+    turn.actorId !== pending.actorId ||
     !b.trinkets ||
-    (!b.lootChestUsed && !vault) ||
+    !b.lootChestUsed ||
     b.trinkets.incoming?.actorId !== pending.actorId
   )
     return rejectBattleCommand(state, "饰品获得上下文无效");
-  const option = trinketOptions(b.trinkets, heroes(b)).find((o) => o.id === optionId);
   const chosen = chooseTrinket(b.trinkets, heroes(b), optionId);
   if (chosen.status === "refused") return rejectBattleCommand(state, chosen.reason);
-  let next: GameState = { ...state, battle: { ...b, trinkets: chosen.pool, pending: null } };
+  const next: GameState = { ...state, battle: { ...b, trinkets: chosen.pool, pending: null } };
   const events: GameEvent[] = [
     {
       type: "roomInteractionResolved",
       actorId: pending.actorId,
       message: chosen.pool.incoming
         ? "饰品转交／腾位完成，继续处理原入牌；不重抽、不重复扣行动"
-        : vault
-          ? "Eldritch Vault 饰品处置完成；装备正置，不自动使用能力或翻面"
-          : "饰品获得选择完成；新装备正置，不自动使用能力或翻面",
+        : "饰品获得选择完成；新装备正置，不自动使用能力或翻面",
     },
   ];
   if (chosen.pool.incoming) return pendingTrinket(next, pending.actorId, events);
-  if (vault && option?.action.type === "equip") {
-    const equipHero = option.action.heroId;
-    const paid = triggerBattlePassive({ ...next.battle! }, state.seed, [equipHero], {
-      type: "stress",
-      amount: 2,
-    });
-    if (paid.status === "refused") return rejectBattleCommand(state, paid.reason);
-    const pressure = resolveBattlePressure({
-      state: {
-        ...next,
-        battle: {
-          ...paid.battle,
-          trinkets: paid.battle.trinkets ?? b.trinkets!,
-        },
-      },
-      events: [
-        ...events,
-        ...paid.events,
-        {
-          type: "roomInteractionResolved",
-          actorId: pending.actorId,
-          message: `Eldritch Vault：${equipHero} 装备饰品，压力 +2`,
-        },
-      ],
-    });
-    const refused = pressure.events.find((e) => e.type === "commandRefused");
-    if (refused) return rejectBattleCommand(state, refused.message);
-    const result = removeCasualties(pressure, pressureCasualties(b, pressure));
-    const ended = endAfterCasualties(result);
-    if (ended) return ended;
-    next = result.state;
-    events.length = 0;
-    events.push(...result.events);
-  }
-  if (vault) return continueVaultDraws(next, pending.actorId, events);
   return turn.actions === 0 ? finishTurn(next, pending.actorId, events) : { state: next, events };
 }

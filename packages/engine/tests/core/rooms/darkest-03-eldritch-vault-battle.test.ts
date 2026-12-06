@@ -101,7 +101,7 @@ it("R-156：Eldritch Vault 参战闸门与 E 区投影", () => {
   expect(areas.filter((a) => a.eldritchVaultTrinkets).map((a) => a.id)).toEqual(["E"]);
 });
 
-it("R-156：花 2 行动按在场英雄数抽 III 级饰品；装备压力 +2", () => {
+it("R-289：花 2 行动抽存活英雄数量张 III 级饰品；择一装备 +2 压力，未选饰品洗回牌堆", () => {
   expect(savedCommandSchema.parse({ type: "eldritchVault", actorId: "hero-0" })).toEqual({
     type: "eldritchVault",
     actorId: "hero-0",
@@ -110,37 +110,86 @@ it("R-156：花 2 行动按在场英雄数抽 III 级饰品；装备压力 +2", 
   expect(opened.pendingChoice).toBeDefined();
   expect(opened.state.battle!.encounter!.turn).toMatchObject({ type: "hero", actions: 0 });
   expect(opened.state.battle!.eldritchVaultReward).toBe(true);
-  expect(opened.state.battle!.eldritchVaultDrawsRemaining).toBe(3);
+  expect(opened.state.battle!.eldritchVaultOffer?.cardIds).toHaveLength(4);
+  const drawnIds = opened.state.battle!.eldritchVaultOffer!.cardIds;
+
+  const equipOpt = opened.pendingChoice!.options.find((o) => o.id.startsWith("equip:"))!;
+  const chosenCardId = equipOpt.id.slice("equip:".length);
   const equip = applyCommand(opened.state, {
     type: "resolveChoice",
     choiceId: opened.pendingChoice!.id,
-    optionId: opened.pendingChoice!.options.find((o) => o.id.startsWith("equip:"))!.id,
+    optionId: equipOpt.id,
   });
+  expect(equip.events.some((e) => e.type === "commandRefused")).toBe(false);
   const hero = equip.state.battle!.entities.find((e) => e.id === "hero-0")!;
   expect(hero.stress).toBe(2);
-  expect(equip.state.battle!.pending?.type).toBe("trinketReward");
-});
-
-it("R-156：逐个处置全部饰品后移除Vault临时字段，不能重复处置", () => {
-  let result = applyCommand(vaultFixture(), { type: "eldritchVault", actorId: "hero-0" });
-  for (let count = 0; count < 4; count++) {
-    const choice = result.pendingChoice!;
-    expect(choice).toBeDefined();
-    result = applyCommand(result.state, {
-      type: "resolveChoice",
-      choiceId: choice.id,
-      optionId: "discard-new",
-    });
+  expect(equip.state.battle!.pending).toBeNull();
+  expect(equip.state.battle).not.toHaveProperty("eldritchVaultOffer");
+  expect(equip.state.battle).not.toHaveProperty("eldritchVaultReward");
+  // 所选饰品已装备在 hero-0，其余 3 张未选饰品洗回 III 级牌堆，不在弃牌堆
+  expect(equip.state.battle!.trinkets!.held).toContainEqual({
+    cardId: chosenCardId,
+    heroId: "hero-0",
+    face: "upright",
+  });
+  const level3 = equip.state.battle!.trinkets!.inactive!.find((p) => p.level === 3)!;
+  expect(level3.discard).toEqual([]);
+  expect(level3.deck).toHaveLength(11);
+  for (const unselected of drawnIds.filter((id) => id !== chosenCardId)) {
+    expect(level3.deck).toContain(unselected);
   }
-  expect(result.state.battle).not.toHaveProperty("eldritchVaultDrawsRemaining");
-  expect(result.state.battle).not.toHaveProperty("eldritchVaultReward");
-  expect(result.state.battle).not.toHaveProperty("eldritchVaultStress");
-  expect(result.state.battle!.entities.find((entity) => entity.id === "hero-0")!.stress).toBe(4);
-  expect(result.state.battle?.pending).toBeNull();
-  expect(result.events.some((e) => e.type === "commandRefused")).toBe(false);
 });
 
-it.each([false, true])("Stygian 秘库预付压力，装备时使用者阵亡 %s，仍处置四张", (dies) => {
+it("R-289：一张也不选时不加压力，全部抽出的 III 级饰品洗回牌堆", () => {
+  const opened = applyCommand(vaultFixture(), { type: "eldritchVault", actorId: "hero-0" });
+  const drawnIds = opened.state.battle!.eldritchVaultOffer!.cardIds;
+  expect(drawnIds).toHaveLength(4);
+  const skipped = applyCommand(opened.state, {
+    type: "resolveChoice",
+    choiceId: opened.pendingChoice!.id,
+    optionId: "skip",
+  });
+  expect(skipped.events.some((e) => e.type === "commandRefused")).toBe(false);
+  expect(skipped.state.battle!.entities.find((e) => e.id === "hero-0")!.stress).toBe(0);
+  expect(skipped.state.battle!.trinkets!.held).toEqual([]);
+  const level3 = skipped.state.battle!.trinkets!.inactive!.find((p) => p.level === 3)!;
+  expect(level3.discard).toEqual([]);
+  expect(level3.deck).toHaveLength(12);
+  for (const id of drawnIds) expect(level3.deck).toContain(id);
+  expect(skipped.state.battle!.pending).toBeNull();
+});
+
+it("R-289：槽位已满时可替换原装备（+2 压力，原饰品进弃牌，未选饰品洗回牌堆）", () => {
+  const base = vaultFixture();
+  const heldCardId = base.battle!.trinkets!.cards.find(
+    (c) => c.level === 1 && !c.verification.unverified,
+  )!.id;
+  const fullHeroState: GameState = {
+    ...base,
+    battle: {
+      ...base.battle!,
+      trinkets: {
+        ...base.battle!.trinkets!,
+        held: [{ cardId: heldCardId, heroId: "hero-0", face: "upright" }],
+      },
+    },
+  };
+  const opened = applyCommand(fullHeroState, { type: "eldritchVault", actorId: "hero-0" });
+  const replaceOpt = opened.pendingChoice!.options.find((o) => o.id.startsWith("replace:"))!;
+  expect(replaceOpt).toBeDefined();
+  const replaced = applyCommand(opened.state, {
+    type: "resolveChoice",
+    choiceId: opened.pendingChoice!.id,
+    optionId: replaceOpt.id,
+  });
+  expect(replaced.events.some((e) => e.type === "commandRefused")).toBe(false);
+  expect(replaced.state.battle!.entities.find((e) => e.id === "hero-0")!.stress).toBe(2);
+  expect(replaced.state.battle!.trinkets!.discard).toContain(heldCardId);
+  expect(replaced.state.battle!.trinkets!.held).toHaveLength(1);
+  expect(replaced.state.battle!.trinkets!.held[0]!.cardId).not.toBe(heldCardId);
+});
+
+it.each([false, true])("Stygian 秘库预付压力，装备时使用者阵亡 %s", (dies) => {
   const s = vaultFixture();
   const b = s.battle!;
   const state = {
@@ -166,23 +215,22 @@ it.each([false, true])("Stygian 秘库预付压力，装备时使用者阵亡 %s
   const actor = () => result.state.battle!.entities.find((e) => e.id === "hero-0")!;
   expect(actor().stress).toBe(dies ? 8 : 4);
   expect(result.state.battle!.encounter!.turn).toMatchObject({ actions: 0 });
-  for (let count = 0; count < 4; count++) {
-    const choice = result.state.battle!.pending!.choice;
+  const choice = result.state.battle!.pending!.choice;
+  const optId = dies ? choice.options.find((o) => o.id.startsWith("equip:"))!.id : "skip";
+  result = applyCommand(result.state, {
+    type: "resolveChoice",
+    choiceId: choice.id,
+    optionId: optId,
+  });
+  expect(result.events.find((event) => event.type === "commandRefused")).toBeUndefined();
+  const death = result.state.dungeon!.deathTrinketChoice;
+  if (death) {
     result = applyCommand(result.state, {
       type: "resolveChoice",
-      choiceId: choice.id,
-      optionId: dies && count === 0 ? "equip:hero-0" : "discard-new",
+      choiceId: death.id,
+      optionId: "discard",
     });
     expect(result.events.find((event) => event.type === "commandRefused")).toBeUndefined();
-    const death = result.state.dungeon!.deathTrinketChoice;
-    if (death) {
-      result = applyCommand(result.state, {
-        type: "resolveChoice",
-        choiceId: death.id,
-        optionId: "discard",
-      });
-      expect(result.events.find((event) => event.type === "commandRefused")).toBeUndefined();
-    }
   }
   expect(actor().dead).toBe(dies);
   if (!dies) expect(actor().stress).toBe(4);

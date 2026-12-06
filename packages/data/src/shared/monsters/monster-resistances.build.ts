@@ -16,7 +16,11 @@ export type MonsterDefence = {
   readonly shuffleImmune: boolean;
 };
 
-export type MonsterResistanceEntry = MonsterDefence & { readonly id: string };
+export type MonsterResistanceEntry = MonsterDefence & {
+  readonly id: string;
+  /** 仅当单卡印刷图标在全局词典中映射不同但已逐卡裁定时，用于核对原始图标不漂移。 */
+  readonly printedResistances?: readonly StatusKindValue[];
+};
 
 type DefenceIcon = { readonly key: string | null; readonly naming: string };
 
@@ -75,8 +79,9 @@ export function applyMonsterResistances<
     if (!entry) return card;
     const expected = expectedMonsterDefence(card as MonsterCardWithDefence);
     if (!expected) throw new Error(`${card.id} 抗性 / 免疫不能结构化`);
+    const expectedResistances = entry.printedResistances ?? entry.resistances;
     if (
-      JSON.stringify(entry.resistances) !== JSON.stringify(expected.resistances) ||
+      JSON.stringify(expectedResistances) !== JSON.stringify(expected.resistances) ||
       JSON.stringify(entry.immunities) !== JSON.stringify(expected.immunities) ||
       entry.shuffleResist !== expected.shuffleResist ||
       entry.shuffleImmune !== expected.shuffleImmune
