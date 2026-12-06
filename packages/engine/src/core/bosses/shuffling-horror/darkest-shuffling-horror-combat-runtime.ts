@@ -1,3 +1,4 @@
+import { compareCodeUnits } from "../../../shared/core/stable-json";
 import {
   ECHOING_DISASSEMBLY_SLOT,
   ECHOING_LIGHT,
@@ -205,7 +206,7 @@ function livingHeroes(battle: BattleState): BattleEntity[] {
     .sort(
       (a, b) =>
         STANCE_ORDER.indexOf(a.stance!) - STANCE_ORDER.indexOf(b.stance!) ||
-        a.id.localeCompare(b.id),
+        compareCodeUnits(a.id, b.id),
     );
 }
 

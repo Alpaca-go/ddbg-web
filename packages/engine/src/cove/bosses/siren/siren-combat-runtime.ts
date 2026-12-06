@@ -71,7 +71,8 @@ export function applySirenRulebook31Summon(
 ): ApplyResult {
   const scriptId = resolveEncounterBossScriptId(state);
   if (!isSirenScript(scriptId)) return { state, events: [] };
-  const script = getBossScript(scriptId)!;
+  const script = getBossScript(scriptId);
+  if (!script) return { state, events: [] };
   const plan = readSirenSummonPlan(script, skillSlot, purpose);
   if (!plan || plan.miniaturePlacement !== "stanceArea") {
     return {

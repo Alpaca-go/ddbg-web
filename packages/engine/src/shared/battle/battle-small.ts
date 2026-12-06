@@ -1,4 +1,5 @@
 import { shriekerINestAllowsEntry } from "../../weald/bosses/shrieker/shrieker-i-nest";
+import { compareCodeUnits } from "../core/stable-json";
 import type { BattleEntity, BattleState } from "./battle";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
 import { rejectBattleCommand } from "./battle";
@@ -44,7 +45,7 @@ export function displaceSmallForHero(
     .filter(
       (o) => occupancy(area.id) - slots(living.find((e) => e.id === o.entityId)!) <= area.capacity!,
     )
-    .sort((a, c) => a.id.localeCompare(c.id));
+    .sort((a, c) => compareCodeUnits(a.id, c.id));
   if (!options.length) return rejectBattleCommand(state, "Small 没有合法相邻去处；不能结束回合");
   if (optionId !== undefined && !options.some((o) => o.id === optionId))
     return rejectBattleCommand(state, "选择的 Small / 相邻区域无效");

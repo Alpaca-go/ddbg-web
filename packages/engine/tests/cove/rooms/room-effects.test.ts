@@ -555,7 +555,7 @@ describe("Cove 房间运行时差异", () => {
       ...base,
       battle: {
         ...base.battle!,
-        conditions: coreQuestSources.catalog.conditions,
+        conditions: coreQuestSources.catalog.conditions!,
         entities: base.battle!.entities.map((e) =>
           e.id === "h0" ? { ...e, areaId: effect.cursedIdolAreaId } : e,
         ),

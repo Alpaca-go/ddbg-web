@@ -445,7 +445,7 @@ export function playMonsterSkill(
     result.resolution.outcome !== "miss";
   const applied: ApplyResult = {
     state: {
-      ...state,
+      ...pressure.state,
       battle: {
         ...pressure.state.battle!,
         pending: null,

@@ -1,4 +1,5 @@
 import { distance, rejectBattleCommand } from "../../shared/battle/battle";
+import { compareCodeUnits } from "../../shared/core/stable-json";
 import type { BattleArea, BattleState } from "../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import { clearAncestorConditions } from "./ruins-07-tomb-of-ancestor-battle";
@@ -140,7 +141,7 @@ export function moveInvokingMonster(
           .filter((area) => occupancy(area!.id) + slots(entity) <= area!.capacity!)
           .map((area) => ({ id: `${entity.id}->${area!.id}`, entityId: entity.id, to: area!.id })),
       )
-      .sort((a, b) => a.id.localeCompare(b.id));
+      .sort((a, b) => compareCodeUnits(a.id, b.id));
     if (!candidates.length)
       return rejectBattleCommand(state, "挤出角色没有合法相邻去处；保留移动、RNG 与回合");
     if (

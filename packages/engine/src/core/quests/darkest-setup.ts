@@ -1,5 +1,6 @@
 import { readDarkestBossEncounter } from "../bosses/darkest/darkest-content";
 import { readRoomTile } from "../../shared/core/room-tile-selection";
+import { compareCodeUnits } from "../../shared/core/stable-json";
 import { prepareDarkestObjectiveBossRoom } from "../bosses/darkest/darkest-mid-boss-runtime";
 import poolFile from "../../../../data/normalized/corebox/darkest_monster_pool.json";
 import trinketFile from "../../../../data/normalized/corebox/trinket.json";
@@ -45,7 +46,7 @@ export function placeDarkestRooms(seed: number, kinds: readonly RoomTokenKind[],
   };
   const maps = coreQuestMapLayouts()
     .filter((l) => l.id in R121_BOSS_SLOT_LAYOUTS)
-    .sort((a, b) => a.id.localeCompare(b.id));
+    .sort((a, b) => compareCodeUnits(a.id, b.id));
   if (
     maps.length !== 2 ||
     kinds.length !== 16 ||

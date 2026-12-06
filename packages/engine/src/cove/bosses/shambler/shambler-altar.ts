@@ -77,6 +77,7 @@ export function useShamblersAltar(
     actor.areaId !== tileSection ||
     !area?.shamblerAltar ||
     battle.pending ||
+    battle.skillPrefix ||
     battle.shuffleIntents.length ||
     battle.shuffleContinuation
   ) {

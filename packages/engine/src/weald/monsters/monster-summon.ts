@@ -1,4 +1,5 @@
 import { monsterShuffleResist } from "../../shared/core/monster-defence";
+import { compareCodeUnits } from "../../shared/core/stable-json";
 import { planSummonCrowding } from "../../shared/core/summon-crowding";
 import { distance, rejectBattleCommand } from "../../shared/battle/battle";
 import type { BattleEntity, BattleState } from "../../shared/battle/battle";
@@ -157,7 +158,7 @@ export function resolveWealdSummonAreaPlacement(
           areaId: a.areaId,
         }));
     })
-    .sort((a, b) => a.id.localeCompare(b.id));
+    .sort((a, b) => compareCodeUnits(a.id, b.id));
   if (!options.length) return { status: "refused", message: "Weald 召唤：挤占没有最近可用区域" };
   if (optionId !== undefined && !options.some((o) => o.id === optionId))
     return { status: "refused", message: "Weald 召唤：挤占选择已过期" };

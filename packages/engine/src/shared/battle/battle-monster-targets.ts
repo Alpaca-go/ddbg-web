@@ -307,7 +307,7 @@ export function playMonsterSkillTargets(
   };
   const applied = {
     state: {
-      ...state,
+      ...pressure.state,
       battle: {
         ...pressure.state.battle!,
         monsterAction: null,

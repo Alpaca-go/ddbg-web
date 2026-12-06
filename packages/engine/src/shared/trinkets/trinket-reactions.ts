@@ -191,10 +191,25 @@ function clean(state: GameState): GameState {
   const d = state.dungeon;
   const { trinketRuntime: _runtime, ...dungeon } = d ?? {};
   void _runtime;
+  const hold = state.inventoryOverflowHold;
+  const cleanedHold =
+    hold?.battlePending?.type === "damageStone"
+      ? {
+          ...hold,
+          battlePending: {
+            ...hold.battlePending,
+            prefix: {
+              ...hold.battlePending.prefix,
+              original: cleanBattle(hold.battlePending.prefix.original),
+            },
+          },
+        }
+      : hold;
   return {
     ...state,
     ...(state.battle ? { battle: cleanBattle(state.battle) } : {}),
     ...(d ? { dungeon: dungeon as DungeonState } : {}),
+    ...(cleanedHold !== hold ? { inventoryOverflowHold: cleanedHold } : {}),
   };
 }
 export function runTrinketCommand(

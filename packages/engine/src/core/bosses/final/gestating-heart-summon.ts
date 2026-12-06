@@ -1,5 +1,6 @@
 import { GESTATING_HEART_DISPERSION } from "../../../../../data/src/core/bosses/final/gestating-heart";
 import { planSummonCrowding } from "../../../shared/core/summon-crowding";
+import { compareCodeUnits } from "../../../shared/core/stable-json";
 import poolFile from "../../../../../data/normalized/corebox/darkest_monster_pool.json";
 import { darkestMonsterPoolFileSchema } from "../../../../../data/src/core/monsters/darkest-monster-pool";
 import {
@@ -22,7 +23,7 @@ const STANCE_ORDER: readonly SkillStance[] = ["aggressive", "defensive", "ranged
 const DARKEST_SUMMON_POOL = darkestMonsterPoolFileSchema.parse(poolFile).cards;
 /** 按 combatCardId 字典序固定，使同一种子和游标产生相同抽选结果。 */
 const DARKEST_SUMMON_POOL_CARD_IDS = [...DARKEST_SUMMON_POOL.map((card) => card.combatCardId)].sort(
-  (a, b) => a.localeCompare(b),
+  (a, b) => compareCodeUnits(a, b),
 );
 
 function summonActive(state: GameState): boolean {

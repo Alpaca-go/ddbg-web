@@ -1,4 +1,5 @@
 import { withFanaticRules } from "../../core/bosses/fanatic/fanatic-rules-compat";
+import { compareCodeUnits } from "../core/stable-json";
 import { restoreLegacyWealdTargets } from "../../weald/monsters/weald-target-compat";
 import { withCoreMonsterHeaderRules } from "../../core/monsters/core-monster-header-compat";
 import { upgradeLegacyCoreBossDungeon } from "../../core/bosses/legacy-save-metadata";
@@ -37,7 +38,7 @@ function canonical(value: unknown): string {
       return Object.fromEntries(
         Object.entries(v)
           .filter(([, field]) => field !== undefined)
-          .sort(([a], [b]) => a.localeCompare(b))
+          .sort(([a], [b]) => compareCodeUnits(a, b))
           .map(([key, field]) => [
             key,
             // R-231：仅兼容中文图标说明；规则键、数值、数组顺序和其他字段不变。

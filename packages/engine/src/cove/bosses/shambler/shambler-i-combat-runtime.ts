@@ -189,8 +189,9 @@ export function chainShamblerTentacleAfterMonsterSkill(
   if (!shamblerSkillShouldSummonTentacles(result.state, actorId, skillSlot)) return result;
   const battle = result.state.battle;
   if (!battle) return result;
-  const scriptId = resolveEncounterBossScriptId(result.state)!;
-  const script = getBossScript(scriptId)!;
+  const scriptId = resolveEncounterBossScriptId(result.state);
+  const script = scriptId ? getBossScript(scriptId) : undefined;
+  if (!scriptId || !script) return result;
   const tentacleId = tentacleCardIdForScript(scriptId);
   const vacant = vacantTentacleStances(battle, tentacleId);
   const summoned = appendTentacles(

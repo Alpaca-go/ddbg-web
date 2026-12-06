@@ -1,4 +1,5 @@
 import type { BattleArea, BattleEntity } from "../battle/battle";
+import { compareCodeUnits } from "./stable-json";
 
 const stances = ["aggressive", "defensive", "ranged", "support"];
 const width = (e: BattleEntity) => (e.side === "hero" ? 1 : (e.stanceSlots ?? 1));
@@ -30,7 +31,7 @@ export function planCrowding(
       (a, b) =>
         Number(a.side !== "hero") - Number(b.side !== "hero") ||
         stances.indexOf(a.stance!) - stances.indexOf(b.stance!) ||
-        a.id.localeCompare(b.id),
+        compareCodeUnits(a.id, b.id),
     );
     const movers: BattleEntity[] = [];
     for (const e of ordered) {
@@ -51,7 +52,7 @@ export function planCrowding(
           free: (target?.capacity ?? 0) - residents.reduce((n, e) => n + width(e), 0),
         };
       })
-      .sort((a, b) => a.count - b.count || b.free - a.free || a.id.localeCompare(b.id));
+      .sort((a, b) => a.count - b.count || b.free - a.free || compareCodeUnits(a.id, b.id));
     while (candidates.length) {
       const best = candidates[0]!;
       const tied = candidates.filter((c) => c.count === best.count && c.free === best.free);

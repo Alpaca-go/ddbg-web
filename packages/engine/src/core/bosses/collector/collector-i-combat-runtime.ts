@@ -1,4 +1,5 @@
 import { planSummonCrowding } from "../../../shared/core/summon-crowding";
+import { compareCodeUnits } from "../../../shared/core/stable-json";
 import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import {
   RUINS_COMBAT_LEVELS,
@@ -120,7 +121,7 @@ function placeCollectedInNearestArea(battle: BattleState, preferredAreaId: strin
   if (nearest.length === 0) return { status: "invalid" as const };
   if (nearest.length === 1) return { battle, areaId: nearest[0]!.id };
 
-  nearest.sort((a, b) => a.id.localeCompare(b.id));
+  nearest.sort((a, b) => compareCodeUnits(a.id, b.id));
   const rng = createRng(seed);
   for (let i = 0; i < battle.rngCursor; i++) rng.next();
   return {
@@ -203,7 +204,7 @@ export function resolveCollectorCollectedAreaPlacement(
           areaId: a.areaId,
         }));
     })
-    .sort((a, b) => a.id.localeCompare(b.id));
+    .sort((a, b) => compareCodeUnits(a.id, b.id));
   if (!options.length)
     return {
       status: "refused",

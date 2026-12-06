@@ -1,4 +1,5 @@
 import { shriekerINestAllowsEntry } from "../../weald/bosses/shrieker/shrieker-i-nest";
+import { compareCodeUnits } from "../core/stable-json";
 import { isPounderMatchmanAction } from "../../weald/bosses/pounder/pounder-i-turn";
 import { withTeleporterAdjacency } from "../../core/rooms/darkest-06-teleporters-battle";
 import { isMonsterSupportSkill } from "./battle-monster-support";
@@ -539,7 +540,7 @@ export function moveMonsterToRange(
           )
           .map((area) => ({ id: `${entity.id}->${area!.id}`, entityId: entity.id, to: area!.id })),
       )
-      .sort((a, b) => a.id.localeCompare(b.id));
+      .sort((a, b) => compareCodeUnits(a.id, b.id));
     if (!candidates.length)
       return rejectBattleCommand(state, "挤出角色没有合法相邻去处；保留移动、RNG 与回合");
     if (

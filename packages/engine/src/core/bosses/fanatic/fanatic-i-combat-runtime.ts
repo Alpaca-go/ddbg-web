@@ -1,3 +1,4 @@
+import { compareCodeUnits } from "../../../shared/core/stable-json";
 import {
   PYRE_DODGE,
   PYRE_START_STANCE,
@@ -367,7 +368,7 @@ function nextAreaTowardHero(
   if (!candidates.length) return null;
   const best = Math.min(...candidates.map((entry) => entry.steps));
   const tied = candidates.filter((entry) => entry.steps === best && entry.steps < current);
-  tied.sort((left, right) => left.id.localeCompare(right.id));
+  tied.sort((left, right) => compareCodeUnits(left.id, right.id));
   return tied[0]?.id ?? null;
 }
 
@@ -392,7 +393,7 @@ function sentenceMoveDestination(
       return [];
     return [{ id: area.id, distanceToHero }];
   });
-  candidates.sort((a, b) => a.distanceToHero - b.distanceToHero || a.id.localeCompare(b.id));
+  candidates.sort((a, b) => a.distanceToHero - b.distanceToHero || compareCodeUnits(a.id, b.id));
   return candidates[0]?.id ?? actor.areaId;
 }
 
