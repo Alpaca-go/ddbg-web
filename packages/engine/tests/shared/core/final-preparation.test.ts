@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { applyCommand, type GameState, type Command } from "../../../src/shared/core/command";
 import { finalPreparationFixture } from "../../helpers/final-preparation";
-import { questSaveSchema } from "../../../../data/src/shared/quest-save";
+import { savedCommandSchema } from "../../../../data/src/shared/quest-save";
 import { currentHamletEvent } from "../../../src/shared/hamlet/hamlet-event";
 
 function ok(state: GameState, command: Command) {
@@ -60,7 +60,5 @@ it("未胜利、未发XP、待选、未回村和非最暗身份拒绝", () => {
     expect(applyCommand(state, { type: "beginFinalPreparation" }).state).toBe(state);
   }
   // 命令正式入存档白名单；不声称机制夹具有自然最暗胜利日志。
-  expect(
-    questSaveSchema.shape.commands.safeParse([{ type: "beginFinalPreparation" }]).success,
-  ).toBe(true);
+  expect(savedCommandSchema.safeParse({ type: "beginFinalPreparation" }).success).toBe(true);
 });

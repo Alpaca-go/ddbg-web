@@ -388,7 +388,7 @@ export const questStartSchema = z.strictObject({
     )
     .length(4),
 });
-export const questSaveSchema = z.strictObject({
+export const questSaveV1Schema = z.strictObject({
   format: z.literal("ddbg-core-quest"),
   version: z.literal(1),
   rulesVersion: z.enum(["core-quest-2026-10-14", "core-quest-r225-r227", "core-quest-r275"]),
@@ -402,5 +402,25 @@ export const questSaveSchema = z.strictObject({
   // 只用作回放一致性校验；读档状态始终由受校验命令重建，不信任快照。
   snapshot: z.json(),
 });
+
+export const questSaveV2Schema = z.strictObject({
+  format: z.literal("ddbg-core-quest"),
+  version: z.literal(2),
+  rulesVersion: z.enum(["core-quest-2026-10-14", "core-quest-r225-r227", "core-quest-r275"]),
+  campaignLevel: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  start: questStartSchema,
+  commands: z.array(savedCommandSchema).max(10000),
+  /** 剥离静态目录与中文 UI 文案后的纯规则态核心快照，供回放校验与排查。 */
+  snapshot: z.json(),
+  /** 纯规则态核心投影的规范化 SHA-256 摘要，与 snapshot 双重防篡改。 */
+  stateDigest: z.string().regex(/^sha256:[0-9a-f]{64}$/),
+});
+
+export const questSaveSchema = z.discriminatedUnion("version", [
+  questSaveV1Schema,
+  questSaveV2Schema,
+]);
 export type QuestStart = z.infer<typeof questStartSchema>;
+export type QuestSaveV1 = z.infer<typeof questSaveV1Schema>;
+export type QuestSaveV2 = z.infer<typeof questSaveV2Schema>;
 export type QuestSave = z.infer<typeof questSaveSchema>;

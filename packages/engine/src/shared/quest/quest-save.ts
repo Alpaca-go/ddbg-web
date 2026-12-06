@@ -18,8 +18,23 @@ import { RUINS_BOSS_CATALOG_CARD_IDS } from "../../core/bosses/ruins/ruins-comba
 import darkestPool from "../../../../data/normalized/corebox/darkest_monster_pool.json";
 import { upgradeTrinketR127Metadata } from "../../../../data/src/core/trinkets/trinket-save-upgrade";
 import { upgradeFallenHeroSnapshot } from "../../core/heroes/fallen-heroes";
-import { questSaveSchema, questStartSchema } from "../../../../data/src/shared/quest-save";
-import type { QuestSave, QuestStart } from "../../../../data/src/shared/quest-save";
+import {
+  questSaveSchema,
+  questSaveV1Schema,
+  questSaveV2Schema,
+  questStartSchema,
+} from "../../../../data/src/shared/quest-save";
+import type {
+  QuestSave,
+  QuestSaveV1,
+  QuestSaveV2,
+  QuestStart,
+} from "../../../../data/src/shared/quest-save";
+import {
+  canonicalJson,
+  computeRuleStateDigest,
+  projectRuleStateCore,
+} from "./rule-state-projection";
 import { createCoreDungeonQuest } from "../dungeon/dungeon-quest-entry";
 import type { CoreQuestSources } from "../dungeon/dungeon-quest-entry";
 import { readCampaignLevel } from "../hamlet/hamlet-campaign";
@@ -272,46 +287,7 @@ function upgradeFundraiserPrompt(snapshot: unknown): unknown {
   return { ...state, dungeon: { ...dungeon, pending: { ...pending, prompt: FUNDRAISER_PROMPT } } };
 }
 
-/** 大纲§3.3 / Phase4：种子+日志+版本快照；纯函数，不依赖浏览器存储。 */
-export function createQuestSave(
-  start: QuestStart,
-  commands: readonly Command[],
-  game: GameState,
-  sources: CoreQuestSources,
-): QuestSave {
-  if (!basicQuestEnabledForContentPacks(start.questId, start.contentPacks))
-    throw new Error("存档任务与开局内容包不一致，未保存");
-  if (
-    start.contentPacks &&
-    canonical(normalizeContentPacks(start.contentPacks)) !== canonical(game.dungeon?.contentPacks)
-  )
-    throw new Error("开局内容包与当前战役不一致，未保存");
-  const stygianRoomRules = start.stygianRoomRules ?? game.dungeon?.stygianRoomRules;
-  const save = questSaveSchema.parse({
-    format: "ddbg-core-quest",
-    version: 1,
-    rulesVersion: (game.dungeon?.contentPacks ?? start.contentPacks)?.includes("weald")
-      ? "core-quest-r275"
-      : "core-quest-r225-r227",
-    campaignLevel: readCampaignLevel(game.dungeon ?? {}),
-    start: questStartSchema.parse({
-      ...start,
-      coreMonsterHeaderRules: start.coreMonsterHeaderRules ?? "printed-v1",
-      collectorPlacementRules: start.collectorPlacementRules ?? "nearest-area",
-      fanaticRules: start.fanaticRules ?? "printed-immunity-and-speed",
-      shufflingHorrorRules: start.shufflingHorrorRules ?? "printed-attacks",
-      darkestMidBossResolution: start.darkestMidBossResolution ?? "summon-placement-and-cleanup",
-      ancestorReplicationRules: start.ancestorReplicationRules ?? "printed-attacks",
-      ...(game.dungeon?.initialQuestDrawMode
-        ? { initialQuestDrawMode: game.dungeon.initialQuestDrawMode }
-        : {}),
-      ...(game.dungeon?.contentPacks ? { contentPacks: game.dungeon.contentPacks } : {}),
-      ...(stygianRoomRules ? { stygianRoomRules } : {}),
-      ...(game.skillLightBeforeCrit ? { skillLightBeforeCrit: true } : {}),
-    }),
-    commands,
-    snapshot: JSON.parse(JSON.stringify(game)),
-  });
+function validateSaveMetadataRanges(save: Pick<QuestSave, "rulesVersion" | "start" | "commands">) {
   if ((save.start.legacyCardReviewCommandCount ?? 0) > save.commands.length)
     throw new Error("旧卡牌口径的命令范围超出日志，未保存");
   const coreHeaders = save.start.coreMonsterHeaderRules;
@@ -331,12 +307,12 @@ export function createQuestSave(
   const ancestorReplication = save.start.ancestorReplicationRules;
   if (
     typeof ancestorReplication === "object" &&
-    ancestorReplication.legacyCommandCount > commands.length
+    ancestorReplication.legacyCommandCount > save.commands.length
   )
     throw new Error("旧 Ancestor 复制术命令范围超出日志");
   if (
     typeof midBossResolution === "object" &&
-    midBossResolution.legacyCommandCount > commands.length
+    midBossResolution.legacyCommandCount > save.commands.length
   )
     throw new Error("旧最暗中途 Boss 结算的命令范围超出日志");
   if (
@@ -347,15 +323,98 @@ export function createQuestSave(
   const legacyWealdCount = save.start.legacyWealdTargetCommandCount;
   if (
     legacyWealdCount !== undefined &&
-    (save.rulesVersion !== "core-quest-r275" || legacyWealdCount > commands.length)
+    (save.rulesVersion !== "core-quest-r275" || legacyWealdCount > save.commands.length)
   )
     throw new Error("旧 Weald 目标数口径的命令范围与存档版本或日志不一致，未保存");
   if (legacyCoveCurioRangeInvalid(save.start, save.commands.length))
     throw new Error("旧 Cove 奇物口径与内容包或命令范围不一致，未保存");
+}
+
+function buildSaveHeader(start: QuestStart, game: GameState) {
+  if (!basicQuestEnabledForContentPacks(start.questId, start.contentPacks))
+    throw new Error("存档任务与开局内容包不一致，未保存");
+  if (
+    start.contentPacks &&
+    canonical(normalizeContentPacks(start.contentPacks)) !== canonical(game.dungeon?.contentPacks)
+  )
+    throw new Error("开局内容包与当前战役不一致，未保存");
+  const stygianRoomRules = start.stygianRoomRules ?? game.dungeon?.stygianRoomRules;
+  return {
+    format: "ddbg-core-quest" as const,
+    rulesVersion: ((game.dungeon?.contentPacks ?? start.contentPacks)?.includes("weald")
+      ? "core-quest-r275"
+      : "core-quest-r225-r227") as QuestSave["rulesVersion"],
+    campaignLevel: readCampaignLevel(game.dungeon ?? {}),
+    start: questStartSchema.parse({
+      ...start,
+      coreMonsterHeaderRules: start.coreMonsterHeaderRules ?? "printed-v1",
+      collectorPlacementRules: start.collectorPlacementRules ?? "nearest-area",
+      fanaticRules: start.fanaticRules ?? "printed-immunity-and-speed",
+      shufflingHorrorRules: start.shufflingHorrorRules ?? "printed-attacks",
+      darkestMidBossResolution: start.darkestMidBossResolution ?? "summon-placement-and-cleanup",
+      ancestorReplicationRules: start.ancestorReplicationRules ?? "printed-attacks",
+      ...(game.dungeon?.initialQuestDrawMode
+        ? { initialQuestDrawMode: game.dungeon.initialQuestDrawMode }
+        : {}),
+      ...(game.dungeon?.contentPacks ? { contentPacks: game.dungeon.contentPacks } : {}),
+      ...(stygianRoomRules ? { stygianRoomRules } : {}),
+      ...(game.skillLightBeforeCrit ? { skillLightBeforeCrit: true } : {}),
+    }),
+  };
+}
+
+/** 大纲§3.3 / Phase4：v1 完整快照存档（兼容既有测试与工具）；纯函数，不依赖浏览器存储。 */
+export function createQuestSave(
+  start: QuestStart,
+  commands: readonly Command[],
+  game: GameState,
+  sources: CoreQuestSources,
+): QuestSaveV1 {
+  const header = buildSaveHeader(start, game);
+  const save = questSaveV1Schema.parse({
+    ...header,
+    version: 1,
+    commands,
+    snapshot: JSON.parse(JSON.stringify(game)),
+  });
+  validateSaveMetadataRanges(save);
   const restored = replay(save.start, replayCommands(save.commands), sources);
   if (save.campaignLevel !== readCampaignLevel(restored.game.dungeon ?? {}))
     throw new Error("战役等级与任务入口及命令日志不一致，未保存");
   if (canonical(restored.game) !== canonical(save.snapshot))
+    throw new Error("当前状态与任务入口及命令日志不一致，未保存");
+  return save;
+}
+
+/**
+ * v2 紧凑规则态存档：仅序列化核心规则态投影（剥离静态卡表目录与中文 UI 文案）
+ * 并附带 SHA-256 摘要，避免文案润色或目录扩充破坏旧档，同时保持严格防篡改。
+ */
+export function createCompactQuestSave(
+  start: QuestStart,
+  commands: readonly Command[],
+  game: GameState,
+  sources: CoreQuestSources,
+): QuestSaveV2 {
+  const header = buildSaveHeader(start, game);
+  const projectedGame = projectRuleStateCore(game);
+  const save = questSaveV2Schema.parse({
+    ...header,
+    version: 2,
+    commands,
+    snapshot: projectedGame,
+    stateDigest: computeRuleStateDigest(game),
+  });
+  validateSaveMetadataRanges(save);
+  const restored = replay(save.start, replayCommands(save.commands), sources);
+  if (save.campaignLevel !== readCampaignLevel(restored.game.dungeon ?? {}))
+    throw new Error("战役等级与任务入口及命令日志不一致，未保存");
+  const restoredProjected = projectRuleStateCore(restored.game);
+  const restoredDigest = computeRuleStateDigest(restored.game);
+  if (
+    canonicalJson(restoredProjected) !== canonicalJson(save.snapshot) ||
+    restoredDigest !== save.stateDigest
+  )
     throw new Error("当前状态与任务入口及命令日志不一致，未保存");
   return save;
 }
@@ -451,6 +510,16 @@ export function loadQuestSave(
     save.campaignLevel !== readCampaignLevel(restored.game.dungeon ?? {})
   )
     throw new Error("存档声明的战役等级与回放不一致；未替换当前进度");
+  if (save.version === 2) {
+    const projected = projectRuleStateCore(restored.game);
+    const expectedDigest = computeRuleStateDigest(restored.game);
+    if (
+      canonicalJson(save.snapshot) !== canonicalJson(projected) ||
+      save.stateDigest !== expectedDigest
+    )
+      throw new Error("存档快照与回放不一致，或游戏数据版本已变化；未替换当前进度");
+    return { ...restored, start, commands };
+  }
   const restoredKey = canonicalReplay(restored.game, legacySave);
   const snapshot = upgradeLegacyCoveQuestSnapshot(
     upgradeFundraiserPrompt(

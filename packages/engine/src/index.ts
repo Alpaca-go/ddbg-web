@@ -176,11 +176,17 @@ export {
   MUSKETEER_VERIFIED_SKILL_PAGE_BLOCKS,
   ABOMINATION_DOUBLE_FACED_SKILL_IDS,
 } from "./shared/core/formal-roster-catalog";
-export { createQuestSave, loadQuestSave } from "./shared/quest/quest-save";
+export { createCompactQuestSave, createQuestSave, loadQuestSave } from "./shared/quest/quest-save";
+export { computeRuleStateDigest, projectRuleStateCore } from "./shared/quest/rule-state-projection";
 export { currentHamletEvent, caretakerBuilding } from "./shared/hamlet/hamlet-event";
 export { warmUpDarkRoomNeedsTorch } from "./shared/dungeon/dungeon-light";
 export { readFinalFormSequence } from "./core/bosses/final/final-form-sequence";
-export type { QuestStart } from "../../data/src/shared/quest-save";
+export type {
+  QuestSave,
+  QuestSaveV1,
+  QuestSaveV2,
+  QuestStart,
+} from "../../data/src/shared/quest-save";
 export { currentHamletHero, hamletActionOptions } from "./shared/hamlet/hamlet-actions";
 export { visitNomadWagon } from "./shared/hamlet/hamlet-nomad";
 export { blacksmithOptions } from "./shared/hamlet/hamlet-blacksmith";

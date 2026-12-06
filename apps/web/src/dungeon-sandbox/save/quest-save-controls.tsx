@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CONTENT_PACKS, createQuestSave, loadQuestSave } from "@ddbg/engine";
+import { CONTENT_PACKS, createCompactQuestSave, loadQuestSave } from "@ddbg/engine";
 import { useDungeonStore } from "../store";
 import { questSaveKey, writeLocalQuestSave, decodeLocalQuestSave } from "./quest-save-storage";
 import {
@@ -80,7 +80,7 @@ export function QuestSaveControls({ onLoad }: { onLoad?: () => void }) {
             disabled={busy}
             onClick={() =>
               run(async () => {
-                const save = createQuestSave(questStart, commands, game, taskSources);
+                const save = createCompactQuestSave(questStart, commands, game, taskSources);
                 await writeLocalQuestSave(JSON.stringify(save));
                 setNotice("已保存到本机，可刷新后读取继续。");
               })
@@ -107,7 +107,7 @@ export function QuestSaveControls({ onLoad }: { onLoad?: () => void }) {
             disabled={busy}
             onClick={() =>
               run(async () => {
-                const save = createQuestSave(questStart, commands, game, taskSources);
+                const save = createCompactQuestSave(questStart, commands, game, taskSources);
                 const url = URL.createObjectURL(
                   new Blob([JSON.stringify(save)], { type: "application/json" }),
                 );
