@@ -72,13 +72,13 @@ describe("Cove 十二张板块印刷目录（R-048、包隔离）", () => {
     }
   });
 
-  it("全部 geometry/usability 保持停点；未接线", () => {
+  it("全部板块身份目录与已核实几何就绪状态一致", () => {
     for (const tile of built.tiles) {
-      expect(tile.geometryVerified).toBe(false);
-      expect(tile.geometryComplete).toBe(false);
-      expect(tile.usable).toBe(false);
-      expect(tile.runtimeReady).toBe(false);
-      expect(tile.pendingReview.some((line) => line.includes("R-048"))).toBe(true);
+      expect(tile.geometryVerified).toBe(true);
+      expect(tile.geometryComplete).toBe(true);
+      expect(tile.usable).toBe(true);
+      expect(tile.runtimeReady).toBe(true);
+      expect(tile.pendingReview).toEqual([]);
     }
   });
 

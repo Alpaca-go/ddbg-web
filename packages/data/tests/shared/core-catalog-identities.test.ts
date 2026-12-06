@@ -8,6 +8,13 @@ import coveHigherQuests from "../../normalized/extension/cove/higher_quests.json
 import coveRooms from "../../normalized/extension/cove/room.json";
 import coveTiles from "../../normalized/extension/cove/room_tile_geometry.json";
 import coveStygian from "../../normalized/extension/cove/stygian_rooms.json";
+import coveMedium from "../../normalized/extension/cove/monster_medium.json";
+import coveLarge from "../../normalized/extension/cove/monster_large.json";
+import coveMediumHigher from "../../normalized/extension/cove/monster_medium_higher.json";
+import coveLargeHigher from "../../normalized/extension/cove/monster_large_higher.json";
+import coveBossAbilities from "../../normalized/extension/cove/boss_abilities.json";
+import coveBossCombatCards from "../../normalized/extension/cove/boss_combat_cards.json";
+import { COVE_SIREN_ORDINARY_SUMMON_CARD_IDS } from "../../src/cove/bosses/boss-combat-cards";
 import wealdMedium from "../../normalized/extension/weald/monster_medium.json";
 import wealdLarge from "../../normalized/extension/weald/monster_large.json";
 import wealdHigherMonsters from "../../normalized/extension/weald/higher_monsters.json";
@@ -67,6 +74,12 @@ it("核心和扩展正式目录的实体 ID 唯一，核心 Boss 引用解析到
     ...coveRooms.cards,
     ...coveTiles.tiles,
     ...coveStygian.cards,
+    ...coveMedium.cards,
+    ...coveLarge.cards,
+    ...coveMediumHigher.cards,
+    ...coveLargeHigher.cards,
+    ...coveBossAbilities.cards,
+    ...coveBossCombatCards.cards,
     ...wealdCurios.cards,
     ...wealdRooms.cards,
     ...wealdTiles.tiles,
@@ -91,6 +104,13 @@ it("核心和扩展正式目录的实体 ID 唯一，核心 Boss 引用解析到
     }
     for (const id of encounter.supportCardIds) expect(monsterIds.has(id), id).toBe(true);
     for (const id of encounter.supportAbilityCardIds) expect(abilityIds.has(id), id).toBe(true);
+  }
+
+  const coveOrdinaryMediumIds = new Set(
+    [...coveMedium.cards, ...coveMediumHigher.cards].map((card) => card.id),
+  );
+  for (const id of COVE_SIREN_ORDINARY_SUMMON_CARD_IDS) {
+    expect(coveOrdinaryMediumIds.has(id), id).toBe(true);
   }
 });
 

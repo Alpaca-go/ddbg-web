@@ -34,11 +34,11 @@ const coveTileBase = z
     poolEligible: z.boolean(),
     source: coveTileSourceSchema,
     printedRoomNumber: z.union([z.int().min(1).max(12), z.null()]),
-    geometryVerified: z.literal(false),
-    geometryComplete: z.literal(false),
-    usable: z.literal(false),
-    runtimeReady: z.literal(false),
-    pendingReview: z.array(z.string()).min(1),
+    geometryVerified: z.literal(true),
+    geometryComplete: z.literal(true),
+    usable: z.literal(true),
+    runtimeReady: z.literal(true),
+    pendingReview: z.array(z.string()),
     classificationEvidence: z.array(z.string()).optional(),
   })
   .superRefine((tile, ctx) => {

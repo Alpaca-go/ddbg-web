@@ -3,7 +3,6 @@ import type { z } from "zod";
 import { coveRoomFileSchema } from "./room";
 import { coveStygianReviewedEffects } from "./room-effect-catalog";
 import {
-  COVE_STYGIAN_RUNTIME_NOTE,
   COVE_STYGIAN_ROOM_FRONT,
   coveStygianRoomIdentity,
   coveStygianRoomsSchema,
@@ -60,7 +59,7 @@ export function buildCoveStygianRooms(raw: RawFile, standardRooms: CoveRoomFile)
           ...identity,
           printedLines: lines,
           reviewedEffect,
-          pendingReview: [COVE_STYGIAN_RUNTIME_NOTE],
+          pendingReview: [],
           expeditionRoomPoolEligible: false as const,
           source: {
             front: COVE_STYGIAN_ROOM_FRONT,

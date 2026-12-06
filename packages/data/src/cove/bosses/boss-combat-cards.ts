@@ -18,6 +18,10 @@ export const COVE_SIREN_COMBAT_CARD_IDS = [
   "monster_large:cove:p006",
   "monster_large:cove:p007",
   "monster_large:cove:p008",
+] as const;
+
+/** Siren 召唤的 6 种普通 Cove 怪物，实体归属 monster_medium*.json，不在 boss_combat_cards.json 重复建卡。 */
+export const COVE_SIREN_ORDINARY_SUMMON_CARD_IDS = [
   "monster_medium:cove:p007",
   "monster_medium:cove:p013",
   "monster_medium:cove:p004",
@@ -148,54 +152,6 @@ export const coveBossCombatCardManifest = [
     role: "summon",
   },
   {
-    id: "monster_medium:cove:p007",
-    bossId: "siren",
-    name: "Pelagic Grouper",
-    level: 1,
-    size: "medium",
-    role: "summon",
-  },
-  {
-    id: "monster_medium:cove:p013",
-    bossId: "siren",
-    name: "Sea Maggot",
-    level: 1,
-    size: "medium",
-    role: "summon",
-  },
-  {
-    id: "monster_medium:cove:p004",
-    bossId: "siren",
-    name: "Drowned Thrall",
-    level: 1,
-    size: "medium",
-    role: "summon",
-  },
-  {
-    id: "monster_medium:cove:p016",
-    bossId: "siren",
-    name: "Pelagic Guardian",
-    level: 1,
-    size: "medium",
-    role: "summon",
-  },
-  {
-    id: "monster_medium:cove:p001",
-    bossId: "siren",
-    name: "Pelagic Shaman",
-    level: 1,
-    size: "medium",
-    role: "summon",
-  },
-  {
-    id: "monster_medium:cove:p020",
-    bossId: "siren",
-    name: "Squiffy Ghast",
-    level: 3,
-    size: "medium",
-    role: "summon",
-  },
-  {
     id: "monster_medium:cove:p029",
     bossId: "drowned_crew",
     name: "Drowned Anchorman",
@@ -240,13 +196,13 @@ const cardSchema = z.strictObject({
   poolEligible: z.literal(false),
   combatReady: z.boolean(),
   textOnly: z.boolean(),
-  pendingReview: z.array(z.string()).min(1),
+  pendingReview: z.array(z.string()),
 });
 
 export const coveBossCombatCardsSchema = z
   .strictObject({
     schema: z.literal("ddbg-cove-boss-combat-cards-v1"),
-    textOnly: z.literal(true),
+    textOnly: z.literal(false),
     cards: z.array(cardSchema).length(coveBossCombatCardManifest.length),
   })
   .superRefine((file, ctx) => {

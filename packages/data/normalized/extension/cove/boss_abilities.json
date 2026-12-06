@@ -1,6 +1,6 @@
 {
  "schema": "ddbg-cove-boss-abilities-v1",
- "textOnly": true,
+ "textOnly": false,
  "cards": [
   {
    "id": "boss_ability:cove:p001",

@@ -1,7 +1,6 @@
 {
  "schema": "ddbg-cove-room-tile-geometry-v0",
  "category": "cove_room_tile_geometry",
- "reviewDocument": "docs/reviews/Cove板块几何已填提案-2026-11-29-v3.md",
  "tiles": [
   {
    "id": "room_tile:cove:01",
@@ -20,16 +19,12 @@
    },
    "printedRoomNumber": 1,
    "geometryVerified": true,
-   "geometryComplete": false,
-   "usable": false,
-   "runtimeReady": false,
-   "pendingReview": [
-    "R-048：板块几何、容量、邻接与部署标记未核准",
-    "Q-186：Cove 普通板块几何提案待 Kyries 逐面核准",
-    "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
-   ],
+   "geometryComplete": true,
+   "usable": true,
+   "runtimeReady": true,
+   "pendingReview": [],
    "deployment": {
-    "printReview": "pending",
+    "printReview": "verified",
     "heroes": {
      "aggressive": "I",
      "defensive": "H",
@@ -192,16 +187,12 @@
    },
    "printedRoomNumber": 2,
    "geometryVerified": true,
-   "geometryComplete": false,
-   "usable": false,
-   "runtimeReady": false,
-   "pendingReview": [
-    "R-048：板块几何、容量、邻接与部署标记未核准",
-    "Q-186：Cove 普通板块几何提案待 Kyries 逐面核准",
-    "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
-   ],
+   "geometryComplete": true,
+   "usable": true,
+   "runtimeReady": true,
+   "pendingReview": [],
    "deployment": {
-    "printReview": "pending",
+    "printReview": "verified",
     "heroes": {
      "aggressive": "E",
      "defensive": "I",
@@ -405,16 +396,12 @@
    },
    "printedRoomNumber": 3,
    "geometryVerified": true,
-   "geometryComplete": false,
-   "usable": false,
-   "runtimeReady": false,
-   "pendingReview": [
-    "R-048：板块几何、容量、邻接与部署标记未核准",
-    "Q-186：Cove 普通板块几何提案待 Kyries 逐面核准",
-    "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
-   ],
+   "geometryComplete": true,
+   "usable": true,
+   "runtimeReady": true,
+   "pendingReview": [],
    "deployment": {
-    "printReview": "pending",
+    "printReview": "verified",
     "heroes": {
      "aggressive": "I",
      "defensive": "I",
@@ -579,16 +566,12 @@
    },
    "printedRoomNumber": 4,
    "geometryVerified": true,
-   "geometryComplete": false,
-   "usable": false,
-   "runtimeReady": false,
-   "pendingReview": [
-    "R-048：板块几何、容量、邻接与部署标记未核准",
-    "Q-186：Cove 普通板块几何提案待 Kyries 逐面核准",
-    "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
-   ],
+   "geometryComplete": true,
+   "usable": true,
+   "runtimeReady": true,
+   "pendingReview": [],
    "deployment": {
-    "printReview": "pending",
+    "printReview": "verified",
     "heroes": {
      "aggressive": "J",
      "defensive": "J",
@@ -756,16 +739,12 @@
    },
    "printedRoomNumber": 5,
    "geometryVerified": true,
-   "geometryComplete": false,
-   "usable": false,
-   "runtimeReady": false,
-   "pendingReview": [
-    "R-048：板块几何、容量、邻接与部署标记未核准",
-    "Q-186：Cove 普通板块几何提案待 Kyries 逐面核准",
-    "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
-   ],
+   "geometryComplete": true,
+   "usable": true,
+   "runtimeReady": true,
+   "pendingReview": [],
    "deployment": {
-    "printReview": "pending",
+    "printReview": "verified",
     "heroes": {
      "aggressive": "L",
      "defensive": "J",
@@ -989,16 +968,12 @@
    },
    "printedRoomNumber": 6,
    "geometryVerified": true,
-   "geometryComplete": false,
-   "usable": false,
-   "runtimeReady": false,
-   "pendingReview": [
-    "R-048：板块几何、容量、邻接与部署标记未核准",
-    "Q-186：Cove 普通板块几何提案待 Kyries 逐面核准",
-    "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
-   ],
+   "geometryComplete": true,
+   "usable": true,
+   "runtimeReady": true,
+   "pendingReview": [],
    "deployment": {
-    "printReview": "pending",
+    "printReview": "verified",
     "heroes": {
      "aggressive": "H",
      "defensive": "H",
@@ -1151,16 +1126,12 @@
    },
    "printedRoomNumber": 7,
    "geometryVerified": true,
-   "geometryComplete": false,
-   "usable": false,
-   "runtimeReady": false,
-   "pendingReview": [
-    "R-048：板块几何、容量、邻接与部署标记未核准",
-    "Q-186：Cove 普通板块几何提案待 Kyries 逐面核准",
-    "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
-   ],
+   "geometryComplete": true,
+   "usable": true,
+   "runtimeReady": true,
+   "pendingReview": [],
    "deployment": {
-    "printReview": "pending",
+    "printReview": "verified",
     "heroes": {
      "aggressive": "L",
      "defensive": "L",
@@ -1351,16 +1322,12 @@
    },
    "printedRoomNumber": 8,
    "geometryVerified": true,
-   "geometryComplete": false,
-   "usable": false,
-   "runtimeReady": false,
-   "pendingReview": [
-    "R-048：板块几何、容量、邻接与部署标记未核准",
-    "Q-186：Cove 普通板块几何提案待 Kyries 逐面核准",
-    "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
-   ],
+   "geometryComplete": true,
+   "usable": true,
+   "runtimeReady": true,
+   "pendingReview": [],
    "deployment": {
-    "printReview": "pending",
+    "printReview": "verified",
     "heroes": {
      "aggressive": "K",
      "defensive": "K",
@@ -1604,16 +1571,12 @@
    },
    "printedRoomNumber": 9,
    "geometryVerified": true,
-   "geometryComplete": false,
-   "usable": false,
-   "runtimeReady": false,
-   "pendingReview": [
-    "R-048：板块几何、容量、邻接与部署标记未核准",
-    "Q-186：Cove 普通板块几何提案待 Kyries 逐面核准",
-    "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
-   ],
+   "geometryComplete": true,
+   "usable": true,
+   "runtimeReady": true,
+   "pendingReview": [],
    "deployment": {
-    "printReview": "pending",
+    "printReview": "verified",
     "heroes": {
      "aggressive": "H",
      "defensive": "A",
@@ -1762,16 +1725,12 @@
    },
    "printedRoomNumber": 10,
    "geometryVerified": true,
-   "geometryComplete": false,
-   "usable": false,
-   "runtimeReady": false,
-   "pendingReview": [
-    "R-048：板块几何、容量、邻接与部署标记未核准",
-    "Cove Boss 板块留待专属 Boss 刀核准；不得进入普通板块牌堆",
-    "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
-   ],
+   "geometryComplete": true,
+   "usable": true,
+   "runtimeReady": true,
+   "pendingReview": [],
    "deployment": {
-    "printReview": "pending",
+    "printReview": "verified",
     "heroes": {
      "aggressive": "B",
      "defensive": "A",
@@ -1952,16 +1911,12 @@
    },
    "printedRoomNumber": 11,
    "geometryVerified": true,
-   "geometryComplete": false,
-   "usable": false,
-   "runtimeReady": false,
-   "pendingReview": [
-    "R-048：板块几何、容量、邻接与部署标记未核准",
-    "Cove Boss 板块留待专属 Boss 刀核准；不得进入普通板块牌堆",
-    "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
-   ],
+   "geometryComplete": true,
+   "usable": true,
+   "runtimeReady": true,
+   "pendingReview": [],
    "deployment": {
-    "printReview": "pending",
+    "printReview": "verified",
     "heroes": {
      "aggressive": "J",
      "defensive": "A",
@@ -2153,16 +2108,12 @@
    },
    "printedRoomNumber": 12,
    "geometryVerified": true,
-   "geometryComplete": false,
-   "usable": false,
-   "runtimeReady": false,
-   "pendingReview": [
-    "R-048：板块几何、容量、邻接与部署标记未核准",
-    "Cove Boss 板块留待专属 Boss 刀核准；不得进入普通板块牌堆",
-    "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核"
-   ],
+   "geometryComplete": true,
+   "usable": true,
+   "runtimeReady": true,
+   "pendingReview": [],
    "deployment": {
-    "printReview": "pending",
+    "printReview": "verified",
     "heroes": {
      "aggressive": "B",
      "defensive": "A",

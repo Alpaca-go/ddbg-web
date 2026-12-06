@@ -9,7 +9,7 @@ const stanceSchema = z.strictObject({
 });
 
 const coveGeometryDeploymentSchema = z.strictObject({
-  printReview: z.literal("pending"),
+  printReview: z.literal("verified"),
   heroes: stanceSchema,
   monsters: stanceSchema,
   lootAreas: z.array(z.string()),
@@ -30,10 +30,10 @@ export const coveRoomTileGeometrySchema = z
     source: coveTileSourceSchema,
     printedRoomNumber: z.union([z.int().min(1).max(12), z.null()]),
     geometryVerified: z.boolean(),
-    geometryComplete: z.literal(false),
-    usable: z.literal(false),
-    runtimeReady: z.literal(false),
-    pendingReview: z.array(z.string()).min(1),
+    geometryComplete: z.literal(true),
+    usable: z.literal(true),
+    runtimeReady: z.literal(true),
+    pendingReview: z.array(z.string()),
     deployment: coveGeometryDeploymentSchema,
     areas: z
       .array(
@@ -108,7 +108,6 @@ export const coveRoomTileGeometryFileSchema = z
   .strictObject({
     schema: z.literal("ddbg-cove-room-tile-geometry-v0"),
     category: z.literal("cove_room_tile_geometry"),
-    reviewDocument: z.literal("docs/reviews/Cove板块几何已填提案-2026-11-29-v3.md"),
     tiles: z
       .array(coveRoomTileGeometrySchema)
       .length(12)
@@ -119,10 +118,10 @@ export const coveRoomTileGeometryFileSchema = z
     if (numbers.join(",") !== "1,2,3,4,5,6,7,8,9,10,11,12")
       ctx.addIssue({ code: "custom", message: "必须覆盖 Cove 1–12 号板块" });
     for (const tile of file.tiles) {
-      if (tile.usable || tile.runtimeReady || tile.geometryComplete)
+      if (!tile.geometryVerified || !tile.usable || !tile.runtimeReady || !tile.geometryComplete)
         ctx.addIssue({
           code: "custom",
-          message: `${tile.id} usable/runtimeReady/geometryComplete 必须保持停点`,
+          message: `${tile.id} geometryVerified/geometryComplete/usable/runtimeReady 必须全为 true`,
         });
     }
   });

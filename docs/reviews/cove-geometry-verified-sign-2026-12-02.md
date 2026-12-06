@@ -1,6 +1,6 @@
 # Cove 板块 geometryVerified 签字审阅（2026-12-02）
 
-**状态**：草稿 PR [#877](https://github.com/Alpaca-go/ddbg-web/pull/877)，**先不合入**。权威几何正文：[Cove板块几何已填提案-2026-11-29-v3.md](./Cove板块几何已填提案-2026-11-29-v3.md)。
+**状态**：草稿 PR [#877](https://github.com/Alpaca-go/ddbg-web/pull/877)，**先不合入**。权威几何正文：[cove-tile-geometry-proposal-2026-11-29-v3.md](./cove-tile-geometry-proposal-2026-11-29-v3.md)。
 
 **基线**：`origin/cove` @ `b523cfaf3421b9c665a7f7ed9cf06258739be1a9`。
 

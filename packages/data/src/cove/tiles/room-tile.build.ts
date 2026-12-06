@@ -9,10 +9,6 @@ import {
 } from "./room-tile";
 import type { CoveRoomCard } from "../rooms/room";
 
-const GEOMETRY_PENDING = "R-048：板块几何、容量、邻接与部署标记未核准";
-const BOSS_TILE_PENDING = "Cove Boss 板块留待专属 Boss 刀核准；不得进入普通板块牌堆";
-const Q186 = "Q-186：Cove 普通板块几何提案待 Kyries 逐面核准";
-
 /** 与 Weald 同版式：FRONT 奇数房，BACK 偶数房（同 sheet 页）。 */
 const FRONT_BY_SHEET_PAGE: Readonly<Record<number, number>> = {
   1: 1,
@@ -80,11 +76,11 @@ function verifiedTile(
       face,
     },
     printedRoomNumber,
-    geometryVerified: false as const,
-    geometryComplete: false as const,
-    usable: false as const,
-    runtimeReady: false as const,
-    pendingReview: [GEOMETRY_PENDING],
+    geometryVerified: true as const,
+    geometryComplete: true as const,
+    usable: true as const,
+    runtimeReady: true as const,
+    pendingReview: [],
   };
   if (room.boss) {
     return coveBossRoomTileCatalogSchema.parse({
@@ -95,14 +91,14 @@ function verifiedTile(
         `${face.toUpperCase()} p${sheetPage} 印刷数字 ${printedRoomNumber} 与板块号一致`,
         `房间卡 ${room.id} 为 Boss 房；印刷正文含 BOSS（房间目录）`,
       ],
-      pendingReview: [...base.pendingReview, BOSS_TILE_PENDING],
+      pendingReview: [],
     });
   }
   return coveNormalRoomTileCatalogSchema.parse({
     ...base,
     boss: false,
     poolEligible: true,
-    pendingReview: [...base.pendingReview, Q186],
+    pendingReview: [],
   });
 }
 

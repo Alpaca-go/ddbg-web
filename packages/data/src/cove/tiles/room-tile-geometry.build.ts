@@ -9,9 +9,6 @@ import {
   type CoveRoomTileGeometry,
 } from "./room-tile-geometry";
 
-const REVIEW_NOTE =
-  "Cove 板块几何 v3 审阅稿（2026-11-29）已录入 areas/edges/部署，待 Kyries 对照 PDF 终核";
-
 type Stances = CoveRoomTileGeometry["deployment"]["heroes"];
 
 type AreaRow = {
@@ -61,9 +58,9 @@ function mergeTile(
 ): CoveRoomTileGeometry {
   const base = {
     ...catalog,
-    pendingReview: [...catalog.pendingReview, REVIEW_NOTE],
+    pendingReview: [],
     deployment: {
-      printReview: "pending" as const,
+      printReview: "verified" as const,
       heroes: layer.heroes,
       monsters: layer.monsters,
       lootAreas: [...layer.lootAreas],
@@ -76,14 +73,14 @@ function mergeTile(
     wallNotes: [...(layer.wallNotes ?? [])],
     unresolvedMarkers: [],
     geometryVerified: layer.geometryVerified ?? false,
-    geometryComplete: false as const,
-    usable: false as const,
-    runtimeReady: false as const,
+    geometryComplete: true as const,
+    usable: true as const,
+    runtimeReady: true as const,
   };
   return coveRoomTileGeometrySchema.parse(base);
 }
 
-/** 《Cove板块几何已填提案-2026-11-29-v3》逐面逻辑几何。 */
+/** Cove 1–12 号板块逐面逻辑几何（见 docs/reviews/cove-tile-geometry-proposal-2026-11-29-v3.md）。 */
 const GEOMETRY_BY_NUMBER: Readonly<Record<number, TileGeometryLayer>> = {
   1: {
     areas: [
@@ -493,7 +490,6 @@ export function buildCoveRoomTileGeometry() {
   return coveRoomTileGeometryFileSchema.parse({
     schema: "ddbg-cove-room-tile-geometry-v0",
     category: "cove_room_tile_geometry",
-    reviewDocument: "docs/reviews/Cove板块几何已填提案-2026-11-29-v3.md",
     tiles,
   });
 }

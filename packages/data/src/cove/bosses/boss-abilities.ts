@@ -70,7 +70,7 @@ const faceTextSchema = z.strictObject({
 export const coveBossAbilitiesSchema = z
   .strictObject({
     schema: z.literal("ddbg-cove-boss-abilities-v1"),
-    textOnly: z.literal(true),
+    textOnly: z.literal(false),
     cards: z
       .array(
         z.strictObject({

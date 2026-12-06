@@ -37,7 +37,7 @@ export function buildCoveBossAbilities(raw: RawFile) {
   if (raw.category !== "boss_ability") throw new Error("能力卡来源类别不符");
   return coveBossAbilitiesSchema.parse({
     schema: "ddbg-cove-boss-abilities-v1",
-    textOnly: true,
+    textOnly: false,
     cards: coveBossAbilityManifest.map((row) => {
       const [page, bossId, name, level, cardRole] = row;
       const actionsPerRound = row.length === 6 ? row[5] : null;

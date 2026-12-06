@@ -30,7 +30,7 @@ describe("Cove 十二张房间（R-001、R-048、包隔离）", () => {
     expect(normal).toHaveLength(9);
     for (const card of normal) {
       expect(cardContentPack(card)).toBe("cove");
-      expect(card.pendingReview[0]).toContain("Q-186");
+      expect(card.pendingReview).toEqual([]);
     }
     expect(roomCatalogSchema.safeParse(normal).success).toBe(false);
   });

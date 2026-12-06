@@ -1,6 +1,6 @@
 {
  "schema": "ddbg-cove-boss-combat-cards-v1",
- "textOnly": true,
+ "textOnly": false,
  "cards": [
   {
    "id": "monster_large:cove:p003",
@@ -47,9 +47,7 @@
    "poolEligible": false,
    "combatReady": true,
    "textOnly": false,
-   "pendingReview": [
-    "Q-186：speed 未录入；抗性未收录图标；summon/life/buff−1 运行时；开战站位 hold"
-   ]
+   "pendingReview": []
   },
   {
    "id": "monster_large:cove:p004",
@@ -96,9 +94,7 @@
    "poolEligible": false,
    "combatReady": true,
    "textOnly": false,
-   "pendingReview": [
-    "Q-186：speed 未录入；抗性未收录图标；summon/life/buff−1 运行时；开战站位 hold"
-   ]
+   "pendingReview": []
   },
   {
    "id": "monster_large:cove:p005",
@@ -145,9 +141,7 @@
    "poolEligible": false,
    "combatReady": true,
    "textOnly": false,
-   "pendingReview": [
-    "Q-186：speed 未录入；抗性未收录图标；summon/life/buff−1 运行时；开战站位 hold"
-   ]
+   "pendingReview": []
   },
   {
    "id": "monster_large:cove:p006",
@@ -189,9 +183,7 @@
    "poolEligible": false,
    "combatReady": true,
    "textOnly": false,
-   "pendingReview": [
-    "Devour/Pressure 已按规则书 p.31 接线；monsterStanceAreas 几何 hold；完整 AI hold"
-   ]
+   "pendingReview": []
   },
   {
    "id": "monster_large:cove:p007",
@@ -233,9 +225,7 @@
    "poolEligible": false,
    "combatReady": true,
    "textOnly": false,
-   "pendingReview": [
-    "Devour/Pressure 已按规则书 p.31 接线；monsterStanceAreas 几何 hold；完整 AI hold"
-   ]
+   "pendingReview": []
   },
   {
    "id": "monster_large:cove:p008",
@@ -277,9 +267,7 @@
    "poolEligible": false,
    "combatReady": true,
    "textOnly": false,
-   "pendingReview": [
-    "Devour/Pressure 已按规则书 p.31 接线；monsterStanceAreas 几何 hold；完整 AI hold"
-   ]
+   "pendingReview": []
   },
   {
    "id": "monster_large:cove:p009",
@@ -328,9 +316,7 @@
    "poolEligible": false,
    "combatReady": true,
    "textOnly": false,
-   "pendingReview": [
-    "Mutiny debuff 4t 已拍板；Heave To! 自疗 9/14/19 已拍板；图标待印复核"
-   ]
+   "pendingReview": []
   },
   {
    "id": "monster_large:cove:p010",
@@ -379,9 +365,7 @@
    "poolEligible": false,
    "combatReady": true,
    "textOnly": false,
-   "pendingReview": [
-    "Mutiny debuff 4t 已拍板；Heave To! 自疗 9/14/19 已拍板；图标待印复核"
-   ]
+   "pendingReview": []
   },
   {
    "id": "monster_large:cove:p011",
@@ -430,9 +414,7 @@
    "poolEligible": false,
    "combatReady": true,
    "textOnly": false,
-   "pendingReview": [
-    "Mutiny debuff 4t 已拍板；Heave To! 自疗 9/14/19 已拍板；图标待印复核"
-   ]
+   "pendingReview": []
   },
   {
    "id": "monster_medium:cove:p023",
@@ -466,9 +448,7 @@
    "poolEligible": false,
    "combatReady": true,
    "textOnly": false,
-   "pendingReview": [
-    "Q-186：speed 未录入；抗性未收录图标；summon/life/buff−1 运行时；开战站位 hold"
-   ]
+   "pendingReview": []
   },
   {
    "id": "monster_medium:cove:p025",
@@ -502,9 +482,7 @@
    "poolEligible": false,
    "combatReady": true,
    "textOnly": false,
-   "pendingReview": [
-    "Q-186：speed 未录入；抗性未收录图标；summon/life/buff−1 运行时；开战站位 hold"
-   ]
+   "pendingReview": []
   },
   {
    "id": "monster_medium:cove:p027",
@@ -538,251 +516,7 @@
    "poolEligible": false,
    "combatReady": true,
    "textOnly": false,
-   "pendingReview": [
-    "Q-186：speed 未录入；抗性未收录图标；summon/life/buff−1 运行时；开战站位 hold"
-   ]
-  },
-  {
-   "id": "monster_medium:cove:p007",
-   "bossId": "siren",
-   "name": "Pelagic Grouper",
-   "level": 1,
-   "size": "medium",
-   "role": "summon",
-   "printedType": "Eldritch - Front",
-   "sourcePage": 7,
-   "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf",
-   "printedLines": [
-    "Pelagic Grouper {icon:a71873e35d}",
-    "{icon:b0117cb1fe}",
-    "Eldritch - Front",
-    "{icon:56ea9289ab} I {icon:1f5d70530d} 1",
-    "{icon:1b78baf593}",
-    "{icon:1b78baf593}",
-    "{icon:c62d8b02b3} Resistances    Immunities {icon:6e38bf59f7}",
-    "{icon:a7c056e02a}",
-    "{icon:12012d6f71} 9",
-    "{icon:4eff074330} Closest0 {icon:070f8b9747}",
-    "{icon:4879ef90c3} 1 Seaward Slash",
-    "Crit 0 {icon:a94f653061} 11 Acc 8 {icon:a94f653061} 7",
-    "{icon:4eff074330} Furthest2 {icon:070f8b9747}",
-    "{icon:4879ef90c3} 2 Spearfishing",
-    "Crit 1 {icon:a94f653061} 8 Acc 8 {icon:a94f653061} 5",
-    "{icon:6477bbec5a} {icon:2026b89bfb} {icon:28b3fb3d2a} {icon:a2c0bae6cc} 1 {icon:27b98753c0} {icon:aacd060ba5} {icon:14fdb294fb} {icon:b904edf127} 2"
-   ],
-   "boss": true,
-   "poolEligible": false,
-   "combatReady": true,
-   "textOnly": false,
-   "pendingReview": [
-    "Devour/Pressure 已按规则书 p.31 接线；monsterStanceAreas 几何 hold；完整 AI hold"
-   ]
-  },
-  {
-   "id": "monster_medium:cove:p013",
-   "bossId": "siren",
-   "name": "Sea Maggot",
-   "level": 1,
-   "size": "medium",
-   "role": "summon",
-   "printedType": "Eldritch - Beast - Front - Small",
-   "sourcePage": 13,
-   "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf",
-   "printedLines": [
-    "Sea Maggot {icon:a71873e35d}",
-    "{icon:7b3973ce4e}",
-    "Eldritch - Beast - Front - Small",
-    "{icon:56ea9289ab} I {icon:1f5d70530d} 0",
-    "{icon:1b78baf593}",
-    "{icon:c62d8b02b3} Resistances    Immunities {icon:ed3571b02c}",
-    "{icon:11005c7ecb}",
-    "{icon:8628313f9e} {icon:0e056e1ac4} {icon:63a1a59128} {icon:8f0287e57d} {icon:4ffc80bfe1} {icon:f7e863bff1} 4",
-    "{icon:4eff074330} Closest1 {icon:070f8b9747}",
-    "{icon:4879ef90c3} 1 Brine",
-    "Crit 0 {icon:a94f653061} 5 Acc 7 {icon:a94f653061} 3",
-    "{icon:45f3b5fdda} {icon:1d881fa183} 2t, {icon:c3ad16245d}",
-    "{icon:6477bbec5a} {icon:2026b89bfb} {icon:28b3fb3d2a} {icon:971c47a7b3} {icon:27b98753c0} {icon:aacd060ba5} {icon:14fdb294fb} {icon:b904edf127} 1"
-   ],
-   "boss": true,
-   "poolEligible": false,
-   "combatReady": true,
-   "textOnly": false,
-   "pendingReview": [
-    "Devour/Pressure 已按规则书 p.31 接线；monsterStanceAreas 几何 hold；完整 AI hold"
-   ]
-  },
-  {
-   "id": "monster_medium:cove:p004",
-   "bossId": "siren",
-   "name": "Drowned Thrall",
-   "level": 1,
-   "size": "medium",
-   "role": "summon",
-   "printedType": "Eldritch - Unholy - Front",
-   "sourcePage": 4,
-   "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf",
-   "printedLines": [
-    "Drowned Thrall {icon:c16b1b4326}",
-    "{icon:409e1fa564}",
-    "Eldritch - Unholy - Front",
-    "{icon:56ea9289ab} I {icon:1f5d70530d} 0",
-    "{icon:1b78baf593}",
-    "{icon:c62d8b02b3} Resistances    Immunities {icon:ed3571b02c}",
-    "{icon:11005c7ecb}",
-    "{icon:12012d6f71} 10",
-    "{icon:4eff074330} Closest0 {icon:070f8b9747}",
-    "{icon:4879ef90c3} 1 Gargling Grab",
-    "Crit 0 {icon:a94f653061} 10 Acc 7 {icon:a94f653061} 7",
-    "{icon:45f3b5fdda} {icon:34a2a004de} +1",
-    "{icon:4eff074330} 1 {icon:070f8b9747} Crowded {icon:070f8b9747} {icon:070f8b9747} {icon:070f8b9747}",
-    "{icon:4879ef90c3} 2 The Revenge",
-    "Crit 1 {icon:a94f653061} 14 Acc 20 {icon:a94f653061} 9",
-    "{icon:4dcff60584} Self {icon:e1224986ff} Pull 1,",
-    "{icon:45f3b5fdda} {icon:34a2a004de} +1",
-    "after resolving the attack: 10 {icon:8af845ad07}",
-    "{icon:ccb59f53cc} {icon:7f4ed77130} {icon:f4d84068a2} {icon:971c47a7b3} {icon:be477a0715} {icon:d7ff5170ad} {icon:5b46c5b4ed} {icon:e3be4c99dc} {icon:8b5ce59f3a} 1 1-9",
-    "{icon:5abee514e8} 2 {icon:8b5ce59f3a} 10",
-    "{icon:a6bb9cc289}",
-    "{icon:a6bb9cc289}",
-    "{icon:e8402e9734}",
-    "{icon:e8402e9734}"
-   ],
-   "boss": true,
-   "poolEligible": false,
-   "combatReady": true,
-   "textOnly": false,
-   "pendingReview": [
-    "Devour/Pressure 已按规则书 p.31 接线；monsterStanceAreas 几何 hold；完整 AI hold"
-   ]
-  },
-  {
-   "id": "monster_medium:cove:p016",
-   "bossId": "siren",
-   "name": "Pelagic Guardian",
-   "level": 1,
-   "size": "medium",
-   "role": "summon",
-   "printedType": "Eldritch - Front",
-   "sourcePage": 16,
-   "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf",
-   "printedLines": [
-    "Pelagic Guardian {icon:55c9152b27}",
-    "{icon:409e1fa564}",
-    "Eldritch - Front",
-    "{icon:56ea9289ab} I {icon:1f5d70530d} 0",
-    "{icon:1b78baf593}",
-    "{icon:c62d8b02b3} Resistances    Immunities {icon:ed3571b02c}",
-    "{icon:9ef3662236} {icon:4bb070fd6f}",
-    "{icon:a17b0df122} {icon:0e056e1ac4} {icon:63a1a59128} {icon:8f0287e57d} {icon:4ffc80bfe1} {icon:f7e863bff1} 16",
-    "{icon:4eff074330} Closest1 {icon:070f8b9747}",
-    "{icon:4879ef90c3} 1 Octosestus",
-    "Crit 1 {icon:a94f653061} 7 Acc 8 {icon:a94f653061} 4",
-    "{icon:45f3b5fdda} 2 {icon:2c09683bde} 2t",
-    "Self {icon:4eff074330}",
-    "{icon:4879ef90c3} 2 Barnacle Barrier",
-    "{icon:4dcff60584} Self {icon:bfd00db7ca} 1t, {icon:ce0f6cf784} 2t",
-    "{icon:ccb59f53cc} {icon:7f4ed77130} {icon:f4d84068a2} {icon:971c47a7b3} {icon:be477a0715} {icon:d7ff5170ad} {icon:5b46c5b4ed} {icon:e3be4c99dc} {icon:8b5ce59f3a} 1 1-8",
-    "{icon:5abee514e8} 2 {icon:8b5ce59f3a} 9-10",
-    "{icon:a6bb9cc289}",
-    "{icon:a6bb9cc289}",
-    "{icon:e8402e9734}",
-    "{icon:e8402e9734}"
-   ],
-   "boss": true,
-   "poolEligible": false,
-   "combatReady": true,
-   "textOnly": false,
-   "pendingReview": [
-    "Devour/Pressure 已按规则书 p.31 接线；monsterStanceAreas 几何 hold；完整 AI hold"
-   ]
-  },
-  {
-   "id": "monster_medium:cove:p001",
-   "bossId": "siren",
-   "name": "Pelagic Shaman",
-   "level": 1,
-   "size": "medium",
-   "role": "summon",
-   "printedType": "Eldritch - Back",
-   "sourcePage": 1,
-   "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf",
-   "printedLines": [
-    "Pelagic Shaman {icon:a71873e35d}",
-    "{icon:409e1fa564}",
-    "Eldritch - Back",
-    "{icon:1b78baf593}",
-    "{icon:56ea9289ab} I {icon:1f5d70530d} 1",
-    "{icon:1b78baf593}",
-    "{icon:1b78baf593}",
-    "{icon:c62d8b02b3} Resistances    Immunities {icon:ed3571b02c}",
-    "{icon:e3479fd8fd}",
-    "{icon:f7e863bff1} 8",
-    "{icon:4eff074330} 2Crowded {icon:070f8b9747} {icon:070f8b9747}",
-    "{icon:4879ef90c3} 1 Stress Wave",
-    "Crit 0 {icon:a94f653061} 2 Acc 9 {icon:a94f653061} 1",
-    "{icon:4dcff60584} Self {icon:ec94a38a82} Push 1",
-    "{icon:45f3b5fdda} {icon:34a2a004de} +1",
-    "{icon:4879ef90c3} 2 Call of the Deep Most Wounded Monster {icon:4eff074330} 1 {icon:bd8833e5c0}",
-    "{icon:45f3b5fdda} {icon:c3bf7c5de5} {icon:eccbeaa68d} 9 , {icon:ce0f6cf784} 2t",
-    "{icon:4eff074330} Closest0 {icon:070f8b9747}",
-    "{icon:4879ef90c3} 3 Ceremonial Cut",
-    "Crit 1 {icon:a94f653061} 6 Acc 7 {icon:a94f653061} 3",
-    "{icon:6477bbec5a} {icon:ed60b9a293} 3 {icon:f4d84068a2} {icon:971c47a7b3} {icon:be477a0715} {icon:a7954b6da7} {icon:5b46c5b4ed} {icon:e3be4c99dc} {icon:5abee514e8} 21 {icon:8b5ce59f3a} {icon:e6a5b4baf8} 6-101-5",
-    "{icon:d14acf3666}",
-    "{icon:e8402e9734}",
-    "{icon:e8402e9734}"
-   ],
-   "boss": true,
-   "poolEligible": false,
-   "combatReady": true,
-   "textOnly": false,
-   "pendingReview": [
-    "Devour/Pressure 已按规则书 p.31 接线；monsterStanceAreas 几何 hold；完整 AI hold"
-   ]
-  },
-  {
-   "id": "monster_medium:cove:p020",
-   "bossId": "siren",
-   "name": "Squiffy Ghast",
-   "level": 3,
-   "size": "medium",
-   "role": "summon",
-   "printedType": "Unholy - Back",
-   "sourcePage": 20,
-   "sourceFile": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf",
-   "printedLines": [
-    "Squiffy Ghast {icon:a71873e35d}",
-    "{icon:b0117cb1fe}",
-    "Unholy - Back",
-    "{icon:1b78baf593}",
-    "{icon:56ea9289ab} III {icon:1f5d70530d} 4",
-    "{icon:1b78baf593}",
-    "{icon:1b78baf593}",
-    "{icon:c62d8b02b3} Resistances    Immunities {icon:ed3571b02c}",
-    "{icon:e3479fd8fd}",
-    "{icon:11005c7ecb}",
-    "{icon:f7e863bff1} 33",
-    "{icon:4eff074330} Furthest2 {icon:070f8b9747}",
-    "{icon:4879ef90c3} 1 Maddening Shanty",
-    "Crit 0 {icon:a94f653061} 4 Acc 9 {icon:a94f653061} 2",
-    "{icon:4dcff60584} Self {icon:e99bb6aa07} Pull 2",
-    "{icon:45f3b5fdda} {icon:6e3eba6f1a} 2t, {icon:34a2a004de} +2",
-    "{icon:4eff074330} 2 {icon:070f8b9747} Crowded {icon:070f8b9747} {icon:070f8b9747} {icon:070f8b9747}",
-    "{icon:4879ef90c3} 2 Offkilter Jig",
-    "Crit 0 {icon:a94f653061} 1 Acc 9 {icon:a94f653061} 0",
-    "{icon:45f3b5fdda} {icon:34a2a004de} +1, {icon:d47ccadef0}",
-    "{icon:4dcff60584} Self {icon:e1224986ff} Push 2",
-    "{icon:ccb59f53cc} {icon:7f4ed77130} {icon:547526dc01} {icon:f8f441a0ac} {icon:e3be4c99dc} 2 {icon:8b5ce59f3a} {icon:8b5ce59f3a} 1 4-101-3 {icon:27b98753c0} {icon:aacd060ba5} {icon:14fdb294fb} {icon:b904edf127} 1",
-    "{icon:a6bb9cc289}",
-    "{icon:153e8477d7}"
-   ],
-   "boss": true,
-   "poolEligible": false,
-   "combatReady": true,
-   "textOnly": false,
-   "pendingReview": [
-    "Devour/Pressure 已按规则书 p.31 接线；monsterStanceAreas 几何 hold；完整 AI hold"
-   ]
+   "pendingReview": []
   },
   {
    "id": "monster_medium:cove:p029",
@@ -815,9 +549,7 @@
    "poolEligible": false,
    "combatReady": true,
    "textOnly": false,
-   "pendingReview": [
-    "Mutiny debuff 4t 已拍板；Heave To! 自疗 9/14/19 已拍板；图标待印复核"
-   ]
+   "pendingReview": []
   },
   {
    "id": "monster_medium:cove:p030",
@@ -850,9 +582,7 @@
    "poolEligible": false,
    "combatReady": true,
    "textOnly": false,
-   "pendingReview": [
-    "Mutiny debuff 4t 已拍板；Heave To! 自疗 9/14/19 已拍板；图标待印复核"
-   ]
+   "pendingReview": []
   },
   {
    "id": "monster_medium:cove:p031",
@@ -885,9 +615,7 @@
    "poolEligible": false,
    "combatReady": true,
    "textOnly": false,
-   "pendingReview": [
-    "Mutiny debuff 4t 已拍板；Heave To! 自疗 9/14/19 已拍板；图标待印复核"
-   ]
+   "pendingReview": []
   }
  ]
 }

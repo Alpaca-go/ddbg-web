@@ -39,7 +39,7 @@ pnpm --filter @ddbg/pipeline normalize
 
 ## Cove Boss
 
-`boss_abilities.json` 发布 18 张能力与故事卡，`boss_combat_cards.json` 登记 9 张大型 Boss 战斗卡和 12 张专属召唤卡。三组 Boss 各有 `*_i.json` 和 `*_higher.json` 发布目录，正式战斗按 Boss、等级及出征来源读取。Shambler 两份目录由同一构建器发布 Q-195 说明。 [Q-195](../../../docs/rulings.md#q-195shambler-祭坛的地城房间阶段)
+`boss_abilities.json` 发布 18 张能力与故事卡，`boss_combat_cards.json` 登记 9 张大型 Boss 战斗卡和 6 张专属召唤卡（Siren 召唤的 6 种普通怪物直接引用 `monster_medium*.json`）。三组 Boss 各有 `*_i.json` 和 `*_higher.json` 发布目录，正式战斗按 Boss、等级及出征来源读取。Shambler 两份目录由同一构建器发布祭坛说明。 [Q-195](../../../docs/rulings.md#q-195shambler-祭坛的地城房间阶段)
 
 ## Weald 普通房间与板块
 

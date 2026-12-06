@@ -35,13 +35,14 @@ describe("Cove 十二张板块几何（v3 审阅稿，R-048 停点）", () => {
     }
   });
 
-  it("Kyries 已签署 01–12 geometryVerified；usable/runtimeReady 仍停点", () => {
+  it("Kyries 已签署 01–12 几何，全部板块标记一致就绪", () => {
     for (const tile of built.tiles) {
       expect(tile.geometryVerified).toBe(true);
-      expect(tile.geometryComplete).toBe(false);
-      expect(tile.usable).toBe(false);
-      expect(tile.runtimeReady).toBe(false);
-      expect(tile.deployment.printReview).toBe("pending");
+      expect(tile.geometryComplete).toBe(true);
+      expect(tile.usable).toBe(true);
+      expect(tile.runtimeReady).toBe(true);
+      expect(tile.deployment.printReview).toBe("verified");
+      expect(tile.pendingReview).toEqual([]);
       expect(tile.deployment.markers).toEqual([]);
       expect(tile.unresolvedMarkers).toEqual([]);
     }
