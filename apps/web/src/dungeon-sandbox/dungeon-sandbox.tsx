@@ -41,9 +41,26 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
   const questReturnPhase = Boolean(d.hamletReturn || d.phase === "exited");
   const showDungeonMap = !hamletPhase && !(formal && questReturnPhase);
   const formalTabletopExploration = isFormalDungeonTabletopExploration(game, formal);
+  if (!formal && game.battle) {
+    return (
+      <>
+        <div className="shell">
+          <QuestSaveControls />
+        </div>
+        <BattleView
+          game={game}
+          dispatch={dispatch}
+          events={events}
+          commands={commands}
+          layout="dungeon"
+          notice={events.map((e) => e.message).join("；")}
+        />
+      </>
+    );
+  }
   const body = game.battle ? (
     <>
-      {formal && <QuestSaveControls />}
+      <QuestSaveControls />
       <BattleView
         formal={formal}
         game={game}
@@ -51,7 +68,7 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
         events={events}
         commands={commands}
         layout="dungeon"
-        notice={formal ? (events.at(-1)?.message ?? "") : events.map((e) => e.message).join("；")}
+        notice={events.at(-1)?.message ?? ""}
       />
     </>
   ) : formalTabletopExploration && !preview ? (
@@ -102,23 +119,5 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
       )}
     </main>
   );
-  if (formal) return <TabletopFormalShell>{body}</TabletopFormalShell>;
-  if (game.battle) {
-    return (
-      <>
-        <div className="shell">
-          <QuestSaveControls />
-        </div>
-        <BattleView
-          game={game}
-          dispatch={dispatch}
-          events={events}
-          commands={commands}
-          layout="dungeon"
-          notice={events.map((e) => e.message).join("；")}
-        />
-      </>
-    );
-  }
-  return body;
+  return formal ? <TabletopFormalShell>{body}</TabletopFormalShell> : body;
 }

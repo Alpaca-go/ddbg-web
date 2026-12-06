@@ -1,5 +1,5 @@
 import { createReadStream, existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { resolve, sep } from "node:path";
 import type { Connect } from "vite";
 import type { Plugin } from "vite";
 
@@ -22,9 +22,16 @@ function mountCacheStatic(
       next();
       return;
     }
-    const raw = decodeURIComponent(
-      (url.slice(prefix.length + 1).split("?")[0] || "").replace(/^\//, ""),
-    );
+    let raw: string;
+    try {
+      raw = decodeURIComponent(
+        (url.slice(prefix.length + 1).split("?")[0] || "").replace(/^\//, ""),
+      );
+    } catch {
+      res.statusCode = 400;
+      res.end("bad path");
+      return;
+    }
     if (!raw || raw.includes("..")) {
       res.statusCode = 400;
       res.end("bad path");
@@ -36,7 +43,8 @@ function mountCacheStatic(
       return;
     }
     const abs = resolve(cacheDir, raw);
-    if (!abs.startsWith(cacheDir) || !existsSync(abs)) {
+    const dirPrefix = cacheDir.endsWith(sep) ? cacheDir : `${cacheDir}${sep}`;
+    if (!abs.startsWith(dirPrefix) || !existsSync(abs)) {
       res.statusCode = 404;
       res.end("card art cache miss");
       return;

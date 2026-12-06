@@ -1,5 +1,7 @@
 import type { GameState } from "@ddbg/engine";
 import roomTileGeometry from "../../../../packages/data/normalized/corebox/room_tile_geometry.json";
+import wealdRoomTileGeometry from "../../../../packages/data/normalized/extension/weald/room_tile_geometry.json";
+import coveRoomTileGeometry from "../../../../packages/data/normalized/extension/cove/room_tile_geometry.json";
 
 /** Matches battle-data-plugin sandbox (Ritual Chamber / room_tile:ruins:01). */
 const SANDBOX_DEFAULT_TILE_ID = "room_tile:ruins:01";
@@ -8,7 +10,11 @@ const SANDBOX_DEFAULT_TILE_NAME = "Ritual Chamber";
 type GeometryTile = { readonly id: string; readonly name: string };
 
 const tilesByName = new Map<string, string>(
-  (roomTileGeometry.tiles as GeometryTile[]).map((t) => [t.name, t.id]),
+  [
+    ...(roomTileGeometry.tiles as GeometryTile[]),
+    ...(wealdRoomTileGeometry.tiles as GeometryTile[]),
+    ...(coveRoomTileGeometry.tiles as GeometryTile[]),
+  ].map((t) => [t.name, t.id]),
 );
 
 /** Dungeon battles use active roomCards.tileId; sandboxes fall back to room / tile name. */
