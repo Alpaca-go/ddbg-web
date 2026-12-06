@@ -3,6 +3,7 @@ import type { ApplyResult, GameState } from "../core/command";
 import { rejectBattleCommand } from "../battle/battle";
 import { currentHamletHero, finishHamletAction } from "./hamlet-actions";
 import { buildingLevelsProblem, recoveryBuildingLevel } from "./hamlet-buildings";
+import { drownedCrewRepayGoldDelta } from "../../cove/bosses/drowned-crew/drowned-crew-hamlet-repay";
 
 export type BlacksmithCommand = {
   readonly type: "visitBlacksmith";
@@ -56,8 +57,9 @@ export function blacksmithOptions(state: GameState) {
   if (!actor || !d || d.pending || state.battle || d.phase !== "inHamlet" || d.hamlet?.active)
     return [];
   const level = recoveryBuildingLevel(d, "blacksmith");
+  const cost = 1 + drownedCrewRepayGoldDelta(d);
   return options(state).map(({ original, upgraded }) => ({
-    label: `铁匠 ${["I", "II", "III"][level - 1]}：${original.name} → ${upgraded.level === 2 ? "II" : "III"}（1金${level === 3 ? "，奖励补给骰+1" : ""}）`,
+    label: `铁匠 ${["I", "II", "III"][level - 1]}：${original.name} → ${upgraded.level === 2 ? "II" : "III"}（${cost}金${level === 3 ? "，奖励补给骰+1" : ""}）`,
     command: {
       type: "visitBlacksmith",
       actorId: actor.id,
@@ -70,6 +72,7 @@ export function visitBlacksmith(state: GameState, command: BlacksmithCommand): A
   const d = state.dungeon,
     h = d?.hamlet,
     hero = currentHamletHero(state);
+  const cost = d ? 1 + drownedCrewRepayGoldDelta(d) : 1;
   if (
     !d ||
     state.battle ||
@@ -87,12 +90,12 @@ export function visitBlacksmith(state: GameState, command: BlacksmithCommand): A
     !h.preparationDays ||
     (h.remainingDays ?? h.preparationDays) < 1 ||
     !Number.isSafeInteger(d.gold) ||
-    d.gold < 1 ||
+    d.gold < cost ||
     buildingLevelsProblem(d) ||
     h.blockedBuildings.includes("blacksmith") ||
     h.visitedBuildings?.includes("blacksmith")
   )
-    return rejectBattleCommand(state, "请按村庄当天顺序访问未封锁/占用的铁匠，需1金");
+    return rejectBattleCommand(state, `请按村庄当天顺序访问未封锁/占用的铁匠，需${cost}金`);
   const selected = options(state).find(({ original }) => original.id === command.skillId);
   const prior = hero.nextQuestSkillUpgrades === undefined ? [] : hero.nextQuestSkillUpgrades;
   if (
@@ -136,7 +139,7 @@ export function visitBlacksmith(state: GameState, command: BlacksmithCommand): A
   };
   const next = {
     ...d,
-    gold: d.gold - 1,
+    gold: d.gold - cost,
     heroes: d.heroes.map((a) => (a.id === hero.id ? updated : a)),
     hamlet: { ...h, visitedBuildings: [...(h.visitedBuildings ?? []), "blacksmith"] },
   };
@@ -145,7 +148,7 @@ export function visitBlacksmith(state: GameState, command: BlacksmithCommand): A
     events: [
       {
         type: "dungeonUpdated",
-        message: `${hero.id}支付1金：${selected.original.name}下次任务按${selected.upgraded.level}级使用${level === 3 ? "，奖励补给骰+1" : ""}；原卡保留，出征时装备、任务结束归还`,
+        message: `${hero.id}支付${cost}金：${selected.original.name}下次任务按${selected.upgraded.level}级使用${level === 3 ? "，奖励补给骰+1" : ""}；原卡保留，出征时装备、任务结束归还`,
       },
     ],
   };

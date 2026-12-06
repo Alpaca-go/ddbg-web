@@ -278,12 +278,13 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
     )
       return rejectBattleCommand(state, "建筑选项或怪癖选择无效");
     const repay = drownedCrewRepayGoldDelta(d);
-    const cost =
-      (service.effect === "quirks" && ids.length === 2
+    const baseCost =
+      service.effect === "quirks" && ids.length === 2
         ? service.level === 3
           ? 4
           : 5
-        : service.cost) + repay;
+        : service.cost;
+    const cost = baseCost > 0 ? baseCost + repay : 0;
     if (d.gold < cost) return rejectBattleCommand(state, "共享金币不足，未支付或消耗行动");
     const transferred = transferCreepingSicknessBuildingWoundsToHero(d, hero, service.building);
     if (transferred.status === "refused") return rejectBattleCommand(state, transferred.reason);
@@ -480,12 +481,22 @@ export function hamletActionOptions(state: GameState) {
             ...all.slice(i + 1).map((other) => [id, other]),
           ])
         : [[]];
-    for (const quirkIds of groups)
+    const repay = drownedCrewRepayGoldDelta(state.dungeon!);
+    for (const quirkIds of groups) {
+      const baseCost =
+        serviceId === "removeQuirks" && quirkIds.length === 2
+          ? service.level === 3
+            ? 4
+            : 5
+          : service.cost;
+      const totalCost = baseCost > 0 ? baseCost + repay : 0;
       options.push({
         label:
           serviceId === "removeQuirks"
-            ? `修道院 ${["I", "II", "III"][service.level - 1]}：移除${quirkIds.map((id) => state.dungeon!.conditions?.quirks.find((q) => q.id === id)?.name ?? id).join("、")}（${quirkIds.length === 2 ? (service.level === 3 ? 4 : 5) : service.cost} 金）`
-            : service.label,
+            ? `修道院 ${["I", "II", "III"][service.level - 1]}：移除${quirkIds.map((id) => state.dungeon!.conditions?.quirks.find((q) => q.id === id)?.name ?? id).join("、")}（${totalCost} 金）`
+            : baseCost > 0 && repay > 0
+              ? `${service.label}（含 Repay +${repay} 金）`
+              : service.label,
         command: {
           type: "visitHamletBuilding",
           actorId: hero.id,
@@ -493,6 +504,7 @@ export function hamletActionOptions(state: GameState) {
           quirkIds,
         },
       });
+    }
   }
   options.push(
     {

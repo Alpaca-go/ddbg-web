@@ -571,12 +571,11 @@ export function chooseNextQuest(
     })(),
     ...(quest.id === "quest:p019" &&
     d.bossLocationSources &&
-    (d.activeBossThreatScriptId === "boss:weald:hag:1" ||
+    (["boss:weald:hag:1", "boss:weald:brigandPounder:1", "boss:weald:shrieker:1"].includes(
+      d.activeBossThreatScriptId ?? "",
+    ) ||
       (d.wealdHigherBosses &&
-        (WEALD_HIGHER_BOSS_ENTRIES.some((e) => e.scriptId === d.activeBossThreatScriptId) ||
-          ["boss:weald:brigandPounder:1", "boss:weald:shrieker:1"].includes(
-            d.activeBossThreatScriptId ?? "",
-          ))))
+        WEALD_HIGHER_BOSS_ENTRIES.some((e) => e.scriptId === d.activeBossThreatScriptId)))
       ? { bossExpeditionRegion: "weald" as const }
       : {}),
     ...(coveBossExpeditionRegion(d, quest.id) ? { bossExpeditionRegion: "cove" as const } : {}),

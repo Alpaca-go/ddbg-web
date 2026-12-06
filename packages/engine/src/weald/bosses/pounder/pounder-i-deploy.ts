@@ -130,7 +130,6 @@ function deployPounder(state: GameState, level: 1 | 2 | 3): ApplyResult {
     !Number.isSafeInteger(d.decision) ||
     d.decision < 0 ||
     d.heroes.length !== 4 ||
-    (level === 1 && d.heroes.some((h) => h.level !== 1)) ||
     new Set(d.heroes.map((h) => h.id)).size !== 4 ||
     new Set(d.heroes.map((h) => h.stance)).size !== 4
   )

@@ -2,6 +2,7 @@ import { skillBelongsToFormalHero } from "../core/formal-roster-catalog";
 import type { ApplyResult, GameState } from "../core/command";
 import { rejectBattleCommand } from "../battle/battle";
 import { currentHamletHero, finishHamletAction } from "./hamlet-actions";
+import { drownedCrewRepayGoldDelta } from "../../cove/bosses/drowned-crew/drowned-crew-hamlet-repay";
 import { buildingLevelsProblem } from "./hamlet-buildings";
 import { ownedHeroSkills } from "../../core/heroes/hero-loadout";
 import { trinketPoolProblem } from "../trinkets/trinket-acquisition";
@@ -69,8 +70,9 @@ function problem(state: GameState) {
 }
 function skillUpgrades(state: GameState) {
   const d = state.dungeon!,
-    hero = currentHamletHero(state)!;
-  if (d.gold < 1 || (hero.xp ?? 0) < 2) return [];
+    hero = currentHamletHero(state)!,
+    cost = 1 + drownedCrewRepayGoldDelta(d);
+  if (d.gold < cost || (hero.xp ?? 0) < 2) return [];
   const owned = ownedHeroSkills(hero, d.battleCatalog!)!;
   return owned.flatMap((old) => {
     const next = d.battleCatalog!.skills.filter(
@@ -90,8 +92,9 @@ function skillUpgrades(state: GameState) {
 function heroUpgrade(state: GameState) {
   const d = state.dungeon!,
     hero = currentHamletHero(state)!,
-    stat = d.battleCatalog!.heroStats.find((s) => s.id === hero.heroStatId)!;
-  if (d.gold < 2 || (hero.xp ?? 0) < 4 || hero.level! >= 3) return null;
+    stat = d.battleCatalog!.heroStats.find((s) => s.id === hero.heroStatId)!,
+    cost = 2 + drownedCrewRepayGoldDelta(d);
+  if (d.gold < cost || (hero.xp ?? 0) < 4 || hero.level! >= 3) return null;
   const next = d.battleCatalog!.heroStats.filter(
     (s) =>
       s.name === stat.name &&
@@ -106,23 +109,26 @@ function pending(state: GameState): ApplyResult {
   const d = state.dungeon!,
     hero = currentHamletHero(state)!,
     remaining = 2 - d.hamlet!.guildUpgrades!,
-    nextHero = heroUpgrade(state);
+    nextHero = heroUpgrade(state),
+    repay = drownedCrewRepayGoldDelta(d),
+    heroCost = 2 + repay,
+    skillCost = 1 + repay;
   const choice = {
     id: `hamlet-guild:${d.decision}`,
     actorId: hero.id,
-    prompt: `公会：还可升级${remaining}项（英雄4 XP+2金 / 技能2 XP+1金，含未装备拥有技能）`,
+    prompt: `公会：还可升级${remaining}项（英雄4 XP+${heroCost}金 / 技能2 XP+${skillCost}金，含未装备拥有技能）`,
     options: [
       ...(nextHero
         ? [
             {
               id: "upgrade-hero",
-              label: `永久升级英雄 ${["I", "II", "III"][hero.level! - 1]}→${nextHero.level === 2 ? "II" : "III"}（4 XP，2金）`,
+              label: `永久升级英雄 ${["I", "II", "III"][hero.level! - 1]}→${nextHero.level === 2 ? "II" : "III"}（4 XP，${heroCost}金）`,
             },
           ]
         : []),
       ...skillUpgrades(state).map(({ old, next }) => ({
         id: `upgrade:${old.id}`,
-        label: `永久升级 ${old.name} ${["I", "II", "III"][old.level - 1]}→${next.level === 2 ? "II" : "III"}${hero.skillIds!.includes(old.id) ? "" : "（未装备）"}（2 XP，1金）`,
+        label: `永久升级 ${old.name} ${["I", "II", "III"][old.level - 1]}→${next.level === 2 ? "II" : "III"}${hero.skillIds!.includes(old.id) ? "" : "（未装备）"}（2 XP，${skillCost}金）`,
       })),
       { id: "leave", label: "结束公会访问" },
     ],
@@ -230,11 +236,12 @@ function applySkillUpgrade(state: GameState, optionId: string): ApplyResult {
       : {}),
   };
   const count = d.hamlet!.guildUpgrades! + 1;
+  const cost = 1 + drownedCrewRepayGoldDelta(d);
   const next = {
     ...state,
     dungeon: {
       ...d,
-      gold: d.gold - 1,
+      gold: d.gold - cost,
       pending: null,
       heroes: d.heroes.map((a) => (a.id === hero.id ? updated : a)),
       hamlet: { ...d.hamlet!, guildUpgrades: count },
@@ -246,7 +253,7 @@ function applySkillUpgrade(state: GameState, optionId: string): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: `${hero.id}支付2 XP和1金：${selected.old.name}永久升至${selected.next.level}级${equipped ? "" : "（未装备）"}，旧卡永久移出；铁匠归还卡同步更新`,
+        message: `${hero.id}支付2 XP和${cost}金：${selected.old.name}永久升至${selected.next.level}级${equipped ? "" : "（未装备）"}，旧卡永久移出；铁匠归还卡同步更新`,
       },
       ...result.events,
     ],
@@ -286,11 +293,12 @@ function applyHeroUpgrade(state: GameState): ApplyResult {
   if (d.trinkets && trinketPoolProblem(d.trinkets, heroes))
     return rejectBattleCommand(state, "饰品容量与新英雄等级不一致，未付款");
   const count = d.hamlet!.guildUpgrades! + 1;
+  const cost = 2 + drownedCrewRepayGoldDelta(d);
   const next = {
     ...state,
     dungeon: {
       ...d,
-      gold: d.gold - 2,
+      gold: d.gold - cost,
       pending: null,
       heroes,
       hamlet: { ...d.hamlet!, guildUpgrades: count },
@@ -302,7 +310,7 @@ function applyHeroUpgrade(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: `${hero.id}支付4 XP和2金：英雄永久升至${nextStat.level}级，技能槽${2 + nextStat.level}、饰品槽${nextStat.level}；已有疾病/状态不因新免疫清除`,
+        message: `${hero.id}支付4 XP和${cost}金：英雄永久升至${nextStat.level}级，技能槽${2 + nextStat.level}、饰品槽${nextStat.level}；已有疾病/状态不因新免疫清除`,
       },
       ...result.events,
     ],

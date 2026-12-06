@@ -2,6 +2,7 @@ import { GYPSY_TRAIL } from "../../../../data/src/core/hamlet/hamlet-event-rules
 import type { ApplyResult, GameState } from "../core/command";
 import { rejectBattleCommand } from "../battle/battle";
 import { currentHamletHero, finishHamletAction } from "./hamlet-actions";
+import { drownedCrewRepayGoldDelta } from "../../cove/bosses/drowned-crew/drowned-crew-hamlet-repay";
 import { buildingLevelsProblem, recoveryBuildingLevel } from "./hamlet-buildings";
 import {
   trinketPoolProblem,
@@ -65,12 +66,12 @@ function shopping(state: GameState): ApplyResult {
         ...(pool.display ?? [])
           .filter(
             (id) =>
-              d.gold >= buyGold(pool, id) &&
+              d.gold >= buyGold(d, pool, id) &&
               !pool.cards.find((c) => c.id === id)!.verification.unverified,
           )
           .map((id) => ({
             id: `buy:${id}`,
-            label: `购买 ${pool.cards.find((c) => c.id === id)!.name}（${buyGold(pool, id)} 金）`,
+            label: `购买 ${pool.cards.find((c) => c.id === id)!.name}（${buyGold(d, pool, id)} 金）`,
           })),
         { id: "leave", label: "结束游商访问，不购买" },
       ];
@@ -96,8 +97,8 @@ function saleGold(state: GameState, cardId: string) {
     (state.dungeon!.hamlet!.last === GYPSY_TRAIL.id ? GYPSY_TRAIL.saleBonus : 0)
   );
 }
-const buyGold = (pool: TrinketPool, id: string) =>
-  2 + 2 * pool.cards.find((c) => c.id === id)!.level;
+const buyGold = (d: NonNullable<GameState["dungeon"]>, pool: TrinketPool, id: string) =>
+  2 + 2 * pool.cards.find((c) => c.id === id)!.level + drownedCrewRepayGoldDelta(d);
 const catalog = normalizedTrinketFileSchema.parse(trinketFile).cards;
 /** R33–34：I级3/0/0、II级2/1/0、III级1/1/1；未核实卡不筛掉。 */
 export function visitNomadWagon(state: GameState, actorId: string): ApplyResult {
@@ -270,14 +271,14 @@ export function chooseNomadWagon(
     !pool.display?.includes(cardId) ||
     !card ||
     card.verification.unverified ||
-    d.gold < buyGold(pool, cardId)
+    d.gold < buyGold(d, pool, cardId)
   )
     return rejectBattleCommand(state, "陈列饰品未核实、不在售或金币不足，未付款");
   return shopping({
     ...state,
     dungeon: {
       ...d,
-      gold: d.gold - buyGold(pool, cardId),
+      gold: d.gold - buyGold(d, pool, cardId),
       pending: null,
       trinkets: {
         ...pool,

@@ -1526,14 +1526,14 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 ### Q-202：Time Heals All 的射程与移动
 
 - **卡面和规则**：中型怪物 FRONT p105（`monster_medium:p105`）技能 3 为 Most Wounded、射程 1、一名怪物目标、治疗 10。Boss Abilities FRONT p034 和核心规则书第 40 页指定姿态全满时使用。第 19 页规定技能射程。
-- **待确认**：满轨强制选招是否照 R-023 先锁定 Most Wounded，再移动到射程或靠近后结束？友方目标没有对应玩家，多个同等落点由谁选择？
-- **现行处理**：满轨时按现有顺序选择可达的 Most Wounded 友方治疗，保留既有行动收尾。射程写入核准数据。
+- **问题**：满轨强制选招是否照 R-023 先锁定 Most Wounded，再移动到射程或靠近后结束？友方目标没有对应玩家，多个同等落点由谁选择？
+- **状态**：已确认。见 [R-284](#r-284time-heals-all-的满轨锁定移动与平手随机)。
 
 ### Q-203：Swift Teleportation 与区域棋子同区
 
 - **卡面和规则**：Boss Abilities FRONT p035，Swift Teleportation 在每次行动结束后按 1–3／4–6／7–9／10 分别传送至怪物防御／远程／支援区或留原地。同卡 Absolute Nothingness 段和核心规则书第 40 页说明三枚棋子各占所在区域一格，无法选中。按 R-218，棋子无先攻及行动。组件表仅列三枚棋子，核心盒怪物 FRONT 无同名战斗卡，早期 Q-AN-001 的搜寻记录见 [数据交付记录](./phases/phase5/phase5-final-absolute-nothingness-data-2026-11-01.md)。
-- **待确认**：目标区域还有容量时，Ancestor 是否与棋子同区，并如何写入大型怪物的连续姿态格？若区域容量已满，是否留原地？
-- **现行处理**：沿用连续姿态格检查。正常部署时棋子可能挡住传送，支援姿态也无法作为两格实体的起始格。
+- **问题**：目标区域还有容量时，Ancestor 是否与棋子同区，并如何写入大型怪物的连续姿态格？若区域容量已满，是否留原地？
+- **状态**：已确认。见 [R-285](#r-285swift-teleportation-与棋子同区及支援区姿态暂定落位)。
 
 ### Q-204：Heart of Darkness 的抗性栏图样
 
@@ -2220,7 +2220,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 
 - **日期**：2026-11-03（Asia/Shanghai）
 - **问题**：Teleporters（R-159）「Heroes moving through」橙星区的压力触发次数与路径边界：是否含落点、是否含非 `moveHero` 位移、同区重复经过是否合并。
-- **状态**：运行时采用最小可测解释（见 [phase5-teleporters-runtime-2026-11-03.md](./phases/phase5/phase5-teleporters-runtime-2026-11-03.md)）；待 Kyries 确认。
+- **状态**：已确认。见 [R-286](#r-286teleporters-橙星区移动压力边界)。
 
 ### Q-143
 
@@ -3777,6 +3777,30 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **裁定**：Perfect Replication 和 Imperfect Reproduction 按印刷目标、射程、Acc、Crit 和伤害结算。攻击附带的目标压力、流血、腐蚀类效果只在命中时生效，因此 Imperfect Reproduction 的 +2 压力落空时不施加。Perfect Replication 每次使用降光 1 并尝试召唤一个 Perfect Reflection，Imperfect Reproduction 每次使用尝试召唤一个 Imperfect Reflection，命中或落空都执行一次。仍按第一形态的规则维持四张怪物先攻。
 - **依据**：核心盒中型怪物 FRONT p105 技能 1–2、Boss Abilities FRONT p034、核心规则书第 40 页及 Kyries 本次确认。Q-201 结案。
 - **存档**：旧命令保留原时序。续玩中新使用的复制术按本条结算。
+
+### R-284：Time Heals All 的满轨锁定、移动与平手随机
+
+- **日期**：2026-12-06（Asia/Shanghai）。
+- **裁定**：Ancestor 第一形态姿态全满强制使用 `Time Heals All` 时，照 R-023 先优先锁定 Most Wounded 友方单位；若超出射程 1，先朝目标移动至射程内再治疗（或靠近后结束）。当存在多个受伤相同、同等距离或同等合法落点的候选时，使用种子随机决定。
+- **依据**：核心盒中型怪物 FRONT p105 技能 3、Boss Abilities FRONT p034、核心规则书第 19／40 页、R-023 及 Kyries 2026-12-06 确认。Q-202 结案。
+
+### R-285：Swift Teleportation 与棋子同区及支援区姿态暂定落位
+
+- **日期**：2026-12-06（Asia/Shanghai）。
+- **裁定**：Ancestor 第二形态 `Swift Teleportation` 结算时，目标区域只要还有剩余容量，允许与 `Absolute Nothingness` 棋子同区；若目标区域容量已满则留原地。掷出 7–9 传送至怪物支援（Support）区时，大型怪 2 格姿态暂定落位于 `Ranged + Support`（即 `stance: "ranged", stanceSlots: 2`）。
+- **依据**：核心盒 Boss Abilities FRONT p035、核心规则书第 40 页及 Kyries 2026-12-06 确认。Q-203 结案。
+
+### R-286：Teleporters 橙星区移动压力边界
+
+- **日期**：2026-12-06（Asia/Shanghai）。
+- **裁定**：最暗地牢 `Teleporters`（R-159）的橙星区压力规则为：（1）英雄进入或停在橙星区均触发压力 +1，从橙星区起步离开时不触发；（2）非 `moveHero` 的位移（如技能位移、怪物 Push／Pull、挤占等）进入或经过橙星区同样触发压力 +1；（3）单次移动经过多个橙星区或多次经过同一橙星区时，每个橙星区／每次进入各触发 1 次。
+- **依据**：R-159 及 Kyries 2026-12-06 确认。Q-145 结案。
+
+### R-287：Drowned Crew 村庄威胁 Repay 的建筑服务加价范围
+
+- **日期**：2026-12-06（Asia/Shanghai）。
+- **裁定**：Drowned Crew 村庄威胁 `Repay`（+1 金）／`Repay More`（+2 金）／`Repay All`（+3 金）的 `"Building services"` 涵盖所有收费村庄建筑服务，包括恢复建筑、Survivalist、Graveyard、**Guild（升级英雄／技能）、Blacksmith（铁匠强化）与 Nomad Wagon（购买饰品）**。免费服务（基础金币费用为 0）与建筑本身升级均不增加金币消耗。
+- **依据**：Cove Boss Abilities BACK p016–p018 及 Kyries 2026-12-06 确认。
 
 > 注：以下四条 Cove 扩展裁定原在 `cove` 分支按 `Q-193`–`Q-196` 编号，与上文主线核心盒的 `Q-193`–`Q-196`（已分别结案为 R-276–R-278）存在历史并号；保留原标题以维持既有文档与锚点兼容。
 
