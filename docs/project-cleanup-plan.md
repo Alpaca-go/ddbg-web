@@ -61,7 +61,7 @@
 - `vite.save-profile.config.ts` 移入 `tools/pipeline/save-profile.config.ts`，改为无 `vite` 依赖的普通配置对象
 - 同步更新 phase4／phase6／结构报告中的工具路径
 
-### B3 引擎命名（进行中）
+### B3 引擎命名（已完成）
 
 已完成：
 
@@ -98,7 +98,7 @@
 
 - `phases/`、`reviews/`、`handoffs/` 已按记录类型分层；再按月下移会牵动 368 条内部相对链接和 31 处代码引用，收益低于风险，**不搬迁**。
 - 删除 5 个零引用 Office 二进制（`*review-2026-11-09.docx`）；保留被引用的 `hero-skill-review-2026-11-08.xlsx`。
-- `handoffs/*.json` 是代码输入，留原地；living 文档链接由 `check-doc-links.mjs` 持续校验。
+- 活跃测试已切断对 `docs/handoffs/` 的直接读取；`handoffs/*.json` 仅保留作历史交接与归档脚本参照，living 文档链接由 `check-doc-links.mjs` 持续校验。
 
 ### B7 最终验证（已完成）
 

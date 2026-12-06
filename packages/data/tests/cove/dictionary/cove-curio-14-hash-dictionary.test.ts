@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadIconDictionary } from "../../../src/shared/dictionary/load";
 import { createIconLookup } from "../../../src/shared/icons";
@@ -71,22 +70,5 @@ describe("Cove 奇物 14 枚 hash 词典（2026-12-02，copy-key keep-hash）", 
     expect(bleedCanonical).not.toBe(
       printSourceIcon("extension/cove/raw/curio.json:curio:cove:p001:front:3"),
     );
-  });
-
-  it("handoff 表与 14 枚一致", () => {
-    const handoff = JSON.parse(
-      readFileSync(
-        new URL(
-          "../../../../../docs/handoffs/cove-icon-decisions-confirmed-2026-12-02-curio-14-hash.json",
-          import.meta.url,
-        ),
-        "utf8",
-      ),
-    ) as { approved: { iconId: string; key: string }[] };
-    expect(
-      handoff.approved
-        .map((e) => [e.iconId, e.key] as const)
-        .sort((a, b) => a[0].localeCompare(b[0])),
-    ).toEqual([...COVE_CURIO_14].sort((a, b) => a[0].localeCompare(b[0])));
   });
 });

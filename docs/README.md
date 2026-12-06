@@ -31,7 +31,7 @@
 
 - `phases/`：开发阶段流水（2026-10 至 2026-11）。
 - `reviews/`：逐卡、逐房间、逐图标审阅记录；`letter-maps/` 是配套图。
-- `handoffs/`：交接记录。注意：`handoffs/*.json` 中有 6 份被代码或测试直接读取，**不要移动或删除**。
+- `handoffs/`：历史交接记录。现行代码与活跃测试已不再读取 `handoffs/`；仅 `tools/pipeline/archive/2026-11/` 内的历史归档脚本仍引用其中 3 份 JSON，按只读历史保留。
 
 根目录中带日期的 `*-YYYY-MM-DD.md`、`HANDOFF-*`、一次性调研记录属于历史，后续按 [project-cleanup-plan.md](project-cleanup-plan.md) 的 B6 批次统一归档。
 
