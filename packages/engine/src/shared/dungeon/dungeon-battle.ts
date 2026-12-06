@@ -1,22 +1,14 @@
 import { monsterShuffleResist } from "../core/monster-defence";
+import { ensurePackHooksRegistered } from "../core/registry";
 import {
-  shriekerIRealCombatActive,
-  shriekerHigherRealCombatActive,
-  finishShriekerHigherBattle,
-  finishShriekerIBattle,
-} from "../../weald/bosses/shrieker/shrieker-i-finish";
-import {
-  pounderIRealCombatActive,
-  finishPounderIBattle,
-  pounderHigherRealCombatActive,
-  finishPounderHigherBattle,
-} from "../../weald/bosses/pounder/pounder-i-finish";
-import {
-  hagIRealCombatActive,
-  finishHagIBattle,
-  hagHigherRealCombatActive,
-  finishHagHigherBattle,
-} from "../../weald/bosses/hag/hag-i-finish";
+  checkPackMonsterLevelAllowance,
+  runPackAdjustCreatedBattle,
+  runPackConfigureBattleSetup,
+  runPackFinishBossBattle,
+  runPackPatchDungeonOnBattleFinish,
+  runPackPrepareBattleCatalog,
+  runPackSelectRoomTile,
+} from "../core/dungeon-battle-pack-hooks";
 import { dungeonMonsterPoolCatalogValid } from "../core/monster-pool-validation";
 import { ruinsIRealCombatActive, finishRuinsIBattle } from "../../core/bosses/ruins/ruins-i-finish";
 import {
@@ -76,45 +68,12 @@ import {
 import { darkestBossVictoryAfterEncounter } from "../../core/bosses/darkest/darkest-content";
 import { readCurioRoomAlwaysGuarded } from "./dungeon-curio-room";
 import { readRoomTile } from "../core/room-tile-selection";
-import {
-  applyWealdBattleSetup,
-  wealdBattleCreationEnabled,
-} from "../../weald/battle/dungeon-battle-setup";
-import {
-  applyCoveBattleSetup,
-  coveBattleCreationEnabled,
-} from "../../cove/battle/dungeon-battle-setup";
-import {
-  selectWealdRoomTile,
-  wealdRoomCardFromUnknown,
-} from "../../weald/tiles/room-tile-selection";
-import { coveRoomCardFromUnknown, selectCoveRoomTile } from "../../cove/tiles/room-tile-selection";
-import { wealdPackSelected } from "../../weald/mechanics";
-import { applyCoveQuestBattleAreaMarkers } from "../../cove/quests/quest-area-markers";
-import { covePackSelected } from "../../cove/mechanics";
-import type { CoveRoomTileGeometry } from "../../../../data/src/cove/tiles/room-tile-geometry";
-import {
-  fungalResearchProgressFromBattle,
-  isFungalResearchQuest,
-} from "../../weald/quests/p001-fungal-research-quest";
-import {
-  recordWealdCroneKillOnBattleFinish,
-  wealdCroneExceptionObjectiveActive,
-  WEALD_CRONE_EXCEPTION_CARD_ID,
-  WEALD_CRONE_EXCEPTION_INSTANCE_ID,
-} from "../../weald/quests/p002-circle-of-witches-spawn";
-import { coveConsumeSetAsideAfterEncounter } from "../../cove/quests/set-aside";
-import {
-  recordDisinfectionOakOnBattleFinish,
-  isDisinfectionQuest,
-} from "../../weald/quests/p003-disinfection-quest";
 import { readDungeonQuestProgress } from "./dungeon-quest";
 import { readCampaignLevel } from "../hamlet/hamlet-campaign";
 import { hasApprovedHigherMonsterFields } from "../../../../data/src/core/monsters/verified-monster-entry";
 import { coreOrdinaryMonsterHeader } from "../../../../data/src/core/monsters/core-ordinary-monster-headers";
 import { createBattleState, rejectBattleCommand, skillTargetView } from "../battle/battle";
 import type { BattleEntity, BattleSetup } from "../battle/battle";
-import type { WealdRoomTile } from "../../../../data/src/weald/tiles/room-tile-geometry";
 import { roomTileBattleAreas } from "../battle/battle-monster-movement";
 import { readActiveStygianRoom, stygianRoomBattleAreas } from "../core/stygian-room-effects";
 import { createLootState } from "../trinkets/loot";
@@ -162,30 +121,17 @@ import {
   withLargeMonsterSpawnGuard,
 } from "../../core/bosses/threat-passive-runtime";
 import { recordLocationBossDefeatsOnThreatCleared } from "../../core/bosses/imminent-threat";
-import { buildWealdHigherMonsterCatalog } from "../../weald/monsters/higher-monster-catalog";
-import { approvedWealdTaskMonster } from "../../weald/monsters/task-monster-catalog";
-import {
-  isCoveLocalBattleMonster,
-  prepareCoveForcedBattleCatalog,
-} from "../../cove/quests/forced-monsters";
-import { forcedWealdTaskOutsideIds } from "../../weald/quests/forced-monsters";
-import { finishActiveCoveBossBattle } from "../../cove/bosses/boss-deploy";
 import { resolveEncounterBossScriptId } from "../../core/bosses/encounter-rules";
 import { isBossQuestId } from "../../core/bosses/quest-bridge";
 import { firstBattleThreatEntry } from "../../core/bosses/necromancer/necromancer-ii-army";
 
 /** R15–18、R-048、R-051、R-055：只接真实部署，缺字段原子拒绝。 */
 export function startDungeonBattle(state: GameState): ApplyResult {
+  ensurePackHooksRegistered();
   const d = state.dungeon;
   const roomCard = d?.roomCards?.cards.find((c) => c.id === d.roomCards?.active?.cardId);
-  const wealdCard = wealdRoomCardFromUnknown(roomCard);
-  const coveCard = coveRoomCardFromUnknown(roomCard);
-  const selected =
-    wealdCard && wealdPackSelected(d?.contentPacks)
-      ? selectWealdRoomTile(wealdCard, d?.roomCards?.active?.tileId)
-      : coveCard && covePackSelected(d?.contentPacks)
-        ? selectCoveRoomTile(coveCard, d?.roomCards?.active?.tileId)
-        : readRoomTile(roomCard, d?.roomCards?.active?.tileId);
+  const packSelected = runPackSelectRoomTile(d, roomCard, d?.roomCards?.active?.tileId);
+  const selected = packSelected ?? readRoomTile(roomCard, d?.roomCards?.active?.tileId);
   const active = d?.monsterPool?.active;
   const room = d?.rooms.find((r) => r.id === d.position);
   const refuse = (message: string) => rejectBattleCommand(state, message);
@@ -221,8 +167,8 @@ export function startDungeonBattle(state: GameState): ApplyResult {
   if (questHold) return refuse(questHold);
   const { heroStats: stats, skills, monsters: catalogMonsters } = d.battleCatalog;
   if (!partitionsValid(d)) return refuse("房间 / 怪物牌池不守恒，拒绝战斗交接");
-  const forcedCove = prepareCoveForcedBattleCatalog(d, active.monsters, catalogMonsters);
-  const monsters = forcedCove.cards;
+  const preparedCatalog = runPackPrepareBattleCatalog(d, active.monsters, catalogMonsters);
+  const monsters = preparedCatalog.cards;
   const heroes: BattleEntity[] = [];
   for (const hero of d.heroes) {
     const plans = hero.nextQuestSkillUpgrades;
@@ -349,62 +295,27 @@ export function startDungeonBattle(state: GameState): ApplyResult {
       d.curioRoom.roomId === d.position &&
       d.curioRoom.stage === "guarded" &&
       readCurioRoomAlwaysGuarded(d) !== null;
-    // R-253：只放行目标房指定的 II Crone 实例，不授予随机池高等级资格。
-    const croneException =
-      wealdPackSelected(d.contentPacks) &&
-      wealdCroneExceptionObjectiveActive(d) &&
-      spawn.instanceId === WEALD_CRONE_EXCEPTION_INSTANCE_ID &&
-      card.id === WEALD_CRONE_EXCEPTION_CARD_ID &&
-      card.level === 2;
-    const wealdLocal =
-      wealdPackSelected(d.contentPacks) &&
-      d.monsterPool?.location === "weald" &&
-      d.monsterPool.wealdInstances?.some(
-        (entry) =>
-          entry.instanceId === spawn.instanceId &&
-          entry.cardId === card.id &&
-          entry.stanceSlots === spawn.stanceSlots,
-      );
-    const coveLocal = isCoveLocalBattleMonster(d, spawn, card.id);
-    const approvedWealdHigher =
-      wealdLocal &&
-      ((d.whisperingWoodsQuest === true && d.questDistribution?.questId === "quest:weald:p015") ||
-        d.wealdHigherQuestOffers === "tasks-v1") &&
-      d.monsterPool?.wealdSourceVersion === "higher-v1" &&
-      (d.monsterPool.wealdMonsterLevel === 2 || d.monsterPool.wealdMonsterLevel === 3) &&
-      JSON.stringify(card) ===
-        JSON.stringify(
-          buildWealdHigherMonsterCatalog(d.monsterPool.wealdMonsterLevel).find(
-            (entry) => entry.id === card.id,
-          ),
-        );
-    const approvedForcedWeald =
-      d.wealdHigherQuestOffers === "tasks-v1" &&
-      forcedWealdTaskOutsideIds(d).includes(spawn.instanceId) &&
-      JSON.stringify(card) === JSON.stringify(approvedWealdTaskMonster(card.id));
-    const approvedForcedCove = forcedCove.allows(spawn, card);
-    const approvedForced = approvedForcedWeald || approvedForcedCove;
+    const packAllowance = checkPackMonsterLevelAllowance(d, spawn, card);
+    const bypassLevelCheck = packAllowance?.kind === "bypass";
+    const approvedForced =
+      packAllowance?.kind === "forced" || preparedCatalog.allowsForced(spawn, card);
+    const localAllowance = packAllowance?.kind === "local" ? packAllowance : null;
     // C-008 / R-082–083 与 R-263：核准范围和真实当地实例同时匹配才放行。
     if (
-      !croneException &&
+      !bypassLevelCheck &&
       (card.level !==
         (approvedForced
           ? card.level
-          : wealdLocal
-            ? approvedWealdHigher
-              ? d.monsterPool!.wealdMonsterLevel!
-              : 1
-            : coveLocal
-              ? (d.monsterPool!.coveMonsterLevel ?? 1)
-              : identity?.level) ||
+          : localAllowance
+            ? localAllowance.expectedLevel
+            : identity?.level) ||
         (!approvedForced &&
           !allowPrintedLevel &&
           !curioGuardSpawn &&
           card.level > d.explorationSetup.dungeonLevel) ||
         (card.level !== 1 &&
           !approvedForced &&
-          !approvedWealdHigher &&
-          !coveLocal &&
+          !localAllowance?.higherApproved &&
           !hasApprovedHigherMonsterFields(card)))
     )
       return refuse(`${card.name} 的等级 / 高等级限定批准不符，保留部署`);
@@ -514,14 +425,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
     entities.push(guarded.entity);
   }
   try {
-    const wealdTile: WealdRoomTile | undefined =
-      wealdCard && selected.status === "matched" ? (selected.tile as WealdRoomTile) : undefined;
-    const coveTile: CoveRoomTileGeometry | undefined =
-      coveCard && selected.status === "matched"
-        ? (selected.tile as CoveRoomTileGeometry)
-        : undefined;
-    const wealdMechanics = wealdTile && d ? wealdBattleCreationEnabled(d, wealdTile) : false;
-    const coveMechanics = coveTile && d ? coveBattleCreationEnabled(d, coveTile) : false;
+    const matchedPackId = packSelected?.status === "matched" ? packSelected.packId : undefined;
     let battleSetup: BattleSetup = {
       roomName: tile.name,
       ...(d.trinkets ? { trinkets: d.trinkets } : {}),
@@ -533,35 +437,29 @@ export function startDungeonBattle(state: GameState): ApplyResult {
         const bonus = readQuestMonsterStatBonuses(d, card.id);
         return bonus?.lifeBonus ? { ...card, life: card.life + bonus.lifeBonus } : card;
       }),
-      areas:
-        wealdTile || coveTile
-          ? []
-          : objectiveRoomBattleAreas(
-              stygianRoomBattleAreas(
-                roomTileBattleAreas(tile as Parameters<typeof roomTileBattleAreas>[0]),
-                d,
-              ),
+      areas: matchedPackId
+        ? []
+        : objectiveRoomBattleAreas(
+            stygianRoomBattleAreas(
+              roomTileBattleAreas(tile as Parameters<typeof roomTileBattleAreas>[0]),
               d,
             ),
+            d,
+          ),
       light: d.explorationSetup.light,
       provisions: d.explorationSetup.provisions,
       resolveCards: d.resolveCards,
       lootAreas: deployment.lootAreas,
-      ...(wealdTile || coveTile || d.activeBossThreatScriptId === "boss:ruins:necromancer:3"
+      ...(matchedPackId || d.activeBossThreatScriptId === "boss:ruins:necromancer:3"
         ? { monsterStanceAreas: deployment.monsters }
         : {}),
       lootPool: { ...(d.lootPool ?? createLootState()), gold: d.gold },
       provisionWindows: true as const,
     };
-    if (wealdTile) battleSetup = applyWealdBattleSetup(battleSetup, wealdTile, wealdMechanics);
-    if (coveTile) battleSetup = applyCoveBattleSetup(battleSetup, coveTile, coveMechanics, d);
+    if (matchedPackId)
+      battleSetup = runPackConfigureBattleSetup(matchedPackId, d, battleSetup, tile);
     const battleBase = createBattleState(state.seed, battleSetup).battle!;
-    const battleAreas = applyCoveQuestBattleAreaMarkers(
-      d,
-      battleBase.areas,
-      d.roomCards?.active?.cardId,
-    );
-    const battle = { ...battleBase, areas: battleAreas };
+    const battle = runPackAdjustCreatedBattle(d, battleBase);
     for (const probe of selfProbes) {
       const statuses = applyBattleSkillStatuses(
         battle,
@@ -592,9 +490,6 @@ export function startDungeonBattle(state: GameState): ApplyResult {
         battle: {
           ...battle,
           rngCursor: d.cursor,
-          ...(isDisinfectionQuest(d) && d.disinfectedOakRoomIds?.includes(d.position)
-            ? { infectedOakDisinfected: true }
-            : {}),
           choiceCursor: d.decision,
           resolveDecks: d.resolveDecks,
         },
@@ -613,14 +508,9 @@ export function startDungeonBattle(state: GameState): ApplyResult {
 
 /** R25、R-059：仅完成的战斗可回传一次；R-068 / mutualWipeout 不发胜利或撤退奖励。 */
 export function finishDungeonBattle(state: GameState): ApplyResult {
-  const coveBossBattle = finishActiveCoveBossBattle(state);
-  if (coveBossBattle) return coveBossBattle;
-  if (shriekerHigherRealCombatActive(state)) return finishShriekerHigherBattle(state);
-  if (shriekerIRealCombatActive(state)) return finishShriekerIBattle(state);
-  if (pounderIRealCombatActive(state)) return finishPounderIBattle(state);
-  if (pounderHigherRealCombatActive(state)) return finishPounderHigherBattle(state);
-  if (hagIRealCombatActive(state)) return finishHagIBattle(state);
-  if (hagHigherRealCombatActive(state)) return finishHagHigherBattle(state);
+  ensurePackHooksRegistered();
+  const packBossBattle = runPackFinishBossBattle(state);
+  if (packBossBattle) return packBossBattle;
   if (prophetIIIRealCombatActive(state)) return finishProphetIIIBattle(state);
   if (prophetIIRealCombatActive(state)) return finishProphetIIBattle(state);
   if (ruinsIRealCombatActive(state, "prophet")) return finishRuinsIBattle(state, "prophet");
@@ -806,14 +696,6 @@ export function finishDungeonBattle(state: GameState): ApplyResult {
       ? objectiveRoomResolutionAfterVictory(d, d.position)
       : undefined;
   const clearsRoom = victory && objectiveRoomClearsOnVictory(d, kind);
-  const fungalProgress =
-    victory && clearsRoom && isFungalResearchQuest(d)
-      ? fungalResearchProgressFromBattle(d, b, kind)
-      : null;
-  const disinfectionProgress =
-    victory && clearsRoom && kind === "objective"
-      ? recordDisinfectionOakOnBattleFinish(d, b.infectedOakDisinfected === true)
-      : null;
   const bonus = victory ? (kind === "treasure" ? 20 : fundraiser && kind === "lair" ? 10 : 0) : 0;
   const activeCardId = d.roomCards!.active!.cardId;
   const setAside = readSetAsideRoomCardIds(d);
@@ -823,16 +705,22 @@ export function finishDungeonBattle(state: GameState): ApplyResult {
         .filter((entity) => entity.side === "monster" && entity.dead && entity.monsterCardId)
         .map((entity) => entity.monsterCardId!)
     : [];
-  const dungeonBase = recordWealdCroneKillOnBattleFinish(
-    clearedThreatId
-      ? (() => {
-          const { activeBossThreatScriptId: _cleared, ...rest } = returnedDungeon;
-          void _cleared;
-          return recordLocationBossDefeatsOnThreatCleared(rest, clearedThreatId);
-        })()
-      : returnedDungeon,
+  const dungeonBase = clearedThreatId
+    ? (() => {
+        const { activeBossThreatScriptId: _cleared, ...rest } = returnedDungeon;
+        void _cleared;
+        return recordLocationBossDefeatsOnThreatCleared(rest, clearedThreatId);
+      })()
+    : returnedDungeon;
+  const packFinishPatch = runPackPatchDungeonOnBattleFinish({
+    dungeon: d,
+    battle: b,
+    victory,
+    clearsRoom,
+    roomKind: kind,
+    activeCardId,
     defeatedMonsterCardIds,
-  );
+  });
   const { battle: _finished, ...outside } = state;
   void _finished;
   const threatRemovedNote =
@@ -879,23 +767,7 @@ export function finishDungeonBattle(state: GameState): ApplyResult {
         },
         ...(objectiveRecovery ? { roomResolution: objectiveRecovery } : {}),
         ...(bossQuestVictory ? { bossQuestVictory } : {}),
-        ...(fungalProgress ?? {}),
-        ...(fungalProgress?.fungalResearchObjectiveMet && kind === "objective"
-          ? {
-              fungalResearchSecuredRoomCardIds: [
-                ...(d.fungalResearchSecuredRoomCardIds ?? []),
-                activeCardId,
-              ],
-            }
-          : {}),
-        ...(disinfectionProgress ?? {}),
-        ...(victory &&
-        kind === "objective" &&
-        d.wealdHigherQuestOffers === "tasks-v1" &&
-        questId === "quest:weald:p009"
-          ? { wealdSecuredRoomCardIds: [...(d.wealdSecuredRoomCardIds ?? []), activeCardId] }
-          : {}),
-        ...(coveConsumeSetAsideAfterEncounter(d, activeCardId, kind) ?? {}),
+        ...packFinishPatch,
         rooms: d.rooms.map((r) =>
           r.id === d.position && clearsRoom ? { ...r, cleared: true } : r,
         ),

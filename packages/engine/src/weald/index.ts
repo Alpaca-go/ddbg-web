@@ -1,5 +1,44 @@
 import { registerBattlePackHooks } from "../shared/core/pack-hooks";
 import { registerEncounterPackHooks } from "../shared/core/encounter-pack-hooks";
+import { registerDungeonBattlePackHooks } from "../shared/core/dungeon-battle-pack-hooks";
+import type { WealdRoomTile } from "../../../data/src/weald/tiles/room-tile-geometry";
+import { applyWealdBattleSetup, wealdBattleCreationEnabled } from "./battle/dungeon-battle-setup";
+import {
+  finishHagHigherBattle,
+  finishHagIBattle,
+  hagHigherRealCombatActive,
+  hagIRealCombatActive,
+} from "./bosses/hag/hag-i-finish";
+import {
+  finishPounderHigherBattle,
+  finishPounderIBattle,
+  pounderHigherRealCombatActive,
+  pounderIRealCombatActive,
+} from "./bosses/pounder/pounder-i-finish";
+import {
+  finishShriekerHigherBattle,
+  finishShriekerIBattle,
+  shriekerHigherRealCombatActive,
+  shriekerIRealCombatActive,
+} from "./bosses/shrieker/shrieker-i-finish";
+import { buildWealdHigherMonsterCatalog } from "./monsters/higher-monster-catalog";
+import { approvedWealdTaskMonster } from "./monsters/task-monster-catalog";
+import {
+  fungalResearchProgressFromBattle,
+  isFungalResearchQuest,
+} from "./quests/p001-fungal-research-quest";
+import {
+  recordWealdCroneKillOnBattleFinish,
+  WEALD_CRONE_EXCEPTION_CARD_ID,
+  WEALD_CRONE_EXCEPTION_INSTANCE_ID,
+  wealdCroneExceptionObjectiveActive,
+} from "./quests/p002-circle-of-witches-spawn";
+import {
+  isDisinfectionQuest,
+  recordDisinfectionOakOnBattleFinish,
+} from "./quests/p003-disinfection-quest";
+import { selectWealdRoomTile, wealdRoomCardFromUnknown } from "./tiles/room-tile-selection";
+import { wealdPackSelected } from "./mechanics";
 import { ensureShriekerHigherScriptsRegistered } from "./bosses/shrieker/shrieker-higher";
 import { ensurePounderHigherScriptsRegistered } from "./bosses/pounder/pounder-higher";
 import { ensureHagIBossScriptRegistered } from "./bosses/hag/hag-i";
@@ -27,7 +66,7 @@ import { beginHagIRelease } from "./bosses/hag/hag-i-release";
 import { continueHagIIntoPot, finishHagISkillTurn } from "./bosses/hag/hag-i-into-pot";
 import { rejectIfWealdZeroCapacityEndTurn } from "./mechanics";
 import { continueWealdMonsterSummon } from "./monsters/monster-summon";
-import { elderGiantActive } from "./quests/forced-monsters";
+import { elderGiantActive, forcedWealdTaskOutsideIds } from "./quests/forced-monsters";
 import { applyInfectedDeaths, recordTaskViragoDeaths } from "./quests/higher-task-effects";
 import { isNecroticFungusEntity } from "./quests/necrotic-fungus";
 import {
@@ -182,6 +221,135 @@ export function registerWealdPackHooks(): void {
       const hagSecond = continueHagIIntoPot(result, resolved);
       if (hagSecond) return { intercept: hagSecond, result };
       return { result: chainHagICauldronFullAfterIntoThePot(result, resolved) };
+    },
+  });
+
+  registerDungeonBattlePackHooks({
+    packId: "weald",
+    selectRoomTile: (d, roomCard, tileId) => {
+      const wealdCard = wealdRoomCardFromUnknown(roomCard);
+      if (!wealdCard || !wealdPackSelected(d?.contentPacks)) return null;
+      const selected = selectWealdRoomTile(wealdCard, tileId);
+      return selected.status === "matched"
+        ? {
+            status: "matched",
+            packId: "weald",
+            tile: selected.tile,
+            deployment: selected.deployment,
+          }
+        : { status: "unmatched" };
+    },
+    checkMonsterLevelAllowance: (d, spawn, card) => {
+      if (
+        wealdPackSelected(d.contentPacks) &&
+        wealdCroneExceptionObjectiveActive(d) &&
+        spawn.instanceId === WEALD_CRONE_EXCEPTION_INSTANCE_ID &&
+        card.id === WEALD_CRONE_EXCEPTION_CARD_ID &&
+        card.level === 2
+      ) {
+        return { kind: "bypass" };
+      }
+      if (
+        d.wealdHigherQuestOffers === "tasks-v1" &&
+        forcedWealdTaskOutsideIds(d).includes(spawn.instanceId) &&
+        JSON.stringify(card) === JSON.stringify(approvedWealdTaskMonster(card.id))
+      ) {
+        return { kind: "forced" };
+      }
+      const wealdLocal =
+        wealdPackSelected(d.contentPacks) &&
+        d.monsterPool?.location === "weald" &&
+        d.monsterPool.wealdInstances?.some(
+          (entry) =>
+            entry.instanceId === spawn.instanceId &&
+            entry.cardId === card.id &&
+            entry.stanceSlots === spawn.stanceSlots,
+        );
+      if (!wealdLocal) return null;
+      const approvedWealdHigher =
+        ((d.whisperingWoodsQuest === true && d.questDistribution?.questId === "quest:weald:p015") ||
+          d.wealdHigherQuestOffers === "tasks-v1") &&
+        d.monsterPool?.wealdSourceVersion === "higher-v1" &&
+        (d.monsterPool.wealdMonsterLevel === 2 || d.monsterPool.wealdMonsterLevel === 3) &&
+        JSON.stringify(card) ===
+          JSON.stringify(
+            buildWealdHigherMonsterCatalog(d.monsterPool.wealdMonsterLevel).find(
+              (entry) => entry.id === card.id,
+            ),
+          );
+      return {
+        kind: "local",
+        expectedLevel: approvedWealdHigher ? d.monsterPool!.wealdMonsterLevel! : 1,
+        higherApproved: approvedWealdHigher,
+      };
+    },
+    configureBattleSetup: (d, battleSetup, tile) => {
+      const wealdTile = tile as WealdRoomTile;
+      const enabled = wealdBattleCreationEnabled(d, wealdTile);
+      return applyWealdBattleSetup(battleSetup, wealdTile, enabled);
+    },
+    adjustCreatedBattle: (d, battle) =>
+      isDisinfectionQuest(d) && d.disinfectedOakRoomIds?.includes(d.position)
+        ? { ...battle, infectedOakDisinfected: true }
+        : battle,
+    finishBossBattle: (state) => {
+      if (shriekerHigherRealCombatActive(state)) return finishShriekerHigherBattle(state);
+      if (shriekerIRealCombatActive(state)) return finishShriekerIBattle(state);
+      if (pounderIRealCombatActive(state)) return finishPounderIBattle(state);
+      if (pounderHigherRealCombatActive(state)) return finishPounderHigherBattle(state);
+      if (hagIRealCombatActive(state)) return finishHagIBattle(state);
+      if (hagHigherRealCombatActive(state)) return finishHagHigherBattle(state);
+      return null;
+    },
+    patchDungeonOnBattleFinish: ({
+      dungeon: d,
+      battle: b,
+      victory,
+      clearsRoom,
+      roomKind,
+      activeCardId,
+      defeatedMonsterCardIds,
+    }) => {
+      const withCrone = recordWealdCroneKillOnBattleFinish(d, defeatedMonsterCardIds);
+      const cronePatch =
+        withCrone !== d
+          ? {
+              ...(withCrone.questExceptionComponentAvailable !== undefined
+                ? { questExceptionComponentAvailable: withCrone.questExceptionComponentAvailable }
+                : {}),
+              ...(withCrone.questExceptionCroneKills !== undefined
+                ? { questExceptionCroneKills: withCrone.questExceptionCroneKills }
+                : {}),
+            }
+          : {};
+      const fungalProgress =
+        victory && clearsRoom && isFungalResearchQuest(d)
+          ? fungalResearchProgressFromBattle(d, b, roomKind)
+          : null;
+      const disinfectionProgress =
+        victory && clearsRoom && roomKind === "objective"
+          ? recordDisinfectionOakOnBattleFinish(d, b.infectedOakDisinfected === true)
+          : null;
+      const questId = d.questDistribution?.questId;
+      return {
+        ...cronePatch,
+        ...(fungalProgress ?? {}),
+        ...(fungalProgress?.fungalResearchObjectiveMet && roomKind === "objective"
+          ? {
+              fungalResearchSecuredRoomCardIds: [
+                ...(d.fungalResearchSecuredRoomCardIds ?? []),
+                activeCardId,
+              ],
+            }
+          : {}),
+        ...(disinfectionProgress ?? {}),
+        ...(victory &&
+        roomKind === "objective" &&
+        d.wealdHigherQuestOffers === "tasks-v1" &&
+        questId === "quest:weald:p009"
+          ? { wealdSecuredRoomCardIds: [...(d.wealdSecuredRoomCardIds ?? []), activeCardId] }
+          : {}),
+      };
     },
   });
 }

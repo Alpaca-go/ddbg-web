@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { listRegisteredBattlePackHooks } from "../../../src/shared/core/pack-hooks";
 import { listRegisteredEncounterPackHooks } from "../../../src/shared/core/encounter-pack-hooks";
+import { listRegisteredDungeonBattlePackHooks } from "../../../src/shared/core/dungeon-battle-pack-hooks";
 import { ensurePackHooksRegistered } from "../../../src/shared/core/registry";
 
 const ENGINE_SHARED_ROOT = resolve(import.meta.dirname, "../../../src/shared");
@@ -10,7 +11,9 @@ const ENGINE_SHARED_ROOT = resolve(import.meta.dirname, "../../../src/shared");
 const DECOUPLED_SHARED_FILES = [
   "core/pack-hooks.ts",
   "core/encounter-pack-hooks.ts",
+  "core/dungeon-battle-pack-hooks.ts",
   "dungeon/encounter.ts",
+  "dungeon/dungeon-battle.ts",
   "hamlet/hamlet-actions.ts",
   "hamlet/hamlet-guild.ts",
   "hamlet/hamlet-blacksmith.ts",
@@ -30,6 +33,10 @@ describe("shared pack hook registry & decoupling boundary", () => {
       "weald",
       "cove",
       "warrens",
+    ]);
+    expect(listRegisteredDungeonBattlePackHooks().map((entry) => entry.packId)).toEqual([
+      "weald",
+      "cove",
     ]);
   });
 
