@@ -36,7 +36,7 @@ const patch = (s: GameState, fields: Partial<DungeonState>) => ({
   ...s,
   dungeon: { ...s.dungeon!, ...fields },
 });
-describe("守卫房间准备（R10、R15–17、R-048）", () => {
+describe("守卫房间准备", () => {
   it("种子 + 命令可回放，不改变输入；只洗一次，完整九张守恒，导航 / 奖励等待战斗", () => {
     for (const kind of ["lair", "treasure"] as const) {
       const s = setup(1, kind),

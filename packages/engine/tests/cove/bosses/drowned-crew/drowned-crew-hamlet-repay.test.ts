@@ -35,7 +35,7 @@ function repayHamletState(gold: number, withXp = 4): GameState {
   };
 }
 
-describe("R-287：Drowned Crew Repay 建筑服务加价范围", () => {
+describe("Drowned Crew Repay 建筑服务加价范围", () => {
   it("Guild、Blacksmith、Nomad Wagon 收费服务各加 Repay 金币，免费服务与建筑升级不加价", () => {
     const base = repayHamletState(20);
     const actorId = base.dungeon!.hamlet!.heroOrder[0]!;

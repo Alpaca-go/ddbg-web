@@ -100,7 +100,7 @@ const tileShape = z.strictObject({
   ),
 });
 
-// R-153–155：几何、费用、重复使用与新增空槽已接通。
+// 几何、费用、重复使用与新增空槽已接通。
 export const approvedHallOfAscension = tileShape.parse({
   id: "room_tile:darkest:02",
   rawId: "dungeon_tile:p009",
@@ -363,5 +363,5 @@ export const approvedHallOfAscension = tileShape.parse({
 const approvedProjection = JSON.stringify(approvedHallOfAscension);
 export const hallOfAscensionSchema = tileShape.superRefine((tile, ctx) => {
   if (JSON.stringify(tile) !== approvedProjection)
-    ctx.addIssue({ code: "custom", message: "R-153获批几何、部署或效果来源漂移" });
+    ctx.addIssue({ code: "custom", message: "已核准几何、部署或效果来源漂移" });
 });

@@ -28,8 +28,8 @@ const dictionary = iconDictionarySchema.parse(json("dictionary/icon-dictionary-v
 const built = buildHeroStats(raw, dictionary);
 const first = approvedHeroStats[0]!;
 
-describe("八名英雄24面获批属性（R10/19/29；R-006/007/048/088/094/095）", () => {
-  it("限定五个 I 级 id 的完整防御及各自批准日期，红滴读 Bleed，不修改原图标或词典", () => {
+describe("八名英雄24面获批属性", () => {
+  it("限定五个 I 级 id 的完整防御，红滴读 Bleed，不修改原图标或词典", () => {
     expect(
       built.cards
         .filter(
@@ -52,7 +52,6 @@ describe("八名英雄24面获批属性（R10/19/29；R-006/007/048/088/094/095�
           resistances: ["stun"],
           immunities: [],
           source: "print_front",
-          approval: "kyries_review_2026-10-12",
         },
       ],
       [
@@ -61,7 +60,6 @@ describe("八名英雄24面获批属性（R10/19/29；R-006/007/048/088/094/095�
           resistances: ["bleed"],
           immunities: [],
           source: "print_front",
-          approval: "kyries_review_2026-10-12",
         },
       ],
       [
@@ -70,7 +68,6 @@ describe("八名英雄24面获批属性（R10/19/29；R-006/007/048/088/094/095�
           resistances: ["stun"],
           immunities: [],
           source: "print_front",
-          approval: "kyries_review_2026-10-12",
         },
       ],
       [
@@ -79,7 +76,6 @@ describe("八名英雄24面获批属性（R10/19/29；R-006/007/048/088/094/095�
           resistances: ["bleed"],
           immunities: [],
           source: "print_front",
-          approval: "kyries_review_2026-10-12",
         },
       ],
       [
@@ -88,7 +84,6 @@ describe("八名英雄24面获批属性（R10/19/29；R-006/007/048/088/094/095�
           resistances: ["stun"],
           immunities: [],
           source: "print_front",
-          approval: "kyries_review_2026-10-16",
         },
       ],
     ]);

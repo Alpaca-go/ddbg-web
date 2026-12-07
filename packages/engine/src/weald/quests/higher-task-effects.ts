@@ -44,7 +44,7 @@ function blight(result: ApplyResult, amount: number, stacks: number, key: string
   };
 }
 
-/** R-265：初始部署和后续召唤按只触发，通用怪／真菌不触发。 */
+/** 初始部署和后续召唤按只触发，通用怪／真菌不触发。 */
 export function applyFinalSwipeSpawn(original: GameState, result: ApplyResult): ApplyResult {
   if (
     result.events.some((e) => e.type === "commandRefused") ||
@@ -71,7 +71,7 @@ export function applyFinalSwipeSpawn(original: GameState, result: ApplyResult): 
   return next;
 }
 
-/** R-265：在共用死亡清理之前施加两份独立堆，末只也不跳过。 */
+/** 在共用死亡清理之前施加两份独立堆，末只也不跳过。 */
 export function applyInfectedDeaths(result: ApplyResult, ids: readonly string[]): ApplyResult {
   if (
     !wealdTaskActive(result.state, 14) ||

@@ -9,10 +9,9 @@ export const ringleadersQuest = {
   maxRooms: 3,
   expeditionRegion: "warrens" as const,
   setAsideRoomCardId: "room:warrens:09" as const,
-  verifiedRuleRulings: ["Q-WARRENS-00"] as const,
   distribution: roomDistributionSchema.parse({
     questId: "quest:warrens:p006",
-    source: "Warrens QUEST FRONT p6; Q-WARRENS-08",
+    source: "Warrens QUEST FRONT p6",
     counts: [
       { kind: "objective", count: 3 },
       { kind: "empty", count: 1 },

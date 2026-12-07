@@ -33,7 +33,7 @@ const GOLDEN: Record<
   "quest:p015": { restPoints: 8, xpKind: "lair", roomsPerXp: 1, maxRooms: 3, tokenTotal: 8 },
 };
 
-it("非 Boss 十张 III 级任务等：八枚代币、休息点与 XP 口径对齐印刷 extract（p012 camp XP，R-113）", () => {
+it("非 Boss 十张 III 级任务等：八枚代币、休息点与 XP 口径对齐印刷 extract（p012 camp XP）", () => {
   for (const [id, expected] of Object.entries(GOLDEN)) {
     const quest = basicQuests.find((q) => q.id === id);
     expect(quest).toBeDefined();
@@ -55,7 +55,7 @@ it("Dem Bones / Rising Threat / Creeping Darkness / Forward Camps 分布 JSON �
   expect(basicQuests.find((q) => q.id === "quest:p012")!.distribution).toEqual(forwardCamps);
 });
 
-it("R-109 / R-110：Rising Threat 无 lair；They Are Back dark×1 curio×1（Kyries 2026-10-25）", () => {
+it("Rising Threat 无 lair；They Are Back dark×1 curio×1（Kyries 2026-10-25）", () => {
   expect(risingThreat.counts).toEqual([
     { kind: "empty", count: 2 },
     { kind: "dark", count: 1 },
@@ -72,7 +72,7 @@ it("R-109 / R-110：Rising Threat 无 lair；They Are Back dark×1 curio×1（Ky
   ]);
 });
 
-it("R-120：Boss 任务 p016–p019 分布、region、tokenTotal；p019 不进 III 级普通出征池", () => {
+it("Boss 任务 p016–p019 分布、region、tokenTotal；p019 不进 III 级普通出征池", () => {
   const bossIds = ["quest:p016", "quest:p017", "quest:p018", "quest:p019"] as const;
   for (const id of bossIds) {
     const quest = basicQuests.find((q) => q.id === id)!;
@@ -101,7 +101,7 @@ it("R-120：Boss 任务 p016–p019 分布、region、tokenTotal；p019 不进 I
   expect(level3Pool).toContain("quest:p011");
 });
 
-it("R-122：Boss 定额摘要用 bossFlatQuestSummarySchema，不走标准清房公式", () => {
+it("Boss 定额摘要用 bossFlatQuestSummarySchema，不走标准清房公式", () => {
   expect(
     standardBasicQuestSummarySchema.safeParse({
       questId: "quest:p016",

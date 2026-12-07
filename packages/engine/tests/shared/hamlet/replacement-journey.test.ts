@@ -278,7 +278,7 @@ for (const fixture of journeys) {
     expect(second.stopReason).toBeNull();
     expect(sawBattle).toBe(true);
     expect(sawDoctor).toBe(true);
-    // R-276 后自然策略不必再选择 p127（射程/目标可能不允许）；只守住“不需要 blight 的夹具不得误报”。
+    // 后自然策略不必再选择 p127（射程/目标可能不允许）；只守住“不需要 blight 的夹具不得误报”。
     if (!fixture.blight) expect(sawBlight).toBe(false);
     expect(
       second.events.flatMap((e) =>

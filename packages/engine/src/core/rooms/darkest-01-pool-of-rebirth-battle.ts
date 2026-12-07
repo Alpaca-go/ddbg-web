@@ -9,7 +9,7 @@ import { passiveHeal } from "../../shared/core/passive";
 import { resolveHeroHealth } from "../heroes/hero-health";
 import { healingForbidden } from "../../shared/battle/battle-healing";
 
-/** R-146：一批压力先收尾，存活才恢复Life；零项不触发空恢复事件。 */
+/** 一批压力先收尾，存活才恢复Life；零项不触发空恢复事件。 */
 export function endTurnPoolOfRebirth(
   state: GameState,
   actorId: string,

@@ -2,7 +2,7 @@ import type { ApplyResult } from "../../../shared/core/command";
 import { resolveEncounterBossScriptId } from "../encounter-rules";
 import { RUINS_COMBAT_LEVELS, ruinsCombatForScript } from "./ruins-combat-levels";
 
-/** R39：收藏家死亡移出剩余 Collected；先知死亡移出 Wooden Pews。 */
+/** 收藏家死亡移出剩余 Collected；先知死亡移出 Wooden Pews。 */
 export function clearRuinsBossCompanions(result: ApplyResult, ids: readonly string[]) {
   const b = result.state.battle!;
   const id = resolveEncounterBossScriptId(result.state);

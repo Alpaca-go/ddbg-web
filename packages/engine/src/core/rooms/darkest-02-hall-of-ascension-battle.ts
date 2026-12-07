@@ -165,7 +165,7 @@ function canInteract(state: GameState, actorId: string) {
   );
 }
 
-/** R-153–155：先选升级内容，确认时才支付行动与压力；没有每任务使用次数限制。 */
+/** 先选升级内容，确认时才支付行动与压力；没有每任务使用次数限制。 */
 export function beginHallAscension(state: GameState, actorId: string): ApplyResult {
   if (!canInteract(state, actorId) || state.battle!.pending)
     return rejectBattleCommand(state, "升华大厅需要当前英雄位于B区、有2行动且无待选或强制移动");

@@ -13,7 +13,7 @@ import {
 } from "../dungeon/expedition-room-catalog";
 import { readSetAsideRoomCardIds } from "../dungeon/dungeon-objective";
 
-/** R32 a：只把弃牌洗回对应堆；保留持牌，不缩减目录或偷偷补缺牌。 */
+/** a：只把弃牌洗回对应堆；保留持牌，不缩减目录或偷偷补缺牌。 */
 export function recoverHamletPools(d: DungeonState, seed: number) {
   const refuse = (reason: string) => ({ status: "refused" as const, reason });
   const conditions = d.conditions,
@@ -46,7 +46,7 @@ export function recoverHamletPools(d: DungeonState, seed: number) {
     parts.length === all.length &&
     new Set(parts).size === all.length &&
     parts.every((id) => all.includes(id));
-  // R15 / R32：旁置目标房不进洗牌堆，但仍在九张遗迹目录里；回收时把旁置牌补回守恒等式。
+  // 旁置目标房不进洗牌堆，但仍在九张遗迹目录里；回收时把旁置牌补回守恒等式。
   const asides = readSetAsideRoomCardIds(d);
   const deck = rooms.deck ?? expeditionRoomDeckWithoutSetAside(rooms.cards, roomRegion, asides);
   const pool = [...(deck ?? roomIds), ...(rooms.discard ?? []), ...asides];
@@ -107,7 +107,7 @@ export function recoverHamletPools(d: DungeonState, seed: number) {
     conditions.quirkDiscard.filter((id) =>
       conditions.quirks.some((c) => c.id === id && c.polarity === polarity),
     );
-  // 固定软件采样顺序沿R32列表：饰品、Curio、怪癖、疾病、房间、宝箱。
+  // 固定软件采样顺序沿列表：饰品、Curio、怪癖、疾病、房间、宝箱。
   const trinketDeck = recycle(
     trinkets.deck,
     trinkets.discard,
@@ -148,7 +148,7 @@ export function recoverHamletPools(d: DungeonState, seed: number) {
     conditions.diseases.filter((c) => !holders.some((h) => h.diseaseId === c.id)).map((c) => c.id),
   );
   const roomDeck = recycle(rooms.deck, rooms.discard ?? [], region === "ruins" ? roomIds : pool);
-  // R15 / R32：旁置目标房在回村后放回洗牌堆，下一任务出征时再摘掉。
+  // 旁置目标房在回村后放回洗牌堆，下一任务出征时再摘掉。
   const groundedDeck =
     roomDeck === null || roomDeck === undefined
       ? roomDeck

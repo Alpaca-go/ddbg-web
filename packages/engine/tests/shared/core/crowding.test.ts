@@ -35,7 +35,7 @@ const entity = (
   skillIds: [],
 });
 const random = () => 0;
-it("R-271：新命令版本可序列化，拒绝命令不提交切换", () => {
+it("新命令版本可序列化，拒绝命令不提交切换", () => {
   const state = createBattleState(4, {
     areas: [area("a", [], 4)],
     entities: [],
@@ -53,7 +53,7 @@ it("R-271：新命令版本可序列化，拒绝命令不提交切换", () => {
   expect(refused.state).toBe(state);
   expect(refused.state.chainCrowding).toBeUndefined();
 });
-it("R-271：免疫者未被挤出时仍可按R-199让位改姿态，棋子留原区", () => {
+it("免疫者未被挤出时仍可让位改姿态，棋子留原区", () => {
   const areas = [area("a", ["b"], 4), area("b", ["a"], 4)];
   const entities = [
     entity("target", "b", "ranged", "monster"),
@@ -74,7 +74,7 @@ it("R-271：免疫者未被挤出时仍可按R-199让位改姿态，棋子留原
     stance: "defensive",
   });
 });
-it("R-271：大型召唤优先挤两名英雄，整组去同一邻区且不改姿态", () => {
+it("大型召唤优先挤两名英雄，整组去同一邻区且不改姿态", () => {
   const entities = [
     entity("h2", "a", "defensive"),
     entity("h1", "a"),
@@ -89,7 +89,7 @@ it("R-271：大型召唤优先挤两名英雄，整组去同一邻区且不改�
   ]);
   expect(entities).toEqual(before);
 });
-it("R-271：只挤到够用，英雄姿态靠前者先走", () => {
+it("只挤到够用，英雄姿态靠前者先走", () => {
   const plan = planCrowding(
     [area("a", ["b"], 2), area("b", ["a"], 2)],
     [entity("rear", "a", "support"), entity("front", "a")],
@@ -99,7 +99,7 @@ it("R-271：只挤到够用，英雄姿态靠前者先走", () => {
   )!;
   expect(plan.entities.map((e) => e.areaId)).toEqual(["a", "b"]);
 });
-it("R-271：棋子数并列选剩余容量最多，大型只计一个棋子", () => {
+it("棋子数并列选剩余容量最多，大型只计一个棋子", () => {
   const plan = planCrowding(
     [area("a", ["b", "c"], 1), area("b", ["a"], 2), area("c", ["a"], 5)],
     [entity("h", "a"), entity("small", "b"), entity("large", "c", "aggressive", "monster", 2)],
@@ -110,7 +110,7 @@ it("R-271：棋子数并列选剩余容量最多，大型只计一个棋子", ()
   expect(plan.entities[0]!.areaId).toBe("c");
   expect(plan.rolls).toBe(0);
 });
-it("R-271：逐级挤旧单位，原落点新单位留在原区；封闭环失败且不提交", () => {
+it("逐级挤旧单位，原落点新单位留在原区；封闭环失败且不提交", () => {
   const entities = [entity("h", "a"), entity("m", "b", "aggressive", "monster")];
   const areas = [area("a", ["b"], 1), area("b", ["a", "c"], 1), area("c", ["b"], 1)];
   expect(planCrowding(areas, entities, "a", 1, random)!.entities.map((e) => e.areaId)).toEqual([
@@ -128,7 +128,7 @@ it("R-271：逐级挤旧单位，原落点新单位留在原区；封闭环失�
   ).toBeNull();
   expect(entities.map((e) => e.areaId)).toEqual(["a", "b"]);
 });
-it("R-271：大型可进入余一格的容量二区继续挤，容量一区不可", () => {
+it("大型可进入余一格的容量二区继续挤，容量一区不可", () => {
   const entities = [entity("large", "a", "aggressive", "monster", 2), entity("h", "b")];
   const areas = [area("a", ["b"], 2), area("b", ["a", "c"], 2), area("c", ["b"], 1)];
   expect(planCrowding(areas, entities, "a", 1, random)!.entities.map((e) => e.areaId)).toEqual([
@@ -145,12 +145,12 @@ it("R-271：大型可进入余一格的容量二区继续挤，容量一区不�
     ),
   ).toBeNull();
 });
-it("R-271：平局由种子取值决定，落点自身太小直接失败", () => {
+it("平局由种子取值决定，落点自身太小直接失败", () => {
   const areas = [area("a", ["b", "c"], 1), area("b", ["a"], 2), area("c", ["a"], 2)];
   expect(planCrowding(areas, [entity("h", "a")], "a", 1, () => 0.9)!.entities[0]!.areaId).toBe("c");
   expect(planCrowding(areas, [], "a", 2, random)).toBeNull();
 });
-it("R-271：免疫单位挡住挤压时不改挤其他单位", () => {
+it("免疫单位挡住挤压时不改挤其他单位", () => {
   const entities = [entity("immune", "a"), entity("other", "a", "support")];
   expect(
     planCrowding(
@@ -163,7 +163,7 @@ it("R-271：免疫单位挡住挤压时不改挤其他单位", () => {
     ),
   ).toBeNull();
 });
-it.each(["push", "pull"] as const)("R-271：%s 连锁失败保留已走区域、姿态不动", (direction) => {
+it.each(["push", "pull"] as const)("%s 连锁失败保留已走区域、姿态不动", (direction) => {
   const areas = [
     area("a", ["b"], 1),
     area("b", ["a", "c"], 1),

@@ -137,7 +137,7 @@ it.each(["hamlet_event:p002", "hamlet_event:p005", "hamlet_event:p013"])(
   },
   20000,
 );
-it("R33建筑映射全部十面；General Repairs同建筑不同点数也重掷", () => {
+it("建筑映射全部十面；General Repairs同建筑不同点数也重掷", () => {
   expect(Array.from({ length: 10 }, (_, i) => caretakerBuilding(i + 1))).toEqual([
     "survivalist",
     "survivalist",

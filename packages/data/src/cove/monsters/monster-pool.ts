@@ -30,7 +30,7 @@ const instanceSchema = z.strictObject({
   combatReady: z.boolean(),
 });
 
-/** R9–R10、C1：medium 六种 I 级普通怪共 17 张印刷实体，无大型映射副本。 */
+/** R9–C1：medium 六种 I 级普通怪共 17 张印刷实体，无大型映射副本。 */
 export const coveLevelOneMonsterInstancesSchema = z
   .array(instanceSchema)
   .length(17)
@@ -94,7 +94,7 @@ const higherInstanceSchema = z.strictObject({
   combatReady: z.boolean(),
 });
 
-/** R9–R10、C1：II／III 当地实体清单；Uca Major 参考卡按印刷页映射两张大型战斗卡。 */
+/** R9–C1：II／III 当地实体清单；Uca Major 参考卡按印刷页映射两张大型战斗卡。 */
 export function coveHigherMonsterInstancesSchema(level: 2 | 3) {
   const pages = level === 2 ? [18, 19] : [20, 21, 22];
   return z

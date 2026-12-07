@@ -3,7 +3,7 @@ import type { NormalizedTrinketCard } from "../../shared/schema";
 
 type TrinketStance = "support" | "ranged" | "defensive" | "aggressive";
 
-/** 核心盒饰品卡 p001/002/006/007/009/013/014/021/025/026/031–034，规则书 R26。 */
+/** 核心盒饰品卡 p001/002/006/007/009/013/014/021/025/026/031–034，规则书。 */
 export type AttackTrinketDefinition = {
   name: string;
   level: 1 | 2 | 3;

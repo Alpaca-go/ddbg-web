@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { applyCommand } from "../../../src/shared/core/command";
 import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
 import { clearingQuest } from "../../helpers/clearing-quest";
-it("seed21 Clearing 移箱回池 前后严格恢复，删版本拒绝（R-234／R-238）", () => {
+it("seed21 Clearing 移箱回池 前后严格恢复，删版本拒绝", () => {
   const { start, before, after, attack, commands, sources } = clearingQuest();
   expect(before.battle!.wealdClearingMonsters).toBe(true);
   const result = applyCommand(before, attack);
@@ -29,7 +29,7 @@ it("seed21 Clearing 移箱回池 前后严格恢复，删版本拒绝（R-234／
   expect(() => loadQuestSave(JSON.parse(JSON.stringify(tampered)), sources)).toThrow(/不一致/);
 }, 120000);
 
-it("seed21 Clearing 英雄结束回合完整日志恢复，删除英雄版本拒绝（R-238）", () => {
+it("seed21 Clearing 英雄结束回合完整日志恢复，删除英雄版本拒绝", () => {
   const { start, before, after, attack, commands, sources } = clearingQuest("hero");
   const result = applyCommand(before, attack);
   expect(result.state).toEqual(after);

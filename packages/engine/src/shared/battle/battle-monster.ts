@@ -60,7 +60,7 @@ import type { HeroSkillCardView } from "../../core/heroes/hero-skill";
 import { resolveMonsterAttackEffects } from "../../core/heroes/hero-skill";
 import { stygianBossCritApplies } from "../../core/bosses/stygian-boss-crit";
 
-/** Self 目标、无英雄目标：不掷攻击骰，走 verified 自身效果（R19–20 / R-048）。 */
+/** Self 目标、无英雄目标：不掷攻击骰，走 verified 自身效果。 */
 function playMonsterSelfSkill(
   state: GameState,
   command: PlayMonsterSkillCommand,
@@ -167,7 +167,7 @@ export type PlayMonsterSkillCommand = {
   readonly shuffleChoices?: Readonly<Record<string, "push" | "pull">>;
 };
 
-/** 说明书 §6.5、§6.10（R19–24）；共享技能骰与先攻 RNG。 */
+/** 说明书 §6.5、§6.10；共享技能骰与先攻 RNG。 */
 export function playMonsterSkill(
   state: GameState,
   command: PlayMonsterSkillCommand,

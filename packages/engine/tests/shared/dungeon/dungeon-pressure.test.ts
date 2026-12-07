@@ -28,7 +28,7 @@ const agree = (state: GameState) => {
   });
 };
 
-describe("探索侦察压力恢复（R14、R28、R9）", () => {
+describe("探索侦察压力恢复（R9）", () => {
   it("首次检定：沿布置游标掷一次，归零、分牌、揭示，输入不变", () => {
     const initial = setup();
     const before = structuredClone(initial);
@@ -91,7 +91,7 @@ describe("探索侦察压力恢复（R14、R28、R9）", () => {
     expect(result.state.dungeon!.heroes[1]!.resolveCardId).not.toBe(assigned);
     expect(Object.values(result.state.dungeon!.resolveDecks).flat()).not.toContain(assigned);
   });
-  it("已有意志卡到10直接心脏病；本身不掷骰，仅R-091意志洗回消耗RNG，停在驿站替换接口", () => {
+  it("已有意志卡到10直接心脏病；本身不掷骰，仅意志洗回消耗RNG，停在驿站替换接口", () => {
     const result = agree(
       setup([{ id: "h", stress: 9, resolveTested: true, resolveCardId: cards[0]!.id }]),
     );

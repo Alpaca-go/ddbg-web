@@ -105,7 +105,7 @@ export type MonsterActionPreparedEvent = PreparedMonsterAction & {
   readonly targetPriority: string;
 };
 
-/** R-015、R-024，说明书 §6.10（R17、R22、R24）：先选招，再选目标，不移动。 */
+/** 说明书 §6.10：先选招，再选目标，不移动。 */
 export function prepareMonsterAction(
   state: GameState,
   command: PrepareMonsterActionCommand,
@@ -214,7 +214,7 @@ export function prepareMonsterAction(
     }
     selected = { status: "selected", skillSlot: slot, roll: null };
   } else if (fixedHagBoil) {
-    // R-267：Full 仅一招，无印刷选招骰表；目标仍走普通板块英雄选区。
+    // Full 仅一招，无印刷选招骰表；目标仍走普通板块英雄选区。
     const attack = readMonsterAttackView(card, 1);
     if (attack.status === "refused") return rejectBattleCommand(state, attack.reason);
     selected = { status: "selected", skillSlot: 1, roll: null };
@@ -280,7 +280,7 @@ export function prepareMonsterAction(
       self.effects,
     );
     if (applied.status === "refused") return rejectBattleCommand(state, applied.reason);
-    // Q-163 / R21：自身治疗与 Remove 在同一路径、不掷命中，Remove 清空该状态的全部堆叠。
+    // 自身治疗与 Remove 在同一路径、不掷命中，Remove 清空该状态的全部堆叠。
     const entities = applied.entities.map((entity) => {
       if (entity.id !== actor.id) return entity;
       const wounds = Math.max(0, entity.wounds - (self.selfHeal ?? 0));

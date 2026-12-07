@@ -119,7 +119,7 @@ function heroTurn(initial: GameState): GameState {
   throw new Error("先攻未抽到英雄");
 }
 
-describe("applyCommand 位移接线（R20–21、R-020、R-025、R-030）", () => {
+describe("applyCommand 位移接线", () => {
   it("多步分岔保留路径前缀和新 choiceId，不能复用上一层选择", () => {
     const initial = setup();
     const prepared = {
@@ -440,7 +440,7 @@ describe("applyCommand 位移接线（R20–21、R-020、R-025、R-030）", () =
   });
 });
 
-it("R-271保留R-020英雄自身位移忽略免疫，目标免疫不扩到自身", () => {
+it("保留英雄自身位移忽略免疫，目标免疫不扩到自身", () => {
   const base = setup(pointBlank);
   const initial: GameState = {
     ...base,

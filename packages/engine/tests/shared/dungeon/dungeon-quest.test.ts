@@ -33,7 +33,7 @@ function cleared(count: number): GameState {
   };
 }
 
-describe("Scout Ahead I 退出摘要（R15、R29、R-038）", () => {
+describe("Scout Ahead I 退出摘要", () => {
   it.each([0, 1, 2, 3, 4, 5, 6])("清理 %i 间：每两间1 XP，上限3，资源与输入不变", (count) => {
     const state = exit(cleared(count));
     const before = structuredClone(state);

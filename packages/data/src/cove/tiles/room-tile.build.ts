@@ -80,7 +80,6 @@ function verifiedTile(
     geometryComplete: true as const,
     usable: true as const,
     runtimeReady: true as const,
-    pendingReview: [],
   };
   if (room.boss) {
     return coveBossRoomTileCatalogSchema.parse({
@@ -91,14 +90,12 @@ function verifiedTile(
         `${face.toUpperCase()} p${sheetPage} 印刷数字 ${printedRoomNumber} 与板块号一致`,
         `房间卡 ${room.id} 为 Boss 房；印刷正文含 BOSS（房间目录）`,
       ],
-      pendingReview: [],
     });
   }
   return coveNormalRoomTileCatalogSchema.parse({
     ...base,
     boss: false,
     poolEligible: true,
-    pendingReview: [],
   });
 }
 

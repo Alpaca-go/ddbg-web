@@ -57,7 +57,7 @@ function heroStandingOnTemplarsSpikes(state: GameState, entityId: string): boole
 }
 
 /**
- * R-193：Templars Room 橙星尖刺区（room:darkest:09 / room_tile:darkest:09）。
+ * Templars Room 橙星尖刺区（room:darkest:09 / room_tile:darkest:09）。
  * 仅对英雄结算；5 伤 + Bleed 3（3t），抗性/免疫走常规栏。
  */
 export function applyTemplarsSpikes(
@@ -148,7 +148,7 @@ export function applyTemplarsSpikes(
   };
 }
 
-/** 英雄回合开始时清除本回合尖刺去重键（新回合可再次结算，R-193）。 */
+/** 英雄回合开始时清除本回合尖刺去重键（新回合可再次结算）。 */
 export function clearTemplarsSpikesTurnTracking(
   battle: NonNullable<GameState["battle"]>,
 ): NonNullable<GameState["battle"]> {

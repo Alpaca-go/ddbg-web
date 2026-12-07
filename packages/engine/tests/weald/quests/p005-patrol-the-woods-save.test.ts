@@ -6,7 +6,7 @@ import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-
 import { dungeonMonsterPoolThrough } from "../../../src/shared/core/monster-pool-runtime";
 import { applyCommand } from "../../../src/shared/core/command";
 
-it("R-242：六房、混池、首轮独立 d10 与后续洗牌、3 XP 回村严格回放", () => {
+it("六房、混池、首轮独立 d10 与后续洗牌、3 XP 回村严格回放", () => {
   const { start, run, points, rounds, deployments } = patrolTheWoodsJourney();
   let triggered = 0,
     secondRounds = 0;

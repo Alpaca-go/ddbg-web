@@ -59,7 +59,7 @@ const dungeonThreatPassive = (): BossThreatPassiveDungeonOk => ({
   effect: "beastMonsterDamageBonus",
   damageDelta: 2,
   sourceAbilityCardId: SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID,
-  rulesRef: ["R11", "spec:§2.3", SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID],
+  rulesRef: [SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID],
 });
 
 const hamletThreatPassive = (): BossThreatPassiveHamletOk => ({
@@ -67,7 +67,7 @@ const hamletThreatPassive = (): BossThreatPassiveHamletOk => ({
   effect: "survivalistBlocked",
   blockedBuildings: ["survivalist"],
   sourceAbilityCardId: SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID,
-  rulesRef: ["R11", "R32", SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID],
+  rulesRef: [SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID],
 });
 
 const enragedDestructionHook = (): BossEnragedDestructionOk => ({
@@ -76,7 +76,7 @@ const enragedDestructionHook = (): BossEnragedDestructionOk => ({
   skillSlot: SWINE_PRINCE_I_ENRAGED_DESTRUCTION_SKILL_SLOT,
   targetPolicy: "offendingHero",
   sourceAbilityCardId: SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID,
-  rulesRef: ["R39", "spec:§14.5", SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID],
+  rulesRef: [SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID],
 });
 
 const wilburMarkHook = (): BossWilburMarkOk => ({
@@ -84,12 +84,7 @@ const wilburMarkHook = (): BossWilburMarkOk => ({
   effect: "forceMarkSkillWhilePrinceAlive",
   skillSlot: SWINE_PRINCE_I_WILBUR_MARK_SKILL_SLOT,
   sourceAbilityCardId: SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID,
-  rulesRef: [
-    "R39",
-    "spec:§14.5",
-    SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID,
-    SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID,
-  ],
+  rulesRef: [SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID, SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID],
 });
 
 export const swinePrinceIBossScript: BossScriptDefinition = {
@@ -97,7 +92,7 @@ export const swinePrinceIBossScript: BossScriptDefinition = {
   displayName: "Swine Prince I",
   rules: DEFAULT_BOSS_BATTLE_RULES,
   notes:
-    "R38：先攻 2、ACTIONS / Round: 2；Wilbur 开战伴战 + Enraged + Wilbur Mark 最小运行时已接；Wilbur 先攻洗入 / End These Two 仍 hold。",
+    "先攻 2、ACTIONS / Round: 2；Wilbur 开战伴战 + Enraged + Wilbur Mark 最小运行时已接；Wilbur 先攻洗入 / End These Two 待接入。",
   combatEntry: {
     descriptionAbilityCardId: SWINE_PRINCE_I_DESCRIPTION_ABILITY_CARD_ID,
     combatAbilityCardId: SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID,
@@ -119,14 +114,14 @@ export const swinePrinceIBossScript: BossScriptDefinition = {
             summonMonsterCardId: SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID,
             miniaturePlacement: "stanceArea",
             fixedStance: swinePrinceIWilburBattleStartStance(),
-            rulesRef: ["R39", "spec:§14.5", "R-034", SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID],
+            rulesRef: [SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID],
           },
         };
       }
       return {
         status: "stub",
         message: "Swine Prince I：Wilbur 非 Mark 技能召唤未接",
-        hold: "R38–R39 / Wilbur 其他技能",
+        hold: "Wilbur 其他技能待接入",
       };
     },
     enragedDestruction: enragedDestructionHook,

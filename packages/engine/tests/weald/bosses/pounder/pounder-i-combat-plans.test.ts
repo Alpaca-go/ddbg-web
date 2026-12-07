@@ -15,7 +15,7 @@ const pounder = entity("p", "monster_medium:weald:p020");
 const matchman = entity("m", "monster_medium:weald:p023");
 const fusilier = (id: string, dead = false) => entity(id, "monster_medium:p027", dead);
 
-it.each([0, 1, 2, 3])("R-258 无 Matchman 时按现有 %i 名 Fusilier 补足，不额外生成两名", (count) => {
+it.each([0, 1, 2, 3])("无 Matchman 时按现有 %i 名 Fusilier 补足，不额外生成两名", (count) => {
   const entities = [
     pounder,
     ...Array.from({ length: count }, (_, i) => fusilier(`f${i}`)),

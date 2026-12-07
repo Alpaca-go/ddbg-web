@@ -37,7 +37,7 @@ export function shriekerIThreatActive(state: GameState): boolean {
   );
 }
 
-/** R-268：仅显式高等级版本读取新威胁；战斗面翻开后立即停用。R-273：跨地点任务不生效。 */
+/** 仅显式高等级版本读取新威胁；战斗面翻开后立即停用。：跨地点任务不生效。 */
 export function shriekerHigherThreatLevel(state: GameState): 2 | 3 | null {
   const d = state.dungeon;
   if (!d || !activeBossThreatMatchesDungeonLocation(d)) return null;
@@ -150,7 +150,7 @@ function present(result: ApplyResult, theft: ShriekerTheft): ApplyResult {
   return { ...result, state, pendingChoice: choice };
 }
 
-/** R-261：只在所有 supply dice（含 Wild 自选）完成后触发一次。 */
+/** 只在所有 supply dice（含 Wild 自选）完成后触发一次。 */
 export function beginShriekerReserveTheft(result: ApplyResult): ApplyResult {
   const higher = shriekerHigherThreatLevel(result.state);
   if (higher === 3) return result;
@@ -168,7 +168,7 @@ export function beginShriekerReserveTheft(result: ApplyResult): ApplyResult {
   });
 }
 
-/** R-262：命令成功后逐枚加入／弃置；暂存后续获得物，不能提前丢弃尚未获得者。 */
+/** 命令成功后逐枚加入／弃置；暂存后续获得物，不能提前丢弃尚未获得者。 */
 export function beginShriekerDungeonTheft(before: GameState, result: ApplyResult): ApplyResult {
   if (shriekerHigherThreatLevel(before)) return beginHigherShriekerGain(before, result);
   if (
@@ -257,7 +257,7 @@ export function chooseShriekerTheft(
   return { state: next, events, ...(pending ? { pendingChoice: pending } : {}) };
 }
 
-/** R-270：显式新版本只作用于地牢中的II级描述面，不回改已掷骰／开局村庄补给。R-273：跨地点任务不生效。 */
+/** 显式新版本只作用于地牢中的II级描述面，不回改已掷骰／开局村庄补给。：跨地点任务不生效。 */
 export function shriekerSkipsProvisionRolls(d: DungeonState | undefined): boolean {
   return (
     !!d &&

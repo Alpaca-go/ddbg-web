@@ -2,7 +2,7 @@ import { z } from "zod";
 import { basicQuests } from "./basic-quests";
 import type { BasicQuestId } from "./basic-quests";
 
-/** QUEST：已接通任务的休息点数；R15休息后弃柴火。 */
+/** QUEST：已接通任务的休息点数休息后弃柴火。 */
 export const restPoints = (id: BasicQuestId): number => {
   const rp = basicQuests.find((q) => q.id === id)!.restPoints;
   if (rp === null) throw new Error(`${id} 印刷休息点为「-」，不参与柴火休息（Cove p015 等）`);

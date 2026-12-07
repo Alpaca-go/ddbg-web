@@ -46,7 +46,7 @@ function finishStartingProvisions(game: GameState): GameState {
   return rolled.state;
 }
 
-describe("Disinfection 沙盒出征（R-245）", () => {
+describe("Disinfection 沙盒出征", () => {
   it("未选 Weald 包时沙盒列表与创建均不可用", () => {
     expect(sandboxEmbarkQuestsForPacks(["core"]).map((q) => q.id)).not.toContain(QUEST);
     expect(() =>
@@ -61,7 +61,7 @@ describe("Disinfection 沙盒出征（R-245）", () => {
     expect(sandboxExpeditionEmbarkBlockReason("weald", QUEST, [...packs])).toBeNull();
   });
 
-  it("createCoreDungeonQuest 混池九房旁置 p005 与 R-250 八槽 QuestMap", () => {
+  it("createCoreDungeonQuest 混池九房旁置 p005 八槽 QuestMap", () => {
     const game = createCoreDungeonQuest(
       29,
       QUEST,
@@ -89,7 +89,7 @@ describe("Disinfection 沙盒出征（R-245）", () => {
     expect((d.roomCards!.deck ?? []).includes("room:weald:05")).toBe(false);
   });
 
-  it("开局公共池额外 3 枚普通 Potion（非 R-197 任务药水）", () => {
+  it("开局公共池额外 3 枚普通 Potion（非 任务药水）", () => {
     const game = createCoreDungeonQuest(
       37,
       QUEST,

@@ -55,13 +55,13 @@ function atObjective(): GameState {
         questId: "quest:p019",
         combatEntry: getBossScript(POUNDER_I_SCRIPT_ID)!.combatEntry!,
         layoutWiringHold: "受控部署夹具，未开放出征",
-        roomPlacement: "edgeRoomsR30",
+        roomPlacement: "edgeRooms",
       },
     },
   };
 }
 
-it("W4／R-258：目标房绑定、12 区部署、显式 startBattle 一张怪物先攻；可序列化重放", () => {
+it("W4：目标房绑定、12 区部署、显式 startBattle 一张怪物先攻；可序列化重放", () => {
   const source = atObjective();
   clearBossScriptsForTest();
   const prepared = run(source, { type: "prepareDungeonBattle" });
@@ -128,7 +128,7 @@ it("W4：真实部署增援后本体死亡才清除 Brigands；重复清场不�
   expect(repeated.state).toEqual(cleared.state);
 });
 
-it("R-036：Stygian 仍绑定标准 Pounder 房 p012", () => {
+it("Stygian 仍绑定标准 Pounder 房 p012", () => {
   const bound = run(atObjective(), { type: "prepareDungeonBattle" });
   const stygian: GameState = {
     ...bound,

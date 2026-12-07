@@ -1,7 +1,7 @@
 import type { GameState } from "@ddbg/engine";
 
 /**
- * R9/R41：第 4 幕击败 Heart of Darkness = 战役胜利，游戏到此结束。
+ * R9：第 4 幕击败 Heart of Darkness = 战役胜利，游戏到此结束。
  * 终局不回村（Kyries 2026-11-04）：面板只提供「开新战役」回到出征设置。
  */
 export function CampaignVictoryPanel({

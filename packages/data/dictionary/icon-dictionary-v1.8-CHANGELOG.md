@@ -1,6 +1,6 @@
 # 图标词典 v1.8 更新记录（2026-10-08）
 
-## 2026-10-26 补充：Q-47 needs_review 第二刀（21 确认 + r335 leave）
+## 2026-10-26 补充：needs_review 第二批（21 确认 + r335 leave）
 
 在首批 7 hash 之后，Kyries 拍板余下 `needs_review` 子集（除 rank 335 暂 leave）。`source` 仍为 `kyries_review_2026-10-26`。比较符半笔 merge 到 `compare_lte`（`c1d74de856`）与 `compare_gte`（`b3f370e3ec`）代表行。
 
@@ -29,9 +29,9 @@
 
 统计（`status_all976`）：`needs_review` 22→**1**（仅 r335）；`confirmed` 668→685；`confirmed_rulebook` 45→49。
 
-## 2026-10-26 补充：Q-47 needs_review 批（7 hash）
+## 2026-10-26 补充：needs_review 首批（7 hash）
 
-Kyries 经 DDBG·规则书助手拍板本批 7 条 `needs_review`（Q-47 整体仍延后）。只改下列 hash，其余 `needs_review` / `unreviewed` 不动。`source` 为 `kyries_review_2026-10-26`。饰品行按已有 key **归类**为 `trinket_picture`，不 merge 不同 iconId。
+Kyries 经 DDBG·规则书助手拍板本批 7 条 `needs_review`。只改下列 hash，其余 `needs_review` / `unreviewed` 不动。`source` 为 `kyries_review_2026-10-26`。饰品行按已有 key **归类**为 `trinket_picture`，不 merge 不同 iconId。
 
 | hash | rank | 采用 key | status |
 | --- | --- | --- | --- |
@@ -45,13 +45,13 @@ Kyries 经 DDBG·规则书助手拍板本批 7 条 `needs_review`（Q-47 整体�
 
 JSON / CSV 与 `meta.stats` 同步（字段名 `status_all976` 保留）：全部 983 条中 `confirmed` 668、`confirmed_rulebook` 45、`needs_review` 22（较本批前约 29 减 7）、`decor` 110、`unsure` 0、`unreviewed` 138；前 525 条 `needs_review` 8→5。
 
-## 2026-10-13 / R-067补充
+## 2026-10-13 补充（Shuffle / Blight / Wound）
 
 Kyries逐项批准`8c4c3c2ec2`=Shuffle、`ce2f57ed90`=Blight、`5c9604da90`=Wound。三条由unreviewed变confirmed，保留原ID、空value与出现次数；记录真实source日期`kyries_review_2026-10-13`及previous_status，不补图标内数字或复合顺序。JSON/CSV与覆盖率同步：全部983条中confirmed660、confirmed_rulebook44、needs_review31、decor110、unsure0、unreviewed138；前525计数不变。下文原版计数保留为历史记录。
 
-## 2026-10-12 补充：Curio 效果行 17 个 hash（R-064 / Q-60）
+## 2026-10-12 补充：Curio 效果行 17 个 hash
 
-Kyries 对照 CURIO_FRONT_V2 与手打 01–24 效果行批准全部 Q-60 hash。现有 10 条更新，新增 7 条作为 rank 977–983，旧 rank 不改。JSON / CSV 同步，status 为 `confirmed`、source 为 `kyries_review_2026-10-12`，保留旧状态与含义；数字仍来自效果行，不填图标 `value`。历史 `all976` stats 字段名保留，统计覆盖当前全部 983 条。
+Kyries 对照 CURIO_FRONT_V2 与手打 01–24 效果行批准全部 Curio 效果行 hash。现有 10 条更新，新增 7 条作为 rank 977–983，旧 rank 不改。JSON / CSV 同步，status 为 `confirmed`、source 为 `kyries_review_2026-10-12`，保留旧状态与含义；数字仍来自效果行，不填图标 `value`。历史 `all976` stats 字段名保留，统计覆盖当前全部 983 条。
 
 | 含义 | hash |
 | --- | --- |
@@ -64,9 +64,9 @@ Kyries 对照 CURIO_FRONT_V2 与手打 01–24 效果行批准全部 Q-60 hash�
 | Debuff（效果行 2t） | `40c4cc438c` |
 | Buff（效果行 2t） | `73ea0990dd`（新增）、`3cd8b97ff0`（新增，并 `73ea0990dd`） |
 
-01 的最早口头“美德 / 折磨”已作废，以“抽负面怪癖”为准。只更新这 17 个 hash，不扩大同组其他图标的批准范围。24 张 Curio 所有效果行已规范化；运行时可结算范围见 [Q-60 交付](../../../docs/phases/phase3/phase3-q60-curio-icons-2026-10-12.md)。
+01 的最早口头“美德 / 折磨”已作废，以“抽负面怪癖”为准。只更新这 17 个 hash，不扩大同组其他图标的批准范围。24 张 Curio 所有效果行已规范化；运行时可结算范围见 [Curio 效果行图标交付](../../../docs/phases/phase3/phase3-q60-curio-icons-2026-10-12.md)。
 
-## 2026-10-11 补充：Wound 同义图标合并（R-061）
+## 2026-10-11 补充：Wound 同义图标合并
 
 Kyries 明确确认黑心红光 = Wound / 创伤。本次对照完整印刷后，将 rank 544 / 668 / 693 / 731 / 793（`8466c441ea` / `2c1824ea21` / `6888d0cf12` / `d42d7955d3` / `48ca9f366e`）从 needs_review 并入已有 `wound`，kind 为 `damage_type`，value 为空。最后一个为旋转图标。保留原始 iconId 与旧状态说明，JSON / CSV 同步；source 为新增枚举 `kyries_review_2026-10-11`。
 
@@ -107,6 +107,6 @@ Kyries 批准 batch-08 里 `proposed_action` 为 categorize 的 79 条。这些 
 
 v1.7 的变更说明仍在 `icon-dictionary-v1.7-CHANGELOG.md`。v1.6 的说明仍在 `icon-dictionary-v1.6-CHANGELOG.md`。v1.5 的说明仍在 `icon-dictionary-v1.5-CHANGELOG.md`。v1.4 的说明仍在 `icon-dictionary-v1.4-CHANGELOG.md`。v1.3 的说明仍在 `icon-dictionary-v1.3-CHANGELOG.md`。v1.2 的说明仍在 `icon-dictionary-v1.2-CHANGELOG.md`。v1.1 的说明仍在 `icon-dictionary-v1.1-CHANGELOG.md`。
 
-## 2026-10-30 / R-127 饰品效果复核
+## 2026-10-30 饰品效果复核
 
 Kyries 明确批准 22c0a26f50=Dodge；b7d0cfd524=抽负面怪癖；206c655597=Camouflage Cloak 光照 ≥3。三个条目保留原 ID / rank / 次数 / 空 value，status 仍 confirmed，source=kyries_review_2026-10-30，JSON / CSV 同步。p016 已确认疾病图标96dfcd2af2只补回 parsed 丢失的效果行，不改字典含义。afb3fe2d69仍为反面水晶插画。未修改其它词典条目或 raw。

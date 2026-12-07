@@ -12,7 +12,7 @@ import { captureFallenHeroes } from "../heroes/fallen-heroes";
 import { releaseDeadHeroCards } from "../heroes/hero-death-cards";
 import { applyStygianRoomWounds } from "../../shared/core/stygian-room-effects";
 
-/** R-161/171：橙星A的怪物回合结束，先治疗全体怪物，再逐名结算英雄压力。 */
+/** 橙星A的怪物回合结束，先治疗全体怪物，再逐名结算英雄压力。 */
 export function endTurnRiteOfTheChosen(
   state: GameState,
   actorId: string,
@@ -103,7 +103,7 @@ export function endTurnRiteOfTheChosen(
       : pressure;
     if (settled.events.some((e) => e.type === "commandRefused")) return settled;
     result = removeCasualties(settled, newlyDefeatedIds(live, settled.state.battle!.entities));
-    // R-091：先归还死者共享卡，再处理下一名英雄可能发生的意志抽牌。
+    // 先归还死者共享卡，再处理下一名英雄可能发生的意志抽牌。
     result = releaseDeadHeroCards(captureFallenHeroes(result));
     if (result.events.some((e) => e.type === "commandRefused")) return result;
     const ended = endAfterCasualties(result);

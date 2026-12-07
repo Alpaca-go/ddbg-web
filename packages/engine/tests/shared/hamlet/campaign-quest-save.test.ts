@@ -9,7 +9,7 @@ import { naturalParty, naturalQuest } from "../../helpers/natural-quest";
 
 /**
  * 战役级存档：`start` 是战役第一任务，日志覆盖整段战役（回村、村庄、抽选下一任务）。
- * 用公开命令驱动（R-190：不调策略/种子；沿用既有自然任务场景 seed 2）。
+ * 用公开命令驱动（不调策略/种子；沿用既有自然任务场景 seed 2）。
  */
 function campaignPrefix() {
   const seed = 2;

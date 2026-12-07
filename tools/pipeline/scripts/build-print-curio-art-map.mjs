@@ -79,7 +79,7 @@ const map = {
   schema: "ddbg.print-curio-art-map.v1",
   source: {
     csv: CSV,
-    geometry: "Full-page TrimBox per card (21,21)-(199.58,270.45) = 178.58×249.45pt (R-048)",
+    geometry: "Full-page TrimBox per card (21,21)-(199.58,270.45) = 178.58×249.45pt",
     trimBoxPt: TRIM,
     exportScript: "tools/pipeline/scripts/export-print-corebox-trim-decks.mjs",
     reviewedAt: "2026-10-20",

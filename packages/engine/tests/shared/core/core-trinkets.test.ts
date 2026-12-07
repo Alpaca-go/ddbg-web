@@ -1,7 +1,3 @@
-import { printIcon } from "../../../../data/src/shared/print-icons";
-import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
-import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
-import { coreParty } from "../../helpers/core-quest";
 import { it, expect } from "vitest";
 import { trinketBattle } from "../../helpers/trinket-battle";
 import { coreQuestSources } from "../../helpers/core-quest";
@@ -138,7 +134,7 @@ it("Candle of Life战斗外恢复同行队伍，免费能力保留正式命令�
     }),
   ).toMatchObject({ allTrinkets: true });
 });
-it("Book of Sanity反面按R-128支付非攻击伤害，Protection不减半", () => {
+it("Book of Sanity反面支付非攻击伤害，Protection不减半", () => {
   const initial = battle(["trinket:p036"], "inverted");
   const state = {
     ...initial,
@@ -284,7 +280,7 @@ it.each([
   );
   expect(paid.state.battle!.entities[0]!.wounds).toBe(0);
 });
-it("R-222：Evasive 在怪物攻击落空时恢复 1 压力，命中时不触发", () => {
+it("Evasive 在怪物攻击落空时恢复 1 压力，命中时不触发", () => {
   const initial = monsterTurn("trinket:p019", "upright");
   const state = {
     ...initial,
@@ -522,64 +518,28 @@ it.each([14, 15, 16])("Camper’s Helmet柴火休息容量%i：掷可容纳骰�
   expect(result.state.dungeon!.rest!.used).toBe(true);
   expect(result.state.dungeon!.trinkets!.held[0]!.face).toBe("inverted");
 });
-it.each([false, true])(
-  "Book of Constitution获得疾病后立即弃掉；已有疾病=%s仍先走R27",
-  (existing) => {
-    const initial = monsterTurn("trinket:p016", "upright", 3, "monster_medium:p031");
-    const disease = initial.battle.conditions!.diseases[0]!.id;
-    const state = {
-      ...initial,
-      battle: {
-        ...initial.battle,
-        entities: initial.battle.entities.map((h) =>
-          h.id === "h0" ? { ...h, diseaseId: existing ? disease : null } : h,
-        ),
-      },
-    };
-    const open = ok(applyCommand(state, monsterAttack));
-    expect(open.pendingChoice!.options.some((o) => o.id === "trinket:p016")).toBe(true);
-    const paid = choose(open, "trinket:p016");
-    expect(paid.state.battle!.entities[0]!.diseaseId).toBeNull();
-    expect(paid.state.battle!.conditions!.diseaseDiscard).toHaveLength(existing ? 2 : 1);
-    if (existing) expect(paid.state.battle!.entities[0]!.quirkIds).toHaveLength(1);
-    expect(paid.state.battle!.trinkets!.held[0]!.face).toBe("inverted");
-  },
-);
+it.each([false, true])("Book of Constitution获得疾病后立即弃掉；已有疾病=%s仍先走", (existing) => {
+  const initial = monsterTurn("trinket:p016", "upright", 3, "monster_medium:p031");
+  const disease = initial.battle.conditions!.diseases[0]!.id;
+  const state = {
+    ...initial,
+    battle: {
+      ...initial.battle,
+      entities: initial.battle.entities.map((h) =>
+        h.id === "h0" ? { ...h, diseaseId: existing ? disease : null } : h,
+      ),
+    },
+  };
+  const open = ok(applyCommand(state, monsterAttack));
+  expect(open.pendingChoice!.options.some((o) => o.id === "trinket:p016")).toBe(true);
+  const paid = choose(open, "trinket:p016");
+  expect(paid.state.battle!.entities[0]!.diseaseId).toBeNull();
+  expect(paid.state.battle!.conditions!.diseaseDiscard).toHaveLength(existing ? 2 : 1);
+  if (existing) expect(paid.state.battle!.entities[0]!.quirkIds).toHaveLength(1);
+  expect(paid.state.battle!.trinkets!.held[0]!.face).toBe("inverted");
+});
 
-it("R-127旧存档仅升级明确批准的卡面元数据，伪造规则状态仍拒绝", () => {
-  const start = {
-    seed: 1,
-    questId: "quest:p001" as const,
-    mode: "standard" as const,
-    party: coreParty.map((h) => ({ ...h, skillIds: [...h.skillIds] })),
-  };
-  const game = createCoreDungeonQuest(
-    start.seed,
-    start.questId,
-    start.mode,
-    start.party,
-    coreQuestSources,
-  );
-  const save = createQuestSave(start, [], game, coreQuestSources);
-  const old = JSON.parse(JSON.stringify(save));
-  const visit = (v: unknown): void => {
-    if (Array.isArray(v)) return v.forEach(visit);
-    if (v && typeof v === "object") {
-      const o = v as Record<string, unknown>;
-      if (o.iconId === printIcon("dodge", 458)) {
-        o.key = "trinket_stat_glyph";
-        o.meaning_en = "Trinket stat glyph (Speed Stone) – possibly Speed";
-        o.meaning_zh = "饰品属性图标（速度石）– 可能为速度";
-      }
-      Object.values(o).forEach(visit);
-    }
-  };
-  visit(old.snapshot);
-  expect(loadQuestSave(old, coreQuestSources).game).toEqual(game);
-  old.snapshot.dungeon.heroes[0].wounds = 1;
-  expect(() => loadQuestSave(old, coreQuestSources)).toThrow();
-}, 20000);
-it("R-128组合：On Guard与Fragile照常触发，Damage Stone仅追加伤口，不因Protection减半", () => {
+it("On Guard与Fragile照常触发，Damage Stone仅追加伤口，不因Protection减半", () => {
   const initial = battle(["trinket:p036", "trinket:p007"], "inverted");
   const ids = ["On Guard", "Fragile"].map(
     (name) => initial.battle.conditions!.quirks.find((q) => q.name === name)!.id,
@@ -598,7 +558,7 @@ it("R-128组合：On Guard与Fragile照常触发，Damage Stone仅追加伤口�
   expect(paid.state.battle!.entities[0]!.wounds).toBe(8);
   expect(paid.state.battle!.trinkets!.held.every((h) => h.face === "upright")).toBe(true);
 });
-it("R-130疾病引发第四怪癖时，先选择替换，再提供Book of Constitution弃新病", () => {
+it("疾病引发第四怪癖时，先选择替换，再提供Book of Constitution弃新病", () => {
   const initial = monsterTurn("trinket:p016", "upright", 3, "monster_medium:p031");
   const pool = initial.battle.conditions!,
     disease = pool.diseases[0]!.id;
@@ -629,7 +589,7 @@ it.each([
   { count: 15, late: false },
   { count: 16, late: false },
   { count: 15, late: true },
-])("R-266 Camper’s Helmet 满池$count，晚启用$late，仍掷两骰", ({ count, late }) => {
+])("Camper’s Helmet 满池$count，晚启用$late，仍掷两骰", ({ count, late }) => {
   const initial = dungeon("trinket:p024");
   const state = {
     ...initial,
@@ -680,7 +640,7 @@ it.each([
   expect(result.state.dungeon!.trinkets!.held[0]!.face).toBe("inverted");
 });
 
-it("R-270 Shrieker II下Camper’s Helmet照常选择／翻面，但不掷两颗补给骰或Wild", () => {
+it("Shrieker II下Camper’s Helmet照常选择／翻面，但不掷两颗补给骰或Wild", () => {
   const source = dungeon("trinket:p024");
   const state: GameState = {
     ...source,

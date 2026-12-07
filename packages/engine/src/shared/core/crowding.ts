@@ -4,7 +4,7 @@ import { compareCodeUnits } from "./stable-json";
 const stances = ["aggressive", "defensive", "ranged", "support"];
 const width = (e: BattleEntity) => (e.side === "hero" ? 1 : (e.stanceSlots ?? 1));
 export type CrowdingPlan = { entities: readonly BattleEntity[]; rolls: number };
-/** R-271：在副本中预演；失败不提交位置。整组挤出共用一次邻区排名。 */
+/** 在副本中预演；失败不提交位置。整组挤出共用一次邻区排名。 */
 export function planCrowding(
   areas: readonly BattleArea[],
   entities: readonly BattleEntity[],

@@ -2,7 +2,7 @@
   "schema": "ddbg.print-curio-art-map.v1",
   "source": {
     "csv": "tools/pipeline/print-card-art/fixtures/print-exploration-review-ok-auto.csv",
-    "geometry": "Full-page TrimBox per card (21,21)-(199.58,270.45) = 178.58×249.45pt (R-048)",
+    "geometry": "Full-page TrimBox per card (21,21)-(199.58,270.45) = 178.58×249.45pt",
     "trimBoxPt": {
       "widthPt": 178.58,
       "heightPt": 249.45,
@@ -567,7 +567,7 @@
         }
       },
       "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "R-048"
+      "reviewVerdict": "pending_review"
     },
     {
       "id": "curio:warrens:p002",
@@ -589,7 +589,7 @@
         }
       },
       "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "R-048"
+      "reviewVerdict": "pending_review"
     },
     {
       "id": "curio:warrens:p003",
@@ -611,7 +611,7 @@
         }
       },
       "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "R-048"
+      "reviewVerdict": "pending_review"
     },
     {
       "id": "curio:warrens:p004",
@@ -633,7 +633,7 @@
         }
       },
       "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "R-048"
+      "reviewVerdict": "pending_review"
     },
     {
       "id": "curio:warrens:p005",
@@ -655,7 +655,7 @@
         }
       },
       "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "R-048"
+      "reviewVerdict": "pending_review"
     },
     {
       "id": "curio:warrens:p006",
@@ -677,7 +677,7 @@
         }
       },
       "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "R-048"
+      "reviewVerdict": "pending_review"
     },
     {
       "id": "curio:warrens:p007",
@@ -699,7 +699,7 @@
         }
       },
       "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "R-048"
+      "reviewVerdict": "pending_review"
     },
     {
       "id": "curio:warrens:p008",
@@ -721,7 +721,7 @@
         }
       },
       "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "R-048"
+      "reviewVerdict": "pending_review"
     },
     {
       "id": "curio:warrens:p009",
@@ -743,7 +743,7 @@
         }
       },
       "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "R-048"
+      "reviewVerdict": "pending_review"
     },
     {
       "id": "curio:warrens:p010",
@@ -765,7 +765,7 @@
         }
       },
       "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "R-048"
+      "reviewVerdict": "pending_review"
     },
     {
       "id": "curio:warrens:p011",
@@ -787,7 +787,7 @@
         }
       },
       "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "R-048"
+      "reviewVerdict": "pending_review"
     },
     {
       "id": "curio:warrens:p012",
@@ -809,7 +809,7 @@
         }
       },
       "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "R-048"
+      "reviewVerdict": "pending_review"
     },
     {
       "id": "curio:warrens:p013",
@@ -831,7 +831,7 @@
         }
       },
       "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "R-048"
+      "reviewVerdict": "pending_review"
     },
     {
       "id": "curio:warrens:p014",
@@ -853,7 +853,7 @@
         }
       },
       "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "R-048"
+      "reviewVerdict": "pending_review"
     },
     {
       "id": "curio:warrens:p015",
@@ -875,7 +875,7 @@
         }
       },
       "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "R-048"
+      "reviewVerdict": "pending_review"
     },
     {
       "id": "curio:warrens:p016",
@@ -897,10 +897,10 @@
         }
       },
       "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "R-048"
+      "reviewVerdict": "pending_review"
     }
   ],
   "pendingConfirmation": [
-    "Warrens 16 Curio：正反面已接 MG_DD_04 CURIO BACK PDF（TrimBox 导出）；效果行仍 Q-WARRENS-01。"
+    "Warrens 16 Curio：正反面已接 MG_DD_04 CURIO BACK PDF（TrimBox 导出）；效果行待印核。"
   ]
 }

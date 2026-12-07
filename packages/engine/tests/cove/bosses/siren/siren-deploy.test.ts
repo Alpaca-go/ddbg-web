@@ -115,7 +115,7 @@ it.each([
   expect(summonIndex).toBeGreaterThan(attackIndex);
 });
 
-it("Offkilter Jig 共用攻骰，并按姿态顺序逐人先加压力再抽负面怪癖（Q-193）", () => {
+it("Offkilter Jig 共用攻骰，并按姿态顺序逐人先加压力再抽负面怪癖", () => {
   const summoned = summonWithSiren(1).state;
   const battle = summoned.battle!;
   const ghast = battle.entities.find((e) => e.monsterCardId === COVE_SQUIFFY_GHAST_CARD_ID)!;

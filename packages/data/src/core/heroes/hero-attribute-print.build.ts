@@ -108,7 +108,7 @@ export function assertPrintedHeroAttributes(
     throw new Error(`${attributes.rawId} 获批 Speed 与移动栏图标数量冲突`);
 }
 
-/** R-048：只在该面的左侧抗性栏查找已核准的抗性。 */
+/** 只在该面的左侧抗性栏查找已核准的抗性。 */
 export function assertPrintedHeroResistance(
   face: RawCard["faces"]["front"],
   lookup: IconLookup,
@@ -134,7 +134,7 @@ export function assertPrintedHeroResistance(
   throw new Error(`${face.file} p${face.page} 条件防御图标漂移`);
 }
 
-/** R-104 至 R-107：标题中线的窄竖条只分隔抗性栏与免疫栏。 */
+/** 至：标题中线的窄竖条只分隔抗性栏与免疫栏。 */
 export function heroDefenceSeparator(face: RawCard["faces"]["front"]) {
   const labels = face.spans.filter(({ t }) => t === "Resistances        Immunities");
   if (labels.length !== 1) return undefined;

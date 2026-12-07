@@ -21,7 +21,7 @@ const raw = (kind: string) =>
     ),
   );
 
-describe("R-267 Hag II／III 印刷目录", () => {
+describe("Hag II／III 印刷目录", () => {
   it("I–III 的技能、满锅背面及能力／威胁按印刷位置核对", () => {
     const { cards } = readDataJson("extract/extension/weald/parsed/monster_large.json") as {
       cards: { id: string }[];

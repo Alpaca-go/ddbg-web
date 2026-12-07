@@ -94,7 +94,7 @@ function atTreasureRoom(game: GameState, seed: number): GameState {
   };
 }
 
-describe("Circle of Witches 沙盒出征（R-244 / R-247）", () => {
+describe("Circle of Witches 沙盒出征", () => {
   it("未选 Weald 包时沙盒列表与创建均不可用", () => {
     expect(sandboxEmbarkQuestsForPacks(["core"]).map((q) => q.id)).not.toContain(QUEST);
     expect(() =>
@@ -109,7 +109,7 @@ describe("Circle of Witches 沙盒出征（R-244 / R-247）", () => {
     expect(sandboxExpeditionEmbarkBlockReason("weald", QUEST, [...packs])).toBeNull();
   });
 
-  it("createCoreDungeonQuest 混池九房与 R-250 八槽 QuestMap", () => {
+  it("createCoreDungeonQuest 混池九房 八槽 QuestMap", () => {
     const game = createCoreDungeonQuest(
       21,
       QUEST,
@@ -189,7 +189,7 @@ describe("Circle of Witches 沙盒出征（R-244 / R-247）", () => {
     ).toBe(false);
   });
 
-  it("Crone 在抽牌序首位；四格满时 I 级大型怪替换小型（与 R-247 补满同源）", () => {
+  it("Crone 在抽牌序首位；四格满时 I 级大型怪替换小型（补满同源）", () => {
     const deployment = {
       aggressive: "E",
       defensive: "D",

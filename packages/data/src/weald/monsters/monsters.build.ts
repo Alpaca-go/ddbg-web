@@ -87,7 +87,7 @@ function selectBatch(raw: RawFile, parsed: unknown, category: "monster_medium" |
   };
 }
 
-/** R-001、R-048 / Q-186：未核准的图标、姿态与效果不填默认值，不登记生产牌堆。 */
+/** 未核准的图标、姿态与效果不填默认值，不登记生产牌堆。 */
 export function buildWealdLevelOneMonsters(input: {
   mediumRaw: RawFile;
   largeRaw: RawFile;

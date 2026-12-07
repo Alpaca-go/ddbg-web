@@ -11,7 +11,7 @@ import {
   type CurioCard,
 } from "./curio";
 
-/** 核心 R9–R10、Weald W3、Cove C1：旗帜无地点图标的核心 p1–8 为通用卡。 */
+/** 核心 R9–Weald W3、Cove C1：旗帜无地点图标的核心 p1–8 为通用卡。 */
 export function curioPoolIdentity(
   input: CurioCard,
 ): "common" | "ruins" | "weald" | "cove" | "warrens" {

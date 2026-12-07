@@ -154,6 +154,6 @@ it("Fungal Research seed1：首处分歧为真实 Abyssal Puff，控制前缀与
     currentDeaths: now.deaths,
   }).toMatchSnapshot();
   expect(legacy.run.stopReason).toBeNull();
-  // R-276 后当前房间版本按公开替补流程处理阵亡，不再停在 heroesDefeated。
+  // 后当前房间版本按公开替补流程处理阵亡，不再停在 heroesDefeated。
   expect(current.run.stopReason).toBeNull();
 }, 180000);

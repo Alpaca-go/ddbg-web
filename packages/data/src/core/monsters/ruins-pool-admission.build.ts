@@ -15,7 +15,7 @@ type PoolMonsterCatalogEntry = {
   readonly verification: { readonly unverified?: boolean };
 };
 
-/** Common+Ruins 牌堆内、战役 1..maxLevel 累加出现的去重战斗卡 id（R35）。 */
+/** Common+Ruins 牌堆内、战役 1..maxLevel 累加出现的去重战斗卡 id。 */
 export function ruinsPoolCombatCardIds(maxLevel: 1 | 2 | 3): readonly string[] {
   const instances = ruinsMonsterPoolThrough(poolCards, maxLevel);
   return [...new Set(instances.map((entry) => entry.cardId))].sort();
@@ -55,7 +55,7 @@ export function ruinsPoolAdmissionRows(
   });
 }
 
-/** R-082/R-083：DL2 牌堆内全部 II 级普通遭遇战斗卡（5 medium + 2 large 映射）。 */
+/** DL2 牌堆内全部 II 级普通遭遇战斗卡（5 medium + 2 large 映射）。 */
 export const RUINS_DL2_APPROVED_HIGHER_COMBAT_IDS = [
   "monster_medium:p013",
   "monster_medium:p050",

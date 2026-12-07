@@ -9,7 +9,7 @@ import { quirkById } from "../../../../data/src/core/hamlet/quirk-rules";
 import type { PassiveHolder } from "./passive";
 
 export type ConditionPool = {
-  /** R-147：驿站英雄真实持牌；计入守恒，不参与队伍行动或抽牌。 */
+  /** 驿站英雄真实持牌；计入守恒，不参与队伍行动或抽牌。 */
   readonly reservedHeroes?: readonly ConditionHero[];
   readonly diseases: readonly DiseaseCard[];
   readonly quirks: readonly NormalizedQuirkCard[];
@@ -290,7 +290,7 @@ export function gainDisease<T extends ConditionHero>(
   };
 }
 
-/** R26：负面堆完整抽取；第四张只替换正面，三负面时发疯永久死亡。 */
+/** 负面堆完整抽取；第四张只替换正面，三负面时发疯永久死亡。 */
 export function gainNegativeQuirk<T extends ConditionHero>(
   pool: ConditionPool,
   heroes: readonly T[],
@@ -408,7 +408,7 @@ export function replaceConditionQuirk<T extends ConditionHero>(
   };
 }
 
-/** R26：正面堆完整抽取；第四张仅替换正面或弃新卡，三负面时自动弃新卡。 */
+/** 正面堆完整抽取；第四张仅替换正面或弃新卡，三负面时自动弃新卡。 */
 export function gainPositiveQuirk<T extends ConditionHero>(
   pool: ConditionPool,
   heroes: readonly T[],

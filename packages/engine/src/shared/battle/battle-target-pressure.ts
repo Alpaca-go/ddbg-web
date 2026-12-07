@@ -3,7 +3,7 @@ import type { ApplyResult, GameState, GameEvent } from "../core/command";
 import type { HeroSkillResolution } from "../../core/heroes/hero-skill";
 import { resolveBattlePressure } from "../core/pressure";
 
-/** R20：目标Shuffle是Target Effect，不能先移动再补做命中产生的压力检定。 */
+/** 目标Shuffle是Target Effect，不能先移动再补做命中产生的压力检定。 */
 export function beforeTargetShuffle(
   state: GameState,
   battle: BattleState,

@@ -2,7 +2,7 @@ import type { DungeonState } from "../dungeon/dungeon";
 import { createRng } from "../core/rng";
 import { resolveHolders } from "./stagecoach-holdings";
 
-/** R-091 风格：把一张意志卡洗回对应角色牌堆（美德→美德堆，苦难→苦难堆）。 */
+/** 风格：把一张意志卡洗回对应角色牌堆（美德→美德堆，苦难→苦难堆）。 */
 function returnResolveToRoleDeck(
   d: DungeonState,
   heroId: string,
@@ -62,8 +62,8 @@ function returnResolveToRoleDeck(
 }
 
 /**
- * R34 / §4.5、R28、R-099：免费抽美德，不掷意志骰、不归零压力；持牌后压力10直接死亡。
- * 已有意志卡时：旧卡洗回对应牌堆（R-091 惯例），再抽新美德。
+ * §4.5：免费抽美德，不掷意志骰、不归零压力；持牌后压力10直接死亡。
+ * 已有意志卡时：旧卡洗回对应牌堆（惯例），再抽新美德。
  */
 export function grantGraveyardVirtue(
   d: DungeonState,

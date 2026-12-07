@@ -82,7 +82,7 @@ export function readInfectedOakAction(state: GameState) {
   };
 }
 
-/** R-245：1 行动 + 1 枚公共池 Potion，须站在 Poisonous Roots 星区且战斗未结束。 */
+/** 1 行动 + 1 枚公共池 Potion，须站在 Poisonous Roots 星区且战斗未结束。 */
 export function disinfectInfectedOak(state: GameState, actorId: string): ApplyResult {
   const problem = disinfectionProblem(state, actorId);
   if (problem) return rejectBattleCommand(state, problem);
@@ -122,7 +122,7 @@ export function disinfectInfectedOak(state: GameState, actorId: string): ApplyRe
   return turn.actions === 1 ? finishTurn(next.state, actorId, next.events) : next;
 }
 
-/** R-245：星区结束回合上腐蚀 2·2t。 */
+/** 星区结束回合上腐蚀 2·2t。 */
 export function endTurnPoisonousRoots(
   state: GameState,
   actorId: string,

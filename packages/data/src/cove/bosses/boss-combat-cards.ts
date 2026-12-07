@@ -196,7 +196,6 @@ const cardSchema = z.strictObject({
   poolEligible: z.literal(false),
   combatReady: z.boolean(),
   textOnly: z.boolean(),
-  pendingReview: z.array(z.string()),
 });
 
 export const coveBossCombatCardsSchema = z

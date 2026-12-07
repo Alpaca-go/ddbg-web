@@ -118,7 +118,7 @@ function ancestor1Actor(
 /**
  * boss_ability:p034：姿态轨有空槽时 Ancestor 使用 Perfect Replication（slot 1）。
  * 效果线：战斗 Torch（`battle.light`）−1（钳制 0–5）；召唤 Perfect Reflection 到下一空姿态位。
- * 同 cardId 已在场仍允许再召唤（卡面未声明唯一；R-048）。
+ * 同 cardId 已在场仍允许再召唤（卡面未声明唯一）。
  */
 export function applyAncestor1PerfectReplication(
   state: GameState,

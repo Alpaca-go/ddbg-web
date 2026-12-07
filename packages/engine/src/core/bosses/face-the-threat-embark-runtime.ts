@@ -16,13 +16,13 @@ export { FACE_EMBARK_WIRING_HOLD as FACE_EMBARK_LAYOUT_WIRING_HOLD } from "./bos
 
 export const FACE_EMBARK_LAYOUT_PLACED = "边缘房代币已布置；进入目标房后可部署 Boss 专属战斗房间";
 
-/** `chooseNextQuest` 成功后写入 dungeon；供 Boss 遭遇 / 后续 R-121 读取。 */
+/** `chooseNextQuest` 成功后写入 dungeon；供 Boss 遭遇 / 后续 读取。 */
 export type StoredFaceTheThreatEmbarkPlan = {
   readonly resolvedScriptId: BossScriptId;
   readonly questId: typeof FACE_THE_THREAT_QUEST_ID;
   readonly combatEntry: BossCombatEntryRefs;
   readonly layoutWiringHold: string;
-  readonly roomPlacement?: "edgeRoomsR30";
+  readonly roomPlacement?: "edgeRooms";
 };
 
 export type FaceTheThreatEmbarkResolve =
@@ -73,7 +73,7 @@ export function countCompletedRegularQuestsAtCampaignLevel(
 }
 
 /**
- * R30 / R-126：幕末两普通任务后解析 p019。II 级沿 R-124 匹配实际威胁；
+ * 幕末两普通任务后解析 p019。II 级沿 匹配实际威胁；
  * 缺失或不匹配时返回拒绝，不回退普通抽卡。I 级保留既有行为，III 级仍 hold。
  */
 export function resolveFaceTheThreatOfferAtNextQuest(state: GameState): FaceTheThreatEmbarkResolve {
@@ -97,7 +97,7 @@ export function shouldForceFaceTheThreatOfferAtNextQuest(state: GameState): bool
 }
 
 /**
- * quest:p019 出征等级按战役等级（R35）；`basic-quests` 的 `level: 3` 为 schema 占位（R-120）。
+ * quest:p019 出征等级按战役等级；`basic-quests` 的 `level: 3` 为 schema 占位。
  */
 export function faceTheThreatEmbarkLevelMismatchReason(
   d: Pick<DungeonState, "campaignLevel" | "trinkets">,

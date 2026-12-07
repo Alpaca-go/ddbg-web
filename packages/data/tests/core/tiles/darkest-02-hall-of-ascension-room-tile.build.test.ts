@@ -19,7 +19,7 @@ const loadRaw = (name: string) =>
     ),
   );
 
-it("R-153：BACK p9独立面可再生，L容量3，两处高地及三个宝箱保留", () => {
+it("BACK p9独立面可再生，L容量3，两处高地及三个宝箱保留", () => {
   const raw = loadRaw("dungeon_tile");
   const before = structuredClone(raw);
   expect(buildRoomTileGeometry(raw)).toEqual(geometry);

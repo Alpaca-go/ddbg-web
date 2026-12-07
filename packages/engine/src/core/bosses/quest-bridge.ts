@@ -22,7 +22,7 @@ import type { BossScriptId } from "./types";
 const FACE_THE_THREAT_DEFAULT_SCRIPT_ID_CL1 =
   "boss:ruins:necromancer:1" as const satisfies BossScriptId;
 
-/** R-120：是否为 Boss / 最暗定额任务卡。 */
+/** 是否为 Boss / 最暗定额任务卡。 */
 export function isBossQuestId(questId: string): questId is BasicQuestId {
   const quest = basicQuests.find((q) => q.id === questId);
   return quest !== undefined && "bossQuest" in quest && quest.bossQuest;
@@ -45,8 +45,8 @@ export const bossQuestScriptId: Partial<Record<BasicQuestId, BossScriptId>> = {
 };
 
 /**
- * quest:p019 **Face the Threat!** 随战役等级对应 Ruins Boss **等级**（规则书 §2.1 / §14.1、R35）；
- * 具体四 Boss 之一由迫近威胁决定（§2.2 / R11），运行时未接。
+ * quest:p019 **Face the Threat!** 随战役等级对应 Ruins Boss **等级**（规则书 §2.1 / §14.1）；
+ * 具体四 Boss 之一由迫近威胁决定（§2.2），运行时未接。
  *
  * 已核实且已注册：战役 I 级 → Necromancer I（`boss:ruins:necromancer:1`，#331）。
  * II/III 与其它 Boss 脚本落地后再填；未映射等级仍走普通第 4 轮撤退（Kyries 认可）。
@@ -112,7 +112,7 @@ export function resolveBossScriptIdForQuest(
         ? scriptId
         : undefined;
     }
-    // R-124：II 只按本次实际威胁匹配；不使用沙盒缺省或任务级临时映射。
+    // II 只按本次实际威胁匹配；不使用沙盒缺省或任务级临时映射。
     ensureCoreBossScriptsRegistered();
     const active = context?.activeBossThreatScriptId;
     const entry = active ? getBossScript(active)?.combatEntry : undefined;

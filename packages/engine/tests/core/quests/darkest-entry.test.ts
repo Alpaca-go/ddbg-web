@@ -47,7 +47,7 @@ function drawForSeed(seed: number) {
   return drawnQuestId(enteredFixture(seed).entered);
 }
 
-describe("第 4 幕最暗入口（§14.7.1 / §14.7.3 / R-191 / R-192）", () => {
+describe("第 4 幕最暗入口（§14.7.1 / §14.7.3）", () => {
   it("机制夹具：Act III Boss 胜利+回村+村庄阶段结束后随机抽 1 张，且不抽普通任务", () => {
     const base = actThreeCompleteFixture();
     expect(darkestActEntryPending(base.dungeon!)).toBe(true);

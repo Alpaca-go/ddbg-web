@@ -2,7 +2,7 @@ import type { NormalizedHeroSkillCard, NormalizedIcon } from "../../shared/schem
 import { HERO_ANNOTATIONS } from "./annotations";
 import { heroSkillIdForPage } from "./hero-registry";
 
-// R-206，使用目录页标记需修正的技能族。姿态值来自所属英雄的核准规则。
+// 使用目录页标记需修正的技能族。姿态值来自所属英雄的核准规则。
 const reviewedStarts = [
   211, 214, 217, 220, 229, 235, 238, 241, 244, 247, 250, 262, 265, 268, 271, 280, 283, 286, 292,
   295, 298, 301, 304, 307, 310, 313, 316, 319, 322, 325, 328, 331, 334, 337, 340, 343, 346, 349,

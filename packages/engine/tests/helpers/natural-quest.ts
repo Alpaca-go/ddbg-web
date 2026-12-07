@@ -46,7 +46,7 @@ export type NaturalQuestOptions = {
   readonly continueFrom?: GameState;
   /** 仅记录公开命令的观测点；用于在自然战斗待选/结算处验证日志重放。 */
   readonly observe?: (state: GameState, command: Command, events?: readonly GameEvent[]) => void;
-  /** 自然完成指定场数后按R14提前离开；不伪造任务目标已完成。 */
+  /** 自然完成指定场数后提前离开；不伪造任务目标已完成。 */
   readonly exitAfterBattles?: number;
   /**
    * 测试偏好：英雄浪费行动（换姿态）、不求胜，直至 heroesDefeated，

@@ -17,7 +17,7 @@ import { resolveDungeonPressure } from "../dungeon/dungeon-pressure";
 import { beginCoveTaintedTrinketHamletReturn } from "../../cove/quests/p015-tainted-trinkets";
 import { coveConsumeSetAsideActive } from "../../cove/quests/set-aside";
 
-/** R32 a-c已完成后，R-074按当前姿态顺序逐英雄转换；待选只续接，不重抽。 */
+/** a-c已完成后按当前姿态顺序逐英雄转换；待选只续接，不重抽。 */
 export function convertResolve(result: ApplyResult): ApplyResult {
   let d = result.state.dungeon!;
   const events: GameEvent[] = [...result.events];
@@ -194,9 +194,9 @@ export function beginReturnToHamlet(state: GameState): ApplyResult {
   let next: DungeonState = coveConsumeSetAsideActive(recovered.dungeon)
     ? withReturnedRooms
     : recovered.dungeon;
-  // R34：任务结束归还铁匠临时技能（R-080归还目标可能已是Guild永久卡）。
+  // 任务结束归还铁匠临时技能（归还目标可能已是Guild永久卡）。
   const restoredHeroes = restoreTemporarySkillUpgrades(next.heroes);
-  // R32 b/c是回村重置；不作为治疗或探索升光事件，伤口和压力保持原值。
+  // b/c是回村重置；不作为治疗或探索升光事件，伤口和压力保持原值。
   next = {
     ...next,
     phase: "returningToHamlet",
@@ -281,7 +281,7 @@ function recycleResolve(d: DungeonState, held: readonly string[], seed: number):
   }
   return next;
 }
-/** R-075：补给完整结算后新获意志立即再转换；补给已经消耗，待选不重复付费。 */
+/** 补给完整结算后新获意志立即再转换；补给已经消耗，待选不重复付费。 */
 export function useHamletProvision(state: GameState, command: UseProvisionCommand): ApplyResult {
   const used = useDungeonProvision(state, command);
   if (used.events.some((e) => e.type === "commandRefused")) return used;

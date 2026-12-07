@@ -13,8 +13,8 @@ export function campaignFailureText(failure: CampaignFailure): string {
 }
 
 /**
- * R9/R25/R33/R-044：战役失败是终局，不再接受命令。
- * 与胜利面板对称，提供「开新战役」回到出征设置（R-188 补充同款入口）。
+ * R9：战役失败是终局，不再接受命令。
+ * 与胜利面板对称，提供「开新战役」回到出征设置（补充同款入口）。
  */
 export function CampaignDefeatPanel({
   game,

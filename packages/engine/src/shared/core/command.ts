@@ -335,7 +335,7 @@ export type HeroSkillTargetsResolvedEvent = {
 export type MonsterSkillResolvedEvent = {
   /** 已核实召唤原语的目标区域；穿过自身位移续接后，只在回合收尾消费一次。 */
   readonly summonTargetAreaId?: string;
-  /** R-230：Weald I 级技能召唤（姿态对应区域；与 necromancer 目标区路径独立）。 */
+  /** Weald I 级技能召唤（姿态对应区域；与 necromancer 目标区路径独立）。 */
   readonly wealdSummon?: { readonly cardId: string; readonly count: 1 };
   readonly phase?: "ownPending" | "afterOwn";
   readonly type: "monsterSkillResolved";
@@ -632,7 +632,7 @@ export type GameEvent =
       readonly skillId: string;
       readonly selectionRoll: number | null;
       readonly effects: readonly import("./status").StatusEffect[];
-      /** Q-163：纯自身技能的治疗量与 Remove Bleed / Blight。 */
+      /** 纯自身技能的治疗量与 Remove Bleed / Blight。 */
       readonly selfHeal?: number;
       readonly cleanse?: true;
       readonly message: string;
@@ -682,7 +682,7 @@ export function createInitialState(seed: number): GameState {
 ensurePackHooksRegistered();
 
 /**
- * Phase 2 单目标战斗沙盒；规则书第 19–21 页、R-024、R-031、R-048。
+ * Phase 2 单目标战斗沙盒；规则书第 19–21 页。
  * 等待位移方向 / 区域选择时冻结其他命令；区域选择不重掷骰子。
  */
 function dispatchCommand(
@@ -1214,7 +1214,7 @@ function dispatchCommand(
   };
 }
 
-/** R-266：新命令显式启用；旧无标记命令严格保留历史容量行为。 */
+/** 新命令显式启用；旧无标记命令严格保留历史容量行为。 */
 export function applyCommand(
   state: GameState,
   command: Command,
@@ -1390,10 +1390,10 @@ function runCommand(
         : null);
     if (problem) return rejectBattleCommand(state, problem);
   }
-  /** R9/R41：Heart of Darkness 被击败即战役胜利；终局不再接受命令，避免胜利后被改写。 */
+  /** R9：Heart of Darkness 被击败即战役胜利；终局不再接受命令，避免胜利后被改写。 */
   if (d?.campaignVictory)
     return rejectBattleCommand(state, "战役已胜利：最终战全部形态已击败，终局不接受进一步命令");
-  /** R-044：最终战英雄全灭 = 战役失败，同为终局，拒绝任何续战/换形态命令。 */
+  /** 最终战英雄全灭 = 战役失败，同为终局，拒绝任何续战/换形态命令。 */
   if (d?.finalFormSequence && d.campaignFailure)
     return rejectBattleCommand(state, "战役已失败：最终战不再接受部署、战斗或结算命令");
   if (command.type === "prepareFinalBattleForms") return prepareFinalBattleForms(state);

@@ -14,11 +14,9 @@
         "page": 1,
         "face": "front"
       },
-      "ruling": "R-048",
       "geometryVerified": true,
       "geometryComplete": true,
       "usable": false,
-      "pendingReview": [],
       "deployment": {
         "printReview": "verified",
         "heroes": {
@@ -220,11 +218,9 @@
         "page": 1,
         "face": "back"
       },
-      "ruling": "R-048",
       "geometryVerified": true,
       "geometryComplete": true,
       "usable": false,
-      "pendingReview": [],
       "deployment": {
         "printReview": "verified",
         "heroes": {
@@ -497,11 +493,9 @@
         "page": 2,
         "face": "front"
       },
-      "ruling": "R-048",
       "geometryVerified": true,
       "geometryComplete": true,
       "usable": false,
-      "pendingReview": [],
       "deployment": {
         "printReview": "verified",
         "heroes": {
@@ -738,11 +732,9 @@
         "page": 2,
         "face": "back"
       },
-      "ruling": "R-048",
       "geometryVerified": true,
       "geometryComplete": true,
       "usable": false,
-      "pendingReview": [],
       "deployment": {
         "printReview": "verified",
         "heroes": {
@@ -1008,11 +1000,9 @@
         "page": 3,
         "face": "front"
       },
-      "ruling": "R-048",
       "geometryVerified": true,
       "geometryComplete": true,
       "usable": false,
-      "pendingReview": [],
       "deployment": {
         "printReview": "verified",
         "heroes": {
@@ -1231,11 +1221,9 @@
         "page": 3,
         "face": "back"
       },
-      "ruling": "R-048",
       "geometryVerified": true,
       "geometryComplete": true,
       "usable": false,
-      "pendingReview": [],
       "deployment": {
         "printReview": "verified",
         "heroes": {
@@ -1468,11 +1456,9 @@
         "page": 4,
         "face": "front"
       },
-      "ruling": "R-048",
       "geometryVerified": true,
       "geometryComplete": true,
       "usable": false,
-      "pendingReview": [],
       "deployment": {
         "printReview": "verified",
         "heroes": {
@@ -1717,11 +1703,9 @@
         "page": 4,
         "face": "back"
       },
-      "ruling": "R-048",
       "geometryVerified": true,
       "geometryComplete": true,
       "usable": false,
-      "pendingReview": [],
       "deployment": {
         "printReview": "verified",
         "heroes": {
@@ -1902,11 +1886,9 @@
         "page": 5,
         "face": "front"
       },
-      "ruling": "R-048",
       "geometryVerified": true,
       "geometryComplete": true,
       "usable": false,
-      "pendingReview": [],
       "deployment": {
         "printReview": "verified",
         "heroes": {
@@ -2106,11 +2088,9 @@
         "page": 5,
         "face": "back"
       },
-      "ruling": "R-048",
       "geometryVerified": true,
       "geometryComplete": true,
       "usable": false,
-      "pendingReview": [],
       "deployment": {
         "printReview": "verified",
         "heroes": {
@@ -2330,11 +2310,9 @@
         "page": 6,
         "face": "front"
       },
-      "ruling": "R-048",
       "geometryVerified": true,
       "geometryComplete": true,
       "usable": false,
-      "pendingReview": [],
       "deployment": {
         "printReview": "verified",
         "heroes": {
@@ -2576,11 +2554,9 @@
         "page": 6,
         "face": "back"
       },
-      "ruling": "R-048",
       "geometryVerified": true,
       "geometryComplete": true,
       "usable": false,
-      "pendingReview": [],
       "deployment": {
         "printReview": "verified",
         "heroes": {

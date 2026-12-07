@@ -16,7 +16,7 @@ import {
 import { triggerBattlePassive } from "../../shared/battle/battle-passive";
 import { resolveBattlePressure } from "../../shared/core/pressure";
 
-/** R-160：仅处理尚未摧毁时的两类回合结束效果。 */
+/** 仅处理尚未摧毁时的两类回合结束效果。 */
 export function endTurnEvilEye(
   state: GameState,
   actorId: string,
@@ -138,7 +138,7 @@ function openEyeQuirkChoice(
   };
 }
 
-/** R-229：先结清 Evil Gaze 的怪癖，随后仅对仍存活的英雄结算疾病。 */
+/** 先结清 Evil Gaze 的怪癖，随后仅对仍存活的英雄结算疾病。 */
 function gainEyeDisease(result: ApplyResult, actorId: string): ApplyResult {
   const { state, events } = result;
   const b = state.battle!;
@@ -224,7 +224,7 @@ export function chooseEvilEyeQuirk(state: GameState, optionId: string): ApplyRes
   return finishTurn(continued.state, pending.actorId, continued.events, true);
 }
 
-/** R-170：毁眼每场一次，关闭E区负面怪癖，其他凝视区保留。 */
+/** 毁眼每场一次，关闭E区负面怪癖，其他凝视区保留。 */
 export function destroyEvilEye(state: GameState, actorId: string): ApplyResult {
   const b = state.battle,
     turn = b?.encounter?.turn;

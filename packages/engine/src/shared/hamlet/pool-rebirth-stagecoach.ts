@@ -4,7 +4,7 @@ import { stagecoachProjections, stagecoachHoldingsProblem } from "./stagecoach-h
 import { conditionPoolProblem } from "../core/conditions";
 import { trinketPoolProblem } from "../trinkets/trinket-acquisition";
 
-/** R-147–151：把已准备的事务拆回四人队伍与持牌驿站英雄；仍不是公开清场入口。 */
+/** 把已准备的事务拆回四人队伍与持牌驿站英雄；仍不是公开清场入口。 */
 export function storePoolRebirthInStagecoach(
   prepared: PreparedRebirth,
 ):

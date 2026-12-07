@@ -12,7 +12,6 @@ import {
 } from "../../../data/src/shared/quests/quest-map-pairing";
 import { asQuestMapPairingQuest, basicQuests } from "../../../data/src/shared/quests/basic-quests";
 import { roomDistributionTokenTotal } from "../../../data/src/shared/quests/dungeon-layout";
-import { printSourceIcon } from "../../../data/src/shared/print-icons";
 import { rebuildLocationQuestDecks } from "../../src/shared/quest/location-quest-sources";
 import type { MonsterPoolDeckState } from "../../src/shared/core/monster-pool-runtime";
 import { dungeonMonsterPoolThrough } from "../../src/shared/core/monster-pool-runtime";
@@ -25,7 +24,6 @@ import {
 import { nextBattleRoll } from "../../src/shared/dungeon/encounter";
 import { readMonsterAttackView } from "../../src/shared/core/monster-skill";
 import { readMonsterSelfStatuses } from "../../src/shared/core/monster-self-status";
-import { createQuestSave, loadQuestSave } from "../../src/shared/quest/quest-save";
 import { createCoreDungeonQuest } from "../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty, coreQuestSources } from "../helpers/core-quest";
 import { COVE_APPROVED_ROOM_CARDS } from "../../src/cove/rooms/room-catalog";
@@ -229,83 +227,6 @@ describe("Cove I 级开图出征（整合分支）", () => {
     }
   });
 
-  it.each([[COVE_LEVEL_ONE_COMBAT_CARD_IDS], [[COVE_PELAGIC_SHAMAN_CARD_ID]]] as const)(
-    "Cove 出征可重放旧占位存档 %j，玩家状态仍严格比对",
-    (legacyIds) => {
-      const start = {
-        seed: 17,
-        questId: "quest:cove:p002" as const,
-        mode: "radiant" as const,
-        party: coreParty.map((hero) => ({ ...hero, skillIds: [...hero.skillIds] })),
-        contentPacks: [...packs],
-      };
-      const game = createCoreDungeonQuest(
-        start.seed,
-        start.questId,
-        start.mode,
-        coreParty,
-        coveSources,
-        false,
-        null,
-        packs,
-      );
-      const save = createQuestSave(start, [], game, coveSources);
-      const old = structuredClone(save);
-      const snapshot = old.snapshot as unknown as typeof game;
-      const d = snapshot.dungeon!;
-      const restoredOld = {
-        ...old,
-        snapshot: {
-          ...snapshot,
-          dungeon: {
-            ...d,
-            questDistribution: {
-              ...d.questDistribution!,
-              source: d.questDistribution!.source.replace(
-                `, ${printSourceIcon("extension/cove/raw/quest.json:quest:cove:p001:front:10")}→dark`,
-                "",
-              ),
-            },
-            battleCatalog: {
-              ...d.battleCatalog!,
-              monsters: d.battleCatalog!.monsters.map((card) =>
-                (legacyIds as readonly string[]).includes(card.id)
-                  ? {
-                      id: card.id,
-                      name: card.name,
-                      level: 1,
-                      life: 1,
-                      dodge: 0,
-                      speed: 0,
-                      stanceSlots: 1,
-                      type_position_tags: card.type_position_tags,
-                      stanceGroups: [],
-                      resistances: [],
-                      immunities: [],
-                      skills: [],
-                      verification: { unverified: true },
-                    }
-                  : card,
-              ),
-            },
-            monsterPool: {
-              ...d.monsterPool!,
-              coveInstances: d.monsterPool!.coveInstances!.map((entry) => ({
-                ...entry,
-                combatReady:
-                  entry.combatReady && !(legacyIds as readonly string[]).includes(entry.cardId),
-              })),
-            },
-          },
-        },
-      };
-      expect(loadQuestSave(restoredOld, coveSources).game).toEqual(
-        loadQuestSave(save, coveSources).game,
-      );
-      restoredOld.snapshot.dungeon.gold++;
-      expect(() => loadQuestSave(restoredOld, coveSources)).toThrow(/快照与回放不一致/);
-    },
-  );
   it("未选 Cove 包时不重建地点牌堆", () => {
     expect(() => rebuildLocationQuestDecks(coveSources, "cove", 1, ["core"])).toThrow(/Cove/);
   });

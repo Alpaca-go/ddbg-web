@@ -19,7 +19,7 @@ const raw = (name: string) =>
     ),
   );
 
-it("R-157：BACK p10独立面、10区容量/高地、修正D/F部署与四个宝箱", () => {
+it("BACK p10独立面、10区容量/高地、修正D/F部署与四个宝箱", () => {
   const source = raw("dungeon_tile");
   const before = structuredClone(source);
   expect(buildRoomTileGeometry(source)).toEqual(geometry);
@@ -72,7 +72,7 @@ it("R-157：BACK p10独立面、10区容量/高地、修正D/F部署与四个宝
   expect(tile.specialRegions.map((r) => r.areaId)).toEqual(["A", "B", "C", "E"]);
 });
 
-it("R-157：Toxic Vapors 就绪后 selectRoomTile 返回 matched；几何漂移仍拒绝", () => {
+it("Toxic Vapors 就绪后 selectRoomTile 返回 matched；几何漂移仍拒绝", () => {
   expect(tile.usable).toBe(true);
   expect(tile.specialRegions.every((r) => r.runtimeReady)).toBe(true);
   expect(

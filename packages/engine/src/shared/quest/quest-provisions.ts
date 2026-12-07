@@ -2,7 +2,7 @@ import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests"
 import type { DungeonState } from "../dungeon/dungeon";
 import type { ProvisionFace } from "../trinkets/loot";
 
-/** R-197：任务卡强制携带的补给（不可丢弃；Purify 的 3 个药水）。 */
+/** 任务卡强制携带的补给（不可丢弃；Purify 的 3 个药水）。 */
 export const QUEST_PROVISION_PREFIX = "dungeon-quest-provision:" as const;
 
 export function isQuestProvisionId(id: string): boolean {
@@ -16,7 +16,7 @@ export function readQuestStartingProvisions(
   return quest && "questStartingProvisions" in quest ? quest.questStartingProvisions : [];
 }
 
-/** R-245：开局额外加入公共池的普通 Potion 数量（非 R-197 任务药水）。 */
+/** 开局额外加入公共池的普通 Potion 数量（非 任务药水）。 */
 export function readQuestStartingPotions(d: DungeonState): number {
   const quest = readBasicQuest(d.questDistribution);
   return quest && "startingPotions" in quest ? quest.startingPotions : 0;
@@ -68,7 +68,7 @@ export function questProvisionItems(
 
 /**
  * 计算加入任务补给后的溢出数量。任务道具本身不可丢弃；超出 16 时由玩家
- * 从既有补给中选择要丢弃的道具（Q-142 / R-205）。
+ * 从既有补给中选择要丢弃的道具。
  */
 export function questStartingProvisionOverflow(d: DungeonState): {
   readonly provisions: readonly { readonly id: string; readonly face: ProvisionFace }[];

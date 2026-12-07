@@ -49,7 +49,7 @@ const pick = (s: GameState, optionId: string) =>
 const exit = (s: GameState) => pick(applyCommand(s, { type: "leaveDungeon" }).state, "agree");
 const summary = (s: GameState) => applyCommand(s, { type: "summarizeDungeonQuest" });
 
-describe("Wipe ‘Em Out I（QUEST p2、R15、R29、R-038）", () => {
+describe("Wipe ‘Em Out I（QUEST p2）", () => {
   it.each([0, 1, 2, 3])("清理%i间巢穴：只按巢穴得XP，两个Empty不计分", (count) => {
     const state = exit(setup(count)),
       before = structuredClone(state);

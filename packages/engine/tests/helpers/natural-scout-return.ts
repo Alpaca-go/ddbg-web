@@ -31,7 +31,7 @@ export function naturalScoutReturn(seed: number, sources = coreQuestSources) {
       optionId: result.pendingChoice.options[0]!.id,
     });
   step({ type: "finishReturnToHamlet" });
-  // 战斗可能换位；R-093 的公开换姿态也进入回放，事件按确定的姿态顺序结算。
+  // 战斗可能换位 的公开换姿态也进入回放，事件按确定的姿态顺序结算。
   step({ type: "setHamletStances", heroIds: ["hero-0", "hero-1", "hero-2", "hero-3"] });
   const d = game.dungeon!;
   if (

@@ -1,6 +1,6 @@
 import type { AbominationProjectionRow } from "./types";
 
-/** R-212 / 单元 6：Absolution、Rake、Rage、Slam、Transform 的投影结果（已含行拆分）。 */
+/** 单元 6：Absolution、Rake、Rage、Slam、Transform 的投影结果（已含行拆分）。 */
 export const ABOMINATION_PROJECTIONS: readonly AbominationProjectionRow[] = [
   {
     id: "hero_skill:core:h11:p211",

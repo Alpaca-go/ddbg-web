@@ -1,7 +1,7 @@
 import { hasQuirk } from "./passive";
 import type { PassiveHolder } from "./passive";
 
-/** R-026：防御减伤 → 暴击减半 → Protection；反弹读取 Protection 前的量。 */
+/** 防御减伤 → 暴击减半 → Protection；反弹读取 Protection 前的量。 */
 export function resolveAttackDamage(
   target: PassiveHolder,
   baseDamage: number,

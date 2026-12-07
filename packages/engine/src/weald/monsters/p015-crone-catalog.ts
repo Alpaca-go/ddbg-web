@@ -11,7 +11,7 @@ export const CRONE_CARD_ID = "monster_medium:weald:p015";
 const icon = (key: string): SkillSegment => ({ type: "icon", icon: { key, naming: "confirmed" } });
 const text = (text: string): SkillSegment => ({ type: "text", text });
 
-/** R-253：任务例外独立目录，不扩充随机怪物池。 */
+/** 任务例外独立目录，不扩充随机怪物池。 */
 export function buildWealdCroneCatalog(): DungeonBattleCatalog["monsters"][number] {
   const card = readWealdCroneProfile();
   const skills = CRONE_ATTACKS.map((rule): MonsterSkillView => {

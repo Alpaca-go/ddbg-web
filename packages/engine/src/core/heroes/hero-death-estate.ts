@@ -48,7 +48,7 @@ export function replacementHeroCandidates(d: DungeonState) {
   ]);
   return catalog.heroStats.filter(
     (s) =>
-      // 属性/转录获批不代表七技能和村庄能力运行时已接通（R-048/R-094/R-095）。
+      // 属性/转录获批不代表七技能和村庄能力运行时已接通。
       isFormalHeroName(s.name) &&
       s.level === 1 &&
       s.attributesVerified &&

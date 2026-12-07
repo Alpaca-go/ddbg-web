@@ -12,7 +12,7 @@ const pairs = () =>
     nest: c.faces[1].rawId,
   }));
 
-/** R-261：只判定 Nest 的额外禁入条件，邻接、容量和飞行由调用方另行核对。 */
+/** 只判定 Nest 的额外禁入条件，邻接、容量和飞行由调用方另行核对。 */
 export function shriekerINestAllowsEntry(
   entities: readonly BattleEntity[],
   actor: BattleEntity,
@@ -73,7 +73,7 @@ export function shriekerINestHasNoInitiative(state: GameState, entity: BattleEnt
   );
 }
 
-/** W3／R-261：本体三张先攻；Nest 不另占先攻或主动回合。 */
+/** W3：本体三张先攻；Nest 不另占先攻或主动回合。 */
 export function expandShriekerIInitiative(
   deck: readonly SkillTargetSide[],
   battle: BattleState,
@@ -119,7 +119,7 @@ export function shriekerIActionQuotaReached(state: GameState, actorId: string): 
   return (state.battle!.shriekerActionsThisRound ?? 0) >= content.abilities.actionsPerRound;
 }
 
-/** W3／R-261：本体死亡带走 Nest，共用清理负责事件和姿态补位。 */
+/** W3：本体死亡带走 Nest，共用清理负责事件和姿态补位。 */
 export function clearShriekerINest(result: ApplyResult, ids: readonly string[]) {
   const b = result.state.battle;
   const d = result.state.dungeon;

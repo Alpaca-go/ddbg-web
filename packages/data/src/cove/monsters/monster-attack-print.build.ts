@@ -1,6 +1,6 @@
 import { printIcon, printSourceIcon } from "../../shared/print-icons";
 
-/** R-COVE-230：印刷效果签名（构建时核对；语义效果另按词典裁定）。 */
+/** 印刷效果签名（构建时核对；语义效果另按词典裁定）。 */
 export const COVE_ATTACK_SIGNATURES: Readonly<Partial<Record<string, readonly string[]>>> = {
   "monster_medium:cove:p001:1": [
     `{${printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p001:front:22")}}Self{${printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p001:front:19")}}Push1{${printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p001:front:23")}}{${printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p001:front:20")}}+1`,

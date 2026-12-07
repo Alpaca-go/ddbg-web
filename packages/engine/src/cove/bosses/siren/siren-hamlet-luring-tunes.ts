@@ -39,13 +39,13 @@ export function applySirenLuringTunesOnHeroActions(state: GameState): ApplyResul
   const heroes = [...d.heroes].filter((hero) => !hero.dead);
   if (!heroes.length) return { state, events: [] };
   if (!Number.isSafeInteger(d.cursor))
-    return rejectBattleCommand(state, "Luring Tunes 缺有效 RNG 游标（R-048）");
+    return rejectBattleCommand(state, "Luring Tunes 缺有效 RNG 游标");
 
   let cursor = d.cursor;
   const roll = nextBattleRoll(state.seed, cursor++);
   const building = caretakerBuilding(roll);
   if (!building || !HAMLET_BUILDINGS.includes(building as (typeof HAMLET_BUILDINGS)[number])) {
-    return rejectBattleCommand(state, "Luring Tunes 建筑落点无效（R-048）");
+    return rejectBattleCommand(state, "Luring Tunes 建筑落点无效");
   }
   const blocked =
     h.blockedBuildings.includes(building) || (h.weekBlockedBuildings ?? []).includes(building);

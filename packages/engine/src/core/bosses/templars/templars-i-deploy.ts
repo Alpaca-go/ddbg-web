@@ -112,7 +112,7 @@ function templarsPlanMatches(
   return plan;
 }
 
-/** R-162 / R-180：quest:p017 Templars 真实十四区部署；对标 R-178，不经占位 darkest-mid-boss-*。 */
+/** quest:p017 Templars 真实十四区部署；对标 不经占位 darkest-mid-boss-*。 */
 export function deployTemplarsI(state: GameState): ApplyResult {
   const d = state.dungeon;
   const plan = d ? templarsPlanMatches(d) : undefined;

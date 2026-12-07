@@ -70,7 +70,7 @@ function stateWithShrieker(questId: BasicQuestId, level: 1 | 2): GameState {
   };
 }
 
-describe("R-273：地牢侧 Boss 威胁只在其所属地点的地牢生效", () => {
+describe("地牢侧 Boss 威胁只在其所属地点的地牢生效", () => {
   it("遗迹 Boss 威胁在 Weald 任务不匹配，在遗迹任务匹配", () => {
     const weald = stateWithThreat("quest:weald:p001", "boss:ruins:necromancer:2");
     const ruins = stateWithThreat("quest:p001", "boss:ruins:necromancer:2");

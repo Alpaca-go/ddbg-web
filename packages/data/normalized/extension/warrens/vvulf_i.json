@@ -2,9 +2,7 @@
   "schema": "ddbg-warrens-vvulf-i-v0",
   "combatReady": false,
   "runtimeReady": false,
-  "pendingReview": [
-    "Q-WARRENS-32：Barrel O'Bombs 微缩体与 Get Them!/Tower Shield 召唤明细待 runtime"
-  ],
+  "pendingReview": ["Barrel O'Bombs 微缩体与 Get Them!/Tower Shield 召唤明细待 runtime"],
   "sources": {
     "combatFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT.pdf",
     "combatBack": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_140x140_monster_large_BACK.pdf",
@@ -144,9 +142,7 @@
     "geometryVerified": false,
     "geometryComplete": false,
     "usable": false,
-    "pendingReview": [
-      "Q-WARRENS-29：Boss 板块几何与 Room+Tile 对照待印核（R-048）；本刀不授予 usable"
-    ],
+    "pendingReview": ["Boss 板块几何与 Room+Tile 对照待印核；本刀不授予 usable"],
     "deployment": {
       "printReview": "pending",
       "lootAreas": [],

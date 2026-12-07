@@ -48,7 +48,7 @@ const pick = (s: GameState, optionId: string) =>
 const allocate = (s: GameState, heroId: string, wounds: number) =>
   pick(pick(s, heroId).state, String(wounds));
 
-describe("Trap 房间（R15、R28–29、R-026、R-045）", () => {
+describe("Trap 房间", () => {
   it.each([1, 2, 3])("DL%d 每个合法分配总计 DL，伤口不作攻击修正、不消耗 Tool", (level) => {
     for (let wounds = 0; wounds <= level; wounds++) {
       const s = setup(level, [heroes[0]!]);
@@ -158,12 +158,12 @@ describe("Trap 房间（R15、R28–29、R-026、R-045）", () => {
     expect(result.state.dungeon).toMatchObject({
       position: "D",
       phase: "awaitingReplacement",
-      cursor: 7 + 4, // R-091：仅意志洗回，不掷心脏病骰。
+      cursor: 7 + 4, // 仅意志洗回，不掷心脏病骰。
     });
     expect(result.state.dungeon!.heroes[1]).toEqual(heroes[1]);
     expect(result.events.some((e) => e.type === "heartAttack")).toBe(true);
   });
-  it("R-069/Q-64混合分配先意志、后分配伤口；心脏病取消未付伤口", () => {
+  it("混合分配先意志、后分配伤口；心脏病取消未付伤口", () => {
     const initial = setup(3, [{ ...heroes[0]!, stress: 9, wounds: 9 }]);
     const snapshot = structuredClone(initial);
     const result = allocate(start(initial), "h0", 1);
@@ -186,7 +186,7 @@ describe("Trap 房间（R15、R28–29、R-026、R-045）", () => {
     expect(dead.state.dungeon!.heroes[0]).toMatchObject({ stress: 10, wounds: 0, dead: true });
     expect(dead.state.dungeon).toMatchObject({
       phase: "awaitingReplacement",
-      cursor: 7 + 4, // R-091意志洗回。
+      cursor: 7 + 4, // 意志洗回。
       roomResolution: { resolvedHeroIds: ["h0"] },
     });
     expect(dead.state.dungeon!.roomResolution!.pendingAllocation).toBeUndefined();
@@ -223,7 +223,7 @@ describe("Trap 房间（R15、R28–29、R-026、R-045）", () => {
         dead: faces[0] || faces[1],
       });
       expect(result.state.dungeon!.cursor).toBe(
-        (faces[0] ? 8 : 9) + (faces[0] || faces[1] ? 17 : 0), // R-091：仅死亡时洗回负面怪癖。
+        (faces[0] ? 8 : 9) + (faces[0] || faces[1] ? 17 : 0), // 仅死亡时洗回负面怪癖。
       );
       expect(result.events.filter((e) => e.type === "heroHealthResolved")).toHaveLength(
         faces[0] ? 1 : 2,

@@ -50,8 +50,8 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["Q-WARRENS-08", "Q-WARRENS-09"],
-      "verifiedRules": [],
+      "pendingConfirmation": ["目标房与 Swine Skiver 生成规则待印核"],
+      "rulesVerified": false,
       "runtimeReady": false
     },
     {
@@ -100,8 +100,8 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["Q-WARRENS-10", "Q-WARRENS-11"],
-      "verifiedRules": [],
+      "pendingConfirmation": ["目标房与大型怪物击杀规则待印核"],
+      "rulesVerified": false,
       "runtimeReady": false
     },
     {
@@ -155,8 +155,8 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["Q-WARRENS-12"],
-      "verifiedRules": [],
+      "pendingConfirmation": ["Swine Skiver 触发与击杀规则待印核"],
+      "rulesVerified": false,
       "runtimeReady": false
     },
     {
@@ -204,8 +204,8 @@
         "per": 2,
         "cap": 3
       },
-      "pendingConfirmation": ["Q-WARRENS-02"],
-      "verifiedRules": [],
+      "pendingConfirmation": ["清房 XP 与分布图标待印核"],
+      "rulesVerified": false,
       "runtimeReady": false
     },
     {
@@ -249,8 +249,8 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["Q-WARRENS-03", "Q-WARRENS-13"],
-      "verifiedRules": [],
+      "pendingConfirmation": ["巢穴清场与特殊遭遇规则待印核"],
+      "rulesVerified": false,
       "runtimeReady": false
     },
     {
@@ -290,8 +290,8 @@
         "per": 2,
         "cap": 3
       },
-      "pendingConfirmation": ["Q-WARRENS-14", "Q-WARRENS-15"],
-      "verifiedRules": [],
+      "pendingConfirmation": ["目标房与清房规则待印核"],
+      "rulesVerified": false,
       "runtimeReady": false
     },
     {
@@ -334,8 +334,8 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["Q-WARRENS-16"],
-      "verifiedRules": [],
+      "pendingConfirmation": ["巢穴首领生成与规则待印核"],
+      "rulesVerified": false,
       "runtimeReady": false
     },
     {
@@ -384,8 +384,8 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["Q-WARRENS-07", "Q-WARRENS-17"],
-      "verifiedRules": [],
+      "pendingConfirmation": ["目标房清理与特殊规则待印核"],
+      "rulesVerified": false,
       "runtimeReady": false
     },
     {
@@ -434,8 +434,8 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["Q-WARRENS-18", "Q-WARRENS-19"],
-      "verifiedRules": [],
+      "pendingConfirmation": ["目标房与巢穴特殊规则待印核"],
+      "rulesVerified": false,
       "runtimeReady": false
     },
     {
@@ -487,8 +487,8 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["Q-WARRENS-20", "Q-WARRENS-21"],
-      "verifiedRules": [],
+      "pendingConfirmation": ["鼓声触发与巢穴规则待印核"],
+      "rulesVerified": false,
       "runtimeReady": false
     }
   ]

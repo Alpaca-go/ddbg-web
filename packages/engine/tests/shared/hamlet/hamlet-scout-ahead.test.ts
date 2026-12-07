@@ -199,7 +199,7 @@ it("村庄不套旧低光照；The Worries仍额外压力+1和2伤口", () => {
     combat: { stress: 4, wounds: 2 },
   });
 });
-it("R-090：10压力立即检定后完成行动，意志卡/红面延续下一任务；已有卡则死亡待补人", () => {
+it("10压力立即检定后完成行动，意志卡/红面延续下一任务；已有卡则死亡待补人", () => {
   const game = actorPatch(fixture(), { stress: 9 });
   const next = ok(game, scout),
     hero = next.dungeon!.heroes[0]!;

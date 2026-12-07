@@ -39,7 +39,7 @@ function continueStarting(
   const started = applyEncounterCommand(ready, { type: "startBattle" });
   return { ...started, events: [...events, ...started.events] };
 }
-/** R12 / 说明书 §5.2：每英雄两颗，Wild 对应英雄选面，先全部入池再开始单场。 */
+/** 说明书 §5.2：每英雄两颗，Wild 对应英雄选面，先全部入池再开始单场。 */
 export function startWithProvisions(state: GameState): ApplyResult {
   const battle = state.battle!;
   if (

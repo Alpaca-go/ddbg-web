@@ -5,7 +5,7 @@ import { fixedDamageResolution } from "../../shared/battle/battle-fixed-damage";
 import { wealdMechanicsActive } from "../mechanics";
 import { wealdOrdinaryRoomEffectActive, wealdStygianEffect } from "./stygian-room-effects";
 
-/** R-234：Ambush 全房间英雄减益 2t；由 startBattle 新版本调用一次。 */
+/** Ambush 全房间英雄减益 2t；由 startBattle 新版本调用一次。 */
 export function applyUnprepared(state: GameState): ApplyResult {
   if (
     !wealdMechanicsActive(state) ||

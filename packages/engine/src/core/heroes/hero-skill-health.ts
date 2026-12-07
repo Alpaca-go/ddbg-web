@@ -16,7 +16,7 @@ export type SkillHeroHealthResult =
     };
 
 /**
- * R20 自身效果先结算，R21 伤害 / 反击，R29 生命与死门，R-005 / R-048。
+ * 自身效果先结算 伤害 / 反击 生命与死门。
  * 输入为已结算技能的效果视图与已核实英雄生命；cursor 是技能骰之后的游标。
  * 只消费真正需要的死门骰。不写战斗、姿态、Shuffle 或回合，也不判战役失败。
  */
@@ -51,7 +51,7 @@ export function resolveSkillHeroHealth(
     if (effect.side !== "hero") return refuse("生命效果阵营无效");
     const hero = states.get(effect.entityId);
     if (!hero) return refuse("缺少生命效果接收者的已核实 Life");
-    // 本次技能已令其死亡并移除；后续反弹不能再次伤害或复活该英雄（R9、R24–25）。
+    // 本次技能已令其死亡并移除；后续反弹不能再次伤害或复活该英雄（R9）。
     if (hero.dead) {
       const validation = resolveHeroHealth({ ...hero, dead: false }, effect.effect);
       if (validation.status === "refused") return refuse(validation.reason);

@@ -20,7 +20,7 @@ const placement = z.strictObject({
   status: z.literal("confirmed"),
 });
 
-/** VQ-01–05及R-067本面Unholy Aura获批；禁疗入口验证完成后可参战。 */
+/** –05本面Unholy Aura获批；禁疗入口验证完成后可参战。 */
 export const tortureChamberSchema = z
   .strictObject({
     id: z.literal("room_tile:ruins:02"),

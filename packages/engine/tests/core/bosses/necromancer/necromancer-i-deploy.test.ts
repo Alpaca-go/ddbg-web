@@ -34,7 +34,7 @@ function atObjective(): GameState {
       position: d.rooms.find((r) => r.kind === "objective")!.id,
       faceTheThreatEmbarkPlan: {
         ...requireFaceTheThreatEmbarkPlanForSandbox(context),
-        roomPlacement: "edgeRoomsR30",
+        roomPlacement: "edgeRooms",
       },
     },
   };
@@ -47,7 +47,7 @@ function ok(state: GameState, command: Command) {
 }
 const command = { type: "deployNecromancerI" } as const;
 
-it("R-166/172：真实8区/11通路、Boss进攻A、四英雄G，部署不掷骰/洗先攻/发奖励", () => {
+it("真实8区/11通路、Boss进攻A、四英雄G，部署不掷骰/洗先攻/发奖励", () => {
   const s = atObjective(),
     before = structuredClone(s),
     d = s.dungeon!;

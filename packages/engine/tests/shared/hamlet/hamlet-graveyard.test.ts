@@ -112,7 +112,7 @@ it("缺钱仍可免费来访，封锁/当天占用/越序/未完成事件/坏牌
     expect(applyCommand(bad, visit()).state).toBe(bad);
   }
 });
-it("真实跨日美德保留；再次访问墓地按R-099替换洗回：旧卡回美德堆、抽新美德、行动与金币照常", () => {
+it("真实跨日美德保留；再次访问墓地替换洗回：旧卡回美德堆、抽新美德、行动与金币照常", () => {
   let game = baseline.game;
   const commands = [...baseline.commands];
   const step = (c: Command) => {
@@ -130,7 +130,7 @@ it("真实跨日美德保留；再次访问墓地按R-099替换洗回：旧卡�
   expect(game.dungeon!.heroes[0]!.resolveCardId).toBe(oldId);
   const save = createQuestSave(baseline.start, commands, game, coreQuestSources);
   expect(loadQuestSave(JSON.parse(JSON.stringify(save)), coreQuestSources).game).toEqual(game);
-  // 次日看守人可能仍封锁墓地：明示解除封锁夹具只测 R-099 替换，不写入存档命令。
+  // 次日看守人可能仍封锁墓地：明示解除封锁夹具只测 替换，不写入存档命令。
   const free: GameState = {
     ...game,
     dungeon: { ...game.dungeon!, hamlet: { ...game.dungeon!.hamlet!, blockedBuildings: [] } },
@@ -164,7 +164,7 @@ it("真实跨日美德保留；再次访问墓地按R-099替换洗回：旧卡�
   expect(replaced.dungeon!.hamlet!.actedHeroes).toEqual(["hero-0"]);
 });
 
-it("已有苦难时访问墓地：苦难洗回苦难堆，再抽新美德（R-099牌池守恒）", () => {
+it("已有苦难时访问墓地：苦难洗回苦难堆，再抽新美德（牌池守恒）", () => {
   const d = baseline.game.dungeon!;
   const affliction = d.resolveCards.find((c) => c.role === "affliction")!;
   const virtues = d.resolveCards.filter((c) => c.role === "virtue").map((c) => c.id);

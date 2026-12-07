@@ -81,7 +81,7 @@ const tileShape = z.strictObject({
   ),
 });
 
-// R-162：几何及卡文来源获批；尖刺运行时见 R-193。
+// 几何及卡文来源获批；尖刺运行时。
 export const approvedTemplarsRoom = tileShape.parse({
   id: "room_tile:darkest:09",
   rawId: "dungeon_tile:p013",
@@ -411,5 +411,5 @@ export const approvedTemplarsRoom = tileShape.parse({
 const approvedProjection = JSON.stringify(approvedTemplarsRoom);
 export const templarsRoomSchema = tileShape.superRefine((tile, ctx) => {
   if (JSON.stringify(tile) !== approvedProjection)
-    ctx.addIssue({ code: "custom", message: "R-162获批几何、部署或效果来源漂移" });
+    ctx.addIssue({ code: "custom", message: "已核准几何、部署或效果来源漂移" });
 });

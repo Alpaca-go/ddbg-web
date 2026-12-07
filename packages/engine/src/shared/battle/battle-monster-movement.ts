@@ -43,7 +43,7 @@ export type MonsterPositionedEvent = {
   readonly message: string;
 };
 
-/** R18、R24–25；R-021/022/023/024/060。Large 只挤出一名非目标角色。 */
+/** 。Large 只挤出一名非目标角色。 */
 export function moveMonsterToRange(
   state: GameState,
   command: MoveMonsterToRangeCommand,
@@ -88,7 +88,7 @@ export function moveMonsterToRange(
   const attack = readMonsterAttackView(card, action.skillSlot);
   if (attack.status === "refused") return rejectBattleCommand(state, attack.reason);
   const range = readPrintedRange(attack.view);
-  // R-258：Matchman 的唯一目标是 Pounder，不给历史卡面投影补造英雄／怪物头图标。
+  // Matchman 的唯一目标是 Pounder，不给历史卡面投影补造英雄／怪物头图标。
   const targets = matchmanAction
     ? { kind: "exact" as const, max: 1 }
     : readPrintedTargets(attack.view);
@@ -150,7 +150,7 @@ export function moveMonsterToRange(
     .filter((area) => allowedIds.has(area.id))
     .map((area) => ({ ...area, adjacent: area.adjacent.filter((id) => allowedIds.has(id)) }));
   const firing = movementAreas.filter(inRange);
-  // R-023 补充：与全部几何出手位断开时原地跳过，不造距离或要求无用的 Speed。
+  // 与全部几何出手位断开时原地跳过，不造距离或要求无用的 Speed。
   const unreachable =
     !inRange(origin) &&
     !firing.some((area) => distance(movementAreas, origin.id, area.id) !== null);
@@ -174,7 +174,7 @@ export function moveMonsterToRange(
     });
     if (reachable.some((area) => !Number.isSafeInteger(area.capacity) || area.capacity! < 0))
       return rejectBattleCommand(state, "移动候选区域缺少已核实容量");
-    // 满员和敌方区域仍可穿过；最终落点按明确的 1 / 2 格计算（R18、R24）。
+    // 满员和敌方区域仍可穿过；最终落点按明确的 1 / 2 格计算。
     const occupied = (area: BattleArea) =>
       living
         .filter((entity) => entity.areaId === area.id)

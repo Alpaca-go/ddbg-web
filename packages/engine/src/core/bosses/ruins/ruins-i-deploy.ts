@@ -156,7 +156,7 @@ function deployRuinsBoss(state: GameState, family: Family, level: 1 | 2 | 3): Ap
     d.imminentThreatDescriptionCardId !== descriptionId ||
     plan?.questId !== "quest:p019" ||
     plan.resolvedScriptId !== scriptId ||
-    plan.roomPlacement !== "edgeRoomsR30" ||
+    plan.roomPlacement !== "edgeRooms" ||
     active?.roomId !== d.position ||
     active.cardId !== roomId ||
     active.tileId !== undefined ||

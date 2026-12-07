@@ -125,7 +125,7 @@ it("缺少准备、重复/错配死者、坏技能/身份/属性、未回收持�
     expect(bad).toEqual(before);
   }
 });
-it("R-092探索余项取消死者骰，不替新英雄掷骰；原英雄继续，全部结算后只移动一次", () => {
+it("探索余项取消死者骰，不替新英雄掷骰；原英雄继续，全部结算后只移动一次", () => {
   const base = prepared(),
     d = base.dungeon!;
   const game = patch(base, {
@@ -155,7 +155,7 @@ it("R-092探索余项取消死者骰，不替新英雄掷骰；原英雄继续�
   expect(next.dungeon!.cursor).toBe(d.cursor);
   expect(next.dungeon!.exploration!.rolls!.every((r) => r.resolved)).toBe(true);
 });
-it("R-092 Trap只让原存活英雄继续分配，替补不重付陷阱，原分配标记保留", () => {
+it("Trap只让原存活英雄继续分配，替补不重付陷阱，原分配标记保留", () => {
   const base = prepared(),
     d = base.dungeon!;
   let next = ok(

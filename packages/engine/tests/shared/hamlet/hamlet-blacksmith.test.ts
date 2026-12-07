@@ -230,7 +230,7 @@ it("多日不同技能保留原计划；III坏奖励骰不付款，升级建筑�
     expect(applyCommand(bad, visit).state).toBe(bad);
   }
 });
-it("R-079重复同一技能仍支付1金，按当前铁匠等级覆盖，原卡只保留一份；III每次给一颗骰", () => {
+it("重复同一技能仍支付1金，按当前铁匠等级覆盖，原卡只保留一份；III每次给一颗骰", () => {
   for (const level of [1, 3] as const) {
     const first = ok(fixture(level), visit);
     const reset = (g: GameState): GameState => ({

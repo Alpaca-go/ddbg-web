@@ -2,7 +2,7 @@ import { wealdRoomCardSchema, type WealdRoomCard } from "../../../../data/src/we
 import { type WealdRoomTile } from "../../../../data/src/weald/tiles/room-tile-geometry";
 import { WEALD_APPROVED_ROOM_TILES } from "./room-tile-catalog";
 
-/** R-048：Weald 板块参战校验；不要求 usable=true（出征入口仍关，步骤 5 前不放宽）。 */
+/** Weald 板块参战校验；不要求 usable=true（出征入口仍关，步骤 5 前不放宽）。 */
 export function selectWealdRoomTile(cardInput: unknown, expectedTileId?: string) {
   const card = wealdRoomCardSchema.safeParse(cardInput);
   const refused = (reason: string) => ({ status: "refused" as const, reason });

@@ -3,7 +3,7 @@ import { applyCommand } from "../../../src/shared/core/command";
 import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
 import { toxicMushroomsQuest } from "../../helpers/toxic-mushrooms-quest";
 
-it("seed4 Patrol 自然触发前后严格回放，删版本标记拒绝（R-234／R-239）", () => {
+it("seed4 Patrol 自然触发前后严格回放，删版本标记拒绝", () => {
   const { start, before, after, attack, commands, sources } = toxicMushroomsQuest();
   expect(attack).toMatchObject({ type: "resolveShuffles" });
   expect([...commands].reverse().find((c) => c.type === "playMonsterSkill")).toMatchObject({

@@ -112,7 +112,7 @@ function fixture(level: 2 | 3): GameState {
   };
 }
 
-describe.each([2, 3] as const)("R-267 Hag %i 级独立运行时", (level) => {
+describe.each([2, 3] as const)("Hag %i 级独立运行时", (level) => {
   it("按本等级翻 Full、离板与丢先攻；邻区待选 JSON 恢复后翻 Empty", () => {
     const state = fixture(level);
     const before = structuredClone(state);

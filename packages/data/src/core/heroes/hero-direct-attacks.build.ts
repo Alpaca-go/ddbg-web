@@ -128,7 +128,7 @@ function attachDirectHeroAttack(
   }
   if (stress) {
     const sign = stress.amount > 0 ? "+" : "";
-    // R-212：Rake 的核准投影拆分一条印刷行中的自身增益与压力。
+    // Rake 的核准投影拆分一条印刷行中的自身增益与压力。
     const index = combinedStress ? 0 : stress.lineIndex;
     expectedEffects.set(
       index,
@@ -207,7 +207,7 @@ function attachDirectHeroAttack(
   return { ...card, rules: { ...card.rules, directAttack } };
 }
 
-/** R-048：逐英雄规则必须唯一命中所属英雄的 canonical 卡牌。 */
+/** 逐英雄规则必须唯一命中所属英雄的 canonical 卡牌。 */
 export function applyDirectHeroAttacks(
   cards: readonly NormalizedHeroSkillCard[],
 ): NormalizedHeroSkillCard[] {

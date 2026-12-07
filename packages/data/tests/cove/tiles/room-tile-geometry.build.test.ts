@@ -15,7 +15,7 @@ if (process.env.WRITE_NORMALIZED === "1") writeNormalizedCoveRoomTileGeometry();
 const built = loadNormalizedCoveRoomTileGeometry();
 const catalog = loadNormalizedCoveRoomTiles();
 
-describe("Cove 十二张板块几何（v3 审阅稿，R-048 停点）", () => {
+describe("Cove 十二张板块几何（v3 审阅稿 停点）", () => {
   it("重建结果与提交的 normalized 文件一致", () => {
     expect(
       coveRoomTileGeometryFileSchema.parse(
@@ -42,7 +42,6 @@ describe("Cove 十二张板块几何（v3 审阅稿，R-048 停点）", () => {
       expect(tile.usable).toBe(true);
       expect(tile.runtimeReady).toBe(true);
       expect(tile.deployment.printReview).toBe("verified");
-      expect(tile.pendingReview).toEqual([]);
       expect(tile.deployment.markers).toEqual([]);
       expect(tile.unresolvedMarkers).toEqual([]);
     }

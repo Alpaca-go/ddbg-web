@@ -4,7 +4,7 @@ import type {
 } from "../../../../data/src/shared/quests/dungeon-layout";
 import { createRng } from "../../shared/core/rng";
 
-/** R30 / spec §5.1：边缘房只有一条相连走廊；灰点仍计作该走廊的邻点。 */
+/** spec §5.1：边缘房只有一条相连走廊；灰点仍计作该走廊的邻点。 */
 export function edgeRoomNodeIds(layout: DungeonLayout): string[] {
   return layout.nodes
     .filter((n) => n.kind === "room" && layout.edges.filter((e) => e.includes(n.id)).length === 1)

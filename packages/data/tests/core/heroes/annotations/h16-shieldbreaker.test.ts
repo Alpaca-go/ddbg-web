@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { loadNormalizedCorebox } from "../../../../src/core/write";
 import { lineSignature } from "../../../../src/core/heroes/annotations/shared";
 
-it("R-200：Shieldbreaker 高等级逐卡覆盖签名", () => {
+it("Shieldbreaker 高等级逐卡覆盖签名", () => {
   const data = loadNormalizedCorebox();
   const cases: Array<{ id: string; line: number; sig: string }> = [
     { id: "hero_skill:weald:h16:p317", line: 0, sig: "{self_effects} Self {shuffle} Pull 1" },

@@ -10,7 +10,7 @@ const read = (file: string): unknown =>
 const cardComponents = { curio: 16, room: 12, stygian_room: 9, quest: 15 } as const;
 const sheetComponents = { punchboard: 1 } as const;
 
-describe("Cove 地点印刷导入（R-001、R-048；Cove C1）", () => {
+describe("Cove 地点印刷导入（Cove C1）", () => {
   it.each(Object.entries(cardComponents))(
     "%s 的副本、正反面与 cove 命名空间完整",
     (category, count) => {

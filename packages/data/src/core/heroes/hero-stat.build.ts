@@ -21,36 +21,11 @@ import {
 const FRONT = "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_100x180_Hero_STAT_FRONT.pdf";
 const BACK = "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_100x180_Hero_STAT_BACK.pdf";
 
-const laterHeroApprovals: Readonly<
-  Record<
-    string,
-    | "kyries_review_2026-10-16"
-    | "kyries_review_2026-10-17"
-    | "kyries_review_2026-10-18"
-    | "kyries_review_2026-10-24"
-  >
-> = {
-  "BOUNTY HUNTER": "kyries_review_2026-10-16",
-  "PLAGUE DOCTOR": "kyries_review_2026-10-17",
-  "GRAVE ROBBER": "kyries_review_2026-10-18",
-  OCCULTIST: "kyries_review_2026-10-18",
-  JESTER: "kyries_review_2026-10-24",
-  ARBALEST: "kyries_review_2026-10-24",
-  ABOMINATION: "kyries_review_2026-10-24",
-};
-
 export const normalizedHeroStatCardSchema = coreHeroStatAttributesSchema
   .extend({
     id: z.string().min(1),
     source: z.strictObject({ file: z.enum([FRONT, BACK]), page: z.int().positive() }),
     attributesVerified: z.literal(true),
-    approval: z.enum([
-      "kyries_review_2026-10-10",
-      "kyries_review_2026-10-16",
-      "kyries_review_2026-10-17",
-      "kyries_review_2026-10-18",
-      "kyries_review_2026-10-24",
-    ]),
     /** 规则语义（新命名空间）：只放引擎要执行的解释，不放印刷原文。 */
     rules: heroStatRulesSchema.optional(),
     /** 其他卡面文字只保留，不解释村庄效果、抗性或免疫。 */
@@ -59,23 +34,14 @@ export const normalizedHeroStatCardSchema = coreHeroStatAttributesSchema
     verification: verificationSchema,
   })
   .superRefine((card, ctx) => {
-    const reviewed = approvedHeroStats.find(
-      (s) => laterHeroApprovals[s.name] && `${s.rawId}:${s.face}` === card.id,
-    );
+    const reviewed = approvedHeroStats.find((s) => `${s.rawId}:${s.face}` === card.id);
     if (
-      laterHeroApprovals[card.name] ||
-      Object.values(laterHeroApprovals).some((date) => date === card.approval) ||
-      reviewed
-    ) {
-      if (
-        !reviewed ||
-        card.approval !== laterHeroApprovals[reviewed.name] ||
-        coreHeroStatAttributesSchema.keyof().options.some((key) => card[key] !== reviewed[key])
-      )
-        ctx.addIssue({ code: "custom", message: "英雄属性超出三面限定审批（R-088/R-094/R-095）" });
-    }
+      !reviewed ||
+      coreHeroStatAttributesSchema.keyof().options.some((key) => card[key] !== reviewed[key])
+    )
+      ctx.addIssue({ code: "custom", message: "英雄属性超出已核准范围" });
     if (card.rules?.higherConditionDefence && !readHigherHeroDefence(card))
-      ctx.addIssue({ code: "custom", message: "高等级英雄防御超出限定审批（R-081/R-088/R-095）" });
+      ctx.addIssue({ code: "custom", message: "高等级英雄防御超出已核准范围" });
     if (card.rules?.conditionDefence) {
       const expected = approvedHeroConditionDefences[card.id];
       if (
@@ -83,9 +49,7 @@ export const normalizedHeroStatCardSchema = coreHeroStatAttributesSchema
         card.face !== "front" ||
         card.level !== 1 ||
         card.name !== expected.name ||
-        card.rules.conditionDefence.resistances[0] !== expected.kind ||
-        card.rules.conditionDefence.approval !==
-          (laterHeroApprovals[expected.name] ?? "kyries_review_2026-10-12")
+        card.rules.conditionDefence.resistances[0] !== expected.kind
       )
         ctx.addIssue({ code: "custom", message: "英雄条件防御超出 I 级限定审批" });
     }
@@ -103,7 +67,7 @@ export const normalizedHeroStatCardSchema = coreHeroStatAttributesSchema
           !card.verification.reasons.includes(`icon:${icon.iconId}`),
       )
     )
-      ctx.addIssue({ code: "custom", message: "未确认图标必须保留整卡未验证原因（R-048）" });
+      ctx.addIssue({ code: "custom", message: "未确认图标必须保留整卡未验证原因" });
   });
 
 export type NormalizedHeroStatCard = z.infer<typeof normalizedHeroStatCardSchema>;
@@ -218,7 +182,6 @@ export function buildHeroStats(
               resistances: [defence.kind] as const,
               immunities: [] as const,
               source: "print_front" as const,
-              approval: laterHeroApprovals[attributes.name] ?? "kyries_review_2026-10-12",
             },
           }
         : {}),
@@ -228,7 +191,6 @@ export function buildHeroStats(
       id: `${attributes.rawId}:${attributes.face}`,
       source: { file: face.file, page: face.page },
       attributesVerified: true,
-      approval: laterHeroApprovals[attributes.name] ?? "kyries_review_2026-10-10",
       ...(Object.keys(rules).length ? { rules } : {}),
       lines: face.lines.map((line) => line.text),
       icons,

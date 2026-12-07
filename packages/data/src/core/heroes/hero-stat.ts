@@ -6,7 +6,7 @@ import { higherHeroDefenceSchema } from "./hero-higher-defence";
 import { heroStatId, isHeroName } from "./hero-registry";
 import { heroStatSourcesSchema } from "./hero-sources";
 
-/** R-048/R-088/R-094/R-095：按具体front/I卡限定审批，不改词典；新旧批准日期分别保留。 */
+/** 按具体front/I卡限定审批，不改词典；新旧批准日期分别保留。 */
 export const approvedHeroConditionDefences: Readonly<
   Record<
     string,
@@ -34,7 +34,7 @@ export const approvedHeroConditionDefences: Readonly<
     name: "GRAVE ROBBER",
     kind: "blight",
   },
-  /** R-095 / 核心三英雄 2026-10-24：Occ I 与 Jester I 同 hash `unreviewed（词典 705）` 分卡批准。 */
+  /** 核心三英雄 2026-10-24：Occ I 与 Jester I 同 hash `unreviewed（词典 705）` 分卡批准。 */
   "hero_stat:p019:front": {
     name: "OCCULTIST",
     iconPosition: 9,
@@ -51,13 +51,6 @@ export const heroConditionDefenceSchema = z.strictObject({
   resistances: z.array(z.enum(["stun", "bleed", "blight", "debuff"])).length(1),
   immunities: z.array(z.never()).length(0),
   source: z.literal("print_front"),
-  approval: z.enum([
-    "kyries_review_2026-10-12",
-    "kyries_review_2026-10-16",
-    "kyries_review_2026-10-17",
-    "kyries_review_2026-10-18",
-    "kyries_review_2026-10-24",
-  ]),
 });
 export type HeroConditionDefence = z.infer<typeof heroConditionDefenceSchema>;
 
@@ -83,7 +76,7 @@ export const coreHeroStatAttributesSchema = z.strictObject({
   speed: z.int().nonnegative(),
 });
 
-/** 原四英雄、R-088赏金猎人、R-094瘟疫医生与R-095盗墓者/神秘学者分批获批，不外推同名卡。 */
+/** 原四英雄赏金猎人瘟疫医生盗墓者/神秘学者分批获批，不外推同名卡。 */
 const approvedHeroStatsRows: readonly HeroAttributeApprovalRow[] = [
   ["hero_stat:p001", "front", "CRUSADER", 1, 17, 0, 1],
   ["hero_stat:p001", "back", "CRUSADER", 2, 24, 1, 1],
@@ -135,7 +128,6 @@ export const canonicalHeroStatCardSchema = coreHeroStatAttributesSchema
       .regex(/^hero_stat:(?:core|cove|warrens|weald|musketeer):h\d{2}:p\d{3}:(?:front|back)$/),
     source: z.strictObject({ file: z.string().min(1), page: z.int().positive() }),
     attributesVerified: z.literal(true),
-    approval: z.string().min(1),
     /** 规则语义（新命名空间）：只放引擎要执行的解释，不放印刷原文。 */
     rules: heroStatRulesSchema.optional(),
     lines: z.array(z.string()),

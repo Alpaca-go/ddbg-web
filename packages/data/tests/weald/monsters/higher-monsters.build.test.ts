@@ -9,7 +9,7 @@ const published = new URL(
   import.meta.url,
 );
 
-it("R-263 独立目录重建逐字节一致", () => {
+it("独立目录重建逐字节一致", () => {
   using output = mkdtempDisposableSync(path.join(tmpdir(), "weald-higher-monsters-"));
   writeNormalizedWealdHigherMonsters(output.path);
   expect(readFileSync(path.join(output.path, "higher_monsters.json"), "utf8")).toBe(

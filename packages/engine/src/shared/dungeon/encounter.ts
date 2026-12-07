@@ -140,7 +140,7 @@ export type EncounterState = {
         readonly actorId: string;
         readonly actions: number;
         readonly usedSkillIds: readonly string[];
-        /** R18：第一行动停在无空间区域后，下一行动必须移动离开。 */
+        /** 第一行动停在无空间区域后，下一行动必须移动离开。 */
         readonly mustMove?: boolean;
       }
     | { readonly type: "monster"; readonly actorId: string }
@@ -237,7 +237,7 @@ function startRound(
       : undefined;
   if (roundOnePreShuffle) {
     cursor = roundOnePreShuffle.cursor;
-    // R-242：d10 已消耗一个随机数，洗牌须接着取下一个，不能重用该次掷骰。
+    // d10 已消耗一个随机数，洗牌须接着取下一个，不能重用该次掷骰。
     rng.next();
   }
   for (let index = deck.length - 1; index > 0; index -= 1) {
@@ -591,7 +591,7 @@ function finishEncounterRound(result: ApplyResult): ApplyResult {
   return advanceAfterRound(runPackRoundEnd(invoked));
 }
 
-/** 状态代币缺 duration 时，不跳过回合开始结算继续运行（R-048）。 */
+/** 状态代币缺 duration 时，不跳过回合开始结算继续运行。 */
 function unsupportedTurnStart(entity: BattleEntity): boolean {
   if (entity.statusStacks !== undefined)
     return (
@@ -631,7 +631,7 @@ export function encounterSkillProblem(
   return null;
 }
 
-/** R24–25、R-030：只补本次死亡空位；旧尸体保留日志身份，不再占位。 */
+/** 只补本次死亡空位；旧尸体保留日志身份，不再占位。 */
 export function removeCasualties(result: ApplyResult, ids: readonly string[]): ApplyResult {
   ensurePackHooksRegistered();
   result = runPackBeforeRemoveCasualties(result, ids);
@@ -739,7 +739,7 @@ export function newlyDefeatedIds(battle: BattleState, entities: readonly BattleE
     .map((entity) => entity.id);
 }
 
-/** 技能成功才锁定重用；落空仍消耗一个行动（R18–19、R-025）。 */
+/** 技能成功才锁定重用；落空仍消耗一个行动。 */
 export function recordEncounterSkill(
   result: ApplyResult,
   resolved:
@@ -834,7 +834,7 @@ function applyMonsterAfterAttackWounds(
   };
 }
 
-/** 已选怪物技能结算完毕才结束回合；反弹死亡按 R24–25 补姿态空位。 */
+/** 已选怪物技能结算完毕才结束回合；反弹死亡 补姿态空位。 */
 export function recordMonsterSkill(
   result: ApplyResult,
   resolved: MonsterSkillResolvedEvent,
@@ -888,7 +888,7 @@ export function recordMonsterSkill(
       events.push(...pressure.events);
       return null;
     };
-    // R-084、Q-193：先完成攻击／暴击压力，再逐名结算目标效果。
+    // 先完成攻击／暴击压力，再逐名结算目标效果。
     if (!remainingConditionTargets && requiresOrderedEffects) {
       const problem = settlePressure();
       if (problem) return rejectBattleCommand(result.state, problem);
@@ -952,7 +952,7 @@ export function recordMonsterSkill(
           light: next.light,
           stress: stress.hero.stress!,
           message: quirk
-            ? `Offkilter Jig：目标压力${stress.hero.stress}（Q-193）`
+            ? `Offkilter Jig：目标压力${stress.hero.stress}`
             : `Howl：光照降至${next.light}，目标压力${stress.hero.stress}`,
         });
         const stressProblem = settlePressure();
@@ -1002,7 +1002,7 @@ export function recordMonsterSkill(
               type: "passiveTriggered",
               entityId: hero.id,
               trigger: "negativeQuirkAcquired",
-              message: `Offkilter Jig：抽取负面怪癖 ${acquired.quirkId}（Q-193）`,
+              message: `Offkilter Jig：抽取负面怪癖 ${acquired.quirkId}`,
             },
       );
       if (acquired.replaceOptions?.length) {
@@ -1264,7 +1264,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
     }
     const living = battle.entities.filter((entity) => !entity.dead);
     const livingHeroes = living.filter((entity) => entity.side === "hero").length;
-    // R-044：最终战各形态之间不补人，阵亡者不参与先攻；只要求至少一名英雄存活。
+    // 最终战各形态之间不补人，阵亡者不参与先攻；只要求至少一名英雄存活。
     if (state.dungeon?.finalFormSequence?.status === "fighting") {
       if (livingHeroes === 0) return rejectBattleCommand(state, "最终战全员阵亡，不能开始下一形态");
     } else if (livingHeroes !== 4) return rejectBattleCommand(state, "普通遭遇战需要 4 名存活英雄");

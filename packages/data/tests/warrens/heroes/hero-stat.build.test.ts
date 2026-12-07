@@ -14,7 +14,7 @@ const raw = rawFileSchema.parse(json("extract/extension/warrens/raw/hero_stat.js
 const dictionary = iconDictionarySchema.parse(json("dictionary/icon-dictionary-v1.8.json"));
 const built = buildWarrensHeroStats(raw, dictionary);
 
-it("R-215 + Q-104：Leper / Antiquarian I–III 黄金值；Antiquarian III 免疫 = 位移 + 疾病", () => {
+it("Leper / Antiquarian I–III 黄金值；Antiquarian III 免疫 = 位移 + 疾病", () => {
   expect(approvedWarrensHeroStats).toHaveLength(6);
   expect(
     built.map((c) => [

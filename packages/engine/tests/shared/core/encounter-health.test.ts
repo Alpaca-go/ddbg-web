@@ -138,7 +138,7 @@ const attack = (targetId = "h0"): Command => ({
   skillSlot: 1,
 });
 
-describe("英雄生命遭遇战收尾（R24–25、R29、R-030、R-044）", () => {
+describe("英雄生命遭遇战收尾", () => {
   it("四名已核实英雄可开战；首次进入死门不补位，也不多掷骰", () => {
     const initial = turn(setup(), "monster");
     const prepared = patch(initial, "h1", { wounds: entity(initial, "h1").life! - 1 });
@@ -311,7 +311,7 @@ describe("英雄生命遭遇战收尾（R24–25、R29、R-030、R-044）", () =
     expect(done.state.battle!.rngCursor).toBe(rolled.state.battle!.rngCursor + 1);
   });
 
-  it("双方最后角色同次技能死亡为 mutualWipeout，保留既有金币但不发奖励（R-068）", () => {
+  it("双方最后角色同次技能死亡为 mutualWipeout，保留既有金币但不发奖励", () => {
     let state = setup();
     for (let index = 1; index < 4; index += 1)
       state = applyCommand(turn(state, "monster"), attack(`h${index}`)).state;

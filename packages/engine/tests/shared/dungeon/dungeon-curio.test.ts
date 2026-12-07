@@ -349,7 +349,7 @@ it("复合奖励预检资料；有效饰品堆耗尽保留此前行，修复后�
   expect(stopped.dungeon!.curio!.active!.blockedReason).toContain("完整怪癖");
 });
 
-it("R35 饰品池等级与普通地牢不符时保持原 Curio / RNG，不误抽其他等级", () => {
+it("饰品池等级与普通地牢不符时保持原 Curio / RNG，不误抽其他等级", () => {
   const drawn = protectedPage(12),
     d = drawn.dungeon!;
   const initial = {
@@ -1175,7 +1175,7 @@ it("Wild 补给待选时重复 resolveDungeonCurio 给出公开命令提示", ()
   });
 });
 
-it("R-266 奇物满16仍掷奖励，新奖励也可弃，金钱与已完成行不重领", () => {
+it("奇物满16仍掷奖励，新奖励也可弃，金钱与已完成行不重领", () => {
   const base = protectedPage(8),
     d = base.dungeon!;
   const game = {
@@ -1215,7 +1215,7 @@ it("R-266 奇物满16仍掷奖励，新奖励也可弃，金钱与已完成行�
   expect(result.state.dungeon!.curio!.discard).toEqual(["curio:p008"]);
 });
 
-it("R-270 Shrieker II忽略Curio补给时不掷骰／Wild，金币与弃牌照常完成", () => {
+it("Shrieker II忽略Curio补给时不掷骰／Wild，金币与弃牌照常完成", () => {
   const original = protectedPage(8),
     d = original.dungeon!;
   const seed = Array.from({ length: 100 }, (_, i) => i).find(

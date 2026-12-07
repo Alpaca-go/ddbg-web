@@ -1,4 +1,4 @@
-/** 战役出征模式：与核心 R37／R-036 Stygian 出征共用。 */
+/** 战役出征模式：与核心 Stygian 出征共用。 */
 export const CAMPAIGN_EXPEDITION_MODES = ["standard", "radiant", "stygian"] as const;
 export type CampaignExpeditionMode = (typeof CAMPAIGN_EXPEDITION_MODES)[number];
 

@@ -56,11 +56,11 @@ describe("Weald Stygian 出征替换（包隔离、保留普通卡 id）", () =>
     expect(wealdStygian.cards.some((c) => c.id.startsWith("stygian_room:p00"))).toBe(false);
   });
 
-  it("非 full 规则或未开 Weald 包时不启用 Weald Stygian 替换", () => {
+  it("未开启 Stygian 房间规则或未开 Weald 包时不启用 Weald Stygian 替换", () => {
     const d = stygianWealdDungeon("room:weald:02");
     expect(readActiveWealdStygianRoom(d)?.name).toBe("Ambush");
     expect(readActiveStygianRoom(d)?.id).toBe("stygian_room:weald:02");
-    expect(readActiveWealdStygianRoom({ ...d, stygianRoomRules: "r229" })).toBeUndefined();
+    expect(readActiveWealdStygianRoom({ ...d, stygianRoomRules: undefined })).toBeUndefined();
     expect(readActiveWealdStygianRoom({ ...d, contentPacks: ["core"] })).toBeUndefined();
     expect(readActiveStygianRoom({ ...d, mode: "radiant" })).toBeUndefined();
   });
@@ -110,7 +110,7 @@ describe("Weald Stygian 房间效果数值", () => {
     ]);
     const off = applyUnprepared({
       ...base,
-      dungeon: { ...base.dungeon!, stygianRoomRules: "r229" as const },
+      dungeon: { ...base.dungeon!, stygianRoomRules: undefined },
     });
     expect(off.state.battle!.entities[0]!.statusStacks).toBeUndefined();
   });

@@ -9,7 +9,7 @@ import { proceedAfterProvisionFaceChoices } from "../core/warm-up-starting-provi
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 
-/** 卡面p8、R32/33：标记下次开局补给后每名英雄可改一颗己方骰；无未审图标。 */
+/** 卡面p8：标记下次开局补给后每名英雄可改一颗己方骰；无未审图标。 */
 export function applyTravelingMerchants(state: GameState): ApplyResult {
   const d = state.dungeon;
   if (

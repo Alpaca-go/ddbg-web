@@ -19,7 +19,7 @@ import {
 
 const HERO_SUPPORT = "C";
 const HERO_RANGED = "K";
-/** R-165 生产几何：`F` 与怪物区 `E` 相邻、容量 3；Refashion Them 卡面射程为 1。 */
+/** 生产几何：`F` 与怪物区 `E` 相邻、容量 3；Refashion Them 卡面射程为 1。 */
 const HERO_CROWDED = "F";
 
 function withoutAbsoluteNothingness(game: GameState): GameState {

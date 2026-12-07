@@ -39,7 +39,7 @@ describe("Necromancer I Boss 脚本", () => {
     expect(encounterRoundRetreatLimit(script!.rules)).toBeNull();
   });
 
-  it("地牢侧威胁：战斗后永久移除非 Unholy 怪物（boss_ability:p004 / R11）", () => {
+  it("地牢侧威胁：战斗后永久移除非 Unholy 怪物（boss_ability:p004）", () => {
     const script = getBossScript(NECROMANCER_I_SCRIPT_ID)!;
     const passive = runBossHook(script, "threatPassiveDungeon", {
       scriptId: NECROMANCER_I_SCRIPT_ID,
@@ -59,7 +59,7 @@ describe("Necromancer I Boss 脚本", () => {
     expect(removed).toEqual(["monster_medium:p001"]);
   });
 
-  it("村庄侧威胁：Graveyard is blocked（boss_ability:p004 / R11·R32）", () => {
+  it("村庄侧威胁：Graveyard is blocked（boss_ability:p004）", () => {
     const script = getBossScript(NECROMANCER_I_SCRIPT_ID)!;
     const passive = runBossHook(script, "threatPassiveHamlet", {
       scriptId: NECROMANCER_I_SCRIPT_ID,
@@ -89,7 +89,7 @@ describe("Necromancer I Boss 脚本", () => {
     }
   });
 
-  it("Face the Threat 通用钩子 ok；Boss 位 R-121 校验 ok（出征 / 洗牌仍 hold）", () => {
+  it("Face the Threat 通用钩子 ok；Boss 位 校验 ok（出征 / 洗牌仍 hold）", () => {
     const script = getBossScript(NECROMANCER_I_SCRIPT_ID)!;
     const face = runBossHook(script, "faceTheThreatEmbark", {
       scriptId: NECROMANCER_I_SCRIPT_ID,

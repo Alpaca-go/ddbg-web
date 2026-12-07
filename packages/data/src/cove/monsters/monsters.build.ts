@@ -165,7 +165,7 @@ function buildCoveMonsterCatalog(
   };
 }
 
-/** R-001、R-048 / Q-186：未核准图标、站姿与效果不填默认值，不登记生产牌堆。 */
+/** 未核准图标、站姿与效果不填默认值，不登记生产牌堆。 */
 export function buildCoveLevelOneMonsters(input: {
   mediumRaw: RawFile;
   largeRaw: RawFile;

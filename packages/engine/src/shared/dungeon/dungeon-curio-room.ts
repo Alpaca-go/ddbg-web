@@ -17,7 +17,7 @@ const refuse = (state: GameState, message: string): ApplyResult => ({
   events: [{ type: "commandRefused", message }],
 });
 
-/** R-197 / QUEST p5：Rising Threat 的 Curio 房必有守卫，守卫战只抽 1 只 II 级怪。 */
+/** QUEST p5：Rising Threat 的 Curio 房必有守卫，守卫战只抽 1 只 II 级怪。 */
 export function readCurioRoomAlwaysGuarded(d: DungeonState): { readonly level: 1 | 2 | 3 } | null {
   const cove = readCoveCurioAlwaysGuarded(d);
   if (cove) return cove;
@@ -40,7 +40,7 @@ export function curioRoomGuardBattleActive(d: DungeonState): boolean {
   );
 }
 
-/** R15 / §5.7：守卫骰只掷一次；未守卫及胜利分支共用完整 Curio 堆。 */
+/** §5.7：守卫骰只掷一次；未守卫及胜利分支共用完整 Curio 堆。 */
 export function beginDungeonCurioRoom(state: GameState): ApplyResult {
   const d = state.dungeon!;
   const room = d.rooms.find((r) => r.id === d.position);

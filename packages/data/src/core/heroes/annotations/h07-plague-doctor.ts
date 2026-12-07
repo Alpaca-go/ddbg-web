@@ -14,7 +14,7 @@ import type {
 import type { HeroAnnotationEntries } from "./types";
 import { defineHeroModule } from "./patch-helpers";
 
-/** 核心盒 Plague Doctor II/III 级逐卡注解（Kyries 审阅；R-048 签名断言由 core-higher-skills 执行）。 */
+/** 核心盒 Plague Doctor II/III 级逐卡注解（Kyries 审阅 签名断言由 core-higher-skills 执行）。 */
 const coreHigherRows: readonly CoreHigherSkillRow[] = [
   {
     id: "hero_skill:core:h07:p128",
@@ -341,7 +341,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     effectSegments: [2],
     effects: [{ kind: "buff", duration: 3 }],
   },
-  // 完整FRONT p130/p133，R19–21；双目标共用骰、各自结算状态。
+  // 完整FRONT p130/p133；双目标共用骰、各自结算状态。
   {
     id: "hero_skill:core:h07:p130",
     hero: "PLAGUE DOCTOR",
@@ -362,7 +362,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     effectSegments: [2],
     effects: [{ kind: "stun", duration: 1 }],
   },
-  // 完整FRONT p127/p136，R19–21；仅I级，不从未命名numeric推断时长。
+  // 完整FRONT p127/p136；仅I级，不从未命名numeric推断时长。
   {
     id: "hero_skill:core:h07:p127",
     hero: "PLAGUE DOCTOR",
@@ -388,7 +388,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
   },
 ];
 
-/** 已复核的印刷区间（R-048）：只附加已命名 range 图标旁的明确数字。 */
+/** 已复核的印刷区间：只附加已命名 range 图标旁的明确数字。 */
 const rangeEntries: readonly RangeEntry[] = [
   // 当前版完整FRONT p133；不向II/III级外推。
   {

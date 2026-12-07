@@ -2,7 +2,7 @@ import { z } from "zod";
 import { printIcon, printSourceIcon } from "../../shared/print-icons";
 import { iconIdSchema } from "../../shared/extract/common";
 
-/** 几何数据不是可用卡池；未命名图标只保留 ID，不补含义或数值（R-048）。 */
+/** 几何数据不是可用卡池；未命名图标只保留 ID，不补含义或数值。 */
 export const ritualChamberSchema = z
   .strictObject({
     id: z.literal("room_tile:ruins:01"),
@@ -105,5 +105,5 @@ export const ritualChamberSchema = z
           (marker) => !placements.has(`${marker.areaId}:${marker.iconId}:${marker.semantic}`),
         ))
     )
-      ctx.addIssue({ code: "custom", message: "R-055 标记限定放置漂移" });
+      ctx.addIssue({ code: "custom", message: "已核准标记限定放置漂移" });
   });

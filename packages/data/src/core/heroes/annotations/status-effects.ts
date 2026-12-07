@@ -21,7 +21,7 @@ function expectedStatusLine(entry: StatusEffectEntry): string {
 }
 
 /**
- * 状态效果注解 applier：按 canonical id 定位卡片，逐卡断言卡名 / 等级 / 页码 / 印刷行签名（R-048）。
+ * 状态效果注解 applier：按 canonical id 定位卡片，逐卡断言卡名 / 等级 / 页码 / 印刷行签名。
  * 数据按英雄放在 hNN-*.ts，这里只保留算法。
  */
 export function applyStatusEffects(

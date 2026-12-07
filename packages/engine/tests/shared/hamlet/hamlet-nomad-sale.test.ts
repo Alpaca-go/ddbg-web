@@ -195,30 +195,3 @@ it("同次访问不能出售第二件，结束后新访问重新计数；隐式�
   const revisited = ok(nextDay, visit);
   expect(revisited.dungeon!.pending!.options.some((o) => o.id === `sell:${secondId}`)).toBe(true);
 });
-
-it("旧游商购买待选快照可升级提示/出售选项；伪造金币、选项或行动仍拒绝", () => {
-  const game = ok(baseline.game, visit),
-    commands = [...baseline.commands, visit];
-  const saved = createQuestSave(baseline.start, commands, game, coreQuestSources);
-  const legacy = JSON.parse(JSON.stringify(saved));
-  legacy.snapshot.dungeon.pending.prompt = "游商马车I：可购买一件陈列饰品；出售继续开发（R33）";
-  legacy.snapshot.dungeon.pending.options = legacy.snapshot.dungeon.pending.options.filter(
-    (o: { id: string }) => !o.id.startsWith("sell:"),
-  );
-  expect(loadQuestSave(legacy, coreQuestSources).game).toEqual(game);
-  for (const mutate of [
-    (snapshot: typeof game) => {
-      (snapshot.dungeon as { gold: number }).gold++;
-    },
-    (snapshot: typeof game) => {
-      (snapshot.dungeon!.pending!.options as unknown[]).pop();
-    },
-    (snapshot: typeof game) => {
-      (snapshot.dungeon!.hamlet as { actedHeroes: readonly string[] }).actedHeroes = ["hero-0"];
-    },
-  ]) {
-    const bad = structuredClone(legacy);
-    mutate(bad.snapshot);
-    expect(() => loadQuestSave(bad, coreQuestSources)).toThrow(/不一致/);
-  }
-}, 30000);

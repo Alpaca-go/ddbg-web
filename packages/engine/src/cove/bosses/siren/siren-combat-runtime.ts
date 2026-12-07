@@ -77,7 +77,7 @@ export function applySirenRulebook31Summon(
   if (!plan || plan.miniaturePlacement !== "stanceArea") {
     return {
       state,
-      events: [{ type: "commandRefused", message: "Siren 召唤未声明 stanceArea（R-048）" }],
+      events: [{ type: "commandRefused", message: "Siren 召唤未声明 stanceArea" }],
     };
   }
   const battle = state.battle!;

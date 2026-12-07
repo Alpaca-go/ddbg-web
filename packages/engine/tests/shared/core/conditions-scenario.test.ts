@@ -192,7 +192,7 @@ function higherHero(state: GameState, name: string, level: number): GameState {
     },
   };
 }
-it("R-081、R-215：目标状态仅缩短Nt、自身忽略防御，已有堆保留", () => {
+it("目标状态仅缩短Nt、自身忽略防御，已有堆保留", () => {
   const cases = [
     ["CRUSADER", 2, ["stun"]],
     ["CRUSADER", 3, ["stun", "debuff"]],
@@ -259,7 +259,7 @@ it("R-081、R-215：目标状态仅缩短Nt、自身忽略防御，已有堆保�
     expect([...readHeroPassiveDefence(b, h)!.resistances].sort()).toEqual([...resisted].sort());
   }
 });
-it("R-215：按逐卡批注读取 I 级位移抗性与 III 级位移免疫", () => {
+it("按逐卡批注读取 I 级位移抗性与 III 级位移免疫", () => {
   for (const [name, level, shuffleResistant, shuffleImmune] of [
     ["ARBALEST", 1, true, false],
     ["MUSKETEER", 3, false, true],
@@ -493,7 +493,7 @@ it("Syphilis + Fragile 和攻击同刻合并一次死门；DoT / Food 治疗不�
   expect(hero(healed).wounds).toBe(hero(initial).life! - 1);
   expect(healed.battle!.rngCursor).toBe(0);
 });
-it("真实 Food 先治疗、消耗后触发被动；追加伤口后才意志检定（R-069）", () => {
+it("真实 Food 先治疗、消耗后触发被动；追加伤口后才意志检定", () => {
   const initial = turn(
     patch(setup(), { diseaseId: "disease:p002", quirkIds: ["quirk:p029"], wounds: 3 }),
   );
@@ -884,7 +884,7 @@ it("Ennui 的 -1 美德几率作用于公共命令的真实意志检定（同骰
     ).toBe(role);
   }
 });
-it("暴击的压力追加伤口先于意志；实际落空不触发复合事件（R-069）", () => {
+it("暴击的压力追加伤口先于意志；实际落空不触发复合事件", () => {
   const initial = patch(setup("monster_medium:p001"), { diseaseId: "disease:p008", stress: 8 });
   const critSeed = Array.from({ length: 200 }, (_, i) => i).find(
     (s) => nextBattleRoll(s, 0) === 1,
@@ -955,70 +955,67 @@ it("自身 Vertigo 位移先完成意志，再沿原骰攻击，不预付目标�
     applyCommand(state, { type: "playHeroSkill", actorId: "h0", targetId: "m", skillId: skill.id }),
   ).toEqual(declared);
 });
-it.each([false, true])(
-  "R20：暴击压力在目标Stun／Shuffle前收尾（已有意志=%s）",
-  (resolvedBefore) => {
-    const seed = Array.from({ length: 200 }, (_, index) => index).find(
-      (seed) => nextBattleRoll(seed, 0) === 1,
-    )!;
-    const base = setup("monster_medium:p010", seed),
-      card = base.battle!.monsters![0]!;
-    const attack = readMonsterAttackView(card, 2);
-    if (attack.status !== "ready") throw new Error(attack.reason);
-    const range = readPrintedRange(attack.view);
-    if (range.kind !== "exact") throw new Error("缺少射程");
-    const held = patch(base, {
-      stress: 9,
-      ...(resolvedBefore
-        ? { resolveTested: true, resolveCardId: base.battle!.resolveCards![0]!.id }
-        : {}),
-    });
-    const state = turn(
-      {
-        ...held,
-        battle: {
-          ...held.battle!,
-          entities: held.battle!.entities.map((entry) =>
-            entry.id === "m" ? { ...entry, areaId: range.distance === 0 ? "a" : "b" } : entry,
-          ),
-        },
+it.each([false, true])("暴击压力在目标Stun／Shuffle前收尾（已有意志=%s）", (resolvedBefore) => {
+  const seed = Array.from({ length: 200 }, (_, index) => index).find(
+    (seed) => nextBattleRoll(seed, 0) === 1,
+  )!;
+  const base = setup("monster_medium:p010", seed),
+    card = base.battle!.monsters![0]!;
+  const attack = readMonsterAttackView(card, 2);
+  if (attack.status !== "ready") throw new Error(attack.reason);
+  const range = readPrintedRange(attack.view);
+  if (range.kind !== "exact") throw new Error("缺少射程");
+  const held = patch(base, {
+    stress: 9,
+    ...(resolvedBefore
+      ? { resolveTested: true, resolveCardId: base.battle!.resolveCards![0]!.id }
+      : {}),
+  });
+  const state = turn(
+    {
+      ...held,
+      battle: {
+        ...held.battle!,
+        entities: held.battle!.entities.map((entry) =>
+          entry.id === "m" ? { ...entry, areaId: range.distance === 0 ? "a" : "b" } : entry,
+        ),
       },
-      "monster",
-    );
-    const command = {
-      type: "playMonsterSkill" as const,
-      actorId: "m",
-      targetId: "h0",
-      skillSlot: 2,
-    };
-    const snapshot = structuredClone(state);
-    const declared = applyCommand(state, command);
-    successful(declared);
-    expect(hero(declared.state).areaId).toBe("a");
-    expect(hero(declared.state).dead).toBe(resolvedBefore);
-    expect(declared.events.filter((event) => event.type === "resolveTested")).toHaveLength(
-      resolvedBefore ? 0 : 1,
-    );
-    expect(declared.events.filter((event) => event.type === "heartAttack")).toHaveLength(
-      resolvedBefore ? 1 : 0,
-    );
-    if (resolvedBefore)
-      expect(hero(declared.state).statusStacks?.some((stack) => stack.kind === "stun")).toBeFalsy();
-    let moved = applyCommand(declared.state, { type: "resolveShuffles" });
-    for (let step = 0; step < 4 && moved.pendingChoice; step++)
-      moved = balancedChoice(moved.state, moved.pendingChoice.options[0]!.id);
-    successful(moved);
-    expect(
-      moved.events.some((event) => event.type === "resolveTested" || event.type === "heartAttack"),
-    ).toBe(false);
-    expect(moved.events.filter((event) => event.type === "shuffleResolved")).toHaveLength(
-      resolvedBefore ? 0 : 1,
-    );
-    expect(moved.state.battle!.rngCursor).toBe(declared.state.battle!.rngCursor);
-    expect(applyCommand(state, command)).toEqual(declared);
-    expect(state).toEqual(snapshot);
-  },
-);
+    },
+    "monster",
+  );
+  const command = {
+    type: "playMonsterSkill" as const,
+    actorId: "m",
+    targetId: "h0",
+    skillSlot: 2,
+  };
+  const snapshot = structuredClone(state);
+  const declared = applyCommand(state, command);
+  successful(declared);
+  expect(hero(declared.state).areaId).toBe("a");
+  expect(hero(declared.state).dead).toBe(resolvedBefore);
+  expect(declared.events.filter((event) => event.type === "resolveTested")).toHaveLength(
+    resolvedBefore ? 0 : 1,
+  );
+  expect(declared.events.filter((event) => event.type === "heartAttack")).toHaveLength(
+    resolvedBefore ? 1 : 0,
+  );
+  if (resolvedBefore)
+    expect(hero(declared.state).statusStacks?.some((stack) => stack.kind === "stun")).toBeFalsy();
+  let moved = applyCommand(declared.state, { type: "resolveShuffles" });
+  for (let step = 0; step < 4 && moved.pendingChoice; step++)
+    moved = balancedChoice(moved.state, moved.pendingChoice.options[0]!.id);
+  successful(moved);
+  expect(
+    moved.events.some((event) => event.type === "resolveTested" || event.type === "heartAttack"),
+  ).toBe(false);
+  expect(moved.events.filter((event) => event.type === "shuffleResolved")).toHaveLength(
+    resolvedBefore ? 0 : 1,
+  );
+  expect(moved.state.battle!.rngCursor).toBe(declared.state.battle!.rngCursor);
+  expect(applyCommand(state, command)).toEqual(declared);
+  expect(state).toEqual(snapshot);
+});
 
 it.each([
   ["monster_medium:p001", 2],
@@ -1029,7 +1026,7 @@ it.each([
   ["monster_medium:p024", 3],
   ["monster_medium:p027", 2],
   ["monster_medium:p040", 2],
-] as const)("R20：真实怪物%s技能%s自身先行，目标生命／状态后付且只掷一次", (cardId, slot) => {
+] as const)("真实怪物%s技能%s自身先行，目标生命／状态后付且只掷一次", (cardId, slot) => {
   const seed = Array.from({ length: 200 }, (_, index) => index).find(
     (seed) => nextBattleRoll(seed, 0) === 1,
   )!;
@@ -1096,7 +1093,7 @@ it.each([
   expect(state).toEqual(snapshot);
 });
 
-it.each([false, true])("R20：自身Bleed Out创伤致死取消目标伤害与Bleed（多选=%s）", (multiple) => {
+it.each([false, true])("自身Bleed Out创伤致死取消目标伤害与Bleed（多选=%s）", (multiple) => {
   const stat = stats.find((stat) => stat.name === "HELLION")!;
   const skill = skills.find((skill) => skill.id === "hero_skill:core:h02:p040")!;
   const seed = Array.from({ length: 500 }, (_, index) => index).find(
@@ -1142,7 +1139,7 @@ it.each([false, true])("R20：自身Bleed Out创伤致死取消目标伤害与Bl
 });
 
 it.each([false, true])(
-  "R20：自身Vertigo心脏病死亡早于暴击恢复，取消伤害／反击（多选=%s）",
+  "自身Vertigo心脏病死亡早于暴击恢复，取消伤害／反击（多选=%s）",
   (multiple) => {
     const original = balancedShot(true).battle!.skillPrefix!.original;
     const held = patch(
@@ -1389,7 +1386,7 @@ it("空区域的Vertigo同样先结算追加伤口，再为存活者处理压力
     );
   }
 });
-it("R-069/Q-67：同次暴击基础与怪癖压力合并；普通命中仍单独触发 Off Guard", () => {
+it("同次暴击基础与怪癖压力合并；普通命中仍单独触发 Off Guard", () => {
   const criticalSeed = Array.from({ length: 200 }, (_, i) => i).find(
     (s) => nextBattleRoll(s, 0) === 1,
   )!;
@@ -1441,7 +1438,7 @@ it("R-069/Q-67：同次暴击基础与怪癖压力合并；普通命中仍单独
   expect(hero(normal).stress).toBe(2);
 });
 
-it("压力追加伤口在死门死亡后取消意志；空白存活才掷意志，原骰可回放（R-069）", () => {
+it("压力追加伤口在死门死亡后取消意志；空白存活才掷意志，原骰可回放", () => {
   for (const dies of [true, false]) {
     const seed = Array.from({ length: 100 }, (_, i) => i).find(
       (s) => nextBattleRoll(s, 0) <= 3 === dies,

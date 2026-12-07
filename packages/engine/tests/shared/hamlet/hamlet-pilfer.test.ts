@@ -99,7 +99,7 @@ function embark(game: GameState): GameState {
   });
 }
 
-it("R-096/R-098：I/II/III 抽取一枚入 claimed，消耗行动；不翻面结算", () => {
+it("I/II/III 抽取一枚入 claimed，消耗行动；不翻面结算", () => {
   for (const level of [1, 2, 3] as const) {
     const g = fixture(level);
     const before = g.dungeon!.lootPool!;
@@ -139,7 +139,7 @@ it("同种子同命令确定性；输入不变；JSON schema 接受 pilfer", () 
   ).toEqual(pilfer);
 });
 
-it("空堆与身份拒绝（R-098 / R-048）；UI 选项仅对获核 GR 出现", () => {
+it("空堆与身份拒绝；UI 选项仅对获核 GR 出现", () => {
   const empty = fixture();
   const tokens = createLootState().available;
   const emptyPool = {
@@ -193,7 +193,7 @@ it("空堆与身份拒绝（R-098 / R-048）；UI 选项仅对获核 GR 出现",
   ).toBe(false);
 });
 
-it("R-098：出征保留村庄 Pilfer claimedIds / 有效 lootPool", () => {
+it("出征保留村庄 Pilfer claimedIds / 有效 lootPool", () => {
   const pilfered = ok(fixture());
   const before = pilfered.dungeon!.lootPool!;
   expect(before.claimedIds).toHaveLength(1);
@@ -205,7 +205,7 @@ it("R-098：出征保留村庄 Pilfer claimedIds / 有效 lootPool", () => {
   expect(after.gold).toBe(departed.dungeon!.gold);
 });
 
-it("GR 退出未接线名单；Occ 仍保留（R-096）", () => {
+it("GR 退出未接线名单；Occ 仍保留", () => {
   expect(FORMAL_HEROES_WITH_UNWIRED_COMBAT_SKILLS).not.toContain("GRAVE ROBBER");
   expect(
     coreQuestSources.catalog.heroStats.some(

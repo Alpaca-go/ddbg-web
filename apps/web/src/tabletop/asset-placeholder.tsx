@@ -1,4 +1,4 @@
-/** R-048：未核实或缺缓存时的同尺寸实物占位；界面只显示中文名称，资产 key 仅留在 data-asset-type。 */
+/** 未核实或缺缓存时的同尺寸实物占位；界面只显示中文名称，资产 key 仅留在 data-asset-type。 */
 export function AssetPlaceholder({
   assetType,
   label,

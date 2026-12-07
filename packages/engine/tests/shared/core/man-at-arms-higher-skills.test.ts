@@ -9,7 +9,7 @@ import {
 } from "../../../src/core/heroes/hero-skill";
 import type { HeroSkillCardView } from "../../../src/core/heroes/hero-skill";
 
-/** Cove Man-at-Arms II/III 14 张（Crush 以外）；Retribution/Defender 见 Q-176/Q-177。 */
+/** Cove Man-at-Arms II/III 14 张（Crush 以外）；Retribution/Defender。 */
 const MAA_II_III_IDS = [
   "hero_skill:cove:h12:p233",
   "hero_skill:cove:h12:p234",
@@ -30,7 +30,7 @@ const MAA_II_III_IDS = [
 const data = loadNormalizedCorebox();
 const clean = <T>(v: unknown): T => JSON.parse(JSON.stringify(v));
 
-it.each([250, 268, 346])("R-213：技能 p%i 命中只给选中目标减压", (page) => {
+it.each([250, 268, 346])("技能 p%i 命中只给选中目标减压", (page) => {
   const skill = clean<HeroSkillCardView>(
     data.hero_skill.cards.find((card) => card.id === heroSkillIdForPage(page)),
   );
@@ -56,7 +56,7 @@ const maaHigherCards = data.hero_skill.cards.filter((card) =>
   (MAA_II_III_IDS as readonly string[]).includes(card.id),
 );
 
-it("R-200：Man-at-Arms II/III 审计集合 14 张", () => {
+it("Man-at-Arms II/III 审计集合 14 张", () => {
   expect(maaHigherCards.map((c) => c.id).sort()).toEqual([...MAA_II_III_IDS].sort());
 });
 

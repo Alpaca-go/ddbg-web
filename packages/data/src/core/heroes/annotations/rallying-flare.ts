@@ -5,7 +5,7 @@ import type { RallyingFlareEntry } from "./types";
 const CLEANUP_SIGNATURE =
   "{self_effects} Self Remove {stun} {mark} {target_effects} {target_hero} : Remove {stun} {mark}";
 
-/** Rallying Flare / Skeet Shot I–III：逐卡复核混阵营目标与眩晕/标记清除行（R-103）。 */
+/** Rallying Flare / Skeet Shot I–III：逐卡复核混阵营目标与眩晕/标记清除行。 */
 export function applyRallyingFlare(
   cards: readonly NormalizedHeroSkillCard[],
   entries: readonly RallyingFlareEntry[],

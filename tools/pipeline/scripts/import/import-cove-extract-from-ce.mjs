@@ -65,7 +65,7 @@ function assertProfiles() {
     if (!fields) throw new Error(`CE 缺少 literalFields：${heroId} L${level}`);
     if (fields.life.literal !== life || fields.dodge.literal !== dodge) {
       throw new Error(
-        `CE STAT 与 R-105 不一致 ${heroId} L${level}: life=${fields.life.literal} dodge=${fields.dodge.literal}`,
+        `CE STAT 与核准属性不一致 ${heroId} L${level}: life=${fields.life.literal} dodge=${fields.dodge.literal}`,
       );
     }
     const ceSpeed = fields.speed.literal;

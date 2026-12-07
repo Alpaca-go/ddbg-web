@@ -45,7 +45,7 @@ export const fixtureBossSkeletonScript: BossScriptDefinition = {
     summon: () => ({
       status: "stub",
       message: "fixture：召唤未实现",
-      hold: "R31",
+      hold: "召唤落点待接入",
     }),
   },
 };

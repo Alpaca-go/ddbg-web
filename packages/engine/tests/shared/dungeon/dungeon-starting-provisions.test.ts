@@ -35,7 +35,7 @@ function choose(state: GameState, face = "torch") {
     optionId: face,
   });
 }
-describe("地牢开局补给 R12 / R37", () => {
+describe("地牢开局补给", () => {
   it.each(["standard", "radiant"] as const)(
     "%s按共享游标采样；对应英雄自选；完整命令回放",
     (mode) => {

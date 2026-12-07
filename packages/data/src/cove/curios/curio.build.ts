@@ -10,7 +10,7 @@ type Row = readonly [
   effect: CurioEffect | null,
   reason: string | null,
 ];
-const pending = "Q-186：Cove Curio 效果图标待核对";
+const pending = "Cove Curio 效果图标待核对";
 const stress: CurioEffect = { type: "stress", amount: 1 };
 const provision: CurioEffect = { type: "rollProvision", count: 1 };
 const EFFECT_Y_MIN = 40;
@@ -218,7 +218,7 @@ function confirmedEffect(iconId: string, printed: string): CurioEffect | null {
   return null;
 }
 
-/** R-048：逐卡核对来源与印刷数字；未知效果行保留停点，不扩充全局词典。 */
+/** 逐卡核对来源与印刷数字；未知效果行保留停点，不扩充全局词典。 */
 export function buildCoveCurios(raw: RawFile) {
   if (raw.category !== "curio" || raw.cards.length !== 16 || raw.n_copies_total !== 16)
     throw new Error("需要完整 Cove Curio raw");

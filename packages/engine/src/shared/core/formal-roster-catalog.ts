@@ -1,7 +1,7 @@
 import type { FormalHeroName } from "../../core/heroes/formal-heroes";
 import { isFormalHeroName } from "../../core/heroes/formal-heroes";
 
-/** 十八名正式英雄属性均已核实（R-200；与 normalized hero_stat 一致）。 */
+/** 十八名正式英雄属性均已核实（与 normalized hero_stat 一致）。 */
 export const FORMAL_HEROES_VERIFIED_ATTRIBUTES: readonly FormalHeroName[] = [
   "CRUSADER",
   "HELLION",
@@ -23,7 +23,7 @@ export const FORMAL_HEROES_VERIFIED_ATTRIBUTES: readonly FormalHeroName[] = [
   "MUSKETEER",
 ];
 
-/** 核心盒两名：STAT 与七张 I 级战斗技能均已核实接线（R-102/R-103，2026-10-24）。 */
+/** 核心盒两名：STAT 与七张 I 级战斗技能均已核实接线（R-1026-10-24）。 */
 export const FORMAL_HEROES_PARTIAL_CORE_SKILLS: readonly FormalHeroName[] = [];
 
 /** Abomination 双面变身卡：规范化 `hero` 为 null，出征/替补按英雄归属。 */
@@ -66,25 +66,25 @@ const ROSTER_PENDING_STAT_IDS: Record<FormalHeroName, string> = {
 };
 
 /** 与 tools/pipeline/print-card-art/fixtures/print-hero-18-art-catalog.mjs EXTENSION_SKILL_BLOCKS 对齐。 */
-/** Antiquarian / Leper：规范化 `hero_skill:warrens:h14:p274`–`p315`（TDH 印刷页，见 Q-103）。 */
+/** Antiquarian / Leper：规范化 `hero_skill:warrens:h14:p274`–`p315`（TDH 印刷页）。 */
 export const WARRENS_VERIFIED_SKILL_PAGE_BLOCKS = [
   { hero: "LEPER" as const, startPage: 274, count: 21 },
   { hero: "ANTIQUARIAN" as const, startPage: 295, count: 21 },
 ] as const;
 
-/** Man-at-Arms / Flagellant：规范化 `hero_skill:cove:h12:p232`–`p273`（TDH 印刷页，见 Q-105）。 */
+/** Man-at-Arms / Flagellant：规范化 `hero_skill:cove:h12:p232`–`p273`（TDH 印刷页）。 */
 export const COVE_VERIFIED_SKILL_PAGE_BLOCKS = [
   { hero: "MAN-AT-ARMS" as const, startPage: 232, count: 21 },
   { hero: "FLAGELLANT" as const, startPage: 253, count: 21 },
 ] as const;
 
-/** Shieldbreaker / Houndmaster：规范化 `hero_skill:weald:h16:p316`–`p357`（TDH 印刷页，见 Q-106）。 */
+/** Shieldbreaker / Houndmaster：规范化 `hero_skill:weald:h16:p316`–`p357`（TDH 印刷页）。 */
 export const WEALD_VERIFIED_SKILL_PAGE_BLOCKS = [
   { hero: "SHIELDBREAKER" as const, startPage: 316, count: 21 },
   { hero: "HOUNDMASTER" as const, startPage: 337, count: 21 },
 ] as const;
 
-/** Musketeer：规范化 `hero_skill:musketeer:h18:p358`–`p378`（MG_DD_08 包 p1–21，见 Q-107）。 */
+/** Musketeer：规范化 `hero_skill:musketeer:h18:p358`–`p378`（MG_DD_08 包 p1–21）。 */
 export const MUSKETEER_VERIFIED_SKILL_PAGE_BLOCKS = [
   { hero: "MUSKETEER" as const, startPage: 1, count: 21 },
 ] as const;
@@ -118,7 +118,7 @@ export function formalRosterPendingHeroStats(): readonly FormalRosterHeroStat[] 
   });
 }
 
-/** R-200：扩展英雄 II/III 已核实，不再注入建队 art-only 占位技能。 */
+/** 扩展英雄 II/III 已核实，不再注入建队 art-only 占位技能。 */
 export function formalRosterArtOnlySkills(): readonly never[] {
   return [];
 }

@@ -6,7 +6,7 @@ import { pressureCasualties, resolveBattlePressure } from "../../shared/core/pre
 import { endAfterCasualties, finishTurn, removeCasualties } from "../../shared/dungeon/encounter";
 import { resolveHeroHealth } from "../heroes/hero-health";
 
-/** R-065/069/073：先支付行动与压力，存活者直接清空伤口，不应用治疗数值修正。 */
+/** 先支付行动与压力，存活者直接清空伤口，不应用治疗数值修正。 */
 export function hideAndHeal(state: GameState, actorId: string): ApplyResult {
   const battle = state.battle,
     turn = battle?.encounter?.turn,

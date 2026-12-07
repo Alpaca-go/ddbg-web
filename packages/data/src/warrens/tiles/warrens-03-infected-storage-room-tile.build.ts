@@ -7,7 +7,6 @@ export const warrens03RoomTile = tile({
   name: "Infected Storage",
   geometryVerified: true,
   geometryComplete: true,
-  pendingReview: [],
   heroes: { aggressive: "A", defensive: "J", ranged: "A", support: "J" },
   monsters: { aggressive: "I", defensive: "E", ranged: "H", support: "F" },
   lootAreas: ["B"],

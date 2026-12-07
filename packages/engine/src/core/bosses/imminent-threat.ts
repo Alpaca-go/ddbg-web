@@ -243,7 +243,7 @@ export function establishImminentThreat(
     command.pounderBossBattles &&
     (!d.contentPacks?.includes("weald") ||
       (d.questDistribution?.questId === "quest:p019" &&
-        d.faceTheThreatEmbarkPlan?.roomPlacement !== "edgeRoomsR30"))
+        d.faceTheThreatEmbarkPlan?.roomPlacement !== "edgeRooms"))
   )
     return rejectBattleCommand(
       state,
@@ -319,13 +319,13 @@ export function establishImminentThreat(
     d.questDistribution?.questId === "quest:p019"
   ) {
     if (d.phase !== "awaitingProvisions")
-      return rejectBattleCommand(state, "Weald Boss 地点来源只能在 p019 开局补给前重建（W3）");
+      return rejectBattleCommand(state, "Weald Boss 地点来源只能在 p019 开局补给前重建");
     try {
       const decks = nextExpeditionLocationDecks(next, "quest:p019");
       if (!decks)
         return rejectBattleCommand(
           state,
-          coveBossOnP019 ? "Cove Boss 缺少地点来源（W3）" : "Weald Boss 缺少地点来源（W3）",
+          coveBossOnP019 ? "Cove Boss 缺少地点来源" : "Weald Boss 缺少地点来源",
         );
       const bossExpeditionRegion = coveBossOnP019 ? ("cove" as const) : ("weald" as const);
       next = { ...next, ...decks, bossExpeditionRegion };

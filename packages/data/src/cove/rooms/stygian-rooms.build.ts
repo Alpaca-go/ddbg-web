@@ -59,7 +59,6 @@ export function buildCoveStygianRooms(raw: RawFile, standardRooms: CoveRoomFile)
           ...identity,
           printedLines: lines,
           reviewedEffect,
-          pendingReview: [],
           expeditionRoomPoolEligible: false as const,
           source: {
             front: COVE_STYGIAN_ROOM_FRONT,

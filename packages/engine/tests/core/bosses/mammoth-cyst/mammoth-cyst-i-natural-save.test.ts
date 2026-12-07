@@ -38,7 +38,7 @@ it("Mammoth Cyst I固定自然路线：战斗停止点或胜利回村严格回�
         checkpoints.push({ state, count });
     },
   });
-  // R-190、R-201、R-218：保留种子与策略；输赢不作为流程验收目标。
+  // 保留种子与策略；输赢不作为流程验收目标。
   if (run.stopReason !== null) {
     expect(run.stopReason).toBe("battle halted: heroesDefeated");
     expect(run.state.battle?.encounter?.turn).toMatchObject({

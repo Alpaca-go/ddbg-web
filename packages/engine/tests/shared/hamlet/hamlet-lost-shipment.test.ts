@@ -144,7 +144,7 @@ it.each([
   20000,
 );
 
-it("R-087标准/Radiant全部28种取消组合保持原骰类型；取消同一英雄两颗也不取消其建筑奖励", () => {
+it("标准/Radiant全部28种取消组合保持原骰类型；取消同一英雄两颗也不取消其建筑奖励", () => {
   for (const mode of ["standard", "radiant"] as const) {
     const base = createCoreDungeonQuest(7, "quest:p001", mode, coreParty, sources);
     // 明示补给机制夹具，计划直接注入；自然事件路径由上面的公开命令单独验收。

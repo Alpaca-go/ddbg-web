@@ -20,7 +20,7 @@ function isStatusKind(value: string): value is StatusKind {
   return (STATUS_KINDS as readonly string[]).includes(value);
 }
 
-/** 已确认抗性 / 免疫图标 → 状态种类。未确认或无法归类时返回 null，不猜（R-048）。 */
+/** 已确认抗性 / 免疫图标 → 状态种类。未确认或无法归类时返回 null，不猜。 */
 export function confirmedStatusKinds(
   icons: readonly MonsterDefenceIcon[] | undefined,
 ): readonly StatusKind[] | null {

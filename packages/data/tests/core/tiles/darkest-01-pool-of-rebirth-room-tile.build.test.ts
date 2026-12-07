@@ -21,7 +21,7 @@ const raw = rawFileSchema.parse(
     ),
   ),
 );
-it("R-144：独立最暗编号1、12区容量/高地、14通路/9角点及八姿态部署", () => {
+it("独立最暗编号1、12区容量/高地、14通路/9角点及八姿态部署", () => {
   const before = structuredClone(raw);
   const built = buildRoomTileGeometry(raw);
   expect(built).toEqual(roomTileGeometryFileSchema.parse(geometryFile));

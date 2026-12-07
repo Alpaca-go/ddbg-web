@@ -14,7 +14,7 @@ const entrySchema = z.strictObject({
   stanceGroups: monsterStanceGroupsSchema,
 });
 
-/** Kyries 2026-10-12 批准 L2；M30 只是抽牌参考卡，不给它附战斗字段。R24、R-015、R-048。 */
+/** Kyries 2026-10-12 批准 L2；M30 只是抽牌参考卡，不给它附战斗字段。。 */
 export const verifiedLargeMonsterFields = z.array(entrySchema).parse([
   // C-017：当前版 Fanatic I p008 卡图；全部姿态同一 d10 表，Speed 为两枚脚印。
   {
@@ -100,7 +100,7 @@ export const verifiedLargeMonsterFields = z.array(entrySchema).parse([
       { stances: ["ranged", "support"], skill: 2 },
     ],
   },
-  // R-174：Kyries核对Prophet I卡图，Speed1，四姿态1–5/6–10。
+  // Kyries核对Prophet I卡图，Speed1，四姿态1–5/6–10。
   {
     id: "monster_large:p005",
     name: "Prophet",
@@ -209,7 +209,7 @@ export const verifiedLargeMonsterFields = z.array(entrySchema).parse([
     speed: 0,
     stanceGroups: [{ stances: ["aggressive", "defensive", "ranged", "support"], skill: 1 }],
   },
-  // R-181 确认 Speed；R-214 按 L14、L15 各自的底栏修正选招。
+  // 确认 Speed 按 L14、L15 各自的底栏修正选招。
   {
     id: "monster_large:p014",
     name: "Templar Warlord",
@@ -258,7 +258,7 @@ export const verifiedLargeMonsterFields = z.array(entrySchema).parse([
       },
     ],
   },
-  // R-185：Mammoth Cyst · FRONT p016；一枚靴印 Speed 1；四姿态 Fanatic 同型 footer：1–4 / 5–8 / 9–10 → slot 1–3（含 Revivify；White Cell 召唤/替换行动走 boss_ability 与专用运行时）。
+  // Mammoth Cyst · FRONT p016；一枚靴印 Speed 1；四姿态 Fanatic 同型 footer：1–4 / 5–8 / 9–10 → slot 1–3（含 Revivify；White Cell 召唤/替换行动走 boss_ability 与专用运行时）。
   {
     id: "monster_large:p016",
     name: "Mammoth Cyst",
@@ -276,7 +276,7 @@ export const verifiedLargeMonsterFields = z.array(entrySchema).parse([
       },
     ],
   },
-  // R-183：Shuffling Horror · FRONT p017；一枚靴印 Speed 1；四姿态共用 d10 1–7 / 8–10 → slot 1–2（slot 3 Echoing 走 boss_ability，不进选招表）。
+  // Shuffling Horror · FRONT p017；一枚靴印 Speed 1；四姿态共用 d10 1–7 / 8–10 → slot 1–2（slot 3 Echoing 走 boss_ability，不进选招表）。
   {
     id: "monster_large:p017",
     name: "Shuffling Horror",
@@ -337,7 +337,7 @@ export const verifiedLargeMonsterFields = z.array(entrySchema).parse([
       },
     ],
   },
-  // R-196：Adder · 大卡 FRONT p4（pool 参考卡 medium p62）。Speed 1；进攻 1–5→1、6–10→2；防御+远程 1–3→1、4–7→2、8–10→3；支援固定 1。
+  // Adder · 大卡 FRONT p4（pool 参考卡 medium p62）。Speed 1；进攻 1–5→1、6–10→2；防御+远程 1–3→1、4–7→2、8–10→3；支援固定 1。
   {
     id: "monster_large:p004",
     name: "Adder",

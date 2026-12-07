@@ -111,7 +111,7 @@ it("真实seed6抽In Good Spirits：三人平手最高获美德翻红、洗回3�
       expect(hero.resolveTested).toBe(true);
       expect(hero.resolveCardId).toMatch(/^virtue_affliction:p0/);
       expect(d.resolveCards.find((c) => c.id === hero.resolveCardId)!.role).toBe("virtue");
-      // 卡面只翻红获美德，不归零压力（与墓地同，R28/R34）。
+      // 卡面只翻红获美德，不归零压力（与墓地同）。
       expect(hero.stress).toBe(base.game.dungeon!.heroes.find((h) => h.id === hero.id)!.stress);
     } else {
       expect(hero.resolveTested).toBeFalsy();
@@ -150,7 +150,7 @@ it("真实seed6抽In Good Spirits：三人平手最高获美德翻红、洗回3�
   ).toEqual(drawn.state);
 });
 
-it("已有意志卡的获奖者按R-099替换洗回：旧卡回堆、获新美德、事件照常完成", () => {
+it("已有意志卡的获奖者替换洗回：旧卡回堆、获新美德、事件照常完成", () => {
   const seed = seedFor("hamlet_event:p014");
   const base = returned(seed);
   const oldId = "virtue_affliction:p001";

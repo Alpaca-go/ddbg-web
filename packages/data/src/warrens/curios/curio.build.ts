@@ -14,7 +14,7 @@ type Row = readonly [
   effect: CurioEffect | null,
   reason: string | null,
 ];
-const pending = "Q-WARRENS-01：Warrens Curio 效果图标待印核";
+const pending = "Warrens Curio 效果图标待印核";
 const stress: CurioEffect = { type: "stress", amount: 1 };
 const EFFECT_Y_MIN = 40;
 

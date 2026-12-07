@@ -7,7 +7,7 @@ import type { Command, GameState } from "../../src/shared/core/command";
 import { naturalParty, naturalQuest, CURRENT_WEALD_ROOM_VERSIONS } from "./natural-quest";
 import { disinfectionSources, disinfectionHeroAction } from "./disinfection-quest";
 
-/** R-245：固定种子，经公开消毒、战斗和替补流程完成三棵橡树。 */
+/** 固定种子，经公开消毒、战斗和替补流程完成三棵橡树。 */
 export function disinfectionThreeTargets(
   seed: number,
   sources: CoreQuestSources = disinfectionSources,

@@ -5,7 +5,7 @@ import { loadNormalizedCoveLevelOneMonsters } from "../../../src/cove/write";
 
 const medium = loadNormalizedCoveLevelOneMonsters().monster_medium;
 
-describe("Cove I 级怪物地点牌堆实体（R9–R10、C1）", () => {
+describe("Cove I 级怪物地点牌堆实体（R9–C1）", () => {
   it("17 张当地实体对应六种 I 级中型卡，前后排取自卡面标签", () => {
     const instances = buildCoveLevelOneMonsterInstances(medium);
     expect(instances).toHaveLength(17);

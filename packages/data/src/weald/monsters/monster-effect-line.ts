@@ -1,7 +1,7 @@
 import { monsterEffectLines } from "../../shared/monsters/monster-effect-line";
 import type { WealdMonsterAttack } from "./monster-rules";
 
-/** Weald R-230／R-263 效果与召唤的语义行。 */
+/** Weald 效果与召唤的语义行。 */
 export function wealdMonsterEffectLines(
   entry: Pick<WealdMonsterAttack, "cardId" | "slot" | "effects" | "summon">,
 ): string[] {

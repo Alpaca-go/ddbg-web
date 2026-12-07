@@ -5,7 +5,7 @@ export const WARRENS_STYGIAN_ROOM_FRONT =
 export const WARRENS_STYGIAN_ROOM_BACK =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_Stygian_BACK.pdf";
 
-/** 九张 Warrens 普通非 Boss 房间；按印刷页 p1–p9 替换同名同编号卡（R-036 程序类推）。 */
+/** 九张 Warrens 普通非 Boss 房间；按印刷页 p1–p9 替换同名同编号卡（程序类推）。 */
 export function warrensStygianRoomIdentity(page: number) {
   if (!Number.isInteger(page) || page < 1 || page > 9)
     throw new Error("Warrens Stygian 房间页码无效");
@@ -29,25 +29,22 @@ export const warrensStygianReplacementTargets = [
   { number: 9, name: "Foul Throne" },
 ] as const;
 
-/** 逐页待确认项（Q-WARRENS-34 起）；运行时闸门未开前保留在 pendingReview。 */
+/** 逐页待确认项；运行时闸门未开前保留在 pendingReview。 */
 export const warrensStygianPendingReview: Readonly<Partial<Record<number, readonly string[]>>> = {
-  1: ["Q-WARRENS-34：Infectious Mucus「suffer +1」印刷图标语义（区别于规则书普通房仅弃补给）。"],
-  2: ["Q-WARRENS-35：Toxic Sewage 跟随位移图标（怪物造成）与 2 blight 3t 图标核印。"],
-  3: ["Q-WARRENS-36：Trash Search「suffer」空位图标含义。"],
+  1: ["Infectious Mucus「suffer +1」印刷图标语义（区别于规则书普通房仅弃补给）。"],
+  2: ["Toxic Sewage 跟随位移图标（怪物造成）与 2 blight 3t 图标核印。"],
+  3: ["Trash Search「suffer」空位图标含义。"],
   4: [
-    "Q-WARRENS-37：Experiment Deposit 效果段印刷无效果名，仅星标图标 + 冒号起句；勿补造标题。",
-    "Q-WARRENS-38：「gains … 2t」增益图标与回合语义。",
+    "Experiment Deposit 效果段印刷无效果名，仅星标图标 + 冒号起句；勿补造标题。",
+    "「gains … 2t」增益图标与回合语义。",
   ],
-  5: [
-    "Q-WARRENS-39：Putrid Sewerage 压力 / 地牢等级与 blight 3t 图标。",
-    "Q-WARRENS-40：Shinies 抽饰品等级与 +20 金币图标。",
-  ],
-  6: ["Q-WARRENS-41：Infected Weaponry +3/地牢等级与 debuff 3t 图标。"],
-  7: ["Q-WARRENS-42：Rotten Food Store 双增益 3t/2t 图标种类。"],
-  8: ["Q-WARRENS-43：Blighted Water 跟随位移与 4 blight 2t；印刷为 Charactersentering（无空格）。"],
+  5: ["Putrid Sewerage 压力 / 地牢等级与 blight 3t 图标。", "Shinies 抽饰品等级与 +20 金币图标。"],
+  6: ["Infected Weaponry +3/地牢等级与 debuff 3t 图标。"],
+  7: ["Rotten Food Store 双增益 3t/2t 图标种类。"],
+  8: ["Blighted Water 跟随位移与 4 blight 2t；印刷为 Charactersentering（无空格）。"],
   9: [
-    "Q-WARRENS-44：Sneak Attack 先攻 Hero/Monster 分支增益图标。",
-    "Q-WARRENS-45：Corrupting Aura 负面怪癖与全图怪物 debuff 2t。",
+    "Sneak Attack 先攻 Hero/Monster 分支增益图标。",
+    "Corrupting Aura 负面怪癖与全图怪物 debuff 2t。",
   ],
 };
 

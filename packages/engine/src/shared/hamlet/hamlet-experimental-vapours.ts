@@ -35,7 +35,7 @@ function sync(hero: Hero): Hero {
     : hero;
 }
 
-/** 当前版Hero STAT FRONT p13/p14、BACK p13：治疗→除病→压力+3，R19/21/29/33。 */
+/** 当前版Hero STAT FRONT p13/p14、BACK p13：治疗→除病→压力+3。 */
 export function useExperimentalVapours(
   state: GameState,
   actor: Hero,

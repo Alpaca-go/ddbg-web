@@ -22,7 +22,7 @@ export function readExpeditionRoomTile(
   }
   if (region === "cove" && covePackSelected(d.contentPacks)) {
     const coveCard = coveRoomCardFromUnknown(card);
-    if (!coveCard) return { status: "refused" as const, reason: "Cove 房间身份无效（R-048）" };
+    if (!coveCard) return { status: "refused" as const, reason: "Cove 房间身份无效" };
     return selectCoveRoomTile(coveCard, expectedTileId);
   }
   return readRoomTile(card, expectedTileId);

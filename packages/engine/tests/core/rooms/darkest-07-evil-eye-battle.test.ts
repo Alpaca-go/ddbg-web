@@ -40,7 +40,7 @@ const end = (s: GameState) => {
   );
 };
 
-it("R-160/170：生产选择与区域投影、存档命令", () => {
+it("生产选择与区域投影、存档命令", () => {
   expect(
     selectRoomTile(
       rooms.cards.find((c) => c.id === "room:darkest:07"),
@@ -101,7 +101,7 @@ it("三负面再抽发疯死亡，沿用伤亡与持牌回收", () => {
   expect(result.events.some((e) => e.type === "casualtyRemoved" && e.actorId === "h0")).toBe(true);
 });
 
-it("Stygian 先抽怪癖再结算疾病，凝视区压力 +3（R-229）", () => {
+it("Stygian 先抽怪癖再结算疾病，凝视区压力 +3", () => {
   const s = stygian();
   const result = end(s);
   expect(hero(result.state).quirkIds).toHaveLength(1);
@@ -113,7 +113,7 @@ it("Stygian 先抽怪癖再结算疾病，凝视区压力 +3（R-229）", () => 
   expect(hero(end(stygian([], "A")).state).stress).toBe(3);
 });
 
-it("Stygian 等怪癖替换结束再感染，重复感染的第二次替换完成后只结算一次（R-229）", () => {
+it("Stygian 等怪癖替换结束再感染，重复感染的第二次替换完成后只结算一次", () => {
   const opened = end(stygian(["quirk:p001", "quirk:p002", "quirk:p018"], "E", "disease:p001"));
   expect(opened.pendingChoice?.options).toHaveLength(2);
   expect(hero(opened.state).diseaseId).toBe("disease:p001");
@@ -134,7 +134,7 @@ it("Stygian 等怪癖替换结束再感染，重复感染的第二次替换完�
   expect(done.state.battle!.rngCursor).toBe(infected.state.battle!.rngCursor);
 });
 
-it("Stygian 怪癖导致发疯死亡时不抽疾病（R-229）", () => {
+it("Stygian 怪癖导致发疯死亡时不抽疾病", () => {
   const result = end(stygian(["quirk:p018", "quirk:p019", "quirk:p020"]));
   expect(hero(result.state).dead).toBe(true);
   expect(result.events.some((e) => e.type === "diseaseAcquired")).toBe(false);

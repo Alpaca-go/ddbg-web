@@ -3,7 +3,7 @@ import type { StatusKind } from "../../../../data/src/shared/status-kinds";
 
 export { STATUS_KINDS };
 export type { StatusKind };
-/** 官方 R20–21、R-018 / R-033：各次施加分别成堆，Nt 不得缺省。 */
+/** 官方：各次施加分别成堆，Nt 不得缺省。 */
 export type StatusStack = {
   readonly kind: StatusKind;
   readonly remaining: number;

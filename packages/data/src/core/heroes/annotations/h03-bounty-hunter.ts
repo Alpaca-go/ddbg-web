@@ -13,7 +13,7 @@ import type {
 import type { HeroAnnotationEntries } from "./types";
 import { defineHeroModule } from "./patch-helpers";
 
-/** 核心盒 Bounty Hunter II/III 级逐卡注解（Kyries 审阅；R-048 签名断言由 core-higher-skills 执行）。 */
+/** 核心盒 Bounty Hunter II/III 级逐卡注解（Kyries 审阅 签名断言由 core-higher-skills 执行）。 */
 const coreHigherRows: readonly CoreHigherSkillRow[] = [
   {
     id: "hero_skill:core:h03:p044",
@@ -297,7 +297,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     printTemplate: "{target_effects} {effect0}, {shuffle} Push 1 or {shuffle} Pull 1",
     effects: [{ kind: "stun", duration: 1 }],
   },
-  // 当前版 FRONT p49/p52，完整卡面及 R20–21：状态与同行位移一并消费。
+  // 当前版 FRONT p49/p52，完整卡面：状态与同行位移一并消费。
   {
     id: "hero_skill:core:h03:p049",
     hero: "BOUNTY HUNTER",
@@ -322,7 +322,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
   },
 ];
 
-/** 已复核的印刷区间（R-048）：只附加已命名 range 图标旁的明确数字。 */
+/** 已复核的印刷区间：只附加已命名 range 图标旁的明确数字。 */
 const rangeEntries: readonly RangeEntry[] = [
   {
     id: "hero_skill:core:h03:p058",
@@ -340,7 +340,7 @@ const rangeEntries: readonly RangeEntry[] = [
   },
 ];
 
-/** R-089：赏金猎人限定状态卡（目标框 buff（词典 329） 逐卡改为 debuff）。 */
+/** 赏金猎人限定状态卡（目标框 buff（词典 329） 逐卡改为 debuff）。 */
 const bountyStatusRows: readonly BountyStatusRow[] = [
   {
     id: "hero_skill:core:h03:p046",
@@ -400,7 +400,7 @@ const bountyStatusRows: readonly BountyStatusRow[] = [
   },
 ];
 
-/** 逐卡已复核的效果框布局（R-048）。 */
+/** 逐卡已复核的效果框布局。 */
 const layoutEntries: readonly LayoutEntry[] = [
   {
     kind: "target-box",

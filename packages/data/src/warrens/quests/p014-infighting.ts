@@ -8,10 +8,9 @@ export const infightingQuest = {
   roomsPerXp: 1,
   maxRooms: 3,
   expeditionRegion: "warrens" as const,
-  verifiedRuleRulings: ["Q-WARRENS-00"] as const,
   distribution: roomDistributionSchema.parse({
     questId: "quest:warrens:p014",
-    source: "Warrens QUEST FRONT p14; Q-WARRENS-18",
+    source: "Warrens QUEST FRONT p14",
     counts: [
       { kind: "empty", count: 2 },
       { kind: "objective", count: 1 },

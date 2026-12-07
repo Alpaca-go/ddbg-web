@@ -56,7 +56,7 @@ function resolved(result: ShuffleResolution) {
   return result;
 }
 
-describe("Push / Pull 位置纯结算（R21/R24、R-020、R-021、Q-19）", () => {
+describe("Push / Pull 位置纯结算", () => {
   it("W-04：在场真菌不参与怪物轨校验或顺移", () => {
     const fungus = entity("fungus", { necroticFungus: true });
     const result = resolved(
@@ -129,7 +129,7 @@ describe("Push / Pull 位置纯结算（R21/R24、R-020、R-021、Q-19）", () =
     expect(setup).toEqual(snapshot);
   });
 
-  it("R22 / G-04：Bone Defender 自身 Pull 1 靠近英雄并把 Arbalist 推后", () => {
+  it("G-04：Bone Defender 自身 Pull 1 靠近英雄并把 Arbalist 推后", () => {
     const setup = {
       areas: line,
       entities: [hero(), entity("arbalist"), entity("defender", { stance: "defensive" })],
@@ -252,7 +252,7 @@ describe("Push / Pull 位置纯结算（R21/R24、R-020、R-021、Q-19）", () =
     expect(resolved(resolveShuffle(setup, intent(0))).entities).toBe(setup.entities);
   });
 
-  it("位移终点切入大型怪的格位：整块让位；顶到轨道边界则姿态截断（R-199 / Q-19）", () => {
+  it("位移终点切入大型怪的格位：整块让位；顶到轨道边界则姿态截断", () => {
     const setup = {
       areas: line,
       entities: [
@@ -291,7 +291,7 @@ describe("Push / Pull 位置纯结算（R21/R24、R-020、R-021、Q-19）", () =
     ).toMatchObject([{ stance: "defensive" }, { stance: "ranged", stanceSlots: 2 }]);
   });
 
-  it("大型怪让位级联顶到轨道边界时整次截断，不留下半格重叠（R-199）", () => {
+  it("大型怪让位级联顶到轨道边界时整次截断，不留下半格重叠", () => {
     const setup = {
       areas: line,
       entities: [
@@ -344,7 +344,7 @@ describe("Push / Pull 位置纯结算（R21/R24、R-020、R-021、Q-19）", () =
   });
 });
 
-it("R-261 Push／Pull 不得进入活 Nest 区，但保留姿态位移；Shrieker 可进入", () => {
+it("Push／Pull 不得进入活 Nest 区，但保留姿态位移；Shrieker 可进入", () => {
   const nest = entity("nest", {
     monsterCardId: "monster_large:weald:p007",
     stance: "ranged",

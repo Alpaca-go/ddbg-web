@@ -67,7 +67,7 @@ const tileShape = z.strictObject({
   ),
 });
 
-// R-163仅批准印刷几何，Boss运行时准入仍单独核实。
+// 仅批准印刷几何，Boss运行时准入仍单独核实。
 export const approvedShufflingHorrorRoom = tileShape.parse({
   id: "room_tile:darkest:10",
   rawId: "dungeon_tile:p013",
@@ -138,5 +138,5 @@ export const approvedShufflingHorrorRoom = tileShape.parse({
 const approvedProjection = JSON.stringify(approvedShufflingHorrorRoom);
 export const shufflingHorrorRoomSchema = tileShape.superRefine((tile, ctx) => {
   if (JSON.stringify(tile) !== approvedProjection)
-    ctx.addIssue({ code: "custom", message: "R-163获批几何、部署或来源漂移" });
+    ctx.addIssue({ code: "custom", message: "已核准几何、部署或来源漂移" });
 });

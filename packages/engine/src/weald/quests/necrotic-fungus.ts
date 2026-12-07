@@ -9,7 +9,7 @@ export const NECROTIC_FUNGUS_MONSTER_CARD: NonNullable<BattleSetup["monsters"]>[
   dodge: 0,
   verification: { unverified: false },
   skills: [],
-  /** 仅满足无类型加成技能的 R-048 校验；不代表真菌被归类为 Unholy 怪物（W-04）。 */
+  /** 仅满足无类型加成技能的 校验；不代表真菌被归类为 Unholy 怪物（W-04）。 */
   type_position_tags: ["Unholy"],
   stanceGroups: [{ stances: ["aggressive", "defensive", "ranged", "support"], skill: 1 }],
 };

@@ -76,9 +76,9 @@ export type MonsterSkillView = Pick<
     readonly coreAttack?: CoreMonsterAttack;
     readonly coreNoAcc?: CoreMonsterNoAcc;
   };
-  /** R-254／R-255 专属入锅效果；未印刷伤害不得补成普通攻击数字。 */
+  /** 专属入锅效果；未印刷伤害不得补成普通攻击数字。 */
   readonly hagIntoPot?: true;
-  /** R-261／Q-186：Nest 在场时的飞行／治疗细则尚未核准，不按 Self Push 结算。 */
+  /** Nest 在场时的飞行／治疗细则尚未核准，不按 Self Push 结算。 */
   readonly shriekerNestFlight?: true;
   readonly shriekerFlight?: true;
   /** 规范化目标优先级文字；缺失时自动目标选择拒绝。 */
@@ -101,7 +101,7 @@ export type MonsterCardView = {
   readonly skills: readonly MonsterSkillView[];
   /** 只接收已核实分组；旧卡缺失时选招函数拒绝，不解析 footer_lines。 */
   readonly stanceGroups?: readonly MonsterStanceGroup[];
-  /** 只读获批 Speed；缺失不补默认值（R-048）。 */
+  /** 只读获批 Speed；缺失不补默认值。 */
   readonly speed?: number;
   readonly dodge?: number;
   readonly innateProtection?: boolean;
@@ -136,7 +136,7 @@ export type MonsterCombatState = Pick<
   readonly guardedHeroOmitted?: boolean;
   /** 迫近威胁对英雄攻击的 flat 伤害加值（Beast / Eldritch）；由运行时从 `activeBossThreatScriptId` 合并。 */
   readonly threatFlatDamageBonus?: number;
-  /** R-036 / R37：Stygian 下 Boss 技能 +1 Crit。 */
+  /** Stygian 下 Boss 技能 +1 Crit。 */
   readonly stygianBossCrit?: boolean;
 };
 
@@ -422,10 +422,10 @@ export function readMonsterAttackView(
 }
 
 /**
- * 规则书 R19–21、§6.5；R-002、R-016、R-017、R-019、R-022、R-024、R-031。
+ * 规则书 §6.5。
  * 已选怪物技能对一个已选英雄的纯结算。roll 由调用方的种子 RNG 提供。
  * 怪物 lines 包含效果框：逐行核对后移除 effect_lines，避免把效果里的目标图标
- * 当成攻击目标。数字仍只读规范化 numeric；null / 未核实值不补（R-048）。
+ * 当成攻击目标。数字仍只读规范化 numeric；null / 未核实值不补。
  * 位移只返回意图。该结果不代表已执行 AI、完整多目标技能或英雄死亡检查。
  */
 export function resolveMonsterSkill(
@@ -544,7 +544,7 @@ function resolveMonsterSkillInternal(
     !(attack.necromancerSummon && skillSlot === 3) &&
     !attack.hagIntoPot &&
     !(
-      // R-253：Crone 的纯效果技能无 Acc／伤害栏。
+      // Crone 的纯效果技能无 Acc／伤害栏。
       monster.id === "monster_medium:weald:p015" &&
       skillSlot === 3 &&
       skillPlan?.effects.length === 2 &&
@@ -560,7 +560,7 @@ function resolveMonsterSkillInternal(
       skillPlan?.effects.every((e) => e.type === "stress")
     ) &&
     !(
-      // R-195：White Cell Stalk · Teleport 印刷行只有 +2 压力，落点由专用运行时处理。
+      // White Cell Stalk · Teleport 印刷行只有 +2 压力，落点由专用运行时处理。
       monster.id === "monster_medium:p104" &&
       skillSlot === 3 &&
       skillPlan?.effects.every((e) => e.type === "stress")
@@ -655,7 +655,7 @@ function resolveMonsterSkillInternal(
             : {}),
         }
       : {}),
-    // R-020：只有英雄能忽略自身抗性；怪物自身位移仍少移 1。
+    // 只有英雄能忽略自身抗性；怪物自身位移仍少移 1。
     resolution:
       combat.actor.shuffleResist && resolution.actorShuffle
         ? {

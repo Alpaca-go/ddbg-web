@@ -19,7 +19,7 @@ const raw = (name: string) =>
     ),
   );
 
-it("R-161：BACK p12完整几何、A高地、八姿态部署和两个独立宝箱可确定性生成", () => {
+it("BACK p12完整几何、A高地、八姿态部署和两个独立宝箱可确定性生成", () => {
   const source = raw("dungeon_tile");
   const before = structuredClone(source);
   expect(buildRoomTileGeometry(source)).toEqual(geometry);

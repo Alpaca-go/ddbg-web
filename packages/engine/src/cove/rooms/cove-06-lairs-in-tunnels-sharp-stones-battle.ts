@@ -46,7 +46,7 @@ export function applyCoveSharpStones(state: GameState, entityId: string): ApplyR
     if (card?.location === "cove" || entity.monsterCardId?.split(":")[1] === "cove") return null;
   }
   if (!Number.isSafeInteger(entity.life) || entity.life! <= 0)
-    return rejectBattleCommand(state, "Sharp Stones 需要已核实 Life（R-048）");
+    return rejectBattleCommand(state, "Sharp Stones 需要已核实 Life");
   const damage = sharpDamageAmount(state, effect);
   const resolution = fixedDamageResolution(entity, "area:coveSharpStones");
   const rolled = resolveAttackDamage(entity, damage, false, entity.protection === true).damageDealt;

@@ -17,7 +17,7 @@ const built = buildHeroStats(raw, dictionary);
 const grave = built.cards.filter((c) => c.name === "GRAVE ROBBER");
 const occult = built.cards.filter((c) => c.name === "OCCULTIST");
 
-it("R-095六面独立黄金值与限定防御；旧批准日期不重写", () => {
+it("六面独立黄金值与限定防御", () => {
   expect(
     [...grave, ...occult].map((c) => [
       c.id,
@@ -27,58 +27,16 @@ it("R-095六面独立黄金值与限定防御；旧批准日期不重写", () =>
       c.speed,
       (c.rules?.conditionDefence ?? readHigherHeroDefence(c))!.resistances,
       (c.rules?.conditionDefence ?? readHigherHeroDefence(c))!.immunities,
-      c.approval,
     ]),
   ).toEqual([
-    ["hero_stat:core:h09:p017:front", 1, 11, 1, 3, ["blight"], [], "kyries_review_2026-10-18"],
-    [
-      "hero_stat:core:h09:p017:back",
-      2,
-      15,
-      2,
-      3,
-      ["blight", "debuff"],
-      [],
-      "kyries_review_2026-10-18",
-    ],
-    [
-      "hero_stat:core:h09:p018:front",
-      3,
-      19,
-      3,
-      3,
-      ["bleed", "blight", "debuff"],
-      [],
-      "kyries_review_2026-10-18",
-    ],
-    ["hero_stat:core:h10:p019:front", 1, 10, 1, 2, ["debuff"], [], "kyries_review_2026-10-18"],
-    [
-      "hero_stat:core:h10:p019:back",
-      2,
-      14,
-      2,
-      2,
-      ["bleed", "debuff"],
-      [],
-      "kyries_review_2026-10-18",
-    ],
-    [
-      "hero_stat:core:h10:p020:front",
-      3,
-      18,
-      3,
-      3,
-      ["bleed", "blight", "debuff"],
-      [],
-      "kyries_review_2026-10-18",
-    ],
+    ["hero_stat:core:h09:p017:front", 1, 11, 1, 3, ["blight"], []],
+    ["hero_stat:core:h09:p017:back", 2, 15, 2, 3, ["blight", "debuff"], []],
+    ["hero_stat:core:h09:p018:front", 3, 19, 3, 3, ["bleed", "blight", "debuff"], []],
+    ["hero_stat:core:h10:p019:front", 1, 10, 1, 2, ["debuff"], []],
+    ["hero_stat:core:h10:p019:back", 2, 14, 2, 2, ["bleed", "debuff"], []],
+    ["hero_stat:core:h10:p020:front", 3, 18, 3, 3, ["bleed", "blight", "debuff"], []],
   ]);
   expect(built.cards).toHaveLength(33);
-  expect(
-    built.cards
-      .filter((c) => !["GRAVE ROBBER", "OCCULTIST"].includes(c.name))
-      .every((c) => c.approval !== "kyries_review_2026-10-18"),
-  ).toBe(true);
 });
 
 it("限定图标只在获批卡面位置解释，词典/raw/整卡未验证与Jester同hash原样保留", () => {
@@ -150,10 +108,6 @@ it("完整防御栏逐面拒绝缺失/重复/左右交换/新增；不外推Jest
       expect(() => buildHeroStats(changed, dictionary)).toThrow(/漂移/);
     }
   for (const card of occult)
-    for (const patch of [
-      { name: "JESTER" },
-      { approval: "kyries_review_2026-10-17" },
-      { life: card.life + 1 },
-    ])
+    for (const patch of [{ name: "JESTER" }, { life: card.life + 1 }])
       expect(normalizedHeroStatCardSchema.safeParse({ ...card, ...patch }).success).toBe(false);
 });

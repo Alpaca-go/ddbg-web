@@ -37,7 +37,7 @@ describe("Warrens Swine Prince 数据层", () => {
     expect(approvedI.setup.monsterInitiativeCards).toBe(3);
     expect(approvedI.abilities.threats.dungeon.name).toBe("Bestial Rage");
     expect(approvedI.abilities.threats.hamlet.name).toBe("Uneasy Times I");
-    expect(approvedI.pendingReview.some((q) => q.startsWith("Q-WARRENS-25"))).toBe(true);
+    expect(approvedI.pendingReview.some((q) => q.includes("Wilbur 姿态"))).toBe(true);
   });
 
   it("II/III 等级卡面页递增且不授予 combatReady", () => {

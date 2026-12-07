@@ -131,7 +131,7 @@ function attack(state: GameState, slot = 1): ApplyResult {
   }
   return result;
 }
-describe.each([1, 2] as const)("C-011/019 · Necromancer %i（R38、R-034）", (level) => {
+describe.each([1, 2] as const)("Necromancer %i 战斗运行时", (level) => {
   beforeEach(() => {
     if (level === 2) ensureNecromancerIIBossScriptRegistered();
   });

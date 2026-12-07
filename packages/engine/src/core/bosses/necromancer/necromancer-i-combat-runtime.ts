@@ -42,7 +42,7 @@ function necromancerCombat(state: GameState) {
   return undefined;
 }
 
-/** R38：移出伴战怪物，保留日志身份与原伤口；不冒充攻击伤害或永久移出怪物池。 */
+/** 移出伴战怪物，保留日志身份与原伤口；不冒充攻击伤害或永久移出怪物池。 */
 export function clearNecromancerICompanions(result: ApplyResult, ids: readonly string[]) {
   const battle = result.state.battle!;
   const boss = necromancerCombat(result.state);
@@ -118,7 +118,7 @@ export function continueNecromancerISummon(
     for (let i = position; i < position + monster.stanceSlots!; i++) occupied.add(i);
   }
   const stance = STANCES.find((_, index) => !occupied.has(index));
-  // R31 / p004：满轨召唤无效，不耗 RNG、不洗先攻。
+  // p004：满轨召唤无效，不耗 RNG、不洗先攻。
   if (!stance)
     return recordMonsterSkill(
       {

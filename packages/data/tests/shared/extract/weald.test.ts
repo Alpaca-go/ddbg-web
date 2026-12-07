@@ -24,7 +24,7 @@ const components = {
   punchboard: 1,
 };
 
-describe("Weald 地点印刷导入（R-001、R-048；Weald R1–4）", () => {
+describe("Weald 地点印刷导入（Weald R1–4）", () => {
   it.each(Object.entries(components))("%s 的副本、正反面和命名空间完整", (category, count) => {
     const file = rawFileSchema.parse(read(`raw/${category}.json`));
     expect(file.category).toBe(category);

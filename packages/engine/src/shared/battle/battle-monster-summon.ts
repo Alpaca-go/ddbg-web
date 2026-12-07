@@ -112,7 +112,7 @@ function areaHasSpace(
   return areaOccupancy(battle, areaId, excludeId) + width <= area.capacity!;
 }
 
-/** R-034 / rulings「召唤怪物的棋子放在哪里」：姿态对应区域挤占，与 Collector 规则对齐。 */
+/** 规则「召唤怪物的棋子放在哪里」：姿态对应区域挤占，与 Collector 规则对齐。 */
 export function resolveSummonAreaPlacement(
   state: GameState,
   preferredAreaId: string,
@@ -222,7 +222,7 @@ export function summonMonsterRulebook31(
     card.life < 1 ||
     dodge === undefined
   ) {
-    return rejectBattleCommand(state, `${label}：缺少已核准目录卡 ${cardId}（R-048）`);
+    return rejectBattleCommand(state, `${label}：缺少已核准目录卡 ${cardId}`);
   }
   const width = summonStanceSlotsFor(card);
   const stance = pickOpenMonsterStance(occupiedMonsterStanceIndexes(battle), width);
@@ -254,7 +254,7 @@ export function summonMonsterRulebook31(
     if (placement.status === "refused") return rejectBattleCommand(state, placement.message);
     const choice = {
       id: `rulebook31-summon:${battle.choiceCursor}`,
-      prompt: "召唤区域已满：选择角色与最近可用区域（规则书 p.31、R-034）",
+      prompt: "召唤区域已满：选择角色与最近可用区域",
       options: placement.options,
     };
     return {

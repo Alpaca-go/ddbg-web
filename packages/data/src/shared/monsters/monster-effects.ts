@@ -50,7 +50,7 @@ export const monsterEffectPlanSchema = z.strictObject({
         }),
         z.strictObject({ type: z.literal("disease"), scope: z.literal("target") }),
         z.strictObject({ type: z.literal("negativeQuirk"), scope: z.literal("target") }),
-        // R21、Q-163：Remove 行一次移除所列状态的全部堆叠；卡面只出现自身 Remove。
+        // Remove 行一次移除所列状态的全部堆叠；卡面只出现自身 Remove。
         z.strictObject({
           type: z.literal("cleanse"),
           scope: z.literal("self"),

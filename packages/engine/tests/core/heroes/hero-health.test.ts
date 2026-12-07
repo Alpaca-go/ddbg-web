@@ -12,7 +12,7 @@ function resolved(result: HeroHealthResolution) {
   return result;
 }
 
-describe("英雄生命 / 死门纯结算（R20、R29、R-005、R-048）", () => {
+describe("英雄生命 / 死门纯结算", () => {
   it("伤口达到或超过 Life 封顶并首次进入死门，这一击不掷骰", () => {
     for (const amount of [3, 30, Number.MAX_SAFE_INTEGER]) {
       const result = resolved(resolveHeroHealth(hero, wounds(amount)));
@@ -147,7 +147,7 @@ describe("英雄生命 / 死门纯结算（R20、R29、R-005、R-048）", () => 
       });
   });
 
-  it("R-005 的十个等概率抽样桶恰好对应三骷髅七空白；不采用 PvP 反转", () => {
+  it("的十个等概率抽样桶恰好对应三骷髅七空白；不采用 PvP 反转", () => {
     const faces = new Map<number, string>();
     for (let seed = 0; seed < 1000 && faces.size < 10; seed++) {
       const bucket = rollD10(createRng(seed));

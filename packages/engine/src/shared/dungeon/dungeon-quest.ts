@@ -43,7 +43,7 @@ export function readDungeonQuestProgress(d: DungeonState) {
     count: rooms.data.filter((r) => r.kind === kind).length,
   }));
   const storedDistribution = d.questDistribution;
-  // R-120：p019 的卡牌 level=3 是占位；正式出征已记录实际战役等级。
+  // p019 的卡牌 level=3 是占位；正式出征已记录实际战役等级。
   // 未记录 campaignLevel 的旧沙盒保留原占位等级，以免改变既有入口快照。
   const dungeonLevel =
     quest.id === "quest:p019" && d.campaignLevel !== undefined ? d.campaignLevel : quest.level;

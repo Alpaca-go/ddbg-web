@@ -7,7 +7,6 @@ export const warrens01RoomTile = tile({
   name: "Putrid Cellar",
   geometryVerified: true,
   geometryComplete: true,
-  pendingReview: [],
   heroes: { aggressive: "F", defensive: "H", ranged: "H", support: "F" },
   monsters: { aggressive: "A", defensive: "B", ranged: "D", support: "D" },
   lootAreas: ["G"],

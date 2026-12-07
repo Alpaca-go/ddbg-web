@@ -25,7 +25,7 @@ export type { HagCaptiveContext } from "./hag-shared";
 
 const stances = ["aggressive", "defensive", "ranged", "support"] as const;
 
-/** R-255 入锅命中效果的状态原语；选招、命中与 Self Pull 由技能入口先行完成。 */
+/** 入锅命中效果的状态原语；选招、命中与 Self Pull 由技能入口先行完成。 */
 export function captureHagIHero(state: GameState, heroId: string): ApplyResult {
   return captureHagHero(state, heroId, hagIContext());
 }
@@ -115,7 +115,7 @@ export function hagIReleaseAreas(state: GameState): string[] {
   });
 }
 
-/** R-255 释放状态原语；多个合法邻区始终交给玩家，不消耗 RNG。 */
+/** 释放状态原语；多个合法邻区始终交给玩家，不消耗 RNG。 */
 export function releaseHagIHero(state: GameState, areaId?: string): ApplyResult {
   return releaseHagHero(state, hagIContext(), areaId);
 }
@@ -231,7 +231,7 @@ export type HagReleaseResume =
     }
   | { readonly type: "hagSecond" };
 
-/** R-254／R-255／W4：先释放，再处理锅翻面、Hag 清场及原技能／回合收尾。 */
+/** W4：先释放，再处理锅翻面、Hag 清场及原技能／回合收尾。 */
 export function beginHagIRelease(
   result: ApplyResult,
   resume: HagReleaseResume,
@@ -288,7 +288,7 @@ export function chooseHagIRelease(state: GameState, areaId: string): ApplyResult
   }
 }
 
-/** R-254／R-255／R-267：核准技能提供 Self Pull 和命中，入锅由专用原语处理。 */
+/** 核准技能提供 Self Pull 和命中，入锅由专用原语处理。 */
 export function readHagIIntoPotAttack(card: MonsterCardView, skill: MonsterSkillView) {
   const face = hagIPrintedFaceForRuntimeId(card.id) ?? hagHigherPrintedFaceForRuntimeId(card.id);
   const rule = face?.skills.find((entry) => entry.slot === skill.slot);

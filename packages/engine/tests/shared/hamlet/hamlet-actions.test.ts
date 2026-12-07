@@ -286,7 +286,7 @@ function withTrinket(id: string, face: "upright" | "inverted" = "upright"): Game
     },
   };
 }
-it("R-133村庄免费治疗不占行动，光照与Food能力不可使用", () => {
+it("村庄免费治疗不占行动，光照与Food能力不可使用", () => {
   const initial = withTrinket("trinket:p030"),
     before = initial.dungeon!.hamlet;
   const result = ok(initial, { type: "useCoreTrinket", actorId: "hero-0", cardId: "trinket:p030" });
@@ -302,7 +302,7 @@ it("R-133村庄免费治疗不占行动，光照与Food能力不可使用", () =
   ] as const)
     expect(coreTrinketFreeProblem(withTrinket(id, face), "hero-0", id)).toContain("村庄");
 });
-it("R-133村庄饰品压力检定后保留准备阶段与当天行动", () => {
+it("村庄饰品压力检定后保留准备阶段与当天行动", () => {
   const initial = withTrinket("trinket:p030", "inverted");
   const state = {
     ...initial,
@@ -317,7 +317,7 @@ it("R-133村庄饰品压力检定后保留准备阶段与当天行动", () => {
   expect(result.dungeon!.hamlet).toEqual(initial.dungeon!.hamlet);
   expect(result.dungeon!.freeTrinketResume).toBeUndefined();
 });
-it("R-133建筑治疗提供Bloodcourse Necklace，选择前不扣金币或行动", () => {
+it("建筑治疗提供Bloodcourse Necklace，选择前不扣金币或行动", () => {
   const initial = withTrinket("trinket:p023");
   const state = {
     ...initial,
@@ -339,7 +339,7 @@ it("R-133建筑治疗提供Bloodcourse Necklace，选择前不扣金币或行动
   expect(paid.state.dungeon!.heroes[0]!.wounds).toBe(3);
   expect(paid.state.dungeon!.hamlet!.actedHeroes).toEqual(["hero-0"]);
 });
-it.each([false, true])("R-134村庄死亡替补继承原行动使用状态=%s，天数不变", (acted) => {
+it.each([false, true])("村庄死亡替补继承原行动使用状态=%s，天数不变", (acted) => {
   const initial = withTrinket("trinket:p030", "inverted"),
     d = initial.dungeon!;
   const state = {

@@ -5,7 +5,7 @@ import { resolveBattlePressure } from "../../shared/core/pressure";
 import { coveMechanicsActive } from "../mechanics";
 import { coveRoomEffectActive } from "./room-active-effect";
 
-/** R-048：Deep Pool 区域内英雄回合开始跳过第一次行动（有效 1 行动）。 */
+/** Deep Pool 区域内英雄回合开始跳过第一次行动（有效 1 行动）。 */
 export function beginHeroTurnCoveDeepPool(
   result: ApplyResult,
   actorId: string,

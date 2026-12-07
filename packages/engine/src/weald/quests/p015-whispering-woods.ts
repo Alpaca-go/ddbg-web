@@ -16,7 +16,7 @@ function active(state: GameState): boolean {
   );
 }
 
-/** R-264／任务 FRONT p15：每轮一次，首轮也触发；旧无标记日志不升级。 */
+/** 任务 FRONT p15：每轮一次，首轮也触发；旧无标记日志不升级。 */
 export function applyWhisperingWoodsRoundStart(
   original: GameState,
   command: Command,

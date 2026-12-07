@@ -21,7 +21,7 @@ const dictionary = iconDictionarySchema.parse(json("dictionary/icon-dictionary-v
 const lookup = createIconLookup(dictionary);
 const cards = buildHeroStats(raw, dictionary).cards;
 
-it("R-081八卡独立黄金表：完整左右栏，不把Shuffle/Disease当作持续状态或外推其他卡", () => {
+it("八卡独立黄金表：完整左右栏，不把Shuffle/Disease当作持续状态或外推其他卡", () => {
   expect(
     cards
       .filter(
@@ -159,7 +159,7 @@ it("规范化schema与读取拒绝伪造审批/卡级别/免疫栏，不以同�
     { ...card, name: "CRUSADER" },
     { ...card, level: 2 },
     withHigher({ source: "print_back" }),
-    withHigher({ approval: "kyries_review_2026-10-12" }),
+    withHigher({ resistances: ["stun"] }),
     withHigher({ immunities: ["shuffle"] }),
   ]) {
     expect(normalizedHeroStatCardSchema.safeParse(bad).success).toBe(false);

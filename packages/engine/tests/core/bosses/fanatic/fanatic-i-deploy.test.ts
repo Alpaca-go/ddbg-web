@@ -47,7 +47,7 @@ function atObjective() {
         heroes: d.heroes.map((hero, i) => (i === 0 ? { ...hero, wounds: 2, stress: 1 } : hero)),
         faceTheThreatEmbarkPlan: {
           ...requireFaceTheThreatEmbarkPlanForSandbox(threat),
-          roomPlacement: "edgeRoomsR30",
+          roomPlacement: "edgeRooms",
         },
       },
     },
@@ -58,7 +58,7 @@ function atObjective() {
 const deploy = { type: "deployFanaticI" } as const;
 const start = { type: "startBattle" } as const;
 
-it("R-178：真实九区部署、Fanatic 进攻 B、无额外 RNG、显式 startBattle 写入 Pyre/E", () => {
+it("真实九区部署、Fanatic 进攻 B、无额外 RNG、显式 startBattle 写入 Pyre/E", () => {
   const source = atObjective();
   const deployed = apply(source, deploy);
   const b = deployed.battle!;

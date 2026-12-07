@@ -108,7 +108,7 @@ const map = {
   schema: "ddbg.print-warrens-punchboard-art-map.v1",
   source: {
     geometry:
-      "PANTONE Rubine Red C Separation die-cut bbox ~178.71×237.99pt; MG_DD_04_EN_WARRENS punchboard (R-048)",
+      "PANTONE Rubine Red C Separation die-cut bbox ~178.71×237.99pt; MG_DD_04_EN_WARRENS punchboard",
     exportScript: "tools/pipeline/print-card-art/export_warrens_punchboard_standees.py",
     geometryVerified: false,
     notes: [
@@ -120,9 +120,9 @@ const map = {
   },
   standees: standees.sort((a, b) => a.hero.localeCompare(b.hero) || a.face.localeCompare(b.face)),
   pendingConfirmation: [
-    "Q-WARRENS-22：Rubine bbox 量测待印核；不得用于已核准部署坐标。",
-    "Q-WARRENS-23：FRONT/BACK 左右对调与物理正反面是否同稿待目视确认。",
-    "Q-WARRENS-24：与 TDH / 核心冲压板立牌是否共用同稿待确认。",
+    "Rubine bbox 量测待印核；不得用于已核准部署坐标。",
+    "FRONT/BACK 左右对调与物理正反面是否同稿待目视确认。",
+    "与 TDH / 核心冲压板立牌是否共用同稿待确认。",
   ],
 };
 

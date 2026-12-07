@@ -153,7 +153,7 @@ describe("R1：rules 与 annotation_* 双写一致", () => {
     expect(large.cards.some((card) => card.skills.some((skill) => skill.rules))).toBe(true);
   });
 
-  it("weald：R-230 / R-232 核准字段进入 rules", () => {
+  it("weald： 核准字段进入 rules", () => {
     const medium = normalizedMonsterMediumFileSchema.parse(
       read("normalized/extension/weald/monster_medium.json"),
     );
@@ -246,7 +246,7 @@ describe("R1：rules 与 annotation_* 双写一致", () => {
     const annotated = [...medium.cards, ...large.cards].filter(
       (card) => "resistances" in card && card.rules?.resistances !== undefined,
     );
-    // R-276：Rapturous Cultist 的空白抗性 / 免疫栏也写入 rules，故为 70 张而非此前的 69。
+    // Rapturous Cultist 的空白抗性 / 免疫栏也写入 rules，故为 70 张而非此前的 69。
     expect(annotated).toHaveLength(70);
     const cultist = annotated.find((card) => card.id === "monster_medium:p069");
     expect(cultist && "rules" in cultist ? cultist.rules : undefined).toMatchObject({

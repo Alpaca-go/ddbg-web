@@ -6,7 +6,7 @@ const path = new URL("../../../normalized/corebox/trinket.json", import.meta.url
 const built = loadNormalizedCorebox().trinket;
 if (process.env.WRITE_TRINKET_R127 === "1")
   writeFileSync(path, JSON.stringify(built, null, 1) + "\n");
-it("R-127：仅饰品重建一致，疾病缺失行、Dodge与负面怪癖使用批准含义", () => {
+it("仅饰品重建一致，疾病缺失行、Dodge与负面怪癖使用批准含义", () => {
   expect(built).toEqual(JSON.parse(readFileSync(path, "utf8")));
   const book = built.cards.find((c) => c.id === "trinket:p016")!;
   expect(

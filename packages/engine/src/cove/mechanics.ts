@@ -27,7 +27,7 @@ export function coveRoomTileBattleAreas(
   >,
   options: { readonly coveMechanics: boolean },
 ): readonly BattleArea[] {
-  if (tile.geometryVerified !== true) throw new Error("Cove 房间几何尚未核实（R-048）");
+  if (tile.geometryVerified !== true) throw new Error("Cove 房间几何尚未核实");
   const zeroSet = new Set(tile.zeroCapacityAreas);
   const altarSections = new Set(options.coveMechanics ? shamblerAltarSectionIdsForTile(tile) : []);
   const drowningWaters = new Set(

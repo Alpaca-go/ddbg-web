@@ -13,7 +13,7 @@ import { readPrintedRange, readPrintedTargets } from "../../../../src/core/heroe
 import { selectMonsterSkill } from "../../../../src/shared/core/monster-stance";
 import { WEALD_HAG_I_CONTENT } from "../../../../src/weald/bosses/hag/hag-i-content";
 
-it("R-254 运行卡面保留三面属性、核准选招及 Into the Pot 的空伤害", () => {
+it("运行卡面保留三面属性、核准选招及 Into the Pot 的空伤害", () => {
   const before = structuredClone(WEALD_HAG_I_CONTENT);
   const [hag, empty, full] = buildHagICombatCatalog();
   expect([hag, empty, full].map((c) => [c!.life, c!.speed, c!.dodge, c!.innateProtection])).toEqual(
@@ -108,7 +108,7 @@ it("10 号部署固定 B／F 与两格，满锅不额外增加实体或组件", 
   expect(hagIInitialDeployment().monsterStanceAreas.ranged).toBe("F");
 });
 
-it("R-275 Meat Tenderizer 对同区四名英雄只掷一次攻击骰", () => {
+it("Meat Tenderizer 对同区四名英雄只掷一次攻击骰", () => {
   const setup = hagIInitialDeployment();
   const heroes = (["aggressive", "defensive", "ranged", "support"] as const).map(
     (stance, index): BattleEntity => ({

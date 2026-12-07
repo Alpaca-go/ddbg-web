@@ -285,7 +285,7 @@ describe("Shuffling Horror · Echoing Disassembly", () => {
       expect(entity?.stanceSlots).toBe(1);
     }
     expect(result.state.battle!.encounter!.turn.type).not.toBe("monster");
-    // R-034 #5：每只召唤物 1 张先攻卡（side 牌）洗入当前牌堆；同状态重放一致。
+    // #5：每只召唤物 1 张先攻卡（side 牌）洗入当前牌堆；同状态重放一致。
     expect(result.state.battle!.encounter!.deck).toEqual(["monster", "monster"]);
     expect(result.state.battle!.rngCursor).toBe(before.battle!.rngCursor + 2);
     expect(result.events.find((event) => event.type === "dungeonUpdated")?.message).toContain(

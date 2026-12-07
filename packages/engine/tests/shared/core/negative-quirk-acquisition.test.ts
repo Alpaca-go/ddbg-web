@@ -61,7 +61,7 @@ it("其他英雄持牌不重抽，第三张直接获得，只修改接收者", (
   expect(result.cursor).toBe(3);
   expect(conditionPoolProblem(result.pool, result.heroes)).toBeNull();
 });
-it("R26黄金：第四负面只能替换已有正面，不能弃新负面或旧负面；陈旧选择拒绝", () => {
+it("黄金：第四负面只能替换已有正面，不能弃新负面或旧负面；陈旧选择拒绝", () => {
   const party = [{ ...hero, quirkIds: ["quirk:p001", "quirk:p002", "quirk:p018"] }];
   const result = gainNegativeQuirk(ordered(party), party, hero.id, 11, 0);
   if (result.status !== "resolved") throw new Error(result.reason);
@@ -84,7 +84,7 @@ it("R26黄金：第四负面只能替换已有正面，不能弃新负面或旧�
     "refused",
   );
 });
-it("R26黄金：已有三负面时第四张导致madness永久死亡，保持三卡与全池守恒", () => {
+it("黄金：已有三负面时第四张导致madness永久死亡，保持三卡与全池守恒", () => {
   const party = [{ ...hero, quirkIds: ["quirk:p018", "quirk:p019", "quirk:p020"] }];
   const result = gainNegativeQuirk(ordered(party), party, hero.id, 11, 0);
   if (result.status !== "resolved") throw new Error(result.reason);

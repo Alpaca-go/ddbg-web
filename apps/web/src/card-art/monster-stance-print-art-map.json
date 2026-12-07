@@ -8,7 +8,7 @@
       "Kyries 2026-10-19: whole-board display only (no per-stance strip crops).",
       "pngRel paths are relative to .cache/print-card-art/ after export-print-card-art.mjs.",
       "UI uses TrimBox PNG as a single raster; stance highlights are CSS overlays only.",
-      "R-048: map stores no invented crop rectangles or icon geometry from the board."
+      "map stores no invented crop rectangles or icon geometry from the board."
     ]
   },
   "boards": [

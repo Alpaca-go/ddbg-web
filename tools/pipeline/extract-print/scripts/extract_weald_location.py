@@ -98,7 +98,7 @@ def review(raw, print_root, output):
         "article{background:white;margin:24px 0;padding:20px}"
         "section{display:grid;grid-template-columns:1fr 1fr;gap:24px}"
         "img{max-width:100%;max-height:650px}pre{white-space:pre-wrap;overflow-wrap:anywhere}"
-        "</style><h1>Weald 地点卡面审阅 · Q-186</h1>"
+        "</style><h1>Weald 地点卡面审阅</h1>"
         "<p>私有本地审阅图，不提交仓库。图标 token 仅是本批聚类标识，不表示其含义。"
         "按印刷页核对文字、图标与几何；副本页码保留在标题中，此处展示首份副本。</p>"
         + "<a href='#icons'>图标待核对</a> · " + nav + "".join(sections + icon_sections)

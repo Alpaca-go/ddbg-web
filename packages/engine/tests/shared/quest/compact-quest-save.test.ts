@@ -105,7 +105,7 @@ describe("QuestSave v2 compact rule-state projection", () => {
             active: {
               roomId: "room-0",
               cardId: "room:p001",
-              blockedReason: "旧停点说明文案（R-048）",
+              blockedReason: "旧停点说明文案",
             },
           },
         },

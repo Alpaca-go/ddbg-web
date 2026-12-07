@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createRng, rollD10, selectMonsterSkill } from "../../../src/index";
 import type { MonsterStanceCardView, MonsterStanceGroup, SkillStance } from "../../../src/index";
 
-// 规则书 R22 / 说明书 §6.10 示例；仅作黄金夹具，不回填真实游戏数据。
+// 规则书 说明书 §6.10 示例；仅作黄金夹具，不回填真实游戏数据。
 const defender: MonsterStanceCardView = {
   verification: { unverified: false },
   skills: [{ slot: 1 }, { slot: 2 }, { slot: 3 }],
@@ -23,7 +23,7 @@ const selected = (skillSlot: number, roll: number | null = null) => ({
   roll,
 });
 
-describe("怪物姿态选招（R-015、R17、R22、R24）", () => {
+describe("怪物姿态选招", () => {
   it("Defender 远程 / 支援固定用技能 3，不需要选招骰", () => {
     expect(selectMonsterSkill(defender, ["ranged"])).toEqual(selected(3));
     expect(selectMonsterSkill(defender, ["support"], 10)).toEqual(selected(3));
@@ -39,7 +39,7 @@ describe("怪物姿态选招（R-015、R17、R22、R24）", () => {
     }
   });
 
-  it("R24 Acolyte 的三段骰表边界", () => {
+  it("Acolyte 的三段骰表边界", () => {
     const acolyte: MonsterStanceCardView = {
       ...defender,
       stanceGroups: [

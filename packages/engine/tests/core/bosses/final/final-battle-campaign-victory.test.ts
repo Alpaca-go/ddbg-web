@@ -63,7 +63,7 @@ function playToCampaignEnd(): {
   return { state, commands, events, forms };
 }
 
-it("III 级队伍固定指令结算到合法终点，胜负由战斗决定（R-190）", () => {
+it("III 级队伍固定指令结算到合法终点，胜负由战斗决定", () => {
   const run = playToCampaignEnd();
   if (run.state.dungeon?.campaignFailure) {
     expect(run.state.dungeon.campaignFailure).toBe("bossQuestHeroesDefeated");

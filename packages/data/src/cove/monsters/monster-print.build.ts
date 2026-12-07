@@ -46,7 +46,7 @@ type PrintedAttack = {
   readonly effect_lines: Parameters<typeof coveEffectSignatures>[0];
 };
 
-/** R-COVE-230：对照已核准的印刷字段。 */
+/** 对照已核准的印刷字段。 */
 export function matchesCoveAttackPrint(skill: PrintedAttack, entry: CoveMonsterAttack): boolean {
   const number = (label: string) =>
     skill.unlabeled_numbers.find(

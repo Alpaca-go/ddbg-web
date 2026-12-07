@@ -78,7 +78,7 @@ const tileShape = z.strictObject({
   ),
 });
 
-// R-167仅批准图面，Boss运行时准入仍单独核实。
+// 仅批准图面，Boss运行时准入仍单独核实。
 export const approvedProphetRoom = tileShape.parse({
   id: "room_tile:ruins:11",
   rawId: "dungeon_tile:p006",
@@ -200,5 +200,5 @@ export const approvedProphetRoom = tileShape.parse({
 const approvedProjection = JSON.stringify(approvedProphetRoom);
 export const prophetRoomSchema = tileShape.superRefine((tile, ctx) => {
   if (JSON.stringify(tile) !== approvedProjection)
-    ctx.addIssue({ code: "custom", message: "R-167获批几何、部署或来源漂移" });
+    ctx.addIssue({ code: "custom", message: "已核准几何、部署或来源漂移" });
 });

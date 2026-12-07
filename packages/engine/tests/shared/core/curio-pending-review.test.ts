@@ -52,7 +52,7 @@ function hazardCurioState(seed = 1237): GameState {
   }).state;
 }
 
-it("生产 curio.json：24 张效果行均已核实（R-064），无 R-048 null 停点行", () => {
+it("生产 curio.json：24 张效果行均已核实，无 null 停点行", () => {
   expect(cards).toHaveLength(24);
   for (const card of cards) {
     const unknown = card.rows.filter((r) => r.effect === null);
@@ -60,7 +60,7 @@ it("生产 curio.json：24 张效果行均已核实（R-064），无 R-048 null 
   }
 });
 
-it("R-048：无 Torch p21 仍停在疾病依赖，不把半张卡当可审", () => {
+it("无 Torch p21 仍停在疾病依赖，不把半张卡当可审", () => {
   expect(cards.find((c) => c.id === "curio:p021")!.rows.map((r) => r.effect!.type)).toEqual([
     "stress",
     "status",
@@ -69,7 +69,7 @@ it("R-048：无 Torch p21 仍停在疾病依赖，不把半张卡当可审", () 
   ]);
 });
 
-it("R-068 / Q-61：地牢内 Curio 抽空在扣 Torch 前拒抽，不洗回弃牌", () => {
+it("地牢内 Curio 抽空在扣 Torch 前拒抽，不洗回弃牌", () => {
   const base = hazardCurioState(),
     d = base.dungeon!;
   const exhausted = {
@@ -86,7 +86,7 @@ it("R-068 / Q-61：地牢内 Curio 抽空在扣 Torch 前拒抽，不洗回弃�
   expect(result.state).toBe(exhausted);
   expect(result.events[0]).toMatchObject({
     type: "commandRefused",
-    message: expect.stringMatching(/R-068|不洗回/),
+    message: expect.stringMatching(/不洗回/),
   });
   expect(result.state.dungeon!.curio!.deck).toEqual([]);
   expect(result.state.dungeon!.explorationSetup!.provisions).toEqual(

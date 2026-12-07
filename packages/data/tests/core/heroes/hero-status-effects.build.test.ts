@@ -9,7 +9,7 @@ import * as dataFiles from "../../../src/shared/write-files";
 
 const cards = loadNormalizedCorebox().hero_skill.cards;
 
-describe("逐卡核实的状态持续时间（R20–21 / R-048）", () => {
+describe("逐卡核实的状态持续时间", () => {
   it("按位置核准未入词典的图样，并从同一条记录编译 Open Vein 的结算参数", () => {
     const source = heroSourcePaths("core");
     const raw = rawFileSchema.parse(dataFiles.readDataJson(source.skillRaw));
@@ -54,7 +54,7 @@ describe("逐卡核实的状态持续时间（R20–21 / R-048）", () => {
     }
   });
 
-  it("核实逐卡审校后的状态覆盖，原未命名数字不变（R-208 至 R-212）", () => {
+  it("核实逐卡审校后的状态覆盖，原未命名数字不变（至）", () => {
     const annotated = cards.filter((card) => card.rules?.statuses !== undefined);
     expect(annotated).toHaveLength(230);
     expect(annotated.every((card) => !card.verification.unverified)).toBe(true);

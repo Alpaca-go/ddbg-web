@@ -67,7 +67,7 @@ const tileShape = z.strictObject({
   ),
 });
 
-// R-165仅批准图面，最终战形态切换与Boss运行时准入仍单独核实。
+// 仅批准图面，最终战形态切换与Boss运行时准入仍单独核实。
 export const approvedAncestorRoom = tileShape.parse({
   id: "room_tile:darkest:12",
   rawId: "dungeon_tile:p014",
@@ -138,5 +138,5 @@ export const approvedAncestorRoom = tileShape.parse({
 const approvedProjection = JSON.stringify(approvedAncestorRoom);
 export const ancestorRoomSchema = tileShape.superRefine((tile, ctx) => {
   if (JSON.stringify(tile) !== approvedProjection)
-    ctx.addIssue({ code: "custom", message: "R-165获批几何、部署或来源漂移" });
+    ctx.addIssue({ code: "custom", message: "已核准几何、部署或来源漂移" });
 });

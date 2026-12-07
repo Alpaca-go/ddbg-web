@@ -21,7 +21,7 @@ const finish = (state: GameState, dungeon: DungeonState, message: string): Apply
   events: [{ type: "dungeonUpdated", message }],
 });
 
-/** R10 / R12 / R14：完整牌池只洗一次；Torch 先弃，随后才揭示顶牌，抽空不擅自洗回。 */
+/** 完整牌池只洗一次；Torch 先弃，随后才揭示顶牌，抽空不擅自洗回。 */
 export function drawDungeonCurio(state: GameState, rollId: string, optionId: string): ApplyResult {
   let d = state.dungeon!;
   const c = d.curio;
@@ -164,7 +164,7 @@ export function drawDungeonCurio(state: GameState, rollId: string, optionId: str
   return result;
 }
 
-/** R12 / R18：Wild 的决定沿用已掷骰，整卡奖励在选择完成后提交一次。 */
+/** Wild 的决定沿用已掷骰，整卡奖励在选择完成后提交一次。 */
 export function resolveDungeonCurioProvisionChoice(
   state: GameState,
   face: ProvisionFace,

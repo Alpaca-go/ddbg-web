@@ -10,15 +10,15 @@ export type SpawnCard = {
 };
 export type SpawnPlacement = SpawnCard & { readonly stance: SkillStance; readonly areaId: string };
 
-/** R17、R-029 / R-052 / R-058：已知顺序牌堆，每个实例为实际一张卡，不另掷骰。 */
+/** 已知顺序牌堆，每个实例为实际一张卡，不另掷骰。 */
 export function spawnMonsters(
   deck: readonly SpawnCard[],
   starts: Readonly<Record<SkillStance, string>>,
   options?: {
     readonly allowUnverified?: boolean;
-    /** 为 true 时消耗牌序但不落位（实例进入 remaining，R-048 守恒）。 */
+    /** 为 true 时消耗牌序但不落位（实例进入 remaining 守恒）。 */
     readonly skipSpawn?: (card: SpawnCard) => boolean;
-    /** R-029：补怪时保留已有姿态，必要时按同一大型怪替换规则处理。 */
+    /** 补怪时保留已有姿态，必要时按同一大型怪替换规则处理。 */
     readonly initial?: readonly SpawnPlacement[];
   },
 ):

@@ -23,7 +23,7 @@ const STAT_FRONT =
 const STAT_BACK =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_100x180_Hero_STAT_BACK.pdf";
 
-/** TDH 免疫栏标题装饰；不入词典，不参与 STAT 核实（R-048 / Q-105）。 */
+/** TDH 免疫栏标题装饰；不入词典，不参与 STAT 核实。 */
 const coveAttributesSchema = z.strictObject({
   rawId: z.string().regex(/^hero_stat:cove:(flagellant|man-at-arms):p00[12]$/),
   face: z.enum(["front", "back"]),
@@ -34,7 +34,7 @@ const coveAttributesSchema = z.strictObject({
   speed: z.int().nonnegative(),
 });
 
-/** R-105、R-215：Cove 六面 STAT 的速度按移动栏鞋印计数。 */
+/** Cove 六面 STAT 的速度按移动栏鞋印计数。 */
 const approvedCoveHeroStatsRows: readonly HeroAttributeApprovalRow[] = [
   ["hero_stat:cove:flagellant:p001", "front", "FLAGELLANT", 1, 12, 2, 2],
   ["hero_stat:cove:flagellant:p001", "back", "FLAGELLANT", 2, 16, 3, 3],
@@ -63,7 +63,6 @@ export const coveHeroStatCardSchema = coveAttributesSchema
       page: z.int().positive(),
     }),
     attributesVerified: z.literal(true),
-    approval: z.literal("kyries_review_2026-10-24"),
     /** 规则语义（新命名空间）：只放引擎要执行的解释，不放印刷原文。 */
     rules: coveHeroStatRulesSchema.optional(),
     lines: z.array(z.string()),
@@ -73,7 +72,7 @@ export const coveHeroStatCardSchema = coveAttributesSchema
   .strict()
   .superRefine((card, ctx) => {
     if (card.rules?.higherConditionDefence && !readHigherHeroDefence(card))
-      ctx.addIssue({ code: "custom", message: "英雄防御超出逐卡核准（R-215）" });
+      ctx.addIssue({ code: "custom", message: "英雄防御超出逐卡核准" });
   });
 
 export type CoveHeroStatCard = z.infer<typeof coveHeroStatCardSchema>;
@@ -130,7 +129,6 @@ export function buildCoveHeroStats(
       id: `${attributes.rawId}:${attributes.face}`,
       source: { file: face.file, page: face.page },
       attributesVerified: true,
-      approval: "kyries_review_2026-10-24",
       ...(higherDefence ? { rules: { higherConditionDefence: higherDefence } } : {}),
       lines: face.lines.map((line) => line.text),
       icons: icons.map((entry) => {

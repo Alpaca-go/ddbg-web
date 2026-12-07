@@ -57,7 +57,7 @@ function questMonsterSpawnCard(
   return candidates.find((entry) => entry.instanceId === picked) ?? candidates[0];
 }
 
-/** 任务指定实例 / R-197 Curio 守卫不在当前 DL 牌堆内时，仅出现在 active，不计入 remaining。 */
+/** 任务指定实例 Curio 守卫不在当前 DL 牌堆内时，仅出现在 active，不计入 remaining。 */
 export function questMonsterOutsidePoolInstanceIds(d: DungeonState): readonly string[] {
   const active = d.monsterPool?.active;
   if (!active || active.roomId !== d.position) return [];
@@ -116,7 +116,7 @@ export function questMonsterDeploymentMatchesPlan(
   );
 }
 
-/** QUEST p9/p13：按计划生成指定怪物；不洗牌、不填满四姿态、不推断额外生成（R-048）。 */
+/** QUEST p9/p13：按计划生成指定怪物；不洗牌、不填满四姿态、不推断额外生成。 */
 export function prepareQuestMonsterDeployment(
   state: GameState,
   deployment: Readonly<Record<SkillStance, string>>,

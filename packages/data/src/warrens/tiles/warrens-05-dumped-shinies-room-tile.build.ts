@@ -7,7 +7,6 @@ export const warrens05RoomTile = tile({
   name: "Dumped Shinies",
   geometryVerified: true,
   geometryComplete: true,
-  pendingReview: [],
   heroes: { aggressive: "I", defensive: "I", ranged: "I", support: "I" },
   monsters: { aggressive: "E", defensive: "F", ranged: "A", support: "C" },
   lootAreas: [],

@@ -91,7 +91,7 @@ export function payRoomTrinketCost(
   return removeCasualties(pressure, pressureCasualties(b, pressure));
 }
 
-/** R26、R-065：T5的两个行动在成功抽牌时只扣一次，每场只允许一次。 */
+/** T5的两个行动在成功抽牌时只扣一次，每场只允许一次。 */
 export function lootTreasureChest(state: GameState, actorId: string): ApplyResult {
   const original = state.battle,
     turn = original?.encounter?.turn,

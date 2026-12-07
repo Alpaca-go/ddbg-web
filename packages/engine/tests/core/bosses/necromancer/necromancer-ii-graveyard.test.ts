@@ -69,7 +69,7 @@ const guard: Command = {
 };
 const virtue: Command = { ...guard, serviceId: "graveyardVirtue" };
 
-describe("C-019 / R-125 · Haunted Graveyard", () => {
+describe("C-019 · Haunted Graveyard", () => {
   it("唯一最低：姿态序四骰一次，输入不变、确定性与 JSON 往返，重复首日命令拒绝", () => {
     const initial = setup(),
       before = structuredClone(initial),
@@ -232,7 +232,7 @@ describe("C-019 / R-125 · Haunted Graveyard", () => {
     expect(ordinary.state.dungeon!.cursor).toBe(0);
     expect(ordinary.state.dungeon!.hamlet!.hauntedGraveyard).toBeUndefined();
   });
-  it("R-092：守卫阵亡后取消个人义务，替补不继承旧身份的守卫", () => {
+  it("守卫阵亡后取消个人义务，替补不继承旧身份的守卫", () => {
     const d = ok(setup(), roll).state.dungeon!;
     expect(
       isHauntedGraveyardGuard(

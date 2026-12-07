@@ -3,13 +3,13 @@ import type { BasicQuestId, CampaignLevel } from "../../../../data/src/shared/qu
 /** 引擎内 Boss 脚本标识；与印刷 monster id 分离，避免未核实卡面硬编码。 */
 export type BossScriptId = `boss:${string}`;
 
-/** Boss 战与普通遭遇的差异（规则书 §14、R-044）。 */
+/** Boss 战与普通遭遇的差异（规则书 §14）。 */
 export type BossBattleRules = {
   /** false = Boss 战不计轮数、不触发第 4 轮撤退。 */
   readonly countsRounds: boolean;
   /** false = Boss 任务战斗不可逃跑（待 encounter 接线）。 */
   readonly allowsRetreat: boolean;
-  /** true = 英雄全灭可能触发战役失败（R-044）；运行时未接。 */
+  /** true = 英雄全灭可能触发战役失败；运行时未接。 */
   readonly campaignFailOnPartyWipe: boolean;
 };
 
@@ -72,7 +72,7 @@ export type BossThreatPassiveDungeonOk =
   | {
       readonly status: "ok";
       readonly effect: "stressOnHeroProvisionUse";
-      /** R-267 高等级指定补给；缺失保留历史行为。 */
+      /** 高等级指定补给；缺失保留历史行为。 */
       readonly provisions?: readonly string[];
       readonly stressDelta: number;
       readonly sourceAbilityCardId: string;
@@ -307,7 +307,7 @@ export type CollectorCollectedPart = "manAtArms" | "highwayman" | "vestal";
 export type BossSummonOk = BossHookOk<{
   readonly summonMonsterCardId: string;
   readonly miniaturePlacement: BossSummonPlacement;
-  /** R39 / R-034：Collector 等写明姿态时指定（Fanatic Pyre → ranged）。 */
+  /** Collector 等写明姿态时指定（Fanatic Pyre → ranged）。 */
   readonly fixedStance?: "aggressive" | "defensive" | "ranged" | "support";
   readonly oneBodyPart?: FleshOneBodyPart;
   readonly collectedPart?: CollectorCollectedPart;
@@ -417,7 +417,7 @@ export type BossWilburMarkContext = {
 
 export type BossIntoThePotOk = {
   readonly status: "ok";
-  /** 锅 Empty 时 Hag 每轮首次行动强制 Into the Pot!（42415 / spec §14.5 R39）。 */
+  /** 锅 Empty 时 Hag 每轮首次行动强制 Into the Pot!（42415 / spec §14.5）。 */
   readonly effect: "forceIntoThePotWhileCauldronEmptyEachTurn";
   /** Hag 战斗卡 slot；Weald extract 入库前由常量 + 测试夹具对齐。 */
   readonly skillSlot: number;
@@ -440,7 +440,7 @@ export type BossCombatEntryRefs = {
 };
 
 export type BossScriptHooks = {
-  /** Boss Abilities 威胁面 · 地牢侧（R11、R35）。 */
+  /** Boss Abilities 威胁面 · 地牢侧。 */
   readonly threatPassiveDungeon?: BossHookHandler<
     BossThreatPassiveContext,
     BossThreatPassiveDungeonResult
@@ -455,32 +455,32 @@ export type BossScriptHooks = {
     BossFaceTheThreatContext,
     BossFaceTheThreatEmbarkResult
   >;
-  /** R36 / R-121：目标 + 2 随机非目标入 Boss 三格；布置 hold。 */
+  /** 目标 + 2 随机非目标入 Boss 三格；布置 hold。 */
   readonly bossSlotPlacement?: BossHookHandler<BossSlotPlacementContext, BossSlotPlacementResult>;
   /** 本怪物回合行动次数（G-05 多行动）；默认 1，完整 AI 未接。 */
   readonly monsterTurnActionCount?: BossHookHandler<
     BossMonsterTurnContext,
     BossHookOk<number> | BossHookStubResult
   >;
-  /** R31 / R11 召唤；姿态轨、先攻等 hold。 */
+  /** 召唤；姿态轨、先攻等 hold。 */
   readonly summon?: BossHookHandler<BossSummonContext, BossSummonResult>;
-  /** Fanatic · Sentence Rendered：回合开始替代选招（spec §14.5 R39）。 */
+  /** Fanatic · Sentence Rendered：回合开始替代选招（spec §14.5）。 */
   readonly sentenceRendered?: BossHookHandler<
     BossSentenceRenderedContext,
     BossSentenceRenderedResult
   >;
-  /** Fanatic · 同区将英雄丢入 Pyre 区域（Sentence Rendered 命中分支；spec §14.5 R39）。 */
+  /** Fanatic · 同区将英雄丢入 Pyre 区域（Sentence Rendered 命中分支；spec §14.5）。 */
   readonly pitToss?: BossHookHandler<BossSentenceRenderedContext, BossPitTossResult>;
   /** The Flesh · One Body：每轮开始部位 morph（随机表 hold 时运行时拒绝）。 */
   readonly oneBodyMorph?: BossHookHandler<BossOneBodyMorphContext, BossOneBodyMorphResult>;
-  /** Collector · Collect All：回合开始无 Collected 时替代选招（spec §14.5 R39）。 */
+  /** Collector · Collect All：回合开始无 Collected 时替代选招（spec §14.5）。 */
   readonly collectAll?: BossHookHandler<BossCollectAllContext, BossCollectAllResult>;
-  /** Prophet · Calamitous Prognostication：每轮首次行动掷 4d10 放木长椅（spec §14.5 R38–R39）。 */
+  /** Prophet · Calamitous Prognostication：每轮首次行动掷 4d10 放木长椅（spec §14.5）。 */
   readonly calamitousPrognostication?: BossHookHandler<
     BossCalamitousPrognosticationContext,
     BossCalamitousPrognosticationResult
   >;
-  /** Prophet · Rubble of Ruin：每轮第 3 次行动强制技能 3（spec §14.5 R38–R39）。 */
+  /** Prophet · Rubble of Ruin：每轮第 3 次行动强制技能 3（spec §14.5）。 */
   readonly rubbleOfRuin?: BossHookHandler<
     BossCalamitousPrognosticationContext,
     BossRubbleOfRuinResult
@@ -513,7 +513,7 @@ export type BossHookHandler<C, R> = (context: C) => R;
 export type BossHookStubResult = {
   readonly status: "stub";
   readonly message: string;
-  /** 标明 hold 归属，例如「归任务卡」「R-121」。 */
+  /** 标明 hold 归属，例如「归任务卡」「」。 */
   readonly hold?: string;
 };
 
@@ -538,7 +538,7 @@ export type BossFaceTheThreatEmbarkResult =
 export type BossSlotPlacementPlan = {
   readonly layoutId: string;
   readonly bossSlotNodeIds: readonly string[];
-  /** R-121 / spec §5.1：目标房代币 + 2 张随机非目标洗入三格（算法语义；RNG 写入 hold）。 */
+  /** spec §5.1：目标房代币 + 2 张随机非目标洗入三格（算法语义；RNG 写入 hold）。 */
   readonly placementAlgorithm: "objectivePlusTwoRandomNonObjective";
   readonly rulesRef: readonly string[];
   /** 节点校验已通过；洗牌与 room token 写入 dungeon 仍 hold。 */

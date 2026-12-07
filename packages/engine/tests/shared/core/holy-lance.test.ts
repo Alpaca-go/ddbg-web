@@ -92,7 +92,7 @@ function ready(roll = 2): GameState {
 }
 const play = { type: "playHeroSkill", actorId: "c", targetId: "m", skillId: lance.id } as const;
 
-describe("Holy Lance I 完整效果（SKILLS_FRONT p16、R20–21、R-017 / R-020 / R-026 / R-048）", () => {
+describe("Holy Lance I 完整效果（SKILLS_FRONT p16）", () => {
   it("对 Unholy 命中 / 暴击只加一次，其他类型不加；先加伤再防护和反击", () => {
     for (const tags of [["Unholy"], ["Unholy", "Unholy"], ["Human"]])
       for (let roll = 1; roll <= 10; roll++)

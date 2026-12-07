@@ -14,7 +14,7 @@ import {
 } from "../../../../src/weald/bosses/hag/hag-i-content";
 import { resolveScriptIdForDescriptionCard } from "../../../../src/core/bosses/threat-description-catalog";
 
-it("R-254 运行能力 ID 对齐三个真实印刷来源，保留选包闸门", () => {
+it("运行能力 ID 对齐三个真实印刷来源，保留选包闸门", () => {
   expect([
     HAG_I_DESCRIPTION_ABILITY_CARD_ID,
     HAG_I_COMBAT_ABILITY_CARD_ID,

@@ -2,7 +2,7 @@ import type { RawFile } from "../../shared/extract/raw";
 import { basicQuests } from "../../shared/quests/basic-quests";
 import { questCardsSchema } from "./quest-cards";
 
-/** R15 / QUEST：休息点与既有出征定义交叉核对，图标仍保留原始占位。 */
+/** QUEST：休息点与既有出征定义交叉核对，图标仍保留原始占位。 */
 export function buildQuestCards(raw: RawFile) {
   if (raw.category !== "quest" || raw.cards.length !== 19) throw new Error("需要完整核心盒任务卡");
   return questCardsSchema.parse({

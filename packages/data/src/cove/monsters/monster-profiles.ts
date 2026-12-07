@@ -208,5 +208,5 @@ const profiles = [
 ];
 
 export const COVE_MONSTER_PROFILES = profiles.map((profile) =>
-  coveMonsterProfileSchema.parse({ ...profile, ruling: "R-COVE-232" }),
+  coveMonsterProfileSchema.parse(profile),
 );

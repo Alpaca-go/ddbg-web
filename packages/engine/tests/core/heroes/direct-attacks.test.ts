@@ -119,7 +119,7 @@ it.each(reviewed)("$id 的公开命令只需核准规则，非法规则原子拒
             attack!.monsterTargets,
           ),
         };
-  // Q-174 restores a previously skipped effect; compare against the corrected card.
+  // restores a previously skipped effect; compare against the corrected card.
   const referenceSkill = card.name === "Exsanguinate" ? card : { ...card, rules: legacyRules };
   const legacy = applyCommand(fixture(referenceSkill), play);
   const migrated = applyCommand(fixture(stripped), play);
@@ -513,7 +513,7 @@ it.each([
   ["hero_skill:cove:h13:p259", 3, 2, 3, 4, 7],
   ["hero_skill:cove:h13:p260", 5, 3, 3, 6, 9],
   ["hero_skill:cove:h13:p261", 7, 3, 4, 8, 12],
-] as const)("%s 按 Q-174 结算自疗、减益和命中流血", (id, heal, bleed, turns, hit, critical) => {
+] as const)("%s 结算自疗、减益和命中流血", (id, heal, bleed, turns, hit, critical) => {
   const card = reviewed.find((entry) => entry.id === id)!;
   const attack = card.rules!.directAttack!;
   const skill = {

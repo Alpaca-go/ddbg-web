@@ -101,7 +101,7 @@ function fixture(stress = 0): GameState {
   };
 }
 
-describe("R-264 Whispering Woods 轮开始压力", () => {
+describe("Whispering Woods 轮开始压力", () => {
   it("首轮触发，抽先攻不重复；受控第二轮检查点与JSON回放一致", () => {
     const state = fixture();
     const before = structuredClone(state);

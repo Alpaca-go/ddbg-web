@@ -41,7 +41,7 @@ export function shriekerMechanismFixture() {
       faceTheThreatEmbarkPlan: {
         questId: "quest:p019",
         resolvedScriptId: "boss:weald:shrieker:1",
-        roomPlacement: "edgeRoomsR30",
+        roomPlacement: "edgeRooms",
         layoutWiringHold: "明确机制夹具",
         combatEntry: SHRIEKER_I_DEPLOYMENT_ENTRY,
       },

@@ -43,7 +43,7 @@ const dungeonStub = (broughtBack = 0) =>
     necroticFungusBroughtBackCount: broughtBack,
   }) as import("../../../src/shared/dungeon/dungeon").DungeonState;
 
-describe("Fungal Research brought back / objective（R-246、R-038）", () => {
+describe("Fungal Research brought back / objective", () => {
   it("统计已砸毁真菌，living 不计入", () => {
     const b = battleStub([
       fungusEntity("f1", true),

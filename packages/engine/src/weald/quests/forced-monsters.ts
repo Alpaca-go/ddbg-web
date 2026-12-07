@@ -89,7 +89,7 @@ export function prepareForcedWealdTaskMonsters(
   let extraDraws = 0;
   let spawned = spawnMonsters(only ? forced : [...forced, ...deck], deployment);
   if (spawned.type === "refused") return refuse(spawned.reason);
-  // R-029 的后续大型怪可能挤掉首放的小型指定怪；此时按 R-265 满栏随机替换，
+  // 的后续大型怪可能挤掉首放的小型指定怪；此时 满栏随机替换，
   // 再从剩余真实牌序补空位，不筛牌、重洗或改成重抽种子。
   const discarded = [...spawned.discarded];
   for (const card of forced) {

@@ -12,7 +12,7 @@ const rows = [
     { objective: 3, empty: 1, dark: 1, treasure: 2, trap: 1 },
     "swineSkiverSlain",
     1,
-    ["Q-WARRENS-08", "Q-WARRENS-09"],
+    ["目标房与 Swine Skiver 生成规则待印核"],
   ],
   [
     7,
@@ -22,7 +22,7 @@ const rows = [
     { objective: 3, curio: 1, dark: 2, trap: 2 },
     "largeMonsterSlain",
     1,
-    ["Q-WARRENS-10", "Q-WARRENS-11"],
+    ["目标房与大型怪物击杀规则待印核"],
   ],
   [
     8,
@@ -32,7 +32,7 @@ const rows = [
     { empty: 3, curio: 1, lair: 1, treasure: 1, trap: 2 },
     "swineSkiverSlain",
     1,
-    ["Q-WARRENS-12"],
+    ["Swine Skiver 触发与击杀规则待印核"],
   ],
   [
     9,
@@ -42,7 +42,7 @@ const rows = [
     { empty: 1, dark: 1, curio: 1, lair: 2, treasure: 2, trap: 1 },
     "roomsCleared",
     2,
-    ["Q-WARRENS-02"],
+    ["清房 XP 与分布图标待印核"],
   ],
   [
     10,
@@ -52,7 +52,7 @@ const rows = [
     { empty: 1, dark: 1, curio: 1, lair: 3, trap: 2 },
     "lairCleared",
     1,
-    ["Q-WARRENS-03", "Q-WARRENS-13"],
+    ["巢穴清场与特殊遭遇规则待印核"],
   ],
   [
     11,
@@ -62,7 +62,7 @@ const rows = [
     { curio: 2, objective: 2, lair: 2, trap: 2 },
     "roomsCleared",
     2,
-    ["Q-WARRENS-14", "Q-WARRENS-15"],
+    ["目标房与清房规则待印核"],
   ],
   [
     12,
@@ -72,7 +72,7 @@ const rows = [
     { dark: 2, curio: 1, lair: 3, trap: 2 },
     "lairCleared",
     1,
-    ["Q-WARRENS-16"],
+    ["巢穴首领生成与规则待印核"],
   ],
   [
     13,
@@ -82,7 +82,7 @@ const rows = [
     { objective: 3, empty: 2, dark: 1, treasure: 1, trap: 1 },
     "objectiveCleared",
     1,
-    ["Q-WARRENS-07", "Q-WARRENS-17"],
+    ["目标房清理与特殊规则待印核"],
   ],
   [
     14,
@@ -92,7 +92,7 @@ const rows = [
     { empty: 2, objective: 1, lair: 3, trap: 2 },
     "lairCleared",
     1,
-    ["Q-WARRENS-18", "Q-WARRENS-19"],
+    ["目标房与巢穴特殊规则待印核"],
   ],
   [
     15,
@@ -102,7 +102,7 @@ const rows = [
     { dark: 1, curio: 1, empty: 1, lair: 2, trap: 3 },
     "lairCleared",
     1,
-    ["Q-WARRENS-20", "Q-WARRENS-21"],
+    ["鼓声触发与巢穴规则待印核"],
   ],
 ] as const;
 
@@ -160,7 +160,7 @@ export function buildWarrensHigherQuests(raw: RawFile) {
       },
       xp: { subject, per, cap: 3 as const },
       pendingConfirmation: [...pending],
-      verifiedRules: [] as string[],
+      rulesVerified: false as const,
       runtimeReady: false as const,
     };
   });

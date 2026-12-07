@@ -10,7 +10,7 @@ import { SCENARIO_SEED_SEARCH_LIMIT } from "./scenario-seed-search";
 
 /**
  * 自然两任务攒满 4XP 后停在第二轮村庄 heroActions，供 Guild 升级验收。
- * Scout Ahead 四房 2XP → 出征 Wipe ‘Em Out 两巢穴 2XP（规格书 §13.1 / R-038，QUEST p1–p2）。
+ * Scout Ahead 四房 2XP → 出征 Wipe ‘Em Out 两巢穴 2XP（规格书 §13.1，QUEST p1–p2）。
  * 第一轮村庄全部使用真实看守人/Zealous Speech命令，不注入准备结束状态。
  */
 export function twoQuestGuildPathForSeed(sources: CoreQuestSources, seed: number) {
@@ -91,7 +91,7 @@ export function twoQuestGuildPathForSeed(sources: CoreQuestSources, seed: number
   const actorId = currentHamletHero(game)!.id;
   const guildProbe = applyCommand(game, { type: "visitGuild", actorId });
   if (guildProbe.events.some((e) => e.type === "commandRefused"))
-    throw new Error("公会访问顺序不满足 R33/34");
+    throw new Error("公会访问顺序不满足规则");
   const diseased = withNaturalDisease(game, actorId);
   let probe = diseased;
   for (let i = 0; i < 12; i++) {

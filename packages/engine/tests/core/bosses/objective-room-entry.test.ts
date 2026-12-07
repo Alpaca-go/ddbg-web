@@ -28,7 +28,7 @@ function atObjective(
       position: d.rooms.find((r) => r.kind === "objective")!.id,
       faceTheThreatEmbarkPlan: {
         ...requireFaceTheThreatEmbarkPlanForSandbox(context),
-        roomPlacement: "edgeRoomsR30",
+        roomPlacement: "edgeRooms",
       },
     },
   };

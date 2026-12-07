@@ -45,7 +45,7 @@ const abilities = base.shape.abilities.extend({
   }),
 });
 
-/** R-268 先行实现目录；同名参考卡不增加召唤实体，最终逐项核对另记。 */
+/** 先行实现目录；同名参考卡不增加召唤实体，最终逐项核对另记。 */
 export const wealdPounderHigherContentSchema = z
   .strictObject({
     schema: z.literal("ddbg-weald-pounder-higher-v1"),

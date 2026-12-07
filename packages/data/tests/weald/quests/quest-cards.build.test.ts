@@ -25,7 +25,7 @@ const read = (file: string): unknown =>
 const raw = rawFileSchema.parse(read("extract/extension/weald/raw/quest.json"));
 const built = loadNormalizedWealdLevelOneQuestCards();
 
-describe("Weald I 级五张任务规范化（R-240–R-249）", () => {
+describe("Weald I 级五张任务规范化", () => {
   it("重建结果与提交的 quest_cards.json 一致", () => {
     expect(
       wealdQuestCardsSchema.parse(read("normalized/extension/weald/quest_cards.json")),

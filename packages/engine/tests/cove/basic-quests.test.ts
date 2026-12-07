@@ -67,22 +67,22 @@ it("选了 Cove 包：沙盒列表含五张，村庄 I 级混合池仍不含 Cov
   }
 });
 
-it("未列入生产路径时仍拒绝；p001–p005 正式路径（R-272）", () => {
+it("未列入生产路径时仍拒绝；p001–p005 正式路径", () => {
   for (const id of COVE_I_IDS) {
     const quest = basicQuests.find((q) => q.id === id)!;
     expect(quest.expeditionRegion).toBe("cove");
     expect(quest.level).toBe(1);
-    expect(expeditionLocationEmbarkBlockReason(quest.expeditionRegion)).toMatch(/R-272/);
-    expect(sandboxExpeditionEmbarkBlockReason("cove", id, ["core"])).toMatch(/R-272/);
+    expect(expeditionLocationEmbarkBlockReason(quest.expeditionRegion)).toMatch(/正式出征生产路径/);
+    expect(sandboxExpeditionEmbarkBlockReason("cove", id, ["core"])).toMatch(/正式出征生产路径/);
     expect(sandboxExpeditionEmbarkBlockReason("cove", id, ["core", "cove"])).toBeNull();
   }
 });
 
-it("p008–p015 底栏满 8：正式生产路径（R-272）", () => {
+it("p008–p015 底栏满 8：正式生产路径", () => {
   for (const id of COVE_HIGHER_EMBARKABLE) {
     const quest = basicQuests.find((q) => q.id === id)!;
     expect(quest.expeditionRegion).toBe("cove");
-    expect(sandboxExpeditionEmbarkBlockReason("cove", id, ["core"])).toMatch(/R-272/);
+    expect(sandboxExpeditionEmbarkBlockReason("cove", id, ["core"])).toMatch(/正式出征生产路径/);
     expect(sandboxExpeditionEmbarkBlockReason("cove", id, ["core", "cove"])).toBeNull();
   }
 });

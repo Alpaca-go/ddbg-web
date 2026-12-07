@@ -50,7 +50,7 @@ const attack: SkillCombatState = {
 };
 const door = { id: "crusader", life: 17, wounds: 17, dead: false };
 
-describe("技能的有序生命效果接纯死门结算（R20、R21、R29）", () => {
+describe("技能的有序生命效果接纯死门结算", () => {
   it("多次反击先入死门、再掷骰；死亡后不继续掷骰或复活", () => {
     const resolved = resolveHeroSkillEffects(card("p001"), attack, 8);
     const effect = resolved.healthEffects.find((e) => e.source === "riposte")!;

@@ -6,7 +6,7 @@ import { applyCommand } from "../../../src/shared/core/command";
 import { prepareObjectiveRoomBattle } from "../../../src/shared/dungeon/dungeon-objective";
 import { livingNecroticFungus } from "../../../src/weald/quests/necrotic-fungus";
 
-it("R-246/R-252：三目标旁置牌 secured 后不再抽，带回 4 封顶 3 XP 并严格回放", () => {
+it("三目标旁置牌 secured 后不再抽，带回 4 封顶 3 XP 并严格回放", () => {
   const { start, run, points, clearedBattles } = fungalResearchThreeObjectives();
   const starts = points.filter((p) => p.commands.at(-1)?.type === "startDungeonBattle");
   expect(starts).toHaveLength(3);

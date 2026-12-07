@@ -149,7 +149,7 @@ export const warrensCurioCatalogSchema = z
   );
 export const warrensCurioFileSchema = curioFileSchema.extend({ cards: warrensCurioCatalogSchema });
 
-/** R14、R-048：先检查整卡，未知行不能被 Torch 当作负面跳过；保持印刷顺序。 */
+/** 先检查整卡，未知行不能被 Torch 当作负面跳过；保持印刷顺序。 */
 export function planCurioEffects(
   card: CurioCard,
   protectedByTorch: boolean,
@@ -174,7 +174,7 @@ export type CurioResolutionPlan =
   | { readonly status: "pending"; readonly rows: CurioCard["rows"] }
   | { readonly status: "ready"; readonly steps: readonly CurioResolutionStep[] };
 
-/** R-069 / R-220、Q-60：有未核准行则整卡停点；全行就绪后按印刷行序结算（含 Torch 跳过负面）。 */
+/** 有未核准行则整卡停点；全行就绪后按印刷行序结算（含 Torch 跳过负面）。 */
 export function buildCurioResolutionSteps(
   card: CurioCard,
   protectedByTorch: boolean,
@@ -187,7 +187,7 @@ export function buildCurioResolutionSteps(
   };
 }
 
-/** R14：Torch 只抑制负面效果，Buff、正面怪癖与奖励仍结算。 */
+/** Torch 只抑制负面效果，Buff、正面怪癖与奖励仍结算。 */
 export function isNegativeCurioEffect(effect: CurioEffect): boolean {
   return (
     effect.type === "stress" ||

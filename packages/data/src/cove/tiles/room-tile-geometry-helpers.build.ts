@@ -50,7 +50,6 @@ export function mergeCoveTileGeometry(
 ): CoveRoomTileGeometry {
   const base = {
     ...catalog,
-    pendingReview: [],
     deployment: {
       printReview: "verified" as const,
       heroes: layer.heroes,

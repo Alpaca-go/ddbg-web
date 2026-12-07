@@ -22,7 +22,7 @@ const DIE_CUT: Record<
 
 const DIE_WH: readonly [number, number] = [178.71, 237.99];
 
-const GEOMETRY_PENDING = "Q-WARRENS-22：Warrens 立牌 Rubine bbox 待印核（量测 178.71×237.99pt）";
+const GEOMETRY_PENDING = "Warrens 立牌 Rubine bbox 待印核（量测 178.71×237.99pt）";
 
 const COMPONENTS = [
   ["leper", "LEPER"],

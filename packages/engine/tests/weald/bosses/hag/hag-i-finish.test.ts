@@ -44,7 +44,7 @@ function atObjective(): GameState {
       rooms: d.rooms.map((r) => (r.kind === "objective" ? { ...r, revealed: true } : r)),
       faceTheThreatEmbarkPlan: {
         ...requireFaceTheThreatEmbarkPlanForSandbox(threat),
-        roomPlacement: "edgeRoomsR30",
+        roomPlacement: "edgeRooms",
       },
     },
   };
@@ -163,7 +163,7 @@ it.each(["livingPot", "livingHag", "threat", "pack", "mutual", "heroId", "cursor
   },
 );
 
-it("R-256 锅内死亡英雄无棋盘姿态也可交接，存活英雄姿态不回滚", () => {
+it("锅内死亡英雄无棋盘姿态也可交接，存活英雄姿态不回滚", () => {
   const source = victory();
   const deadId = source.dungeon!.heroes[3]!.id;
   const input: GameState = {

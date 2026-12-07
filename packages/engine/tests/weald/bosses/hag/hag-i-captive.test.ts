@@ -67,7 +67,7 @@ function fixture(): GameState {
   };
 }
 
-it("R-255 入锅离板、移除未用先攻与原姿态，后方前移，Full 清伤且无内置防护", () => {
+it("入锅离板、移除未用先攻与原姿态，后方前移，Full 清伤且无内置防护", () => {
   const state = fixture();
   const before = structuredClone(state);
   const result = captureHagIHero(state, "h1");
@@ -114,7 +114,7 @@ it("已行动英雄入锅不删掉其他英雄的剩余先攻；拒绝错误回�
   expect(captureHagIHero(waiting, "h1").state).toBe(waiting);
 });
 
-it("R-255：锅内英雄离板后仍持有疾病，公开命令可继续结算释放", () => {
+it("锅内英雄离板后仍持有疾病，公开命令可继续结算释放", () => {
   const state = fixture();
   const battle = state.battle!;
   const infected = gainDisease(

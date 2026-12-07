@@ -158,7 +158,7 @@ function deployNecromancer(state: GameState, level: NecromancerLevel): ApplyResu
     d.imminentThreatDescriptionCardId !== cfg.description ||
     plan?.questId !== "quest:p019" ||
     plan.resolvedScriptId !== cfg.script ||
-    plan.roomPlacement !== "edgeRoomsR30" ||
+    plan.roomPlacement !== "edgeRooms" ||
     active?.roomId !== d.position ||
     active.cardId !== "room:ruins:10" ||
     active.tileId !== undefined ||

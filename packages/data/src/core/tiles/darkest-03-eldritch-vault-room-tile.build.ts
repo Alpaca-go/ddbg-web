@@ -101,7 +101,7 @@ const tileShape = z.strictObject({
   ),
 });
 
-// R-156：几何与 Eldritch Vault 饰品交互均已接通，可参战。
+// 几何与 Eldritch Vault 饰品交互均已接通，可参战。
 export const approvedEldritchVault = tileShape.parse({
   id: "room_tile:darkest:03",
   rawId: "dungeon_tile:p010",
@@ -199,5 +199,5 @@ export const approvedEldritchVault = tileShape.parse({
 const approvedProjection = JSON.stringify(approvedEldritchVault);
 export const eldritchVaultSchema = tileShape.superRefine((tile, ctx) => {
   if (JSON.stringify(tile) !== approvedProjection)
-    ctx.addIssue({ code: "custom", message: "R-156获批几何、部署或效果来源漂移" });
+    ctx.addIssue({ code: "custom", message: "已核准几何、部署或效果来源漂移" });
 });

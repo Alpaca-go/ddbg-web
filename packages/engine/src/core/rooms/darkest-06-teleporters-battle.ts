@@ -9,7 +9,7 @@ import {
 import { triggerBattlePassive } from "../../shared/battle/battle-passive";
 import { resolveBattlePressure } from "../../shared/core/pressure";
 
-/** R-159：橙星区 A/C/F/H；只投影已确认且 runtimeReady 的 teleporters。 */
+/** 橙星区 A/C/F/H；只投影已确认且 runtimeReady 的 teleporters。 */
 export function teleporterLinkedAreaIds(areas: readonly BattleArea[]): readonly string[] {
   return areas
     .filter((area) => area.teleporter)
@@ -17,7 +17,7 @@ export function teleporterLinkedAreaIds(areas: readonly BattleArea[]): readonly 
     .sort();
 }
 
-/** 实体边之外，橙星区两两虚拟邻接（R-159；不写入 tile.edges）。 */
+/** 实体边之外，橙星区两两虚拟邻接（不写入 tile.edges）。 */
 export function withTeleporterAdjacency(areas: readonly BattleArea[]): readonly BattleArea[] {
   const links = teleporterLinkedAreaIds(areas);
   if (links.length < 2) return areas;
@@ -34,7 +34,7 @@ export function withTeleporterAdjacency(areas: readonly BattleArea[]): readonly 
 }
 
 /**
- * R-159、R-286：英雄进入、经过或停在橙星区均触发压力 +1，离开起点时不触发；
+ * 英雄进入、经过或停在橙星区均触发压力 +1，离开起点时不触发；
  * 包含 `moveHero`、技能位移、怪物 Push/Pull 与挤占位移；经过多个或多次经过时每次分别触发。
  */
 export function applyHeroTeleporterMoveStress(

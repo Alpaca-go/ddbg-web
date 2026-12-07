@@ -90,7 +90,7 @@ function refused(state: GameState, cmd = command(state)) {
   return result;
 }
 
-describe("空区域英雄技能（R19–20、R-025、R-048）", () => {
+describe("空区域英雄技能", () => {
   it("真实 Judgement 可对空区使用，自疗一次并锁重用，低骰不虚构伤害或暴击压力", () => {
     const state = { ...setup(card("p088")), seed: 7 };
     const used = applyCommand(state, command(state));

@@ -78,7 +78,7 @@ const tileShape = z.strictObject({
   ),
 });
 
-// R-164批准图面，紫星只记录颜色和印刷编号，不推定运行时效果。
+// 批准图面，紫星只记录颜色和印刷编号，不推定运行时效果。
 export const MAMMOTH_TELEPORT_AREAS = [
   ["A", 1, 2],
   ["C", 3, 4],
@@ -159,5 +159,5 @@ export const approvedMammothCystRoom = tileShape.parse({
 const approvedProjection = JSON.stringify(approvedMammothCystRoom);
 export const mammothCystRoomSchema = tileShape.superRefine((tile, ctx) => {
   if (JSON.stringify(tile) !== approvedProjection)
-    ctx.addIssue({ code: "custom", message: "R-164获批几何、部署或印刷标记漂移" });
+    ctx.addIssue({ code: "custom", message: "已核准几何、部署或印刷标记漂移" });
 });

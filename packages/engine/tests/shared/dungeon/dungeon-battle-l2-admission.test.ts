@@ -179,7 +179,7 @@ it("DL3 牌堆：八招接入后主怪部署可 admitted，合成缺字段仍拒
     )
       continue;
     const battle = applyCommand(deployed.state, { type: "startDungeonBattle" });
-    // Q-163：DL3 三张普通怪八招已逐招接入，字段齐全的部署不再因技能效果拒战。
+    // DL3 三张普通怪八招已逐招接入，字段齐全的部署不再因技能效果拒战。
     expect(battle.events.find((event) => event.type === "commandRefused")).toBeUndefined();
     expect(battle.state.dungeon?.phase).toBe("inBattle");
     const started = applyCommand(battle.state, { type: "startBattle" });
@@ -197,7 +197,7 @@ it("DL3 牌堆：八招接入后主怪部署可 admitted，合成缺字段仍拒
         skills,
       );
     }
-    // 合成缺字段（从全部已部署怪移除 speed）：仍按 R-048 拒战并保留真实部署，不重抽。
+    // 合成缺字段（从全部已部署怪移除 speed）：仍 拒战并保留真实部署，不重抽。
     const deployedIds = new Set(
       deployed.state.dungeon!.monsterPool!.active!.monsters.map((monster) => monster.cardId),
     );

@@ -130,7 +130,7 @@ function deploy(seed: number): GameState {
   const s = applyCommand(setup(seed), { type: "prepareDungeonBattle" }).state;
   return applyCommand(s, { type: "prepareDungeonMonsters" }).state;
 }
-it("R-155：升华升级后带新增空槽进入下一场真实房间战斗；无记录少装备仍拒绝", () => {
+it("升华升级后带新增空槽进入下一场真实房间战斗；无记录少装备仍拒绝", () => {
   const opened = applyCommand(hallAscensionFixture(), { type: "hallAscension", actorId: "hero-0" });
   const upgraded = applyCommand(opened.state, {
     type: "resolveChoice",
@@ -672,7 +672,7 @@ it("等待四人时按逃跑交接；不清宝藏/不发20金，登记四死者�
       .map((c) => c.name)
       .sort(),
   ).toEqual([...VERIFIED_REMAINING_AFTER_FOUR_PREP].sort());
-  // R-095：四名已核实额外足够驿站III余额4；入队成功，目录不足不再是全灭短板。
+  // 四名已核实额外足够驿站III余额4；入队成功，目录不足不再是全灭短板。
   expect(applyCommand(prepared, { type: "prepareReplacementHero" }).state).toBe(prepared);
   let restored = JSON.parse(JSON.stringify(awaiting)) as GameState;
   for (const command of commands) {
@@ -748,7 +748,7 @@ it("战斗内已准备一名替补计入可补人数；交接不重复扣代币"
   );
 });
 
-it("双方全灭继续R-068停点；假全灭、Boss/未知任务、坏资源/坏牌池/假替补均原子拒绝", () => {
+it("双方全灭继续停点；假全灭、Boss/未知任务、坏资源/坏牌池/假替补均原子拒绝", () => {
   const s = wipeoutBoundary();
   const both = wipeoutBoundary(0, "mutualWipeout");
   expect(applyCommand(both, { type: "finishDungeonBattle" }).state).toBe(both);
@@ -998,7 +998,7 @@ it("缺失或伪造条件防御的任一英雄阻止实际负面状态房间入�
     d = initial.dungeon!;
   for (const override of [
     undefined,
-    { resistances: ["stun"], immunities: [], source: "print_front", approval: "wrong" },
+    { resistances: ["stun"], immunities: [], source: "print_back" },
   ]) {
     const bad = {
       ...initial,
@@ -1185,7 +1185,7 @@ it("撤退不清房不发奖，须离开；保留弃房牌和洗回怪物的下�
   expect(applyCommand(a, { type: "prepareDungeonBattle" }).state).toBe(a);
   expect(send(a, { type: "beginDungeonExploration" }).dungeon!.pending).toBeDefined();
 });
-it("R-068 mutualWipeout、待选择与损坏牌池不发战后奖励，回传原子拒绝", () => {
+it("mutualWipeout、待选择与损坏牌池不发战后奖励，回传原子拒绝", () => {
   const s = terminal("victory"),
     d = s.dungeon!,
     b = s.battle!;
@@ -1350,7 +1350,7 @@ it.each([1885, 11])("种子 %i 完整四轮走通真实怪物选招 / 定位 / �
 });
 
 it.each(["standard", "stygian"] as const)(
-  "%s：九房牌池抽 Torture 时只在 H 使用对应卡面（R-067、R-227）",
+  "%s：九房牌池抽 Torture 时只在 H 使用对应卡面",
   (mode) => {
     let entered: ReturnType<typeof applyCommand> | undefined;
     for (let seed = 1; seed <= 100; seed++) {
@@ -1362,7 +1362,7 @@ it.each(["standard", "stygian"] as const)(
           dungeon: {
             ...s.dungeon!,
             mode,
-            ...(mode === "stygian" ? { stygianRoomRules: "r227" } : {}),
+            ...(mode === "stygian" ? { stygianRoomRules: "full" as const } : {}),
           },
         },
         { type: "startDungeonBattle" },
@@ -1407,7 +1407,7 @@ it.each(["standard", "stygian"] as const)(
   },
 );
 
-it("Curio 撤退必须先离房，返回重掷守卫，不复用旧结果（R15、R25）", () => {
+it("Curio 撤退必须先离房，返回重掷守卫，不复用旧结果", () => {
   const finished = terminal("retreat");
   const state: GameState = {
     ...finished,

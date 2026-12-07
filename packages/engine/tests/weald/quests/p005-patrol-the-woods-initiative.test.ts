@@ -15,7 +15,7 @@ const state = (light: number, questId = "quest:weald:p005"): GameState =>
     },
   }) as unknown as GameState;
 
-it("R-242：d10 严格大于光照时首轮怪物先攻置顶", () => {
+it("d10 严格大于光照时首轮怪物先攻置顶", () => {
   expect(patrolTheWoodsInitiativeTriggered(state(5), 5)).toBe(false);
   expect(patrolTheWoodsInitiativeTriggered(state(5), 6)).toBe(true);
   expect(patrolTheWoodsInitiativeTriggered(state(0), 1)).toBe(true);

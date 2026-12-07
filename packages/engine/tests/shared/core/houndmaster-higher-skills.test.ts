@@ -32,7 +32,7 @@ const hmHigherCards = data.hero_skill.cards.filter((card) =>
 );
 const clean = <T>(v: unknown): T => JSON.parse(JSON.stringify(v));
 
-it("R-200：Houndmaster II/III 审计集合 14 张", () => {
+it("Houndmaster II/III 审计集合 14 张", () => {
   expect(hmHigherCards.map((c) => c.id).sort()).toEqual([...HM_II_III_IDS].sort());
 });
 

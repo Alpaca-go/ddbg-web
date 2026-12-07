@@ -21,7 +21,7 @@ const combat = {
   areaDistance: 2,
 };
 
-describe("R-263 高等级 Weald 独立目录与组池", () => {
+describe("高等级 Weald 独立目录与组池", () => {
   it("采用核准更正并逐姿态逐点选招", () => {
     expect(virago()).toMatchObject({
       life: 39,

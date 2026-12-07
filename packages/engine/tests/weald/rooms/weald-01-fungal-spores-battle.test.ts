@@ -71,7 +71,7 @@ function miss(state: GameState, id = "h0") {
     outcome: "miss" as const,
   };
 }
-describe("Toxic Mushrooms 独立原语（R-234／R-239）", () => {
+describe("Toxic Mushrooms 独立原语", () => {
   it("仅未命中目标所在星区活英雄腐蚀，不伤其他星区、无星区、怪物或死者", () => {
     const state = setup();
     const result = resolveToxicMushrooms(state, "m", [miss(state)])!;

@@ -210,7 +210,7 @@ it("Torch 引发意志检定或心脏病时不重扣补给，不改变房间揭�
     expect(applyCommand(done, torch).state).toBe(done);
   }
 });
-it("追加伤口先于意志；缺防御／非法光照仍拒绝且不能插入未完成窗口（R-069）", () => {
+it("追加伤口先于意志；缺防御／非法光照仍拒绝且不能插入未完成窗口", () => {
   const mixed = setup({ stress: 9, quirkIds: ["quirk:p025", "quirk:p035"] });
   const changed = ok(applyCommand(mixed, room));
   expect(changed.dungeon!.heroes[0]).toMatchObject({ wounds: 1, stress: 0, resolveTested: true });

@@ -24,7 +24,7 @@ function livingMonsters(battle: BattleState): BattleEntity[] {
   return battle.entities.filter((entity) => entity.side === "monster" && !entity.dead);
 }
 
-/** R-285：Absolute Nothingness 为区域占位棋子，不阻挡怪物姿态轨，只计入区域容量。 */
+/** Absolute Nothingness 为区域占位棋子，不阻挡怪物姿态轨，只计入区域容量。 */
 function occupiedMonsterStanceIndexes(battle: BattleState, excludeEntityId?: string): Set<number> {
   const occupied = new Set<number>();
   for (const entity of livingMonsters(battle)) {
@@ -52,7 +52,7 @@ export function swiftTeleportStanceFromDie(die: number): SkillStance | null {
   return ANCESTOR_SECOND_FORM.swiftTeleportation[die - 1] ?? null;
 }
 
-/** R-285：大型怪（2 格）掷出 7–9 传至 Support 区时，姿态轨暂定落位于 Ranged + Support。 */
+/** 大型怪（2 格）掷出 7–9 传至 Support 区时，姿态轨暂定落位于 Ranged + Support。 */
 function resolvedTeleportStance(stance: SkillStance, width: 1 | 2): SkillStance {
   if (width === 2 && stance === "support") return "ranged";
   return stance;

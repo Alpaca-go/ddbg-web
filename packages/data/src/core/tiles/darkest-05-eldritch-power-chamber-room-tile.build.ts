@@ -100,7 +100,7 @@ const tileShape = z.strictObject({
   ),
 });
 
-// R-158：逐面几何已批准；橙星移动偏好与回合结束伤害已接通。
+// 逐面几何已批准；橙星移动偏好与回合结束伤害已接通。
 export const approvedEldritchPowerChamber = tileShape.parse({
   id: "room_tile:darkest:05",
   rawId: "dungeon_tile:p011",
@@ -212,5 +212,5 @@ export const approvedEldritchPowerChamber = tileShape.parse({
 const approvedProjection = JSON.stringify(approvedEldritchPowerChamber);
 export const eldritchPowerChamberSchema = tileShape.superRefine((tile, ctx) => {
   if (JSON.stringify(tile) !== approvedProjection)
-    ctx.addIssue({ code: "custom", message: "R-158获批几何、部署或效果来源漂移" });
+    ctx.addIssue({ code: "custom", message: "已核准几何、部署或效果来源漂移" });
 });

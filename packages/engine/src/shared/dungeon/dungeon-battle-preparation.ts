@@ -17,7 +17,7 @@ import {
 } from "./dungeon-objective";
 import { expeditionRoomDeckWithoutSetAside } from "./expedition-room-catalog";
 
-/** R10、R15：遗迹普通房间完整洗牌，取顶牌再匹配板块；不替换未获批房间。 */
+/** 遗迹普通房间完整洗牌，取顶牌再匹配板块；不替换未获批房间。 */
 export function prepareDungeonBattle(state: GameState): ApplyResult {
   const d = state.dungeon!;
   const c = d.roomCards;

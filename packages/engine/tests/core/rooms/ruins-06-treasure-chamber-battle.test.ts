@@ -93,7 +93,7 @@ it.each(
   [[], [q("Infirm")], [q("Fast Healer")], [q("Infirm"), q("Fast Healer")]].map((quirkIds) => ({
     quirkIds,
   })),
-)("R-073：7伤口直接全部移除，不应用治疗修正 %j；可连续使用且确定性回放", ({ quirkIds }) => {
+)("7伤口直接全部移除，不应用治疗修正 %j；可连续使用且确定性回放", ({ quirkIds }) => {
   const s = setup({ quirkIds }),
     before = structuredClone(s);
   const r = use(s);

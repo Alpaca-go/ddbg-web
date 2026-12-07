@@ -66,7 +66,7 @@ function atObjective() {
         position: d.rooms.find((room) => room.kind === "objective")!.id,
         faceTheThreatEmbarkPlan: {
           ...requireFaceTheThreatEmbarkPlanForSandbox(threat),
-          roomPlacement: "edgeRoomsR30",
+          roomPlacement: "edgeRooms",
         },
       },
     },
@@ -145,7 +145,7 @@ function playSupport(state: GameState) {
   });
 }
 
-describe("Collected I · 正式目录卡面（monster_medium:p098/p095/p101 · R-048）", () => {
+describe("Collected I · 正式目录卡面（monster_medium:p098/p095/p101）", () => {
   const deployed = apply(atObjective(), { type: "deployCollectorI" });
 
   it.each([

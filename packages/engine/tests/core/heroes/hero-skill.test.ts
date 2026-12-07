@@ -4396,7 +4396,7 @@ describe("resolveHeroSkill", () => {
       wounds: 3,
       actorWounds: 2,
     });
-    // 高地可选射程 +1（规则书第 25 页，R-022）不加：印的是 1，距离 2 仍整次拒绝。
+    // 高地可选射程 +1（规则书第 25 页）不加：印的是 1，距离 2 仍整次拒绝。
     expect(
       use(
         "hero_skill:core:h05:p103",
@@ -9498,7 +9498,7 @@ describe("resolveHeroSkill", () => {
   });
 
   it("光照 2–1 的额外压力还不加：减压力不是承受压力，加压力的数字是 null", () => {
-    // R-002：光照 1 = Crit +1，并且英雄每次承受压力额外 +1。光照 0 把这项累加上去。
+    // 光照 1 = Crit +1，并且英雄每次承受压力额外 +1。光照 0 把这项累加上去。
     // 减压力不是承受压力。Inspiring Tune II 的自身和目标都是已命名的 −1。
     const tune = card("hero_skill:core:h06:p122");
     expect(tune.name).toBe("Inspiring Tune");
@@ -9624,7 +9624,7 @@ describe("resolveHeroSkill", () => {
       targetStress: null,
     });
 
-    // Rage II 原 numeric 保留 null；已核实 +1 在光照1按R-002加为2，暴击再减1。
+    // Rage II 原 numeric 保留 null；已核实 +1 在光照1加为2，暴击再减1。
     const rageTwo = card("hero_skill:core:h11:p227");
     expect(rageTwo.name).toBe("Rage");
     expect(rageTwo.level).toBe(2);
@@ -10104,7 +10104,7 @@ describe("resolveHeroSkill", () => {
 
   it("hero_skill:core:h10:p199 Wyrd Reconstruction I 只治疗，流血面值 1 不放堆也不改伤口", () => {
     // 规则书第 21 页：Bleed 是面值 x、持续 Nt。面值是整数，回合数 numeric 为 null。
-    // 不放代币，也不把面值当成这次治疗多扣或少扣的伤口（R-026、R-048）。
+    // 不放代币，也不把面值当成这次治疗多扣或少扣的伤口。
     const skill = card("hero_skill:core:h10:p199");
     expect(skill.name).toBe("Wyrd Reconstruction");
     expect(skill.level).toBe(1);

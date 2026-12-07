@@ -19,7 +19,7 @@ const raw = (name: string) =>
     ),
   );
 
-it("R-158：FRONT p11完整几何与八姿态部署可确定性生成", () => {
+it("FRONT p11完整几何与八姿态部署可确定性生成", () => {
   const source = raw("dungeon_tile");
   const before = structuredClone(source);
   expect(buildRoomTileGeometry(source)).toEqual(geometry);
@@ -64,7 +64,7 @@ it("R-158：FRONT p11完整几何与八姿态部署可确定性生成", () => {
   );
 });
 
-it("R-158：完整运行时开放参战；容量、部署、边和来源漂移拒绝", () => {
+it("完整运行时开放参战；容量、部署、边和来源漂移拒绝", () => {
   expect(tile.usable).toBe(true);
   expect(tile.specialRegions[0]).toMatchObject({
     areaId: "C",

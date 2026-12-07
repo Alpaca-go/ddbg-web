@@ -19,7 +19,7 @@ const input = () => ({
 if (process.env.WRITE_NORMALIZED === "1") writeNormalizedWealdCurios();
 const built = loadNormalizedWealdCurios();
 
-describe("Weald 16 张 Curio 转录与审阅边界（W1/W3、R14、R-048、R-233）", () => {
+describe("Weald 16 张 Curio 转录与审阅边界（W1/W3）", () => {
   it("完整保留 16 张、64 行与同名异效果，重建与提交文件一致", () => {
     expect(wealdCurioFileSchema.parse(read("normalized/extension/weald/curio.json"))).toEqual(
       built,
@@ -32,7 +32,7 @@ describe("Weald 16 张 Curio 转录与审阅边界（W1/W3、R14、R-048、R-233
     expect(built.cards[0]?.rows).not.toEqual(built.cards[1]?.rows);
   });
 
-  it("R-233 核准全部 64 行，Torch 按印刷顺序保留奖励", () => {
+  it("核准全部 64 行，Torch 按印刷顺序保留奖励", () => {
     expect(built.cards.flatMap((card) => card.rows)).toHaveLength(64);
     expect(
       built.cards.every((card) =>
@@ -58,7 +58,7 @@ describe("Weald 16 张 Curio 转录与审阅边界（W1/W3、R14、R-048、R-233
   it("未知行仍使整卡停点，Torch 不绕过，逐卡核准不扩展到其他卡", () => {
     const card = structuredClone(built.cards[0]!);
     card.rows[0]!.effect = null;
-    card.rows[0]!.reason = "Q-186 · 未核准";
+    card.rows[0]!.reason = "未核准";
     expect(planCurioEffects(card, false).status).toBe("pending");
     expect(planCurioEffects(card, true).status).toBe("pending");
     expect(built.cards[0]!.rows[0]!.effect).toEqual({ type: "stress", amount: 1 });

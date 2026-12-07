@@ -58,7 +58,7 @@ function journey() {
 
 it.each([
   ["hero-0", "hero_stat:core:h01:p001:back", 24, 1, "hero_skill:core:h01:p007"],
-  // R-276 后 seed12 的 hero-1 在 4XP 时已阵亡/被替补，无法作为当前升级主角；待重定种子后恢复。
+  // 后 seed12 的 hero-1 在 4XP 时已阵亡/被替补，无法作为当前升级主角；待重定种子后恢复。
   ["hero-2", "hero_stat:core:h04:p007:back", 17, 2, "hero_skill:core:h04:p070"],
   ["hero-3", "hero_stat:core:h05:p009:back", 17, 1, "hero_skill:core:h05:p091"],
 ] as const)(

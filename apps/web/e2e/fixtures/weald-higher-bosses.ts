@@ -39,7 +39,7 @@ export function higherBossUiFixture(
     explorationSetup: { ...d.explorationSetup!, dungeonLevel: level },
     faceTheThreatEmbarkPlan: {
       ...requireFaceTheThreatEmbarkPlanForSandbox(threat),
-      roomPlacement: "edgeRoomsR30" as const,
+      roomPlacement: "edgeRooms" as const,
     },
   };
   const objective: GameState = {

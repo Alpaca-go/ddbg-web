@@ -18,7 +18,7 @@ import { loadQuestSave } from "../../../src/shared/quest/quest-save";
 let baseline: ReturnType<typeof naturalHamletStart>;
 beforeAll(() => {
   // 独立seed6自然四房间回村；自然抽牌与指定任务的机制夹具分开核对。
-  // R-224 后首日看守人封锁 Guild；本组只检查回村和出征，不访问 Guild。
+  // 后首日看守人封锁 Guild；本组只检查回村和出征，不访问 Guild。
   baseline = naturalHamletStart(coreQuestSources, 6);
 }, 30000);
 
@@ -118,7 +118,7 @@ it("旧修道院 seed162 没有抽到 Clear the Path 时仍原子拒绝，不补
   expect(offered).toEqual(before);
 }, 30000);
 
-it("Reduce to Rubble II 房间构成与 I 级已核对图标映射一致（R-038 / R-048）", () => {
+it("Reduce to Rubble II 房间构成与 I 级已核对图标映射一致", () => {
   expect(reduceDistribution).toEqual({
     questId: "quest:p008",
     source: expect.stringContaining("p8"),
@@ -132,7 +132,7 @@ it("Reduce to Rubble II 房间构成与 I 级已核对图标映射一致（R-038
   expect(reduceDistribution.counts.reduce((n, c) => n + c.count, 0)).toBe(8);
 });
 
-it("战役等级 I→II 与明示候选夹具：任务堆、怪物、饰品切级并出征 Reduce to Rubble（§2.2 / R35 / R-037）", () => {
+it("战役等级 I→II 与明示候选夹具：任务堆、怪物、饰品切级并出征 Reduce to Rubble（§2.2）", () => {
   let game = preparationReady(baseline.game);
   const embarkCommands: Command[] = [];
   const step = (c: Command) => {

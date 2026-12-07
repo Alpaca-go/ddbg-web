@@ -32,7 +32,7 @@ const sbHigherCards = data.hero_skill.cards.filter((card) =>
 );
 const clean = <T>(v: unknown): T => JSON.parse(JSON.stringify(v));
 
-it("R-200：Shieldbreaker II/III 审计集合 14 张", () => {
+it("Shieldbreaker II/III 审计集合 14 张", () => {
   expect(sbHigherCards.map((c) => c.id).sort()).toEqual([...SB_II_III_IDS].sort());
 });
 

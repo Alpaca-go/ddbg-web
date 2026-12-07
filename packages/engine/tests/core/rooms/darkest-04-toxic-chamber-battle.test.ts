@@ -7,7 +7,7 @@ import { heroStandingAccuracyModifier } from "../../../src/shared/battle/battle-
 import { roomTileBattleAreas } from "../../../src/shared/battle/battle-monster-movement";
 import { readRoomTile } from "../../../src/shared/core/room-tile-selection";
 
-it("R-157：Toxic Chamber 参战闸门与 Toxic Vapors 区域投影", () => {
+it("Toxic Chamber 参战闸门与 Toxic Vapors 区域投影", () => {
   expect(tile.usable).toBe(true);
   expect(
     selectRoomTile(
@@ -27,7 +27,7 @@ it("R-157：Toxic Chamber 参战闸门与 Toxic Vapors 区域投影", () => {
   expect(heroStandingAccuracyModifier(areas.find((a) => a.id === "F"))).toBe(0);
 });
 
-it("R-157：mergeHeroAccuracyModifiers 在 Toxic Vapors 叠加 Acc −3", () => {
+it("mergeHeroAccuracyModifiers 在 Toxic Vapors 叠加 Acc −3", () => {
   const areas = roomTileBattleAreas(tile);
   const toxic = areas.find((a) => a.id === "A")!;
   expect(heroStandingAccuracyModifier(toxic)).toBe(-3);

@@ -109,7 +109,7 @@ const map = {
   schema: "ddbg.print-hero-standee-art-map.v1",
   source: {
     geometry:
-      "PANTONE Rubine Red C Separation die-cut path bbox 177.83×237.09pt; DD_EN_THE_DARKEST_HEROES_PUNCHBOARD (R-048)",
+      "PANTONE Rubine Red C Separation die-cut path bbox 177.83×237.09pt; DD_EN_THE_DARKEST_HEROES_PUNCHBOARD",
     exportScript: "tools/pipeline/print-card-art/export_hero_standees.py",
     notes: [
       exportNote,

@@ -34,7 +34,6 @@ export type HeroStatRuleSource = {
         readonly resistances: readonly ("stun" | "bleed" | "blight" | "debuff")[];
         readonly immunities: readonly never[];
         readonly source: "print_front";
-        readonly approval: string;
       }
     | undefined;
   readonly annotation_higher_condition_defence?: HigherHeroDefence | undefined;

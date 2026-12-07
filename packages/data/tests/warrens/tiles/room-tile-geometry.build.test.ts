@@ -48,12 +48,11 @@ describe("Warrens 十二面板块几何（Kyries 2026-11-29 审阅稿）", () =>
     }
   });
 
-  it("geometryVerified 为 true、usable 为 false、无 pendingReview", () => {
+  it("geometryVerified 为 true、usable 为 false", () => {
     for (const tile of built.tiles) {
       expect(tile.geometryVerified).toBe(true);
       expect(tile.geometryComplete).toBe(true);
       expect(tile.usable).toBe(false);
-      expect(tile.pendingReview).toEqual([]);
     }
   });
 

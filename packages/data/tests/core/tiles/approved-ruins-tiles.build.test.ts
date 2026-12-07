@@ -5,7 +5,7 @@ import { selectRoomTile } from "../../../src/core/tiles/room-tile-selection";
 import rooms from "../../../normalized/corebox/room.json";
 
 it.each([[6, "back", 4, [2, 4, 3, 2, 4, 2, 2, 3, 3], 8, 0, 1]] as const)(
-  "遗迹%i独立获批几何与完整特殊运行时锁定（R-065–067/073）",
+  "遗迹%i独立获批几何与完整特殊运行时锁定",
   (number, face, page, capacities, passages, corners, blocked) => {
     const tile = file.tiles.find((t) => t.number === number)!;
     expect(tile.source).toEqual({ file: `DD_COREBOX_TILES_${face.toUpperCase()}.pdf`, face, page });
@@ -47,7 +47,7 @@ it.each([[6, "back", 4, [2, 4, 3, 2, 4, 2, 2, 3, 3], 8, 0, 1]] as const)(
     expect(selected.status).toBe("matched");
   },
 );
-it("Spiked最终十五通路、两墙、无角点；Treasure T4-T5为墙，均不补孤立区域的边（R-065/066）", () => {
+it("Spiked最终十五通路、两墙、无角点；Treasure T4-T5为墙，均不补孤立区域的边", () => {
   const spiked = file.tiles.find((t) => t.number === 4)!;
   expect(
     spiked.edges

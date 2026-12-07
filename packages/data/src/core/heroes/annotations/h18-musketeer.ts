@@ -45,7 +45,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
   },
 ];
 
-/** 已复核的印刷区间（R-048）：只附加已命名 range 图标旁的明确数字。 */
+/** 已复核的印刷区间：只附加已命名 range 图标旁的明确数字。 */
 const rangeEntries: readonly RangeEntry[] = [
   {
     id: "hero_skill:musketeer:h18:p361",
@@ -77,7 +77,7 @@ const rangeEntries: readonly RangeEntry[] = [
   },
 ];
 
-/** Rallying Flare / Skeet Shot 逐卡复核（R-103）：混阵营目标与眩晕/标记清除行。 */
+/** Rallying Flare / Skeet Shot 逐卡复核：混阵营目标与眩晕/标记清除行。 */
 const specialEntries: readonly SpecialEntry[] = [
   {
     id: "hero_skill:musketeer:h18:p376",
@@ -211,7 +211,7 @@ const shuffleEntries: readonly ShuffleEntry[] = [
 ];
 
 /**
- * R-200 / Q-185（Kyries 真确认）：Musketeer 与 Arbalest 七技能族数值/效果完全一致，仅图标与名称不同。
+ * （Kyries 真确认）：Musketeer 与 Arbalest 七技能族数值/效果完全一致，仅图标与名称不同。
  * II/III 十四张 + L1 同族 OCR 洗净；效果/annotation_* 对照 Suppressive Fire / Sniper's Mark 等已核实 Arbalest 卡。
  */
 const fixes: readonly SkillCorrection[] = [

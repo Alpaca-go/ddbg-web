@@ -109,7 +109,7 @@ function shuffleKinds(
   return { tokens, cursor: nextCursor };
 }
 
-/** R34：出征时把原装备换成临时卡，计划保留供任务结束归还（R-080）。 */
+/** 出征时把原装备换成临时卡，计划保留供任务结束归还。 */
 export function applyTemporarySkillUpgrades(
   heroes: readonly Hero[],
   catalog: NonNullable<DungeonState["battleCatalog"]>,
@@ -157,7 +157,7 @@ export function applyTemporarySkillUpgrades(
   return { heroes: next };
 }
 
-/** R34 / R-080：任务结束归还当前计划中的原卡（可能已是Guild永久卡），并清除计划与未掷奖励骰字段。 */
+/** 任务结束归还当前计划中的原卡（可能已是Guild永久卡），并清除计划与未掷奖励骰字段。 */
 export function restoreTemporarySkillUpgrades(heroes: readonly Hero[]): readonly Hero[] {
   return heroes.map((hero) => {
     const { nextQuestSkillUpgrades: plans, nextQuestProvisionDice: _dice, ...base } = hero;
@@ -261,7 +261,7 @@ function embarkProblem(state: GameState, allowPending: boolean): string | null {
   );
 }
 
-/** R33 §4.1：准备天数用尽后抽至多两张当前战役等级已接通任务；已进行/未选永久弃掉（R-037）。 */
+/** §4.1：准备天数用尽后抽至多两张当前战役等级已接通任务；已进行/未选永久弃掉。 */
 export function offerNextQuest(state: GameState): ApplyResult {
   const reason = embarkProblem(state, false);
   if (reason) return rejectBattleCommand(state, reason);
@@ -275,12 +275,12 @@ export function offerNextQuest(state: GameState): ApplyResult {
     !Array.isArray(discarded) ||
     discarded.some((id) => typeof id !== "string" || !id) ||
     new Set(discarded).size !== discarded.length ||
-    // 同级内上一任务必须已记入弃置才算非法重复；跨级推进后旧任务本就在弃置中（R-037）。
+    // 同级内上一任务必须已记入弃置才算非法重复；跨级推进后旧任务本就在弃置中。
     (discarded.includes(current) && currentQuest.level === campaignLevel)
   )
     return rejectBattleCommand(state, "上一任务弃置记录无效，未抽下一任务");
 
-  // §14.7.1 / §14.7.3 / R-191：Act III Boss 后不再抽普通任务或 2 选 1，唯一入口是最暗地牢。
+  // §14.7.1 / §14.7.3：Act III Boss 后不再抽普通任务或 2 选 1，唯一入口是最暗地牢。
   if (darkestActEntryPending(d))
     return rejectBattleCommand(
       state,
@@ -455,7 +455,7 @@ export function chooseHamletQuestDrawMode(
   );
 }
 
-/** 选定任务后布置新地牢：保留战役资源，应用临时技能，游商陈列洗回，进入开局补给（R12/R33/R34）。 */
+/** 选定任务后布置新地牢：保留战役资源，应用临时技能，游商陈列洗回，进入开局补给。 */
 export function chooseNextQuest(
   state: GameState,
   choiceId: string,
@@ -553,7 +553,7 @@ export function chooseNextQuest(
     resolveCards: d.resolveCards,
     resolveDecks: d.resolveDecks,
     gold: d.gold,
-    // R-047 / R-098：保留村庄期间已抽取（如 Pilfer）的 claimed；无池或已放置则新建十枚。
+    // 保留村庄期间已抽取（如 Pilfer）的 claimed；无池或已放置则新建十枚。
     lootPool: (() => {
       const fresh = { ...createLootState(), gold: d.gold };
       const loot = d.lootPool;
@@ -582,7 +582,7 @@ export function chooseNextQuest(
     battleCatalog: locationDecks?.battleCatalog ?? d.battleCatalog!,
     conditions: d.conditions!,
     trinkets: washed.pool,
-    // R15：本任务的旁置目标房不进洗牌堆；其余牌序沿用带回的牌堆。
+    // 本任务的旁置目标房不进洗牌堆；其余牌序沿用带回的牌堆。
     roomCards: locationDecks?.roomCards ?? roomCardsForQuest(d.roomCards!, quest.id),
     monsterPool: locationDecks?.monsterPool ?? {
       ...d.monsterPool!,
@@ -608,7 +608,7 @@ export function chooseNextQuest(
     exploration: null,
     visited: ["S"],
     campaignLevel,
-    // R-124 / R11：换任务保留实际威胁与已击败身份，不能只留下出征计划。
+    // 换任务保留实际威胁与已击败身份，不能只留下出征计划。
     ...(d.activeBossThreatScriptId ? { activeBossThreatScriptId: d.activeBossThreatScriptId } : {}),
     ...(d.imminentThreatDescriptionCardId
       ? { imminentThreatDescriptionCardId: d.imminentThreatDescriptionCardId }
@@ -647,7 +647,7 @@ export function chooseNextQuest(
     questDistribution: {
       ...distribution,
       counts: distribution.counts.map((c) => ({ ...c })),
-    }, // 已展开 counts，匹配 storedDistributionMatchesQuest（R-112）
+    }, // 已展开 counts，匹配 storedDistributionMatchesQuest
     ...(d.buildingLevels ? { buildingLevels: d.buildingLevels } : {}),
     ...(d.stagecoachXp !== undefined ? { stagecoachXp: d.stagecoachXp } : {}),
     ...(d.waitingHeroTokens !== undefined ? { waitingHeroTokens: d.waitingHeroTokens } : {}),
@@ -677,7 +677,7 @@ export function chooseNextQuest(
           faceTheThreatEmbarkPlan: bossEdgeRooms
             ? {
                 ...faceEmbark.plan,
-                roomPlacement: "edgeRoomsR30" as const,
+                roomPlacement: "edgeRooms" as const,
                 layoutWiringHold: FACE_EMBARK_LAYOUT_PLACED,
               }
             : faceEmbark.plan,
@@ -685,7 +685,7 @@ export function chooseNextQuest(
       : {}),
   } satisfies DungeonState;
   if (isDarkestQuest(quest.id)) {
-    // R36 / R-121 / R-191：最暗任务换 16 房图、三 Boss 位、最暗怪物池与 III 级房间牌堆。
+    // 最暗任务换 16 房图、三 Boss 位、最暗怪物池与 III 级房间牌堆。
     let darkest: GameState;
     try {
       darkest = setupDarkestDungeon({ ...state, dungeon: next }, { startCursor: next.cursor });

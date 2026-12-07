@@ -34,7 +34,7 @@ function oldSave() {
   return save;
 }
 
-it("R-231：旧中文图标说明存档可在新译名目录中严格回放", () => {
+it("旧中文图标说明存档可在新译名目录中严格回放", () => {
   const loaded = loadQuestSave(oldSave(), coreQuestSources);
   expect(loaded.game).toEqual(
     createCoreDungeonQuest(start.seed, start.questId, start.mode, start.party, coreQuestSources),
@@ -42,7 +42,7 @@ it("R-231：旧中文图标说明存档可在新译名目录中严格回放", ()
   expect(JSON.stringify(loaded.game)).not.toContain(previousTerm);
 });
 
-it("R-231 只兼容指定译名，不放宽任意说明文字或种子的篡改校验", () => {
+it("只兼容指定译名，不放宽任意说明文字或种子的篡改校验", () => {
   const save = oldSave();
   const badText = remapMeanings(save.snapshot, previousTerm, "被篡改的说明");
   expect(() => loadQuestSave({ ...save, snapshot: badText }, coreQuestSources)).toThrow(/不一致/);

@@ -6,7 +6,7 @@ import { grantGraveyardVirtue } from "./hamlet-graveyard";
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 
-/** 卡面p14、R28/R32/33、R-048、R-099：全员掷d10，最高者获美德并将压力指示物翻红；已有意志卡则替换洗回。 */
+/** 卡面p14：全员掷d10，最高者获美德并将压力指示物翻红；已有意志卡则替换洗回。 */
 export function applyInGoodSpirits(state: GameState): ApplyResult {
   const d = state.dungeon;
   if (

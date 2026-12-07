@@ -4,7 +4,7 @@ import { readMonsterAttackView, resolveMonsterSkill } from "../../../src/shared/
 import type { MonsterCardView } from "../../../src/shared/core/monster-skill";
 import { selectMonsterSkill } from "../../../src/shared/core/monster-stance";
 
-describe("Weald 普通怪物审阅边界（R-048 / Q-186）", () => {
+describe("Weald 普通怪物审阅边界", () => {
   it("真实规范化卡在完成图标和效果核实前，所有技能都拒绝运行", () => {
     const cards = ["monster_medium", "monster_large"].flatMap((name) => {
       const file = JSON.parse(

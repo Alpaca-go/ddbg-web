@@ -121,7 +121,7 @@ function disinfectionBattle(): GameState {
   };
 }
 
-describe("Infected Oak 消毒与 Poisonous Roots（R-245）", () => {
+describe("Infected Oak 消毒与 Poisonous Roots", () => {
   it("星区结束回合施加腐蚀 2·2t", () => {
     const base = disinfectionBattle();
     const state = {

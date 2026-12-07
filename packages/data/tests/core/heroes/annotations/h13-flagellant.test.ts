@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { loadNormalizedCorebox } from "../../../../src/core/write";
 import { lineSignature } from "../../../../src/core/heroes/annotations/shared";
 
-it("R-200：Cove Flagellant 高等级逐卡覆盖签名", () => {
+it("Cove Flagellant 高等级逐卡覆盖签名", () => {
   const data = loadNormalizedCorebox();
   const cases: Array<{ id: string; line: number; sig: string }> = [
     { id: "hero_skill:cove:h13:p261", line: 1, sig: "{target_effects} 3 {bleed} 4t" },

@@ -32,7 +32,7 @@ function fixture(): GameState {
   };
 }
 
-it("R-262 多枚取得逐枚加入／弃置，不能预先丢弃队列后项；原待选在最后恢复", () => {
+it("多枚取得逐枚加入／弃置，不能预先丢弃队列后项；原待选在最后恢复", () => {
   const state = fixture();
   const d = state.dungeon!;
   const a = { id: "a", face: "food" as const },
@@ -71,7 +71,7 @@ it("R-262 多枚取得逐枚加入／弃置，不能预先丢弃队列后项；�
   expect(finish.state.dungeon!.cursor).toBe(state.dungeon!.cursor);
 });
 
-it("R-261 reserve 只弃一枚，任意类型由玩家选，不能丢任务强制道具", () => {
+it("reserve 只弃一枚，任意类型由玩家选，不能丢任务强制道具", () => {
   const state = fixture();
   const pool = [
     { id: "food", face: "food" as const },
@@ -97,7 +97,7 @@ it("R-261 reserve 只弃一枚，任意类型由玩家选，不能丢任务强�
   expect(chosen.state.dungeon!.shriekerTheft).toBeUndefined();
 });
 
-it("R30 无版本、非当前威胁或已经翻战斗面不触发补给盗取", () => {
+it("无版本、非当前威胁或已经翻战斗面不触发补给盗取", () => {
   const source = fixture();
   for (const changes of [
     { shriekerBossBattles: undefined },
@@ -110,7 +110,7 @@ it("R30 无版本、非当前威胁或已经翻战斗面不触发补给盗取", 
   }
 });
 
-it("R-262 战斗盗取推进战斗选择游标，地牢游标留待既有战后交接，不重复 choice id", () => {
+it("战斗盗取推进战斗选择游标，地牢游标留待既有战后交接，不重复 choice id", () => {
   const source = fixture();
   const battle = shriekerMechanismFixture().deployed.battle!;
   const before: GameState = {

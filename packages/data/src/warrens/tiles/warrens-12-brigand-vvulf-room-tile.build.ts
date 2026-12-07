@@ -7,7 +7,6 @@ export const warrens12RoomTile = tile({
   name: "Brigand Vvulf Room",
   geometryVerified: true,
   geometryComplete: true,
-  pendingReview: [],
   heroes: { aggressive: "C", defensive: "B", ranged: "C", support: "B" },
   monsters: { aggressive: "F", defensive: "F", ranged: "G", support: "A" },
   lootAreas: [],

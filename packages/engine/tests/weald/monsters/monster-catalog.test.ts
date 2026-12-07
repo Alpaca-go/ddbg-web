@@ -14,7 +14,7 @@ function sources() {
   return { medium: read("monster_medium"), large: read("monster_large") };
 }
 
-describe("Weald R-232 已核准战斗目录", () => {
+describe("Weald 已核准战斗目录", () => {
   it("由真实规范化数据构造五种单位，保留来源审阅状态且不混入参考卡", () => {
     const source = sources();
     const before = structuredClone(source);
@@ -48,7 +48,7 @@ describe("Weald R-232 已核准战斗目录", () => {
     });
   });
 
-  it("战斗抗性读取 R-232 语义，兼容从新图样生成的印刷字段", () => {
+  it("战斗抗性读取 语义，兼容从新图样生成的印刷字段", () => {
     const source = sources();
     const first = source.medium.cards[0]!;
     const rules = first.rules as { wealdProfile: { resistanceIcon: string } };

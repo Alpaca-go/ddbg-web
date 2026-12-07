@@ -34,7 +34,7 @@ export const sirenIBossScript: BossScriptDefinition = {
   displayName: "Siren I",
   rules: DEFAULT_BOSS_BATTLE_RULES,
   notes:
-    "R38：先攻 2；Devour / Pressure Crash → 规则书 p.31 stanceArea 召唤；Song of Desire 首动强制位移已接（无 charm）；完整 AI 仍 hold。",
+    "先攻 2；Devour / Pressure Crash 按姿态区召唤；Song of Desire 首动强制位移已接（无 charm）；完整 AI 待接入。",
   combatEntry: SIREN_I_DEPLOYMENT_ENTRY,
   hooks: {
     threatPassiveDungeon: () => sirenThreatPassiveDungeon(COVE_SIREN_I_CONTENT.abilities),
@@ -56,7 +56,7 @@ export const sirenIBossScript: BossScriptDefinition = {
           value: {
             summonMonsterCardId: SIREN_I_DEVOUR_SUMMON_CARD_ID,
             miniaturePlacement: "stanceArea",
-            rulesRef: ["R31", "R-034", "R38", SIREN_I_COMBAT_ABILITY_CARD_ID],
+            rulesRef: [SIREN_I_COMBAT_ABILITY_CARD_ID],
           },
         };
       }
@@ -66,14 +66,14 @@ export const sirenIBossScript: BossScriptDefinition = {
           value: {
             summonMonsterCardId: SIREN_I_PRESSURE_SUMMON_CARD_ID,
             miniaturePlacement: "stanceArea",
-            rulesRef: ["R31", "R-034", "R38", SIREN_I_COMBAT_ABILITY_CARD_ID],
+            rulesRef: [SIREN_I_COMBAT_ABILITY_CARD_ID],
           },
         };
       }
       return {
         status: "stub",
         message: "Siren I：非 Devour / Pressure Crash 召唤未接",
-        hold: "R38–R39 / Siren 魅惑 + 其它召唤",
+        hold: "Siren 魅惑与其他召唤待接入",
       };
     },
   },

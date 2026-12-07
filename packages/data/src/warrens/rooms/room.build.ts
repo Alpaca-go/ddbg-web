@@ -6,7 +6,7 @@ import {
   type WarrensNormalRoomCard,
 } from "./room";
 
-const PENDING = "Q-WARRENS-01：Warrens 普通房间效果待印核（图标词典未接通前不猜）";
+const PENDING = "Warrens 普通房间效果待印核（图标词典未接通前不猜）";
 
 const EXPECTED_NAMES = [
   "Putrid Cellar",
@@ -39,7 +39,6 @@ function parsePrintedName(lines: readonly string[], page: number): string {
 function verifiedEffect(page: number) {
   if (page !== 1) return null;
   return {
-    ruling: "R-001" as const,
     summary:
       "Infectious Mucus：英雄回合结束须弃 1 份 Provision（Warrens 规则书普通房文案；不含 Stygian「and suffer +1」）",
     runtimeReady: false as const,

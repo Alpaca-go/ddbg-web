@@ -324,7 +324,7 @@ it("实际移动入A4立即清理，离开后不保留免疫，移动与光环�
   expect(ancestorGlory(left.state.battle!.areas, hero(left.state))).toBe(false);
   expect(readHeroPassiveDefence(left.state.battle!, hero(left.state))!.immunities).toEqual([]);
 });
-it("R20自身Bulwark标记忽略免疫后由站立效果移除，Protection保持", () => {
+it("自身Bulwark标记忽略免疫后由站立效果移除，Protection保持", () => {
   const state = setup();
   const result = applyCommand(state, {
     type: "playHeroSkill",
@@ -339,7 +339,7 @@ it("R20自身Bulwark标记忽略免疫后由站立效果移除，Protection保�
   expect(hero(result.state).statusStacks).toEqual([{ kind: "protection", remaining: 2 }]);
   expect(hero(result.state).markStacks).toBe(0);
 });
-it("R20自身Point Blank Shuffle不被光环免疫，落空也能离区，无永久免疫", () => {
+it("自身Point Blank Shuffle不被光环免疫，落空也能离区，无永久免疫", () => {
   const seed = Array.from({ length: 100 }, (_, i) => i).find((s) => nextBattleRoll(s, 0) === 10)!;
   const state = setup("A4", "HIGHWAYMAN", seed);
   let result = applyCommand(state, {

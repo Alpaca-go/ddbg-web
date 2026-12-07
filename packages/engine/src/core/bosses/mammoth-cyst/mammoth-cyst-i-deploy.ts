@@ -109,7 +109,7 @@ function mammothCystPlanMatches(
   return plan;
 }
 
-/** R-164 / R-184：quest:p018 Mammoth Cyst 真实十二区部署；对标 R-182，不经占位 darkest-mid-boss-*。 */
+/** quest:p018 Mammoth Cyst 真实十二区部署；对标 不经占位 darkest-mid-boss-*。 */
 export function deployMammothCystI(state: GameState): ApplyResult {
   const d = state.dungeon;
   const plan = d ? mammothCystPlanMatches(d) : undefined;

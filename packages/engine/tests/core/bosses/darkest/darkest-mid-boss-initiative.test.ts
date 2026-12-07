@@ -80,7 +80,7 @@ describe("最暗中途 Boss 专用 deploy / startBattle", () => {
     },
   );
 
-  it("R-218：Templars 每只各行动两次，第四张怪物牌后仍可轮到英雄", () => {
+  it("Templars 每只各行动两次，第四张怪物牌后仍可轮到英雄", () => {
     const game = started(deployed("quest:p017"), "quest:p017");
     const { provisionWindows, ...battle } = game.battle!;
     expect(provisionWindows).toBe(true);

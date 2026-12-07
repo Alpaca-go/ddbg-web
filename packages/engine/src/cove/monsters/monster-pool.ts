@@ -11,7 +11,7 @@ import {
 import normalizedCoveMedium from "../../../../data/normalized/extension/cove/monster_medium.json";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 
-/** R9–R10、C1：I 级 Cove 出征怪物池，保留当地实例逐怪准入状态。 */
+/** R9–C1：I 级 Cove 出征怪物池，保留当地实例逐怪准入状态。 */
 export function createCoveLevelOneMonsterPoolState(input: {
   readonly contentPacks: readonly ContentPackId[];
   readonly core: readonly MonsterPoolCard[];

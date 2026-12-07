@@ -9,7 +9,7 @@ import type { UseProvisionCommand } from "../core/provision-use";
 import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 import type { DungeonState } from "./dungeon";
 
-/** QUEST p11 / R-045：光照已满也可点亮尚未清理的任务暗房。 */
+/** QUEST p11：光照已满也可点亮尚未清理的任务暗房。 */
 export function warmUpDarkRoomNeedsTorch(d: DungeonState): boolean {
   const room = d.rooms.find((r) => r.id === d.position);
   return (
@@ -21,7 +21,7 @@ export function warmUpDarkRoomNeedsTorch(d: DungeonState): boolean {
   );
 }
 
-/** R12、R15、R27：仅实际改变光照时触发全队被动，不以净压力差推断原因。 */
+/** 仅实际改变光照时触发全队被动，不以净压力差推断原因。 */
 export function changeDungeonLight(state: GameState, light: number): ApplyResult {
   const d = state.dungeon!;
   const setup = d.explorationSetup;
@@ -112,7 +112,7 @@ export function settleDungeonLight(result: ApplyResult): ApplyResult {
   return { ...next, events: [...result.events, ...next.events] };
 }
 
-/** R12 / R-027：已完成效果间使用实际 Torch；本切片不允许插入待选或房间结算。 */
+/** 已完成效果间使用实际 Torch；本切片不允许插入待选或房间结算。 */
 export function useDungeonTorch(state: GameState, command: UseProvisionCommand): ApplyResult {
   const d = state.dungeon;
   const pool = d?.explorationSetup?.provisions;

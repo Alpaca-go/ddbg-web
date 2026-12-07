@@ -15,7 +15,7 @@ import { criticalStress, hasQuirk, passiveDamageWounds } from "../core/passive";
 import { createRng, rollD10 } from "../core/rng";
 import { statusProjection, statusStackProblem } from "../core/status";
 
-/** 官方 R14 / R27，R-003 / R-026 / R-031；环境攻击只结算掷探索骰的英雄。 */
+/** 官方 环境攻击只结算掷探索骰的英雄。 */
 export function resolveDungeonTrap(state: GameState, rollId: string, heroId: string): ApplyResult {
   const refuse = (message: string): ApplyResult => ({
     state,

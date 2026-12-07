@@ -83,7 +83,7 @@ const command = { type: "applyPounderIFireInTheHole", actorId: "m" } as const;
 const refused = (r: ReturnType<typeof applyCommand>) =>
   r.events.filter((e) => e.type === "commandRefused");
 
-it("R-258 同区触发炮击共享一个骰，伤害归本体且只结束 Matchman 回合", () => {
+it("同区触发炮击共享一个骰，伤害归本体且只结束 Matchman 回合", () => {
   const state = fixture();
   const before = structuredClone(state);
   const result = applyCommand(state, command);

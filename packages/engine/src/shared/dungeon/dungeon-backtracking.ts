@@ -8,7 +8,7 @@ const refuse = (state: GameState, message: string): ApplyResult => ({
   events: [{ type: "commandRefused", message }],
 });
 
-/** R14：R-068：每条已走过的边独立收费，含起点、灰点与岔路换边。 */
+/** 每条已走过的边独立收费，含起点、灰点与岔路换边。 */
 export function applyDungeonBacktracking(
   state: GameState,
   command:

@@ -50,7 +50,7 @@ function options(state: GameState) {
     return [{ original, upgraded: upgraded[0]! }];
   });
 }
-/** R34：仅提供已装备、已核实技能；未装备拥有技能须先换装。 */
+/** 仅提供已装备、已核实技能；未装备拥有技能须先换装。 */
 export function blacksmithOptions(state: GameState) {
   const actor = currentHamletHero(state),
     d = state.dungeon;
@@ -67,7 +67,7 @@ export function blacksmithOptions(state: GameState) {
     } as BlacksmithCommand,
   }));
 }
-/** R33/34、R-041：付款/占用/下一任务记录原子提交，不更换本次任务技能或提前掷骰。 */
+/** 付款/占用/下一任务记录原子提交，不更换本次任务技能或提前掷骰。 */
 export function visitBlacksmith(state: GameState, command: BlacksmithCommand): ApplyResult {
   const d = state.dungeon,
     h = d?.hamlet,

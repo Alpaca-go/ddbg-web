@@ -12,10 +12,9 @@ type DeployedBoss = {
   readonly tile: string;
   readonly entity: string;
   readonly label: string;
-  readonly ruling: string;
 };
 
-/** R-044 / R30 / R38：专属 Boss 战交接，保留普通房间和怪物牌池。 */
+/** 专属 Boss 战交接，保留普通房间和怪物牌池。 */
 export function finishDeployedBossBattle(
   state: GameState,
   boss: DeployedBoss,
@@ -42,7 +41,7 @@ export function finishDeployedBossBattle(
     d.bossCombatThreatCeased !== boss.script ||
     d.imminentThreatDescriptionCardId !== boss.description ||
     plan?.resolvedScriptId !== boss.script ||
-    plan.roomPlacement !== "edgeRoomsR30" ||
+    plan.roomPlacement !== "edgeRooms" ||
     plan.combatEntry.combatMonsterCardId !== boss.card ||
     active?.roomId !== d.position ||
     room?.kind !== "objective" ||
@@ -62,9 +61,7 @@ export function finishDeployedBossBattle(
     !Number.isSafeInteger(loot.gold) ||
     loot.gold < 0
   )
-    return refuse(
-      `需要${boss.ruling}真实部署的${boss.label}胜利或英雄全灭、无待选及未处置战利品（R-044/R30/R38）`,
-    );
+    return refuse(`需要真实部署的${boss.label}胜利或英雄全灭、无待选及未处置战利品`);
   const bosses = b.entities.filter((e) => e.side === "monster" && e.monsterCardId === boss.card);
   const heroes = b.entities.filter((e) => e.side === "hero");
   if (
@@ -91,9 +88,7 @@ export function finishDeployedBossBattle(
         ),
     )
   )
-    return refuse(
-      `${boss.label}身份、英雄或RNG交接不一致，不清理房间、不记录奖励（R30/R38、R-048）`,
-    );
+    return refuse(`${boss.label}身份、英雄或RNG交接不一致，不清理房间、不记录奖励`);
   if (wipedOut) {
     if (
       heroes.some((e) => !e.dead) ||
@@ -101,13 +96,13 @@ export function finishDeployedBossBattle(
       turn.monstersDefeated === true ||
       d.bossQuestVictory
     )
-      return refuse("英雄全灭事实不一致；双方全灭保留停点，不推定战役失败（R-044/R-068）");
+      return refuse("英雄全灭事实不一致；双方全灭保留停点，不推定战役失败");
     return {
       state: { ...state, dungeon: { ...d, campaignFailure: "bossQuestHeroesDefeated" } },
       events: [
         {
           type: "dungeonUpdated",
-          message: `${boss.label}战斗英雄全灭，战役失败；保留战场，不消耗替补、不清房、不发奖励（R-044）`,
+          message: `${boss.label}战斗英雄全灭，战役失败；保留战场，不消耗替补、不清房、不发奖励`,
         },
       ],
     };
@@ -118,7 +113,7 @@ export function finishDeployedBossBattle(
     !heroes.some((e) => !e.dead) ||
     clearedBossThreatScriptIdAfterVictory(state) !== boss.script
   )
-    return refuse(`${boss.label}胜利事实不一致，不清理房间、不记录奖励（R30/R38）`);
+    return refuse(`${boss.label}胜利事实不一致，不清理房间、不记录奖励`);
   const returned = d.heroes.map((hero) => {
     const e = heroes.find((h) => h.id === hero.id)!;
     return {
@@ -168,7 +163,7 @@ export function finishDeployedBossBattle(
     events: [
       {
         type: "dungeonUpdated",
-        message: `${boss.label}胜利返回地图：清理目标房、清除迫近威胁并记录Boss击败；保留普通房间/怪物牌池，不额外洗牌或发XP（R30/R38、R-122）`,
+        message: `${boss.label}胜利返回地图：清理目标房、清除迫近威胁并记录Boss击败；保留普通房间/怪物牌池，不额外洗牌或发XP`,
       },
     ],
   };

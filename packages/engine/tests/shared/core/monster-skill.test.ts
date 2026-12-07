@@ -39,7 +39,7 @@ function use(patch: Partial<MonsterCombatState>, roll: number, slot = 1, page = 
   return resolveMonsterSkill(card(page), slot, { ...combat, ...patch }, roll);
 }
 
-describe("已选怪物攻击的纯结算（R19–21）", () => {
+describe("已选怪物攻击的纯结算", () => {
   it("从真实 Bone Soldier 卡读取伤害，命中 / 落空，不改入参", () => {
     const before = structuredClone({ card: card(), combat });
     expect(resolved(use({}, 8))).toMatchObject({
@@ -56,7 +56,7 @@ describe("已选怪物攻击的纯结算（R19–21）", () => {
     expect(use({}, 8)).toEqual(use({}, 8));
   });
 
-  it("暴击不减 Dodge；只有受击英雄及同区未选英雄加压，怪物不减压（R-031）", () => {
+  it("暴击不减 Dodge；只有受击英雄及同区未选英雄加压，怪物不减压", () => {
     expect(resolved(use({ target: { ...combat.target, dodge: 20 } }, 1))).toMatchObject({
       outcome: "crit",
       printedAmount: 9,
@@ -68,7 +68,7 @@ describe("已选怪物攻击的纯结算（R19–21）", () => {
     });
   });
 
-  it("已有 Buff 与英雄敌人的 Debuff / Mark 按堆数修正（R-016、R-019）", () => {
+  it("已有 Buff 与英雄敌人的 Debuff / Mark 按堆数修正", () => {
     expect(
       resolved(
         use(
@@ -86,14 +86,14 @@ describe("已选怪物攻击的纯结算（R19–21）", () => {
     );
   });
 
-  it("光照 5 Dodge、4–0 Crit，以及 0 怪物 Acc 逐项生效（R-002）", () => {
+  it("光照 5 Dodge、4–0 Crit，以及 0 怪物 Acc 逐项生效", () => {
     expect(resolved(use({ light: 5 }, 8)).outcome).toBe("miss");
     expect(resolved(use({ light: 4 }, 2)).outcome).toBe("crit");
     expect(resolved(use({ light: 1 }, 9)).outcome).toBe("miss");
     expect(resolved(use({ light: 0 }, 9)).outcome).toBe("hit");
   });
 
-  it("低光照承受暴击每个压力事件额外 +1，封顶 10，不递归加压（R-002）", () => {
+  it("低光照承受暴击每个压力事件额外 +1，封顶 10，不递归加压", () => {
     expect(resolved(use({ light: 2 }, 1))).toMatchObject({
       targetStress: 7,
       untargetedBesideTargetStress: [{ id: "other", stress: 5 }],
@@ -115,7 +115,7 @@ describe("已选怪物攻击的纯结算（R19–21）", () => {
     });
   });
 
-  it("Protection 只减伤一次；Riposte 按减伤前向上取半，可杀死攻击怪物（R-017）", () => {
+  it("Protection 只减伤一次；Riposte 按减伤前向上取半，可杀死攻击怪物", () => {
     const result = use(
       {
         actor: { ...combat.actor, wounds: 4, protection: true, riposte: true },
@@ -135,7 +135,7 @@ describe("已选怪物攻击的纯结算（R19–21）", () => {
     });
   });
 
-  it("G-04：Bone Defender 技能 3，Acc 5−Dodge 1 命中伤害 3，自身 Pull 1（R22–23）", () => {
+  it("G-04：Bone Defender 技能 3，Acc 5−Dodge 1 命中伤害 3，自身 Pull 1", () => {
     expect(resolved(use({}, 4, 3, "p010"))).toMatchObject({
       outcome: "hit",
       damageDealt: 3,
@@ -149,13 +149,13 @@ describe("已选怪物攻击的纯结算（R19–21）", () => {
     });
   });
 
-  it("更低区域射程与命中 +1；距离或 Guard 不合法时自身效果也不发生（R-022、R-024）", () => {
+  it("更低区域射程与命中 +1；距离或 Guard 不合法时自身效果也不发生", () => {
     expect(resolved(use({ areaDistance: 2, targetAreaLower: true }, 9)).outcome).toBe("hit");
     expect(use({ areaDistance: 2 }, 4, 2)).toMatchObject({ status: "refused" });
     expect(use({ guardedHeroOmitted: true }, 4, 2)).toMatchObject({ status: "refused" });
   });
 
-  it("Courtier 明确复核 +1 压力；Arbalist 明确复核 +1 vs Mark（R-048）", () => {
+  it("Courtier 明确复核 +1 压力；Arbalist 明确复核 +1 vs Mark", () => {
     expect(resolved(use({ areaDistance: 2 }, 4, 1, "p004"))).toMatchObject({
       damageDealt: 3,
       targetStress: 6,
@@ -169,7 +169,7 @@ describe("已选怪物攻击的纯结算（R19–21）", () => {
     });
   });
 
-  it("Arbalist Bayonet Jab 命中 / 落空都自身 Push 1（R21–22）", () => {
+  it("Arbalist Bayonet Jab 命中 / 落空都自身 Push 1", () => {
     expect(resolved(use({ areaDistance: 0 }, 7, 2, "p007"))).toMatchObject({
       outcome: "hit",
       damageDealt: 3,
@@ -182,7 +182,7 @@ describe("已选怪物攻击的纯结算（R19–21）", () => {
     });
   });
 
-  it("Courtier 只在命中加压；低光照技能和暴击各是一次压力事件（R-002）", () => {
+  it("Courtier 只在命中加压；低光照技能和暴击各是一次压力事件", () => {
     expect(resolved(use({ areaDistance: 2, light: 4 }, 10, 1, "p004"))).toMatchObject({
       outcome: "miss",
       targetStress: 5,
@@ -309,7 +309,7 @@ describe("已选怪物攻击的纯结算（R19–21）", () => {
     ).toMatchObject({ status: "refused" });
   });
 
-  it("未核实卡、空 / 重复技能、null 数字与未命名伤害均拒绝（R-048）", () => {
+  it("未核实卡、空 / 重复技能、null 数字与未命名伤害均拒绝", () => {
     const current = card();
     const { rules: _current, ...legacy } = current.skills[0]!;
     void _current;

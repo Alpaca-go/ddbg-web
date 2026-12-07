@@ -114,7 +114,7 @@ function monsterTurn(
   throw new Error("没有抽到怪物");
 }
 
-it("R-158：参战闸门、橙星投影与 readRoomTile", () => {
+it("参战闸门、橙星投影与 readRoomTile", () => {
   expect(tile.usable).toBe(true);
   expect(tile.specialRegions.every((r) => r.runtimeReady)).toBe(true);
   expect(
@@ -129,7 +129,7 @@ it("R-158：参战闸门、橙星投影与 readRoomTile", () => {
   expect(roomTileBattleAreas({ ...tile, usable: false }).some((a) => a.eldritchPower)).toBe(false);
 });
 
-it("R-158：进射程移动在同等落点中优先靠近橙星 C", () => {
+it("进射程移动在同等落点中优先靠近橙星 C", () => {
   const pairs = ["ab", "ac", "bd", "cd", "de"];
   const plain = applyCommand(monsterTurn(graph(pairs), "a", "d"), move);
   expect(plain.pendingChoice?.options.map((o) => o.id).sort()).toEqual(["b", "c"]);
@@ -139,7 +139,7 @@ it("R-158：进射程移动在同等落点中优先靠近橙星 C", () => {
   expect(biased.events[0]).toMatchObject({ type: "monsterPositioned", to: "c", skipped: false });
 });
 
-it("R-158：已在射程内原地定位不额外朝橙星移动", () => {
+it("已在射程内原地定位不额外朝橙星移动", () => {
   const moved = applyCommand(
     monsterTurn(graph(["ab", "ac", "bd", "cd", "de"], "c"), "c", "d"),
     move,
@@ -147,7 +147,7 @@ it("R-158：已在射程内原地定位不额外朝橙星移动", () => {
   expect(moved.events[0]).toMatchObject({ from: "c", to: "c", steps: 0, skipped: false });
 });
 
-it("R-158：无法进射程时接近评分朝橙星而非出手位", () => {
+it("无法进射程时接近评分朝橙星而非出手位", () => {
   const pairs = ["ab", "ac", "bd", "cd", "de"];
   const areas = graph(pairs, "c");
   expect(scoreEldritchPowerApproachSteps(areas, "c", ["d"])).toBe(0);
@@ -156,7 +156,7 @@ it("R-158：无法进射程时接近评分朝橙星而非出手位", () => {
   expect(scoreEldritchPowerApproachSteps(graph(pairs), "b", ["d"])).toBe(1);
 });
 
-it("R-158：怪物在 C 结束回合每名存活英雄 5 伤；不在 C 或无橙星区不触发", () => {
+it("怪物在 C 结束回合每名存活英雄 5 伤；不在 C 或无橙星区不触发", () => {
   const areas = roomTileBattleAreas(tile);
   const stat = coreQuestSources.catalog.heroStats[0]!;
   const heroes: BattleEntity[] = stances.map((stance, index) => ({
@@ -242,7 +242,7 @@ it("R-158：怪物在 C 结束回合每名存活英雄 5 伤；不在 C 或无�
   ).toHaveLength(liveHeroes.length);
 });
 
-it("R-158：命令序列与回放稳定", () => {
+it("命令序列与回放稳定", () => {
   const run = () =>
     applyCommand(monsterTurn(graph(["ab", "ac", "bd", "cd", "de"], "c"), "a", "d", 19), move);
   expect(run()).toEqual(run());

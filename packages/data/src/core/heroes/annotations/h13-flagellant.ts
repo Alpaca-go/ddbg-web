@@ -10,7 +10,7 @@ import { defineHeroModule } from "./patch-helpers";
 
 /** 完整印刷逐页核对的状态效果行（docs/phases/phase2/phase2-four-core-skills-2026-10-11.md）。 */
 const statusEntries: readonly StatusEffectEntry[] = [
-  // R-200 / Cove Flagellant I–III（TDH p253–p273，Q-172～175）。
+  // Cove Flagellant I–III（TDH p253–p273～175）。
   {
     id: "hero_skill:cove:h13:p253",
     name: "Punish",
@@ -176,7 +176,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
   },
 ];
 
-/** 已复核的印刷区间（R-048）：只附加已命名 range 图标旁的明确数字。 */
+/** 已复核的印刷区间：只附加已命名 range 图标旁的明确数字。 */
 const rangeEntries: readonly RangeEntry[] = [
   {
     id: "hero_skill:cove:h13:p262",
@@ -216,7 +216,7 @@ const rangeEntries: readonly RangeEntry[] = [
 ];
 
 /**
- * R-200 / Q-172～175：Flagellant I–III 逐卡印刷覆盖（签名断言 + 必要 icon key 修正，不改全局词典）。
+ * ～175：Flagellant I–III 逐卡印刷覆盖（签名断言 + 必要 icon key 修正，不改全局词典）。
  */
 const fixes: readonly SkillCorrection[] = [
   {
@@ -907,7 +907,7 @@ const directAttackEntries: readonly DirectAttackEntry[] = [
     hit: { threshold: 12, damage: 4 },
     critical: { threshold: 1, damage: 8 },
   },
-  // Q-174：由逐卡核准的同一行治疗与减益注解共同生成结算参数。
+  // 由逐卡核准的同一行治疗与减益注解共同生成结算参数。
   {
     id: "hero_skill:cove:h13:p259",
     name: "Exsanguinate",

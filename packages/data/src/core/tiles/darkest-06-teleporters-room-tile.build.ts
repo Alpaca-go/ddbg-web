@@ -107,7 +107,7 @@ const tileShape = z.strictObject({
   ),
 });
 
-// R-159：逐面几何已批准；橙星虚拟邻接与英雄穿过压力已接通。
+// 逐面几何已批准；橙星虚拟邻接与英雄穿过压力已接通。
 export const approvedTeleporters = tileShape.parse({
   id: "room_tile:darkest:06",
   rawId: "dungeon_tile:p011",
@@ -240,5 +240,5 @@ export const approvedTeleporters = tileShape.parse({
 const approvedProjection = JSON.stringify(approvedTeleporters);
 export const teleportersSchema = tileShape.superRefine((tile, ctx) => {
   if (JSON.stringify(tile) !== approvedProjection)
-    ctx.addIssue({ code: "custom", message: "R-159获批几何、部署或效果来源漂移" });
+    ctx.addIssue({ code: "custom", message: "已核准几何、部署或效果来源漂移" });
 });

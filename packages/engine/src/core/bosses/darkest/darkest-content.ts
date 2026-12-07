@@ -13,7 +13,7 @@ export function readDarkestBossEncounter(questId: string | undefined) {
   return encounter ? structuredClone(encounter) : undefined;
 }
 
-/** R35/R39–40：普通守卫战不算Boss胜利；Templars必须两只均已击败。 */
+/** 普通守卫战不算Boss胜利；Templars必须两只均已击败。 */
 export function darkestBossVictoryAfterEncounter(state: GameState): boolean {
   const d = state.dungeon,
     b = state.battle;

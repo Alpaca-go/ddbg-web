@@ -22,7 +22,7 @@ const sources = {
   weald: { medium, large, curios: wealdCurioFileSchema.parse(curios).cards },
 };
 
-it("R-272：正式生产路径闸门与旧核心-only 行为", () => {
+it("正式生产路径闸门与旧核心-only 行为", () => {
   expect(formalWealdProductionEmbarkAllowed("weald", "quest:weald:p001", [...packs])).toBe(true);
   expect(
     formalWealdProductionEmbarkAllowed("weald", "quest:weald:p006", [...packs], "tasks-v1"),

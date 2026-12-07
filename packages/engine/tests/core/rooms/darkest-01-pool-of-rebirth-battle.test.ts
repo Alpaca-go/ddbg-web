@@ -117,7 +117,7 @@ it("生产面开放后仅F区投影重生池区域效果，关闭面时不投影
       .map((a) => a.id),
   ).toEqual(["F"]);
 });
-it.each([false, true])("Stygian 重生池先承压，心脏病死亡 %s（R-227）", (dies) => {
+it.each([false, true])("Stygian 重生池先承压，心脏病死亡 %s", (dies) => {
   const { dungeon } = createCoreDungeonQuest(
     1,
     "quest:p001",

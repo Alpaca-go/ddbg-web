@@ -22,7 +22,7 @@ function choose(state: GameState, optionId: string) {
 const scout = (state: GameState) =>
   choose(applyCommand(state, { type: "scoutDungeon" }).state, "agree");
 
-describe("Phase 3 首切片（R12、R14、R-013、R-046、R-048）", () => {
+describe("Phase 3 首切片", () => {
   it("印刷 p1：八槽八边；分布守恒、全背面、种子可回放，输入不变", () => {
     const before = structuredClone({ layout, distribution });
     const a = createDungeonSandbox(1, layout, distribution);
@@ -38,7 +38,7 @@ describe("Phase 3 首切片（R12、R14、R-013、R-046、R-048）", () => {
     expect(createDungeonSandbox(2, layout, distribution).dungeon!.rooms).not.toEqual(
       a.dungeon!.rooms,
     );
-    expect(layout.review).toBe("confirmed"); // R-065 / VQ-07 quest_map:p001。
+    expect(layout.review).toBe("confirmed"); // quest_map:p001。
   });
   it("坏图、重复种类、数量不符拒绝，不填占位槽", () => {
     for (const broken of [
@@ -145,7 +145,7 @@ describe("Phase 3 首切片（R12、R14、R-013、R-046、R-048）", () => {
     expect(result.dungeon!.rooms.filter((r) => r.revealed).map((r) => r.id)).toEqual(["G"]);
     expect(applyCommand(result, { type: "beginDungeonExploration" }).state).toBe(result);
   });
-  it("实际 p11 红点 X 为灰点（R-114）；A/B/G Boss 位（R-121）不再因未解释标记拒沙盒", () => {
+  it("实际 p11 红点 X 为灰点；A/B/G Boss 位不再因未解释标记拒沙盒", () => {
     const p11 = dungeonLayoutSchema.parse(layouts.layouts[10]);
     expect(p11.nodes.find((n) => n.id === "X")!.kind).toBe("dot");
     for (const id of ["A", "B", "G"])
@@ -173,7 +173,7 @@ describe("Phase 3 首切片（R12、R14、R-013、R-046、R-048）", () => {
     expect(routed.dungeon!.exploration).toEqual({ from: "D", to: "X", dicePerHero: 1 });
     expect(routed.dungeon!.position).toBe("D");
   });
-  it("实际 p12 A/C/D Boss 位（R-121）不再因未解释标记拒沙盒", () => {
+  it("实际 p12 A/C/D Boss 位不再因未解释标记拒沙盒", () => {
     const p12 = dungeonLayoutSchema.parse(layouts.layouts[11]);
     for (const id of ["A", "C", "D"])
       expect(p12.nodes.find((n) => n.id === id)!.slotKind).toBe("boss");

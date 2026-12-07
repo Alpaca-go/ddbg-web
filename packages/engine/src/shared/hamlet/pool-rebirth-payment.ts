@@ -37,7 +37,7 @@ export type PreparedRebirth = {
   readonly events: readonly GameEvent[];
 };
 
-/** ROOMS FRONT p14 / R-147–149：清场调用方的原子事务前置。
+/** ROOMS FRONT p14：清场调用方的原子事务前置。
  * 不校验清场凭据、不复活、不写入驿站；调用方必须完成这些步骤才可提交结果。
  */
 export function preparePoolRebirthPayment(
@@ -103,7 +103,7 @@ export function preparePoolRebirthPayment(
   const releaseRefused = released.events.find((e) => e.type === "commandRefused");
   if (releaseRefused) return refuse(releaseRefused.message);
   const afterPayment = released.state.dungeon!;
-  // 意志检定可能刚抽走原卡：支付完整收尾后才按R-148取回，应用R-149。
+  // 意志检定可能刚抽走原卡：支付完整收尾后才取回，应用。
   const returned = returnPoolRebirthCards(fallen, afterPayment.heroes, afterPayment);
   if (returned.status === "refused") return returned;
   const heroes = syncCombat(returned.heroes);

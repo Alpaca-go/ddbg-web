@@ -51,7 +51,7 @@ export function boneBearerRallyProblem(card: MonsterCardView): string | undefine
   if (!readBoneBearerRally(card)) return "Bone Bearer Unholy Rally 缺少核准的友方治疗规则";
 }
 
-/** R20/R24：无 Acc 的友方治疗不伪造攻击骰；只接受已核实的 Vestal 与 Bone Bearer。 */
+/** 无 Acc 的友方治疗不伪造攻击骰；只接受已核实的 Vestal 与 Bone Bearer。 */
 export function playCollectedVestalSkill(
   state: GameState,
   actorId: string,

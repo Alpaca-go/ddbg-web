@@ -160,13 +160,13 @@ export type DungeonState = {
   readonly replacementChoiceCursor?: number;
   readonly campaignFailure?:
     "noWaitingHeroes" | "insufficientWaitingHeroes" | "bossQuestHeroesDefeated";
-  /** R9/R41：第 4 幕击败 Heart of Darkness = 战役胜利；终局态，不再接受命令。 */
+  /** R9：第 4 幕击败 Heart of Darkness = 战役胜利；终局态，不再接受命令。 */
   readonly campaignVictory?: true;
-  /** R31：按英雄身份永久排除，不按临时实体id或等级属性面去重。 */
+  /** 按英雄身份永久排除，不按临时实体id或等级属性面去重。 */
   readonly deadHeroNames?: readonly string[];
   /** 回收/遗产分配前保存；历史记录不占当前共享牌，供重生池完整继承。 */
   readonly fallenHeroes?: readonly import("../../core/heroes/fallen-heroes").FallenHero[];
-  /** R-147：复活后在驿站等待的完整英雄；不占当前四人队伍或等待代币。 */
+  /** 复活后在驿站等待的完整英雄；不占当前四人队伍或等待代币。 */
   readonly stagecoachHeroes?: readonly DungeonState["heroes"][number][];
   readonly poolRebirthRooms?: readonly import("../../core/rooms/darkest-01-pool-of-rebirth-flow").PoolRebirthRoom[];
   /** 独立于原流程待选：处置死者饰品后恢复原待选。 */
@@ -174,7 +174,7 @@ export type DungeonState = {
   readonly deathChoiceCursor?: number;
   readonly buildingLevels?: BuildingLevels;
   readonly hamlet?: import("../hamlet/hamlet-event").HamletEventState;
-  /** R36 最终战前补给；独立于探索，不伪造新任务/地图。 */
+  /** 最终战前补给；独立于探索，不伪造新任务/地图。 */
   readonly finalBattleProvisions?: "awaiting" | "ready";
   readonly finalFormSequence?: import("../../core/bosses/final/final-form-sequence").FinalFormSequence;
   readonly higherThreatTheft?: {
@@ -183,25 +183,25 @@ export type DungeonState = {
     readonly building: string;
   };
   readonly hamletStanceProposal?: readonly string[];
-  /** 出征后保留的村庄事件牌堆，供下一轮回村续抽（R32/33）。 */
+  /** 出征后保留的村庄事件牌堆，供下一轮回村续抽。 */
   readonly hamletMemory?: {
     readonly deck: readonly string[];
     readonly permanentlyRemoved: readonly string[];
   };
-  /** R-037：已进行或未选的任务卡永久移出。 */
+  /** 已进行或未选的任务卡永久移出。 */
   readonly discardedQuests?: readonly string[];
-  /** 战役等级 / 地牢等级（DL）；缺省按 I 级解释（§2.2 / R35）。 */
+  /** 战役等级 / 地牢等级（DL）；缺省按 I 级解释（§2.2）。 */
   readonly campaignLevel?: 1 | 2 | 3;
   /**
    * 当前迫近威胁对应的 Boss 脚本 id（正式：`establishImminentThreat` / 升幕抽牌；沙盒：`setActiveBossThreat`）。
-   * spec §2.3 R11：威胁被动在 Boss 被击败前持续生效。
+   * spec §2.3：威胁被动在 Boss 被击败前持续生效。
    */
   readonly activeBossThreatScriptId?: import("../../core/bosses/types").BossScriptId;
-  /** R30：Boss 开战翻至战斗面；保留身份用于胜利清场，但该身份的威胁被动已停止。 */
+  /** Boss 开战翻至战斗面；保留身份用于胜利清场，但该身份的威胁被动已停止。 */
   readonly bossCombatThreatCeased?: import("../../core/bosses/types").BossScriptId;
   /** Army of the Dead：本趟地牢的首次战斗已开始；新任务不继承。 */
   readonly necromancerIIArmyUsed?: true;
-  /** Face the Threat 出征钩子 ok 后写入（`chooseNextQuest` / 沙盒 p019）；R-121 布局仍 hold。 */
+  /** Face the Threat 出征钩子 ok 后写入（`chooseNextQuest` / 沙盒 p019） 布局仍 hold。 */
   readonly faceTheThreatEmbarkPlan?: import("../../core/bosses/face-the-threat-embark-runtime").StoredFaceTheThreatEmbarkPlan;
   /** 最近一次 Imminent Threat 抽到的 Boss Description 印刷 id（spec §2.4 / §2.2）。 */
   readonly imminentThreatDescriptionCardId?: string;
@@ -213,7 +213,7 @@ export type DungeonState = {
   /** W3：显式高等级描述来源；缺失保留原高等级停点。 */
   readonly wealdHigherBosses?: true;
   readonly coveHigherBosses?: true;
-  /** R-270：新命令显式启用，旧日志仍完整掷骰后忽略。 */
+  /** 新命令显式启用，旧日志仍完整掷骰后忽略。 */
   readonly shriekerProvisionSkipRolls?: true;
   /** 显式试验版本：仅接 Pounder I 地牢威胁，村庄仍保留停点。 */
   readonly pounderDungeonThreats?: true;
@@ -236,9 +236,9 @@ export type DungeonState = {
   readonly nextQuestStartingLight?: typeof UNSETTLING_DARKNESS.startingLight;
   /** Traveling Merchants：下次开局补给掷完后，每名英雄可改一颗己方骰面。 */
   readonly nextQuestProvisionFaceChoice?: true;
-  /** Supply Run p1 / R-085：队伍下次开局额外掷两颗，独立于英雄奖励。 */
+  /** Supply Run p1：队伍下次开局额外掷两颗，独立于英雄奖励。 */
   readonly nextQuestPartyProvisionDice?: typeof SUPPLY_RUN.bonusDice;
-  /** Lost Shipment / R-087：下次出征由队伍在掷骰前取消两颗常规补给。 */
+  /** Lost Shipment：下次出征由队伍在掷骰前取消两颗常规补给。 */
   readonly nextQuestLostShipment?: true;
   /** Hero STAT FRONT p5：每次 Scout Ahead 在下次地牢揭示一个房间代币。 */
   readonly nextQuestRoomReveals?: number;
@@ -269,29 +269,29 @@ export type DungeonState = {
     readonly convertedHeroIds: readonly string[];
   };
   readonly stagecoachXp?: number;
-  /** R33等待英雄余额；旧I级状态缺字段时由读取函数按首次设置2枚解释。 */
+  /** 等待英雄余额；旧I级状态缺字段时由读取函数按首次设置2枚解释。 */
   readonly waitingHeroTokens?: number;
   readonly curioRoom?: {
     readonly roomId: string;
     readonly guardRoll: number;
     readonly stage: "guarded" | "reward" | "drawing" | "completed";
     readonly heroId?: string;
-    /** R-197：任务强制守卫抽到的 II 级怪（不在本层怪物池 catalog 内时按 outside 处理）。 */
+    /** 任务强制守卫抽到的 II 级怪（不在本层怪物池 catalog 内时按 outside 处理）。 */
     readonly guardInstanceId?: string;
   };
   readonly startingProvisionChoices?: readonly { readonly id: string; readonly actorId: string }[];
   readonly rest?: ScoutRest;
   readonly questDistribution?: RoomDistribution;
   readonly questSummary?: DungeonQuestSummary;
-  /** Boss / 最暗定额任务：本场已击败 Boss，方可生成 R-122 摘要（p016–p018 判定仍 hold）。 */
+  /** Boss / 最暗定额任务：本场已击败 Boss，方可生成 摘要（p016–p018 判定仍 hold）。 */
   readonly bossQuestVictory?: true;
-  /** Forward Camps III：成功设营次数（R-113）。 */
+  /** Forward Camps III：成功设营次数。 */
   readonly forwardCampSetups?: number;
-  /** quest:weald:p001：清房时累计砸毁的坏死真菌（brought back，R-246）。 */
+  /** quest:weald:p001：清房时累计砸毁的坏死真菌（brought back）。 */
   readonly necroticFungusBroughtBackCount?: number;
-  /** quest:weald:p001：至少一间目标房按 R-246 获得 objective。 */
+  /** quest:weald:p001：至少一间目标房 获得 objective。 */
   readonly fungalResearchObjectiveMet?: boolean;
-  /** R-246：已 secured 的旁置目标房牌，不再参加本任务后续抽取。 */
+  /** 已 secured 的旁置目标房牌，不再参加本任务后续抽取。 */
   readonly fungalResearchSecuredRoomCardIds?: readonly string[];
   readonly trinkets?: TrinketPool;
   readonly pendingCurioDraw?: { readonly rollId: string; readonly optionId: string };
@@ -305,13 +305,13 @@ export type DungeonState = {
   readonly heroes: readonly (PassiveHero & {
     readonly id: string;
     readonly stress: number;
-    /** R-155：战斗中升级新增槽留空，回村换装后清除。 */
+    /** 战斗中升级新增槽留空，回村换装后清除。 */
     readonly hallAscensionVacantSlots?: number;
     readonly xp?: number;
     readonly permanentlyRemovedSkillIds?: readonly string[];
-    /** 村庄购买的下次任务奖励骰；开局按R-041掷出，非当前补给池。 */
+    /** 村庄购买的下次任务奖励骰；开局掷出，非当前补给池。 */
     readonly nextQuestProvisionDice?: number;
-    /** R34：下次任务临时使用的技能；原卡保留，任务结束恢复。 */
+    /** 下次任务临时使用的技能；原卡保留，任务结束恢复。 */
     readonly nextQuestSkillUpgrades?: readonly {
       readonly originalSkillId: string;
       readonly temporarySkillId: string;
@@ -379,12 +379,12 @@ export type DungeonState = {
   };
   /** QUEST p4 等：旁置房间牌 id，不计入随机遭遇洗牌堆。 */
   readonly setAsideRoomCardId?: string;
-  /** R-247：`quest:weald:p002` 击杀 Crone 计数（回村 XP）。 */
+  /** `quest:weald:p002` 击杀 Crone 计数（回村 XP）。 */
   readonly questExceptionCroneKills?: number;
-  /** R-245：`quest:weald:p003` 已消毒橡树计数（回村 XP）。 */
+  /** `quest:weald:p003` 已消毒橡树计数（回村 XP）。 */
   readonly disinfectionOakCount?: number;
   readonly disinfectedOakRoomIds?: readonly string[];
-  /** R-247：Crone 物理组件是否在任务表可再次部署。 */
+  /** Crone 物理组件是否在任务表可再次部署。 */
   readonly questExceptionComponentAvailable?: boolean;
   readonly rooms: readonly {
     readonly id: string;
@@ -426,7 +426,7 @@ export type DungeonState = {
     readonly roomId: string;
     readonly dungeonLevel: number;
     readonly resolvedHeroIds: readonly string[];
-    /** R-069：压力已经支付；意志后只对存活者支付本次分配的伤口。 */
+    /** 压力已经支付；意志后只对存活者支付本次分配的伤口。 */
     readonly pendingAllocation?: { readonly heroId: string; readonly wounds: number };
     /** Dem Bones 等：守卫战胜利后剩余须花费的拾取行动。 */
     readonly actionsRemaining?: number;
@@ -445,7 +445,7 @@ export type DungeonState = {
     readonly cursor: number;
   };
   readonly decision: number;
-  /** R-205：任务补给超出 16 时，玩家选择丢弃后仍需加入的任务道具。 */
+  /** 任务补给超出 16 时，玩家选择丢弃后仍需加入的任务道具。 */
   readonly provisionDiscard?: {
     readonly questItems: readonly {
       readonly id: string;
@@ -630,7 +630,7 @@ export function createDungeonSandbox(
 function adjacent(d: DungeonState): string[] {
   return d.layout.edges.flatMap(([a, b]) => (a === d.position ? [b] : b === d.position ? [a] : []));
 }
-/** R14 / R-013：侦察和选路；危险结算委托纯探索模块，完成后才移动。 */
+/** 侦察和选路；危险结算委托纯探索模块，完成后才移动。 */
 export function applyDungeonCommand(
   state: GameState,
   command:

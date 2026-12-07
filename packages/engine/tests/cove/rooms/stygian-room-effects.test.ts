@@ -48,7 +48,6 @@ describe("Cove Stygian 出征替换（包隔离、保留普通卡 id）", () => 
 
   it("目录九张均为 expeditionRoomPoolEligible: false 且无裁定编号残留", () => {
     expect(built.cards.every((c) => c.expeditionRoomPoolEligible === false)).toBe(true);
-    expect(built.cards.every((c) => c.pendingReview.length === 0)).toBe(true);
   });
 
   it("Stygian + Cove + full 时按 replacesCardId 返回印刷卡", () => {
@@ -58,10 +57,10 @@ describe("Cove Stygian 出征替换（包隔离、保留普通卡 id）", () => 
     expect(readActiveCoveStygianRoom(d)?.name).toBe("The Hoarders");
   });
 
-  it("未选 Cove 包或非 full 规则或非 Stygian 时不启用", () => {
+  it("未选 Cove 包或未开启 Stygian 房间规则或非 Stygian 时不启用", () => {
     const d = stygianCoveDungeon("room:cove:02");
     expect(readActiveCoveStygianRoom({ ...d, contentPacks: ["core"] })).toBeUndefined();
-    expect(readActiveCoveStygianRoom({ ...d, stygianRoomRules: "r227" })).toBeUndefined();
+    expect(readActiveCoveStygianRoom({ ...d, stygianRoomRules: undefined })).toBeUndefined();
     expect(readActiveCoveStygianRoom({ ...d, mode: "radiant" })).toBeUndefined();
     expect(readActiveStygianRoom({ ...d, contentPacks: ["core"] })).toBeUndefined();
   });

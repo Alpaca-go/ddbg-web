@@ -29,7 +29,7 @@ const move = { type: "moveMonsterToRange", actorId: "m" } as const;
 const prepare = { type: "prepareMonsterAction", actorId: "m" } as const;
 const play = { type: "playMonsterSkill", actorId: "m", targetId: "h0", skillSlot: 1 } as const;
 
-it("R-071：真实遗迹怪物各姿态在S1断图均跳过，含Large与纯状态技能，第4轮撤退", () => {
+it("真实遗迹怪物各姿态在S1断图均跳过，含Large与纯状态技能，第4轮撤退", () => {
   const cards = [
     ...read("monster_medium").cards,
     ...read("monster_large").cards,
@@ -110,7 +110,7 @@ it("不存在的角色区域不能伪装成断图跳过，输入与RNG保留", (
   expect(applyCommand(unknown, move).state).toBe(unknown);
 });
 
-it("R24：普通怪可挤出Small，Small自身不能占满员落点；不改变大型一名挤出规则", () => {
+it("普通怪可挤出Small，Small自身不能占满员落点；不改变大型一名挤出规则", () => {
   const areas = graph().map((a) => (a.id === "b" ? { ...a, capacity: 1 } : a));
   const base = start(soldier, areas);
   const small: BattleEntity = {
@@ -259,7 +259,7 @@ const ranged = (numeric: number | null): MonsterCardView => ({
   })),
 });
 
-describe("普通怪单目标 Speed 定位（R18、R24–25；R-021/023/024/048/054）", () => {
+describe("普通怪单目标 Speed 定位", () => {
   it("真实 Room Tile 仅投影通行边，E-F 与角点不通行，未命名标记不加载", () => {
     const areas = roomTileBattleAreas(tile);
     expect(areas.find((area) => area.id === "F")).toEqual({
@@ -546,7 +546,7 @@ describe("普通怪单目标 Speed 定位（R18、R24–25；R-021/023/024/048/0
     });
   });
 
-  it("Large 只挤出一人，允许落点超容量一格；待选冻结且回放一致（R-060）", () => {
+  it("Large 只挤出一人，允许落点超容量一格；待选冻结且回放一致", () => {
     const areas = graph().map((area) => (area.id === "b" ? { ...area, capacity: 2 } : area));
     const initial = ready(soldier, areas, "a", "c", {
       m: { stanceSlots: 2 },
@@ -599,7 +599,7 @@ describe("普通怪单目标 Speed 定位（R18、R24–25；R-021/023/024/048/0
     expect(run()).toEqual(run());
   });
 
-  it("Large 挤出不能选择攻击目标；唯一合法去处自动完成（R-060）", () => {
+  it("Large 挤出不能选择攻击目标；唯一合法去处自动完成", () => {
     const areas = graph().map((area) => ({
       ...area,
       capacity: area.id === "b" ? 2 : area.id === "c" ? 0 : 8,
@@ -626,7 +626,7 @@ describe("普通怪单目标 Speed 定位（R18、R24–25；R-021/023/024/048/0
     expect(applyCommand(targetOnly, move).state).toBe(targetOnly);
   });
 
-  it("Large 挤出无去处拒绝、不自动跳过；未知相邻容量仍拒绝（R-060/048）", () => {
+  it("Large 挤出无去处拒绝、不自动跳过；未知相邻容量仍拒绝", () => {
     const areas = graph().map((area) => ({
       ...area,
       capacity: area.id === "c" ? 2 : ["b", "d"].includes(area.id) ? 1 : 8,
@@ -661,43 +661,40 @@ describe("普通怪单目标 Speed 定位（R18、R24–25；R-021/023/024/048/0
     expect(applyCommand(unknown, move).state).toBe(unknown);
   });
 
-  it.each([false, true])(
-    "R-023 补充：E-F 黑墙隔开的目标原地跳过，不改图或 RNG（Guard=%s）",
-    (guard) => {
-      const initial = start(soldier, roomTileBattleAreas(tile), "E", "F", {
-        h0: { guard, wounds: guard ? 1 : 5 },
-        h1: { areaId: "D", wounds: guard ? 5 : 1 },
-        h2: { areaId: "H" },
-        h3: { areaId: "I" },
-      });
-      const before = structuredClone(initial);
-      const chosen = applyCommand(initial, prepare);
-      expect(chosen.state.battle!.monsterAction?.targetId).toBe("h0");
-      const result = applyCommand(chosen.state, move);
-      expect(result.events[0]).toMatchObject({
-        type: "monsterPositioned",
-        from: "E",
-        to: "E",
-        steps: 0,
-        skipped: true,
-      });
-      expect(result.events.filter((event) => event.type === "turnEnded")).toHaveLength(1);
-      expect(
-        result.events.some(
-          (event) => event.type === "commandRefused" || event.type === "monsterSkillResolved",
-        ),
-      ).toBe(false);
-      expect(result.state.battle!.monsterAction).toBeNull();
-      expect(result.state.battle!.rngCursor).toBe(initial.battle!.rngCursor);
-      expect(result.state.battle!.areas).toEqual(initial.battle!.areas);
-      expect(applyCommand(result.state, move).state).toBe(result.state);
-      expect(result.state.battle!.encounter!.turn).toEqual({ type: "awaitingInitiative" });
-      expect(result.state.battle!.encounter!.actedIds).toContain("m");
-      expect(initial).toEqual(before);
-    },
-  );
+  it.each([false, true])("E-F 黑墙隔开的目标原地跳过，不改图或 RNG（Guard=%s）", (guard) => {
+    const initial = start(soldier, roomTileBattleAreas(tile), "E", "F", {
+      h0: { guard, wounds: guard ? 1 : 5 },
+      h1: { areaId: "D", wounds: guard ? 5 : 1 },
+      h2: { areaId: "H" },
+      h3: { areaId: "I" },
+    });
+    const before = structuredClone(initial);
+    const chosen = applyCommand(initial, prepare);
+    expect(chosen.state.battle!.monsterAction?.targetId).toBe("h0");
+    const result = applyCommand(chosen.state, move);
+    expect(result.events[0]).toMatchObject({
+      type: "monsterPositioned",
+      from: "E",
+      to: "E",
+      steps: 0,
+      skipped: true,
+    });
+    expect(result.events.filter((event) => event.type === "turnEnded")).toHaveLength(1);
+    expect(
+      result.events.some(
+        (event) => event.type === "commandRefused" || event.type === "monsterSkillResolved",
+      ),
+    ).toBe(false);
+    expect(result.state.battle!.monsterAction).toBeNull();
+    expect(result.state.battle!.rngCursor).toBe(initial.battle!.rngCursor);
+    expect(result.state.battle!.areas).toEqual(initial.battle!.areas);
+    expect(applyCommand(result.state, move).state).toBe(result.state);
+    expect(result.state.battle!.encounter!.turn).toEqual({ type: "awaitingInitiative" });
+    expect(result.state.battle!.encounter!.actedIds).toContain("m");
+    expect(initial).toEqual(before);
+  });
 
-  it("R-023 补充：全部出手位满员仍靠近几何出手位，唯一落点或原地停留后跳过", () => {
+  it("全部出手位满员仍靠近几何出手位，唯一落点或原地停留后跳过", () => {
     const areas = graph().map((area) =>
       ["c", "e"].includes(area.id) ? { ...area, capacity: 1 } : area,
     );
@@ -726,28 +723,25 @@ describe("普通怪单目标 Speed 定位（R18、R24–25；R-021/023/024/048/0
     });
   });
 
-  it.each(["Closest", "Furthest"])(
-    "R-023 补充：%s 忽略不连通英雄，有限距离同距按姿态",
-    (target) => {
-      const card = { ...soldier, skills: syntheticSkills.map((skill) => ({ ...skill, target })) };
-      const initial = start(card, roomTileBattleAreas(tile), "E", "F", {
-        h0: { guard: false },
-        h1: { areaId: "A" },
-        h2: { areaId: "D" },
-        h3: { areaId: "C" },
-      });
-      const chosen = applyCommand(initial, prepare);
-      expect(chosen.state.battle!.monsterAction?.targetId).toBe("h1");
-      expect(applyCommand(chosen.state, move).events[0]).toMatchObject({
-        to: "E",
-        skipped: false,
-        steps: 0,
-      });
-    },
-  );
+  it.each(["Closest", "Furthest"])("%s 忽略不连通英雄，有限距离同距按姿态", (target) => {
+    const card = { ...soldier, skills: syntheticSkills.map((skill) => ({ ...skill, target })) };
+    const initial = start(card, roomTileBattleAreas(tile), "E", "F", {
+      h0: { guard: false },
+      h1: { areaId: "A" },
+      h2: { areaId: "D" },
+      h3: { areaId: "C" },
+    });
+    const chosen = applyCommand(initial, prepare);
+    expect(chosen.state.battle!.monsterAction?.targetId).toBe("h1");
+    expect(applyCommand(chosen.state, move).events[0]).toMatchObject({
+      to: "E",
+      skipped: false,
+      steps: 0,
+    });
+  });
 
   it.each(["Closest", "Furthest"])(
-    "R-023 补充：%s 无有限候选时原地结束回合，选招骰只消费一次且可回放",
+    "%s 无有限候选时原地结束回合，选招骰只消费一次且可回放",
     (target) => {
       const card = {
         ...soldier,
@@ -779,7 +773,7 @@ describe("普通怪单目标 Speed 定位（R18、R24–25；R-021/023/024/048/0
   );
 });
 
-it("R-261 怪物寻路不进入或穿过 Nest，Nest 死亡后恢复原定位", () => {
+it("怪物寻路不进入或穿过 Nest，Nest 死亡后恢复原定位", () => {
   const base = start(soldier, graph(["ab", "bc", "cd"]), "a", "d");
   const nest: BattleEntity = {
     ...base.battle!.entities.find((e) => e.id === "m")!,
@@ -813,7 +807,7 @@ it("R-261 怪物寻路不进入或穿过 Nest，Nest 死亡后恢复原定位", 
   expect(position(released.state)).not.toBe("a");
 });
 
-it("R-261 怪物绕过 Nest 使用可通行图计算 Speed 与事件步数", () => {
+it("怪物绕过 Nest 使用可通行图计算 Speed 与事件步数", () => {
   const base = start(
     { ...soldier, speed: 3 },
     graph(["ab", "bc", "cd", "ae", "ef", "fc"]),

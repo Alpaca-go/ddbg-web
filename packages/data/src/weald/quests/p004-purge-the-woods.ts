@@ -9,7 +9,7 @@ export const purgeTheWoodsQuest = {
   roomsPerXp: 1,
   maxRooms: 3,
   expeditionRegion: "weald" as const,
-  /** R-248：出征怪物池 `monsterDrawScope: wealdLocalOnly`（仅 14 张当地实例可抽）。 */
+  /** 出征怪物池 `monsterDrawScope: wealdLocalOnly`（仅 14 张当地实例可抽）。 */
   monsterDrawScope: "wealdLocalOnly" as const,
   distribution: roomDistributionSchema.parse(purgeTheWoods),
 } as const;

@@ -14,7 +14,7 @@ export function canSetupForwardCamp(state: GameState): boolean {
   return provisions.some((p) => p.face === "torch" || p.face === "tool");
 }
 
-/** R-113：已清理 Empty 房消耗 1 Torch 或 1 Tool 设营；同房可多次，不移除 Empty 代币。 */
+/** 已清理 Empty 房消耗 1 Torch 或 1 Tool 设营；同房可多次，不移除 Empty 代币。 */
 export function setupForwardCamp(
   state: GameState,
   command: { readonly type: "setupForwardCamp"; readonly provisionId: string },

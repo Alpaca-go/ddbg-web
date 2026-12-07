@@ -61,7 +61,7 @@ const choose = (state: GameState, optionId: string) =>
     optionId,
   }).state;
 
-describe("Forward Camps III 设营 SPECIAL（R-113）", () => {
+describe("Forward Camps III 设营 SPECIAL", () => {
   it("已清理 Empty + Torch/Shovel 可设营；同房多次；消耗补给", () => {
     let state = forwardCampsReady();
     expect(canSetupForwardCamp(state)).toBe(true);
@@ -112,7 +112,7 @@ describe("Forward Camps III 设营 SPECIAL（R-113）", () => {
     expect(canSetupForwardCamp(pending)).toBe(false);
   });
 
-  it.each([0, 1, 2, 3, 4, 5])("设营 %i 次：摘要 XP min(3,n)，R-038 封顶", (setups) => {
+  it.each([0, 1, 2, 3, 4, 5])("设营 %i 次：摘要 XP min(3,n) 封顶", (setups) => {
     const provisions = Array.from({ length: setups }, (_, i) => ({
       id: `torch-${i}`,
       face: "torch" as const,

@@ -7,7 +7,6 @@ export const warrens07RoomTile = tile({
   name: "Swinery",
   geometryVerified: true,
   geometryComplete: true,
-  pendingReview: [],
   heroes: { aggressive: "H", defensive: "G", ranged: "G", support: "G" },
   monsters: { aggressive: "D", defensive: "I", ranged: "A", support: "C" },
   lootAreas: ["C", "F", "H"],

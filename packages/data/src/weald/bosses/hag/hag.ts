@@ -47,7 +47,7 @@ export const wealdHagCombatFaceSchema = z.strictObject({
   ),
 });
 
-/** R-254 印刷目录；卡面身份由 rawId + face 标识，尚不分配背面运行 ID。 */
+/** 印刷目录；卡面身份由 rawId + face 标识，尚不分配背面运行 ID。 */
 export const wealdHagContentSchema = z
   .strictObject({
     schema: z.literal("ddbg-weald-hag-i-v1"),

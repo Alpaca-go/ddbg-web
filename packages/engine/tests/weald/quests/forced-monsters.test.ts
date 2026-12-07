@@ -52,7 +52,7 @@ it.each(["quest:weald:p006", "quest:weald:p009", "quest:weald:p012"] as const)(
       step({ type: "prepareDungeonBattle" });
       usedCards.push(game.dungeon!.roomCards!.active!.cardId);
       if (id === "quest:weald:p006") {
-        // 固定两张大型先行的真实牌序，覆盖 R-029 挤掉首放 Virago 后的 R-265 随机替换。
+        // 固定两张大型先行的真实牌序，覆盖 挤掉首放 Virago 后的 随机替换。
         const catalog = dungeonMonsterPoolThrough(game.dungeon!.monsterPool!, 2);
         expect(catalog.filter((c) => c.stanceSlots === 2).length).toBeGreaterThanOrEqual(2);
         game = {

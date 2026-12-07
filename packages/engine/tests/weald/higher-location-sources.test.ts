@@ -23,7 +23,7 @@ const packs = ["core", "weald"] as const;
 const build = (level: 2 | 3) =>
   rebuildLocationQuestDecks(sources, "weald", level, packs, "weald-higher-v1");
 
-describe("R-263／R-264 高等级地点来源的显式版本", () => {
+describe("高等级地点来源的显式版本", () => {
   it.each([2, 3] as const)("%i 级完整当地＋同级通用；序列化后重建目录与实例一致", (level) => {
     const decks = build(level);
     const pool = decks.monsterPool;

@@ -23,7 +23,7 @@ function ok(game: GameState, command: Command = upgrade) {
   ).toBe(false);
   return result.state;
 }
-it("R33首次I级两枚：读取旧状态不添加字段/改变快照，旧完整自然任务日志仍回放一致", () => {
+it("首次I级两枚：读取旧状态不添加字段/改变快照，旧完整自然任务日志仍回放一致", () => {
   const game = baseline.game,
     before = structuredClone(game);
   expect(game.dungeon!.waitingHeroTokens).toBeUndefined();

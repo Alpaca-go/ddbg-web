@@ -94,7 +94,7 @@ function refused(state: GameState, command: Command) {
   return result;
 }
 
-describe("英雄移动（R18、R-006、R-021、R-048）", () => {
+describe("英雄移动", () => {
   it("获批 Speed 跨满员敌区，只改区域并扣一个行动，不改输入 / RNG", () => {
     const state = setup();
     const before = structuredClone(state);
@@ -277,7 +277,7 @@ describe("英雄移动（R18、R-006、R-021、R-048）", () => {
     }
   });
 
-  it("获批 Ritual Chamber 的 E-F 黑墙不能直接穿越（R-054）", () => {
+  it("获批 Ritual Chamber 的 E-F 黑墙不能直接穿越", () => {
     const tile = JSON.parse(
       readFileSync(
         new URL("../../../../data/normalized/corebox/room_tile_geometry.json", import.meta.url),
@@ -297,7 +297,7 @@ describe("英雄移动（R18、R-006、R-021、R-048）", () => {
   });
 });
 
-it("R-261 Nest 阻止英雄进入或穿过，死亡后恢复通行且拒绝不消费行动或 RNG", () => {
+it("Nest 阻止英雄进入或穿过，死亡后恢复通行且拒绝不消费行动或 RNG", () => {
   const base = setup();
   const state: GameState = {
     ...base,

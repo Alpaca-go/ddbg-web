@@ -6,7 +6,7 @@ import {
   shriekerINestRemovalIds,
 } from "../../../../src/weald/bosses/shrieker/shrieker-combat-runtime";
 
-it("W3／R-261 两个大型实体占满四姿态，共处容量五的 E；英雄在 J／C", () => {
+it("W3 两个大型实体占满四姿态，共处容量五的 E；英雄在 J／C", () => {
   const before = structuredClone(content);
   const plan = shriekerIInitialDeployment();
   expect(plan.entities.map((entity) => [entity.areaId, entity.stance, entity.stanceSlots])).toEqual(

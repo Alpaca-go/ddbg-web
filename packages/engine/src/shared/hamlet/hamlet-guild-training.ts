@@ -86,7 +86,7 @@ function continueGuildTraining(state: GameState): ApplyResult {
   };
 }
 
-/** 印刷卡p15、R32/33：每名英雄可免费永久升一项技能；事件永久移出。 */
+/** 印刷卡p15：每名英雄可免费永久升一项技能；事件永久移出。 */
 export function beginGuildTraining(state: GameState): ApplyResult {
   const reason = problem(state);
   if (reason) return rejectBattleCommand(state, reason);
@@ -106,7 +106,7 @@ export function beginGuildTraining(state: GameState): ApplyResult {
   });
 }
 
-/** p16 / R-077：先集体决定，接受才逐英雄必选一项I→II；不产生半队免费升级。 */
+/** p16：先集体决定，接受才逐英雄必选一项I→II；不产生半队免费升级。 */
 export function beginMilitiaTraining(state: GameState): ApplyResult {
   const reason = problem(state);
   if (reason || state.dungeon?.hamlet?.active !== MILITIA_TRAINING.id)

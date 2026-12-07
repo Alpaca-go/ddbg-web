@@ -32,7 +32,7 @@ function firstBattleMonster(d: DungeonState): string | undefined {
     : undefined;
 }
 
-/** p005 / R16–17：指定怪物先生成，再沿原牌序填满四姿态；不复制卡、不额外掷骰。 */
+/** p005：指定怪物先生成，再沿原牌序填满四姿态；不复制卡、不额外掷骰。 */
 export function firstBattleThreatDeck(
   d: DungeonState,
   deck: readonly SpawnCard[],

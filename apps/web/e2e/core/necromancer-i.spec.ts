@@ -87,7 +87,7 @@ for (const mode of ["standard", "radiant"] as const) {
       "deployNecromancerI",
       "startBattle",
     ]);
-    // 显式终态夹具，仅验证页面交接；真实技能死亡与R38清场另有引擎测试。
+    // 显式终态夹具，仅验证页面交接；真实技能死亡清场另有引擎测试。
     await page.evaluate(async (mode) => {
       const path = "/src/dungeon-sandbox/store.ts";
       const { useDungeonStore } = await import(/* @vite-ignore */ path);

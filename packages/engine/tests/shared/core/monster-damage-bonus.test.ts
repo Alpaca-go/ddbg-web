@@ -109,7 +109,7 @@ function setup(card = arbalist): GameState {
   };
 }
 
-describe("Arbalist I Quarrel 已核实对 Mark +1（R20–21、R-017、R-019、R-048）", () => {
+describe("Arbalist I Quarrel 已核实对 Mark +1", () => {
   it("标记多堆只加一次；命中、暴击、防护、反击与落空共享既有结算", () => {
     for (const markStacks of [0, 1, 3])
       for (const roll of [1, 4, 10])

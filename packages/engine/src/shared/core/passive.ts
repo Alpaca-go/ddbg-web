@@ -56,7 +56,7 @@ function diseaseWounds(
 ): number {
   return effect.perHeroLevel ? effect.amount * passiveLevel(holder) : effect.amount;
 }
-/** R-002：一次压力事件额外压力汇总，不递归；伤口不重新触发 Damage。 */
+/** 一次压力事件额外压力汇总，不递归；伤口不重新触发 Damage。 */
 export function passiveStress(holder: PassiveHolder, amount: number, light: number) {
   if (amount <= 0)
     return {
@@ -86,7 +86,7 @@ export function passiveHeal(holder: PassiveHolder, amount: number) {
       (hasQuirk(holder, "Fast Healer") ? passiveLevel(holder) : 0),
   );
 }
-/** R-026 / R-222：正伤害成立后，Fragile 的额外 1 Damage 与 Syphilis 的伤口合批放置。 */
+/** 正伤害成立后，Fragile 的额外 1 Damage 与 Syphilis 的伤口合批放置。 */
 export function passiveDamageWounds(holder: PassiveHolder): readonly number[] {
   return [
     ...(hasQuirk(holder, "Fragile") ? [1] : []),
@@ -105,7 +105,7 @@ export function passiveVirtueThreshold(holder: PassiveHolder): number {
     )
   );
 }
-/** R-069 / Q-67：同次暴击压力先合并，修正仅在调用方应用一次。 */
+/** 同次暴击压力先合并，修正仅在调用方应用一次。 */
 export function criticalStress(holder: PassiveHolder, damaged: boolean): number {
   return (
     1 +

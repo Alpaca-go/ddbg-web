@@ -11,10 +11,10 @@ const entrySchema = z.strictObject({
 });
 
 // 首批六条：Kyries 2026-10-10；新增八张中型战斗卡：Kyries 2026-10-12 两批批准。
-// docs/reviews/monster-speed-review-2026-10-09.md §2–3、§6；R24、R-001、R-048。
+// docs/reviews/monster-speed-review-2026-10-09.md §2–3、§6。
 // 只按获批 id 附加，不统计图标、不填图标 null、不跨同名 / 等级推断。
 export const verifiedMonsterSpeeds = z.array(entrySchema).parse([
-  // R-143：2026-11-02 九种最暗普通怪字段逐卡确认；不解除生产几何停点。
+  // 2026-11-02 九种最暗普通怪字段逐卡确认；不解除生产几何停点。
   { id: "monster_medium:p063", name: "Ascended Brawler", level: 3, pages: [63, 64, 65], speed: 2 },
   { id: "monster_medium:p066", name: "Ascended Witch", level: 3, pages: [66, 67, 68], speed: 2 },
   { id: "monster_medium:p069", name: "Rapturous Cultist", level: 3, pages: [69, 70, 71], speed: 3 },
@@ -24,7 +24,7 @@ export const verifiedMonsterSpeeds = z.array(entrySchema).parse([
   { id: "monster_medium:p080", name: "Polyp", level: 3, pages: [80, 81, 82], speed: 3 },
   { id: "monster_medium:p083", name: "Antibody", level: 3, pages: [83, 84, 85], speed: 2 },
   { id: "monster_medium:p086", name: "Defensive Growth", level: 3, pages: [86, 87, 88], speed: 2 },
-  // R-142：两枚脚印；黄色3是Dodge，不是Speed。
+  // 两枚脚印；黄色3是Dodge，不是Speed。
   { id: "monster_medium:p016", name: "Bone Bearer", level: 3, pages: [16, 17], speed: 2 },
   { id: "monster_medium:p001", name: "Bone Soldier", level: 1, pages: [1, 2, 3], speed: 1 },
   { id: "monster_medium:p004", name: "Bone Courtier", level: 1, pages: [4, 5, 6], speed: 3 },
@@ -42,9 +42,9 @@ export const verifiedMonsterSpeeds = z.array(entrySchema).parse([
   { id: "monster_medium:p024", name: "Brigand Cutthroat", level: 1, pages: [24, 25, 26], speed: 1 },
   { id: "monster_medium:p034", name: "Webber", level: 1, pages: [34, 35, 36], speed: 2 },
   { id: "monster_medium:p037", name: "Spitter", level: 1, pages: [37, 38, 39], speed: 1 },
-  // R-082：Kyries 2026-10-15仅批准Bone Spearman II，完整M13–15已核图。
+  // Kyries 2026-10-15仅批准Bone Spearman II，完整M13–15已核图。
   { id: "monster_medium:p013", name: "Bone Spearman", level: 2, pages: [13, 14, 15], speed: 2 },
-  // R-083：2026-10-15四卡限定表获批。
+  // 2026-10-15四卡限定表获批。
   { id: "monster_medium:p050", name: "Gargoyle", level: 2, pages: [50, 51, 52], speed: 3 },
   { id: "monster_medium:p053", name: "Rattler", level: 2, pages: [53, 54, 55], speed: 3 },
   // C-012：当前版核心盒 FRONT p089，三枚脚印；仅 Necromancer I。
@@ -66,7 +66,7 @@ export const verifiedMonsterSpeeds = z.array(entrySchema).parse([
   { id: "monster_medium:p101", name: "Collected Vestal", level: 1, pages: [101], speed: 2 },
   { id: "monster_medium:p102", name: "Collected Vestal", level: 2, pages: [102], speed: 2 },
   { id: "monster_medium:p103", name: "Collected Vestal", level: 3, pages: [103], speed: 2 },
-  // R-187：最终战 Ancestor 1 / Reflections · FRONT p105 / p106 / p109。
+  // 最终战 Ancestor 1 / Reflections · FRONT p105 / p106 / p109。
   { id: "monster_medium:p105", name: "Ancestor 1", level: 3, pages: [105], speed: 3 },
   {
     id: "monster_medium:p106",
@@ -82,7 +82,7 @@ export const verifiedMonsterSpeeds = z.array(entrySchema).parse([
     pages: [109, 110, 111],
     speed: 1,
   },
-  // R-196：DL3 Brigand Raider / Brigand Hunter（Kyries 2026-11-07 逐卡确认；三页同卡，按页范围记录）。
+  // DL3 Brigand Raider / Brigand Hunter（Kyries 2026-11-07 逐卡确认；三页同卡，按页范围记录）。
   { id: "monster_medium:p056", name: "Brigand Raider", level: 3, pages: [56, 57, 58], speed: 2 },
   { id: "monster_medium:p059", name: "Brigand Hunter", level: 3, pages: [59, 60, 61], speed: 2 },
 ]);

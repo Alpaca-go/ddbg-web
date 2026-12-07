@@ -76,7 +76,7 @@ function countAfterDistributionIcon(line: string, hash: string, index: number) {
   return embedded ? Number(embedded[1]) : 1;
 }
 
-/** 自底栏行抽取各图标数量；灰色角标按 R-249 后缀计数。 */
+/** 自底栏行抽取各图标数量；灰色角标 后缀计数。 */
 export function parseWarrensQuestDistributionLines(lines: readonly string[]) {
   const counts = new Map<string, number>();
   for (const line of lines.filter((l) => DIST_LINE.test(l))) {
@@ -101,42 +101,36 @@ const LEVEL_ONE_REGISTRY: readonly {
   readonly name: string;
   readonly restPoints: number;
   readonly distribution: RoomDistribution;
-  readonly verifiedRules: readonly string[];
 }[] = [
   {
     id: "quest:warrens:p001",
     name: "Pork Chop",
     restPoints: 8,
     distribution: roomDistributionSchema.parse(porkChop),
-    verifiedRules: ["Q-WARRENS-00", "Q-WARRENS-01"],
   },
   {
     id: "quest:warrens:p002",
     name: "Explore the Sewers",
     restPoints: 0,
     distribution: roomDistributionSchema.parse(exploreTheSewers),
-    verifiedRules: ["Q-WARRENS-00", "Q-WARRENS-02"],
   },
   {
     id: "quest:warrens:p003",
     name: "Family Trinkets",
     restPoints: 0,
     distribution: roomDistributionSchema.parse(familyTrinkets),
-    verifiedRules: ["Q-WARRENS-00", "Q-WARRENS-03", "Q-WARRENS-04"],
   },
   {
     id: "quest:warrens:p004",
     name: "Worm Squash",
     restPoints: 12,
     distribution: roomDistributionSchema.parse(wormSquash),
-    verifiedRules: ["Q-WARRENS-00", "Q-WARRENS-05", "Q-WARRENS-06"],
   },
   {
     id: "quest:warrens:p005",
     name: "Disarm Them",
     restPoints: 12,
     distribution: roomDistributionSchema.parse(disarmThem),
-    verifiedRules: ["Q-WARRENS-00", "Q-WARRENS-05", "Q-WARRENS-07"],
   },
 ];
 
@@ -145,11 +139,11 @@ export function buildWarrensLevelOneQuestCards(raw: RawFile): WarrensQuestCards 
     throw new Error("需要完整 Warrens 任务 raw");
   if (LEVEL_ONE_REGISTRY.length !== 5) throw new Error("I 级登记表缺失");
   const pendingByPage: Record<number, string[]> = {
-    1: ["Q-WARRENS-01"],
-    2: ["Q-WARRENS-02"],
-    3: ["Q-WARRENS-03", "Q-WARRENS-04"],
-    4: ["Q-WARRENS-05", "Q-WARRENS-06"],
-    5: ["Q-WARRENS-05", "Q-WARRENS-06", "Q-WARRENS-07"],
+    1: ["房间分布专属图标待印核"],
+    2: ["任务特殊规则与分布图标待印核"],
+    3: ["任务饰品奖励与分布图标待印核"],
+    4: ["任务目标房绑定与分布图标待印核"],
+    5: ["任务目标房绑定与拆除规则待印核"],
   };
   const cards = [...raw.cards]
     .filter((card) => card.faces.front.page <= 5)
@@ -181,7 +175,6 @@ export function buildWarrensLevelOneQuestCards(raw: RawFile): WarrensQuestCards 
       const parsedCounts = parseWarrensQuestDistributionLines(distLines);
       if (!matchesQuestCounts(parsedCounts, quest.distribution.counts))
         throw new Error(`卡底分布与登记不一致：${card.id}`);
-      const rulingIds = [...quest.verifiedRules];
       return {
         id: card.id,
         name,
@@ -191,8 +184,8 @@ export function buildWarrensLevelOneQuestCards(raw: RawFile): WarrensQuestCards 
         specialRuleLines,
         distribution: quest.distribution,
         source: { front: WARRENS_QUEST_FRONT, back: WARRENS_QUEST_BACK, page: front.page },
-        verifiedRules: rulingIds,
-        pendingConfirmation: pendingByPage[front.page] ?? ["Q-WARRENS-00"],
+        rulesVerified: false as const,
+        pendingConfirmation: pendingByPage[front.page] ?? ["Warrens 任务规则待印核"],
       };
     });
   if (cards.length !== 5) throw new Error("I 级五张筛选失败");

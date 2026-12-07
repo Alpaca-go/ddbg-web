@@ -21,7 +21,7 @@ export function ancestor1ReflectionsGuardActive(state: GameState): boolean {
   return sequence?.current?.id === "ancestor1" && sequence.progress.status === "fighting";
 }
 
-/** 存活 Reflection 须保持 `guard: true`；空 `statusStacks` 避免 R-048 无 duration 守卫拦截 startBattle。 */
+/** 存活 Reflection 须保持 `guard: true`；空 `statusStacks` 避免 无 duration 守卫拦截 startBattle。 */
 export function withAncestor1ReflectionsGuardEntities(
   state: GameState,
   entities: readonly BattleEntity[],

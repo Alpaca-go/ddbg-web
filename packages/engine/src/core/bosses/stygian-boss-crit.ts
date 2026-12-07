@@ -1,5 +1,5 @@
 /**
- * R-036 / R37：Stygian 下「所有 Boss 的技能 +1 Crit」。
+ * Stygian 下「所有 Boss 的技能 +1 Crit」。
  * Boss = 拥有自己 Boss Abilities 卡的角色（`boss_ability:weald:p019`–`p021` 等为 Cauldron I–III）。
  * 不含 Nest、Matchman、Reflections、Pyre、Collected、召唤物等。
  * 这里直接写已核实的正式卡 id，避免 import 运行时模块造成循环依赖。
@@ -28,7 +28,7 @@ export const STYGIAN_BOSS_CARD_IDS: ReadonlySet<string> = new Set<string>([
   "monster_large:p018",
   "monster_large:p019",
   "monster_large:p020",
-  // Weald Hag / Shrieker / Pounder I–III + Cauldron I–III（R-036；Boss 房 p010–p012 不替换）
+  // Weald Hag / Shrieker / Pounder I–III + Cauldron I–III（Boss 房 p010–p012 不替换）
   "monster_large:weald:p010",
   "monster_large:weald:p011",
   "monster_large:weald:p012",

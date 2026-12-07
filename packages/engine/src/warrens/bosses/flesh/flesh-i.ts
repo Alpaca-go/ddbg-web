@@ -77,7 +77,7 @@ const dungeonThreatPassive = (): BossThreatPassiveDungeonOk => ({
   effect: "guardOnLargeMonsterSpawn",
   guardTurns: 2,
   sourceAbilityCardId: FLESH_I_COMBAT_ABILITY_CARD_ID,
-  rulesRef: ["R11", "spec:§2.3", FLESH_I_COMBAT_ABILITY_CARD_ID],
+  rulesRef: [FLESH_I_COMBAT_ABILITY_CARD_ID],
 });
 
 const hamletThreatPassive = (): BossThreatPassiveHamletOk => ({
@@ -85,7 +85,7 @@ const hamletThreatPassive = (): BossThreatPassiveHamletOk => ({
   effect: "creepingSicknessBuildingWounds",
   woundsPerUnvisitedBuilding: 1,
   sourceAbilityCardId: FLESH_I_COMBAT_ABILITY_CARD_ID,
-  rulesRef: ["R11", "R32", FLESH_I_COMBAT_ABILITY_CARD_ID],
+  rulesRef: [FLESH_I_COMBAT_ABILITY_CARD_ID],
 });
 
 const oneBodyPartSummon = (part: FleshOneBodyPart): BossSummonOk => ({
@@ -95,7 +95,7 @@ const oneBodyPartSummon = (part: FleshOneBodyPart): BossSummonOk => ({
     miniaturePlacement: "stanceArea",
     fixedStance: fleshOneBodyPartStance(part),
     oneBodyPart: part,
-    rulesRef: ["R38", "spec:§14.5", FLESH_I_COMBAT_ABILITY_CARD_ID],
+    rulesRef: [FLESH_I_COMBAT_ABILITY_CARD_ID],
   },
 });
 
@@ -104,7 +104,7 @@ export const fleshIBossScript: BossScriptDefinition = {
   displayName: "The Flesh I",
   rules: DEFAULT_BOSS_BATTLE_RULES,
   notes:
-    "R38：先攻 4（四部位各 1 行动 / Round: 4）；One Body 开战四部位 + 共享 Life 已接最小运行时；morph 随机表 hold。",
+    "先攻 4（四部位各 1 行动 / Round: 4）；One Body 开战四部位 + 共享 Life 已接最小运行时；morph 随机表待接入。",
   combatEntry: {
     descriptionAbilityCardId: FLESH_I_DESCRIPTION_ABILITY_CARD_ID,
     combatAbilityCardId: FLESH_I_COMBAT_ABILITY_CARD_ID,
@@ -125,14 +125,14 @@ export const fleshIBossScript: BossScriptDefinition = {
       return {
         status: "stub",
         message: "The Flesh I：技能召唤 / 中途 Large 未接",
-        hold: "R31 / Big Troubles 战斗中途 Large",
+        hold: "Big Troubles 战斗中途召唤待接入",
       };
     },
     oneBodyMorph: (): BossOneBodyMorphOk => ({
       status: "ok",
       effect: "randomPartCardPerStanceEachRoundStart",
       sourceAbilityCardId: FLESH_I_COMBAT_ABILITY_CARD_ID,
-      rulesRef: ["R38", "spec:§14.5", FLESH_I_COMBAT_ABILITY_CARD_ID],
+      rulesRef: [FLESH_I_COMBAT_ABILITY_CARD_ID],
     }),
   },
 };

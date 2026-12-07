@@ -15,7 +15,7 @@ export type Excavation = {
   readonly stage: "provisions" | "rest";
 };
 
-/** R36 / R-138：逐英雄奖励骰；Wild 与满池处置都保留已掷结果。 */
+/** 逐英雄奖励骰；Wild 与满池处置都保留已掷结果。 */
 export function resolveExcavation(
   state: GameState,
   choice?: { choiceId: string; optionId: string },

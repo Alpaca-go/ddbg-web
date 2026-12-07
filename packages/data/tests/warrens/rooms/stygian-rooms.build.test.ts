@@ -49,7 +49,7 @@ describe("Warrens Stygian 九张房间卡（审阅入库、包隔离）", () => 
           .faces.front.lines.map((l) => l.text),
       );
     const four = built.cards.find((c) => c.number === 4)!;
-    expect(four.pendingReview.some((line) => line.includes("Q-WARRENS-37"))).toBe(true);
+    expect(four.pendingReview.some((line) => line.includes("Experiment Deposit"))).toBe(true);
     expect(four.printedLines.join(" ")).toContain("First wounded Monster");
     const one = built.cards.find((c) => c.number === 1)!;
     expect(one.printedLines.join(" ")).toContain("and suffer");

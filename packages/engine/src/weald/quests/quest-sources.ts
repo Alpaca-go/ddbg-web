@@ -17,7 +17,7 @@ export type WealdQuestSources = {
 
 export type WealdDeckVersion = "weald-higher-v1" | "weald-tasks-v1";
 
-/** R9–R10、W3：从可信来源及开局包选择重建；不读取快照自带的目录作来源。 */
+/** R9–W3：从可信来源及开局包选择重建；不读取快照自带的目录作来源。 */
 export function rebuildWealdQuestDecks(
   selected: CoreQuestSources,
   level: number,

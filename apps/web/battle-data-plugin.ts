@@ -221,7 +221,7 @@ export function buildBattleCatalog(mode: CatalogName) {
           );
   const verifiedHeroStats = normalizedHeroStatFileSchema
     .parse(read("hero_stat"))
-    // R-081/088/094/095：战役使用获批属性；普通战斗沙盒保留原四英雄。
+    // 战役使用获批属性；普通战斗沙盒保留原四英雄。
     .cards.filter(
       (card) =>
         card.attributesVerified &&
@@ -247,7 +247,7 @@ export function buildBattleCatalog(mode: CatalogName) {
       (card) => card.role === null || card.verification.unverified || !card.rules?.turnStart,
     )
   )
-    throw new Error("意志牌堆必须完整且效果已核实（R-048）");
+    throw new Error("意志牌堆必须完整且效果已核实");
   // 已逐页核实的四核心 I/II/III：印刷 p001–042、p064–105，共 84 张。
   const skillIds = new Set(
     [1, 64].flatMap((start) => Array.from({ length: 42 }, (_, i) => heroSkillIdForPage(start + i))),
@@ -255,10 +255,10 @@ export function buildBattleCatalog(mode: CatalogName) {
   // 赏金猎人仅七张I级技能已接通，不随属性批准开放II/III级技能。
   if (questCatalog)
     for (let page = 43; page <= 61; page += 3) skillIds.add(heroSkillIdForPage(page));
-  // R-094及后续七技能/村庄能力已接通；仍只开放I级技能。
+  // 后续七技能/村庄能力已接通；仍只开放I级技能。
   if (plagueDoctor)
     for (let page = 127; page <= 145; page += 3) skillIds.add(heroSkillIdForPage(page));
-  // R-095 / R-096 / R-097 / R-098：GR I级七技能与 Pilfer 抽取已接（抽取不翻面）；Occ I级七技能与 Dark Ritual I–III 已接。
+  // GR I级七技能与 Pilfer 抽取已接（抽取不翻面）；Occ I级七技能与 Dark Ritual I–III 已接。
   if (graveOccultist) {
     for (let page = 169; page <= 187; page += 3) skillIds.add(heroSkillIdForPage(page));
     for (let page = 190; page <= 208; page += 3) skillIds.add(heroSkillIdForPage(page));
@@ -310,9 +310,9 @@ export function buildBattleCatalog(mode: CatalogName) {
     .filter((card) => monsterIds.has(card.id) && !card.verification.unverified)
     .map((card) => {
       const edges = card.type_position_tags.filter((tag) => tag === "Front" || tag === "Back");
-      if (edges.length !== 1) throw new Error("怪物缺少唯一印刷 Front / Back（R-048）");
+      if (edges.length !== 1) throw new Error("怪物缺少唯一印刷 Front / Back");
       if (!("skills" in card) || card.speed === undefined || !card.stanceGroups)
-        throw new Error("怪物缺少已核实选招 / Speed（R-048）");
+        throw new Error("怪物缺少已核实选招 / Speed");
       if (card.dodge === undefined) throw new Error(`怪物缺少核准 Dodge：${card.id}`);
       return {
         ...card,
@@ -380,7 +380,7 @@ export function buildBattleCatalog(mode: CatalogName) {
     skills.length !== expectedSkills ||
     monsters.length !== monsterIds.size
   )
-    throw new Error("战斗沙盒缺少获批卡牌，拒绝替换或补值（R-048）");
+    throw new Error("战斗沙盒缺少获批卡牌，拒绝替换或补值");
   return {
     conditions,
     heroStats: heroStats.map((card) => slimHeroStat(card as unknown as Record<string, unknown>)),

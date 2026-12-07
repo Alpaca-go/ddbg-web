@@ -20,7 +20,7 @@ import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import { expandRoomDistributionForEmbark } from "../../../src/shared/core/room-distribution-expand";
 import { createRng } from "../../../src/shared/core/rng";
 
-it("Forward Camps 分布：empty×3、Objective×0、randomizeNonObjective×5，代币总数 8（R-112）", () => {
+it("Forward Camps 分布：empty×3、Objective×0、randomizeNonObjective×5，代币总数 8", () => {
   const parsed = roomDistributionSchema.parse(forwardCamps);
   expect(parsed).toMatchObject({
     questId: "quest:p012",

@@ -7,7 +7,6 @@ export const warrens02RoomTile = tile({
   name: "The Sewage",
   geometryVerified: true,
   geometryComplete: true,
-  pendingReview: [],
   heroes: { aggressive: "I", defensive: "I", ranged: "K", support: "I" },
   monsters: { aggressive: "D", defensive: "D", ranged: "B", support: "A" },
   lootAreas: ["C"],

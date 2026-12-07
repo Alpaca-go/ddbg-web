@@ -22,10 +22,10 @@ STAT_B = f"{WEALD}/DD_EN_WEALD_CARDS_100x180_Hero_STAT_BACK.pdf"
 K.PRINT_ROOT = ROOT / "ddbg-print"
 OUT = ROOT / "packages/data/extract/extension/weald"
 
-# TDH SKILLS FRONT：Shieldbreaker p316–336、Houndmaster p337–357（CE OFFICIAL_PRINTED_COMPONENT；与 art catalog 登记见 Q-106）。
+# TDH SKILLS FRONT：Shieldbreaker p316–336、Houndmaster p337–357（CE OFFICIAL_PRINTED_COMPONENT；与 art catalog 登记）。
 SKILL_PAGES = list(range(316, 358))
 
-# Weald 英雄包 STAT p1–4；几何自 TDH STAT p32–35 提取，输出 file 用 Weald PDF 路径（Q-103）。
+# Weald 英雄包 STAT p1–4；几何自 TDH STAT p32–35 提取，输出 file 用 Weald PDF 路径。
 STAT_SRC_FRONT = {
     32: 3,
     33: 4,

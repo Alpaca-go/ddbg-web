@@ -46,7 +46,7 @@ function selectedRoute(initial = setup()) {
   return choose(choosing, choosing.dungeon!.pending!.options[0]!.id).state;
 }
 
-describe("R14 掷探索骰前离开地牢", () => {
+describe("掷探索骰前离开地牢", () => {
   it.each(["S", "G", "dot"])(
     "从 %s（起点 / 房间 / 灰点）全员同意离开，保留所有资源",
     (position) => {
@@ -199,7 +199,7 @@ describe("R14 掷探索骰前离开地牢", () => {
   });
 });
 
-describe("C-018 · Boss 任务在击败前不能撤离（R30、R-044）", () => {
+describe("C-018 · Boss 任务在击败前不能撤离", () => {
   const bosses = [
     "boss:ruins:necromancer:1",
     "boss:ruins:prophet:1",

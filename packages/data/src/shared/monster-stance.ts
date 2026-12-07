@@ -15,7 +15,7 @@ const group = z.union([
   }),
 ]);
 
-/** R-015（R17、R22、R24）：仅校验人工核实的分组，不从 footer_lines 猜测。 */
+/** 仅校验人工核实的分组，不从 footer_lines 猜测。 */
 export const monsterStanceGroupsSchema = z
   .array(group)
   .min(1)

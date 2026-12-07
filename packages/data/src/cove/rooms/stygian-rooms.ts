@@ -11,7 +11,7 @@ export const COVE_STYGIAN_ROOM_FRONT =
 
 export const COVE_STYGIAN_RUNTIME_NOTE = "Cove Stygian 房间特殊区域效果已核准（2026-12-01 简报）";
 
-/** 九张 Cove 普通非 Boss 房间；按印刷页 p1–p9 替换同名同编号卡（类推核心 R-036 / Weald Stygian，不新增裁定号）。 */
+/** 九张 Cove 普通非 Boss 房间；按印刷页 p1–p9 替换同名同编号卡（类推核心 Weald Stygian，不新增裁定号）。 */
 export function coveStygianRoomIdentity(page: number) {
   if (!Number.isInteger(page) || page < 1 || page > 9) throw new Error("Cove Stygian 房间页码无效");
   return {
@@ -33,7 +33,6 @@ const coveStygianRoomCardSchema = z
     replacesCardId: z.string().regex(/^room:cove:0[1-9]$/),
     printedLines: z.array(z.string()).min(1),
     reviewedEffect: coveRoomReviewedEffectSchema,
-    pendingReview: z.array(z.string()),
     expeditionRoomPoolEligible: z.literal(false),
     source: z.strictObject({
       front: z.literal(COVE_STYGIAN_ROOM_FRONT),

@@ -10,7 +10,7 @@ const read = (path: string): unknown =>
   JSON.parse(readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8")) as unknown;
 const raw = rawFileSchema.parse(read("extract/extension/weald/raw/quest.json"));
 
-describe("R-264 高等级任务数据批", () => {
+describe("高等级任务数据批", () => {
   it("可重建全部十卡，II／III 各五张，当前名称与原始转录一致", () => {
     const result = loadNormalizedWealdHigherQuests();
     expect(result).toEqual(

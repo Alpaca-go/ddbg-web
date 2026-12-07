@@ -71,7 +71,6 @@ describe("Cove Boss 印刷目录", () => {
         expect(card.textOnly).toBe(true);
       }
       expect(cardContentPack({ id: card.id })).toBe("cove");
-      expect(card.pendingReview).toEqual([]);
     }
     expect(coveBossCombatCardManifest.map((c) => c.id)).toEqual(built.cards.map((c) => c.id));
   });

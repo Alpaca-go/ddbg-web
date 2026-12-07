@@ -30,7 +30,7 @@ const scripts: BossScriptDefinition[] = COVE_SHAMBLER_HIGHER_CONTENT.cards.map(
         effect: "dungeonTorchDropOnDungeonEntry",
         lightDrop: card.abilities.threats.dungeon.lightDropOnDungeonEntry,
         sourceAbilityCardId: card.abilities.combatCardId,
-        rulesRef: ["R11", "spec:§2.3", card.abilities.combatCardId],
+        rulesRef: [card.abilities.combatCardId],
       }),
       threatPassiveHamlet: (): BossThreatPassiveHamletOk => {
         const hamlet = card.abilities.threats.hamlet;
@@ -39,7 +39,7 @@ const scripts: BossScriptDefinition[] = COVE_SHAMBLER_HIGHER_CONTENT.cards.map(
             status: "ok",
             effect: "shamblerDreamlightHamlet",
             sourceAbilityCardId: card.abilities.combatCardId,
-            rulesRef: ["R11", "R32", card.abilities.combatCardId],
+            rulesRef: [card.abilities.combatCardId],
           };
         }
         return {
@@ -48,7 +48,7 @@ const scripts: BossScriptDefinition[] = COVE_SHAMBLER_HIGHER_CONTENT.cards.map(
           preparationDaysDelta: hamlet.preparationDaysDelta,
           minimumPreparationDays: hamlet.minimumPreparationDays,
           sourceAbilityCardId: card.abilities.combatCardId,
-          rulesRef: ["R11", "R32", card.abilities.combatCardId],
+          rulesRef: [card.abilities.combatCardId],
         };
       },
       faceTheThreatEmbark: defaultFaceTheThreatEmbarkHook,
@@ -63,7 +63,7 @@ const scripts: BossScriptDefinition[] = COVE_SHAMBLER_HIGHER_CONTENT.cards.map(
             value: {
               summonMonsterCardId: card.faces[1].rawId,
               miniaturePlacement: "stanceArea",
-              rulesRef: ["R31", "R-034", "R38", card.abilities.combatCardId],
+              rulesRef: [card.abilities.combatCardId],
             },
           };
         }

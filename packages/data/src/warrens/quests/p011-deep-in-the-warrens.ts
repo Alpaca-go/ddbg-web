@@ -8,10 +8,9 @@ export const deepInTheWarrensQuest = {
   roomsPerXp: 2,
   maxRooms: 6,
   expeditionRegion: "warrens" as const,
-  verifiedRuleRulings: ["Q-WARRENS-00"] as const,
   distribution: roomDistributionSchema.parse({
     questId: "quest:warrens:p011",
-    source: "Warrens QUEST FRONT p11; Q-WARRENS-14",
+    source: "Warrens QUEST FRONT p11",
     counts: [
       { kind: "curio", count: 2 },
       { kind: "objective", count: 2 },

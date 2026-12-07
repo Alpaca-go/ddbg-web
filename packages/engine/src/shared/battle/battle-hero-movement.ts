@@ -33,7 +33,7 @@ export type HeroMovedEvent = {
   readonly message: string;
 };
 
-/** 官方 R18 Move、R-006 / R-021 / R-048：只改区域，不改姿态，不消费 RNG。 */
+/** 官方 Move：只改区域，不改姿态，不消费 RNG。 */
 export function moveHero(state: GameState, command: MoveHeroCommand): ApplyResult {
   const battle = state.battle;
   const turn = battle?.encounter?.turn;
@@ -143,7 +143,7 @@ export function moveHero(state: GameState, command: MoveHeroCommand): ApplyResul
   );
   const heroAfterMove = removed.state.battle!.entities.find((e) => e.id === actor.id)!;
   const destArea = removed.state.battle!.areas.find((a) => a.id === heroAfterMove.areaId);
-  /** R-193：Templars 房内移动结束停在尖刺区时结算（与 shuffle 进入并列；沙盒图虽有同名格也不误伤）。 */
+  /** Templars 房内移动结束停在尖刺区时结算（与 shuffle 进入并列；沙盒图虽有同名格也不误伤）。 */
   if (
     templarsProductionCombatActive(removed.state) &&
     !heroAfterMove.dead &&

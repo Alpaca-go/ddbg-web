@@ -38,7 +38,7 @@ const provision: Row = [
   { type: "rollProvision", count: 1 },
 ];
 const gold = (amount: 5 | 10, id: string): Row => [id, String(amount), { type: "gold", amount }];
-// R-233：仅批准当前版 p1–16 的逐卡四行，不扩大全局图标词典。
+// 仅批准当前版 p1–16 的逐卡四行，不扩大全局图标词典。
 const rows: readonly (readonly Row[])[] = [
   [
     stress,
@@ -126,7 +126,7 @@ const names = [
   "Troubling Effigy",
 ];
 
-/** R-233 逐卡核准；校验来源、页码、图标和数字，不读取私有 PDF。 */
+/** 逐卡核准；校验来源、页码、图标和数字，不读取私有 PDF。 */
 export function buildWealdCurios(raw: RawFile) {
   if (raw.category !== "curio" || raw.cards.length !== 16 || raw.n_copies_total !== 16)
     throw new Error("需要完整 Weald Curio raw");

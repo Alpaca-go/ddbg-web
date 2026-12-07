@@ -15,7 +15,7 @@ import type {
 import type { HeroAnnotationEntries } from "./types";
 import { defineHeroModule } from "./patch-helpers";
 
-/** 核心盒 Jester II/III 级逐卡注解（Kyries 审阅；R-048 签名断言由 core-higher-skills 执行）。 */
+/** 核心盒 Jester II/III 级逐卡注解（Kyries 审阅 签名断言由 core-higher-skills 执行）。 */
 const coreHigherRows: readonly CoreHigherSkillRow[] = [
   {
     id: "hero_skill:core:h06:p110",
@@ -237,7 +237,7 @@ const coreHigherRows: readonly CoreHigherSkillRow[] = [
 
 /** 完整印刷逐页核对的状态效果行（docs/phases/phase2/phase2-four-core-skills-2026-10-11.md）。 */
 const statusEntries: readonly StatusEffectEntry[] = [
-  // R-211：卡面文字已确认、一级运行时尚未读取的状态。
+  // 卡面文字已确认、一级运行时尚未读取的状态。
   {
     id: "hero_skill:core:h06:p109",
     name: "Harvest",
@@ -296,7 +296,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
   },
 ];
 
-/** 逐卡已复核的效果框布局（R-048）。 */
+/** 逐卡已复核的效果框布局。 */
 const layoutEntries: readonly LayoutEntry[] = [
   {
     kind: "strip-trailing-comma",
@@ -335,7 +335,7 @@ const selfEffectEntries: readonly SelfEffectEntry[] = [
   },
 ];
 
-/** Inspiring Tune 的目标压力行；与上面的自身压力行成对（R-213 同型）。 */
+/** Inspiring Tune 的目标压力行；与上面的自身压力行成对（同型）。 */
 const targetStressEntries: readonly TargetStressEntry[] = [
   {
     id: "hero_skill:core:h06:p121",

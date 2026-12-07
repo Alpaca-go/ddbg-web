@@ -7,7 +7,6 @@ export const warrens08RoomTile = tile({
   name: "The Gutter",
   geometryVerified: true,
   geometryComplete: true,
-  pendingReview: [],
   heroes: { aggressive: "F", defensive: "B", ranged: "F", support: "G" },
   monsters: { aggressive: "A", defensive: "B", ranged: "A", support: "B" },
   lootAreas: ["B", "G"],

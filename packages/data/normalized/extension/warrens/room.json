@@ -33,7 +33,6 @@
         "page": 1
       },
       "verifiedEffect": {
-        "ruling": "R-001",
         "summary": "Infectious Mucus：英雄回合结束须弃 1 份 Provision（Warrens 规则书普通房文案；不含 Stygian「and suffer +1」）",
         "runtimeReady": false,
         "effectAreaBinding": "partial"
@@ -77,7 +76,7 @@
         "page": 2
       },
       "verifiedEffect": null,
-      "pendingReview": ["Q-WARRENS-01：Warrens 普通房间效果待印核（图标词典未接通前不猜）"]
+      "pendingReview": ["Warrens 普通房间效果待印核（图标词典未接通前不猜）"]
     },
     {
       "id": "room:warrens:03",
@@ -115,7 +114,7 @@
         "page": 3
       },
       "verifiedEffect": null,
-      "pendingReview": ["Q-WARRENS-01：Warrens 普通房间效果待印核（图标词典未接通前不猜）"]
+      "pendingReview": ["Warrens 普通房间效果待印核（图标词典未接通前不猜）"]
     },
     {
       "id": "room:warrens:04",
@@ -156,7 +155,7 @@
         "page": 4
       },
       "verifiedEffect": null,
-      "pendingReview": ["Q-WARRENS-01：Warrens 普通房间效果待印核（图标词典未接通前不猜）"]
+      "pendingReview": ["Warrens 普通房间效果待印核（图标词典未接通前不猜）"]
     },
     {
       "id": "room:warrens:05",
@@ -197,7 +196,7 @@
         "page": 5
       },
       "verifiedEffect": null,
-      "pendingReview": ["Q-WARRENS-01：Warrens 普通房间效果待印核（图标词典未接通前不猜）"]
+      "pendingReview": ["Warrens 普通房间效果待印核（图标词典未接通前不猜）"]
     },
     {
       "id": "room:warrens:06",
@@ -236,7 +235,7 @@
         "page": 6
       },
       "verifiedEffect": null,
-      "pendingReview": ["Q-WARRENS-01：Warrens 普通房间效果待印核（图标词典未接通前不猜）"]
+      "pendingReview": ["Warrens 普通房间效果待印核（图标词典未接通前不猜）"]
     },
     {
       "id": "room:warrens:07",
@@ -271,7 +270,7 @@
         "page": 7
       },
       "verifiedEffect": null,
-      "pendingReview": ["Q-WARRENS-01：Warrens 普通房间效果待印核（图标词典未接通前不猜）"]
+      "pendingReview": ["Warrens 普通房间效果待印核（图标词典未接通前不猜）"]
     },
     {
       "id": "room:warrens:08",
@@ -305,7 +304,7 @@
         "page": 8
       },
       "verifiedEffect": null,
-      "pendingReview": ["Q-WARRENS-01：Warrens 普通房间效果待印核（图标词典未接通前不猜）"]
+      "pendingReview": ["Warrens 普通房间效果待印核（图标词典未接通前不猜）"]
     },
     {
       "id": "room:warrens:09",
@@ -344,7 +343,7 @@
         "page": 9
       },
       "verifiedEffect": null,
-      "pendingReview": ["Q-WARRENS-01：Warrens 普通房间效果待印核（图标词典未接通前不猜）"]
+      "pendingReview": ["Warrens 普通房间效果待印核（图标词典未接通前不猜）"]
     }
   ]
 }

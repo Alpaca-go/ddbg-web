@@ -6,7 +6,6 @@ export const WARRENS_ROOM_BACK =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_BACK.pdf";
 
 const verifiedEffectSchema = z.strictObject({
-  ruling: z.enum(["R-001"]),
   summary: z.string().min(1),
   runtimeReady: z.literal(false),
   effectAreaBinding: z.enum(["pending", "partial", "confirmed"]),
@@ -58,11 +57,9 @@ export type WarrensNormalRoomCard = z.infer<typeof warrensNormalRoomCardSchema>;
 
 /** 与 #838 切片并用 `room:warrens:NN`（两位房间号）；raw 仍为 `room:warrens:pNNN` 页索引。 */
 const roomEffectSchema = z.strictObject({
-  ruling: z.literal("R-001"),
   summary: z.string().min(1),
   runtimeReady: z.literal(false),
   effectAreaBinding: z.literal("pending"),
-  pendingQuestions: z.array(z.string()).min(1),
 });
 
 const roomSourceSchema = z.strictObject({

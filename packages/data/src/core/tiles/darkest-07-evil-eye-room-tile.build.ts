@@ -118,7 +118,7 @@ const tileShape = z.strictObject({
   ),
 });
 
-// R-160：区域字母与印刷A/B星标分开记录；特殊效果按R-170接通。
+// 区域字母与印刷A/B星标分开记录；特殊效果接通。
 export const approvedEvilEye = tileShape.parse({
   id: "room_tile:darkest:07",
   rawId: "dungeon_tile:p012",
@@ -283,5 +283,5 @@ export const approvedEvilEye = tileShape.parse({
 const approvedProjection = JSON.stringify(approvedEvilEye);
 export const evilEyeSchema = tileShape.superRefine((tile, ctx) => {
   if (JSON.stringify(tile) !== approvedProjection)
-    ctx.addIssue({ code: "custom", message: "R-160获批几何、部署或效果来源漂移" });
+    ctx.addIssue({ code: "custom", message: "已核准几何、部署或效果来源漂移" });
 });

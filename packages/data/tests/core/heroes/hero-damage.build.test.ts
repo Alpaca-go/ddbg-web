@@ -8,7 +8,7 @@ const cards = normalizedHeroSkillFileSchema.parse(
   ),
 ).cards;
 describe("逐卡复核条件伤害", () => {
-  it("逐卡核实条件伤，保留原 null（R-208、R-211）", () => {
+  it("逐卡核实条件伤，保留原 null", () => {
     expect(
       applyHeroDamage(cards)
         .filter(

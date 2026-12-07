@@ -213,7 +213,7 @@ it("普通移动入坑不额外触发；同回合离开无伤，结束时仍在�
   ).toHaveLength(1);
 });
 
-it.each([true, false])("R-072：实际落点先坑再Vertigo，死门=%s；死亡取消英雄攻击", (dies) => {
+it.each([true, false])("实际落点先坑再Vertigo，死门=%s；死亡取消英雄攻击", (dies) => {
   const seed = Array.from({ length: 500 }, (_, index) => index).find(
     (seed) => nextBattleRoll(seed, 0) === 4 && nextBattleRoll(seed, 1) <= 3 === dies,
   )!;
@@ -423,7 +423,7 @@ it("经过S8而最终在S11不触发；多步仅为意图边界夹具，不回�
   ).toHaveLength(0);
 });
 
-it("R-071：S1真实远程怪完整四轮只跳过，无法清场与拾取S1宝箱，最终撤退", () => {
+it("S1真实远程怪完整四轮只跳过，无法清场与拾取S1宝箱，最终撤退", () => {
   const base = setup({}, { areaId: "S1", stance: "ranged" }, 19, "monster_medium:p007");
   const initial = { ...base, battle: { ...base.battle!, lootAreas: ["S1", "S3"] } };
   const snapshot = structuredClone(initial),

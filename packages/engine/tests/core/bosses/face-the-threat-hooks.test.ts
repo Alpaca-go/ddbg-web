@@ -86,7 +86,7 @@ describe("Face the Threat 通用钩子", () => {
     expect(ok.status).toBe("ok");
   });
 
-  it("R-121：p011/p012 Boss 位节点校验 ok；非法 layout stub", () => {
+  it("p011/p012 Boss 位节点校验 ok；非法 layout stub", () => {
     const p11 = defaultBossSlotPlacementHook({
       scriptId: NECROMANCER_I_SCRIPT_ID,
       layoutId: "quest_map:p011",

@@ -26,7 +26,7 @@ import {
 
 const IMPERFECT = IMPERFECT_REFLECTION_MONSTER_CARD_ID;
 const PERFECT = PERFECT_REFLECTION_MONSTER_CARD_ID;
-it("R31 Perfect Reflection 替补时保留原先攻，当轮可用且不变输入", () => {
+it("Perfect Reflection 替补时保留原先攻，当轮可用且不变输入", () => {
   const base = onAncestorTurn(withoutSupportReflection(ancestor1Fighting()));
   const state = {
     ...base,

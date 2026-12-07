@@ -11,7 +11,7 @@ const face = wealdHagCombatFaceSchema.extend({
   ]),
 });
 
-/** R-267：独立印刷目录；不授予高等级战斗／房间或 Stygian 资格。 */
+/** 独立印刷目录；不授予高等级战斗／房间或 Stygian 资格。 */
 export const wealdHagHigherContentSchema = z
   .strictObject({
     schema: z.literal("ddbg-weald-hag-higher-v1"),

@@ -27,7 +27,7 @@ import { FANATIC_I_DESCRIPTION_ABILITY_CARD_ID, FANATIC_I_SCRIPT_ID } from "./fa
 import { getBossScript, listBossScripts } from "./registry";
 import type { BossScriptId } from "./types";
 
-/** 核心盒 Ruins 四 Boss（spec §2.3 R11 / §2.4）。 */
+/** 核心盒 Ruins 四 Boss（spec §2.3 §2.4）。 */
 export type RuinsBossIdentity = "necromancer" | "prophet" | "collector" | "fanatic";
 
 /** Boss Description 印刷 id（extract `boss_ability.json` 核实）。 */

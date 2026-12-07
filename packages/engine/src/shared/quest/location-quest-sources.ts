@@ -7,7 +7,7 @@ import { rebuildWealdQuestDecks } from "../../weald/quests/quest-sources";
 
 export type { WealdQuestSources } from "../../weald/quests/quest-sources";
 
-/** R9–R10：按地点分派；Weald 与 Cove 的牌堆重建各自留在包内。 */
+/** R9–：按地点分派；Weald 与 Cove 的牌堆重建各自留在包内。 */
 export function rebuildLocationQuestDecks(
   sources: CoreQuestSources,
   location: "ruins" | "weald" | "cove",

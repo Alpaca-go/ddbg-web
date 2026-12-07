@@ -12,7 +12,7 @@ import {
 import { normalizedMonsterMediumFileSchema } from "../../../../data/src/shared/schema";
 import { buildWealdMonsterCatalog } from "./monster-catalog";
 
-/** R9–R10、W3、R-230/R-232：仅构造 I 级目录，不开放地点出征或绕过召唤停点。 */
+/** R9–W3：仅构造 I 级目录，不开放地点出征或绕过召唤停点。 */
 export function buildWealdLevelOneMonsterPool(input: {
   contentPacks: readonly ContentPackId[];
   core: readonly MonsterPoolCard[];

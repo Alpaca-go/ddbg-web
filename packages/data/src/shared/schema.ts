@@ -24,7 +24,7 @@ import {
   healSupportSchema,
 } from "./effects";
 
-/** 可以拿来命名的只有 confirmed / confirmed_rulebook。decor 不是游戏图标。其余按 R-048 标未验证。 */
+/** 可以拿来命名的只有 confirmed / confirmed_rulebook。decor 不是游戏图标。其余 标未验证。 */
 export const NAMINGS = ["confirmed", "confirmed_rulebook", "decor", "unverified"] as const;
 
 export const namingSchema = z.enum(NAMINGS);
@@ -44,7 +44,7 @@ export const normalizedIconSchema = z
     value: z.int().nullable(),
     naming: namingSchema,
     /** 卡面限定的后续批准；不修改基础词典或其他卡的同形图标。 */
-    approval: z.enum(["R-056", "card_position"]).optional(),
+    approval: z.literal("card_position").optional(),
   })
   .superRefine((icon, ctx) => {
     if (!icon.in_dictionary && icon.approval === "card_position") {
@@ -475,11 +475,11 @@ const monsterCardSchema = z
     life_icon: normalizedIconSchema,
     /** 规则语义（新命名空间）：只放引擎要执行的解释，不放印刷原文。 */
     rules: monsterCardRulesSchema.optional(),
-    /** R-230：逐卡确认的 Dodge；不覆盖原始图标旁数字。 */
+    /** 逐卡确认的 Dodge；不覆盖原始图标旁数字。 */
     dodge: z.int().nonnegative().optional(),
-    /** R24：仅接受另行核实的移动区域数；缺失不代表 0，不从图标自动补值。 */
+    /** 仅接受另行核实的移动区域数；缺失不代表 0，不从图标自动补值。 */
     speed: z.int().nonnegative().optional(),
-    /** R24 / R-083：仅具体获批卡的头部常驻Protection，非可消退状态堆。 */
+    /** 仅具体获批卡的头部常驻Protection，非可消退状态堆。 */
     innateProtection: z.boolean().optional(),
     resistances: z.array(normalizedIconSchema),
     immunities: z.array(normalizedIconSchema),

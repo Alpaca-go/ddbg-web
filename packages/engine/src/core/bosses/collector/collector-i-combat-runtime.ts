@@ -147,7 +147,7 @@ function areaHasSpaceExcluding(
   return occupancyExcluding(battle, areaId, excludeEntityId) + width <= area.capacity!;
 }
 
-/** R31、R-034：优先挤占英雄；区域被怪物占满时由玩家选怪物和最近可用区域。 */
+/** 优先挤占英雄；区域被怪物占满时由玩家选怪物和最近可用区域。 */
 export function resolveCollectorCollectedAreaPlacement(
   battle: BattleState,
   preferredAreaId: string,

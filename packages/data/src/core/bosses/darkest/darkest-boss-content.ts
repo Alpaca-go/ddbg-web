@@ -110,7 +110,7 @@ export const darkestBossContentSchema = z
       file.finalBattle.forms.map((f) => f.id).join(",") !==
       "ancestor1,ancestor2,gestatingHeart,heartOfDarkness"
     )
-      ctx.addIssue({ code: "custom", message: "最终战形态顺序无效（R36）" });
+      ctx.addIssue({ code: "custom", message: "最终战形态顺序无效" });
     const formCards = [
       ANCESTOR_FIRST_FORM.cardId,
       "monster_large:p018",
@@ -130,7 +130,7 @@ export const darkestBossContentSchema = z
   });
 export type DarkestBossContent = z.infer<typeof darkestBossContentSchema>;
 
-/** R36：取消前三形态之一，其余保持顺序，Heart of Darkness 永远保留。 */
+/** 取消前三形态之一，其余保持顺序，Heart of Darkness 永远保留。 */
 export function finalBattlePlanForQuest(content: DarkestBossContent, questId: string) {
   const valid = darkestBossContentSchema.parse(content);
   const encounter = valid.encounters.find((e) => e.questId === questId);

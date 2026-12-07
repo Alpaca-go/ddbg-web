@@ -76,7 +76,7 @@ export function applyDrownedCrewAllHandsSummon(state: GameState, actorId: string
   if (!battle) return rejectBattleCommand(state, "尚未创建战斗沙盒");
   const scriptId = resolveEncounterBossScriptId(state);
   if (!scriptId || !DROWNED_CREW_SCRIPT_IDS.has(scriptId)) {
-    return rejectBattleCommand(state, "All Hands On Deck 仅适用于 Drowned Crew Boss 战（R-048）");
+    return rejectBattleCommand(state, "All Hands On Deck 仅适用于 Drowned Crew Boss 战");
   }
   const turn = battle.encounter?.turn;
   if (turn?.type !== "monster" || turn.actorId !== actorId) {
@@ -84,7 +84,7 @@ export function applyDrownedCrewAllHandsSummon(state: GameState, actorId: string
   }
   const bossId = drownedCrewBossEntityId(battle);
   if (!bossId || bossId !== actorId) {
-    return rejectBattleCommand(state, "仅 Drowned Crew 实体可执行 All Hands On Deck（R-048）");
+    return rejectBattleCommand(state, "仅 Drowned Crew 实体可执行 All Hands On Deck");
   }
   if (anchormanInPlay(battle)) {
     return rejectBattleCommand(
@@ -95,7 +95,7 @@ export function applyDrownedCrewAllHandsSummon(state: GameState, actorId: string
   const script = getBossScript(scriptId)!;
   const plan = readSummonPlan(script);
   if (!plan || plan.miniaturePlacement !== "stanceArea") {
-    return rejectBattleCommand(state, "Drowned Crew 召唤计划未声明（R-048）");
+    return rejectBattleCommand(state, "Drowned Crew 召唤计划未声明");
   }
   const summoned = summonMonsterRulebook31(state, plan.summonMonsterCardId, {
     entityId: `boss:drowned-crew:summon:${battle.entities.length}`,

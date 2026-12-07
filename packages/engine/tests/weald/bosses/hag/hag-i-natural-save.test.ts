@@ -1,7 +1,4 @@
 import { applyCommand, type Command, type GameState } from "../../../../src/shared/core/command";
-import { restoreLegacyWealdTargets } from "../../../../src/weald/monsters/target-compat";
-import { readMonsterAttackView } from "../../../../src/shared/core/monster-skill";
-import { readPrintedTargets } from "../../../../src/core/heroes/hero-skill";
 import { expect, it } from "vitest";
 import { createCoreDungeonQuest } from "../../../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty, coreQuestSources } from "../../../helpers/core-quest";
@@ -89,37 +86,12 @@ it.each([0, 1, 2, 3, 4, 5, 6])(
       const deployed = checkpoints.get("deployed")!;
       const prefix = run.commands.slice(0, deployed.count);
       const deployedSave = createQuestSave(start, prefix, deployed.state, coreQuestSources);
-      const oldRoomSave = JSON.parse(JSON.stringify(deployedSave));
-      const activeRoom = oldRoomSave.snapshot.dungeon.roomCards.active;
-      const previousReason = "Hag I 与 Empty 已按 W4／R-254 部署；等待 startBattle 洗先攻";
-      activeRoom.blockedReason = previousReason;
-      expect(loadQuestSave(oldRoomSave, coreQuestSources).game).toEqual(deployed.state);
-      activeRoom.blockedReason += "！";
-      expect(() => loadQuestSave(oldRoomSave, coreQuestSources)).toThrow(/快照/);
-      activeRoom.blockedReason = previousReason;
-      activeRoom.cardId = "room:weald:11";
-      expect(() => loadQuestSave(oldRoomSave, coreQuestSources)).toThrow(/快照/);
-      const archived = createQuestSave(
-        { ...start, legacyWealdTargetCommandCount: deployed.count },
-        prefix,
-        restoreLegacyWealdTargets(deployed.state),
-        coreQuestSources,
-      );
-      const { legacyWealdTargetCommandCount: _count, ...oldStart } = archived.start;
-      void _count;
-      const prior = loadQuestSave(
-        { ...archived, start: oldStart, rulesVersion: "core-quest-r225-r227" },
-        coreQuestSources,
-      );
-      expect(prior.game).toEqual(archived.snapshot);
-      const hag = prior.game.battle!.monsters!.find(
-        (card) => card.id === "monster_large:weald:p010",
-      )!;
-      const attack = readMonsterAttackView(hag, 2);
-      expect(attack.status === "ready" && readPrintedTargets(attack.view)).toEqual({
-        kind: "exact",
-        max: 3,
-      });
+      expect(
+        loadQuestSave(JSON.parse(JSON.stringify(deployedSave)), coreQuestSources).game,
+      ).toEqual(deployed.state);
+      const tamperedRoomSave = JSON.parse(JSON.stringify(deployedSave));
+      tamperedRoomSave.snapshot.dungeon.roomCards.active.cardId = "room:weald:11";
+      expect(() => loadQuestSave(tamperedRoomSave, coreQuestSources)).toThrow(/快照/);
       expect(run.state.dungeon!.bossQuestVictory).toBe(true);
       expect(run.state.dungeon!.defeatedWealdBossIdentities).toEqual(["hag"]);
       expect(run.state.dungeon!.questSummary).toMatchObject({

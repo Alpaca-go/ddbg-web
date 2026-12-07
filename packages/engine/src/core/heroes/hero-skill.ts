@@ -39,13 +39,13 @@ import { resolveAttackDamage } from "../../shared/core/attack-damage";
  * 不把标签旁边的整数命名成伤害。只有 stats_line 上已命名的 `damage` 或 `heal`
  * 才把这两个整数当成伤害或治疗。暴击不减 Dodge；命中阈值是 Acc − Dodge。
  *
- * 伤害后续（R-026、R-019、R-017，说明书 §6.6）：基础值之后，目标有 Protection
+ * 伤害后续（说明书 §6.6）：基础值之后，目标有 Protection
  * 时攻击伤害减半，向上取整，只减一次。结果 ≥ 1 才算受到伤害。目标有 Riposte
  * 时，按减半之前的伤害向上取整一半，反弹给攻击者。反弹不是攻击：不被 Protection
  * 减半，也不再触发 Riposte。怪物的伤口 ≥ 调用方传入的 Life 则死亡。Life 来自
  * 规范化怪物卡上已命名的 `life`。
  *
- * 暴击压力（R-031，说明书 §6.5 第 8 步）：打出暴击，包括治疗暴击，使用者与同区域
+ * 暴击压力（说明书 §6.5 第 8 步）：打出暴击，包括治疗暴击，使用者与同区域
  * 其他英雄的压力各 −1，一次技能只减一次。压力停在 0–10。到 10 以后的意志检定
  * 和心脏病不在这一层。
  *
@@ -101,13 +101,13 @@ import { resolveAttackDamage } from "../../shared/core/attack-damage";
  *
  * 施加流血或腐蚀（规则书第 21 页，x / Nt；说明书 §7.2）：面值可以是目标效果旁边
  * 已命名的非负整数，Wyrd Reconstruction I 的「1」、Plague Grenade I 的「3」都是。
- * 持续回合印成「2t」「3t」，`numeric` 为 null。没有回合数就不能放代币（R-048）。
+ * 持续回合印成「2t」「3t」，`numeric` 为 null。没有回合数就不能放代币。
  * 不把面值当成命中时立刻造成的伤口，也不把它加进或减掉这次伤害或治疗。
  * 治疗仍只按 Crit / Acc 旁边的整数。眩晕、增益、减益、标记同样不从 null 的回合数放堆。
  *
  * 只有 Acc、没有 Crit，也没有已命名 damage / heal 的眩晕（规则书第 21 页 Stun 按 Nt
  * 放代币）：Barbaric YAWP!、Blinding Gas 的 stats 行只有「Acc N」。眩晕印成「1t」，
- * `numeric` 为 null，不放堆（R-048）。Acc 旁边的整数是命中阈值，不是伤害。
+ * `numeric` 为 null，不放堆。Acc 旁边的整数是命中阈值，不是伤害。
  * YAWP! 的射程是单个 0，正面有两枚已命名的怪物头，个数和距离仍先核对；对得上之后
  * 整次拒绝，伤口不动。Blinding Gas 的射程是「1-2」，numeric 为 null，传入距离就
  * 按区间拒绝。Stunning Blow 有已命名的 damage，伤害照常结算，同一条「1t」仍跳过。
@@ -118,7 +118,7 @@ import { resolveAttackDamage } from "../../shared/core/attack-damage";
  * 「Push 1」印成一整段，所以它不在 `unlabeled_numbers` 里；不从别的数字，也不从
  * `numeric` 为 null 的回合数里读距离。自身位移在掷骰之后、无论命中与否都记上。
  * 目标位移只在命中或暴击时记上。暴击、Protection、Riposte 都不改这个距离。
- * 目标有 Shuffle 抗性时，目标位移再少 1，最低到 0（规则书第 21 页，R-020、R-033）。
+ * 目标有 Shuffle 抗性时，目标位移再少 1，最低到 0（规则书第 21 页）。
  * 只减一次。自身位移不减：英雄位移自己时可以选择无视自己的抗性，这里不替玩家选。
  * 不把免疫当成距离直接归零。确认过的图标 key 仍是 `shuffle_resist`，含义没有另分成免疫。
  * 印刷文字恰好是「Push N or Pull N」、两边是同一个正整数时，调用方传入选定的
@@ -134,7 +134,7 @@ import { resolveAttackDamage } from "../../shared/core/attack-damage";
  * 也不改 Riposte：反弹仍按减半之前的伤害。治疗本来就不减半。自身效果上的
  * Protection、带回合数的防护，以及「Ignores」旁边没命名的图标，都不算这条。
  *
- * 无视守护（R-102、规则书第 21 页 Guard 与 R-024）：一条效果行只有文字「Ignores」、
+ * 无视守护（规则书第 21 页 Guard）：一条效果行只有文字「Ignores」、
  * 已命名的 `guard`。不把 Guard 代币移除；调用方在选目标时不强制改选 Guard 敌人。
  * 「Ignores」旁边没命名的图标不算这条。
  *
@@ -149,7 +149,7 @@ import { resolveAttackDamage } from "../../shared/core/attack-damage";
  * 背面一行只有已命名的文字底板，文字恰好是「Beast Form Only」或
  * 「Human Form Only」时，那是使用条件。调用方传入了当前形态才核对，对不上就
  * 整次拒绝。不传就不猜现在是哪一种。底板图标的词典说明同时写了两种形态，
- * 没有这句印刷文字时不从说明里挑一种（R-048）。正面顶行的底板没有这句文字。
+ * 没有这句印刷文字时不从说明里挑一种。正面顶行的底板没有这句文字。
  * 背面压力「-1」不在 `unlabeled_numbers` 里，而且和「Allies:」写在同一行，不加。
  * 减益「1t」「2t」「3t」不放堆。正面的治疗整数也不在背面这一次扣。
  * 邻行的压力 `+2` 和增益回合 `numeric` 为 null，不加。和它们写在同一行的治疗
@@ -176,7 +176,7 @@ import { resolveAttackDamage } from "../../shared/core/attack-damage";
  * 和位移都不发生。不传就不检查，也不在这里算板块上的步数。区间「0-1」「1-2」
  * 「0-2」的 numeric 为 null，不拆成两个距离。射程图标后面只有 Self 或 All Allies、
  * 没有这个整数时，也不把它们当成 0。目标区域更低时，这个单个整数的上限可以再加 1，
- * 原来的距离仍然可以（规则书第 25 页，R-022）。区间的 numeric 仍是 null，不加这一档。
+ * 原来的距离仍然可以（规则书第 25 页）。区间的 numeric 仍是 null，不加这一档。
  *
  * 一个区域内能选几个（规则书第 19 页技能解剖，说明书 §6.5 第 3 步，图例 I-08、
  * I-09）：stats 行上已命名的怪物头或英雄头盔有几个，就最多选几个。调用方传入这次
@@ -188,46 +188,46 @@ import { resolveAttackDamage } from "../../shared/core/attack-damage";
  * 「Crit 2 Acc 20」，两枚英雄头盔在正面图标里。效果行里已经有头盔时仍不用正面图标，
  * 避免和效果行重复计数。正面也没有时，不把 Self 或 All Allies 当成个数。
  * 不把 Crit / Acc 阈值当成伤害；伤害必须由已命名 damage 图标及旁边数字支持。
- * Zealous Accusation I/II/III 已按完整印刷和 R-062 核实。选空区域算成功使用（R-025），
+ * Zealous Accusation I/II/III 已按完整印刷 核实。选空区域算成功使用，
  * 但这一层始终带着一个已选目标，传入 0
  * 不在这里结算。不以友方为目标时，调用方标明这次没有选中有 Guard 的敌人，整次拒绝
- * （规则书第 21 页，R-024）。目标是英雄或 Self 时不拒绝。不从「1t」读出谁现在有 Guard，
+ * （规则书第 21 页）。目标是英雄或 Self 时不拒绝。不从「1t」读出谁现在有 Guard，
  * 也不改选谁。
  *
  * 已有的增益（规则书第 21 页，说明书 §6.5 第 4 步、§7.2）：使用者身上每一堆 Buff
  * 让这次掷骰的暴击阈值 +1。暴击仍先于命中、仍不减 Dodge。不传堆数就当作没有。
- * 这里数的是堆，不是一堆里还剩几枚代币（R-018）。不从卡面的「2t」「3t」「4t」读堆数，
+ * 这里数的是堆，不是一堆里还剩几枚代币。不从卡面的「2t」「3t」「4t」读堆数，
  * 那些回合数的 numeric 为 null，这一张技能也不因此放上新的增益。饰品不加。
  * 光照 ≤4 的 Crit +1 写在后面。标记和高地对命中阈值的加值也写在后面。
  *
- * 已有的减益（规则书第 21 页，R-016，说明书 §6.5 第 4 步、§7.2）：目标是怪物时，
+ * 已有的减益（规则书第 21 页，说明书 §6.5 第 4 步、§7.2）：目标是怪物时，
  * 目标身上每一堆 Debuff 再让暴击阈值 +1，和使用者自己的增益堆加在一起。暴击仍不减
  * Dodge。命中阈值、印刷伤害和印刷治疗都不加。目标是英雄时不加，友方治疗和给自己
  * 的技能都不会因为对方身上的减益更容易暴击。不传堆数就当作没有。数的是堆，不是
- * 一堆里还剩几枚代币（R-018）。不从卡面的「1t」「2t」「3t」「4t」读堆数，那些
+ * 一堆里还剩几枚代币。不从卡面的「1t」「2t」「3t」「4t」读堆数，那些
  * 回合数的 numeric 为 null，这一张技能也不因此放上新的减益。饰品仍不加。
  * 光照 ≤4 的 Crit +1 写在后面。标记和高地对命中阈值的加值也写在后面。
  *
- * 已有的标记（规则书第 21 页，R-019，说明书 §6.5 第 4 步、§7.2）：目标是怪物时，
+ * 已有的标记（规则书第 21 页，说明书 §6.5 第 4 步、§7.2）：目标是怪物时，
  * 目标身上每一堆 Mark 让命中阈值 +1，也就是 Acc + 堆数 − Dodge。暴击仍先看、仍不减
  * Dodge，印刷伤害和印刷治疗也不加。说明书 §7.2 写的是攻击被标记角色的敌人；目标是
  * 英雄时不加，友方治疗和给自己的技能都不会因为对方身上的标记更容易命中。不传堆数就
- * 当作没有。数的是堆，不是一堆里还剩几枚代币（R-018）。不从卡面的「2t」「3t」「4t」
+ * 当作没有。数的是堆，不是一堆里还剩几枚代币。不从卡面的「2t」「3t」「4t」
  * 读堆数，那些回合数的 numeric 为 null，这一张技能也不因此放上新的标记。效果行里
  * 「+N vs」伤害只有逐卡复核条件伤害注解才读取；缺注解 numeric=null 仍跳过。和标记写在同一行的
  * Pull 仍整行跳过。饰品仍不加。高地和光照写在后面。
  *
- * 高地（规则书第 25 页，说明书 §6.5 第 4 步、§6.9，R-022）：调用方标明目标所在区域
+ * 高地（规则书第 25 页，说明书 §6.5 第 4 步、§6.9）：调用方标明目标所在区域
  * 比使用者低时，命中阈值 +1，也就是 Acc + 标记堆数 + 1 − Dodge。暴击仍先看、仍不减
  * Dodge，印刷伤害和印刷治疗也不加。从低处打向高处或同一高度都不减 Acc。不传就当作
- * 没有。友方治疗同样加：规则书写的是任意 creature，R-022 据此包含友方。目标写的是
+ * 没有。友方治疗同样加：规则书写的是任意 creature 据此包含友方。目标写的是
  * Self，或卡面射程恰好是 0 且没有传入更远的距离，或传入的距离是 0，都是使用者自己的
  * 区域，不能再低，整次拒绝。单个整数射程的上限可以再加 1，原来的距离仍然可以。
- * 区间保留原 numeric=null；逐卡复核注解另给边界，按 R-022 对更低区域上限 +1。
+ * 区间保留原 numeric=null；逐卡复核注解另给边界， 对更低区域上限 +1。
  * 光照 ≤4 的 Crit +1、光照恰好 5 的英雄 Dodge +1，以及光照恰好 0 的怪物 Dodge +1，
  * 写在后面。卡面光照 +1、`+N vs` 和饰品仍不加。
  *
- * 光照（规则书第 29 页，说明书 §5.10、§6.5 第 4 步，R-002）：调用方传入当前光照
+ * 光照（规则书第 29 页，说明书 §5.10、§6.5 第 4 步）：调用方传入当前光照
  * 0–4 时，暴击阈值 +1。4→0 逐级累加，所以 4、3、2、1、0 都有这一项。暴击仍先于
  * 命中、仍不减 Dodge。友方治疗同样加：规则书写的是英雄和怪物的 Crit +1。恰好为 5
  * 时没有这项暴击。不传就不加暴击。和已有的增益、减益堆加在一起。
@@ -239,7 +239,7 @@ import { resolveAttackDamage } from "../../shared/core/attack-damage";
  * 1 点。和光照 5 的英雄 Dodge 不会叠在同一次上。目标是英雄时不加，友方治疗和
  * Self 都不减。怪物 Acc +1 不加在英雄的命中上：这一层结算的是英雄技能，攻击方
  * 不是怪物。不改印刷伤害或治疗。
- * 光照 2–1，以及累加到光照 0 的「每次承受压力额外 +1」（R-002），仍不加。
+ * 光照 2–1，以及累加到光照 0 的「每次承受压力额外 +1」，仍不加。
  * 这一层已经结算的压力都是减压力：Inspiring Tune、Absolution 的 −1，以及打出暴击
  * 的 −1。减压力不是承受压力。会让英雄加压力的印刷数字：Rage 的「+1」已由 A0.5
  * 核实并写入自身压力注解（numeric 仍为 null），按规则结算；Rake / Slam 的「+1」
@@ -427,10 +427,10 @@ export type SkillActorState = PassiveHolder & {
   /** 0–10。不传就不改这名英雄的压力。 */
   readonly stress?: number;
   /**
-   * 攻击者自己的 Protection。反弹不是攻击，这里减半不会用到（R-017）。
+   * 攻击者自己的 Protection。反弹不是攻击，这里减半不会用到。
    */
   readonly protection?: boolean;
-  /** 攻击者自己的 Riposte。反弹不会再触发 Riposte（R-017）。 */
+  /** 攻击者自己的 Riposte。反弹不会再触发 Riposte。 */
   readonly riposte?: boolean;
   /**
    * 使用者现在的姿态。传入时，技能顶行该格必须是已命名的点亮图标。
@@ -442,7 +442,7 @@ export type SkillActorState = PassiveHolder & {
    * 不传当作 0。不从卡面回合数读堆数，也不在这里放新的增益或移除代币。
    */
   readonly buffStacks?: number;
-  /** Q-172：使用者当前流血/腐蚀堆，供自身条件加伤判定。 */
+  /** 使用者当前流血/腐蚀堆，供自身条件加伤判定。 */
   readonly statusStacks?: readonly StatusStack[];
   /**
    * 使用者现在的形态（规则书第 38 页）。背面印了「Beast Form Only」或
@@ -463,7 +463,7 @@ export type SkillTargetState = PassiveHolder & {
   readonly dodge: number;
   /**
    * 至少一层 Protection，或怪物卡上的内置 Protection。
-   * 两种同时在场也只减半一次（R-019）。不传表示没有。
+   * 两种同时在场也只减半一次。不传表示没有。
    */
   readonly protection?: boolean;
   /** 至少一层 Riposte。不传表示没有。 */
@@ -477,18 +477,18 @@ export type SkillTargetState = PassiveHolder & {
   readonly stress?: number;
   /**
    * 目标身上已经有的 Debuff 堆数。目标是怪物时，每一堆让暴击阈值 +1
-   * （规则书第 21 页，R-016）。目标是英雄时不加：友方和自己都不是敌人。
+   * （规则书第 21 页）。目标是英雄时不加：友方和自己都不是敌人。
    * 不传当作 0。不从卡面回合数读堆数，也不在这里放新的减益或移除代币。
    */
   readonly debuffStacks?: number;
   /**
    * 目标身上已经有的 Mark 堆数。目标是怪物时，每一堆让命中阈值 +1
-   * （规则书第 21 页，R-019）。目标是英雄时不加：友方和自己都不是敌人。
+   * （规则书第 21 页）。目标是英雄时不加：友方和自己都不是敌人。
    * 不传当作 0。不从卡面回合数读堆数，也不在这里放新的标记或移除代币。
    */
   readonly markStacks?: number;
   /**
-   * 目标对 Shuffle 有抗性（规则书第 21 页，R-020、R-033）。
+   * 目标对 Shuffle 有抗性（规则书第 21 页）。
    * 为真时，目标效果上的 Push / Pull 距离少 1，最低 0。不传表示没有。
    * 不作用在自身位移上。不从卡面回合数读，也不把免疫和抗性合成一次归零。
    */
@@ -500,16 +500,16 @@ export type SkillCombatState = {
   readonly allies?: readonly SkillAreaHero[];
   readonly trinketHealingMetadata?: true;
   readonly trinketScope?: import("../../shared/battle/battle").BattleState;
-  /** R26：本次技能宣告后主动使用的饰品修正，不是常驻属性或 Buff。 */
+  /** 本次技能宣告后主动使用的饰品修正，不是常驻属性或 Buff。 */
   readonly trinketModifiers?: {
     readonly crit: number;
     readonly accuracy: number;
     readonly dealNoDamage?: boolean;
     readonly damage?: number;
   };
-  /** R-157：站立区域 Acc 修正（如 Toxic Vapors −3）；不与饰品宣告修正混用。 */
+  /** 站立区域 Acc 修正（如 Toxic Vapors −3）；不与饰品宣告修正混用。 */
   readonly standingAccuracyPenalty?: number;
-  /** R-036 / R37：Stygian 下 Boss 技能 +1 Crit（仅由怪物战斗上下文传入）。 */
+  /** Stygian 下 Boss 技能 +1 Crit（仅由怪物战斗上下文传入）。 */
   readonly stygianBossCrit?: boolean;
   /** 引擎内部续接：骰面阈值仍用声明时光照，自身效果不重复。 */
   readonly ownEffectsApplied?: true;
@@ -518,23 +518,23 @@ export type SkillCombatState = {
   /** 使用这张技能的英雄。目标有 Riposte 时必须有。 */
   readonly actor?: SkillActorState;
   /**
-   * 与使用者同区域的其他英雄。打出暴击时各 −1 一次（R-031）。
+   * 与使用者同区域的其他英雄。打出暴击时各 −1 一次。
    * 不要把使用者或目标放进来。
    */
   readonly heroesBesideActor?: readonly SkillAreaHero[];
   /**
    * 与目标同区域、这次没有被选为目标的英雄。
-   * 只有英雄目标承受伤害暴击时各 +1 一次（R-031）。
+   * 只有英雄目标承受伤害暴击时各 +1 一次。
    */
   readonly untargetedHeroesBesideTarget?: readonly SkillAreaHero[];
   /**
    * 目标英雄是不是和使用者在同一区域。
-   * 为真时，打出暴击也给目标压力 −1（R-031 的「同区域其他英雄」）。
+   * 为真时，打出暴击也给目标压力 −1（的「同区域其他英雄」）。
    */
   readonly targetInActorArea?: boolean;
   /**
    * 目标区域与使用者的距离（规则书 spaces away）。传入时必须等于卡面那个射程整数。
-   * 目标区域更低时，也可以是这个整数再加 1（R-022）。不传就不做这一步。不在这里
+   * 目标区域更低时，也可以是这个整数再加 1。不传就不做这一步。不在这里
    * 算最短步数。区间只有附逐卡复核注解才检查，原 numeric=null 不改。
    */
   readonly areaDistance?: number;
@@ -545,7 +545,7 @@ export type SkillCombatState = {
    */
   readonly targetsInArea?: number;
   /**
-   * 场上有 Guard 的敌人，而这次选中的目标里没有他（规则书第 21 页，R-024）。
+   * 场上有 Guard 的敌人，而这次选中的目标里没有他（规则书第 21 页）。
    * 技能目标是怪物时整次拒绝，自身效果也不发生。目标是英雄或 Self 时这条不适用。
    * 不传或为假就不查。不从卡面上的「1t」判断谁有 Guard，也不替调用方改选目标。
    */
@@ -557,19 +557,19 @@ export type SkillCombatState = {
    */
   readonly shuffleChoice?: "push" | "pull";
   /**
-   * 卡面「Push N or Push M」（同一方向两个距离）时自选距离（Q-168，Get Down! III）。
+   * 卡面「Push N or Push M」（同一方向两个距离）时自选距离（Get Down! III）。
    */
   readonly shufflePushDistance?: number;
   /**
    * 目标所在区域是否比使用者低（规则书第 25 页：高地 > 普通 > 低地）。
-   * 为真时命中阈值 +1，并把单个整数射程的上限再加 1，原距离仍可选（R-022）。
-   * 不传或为假都不加，从低打高也没有惩罚。已复核区间按 R-022 上限 +1。
+   * 为真时命中阈值 +1，并把单个整数射程的上限再加 1，原距离仍可选。
+   * 不传或为假都不加，从低打高也没有惩罚。已复核区间 上限 +1。
    */
   readonly targetAreaLower?: boolean;
   /** Drowning Waters：此区域内的英雄被怪物攻击时，怪物 Acc +1。 */
   readonly roomAccuracyBonus?: 1;
   /**
-   * 当前光照 0–5（规则书第 29 页，R-002）。0–4 让暴击阈值 +1。恰好 5 不加暴击，
+   * 当前光照 0–5（规则书第 29 页）。0–4 让暴击阈值 +1。恰好 5 不加暴击，
    * 但目标是英雄时命中阈值再减 1（英雄 Dodge +1）。恰好 0 且目标是怪物时，命中
    * 阈值再减 1（怪物 Dodge +1）。不传就这些都不加。英雄技能不加怪物 Acc +1。
    * 光照 2–1 以及光照 0 的「承受压力额外 +1」不加：这里结算到的压力都是减少，
@@ -599,7 +599,7 @@ export type SkillShuffle = {
 /** 规则书第 38 页憎恶的两种形态。卡面印的是 Beast / Human。 */
 export type SkillForm = "beast" | "human";
 
-/** 已命名生命效果的发生顺序；不能从最终伤口差值逆推（R20、R29）。 */
+/** 已命名生命效果的发生顺序；不能从最终伤口差值逆推。 */
 export type SkillHealthEffect = {
   readonly rawHealing?: number;
   readonly entityId: string;
@@ -676,7 +676,7 @@ export type HeroSkillResolution = {
    * 不表示防护代币被移除。
    */
   readonly targetProtectionIgnored: boolean;
-  /** Rallying Flare 等：自身效果清除眩晕与标记堆（R-103）。 */
+  /** Rallying Flare 等：自身效果清除眩晕与标记堆。 */
   readonly actorStunMarkCleared: boolean;
   /** 英雄目标清除眩晕与标记；怪物目标不设置。 */
   readonly targetStunMarkCleared: boolean;
@@ -951,7 +951,7 @@ function readImmediateStress(skill: HeroSkillCardView): ImmediateStress {
 /**
  * 只接受「Self + heal」这一条自身效果。治疗量必须是治疗图标内的非负整数，
  * 并且每条这种行和每一个这种数字对得上。组合标记可以待在行里，不拿它当治疗量。
- * 怪物自身技能（Q-163 Molt）复用同一份读取，不另写一套治疗校验。
+ * 怪物自身技能（Molt）复用同一份读取，不另写一套治疗校验。
  */
 export function readSelfHeal(skill: HeroSkillCardView): SelfHeal {
   const none: SelfHeal = { amount: 0, lineCount: 0 };
@@ -990,7 +990,7 @@ export function readSelfHeal(skill: HeroSkillCardView): SelfHeal {
   return { amount: shared * lineCount, lineCount };
 }
 
-/** R20：已命名 Wound 与旁边整数对上整行才结算；自身创伤无视命中和防护。 */
+/** 已命名 Wound 与旁边整数对上整行才结算；自身创伤无视命中和防护。 */
 function readSelfWound(skill: HeroSkillCardView): SelfHeal {
   const direct = skill.rules?.directAttack;
   if (direct)
@@ -1528,7 +1528,7 @@ function readShuffles(skill: HeroSkillCardView, choice: "push" | "pull" | undefi
   };
 }
 
-/** 接线层沿用同一解析器开方向选择，不解析未命名数字（R-048）。 */
+/** 接线层沿用同一解析器开方向选择，不解析未命名数字。 */
 export function needsHeroSkillShuffleChoice(
   skill: HeroSkillCardView,
   face: "front" | "back" = "front",
@@ -1558,7 +1558,7 @@ export function needsHeroSkillShuffleChoice(
 
 const SHUFFLE_PUSH_DISTANCE_TEXT = /Push\s+([1-9]\d*)\s+or\s+Push\s+([1-9]\d*)/;
 
-/** Q-168：自身效果行「Push N or Push M」须在进入 RNG 前选定距离。 */
+/** 自身效果行「Push N or Push M」须在进入 RNG 前选定距离。 */
 export function needsHeroSkillShufflePushDistance(
   skill: HeroSkillCardView,
   face: "front" | "back" = "front",
@@ -1586,7 +1586,7 @@ export function needsHeroSkillShufflePushDistance(
   return null;
 }
 
-/** 合并使用者与自身目标的快照时，沿用纯函数的 Self 判定（R19）。 */
+/** 合并使用者与自身目标的快照时，沿用纯函数的 Self 判定。 */
 export function heroSkillUsesSelfTarget(
   skill: HeroSkillCardView,
   face: "front" | "back" = "front",
@@ -1732,7 +1732,7 @@ type IgnoresGuard = {
   readonly targetLines: number;
 };
 
-/** 只接受「Ignores + guard」整行（R-102）。 */
+/** 只接受「Ignores + guard」整行。 */
 function readIgnoresGuard(skill: HeroSkillCardView): IgnoresGuard {
   if (skill.rules?.control || skill.rules?.special) return { targetLines: 0 };
   if (skill.rules?.directAttack)
@@ -1826,7 +1826,7 @@ const FORM_ONLY_TEXT = /^(Beast|Human) Form Only$/;
 
 /**
  * 只接受「文字底板 + Beast Form Only / Human Form Only」这一整行。
- * 底板的词典说明同时写了两种形态，没有这句印刷文字就不算限定（R-048）。
+ * 底板的词典说明同时写了两种形态，没有这句印刷文字就不算限定。
  */
 function formRequirementFromLine(line: readonly SkillSegment[]): SkillForm | null {
   let plates = 0;
@@ -2346,8 +2346,8 @@ export function readPrintedRange(
 
 /**
  * 规则书第 19 页：选中的区域与使用者的距离必须等于印出来的射程。
- * 第 25 页、R-022：目标区域更低时，单个整数的上限可以再加 1，原距离仍可选。
- * 没传入距离时不检查。逐卡复核区间按 R-022 上限 +1；无注解区间仍拒绝。
+ * 第 25 页：目标区域更低时，单个整数的上限可以再加 1，原距离仍可选。
+ * 没传入距离时不检查。逐卡复核区间 上限 +1；无注解区间仍拒绝。
  */
 function rangeProblem(skill: HeroSkillCardView, combat: SkillCombatState): string | null {
   if (combat.areaDistance === undefined) return null;
@@ -2741,7 +2741,7 @@ function combatProblem(combat: SkillCombatState): string | null {
 
 /**
  * 规则书第 21 页：Shuffle 抗性让区域和姿态各少移 1。这里只记一个距离，两边都用它，
- * 所以只减 1，最低 0。目标就是使用者时不减（R-020：英雄位移自己可以选择无视抗性）。
+ * 所以只减 1，最低 0。目标就是使用者时不减（英雄位移自己可以选择无视抗性）。
  */
 function resistedTargetShuffle(
   move: SkillShuffle | null,
@@ -2788,7 +2788,7 @@ export function resolveHeroSkillEffects(
   };
 }
 
-/** R19–20：空区域没有命中对象；只执行自身效果，不制造命中或暴击。 */
+/** 空区域没有命中对象；只执行自身效果，不制造命中或暴击。 */
 export function resolveHeroSkillEmptyAreaEffects(
   skill: HeroSkillCardView,
   combat: Pick<
@@ -3314,7 +3314,7 @@ function resolveSkill(
   if (targetCounts.monster > 0) targets.add("target_monster");
   if (!formOnly && !selfTarget) {
     if ((active as HeroSkillCardView & { readonly target?: string }).target === "Special") {
-      // Boss Special：目标语义在 Boss 能力卡，不读 stats 行 target 图标（R38–R39）。
+      // Boss Special：目标语义在 Boss 能力卡，不读 stats 行 target 图标。
     } else if (printedTargets.kind === "hero_or_monster") {
       if (target.side !== "hero" && target.side !== "monster") {
         return refuse(skill, combat, "目标阵营与技能的目标图标不一致");
@@ -3447,9 +3447,9 @@ function resolveSkill(
 
   // 规则书第 19 页：有 Acc 时先看暴击（不减 Dodge），再看命中阈值 Acc − Dodge。
   // 第 21 页：每一堆已有的 Buff 只把暴击阈值 +1。目标是敌人时，每一堆 Debuff 再 +1
-  // （R-016），每一堆 Mark 把命中阈值 +1（R-019）。友方目标这两种都不加。
-  // 第 25 页：目标区域更低时，命中阈值再 +1（R-022，友方也加）。不改暴击，不加伤害。
-  // 第 29 页、R-002：光照 0–4 把暴击阈值再 +1。光照恰好 5 不加暴击。
+  // 每一堆 Mark 把命中阈值 +1。友方目标这两种都不加。
+  // 第 25 页：目标区域更低时，命中阈值再 +1（友方也加）。不改暴击，不加伤害。
+  // 第 29 页：光照 0–4 把暴击阈值再 +1。光照恰好 5 不加暴击。
   // 光照恰好 5 且目标是英雄时，命中阈值再减 1（英雄 Dodge +1）。
   // 光照恰好 0 且目标是怪物时，命中阈值再减 1（怪物 Dodge +1）。英雄 Acc 不加：
   // 怪物 Acc +1 只在怪物攻击时有。
@@ -3466,7 +3466,7 @@ function resolveSkill(
   const lightCrit = combat.light !== undefined && combat.light <= 4 ? 1 : 0;
   const lightHeroDodge = combat.light === 5 && target.side === "hero" ? 1 : 0;
   const lightMonsterDodge = combat.light === 0 && target.side === "monster" ? 1 : 0;
-  // R-002：光照 0 的怪物 Acc +1，与双方 Crit +1 分开。
+  // 光照 0 的怪物 Acc +1，与双方 Crit +1 分开。
   const lightMonsterAcc = combat.light === 0 && sourceSide === "monster" ? 1 : 0;
   let outcome: "crit" | "hit" | "miss" | null = null;
   const hitThreshold =
@@ -3711,7 +3711,7 @@ function resolveSkill(
         }, 0);
       if (!Number.isSafeInteger(baseDamage))
         return refuse(skill, combat, "条件伤害总量超出安全整数范围");
-      // 护腕反面取消伤害总量；命中、暴击及其它目标效果仍按原结果处理（R26）。
+      // 护腕反面取消伤害总量；命中、暴击及其它目标效果仍按原结果处理。
       if (combat.trinketModifiers?.dealNoDamage) baseDamage = 0;
       const skipProtection = ignoresProtection.targetLines > 0;
       const damage = resolveAttackDamage(
@@ -3807,7 +3807,7 @@ function resolveSkill(
   if (targetStress !== null) {
     let delta = 0;
     if (recoverCrit && combat.targetInActorArea === true) delta -= 1;
-    // R-002：承受暴击是已确认的压力事件，低光照额外 +1，不递归触发。
+    // 承受暴击是已确认的压力事件，低光照额外 +1，不递归触发。
     if (receivedCrit)
       targetStress = changeStress(
         target,

@@ -49,7 +49,7 @@ def run_hamlet_board_export(
     clip, expected_method = crop_rect(page)
     if expected_method != "trimbox":
         doc.close()
-        raise ValueError(f"{rel} p1: expected TrimBox crop (R-048), got {expected_method}")
+        raise ValueError(f"{rel} p1: expected TrimBox crop, got {expected_method}")
     snippet = page_text_snippet(page, clip)
     png_rel = "png/hamlet-board-front.png"
     png_claims: dict[str, str] = {}

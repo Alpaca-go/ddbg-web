@@ -80,7 +80,7 @@ it("仅 expeditionRegion 仍拒绝 Weald；Hamlet chooseNextQuest + weald 包放
   expect(embarked.events.some((e) => e.type === "commandRefused")).toBe(false);
 });
 
-it("未列入生产路径时仍拒绝；p001–p005 正式路径（R-272）", () => {
+it("未列入生产路径时仍拒绝；p001–p005 正式路径", () => {
   const sandboxOk = new Set([...WEALD_IDS]);
   for (const id of WEALD_IDS) {
     const quest = basicQuests.find((q) => q.id === id)!;

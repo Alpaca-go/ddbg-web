@@ -12,7 +12,7 @@ const combat = (distance = 0) => ({
   areaDistance: distance,
 });
 
-describe("R-253 Crone 任务例外战斗", () => {
+describe("Crone 任务例外战斗", () => {
   it.each([
     [1, 1],
     [2, 1],

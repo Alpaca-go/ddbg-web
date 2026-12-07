@@ -24,7 +24,7 @@ export function projectShriekerCombatFaces(
 ): MonsterCardView[] {
   return buildCatalog(faces, context, heal);
 }
-/** R-261：调用方必须明确 Nest 是否在场；不自行解释其替代飞行／治疗能力。 */
+/** 调用方必须明确 Nest 是否在场；不自行解释其替代飞行／治疗能力。 */
 export function buildShriekerICombatCatalog(context: {
   readonly nestInPlay: boolean;
   readonly nestFlightApproved?: true;
@@ -130,7 +130,7 @@ function buildCatalog(
   }));
 }
 
-/** W3／R-261：独立部署计划；尚不授予正式战役或 startBattle 准入。 */
+/** W3：独立部署计划；尚不授予正式战役或 startBattle 准入。 */
 export function shriekerIInitialDeployment() {
   const { setup, tile } = content;
   const entities = content.faces.map((face): BattleEntity => {

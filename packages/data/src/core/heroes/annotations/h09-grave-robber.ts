@@ -12,7 +12,7 @@ import type {
 import type { HeroAnnotationEntries } from "./types";
 import { defineHeroModule } from "./patch-helpers";
 
-/** 核心盒 Grave Robber II/III 级逐卡注解（Kyries 审阅；R-048 签名断言由 core-higher-skills 执行）。 */
+/** 核心盒 Grave Robber II/III 级逐卡注解（Kyries 审阅 签名断言由 core-higher-skills 执行）。 */
 const coreHigherRows: readonly CoreHigherSkillRow[] = [
   {
     id: "hero_skill:core:h09:p173",
@@ -342,7 +342,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
   },
 ];
 
-/** 已复核的印刷区间（R-048）：只附加已命名 range 图标旁的明确数字。 */
+/** 已复核的印刷区间：只附加已命名 range 图标旁的明确数字。 */
 const rangeEntries: readonly RangeEntry[] = [
   // 当前版完整FRONT p181/p184；不向II/III级外推。
   {
@@ -361,7 +361,7 @@ const rangeEntries: readonly RangeEntry[] = [
   },
 ];
 
-/** 逐卡已复核的效果框布局（R-048）。 */
+/** 逐卡已复核的效果框布局。 */
 const layoutEntries: readonly LayoutEntry[] = [
   {
     kind: "target-box",

@@ -9,7 +9,7 @@ import { campaignActIIIBossesComplete } from "../../shared/hamlet/campaign-boss-
 
 /**
  * 规格书 §14.7.3：第 4 幕只打 **1** 张最暗任务（p016–p018 随机抽 1 张，不是 2 选 1），
- * 由它取消最终战的一个形态，之后直接进入最后村庄 + 最终战；不是 p016→p017→p018 三连（R-191）。
+ * 由它取消最终战的一个形态，之后直接进入最后村庄 + 最终战；不是 p016→p017→p018 三连。
  */
 export const DARKEST_QUEST_IDS = ["quest:p016", "quest:p017", "quest:p018"] as const;
 export type DarkestQuestId = (typeof DARKEST_QUEST_IDS)[number];
@@ -42,7 +42,7 @@ export function darkestActEntryPending(d: DungeonState): boolean {
   );
 }
 
-/** R-192：3 张最暗任务洗混后取首张；命令无载荷，种子 + 游标即可重放。 */
+/** 3 张最暗任务洗混后取首张；命令无载荷，种子 + 游标即可重放。 */
 function drawDarkestQuest(seed: number, cursor: number) {
   if (!Number.isSafeInteger(seed) || !Number.isSafeInteger(cursor) || cursor < 0)
     throw new Error("最暗任务抽签需要有效种子与RNG游标");
@@ -80,7 +80,7 @@ export function readDarkestDungeonEntryReadiness(state: GameState): DarkestDunge
 }
 
 /**
- * §14.7.1 / §14.7.3 / R-192：Act III Boss 后的村庄阶段结束，唯一任务候选是从 3 张最暗任务
+ * §14.7.1 / §14.7.3：Act III Boss 后的村庄阶段结束，唯一任务候选是从 3 张最暗任务
  * 随机抽出的 1 张（公开抽卡，不是 2 选 1）。确认后仍走 `chooseNextQuest` 的出征校验与最暗布置。
  */
 export function enterDarkestDungeon(state: GameState): ApplyResult {

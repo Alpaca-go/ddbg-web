@@ -46,8 +46,7 @@
    "boss": true,
    "poolEligible": false,
    "combatReady": true,
-   "textOnly": false,
-   "pendingReview": []
+   "textOnly": false
   },
   {
    "id": "monster_large:cove:p004",
@@ -93,8 +92,7 @@
    "boss": true,
    "poolEligible": false,
    "combatReady": true,
-   "textOnly": false,
-   "pendingReview": []
+   "textOnly": false
   },
   {
    "id": "monster_large:cove:p005",
@@ -140,8 +138,7 @@
    "boss": true,
    "poolEligible": false,
    "combatReady": true,
-   "textOnly": false,
-   "pendingReview": []
+   "textOnly": false
   },
   {
    "id": "monster_large:cove:p006",
@@ -182,8 +179,7 @@
    "boss": true,
    "poolEligible": false,
    "combatReady": true,
-   "textOnly": false,
-   "pendingReview": []
+   "textOnly": false
   },
   {
    "id": "monster_large:cove:p007",
@@ -224,8 +220,7 @@
    "boss": true,
    "poolEligible": false,
    "combatReady": true,
-   "textOnly": false,
-   "pendingReview": []
+   "textOnly": false
   },
   {
    "id": "monster_large:cove:p008",
@@ -266,8 +261,7 @@
    "boss": true,
    "poolEligible": false,
    "combatReady": true,
-   "textOnly": false,
-   "pendingReview": []
+   "textOnly": false
   },
   {
    "id": "monster_large:cove:p009",
@@ -315,8 +309,7 @@
    "boss": true,
    "poolEligible": false,
    "combatReady": true,
-   "textOnly": false,
-   "pendingReview": []
+   "textOnly": false
   },
   {
    "id": "monster_large:cove:p010",
@@ -364,8 +357,7 @@
    "boss": true,
    "poolEligible": false,
    "combatReady": true,
-   "textOnly": false,
-   "pendingReview": []
+   "textOnly": false
   },
   {
    "id": "monster_large:cove:p011",
@@ -413,8 +405,7 @@
    "boss": true,
    "poolEligible": false,
    "combatReady": true,
-   "textOnly": false,
-   "pendingReview": []
+   "textOnly": false
   },
   {
    "id": "monster_medium:cove:p023",
@@ -447,8 +438,7 @@
    "boss": true,
    "poolEligible": false,
    "combatReady": true,
-   "textOnly": false,
-   "pendingReview": []
+   "textOnly": false
   },
   {
    "id": "monster_medium:cove:p025",
@@ -481,8 +471,7 @@
    "boss": true,
    "poolEligible": false,
    "combatReady": true,
-   "textOnly": false,
-   "pendingReview": []
+   "textOnly": false
   },
   {
    "id": "monster_medium:cove:p027",
@@ -515,8 +504,7 @@
    "boss": true,
    "poolEligible": false,
    "combatReady": true,
-   "textOnly": false,
-   "pendingReview": []
+   "textOnly": false
   },
   {
    "id": "monster_medium:cove:p029",
@@ -548,8 +536,7 @@
    "boss": true,
    "poolEligible": false,
    "combatReady": true,
-   "textOnly": false,
-   "pendingReview": []
+   "textOnly": false
   },
   {
    "id": "monster_medium:cove:p030",
@@ -581,8 +568,7 @@
    "boss": true,
    "poolEligible": false,
    "combatReady": true,
-   "textOnly": false,
-   "pendingReview": []
+   "textOnly": false
   },
   {
    "id": "monster_medium:cove:p031",
@@ -614,8 +600,7 @@
    "boss": true,
    "poolEligible": false,
    "combatReady": true,
-   "textOnly": false,
-   "pendingReview": []
+   "textOnly": false
   }
  ]
 }

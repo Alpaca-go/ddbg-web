@@ -49,7 +49,7 @@ function initial(seed: number): GameState {
     provisions: [],
   });
 }
-describe("R12 八颗开局补给", () => {
+describe("八颗开局补给", () => {
   it("八骰一次、每英雄两颗；Wild 按对应英雄依次自选，续接不重掷", () => {
     let seed = 0;
     while (

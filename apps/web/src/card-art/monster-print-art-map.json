@@ -9,7 +9,7 @@
       "ADD_014 medium monsters reuse base print PNG via PRINT_MONSTER_ART_ALIASES (2026-10-20 Kyries).",
       "pngRel paths are relative to .cache/print-card-art/ after export-print-card-art.mjs.",
       "Monster UI uses print PNG only (no TTS fallback); see resolve-monster-art.ts.",
-      "R-048: raster uses TrimBox / 3 mm bleed from print pipeline; no invented crop in UI."
+      "raster uses TrimBox / 3 mm bleed from print pipeline; no invented crop in UI."
     ],
     "reviewedCsvRowCount": 72,
     "aliasRowCount": 2

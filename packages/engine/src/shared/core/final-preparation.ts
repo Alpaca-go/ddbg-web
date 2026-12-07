@@ -5,7 +5,7 @@ import { applyTemporarySkillUpgrades, washNomadDisplay } from "../hamlet/hamlet-
 import { ownedHeroSkills, heroSkillSlotCount } from "../../core/heroes/hero-loadout";
 import { trinketPoolProblem } from "../trinkets/trinket-acquisition";
 
-/** R36：最后一次村庄固定四天，不抽取、洗牌或消费村庄事件。 */
+/** 最后一次村庄固定四天，不抽取、洗牌或消费村庄事件。 */
 export function beginFinalPreparation(state: GameState): ApplyResult {
   const d = state.dungeon;
   if (

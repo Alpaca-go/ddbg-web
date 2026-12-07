@@ -4,7 +4,7 @@ import type { NormalizedHeroSkillCard } from "../../shared/schema";
 import { lineSignature } from "./annotations/shared";
 import { fillStatusPrint } from "./annotations/status-print";
 
-/** R19–21: explicit printed values only; R-089's card-specific correction is excluded. */
+/** explicit printed values only's card-specific correction is excluded. */
 export function attachCoreHigherSkills(cards: readonly NormalizedHeroSkillCard[]) {
   return cards.map((card) => {
     const row = CORE_HIGHER_SKILL_ROWS.find((r) => r.id === card.id);

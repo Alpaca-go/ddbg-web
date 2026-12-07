@@ -57,12 +57,12 @@ function assertProfiles() {
     if (!fields) throw new Error(`CE 缺少 literalFields L${level} ${side}`);
     if (fields.life.literal !== life || fields.dodge.literal !== dodge) {
       throw new Error(
-        `CE STAT 与 R-107 不一致 L${level}: life=${fields.life.literal} dodge=${fields.dodge.literal}`,
+        `CE STAT 与核准属性不一致 L${level}: life=${fields.life.literal} dodge=${fields.dodge.literal}`,
       );
     }
     const move = fields.movement?.literal?.count ?? 0;
     if (move !== speed) {
-      throw new Error(`CE movement 与 R-107 Speed L${level}: move=${move} expected=${speed}`);
+      throw new Error(`CE movement 与核准 Speed L${level}: move=${move} expected=${speed}`);
     }
   }
 }

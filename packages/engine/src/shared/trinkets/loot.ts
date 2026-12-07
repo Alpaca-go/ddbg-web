@@ -27,7 +27,7 @@ export type LootState = {
   readonly gold: number;
   readonly provisionCursor: number;
 };
-/** R-047：五种各两枚；软件 id 仅区分实例，不给实体编号。 */
+/** 五种各两枚；软件 id 仅区分实例，不给实体编号。 */
 export function createLootState(): LootState {
   const kinds: readonly LootKind[] = [
     "rollProvision",
@@ -95,7 +95,7 @@ export function placeBattleLoot(
   return { ...battle, rngCursor: cursor, loot: { ...loot, available: deck, placed } };
 }
 
-/** R12：六面各一次；顺序只是软件采样序，不当作印刷数字。 */
+/** 六面各一次；顺序只是软件采样序，不当作印刷数字。 */
 export function nextProvisionFace(seed: number, cursor: number): ProvisionFace | "wild" {
   const rng = createRng(seed);
   for (let index = 0; index < cursor; index++) rng.next();
@@ -253,7 +253,7 @@ function rollProvision(
     ? rewardChoice(next, actorId, token, "face", rolled)
     : finishLoot(next, actorId, token, { face }, rolled);
 }
-/** R-264：两颗独立随机补给；Wild 保存已掷结果，完成后只移箱／扣行动一次。 */
+/** 两颗独立随机补给；Wild 保存已掷结果，完成后只移箱／扣行动一次。 */
 function lostSuppliesLoot(
   state: GameState,
   actorId: string,

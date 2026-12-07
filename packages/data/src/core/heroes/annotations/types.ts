@@ -11,7 +11,7 @@ import type { NormalizedHeroSkillCard } from "../../../shared/schema";
 
 /**
  * 单个英雄的逐卡审校补丁。
- * 输入输出都是完整技能卡列表；实现里按 canonical ID 逐卡断言签名后再覆盖（R-048）。
+ * 输入输出都是完整技能卡列表；实现里按 canonical ID 逐卡断言签名后再覆盖。
  */
 export type HeroAnnotationApplier = (
   cards: readonly NormalizedHeroSkillCard[],
@@ -190,7 +190,7 @@ export type SupportEffectEntry = {
     readonly light: number;
   };
 };
-/** Rallying Flare / Skeet Shot 逐卡复核行（R-103）。 */
+/** Rallying Flare / Skeet Shot 逐卡复核行。 */
 export type RallyingFlareEntry = {
   readonly id: string;
   readonly hero: "ARBALEST" | "MUSKETEER";
@@ -201,7 +201,7 @@ export type RallyingFlareEntry = {
   readonly monsterDebuffDuration: number;
 };
 
-/** 赏金猎人限定状态卡行：目标框图标逐卡改为 debuff（R-089）。 */
+/** 赏金猎人限定状态卡行：目标框图标逐卡改为 debuff。 */
 export type BountyStatusRow = {
   readonly id: string;
   readonly name: string;
@@ -218,7 +218,7 @@ export type BountyStatusRow = {
     readonly segmentIndex: number;
   }[];
 };
-/** 逐卡效果框布局：整理已核实的跨行框，不改原始转录（R-048）。 */
+/** 逐卡效果框布局：整理已核实的跨行框，不改原始转录。 */
 export type LayoutEntry =
   | {
       readonly kind: "strip-trailing-comma";
@@ -280,7 +280,7 @@ export type NumberCorrection = {
   readonly replaceLeft?: { readonly text: string; readonly icon: CorrectionIcon };
 };
 
-/** 核对印刷输入后，仅覆盖列出的技能卡字段（R-048）。 */
+/** 核对印刷输入后，仅覆盖列出的技能卡字段。 */
 export type SkillCorrection = {
   readonly id: string;
   readonly name: string;

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { TabletopRasterImage } from "../../tabletop/tabletop-raster-image";
 import { resolveRoomTileFaceUrl } from "../resolve-print-room-tile-art";
 
-/** 整块战斗区底：单张印刷 room-tile face，内层网格叠在上方（R-048：不裁分区）。 */
+/** 整块战斗区底：单张印刷 room-tile face，内层网格叠在上方（不裁分区）。 */
 export function BattleRoomTileBoard({
   roomTileId,
   tileLabel,

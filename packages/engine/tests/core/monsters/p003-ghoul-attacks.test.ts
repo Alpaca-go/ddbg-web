@@ -106,7 +106,7 @@ it("Ghoul两招印刷阈值、伤害、完整状态和压力黄金表；落空�
     for (let roll = 1; roll <= 10; roll++) {
       const result = resolveMonsterSkill(card, slot, { ...combat, areaDistance: slot - 1 }, roll);
       if (result.status !== "resolved") throw new Error(result.reason);
-      // R-002：光照5为英雄增加1 Dodge，Acc9的实际命中阈值为8。
+      // 光照5为英雄增加1 Dodge，Acc9的实际命中阈值为8。
       const hit = roll <= 8,
         crit = roll <= (slot === 1 ? 2 : 1);
       expect(result.resolution).toMatchObject({

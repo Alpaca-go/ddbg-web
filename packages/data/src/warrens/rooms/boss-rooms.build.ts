@@ -8,24 +8,21 @@ function stripIcons(line: string) {
   return line.replace(/\{icon:[^}]+\}/g, "").trim();
 }
 
-const EFFECTS: Record<
-  number,
-  { name: string; summary: string; pendingQuestions: readonly string[] }
-> = {
+const EFFECTS: Record<number, { name: string; summary: string; pendingReason: string }> = {
   10: {
     name: "Poisonous Waters",
     summary: "英雄进入本房间区域时 suffer 1 + 未核实持续效果（OCR 3t）",
-    pendingQuestions: ["Q-WARRENS-26"],
+    pendingReason: "Poisonous Waters 持续效果图标语义待印核",
   },
   11: {
     name: "Flesh Room",
     summary: "Flesh Boss 房：印刷面无额外房间效果文案（规则书 Room+Tile 部署）",
-    pendingQuestions: ["Q-WARRENS-27"],
+    pendingReason: "Flesh Boss 房部署与战斗接入待核准",
   },
   12: {
     name: "Barricades",
     summary: "英雄进入区域时 suffer 2/Dungeon Level（图标语义待印核）",
-    pendingQuestions: ["Q-WARRENS-28"],
+    pendingReason: "Barricades 效果图标语义待印核",
   },
 };
 
@@ -67,18 +64,15 @@ export function buildWarrensBossRooms(raw: RawFile) {
       printedLines: [...lines],
       source: { front: WARRENS_ROOM_FRONT, back: WARRENS_ROOM_BACK, page },
       verifiedEffect: {
-        ruling: "R-001" as const,
         summary: meta.summary,
         runtimeReady: false as const,
         effectAreaBinding: "pending" as const,
-        pendingQuestions: [...meta.pendingQuestions],
       },
       classificationEvidence: [
         `印刷正文含独立一行「BOSS」（FRONT p${page}）`,
         `标题解析为「${titleLine}」`,
-        // 与未合并 #838 共存：该 PR normalized 仅含 p1–p9，Boss 房使用 room:warrens:10–12 而非 p010 旧草稿。
       ],
-      pendingReview: [BOSS_PENDING, ...meta.pendingQuestions],
+      pendingReview: [BOSS_PENDING, meta.pendingReason],
     };
   });
   return warrensBossRoomFileSchema.parse({ schema: "ddbg-warrens-boss-room-v0", cards });

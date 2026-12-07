@@ -6,7 +6,7 @@ import { dungeonMonsterPoolThrough } from "../../../src/shared/core/monster-pool
 import { recoverHamletPools } from "../../../src/shared/hamlet/hamlet-return-pools";
 import { applyCommand } from "../../../src/shared/core/command";
 
-it("R-248/R-251：三巢穴当地池、Dark/Trap 保留与 3 XP 回村严格回放", () => {
+it("三巢穴当地池、Dark/Trap 保留与 3 XP 回村严格回放", () => {
   const { start, run, points, battles, darkVisits } = purgeTheWoodsJourney();
   expect(battles.length).toBeGreaterThanOrEqual(3);
   expect(battles.every((b) => b.kind === "lair")).toBe(true);

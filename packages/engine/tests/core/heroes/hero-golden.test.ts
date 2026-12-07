@@ -38,7 +38,7 @@ function swanBattle(roll: number): GameState {
     bleed: [],
     blight: [],
   };
-  // G-01 的 Dodge 1、R20；Life 取规范化已命名印刷字段，不开放 Arbalist UI。
+  // G-01 的 Dodge 1；Life 取规范化已命名印刷字段，不开放 Arbalist UI。
   const monster: BattleEntity = {
     id: "arbalist",
     side: "monster",
@@ -154,7 +154,7 @@ describe("真实印刷卡的官方黄金例子", () => {
     }
   });
 
-  it("G-01 / R20：Iron Swan I 对 Bone Arbalist Dodge 1，掷 2 命中造成 7", () => {
+  it("G-01：Iron Swan I 对 Bone Arbalist Dodge 1，掷 2 命中造成 7", () => {
     const result = resolveHeroSkill(
       card("p025"),
       {

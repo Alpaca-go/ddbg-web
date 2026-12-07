@@ -43,7 +43,7 @@ it("完整 38 张来源分级为 14 / 12 / 12；未知卡不删，种子洗牌�
     ),
   ).toThrow();
 });
-it("R26 携带上限与转交旧饰品：保留旧面、新装备正面；不囤积、不转给死亡英雄", () => {
+it("携带上限与转交旧饰品：保留旧面、新装备正面；不囤积、不转给死亡英雄", () => {
   const base = createTrinketPool(cards, 1);
   const pool = {
     ...base,
@@ -78,7 +78,7 @@ it("R26 携带上限与转交旧饰品：保留旧面、新装备正面；不囤
   expect(freed.pool.discard).toEqual(["trinket:p001"]);
   expect(freed.pool.incoming).toEqual(pool.incoming);
 });
-it("R-048 未复核卡保留真实抽取，不装备、不解读；可明确弃新卡", () => {
+it("未复核卡保留真实抽取，不装备、不解读；可明确弃新卡", () => {
   const fixtureCards = withUnverified("trinket:p009");
   const base = createTrinketPool(fixtureCards, 1);
   const pool = {
@@ -105,7 +105,7 @@ it("缩减 / 重复 / 耗尽 / 越容拒绝，不从弃牌重洗，不使用未�
     expect(drawTrinket(bad, heroes, "a", 1, 38).status).toBe("refused");
   expect(drawTrinket(pool, [{ id: "a" }], "a", 1, 38).status).toBe("refused");
 });
-it("R35：切换地牢饰品等级时保留已装备上一级卡，新牌堆为完整下级", () => {
+it("切换地牢饰品等级时保留已装备上一级卡，新牌堆为完整下级", () => {
   const base = createTrinketPool(cards, 1);
   const held = {
     ...base,

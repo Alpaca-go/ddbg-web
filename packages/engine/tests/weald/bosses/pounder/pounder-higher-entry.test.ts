@@ -45,7 +45,7 @@ function atObjective(level: 2 | 3): GameState {
     explorationSetup: { ...d.explorationSetup!, dungeonLevel: level },
     faceTheThreatEmbarkPlan: {
       ...requireFaceTheThreatEmbarkPlanForSandbox(threat),
-      roomPlacement: "edgeRoomsR30" as const,
+      roomPlacement: "edgeRooms" as const,
     },
   };
   return {
@@ -60,7 +60,7 @@ function atObjective(level: 2 | 3): GameState {
   };
 }
 
-describe.each([2, 3] as const)("R-268 Pounder %i 正式命令接线", (level) => {
+describe.each([2, 3] as const)("Pounder %i 正式命令接线", (level) => {
   it("同级来源、共用12号房、真实等级部署并开始Boss先攻；JSON检查点逐条恢复", () => {
     clearBossScriptsForTest();
     const initial = atObjective(level);

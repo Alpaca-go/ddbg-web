@@ -22,7 +22,7 @@ export function snapshotCoveHeroStartAreas(state: GameState): GameState {
   return { ...state, battle: { ...b, coveHeroStartAreas: areas } };
 }
 
-/** R-020/R-021：向本回合起始区域 Pull；满员截断；等距合法邻接 Kyries 拍板随机（种子可复现）。 */
+/** 向本回合起始区域 Pull；满员截断；等距合法邻接 Kyries 拍板随机（种子可复现）。 */
 export function ritePushHeroTowardStart(
   state: GameState,
   hero: BattleEntity,

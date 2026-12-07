@@ -39,7 +39,7 @@ function resolveProblem(pools: Pools, heroes: readonly Hero[]): string | null {
   return null;
 }
 
-/** R-148：只准备原实体牌归还，不复活、不支付压力、不写入驿站。
+/** 只准备原实体牌归还，不复活、不支付压力、不写入驿站。
  * heroes必须包含全部当前持牌者；返回的死者仍保留原始死亡状态，供调用方原子续接。
  */
 export function returnPoolRebirthCards(

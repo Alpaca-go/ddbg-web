@@ -11,7 +11,7 @@ import { statusProjection } from "../core/status";
 
 type Hero = DungeonState["heroes"][number];
 
-/** Hero STAT FRONT/BACK p19、FRONT p20：治疗量按等级；III Buff 图标见 R-097。 */
+/** Hero STAT FRONT/BACK p19、FRONT p20：治疗量按等级；III Buff 图标。 */
 const reviewed = {
   "hero_stat:core:h10:p019:front": { level: 1, heal: 2 },
   "hero_stat:core:h10:p019:back": { level: 2, heal: 4 },
@@ -52,7 +52,7 @@ function sync(hero: Hero): Hero {
  * Hero STAT：Hamlet Skill Dark Ritual —
  * Self {stress} +1,
  * {target_hero} : {heal} N , {stress} -2, {buff} 3t.
- * I／II 的 Buff 图标已核实。III 按 R-097 的逐卡裁定解释为 Buff。
+ * I／II 的 Buff 图标已核实。III 的逐卡裁定解释为 Buff。
  */
 export function useDarkRitual(state: GameState, actor: Hero, targetId: string): ApplyResult {
   const d = state.dungeon!;

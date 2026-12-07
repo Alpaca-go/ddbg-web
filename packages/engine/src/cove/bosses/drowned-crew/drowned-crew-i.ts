@@ -32,7 +32,7 @@ export const drownedCrewIBossScript: BossScriptDefinition = {
   displayName: "Drowned Crew I",
   rules: DEFAULT_BOSS_BATTLE_RULES,
   notes:
-    "R38：先攻 2、ACTIONS / Round: 2；All Hands On Deck 已接；Merry/Haunted/Eldritch Shanties 与 Repay 威胁运行时已接（召唤落点 hold）。",
+    "先攻 2、ACTIONS / Round: 2；All Hands On Deck 已接；Merry/Haunted/Eldritch Shanties 与 Repay 威胁运行时已接（召唤落点待接入）。",
   combatEntry: DROWNED_CREW_I_DEPLOYMENT_ENTRY,
   hooks: {
     threatPassiveDungeon: () =>
@@ -49,14 +49,14 @@ export const drownedCrewIBossScript: BossScriptDefinition = {
           value: {
             summonMonsterCardId: DROWNED_CREW_I_ANCHORMAN_SUMMON_CARD_ID,
             miniaturePlacement: "stanceArea",
-            rulesRef: ["R31", "R-034", "R38", DROWNED_CREW_I_COMBAT_ABILITY_CARD_ID],
+            rulesRef: [DROWNED_CREW_I_COMBAT_ABILITY_CARD_ID],
           },
         };
       }
       return {
         status: "stub",
         message: "Drowned Crew I：该召唤时机未接",
-        hold: "R38 / Drowned Crew",
+        hold: "Drowned Crew 其余机制待接入",
       };
     },
   },

@@ -7,7 +7,7 @@ export type SetHamletStancesCommand = {
   readonly heroIds: readonly string[];
 };
 
-/** R32–33、R-093：协商只改变剩余顺序，不退还已经花掉的行动。 */
+/** 协商只改变剩余顺序，不退还已经花掉的行动。 */
 export function canSetHamletStances(state: GameState): boolean {
   const d = state.dungeon,
     h = d?.hamlet;

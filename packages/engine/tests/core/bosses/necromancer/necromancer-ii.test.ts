@@ -72,7 +72,7 @@ describe("C-019 · Necromancer II 显式战斗脚本", () => {
       value: { summonMonsterCardId: "monster_medium:p001", miniaturePlacement: "targetArea" },
     });
   });
-  it("R-124：仅 II 级实际 p002 + 已注册死灵法师 II 可解析出征钩子", () => {
+  it("仅 II 级实际 p002 + 已注册死灵法师 II 可解析出征钩子", () => {
     ensureNecromancerIIBossScriptRegistered();
     const context = {
       campaignLevel: 2,

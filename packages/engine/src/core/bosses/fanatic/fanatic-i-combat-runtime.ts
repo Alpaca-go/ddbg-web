@@ -28,7 +28,7 @@ function pyreCardId(battle: BattleState) {
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 
-/** R39：Fanatic 被击败后移出仍在场的 Pyre；保留原伤口与日志身份。 */
+/** Fanatic 被击败后移出仍在场的 Pyre；保留原伤口与日志身份。 */
 export function clearFanaticIPyre(result: ApplyResult, ids: readonly string[]) {
   const battle = result.state.battle!;
   if (
@@ -67,7 +67,7 @@ export function clearFanaticIPyre(result: ApplyResult, ids: readonly string[]) {
 
 export type InitiativeSide = SkillTargetSide;
 
-/** spec §14.5 R39：Fanatic 3 + Pyre 1 共 4 张 monster 先攻（2 实体 + 2 洗入）。 */
+/** spec §14.5：Fanatic 3 + Pyre 1 共 4 张 monster 先攻（2 实体 + 2 洗入）。 */
 export function expandFanaticIInitiativeDeckSides(
   deck: readonly InitiativeSide[],
   battle: BattleState,

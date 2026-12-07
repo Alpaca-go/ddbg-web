@@ -285,7 +285,7 @@ describe("Collector I · 先攻 4 与 Collect All 洗入", () => {
     bossQuestScriptId[FACE_THE_THREAT_QUEST_ID] = COLLECTOR_I_SCRIPT_ID;
   });
 
-  it("R39：startBattle 只写入本体 1 张 monster 先攻", () => {
+  it("startBattle 只写入本体 1 张 monster 先攻", () => {
     const started = applyCommand(collectorBattle(), { type: "startBattle" });
     const deck = started.state.battle!.encounter!.deck;
     expect(deck.filter((side) => side === "monster")).toHaveLength(1);

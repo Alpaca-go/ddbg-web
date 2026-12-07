@@ -67,7 +67,7 @@ const tileShape = z.strictObject({
   ),
 });
 
-// R-169仅批准图面，Boss运行时准入仍单独核实。
+// 仅批准图面，Boss运行时准入仍单独核实。
 export const approvedFanaticRoom = tileShape.parse({
   id: "room_tile:ruins:13",
   rawId: "dungeon_tile:p007",
@@ -138,5 +138,5 @@ export const approvedFanaticRoom = tileShape.parse({
 const approvedProjection = JSON.stringify(approvedFanaticRoom);
 export const fanaticRoomSchema = tileShape.superRefine((tile, ctx) => {
   if (JSON.stringify(tile) !== approvedProjection)
-    ctx.addIssue({ code: "custom", message: "R-169获批几何、部署或来源漂移" });
+    ctx.addIssue({ code: "custom", message: "已核准几何、部署或来源漂移" });
 });

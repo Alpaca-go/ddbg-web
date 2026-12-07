@@ -143,7 +143,7 @@ function play(state: GameState): ApplyResult {
   return { ...shuffled, events: [...played.events, ...shuffled.events] };
 }
 
-describe("C-017 · Fanatic I 卡面技能 AI（R20–24、R-015/024/048）", () => {
+describe("C-017 · Fanatic I 卡面技能 AI", () => {
   it("四姿态十个骰面与印刷分段一致，大型取所占前姿态", () => {
     expect(fanatic.speed).toBe(2);
     const expected = [1, 1, 2, 2, 2, 2, 3, 3, 3, 3];

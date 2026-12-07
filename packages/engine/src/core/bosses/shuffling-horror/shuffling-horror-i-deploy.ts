@@ -109,7 +109,7 @@ function shufflingHorrorPlanMatches(
   return plan;
 }
 
-/** R-163 / R-182：quest:p016 Shuffling Horror 真实九区部署；对标 R-180，不经占位 darkest-mid-boss-*。 */
+/** quest:p016 Shuffling Horror 真实九区部署；对标 不经占位 darkest-mid-boss-*。 */
 export function deployShufflingHorrorI(state: GameState): ApplyResult {
   const d = state.dungeon;
   const plan = d ? shufflingHorrorPlanMatches(d) : undefined;

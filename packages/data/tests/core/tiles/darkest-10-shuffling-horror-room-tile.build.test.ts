@@ -19,7 +19,7 @@ const raw = (name: string) =>
     ),
   );
 
-it("R-163：BACK p13九区、两高地及八姿态确定性生成，不改变输入或开放Boss", () => {
+it("BACK p13九区、两高地及八姿态确定性生成，不改变输入或开放Boss", () => {
   const source = raw("dungeon_tile");
   const before = structuredClone(source);
   expect(buildRoomTileGeometry(source)).toEqual(geometry);

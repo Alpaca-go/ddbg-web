@@ -258,7 +258,7 @@ it("一名英雄已无I级拥有技能时仅提供3天选项，不升级其他�
   expect(ok(drawn, choose(drawn, "decline")).state.dungeon!.heroes).toEqual(drawn.dungeon!.heroes);
 });
 
-it("复用永久升级与R-080：铁匠临时III归还卡更新为II，保持临时III计划", () => {
+it("复用永久升级：铁匠临时III归还卡更新为II，保持临时III计划", () => {
   const base = returned().game,
     d = base.dungeon!;
   const fixture = {

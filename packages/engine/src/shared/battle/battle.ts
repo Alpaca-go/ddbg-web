@@ -120,7 +120,7 @@ export type BattleArea = {
   readonly invokerGoal?: true;
   readonly invokingAbyss?: true;
   readonly invokingAbyssStress?: 4;
-  /** R-193：Templars Room 橙星尖刺坑（B/E/H/K/N）；仅英雄。 */
+  /** Templars Room 橙星尖刺坑（B/E/H/K/N）；仅英雄。 */
   readonly templarsSpikes?: true;
   readonly spikedPit?: true;
   readonly spikedPitHeroesOnly?: true;
@@ -137,10 +137,10 @@ export type BattleArea = {
       };
   readonly ancestorGlory?: true;
   readonly endTurnAncestorCleanse?: true;
-  /** R-157：Toxic Vapors 站立 Acc −3。 */
+  /** Toxic Vapors 站立 Acc −3。 */
   readonly toxicVapors?: true;
   readonly endTurnToxicBlight?: { readonly amount: 1; readonly duration: 3 };
-  /** R-245 Infected Oak：Poisonous Roots 星标区。 */
+  /** Infected Oak：Poisonous Roots 星标区。 */
   readonly poisonousRoots?: true;
   /** Cove p001：Area A 取样区（任务层标记，不依赖 geometryVerified）。 */
   readonly coveSampleAreaA?: true;
@@ -148,13 +148,13 @@ export type BattleArea = {
   readonly coveRedStar?: true;
   /** Cove p014：绿星搜寻区（hash d5d738b619 语义，不并入其他 area_marker）。 */
   readonly coveSearchArea?: true;
-  /** R-156：Eldritch Vault 饰品交互区。 */
+  /** Eldritch Vault 饰品交互区。 */
   readonly eldritchVaultTrinkets?: true;
   readonly eldritchVaultPayBeforeDraw?: true;
-  /** R-158：Eldritch Power Chamber 橙星区。 */
+  /** Eldritch Power Chamber 橙星区。 */
   readonly eldritchPower?: true;
   readonly eldritchPowerDamage?: 10;
-  /** R-159：Teleporters 橙星区 A/C/F/H。 */
+  /** Teleporters 橙星区 A/C/F/H。 */
   readonly teleporter?: true;
   readonly teleporterStress?: 2;
   readonly healingForbidden?: true;
@@ -199,14 +199,14 @@ export type BattleArea = {
 export type PlayHeroSkillCommand = {
   readonly damageStoneWindow?: true;
   readonly type: "playHeroSkill";
-  /** 新网页宣告启用 R26 窗口；旧日志缺此字段时保留原来的直接结算。 */
+  /** 新网页宣告启用 窗口；旧日志缺此字段时保留原来的直接结算。 */
   readonly trinketWindow?: HeroSkillTrinketWindow;
   readonly actorId: string;
   readonly targetId: string;
   readonly skillId: string;
   readonly face?: "front" | "back";
   readonly shuffleChoice?: "push" | "pull";
-  /** Q-168：Get Down! III 等「Push 1 or Push 2」自选距离。 */
+  /** Get Down! III 等「Push 1 or Push 2」自选距离。 */
   readonly shufflePushDistance?: number;
 };
 
@@ -265,7 +265,7 @@ export type BattleSetup = {
   /** 下一房间可显式传回同地牢的有限池；回村另行重建。 */
   readonly lootPool?: LootState;
   readonly startingProvisions?: true;
-  /** Prophet Room · 房间卡 d10 标记与战斗区域 id 绑定；Prophet 战由已核实布局提供（R-048 几何 hold 时测试夹具显式传入）。 */
+  /** Prophet Room · 房间卡 d10 标记与战斗区域 id 绑定；Prophet 战由已核实布局提供（几何 hold 时测试夹具显式传入）。 */
   readonly prophetRoomD10AreaTable?: readonly {
     readonly marker: string;
     readonly areaId: string;
@@ -285,7 +285,7 @@ export type OneBodyLifePool = {
 
 export type BattleState = BattleSetup & {
   readonly wealdLootFaces?: readonly import("../trinkets/loot").ProvisionFace[];
-  /** R-264：显式启用的 Whispering Woods 最近已结算轮；旧战斗省略。 */
+  /** 显式启用的 Whispering Woods 最近已结算轮；旧战斗省略。 */
   readonly whisperingWoodsRound?: number;
   readonly wealdElderActions?: number;
   readonly wealdOakIgnitedRound?: number;
@@ -294,20 +294,20 @@ export type BattleState = BattleSetup & {
     readonly placements: readonly import("../core/spawn").SpawnPlacement[];
     readonly index: number;
   };
-  /** R-258：炮击伤害归 Pounder，完成时结束触发者 Matchman 的回合。 */
+  /** 炮击伤害归 Pounder，完成时结束触发者 Matchman 的回合。 */
   readonly pounderFire?: { readonly matchmanId: string; readonly pounderId: string };
   readonly trinketRuntime?: import("../trinkets/trinket-reactions").TrinketRuntime;
-  /** R-028：任一角色的新回合开始时清空；每件饰品各自计数。 */
+  /** 任一角色的新回合开始时清空；每件饰品各自计数。 */
   readonly usedTrinketIds?: readonly string[];
   readonly reanimationUsed?: true;
   readonly oneBodyPools?: Readonly<Record<string, OneBodyLifePool>>;
   readonly lootChestUsed?: true;
   readonly evilEyeDestroyed?: true;
-  /** R-245：本场战斗已在星区完成消毒。 */
+  /** 本场战斗已在星区完成消毒。 */
   readonly infectedOakDisinfected?: true;
   /** Cove p005：本场战斗已净化 Eldritch Sign。 */
   readonly coveEldritchPurifiedThisBattle?: true;
-  /** R-156、R-289：Eldritch Vault 本次抽出的 III 级饰品候选（未选饰品洗回牌堆）。 */
+  /** Eldritch Vault 本次抽出的 III 级饰品候选（未选饰品洗回牌堆）。 */
   readonly eldritchVaultOffer?: { readonly cardIds: readonly string[] };
   readonly eldritchVaultReward?: true;
   /** Prophet · Wooden Pew 区域标记（不占容量、非可选目标；room 代币）。 */
@@ -320,9 +320,9 @@ export type BattleState = BattleSetup & {
   readonly prophetActionsThisRound?: number;
   /** Hag I：本轮已完成的回合数，用于两次先攻配额；不限制入锅仅在首次。 */
   readonly hagActionsThisRound?: number;
-  /** R-255：同一次 Hag 回合在 Into the Pot 后仍须普通选招一次。 */
+  /** 同一次 Hag 回合在 Into the Pot 后仍须普通选招一次。 */
   readonly hagSecondSkillPending?: true;
-  /** R-255：棋子在锅卡上，离开战场；不保存原区域／姿态。 */
+  /** 棋子在锅卡上，离开战场；不保存原区域／姿态。 */
   readonly hagCauldron?: {
     readonly cauldronId: string;
     readonly hero: Omit<BattleEntity, "areaId" | "stance">;
@@ -538,10 +538,10 @@ export type BattleState = BattleSetup & {
       })
     | null;
   /**
-   * Templars 尖刺：本英雄回合内已结算过的场合键（含 reason + 路径等，R-193）。
+   * Templars 尖刺：本英雄回合内已结算过的场合键（含 reason + 路径等）。
    */
   readonly templarsSpikesResolvedThisTurn?: readonly string[];
-  /** Impaler Body Slam 含 shuffle 意图：Pit Toss 延至 shuffle 完结后的 recordMonsterSkill（R-193）。 */
+  /** Impaler Body Slam 含 shuffle 意图：Pit Toss 延至 shuffle 完结后的 recordMonsterSkill。 */
   readonly deferTemplarsPitToss?: true;
   readonly wealdMechanics?: true;
   readonly coveMechanics?: true;
@@ -708,7 +708,7 @@ export function rejectBattleCommand(state: GameState, message: string): ApplyRes
   };
 }
 
-/** 区域邻接图最短距离（R-021）；不把未知板块补成直线。 */
+/** 区域邻接图最短距离；不把未知板块补成直线。 */
 export function distance(areas: readonly BattleArea[], from: string, to: string): number | null {
   const queue = [{ id: from, steps: 0 }];
   const seen = new Set([from]);
@@ -793,7 +793,7 @@ export function playHeroSkill(
       ? { shufflePushDistance: command.shufflePushDistance }
       : {}),
   };
-  // 无 Acc 的自身效果不选目标区域；只有纯函数确认可直接结算才走此路径（R19）。
+  // 无 Acc 的自身效果不选目标区域；只有纯函数确认可直接结算才走此路径。
   const ownProbe = actor.id === target.id ? resolveHeroSkill(skill, context, 1) : null;
   const ownEffect = ownProbe?.outcome === null && ownProbe.status === "resolved";
   const combat = ownEffect ? context : { ...context, areaDistance, targetsInArea: 1 };
@@ -1104,7 +1104,7 @@ export function writeResolution(
   return stress === undefined ? updated : { ...updated, stress };
 }
 
-/** R20、R-031：仅投影压力快照；位移续接不能重写生命、形态或状态。 */
+/** 仅投影压力快照；位移续接不能重写生命、形态或状态。 */
 export function resolveSkillStress(
   entity: BattleEntity,
   actorId: string,

@@ -5,7 +5,7 @@ import {
   readQuestMonsterPlanAtRoom,
 } from "./quest-monster-spawn";
 
-/** QUEST p9/p13、R-142：未按计划部署时不得降级为普通随机遭遇；已批准部署继续检查入场字段。 */
+/** QUEST p9/p13：未按计划部署时不得降级为普通随机遭遇；已批准部署继续检查入场字段。 */
 export function questMonsterDeploymentHold(d: DungeonState): string | undefined {
   const plan = readQuestMonsterPlanAtRoom(d);
   if (!plan) return undefined;

@@ -39,7 +39,7 @@ describe("Prophet I Boss 脚本", () => {
     expect(encounterRoundRetreatLimit(script!.rules)).toBeNull();
   });
 
-  it("地牢侧威胁：进地牢每名英雄 +2 压力（boss_ability:p010 / R11）", () => {
+  it("地牢侧威胁：进地牢每名英雄 +2 压力（boss_ability:p010）", () => {
     const script = getBossScript(PROPHET_I_SCRIPT_ID)!;
     const passive = runBossHook(script, "threatPassiveDungeon", {
       scriptId: PROPHET_I_SCRIPT_ID,
@@ -54,7 +54,7 @@ describe("Prophet I Boss 脚本", () => {
     expect(stressOnDungeonEntryPerHeroFromBossThreat(script)).toBe(2);
   });
 
-  it("村庄侧威胁：酒馆减压有效恢复 −1（boss_ability:p010 / R11·R32）", () => {
+  it("村庄侧威胁：酒馆减压有效恢复 −1（boss_ability:p010）", () => {
     const script = getBossScript(PROPHET_I_SCRIPT_ID)!;
     const passive = runBossHook(script, "threatPassiveHamlet", {
       scriptId: PROPHET_I_SCRIPT_ID,
@@ -70,7 +70,7 @@ describe("Prophet I Boss 脚本", () => {
     expect(tavernStressRecoveryDeltaFromBossThreat(script)).toBe(-1);
   });
 
-  it("Face the Threat 通用钩子 ok；Boss 位 R-121 校验 ok（出征 / 洗牌 仍 hold）", () => {
+  it("Face the Threat 通用钩子 ok；Boss 位 校验 ok（出征 / 洗牌 仍 hold）", () => {
     const script = getBossScript(PROPHET_I_SCRIPT_ID)!;
     const face = runBossHook(script, "faceTheThreatEmbark", {
       scriptId: PROPHET_I_SCRIPT_ID,
@@ -88,7 +88,7 @@ describe("Prophet I Boss 脚本", () => {
     expect(placement.status).toBe("ok");
   });
 
-  it("每回合 3 次行动（卡面 ACTIONS / Round: 3；R38 先攻 3）", () => {
+  it("每回合 3 次行动（卡面 ACTIONS / Round: 3 先攻 3）", () => {
     const script = getBossScript(PROPHET_I_SCRIPT_ID)!;
     const count = defaultMonsterTurnActionCount(script, {
       scriptId: PROPHET_I_SCRIPT_ID,

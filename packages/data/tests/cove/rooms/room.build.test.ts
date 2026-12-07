@@ -18,7 +18,7 @@ if (process.env.WRITE_NORMALIZED === "1") writeNormalizedCoveRooms();
 
 const builtRooms = loadNormalizedCoveRooms();
 
-describe("Cove 十二张房间（R-001、R-048、包隔离）", () => {
+describe("Cove 十二张房间（包隔离）", () => {
   it("重建结果与提交的 normalized 文件一致", () => {
     expect(coveRoomFileSchema.parse(read("normalized/extension/cove/room.json"))).toEqual(
       builtRooms,
@@ -30,7 +30,6 @@ describe("Cove 十二张房间（R-001、R-048、包隔离）", () => {
     expect(normal).toHaveLength(9);
     for (const card of normal) {
       expect(cardContentPack(card)).toBe("cove");
-      expect(card.pendingReview).toEqual([]);
     }
     expect(roomCatalogSchema.safeParse(normal).success).toBe(false);
   });

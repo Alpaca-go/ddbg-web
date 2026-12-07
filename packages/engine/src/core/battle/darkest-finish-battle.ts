@@ -75,7 +75,7 @@ function finishOrdinaryDeck(
   return { monsterDeckRemaining: [...remaining, ...encounterIds], monsterDeckDiscarded: discarded };
 }
 
-/** R25/R36：最暗普通 26 堆与中途 Boss 半场 finish；不依赖 Ruins monsterPool.active。 */
+/** 最暗普通 26 堆与中途 Boss 半场 finish；不依赖 Ruins monsterPool.active。 */
 export function finishDarkestDungeonBattle(state: GameState): ApplyResult {
   const d = state.dungeon;
   const b = state.battle;

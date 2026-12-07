@@ -15,7 +15,7 @@ const input = () => ({
 if (process.env.WRITE_NORMALIZED === "1") writeNormalizedCoveCurios();
 const built = loadNormalizedCoveCurios();
 
-describe("Cove 16 张 Curio 转录与审阅边界（C1、R14、R-048、Q-186）", () => {
+describe("Cove 16 张 Curio 转录与审阅边界（C1）", () => {
   it("完整保留 16 张、64 行与同名异卡，重建与提交文件一致", () => {
     expect(coveCurioFileSchema.parse(read("normalized/extension/cove/curio.json"))).toEqual(built);
     expect(built.cards.map((card) => card.source.page)).toEqual(

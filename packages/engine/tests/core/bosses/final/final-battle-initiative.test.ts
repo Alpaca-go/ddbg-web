@@ -111,7 +111,7 @@ it("drawInitiative 在最终战 fighting 下可续接回合", () => {
   expect(drawn.state.battle!.encounter!.turn.type).not.toBe("awaitingInitiative");
 });
 
-it("R-218：Ancestor 2 两张怪物先攻均给本体，Nothingness 不行动", () => {
+it("Ancestor 2 两张怪物先攻均给本体，Nothingness 不行动", () => {
   const game = started(prepared("quest:p017"));
   const battle = game.battle!;
   const actor = battle.entities.find((e) => e.monsterCardId === "monster_large:p018")!;
@@ -135,7 +135,7 @@ it("R-218：Ancestor 2 两张怪物先攻均给本体，Nothingness 不行动", 
   }
 });
 
-it("R-218：Reflection 已行动时，剩余怪物先攻交给 Ancestor", () => {
+it("Reflection 已行动时，剩余怪物先攻交给 Ancestor", () => {
   const game = started(prepared());
   const battle = game.battle!;
   const actor = battle.entities.find((e) => e.monsterCardId === "monster_medium:p105")!;

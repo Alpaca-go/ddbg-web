@@ -74,7 +74,7 @@ describe("Collector I Boss 脚本", () => {
     ]);
   });
 
-  it("Face the Threat 通用钩子 ok；Boss 位 R-121 校验 ok（出征 / 洗牌 仍 hold）", () => {
+  it("Face the Threat 通用钩子 ok；Boss 位 校验 ok（出征 / 洗牌 仍 hold）", () => {
     const script = getBossScript(COLLECTOR_I_SCRIPT_ID)!;
     const face = runBossHook(script, "faceTheThreatEmbark", {
       scriptId: COLLECTOR_I_SCRIPT_ID,

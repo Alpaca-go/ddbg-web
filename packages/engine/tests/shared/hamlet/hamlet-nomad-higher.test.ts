@@ -211,7 +211,7 @@ it("重复分区/陈列/跨级污染原子拒绝；已陈列升级后不重抽",
   expect(revisited.dungeon!.cursor).toBe(left.dungeon!.cursor);
 }, 30000);
 
-it("R-100：II级可抽空而弃牌满时洗回弃牌并抽满陈列；合计仍不足则拒绝且不占用", () => {
+it("II级可抽空而弃牌满时洗回弃牌并抽满陈列；合计仍不足则拒绝且不占用", () => {
   const b = journeys[2].game,
     shop = ok(b, visit),
     p = shop.dungeon!.trinkets!;
@@ -244,7 +244,7 @@ it("R-100：II级可抽空而弃牌满时洗回弃牌并抽满陈列；合计仍
   expect(recycled.dungeon!.hamlet!.visitedBuildings).toEqual(["nomadWagon"]);
   expect(recycled.dungeon!.cursor).toBeGreaterThan(recycleFixture.dungeon!.cursor);
 
-  // 明示机制夹具：把 II 级卡全部标为已核实以便持满，构造可抽+弃牌均为空的真耗尽（R-100）。
+  // 明示机制夹具：把 II 级卡全部标为已核实以便持满，构造可抽+弃牌均为空的真耗尽。
   const heroes = b.dungeon!.heroes.map((h) => ({ ...h, level: 3 as const }));
   const level2Cards = cards
     .filter((c) => c.level === 2)

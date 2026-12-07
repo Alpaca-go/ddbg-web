@@ -10,7 +10,7 @@ export const questRoomsSchema = z.array(
   }),
 );
 
-/** R14–15 / R29 / R-038：退出后保存待发奖励；回村前不写英雄或驿站 XP。 */
+/** 退出后保存待发奖励；回村前不写英雄或驿站 XP。 */
 export const scoutQuestSummarySchema = z
   .strictObject({
     questId: z.literal("quest:p001"),
@@ -46,7 +46,7 @@ export const wipeQuestSummarySchema = z
     )
       ctx.addIssue({ code: "custom", message: "Wipe ‘Em Out巢穴记录 / 待发XP不一致" });
   });
-/** R-038、R-216：限制任务 XP，捐献可以超过换取 3 XP 所需的金币。 */
+/** 限制任务 XP，捐献可以超过换取 3 XP 所需的金币。 */
 export function fundraiserDonationXp(gold: number): number {
   return Math.min(3, Math.floor(gold / 20));
 }
@@ -75,7 +75,7 @@ export const fundraiserQuestSummarySchema = z
     )
       ctx.addIssue({ code: "custom", message: "Fundraiser捐献 / 巢穴 / 待发XP不一致" });
   });
-/** QUEST p7–8、R15/R29、R-038：仅接受已核对的两张II级任务，不放宽I级schema。 */
+/** QUEST p7–8：仅接受已核对的两张II级任务，不放宽I级schema。 */
 export const forwardCampsQuestSummarySchema = z
   .strictObject({
     questId: z.literal("quest:p012"),
@@ -168,7 +168,7 @@ export const standardBasicQuestSummarySchema = z
       ctx.addIssue({ code: "custom", message: "任务身份 / 清理记录 / 待发 XP 不一致" });
   });
 
-/** Fungal Research：brought back 计数，R-038 封顶 3（R-246、R-252）。 */
+/** Fungal Research：brought back 计数 封顶 3。 */
 export const fungalResearchQuestSummarySchema = z
   .strictObject({
     questId: z.literal("quest:weald:p001"),
@@ -188,11 +188,11 @@ export const fungalResearchQuestSummarySchema = z
     )
       ctx.addIssue({
         code: "custom",
-        message: "Fungal Research brought back / 待发 XP 不一致（R-246、R-038）",
+        message: "Fungal Research brought back / 待发 XP 不一致",
       });
   });
 
-/** R-245：`quest:weald:p003` 按消毒橡树计 XP，不按清目标房数。 */
+/** `quest:weald:p003` 按消毒橡树计 XP，不按清目标房数。 */
 export const disinfectionQuestSummarySchema = z
   .strictObject({
     questId: z.literal("quest:weald:p003"),
@@ -209,10 +209,10 @@ export const disinfectionQuestSummarySchema = z
       s.stagecoachXp !== s.xpPerHero ||
       new Set(s.clearedRoomIds).size !== s.clearedRoomIds.length
     )
-      ctx.addIssue({ code: "custom", message: "Disinfection 摘要 XP 与消毒计数不一致（R-245）" });
+      ctx.addIssue({ code: "custom", message: "Disinfection 摘要 XP 与消毒计数不一致" });
   });
 
-/** R-244：`quest:weald:p002` 按击杀 Crone 计 XP，不按清目标房数。 */
+/** `quest:weald:p002` 按击杀 Crone 计 XP，不按清目标房数。 */
 export const circleOfWitchesQuestSummarySchema = z
   .strictObject({
     questId: z.literal("quest:weald:p002"),
@@ -233,7 +233,7 @@ export const circleOfWitchesQuestSummarySchema = z
       ctx.addIssue({ code: "custom", message: "Circle of Witches 摘要 XP 与击杀不一致" });
   });
 
-/** Boss / 最暗定额任务（R-122）；击败后固定 3 XP；回村发放走 `finishReturnToHamlet`。 */
+/** Boss / 最暗定额任务；击败后固定 3 XP；回村发放走 `finishReturnToHamlet`。 */
 export const bossFlatQuestSummarySchema = z
   .strictObject({
     questId: z.enum(["quest:p016", "quest:p017", "quest:p018", "quest:p019"]),

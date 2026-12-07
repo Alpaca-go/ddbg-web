@@ -36,7 +36,7 @@ function deployed(): GameState {
       defeatedRuinsBossIdentities: ["prophet", "collector"],
       faceTheThreatEmbarkPlan: {
         ...requireFaceTheThreatEmbarkPlanForSandbox(context),
-        roomPlacement: "edgeRoomsR30",
+        roomPlacement: "edgeRooms",
       },
     },
   };

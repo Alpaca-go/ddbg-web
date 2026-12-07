@@ -1,7 +1,7 @@
 import type { BattleState } from "./battle";
 import { necroticFungusBlocksHealing } from "../../weald/quests/necrotic-fungus";
 
-/** R-067: Unholy Aura follows the hero's current area. W-04: 场上真菌时全场禁疗。 */
+/** Unholy Aura follows the hero's current area. W-04: 场上真菌时全场禁疗。 */
 export function healingForbidden(battle: BattleState, heroId: string | undefined): boolean {
   if (necroticFungusBlocksHealing(battle)) return true;
   const hero = battle.entities.find((e) => e.id === heroId && e.side === "hero");

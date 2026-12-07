@@ -95,7 +95,7 @@ function setup(changes: Partial<DungeonState["heroes"][number]> = {}): GameState
 function use(state: GameState, provisionId: string, effect: ProvisionEffect) {
   return applyCommand(state, { type: "useProvision", targetId: "h", provisionId, effect });
 }
-describe("探索间补给 R12", () => {
+describe("探索间补给", () => {
   it.each(["food", "bandage"])("%s治疗一伤口，死门脱离、封底；同步战斗快照与一次性消耗", (face) => {
     for (const wounds of [0, 3, stat.life]) {
       const initial = setup({ wounds });
@@ -131,7 +131,7 @@ describe("探索间补给 R12", () => {
       expect(result.state.dungeon!.cursor).toBe(initial.dungeon!.cursor);
     },
   );
-  it("Potion减压与Resilient、治疗怪癖修正按每颗一次结算，不受Q-69休息停点影响", () => {
+  it("Potion减压与Resilient、治疗怪癖修正按每颗一次结算，不受休息停点影响", () => {
     for (const [name, expected] of [
       ["Infirm", 3],
       ["Fast Healer", 1],
@@ -184,7 +184,7 @@ describe("探索间补给 R12", () => {
       expect(result).toEqual(use(initial, "food", "heal"));
     }
   });
-  it("缺意志牌时Food与追加伤口只支付一次，补齐后意志续接（R-069）", () => {
+  it("缺意志牌时Food与追加伤口只支付一次，补齐后意志续接", () => {
     const initial = setup({ stress: 9, quirkIds: [quirk("Stress Eater")] });
     const missing = { ...initial, dungeon: { ...initial.dungeon!, resolveCards: [] } };
     const stopped = use(missing, "food", "heal").state;

@@ -17,7 +17,7 @@ export function enablePrecious(state: GameState): GameState {
     : state;
 }
 
-/** R-234／R-237：D 区怪物结束回合；其他活怪物各受两项独立增益 2t。 */
+/** D 区怪物结束回合；其他活怪物各受两项独立增益 2t。 */
 export function endTurnPrecious(
   state: GameState,
   actorId: string,

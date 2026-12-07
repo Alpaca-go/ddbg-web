@@ -91,7 +91,7 @@ function setup(areaId: string, stress = 3, light = 5): GameState {
     },
   };
 }
-it("R065/VQ14本面八条连接与六个明确区域钩子；usable/标记/来源漂移拒绝", () => {
+it("VQ14本面八条连接与六个明确区域钩子；usable/标记/来源漂移拒绝", () => {
   expect(tile.areas.map((a) => a.capacity)).toEqual([4, 4, 3, 2, 3, 2, 2, 2, 2]);
   expect(tile.edges).toHaveLength(8);
   const areas = roomTileBattleAreas(tile);

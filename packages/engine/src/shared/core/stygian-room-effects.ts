@@ -17,20 +17,11 @@ const reviewedRooms = stygianRoomsSchema.parse(rawStygianRooms).cards;
 
 /** 保留标准卡的地图与牌池身份，仅替换实际启用的印刷卡效果。 */
 export function readActiveStygianRoom(d: DungeonState) {
-  if (d.mode !== "stygian" || !d.stygianRoomRules) return undefined;
+  if (d.mode !== "stygian" || d.stygianRoomRules !== "full") return undefined;
   const replacesCardId = d.roomCards?.active?.cardId;
   if (!replacesCardId) return undefined;
   const card = reviewedRooms.find((c) => c.replacesCardId === replacesCardId);
-  if (card) {
-    const kind = card.reviewedEffect.kind;
-    if (
-      d.stygianRoomRules === "full" ||
-      kind === "unholyAura" ||
-      kind === "poolOfRebirth" ||
-      (d.stygianRoomRules === "r229" && kind === "evilEye")
-    )
-      return card;
-  }
+  if (card) return card;
   return readActiveWealdStygianRoom(d) ?? readActiveCoveStygianRoom(d);
 }
 
@@ -149,17 +140,9 @@ export function applyStygianRoomWounds(
 }
 
 export function stygianRoomBattleAreas(areas: readonly BattleArea[], d: DungeonState) {
-  if (d.mode !== "stygian" || !d.stygianRoomRules) return areas;
+  if (d.mode !== "stygian" || d.stygianRoomRules !== "full") return areas;
   const card = reviewedRooms.find((c) => c.replacesCardId === d.roomCards?.active?.cardId);
   if (!card) return areas;
-  const kind = card.reviewedEffect.kind;
-  if (
-    d.stygianRoomRules !== "full" &&
-    kind !== "unholyAura" &&
-    kind !== "poolOfRebirth" &&
-    !(d.stygianRoomRules === "r229" && kind === "evilEye")
-  )
-    return areas;
   const effect = card.reviewedEffect;
   return areas.map((area) => {
     if (effect.kind === "cornered" && area.endTurnStress === 1)

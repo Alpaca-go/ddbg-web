@@ -46,7 +46,7 @@ describe("The Flesh I Boss 脚本", () => {
     );
   });
 
-  it("地牢侧威胁：Large 生成 Guard 2t（Big Troubles I / R11）", () => {
+  it("地牢侧威胁：Large 生成 Guard 2t（Big Troubles I）", () => {
     const script = getBossScript(FLESH_I_SCRIPT_ID)!;
     const passive = runBossHook(script, "threatPassiveDungeon", {
       scriptId: FLESH_I_SCRIPT_ID,
@@ -76,7 +76,7 @@ describe("The Flesh I Boss 脚本", () => {
     expect(creepingSicknessWoundsPerUnvisitedBuildingFromBossThreat(script)).toBe(1);
   });
 
-  it("Face the Threat 通用钩子 ok；Boss 位 R-121 校验 ok（出征 / 洗牌 仍 hold）", () => {
+  it("Face the Threat 通用钩子 ok；Boss 位 校验 ok（出征 / 洗牌 仍 hold）", () => {
     const script = getBossScript(FLESH_I_SCRIPT_ID)!;
     const face = runBossHook(script, "faceTheThreatEmbark", {
       scriptId: FLESH_I_SCRIPT_ID,

@@ -11,14 +11,14 @@ const signature = (line: readonly Segment[]) =>
     .replace(/\s+/g, "");
 
 /**
- * 赏金猎人限定状态卡（R-089）与 Collect Bounty II 核图数值（R-141）。
+ * 赏金猎人限定状态卡与 Collect Bounty II 核图数值。
  * 前者按行数据修正目标框图标；后者是单卡一次性修正，保留在算法里。
  */
 export function applyBountyStatuses(
   cards: readonly NormalizedHeroSkillCard[],
   rows: readonly BountyStatusRow[],
 ): NormalizedHeroSkillCard[] {
-  // R-141：保留原始 Acc 1O 转录，只修正已核图的数值阈值。
+  // 保留原始 Acc 1O 转录，只修正已核图的数值阈值。
   cards = cards.map((card) => {
     if (card.id !== "hero_skill:core:h03:p044") return card;
     const acc = card.printed_labels.filter((l) => l.label === "Acc");

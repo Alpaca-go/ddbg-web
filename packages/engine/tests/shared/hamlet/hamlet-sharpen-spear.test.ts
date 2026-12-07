@@ -86,7 +86,7 @@ it("Self Buff5t独立成堆并同步combat；不收费/掷骰/改压力或伤口
 it("Self不套目标Buff抗性/免疫；状态由战斗回合计时，不按村庄天数衰减", () => {
   const game = fixture(),
     d = game.dungeon!;
-  // 明示抗性/免疫边界：Self例外来自R20–21，不修改获批数据文件。
+  // 明示抗性/免疫边界：Self例外来自不修改获批数据文件。
   const immune = {
     ...game,
     dungeon: {

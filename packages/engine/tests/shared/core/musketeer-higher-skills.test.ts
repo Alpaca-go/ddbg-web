@@ -32,7 +32,7 @@ const mskHigherCards = data.hero_skill.cards.filter((card) =>
 );
 const clean = <T>(v: unknown): T => JSON.parse(JSON.stringify(v));
 
-it("R-200：Musketeer II/III 审计集合 14 张", () => {
+it("Musketeer II/III 审计集合 14 张", () => {
   expect(mskHigherCards.map((c) => c.id).sort()).toEqual([...MSK_II_III_IDS].sort());
 });
 

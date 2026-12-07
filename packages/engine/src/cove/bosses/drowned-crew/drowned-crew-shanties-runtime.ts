@@ -51,12 +51,12 @@ function applyTimedStatusToMonster(
   const entity = battle.entities.find((entry) => entry.id === entityId);
   const card = entity ? monsterCard(battle, entity) : null;
   if (!entity || entity.dead || entity.side !== "monster" || !card) {
-    return rejectBattleCommand(before, "Shanties：生成目标无效（R-048）");
+    return rejectBattleCommand(before, "Shanties：生成目标无效");
   }
   const resistances = monsterStatusResistances(card);
   const immunities = monsterStatusImmunities(card);
   if (!resistances || !immunities) {
-    return rejectBattleCommand(before, "Shanties：怪物缺已确认抗性 / 免疫（R-048）");
+    return rejectBattleCommand(before, "Shanties：怪物缺已确认抗性 / 免疫");
   }
   const added = addStatusStack(
     entity.statusStacks ?? [],
@@ -199,7 +199,7 @@ function applyDrownedCrewSpawnEffects(
           ...result.events,
           {
             type: "dungeonUpdated",
-            message: "Haunted Shanties：最高 Life 并列，Guard 分配待 Q-196",
+            message: "Haunted Shanties：最高 Life 并列，Guard 分配规则待确认",
           },
         ],
       };
@@ -210,10 +210,7 @@ function applyDrownedCrewSpawnEffects(
       );
       const frontmost = targets.filter((target) => target.stance === frontStance);
       if (targets.some((target) => !target.stance) || frontmost.length !== 1) {
-        return rejectBattleCommand(
-          result.state,
-          "Haunted Shanties：并列目标缺少有效姿态位（Q-196）",
-        );
+        return rejectBattleCommand(result.state, "Haunted Shanties：并列目标缺少有效姿态位");
       }
       targets = frontmost;
     }

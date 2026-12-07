@@ -38,7 +38,6 @@ const coveTileBase = z
     geometryComplete: z.literal(true),
     usable: z.literal(true),
     runtimeReady: z.literal(true),
-    pendingReview: z.array(z.string()),
     classificationEvidence: z.array(z.string()).optional(),
   })
   .superRefine((tile, ctx) => {

@@ -115,7 +115,7 @@ function monsterTurn(initial: GameState): GameState {
   throw new Error("先攻没有抽到怪物");
 }
 
-describe("完整怪物效果的命令接线（R20–21）", () => {
+describe("完整怪物效果的命令接线", () => {
   const atRange = (card: MonsterCardView, slot: number) => {
     const attack = readMonsterAttackView(card, slot);
     if (attack.status !== "ready") throw new Error(attack.reason);
@@ -191,7 +191,7 @@ function directionCard(): MonsterCardView {
   };
 }
 
-describe("已选怪物行动命令（R19–24、R-017、R-020、R-030、R-031）", () => {
+describe("已选怪物行动命令", () => {
   const spearman = cards.find((card) => card.id === "monster_medium:p013")!;
   function multiShuffle(direction: string): MonsterCardView {
     // 只测路由的派生位移行；不把合成效果或数值写入真实怪物卡。
@@ -210,7 +210,7 @@ describe("已选怪物行动命令（R19–24、R-017、R-020、R-030、R-031）
       }),
     };
   }
-  it("R20：多目标暴击压力先于目标Shuffle，新落点英雄不追加压力", () => {
+  it("多目标暴击压力先于目标Shuffle，新落点英雄不追加压力", () => {
     let state = setup(multiShuffle("Push 1"));
     while (nextBattleRoll(state.seed, 0) !== 1) state = { ...state, seed: state.seed + 1 };
     const played = applyCommand(state, play(2));
@@ -495,7 +495,7 @@ describe("已选怪物行动命令（R19–24、R-017、R-020、R-030、R-031）
     expect(entity(result.state, "monster").stress).toBeUndefined();
   });
 
-  it("R22 Arbalist 自身 Push 1 即使落空也移动，位移结束后才续接怪物回合", () => {
+  it("Arbalist 自身 Push 1 即使落空也移动，位移结束后才续接怪物回合", () => {
     const turn = patch(monsterTurn(patch(setup(arbalist), "monster", { areaId: "a" })), "h0", {
       dodge: 100,
     });
@@ -515,7 +515,7 @@ describe("已选怪物行动命令（R19–24、R-017、R-020、R-030、R-031）
     expect(done.events.filter((event) => event.type === "turnEnded")).toHaveLength(1);
   });
 
-  it("R22 自身 Pull 1 即使落空也移动，位移结束后才续接怪物回合", () => {
+  it("自身 Pull 1 即使落空也移动，位移结束后才续接怪物回合", () => {
     const turn = patch(monsterTurn(setup(defender)), "h0", { dodge: 100 });
     const rolled = applyCommand(turn, play(3));
     expect(rolled.events[0]).toMatchObject({
@@ -624,7 +624,7 @@ describe("已选怪物行动命令（R19–24、R-017、R-020、R-030、R-031）
     expect(done.state.battle!.rngCursor).toBe(1);
   });
 
-  it("R20：按暴击发生时区域加压，后续目标位移不改名单或重复压力", () => {
+  it("按暴击发生时区域加压，后续目标位移不改名单或重复压力", () => {
     const initial = setup(directionCard());
     const prepared = { ...initial, battle: { ...initial.battle!, rngCursor: 1 } };
     const rolled = applyCommand(prepared, { ...play(), shuffleChoice: "push" });
@@ -717,7 +717,7 @@ function eligible(card = soldier, roll = false): MonsterCardView {
 }
 const prepare = { type: "prepareMonsterAction", actorId: "monster" } as const;
 
-describe("怪物选招与目标命令接线（R-015、R-024）", () => {
+describe("怪物选招与目标命令接线", () => {
   it("Graveyard Slash 的公共命令从核准规则选目标和结算，不读取印刷栏", () => {
     const raw = eligible();
     const current = {
@@ -851,7 +851,7 @@ describe("怪物选招与目标命令接线（R-015、R-024）", () => {
     expect(applyCommand(applyCommand(initial, prepare).state, play())).toEqual(fired);
   });
 
-  it("R22 Defender 远程固定技能 3，Furthest 平手按姿态选 h2", () => {
+  it("Defender 远程固定技能 3，Furthest 平手按姿态选 h2", () => {
     const card: MonsterCardView = {
       ...defender,
       stanceGroups: [
@@ -951,7 +951,7 @@ describe("怪物选招与目标命令接线（R-015、R-024）", () => {
   });
 });
 
-describe("Toxic Mushrooms 正式攻击版本（R-234／R-239）", () => {
+describe("Toxic Mushrooms 正式攻击版本", () => {
   function fungal(card = soldier): GameState {
     const base = setup(card);
     const stat = JSON.parse(

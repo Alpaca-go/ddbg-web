@@ -130,7 +130,7 @@ function pyreTurn(state: GameState): { state: GameState; pyreId: string } {
   };
 }
 
-describe("Fanatic · Pyre Burn the Heretic（R-136、R-048）", () => {
+describe("Fanatic · Pyre Burn the Heretic", () => {
   it("先攻轮到 Pyre：Closest 同区目标经 prepareMonsterAction → playMonsterSkill，自动命中 99、不耗攻击 RNG", () => {
     const { state, pyreId } = pyreTurn(fanaticBattleWithPyre({ heroesInPyreArea: ["h0", "h2"] }));
     const rngBefore = state.battle!.rngCursor;

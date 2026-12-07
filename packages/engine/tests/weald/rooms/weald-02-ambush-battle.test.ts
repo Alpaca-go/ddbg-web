@@ -69,7 +69,7 @@ function setup(): GameState {
   };
 }
 const command = { type: "startBattle", wealdUnprepared: true } as const;
-describe("Ambush / Unprepared!（R-234）", () => {
+describe("Ambush / Unprepared!", () => {
   it("正式战斗开始跨区域施加减益 2t，不影响怪物且不重复", () => {
     const state = setup();
     const result = applyCommand(state, command);

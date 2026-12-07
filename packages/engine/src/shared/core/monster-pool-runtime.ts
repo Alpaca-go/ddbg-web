@@ -14,7 +14,7 @@ import {
   coveLevelOneMonsterInstancesSchema,
 } from "../../../../data/src/cove/monsters/monster-pool";
 
-/** R-248：整场任务抽怪范围；未设时 Weald 仍为 W3 通用+当地混池。 */
+/** 整场任务抽怪范围；未设时 Weald 仍为 W3 通用+当地混池。 */
 export type MonsterDrawScope = "wealdLocalOnly";
 
 export type MonsterPoolDeckState = {

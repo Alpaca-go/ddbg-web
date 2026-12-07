@@ -133,7 +133,7 @@ it.each([
   expect(savedCommandSchema.parse(command)).toEqual(command);
 });
 
-it("自身可选（I）；III 对获批 Buff 目标成功；UI I–III 均出现（R-097）", () => {
+it("自身可选（I）；III 对获批 Buff 目标成功；UI I–III 均出现", () => {
   const self: Command = {
     type: "useHamletSkill",
     actorId: "hero-0",

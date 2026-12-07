@@ -199,7 +199,7 @@ function readLocationActTransitionReadiness(state: GameState): RuinsActTransitio
   }
 }
 
-/** §2.2/R35：读取现有胜利与回村记录，不生成胜利证明，不改状态或消费RNG。 */
+/** §2.2：读取现有胜利与回村记录，不生成胜利证明，不改状态或消费RNG。 */
 export function readRuinsActTransitionReadiness(state: GameState): RuinsActTransitionReadiness {
   const blocked = (reason: string): RuinsActTransitionReadiness => ({ kind: "blocked", reason });
   const d = state.dungeon;

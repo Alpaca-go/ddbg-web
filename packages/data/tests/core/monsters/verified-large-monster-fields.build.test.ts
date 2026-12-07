@@ -26,7 +26,7 @@ it("C-017：Fanatic I 生成结果与提交数据一致，三招完整效果均�
   expect(generated).toEqual(committed.cards.find((c: { id: string }) => c.id === generated.id));
   expect(generated.skills.map((s) => s.rules?.effects?.effects.length)).toEqual([2, 3, 1]);
 });
-it("R-185：Mammoth Cyst 生成结果与提交数据一致", () => {
+it("Mammoth Cyst 生成结果与提交数据一致", () => {
   const committed = JSON.parse(
     readFileSync(
       new URL("../../../normalized/corebox/monster_large.json", import.meta.url),
@@ -37,7 +37,7 @@ it("R-185：Mammoth Cyst 生成结果与提交数据一致", () => {
   expect(generated).toEqual(committed.cards.find((c: { id: string }) => c.id === generated.id));
   expect(generated.speed).toBe(1);
 });
-it("R-183：Shuffling Horror 生成结果与提交数据一致", () => {
+it("Shuffling Horror 生成结果与提交数据一致", () => {
   const committed = JSON.parse(
     readFileSync(
       new URL("../../../normalized/corebox/monster_large.json", import.meta.url),
@@ -48,7 +48,7 @@ it("R-183：Shuffling Horror 生成结果与提交数据一致", () => {
   expect(generated).toEqual(committed.cards.find((c: { id: string }) => c.id === generated.id));
   expect(generated.speed).toBe(1);
 });
-it("R-214：Templar Warlord / Impaler 各有独立骰表", () => {
+it("Templar Warlord / Impaler 各有独立骰表", () => {
   const committed = JSON.parse(
     readFileSync(
       new URL("../../../normalized/corebox/monster_large.json", import.meta.url),
@@ -138,7 +138,7 @@ it("L2全部姿态/d10按印刷表选招，大型两格取高优先姿态", () =
     skillSlot: 3,
   });
 });
-it("R-083、R-214 Captain/Ghoul四姿态全部骰面符合独立印刷表，大型取占用前姿态", () => {
+it("Captain/Ghoul四姿态全部骰面符合独立印刷表，大型取占用前姿态", () => {
   for (const [id, speed, a, s] of [
     ["monster_large:p001", 1, [1, 1, 1, 1, 1, 1, 2, 2, 2, 2], Array(10).fill(2)],
     ["monster_large:p003", 2, [1, 1, 1, 1, 2, 2, 2, 3, 3, 3], [2, 2, 2, 2, 2, 3, 3, 3, 3, 3]],
@@ -160,7 +160,7 @@ it("R-083、R-214 Captain/Ghoul四姿态全部骰面符合独立印刷表，大�
     });
   }
 });
-it("R-196 Adder（大卡 p004）Speed 1 与三组选招表已入库", () => {
+it("Adder（大卡 p004）Speed 1 与三组选招表已入库", () => {
   const card = built.monster_large.cards.find((c) => c.id === "monster_large:p004")!;
   expect(card.speed).toBe(1);
   expect(card.stanceGroups).toEqual([
@@ -207,7 +207,7 @@ it("身份漂移、重复映射、脏Speed、冲突与缺技能引用原子拒�
   ).toThrow("唯一存在");
 });
 
-it("R-185：Mammoth Cyst Speed1、四姿态十骰面", () => {
+it("Mammoth Cyst Speed1、四姿态十骰面", () => {
   const card = built.monster_large.cards.find((c) => c.id === "monster_large:p016")!;
   expect(card.speed).toBe(1);
   for (const stance of ["aggressive", "defensive", "ranged", "support"] as const) {
@@ -220,7 +220,7 @@ it("R-185：Mammoth Cyst Speed1、四姿态十骰面", () => {
     }
   }
 });
-it("R-183：Shuffling Horror Speed1、四姿态十骰面", () => {
+it("Shuffling Horror Speed1、四姿态十骰面", () => {
   const card = built.monster_large.cards.find((c) => c.id === "monster_large:p017")!;
   expect(card.speed).toBe(1);
   for (const stance of ["aggressive", "defensive", "ranged", "support"] as const) {
@@ -231,7 +231,7 @@ it("R-183：Shuffling Horror Speed1、四姿态十骰面", () => {
       });
   }
 });
-it("R-187：Gestating Heart Speed0、四姿态固定 Dispersion", () => {
+it("Gestating Heart Speed0、四姿态固定 Dispersion", () => {
   const card = built.monster_large.cards.find((c) => c.id === "monster_large:p019")!;
   expect(card.speed).toBe(0);
   for (const stance of ["aggressive", "defensive", "ranged", "support"] as const) {
@@ -242,7 +242,7 @@ it("R-187：Gestating Heart Speed0、四姿态固定 Dispersion", () => {
       });
   }
 });
-it("R-187 / R-288：Heart of Darkness Speed0、四姿态十骰面与减益抗性/眩晕位移免疫", () => {
+it("Heart of Darkness Speed0、四姿态十骰面与减益抗性/眩晕位移免疫", () => {
   const card = built.monster_large.cards.find((c) => c.id === "monster_large:p020")!;
   expect(card.speed).toBe(0);
   expect(card.rules?.resistances).toEqual(["debuff"]);
@@ -259,7 +259,7 @@ it("R-187 / R-288：Heart of Darkness Speed0、四姿态十骰面与减益抗性
     }
   }
 });
-it("R-174：Prophet I Speed1、四姿态十骰面及审批漂移守卫", () => {
+it("Prophet I Speed1、四姿态十骰面及审批漂移守卫", () => {
   const card = built.monster_large.cards.find((c) => c.id === "monster_large:p005")!;
   expect(card.speed).toBe(1);
   for (const stance of ["aggressive", "defensive", "ranged", "support"] as const) {

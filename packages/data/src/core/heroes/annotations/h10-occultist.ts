@@ -9,7 +9,7 @@ import type {
 import type { HeroAnnotationEntries } from "./types";
 import { defineHeroModule } from "./patch-helpers";
 
-/** 核心盒 Occultist II/III 级逐卡注解（Kyries 审阅；R-048 签名断言由 core-higher-skills 执行）。 */
+/** 核心盒 Occultist II/III 级逐卡注解（Kyries 审阅 签名断言由 core-higher-skills 执行）。 */
 const coreHigherRows: readonly CoreHigherSkillRow[] = [
   {
     id: "hero_skill:core:h10:p191",
@@ -295,7 +295,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
   },
 ];
 
-/** 已复核的印刷区间（R-048）：只附加已命名 range 图标旁的明确数字。 */
+/** 已复核的印刷区间：只附加已命名 range 图标旁的明确数字。 */
 const rangeEntries: readonly RangeEntry[] = [
   {
     id: "hero_skill:core:h10:p196",

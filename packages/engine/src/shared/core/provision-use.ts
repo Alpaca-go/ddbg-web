@@ -30,7 +30,7 @@ export const PROVISION_EFFECTS = {
   torch: ["raiseLight"],
   tool: [],
 } as const;
-/** R12 / R-027：仅在完整效果间的许可窗口免费消耗，不能插入技能 / 位移结算。 */
+/** 仅在完整效果间的许可窗口免费消耗，不能插入技能 / 位移结算。 */
 export function useProvision(state: GameState, command: UseProvisionCommand): ApplyResult {
   const battle = state.battle;
   const turn = battle?.encounter?.turn;

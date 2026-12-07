@@ -10,7 +10,7 @@ import { applyPounderIRangedEntry } from "../../../../src/weald/bosses/pounder/p
 import { pounderContextForLevel } from "../../../../src/weald/bosses/pounder/pounder-shared";
 
 const packs = ["core", "weald"] as const;
-/** R-273：Weald Boss 的地牢侧威胁只在 Weald 任务生效；取真实 Weald 任务的完整分布。 */
+/** Weald Boss 的地牢侧威胁只在 Weald 任务生效；取真实 Weald 任务的完整分布。 */
 const wealdQuestDistribution = () =>
   createCoreDungeonQuest(
     17,
@@ -108,7 +108,7 @@ const pray = (state: GameState): Command => ({
   actorId: state.dungeon!.heroes[3]!.id,
   skill: "pray",
 });
-describe.each([2, 3] as const)("R-268 Pounder %i 级威胁", (level) => {
+describe.each([2, 3] as const)("Pounder %i 级威胁", (level) => {
   it("公开村庄日末仅一骰，按实际7／9伤口处理，并同步英雄与战斗快照", () => {
     const state = fixture(level);
     const victimId = state.dungeon!.heroes[1]!.id;

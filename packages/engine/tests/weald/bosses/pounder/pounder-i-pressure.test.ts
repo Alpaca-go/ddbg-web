@@ -93,7 +93,7 @@ function atEight(): GameState {
   };
 }
 
-it("R28／R-258 两目标炮击到10压力各检定一次，结果确定且只结束Matchman回合", () => {
+it("两目标炮击到10压力各检定一次，结果确定且只结束Matchman回合", () => {
   const state = atEight();
   const before = structuredClone(state);
   const result = applyCommand(state, fire);

@@ -109,7 +109,7 @@ function monsterTurn(count = 4, version = true): GameState {
   };
 }
 const skill = { type: "playMonsterSkill", actorId: "m", targetId: "h1", skillSlot: 1 } as const;
-describe("Clearing 怪物部分（R-234／R-238／R-260）", () => {
+describe("Clearing 怪物部分", () => {
   it("公开技能结束回合随机归还一箱，不拾取、不发奖励、不触发 Ours", () => {
     const state = monsterTurn();
     const legacy = applyCommand(monsterTurn(4, false), skill);
@@ -152,7 +152,7 @@ describe("Clearing 怪物部分（R-234／R-238／R-260）", () => {
     expect(refused.state).toBe(invalid);
   });
 });
-describe("Clearing 英雄部分（R-234／R-238）", () => {
+describe("Clearing 英雄部分", () => {
   it("仅 B 区英雄真正结束回合时恢复1压力，低光不把恢复变成伤害或额外耗骰", () => {
     const state = setup();
     const first = applyCommand(state, backward);

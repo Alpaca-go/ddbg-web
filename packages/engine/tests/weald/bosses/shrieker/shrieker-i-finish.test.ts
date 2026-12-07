@@ -5,7 +5,7 @@ import { applyCommand, type GameState, type Command } from "../../../../src/shar
 import { shriekerMechanismFixture } from "../../../helpers/shrieker-i";
 import { removeCasualties } from "../../../../src/shared/dungeon/encounter";
 
-it("R-262 正式版本可开战、移除 Nest 后切回印刷 Push 2；Boss 死亡后交接不额外消费牌池", () => {
+it("正式版本可开战、移除 Nest 后切回印刷 Push 2；Boss 死亡后交接不额外消费牌池", () => {
   const { started } = shriekerMechanismFixture();
   expect(started.battle!.encounter!.deck.filter((s) => s === "monster")).toHaveLength(3);
   expect(started.dungeon!.bossCombatThreatCeased).toBe("boss:weald:shrieker:1");
@@ -67,7 +67,7 @@ it("R-262 正式版本可开战、移除 Nest 后切回印刷 Push 2；Boss 死�
   expect(applyCommand(returned, { type: "finishReturnToHamlet" }).state).toBe(returned);
 });
 
-it("R-044 英雄全灭不清目标房、不发奖励；非法存活本体终局原子拒绝", () => {
+it("英雄全灭不清目标房、不发奖励；非法存活本体终局原子拒绝", () => {
   const { started } = shriekerMechanismFixture();
   const invalid: GameState = {
     ...started,

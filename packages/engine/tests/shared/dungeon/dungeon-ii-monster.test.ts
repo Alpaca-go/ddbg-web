@@ -192,7 +192,7 @@ it("Gargoyle常驻Protection在状态堆消退后仍生效，真实Smite伤害8�
     expect(applyCommand(invalid, { type: "startDungeonBattle" }).state).toBe(invalid);
   }
 });
-it("R-082/083 普通卡与 C-019 死灵法师 II 限定字段获批，其余 II/III 不外推", () => {
+it("普通卡与 C-019 死灵法师 II 限定字段获批，其余 II/III 不外推", () => {
   expect(spearman).toMatchObject({
     name: "Bone Spearman",
     level: 2,
@@ -218,7 +218,7 @@ it("R-082/083 普通卡与 C-019 死灵法师 II 限定字段获批，其余 II/
         [
           ...RUINS_DL2_APPROVED_HIGHER_COMBAT_IDS,
           "monster_medium:p016",
-          // R-143仅字段审批；不将最暗牌组混入Ruins普通池。
+          // 仅字段审批；不将最暗牌组混入Ruins普通池。
           "monster_medium:p063",
           "monster_medium:p066",
           "monster_medium:p069",
@@ -238,11 +238,11 @@ it("R-082/083 普通卡与 C-019 死灵法师 II 限定字段获批，其余 II/
           "monster_medium:p100",
           "monster_medium:p102",
           "monster_medium:p103",
-          // R-187：最终战 Ancestor 1 / Reflections 三张已核实战斗卡入目录。
+          // 最终战 Ancestor 1 / Reflections 三张已核实战斗卡入目录。
           "monster_medium:p105",
           "monster_medium:p106",
           "monster_medium:p109",
-          // R-196：DL3 Brigand Raider / Brigand Hunter / Adder 字段获批。
+          // DL3 Brigand Raider / Brigand Hunter / Adder 字段获批。
           "monster_medium:p056",
           "monster_medium:p059",
           "monster_large:p004",

@@ -49,7 +49,7 @@ const catalogedIds = () =>
     ...COVE_HIGHER_MONSTER_IDENTITIES.map((entry) => entry.id),
   ]);
 
-describe("Cove I 级普通怪物规范化（Q-186 / 内容包隔离）", () => {
+describe("Cove I 级普通怪物规范化（内容包隔离）", () => {
   it("重建结果与提交文件一致，来源仍指向 Cove", () => {
     for (const [name, file] of Object.entries(built)) {
       expect(file).toEqual(read(`normalized/extension/cove/${name}.json`));
@@ -70,13 +70,13 @@ describe("Cove I 级普通怪物规范化（Q-186 / 内容包隔离）", () => {
     );
   });
 
-  it("印刷核准 R-COVE-230/232：写入 life/speed/选招与技能数值，图标仍 Q-186 未核准", () => {
+  it("印刷核准怪物资料：写入 life/speed/选招与技能数值，未核实图标保持停点", () => {
     const deep = built.monster_medium.cards.find((c) => c.id === "monster_medium:cove:p010");
     if (!deep || !hasMonsterSkills(deep)) throw new Error("Deep Stinger 缺失");
     expect(deep.life).toBe(7);
     expect(deep.speed).toBe(2);
     expect(deep.dodge).toBe(1);
-    expect(deep.rules?.coveProfile?.ruling).toBe("R-COVE-232");
+    expect(deep.rules?.coveProfile).toBeDefined();
     expect(deep.skills[0]?.rules?.coveAttack).toMatchObject({
       name: "Shocker",
       crit: 1,
@@ -91,11 +91,11 @@ describe("Cove I 级普通怪物规范化（Q-186 / 内容包隔离）", () => {
       expect(card.verification.reasons.length).toBeGreaterThan(0);
       expect("life" in card).toBe(true);
       if (!("skills" in card)) continue;
-      expect(card.rules?.coveProfile?.ruling).toBe("R-COVE-232");
+      expect(card.rules?.coveProfile).toBeDefined();
       for (const skill of card.skills) {
         expect(skill).not.toHaveProperty("annotation_damage");
         expect(skill.rules?.wealdAttack).toBeUndefined();
-        expect(skill.rules?.coveAttack?.ruling).toBe("R-COVE-230");
+        expect(skill.rules?.coveAttack).toBeDefined();
       }
     }
   });

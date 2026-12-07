@@ -8,7 +8,7 @@ import { conditionPoolProblem } from "./conditions";
 import { buildingLevelsProblem } from "../hamlet/hamlet-buildings";
 import { createRng } from "./rng";
 
-/** §2.2/R35、R-037：先校验，再按威胁抽取→怪物洗牌顺序原子提交。 */
+/** §2.2：先校验，再按威胁抽取→怪物洗牌顺序原子提交。 */
 export function advanceRuinsAct(state: GameState): ApplyResult {
   const readiness = readRuinsActTransitionReadiness(state);
   if (readiness.kind === "blocked") return rejectBattleCommand(state, readiness.reason);

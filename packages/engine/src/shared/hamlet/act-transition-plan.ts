@@ -25,7 +25,7 @@ import { buildWealdHigherMonsterPool } from "../../weald/monsters/higher-monster
 const monsters = monsterPoolFileSchema.parse(monsterSource).cards;
 const trinkets = normalizedTrinketFileSchema.parse(trinketSource).cards;
 
-/** R35 / R-037：仅计算池切换数据，不宣告Boss胜利、不抽牌或写入状态。 */
+/** 仅计算池切换数据，不宣告Boss胜利、不抽牌或写入状态。 */
 export function buildRuinsActTransitionPlan(
   fromLevel: 1 | 2,
   defeatedBosses: readonly RuinsBossIdentity[],
@@ -90,7 +90,7 @@ const wealdOrdinaryQuestId = (id: string) =>
       id !== "quest:p019",
   );
 
-/** R35 / R-037 / W3：Weald 地点战役升幕计划（生产 `tasks-v1` 普通任务栈）；遗迹与 Weald 击败合计计幕。 */
+/** W3：Weald 地点战役升幕计划（生产 `tasks-v1` 普通任务栈）；遗迹与 Weald 击败合计计幕。 */
 export function buildWealdActTransitionPlan(
   fromLevel: 1 | 2,
   defeatedRuinsBosses: readonly RuinsBossIdentity[],

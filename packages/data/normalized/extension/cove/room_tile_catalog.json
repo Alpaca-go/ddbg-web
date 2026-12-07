@@ -25,8 +25,7 @@
    "geometryVerified": true,
    "geometryComplete": true,
    "usable": true,
-   "runtimeReady": true,
-   "pendingReview": []
+   "runtimeReady": true
   },
   {
    "id": "room_tile:cove:02",
@@ -47,8 +46,7 @@
    "geometryVerified": true,
    "geometryComplete": true,
    "usable": true,
-   "runtimeReady": true,
-   "pendingReview": []
+   "runtimeReady": true
   },
   {
    "id": "room_tile:cove:03",
@@ -69,8 +67,7 @@
    "geometryVerified": true,
    "geometryComplete": true,
    "usable": true,
-   "runtimeReady": true,
-   "pendingReview": []
+   "runtimeReady": true
   },
   {
    "id": "room_tile:cove:04",
@@ -91,8 +88,7 @@
    "geometryVerified": true,
    "geometryComplete": true,
    "usable": true,
-   "runtimeReady": true,
-   "pendingReview": []
+   "runtimeReady": true
   },
   {
    "id": "room_tile:cove:05",
@@ -113,8 +109,7 @@
    "geometryVerified": true,
    "geometryComplete": true,
    "usable": true,
-   "runtimeReady": true,
-   "pendingReview": []
+   "runtimeReady": true
   },
   {
    "id": "room_tile:cove:06",
@@ -135,8 +130,7 @@
    "geometryVerified": true,
    "geometryComplete": true,
    "usable": true,
-   "runtimeReady": true,
-   "pendingReview": []
+   "runtimeReady": true
   },
   {
    "id": "room_tile:cove:07",
@@ -157,8 +151,7 @@
    "geometryVerified": true,
    "geometryComplete": true,
    "usable": true,
-   "runtimeReady": true,
-   "pendingReview": []
+   "runtimeReady": true
   },
   {
    "id": "room_tile:cove:08",
@@ -179,8 +172,7 @@
    "geometryVerified": true,
    "geometryComplete": true,
    "usable": true,
-   "runtimeReady": true,
-   "pendingReview": []
+   "runtimeReady": true
   },
   {
    "id": "room_tile:cove:09",
@@ -201,8 +193,7 @@
    "geometryVerified": true,
    "geometryComplete": true,
    "usable": true,
-   "runtimeReady": true,
-   "pendingReview": []
+   "runtimeReady": true
   },
   {
    "id": "room_tile:cove:10",
@@ -224,7 +215,6 @@
    "geometryComplete": true,
    "usable": true,
    "runtimeReady": true,
-   "pendingReview": [],
    "classificationEvidence": [
     "BACK p5 印刷数字 10 与板块号一致",
     "房间卡 room:cove:10 为 Boss 房；印刷正文含 BOSS（房间目录）"
@@ -250,7 +240,6 @@
    "geometryComplete": true,
    "usable": true,
    "runtimeReady": true,
-   "pendingReview": [],
    "classificationEvidence": [
     "FRONT p6 印刷数字 11 与板块号一致",
     "房间卡 room:cove:11 为 Boss 房；印刷正文含 BOSS（房间目录）"
@@ -276,7 +265,6 @@
    "geometryComplete": true,
    "usable": true,
    "runtimeReady": true,
-   "pendingReview": [],
    "classificationEvidence": [
     "BACK p6 印刷数字 12 与板块号一致",
     "房间卡 room:cove:12 为 Boss 房；印刷正文含 BOSS（房间目录）"

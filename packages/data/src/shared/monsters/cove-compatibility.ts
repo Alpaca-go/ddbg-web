@@ -2,10 +2,9 @@ import { z } from "zod";
 import { monsterEffectPlanSchema } from "../../shared/monsters/monster-effects";
 import { monsterStanceGroupsSchema } from "../monster-stance";
 
-// 旧发布目录与存档共用此结构；逐卡核准表留在 Cove 内容包。
-/** R-COVE-232：按 MG_DD_05 印刷核准的防御与选招字段。 */
+// Cove 逐卡核准结构；逐卡核准表留在 Cove 内容包。
+/** 按 MG_DD_05 印刷核准的防御与选招字段。 */
 export const coveMonsterProfileSchema = z.strictObject({
-  ruling: z.literal("R-COVE-232"),
   cardId: z.string().regex(/^monster_(medium|large):cove:p\d{3}$/),
   name: z.string().min(1),
   life: z.int().positive(),
@@ -24,9 +23,8 @@ export const coveMonsterProfileSchema = z.strictObject({
   innateProtection: z.boolean().optional(),
 });
 
-/** R-COVE-230：技能 Crit / critDamage / Acc / damage 与印刷签名。 */
+/** 技能 Crit / critDamage / Acc / damage 与印刷签名。 */
 export const coveMonsterAttackSchema = z.strictObject({
-  ruling: z.literal("R-COVE-230"),
   cardId: z.string().regex(/^monster_(medium|large):cove:p\d{3}$/),
   slot: z.int().min(1).max(3),
   name: z.string().min(1),

@@ -8,7 +8,7 @@ const data = loadNormalizedCorebox();
 const card = data.monster_medium.cards.find((entry) => entry.id === "monster_medium:p001");
 if (!card) throw new Error("缺少测试怪物卡");
 
-it("R-036 / R37：只有 Stygian 的 Boss 卡吃 +1 Crit", () => {
+it("只有 Stygian 的 Boss 卡吃 +1 Crit", () => {
   for (const id of [
     "monster_medium:p089",
     "monster_large:p005",

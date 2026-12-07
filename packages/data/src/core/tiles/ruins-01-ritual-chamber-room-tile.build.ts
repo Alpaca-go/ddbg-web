@@ -1,7 +1,7 @@
 import { ritualChamberSchema } from "./ruins-01-ritual-chamber-room-tile";
 import { printIcon, printSourceIcon } from "../../shared/print-icons";
 
-/** Kyries 2026-10-10 批准核对表，E-F 黑墙不相邻（R-054）；只有这一面。 */
+/** Kyries 2026-10-10 批准核对表，E-F 黑墙不相邻；只有这一面。 */
 export const approvedRoomTileGeometry = ritualChamberSchema.parse({
   id: "room_tile:ruins:01",
   roomId: "room:ruins:01",

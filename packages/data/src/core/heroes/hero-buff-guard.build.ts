@@ -134,7 +134,7 @@ function consumeRemainder(
       const a = Number(options[1]);
       const b = Number(options[2]);
       if (a === b || packed.selfShuffle || packed.selfShufflePushOptions)
-        throw new Error(card.id + " 自身可选 Push 无法打包（Q-168）");
+        throw new Error(card.id + " 自身可选 Push 无法打包");
       packed.selfShufflePushOptions = [a, b];
       continue;
     }
@@ -291,7 +291,7 @@ function attachBuffGuard(
       consumed.add(rule.lineIndex);
     }
     if ("options" in parsed) {
-      if (rule.scope !== "self") throw new Error(card.id + " 目标可选 Push 无法打包（Q-168）");
+      if (rule.scope !== "self") throw new Error(card.id + " 目标可选 Push 无法打包");
       if (
         wasConsumed &&
         remainder.selfShufflePushOptions &&
@@ -348,7 +348,7 @@ function attachBuffGuard(
   return { ...card, rules: { ...card.rules, buffGuard: packed } };
 }
 
-/** R-048：逐英雄规则必须唯一命中所属英雄的 canonical 卡牌。 */
+/** 逐英雄规则必须唯一命中所属英雄的 canonical 卡牌。 */
 export function applyBuffGuard(
   cards: readonly NormalizedHeroSkillCard[],
 ): NormalizedHeroSkillCard[] {

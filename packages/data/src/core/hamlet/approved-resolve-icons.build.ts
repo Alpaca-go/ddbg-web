@@ -1,7 +1,7 @@
 import { printIcon } from "../../shared/print-icons";
 import type { IconLookup } from "../../shared/icons";
 
-/** R-056：只批准两张完整正面，不把其他卡的同形图标一起升级。 */
+/** 只批准两张完整正面，不把其他卡的同形图标一起升级。 */
 export function approvedResolveLookup(cardId: string, base: IconLookup): IconLookup {
   return {
     resolve(iconId) {

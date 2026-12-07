@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { applyCommand } from "../../../src/shared/core/command";
 import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
 import { preciousQuest } from "../../helpers/precious-quest";
-it("seed22 定向玩家路径 Precious 前后严格恢复，删版本拒绝（R-234／R-237）", () => {
+it("seed22 定向玩家路径 Precious 前后严格恢复，删版本拒绝", () => {
   const { start, before, after, attack, commands, sources } = preciousQuest();
   expect(before.battle!.wealdPrecious).toBe(true);
   expect(applyCommand(before, attack).state).toEqual(after);

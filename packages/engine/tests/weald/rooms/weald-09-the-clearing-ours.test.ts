@@ -100,7 +100,7 @@ const effects = [
   { kind: "debuff", remaining: 1 },
   { kind: "buff", remaining: 2 },
 ];
-describe("The Clearing / Ours!（R-234／R-238）", () => {
+describe("The Clearing / Ours!", () => {
   it("A 区拾箱也影响全房间怪物，两项状态保持独立，不增加奖励骰之外的 RNG", () => {
     const state = setup();
     const result = applyCommand(state, pickup);

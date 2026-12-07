@@ -19,7 +19,7 @@ const raw = (name: string) =>
     ),
   );
 
-it("R-160：FRONT p12九区、部署与印刷A/B星标可确定性生成", () => {
+it("FRONT p12九区、部署与印刷A/B星标可确定性生成", () => {
   const source = raw("dungeon_tile");
   const before = structuredClone(source);
   expect(buildRoomTileGeometry(source)).toEqual(geometry);

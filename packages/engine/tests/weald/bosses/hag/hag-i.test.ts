@@ -50,7 +50,7 @@ describe("Hag I Boss 脚本", () => {
     );
   });
 
-  it("地牢侧威胁：英雄使用补给药瓶 +1 压力（Painfully Soothing I / R11）", () => {
+  it("地牢侧威胁：英雄使用补给药瓶 +1 压力（Painfully Soothing I）", () => {
     const script = getBossScript(HAG_I_SCRIPT_ID)!;
     const passive = runBossHook(script, "threatPassiveDungeon", {
       scriptId: HAG_I_SCRIPT_ID,
@@ -65,7 +65,7 @@ describe("Hag I Boss 脚本", () => {
     expect(stressOnHeroProvisionUseFromBossThreat(script)).toBe(1);
   });
 
-  it("村庄侧威胁：疗养院治疗 Life −3（No Rest for the Wicked I / R11·R32）", () => {
+  it("村庄侧威胁：疗养院治疗 Life −3（No Rest for the Wicked I）", () => {
     const script = getBossScript(HAG_I_SCRIPT_ID)!;
     const passive = runBossHook(script, "threatPassiveHamlet", {
       scriptId: HAG_I_SCRIPT_ID,
@@ -81,7 +81,7 @@ describe("Hag I Boss 脚本", () => {
     expect(sanitariumHealLifeDeltaFromBossThreat(script)).toBe(-3);
   });
 
-  it("Face the Threat 通用钩子 ok；Boss 位 R-121 校验 ok（出征 / 洗牌 仍 hold）", () => {
+  it("Face the Threat 通用钩子 ok；Boss 位 校验 ok（出征 / 洗牌 仍 hold）", () => {
     const script = getBossScript(HAG_I_SCRIPT_ID)!;
     const face = runBossHook(script, "faceTheThreatEmbark", {
       scriptId: HAG_I_SCRIPT_ID,

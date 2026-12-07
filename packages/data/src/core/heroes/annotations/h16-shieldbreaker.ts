@@ -184,7 +184,7 @@ const ignoresEntries: readonly IgnoresEntry[] = [
   { id: "hero_skill:weald:h16:p321", name: "Puncture", level: 3, lineIndex: 1, kind: "guard" },
 ];
 
-/** R-200 / Q-181～Q-184：Shieldbreaker I–III 七技能族逐卡覆盖（含 L1 OCR 洗净）。 */
+/** ～：Shieldbreaker I–III 七技能族逐卡覆盖（含 L1 OCR 洗净）。 */
 const fixes: readonly SkillCorrection[] = [
   {
     id: "hero_skill:weald:h16:p316",

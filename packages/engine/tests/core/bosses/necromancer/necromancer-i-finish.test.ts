@@ -32,7 +32,7 @@ function deployed(): GameState {
       rooms: d.rooms.map((r) => (r.kind === "objective" ? { ...r, revealed: true } : r)),
       faceTheThreatEmbarkPlan: {
         ...requireFaceTheThreatEmbarkPlanForSandbox(context),
-        roomPlacement: "edgeRoomsR30",
+        roomPlacement: "edgeRooms",
       },
     },
   };
@@ -240,7 +240,7 @@ it("存活英雄与阵亡英雄状态均回传，死亡后仍沿用既有替补�
   expect(after.bossQuestVictory).toBe(true);
 });
 
-it("交接后沿用离开确认和R-122回村流程，仅回村支付一次3XP", () => {
+it("交接后沿用离开确认回村流程，仅回村支付一次3XP", () => {
   let state = ok(victory(), finish).state;
   const before = state.dungeon!;
   const exit = ok(state, { type: "leaveDungeon" });
@@ -285,38 +285,35 @@ function defeated(): GameState {
   return continueDeathEstates({ state: halted, events: [] }).state;
 }
 
-it.each([0, 4])(
-  "R-044：驿站有%s人时真实Boss全灭仍战役失败，不消耗替补或发奖",
-  (waitingHeroTokens) => {
-    const initial = defeated();
-    const s = { ...initial, dungeon: { ...initial.dungeon!, waitingHeroTokens } },
-      before = structuredClone(s);
-    const result = ok(s, finish);
-    expect(result.state).toEqual({
-      ...s,
-      dungeon: { ...s.dungeon!, campaignFailure: "bossQuestHeroesDefeated" },
+it.each([0, 4])("驿站有%s人时真实Boss全灭仍战役失败，不消耗替补或发奖", (waitingHeroTokens) => {
+  const initial = defeated();
+  const s = { ...initial, dungeon: { ...initial.dungeon!, waitingHeroTokens } },
+    before = structuredClone(s);
+  const result = ok(s, finish);
+  expect(result.state).toEqual({
+    ...s,
+    dungeon: { ...s.dungeon!, campaignFailure: "bossQuestHeroesDefeated" },
+  });
+  expect(result.state.battle).toBe(s.battle);
+  expect(s).toEqual(before);
+  expect(result).toEqual(applyCommand(JSON.parse(JSON.stringify(s)), finish));
+  for (const command of [
+    finish,
+    { type: "prepareReplacementHero" },
+    { type: "leaveDungeon" },
+    { type: "startBattle" },
+    { type: "finishReturnToHamlet" },
+  ] as const) {
+    const refused = applyCommand(result.state, command);
+    expect(refused.state).toBe(result.state);
+    expect(refused.events[0]).toMatchObject({
+      type: "commandRefused",
+      message: expect.stringContaining("Boss任务英雄全灭"),
     });
-    expect(result.state.battle).toBe(s.battle);
-    expect(s).toEqual(before);
-    expect(result).toEqual(applyCommand(JSON.parse(JSON.stringify(s)), finish));
-    for (const command of [
-      finish,
-      { type: "prepareReplacementHero" },
-      { type: "leaveDungeon" },
-      { type: "startBattle" },
-      { type: "finishReturnToHamlet" },
-    ] as const) {
-      const refused = applyCommand(result.state, command);
-      expect(refused.state).toBe(result.state);
-      expect(refused.events[0]).toMatchObject({
-        type: "commandRefused",
-        message: expect.stringContaining("Boss任务英雄全灭"),
-      });
-    }
-  },
-);
+  }
+});
 
-it("R-068：双方全灭、伪造全灭/撤退与错误身份不触发Boss战役失败", () => {
+it("双方全灭、伪造全灭/撤退与错误身份不触发Boss战役失败", () => {
   const s = defeated(),
     b = s.battle!,
     d = s.dungeon!;

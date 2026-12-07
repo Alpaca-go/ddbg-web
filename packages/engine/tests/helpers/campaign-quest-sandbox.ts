@@ -11,7 +11,7 @@ import type { GameState } from "../../src/shared/core/command";
 import { createTrinketPool } from "../../src/shared/trinkets/trinket-acquisition";
 import { coreParty, coreQuestSources } from "./core-quest";
 
-/** II/III 战役任务沙盒：地牢等级 = 战役等级，完整 Common+Ruins 牌堆（R35）。 */
+/** II/III 战役任务沙盒：地牢等级 = 战役等级，完整 Common+Ruins 牌堆。 */
 export function createCampaignQuestSandbox(
   campaignLevel: 2 | 3,
   questId: BasicQuestId,

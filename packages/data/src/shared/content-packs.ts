@@ -30,7 +30,7 @@ export const CONTENT_PACKS = [
   },
 ] as const;
 
-/** R-214：最终战的补印 Reflection 属于核心盒，只登记两张已核实的卡。 */
+/** 最终战的补印 Reflection 属于核心盒，只登记两张已核实的卡。 */
 const CORE_MONSTER_SUPPLEMENT_IDS: ReadonlySet<string> = new Set([
   "monster_medium:ADD_014:p001",
   "monster_medium:ADD_014:p003",

@@ -25,7 +25,7 @@ rank 576、613、635、647、676、686、753。key 为 `decor`。
 
 ## 25 条留下，仍是 needs_review
 
-key 为 `pending_<iconId>`，kind 为空，含义只描述外观。没有写成 `skill_art`，也没有并入最近的相似图标（R-048）。
+key 为 `pending_<iconId>`，kind 为空，含义只描述外观。没有写成 `skill_art`，也没有并入最近的相似图标。
 
 技能卡杂项切图。每条都是单独的 `pending_`：
 

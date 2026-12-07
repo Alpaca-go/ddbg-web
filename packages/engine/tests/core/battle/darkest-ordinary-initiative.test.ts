@@ -38,7 +38,7 @@ function started(game: GameState) {
   return result.state;
 }
 
-function deployedStygian(cardId: string, rules: "r227" | "r229" | "full") {
+function deployedStygian(cardId: string, rules: "full" | null) {
   const game = createCoreDungeonQuest(
     7,
     "quest:p016",
@@ -120,21 +120,21 @@ describe("最暗普通房 deployDarkestOrdinaryEncounter / startBattle", () => {
   it.each([
     [
       "room:darkest:01",
-      "r229",
+      "full",
       [{ id: "F", poolOfRebirth: { stressPerNegativeQuirk: 2, healPerNegativeQuirk: 3 } }],
     ],
     [
       "room:darkest:07",
-      "r229",
+      "full",
       [
         { id: "E", evilGazeDisease: true },
         ...["A", "D", "H", "I"].map((id) => ({ id, staringEyesStress: 3 })),
       ],
     ],
-    ["room:darkest:07", "r227", []],
+    ["room:darkest:07", null, []],
   ] as const)("Stygian 最暗普通房真实部署 %s（%s）", (cardId, rules, expected) => {
     const battle = ok(deployedStygian(cardId, rules), {
-      type: rules === "r229" ? "startDungeonBattle" : "deployDarkestOrdinaryEncounter",
+      type: rules === "full" ? "startDungeonBattle" : "deployDarkestOrdinaryEncounter",
     }).state.battle!;
     const changedAreas = battle.areas.filter(
       (area) => area.poolOfRebirth || area.evilGazeDisease || area.staringEyesStress,

@@ -1,7 +1,7 @@
 import { printIcon } from "../../shared/print-icons";
 import type { NormalizedTrinketCard } from "../../shared/schema";
 
-// R-127：完整印刷双面绑定；verification通过不等于无需逐项解释图标。
+// 完整印刷双面绑定；verification通过不等于无需逐项解释图标。
 export const CORE_TRINKET_BINDINGS = {
   "trinket:p001": {
     name: "Accuracy Stone",
@@ -353,7 +353,7 @@ export function hasReviewedCoreTrinketIdentity(
 
 const confirmed = (naming: string) => naming === "confirmed" || naming === "confirmed_rulebook";
 
-/** R-127／R-048：校验印刷面与逐卡核准内容。 */
+/** 校验印刷面与逐卡核准内容。 */
 export function matchesCoreTrinketPrint(card: NormalizedTrinketCard, id: CoreTrinketId): boolean {
   const binding = CORE_TRINKET_BINDINGS[id];
   const faces = binding.faces();

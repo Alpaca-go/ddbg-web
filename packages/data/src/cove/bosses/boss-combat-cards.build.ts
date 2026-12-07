@@ -63,7 +63,6 @@ export function buildCoveBossCombatCards(mediumRaw: RawFile, largeRaw: RawFile) 
         poolEligible: false as const,
         combatReady: (COVE_BOSS_COMBAT_READY_IDS as readonly string[]).includes(entry.id),
         textOnly: !(COVE_BOSS_COMBAT_READY_IDS as readonly string[]).includes(entry.id),
-        pendingReview: [],
       };
     }),
   });

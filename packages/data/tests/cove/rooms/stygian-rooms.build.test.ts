@@ -58,7 +58,6 @@ describe("Cove Stygian 九张房间卡（印刷目录、包隔离）", () => {
     for (const card of built.cards) {
       expect(cardContentPack(card)).toBe("cove");
       expect(card.reviewedEffect.runtimeReady).toBe(true);
-      expect(card.pendingReview).toEqual([]);
     }
     expect(coveRoomFileSchema.safeParse(built).success).toBe(false);
     expect(stygianRoomsSchema.safeParse(built).success).toBe(false);

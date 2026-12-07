@@ -244,7 +244,7 @@ describe("威胁被动运行时接线", () => {
     expect("curioRoom" in skipped.state.dungeon!).toBe(false);
   });
 
-  it("R-226：drawHamletEvent 前 The Black Sheep 对 d10 最低者施加减益 4t", () => {
+  it("drawHamletEvent 前 The Black Sheep 对 d10 最低者施加减益 4t", () => {
     let game = createCoreDungeonQuest(906, "quest:p001", "standard", coreParty, coreQuestSources);
     let result = applyCommand(game, { type: "rollDungeonProvisions" });
     expect(result.events.some((e) => e.type === "commandRefused")).toBe(false);
@@ -280,7 +280,7 @@ describe("威胁被动运行时接线", () => {
     expect(game.dungeon!.phase).toBe("inHamlet");
   });
 
-  it("旧档：Black Sheep 把压力顶到 10 后仍在 inHamlet 抽村庄事件（R32）", () => {
+  it("旧档：Black Sheep 把压力顶到 10 后仍在 inHamlet 抽村庄事件", () => {
     let game = createCoreDungeonQuest(906, "quest:p001", "standard", coreParty, coreQuestSources);
     let result = applyCommand(game, { type: "rollDungeonProvisions" });
     expect(result.events.some((e) => e.type === "commandRefused")).toBe(false);

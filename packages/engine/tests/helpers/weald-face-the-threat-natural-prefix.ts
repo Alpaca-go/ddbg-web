@@ -43,7 +43,7 @@ export type WealdNaturalActOneDriveOptions = {
   readonly radiant?: boolean;
   readonly skillFallback?: boolean;
   readonly handleDeaths?: boolean;
-  /** 玩家策略战斗打分（R-190 旁路）；默认关闭。 */
+  /** 玩家策略战斗打分（旁路）；默认关闭。 */
   readonly survival?: boolean;
   /** V1：生存战斗中濒死优先治疗。 */
   readonly emergencyHeal?: boolean;
@@ -65,14 +65,14 @@ export type WealdNaturalActOneDriveOptions = {
   readonly hamletBlacksmith?: boolean;
   /**
    * 按 hamlet.heroOrder 遍历行动英雄，对带目标村庄技能按 hero-0..3 固定顺序选首个合法目标
-   *（对照 plague 医生 Experimental Vapours 核准场景；R-190 旁路）。
+   *（对照 plague 医生 Experimental Vapours 核准场景 旁路）。
    */
   readonly hamletOrderedSkillTargets?: boolean;
-  /** 替补优先驿站复活，保留等待英雄代币（R-147–149）。 */
+  /** 替补优先驿站复活，保留等待英雄代币。 */
   readonly preferStagecoachRevival?: boolean;
   /** 显式 Weald 生产房间命令版本；默认关闭。 */
   readonly wealdProductionRooms?: boolean;
-  /** 正式 Stygian 生产路径（R-272：tasks-v1、stygianRoomRules:full、0 起始金）。 */
+  /** 正式 Stygian 生产路径（tasks-v1、stygianRoomRules:full、0 起始金）。 */
   readonly stygian?: boolean;
   /** 首趟／续任务地点抽选；缺省 ruins-two。 */
   readonly drawMode?: HamletQuestDrawOptionId;
@@ -149,7 +149,7 @@ function settle(game: GameState, log: Command[], options: WealdNaturalActOneDriv
 
 const hamletSkillTargetOrder = ["hero-0", "hero-1", "hero-2", "hero-3"] as const;
 
-/** 公会升级后技能槽变宽；在下次出征前补满已拥有技能（R-051）。 */
+/** 公会升级后技能槽变宽；在下次出征前补满已拥有技能。 */
 export function normalizeSkillSlots(game: GameState, log: Command[]) {
   let state = game;
   for (const hero of state.dungeon!.heroes) {
@@ -389,7 +389,7 @@ export type WealdFaceTheThreatActOnePrefix = {
   readonly hagVictory: boolean;
   /** I 幕任意 Weald Boss（Hag／Pounder／Shrieker）自然全胜；回村与升幕可读回另由旅程判定。 */
   readonly wealdBossVictory: boolean;
-  /** Stygian 模式下目击的 Weald p001–p009 替换 id（R-036：p010–p012 无替换）。 */
+  /** Stygian 模式下目击的 Weald p001–p009 替换 id（p010–p012 无替换）。 */
   readonly stygianOrdinaryRoomWitnesses?: readonly string[];
   readonly bossRoomWithoutStygianWitness?: boolean;
 };

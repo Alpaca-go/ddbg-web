@@ -33,7 +33,7 @@ import { resolveCoveMonsterSkillTriggers } from "../../cove/bosses/monster-actio
 
 const stances = ["aggressive", "defensive", "ranged", "support"];
 
-/** R19、R24：AI 先选区域，再按 Guard / 姿态挑英雄，共用一个技能骰。 */
+/** AI 先选区域，再按 Guard / 姿态挑英雄，共用一个技能骰。 */
 export function playMonsterSkillTargets(
   state: GameState,
   command: PlayMonsterSkillCommand,

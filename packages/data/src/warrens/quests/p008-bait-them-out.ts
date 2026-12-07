@@ -8,10 +8,9 @@ export const baitThemOutQuest = {
   roomsPerXp: 1,
   maxRooms: 3,
   expeditionRegion: "warrens" as const,
-  verifiedRuleRulings: ["Q-WARRENS-00"] as const,
   distribution: roomDistributionSchema.parse({
     questId: "quest:warrens:p008",
-    source: "Warrens QUEST FRONT p8; Q-WARRENS-12",
+    source: "Warrens QUEST FRONT p8",
     counts: [
       { kind: "empty", count: 3 },
       { kind: "curio", count: 1 },

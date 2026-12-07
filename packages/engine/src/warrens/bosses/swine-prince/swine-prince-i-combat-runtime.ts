@@ -146,7 +146,7 @@ export function applySwinePrinceIWilburBattleStart(state: GameState): ApplyResul
       events: [
         {
           type: "commandRefused",
-          message: "Swine Prince Wilbur 开战姿态未核实（R-048）",
+          message: "Swine Prince Wilbur 开战姿态未核实",
         },
       ],
     };
@@ -159,7 +159,7 @@ export function applySwinePrinceIWilburBattleStart(state: GameState): ApplyResul
       events: [
         {
           type: "commandRefused",
-          message: `Swine Prince Wilbur 缺少已核实 ${SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID}，不能猜开战布置（R-048）`,
+          message: `Swine Prince Wilbur 缺少已核实 ${SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID}，不能猜开战布置`,
         },
       ],
     };
@@ -173,7 +173,7 @@ export function applySwinePrinceIWilburBattleStart(state: GameState): ApplyResul
       events: [
         {
           type: "commandRefused",
-          message: "Swine Prince Wilbur 支援姿态轨无空间，不能猜开战布置（R-048）",
+          message: "Swine Prince Wilbur 支援姿态轨无空间，不能猜开战布置",
         },
       ],
     };
@@ -186,7 +186,7 @@ export function applySwinePrinceIWilburBattleStart(state: GameState): ApplyResul
       events: [
         {
           type: "commandRefused",
-          message: "Swine Prince Wilbur 缺支援姿态对应区域，不能猜落点（R-048）",
+          message: "Swine Prince Wilbur 缺支援姿态对应区域，不能猜落点",
         },
       ],
     };
@@ -293,7 +293,7 @@ export function applySwinePrinceIEnragedDestruction(
   if (!offender) {
     return {
       state,
-      events: [{ type: "commandRefused", message: "Enraged Destruction：缺有效施法英雄（R-048）" }],
+      events: [{ type: "commandRefused", message: "Enraged Destruction：缺有效施法英雄" }],
     };
   }
 
@@ -304,7 +304,7 @@ export function applySwinePrinceIEnragedDestruction(
       events: [
         {
           type: "commandRefused",
-          message: "Enraged Destruction：Swine Prince 卡未核实（R-048）",
+          message: "Enraged Destruction：Swine Prince 卡未核实",
         },
       ],
     };
@@ -312,9 +312,7 @@ export function applySwinePrinceIEnragedDestruction(
   if (prince.life !== card.life) {
     return {
       state,
-      events: [
-        { type: "commandRefused", message: "Enraged Destruction：Prince Life 不一致（R-048）" },
-      ],
+      events: [{ type: "commandRefused", message: "Enraged Destruction：Prince Life 不一致" }],
     };
   }
 
@@ -333,7 +331,7 @@ export function applySwinePrinceIEnragedDestruction(
   if (!actorArea || !targetArea) {
     return {
       state,
-      events: [{ type: "commandRefused", message: "Enraged Destruction：区域几何未核实（R-048）" }],
+      events: [{ type: "commandRefused", message: "Enraged Destruction：区域几何未核实" }],
     };
   }
   const areaDistance =
@@ -341,9 +339,7 @@ export function applySwinePrinceIEnragedDestruction(
   if (areaDistance === null) {
     return {
       state,
-      events: [
-        { type: "commandRefused", message: "Enraged Destruction：Prince 与目标不可达（R-048）" },
-      ],
+      events: [{ type: "commandRefused", message: "Enraged Destruction：Prince 与目标不可达" }],
     };
   }
 
@@ -389,9 +385,7 @@ export function applySwinePrinceIEnragedDestruction(
   if (resolved.resolution.skipped.length) {
     return {
       state,
-      events: [
-        { type: "commandRefused", message: "Enraged Destruction：技能效果未全接入（R-048）" },
-      ],
+      events: [{ type: "commandRefused", message: "Enraged Destruction：技能效果未全接入" }],
     };
   }
 

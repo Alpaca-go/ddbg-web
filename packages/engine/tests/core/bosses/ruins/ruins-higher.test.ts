@@ -373,7 +373,7 @@ describe.each([2, 3] as const)("Ruins 等级 %i 真实卡面机制夹具（非�
   });
 });
 
-it.each(rows)("$script：规则书 R38–39 的本体死亡收尾接共用死亡入口", (row) => {
+it.each(rows)("$script：本体死亡收尾接共用死亡入口", (row) => {
   const started = ok(fixture(row.script), { type: "startBattle" });
   const base = {
     ...started,
@@ -539,14 +539,14 @@ function modernBossFixture(script: string): GameState {
       ...d,
       faceTheThreatEmbarkPlan: {
         ...requireFaceTheThreatEmbarkPlanForSandbox(d),
-        roomPlacement: "edgeRoomsR30",
+        roomPlacement: "edgeRooms",
       },
     },
   };
 }
 
 it.each(Object.values(RUINS_COMBAT_LEVELS).flat())(
-  "R30 $script：开战停止威胁面，保留战斗身份及击败判定",
+  "$script：开战停止威胁面，保留战斗身份及击败判定",
   (row) => {
     const state = modernBossFixture(row.script);
     const before = JSON.stringify(state);
@@ -574,7 +574,7 @@ it.each(Object.values(RUINS_COMBAT_LEVELS).flat())(
   },
 );
 
-it("R30：狂信者 III 本体战不叠威胁 Mark/Debuff；普通守卫战与旧日志保持生效", () => {
+it("狂信者 III 本体战不叠威胁 Mark/Debuff；普通守卫战与旧日志保持生效", () => {
   const script = "boss:ruins:fanatic:3";
   const state = modernBossFixture(script);
   const current = ok(state, { type: "startBattle" }).state;

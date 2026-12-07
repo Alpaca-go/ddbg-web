@@ -5,7 +5,7 @@ import { createRng } from "../../shared/core/rng";
 import { resolveHolders } from "../../shared/hamlet/stagecoach-holdings";
 import { battleHeroCardHolders } from "../../shared/battle/battle-hero-card-holders";
 
-/** R31、R-091：实时死者持有的共享卡立即洗回；不回收其他弃牌、不转换怪癖。 */
+/** 实时死者持有的共享卡立即洗回；不回收其他弃牌、不转换怪癖。 */
 export function releaseDeadHeroCards(result: ApplyResult): ApplyResult {
   const state = result.state,
     d = state.dungeon;

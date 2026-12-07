@@ -216,7 +216,7 @@ describe("Mammoth Cyst · Summon White Cell Stalk", () => {
       },
     };
     const result = applyMammothCystSummonWhiteCell(filled, "mammoth");
-    // R-271：姿态轨已满时召唤无效，仍正常结束回合；不伪造入场，也不再按旧路径拒绝整个命令。
+    // 姿态轨已满时召唤无效，仍正常结束回合；不伪造入场，也不再按旧路径拒绝整个命令。
     expect(result.events.some((event) => event.type === "commandRefused")).toBe(false);
     expect(result.events.some((event) => event.type === "dungeonUpdated")).toBe(true);
     expect(

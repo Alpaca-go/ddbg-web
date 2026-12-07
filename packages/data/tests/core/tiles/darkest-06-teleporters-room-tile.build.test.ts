@@ -19,7 +19,7 @@ const raw = (name: string) =>
     ),
   );
 
-it("R-159：BACK p11独立面、四组实体连接与四个橙星可确定性生成", () => {
+it("BACK p11独立面、四组实体连接与四个橙星可确定性生成", () => {
   const source = raw("dungeon_tile");
   const before = structuredClone(source);
   expect(buildRoomTileGeometry(source)).toEqual(geometry);
@@ -56,7 +56,7 @@ it("R-159：BACK p11独立面、四组实体连接与四个橙星可确定性生
   ).toBe(true);
 });
 
-it("R-159：完整运行时开放参战；容量、部署、边和来源漂移拒绝", () => {
+it("完整运行时开放参战；容量、部署、边和来源漂移拒绝", () => {
   expect(tile.usable).toBe(true);
   expect(tile.specialRegions.every((r) => r.runtimeReady)).toBe(true);
   expect(tile.specialRegions[0]).toMatchObject({

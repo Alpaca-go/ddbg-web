@@ -19,7 +19,7 @@ const raw = (name: string) =>
     ),
   );
 
-it("R-156：独立FRONT p10可再生，保留9区容量、5处高地、八姿态部署和8条通路", () => {
+it("独立FRONT p10可再生，保留9区容量、5处高地、八姿态部署和8条通路", () => {
   const source = raw("dungeon_tile");
   const before = structuredClone(source);
   expect(buildRoomTileGeometry(source)).toEqual(geometry);
@@ -59,7 +59,7 @@ it("R-156：独立FRONT p10可再生，保留9区容量、5处高地、八姿态
   expect(tile.deployment.markers).toHaveLength(8);
 });
 
-it("R-156：饰品交互就绪后 selectRoomTile 返回 matched；几何漂移仍拒绝", () => {
+it("饰品交互就绪后 selectRoomTile 返回 matched；几何漂移仍拒绝", () => {
   expect(tile.usable).toBe(true);
   expect(tile.specialRegions.every((r) => r.runtimeReady)).toBe(true);
   expect(

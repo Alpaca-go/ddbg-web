@@ -33,7 +33,6 @@ export const coveRoomTileGeometrySchema = z
     geometryComplete: z.literal(true),
     usable: z.literal(true),
     runtimeReady: z.literal(true),
-    pendingReview: z.array(z.string()),
     deployment: coveGeometryDeploymentSchema,
     areas: z
       .array(

@@ -6,7 +6,7 @@ export const WEALD_STYGIAN_ROOM_FRONT =
 export const WEALD_STYGIAN_ROOM_BACK =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_Stygian_BACK.pdf";
 
-/** 九张 Weald 普通非 Boss 房间；按印刷页 p1–p9 替换同名同编号卡（核心 R-036 程序类推，不新增裁定号）。 */
+/** 九张 Weald 普通非 Boss 房间；按印刷页 p1–p9 替换同名同编号卡（核心 程序类推，不新增裁定号）。 */
 export function wealdStygianRoomIdentity(page: number) {
   if (!Number.isInteger(page) || page < 1 || page > 9)
     throw new Error("Weald Stygian 房间页码无效");

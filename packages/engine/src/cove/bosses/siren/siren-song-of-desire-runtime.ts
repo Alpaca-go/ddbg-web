@@ -92,7 +92,7 @@ export function applySirenSongOfDesireBeforeFirstAction(
   const battle = state.battle;
   if (!battle || !sirenSongOfDesireShouldApply(state, actorId)) return { state, events: [] };
   if (!battle.areas.some((area) => area.id === SIREN_SONG_OF_DESIRE_RED_STAR_AREA_ID)) {
-    return rejectBattleCommand(state, "Song of Desire：战斗布局缺少红星区域 H（R-048）");
+    return rejectBattleCommand(state, "Song of Desire：战斗布局缺少红星区域 H");
   }
   const order = [...battle.entities]
     .filter((entity) => entity.side === "hero" && !entity.dead)

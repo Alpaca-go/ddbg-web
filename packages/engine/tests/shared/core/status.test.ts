@@ -74,7 +74,7 @@ function ready(
   };
 }
 
-describe("状态堆与回合开始（官方 R20–21，R-018 / R-033）", () => {
+describe("状态堆与回合开始（官方）", () => {
   it("G-03：Highwayman Buff 2t + Single Bleed 1t，再中 Double Bleed 2t", () => {
     const original: StatusStack[] = [
       { kind: "buff", remaining: 2 },

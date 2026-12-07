@@ -48,7 +48,7 @@ function fixture(lost = false): GameState {
     },
   };
 }
-it.each([false, true])("R-270随机箱跳骰与Wild，双奖励=%s；满池也只扣一次行动／移箱", (lost) => {
+it.each([false, true])("随机箱跳骰与Wild，双奖励=%s；满池也只扣一次行动／移箱", (lost) => {
   const state = fixture(lost),
     actorId = state.battle!.entities[0]!.id;
   const command = { type: "interactLoot", actorId, shriekerProvisionSkipRolls: true } as const;

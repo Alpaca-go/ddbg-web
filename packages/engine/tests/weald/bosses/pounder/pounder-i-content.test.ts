@@ -12,7 +12,7 @@ import {
 } from "../../../../src/weald/bosses/pounder/pounder-i-content";
 import { pounderIApprovedBattleAreas } from "../../../../src/weald/bosses/pounder/pounder-i-projection";
 
-it("R-258 核准属性与实际卡面页码对应，不把 Dodge 当 Speed", () => {
+it("核准属性与实际卡面页码对应，不把 Dodge 当 Speed", () => {
   expect(content.faces.map((f) => [f.rawId, f.life, f.speed, f.dodge, f.innateProtection])).toEqual(
     [
       ["monster_medium:weald:p020", 55, 0, 0, true],

@@ -146,7 +146,7 @@ it("显式命令：10 不移动", () => {
   expect(result.state.battle!.rngCursor).toBe(cursor + 1);
 });
 
-it("R-285：大型怪掷出 7–9 传至 Support 区时，2 格姿态暂定占 Ranged + Support", () => {
+it("大型怪掷出 7–9 传至 Support 区时，2 格姿态暂定占 Ranged + Support", () => {
   let game = ancestor2Fighting();
   let cursor = 0;
   while (nextBattleRoll(game.seed, cursor) < 7 || nextBattleRoll(game.seed, cursor) > 9)
@@ -162,7 +162,7 @@ it("R-285：大型怪掷出 7–9 传至 Support 区时，2 格姿态暂定占 R
   });
 });
 
-it("R-285：目标区域有剩余容量时允许与 Absolute Nothingness 同区；容量已满则留原地", () => {
+it("目标区域有剩余容量时允许与 Absolute Nothingness 同区；容量已满则留原地", () => {
   // 含 3 枚真实 Absolute Nothingness 棋子（位于 B/A/J）
   const deployedWithTokens = applyCommand(ancestor2Deployed(), { type: "startBattle" }).state;
   const base = onAncestorTurn(deployedWithTokens);

@@ -7,7 +7,7 @@ import type { Command, GameState } from "../../src/shared/core/command";
 import { naturalParty, naturalQuest, CURRENT_WEALD_ROOM_VERSIONS } from "./natural-quest";
 import { disinfectionSources } from "./disinfection-quest";
 
-/** R-242：seed 3，经公开探索、战斗、奇物及替补流程清理六房。 */
+/** seed 3，经公开探索、战斗、奇物及替补流程清理六房。 */
 export function patrolTheWoodsJourney(
   sources: CoreQuestSources = disinfectionSources,
   currentRooms = false,

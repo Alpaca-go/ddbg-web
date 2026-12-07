@@ -86,7 +86,7 @@ describe("Patrol the Woods 沙盒出征（步骤 5 第一刀）", () => {
     expect(d.explorationSetup?.dungeonLevel).toBe(1);
   });
 
-  it("清房 XP：2 间 1 XP、最多 3（R-038）", () => {
+  it("清房 XP：2 间 1 XP、最多 3", () => {
     const base = createCoreDungeonQuest(
       41,
       "quest:weald:p005",

@@ -2,7 +2,7 @@ import { readMonsterAttackView, type MonsterCardView } from "../../shared/core/m
 import { readPrintedRange } from "../heroes/hero-skill";
 import type { StatusEffect } from "../../shared/core/status";
 
-/** R20–24：手选友方目标的最小纯结算；不执行 AI、移动或回合推进，不消耗骰。 */
+/** 手选友方目标的最小纯结算；不执行 AI、移动或回合推进，不消耗骰。 */
 export function resolveDarkestMonsterSupport(
   card: MonsterCardView,
   slot: number,

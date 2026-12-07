@@ -25,14 +25,14 @@ export function readActiveBossThreatScriptId(d: DungeonState): BossScriptId | un
   return id && bossEnabledForPacks(d.contentPacks, id) ? id : undefined;
 }
 
-/** R30：威胁面生效身份；与保留作胜利清场的 Boss 身份分开。 */
+/** 威胁面生效身份；与保留作胜利清场的 Boss 身份分开。 */
 export function readEffectiveBossThreatScriptId(d: DungeonState): BossScriptId | undefined {
   return d.activeBossThreatScriptId === d.bossCombatThreatCeased
     ? undefined
     : readActiveBossThreatScriptId(d);
 }
 
-/** R-273：Boss 脚本身份自带地点；未知地点不套用跨地点判断。 */
+/** Boss 脚本身份自带地点；未知地点不套用跨地点判断。 */
 export function bossScriptLocation(scriptId: BossScriptId): "ruins" | "weald" | "cove" | undefined {
   if (scriptId.startsWith("boss:weald:")) return "weald";
   if (scriptId.startsWith("boss:ruins:")) return "ruins";
@@ -41,7 +41,7 @@ export function bossScriptLocation(scriptId: BossScriptId): "ruins" | "weald" | 
 }
 
 /**
- * R-273（Kyries 2026-11-18）：地牢侧威胁能力只在 Boss 所属地点的地牢生效。
+ * （Kyries 2026-11-18）：地牢侧威胁能力只在 Boss 所属地点的地牢生效。
  * 跨地点任务不应用该 Boss 的地牢侧能力；村庄侧能力不受影响。
  * 尚未接入地点制的旧脚本（如 Warrens 试验）保持原行为；Cove 三 Boss 已纳入地点过滤。
  */
@@ -108,7 +108,7 @@ export type BossThreatPoolPatch = {
   readonly removedCombatCardIds: readonly string[];
 };
 
-/** 战斗交接后应用地牢侧威胁：永久移出本场非 Unholy 怪物（规则书 §2.3 R11）。 */
+/** 战斗交接后应用地牢侧威胁：永久移出本场非 Unholy 怪物（规则书 §2.3）。 */
 export function applyBossThreatAfterBattleToPool(
   d: DungeonState,
   pool: NonNullable<DungeonState["monsterPool"]>,
@@ -154,7 +154,7 @@ export function applyBossThreatAfterBattleToPool(
 
 /**
  * Boss 被击败后清除迫近威胁（spec §2.3：威胁在 Boss 被击败前持续生效）。
- * 升幕抽下一张威胁、Face the Threat 出征由 `drawImminentThreatAfterActAdvance` / `chooseNextQuest` 接管；边缘房与 R-121 布局已接线。
+ * 升幕抽下一张威胁、Face the Threat 出征由 `drawImminentThreatAfterActAdvance` / `chooseNextQuest` 接管；边缘房 布局已接线。
  */
 export function clearedBossThreatScriptIdAfterVictory(state: GameState): BossScriptId | undefined {
   const d = state.dungeon;

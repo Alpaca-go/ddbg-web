@@ -282,13 +282,13 @@ it("降光触发同伴心脏病：骰已完成但不移动，不重掷、不把�
     phase: "awaitingReplacement",
     position: "G",
     cursor: 15 + 17 + 4,
-  }); // R-091：负面怪癖及意志洗回。
+  }); // 负面怪癖及意志洗回。
   expect(done.dungeon!.heroes[1]!.dead).toBe(true);
   expect(done.dungeon!.exploration!.rolls![0]!.resolved).toBe(true);
   expect(result.events.filter((e) => e.type === "heartAttack")).toHaveLength(1);
 });
 
-it("全队降光先完成各自被动伤口，再为存活压力10英雄意志检定（R-069）", () => {
+it("全队降光先完成各自被动伤口，再为存活压力10英雄意志检定", () => {
   const initial = hazard("darkness", 3, { stress: 4, quirkIds: [quirk("Night Owl")] });
   const scene = {
     ...initial,
@@ -309,7 +309,7 @@ it("全队降光先完成各自被动伤口，再为存活压力10英雄意志�
   expect(scene).toEqual(snapshot);
 });
 
-it("低光暴击压力合并后只加一次；Darkness按R-069先伤口再意志", () => {
+it("低光暴击压力合并后只加一次；Darkness先伤口再意志", () => {
   const s = roll(setup(2, { quirkIds: [quirk("Off Guard")] }));
   const attack = ok(pick(s, "hero-0:2")),
     resolved = pick(attack, "attack");

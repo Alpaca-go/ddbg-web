@@ -44,13 +44,13 @@ function atObjective(): GameState {
       rooms: d.rooms.map((r) => (r.kind === "objective" ? { ...r, revealed: true } : r)),
       faceTheThreatEmbarkPlan: {
         ...requireFaceTheThreatEmbarkPlanForSandbox(threat),
-        roomPlacement: "edgeRoomsR30",
+        roomPlacement: "edgeRooms",
       },
     },
   };
 }
 
-it("W4／R-254：目标房绑定、11 区部署、显式 startBattle 三张怪物先攻；可序列化重放", () => {
+it("W4：目标房绑定、11 区部署、显式 startBattle 三张怪物先攻；可序列化重放", () => {
   const source = atObjective();
   clearBossScriptsForTest();
   const prepared = run(source, { type: "prepareDungeonBattle" });
@@ -76,7 +76,7 @@ it("W4／R-254：目标房绑定、11 区部署、显式 startBattle 三张怪�
   expect(applyCommand(deployed, command).state).toBe(deployed);
 });
 
-it("R-036：Stygian 仍绑定标准 Hag 房 p010，可部署开战", () => {
+it("Stygian 仍绑定标准 Hag 房 p010，可部署开战", () => {
   const source = atObjective();
   const stygian: GameState = {
     ...source,

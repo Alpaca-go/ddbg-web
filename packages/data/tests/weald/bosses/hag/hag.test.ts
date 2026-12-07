@@ -19,7 +19,7 @@ const readRaw = (name: string) =>
     ),
   );
 
-describe("R-254 Hag I 独立印刷目录", () => {
+describe("Hag I 独立印刷目录", () => {
   it("rawId＋face 对应真实印刷页；锅两面只有一份实体", () => {
     const raw = readRaw("monster_large");
     for (const face of approved.faces) {

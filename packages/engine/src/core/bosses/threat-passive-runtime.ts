@@ -64,7 +64,7 @@ export function readActiveBossThreatScript(d: DungeonState): BossScriptDefinitio
   return script?.id === scriptId ? script : undefined;
 }
 
-/** R-273：地牢侧能力只在该 Boss 所属地点的地牢生效；村庄侧仍用未过滤的读取。 */
+/** 地牢侧能力只在该 Boss 所属地点的地牢生效；村庄侧仍用未过滤的读取。 */
 export function readDungeonBossThreatScript(d: DungeonState): BossScriptDefinition | undefined {
   return activeBossThreatMatchesDungeonLocation(d) ? readActiveBossThreatScript(d) : undefined;
 }
@@ -109,7 +109,7 @@ export function effectiveHamletSanitariumHealAmount(d: DungeonState, baseAmount:
   return Math.max(0, baseAmount + delta);
 }
 
-/** 村庄建筑付费服务额外金币消耗（如 Drowned Crew Repay，按 R-287 仅作用于付费服务）。 */
+/** 村庄建筑付费服务额外金币消耗（如 Drowned Crew Repay， 仅作用于付费服务）。 */
 export function hamletServiceGoldDeltaFromActiveBossThreat(d: DungeonState): number {
   const script = readActiveBossThreatScript(d);
   if (!script) return 0;
@@ -306,7 +306,7 @@ export function completeCurioRoomWithoutCurioDraw(state: GameState): ApplyResult
   };
 }
 
-/** R-226：揭示村庄事件前全体掷 d10，最低者（含并列）获得减益。 */
+/** 揭示村庄事件前全体掷 d10，最低者（含并列）获得减益。 */
 export function applyBossThreatBlackSheepBeforeHamletEvent(
   state: GameState,
   legacyCardReview = false,
@@ -444,7 +444,7 @@ export function transferCreepingSicknessBuildingWoundsToHero(
 
 type StatusDefenceIcon = { readonly key: string | null; readonly naming: string };
 
-/** 已确认抗性 / 免疫图标 → 状态种类。未确认则拒绝，不猜（R-048）。Shuffle 抗性不是持久状态。 */
+/** 已确认抗性 / 免疫图标 → 状态种类。未确认则拒绝，不猜。Shuffle 抗性不是持久状态。 */
 export function confirmedStatusKinds(
   icons: readonly StatusDefenceIcon[] | undefined,
 ): readonly StatusKind[] | null {
@@ -601,7 +601,7 @@ type SpawnGuardEntity = {
 
 /**
  * Flesh I · Big Troubles：遭遇生成写入战斗实体时，Large（占 2 格）获得 Guard。
- * 抗性 / 免疫按已确认图标缩短或取消（R-018）。非 Large 或无此威胁时原样返回。
+ * 抗性 / 免疫按已确认图标缩短或取消。非 Large 或无此威胁时原样返回。
  */
 export function withLargeMonsterSpawnGuard<E extends SpawnGuardEntity>(
   dungeon: DungeonState | undefined,

@@ -7,7 +7,7 @@ import { WEALD_SHRIEKER_I_CONTENT as content } from "../../../../src/weald/bosse
 import { shriekerIApprovedBattleAreas } from "../../../../src/weald/bosses/shrieker/shrieker-i-projection";
 import { findWealdRoomTile } from "../../../../src/weald/tiles/room-tile-catalog";
 import { locationThreatPool } from "../../../../src/core/bosses/location-threat-pool";
-it("R-261 核准 Shrieker／Nest I 独立数据、完整原始身份与技能", () => {
+it("Shrieker／Nest I 独立数据、完整原始身份与技能", () => {
   expect(content.faces.map((f) => [f.life, f.speed, f.dodge])).toEqual([
     [49, 3, 2],
     [20, 0, 0],
@@ -29,7 +29,7 @@ it("R-261 核准 Shrieker／Nest I 独立数据、完整原始身份与技能", 
   ]);
   expect(content.faces[1].skills).toEqual([]);
 });
-it("R-261 十区、14 共边及部署投影不修改数据", () => {
+it("十区、14 共边及部署投影不修改数据", () => {
   const before = structuredClone(content),
     areas = shriekerIApprovedBattleAreas();
   expect(areas).toHaveLength(10);

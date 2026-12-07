@@ -68,7 +68,7 @@ function resolveAllChoices(result: { state: GameState; events: readonly GameEven
   return current;
 }
 
-it("R-197：Purify the Fountains 开局携带 3 个不可丢弃的任务药水", () => {
+it("Purify the Fountains 开局携带 3 个不可丢弃的任务药水", () => {
   const rolled = resolveAllChoices(applyCommand(embark(), { type: "rollDungeonProvisions" })).state;
   const provisions = rolled.dungeon!.explorationSetup!.provisions;
   const questProvision = provisions.filter((provision) => isQuestProvisionId(provision.id));
@@ -78,7 +78,7 @@ it("R-197：Purify the Fountains 开局携带 3 个不可丢弃的任务药水",
   expect(rolled.dungeon!.phase).toBe("ready");
 });
 
-it("R-197：补给池已满 16 时先拿任务药水，再丢弃既有超出部分（任务药水保留）", () => {
+it("补给池已满 16 时先拿任务药水，再丢弃既有超出部分（任务药水保留）", () => {
   const rolled = resolveAllChoices(applyCommand(embark(1, 8), { type: "rollDungeonProvisions" }));
   const provisions = rolled.state.dungeon!.explorationSetup!.provisions;
   expect(provisions).toHaveLength(16);
@@ -142,7 +142,7 @@ function objectiveState(seed = 3): GameState {
   };
 }
 
-it("R-197：净化消耗 1 个任务药水 + 2 行动，任务房仅在完成后清理", () => {
+it("净化消耗 1 个任务药水 + 2 行动，任务房仅在完成后清理", () => {
   const state = objectiveState();
   const firstCommand: Command = {
     type: "resolveChoice",
@@ -172,7 +172,7 @@ it("R-197：净化消耗 1 个任务药水 + 2 行动，任务房仅在完成后
   ).toHaveLength(2);
 });
 
-it("R-197：任务药水不能作普通药水使用", () => {
+it("任务药水不能作普通药水使用", () => {
   const rolled = resolveAllChoices(applyCommand(embark(), { type: "rollDungeonProvisions" })).state;
   const questProvision = rolled.dungeon!.explorationSetup!.provisions.find((provision) =>
     isQuestProvisionId(provision.id),
@@ -188,7 +188,7 @@ it("R-197：任务药水不能作普通药水使用", () => {
   expect((result.events[0] as { message?: string }).message).toContain("任务药水只用于净化喷泉");
 });
 
-it("R-197：没有任务药水时净化被拒绝且状态不变", () => {
+it("没有任务药水时净化被拒绝且状态不变", () => {
   const state = objectiveState();
   const without = {
     ...state,
@@ -206,7 +206,7 @@ it("R-197：没有任务药水时净化被拒绝且状态不变", () => {
   expect(result.events[0]!.type).toBe("commandRefused");
 });
 
-it("R-205：补给池满 16 时由玩家选择丢弃既有补给，任务药水不可丢弃", () => {
+it("补给池满 16 时由玩家选择丢弃既有补给，任务药水不可丢弃", () => {
   let result = applyCommand(embark(1, 8), { type: "rollDungeonProvisions" });
   for (let guard = 0; guard < 20; guard++) {
     const pending = result.state.dungeon!.pending;

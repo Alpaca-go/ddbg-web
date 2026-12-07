@@ -30,7 +30,7 @@ describe("Warrens 十六张 Curio", () => {
       for (const row of wired) {
         expect(row.effect?.type).toBe("stress");
       }
-      for (const row of pending) expect(row.reason).toContain("Q-WARRENS-01");
+      for (const row of pending) expect(row.reason).toContain("效果图标待印核");
     }
   });
 });

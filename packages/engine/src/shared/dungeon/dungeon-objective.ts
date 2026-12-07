@@ -50,9 +50,9 @@ export function readObjectiveRecoveryStepLabel(d: DungeonState): string {
 }
 
 /**
- * QUEST p10 / R-197：目标房里的 Healing Fountain 在净化前不生效。
+ * QUEST p10：目标房里的 Healing Fountain 在净化前不生效。
  * 只在「当前场地就是本任务旁置的目标房」时裁掉 `Healing Waters`（回合结束治疗），
- * 普通房间的同一板块仍按 R-065 生效。
+ * 普通房间的同一板块仍 生效。
  */
 export function objectiveRoomBattleAreas(
   areas: readonly BattleArea[],
@@ -83,13 +83,13 @@ function objectiveRecoveryQuestRef(d: DungeonState): string {
   return page ? `QUEST p${Number(page)}` : "任务卡 SPECIAL";
 }
 
-/** 出征旁置任务房间牌，随机遭遇堆只洗其余八张（R15、QUEST p4）。 */
+/** 出征旁置任务房间牌，随机遭遇堆只洗其余八张（QUEST p4）。 */
 export function embarkSetAsideRoomCardId(questId: string): string | undefined {
   const quest = basicQuests.find((q) => q.id === questId);
   return quest && "setAsideRoomCardId" in quest ? quest.setAsideRoomCardId : undefined;
 }
 
-/** R15：出征时把本任务的旁置目标房从上一任务带回的洗牌堆里摘掉，其他牌序原样保留。 */
+/** 出征时把本任务的旁置目标房从上一任务带回的洗牌堆里摘掉，其他牌序原样保留。 */
 export function roomCardsForQuest(
   roomCards: NonNullable<DungeonState["roomCards"]>,
   questId: string,
@@ -126,12 +126,12 @@ export function allRuinsRoomCardIds(
   return ids;
 }
 
-/** R15：目标房守卫战使用旁置牌或从八张堆抽顶，不洗回旁置牌。 */
+/** 目标房守卫战使用旁置牌或从八张堆抽顶，不洗回旁置牌。 */
 export function prepareObjectiveRoomBattle(state: GameState): ApplyResult | null {
   const d = state.dungeon!;
   const room = d.rooms.find((r) => r.id === d.position);
   if (room?.kind !== "objective") return null;
-  if (d.faceTheThreatEmbarkPlan?.roomPlacement === "edgeRoomsR30")
+  if (d.faceTheThreatEmbarkPlan?.roomPlacement === "edgeRooms")
     return prepareBossObjectiveRoom(state);
   const aside = readSetAsideRoomCardIds(d);
   const c = d.roomCards;
@@ -267,7 +267,7 @@ export function chooseObjectiveRecovery(
   if (remaining < 0) return refuse(state, "目标拾取行动已用尽");
   const step = readObjectiveRecoveryStepLabel(d);
   const questRef = objectiveRecoveryQuestRef(d);
-  // R-197 / QUEST p10：首次净化额外消耗 1 个任务药水（不可丢弃）。
+  // QUEST p10：首次净化额外消耗 1 个任务药水（不可丢弃）。
   const recoveryProvision = readObjectiveRecoveryProvision(d);
   let provisions = d.explorationSetup?.provisions ?? [];
   if (recoveryProvision && (active.actionsRemaining ?? 0) === recovery) {

@@ -84,7 +84,7 @@ it("seed17 新版本p019定威胁重建Weald来源与出征计划，严格日志
     activeBossThreatScriptId: "boss:weald:brigandPounder:1",
     faceTheThreatEmbarkPlan: {
       resolvedScriptId: "boss:weald:brigandPounder:1",
-      roomPlacement: "edgeRoomsR30",
+      roomPlacement: "edgeRooms",
     },
   });
   expect(result.state.dungeon!.monsterPool!.location).toBe("weald");

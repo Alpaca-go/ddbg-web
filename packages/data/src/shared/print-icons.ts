@@ -3,7 +3,7 @@ import index from "../../dictionary/print-icon-index.json";
 const labels: Readonly<Record<string, readonly (readonly (string | number)[])[]>> = index.labels;
 const sources: Readonly<Record<string, string>> = index.sources;
 
-/** R-048：精确印刷核对使用固定词典序号。 */
+/** 精确印刷核对使用固定词典序号。 */
 export function printIcon(key: string, rank: number): string {
   const id = variantsOf(key)?.find(([entryRank]) => entryRank === rank)?.[1];
   if (typeof id !== "string") throw new Error("印刷图标变体未登记：" + key + " #" + rank);

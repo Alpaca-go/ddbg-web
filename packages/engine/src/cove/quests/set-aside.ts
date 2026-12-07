@@ -25,7 +25,7 @@ export function readCoveSecuredRoomCardIds(d: DungeonState): readonly string[] {
 }
 
 /**
- * 遭遇结束（胜利、被迫撤退、按逃跑处理的全灭）时旁置牌离开抽取池；不肃清房间、不改代币（R25）。
+ * 遭遇结束（胜利、被迫撤退、按逃跑处理的全灭）时旁置牌离开抽取池；不肃清房间、不改代币。
  * 仅 p009 / p013；p001/p005/p014 不调用本路径。
  */
 export function coveConsumeSetAsideAfterEncounter(

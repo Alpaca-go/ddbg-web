@@ -42,7 +42,7 @@ const abilities = base.shape.abilities.extend({
     ]),
   }),
 });
-/** R-270：按实际印刷等级收录，房间沿用核准 11 号；整批完成后逐项复核。 */
+/** 按实际印刷等级收录，房间沿用核准 11 号；整批完成后逐项复核。 */
 export const wealdShriekerHigherContentSchema = z
   .strictObject({
     schema: z.literal("ddbg-weald-shrieker-higher-v2"),

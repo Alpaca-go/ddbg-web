@@ -41,7 +41,7 @@ const data = loadNormalizedCorebox();
 const cards = data.hero_skill.cards.filter((card) => (IDS as readonly string[]).includes(card.id));
 const clean = <T>(v: unknown): T => JSON.parse(JSON.stringify(v));
 
-it("R-200：Flagellant 裁定族 21 张纳入 d10 审计集合", () => {
+it("Flagellant 裁定族 21 张纳入 d10 审计集合", () => {
   expect(cards.map((c) => c.id).sort()).toEqual([...IDS].sort());
 });
 
@@ -92,7 +92,7 @@ function combatFor(card: HeroSkillCardView, meta: { readonly name: string }) {
   };
 }
 
-it.each(cards)("$id $name：Flagellant 高等级卡 d10 全效果行（Q-172～175）", (raw) => {
+it.each(cards)("$id $name：Flagellant 高等级卡 d10 全效果行", (raw) => {
   const card = clean<HeroSkillCardView>(raw);
   const combat = combatFor(card, { name: raw.name });
   for (let roll = 1; roll <= 10; roll++) {

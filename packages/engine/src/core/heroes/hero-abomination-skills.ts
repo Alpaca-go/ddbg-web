@@ -68,7 +68,7 @@ const signature = (line: readonly SkillSegment[]) =>
     .trim();
 
 /**
- * R-212，印刷正反面 p211–231。规则表在 hero-annotations 的
+ * 印刷正反面 p211–231。规则表在 hero-annotations 的
  * `abomination-projection-data.ts`；这里只做身份 / 签名断言和行、图标的解析。
  */
 export function projectAbominationSkill(

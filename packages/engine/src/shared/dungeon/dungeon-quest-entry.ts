@@ -83,9 +83,9 @@ export type QuestParty = readonly {
 }[];
 
 /**
- * R12–17/R35–36、R-038/048/065/121：单任务入口，无状态／代币注入，不代替战役选任务。
+ * 单任务入口，无状态／代币注入，不代替战役选任务。
  * 开局四人须来自正式十八英雄目录（与替补白名单同一集合）。十八名 STAT 与 I–III
- * 级战斗技能均已核实（R-200）；未核实效果按 R-048 拒绝。
+ * 级战斗技能均已核实；未核实效果 拒绝。
  */
 export function createCoreDungeonQuest(
   seed: number,
@@ -376,7 +376,7 @@ export function createCoreDungeonQuest(
       faceTheThreatEmbarkPlan: bossEdgeRooms
         ? {
             ...plan,
-            roomPlacement: "edgeRoomsR30" as const,
+            roomPlacement: "edgeRooms" as const,
             layoutWiringHold: FACE_EMBARK_LAYOUT_PLACED,
           }
         : plan,

@@ -63,7 +63,7 @@ const use = (
   state: GameState,
   effect: "heal" | "clearBleed" | "clearBlight" | "reduceStress" | "raiseLight",
 ) => applyCommand(state, { type: "useProvision", provisionId: "p", targetId: "h0", effect });
-describe("R12 / R-027 免费补给窗口", () => {
+describe("免费补给窗口", () => {
   it("治疗离开死门不掷骰、减压不额外低光修正、光照封顶；不消耗行动", () => {
     for (const [face, effect] of [
       ["food", "heal"],
@@ -164,7 +164,7 @@ describe("R12 / R-027 免费补给窗口", () => {
     };
     expect(use(dead, "heal").state).toEqual(dead);
   });
-  it("满池先免费消耗，再拾取纯补给，不多扣行动（R-059）", () => {
+  it("满池先免费消耗，再拾取纯补给，不多扣行动", () => {
     const initial = ready("food");
     const pool = createLootState();
     const token = pool.available.find((token) => token.kind === "chooseProvision")!;

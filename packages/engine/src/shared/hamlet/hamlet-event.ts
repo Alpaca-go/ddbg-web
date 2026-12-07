@@ -83,7 +83,7 @@ export function currentHamletEvent(state: GameState): HamletEventCard | undefine
     (c) => c.id === (state.dungeon?.hamlet?.active ?? state.dungeon?.hamlet?.last),
   );
 }
-/** R32/33：首轮洗满16张；后续出征后从hamletMemory续抽。未接通卡保留原入牌，不能改概率或先启用准备天数。 */
+/** 首轮洗满16张；后续出征后从hamletMemory续抽。未接通卡保留原入牌，不能改概率或先启用准备天数。 */
 export function drawHamletEvent(state: GameState, legacyCardReview = false): ApplyResult {
   const coveDraw = tryCoveHamletThreatEventDraw(state, legacyCardReview);
   if (coveDraw) return coveDraw;
@@ -124,7 +124,7 @@ export function drawHamletEvent(state: GameState, legacyCardReview = false): App
   }
   state = blackSheep.state;
   const blackSheepEvents = blackSheep.events;
-  // R32：旧档威胁压力若触发意志检定/替换，先把压力结算交给玩家；
+  // 旧档威胁压力若触发意志检定/替换，先把压力结算交给玩家；
   // 在非 inHamlet 相位抽牌会让 Supply Run 等 deferred 事件拒绝结算。
   if (blackSheep.pendingChoice || state.dungeon?.pending || state.dungeon?.phase !== "inHamlet")
     return { ...blackSheep, events: blackSheepEvents };
@@ -176,7 +176,7 @@ export function drawHamletEvent(state: GameState, legacyCardReview = false): App
     implemented && !pending && !deferred.includes(card.runtime),
   );
   const activePending = dreamlightSkip ? null : pending;
-  // R32明确结算后洗回；只有完成的事件（或被 Dreamlight 忽略效果的事件）才洗回，未完成不替换或重抽。
+  // 明确结算后洗回；只有完成的事件（或被 Dreamlight 忽略效果的事件）才洗回，未完成不替换或重抽。
   const returned =
     ready || dreamlightSkip ? shuffle([...drawn.deck, id], state.seed, drawn.cursor) : drawn;
   const hamlet: HamletEventState = {
@@ -253,7 +253,7 @@ export function drawHamletEvent(state: GameState, legacyCardReview = false): App
     ...(activePending ? { pendingChoice: activePending } : {}),
   };
 }
-/** R32：已抽出的事件与其他15张必须构成完整核心牌池。结算不得重抽或重复洗回。 */
+/** 已抽出的事件与其他15张必须构成完整核心牌池。结算不得重抽或重复洗回。 */
 export function hamletEventCompletionProblem(d: DungeonState) {
   const h = d.hamlet;
   return !h ||
@@ -269,7 +269,7 @@ export function hamletEventCompletionProblem(d: DungeonState) {
     ? "事件牌池不完整，不能洗回或开始准备"
     : null;
 }
-/** R32/33：事件全部英雄选择完成后，才洗回并启用印刷准备天数。 */
+/** 事件全部英雄选择完成后，才洗回并启用印刷准备天数。 */
 export function completeHamletEvent(
   state: GameState,
   militiaDays?: typeof MILITIA_TRAINING.trainedDays | typeof MILITIA_TRAINING.declinedDays,
@@ -320,7 +320,7 @@ export function completeHamletEvent(
     ],
   };
 }
-/** 卡面p11、R32/33：仅移除一张疾病；结算完再洗回事件，开始三天准备。 */
+/** 卡面p11：仅移除一张疾病；结算完再洗回事件，开始三天准备。 */
 export function chooseMedicalBreakthrough(
   state: GameState,
   choiceId: string,
@@ -407,7 +407,7 @@ const buildings = [
 export function caretakerBuilding(roll: number) {
   return Number.isInteger(roll) && roll >= 1 && roll <= 10 ? buildings[roll - 1]! : null;
 }
-/** R33/HB：按建筑判碰撞，1/2或9/10同栋也要重掷；Busy Week完全不掷看守人。 */
+/** HB：按建筑判碰撞，1/2或9/10同栋也要重掷；Busy Week完全不掷看守人。 */
 export function rollHamletCaretaker(state: GameState): ApplyResult {
   const d = state.dungeon,
     h = d?.hamlet;

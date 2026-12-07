@@ -39,7 +39,7 @@ export type QuestXpKind =
   | "flat"
   | "broughtBack";
 
-/** R-246：卡面「1 XP / Necrotic Fungus brought back」计数对象（非清房）。 */
+/** 卡面「1 XP / Necrotic Fungus brought back」计数对象（非清房）。 */
 export type QuestBroughtBackSubject = "necroticFungus";
 
 export type QuestPrintedXpCapOptions = {
@@ -47,7 +47,7 @@ export type QuestPrintedXpCapOptions = {
   readonly broughtBackCount?: number;
 };
 
-/** 遗迹任务默认出征地点；单任务以 `expeditionRegion` 为准（R-116）。 */
+/** 遗迹任务默认出征地点；单任务以 `expeditionRegion` 为准。 */
 export const basicQuestExpeditionRegion: QuestExpeditionRegion = "ruins";
 
 export function asQuestMapPairingQuest(quest: (typeof basicQuests)[number]) {
@@ -58,7 +58,7 @@ export function asQuestMapPairingQuest(quest: (typeof basicQuests)[number]) {
   };
 }
 
-/** 官方R15 / R29、QUEST：已核对可出征任务；name 沿用界面与旧存档中的显示名称。 */
+/** 官方QUEST：已核对可出征任务；name 沿用界面与旧存档中的显示名称。 */
 const questDefinitions = [
   ...coreFirstQuestDefinitions,
   ...wealdLevelOneQuestDefinitions,
@@ -119,7 +119,7 @@ export function warrensLevelOneQuestAwaitingReview(questId: string): boolean {
 export type BasicQuestId = (typeof basicQuests)[number]["id"];
 export type CampaignLevel = 1 | 2 | 3;
 
-/** 战役「抽 2 选 1」普通出征池（R33、R-030）；不含 Boss 任务卡（R-120）与未开放地点战役。 */
+/** 战役「抽 2 选 1」普通出征池；不含 Boss 任务卡与未开放地点战役。 */
 export function questsForCampaignLevel(level: CampaignLevel) {
   return basicQuests.filter(
     (q) =>
@@ -145,7 +145,7 @@ export function basicQuestEnabledForContentPacks(
   return packEnabled(packs, cardContentPack(quest));
 }
 
-/** I 级正式生产路径（R-272）：p001–p005（须选 Weald 包）；村庄 I 级池仍经 `questsForCampaignLevel` 排除 Weald。 */
+/** I 级正式生产路径：p001–p005（须选 Weald 包）；村庄 I 级池仍经 `questsForCampaignLevel` 排除 Weald。 */
 export const SANDBOX_WEALD_EMBARK_QUEST_IDS = [
   "quest:weald:p001",
   "quest:weald:p002",
@@ -159,7 +159,7 @@ export function isSandboxWealdEmbarkQuest(questId: string): questId is SandboxWe
   return (SANDBOX_WEALD_EMBARK_QUEST_IDS as readonly string[]).includes(questId);
 }
 
-/** II／III 正式生产路径（`wealdHigherQuestOffers: "tasks-v1"`，R-264／R-265／R-272）。 */
+/** II／III 正式生产路径（`wealdHigherQuestOffers: "tasks-v1"`）。 */
 export const FORMAL_WEALD_HIGHER_TASK_QUEST_IDS = [
   "quest:weald:p006",
   "quest:weald:p007",
@@ -173,7 +173,7 @@ export const FORMAL_WEALD_HIGHER_TASK_QUEST_IDS = [
   "quest:weald:p015",
 ] as const;
 
-/** 沙盒 / 调试出征：I 级普通任务 + 已接通的 Boss 任务卡（R-120）；不含未开放 Weald 地点。 */
+/** 沙盒 / 调试出征：I 级普通任务 + 已接通的 Boss 任务卡；不含未开放 Weald 地点。 */
 export function sandboxEmbarkQuests() {
   return basicQuests.filter(
     (q) =>
@@ -197,7 +197,7 @@ export function sandboxEmbarkQuestsForPacks(packs?: readonly ContentPackId[]) {
   return [...base, ...extra];
 }
 
-/** 任务卡印刷 XP 上限（R-038）；Boss 定额见 R-122 `flatXp`。 */
+/** 任务卡印刷 XP 上限；Boss 定额 `flatXp`。 */
 export function questPrintedXpCap(
   quest: (typeof basicQuests)[number],
   options?: QuestPrintedXpCapOptions,
@@ -208,7 +208,7 @@ export function questPrintedXpCap(
     const count = options?.broughtBackCount;
     if (count === undefined) {
       throw new Error(
-        `${quest.id}：questPrintedXpCap 需要 broughtBackCount（R-246；1 XP / Necrotic Fungus brought back）`,
+        `${quest.id}：questPrintedXpCap 需要 broughtBackCount（1 XP / Necrotic Fungus brought back）`,
       );
     }
     return Math.min(3, count * quest.roomsPerXp);
@@ -263,7 +263,7 @@ export function matchesQuestCounts(
   );
 }
 
-/** I ����ʽ����·����R-272����p001�Cp005����ѡ Cove ��������ׯ I �����Ծ� `questsForCampaignLevel` �ų� Cove�� */
+/** I ����ʽ����·��������p001�Cp005����ѡ Cove ��������ׯ I �����Ծ� `questsForCampaignLevel` �ų� Cove�� */
 export const SANDBOX_COVE_EMBARK_QUEST_IDS = [
   "quest:cove:p001",
   "quest:cove:p002",

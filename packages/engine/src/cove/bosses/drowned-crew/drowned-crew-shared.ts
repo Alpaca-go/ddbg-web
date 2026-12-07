@@ -13,7 +13,7 @@ export function drownedCrewThreatPassiveDungeon(
 ): BossThreatPassiveDungeonResult {
   const { dungeon } = abilities.threats;
   const combatCardId = abilities.combatCardId;
-  const rulesRef = ["R11", "spec:§2.3", combatCardId] as const;
+  const rulesRef = [combatCardId] as const;
   if (dungeon.mode === "merryShanties") {
     return {
       status: "ok",
@@ -44,7 +44,7 @@ export function drownedCrewThreatPassiveDungeon(
   return {
     status: "stub",
     message: `${dungeon.name}：地牢侧 Shanties 被动未识别（${dungeon.mode}）。`,
-    hold: "R11 / Cove Shanties",
+    hold: "Cove Shanties 完整规则待接入",
   };
 }
 
@@ -57,6 +57,6 @@ export function drownedCrewThreatPassiveHamlet(
     effect: "hamletServiceGoldDelta",
     goldDelta: hamlet.goldDelta,
     sourceAbilityCardId: abilities.combatCardId,
-    rulesRef: ["R11", "R32", abilities.combatCardId],
+    rulesRef: [abilities.combatCardId],
   } satisfies BossThreatPassiveHamletOk;
 }

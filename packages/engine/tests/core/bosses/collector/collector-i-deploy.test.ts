@@ -62,7 +62,7 @@ function atObjective() {
         heroes: d.heroes.map((hero, i) => (i === 0 ? { ...hero, wounds: 2, stress: 1 } : hero)),
         faceTheThreatEmbarkPlan: {
           ...requireFaceTheThreatEmbarkPlanForSandbox(threat),
-          roomPlacement: "edgeRoomsR30",
+          roomPlacement: "edgeRooms",
         },
       },
     },
@@ -148,7 +148,7 @@ it("Collector I 胜利归还三个宝箱并回村只结算一次 XP", () => {
   expect(applyCommand(state, { type: "finishReturnToHamlet" }).state).toBe(state);
 });
 
-it("Collector I 战英雄全灭触发 R-044 并保留战场", () => {
+it("Collector I 战英雄全灭触发 并保留战场", () => {
   const started = apply(apply(atObjective(), deploy), { type: "startBattle" });
   const b = started.battle!;
   const halted = endAfterCasualties({
@@ -176,7 +176,7 @@ it("Collector I 战英雄全灭触发 R-044 并保留战场", () => {
   expect(after.dungeon!.fallenHeroes).toHaveLength(4);
 });
 
-it("R-175真实部署、三个F区宝箱及JSON命令续接", () => {
+it("真实部署、三个F区宝箱及JSON命令续接", () => {
   const source = atObjective();
   const deployed = apply(source, deploy);
   const b = deployed.battle!;

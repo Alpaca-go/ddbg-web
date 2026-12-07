@@ -226,7 +226,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
   },
 ];
 
-/** 已复核的印刷区间（R-048）：只附加已命名 range 图标旁的明确数字。 */
+/** 已复核的印刷区间：只附加已命名 range 图标旁的明确数字。 */
 const rangeEntries: readonly RangeEntry[] = [
   {
     id: "hero_skill:core:h02:p038",
@@ -244,7 +244,7 @@ const rangeEntries: readonly RangeEntry[] = [
   },
 ];
 
-/** 逐卡已复核的效果框布局（R-048）。 */
+/** 逐卡已复核的效果框布局。 */
 const layoutEntries: readonly LayoutEntry[] = [
   {
     kind: "rebuild-lines",

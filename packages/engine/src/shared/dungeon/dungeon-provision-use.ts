@@ -12,7 +12,7 @@ import { dungeonProvisionWindow } from "./dungeon-provision-window";
 import { applyBossThreatStressOnProvisionUse } from "../../core/bosses/threat-passive-runtime";
 import { isQuestProvisionId } from "../quest/quest-provisions";
 
-/** R12 / 规格书§5.2：完成效果之间使用补给；各颗是独立事件，不套Q-69休息分组。 */
+/** 规格书§5.2：完成效果之间使用补给；各颗是独立事件，不套休息分组。 */
 export function useDungeonProvision(state: GameState, command: UseProvisionCommand): ApplyResult {
   if (command.effect === "raiseLight") return useDungeonTorch(state, command);
   const d = state.dungeon;

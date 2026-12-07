@@ -13,7 +13,7 @@ import { readPrintedRange, readPrintedTargets } from "../../../../src/core/heroe
 import { selectMonsterSkill } from "../../../../src/shared/core/monster-stance";
 import { planPounderIFireInTheHole } from "../../../../src/weald/bosses/pounder/pounder-combat-runtime";
 
-it("R-258 两面属性、类型、抗性免疫保留；Pounder 不自行选招", () => {
+it("两面属性、类型、抗性免疫保留；Pounder 不自行选招", () => {
   const before = structuredClone(content);
   const [pounder, matchman] = buildPounderICombatCatalog();
   expect(

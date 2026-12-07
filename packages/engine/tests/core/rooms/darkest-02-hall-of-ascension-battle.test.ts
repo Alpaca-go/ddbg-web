@@ -40,7 +40,7 @@ it("Stygian 升华先结算压力 +5，再执行升级", () => {
   );
   expect(actor(result.state)).toMatchObject({ heroLevel: 2, stress: 5 });
 });
-it("R-153：三个宝箱是独立代币，C区两个；升华命令可写入存档命令日志", () => {
+it("三个宝箱是独立代币，C区两个；升华命令可写入存档命令日志", () => {
   const s = setup(),
     loot = s.battle!.loot!;
   expect(s.battle!.lootAreas).toEqual(["A", "C", "C"]);
@@ -63,7 +63,7 @@ function nextTurn(s: GameState): GameState {
     },
   };
 }
-it("R-154/155：升级英雄扣4XP/2金，压力+3；原伤口保留、新槽留空并可再次升级", () => {
+it("升级英雄扣4XP/2金，压力+3；原伤口保留、新槽留空并可再次升级", () => {
   const initial = setup(),
     before = structuredClone(initial);
   const first = choose(initial, "hero");
@@ -101,7 +101,7 @@ it("装备及未装备技能均可永久升级；只换同名下一级、旧卡�
   expect(actor(other.state).skillIds).toEqual(actor(s).skillIds);
   expect(hero(other.state).permanentlyRemovedSkillIds).toContain(unowned.id.slice(6));
 });
-it("R-080：临时III/永久I升级到II，任务中保留III，归还目标变为II", () => {
+it("临时III/永久I升级到II，任务中保留III，归还目标变为II", () => {
   const s = setup(),
     h = hero(s),
     old = coreQuestSources.catalog.skills.find((c) => c.id === h.skillIds![0])!;

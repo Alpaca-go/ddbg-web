@@ -29,7 +29,7 @@ const wealdSources = {
 };
 const packs = ["core", "weald"] as const;
 
-describe("Fungal Research 沙盒出征（步骤 5，R-246 brought back）", () => {
+describe("Fungal Research 沙盒出征（步骤 5 brought back）", () => {
   it("未选 Weald 包时沙盒列表与创建均不可用", () => {
     expect(sandboxEmbarkQuestsForPacks(["core"]).map((q) => q.id)).not.toContain(
       "quest:weald:p001",

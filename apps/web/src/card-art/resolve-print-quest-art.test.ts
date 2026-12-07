@@ -61,7 +61,7 @@ describe("print quest art map", () => {
     expect(basicQuestIds.has("quest:p004")).toBe(true);
   });
 
-  it("enables Forward Camps III with basic-quests entry (data-pool-only, R-112)", () => {
+  it("enables Forward Camps III with basic-quests entry (data-pool-only)", () => {
     const forward = lookupPrintQuestFace("quest:p012");
     expect(forward?.name).toBe("Forward Camps III");
     expect(forward?.status).toBe("enabled");
@@ -77,7 +77,7 @@ describe("print quest art map", () => {
     expect(lookupPrintQuestFace("quest:warrens:p015")).toBeDefined();
   });
 
-  it("enables Boss quests p016–p019 (R-120)", () => {
+  it("enables Boss quests p016–p019", () => {
     for (const id of ["quest:p016", "quest:p017", "quest:p018", "quest:p019"] as const) {
       const card = lookupPrintQuestFace(id);
       expect(card?.status).toBe("enabled");

@@ -107,7 +107,7 @@ it("真实Scout路径接完整回村、一次换金/XP并存档回放；不恢�
   ).toBe(JSON.stringify(r.state));
   expect(s).toEqual(before);
 }, 20000);
-it("R32 a-c回收所有对应弃牌、持牌保留、状态清零与饰品正置，种子确定且守恒", () => {
+it("a-c回收所有对应弃牌、持牌保留、状态清零与饰品正置，种子确定且守恒", () => {
   const s = fixture(),
     d = s.dungeon!,
     p = d.conditions!;
@@ -181,7 +181,7 @@ it("R32 a-c回收所有对应弃牌、持牌保留、状态清零与饰品正置
     ),
   ).toBe(true);
 });
-it("R-074当前姿态顺序分牌，第四怪癖选择冻结；选择后下一英雄继续，不重抽", () => {
+it("当前姿态顺序分牌，第四怪癖选择冻结；选择后下一英雄继续，不重抽", () => {
   const s = fixture(),
     d = s.dungeon!,
     p = d.conditions!;
@@ -295,7 +295,7 @@ it("未离开、未摘要、不守恒牌池与陈旧选择都原子拒绝且不�
   ])
     expect(applyCommand(state, begin).state).toBe(state);
 });
-it("R-076回村恢复光照不触发Photo Mania/Nocturnal/Light Sensitive", () => {
+it("回村恢复光照不触发Photo Mania/Nocturnal/Light Sensitive", () => {
   const s = fixture(),
     d = s.dungeon!;
   const state = {
@@ -333,7 +333,7 @@ it("真实起点领完八补给即可提前离开回村，未战斗宝箱池首�
   expect(returned.lootPool!.available).toHaveLength(10);
   expect(returned.heroes.map((h) => h.xp)).toEqual([0, 0, 0, 0]);
 });
-it("R-075回村Food令Stress Eater压力10，新意志立刻转换；补给不重付，仍在回村窗口", () => {
+it("回村Food令Stress Eater压力10，新意志立刻转换；补给不重付，仍在回村窗口", () => {
   const s = fixture(),
     d = s.dungeon!;
   const state = {
@@ -363,7 +363,7 @@ it("R-075回村Food令Stress Eater压力10，新意志立刻转换；补给不�
   expect(applyCommand(r.state, c).state).toBe(r.state);
   expect(ok(r.state, finish).state.dungeon!.gold).toBe(d.gold + 1);
 });
-it("R38 returning to Hamlet clears Beast form without applying Transform effects", () => {
+it("returning to Hamlet clears Beast form without applying Transform effects", () => {
   const original = fixture();
   const first = original.dungeon!.heroes[0]!;
   const game = {

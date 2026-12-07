@@ -7,7 +7,7 @@ import { WEALD_APPROVED_ROOM_TILES } from "../tiles/room-tile-catalog";
 import { wealdMechanicsActive } from "../mechanics";
 import { wealdStygianEffect } from "./stygian-room-effects";
 
-/** R-234／R-239：房间结算原语；正式攻击由 withToxicMushrooms 按命令版本启用。
+/** 房间结算原语；正式攻击由 withToxicMushrooms 按命令版本启用。
  * 输入须为攻击位移前的状态；每次未命中分别影响目标当时所在星区。
  */
 export function resolveToxicMushrooms(

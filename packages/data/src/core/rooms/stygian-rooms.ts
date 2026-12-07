@@ -6,7 +6,7 @@ export const STYGIAN_ROOM_FRONT =
 export const STYGIAN_ROOM_BACK =
   "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_BACK.pdf";
 
-/** R-036：九张遗迹、八张最暗非Boss房间；不推断印刷几何。 */
+/** 九张遗迹、八张最暗非Boss房间；不推断印刷几何。 */
 export function stygianRoomIdentity(page: number) {
   if (!Number.isInteger(page) || page < 1 || page > 17) throw new Error("Stygian房间页码无效");
   const roomPage = page <= 9 ? page : page + 4;
@@ -68,7 +68,7 @@ const reviewedEffectSchema = z.discriminatedUnion("kind", [
   }),
 ]);
 
-/** R-036 与 R-227～R-229，按 Stygian 房间卡印刷页。 */
+/** ～按 Stygian 房间卡印刷页。 */
 export const stygianReviewedEffects: Readonly<
   Partial<Record<number, z.infer<typeof reviewedEffectSchema>>>
 > = {
@@ -137,7 +137,7 @@ export const stygianRoomsSchema = z
   });
 export type StygianRooms = z.infer<typeof stygianRoomsSchema>;
 
-/** 只提供R-036的替换卡查询；八张Boss卡没有替换项。 */
+/** 只提供的替换卡查询；八张Boss卡没有替换项。 */
 export function readStygianRoomReplacement(file: StygianRooms, standardCardId: string) {
   return stygianRoomsSchema.parse(file).cards.find((c) => c.replacesCardId === standardCardId);
 }

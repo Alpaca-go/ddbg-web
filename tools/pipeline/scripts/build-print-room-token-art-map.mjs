@@ -98,8 +98,7 @@ if (tokens.length !== 8) {
 const map = {
   schema: "ddbg.print-room-token-art-map.v1",
   source: {
-    geometry:
-      "PANTONE Rubine Red C Separation stroke, roundrect 61.37pt; punchboard 200x300 p3 (R-048)",
+    geometry: "PANTONE Rubine Red C Separation stroke, roundrect 61.37pt; punchboard 200x300 p3",
     exportScript: "tools/pipeline/print-card-art/export_room_tokens.py",
     notes: [
       exportNote,

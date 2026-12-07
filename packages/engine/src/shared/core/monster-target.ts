@@ -37,7 +37,7 @@ const priorities = [
 ];
 
 /**
- * 说明书 §6.10（R24）、R-024、R-048。读取规范化 target 文字，确定单目标
+ * 说明书 §6.10。读取规范化 target 文字，确定单目标
  * 攻击的首选英雄；平手按姿态顺序，Guard 优先，够不到也不改选其他英雄。
  * Crowded 按同区存活英雄数，平手按姿态；不掷骰、不移动、不执行攻击。
  * 支援 / 专属优先级尚未接入。
@@ -96,12 +96,12 @@ export function selectMonsterTarget(
   let candidates = guarded.length ? guarded : living;
   const markedHeroes = candidates.filter((hero) => hero.markStacks > 0);
   if (guarded.length) {
-    // R-024：多名 Guard 直接按姿态顺序，不再用技能优先级排序。
+    // 多名 Guard 直接按姿态顺序，不再用技能优先级排序。
   } else if (marked && markedHeroes.length) {
     // A -> B：找到 A 就按姿态选；只有没有 A 时才使用 B。
     candidates = markedHeroes;
   } else {
-    // R-023 补充：仅 Closest / Furthest 排除不连通英雄，Guard / Mark 不换人。
+    // 仅 Closest / Furthest 排除不连通英雄，Guard / Mark 不换人。
     if (priority === "Closest" || priority === "Furthest") {
       candidates = candidates.filter((hero) => hero.areaDistance !== null);
       if (!candidates.length) return { status: "noFiniteTarget" };

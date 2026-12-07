@@ -41,7 +41,7 @@ function setup(seed: number, distribution: unknown): GameState {
   };
 }
 
-it("R-197：只有 Rising Threat 的 Curio 房强制守卫", () => {
+it("只有 Rising Threat 的 Curio 房强制守卫", () => {
   expect(readCurioRoomAlwaysGuarded(setup(1, risingThreat).dungeon!)).toEqual({ level: 2 });
   expect(readCurioRoomAlwaysGuarded(setup(1, scout).dungeon!)).toBeNull();
 });

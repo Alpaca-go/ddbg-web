@@ -65,17 +65,17 @@ function assertProfiles() {
     if (!fields) throw new Error(`CE 缺少 literalFields：${heroId} L${level}`);
     if (fields.life.literal !== life || fields.dodge.literal !== dodge) {
       throw new Error(
-        `CE STAT 与 R-106 不一致 ${heroId} L${level}: life=${fields.life.literal} dodge=${fields.dodge.literal}`,
+        `CE STAT 与核准属性不一致 ${heroId} L${level}: life=${fields.life.literal} dodge=${fields.dodge.literal}`,
       );
     }
     const move = fields.movement?.literal?.count ?? 0;
     if (heroId === "shieldbreaker" && level < 3 && move === 3 && speed === 2) {
-      // CE movement.literal=3 与印刷移动栏两枚靴不一致；R-106 以 extract 图标数核实 Speed 2。
+      // CE movement.literal=3 与印刷移动栏两枚靴不一致；以 extract 图标数核实 Speed 2。
       continue;
     }
     if (move !== speed) {
       throw new Error(
-        `CE movement 与 R-106 Speed ${heroId} L${level}: move=${move} expected=${speed}`,
+        `CE movement 与核准 Speed ${heroId} L${level}: move=${move} expected=${speed}`,
       );
     }
   }

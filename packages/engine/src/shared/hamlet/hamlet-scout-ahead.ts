@@ -12,7 +12,7 @@ export function scoutAheadPlanProblem(count: number | undefined): string | null 
     : "Scout Ahead揭示次数无效，未支付或出征（Hero STAT FRONT p5）";
 }
 
-/** R33、Hero STAT FRONT p5：花当天行动，自身压力+1，记录下次地牢的一次揭示。 */
+/** Hero STAT FRONT p5：花当天行动，自身压力+1，记录下次地牢的一次揭示。 */
 export function useScoutAhead(state: GameState, hero: Hero): ApplyResult {
   const d = state.dungeon!;
   const stat = d.battleCatalog?.heroStats.find((s) => s.id === hero.heroStatId);
@@ -75,7 +75,7 @@ function syncHero(hero: Hero): Hero {
     : hero;
 }
 
-/** R-090：村庄获得意志卡后不重置，下次任务继续沿用；死亡停在既有补人接口。 */
+/** 村庄获得意志卡后不重置，下次任务继续沿用；死亡停在既有补人接口。 */
 export function completeScoutAheadAction(state: GameState): ApplyResult {
   const d = state.dungeon!;
   const actor = d.heroes.find((h) => h.id === d.hamletScoutActorId);

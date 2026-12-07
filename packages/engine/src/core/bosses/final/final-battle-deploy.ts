@@ -35,7 +35,7 @@ import { roomTileGeometryFileSchema } from "../../../../../data/src/core/tiles/r
 
 const ANCESTOR_ROOM_TILE_ID = "room_tile:darkest:12" as const;
 
-/** R-165 / R-186：`deployFinalBattleForm` 与最终战 Summon / Nothingness 等共用的印刷怪物姿态区。 */
+/** `deployFinalBattleForm` 与最终战 Summon / Nothingness 等共用的印刷怪物姿态区。 */
 export const FINAL_BATTLE_MONSTER_STANCE_AREAS = approvedAncestorRoom.deployment.monsters;
 
 const FINAL_BATTLE_HERO_STANCE_AREAS = approvedAncestorRoom.deployment.heroes;
@@ -207,7 +207,7 @@ function buildHeroEntities(
   return heroes;
 }
 
-/** R36 / R-186：awaitingDeployment → fighting；Ancestor Room R-165 十一区与印刷姿态部署（tile usable 仍 false）。 */
+/** awaitingDeployment → fighting；Ancestor Room 十一区与印刷姿态部署（tile usable 仍 false）。 */
 export function deployFinalBattleForm(state: GameState): ApplyResult {
   const d = state.dungeon;
   const sequence = readFinalFormSequence(state);
@@ -325,7 +325,7 @@ export function deployFinalBattleForm(state: GameState): ApplyResult {
   }
 
   const heroes = state.battle.entities.filter((entity) => entity.side === "hero");
-  // R-044：最终战各形态之间不补人；阵亡英雄保留为阵亡实体继续续战，只要求四名英雄实体仍在场。
+  // 最终战各形态之间不补人；阵亡英雄保留为阵亡实体继续续战，只要求四名英雄实体仍在场。
   if (heroes.length !== 4) return refuse("形态间续战须保留原四名英雄实体（阵亡者不补人）");
   const {
     encounter: _encounter,

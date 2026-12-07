@@ -108,7 +108,7 @@ def build_monster_map(
             "notes": [
                 "Mapping uses print FRONT/BACK page index vs normalized `pages`.",
                 "Local print PDF is the only art source; no TTS atlas is referenced.",
-                "docs/plan.md: TrimBox = card face, 3 mm bleed when only MediaBox (R-048: no invented geometry).",
+                "docs/plan.md: TrimBox = card face, 3 mm bleed when only MediaBox.",
             ],
         },
         "dpi": dpi,

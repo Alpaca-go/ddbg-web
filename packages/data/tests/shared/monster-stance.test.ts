@@ -14,7 +14,7 @@ const groups = [
   { stances: ["ranged", "support"], skill: 3 },
 ];
 
-describe("姿态选招数据 schema（R-015）", () => {
+describe("姿态选招数据 schema", () => {
   it("接收固定 / 骰表分组，顺序不影响相邻验证，不添加默认值", () => {
     expect(monsterStanceGroupsSchema.parse(groups)).toEqual(groups);
     expect(monsterStanceGroupsSchema.safeParse([...groups].reverse()).success).toBe(true);

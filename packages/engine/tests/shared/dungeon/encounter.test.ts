@@ -101,7 +101,7 @@ function swap(state: GameState): Command {
   };
 }
 
-describe("普通遭遇战先攻与回合（R17–19、R25、R-025、R-030、R-032）", () => {
+describe("普通遭遇战先攻与回合", () => {
   it("种子洗牌确定、每名英雄和每只怪物各一张，大型怪仍一张；不改初始状态", () => {
     const state = setup(1, [{ stanceSlots: 2 }, { stance: "ranged", stanceSlots: 2 }]);
     const copy = structuredClone(state);
@@ -383,7 +383,7 @@ describe("普通遭遇战先攻与回合（R17–19、R25、R-025、R-030、R-03
   });
 });
 
-it.each([0, 1, 2])("R-030：英雄姿态 %s 阵亡，后方英雄前移一格，棋子区域不动", (at) => {
+it.each([0, 1, 2])("英雄姿态 %s 阵亡，后方英雄前移一格，棋子区域不动", (at) => {
   const original = applyCommand(setup(), { type: "startBattle" }).state;
   const input: GameState = {
     ...original,

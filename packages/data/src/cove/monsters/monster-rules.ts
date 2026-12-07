@@ -24,7 +24,6 @@ function combat(
   },
 ) {
   return coveMonsterAttackRuleSchema.parse({
-    ruling: "R-COVE-230",
     cardId,
     slot,
     name,
@@ -52,7 +51,6 @@ function nonCombat(
   },
 ) {
   return coveMonsterAttackRuleSchema.parse({
-    ruling: "R-COVE-230",
     cardId,
     slot,
     name,

@@ -13,7 +13,7 @@ import {
 import { GESTATING_HEART_MONSTER_CARD_ID } from "../final/gestating-heart-ichor";
 import { HEART_OF_DARKNESS_MONSTER_CARD_ID } from "../final/heart-of-darkness-impending-doom";
 
-/** 最终战四形态 + Reflections 支援卡（`darkest_boss_content.finalBattle`）。R-187 正式目录。 */
+/** 最终战四形态 + Reflections 支援卡（`darkest_boss_content.finalBattle`）。 正式目录。 */
 export const FINAL_BATTLE_BOSS_CATALOG_CARD_IDS = [
   ANCESTOR_1_MONSTER_CARD_ID,
   PERFECT_REFLECTION_MONSTER_CARD_ID,
@@ -23,7 +23,7 @@ export const FINAL_BATTLE_BOSS_CATALOG_CARD_IDS = [
   HEART_OF_DARKNESS_MONSTER_CARD_ID,
 ] as const;
 
-/** 最暗 Boss 正式网页战斗目录（不含 II/III 扩展）。R-181 Templars；R-183 Shuffling Horror；R-185 Mammoth Cyst；R-187 最终战形态。 */
+/** 最暗 Boss 正式网页战斗目录（不含 II/III 扩展）。 Templars Shuffling Horror Mammoth Cyst 最终战形态。 */
 export const DARKEST_BOSS_CATALOG_CARD_IDS = new Set<string>([
   MAMMOTH_CYST_COMBAT_MONSTER_CARD_ID,
   SHUFFLING_HORROR_COMBAT_MONSTER_CARD_ID,

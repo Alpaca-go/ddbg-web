@@ -134,7 +134,7 @@ function play(state: GameState): ApplyResult {
   return { ...result, events };
 }
 
-describe.each([2, 3] as const)("R-267 Hag %i 级独立回合续接", (level) => {
+describe.each([2, 3] as const)("Hag %i 级独立回合续接", (level) => {
   it.each([false, true])("命中／落空（miss=%s）后同回合第二招，Hag 两次行动计数", (miss) => {
     const state = fixture(level, miss);
     const prepared = run(state, { type: "prepareMonsterAction", actorId: "boss:hag" });

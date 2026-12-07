@@ -39,7 +39,7 @@ function discardOld() {
   if (result.status !== "resolved") throw new Error(result.reason);
   return result.pool;
 }
-it("R26/R35：旧级弃装只腾位、不重抽，原新卡装备后I/II各自守恒", () => {
+it("旧级弃装只腾位、不重抽，原新卡装备后I/II各自守恒", () => {
   const pool = incoming(),
     before = structuredClone(pool);
   const freed = discardOld();
@@ -68,7 +68,7 @@ it("II级首次抽牌只洗完整12张，旧池无论牌序如何均不影响概
   expect(first.pool.inactive).toEqual(pool.inactive);
   expect(trinketPoolProblem(first.pool, heroes)).toBeNull();
 });
-it("R32：回村把旧弃装洗回对应旧池，当前II级牌序不变、确定性回放且不改输入", () => {
+it("回村把旧弃装洗回对应旧池，当前II级牌序不变、确定性回放且不改输入", () => {
   const pool = discardOld();
   const equipped = chooseTrinket(pool, heroes, "equip:hero-0");
   if (equipped.status !== "resolved") throw new Error(equipped.reason);

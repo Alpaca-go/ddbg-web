@@ -53,7 +53,7 @@ export function ruinsIRealCombatActive(
   );
 }
 
-/** R-044/R30/R38：Boss胜负交接不借用普通怪物牌池，也不重洗九张普通房间牌。 */
+/** Boss胜负交接不借用普通怪物牌池，也不重洗九张普通房间牌。 */
 export function finishRuinsIBattle(
   state: GameState,
   identity: Identity,
@@ -80,7 +80,7 @@ export function finishRuinsIBattle(
     d.bossCombatThreatCeased !== boss.script ||
     d.imminentThreatDescriptionCardId !== boss.description ||
     plan?.resolvedScriptId !== boss.script ||
-    plan.roomPlacement !== "edgeRoomsR30" ||
+    plan.roomPlacement !== "edgeRooms" ||
     plan.combatEntry.combatMonsterCardId !== boss.card ||
     active?.roomId !== d.position ||
     room?.kind !== "objective" ||

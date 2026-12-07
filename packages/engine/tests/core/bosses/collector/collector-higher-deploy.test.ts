@@ -27,7 +27,7 @@ function atObjective(level: 2 | 3): GameState {
       rooms: d.rooms.map((r) => (r.kind === "objective" ? { ...r, revealed: true } : r)),
       faceTheThreatEmbarkPlan: {
         ...requireFaceTheThreatEmbarkPlanForSandbox(context),
-        roomPlacement: "edgeRoomsR30",
+        roomPlacement: "edgeRooms",
       },
     },
   };
@@ -42,7 +42,7 @@ const command = (level: 2 | 3) =>
   ({ type: level === 2 ? "deployCollectorII" : "deployCollectorIII" }) as const;
 
 it.each([2, 3] as const)(
-  "Collector %i 真实部署：Boss 进攻 C、四英雄按 R-168、部署不掷骰/洗先攻",
+  "Collector %i 真实部署：Boss 进攻 C、四英雄按 部署不掷骰/洗先攻",
   (level) => {
     expect(savedCommandSchema.safeParse(command(level)).success).toBe(true);
     const s = atObjective(level),

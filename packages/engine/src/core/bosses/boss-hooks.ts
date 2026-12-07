@@ -16,10 +16,10 @@ import type {
   BossSlotPlacementResult,
 } from "./types";
 
-/** R-121：quest_map:p011 三 Boss 位节点 id（VQ-08）。 */
+/** quest_map:p011 三 Boss 位节点 id。 */
 export const R121_BOSS_SLOTS_QUEST_MAP_P011 = p011BossSlotNodeIds;
 
-/** R-121：quest_map:p012 三 Boss 位节点 id（VQ-09）。 */
+/** quest_map:p012 三 Boss 位节点 id。 */
 export const R121_BOSS_SLOTS_QUEST_MAP_P012 = p012BossSlotNodeIds;
 
 export const R121_BOSS_SLOT_LAYOUTS = {
@@ -122,7 +122,7 @@ export function defaultFaceTheThreatEmbarkHook(
   };
 }
 
-/** 默认 Boss 位钩子：R-121 节点校验 + 布置算法语义；RNG / dungeon 写入仍 hold。 */
+/** 默认 Boss 位钩子： 节点校验 + 布置算法语义；RNG / dungeon 写入仍 hold。 */
 export function defaultBossSlotPlacementHook(
   ctx: BossSlotPlacementContext,
 ): BossSlotPlacementResult {
@@ -157,7 +157,7 @@ export function defaultBossSlotPlacementHook(
       layoutId: ctx.layoutId,
       bossSlotNodeIds: [...ctx.bossSlotNodeIds],
       placementAlgorithm: "objectivePlusTwoRandomNonObjective",
-      rulesRef: ["R-121", "spec:§5.1", "R36", ctx.layoutId],
+      rulesRef: [ctx.layoutId],
       wiringHold: BOSS_SLOT_WIRING_HOLD,
     },
   };

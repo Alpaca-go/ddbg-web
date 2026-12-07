@@ -62,7 +62,7 @@ function fixture(questId: string): GameState {
     },
   };
 }
-it("R-214 Bone Bearer 按四姿态选招，Unholy Rally 经公开 AI 全治疗且不耗攻击骰", () => {
+it("Bone Bearer 按四姿态选招，Unholy Rally 经公开 AI 全治疗且不耗攻击骰", () => {
   const base = fixture("quest:p009");
   const deployed = applyCommand(base, { type: "prepareDungeonMonsters" }).state;
   let state = applyCommand(deployed, { type: "startDungeonBattle" }).state;

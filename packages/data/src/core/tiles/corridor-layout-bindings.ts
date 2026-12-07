@@ -48,7 +48,7 @@ export function resolveCorridorLayoutBinding(
       to,
       corridorTileId: null,
       status: "pending",
-      note: "QuestMap 边 ↔ corridor_tile 映射未批（Q-45 / R-046）",
+      note: "QuestMap 边 ↔ corridor_tile 映射未核准",
     }
   );
 }

@@ -17,7 +17,7 @@ export type MonsterSupportResolvedEvent = {
   readonly message: string;
 };
 
-/** 已核实的怪物友方技能；目标与选招仍由印刷数据决定（R20/R24）。 */
+/** 已核实的怪物友方技能；目标与选招仍由印刷数据决定。 */
 export function isMonsterSupportSkill(cardId: string | undefined, slot: number): boolean {
   return (
     CORE_MONSTER_NO_ACC.some(
@@ -98,7 +98,7 @@ export function playMonsterSupportSkill(
   return moved;
 }
 
-/** R20：自身位移结束后才应用目标效果；分岔存档续接不重复治疗。 */
+/** 自身位移结束后才应用目标效果；分岔存档续接不重复治疗。 */
 export function completeMonsterSupport(
   state: GameState,
   event: MonsterSupportResolvedEvent,

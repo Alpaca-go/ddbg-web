@@ -208,7 +208,7 @@ it.each([2, 3] as const)(
   },
 );
 
-it("显式高等级版本自身携带R-266容量口径，缺旧独立标记仍先容量后威胁", () => {
+it("显式高等级版本自身携带容量口径，缺旧独立标记仍先容量后威胁", () => {
   const source = fixture(3),
     { inventoryOverflow: _flag, ...state } = source;
   void _flag;

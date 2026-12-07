@@ -107,31 +107,28 @@ function ok(r: ApplyResult): DungeonState {
   expect(conditionPoolProblem(r.state.dungeon!.conditions!, r.state.dungeon!.heroes)).toBeNull();
   return r.state.dungeon!;
 }
-it.each([1, 2, 3])(
-  "G-06 / R-003：DL%d 的十个骰面，固定 Acc8 / Crit2，光照5 Dodge+1且只影响自己",
-  (dl) => {
-    for (let roll = 1; roll <= 10; roll++) {
-      const s = scene(roll, {}, dl),
-        snapshot = structuredClone(s);
-      const result = attack(s),
-        d = ok(result);
-      expect(d.heroes[0]!.wounds).toBe(roll <= 2 ? 4 * dl : roll <= 7 ? 2 * dl : 0);
-      expect(d.heroes[0]!.stress).toBe(roll <= 2 ? 1 : 0);
-      expect(d.heroes[1]).toEqual(s.dungeon!.heroes[1]);
-      expect(d).toMatchObject({ cursor: 8, position: "G", phase: "awaitingHazards" });
-      expect(d.exploration!.rolls!.map((r) => r.resolved)).toEqual([true, false]);
-      expect(attack(s)).toEqual(result);
-      expect(s).toEqual(snapshot);
-      expect(
-        applyCommand(result.state, {
-          type: "resolveChoice",
-          choiceId: s.dungeon!.pending!.id,
-          optionId: "attack",
-        }).state,
-      ).toBe(result.state);
-    }
-  },
-);
+it.each([1, 2, 3])("G-06：DL%d 的十个骰面，固定 Acc8 / Crit2，光照5 Dodge+1且只影响自己", (dl) => {
+  for (let roll = 1; roll <= 10; roll++) {
+    const s = scene(roll, {}, dl),
+      snapshot = structuredClone(s);
+    const result = attack(s),
+      d = ok(result);
+    expect(d.heroes[0]!.wounds).toBe(roll <= 2 ? 4 * dl : roll <= 7 ? 2 * dl : 0);
+    expect(d.heroes[0]!.stress).toBe(roll <= 2 ? 1 : 0);
+    expect(d.heroes[1]).toEqual(s.dungeon!.heroes[1]);
+    expect(d).toMatchObject({ cursor: 8, position: "G", phase: "awaitingHazards" });
+    expect(d.exploration!.rolls!.map((r) => r.resolved)).toEqual([true, false]);
+    expect(attack(s)).toEqual(result);
+    expect(s).toEqual(snapshot);
+    expect(
+      applyCommand(result.state, {
+        type: "resolveChoice",
+        choiceId: s.dungeon!.pending!.id,
+        optionId: "attack",
+      }).state,
+    ).toBe(result.state);
+  }
+});
 it("Quick / Slow Reflexes 修正闪避，低光不提升陷阱 Acc / Crit；暴击不减 Dodge", () => {
   expect(ok(attack(scene(6, { quirkIds: [quirk("Quick Reflexes")] }))).heroes[0]!.wounds).toBe(0);
   expect(ok(attack(scene(9, { quirkIds: [quirk("Slow Reflexes")] }))).heroes[0]!.wounds).toBe(2);
@@ -173,7 +170,7 @@ it.each([1, 4])("Fragile / Syphilis 附加在同批伤口；已在死门只掷�
   const health = result.events.filter((e) => e.type === "heroHealthResolved");
   expect(health).toHaveLength(1);
   expect(health[0]).toMatchObject({ effect: { amounts: [2, 1, 1] } });
-  expect(d.cursor).toBe(9 + (next <= 3 ? 10 + 17 : 0)); // R-091：死亡时疾病、负面怪癖洗回。
+  expect(d.cursor).toBe(9 + (next <= 3 ? 10 + 17 : 0)); // 死亡时疾病、负面怪癖洗回。
   expect(d.heroes[0]!.dead).toBe(next <= 3);
   expect(d.position).toBe("G");
   expect(d.phase).toBe(next <= 3 ? "awaitingReplacement" : "awaitingHazards");
@@ -194,7 +191,7 @@ it("自身骰面被动：Skilled Gambler 先恢复，Bad Gambler 致死中止，
   ).toBe(4);
   const dead = ok(attack(scene(10, { wounds: 17, quirkIds: [quirk("Bad Gambler")] }, 1, 5, 1)));
   expect(dead).toMatchObject({
-    cursor: 9 + 17, // R-091负面怪癖洗回，不增加死门骰。
+    cursor: 9 + 17, // 负面怪癖洗回，不增加死门骰。
     phase: "awaitingReplacement",
     heroes: [{ dead: true }, {}],
   });
@@ -221,7 +218,7 @@ it("伤害 / 暴击被动：Off Guard 与 Weak Grip 压力，Shocker 读取实�
   };
   expect(ok(attack(actual)).heroes[0]!.statusStacks).toEqual([{ kind: "stun", remaining: 1 }]);
 });
-it("R-069追加伤口后意志与暴击合并；缺属性 / 抗性仍原子拒绝，实际闪避不误拒绝", () => {
+it("追加伤口后意志与暴击合并；缺属性 / 抗性仍原子拒绝，实际闪避不误拒绝", () => {
   const scenes = [scene(3, { heroStatId: "missing" }), scene(3, { life: 18 })];
   const missing = scene(2, { quirkIds: [quirk("Shocker")] });
   scenes.push({

@@ -5,7 +5,7 @@ import { nextBattleRoll } from "../../../shared/battle/battle-roll";
 import { readActiveBossThreatScript } from "../threat-passive-runtime";
 import { runBossHook } from "../hooks";
 
-/** R-125：在首日看守人就绪后掷四名英雄的 d10；并列待选，不重掷。 */
+/** 在首日看守人就绪后掷四名英雄的 d10；并列待选，不重掷。 */
 export function beginHauntedGraveyard(result: ApplyResult): ApplyResult {
   const { state } = result,
     d = state.dungeon!,

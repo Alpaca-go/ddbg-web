@@ -80,13 +80,13 @@ const map = {
     notes: [
       "Page index aligns Warrens normalized `pages` with FRONT/BACK PDF sheets.",
       "pngRel paths are relative to .cache/print-card-art/ after export-print-card-art.mjs.",
-      "Q-WARRENS-01/02: dual-sheet cards excluded from normalized are not listed here.",
+      "dual-sheet cards excluded from normalized are not listed here.",
     ],
     rowCount: cards.length,
   },
   cards,
   pendingConfirmation: [
-    "Large Carrion Eater large p008 and Swinetaur medium p017 await print reconciliation (Q-WARRENS-01/02).",
+    "Large Carrion Eater large p008 and Swinetaur medium p017 await print reconciliation.",
   ],
 };
 

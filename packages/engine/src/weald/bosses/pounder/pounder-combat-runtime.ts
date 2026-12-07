@@ -46,7 +46,7 @@ function uniquePounder(entities: readonly Participant[], cardId: string = pounde
   return pounders[0];
 }
 
-/** R-258：调用方在能力窗口传入真实场上实体；只规划缺额，不分配卡牌或区域。 */
+/** 调用方在能力窗口传入真实场上实体；只规划缺额，不分配卡牌或区域。 */
 export function planPounderIReinforcements(
   entities: readonly Participant[],
   binding?: {
@@ -76,7 +76,7 @@ export function planPounderIReinforcements(
   } as const;
 }
 
-/** R-258：Fire in the Hole! 无命中掷骰；只授予炮击触发，炮击本身仍走普通目标/命中流程。 */
+/** Fire in the Hole! 无命中掷骰；只授予炮击触发，炮击本身仍走普通目标/命中流程。 */
 export function planPounderIFireInTheHole(
   entities: readonly Participant[],
   actorId: string,
@@ -101,7 +101,7 @@ export function planPounderIFireInTheHole(
   } as const;
 }
 
-/** W4／R-258：本体刚被击败时，其余 Brigands 走已有移出与姿态补位流程。 */
+/** W4：本体刚被击败时，其余 Brigands 走已有移出与姿态补位流程。 */
 export function clearPounderIBrigands(result: ApplyResult, ids: readonly string[]) {
   const b = result.state.battle;
   const d = result.state.dungeon;
@@ -143,7 +143,7 @@ export function clearPounderIBrigands(result: ApplyResult, ids: readonly string[
   };
 }
 
-/** R31：沿用核心召唤实体模型，读取真实核心卡，不抽取或改写任务探索牌堆。 */
+/** 沿用核心召唤实体模型，读取真实核心卡，不抽取或改写任务探索牌堆。 */
 function summonEntity(
   state: GameState,
   cardId: string,
@@ -218,7 +218,7 @@ function continueReinforcements(
         i + size <= 4 &&
         Array.from({ length: size }, (_, n) => i + n).every((slot) => !occupied.has(slot)),
     );
-    if (!stance) break; // R31：满轨召唤无效，不耗洗入先攻的 RNG。
+    if (!stance) break; // 满轨召唤无效，不耗洗入先攻的 RNG。
     const areaId = battle.monsterStanceAreas?.[stance];
     if (!areaId) return rejectBattleCommand(original, "Pounder 增援缺少姿态对应区域");
     const area = battle.areas.find((a) => a.id === areaId);
@@ -355,7 +355,7 @@ export function settlePounderIFireContext(result: ApplyResult): ApplyResult {
   return { ...result, state: { ...result.state, battle } };
 }
 
-/** R-258：Matchman 不掷命中骰；Pounder 炮击走既有多目标、生命和压力续接。 */
+/** Matchman 不掷命中骰；Pounder 炮击走既有多目标、生命和压力续接。 */
 export function applyPounderIFireInTheHole(
   state: GameState,
   actorId: string,
@@ -448,7 +448,7 @@ function active(state: GameState): boolean {
   );
 }
 
-/** R-258：仅实际 Matchman 固定技能可对活体 Pounder 定位，不改变普通目标规则。 */
+/** 仅实际 Matchman 固定技能可对活体 Pounder 定位，不改变普通目标规则。 */
 export function isPounderMatchmanAction(state: GameState, actorId: string): boolean {
   if (!active(state)) return false;
   const [pounder, matchman] = readPounderRuntimeContext(state)!.catalog;
@@ -472,7 +472,7 @@ export function isPounderMatchmanAction(state: GameState, actorId: string): bool
   );
 }
 
-/** W4／R-258：两个专属角色均不掷选招骰。 */
+/** W4：两个专属角色均不掷选招骰。 */
 export function preparePounderITurn(state: GameState, actorId: string): ApplyResult | null {
   if (!active(state)) return null;
   const [pounder, matchman] = readPounderRuntimeContext(state)!.catalog;

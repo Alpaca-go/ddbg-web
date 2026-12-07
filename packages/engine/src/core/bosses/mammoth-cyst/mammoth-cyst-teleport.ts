@@ -29,7 +29,7 @@ function areaVacancy(
 }
 
 /**
- * R-195：White Cell Stalk 的 Teleport 命中英雄后掷 d10，把英雄放进对应紫星区。
+ * White Cell Stalk 的 Teleport 命中英雄后掷 d10，把英雄放进对应紫星区。
  * 只移动区域、不移动姿态轨；落点满员时按 §6.7 位移截断（不移动）；不额外结算尖刺/伤害。
  */
 export function chainWhiteCellTeleportAfterMonsterSkill(

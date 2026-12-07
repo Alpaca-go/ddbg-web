@@ -25,5 +25,5 @@ const approvedFingerprints = new Map(
 );
 export const approvedExtraRuinsTileSchema = ruinsRoomTileShape.superRefine((tile, ctx) => {
   if (JSON.stringify(tile) !== approvedFingerprints.get(tile.id))
-    ctx.addIssue({ code: "custom", message: "R-065/R-066获批面/完整运行时记录漂移，不批准改写" });
+    ctx.addIssue({ code: "custom", message: "已核准板块面或完整运行时记录漂移，拒绝改写" });
 });

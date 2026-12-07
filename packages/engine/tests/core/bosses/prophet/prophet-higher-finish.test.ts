@@ -33,7 +33,7 @@ function deployed(level: 2 | 3): GameState {
       defeatedRuinsBossIdentities: ["necromancer"],
       faceTheThreatEmbarkPlan: {
         ...requireFaceTheThreatEmbarkPlanForSandbox(context),
-        roomPlacement: "edgeRoomsR30",
+        roomPlacement: "edgeRooms",
       },
     },
   };

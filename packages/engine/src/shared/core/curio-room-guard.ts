@@ -13,7 +13,7 @@ const refuse = (state: GameState, message: string): ApplyResult => ({
 });
 
 /**
- * R-197 / QUEST p5：Rising Threat 的 Curio 房必有守卫战；掷出的怪物包含 **1 只 II 级怪**，
+ * QUEST p5：Rising Threat 的 Curio 房必有守卫战；掷出的怪物包含 **1 只 II 级怪**，
  * 其余位仍按本层怪物池补满四姿态（II 级怪不在本层 catalog 时按 outside 实例处理）。
  */
 export function prepareCurioRoomGuardMonsters(

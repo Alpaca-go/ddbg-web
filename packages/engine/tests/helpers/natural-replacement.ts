@@ -1,7 +1,7 @@
 import type { PendingChoice } from "../../src/shared/core/command";
 
 /**
- * 玩家策略：优先选用不消耗等待代币的驿站复活补位（R-147–149），
+ * 玩家策略：优先选用不消耗等待代币的驿站复活补位，
  * 否则回退既有「首个合法选项」行为。
  */
 export function pickNaturalReplacementOptionId(

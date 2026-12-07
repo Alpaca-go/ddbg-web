@@ -81,7 +81,7 @@ function stressed(state: GameState, ids: readonly string[]): GameState {
     },
   };
 }
-describe("R28 意志 / 心脏病基础接线", () => {
+describe("意志 / 心脏病基础接线", () => {
   it("1–2 美德，3–10 苦难；已有卡立即死亡，不走死门；脏值拒绝", () => {
     expect(resolvePressure(9, false, null)).toEqual({ type: "unchanged" });
     expect(resolvePressure(10, false, null)).toEqual({ type: "needsRoll" });

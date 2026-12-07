@@ -46,7 +46,7 @@ it("p018 固定自然前缀严格回放，若进入最终战则核对首形态�
       },
     });
   } catch (error) {
-    // R-190：固定路线若打输，验证真实停止点和回放，保留原种子与策略。
+    // 固定路线若打输，验证真实停止点和回放，保留原种子与策略。
     if (!(error instanceof Error) || error.message !== "battle halted: heroesDefeated") throw error;
     expect(observedState?.battle?.encounter?.turn).toMatchObject({
       type: "halted",

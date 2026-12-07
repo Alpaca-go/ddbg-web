@@ -24,7 +24,7 @@ import { applyPassiveStatus } from "../core/passive-runtime";
 import { nextProvisionFace, PROVISION_FACES, PROVISION_LABELS } from "../trinkets/loot";
 import { drawTrinket, trinketOptions, trinketPoolProblem } from "../trinkets/trinket-acquisition";
 
-/** R-069：最后只弃牌一次；死亡取消后续行，已经发出的金币保留。 */
+/** 最后只弃牌一次；死亡取消后续行，已经发出的金币保留。 */
 function complete(state: GameState, d: DungeonState, events: readonly GameEvent[]): ApplyResult {
   const active = d.curio!.active!,
     fromRoom = active.roomId !== undefined;
@@ -126,7 +126,7 @@ export function resolveCurioRows(state: GameState): ApplyResult {
   const resolved = buildCurioResolutionSteps(card, active.protected);
   if (resolved.status === "pending")
     return block(
-      `${card.id} p${card.source.page} 效果行待复核（R-048 / Q-60 停点模板）：${resolved.rows.map((r) => `${r.printed}（${r.reason}）`).join("；")}；整张卡暂缓结算`,
+      `${card.id} p${card.source.page} 效果行待复核：${resolved.rows.map((r) => `${r.printed}（${r.reason}）`).join("；")}；整张卡暂缓结算`,
     );
   const steps =
     active.roomId !== undefined && coveCurioNegativeEffectsOnly(d)

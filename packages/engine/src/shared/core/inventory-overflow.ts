@@ -43,7 +43,7 @@ export function withInventoryOverflow(state: GameState): GameState {
   };
 }
 
-/** R-266：全部取得后，从新旧补给共同选择弃置；任务道具仍遵循不可弃置限制。 */
+/** 全部取得后，从新旧补给共同选择弃置；任务道具仍遵循不可弃置限制。 */
 export function settleInventoryOverflow(
   result: ApplyResult,
   resume: InventoryOverflowResume = { type: "result" },

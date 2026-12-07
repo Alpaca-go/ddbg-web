@@ -7,7 +7,6 @@ export const warrens11RoomTile = tile({
   name: "Flesh Room",
   geometryVerified: true,
   geometryComplete: true,
-  pendingReview: [],
   heroes: { aggressive: "I", defensive: "H", ranged: "J", support: "C" },
   monsters: { aggressive: "G", defensive: "A", ranged: "F", support: "B" },
   lootAreas: [],

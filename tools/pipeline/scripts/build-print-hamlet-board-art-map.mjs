@@ -53,7 +53,7 @@ if (existsSync(exportPath)) {
 const map = {
   schema: "ddbg.print-hamlet-board-art-map.v1",
   source: {
-    geometry: "Full-sheet TrimBox (56.69,56.69)–(898.58,532.91) = 841.89×476.22pt (HB, R-048)",
+    geometry: "Full-sheet TrimBox (56.69,56.69)–(898.58,532.91) = 841.89×476.22pt (HB)",
     trimBoxPt: TRIM,
     exportScript: "tools/pipeline/scripts/export-print-hamlet-board.mjs",
     reviewedAt: "2026-10-20",

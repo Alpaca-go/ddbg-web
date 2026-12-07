@@ -45,7 +45,7 @@ export const wealdPounderCombatFaceSchema = z.strictObject({
   ]),
 });
 
-/** R-258／R-259 核准内容；不赋予 Boss 注册或 combatReady。 */
+/** 核准内容；不赋予 Boss 注册或 combatReady。 */
 export const wealdPounderContentSchema = z
   .strictObject({
     schema: z.literal("ddbg-weald-pounder-i-v1"),

@@ -16,7 +16,7 @@ export function enableAbyssalPuff(state: GameState): GameState {
   return active(state) ? { ...state, battle: { ...state.battle!, wealdAbyssalPuff: true } } : state;
 }
 
-/** R-234／R-236、W-04：每次命令中新摧毁的真菌分别触发；旧尸体不重放。 */
+/** W-04：每次命令中新摧毁的真菌分别触发；旧尸体不重放。 */
 export function withAbyssalPuff(original: GameState, result: ApplyResult): ApplyResult {
   if (
     result.events.some((e) => e.type === "commandRefused") ||

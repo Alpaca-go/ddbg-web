@@ -19,7 +19,7 @@ import type {
   NormalizedMonsterLargeFile,
 } from "../../../shared/schema";
 
-/** 仅录入R39–41明确的先攻/行动数量与卡牌身份，不补未审Speed/选招/几何。 */
+/** 仅录入明确的先攻/行动数量与卡牌身份，不补未审Speed/选招/几何。 */
 export function buildDarkestBossContent(
   quests: RawFile,
   abilities: RawFile,

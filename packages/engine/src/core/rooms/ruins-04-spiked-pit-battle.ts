@@ -12,7 +12,7 @@ import {
   removeCasualties,
 } from "../../shared/dungeon/encounter";
 
-/** R-065/067/069/071/072：实际落点／回合结束站立；完整坑效果先于Vertigo。 */
+/** 实际落点／回合结束站立；完整坑效果先于Vertigo。 */
 export function applySpikedPit(state: GameState, entityId: string): ApplyResult | null {
   const battle = state.battle;
   const entity = battle?.entities.find((entry) => entry.id === entityId);

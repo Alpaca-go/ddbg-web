@@ -24,7 +24,7 @@ export {
   type Rulebook31SummonOptions,
 } from "../../shared/battle/battle-monster-summon";
 
-/** R-034 / rulings「召唤怪物的棋子放在哪里」：Weald 召唤挤占包装。 */
+/** 规则「召唤怪物的棋子放在哪里」：Weald 召唤挤占包装。 */
 export function resolveWealdSummonAreaPlacement(
   state: GameState,
   preferredAreaId: string,
@@ -34,7 +34,7 @@ export function resolveWealdSummonAreaPlacement(
   return resolveSummonAreaPlacement(state, preferredAreaId, summonWidth, optionId, "Weald 召唤");
 }
 
-/** 技能结算后接 R-230 召唤：首空姿态位 + 姿态对应区域（R-034、R31）。 */
+/** 技能结算后接 召唤：首空姿态位 + 姿态对应区域。 */
 export function continueWealdMonsterSummon(
   result: ApplyResult,
   resolved: MonsterSkillResolvedEvent,
@@ -72,7 +72,7 @@ export function continueWealdMonsterSummon(
         ...result,
         events: [
           ...result.events,
-          { type: "dungeonUpdated", message: "Weald 召唤：怪物姿态轨已满，召唤无效（R31）" },
+          { type: "dungeonUpdated", message: "Weald 召唤：怪物姿态轨已满，召唤无效" },
         ],
       },
       continued,
@@ -81,17 +81,14 @@ export function continueWealdMonsterSummon(
   }
   const preferredAreaId = summonStanceAreaId(battle, stance);
   if (!preferredAreaId)
-    return rejectBattleCommand(
-      state,
-      "Weald 召唤需要已核实 monsterStanceAreas（板块几何 R-048 / Q-45）",
-    );
+    return rejectBattleCommand(state, "Weald 召唤需要已核实 monsterStanceAreas");
   const placement = resolveWealdSummonAreaPlacement(state, preferredAreaId, width, displacement);
   if ("status" in placement) {
     if (placement.status === "invalid") return recordMonsterSkill(result, continued, casualtyIds);
     if (placement.status === "refused") return rejectBattleCommand(state, placement.message);
     const choice = {
       id: `weald-summon:${battle.choiceCursor}`,
-      prompt: "Weald 召唤区域已满：选择角色与最近可用区域（R-034）",
+      prompt: "Weald 召唤区域已满：选择角色与最近可用区域",
       options: placement.options,
     };
     return {

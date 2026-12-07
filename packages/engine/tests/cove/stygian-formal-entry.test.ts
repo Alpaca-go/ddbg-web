@@ -49,7 +49,9 @@ it("Cove I 级正式 Stygian 闸门与包隔离", () => {
   expect(formalCoveProductionEmbarkAllowed("cove", "quest:cove:p015", [...packs])).toBe(true);
   expect(sandboxExpeditionEmbarkBlockReason("cove", "quest:cove:p010", packs)).toBeNull();
   expect(sandboxExpeditionEmbarkBlockReason("cove", "quest:cove:p003", packs)).toBeNull();
-  expect(sandboxExpeditionEmbarkBlockReason("cove", "quest:cove:p001", ["core"])).toMatch(/R-272/);
+  expect(sandboxExpeditionEmbarkBlockReason("cove", "quest:cove:p001", ["core"])).toMatch(
+    /正式出征生产路径/,
+  );
   expect(formalWealdProductionEmbarkAllowed("cove", "quest:cove:p001", [...packs])).toBe(false);
 });
 

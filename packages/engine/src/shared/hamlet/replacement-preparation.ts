@@ -157,7 +157,7 @@ function present(state: GameState, draft: Draft, message: string): ApplyResult {
   };
 }
 
-/** R31/R33：饰品先结算；候选不足是数据停点，只有代币耗尽判战役失败。 */
+/** 饰品先结算；候选不足是数据停点，只有代币耗尽判战役失败。 */
 export function beginReplacementPreparation(state: GameState): ApplyResult {
   const d = state.dungeon;
   if (

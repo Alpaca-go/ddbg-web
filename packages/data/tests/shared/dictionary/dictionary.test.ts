@@ -46,8 +46,8 @@ const INCONSISTENCY_IDS = [
 /** 同一 iconId 里站位或阵营不一致，词典 key 仍用 any。rank 379 现为 start_monster_any。 */
 const MIXED_START_RANKS = [127, 132, 258, 259, 379] as const;
 
-/** 2026-10-26 Q-47 batch：历史 batch 里曾留下的 rank，现已 confirmed。 */
-const Q47_RESOLVED_RANKS = new Set([
+/** 2026-10-26 batch：历史 batch 里曾留下的 rank，现已 confirmed。 */
+const RESOLVED_NEEDS_REVIEW_RANKS = new Set([
   216, 379, 478, 603, 642, 714, 715, 232, 307, 315, 323, 640, 666, 687, 702, 726, 746, 775, 799,
   800, 809, 831, 845, 855, 868, 910, 911, 912,
 ]);
@@ -375,7 +375,7 @@ describe("图标词典 v1.8", () => {
     ).toBe(false);
   });
 
-  it("Q-47 batch 2026-10-26：Kyries 批准 7 个 needs_review hash", () => {
+  it("batch 2026-10-26：Kyries 批准 7 个 needs_review hash", () => {
     const byId = new Map(dictionary.icons.map((icon) => [icon.iconId, icon]));
     expect(byId.get(printIcon("stance_support_monster_slot", 216))).toMatchObject({
       key: "stance_support_monster_slot",
@@ -413,7 +413,7 @@ describe("图标词典 v1.8", () => {
     });
   });
 
-  it("Q-47 batch-2 2026-10-26：余下 needs_review 仅 r335 leave", () => {
+  it("batch-2 2026-10-26：余下 needs_review 仅 r335 leave", () => {
     const byId = new Map(dictionary.icons.map((icon) => [icon.iconId, icon]));
     const needs = dictionary.icons.filter((icon) => icon.status === "needs_review");
     expect(needs.map((icon) => icon.rank)).toEqual([335]);
@@ -442,7 +442,7 @@ describe("图标词典 v1.8", () => {
     });
   });
 
-  it("R-067逐项批准Shuffle/Blight/Wound三个hash，不补value或推广其他图标", () => {
+  it("逐项批准Shuffle/Blight/Wound三个hash，不补value或推广其他图标", () => {
     for (const [id, key] of [
       [printIcon("shuffle", 548), "shuffle"],
       [printIcon("blight", 876), "blight"],
@@ -457,7 +457,7 @@ describe("图标词典 v1.8", () => {
       });
     }
   });
-  it("通过 schema，共 983 条（Q-60 新收 7 条，旧 rank 不变）", () => {
+  it("通过 schema，共 983 条（新收 7 条，旧 rank 不变）", () => {
     expect(dictionary.meta.version).toBe("1.8");
     expect(dictionary.icons).toHaveLength(983);
     expect(dictionary.inconsistencies.map((item) => item.id)).toEqual([...INCONSISTENCY_IDS]);
@@ -605,7 +605,7 @@ describe("图标词典 v1.8", () => {
     }
 
     for (const rank of V12_KEPT.filter(
-      (rank) => rank !== 296 && rank !== 195 && !Q47_RESOLVED_RANKS.has(rank),
+      (rank) => rank !== 296 && rank !== 195 && !RESOLVED_NEEDS_REVIEW_RANKS.has(rank),
     )) {
       const icon = byRank.get(rank);
       expect(icon?.status).toBe("needs_review");
@@ -740,7 +740,7 @@ describe("图标词典 v1.8", () => {
     for (const rank of V13_BATCH02_OTHER_KEEPS) {
       const icon = byRank.get(rank);
       // r836 在 v1.6 batch-06 改成装饰。batch-02 当时留下的另外一条仍是 pending_。
-      if (rank === 836 || Q47_RESOLVED_RANKS.has(rank)) continue;
+      if (rank === 836 || RESOLVED_NEEDS_REVIEW_RANKS.has(rank)) continue;
       expect(icon?.status).toBe("needs_review");
       expect(icon?.key).toBe(`pending_${icon?.iconId}`);
       expect(icon?.kind).toBe("");
@@ -801,7 +801,7 @@ describe("图标词典 v1.8", () => {
     for (const rank of V14_SKILL_KEEPS) {
       const icon = byRank.get(rank);
       if (rank === 544) continue; // 2026-10-11 Wound 补充批准
-      if (rank === 569) continue; // R-102 Guard（2026-10-24）
+      if (rank === 569) continue; // Guard（2026-10-24）
       if (V18_CATEGORIZE_SET.has(rank)) {
         // v1.8 batch-08 归入 skill_art。r544、r569 不在这批里。
         expect(icon?.status).toBe("confirmed");
@@ -828,7 +828,7 @@ describe("图标词典 v1.8", () => {
     expect(skillMeanings.size).toBe(0);
 
     for (const rank of V14_OTHER_KEEPS.filter(
-      (rank) => ![668, 693].includes(rank) && !Q47_RESOLVED_RANKS.has(rank),
+      (rank) => ![668, 693].includes(rank) && !RESOLVED_NEEDS_REVIEW_RANKS.has(rank),
     )) {
       const icon = byRank.get(rank);
       expect(icon?.status).toBe("needs_review");
@@ -906,7 +906,7 @@ describe("图标词典 v1.8", () => {
     }
   });
 
-  it("v1.6 batch-06：旋转食物并入 r240，装饰为 decor，留下的仍是 pending_", () => {
+  it("v1.6 batch-06：旋转食物并入 装饰为 decor，留下的仍是 pending_", () => {
     const byRank = new Map(dictionary.icons.map((icon) => [icon.rank, icon]));
     const touched = new Set<number>([V16_MERGE[0], ...V16_DECOR, ...V16_KEEPS]);
     expect(touched.size).toBe(34);
@@ -954,7 +954,7 @@ describe("图标词典 v1.8", () => {
     }
 
     for (const rank of V16_KEEPS.filter(
-      (rank) => ![731, 793].includes(rank) && !Q47_RESOLVED_RANKS.has(rank),
+      (rank) => ![731, 793].includes(rank) && !RESOLVED_NEEDS_REVIEW_RANKS.has(rank),
     )) {
       const kept = byRank.get(rank);
       expect(kept?.status).toBe("needs_review");
@@ -1020,7 +1020,7 @@ describe("图标词典 v1.8", () => {
     expect(life?.value_in_glyph).toBe(false);
     expect(life?.evidence).toContain("26");
 
-    for (const rank of V17_KEEPS.filter((r) => !Q47_RESOLVED_RANKS.has(r))) {
+    for (const rank of V17_KEEPS.filter((r) => !RESOLVED_NEEDS_REVIEW_RANKS.has(r))) {
       const kept = byRank.get(rank);
       expect(kept?.status).toBe("needs_review");
       expect(kept?.key).toBe(`pending_${kept?.iconId}`);
@@ -1037,7 +1037,7 @@ describe("图标词典 v1.8", () => {
     }
 
     for (const rank of V17_CATEGORIZE) {
-      // R-127：原 r955 已按完整卡面更正为抽负面怪癖。
+      // 原 r955 已按完整卡面更正为抽负面怪癖。
       if (rank === 955) {
         expect(byRank.get(rank)).toMatchObject({
           iconId: printIcon("draw_negative_quirk", 955),

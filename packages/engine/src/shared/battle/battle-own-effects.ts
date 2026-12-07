@@ -15,7 +15,7 @@ import type { PlayMonsterSkillCommand } from "./battle-monster";
 import type { MonsterCombatState } from "../core/monster-skill";
 import type { HeroTrinketAttack } from "./battle-trinket-ability";
 
-/** R20：声明快照只保留一次；后续命令沿用骰面，当前实体保留已支付效果。 */
+/** 声明快照只保留一次；后续命令沿用骰面，当前实体保留已支付效果。 */
 export type SkillPrefix = {
   readonly damageStoneResponse?: { readonly heroId: string; readonly use: boolean };
   readonly original: BattleState;
@@ -179,7 +179,7 @@ export function beginSkillOwnEffects(
         events: [...health.events, ...statuses.events],
       },
     );
-  // R-262：Acc 后的自身飞行／治疗；保留声明快照，续接不重复支付。
+  // Acc 后的自身飞行／治疗；保留声明快照，续接不重复支付。
   const flight =
     command.type === "playMonsterSkill" &&
     battle.monsters

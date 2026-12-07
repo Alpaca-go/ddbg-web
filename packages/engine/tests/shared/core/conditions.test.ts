@@ -29,7 +29,7 @@ const holder: PassiveHero = {
   dead: false,
 };
 
-it("R26 正面堆完整 17 张、有限抽取与同种子回放；三负面自动弃新卡", () => {
+it("正面堆完整 17 张、有限抽取与同种子回放；三负面自动弃新卡", () => {
   const p = conditionPool(),
     heroes = [holder],
     before = structuredClone(p);
@@ -112,7 +112,7 @@ it("完整 11 / 35 实体池：首抽只洗一次；同种子回放，拒绝伪�
   expect({ p, heroes }).toEqual(before);
   expect(gainDisease(p, [holder, holder], holder.id, 11, 7).status).toBe("refused");
 });
-it("R26 黄金场景：第四张负面必须替换正面；全部负面则永久死亡，仍保持实体守恒", () => {
+it("黄金场景：第四张负面必须替换正面；全部负面则永久死亡，仍保持实体守恒", () => {
   const hero = {
     ...holder,
     diseaseId: "disease:p001",
@@ -154,7 +154,7 @@ it("抽空不洗弃牌；重复感染缺负面牌时整次拒绝，不提交半�
   });
   expect(empty).toEqual(before);
 });
-it("R-063：Anemic + Hemophilia 每次施加各一次，追加状态逐堆受抗性；免疫不触发", () => {
+it("Anemic + Hemophilia 每次施加各一次，追加状态逐堆受抗性；免疫不触发", () => {
   const hero = { ...holder, diseaseId: "disease:p004", quirkIds: ["quirk:p018"] };
   const applied = applyPassiveStatus(hero, { kind: "bleed", amount: 2, duration: 2 }, "target", {
     resistances: ["bleed"],
@@ -198,7 +198,7 @@ it("R-063：Anemic + Hemophilia 每次施加各一次，追加状态逐堆受抗
     "refused",
   );
 });
-it("The Worries + Nervous + Soft 与低光按压力事件加总一次，伤口先于意志（R-069）", () => {
+it("The Worries + Nervous + Soft 与低光按压力事件加总一次，伤口先于意志", () => {
   const hero = { ...holder, diseaseId: "disease:p008", quirkIds: ["quirk:p028", "quirk:p035"] };
   const result = applyPassiveHero(hero, { type: "stress", amount: 2 }, 1, 0, 2);
   expect(result).toMatchObject({ status: "resolved", cursor: 0, hero: { stress: 5, wounds: 4 } });

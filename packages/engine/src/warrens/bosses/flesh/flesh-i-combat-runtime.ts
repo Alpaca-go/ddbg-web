@@ -164,7 +164,7 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
       events: [
         {
           type: "commandRefused",
-          message: "The Flesh I · One Body：缺少已核实 Head 实体，不能猜开战布置（R-048）",
+          message: "The Flesh I · One Body：缺少已核实 Head 实体，不能猜开战布置",
         },
       ],
     };
@@ -177,7 +177,7 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
       events: [
         {
           type: "commandRefused",
-          message: "The Flesh I · One Body：缺少已核实部位卡，不能猜开战布置（R-048）",
+          message: "The Flesh I · One Body：缺少已核实部位卡，不能猜开战布置",
         },
       ],
     };
@@ -200,7 +200,7 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
         events: [
           {
             type: "commandRefused",
-            message: `The Flesh I · One Body：部位 ${part} 召唤计划未核实（R-048）`,
+            message: `The Flesh I · One Body：部位 ${part} 召唤计划未核实`,
           },
         ],
       };
@@ -212,7 +212,7 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
         events: [
           {
             type: "commandRefused",
-            message: `The Flesh I · One Body：缺少已核实 ${part} 卡（R-048）`,
+            message: `The Flesh I · One Body：缺少已核实 ${part} 卡`,
           },
         ],
       };
@@ -225,7 +225,7 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
         events: [
           {
             type: "commandRefused",
-            message: `The Flesh I · One Body：姿态轨 ${stance} 无空间（R-048）`,
+            message: `The Flesh I · One Body：姿态轨 ${stance} 无空间`,
           },
         ],
       };
@@ -237,7 +237,7 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
         events: [
           {
             type: "commandRefused",
-            message: `The Flesh I · One Body：缺 ${stance} 对应区域（R-048）`,
+            message: `The Flesh I · One Body：缺 ${stance} 对应区域`,
           },
         ],
       };
@@ -313,8 +313,7 @@ export function applyFleshOneBodyMorphAtRoundStart(state: GameState, round: numb
     events: [
       {
         type: "commandRefused",
-        message:
-          "The Flesh I · One Body morph：随机部位表 / 位移未核实，不能猜 morph（R-048；hold）",
+        message: "The Flesh I · One Body morph：随机部位表 / 位移未核实，不能猜 morph",
       },
     ],
   };

@@ -54,7 +54,7 @@ export const PROPHET_I_THIRD_ACTION_INDEX = 2 as const;
 
 export type InitiativeSide = "hero" | "monster";
 
-/** R30、R38：Prophet 的一张基础先攻补至三张，伴战怪物各自的先攻保留。 */
+/** Prophet 的一张基础先攻补至三张，伴战怪物各自的先攻保留。 */
 export function expandProphetIInitiativeDeckSides(
   deck: readonly InitiativeSide[],
   battle: BattleState,
@@ -70,7 +70,7 @@ export function expandProphetIInitiativeDeckSides(
   return [...deck, ...Array.from({ length: extra }, (): InitiativeSide => "monster")];
 }
 
-/** 第 2 行动走卡面姿态骰表选招（R38–R39；仅第 1 / 3 行动有特殊替代）。 */
+/** 第 2 行动走卡面姿态骰表选招（仅第 1 / 3 行动有特殊替代）。 */
 export function prophetSecondActionUsesDefaultSkillSelection(
   battle: BattleState,
   actorId: string,
@@ -201,7 +201,7 @@ export function prophetCalamitousShouldReplaceSkill(state: GameState, actorId: s
   if (!actor || !isRuinsCombatCard("prophet", actor.monsterCardId) || actor.dead) {
     return false;
   }
-  // R38：第 1 行动必须尝试 Calamitous；缺表由结算入口拒绝，不能退回普通技能。
+  // 第 1 行动必须尝试 Calamitous；缺表由结算入口拒绝，不能退回普通技能。
   return true;
 }
 
@@ -313,7 +313,7 @@ function rubbleTargetsInArea(battle: BattleState, areaId: string): BattleEntity[
   );
 }
 
-/** R19、R38–39：每张木长椅独立攻击所在区域；该区存活英雄共享一次攻击骰。 */
+/** 每张木长椅独立攻击所在区域；该区存活英雄共享一次攻击骰。 */
 export function applyProphetRubbleOfRuin(state: GameState, actorId: string): ApplyResult {
   const battle = state.battle!;
   const scriptId = resolveEncounterBossScriptId(state);
@@ -360,7 +360,7 @@ export function applyProphetRubbleOfRuin(state: GameState, actorId: string): App
       };
     }
     if (!targets.length) {
-      // R19 允许空区；R38 仍要求每张木长椅单独掷骰。
+      // 允许空区 仍要求每张木长椅单独掷骰。
       const roll = nextBattleRoll(state.seed, next.rngCursor);
       next = { ...next, rngCursor: next.rngCursor + 1 };
       events = [
@@ -406,7 +406,7 @@ export function applyProphetRubbleOfRuin(state: GameState, actorId: string): App
           light: next.light,
           ...(next.trinketRuntime ? { trinketScope: next } : {}),
           targetAreaLower: heights[actorArea.elevation] > heights[targetArea.elevation],
-          // Special 直接攻击木长椅区域；该区全部存活英雄均已选中（R38–39）。
+          // Special 直接攻击木长椅区域；该区全部存活英雄均已选中。
           guardedHeroOmitted: false,
           untargetedHeroesBesideTarget: [],
           threatFlatDamageBonus: threatBonus,

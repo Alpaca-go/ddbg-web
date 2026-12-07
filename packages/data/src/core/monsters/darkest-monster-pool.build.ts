@@ -4,7 +4,7 @@ import { MONSTER_POOL_FRONT, MONSTER_POOL_BACK } from "./monster-pool";
 import { DARKEST_MONSTER_IDENTITIES, darkestMonsterPoolFileSchema } from "./darkest-monster-pool";
 import type { NormalizedMonsterMediumFile } from "../../shared/schema";
 
-/** R35–36：最暗怪物独立牌组；不把 Ruins/Common、Boss 和召唤物混入。 */
+/** 最暗怪物独立牌组；不把 Ruins/Common、Boss 和召唤物混入。 */
 export function buildDarkestMonsterPool(raw: RawFile, medium: NormalizedMonsterMediumFile) {
   return darkestMonsterPoolFileSchema.parse({
     schema: "ddbg-darkest-monster-pool-v1",

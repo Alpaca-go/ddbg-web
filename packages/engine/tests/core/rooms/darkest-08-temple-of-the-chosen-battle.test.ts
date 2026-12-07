@@ -28,7 +28,7 @@ function setup(areaId = "A", wounds = 8): GameState {
 }
 const end = (s: GameState) => applyCommand(s, { type: "finishMonsterTurn", actorId: "m" });
 
-it("R-161/171：生产入口与星标投影，仅A区有区域效果", () => {
+it("生产入口与星标投影，仅A区有区域效果", () => {
   const card = rooms.cards.find((c) => c.id === "room:darkest:08");
   expect(selectRoomTile(card, catalog).status).toBe("matched");
   expect(readRoomTile(card).status).toBe("matched");
@@ -129,7 +129,7 @@ it("后续英雄压力预检拒绝时，怪物治疗、先前压力和RNG全部�
   expect(r.events[0]!.type).toBe("commandRefused");
 });
 
-it("R-091：真实地牢持牌死亡先留档并洗回，再结算下一英雄压力", () => {
+it("真实地牢持牌死亡先留档并洗回，再结算下一英雄压力", () => {
   const s = hallAscensionFixture({
     stress: 9,
     resolveTested: true,

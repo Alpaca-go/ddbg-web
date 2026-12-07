@@ -20,7 +20,7 @@ function firstFormFighting(): GameState {
   return applyCommand(prepared, { type: "startBattle" }).state;
 }
 
-it("最终战英雄全灭 = 战役失败（R-044），不是形态推进", () => {
+it("最终战英雄全灭 = 战役失败，不是形态推进", () => {
   const fighting = firstFormFighting();
   expect(readFinalFormSequence(fighting)!.current!.id).toBe("ancestor1");
   const wipe: GameState = {

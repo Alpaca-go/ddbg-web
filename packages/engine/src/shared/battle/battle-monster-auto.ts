@@ -10,7 +10,7 @@ export type AutoMonsterTurnCommand = {
 };
 
 /**
- * Phase 6 / Q-158：中途 Boss 的自动回合。
+ * Phase 6：中途 Boss 的自动回合。
  * 只组合已有公开步骤：按姿态 d10 选招 → 定位 → 按目标优先级选目标 → 施放。
  * 需要玩家决定的地方（例如怪物落点、位移方向）不替玩家选：原样返回 `pendingChoice`。
  */

@@ -20,7 +20,6 @@ const coveRoomBase = z
     number: z.int().min(1).max(12),
     printedLines: z.array(z.string()).min(1),
     source: sourceSchema,
-    pendingReview: z.array(z.string()),
   })
   .superRefine((card, ctx) => {
     const expected = `room:cove:${String(card.number).padStart(2, "0")}`;

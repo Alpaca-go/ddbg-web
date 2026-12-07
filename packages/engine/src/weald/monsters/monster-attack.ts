@@ -57,7 +57,7 @@ export type WealdMonsterAttackReady = {
   readonly wealdSummon?: { readonly cardId: string; readonly count: 1 };
 };
 
-/** R-230：逐卡核准规则投影到通用结算器；整卡审阅门不变。 */
+/** 逐卡核准规则投影到通用结算器；整卡审阅门不变。 */
 export function readWealdMonsterAttack(
   monster: MonsterCardView,
   skill: MonsterSkillView,

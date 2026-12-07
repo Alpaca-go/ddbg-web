@@ -88,7 +88,7 @@ function vaultFixture(seed = 3): GameState {
   };
 }
 
-it("R-156：Eldritch Vault 参战闸门与 E 区投影", () => {
+it("Eldritch Vault 参战闸门与 E 区投影", () => {
   expect(tile.usable).toBe(true);
   expect(
     selectRoomTile(
@@ -101,7 +101,7 @@ it("R-156：Eldritch Vault 参战闸门与 E 区投影", () => {
   expect(areas.filter((a) => a.eldritchVaultTrinkets).map((a) => a.id)).toEqual(["E"]);
 });
 
-it("R-289：花 2 行动抽存活英雄数量张 III 级饰品；择一装备 +2 压力，未选饰品洗回牌堆", () => {
+it("花 2 行动抽存活英雄数量张 III 级饰品；择一装备 +2 压力，未选饰品洗回牌堆", () => {
   expect(savedCommandSchema.parse({ type: "eldritchVault", actorId: "hero-0" })).toEqual({
     type: "eldritchVault",
     actorId: "hero-0",
@@ -140,7 +140,7 @@ it("R-289：花 2 行动抽存活英雄数量张 III 级饰品；择一装备 +2
   }
 });
 
-it("R-289：一张也不选时不加压力，全部抽出的 III 级饰品洗回牌堆", () => {
+it("一张也不选时不加压力，全部抽出的 III 级饰品洗回牌堆", () => {
   const opened = applyCommand(vaultFixture(), { type: "eldritchVault", actorId: "hero-0" });
   const drawnIds = opened.state.battle!.eldritchVaultOffer!.cardIds;
   expect(drawnIds).toHaveLength(4);
@@ -159,7 +159,7 @@ it("R-289：一张也不选时不加压力，全部抽出的 III 级饰品洗回
   expect(skipped.state.battle!.pending).toBeNull();
 });
 
-it("R-289：槽位已满时可替换原装备（+2 压力，原饰品进弃牌，未选饰品洗回牌堆）", () => {
+it("槽位已满时可替换原装备（+2 压力，原饰品进弃牌，未选饰品洗回牌堆）", () => {
   const base = vaultFixture();
   const heldCardId = base.battle!.trinkets!.cards.find(
     (c) => c.level === 1 && !c.verification.unverified,

@@ -193,7 +193,7 @@ def run_hero_standee_export(
     manifest = {
         "schema": "ddbg.print-hero-standee-export.v1",
         "dpi": dpi,
-        "geometry": "PANTONE Rubine Red C die-cut bbox 177.83×237.09pt (R-048); DH punchboard",
+        "geometry": "PANTONE Rubine Red C die-cut bbox 177.83×237.09pt; DH punchboard",
         "omit_separation": omit_separation,
         "standees": [asdict(r) for r in all_rows],
     }

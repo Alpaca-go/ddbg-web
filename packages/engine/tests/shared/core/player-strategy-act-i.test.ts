@@ -9,7 +9,7 @@ import { coreQuestSources as sources } from "../../helpers/core-quest";
 import { naturalParty, naturalQuest } from "../../helpers/natural-quest";
 
 /**
- * 玩家策略（不是自然策略，R-190 允许）：seed 2 固定。
+ * 玩家策略（不是自然策略 允许）：seed 2 固定。
  * 1. 开局 `establishImminentThreat`（spec §2.4）；
  * 2. 任务：有 p019 打 Boss，否则按清剿优先级 p001→p002→p003→p004→p005；
  * 3. 战斗：保守打分（击杀优先、避免英雄掉血），每间房后伤口+压力 > 6 就休息；

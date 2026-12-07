@@ -1,6 +1,6 @@
 import type { SkillHealthEffect } from "./hero-skill";
 
-/** R20–21：自身治疗只一次，每名实际受伤目标的 Riposte 分别累计。 */
+/** 自身治疗只一次，每名实际受伤目标的 Riposte 分别累计。 */
 export function multiTargetHealthEffects(
   effects: readonly { readonly healthEffects: readonly SkillHealthEffect[] }[],
 ): readonly SkillHealthEffect[] {

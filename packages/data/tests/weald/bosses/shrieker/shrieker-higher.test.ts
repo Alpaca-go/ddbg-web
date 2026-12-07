@@ -8,7 +8,7 @@ import { loadIconDictionary } from "../../../../src/shared/dictionary/load";
 import { readDataJson } from "../../../../src/shared/write-files";
 import printed from "../../../../normalized/extension/weald/shrieker_higher.json";
 import { wealdShriekerHigherContentSchema as schema } from "../../../../src/weald/bosses/shrieker/shrieker-higher";
-it("R-270：两级本体、Nest、三技能和不同补给威胁", () => {
+it("两级本体、Nest、三技能和不同补给威胁", () => {
   const data = schema.parse(printed);
   expect(
     data.cards.map((c) => [

@@ -94,14 +94,14 @@ const map = {
       "Room cards + QuestMap UI use print PNG only (no TTS fallback); see resolve-exploration-art.ts.",
       "room_token: per-kind PNG via export_room_tokens.py + room-token-print-art-map.json.",
       "curio / trinket / quest UI uses dedicated print art maps (see docs/print-card-art-local.md).",
-      "R-048: raster uses TrimBox / 3 mm bleed from print pipeline; no invented crop in UI.",
+      "raster uses TrimBox / 3 mm bleed from print pipeline; no invented crop in UI.",
     ],
   },
   cards,
   pendingConfirmation: [
     "room_token per-kind PNG: see room-token-print-art-map.json.",
     "Battle Room Tile faces: see room-tile-print-art-map.json.",
-    "QuestMap 边绑定 corridor_layout_bindings.json review=pending；核心盒无走廊板块（Q-161）。",
+    "QuestMap 边绑定 corridor_layout_bindings.json review=pending；核心盒无走廊板块。",
   ],
 };
 

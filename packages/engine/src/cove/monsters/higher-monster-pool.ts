@@ -13,7 +13,7 @@ import normalizedCoveMediumHigher from "../../../../data/normalized/extension/co
 import normalizedCoveLargeHigher from "../../../../data/normalized/extension/cove/monster_large_higher.json";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 
-/** R9–R10、C1：II／III 同级通用 + 当地目录；当地 combatReady 仍为 false（Q-186）。 */
+/** R9–C1：II／III 同级通用 + 当地目录；当地 combatReady 仍为 false。 */
 export function buildCoveHigherMonsterPool(input: {
   readonly contentPacks: readonly ContentPackId[];
   readonly core: readonly MonsterPoolCard[];

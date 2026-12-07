@@ -91,7 +91,7 @@ function applyTrapWounds(result: ApplyResult, actorId: string, wounds: number): 
   if (resolved.status !== "resolved")
     return rejectBattleCommand(
       state,
-      resolved.status === "refused" ? resolved.reason : "Old Storage 死门骰未完成（R29）",
+      resolved.status === "refused" ? resolved.reason : "Old Storage 死门骰未完成",
     );
   const entities = b.entities.map((e) =>
     e.id === actorId ? { ...e, wounds: resolved.state.wounds, dead: resolved.state.dead } : e,

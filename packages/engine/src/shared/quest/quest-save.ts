@@ -2,21 +2,10 @@ import { withFanaticRules } from "../../core/bosses/fanatic/fanatic-rules-compat
 import { compareCodeUnits } from "../core/stable-json";
 import { restoreLegacyWealdTargets } from "../../weald/monsters/target-compat";
 import { withCoreMonsterHeaderRules } from "../../core/monsters/monster-header-compat";
-import { upgradeLegacyCoreBossDungeon } from "../../core/bosses/legacy-save-metadata";
-import { upgradeLegacyCatalogRules } from "./legacy-catalog-rules";
-import {
-  legacyCoveCurioRangeInvalid,
-  legacyCoveMonsterSnapshot,
-  legacyCoveQuestStart,
-  prepareLegacyCoveCurioReplay,
-  restoreLegacyCoveCurioReplay,
-  upgradeLegacyCoveQuestSnapshot,
-} from "../../cove/quests/legacy-quest-save";
 import { migrateLegacyCardIds } from "./legacy-card-ids";
 import { DARKEST_BOSS_CATALOG_CARD_IDS } from "../../core/bosses/darkest/darkest-boss-catalog";
 import { RUINS_BOSS_CATALOG_CARD_IDS } from "../../core/bosses/ruins/ruins-combat-levels";
 import darkestPool from "../../../../data/normalized/corebox/darkest_monster_pool.json";
-import { upgradeTrinketR127Metadata } from "../../../../data/src/core/trinkets/trinket-save-upgrade";
 import { upgradeFallenHeroSnapshot } from "../../core/heroes/fallen-heroes";
 import {
   questSaveSchema,
@@ -40,7 +29,6 @@ import type { CoreQuestSources } from "../dungeon/dungeon-quest-entry";
 import { readCampaignLevel } from "../hamlet/hamlet-campaign";
 import { readRevealedInitiative } from "../dungeon/encounter";
 import { applyCommand } from "../core/command";
-import { FUNDRAISER_PROMPT } from "../dungeon/dungeon-quest";
 import type { Command, GameEvent, GameState } from "../core/command";
 import { normalizeContentPacks } from "../../../../data/src/shared/content-packs";
 import { basicQuestEnabledForContentPacks } from "../../../../data/src/shared/quests/basic-quests";
@@ -56,7 +44,7 @@ function canonical(value: unknown): string {
           .sort(([a], [b]) => compareCodeUnits(a, b))
           .map(([key, field]) => [
             key,
-            // R-231：仅兼容中文图标说明；规则键、数值、数组顺序和其他字段不变。
+            // 统一腐蚀译名；规则键、数值、数组顺序和其他字段不变。
             sort(
               key === "meaning_zh" && typeof field === "string"
                 ? field.replaceAll("\u67af\u840e", "腐蚀")
@@ -137,9 +125,8 @@ function replay(
     const oldPlan = game.dungeon?.faceTheThreatEmbarkPlan;
     const legacyWealdTargets = index < (legacyWealdCount ?? 0);
     const historicalCoreMonsterHeaders = index < (legacyHeaderCount ?? 0);
-    const replayGame = prepareLegacyCoveCurioReplay(game, start, index);
     const result = applyCommand(
-      replayGame,
+      game,
       command,
       index < (start.legacyCardReviewCommandCount ?? 0),
       legacyWealdTargets,
@@ -152,7 +139,7 @@ function replay(
     );
     const refused = result.events.find((e) => e.type === "commandRefused");
     if (refused) throw new Error(`存档第${index + 1}条命令无法回放：${refused.message}`);
-    game = restoreLegacyCoveCurioReplay(game, replayGame, result.state);
+    game = result.state;
     if (legacyWealdTargets) game = restoreLegacyWealdTargets(game);
     if (historicalCoreMonsterHeaders) game = withCoreMonsterHeaderRules(game, true);
     if (legacyFacePlan && command.type === "establishImminentThreat" && oldPlan && game.dungeon)
@@ -245,48 +232,6 @@ function onlyAddedApprovedMonsterCards(old: GameState, restored: GameState): boo
   );
 }
 
-/** #186的购买待选仅新增出售按钮/提示；旧快照其他字段仍须逐项匹配回放。 */
-function upgradeNomadPrompt(snapshot: unknown, restored: GameState): unknown {
-  const old = snapshot as GameState | null;
-  const pending = old?.dungeon?.pending,
-    current = restored.dungeon?.pending;
-  if (
-    !pending?.id.startsWith("hamlet-nomad:shop:") ||
-    pending.prompt !== "游商马车I：可购买一件陈列饰品；出售继续开发（R33）" ||
-    old!.dungeon!.hamlet?.nomadSold !== undefined ||
-    !current ||
-    current.id !== pending.id ||
-    current.actorId !== pending.actorId ||
-    canonical(pending.options) !==
-      canonical(current.options.filter((o) => !o.id.startsWith("sell:")))
-  )
-    return snapshot;
-  return {
-    ...old,
-    dungeon: {
-      ...old!.dungeon!,
-      pending: {
-        ...pending,
-        prompt: current.prompt,
-        options: current.options,
-      },
-    },
-  };
-}
-/** R-216：旧捐献待选只更新提示，快捷金额、ID 和其它快照字段仍严格比较。 */
-function upgradeFundraiserPrompt(snapshot: unknown): unknown {
-  const state = snapshot as GameState | null;
-  const dungeon = state?.dungeon;
-  const pending = dungeon?.pending;
-  if (
-    !pending?.id.startsWith("dungeon-fundraiser:") ||
-    pending.prompt !==
-      "Fundraiser：选择给继承人的金币；每20金币1XP，最多捐60金币，超出不再加XP（R-038）。0金币表示不捐献。"
-  )
-    return snapshot;
-  return { ...state, dungeon: { ...dungeon, pending: { ...pending, prompt: FUNDRAISER_PROMPT } } };
-}
-
 function validateSaveMetadataRanges(save: Pick<QuestSave, "rulesVersion" | "start" | "commands">) {
   if ((save.start.legacyCardReviewCommandCount ?? 0) > save.commands.length)
     throw new Error("旧卡牌口径的命令范围超出日志，未保存");
@@ -321,13 +266,8 @@ function validateSaveMetadataRanges(save: Pick<QuestSave, "rulesVersion" | "star
   )
     throw new Error("旧 Shuffling Horror 口径的命令范围超出日志");
   const legacyWealdCount = save.start.legacyWealdTargetCommandCount;
-  if (
-    legacyWealdCount !== undefined &&
-    (save.rulesVersion !== "core-quest-r275" || legacyWealdCount > save.commands.length)
-  )
-    throw new Error("旧 Weald 目标数口径的命令范围与存档版本或日志不一致，未保存");
-  if (legacyCoveCurioRangeInvalid(save.start, save.commands.length))
-    throw new Error("旧 Cove 奇物口径与内容包或命令范围不一致，未保存");
+  if (legacyWealdCount !== undefined && legacyWealdCount > save.commands.length)
+    throw new Error("旧 Weald 目标数口径的命令范围与日志不一致，未保存");
 }
 
 function buildSaveHeader(start: QuestStart, game: GameState) {
@@ -341,9 +281,7 @@ function buildSaveHeader(start: QuestStart, game: GameState) {
   const stygianRoomRules = start.stygianRoomRules ?? game.dungeon?.stygianRoomRules;
   return {
     format: "ddbg-core-quest" as const,
-    rulesVersion: ((game.dungeon?.contentPacks ?? start.contentPacks)?.includes("weald")
-      ? "core-quest-r275"
-      : "core-quest-r225-r227") as QuestSave["rulesVersion"],
+    rulesVersion: "core-quest-v1" as const,
     campaignLevel: readCampaignLevel(game.dungeon ?? {}),
     start: questStartSchema.parse({
       ...start,
@@ -430,10 +368,7 @@ export function loadQuestSave(
       "source" in card ? [[card.id, card.source] as const] : [],
     ),
   );
-  let oldIds = false;
-  const save = migrateLegacyCardIds(parsed.data, skillSources, () => {
-    oldIds = true;
-  }) as QuestSave;
+  const save = migrateLegacyCardIds(parsed.data, skillSources, () => {}) as QuestSave;
   if (!basicQuestEnabledForContentPacks(save.start.questId, save.start.contentPacks))
     throw new Error("存档任务与开局内容包不一致");
   const commands = replayCommands(save.commands);
@@ -475,20 +410,13 @@ export function loadQuestSave(
     throw new Error("旧 Shuffling Horror 口径的命令范围超出日志");
   if (typeof coreHeaders === "object" && coreHeaders.legacyCommandCount > commands.length)
     throw new Error("旧怪物属性口径的命令范围超出日志");
-  const legacySave = save.rulesVersion === "core-quest-2026-10-14";
-  if (
-    (legacySave && save.start.legacyCardReviewCommandCount !== undefined) ||
-    (save.start.legacyCardReviewCommandCount ?? 0) > commands.length
-  )
-    throw new Error("旧卡牌口径的命令范围与存档版本或日志不一致");
+  if ((save.start.legacyCardReviewCommandCount ?? 0) > commands.length)
+    throw new Error("旧卡牌口径的命令范围超出日志");
   const weald = save.start.contentPacks?.includes("weald") === true;
   const legacyWealdCount = save.start.legacyWealdTargetCommandCount;
-  if (
-    legacyWealdCount !== undefined &&
-    (!weald || save.rulesVersion !== "core-quest-r275" || legacyWealdCount > commands.length)
-  )
-    throw new Error("旧 Weald 目标数口径的命令范围与存档版本或日志不一致");
-  const mainStart = {
+  if (legacyWealdCount !== undefined && (!weald || legacyWealdCount > commands.length))
+    throw new Error("旧 Weald 目标数口径的命令范围与日志不一致");
+  const start = {
     ...save.start,
     coreMonsterHeaderRules: coreHeaders,
     collectorPlacementRules: collectorPlacement,
@@ -496,14 +424,7 @@ export function loadQuestSave(
     shufflingHorrorRules,
     darkestMidBossResolution,
     ancestorReplicationRules,
-    ...(legacySave && commands.length ? { legacyCardReviewCommandCount: commands.length } : {}),
-    ...(weald && save.rulesVersion !== "core-quest-r275"
-      ? { legacyWealdTargetCommandCount: commands.length }
-      : {}),
   };
-  if (legacyCoveCurioRangeInvalid(mainStart, commands.length))
-    throw new Error("旧 Cove 奇物口径与内容包或命令范围不一致，未替换当前进度");
-  const start = legacyCoveQuestStart(mainStart, commands.length, save.snapshot);
   const restored = replay(start, commands, sources);
   if (
     save.campaignLevel !== undefined &&
@@ -520,33 +441,8 @@ export function loadQuestSave(
       throw new Error("存档快照与回放不一致，或游戏数据版本已变化；未替换当前进度");
     return { ...restored, start, commands };
   }
-  const restoredKey = canonicalReplay(restored.game, legacySave);
-  const snapshot = upgradeLegacyCoveQuestSnapshot(
-    upgradeFundraiserPrompt(
-      upgradeLegacyCatalogRules(
-        save.snapshot,
-        restored.game,
-        (a, b) => canonical(a) === canonical(b),
-        oldIds,
-      ),
-    ),
-    restored.game,
-  );
-  let snapshotKey = canonical(
-    upgradeFallenHeroSnapshot(upgradeNomadPrompt(snapshot, restored.game), restored.game),
-  );
-  if (restoredKey !== snapshotKey) {
-    const legacyCove = legacyCoveMonsterSnapshot(restored.game, save.snapshot);
-    if (legacyCove && canonicalReplay(legacyCove, legacySave) === snapshotKey)
-      snapshotKey = restoredKey;
-  }
-  if (restoredKey !== snapshotKey)
-    snapshotKey = canonical(
-      upgradeFallenHeroSnapshot(
-        upgradeNomadPrompt(upgradeTrinketR127Metadata(snapshot), restored.game),
-        restored.game,
-      ),
-    );
+  const restoredKey = canonicalReplay(restored.game, false);
+  let snapshotKey = canonical(upgradeFallenHeroSnapshot(save.snapshot, restored.game));
   if (restoredKey !== snapshotKey && save.start.questId === "quest:p019") {
     const previousGame = save.snapshot as GameState | null;
     const previousDungeon = previousGame?.dungeon;
@@ -573,20 +469,9 @@ export function loadQuestSave(
               : {}),
           },
         };
-        const legacySnapshot = previousDungeon
-          ? {
-              ...previousGame,
-              dungeon: upgradeLegacyCoreBossDungeon(
-                previousDungeon,
-                d,
-                (a, b) => canonical(a) === canonical(b),
-              ),
-            }
-          : save.snapshot;
-        // 旧日志必须先完整匹配；仅固定入口字段/占位计划可升级，玩家、待选与RNG仍逐项相等。
         if (
-          canonicalReplay(legacy, legacySave) === canonical(legacySnapshot) &&
-          canonicalReplay(upgraded, legacySave) === restoredKey
+          canonicalReplay(legacy, false) === canonical(save.snapshot) &&
+          canonicalReplay(upgraded, false) === restoredKey
         ) {
           snapshotKey = restoredKey;
         }

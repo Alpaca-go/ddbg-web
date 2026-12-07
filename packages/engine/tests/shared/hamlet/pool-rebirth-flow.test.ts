@@ -123,7 +123,7 @@ it("seed916公开探索/真实重生池战斗死亡胜利→选择复活→免�
   checkpoint();
 }, 60000);
 
-it("R-150放弃后机会消耗，后续命令不重新展示且旧选择原子拒绝", () => {
+it("放弃后机会消耗，后续命令不重新展示且旧选择原子拒绝", () => {
   const { game } = journey(),
     choice = game.dungeon!.pending!;
   const declined = ok(game, {
@@ -143,7 +143,7 @@ it("R-150放弃后机会消耗，后续命令不重新展示且旧选择原子�
   expect(repeated.state).toBe(continued);
 });
 
-it("R-152零等待代币也能选择复活英雄，普通新招募不会出现在选项", () => {
+it("零等待代币也能选择复活英雄，普通新招募不会出现在选项", () => {
   const { game } = journey(),
     choice = game.dungeon!.pending!;
   const revived = ok(game, {
@@ -166,7 +166,7 @@ it("R-152零等待代币也能选择复活英雄，普通新招募不会出现�
   expect(joined.dungeon!.campaignFailure).toBeUndefined();
 });
 
-it("R-151付款死亡边界：三名存活队员全死也完成复活，旧机会不重新开启", () => {
+it("付款死亡边界：三名存活队员全死也完成复活，旧机会不重新开启", () => {
   const { game } = journey(),
     d = game.dungeon!,
     choice = d.pending!;

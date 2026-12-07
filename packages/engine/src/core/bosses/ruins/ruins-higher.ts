@@ -24,7 +24,7 @@ const threat = (kind: Kind, amount: number, source: string): HigherRuinsThreat =
   kind,
   amount,
   sourceAbilityCardId: source,
-  rulesRef: ["R11", "R32–35", source],
+  rulesRef: [source],
 });
 
 export const higherRuinsBossScripts: readonly BossScriptDefinition[] = [

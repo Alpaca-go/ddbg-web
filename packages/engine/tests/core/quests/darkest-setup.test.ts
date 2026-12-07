@@ -24,7 +24,7 @@ function ok(game: GameState, command: Command) {
   return result;
 }
 
-it("R36 两张16房图均可选，唯一目标只能洗入三 Boss 位，三枚挖掘点仍在完整池内", () => {
+it("两张16房图均可选，唯一目标只能洗入三 Boss 位，三枚挖掘点仍在完整池内", () => {
   const kinds = basicQuests
     .find((q) => q.id === "quest:p016")!
     .distribution.counts.flatMap((c) => Array.from({ length: c.count }, () => c.kind));
@@ -214,7 +214,7 @@ it("最暗普通/目标房都保留正确房间牌，缺几何不替换为Ruins�
   }
 });
 
-it("R-266 挖掘点先完整掷四骰，再从20颗里弃4颗，继续原休息待选", () => {
+it("挖掘点先完整掷四骰，再从20颗里弃4颗，继续原休息待选", () => {
   const game = excavationFixture();
   let result = ok(game, { type: "resolveDungeonRoom", inventoryOverflow: true });
   for (let i = 0; result.pendingChoice && !result.state.inventoryOverflowHold && i < 10; i++) {

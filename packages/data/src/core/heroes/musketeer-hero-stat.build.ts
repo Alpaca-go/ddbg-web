@@ -20,7 +20,7 @@ const STAT_FRONT =
 const STAT_BACK =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 1/MG_DD_08_EN_MUSKETEER/DD_EN_MUSKETEER_CARDS_100x180_Hero_STAT_BACK.pdf";
 
-/** 免疫栏标题装饰；不入词典，不参与 STAT 核实（R-048 / Q-107）。 */
+/** 免疫栏标题装饰；不入词典，不参与 STAT 核实。 */
 const musketeerAttributesSchema = z.strictObject({
   rawId: z.string().regex(/^hero_stat:musketeer:musketeer:p00[12]$/),
   face: z.enum(["front", "back"]),
@@ -31,7 +31,7 @@ const musketeerAttributesSchema = z.strictObject({
   speed: z.int().nonnegative(),
 });
 
-/** R-107：Musketeer 三面 STAT（MG_DD_08 包 p1–2；见 Q-107）。 */
+/** Musketeer 三面 STAT（MG_DD_08 包 p1–2）。 */
 const approvedMusketeerHeroStatsRows: readonly HeroAttributeApprovalRow[] = [
   ["hero_stat:musketeer:musketeer:p001", "front", "MUSKETEER", 1, 14, 0, 1],
   ["hero_stat:musketeer:musketeer:p001", "back", "MUSKETEER", 2, 19, 1, 1],
@@ -57,7 +57,6 @@ export const musketeerHeroStatCardSchema = musketeerAttributesSchema
       page: z.int().positive(),
     }),
     attributesVerified: z.literal(true),
-    approval: z.literal("kyries_review_2026-10-24"),
     /** 规则语义（新命名空间）：只放引擎要执行的解释，不放印刷原文。 */
     rules: musketeerHeroStatRulesSchema.optional(),
     lines: z.array(z.string()),
@@ -66,7 +65,7 @@ export const musketeerHeroStatCardSchema = musketeerAttributesSchema
   })
   .superRefine((card, ctx) => {
     if (card.rules?.higherConditionDefence && !readHigherHeroDefence(card))
-      ctx.addIssue({ code: "custom", message: "英雄防御超出逐卡核准（R-215）" });
+      ctx.addIssue({ code: "custom", message: "英雄防御超出逐卡核准" });
   });
 
 export type MusketeerHeroStatCard = z.infer<typeof musketeerHeroStatCardSchema>;
@@ -124,7 +123,6 @@ export function buildMusketeerHeroStats(
       id: `${attributes.rawId}:${attributes.face}`,
       source: { file: face.file, page: face.page },
       attributesVerified: true,
-      approval: "kyries_review_2026-10-24",
       ...(higherDefence ? { rules: { higherConditionDefence: higherDefence } } : {}),
       lines: face.lines.map((line) => line.text),
       icons: icons.map((entry) => {

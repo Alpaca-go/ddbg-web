@@ -25,7 +25,7 @@ function ectoplasmTargets<T extends MonsterCardView>(
   return updated;
 }
 
-/** R-275：续玩时更新后续遭遇的目录，已部署战斗保留其原始技能口径。 */
+/** 续玩时更新后续遭遇的目录，已部署战斗保留其原始技能口径。 */
 export function upgradeWealdExpeditionTargets(state: GameState): GameState {
   const dungeon = state.dungeon;
   const catalog = dungeon?.battleCatalog;

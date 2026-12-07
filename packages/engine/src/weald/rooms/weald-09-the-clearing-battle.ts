@@ -6,7 +6,7 @@ import { isLivingCombatMonster } from "../quests/necrotic-fungus";
 import { wealdMechanicsActive } from "../mechanics";
 import { wealdOrdinaryRoomEffectActive } from "./stygian-room-effects";
 
-/** R-234／R-238：B 区英雄压力恢复，复用共用结束回合原语。 */
+/** B 区英雄压力恢复，复用共用结束回合原语。 */
 export function enableClearingHeroes(state: GameState): GameState {
   if (
     !wealdMechanicsActive(state) ||
@@ -33,7 +33,7 @@ export function enableClearingMonsters(state: GameState): GameState {
   return { ...state, battle: { ...state.battle!, wealdClearingMonsters: true } };
 }
 
-/** R-234／R-238／R-260：随机移除的未拾箱回本次地牢可用池，不算拾取。 */
+/** 随机移除的未拾箱回本次地牢可用池，不算拾取。 */
 export function endTurnClearingMonster(
   state: GameState,
   actorId: string,

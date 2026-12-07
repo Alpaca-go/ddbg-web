@@ -49,7 +49,7 @@ function naturalHamletQuest(
       optionId: r.pendingChoice.options[0]!.id,
     });
   step({ type: "finishReturnToHamlet" });
-  // 战斗可能改变姿态；按 R-093 用公开命令恢复场景需要的当天行动顺序。
+  // 战斗可能改变姿态； 用公开命令恢复场景需要的当天行动顺序。
   step({ type: "setHamletStances", heroIds: ["hero-0", "hero-1", "hero-2", "hero-3"] });
   step({ type: "upgradeHamletBuilding", building: "abbey" });
   step({ type: "drawHamletEvent" });

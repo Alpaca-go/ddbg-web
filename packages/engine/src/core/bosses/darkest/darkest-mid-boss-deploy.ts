@@ -187,7 +187,7 @@ function roomLabel(plan: StoredDarkestBossEncounterPlan): string {
   return plan.roomCardId;
 }
 
-/** R36/R-048：bossDeployment 已记录 → inBattle 占位 BattleState；须再显式 startBattle 洗先攻。 */
+/** bossDeployment 已记录 → inBattle 占位 BattleState；须再显式 startBattle 洗先攻。 */
 export function deployDarkestMidBoss(state: GameState): ApplyResult {
   const d = state.dungeon;
   const plan = d?.darkest?.bossEncounterPlan;

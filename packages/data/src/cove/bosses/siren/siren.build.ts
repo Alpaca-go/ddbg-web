@@ -2,7 +2,7 @@ import type { CoveSirenContent } from "./siren";
 import type { CoveSirenHigherContent } from "./siren-higher";
 
 const pendingRuleDetails = [
-  "Siren 完整技能 AI / 非 Devour·Pressure 召唤仍 hold（R38–R39）",
+  "Siren 完整技能 AI / 非 Devour·Pressure 召唤仍待接入",
   "Drowned Thrall · The Revenge 结算后「10」生命效果待确认",
   "Pelagic Guardian · Octosestus 2t 副效与 Barnacle Barrier 护盾语义待确认",
   "Pelagic Shaman · Call of the Deep 治疗 9 / 技能 3 选招骰表待确认",

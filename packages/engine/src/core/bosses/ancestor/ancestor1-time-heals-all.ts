@@ -118,7 +118,7 @@ function selectMostWoundedAlly(
       return rejectBattleCommand(state, "Time Heals All 需要已核实的友方伤口数值");
   }
 
-  // R-284：优先选 Most Wounded；受伤相同按最近距离收窄，同距离再以种子随机决定。
+  // 优先选 Most Wounded；受伤相同按最近距离收窄，同距离再以种子随机决定。
   const maxWounds = Math.max(...allies.map((monster) => monster.wounds));
   let candidates = allies.filter((monster) => monster.wounds === maxWounds);
   if (candidates.length > 1) {
@@ -146,8 +146,8 @@ function selectMostWoundedAlly(
 }
 
 /**
- * R-284：姿态轨全满时强制使用 Time Heals All：
- * 照 R-023 先锁定 Most Wounded 友方；超出射程 1 时按 Speed 向射程内移动，
+ * 姿态轨全满时强制使用 Time Heals All：
+ * 照 先锁定 Most Wounded 友方；超出射程 1 时按 Speed 向射程内移动，
  * 到达射程内则治疗 10，否则尽量靠近后结束行动。多个同等候选以种子随机决定。
  */
 export function applyAncestor1TimeHealsAll(state: GameState, actorId: string): ApplyResult {

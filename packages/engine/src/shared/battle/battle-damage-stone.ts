@@ -14,7 +14,7 @@ import {
 } from "../../../../data/src/core/trinkets/attack-trinket-rules";
 
 export const DAMAGE_STONE_ID = "trinket:p007";
-/** R26 / R-026：正伤害才触发，不把DoT或已有伤口差当成伤害。 */
+/** 正伤害才触发，不把DoT或已有伤口差当成伤害。 */
 export function damageStoneHealthEffects(
   prefix: SkillPrefix | undefined,
   effects: readonly SkillHealthEffect[],

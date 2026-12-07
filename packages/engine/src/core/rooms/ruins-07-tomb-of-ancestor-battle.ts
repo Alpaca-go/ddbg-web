@@ -9,7 +9,7 @@ export const ANCESTOR_CONDITIONS: readonly StatusKind[] = [
   "stun",
   "mark",
 ];
-/** R-065/067：仅当前区域中的英雄；不把免疫存入角色，离区自然失效。 */
+/** 仅当前区域中的英雄；不把免疫存入角色，离区自然失效。 */
 export function ancestorGlory(
   areas: readonly BattleArea[],
   entity: { readonly side?: string; readonly areaId?: string },

@@ -16,7 +16,7 @@ const readCard = (category: string, page: string): MonsterCardView =>
       "utf8",
     ),
   ).cards.find((card: MonsterCardView) => card.id === `${category}:${page}`);
-// 官方 R22 明示的分组与 Speed；仅黄金夹具，不开放完整卡池。
+// 官方 明示的分组与 Speed；仅黄金夹具，不开放完整卡池。
 const defender: MonsterCardView = {
   ...readCard("monster_medium", "p010"),
   speed: 1,
@@ -75,7 +75,7 @@ const entity = (
   ...(monster ? { stanceSlots: 1 as const } : {}),
 });
 function setup(seed: number): GameState {
-  // 测试几何只保留 R22–23 的距离关系，不冒充正式房间部署。
+  // 测试几何只保留 的距离关系，不冒充正式房间部署。
   const initial = createBattleState(seed, {
     entities: [
       entity("crusader", "aggressive", "b"),
@@ -115,9 +115,9 @@ function setup(seed: number): GameState {
   };
 }
 describe("完整官方怪物黄金例子", () => {
-  it("G-04 / R22–23：固定选招、最远平局、Speed、Pull 及一次攻击续接", () => {
-    // R22 未指定光照，先核对其原始 Acc 5 − Dodge 1 的全部骰面。
-    // 命令场景另外显式选光照 4，因此掷 1 按 R-002 暴击 5，不忽略光照。
+  it("G-04：固定选招、最远平局、Speed、Pull 及一次攻击续接", () => {
+    // 未指定光照，先核对其原始 Acc 5 − Dodge 1 的全部骰面。
+    // 命令场景另外显式选光照 4，因此掷 1 暴击 5，不忽略光照。
     for (let roll = 1; roll <= 10; roll++) {
       const baseline = resolveMonsterSkill(
         defender,

@@ -154,7 +154,7 @@ it("Lacerate slot 1：Closest · range 1 · Acc 11 · verified bleed 3/3t", () =
   });
 });
 
-it("Undulations / Echoing Disassembly 已有几何命令；generic resolve 不走 R-048 未验证门", () => {
+it("Undulations / Echoing Disassembly 已有几何命令；generic resolve 不走 未验证门", () => {
   const card = shufflingHorrorCard();
   for (const slot of [2, 3] as const) {
     expect(readMonsterAttackView(card, slot).status).toBe("ready");

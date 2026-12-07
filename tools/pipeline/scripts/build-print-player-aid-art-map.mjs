@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Promote extract player_aid → apps/web player-aid-print-art-map.json.
- * Page order + TrimBox 70×120mm (198.43×340.16pt) from raw extract; R-048.
+ * Page order + TrimBox 70×120mm (198.43×340.16pt) from raw extract.
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
@@ -41,7 +41,7 @@ function backPngRelFromFront(frontPngRel) {
 const raw = JSON.parse(readFileSync(rawPath, "utf8"));
 const byId = new Map(raw.cards.map((c) => [c.id, c]));
 
-/** 规格书 §18：p001 = AID-Prov / AID-Expl；p005 = AID-Rooms / AID-Cond（R-049）。 */
+/** 规格书 §18：p001 = AID-Prov / AID-Expl；p005 = AID-Rooms / AID-Cond。 */
 const ENABLED = [
   { id: "player_aid:p001", design: "provisions", reviewVerdict: "extract_trim_and_spec_aid_prov" },
   { id: "player_aid:p005", design: "rooms", reviewVerdict: "extract_trim_and_spec_aid_rooms" },
@@ -87,10 +87,10 @@ const map = {
   schema: "ddbg.print-player-aid-art-map.v1",
   source: {
     raw: "packages/data/extract/corebox/raw/player_aid.json",
-    geometry: "TrimBox 70×120mm = 198.43×340.16pt (same deck as 70×120 quest cards, R-048)",
+    geometry: "TrimBox 70×120mm = 198.43×340.16pt (same deck as 70×120 quest cards)",
     trimBoxPt: TRIM,
     exportScript: "tools/pipeline/scripts/export-print-card-art.mjs",
-    rulesRef: "docs/spec/core-rules-spec-v0.2.md §18.1–18.4 AID-Prov/Expl/Rooms/Cond; R-049",
+    rulesRef: "docs/spec/core-rules-spec-v0.2.md §18.1–18.4 AID-Prov/Expl/Rooms/Cond",
     reviewedAt: "2026-10-28",
     notes: [
       "player_aid:p001 FRONT p1 = Provisions；BACK p1 = Exploration（各 4 副本同面）。",
@@ -101,7 +101,7 @@ const map = {
   },
   cards,
   pendingConfirmation: [
-    "DD_COREBOX_DICE_D6_Provision.pdf dice_net：不接逐面 PNG map（展开图面序与桌面骰模几何待 Kyries 确认，R-048）。",
+    "DD_COREBOX_DICE_D6_Provision.pdf dice_net：不接逐面 PNG map（展开图面序与桌面骰模几何待确认）。",
   ],
 };
 

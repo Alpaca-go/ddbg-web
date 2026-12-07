@@ -22,7 +22,7 @@ const scripts: BossScriptDefinition[] = COVE_DROWNED_CREW_HIGHER_CONTENT.cards.m
     displayName: `Drowned Crew ${card.level === 2 ? "II" : "III"}`,
     rules: DEFAULT_BOSS_BATTLE_RULES,
     notes:
-      "R38：先攻 2、ACTIONS / Round: 2；All Hands On Deck 已声明；Shanties / Repay 威胁运行时已接（召唤落点 hold）。",
+      "先攻 2、ACTIONS / Round: 2；All Hands On Deck 已声明；Shanties / Repay 威胁运行时已接（召唤落点待接入）。",
     combatEntry: {
       descriptionAbilityCardId: card.abilities.descriptionCardId,
       combatAbilityCardId: card.abilities.combatCardId,
@@ -45,7 +45,7 @@ const scripts: BossScriptDefinition[] = COVE_DROWNED_CREW_HIGHER_CONTENT.cards.m
             value: {
               summonMonsterCardId: card.abilities.anchormanSummonCardId,
               miniaturePlacement: "stanceArea",
-              rulesRef: ["R31", "R-034", "R38", card.abilities.combatCardId],
+              rulesRef: [card.abilities.combatCardId],
             },
           };
         }

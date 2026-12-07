@@ -8,7 +8,7 @@ import {
 import { selectMonsterSkill } from "../../../../src/shared/core/monster-stance";
 import { readPrintedRange, readPrintedTargets } from "../../../../src/core/heroes/hero-skill";
 
-it("R-261 核准属性／抗性与全姿态十面选招，Nest 不伪造主动技能", () => {
+it("核准属性／抗性与全姿态十面选招，Nest 不伪造主动技能", () => {
   const before = structuredClone(content);
   const [shrieker, nest] = buildShriekerICombatCatalog({ nestInPlay: true });
   expect(shrieker).toMatchObject({
@@ -58,7 +58,7 @@ it.each([
   [2, 1, 4, 2, 4, 1],
   [3, 2, 2, 1, 2, 1],
 ])(
-  "R-261 技能 %i 的范围／目标数及普通／暴击／未命中由共用结算器读取",
+  "技能 %i 的范围／目标数及普通／暴击／未命中由共用结算器读取",
   (slot, range, targets, damage, critDamage, crit) => {
     const [shrieker] = buildShriekerICombatCatalog({ nestInPlay: false });
     const attack = readMonsterAttackView(shrieker!, slot);
@@ -102,7 +102,7 @@ it.each([
   },
 );
 
-it("R-261 Peck／Regurgitate 的效果计划不丢流血、减益或疾病；Nest 替代能力显式拒绝", () => {
+it("Peck／Regurgitate 的效果计划不丢流血、减益或疾病；Nest 替代能力显式拒绝", () => {
   const [base] = buildShriekerICombatCatalog({ nestInPlay: false });
   expect(base!.skills[0]!.rules!.effects!.effects).toEqual([
     { type: "shuffle", scope: "self", direction: "pull", distance: 1 },
@@ -122,7 +122,7 @@ it("R-261 Peck／Regurgitate 的效果计划不丢流血、减益或疾病；Nes
   expect(resolveMonsterSkill(withNest!, 2, combat, 5).status).toBe("refused");
 });
 
-it("R-262 明确落空时自身治疗仍执行，飞行替代不再产生 Push 意图", () => {
+it("明确落空时自身治疗仍执行，飞行替代不再产生 Push 意图", () => {
   const [card] = buildShriekerICombatCatalog({ nestInPlay: true, nestFlightApproved: true });
   const result = resolveMonsterSkill(
     card!,

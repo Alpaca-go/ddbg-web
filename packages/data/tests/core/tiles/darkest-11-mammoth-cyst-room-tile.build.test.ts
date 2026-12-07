@@ -19,7 +19,7 @@ const raw = (name: string) =>
     ),
   );
 
-it("R-164：J/L容量2、H容量5与八姿态确定性生成；紫星仅保存印刷信息", () => {
+it("J/L容量2、H容量5与八姿态确定性生成；紫星仅保存印刷信息", () => {
   const source = raw("dungeon_tile"),
     before = structuredClone(source);
   expect(buildRoomTileGeometry(source)).toEqual(geometry);

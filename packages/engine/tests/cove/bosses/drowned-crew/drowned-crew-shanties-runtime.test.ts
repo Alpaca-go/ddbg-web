@@ -69,7 +69,7 @@ function hauntedShantiesBattle(
   };
 }
 
-describe("Haunted Shanties 同生命值结算（Q-196）", () => {
+describe("Haunted Shanties 同生命值结算", () => {
   const rear = monster("rear", "support");
   const front = { ...monster("front", "defensive"), wounds: 3 };
   const lowerLife = monster("lower-life", "aggressive", 4);
@@ -100,7 +100,7 @@ describe("Haunted Shanties 同生命值结算（Q-196）", () => {
     const result = applyDrownedCrewShantiesOnBattleStart(state);
     expect(result.state).toBe(state);
     expect(result.events).toEqual([
-      { type: "dungeonUpdated", message: "Haunted Shanties：最高 Life 并列，Guard 分配待 Q-196" },
+      { type: "dungeonUpdated", message: "Haunted Shanties：最高 Life 并列，Guard 分配规则待确认" },
     ]);
   });
 });

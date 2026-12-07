@@ -82,7 +82,7 @@ function beginProvisionDiscard(state: GameState, events: GameEvent[]): ApplyResu
   };
 }
 
-/** R-205：任务补给溢出时由玩家选择丢弃哪些既有补给。 */
+/** 任务补给溢出时由玩家选择丢弃哪些既有补给。 */
 export function chooseProvisionDiscard(
   state: GameState,
   choiceId: string,
@@ -136,7 +136,7 @@ export function chooseProvisionDiscard(
   ]);
 }
 
-/** R12/R37：常规八颗；R-087掷前取消两颗。Wild/Radiant自选不消费RNG，R-041奖励逐颗加入至16。 */
+/** 常规八颗掷前取消两颗。Wild/Radiant自选不消费RNG奖励逐颗加入至16。 */
 export function setupDungeonProvisions(
   state: GameState,
   command: Extract<Command, { type: "rollDungeonProvisions" | "resolveChoice" }>,
@@ -443,7 +443,7 @@ export function setupDungeonProvisions(
         else pool.push({ id, face });
       }
     }
-    // R-041：常规每人2颗之后，按姿态顺序逐颗加入奖励骰；满16停，多余作废；奖励不受Radiant自选影响。
+    // 常规每人2颗之后，按姿态顺序逐颗加入奖励骰；满16停，多余作废；奖励不受Radiant自选影响。
     let remainingSlots = 16 - (pool.length + choices.length);
     const heroes = d.heroes.map((hero) => {
       const bonus = hero.nextQuestProvisionDice;

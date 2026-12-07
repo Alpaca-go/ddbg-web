@@ -54,13 +54,13 @@ export const taskSources: CoreQuestSources = withWarrensQuestSources({
   },
 });
 
-/** R-215 之前的固定属性目录。只供旧档完整回放，绝不读取存档自带的属性作规则。 */
+/** 之前的固定属性目录。只供旧档完整回放，绝不读取存档自带的属性作规则。 */
 export const preHeroStatReviewTaskSources: CoreQuestSources = {
   ...taskSources,
   catalog: {
     ...taskSources.catalog,
     heroStats: taskSources.catalog.heroStats.map((stat) => {
-      // 复核批次按已核准卡身份识别；审阅日期只留在数据里作审核出处，不参与分支。
+      // 复核批次按已核准卡身份识别。
       const key = stat.rawId && stat.face ? `${stat.rawId}:${stat.face}` : undefined;
       if (!stat.rules?.higherConditionDefence || !key || !isRevisedHigherDefence(key)) return stat;
       const { higherConditionDefence: reviewed, ...rulesRest } = stat.rules ?? {};
@@ -74,7 +74,6 @@ export const preHeroStatReviewTaskSources: CoreQuestSources = {
               resistances: ["stun"],
               immunities: [],
               source: "print_front",
-              approval: "kyries_review_2026-10-24",
             },
           },
         };
@@ -88,7 +87,6 @@ export const preHeroStatReviewTaskSources: CoreQuestSources = {
               resistances: ["blight"],
               immunities: reviewed?.immunities ?? [],
               source: reviewed?.source ?? "print_front",
-              approval: "kyries_review_2026-11-08",
             },
           },
         };
@@ -217,7 +215,7 @@ export const previousTaskSources: CoreQuestSources = {
   catalog: { ...legacyTaskSources.catalog, ...previousQuestBattleData },
 };
 
-/** 六英雄正式目录（赏金猎人+瘟疫医生）；R-095 扩八英雄后作旧档迁移可信来源。 */
+/** 六英雄正式目录（赏金猎人+瘟疫医生） 扩八英雄后作旧档迁移可信来源。 */
 export const sixHeroTaskSources: CoreQuestSources = {
   ...legacyTaskSources,
   catalog: { ...legacyTaskSources.catalog, ...sixHeroQuestBattleData },

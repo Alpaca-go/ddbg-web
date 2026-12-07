@@ -11,7 +11,7 @@ import {
   pickQuestMapLayout,
 } from "../../../src/shared/quests/quest-map-pairing";
 
-describe("QuestMap 选图配对（R-116）", () => {
+describe("QuestMap 选图配对", () => {
   const layouts = coreQuestMapLayouts();
 
   it("8 代币遗迹任务不选 16 槽 p11/p12", () => {
@@ -53,14 +53,14 @@ describe("QuestMap 选图配对（R-116）", () => {
     expect(layout.source.page).not.toBe(12);
   });
 
-  it("R-120：16 代币最暗地牢 Boss 任务配对 confirmed p11/p12", () => {
+  it("16 代币最暗地牢 Boss 任务配对 confirmed p11/p12", () => {
     const quest = basicQuests.find((q) => q.id === "quest:p016")!;
     const layout = pickEmbarkQuestMapLayout(asQuestMapPairingQuest(quest), 3, 0, layouts);
     expect(layout.review).toBe("confirmed");
     expect(["quest_map:p011", "quest_map:p012"]).toContain(layout.id);
   });
 
-  it("R-250：Weald 八代币任务共用核心 confirmed 八槽图，不选 p11/p12", () => {
+  it("Weald 八代币任务共用核心 confirmed 八槽图，不选 p11/p12", () => {
     const quest = basicQuests.find((q) => q.id === "quest:weald:p005")!;
     const pairing = asQuestMapPairingQuest(quest);
     expect(quest.expeditionRegion).toBe("weald");
@@ -76,7 +76,7 @@ describe("QuestMap 选图配对（R-116）", () => {
     expect(isQuestMapPageHardBind(quest.id, layout)).toBe(false);
   });
 
-  it("出征在 confirmed 八槽池中稳定择一（R-123 / R-116）", () => {
+  it("出征在 confirmed 八槽池中稳定择一", () => {
     const quest = basicQuests.find((q) => q.id === "quest:p001")!;
     const compatible = compatibleQuestMapLayouts(asQuestMapPairingQuest(quest), layouts);
     expect(compatible.every((l) => l.review === "confirmed")).toBe(true);

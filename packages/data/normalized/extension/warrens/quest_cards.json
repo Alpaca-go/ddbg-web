@@ -24,7 +24,7 @@
       "specialRuleLines": [],
       "distribution": {
         "questId": "quest:warrens:p001",
-        "source": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf p1; Q-WARRENS-01（be78e95113→lair 待印核）; 0fd90af65e→dark (R-110); 共享 hash 见 Weald R-240",
+        "source": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf p1",
         "counts": [
           {
             "kind": "empty",
@@ -53,8 +53,8 @@
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
         "page": 1
       },
-      "verifiedRules": ["Q-WARRENS-00", "Q-WARRENS-01"],
-      "pendingConfirmation": ["Q-WARRENS-01"]
+      "rulesVerified": false,
+      "pendingConfirmation": ["房间分布专属图标待印核"]
     },
     {
       "id": "quest:warrens:p002",
@@ -78,7 +78,7 @@
       "specialRuleLines": [],
       "distribution": {
         "questId": "quest:warrens:p002",
-        "source": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf p2; Q-WARRENS-02（7b075a3925→dark 待印核）",
+        "source": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf p2",
         "counts": [
           {
             "kind": "empty",
@@ -111,8 +111,8 @@
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
         "page": 2
       },
-      "verifiedRules": ["Q-WARRENS-00", "Q-WARRENS-02"],
-      "pendingConfirmation": ["Q-WARRENS-02"]
+      "rulesVerified": false,
+      "pendingConfirmation": ["任务特殊规则与分布图标待印核"]
     },
     {
       "id": "quest:warrens:p003",
@@ -154,7 +154,7 @@
       ],
       "distribution": {
         "questId": "quest:warrens:p003",
-        "source": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf p3; Q-WARRENS-03（365b7941a4→curio）/ Q-WARRENS-04（e473d2b695→treasure）待印核",
+        "source": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf p3",
         "counts": [
           {
             "kind": "empty",
@@ -187,8 +187,8 @@
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
         "page": 3
       },
-      "verifiedRules": ["Q-WARRENS-00", "Q-WARRENS-03", "Q-WARRENS-04"],
-      "pendingConfirmation": ["Q-WARRENS-03", "Q-WARRENS-04"]
+      "rulesVerified": false,
+      "pendingConfirmation": ["任务饰品奖励与分布图标待印核"]
     },
     {
       "id": "quest:warrens:p004",
@@ -221,7 +221,7 @@
       ],
       "distribution": {
         "questId": "quest:warrens:p004",
-        "source": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf p4; Q-WARRENS-05（f1011c773e→empty）/ Q-WARRENS-06（目标房 room:warrens:p008 待 #838）",
+        "source": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf p4",
         "counts": [
           {
             "kind": "objective",
@@ -250,8 +250,8 @@
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
         "page": 4
       },
-      "verifiedRules": ["Q-WARRENS-00", "Q-WARRENS-05", "Q-WARRENS-06"],
-      "pendingConfirmation": ["Q-WARRENS-05", "Q-WARRENS-06"]
+      "rulesVerified": false,
+      "pendingConfirmation": ["任务目标房绑定与分布图标待印核"]
     },
     {
       "id": "quest:warrens:p005",
@@ -283,7 +283,7 @@
       ],
       "distribution": {
         "questId": "quest:warrens:p005",
-        "source": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf p5; Q-WARRENS-05 / Q-WARRENS-07（room:warrens:p006 待 #838）",
+        "source": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf p5",
         "counts": [
           {
             "kind": "objective",
@@ -312,8 +312,8 @@
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
         "page": 5
       },
-      "verifiedRules": ["Q-WARRENS-00", "Q-WARRENS-05", "Q-WARRENS-07"],
-      "pendingConfirmation": ["Q-WARRENS-05", "Q-WARRENS-06", "Q-WARRENS-07"]
+      "rulesVerified": false,
+      "pendingConfirmation": ["任务目标房绑定与拆除规则待印核"]
     }
   ]
 }

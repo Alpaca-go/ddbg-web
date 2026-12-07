@@ -199,7 +199,7 @@ it("回村洗回弃牌及升幕饰品牌池切换保留驿站持牌", () => {
   expect(trinketPoolProblem(switched, d.heroes)).toBeNull();
 });
 
-it("R-148也能从已在驿站的英雄取回原牌，同步完整记录和持牌投影", () => {
+it("也能从已在驿站的英雄取回原牌，同步完整记录和持牌投影", () => {
   const { d } = fixture(),
     reserve = d.stagecoachHeroes![0]!;
   const fallen = {
@@ -317,7 +317,7 @@ it("复活当前死者时保留原四人队伍的死亡槽，驿站英雄使用�
   expect(stagecoachHoldingsProblem(result.dungeon)).toBeNull();
 });
 
-it("R-151全队付款死亡后仍把目标英雄复活入驿站，不额外扣代币", () => {
+it("全队付款死亡后仍把目标英雄复活入驿站，不额外扣代币", () => {
   const { source } = fixture(),
     d = source.dungeon;
   const cards = d.resolveCards.filter((c) => c.role === "affliction");

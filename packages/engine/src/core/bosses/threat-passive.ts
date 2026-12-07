@@ -136,7 +136,7 @@ export function sanitariumHealLifeDeltaFromBossThreat(script: BossScriptDefiniti
   return passive.healDelta;
 }
 
-/** R-226：揭示村庄事件前 d10 最低者的减益时长。 */
+/** 揭示村庄事件前 d10 最低者的减益时长。 */
 export function blackSheepDebuffTurnsFromBossThreat(script: BossScriptDefinition): number {
   const passive = runBossHook(script, "threatPassiveHamlet", {
     scriptId: script.id,

@@ -16,7 +16,7 @@ function shuffleEffects(entry: (typeof COVE_MONSTER_ATTACK_RULES)[number]) {
   ];
 }
 
-/** R-COVE-230、R-COVE-232：附加印刷核准语义；图标命名仍按 Q-186 停点。 */
+/** 附加印刷核准语义；未核实图标命名保持待审停点。 */
 export function attachVerifiedCoveMonster<
   T extends NormalizedMonsterMediumCard | NormalizedMonsterLargeCard,
 >(card: T): T {
@@ -33,7 +33,7 @@ export function attachVerifiedCoveMonster<
     !matchesCoveDefencePrint(card, profile) ||
     card.skills.length !== attacks.length
   )
-    throw new Error(`Cove R-COVE-230 卡身份不符：${card.id}`);
+    throw new Error(`Cove 怪物卡身份不符：${card.id}`);
   return {
     ...card,
     rules: {
@@ -62,7 +62,7 @@ export function attachVerifiedCoveMonster<
         ...(shuffle ? { effects: [...(rule.effects ?? []), ...shuffle] } : {}),
       };
       if (!entry || !matchesCoveAttackPrint(skill, entry))
-        throw new Error(`Cove R-COVE-230 技能卡面漂移：${card.id} / ${skill.slot}`);
+        throw new Error(`Cove 怪物技能卡面漂移：${card.id} / ${skill.slot}`);
       return {
         ...skill,
         target: entry.target,

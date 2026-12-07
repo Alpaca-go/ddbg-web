@@ -94,7 +94,7 @@ describe("Cove 威胁运行时", () => {
     }
   });
 
-  it("R-273：Cove 威胁地牢侧仅在 Cove 远征生效", () => {
+  it("Cove 威胁地牢侧仅在 Cove 远征生效", () => {
     const ruinsQuest = createCoreDungeonQuest(
       3,
       "quest:p003",

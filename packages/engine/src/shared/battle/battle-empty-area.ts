@@ -20,7 +20,7 @@ export type PlayHeroSkillEmptyAreaCommand = {
   readonly areaId: string;
 };
 
-/** R19–20 / R-025：真正空区域也消耗一次技能使用；没有目标结算或暴击压力。 */
+/** 真正空区域也消耗一次技能使用；没有目标结算或暴击压力。 */
 export function playHeroSkillEmptyArea(
   state: GameState,
   command: PlayHeroSkillEmptyAreaCommand,
@@ -68,7 +68,7 @@ export function playHeroSkillEmptyArea(
     probe.resolution,
   ]);
   if (statusProbe.status === "refused") return rejectBattleCommand(state, statusProbe.reason);
-  // R21：自身位移以技能目标区域为参照，不创建虚构目标角色。
+  // 自身位移以技能目标区域为参照，不创建虚构目标角色。
   const intent: ShuffleIntent | null = probe.resolution.actorShuffle
     ? { entityId: actor.id, relativeToAreaId: area.id, move: probe.resolution.actorShuffle }
     : null;
@@ -76,7 +76,7 @@ export function playHeroSkillEmptyArea(
     const shuffle = resolveShuffle(battle, intent);
     if (shuffle.status === "refused") return rejectBattleCommand(state, shuffle.reason);
   }
-  // R19：卡面有 Acc 才掷骰；没有目标时不把骰面判成命中 / 暴击。
+  // 卡面有 Acc 才掷骰；没有目标时不把骰面判成命中 / 暴击。
   const roll = hasHeroSkillRoll(skill, "Acc") ? nextBattleRoll(state.seed, battle.rngCursor) : null;
   const effects = roll === null ? probe : resolveHeroSkillEmptyAreaEffects(skill, combat, roll);
   const entities = battle.entities.map((e) =>

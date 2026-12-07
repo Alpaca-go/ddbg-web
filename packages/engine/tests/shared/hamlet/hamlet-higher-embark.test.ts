@@ -84,7 +84,7 @@ function upgradeHero0FillSlots(game: GameState) {
   return next;
 }
 
-it("升II后未装满2+HL技能槽拒绝出征；装满后可出征下一I级任务并保留II属性（R-051）", () => {
+it("升II后未装满2+HL技能槽拒绝出征；装满后可出征下一I级任务并保留II属性", () => {
   const before = structuredClone(baseline.game);
   const upgraded = upgradeHero0FillSlots(baseline.game);
   const shortSlots: GameState = {
@@ -132,7 +132,7 @@ it("升II后未装满2+HL技能槽拒绝出征；装满后可出征下一I级任
   expect(replayed).toEqual(embarked);
 }, 60000);
 
-it("II级英雄带4个装备技能可通过真实房间战斗交接（R-048、R-051、R-081）", () => {
+it("II级英雄带4个装备技能可通过真实房间战斗交接", () => {
   const catalog = coreQuestSources.catalog;
   const names = ["CRUSADER", "HELLION", "HIGHWAYMAN", "VESTAL"] as const;
   const heroes = names.map((name, i) => {

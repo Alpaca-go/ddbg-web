@@ -7,7 +7,7 @@ export const WEALD_BOSS_DESCRIPTION_CARD_ID: Record<
   Record<CampaignLevel, string | undefined>
 > = {
   hag: {
-    1: "boss_ability:weald:p013", // R-254：描述目录不依赖战斗脚本初始化顺序。
+    1: "boss_ability:weald:p013", // 描述目录不依赖战斗脚本初始化顺序。
     2: "boss_ability:weald:p014",
     3: "boss_ability:weald:p015",
   },

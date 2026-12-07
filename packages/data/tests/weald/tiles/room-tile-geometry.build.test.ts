@@ -15,7 +15,7 @@ const read = (file: string): unknown =>
 
 const builtTiles = buildWealdRoomTiles();
 
-describe("Weald 板块几何与部署（R-234–R-239、包隔离）", () => {
+describe("Weald 板块几何与部署（–包隔离）", () => {
   it("重建板块与发布目录一致", () => {
     expect(
       wealdRoomTileGeometryFileSchema.parse(
@@ -68,7 +68,7 @@ describe("Weald 板块几何与部署（R-234–R-239、包隔离）", () => {
     expectCounts(9, 6, 4, true);
   });
 
-  it("3 号与 8 号真菌位置按 R-236", () => {
+  it("3 号与 8 号真菌位置", () => {
     const three = builtTiles.tiles.find((t) => t.number === 3)!;
     expect(three.necroticFungusAreas).toEqual(["B", "G"]);
     const eight = builtTiles.tiles.find((t) => t.number === 8)!;

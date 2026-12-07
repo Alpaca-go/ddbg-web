@@ -36,7 +36,7 @@ import {
   naturalQuest,
 } from "../../../../packages/engine/tests/helpers/natural-quest";
 import { coreParty } from "../../../../packages/engine/tests/helpers/core-quest";
-it("R-215 仅在旧目录回放和新目录结果都匹配时更新旧存档", () => {
+it("仅在旧目录回放和新目录结果都匹配时更新旧存档", () => {
   const start = {
     seed: 1,
     questId: "quest:p001" as const,
@@ -188,7 +188,7 @@ it("Prophet I正式目录补齐后旧目录先严格验证，英雄篡改仍拒�
   expect(() => loadQuestSave(forged, taskSources, [preProphetTaskSources])).toThrow();
 }, 30000);
 
-it("R-176 Collector I 正式卡字段、旧目录严格迁移和篡改拒绝", () => {
+it("Collector I 正式卡字段、旧目录严格迁移和篡改拒绝", () => {
   expect(taskSources.catalog.monsters.find((c) => c.id === "monster_medium:p092")).toMatchObject({
     speed: 2,
     stanceGroups: [
@@ -232,7 +232,7 @@ it("R-176 Collector I 正式卡字段、旧目录严格迁移和篡改拒绝", (
   expect(() => loadQuestSave(save, taskSources, [preCollectorTaskSources])).toThrow();
 }, 30000);
 
-it("R-179 Fanatic I 正式卡字段、旧目录严格迁移和篡改拒绝", () => {
+it("Fanatic I 正式卡字段、旧目录严格迁移和篡改拒绝", () => {
   expect(taskSources.catalog.monsters.find((c) => c.id === "monster_large:p008")).toMatchObject({
     speed: 2,
     stanceGroups: [
@@ -277,7 +277,7 @@ it("R-179 Fanatic I 正式卡字段、旧目录严格迁移和篡改拒绝", () 
   expect(() => loadQuestSave(save, taskSources, [preFanaticTaskSources])).toThrow();
 }, 30000);
 
-// R-214：两张 Templar 的姿态分组和选招表分别核准，不能共用旧表。
+// 两张 Templar 的姿态分组和选招表分别核准，不能共用旧表。
 const templarsStanceExpect = {
   "monster_large:p014": {
     speed: 2,
@@ -348,7 +348,7 @@ const shufflingHorrorStanceExpect = {
   ],
 };
 
-it("R-185 Mammoth Cyst 正式卡字段、旧目录严格迁移和篡改拒绝", () => {
+it("Mammoth Cyst 正式卡字段、旧目录严格迁移和篡改拒绝", () => {
   expect(taskSources.catalog.monsters.find((c) => c.id === "monster_large:p016")).toMatchObject(
     mammothCystStanceExpect,
   );
@@ -410,7 +410,7 @@ const heartOfDarknessStanceExpect = {
   ],
 };
 
-it("R-187 最终战形态正式卡字段、旧目录严格迁移和篡改拒绝", () => {
+it("最终战形态正式卡字段、旧目录严格迁移和篡改拒绝", () => {
   for (const id of [
     "monster_medium:p105",
     "monster_medium:p106",
@@ -468,7 +468,7 @@ it("R-187 最终战形态正式卡字段、旧目录严格迁移和篡改拒绝"
   expect(() => loadQuestSave(save, taskSources, [preFinalBattleBossCatalogTaskSources])).toThrow();
 }, 30000);
 
-it("R-183 Shuffling Horror 正式卡字段、旧目录严格迁移和篡改拒绝", () => {
+it("Shuffling Horror 正式卡字段、旧目录严格迁移和篡改拒绝", () => {
   expect(taskSources.catalog.monsters.find((c) => c.id === "monster_large:p017")).toMatchObject(
     shufflingHorrorStanceExpect,
   );
@@ -503,7 +503,7 @@ it("R-183 Shuffling Horror 正式卡字段、旧目录严格迁移和篡改拒�
   expect(() => loadQuestSave(save, taskSources, [preShufflingHorrorTaskSources])).toThrow();
 }, 30000);
 
-it("R-181 Templars 正式卡字段、旧目录严格迁移和篡改拒绝", () => {
+it("Templars 正式卡字段、旧目录严格迁移和篡改拒绝", () => {
   for (const id of ["monster_large:p014", "monster_large:p015"] as const) {
     expect(taskSources.catalog.monsters.find((c) => c.id === id)).toMatchObject(
       templarsStanceExpect[id],

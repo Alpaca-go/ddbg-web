@@ -4,7 +4,7 @@ import { planCrowding } from "./crowding";
 import { createRng } from "./rng";
 import { shriekerINestAllowsEntry } from "../../weald/bosses/encounter";
 
-/** R-271：预演完成才提交位移和用于平局的 RNG；不占姿态、不洗先攻由调用方处理。 */
+/** 预演完成才提交位移和用于平局的 RNG；不占姿态、不洗先攻由调用方处理。 */
 export function planSummonCrowding(state: GameState, areaId: string, width: 1 | 2) {
   const battle = state.battle!;
   const random = (offset: number) => {

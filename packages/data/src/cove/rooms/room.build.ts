@@ -57,7 +57,6 @@ export function buildCoveRooms(raw: RawFile) {
       return {
         ...base,
         boss: false as const,
-        pendingReview: [],
       };
     const plain = lines.map(stripIcons).filter((line) => line.length > 0);
     if (!plain.some((line) => line === "BOSS"))
@@ -70,7 +69,6 @@ export function buildCoveRooms(raw: RawFile) {
         `印刷正文含独立一行「BOSS」（FRONT p${page}）`,
         `标题解析为「${name}」（p${page} 破折号标题行）`,
       ],
-      pendingReview: [],
     };
   });
   return coveRoomFileSchema.parse({ schema: "ddbg-cove-room-v0", cards });

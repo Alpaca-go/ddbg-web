@@ -61,7 +61,7 @@ it("四人各支付一次压力4，无侦察揭示、额外RNG或输入变动；
   ).toEqual(JSON.parse(JSON.stringify(result)));
 });
 
-it("压力10完成意志检定后才取回原卡，并按R-149清除付款人检定标记", () => {
+it("压力10完成意志检定后才取回原卡，并清除付款人检定标记", () => {
   let state = fixture();
   const d = state.dungeon!;
   state = {
@@ -189,7 +189,7 @@ it("存活者支付，已有死者不付款；低光照追加压力仍沿用被�
   expect(result.dungeon.heroes.slice(0, 4).map((h) => h.stress)).toEqual([2, 5, 5, 5]);
 });
 
-it("R-151四名付款者都心脏病死亡仍准备原牌归还，不自行判战役失败或执行驿站招募", () => {
+it("四名付款者都心脏病死亡仍准备原牌归还，不自行判战役失败或执行驿站招募", () => {
   const input = fixture(),
     d = input.dungeon!;
   const cards = d.resolveCards.filter((c) => c.role === "affliction");

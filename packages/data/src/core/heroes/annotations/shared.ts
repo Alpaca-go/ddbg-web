@@ -6,7 +6,7 @@ export function printedPageOf(id: string): number {
   return id.startsWith("hero_skill:musketeer:") ? page - 357 : page;
 }
 
-/** 效果行签名：图标按 key 归一，空白折叠；用于逐卡断言印刷行未漂移（R-048）。 */
+/** 效果行签名：图标按 key 归一，空白折叠；用于逐卡断言印刷行未漂移。 */
 export function lineSignature(line: readonly Segment[]): string {
   return line
     .map((s) => (s.type === "text" ? s.text : `{${s.icon.key}}`))

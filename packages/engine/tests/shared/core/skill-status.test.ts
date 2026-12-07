@@ -73,7 +73,7 @@ const command = (skill = card("p007")) => ({
   skillId: skill.id,
 });
 
-describe("完整 Nt 注解的技能状态接线（R19–21 / R-048）", () => {
+describe("完整 Nt 注解的技能状态接线", () => {
   it("真实 Stunning Blow 命中施加 Stun 1t；怪物下一回合弹出后跳过，不多掷骰", () => {
     const original = setup();
     const applied = applyCommand(original, command());

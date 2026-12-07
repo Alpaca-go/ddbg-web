@@ -8,10 +8,9 @@ export const carrionInfestationQuest = {
   roomsPerXp: 1,
   maxRooms: 3,
   expeditionRegion: "warrens" as const,
-  verifiedRuleRulings: ["Q-WARRENS-00"] as const,
   distribution: roomDistributionSchema.parse({
     questId: "quest:warrens:p007",
-    source: "Warrens QUEST FRONT p7; Q-WARRENS-10",
+    source: "Warrens QUEST FRONT p7",
     counts: [
       { kind: "objective", count: 3 },
       { kind: "curio", count: 1 },

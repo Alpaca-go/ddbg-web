@@ -9,7 +9,7 @@ import { triggerBattlePassive } from "../battle/battle-passive";
 import { healingForbidden } from "../battle/battle-healing";
 import { passiveHeal } from "./passive";
 
-/** R18 / R28：意志卡先触发，状态堆随后弹出；玩家选择只续接，不重掷触发骰。 */
+/** 意志卡先触发，状态堆随后弹出；玩家选择只续接，不重掷触发骰。 */
 export function beginResolveTurn(result: ApplyResult, actorId: string): ApplyResult {
   const battle = result.state.battle!;
   const actor = battle.entities.find((entity) => entity.id === actorId)!;
@@ -187,10 +187,10 @@ export function beginResolveTurn(result: ApplyResult, actorId: string): ApplyRes
     const position = stances.indexOf(actor.stance!);
     if (position < 0) return rejectBattleCommand(result.state, "意志姿态位置无效");
     const destination = position + (roll <= effect.forwardThrough ? -1 : 1);
-    if (destination < 0 || destination >= stances.length) return finish(); // R-057：尽头不移动。
+    if (destination < 0 || destination >= stances.length) return finish(); // 尽头不移动。
     const stance = stances[destination]!;
     const other = heroes.find((entity) => entity.stance === stance);
-    // R-257：空位直接进入；有存活英雄时才交换。
+    // 空位直接进入；有存活英雄时才交换。
     next = {
       ...next,
       entities: next.entities.map((entity) =>
@@ -214,7 +214,7 @@ export function beginResolveTurn(result: ApplyResult, actorId: string): ApplyRes
     provisions.some((provision) => !provision.id || !Object.hasOwn(labels, provision.face))
   )
     return rejectBattleCommand(result.state, "Selfish 缺已知补给池或池无效");
-  if (provisions.length === 0) return finish(); // R-057。
+  if (provisions.length === 0) return finish(); // 。
   const choice = {
     id: `resolve-provision:${next.choiceCursor}:${actorId}`,
     actorId,

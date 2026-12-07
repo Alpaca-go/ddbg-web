@@ -144,7 +144,7 @@ def load_corebox_icon_map() -> list[tuple[tuple[float, float], str]]:
 
 
 def align_sidearm_art(skill_cards: list[dict]) -> None:
-    # R-107 / Q-107：Sidearm 背面行尾与核心盒 Emboldening Vapours 背面英雄行尾同角色。
+    # Sidearm 背面行尾与核心盒 Emboldening Vapours 背面英雄行尾同角色。
     source = ROOT / "packages/data/extract/corebox/raw/hero_skill.json"
     core_cards = json.loads(source.read_text(encoding="utf-8"))["cards"]
     core_back = next(c for c in core_cards if c["id"] == "hero_skill:p142")["faces"]["back"]

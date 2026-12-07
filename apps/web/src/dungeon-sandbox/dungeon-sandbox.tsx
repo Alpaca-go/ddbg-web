@@ -20,7 +20,7 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
   const { game, events, commands, dispatch, reset, select, page, fixture, preview } =
     useDungeonStore();
   const d = game.dungeon!;
-  /** R9/R41 战役胜利是终局：替换战斗/探索台面，避免停在无命令可用的战场。 */
+  /** R9 战役胜利是终局：替换战斗/探索台面，避免停在无命令可用的战场。 */
   if (d.campaignVictory)
     return (
       <CampaignVictoryPanel
@@ -28,7 +28,7 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
         onNewCampaign={() => window.location.assign(campaignRestartUrl(window.location.href))}
       />
     );
-  /** R9/R25/R33/R-044 战役失败也是终局：与胜利面板对称，给「开新战役」。 */
+  /** R9 战役失败也是终局：与胜利面板对称，给「开新战役」。 */
   if (d.campaignFailure)
     return (
       <CampaignDefeatPanel

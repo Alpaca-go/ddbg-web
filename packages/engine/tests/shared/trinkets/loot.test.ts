@@ -85,7 +85,7 @@ const choose = (state: GameState, optionId: string) =>
     choiceId: state.battle!.pending!.choice.id,
     optionId,
   });
-describe("R17–18 / R25 / R-047 / R-059 有限宝箱", () => {
+describe("有限宝箱", () => {
   it("同种子洗池与先攻共用游标；缺区域拒绝，抽空不补代币", () => {
     const fixture = ready("doubleGold");
     const { loot: _loot, encounter: _encounter, ...battle } = fixture.battle!;

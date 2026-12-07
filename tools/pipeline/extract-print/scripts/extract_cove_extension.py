@@ -20,7 +20,7 @@ STAT_B = f"{COVE}/DD_EN_COVE_CARDS_100x180_Hero_STAT_BACK.pdf"
 K.PRINT_ROOT = ROOT / "ddbg-print"
 OUT = ROOT / "packages/data/extract/extension/cove"
 
-# TDH SKILLS FRONT：MAA p232–252、Flagellant p253–273（与 print-hero-18-art-catalog 登记一致，见 Q-105）。
+# TDH SKILLS FRONT：MAA p232–252、Flagellant p253–273（与 print-hero-18-art-catalog 登记一致）。
 SKILL_PAGES = list(range(232, 274))
 
 # Cove 英雄包 STAT p1–4；几何来自 TDH STAT 同序页（24–27），输出 file 用 Cove PDF。

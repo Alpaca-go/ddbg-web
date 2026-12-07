@@ -9,7 +9,7 @@ export type ShuffleIntent = {
   readonly entityId: string;
   /** 已由技能层处理抗性的距离；此层不再次减距。 */
   readonly move: SkillShuffle;
-  /** R27：本条位移的 Balanced 选择已完成，区域分岔续接不再次减距。 */
+  /** 本条位移的 Balanced 选择已完成，区域分岔续接不再次减距。 */
   readonly balancedChosen?: boolean;
 } & (
   | { readonly relativeToId: string; readonly relativeToAreaId?: never }
@@ -52,7 +52,7 @@ function distances(areas: readonly BattleArea[], origin: string): Map<string, nu
 }
 
 /**
- * 解析一条已结算的位移意图（说明书 §6.7–6.8，R21/R24，R-020、R-021）。
+ * 解析一条已结算的位移意图（说明书 §6.7–6.8）。
  * 调用方按技能阵营把分岔交给相应玩家；这里只返回合法落点，不替玩家选。
  * 纯函数不消费 RNG、不清意图、不做死亡补位、不处理挤占或怪癖。
  */
@@ -86,7 +86,7 @@ export function resolveShuffle(
     !areas.some((area) => area.id === relativeAreaId)
   )
     return refuse("须提供唯一且有效的参照角色或区域");
-  // 自身效果先于伤害（R20）；参照目标随后死亡仍有本次技能的区域坐标。
+  // 自身效果先于伤害；参照目标随后死亡仍有本次技能的区域坐标。
   if (!actor || actor.dead) return refuse("被位移者不存在 / 已死亡");
   const amount = intent.move.distance;
   if (
@@ -199,8 +199,8 @@ export function resolveShuffle(
       areaSteps: path.length,
       stanceSteps: 0,
     };
-  // R-199（Q-19）：同阵营角色按「插入」顺移；2 格大型怪整块让位并级联。
-  // 顶到轨道头尾时这一次姿态位移截断，区域位移按 R-020 ④ 独立照常结算。
+  // 同阵营角色按「插入」顺移；2 格大型怪整块让位并级联。
+  // 顶到轨道头尾时这一次姿态位移截断，区域位移 ④ 独立照常结算。
   const actorWidth = width(actor)!;
   const displaced = new Set<string>();
   for (const peer of peers) {

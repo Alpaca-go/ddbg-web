@@ -8,7 +8,7 @@ const instanceSchema = z.strictObject({
   verified: z.literal(true),
 });
 
-/** R-230/R-232：medium p1–14 是实体，大型板只提供战斗引用。 */
+/** medium p1–14 是实体，大型板只提供战斗引用。 */
 export const wealdLevelOneMonsterInstancesSchema = z
   .array(instanceSchema)
   .length(14)
@@ -47,7 +47,7 @@ export const wealdLevelOneMonsterInstancesSchema = z
   });
 export type WealdLevelOneMonsterInstance = z.infer<typeof instanceSchema>;
 
-/** R-263／R-264：高等级独立实体清单，不能由任意快照自报牌堆身份。 */
+/** 高等级独立实体清单，不能由任意快照自报牌堆身份。 */
 export function wealdHigherMonsterInstancesSchema(level: 2 | 3) {
   if (level !== 2 && level !== 3) throw new Error("Weald 高等级仅支持 II／III");
   const pages = level === 2 ? [15, 16, 17] : [18, 19];

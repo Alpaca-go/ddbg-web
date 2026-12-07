@@ -111,7 +111,7 @@ const smite = {
   skillId: "hero_skill:core:h01:p001",
 } as const;
 
-describe("战斗技能生命命令沙盒（R20、R29、R-005、R-048）", () => {
+describe("战斗技能生命命令沙盒", () => {
   it("首次进入死门封顶，不掷死门骰；下一击从攻击骰之后接一次死门骰", () => {
     const initial = setup();
     const first = applyCommand(initial, attack);
@@ -165,7 +165,7 @@ describe("战斗技能生命命令沙盒（R20、R29、R-005、R-048）", () => 
     });
   });
 
-  it("Battle Heal 未附逐卡射程注解时仍拒绝，生命接线不绕过 R-048", () => {
+  it("Battle Heal 未附逐卡射程注解时仍拒绝，生命接线不绕过", () => {
     const original = skill("p013");
     const { healSupport: _heal, range: _range, ...rules } = original.rules!;
     void _heal;

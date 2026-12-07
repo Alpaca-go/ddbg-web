@@ -13,7 +13,7 @@ export function isSmallMonster(battle: BattleState, entity: BattleEntity): boole
   );
 }
 
-/** R24：英雄结束回合时挤出一只 Small；方向待选期间不重复扣行动或结算 Cornered。 */
+/** 英雄结束回合时挤出一只 Small；方向待选期间不重复扣行动或结算 Cornered。 */
 export function displaceSmallForHero(
   state: GameState,
   actorId: string,

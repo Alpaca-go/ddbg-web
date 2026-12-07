@@ -13,7 +13,7 @@ const card = (
   stanceSlots,
   verified: true,
 });
-describe("R17 / R-029 / R-052 / R-058 正式生成", () => {
+describe("正式生成", () => {
   it("前排从前、后排从后，四格满停止，不多抽；F 孤立起点仍 F", () => {
     const deck = [card("a"), card("b", "back"), card("c"), card("d", "back"), card("unused")];
     const before = structuredClone(deck);

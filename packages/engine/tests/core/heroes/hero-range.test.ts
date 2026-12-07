@@ -158,7 +158,7 @@ describe("逐页复核的英雄区间射程 / G-08", () => {
       expect(applyCommand(blocked, command).state).toBe(blocked);
     }
   });
-  it("1–2 都可射击，0 / 3 拒绝；向更低区域的上限 +1（R-022）", () => {
+  it("1–2 都可射击，0 / 3 拒绝；向更低区域的上限 +1", () => {
     expect(readPrintedRange(pistol)).toEqual({ kind: "interval", min: 1, max: 2 });
     for (const lower of [false, true])
       for (const distance of [0, 1, 2, 3, 4]) {
@@ -225,7 +225,7 @@ describe("逐页复核的英雄区间射程 / G-08", () => {
   });
 });
 
-it("Unholy Aura 仅阻止 Judgement 的自疗，伤害和耗骰仍正常结算（R-067）", () => {
+it("Unholy Aura 仅阻止 Judgement 的自疗，伤害和耗骰仍正常结算", () => {
   const original = ready(7);
   const state: GameState = {
     ...original,

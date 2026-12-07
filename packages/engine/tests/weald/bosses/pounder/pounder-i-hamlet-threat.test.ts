@@ -141,7 +141,7 @@ it("Caretaker与英雄同处免除，不重掷；空建筑不降到I级以下", 
   expect(finished.state.dungeon!.buildingLevels ?? {}).toEqual({});
 });
 
-it("R-222轰炸正伤害合批Fragile追加量，并触发Off Guard承伤被动", () => {
+it("轰炸正伤害合批Fragile追加量，并触发Off Guard承伤被动", () => {
   const base = fixture(),
     d = base.dungeon!,
     ids = ["quirk:p031", "quirk:p021"];

@@ -8,10 +8,9 @@ export const drumsOfDoomQuest = {
   roomsPerXp: 1,
   maxRooms: 3,
   expeditionRegion: "warrens" as const,
-  verifiedRuleRulings: ["Q-WARRENS-00"] as const,
   distribution: roomDistributionSchema.parse({
     questId: "quest:warrens:p015",
-    source: "Warrens QUEST FRONT p15; Q-WARRENS-20",
+    source: "Warrens QUEST FRONT p15",
     counts: [
       { kind: "dark", count: 1 },
       { kind: "curio", count: 1 },

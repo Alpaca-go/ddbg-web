@@ -9,7 +9,7 @@ export type HeroHealthState = {
 
 export type DeathDoorFace = "skull" | "blank";
 export type HeroHealthEffect =
-  /** 一个数组是同一时刻的一批伤口；先合并，再判定一次（R20、R29）。 */
+  /** 一个数组是同一时刻的一批伤口；先合并，再判定一次。 */
   | { readonly type: "wounds"; readonly amounts: readonly number[] }
   | { readonly type: "heal"; readonly amount: number };
 
@@ -26,9 +26,9 @@ export type HeroHealthResolution =
     };
 
 /**
- * 核心规则书 R20、R29；说明书 §9.1–9.2、R-005。只处理伤口 / 治疗，不处理伤害修正。
+ * 核心规则书 说明书 §9.1–9.2。只处理伤口 / 治疗，不处理伤害修正。
  * 首次达到 Life 不掷骰；已在死门时再受正数伤口才请求一个骰面；亡者不能治疗复活。
- * 不给缺 Life、null 数字或状态回合数补默认值（R-048）。
+ * 不给缺 Life、null 数字或状态回合数补默认值。
  */
 export function resolveHeroHealth(
   state: HeroHealthState,
@@ -80,7 +80,7 @@ export function resolveHeroHealth(
   };
 }
 
-/** R-005：3 骷髅 + 7 空白。数组索引只是软件抽样顺序，不给实体骰面编印刷数字。 */
+/** 3 骷髅 + 7 空白。数组索引只是软件抽样顺序，不给实体骰面编印刷数字。 */
 const DEATH_DOOR_FACES: readonly DeathDoorFace[] = [
   "skull",
   "skull",

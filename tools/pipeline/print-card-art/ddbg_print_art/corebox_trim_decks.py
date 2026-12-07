@@ -121,7 +121,7 @@ def assert_trim_matches(page: pymupdf.Page, spec: TrimBoxSpec) -> pymupdf.Rect:
     clip, method = crop_rect(page)
     if method != "trimbox":
         raise ValueError(
-            f"Page {page.number + 1}: expected TrimBox crop (R-048), got {method}"
+            f"Page {page.number + 1}: expected TrimBox crop, got {method}"
         )
     tol = spec.tolerance_pt
     if abs(clip.width - spec.width_pt) > tol or abs(clip.height - spec.height_pt) > tol:

@@ -24,7 +24,7 @@ const STAT_FRONT =
 const STAT_BACK =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_100x180_Hero_STAT_BACK.pdf";
 
-/** TDH 免疫栏标题装饰；不入词典，不参与 STAT 核实（R-048 / Q-106）。 */
+/** TDH 免疫栏标题装饰；不入词典，不参与 STAT 核实。 */
 const wealdAttributesSchema = z.strictObject({
   rawId: z.string().regex(/^hero_stat:weald:(houndmaster|shieldbreaker):p00[12]$/),
   face: z.enum(["front", "back"]),
@@ -35,7 +35,7 @@ const wealdAttributesSchema = z.strictObject({
   speed: z.int().nonnegative(),
 });
 
-/** R-106：Weald 六面 STAT（Weald 包 p1–4；几何自 TDH p32–35，见 Q-106）。 */
+/** Weald 六面 STAT（Weald 包 p1–4；几何自 TDH p32–35）。 */
 const approvedWealdHeroStatsRows: readonly HeroAttributeApprovalRow[] = [
   ["hero_stat:weald:houndmaster:p001", "front", "HOUNDMASTER", 1, 11, 1, 2],
   ["hero_stat:weald:houndmaster:p001", "back", "HOUNDMASTER", 2, 15, 2, 2],
@@ -68,7 +68,6 @@ const wealdConditionDefenceSchema = z.strictObject({
   resistances: z.array(z.enum(["stun", "bleed", "blight", "debuff"])).length(1),
   immunities: z.array(z.never()).length(0),
   source: z.literal("print_front"),
-  approval: z.literal("kyries_review_2026-10-24"),
 });
 
 /** Weald 英雄属性的规则语义（与技能 rules 同一命名空间）。 */
@@ -85,7 +84,6 @@ export const wealdHeroStatCardSchema = wealdAttributesSchema
       page: z.int().positive(),
     }),
     attributesVerified: z.literal(true),
-    approval: z.literal("kyries_review_2026-10-24"),
     /** 规则语义（新命名空间）：只放引擎要执行的解释，不放印刷原文。 */
     rules: wealdHeroStatRulesSchema.optional(),
     lines: z.array(z.string()),
@@ -167,7 +165,6 @@ export function buildWealdHeroStats(
               resistances: [defence.kind] as const,
               immunities: [] as const,
               source: "print_front" as const,
-              approval: "kyries_review_2026-10-24" as const,
             },
           }
         : {}),
@@ -178,7 +175,6 @@ export function buildWealdHeroStats(
       id: `${attributes.rawId}:${attributes.face}`,
       source: { file: face.file, page: face.page },
       attributesVerified: true,
-      approval: "kyries_review_2026-10-24",
       ...(Object.keys(rules).length ? { rules } : {}),
       lines: face.lines.map((line) => line.text),
       icons: icons.map((entry) => {

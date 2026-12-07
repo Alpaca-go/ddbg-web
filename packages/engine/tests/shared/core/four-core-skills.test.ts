@@ -117,13 +117,13 @@ function setup(card = skill(1), seed = 1, maxTargets = readPrintedTargets(card))
   return { state, command };
 }
 
-describe("四核心技能整批沙盒接线（R19–21、R27、R29、R-048）", () => {
+describe("四核心技能整批沙盒接线", () => {
   it.each([
     [4, 0, 9, 9, 5],
     [5, 0, 11, 10, 6],
     [6, 1, 12, 11, 7],
   ])(
-    "Zealous p%i：印刷 Crit %i / 伤害 %i、Acc %i / 伤害 %i，全部骰面（R-062）",
+    "Zealous p%i：印刷 Crit %i / 伤害 %i、Acc %i / 伤害 %i，全部骰面",
     (page, crit, critDamage, acc, hitDamage) => {
       const card = skill(page);
       expect(card.printed_labels.map((label) => [label.label, label.value])).toEqual([

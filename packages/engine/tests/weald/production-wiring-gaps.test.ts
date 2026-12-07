@@ -38,7 +38,7 @@ function withoutBossExpeditionRegion<T extends { bossExpeditionRegion?: "weald" 
 }
 
 it.each(["standard", "radiant", "stygian"] as const)(
-  "R-270：Stygian 与标准模式均可启用 shriekerProvisionSkipRolls，II 描述面跳补给骰",
+  "Stygian 与标准模式均可启用 shriekerProvisionSkipRolls，II 描述面跳补给骰",
   (mode) => {
     const source = wealdSuppliesLootFixture();
     const state: GameState = {

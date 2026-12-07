@@ -14,7 +14,7 @@ const core = curioFileSchema.parse(read("normalized/corebox/curio.json")).cards;
 const weald = wealdCurioFileSchema.parse(read("normalized/extension/weald/curio.json")).cards;
 const cove = coveCurioFileSchema.parse(read("normalized/extension/cove/curio.json")).cards;
 
-describe("地点奇物组池（核心 R9–R10、Weald W3）", () => {
+describe("地点奇物组池（核心 R9–Weald W3）", () => {
   it("核心 raw 旗帜身份对应 8 张通用和 16 张遗迹", () => {
     const raw = read("extract/corebox/raw/curio.json") as {
       cards: { id: string; faces: { front: { icons: { iconId: string }[] } } }[];

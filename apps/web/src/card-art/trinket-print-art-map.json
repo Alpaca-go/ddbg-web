@@ -2,7 +2,7 @@
   "schema": "ddbg.print-trinket-art-map.v1",
   "source": {
     "csv": "tools/pipeline/print-card-art/fixtures/print-exploration-review-ok-auto.csv",
-    "geometry": "Full-page TrimBox 192.76×124.72pt landscape; whole card, not half-split (R-048)",
+    "geometry": "Full-page TrimBox 192.76×124.72pt landscape; whole card, not half-split",
     "trimBoxPt": {
       "widthPt": 192.76,
       "heightPt": 124.72,

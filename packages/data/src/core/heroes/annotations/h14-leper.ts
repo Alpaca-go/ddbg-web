@@ -45,7 +45,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
       { kind: "mark", duration: 2 },
     ],
   },
-  // Q-164：签名保留提取键 {light}（light（词典 169））。折角箭头不表示光照。
+  // 签名保留提取键 {light}（light（词典 169））。折角箭头不表示光照。
   {
     id: "hero_skill:warrens:h14:p292",
     name: "Intimidate",
@@ -66,7 +66,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
     afterPrintFixes: true,
     effects: [{ kind: "debuff", duration: 1 }],
   },
-  // R-200：Leper Purge II/III 已确认读数（仅自身 Buff 2t；III 伤害见 hero-annotations/h14-leper stats 覆盖）。
+  // Leper Purge II/III 已确认读数（仅自身 Buff 2t；III 伤害见 hero-annotations/h14-leper stats 覆盖）。
   {
     id: "hero_skill:warrens:h14:p281",
     name: "Purge",
@@ -234,7 +234,7 @@ const ignoresEntries: readonly IgnoresEntry[] = [
 ];
 
 /**
- * R-200 / Q-163～Q-166：Leper II–III 逐卡印刷覆盖（签名断言 + 必要 icon key 修正，不改全局词典）。
+ * ～：Leper II–III 逐卡印刷覆盖（签名断言 + 必要 icon key 修正，不改全局词典）。
  * 每张卡一条 patch；hero / 卡名 / 等级 / 页码由 applyCardFixes + assertCardMeta 统一断言。
  */
 const fixes: readonly SkillCorrection[] = [

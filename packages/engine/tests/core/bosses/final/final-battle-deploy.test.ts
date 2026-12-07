@@ -76,7 +76,7 @@ it("首形态部署进入 fighting 并登记 Boss 实体，不重复部署", () 
   );
 });
 
-it("R-186：英雄 K/I/K/C、Boss 按形态 stance 落 E/B/A/J", () => {
+it("英雄 K/I/K/C、Boss 按形态 stance 落 E/B/A/J", () => {
   const game = prepared("quest:p016").state;
   const sequence = readFinalFormSequence(game)!;
   const heroes = game.battle!.entities.filter((e) => e.side === "hero");

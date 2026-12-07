@@ -5,7 +5,7 @@ import {
   type CorridorLayoutBinding,
 } from "../../../../data/src/core/tiles/corridor-layout-bindings";
 
-/** 核心盒无走廊板块（Q-161）；只保留 QuestMap 边 → 走廊实例绑定的查询。 */
+/** 核心盒无走廊板块；只保留 QuestMap 边 → 走廊实例绑定的查询。 */
 const parsedBindings = corridorLayoutBindingFileSchema.parse(bindings);
 
 export function resolveQuestMapEdgeCorridor(

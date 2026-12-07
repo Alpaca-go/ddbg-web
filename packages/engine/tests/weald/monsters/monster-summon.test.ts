@@ -137,7 +137,7 @@ function playSkill(state: GameState, skillSlot: number, targetId: string) {
   return result;
 }
 
-describe("Weald R-230 召唤部署（R31、R-034）", () => {
+describe("Weald 召唤部署", () => {
   it("Cytokinesis 去掉印刷字段仍结算相同的召唤、待选和 RNG", () => {
     const state = baseState();
     const monsters = state.battle!.monsters!.map((card) => ({
@@ -181,7 +181,7 @@ describe("Weald R-230 召唤部署（R31、R-034）", () => {
     expect(result.state.battle!.entities.find((e) => e.id === "h0")!.wounds).toBeGreaterThan(0);
   });
 
-  it("R-275 Ectoplasmic Profusion：四名英雄各受压力，只召唤一次", () => {
+  it("Ectoplasmic Profusion：四名英雄各受压力，只召唤一次", () => {
     const packed = baseState([hero("h2", "B", "ranged"), hero("h3", "B", "support")]);
     const result = playSkill(
       {

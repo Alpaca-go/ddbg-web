@@ -1,4 +1,4 @@
-/** 核心盒饰品卡 p003／004／008／011，规则书 R21、R26。 */
+/** 核心盒饰品卡 p003／004／008／011，规则书。 */
 export const STATUS_CHARM_RULES = {
   "trinket:p003": { kind: "bleed", amount: 2, duration: 2 },
   "trinket:p004": { kind: "blight", amount: 2, duration: 2 },

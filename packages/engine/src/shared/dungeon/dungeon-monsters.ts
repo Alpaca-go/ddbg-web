@@ -30,7 +30,7 @@ import { prepareWealdQuestExceptionMonsterDeployment } from "../../weald/quests/
 import { prepareForcedWealdTaskMonsters } from "../../weald/quests/forced-monsters";
 import { prepareCoveForcedMonsterDeployment } from "../../cove/quests/forced-monsters";
 
-/** R10、R16–17：完整 Common + Ruins（1..DL 累加）一次洗牌，真实抽牌后记录部署，不筛掉缺战斗字段的卡。 */
+/** 完整 Common + Ruins（1..DL 累加）一次洗牌，真实抽牌后记录部署，不筛掉缺战斗字段的卡。 */
 export function prepareDungeonMonsters(state: GameState): ApplyResult {
   const d = state.dungeon!;
   const pool = d.monsterPool;

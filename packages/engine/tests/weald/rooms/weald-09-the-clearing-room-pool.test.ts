@@ -4,7 +4,7 @@ import { clearingQuest } from "../../helpers/clearing-quest";
 import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
 import { createLootState } from "../../../src/shared/trinkets/loot";
 
-it("R-260 Clearing 回池后自然结束战斗、下一房部署及严格恢复", () => {
+it("Clearing 回池后自然结束战斗、下一房部署及严格恢复", () => {
   const f = clearingQuest("next-room");
   expect(f.returned).toBeDefined();
   expect(f.transferred).toBeDefined();

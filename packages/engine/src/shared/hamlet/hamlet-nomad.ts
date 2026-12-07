@@ -140,7 +140,7 @@ export function canVisitNomadWagon(state: GameState, actorId: string): boolean {
   return true;
 }
 
-/** R33–34：I级3/0/0、II级2/1/0、III级1/1/1；未核实卡不筛掉。 */
+/** I级3/0/0、II级2/1/0、III级1/1/1；未核实卡不筛掉。 */
 export function visitNomadWagon(state: GameState, actorId: string): ApplyResult {
   const reason = problem(state),
     d = state.dungeon,
@@ -186,7 +186,7 @@ export function visitNomadWagon(state: GameState, actorId: string): ApplyResult 
       let deck = [...partition.deck];
       let discard = [...partition.discard];
       let recycled = false;
-      // R-100：可抽不足所需时先将本级弃牌洗回可抽堆，再抽满额；不陈列不足货架。
+      // 可抽不足所需时先将本级弃牌洗回可抽堆，再抽满额；不陈列不足货架。
       if (deck.length < count && discard.length > 0) {
         deck = [...deck, ...discard];
         discard = [];
@@ -225,7 +225,7 @@ export function visitNomadWagon(state: GameState, actorId: string): ApplyResult 
     },
   });
 }
-/** 一个访问最多买一件。付款后沿R26获得饰品选择，完成装备/弃置后才推进当前英雄。 */
+/** 一个访问最多买一件。付款后沿获得饰品选择，完成装备/弃置后才推进当前英雄。 */
 export function chooseNomadWagon(
   state: GameState,
   choiceId: string,
@@ -271,7 +271,7 @@ export function chooseNomadWagon(
       !pool.held.some((held) => held.cardId === cardId && held.heroId === actorId)
     )
       return rejectBattleCommand(state, "一次游商访问至多出售自己的一件已装备饰品");
-    // R-078：只洗当前牌堆及售出卡；陈列、弃牌、其他持牌不参与。
+    // 只洗当前牌堆及售出卡；陈列、弃牌、其他持牌不参与。
     const held = pool.held.filter((item) => item.cardId !== cardId);
     const deck = [...partition.deck, cardId];
     const rng = createRng(state.seed);

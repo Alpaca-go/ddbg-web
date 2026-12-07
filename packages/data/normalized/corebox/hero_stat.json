@@ -28,7 +28,6 @@
     "page": 1
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-10",
    "rules": {
     "buffDefence": {
      "resistant": false,
@@ -40,8 +39,7 @@
       "stun"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-12"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -208,7 +206,6 @@
     "page": 1
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-10",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -216,8 +213,7 @@
       "shuffle"
      ],
      "immunities": [],
-     "source": "print_back",
-     "approval": "kyries_review_2026-10-15"
+     "source": "print_back"
     }
    },
    "lines": [
@@ -411,7 +407,6 @@
     "page": 2
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-10",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -421,8 +416,7 @@
      "immunities": [
       "shuffle"
      ],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-15"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -636,7 +630,6 @@
     "page": 3
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-10",
    "rules": {
     "buffDefence": {
      "resistant": false,
@@ -648,8 +641,7 @@
       "bleed"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-12"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -786,7 +778,6 @@
     "page": 3
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-10",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -794,8 +785,7 @@
       "blight"
      ],
      "immunities": [],
-     "source": "print_back",
-     "approval": "kyries_review_2026-10-15"
+     "source": "print_back"
     }
    },
    "lines": [
@@ -956,7 +946,6 @@
     "page": 4
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-10",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -965,8 +954,7 @@
       "blight"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-15"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -1148,7 +1136,6 @@
     "page": 7
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-10",
    "rules": {
     "buffDefence": {
      "resistant": false,
@@ -1160,8 +1147,7 @@
       "stun"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-12"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -1296,7 +1282,6 @@
     "page": 7
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-10",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -1304,8 +1289,7 @@
       "bleed"
      ],
      "immunities": [],
-     "source": "print_back",
-     "approval": "kyries_review_2026-10-15"
+     "source": "print_back"
     }
    },
    "lines": [
@@ -1464,7 +1448,6 @@
     "page": 8
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-10",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -1473,8 +1456,7 @@
       "blight"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-15"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -1665,7 +1647,6 @@
     "page": 9
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-10",
    "rules": {
     "buffDefence": {
      "resistant": false,
@@ -1677,8 +1658,7 @@
       "bleed"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-12"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -1881,7 +1861,6 @@
     "page": 9
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-10",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -1889,8 +1868,7 @@
       "bleed"
      ],
      "immunities": [],
-     "source": "print_back",
-     "approval": "kyries_review_2026-10-15"
+     "source": "print_back"
     }
    },
    "lines": [
@@ -2115,7 +2093,6 @@
     "page": 10
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-10",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -2125,8 +2102,7 @@
      "immunities": [
       "disease"
      ],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-15"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -2387,7 +2363,6 @@
     "page": 5
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-16",
    "rules": {
     "buffDefence": {
      "resistant": false,
@@ -2399,8 +2374,7 @@
       "stun"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-16"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -2533,7 +2507,6 @@
     "page": 5
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-16",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -2541,8 +2514,7 @@
       "debuff"
      ],
      "immunities": [],
-     "source": "print_back",
-     "approval": "kyries_review_2026-10-16"
+     "source": "print_back"
     }
    },
    "lines": [
@@ -2699,7 +2671,6 @@
     "page": 6
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-16",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -2708,8 +2679,7 @@
       "bleed"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-16"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -2889,7 +2859,6 @@
     "page": 13
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-17",
    "rules": {
     "buffDefence": {
      "resistant": false,
@@ -2901,8 +2870,7 @@
       "blight"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-17"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -3090,7 +3058,6 @@
     "page": 13
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-17",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -3099,8 +3066,7 @@
      "immunities": [
       "disease"
      ],
-     "source": "print_back",
-     "approval": "kyries_review_2026-10-17"
+     "source": "print_back"
     }
    },
    "lines": [
@@ -3312,7 +3278,6 @@
     "page": 14
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-17",
    "rules": {
     "higherConditionDefence": {
      "resistances": [],
@@ -3320,8 +3285,7 @@
       "blight",
       "disease"
      ],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-17"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -3546,7 +3510,6 @@
     "page": 17
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-18",
    "rules": {
     "buffDefence": {
      "resistant": false,
@@ -3558,8 +3521,7 @@
       "blight"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-18"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -3705,7 +3667,6 @@
     "page": 17
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-18",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -3713,8 +3674,7 @@
       "debuff"
      ],
      "immunities": [],
-     "source": "print_back",
-     "approval": "kyries_review_2026-10-18"
+     "source": "print_back"
     }
    },
    "lines": [
@@ -3884,7 +3844,6 @@
     "page": 18
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-18",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -3893,8 +3852,7 @@
       "debuff"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-18"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -4087,7 +4045,6 @@
     "page": 19
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-18",
    "rules": {
     "buffDefence": {
      "resistant": false,
@@ -4099,8 +4056,7 @@
       "debuff"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-18"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -4291,7 +4247,6 @@
     "page": 19
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-18",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -4299,8 +4254,7 @@
       "debuff"
      ],
      "immunities": [],
-     "source": "print_back",
-     "approval": "kyries_review_2026-10-18"
+     "source": "print_back"
     }
    },
    "lines": [
@@ -4515,7 +4469,6 @@
     "page": 20
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-18",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -4524,8 +4477,7 @@
       "debuff"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-18"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -4774,7 +4726,6 @@
     "page": 11
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "buffDefence": {
      "resistant": false,
@@ -4786,8 +4737,7 @@
       "debuff"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-24"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -4966,7 +4916,6 @@
     "page": 11
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -4974,8 +4923,7 @@
       "bleed"
      ],
      "immunities": [],
-     "source": "print_back",
-     "approval": "kyries_review_2026-11-10"
+     "source": "print_back"
     }
    },
    "lines": [
@@ -5177,7 +5125,6 @@
     "page": 12
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -5186,8 +5133,7 @@
       "blight"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-11-10"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -5412,7 +5358,6 @@
     "page": 15
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "buffDefence": {
      "resistant": false,
@@ -5424,8 +5369,7 @@
       "shuffle"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-11-10"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -5614,7 +5558,6 @@
     "page": 15
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -5622,8 +5565,7 @@
       "shuffle"
      ],
      "immunities": [],
-     "source": "print_back",
-     "approval": "kyries_review_2026-10-24"
+     "source": "print_back"
     }
    },
    "lines": [
@@ -5836,7 +5778,6 @@
     "page": 16
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -5845,8 +5786,7 @@
      "immunities": [
       "shuffle"
      ],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-24"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -6082,7 +6022,6 @@
     "page": 21
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "buffDefence": {
      "resistant": false,
@@ -6094,8 +6033,7 @@
       "blight"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-24"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -6362,7 +6300,6 @@
     "page": 22
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -6370,8 +6307,7 @@
       "blight"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-24"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -6672,7 +6608,6 @@
     "page": 23
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -6681,8 +6616,7 @@
      "immunities": [
       "blight"
      ],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-24"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -6996,15 +6930,13 @@
     "page": 28
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
       "debuff"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-11-10"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -7216,7 +7148,6 @@
     "page": 28
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -7224,8 +7155,7 @@
       "debuff"
      ],
      "immunities": [],
-     "source": "print_back",
-     "approval": "kyries_review_2026-11-10"
+     "source": "print_back"
     }
    },
    "lines": [
@@ -7461,7 +7391,6 @@
     "page": 29
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -7470,8 +7399,7 @@
       "debuff"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-11-10"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -7728,15 +7656,13 @@
     "page": 30
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
       "shuffle"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-11-10"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -7908,7 +7834,6 @@
     "page": 30
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -7916,8 +7841,7 @@
       "shuffle"
      ],
      "immunities": [],
-     "source": "print_back",
-     "approval": "kyries_review_2026-11-10"
+     "source": "print_back"
     }
    },
    "lines": [
@@ -8114,7 +8038,6 @@
     "page": 31
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-11-08",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -8124,8 +8047,7 @@
       "shuffle",
       "disease"
      ],
-     "source": "print_front",
-     "approval": "kyries_review_2026-11-10"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -8348,15 +8270,13 @@
     "page": 1
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
       "bleed"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-11-10"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -8545,7 +8465,6 @@
     "page": 1
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -8553,8 +8472,7 @@
       "bleed"
      ],
      "immunities": [],
-     "source": "print_back",
-     "approval": "kyries_review_2026-11-10"
+     "source": "print_back"
     }
    },
    "lines": [
@@ -8779,7 +8697,6 @@
     "page": 2
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -8788,8 +8705,7 @@
       "bleed"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-11-10"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -9034,15 +8950,13 @@
     "page": 3
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
       "shuffle"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-11-10"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -9245,7 +9159,6 @@
     "page": 3
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -9253,8 +9166,7 @@
       "bleed"
      ],
      "immunities": [],
-     "source": "print_back",
-     "approval": "kyries_review_2026-11-10"
+     "source": "print_back"
     }
    },
    "lines": [
@@ -9482,7 +9394,6 @@
     "page": 4
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -9491,8 +9402,7 @@
       "bleed"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-11-10"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -9751,15 +9661,13 @@
     "page": 1
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "conditionDefence": {
      "resistances": [
       "stun"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-24"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -9906,7 +9814,6 @@
     "page": 1
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -9914,8 +9821,7 @@
       "bleed"
      ],
      "immunities": [],
-     "source": "print_back",
-     "approval": "kyries_review_2026-11-10"
+     "source": "print_back"
     }
    },
    "lines": [
@@ -10085,7 +9991,6 @@
     "page": 2
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -10094,8 +9999,7 @@
       "blight"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-11-10"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -10289,15 +10193,13 @@
     "page": 3
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "conditionDefence": {
      "resistances": [
       "stun"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-10-24"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -10520,7 +10422,6 @@
     "page": 3
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -10528,8 +10429,7 @@
       "shuffle"
      ],
      "immunities": [],
-     "source": "print_back",
-     "approval": "kyries_review_2026-11-10"
+     "source": "print_back"
     }
    },
    "lines": [
@@ -10775,7 +10675,6 @@
     "page": 4
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -10784,8 +10683,7 @@
      "immunities": [
       "shuffle"
      ],
-     "source": "print_front",
-     "approval": "kyries_review_2026-11-10"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -11055,15 +10953,13 @@
     "page": 1
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
       "shuffle"
      ],
      "immunities": [],
-     "source": "print_front",
-     "approval": "kyries_review_2026-11-10"
+     "source": "print_front"
     }
    },
    "lines": [
@@ -11274,7 +11170,6 @@
     "page": 1
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -11282,8 +11177,7 @@
       "shuffle"
      ],
      "immunities": [],
-     "source": "print_back",
-     "approval": "kyries_review_2026-11-10"
+     "source": "print_back"
     }
    },
    "lines": [
@@ -11520,7 +11414,6 @@
     "page": 2
    },
    "attributesVerified": true,
-   "approval": "kyries_review_2026-10-24",
    "rules": {
     "higherConditionDefence": {
      "resistances": [
@@ -11529,8 +11422,7 @@
      "immunities": [
       "shuffle"
      ],
-     "source": "print_front",
-     "approval": "kyries_review_2026-11-10"
+     "source": "print_front"
     }
    },
    "lines": [

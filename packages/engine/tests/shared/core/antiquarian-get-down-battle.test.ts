@@ -72,7 +72,7 @@ const choose = (game: GameState, optionId: string): Command => ({
   optionId,
 });
 
-it("Get Down! III：实战须待选 Push 距离后成功结算（Q-168）", () => {
+it("Get Down! III：实战须待选 Push 距离后成功结算", () => {
   expect(needsHeroSkillShufflePushDistance(skill)).toEqual([1, 2]);
   const { game, command } = setup();
   const waiting = applyCommand(game, command);

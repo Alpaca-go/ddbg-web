@@ -41,7 +41,7 @@ function patch(s: GameState, fields: Partial<DungeonState>): GameState {
   return { ...s, dungeon: { ...s.dungeon!, ...fields } };
 }
 
-describe("普通走廊原路返回（R14–15、R28）", () => {
+describe("普通走廊原路返回", () => {
   it("仅走过的相邻走廊可返回；选择 / 取消 / 陈旧命令不扣压力或 RNG", () => {
     const s = setup();
     const started = begin(s);
@@ -145,7 +145,7 @@ describe("普通走廊原路返回（R14–15、R28）", () => {
     expect(result.state.dungeon).toMatchObject({
       phase: "awaitingReplacement",
       position: "D",
-      cursor: 7 + 4, // R-091：五张意志卡洗回；心脏病本身不掷骰。
+      cursor: 7 + 4, // 五张意志卡洗回；心脏病本身不掷骰。
     });
     expect(result.events.some((e) => e.type === "heartAttack")).toBe(true);
     for (const type of ["beginDungeonBacktrack", "rollDungeonExploration"] as const)
@@ -169,7 +169,7 @@ describe("普通走廊原路返回（R14–15、R28）", () => {
       expect(applyCommand(result, { type: "beginDungeonBacktrack" }).state).toBe(result);
     },
   );
-  it("真实种子31 零骰 Radiant 探索登记边后返回；灰点同样按边收费（R-068）", () => {
+  it("真实种子31 零骰 Radiant 探索登记边后返回；灰点同样按边收费", () => {
     const initial = createDungeonSandbox(31, layout, distribution, "radiant", "G");
     const s = patch(initial, {
       scoutBonus: true,
@@ -192,7 +192,7 @@ describe("普通走廊原路返回（R14–15、R28）", () => {
   });
 });
 
-it("灰点长走廊、起点出入与岔路换边每段压力+1，不掷骰、不重复奖励（R-068）", () => {
+it("灰点长走廊、起点出入与岔路换边每段压力+1，不掷骰、不重复奖励", () => {
   const base = setup();
   const initial = patch(base, {
     layout: {

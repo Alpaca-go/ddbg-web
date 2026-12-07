@@ -14,7 +14,7 @@ const icon = (key: string): SkillSegment => ({ type: "icon", icon: { key, naming
 const text = (value: string): SkillSegment => ({ type: "text", text: value });
 const stances = ["aggressive", "defensive", "ranged", "support"] as const;
 
-/** R-258：只投影核准两面；Pounder 不自动选招，Matchman 的触发技能不伪造命中数字。 */
+/** 只投影核准两面；Pounder 不自动选招，Matchman 的触发技能不伪造命中数字。 */
 export function buildPounderICombatCatalog(): MonsterCardView[] {
   return projectPounderCombatFaces(content.faces);
 }
@@ -148,7 +148,7 @@ export function createPounderIEntity(
   };
 }
 
-/** W4／R-258：只放 Pounder；不从增援组成预放 Matchman 或 Fusiliers。 */
+/** W4：只放 Pounder；不从增援组成预放 Matchman 或 Fusiliers。 */
 export function pounderIInitialDeployment() {
   return {
     areas: pounderIApprovedBattleAreas(),

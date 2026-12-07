@@ -2,7 +2,7 @@ import type { ApplyResult, GameState } from "../core/command";
 import { readDungeonQuestProgress } from "./dungeon-quest";
 import { isBossQuestId } from "../../core/bosses/quest-bridge";
 
-/** R14：探索阶段、掷骰前，全员同意离开；不能跳过已开始的结算。 */
+/** 探索阶段、掷骰前，全员同意离开；不能跳过已开始的结算。 */
 export function canLeaveDungeon(state: GameState): boolean {
   const d = state.dungeon;
   if (isBossQuestId(d?.questDistribution?.questId ?? "") && d?.bossQuestVictory !== true)

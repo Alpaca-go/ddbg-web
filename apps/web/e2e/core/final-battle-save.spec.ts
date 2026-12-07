@@ -52,7 +52,7 @@ test("自然最暗路线存档：真实停止点或最终战首形态可读取�
     } catch (error) {
       if (!(error instanceof Error) || error.message !== "battle halted: heroesDefeated")
         throw error;
-      // R-190 / R-218：固定路线打输时验证真实停点，不能换种子制造最终战胜利。
+      // 固定路线打输时验证真实停点，不能换种子制造最终战胜利。
       defeated = true;
       save = createQuestSave(
         {

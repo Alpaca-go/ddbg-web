@@ -5,21 +5,12 @@ export const higherHeroDefenceSchema = z.strictObject({
   resistances: z.array(condition).max(3),
   immunities: z.array(condition).max(2),
   source: z.enum(["print_front", "print_back"]),
-  approval: z.enum([
-    "kyries_review_2026-10-15",
-    "kyries_review_2026-10-16",
-    "kyries_review_2026-10-17",
-    "kyries_review_2026-10-18",
-    "kyries_review_2026-10-24",
-    "kyries_review_2026-11-08",
-    "kyries_review_2026-11-10",
-  ]),
 });
 export type HigherHeroDefence = z.infer<typeof higherHeroDefenceSchema>;
 type DefenceKind = z.infer<typeof condition>;
 // 全局语义待审的图样按本卡面的已核准位置解释。
 type DefencePrint = DefenceKind | readonly [iconPosition: number, kind: DefenceKind];
-/** R-081/R-088/R-094/R-095分批限定卡与左右栏；不改全局词典。 */
+/** 分批限定卡与左右栏；不改全局词典。 */
 export const higherHeroDefenceApprovals: readonly {
   id: string;
   name: string;
@@ -171,7 +162,7 @@ export const higherHeroDefenceApprovals: readonly {
     immunities: ["blight"],
   },
   {
-    // Q-104（2026-11-08）：Antiquarian III 免疫 = 位移 + 疾病；左栏 Blight 抗性。
+    // （2026-11-08）：Antiquarian III 免疫 = 位移 + 疾病；左栏 Blight 抗性。
     id: "hero_stat:warrens:antiquarian:p002:front",
     name: "ANTIQUARIAN",
     level: 3,
@@ -179,7 +170,7 @@ export const higherHeroDefenceApprovals: readonly {
     immunities: [[11, "shuffle"], "disease"],
   },
 ];
-// R-215：按核对稿的印刷正背面逐卡记录。部分旧提取的图标与当前印刷版不同。
+// 按核对稿的印刷正背面逐卡记录。部分旧提取的图标与当前印刷版不同。
 const reviewedHeroDefenceRows: readonly (readonly [
   id: string,
   name: string,
@@ -224,18 +215,6 @@ function originalHigherDefence(id: string): HigherHeroDefence | undefined {
         resistances: row.resistances.map((r) => (typeof r === "string" ? r : r[1])),
         immunities: row.immunities.map((r) => (typeof r === "string" ? r : r[1])),
         source: id.endsWith(":back") ? "print_back" : "print_front",
-        approval:
-          row.name === "ARBALEST" || row.name === "ABOMINATION"
-            ? "kyries_review_2026-10-24"
-            : row.name === "GRAVE ROBBER" || row.name === "OCCULTIST"
-              ? "kyries_review_2026-10-18"
-              : row.name === "PLAGUE DOCTOR"
-                ? "kyries_review_2026-10-17"
-                : row.name === "BOUNTY HUNTER"
-                  ? "kyries_review_2026-10-16"
-                  : row.name === "ANTIQUARIAN"
-                    ? "kyries_review_2026-11-08"
-                    : "kyries_review_2026-10-15",
       }
     : undefined;
 }
@@ -246,14 +225,22 @@ export function approvedHigherDefence(id: string): HigherHeroDefence | undefined
         resistances: [...row.resistances],
         immunities: [...row.immunities],
         source: id.endsWith(":back") ? "print_back" : "print_front",
-        approval: "kyries_review_2026-11-10",
       }
     : originalHigherDefence(id);
 }
 
-/** 复核批次以已核准卡身份区分，不按审阅日期字符串分支。 */
+/** 复核批次以已核准卡身份区分。 */
 export function isRevisedHigherDefence(id: string): boolean {
   return reviewedHeroDefences.has(id);
+}
+
+function sameHigherDefence(got: HigherHeroDefence, expected: HigherHeroDefence | undefined) {
+  return (
+    !!expected &&
+    got.source === expected.source &&
+    JSON.stringify(got.resistances) === JSON.stringify(expected.resistances) &&
+    JSON.stringify(got.immunities) === JSON.stringify(expected.immunities)
+  );
 }
 
 export function readHigherHeroDefence(
@@ -273,16 +260,11 @@ export function readHigherHeroDefence(
     return undefined;
   const key =
     "rawId" in card && "face" in card ? `${String(card.rawId)}:${String(card.face)}` : card.id;
-  const reviewed = got!.approval === "kyries_review_2026-11-10";
-  const row = reviewed
-    ? reviewedHeroDefences.get(key)
-    : higherHeroDefenceApprovals.find((entry) => entry.id === key);
+  const row =
+    reviewedHeroDefences.get(key) ?? higherHeroDefenceApprovals.find((entry) => entry.id === key);
   if (!row || card.name !== row.name || card.level !== row.level) return undefined;
-  const expected = (reviewed ? approvedHigherDefence(key) : originalHigherDefence(key))!;
-  return got!.source === expected.source &&
-    got!.approval === expected.approval &&
-    JSON.stringify(got!.resistances) === JSON.stringify(expected.resistances) &&
-    JSON.stringify(got!.immunities) === JSON.stringify(expected.immunities)
+  return sameHigherDefence(got!, approvedHigherDefence(key)) ||
+    sameHigherDefence(got!, originalHigherDefence(key))
     ? got
     : undefined;
 }

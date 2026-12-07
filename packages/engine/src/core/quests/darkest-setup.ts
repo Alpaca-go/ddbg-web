@@ -26,7 +26,7 @@ export function isDarkestQuest(
 }
 
 /**
- * R36 / R-121：两图随机取一；Objective+两枚随机非目标先洗入三个 Boss 位。
+ * 两图随机取一；Objective+两枚随机非目标先洗入三个 Boss 位。
  * `startCursor` 供自然战役续接既有 RNG 游标；沙盒入口沿用 0。
  */
 export function placeDarkestRooms(seed: number, kinds: readonly RoomTokenKind[], startCursor = 0) {

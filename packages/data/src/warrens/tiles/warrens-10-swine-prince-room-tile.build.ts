@@ -7,7 +7,6 @@ export const warrens10RoomTile = tile({
   name: "Swine Prince Room",
   geometryVerified: true,
   geometryComplete: true,
-  pendingReview: [],
   heroes: { aggressive: "G", defensive: "D", ranged: "G", support: "D" },
   monsters: { aggressive: "B", defensive: "B", ranged: "B", support: "B" },
   lootAreas: [],

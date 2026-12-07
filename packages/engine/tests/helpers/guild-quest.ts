@@ -32,7 +32,7 @@ export function naturalHamletStart(sources = coreQuestSources, seed = 12) {
   step({ type: "beginReturnToHamlet" });
   settle();
   step({ type: "finishReturnToHamlet" });
-  // R-093：战斗可能改变姿态或产生替补，公开恢复行动顺序并记录进正式存档。
+  // 战斗可能改变姿态或产生替补，公开恢复行动顺序并记录进正式存档。
   step({
     type: "setHamletStances",
     heroIds: game.dungeon!.heroes.filter((hero) => !hero.dead).map((hero) => hero.id),

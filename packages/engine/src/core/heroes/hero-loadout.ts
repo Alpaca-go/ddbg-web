@@ -8,7 +8,7 @@ import { trinketPoolProblem } from "../../shared/trinkets/trinket-acquisition";
 type Hero = DungeonState["heroes"][number];
 type Skill = DungeonBattleCatalog["skills"][number];
 
-/** R-051：技能槽 = 2 + HL；饰品槽 = HL。 */
+/** 技能槽 = 2 + HL；饰品槽 = HL。 */
 export function heroSkillSlotCount(level: number) {
   return 2 + level;
 }
@@ -16,7 +16,7 @@ export function heroTrinketSlotCount(level: number) {
   return level;
 }
 
-/** R-155：仅允许升华大厅记录的空槽，不放宽其它英雄的装备数。 */
+/** 仅允许升华大厅记录的空槽，不放宽其它英雄的装备数。 */
 export function questHeroSkillCount(hero: {
   readonly level?: number;
   readonly hallAscensionVacantSlots?: number;
@@ -137,7 +137,7 @@ export function canSetEquippedSkills(
 }
 
 /**
- * R11/R32、R-051：村庄期间随时从已拥有的 7 张中装配恰好 2+HL 张。
+ * 村庄期间随时从已拥有的 7 张中装配恰好 2+HL 张。
  * 未装备技能保留永久等级；不占建筑/天数/RNG。饰品槽容量随 HL，不在此重排持牌。
  */
 export function setEquippedSkills(

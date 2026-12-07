@@ -15,7 +15,7 @@ const monsters = [
   ...normalizedMonsterLargeFileSchema.parse(large).cards,
 ].filter((card) => "skills" in card);
 
-it("DL2 牌堆：全部 II 级战斗卡均在 R-083 已批子集内", () => {
+it("DL2 牌堆：全部 II 级战斗卡均在 已批子集内", () => {
   const rows = ruinsPoolAdmissionRows(monsters, 2);
   const level2 = rows.filter((row) => row.poolLevel === 2);
   expect(level2).toHaveLength(5);
@@ -27,7 +27,7 @@ it("DL2 牌堆：全部 II 级战斗卡均在 R-083 已批子集内", () => {
   }
 });
 
-it("DL3 牌堆：R-142 Bone Bearer + R-196 Brigand Raider/Hunter/Adder 字段齐全", () => {
+it("DL3 牌堆： Bone Bearer Brigand Raider/Hunter/Adder 字段齐全", () => {
   const rows = ruinsPoolAdmissionRows(monsters, 3);
   const level3 = rows.filter((row) => row.poolLevel === 3);
   expect(level3.map((r) => r.combatCardId).sort()).toEqual([

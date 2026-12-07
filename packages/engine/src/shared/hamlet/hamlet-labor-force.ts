@@ -46,7 +46,7 @@ function laborOptions(state: GameState) {
     { id: "skip", label: "放弃免费升级；事件仍永久移出牌堆" },
   ];
 }
-/** 印刷卡p6、官方R32/33、R-077：团队可升一栋一级，无金币或英雄行动费用。 */
+/** 印刷卡p6、官方33：团队可升一栋一级，无金币或英雄行动费用。 */
 export function beginLaborForce(state: GameState): ApplyResult {
   const problem = laborProblem(state);
   if (problem) return rejectBattleCommand(state, problem);

@@ -1,6 +1,6 @@
 import type { GameState, ApplyResult } from "../core/command";
 import { resolveCurioRows } from "../dungeon/dungeon-curio-effects";
-/** R-133 / R-134：免费效果不消耗村庄行动；死亡保留原来的行动槽。 */
+/** 免费效果不消耗村庄行动；死亡保留原来的行动槽。 */
 export function settleFreeTrinket(state: GameState): ApplyResult {
   const d = state.dungeon!;
   if (!d.heroes.some((h) => h.dead)) return { state, events: [] };

@@ -77,7 +77,7 @@ function play(skill: HeroSkillCardView, targetId = "target"): Command {
   return { type: "playHeroSkill", actorId: "actor", targetId, skillId: skill.id };
 }
 
-describe("applyCommand 战斗沙盒（R19–21、R-024、R-031、R-048）", () => {
+describe("applyCommand 战斗沙盒", () => {
   it("同种子和命令日志回放一致；伤害、反弹与死亡写回且不改入参", () => {
     const skill = card("p001");
     const actor = hero(skill);
@@ -163,7 +163,7 @@ describe("applyCommand 战斗沙盒（R19–21、R-024、R-031、R-048）", () =
     expect(second.state.battle?.entities[0]?.stress).toBe(0);
   });
 
-  it("Transform I 结算自身治疗和压力，不消耗骰子（R-212）", () => {
+  it("Transform I 结算自身治疗和压力，不消耗骰子", () => {
     const skill = card("p220");
     const stat = loadNormalizedCorebox().hero_stat.cards.find(
       (c) => c.id === "hero_stat:core:h11:p021:front",

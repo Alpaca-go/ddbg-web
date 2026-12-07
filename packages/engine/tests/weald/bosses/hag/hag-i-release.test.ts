@@ -112,7 +112,7 @@ function choose(result: ApplyResult): ApplyResult {
   return chosen;
 }
 
-it.each([false, true])("R-255 玩家技能打翻锅／击败 Hag（Hag=%s）：先释放再续接一次", (hagDead) => {
+it.each([false, true])("玩家技能打翻锅／击败 Hag（Hag=%s）：先释放再续接一次", (hagDead) => {
   const captured = captureHagIHero(fixture(), "h3").state;
   const targetId = hagDead ? "boss:hag" : "boss:hag:cauldron-empty";
   const input: GameState = {

@@ -31,7 +31,7 @@ const leperHigherCards = data.hero_skill.cards.filter((card) =>
 );
 const clean = <T>(v: unknown): T => JSON.parse(JSON.stringify(v));
 
-it("R-200：Leper II/III 共 14 张纳入 d10 审计集合", () => {
+it("Leper II/III 共 14 张纳入 d10 审计集合", () => {
   expect(leperHigherCards.map((c) => c.id).sort()).toEqual([...LEPER_II_III_IDS].sort());
 });
 

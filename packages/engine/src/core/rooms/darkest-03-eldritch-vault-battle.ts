@@ -66,7 +66,7 @@ function canInteract(state: GameState, actorId: string) {
 }
 
 /**
- * R-156、R-289：英雄在绿星区花 2 行动，一次抽取存活英雄数量的 III 级饰品；
+ * 英雄在绿星区花 2 行动，一次抽取存活英雄数量的 III 级饰品；
  * 可从中选择 1 张装备（或替换自身现有饰品）并承受 +2 压力，也可一张不选（0 压力）；
  * 所有未选择的饰品卡重新洗回 III 级饰品牌堆。
  * Stygian 替换卡（eldritchVaultPayBeforeDraw）另在抽牌前先承受在场英雄数压力。
@@ -183,7 +183,7 @@ export function beginEldritchVault(state: GameState, actorId: string): ApplyResu
   };
 }
 
-/** R-289：结算 Eldritch Vault 多张 III 级饰品的单选装备／替换／放弃，并将未选卡洗回牌堆。 */
+/** 结算 Eldritch Vault 多张 III 级饰品的单选装备／替换／放弃，并将未选卡洗回牌堆。 */
 export function resolveEldritchVaultChoice(state: GameState, optionId: string): ApplyResult {
   const b = state.battle;
   const pending = b?.pending;

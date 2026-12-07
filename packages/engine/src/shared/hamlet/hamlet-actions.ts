@@ -58,7 +58,7 @@ export type HamletActionCommand =
         | "pilfer";
     };
 type Hero = DungeonState["heroes"][number];
-/** R27 / §10.1：一次恢复压力事件触发一次Resilient；村庄不套低光照承压。 */
+/** §10.1：一次恢复压力事件触发一次Resilient；村庄不套低光照承压。 */
 function recoverStress(hero: Hero, amount: number) {
   return Math.max(0, hero.stress + passiveStress(hero, -amount, 5).amount);
 }
@@ -92,7 +92,7 @@ function syncHero(hero: Hero): Hero {
       }
     : hero;
 }
-/** R33：四英雄实际行动完成才减一天；R-042允许Zealous Speech立即结束当天。 */
+/** 四英雄实际行动完成才减一天允许Zealous Speech立即结束当天。 */
 export function finishHamletAction(
   d: DungeonState,
   actorId: string,
@@ -118,7 +118,7 @@ export function finishHamletAction(
     },
   };
 }
-/** R33/34、R-042/043：一个公开命令完整支付/结算/占用/推进，拒绝不改金币、牌池或RNG。 */
+/** 一个公开命令完整支付/结算/占用/推进，拒绝不改金币、牌池或RNG。 */
 export function applyHamletAction(state: GameState, command: HamletActionCommand): ApplyResult {
   const d = state.dungeon,
     h = d?.hamlet,
@@ -189,7 +189,7 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
     )
       return rejectBattleCommand(state, "当前只接已核实I级英雄的这项村庄技能");
     if (command.skill === "sharpenSpear") {
-      // Hero_STAT_FRONT p3、R33/R-033：Self Buff 5t，不套目标抗性/免疫。
+      // Hero_STAT_FRONT p3：Self Buff 5t，不套目标抗性/免疫。
       const applied = applyPassiveStatus(hero, { kind: "buff", duration: 5 }, "self");
       if (applied.status === "refused") return rejectBattleCommand(state, applied.reason);
       next = { ...d, heroes: d.heroes.map((a) => (a.id === hero.id ? syncHero(applied.hero) : a)) };
@@ -407,7 +407,7 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
   }
   return { state: { ...state, dungeon: next }, events: [{ type: "dungeonUpdated", message }] };
 }
-/** R26/R33：已付款并占用；选择仅收尾当前访问，不重抽、不重复收费。 */
+/** 已付款并占用；选择仅收尾当前访问，不重抽、不重复收费。 */
 export function chooseAbbeyQuirk(
   state: GameState,
   choiceId: string,

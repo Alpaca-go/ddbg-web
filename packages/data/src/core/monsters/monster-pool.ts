@@ -5,7 +5,7 @@ export const MONSTER_POOL_FRONT =
 export const MONSTER_POOL_BACK =
   "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_monsters_medium_BACK.pdf";
 
-// 核对当前版 FRONT/BACK p1–62：其后为最暗地牢、Boss / 召唤物，不混入 R10 牌堆。
+// 核对当前版 FRONT/BACK p1–62：其后为最暗地牢、Boss / 召唤物，不混入 牌堆。
 export function monsterPoolIdentity(page: number) {
   return {
     location: page <= 17 ? ("ruins" as const) : ("common" as const),
@@ -87,7 +87,7 @@ export const monsterPoolFileSchema = z.strictObject({
 });
 export type MonsterPoolCard = z.infer<typeof cardSchema>;
 
-/** 一张印刷卡 = 一个实例；大型战斗卡不是牌堆的额外一份（R17）。 */
+/** 一张印刷卡 = 一个实例；大型战斗卡不是牌堆的额外一份。 */
 export function ruinsMonsterPool(catalog: readonly MonsterPoolCard[], level: number) {
   if (![1, 2, 3].includes(level)) throw new Error("怪物牌堆等级无效");
   return monsterPoolCatalogSchema
@@ -104,7 +104,7 @@ export function ruinsMonsterPool(catalog: readonly MonsterPoolCard[], level: num
     );
 }
 
-/** R35 / R-037：地牢怪物牌堆 = 1..当前战役等级累加。 */
+/** 地牢怪物牌堆 = 1..当前战役等级累加。 */
 export function ruinsMonsterPoolThrough(catalog: readonly MonsterPoolCard[], maxLevel: number) {
   if (![1, 2, 3].includes(maxLevel)) throw new Error("怪物牌堆等级无效");
   return [1, 2, 3]

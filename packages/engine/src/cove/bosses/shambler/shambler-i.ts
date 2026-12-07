@@ -30,7 +30,7 @@ const dungeonThreatPassive = (): BossThreatPassiveDungeonOk => ({
   effect: "dungeonTorchDropOnDungeonEntry",
   lightDrop: COVE_SHAMBLER_I_CONTENT.abilities.threats.dungeon.lightDropOnDungeonEntry,
   sourceAbilityCardId: SHAMBLER_I_COMBAT_ABILITY_CARD_ID,
-  rulesRef: ["R11", "spec:§2.3", SHAMBLER_I_COMBAT_ABILITY_CARD_ID],
+  rulesRef: [SHAMBLER_I_COMBAT_ABILITY_CARD_ID],
 });
 
 const hamletThreatPassive = (): BossThreatPassiveHamletOk => ({
@@ -38,7 +38,7 @@ const hamletThreatPassive = (): BossThreatPassiveHamletOk => ({
   effect: "shamblerUnfortunateEvents",
   hamletEventDrawCount: COVE_SHAMBLER_I_CONTENT.abilities.threats.hamlet.hamletEventDrawCount,
   sourceAbilityCardId: SHAMBLER_I_COMBAT_ABILITY_CARD_ID,
-  rulesRef: ["R11", "R32", SHAMBLER_I_COMBAT_ABILITY_CARD_ID],
+  rulesRef: [SHAMBLER_I_COMBAT_ABILITY_CARD_ID],
 });
 
 export const shamblerIBossScript: BossScriptDefinition = {
@@ -46,7 +46,7 @@ export const shamblerIBossScript: BossScriptDefinition = {
   displayName: "Shambler I",
   rules: DEFAULT_BOSS_BATTLE_RULES,
   notes:
-    "R38：先攻 1、ACTIONS / Round: 1；Absolute Darkness、开战 remote/support 触手、技能 1/2 补召与骰表选招已接（t66u）。",
+    "先攻 1、ACTIONS / Round: 1；Absolute Darkness、开战 remote/support 触手、技能 1/2 补召与骰表选招已接。",
   combatEntry: SHAMBLER_I_DEPLOYMENT_ENTRY,
   hooks: {
     threatPassiveDungeon: dungeonThreatPassive,
@@ -64,7 +64,7 @@ export const shamblerIBossScript: BossScriptDefinition = {
           value: {
             summonMonsterCardId: SHAMBLER_I_TENTACLE_MONSTER_CARD_ID,
             miniaturePlacement: "stanceArea",
-            rulesRef: ["R31", "R-034", "R38", SHAMBLER_I_COMBAT_ABILITY_CARD_ID],
+            rulesRef: [SHAMBLER_I_COMBAT_ABILITY_CARD_ID],
           },
         };
       }

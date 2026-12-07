@@ -36,7 +36,7 @@ function fixture(xp = 6): GameState {
     },
   };
 }
-it("R-155：回村补齐升级空槽后清除记录，任务中仍禁止换装", () => {
+it("回村补齐升级空槽后清除记录，任务中仍禁止换装", () => {
   const original = fixture(),
     d = original.dungeon!,
     old = d.heroes[0]!;
@@ -67,7 +67,7 @@ it("R-155：回村补齐升级空槽后清除记录，任务中仍禁止换装",
   ).toBe(quest);
 });
 
-it("R-051槽数与拥有七技能推导：永久移除阶梯指向当前拥有卡，含未装备", () => {
+it("槽数与拥有七技能推导：永久移除阶梯指向当前拥有卡，含未装备", () => {
   expect(heroSkillSlotCount(1)).toBe(3);
   expect(heroSkillSlotCount(2)).toBe(4);
   expect(heroSkillSlotCount(3)).toBe(5);

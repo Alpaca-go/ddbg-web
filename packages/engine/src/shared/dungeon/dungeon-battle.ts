@@ -125,7 +125,7 @@ import { resolveEncounterBossScriptId } from "../../core/bosses/encounter-rules"
 import { isBossQuestId } from "../../core/bosses/quest-bridge";
 import { firstBattleThreatEntry } from "../../core/bosses/necromancer/necromancer-ii-army";
 
-/** R15–18、R-048、R-051、R-055：只接真实部署，缺字段原子拒绝。 */
+/** 只接真实部署，缺字段原子拒绝。 */
 export function startDungeonBattle(state: GameState): ApplyResult {
   ensurePackHooksRegistered();
   const d = state.dungeon;
@@ -289,7 +289,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
       questSpawned &&
       questPlan!.printedMonsterLevel !== null &&
       card.level === questPlan!.printedMonsterLevel;
-    // R-197 / QUEST p5：Rising Threat 强制守卫抽到的 II 级怪可高于本地牢等级（仅该实例）。
+    // QUEST p5：Rising Threat 强制守卫抽到的 II 级怪可高于本地牢等级（仅该实例）。
     const curioGuardSpawn =
       d.curioRoom?.guardInstanceId === spawn.instanceId &&
       d.curioRoom.roomId === d.position &&
@@ -300,7 +300,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
     const approvedForced =
       packAllowance?.kind === "forced" || preparedCatalog.allowsForced(spawn, card);
     const localAllowance = packAllowance?.kind === "local" ? packAllowance : null;
-    // C-008 / R-082–083 与 R-263：核准范围和真实当地实例同时匹配才放行。
+    // C-008：核准范围和真实当地实例同时匹配才放行。
     if (
       !bypassLevelCheck &&
       (card.level !==
@@ -506,7 +506,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
   }
 }
 
-/** R25、R-059：仅完成的战斗可回传一次；R-068 / mutualWipeout 不发胜利或撤退奖励。 */
+/** 仅完成的战斗可回传一次 / mutualWipeout 不发胜利或撤退奖励。 */
 export function finishDungeonBattle(state: GameState): ApplyResult {
   ensurePackHooksRegistered();
   const packBossBattle = runPackFinishBossBattle(state);

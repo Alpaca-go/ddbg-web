@@ -88,7 +88,7 @@ export const MONSTER_RESISTANCES: readonly MonsterResistanceEntry[] = [
   },
   {
     id: "monster_large:p020",
-    // R-288：Heart of Darkness 左侧抗性栏逐卡裁定为 Debuff；printedResistances 守卫原始印刷图样不漂移。
+    // Heart of Darkness 左侧抗性栏逐卡裁定为 Debuff；printedResistances 守卫原始印刷图样不漂移。
     printedResistances: ["buff"],
     resistances: ["debuff"],
     immunities: ["stun"],

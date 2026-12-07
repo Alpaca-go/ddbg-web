@@ -19,7 +19,7 @@ export type WealdBattleMonster = MonsterCardView & {
   readonly stanceSlots: 1 | 2;
 };
 
-/** R-230 / R-232：仅将完整核准语义投影为战斗目录，原始图标审阅标记保持不变。 */
+/** 仅将完整核准语义投影为战斗目录，原始图标审阅标记保持不变。 */
 export function buildWealdMonsterCatalog(
   mediumInput: unknown,
   largeInput: unknown,

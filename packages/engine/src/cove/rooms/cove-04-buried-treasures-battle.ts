@@ -35,7 +35,7 @@ export function coveUnearth(state: GameState, actorId: string): ApplyResult {
     return rejectBattleCommand(state, "Unearth：区域内不能有存活怪物");
   const shovelIndex = b.provisions?.findIndex((p) => p.face === "tool") ?? -1;
   if (shovelIndex < 0) return rejectBattleCommand(state, "Unearth：需要一枚铲子（tool）补给");
-  if (!b.trinkets) return rejectBattleCommand(state, "缺少与地牢等级匹配的饰品牌池（R-048）");
+  if (!b.trinkets) return rejectBattleCommand(state, "缺少与地牢等级匹配的饰品牌池");
   const turn = b.encounter!.turn;
   if (turn.type !== "hero") return rejectBattleCommand(state, "需要英雄回合");
   const provisions = b.provisions!.filter((_, i) => i !== shovelIndex);

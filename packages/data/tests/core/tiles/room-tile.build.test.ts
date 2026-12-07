@@ -15,7 +15,7 @@ const raw = rawFileSchema.parse(
   ),
 );
 
-describe("获批 Ritual Chamber 几何（R-054）", () => {
+describe("获批 Ritual Chamber 几何", () => {
   it("保留 Ritual FRONT 的获批容量、高台与最终邻接图", () => {
     const before = structuredClone(raw);
     const file = buildRoomTileGeometry(raw);
@@ -221,7 +221,7 @@ describe("获批 Ritual Chamber 几何（R-054）", () => {
     ).toEqual(["cornered", "cornered"]);
   });
 
-  it("VQ-05 / R-067：完整禁疗运行时开放后锁定本面，不套用 Cornered", () => {
+  it("完整禁疗运行时开放后锁定本面，不套用 Cornered", () => {
     const tile = buildRoomTileGeometry(raw).tiles[1]!;
     expect(roomTileGeometrySchema.safeParse({ ...tile, usable: false }).success).toBe(false);
     if (!("specialRegions" in tile)) throw new Error("缺少本面候选区域");

@@ -4,7 +4,7 @@ import { iconIdSchema } from "../../shared/extract/common";
 import type { RawFile } from "../../shared/extract/raw";
 import { ROOM_FRONT } from "../rooms/room";
 
-// R-145：区域星标按对应Room卡解释；保留原始图标签名，不改全局词典。
+// 区域星标按对应Room卡解释；保留原始图标签名，不改全局词典。
 export const poolOfRebirthEffectLines = [
   printLine("{print:area_marker@223} : Heroes ending their turn here suffer"),
   printLine("{print:stress@145} +1 and {print:heal@225} 3 per Negative Quirk."),
@@ -112,7 +112,7 @@ const tileShape = z.strictObject({
   ),
 });
 
-// R-144–152：获批几何、区域结算及一次性清场复活/免费补位已接通。
+// 获批几何、区域结算及一次性清场复活/免费补位已接通。
 export const approvedPoolOfRebirth = tileShape.parse({
   id: "room_tile:darkest:01",
   rawId: "dungeon_tile:p009",
@@ -214,5 +214,5 @@ export const approvedPoolOfRebirth = tileShape.parse({
 const approvedProjection = JSON.stringify(approvedPoolOfRebirth);
 export const poolOfRebirthSchema = tileShape.superRefine((tile, ctx) => {
   if (JSON.stringify(tile) !== approvedProjection)
-    ctx.addIssue({ code: "custom", message: "R-144/R-145获批几何、部署或效果来源漂移，拒绝改写" });
+    ctx.addIssue({ code: "custom", message: "已核准几何、部署或效果来源漂移，拒绝改写" });
 });

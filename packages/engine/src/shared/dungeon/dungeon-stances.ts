@@ -8,7 +8,7 @@ export type SetDungeonStancesCommand = {
   readonly heroIds: readonly string[];
 };
 
-/** R14、R-039：本入口接导航就绪/掷骰前；未定义的结算中换位不擅自接入。 */
+/** 本入口接导航就绪/掷骰前；未定义的结算中换位不擅自接入。 */
 export function canSetDungeonStances(state: GameState): boolean {
   const d = state.dungeon;
   return !!(

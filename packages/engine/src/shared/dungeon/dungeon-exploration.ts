@@ -37,7 +37,7 @@ const refuse = (state: GameState, message: string): ApplyResult => ({
   events: [{ type: "commandRefused", message }],
 });
 
-/** R14：已完成骰面不会因压力恢复而重掷；只在剩余骰面为空后移动。 */
+/** 已完成骰面不会因压力恢复而重掷；只在剩余骰面为空后移动。 */
 export function continueDungeonExploration(result: ApplyResult): ApplyResult {
   const d = result.state.dungeon;
   if (!d || d.phase !== "awaitingHazards" || !d.exploration?.rolls || d.pending) return result;
@@ -107,7 +107,7 @@ export function continueDungeonExploration(result: ApplyResult): ApplyResult {
   return { ...next, events: [...result.events, ...next.events] };
 }
 
-/** R14 / R-002：所有合法光照下按当前骰面结算，未裁定组合保持停点。 */
+/** 所有合法光照下按当前骰面结算，未裁定组合保持停点。 */
 export function applyDungeonExploration(
   state: GameState,
   command:

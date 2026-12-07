@@ -8,7 +8,7 @@ import { naturalQuest, CURRENT_WEALD_ROOM_VERSIONS } from "../../../helpers/natu
 import { wealdTaskSources } from "../../../helpers/weald-task-battle";
 
 const packs = ["core", "weald"] as const;
-/** R-273：Weald Boss 的地牢侧威胁只在 Weald 任务生效；seed18 的 Weald 抽选实际抽到 Shrieker I。 */
+/** Weald Boss 的地牢侧威胁只在 Weald 任务生效；seed18 的 Weald 抽选实际抽到 Shrieker I。 */
 const seed = 18;
 const mode = "hamlet-quest-draw:weald-two" as const;
 const questId = drawInitialQuestOffers(seed, packs, mode).offers[0]!;

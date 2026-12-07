@@ -37,7 +37,7 @@ export const warrensHigherQuestsSchema = z
             cap: z.literal(3),
           }),
           pendingConfirmation: z.array(z.string()).min(1),
-          verifiedRules: z.array(z.string()),
+          rulesVerified: z.literal(false),
           runtimeReady: z.literal(false),
         }),
       )

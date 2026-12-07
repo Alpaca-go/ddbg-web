@@ -121,7 +121,7 @@ it("无守卫完整24张自然抽牌；选英雄、先Torch、奖励只给一次
   expect(initial).toEqual(before);
 });
 
-it("选择过期或池不守恒原子拒绝；完整抽空Q-61保留Torch与处理选择", () => {
+it("选择过期或池不守恒原子拒绝；完整抽空保留Torch与处理选择", () => {
   let s = begin(setup(1));
   for (let seed = 2; !s.dungeon!.pending; seed++) s = begin(setup(seed));
   const stale = s.dungeon!.pending!.id;
@@ -211,7 +211,7 @@ it("已抽房间Curio处理前心脏病死亡，取消整张奖励并弃牌一�
   expect(stopped.dungeon).toMatchObject({
     phase: "awaitingReplacement",
     gold: 0,
-    cursor: drawn.dungeon!.cursor + 17 + 4, // R-091：负面怪癖及意志洗回。
+    cursor: drawn.dungeon!.cursor + 17 + 4, // 负面怪癖及意志洗回。
   });
   expect(stopped.dungeon!.heroes[0]!.dead).toBe(true);
   expect(stopped.dungeon!.curio!.active).toBeNull();

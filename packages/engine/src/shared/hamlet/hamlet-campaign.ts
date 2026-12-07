@@ -22,7 +22,7 @@ export function readCampaignLevel(d: { readonly campaignLevel?: CampaignLevel })
   return d.campaignLevel ?? 1;
 }
 
-/** I→II开发预览；不代表已击败Boss，不进入正式存档。正式升幕仍待R35完整前置。 */
+/** I→II开发预览；不代表已击败Boss，不进入正式存档。正式升幕仍待完整前置。 */
 export function advanceCampaignLevel(state: GameState): ApplyResult {
   const d = state.dungeon;
   const h = d?.hamlet;

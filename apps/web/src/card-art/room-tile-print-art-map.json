@@ -7,7 +7,7 @@
     "notes": [
       "facePngRel paths are relative to .cache/print-card-art/ (DDBG_PRINT_CARD_ART_CACHE).",
       "Battle UI uses whole TrimBox page only (no per-area crops in web).",
-      "R-048: page/file come from approved room_tile_geometry source; missing PNG → Chinese placeholder.",
+      "page/file come from approved room_tile_geometry source; missing PNG → Chinese placeholder.",
       "Regenerate map: node tools/pipeline/scripts/build-print-room-tile-art-map.mjs",
       "Export PNGs: node tools/pipeline/scripts/export-print-room-tile-faces.mjs --input <EN_FILES>"
     ]
@@ -21,7 +21,7 @@
       "primaryPdf": "DD_COREBOX_TILES_FRONT.pdf",
       "face": "front",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-054",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"]
     },
     {
@@ -32,7 +32,7 @@
       "primaryPdf": "DD_COREBOX_TILES_BACK.pdf",
       "face": "back",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-048",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H"]
     },
     {
@@ -43,7 +43,7 @@
       "primaryPdf": "DD_COREBOX_TILES_FRONT.pdf",
       "face": "front",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-065",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"]
     },
     {
@@ -54,7 +54,7 @@
       "primaryPdf": "DD_COREBOX_TILES_FRONT.pdf",
       "face": "front",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-065",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8", "L9"]
     },
     {
@@ -65,7 +65,7 @@
       "primaryPdf": "DD_COREBOX_TILES_BACK.pdf",
       "face": "back",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-066",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11", "S12"]
     },
     {
@@ -76,7 +76,7 @@
       "primaryPdf": "DD_COREBOX_TILES_BACK.pdf",
       "face": "back",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-065",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9"]
     },
     {
@@ -87,7 +87,7 @@
       "primaryPdf": "DD_COREBOX_TILES_FRONT.pdf",
       "face": "front",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-065",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9"]
     },
     {
@@ -98,7 +98,7 @@
       "primaryPdf": "DD_COREBOX_TILES_BACK.pdf",
       "face": "back",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-065",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["I1", "I2", "I3", "I4", "I5", "I6", "I7", "I8", "I9", "I10"]
     },
     {
@@ -109,7 +109,7 @@
       "primaryPdf": "DD_COREBOX_TILES_FRONT.pdf",
       "face": "front",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-065",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["O1", "O2", "O3", "O4", "O5", "O6", "O7", "O8", "O9"]
     },
     {
@@ -120,7 +120,7 @@
       "primaryPdf": "DD_COREBOX_TILES_FRONT.pdf",
       "face": "front",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-144",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]
     },
     {
@@ -131,7 +131,7 @@
       "primaryPdf": "DD_COREBOX_TILES_BACK.pdf",
       "face": "back",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-153",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]
     },
     {
@@ -142,7 +142,7 @@
       "primaryPdf": "DD_COREBOX_TILES_FRONT.pdf",
       "face": "front",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-156",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I"]
     },
     {
@@ -153,7 +153,7 @@
       "primaryPdf": "DD_COREBOX_TILES_BACK.pdf",
       "face": "back",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-157",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"]
     },
     {
@@ -164,7 +164,7 @@
       "primaryPdf": "DD_COREBOX_TILES_FRONT.pdf",
       "face": "front",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-158",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H"]
     },
     {
@@ -175,7 +175,7 @@
       "primaryPdf": "DD_COREBOX_TILES_BACK.pdf",
       "face": "back",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-159",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H"]
     },
     {
@@ -186,7 +186,7 @@
       "primaryPdf": "DD_COREBOX_TILES_FRONT.pdf",
       "face": "front",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-160",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I"]
     },
     {
@@ -197,7 +197,7 @@
       "primaryPdf": "DD_COREBOX_TILES_BACK.pdf",
       "face": "back",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-161",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H"]
     },
     {
@@ -208,7 +208,7 @@
       "primaryPdf": "DD_COREBOX_TILES_FRONT.pdf",
       "face": "front",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-162",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"]
     },
     {
@@ -219,7 +219,7 @@
       "primaryPdf": "DD_COREBOX_TILES_BACK.pdf",
       "face": "back",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-163",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I"]
     },
     {
@@ -230,7 +230,7 @@
       "primaryPdf": "DD_COREBOX_TILES_FRONT.pdf",
       "face": "front",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-164",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]
     },
     {
@@ -241,7 +241,7 @@
       "primaryPdf": "DD_COREBOX_TILES_BACK.pdf",
       "face": "back",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-165",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K"]
     },
     {
@@ -252,7 +252,7 @@
       "primaryPdf": "DD_COREBOX_TILES_BACK.pdf",
       "face": "back",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-166",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H"]
     },
     {
@@ -263,7 +263,7 @@
       "primaryPdf": "DD_COREBOX_TILES_FRONT.pdf",
       "face": "front",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-167",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H"]
     },
     {
@@ -274,7 +274,7 @@
       "primaryPdf": "DD_COREBOX_TILES_BACK.pdf",
       "face": "back",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-168",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H"]
     },
     {
@@ -285,7 +285,7 @@
       "primaryPdf": "DD_COREBOX_TILES_FRONT.pdf",
       "face": "front",
       "matchMethod": "geometry_source_trim_page",
-      "reviewVerdict": "R-169",
+      "reviewVerdict": "geometry_verified",
       "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I"]
     },
     {
@@ -296,7 +296,7 @@
       "primaryPdf": "DD_WARRENS_TILES_FRONT.pdf",
       "face": "front",
       "matchMethod": "warrens_tile_catalog",
-      "reviewVerdict": "R-048",
+      "reviewVerdict": "geometry_verified",
       "areaIds": [],
       "pendingGeometry": true
     },
@@ -308,7 +308,7 @@
       "primaryPdf": "DD_WARRENS_TILES_FRONT.pdf",
       "face": "front",
       "matchMethod": "warrens_tile_catalog",
-      "reviewVerdict": "R-048",
+      "reviewVerdict": "geometry_verified",
       "areaIds": [],
       "pendingGeometry": true
     },
@@ -320,7 +320,7 @@
       "primaryPdf": "DD_WARRENS_TILES_FRONT.pdf",
       "face": "front",
       "matchMethod": "warrens_tile_catalog",
-      "reviewVerdict": "R-048",
+      "reviewVerdict": "geometry_verified",
       "areaIds": [],
       "pendingGeometry": true
     },
@@ -332,7 +332,7 @@
       "primaryPdf": "DD_WARRENS_TILES_FRONT.pdf",
       "face": "front",
       "matchMethod": "warrens_tile_catalog",
-      "reviewVerdict": "R-048",
+      "reviewVerdict": "geometry_verified",
       "areaIds": [],
       "pendingGeometry": true
     },
@@ -344,7 +344,7 @@
       "primaryPdf": "DD_WARRENS_TILES_FRONT.pdf",
       "face": "front",
       "matchMethod": "warrens_tile_catalog",
-      "reviewVerdict": "R-048",
+      "reviewVerdict": "geometry_verified",
       "areaIds": [],
       "pendingGeometry": true
     },
@@ -356,15 +356,15 @@
       "primaryPdf": "DD_WARRENS_TILES_FRONT.pdf",
       "face": "front",
       "matchMethod": "warrens_tile_catalog",
-      "reviewVerdict": "R-048",
+      "reviewVerdict": "geometry_verified",
       "areaIds": [],
       "pendingGeometry": true
     }
   ],
   "pendingConfirmation": [
     "Mapped: 25 geometryVerified faces from the approved room_tile_geometry catalog.",
-    "Other faces remain unmapped until their individual geometry is approved (R-048).",
+    "Other faces remain unmapped until their individual geometry is approved.",
     "PNG binaries gitignored; local cache required for battle underlay art.",
-    "Warrens 6 板块：正反面 BACK PDF 已写入 normalized source；geometryVerified 仍为 false，room 07–09 对应待印核（R-048）。"
+    "Warrens 6 板块：正反面 BACK PDF 已写入 normalized source；geometryVerified 仍为 false，room 07–09 对应待印核。"
   ]
 }

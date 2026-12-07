@@ -2,7 +2,7 @@
 
 Kyries 于 2026-10-07 批准 batch-01（40 条）和 batch-02（29 条），同一版 v1.3。只改这 69 条，其余与 v1.2 相同。只含含义，不含图片。
 
-合并与标成装饰的行，以及本版新留下的行，`source` 为 `kyries_approved_proposal_2026-10-07`。r195、r216 的 `source` 仍是 `followup_proposal_2026-10-07`：留下这个决定已批准，v1.2 里未批准的提议含义仍在 `proposal`，没有当成正式命名（R-048）。
+合并与标成装饰的行，以及本版新留下的行，`source` 为 `kyries_approved_proposal_2026-10-07`。r195、r216 的 `source` 仍是 `followup_proposal_2026-10-07`：留下这个决定已批准，v1.2 里未批准的提议含义仍在 `proposal`，没有当成正式命名。
 
 ## 31 条并入已确认图标
 

@@ -34,7 +34,7 @@ const tiles = geometry.tiles
     primaryPdf: t.source.file,
     face: t.source.face,
     matchMethod: "geometry_source_trim_page",
-    reviewVerdict: t.ruling ?? t.approval ?? "geometry_verified",
+    reviewVerdict: "geometry_verified",
     areaIds: t.areas.map((a) => a.id),
   }));
 
@@ -47,7 +47,7 @@ const map = {
     notes: [
       "facePngRel paths are relative to .cache/print-card-art/ (DDBG_PRINT_CARD_ART_CACHE).",
       "Battle UI uses whole TrimBox page only (no per-area crops in web).",
-      "R-048: page/file come from approved room_tile_geometry source; missing PNG → Chinese placeholder.",
+      "page/file come from approved room_tile_geometry source; missing PNG → Chinese placeholder.",
       "Regenerate map: node tools/pipeline/scripts/build-print-room-tile-art-map.mjs",
       "Export PNGs: node tools/pipeline/scripts/export-print-room-tile-faces.mjs --input <EN_FILES>",
     ],
@@ -55,7 +55,7 @@ const map = {
   tiles,
   pendingConfirmation: [
     `Mapped: ${tiles.length} geometryVerified faces from the approved room_tile_geometry catalog.`,
-    "Other faces remain unmapped until their individual geometry is approved (R-048).",
+    "Other faces remain unmapped until their individual geometry is approved.",
     "PNG binaries gitignored; local cache required for battle underlay art.",
   ],
 };

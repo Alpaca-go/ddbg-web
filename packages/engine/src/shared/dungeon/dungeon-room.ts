@@ -17,7 +17,7 @@ const finish = (state: GameState, dungeon: DungeonState, message: string): Apply
   ...(dungeon.pending ? { pendingChoice: dungeon.pending } : {}),
 });
 
-/** R15 / R-045：房间效果不掷攻击骰，也没有 Tool 抵消选项。 */
+/** 房间效果不掷攻击骰，也没有 Tool 抵消选项。 */
 export function beginDungeonRoom(state: GameState): ApplyResult {
   const d = state.dungeon!;
   const room = d.rooms.find((r) => r.id === d.position);
@@ -86,7 +86,7 @@ export function beginDungeonRoom(state: GameState): ApplyResult {
   });
 }
 
-/** R15：Dark 永不清理；光照已降低，意志恢复只完成这次房间入口。 */
+/** Dark 永不清理；光照已降低，意志恢复只完成这次房间入口。 */
 export function completeDungeonDarkRoom(state: GameState): ApplyResult {
   const d = state.dungeon!;
   const active = d.roomResolution;

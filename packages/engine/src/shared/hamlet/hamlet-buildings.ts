@@ -32,7 +32,7 @@ export function buildingLevelsProblem(d: DungeonState) {
 export function recoveryBuildingLevel(d: DungeonState, building: UpgradableBuilding) {
   return d.buildingLevels?.[building] ?? 1;
 }
-/** R33：首次设置两枚；旧I级存档不补字段，升级/后续消费才记录余额。坏数据不当作初始值。 */
+/** 首次设置两枚；旧I级存档不补字段，升级/后续消费才记录余额。坏数据不当作初始值。 */
 export function stagecoachWaitingTokens(d: DungeonState): number | null {
   if (buildingLevelsProblem(d)) return null;
   const level = recoveryBuildingLevel(d, "stagecoach");
@@ -44,7 +44,7 @@ export function stagecoachWaitingTokens(d: DungeonState): number | null {
 export function hamletUpgradeCost(building: UpgradableBuilding) {
   return building === "blacksmith" || building === "nomadWagon" ? 10 : 20;
 }
-/** R33：付费升级与Labor Force共享一级升级/驿站发放，免费事件不走付款入口。 */
+/** 付费升级与Labor Force共享一级升级/驿站发放，免费事件不走付款入口。 */
 export function raiseHamletBuilding(d: DungeonState, building: UpgradableBuilding): DungeonState {
   const level = (recoveryBuildingLevel(d, building) + 1) as 2 | 3;
   return {
@@ -72,7 +72,7 @@ export function canUpgradeHamletBuilding(state: GameState, building: UpgradableB
   );
 }
 
-/** R33：团队共同支付，不是英雄访问，不占建筑、不耗天数或RNG。 */
+/** 团队共同支付，不是英雄访问，不占建筑、不耗天数或RNG。 */
 export function upgradeHamletBuilding(
   state: GameState,
   command: UpgradeHamletBuildingCommand,
@@ -134,7 +134,7 @@ export const graveyardServices = [
     label: "墓地：免费获得美德；下次压力到10直接死亡",
   },
 ] as const;
-/** 官方R34：III级一颗免费；奖励在下个任务掷出（R-041），村庄不掷骰。 */
+/** 官方：III级一颗免费；奖励在下个任务掷出，村庄不掷骰。 */
 export function survivalistServices(d: DungeonState) {
   if (buildingLevelsProblem(d)) return [];
   const level = recoveryBuildingLevel(d, "survivalist");
@@ -149,7 +149,7 @@ export function survivalistServices(d: DungeonState) {
     label: `生存专家 ${["I", "II", "III"][level - 1]}：下次任务 +${i + 1} 颗补给骰（${cost} 金）`,
   }));
 }
-/** R34 / §4.5：原语、数值、价格和开放等级来自官方表。 */
+/** §4.5：原语、数值、价格和开放等级来自官方表。 */
 export function recoveryServices(d: DungeonState) {
   if (buildingLevelsProblem(d)) return [];
   const names = { abbey: "修道院", tavern: "酒馆", sanitarium: "疗养院" };

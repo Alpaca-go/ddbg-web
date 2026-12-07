@@ -15,7 +15,7 @@ export function enableOurs(state: GameState): GameState {
   return active(state) ? { ...state, battle: { ...state.battle!, wealdOurs: true } } : state;
 }
 
-/** R-234／R-238：每个成功拾取的宝箱分别触发，不限 B 区。 */
+/** 每个成功拾取的宝箱分别触发，不限 B 区。 */
 export function resolveOurs(
   state: GameState,
   actorId: string,

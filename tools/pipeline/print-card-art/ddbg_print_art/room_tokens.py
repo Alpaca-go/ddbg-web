@@ -175,7 +175,7 @@ def run_room_token_export(
             "dpi": dpi,
             "page": page_no,
             "crop_mode": crop_mode,
-            "geometry": "PANTONE Rubine Red C die-cut roundrect 61.37pt (R-048)",
+            "geometry": "PANTONE Rubine Red C die-cut roundrect 61.37pt",
             "tokens": [asdict(r) for r in all_rows],
         }
         (out_root / "room-token-export.json").write_text(

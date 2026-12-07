@@ -13,7 +13,7 @@ const reviewed = {
   "hero_stat:core:h09:p018:front": { level: 3 },
 } as const;
 
-/** R-047：十枚规范实例；缺池时按回村同款建立，不发明额外供给。 */
+/** 十枚规范实例；缺池时按回村同款建立，不发明额外供给。 */
 function ensureLootPool(d: DungeonState): LootState | { reason: string } {
   const loot = d.lootPool ?? { ...createLootState(), gold: d.gold };
   const canonical = createLootState().available;
@@ -36,8 +36,8 @@ function ensureLootPool(d: DungeonState): LootState | { reason: string } {
 
 /**
  * Hero STAT FRONT/BACK p17、FRONT p18：Hamlet Skill Pilfer — Draw a {Loot Token}。
- * R-096 仅限定命名图标；抽取一枚加入 claimed（离开可用堆）。
- * R-098：抽取不翻面；空堆拒绝；出征保留 claimed（R-047 / hamlet-embark）。
+ * 仅限定命名图标；抽取一枚加入 claimed（离开可用堆）。
+ * 抽取不翻面；空堆拒绝；出征保留 claimed（hamlet-embark）。
  */
 export function usePilfer(state: GameState, hero: Hero): ApplyResult {
   const d = state.dungeon!;

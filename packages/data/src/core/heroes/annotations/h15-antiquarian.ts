@@ -10,7 +10,7 @@ import { defineHeroModule } from "./patch-helpers";
 
 /** 完整印刷逐页核对的状态效果行（docs/phases/phase2/phase2-four-core-skills-2026-10-11.md）。 */
 const statusEntries: readonly StatusEffectEntry[] = [
-  // R-200 / Warrens Antiquarian I–III（TDH p298–p315）。
+  // Warrens Antiquarian I–III（TDH p298–p315）。
   {
     id: "hero_skill:warrens:h15:p298",
     hero: "ANTIQUARIAN",
@@ -319,7 +319,7 @@ const shuffleEntries: readonly ShuffleEntry[] = [
 ];
 
 /**
- * R-200 / Q-167～Q-171：Antiquarian II–III 逐卡印刷覆盖（签名断言 + 必要 icon key 修正，不改全局词典）。
+ * ～：Antiquarian II–III 逐卡印刷覆盖（签名断言 + 必要 icon key 修正，不改全局词典）。
  */
 const fixes: readonly SkillCorrection[] = [
   {

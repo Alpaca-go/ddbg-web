@@ -87,7 +87,7 @@ export function igniteWealdOak(state: GameState, actorId: string): ApplyResult {
   return turn.actions === 1 ? finishTurn(next.state, actorId, next.events) : next;
 }
 
-/** 每次摆放复用 R-034 挤占选择；保存队列，恢复时不重复抽牌或结算轮末。 */
+/** 每次摆放复用 挤占选择；保存队列，恢复时不重复抽牌或结算轮末。 */
 function continueRefill(result: ApplyResult, optionId?: string): ApplyResult {
   let next = result;
   for (;;) {

@@ -35,7 +35,7 @@ function atObjective(): GameState {
       position: d.rooms.find((r) => r.kind === "objective")!.id,
       faceTheThreatEmbarkPlan: {
         ...requireFaceTheThreatEmbarkPlanForSandbox(context),
-        roomPlacement: "edgeRoomsR30",
+        roomPlacement: "edgeRooms",
       },
     },
   };
@@ -48,7 +48,7 @@ function ok(state: GameState, command: Command) {
 }
 const command = { type: "deployProphetI" } as const;
 
-it("R-167/173：真实8区/12通路、Boss进攻E、四姿态部署，部署不掷骰/洗先攻/发奖励", () => {
+it("真实8区/12通路、Boss进攻E、四姿态部署，部署不掷骰/洗先攻/发奖励", () => {
   const s = atObjective(),
     before = structuredClone(s),
     d = s.dungeon!;

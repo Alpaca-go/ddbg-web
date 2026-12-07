@@ -353,7 +353,7 @@ it("Toxin Trickery I：不掷骰清 Bleed/Blight 并放 Buff 2t；无 skipped", 
   });
 });
 
-it("Pilfer：R-096 限定命名；词典仍 unreviewed；命令 schema 接受 pilfer；GR 退出未接线名单", () => {
+it("Pilfer： 限定命名；词典仍 unreviewed；命令 schema 接受 pilfer；GR 退出未接线名单", () => {
   const face = data.hero_stat.cards.find((c) => c.id === "hero_stat:core:h09:p017:front")!;
   expect(face.lines.some((line) => line.includes("Hamlet Skill: Pilfer"))).toBe(true);
   expect(

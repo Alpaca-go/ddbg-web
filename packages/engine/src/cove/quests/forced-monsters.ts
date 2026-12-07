@@ -112,7 +112,7 @@ export function coveForcedOutsidePoolIds(d: DungeonState): readonly string[] {
     .map((c) => c.instanceId);
 }
 
-/** p003 / p008 / p009 / p013：强制抽出 + 按 R16–17 四格容量补满，或仅 Cove 牌堆填满。 */
+/** p003 / p008 / p009 / p013：强制抽出 + 四格容量补满，或仅 Cove 牌堆填满。 */
 export function prepareCoveForcedMonsterDeployment(
   state: GameState,
   deployment: Readonly<Record<SkillStance, string>>,
@@ -163,7 +163,7 @@ export function prepareCoveForcedMonsterDeployment(
       : forced.length || localOnly
         ? shuffleDeck
         : [];
-  // Q-194 / R17：p008 的补抽大型怪也可替换最后生成的非大型怪。
+  // p008 的补抽大型怪也可替换最后生成的非大型怪。
   const spawned = spawnMonsters([...forced, ...tail], deployment);
   if (spawned.type === "refused") return refuse(spawned.reason);
   if (spawned.monsters.reduce((n, m) => n + m.stanceSlots, 0) !== 4)

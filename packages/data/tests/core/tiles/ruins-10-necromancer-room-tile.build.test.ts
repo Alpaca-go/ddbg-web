@@ -19,7 +19,7 @@ const raw = (name: string) =>
     ),
   );
 
-it("R-166：八区与E容量修正可确定性生成，保持Boss准入关闭", () => {
+it("八区与E容量修正可确定性生成，保持Boss准入关闭", () => {
   const source = raw("dungeon_tile"),
     before = structuredClone(source);
   expect(buildRoomTileGeometry(source)).toEqual(geometry);

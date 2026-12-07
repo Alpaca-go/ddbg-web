@@ -24,7 +24,7 @@ const layouts = coreQuestMapLayouts().filter(
   (l) => l.nodes.filter((n) => n.kind === "room").length === 8,
 );
 
-it("R30：所有已确认八槽图，目标只落一条走廊的边缘房；保全多重代币、种子与输入", () => {
+it("所有已确认八槽图，目标只落一条走廊的边缘房；保全多重代币、种子与输入", () => {
   for (const layout of layouts) {
     const snapshot = JSON.stringify({ layout, kinds });
     const objectiveLocations = new Set<string>();

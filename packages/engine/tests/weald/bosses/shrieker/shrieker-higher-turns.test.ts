@@ -27,7 +27,7 @@ function fixture(level: 2 | 3) {
     },
   } satisfies GameState;
 }
-describe.each([2, 3] as const)("R-268 Shrieker %i 战斗", (level) => {
+describe.each([2, 3] as const)("Shrieker %i 战斗", (level) => {
   it("Call the Murder实际飞巢治疗，单骰、姿态不变，JSON恢复一致", () => {
     const base = fixture(level);
     const { encounter: _encounter, ...battle } = base.battle;

@@ -113,7 +113,7 @@ const command = {
   skillId: heal.id,
 } as const;
 
-describe("Battle Heal I 逐卡复核（SKILLS_FRONT p13、R19–20、R-022 / R-025 / R-048）", () => {
+describe("Battle Heal I 逐卡复核（SKILLS_FRONT p13）", () => {
   it("0–1 射程四种姿态可用，高地仅扩上限；无注解区间仍拒绝，II 区间与 III 单值分别核实", () => {
     expect(readPrintedRange(heal)).toEqual({ kind: "interval", min: 0, max: 1 });
     expect(heal.effect_lines).toEqual([]);
@@ -255,7 +255,7 @@ describe("Battle Heal I 逐卡复核（SKILLS_FRONT p13、R19–20、R-022 / R-0
   });
 });
 
-describe("Unholy Aura 治疗窗口（R-067）", () => {
+describe("Unholy Aura 治疗窗口", () => {
   it("施术者或接收者在禁疗区时整次拒绝，未耗骰、行动或补给；离区可治疗", () => {
     for (const areaId of ["a", "b"]) {
       const original = ready();
@@ -322,7 +322,7 @@ describe("Unholy Aura 治疗窗口（R-067）", () => {
   });
 });
 
-it("Unholy Aura 阻止 Warrior of Light 治疗，同行 Early Riser 的 Buff 继续生效（R-067）", () => {
+it("Unholy Aura 阻止 Warrior of Light 治疗，同行 Early Riser 的 Buff 继续生效", () => {
   const hero = {
     id: "h",
     life: 10,

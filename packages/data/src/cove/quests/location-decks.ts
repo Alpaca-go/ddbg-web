@@ -62,7 +62,7 @@ const coveLevelOneLocationDecksSchema = z
 export type CoveLevelOneLocationDecks = z.infer<typeof coveLevelOneLocationDecksSchema>;
 
 /**
- * 核心 R9–R10、C1：按内容包与可信来源登记 Cove I 级地点牌堆构成。
+ * 核心 R9–C1：按内容包与可信来源登记 Cove I 级地点牌堆构成。
  * 不洗牌、不接入出征／存档；II／III 与 Boss 召唤物不在本入口推算。
  */
 export function buildCoveLevelOneLocationDecks(input: {

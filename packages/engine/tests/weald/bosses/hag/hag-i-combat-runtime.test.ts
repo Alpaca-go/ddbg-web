@@ -393,7 +393,7 @@ describe("Hag I · Cauldron Empty 最小运行时", () => {
     expect(second.events).toHaveLength(0);
   });
 
-  it("W4 / R-048：缺怪物部署标记或落点不存在时拒绝，不从英雄区域猜测", () => {
+  it("W4：缺怪物部署标记或落点不存在时拒绝，不从英雄区域猜测", () => {
     const initial = hagBattle();
     const { monsterStanceAreas: _areas, ...withoutMapping } = initial.battle!;
     void _areas;
@@ -472,7 +472,7 @@ describe("Hag I · Into the Pot! / Cauldron Full 最小运行时", () => {
     expect(hagIntoThePotShouldForceSkill(state, "hag")).toBe(true);
   });
 
-  it("R-255：Full 不强制；下一次 Hag 回合锅仍空则仍强制", () => {
+  it("Full 不强制；下一次 Hag 回合锅仍空则仍强制", () => {
     let state = monsterTurn(hagBattleWithCauldron());
     const morphed = applyHagICauldronEmptyToFullMorph(state, "hag", HAG_I_INTO_THE_POT_SKILL_SLOT);
     state = monsterTurn(morphed.state);

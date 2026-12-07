@@ -56,13 +56,13 @@ function atObjective(): GameState {
         questId: "quest:p019",
         combatEntry: SHRIEKER_I_DEPLOYMENT_ENTRY,
         layoutWiringHold: "受控部署夹具，未开放出征",
-        roomPlacement: "edgeRoomsR30",
+        roomPlacement: "edgeRooms",
       },
     },
   };
 }
 
-it("R-036：Stygian 仍绑定标准 Shrieker 房 p011", () => {
+it("Stygian 仍绑定标准 Shrieker 房 p011", () => {
   const source = atObjective();
   const stygian: GameState = {
     ...source,
@@ -73,7 +73,7 @@ it("R-036：Stygian 仍绑定标准 Shrieker 房 p011", () => {
   run(prepared, { type: "deployShriekerI" });
 });
 
-it("W3／R-261 公开命令绑定并部署十区，交接英雄、牌池及 RNG；JSON 序列化确定性", () => {
+it("W3 公开命令绑定并部署十区，交接英雄、牌池及 RNG；JSON 序列化确定性", () => {
   const source = atObjective();
   const before = structuredClone(source);
   const prepared = run(source, { type: "prepareDungeonBattle" });
@@ -186,7 +186,7 @@ it("W3 本体死亡清除 Nest，经共用死亡事件且不重复清理；机�
   expect(repeated.state).toEqual(cleared.state);
 });
 
-it("R-261 显式技能版本保留旧部署输出，两个版本都保持开战停点", () => {
+it("显式技能版本保留旧部署输出，两个版本都保持开战停点", () => {
   const prepared = run(atObjective(), { type: "prepareDungeonBattle" });
   const legacy = run(prepared, { type: "deployShriekerI" });
   expect(legacy.battle!.monsters![0]).toMatchObject({
@@ -206,7 +206,7 @@ it("R-261 显式技能版本保留旧部署输出，两个版本都保持开战�
   expect(applyCommand(modern, { type: "startBattle" }).state).toBe(modern);
 });
 
-it("W3／R-261 受控开战夹具：三张怪物先攻均给本体，Nest 不行动，下一轮重置", () => {
+it("W3 受控开战夹具：三张怪物先攻均给本体，Nest 不行动，下一轮重置", () => {
   registerBossScript({
     id: SHRIEKER_I_SCRIPT_ID,
     displayName: "Shrieker I test",
@@ -255,7 +255,7 @@ it("W3／R-261 受控开战夹具：三张怪物先攻均给本体，Nest 不行
   expect(state.battle!.encounter!.deck.filter((s) => s === "monster")).toHaveLength(3);
 });
 
-it("R-262 受控多目标技能：Acc 后飞行并治疗，已在巢内也治疗，姿态与 RNG 不重复消费", () => {
+it("受控多目标技能：Acc 后飞行并治疗，已在巢内也治疗，姿态与 RNG 不重复消费", () => {
   const deployed = run(run(atObjective(), { type: "prepareDungeonBattle" }), {
     type: "deployShriekerI",
     shriekerSkills: true,

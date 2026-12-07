@@ -24,7 +24,7 @@ const G = "monster_medium:weald:p006";
 const S = "monster_medium:weald:p009";
 const A = "monster_medium:weald:p012";
 const L = "monster_large:weald:p001";
-// 使用 R-230 / R-232 核准目录，不修改原始卡面数据的审阅标记。
+// 使用 核准目录，不修改原始卡面数据的审阅标记。
 function fixture(id: string) {
   return card(id);
 }
@@ -34,7 +34,7 @@ const combat = (range: number): MonsterCombatState => ({
   areaDistance: range,
 });
 
-describe("Weald R-230 已确认技能的独立结算", () => {
+describe("Weald 已确认技能的独立结算", () => {
   it.each([
     [5, 1],
     [6, 2],

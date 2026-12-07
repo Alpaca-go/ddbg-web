@@ -4,7 +4,7 @@ import { createRng } from "../core/rng";
 
 type Hero = { readonly id: string; readonly level?: number; readonly dead?: boolean };
 export type TrinketPool = {
-  /** R-147：仅作持牌/容量校验；行动入口仍只接受在队heroes。 */
+  /** 仅作持牌/容量校验；行动入口仍只接受在队heroes。 */
   readonly reservedHeroes?: readonly Hero[];
   readonly level: 1 | 2 | 3;
   readonly cards: readonly NormalizedTrinketCard[];
@@ -18,9 +18,9 @@ export type TrinketPool = {
     readonly tainted?: true;
   }[];
   readonly incoming: { readonly cardId: string; readonly actorId: string } | null;
-  /** R33：村庄陈列品不属于牌堆/弃牌/持牌；首次来访后即使买空也不补货。 */
+  /** 村庄陈列品不属于牌堆/弃牌/持牌；首次来访后即使买空也不补货。 */
   readonly display?: readonly string[];
-  /** R26/R32/R35：非地牢当前等级独立保存；也可由高等级游商提前启用。 */
+  /** 非地牢当前等级独立保存；也可由高等级游商提前启用。 */
   readonly inactive?: readonly {
     readonly level: 1 | 2 | 3;
     readonly deck: readonly string[] | null;
@@ -186,7 +186,7 @@ export function trinketPoolProblem(pool: TrinketPool, heroes: readonly Hero[]): 
   return null;
 }
 
-/** R35 / R-037：地牢饰品改为新等级；已装备的上一级饰品保留在英雄身上，不进新牌堆。 */
+/** 地牢饰品改为新等级；已装备的上一级饰品保留在英雄身上，不进新牌堆。 */
 export function switchTrinketDungeonLevel(
   pool: TrinketPool,
   catalog: readonly NormalizedTrinketCard[],
@@ -285,7 +285,7 @@ export function withTrinketLevelPartition(
   return { ...pool, cards, inactive };
 }
 
-/** R-156：从指定等级牌堆抽 1 张；不依赖当前地牢饰品等级（R35）。 */
+/** 从指定等级牌堆抽 1 张；不依赖当前地牢饰品等级。 */
 export function drawTrinketAtLevel(
   pool: TrinketPool,
   heroes: readonly Hero[],
@@ -405,7 +405,7 @@ function discardTrinket(pool: TrinketPool, cardId: string): TrinketPool {
       };
 }
 
-/** R26/R31：只移除指定已持卡，按其原等级弃置；不洗牌或改变其他卡朝向。 */
+/** 只移除指定已持卡，按其原等级弃置；不洗牌或改变其他卡朝向。 */
 export function discardHeldTrinket(pool: TrinketPool, cardId: string) {
   const card = pool.cards.find((c) => c.id === cardId);
   if (!card || !pool.held.some((h) => h.cardId === cardId) || !trinketDeck(pool, card.level))

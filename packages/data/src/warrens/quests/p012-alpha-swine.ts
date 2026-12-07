@@ -8,10 +8,9 @@ export const alphaSwineQuest = {
   roomsPerXp: 1,
   maxRooms: 3,
   expeditionRegion: "warrens" as const,
-  verifiedRuleRulings: ["Q-WARRENS-00"] as const,
   distribution: roomDistributionSchema.parse({
     questId: "quest:warrens:p012",
-    source: "Warrens QUEST FRONT p12; Q-WARRENS-16",
+    source: "Warrens QUEST FRONT p12",
     counts: [
       { kind: "dark", count: 2 },
       { kind: "curio", count: 1 },

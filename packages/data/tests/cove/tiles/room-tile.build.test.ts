@@ -27,7 +27,7 @@ if (process.env.WRITE_NORMALIZED === "1") writeNormalizedCoveRoomTiles();
 const built = loadNormalizedCoveRoomTiles();
 const rooms = loadNormalizedCoveRooms();
 
-describe("Cove 十二张板块印刷目录（R-048、包隔离）", () => {
+describe("Cove 十二张板块印刷目录（包隔离）", () => {
   it("重建结果与提交的 normalized 文件一致", () => {
     expect(
       coveRoomTileCatalogFileSchema.parse(read("normalized/extension/cove/room_tile_catalog.json")),
@@ -78,7 +78,6 @@ describe("Cove 十二张板块印刷目录（R-048、包隔离）", () => {
       expect(tile.geometryComplete).toBe(true);
       expect(tile.usable).toBe(true);
       expect(tile.runtimeReady).toBe(true);
-      expect(tile.pendingReview).toEqual([]);
     }
   });
 

@@ -7,7 +7,7 @@ import type { Command, GameState } from "../../src/shared/core/command";
 import { naturalParty, naturalQuest, CURRENT_WEALD_ROOM_VERSIONS } from "./natural-quest";
 import { disinfectionSources } from "./disinfection-quest";
 
-/** R-248/R-251：seed 4，公开命令清理三巢穴；不改怪物牌序或伤害。 */
+/** seed 4，公开命令清理三巢穴；不改怪物牌序或伤害。 */
 export function purgeTheWoodsJourney(
   sources: CoreQuestSources = disinfectionSources,
   currentRooms = false,

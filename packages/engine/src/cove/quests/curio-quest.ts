@@ -19,7 +19,7 @@ export function coveCurioNegativeEffectsOnly(d: DungeonState): boolean {
 }
 
 /**
- * p010 / p011：清奇物房后只结算负面；未知行按 Q-60 整卡挂起，不结前缀。
+ * p010 / p011：清奇物房后只结算负面；未知行 整卡挂起，不结前缀。
  * 返回 true 表示应拒绝正面／前缀结算。
  */
 export function shouldHoldCoveCurioResolution(

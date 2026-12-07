@@ -66,13 +66,11 @@ it("印刷 raw 九面 Life/Dodge/Speed 与身份交叉核实；入库 attributes
   }
   const trio = built.cards.filter((c) => ["JESTER", "ARBALEST", "ABOMINATION"].includes(c.name));
   expect(trio).toHaveLength(9);
-  expect(trio.every((c) => c.attributesVerified && c.approval === "kyries_review_2026-10-24")).toBe(
-    true,
-  );
+  expect(trio.every((c) => c.attributesVerified)).toBe(true);
   expect(built.cards).toHaveLength(33);
 });
 
-it("九面限定 I 级 / 高等级防御与印刷一致；Jester II/III 按 R-215 补录抗性", () => {
+it("九面限定 I 级 / 高等级防御与印刷一致；Jester II/III 补录抗性", () => {
   expect(
     built.cards
       .filter((c) => c.name === "JESTER")

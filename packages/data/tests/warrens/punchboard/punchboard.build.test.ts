@@ -11,7 +11,7 @@ const raw = rawFileSchema.parse(
 );
 const built = buildWarrensPunchboard(raw);
 
-describe("Warrens punchboard 规范化（MG_DD_04；R-001、R-048）", () => {
+describe("Warrens punchboard 规范化（MG_DD_04）", () => {
   it("单张冲压板、四枚双面立牌组件；几何未核准", () => {
     expect(warrensPunchboardFileSchema.parse(built)).toEqual(built);
     expect(built.sheet.id).toBe("punchboard:warrens:p001");
@@ -21,7 +21,7 @@ describe("Warrens punchboard 规范化（MG_DD_04；R-001、R-048）", () => {
       expect(row.geometryVerified).toBe(false);
       expect(row.kind).toBe("hero_standee");
       expect(cardContentPack({ id: row.id })).toBe("warrens");
-      expect(row.pendingReview[0]).toMatch(/Q-WARRENS-22/);
+      expect(row.pendingReview[0]).toMatch(/Rubine bbox 待印核/);
     }
     expect(new Set(built.components.map((c) => c.hero))).toEqual(new Set(["LEPER", "ANTIQUARIAN"]));
   });

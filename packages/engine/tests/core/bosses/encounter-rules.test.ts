@@ -297,7 +297,7 @@ describe("C-018 · Ruins 四 Boss 的公开命令轮末边界", () => {
 });
 
 describe("最终战轮数", () => {
-  it("最终战形态战斗不受第 4 轮撤退限制（R-044 / R36）", () => {
+  it("最终战形态战斗不受第 4 轮撤退限制", () => {
     const base = finalPreparationFixture("quest:p016");
     const begun = applyCommand(base, { type: "beginFinalPreparation" }).state;
     const ready: GameState = {

@@ -13,7 +13,7 @@ import { completeScoutAheadAction } from "../hamlet/hamlet-scout-ahead";
 import { completeExperimentalVapoursAction } from "../hamlet/hamlet-experimental-vapours";
 import { completeDarkRitualAction } from "../hamlet/hamlet-dark-ritual";
 
-/** R28：侦察支付压力后恢复；沿英雄数组顺序，完整牌堆与 RNG 游标属于本次地牢。 */
+/** 侦察支付压力后恢复；沿英雄数组顺序，完整牌堆与 RNG 游标属于本次地牢。 */
 export function resolveDungeonPressure(
   state: GameState,
   options: { readonly settleOnly?: true } = {},

@@ -31,7 +31,7 @@ export type ResolveCard = {
   readonly rules?: { readonly turnStart?: TurnStartTrigger };
 };
 
-/** R28：首次检定与再次达到 10 压力不同；已有卡（含墓园美德）不再掷骰。 */
+/** 首次检定与再次达到 10 压力不同；已有卡（含墓园美德）不再掷骰。 */
 export function resolvePressure(
   stress: number,
   tested: boolean,

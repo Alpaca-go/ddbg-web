@@ -70,7 +70,7 @@ function continueFeast(state: GameState): ApplyResult {
     pendingChoice: pending,
   };
 }
-/** 卡面p10、R-086：每名英雄可选择一项恢复；全部结束才洗回并开始一天准备。 */
+/** 卡面p10：每名英雄可选择一项恢复；全部结束才洗回并开始一天准备。 */
 export function beginFeast(state: GameState): ApplyResult {
   const reason = problem(state);
   if (reason || state.dungeon?.pending) return rejectBattleCommand(state, reason ?? "当前有待选");

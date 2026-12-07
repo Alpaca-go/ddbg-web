@@ -24,7 +24,7 @@ const STAT_FRONT =
 const STAT_BACK =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_10_EN_The Darkest Heroes/DD_EN_THE_DARKEST_HEROES_CARDS_100x180_Hero_STAT_BACK.pdf";
 
-/** TDH 免疫栏标题装饰；不入词典，不参与 STAT 核实（R-048 / Q-104）。 */
+/** TDH 免疫栏标题装饰；不入词典，不参与 STAT 核实。 */
 const warrensAttributesSchema = z.strictObject({
   rawId: z.string().regex(/^hero_stat:warrens:(antiquarian|leper):p00[12]$/),
   face: z.enum(["front", "back"]),
@@ -35,7 +35,7 @@ const warrensAttributesSchema = z.strictObject({
   speed: z.int().nonnegative(),
 });
 
-/** R-104 + Q-104（2026-11-08）：Warrens 三张 STAT；Antiquarian III 免疫 = 位移 + 疾病。 */
+/** （2026-11-08）：Warrens 三张 STAT；Antiquarian III 免疫 = 位移 + 疾病。 */
 const approvedWarrensHeroStatsRows: readonly HeroAttributeApprovalRow[] = [
   ["hero_stat:warrens:leper:p001", "front", "LEPER", 1, 18, 0, 1],
   ["hero_stat:warrens:leper:p001", "back", "LEPER", 2, 25, 1, 1],
@@ -64,7 +64,6 @@ const warrensConditionDefenceSchema = z.strictObject({
   resistances: z.array(z.enum(["stun", "bleed", "blight", "debuff"])).length(1),
   immunities: z.array(z.never()).length(0),
   source: z.literal("print_front"),
-  approval: z.literal("kyries_review_2026-10-24"),
 });
 
 /** Warrens 英雄属性的规则语义（与技能 rules 同一命名空间）。 */
@@ -81,7 +80,6 @@ export const warrensHeroStatCardSchema = warrensAttributesSchema
       page: z.int().positive(),
     }),
     attributesVerified: z.literal(true),
-    approval: z.enum(["kyries_review_2026-10-24", "kyries_review_2026-11-08"]),
     /** 规则语义（新命名空间）：只放引擎要执行的解释，不放印刷原文。 */
     rules: warrensHeroStatRulesSchema.optional(),
     lines: z.array(z.string()),
@@ -90,7 +88,7 @@ export const warrensHeroStatCardSchema = warrensAttributesSchema
   })
   .superRefine((card, ctx) => {
     if (card.rules?.higherConditionDefence && !readHigherHeroDefence(card))
-      ctx.addIssue({ code: "custom", message: "英雄防御超出逐卡核准（R-215）" });
+      ctx.addIssue({ code: "custom", message: "英雄防御超出逐卡核准" });
     const defence = approvedWarrensConditionDefences[card.id];
     if (defence && !card.rules?.higherConditionDefence) {
       if (
@@ -100,7 +98,7 @@ export const warrensHeroStatCardSchema = warrensAttributesSchema
         !card.rules?.conditionDefence ||
         card.rules.conditionDefence.resistances[0] !== defence.kind
       )
-        ctx.addIssue({ code: "custom", message: "Warrens I 级条件防御与 R-104 不一致" });
+        ctx.addIssue({ code: "custom", message: "Warrens I 级条件防御与核准记录不一致" });
     }
   });
 
@@ -163,7 +161,6 @@ export function buildWarrensHeroStats(
               resistances: [defence.kind] as const,
               immunities: [] as const,
               source: "print_front" as const,
-              approval: "kyries_review_2026-10-24",
             },
           }
         : {}),
@@ -174,10 +171,6 @@ export function buildWarrensHeroStats(
       id: `${attributes.rawId}:${attributes.face}`,
       source: { file: face.file, page: face.page },
       attributesVerified: true,
-      approval:
-        attributes.name === "ANTIQUARIAN" && attributes.level === 3
-          ? "kyries_review_2026-11-08"
-          : "kyries_review_2026-10-24",
       ...(Object.keys(rules).length ? { rules } : {}),
       lines: face.lines.map((line) => line.text),
       icons: icons.map((entry) => {

@@ -49,7 +49,7 @@ export const wealdShriekerCombatFaceSchema = z.strictObject({
   ),
   skills: z.array(skill),
 });
-/** R-261／R-262 核准 I 级数据与完整运行标记；旧命令准入仍由显式版本控制。 */
+/** I 级数据与完整运行标记；旧命令准入仍由显式版本控制。 */
 export const wealdShriekerContentSchema = z
   .strictObject({
     schema: z.literal("ddbg-weald-shrieker-i-v2"),

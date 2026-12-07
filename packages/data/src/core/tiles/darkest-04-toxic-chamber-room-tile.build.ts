@@ -98,7 +98,7 @@ const tileShape = z.strictObject({
   ),
 });
 
-// R-157：含 Kyries 修正的 D/F 部署；Toxic Vapors 站立 Acc −3 已接通。
+// 含 Kyries 修正的 D/F 部署；Toxic Vapors 站立 Acc −3 已接通。
 export const approvedToxicChamber = tileShape.parse({
   id: "room_tile:darkest:04",
   rawId: "dungeon_tile:p010",
@@ -243,5 +243,5 @@ export const approvedToxicChamber = tileShape.parse({
 const approvedProjection = JSON.stringify(approvedToxicChamber);
 export const toxicChamberSchema = tileShape.superRefine((tile, ctx) => {
   if (JSON.stringify(tile) !== approvedProjection)
-    ctx.addIssue({ code: "custom", message: "R-157获批几何、部署或效果来源漂移" });
+    ctx.addIssue({ code: "custom", message: "已核准几何、部署或效果来源漂移" });
 });

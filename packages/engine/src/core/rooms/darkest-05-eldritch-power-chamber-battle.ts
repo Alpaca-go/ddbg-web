@@ -12,13 +12,13 @@ import {
 } from "../../shared/dungeon/encounter";
 import { resolveBattlePressure } from "../../shared/core/pressure";
 
-/** R-158：橙星区域 C；只投影已确认且 runtimeReady 的 eldritchPower。 */
+/** 橙星区域 C；只投影已确认且 runtimeReady 的 eldritchPower。 */
 export function eldritchPowerGoalId(areas: readonly BattleArea[]): string | null {
   const goals = areas.filter((area) => area.eldritchPower);
   return goals.length === 1 ? goals[0]!.id : null;
 }
 
-/** R-158：怪物为进射程而移动时，在同等候选里优先靠近橙星。 */
+/** 怪物为进射程而移动时，在同等候选里优先靠近橙星。 */
 export function preferEldritchPowerMoveOptions(
   areas: readonly BattleArea[],
   originId: string,
@@ -34,7 +34,7 @@ export function preferEldritchPowerMoveOptions(
   return scored.filter((entry) => entry.steps === best).map((entry) => entry.id);
 }
 
-/** R-158：无法进射程时，按 Speed 合法落点里选最接近橙星者（仍属进射程移动步骤）。 */
+/** 无法进射程时，按 Speed 合法落点里选最接近橙星者（仍属进射程移动步骤）。 */
 export function scoreEldritchPowerApproachSteps(
   areas: readonly BattleArea[],
   areaId: string,
@@ -45,7 +45,7 @@ export function scoreEldritchPowerApproachSteps(
   return Math.min(...firingAreaIds.map((goal) => distance(areas, areaId, goal) ?? Infinity));
 }
 
-/** R-158：单个怪物在橙星区结束回合 → 每名存活英雄受到 5 点伤害（非压力）。 */
+/** 单个怪物在橙星区结束回合 → 每名存活英雄受到 5 点伤害（非压力）。 */
 export function endTurnEldritchPower(
   state: GameState,
   actorId: string,

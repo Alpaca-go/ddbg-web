@@ -23,7 +23,7 @@ export function necromancerRoomFixture(mode: "standard" | "radiant"): GameState 
       rooms: d.rooms.map((r) => (r.kind === "objective" ? { ...r, revealed: true } : r)),
       faceTheThreatEmbarkPlan: {
         ...requireFaceTheThreatEmbarkPlanForSandbox(context),
-        roomPlacement: "edgeRoomsR30",
+        roomPlacement: "edgeRooms",
       },
     },
   };

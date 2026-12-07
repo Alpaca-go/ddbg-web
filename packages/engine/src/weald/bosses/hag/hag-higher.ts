@@ -93,7 +93,7 @@ export function ensureHagHigherScriptsRegistered() {
   for (const script of scripts) if (!getBossScript(script.id)) registerBossScript(script);
 }
 
-/** R-267：技能命中和 Self Pull 先行完成；本原语只处理入锅／翻面。 */
+/** 技能命中和 Self Pull 先行完成；本原语只处理入锅／翻面。 */
 export function captureHagHigherHero(state: GameState, level: 2 | 3, heroId: string) {
   return captureHagHero(state, heroId, hagHigherContext(level));
 }
@@ -101,7 +101,7 @@ export function releaseHagHigherHero(state: GameState, level: 2 | 3, areaId?: st
   return releaseHagHero(state, hagHigherContext(level), areaId);
 }
 
-/** R-256／R-267：死亡由生命／压力入口先结算；死亡英雄不释放到区域。 */
+/** 死亡由生命／压力入口先结算；死亡英雄不释放到区域。 */
 export function clearDeadHagHigherCaptive(state: GameState, level: 2 | 3) {
   const context = hagHigherContext(level);
   const b = state.battle;

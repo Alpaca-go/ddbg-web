@@ -16,7 +16,7 @@ const dictionary = iconDictionarySchema.parse(json("dictionary/icon-dictionary-v
 const built = buildHeroStats(raw, dictionary);
 const cards = built.cards.filter((c) => c.name === "BOUNTY HUNTER");
 
-it("R-088三面独立黄金值、完整防御与实际批准日期；旧批准不重写", () => {
+it("三面独立黄金值与完整防御", () => {
   expect(
     cards.map((c) => [
       c.id,
@@ -24,7 +24,6 @@ it("R-088三面独立黄金值、完整防御与实际批准日期；旧批准�
       c.life,
       c.dodge,
       c.speed,
-      c.approval,
       c.rules?.conditionDefence ?? readHigherHeroDefence(c),
     ]),
   ).toEqual([
@@ -34,12 +33,10 @@ it("R-088三面独立黄金值、完整防御与实际批准日期；旧批准�
       14,
       1,
       2,
-      "kyries_review_2026-10-16",
       {
         resistances: ["stun"],
         immunities: [],
         source: "print_front",
-        approval: "kyries_review_2026-10-16",
       },
     ],
     [
@@ -48,12 +45,10 @@ it("R-088三面独立黄金值、完整防御与实际批准日期；旧批准�
       18,
       2,
       2,
-      "kyries_review_2026-10-16",
       {
         resistances: ["stun", "debuff"],
         immunities: [],
         source: "print_back",
-        approval: "kyries_review_2026-10-16",
       },
     ],
     [
@@ -62,32 +57,14 @@ it("R-088三面独立黄金值、完整防御与实际批准日期；旧批准�
       23,
       3,
       2,
-      "kyries_review_2026-10-16",
       {
         resistances: ["stun", "debuff", "bleed"],
         immunities: [],
         source: "print_front",
-        approval: "kyries_review_2026-10-16",
       },
     ],
   ]);
   expect(built.cards.filter((c) => c.name === "BOUNTY HUNTER")).toHaveLength(3);
-  expect(
-    built.cards
-      .filter(
-        (c) =>
-          ![
-            "BOUNTY HUNTER",
-            "PLAGUE DOCTOR",
-            "GRAVE ROBBER",
-            "OCCULTIST",
-            "JESTER",
-            "ARBALEST",
-            "ABOMINATION",
-          ].includes(c.name),
-      )
-      .every((c) => c.approval === "kyries_review_2026-10-10"),
-  ).toBe(true);
   expect(cards[0]!.rules?.buffDefence).toEqual({
     resistant: false,
     immune: false,
@@ -137,20 +114,18 @@ it("三张完整左右栏逐面守门：缺失、重复、移入免疫栏、未�
     }
 });
 
-it("限定审批不可换英雄、等级、数字、源页或日期，不能把局部获批清成整卡已验证", () => {
+it("限定审批不可换英雄、等级、数字或源页，不能把局部获批清成整卡已验证", () => {
   for (const c of cards)
     for (const patch of [
       { life: c.life + 1 },
       { speed: 3 },
       { name: "JESTER" },
       { level: 1 + c.level },
-      { approval: "kyries_review_2026-10-10" },
       { source: { ...c.source, page: 99 } },
     ])
       expect(normalizedHeroStatCardSchema.safeParse({ ...c, ...patch }).success).toBe(false);
   const third = cards[2]!;
   for (const patch of [
-    { approval: "kyries_review_2026-10-15" },
     { immunities: ["bleed"] },
     { resistances: ["stun", "bleed"] },
     { source: "print_back" },
@@ -169,7 +144,7 @@ it("限定审批不可换英雄、等级、数字、源页或日期，不能把�
       ...cards[0]!,
       annotation_condition_defence: {
         ...cards[0]!.rules!.conditionDefence!,
-        approval: "kyries_review_2026-10-12",
+        source: "print_back",
       },
     }).success,
   ).toBe(false);

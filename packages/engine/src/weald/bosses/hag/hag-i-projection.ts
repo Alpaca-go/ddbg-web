@@ -20,7 +20,7 @@ const ids = () => ({
 });
 const stances = ["aggressive", "defensive", "ranged", "support"] as const;
 
-/** R-254 独立运行投影；不加入普通池，不授予正式出征资格。 */
+/** 独立运行投影；不加入普通池，不授予正式出征资格。 */
 export function buildHagICombatCatalog(): MonsterCardView[] {
   return projectHagCombatFaces(WEALD_HAG_I_CONTENT.faces, ids());
 }
@@ -135,7 +135,7 @@ export function projectHagCombatFaces(
   }));
 }
 
-/** W4／R-254：10 号已核准部署数据。英雄交接与正式战役准入由后续入口校验。 */
+/** W4：10 号已核准部署数据。英雄交接与正式战役准入由后续入口校验。 */
 export function hagIInitialDeployment() {
   const monsters = buildHagICombatCatalog();
   const { setup, tile } = WEALD_HAG_I_CONTENT;

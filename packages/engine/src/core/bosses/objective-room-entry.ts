@@ -64,7 +64,7 @@ function ruinsBossObjectiveBlockedReason(
   return `${binding}；专属房间、部署与战斗尚不可用，${tail}`;
 }
 
-/** R30：目标房使用实际 Boss 的专属房间，不抽普通房间牌、不消费 RNG。 */
+/** 目标房使用实际 Boss 的专属房间，不抽普通房间牌、不消费 RNG。 */
 export function prepareBossObjectiveRoom(state: GameState): ApplyResult {
   const d = state.dungeon!;
   const plan = d.faceTheThreatEmbarkPlan;
@@ -79,7 +79,7 @@ export function prepareBossObjectiveRoom(state: GameState): ApplyResult {
     d.mustLeaveRoomId === d.position ||
     d.questDistribution?.questId !== FACE_THE_THREAT_QUEST_ID ||
     plan?.questId !== FACE_THE_THREAT_QUEST_ID ||
-    plan.roomPlacement !== "edgeRoomsR30"
+    plan.roomPlacement !== "edgeRooms"
   )
     return refuse("需要 Face the Threat 未清理目标房和正式出征计划");
   if (

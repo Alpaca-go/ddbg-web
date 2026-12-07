@@ -4,8 +4,8 @@ import type { HeroAnnotationEntries, SkillCorrection } from "./types";
 import { defineHeroModule } from "./patch-helpers";
 
 /**
- * R-200：Houndmaster II–III（p338–p357 中 14 张）+ 同技能族 L1 OCR 洗净（p337–p355 七族）。
- * Q-178～Q-180 Kyries 已真确认：Rush buff（词典 773）=自身起效；Cry Havoc 压力行（非目标减益）；Blackjack=Stun。
+ * Houndmaster II–III（p338–p357 中 14 张）+ 同技能族 L1 OCR 洗净（p337–p355 七族）。
+ * ～ Kyries 已真确认：Rush buff（词典 773）=自身起效；Cry Havoc 压力行（非目标减益）；Blackjack=Stun。
  */
 const fixes: readonly SkillCorrection[] = [
   {

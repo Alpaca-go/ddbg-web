@@ -48,7 +48,7 @@ describe("Swine Prince I Boss 脚本", () => {
     );
   });
 
-  it("地牢侧威胁：Beast 怪物伤害 +2（Uneasy Times I / R11）", () => {
+  it("地牢侧威胁：Beast 怪物伤害 +2（Uneasy Times I）", () => {
     const script = getBossScript(SWINE_PRINCE_I_SCRIPT_ID)!;
     const passive = runBossHook(script, "threatPassiveDungeon", {
       scriptId: SWINE_PRINCE_I_SCRIPT_ID,
@@ -63,7 +63,7 @@ describe("Swine Prince I Boss 脚本", () => {
     expect(beastMonsterDamageBonusFromBossThreat(script)).toBe(2);
   });
 
-  it("村庄侧威胁：生存专家封锁（Bestial Rage / R11·R32）", () => {
+  it("村庄侧威胁：生存专家封锁（Bestial Rage）", () => {
     const script = getBossScript(SWINE_PRINCE_I_SCRIPT_ID)!;
     const passive = runBossHook(script, "threatPassiveHamlet", {
       scriptId: SWINE_PRINCE_I_SCRIPT_ID,
@@ -80,7 +80,7 @@ describe("Swine Prince I Boss 脚本", () => {
     ]);
   });
 
-  it("Face the Threat 通用钩子 ok；Boss 位 R-121 校验 ok（出征 / 洗牌 仍 hold）", () => {
+  it("Face the Threat 通用钩子 ok；Boss 位 校验 ok（出征 / 洗牌 仍 hold）", () => {
     const script = getBossScript(SWINE_PRINCE_I_SCRIPT_ID)!;
     const face = runBossHook(script, "faceTheThreatEmbark", {
       scriptId: SWINE_PRINCE_I_SCRIPT_ID,

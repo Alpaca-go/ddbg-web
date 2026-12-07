@@ -91,7 +91,7 @@ function battleAt(heroArea: string, monsterArea: string, seed = 7): GameState {
   return heroTurn(state, "h0");
 }
 
-it("R-159：参战闸门、橙星投影与 readRoomTile", () => {
+it("参战闸门、橙星投影与 readRoomTile", () => {
   expect(tile.usable).toBe(true);
   expect(tile.specialRegions.every((r) => r.runtimeReady)).toBe(true);
   const projected = areas();
@@ -183,7 +183,7 @@ it("橙星虚拟邻接使跨岛攻击距离可达", () => {
   expect(distance(battleAreas, "B", "F")).toBe(2);
 });
 
-it("R-286：离开橙星区不触发压力；多次经过橙星区每次分别 +1 压力", () => {
+it("离开橙星区不触发压力；多次经过橙星区每次分别 +1 压力", () => {
   // 1) 从橙星区 C 离开到非橙星区 B → 0 压力
   const leaving = applyCommand(battleAt("C", "A"), {
     type: "moveHero",
@@ -216,7 +216,7 @@ it("R-286：离开橙星区不触发压力；多次经过橙星区每次分别 +
   ).toHaveLength(3);
 });
 
-it("R-286：非 moveHero 位移（技能位移/Push/Pull 与大怪挤占）进入橙星区同样触发 +1 压力", () => {
+it("非 moveHero 位移（技能位移/Push/Pull 与大怪挤占）进入橙星区同样触发 +1 压力", () => {
   // 1) 技能位移（shuffle）将英雄从 B 推入橙星区 C → +1 压力
   const shuffleBase = battleAt("B", "B");
   const shuffleState: GameState = {

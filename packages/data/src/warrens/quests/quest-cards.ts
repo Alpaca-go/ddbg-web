@@ -11,7 +11,7 @@ export const WARRENS_QUEST_FRONT =
 export const WARRENS_QUEST_BACK =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf";
 
-/** 与核心／Weald 同几何的分布 kind；Warrens 专属 hash 见 Q-WARRENS-01–05（待印核）。 */
+/** 与核心／Weald 同几何的分布 kind；Warrens 专属图标待印核。 */
 export const WARRENS_QUEST_TOKEN_HASH: Readonly<Record<string, RoomTokenKind>> = {
   [printIcon("decor", 167)]: "empty",
   [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p001:front:2")]: "empty",
@@ -41,7 +41,7 @@ export const warrensQuestCardSchema = z
       back: z.literal(WARRENS_QUEST_BACK),
       page: z.int().min(1).max(5),
     }),
-    verifiedRules: z.array(z.string()).min(1),
+    rulesVerified: z.literal(false),
     pendingConfirmation: z.array(z.string()),
   })
   .superRefine((card, ctx) => {

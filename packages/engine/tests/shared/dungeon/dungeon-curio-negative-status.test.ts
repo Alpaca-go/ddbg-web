@@ -162,7 +162,7 @@ it("保留已有状态；Thick Blooded与Thin Blooded按已有被动原语处理
     expect(result.dungeon!.heroes[0]!.wounds).toBe(0);
   }
 });
-it("R-069压力10保存已付行，补齐意志后续接；缺防御仍预检整卡", () => {
+it("压力10保存已付行，补齐意志后续接；缺防御仍预检整卡", () => {
   const initial = drawn(),
     d = initial.dungeon!;
   const stressed = {
@@ -303,7 +303,7 @@ it("压力被动导致死亡取消后续状态与金币，只支付一次死门�
   const result = resolve(changed);
   expect(result.state.dungeon).toMatchObject({
     phase: "awaitingReplacement",
-    cursor: d.cursor + 1 + 17, // 一次死门骰 + R-091负面怪癖洗回。
+    cursor: d.cursor + 1 + 17, // 一次死门骰负面怪癖洗回。
     gold: 0,
   });
   expect(result.state.dungeon!.heroes[0]).toMatchObject({ stress: 1, wounds: life, dead: true });

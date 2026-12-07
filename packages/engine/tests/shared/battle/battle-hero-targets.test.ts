@@ -139,7 +139,7 @@ function refused(state: GameState, cmd = command()) {
   return result;
 }
 
-describe("英雄多目标命令（R19–20、R-024、R-025、R-031、R-048）", () => {
+describe("英雄多目标命令", () => {
   it("真实 Breakthrough 自身 Pull 只一次，位移完成才扣一次行动", () => {
     const original = card("p034");
     const { directAttack, ...legacyRules } = original.rules!;
@@ -312,7 +312,7 @@ describe("英雄多目标命令（R19–20、R-024、R-025、R-031、R-048）", 
     expect(result.state.battle!.rngCursor).toBe(1);
   });
 
-  it("官方 R20 黄金示例：Divine Comfort II 掷 2，自疗 3，三名友方各治疗 4", () => {
+  it("官方 黄金示例：Divine Comfort II 掷 2，自疗 3，三名友方各治疗 4", () => {
     const skill = card("p098");
     const state = { ...setup(skill, true), seed: 8 };
     const result = applyCommand(state, command(skill, ["h1", "h2", "h3"]));

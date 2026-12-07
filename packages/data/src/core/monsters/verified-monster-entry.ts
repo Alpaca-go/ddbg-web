@@ -4,7 +4,7 @@ import { monsterStanceGroupsSchema } from "../../shared/monster-stance";
 import { verifiedLargeMonsterFields } from "./verified-large-monster-fields.build";
 import { verifiedMonsterProtection } from "./verified-monster-protection.build";
 
-/** 高等级入场只读取具体卡的限定批准，不能靠同名/有数字/整卡verified绕过R-048。 */
+/** 高等级入场只读取具体卡的限定批准，不能靠同名/有数字/整卡verified绕过。 */
 export function hasApprovedHigherMonsterFields(card: {
   readonly id: string;
   readonly name: string;

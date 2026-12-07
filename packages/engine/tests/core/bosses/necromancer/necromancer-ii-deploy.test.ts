@@ -30,7 +30,7 @@ function atObjective(): GameState {
       rooms: d.rooms.map((r) => (r.kind === "objective" ? { ...r, revealed: true } : r)),
       faceTheThreatEmbarkPlan: {
         ...requireFaceTheThreatEmbarkPlanForSandbox(context),
-        roomPlacement: "edgeRoomsR30",
+        roomPlacement: "edgeRooms",
       },
     },
   };
@@ -43,7 +43,7 @@ function ok(state: GameState, command: Command) {
 }
 const command = { type: "deployNecromancerII" } as const;
 
-it("R-166 几何 / R-172 模式：Necromancer II 进攻 A、四英雄 G，部署不掷骰/洗先攻/发奖励", () => {
+it("几何 模式：Necromancer II 进攻 A、四英雄 G，部署不掷骰/洗先攻/发奖励", () => {
   expect(savedCommandSchema.safeParse(command).success).toBe(true);
   const s = atObjective(),
     before = structuredClone(s),
@@ -122,7 +122,7 @@ it("拒绝 I 级战役、错威胁/错描述卡、错房与篡改出征战斗卡
   }
 });
 
-it("Q-154：首战即 Boss 战时 Bone Captain 加入（2 格姿态位）并多洗入 1 张先攻", () => {
+it("首战即 Boss 战时 Bone Captain 加入（2 格姿态位）并多洗入 1 张先攻", () => {
   const deployed = ok(atObjective(), command).state;
   const started = ok(deployed, { type: "startBattle" }).state;
   const b = started.battle!;

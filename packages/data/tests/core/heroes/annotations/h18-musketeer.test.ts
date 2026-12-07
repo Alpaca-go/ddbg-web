@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { loadNormalizedCorebox } from "../../../../src/core/write";
 import { lineSignature } from "../../../../src/core/heroes/annotations/shared";
 
-it("R-200：Musketeer 高等级逐卡覆盖签名", () => {
+it("Musketeer 高等级逐卡覆盖签名", () => {
   const data = loadNormalizedCorebox();
   const cases: Array<{ id: string; line: number; sig: string }> = [
     {

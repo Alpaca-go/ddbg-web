@@ -3,7 +3,7 @@ import { withTeleporterAdjacency } from "../../core/rooms/darkest-06-teleporters
 
 type BattleAreaWithoutEdges = Omit<BattleArea, "adjacent">;
 
-/** 只投影获批几何；不读取 usable=false 板块的出生 / 交互标记（R-048、R-054）。 */
+/** 只投影获批几何；不读取 usable=false 板块的出生 / 交互标记。 */
 export function roomTileBattleAreas(tile: {
   readonly geometryVerified: boolean;
   readonly id?: string;

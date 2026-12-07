@@ -134,7 +134,7 @@ it("Purify the Fountains II 出征旁置 room:ruins:03，遭遇堆守恒八张",
   expect(ruinsRoomDeckWithoutSetAside(d.roomCards!.cards, "room:ruins:03")).toHaveLength(8);
 });
 
-it("出征摘掉旁置牌、回村放回：连续战役里目标房与牌堆都守恒（R15 / R32）", () => {
+it("出征摘掉旁置牌、回村放回：连续战役里目标房与牌堆都守恒", () => {
   const game = purifyFountainsFixture(2);
   const d = game.dungeon!;
   const full = allRuinsRoomCardIds(d);
@@ -154,7 +154,7 @@ it("出征摘掉旁置牌、回村放回：连续战役里目标房与牌堆都�
   if (recovered.status === "resolved") expect(recovered.dungeon.roomCards!.deck).toHaveLength(9);
 });
 
-it("Purify 目标房的 Healing Waters 净化前不生效；普通房间的同一板块仍生效（R-197）", () => {
+it("Purify 目标房的 Healing Waters 净化前不生效；普通房间的同一板块仍生效", () => {
   const game = purifyFountainsFixture(2);
   const d = game.dungeon!;
   const areas = [
@@ -168,7 +168,7 @@ it("Purify 目标房的 Healing Waters 净化前不生效；普通房间的同�
   expect(objectiveRoomBattleAreas(areas, objective)).toEqual([
     { id: "G", adjacent: [], elevation: "normal", capacity: 3 },
   ]);
-  // 活动房间牌不是旁置牌时保持 R-065 的常规效果。
+  // 活动房间牌不是旁置牌时保持 的常规效果。
   expect(objectiveRoomBattleAreas(areas, d)[0]!.endTurnHeal).toBe(3);
 });
 
@@ -192,7 +192,7 @@ it("Purify 目标房守卫战胜利不直接清理，须两次净化行动", () 
         actionsRemaining: 2,
         completed: false,
       },
-      // R-197：Purify 净化需任务药水；fixture 补 3 颗。
+      // Purify 净化需任务药水；fixture 补 3 颗。
       explorationSetup: {
         ...s.dungeon!.explorationSetup!,
         provisions: [0, 1, 2].map((index) => ({

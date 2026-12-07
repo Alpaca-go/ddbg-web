@@ -5,8 +5,8 @@ import { readSelfHeal } from "../../core/heroes/hero-skill";
 import type { StatusEffect } from "./status";
 
 /**
- * R19–20/R24：无 Acc 纯自身技能不掷攻击骰，不虚构英雄目标或射程。
- * Q-163：同一路径也承载自身治疗与「Remove Bleed、Blight」；移除按 R21 清空全部堆叠。
+ * 无 Acc 纯自身技能不掷攻击骰，不虚构英雄目标或射程。
+ * 同一路径也承载自身治疗与「Remove Bleed、Blight」；移除 清空全部堆叠。
  */
 export function readMonsterSelfStatuses(
   card: MonsterCardView,

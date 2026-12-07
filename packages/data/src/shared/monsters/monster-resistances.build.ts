@@ -49,7 +49,7 @@ function readIcons(icons: readonly DefenceIcon[]): {
 
 /**
  * 把已确认的抗性 / 免疫图标读成结构化结果。
- * 任一图标未确认或无法归入状态种类时返回 null；调用方保留 icon fallback，不猜（R-048）。
+ * 任一图标未确认或无法归入状态种类时返回 null；调用方保留 icon fallback，不猜。
  */
 export function expectedMonsterDefence(card: MonsterCardWithDefence): MonsterDefence | null {
   const resistances = readIcons(card.resistances ?? []);

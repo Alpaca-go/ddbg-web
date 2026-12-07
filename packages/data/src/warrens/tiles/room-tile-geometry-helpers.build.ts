@@ -112,7 +112,7 @@ function sourceFor(number: number): WarrensRoomTile["source"] {
 export function tile(
   input: Omit<
     WarrensRoomTile,
-    "location" | "usable" | "unresolvedMarkers" | "deployment" | "source" | "ruling" | "rawId"
+    "location" | "usable" | "unresolvedMarkers" | "deployment" | "source" | "rawId"
   > & {
     heroes: Stance;
     monsters: Monsters;
@@ -125,7 +125,6 @@ export function tile(
     number,
     location: "warrens",
     usable: false,
-    ruling: "R-048",
     source: sourceFor(number),
     rawId: `dungeon_tile:warrens:p${String(Math.ceil(number / 2)).padStart(3, "0")}`,
     unresolvedMarkers: [],

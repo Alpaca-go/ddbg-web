@@ -37,7 +37,7 @@ rank 239、338、351。key 为 `decor`。
 
 ## 10 条留下，仍是 needs_review
 
-key 为 `pending_<iconId>`，kind 为空，含义只描述外观。v1.1 的提议挪到 `proposal`，不作为正式命名（R-048）。
+key 为 `pending_<iconId>`，kind 为空，含义只描述外观。v1.1 的提议挪到 `proposal`，不作为正式命名。
 
 rank：195、216、232、296、307、315、323、335、379、478。
 

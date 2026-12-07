@@ -52,7 +52,6 @@ function coveBossDeployment(family: CoveBoss, level: number | undefined) {
       tile: COVE_SHAMBLER_ROOM_TILE_ID,
       entity: `boss:shambler:${level}`,
       label: `Shambler ${["I", "II", "III"][level - 1]}`,
-      ruling: "R30 / R38",
       project: () => [projectShamblerCombatFace(face), projectShamblerCombatFace(tentacle)],
     } as const;
   }
@@ -73,7 +72,6 @@ function coveBossDeployment(family: CoveBoss, level: number | undefined) {
       tile: "room_tile:cove:12",
       entity: `boss:drowned-crew:${level}`,
       label: `Drowned Crew ${["I", "II", "III"][level - 1]}`,
-      ruling: "R30 / R38",
       project: () => [projectDrownedCrewCombatFace(face), projectDrownedCrewCombatFace(anchorman)],
     } as const;
   }
@@ -90,7 +88,6 @@ function coveBossDeployment(family: CoveBoss, level: number | undefined) {
     tile: "room_tile:cove:10",
     entity: `boss:siren:${level}`,
     label: `Siren ${level === 1 ? "I" : level === 2 ? "II" : "III"}`,
-    ruling: "R30 / R38",
     project: () => {
       const ordinaryMonsters = [
         ...buildCoveEmbarkMonsterCatalog(),
@@ -140,7 +137,7 @@ function coveBossObjectiveMatches(
     room.revealed &&
     !room.cleared &&
     plan?.questId === FACE_THE_THREAT_QUEST_ID &&
-    plan.roomPlacement === "edgeRoomsR30" &&
+    plan.roomPlacement === "edgeRooms" &&
     script === boss.script &&
     plan.resolvedScriptId === boss.script &&
     entry !== undefined &&
@@ -163,8 +160,8 @@ export function prepareCoveBossObjectiveRoom(state: GameState, family: CoveBoss)
     !room ||
     !coveBossObjectiveMatches(state, boss)
   )
-    return rejectBattleCommand(state, "需要 Cove 实际迫近威胁及未清目标房（R30）");
-  const message = `${room.name} 已绑定实际迫近威胁，保留普通房间牌堆（R30）`;
+    return rejectBattleCommand(state, "需要 Cove 实际迫近威胁及未清目标房");
+  const message = `${room.name} 已绑定实际迫近威胁，保留普通房间牌堆`;
   return {
     state: {
       ...state,
@@ -183,7 +180,7 @@ export function prepareCoveBossObjectiveRoom(state: GameState, family: CoveBoss)
 export function deployCoveBoss(state: GameState, family: CoveBoss): ApplyResult {
   const d = state.dungeon;
   const boss = coveBossDeployment(family, d?.campaignLevel);
-  if (!boss) return rejectBattleCommand(state, "Cove Boss 部署需要有效战役等级（R30）");
+  if (!boss) return rejectBattleCommand(state, "Cove Boss 部署需要有效战役等级");
   const active = d?.roomCards?.active;
   const tile = COVE_ROOM_TILE_GEOMETRIES.find(
     (entry) => entry.id === boss.tile && entry.roomId === boss.room && entry.boss,
@@ -208,7 +205,7 @@ export function deployCoveBoss(state: GameState, family: CoveBoss): ApplyResult 
     new Set(d.heroes.map((hero) => hero.id)).size !== 4 ||
     new Set(d.heroes.map((hero) => hero.stance)).size !== 4
   )
-    return refuse(`${boss.label} 需要已绑定目标房、签署板块、四名英雄和有效出征状态（R30）`);
+    return refuse(`${boss.label} 需要已绑定目标房、签署板块、四名英雄和有效出征状态`);
 
   const heroes = buildBossHeroEntities(state, refuse, tile.deployment.heroes, boss.label);
   if (!Array.isArray(heroes)) return heroes;
@@ -223,7 +220,7 @@ export function deployCoveBoss(state: GameState, family: CoveBoss): ApplyResult 
     monsters.length !== (family === "siren" ? 3 : 2) ||
     monsters.some((entry) => entry.verification.unverified)
   )
-    return refuse(`${boss.label} 缺少核准战斗卡或召唤战斗卡（R-048）`);
+    return refuse(`${boss.label} 缺少核准战斗卡或召唤战斗卡`);
 
   try {
     const battle = createBattleState(state.seed, {
@@ -267,7 +264,7 @@ export function deployCoveBoss(state: GameState, family: CoveBoss): ApplyResult 
       lootPool: { ...(d.lootPool ?? createLootState()), gold: d.gold },
       provisionWindows: true,
     }).battle!;
-    const message = `${boss.label} 已部署，等待开始战斗洗入先攻（R30 / R38）`;
+    const message = `${boss.label} 已部署，等待开始战斗洗入先攻`;
     return {
       state: {
         ...state,
@@ -312,7 +309,7 @@ export function finishCoveBossBattle(state: GameState, family: CoveBoss): ApplyR
   const boss = coveBossDeployment(family, state.dungeon?.campaignLevel);
   return boss
     ? finishDeployedBossBattle(state, boss, boss.level)
-    : rejectBattleCommand(state, "Cove Boss 胜负交接需要有效战役等级（R30）");
+    : rejectBattleCommand(state, "Cove Boss 胜负交接需要有效战役等级");
 }
 
 export function finishActiveCoveBossBattle(state: GameState): ApplyResult | undefined {

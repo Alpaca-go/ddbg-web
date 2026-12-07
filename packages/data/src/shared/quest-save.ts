@@ -334,7 +334,7 @@ export const questStartSchema = z.strictObject({
     .optional(),
   contentPacks: contentPacksSchema.optional(),
   bossEdgeRooms: z.boolean().optional(),
-  stygianRoomRules: z.enum(["r227", "r229", "full"]).optional(),
+  stygianRoomRules: z.literal("full").optional(),
   skillLightBeforeCrit: z.literal(true).optional(),
   coreMonsterHeaderRules: z
     .union([
@@ -391,9 +391,9 @@ export const questStartSchema = z.strictObject({
 export const questSaveV1Schema = z.strictObject({
   format: z.literal("ddbg-core-quest"),
   version: z.literal(1),
-  rulesVersion: z.enum(["core-quest-2026-10-14", "core-quest-r225-r227", "core-quest-r275"]),
+  rulesVersion: z.literal("core-quest-v1"),
   /**
-   * 保存时的战役等级（R-194）。v1 旧档缺省；新档必写，读档时须与回放结果一致。
+   * 保存时的战役等级。新档必写，读档时须与回放结果一致。
    * 等级不改变回放：`start` 仍是战役起点，命令日志覆盖整段战役。
    */
   campaignLevel: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
@@ -406,7 +406,7 @@ export const questSaveV1Schema = z.strictObject({
 export const questSaveV2Schema = z.strictObject({
   format: z.literal("ddbg-core-quest"),
   version: z.literal(2),
-  rulesVersion: z.enum(["core-quest-2026-10-14", "core-quest-r225-r227", "core-quest-r275"]),
+  rulesVersion: z.literal("core-quest-v1"),
   campaignLevel: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   start: questStartSchema,
   commands: z.array(savedCommandSchema).max(10000),

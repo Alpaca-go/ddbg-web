@@ -12,7 +12,7 @@ import { wealdPounderHigherContentSchema } from "../../../../src/weald/bosses/po
 import { rawFileSchema } from "../../../../src/shared/extract/raw";
 
 const content = wealdPounderHigherContentSchema.parse(printed);
-it("R-268：真实当地印刷等级与已印核心唯一等级，引用副本充足且不重复计数", () => {
+it("真实当地印刷等级与已印核心唯一等级，引用副本充足且不重复计数", () => {
   const raw = rawFileSchema.parse(
     JSON.parse(
       readFileSync(
@@ -38,7 +38,7 @@ it("R-268：真实当地印刷等级与已印核心唯一等级，引用副本�
   }
 });
 
-it("R-268：Pounder仍为特殊触发，Matchman无命中骰，威胁读取实际面值", () => {
+it("Pounder仍为特殊触发，Matchman无命中骰，威胁读取实际面值", () => {
   expect(content.cards.map((c) => c.faces.map((f) => [f.selection, f.skill.accuracy]))).toEqual([
     [
       ["triggerOnly", 10],

@@ -37,7 +37,7 @@ const antiquarianHigherCards = data.hero_skill.cards.filter((card) =>
 );
 const clean = <T>(v: unknown): T => JSON.parse(JSON.stringify(v));
 
-it("R-200：Antiquarian I–III 裁定族 20 张纳入 d10 审计集合", () => {
+it("Antiquarian I–III 裁定族 20 张纳入 d10 审计集合", () => {
   expect(antiquarianHigherCards.map((c) => c.id).sort()).toEqual(
     [...ANTIQUARIAN_HIGHER_IDS].sort(),
   );
@@ -73,15 +73,12 @@ function combatFor(card: HeroSkillCardView) {
   };
 }
 
-it.each(antiquarianHigherCards)(
-  "$id $name：Antiquarian 高等级卡 d10 全效果行（Q-167～171）",
-  (raw) => {
-    const card = clean<HeroSkillCardView>(raw);
-    const combat = combatFor(card);
-    for (let roll = 1; roll <= 10; roll++) {
-      const r = resolveHeroSkillEffects(card, combat, roll);
-      expect(r.resolution.status, r.resolution.reason ?? raw.id).toBe("resolved");
-      expect(r.resolution.skipped).not.toContainEqual({ code: "effect_lines" });
-    }
-  },
-);
+it.each(antiquarianHigherCards)("$id $name：Antiquarian 高等级卡 d10 全效果行（～171）", (raw) => {
+  const card = clean<HeroSkillCardView>(raw);
+  const combat = combatFor(card);
+  for (let roll = 1; roll <= 10; roll++) {
+    const r = resolveHeroSkillEffects(card, combat, roll);
+    expect(r.resolution.status, r.resolution.reason ?? raw.id).toBe("resolved");
+    expect(r.resolution.skipped).not.toContainEqual({ code: "effect_lines" });
+  }
+});

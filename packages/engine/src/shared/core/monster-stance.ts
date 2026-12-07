@@ -31,7 +31,7 @@ const stances: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "s
 const slotValid = (value: number) => Number.isInteger(value) && value >= 1 && value <= 3;
 
 /**
- * R-015、说明书 §6.2 / §6.10（R17、R22、R24）。只读取已核实的分组，
+ * 说明书 §6.2 / §6.10。只读取已核实的分组，
  * 不解析 footer_lines。大型怪使用两格中优先级较高的姿态。
  * 骰表先返回 needsRoll，由调用方的种子 RNG 提供骰面；固定技能不需要骰。
  */

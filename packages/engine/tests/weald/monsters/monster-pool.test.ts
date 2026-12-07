@@ -23,7 +23,7 @@ function source() {
   };
 }
 
-describe("Weald I 级当地＋通用怪物池（R9–R10、W3、R-230/R-232）", () => {
+describe("Weald I 级当地＋通用怪物池（R9–W3）", () => {
   it("31 通用＋14 当地实体，不混遗迹／Boss／高等级卡", () => {
     const input = source();
     const before = structuredClone(input);

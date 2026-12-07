@@ -63,7 +63,7 @@ export function prepareFinalBattleForms(state: GameState): ApplyResult {
   };
 }
 
-/** R36/R-035：真实本形态胜利后暂停，保留同一战场及全部英雄状态。 */
+/** 真实本形态胜利后暂停，保留同一战场及全部英雄状态。 */
 export function finishFinalBattleForm(state: GameState): ApplyResult {
   const d = state.dungeon,
     b = state.battle,
@@ -71,7 +71,7 @@ export function finishFinalBattleForm(state: GameState): ApplyResult {
   if (!d || !b || !sequence?.current || sequence.progress.status !== "fighting")
     return rejectBattleCommand(state, "须确认当前最终战形态实际被击败；不能凭普通战胜利推进");
   const turn = b.encounter?.turn;
-  // R-044：Boss 战（含最终战）任何一场战斗英雄全灭 = 战役失败，不是形态推进。
+  // Boss 战（含最终战）任何一场战斗英雄全灭 = 战役失败，不是形态推进。
   if (turn?.type === "halted" && turn.reason === "heroesDefeated")
     return {
       state: { ...state, dungeon: { ...d, campaignFailure: "bossQuestHeroesDefeated" } },

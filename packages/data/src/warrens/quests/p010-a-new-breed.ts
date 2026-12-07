@@ -8,10 +8,9 @@ export const aNewBreedQuest = {
   roomsPerXp: 1,
   maxRooms: 3,
   expeditionRegion: "warrens" as const,
-  verifiedRuleRulings: ["Q-WARRENS-00"] as const,
   distribution: roomDistributionSchema.parse({
     questId: "quest:warrens:p010",
-    source: "Warrens QUEST FRONT p10; Q-WARRENS-13",
+    source: "Warrens QUEST FRONT p10",
     counts: [
       { kind: "empty", count: 1 },
       { kind: "dark", count: 1 },

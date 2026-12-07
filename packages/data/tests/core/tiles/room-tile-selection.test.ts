@@ -5,7 +5,7 @@ import { selectRoomTile } from "../../../src/core/tiles/room-tile-selection";
 
 const card = (id: string) => rooms.cards.find((c) => c.id === id)!;
 
-it("Ritual与完成禁疗运行时的Torture均可参战（R-067）", () => {
+it("Ritual与完成禁疗运行时的Torture均可参战", () => {
   const before = structuredClone(catalog);
   const result = selectRoomTile(card("room:ruins:01"), catalog);
   expect(result.status).toBe("matched");

@@ -213,7 +213,7 @@ describe("Face the Threat 出征 applyCommand 最小运行时", () => {
     expect(offered.state.dungeon!.nextQuestOffers).not.toContain(FACE_THE_THREAT_QUEST_ID);
   });
 
-  it("新日志标记按 R30 布置边缘房，旧无标记日志保留原结果", () => {
+  it("新日志标记 布置边缘房，旧无标记日志保留原结果", () => {
     const game = hamletReadyForFaceEmbark();
     const command = {
       type: "resolveChoice" as const,
@@ -223,7 +223,7 @@ describe("Face the Threat 出征 applyCommand 最小运行时", () => {
     const snapshot = JSON.stringify(game);
     const current = applyCommand(game, { ...command, bossEdgeRooms: true });
     expect(current.events.some((e) => e.type === "commandRefused")).toBe(false);
-    expect(current.state.dungeon!.faceTheThreatEmbarkPlan?.roomPlacement).toBe("edgeRoomsR30");
+    expect(current.state.dungeon!.faceTheThreatEmbarkPlan?.roomPlacement).toBe("edgeRooms");
     expect(edgeRoomNodeIds(current.state.dungeon!.layout)).toContain(
       current.state.dungeon!.rooms.find((r) => r.kind === "objective")!.id,
     );
@@ -319,7 +319,7 @@ describe("Face the Threat 出征 applyCommand 最小运行时", () => {
   });
 });
 
-describe("R-126：II 级死灵法师幕末 offer 限定切片", () => {
+describe("II 级死灵法师幕末 offer 限定切片", () => {
   it("只计算本幕普通任务；旧级弃置和 Boss 摘要不增加 II 级任务数", () => {
     const d = iiActEndFixture().dungeon!;
     expect(countCompletedRegularQuestsAtCampaignLevel(d, 2)).toBe(2);

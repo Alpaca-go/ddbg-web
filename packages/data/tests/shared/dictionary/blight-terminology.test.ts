@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { iconDictionarySchema } from "../../../src/shared/dictionary/schema";
 
-it("R-231：Blight 图标的中文统一为腐蚀，英文标识保持不变", () => {
+it("Blight 图标的中文统一为腐蚀，英文标识保持不变", () => {
   const dictionary = iconDictionarySchema.parse(
     JSON.parse(
       readFileSync(

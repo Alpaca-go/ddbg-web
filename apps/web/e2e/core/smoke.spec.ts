@@ -309,7 +309,7 @@ test("加载获批数据，多目标治疗共用一骰且选择不会跨区域�
     path: testInfo.outputPath("judgement-range-result.png"),
     fullPage: true,
   });
-  // R14：正式探索入口免费换位，存档刷新后保留；已选路线前后冻结窗口一致。
+  // 正式探索入口免费换位，存档刷新后保留；已选路线前后冻结窗口一致。
   await page.goto("/?phase=3&play=1&seed=31");
   await page.getByTestId("embark-mode-radiant").click();
   await page.getByRole("button", { name: "前往出征准备", exact: true }).click();
@@ -330,7 +330,7 @@ test("加载获批数据，多目标治疗共用一骰且选择不会跨区域�
   await expect(moveOther).toBeEnabled();
   await page.getByRole("button", { name: "选择下一段探索", exact: true }).click();
   await expect(moveOther).toBeDisabled();
-  // R32：从已保存的空闲探索回村，免费换位及正式存档在村庄同样可用。
+  // 从已保存的空闲探索回村，免费换位及正式存档在村庄同样可用。
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await page.getByRole("button", { name: "离开地牢", exact: true }).click();
@@ -632,7 +632,7 @@ test("位移分岔冻结其他行动，选择后续接一次并可重放", async
   const first = await choose("5", "E");
   expect(await choose("5", "E")).toBe(first);
   await choose("4", "B");
-  // R21：真实 Duelist's Advance 以空区域 E 为参照，只执行自身效果。
+  // 真实 Duelist's Advance 以空区域 E 为参照，只执行自身效果。
   await page.getByLabel("种子", { exact: true }).fill("5");
   await page.getByRole("button", { name: "重新布置", exact: true }).click();
   await page.getByRole("button", { name: "开始战斗", exact: true }).click();

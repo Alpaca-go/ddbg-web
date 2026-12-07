@@ -211,7 +211,7 @@ it("当天最后一人使用只结束一天，随后不重复扣天或再次使�
   expect(applyCommand(next, command).state).toBe(next);
 });
 
-it("压力10沿R-090立即检定，持牌和combat同步；原行动只完成一次", () => {
+it("压力10沿立即检定，持牌和combat同步；原行动只完成一次", () => {
   const game = patch(fixture(), "hero-1", { stress: 8 });
   const next = ok(game);
   expect(hero(next)).toMatchObject({ stress: 0, resolveTested: true });

@@ -27,7 +27,7 @@ function pending(gold = 80) {
   s = pick(s, "agree").state;
   return applyCommand(s, { type: "summarizeDungeonQuest" }).state;
 }
-describe("Fundraiser捐献（QUEST p3、R29、R-038、R-068）", () => {
+describe("Fundraiser捐献（QUEST p3）", () => {
   it.each([0, 1, 19, 20, 39, 40, 59, 60, 61, 80])(
     "明确捐献%i金币才扣除，整20得XP，英雄 / 驿站同额待发",
     (gold) => {
@@ -109,7 +109,7 @@ describe("Fundraiser捐献（QUEST p3、R29、R-038、R-068）", () => {
     });
   });
 
-  it("最低巢穴目标未达仍可全员提前退出，摘要跳过捐献、不扣金币（R-068）", () => {
+  it("最低巢穴目标未达仍可全员提前退出，摘要跳过捐献、不扣金币", () => {
     const original = setup(80, false);
     const state = { ...original, dungeon: { ...original.dungeon!, position: "S" } };
     const before = structuredClone(state);

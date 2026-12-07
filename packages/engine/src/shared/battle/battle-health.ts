@@ -7,7 +7,7 @@ import { healingForbidden, healingForbiddenMessage } from "./battle-healing";
 import { resolveSkillHeroHealth } from "../../core/heroes/hero-skill-health";
 import { triggerBattlePassive } from "./battle-passive";
 
-/** R20、R29：生命以原实体和有序效果结算，不从净伤口差倒推。 */
+/** 生命以原实体和有序效果结算，不从净伤口差倒推。 */
 export function applySkillHealth(
   battle: BattleState,
   entities: readonly BattleEntity[],
@@ -85,7 +85,7 @@ export function applySkillHealth(
     entityId,
     message: healingForbiddenMessage(battle),
   }));
-  // R-069：有序生命效果先结算，技能收尾再为存活英雄处理压力10。
+  // 有序生命效果先结算，技能收尾再为存活英雄处理压力10。
   // 保留旧无 Life 测试沙盒；它不代表完整的英雄生命规则。
   if (!battle.entities.some((entry) => entry.side === "hero" && entry.life !== undefined))
     return prevented.size

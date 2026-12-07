@@ -37,9 +37,9 @@ function deployedIncludesBossActors(state: GameState, scriptId: BossScriptId): b
 }
 
 /**
- * 本场战斗是否按 Boss 规则处理轮数上限（规则书 §14、R-044）。
+ * 本场战斗是否按 Boss 规则处理轮数上限（规则书 §14）。
  *
- * 判定：当前任务为 Boss 任务（R-120）且 `bossQuestScriptId` 已映射到已注册脚本，
+ * 判定：当前任务为 Boss 任务且 `bossQuestScriptId` 已映射到已注册脚本，
  * 且部署怪物含该脚本的 `combatMonsterCardId`。
  * Boss 任务但未映射脚本 / 非 Boss 怪物遭遇：仍走普通第 4 轮撤退（quest→Boss 映射待 Kyries）。
  */
@@ -66,7 +66,7 @@ export function resolveEncounterBossBattleRules(state: GameState): BossBattleRul
 
 /** 与 `encounter.ts` 轮末分支共用：达到上限则被迫撤退。 */
 export function encounterForcesRetreatAfterRound(state: GameState, round: number): boolean {
-  // R-044 / R36：最终战属 Boss 战，不计轮数、没有逃跑；此时 quest 分发仍是 p018，不能套普通第 4 轮撤退。
+  // 最终战属 Boss 战，不计轮数、没有逃跑；此时 quest 分发仍是 p018，不能套普通第 4 轮撤退。
   if (state.dungeon?.finalFormSequence?.status === "fighting") return false;
   const limit = encounterRoundRetreatLimit(resolveEncounterBossBattleRules(state));
   return limit !== null && round >= limit;
@@ -76,11 +76,11 @@ export function isBossEncounter(state: GameState): boolean {
   return resolveEncounterBossBattleRules(state) !== undefined;
 }
 
-/** R30：新正式出征在 Boss 开战前翻能力卡；旧无标记日志保留原回放。 */
+/** 新正式出征在 Boss 开战前翻能力卡；旧无标记日志保留原回放。 */
 export function ceaseThreatForBossCombat(state: GameState): GameState {
   const d = state.dungeon;
   const plan = d?.faceTheThreatEmbarkPlan;
-  if (plan?.roomPlacement !== "edgeRoomsR30") return state;
+  if (plan?.roomPlacement !== "edgeRooms") return state;
   const scriptId = resolveEncounterBossScriptId(state);
   if (
     !d ||

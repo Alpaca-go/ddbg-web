@@ -5,10 +5,10 @@ import {
   type RoomTokenKind,
 } from "./dungeon-layout";
 
-/** 冲压板非 Objective 五类实体代币枚数；规则书未逐类核实，待确认时不阻塞 Q-112b（R-112）。 */
+/** 冲压板非 Objective 五类实体代币枚数；规则书未逐类核实，待确认时不阻塞 Q-112b。 */
 export const nonObjectiveRoomTokenPoolCopiesPerKind = 3;
 
-/** R-265：仅 Searching in the Dark；实体冲压板五类各三枚。 */
+/** 仅 Searching in the Dark；实体冲压板五类各三枚。 */
 export const searchingInTheDarkRoomKinds: readonly RoomTokenKind[] = [
   "empty",
   "dark",
@@ -60,7 +60,7 @@ function aggregateKinds(kinds: readonly RoomTokenKind[]) {
     .sort((a, b) => a.kind.localeCompare(b.kind));
 }
 
-/** 将模板中的 randomizeNonObjective 槽展开为固定 counts（R-112 / Q-112b）。 */
+/** 将模板中的 randomizeNonObjective 槽展开为固定 counts（R-112b）。 */
 export function materializeRoomDistribution(
   template: RoomDistribution,
   drawnNonObjective: readonly RoomTokenKind[],

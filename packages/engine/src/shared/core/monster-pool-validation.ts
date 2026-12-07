@@ -3,7 +3,7 @@ import { monsterPoolCatalogSchema } from "../../../../data/src/core/monsters/mon
 import type { DungeonState } from "../dungeon/dungeon";
 import { dungeonMonsterPoolThrough, type MonsterPoolDeckState } from "./monster-pool-runtime";
 
-/** R9–R10、W3：目录完整不能代替地点一致；非法状态以拒绝返回，不抛出命令异常。 */
+/** R9–W3：目录完整不能代替地点一致；非法状态以拒绝返回，不抛出命令异常。 */
 export function monsterPoolCatalogValidForLocation(
   pool: MonsterPoolDeckState | undefined,
   location: string,
@@ -50,7 +50,7 @@ export function dungeonMonsterPoolCatalogValid(d: DungeonState): boolean {
   );
 }
 
-/** R25/R32：回村不补造缺卡；活动遭遇结束后，所有实例必须在余牌或弃牌中。 */
+/** 回村不补造缺卡；活动遭遇结束后，所有实例必须在余牌或弃牌中。 */
 export function restingMonsterPoolValid(d: DungeonState): boolean {
   const pool = d.monsterPool;
   if (!pool) return true; // 旧无怪物池沙盒保持原行为。

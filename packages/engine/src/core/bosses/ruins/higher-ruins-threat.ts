@@ -47,7 +47,7 @@ export function curioRewardTheft(d: DungeonState, seed: number): DungeonState {
   };
 }
 
-/** R11：初始部署与后续召唤都属于 spawned；每个 Unholy 分别触发一次压力事件。 */
+/** 初始部署与后续召唤都属于 spawned；每个 Unholy 分别触发一次压力事件。 */
 export function applyHigherRuinsBattleSpawn(before: GameState, result: ApplyResult): ApplyResult {
   if (result.events.some((e) => e.type === "commandRefused")) return result;
   let b = result.state.battle;

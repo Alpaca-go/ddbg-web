@@ -170,7 +170,7 @@ function roomLabel(d: DungeonState): string {
   return card?.name ?? d.position;
 }
 
-/** R36/R-048：ordinaryDeployment 已记录 → inBattle 占位 BattleState；须再显式 startBattle 洗先攻。 */
+/** ordinaryDeployment 已记录 → inBattle 占位 BattleState；须再显式 startBattle 洗先攻。 */
 export function deployDarkestOrdinaryEncounter(state: GameState): ApplyResult {
   const d = state.dungeon;
   const deployment = d?.darkest?.ordinaryDeployment;

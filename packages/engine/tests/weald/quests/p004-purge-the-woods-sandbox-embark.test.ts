@@ -29,7 +29,7 @@ const wealdSources = {
 };
 const packs = ["core", "weald"] as const;
 
-describe("Purge the Woods 沙盒出征（步骤 5 第七批，R-248）", () => {
+describe("Purge the Woods 沙盒出征（步骤 5 第七批）", () => {
   it("未选 Weald 包时沙盒列表与创建均不可用", () => {
     expect(sandboxEmbarkQuestsForPacks(["core"]).map((q) => q.id)).not.toContain(
       "quest:weald:p004",
@@ -57,7 +57,7 @@ describe("Purge the Woods 沙盒出征（步骤 5 第七批，R-248）", () => {
     expect(sandboxExpeditionEmbarkBlockReason("weald", "quest:weald:p004", [...packs])).toBeNull();
   });
 
-  it("createCoreDungeonQuest 写入 R-248 当地-only 可抽实例（14 张，无通用）", () => {
+  it("createCoreDungeonQuest 写入 当地-only 可抽实例（14 张，无通用）", () => {
     const game = createCoreDungeonQuest(
       19,
       "quest:weald:p004",
@@ -88,7 +88,7 @@ describe("Purge the Woods 沙盒出征（步骤 5 第七批，R-248）", () => {
     expect(commonInCatalog.length).toBeGreaterThan(0);
   });
 
-  it("清巢穴 XP：0/1/2/3 巢穴对应 0/1/2/3 XP（R-038）", () => {
+  it("清巢穴 XP：0/1/2/3 巢穴对应 0/1/2/3 XP", () => {
     const base = createCoreDungeonQuest(
       41,
       "quest:weald:p004",

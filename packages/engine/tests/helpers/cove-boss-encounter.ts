@@ -44,7 +44,7 @@ export function createCoveBossObjective(
       ),
       faceTheThreatEmbarkPlan: {
         ...requireFaceTheThreatEmbarkPlanForSandbox(expedition),
-        roomPlacement: "edgeRoomsR30",
+        roomPlacement: "edgeRooms",
       },
     },
   } satisfies GameState;

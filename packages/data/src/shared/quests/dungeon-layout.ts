@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** R12：每一枚代币独立参与洗混；不靠未命名图标推断种类。 */
+/** 每一枚代币独立参与洗混；不靠未命名图标推断种类。 */
 export const roomTokenKindSchema = z.enum([
   "empty",
   "dark",
@@ -12,11 +12,11 @@ export const roomTokenKindSchema = z.enum([
 ]);
 export type RoomTokenKind = z.infer<typeof roomTokenKindSchema>;
 
-/** QuestMap 房槽印刷图案（R-121 Boss 位等）；与出征洗混用的 room 代币种类分开。 */
+/** QuestMap 房槽印刷图案（Boss 位等）；与出征洗混用的 room 代币种类分开。 */
 export const questMapSlotKindSchema = z.union([roomTokenKindSchema, z.literal("boss")]);
 export type QuestMapSlotKind = z.infer<typeof questMapSlotKindSchema>;
 
-/** Q-45 / R-046：探索地图与战斗 Room Tile 分开；未批准标注只能进沙盒。 */
+/** 探索地图与战斗 Room Tile 分开；未批准标注只能进沙盒。 */
 export const dungeonLayoutSchema = z
   .strictObject({
     id: z.string().regex(/^quest_map:p\d{3}$/),
@@ -31,7 +31,7 @@ export const dungeonLayoutSchema = z
         z.strictObject({
           id: z.string().min(1),
           kind: z.enum(["start", "room", "dot", "unresolved"]),
-          /** 印刷房槽图案语义（R-121 Boss 位等）；节点仍为 room，不代替出征洗混结果。 */
+          /** 印刷房槽图案语义（Boss 位等）；节点仍为 room，不代替出征洗混结果。 */
           slotKind: questMapSlotKindSchema.optional(),
           x: z.number().min(0).max(100),
           y: z.number().min(0).max(100),
@@ -107,7 +107,7 @@ export const roomDistributionSchema = z
         }),
       )
       .min(1),
-    /** 印刷底栏 `?` 枚数；建局时自实体池展开（Q-112b / R-112），展开后不再保留此字段。 */
+    /** 印刷底栏 `?` 枚数；建局时自实体池展开（Q-112b），展开后不再保留此字段。 */
     randomizeNonObjective: z.int().positive().optional(),
   })
   .superRefine((data, ctx) => {
@@ -125,7 +125,7 @@ export function roomDistributionTokenTotal(
   return fixed + (distribution.randomizeNonObjective ?? 0);
 }
 
-/** 未展开的模板（仍含 ? 槽）拒出征；建局路径须先 expandRoomDistributionForEmbark（R-112）。 */
+/** 未展开的模板（仍含 ? 槽）拒出征；建局路径须先 expandRoomDistributionForEmbark。 */
 export function roomDistributionEmbarkBlockReason(
   distribution: Pick<RoomDistribution, "questId" | "randomizeNonObjective">,
 ): string | null {

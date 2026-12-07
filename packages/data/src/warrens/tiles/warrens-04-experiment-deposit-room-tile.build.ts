@@ -7,7 +7,6 @@ export const warrens04RoomTile = tile({
   name: "Experiment Deposit",
   geometryVerified: true,
   geometryComplete: true,
-  pendingReview: [],
   heroes: { aggressive: "A", defensive: "A", ranged: "J", support: "L" },
   monsters: { aggressive: "K", defensive: "F", ranged: "F", support: "H" },
   lootAreas: ["C", "D"],

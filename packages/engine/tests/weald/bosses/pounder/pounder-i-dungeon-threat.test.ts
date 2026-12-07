@@ -28,7 +28,7 @@ const initial = () =>
     null,
     packs,
   );
-/** R-273：Weald Boss 的地牢侧威胁只在 Weald 任务生效；取真实 Weald 任务的完整分布。 */
+/** Weald Boss 的地牢侧威胁只在 Weald 任务生效；取真实 Weald 任务的完整分布。 */
 const wealdQuestDistribution = () =>
   createCoreDungeonQuest(
     17,

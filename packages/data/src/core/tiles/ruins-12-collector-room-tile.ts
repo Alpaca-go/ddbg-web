@@ -77,7 +77,7 @@ const tileShape = z.strictObject({
   ),
 });
 
-// R-168图面；F区三宝箱交互见 R-177。Boss准入与 room usable 仍单独核实。
+// 图面；F区三宝箱交互。Boss准入与 room usable 仍单独核实。
 export const approvedCollectorRoom = tileShape.parse({
   id: "room_tile:ruins:12",
   rawId: "dungeon_tile:p007",
@@ -156,5 +156,5 @@ export const approvedCollectorRoom = tileShape.parse({
 const approvedProjection = JSON.stringify(approvedCollectorRoom);
 export const collectorRoomSchema = tileShape.superRefine((tile, ctx) => {
   if (JSON.stringify(tile) !== approvedProjection)
-    ctx.addIssue({ code: "custom", message: "R-168获批几何、部署或来源漂移" });
+    ctx.addIssue({ code: "custom", message: "已核准几何、部署或来源漂移" });
 });

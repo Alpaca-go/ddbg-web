@@ -30,7 +30,7 @@ function atObjective(): GameState {
       rooms: d.rooms.map((r) => (r.kind === "objective" ? { ...r, revealed: true } : r)),
       faceTheThreatEmbarkPlan: {
         ...requireFaceTheThreatEmbarkPlanForSandbox(context),
-        roomPlacement: "edgeRoomsR30",
+        roomPlacement: "edgeRooms",
       },
     },
   };
@@ -43,7 +43,7 @@ function ok(state: GameState, command: Command) {
 }
 const command = { type: "deployNecromancerIII" } as const;
 
-it("R-135/166/172：Necromancer III 进攻 A、四英雄 G，部署不掷骰/洗先攻/发奖励", () => {
+it("Necromancer III 进攻 A、四英雄 G，部署不掷骰/洗先攻/发奖励", () => {
   expect(savedCommandSchema.safeParse(command).success).toBe(true);
   const s = atObjective(),
     before = structuredClone(s),

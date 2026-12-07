@@ -6,7 +6,7 @@ import { monsterEffectPlanSchema } from "../../../../data/src/shared/monsters/mo
 import type { MonsterEffectPlan } from "../../../../data/src/shared/monsters/monster-effects";
 import type { HeroSkillCardView, SkillSegment } from "../../core/heroes/hero-skill";
 
-/** R21、Q-163：cleanse 的 Remove 行按卡面顺序归一为 bleed、blight 两枚图标。 */
+/** cleanse 的 Remove 行按卡面顺序归一为 bleed、blight 两枚图标。 */
 const CLEANSE_ORDER = ["bleed", "blight"] as const;
 
 /** 核准位置已在构建时核对。直接将效果投影到现有状态和位移结算器。 */
@@ -118,7 +118,7 @@ export function compileMonsterEffectPlan(
         .replace(/\{self_plate\}/g, "") // 「Self」文字底板是版面装饰，不是效果原语
         .replace(/,/g, "")
         .replace(/PitToss$/, (word) => (legacyBodySlam ? "" : word))
-        .replace(/Teleport/g, "") // White Cell Stalk · boss_ability:p031 Teleport 落点由运行时（R-195），印刷整行仅签名守门
+        .replace(/Teleport/g, "") // White Cell Stalk · boss_ability:p031 Teleport 落点由运行时处理，印刷整行仅签名守门
         .replace(/\{summon\}/g, "") // Echoing Disassembly / Necromancer 等 · summon 几何 hold，图标仅签名守门
         .replace(/\{damage_or_heal_combined_marker\}(?=\{heal\})/g, "")
         .replace(/\{damage_or_heal_combined_marker\}(\d+)\{heal\}/g, "{heal}$1")
@@ -149,7 +149,7 @@ function compileMonsterEffects(
   const quirkIndex = effects.findIndex((effect) => effect.type === "negativeQuirk");
   const quirkStress = effects[quirkIndex - 1];
   if (quirkIndex >= 0 && quirkStress?.type !== "stress")
-    return refuse("负面怪癖需紧接已核实的目标压力（Q-193）");
+    return refuse("负面怪癖需紧接已核实的目标压力");
   const lines: SkillSegment[][] = [];
   type Rules = NonNullable<HeroSkillCardView["rules"]>;
   type SelfRules = NonNullable<Rules["self"]>;
@@ -161,7 +161,7 @@ function compileMonsterEffects(
   let selfLight = 0,
     targetLight = 0;
   let disease = false;
-  /** R21、Q-163：Remove 必须写回同一行自身状态，readVerifiedStatusEffects 才认得出。 */
+  /** Remove 必须写回同一行自身状态，readVerifiedStatusEffects 才认得出。 */
   let lastSelfStatusLine: number | null = null;
   const icon = (key: string): SkillSegment => {
     const found = getIcon(key);

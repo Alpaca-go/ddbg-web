@@ -11,7 +11,7 @@ import type {
 import type { HeroAnnotationEntries } from "./types";
 import { defineHeroModule } from "./patch-helpers";
 
-/** 核心盒 Arbalest II/III 级逐卡注解（Kyries 审阅；R-048 签名断言由 core-higher-skills 执行）。 */
+/** 核心盒 Arbalest II/III 级逐卡注解（Kyries 审阅 签名断言由 core-higher-skills 执行）。 */
 const coreHigherRows: readonly CoreHigherSkillRow[] = [
   {
     id: "hero_skill:core:h08:p149",
@@ -282,7 +282,7 @@ const statusEntries: readonly StatusEffectEntry[] = [
   },
 ];
 
-/** 已复核的印刷区间（R-048）：只附加已命名 range 图标旁的明确数字。 */
+/** 已复核的印刷区间：只附加已命名 range 图标旁的明确数字。 */
 const rangeEntries: readonly RangeEntry[] = [
   {
     id: "hero_skill:core:h08:p151",
@@ -314,7 +314,7 @@ const rangeEntries: readonly RangeEntry[] = [
   },
 ];
 
-/** Rallying Flare / Skeet Shot 逐卡复核（R-103）：混阵营目标与眩晕/标记清除行。 */
+/** Rallying Flare / Skeet Shot 逐卡复核：混阵营目标与眩晕/标记清除行。 */
 const specialEntries: readonly SpecialEntry[] = [
   {
     id: "hero_skill:core:h08:p166",

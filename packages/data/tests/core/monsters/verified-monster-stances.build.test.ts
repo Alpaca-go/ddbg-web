@@ -92,8 +92,8 @@ describe("获批怪物姿态映射入库（2026-10-09）", () => {
           "monster_large:p001",
           "monster_large:p002",
           "monster_large:p003",
-          "monster_large:p004", // R-196 Adder
-          "monster_large:p005", // R-174 Prophet I
+          "monster_large:p004", // Adder
+          "monster_large:p005", // Prophet I
           "monster_large:p008",
           "monster_large:p006",
           "monster_large:p007",
@@ -114,7 +114,7 @@ describe("获批怪物姿态映射入库（2026-10-09）", () => {
     expect(loadNormalizedCorebox()).toEqual(built);
   });
 
-  it("R-196 DL3 Brigand Raider / Hunter 的 Speed 与选招表按 Kyries 确认入库", () => {
+  it("DL3 Brigand Raider / Hunter 的 Speed 与选招表按 Kyries 确认入库", () => {
     const raider = built.monster_medium.cards.find((c) => c.id === "monster_medium:p056")!;
     if (!("skills" in raider)) throw new Error("monster_medium:p056");
     expect(raider.speed).toBe(2);

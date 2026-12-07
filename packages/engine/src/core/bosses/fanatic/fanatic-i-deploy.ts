@@ -55,7 +55,7 @@ function deployFanatic(state: GameState, level: 1 | 2 | 3): ApplyResult {
     d.imminentThreatDescriptionCardId !== descriptionId ||
     plan?.questId !== "quest:p019" ||
     plan.resolvedScriptId !== scriptId ||
-    plan.roomPlacement !== "edgeRoomsR30" ||
+    plan.roomPlacement !== "edgeRooms" ||
     active?.roomId !== d.position ||
     active.cardId !== "room:ruins:13" ||
     active.tileId !== undefined ||

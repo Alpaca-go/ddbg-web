@@ -87,7 +87,7 @@ const map = {
   schema: "ddbg.print-trinket-art-map.v1",
   source: {
     csv: CSV,
-    geometry: "Full-page TrimBox 192.76×124.72pt landscape; whole card, not half-split (R-048)",
+    geometry: "Full-page TrimBox 192.76×124.72pt landscape; whole card, not half-split",
     trimBoxPt: TRIM,
     backTierPages: { I: "1–14", II: "15–26", III: "27–38" },
     exportScript: "tools/pipeline/scripts/export-print-corebox-trim-decks.mjs",

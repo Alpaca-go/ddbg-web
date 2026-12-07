@@ -7,7 +7,6 @@ export const warrens09RoomTile = tile({
   name: "Foul Throne",
   geometryVerified: true,
   geometryComplete: true,
-  pendingReview: [],
   heroes: { aggressive: "F", defensive: "D", ranged: "G", support: "G" },
   monsters: { aggressive: "B", defensive: "B", ranged: "F", support: "D" },
   lootAreas: ["C"],

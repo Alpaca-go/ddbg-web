@@ -74,7 +74,7 @@ function ready(name: string, roll = 1, stacks: readonly StatusStack[] = []): Gam
   };
 }
 const draw = (state: GameState) => applyCommand(state, { type: "drawInitiative" });
-describe("十张真实意志卡回合开始触发（R18 / R28 / R-056 / R-057）", () => {
+describe("十张真实意志卡回合开始触发", () => {
   it("十张都用印刷触发与数值；压力上下限、Hero Level 倍率、状态先触发后弹出", () => {
     for (const card of cards) {
       const state = ready(card.name!);
@@ -275,7 +275,7 @@ describe("十张真实意志卡回合开始触发（R18 / R28 / R-056 / R-057）
   });
 });
 
-it("Unholy Aura 阻止 Vigorous 自动治疗，仍掷一次触发骰并完成回合开始（R-067）", () => {
+it("Unholy Aura 阻止 Vigorous 自动治疗，仍掷一次触发骰并完成回合开始", () => {
   const initial = ready("Vigorous");
   const state = {
     ...initial,
@@ -303,7 +303,7 @@ it.each([
   [1, "ranged", "defensive"],
   [6, "defensive", "ranged"],
   [6, "ranged", "support"],
-] as const)("R-257 Irrational 骰 %s：从 %s 直接进入空的 %s，区域不移动", (roll, from, to) => {
+] as const)("Irrational 骰 %s：从 %s 直接进入空的 %s，区域不移动", (roll, from, to) => {
   const base = ready("Irrational", roll);
   const input: GameState = {
     ...base,

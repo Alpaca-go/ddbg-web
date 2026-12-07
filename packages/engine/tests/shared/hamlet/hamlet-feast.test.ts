@@ -169,7 +169,7 @@ function injured(): GameState {
   };
 }
 
-it("R-086 Infirm七伤口仍清零；Fast Healer/Resilient不改变另一轨，死门英雄清零不掷骰，投影一致", () => {
+it("Infirm七伤口仍清零；Fast Healer/Resilient不改变另一轨，死门英雄清零不掷骰，投影一致", () => {
   const fixture = injured(),
     before = structuredClone(fixture);
   let game = ok(fixture, draw);

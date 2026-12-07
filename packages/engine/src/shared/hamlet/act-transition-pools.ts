@@ -23,7 +23,7 @@ export type ActPoolSwitch =
   | { readonly kind: "blocked"; readonly reason: string }
   | { readonly kind: "ready"; readonly monsterPool: MonsterPool; readonly trinkets: TrinketPool };
 
-/** R35/R-037：只切换池数据，不检查胜利、不洗牌、不消费RNG或写入GameState。 */
+/** 只切换池数据，不检查胜利、不洗牌、不消费RNG或写入GameState。 */
 export function switchRuinsActPools(
   fromLevel: 1 | 2,
   monsterPool: MonsterPool,
@@ -62,7 +62,7 @@ export function switchRuinsActPools(
   if ("reason" in switched) return blocked(switched.reason);
   const afterIssue = trinketPoolProblem(switched, heroes);
   if (afterIssue) return blocked(afterIssue);
-  // 保留旧实例的相对顺序；后续执行器再按R35规定的时点统一洗牌。
+  // 保留旧实例的相对顺序；后续执行器再规定的时点统一洗牌。
   const added = dungeonMonsterPoolThrough(monsterPool, nextLevel)
     .filter((m) => !oldCatalog.some((old) => old.instanceId === m.instanceId))
     .map((m) => m.instanceId);
@@ -73,7 +73,7 @@ export function switchRuinsActPools(
   };
 }
 
-/** W3／R35：Weald 地点升幕切换怪物与饰品池（生产 higher-v1 栈）。 */
+/** W3：Weald 地点升幕切换怪物与饰品池（生产 higher-v1 栈）。 */
 export function switchWealdActPools(
   fromLevel: 1 | 2,
   monsterPool: MonsterPool,

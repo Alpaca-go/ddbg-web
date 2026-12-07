@@ -9,7 +9,7 @@ export function replacementHeroActionsVisible(d: DungeonState): boolean {
   return needsPrepare || !!d.preparedReplacements?.length;
 }
 
-/** 死亡补位：公开命令 `prepareReplacementHero` / `joinPreparedReplacements`（R31、R-039）。 */
+/** 死亡补位：公开命令 `prepareReplacementHero` / `joinPreparedReplacements`。 */
 export function ReplacementHeroActions({
   game,
   dispatch,

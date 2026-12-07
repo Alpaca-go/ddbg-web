@@ -11,7 +11,7 @@ const cards: MonsterCardView[] = JSON.parse(
   ),
 ).cards;
 
-// 明确逻辑测试夹具；不把这些姿态表或几何写入生产目录（R-048）。
+// 明确逻辑测试夹具；不把这些姿态表或几何写入生产目录。
 function ready(id: string, slot: number): GameState {
   const base = trinketBattle([]).state;
   const card = cards.find((c) => c.id === id)!;
@@ -105,7 +105,7 @@ it("自身 Push 分岔前不治疗；JSON 续接后治疗一次并结束回合",
   expect(result.state.battle!.encounter!.turn.type).not.toBe("monster");
 });
 
-it("错误阵营、射程与效果签名漂移均原子拒绝，R-143字段不改变效果校验", () => {
+it("错误阵营、射程与效果签名漂移均原子拒绝字段不改变效果校验", () => {
   const state = ready("monster_medium:p086", 1);
   const command = { type: "playMonsterSkill", actorId: "m", targetId: "m2", skillSlot: 1 } as const;
   const sameArea: GameState = {

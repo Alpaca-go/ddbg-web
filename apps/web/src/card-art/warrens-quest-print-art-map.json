@@ -2,7 +2,7 @@
   "schema": "ddbg.print-warrens-quest-art-map.v1",
   "source": {
     "pack": "warrens",
-    "geometry": "TrimBox 198.43×340.16pt（与核心任务卡一致，R-048）",
+    "geometry": "TrimBox 198.43×340.16pt（与核心任务卡一致）",
     "trimBoxPt": {
       "widthPt": 198.43,
       "heightPt": 340.16
@@ -27,9 +27,7 @@
       "quest:warrens:p015"
     ],
     "reviewedAt": "2026-11-28",
-    "notes": [
-      "15 页 FRONT/BACK 全映射；status art-only = 数据已登记，出征 UI 未启用（Q-WARRENS-00）。"
-    ]
+    "notes": ["15 页 FRONT/BACK 全映射；status art-only = 数据已登记，出征 UI 未启用。"]
   },
   "cards": [
     {
@@ -378,5 +376,5 @@
       "reviewVerdict": "MG_DD_04_EN_WARRENS quest PDF"
     }
   ],
-  "pendingConfirmation": ["Q-WARRENS-00", "Q-WARRENS-01", "Q-WARRENS-02"]
+  "pendingConfirmation": ["Warrens 任务卡规则与分布待印核"]
 }

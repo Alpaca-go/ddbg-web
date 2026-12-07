@@ -7,7 +7,7 @@ import type { Command, GameState } from "../../src/shared/core/command";
 import { naturalParty, naturalQuest } from "./natural-quest";
 import { disinfectionSources } from "./disinfection-quest";
 
-/** R-246：固定 seed 7，以两种具名玩家偏好对照目标与带回计数；不注入运行状态。 */
+/** 固定 seed 7，以两种具名玩家偏好对照目标与带回计数；不注入运行状态。 */
 export function fungalResearchJourney(
   strategy: "retain-one" | "destroy-all",
   sources: CoreQuestSources = disinfectionSources,

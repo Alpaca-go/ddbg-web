@@ -16,7 +16,7 @@ const effects = (card: typeof mark) =>
     duration,
     "amount" in rest ? rest.amount : null,
   ]);
-it("R-141 三张高等级卡逐卡核图，来源漂移不放行", () => {
+it("三张高等级卡逐卡核图，来源漂移不放行", () => {
   const bounty = cards.find((c) => c.id === "hero_skill:core:h03:p044")!;
   expect(bounty.printed_labels).toContainEqual({ label: "Acc", raw: "Acc 1O", value: 10 });
   expect(bounty.unlabeled_numbers).toContainEqual({
@@ -37,7 +37,7 @@ it("R-141 三张高等级卡逐卡核图，来源漂移不放行", () => {
   bad.find((c) => c.id === bounty.id)!.printed_labels.find((l) => l.label === "Acc")!.value = 11;
   expect(() => applyHeroBountyStatuses(bad)).toThrow(/Collect Bounty II/);
 });
-it("R-089两卡完整状态黄金值；Mark射程0–2、Caltrops伤害数字不混入Bleed", () => {
+it("两卡完整状态黄金值；Mark射程0–2、Caltrops伤害数字不混入Bleed", () => {
   expect(effects(mark)).toEqual([
     ["target", "mark", 3, null],
     ["target", "debuff", 2, null],

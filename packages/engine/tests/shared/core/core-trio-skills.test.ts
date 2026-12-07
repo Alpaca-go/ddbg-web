@@ -261,7 +261,7 @@ it.each([
   expect(refused.events[0]?.type).toBe("commandRefused");
 });
 
-it("Dirk Stab / Rallying Flare I 可结算；R-102 无视 Guard", () => {
+it("Dirk Stab / Rallying Flare I 可结算 无视 Guard", () => {
   const dirk = card("hero_skill:core:h06:p106");
   expect(
     resolveHeroSkillEffects(

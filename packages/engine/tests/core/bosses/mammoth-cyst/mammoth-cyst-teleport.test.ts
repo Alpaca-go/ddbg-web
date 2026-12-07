@@ -34,7 +34,7 @@ function fighting(): GameState {
   return ok(deployed.state, { type: "startBattle" }).state;
 }
 
-/** R-164 房间：Boss 在 H、四英雄在 K；White Cell 放 L，射程 2 需目标在距离 2（J/H）。 */
+/** 房间：Boss 在 H、四英雄在 K；White Cell 放 L，射程 2 需目标在距离 2（J/H）。 */
 function withStalk(state: GameState): GameState {
   const card = state.battle!.monsters!.find(
     (entry) => entry.id === MAMMOTH_CYST_WHITE_CELL_SUMMON_CARD_ID,
@@ -113,7 +113,7 @@ function teleportEvent(result: ReturnType<typeof applyCommand>) {
   ) as { message: string } | undefined;
 }
 
-describe("R-195 White Cell Teleport", () => {
+describe("White Cell Teleport", () => {
   it("紫星 d10 映射：1–2 A、3–4 C、5–6 B、7–8 G、9–10 I", () => {
     expect(mammothTeleportTargetArea(1)).toBe("A");
     expect(mammothTeleportTargetArea(2)).toBe("A");
@@ -220,7 +220,7 @@ describe("R-195 White Cell Teleport", () => {
     };
     const miss = chainWhiteCellTeleportAfterMonsterSkill(hit!, missResolved);
     expect(miss).toBe(hit);
-    // 沙盒（非 R-184 生产战斗）不触发 Teleport。
+    // 沙盒（非 生产战斗）不触发 Teleport。
     const sandbox: ReturnType<typeof applyCommand> = {
       ...hit!,
       state: {

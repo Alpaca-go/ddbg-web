@@ -158,7 +158,7 @@ it("挤占停在第二只召唤，选择续接不重复 Matchman 或先攻；错
   expect(repeated.state).toEqual(complete.state);
 });
 
-it("R-258／R31 真实三只增援逐只占首空姿态并洗入当前先攻，输入及探索牌堆不变", () => {
+it("真实三只增援逐只占首空姿态并洗入当前先攻，输入及探索牌堆不变", () => {
   const state = fixture();
   const before = structuredClone(state);
   const result = applyCommand(state, command);

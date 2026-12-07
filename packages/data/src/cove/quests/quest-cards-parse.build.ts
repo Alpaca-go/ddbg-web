@@ -22,7 +22,7 @@ const DISTRIBUTION_SUFFIX = new RegExp(
 );
 const DIST_LINE = /\{icon:[a-f0-9]+\}/;
 
-/** Kyries 2026-11-29/30、2026-12-03（B4/B6 点名）：灰色数量角标 merged_into decor@262；不是分布 kind（R-249）。 */
+/** Kyries 2026-11-29/30、2026-12-03（B4/B6 点名）：灰色数量角标 merged_into decor@262；不是分布 kind。 */
 const COVE_DISTRIBUTION_QUANTITY_MARKERS = [
   printIcon("decor", 262),
   printIcon("decor", 1093),
@@ -50,7 +50,7 @@ function countAfterDistributionIcon(line: string, hash: string, index: number) {
 
 const QUANTITY_MARKER_SET = new Set<string>(COVE_DISTRIBUTION_QUANTITY_MARKERS);
 
-/** 自底栏行抽取已裁定 hash 的数量；灰色角标只作数量后缀（R-249）。 */
+/** 自底栏行抽取已裁定 hash 的数量；灰色角标只作数量后缀。 */
 export function parseCoveQuestDistributionLines(lines: readonly string[]) {
   const counts = new Map<string, number>();
   for (const line of lines.filter((l) => DIST_LINE.test(l))) {

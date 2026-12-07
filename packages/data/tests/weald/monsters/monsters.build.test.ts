@@ -13,7 +13,7 @@ import { wealdLevelOneMonsterInput } from "./level-one-monster-input";
 const root = new URL("../../../", import.meta.url);
 const built = loadNormalizedWealdLevelOneMonsters();
 
-describe("Weald I 级普通怪物规范化（W3 / 核心 R24 / Q-186）", () => {
+describe("Weald I 级普通怪物规范化（W3 / 核心）", () => {
   it("重建结果与提交文件一致，来源仍指向 Weald", () => {
     for (const [name, file] of Object.entries(built)) {
       expect(file).toEqual(readDataJson(`normalized/extension/weald/${name}.json`));
@@ -54,7 +54,7 @@ describe("Weald I 级普通怪物规范化（W3 / 核心 R24 / Q-186）", () => 
     for (const reference of references) expect("life" in reference).toBe(false);
   });
 
-  it("转录 Life 与 R-230 已确认字段，保留抗性/免疫及其他未审图标的停点", () => {
+  it("转录 Life 已确认字段，保留抗性/免疫及其他未审图标的停点", () => {
     const cards = [...built.monster_medium.cards, ...built.monster_large.cards];
     expect(cards.filter((card) => "life" in card).map((card) => [card.name, card.life])).toEqual([
       ["Ectoplasm", 6],

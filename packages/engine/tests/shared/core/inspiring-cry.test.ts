@@ -91,7 +91,7 @@ function ready(withLife = false) {
 }
 const play = { type: "playHeroSkill", actorId: "c", targetId: "h0", skillId: cry.id } as const;
 
-describe("Inspiring Cry I（印刷 p19、规则书 R19–21、R-025 / R-048）", () => {
+describe("Inspiring Cry I（印刷 p19、规则书）", () => {
   it("独立注解保留原始 null；数据漂移不得生成注解", () => {
     expect(cry.unlabeled_numbers.find((n) => n.text === "+1")?.numeric).toBeNull();
     expect(cry.rules?.target?.support).toEqual({

@@ -8,7 +8,7 @@ const cards = normalizedHeroSkillFileSchema.parse(
   ),
 ).cards;
 describe("逐卡复核的区间来源", () => {
-  it("核实逐卡审校后的区间覆盖，原 null 不变（R-207、R-210 至 R-212）", () => {
+  it("核实逐卡审校后的区间覆盖，原 null 不变（至）", () => {
     const attached = applyHeroRanges(cards);
     expect(
       attached

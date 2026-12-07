@@ -53,18 +53,16 @@ const map = {
   schema: "ddbg.print-warrens-quest-art-map.v1",
   source: {
     pack: "warrens",
-    geometry: "TrimBox 198.43×340.16pt（与核心任务卡一致，R-048）",
+    geometry: "TrimBox 198.43×340.16pt（与核心任务卡一致）",
     trimBoxPt: TRIM,
     exportScript: "tools/pipeline/extract-print/scripts/extract_warrens_quest.py",
     enabledQuestIds: [],
     artOnlyQuestIds: cards.map((c) => c.id),
     reviewedAt: "2026-11-28",
-    notes: [
-      "15 页 FRONT/BACK 全映射；status art-only = 数据已登记，出征 UI 未启用（Q-WARRENS-00）。",
-    ],
+    notes: ["15 页 FRONT/BACK 全映射；status art-only = 数据已登记，出征 UI 未启用。"],
   },
   cards,
-  pendingConfirmation: ["Q-WARRENS-00", "Q-WARRENS-01", "Q-WARRENS-02"],
+  pendingConfirmation: ["Warrens 任务卡规则与分布待印核"],
 };
 
 writeFileSync(out, JSON.stringify(map, null, 2) + "\n", "utf8");

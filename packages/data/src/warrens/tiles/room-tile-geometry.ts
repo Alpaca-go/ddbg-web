@@ -49,11 +49,9 @@ export const warrensRoomTileSchema = z
       page: z.int().min(1).max(6),
       face: z.enum(["front", "back"]),
     }),
-    ruling: z.literal("R-048"),
     geometryVerified: z.boolean(),
     geometryComplete: z.boolean(),
     usable: z.literal(false),
-    pendingReview: z.array(z.string()),
     deployment: deploymentSchema,
     areas: z
       .array(
@@ -149,10 +147,6 @@ export const warrensRoomTileSchema = z
       if (area && area.capacity !== 0)
         ctx.addIssue({ code: "custom", message: "零容量区容量必须为 0" });
     }
-    if (tile.geometryComplete && tile.pendingReview.length)
-      ctx.addIssue({ code: "custom", message: "完整几何不能挂待审项" });
-    if (!tile.geometryComplete && tile.pendingReview.length === 0)
-      ctx.addIssue({ code: "custom", message: "不完整几何必须显式保留待审" });
   });
 
 export const warrensRoomTileGeometryFileSchema = z

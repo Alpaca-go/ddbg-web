@@ -105,7 +105,7 @@ const tileShape = z.strictObject({
   ),
 });
 
-// R-161：本面几何与卡文来源已批准；Rite of the Chosen运行时未接通。
+// 本面几何与卡文来源已批准；Rite of the Chosen运行时未接通。
 export const approvedTempleOfTheChosen = tileShape.parse({
   id: "room_tile:darkest:08",
   rawId: "dungeon_tile:p012",
@@ -219,5 +219,5 @@ export const approvedTempleOfTheChosen = tileShape.parse({
 const approvedProjection = JSON.stringify(approvedTempleOfTheChosen);
 export const templeOfTheChosenSchema = tileShape.superRefine((tile, ctx) => {
   if (JSON.stringify(tile) !== approvedProjection)
-    ctx.addIssue({ code: "custom", message: "R-161获批几何、部署或效果来源漂移" });
+    ctx.addIssue({ code: "custom", message: "已核准几何、部署或效果来源漂移" });
 });

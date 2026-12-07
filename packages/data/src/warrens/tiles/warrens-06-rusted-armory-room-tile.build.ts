@@ -7,7 +7,6 @@ export const warrens06RoomTile = tile({
   name: "Rusted Armory",
   geometryVerified: true,
   geometryComplete: true,
-  pendingReview: [],
   heroes: { aggressive: "H", defensive: "H", ranged: "H", support: "H" },
   monsters: { aggressive: "D", defensive: "F", ranged: "B", support: "G" },
   lootAreas: ["A", "C", "I"],

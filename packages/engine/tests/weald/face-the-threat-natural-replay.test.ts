@@ -124,7 +124,7 @@ it("Radiant seed 13：从正式开局击败 Hag I、回村、升 II 幕并严格
   expect(dungeon).toMatchObject({
     phase: "inHamlet",
     defeatedWealdBossIdentities: ["hag"],
-    faceTheThreatEmbarkPlan: { roomPlacement: "edgeRoomsR30" },
+    faceTheThreatEmbarkPlan: { roomPlacement: "edgeRooms" },
     hamletReturn: { phase: "complete" },
     questSummary: { questId: "quest:p019", xpPerHero: 3, stagecoachXp: 3, awarded: true },
   });

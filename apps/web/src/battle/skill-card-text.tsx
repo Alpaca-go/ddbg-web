@@ -1,6 +1,6 @@
 import type { SkillSegment } from "@ddbg/engine";
 
-/** 只呈现卡面与已批准词典；不从文字计算数值或命名未知图标（R-048）。 */
+/** 只呈现卡面与已批准词典；不从文字计算数值或命名未知图标。 */
 export function SkillCardText({
   name,
   level,

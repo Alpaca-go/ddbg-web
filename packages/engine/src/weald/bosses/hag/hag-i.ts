@@ -17,40 +17,40 @@ export const HAG_I_SCRIPT_ID = "boss:weald:hag:1" as const;
 
 /**
  * Boss Description I（风味面）。
- * R-254：官方 Weald Boss Abilities p13。
+ * 官方 Weald Boss Abilities p13。
  */
 export const HAG_I_DESCRIPTION_ABILITY_CARD_ID = "boss_ability:weald:p013" as const;
 
 /**
  * Boss Abilities 战斗面 + 威胁面背面 I。
- * R-254：官方 Boss Abilities p16；背面为地牢／村庄威胁。
+ * 官方 Boss Abilities p16；背面为地牢／村庄威胁。
  */
 export const HAG_I_COMBAT_ABILITY_CARD_ID = "boss_ability:weald:p016" as const;
 
-/** R-254：Cauldron 能力正反面，官方 Boss Abilities p19。 */
+/** Cauldron 能力正反面，官方 Boss Abilities p19。 */
 export const HAG_I_CAULDRON_ABILITY_CARD_ID = "boss_ability:weald:p019" as const;
 
 /**
  * Hag I 战斗卡（Human · Large · Weald）。
- * R-254：官方 Weald monster_large PDF p10 正面。
+ * 官方 Weald monster_large PDF p10 正面。
  */
 export const HAG_I_COMBAT_MONSTER_CARD_ID = "monster_large:weald:p010" as const;
 
 /**
  * Cauldron Empty I（Large · 2 格）；Boss 战伴，不进 `combatEntry`。
- * R-254：官方 monster_large p13 正面。
+ * 官方 monster_large p13 正面。
  */
 export const HAG_I_CAULDRON_EMPTY_MONSTER_CARD_ID = "monster_large:weald:p013" as const;
 
 /**
  * Cauldron Full I（Large · 2 格）；Into the Pot! 后 Empty→Full 切换，不进 `combatEntry`。
- * R-254：同一 p13 组件背面的运行视图，不增加 raw 卡或 BattleEntity。
+ * 同一 p13 组件背面的运行视图，不增加 raw 卡或 BattleEntity。
  */
 export const HAG_I_CAULDRON_FULL_MONSTER_CARD_ID = "monster_large:weald:p013:back" as const;
 
 /**
  * Hag I 战斗卡 · Into the Pot! 技能 slot。
- * R-254：官方 monster_large p10，技能 slot 1。
+ * 官方 monster_large p10，技能 slot 1。
  */
 export const HAG_I_INTO_THE_POT_SKILL_SLOT = 1 as const;
 

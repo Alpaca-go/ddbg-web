@@ -20,7 +20,7 @@ import {
   verifiedReplacementNamesExcluding,
 } from "../../helpers/verified-replacement";
 
-it("R-094/R-095后瘟疫医生与盗墓者/神秘学者进入正式候选白名单", () => {
+it("后瘟疫医生与盗墓者/神秘学者进入正式候选白名单", () => {
   const game = createCoreDungeonQuest(4, "quest:p001", "standard", coreParty, coreQuestSources);
   expect(
     coreQuestSources.catalog.heroStats.some(

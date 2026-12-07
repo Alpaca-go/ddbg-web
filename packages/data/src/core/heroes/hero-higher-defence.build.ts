@@ -1,7 +1,11 @@
 import type { RawFile } from "../../shared/extract/raw";
 import type { IconLookup } from "../../shared/icons";
 import { heroDefenceSeparator } from "./hero-attribute-print.build";
-import { approvedHigherDefence, higherHeroDefenceApprovals } from "./hero-higher-defence";
+import {
+  approvedHigherDefence,
+  higherHeroDefenceApprovals,
+  isRevisedHigherDefence,
+} from "./hero-higher-defence";
 
 export function buildHigherHeroDefence(
   id: string,
@@ -9,7 +13,7 @@ export function buildHigherHeroDefence(
   lookup: IconLookup,
 ) {
   const approved = approvedHigherDefence(id);
-  if (!approved || approved.approval === "kyries_review_2026-11-10") return approved;
+  if (!approved || isRevisedHigherDefence(id)) return approved;
   const row = higherHeroDefenceApprovals.find((r) => r.id === id)!;
   const labels = face.spans.filter((s) => s.t === "Resistances        Immunities"),
     hamlet = face.spans.filter((s) => s.t === "Hamlet Skill:");

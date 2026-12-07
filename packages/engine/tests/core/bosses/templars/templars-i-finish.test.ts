@@ -51,7 +51,7 @@ it("Templars 生产路径胜利清房并记录 bossQuestVictory", () => {
   expect(after.battle).toBeUndefined();
 });
 
-it("Templars 生产路径全灭仍 R-048 停点", () => {
+it("Templars 生产路径全灭仍 停点", () => {
   const s = started();
   const wiped = {
     ...s,

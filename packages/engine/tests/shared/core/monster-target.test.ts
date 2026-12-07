@@ -48,7 +48,7 @@ const heroes: readonly MonsterTargetHero[] = [
 ];
 const selected = (targetId: string) => ({ status: "selected", targetId });
 
-describe("怪物单目标优先级（R24、R-024）", () => {
+describe("怪物单目标优先级", () => {
   it("G-04：真实 Defender 技能 3 的 Furthest 平手按姿态选 Hellion", () => {
     const before = structuredClone({ card: card("Bone Defender"), heroes });
     expect(selectMonsterTarget(card("Bone Defender"), 3, heroes)).toEqual(selected("hellion"));
@@ -122,7 +122,7 @@ describe("怪物单目标优先级（R24、R-024）", () => {
     ).toBe("refused");
   });
 
-  it("R-023 补充：Closest / Furthest 仅排有限距离，保留姿态平手，不把 null 变成距离", () => {
+  it("Closest / Furthest 仅排有限距离，保留姿态平手，不把 null 变成距离", () => {
     const disconnected = heroes
       .map((hero) => ({ ...hero, areaDistance: hero.id === "hellion" ? null : 2 }))
       .reverse();
@@ -142,7 +142,7 @@ describe("怪物单目标优先级（R24、R-024）", () => {
     expect(disconnected).toEqual(before);
   });
 
-  it("R-023 补充：断开的 Guard / Mark / 伤口目标仍按各自优先级选，不换可达人", () => {
+  it("断开的 Guard / Mark / 伤口目标仍按各自优先级选，不换可达人", () => {
     const disconnected = heroes.map((hero) => ({
       ...hero,
       areaDistance: hero.id === "crusader" ? null : hero.areaDistance,

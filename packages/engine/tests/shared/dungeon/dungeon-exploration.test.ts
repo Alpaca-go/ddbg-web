@@ -75,7 +75,7 @@ function scene(
   }).state;
 }
 
-describe("单走廊 → Empty（R14–R15、R-012、R-013、R-026、R-048）", () => {
+describe("单走廊 → Empty", () => {
   it("真实种子 31：八骰、五类结果，逐个使用补给后才移动；完整命令回放一致、输入不变", () => {
     const initial = setup();
     const before = structuredClone(initial);
@@ -199,7 +199,7 @@ describe("单走廊 → Empty（R14–R15、R-012、R-013、R-026、R-048）", (
       position: "G",
       phase: "awaitingReplacement",
       cursor: 9 + 4,
-    }); // R-091意志洗回。
+    }); // 意志洗回。
     expect(death.dungeon!.heroes[0]!.dead).toBe(true);
   });
   it("首次到死门不掷骰；已在死门受伤消费一次骰，死亡冻结移动", () => {
@@ -271,7 +271,7 @@ describe("单走廊 → Empty（R14–R15、R-012、R-013、R-026、R-048）", (
     expect(room.dungeon).toMatchObject({ position: "A", phase: "awaitingRoom" });
     expect(room.dungeon!.rooms.find((r) => r.id === "A")!.cleared).toBeUndefined();
   });
-  it("实际 p11 红点 X（R-114）灰点必须停留；下段重新掷骰，不能从灰点侦察", () => {
+  it("实际 p11 红点 X灰点必须停留；下段重新掷骰，不能从灰点侦察", () => {
     const p11 = layouts.layouts[10]!;
     const distribution16 = {
       questId: "quest:p011",

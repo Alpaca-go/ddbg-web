@@ -7,7 +7,7 @@ import {
   HAG_I_CAULDRON_FULL_MONSTER_CARD_ID,
 } from "./hag-i";
 
-/** R-254 专用目录；不注册普通怪物池，不静默改写旧占位存档。 */
+/** 专用目录；不注册普通怪物池，不静默改写旧占位存档。 */
 export const WEALD_HAG_I_CONTENT = wealdHagContentSchema.parse(printed);
 
 /** 背面运行 ID 只映射卡面；实体身份仍由 BattleEntity.id 保持。 */

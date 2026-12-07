@@ -15,7 +15,7 @@ export function sirenThreatPassiveDungeon(
 ): BossThreatPassiveDungeonResult {
   const { dungeon } = abilities.threats;
   const combatCardId = abilities.combatCardId;
-  const rulesRef = ["R11", "spec:§2.3", combatCardId] as const;
+  const rulesRef = [combatCardId] as const;
   if (dungeon.mode === "scoutTorchDrop" && dungeon.torchDrop) {
     return {
       status: "ok",
@@ -35,8 +35,8 @@ export function sirenThreatPassiveDungeon(
   }
   return {
     status: "stub",
-    message: `${dungeon.name}（R-048）`,
-    hold: "R11",
+    message: `${dungeon.name}`,
+    hold: "Siren 威胁完整效果待接入",
   };
 }
 
@@ -50,7 +50,7 @@ export function sirenThreatPassiveHamlet(
     prepDaysAffected: hamlet.prepDaysAffected,
     randomHeroOnly: hamlet.randomHeroOnly,
     sourceAbilityCardId: abilities.combatCardId,
-    rulesRef: ["R11", "R32", abilities.combatCardId],
+    rulesRef: [abilities.combatCardId],
   } satisfies BossThreatPassiveHamletOk;
 }
 

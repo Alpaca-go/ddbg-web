@@ -496,7 +496,7 @@ describe("Fanatic I · 先攻 4 洗入与 Pit Toss 钩子", () => {
     bossQuestScriptId[FACE_THE_THREAT_QUEST_ID] = FANATIC_I_SCRIPT_ID;
   });
 
-  it("Fanatic + Pyre 在场时先攻堆补足 4 张 monster 侧（spec §14.5 R39）", () => {
+  it("Fanatic + Pyre 在场时先攻堆补足 4 张 monster 侧（spec §14.5）", () => {
     let base = fanaticBattle();
     base = applyFanaticIPyreBattleStart(base).state;
     const sides = expandFanaticIInitiativeDeckSides(

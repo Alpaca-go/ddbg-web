@@ -9,10 +9,9 @@ export const foulArsenalQuest = {
   maxRooms: 3,
   expeditionRegion: "warrens" as const,
   setAsideRoomCardId: "room:warrens:06" as const,
-  verifiedRuleRulings: ["Q-WARRENS-00"] as const,
   distribution: roomDistributionSchema.parse({
     questId: "quest:warrens:p013",
-    source: "Warrens QUEST FRONT p13; Q-WARRENS-17",
+    source: "Warrens QUEST FRONT p13",
     counts: [
       { kind: "objective", count: 3 },
       { kind: "empty", count: 2 },

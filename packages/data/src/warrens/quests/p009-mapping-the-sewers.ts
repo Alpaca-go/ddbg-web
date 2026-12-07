@@ -8,7 +8,6 @@ export const mappingTheSewersQuest = {
   roomsPerXp: 2,
   maxRooms: 6,
   expeditionRegion: "warrens" as const,
-  verifiedRuleRulings: ["Q-WARRENS-00"] as const,
   distribution: roomDistributionSchema.parse({
     questId: "quest:warrens:p009",
     source: "Warrens QUEST FRONT p9",

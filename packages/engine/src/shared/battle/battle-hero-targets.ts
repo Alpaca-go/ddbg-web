@@ -47,7 +47,7 @@ export type PlayHeroSkillTargetsCommand = {
   readonly shuffleChoice?: "push" | "pull";
 };
 
-/** R19–21：一次技能、同区目标、一个骰面；反击逐目标累计。 */
+/** 一次技能、同区目标、一个骰面；反击逐目标累计。 */
 export function playHeroSkillTargets(
   state: GameState,
   command: PlayHeroSkillTargetsCommand,

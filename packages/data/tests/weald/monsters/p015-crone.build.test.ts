@@ -9,7 +9,7 @@ import { createIconLookup } from "../../../src/shared/icons";
 import { CRONE_CARD_ID } from "../../../src/weald/monsters/p015-crone";
 import { verifyCronePrint } from "../../../src/weald/monsters/p015-crone.build";
 
-it("R-253 按正面核对 Crone 三招，纯效果招拒绝多出 Acc", () => {
+it("按正面核对 Crone 三招，纯效果招拒绝多出 Acc", () => {
   const raw = rawFileSchema.parse(mediumRaw).cards.find((card) => card.id === CRONE_CARD_ID);
   if (!raw) throw new Error("缺少 Crone 原始卡面");
   const parsed = monsterMediumCardSchema.parse(

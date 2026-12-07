@@ -32,7 +32,7 @@ export type TabletopHeroState = {
   /** 已装备技能 id，对应 `BattleEntity.skillIds` */
   readonly skillIds: readonly string[];
   readonly statusStacks: readonly StatusStack[];
-  /** R26：槽数 = 英雄等级 */
+  /** 槽数 = 英雄等级 */
   readonly trinketSlotCount: number;
   readonly trinkets: readonly TabletopHeroTrinketSlot[];
   readonly seat: number;

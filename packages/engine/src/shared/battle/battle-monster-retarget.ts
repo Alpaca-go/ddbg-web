@@ -28,7 +28,7 @@ export type MonsterRetargetPending = {
   readonly allTrinkets: true;
 };
 
-/** 已定怪物目标、仍存活队友且免费能力已结算后，列出可重选的合法英雄目标（R26、R-048）。 */
+/** 已定怪物目标、仍存活队友且免费能力已结算后，列出可重选的合法英雄目标。 */
 export function legalMonsterRetargetHeroIds(
   battle: BattleState,
   action: PreparedMonsterAction,

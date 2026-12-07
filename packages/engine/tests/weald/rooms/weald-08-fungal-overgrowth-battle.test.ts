@@ -100,7 +100,7 @@ function attack(state: GameState) {
     skillId: smite.id,
   } as const;
 }
-describe("Fungal Overgrowth / Abyssal Puff（R-234／R-236、W-04）", () => {
+describe("Fungal Overgrowth / Abyssal Puff（W-04）", () => {
   it("公开技能摧毁真菌后给全房间怪物增益2t，其他真菌／英雄不受益，旧版本不触发", () => {
     const state = setup();
     const result = applyCommand(state, attack(state));

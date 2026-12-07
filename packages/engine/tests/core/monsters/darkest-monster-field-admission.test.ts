@@ -8,7 +8,7 @@ import { selectMonsterSkill } from "../../../src/shared/core/monster-stance";
 const cards = normalizedMonsterMediumFileSchema.parse(mediumFile).cards;
 const stances = ["aggressive", "defensive", "ranged", "support"] as const;
 
-// R-143 / R-214逐卡黄金值：每个字符串按d10 1..10列出技能；x表示印刷不可选。
+// 逐卡黄金值：每个字符串按d10 1..10列出技能；x表示印刷不可选。
 const cases = [
   ["063", 2, ["1111111111", "1111111111", "2222222222", "2222222222"]],
   ["066", 2, ["1112222333", "1112222333", "1112222333", "1112222333"]],
@@ -21,7 +21,7 @@ const cases = [
   ["086", 2, ["1112223333", "1112223333", "1112223333", "1112223333"]],
 ] as const;
 
-it.each(cases)("R-143 p%s：四姿态十骰面及限定字段审批", (page, speed, expected) => {
+it.each(cases)("p%s：四姿态十骰面及限定字段审批", (page, speed, expected) => {
   const card = cards.find((c) => c.id === `monster_medium:p${page}`)!;
   if (!("skills" in card)) throw new Error("缺少普通怪物技能卡");
   const before = structuredClone(card);

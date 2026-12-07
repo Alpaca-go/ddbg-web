@@ -19,7 +19,7 @@ const raw = (name: string) =>
     ),
   );
 
-it("R-165：十一普通区与八姿态可确定性生成，保持最终战准入关闭", () => {
+it("十一普通区与八姿态可确定性生成，保持最终战准入关闭", () => {
   const source = raw("dungeon_tile"),
     before = structuredClone(source);
   expect(buildRoomTileGeometry(source)).toEqual(geometry);

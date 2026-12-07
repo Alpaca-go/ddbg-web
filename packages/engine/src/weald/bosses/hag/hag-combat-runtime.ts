@@ -34,7 +34,7 @@ import type { BossScriptDefinition, BossSummonOk } from "../../../core/bosses/ty
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 
-/** W4：Hag 被击败时移出空锅；R-255 满锅释放的自动续接另行接线。 */
+/** W4：Hag 被击败时移出空锅 满锅释放的自动续接另行接线。 */
 export function clearHagIEmptyCauldron(result: ApplyResult, ids: readonly string[]) {
   const battle = result.state.battle;
   const context = readHagRuntimeContext(result.state);
@@ -68,7 +68,7 @@ export function clearHagIEmptyCauldron(result: ApplyResult, ids: readonly string
   };
 }
 
-/** W4／R-254：Hag 两张，锅一张；已有两个实体各贡献一张，仅补 Hag 的第二张。 */
+/** W4：Hag 两张，锅一张；已有两个实体各贡献一张，仅补 Hag 的第二张。 */
 export function expandHagIInitiativeDeckSides(
   deck: readonly SkillTargetSide[],
   battle: BattleState,
@@ -183,7 +183,7 @@ export function bumpHagIActionRoundCount(state: GameState, actorId: string): Gam
   return { ...state, battle: { ...battle, hagActionsThisRound: count + 1 } };
 }
 
-/** R-255：每次 Hag 回合且空锅在场，均先用 Into the Pot；不是每轮仅首次。 */
+/** 每次 Hag 回合且空锅在场，均先用 Into the Pot；不是每轮仅首次。 */
 export function hagIntoThePotShouldForceSkill(state: GameState, actorId: string): boolean {
   const battle = state.battle;
   const context = readHagRuntimeContext(state);
@@ -332,7 +332,7 @@ function stanceTrackFree(battle: BattleState, position: number, width: 1 | 2): b
 }
 
 function stanceAreaId(battle: BattleState, stance: (typeof STANCES)[number]): string | null {
-  // W4 / R-048：使用已核实的怪物部署标记，英雄当前位置不能充当部署区域。
+  // W4：使用已核实的怪物部署标记，英雄当前位置不能充当部署区域。
   return battle.monsterStanceAreas?.[stance] ?? null;
 }
 
@@ -452,7 +452,7 @@ export function applyHagICauldronBattleStart(state: GameState): ApplyResult {
   };
 }
 
-/** R-254–R-256：锅内英雄只在内部生命／压力结算视图中出现，不参与板块选区。 */
+/** –：锅内英雄只在内部生命／压力结算视图中出现，不参与板块选区。 */
 export function applyHagIBoil(state: GameState, actorId: string): ApplyResult {
   const b = state.battle;
   const captive = b?.hagCauldron;

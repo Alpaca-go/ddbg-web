@@ -113,7 +113,7 @@ function pick(state: GameState): ApplyResult {
   return result;
 }
 
-describe("C-015 · Collector Room 三宝箱布置（R39、R-047/048/059）", () => {
+describe("C-015 · Collector Room 三宝箱布置", () => {
   it("startBattle 从有限堆在同一区域放三枚不同代币，确定性回放且不修改输入", () => {
     const initial = setup();
     const before = structuredClone(initial);

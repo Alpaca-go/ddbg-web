@@ -328,7 +328,7 @@ describe("规范化核心盒", () => {
     }
   });
 
-  it("核心盒 38 张饰品 verification 与词典 v1.8 Q-47 批一致", () => {
+  it("核心盒 38 张饰品 verification 与词典 v1.8 批一致", () => {
     expect(built.trinket.cards).toHaveLength(38);
     expect(built.trinket.stats.verified).toBe(38);
     expect(built.trinket.stats.unverified).toBe(0);

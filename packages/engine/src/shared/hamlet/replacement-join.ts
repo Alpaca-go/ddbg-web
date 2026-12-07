@@ -15,7 +15,7 @@ import { completeDarkRitualAction } from "./hamlet-dark-ritual";
 import { stagecoachProjections } from "./stagecoach-holdings";
 
 const stances = ["aggressive", "defensive", "ranged", "support"] as const;
-/** R31、R-039、R-092：战后才入队；新英雄不继承死者未完成的个人效果。 */
+/** 战后才入队；新英雄不继承死者未完成的个人效果。 */
 export function joinPreparedReplacements(state: GameState): ApplyResult {
   const d = state.dungeon,
     prepared = d?.preparedReplacements ?? [],

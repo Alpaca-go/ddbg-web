@@ -8,7 +8,7 @@ import { endAfterCasualties, finishTurn, removeCasualties } from "../../shared/d
 import { triggerBattlePassive } from "../../shared/battle/battle-passive";
 import { pressureCasualties, resolveBattlePressure } from "../../shared/core/pressure";
 
-/** R-065：本轮最后一只存活且未行动的怪物；Step 1 仍由先攻入口完整处理。 */
+/** 本轮最后一只存活且未行动的怪物；Step 1 仍由先攻入口完整处理。 */
 export function isInvokingMonster(battle: BattleState, actorId: string): boolean {
   const encounter = battle.encounter;
   return (
@@ -29,7 +29,7 @@ export function isInvokingMonster(battle: BattleState, actorId: string): boolean
   );
 }
 
-/** R24–25、R-023/024/060/065：普通 Speed 移动替代整个 Step 2，不选招、目标或掷骰。 */
+/** 普通 Speed 移动替代整个 Step 2，不选招、目标或掷骰。 */
 export function moveInvokingMonster(
   state: GameState,
   actorId: string,
@@ -70,7 +70,7 @@ export function moveInvokingMonster(
     });
     if (reachable.some((area) => !Number.isSafeInteger(area.capacity) || area.capacity! < 0))
       return rejectBattleCommand(state, "移动候选区域缺少已核实容量");
-    // 满员和敌方区域仍可穿过；最终落点按明确的 1 / 2 格计算（R18、R24）。
+    // 满员和敌方区域仍可穿过；最终落点按明确的 1 / 2 格计算。
     const occupied = (area: BattleArea) =>
       living
         .filter((entity) => entity.areaId === area.id)
@@ -208,7 +208,7 @@ export function moveInvokingMonster(
   );
 }
 
-/** R-065/069：轮末红星有怪物时，每名存活英雄各一次压力事件，不按怪物数倍增。 */
+/** 轮末红星有怪物时，每名存活英雄各一次压力事件，不按怪物数倍增。 */
 export function endRoundInvocation(result: ApplyResult): ApplyResult {
   const initial = result.state.battle!;
   const area = initial.areas.find(

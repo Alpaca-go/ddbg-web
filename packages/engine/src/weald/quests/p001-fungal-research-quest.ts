@@ -14,7 +14,7 @@ export function destroyedNecroticFungusCount(battle: BattleState): number {
     .length;
 }
 
-/** 胜利并清房时叠加 brought back 与 objective（R-246、R-252）。 */
+/** 胜利并清房时叠加 brought back 与 objective。 */
 export function fungalResearchProgressFromBattle(
   d: DungeonState,
   battle: BattleState,

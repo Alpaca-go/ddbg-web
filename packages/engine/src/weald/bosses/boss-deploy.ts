@@ -316,7 +316,7 @@ function prepareWealdObjectiveRoom(state: GameState, spec: WealdBossSpec): Apply
     d.roomCards.active ||
     d.questDistribution?.questId !== "quest:p019" ||
     plan?.questId !== "quest:p019" ||
-    plan.roomPlacement !== "edgeRoomsR30" ||
+    plan.roomPlacement !== "edgeRooms" ||
     plan.resolvedScriptId !== spec.scriptId ||
     (spec.requireQuestBridgeResolve &&
       resolveBossScriptIdForQuest("quest:p019", d) !== spec.scriptId) ||
@@ -471,7 +471,7 @@ function finishWealdBossBattle(state: GameState, spec: WealdBossSpec): ApplyResu
     d.bossCombatThreatCeased !== spec.scriptId ||
     d.imminentThreatDescriptionCardId !== spec.descriptionId ||
     plan?.resolvedScriptId !== spec.scriptId ||
-    plan.roomPlacement !== "edgeRoomsR30" ||
+    plan.roomPlacement !== "edgeRooms" ||
     plan.combatEntry.combatMonsterCardId !== spec.cardId ||
     (spec.expectedEntry !== undefined &&
       Object.entries(spec.expectedEntry).some(

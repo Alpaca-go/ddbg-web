@@ -51,11 +51,11 @@ const expected = [
   ["monster_medium:p101", 2],
   ["monster_medium:p102", 2],
   ["monster_medium:p103", 2],
-  // R-187：最终战 Ancestor 1 / Perfect Reflection / Imperfect Reflection（#596 入目录）。
+  // 最终战 Ancestor 1 / Perfect Reflection / Imperfect Reflection（#596 入目录）。
   ["monster_medium:p105", 3],
   ["monster_medium:p106", 2],
   ["monster_medium:p109", 1],
-  // R-196：DL3 Brigand Raider / Brigand Hunter（Kyries 2026-11-07 确认）。
+  // DL3 Brigand Raider / Brigand Hunter（Kyries 2026-11-07 确认）。
   ["monster_medium:p056", 2],
   ["monster_medium:p059", 2],
 ] as const;
@@ -66,7 +66,7 @@ const originals = built.monster_medium.cards.map((card) => {
 });
 const soldier = originals.find((card) => card.id === "monster_medium:p001")!;
 
-describe("获批中型怪物 Speed 入库（R24、R-001、R-048）", () => {
+describe("获批中型怪物 Speed 入库", () => {
   it("十四个I级与三张II级获批普通卡带正确数值，大型L1–3已获批", () => {
     expect(verifiedMonsterSpeeds.map((entry) => [entry.id, entry.speed])).toEqual(expected);
     expect(
@@ -88,8 +88,8 @@ describe("获批中型怪物 Speed 入库（R24、R-001、R-048）", () => {
       p001: 1,
       p002: 1,
       p003: 2,
-      p004: 1, // R-196 Adder（pool 参考卡 medium p62）
-      p005: 1, // R-174 Prophet I
+      p004: 1, // Adder（pool 参考卡 medium p62）
+      p005: 1, // Prophet I
       p006: 1,
       p007: 1,
       p008: 2,
@@ -102,7 +102,7 @@ describe("获批中型怪物 Speed 入库（R24、R-001、R-048）", () => {
       p015: 2,
       p016: 1,
       p017: 1,
-      // R-187：最终战 Gestating Heart / Heart of Darkness 卡面无移动靴印，Speed 0。
+      // 最终战 Gestating Heart / Heart of Darkness 卡面无移动靴印，Speed 0。
       p019: 0,
       p020: 0,
     };

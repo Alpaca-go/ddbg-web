@@ -15,20 +15,20 @@ import {
 } from "./basic-quests";
 import type { ContentPackId } from "../content-packs";
 
-/** R-046 / R-116：8 槽遗迹 vs 16 槽最暗地牢（红边 QuestMap p11/p12，VQ-08/09）。 */
+/** 8 槽遗迹 vs 16 槽最暗地牢（红边 QuestMap p11/p12）。 */
 export type QuestExpeditionRegion = "ruins" | "darkestDungeon" | "weald" | "cove" | "warrens";
 
-/** 未列入生产路径的地点扩展出征仍拒绝（正式路径见 R-272／`formalWealdProductionEmbarkAllowed` 等）。 */
+/** 未列入生产路径的地点扩展出征仍拒绝（正式路径见 `formalWealdProductionEmbarkAllowed` 等）。 */
 export function expeditionLocationEmbarkBlockReason(
   expeditionRegion: QuestExpeditionRegion,
 ): string | null {
   if (expeditionRegion === "weald") return "Weald 任务未列入当前正式出征生产路径";
-  if (expeditionRegion === "cove") return "Cove 任务未列入当前正式出征生产路径（R-272）";
+  if (expeditionRegion === "cove") return "Cove 任务未列入当前正式出征生产路径";
   if (expeditionRegion === "warrens") return "Warrens 正式出征未开放";
   return null;
 }
 
-/** R-272：核心 + Weald 正式 Stygian／Standard／Radiant 生产路径（`createCampaignQuest`、村庄出征）。 */
+/** 核心 + Weald 正式 Stygian／Standard／Radiant 生产路径（`createCampaignQuest`、村庄出征）。 */
 export function formalWealdProductionEmbarkAllowed(
   expeditionRegion: QuestExpeditionRegion,
   questId: string,
@@ -45,7 +45,7 @@ export function formalWealdProductionEmbarkAllowed(
   );
 }
 
-/** R-272：Cove I 级正式生产路径（村庄出征／沙盒；须选 Cove 包）。II/III Standard／Radiant 见 #868。 */
+/** Cove I 级正式生产路径（村庄出征／沙盒；须选 Cove 包）。II/III Standard／Radiant 见 #868。 */
 export function formalCoveProductionEmbarkAllowed(
   expeditionRegion: QuestExpeditionRegion,
   questId: string,
@@ -104,7 +104,7 @@ export function inferQuestMapRegion(layout: Pick<DungeonLayout, "nodes">): Quest
   return dungeonLayoutRoomSlotCount(layout) === 16 ? "darkestDungeon" : "ruins";
 }
 
-/** R-250：Weald 出征共用核心包八槽 QuestMap；任务 `expeditionRegion` 仍为 weald。 */
+/** Weald 出征共用核心包八槽 QuestMap；任务 `expeditionRegion` 仍为 weald。 */
 export function questMapLayoutMatchesExpedition(
   layout: Pick<DungeonLayout, "nodes">,
   expeditionRegion: QuestExpeditionRegion,
@@ -128,7 +128,7 @@ export function questMapLayoutPageNumber(layout: Pick<DungeonLayout, "source">):
   return layout.source.page;
 }
 
-/** 任务卡与 QuestMap 是否仅因 PDF 页码同号而被硬绑（R-116 禁止）。 */
+/** 任务卡与 QuestMap 是否仅因 PDF 页码同号而被硬绑（禁止）。 */
 export function isQuestMapPageHardBind(
   questId: string,
   layout: Pick<DungeonLayout, "source">,
@@ -166,7 +166,7 @@ export function compatibleQuestMapLayouts(
 }
 
 /**
- * 为出征 / 沙盒选一张兼容 QuestMap（R-116）。
+ * 为出征 / 沙盒选一张兼容 QuestMap。
  * 优先 `review: confirmed`；同条件下用 seed+cursor 稳定择一，**不**按任务页码 = 地图页码。
  */
 export function pickQuestMapLayout(

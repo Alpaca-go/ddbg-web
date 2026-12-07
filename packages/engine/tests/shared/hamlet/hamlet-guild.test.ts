@@ -150,7 +150,7 @@ it("缺钱/XP不足仍可查看和离开，封锁/越序/坏XP/坏移除记录�
   };
   expect(applyCommand(corrupted, visit).state).toBe(corrupted);
 });
-it("R-080临时III后永久II更新归还卡，继续永久III不恢复旧卡；其他技能计划保持", () => {
+it("临时III后永久II更新归还卡，继续永久III不恢复旧卡；其他技能计划保持", () => {
   const b = fixture(),
     d = b.dungeon!;
   const planned: GameState = {

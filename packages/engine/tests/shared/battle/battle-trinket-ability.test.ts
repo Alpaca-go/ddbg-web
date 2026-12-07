@@ -7,7 +7,7 @@ import { coreQuestSources } from "../../helpers/core-quest";
 import { savedCommandSchema } from "../../../../data/src/shared/quest-save";
 
 const STONE = "trinket:p006";
-// R26 黄金场景：Hellion I 的 Crit 1 + 已有一堆 Buff = Crit 2；seed18 掷出 4。
+// 黄金场景：Hellion I 的 Crit 1 + 已有一堆 Buff = Crit 2；seed18 掷出 4。
 // 姿态、Buff、持牌和先攻为明示机制夹具；技能、怪物与完整饰品牌池来自正式目录。
 function setup(
   seed = 18,
@@ -109,7 +109,7 @@ function choose(window: ApplyResult, optionId = STONE) {
   );
 }
 
-it("G-10 / R26：骰4后选择Crit+2成为暴击，翻面、扣一次行动与骰；JSON及命令回放一致", () => {
+it("G-10：骰4后选择Crit+2成为暴击，翻面、扣一次行动与骰；JSON及命令回放一致", () => {
   const initial = setup(),
     before = structuredClone(initial);
   const window = ok(applyCommand(initial, attack));
@@ -186,7 +186,7 @@ it("反面Acc−2可在骰8后主动使用并翻正，原命中变落空；放�
   expect(used.state.battle!.rngCursor).toBe(1);
 });
 
-it("R-028：同一角色回合第二行动不再开窗，下一怪物回合重置次数", () => {
+it("同一角色回合第二行动不再开窗，下一怪物回合重置次数", () => {
   const used = choose(ok(applyCommand(setup(), attack)));
   const second = ok(
     applyCommand(used.state, {

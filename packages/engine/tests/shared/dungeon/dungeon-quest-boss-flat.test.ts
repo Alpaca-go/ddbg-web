@@ -25,7 +25,7 @@ function exitedFaceTheThreat(seed = 71, extra: Partial<GameState["dungeon"]> = {
   };
 }
 
-describe("Boss 定额任务摘要（R-122）", () => {
+describe("Boss 定额任务摘要", () => {
   /** 显式胜利后机制夹具；不是自然 Boss 入场或完整战役验收。 */
   function campaignVictory(level: 1 | 2 | 3): GameState {
     const base = exitedFaceTheThreat(71, { bossQuestVictory: true, campaignLevel: level });

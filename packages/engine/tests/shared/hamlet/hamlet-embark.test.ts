@@ -49,7 +49,7 @@ function preparationReady(game: GameState): GameState {
   };
 }
 
-it("临时技能纯函数应用/归还；R-080归还目标可为永久II", () => {
+it("临时技能纯函数应用/归还归还目标可为永久II", () => {
   const catalog = coreQuestSources.catalog;
   const hero = {
     id: "hero-0",
@@ -74,7 +74,7 @@ it("临时技能纯函数应用/归还；R-080归还目标可为永久II", () =>
   expect(restored[0]!.nextQuestSkillUpgrades).toBeUndefined();
 });
 
-it("R-041奖励补给骰在常规八颗后掷出，满16停，并清除计划字段", () => {
+it("奖励补给骰在常规八颗后掷出，满16停，并清除计划字段", () => {
   const heroes = (["aggressive", "defensive", "ranged", "support"] as const).map((stance, i) => ({
     id: `h${i}`,
     stance,

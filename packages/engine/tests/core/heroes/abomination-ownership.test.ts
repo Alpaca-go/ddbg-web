@@ -139,7 +139,7 @@ it.each([1, 2, 3] as const)(
     if (level === 3) expect(hero.nextQuestProvisionDice).toBe(1);
   },
 );
-it("Guild upgrades coexist with a real Blacksmith Transform plan, including permanent replacement of its return card (R-080)", () => {
+it("Guild upgrades coexist with a real Blacksmith Transform plan, including permanent replacement of its return card", () => {
   const paid = ok(base, {
     type: "visitBlacksmith",
     actorId: "hero-0",

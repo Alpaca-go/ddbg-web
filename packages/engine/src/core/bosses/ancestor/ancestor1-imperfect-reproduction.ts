@@ -159,7 +159,7 @@ function selectMostStressedHero(
 /**
  * boss_ability:p034：姿态轨有空槽时 Ancestor 使用 Imperfect Reproduction（slot 2）。
  * 效果线：Most Stressed 存活英雄 **stress +2**（被动修正经 `applyPassiveHero`）；召唤 Imperfect Reflection（`monster_medium:p109`）。
- * 攻击 Acc/Crit 结算 hold；目标选择复用 `selectMonsterTarget`（R-024 / R-048）。
+ * 攻击 Acc/Crit 结算 hold；目标选择复用 `selectMonsterTarget`。
  */
 export function applyAncestor1ImperfectReproduction(
   state: GameState,

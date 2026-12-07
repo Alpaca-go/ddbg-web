@@ -64,7 +64,7 @@ function atObjective() {
         position: d.rooms.find((room) => room.kind === "objective")!.id,
         faceTheThreatEmbarkPlan: {
           ...requireFaceTheThreatEmbarkPlanForSandbox(threat),
-          roomPlacement: "edgeRoomsR30",
+          roomPlacement: "edgeRooms",
         },
       },
     },
@@ -148,7 +148,7 @@ function playPrepared(state: GameState) {
   });
 }
 
-describe("R-176 · monster_medium:p092 卡面（R-048）", () => {
+describe("monster_medium:p092 卡面", () => {
   it("Speed 2 与四姿态共用选招表 1–5 / 6–10", () => {
     const card = collectorCard(apply(atObjective(), { type: "deployCollectorI" }));
     expect(card.speed).toBe(2);
@@ -217,7 +217,7 @@ describe("R-176 · monster_medium:p092 卡面（R-048）", () => {
   });
 });
 
-describe("Collector I · deployCollectorI 路径 · R-176 选招与结算", () => {
+describe("Collector I · deployCollectorI 路径 选招与结算", () => {
   function crowdedPatchForRange(state: GameState, range: number): Record<string, string> {
     const areas = state.battle!.areas;
     const areaId =

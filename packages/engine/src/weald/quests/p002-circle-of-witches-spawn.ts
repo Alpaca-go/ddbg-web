@@ -30,7 +30,7 @@ type ExceptionCatalogCard = {
   readonly type_position_tags: readonly string[];
 };
 
-/** 中型非 Large 占格与核准 I 级 Weald 中型目录一致，不另写 `stanceSlots`（R-048）。 */
+/** 中型非 Large 占格与核准 I 级 Weald 中型目录一致，不另写 `stanceSlots`。 */
 const CRONE_STANCE_SLOTS = 1 as const;
 
 const exceptionCatalog = ((): ExceptionCatalogCard | undefined => {
@@ -82,7 +82,7 @@ export function wealdCroneExceptionOutsidePoolIds(d: DungeonState): readonly str
   return [WEALD_CRONE_EXCEPTION_INSTANCE_ID];
 }
 
-/** R-247：Crone 在抽牌序首位；栏满时由 `spawnMonsters` 替换一只小型怪（第 16 页）。 */
+/** Crone 在抽牌序首位；栏满时由 `spawnMonsters` 替换一只小型怪（第 16 页）。 */
 export function spawnCircleOfWitchesEncounter(
   crone: SpawnCard,
   poolDeck: readonly SpawnCard[],

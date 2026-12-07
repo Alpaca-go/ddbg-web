@@ -16,7 +16,7 @@ const dictionary = iconDictionarySchema.parse(json("dictionary/icon-dictionary-v
 const built = buildHeroStats(raw, dictionary);
 const cards = built.cards.filter((c) => c.name === "PLAGUE DOCTOR");
 
-it("R-094三面独立黄金值；III从Blight抗性变为Blight/Disease双免疫，旧批准日期不重写", () => {
+it("三面独立黄金值；III从Blight抗性变为Blight/Disease双免疫", () => {
   expect(
     cards.map((c) => [
       c.id,
@@ -26,45 +26,14 @@ it("R-094三面独立黄金值；III从Blight抗性变为Blight/Disease双免疫
       c.speed,
       (c.rules?.conditionDefence ?? readHigherHeroDefence(c))!.resistances,
       (c.rules?.conditionDefence ?? readHigherHeroDefence(c))!.immunities,
-      c.approval,
     ]),
   ).toEqual([
-    ["hero_stat:core:h07:p013:front", 1, 11, 0, 3, ["blight"], [], "kyries_review_2026-10-17"],
-    [
-      "hero_stat:core:h07:p013:back",
-      2,
-      15,
-      1,
-      3,
-      ["blight"],
-      ["disease"],
-      "kyries_review_2026-10-17",
-    ],
-    [
-      "hero_stat:core:h07:p014:front",
-      3,
-      19,
-      2,
-      3,
-      [],
-      ["blight", "disease"],
-      "kyries_review_2026-10-17",
-    ],
+    ["hero_stat:core:h07:p013:front", 1, 11, 0, 3, ["blight"], []],
+    ["hero_stat:core:h07:p013:back", 2, 15, 1, 3, ["blight"], ["disease"]],
+    ["hero_stat:core:h07:p014:front", 3, 19, 2, 3, [], ["blight", "disease"]],
   ]);
-  expect(
-    cards.every(
-      (c) =>
-        (c.rules?.conditionDefence ?? readHigherHeroDefence(c))!.approval ===
-        "kyries_review_2026-10-17",
-    ),
-  ).toBe(true);
   expect(built.cards.filter((c) => c.name === "PLAGUE DOCTOR")).toHaveLength(3);
   expect(built.cards).toHaveLength(33);
-  expect(
-    built.cards
-      .filter((c) => c.name !== "PLAGUE DOCTOR")
-      .every((c) => c.approval !== "kyries_review_2026-10-17"),
-  ).toBe(true);
   expect(cards[0]!.rules?.buffDefence).toEqual({
     resistant: false,
     immune: false,
@@ -128,14 +97,13 @@ it("完整防御栏逐面拒绝缺失/重复/左右交换/新增图标；不把I
     }
 });
 
-it("身份/属性/日期/来源漂移拒绝；两项免疫只允许精确获批III面，不外推其他卡", () => {
+it("身份/属性/来源漂移拒绝；两项免疫只允许精确获批III面，不外推其他卡", () => {
   for (const card of cards)
     for (const patch of [
       { name: "JESTER" },
       { life: card.life + 1 },
       { dodge: card.dodge + 1 },
       { speed: 2 },
-      { approval: "kyries_review_2026-10-16" },
       { level: card.level + 1 },
       { source: { ...card.source, page: 99 } },
     ])
@@ -147,7 +115,6 @@ it("身份/属性/日期/来源漂移拒绝；两项免疫只允许精确获批I
     { immunities: ["disease", "blight"] },
     { immunities: ["blight", "disease", "stun"] },
     { source: "print_back" },
-    { approval: "kyries_review_2026-10-16" },
   ])
     expect(
       normalizedHeroStatCardSchema.safeParse({

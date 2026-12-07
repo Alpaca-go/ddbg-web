@@ -5,7 +5,7 @@ import type { ApplyResult } from "../core/command";
 import type { HeroSkillResolution } from "../../core/heroes/hero-skill";
 import { resolveBattlePressure } from "../core/pressure";
 
-/** R20、R28：技能改变光照引起的压力先结清，之后才执行打出暴击的同区减压。 */
+/** 技能改变光照引起的压力先结清，之后才执行打出暴击的同区减压。 */
 export function finishHeroSkillStatuses(
   input: ApplyResult,
   actorId: string,

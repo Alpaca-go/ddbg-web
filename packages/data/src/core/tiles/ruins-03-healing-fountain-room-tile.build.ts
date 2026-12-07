@@ -5,7 +5,7 @@ import { ruinsRoomTileShape } from "./ruins-room-tile";
 const fountainHeroes = { aggressive: "I", defensive: "J", ranged: "J", support: "I" };
 const fountainMonsters = { aggressive: "D", defensive: "E", ranged: "C", support: "A" };
 
-/** R-065/VQ-06：仅本面获批位置；不全局解释同形星号。 */
+/** 仅本面获批位置；不全局解释同形星号。 */
 export const ruins03RoomTile = ruinsRoomTileShape.parse({
   id: "room_tile:ruins:03",
   rawId: "dungeon_tile:p002",

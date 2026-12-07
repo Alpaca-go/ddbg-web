@@ -86,7 +86,7 @@ it("看守人封锁或已访问的建筑仍可团队升级，不占用/减天/�
     "tavern",
   ]);
 });
-it("R34三个等级恢复表：疗养院更换治疗档，酒馆II/III额外服务，修道院III减费用/压力", () => {
+it("三个等级恢复表：疗养院更换治疗档，酒馆II/III额外服务，修道院III减费用/压力", () => {
   const d = fixture().dungeon!;
   const rows = (building: "abbey" | "tavern" | "sanitarium", level: 1 | 2 | 3) =>
     recoveryServices({ ...d, buildingLevels: { [building]: level } })

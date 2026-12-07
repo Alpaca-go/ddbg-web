@@ -5,7 +5,7 @@ import {
   dungeonLayoutSchema,
 } from "../../../src/shared/quests/dungeon-layout";
 
-describe("QuestMap 14 页印刷标注（Q-45、R-048）", () => {
+describe("QuestMap 14 页印刷标注", () => {
   const parsed = dungeonLayoutFileSchema.parse(file);
   it("全页 schema、连通性与来源唯一性；VQ-07 八槽与 p11/p12 均已 confirmed", () => {
     expect(
@@ -31,9 +31,9 @@ describe("QuestMap 14 页印刷标注（Q-45、R-048）", () => {
       [14, 8, 8],
     ]);
     expect(parsed.layouts.every((l) => l.review === "confirmed")).toBe(true);
-    expect(parsed.layouts[0]!.review).toBe("confirmed"); // R-065 / VQ-07 quest_map:p001
-    expect(parsed.layouts[10]!.review).toBe("confirmed"); // R-119 quest_map:p011
-    expect(parsed.layouts[11]!.review).toBe("confirmed"); // R-118 quest_map:p012
+    expect(parsed.layouts[0]!.review).toBe("confirmed"); // quest_map:p001
+    expect(parsed.layouts[10]!.review).toBe("confirmed"); // quest_map:p011
+    expect(parsed.layouts[11]!.review).toBe("confirmed"); // quest_map:p012
     const first = parsed.layouts[0]!;
     expect(first.id).toBe("quest_map:p001");
     expect(first.edges).toEqual([
@@ -73,7 +73,7 @@ describe("QuestMap 14 页印刷标注（Q-45、R-048）", () => {
       }).success,
     ).toBe(false);
   });
-  it("p11 红点 X 为走廊灰点（R-114）；A/B/G 为 Boss 位（R-121）；p12 A/C/D 为 Boss 位（R-121）", () => {
+  it("p11 红点 X 为走廊灰点；A/B/G 为 Boss 位；p12 A/C/D 为 Boss 位", () => {
     const p11 = parsed.layouts[10]!;
     expect(p11.nodes.find((n) => n.id === "X")!.kind).toBe("dot");
     expect(p11.unresolvedMarkers ?? []).toHaveLength(0);

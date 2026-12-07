@@ -81,7 +81,7 @@ const stacks = [
   { kind: "buff", remaining: 2 },
   { kind: "buff", remaining: 2 },
 ];
-describe("Precious 结束回合（R-234／R-237）", () => {
+describe("Precious 结束回合", () => {
   it("D 结束回合给所有其他怪物两项独立增益，不限所在区域，不额外耗骰", () => {
     const state = setup();
     const result = applyEncounterCommand(state, command);

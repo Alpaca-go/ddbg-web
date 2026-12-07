@@ -51,7 +51,7 @@ vi.mock("../../../dictionary/print-icon-index.json", async (importOriginal) => {
   };
 });
 
-it("R-048：追加射程和流血的印刷变体，旧目录逐字节一致", () => {
+it("追加射程和流血的印刷变体，旧目录逐字节一致", () => {
   const output = mkdtempSync(path.join(tmpdir(), "ddbg-icon-expansion-"));
   try {
     const coreDir = path.join(output, "corebox");

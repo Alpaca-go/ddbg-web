@@ -12,10 +12,10 @@ const entrySchema = z.strictObject({
 });
 
 // 首批六条：Kyries 2026-10-09；新增八张中型卡：2026-10-12 两批批准。
-// docs/reviews/monster-stance-review-2026-10-09.md §3–4、§7；R-015、R-048。
+// docs/reviews/monster-stance-review-2026-10-09.md §3–4、§7。
 // 页码均为当前版核心盒 monsters_medium_FRONT.pdf，不跨同名 / 等级推断。
 export const verifiedMonsterStances = z.array(entrySchema).parse([
-  // R-143：2026-11-02 九种最暗普通怪字段逐卡确认；不解除生产几何停点。
+  // 2026-11-02 九种最暗普通怪字段逐卡确认；不解除生产几何停点。
   {
     id: "monster_medium:p063",
     name: "Ascended Brawler",
@@ -348,7 +348,7 @@ export const verifiedMonsterStances = z.array(entrySchema).parse([
       { stances: ["ranged", "support"], skill: 1 },
     ],
   },
-  // R-082：限定M13–15，不扩展其他II级或大型参考卡。
+  // 限定M13–15，不扩展其他II级或大型参考卡。
   {
     id: "monster_medium:p013",
     name: "Bone Spearman",
@@ -454,7 +454,7 @@ export const verifiedMonsterStances = z.array(entrySchema).parse([
       },
     ],
   },
-  // R-176：Collector I 四姿态共用右侧选招表。
+  // Collector I 四姿态共用右侧选招表。
   {
     id: "monster_medium:p092",
     name: "The Collector",
@@ -564,7 +564,7 @@ export const verifiedMonsterStances = z.array(entrySchema).parse([
     pages: [103],
     stanceGroups: [{ stances: ["aggressive", "defensive", "ranged", "support"], skill: 1 }],
   },
-  // R-187：Ancestor 1 · FRONT p105；四姿态 footer 1–3 / 4–10 → slot 1–2（slot 3 Time Heals All 走 boss_ability:p034，不进骰表）。
+  // Ancestor 1 · FRONT p105；四姿态 footer 1–3 / 4–10 → slot 1–2（slot 3 Time Heals All 走 boss_ability:p034，不进骰表）。
   {
     id: "monster_medium:p105",
     name: "Ancestor 1",
@@ -580,7 +580,7 @@ export const verifiedMonsterStances = z.array(entrySchema).parse([
       },
     ],
   },
-  // R-187：Perfect Reflection · FRONT p106–108；四姿态 1–5 / 6–10 → slot 1–2。
+  // Perfect Reflection · FRONT p106–108；四姿态 1–5 / 6–10 → slot 1–2。
   {
     id: "monster_medium:p106",
     name: "Perfect Reflection",
@@ -596,7 +596,7 @@ export const verifiedMonsterStances = z.array(entrySchema).parse([
       },
     ],
   },
-  // R-187：Imperfect Reflection · FRONT p109–111；四姿态 1–5 / 6–10 → slot 1–2。
+  // Imperfect Reflection · FRONT p109–111；四姿态 1–5 / 6–10 → slot 1–2。
   {
     id: "monster_medium:p109",
     name: "Imperfect Reflection",
@@ -612,7 +612,7 @@ export const verifiedMonsterStances = z.array(entrySchema).parse([
       },
     ],
   },
-  // R-196：Brigand Raider · FRONT p056–58。进攻+防御 1–7→技能2、8–10→技能1；远程 1–5→2、6–10→1；支援固定技能3。
+  // Brigand Raider · FRONT p056–58。进攻+防御 1–7→技能2、8–10→技能1；远程 1–5→2、6–10→1；支援固定技能3。
   {
     id: "monster_medium:p056",
     name: "Brigand Raider",
@@ -636,7 +636,7 @@ export const verifiedMonsterStances = z.array(entrySchema).parse([
       { stances: ["support"], skill: 3 },
     ],
   },
-  // R-196：Brigand Hunter · FRONT p059–61。进攻固定技能2；防御/远程/支援固定技能1。
+  // Brigand Hunter · FRONT p059–61。进攻固定技能2；防御/远程/支援固定技能1。
   {
     id: "monster_medium:p059",
     name: "Brigand Hunter",
@@ -647,7 +647,7 @@ export const verifiedMonsterStances = z.array(entrySchema).parse([
       { stances: ["defensive", "ranged", "support"], skill: 1 },
     ],
   },
-  // R-214：White Cell Stalk 与两张 ADD_014 补印牌各按自己的卡号记录。
+  // White Cell Stalk 与两张 ADD_014 补印牌各按自己的卡号记录。
   {
     id: "monster_medium:p104",
     name: "White Cell Stalk",

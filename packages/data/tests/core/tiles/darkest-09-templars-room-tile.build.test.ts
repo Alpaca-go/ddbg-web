@@ -19,7 +19,7 @@ const raw = (name: string) =>
     ),
   );
 
-it("R-162：生成十四区、五个尖刺编号及修正后的八姿态部署，不开放Boss参战", () => {
+it("生成十四区、五个尖刺编号及修正后的八姿态部署，不开放Boss参战", () => {
   const source = raw("dungeon_tile");
   const before = structuredClone(source);
   expect(buildRoomTileGeometry(source)).toEqual(geometry);

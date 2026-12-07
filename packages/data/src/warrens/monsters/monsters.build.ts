@@ -11,8 +11,8 @@ const PRINT_ROOT = "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/";
 
 /**
  * Warrens 普通中型/大型怪物（印刷 MG_DD_04）；Boss / Wilbur / Flesh 部位 / 待印核双面卡不纳入。
- * Q-WARRENS-01：Large Carrion Eater 仅 medium p016 参考卡进 normalized，large p008 保留 raw。
- * Q-WARRENS-02：Swinetaur 仅 large p001 战斗卡进 normalized，medium p017 保留 raw。
+ * Large Carrion Eater 仅 medium p016 参考卡进 normalized，large p008 保留 raw。
+ * Swinetaur 仅 large p001 战斗卡进 normalized，medium p017 保留 raw。
  */
 export const WARRENS_NORMAL_MONSTER_IDENTITIES = [
   { id: "monster_medium:warrens:p001", name: "Swine Chopper", pages: [1, 2, 3], level: 1 },
@@ -96,7 +96,7 @@ function selectBatch(raw: RawFile, parsed: unknown, category: "monster_medium" |
   };
 }
 
-/** R-001、R-048：未核准图标与战斗数值；只登记印刷身份与来源。 */
+/** 未核准图标与战斗数值；只登记印刷身份与来源。 */
 export function buildWarrensNormalMonsters(input: {
   mediumRaw: RawFile;
   largeRaw: RawFile;

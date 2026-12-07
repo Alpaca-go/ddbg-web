@@ -32,7 +32,7 @@ export function explorationTrinketReaction(
   }
   return next;
 }
-/** R-129 / R-131：只在柴火休息成功时，按可用容量掷至多两颗；Forward Camps不调用。 */
+/** 只在柴火休息成功时，按可用容量掷至多两颗；Forward Camps不调用。 */
 export function campingTrinketReaction(
   dungeon: DungeonState,
   seed: number,

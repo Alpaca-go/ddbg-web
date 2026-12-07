@@ -15,7 +15,7 @@ const LIFE = printIcon("life", 34);
 const DODGE = printIcon("dodge", 33);
 const SPEED = printIcon("speed", 4);
 
-/** Q-97/R-095：印刷数字与限定防御入库后仍保留词典 unreviewed（不改全局）。 */
+/** 印刷数字与限定防御入库后仍保留词典 unreviewed（不改全局）。 */
 const PRINT_FACES = [
   ["hero_stat:p017", "front", "GRAVE ROBBER", "I", 11, 1, 3],
   ["hero_stat:p017", "back", "GRAVE ROBBER", "II", 15, 2, 3],
@@ -58,7 +58,7 @@ function speedCount(f: NonNullable<ReturnType<typeof face>>) {
   }).length;
 }
 
-it("印刷raw六面Life/Dodge/Speed与身份交叉核实；R-095后六面入库且attributesVerified", () => {
+it("印刷raw六面Life/Dodge/Speed与身份交叉核实后六面入库且attributesVerified", () => {
   for (const [rawId, side, name, levelMark, life, dodge, speed] of PRINT_FACES) {
     const f = face(rawId, side);
     expect(f.spans.some((s) => s.t === name)).toBe(true);
@@ -69,14 +69,12 @@ it("印刷raw六面Life/Dodge/Speed与身份交叉核实；R-095后六面入库�
   }
   const cards = built.cards.filter((c) => ["GRAVE ROBBER", "OCCULTIST"].includes(c.name));
   expect(cards).toHaveLength(6);
-  expect(
-    cards.every((c) => c.attributesVerified && c.approval === "kyries_review_2026-10-18"),
-  ).toBe(true);
+  expect(cards.every((c) => c.attributesVerified)).toBe(true);
   expect(built.cards).toHaveLength(33);
   expect(built.cards.filter((c) => c.name === "JESTER")).toHaveLength(3);
 });
 
-it("三枚限定图标保持词典unreviewed；左右栏与印刷一致；Jester同hash不入库（R-048/R-095）", () => {
+it("三枚限定图标保持词典unreviewed；左右栏与印刷一致；Jester同hash不入库", () => {
   for (const iconId of LIMITED_ICONS) {
     expect(dictionary.icons.find((i) => i.iconId === iconId)).toMatchObject({
       status: "unreviewed",

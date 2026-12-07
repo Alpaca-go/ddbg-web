@@ -19,8 +19,8 @@ const core = monsterPoolFileSchema.parse(coreRaw).cards;
 const input = () => ({ core, medium, large, contentPacks: ["core", "weald"] as const });
 const setup = () => createWealdLevelOneMonsterPoolState(input());
 
-describe("Weald 怪物状态与实例解析（W3、R-230/R-232）", () => {
-  it("R-248 monsterDrawScope 仅返回 14 张当地实例", () => {
+describe("Weald 怪物状态与实例解析（W3）", () => {
+  it("monsterDrawScope 仅返回 14 张当地实例", () => {
     const state = { ...setup(), monsterDrawScope: "wealdLocalOnly" as const };
     const pool = dungeonMonsterPoolThrough(state, 1);
     expect(pool).toHaveLength(14);

@@ -15,7 +15,7 @@ const TARGET = "{target_effects}";
 const HEAL_MARKER = "{damage_or_heal_combined_marker}";
 const signed = (amount: number) => (amount > 0 ? `+${amount}` : String(amount));
 
-/** R-048：所有效果行都需要能由核准注解和目标栏逐行还原。 */
+/** 所有效果行都需要能由核准注解和目标栏逐行还原。 */
 function assertHealEffectLines(card: NormalizedHeroSkillCard, review: ReviewedHeal): void {
   const rules = card.rules;
   const expected = new Map<number, string>();
@@ -206,7 +206,7 @@ function attachHealSupport(
   return { ...card, rules: { ...card.rules, healSupport: packed } };
 }
 
-/** R-048：逐英雄规则必须唯一命中所属英雄的 canonical 卡牌。 */
+/** 逐英雄规则必须唯一命中所属英雄的 canonical 卡牌。 */
 export function applyHealSupport(
   cards: readonly NormalizedHeroSkillCard[],
 ): NormalizedHeroSkillCard[] {

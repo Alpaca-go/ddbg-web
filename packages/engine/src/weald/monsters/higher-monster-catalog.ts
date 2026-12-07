@@ -9,7 +9,7 @@ import { buildWealdCroneCatalog } from "./p015-crone-catalog";
 const icon = (key: string): SkillSegment => ({ type: "icon", icon: { key, naming: "confirmed" } });
 const text = (value: string): SkillSegment => ({ type: "text", text: value });
 
-/** R-263：只读取独立核准字段，不以原始聚类 ID 推定抗性或技能效果。 */
+/** 只读取独立核准字段，不以原始聚类 ID 推定抗性或技能效果。 */
 export function buildWealdHigherMonsterCatalog(level: 2 | 3): DungeonBattleCatalog["monsters"] {
   if (level !== 2 && level !== 3) throw new Error("高等级 Weald 目录只支持 II／III");
   const cards = readWealdHigherMonsters()

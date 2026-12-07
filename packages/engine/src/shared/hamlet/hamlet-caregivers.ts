@@ -42,7 +42,7 @@ function continueCaregivers(state: GameState): ApplyResult {
     pendingChoice: pending,
   };
 }
-/** 卡面p12、R26/R32：每名英雄可移除任意一张怪癖。没有持牌的英雄无需空选择。 */
+/** 卡面p12：每名英雄可移除任意一张怪癖。没有持牌的英雄无需空选择。 */
 export function beginCaregiversConvention(state: GameState): ApplyResult {
   const problem = caregiversProblem(state);
   if (problem) return rejectBattleCommand(state, problem);

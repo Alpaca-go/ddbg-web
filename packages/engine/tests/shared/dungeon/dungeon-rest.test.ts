@@ -75,7 +75,7 @@ it("Searching in the Dark：旧命令用 8 点，登记卡面点数的新命令�
   }
 });
 
-describe("Scout Ahead柴火休息（R15、QUEST p1、R-070）", () => {
+describe("Scout Ahead柴火休息（QUEST p1）", () => {
   it("同意前取消不消耗；分配期间冻结导航、补给、退出和摘要，陈旧选择拒绝", () => {
     const s = setup(),
       pending = applyCommand(s, { type: "restDungeon" }).state;
@@ -177,7 +177,7 @@ describe("Scout Ahead柴火休息（R15、QUEST p1、R-070）", () => {
     ["Fast Healer", "heal:0", 1, 4],
     ["Infirm", "heal:0", 3, 4],
     ["Resilient", "stress:0", 4, 1],
-  ])("%s同次休息总量只触发一次（R-070）", (name, option, wounds, stress) => {
+  ])("%s同次休息总量只触发一次", (name, option, wounds, stress) => {
     const original = setup();
     const id = `quirk:p${String(QUIRK_NAMES.indexOf(name as (typeof QUIRK_NAMES)[number]) + 1).padStart(3, "0")}`;
     const state = {
@@ -202,7 +202,7 @@ describe("Scout Ahead柴火休息（R15、QUEST p1、R-070）", () => {
     expect(next.dungeon!.cursor).toBe(state.dungeon!.cursor);
     expect(state).toEqual(before);
   });
-  it("未分配治疗或减压时不触发 Fast Healer / Resilient，HL2治疗仍只加一次（R-070）", () => {
+  it("未分配治疗或减压时不触发 Fast Healer / Resilient，HL2治疗仍只加一次", () => {
     const original = setup();
     const state = {
       ...original,

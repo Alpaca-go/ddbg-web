@@ -93,7 +93,7 @@ export function applyPassiveStatus<T extends PassiveHero>(
     wounds,
   };
 }
-/** 调用方发送实际原因；不从净压力 / 伤口差推断事件。R-002 / R-026。 */
+/** 调用方发送实际原因；不从净压力 / 伤口差推断事件。。 */
 export function applyPassiveHero<T extends PassiveHero>(
   original: T,
   input: PassiveInput,
@@ -146,7 +146,7 @@ export function applyPassiveHero<T extends PassiveHero>(
     woundAmounts.push(...modified.wounds);
     stress = Math.max(0, Math.min(10, stress! + modified.amount));
   }
-  // R-069：先压力与追加伤口／死门；调用方仅对存活压力10英雄续接意志。
+  // 先压力与追加伤口／死门；调用方仅对存活压力10英雄续接意志。
   if (stress !== undefined) hero = { ...hero, stress };
   if (plan?.heal && options.healingForbidden)
     events.push({

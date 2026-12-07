@@ -62,7 +62,7 @@ describe("Fanatic I Boss 脚本", () => {
     expect(markTurnsOnBattleStartFromBossThreat(script)).toBe(2);
   });
 
-  it("R-226：The Black Sheep 声明事件前 d10 最低者减益 4t", () => {
+  it("The Black Sheep 声明事件前 d10 最低者减益 4t", () => {
     const script = getBossScript(FANATIC_I_SCRIPT_ID)!;
     const passive = runBossHook(script, "threatPassiveHamlet", {
       scriptId: FANATIC_I_SCRIPT_ID,
@@ -78,7 +78,7 @@ describe("Fanatic I Boss 脚本", () => {
     expect(hamletBuildingsBlockedByBossThreat(FANATIC_I_SCRIPT_ID, script)).toEqual([]);
   });
 
-  it("Face the Threat 通用钩子 ok；Boss 位 R-121 校验 ok（出征 / 洗牌 仍 hold）", () => {
+  it("Face the Threat 通用钩子 ok；Boss 位 校验 ok（出征 / 洗牌 仍 hold）", () => {
     const script = getBossScript(FANATIC_I_SCRIPT_ID)!;
     const face = runBossHook(script, "faceTheThreatEmbark", {
       scriptId: FANATIC_I_SCRIPT_ID,

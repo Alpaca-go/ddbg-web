@@ -25,7 +25,7 @@ import { applyTemplarsSpikes } from "../../core/bosses/templars/templars-spikes"
 import { applyHeroTeleporterMoveStress } from "../../core/rooms/darkest-06-teleporters-battle";
 import { readHeroPassiveDefence } from "./battle-skill-status";
 
-/** R27：持有 Balanced 的英雄决定是否少移 1；不改变原技能骰或其他位移意图。 */
+/** 持有 Balanced 的英雄决定是否少移 1；不改变原技能骰或其他位移意图。 */
 export function chooseBalancedShuffle(state: GameState, optionId: string): ApplyResult {
   const b = state.battle;
   const intent = b?.shuffleIntents[0];
@@ -75,7 +75,7 @@ export function chooseBalancedShuffle(state: GameState, optionId: string): Apply
   };
 }
 
-/** R20–21、R-020：逐条应用自身 / 目标位移；选择不重掷技能骰。 */
+/** 逐条应用自身 / 目标位移；选择不重掷技能骰。 */
 export function applyBattleShuffles(state: GameState, path: readonly string[] = []): ApplyResult {
   const battle = state.battle;
   const continuation = battle?.shuffleContinuation;
@@ -97,7 +97,7 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
       targetMonster !== undefined &&
       isPyreCard(targetMonster.id) &&
       monsterShuffleImmune(targetMonster);
-    // R20自身效果无视免疫；目标Shuffle在当前A4被免疫，不触发位移被动。
+    // 自身效果无视免疫；目标Shuffle在当前A4被免疫，不触发位移被动。
     if (
       entity &&
       (intent.entityId !== continuation.actorId ||
@@ -120,7 +120,7 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
       });
       continue;
     }
-    // 被技能伤害杀死的目标已移除棋子（R24–25），不再执行目标位移。
+    // 被技能伤害杀死的目标已移除棋子，不再执行目标位移。
     if (entity?.dead && intent.entityId !== continuation.actorId) {
       next = { ...next, shuffleIntents: next.shuffleIntents.slice(1) };
       choices = [];
@@ -267,7 +267,7 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
         events.push(...spikes.events);
       }
     }
-    // R-286：技能位移、怪物 Push/Pull 及连锁挤占使英雄进入或经过橙星区时逐步触发压力 +1。
+    // 技能位移、怪物 Push/Pull 及连锁挤占使英雄进入或经过橙星区时逐步触发压力 +1。
     if (result.path.length > 0) {
       const tele = applyHeroTeleporterMoveStress(pitState, intent.entityId, result.path, []);
       if (tele.events.some((event) => event.type === "commandRefused")) return tele;

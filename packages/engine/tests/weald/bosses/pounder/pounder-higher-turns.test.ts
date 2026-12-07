@@ -92,7 +92,7 @@ function run(state: GameState, command: Command) {
   return result;
 }
 
-describe.each([2, 3] as const)("R-268 Pounder %i 级回合", (level) => {
+describe.each([2, 3] as const)("Pounder %i 级回合", (level) => {
   it("按真实组成增援，Bloodletter占相邻两姿态与两格容量，逐只洗入先攻", () => {
     const state = fixture(level);
     const before = structuredClone(state);
@@ -217,7 +217,7 @@ describe.each([2, 3] as const)("R-268 Pounder %i 级回合", (level) => {
   });
 });
 
-it("旧无标记日志保留Q-189技术停点，不判定召唤失败或提交部分增援", () => {
+it("旧无标记日志保留技术停点，不判定召唤失败或提交部分增援", () => {
   const source = fixture(2),
     state: GameState = {
       ...source,
@@ -240,7 +240,7 @@ it("旧无标记日志保留Q-189技术停点，不判定召唤失败或提交�
   expect(state).toEqual(before);
 });
 
-it("R-271：正式Pounder II增援连锁挤走两名英雄，严格保留旧无标记版本", () => {
+it("正式Pounder II增援连锁挤走两名英雄，严格保留旧无标记版本", () => {
   const source = fixture(2);
   const state: GameState = {
     ...source,
@@ -269,7 +269,7 @@ it("R-271：正式Pounder II增援连锁挤走两名英雄，严格保留旧无�
   expect(applyCommand(JSON.parse(JSON.stringify(state)) as GameState, command)).toEqual(result);
   expect(result.state.battle!.pending).toBeNull();
 });
-it("R-271：挤占无解仅使Bloodletter召唤无效，Matchman不回滚", () => {
+it("挤占无解仅使Bloodletter召唤无效，Matchman不回滚", () => {
   const source = fixture(2);
   const state: GameState = {
     ...source,
