@@ -1,6 +1,7 @@
 import { createRng } from "../core/rng";
 import {
   FORMAL_COVE_HIGHER_TASK_QUEST_IDS,
+  FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS,
   SANDBOX_COVE_EMBARK_QUEST_IDS,
   SANDBOX_WEALD_EMBARK_QUEST_IDS,
   type BasicQuestId,
@@ -9,15 +10,20 @@ import {
 import type { ContentPackId } from "../../../../data/src/shared/content-packs";
 import { questsForCampaignLevel, questsForContentPacks } from "./campaign-quest-pool";
 
-export type HamletLocationQuestDeck = "ruins" | "weald" | "cove";
+export const HAMLET_LOCATION_QUEST_DECKS = ["ruins", "weald", "cove", "warrens"] as const;
+export type HamletLocationQuestDeck = (typeof HAMLET_LOCATION_QUEST_DECKS)[number];
 
 export const HAMLET_QUEST_DRAW_OPTION = {
   ruinsTwo: "hamlet-quest-draw:ruins-two",
   wealdTwo: "hamlet-quest-draw:weald-two",
   coveTwo: "hamlet-quest-draw:cove-two",
+  warrensTwo: "hamlet-quest-draw:warrens-two",
   splitOneEach: "hamlet-quest-draw:split-one-each",
   splitRuinsCove: "hamlet-quest-draw:split-ruins-cove",
   splitWealdCove: "hamlet-quest-draw:split-weald-cove",
+  splitRuinsWarrens: "hamlet-quest-draw:split-ruins-warrens",
+  splitWealdWarrens: "hamlet-quest-draw:split-weald-warrens",
+  splitCoveWarrens: "hamlet-quest-draw:split-cove-warrens",
 } as const;
 
 export type HamletQuestDrawOptionId =
@@ -42,6 +48,11 @@ const DECK_TWO_OPTIONS: ReadonlyArray<{
     deck: "cove",
     optionId: HAMLET_QUEST_DRAW_OPTION.coveTwo,
     label: "Cove：从 Cove 任务堆抽 2 张",
+  },
+  {
+    deck: "warrens",
+    optionId: HAMLET_QUEST_DRAW_OPTION.warrensTwo,
+    label: "Warrens：从 Warrens 任务堆抽 2 张",
   },
 ];
 
@@ -69,17 +80,36 @@ const DECK_SPLIT_OPTIONS: ReadonlyArray<{
     optionId: HAMLET_QUEST_DRAW_OPTION.splitWealdCove,
     label: "Weald 与 Cove：两地任务堆各抽 1 张",
   },
+  {
+    a: "ruins",
+    b: "warrens",
+    optionId: HAMLET_QUEST_DRAW_OPTION.splitRuinsWarrens,
+    label: "遗迹与 Warrens：两地任务堆各抽 1 张",
+  },
+  {
+    a: "weald",
+    b: "warrens",
+    optionId: HAMLET_QUEST_DRAW_OPTION.splitWealdWarrens,
+    label: "Weald 与 Warrens：两地任务堆各抽 1 张",
+  },
+  {
+    a: "cove",
+    b: "warrens",
+    optionId: HAMLET_QUEST_DRAW_OPTION.splitCoveWarrens,
+    label: "Cove 与 Warrens：两地任务堆各抽 1 张",
+  },
 ];
 
-function deckEnabled(deck: HamletLocationQuestDeck, packs?: readonly ContentPackId[]): boolean {
-  if (deck === "ruins") return true;
-  if (deck === "weald") return packs?.includes("weald") === true;
-  return packs?.includes("cove") === true;
-}
-
-/** 已选 Weald 或 Cove 包时启用多地任务堆抽法（规则书：每地点独立任务堆）。 */
-export function hamletExpansionLocationDrawEnabled(packs?: readonly ContentPackId[]): boolean {
-  return packs?.includes("weald") === true || packs?.includes("cove") === true;
+/** 已选且当前战役支持的扩展地点使用独立任务堆。 */
+export function hamletExpansionLocationDrawEnabled(
+  packs?: readonly ContentPackId[],
+  warrensLevelOneQuests?: true,
+): boolean {
+  return (
+    packs?.includes("weald") === true ||
+    packs?.includes("cove") === true ||
+    (warrensLevelOneQuests === true && packs?.includes("warrens") === true)
+  );
 }
 
 /** @deprecated 名称沿用；语义同 `hamletExpansionLocationDrawEnabled`。 */
@@ -92,6 +122,7 @@ export function questIdsForLocationDeck(
   campaignLevel: CampaignLevel,
   contentPacks?: readonly ContentPackId[],
   higherQuests?: true | "tasks-v1",
+  warrensLevelOneQuests?: true,
 ): readonly BasicQuestId[] {
   if (deck === "ruins") {
     return questsForCampaignLevel(campaignLevel).map((q) => q.id);
@@ -103,6 +134,10 @@ export function questIdsForLocationDeck(
     if (campaignLevel !== 1) return [];
     return SANDBOX_COVE_EMBARK_QUEST_IDS;
   }
+  if (deck === "warrens")
+    return campaignLevel === 1 && warrensLevelOneQuests && contentPacks?.includes("warrens")
+      ? FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS
+      : [];
   if (!contentPacks?.includes("weald")) return [];
   if (campaignLevel === 2 && higherQuests === "tasks-v1")
     return [
@@ -133,10 +168,15 @@ export function remainingQuestIdsForLocationDeck(
   currentQuestId: string,
   discarded: readonly string[],
   higherQuests?: true | "tasks-v1",
+  warrensLevelOneQuests?: true,
 ): readonly BasicQuestId[] {
-  return questIdsForLocationDeck(deck, campaignLevel, contentPacks, higherQuests).filter(
-    (id) => id !== currentQuestId && !discarded.includes(id),
-  );
+  return questIdsForLocationDeck(
+    deck,
+    campaignLevel,
+    contentPacks,
+    higherQuests,
+    warrensLevelOneQuests,
+  ).filter((id) => id !== currentQuestId && !discarded.includes(id));
 }
 
 export type HamletQuestDrawModePlan = {
@@ -151,31 +191,29 @@ export function legalHamletQuestDrawModes(
   currentQuestId: string,
   discarded: readonly string[],
   higherQuests?: true | "tasks-v1",
+  warrensLevelOneQuests?: true,
 ): readonly HamletQuestDrawModePlan[] {
-  if (!hamletExpansionLocationDrawEnabled(contentPacks)) return [];
+  if (!hamletExpansionLocationDrawEnabled(contentPacks, warrensLevelOneQuests)) return [];
   const remainingByDeck = Object.fromEntries(
-    (["ruins", "weald", "cove"] as const)
-      .filter((deck) => deckEnabled(deck, contentPacks))
-      .map((deck) => [
+    HAMLET_LOCATION_QUEST_DECKS.map((deck) => [
+      deck,
+      remainingQuestIdsForLocationDeck(
         deck,
-        remainingQuestIdsForLocationDeck(
-          deck,
-          campaignLevel,
-          contentPacks,
-          currentQuestId,
-          discarded,
-          higherQuests,
-        ),
-      ]),
+        campaignLevel,
+        contentPacks,
+        currentQuestId,
+        discarded,
+        higherQuests,
+        warrensLevelOneQuests,
+      ),
+    ]),
   ) as Partial<Record<HamletLocationQuestDeck, readonly BasicQuestId[]>>;
   const modes: HamletQuestDrawModePlan[] = [];
   for (const spec of DECK_TWO_OPTIONS) {
-    if (!deckEnabled(spec.deck, contentPacks)) continue;
     const ids = remainingByDeck[spec.deck] ?? [];
     if (ids.length >= 2) modes.push({ optionId: spec.optionId, label: spec.label });
   }
   for (const spec of DECK_SPLIT_OPTIONS) {
-    if (!deckEnabled(spec.a, contentPacks) || !deckEnabled(spec.b, contentPacks)) continue;
     const aIds = remainingByDeck[spec.a] ?? [];
     const bIds = remainingByDeck[spec.b] ?? [];
     if (aIds.length >= 1 && bIds.length >= 1)
@@ -236,7 +274,7 @@ export function shuffleIds(ids: readonly string[], seed: number, cursor: number)
 function deckShortLabel(deck: HamletLocationQuestDeck): string {
   if (deck === "ruins") return "遗迹";
   if (deck === "weald") return "Weald";
-  return "Cove";
+  return deck === "cove" ? "Cove" : "Warrens";
 }
 
 export function executeHamletQuestDrawMode(
@@ -248,11 +286,12 @@ export function executeHamletQuestDrawMode(
   currentQuestId: string,
   discarded: readonly string[],
   higherQuests?: true | "tasks-v1",
+  warrensLevelOneQuests?: true,
 ):
   | { readonly offers: readonly BasicQuestId[]; readonly cursor: number }
   | { readonly reason: string } {
   const remainingByDeck = Object.fromEntries(
-    (["ruins", "weald", "cove"] as const).map((deck) => [
+    HAMLET_LOCATION_QUEST_DECKS.map((deck) => [
       deck,
       [
         ...remainingQuestIdsForLocationDeck(
@@ -262,6 +301,7 @@ export function executeHamletQuestDrawMode(
           currentQuestId,
           discarded,
           higherQuests,
+          warrensLevelOneQuests,
         ),
       ],
     ]),

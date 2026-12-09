@@ -20,6 +20,7 @@ import {
   applyWarrensSewageOrWater,
 } from "./rooms/room-effects-runtime";
 import { resolveWarrensMonsterTurnStart, resolveWarrensRoomTurnEnd } from "./rooms/encounter";
+import { WARRENS_LEVEL_ONE_MONSTER_INSTANCES } from "./monsters/monster-pool";
 
 export function registerWarrensBosses() {
   ensureSwinePrinceIBossScriptRegistered();
@@ -84,6 +85,22 @@ export function registerWarrensPackHooks(): void {
 
   registerDungeonBattlePackHooks({
     packId: "warrens",
+    checkMonsterLevelAllowance: (d, spawn, card) => {
+      if (
+        !warrensPackSelected(d.contentPacks) ||
+        d.monsterPool?.location !== "warrens" ||
+        d.monsterPool.warrensSourceVersion !== "mixed-v1" ||
+        !WARRENS_LEVEL_ONE_MONSTER_INSTANCES.some(
+          (instance) =>
+            instance.instanceId === spawn.instanceId &&
+            instance.cardId === card.id &&
+            instance.edge === spawn.edge &&
+            instance.stanceSlots === spawn.stanceSlots,
+        )
+      )
+        return null;
+      return { kind: "local", expectedLevel: 1, higherApproved: false };
+    },
     selectRoomTile: (d, roomCard, tileId) => {
       const warrensCard = warrensRoomCardFromUnknown(roomCard);
       if (!warrensCard || !warrensPackSelected(d?.contentPacks)) return null;

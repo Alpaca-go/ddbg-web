@@ -4,13 +4,15 @@ import { skillBelongsToFormalHero } from "../core/formal-roster-catalog";
 import {
   asQuestMapPairingQuest,
   basicQuests,
+  FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS,
 } from "../../../../data/src/shared/quests/basic-quests";
 import { pickEmbarkQuestMapLayout } from "../../../../data/src/shared/quests/quest-map-pairing";
 import { sandboxExpeditionEmbarkBlockReason } from "../../../../data/src/shared/quests/quest-map-pairing";
 import {
   executeHamletQuestDrawMode,
   shuffleIds,
-  hamletWealdLocationDrawEnabled,
+  HAMLET_LOCATION_QUEST_DECKS,
+  hamletExpansionLocationDrawEnabled,
   legalHamletQuestDrawModes,
   remainingQuestIdsForLocationDeck,
   remainingQuestIdsSinglePool,
@@ -318,32 +320,18 @@ export function offerNextQuest(state: GameState): ApplyResult {
     };
   }
 
-  if (hamletWealdLocationDrawEnabled(d.contentPacks)) {
-    const ruinsRemaining = remainingQuestIdsForLocationDeck(
-      "ruins",
-      campaignLevel,
-      d.contentPacks,
-      current,
-      discarded,
-      d.wealdHigherQuestOffers,
+  if (hamletExpansionLocationDrawEnabled(d.contentPacks, d.warrensLevelOneQuests)) {
+    const allRemaining = HAMLET_LOCATION_QUEST_DECKS.flatMap((deck) =>
+      remainingQuestIdsForLocationDeck(
+        deck,
+        campaignLevel,
+        d.contentPacks,
+        current,
+        discarded,
+        d.wealdHigherQuestOffers,
+        d.warrensLevelOneQuests,
+      ),
     );
-    const wealdRemaining = remainingQuestIdsForLocationDeck(
-      "weald",
-      campaignLevel,
-      d.contentPacks,
-      current,
-      discarded,
-      d.wealdHigherQuestOffers,
-    );
-    const coveRemaining = remainingQuestIdsForLocationDeck(
-      "cove",
-      campaignLevel,
-      d.contentPacks,
-      current,
-      discarded,
-      d.wealdHigherQuestOffers,
-    );
-    const allRemaining = [...ruinsRemaining, ...wealdRemaining, ...coveRemaining];
     if (!allRemaining.length)
       return rejectBattleCommand(
         state,
@@ -357,6 +345,7 @@ export function offerNextQuest(state: GameState): ApplyResult {
       current,
       discarded,
       d.wealdHigherQuestOffers,
+      d.warrensLevelOneQuests,
     );
     if (!modes.length)
       return rejectBattleCommand(
@@ -373,6 +362,7 @@ export function offerNextQuest(state: GameState): ApplyResult {
         current,
         discarded,
         d.wealdHigherQuestOffers,
+        d.warrensLevelOneQuests,
       );
       if ("reason" in drawn) return rejectBattleCommand(state, drawn.reason);
       return presentHamletNextQuestOffer(state, d, campaignLevel, drawn.offers, drawn.cursor);
@@ -413,7 +403,7 @@ export function offerNextQuest(state: GameState): ApplyResult {
   return presentHamletNextQuestOffer(state, d, campaignLevel, offers, drawn.cursor);
 }
 
-/** 已选 Weald 包：先选抽法后再洗牌进入 2 选 1（不消耗 RNG 直到本步）。 */
+/** 扩展地点先选抽法，再洗牌进入 2 选 1。 */
 export function chooseHamletQuestDrawMode(
   state: GameState,
   choiceId: string,
@@ -424,7 +414,7 @@ export function chooseHamletQuestDrawMode(
   const pending = d.pending;
   if (
     reason ||
-    !hamletWealdLocationDrawEnabled(d.contentPacks) ||
+    !hamletExpansionLocationDrawEnabled(d.contentPacks, d.warrensLevelOneQuests) ||
     !pending?.id.startsWith("hamlet-quest-draw:") ||
     pending.id !== choiceId ||
     !pending.options.some((o) => o.id === optionId)
@@ -442,6 +432,7 @@ export function chooseHamletQuestDrawMode(
     current,
     discarded,
     d.wealdHigherQuestOffers,
+    d.warrensLevelOneQuests,
   );
   if ("reason" in drawn) return rejectBattleCommand(state, drawn.reason);
   const { pending: _pending, ...dungeonBase } = d;
@@ -480,6 +471,11 @@ export function chooseNextQuest(
   const quest = basicQuests.find((q) => q.id === optionId);
   const campaignLevel = readCampaignLevel(d);
   if (!quest) return rejectBattleCommand(state, "未知任务，未出征");
+  if (
+    quest.expeditionRegion === "warrens" &&
+    (!d.warrensLevelOneQuests || !FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS.some((id) => id === quest.id))
+  )
+    return rejectBattleCommand(state, "Warrens 任务未获当前战役的正式出征准入");
   const locationBlock = sandboxExpeditionEmbarkBlockReason(
     quest.expeditionRegion,
     quest.id,
@@ -540,6 +536,7 @@ export function chooseNextQuest(
   }
   const next = {
     ...(d.wealdHigherQuestOffers ? { wealdHigherQuestOffers: d.wealdHigherQuestOffers } : {}),
+    ...(d.warrensLevelOneQuests ? { warrensLevelOneQuests: d.warrensLevelOneQuests } : {}),
     ...(quest.id === "quest:weald:p015" ? { whisperingWoodsQuest: true as const } : {}),
     layout: parsedLayout,
     ...(d.initialQuestDrawMode ? { initialQuestDrawMode: d.initialQuestDrawMode } : {}),

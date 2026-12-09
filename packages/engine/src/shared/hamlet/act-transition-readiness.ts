@@ -173,26 +173,28 @@ function readLocationActTransitionReadiness(state: GameState): RuinsActTransitio
     return {
       kind: "ready",
       location: poolLocation,
-      plan: coveEnabled
-        ? buildLocationActTransitionPlan(
-            level as 1 | 2,
-            // 村庄换任务会记录上一趟 p019；升幕只退役普通任务堆。
-            (d.discardedQuests ?? []).filter((id) => id !== "quest:p019"),
-            {
-              contentPacks: d.contentPacks!,
-              poolLocation,
-              ...(wealdEnabled ? { wealdHigherBosses: true } : {}),
-              defeatedRuinsBossIdentities: ruins,
-              defeatedWealdBossIdentities: wealdDefeated,
-              defeatedCoveBossIdentities: cove,
-            },
-          )
-        : buildWealdActTransitionPlan(
-            level as 1 | 2,
-            ruins,
-            wealdDefeated,
-            d.discardedQuests ?? [],
-          ),
+      plan:
+        coveEnabled || d.warrensLevelOneQuests
+          ? buildLocationActTransitionPlan(
+              level as 1 | 2,
+              // 村庄换任务会记录上一趟 p019；升幕只退役普通任务堆。
+              (d.discardedQuests ?? []).filter((id) => id !== "quest:p019"),
+              {
+                contentPacks: d.contentPacks!,
+                poolLocation,
+                ...(wealdEnabled ? { wealdHigherBosses: true } : {}),
+                ...(d.warrensLevelOneQuests ? { warrensLevelOneQuests: true } : {}),
+                defeatedRuinsBossIdentities: ruins,
+                defeatedWealdBossIdentities: wealdDefeated,
+                defeatedCoveBossIdentities: cove,
+              },
+            )
+          : buildWealdActTransitionPlan(
+              level as 1 | 2,
+              ruins,
+              wealdDefeated,
+              d.discardedQuests ?? [],
+            ),
     };
   } catch (error) {
     return blocked(error instanceof Error ? error.message : "升幕记录无效");
@@ -257,7 +259,12 @@ export function readRuinsActTransitionReadiness(state: GameState): RuinsActTrans
     return {
       kind: "ready",
       location: "ruins",
-      plan: buildRuinsActTransitionPlan(level, defeated, d.discardedQuests ?? []),
+      plan: buildRuinsActTransitionPlan(
+        level,
+        defeated,
+        d.discardedQuests ?? [],
+        d.warrensLevelOneQuests,
+      ),
     };
   } catch (error) {
     return blocked(error instanceof Error ? error.message : "升幕记录无效");

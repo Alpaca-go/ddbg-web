@@ -8,23 +8,37 @@ import {
 } from "./hamlet-location-quest-draw";
 
 /** W-02（W3）：首趟与村庄共用地点堆；没有当前任务或历史弃置。 */
-export function initialQuestDrawModes(packs: readonly ContentPackId[] | undefined) {
-  return legalHamletQuestDrawModes(1, packs, "", []);
+export function initialQuestDrawModes(
+  packs: readonly ContentPackId[] | undefined,
+  warrensLevelOneQuests?: true,
+) {
+  return legalHamletQuestDrawModes(1, packs, "", [], undefined, warrensLevelOneQuests);
 }
 
 export function drawInitialQuestOffers(
   seed: number,
   packs: readonly ContentPackId[] | undefined,
   mode: HamletQuestDrawOptionId,
+  warrensLevelOneQuests?: true,
 ) {
   if (
     !Number.isSafeInteger(seed) ||
     seed < 0 ||
     seed > 0xffffffff ||
-    !initialQuestDrawModes(packs).some((plan) => plan.optionId === mode)
+    !initialQuestDrawModes(packs, warrensLevelOneQuests).some((plan) => plan.optionId === mode)
   )
     throw new Error("首趟任务抽法需要已选扩展地点包与合法抽法（W-02）");
-  const drawn = executeHamletQuestDrawMode(mode, seed, 0, 1, packs, "", []);
+  const drawn = executeHamletQuestDrawMode(
+    mode,
+    seed,
+    0,
+    1,
+    packs,
+    "",
+    [],
+    undefined,
+    warrensLevelOneQuests,
+  );
   if ("reason" in drawn) throw new Error(drawn.reason);
   const pendingChoice: PendingChoice = {
     id: `initial-quest:${seed}:${mode}`,

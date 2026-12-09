@@ -18,6 +18,8 @@ import { rebuildLocationQuestDecks } from "../quest/location-quest-sources";
 import { WEALD_APPROVED_ROOM_CARDS } from "../../weald/rooms/room-catalog";
 import { COVE_APPROVED_ROOM_CARDS } from "../../cove/rooms/room-catalog";
 import { WARRENS_APPROVED_ROOM_CARDS } from "../../warrens/rooms/room-catalog";
+import { rebuildWarrensQuestDecks } from "../../warrens/quests/quest-sources";
+import { FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS } from "../../../../data/src/shared/quests/basic-quests";
 import {
   mergeCoveExpeditionMonsters,
   type CoveQuestSources,
@@ -101,12 +103,15 @@ export function createCoreDungeonQuest(
   initialQuestDrawMode?: HamletQuestDrawOptionId,
   whisperingWoodsQuest?: true,
   wealdHigherQuestOffers?: true | "tasks-v1",
+  warrensLevelOneQuests?: true,
 ) {
   if (contentPacks !== undefined) {
     contentPacks = normalizeContentPacks(contentPacks);
     sources = sourcesForContentPacks(sources, contentPacks);
   }
   const quest = basicQuests.find((quest) => quest.id === questId);
+  if (warrensLevelOneQuests && (!contentPacks?.includes("warrens") || mode === "stygian"))
+    throw new Error("Warrens I 级战役需要已启用内容包及 Standard 或 Radiant 模式");
   if (wealdHigherQuestOffers && !contentPacks?.includes("weald"))
     throw new Error("高等级 Weald 任务版本需要 Weald 包");
   const advanced =
@@ -233,6 +238,12 @@ export function createCoreDungeonQuest(
   const wealdSandbox = quest?.expeditionRegion === "weald";
   const coveSandbox = quest?.expeditionRegion === "cove";
   const warrensSandbox = quest?.expeditionRegion === "warrens";
+  if (
+    warrensSandbox &&
+    warrensLevelOneQuests &&
+    !FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS.some((id) => id === questId)
+  )
+    throw new Error("Warrens 任务尚未核准正式出征");
   if (wealdSandbox && (!contentPacks?.includes("weald") || !sources.weald))
     throw new Error("Weald 沙盒出征需要已选内容包与完整核准来源");
   if (coveSandbox && (!contentPacks?.includes("cove") || !sources.cove))
@@ -250,10 +261,10 @@ export function createCoreDungeonQuest(
     : coveSandbox
       ? rebuildLocationQuestDecks(sources, "cove", quest.level, contentPacks)
       : warrensSandbox
-        ? rebuildLocationQuestDecks(sources, "warrens", quest.level, contentPacks)
+        ? rebuildWarrensQuestDecks(sources, quest.level, contentPacks, warrensLevelOneQuests)
         : rebuildCoreQuestDecks(sources);
   const draw = initialQuestDrawMode
-    ? drawInitialQuestOffers(seed, contentPacks, initialQuestDrawMode)
+    ? drawInitialQuestOffers(seed, contentPacks, initialQuestDrawMode, warrensLevelOneQuests)
     : undefined;
   if (draw && !draw.offers.includes(questId)) throw new Error("所选任务不在首趟抽出的两张候选中");
   const layout = pickEmbarkQuestMapLayout(asQuestMapPairingQuest(quest), seed, draw?.cursor ?? 0);
@@ -307,6 +318,8 @@ export function createCoreDungeonQuest(
   let game: GameState = { ...initial, skillLightBeforeCrit: true };
   if (wealdHigherQuestOffers && game.dungeon)
     game = { ...game, dungeon: { ...game.dungeon, wealdHigherQuestOffers } };
+  if (warrensLevelOneQuests && game.dungeon)
+    game = { ...game, dungeon: { ...game.dungeon, warrensLevelOneQuests } };
   if ((advanced || formalCoveStygianHigher) && game.dungeon)
     game = { ...game, dungeon: { ...game.dungeon, campaignLevel: quest.level } };
   if (coveSandbox && quest && isFormalCoveHigherTaskQuest(questId) && game.dungeon)

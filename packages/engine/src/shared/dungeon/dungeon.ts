@@ -339,6 +339,7 @@ export type DungeonState = {
   readonly mustLeaveRoomId?: string | undefined;
   readonly whisperingWoodsQuest?: true;
   readonly wealdHigherQuestOffers?: true | "tasks-v1";
+  readonly warrensLevelOneQuests?: true;
   readonly wealdViragoKills?: number;
   readonly wealdBurnedOakRoomIds?: readonly string[];
   readonly wealdSecuredRoomCardIds?: readonly string[];

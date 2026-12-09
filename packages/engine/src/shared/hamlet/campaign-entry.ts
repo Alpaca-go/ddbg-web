@@ -34,5 +34,6 @@ export function createCampaignQuest(
     initialQuestDrawMode,
     undefined,
     wealdHigherQuestOffers,
+    packs.includes("warrens") && mode !== "stygian" ? true : undefined,
   );
 }

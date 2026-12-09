@@ -39,7 +39,14 @@ export function buildWarrensLevelOneCombatCatalog() {
     )
       throw new Error(`Warrens I 级怪物缺少匹配的核准战斗字段：${profile.cardId}`);
 
-    const card = { ...source, verification: { unverified: false }, pages: profile.pages };
+    const defenceIcon = (kind: string) => ({ key: `${kind}_resist`, naming: "confirmed" });
+    const card = {
+      ...source,
+      verification: { unverified: false },
+      pages: profile.pages,
+      resistances: profile.resistances.map(defenceIcon),
+      immunities: profile.immunities.map(defenceIcon),
+    };
     for (const skill of card.skills) {
       const attack = readWarrensMonsterAttack(card, skill);
       if (attack.status === "refused")

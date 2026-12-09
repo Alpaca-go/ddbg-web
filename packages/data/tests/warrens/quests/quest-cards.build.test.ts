@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { cardContentPack } from "../../../src/shared/content-packs";
 import {
+  FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS,
   basicQuests,
   matchesQuestCounts,
   questsForCampaignLevel,
@@ -46,6 +47,8 @@ describe("Warrens I 级五张任务规范化", () => {
   });
 
   it("前两张任务已核准，余下三张保留待确认项", () => {
+    const verifiedIds = built.cards.filter((card) => card.rulesVerified).map((card) => card.id);
+    expect(verifiedIds).toEqual(expect.arrayContaining([...FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS]));
     expect(built.cards.map((card) => card.rulesVerified)).toEqual([
       true,
       true,

@@ -84,6 +84,7 @@ function replay(
     start.initialQuestDrawMode,
     start.whisperingWoodsQuest,
     start.wealdHigherQuestOffers,
+    start.warrensLevelOneQuests,
   );
   if (!start.skillLightBeforeCrit) {
     const { skillLightBeforeCrit, ...legacy } = game;
@@ -295,6 +296,7 @@ function buildSaveHeader(start: QuestStart, game: GameState) {
         ? { initialQuestDrawMode: game.dungeon.initialQuestDrawMode }
         : {}),
       ...(game.dungeon?.contentPacks ? { contentPacks: game.dungeon.contentPacks } : {}),
+      ...(game.dungeon?.warrensLevelOneQuests ? { warrensLevelOneQuests: true } : {}),
       ...(stygianRoomRules ? { stygianRoomRules } : {}),
       ...(game.skillLightBeforeCrit ? { skillLightBeforeCrit: true } : {}),
     }),

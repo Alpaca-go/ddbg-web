@@ -7,10 +7,15 @@ import type { DungeonState } from "../../shared/dungeon/dungeon";
 
 const LOCATION_EXPANSION_PACKS: readonly ContentPackId[] = ["weald", "cove"];
 
-function assertLocationThreatPacks(packs: readonly ContentPackId[] | undefined) {
+function assertLocationThreatPacks(
+  packs: readonly ContentPackId[] | undefined,
+  warrensLevelOneQuests?: true,
+) {
   if (!packs?.includes("core") || new Set(packs).size !== packs.length)
     throw new Error("地点威胁入口须显式核心包且无重复内容包（地点扩展）");
-  const expansion = packs.filter((p) => p !== "core");
+  const expansion = packs.filter(
+    (p) => p !== "core" && !(p === "warrens" && warrensLevelOneQuests),
+  );
   if (!expansion.length)
     throw new Error("地点威胁入口须至少启用一个已接通的扩展地点包（Weald 或 Cove）");
   if (expansion.some((p) => !LOCATION_EXPANSION_PACKS.includes(p)))
@@ -25,6 +30,7 @@ export type LocationThreatPoolContext = Pick<
   | "defeatedWealdBossIdentities"
   | "defeatedCoveBossIdentities"
   | "wealdHigherBosses"
+  | "warrensLevelOneQuests"
 >;
 
 /** 升幕抽威胁：已开地点威胁且（Weald 高等级生产标记 或 已选 Cove）。 */
@@ -69,7 +75,7 @@ export function locationThreatPool(
   level: CampaignLevel,
 ): readonly string[] {
   const packs = d.contentPacks;
-  assertLocationThreatPacks(packs);
+  assertLocationThreatPacks(packs, d.warrensLevelOneQuests);
   const hasWeald = packs!.includes("weald");
   const hasCove = packs!.includes("cove");
   const ruins = d.defeatedRuinsBossIdentities ?? [];

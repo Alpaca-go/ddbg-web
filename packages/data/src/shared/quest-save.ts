@@ -321,15 +321,20 @@ const phase3QuestIds = basicQuests
 
 export const questStartSchema = z.strictObject({
   wealdHigherQuestOffers: z.union([z.literal(true), z.literal("tasks-v1")]).optional(),
+  warrensLevelOneQuests: z.literal(true).optional(),
   whisperingWoodsQuest: z.literal(true).optional(),
   initialQuestDrawMode: z
     .enum([
       "hamlet-quest-draw:ruins-two",
       "hamlet-quest-draw:weald-two",
       "hamlet-quest-draw:cove-two",
+      "hamlet-quest-draw:warrens-two",
       "hamlet-quest-draw:split-one-each",
       "hamlet-quest-draw:split-ruins-cove",
       "hamlet-quest-draw:split-weald-cove",
+      "hamlet-quest-draw:split-ruins-warrens",
+      "hamlet-quest-draw:split-weald-warrens",
+      "hamlet-quest-draw:split-cove-warrens",
     ])
     .optional(),
   contentPacks: contentPacksSchema.optional(),

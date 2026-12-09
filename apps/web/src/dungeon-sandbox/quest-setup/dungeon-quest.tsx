@@ -95,7 +95,9 @@ export function DungeonQuest() {
   };
   if (started) return <DungeonSandbox formal />;
 
-  const drawModes = initialQuestDrawModes(contentPacks);
+  const warrensLevelOneQuests =
+    contentPacks.includes("warrens") && mode !== "stygian" ? true : undefined;
+  const drawModes = initialQuestDrawModes(contentPacks, warrensLevelOneQuests);
   const drawEnabled = drawModes.length > 0;
   const effectiveDrawMode = drawModes.some((plan) => plan.optionId === drawMode)
     ? drawMode
@@ -104,9 +106,16 @@ export function DungeonQuest() {
     drawnMode && drawModes.some((plan) => plan.optionId === drawnMode) ? drawnMode : null;
   const initialDraw =
     drawEnabled && activeDrawnMode
-      ? drawInitialQuestOffers(resolveQuestSeed(), contentPacks, activeDrawnMode)
+      ? drawInitialQuestOffers(
+          resolveQuestSeed(),
+          contentPacks,
+          activeDrawnMode,
+          warrensLevelOneQuests,
+        )
       : null;
-  const availableQuests = sandboxEmbarkQuestsForPacks(contentPacks);
+  const availableQuests = sandboxEmbarkQuestsForPacks(contentPacks).filter(
+    (quest) => quest.expeditionRegion !== "warrens" || warrensLevelOneQuests,
+  );
   const startQuests = initialDraw
     ? initialDraw.pendingChoice.options.map((option) =>
         availableQuests.find((q) => q.id === option.id)!,
@@ -154,6 +163,7 @@ export function DungeonQuest() {
         ...(game.dungeon?.wealdHigherQuestOffers
           ? { wealdHigherQuestOffers: game.dungeon.wealdHigherQuestOffers }
           : {}),
+        ...(game.dungeon?.warrensLevelOneQuests ? { warrensLevelOneQuests: true } : {}),
         ...(drawEnabled && drawnMode ? { initialQuestDrawMode: drawnMode } : {}),
         questId: selectedQuest.id,
         bossEdgeRooms: true,

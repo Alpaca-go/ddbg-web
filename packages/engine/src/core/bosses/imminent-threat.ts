@@ -60,11 +60,12 @@ export type ImminentThreatCommand =
  */
 export function needsInitialImminentThreat(d: DungeonState): boolean {
   const maxInitialDiscards = d.initialQuestDrawMode ? 1 : 0;
+  const region = readBasicQuest(d.questDistribution)?.expeditionRegion;
   return (
     d.phase === "awaitingProvisions" &&
     d.position === "S" &&
     (d.campaignLevel ?? 1) === 1 &&
-    readBasicQuest(d.questDistribution)?.expeditionRegion === "ruins" &&
+    (region === "ruins" || (region === "warrens" && d.warrensLevelOneQuests === true)) &&
     !d.activeBossThreatScriptId &&
     !d.imminentThreatDescriptionCardId &&
     !d.startingProvisionChoices?.length &&

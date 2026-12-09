@@ -16,13 +16,17 @@ import { locationCurioPool } from "../../../../data/src/shared/curios/curio-pool
 import type { ContentPackId } from "../../../../data/src/shared/content-packs";
 import { warrensQuestDefinitions } from "../../../../data/src/warrens/quests/quest-definitions";
 import type { CoreQuestSources } from "../../shared/dungeon/dungeon-quest-entry";
-import { withWarrensMonsterSources } from "../monsters/monster-sources";
+import {
+  buildWarrensLevelOneCombatCatalog,
+  withWarrensMonsterSources,
+} from "../monsters/monster-sources";
 import { createWarrensLevelOneMonsterPoolState } from "../monsters/monster-pool";
 
 export function rebuildWarrensQuestDecks(
   selected: CoreQuestSources,
   level: number,
   packs?: readonly ContentPackId[],
+  localMonsters?: true,
 ) {
   const local = selected.warrens;
   if (level !== 1 || !packs?.includes("warrens") || !local?.curios)
@@ -38,13 +42,21 @@ export function rebuildWarrensQuestDecks(
     new Set(common.map((card) => card.id)).size !== commonIds.size
   )
     throw new Error("Warrens 通用战斗来源缺失或重复");
+  const pool = createWarrensLevelOneMonsterPoolState({
+    contentPacks: packs,
+    core: selected.monsters,
+  });
+  const localCatalog = localMonsters ? buildWarrensLevelOneCombatCatalog() : [];
+  const localIds = new Set(localCatalog.map((card) => card.id));
   return {
-    catalog: { ...selected.catalog, monsters: common },
+    catalog: {
+      ...selected.catalog,
+      monsters: localMonsters
+        ? [...selected.catalog.monsters.filter((card) => !localIds.has(card.id)), ...localCatalog]
+        : common,
+    },
     curios: locationCurioPool(selected.curios, { location: "warrens", cards: local.curios }),
-    monsterPool: createWarrensLevelOneMonsterPoolState({
-      contentPacks: packs,
-      core: selected.monsters,
-    }),
+    monsterPool: localMonsters ? { ...pool, warrensSourceVersion: "mixed-v1" as const } : pool,
   };
 }
 

@@ -145,11 +145,15 @@ export function basicQuestEnabledForContentPacks(
   return packEnabled(packs, cardContentPack(quest));
 }
 
-/** I 级正式生产路径：p001–p005（须选 Weald 包）；村庄 I 级池仍经 `questsForCampaignLevel` 排除 Weald。 */
-/** I 级正式生产路径：p001–p005（须选 Warrens 包）；村庄 I 级池仍经 `questsForCampaignLevel` 排除 Warrens。 */
-export const SANDBOX_WARRENS_EMBARK_QUEST_IDS = [
+/** 当前正式池固定牌序，供已保存的战役重放。 */
+export const FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS = [
   "quest:warrens:p001",
   "quest:warrens:p002",
+] as const;
+
+/** 沙盒仍可使用五张 I 级任务。 */
+export const SANDBOX_WARRENS_EMBARK_QUEST_IDS = [
+  ...FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS,
   "quest:warrens:p003",
   "quest:warrens:p004",
   "quest:warrens:p005",
