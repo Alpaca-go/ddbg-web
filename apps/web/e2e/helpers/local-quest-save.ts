@@ -4,7 +4,7 @@ import type { DungeonState } from "../../../../packages/engine/src/shared/dungeo
 
 export async function seedLocalQuestSave(page: Page, save: QuestSave) {
   await page.evaluate(async (json) => {
-    const path = "/src/dungeon-sandbox/quest-save-storage.ts";
+    const path = "/src/dungeon-sandbox/save/quest-save-storage.ts";
     const { writeLocalQuestSave } = await import(/* @vite-ignore */ path);
     await writeLocalQuestSave(json);
   }, JSON.stringify(save));
@@ -12,7 +12,7 @@ export async function seedLocalQuestSave(page: Page, save: QuestSave) {
 
 export async function readSavedDungeon(page: Page): Promise<DungeonState> {
   return page.evaluate(async () => {
-    const path = "/src/dungeon-sandbox/quest-save-storage.ts";
+    const path = "/src/dungeon-sandbox/save/quest-save-storage.ts";
     const { decodeLocalQuestSave, questSaveKey } = await import(/* @vite-ignore */ path);
     const raw = localStorage.getItem(questSaveKey);
     if (!raw) throw new Error("本机还没有任务存档");
