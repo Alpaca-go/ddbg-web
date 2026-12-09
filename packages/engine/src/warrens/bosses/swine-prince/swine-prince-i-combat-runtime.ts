@@ -29,6 +29,7 @@ import {
 import { getBossScript } from "../../../core/bosses/registry";
 import type { BossScriptDefinition, BossSummonOk } from "../../../core/bosses/types";
 import { monsterCombatThreatDamageBonus } from "../../../core/bosses/threat-passive-runtime";
+import { buildSwinePrinceICombatCatalog } from "./swine-prince-i-catalog";
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 
@@ -129,6 +130,7 @@ export function readSwinePrinceIWilburMarkSkillSlot(script: BossScriptDefinition
 
 /** Prince 仍在场且 Wilbur 轮到行动 → 强制 Mark 技能 slot，不走姿态骰表。 */
 export function swinePrinceIWilburMarkShouldForceSkill(state: GameState, actorId: string): boolean {
+  if (usesSwinePrinceRoomSetup(state)) return false;
   const battle = state.battle;
   if (!battle?.encounter || battle.monsterAction) return false;
   const turn = battle.encounter.turn;
@@ -175,7 +177,7 @@ function stanceAreaId(battle: BattleState, stance: (typeof STANCES)[number]): st
 
 /** Swine Prince I · Wilbur：Boss 战 `startBattle` 前写入 Wilbur 实体。 */
 export function applySwinePrinceIWilburBattleStart(state: GameState): ApplyResult {
-  const battle = state.battle;
+  let battle = state.battle;
   const d = state.dungeon;
   if (!battle || !d) return { state, events: [] };
   const scriptId = resolveEncounterBossScriptId(state);
@@ -190,6 +192,14 @@ export function applySwinePrinceIWilburBattleStart(state: GameState): ApplyResul
     return { state, events: [] };
   }
   const officialRoom = usesSwinePrinceRoomSetup(state);
+  if (officialRoom) {
+    const cards = buildSwinePrinceICombatCatalog();
+    const ids = new Set(cards.map((card) => card.id));
+    battle = {
+      ...battle,
+      monsters: [...(battle.monsters ?? []).filter((card) => !ids.has(card.id)), ...cards],
+    };
+  }
   const fixedStance = officialRoom
     ? swinePrinceIWilburBattleStartStance(true)
     : (plan.fixedStance ?? swinePrinceIWilburBattleStartStance());
@@ -331,6 +341,12 @@ export function applySwinePrinceIEnragedDestruction(
 
   const prince = princeEntity(battle);
   if (!prince) return { state, events: [] };
+  if (usesSwinePrinceRoomSetup(state)) {
+    return {
+      state,
+      events: [{ type: "commandRefused", message: "Enraged Destruction 固定范围伤害等待裁定" }],
+    };
+  }
   const offender = battle.entities.find(
     (entity) => entity.id === offendingHeroId && entity.side === "hero" && !entity.dead,
   );

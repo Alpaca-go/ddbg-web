@@ -10,6 +10,8 @@ import type { GameState } from "../../../../src/shared/core/command";
 import type { HeroSkillCardView } from "../../../../src/core/heroes/hero-skill";
 import { applyEncounterCommand } from "../../../../src/shared/dungeon/encounter";
 import type { MonsterCardView } from "../../../../src/shared/core/monster-skill";
+import { readMonsterAttackView } from "../../../../src/shared/core/monster-skill";
+import { readPrintedTargets } from "../../../../src/core/heroes/hero-skill";
 import type { SkillStance } from "../../../../src/core/heroes/hero-skill";
 import { createLootState } from "../../../../src/shared/trinkets/loot";
 import {
@@ -317,7 +319,26 @@ describe("Swine Prince I · Wilbur 最小运行时", () => {
     expect(started.events.some((event) => event.type === "commandRefused")).toBe(false);
     let state = started.state;
     const wilbur = state.battle!.entities.find((entity) => entity.monsterCardId === wilburCard.id)!;
-    expect(wilbur).toMatchObject({ stance: "ranged", areaId: "b" });
+    expect(wilbur).toMatchObject({ stance: "ranged", areaId: "b", life: 11, dodge: 2 });
+    const cards = state.battle!.monsters!;
+    const officialWilbur = cards.find((card) => card.id === wilburCard.id)!;
+    const officialPrince = cards.find((card) => card.id === princeCard.id)!;
+    expect(officialPrince.skills.map((skill) => skill.name)).toEqual([
+      "Obliterate Body",
+      "Obliterate Masses",
+      "Wild Flailing",
+    ]);
+    expect(officialPrince.skills[0]?.rules?.warrensAttack?.effects).toEqual([
+      { type: "damageBonus", condition: "marked", amount: 7 },
+    ]);
+    const both = readMonsterAttackView(officialWilbur, 2);
+    expect(both.status).toBe("ready");
+    if (both.status !== "ready") throw new Error(both.reason);
+    expect(readPrintedTargets(both.view)).toMatchObject({ kind: "exact", max: 2 });
+    expect(officialWilbur.skills[1]?.rules?.warrensAttack?.effects).toEqual([
+      { type: "shuffle", scope: "self", direction: "push", distance: 1 },
+      { type: "status", scope: "target", kind: "mark", duration: 1 },
+    ]);
     expect(state.battle!.encounter!.deck).toHaveLength(7);
     expect(state.battle!.encounter!.deck.filter((side) => side === "monster")).toHaveLength(3);
     const order = [];

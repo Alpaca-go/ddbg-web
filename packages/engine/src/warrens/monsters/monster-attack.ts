@@ -1,11 +1,14 @@
 import { WARRENS_MONSTER_ATTACK_RULES } from "../../../../data/src/warrens/monsters/monster-rules";
+import { SWINE_PRINCE_I_ATTACKS } from "../../../../data/src/warrens/bosses/swine-prince/swine-prince-attacks";
 import type { HeroSkillCardView, SkillSegment } from "../../core/heroes/hero-skill";
 import { compileApprovedMonsterEffectPlan } from "../../shared/core/monster-effect-plan";
 import type { MonsterCardView, MonsterSkillView } from "../../shared/core/monster-skill";
 import { sameJsonValue } from "../../shared/core/stable-json";
 
+const attackRules = [...WARRENS_MONSTER_ATTACK_RULES, ...SWINE_PRINCE_I_ATTACKS];
+
 export function readWarrensMonsterAttack(monster: MonsterCardView, skill: MonsterSkillView) {
-  const approved = WARRENS_MONSTER_ATTACK_RULES.find(
+  const approved = attackRules.find(
     ({ cardId, slot }) => cardId === monster.id && slot === skill.slot,
   );
   const refuse = (reason: string) => ({ status: "refused" as const, reason });

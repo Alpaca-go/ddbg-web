@@ -1,5 +1,4 @@
-import printed from "../../../../../data/normalized/extension/warrens/swine_prince_i.json";
-import { warrensSwinePrinceIContentSchema } from "../../../../../data/src/warrens/bosses/swine-prince/swine-prince";
+import { swinePrinceIContent } from "../../../../../data/src/warrens/bosses/swine-prince/swine-prince-attacks";
 import { getBossScript, registerBossScript } from "../../../core/bosses/registry";
 import { DEFAULT_BOSS_BATTLE_RULES } from "../../../core/bosses/rules";
 import {
@@ -51,7 +50,7 @@ export const SWINE_PRINCE_I_ENRAGED_DESTRUCTION_SKILL_SLOT = 3 as const;
  */
 export const SWINE_PRINCE_I_WILBUR_MARK_SKILL_SLOT = 1 as const;
 
-export const SWINE_PRINCE_I_SETUP = warrensSwinePrinceIContentSchema.parse(printed).setup;
+export const SWINE_PRINCE_I_SETUP = swinePrinceIContent.setup;
 
 /** Warrens 规则书第 3 页。旧沙盒仍采用原开战姿态。 */
 export function swinePrinceIWilburBattleStartStance(officialRoom = false): "ranged" | "support" {
