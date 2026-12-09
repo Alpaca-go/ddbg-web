@@ -3,7 +3,7 @@
   "source": "dictionary/icon-dictionary-v1.8.json",
   "additions": "dictionary/print-icon-additions.json",
   "keyCount": 122,
-  "aliasCount": 1107,
+  "aliasCount": 1109,
   "keys": [
     {
       "key": "area_d10_marker",
@@ -3378,10 +3378,18 @@
       "status": "confirmed",
       "statuses": ["confirmed"],
       "valueInGlyph": false,
-      "aliases": ["ab045955ed", "e98de99670", "8707d5d8cf", "bbbe3513eb", "1cc634726b"],
-      "aliasCount": 5,
-      "cardOccurrences": 32,
-      "occurrences": 37,
+      "aliases": [
+        "ab045955ed",
+        "e98de99670",
+        "8707d5d8cf",
+        "bbbe3513eb",
+        "1cc634726b",
+        "a71182369c",
+        "634e0cfb20"
+      ],
+      "aliasCount": 7,
+      "cardOccurrences": 38,
+      "occurrences": 46,
       "rulebookRefs": [],
       "variants": []
     },
