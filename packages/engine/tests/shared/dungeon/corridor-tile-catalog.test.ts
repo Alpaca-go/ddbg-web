@@ -6,6 +6,6 @@ describe("QuestMap 边 → 走廊绑定", () => {
     const binding = resolveQuestMapEdgeCorridor("quest_map:p001", "G", "D");
     expect(binding.status).toBe("pending");
     expect(binding.corridorTileId).toBeNull();
-    expect(binding.note).toMatch(/未批/);
+    expect(binding.note).toMatch(/未核准|未批/);
   });
 });

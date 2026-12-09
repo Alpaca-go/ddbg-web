@@ -33,7 +33,7 @@ export function buildWarrensMonsterCatalogViews(
         ...card,
         name: card.name,
         level: card.level,
-        dodge: 0,
+        dodge: "dodge" in card && typeof card.dodge === "number" ? card.dodge : 0,
       }) as MonsterCardView & {
         readonly name: string;
         readonly level: number;

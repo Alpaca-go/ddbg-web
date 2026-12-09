@@ -44,8 +44,11 @@ describe("Warrens 普通中型/大型怪物规范化", () => {
     expect(built.monster_medium.cards.flatMap((card) => card.pages).sort((a, b) => a - b)).toEqual(
       expectedPages,
     );
-    expect(built.monster_large.cards).toHaveLength(1);
-    expect(built.monster_large.cards[0]?.id).toBe("monster_large:warrens:p001");
+    expect(built.monster_large.cards).toHaveLength(2);
+    expect(built.monster_large.cards.map((c) => c.id).sort()).toEqual([
+      "monster_large:warrens:p001",
+      "monster_large:warrens:p008",
+    ]);
     const names = new Set([
       ...built.monster_medium.cards.map((c) => c.name),
       ...built.monster_large.cards.map((c) => c.name),

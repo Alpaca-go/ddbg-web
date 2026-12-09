@@ -22,14 +22,14 @@
           "stanceSlots": 2,
           "life": 121,
           "speed": 1,
-          "dodge": 8,
-          "resistances": ["stun"],
-          "immunities": ["bleed"],
+          "dodge": 1,
+          "resistances": [],
+          "immunities": ["stun", "shuffle"],
           "skills": [
             {
               "slot": 1,
               "name": "Obliterate Body",
-              "target": "closest",
+              "target": "markedClosest",
               "range": 1,
               "maxTargets": 1,
               "crit": 1,
@@ -38,22 +38,29 @@
               "damage": 9,
               "effects": [
                 {
-                  "kind": "pendingIcon",
-                  "note": "Printed +7 vs Marked"
+                  "kind": "damageBonusVsMarked",
+                  "amount": 9
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             },
             {
               "slot": 2,
               "name": "Obliterate Masses",
               "target": "crowded",
               "range": 1,
-              "maxTargets": 1,
+              "maxTargets": 2,
               "crit": 1,
               "critDamage": 12,
-              "accuracy": 10,
+              "accuracy": 11,
               "damage": 7,
-              "effects": []
+              "effects": [
+                {
+                  "kind": "damageBonusVsMarked",
+                  "amount": 7
+                }
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             },
             {
               "slot": 3,
@@ -63,14 +70,10 @@
               "maxTargets": 1,
               "crit": 1,
               "critDamage": 14,
-              "accuracy": 8,
+              "accuracy": 9,
               "damage": 9,
-              "effects": [
-                {
-                  "kind": "pendingIcon",
-                  "note": "Printed +5 vs Marked"
-                }
-              ]
+              "effects": [],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [
@@ -100,9 +103,9 @@
           "types": ["beast", "small"],
           "stanceSlots": 1,
           "life": 18,
-          "speed": 3,
-          "dodge": 8,
-          "resistances": [],
+          "speed": 4,
+          "dodge": 3,
+          "resistances": ["stun"],
           "immunities": [],
           "skills": [
             {
@@ -121,10 +124,11 @@
                   "distance": 1
                 },
                 {
-                  "kind": "pendingIcon",
-                  "note": "Mark 1t"
+                  "kind": "mark",
+                  "duration": 1
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             },
             {
               "slot": 2,
@@ -142,10 +146,11 @@
                   "distance": 1
                 },
                 {
-                  "kind": "pendingIcon",
-                  "note": "Mark 1t"
+                  "kind": "mark",
+                  "duration": 1
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [
@@ -200,15 +205,15 @@
           "types": ["beast", "large"],
           "stanceSlots": 2,
           "life": 171,
-          "speed": 2,
-          "dodge": 8,
-          "resistances": ["stun"],
-          "immunities": ["bleed"],
+          "speed": 1,
+          "dodge": 2,
+          "resistances": [],
+          "immunities": ["stun", "shuffle"],
           "skills": [
             {
               "slot": 1,
               "name": "Obliterate Body",
-              "target": "closest",
+              "target": "markedClosest",
               "range": 1,
               "maxTargets": 1,
               "crit": 1,
@@ -217,22 +222,29 @@
               "damage": 12,
               "effects": [
                 {
-                  "kind": "pendingIcon",
-                  "note": "Printed +7 vs Marked"
+                  "kind": "damageBonusVsMarked",
+                  "amount": 12
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             },
             {
               "slot": 2,
               "name": "Obliterate Masses",
               "target": "crowded",
               "range": 1,
-              "maxTargets": 1,
+              "maxTargets": 2,
               "crit": 1,
               "critDamage": 15,
               "accuracy": 12,
               "damage": 9,
-              "effects": []
+              "effects": [
+                {
+                  "kind": "damageBonusVsMarked",
+                  "amount": 9
+                }
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             },
             {
               "slot": 3,
@@ -244,12 +256,8 @@
               "critDamage": 20,
               "accuracy": 10,
               "damage": 12,
-              "effects": [
-                {
-                  "kind": "pendingIcon",
-                  "note": "Printed +5 vs Marked"
-                }
-              ]
+              "effects": [],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [
@@ -280,8 +288,8 @@
           "stanceSlots": 1,
           "life": 23,
           "speed": 4,
-          "dodge": 8,
-          "resistances": [],
+          "dodge": 4,
+          "resistances": ["stun"],
           "immunities": [],
           "skills": [
             {
@@ -300,10 +308,11 @@
                   "distance": 1
                 },
                 {
-                  "kind": "pendingIcon",
-                  "note": "Mark 1t"
+                  "kind": "mark",
+                  "duration": 1
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             },
             {
               "slot": 2,
@@ -321,10 +330,11 @@
                   "distance": 1
                 },
                 {
-                  "kind": "pendingIcon",
-                  "note": "Mark 1t"
+                  "kind": "mark",
+                  "duration": 1
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [

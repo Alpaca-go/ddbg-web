@@ -24,11 +24,13 @@ export const warrensVvulfHigherContentSchema = z.strictObject({
           threats: z.strictObject({
             dungeon: z.strictObject({
               name: z.string(),
+              subtitle: z.string(),
               summary: z.string().optional(),
               recordedOnly: z.literal(true).optional(),
             }),
             hamlet: z.strictObject({
               name: z.string(),
+              subtitle: z.string(),
               summary: z.string().optional(),
               recordedOnly: z.literal(true).optional(),
             }),

@@ -6,12 +6,17 @@ import {
   WARRENS_MONSTER_LARGE_FRONT,
 } from "../print";
 import { warrensBossTileStubSchema } from "../../tiles/boss-tile";
+import { warrensSkillRequiredStancesSchema } from "../swine-prince/skill-stance-groups";
+import { monsterStanceGroupsSchema } from "../../../shared/monster-stance";
 
 const pendingIcon = z.strictObject({ kind: z.literal("pendingIcon"), note: z.string().min(1) });
+const stunEffect = z.strictObject({ kind: z.literal("stun"), duration: z.literal(1) });
+const stressEffect = z.strictObject({ kind: z.literal("stress"), amount: z.literal(1) });
+const guardSelf = z.strictObject({ kind: z.literal("guard"), duration: z.literal(1) });
 
-const vvulfSkillSchema = z.strictObject({
-  slot: z.int().min(1).max(3),
-  name: z.string().min(1),
+const vvulfCombatSkillSchema = z.strictObject({
+  slot: z.union([z.literal(1), z.literal(3)]),
+  name: z.enum(["Get Them!", "Warcry"]),
   target: z.literal("crowded"),
   range: z.int().positive(),
   maxTargets: z.literal(2),
@@ -19,8 +24,20 @@ const vvulfSkillSchema = z.strictObject({
   critDamage: z.int().nonnegative(),
   accuracy: z.int().nonnegative(),
   damage: z.int().nonnegative(),
-  effects: z.array(pendingIcon),
+  requiredStances: warrensSkillRequiredStancesSchema,
+  effects: z.array(z.union([pendingIcon, stunEffect, stressEffect])),
 });
+
+const vvulfTowerShieldSkillSchema = z.strictObject({
+  slot: z.literal(2),
+  name: z.literal("Tower Shield"),
+  kind: z.literal("nonCombat"),
+  requiredStances: warrensSkillRequiredStancesSchema,
+  selfEffects: z.tuple([guardSelf]),
+  targetEffects: z.array(pendingIcon).min(1),
+});
+
+const vvulfSkillSchema = z.union([vvulfCombatSkillSchema, vvulfTowerShieldSkillSchema]);
 
 const vvulfFaceSchema = z.strictObject({
   role: z.literal("vvulf"),
@@ -36,11 +53,11 @@ const vvulfFaceSchema = z.strictObject({
   stanceSlots: z.literal(2),
   life: z.int().positive(),
   speed: z.int().nonnegative(),
-  dodge: z.literal(5),
-  resistances: z.array(z.never()),
-  immunities: z.array(z.never()),
+  dodge: z.int().nonnegative(),
+  resistances: z.tuple([z.literal("blight"), z.literal("bleed")]),
+  immunities: z.tuple([z.literal("stun"), z.literal("shuffle")]),
   skills: z.array(vvulfSkillSchema).length(3),
-  selection: z.array(z.strictObject({ min: z.int(), max: z.int(), slot: z.int() })).length(3),
+  stanceGroups: monsterStanceGroupsSchema,
 });
 
 export const warrensVvulfIContentSchema = z.strictObject({
@@ -62,12 +79,14 @@ export const warrensVvulfIContentSchema = z.strictObject({
     ruleSummaries: z.array(z.string()).min(1),
     threats: z.strictObject({
       dungeon: z.strictObject({
-        name: z.literal("Brigand Ambush I"),
+        name: z.literal("Brigand Ambush"),
+        subtitle: z.literal("Stolen Material I"),
         summary: z.string(),
         recordedOnly: z.literal(true),
       }),
       hamlet: z.strictObject({
         name: z.literal("Stolen Material I"),
+        subtitle: z.literal("Brigand Ambush"),
         summary: z.string(),
         recordedOnly: z.literal(true),
       }),

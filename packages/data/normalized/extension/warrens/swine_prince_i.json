@@ -23,15 +23,15 @@
       "types": ["beast", "large"],
       "stanceSlots": 2,
       "life": 84,
-      "speed": 0,
-      "dodge": 8,
-      "resistances": ["stun"],
-      "immunities": ["bleed"],
+      "speed": 1,
+      "dodge": 0,
+      "resistances": [],
+      "immunities": ["stun", "shuffle"],
       "skills": [
         {
           "slot": 1,
           "name": "Obliterate Body",
-          "target": "closest",
+          "target": "markedClosest",
           "range": 1,
           "maxTargets": 1,
           "crit": 1,
@@ -40,22 +40,29 @@
           "damage": 7,
           "effects": [
             {
-              "kind": "pendingIcon",
-              "note": "Printed +7 vs Marked"
+              "kind": "damageBonusVsMarked",
+              "amount": 7
             }
-          ]
+          ],
+          "requiredStances": ["aggressive", "defensive", "ranged", "support"]
         },
         {
           "slot": 2,
           "name": "Obliterate Masses",
           "target": "crowded",
           "range": 1,
-          "maxTargets": 1,
+          "maxTargets": 2,
           "crit": 1,
           "critDamage": 8,
           "accuracy": 10,
           "damage": 5,
-          "effects": []
+          "effects": [
+            {
+              "kind": "damageBonusVsMarked",
+              "amount": 5
+            }
+          ],
+          "requiredStances": ["aggressive", "defensive", "ranged", "support"]
         },
         {
           "slot": 3,
@@ -67,12 +74,8 @@
           "critDamage": 11,
           "accuracy": 8,
           "damage": 7,
-          "effects": [
-            {
-              "kind": "pendingIcon",
-              "note": "Printed +5 vs Marked"
-            }
-          ]
+          "effects": [],
+          "requiredStances": ["aggressive", "defensive", "ranged", "support"]
         }
       ],
       "selection": [
@@ -102,9 +105,9 @@
       "types": ["beast", "small"],
       "stanceSlots": 1,
       "life": 11,
-      "speed": 2,
-      "dodge": 8,
-      "resistances": [],
+      "speed": 4,
+      "dodge": 2,
+      "resistances": ["stun"],
       "immunities": [],
       "skills": [
         {
@@ -123,10 +126,11 @@
               "distance": 1
             },
             {
-              "kind": "pendingIcon",
-              "note": "Mark 1t"
+              "kind": "mark",
+              "duration": 1
             }
-          ]
+          ],
+          "requiredStances": ["aggressive", "defensive", "ranged", "support"]
         },
         {
           "slot": 2,
@@ -144,10 +148,11 @@
               "distance": 1
             },
             {
-              "kind": "pendingIcon",
-              "note": "Mark 1t"
+              "kind": "mark",
+              "duration": 1
             }
-          ]
+          ],
+          "requiredStances": ["aggressive", "defensive", "ranged", "support"]
         }
       ],
       "selection": [

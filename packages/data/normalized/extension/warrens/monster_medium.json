@@ -514,6 +514,49 @@
         "value": null,
         "naming": "confirmed"
       },
+      "rules": {
+        "warrensProfile": {
+          "cardId": "monster_medium:warrens:p001",
+          "name": "Swine Chopper",
+          "life": 14,
+          "pages": [1, 2, 3],
+          "level": 1,
+          "dodge": 0,
+          "speed": 1,
+          "stanceSlots": 2,
+          "stanceGroups": [
+            {
+              "stances": ["aggressive", "defensive"],
+              "rollTable": [
+                {
+                  "min": 1,
+                  "max": 8,
+                  "skill": 1
+                },
+                {
+                  "min": 9,
+                  "max": 10,
+                  "skill": 2
+                }
+              ]
+            },
+            {
+              "stances": ["ranged", "support"],
+              "skill": 2
+            }
+          ],
+          "resistances": ["blight"],
+          "immunities": [],
+          "shuffleResist": true,
+          "shuffleImmune": false
+        },
+        "resistances": ["blight"],
+        "immunities": [],
+        "shuffleResist": true,
+        "shuffleImmune": false
+      },
+      "dodge": 0,
+      "speed": 1,
       "resistances": [
         {
           "iconId": "6c12667a2a",
@@ -787,7 +830,30 @@
                 "text": " 2t"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "warrensAttack": {
+              "cardId": "monster_medium:warrens:p001",
+              "slot": 1,
+              "name": "Butcher Cut",
+              "target": "Closest",
+              "crit": 1,
+              "criticalDamage": 8,
+              "acc": 9,
+              "damage": 5,
+              "range": 1,
+              "targets": 1,
+              "effects": [
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "bleed",
+                  "duration": 2,
+                  "amount": 2
+                }
+              ]
+            }
+          }
         },
         {
           "slot": 2,
@@ -1051,7 +1117,35 @@
                 "text": " Push 1"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "warrensAttack": {
+              "cardId": "monster_medium:warrens:p001",
+              "slot": 2,
+              "name": "Ball and Chain",
+              "target": "Furthest",
+              "crit": 1,
+              "criticalDamage": 5,
+              "acc": 9,
+              "damage": 3,
+              "range": 2,
+              "targets": 1,
+              "effects": [
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "stun",
+                  "duration": 1
+                },
+                {
+                  "type": "shuffle",
+                  "scope": "target",
+                  "direction": "push",
+                  "distance": 1
+                }
+              ]
+            }
+          }
         }
       ],
       "footer_lines": [
@@ -1291,6 +1385,27 @@
             "text": " 2"
           }
         ]
+      ],
+      "stanceGroups": [
+        {
+          "stances": ["aggressive", "defensive"],
+          "rollTable": [
+            {
+              "min": 1,
+              "max": 8,
+              "skill": 1
+            },
+            {
+              "min": 9,
+              "max": 10,
+              "skill": 2
+            }
+          ]
+        },
+        {
+          "stances": ["ranged", "support"],
+          "skill": 2
+        }
       ],
       "back_texts": []
     },
@@ -1651,6 +1766,34 @@
         "value": null,
         "naming": "confirmed"
       },
+      "rules": {
+        "warrensProfile": {
+          "cardId": "monster_medium:warrens:p004",
+          "name": "Swine Slasher",
+          "life": 6,
+          "pages": [4, 5, 6],
+          "level": 1,
+          "dodge": 1,
+          "speed": 2,
+          "stanceSlots": 1,
+          "stanceGroups": [
+            {
+              "stances": ["aggressive", "defensive", "ranged", "support"],
+              "skill": 1
+            }
+          ],
+          "resistances": ["bleed"],
+          "immunities": [],
+          "shuffleResist": false,
+          "shuffleImmune": false
+        },
+        "resistances": ["bleed"],
+        "immunities": [],
+        "shuffleResist": false,
+        "shuffleImmune": false
+      },
+      "dodge": 1,
+      "speed": 2,
       "resistances": [
         {
           "iconId": "8e56ea0d84",
@@ -1913,7 +2056,29 @@
                 "text": " Push 1"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "warrensAttack": {
+              "cardId": "monster_medium:warrens:p004",
+              "slot": 1,
+              "name": "Hook Where It Hurts",
+              "target": "Closest",
+              "crit": 2,
+              "criticalDamage": 8,
+              "acc": 9,
+              "damage": 5,
+              "range": 0,
+              "targets": 1,
+              "effects": [
+                {
+                  "type": "shuffle",
+                  "scope": "self",
+                  "direction": "push",
+                  "distance": 1
+                }
+              ]
+            }
+          }
         }
       ],
       "footer_lines": [
@@ -2063,6 +2228,12 @@
             "text": " 1"
           }
         ]
+      ],
+      "stanceGroups": [
+        {
+          "stances": ["aggressive", "defensive", "ranged", "support"],
+          "skill": 1
+        }
       ],
       "back_texts": []
     },
@@ -2446,6 +2617,34 @@
         "value": null,
         "naming": "confirmed"
       },
+      "rules": {
+        "warrensProfile": {
+          "cardId": "monster_medium:warrens:p007",
+          "name": "Swine Wretch",
+          "life": 9,
+          "pages": [7, 8, 9],
+          "level": 1,
+          "dodge": 1,
+          "speed": 3,
+          "stanceSlots": 1,
+          "stanceGroups": [
+            {
+              "stances": ["aggressive", "defensive", "ranged", "support"],
+              "skill": 1
+            }
+          ],
+          "resistances": ["blight"],
+          "immunities": [],
+          "shuffleResist": false,
+          "shuffleImmune": false
+        },
+        "resistances": ["blight"],
+        "immunities": [],
+        "shuffleResist": false,
+        "shuffleImmune": false
+      },
+      "dodge": 1,
+      "speed": 3,
       "resistances": [
         {
           "iconId": "6c12667a2a",
@@ -2736,7 +2935,32 @@
                 }
               }
             ]
-          ]
+          ],
+          "rules": {
+            "warrensAttack": {
+              "cardId": "monster_medium:warrens:p007",
+              "slot": 1,
+              "name": "Vomit",
+              "target": "Furthest",
+              "crit": 2,
+              "criticalDamage": 2,
+              "acc": 9,
+              "damage": 1,
+              "range": 2,
+              "targets": 1,
+              "effects": [
+                {
+                  "type": "stress",
+                  "scope": "target",
+                  "amount": 1
+                },
+                {
+                  "type": "disease",
+                  "scope": "target"
+                }
+              ]
+            }
+          }
         }
       ],
       "footer_lines": [
@@ -2886,6 +3110,12 @@
             "text": " 1"
           }
         ]
+      ],
+      "stanceGroups": [
+        {
+          "stances": ["aggressive", "defensive", "ranged", "support"],
+          "skill": 1
+        }
       ],
       "back_texts": []
     },
@@ -3446,6 +3676,45 @@
         "value": null,
         "naming": "confirmed"
       },
+      "rules": {
+        "warrensProfile": {
+          "cardId": "monster_medium:warrens:p010",
+          "name": "Swine Drummer",
+          "life": 10,
+          "pages": [10, 11, 12],
+          "level": 1,
+          "dodge": 0,
+          "speed": 2,
+          "stanceSlots": 2,
+          "stanceGroups": [
+            {
+              "stances": ["aggressive", "defensive", "ranged", "support"],
+              "rollTable": [
+                {
+                  "min": 1,
+                  "max": 5,
+                  "skill": 1
+                },
+                {
+                  "min": 6,
+                  "max": 10,
+                  "skill": 2
+                }
+              ]
+            }
+          ],
+          "resistances": ["blight"],
+          "immunities": [],
+          "shuffleResist": false,
+          "shuffleImmune": false
+        },
+        "resistances": ["blight"],
+        "immunities": [],
+        "shuffleResist": false,
+        "shuffleImmune": false
+      },
+      "dodge": 0,
+      "speed": 2,
       "resistances": [
         {
           "iconId": "6c12667a2a",
@@ -3762,7 +4031,28 @@
                 "text": " +1"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "warrensAttack": {
+              "cardId": "monster_medium:warrens:p010",
+              "slot": 1,
+              "name": "Drum of Doom",
+              "target": "Crowded",
+              "crit": 1,
+              "criticalDamage": 2,
+              "acc": 9,
+              "damage": 1,
+              "range": 1,
+              "targets": 4,
+              "effects": [
+                {
+                  "type": "stress",
+                  "scope": "target",
+                  "amount": 1
+                }
+              ]
+            }
+          }
         },
         {
           "slot": 2,
@@ -4026,7 +4316,35 @@
                 "text": " 2t"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "warrensAttack": {
+              "cardId": "monster_medium:warrens:p010",
+              "slot": 2,
+              "name": "Drum of Debilitation",
+              "target": "Furthest",
+              "crit": 1,
+              "criticalDamage": 2,
+              "acc": 9,
+              "damage": 1,
+              "range": 2,
+              "targets": 1,
+              "effects": [
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "debuff",
+                  "duration": 2
+                },
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "mark",
+                  "duration": 2
+                }
+              ]
+            }
+          }
         }
       ],
       "footer_lines": [
@@ -4302,6 +4620,23 @@
             "text": " 1 6-10 1-5"
           }
         ]
+      ],
+      "stanceGroups": [
+        {
+          "stances": ["aggressive", "defensive", "ranged", "support"],
+          "rollTable": [
+            {
+              "min": 1,
+              "max": 5,
+              "skill": 1
+            },
+            {
+              "min": 6,
+              "max": 10,
+              "skill": 2
+            }
+          ]
+        }
       ],
       "back_texts": []
     },
@@ -4697,6 +5032,34 @@
         "value": null,
         "naming": "confirmed"
       },
+      "rules": {
+        "warrensProfile": {
+          "cardId": "monster_medium:warrens:p013",
+          "name": "Carrion Eater",
+          "life": 6,
+          "pages": [13, 14, 15],
+          "level": 1,
+          "dodge": 0,
+          "speed": 2,
+          "stanceSlots": 1,
+          "stanceGroups": [
+            {
+              "stances": ["aggressive", "defensive", "ranged", "support"],
+              "skill": 1
+            }
+          ],
+          "resistances": ["bleed"],
+          "immunities": ["blight"],
+          "shuffleResist": false,
+          "shuffleImmune": false
+        },
+        "resistances": ["bleed"],
+        "immunities": ["blight"],
+        "shuffleResist": false,
+        "shuffleImmune": false
+      },
+      "dodge": 0,
+      "speed": 2,
       "resistances": [
         {
           "iconId": "561e6fc99a",
@@ -5043,7 +5406,35 @@
                 "text": " 3t"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "warrensAttack": {
+              "cardId": "monster_medium:warrens:p013",
+              "slot": 1,
+              "name": "Munch",
+              "target": "Closest",
+              "crit": 2,
+              "criticalDamage": 6,
+              "acc": 8,
+              "damage": 3,
+              "range": 1,
+              "targets": 1,
+              "effects": [
+                {
+                  "type": "damageBonus",
+                  "condition": "marked",
+                  "amount": 3
+                },
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "blight",
+                  "duration": 3,
+                  "amount": 1
+                }
+              ]
+            }
+          }
         }
       ],
       "footer_lines": [
@@ -5193,6 +5584,12 @@
             "text": " 1"
           }
         ]
+      ],
+      "stanceGroups": [
+        {
+          "stances": ["aggressive", "defensive", "ranged", "support"],
+          "skill": 1
+        }
       ],
       "back_texts": []
     },
@@ -7321,6 +7718,69 @@
         "value": null,
         "naming": "confirmed"
       },
+      "rules": {
+        "warrensProfile": {
+          "cardId": "monster_medium:warrens:p018",
+          "name": "Swine Skiver",
+          "life": 33,
+          "pages": [18, 19],
+          "level": 3,
+          "dodge": 3,
+          "speed": 3,
+          "stanceSlots": 2,
+          "stanceGroups": [
+            {
+              "stances": ["aggressive"],
+              "skill": 3
+            },
+            {
+              "stances": ["defensive"],
+              "rollTable": [
+                {
+                  "min": 1,
+                  "max": 4,
+                  "skill": 1
+                },
+                {
+                  "min": 5,
+                  "max": 8,
+                  "skill": 2
+                },
+                {
+                  "min": 9,
+                  "max": 10,
+                  "skill": 3
+                }
+              ]
+            },
+            {
+              "stances": ["ranged", "support"],
+              "rollTable": [
+                {
+                  "min": 1,
+                  "max": 5,
+                  "skill": 1
+                },
+                {
+                  "min": 6,
+                  "max": 10,
+                  "skill": 2
+                }
+              ]
+            }
+          ],
+          "resistances": ["stun", "blight"],
+          "immunities": [],
+          "shuffleResist": false,
+          "shuffleImmune": false
+        },
+        "resistances": ["stun", "blight"],
+        "immunities": [],
+        "shuffleResist": false,
+        "shuffleImmune": false
+      },
+      "dodge": 3,
+      "speed": 3,
       "resistances": [
         {
           "iconId": "1fd9f6ec6d",
@@ -7702,7 +8162,41 @@
                 "text": " Push 2"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "warrensAttack": {
+              "cardId": "monster_medium:warrens:p018",
+              "slot": 1,
+              "name": "Spit to Roast",
+              "target": "Closest",
+              "crit": 2,
+              "criticalDamage": 19,
+              "acc": 11,
+              "damage": 14,
+              "range": 2,
+              "targets": 1,
+              "effects": [
+                {
+                  "type": "shuffle",
+                  "scope": "self",
+                  "direction": "pull",
+                  "distance": 1
+                },
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "stun",
+                  "duration": 1
+                },
+                {
+                  "type": "shuffle",
+                  "scope": "target",
+                  "direction": "push",
+                  "distance": 2
+                }
+              ]
+            }
+          }
         },
         {
           "slot": 2,
@@ -8002,7 +8496,36 @@
                 "text": " 1t"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "warrensAttack": {
+              "cardId": "monster_medium:warrens:p018",
+              "slot": 2,
+              "name": "Cripple Them",
+              "target": "Crowded",
+              "crit": 1,
+              "criticalDamage": 14,
+              "acc": 10,
+              "damage": 9,
+              "range": 2,
+              "targets": 3,
+              "effects": [
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "blight",
+                  "duration": 3,
+                  "amount": 2
+                },
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "debuff",
+                  "duration": 1
+                }
+              ]
+            }
+          }
         },
         {
           "slot": 3,
@@ -8230,7 +8753,29 @@
                 "text": " Push 3"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "warrensAttack": {
+              "cardId": "monster_medium:warrens:p018",
+              "slot": 3,
+              "name": "Goring Flight",
+              "target": "Closest",
+              "crit": 1,
+              "criticalDamage": 8,
+              "acc": 10,
+              "damage": 5,
+              "range": 0,
+              "targets": 1,
+              "effects": [
+                {
+                  "type": "shuffle",
+                  "scope": "self",
+                  "direction": "push",
+                  "distance": 3
+                }
+              ]
+            }
+          }
         }
       ],
       "footer_lines": [
@@ -8578,6 +9123,47 @@
             "text": " 6-10 1-5"
           }
         ]
+      ],
+      "stanceGroups": [
+        {
+          "stances": ["aggressive"],
+          "skill": 3
+        },
+        {
+          "stances": ["defensive"],
+          "rollTable": [
+            {
+              "min": 1,
+              "max": 4,
+              "skill": 1
+            },
+            {
+              "min": 5,
+              "max": 8,
+              "skill": 2
+            },
+            {
+              "min": 9,
+              "max": 10,
+              "skill": 3
+            }
+          ]
+        },
+        {
+          "stances": ["ranged", "support"],
+          "rollTable": [
+            {
+              "min": 1,
+              "max": 5,
+              "skill": 1
+            },
+            {
+              "min": 6,
+              "max": 10,
+              "skill": 2
+            }
+          ]
+        }
       ],
       "back_texts": []
     }

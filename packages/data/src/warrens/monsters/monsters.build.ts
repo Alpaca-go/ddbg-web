@@ -5,6 +5,15 @@ import type { RawFile } from "../../shared/extract/raw";
 import { rawFileSchema } from "../../shared/extract/raw";
 import { buildMonsterLarge, buildMonsterMedium } from "../../shared/monsters/monsters.build";
 import { createIconLookup } from "../../shared/icons";
+import { withMonsterCardRules } from "../../shared/rules";
+import {
+  normalizedMonsterLargeFileSchema,
+  normalizedMonsterMediumFileSchema,
+} from "../../shared/schema";
+import {
+  attachVerifiedWarrensLargeMonsters,
+  attachVerifiedWarrensMonsters,
+} from "./verified-monsters.build";
 
 const SOURCE_ROOT = "extract/extension/warrens";
 const PRINT_ROOT = "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/";
@@ -29,6 +38,7 @@ export const WARRENS_NORMAL_MONSTER_IDENTITIES = [
   },
   { id: "monster_medium:warrens:p018", name: "Swine Skiver", pages: [18, 19], level: 3 },
   { id: "monster_large:warrens:p001", name: "Swinetaur", pages: [1], level: 2 },
+  { id: "monster_large:warrens:p008", name: "Large Carrion Eater", pages: [8], level: 2 },
 ] as const;
 
 const envelopeSchema = z
@@ -107,7 +117,7 @@ export function buildWarrensNormalMonsters(input: {
   const medium = selectBatch(input.mediumRaw, input.mediumParsed, "monster_medium");
   const large = selectBatch(input.largeRaw, input.largeParsed, "monster_large");
   const lookup = createIconLookup(input.dictionary);
-  return {
+  const built = {
     monster_medium: buildMonsterMedium(
       monsterMediumFileSchema.parse(medium.parsed),
       medium.raw,
@@ -120,5 +130,19 @@ export function buildWarrensNormalMonsters(input: {
       lookup,
       { sourceRoot: SOURCE_ROOT },
     ),
+  };
+  return {
+    monster_medium: normalizedMonsterMediumFileSchema.parse({
+      ...built.monster_medium,
+      cards: attachVerifiedWarrensMonsters(built.monster_medium.cards, medium.raw.cards).map(
+        (card) => withMonsterCardRules(card),
+      ),
+    }),
+    monster_large: normalizedMonsterLargeFileSchema.parse({
+      ...built.monster_large,
+      cards: attachVerifiedWarrensLargeMonsters(built.monster_large.cards, large.raw.cards).map(
+        (card) => withMonsterCardRules(card),
+      ),
+    }),
   };
 }

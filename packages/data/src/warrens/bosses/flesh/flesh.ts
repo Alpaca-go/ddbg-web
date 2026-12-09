@@ -6,21 +6,52 @@ import {
   WARRENS_MONSTER_MEDIUM_FRONT,
 } from "../print";
 import { warrensBossTileStubSchema } from "../../tiles/boss-tile";
+import { warrensSkillRequiredStancesSchema } from "../swine-prince/skill-stance-groups";
 
-const pendingIcon = z.strictObject({ kind: z.literal("pendingIcon"), note: z.string().min(1) });
+const bleedEffect = z.strictObject({
+  kind: z.literal("bleed"),
+  amount: z.int().positive(),
+  duration: z.int().positive(),
+});
+const blightEffect = z.strictObject({
+  kind: z.literal("blight"),
+  amount: z.int().positive(),
+  duration: z.int().positive(),
+});
+const stunEffect = z.strictObject({ kind: z.literal("stun"), duration: z.literal(1) });
 
-const fleshSkillSchema = z.strictObject({
+const fleshDamageSkillSchema = z.strictObject({
   slot: z.literal(1),
-  name: z.string().min(1),
-  target: z.string().min(1),
+  name: z.enum(["Maws of Life", "Bone Zephyr", "Undulating Invasion"]),
+  rollKind: z.literal("damage"),
+  target: z.enum(["closest", "mostStressed", "furthest"]),
   range: z.int().nonnegative(),
-  maxTargets: z.int().positive(),
+  maxTargets: z.literal(1),
   crit: z.int().nonnegative(),
   critDamage: z.int().nonnegative(),
   accuracy: z.int().nonnegative(),
   damage: z.int().nonnegative(),
-  effects: z.array(pendingIcon).max(1),
+  requiredStances: warrensSkillRequiredStancesSchema,
+  effects: z.array(z.union([bleedEffect, blightEffect, stunEffect])).max(1),
 });
+
+const fleshHealSkillSchema = z.strictObject({
+  slot: z.literal(1),
+  name: z.literal("Sanguine Stroke"),
+  rollKind: z.literal("heal"),
+  target: z.literal("closestMonster"),
+  rangeMin: z.int().nonnegative(),
+  rangeMax: z.int().nonnegative(),
+  maxTargets: z.literal(1),
+  crit: z.int().nonnegative(),
+  critHeal: z.int().nonnegative(),
+  accuracy: z.int().nonnegative(),
+  heal: z.int().nonnegative(),
+  requiredStances: warrensSkillRequiredStancesSchema,
+  effects: z.array(z.never()),
+});
+
+const fleshSkillSchema = z.union([fleshDamageSkillSchema, fleshHealSkillSchema]);
 
 const fleshPartSchema = z.strictObject({
   role: z.enum(["head", "bone", "heart", "butt"]),
@@ -32,9 +63,9 @@ const fleshPartSchema = z.strictObject({
   stanceSlots: z.literal(1),
   sharedLife: z.int().positive(),
   speed: z.int().nonnegative(),
-  dodge: z.literal(0),
-  resistances: z.array(z.never()),
-  immunities: z.array(z.never()),
+  dodge: z.int().nonnegative(),
+  resistances: z.array(z.enum(["stun", "bleed", "blight", "debuff"])),
+  immunities: z.array(z.enum(["stun", "shuffle", "bleed", "blight", "debuff"])),
   skills: z.array(fleshSkillSchema).length(1),
   selection: z.array(z.strictObject({ min: z.literal(1), max: z.literal(10), slot: z.literal(1) })),
 });
@@ -59,24 +90,28 @@ export const warrensFleshIContentSchema = z.strictObject({
     ruleSummaries: z.array(z.string()).min(1),
     threats: z.strictObject({
       dungeon: z.strictObject({
-        name: z.literal("Big Troubles I"),
+        name: z.literal("Big Troubles"),
+        subtitle: z.literal("Creeping Sickness I"),
         summary: z.string(),
         runtimeNote: z.literal("recordedOnly"),
       }),
       hamlet: z.strictObject({
         name: z.literal("Creeping Sickness I"),
+        subtitle: z.literal("Big Troubles"),
         summary: z.string(),
         runtimeNote: z.literal("recordedOnly"),
       }),
     }),
     dungeonThreatHigher: z.strictObject({
       II: z.strictObject({
-        name: z.literal("Bigger Troubles II"),
+        name: z.literal("Bigger Troubles"),
+        subtitle: z.literal("Creeping Sickness II"),
         drawUntilLargeMonster: z.literal(true),
         implementDraw: z.literal(false),
       }),
       III: z.strictObject({
-        name: z.literal("Bigger Troubles III"),
+        name: z.literal("Huge Troubles"),
+        subtitle: z.literal("Creeping Sickness III"),
         drawUntilLargeMonster: z.literal(true),
         implementDraw: z.literal(false),
       }),

@@ -21,10 +21,10 @@
           "types": ["human", "large"],
           "stanceSlots": 2,
           "life": 88,
-          "speed": 1,
-          "dodge": 5,
-          "resistances": [],
-          "immunities": [],
+          "speed": 2,
+          "dodge": 1,
+          "resistances": ["blight", "bleed"],
+          "immunities": ["stun", "shuffle"],
           "skills": [
             {
               "slot": 1,
@@ -34,31 +34,37 @@
               "maxTargets": 2,
               "crit": 1,
               "critDamage": 4,
-              "accuracy": 10,
+              "accuracy": 11,
               "damage": 2,
               "effects": [
                 {
+                  "kind": "stun",
+                  "duration": 1
+                },
+                {
                   "kind": "pendingIcon",
-                  "note": "Summon Fusilier + Barrel O'Bombs"
+                  "note": "Summon Cutthroat + Barrel O'Bombs（待确认）"
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             },
             {
               "slot": 2,
               "name": "Tower Shield",
-              "target": "crowded",
-              "range": 2,
-              "maxTargets": 2,
-              "crit": 0,
-              "critDamage": 4,
-              "accuracy": 10,
-              "damage": 2,
-              "effects": [
+              "kind": "nonCombat",
+              "selfEffects": [
+                {
+                  "kind": "guard",
+                  "duration": 1
+                }
+              ],
+              "targetEffects": [
                 {
                   "kind": "pendingIcon",
-                  "note": "Summon Fusilier"
+                  "note": "Summon Cutthroat（待确认）"
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged"]
             },
             {
               "slot": 3,
@@ -68,31 +74,41 @@
               "maxTargets": 2,
               "crit": 0,
               "critDamage": 4,
-              "accuracy": 10,
+              "accuracy": 11,
               "damage": 2,
               "effects": [
                 {
-                  "kind": "pendingIcon",
-                  "note": "Self buff"
+                  "kind": "stress",
+                  "amount": 1
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged"]
             }
           ],
-          "selection": [
+          "stanceGroups": [
             {
-              "min": 1,
-              "max": 5,
-              "slot": 1
+              "stances": ["aggressive", "defensive", "ranged"],
+              "rollTable": [
+                {
+                  "min": 1,
+                  "max": 5,
+                  "skill": 1
+                },
+                {
+                  "min": 6,
+                  "max": 7,
+                  "skill": 2
+                },
+                {
+                  "min": 8,
+                  "max": 10,
+                  "skill": 3
+                }
+              ]
             },
             {
-              "min": 6,
-              "max": 7,
-              "slot": 2
-            },
-            {
-              "min": 8,
-              "max": 10,
-              "slot": 3
+              "stances": ["support"],
+              "skill": 1
             }
           ]
         }
@@ -109,12 +125,16 @@
         },
         "threats": {
           "dungeon": {
-            "name": "Brigand Assault II",
-            "summary": "debuff 2t + riposte 1t on spawn"
+            "name": "Brigand Assault",
+            "subtitle": "Stolen Material II",
+            "summary": "When a Brigand is spawned in battle, each Hero suffers Mark 2t and Debuff 1t.",
+            "recordedOnly": true
           },
           "hamlet": {
             "name": "Stolen Material II",
-            "summary": "upgrade cost +7"
+            "subtitle": "Brigand Assault",
+            "summary": "upgrade cost +7",
+            "recordedOnly": true
           }
         }
       }
@@ -132,9 +152,9 @@
           "stanceSlots": 2,
           "life": 111,
           "speed": 2,
-          "dodge": 5,
-          "resistances": [],
-          "immunities": [],
+          "dodge": 2,
+          "resistances": ["blight", "bleed"],
+          "immunities": ["stun", "shuffle"],
           "skills": [
             {
               "slot": 1,
@@ -148,27 +168,33 @@
               "damage": 3,
               "effects": [
                 {
+                  "kind": "stun",
+                  "duration": 1
+                },
+                {
                   "kind": "pendingIcon",
-                  "note": "Summon Fusilier + Barrel O'Bombs"
+                  "note": "Summon Raider + Barrel O'Bombs（待确认）"
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             },
             {
               "slot": 2,
               "name": "Tower Shield",
-              "target": "crowded",
-              "range": 2,
-              "maxTargets": 2,
-              "crit": 0,
-              "critDamage": 6,
-              "accuracy": 12,
-              "damage": 3,
-              "effects": [
+              "kind": "nonCombat",
+              "selfEffects": [
+                {
+                  "kind": "guard",
+                  "duration": 1
+                }
+              ],
+              "targetEffects": [
                 {
                   "kind": "pendingIcon",
-                  "note": "Summon Fusilier"
+                  "note": "Summon Raider（待确认）"
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged"]
             },
             {
               "slot": 3,
@@ -182,27 +208,37 @@
               "damage": 3,
               "effects": [
                 {
-                  "kind": "pendingIcon",
-                  "note": "Self buff"
+                  "kind": "stress",
+                  "amount": 1
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged"]
             }
           ],
-          "selection": [
+          "stanceGroups": [
             {
-              "min": 1,
-              "max": 5,
-              "slot": 1
+              "stances": ["aggressive", "defensive", "ranged"],
+              "rollTable": [
+                {
+                  "min": 1,
+                  "max": 5,
+                  "skill": 1
+                },
+                {
+                  "min": 6,
+                  "max": 7,
+                  "skill": 2
+                },
+                {
+                  "min": 8,
+                  "max": 10,
+                  "skill": 3
+                }
+              ]
             },
             {
-              "min": 6,
-              "max": 7,
-              "slot": 2
-            },
-            {
-              "min": 8,
-              "max": 10,
-              "slot": 3
+              "stances": ["support"],
+              "skill": 1
             }
           ]
         }
@@ -219,11 +255,13 @@
         },
         "threats": {
           "dungeon": {
-            "name": "Brigand Assault III",
+            "name": "Brigand Onslaught",
+            "subtitle": "Stolen Material III",
             "recordedOnly": true
           },
           "hamlet": {
             "name": "Stolen Material III",
+            "subtitle": "Brigand Onslaught",
             "recordedOnly": true
           }
         }

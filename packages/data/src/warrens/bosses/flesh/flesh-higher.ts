@@ -17,12 +17,14 @@ export const warrensFleshHigherContentSchema = z.strictObject({
           combatCardId: z.enum(["boss_ability:warrens:p017", "boss_ability:warrens:p018"]),
           threats: z.strictObject({
             dungeon: z.strictObject({
-              name: z.enum(["Bigger Troubles II", "Bigger Troubles III"]),
+              name: z.enum(["Bigger Troubles", "Huge Troubles"]),
+              subtitle: z.enum(["Creeping Sickness II", "Creeping Sickness III"]),
               drawUntilLargeMonster: z.literal(true),
               implementDraw: z.literal(false),
             }),
             hamlet: z.strictObject({
               name: z.enum(["Creeping Sickness II", "Creeping Sickness III"]),
+              subtitle: z.enum(["Bigger Troubles", "Huge Troubles"]),
               summary: z.string(),
             }),
           }),

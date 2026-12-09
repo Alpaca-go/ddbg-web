@@ -23,9 +23,9 @@
           "stanceSlots": 1,
           "sharedLife": 123,
           "speed": 2,
-          "dodge": 0,
-          "resistances": [],
-          "immunities": [],
+          "dodge": 2,
+          "resistances": ["blight", "bleed"],
+          "immunities": ["shuffle"],
           "skills": [
             {
               "slot": 1,
@@ -39,10 +39,13 @@
               "damage": 11,
               "effects": [
                 {
-                  "kind": "pendingIcon",
-                  "note": "debuff 3t"
+                  "kind": "bleed",
+                  "amount": 2,
+                  "duration": 3
                 }
-              ]
+              ],
+              "rollKind": "damage",
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [
@@ -63,9 +66,9 @@
           "stanceSlots": 1,
           "sharedLife": 123,
           "speed": 2,
-          "dodge": 0,
-          "resistances": [],
-          "immunities": [],
+          "dodge": 2,
+          "resistances": ["stun", "bleed"],
+          "immunities": ["shuffle"],
           "skills": [
             {
               "slot": 1,
@@ -79,10 +82,12 @@
               "damage": 4,
               "effects": [
                 {
-                  "kind": "pendingIcon",
-                  "note": "debuff 1t"
+                  "kind": "stun",
+                  "duration": 1
                 }
-              ]
+              ],
+              "rollKind": "damage",
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [
@@ -103,21 +108,24 @@
           "stanceSlots": 1,
           "sharedLife": 123,
           "speed": 3,
-          "dodge": 0,
-          "resistances": [],
-          "immunities": [],
+          "dodge": 3,
+          "resistances": ["stun"],
+          "immunities": ["shuffle"],
           "skills": [
             {
               "slot": 1,
               "name": "Sanguine Stroke",
-              "target": "closest",
-              "range": 2,
-              "maxTargets": 2,
+              "target": "closestMonster",
+              "maxTargets": 1,
               "crit": 2,
-              "critDamage": 14,
               "accuracy": 11,
-              "damage": 7,
-              "effects": []
+              "effects": [],
+              "rollKind": "heal",
+              "rangeMin": 0,
+              "rangeMax": 2,
+              "critHeal": 14,
+              "heal": 7,
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [
@@ -137,10 +145,10 @@
           "types": ["eldritch"],
           "stanceSlots": 1,
           "sharedLife": 123,
-          "speed": 1,
-          "dodge": 0,
-          "resistances": [],
-          "immunities": [],
+          "speed": 3,
+          "dodge": 1,
+          "resistances": ["blight", "bleed", "debuff"],
+          "immunities": ["stun", "shuffle"],
           "skills": [
             {
               "slot": 1,
@@ -154,10 +162,13 @@
               "damage": 8,
               "effects": [
                 {
-                  "kind": "pendingIcon",
-                  "note": "blight 3t"
+                  "kind": "blight",
+                  "amount": 2,
+                  "duration": 3
                 }
-              ]
+              ],
+              "rollKind": "damage",
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [
@@ -174,12 +185,14 @@
         "combatCardId": "boss_ability:warrens:p017",
         "threats": {
           "dungeon": {
-            "name": "Bigger Troubles II",
+            "name": "Bigger Troubles",
+            "subtitle": "Creeping Sickness II",
             "drawUntilLargeMonster": true,
             "implementDraw": false
           },
           "hamlet": {
             "name": "Creeping Sickness II",
+            "subtitle": "Bigger Troubles",
             "summary": "2 wounds per unvisited building"
           }
         }
@@ -199,9 +212,9 @@
           "stanceSlots": 1,
           "sharedLife": 155,
           "speed": 3,
-          "dodge": 0,
-          "resistances": [],
-          "immunities": [],
+          "dodge": 3,
+          "resistances": ["blight", "bleed"],
+          "immunities": ["shuffle"],
           "skills": [
             {
               "slot": 1,
@@ -215,10 +228,13 @@
               "damage": 14,
               "effects": [
                 {
-                  "kind": "pendingIcon",
-                  "note": "debuff 3t"
+                  "kind": "bleed",
+                  "amount": 3,
+                  "duration": 3
                 }
-              ]
+              ],
+              "rollKind": "damage",
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [
@@ -239,9 +255,9 @@
           "stanceSlots": 1,
           "sharedLife": 155,
           "speed": 3,
-          "dodge": 0,
-          "resistances": [],
-          "immunities": [],
+          "dodge": 3,
+          "resistances": ["stun", "bleed"],
+          "immunities": ["shuffle"],
           "skills": [
             {
               "slot": 1,
@@ -255,10 +271,12 @@
               "damage": 5,
               "effects": [
                 {
-                  "kind": "pendingIcon",
-                  "note": "debuff 1t"
+                  "kind": "stun",
+                  "duration": 1
                 }
-              ]
+              ],
+              "rollKind": "damage",
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [
@@ -279,21 +297,24 @@
           "stanceSlots": 1,
           "sharedLife": 155,
           "speed": 4,
-          "dodge": 0,
-          "resistances": [],
-          "immunities": [],
+          "dodge": 4,
+          "resistances": ["stun"],
+          "immunities": ["shuffle"],
           "skills": [
             {
               "slot": 1,
               "name": "Sanguine Stroke",
-              "target": "closest",
-              "range": 2,
-              "maxTargets": 2,
+              "target": "closestMonster",
+              "maxTargets": 1,
               "crit": 2,
-              "critDamage": 17,
               "accuracy": 12,
-              "damage": 9,
-              "effects": []
+              "effects": [],
+              "rollKind": "heal",
+              "rangeMin": 0,
+              "rangeMax": 2,
+              "critHeal": 17,
+              "heal": 9,
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [
@@ -314,9 +335,9 @@
           "stanceSlots": 1,
           "sharedLife": 155,
           "speed": 2,
-          "dodge": 0,
-          "resistances": [],
-          "immunities": [],
+          "dodge": 2,
+          "resistances": ["blight", "bleed", "debuff"],
+          "immunities": ["stun", "shuffle"],
           "skills": [
             {
               "slot": 1,
@@ -330,10 +351,13 @@
               "damage": 10,
               "effects": [
                 {
-                  "kind": "pendingIcon",
-                  "note": "blight 3t"
+                  "kind": "blight",
+                  "amount": 3,
+                  "duration": 3
                 }
-              ]
+              ],
+              "rollKind": "damage",
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [
@@ -350,12 +374,14 @@
         "combatCardId": "boss_ability:warrens:p018",
         "threats": {
           "dungeon": {
-            "name": "Bigger Troubles III",
+            "name": "Huge Troubles",
+            "subtitle": "Creeping Sickness III",
             "drawUntilLargeMonster": true,
             "implementDraw": false
           },
           "hamlet": {
             "name": "Creeping Sickness III",
+            "subtitle": "Huge Troubles",
             "summary": "3 wounds per unvisited building"
           }
         }
