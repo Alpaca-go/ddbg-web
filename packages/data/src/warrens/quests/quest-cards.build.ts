@@ -77,10 +77,16 @@ function countAfterDistributionIcon(line: string, hash: string, index: number) {
 }
 
 /** 自底栏行抽取各图标数量；灰色角标 后缀计数。 */
-export function parseWarrensQuestDistributionLines(lines: readonly string[]) {
+export function parseWarrensQuestDistributionLines(lines: readonly string[], page: number) {
+  // Family Trinkets 正面底栏空房与暗房之间的提取图样属于边饰。
+  const decoration =
+    page === 3
+      ? printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p003:front:4")
+      : undefined;
   const counts = new Map<string, number>();
   for (const line of lines.filter((l) => DIST_LINE.test(l))) {
     for (const hash of Object.keys(WARRENS_QUEST_TOKEN_HASH)) {
+      if (hash === decoration) continue;
       const needle = `{icon:${hash}}`;
       let searchFrom = 0;
       while (true) {
@@ -146,7 +152,7 @@ export function buildWarrensLevelOneQuestCards(raw: RawFile): WarrensQuestCards 
   const pendingByPage: Record<number, readonly string[]> = {
     1: [],
     2: [],
-    3: rulesEnteredPending,
+    3: ["巢穴宝箱与饰品交还仍待正式战役验收"],
     4: rulesEnteredPending,
     5: rulesEnteredPending,
   };
@@ -180,7 +186,7 @@ export function buildWarrensLevelOneQuestCards(raw: RawFile): WarrensQuestCards 
       const distLines = lines.filter((l) =>
         Object.keys(WARRENS_QUEST_TOKEN_HASH).some((hash) => l.includes(`{icon:${hash}}`)),
       );
-      const parsedCounts = parseWarrensQuestDistributionLines(distLines);
+      const parsedCounts = parseWarrensQuestDistributionLines(distLines, front.page);
       if (!matchesQuestCounts(parsedCounts, quest.distribution.counts))
         throw new Error(`卡底分布与登记不一致：${card.id}`);
       const pendingConfirmation = pendingByPage[front.page] ?? ["Warrens 任务规则待印核"];

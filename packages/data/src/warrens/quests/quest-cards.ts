@@ -23,7 +23,7 @@ export const WARRENS_QUEST_TOKEN_HASH: Readonly<Record<string, RoomTokenKind>> =
   [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p001:front:7")]: "lair",
   [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p001:front:3")]: "dark",
   [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p002:front:4")]: "curio",
-  [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p003:front:5")]: "treasure",
+  [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p003:front:5")]: "dark",
   [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p004:front:6")]: "empty",
 };
 

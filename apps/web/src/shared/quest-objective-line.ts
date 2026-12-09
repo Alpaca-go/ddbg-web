@@ -14,6 +14,13 @@ export function questObjectiveProgressLine(game: GameState): string {
   if (quest.xpKind === "flat") {
     return `${quest.name} · 任务 XP —/${quest.flatXp} · 击败 Boss 后固定 ${quest.flatXp} XP`;
   }
+  if (quest.xpKind === "returnedTrinkets") {
+    const returned =
+      d.questSummary && "returnedTrinketIds" in d.questSummary
+        ? d.questSummary.returnedTrinketIds.length
+        : (d.familyTrinketsReturned?.length ?? 0);
+    return `${quest.name} · 任务 XP ${returned}/${quest.maxReturnedTrinkets} · 每交还一件本次地牢取得的 II 级饰品得 1 XP`;
+  }
 
   if (quest.xpKind === "broughtBack") {
     const broughtBack = d.necroticFungusBroughtBackCount ?? 0;

@@ -7,6 +7,8 @@ import type { BattleState } from "../battle/battle";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
 import { finishTurn, nextBattleRoll } from "../dungeon/encounter";
 import { createRng } from "../core/rng";
+import { openFamilyTrinketsChest } from "../battle/battle-trinket";
+import { familyTrinketsLair } from "../../warrens/quests/p003-family-trinkets";
 
 export const PROVISION_FACES = ["food", "bandage", "potion", "torch", "tool"] as const;
 export type ProvisionFace = (typeof PROVISION_FACES)[number];
@@ -324,6 +326,9 @@ export function interactLoot(state: GameState, actorId: string): ApplyResult {
   )
     return rejectBattleCommand(state, "拾取必须在当前英雄行动中，且不能跳过必须移动");
   const token = battle.loot?.placed.find((token) => token.areaId === actor.areaId);
+  const d = state.dungeon;
+  if (token && d && familyTrinketsLair(d) && !d.familyTrinketsByLair?.[d.position])
+    return openFamilyTrinketsChest(state, actorId, token);
   if (
     !token ||
     !battle.provisions ||

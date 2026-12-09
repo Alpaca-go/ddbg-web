@@ -158,7 +158,10 @@ export function naturalQuest(
         return score(b.id) - score(a.id);
       })[0]!.id;
     }
-    if (pending.id.startsWith("dungeon-trinket:")) {
+    if (
+      pending.id.startsWith("dungeon-trinket:") ||
+      (questId === "quest:warrens:p003" && pending.id.startsWith("battle-trinket:"))
+    ) {
       const equip = choices.find((o) => o.id.startsWith("equip:"));
       if (equip) return equip.id;
     }
@@ -547,7 +550,7 @@ export function naturalQuest(
                   options.exitAfterBattles
                 : activeQuest.xpKind === "all"
                   ? cleared.length >= scoutRooms && won > 0
-                  : activeQuest.xpKind === "lair"
+                  : activeQuest.xpKind === "lair" || activeQuest.xpKind === "returnedTrinkets"
                     ? lairs.length >= wipeLairs
                     : activeQuest.xpKind === "objective"
                       ? cleared.filter((r) => r.kind === "objective").length >= 1

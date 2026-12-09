@@ -1,4 +1,5 @@
 import { dungeonLayoutSchema } from "../../../../data/src/shared/quests/dungeon-layout";
+import { offerFamilyTrinketsReturn } from "../../warrens/quests/p003-family-trinkets";
 import {
   questRoomsSchema,
   dungeonQuestSummarySchema,
@@ -100,7 +101,7 @@ export function readDungeonQuestProgress(d: DungeonState) {
   )
     return refuse("No Other Way 烧毁目标记录无效");
   const completedRoomIds =
-    quest.xpKind === "camp" || quest.xpKind === "broughtBack"
+    quest.xpKind === "camp" || quest.xpKind === "broughtBack" || quest.xpKind === "returnedTrinkets"
       ? clearedRoomIds
       : rooms.data
           .filter(
@@ -132,6 +133,7 @@ export function summarizeDungeonQuest(state: GameState): ApplyResult {
   const progress = readDungeonQuestProgress(d);
   if (progress.status === "refused") return refuse(progress.reason);
   const { completedRoomIds: clearedRoomIds, quest } = progress;
+  if (quest.xpKind === "returnedTrinkets") return offerFamilyTrinketsReturn(state);
   if (
     d.wealdHigherQuestOffers === "tasks-v1" &&
     ["quest:weald:p006", "quest:weald:p010", "quest:weald:p011"].includes(quest.id)

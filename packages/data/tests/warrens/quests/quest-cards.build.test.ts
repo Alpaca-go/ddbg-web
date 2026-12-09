@@ -71,7 +71,10 @@ describe("Warrens I 级五张任务规范化", () => {
         Object.keys(WARRENS_QUEST_TOKEN_HASH).some((hash) => l.includes(`{icon:${hash}}`)),
       );
       expect(
-        matchesQuestCounts(parseWarrensQuestDistributionLines(distLines), card.distribution.counts),
+        matchesQuestCounts(
+          parseWarrensQuestDistributionLines(distLines, card.source.page),
+          card.distribution.counts,
+        ),
       ).toBe(true);
     }
   });

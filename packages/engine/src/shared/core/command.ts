@@ -145,6 +145,10 @@ import { setEquippedSkills } from "../../core/heroes/hero-loadout";
 import type { SetEquippedSkillsCommand } from "../../core/heroes/hero-loadout";
 import { applyDungeonCommand } from "../dungeon/dungeon";
 import { summarizeDungeonQuest, resolveFundraiserGold } from "../dungeon/dungeon-quest";
+import {
+  FAMILY_TRINKETS_RETURN_CHOICE,
+  resolveFamilyTrinketsReturn,
+} from "../../warrens/quests/p003-family-trinkets";
 import { restDungeon } from "../dungeon/dungeon-rest";
 import {
   chooseProvisionDiscard,
@@ -828,6 +832,10 @@ function dispatchCommand(
     return command.type === "resolveChoice"
       ? resolveFundraiserGold(state, command)
       : rejectBattleCommand(state, "请先完成捐献选择");
+  if (state.dungeon?.pending?.id.startsWith(FAMILY_TRINKETS_RETURN_CHOICE))
+    return command.type === "resolveChoice"
+      ? resolveFamilyTrinketsReturn(state, command.choiceId, command.optionId)
+      : rejectBattleCommand(state, "请先完成饰品交还选择");
   if (command.type === "restDungeon") return restDungeon(state, command);
   if (command.type === "setupForwardCamp") return setupForwardCamp(state, command);
   if (state.dungeon?.pending?.id.startsWith("dungeon-rest:"))

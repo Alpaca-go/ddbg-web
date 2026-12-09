@@ -1,12 +1,22 @@
 import { rejectBattleCommand } from "./battle";
 import type { BattleState } from "./battle";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
-import { drawTrinket, chooseTrinket, trinketOptions } from "../trinkets/trinket-acquisition";
+import {
+  drawTrinket,
+  drawTrinketAtLevel,
+  chooseTrinket,
+  trinketOptions,
+} from "../trinkets/trinket-acquisition";
 import { finishTurn } from "../dungeon/encounter";
 import { triggerBattlePassive } from "./battle-passive";
 import { pressureCasualties, resolveBattlePressure } from "../core/pressure";
 import { endAfterCasualties, removeCasualties } from "../dungeon/encounter";
 import { resolveEldritchVaultChoice } from "../../core/rooms/darkest-03-eldritch-vault-battle";
+import { familyTrinketsLair } from "../../warrens/quests/p003-family-trinkets";
+import { familyTrinketsQuest } from "../../../../data/src/warrens/quests/p003-family-trinkets";
+import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
+import trinketFile from "../../../../data/normalized/corebox/trinket.json";
+import type { LootToken } from "../trinkets/loot";
 
 const heroes = (battle: BattleState) =>
   battle.entities
@@ -160,17 +170,73 @@ export function lootTreasureChest(state: GameState, actorId: string): ApplyResul
   );
 }
 
+/** 入口由 interactLoot 核对当前英雄、行动与同区宝箱。 */
+export function openFamilyTrinketsChest(
+  state: GameState,
+  actorId: string,
+  token: LootToken,
+): ApplyResult {
+  const d = state.dungeon!;
+  const battle = state.battle!;
+  const turn = battle.encounter!.turn;
+  if (turn.type !== "hero" || !battle.trinkets || !battle.loot)
+    return rejectBattleCommand(state, "Family Trinkets：缺少当前拾取行动或饰品牌池");
+  const drawn = drawTrinketAtLevel(
+    battle.trinkets,
+    heroes(battle),
+    actorId,
+    familyTrinketsQuest.trinketLevel,
+    state.seed,
+    battle.rngCursor,
+    normalizedTrinketFileSchema.parse(trinketFile).cards,
+  );
+  if (drawn.status === "refused") return rejectBattleCommand(state, drawn.reason);
+  const result = openBattleTrinketChoice(
+    {
+      ...state,
+      dungeon: {
+        ...d,
+        familyTrinketsByLair: {
+          ...d.familyTrinketsByLair,
+          [d.position]: drawn.pool.incoming!.cardId,
+        },
+      },
+      battle: {
+        ...battle,
+        trinkets: drawn.pool,
+        rngCursor: drawn.cursor,
+        loot: {
+          ...battle.loot,
+          placed: battle.loot.placed.filter((entry) => entry.id !== token.id),
+          claimedIds: [...battle.loot.claimedIds, token.id],
+        },
+        encounter: { ...battle.encounter!, turn: { ...turn, actions: turn.actions - 1 } },
+      },
+    },
+    actorId,
+    "Family Trinkets：巢穴首个宝箱",
+    [{ type: "roomInteractionResolved", actorId, message: "拾取巢穴首个宝箱，抽取一件 II 级饰品" }],
+  );
+  const refusal = result.events.find((event) => event.type === "commandRefused");
+  return refusal ? rejectBattleCommand(state, refusal.message) : result;
+}
+
 export function resolveBattleTrinketChoice(state: GameState, optionId: string): ApplyResult {
   const b = state.battle!;
   if (b.eldritchVaultOffer) return resolveEldritchVaultChoice(state, optionId);
   const pending = b.pending,
     turn = b.encounter?.turn;
+  const d = state.dungeon;
+  const familyChest =
+    d &&
+    familyTrinketsLair(d) &&
+    d.familyTrinketsByLair?.[d.position] === b.trinkets?.incoming?.cardId;
   if (
     pending?.type !== "trinketReward" ||
     turn?.type !== "hero" ||
     turn.actorId !== pending.actorId ||
     !b.trinkets ||
-    !b.lootChestUsed ||
+    (!b.lootChestUsed && !familyChest) ||
     b.trinkets.incoming?.actorId !== pending.actorId
   )
     return rejectBattleCommand(state, "饰品获得上下文无效");

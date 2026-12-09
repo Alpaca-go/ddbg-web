@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { basicQuests } from "./quests/basic-quests";
+import { familyTrinketsQuest } from "../warrens/quests/p003-family-trinkets";
 
 export const questRoomsSchema = z.array(
   z.strictObject({
@@ -149,7 +150,8 @@ export const standardBasicQuestSummarySchema = z
       quest.xpKind === "gold" ||
       quest.xpKind === "camp" ||
       quest.xpKind === "flat" ||
-      quest.xpKind === "broughtBack"
+      quest.xpKind === "broughtBack" ||
+      quest.xpKind === "returnedTrinkets"
     ) {
       ctx.addIssue({ code: "custom", message: "非标准任务摘要身份" });
       return;
@@ -347,6 +349,26 @@ export const wealdSpecialTaskSummarySchema = z
     )
       ctx.addIssue({ code: "custom", message: "Weald 专属任务进度／XP不一致" });
   });
+export const familyTrinketsQuestSummarySchema = z
+  .strictObject({
+    questId: z.literal(familyTrinketsQuest.id),
+    name: z.literal(familyTrinketsQuest.name),
+    clearedRoomIds: z.array(z.string().min(1)),
+    returnedTrinketIds: z.array(z.string().min(1)).max(familyTrinketsQuest.maxReturnedTrinkets),
+    xpPerHero: z.int().nonnegative(),
+    stagecoachXp: z.int().nonnegative(),
+    awarded: z.boolean(),
+  })
+  .superRefine((summary, ctx) => {
+    if (
+      new Set(summary.clearedRoomIds).size !== summary.clearedRoomIds.length ||
+      new Set(summary.returnedTrinketIds).size !== summary.returnedTrinketIds.length ||
+      summary.xpPerHero !== summary.returnedTrinketIds.length ||
+      summary.stagecoachXp !== summary.xpPerHero
+    )
+      ctx.addIssue({ code: "custom", message: "Family Trinkets 交还饰品与待发 XP 不一致" });
+  });
+
 export const dungeonQuestSummarySchema = z.union([
   wealdSpecialTaskSummarySchema,
   scoutQuestSummarySchema,
@@ -363,5 +385,6 @@ export const dungeonQuestSummarySchema = z.union([
   coveShipwrecksQuestSummarySchema,
   coveTaintedTrinketsQuestSummarySchema,
   bossFlatQuestSummarySchema,
+  familyTrinketsQuestSummarySchema,
 ]);
 export type DungeonQuestSummary = z.infer<typeof dungeonQuestSummarySchema>;

@@ -165,10 +165,6 @@
             "count": 1
           },
           {
-            "kind": "treasure",
-            "count": 1
-          },
-          {
             "kind": "curio",
             "count": 2
           },
@@ -188,7 +184,7 @@
         "page": 3
       },
       "rulesVerified": false,
-      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"]
+      "pendingConfirmation": ["巢穴宝箱与饰品交还仍待正式战役验收"]
     },
     {
       "id": "quest:warrens:p004",

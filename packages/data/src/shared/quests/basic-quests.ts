@@ -37,7 +37,8 @@ export type QuestXpKind =
   | "dark"
   | "camp"
   | "flat"
-  | "broughtBack";
+  | "broughtBack"
+  | "returnedTrinkets";
 
 /** 卡面「1 XP / Necrotic Fungus brought back」计数对象（非清房）。 */
 export type QuestBroughtBackSubject = "necroticFungus";
@@ -224,6 +225,7 @@ export function questPrintedXpCap(
   options?: QuestPrintedXpCapOptions,
 ): number {
   if (quest.xpKind === "flat") return quest.flatXp;
+  if (quest.xpKind === "returnedTrinkets") return quest.maxReturnedTrinkets;
   if (quest.xpKind === "gold" || quest.xpKind === "camp") return 3;
   if (quest.xpKind === "broughtBack") {
     const count = options?.broughtBackCount;

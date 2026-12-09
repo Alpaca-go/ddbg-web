@@ -94,7 +94,9 @@ export function ScoutingPanel({
           ? { flatXp: quest.flatXp }
           : quest.xpKind === "broughtBack"
             ? { roomsPerXp: quest.roomsPerXp }
-            : { roomsPerXp: quest.roomsPerXp, maxRooms: quest.maxRooms }),
+            : quest.xpKind === "returnedTrinkets"
+              ? {}
+              : { roomsPerXp: quest.roomsPerXp, maxRooms: quest.maxRooms }),
       }
     : null;
 

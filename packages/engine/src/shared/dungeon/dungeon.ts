@@ -340,6 +340,8 @@ export type DungeonState = {
   readonly whisperingWoodsQuest?: true;
   readonly wealdHigherQuestOffers?: true | "tasks-v1";
   readonly warrensLevelOneQuests?: true;
+  readonly familyTrinketsByLair?: Readonly<Record<string, string>>;
+  readonly familyTrinketsReturned?: readonly string[];
   readonly wealdViragoKills?: number;
   readonly wealdBurnedOakRoomIds?: readonly string[];
   readonly wealdSecuredRoomCardIds?: readonly string[];

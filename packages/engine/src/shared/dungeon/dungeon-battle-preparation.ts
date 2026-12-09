@@ -16,6 +16,7 @@ import {
   readSetAsideRoomCardIds,
 } from "./dungeon-objective";
 import { expeditionRoomDeckWithoutSetAside } from "./expedition-room-catalog";
+import { familyTrinketsLair } from "../../warrens/quests/p003-family-trinkets";
 
 /** 遗迹普通房间完整洗牌，取顶牌再匹配板块；不替换未获批房间。 */
 export function prepareDungeonBattle(state: GameState): ApplyResult {
@@ -68,16 +69,19 @@ export function prepareDungeonBattle(state: GameState): ApplyResult {
       cursor++;
     }
   }
-  const index = wealdTaskActive(state, 10)
-    ? deck.findIndex((id) => {
-        const tile = readExpeditionRoomTile(
-          pool.find((card) => card.id === id),
-          d,
-        );
-        return tile.status === "matched" && (tile.deployment.lootAreas?.length ?? 0) > 0;
-      })
-    : 0;
-  if (index < 0) return refuse("Lost Supplies：有宝箱的房间牌已用尽");
+  const familyTrinkets = familyTrinketsLair(d);
+  const index =
+    familyTrinkets || wealdTaskActive(state, 10)
+      ? deck.findIndex((id) => {
+          const tile = readExpeditionRoomTile(
+            pool.find((card) => card.id === id),
+            d,
+          );
+          return tile.status === "matched" && (tile.deployment.lootAreas?.length ?? 0) > 0;
+        })
+      : 0;
+  if (index < 0)
+    return refuse(`${familyTrinkets ? "Family Trinkets" : "Lost Supplies"}：有宝箱的房间牌已用尽`);
   const cardId = deck.splice(index, 1)[0]!;
   const card = pool.find((card) => card.id === cardId)!;
   const selected = readExpeditionRoomTile(card, d);
