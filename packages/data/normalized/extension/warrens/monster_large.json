@@ -8,9 +8,9 @@
     "dictionary": "dictionary/icon-dictionary-v1.8.json"
   },
   "stats": {
-    "cards": 1,
+    "cards": 2,
     "verified": 0,
-    "unverified": 1
+    "unverified": 2
   },
   "cards": [
     {
@@ -645,6 +645,52 @@
         "value": null,
         "naming": "confirmed"
       },
+      "rules": {
+        "warrensProfile": {
+          "cardId": "monster_large:warrens:p001",
+          "name": "Swinetaur",
+          "life": 40,
+          "pages": [1],
+          "level": 2,
+          "dodge": 1,
+          "speed": 2,
+          "stanceSlots": 2,
+          "stanceGroups": [
+            {
+              "stances": ["ranged", "support"],
+              "rollTable": [
+                {
+                  "min": 1,
+                  "max": 5,
+                  "skill": 1
+                },
+                {
+                  "min": 6,
+                  "max": 10,
+                  "skill": 2
+                }
+              ]
+            },
+            {
+              "stances": ["aggressive", "defensive"],
+              "rollTable": [
+                {
+                  "min": 1,
+                  "max": 5,
+                  "skill": 3
+                },
+                {
+                  "min": 6,
+                  "max": 10,
+                  "skill": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "dodge": 1,
+      "speed": 2,
       "resistances": [
         {
           "iconId": "1fd9f6ec6d",
@@ -973,7 +1019,29 @@
                 "text": " Pull 1"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "warrensAttack": {
+              "cardId": "monster_large:warrens:p001",
+              "slot": 1,
+              "name": "Pig Spear",
+              "target": "Crowded",
+              "crit": 1,
+              "criticalDamage": 11,
+              "acc": 9,
+              "damage": 6,
+              "range": 1,
+              "targets": 4,
+              "effects": [
+                {
+                  "type": "shuffle",
+                  "scope": "self",
+                  "direction": "pull",
+                  "distance": 1
+                }
+              ]
+            }
+          }
         },
         {
           "slot": 2,
@@ -1273,7 +1341,35 @@
                 "text": " 1t"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "warrensAttack": {
+              "cardId": "monster_large:warrens:p001",
+              "slot": 2,
+              "name": "Boar Rush",
+              "target": "Furthest",
+              "crit": 2,
+              "criticalDamage": 17,
+              "acc": 9,
+              "damage": 11,
+              "range": 2,
+              "targets": 1,
+              "effects": [
+                {
+                  "type": "shuffle",
+                  "scope": "self",
+                  "direction": "pull",
+                  "distance": 2
+                },
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "stun",
+                  "duration": 1
+                }
+              ]
+            }
+          }
         },
         {
           "slot": 3,
@@ -1573,7 +1669,35 @@
                 "text": " 1t"
               }
             ]
-          ]
+          ],
+          "rules": {
+            "warrensAttack": {
+              "cardId": "monster_large:warrens:p001",
+              "slot": 3,
+              "name": "Trot Retreat",
+              "target": "Closest",
+              "crit": 1,
+              "criticalDamage": 10,
+              "acc": 8,
+              "damage": 7,
+              "range": 1,
+              "targets": 1,
+              "effects": [
+                {
+                  "type": "shuffle",
+                  "scope": "self",
+                  "direction": "push",
+                  "distance": 2
+                },
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "stun",
+                  "duration": 1
+                }
+              ]
+            }
+          }
         }
       ],
       "footer_lines": [
@@ -1881,6 +2005,1654 @@
             }
           }
         ]
+      ],
+      "stanceGroups": [
+        {
+          "stances": ["ranged", "support"],
+          "rollTable": [
+            {
+              "min": 1,
+              "max": 5,
+              "skill": 1
+            },
+            {
+              "min": 6,
+              "max": 10,
+              "skill": 2
+            }
+          ]
+        },
+        {
+          "stances": ["aggressive", "defensive"],
+          "rollTable": [
+            {
+              "min": 1,
+              "max": 5,
+              "skill": 3
+            },
+            {
+              "min": 6,
+              "max": 10,
+              "skill": 1
+            }
+          ]
+        }
+      ],
+      "back_texts": []
+    },
+    {
+      "id": "monster_large:warrens:p008",
+      "pages": [8],
+      "copies": 1,
+      "name": "Large Carrion Eater",
+      "level": 2,
+      "type_position_raw": "Beast - Front - Large",
+      "type_position_tags": ["Beast", "Front", "Large"],
+      "copy_variants": [],
+      "front_icons": [
+        {
+          "iconId": "1f5d70530d",
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "dodge",
+          "kind": "other",
+          "meaning_en": "Dodge (value printed next)",
+          "meaning_zh": "闪避（后接数值）",
+          "value": null,
+          "naming": "confirmed"
+        },
+        {
+          "iconId": "56ea9289ab",
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "level_badge",
+          "kind": "other",
+          "meaning_en": "Level badge (trinkets/boss/quest)",
+          "meaning_zh": "等级徽章（饰品/Boss/任务）",
+          "value": null,
+          "naming": "confirmed"
+        },
+        {
+          "iconId": "c62d8b02b3",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "ed3571b02c",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "90f31e3c26",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "6c12667a2a",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "e0efaa8567",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "4648c9e5ec",
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "speed",
+          "kind": "other",
+          "meaning_en": "Speed (movement)",
+          "meaning_zh": "速度（移动）",
+          "value": null,
+          "naming": "confirmed"
+        },
+        {
+          "iconId": "f7e863bff1",
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "life",
+          "kind": "other",
+          "meaning_en": "Life (HP) – number inside",
+          "meaning_zh": "生命值（图标内数字）",
+          "value": null,
+          "naming": "confirmed"
+        },
+        {
+          "iconId": "c530ee1106",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "c530ee1106",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "4eff074330",
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "range",
+          "kind": "other",
+          "meaning_en": "Range",
+          "meaning_zh": "射程",
+          "value": null,
+          "naming": "confirmed"
+        },
+        {
+          "iconId": "4eff074330",
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "range",
+          "kind": "other",
+          "meaning_en": "Range",
+          "meaning_zh": "射程",
+          "value": null,
+          "naming": "confirmed"
+        },
+        {
+          "iconId": "76c992b316",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "76c992b316",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "a94f653061",
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "damage",
+          "kind": "damage_type",
+          "meaning_en": "Damage (value printed inside)",
+          "meaning_zh": "伤害（图标内数字为伤害值）",
+          "value": 2,
+          "naming": "confirmed"
+        },
+        {
+          "iconId": "a94f653061",
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "damage",
+          "kind": "damage_type",
+          "meaning_en": "Damage (value printed inside)",
+          "meaning_zh": "伤害（图标内数字为伤害值）",
+          "value": 2,
+          "naming": "confirmed"
+        },
+        {
+          "iconId": "a94f653061",
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "damage",
+          "kind": "damage_type",
+          "meaning_en": "Damage (value printed inside)",
+          "meaning_zh": "伤害（图标内数字为伤害值）",
+          "value": 2,
+          "naming": "confirmed"
+        },
+        {
+          "iconId": "a94f653061",
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "damage",
+          "kind": "damage_type",
+          "meaning_en": "Damage (value printed inside)",
+          "meaning_zh": "伤害（图标内数字为伤害值）",
+          "value": 2,
+          "naming": "confirmed"
+        },
+        {
+          "iconId": "1f0d3ea72b",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "1f0d3ea72b",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "a94f653061",
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "damage",
+          "kind": "damage_type",
+          "meaning_en": "Damage (value printed inside)",
+          "meaning_zh": "伤害（图标内数字为伤害值）",
+          "value": 2,
+          "naming": "confirmed"
+        },
+        {
+          "iconId": "4eacc949a3",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "519d5e2d75",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "1ebe37024a",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "1ebe37024a",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "f4d84068a2",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "f4d84068a2",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "be477a0715",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "25fa697026",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "008b352b2d",
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "stance_aggressive_unlit",
+          "kind": "position",
+          "meaning_en": "Stance: Aggressive (sword) – unlit (PvP card top row) / large-monster row",
+          "meaning_zh": "站位：进攻（未点亮，PvP卡顶行/大型怪物行）",
+          "value": null,
+          "naming": "confirmed"
+        },
+        {
+          "iconId": "cc43dc238b",
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "stance_defensive_large_monster",
+          "kind": "position",
+          "meaning_en": "Stance: Defensive (shield) – large monster",
+          "meaning_zh": "站位：防御（大型怪）",
+          "value": null,
+          "naming": "confirmed"
+        },
+        {
+          "iconId": "42c2d59e59",
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "stance_ranged_large_monster",
+          "kind": "position",
+          "meaning_en": "Stance: Ranged (arrows) – large monster",
+          "meaning_zh": "站位：远程（大型怪）",
+          "value": null,
+          "naming": "confirmed"
+        },
+        {
+          "iconId": "5a1ae218a7",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "c99190c354",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "7f4ed77130",
+          "in_dictionary": true,
+          "status": "decor",
+          "key": "decor",
+          "kind": "decor",
+          "meaning_en": "Decor / not an icon",
+          "meaning_zh": "装饰 / 非图标",
+          "value": null,
+          "naming": "decor"
+        },
+        {
+          "iconId": "bcaf8600be",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "bf56fec65f",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "8b5ce59f3a",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "2777bdcc5b",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "e8402e9734",
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "d10",
+          "kind": "dice_face",
+          "meaning_en": "Ten-sided die roll (range follows)",
+          "meaning_zh": "十面骰判定（后接范围）",
+          "value": null,
+          "naming": "confirmed"
+        },
+        {
+          "iconId": "a6bb9cc289",
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "d10",
+          "kind": "dice_face",
+          "meaning_en": "Ten-sided die roll (range follows)",
+          "meaning_zh": "十面骰判定（后接范围）",
+          "value": null,
+          "naming": "confirmed"
+        },
+        {
+          "iconId": "a6bb9cc289",
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "d10",
+          "kind": "dice_face",
+          "meaning_en": "Ten-sided die roll (range follows)",
+          "meaning_zh": "十面骰判定（后接范围）",
+          "value": null,
+          "naming": "confirmed"
+        },
+        {
+          "iconId": "e8402e9734",
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "d10",
+          "kind": "dice_face",
+          "meaning_en": "Ten-sided die roll (range follows)",
+          "meaning_zh": "十面骰判定（后接范围）",
+          "value": null,
+          "naming": "confirmed"
+        },
+        {
+          "iconId": "8b5ce59f3a",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        }
+      ],
+      "back_icons": [],
+      "issues": [],
+      "verification": {
+        "unverified": true,
+        "reasons": [
+          "icon:1ebe37024a",
+          "icon:1f0d3ea72b",
+          "icon:25fa697026",
+          "icon:2777bdcc5b",
+          "icon:4eacc949a3",
+          "icon:519d5e2d75",
+          "icon:5a1ae218a7",
+          "icon:6c12667a2a",
+          "icon:76c992b316",
+          "icon:8b5ce59f3a",
+          "icon:90f31e3c26",
+          "icon:bcaf8600be",
+          "icon:be477a0715",
+          "icon:bf56fec65f",
+          "icon:c530ee1106",
+          "icon:c62d8b02b3",
+          "icon:c99190c354",
+          "icon:e0efaa8567",
+          "icon:ed3571b02c",
+          "icon:f4d84068a2"
+        ]
+      },
+      "life": 33,
+      "life_icon": {
+        "iconId": "f7e863bff1",
+        "in_dictionary": true,
+        "status": "confirmed",
+        "key": "life",
+        "kind": "other",
+        "meaning_en": "Life (HP) – number inside",
+        "meaning_zh": "生命值（图标内数字）",
+        "value": null,
+        "naming": "confirmed"
+      },
+      "rules": {
+        "warrensProfile": {
+          "cardId": "monster_large:warrens:p008",
+          "name": "Large Carrion Eater",
+          "life": 33,
+          "pages": [8],
+          "level": 2,
+          "dodge": 1,
+          "speed": 2,
+          "stanceSlots": 2,
+          "stanceGroups": [
+            {
+              "stances": ["aggressive", "defensive", "ranged", "support"],
+              "rollTable": [
+                {
+                  "min": 1,
+                  "max": 5,
+                  "skill": 1
+                },
+                {
+                  "min": 6,
+                  "max": 10,
+                  "skill": 2
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "dodge": 1,
+      "speed": 2,
+      "resistances": [
+        {
+          "iconId": "90f31e3c26",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "e0efaa8567",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        }
+      ],
+      "immunities": [
+        {
+          "iconId": "6c12667a2a",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        }
+      ],
+      "header_unlabeled_numbers": [
+        {
+          "text": "1",
+          "numeric": 1,
+          "anchor": {
+            "type": "beside_icon",
+            "left_icon": null,
+            "inside_icon": {
+              "iconId": "1f5d70530d",
+              "in_dictionary": true,
+              "status": "confirmed",
+              "key": "dodge",
+              "kind": "other",
+              "meaning_en": "Dodge (value printed next)",
+              "meaning_zh": "闪避（后接数值）",
+              "value": null,
+              "naming": "confirmed"
+            }
+          }
+        }
+      ],
+      "skills": [
+        {
+          "slot": 1,
+          "name": "Weaken Prey",
+          "target": "Closest",
+          "printed_labels": [
+            {
+              "label": "Crit",
+              "raw": "Crit 1",
+              "value": 1
+            },
+            {
+              "label": "Acc",
+              "raw": "Acc 10",
+              "value": 10
+            }
+          ],
+          "unlabeled_numbers": [
+            {
+              "text": "6",
+              "numeric": 6,
+              "anchor": {
+                "type": "printed_label",
+                "label": "Crit"
+              }
+            },
+            {
+              "text": "4",
+              "numeric": 4,
+              "anchor": {
+                "type": "printed_label",
+                "label": "Acc"
+              }
+            },
+            {
+              "text": "1",
+              "numeric": 1,
+              "anchor": {
+                "type": "beside_icon",
+                "left_icon": {
+                  "iconId": "4eff074330",
+                  "in_dictionary": true,
+                  "status": "confirmed",
+                  "key": "range",
+                  "kind": "other",
+                  "meaning_en": "Range",
+                  "meaning_zh": "射程",
+                  "value": null,
+                  "naming": "confirmed"
+                },
+                "inside_icon": null
+              }
+            }
+          ],
+          "effect_lines": [
+            [
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "1ebe37024a",
+                  "in_dictionary": false,
+                  "status": null,
+                  "key": null,
+                  "kind": null,
+                  "meaning_en": null,
+                  "meaning_zh": null,
+                  "value": null,
+                  "naming": "unverified"
+                }
+              },
+              {
+                "type": "text",
+                "text": " "
+              },
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "4eacc949a3",
+                  "in_dictionary": false,
+                  "status": null,
+                  "key": null,
+                  "kind": null,
+                  "meaning_en": null,
+                  "meaning_zh": null,
+                  "value": null,
+                  "naming": "unverified"
+                }
+              },
+              {
+                "type": "text",
+                "text": " 2t , "
+              },
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "1f0d3ea72b",
+                  "in_dictionary": false,
+                  "status": null,
+                  "key": null,
+                  "kind": null,
+                  "meaning_en": null,
+                  "meaning_zh": null,
+                  "value": null,
+                  "naming": "unverified"
+                }
+              },
+              {
+                "type": "text",
+                "text": " 2t"
+              }
+            ]
+          ],
+          "lines": [
+            [
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "c530ee1106",
+                  "in_dictionary": false,
+                  "status": null,
+                  "key": null,
+                  "kind": null,
+                  "meaning_en": null,
+                  "meaning_zh": null,
+                  "value": null,
+                  "naming": "unverified"
+                }
+              },
+              {
+                "type": "text",
+                "text": " 1 Weaken Prey "
+              },
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "4eff074330",
+                  "in_dictionary": true,
+                  "status": "confirmed",
+                  "key": "range",
+                  "kind": "other",
+                  "meaning_en": "Range",
+                  "meaning_zh": "射程",
+                  "value": null,
+                  "naming": "confirmed"
+                }
+              },
+              {
+                "type": "text",
+                "text": " Closest 1 "
+              },
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "76c992b316",
+                  "in_dictionary": false,
+                  "status": null,
+                  "key": null,
+                  "kind": null,
+                  "meaning_en": null,
+                  "meaning_zh": null,
+                  "value": null,
+                  "naming": "unverified"
+                }
+              }
+            ],
+            [
+              {
+                "type": "text",
+                "text": "Crit 1 "
+              },
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "a94f653061",
+                  "in_dictionary": true,
+                  "status": "confirmed",
+                  "key": "damage",
+                  "kind": "damage_type",
+                  "meaning_en": "Damage (value printed inside)",
+                  "meaning_zh": "伤害（图标内数字为伤害值）",
+                  "value": 2,
+                  "naming": "confirmed"
+                }
+              },
+              {
+                "type": "text",
+                "text": " 6 Acc 10 "
+              },
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "a94f653061",
+                  "in_dictionary": true,
+                  "status": "confirmed",
+                  "key": "damage",
+                  "kind": "damage_type",
+                  "meaning_en": "Damage (value printed inside)",
+                  "meaning_zh": "伤害（图标内数字为伤害值）",
+                  "value": 2,
+                  "naming": "confirmed"
+                }
+              },
+              {
+                "type": "text",
+                "text": " 4"
+              }
+            ],
+            [
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "1ebe37024a",
+                  "in_dictionary": false,
+                  "status": null,
+                  "key": null,
+                  "kind": null,
+                  "meaning_en": null,
+                  "meaning_zh": null,
+                  "value": null,
+                  "naming": "unverified"
+                }
+              },
+              {
+                "type": "text",
+                "text": " "
+              },
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "4eacc949a3",
+                  "in_dictionary": false,
+                  "status": null,
+                  "key": null,
+                  "kind": null,
+                  "meaning_en": null,
+                  "meaning_zh": null,
+                  "value": null,
+                  "naming": "unverified"
+                }
+              },
+              {
+                "type": "text",
+                "text": " 2t , "
+              },
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "1f0d3ea72b",
+                  "in_dictionary": false,
+                  "status": null,
+                  "key": null,
+                  "kind": null,
+                  "meaning_en": null,
+                  "meaning_zh": null,
+                  "value": null,
+                  "naming": "unverified"
+                }
+              },
+              {
+                "type": "text",
+                "text": " 2t"
+              }
+            ]
+          ],
+          "rules": {
+            "warrensAttack": {
+              "cardId": "monster_large:warrens:p008",
+              "slot": 1,
+              "name": "Weaken Prey",
+              "target": "Closest",
+              "crit": 1,
+              "criticalDamage": 6,
+              "acc": 10,
+              "damage": 4,
+              "range": 1,
+              "targets": 1,
+              "effects": [
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "debuff",
+                  "duration": 2
+                },
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "mark",
+                  "duration": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "slot": 2,
+          "name": "Tentacle Devour",
+          "target": "Closest",
+          "printed_labels": [
+            {
+              "label": "Crit",
+              "raw": "Crit 2",
+              "value": 2
+            },
+            {
+              "label": "Acc",
+              "raw": "Acc 10",
+              "value": 10
+            }
+          ],
+          "unlabeled_numbers": [
+            {
+              "text": "16",
+              "numeric": 16,
+              "anchor": {
+                "type": "printed_label",
+                "label": "Crit"
+              }
+            },
+            {
+              "text": "10",
+              "numeric": 10,
+              "anchor": {
+                "type": "printed_label",
+                "label": "Acc"
+              }
+            },
+            {
+              "text": "1",
+              "numeric": 1,
+              "anchor": {
+                "type": "beside_icon",
+                "left_icon": {
+                  "iconId": "4eff074330",
+                  "in_dictionary": true,
+                  "status": "confirmed",
+                  "key": "range",
+                  "kind": "other",
+                  "meaning_en": "Range",
+                  "meaning_zh": "射程",
+                  "value": null,
+                  "naming": "confirmed"
+                },
+                "inside_icon": null
+              }
+            }
+          ],
+          "effect_lines": [
+            [
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "1ebe37024a",
+                  "in_dictionary": false,
+                  "status": null,
+                  "key": null,
+                  "kind": null,
+                  "meaning_en": null,
+                  "meaning_zh": null,
+                  "value": null,
+                  "naming": "unverified"
+                }
+              },
+              {
+                "type": "text",
+                "text": " "
+              },
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "a94f653061",
+                  "in_dictionary": true,
+                  "status": "confirmed",
+                  "key": "damage",
+                  "kind": "damage_type",
+                  "meaning_en": "Damage (value printed inside)",
+                  "meaning_zh": "伤害（图标内数字为伤害值）",
+                  "value": 2,
+                  "naming": "confirmed"
+                }
+              },
+              {
+                "type": "text",
+                "text": " +5 vs "
+              },
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "1f0d3ea72b",
+                  "in_dictionary": false,
+                  "status": null,
+                  "key": null,
+                  "kind": null,
+                  "meaning_en": null,
+                  "meaning_zh": null,
+                  "value": null,
+                  "naming": "unverified"
+                }
+              },
+              {
+                "type": "text",
+                "text": " , "
+              },
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "519d5e2d75",
+                  "in_dictionary": false,
+                  "status": null,
+                  "key": null,
+                  "kind": null,
+                  "meaning_en": null,
+                  "meaning_zh": null,
+                  "value": null,
+                  "naming": "unverified"
+                }
+              },
+              {
+                "type": "text",
+                "text": " 1t"
+              }
+            ]
+          ],
+          "lines": [
+            [
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "c530ee1106",
+                  "in_dictionary": false,
+                  "status": null,
+                  "key": null,
+                  "kind": null,
+                  "meaning_en": null,
+                  "meaning_zh": null,
+                  "value": null,
+                  "naming": "unverified"
+                }
+              },
+              {
+                "type": "text",
+                "text": " 2 Tentacle Devour "
+              },
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "4eff074330",
+                  "in_dictionary": true,
+                  "status": "confirmed",
+                  "key": "range",
+                  "kind": "other",
+                  "meaning_en": "Range",
+                  "meaning_zh": "射程",
+                  "value": null,
+                  "naming": "confirmed"
+                }
+              },
+              {
+                "type": "text",
+                "text": " Closest 1 "
+              },
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "76c992b316",
+                  "in_dictionary": false,
+                  "status": null,
+                  "key": null,
+                  "kind": null,
+                  "meaning_en": null,
+                  "meaning_zh": null,
+                  "value": null,
+                  "naming": "unverified"
+                }
+              }
+            ],
+            [
+              {
+                "type": "text",
+                "text": "Crit 2 "
+              },
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "a94f653061",
+                  "in_dictionary": true,
+                  "status": "confirmed",
+                  "key": "damage",
+                  "kind": "damage_type",
+                  "meaning_en": "Damage (value printed inside)",
+                  "meaning_zh": "伤害（图标内数字为伤害值）",
+                  "value": 2,
+                  "naming": "confirmed"
+                }
+              },
+              {
+                "type": "text",
+                "text": " 16 Acc 10 "
+              },
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "a94f653061",
+                  "in_dictionary": true,
+                  "status": "confirmed",
+                  "key": "damage",
+                  "kind": "damage_type",
+                  "meaning_en": "Damage (value printed inside)",
+                  "meaning_zh": "伤害（图标内数字为伤害值）",
+                  "value": 2,
+                  "naming": "confirmed"
+                }
+              },
+              {
+                "type": "text",
+                "text": " 10"
+              }
+            ],
+            [
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "1ebe37024a",
+                  "in_dictionary": false,
+                  "status": null,
+                  "key": null,
+                  "kind": null,
+                  "meaning_en": null,
+                  "meaning_zh": null,
+                  "value": null,
+                  "naming": "unverified"
+                }
+              },
+              {
+                "type": "text",
+                "text": " "
+              },
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "a94f653061",
+                  "in_dictionary": true,
+                  "status": "confirmed",
+                  "key": "damage",
+                  "kind": "damage_type",
+                  "meaning_en": "Damage (value printed inside)",
+                  "meaning_zh": "伤害（图标内数字为伤害值）",
+                  "value": 2,
+                  "naming": "confirmed"
+                }
+              },
+              {
+                "type": "text",
+                "text": " +5 vs "
+              },
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "1f0d3ea72b",
+                  "in_dictionary": false,
+                  "status": null,
+                  "key": null,
+                  "kind": null,
+                  "meaning_en": null,
+                  "meaning_zh": null,
+                  "value": null,
+                  "naming": "unverified"
+                }
+              },
+              {
+                "type": "text",
+                "text": " , "
+              },
+              {
+                "type": "icon",
+                "icon": {
+                  "iconId": "519d5e2d75",
+                  "in_dictionary": false,
+                  "status": null,
+                  "key": null,
+                  "kind": null,
+                  "meaning_en": null,
+                  "meaning_zh": null,
+                  "value": null,
+                  "naming": "unverified"
+                }
+              },
+              {
+                "type": "text",
+                "text": " 1t"
+              }
+            ]
+          ],
+          "rules": {
+            "warrensAttack": {
+              "cardId": "monster_large:warrens:p008",
+              "slot": 2,
+              "name": "Tentacle Devour",
+              "target": "Closest",
+              "crit": 2,
+              "criticalDamage": 16,
+              "acc": 10,
+              "damage": 10,
+              "range": 1,
+              "targets": 1,
+              "effects": [
+                {
+                  "type": "damageBonus",
+                  "condition": "marked",
+                  "amount": 5
+                },
+                {
+                  "type": "status",
+                  "scope": "target",
+                  "kind": "debuff",
+                  "duration": 1
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "footer_lines": [
+        [
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "a6bb9cc289",
+              "in_dictionary": true,
+              "status": "confirmed",
+              "key": "d10",
+              "kind": "dice_face",
+              "meaning_en": "Ten-sided die roll (range follows)",
+              "meaning_zh": "十面骰判定（后接范围）",
+              "value": null,
+              "naming": "confirmed"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "f4d84068a2",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "7f4ed77130",
+              "in_dictionary": true,
+              "status": "decor",
+              "key": "decor",
+              "kind": "decor",
+              "meaning_en": "Decor / not an icon",
+              "meaning_zh": "装饰 / 非图标",
+              "value": null,
+              "naming": "decor"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "a6bb9cc289",
+              "in_dictionary": true,
+              "status": "confirmed",
+              "key": "d10",
+              "kind": "dice_face",
+              "meaning_en": "Ten-sided die roll (range follows)",
+              "meaning_zh": "十面骰判定（后接范围）",
+              "value": null,
+              "naming": "confirmed"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "f4d84068a2",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "bcaf8600be",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "e8402e9734",
+              "in_dictionary": true,
+              "status": "confirmed",
+              "key": "d10",
+              "kind": "dice_face",
+              "meaning_en": "Ten-sided die roll (range follows)",
+              "meaning_zh": "十面骰判定（后接范围）",
+              "value": null,
+              "naming": "confirmed"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "be477a0715",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "bf56fec65f",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "e8402e9734",
+              "in_dictionary": true,
+              "status": "confirmed",
+              "key": "d10",
+              "kind": "dice_face",
+              "meaning_en": "Ten-sided die roll (range follows)",
+              "meaning_zh": "十面骰判定（后接范围）",
+              "value": null,
+              "naming": "confirmed"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "25fa697026",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "c99190c354",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "2777bdcc5b",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "8b5ce59f3a",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " 2 1 "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "8b5ce59f3a",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " 6-10 1-5 "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "008b352b2d",
+              "in_dictionary": true,
+              "status": "confirmed",
+              "key": "stance_aggressive_unlit",
+              "kind": "position",
+              "meaning_en": "Stance: Aggressive (sword) – unlit (PvP card top row) / large-monster row",
+              "meaning_zh": "站位：进攻（未点亮，PvP卡顶行/大型怪物行）",
+              "value": null,
+              "naming": "confirmed"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "cc43dc238b",
+              "in_dictionary": true,
+              "status": "confirmed",
+              "key": "stance_defensive_large_monster",
+              "kind": "position",
+              "meaning_en": "Stance: Defensive (shield) – large monster",
+              "meaning_zh": "站位：防御（大型怪）",
+              "value": null,
+              "naming": "confirmed"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "42c2d59e59",
+              "in_dictionary": true,
+              "status": "confirmed",
+              "key": "stance_ranged_large_monster",
+              "kind": "position",
+              "meaning_en": "Stance: Ranged (arrows) – large monster",
+              "meaning_zh": "站位：远程（大型怪）",
+              "value": null,
+              "naming": "confirmed"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "5a1ae218a7",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          }
+        ]
+      ],
+      "stanceGroups": [
+        {
+          "stances": ["aggressive", "defensive", "ranged", "support"],
+          "rollTable": [
+            {
+              "min": 1,
+              "max": 5,
+              "skill": 1
+            },
+            {
+              "min": 6,
+              "max": 10,
+              "skill": 2
+            }
+          ]
+        }
       ],
       "back_texts": []
     }

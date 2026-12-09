@@ -29,7 +29,7 @@
             {
               "slot": 1,
               "name": "Obliterate Body",
-              "target": "closest",
+              "target": "markedClosest",
               "range": 1,
               "maxTargets": 1,
               "crit": 1,
@@ -38,8 +38,8 @@
               "damage": 9,
               "effects": [
                 {
-                  "kind": "pendingIcon",
-                  "note": "Printed +7 vs Marked"
+                  "kind": "damageBonusVsMarked",
+                  "amount": 9
                 }
               ]
             },
@@ -48,12 +48,17 @@
               "name": "Obliterate Masses",
               "target": "crowded",
               "range": 1,
-              "maxTargets": 1,
+              "maxTargets": 2,
               "crit": 1,
               "critDamage": 12,
-              "accuracy": 10,
+              "accuracy": 11,
               "damage": 7,
-              "effects": []
+              "effects": [
+                {
+                  "kind": "damageBonusVsMarked",
+                  "amount": 7
+                }
+              ]
             },
             {
               "slot": 3,
@@ -63,14 +68,9 @@
               "maxTargets": 1,
               "crit": 1,
               "critDamage": 14,
-              "accuracy": 8,
+              "accuracy": 9,
               "damage": 9,
-              "effects": [
-                {
-                  "kind": "pendingIcon",
-                  "note": "Printed +5 vs Marked"
-                }
-              ]
+              "effects": []
             }
           ],
           "selection": [
@@ -121,8 +121,8 @@
                   "distance": 1
                 },
                 {
-                  "kind": "pendingIcon",
-                  "note": "Mark 1t"
+                  "kind": "mark",
+                  "duration": 1
                 }
               ]
             },
@@ -142,8 +142,8 @@
                   "distance": 1
                 },
                 {
-                  "kind": "pendingIcon",
-                  "note": "Mark 1t"
+                  "kind": "mark",
+                  "duration": 1
                 }
               ]
             }
@@ -208,7 +208,7 @@
             {
               "slot": 1,
               "name": "Obliterate Body",
-              "target": "closest",
+              "target": "markedClosest",
               "range": 1,
               "maxTargets": 1,
               "crit": 1,
@@ -217,8 +217,8 @@
               "damage": 12,
               "effects": [
                 {
-                  "kind": "pendingIcon",
-                  "note": "Printed +7 vs Marked"
+                  "kind": "damageBonusVsMarked",
+                  "amount": 12
                 }
               ]
             },
@@ -227,12 +227,17 @@
               "name": "Obliterate Masses",
               "target": "crowded",
               "range": 1,
-              "maxTargets": 1,
+              "maxTargets": 2,
               "crit": 1,
               "critDamage": 15,
               "accuracy": 12,
               "damage": 9,
-              "effects": []
+              "effects": [
+                {
+                  "kind": "damageBonusVsMarked",
+                  "amount": 9
+                }
+              ]
             },
             {
               "slot": 3,
@@ -244,12 +249,7 @@
               "critDamage": 20,
               "accuracy": 10,
               "damage": 12,
-              "effects": [
-                {
-                  "kind": "pendingIcon",
-                  "note": "Printed +5 vs Marked"
-                }
-              ]
+              "effects": []
             }
           ],
           "selection": [
@@ -300,8 +300,8 @@
                   "distance": 1
                 },
                 {
-                  "kind": "pendingIcon",
-                  "note": "Mark 1t"
+                  "kind": "mark",
+                  "duration": 1
                 }
               ]
             },
@@ -321,8 +321,8 @@
                   "distance": 1
                 },
                 {
-                  "kind": "pendingIcon",
-                  "note": "Mark 1t"
+                  "kind": "mark",
+                  "duration": 1
                 }
               ]
             }

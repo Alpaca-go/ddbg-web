@@ -10,12 +10,28 @@ import { warrensBossTileStubSchema } from "../../tiles/boss-tile";
 const effectSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("pendingIcon"), note: z.string().min(1) }),
   z.strictObject({ kind: z.literal("selfPush"), distance: z.int().positive() }),
+  z.strictObject({ kind: z.literal("damageBonusVsMarked"), amount: z.int().positive() }),
+  z.strictObject({ kind: z.literal("mark"), duration: z.int().positive() }),
+  z.strictObject({ kind: z.literal("stress"), amount: z.int().positive() }),
 ]);
 
-const skillSchema = z.strictObject({
+const princeSkillSchema = z.strictObject({
   slot: z.int().min(1).max(3),
   name: z.string().min(1),
-  target: z.string().min(1),
+  target: z.enum(["markedClosest", "crowded", "closest"]),
+  range: z.int().nonnegative(),
+  maxTargets: z.int().positive(),
+  crit: z.int().nonnegative(),
+  critDamage: z.int().nonnegative(),
+  accuracy: z.int().nonnegative(),
+  damage: z.int().nonnegative(),
+  effects: z.array(effectSchema),
+});
+
+const wilburSkillSchema = z.strictObject({
+  slot: z.int().min(1).max(2),
+  name: z.string().min(1),
+  target: z.enum(["mostWounded", "crowded"]),
   range: z.int().nonnegative(),
   maxTargets: z.int().positive(),
   crit: z.int().nonnegative(),
@@ -42,7 +58,7 @@ const princeFaceSchema = z.strictObject({
   dodge: z.int().nonnegative(),
   resistances: z.array(z.literal("stun")),
   immunities: z.array(z.literal("bleed")),
-  skills: z.array(skillSchema).length(3),
+  skills: z.array(princeSkillSchema).length(3),
   selection: z.array(z.strictObject({ min: z.int(), max: z.int(), slot: z.int() })).min(1),
 });
 
@@ -63,7 +79,7 @@ const wilburFaceSchema = z.strictObject({
   dodge: z.int().nonnegative(),
   resistances: z.array(z.never()),
   immunities: z.array(z.never()),
-  skills: z.array(skillSchema).length(2),
+  skills: z.array(wilburSkillSchema).length(2),
   selection: z.array(z.strictObject({ min: z.int(), max: z.int(), slot: z.int() })).length(2),
 });
 

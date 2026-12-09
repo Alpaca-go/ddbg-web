@@ -10,6 +10,10 @@ import {
   wealdMonsterAttackSchema,
   wealdMonsterProfileSchema,
 } from "../weald/monsters/monster-rules";
+import {
+  warrensMonsterAttackSchema,
+  warrensMonsterProfileSchema,
+} from "../warrens/monsters/monster-rules";
 
 import { iconStatusSchema } from "./dictionary/schema";
 import { iconIdSchema, levelSchema, pageListSchema } from "./extract/common";
@@ -363,6 +367,7 @@ export const monsterSkillRulesSchema = z.strictObject({
   range: rangeRuleSchema.optional(),
   effects: monsterEffectPlanSchema.optional(),
   wealdAttack: wealdMonsterAttackSchema.optional(),
+  warrensAttack: warrensMonsterAttackSchema.optional(),
   coreAttack: coreMonsterAttackSchema.optional(),
   coreNoAcc: coreMonsterNoAccSchema.optional(),
   coveAttack: coveMonsterAttackSchema.optional(),
@@ -371,6 +376,7 @@ export const monsterSkillRulesSchema = z.strictObject({
 /** 怪物卡级规则（技能级规则在各 skill.rules）。 */
 export const monsterCardRulesSchema = z.strictObject({
   wealdProfile: wealdMonsterProfileSchema.optional(),
+  warrensProfile: warrensMonsterProfileSchema.optional(),
   coveProfile: coveMonsterProfileSchema.optional(),
   /** 已核实的抗性 / 免疫状态种类；空数组表示该栏没有任何图标。 */
   resistances: z

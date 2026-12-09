@@ -37,10 +37,12 @@
           "damage": 8,
           "effects": [
             {
-              "kind": "pendingIcon",
-              "note": "debuff 2t"
+              "kind": "bleed",
+              "amount": 2,
+              "duration": 2
             }
-          ]
+          ],
+          "rollKind": "damage"
         }
       ],
       "selection": [
@@ -77,10 +79,11 @@
           "damage": 3,
           "effects": [
             {
-              "kind": "pendingIcon",
-              "note": "debuff 1t"
+              "kind": "stun",
+              "duration": 1
             }
-          ]
+          ],
+          "rollKind": "damage"
         }
       ],
       "selection": [
@@ -108,14 +111,16 @@
         {
           "slot": 1,
           "name": "Sanguine Stroke",
-          "target": "closest",
-          "range": 2,
-          "maxTargets": 2,
+          "target": "closestMonster",
+          "maxTargets": 1,
           "crit": 2,
-          "critDamage": 11,
           "accuracy": 10,
-          "damage": 6,
-          "effects": []
+          "effects": [],
+          "rollKind": "heal",
+          "rangeMin": 0,
+          "rangeMax": 2,
+          "critHeal": 11,
+          "heal": 6
         }
       ],
       "selection": [
@@ -152,10 +157,12 @@
           "damage": 6,
           "effects": [
             {
-              "kind": "pendingIcon",
-              "note": "blight 2t"
+              "kind": "blight",
+              "amount": 2,
+              "duration": 2
             }
-          ]
+          ],
+          "rollKind": "damage"
         }
       ],
       "selection": [
@@ -176,24 +183,28 @@
     ],
     "threats": {
       "dungeon": {
-        "name": "Big Troubles I",
+        "name": "Big Troubles",
+        "subtitle": "Creeping Sickness I",
         "summary": "Large monster spawn gains Guard 2t",
         "runtimeNote": "recordedOnly"
       },
       "hamlet": {
         "name": "Creeping Sickness I",
+        "subtitle": "Big Troubles",
         "summary": "Wounds on unvisited buildings",
         "runtimeNote": "recordedOnly"
       }
     },
     "dungeonThreatHigher": {
       "II": {
-        "name": "Bigger Troubles II",
+        "name": "Bigger Troubles",
+        "subtitle": "Creeping Sickness II",
         "drawUntilLargeMonster": true,
         "implementDraw": false
       },
       "III": {
-        "name": "Bigger Troubles III",
+        "name": "Huge Troubles",
+        "subtitle": "Creeping Sickness III",
         "drawUntilLargeMonster": true,
         "implementDraw": false
       }

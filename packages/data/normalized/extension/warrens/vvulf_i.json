@@ -36,25 +36,29 @@
           "damage": 1,
           "effects": [
             {
+              "kind": "stun",
+              "duration": 1
+            },
+            {
               "kind": "pendingIcon",
-              "note": "Summon Fusilier + Barrel O'Bombs"
+              "note": "Summon Fusilier + Barrel O'Bombs（待确认）"
             }
           ]
         },
         {
           "slot": 2,
           "name": "Tower Shield",
-          "target": "crowded",
-          "range": 2,
-          "maxTargets": 2,
-          "crit": 0,
-          "critDamage": 2,
-          "accuracy": 10,
-          "damage": 1,
-          "effects": [
+          "kind": "nonCombat",
+          "selfEffects": [
+            {
+              "kind": "guard",
+              "duration": 1
+            }
+          ],
+          "targetEffects": [
             {
               "kind": "pendingIcon",
-              "note": "Summon Fusilier"
+              "note": "Summon Fusilier（待确认）"
             }
           ]
         },
@@ -70,8 +74,8 @@
           "damage": 1,
           "effects": [
             {
-              "kind": "pendingIcon",
-              "note": "Self buff"
+              "kind": "stress",
+              "amount": 1
             }
           ]
         }
@@ -105,13 +109,15 @@
     ],
     "threats": {
       "dungeon": {
-        "name": "Brigand Ambush I",
-        "summary": "Brigand spawn: heroes debuff 1t",
+        "name": "Brigand Ambush",
+        "subtitle": "Stolen Material I",
+        "summary": "When a Brigand is spawned in battle, each Hero suffers Mark 1t.",
         "recordedOnly": true
       },
       "hamlet": {
         "name": "Stolen Material I",
-        "summary": "Building upgrades cost +4",
+        "subtitle": "Brigand Ambush",
+        "summary": "Building upgrades cost +4 gold.",
         "recordedOnly": true
       }
     },
