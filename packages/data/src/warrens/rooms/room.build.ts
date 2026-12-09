@@ -23,8 +23,7 @@ const VERIFIED_EFFECTS: readonly {
   readonly effectAreaBinding: "partial";
 }[] = [
   {
-    summary:
-      "Infectious Mucus：英雄在此结束回合须弃 1 份补给。印刷无「and suffer +1」",
+    summary: "Infectious Mucus：英雄在此结束回合须弃 1 份补给。印刷无「and suffer +1」",
     effectAreaBinding: "partial",
   },
   {

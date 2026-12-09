@@ -139,9 +139,7 @@ export function buildWarrensLevelOneQuestCards(raw: RawFile): WarrensQuestCards 
     throw new Error("需要完整 Warrens 任务 raw");
   if (LEVEL_ONE_REGISTRY.length !== 5) throw new Error("I 级登记表缺失");
   const distributionOnlyPending = ["房间分布专属图标待印核"] as const;
-  const rulesEnteredPending = [
-    "特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核",
-  ] as const;
+  const rulesEnteredPending = ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"] as const;
   const pendingByPage: Record<number, readonly string[]> = {
     1: distributionOnlyPending,
     2: distributionOnlyPending,

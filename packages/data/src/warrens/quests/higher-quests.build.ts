@@ -3,9 +3,7 @@ import type { RawFile } from "../../shared/extract/raw";
 import { WARRENS_QUEST_FRONT, WARRENS_QUEST_BACK } from "./quest-cards";
 import { warrensHigherQuestsSchema } from "./higher-quests";
 
-const RULES_ENTERED_PENDING = [
-  "特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核",
-] as const;
+const RULES_ENTERED_PENDING = ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"] as const;
 const DISTRIBUTION_ONLY_PENDING = ["房间分布专属图标待印核"] as const;
 
 const rows = [

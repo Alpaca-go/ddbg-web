@@ -10,8 +10,16 @@ import type { CurioEffect } from "../../shared/curios/curio";
 
 type Row = readonly [iconId: string, printed: string, effect: CurioEffect];
 const stress: Row = [printIcon("stress", 129), "+1", { type: "stress", amount: 1 }];
-const negative = (id: string): Row => [id, "", { type: "drawQuirk", polarity: "negative", count: 1 }];
-const positive = (id: string): Row => [id, "", { type: "drawQuirk", polarity: "positive", count: 1 }];
+const negative = (id: string): Row => [
+  id,
+  "",
+  { type: "drawQuirk", polarity: "negative", count: 1 },
+];
+const positive = (id: string): Row => [
+  id,
+  "",
+  { type: "drawQuirk", polarity: "positive", count: 1 },
+];
 const blight = (id: string): Row => [
   id,
   "1 · 3t",
