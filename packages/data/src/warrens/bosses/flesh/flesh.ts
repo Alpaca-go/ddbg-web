@@ -63,9 +63,9 @@ const fleshPartSchema = z.strictObject({
   stanceSlots: z.literal(1),
   sharedLife: z.int().positive(),
   speed: z.int().nonnegative(),
-  dodge: z.literal(0),
-  resistances: z.array(z.never()),
-  immunities: z.array(z.never()),
+  dodge: z.int().nonnegative(),
+  resistances: z.array(z.enum(["stun", "bleed", "blight", "debuff"])),
+  immunities: z.array(z.enum(["stun", "shuffle", "bleed", "blight", "debuff"])),
   skills: z.array(fleshSkillSchema).length(1),
   selection: z.array(z.strictObject({ min: z.literal(1), max: z.literal(10), slot: z.literal(1) })),
 });

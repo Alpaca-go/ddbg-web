@@ -19,10 +19,10 @@
       "types": ["human", "large"],
       "stanceSlots": 2,
       "life": 66,
-      "speed": 0,
-      "dodge": 5,
-      "resistances": [],
-      "immunities": [],
+      "speed": 2,
+      "dodge": 0,
+      "resistances": ["blight", "bleed"],
+      "immunities": ["stun", "shuffle"],
       "skills": [
         {
           "slot": 1,

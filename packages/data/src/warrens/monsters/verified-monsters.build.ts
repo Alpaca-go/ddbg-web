@@ -32,6 +32,10 @@ export function attachVerifiedWarrensMonsters(
       rules: {
         ...card.rules,
         warrensProfile: warrensMonsterProfileSchema.parse(profile),
+        resistances: [...profile.resistances],
+        immunities: [...profile.immunities],
+        shuffleResist: profile.shuffleResist,
+        shuffleImmune: profile.shuffleImmune,
       },
       skills: card.skills.map((skill) => {
         const rule = attacks.find((entry) => entry.slot === skill.slot);

@@ -23,10 +23,10 @@
       "types": ["beast", "large"],
       "stanceSlots": 2,
       "life": 84,
-      "speed": 0,
-      "dodge": 8,
-      "resistances": ["stun"],
-      "immunities": ["bleed"],
+      "speed": 1,
+      "dodge": 0,
+      "resistances": [],
+      "immunities": ["stun", "shuffle"],
       "skills": [
         {
           "slot": 1,
@@ -105,9 +105,9 @@
       "types": ["beast", "small"],
       "stanceSlots": 1,
       "life": 11,
-      "speed": 2,
-      "dodge": 8,
-      "resistances": [],
+      "speed": 4,
+      "dodge": 2,
+      "resistances": ["stun"],
       "immunities": [],
       "skills": [
         {

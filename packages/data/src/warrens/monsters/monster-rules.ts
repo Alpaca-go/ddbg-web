@@ -2,6 +2,9 @@ import { z } from "zod";
 import { monsterEffectPlanSchema } from "../../shared/monsters/monster-effects";
 import type { MonsterEffectPlan } from "../../shared/monsters/monster-effects";
 import { monsterStanceGroupsSchema } from "../../shared/monster-stance";
+import { STATUS_KINDS } from "../../shared/status-kinds";
+
+const warrensStatusKindSchema = z.enum(STATUS_KINDS);
 
 /** Kyries 2026-12 Warrens 怪物+Boss 技能逐卡核对稿核准的攻击字段。 */
 export const warrensMonsterProfileSchema = z.strictObject({
@@ -14,6 +17,11 @@ export const warrensMonsterProfileSchema = z.strictObject({
   speed: z.int().nonnegative(),
   stanceSlots: z.union([z.literal(1), z.literal(2)]),
   stanceGroups: monsterStanceGroupsSchema,
+  /** Kyries 裁定抗性 / 免疫（语义种类）；位移用 shuffleResist / shuffleImmune。 */
+  resistances: z.array(warrensStatusKindSchema).default([]),
+  immunities: z.array(warrensStatusKindSchema).default([]),
+  shuffleResist: z.boolean().default(false),
+  shuffleImmune: z.boolean().default(false),
 });
 
 export const warrensMonsterProfileRuleSchema = warrensMonsterProfileSchema;

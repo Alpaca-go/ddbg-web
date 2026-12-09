@@ -20,10 +20,10 @@
       "types": ["eldritch"],
       "stanceSlots": 1,
       "sharedLife": 93,
-      "speed": 1,
-      "dodge": 0,
-      "resistances": [],
-      "immunities": [],
+      "speed": 2,
+      "dodge": 1,
+      "resistances": ["blight", "bleed"],
+      "immunities": ["shuffle"],
       "skills": [
         {
           "slot": 1,
@@ -63,10 +63,10 @@
       "types": ["eldritch"],
       "stanceSlots": 1,
       "sharedLife": 93,
-      "speed": 1,
-      "dodge": 0,
-      "resistances": [],
-      "immunities": [],
+      "speed": 2,
+      "dodge": 1,
+      "resistances": ["stun", "bleed"],
+      "immunities": ["shuffle"],
       "skills": [
         {
           "slot": 1,
@@ -105,10 +105,10 @@
       "types": ["eldritch"],
       "stanceSlots": 1,
       "sharedLife": 93,
-      "speed": 1,
-      "dodge": 0,
-      "resistances": [],
-      "immunities": [],
+      "speed": 3,
+      "dodge": 2,
+      "resistances": ["stun"],
+      "immunities": ["shuffle"],
       "skills": [
         {
           "slot": 1,
@@ -143,10 +143,10 @@
       "types": ["eldritch"],
       "stanceSlots": 1,
       "sharedLife": 93,
-      "speed": 0,
+      "speed": 3,
       "dodge": 0,
-      "resistances": [],
-      "immunities": [],
+      "resistances": ["blight", "bleed", "debuff"],
+      "immunities": ["stun", "shuffle"],
       "skills": [
         {
           "slot": 1,

@@ -21,10 +21,10 @@
           "types": ["human", "large"],
           "stanceSlots": 2,
           "life": 88,
-          "speed": 1,
-          "dodge": 5,
-          "resistances": [],
-          "immunities": [],
+          "speed": 2,
+          "dodge": 1,
+          "resistances": ["blight", "bleed"],
+          "immunities": ["stun", "shuffle"],
           "skills": [
             {
               "slot": 1,
@@ -152,9 +152,9 @@
           "stanceSlots": 2,
           "life": 111,
           "speed": 2,
-          "dodge": 5,
-          "resistances": [],
-          "immunities": [],
+          "dodge": 2,
+          "resistances": ["blight", "bleed"],
+          "immunities": ["stun", "shuffle"],
           "skills": [
             {
               "slot": 1,

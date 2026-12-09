@@ -522,7 +522,7 @@
           "pages": [1, 2, 3],
           "level": 1,
           "dodge": 0,
-          "speed": 2,
+          "speed": 1,
           "stanceSlots": 2,
           "stanceGroups": [
             {
@@ -544,11 +544,19 @@
               "stances": ["ranged", "support"],
               "skill": 2
             }
-          ]
-        }
+          ],
+          "resistances": ["blight"],
+          "immunities": [],
+          "shuffleResist": true,
+          "shuffleImmune": false
+        },
+        "resistances": ["blight"],
+        "immunities": [],
+        "shuffleResist": true,
+        "shuffleImmune": false
       },
       "dodge": 0,
-      "speed": 2,
+      "speed": 1,
       "resistances": [
         {
           "iconId": "6c12667a2a",
@@ -1766,18 +1774,26 @@
           "pages": [4, 5, 6],
           "level": 1,
           "dodge": 1,
-          "speed": 1,
+          "speed": 2,
           "stanceSlots": 1,
           "stanceGroups": [
             {
               "stances": ["aggressive", "defensive", "ranged", "support"],
               "skill": 1
             }
-          ]
-        }
+          ],
+          "resistances": ["bleed"],
+          "immunities": [],
+          "shuffleResist": false,
+          "shuffleImmune": false
+        },
+        "resistances": ["bleed"],
+        "immunities": [],
+        "shuffleResist": false,
+        "shuffleImmune": false
       },
       "dodge": 1,
-      "speed": 1,
+      "speed": 2,
       "resistances": [
         {
           "iconId": "8e56ea0d84",
@@ -2609,18 +2625,26 @@
           "pages": [7, 8, 9],
           "level": 1,
           "dodge": 1,
-          "speed": 1,
+          "speed": 3,
           "stanceSlots": 1,
           "stanceGroups": [
             {
               "stances": ["aggressive", "defensive", "ranged", "support"],
               "skill": 1
             }
-          ]
-        }
+          ],
+          "resistances": ["blight"],
+          "immunities": [],
+          "shuffleResist": false,
+          "shuffleImmune": false
+        },
+        "resistances": ["blight"],
+        "immunities": [],
+        "shuffleResist": false,
+        "shuffleImmune": false
       },
       "dodge": 1,
-      "speed": 1,
+      "speed": 3,
       "resistances": [
         {
           "iconId": "6c12667a2a",
@@ -3678,8 +3702,16 @@
                 }
               ]
             }
-          ]
-        }
+          ],
+          "resistances": ["blight"],
+          "immunities": [],
+          "shuffleResist": false,
+          "shuffleImmune": false
+        },
+        "resistances": ["blight"],
+        "immunities": [],
+        "shuffleResist": false,
+        "shuffleImmune": false
       },
       "dodge": 0,
       "speed": 2,
@@ -5008,18 +5040,26 @@
           "pages": [13, 14, 15],
           "level": 1,
           "dodge": 0,
-          "speed": 1,
+          "speed": 2,
           "stanceSlots": 1,
           "stanceGroups": [
             {
               "stances": ["aggressive", "defensive", "ranged", "support"],
               "skill": 1
             }
-          ]
-        }
+          ],
+          "resistances": ["bleed"],
+          "immunities": ["blight"],
+          "shuffleResist": false,
+          "shuffleImmune": false
+        },
+        "resistances": ["bleed"],
+        "immunities": ["blight"],
+        "shuffleResist": false,
+        "shuffleImmune": false
       },
       "dodge": 0,
-      "speed": 1,
+      "speed": 2,
       "resistances": [
         {
           "iconId": "561e6fc99a",
@@ -7728,8 +7768,16 @@
                 }
               ]
             }
-          ]
-        }
+          ],
+          "resistances": ["stun", "blight"],
+          "immunities": [],
+          "shuffleResist": false,
+          "shuffleImmune": false
+        },
+        "resistances": ["stun", "blight"],
+        "immunities": [],
+        "shuffleResist": false,
+        "shuffleImmune": false
       },
       "dodge": 3,
       "speed": 3,

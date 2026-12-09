@@ -53,9 +53,9 @@ const vvulfFaceSchema = z.strictObject({
   stanceSlots: z.literal(2),
   life: z.int().positive(),
   speed: z.int().nonnegative(),
-  dodge: z.literal(5),
-  resistances: z.array(z.never()),
-  immunities: z.array(z.never()),
+  dodge: z.int().nonnegative(),
+  resistances: z.tuple([z.literal("blight"), z.literal("bleed")]),
+  immunities: z.tuple([z.literal("stun"), z.literal("shuffle")]),
   skills: z.array(vvulfSkillSchema).length(3),
   stanceGroups: monsterStanceGroupsSchema,
 });
