@@ -37,6 +37,8 @@ describe("Warrens 九张普通房间", () => {
     const room1 = built.cards.find((c) => c.number === 1)!;
     expect(room1.name).toBe("Putrid Cellar");
     expect(room1.verifiedEffect?.summary).toContain("补给");
+    expect(room1.verifiedEffect?.runtimeReady).toBe(false);
+    expect(room1.verifiedEffect?.effectAreaBinding).toBe("partial");
     expect(room1.printedLines.join(" ")).not.toMatch(/suffer \+1/);
     const room5 = built.cards.find((c) => c.number === 5)!;
     expect(room5.verifiedEffect?.summary).toContain("Putrid Sewerage");

@@ -6,7 +6,7 @@ import { applySkillHealth } from "../../shared/battle/battle-health";
 import { passiveDamageWounds } from "../../shared/core/passive";
 import { gainNegativeQuirk } from "../../shared/core/conditions";
 import { statusProjection } from "../../shared/core/status";
-import { nextBattleRoll } from "../../shared/battle/battle-roll";
+import type { SkillHealthEffect } from "../../core/heroes/hero-skill";
 import type { WarrensRoomReviewedEffect } from "../../../../data/src/warrens/rooms/room-effect-catalog";
 import { warrensMechanicsActive } from "../mechanics";
 import { readActiveWarrensRoomEffect, warrensRoomEffectActive } from "./room-active-effect";
@@ -78,17 +78,26 @@ function applyBlightToEntity(
   };
 }
 
+/** 位移结算时是否由怪物技能引起；无 shuffleContinuation 时不猜（R-048）。 */
+export function warrensDisplacementFromEnemy(state: GameState): boolean {
+  const cont = state.battle?.shuffleContinuation;
+  if (!cont || cont.type !== "monsterSkillResolved") return false;
+  const actor = state.battle!.entities.find((e) => e.id === cont.actorId);
+  return actor?.side === "monster";
+}
+
 export function applyWarrensSewageOrWater(
   state: GameState,
   entityId: string,
-  fromShuffle: boolean,
+  fromDisplacement: boolean,
 ): ApplyResult | null {
-  if (!warrensMechanicsActive(state)) return null;
+  if (!warrensMechanicsActive(state) || !fromDisplacement || !warrensDisplacementFromEnemy(state))
+    return null;
   const battle = state.battle!;
   const entity = battle.entities.find((e) => e.id === entityId);
   if (!entity || entity.dead) return null;
   const area = battle.areas.find((a) => a.id === entity.areaId);
-  if (area?.warrensToxicSewage) {
+  if (entity.side === "hero" && area?.warrensToxicSewage) {
     const effect = readEffect(state, "toxicSewage");
     if (effect)
       return applyBlightToEntity(
@@ -100,7 +109,7 @@ export function applyWarrensSewageOrWater(
         [],
       );
   }
-  if (area?.warrensBlightedWater && fromShuffle) {
+  if (area?.warrensBlightedWater) {
     const effect = readEffect(state, "blightedWater");
     if (effect)
       return applyBlightToEntity(
@@ -112,7 +121,7 @@ export function applyWarrensSewageOrWater(
         [],
       );
   }
-  if (area?.warrensPutridSewerage) {
+  if (entity.side === "hero" && area?.warrensPutridSewerage) {
     const effect = readEffect(state, "putridSewerage");
     if (!effect) return null;
     const resolution = fixedDamageResolution(entity, "area:warrensPutridSewerage");
@@ -196,8 +205,8 @@ export function endTurnWarrensRoomEffects(
   }
 
   if (
+    actor.side === "hero" &&
     area?.warrensToxicSewage &&
-    (actor.side === "hero" || actor.side === "monster") &&
     turn &&
     "actorId" in turn &&
     turn.actorId === actorId
@@ -214,13 +223,7 @@ export function endTurnWarrensRoomEffects(
       );
   }
 
-  if (
-    actor.side === "hero" &&
-    area?.warrensBlightedWater &&
-    turn &&
-    "actorId" in turn &&
-    turn.actorId === actorId
-  ) {
+  if (area?.warrensBlightedWater && turn && "actorId" in turn && turn.actorId === actorId) {
     const effect = readEffect(state, "blightedWater");
     if (effect)
       return applyBlightToEntity(
@@ -353,8 +356,9 @@ export function applyWarrensFoulThroneBattleStart(state: GameState): ApplyResult
   const effect = readEffect(state, "foulThrone");
   if (!effect) return { state, events: [] };
   const battle = state.battle!;
-  const die = nextBattleRoll(state.seed, battle.rngCursor);
-  const heroFirst = die <= 5;
+  const deck = battle.encounter?.deck;
+  if (!deck?.length) return { state, events: [] };
+  const heroFirst = deck[0] === "hero";
   let entities = battle.entities;
   const events: GameEvent[] = [];
   if (heroFirst) {
@@ -398,23 +402,20 @@ export function applyWarrensFoulThroneBattleStart(state: GameState): ApplyResult
     });
   }
   return {
-    state: {
-      ...state,
-      battle: { ...battle, entities, rngCursor: battle.rngCursor + 1 },
-    },
+    state: { ...state, battle: { ...battle, entities } },
     events,
   };
 }
 
-export function warrensInfectedWeaponryBonus(
+export function adjustWarrensMonsterSkillHealthEffects(
   state: GameState,
   actorId: string,
-  baseDamage: number,
-): { readonly damage: number; readonly events: readonly GameEvent[] } {
+  healthEffects: readonly SkillHealthEffect[],
+): readonly SkillHealthEffect[] {
   if (!warrensMechanicsActive(state) || !warrensRoomEffectActive(state, "infectedWeaponry"))
-    return { damage: baseDamage, events: [] };
+    return healthEffects;
   const effect = readEffect(state, "infectedWeaponry");
-  if (!effect) return { damage: baseDamage, events: [] };
+  if (!effect) return healthEffects;
   const battle = state.battle!;
   const actor = battle.entities.find((e) => e.id === actorId);
   if (
@@ -422,18 +423,18 @@ export function warrensInfectedWeaponryBonus(
     actor.side !== "monster" ||
     !areaTagged(battle, actor.areaId, "warrensInfectedWeaponry")
   )
-    return { damage: baseDamage, events: [] };
-  return {
-    damage: baseDamage + effect.bonusDamage,
-    events: [
-      {
-        type: "passiveTriggered",
-        entityId: actorId,
-        trigger: "warrensInfectedWeaponry",
-        message: `Infected Weaponry：攻击伤害 +${effect.bonusDamage}`,
+    return healthEffects;
+  return healthEffects.map((row) => {
+    if (row.side !== "hero" || row.effect.type !== "wounds" || row.effect.amounts[0] === undefined)
+      return row;
+    return {
+      ...row,
+      effect: {
+        ...row.effect,
+        amounts: [row.effect.amounts[0] + effect.bonusDamage, ...row.effect.amounts.slice(1)],
       },
-    ],
-  };
+    };
+  });
 }
 
 export function applyWarrensInfectedWeaponryBleed(

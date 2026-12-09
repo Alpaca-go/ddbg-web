@@ -1,4 +1,5 @@
 import type { ContentPackId } from "../../../../data/src/shared/content-packs";
+import type { SkillHealthEffect } from "../../core/heroes/hero-skill";
 import type { BattleEntity } from "../battle/battle";
 import type { ApplyResult, GameState } from "./command";
 import { compareCodeUnits } from "./stable-json";
@@ -36,6 +37,12 @@ export type BattlePackHooks = {
   readonly selfShuffleExemptionCardId?: (state: GameState) => string | undefined;
   /** 位移落点后的额外区域伤害或状态触发（如 Cove Sharp Stones）。 */
   readonly afterEntityShuffled?: (state: GameState, entityId: string) => ApplyResult | null;
+  /** 怪物技能生命效果结算前调整伤害量（如 Warrens Infected Weaponry +3）。 */
+  readonly adjustMonsterSkillHealthEffects?: (
+    state: GameState,
+    actorId: string,
+    healthEffects: readonly SkillHealthEffect[],
+  ) => readonly SkillHealthEffect[];
   /** 怪物技能记账后的扩展触发（如 Cove Shambler / Siren / Drowned Crew）。 */
   readonly afterMonsterSkillRecorded?: (
     before: GameState,
@@ -127,6 +134,20 @@ export function readPackSelfShuffleExemptionCardIds(state: GameState): readonly 
     if (id !== undefined) ids.push(id);
   }
   return ids;
+}
+
+export function applyPackMonsterSkillHealthEffects(
+  state: GameState,
+  actorId: string,
+  healthEffects: readonly SkillHealthEffect[],
+): readonly SkillHealthEffect[] {
+  let effects = healthEffects;
+  for (const hooks of listRegisteredBattlePackHooks()) {
+    if (hooks.adjustMonsterSkillHealthEffects) {
+      effects = hooks.adjustMonsterSkillHealthEffects(state, actorId, effects);
+    }
+  }
+  return effects;
 }
 
 export function runPackAfterEntityShuffled(

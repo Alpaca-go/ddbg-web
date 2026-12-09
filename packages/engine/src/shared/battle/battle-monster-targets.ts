@@ -18,6 +18,7 @@ import {
   resolveMonsterSkillEffects,
   readMonsterAttackView,
 } from "../core/monster-skill";
+import { applyPackMonsterSkillHealthEffects } from "../core/pack-hooks";
 import type { ShuffleIntent } from "../core/shuffle";
 import type { MonsterCardView, MonsterCombatState } from "../core/monster-skill";
 import type { PlayMonsterSkillCommand } from "./battle-monster";
@@ -236,12 +237,17 @@ export function playMonsterSkillTargets(
   });
   const damageStoneWindow = beginDamageStoneWindow(state, command, roll, healthEffects, resume);
   if (damageStoneWindow) return damageStoneWindow;
+  const adjustedHealthEffects = applyPackMonsterSkillHealthEffects(
+    state,
+    actor.id,
+    damageStoneHealthEffects(resume, healthEffects),
+  );
   const health = applySkillHealth(
     current,
     entities,
     {
       resolution: representative,
-      healthEffects: damageStoneHealthEffects(resume, healthEffects),
+      healthEffects: adjustedHealthEffects,
     },
     state.seed,
     current.rngCursor + Number(!resume && !noAttackRoll),

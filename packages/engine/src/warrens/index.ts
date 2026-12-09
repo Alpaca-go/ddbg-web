@@ -12,15 +12,14 @@ import {
 } from "./battle/dungeon-battle-setup";
 import { warrensPackSelected } from "./mechanics";
 import { selectWarrensRoomTile, warrensRoomCardFromUnknown } from "./tiles/room-tile-selection";
+import type { MonsterSkillResolvedEvent } from "../shared/core/command";
 import {
+  adjustWarrensMonsterSkillHealthEffects,
+  applyWarrensFoulThroneBattleStart,
   applyWarrensInfectedWeaponryBleed,
   applyWarrensSewageOrWater,
 } from "./rooms/room-effects-runtime";
-import {
-  applyWarrensRoomBattleStart,
-  resolveWarrensMonsterTurnStart,
-  resolveWarrensRoomTurnEnd,
-} from "./rooms/encounter";
+import { resolveWarrensMonsterTurnStart, resolveWarrensRoomTurnEnd } from "./rooms/encounter";
 
 export function registerWarrensBosses() {
   ensureSwinePrinceIBossScriptRegistered();
@@ -31,19 +30,35 @@ export function registerWarrensPackHooks(): void {
   registerBattlePackHooks({
     packId: "warrens",
     afterEntityShuffled: (state, entityId) => applyWarrensSewageOrWater(state, entityId, true),
+    adjustMonsterSkillHealthEffects: adjustWarrensMonsterSkillHealthEffects,
     afterMonsterSkillRecorded: (before, result, actorId, skillSlot, targetMode) => {
-      if (targetMode !== "single" || skillSlot < 0) return result;
-      const resolved = result.events.find((e) => e.type === "monsterSkillResolved");
-      const targetId =
-        resolved?.type === "monsterSkillResolved" ? resolved.resolution.targetId : undefined;
-      if (!targetId) return result;
-      const bleed = applyWarrensInfectedWeaponryBleed(
-        result.state,
-        actorId,
-        targetId,
-        result.events,
-      );
-      return bleed ?? result;
+      if (skillSlot < 0) return result;
+      const targetIds =
+        targetMode === "multiple"
+          ? ((
+              result.events.find((e) => e.type === "monsterSkillTargetsResolved") as
+                import("../shared/core/command").MonsterSkillTargetsResolvedEvent | undefined
+            )?.resolutions.map((r) => r.targetId) ?? [])
+          : result.events.find(
+                (e): e is MonsterSkillResolvedEvent => e.type === "monsterSkillResolved",
+              )?.resolution.targetId
+            ? [
+                result.events.find(
+                  (e): e is MonsterSkillResolvedEvent => e.type === "monsterSkillResolved",
+                )!.resolution.targetId,
+              ]
+            : [];
+      let current = result;
+      for (const targetId of targetIds) {
+        const bleed = applyWarrensInfectedWeaponryBleed(
+          current.state,
+          actorId,
+          targetId,
+          current.events,
+        );
+        if (bleed) current = bleed;
+      }
+      return current;
     },
   });
 
@@ -58,7 +73,7 @@ export function registerWarrensPackHooks(): void {
         events: [...oneBody.events, ...wilbur.events],
       };
     },
-    afterImpendingDoomBattleStart: applyWarrensRoomBattleStart,
+    afterFirstRoundDeckDealt: applyWarrensFoulThroneBattleStart,
     beforeFinishTurnStart: (result, context) =>
       resolveWarrensMonsterTurnStart(result, context.actorId),
     onFinishTurnEarly: (state, actorId, events) => {

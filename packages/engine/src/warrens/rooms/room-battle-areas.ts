@@ -30,7 +30,7 @@ export function applyWarrensRoomEffectToAreas(
 ): readonly BattleArea[] {
   switch (effect.kind) {
     case "infectiousMucus":
-      return areas.map((area) => ({ ...area, warrensInfectiousMucus: true }));
+      return tagAreas(areas, effect.areaIds, { warrensInfectiousMucus: true });
     case "toxicSewage":
       return tagAreas(areas, effect.areaIds, { warrensToxicSewage: true });
     case "trashSearch":

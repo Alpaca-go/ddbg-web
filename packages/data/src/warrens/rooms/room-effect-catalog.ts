@@ -7,7 +7,7 @@ const effectWithRuntimeGate = <const K extends string, T extends z.ZodRawShape>(
 
 export const warrensRoomReviewedEffectSchema = z.discriminatedUnion("kind", [
   effectWithRuntimeGate("infectiousMucus", {
-    wholeRoom: z.literal(true),
+    areaIds: z.tuple([z.literal("A"), z.literal("B"), z.literal("D")]),
   }),
   effectWithRuntimeGate("toxicSewage", {
     areaIds: z.tuple([z.literal("E"), z.literal("F"), z.literal("G"), z.literal("J")]),
@@ -50,7 +50,7 @@ export type WarrensRoomReviewedEffect = z.infer<typeof warrensRoomReviewedEffect
 
 /** 普通房 01–09 已接线效果（跳过 04 Experiment Deposit）。 */
 export const warrensOrdinaryRoomEffects: Readonly<Record<number, WarrensRoomReviewedEffect>> = {
-  1: { kind: "infectiousMucus", runtimeReady: true, wholeRoom: true },
+  1: { kind: "infectiousMucus", runtimeReady: true, areaIds: ["A", "B", "D"] },
   2: {
     kind: "toxicSewage",
     runtimeReady: true,

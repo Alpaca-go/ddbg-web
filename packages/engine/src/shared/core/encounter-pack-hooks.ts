@@ -65,6 +65,8 @@ export type EncounterPackHooks = {
   readonly afterArmyBattleStart?: (state: GameState) => ApplyResult;
   /** 开战：紧接 Heart of Darkness Impending Doom 之后（Cove 房间开战效果）。 */
   readonly afterImpendingDoomBattleStart?: (state: GameState) => ApplyResult;
+  /** 开战：第 1 轮先攻牌堆已洗好、写入 encounter.deck 之后（Warrens Sneak Attack! 等）。 */
+  readonly afterFirstRoundDeckDealt?: (state: GameState) => ApplyResult;
   /** 开战：紧接战利品布置之后（Cove Drowned Crew Shanties）。 */
   readonly afterLootBattleStart?: (
     state: GameState,
@@ -287,6 +289,21 @@ export function runPackBattleStartAfterLoot(
   const events: GameEvent[] = [];
   for (const h of listRegisteredEncounterPackHooks()) {
     const res = h.afterLootBattleStart?.(current, current.battle!, command);
+    if (!res) continue;
+    events.push(...res.events);
+    if (res.events.some((e) => e.type === "commandRefused")) {
+      return { state: current, events };
+    }
+    current = res.state;
+  }
+  return { state: current, events };
+}
+
+export function runPackAfterFirstRoundDeckDealt(state: GameState): ApplyResult {
+  let current = state;
+  const events: GameEvent[] = [];
+  for (const h of listRegisteredEncounterPackHooks()) {
+    const res = h.afterFirstRoundDeckDealt?.(current);
     if (!res) continue;
     events.push(...res.events);
     if (res.events.some((e) => e.type === "commandRefused")) {

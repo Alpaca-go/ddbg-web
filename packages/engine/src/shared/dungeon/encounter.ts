@@ -17,6 +17,7 @@ import {
   runPackAfterMonsterSkillCasualties,
   runPackAfterMonsterSkillTurn,
   runPackBattleStartAfterLoot,
+  runPackAfterFirstRoundDeckDealt,
   runPackBattleStartStage,
   runPackBeforeFinishTurn,
   runPackBeforeFinishTurnStart,
@@ -1376,8 +1377,25 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
       };
     }
     const next = startRound(state.seed, afterLoot.state.battle!, 1, afterLoot.state);
+    const afterDeck = runPackAfterFirstRoundDeckDealt({ ...afterLoot.state, battle: next });
+    if (afterDeck.events.some((event) => event.type === "commandRefused")) {
+      return {
+        state,
+        events: [
+          ...marked.events,
+          ...pyre.events,
+          ...afterPyre.events,
+          ...army.events,
+          ...afterArmy.events,
+          ...impendingDoom.events,
+          ...afterDoom.events,
+          ...afterLoot.events,
+          ...afterDeck.events,
+        ],
+      };
+    }
     return {
-      state: { ...afterLoot.state, battle: next },
+      state: afterDeck.state,
       events: [
         ...marked.events,
         ...pyre.events,
@@ -1387,6 +1405,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
         ...impendingDoom.events,
         ...afterDoom.events,
         ...afterLoot.events,
+        ...afterDeck.events,
         ...(collectorLoot.status === "ready"
           ? [
               {

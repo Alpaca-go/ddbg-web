@@ -34,13 +34,8 @@
       },
       "verifiedEffect": {
         "summary": "Infectious Mucus：英雄在此结束回合须弃 1 份补给。印刷无「and suffer +1」",
-        "runtimeReady": true,
-        "effectAreaBinding": "confirmed",
-        "reviewedEffect": {
-          "kind": "infectiousMucus",
-          "runtimeReady": true,
-          "wholeRoom": true
-        }
+        "runtimeReady": false,
+        "effectAreaBinding": "partial"
       },
       "pendingReview": []
     },
@@ -82,15 +77,8 @@
       },
       "verifiedEffect": {
         "summary": "Toxic Sewage：因怪物造成的［位移］进入此区域，或在此结束回合 → 2×［腐蚀］2t。保留 this area。",
-        "runtimeReady": true,
-        "effectAreaBinding": "confirmed",
-        "reviewedEffect": {
-          "kind": "toxicSewage",
-          "runtimeReady": true,
-          "areaIds": ["E", "F", "G", "J"],
-          "blightStacks": 2,
-          "blightDuration": 2
-        }
+        "runtimeReady": false,
+        "effectAreaBinding": "partial"
       },
       "pendingReview": []
     },
@@ -131,13 +119,8 @@
       },
       "verifiedEffect": {
         "summary": "Trash Search：花费 1 行动 + suffer［疾病］；自选 6 份给养。",
-        "runtimeReady": true,
-        "effectAreaBinding": "confirmed",
-        "reviewedEffect": {
-          "kind": "trashSearch",
-          "runtimeReady": true,
-          "areaId": "C"
-        }
+        "runtimeReady": false,
+        "effectAreaBinding": "partial"
       },
       "pendingReview": []
     },
@@ -226,16 +209,8 @@
       },
       "verifiedEffect": {
         "summary": "Putrid Sewerage：进入 →［伤害］3 + 1×［腐蚀］3t。Shinies：无怪时花 1 行动弃 2 给养 → 2×［腐蚀］2t + 抽更高等级饰品（或同级+20［金币］）。",
-        "runtimeReady": true,
-        "effectAreaBinding": "confirmed",
-        "reviewedEffect": {
-          "kind": "putridSewerage",
-          "runtimeReady": true,
-          "sewerageAreaIds": ["B", "D"],
-          "shiniesAreaId": "B",
-          "enterDamage": 3,
-          "enterBlightDuration": 3
-        }
+        "runtimeReady": false,
+        "effectAreaBinding": "partial"
       },
       "pendingReview": []
     },
@@ -277,16 +252,8 @@
       },
       "verifiedEffect": {
         "summary": "Infected Weaponry：怪物从 these Areas 攻击 →［伤害］+3 + 2×［流血］2t。",
-        "runtimeReady": true,
-        "effectAreaBinding": "confirmed",
-        "reviewedEffect": {
-          "kind": "infectedWeaponry",
-          "runtimeReady": true,
-          "areaIds": ["D", "F", "G", "I"],
-          "bonusDamage": 3,
-          "bleedStacks": 2,
-          "bleedDuration": 2
-        }
+        "runtimeReady": false,
+        "effectAreaBinding": "partial"
       },
       "pendingReview": []
     },
@@ -324,14 +291,8 @@
       },
       "verifiedEffect": {
         "summary": "Rotten Food Store：怪物在此开始回合 →［增益］2t。",
-        "runtimeReady": true,
-        "effectAreaBinding": "confirmed",
-        "reviewedEffect": {
-          "kind": "rottenFoodStore",
-          "runtimeReady": true,
-          "areaIds": ["A", "C", "D", "I"],
-          "buffDuration": 2
-        }
+        "runtimeReady": false,
+        "effectAreaBinding": "partial"
       },
       "pendingReview": []
     },
@@ -368,15 +329,8 @@
       },
       "verifiedEffect": {
         "summary": "Blighted Water：Characters entering this area following an ［位移］ caused by a enemy or ending their turn here, suffer 4×［腐蚀］1t。",
-        "runtimeReady": true,
-        "effectAreaBinding": "confirmed",
-        "reviewedEffect": {
-          "kind": "blightedWater",
-          "runtimeReady": true,
-          "areaId": "D",
-          "blightStacks": 4,
-          "blightDuration": 1
-        }
+        "runtimeReady": false,
+        "effectAreaBinding": "partial"
       },
       "pendingReview": []
     },
@@ -418,16 +372,8 @@
       },
       "verifiedEffect": {
         "summary": "Sneak Attack!：首张先攻为英雄则英雄［增益］3t，为怪物则怪物［减益］2t。Corrupting Aura：英雄回合结束无负面怪癖则获 Negative Quirk；怪物回合结束则其余怪物［增益］2t。",
-        "runtimeReady": true,
-        "effectAreaBinding": "confirmed",
-        "reviewedEffect": {
-          "kind": "foulThrone",
-          "runtimeReady": true,
-          "corruptingAuraAreaId": "F",
-          "heroBuffDuration": 3,
-          "monsterDebuffDuration": 2,
-          "monsterAuraBuffDuration": 2
-        }
+        "runtimeReady": false,
+        "effectAreaBinding": "partial"
       },
       "pendingReview": []
     }

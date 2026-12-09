@@ -59,6 +59,7 @@ import type { MonsterCardView } from "../core/monster-skill";
 import type { HeroSkillCardView } from "../../core/heroes/hero-skill";
 import { resolveMonsterAttackEffects } from "../../core/heroes/hero-skill";
 import { stygianBossCritApplies } from "../../core/bosses/stygian-boss-crit";
+import { applyPackMonsterSkillHealthEffects } from "../core/pack-hooks";
 
 /** Self 目标、无英雄目标：不掷攻击骰，走 verified 自身效果。 */
 function playMonsterSelfSkill(
@@ -392,10 +393,15 @@ export function playMonsterSkill(
     resume,
   );
   if (damageStoneWindow) return damageStoneWindow;
+  const healthEffects = applyPackMonsterSkillHealthEffects(
+    state,
+    actor.id,
+    damageStoneHealthEffects(resume, effects.healthEffects),
+  );
   const health = applySkillHealth(
     current,
     entities,
-    { ...effects, healthEffects: damageStoneHealthEffects(resume, effects.healthEffects) },
+    { ...effects, healthEffects },
     state.seed,
     current.rngCursor + Number(!resume && !noAttackRoll),
   );
