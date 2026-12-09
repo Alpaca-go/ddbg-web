@@ -14,6 +14,7 @@ import {
 } from "./flesh-i";
 import { getBossScript } from "../../../core/bosses/registry";
 import { monsterShuffleResist } from "../../../shared/core/monster-defence";
+import { buildFleshICombatCatalog } from "./flesh-i-catalog";
 import type {
   BossScriptDefinition,
   BossSummonOk,
@@ -21,6 +22,11 @@ import type {
 } from "../../../core/bosses/types";
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
+
+export function usesFleshIRoomSetup(state: GameState): boolean {
+  const active = state.dungeon?.roomCards?.active;
+  return active?.cardId === "room:warrens:11" && active.tileId === "room_tile:warrens:11";
+}
 
 export function readFleshIOneBodyPartBattleStartPlan(
   script: BossScriptDefinition,
@@ -136,7 +142,7 @@ export function withFleshOneBodyPoolState(
 
 /** The Flesh I · One Body：Boss 战 `startBattle` 写入四部位 + 共享 Life 池。 */
 export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
-  const battle = state.battle;
+  let battle = state.battle;
   const d = state.dungeon;
   if (!battle || !d) return { state, events: [] };
   const scriptId = resolveEncounterBossScriptId(state);
@@ -144,6 +150,19 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
   const script = getBossScript(scriptId);
   if (!script) return { state, events: [] };
 
+  const officialRoom = usesFleshIRoomSetup(state);
+  if (officialRoom) {
+    const cards = buildFleshICombatCatalog();
+    const ids = new Set(cards.map((card) => card.id));
+    battle = {
+      ...battle,
+      monsters: [...(battle.monsters ?? []).filter((card) => !ids.has(card.id)), ...cards],
+      entities: battle.entities.map((entity) => {
+        const card = cards.find((entry) => entry.id === entity.monsterCardId);
+        return card && entity.side === "monster" ? { ...entity, dodge: card.dodge! } : entity;
+      }),
+    };
+  }
   const existing = fleshEntities(battle);
   if (existing.length >= 4) {
     const synced = withFleshOneBodyPoolState(battle, battle.entities);
@@ -188,10 +207,6 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
   const added: string[] = [];
   const poolLife = headCard.life;
   const poolWounds = Math.max(...existing.map((entity) => entity.wounds));
-  const active = d.roomCards?.active;
-  const officialRoom =
-    active?.cardId === "room:warrens:11" && active.tileId === "room_tile:warrens:11";
-
   for (const part of FLESH_I_ONE_BODY_PART_ORDER) {
     const cardId = fleshOneBodyPartCardId(part);
     if (nextBattle.entities.some((entity) => entity.monsterCardId === cardId && !entity.dead)) {

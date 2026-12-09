@@ -50,6 +50,7 @@ import {
   readSwinePrinceIWilburMarkSkillSlot,
   swinePrinceIWilburMarkShouldForceSkill,
 } from "../../warrens/bosses/swine-prince/swine-prince-i-combat-runtime";
+import { prepareFleshHeartAction } from "../../warrens/bosses/flesh/flesh-i-sanguine-stroke";
 import {
   applyHeartOfDarknessImpendingDoomFromEncounter,
   heartOfDarknessImpendingDoomShouldReplaceSkill,
@@ -230,6 +231,9 @@ export function prepareMonsterAction(
     }
     selected = pick;
   }
+
+  const fleshHeart = prepareFleshHeartAction(state, actor, selected.skillSlot);
+  if (fleshHeart) return fleshHeart;
 
   if (
     mammothCystProductionCombatActive(state) &&

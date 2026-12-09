@@ -1,7 +1,13 @@
 import { describe, expect, it, beforeEach } from "vitest";
-import { createBattleState, type BattleEntity } from "../../../../src/shared/battle/battle";
+import { readFileSync } from "node:fs";
+import {
+  createBattleState,
+  type BattleEntity,
+  type BattleSetup,
+} from "../../../../src/shared/battle/battle";
 import type { GameState } from "../../../../src/shared/core/command";
-import { applyEncounterCommand } from "../../../../src/shared/dungeon/encounter";
+import { applyCommand } from "../../../../src/shared/core/command";
+import { applyEncounterCommand, nextBattleRoll } from "../../../../src/shared/dungeon/encounter";
 import type { MonsterCardView } from "../../../../src/shared/core/monster-skill";
 import type { SkillStance } from "../../../../src/core/heroes/hero-skill";
 import { createLootState } from "../../../../src/shared/trinkets/loot";
@@ -21,6 +27,12 @@ import {
 } from "../../../../src/core/bosses/index";
 
 const stances: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
+const { cards: heroProfiles } = JSON.parse(
+  readFileSync(
+    new URL("../../../../../data/normalized/corebox/hero_stat.json", import.meta.url),
+    "utf8",
+  ),
+) as { cards: readonly (NonNullable<BattleSetup["heroStats"]>[number] & { dodge: number })[] };
 
 function verifiedFleshPartCard(id: string, life: number): MonsterCardView {
   return {
@@ -105,6 +117,61 @@ function fleshBattle(extra?: Partial<GameState["battle"]>): GameState {
   } as GameState;
 }
 
+function startFleshRoom() {
+  const initial = fleshBattle();
+  const hero = heroProfiles.find((card) => card.name === "OCCULTIST" && card.level === 1)!;
+  return applyCommand(
+    {
+      ...initial,
+      dungeon: {
+        ...initial.dungeon!,
+        roomCards: {
+          cards: [],
+          deck: null,
+          discard: [],
+          active: {
+            roomId: "boss",
+            cardId: "room:warrens:11",
+            tileId: "room_tile:warrens:11",
+            blockedReason: "Flesh 已部署",
+          },
+        },
+      },
+      battle: {
+        ...initial.battle!,
+        heroStats: [hero],
+        entities: initial.battle!.entities.map((entity) =>
+          entity.id === "h0"
+            ? {
+                ...entity,
+                hero: hero.name,
+                heroStatId: hero.id,
+                life: hero.life,
+                dodge: hero.dodge,
+              }
+            : entity,
+        ),
+        monsterStanceAreas: { aggressive: "a", defensive: "b", ranged: "a", support: "b" },
+      },
+    },
+    { type: "startBattle" },
+  );
+}
+
+function fleshTurn(state: GameState, actorId: string, roll: number) {
+  const battle = state.battle!;
+  let rngCursor = battle.rngCursor;
+  while (nextBattleRoll(state.seed, rngCursor) !== roll) rngCursor += 1;
+  return {
+    ...state,
+    battle: {
+      ...battle,
+      rngCursor,
+      encounter: { ...battle.encounter!, turn: { type: "monster" as const, actorId } },
+    },
+  };
+}
+
 describe("The Flesh I · One Body 最小运行时", () => {
   beforeEach(() => {
     clearBossScriptsForTest();
@@ -137,31 +204,7 @@ describe("The Flesh I · One Body 最小运行时", () => {
   });
 
   it("11 号房按板块怪物部署区放四部位，各有一张先攻", () => {
-    const initial = fleshBattle();
-    const started = applyEncounterCommand(
-      {
-        ...initial,
-        dungeon: {
-          ...initial.dungeon!,
-          roomCards: {
-            cards: [],
-            deck: null,
-            discard: [],
-            active: {
-              roomId: "boss",
-              cardId: "room:warrens:11",
-              tileId: "room_tile:warrens:11",
-              blockedReason: "Flesh 已部署",
-            },
-          },
-        },
-        battle: {
-          ...initial.battle!,
-          monsterStanceAreas: { aggressive: "a", defensive: "b", ranged: "a", support: "b" },
-        },
-      },
-      { type: "startBattle" },
-    );
+    const started = startFleshRoom();
     expect(started.events.some((event) => event.type === "commandRefused")).toBe(false);
     const battle = started.state.battle!;
     expect(
@@ -179,6 +222,65 @@ describe("The Flesh I · One Body 最小运行时", () => {
     ]);
     expect(battle.encounter!.deck).toHaveLength(8);
     expect(battle.encounter!.deck.filter((side) => side === "monster")).toHaveLength(4);
+  });
+
+  it.each([
+    ["head", "h0", "bleed", 8],
+    ["bone", "h0", "stun", 3],
+    ["butt", "h0", "blight", 6],
+  ] as const)("11 号房 %s 固定选招后按卡面攻击", (part, targetId, kind, damage) => {
+    const actorId = `flesh:${part}`;
+    const state = fleshTurn(startFleshRoom().state, actorId, 5);
+    const prepared = applyCommand(state, { type: "prepareMonsterAction", actorId });
+    expect(prepared.state.battle?.monsterAction).toMatchObject({
+      targetId,
+      selectionRoll: null,
+      skillSlot: 1,
+    });
+    expect(prepared.state.battle?.rngCursor).toBe(state.battle.rngCursor);
+    const played = applyCommand(prepared.state, {
+      type: "playMonsterSkill",
+      actorId,
+      targetId,
+      skillSlot: 1,
+    });
+    const refused = played.events.find((event) => event.type === "commandRefused");
+    expect(refused, refused?.message).toBeUndefined();
+    const target = played.state.battle!.entities.find((entity) => entity.id === targetId)!;
+    expect(target.wounds).toBe(damage);
+    expect(target.statusStacks).toEqual([expect.objectContaining({ kind })]);
+  });
+
+  it.each([
+    [2, 11],
+    [5, 6],
+    [10, 0],
+  ])("Sanguine Stroke 掷出 %i 时治疗 %i，四部位共享结果", (roll, heal) => {
+    const initial = fleshTurn(startFleshRoom().state, "flesh:heart", roll);
+    const battle = withFleshOneBodyPoolState(
+      initial.battle,
+      initial.battle.entities.map((entity) =>
+        entity.id === "flesh:head" ? { ...entity, wounds: 15 } : entity,
+      ),
+    );
+    const action = applyCommand(
+      { ...initial, battle },
+      { type: "prepareMonsterAction", actorId: "flesh:heart" },
+    );
+    const refused = action.events.find((event) => event.type === "commandRefused");
+    expect(refused, refused?.message).toBeUndefined();
+    expect(action.events).toContainEqual(
+      expect.objectContaining({ type: "monsterSupportResolved", targetId: "flesh:head", heal }),
+    );
+    const updated = action.state.battle!;
+    expect(updated.rngCursor).toBe(battle.rngCursor + 1);
+    expect(updated.oneBodyPools?.[FLESH_I_ONE_BODY_POOL_ID]).toEqual({
+      life: 93,
+      wounds: 15 - heal,
+    });
+    expect(
+      updated.entities.filter((entity) => entity.side === "monster").map((entity) => entity.wounds),
+    ).toEqual(Array(4).fill(15 - heal));
   });
 
   it("共享 Life：任一部位受伤同步到全池，且致命一击同步击杀全部四部位并更新池 wounds", () => {
