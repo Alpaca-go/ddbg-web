@@ -4,7 +4,11 @@ import { registerDungeonBattlePackHooks } from "../shared/core/dungeon-battle-pa
 import type { WarrensRoomTile } from "../../../data/src/warrens/tiles/room-tile-geometry";
 import { ensureSwinePrinceIBossScriptRegistered } from "./bosses/swine-prince/swine-prince-i";
 import { ensureFleshIBossScriptRegistered } from "./bosses/flesh/flesh-i";
-import { applyFleshIOneBodyBattleStart } from "./bosses/flesh/flesh-i-combat-runtime";
+import {
+  applyFleshIOneBodyBattleStart,
+  settleFleshIOneBodyCasualties,
+  usesFleshIRoomSetup,
+} from "./bosses/flesh/flesh-i-combat-runtime";
 import {
   applySwinePrinceIWilburBattleStart,
   expandSwinePrinceInitiativeDeck,
@@ -85,12 +89,14 @@ export function registerWarrensPackHooks(): void {
       };
     },
     afterFirstRoundDeckDealt: applyWarrensFoulThroneBattleStart,
+    clearCompanionCasualties: settleFleshIOneBodyCasualties,
     onTurnStartAfterStatus: (result, actorId) =>
       result.state.dungeon?.monsterPool?.warrensSourceVersion === "mixed-v1"
         ? beginMonsterTurnWarrensRottenFood(result, actorId)
         : null,
     // Retain the historical turn-start result for saves predating formal Warrens expeditions.
     beforeFinishTurnStart: (result, { actorId }) =>
+      usesFleshIRoomSetup(result.state) ||
       result.state.dungeon?.monsterPool?.warrensSourceVersion === "mixed-v1"
         ? null
         : (beginMonsterTurnWarrensRottenFood(result, actorId) ?? result),

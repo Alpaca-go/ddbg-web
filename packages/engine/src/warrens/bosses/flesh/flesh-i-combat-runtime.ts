@@ -140,6 +140,26 @@ export function withFleshOneBodyPoolState(
   };
 }
 
+/** 持续状态与反击走通用伤亡入口，在补位前同步共享伤口。 */
+export function settleFleshIOneBodyCasualties(result: ApplyResult, ids: readonly string[]) {
+  const battle = result.state.battle;
+  const previousPool = battle?.oneBodyPools?.[FLESH_I_ONE_BODY_POOL_ID];
+  if (!battle || !previousPool || !usesFleshIRoomSetup(result.state)) return { result, ids };
+
+  const members = battle.entities.filter(
+    (entity) => entity.oneBodyPoolId === FLESH_I_ONE_BODY_POOL_ID,
+  );
+  const changed = members.some((entity) => entity.wounds !== previousPool.wounds);
+  const settled = changed ? withFleshOneBodyPoolState(battle, battle.entities) : battle;
+  const pool = settled.oneBodyPools?.[FLESH_I_ONE_BODY_POOL_ID] ?? previousPool;
+  const includeAll =
+    pool.wounds >= pool.life && (changed || members.some((entity) => ids.includes(entity.id)));
+  return {
+    result: changed ? { ...result, state: { ...result.state, battle: settled } } : result,
+    ids: includeAll ? [...new Set([...ids, ...members.map((entity) => entity.id)])] : ids,
+  };
+}
+
 /** The Flesh I · One Body：Boss 战 `startBattle` 写入四部位 + 共享 Life 池。 */
 export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
   let battle = state.battle;

@@ -283,6 +283,95 @@ describe("The Flesh I · One Body 最小运行时", () => {
     ).toEqual(Array(4).fill(15 - heal));
   });
 
+  it.each([false, true])("持续伤害同步共享生命，致死时清除四部位（致死：%s）", (lethal) => {
+    const initial = startFleshRoom().state;
+    const original = initial.battle!;
+    const wounds = lethal ? 90 : 12;
+    const battle = withFleshOneBodyPoolState(
+      original,
+      original.entities.map((entity) =>
+        entity.id === "flesh:head"
+          ? {
+              ...entity,
+              wounds,
+              statusStacks: [
+                { kind: "bleed", amount: 2, remaining: 2 },
+                { kind: "blight", amount: 1, remaining: 1 },
+              ],
+            }
+          : entity.id === "flesh:bone"
+            ? { ...entity, statusStacks: [{ kind: "bleed", amount: 1, remaining: 2 }] }
+            : entity,
+      ),
+    );
+    const started = applyCommand(
+      {
+        ...initial,
+        battle: { ...battle, encounter: { ...battle.encounter!, deck: ["monster", "monster"] } },
+      },
+      { type: "drawInitiative" },
+    );
+    const refused = started.events.find((event) => event.type === "commandRefused");
+    expect(refused, refused?.message).toBeUndefined();
+    const updated = started.state.battle!;
+    const parts = updated.entities.filter(
+      (entity) => entity.oneBodyPoolId === FLESH_I_ONE_BODY_POOL_ID,
+    );
+    expect(updated.oneBodyPools?.[FLESH_I_ONE_BODY_POOL_ID]).toEqual({
+      life: 93,
+      wounds: wounds + 3,
+    });
+    expect(parts.map((entity) => entity.wounds)).toEqual(Array(4).fill(wounds + 3));
+    expect(parts.map((entity) => entity.dead)).toEqual(Array(4).fill(lethal));
+    expect(parts.find((entity) => entity.id === "flesh:head")?.statusStacks).toEqual([
+      { kind: "bleed", amount: 2, remaining: 1 },
+    ]);
+    expect(parts.find((entity) => entity.id === "flesh:bone")?.statusStacks).toEqual([
+      { kind: "bleed", amount: 1, remaining: 2 },
+    ]);
+    expect(updated.rngCursor).toBe(original.rngCursor);
+    const casualties = started.events.filter((event) => event.type === "casualtyRemoved");
+    expect(casualties).toEqual(
+      lethal ? parts.map((part) => expect.objectContaining({ actorId: part.id })) : [],
+    );
+    expect(updated.encounter?.turn).toEqual(
+      lethal
+        ? { type: "finished", outcome: "victory" }
+        : { type: "monster", actorId: "flesh:head" },
+    );
+    if (lethal) expect(updated.encounter?.deck).toEqual([]);
+  });
+
+  it("Head 攻击承受致死反击时，同一步结算全部部位阵亡", () => {
+    const initial = fleshTurn(startFleshRoom().state, "flesh:head", 5);
+    const battle = withFleshOneBodyPoolState(
+      initial.battle,
+      initial.battle.entities.map((entity) =>
+        entity.id === "flesh:head"
+          ? { ...entity, wounds: 90 }
+          : entity.id === "h0"
+            ? {
+                ...entity,
+                riposte: true,
+                statusStacks: [{ kind: "riposte", remaining: 1 }],
+              }
+            : entity,
+      ),
+    );
+    const attacked = applyCommand(
+      { ...initial, battle },
+      { type: "playMonsterSkill", actorId: "flesh:head", targetId: "h0", skillSlot: 1 },
+    );
+    const refused = attacked.events.find((event) => event.type === "commandRefused");
+    expect(refused, refused?.message).toBeUndefined();
+    expect(attacked.events.filter((event) => event.type === "casualtyRemoved")).toHaveLength(4);
+    expect(attacked.state.battle!.encounter!.turn).toEqual({
+      type: "finished",
+      outcome: "victory",
+    });
+    expect(attacked.state.battle!.oneBodyPools?.[FLESH_I_ONE_BODY_POOL_ID]?.wounds).toBe(94);
+  });
+
   it("共享 Life：任一部位受伤同步到全池，且致命一击同步击杀全部四部位并更新池 wounds", () => {
     const battle = fleshBattle().battle!;
     const withParts = applyFleshIOneBodyBattleStart({
