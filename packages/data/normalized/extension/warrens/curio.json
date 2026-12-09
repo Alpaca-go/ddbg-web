@@ -25,20 +25,31 @@
         {
           "printed": "{icon:abbab6017d}",
           "iconId": "abbab6017d",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "negative",
+            "count": 1
+          },
+          "reason": null
         },
         {
           "printed": "{icon:e32277f2d6}",
           "iconId": "e32277f2d6",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "positive",
+            "count": 1
+          },
+          "reason": null
         },
         {
-          "printed": "{icon:c870a39e26}",
+          "printed": "5 {icon:c870a39e26}",
           "iconId": "c870a39e26",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "gold",
+            "amount": 5
+          },
+          "reason": null
         }
       ]
     },
@@ -65,20 +76,31 @@
         {
           "printed": "{icon:9083ca75b8}",
           "iconId": "9083ca75b8",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "negative",
+            "count": 1
+          },
+          "reason": null
         },
         {
-          "printed": "{icon:604a7d83ac}",
+          "printed": "{icon:604a7d83ac} 2t",
           "iconId": "604a7d83ac",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "status",
+            "kind": "debuff",
+            "duration": 2
+          },
+          "reason": null
         },
         {
-          "printed": "{icon:40761ae25e}",
+          "printed": "10 {icon:40761ae25e}",
           "iconId": "40761ae25e",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "gold",
+            "amount": 10
+          },
+          "reason": null
         }
       ]
     },
@@ -94,28 +116,43 @@
       },
       "rows": [
         {
-          "printed": "{icon:3d2d3fadd1}",
+          "printed": "1 {icon:3d2d3fadd1} 3t",
           "iconId": "3d2d3fadd1",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "status",
+            "kind": "blight",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
-          "printed": "{icon:c870a39e26}",
+          "printed": "5 {icon:c870a39e26}",
           "iconId": "c870a39e26",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "gold",
+            "amount": 5
+          },
+          "reason": null
         },
         {
           "printed": "{icon:8983cae39d}",
           "iconId": "8983cae39d",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "positive",
+            "count": 1
+          },
+          "reason": null
         },
         {
           "printed": "{icon:ae45f5bcb3}",
           "iconId": "ae45f5bcb3",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "rollProvision",
+            "count": 1
+          },
+          "reason": null
         }
       ]
     },
@@ -140,22 +177,33 @@
           "reason": null
         },
         {
-          "printed": "{icon:ee28e41d15}",
+          "printed": "1 {icon:ee28e41d15} 3t",
           "iconId": "ee28e41d15",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "status",
+            "kind": "bleed",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
           "printed": "{icon:b4627031be}",
           "iconId": "b4627031be",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawDisease",
+            "count": 1
+          },
+          "reason": null
         },
         {
           "printed": "{icon:ae45f5bcb3}",
           "iconId": "ae45f5bcb3",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "rollProvision",
+            "count": 1
+          },
+          "reason": null
         }
       ]
     },
@@ -180,22 +228,33 @@
           "reason": null
         },
         {
-          "printed": "{icon:ee28e41d15}",
+          "printed": "1 {icon:ee28e41d15} 3t",
           "iconId": "ee28e41d15",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "status",
+            "kind": "bleed",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
-          "printed": "{icon:c870a39e26}",
+          "printed": "5 {icon:c870a39e26}",
           "iconId": "c870a39e26",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "gold",
+            "amount": 5
+          },
+          "reason": null
         },
         {
           "printed": "{icon:85e094f269}",
           "iconId": "85e094f269",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawTrinket",
+            "count": 1
+          },
+          "reason": null
         }
       ]
     },
@@ -220,22 +279,33 @@
           "reason": null
         },
         {
-          "printed": "{icon:3d2d3fadd1}",
+          "printed": "1 {icon:3d2d3fadd1} 3t",
           "iconId": "3d2d3fadd1",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "status",
+            "kind": "blight",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
           "printed": "{icon:b4627031be}",
           "iconId": "b4627031be",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawDisease",
+            "count": 1
+          },
+          "reason": null
         },
         {
-          "printed": "{icon:c870a39e26}",
+          "printed": "10 {icon:c870a39e26}",
           "iconId": "c870a39e26",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "gold",
+            "amount": 10
+          },
+          "reason": null
         }
       ]
     },
@@ -262,20 +332,29 @@
         {
           "printed": "{icon:b4627031be}",
           "iconId": "b4627031be",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawDisease",
+            "count": 1
+          },
+          "reason": null
         },
         {
-          "printed": "{icon:40761ae25e}",
+          "printed": "5 {icon:40761ae25e}",
           "iconId": "40761ae25e",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "gold",
+            "amount": 5
+          },
+          "reason": null
         },
         {
           "printed": "{icon:85e094f269}",
           "iconId": "85e094f269",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawTrinket",
+            "count": 1
+          },
+          "reason": null
         }
       ]
     },
@@ -293,26 +372,41 @@
         {
           "printed": "{icon:288c9a0062}",
           "iconId": "288c9a0062",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "negative",
+            "count": 1
+          },
+          "reason": null
         },
         {
-          "printed": "{icon:3d2d3fadd1}",
+          "printed": "1 {icon:3d2d3fadd1} 3t",
           "iconId": "3d2d3fadd1",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "status",
+            "kind": "blight",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
           "printed": "{icon:b4627031be}",
           "iconId": "b4627031be",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawDisease",
+            "count": 1
+          },
+          "reason": null
         },
         {
-          "printed": "{icon:c870a39e26}",
+          "printed": "10 {icon:c870a39e26}",
           "iconId": "c870a39e26",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "gold",
+            "amount": 10
+          },
+          "reason": null
         }
       ]
     },
@@ -339,20 +433,31 @@
         {
           "printed": "{icon:b4627031be}",
           "iconId": "b4627031be",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawDisease",
+            "count": 1
+          },
+          "reason": null
         },
         {
-          "printed": "{icon:604a7d83ac}",
+          "printed": "{icon:604a7d83ac} 2t",
           "iconId": "604a7d83ac",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "status",
+            "kind": "debuff",
+            "duration": 2
+          },
+          "reason": null
         },
         {
           "printed": "{icon:4fbd5890e2}",
           "iconId": "4fbd5890e2",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "positive",
+            "count": 1
+          },
+          "reason": null
         }
       ]
     },
@@ -379,20 +484,32 @@
         {
           "printed": "{icon:288c9a0062}",
           "iconId": "288c9a0062",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "negative",
+            "count": 1
+          },
+          "reason": null
         },
         {
-          "printed": "{icon:3d2d3fadd1}",
+          "printed": "1 {icon:3d2d3fadd1} 3t",
           "iconId": "3d2d3fadd1",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "status",
+            "kind": "blight",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
           "printed": "{icon:b4627031be}",
           "iconId": "b4627031be",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawDisease",
+            "count": 1
+          },
+          "reason": null
         }
       ]
     },
@@ -417,22 +534,33 @@
           "reason": null
         },
         {
-          "printed": "{icon:ee28e41d15}",
+          "printed": "1 {icon:ee28e41d15} 3t",
           "iconId": "ee28e41d15",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "status",
+            "kind": "bleed",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
           "printed": "{icon:b4627031be}",
           "iconId": "b4627031be",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawDisease",
+            "count": 1
+          },
+          "reason": null
         },
         {
           "printed": "{icon:ae45f5bcb3}",
           "iconId": "ae45f5bcb3",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "rollProvision",
+            "count": 1
+          },
+          "reason": null
         }
       ]
     },
@@ -457,22 +585,35 @@
           "reason": null
         },
         {
-          "printed": "{icon:3d2d3fadd1}",
+          "printed": "1 {icon:3d2d3fadd1} 3t",
           "iconId": "3d2d3fadd1",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "status",
+            "kind": "blight",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
-          "printed": "{icon:604a7d83ac}",
+          "printed": "{icon:604a7d83ac} 2t",
           "iconId": "604a7d83ac",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "status",
+            "kind": "debuff",
+            "duration": 2
+          },
+          "reason": null
         },
         {
           "printed": "{icon:4fbd5890e2}",
           "iconId": "4fbd5890e2",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "positive",
+            "count": 1
+          },
+          "reason": null
         }
       ]
     },
@@ -490,26 +631,43 @@
         {
           "printed": "{icon:288c9a0062}",
           "iconId": "288c9a0062",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "negative",
+            "count": 1
+          },
+          "reason": null
         },
         {
-          "printed": "{icon:ee28e41d15}",
+          "printed": "1 {icon:ee28e41d15} 3t",
           "iconId": "ee28e41d15",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "status",
+            "kind": "bleed",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
-          "printed": "{icon:3d2d3fadd1}",
+          "printed": "1 {icon:3d2d3fadd1} 3t",
           "iconId": "3d2d3fadd1",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "status",
+            "kind": "blight",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
           "printed": "{icon:ae45f5bcb3}",
           "iconId": "ae45f5bcb3",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "rollProvision",
+            "count": 1
+          },
+          "reason": null
         }
       ]
     },
@@ -536,20 +694,32 @@
         {
           "printed": "{icon:288c9a0062}",
           "iconId": "288c9a0062",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "negative",
+            "count": 1
+          },
+          "reason": null
         },
         {
-          "printed": "{icon:3d2d3fadd1}",
+          "printed": "1 {icon:3d2d3fadd1} 3t",
           "iconId": "3d2d3fadd1",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "status",
+            "kind": "blight",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
           "printed": "{icon:85e094f269}",
           "iconId": "85e094f269",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawTrinket",
+            "count": 1
+          },
+          "reason": null
         }
       ]
     },
@@ -567,26 +737,41 @@
         {
           "printed": "{icon:288c9a0062}",
           "iconId": "288c9a0062",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "negative",
+            "count": 1
+          },
+          "reason": null
         },
         {
-          "printed": "{icon:3d2d3fadd1}",
+          "printed": "1 {icon:3d2d3fadd1} 3t",
           "iconId": "3d2d3fadd1",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "status",
+            "kind": "blight",
+            "amount": 1,
+            "duration": 3
+          },
+          "reason": null
         },
         {
           "printed": "{icon:b4627031be}",
           "iconId": "b4627031be",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawDisease",
+            "count": 1
+          },
+          "reason": null
         },
         {
-          "printed": "{icon:c870a39e26}",
+          "printed": "10 {icon:c870a39e26}",
           "iconId": "c870a39e26",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "gold",
+            "amount": 10
+          },
+          "reason": null
         }
       ]
     },
@@ -613,20 +798,31 @@
         {
           "printed": "{icon:9083ca75b8}",
           "iconId": "9083ca75b8",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawQuirk",
+            "polarity": "negative",
+            "count": 1
+          },
+          "reason": null
         },
         {
-          "printed": "{icon:604a7d83ac}",
+          "printed": "{icon:604a7d83ac} 2t",
           "iconId": "604a7d83ac",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "status",
+            "kind": "debuff",
+            "duration": 2
+          },
+          "reason": null
         },
         {
           "printed": "{icon:85e094f269}",
           "iconId": "85e094f269",
-          "effect": null,
-          "reason": "Warrens Curio 效果图标待印核"
+          "effect": {
+            "type": "drawTrinket",
+            "count": 1
+          },
+          "reason": null
         }
       ]
     }

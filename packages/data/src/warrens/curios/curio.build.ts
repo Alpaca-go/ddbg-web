@@ -8,372 +8,131 @@ import {
 } from "../../shared/curios/curio";
 import type { CurioEffect } from "../../shared/curios/curio";
 
-type Row = readonly [
-  iconId: string,
-  printed: string,
-  effect: CurioEffect | null,
-  reason: string | null,
+type Row = readonly [iconId: string, printed: string, effect: CurioEffect];
+const stress: Row = [printIcon("stress", 129), "+1", { type: "stress", amount: 1 }];
+const negative = (id: string): Row => [
+  id,
+  "",
+  { type: "drawQuirk", polarity: "negative", count: 1 },
 ];
-const pending = "Warrens Curio 效果图标待印核";
-const stress: CurioEffect = { type: "stress", amount: 1 };
-const EFFECT_Y_MIN = 40;
+const positive = (id: string): Row => [
+  id,
+  "",
+  { type: "drawQuirk", polarity: "positive", count: 1 },
+];
+const blight = (id: string): Row => [
+  id,
+  "1 · 3t",
+  { type: "status", kind: "blight", amount: 1, duration: 3 },
+];
+const bleed = (id: string): Row => [
+  id,
+  "1 · 3t",
+  { type: "status", kind: "bleed", amount: 1, duration: 3 },
+];
+const debuff = (id: string): Row => [id, "2t", { type: "status", kind: "debuff", duration: 2 }];
+const disease = (id: string): Row => [id, "", { type: "drawDisease", count: 1 }];
+const trinket = (id: string): Row => [id, "", { type: "drawTrinket", count: 1 }];
+const provision = (id: string): Row => [id, "", { type: "rollProvision", count: 1 }];
+const gold = (amount: 5 | 10, id: string): Row => [id, String(amount), { type: "gold", amount }];
 
+/** Warrens Curio p1–16 逐卡四行；Kyries 续审稿 2026-12-09 按裁定。 */
 const rowsByPage: readonly (readonly Row[])[] = [
   [
-    [printIcon("stress", 129), "+1", stress, null],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p001:front:3"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p001:front:4"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p001:front:6"),
-      "",
-      null,
-      pending,
-    ],
+    stress,
+    negative(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p001:front:3")),
+    positive(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p001:front:4")),
+    gold(5, printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p001:front:6")),
   ],
   [
-    [printIcon("stress", 129), "+1", stress, null],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p002:front:3"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p002:front:4"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p002:front:6"),
-      "",
-      null,
-      pending,
-    ],
+    stress,
+    negative(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p002:front:3")),
+    debuff(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p002:front:4")),
+    gold(10, printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p002:front:6")),
   ],
   [
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p003:front:2"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p003:front:4"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p003:front:5"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p003:front:6"),
-      "",
-      null,
-      pending,
-    ],
+    blight(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p003:front:2")),
+    gold(5, printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p003:front:4")),
+    positive(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p003:front:5")),
+    provision(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p003:front:6")),
   ],
   [
-    [printIcon("stress", 129), "+1", stress, null],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p004:front:3"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p004:front:4"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p004:front:5"),
-      "",
-      null,
-      pending,
-    ],
+    stress,
+    bleed(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p004:front:3")),
+    disease(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p004:front:4")),
+    provision(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p004:front:5")),
   ],
   [
-    [printIcon("stress", 129), "+1", stress, null],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p005:front:3"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p005:front:5"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p005:front:6"),
-      "",
-      null,
-      pending,
-    ],
+    stress,
+    bleed(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p005:front:3")),
+    gold(5, printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p005:front:5")),
+    trinket(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p005:front:6")),
   ],
   [
-    [printIcon("stress", 129), "+1", stress, null],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p006:front:3"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p006:front:4"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p006:front:6"),
-      "",
-      null,
-      pending,
-    ],
+    stress,
+    blight(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p006:front:3")),
+    disease(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p006:front:4")),
+    gold(10, printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p006:front:6")),
   ],
   [
-    [printIcon("stress", 129), "+1", stress, null],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p007:front:3"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p007:front:5"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p007:front:6"),
-      "",
-      null,
-      pending,
-    ],
+    stress,
+    disease(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p007:front:3")),
+    gold(5, printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p007:front:5")),
+    trinket(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p007:front:6")),
   ],
   [
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p008:front:2"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p008:front:3"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p008:front:4"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p008:front:6"),
-      "",
-      null,
-      pending,
-    ],
+    negative(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p008:front:2")),
+    blight(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p008:front:3")),
+    disease(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p008:front:4")),
+    gold(10, printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p008:front:6")),
   ],
   [
-    [printIcon("stress", 129), "+1", stress, null],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p009:front:3"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p009:front:4"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p009:front:5"),
-      "",
-      null,
-      pending,
-    ],
+    stress,
+    disease(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p009:front:3")),
+    debuff(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p009:front:4")),
+    positive(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p009:front:5")),
   ],
   [
-    [printIcon("stress", 129), "+1", stress, null],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p010:front:3"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p010:front:4"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p010:front:5"),
-      "",
-      null,
-      pending,
-    ],
+    stress,
+    negative(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p010:front:3")),
+    blight(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p010:front:4")),
+    disease(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p010:front:5")),
   ],
   [
-    [printIcon("stress", 129), "+1", stress, null],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p011:front:3"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p011:front:4"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p011:front:5"),
-      "",
-      null,
-      pending,
-    ],
+    stress,
+    bleed(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p011:front:3")),
+    disease(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p011:front:4")),
+    provision(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p011:front:5")),
   ],
   [
-    [printIcon("stress", 129), "+1", stress, null],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p012:front:3"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p012:front:4"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p012:front:5"),
-      "",
-      null,
-      pending,
-    ],
+    stress,
+    blight(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p012:front:3")),
+    debuff(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p012:front:4")),
+    positive(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p012:front:5")),
   ],
   [
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p013:front:2"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p013:front:3"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p013:front:4"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p013:front:5"),
-      "",
-      null,
-      pending,
-    ],
+    negative(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p013:front:2")),
+    bleed(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p013:front:3")),
+    blight(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p013:front:4")),
+    provision(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p013:front:5")),
   ],
   [
-    [printIcon("stress", 129), "+1", stress, null],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p014:front:3"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p014:front:4"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p014:front:5"),
-      "",
-      null,
-      pending,
-    ],
+    stress,
+    negative(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p014:front:3")),
+    blight(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p014:front:4")),
+    trinket(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p014:front:5")),
   ],
   [
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p015:front:2"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p015:front:3"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p015:front:4"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p015:front:6"),
-      "",
-      null,
-      pending,
-    ],
+    negative(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p015:front:2")),
+    blight(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p015:front:3")),
+    disease(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p015:front:4")),
+    gold(10, printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p015:front:6")),
   ],
   [
-    [printIcon("stress", 129), "+1", stress, null],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p016:front:3"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p016:front:4"),
-      "",
-      null,
-      pending,
-    ],
-    [
-      printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p016:front:5"),
-      "",
-      null,
-      pending,
-    ],
+    stress,
+    negative(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p016:front:3")),
+    debuff(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p016:front:4")),
+    trinket(printSourceIcon("extension/warrens/raw/curio.json:curio:warrens:p016:front:5")),
   ],
 ];
 
@@ -395,6 +154,8 @@ const NAMES = [
   "Sacrificial Stone",
   "Sacrificial Stone",
 ] as const;
+
+const EFFECT_Y_MIN = 40;
 
 function effectIcons(rawCard: RawFile["cards"][number]) {
   return rawCard.faces.front.icons
@@ -440,12 +201,21 @@ export function buildWarrensCurios(raw: RawFile) {
         .replace(/\s+/g, " ")
         .trim(),
       source: { front: WARRENS_CURIO_FRONT, back: WARRENS_CURIO_BACK, page },
-      rows: expected.map(([iconId, printed, effect, reason]) => ({
-        iconId,
-        printed: formatCurioPrintedRow(printed, iconId),
-        effect,
-        reason,
-      })),
+      rows: expected.map(([iconId, printed, effect]) => {
+        if (
+          !front.icons.some((icon) => icon.iconId === iconId) ||
+          (printed.match(/\+?\d+t?/g) ?? []).some(
+            (number) => !front.spans.some((span) => span.t.trim() === number),
+          )
+        )
+          throw new Error(`Warrens Curio 图标或数字漂移：${card.id} / ${iconId}`);
+        return {
+          iconId,
+          printed: formatCurioPrintedRow(printed, iconId),
+          effect,
+          reason: null,
+        };
+      }),
     };
   });
   return warrensCurioFileSchema.parse({ schema: "ddbg-curio-v1", dictionaryVersion: "1.8", cards });

@@ -138,12 +138,14 @@ export function buildWarrensLevelOneQuestCards(raw: RawFile): WarrensQuestCards 
   if (raw.category !== "quest" || raw.cards.length !== 15)
     throw new Error("需要完整 Warrens 任务 raw");
   if (LEVEL_ONE_REGISTRY.length !== 5) throw new Error("I 级登记表缺失");
-  const pendingByPage: Record<number, string[]> = {
-    1: ["房间分布专属图标待印核"],
-    2: ["任务特殊规则与分布图标待印核"],
-    3: ["任务饰品奖励与分布图标待印核"],
-    4: ["任务目标房绑定与分布图标待印核"],
-    5: ["任务目标房绑定与拆除规则待印核"],
+  const distributionOnlyPending = ["房间分布专属图标待印核"] as const;
+  const rulesEnteredPending = ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"] as const;
+  const pendingByPage: Record<number, readonly string[]> = {
+    1: distributionOnlyPending,
+    2: distributionOnlyPending,
+    3: rulesEnteredPending,
+    4: rulesEnteredPending,
+    5: rulesEnteredPending,
   };
   const cards = [...raw.cards]
     .filter((card) => card.faces.front.page <= 5)

@@ -50,7 +50,7 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["目标房与 Swine Skiver 生成规则待印核"],
+      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"],
       "rulesVerified": false,
       "runtimeReady": false
     },
@@ -100,7 +100,7 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["目标房与大型怪物击杀规则待印核"],
+      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"],
       "rulesVerified": false,
       "runtimeReady": false
     },
@@ -155,7 +155,7 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["Swine Skiver 触发与击杀规则待印核"],
+      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"],
       "rulesVerified": false,
       "runtimeReady": false
     },
@@ -204,7 +204,7 @@
         "per": 2,
         "cap": 3
       },
-      "pendingConfirmation": ["清房 XP 与分布图标待印核"],
+      "pendingConfirmation": ["房间分布专属图标待印核"],
       "rulesVerified": false,
       "runtimeReady": false
     },
@@ -249,7 +249,7 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["巢穴清场与特殊遭遇规则待印核"],
+      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"],
       "rulesVerified": false,
       "runtimeReady": false
     },
@@ -290,7 +290,7 @@
         "per": 2,
         "cap": 3
       },
-      "pendingConfirmation": ["目标房与清房规则待印核"],
+      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"],
       "rulesVerified": false,
       "runtimeReady": false
     },
@@ -334,7 +334,7 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["巢穴首领生成与规则待印核"],
+      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"],
       "rulesVerified": false,
       "runtimeReady": false
     },
@@ -384,7 +384,7 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["目标房清理与特殊规则待印核"],
+      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"],
       "rulesVerified": false,
       "runtimeReady": false
     },
@@ -434,7 +434,7 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["目标房与巢穴特殊规则待印核"],
+      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"],
       "rulesVerified": false,
       "runtimeReady": false
     },
@@ -487,7 +487,7 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["鼓声触发与巢穴规则待印核"],
+      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"],
       "rulesVerified": false,
       "runtimeReady": false
     }

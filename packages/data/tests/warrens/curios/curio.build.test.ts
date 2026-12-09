@@ -21,16 +21,12 @@ describe("Warrens 十六张 Curio", () => {
     );
   });
 
-  it("仅压力 +1 在词典已确认时接线，其余行停点", () => {
+  it("续审稿 64 行效果均已入库", () => {
     expect(built.cards).toHaveLength(16);
     for (const card of built.cards) {
       expect(cardContentPack(card)).toBe("warrens");
-      const wired = card.rows.filter((row) => row.effect !== null);
-      const pending = card.rows.filter((row) => row.effect === null);
-      for (const row of wired) {
-        expect(row.effect?.type).toBe("stress");
-      }
-      for (const row of pending) expect(row.reason).toContain("效果图标待印核");
+      expect(card.rows).toHaveLength(4);
+      expect(card.rows.every((row) => row.effect !== null && row.reason === null)).toBe(true);
     }
   });
 });

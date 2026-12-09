@@ -31,12 +31,16 @@ describe("Warrens 九张普通房间", () => {
     }
   });
 
-  it("Putrid Cellar 登记 Infectious Mucus 弃 1 Provision（无 +1）", () => {
+  it("九张普通房均登记续审稿 verifiedEffect，且无待审停点", () => {
+    expect(built.cards.every((c) => c.verifiedEffect !== null)).toBe(true);
+    expect(built.cards.every((c) => c.pendingReview.length === 0)).toBe(true);
     const room1 = built.cards.find((c) => c.number === 1)!;
     expect(room1.name).toBe("Putrid Cellar");
-    expect(room1.verifiedEffect?.summary).toContain("Provision");
+    expect(room1.verifiedEffect?.summary).toContain("补给");
     expect(room1.printedLines.join(" ")).not.toMatch(/suffer \+1/);
-    expect(room1.pendingReview).toHaveLength(0);
+    const room5 = built.cards.find((c) => c.number === 5)!;
+    expect(room5.verifiedEffect?.summary).toContain("Putrid Sewerage");
+    expect(room5.verifiedEffect?.summary).toContain("Shinies");
   });
 
   it("raw 含 Boss p10–p12 时构建仍只输出九张普通房", () => {

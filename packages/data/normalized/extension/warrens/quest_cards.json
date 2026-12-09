@@ -112,7 +112,7 @@
         "page": 2
       },
       "rulesVerified": false,
-      "pendingConfirmation": ["任务特殊规则与分布图标待印核"]
+      "pendingConfirmation": ["房间分布专属图标待印核"]
     },
     {
       "id": "quest:warrens:p003",
@@ -188,7 +188,7 @@
         "page": 3
       },
       "rulesVerified": false,
-      "pendingConfirmation": ["任务饰品奖励与分布图标待印核"]
+      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"]
     },
     {
       "id": "quest:warrens:p004",
@@ -251,7 +251,7 @@
         "page": 4
       },
       "rulesVerified": false,
-      "pendingConfirmation": ["任务目标房绑定与分布图标待印核"]
+      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"]
     },
     {
       "id": "quest:warrens:p005",
@@ -313,7 +313,7 @@
         "page": 5
       },
       "rulesVerified": false,
-      "pendingConfirmation": ["任务目标房绑定与拆除规则待印核"]
+      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"]
     }
   ]
 }
