@@ -19,7 +19,10 @@ import { WEALD_APPROVED_ROOM_CARDS } from "../../weald/rooms/room-catalog";
 import { COVE_APPROVED_ROOM_CARDS } from "../../cove/rooms/room-catalog";
 import { WARRENS_APPROVED_ROOM_CARDS } from "../../warrens/rooms/room-catalog";
 import { rebuildWarrensQuestDecks } from "../../warrens/quests/quest-sources";
-import { FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS } from "../../../../data/src/shared/quests/basic-quests";
+import {
+  formalWarrensLevelOneQuestIds,
+  type WarrensLevelOneQuestVersion,
+} from "../../../../data/src/shared/quests/basic-quests";
 import {
   mergeCoveExpeditionMonsters,
   type CoveQuestSources,
@@ -103,7 +106,7 @@ export function createCoreDungeonQuest(
   initialQuestDrawMode?: HamletQuestDrawOptionId,
   whisperingWoodsQuest?: true,
   wealdHigherQuestOffers?: true | "tasks-v1",
-  warrensLevelOneQuests?: true,
+  warrensLevelOneQuests?: WarrensLevelOneQuestVersion,
 ) {
   if (contentPacks !== undefined) {
     contentPacks = normalizeContentPacks(contentPacks);
@@ -241,7 +244,7 @@ export function createCoreDungeonQuest(
   if (
     warrensSandbox &&
     warrensLevelOneQuests &&
-    !FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS.some((id) => id === questId)
+    !formalWarrensLevelOneQuestIds(warrensLevelOneQuests).some((id) => id === questId)
   )
     throw new Error("Warrens 任务尚未核准正式出征");
   if (wealdSandbox && (!contentPacks?.includes("weald") || !sources.weald))
@@ -261,7 +264,12 @@ export function createCoreDungeonQuest(
     : coveSandbox
       ? rebuildLocationQuestDecks(sources, "cove", quest.level, contentPacks)
       : warrensSandbox
-        ? rebuildWarrensQuestDecks(sources, quest.level, contentPacks, warrensLevelOneQuests)
+        ? rebuildWarrensQuestDecks(
+            sources,
+            quest.level,
+            contentPacks,
+            warrensLevelOneQuests ? true : undefined,
+          )
         : rebuildCoreQuestDecks(sources);
   const draw = initialQuestDrawMode
     ? drawInitialQuestOffers(seed, contentPacks, initialQuestDrawMode, warrensLevelOneQuests)

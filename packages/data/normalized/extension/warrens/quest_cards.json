@@ -183,8 +183,8 @@
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
         "page": 3
       },
-      "rulesVerified": false,
-      "pendingConfirmation": ["巢穴宝箱与饰品交还仍待正式战役验收"]
+      "rulesVerified": true,
+      "pendingConfirmation": []
     },
     {
       "id": "quest:warrens:p004",

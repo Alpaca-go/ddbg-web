@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { buildRuinsActTransitionPlan } from "../../../src/shared/hamlet/act-transition-plan";
+import { CURRENT_WARRENS_LEVEL_ONE_QUESTS } from "../../../../data/src/shared/quests/basic-quests";
 import { RUINS_BOSS_IDENTITIES } from "../../../src/core/bosses/threat-description-catalog";
 
 it("I→II从剩余三Boss的II级描述卡抽选，任务整级替换，只加入II级怪物", () => {
@@ -62,4 +63,19 @@ it("拒绝错误等级/击败数、重复Boss及无效或未来任务移出记�
   expect(() => buildRuinsActTransitionPlan(2, ["necromancer", "necromancer"], [])).toThrow();
   for (const removed of [["quest:p006"], ["quest:p019"], ["unknown"], ["quest:p001", "quest:p001"]])
     expect(() => buildRuinsActTransitionPlan(1, ["prophet"], removed)).toThrow();
+});
+it("升幕按 Warrens 战役的牌堆版本退役 I 级任务", () => {
+  const original = buildRuinsActTransitionPlan(1, ["necromancer"], [], true);
+  const current = buildRuinsActTransitionPlan(
+    1,
+    ["necromancer"],
+    [],
+    CURRENT_WARRENS_LEVEL_ONE_QUESTS,
+  );
+  expect(original.retiredQuestIds.filter((id) => id.includes(":warrens:"))).toEqual([
+    "quest:warrens:p001",
+    "quest:warrens:p002",
+  ]);
+  expect(current.retiredQuestIds).toEqual([...original.retiredQuestIds, "quest:warrens:p003"]);
+  expect(current.nextOrdinaryQuestIds.every((id) => !id.includes(":warrens:"))).toBe(true);
 });

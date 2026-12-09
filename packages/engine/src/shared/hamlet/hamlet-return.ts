@@ -16,6 +16,7 @@ import { restoreTemporarySkillUpgrades } from "./hamlet-embark";
 import { resolveDungeonPressure } from "../dungeon/dungeon-pressure";
 import { beginCoveTaintedTrinketHamletReturn } from "../../cove/quests/p015-tainted-trinkets";
 import { coveConsumeSetAsideActive } from "../../cove/quests/set-aside";
+import { usesRegularQuestCompletionRecords } from "./hamlet-campaign";
 
 /** a-c已完成后按当前姿态顺序逐英雄转换；待选只续接，不重抽。 */
 export function convertResolve(result: ApplyResult): ApplyResult {
@@ -409,7 +410,7 @@ export function finishReturnToHamlet(state: GameState): ApplyResult {
     return rejectBattleCommand(state, "回村金币/XP超出安全范围，未发放");
   const completedQuest = basicQuests.find((q) => q.id === summary.questId);
   const recordCompletion =
-    d.bossLocationSources &&
+    usesRegularQuestCompletionRecords(d) &&
     completedQuest &&
     !("bossQuest" in completedQuest && completedQuest.bossQuest);
   const previousCompletions = d.completedRegularQuests ?? [];

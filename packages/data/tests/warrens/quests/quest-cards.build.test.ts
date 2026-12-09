@@ -46,16 +46,10 @@ describe("Warrens I 级五张任务规范化", () => {
     expect(warrensQuestCardSchema.safeParse({ ...card, id: other.id }).success).toBe(false);
   });
 
-  it("前两张任务已核准，余下三张保留待确认项", () => {
+  it("前三张任务已核准，余下两张保留待确认项", () => {
     const verifiedIds = built.cards.filter((card) => card.rulesVerified).map((card) => card.id);
-    expect(verifiedIds).toEqual(expect.arrayContaining([...FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS]));
-    expect(built.cards.map((card) => card.rulesVerified)).toEqual([
-      true,
-      true,
-      false,
-      false,
-      false,
-    ]);
+    expect(verifiedIds).toEqual([...FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS]);
+    expect(built.cards.map((card) => card.rulesVerified)).toEqual([true, true, true, false, false]);
     for (const card of built.cards) {
       expect(
         warrensQuestCardSchema.safeParse({ ...card, rulesVerified: !card.rulesVerified }).success,

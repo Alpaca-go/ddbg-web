@@ -2,7 +2,8 @@ import monsterSource from "../../../../data/normalized/corebox/monster_pool.json
 import trinketSource from "../../../../data/normalized/corebox/trinket.json";
 import {
   basicQuests,
-  FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS,
+  formalWarrensLevelOneQuestIds,
+  type WarrensLevelOneQuestVersion,
   questsForCampaignLevel,
 } from "../../../../data/src/shared/quests/basic-quests";
 import {
@@ -31,7 +32,7 @@ export function buildRuinsActTransitionPlan(
   fromLevel: 1 | 2,
   defeatedBosses: readonly RuinsBossIdentity[],
   removedQuestIds: readonly string[],
-  warrensLevelOneQuests?: true,
+  warrensLevelOneQuests?: WarrensLevelOneQuestVersion,
 ) {
   if (
     ![1, 2].includes(fromLevel) ||
@@ -52,7 +53,7 @@ export function buildRuinsActTransitionPlan(
   const retiredQuestIds = [
     ...new Set([
       ...removedQuestIds,
-      ...(warrensLevelOneQuests ? FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS : []),
+      ...formalWarrensLevelOneQuestIds(warrensLevelOneQuests),
       ...basicQuests
         .filter(
           (q) =>
@@ -114,7 +115,7 @@ export function buildLocationActTransitionPlan(
   campaign: {
     readonly contentPacks: readonly ContentPackId[];
     readonly wealdHigherBosses?: true;
-    readonly warrensLevelOneQuests?: true;
+    readonly warrensLevelOneQuests?: WarrensLevelOneQuestVersion;
     readonly poolLocation?: "weald" | "cove";
     readonly defeatedRuinsBossIdentities: readonly RuinsBossIdentity[];
     readonly defeatedWealdBossIdentities: readonly WealdBossIdentity[];
@@ -140,9 +141,10 @@ export function buildLocationActTransitionPlan(
       if (quest.expeditionRegion === "weald") return !wealdOrdinaryQuestId(id);
       if (quest.expeditionRegion === "warrens")
         return (
-          !campaign.warrensLevelOneQuests ||
           !packs.includes("warrens") ||
-          !FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS.some((candidate) => candidate === id)
+          !formalWarrensLevelOneQuestIds(campaign.warrensLevelOneQuests).some(
+            (candidate) => candidate === id,
+          )
         );
       return (
         quest.expeditionRegion !== undefined &&

@@ -7,7 +7,10 @@ import {
   type CoreQuestSources,
   type QuestParty,
 } from "../dungeon/dungeon-quest-entry";
-import type { BasicQuestId } from "../../../../data/src/shared/quests/basic-quests";
+import {
+  CURRENT_WARRENS_LEVEL_ONE_QUESTS,
+  type BasicQuestId,
+} from "../../../../data/src/shared/quests/basic-quests";
 import type { DungeonState } from "../dungeon/dungeon";
 import type { HamletQuestDrawOptionId } from "./hamlet-location-quest-draw";
 
@@ -34,6 +37,6 @@ export function createCampaignQuest(
     initialQuestDrawMode,
     undefined,
     wealdHigherQuestOffers,
-    packs.includes("warrens") && mode !== "stygian" ? true : undefined,
+    packs.includes("warrens") && mode !== "stygian" ? CURRENT_WARRENS_LEVEL_ONE_QUESTS : undefined,
   );
 }

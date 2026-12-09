@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import type { QuestStart } from "../../../../data/src/shared/quest-save";
 import { applyCommand, type Command, type GameState } from "../../../src/shared/core/command";
-import { createCampaignQuest } from "../../../src/shared/hamlet/campaign-entry";
+import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
 import { withWarrensQuestSources } from "../../../src/warrens/quests/quest-sources";
 import { coreQuestSources } from "../../helpers/core-quest";
@@ -28,14 +28,19 @@ it.each([
       bossEdgeRooms: true,
       stygianRoomRules: "full",
     } satisfies QuestStart;
-    const initial = createCampaignQuest(
+    const initial = createCoreDungeonQuest(
       seed,
       questId,
       start.mode,
       start.party,
       sources,
+      true,
+      "full",
       start.contentPacks,
       start.initialQuestDrawMode,
+      undefined,
+      undefined,
+      true,
     );
     const threat: Command = {
       type: "establishImminentThreat",

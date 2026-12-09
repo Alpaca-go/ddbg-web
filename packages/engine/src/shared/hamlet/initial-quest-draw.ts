@@ -1,5 +1,8 @@
 import type { ContentPackId } from "../../../../data/src/shared/content-packs";
-import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
+import {
+  basicQuests,
+  type WarrensLevelOneQuestVersion,
+} from "../../../../data/src/shared/quests/basic-quests";
 import type { PendingChoice } from "../core/command";
 import {
   executeHamletQuestDrawMode,
@@ -10,7 +13,7 @@ import {
 /** W-02（W3）：首趟与村庄共用地点堆；没有当前任务或历史弃置。 */
 export function initialQuestDrawModes(
   packs: readonly ContentPackId[] | undefined,
-  warrensLevelOneQuests?: true,
+  warrensLevelOneQuests?: WarrensLevelOneQuestVersion,
 ) {
   return legalHamletQuestDrawModes(1, packs, "", [], undefined, warrensLevelOneQuests);
 }
@@ -19,7 +22,7 @@ export function drawInitialQuestOffers(
   seed: number,
   packs: readonly ContentPackId[] | undefined,
   mode: HamletQuestDrawOptionId,
-  warrensLevelOneQuests?: true,
+  warrensLevelOneQuests?: WarrensLevelOneQuestVersion,
 ) {
   if (
     !Number.isSafeInteger(seed) ||

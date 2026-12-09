@@ -1,7 +1,8 @@
 import { createRng } from "../core/rng";
 import {
   FORMAL_COVE_HIGHER_TASK_QUEST_IDS,
-  FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS,
+  formalWarrensLevelOneQuestIds,
+  type WarrensLevelOneQuestVersion,
   SANDBOX_COVE_EMBARK_QUEST_IDS,
   SANDBOX_WEALD_EMBARK_QUEST_IDS,
   type BasicQuestId,
@@ -103,12 +104,12 @@ const DECK_SPLIT_OPTIONS: ReadonlyArray<{
 /** 已选且当前战役支持的扩展地点使用独立任务堆。 */
 export function hamletExpansionLocationDrawEnabled(
   packs?: readonly ContentPackId[],
-  warrensLevelOneQuests?: true,
+  warrensLevelOneQuests?: WarrensLevelOneQuestVersion,
 ): boolean {
   return (
     packs?.includes("weald") === true ||
     packs?.includes("cove") === true ||
-    (warrensLevelOneQuests === true && packs?.includes("warrens") === true)
+    (warrensLevelOneQuests !== undefined && packs?.includes("warrens") === true)
   );
 }
 
@@ -122,7 +123,7 @@ export function questIdsForLocationDeck(
   campaignLevel: CampaignLevel,
   contentPacks?: readonly ContentPackId[],
   higherQuests?: true | "tasks-v1",
-  warrensLevelOneQuests?: true,
+  warrensLevelOneQuests?: WarrensLevelOneQuestVersion,
 ): readonly BasicQuestId[] {
   if (deck === "ruins") {
     return questsForCampaignLevel(campaignLevel).map((q) => q.id);
@@ -135,8 +136,8 @@ export function questIdsForLocationDeck(
     return SANDBOX_COVE_EMBARK_QUEST_IDS;
   }
   if (deck === "warrens")
-    return campaignLevel === 1 && warrensLevelOneQuests && contentPacks?.includes("warrens")
-      ? FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS
+    return campaignLevel === 1 && contentPacks?.includes("warrens")
+      ? formalWarrensLevelOneQuestIds(warrensLevelOneQuests)
       : [];
   if (!contentPacks?.includes("weald")) return [];
   if (campaignLevel === 2 && higherQuests === "tasks-v1")
@@ -168,7 +169,7 @@ export function remainingQuestIdsForLocationDeck(
   currentQuestId: string,
   discarded: readonly string[],
   higherQuests?: true | "tasks-v1",
-  warrensLevelOneQuests?: true,
+  warrensLevelOneQuests?: WarrensLevelOneQuestVersion,
 ): readonly BasicQuestId[] {
   return questIdsForLocationDeck(
     deck,
@@ -191,7 +192,7 @@ export function legalHamletQuestDrawModes(
   currentQuestId: string,
   discarded: readonly string[],
   higherQuests?: true | "tasks-v1",
-  warrensLevelOneQuests?: true,
+  warrensLevelOneQuests?: WarrensLevelOneQuestVersion,
 ): readonly HamletQuestDrawModePlan[] {
   if (!hamletExpansionLocationDrawEnabled(contentPacks, warrensLevelOneQuests)) return [];
   const remainingByDeck = Object.fromEntries(
@@ -286,7 +287,7 @@ export function executeHamletQuestDrawMode(
   currentQuestId: string,
   discarded: readonly string[],
   higherQuests?: true | "tasks-v1",
-  warrensLevelOneQuests?: true,
+  warrensLevelOneQuests?: WarrensLevelOneQuestVersion,
 ):
   | { readonly offers: readonly BasicQuestId[]; readonly cursor: number }
   | { readonly reason: string } {

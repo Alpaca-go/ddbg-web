@@ -3,12 +3,15 @@ import type { QuestStart } from "../../../../data/src/shared/quest-save";
 import { applyCommand, type Command } from "../../../src/shared/core/command";
 import { dungeonMonsterPoolThrough } from "../../../src/shared/core/monster-pool-runtime";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
-import { createCampaignQuest } from "../../../src/shared/hamlet/campaign-entry";
 import {
   drawInitialQuestOffers,
   initialQuestDrawModes,
 } from "../../../src/shared/hamlet/initial-quest-draw";
-import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
+import {
+  createCompactQuestSave,
+  createQuestSave,
+  loadQuestSave,
+} from "../../../src/shared/quest/quest-save";
 import { withWarrensQuestSources } from "../../../src/warrens/quests/quest-sources";
 import { coreQuestSources } from "../../helpers/core-quest";
 import { naturalParty, naturalQuest } from "../../helpers/natural-quest";
@@ -28,7 +31,7 @@ const start: QuestStart = {
   stygianRoomRules: "full",
 };
 
-it("首趟只抽两张已核准 Warrens 任务，读档恢复混合怪物池", () => {
+it("旧正式战役首趟保持两张 Warrens 任务的牌序与混合怪物池", () => {
   expect(initialQuestDrawModes(packs)).toEqual([]);
   expect(initialQuestDrawModes(["core"], true)).toEqual([]);
   for (const optionId of ["split-ruins-warrens", "split-weald-warrens", "split-cove-warrens"]) {
@@ -37,16 +40,24 @@ it("首趟只抽两张已核准 Warrens 任务，读档恢复混合怪物池", (
     );
   }
   const drawn = drawInitialQuestOffers(seed, packs, drawMode, true);
-  expect([...drawn.offers].sort()).toEqual(["quest:warrens:p001", "quest:warrens:p002"]);
+  expect(drawn).toMatchObject({
+    offers: ["quest:warrens:p001", "quest:warrens:p002"],
+    cursor: 1,
+  });
   const questId = "quest:warrens:p001";
-  const game = createCampaignQuest(
+  const game = createCoreDungeonQuest(
     seed,
     questId,
     start.mode,
     start.party,
     sources,
+    true,
+    "full",
     packs,
     drawMode,
+    undefined,
+    undefined,
+    true,
   );
   expect(game.dungeon?.discardedQuests).toEqual(["quest:warrens:p002"]);
   expect(dungeonMonsterPoolThrough(game.dungeon!.monsterPool!, 1)).toHaveLength(46);
@@ -69,8 +80,21 @@ it("首趟只抽两张已核准 Warrens 任务，读档恢复混合怪物池", (
   expect(loadQuestSave(JSON.parse(JSON.stringify(legacySave)), sources).game).toEqual(legacy);
 });
 
-it.each([3, 7])("经村庄抽选 Pork Chop、打赢巢穴战斗、回村并重放（seed %i）", (seed) => {
-  let game = createCampaignQuest(seed, start.questId, start.mode, start.party, sources, packs);
+it.each([3, 7])("旧正式战役经村庄抽选 Pork Chop、战斗、回村并重放（seed %i）", (seed) => {
+  let game = createCoreDungeonQuest(
+    seed,
+    start.questId,
+    start.mode,
+    start.party,
+    sources,
+    true,
+    "full",
+    packs,
+    undefined,
+    undefined,
+    undefined,
+    true,
+  );
   const first = naturalQuest(seed, start.questId, false, sources, 4, {
     continueFrom: game,
     handleDeaths: true,
@@ -123,6 +147,7 @@ it.each([3, 7])("经村庄抽选 Pork Chop、打赢巢穴战斗、回村并重�
     xpPerHero: 1,
     awarded: true,
   });
-  const saved = createQuestSave({ ...start, seed }, log, game, sources);
+  const saved = createCompactQuestSave({ ...start, seed }, log, game, sources);
+  expect(saved.start.warrensLevelOneQuests).toBe(true);
   expect(loadQuestSave(JSON.parse(JSON.stringify(saved)), sources).game).toEqual(game);
 });

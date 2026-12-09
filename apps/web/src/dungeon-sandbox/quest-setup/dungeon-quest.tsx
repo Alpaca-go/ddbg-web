@@ -12,6 +12,8 @@ import type { HamletQuestDrawOptionId } from "@ddbg/engine";
 import { battleData as questBattleData } from "virtual:quest-battle-data";
 import {
   asQuestMapPairingQuest,
+  CURRENT_WARRENS_LEVEL_ONE_QUESTS,
+  formalWarrensLevelOneQuestIds,
   sandboxEmbarkQuestsForPacks,
 } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import { pickQuestMapLayoutId } from "../../../../../packages/data/src/shared/quests/quest-map-pairing";
@@ -96,7 +98,9 @@ export function DungeonQuest() {
   if (started) return <DungeonSandbox formal />;
 
   const warrensLevelOneQuests =
-    contentPacks.includes("warrens") && mode !== "stygian" ? true : undefined;
+    contentPacks.includes("warrens") && mode !== "stygian"
+      ? CURRENT_WARRENS_LEVEL_ONE_QUESTS
+      : undefined;
   const drawModes = initialQuestDrawModes(contentPacks, warrensLevelOneQuests);
   const drawEnabled = drawModes.length > 0;
   const effectiveDrawMode = drawModes.some((plan) => plan.optionId === drawMode)
@@ -113,8 +117,10 @@ export function DungeonQuest() {
           warrensLevelOneQuests,
         )
       : null;
+  const warrensQuestIds = formalWarrensLevelOneQuestIds(warrensLevelOneQuests);
   const availableQuests = sandboxEmbarkQuestsForPacks(contentPacks).filter(
-    (quest) => quest.expeditionRegion !== "warrens" || warrensLevelOneQuests,
+    (quest) =>
+      quest.expeditionRegion !== "warrens" || warrensQuestIds.some((id) => id === quest.id),
   );
   const startQuests = initialDraw
     ? initialDraw.pendingChoice.options.map((option) =>
@@ -163,7 +169,9 @@ export function DungeonQuest() {
         ...(game.dungeon?.wealdHigherQuestOffers
           ? { wealdHigherQuestOffers: game.dungeon.wealdHigherQuestOffers }
           : {}),
-        ...(game.dungeon?.warrensLevelOneQuests ? { warrensLevelOneQuests: true } : {}),
+        ...(game.dungeon?.warrensLevelOneQuests
+          ? { warrensLevelOneQuests: game.dungeon.warrensLevelOneQuests }
+          : {}),
         ...(drawEnabled && drawnMode ? { initialQuestDrawMode: drawnMode } : {}),
         questId: selectedQuest.id,
         bossEdgeRooms: true,

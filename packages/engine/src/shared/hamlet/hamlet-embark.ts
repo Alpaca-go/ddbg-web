@@ -4,7 +4,7 @@ import { skillBelongsToFormalHero } from "../core/formal-roster-catalog";
 import {
   asQuestMapPairingQuest,
   basicQuests,
-  FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS,
+  formalWarrensLevelOneQuestIds,
 } from "../../../../data/src/shared/quests/basic-quests";
 import { pickEmbarkQuestMapLayout } from "../../../../data/src/shared/quests/quest-map-pairing";
 import { sandboxExpeditionEmbarkBlockReason } from "../../../../data/src/shared/quests/quest-map-pairing";
@@ -473,7 +473,7 @@ export function chooseNextQuest(
   if (!quest) return rejectBattleCommand(state, "未知任务，未出征");
   if (
     quest.expeditionRegion === "warrens" &&
-    (!d.warrensLevelOneQuests || !FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS.some((id) => id === quest.id))
+    !formalWarrensLevelOneQuestIds(d.warrensLevelOneQuests).some((id) => id === quest.id)
   )
     return rejectBattleCommand(state, "Warrens 任务未获当前战役的正式出征准入");
   const locationBlock = sandboxExpeditionEmbarkBlockReason(

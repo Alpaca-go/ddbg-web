@@ -65,7 +65,7 @@ export function needsInitialImminentThreat(d: DungeonState): boolean {
     d.phase === "awaitingProvisions" &&
     d.position === "S" &&
     (d.campaignLevel ?? 1) === 1 &&
-    (region === "ruins" || (region === "warrens" && d.warrensLevelOneQuests === true)) &&
+    (region === "ruins" || (region === "warrens" && d.warrensLevelOneQuests !== undefined)) &&
     !d.activeBossThreatScriptId &&
     !d.imminentThreatDescriptionCardId &&
     !d.startingProvisionChoices?.length &&

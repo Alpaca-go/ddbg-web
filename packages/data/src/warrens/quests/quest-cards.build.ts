@@ -6,6 +6,7 @@ import familyTrinkets from "../../../normalized/extension/warrens/family_trinket
 import wormSquash from "../../../normalized/extension/warrens/worm_squash_distribution.json";
 import disarmThem from "../../../normalized/extension/warrens/disarm_them_distribution.json";
 import { roomDistributionSchema, type RoomDistribution } from "../../shared/quests/dungeon-layout";
+import { familyTrinketsQuest } from "./p003-family-trinkets";
 function matchesQuestCounts(
   actual: readonly { kind: string; count: number }[],
   expected: readonly { kind: string; count: number }[],
@@ -152,7 +153,7 @@ export function buildWarrensLevelOneQuestCards(raw: RawFile): WarrensQuestCards 
   const pendingByPage: Record<number, readonly string[]> = {
     1: [],
     2: [],
-    3: ["巢穴宝箱与饰品交还仍待正式战役验收"],
+    3: [],
     4: rulesEnteredPending,
     5: rulesEnteredPending,
   };
@@ -183,6 +184,17 @@ export function buildWarrensLevelOneQuestCards(raw: RawFile): WarrensQuestCards 
       const verifiedXp = verifiedXpByPage[front.page];
       if (verifiedXp !== undefined && (start !== -1 || end === -1 || lines[end + 1] !== verifiedXp))
         throw new Error(`已核准的 Warrens 任务规则或 XP 行与印刷面不符：${card.id}`);
+      if (card.id === familyTrinketsQuest.id) {
+        const { trinketLevel, maxReturnedTrinkets } = familyTrinketsQuest;
+        const rules = specialRuleLines.join(" ");
+        if (
+          !rules.includes(`contains a Level ${trinketLevel} Trinket`) ||
+          !rules.includes(`level ${trinketLevel} acquired in the dungeon`) ||
+          !rules.includes(`maximum of ${maxReturnedTrinkets} trinkets`) ||
+          lines[end + 1] !== `1 Xp/ LvL ${trinketLevel} Trinket returned.`
+        )
+          throw new Error(`Family Trinkets 的饰品等级、交还上限或 XP 与印刷面不符：${card.id}`);
+      }
       const distLines = lines.filter((l) =>
         Object.keys(WARRENS_QUEST_TOKEN_HASH).some((hash) => l.includes(`{icon:${hash}}`)),
       );

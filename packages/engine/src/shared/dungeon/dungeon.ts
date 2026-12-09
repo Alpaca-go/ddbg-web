@@ -53,7 +53,10 @@ import { triggerDungeonPassive } from "./dungeon-passive";
 import type { TrinketPool } from "../trinkets/trinket-acquisition";
 import { leaveDungeon } from "./dungeon-exit";
 import type { DungeonQuestSummary } from "../../../../data/src/shared/quest-summary";
-import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
+import {
+  readBasicQuest,
+  type WarrensLevelOneQuestVersion,
+} from "../../../../data/src/shared/quests/basic-quests";
 import type { ScoutRest } from "../../../../data/src/shared/quests/scout-rest";
 
 export type DungeonCurioDraw = {
@@ -339,7 +342,7 @@ export type DungeonState = {
   readonly mustLeaveRoomId?: string | undefined;
   readonly whisperingWoodsQuest?: true;
   readonly wealdHigherQuestOffers?: true | "tasks-v1";
-  readonly warrensLevelOneQuests?: true;
+  readonly warrensLevelOneQuests?: WarrensLevelOneQuestVersion;
   readonly familyTrinketsByLair?: Readonly<Record<string, string>>;
   readonly familyTrinketsReturned?: readonly string[];
   readonly wealdViragoKills?: number;

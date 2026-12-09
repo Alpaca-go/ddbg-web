@@ -3,7 +3,10 @@ import type { ApplyResult, GameState } from "../../shared/core/command";
 import { rejectBattleCommand } from "../../shared/battle/battle";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { questsForCampaignLevel } from "../../shared/hamlet/campaign-quest-pool";
-import { readCampaignLevel } from "../../shared/hamlet/hamlet-campaign";
+import {
+  readCampaignLevel,
+  usesRegularQuestCompletionRecords,
+} from "../../shared/hamlet/hamlet-campaign";
 import { FACE_EMBARK_WIRING_HOLD } from "./boss-hooks";
 import { runFaceTheThreatEmbarkForQuest } from "./face-the-threat-hooks";
 import { FACE_THE_THREAT_QUEST_ID, isFaceTheThreatQuestId } from "./quest-bridge";
@@ -49,16 +52,20 @@ export function readStoredFaceTheThreatEmbarkPlan(
 
 /**
  * 当前战役等级下已完成的普通任务数（不含 Boss 卡）。
- * 新地点来源版本只读回村结算记录；旧日志保留 discardedQuests／summary 推算。
+ * 新地点来源与 Family Trinkets 版 Warrens 战役读取回村结算记录；旧日志沿用弃牌推算。
  */
 export function countCompletedRegularQuestsAtCampaignLevel(
   d: Pick<
     DungeonState,
-    "discardedQuests" | "questSummary" | "bossLocationSources" | "completedRegularQuests"
+    | "discardedQuests"
+    | "questSummary"
+    | "bossLocationSources"
+    | "completedRegularQuests"
+    | "warrensLevelOneQuests"
   >,
   campaignLevel: CampaignLevel,
 ): number {
-  if (d.bossLocationSources)
+  if (usesRegularQuestCompletionRecords(d))
     return (d.completedRegularQuests ?? []).filter((q) => q.campaignLevel === campaignLevel).length;
   const regularIds = questsForCampaignLevel(campaignLevel).map((q) => q.id);
   const regularSet = new Set<string>(regularIds);

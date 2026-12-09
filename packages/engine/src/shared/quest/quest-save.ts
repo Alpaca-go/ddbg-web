@@ -296,7 +296,9 @@ function buildSaveHeader(start: QuestStart, game: GameState) {
         ? { initialQuestDrawMode: game.dungeon.initialQuestDrawMode }
         : {}),
       ...(game.dungeon?.contentPacks ? { contentPacks: game.dungeon.contentPacks } : {}),
-      ...(game.dungeon?.warrensLevelOneQuests ? { warrensLevelOneQuests: true } : {}),
+      ...(game.dungeon?.warrensLevelOneQuests
+        ? { warrensLevelOneQuests: game.dungeon.warrensLevelOneQuests }
+        : {}),
       ...(stygianRoomRules ? { stygianRoomRules } : {}),
       ...(game.skillLightBeforeCrit ? { skillLightBeforeCrit: true } : {}),
     }),

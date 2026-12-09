@@ -1,6 +1,11 @@
 import { CORE_TRINKET_IDS } from "../core/trinkets/trinket-bindings";
 import { z } from "zod";
-import { basicQuests, isFormalCoveHigherTaskQuest, type BasicQuestId } from "./quests/basic-quests";
+import {
+  basicQuests,
+  CURRENT_WARRENS_LEVEL_ONE_QUESTS,
+  isFormalCoveHigherTaskQuest,
+  type BasicQuestId,
+} from "./quests/basic-quests";
 import { HERO_SKILL_TRINKET_IDS } from "../core/heroes/hero-skill-trinkets";
 import { contentPacksSchema } from "./content-packs";
 
@@ -321,7 +326,9 @@ const phase3QuestIds = basicQuests
 
 export const questStartSchema = z.strictObject({
   wealdHigherQuestOffers: z.union([z.literal(true), z.literal("tasks-v1")]).optional(),
-  warrensLevelOneQuests: z.literal(true).optional(),
+  warrensLevelOneQuests: z
+    .union([z.literal(true), z.literal(CURRENT_WARRENS_LEVEL_ONE_QUESTS)])
+    .optional(),
   whisperingWoodsQuest: z.literal(true).optional(),
   initialQuestDrawMode: z
     .enum([

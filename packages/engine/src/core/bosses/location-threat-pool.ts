@@ -9,7 +9,7 @@ const LOCATION_EXPANSION_PACKS: readonly ContentPackId[] = ["weald", "cove"];
 
 function assertLocationThreatPacks(
   packs: readonly ContentPackId[] | undefined,
-  warrensLevelOneQuests?: true,
+  warrensLevelOneQuests?: DungeonState["warrensLevelOneQuests"],
 ) {
   if (!packs?.includes("core") || new Set(packs).size !== packs.length)
     throw new Error("地点威胁入口须显式核心包且无重复内容包（地点扩展）");

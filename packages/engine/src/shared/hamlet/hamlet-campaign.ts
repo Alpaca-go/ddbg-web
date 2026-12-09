@@ -15,11 +15,18 @@ import { createRng } from "../core/rng";
 import { buildingLevelsProblem } from "./hamlet-buildings";
 import { conditionPoolProblem } from "../core/conditions";
 import { switchTrinketDungeonLevel, trinketPoolProblem } from "../trinkets/trinket-acquisition";
+import type { DungeonState } from "../dungeon/dungeon";
 
 const allTrinketCards = normalizedTrinketFileSchema.parse(trinketFile).cards;
 
 export function readCampaignLevel(d: { readonly campaignLevel?: CampaignLevel }): CampaignLevel {
   return d.campaignLevel ?? 1;
+}
+
+export function usesRegularQuestCompletionRecords(
+  dungeon: Pick<DungeonState, "bossLocationSources" | "warrensLevelOneQuests">,
+): boolean {
+  return dungeon.bossLocationSources === true || typeof dungeon.warrensLevelOneQuests === "string";
 }
 
 /** I→II开发预览；不代表已击败Boss，不进入正式存档。正式升幕仍待完整前置。 */

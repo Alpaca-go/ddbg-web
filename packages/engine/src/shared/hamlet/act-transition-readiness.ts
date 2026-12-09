@@ -183,7 +183,9 @@ function readLocationActTransitionReadiness(state: GameState): RuinsActTransitio
                 contentPacks: d.contentPacks!,
                 poolLocation,
                 ...(wealdEnabled ? { wealdHigherBosses: true } : {}),
-                ...(d.warrensLevelOneQuests ? { warrensLevelOneQuests: true } : {}),
+                ...(d.warrensLevelOneQuests
+                  ? { warrensLevelOneQuests: d.warrensLevelOneQuests }
+                  : {}),
                 defeatedRuinsBossIdentities: ruins,
                 defeatedWealdBossIdentities: wealdDefeated,
                 defeatedCoveBossIdentities: cove,
