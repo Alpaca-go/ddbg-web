@@ -9,6 +9,7 @@ import { roomDistributionSchema, type RoomDistribution } from "../../shared/ques
 import { familyTrinketsQuest } from "./p003-family-trinkets";
 import { wormSquashQuest } from "./p004-worm-squash";
 import { disarmThemQuest } from "./p005-disarm-them";
+import { WARRENS_MONSTER_PROFILES } from "../monsters/monster-profiles";
 function matchesQuestCounts(
   actual: readonly { kind: string; count: number }[],
   expected: readonly { kind: string; count: number }[],
@@ -155,7 +156,7 @@ export function buildWarrensLevelOneQuestCards(raw: RawFile): WarrensQuestCards 
     1: [],
     2: [],
     3: [],
-    4: ["目标房指定怪物的部署顺序与击杀结算待接线"],
+    4: [],
     5: [],
   };
   const cards = [...raw.cards]
@@ -218,6 +219,18 @@ export function buildWarrensLevelOneQuestCards(raw: RawFile): WarrensQuestCards 
           lines[end + 1] !== "1 Xp/ Objective Room Cleared."
         )
           throw new Error(`Disarm Them 的地点怪物限制或 XP 与印刷面不符：${card.id}`);
+      }
+      if (card.id === wormSquashQuest.id) {
+        const { cardId, level } = wormSquashQuest.objectiveMonster;
+        const profile = WARRENS_MONSTER_PROFILES.find((entry) => entry.cardId === cardId);
+        if (
+          !profile ||
+          profile.level !== level ||
+          specialRuleLines.slice(1).join(" ") !==
+            `Spawn a ${profile.name} (LvL ${level}) when starting a battle there.` ||
+          lines[end + 1] !== `1 Xp/ ${profile.name} slain.`
+        )
+          throw new Error(`Worm Squash 的目标怪物或击杀 XP 与印刷面不符：${card.id}`);
       }
       const distLines = lines.filter((l) =>
         Object.keys(WARRENS_QUEST_TOKEN_HASH).some((hash) => l.includes(`{icon:${hash}}`)),

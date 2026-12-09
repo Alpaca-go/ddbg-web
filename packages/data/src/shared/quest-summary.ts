@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { basicQuests } from "./quests/basic-quests";
 import { familyTrinketsQuest } from "../warrens/quests/p003-family-trinkets";
+import { wormSquashQuest } from "../warrens/quests/p004-worm-squash";
 
 export const questRoomsSchema = z.array(
   z.strictObject({
@@ -369,6 +370,25 @@ export const familyTrinketsQuestSummarySchema = z
       ctx.addIssue({ code: "custom", message: "Family Trinkets 交还饰品与待发 XP 不一致" });
   });
 
+export const wormSquashQuestSummarySchema = z
+  .strictObject({
+    questId: z.literal(wormSquashQuest.id),
+    name: z.literal(wormSquashQuest.name),
+    clearedRoomIds: z.array(z.string().min(1)).max(wormSquashQuest.maxRooms),
+    largeCarrionEaterKills: z.int().nonnegative(),
+    xpPerHero: z.int().nonnegative(),
+    stagecoachXp: z.int().nonnegative(),
+    awarded: z.boolean(),
+  })
+  .superRefine((summary, ctx) => {
+    if (
+      new Set(summary.clearedRoomIds).size !== summary.clearedRoomIds.length ||
+      summary.xpPerHero !== Math.min(wormSquashQuest.maxRooms, summary.largeCarrionEaterKills) ||
+      summary.stagecoachXp !== summary.xpPerHero
+    )
+      ctx.addIssue({ code: "custom", message: "Worm Squash 击杀记录或待发 XP 无效" });
+  });
+
 export const dungeonQuestSummarySchema = z.union([
   wealdSpecialTaskSummarySchema,
   scoutQuestSummarySchema,
@@ -386,5 +406,6 @@ export const dungeonQuestSummarySchema = z.union([
   coveTaintedTrinketsQuestSummarySchema,
   bossFlatQuestSummarySchema,
   familyTrinketsQuestSummarySchema,
+  wormSquashQuestSummarySchema,
 ]);
 export type DungeonQuestSummary = z.infer<typeof dungeonQuestSummarySchema>;

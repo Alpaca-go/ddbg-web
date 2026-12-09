@@ -10,5 +10,12 @@ export const wormSquashQuest = {
   maxRooms: 3,
   expeditionRegion: "warrens" as const,
   setAsideRoomCardId: "room:warrens:08" as const,
+  objectiveMonster: {
+    cardId: "monster_large:warrens:p008",
+    instanceId: "monster-deck:warrens:p016",
+    level: 2,
+    edge: "front",
+    stanceSlots: 2,
+  } as const,
   distribution: roomDistributionSchema.parse(wormSquash),
 } as const;

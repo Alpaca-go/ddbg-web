@@ -10,6 +10,10 @@ export function questObjectiveProgressLine(game: GameState): string {
   if (!d) return "—";
   const quest = readBasicQuest(d.questDistribution);
   if (!quest) return "—";
+  if (quest.id === "quest:warrens:p004") {
+    const kills = d.wormSquashKills ?? 0;
+    return `${quest.name} · 任务 XP ${Math.min(quest.maxRooms, kills)}/${quest.maxRooms} · 已击杀 Large Carrion Eater ${kills} 只`;
+  }
 
   if (quest.xpKind === "flat") {
     return `${quest.name} · 任务 XP —/${quest.flatXp} · 击败 Boss 后固定 ${quest.flatXp} XP`;

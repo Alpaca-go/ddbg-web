@@ -30,6 +30,7 @@ import { prepareWealdQuestExceptionMonsterDeployment } from "../../weald/quests/
 import { prepareForcedWealdTaskMonsters } from "../../weald/quests/forced-monsters";
 import { prepareCoveForcedMonsterDeployment } from "../../cove/quests/forced-monsters";
 import { warrensObjectiveHasLocalMonsters } from "../../warrens/quests/objective-monsters";
+import { wormSquashObjective, wormSquashSpawn } from "../../warrens/quests/p004-worm-squash";
 
 /** 完整 Common + Ruins（1..DL 累加）一次洗牌，真实抽牌后记录部署，不筛掉缺战斗字段的卡。 */
 export function prepareDungeonMonsters(state: GameState): ApplyResult {
@@ -130,7 +131,9 @@ export function prepareDungeonMonsters(state: GameState): ApplyResult {
     (localLair && !card.cardId.includes(":weald:")) ||
     (localWarrensObjective && !card.cardId.includes(":warrens:")) ||
     Boolean(threatSkip?.(card));
-  const spawned = spawnMonsters(threatDeck.deck, deployment.monsters, { skipSpawn });
+  const forcedWorm = wormSquashObjective(d);
+  const deckWithObjective = forcedWorm ? [wormSquashSpawn, ...threatDeck.deck] : threatDeck.deck;
+  const spawned = spawnMonsters(deckWithObjective, deployment.monsters, { skipSpawn });
   if (spawned.type === "refused") return refuse(spawned.reason);
   if (spawned.monsters.reduce((n, m) => n + m.stanceSlots, 0) !== 4)
     return refuse("牌堆未填满四姿态，不提交半场部署");
@@ -161,7 +164,7 @@ export function prepareDungeonMonsters(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: `完整 ${catalog.length} 张怪物池（DL${dungeonLevel}）已抽 ${spawned.drawn} 张${threatDeck.forced ? "；Army of the Dead 首位生成 Bone Captain" : ""}：${blockedReason}`,
+        message: `完整 ${catalog.length} 张怪物池（DL${dungeonLevel}）已抽 ${spawned.drawn - Number(forcedWorm)} 张${forcedWorm ? "；首位部署任务指定的 II 级 Large Carrion Eater" : ""}${threatDeck.forced ? "；Army of the Dead 首位生成 Bone Captain" : ""}：${blockedReason}`,
       },
     ],
   };

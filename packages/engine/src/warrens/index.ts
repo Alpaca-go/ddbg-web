@@ -22,6 +22,7 @@ import {
 } from "./rooms/room-effects-runtime";
 import { resolveWarrensRoomTurnEnd } from "./rooms/encounter";
 import { WARRENS_LEVEL_ONE_MONSTER_INSTANCES } from "./monsters/monster-pool";
+import { prepareWormSquashBattleCatalog, recordWormSquashKill } from "./quests/p004-worm-squash";
 
 export function registerWarrensBosses() {
   ensureSwinePrinceIBossScriptRegistered();
@@ -93,6 +94,8 @@ export function registerWarrensPackHooks(): void {
 
   registerDungeonBattlePackHooks({
     packId: "warrens",
+    prepareBattleCatalog: prepareWormSquashBattleCatalog,
+    patchDungeonOnBattleFinish: recordWormSquashKill,
     checkMonsterLevelAllowance: (d, spawn, card) => {
       if (
         !warrensPackSelected(d.contentPacks) ||

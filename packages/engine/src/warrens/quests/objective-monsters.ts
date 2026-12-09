@@ -1,6 +1,7 @@
 import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 import { wormSquashQuest } from "../../../../data/src/warrens/quests/p004-worm-squash";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
+import { wormSquashOutsidePoolIds } from "./p004-worm-squash";
 
 export function warrensObjectiveHasLocalMonsters(dungeon: DungeonState): boolean {
   if (dungeon.rooms.find((room) => room.id === dungeon.position)?.kind !== "objective")
@@ -14,8 +15,12 @@ export function warrensObjectiveHasLocalMonsters(dungeon: DungeonState): boolean
 export function warrensObjectiveDeploymentHold(dungeon: DungeonState): string | undefined {
   if (dungeon.rooms.find((room) => room.id === dungeon.position)?.kind !== "objective")
     return undefined;
-  if (dungeon.questDistribution?.questId === wormSquashQuest.id)
-    return "Worm Squash 的目标房需要 II 级 Large Carrion Eater；指定部署待接线";
+  if (
+    dungeon.questDistribution?.questId === wormSquashQuest.id &&
+    dungeon.monsterPool?.active &&
+    !wormSquashOutsidePoolIds(dungeon).length
+  )
+    return "Worm Squash 的目标房须已部署 II 级 Large Carrion Eater";
   if (
     warrensObjectiveHasLocalMonsters(dungeon) &&
     dungeon.monsterPool?.active?.monsters.some(({ cardId }) => !cardId.includes(":warrens:"))

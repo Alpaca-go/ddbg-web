@@ -154,13 +154,18 @@ const FAMILY_TRINKETS_WARRENS_LEVEL_ONE_QUEST_IDS = [
   "quest:warrens:p003",
 ] as const;
 
-export const CURRENT_WARRENS_LEVEL_ONE_QUESTS = "disarm-them" as const;
+export const CURRENT_WARRENS_LEVEL_ONE_QUESTS = "worm-squash" as const;
 export type WarrensLevelOneQuestVersion =
-  true | "family-trinkets" | typeof CURRENT_WARRENS_LEVEL_ONE_QUESTS;
+  true | "family-trinkets" | "disarm-them" | typeof CURRENT_WARRENS_LEVEL_ONE_QUESTS;
 
-export const FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS = [
+const DISARM_THEM_WARRENS_LEVEL_ONE_QUEST_IDS = [
   ...FAMILY_TRINKETS_WARRENS_LEVEL_ONE_QUEST_IDS,
   "quest:warrens:p005",
+] as const;
+
+export const FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS = [
+  ...DISARM_THEM_WARRENS_LEVEL_ONE_QUEST_IDS,
+  "quest:warrens:p004",
 ] as const;
 
 export function formalWarrensLevelOneQuestIds(
@@ -168,6 +173,7 @@ export function formalWarrensLevelOneQuestIds(
 ): readonly (typeof FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS)[number][] {
   if (version === true) return EARLY_WARRENS_LEVEL_ONE_QUEST_IDS;
   if (version === "family-trinkets") return FAMILY_TRINKETS_WARRENS_LEVEL_ONE_QUEST_IDS;
+  if (version === "disarm-them") return DISARM_THEM_WARRENS_LEVEL_ONE_QUEST_IDS;
   return version === CURRENT_WARRENS_LEVEL_ONE_QUESTS ? FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS : [];
 }
 

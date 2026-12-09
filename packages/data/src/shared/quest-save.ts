@@ -330,6 +330,7 @@ export const questStartSchema = z.strictObject({
     .union([
       z.literal(true),
       z.literal("family-trinkets"),
+      z.literal("disarm-them"),
       z.literal(CURRENT_WARRENS_LEVEL_ONE_QUESTS),
     ])
     .optional(),

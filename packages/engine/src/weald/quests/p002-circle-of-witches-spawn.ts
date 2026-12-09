@@ -82,7 +82,7 @@ export function wealdCroneExceptionOutsidePoolIds(d: DungeonState): readonly str
   return [WEALD_CRONE_EXCEPTION_INSTANCE_ID];
 }
 
-/** Crone 在抽牌序首位；栏满时由 `spawnMonsters` 替换一只小型怪（第 16 页）。 */
+/** 先把 Crone 从后排放入空姿态轨，再用 I 级牌堆填满。 */
 export function spawnCircleOfWitchesEncounter(
   crone: SpawnCard,
   poolDeck: readonly SpawnCard[],

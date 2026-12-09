@@ -9,6 +9,8 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 
 ## 当前进度与下一步
 
+- **2026-12-10 R-247 修订核对。** Circle of Witches 的现行代码把 Crone 放在部署序列首位，按 Back 先进入空姿态轨，再用 I 级牌堆填满。此任务未执行删除的满栏随机替换，修正了易混淆的部署注释。R-265 下 Hateful Virago 的独立处理沿用现行裁定。Circle of Witches 出征和严格回放、Weald 指定怪物回归均通过。
+
 - **2026-12-03 Weald 元数据与格式收尾。** Hag、Pounder、Shrieker 的专属钩子只使用 canonical 内容引用，脚本审阅备注归入 [Boss 审阅出处](../reviews/provenance-audit-2026-12.md)。Crone 与共用 I 级怪物的四个攻击数值改用具名字段。统一 12 份发布 JSON 的排版后，21 份均符合现有写入格式，去除空白后的原始 token 一致。已比对三个 Boss 各三级的专属钩子规则数据和 Crone 战斗目录，临时重建的 9 份 JSON 逐字节一致。旧档兼容与既有规则待确认项保留，人工实机继续暂缓。
 
 - **2026-12-03 怪物与 Boss 测试目录整理首批。** 核心盒 Ghoul p003 与 Rattler p053 的三个单卡测试移入 `tests/core/monsters/` 并按印刷页命名。四个 Reflection 测试移入 `tests/core/bosses/ancestor/`，Templars 的 Torment 测试移入 `tests/core/bosses/templars/`。测试断言、运行时代码、canonical ID 和发布文件均保持原样。定向 Vitest 23 文件、136 项通过、1 项沿用原跳过；引擎 typecheck、改动文件 lint 和格式检查通过。人工实机暂缓，后续目录批次以具有明确单卡或单 Boss 归属的文件为范围，既有规则待确认项继续保留。

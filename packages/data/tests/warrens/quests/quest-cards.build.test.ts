@@ -46,9 +46,9 @@ describe("Warrens I 级五张任务规范化", () => {
     expect(warrensQuestCardSchema.safeParse({ ...card, id: other.id }).success).toBe(false);
   });
 
-  it("Disarm Them 完成核准，Worm Squash 保留指定部署待确认", () => {
+  it("五张 I 级任务均完成核准", () => {
     const verifiedIds = built.cards.filter((card) => card.rulesVerified).map((card) => card.id);
-    expect(verifiedIds).toEqual([...FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS]);
+    expect(verifiedIds).toEqual([...FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS].sort());
     for (const card of built.cards) {
       expect(
         warrensQuestCardSchema.safeParse({ ...card, rulesVerified: !card.rulesVerified }).success,

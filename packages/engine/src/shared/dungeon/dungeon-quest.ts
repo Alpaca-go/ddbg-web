@@ -15,6 +15,7 @@ import {
   covePurifySignQuestSummarySchema,
   coveShipwrecksQuestSummarySchema,
   coveTaintedTrinketsQuestSummarySchema,
+  wormSquashQuestSummarySchema,
 } from "../../../../data/src/shared/quest-summary";
 import {
   matchesQuestCounts,
@@ -134,6 +135,32 @@ export function summarizeDungeonQuest(state: GameState): ApplyResult {
   if (progress.status === "refused") return refuse(progress.reason);
   const { completedRoomIds: clearedRoomIds, quest } = progress;
   if (quest.xpKind === "returnedTrinkets") return offerFamilyTrinketsReturn(state);
+  if (
+    quest.id === "quest:warrens:p004" &&
+    (d.wormSquashKills !== undefined || d.warrensLevelOneQuests === "worm-squash")
+  ) {
+    const largeCarrionEaterKills = d.wormSquashKills ?? 0;
+    const xpPerHero = Math.min(quest.maxRooms, largeCarrionEaterKills);
+    const summary = wormSquashQuestSummarySchema.safeParse({
+      questId: quest.id,
+      name: quest.name,
+      clearedRoomIds,
+      largeCarrionEaterKills,
+      xpPerHero,
+      stagecoachXp: xpPerHero,
+      awarded: false,
+    });
+    if (!summary.success) return refuse("Worm Squash 击杀记录或待发 XP 无效");
+    return {
+      state: { ...state, dungeon: { ...d, questSummary: summary.data } },
+      events: [
+        {
+          type: "dungeonUpdated",
+          message: `Worm Squash：击杀 Large Carrion Eater ${largeCarrionEaterKills} 只，待发 ${xpPerHero} XP`,
+        },
+      ],
+    };
+  }
   if (
     d.wealdHigherQuestOffers === "tasks-v1" &&
     ["quest:weald:p006", "quest:weald:p010", "quest:weald:p011"].includes(quest.id)

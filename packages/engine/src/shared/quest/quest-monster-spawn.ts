@@ -14,6 +14,7 @@ import { spawnMonsters, type SpawnCard } from "../core/spawn";
 import { wealdCroneExceptionOutsidePoolIds } from "../../weald/quests/p002-circle-of-witches-spawn";
 import { forcedWealdTaskOutsideIds } from "../../weald/quests/forced-monsters";
 import { coveForcedOutsidePoolIds } from "../../cove/quests/forced-monsters";
+import { wormSquashOutsidePoolIds } from "../../warrens/quests/p004-worm-squash";
 
 const cards = questCardsSchema.parse(questCards);
 
@@ -75,14 +76,15 @@ export function questMonsterOutsidePoolInstanceIds(d: DungeonState): readonly st
     !catalogIds.has(guard)
       ? [guard]
       : [];
-  const croneOutside = [
+  const packOutside = [
     ...wealdCroneExceptionOutsidePoolIds(d),
     ...forcedWealdTaskOutsideIds(d),
     ...coveForcedOutsidePoolIds(d),
+    ...wormSquashOutsidePoolIds(d),
   ];
   const plan = readQuestMonsterPlanAtRoom(d);
   if (!plan || !questMonsterDeploymentMatchesPlan(d, plan))
-    return [...guardOutside, ...croneOutside];
+    return [...guardOutside, ...packOutside];
   const specified =
     plan.printedMonsterLevel === null ? [] : ruinsMonsterPool(pool.cards, plan.printedMonsterLevel);
   const specifiedOutside = active.monsters
@@ -97,7 +99,7 @@ export function questMonsterOutsidePoolInstanceIds(d: DungeonState): readonly st
         ),
     )
     .map((m) => m.instanceId);
-  return [...specifiedOutside, ...guardOutside, ...croneOutside];
+  return [...specifiedOutside, ...guardOutside, ...packOutside];
 }
 
 export function questMonsterDeploymentMatchesPlan(
