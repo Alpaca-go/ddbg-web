@@ -16,7 +16,7 @@ import {
   runBossHook,
 } from "../../../../src/core/bosses/index";
 import {
-  guardTurnsOnLargeMonsterSpawnFromBossThreat,
+  buffTurnsOnLargeMonsterSpawnFromBossThreat,
   creepingSicknessWoundsPerUnvisitedBuildingFromBossThreat,
 } from "../../../../src/core/bosses/threat-passive";
 import { resolveScriptIdForDescriptionCard } from "../../../../src/core/bosses/threat-description-catalog";
@@ -46,7 +46,7 @@ describe("The Flesh I Boss 脚本", () => {
     );
   });
 
-  it("地牢侧威胁：Large 生成 Guard 2t（Big Troubles I）", () => {
+  it("地牢侧威胁：Large 生成 Buff 2t（Big Troubles I）", () => {
     const script = getBossScript(FLESH_I_SCRIPT_ID)!;
     const passive = runBossHook(script, "threatPassiveDungeon", {
       scriptId: FLESH_I_SCRIPT_ID,
@@ -54,11 +54,11 @@ describe("The Flesh I Boss 脚本", () => {
     });
     expect(passive).toMatchObject({
       status: "ok",
-      effect: "guardOnLargeMonsterSpawn",
-      guardTurns: 2,
+      effect: "buffOnLargeMonsterSpawn",
+      buffTurns: 2,
       sourceAbilityCardId: FLESH_I_COMBAT_ABILITY_CARD_ID,
     });
-    expect(guardTurnsOnLargeMonsterSpawnFromBossThreat(script)).toBe(2);
+    expect(buffTurnsOnLargeMonsterSpawnFromBossThreat(script)).toBe(2);
   });
 
   it("村庄侧威胁：Creeping Sickness I 声明每日未访建筑累积伤口", () => {

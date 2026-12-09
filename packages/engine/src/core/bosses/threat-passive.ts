@@ -92,14 +92,14 @@ export function tavernStressRecoveryDeltaFromBossThreat(script: BossScriptDefini
   return passive.recoveryDelta;
 }
 
-/** Large 怪物生成时 Guard 回合数（地牢侧威胁）；由 `startDungeonBattle` 写入 Large 实体。 */
-export function guardTurnsOnLargeMonsterSpawnFromBossThreat(script: BossScriptDefinition): number {
+/** Large 怪物生成时获得 Buff 的回合数。 */
+export function buffTurnsOnLargeMonsterSpawnFromBossThreat(script: BossScriptDefinition): number {
   const passive = runBossHook(script, "threatPassiveDungeon", {
     scriptId: script.id,
     side: "dungeon",
   });
-  if (passive.status !== "ok" || passive.effect !== "guardOnLargeMonsterSpawn") return 0;
-  return passive.guardTurns;
+  if (passive.status !== "ok" || passive.effect !== "buffOnLargeMonsterSpawn") return 0;
+  return passive.buffTurns;
 }
 
 /** 开战 d10 最低者的 Mark 回合数（地牢侧威胁）；由 `startBattle` 写入英雄。 */

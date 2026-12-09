@@ -136,6 +136,51 @@ describe("The Flesh I · One Body 最小运行时", () => {
     });
   });
 
+  it("11 号房按板块怪物部署区放四部位，各有一张先攻", () => {
+    const initial = fleshBattle();
+    const started = applyEncounterCommand(
+      {
+        ...initial,
+        dungeon: {
+          ...initial.dungeon!,
+          roomCards: {
+            cards: [],
+            deck: null,
+            discard: [],
+            active: {
+              roomId: "boss",
+              cardId: "room:warrens:11",
+              tileId: "room_tile:warrens:11",
+              blockedReason: "Flesh 已部署",
+            },
+          },
+        },
+        battle: {
+          ...initial.battle!,
+          monsterStanceAreas: { aggressive: "a", defensive: "b", ranged: "a", support: "b" },
+        },
+      },
+      { type: "startBattle" },
+    );
+    expect(started.events.some((event) => event.type === "commandRefused")).toBe(false);
+    const battle = started.state.battle!;
+    expect(
+      battle.entities
+        .filter((entity) => entity.side === "monster")
+        .map((entity) => ({
+          stance: entity.stance,
+          area: entity.areaId,
+        })),
+    ).toEqual([
+      { stance: "aggressive", area: "a" },
+      { stance: "defensive", area: "b" },
+      { stance: "ranged", area: "a" },
+      { stance: "support", area: "b" },
+    ]);
+    expect(battle.encounter!.deck).toHaveLength(8);
+    expect(battle.encounter!.deck.filter((side) => side === "monster")).toHaveLength(4);
+  });
+
   it("共享 Life：任一部位受伤同步到全池，且致命一击同步击杀全部四部位并更新池 wounds", () => {
     const battle = fleshBattle().battle!;
     const withParts = applyFleshIOneBodyBattleStart({

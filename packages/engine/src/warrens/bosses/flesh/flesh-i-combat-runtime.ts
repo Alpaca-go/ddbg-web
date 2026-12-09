@@ -13,6 +13,7 @@ import {
   fleshOneBodyPartStance,
 } from "./flesh-i";
 import { getBossScript } from "../../../core/bosses/registry";
+import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import type {
   BossScriptDefinition,
   BossSummonOk,
@@ -187,6 +188,9 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
   const added: string[] = [];
   const poolLife = headCard.life;
   const poolWounds = Math.max(...existing.map((entity) => entity.wounds));
+  const active = d.roomCards?.active;
+  const officialRoom =
+    active?.cardId === "room:warrens:11" && active.tileId === "room_tile:warrens:11";
 
   for (const part of FLESH_I_ONE_BODY_PART_ORDER) {
     const cardId = fleshOneBodyPartCardId(part);
@@ -206,7 +210,7 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
       };
     }
     const card = readPartCard(nextBattle, cardId);
-    if (!card) {
+    if (!card || (officialRoom && card.dodge === undefined)) {
       return {
         state,
         events: [
@@ -230,8 +234,10 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
         ],
       };
     }
-    const areaId = stanceAreaId(nextBattle, stance);
-    if (!areaId) {
+    const areaId = officialRoom
+      ? battle.monsterStanceAreas?.[stance]
+      : stanceAreaId(nextBattle, stance);
+    if (!areaId || !battle.areas.some((area) => area.id === areaId)) {
       return {
         state,
         events: [
@@ -250,17 +256,20 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
       monsterCardId: cardId,
       life: poolLife,
       wounds: poolWounds,
-      dodge: 0,
+      dodge: officialRoom ? (card.dodge ?? 0) : 0,
       areaId,
       stance,
       stanceSlots: 1,
-      shuffleResist: false,
+      shuffleResist: officialRoom && monsterShuffleResist(card),
       skillIds: [],
       guard: false,
       dead: poolWounds >= poolLife,
       bleed: [],
       blight: [],
       oneBodyPoolId: FLESH_I_ONE_BODY_POOL_ID,
+      ...(officialRoom && card.innateProtection !== undefined
+        ? { innateProtection: card.innateProtection, protection: card.innateProtection }
+        : {}),
     };
     const monsters = nextBattle.monsters?.some((entry) => entry.id === cardId)
       ? nextBattle.monsters

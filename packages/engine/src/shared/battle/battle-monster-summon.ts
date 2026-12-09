@@ -7,6 +7,10 @@ import type { BattleEntity, BattleState } from "./battle";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
 import type { MonsterCardView } from "../core/monster-skill";
 import { insertMonsterInitiative } from "../../core/bosses/monster-initiative";
+import {
+  readDungeonBossThreatScript,
+  withLargeMonsterSpawnStatus,
+} from "../../core/bosses/threat-passive-runtime";
 
 export const MONSTER_SUMMON_STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 
@@ -301,10 +305,19 @@ export function summonMonsterRulebook31(
       ? {}
       : { innateProtection: card.innateProtection, protection: card.innateProtection }),
   };
+  // 旧直接指定威胁的日志当时没有召唤触发。正式描述卡才在战中应用。
+  const threat =
+    width === 2 && state.dungeon ? readDungeonBossThreatScript(state.dungeon) : undefined;
+  const description = threat?.combatEntry?.descriptionAbilityCardId;
+  const spawned =
+    description && state.dungeon?.imminentThreatDescriptionCardId === description
+      ? withLargeMonsterSpawnStatus(state.dungeon, summonEntity, card)
+      : { status: "ok" as const, entity: summonEntity };
+  if (spawned.status === "refused") return rejectBattleCommand(state, spawned.reason);
   const withEntity: BattleState = {
     ...placement.battle,
     pending: null,
-    entities: [...entities, summonEntity],
+    entities: [...entities, spawned.entity],
     monsters: battle.monsters?.some((c) => c.id === card.id)
       ? battle.monsters
       : [...(battle.monsters ?? []), card],

@@ -5,7 +5,12 @@ import type { WarrensRoomTile } from "../../../data/src/warrens/tiles/room-tile-
 import { ensureSwinePrinceIBossScriptRegistered } from "./bosses/swine-prince/swine-prince-i";
 import { ensureFleshIBossScriptRegistered } from "./bosses/flesh/flesh-i";
 import { applyFleshIOneBodyBattleStart } from "./bosses/flesh/flesh-i-combat-runtime";
-import { applySwinePrinceIWilburBattleStart } from "./bosses/swine-prince/swine-prince-i-combat-runtime";
+import {
+  applySwinePrinceIWilburBattleStart,
+  expandSwinePrinceInitiativeDeck,
+  recordSwinePrinceTurn,
+  swinePrinceActionQuotaReached,
+} from "./bosses/swine-prince/swine-prince-i-combat-runtime";
 import {
   applyWarrensBattleSetup,
   warrensBattleCreationEnabled,
@@ -67,6 +72,9 @@ export function registerWarrensPackHooks(): void {
 
   registerEncounterPackHooks({
     packId: "warrens",
+    expandInitiativeDeckSides: expandSwinePrinceInitiativeDeck,
+    recordTurnActionCount: recordSwinePrinceTurn,
+    actionQuotaReached: swinePrinceActionQuotaReached,
     afterPyreBattleStart: (state) => {
       const oneBody = applyFleshIOneBodyBattleStart(state);
       if (oneBody.events.some((entry) => entry.type === "commandRefused")) return oneBody;

@@ -289,6 +289,58 @@ describe("Swine Prince I · Wilbur 最小运行时", () => {
     expect(wilbur).toBeTruthy();
     expect(started.state.battle!.encounter?.round).toBe(1);
   });
+
+  it("10 号房按怪物远程标记放 Wilbur，Prince 两次行动后轮到 Wilbur", () => {
+    const setup = swinePrinceBattle();
+    const initial: GameState = {
+      ...setup,
+      dungeon: {
+        ...setup.dungeon!,
+        roomCards: {
+          cards: [],
+          deck: null,
+          discard: [],
+          active: {
+            roomId: "boss",
+            cardId: "room:warrens:10",
+            tileId: "room_tile:warrens:10",
+            blockedReason: "Swine Prince 已部署",
+          },
+        },
+      },
+      battle: {
+        ...setup.battle!,
+        monsterStanceAreas: { aggressive: "a", defensive: "a", ranged: "b", support: "a" },
+      },
+    };
+    const started = applyEncounterCommand(initial, { type: "startBattle" });
+    expect(started.events.some((event) => event.type === "commandRefused")).toBe(false);
+    let state = started.state;
+    const wilbur = state.battle!.entities.find((entity) => entity.monsterCardId === wilburCard.id)!;
+    expect(wilbur).toMatchObject({ stance: "ranged", areaId: "b" });
+    expect(state.battle!.encounter!.deck).toHaveLength(7);
+    expect(state.battle!.encounter!.deck.filter((side) => side === "monster")).toHaveLength(3);
+    const order = [];
+    for (let i = 0; i < 3; i++) {
+      state = {
+        ...state,
+        battle: {
+          ...state.battle!,
+          encounter: { ...state.battle!.encounter!, deck: ["monster", "hero"] },
+        },
+      };
+      const drawn = applyEncounterCommand(state, { type: "drawInitiative" });
+      const turn = drawn.state.battle!.encounter!.turn;
+      expect(turn.type).toBe("monster");
+      if (turn.type !== "monster") throw new Error("没有怪物回合");
+      order.push(turn.actorId);
+      state = applyEncounterCommand(drawn.state, {
+        type: "finishMonsterTurn",
+        actorId: turn.actorId,
+      }).state;
+    }
+    expect(order).toEqual(["swine-prince", "swine-prince", wilbur.id]);
+  });
 });
 
 describe("Swine Prince I · Enraged Destruction 最小运行时", () => {

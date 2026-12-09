@@ -1,3 +1,5 @@
+import printed from "../../../../../data/normalized/extension/warrens/flesh_i.json";
+import { warrensFleshIContentSchema } from "../../../../../data/src/warrens/bosses/flesh/flesh";
 import { getBossScript, registerBossScript } from "../../../core/bosses/registry";
 import { DEFAULT_BOSS_BATTLE_RULES } from "../../../core/bosses/rules";
 import {
@@ -52,20 +54,13 @@ const PART_CARD_IDS: Record<FleshOneBodyPart, string> = {
   butt: FLESH_I_BUTT_MONSTER_CARD_ID,
 };
 
-/** 开战姿态：Head→进攻、Bone→防御、Heart→远程、Butt→支援（待 Kyries 对照 Boss Abilities p16 核实）。 */
+const { setup } = warrensFleshIContentSchema.parse(printed);
+
+/** Warrens 规则书第 4 页。 */
 export function fleshOneBodyPartStance(
   part: FleshOneBodyPart,
 ): "aggressive" | "defensive" | "ranged" | "support" {
-  switch (part) {
-    case "head":
-      return "aggressive";
-    case "bone":
-      return "defensive";
-    case "heart":
-      return "ranged";
-    case "butt":
-      return "support";
-  }
+  return setup.partStances[part];
 }
 
 export function fleshOneBodyPartCardId(part: FleshOneBodyPart): string {
@@ -74,8 +69,8 @@ export function fleshOneBodyPartCardId(part: FleshOneBodyPart): string {
 
 const dungeonThreatPassive = (): BossThreatPassiveDungeonOk => ({
   status: "ok",
-  effect: "guardOnLargeMonsterSpawn",
-  guardTurns: 2,
+  effect: "buffOnLargeMonsterSpawn",
+  buffTurns: 2,
   sourceAbilityCardId: FLESH_I_COMBAT_ABILITY_CARD_ID,
   rulesRef: [FLESH_I_COMBAT_ABILITY_CARD_ID],
 });
@@ -109,7 +104,7 @@ export const fleshIBossScript: BossScriptDefinition = {
     descriptionAbilityCardId: FLESH_I_DESCRIPTION_ABILITY_CARD_ID,
     combatAbilityCardId: FLESH_I_COMBAT_ABILITY_CARD_ID,
     combatMonsterCardId: FLESH_I_COMBAT_MONSTER_CARD_ID,
-    printedInitiativeCards: 4,
+    printedInitiativeCards: setup.monsterInitiativeCards,
     printedActionsPerRound: 4,
   },
   hooks: {

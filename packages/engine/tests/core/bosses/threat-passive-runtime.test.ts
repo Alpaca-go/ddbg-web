@@ -1,6 +1,7 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
 import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
+import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
 import { createBattleState } from "../../../src/shared/battle/battle";
@@ -16,13 +17,14 @@ import {
   COLLECTOR_I_SCRIPT_ID,
   FANATIC_I_SCRIPT_ID,
   FLESH_I_SCRIPT_ID,
+  FLESH_I_DESCRIPTION_ABILITY_CARD_ID,
   applyBossThreatBlackSheepBeforeHamletEvent,
   applyBossThreatCreepingSicknessEndOfHamletDay,
   applyBossThreatStressOnDungeonEntry,
   completeCurioRoomWithoutCurioDraw,
   ensureCoreBossScriptsRegistered,
   shouldSkipCurioDrawInCurioRoom,
-  withLargeMonsterSpawnGuard,
+  withLargeMonsterSpawnStatus,
 } from "../../../src/core/bosses/index";
 import { readActiveBossThreatScriptId } from "../../../src/core/bosses/threat-campaign";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
@@ -557,14 +559,14 @@ describe("威胁被动运行时接线", () => {
       resistances: [{ key: "shuffle_resist", naming: "confirmed" }],
       immunities: [{ key: "stun", naming: "confirmed" }],
     };
-    const large = withLargeMonsterSpawnGuard(dungeon, { ...base, stanceSlots: 2 as const }, card);
+    const large = withLargeMonsterSpawnStatus(dungeon, { ...base, stanceSlots: 2 as const }, card);
     expect(large).toMatchObject({
       status: "ok",
       entity: { guard: true, statusStacks: [{ kind: "guard", remaining: 2 }] },
     });
-    const small = withLargeMonsterSpawnGuard(dungeon, { ...base, stanceSlots: 1 as const }, card);
+    const small = withLargeMonsterSpawnStatus(dungeon, { ...base, stanceSlots: 1 as const }, card);
     expect(small).toEqual({ status: "ok", entity: { ...base, stanceSlots: 1 } });
-    const resisted = withLargeMonsterSpawnGuard(
+    const resisted = withLargeMonsterSpawnStatus(
       dungeon,
       { ...base, stanceSlots: 2 as const },
       { resistances: [{ key: "guard", naming: "confirmed" }], immunities: [] },
@@ -573,18 +575,51 @@ describe("威胁被动运行时接线", () => {
       status: "ok",
       entity: { guard: true, statusStacks: [{ kind: "guard", remaining: 1 }] },
     });
-    const immune = withLargeMonsterSpawnGuard(
+    const immune = withLargeMonsterSpawnStatus(
       dungeon,
       { ...base, stanceSlots: 2 as const },
       { resistances: [], immunities: [{ key: "guard", naming: "confirmed" }] },
     );
     expect(immune).toMatchObject({ status: "ok", entity: { guard: false } });
-    const unverified = withLargeMonsterSpawnGuard(
+    const unverified = withLargeMonsterSpawnStatus(
       dungeon,
       { ...base, stanceSlots: 2 as const },
       { resistances: [{ key: "guard", naming: "unreviewed" }], immunities: [] },
     );
     expect(unverified.status).toBe("refused");
+  });
+
+  it("正式 Flesh I 威胁只在 Warrens 给大型怪 Buff 2t，停用威胁后不再施加", () => {
+    const dungeon = {
+      contentPacks: ["core", "warrens"],
+      questDistribution: basicQuests.find((quest) => quest.id === "quest:warrens:p001")!
+        .distribution,
+      imminentThreatDescriptionCardId: FLESH_I_DESCRIPTION_ABILITY_CARD_ID,
+      activeBossThreatScriptId: FLESH_I_SCRIPT_ID,
+    } as unknown as NonNullable<GameState["dungeon"]>;
+    const entity = { stanceSlots: 2 as const, guard: false, bleed: [], blight: [] };
+    const card = { resistances: [], immunities: [] };
+    expect(withLargeMonsterSpawnStatus(dungeon, entity, card)).toMatchObject({
+      status: "ok",
+      entity: { guard: false, buffStacks: 1, statusStacks: [{ kind: "buff", remaining: 2 }] },
+    });
+    expect(
+      withLargeMonsterSpawnStatus(
+        { ...dungeon, bossCombatThreatCeased: FLESH_I_SCRIPT_ID },
+        entity,
+        card,
+      ),
+    ).toEqual({ status: "ok", entity });
+    expect(
+      withLargeMonsterSpawnStatus(
+        {
+          ...dungeon,
+          questDistribution: basicQuests.find((quest) => quest.id === "quest:p001")!.distribution,
+        },
+        entity,
+        card,
+      ),
+    ).toEqual({ status: "ok", entity });
   });
 
   it("Flesh I：自然遭遇生成的 Large 在 startDungeonBattle 上带 Guard 2t", () => {

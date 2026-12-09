@@ -1,3 +1,5 @@
+import printed from "../../../../../data/normalized/extension/warrens/swine_prince_i.json";
+import { warrensSwinePrinceIContentSchema } from "../../../../../data/src/warrens/bosses/swine-prince/swine-prince";
 import { getBossScript, registerBossScript } from "../../../core/bosses/registry";
 import { DEFAULT_BOSS_BATTLE_RULES } from "../../../core/bosses/rules";
 import {
@@ -49,9 +51,13 @@ export const SWINE_PRINCE_I_ENRAGED_DESTRUCTION_SKILL_SLOT = 3 as const;
  */
 export const SWINE_PRINCE_I_WILBUR_MARK_SKILL_SLOT = 1 as const;
 
-/** 开战伴战姿态（Small · 1 格）；待 Kyries 对照 Boss Abilities p10 / medium p20。 */
-export function swinePrinceIWilburBattleStartStance(): "support" {
-  return "support";
+export const SWINE_PRINCE_I_SETUP = warrensSwinePrinceIContentSchema.parse(printed).setup;
+
+/** Warrens 规则书第 3 页。旧沙盒仍采用原开战姿态。 */
+export function swinePrinceIWilburBattleStartStance(officialRoom = false): "ranged" | "support" {
+  return officialRoom
+    ? SWINE_PRINCE_I_SETUP.wilburStance
+    : SWINE_PRINCE_I_SETUP.wilburEngineStanceHold;
 }
 
 const dungeonThreatPassive = (): BossThreatPassiveDungeonOk => ({
@@ -91,8 +97,7 @@ export const swinePrinceIBossScript: BossScriptDefinition = {
   id: SWINE_PRINCE_I_SCRIPT_ID,
   displayName: "Swine Prince I",
   rules: DEFAULT_BOSS_BATTLE_RULES,
-  notes:
-    "先攻 2、ACTIONS / Round: 2；Wilbur 开战伴战 + Enraged + Wilbur Mark 最小运行时已接；Wilbur 先攻洗入 / End These Two 待接入。",
+  notes: "Prince 每轮 2 次行动，Wilbur 独立 1 次；正式房间首次洗入 3 张怪物先攻。",
   combatEntry: {
     descriptionAbilityCardId: SWINE_PRINCE_I_DESCRIPTION_ABILITY_CARD_ID,
     combatAbilityCardId: SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID,

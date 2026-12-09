@@ -30,7 +30,7 @@ import {
   blackSheepDebuffTurnsFromBossThreat,
   creepingSicknessWoundsPerUnvisitedBuildingFromBossThreat,
   eldritchMonsterDamageBonusFromBossThreat,
-  guardTurnsOnLargeMonsterSpawnFromBossThreat,
+  buffTurnsOnLargeMonsterSpawnFromBossThreat,
   markTurnsOnBattleStartFromBossThreat,
   sanitariumHealLifeDeltaFromBossThreat,
   stressOnDungeonEntryPerHeroFromBossThreat,
@@ -600,10 +600,10 @@ type SpawnGuardEntity = {
 };
 
 /**
- * Flesh I · Big Troubles：遭遇生成写入战斗实体时，Large（占 2 格）获得 Guard。
+ * Flesh I · Big Troubles：遭遇生成写入战斗实体时，Large（占 2 格）获得 Buff。
  * 抗性 / 免疫按已确认图标缩短或取消。非 Large 或无此威胁时原样返回。
  */
-export function withLargeMonsterSpawnGuard<E extends SpawnGuardEntity>(
+export function withLargeMonsterSpawnStatus<E extends SpawnGuardEntity>(
   dungeon: DungeonState | undefined,
   entity: E,
   card: MonsterDefenceCard,
@@ -613,19 +613,22 @@ export function withLargeMonsterSpawnGuard<E extends SpawnGuardEntity>(
   if (!dungeon || entity.stanceSlots !== 2) return { status: "ok", entity };
   const script = readDungeonBossThreatScript(dungeon);
   if (!script) return { status: "ok", entity };
-  const guardTurns = guardTurnsOnLargeMonsterSpawnFromBossThreat(script);
-  if (guardTurns <= 0) return { status: "ok", entity };
+  const duration = buffTurnsOnLargeMonsterSpawnFromBossThreat(script);
+  if (duration <= 0) return { status: "ok", entity };
+  // 旧沙盒可直接指定脚本且不抽描述卡，当时的 Guard 结果用于原命令重放。
+  const kind =
+    dungeon.imminentThreatDescriptionCardId === script.combatEntry?.descriptionAbilityCardId
+      ? "buff"
+      : "guard";
   const resistances = monsterStatusResistances(card);
   const immunities = monsterStatusImmunities(card);
   if (!resistances || !immunities) {
-    return { status: "refused", reason: "Large 生成 Guard 缺已确认抗性 / 免疫，不能猜" };
+    return { status: "refused", reason: `Large 生成 ${kind} 缺已确认抗性 / 免疫` };
   }
-  const added = addStatusStack(
-    entity.statusStacks ?? [],
-    { kind: "guard", duration: guardTurns },
-    "target",
-    { resistances, immunities },
-  );
+  const added = addStatusStack(entity.statusStacks ?? [], { kind, duration }, "target", {
+    resistances,
+    immunities,
+  });
   if (added.status === "refused") return { status: "refused", reason: added.reason };
   if (added.stacks.length === (entity.statusStacks?.length ?? 0)) return { status: "ok", entity };
   return {

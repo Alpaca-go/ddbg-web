@@ -39,7 +39,7 @@ import { bossThreatHamletBlockedBuildings } from "../../../src/core/bosses/threa
 import {
   beastMonsterDamageBonusFromBossThreat,
   eldritchMonsterDamageBonusFromBossThreat,
-  guardTurnsOnLargeMonsterSpawnFromBossThreat,
+  buffTurnsOnLargeMonsterSpawnFromBossThreat,
   sanitariumHealLifeDeltaFromBossThreat,
   skipCurioDrawInCurioRoomsFromBossThreat,
 } from "../../../src/core/bosses/threat-passive";
@@ -278,7 +278,7 @@ describe("定威胁 / Imminent Threat 正式流程", () => {
     };
     expect(game.dungeon!.activeBossThreatScriptId).toBe(FLESH_I_SCRIPT_ID);
     const script = getBossScript(FLESH_I_SCRIPT_ID)!;
-    expect(guardTurnsOnLargeMonsterSpawnFromBossThreat(script)).toBe(2);
+    expect(buffTurnsOnLargeMonsterSpawnFromBossThreat(script)).toBe(2);
     expect(bossThreatHamletBlockedBuildings(game.dungeon!)).toEqual([]);
   });
 

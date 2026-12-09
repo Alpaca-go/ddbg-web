@@ -292,7 +292,7 @@ export {
   SIREN_I_DESCRIPTION_ABILITY_CARD_ID,
   SIREN_I_SCRIPT_ID,
   sirenIBossScript,
-  guardTurnsOnLargeMonsterSpawnFromBossThreat,
+  buffTurnsOnLargeMonsterSpawnFromBossThreat,
   skipCurioDrawInCurioRoomsFromBossThreat,
   COLLECTOR_I_COMBAT_ABILITY_CARD_ID,
   COLLECTOR_I_COMBAT_MONSTER_CARD_ID,

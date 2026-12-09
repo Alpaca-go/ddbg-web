@@ -118,7 +118,7 @@ import {
 import {
   completeCurioRoomWithoutCurioDraw,
   shouldSkipCurioDrawInCurioRoom,
-  withLargeMonsterSpawnGuard,
+  withLargeMonsterSpawnStatus,
 } from "../../core/bosses/threat-passive-runtime";
 import { recordLocationBossDefeatsOnThreatCleared } from "../../core/bosses/imminent-threat";
 import { resolveEncounterBossScriptId } from "../../core/bosses/encounter-rules";
@@ -419,10 +419,10 @@ export function startDungeonBattle(state: GameState): ApplyResult {
       bleed: [] as readonly string[],
       blight: [] as readonly string[],
     };
-    const guarded = withLargeMonsterSpawnGuard(d, spawnedMonster, card);
-    if (guarded.status === "refused")
-      return refuse(`Big Troubles：${guarded.reason}（${card.name}）`);
-    entities.push(guarded.entity);
+    const spawned = withLargeMonsterSpawnStatus(d, spawnedMonster, card);
+    if (spawned.status === "refused")
+      return refuse(`Big Troubles：${spawned.reason}（${card.name}）`);
+    entities.push(spawned.entity);
   }
   try {
     const matchedPackId = packSelected?.status === "matched" ? packSelected.packId : undefined;

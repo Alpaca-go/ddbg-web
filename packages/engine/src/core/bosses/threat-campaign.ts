@@ -33,23 +33,35 @@ export function readEffectiveBossThreatScriptId(d: DungeonState): BossScriptId |
 }
 
 /** Boss 脚本身份自带地点；未知地点不套用跨地点判断。 */
-export function bossScriptLocation(scriptId: BossScriptId): "ruins" | "weald" | "cove" | undefined {
+export function bossScriptLocation(
+  scriptId: BossScriptId,
+): ReturnType<typeof readExpeditionRoomRegion> | undefined {
   if (scriptId.startsWith("boss:weald:")) return "weald";
   if (scriptId.startsWith("boss:ruins:")) return "ruins";
   if (scriptId.startsWith("boss:cove:")) return "cove";
+  if (scriptId.startsWith("boss:warrens:")) return "warrens";
   return undefined;
 }
 
 /**
  * （Kyries 2026-11-18）：地牢侧威胁能力只在 Boss 所属地点的地牢生效。
  * 跨地点任务不应用该 Boss 的地牢侧能力；村庄侧能力不受影响。
- * 尚未接入地点制的旧脚本（如 Warrens 试验）保持原行为；Cove 三 Boss 已纳入地点过滤。
+ * 直接指定 Warrens 脚本的旧沙盒保留原行为。抽到对应威胁描述卡时使用地点过滤。
  */
 export function activeBossThreatMatchesDungeonLocation(d: DungeonState): boolean {
   const scriptId = readEffectiveBossThreatScriptId(d);
   if (!scriptId) return false;
   const location = bossScriptLocation(scriptId);
   if (!location) return true;
+  if (location === "warrens") {
+    if (!d.imminentThreatDescriptionCardId) return true;
+    ensureCampaignBossScriptsRegistered(d.contentPacks);
+    if (
+      d.imminentThreatDescriptionCardId !==
+      getBossScript(scriptId)?.combatEntry?.descriptionAbilityCardId
+    )
+      return true;
+  }
   const dungeonLocation =
     d.bossExpeditionRegion === "weald"
       ? "weald"

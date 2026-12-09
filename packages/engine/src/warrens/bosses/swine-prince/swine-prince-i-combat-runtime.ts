@@ -21,6 +21,7 @@ import {
   SWINE_PRINCE_I_COMBAT_MONSTER_CARD_ID,
   SWINE_PRINCE_I_ENRAGED_DESTRUCTION_SKILL_SLOT,
   SWINE_PRINCE_I_SCRIPT_ID,
+  SWINE_PRINCE_I_SETUP,
   SWINE_PRINCE_I_WILBUR_MARK_SKILL_SLOT,
   SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID,
   swinePrinceIWilburBattleStartStance,
@@ -30,6 +31,55 @@ import type { BossScriptDefinition, BossSummonOk } from "../../../core/bosses/ty
 import { monsterCombatThreatDamageBonus } from "../../../core/bosses/threat-passive-runtime";
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
+
+function usesSwinePrinceRoomSetup(state: GameState): boolean {
+  const active = state.dungeon?.roomCards?.active;
+  return active?.cardId === "room:warrens:10" && active.tileId === "room_tile:warrens:10";
+}
+
+export function expandSwinePrinceInitiativeDeck(
+  deck: BattleEntity["side"][],
+  battle: BattleState,
+  state: GameState,
+): BattleEntity["side"][] {
+  if (!usesSwinePrinceRoomSetup(state) || !princeEntity(battle)) return deck;
+  // Prince 已有一张，Wilbur 若在场也有一张。额外一张只属于 Prince。
+  const princeCopies = SWINE_PRINCE_I_SETUP.monsterInitiativeCards - 1;
+  return [...deck, ...Array<"monster">(princeCopies - 1).fill("monster")];
+}
+
+export function recordSwinePrinceTurn(state: GameState, actor: BattleEntity): GameState {
+  const battle = state.battle;
+  const encounter = battle?.encounter;
+  if (
+    !battle ||
+    !encounter ||
+    !usesSwinePrinceRoomSetup(state) ||
+    actor.monsterCardId !== SWINE_PRINCE_I_COMBAT_MONSTER_CARD_ID ||
+    actor.dead
+  )
+    return state;
+  return {
+    ...state,
+    battle: {
+      ...battle,
+      encounter: {
+        ...encounter,
+        swinePrinceActions: (encounter.swinePrinceActions ?? 0) + 1,
+      },
+    },
+  };
+}
+
+export function swinePrinceActionQuotaReached(state: GameState, actor: BattleEntity): boolean {
+  return (
+    !usesSwinePrinceRoomSetup(state) ||
+    actor.dead ||
+    actor.monsterCardId !== SWINE_PRINCE_I_COMBAT_MONSTER_CARD_ID ||
+    (state.battle?.encounter?.swinePrinceActions ?? 0) >=
+      SWINE_PRINCE_I_SETUP.monsterInitiativeCards - 1
+  );
+}
 
 export function readSwinePrinceIWilburBattleStartPlan(
   script: BossScriptDefinition,
@@ -123,7 +173,7 @@ function stanceAreaId(battle: BattleState, stance: (typeof STANCES)[number]): st
   return hero?.areaId ?? null;
 }
 
-/** Swine Prince I · Wilbur：Boss 战 `startBattle` 前写入 Wilbur 实体（支援姿态 + 对应区域）。 */
+/** Swine Prince I · Wilbur：Boss 战 `startBattle` 前写入 Wilbur 实体。 */
 export function applySwinePrinceIWilburBattleStart(state: GameState): ApplyResult {
   const battle = state.battle;
   const d = state.dungeon;
@@ -139,18 +189,10 @@ export function applySwinePrinceIWilburBattleStart(state: GameState): ApplyResul
   if (!plan || plan.summonMonsterCardId !== SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID) {
     return { state, events: [] };
   }
-  const fixedStance = plan.fixedStance ?? swinePrinceIWilburBattleStartStance();
-  if (fixedStance !== swinePrinceIWilburBattleStartStance()) {
-    return {
-      state,
-      events: [
-        {
-          type: "commandRefused",
-          message: "Swine Prince Wilbur 开战姿态未核实",
-        },
-      ],
-    };
-  }
+  const officialRoom = usesSwinePrinceRoomSetup(state);
+  const fixedStance = officialRoom
+    ? swinePrinceIWilburBattleStartStance(true)
+    : (plan.fixedStance ?? swinePrinceIWilburBattleStartStance());
 
   const card = readWilburCard(battle);
   if (!card) {
@@ -173,20 +215,22 @@ export function applySwinePrinceIWilburBattleStart(state: GameState): ApplyResul
       events: [
         {
           type: "commandRefused",
-          message: "Swine Prince Wilbur 支援姿态轨无空间，不能猜开战布置",
+          message: `Swine Prince Wilbur ${fixedStance} 姿态轨无空间，不能猜开战布置`,
         },
       ],
     };
   }
 
-  const areaId = stanceAreaId(battle, fixedStance);
+  const areaId = officialRoom
+    ? battle.monsterStanceAreas?.[fixedStance]
+    : stanceAreaId(battle, fixedStance);
   if (!areaId || !battle.areas.some((area) => area.id === areaId)) {
     return {
       state,
       events: [
         {
           type: "commandRefused",
-          message: "Swine Prince Wilbur 缺支援姿态对应区域，不能猜落点",
+          message: `Swine Prince Wilbur 缺 ${fixedStance} 对应区域，不能猜落点`,
         },
       ],
     };
@@ -233,7 +277,7 @@ export function applySwinePrinceIWilburBattleStart(state: GameState): ApplyResul
     events: [
       {
         type: "dungeonUpdated",
-        message: `Swine Prince I · Wilbur：支援姿态开局写入 ${wilburId}（${areaId}；${script.displayName}）`,
+        message: `Swine Prince I · Wilbur：${officialRoom ? "远程" : "支援"}姿态开局写入 ${wilburId}（${areaId}；${script.displayName}）`,
       },
     ],
   };
