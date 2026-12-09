@@ -140,7 +140,7 @@ it("Warrens 的发布目录与怪物只随选中的内容包进入战役来源",
   }
   expect(
     enabled.catalog.monsters.filter((card) => cardContentPack(card) === "warrens"),
-  ).toHaveLength(7);
+  ).toHaveLength(8);
 });
 
 it("Cove Curio、房间与 I 级怪物目录仅在勾选 Cove 包时进入战役来源", () => {
