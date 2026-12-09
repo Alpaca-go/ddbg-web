@@ -44,7 +44,8 @@
                   "duration": 3
                 }
               ],
-              "rollKind": "damage"
+              "rollKind": "damage",
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [
@@ -85,7 +86,8 @@
                   "duration": 1
                 }
               ],
-              "rollKind": "damage"
+              "rollKind": "damage",
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [
@@ -122,7 +124,8 @@
               "rangeMin": 0,
               "rangeMax": 2,
               "critHeal": 14,
-              "heal": 7
+              "heal": 7,
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [
@@ -164,7 +167,8 @@
                   "duration": 3
                 }
               ],
-              "rollKind": "damage"
+              "rollKind": "damage",
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [
@@ -229,7 +233,8 @@
                   "duration": 3
                 }
               ],
-              "rollKind": "damage"
+              "rollKind": "damage",
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [
@@ -270,7 +275,8 @@
                   "duration": 1
                 }
               ],
-              "rollKind": "damage"
+              "rollKind": "damage",
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [
@@ -307,7 +313,8 @@
               "rangeMin": 0,
               "rangeMax": 2,
               "critHeal": 17,
-              "heal": 9
+              "heal": 9,
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [
@@ -349,7 +356,8 @@
                   "duration": 3
                 }
               ],
-              "rollKind": "damage"
+              "rollKind": "damage",
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [

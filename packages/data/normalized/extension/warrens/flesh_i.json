@@ -42,7 +42,8 @@
               "duration": 2
             }
           ],
-          "rollKind": "damage"
+          "rollKind": "damage",
+          "requiredStances": ["aggressive", "defensive", "ranged", "support"]
         }
       ],
       "selection": [
@@ -83,7 +84,8 @@
               "duration": 1
             }
           ],
-          "rollKind": "damage"
+          "rollKind": "damage",
+          "requiredStances": ["aggressive", "defensive", "ranged", "support"]
         }
       ],
       "selection": [
@@ -120,7 +122,8 @@
           "rangeMin": 0,
           "rangeMax": 2,
           "critHeal": 11,
-          "heal": 6
+          "heal": 6,
+          "requiredStances": ["aggressive", "defensive", "ranged", "support"]
         }
       ],
       "selection": [
@@ -162,7 +165,8 @@
               "duration": 2
             }
           ],
-          "rollKind": "damage"
+          "rollKind": "damage",
+          "requiredStances": ["aggressive", "defensive", "ranged", "support"]
         }
       ],
       "selection": [
@@ -185,7 +189,7 @@
       "dungeon": {
         "name": "Big Troubles",
         "subtitle": "Creeping Sickness I",
-        "summary": "Large monster spawn gains Guard 2t",
+        "summary": "When a large Monster is spawned in battle, give it Buff 2t.",
         "runtimeNote": "recordedOnly"
       },
       "hamlet": {

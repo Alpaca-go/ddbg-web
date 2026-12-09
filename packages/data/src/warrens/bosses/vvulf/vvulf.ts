@@ -6,6 +6,7 @@ import {
   WARRENS_MONSTER_LARGE_FRONT,
 } from "../print";
 import { warrensBossTileStubSchema } from "../../tiles/boss-tile";
+import { warrensSkillRequiredStancesSchema } from "../swine-prince/skill-stance-groups";
 
 const pendingIcon = z.strictObject({ kind: z.literal("pendingIcon"), note: z.string().min(1) });
 const stunEffect = z.strictObject({ kind: z.literal("stun"), duration: z.literal(1) });
@@ -22,6 +23,7 @@ const vvulfCombatSkillSchema = z.strictObject({
   critDamage: z.int().nonnegative(),
   accuracy: z.int().nonnegative(),
   damage: z.int().nonnegative(),
+  requiredStances: warrensSkillRequiredStancesSchema,
   effects: z.array(z.union([pendingIcon, stunEffect, stressEffect])),
 });
 
@@ -29,6 +31,7 @@ const vvulfTowerShieldSkillSchema = z.strictObject({
   slot: z.literal(2),
   name: z.literal("Tower Shield"),
   kind: z.literal("nonCombat"),
+  requiredStances: warrensSkillRequiredStancesSchema,
   selfEffects: z.tuple([guardSelf]),
   targetEffects: z.array(pendingIcon).min(1),
 });

@@ -6,6 +6,7 @@ import {
   WARRENS_MONSTER_MEDIUM_FRONT,
 } from "../print";
 import { warrensBossTileStubSchema } from "../../tiles/boss-tile";
+import { warrensSkillRequiredStancesSchema } from "../swine-prince/skill-stance-groups";
 
 const bleedEffect = z.strictObject({
   kind: z.literal("bleed"),
@@ -30,6 +31,7 @@ const fleshDamageSkillSchema = z.strictObject({
   critDamage: z.int().nonnegative(),
   accuracy: z.int().nonnegative(),
   damage: z.int().nonnegative(),
+  requiredStances: warrensSkillRequiredStancesSchema,
   effects: z.array(z.union([bleedEffect, blightEffect, stunEffect])).max(1),
 });
 
@@ -45,6 +47,7 @@ const fleshHealSkillSchema = z.strictObject({
   critHeal: z.int().nonnegative(),
   accuracy: z.int().nonnegative(),
   heal: z.int().nonnegative(),
+  requiredStances: warrensSkillRequiredStancesSchema,
   effects: z.array(z.never()),
 });
 

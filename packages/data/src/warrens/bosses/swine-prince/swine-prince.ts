@@ -6,6 +6,7 @@ import {
   WARRENS_MONSTER_LARGE_FRONT,
 } from "../print";
 import { warrensBossTileStubSchema } from "../../tiles/boss-tile";
+import { warrensSkillRequiredStancesSchema } from "./skill-stance-groups";
 
 const effectSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("pendingIcon"), note: z.string().min(1) }),
@@ -25,6 +26,7 @@ const princeSkillSchema = z.strictObject({
   critDamage: z.int().nonnegative(),
   accuracy: z.int().nonnegative(),
   damage: z.int().nonnegative(),
+  requiredStances: warrensSkillRequiredStancesSchema,
   effects: z.array(effectSchema),
 });
 
@@ -38,6 +40,7 @@ const wilburSkillSchema = z.strictObject({
   critDamage: z.int().nonnegative(),
   accuracy: z.int().nonnegative(),
   damage: z.int().nonnegative(),
+  requiredStances: warrensSkillRequiredStancesSchema,
   effects: z.array(effectSchema),
 });
 

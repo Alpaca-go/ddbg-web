@@ -41,7 +41,8 @@
                   "kind": "damageBonusVsMarked",
                   "amount": 9
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             },
             {
               "slot": 2,
@@ -58,7 +59,8 @@
                   "kind": "damageBonusVsMarked",
                   "amount": 7
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             },
             {
               "slot": 3,
@@ -70,7 +72,8 @@
               "critDamage": 14,
               "accuracy": 9,
               "damage": 9,
-              "effects": []
+              "effects": [],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [
@@ -124,7 +127,8 @@
                   "kind": "mark",
                   "duration": 1
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             },
             {
               "slot": 2,
@@ -145,7 +149,8 @@
                   "kind": "mark",
                   "duration": 1
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [
@@ -220,7 +225,8 @@
                   "kind": "damageBonusVsMarked",
                   "amount": 12
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             },
             {
               "slot": 2,
@@ -237,7 +243,8 @@
                   "kind": "damageBonusVsMarked",
                   "amount": 9
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             },
             {
               "slot": 3,
@@ -249,7 +256,8 @@
               "critDamage": 20,
               "accuracy": 10,
               "damage": 12,
-              "effects": []
+              "effects": [],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [
@@ -303,7 +311,8 @@
                   "kind": "mark",
                   "duration": 1
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             },
             {
               "slot": 2,
@@ -324,7 +333,8 @@
                   "kind": "mark",
                   "duration": 1
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             }
           ],
           "selection": [

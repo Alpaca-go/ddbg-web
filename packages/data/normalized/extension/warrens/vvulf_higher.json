@@ -45,7 +45,8 @@
                   "kind": "pendingIcon",
                   "note": "Summon Cutthroat + Barrel O'Bombs（待确认）"
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             },
             {
               "slot": 2,
@@ -62,7 +63,8 @@
                   "kind": "pendingIcon",
                   "note": "Summon Cutthroat（待确认）"
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged"]
             },
             {
               "slot": 3,
@@ -79,7 +81,8 @@
                   "kind": "stress",
                   "amount": 1
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged"]
             }
           ],
           "selection": [
@@ -115,7 +118,7 @@
           "dungeon": {
             "name": "Brigand Assault",
             "subtitle": "Stolen Material II",
-            "summary": "debuff 2t + riposte 1t on spawn",
+            "summary": "When a Brigand is spawned in battle, each Hero suffers Mark 2t and Debuff 1t.",
             "recordedOnly": true
           },
           "hamlet": {
@@ -163,7 +166,8 @@
                   "kind": "pendingIcon",
                   "note": "Summon Raider + Barrel O'Bombs（待确认）"
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
             },
             {
               "slot": 2,
@@ -180,7 +184,8 @@
                   "kind": "pendingIcon",
                   "note": "Summon Raider（待确认）"
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged"]
             },
             {
               "slot": 3,
@@ -197,7 +202,8 @@
                   "kind": "stress",
                   "amount": 1
                 }
-              ]
+              ],
+              "requiredStances": ["aggressive", "defensive", "ranged"]
             }
           ],
           "selection": [
