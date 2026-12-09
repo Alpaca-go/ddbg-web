@@ -45,6 +45,21 @@ describe("Warrens I 级五张任务规范化", () => {
     expect(warrensQuestCardSchema.safeParse({ ...card, id: other.id }).success).toBe(false);
   });
 
+  it("前两张任务已核准，余下三张保留待确认项", () => {
+    expect(built.cards.map((card) => card.rulesVerified)).toEqual([
+      true,
+      true,
+      false,
+      false,
+      false,
+    ]);
+    for (const card of built.cards) {
+      expect(
+        warrensQuestCardSchema.safeParse({ ...card, rulesVerified: !card.rulesVerified }).success,
+      ).toBe(false);
+    }
+  });
+
   it("raw 卡底行解析与登记分布一致", () => {
     for (const card of built.cards) {
       const rawCard = raw.cards.find((c) => c.id === card.id)!;

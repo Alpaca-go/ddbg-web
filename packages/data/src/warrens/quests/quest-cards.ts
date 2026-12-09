@@ -11,7 +11,7 @@ export const WARRENS_QUEST_FRONT =
 export const WARRENS_QUEST_BACK =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf";
 
-/** 与核心／Weald 同几何的分布 kind；Warrens 专属图标待印核。 */
+/** 印刷任务卡房间分布栏的图标与房间语义。 */
 export const WARRENS_QUEST_TOKEN_HASH: Readonly<Record<string, RoomTokenKind>> = {
   [printIcon("decor", 167)]: "empty",
   [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p001:front:2")]: "empty",
@@ -41,7 +41,7 @@ export const warrensQuestCardSchema = z
       back: z.literal(WARRENS_QUEST_BACK),
       page: z.int().min(1).max(5),
     }),
-    rulesVerified: z.literal(false),
+    rulesVerified: z.boolean(),
     pendingConfirmation: z.array(z.string()),
   })
   .superRefine((card, ctx) => {
@@ -53,6 +53,12 @@ export const warrensQuestCardSchema = z
         code: "custom",
         path: ["distribution", "questId"],
         message: "Warrens 房间分布必须引用所属任务的 canonical ID",
+      });
+    if (card.rulesVerified !== (card.pendingConfirmation.length === 0))
+      ctx.addIssue({
+        code: "custom",
+        path: ["rulesVerified"],
+        message: "Warrens 任务核准状态与待确认项不一致",
       });
   });
 

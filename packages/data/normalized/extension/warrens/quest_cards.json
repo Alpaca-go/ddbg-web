@@ -53,8 +53,8 @@
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
         "page": 1
       },
-      "rulesVerified": false,
-      "pendingConfirmation": ["房间分布专属图标待印核"]
+      "rulesVerified": true,
+      "pendingConfirmation": []
     },
     {
       "id": "quest:warrens:p002",
@@ -111,8 +111,8 @@
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
         "page": 2
       },
-      "rulesVerified": false,
-      "pendingConfirmation": ["房间分布专属图标待印核"]
+      "rulesVerified": true,
+      "pendingConfirmation": []
     },
     {
       "id": "quest:warrens:p003",

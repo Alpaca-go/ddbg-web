@@ -138,11 +138,14 @@ export function buildWarrensLevelOneQuestCards(raw: RawFile): WarrensQuestCards 
   if (raw.category !== "quest" || raw.cards.length !== 15)
     throw new Error("需要完整 Warrens 任务 raw");
   if (LEVEL_ONE_REGISTRY.length !== 5) throw new Error("I 级登记表缺失");
-  const distributionOnlyPending = ["房间分布专属图标待印核"] as const;
   const rulesEnteredPending = ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"] as const;
+  const verifiedXpByPage: Readonly<Record<number, string | undefined>> = {
+    1: "1 Xp/ Lair cleared.",
+    2: "1 Xp/ 2 Rooms cleared.",
+  };
   const pendingByPage: Record<number, readonly string[]> = {
-    1: distributionOnlyPending,
-    2: distributionOnlyPending,
+    1: [],
+    2: [],
     3: rulesEnteredPending,
     4: rulesEnteredPending,
     5: rulesEnteredPending,
@@ -171,12 +174,16 @@ export function buildWarrensLevelOneQuestCards(raw: RawFile): WarrensQuestCards 
       const start = lines.indexOf("SPECIAL RULES"),
         end = lines.indexOf("XP");
       const specialRuleLines = start < 0 || end < 0 ? [] : lines.slice(start + 1, end);
+      const verifiedXp = verifiedXpByPage[front.page];
+      if (verifiedXp !== undefined && (start !== -1 || end === -1 || lines[end + 1] !== verifiedXp))
+        throw new Error(`已核准的 Warrens 任务规则或 XP 行与印刷面不符：${card.id}`);
       const distLines = lines.filter((l) =>
         Object.keys(WARRENS_QUEST_TOKEN_HASH).some((hash) => l.includes(`{icon:${hash}}`)),
       );
       const parsedCounts = parseWarrensQuestDistributionLines(distLines);
       if (!matchesQuestCounts(parsedCounts, quest.distribution.counts))
         throw new Error(`卡底分布与登记不一致：${card.id}`);
+      const pendingConfirmation = pendingByPage[front.page] ?? ["Warrens 任务规则待印核"];
       return {
         id: card.id,
         name,
@@ -186,8 +193,8 @@ export function buildWarrensLevelOneQuestCards(raw: RawFile): WarrensQuestCards 
         specialRuleLines,
         distribution: quest.distribution,
         source: { front: WARRENS_QUEST_FRONT, back: WARRENS_QUEST_BACK, page: front.page },
-        rulesVerified: false as const,
-        pendingConfirmation: pendingByPage[front.page] ?? ["Warrens 任务规则待印核"],
+        rulesVerified: pendingConfirmation.length === 0,
+        pendingConfirmation,
       };
     });
   if (cards.length !== 5) throw new Error("I 级五张筛选失败");
