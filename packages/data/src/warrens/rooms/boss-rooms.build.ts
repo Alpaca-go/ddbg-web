@@ -19,8 +19,7 @@ const EFFECTS: Record<number, { summary: string; pendingReview: readonly string[
     pendingReview: [BOSS_PENDING, FLESH_DEPLOY_PENDING],
   },
   12: {
-    summary:
-      "Barricades：英雄进入此 Area → suffer 2×［无意义］/Dungeon Level（效果图标核定为无意义，伤害语义未入库）。",
+    summary: "Barricades：英雄进入此 Area → suffer 2×［Wound］/Dungeon Level。",
     pendingReview: [BOSS_PENDING],
   },
 };
