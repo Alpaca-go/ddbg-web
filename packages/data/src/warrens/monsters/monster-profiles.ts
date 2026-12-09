@@ -88,27 +88,20 @@ export const WARRENS_MONSTER_PROFILES = [
     speed: 3,
     stanceSlots: 2,
     stanceGroups: [
-      {
-        stances: ["ranged", "support"],
-        rollTable: [
-          { min: 1, max: 4, skill: 1 },
-          { min: 5, max: 10, skill: 2 },
-        ],
-      },
-      {
-        stances: ["aggressive"],
-        rollTable: [
-          { min: 1, max: 5, skill: 3 },
-          { min: 6, max: 10, skill: 2 },
-        ],
-      },
+      { stances: ["aggressive"], skill: 3 },
       {
         stances: ["defensive"],
         rollTable: [
-          { min: 1, max: 3, skill: 1 },
-          { min: 4, max: 6, skill: 2 },
-          { min: 7, max: 8, skill: 3 },
-          { min: 9, max: 10, skill: 1 },
+          { min: 1, max: 4, skill: 1 },
+          { min: 5, max: 8, skill: 2 },
+          { min: 9, max: 10, skill: 3 },
+        ],
+      },
+      {
+        stances: ["ranged", "support"],
+        rollTable: [
+          { min: 1, max: 5, skill: 1 },
+          { min: 6, max: 10, skill: 2 },
         ],
       },
     ],
@@ -123,18 +116,12 @@ export const WARRENS_MONSTER_PROFILES = [
     speed: 2,
     stanceSlots: 2,
     stanceGroups: [
+      { stances: [...melee], skill: 3 },
       {
         stances: ["ranged", "support"],
         rollTable: [
           { min: 1, max: 5, skill: 1 },
           { min: 6, max: 10, skill: 2 },
-        ],
-      },
-      {
-        stances: [...melee],
-        rollTable: [
-          { min: 1, max: 5, skill: 3 },
-          { min: 6, max: 10, skill: 1 },
         ],
       },
     ],

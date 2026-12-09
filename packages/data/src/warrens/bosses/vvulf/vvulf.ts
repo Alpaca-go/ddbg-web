@@ -7,6 +7,7 @@ import {
 } from "../print";
 import { warrensBossTileStubSchema } from "../../tiles/boss-tile";
 import { warrensSkillRequiredStancesSchema } from "../swine-prince/skill-stance-groups";
+import { monsterStanceGroupsSchema } from "../../../shared/monster-stance";
 
 const pendingIcon = z.strictObject({ kind: z.literal("pendingIcon"), note: z.string().min(1) });
 const stunEffect = z.strictObject({ kind: z.literal("stun"), duration: z.literal(1) });
@@ -56,7 +57,7 @@ const vvulfFaceSchema = z.strictObject({
   resistances: z.array(z.never()),
   immunities: z.array(z.never()),
   skills: z.array(vvulfSkillSchema).length(3),
-  selection: z.array(z.strictObject({ min: z.int(), max: z.int(), slot: z.int() })).length(3),
+  stanceGroups: monsterStanceGroupsSchema,
 });
 
 export const warrensVvulfIContentSchema = z.strictObject({

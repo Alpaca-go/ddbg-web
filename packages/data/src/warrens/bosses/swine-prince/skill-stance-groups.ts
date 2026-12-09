@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { monsterStanceGroupsSchema } from "../../../shared/monster-stance";
 
 const stances = ["aggressive", "defensive", "ranged", "support"] as const;
 
@@ -29,4 +30,17 @@ export const WARRENS_REQUIRED_STANCES_ALL = warrensSkillRequiredStancesSchema.pa
 
 export const WARRENS_REQUIRED_STANCES_NO_SUPPORT = warrensSkillRequiredStancesSchema.parse([
   ...WARRENS_SKILL_STANCES_NO_SUPPORT,
+]);
+
+/** Vvulf d10：进攻／防御／远程共骰；支援固定技能 1。 */
+export const WARRENS_VVULF_STANCE_GROUPS = monsterStanceGroupsSchema.parse([
+  {
+    stances: ["aggressive", "defensive", "ranged"],
+    rollTable: [
+      { min: 1, max: 5, skill: 1 },
+      { min: 6, max: 7, skill: 2 },
+      { min: 8, max: 10, skill: 3 },
+    ],
+  },
+  { stances: ["support"], skill: 1 },
 ]);

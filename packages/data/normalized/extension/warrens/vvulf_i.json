@@ -83,21 +83,30 @@
           "requiredStances": ["aggressive", "defensive", "ranged"]
         }
       ],
-      "selection": [
+      "stanceGroups": [
         {
-          "min": 1,
-          "max": 5,
-          "slot": 1
+          "stances": ["aggressive", "defensive", "ranged"],
+          "rollTable": [
+            {
+              "min": 1,
+              "max": 5,
+              "skill": 1
+            },
+            {
+              "min": 6,
+              "max": 7,
+              "skill": 2
+            },
+            {
+              "min": 8,
+              "max": 10,
+              "skill": 3
+            }
+          ]
         },
         {
-          "min": 6,
-          "max": 7,
-          "slot": 2
-        },
-        {
-          "min": 8,
-          "max": 10,
-          "slot": 3
+          "stances": ["support"],
+          "skill": 1
         }
       ]
     }

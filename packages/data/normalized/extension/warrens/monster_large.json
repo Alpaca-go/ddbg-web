@@ -657,6 +657,10 @@
           "stanceSlots": 2,
           "stanceGroups": [
             {
+              "stances": ["aggressive", "defensive"],
+              "skill": 3
+            },
+            {
               "stances": ["ranged", "support"],
               "rollTable": [
                 {
@@ -668,21 +672,6 @@
                   "min": 6,
                   "max": 10,
                   "skill": 2
-                }
-              ]
-            },
-            {
-              "stances": ["aggressive", "defensive"],
-              "rollTable": [
-                {
-                  "min": 1,
-                  "max": 5,
-                  "skill": 3
-                },
-                {
-                  "min": 6,
-                  "max": 10,
-                  "skill": 1
                 }
               ]
             }
@@ -2008,6 +1997,10 @@
       ],
       "stanceGroups": [
         {
+          "stances": ["aggressive", "defensive"],
+          "skill": 3
+        },
+        {
           "stances": ["ranged", "support"],
           "rollTable": [
             {
@@ -2019,21 +2012,6 @@
               "min": 6,
               "max": 10,
               "skill": 2
-            }
-          ]
-        },
-        {
-          "stances": ["aggressive", "defensive"],
-          "rollTable": [
-            {
-              "min": 1,
-              "max": 5,
-              "skill": 3
-            },
-            {
-              "min": 6,
-              "max": 10,
-              "skill": 1
             }
           ]
         }
