@@ -1,0 +1,25 @@
+import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
+import { wormSquashQuest } from "../../../../data/src/warrens/quests/p004-worm-squash";
+import type { DungeonState } from "../../shared/dungeon/dungeon";
+
+export function warrensObjectiveHasLocalMonsters(dungeon: DungeonState): boolean {
+  if (dungeon.rooms.find((room) => room.id === dungeon.position)?.kind !== "objective")
+    return false;
+  const quest = readBasicQuest(dungeon.questDistribution);
+  return (
+    !!quest && "objectiveMonsterLocation" in quest && quest.objectiveMonsterLocation === "warrens"
+  );
+}
+
+export function warrensObjectiveDeploymentHold(dungeon: DungeonState): string | undefined {
+  if (dungeon.rooms.find((room) => room.id === dungeon.position)?.kind !== "objective")
+    return undefined;
+  if (dungeon.questDistribution?.questId === wormSquashQuest.id)
+    return "Worm Squash 的目标房需要 II 级 Large Carrion Eater；指定部署待接线";
+  if (
+    warrensObjectiveHasLocalMonsters(dungeon) &&
+    dungeon.monsterPool?.active?.monsters.some(({ cardId }) => !cardId.includes(":warrens:"))
+  )
+    return "Disarm Them 的目标房只部署 Warrens 当地怪物";
+  return undefined;
+}

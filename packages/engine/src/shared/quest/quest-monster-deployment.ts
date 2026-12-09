@@ -1,5 +1,6 @@
 import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 import type { DungeonState } from "../dungeon/dungeon";
+import { warrensObjectiveDeploymentHold } from "../../warrens/quests/objective-monsters";
 import {
   questMonsterDeploymentMatchesPlan,
   readQuestMonsterPlanAtRoom,
@@ -8,7 +9,7 @@ import {
 /** QUEST p9/p13：未按计划部署时不得降级为普通随机遭遇；已批准部署继续检查入场字段。 */
 export function questMonsterDeploymentHold(d: DungeonState): string | undefined {
   const plan = readQuestMonsterPlanAtRoom(d);
-  if (!plan) return undefined;
+  if (!plan) return warrensObjectiveDeploymentHold(d);
   const quest = readBasicQuest(d.questDistribution)!;
   const level = plan.printedMonsterLevel === null ? "" : ` III级`;
   const bonus =

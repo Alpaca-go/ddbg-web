@@ -29,6 +29,7 @@ import { threatIsRealNoL1LairSkipSpawn } from "../../core/quests/p015-threat-is-
 import { prepareWealdQuestExceptionMonsterDeployment } from "../../weald/quests/p002-circle-of-witches-spawn";
 import { prepareForcedWealdTaskMonsters } from "../../weald/quests/forced-monsters";
 import { prepareCoveForcedMonsterDeployment } from "../../cove/quests/forced-monsters";
+import { warrensObjectiveHasLocalMonsters } from "../../warrens/quests/objective-monsters";
 
 /** 完整 Common + Ruins（1..DL 累加）一次洗牌，真实抽牌后记录部署，不筛掉缺战斗字段的卡。 */
 export function prepareDungeonMonsters(state: GameState): ApplyResult {
@@ -124,8 +125,11 @@ export function prepareDungeonMonsters(state: GameState): ApplyResult {
     d.wealdHigherQuestOffers === "tasks-v1" &&
     d.questDistribution?.questId === "quest:weald:p008" &&
     room?.kind === "lair";
+  const localWarrensObjective = warrensObjectiveHasLocalMonsters(d);
   const skipSpawn = (card: import("../core/spawn").SpawnCard) =>
-    (localLair && !card.cardId.includes(":weald:")) || Boolean(threatSkip?.(card));
+    (localLair && !card.cardId.includes(":weald:")) ||
+    (localWarrensObjective && !card.cardId.includes(":warrens:")) ||
+    Boolean(threatSkip?.(card));
   const spawned = spawnMonsters(threatDeck.deck, deployment.monsters, { skipSpawn });
   if (spawned.type === "refused") return refuse(spawned.reason);
   if (spawned.monsters.reduce((n, m) => n + m.stanceSlots, 0) !== 4)

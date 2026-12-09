@@ -7,6 +7,8 @@ import wormSquash from "../../../normalized/extension/warrens/worm_squash_distri
 import disarmThem from "../../../normalized/extension/warrens/disarm_them_distribution.json";
 import { roomDistributionSchema, type RoomDistribution } from "../../shared/quests/dungeon-layout";
 import { familyTrinketsQuest } from "./p003-family-trinkets";
+import { wormSquashQuest } from "./p004-worm-squash";
+import { disarmThemQuest } from "./p005-disarm-them";
 function matchesQuestCounts(
   actual: readonly { kind: string; count: number }[],
   expected: readonly { kind: string; count: number }[],
@@ -145,7 +147,6 @@ export function buildWarrensLevelOneQuestCards(raw: RawFile): WarrensQuestCards 
   if (raw.category !== "quest" || raw.cards.length !== 15)
     throw new Error("需要完整 Warrens 任务 raw");
   if (LEVEL_ONE_REGISTRY.length !== 5) throw new Error("I 级登记表缺失");
-  const rulesEnteredPending = ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"] as const;
   const verifiedXpByPage: Readonly<Record<number, string | undefined>> = {
     1: "1 Xp/ Lair cleared.",
     2: "1 Xp/ 2 Rooms cleared.",
@@ -154,8 +155,8 @@ export function buildWarrensLevelOneQuestCards(raw: RawFile): WarrensQuestCards 
     1: [],
     2: [],
     3: [],
-    4: rulesEnteredPending,
-    5: rulesEnteredPending,
+    4: ["目标房指定怪物的部署顺序与击杀结算待接线"],
+    5: [],
   };
   const cards = [...raw.cards]
     .filter((card) => card.faces.front.page <= 5)
@@ -194,6 +195,29 @@ export function buildWarrensLevelOneQuestCards(raw: RawFile): WarrensQuestCards 
           lines[end + 1] !== `1 Xp/ LvL ${trinketLevel} Trinket returned.`
         )
           throw new Error(`Family Trinkets 的饰品等级、交还上限或 XP 与印刷面不符：${card.id}`);
+      }
+      if (card.id === wormSquashQuest.id || card.id === disarmThemQuest.id) {
+        const objectiveQuest = card.id === wormSquashQuest.id ? wormSquashQuest : disarmThemQuest;
+        const roomNumber = Number(objectiveQuest.setAsideRoomCardId.split(":").at(-1));
+        const locationSymbol = printSourceIcon(
+          "extension/warrens/raw/quest.json:quest:warrens:p004:front:2",
+        );
+        if (
+          specialRuleLines[0] !==
+          `Objective Room is always Room {icon:${locationSymbol}} ${roomNumber} .`
+        )
+          throw new Error(`目标房间号与印刷面不符：${card.id}`);
+      }
+      if (card.id === disarmThemQuest.id) {
+        const monsterLocationSymbol = printSourceIcon(
+          "extension/warrens/raw/quest.json:quest:warrens:p005:front:3",
+        );
+        if (
+          specialRuleLines.length !== 2 ||
+          specialRuleLines[1] !== `Spawn only {icon:${monsterLocationSymbol}} Monsters there.` ||
+          lines[end + 1] !== "1 Xp/ Objective Room Cleared."
+        )
+          throw new Error(`Disarm Them 的地点怪物限制或 XP 与印刷面不符：${card.id}`);
       }
       const distLines = lines.filter((l) =>
         Object.keys(WARRENS_QUEST_TOKEN_HASH).some((hash) => l.includes(`{icon:${hash}}`)),

@@ -76,6 +76,10 @@ it("升幕按 Warrens 战役的牌堆版本退役 I 级任务", () => {
     "quest:warrens:p001",
     "quest:warrens:p002",
   ]);
-  expect(current.retiredQuestIds).toEqual([...original.retiredQuestIds, "quest:warrens:p003"]);
+  expect(current.retiredQuestIds).toEqual([
+    ...original.retiredQuestIds,
+    "quest:warrens:p003",
+    "quest:warrens:p005",
+  ]);
   expect(current.nextOrdinaryQuestIds.every((id) => !id.includes(":warrens:"))).toBe(true);
 });

@@ -327,7 +327,11 @@ const phase3QuestIds = basicQuests
 export const questStartSchema = z.strictObject({
   wealdHigherQuestOffers: z.union([z.literal(true), z.literal("tasks-v1")]).optional(),
   warrensLevelOneQuests: z
-    .union([z.literal(true), z.literal(CURRENT_WARRENS_LEVEL_ONE_QUESTS)])
+    .union([
+      z.literal(true),
+      z.literal("family-trinkets"),
+      z.literal(CURRENT_WARRENS_LEVEL_ONE_QUESTS),
+    ])
     .optional(),
   whisperingWoodsQuest: z.literal(true).optional(),
   initialQuestDrawMode: z

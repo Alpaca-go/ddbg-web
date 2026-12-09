@@ -268,7 +268,7 @@ export function createCoreDungeonQuest(
             sources,
             quest.level,
             contentPacks,
-            warrensLevelOneQuests ? true : undefined,
+            warrensLevelOneQuests || "objectiveMonsterLocation" in quest ? true : undefined,
           )
         : rebuildCoreQuestDecks(sources);
   const draw = initialQuestDrawMode

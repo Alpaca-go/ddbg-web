@@ -149,24 +149,31 @@ export function basicQuestEnabledForContentPacks(
 /** 两张牌的初版牌序保留给已保存的战役。 */
 const EARLY_WARRENS_LEVEL_ONE_QUEST_IDS = ["quest:warrens:p001", "quest:warrens:p002"] as const;
 
-export const CURRENT_WARRENS_LEVEL_ONE_QUESTS = "family-trinkets" as const;
-export type WarrensLevelOneQuestVersion = true | typeof CURRENT_WARRENS_LEVEL_ONE_QUESTS;
-
-export const FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS = [
+const FAMILY_TRINKETS_WARRENS_LEVEL_ONE_QUEST_IDS = [
   ...EARLY_WARRENS_LEVEL_ONE_QUEST_IDS,
   "quest:warrens:p003",
+] as const;
+
+export const CURRENT_WARRENS_LEVEL_ONE_QUESTS = "disarm-them" as const;
+export type WarrensLevelOneQuestVersion =
+  true | "family-trinkets" | typeof CURRENT_WARRENS_LEVEL_ONE_QUESTS;
+
+export const FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS = [
+  ...FAMILY_TRINKETS_WARRENS_LEVEL_ONE_QUEST_IDS,
+  "quest:warrens:p005",
 ] as const;
 
 export function formalWarrensLevelOneQuestIds(
   version: WarrensLevelOneQuestVersion | undefined,
 ): readonly (typeof FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS)[number][] {
   if (version === true) return EARLY_WARRENS_LEVEL_ONE_QUEST_IDS;
+  if (version === "family-trinkets") return FAMILY_TRINKETS_WARRENS_LEVEL_ONE_QUEST_IDS;
   return version === CURRENT_WARRENS_LEVEL_ONE_QUESTS ? FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS : [];
 }
 
 /** 沙盒仍可使用五张 I 级任务。 */
 export const SANDBOX_WARRENS_EMBARK_QUEST_IDS = [
-  ...FORMAL_WARRENS_LEVEL_ONE_QUEST_IDS,
+  ...FAMILY_TRINKETS_WARRENS_LEVEL_ONE_QUEST_IDS,
   "quest:warrens:p004",
   "quest:warrens:p005",
 ] as const;

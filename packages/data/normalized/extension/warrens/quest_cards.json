@@ -228,10 +228,6 @@
             "count": 1
           },
           {
-            "kind": "empty",
-            "count": 1
-          },
-          {
             "kind": "treasure",
             "count": 1
           },
@@ -247,7 +243,7 @@
         "page": 4
       },
       "rulesVerified": false,
-      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"]
+      "pendingConfirmation": ["目标房指定怪物的部署顺序与击杀结算待接线"]
     },
     {
       "id": "quest:warrens:p005",
@@ -290,10 +286,6 @@
             "count": 1
           },
           {
-            "kind": "empty",
-            "count": 1
-          },
-          {
             "kind": "treasure",
             "count": 1
           },
@@ -308,8 +300,8 @@
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
         "page": 5
       },
-      "rulesVerified": false,
-      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"]
+      "rulesVerified": true,
+      "pendingConfirmation": []
     }
   ]
 }

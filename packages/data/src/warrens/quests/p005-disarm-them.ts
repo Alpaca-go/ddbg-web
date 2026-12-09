@@ -10,5 +10,6 @@ export const disarmThemQuest = {
   maxRooms: 3,
   expeditionRegion: "warrens" as const,
   setAsideRoomCardId: "room:warrens:06" as const,
+  objectiveMonsterLocation: "warrens" as const,
   distribution: roomDistributionSchema.parse(disarmThem),
 } as const;

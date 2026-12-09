@@ -1,10 +1,8 @@
 import { expect, it } from "vitest";
 import type { QuestStart } from "../../../../data/src/shared/quest-save";
-import { CURRENT_WARRENS_LEVEL_ONE_QUESTS } from "../../../../data/src/shared/quests/basic-quests";
 import { distance } from "../../../src/shared/battle/battle";
 import { applyCommand, type Command, type GameState } from "../../../src/shared/core/command";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
-import { createCampaignQuest } from "../../../src/shared/hamlet/campaign-entry";
 import { drawInitialQuestOffers } from "../../../src/shared/hamlet/initial-quest-draw";
 import { createCompactQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
 import { withWarrensQuestSources } from "../../../src/warrens/quests/quest-sources";
@@ -14,6 +12,7 @@ import { prepareHamlet } from "../../helpers/weald-face-the-threat-natural-prefi
 
 const sources = withWarrensQuestSources(coreQuestSources);
 const questId = "quest:warrens:p003";
+const expandedDeckVersion = "family-trinkets";
 
 function approachChest(state: GameState): Command | undefined {
   const { battle, dungeon } = state;
@@ -57,7 +56,7 @@ function embark(seed: number, route: Route) {
             seed,
             contentPacks,
             "hamlet-quest-draw:ruins-two",
-            CURRENT_WARRENS_LEVEL_ONE_QUESTS,
+            expandedDeckVersion,
           ).offers[0]!
         : questId,
     mode: "radiant",
@@ -80,14 +79,19 @@ function embark(seed: number, route: Route) {
           "full",
           contentPacks,
         )
-      : createCampaignQuest(
+      : createCoreDungeonQuest(
           seed,
           start.questId,
           start.mode,
           start.party,
           sources,
+          true,
+          "full",
           contentPacks,
           initialQuestDrawMode,
+          undefined,
+          undefined,
+          expandedDeckVersion,
         );
   const step = (command: Command) => {
     const result = applyCommand(initial, command);
@@ -189,7 +193,7 @@ it.each([
   expect(state.dungeon?.questSummary).toMatchObject({ xpPerHero: 1, awarded: true });
   const final = createCompactQuestSave(start, log, state, sources);
   expect(final.start.warrensLevelOneQuests).toBe(
-    route === "单任务" ? undefined : CURRENT_WARRENS_LEVEL_ONE_QUESTS,
+    route === "单任务" ? undefined : expandedDeckVersion,
   );
   expect(loadQuestSave(JSON.parse(JSON.stringify(final)), sources).game).toEqual(state);
   if (route === "村庄") {

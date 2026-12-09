@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("正式首趟抽到 Family Trinkets，出征后保存并重载", async ({ page }) => {
+test("正式首趟抽到 Disarm Them，出征后保存并重载", async ({ page }) => {
   await page.goto("/?seed=1");
   await page.getByTestId("content-pack-warrens").check();
   await page.getByTestId("content-pack-cove").check();
@@ -11,8 +11,8 @@ test("正式首趟抽到 Family Trinkets，出征后保存并重载", async ({ p
   await page.getByRole("button", { name: "抽取首趟任务", exact: true }).click();
   const quests = page.getByRole("combobox", { name: "任务卡", exact: true });
   await expect(quests.locator("option")).toHaveCount(2);
-  await expect(quests.locator('option[value="quest:warrens:p003"]')).toHaveCount(1);
-  await quests.selectOption("quest:warrens:p003");
+  await expect(quests.locator('option[value="quest:warrens:p005"]')).toHaveCount(1);
+  await quests.selectOption("quest:warrens:p005");
   await page.getByRole("button", { name: "进入地牢", exact: true }).click();
   await page.getByRole("button", { name: "抽取迫近威胁", exact: true }).click();
   await expect(page.getByTestId("initial-threat-result")).toBeVisible();
