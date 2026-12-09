@@ -29,24 +29,11 @@ export const warrensStygianReplacementTargets = [
   { number: 9, name: "Foul Throne" },
 ] as const;
 
-/** 逐页待确认项；运行时闸门未开前保留在 pendingReview。 */
-export const warrensStygianPendingReview: Readonly<Partial<Record<number, readonly string[]>>> = {
-  1: ["Infectious Mucus「suffer +1」印刷图标语义（区别于规则书普通房仅弃补给）。"],
-  2: ["Toxic Sewage 跟随位移图标（怪物造成）与 2 blight 3t 图标核印。"],
-  3: ["Trash Search「suffer」空位图标含义。"],
-  4: [
-    "Experiment Deposit 效果段印刷无效果名，仅星标图标 + 冒号起句；勿补造标题。",
-    "「gains … 2t」增益图标与回合语义。",
-  ],
-  5: ["Putrid Sewerage 压力 / 地牢等级与 blight 3t 图标。", "Shinies 抽饰品等级与 +20 金币图标。"],
-  6: ["Infected Weaponry +3/地牢等级与 debuff 3t 图标。"],
-  7: ["Rotten Food Store 双增益 3t/2t 图标种类。"],
-  8: ["Blighted Water 跟随位移与 4 blight 2t；印刷为 Charactersentering（无空格）。"],
-  9: [
-    "Sneak Attack 先攻 Hero/Monster 分支增益图标。",
-    "Corrupting Aura 负面怪癖与全图怪物 debuff 2t。",
-  ],
-};
+const verifiedEffectSchema = z.strictObject({
+  summary: z.string().min(1),
+  runtimeReady: z.literal(false),
+  effectAreaBinding: z.enum(["pending", "partial", "confirmed"]),
+});
 
 const warrensStygianRoomCardSchema = z
   .strictObject({
@@ -57,7 +44,7 @@ const warrensStygianRoomCardSchema = z
     number: z.int().min(1).max(9),
     replacesCardId: z.string().regex(/^room:warrens:\d{2}$/),
     printedLines: z.array(z.string()).min(1),
-    reviewedEffect: z.null(),
+    verifiedEffect: verifiedEffectSchema,
     pendingReview: z.array(z.string()),
     source: z.strictObject({
       front: z.literal(WARRENS_STYGIAN_ROOM_FRONT),
@@ -76,9 +63,11 @@ const warrensStygianRoomCardSchema = z
     const target = warrensStygianReplacementTargets.find((t) => t.number === card.number);
     if (!target || target.name !== card.name)
       ctx.addIssue({ code: "custom", message: "Warrens Stygian 房间名称与印刷房号表不一致" });
-    const expectedPending = warrensStygianPendingReview[card.source.page] ?? [];
-    if (JSON.stringify(card.pendingReview) !== JSON.stringify(expectedPending))
-      ctx.addIssue({ code: "custom", message: "Warrens Stygian 待确认项与页码表不一致" });
+    if (card.pendingReview.length > 0)
+      ctx.addIssue({
+        code: "custom",
+        message: "Warrens Stygian 续审稿图标已核准，不应保留待确认项",
+      });
   });
 
 export const warrensStygianRoomsSchema = z

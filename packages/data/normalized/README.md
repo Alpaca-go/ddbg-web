@@ -55,7 +55,7 @@ pnpm --filter @ddbg/pipeline normalize
 
 ## Warrens Stygian 九张房间（审阅入库）
 
-`extension/warrens/stygian_rooms.json`（`ddbg-warrens-stygian-rooms-v1`）由 `buildWarrensStygianRooms` 生成，九张各 1 份，替换 `room:warrens:01`–`09`（普通房 JSON 待独立 PR）。`reviewedEffect` 均为 `null`，待确认项自 Q-WARRENS-34；与核心及 Weald Stygian 目录隔离。`WRITE_NORMALIZED=1` 可重写；`packages/data/tests/warrens/rooms/stygian-rooms.build.test.ts` 校验。见 [Warrens Stygian 审阅记录](../../../docs/reviews/warrens-stygian-room-review-2026-11-28.md)。
+`extension/warrens/stygian_rooms.json`（`ddbg-warrens-stygian-rooms-v1`）由 `buildWarrensStygianRooms` 生成，九张各 1 份，替换 `room:warrens:01`–`09`；续审稿效果以 `verifiedEffect` 摘要登记（`runtimeReady: false`），与普通房 `room.json` 同模式。与核心及 Weald Stygian 目录隔离。`WRITE_NORMALIZED=1` 可重写；`packages/data/tests/warrens/rooms/stygian-rooms.build.test.ts` 校验。见 [Warrens Stygian 审阅记录](../../../docs/reviews/warrens-stygian-room-review-2026-11-28.md)。
 
 ## Weald I 级普通任务
 

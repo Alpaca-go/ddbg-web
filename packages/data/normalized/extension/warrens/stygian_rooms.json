@@ -30,10 +30,12 @@
         "their turn here must discard a Provision",
         "and suffer {icon:cf49605103} +1."
       ],
-      "reviewedEffect": null,
-      "pendingReview": [
-        "Infectious Mucus「suffer +1」印刷图标语义（区别于规则书普通房仅弃补给）。"
-      ],
+      "verifiedEffect": {
+        "summary": "Infectious Mucus：英雄在此结束回合须弃 1 份补给并 suffer［压力］+1。（Stygian 有别于普通房无 +1）",
+        "runtimeReady": false,
+        "effectAreaBinding": "partial"
+      },
+      "pendingReview": [],
       "source": {
         "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_Stygian_FRONT.pdf",
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_Stygian_BACK.pdf",
@@ -73,8 +75,12 @@
         "a monster or ending their turn here,",
         "suffer 2 {icon:6b4663dd8e} 3t."
       ],
-      "reviewedEffect": null,
-      "pendingReview": ["Toxic Sewage 跟随位移图标（怪物造成）与 2 blight 3t 图标核印。"],
+      "verifiedEffect": {
+        "summary": "Toxic Sewage：因怪物造成的［位移］进入此区域，或在此结束回合 → 2×［腐蚀］3t。保留 this area。",
+        "runtimeReady": false,
+        "effectAreaBinding": "partial"
+      },
+      "pendingReview": [],
       "source": {
         "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_Stygian_FRONT.pdf",
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_Stygian_BACK.pdf",
@@ -112,8 +118,12 @@
         "suffer {icon:9ad2a81165} ; gain 4 Provisions of your",
         "choice."
       ],
-      "reviewedEffect": null,
-      "pendingReview": ["Trash Search「suffer」空位图标含义。"],
+      "verifiedEffect": {
+        "summary": "Trash Search：花费 1 行动并 suffer［疾病］；自选 4 份给养。",
+        "runtimeReady": false,
+        "effectAreaBinding": "partial"
+      },
+      "pendingReview": [],
       "source": {
         "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_Stygian_FRONT.pdf",
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_Stygian_BACK.pdf",
@@ -153,11 +163,12 @@
         "here, will fully heal and gains {icon:8468565d82} 2t",
         "if it ends its turn here."
       ],
-      "reviewedEffect": null,
-      "pendingReview": [
-        "Experiment Deposit 效果段印刷无效果名，仅星标图标 + 冒号起句；勿补造标题。",
-        "「gains … 2t」增益图标与回合语义。"
-      ],
+      "verifiedEffect": {
+        "summary": "无效果名（勿补标题）：每轮第一只受伤怪物始终向此处移动；在此结束回合则完全治愈并 gains［增益］2t。",
+        "runtimeReady": false,
+        "effectAreaBinding": "partial"
+      },
+      "pendingReview": [],
       "source": {
         "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_Stygian_FRONT.pdf",
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_Stygian_BACK.pdf",
@@ -197,11 +208,12 @@
         "to suffer 2 {icon:6b4663dd8e} 2t and draw a Trinket of",
         "higher Level (or of equal level +20 {icon:62a69a139e} )."
       ],
-      "reviewedEffect": null,
-      "pendingReview": [
-        "Putrid Sewerage 压力 / 地牢等级与 blight 3t 图标。",
-        "Shinies 抽饰品等级与 +20 金币图标。"
-      ],
+      "verifiedEffect": {
+        "summary": "Putrid Sewerage：进入 →［伤害］3/Dungeon Level + 2×［腐蚀］3t。Shinies：无怪时花 1 行动弃 2 给养 → 2×［腐蚀］2t + 抽更高等级饰品（或同级+20［金币］）。",
+        "runtimeReady": false,
+        "effectAreaBinding": "partial"
+      },
+      "pendingReview": [],
       "source": {
         "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_Stygian_FRONT.pdf",
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_Stygian_BACK.pdf",
@@ -239,8 +251,12 @@
         "attacking from these Areas deal",
         "{icon:267feaec5e} +3 /Dungeon Level and 2 {icon:47093796f0} 3t."
       ],
-      "reviewedEffect": null,
-      "pendingReview": ["Infected Weaponry +3/地牢等级与 debuff 3t 图标。"],
+      "verifiedEffect": {
+        "summary": "Infected Weaponry：怪物从 these Areas 攻击 →［伤害］+3/Dungeon Level + 2×［流血］3t。",
+        "runtimeReady": false,
+        "effectAreaBinding": "partial"
+      },
+      "pendingReview": [],
       "source": {
         "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_Stygian_FRONT.pdf",
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_Stygian_BACK.pdf",
@@ -277,8 +293,12 @@
         "{icon:82dcd05901} Rotten Food Store: Monsters",
         "starting their turn here gain {icon:8468565d82} 3t, {icon:44105a6a3e} 2t."
       ],
-      "reviewedEffect": null,
-      "pendingReview": ["Rotten Food Store 双增益 3t/2t 图标种类。"],
+      "verifiedEffect": {
+        "summary": "Rotten Food Store：怪物在此开始回合 →［增益］3t、［增益］2t。",
+        "runtimeReady": false,
+        "effectAreaBinding": "partial"
+      },
+      "pendingReview": [],
       "source": {
         "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_Stygian_FRONT.pdf",
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_Stygian_BACK.pdf",
@@ -312,10 +332,12 @@
         "enemy or ending their turn here,",
         "suffer 4 {icon:6b4663dd8e} 2t."
       ],
-      "reviewedEffect": null,
-      "pendingReview": [
-        "Blighted Water 跟随位移与 4 blight 2t；印刷为 Charactersentering（无空格）。"
-      ],
+      "verifiedEffect": {
+        "summary": "Blighted Water：Charactersentering this area following an ［位移］ caused by a enemy or ending their turn here, suffer 4×［腐蚀］2t。",
+        "runtimeReady": false,
+        "effectAreaBinding": "partial"
+      },
+      "pendingReview": [],
       "source": {
         "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_Stygian_FRONT.pdf",
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_Stygian_BACK.pdf",
@@ -353,11 +375,12 @@
         "a Monster ends its turn here, all other",
         "Monsters gain {icon:44105a6a3e} 2t."
       ],
-      "reviewedEffect": null,
-      "pendingReview": [
-        "Sneak Attack 先攻 Hero/Monster 分支增益图标。",
-        "Corrupting Aura 负面怪癖与全图怪物 debuff 2t。"
-      ],
+      "verifiedEffect": {
+        "summary": "Sneak Attack!：首张先攻为英雄则英雄［增益］2t，为怪物则怪物［减益］1t。Corrupting Aura：英雄回合结束获 Negative Quirk（勿补「若无怪癖」）；怪物回合结束则其余怪物［增益］2t。",
+        "runtimeReady": false,
+        "effectAreaBinding": "partial"
+      },
+      "pendingReview": [],
       "source": {
         "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_Stygian_FRONT.pdf",
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_Stygian_BACK.pdf",
