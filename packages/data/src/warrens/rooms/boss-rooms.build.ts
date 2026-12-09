@@ -3,26 +3,25 @@ import { WARRENS_ROOM_BACK, WARRENS_ROOM_FRONT } from "../bosses/print";
 import { warrensBossRoomFileSchema, type WarrensBossRoomCard } from "./room";
 
 const BOSS_PENDING = "Warrens Boss 房留待专属 Boss 刀核准；不得进入普通房间牌堆";
+const FLESH_DEPLOY_PENDING = "Flesh Boss 房部署与战斗接入待核准";
 
 function stripIcons(line: string) {
   return line.replace(/\{icon:[^}]+\}/g, "").trim();
 }
 
-const EFFECTS: Record<number, { name: string; summary: string; pendingReason: string }> = {
+const EFFECTS: Record<number, { summary: string; pendingReview: readonly string[] }> = {
   10: {
-    name: "Poisonous Waters",
-    summary: "英雄进入本房间区域时 suffer 1 + 未核实持续效果（OCR 3t）",
-    pendingReason: "Poisonous Waters 持续效果图标语义待印核",
+    summary: "Poisonous Waters：英雄进入此处 → 1×［腐蚀］3t。",
+    pendingReview: [BOSS_PENDING],
   },
   11: {
-    name: "Flesh Room",
-    summary: "Flesh Boss 房：印刷面无额外房间效果文案（规则书 Room+Tile 部署）",
-    pendingReason: "Flesh Boss 房部署与战斗接入待核准",
+    summary: "Flesh Boss 房：印刷面无额外房间效果文案（仅 BOSS 标签）。",
+    pendingReview: [BOSS_PENDING, FLESH_DEPLOY_PENDING],
   },
   12: {
-    name: "Barricades",
-    summary: "英雄进入区域时 suffer 2/Dungeon Level（图标语义待印核）",
-    pendingReason: "Barricades 效果图标语义待印核",
+    summary:
+      "Barricades：英雄进入此 Area → suffer 2×［无意义］/Dungeon Level（效果图标核定为无意义，伤害语义未入库）。",
+    pendingReview: [BOSS_PENDING],
   },
 };
 
@@ -72,7 +71,7 @@ export function buildWarrensBossRooms(raw: RawFile) {
         `印刷正文含独立一行「BOSS」（FRONT p${page}）`,
         `标题解析为「${titleLine}」`,
       ],
-      pendingReview: [BOSS_PENDING, meta.pendingReason],
+      pendingReview: [...meta.pendingReview],
     };
   });
   return warrensBossRoomFileSchema.parse({ schema: "ddbg-warrens-boss-room-v0", cards });

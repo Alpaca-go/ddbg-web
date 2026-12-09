@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
+import { buildWarrensBossRooms } from "../../../src/warrens/rooms/boss-rooms.build";
 import {
   loadNormalizedWarrensBossRooms,
   writeNormalizedWarrensBossRooms,
@@ -11,14 +12,21 @@ if (process.env.WRITE_NORMALIZED === "1") writeNormalizedWarrensBossRooms();
 
 it("Boss 房 normalized 仅含 room:warrens:10–12，且与印刷 BOSS 标签一致", () => {
   rawFileSchema.parse(roomRaw);
-  const built = loadNormalizedWarrensBossRooms();
-  const file = warrensBossRoomFileSchema.parse(built);
+  const built = buildWarrensBossRooms(rawFileSchema.parse(roomRaw));
+  const file = warrensBossRoomFileSchema.parse(loadNormalizedWarrensBossRooms());
+  expect(file).toEqual(built);
   expect(file.cards.map((c) => c.id)).toEqual([
     "room:warrens:10",
     "room:warrens:11",
     "room:warrens:12",
   ]);
   expect(file.cards.every((c) => c.poolEligible === false)).toBe(true);
-  expect(file.cards[0]?.pendingReview.some((line) => line.includes("Poisonous Waters"))).toBe(true);
-  expect(file.cards[2]?.pendingReview.some((line) => line.includes("Barricades"))).toBe(true);
+  expect(file.cards.every((c) => c.verifiedEffect !== null)).toBe(true);
+  expect(file.cards[0]?.verifiedEffect?.summary).toContain("Poisonous Waters");
+  expect(file.cards[0]?.pendingReview).toEqual([
+    "Warrens Boss 房留待专属 Boss 刀核准；不得进入普通房间牌堆",
+  ]);
+  expect(file.cards[1]?.pendingReview.some((line) => line.includes("Flesh Boss 房"))).toBe(true);
+  expect(file.cards[2]?.verifiedEffect?.summary).toContain("无意义");
+  expect(file.cards[2]?.pendingReview.some((line) => line.includes("Barricades"))).toBe(false);
 });

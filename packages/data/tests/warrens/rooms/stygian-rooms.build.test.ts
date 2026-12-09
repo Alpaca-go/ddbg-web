@@ -34,7 +34,8 @@ describe("Warrens Stygian 九张房间卡（审阅入库、包隔离）", () => 
     expect(JSON.parse(readFileSync(target, "utf8"))).toEqual(built);
     expect(built.cards).toHaveLength(9);
     expect(built.cards.every((c) => c.location === "warrens")).toBe(true);
-    expect(built.cards.every((c) => c.reviewedEffect === null)).toBe(true);
+    expect(built.cards.every((c) => c.verifiedEffect !== null)).toBe(true);
+    expect(built.cards.every((c) => c.pendingReview.length === 0)).toBe(true);
     for (const { number, name } of warrensStygianReplacementTargets) {
       const replacement = readWarrensStygianRoomReplacement(
         built,
@@ -49,11 +50,15 @@ describe("Warrens Stygian 九张房间卡（审阅入库、包隔离）", () => 
           .faces.front.lines.map((l) => l.text),
       );
     const four = built.cards.find((c) => c.number === 4)!;
-    expect(four.pendingReview.some((line) => line.includes("Experiment Deposit"))).toBe(true);
+    expect(four.verifiedEffect.summary).toContain("gains");
     expect(four.printedLines.join(" ")).toContain("First wounded Monster");
     const one = built.cards.find((c) => c.number === 1)!;
+    expect(one.verifiedEffect.summary).toContain("［压力］");
     expect(one.printedLines.join(" ")).toContain("and suffer");
     expect(one.printedLines.join(" ")).toContain("+1.");
+    const nine = built.cards.find((c) => c.number === 9)!;
+    expect(nine.verifiedEffect.summary).toContain("勿补");
+    expect(nine.printedLines.join(" ")).not.toContain("if they");
   });
 
   it("包属与 schema 隔离：不入核心或 Weald 目录", () => {

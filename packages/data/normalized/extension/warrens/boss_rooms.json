@@ -33,7 +33,7 @@
         "page": 10
       },
       "verifiedEffect": {
-        "summary": "英雄进入本房间区域时 suffer 1 + 未核实持续效果（OCR 3t）",
+        "summary": "Poisonous Waters：英雄进入此处 → 1×［腐蚀］3t。",
         "runtimeReady": false,
         "effectAreaBinding": "pending"
       },
@@ -41,10 +41,7 @@
         "印刷正文含独立一行「BOSS」（FRONT p10）",
         "标题解析为「10—Swine Prince Room」"
       ],
-      "pendingReview": [
-        "Warrens Boss 房留待专属 Boss 刀核准；不得进入普通房间牌堆",
-        "Poisonous Waters 持续效果图标语义待印核"
-      ]
+      "pendingReview": ["Warrens Boss 房留待专属 Boss 刀核准；不得进入普通房间牌堆"]
     },
     {
       "id": "room:warrens:11",
@@ -83,7 +80,7 @@
         "page": 11
       },
       "verifiedEffect": {
-        "summary": "Flesh Boss 房：印刷面无额外房间效果文案（规则书 Room+Tile 部署）",
+        "summary": "Flesh Boss 房：印刷面无额外房间效果文案（仅 BOSS 标签）。",
         "runtimeReady": false,
         "effectAreaBinding": "pending"
       },
@@ -128,7 +125,7 @@
         "page": 12
       },
       "verifiedEffect": {
-        "summary": "英雄进入区域时 suffer 2/Dungeon Level（图标语义待印核）",
+        "summary": "Barricades：英雄进入此 Area → suffer 2×［无意义］/Dungeon Level（效果图标核定为无意义，伤害语义未入库）。",
         "runtimeReady": false,
         "effectAreaBinding": "pending"
       },
@@ -136,10 +133,7 @@
         "印刷正文含独立一行「BOSS」（FRONT p12）",
         "标题解析为「12—Brigand Vvulf Room」"
       ],
-      "pendingReview": [
-        "Warrens Boss 房留待专属 Boss 刀核准；不得进入普通房间牌堆",
-        "Barricades 效果图标语义待印核"
-      ]
+      "pendingReview": ["Warrens Boss 房留待专属 Boss 刀核准；不得进入普通房间牌堆"]
     }
   ]
 }
