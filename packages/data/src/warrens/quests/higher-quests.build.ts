@@ -3,6 +3,11 @@ import type { RawFile } from "../../shared/extract/raw";
 import { WARRENS_QUEST_FRONT, WARRENS_QUEST_BACK } from "./quest-cards";
 import { warrensHigherQuestsSchema } from "./higher-quests";
 
+const RULES_ENTERED_PENDING = [
+  "特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核",
+] as const;
+const DISTRIBUTION_ONLY_PENDING = ["房间分布专属图标待印核"] as const;
+
 const rows = [
   [
     6,
@@ -12,7 +17,7 @@ const rows = [
     { objective: 3, empty: 1, dark: 1, treasure: 2, trap: 1 },
     "swineSkiverSlain",
     1,
-    ["目标房与 Swine Skiver 生成规则待印核"],
+    RULES_ENTERED_PENDING,
   ],
   [
     7,
@@ -22,7 +27,7 @@ const rows = [
     { objective: 3, curio: 1, dark: 2, trap: 2 },
     "largeMonsterSlain",
     1,
-    ["目标房与大型怪物击杀规则待印核"],
+    RULES_ENTERED_PENDING,
   ],
   [
     8,
@@ -32,7 +37,7 @@ const rows = [
     { empty: 3, curio: 1, lair: 1, treasure: 1, trap: 2 },
     "swineSkiverSlain",
     1,
-    ["Swine Skiver 触发与击杀规则待印核"],
+    RULES_ENTERED_PENDING,
   ],
   [
     9,
@@ -42,7 +47,7 @@ const rows = [
     { empty: 1, dark: 1, curio: 1, lair: 2, treasure: 2, trap: 1 },
     "roomsCleared",
     2,
-    ["清房 XP 与分布图标待印核"],
+    DISTRIBUTION_ONLY_PENDING,
   ],
   [
     10,
@@ -52,7 +57,7 @@ const rows = [
     { empty: 1, dark: 1, curio: 1, lair: 3, trap: 2 },
     "lairCleared",
     1,
-    ["巢穴清场与特殊遭遇规则待印核"],
+    RULES_ENTERED_PENDING,
   ],
   [
     11,
@@ -62,7 +67,7 @@ const rows = [
     { curio: 2, objective: 2, lair: 2, trap: 2 },
     "roomsCleared",
     2,
-    ["目标房与清房规则待印核"],
+    RULES_ENTERED_PENDING,
   ],
   [
     12,
@@ -72,7 +77,7 @@ const rows = [
     { dark: 2, curio: 1, lair: 3, trap: 2 },
     "lairCleared",
     1,
-    ["巢穴首领生成与规则待印核"],
+    RULES_ENTERED_PENDING,
   ],
   [
     13,
@@ -82,7 +87,7 @@ const rows = [
     { objective: 3, empty: 2, dark: 1, treasure: 1, trap: 1 },
     "objectiveCleared",
     1,
-    ["目标房清理与特殊规则待印核"],
+    RULES_ENTERED_PENDING,
   ],
   [
     14,
@@ -92,7 +97,7 @@ const rows = [
     { empty: 2, objective: 1, lair: 3, trap: 2 },
     "lairCleared",
     1,
-    ["目标房与巢穴特殊规则待印核"],
+    RULES_ENTERED_PENDING,
   ],
   [
     15,
@@ -102,7 +107,7 @@ const rows = [
     { dark: 1, curio: 1, empty: 1, lair: 2, trap: 3 },
     "lairCleared",
     1,
-    ["鼓声触发与巢穴规则待印核"],
+    RULES_ENTERED_PENDING,
   ],
 ] as const;
 

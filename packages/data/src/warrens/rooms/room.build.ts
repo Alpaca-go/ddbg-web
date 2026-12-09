@@ -6,8 +6,6 @@ import {
   type WarrensNormalRoomCard,
 } from "./room";
 
-const PENDING = "Warrens 普通房间效果待印核（图标词典未接通前不猜）";
-
 const EXPECTED_NAMES = [
   "Putrid Cellar",
   "The Sewage",
@@ -19,6 +17,54 @@ const EXPECTED_NAMES = [
   "The Gutter",
   "Foul Throne",
 ] as const;
+
+const VERIFIED_EFFECTS: readonly {
+  readonly summary: string;
+  readonly effectAreaBinding: "partial";
+}[] = [
+  {
+    summary:
+      "Infectious Mucus：英雄在此结束回合须弃 1 份补给。印刷无「and suffer +1」",
+    effectAreaBinding: "partial",
+  },
+  {
+    summary:
+      "Toxic Sewage：因怪物造成的［位移］进入此区域，或在此结束回合 → 2×［腐蚀］2t。保留 this area。",
+    effectAreaBinding: "partial",
+  },
+  {
+    summary: "Trash Search：花费 1 行动 + suffer［疾病］；自选 6 份给养。",
+    effectAreaBinding: "partial",
+  },
+  {
+    summary:
+      "无效果名（勿补标题）：每轮第一只受伤怪物始终向此处移动；在此结束回合则完全治愈。无 gains…2t。",
+    effectAreaBinding: "partial",
+  },
+  {
+    summary:
+      "Putrid Sewerage：进入 →［伤害］3 + 1×［腐蚀］3t。Shinies：无怪时花 1 行动弃 2 给养 → 2×［腐蚀］2t + 抽更高等级饰品（或同级+20［金币］）。",
+    effectAreaBinding: "partial",
+  },
+  {
+    summary: "Infected Weaponry：怪物从 these Areas 攻击 →［伤害］+3 + 2×［流血］2t。",
+    effectAreaBinding: "partial",
+  },
+  {
+    summary: "Rotten Food Store：怪物在此开始回合 →［增益］2t。",
+    effectAreaBinding: "partial",
+  },
+  {
+    summary:
+      "Blighted Water：Characters entering this area following an ［位移］ caused by a enemy or ending their turn here, suffer 4×［腐蚀］1t。",
+    effectAreaBinding: "partial",
+  },
+  {
+    summary:
+      "Sneak Attack!：首张先攻为英雄则英雄［增益］3t，为怪物则怪物［减益］2t。Corrupting Aura：英雄回合结束无负面怪癖则获 Negative Quirk；怪物回合结束则其余怪物［增益］2t。",
+    effectAreaBinding: "partial",
+  },
+];
 
 function stripIcons(line: string) {
   return line.replace(/\{icon:[^}]+\}/g, "").trim();
@@ -34,16 +80,6 @@ function parsePrintedName(lines: readonly string[], page: number): string {
   const name = titleLine.replace(/^\d+\s*[—–-]\s*/, "").trim();
   if (!name) throw new Error(`Warrens 房间 p${page} 名称片段为空`);
   return name;
-}
-
-function verifiedEffect(page: number) {
-  if (page !== 1) return null;
-  return {
-    summary:
-      "Infectious Mucus：英雄回合结束须弃 1 份 Provision（Warrens 规则书普通房文案；不含 Stygian「and suffer +1」）",
-    runtimeReady: false as const,
-    effectAreaBinding: "partial" as const,
-  };
 }
 
 function assertRoomFace(
@@ -62,11 +98,12 @@ function assertRoomFace(
     card.id !== `room:warrens:p${String(front.page).padStart(3, "0")}`
   )
     throw new Error(`Warrens 房间 p${page} 来源、页码或 ID 不一致`);
-  const plain = front.lines.map((line) => stripIcons(line.text)).filter((line) => line.length > 0);
+  const lines = front.lines.map((line) => line.text);
+  const plain = lines.map(stripIcons).filter((line) => line.length > 0);
   if (plain.some((line) => line === "BOSS"))
     throw new Error(`Warrens p${page} 为 Boss 房，本刀不接入`);
   return {
-    lines: front.lines.map((line) => line.text),
+    lines,
     page: front.page,
   };
 }
@@ -83,6 +120,7 @@ export function buildWarrensRooms(raw: RawFile) {
       throw new Error(
         `Warrens 房间 p${page} 名称「${name}」与核准表「${EXPECTED_NAMES[index]}」不一致`,
       );
+    const verified = VERIFIED_EFFECTS[index]!;
     return {
       id: `room:warrens:${String(page).padStart(2, "0")}`,
       name,
@@ -96,8 +134,12 @@ export function buildWarrensRooms(raw: RawFile) {
         back: WARRENS_ROOM_BACK,
         page,
       },
-      verifiedEffect: verifiedEffect(page),
-      pendingReview: page === 1 ? [] : [PENDING],
+      verifiedEffect: {
+        summary: verified.summary,
+        runtimeReady: false as const,
+        effectAreaBinding: verified.effectAreaBinding,
+      },
+      pendingReview: [],
     };
   });
   return warrensRoomFileSchema.parse({ schema: "ddbg-warrens-room-v0", cards });
