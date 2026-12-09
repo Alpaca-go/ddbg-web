@@ -2,8 +2,52 @@ import warrensMedium from "../../../../data/normalized/extension/warrens/monster
 import warrensLarge from "../../../../data/normalized/extension/warrens/monster_large.json";
 import type { CoreQuestSources } from "../../shared/dungeon/dungeon-quest-entry";
 import { buildWarrensMonsterCatalogViews } from "./monster-catalog";
+import { WARRENS_MONSTER_PROFILES } from "../../../../data/src/warrens/monsters/monster-profiles";
+import { WARRENS_MONSTER_ATTACK_RULES } from "../../../../data/src/warrens/monsters/monster-rules";
+import { sameJsonValue } from "../../shared/core/stable-json";
+import { readWarrensMonsterAttack } from "./monster-attack";
 
 const warrensCatalogViews = buildWarrensMonsterCatalogViews(warrensMedium, warrensLarge);
+
+/** 正式 I 级视图由已复核的印刷战斗字段生成。沙盒目录仍可重放旧存档。 */
+export function buildWarrensLevelOneCombatCatalog() {
+  return WARRENS_MONSTER_PROFILES.filter((profile) => profile.level === 1).map((profile) => {
+    const cards = warrensCatalogViews.filter((card) => card.id === profile.cardId);
+    const source = cards[0];
+    const printed = warrensMedium.cards.find((card) => card.id === profile.cardId);
+    const attacks = WARRENS_MONSTER_ATTACK_RULES.filter(
+      (attack) => attack.cardId === profile.cardId,
+    );
+    if (
+      cards.length !== 1 ||
+      !source ||
+      !printed ||
+      source.level !== profile.level ||
+      source.name !== profile.name ||
+      source.life !== profile.life ||
+      source.dodge !== profile.dodge ||
+      source.speed !== profile.speed ||
+      printed.copies !== profile.pages.length ||
+      !sameJsonValue(printed.pages, profile.pages) ||
+      !sameJsonValue(source.stanceGroups, profile.stanceGroups) ||
+      !sameJsonValue(source.rules?.resistances, profile.resistances) ||
+      !sameJsonValue(source.rules?.immunities, profile.immunities) ||
+      source.rules?.shuffleResist !== profile.shuffleResist ||
+      source.rules?.shuffleImmune !== profile.shuffleImmune ||
+      source.skills.length !== attacks.length ||
+      new Set(source.skills.map((skill) => skill.slot)).size !== attacks.length
+    )
+      throw new Error(`Warrens I 级怪物缺少匹配的核准战斗字段：${profile.cardId}`);
+
+    const card = { ...source, verification: { unverified: false }, pages: profile.pages };
+    for (const skill of card.skills) {
+      const attack = readWarrensMonsterAttack(card, skill);
+      if (attack.status === "refused")
+        throw new Error(`${profile.cardId} / ${skill.slot}：${attack.reason}`);
+    }
+    return card;
+  });
+}
 
 export const warrensMonsterQuestSources = {
   medium: warrensMedium,

@@ -23,6 +23,8 @@ import {
 } from "../../../../data/src/shared/monsters/monster-effects";
 import { compileApprovedMonsterEffectPlan, compileMonsterEffectPlan } from "./monster-effect-plan";
 import { readWealdMonsterAttack } from "../../weald/monsters/monster-attack";
+import { readWarrensMonsterAttack } from "../../warrens/monsters/monster-attack";
+import type { WarrensMonsterAttack } from "../../../../data/src/warrens/monsters/monster-rules";
 import type { WealdMonsterAttack } from "../../../../data/src/weald/monsters/monster-rules";
 import { readLegacyNecromancerSkill } from "../../core/bosses/necromancer/necromancer-i-skill";
 import { readHagIIntoPotAttack } from "../../weald/bosses/monster-action";
@@ -73,6 +75,7 @@ export type MonsterSkillView = Pick<
     readonly effects?: MonsterEffectPlan;
     readonly afterAttackSelfWounds?: number;
     readonly wealdAttack?: WealdMonsterAttack;
+    readonly warrensAttack?: WarrensMonsterAttack;
     readonly coreAttack?: CoreMonsterAttack;
     readonly coreNoAcc?: CoreMonsterNoAcc;
   };
@@ -157,6 +160,10 @@ export function needsMonsterSkillShuffleChoice(monster: MonsterCardView, slot: n
   const skill = monster.skills.find((entry) => entry.slot === slot);
   if (isPyreCard(monster.id)) return false;
   if (skill?.rules?.coreAttack !== undefined || skill?.rules?.coreNoAcc !== undefined) return false;
+  if (skill?.rules?.warrensAttack) {
+    const attack = readWarrensMonsterAttack(monster, skill);
+    return attack.status === "ready" && needsHeroSkillShuffleChoice(attack.view);
+  }
   const wealdAttack = skill?.rules?.wealdAttack;
   if (wealdAttack) {
     const attack = readWealdMonsterAttack(monster, skill!);
@@ -265,6 +272,7 @@ export function readMonsterAttackView(
       reason: "Call the Murder：Nest 在场的飞行与治疗细则待裁定",
     };
   if (skill.hagIntoPot) return readHagIIntoPotAttack(monster, skill);
+  if (skill.rules?.warrensAttack) return readWarrensMonsterAttack(monster, skill);
   if (
     wealdAttack !== undefined ||
     WEALD_MONSTER_ATTACK_RULES.some(({ cardId }) => cardId === monster.id)

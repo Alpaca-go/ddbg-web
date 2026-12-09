@@ -1,4 +1,5 @@
 import { ruinsMonsterPoolThrough } from "../../../../data/src/core/monsters/monster-pool";
+import { WARRENS_LEVEL_ONE_MONSTER_INSTANCES } from "../../warrens/monsters/monster-pool";
 import {
   monsterPoolCatalogSchema,
   ruinsMonsterPool,
@@ -29,6 +30,7 @@ export type MonsterPoolDeckState = {
   readonly coveMonsterLevel?: 2 | 3;
   readonly wealdSourceVersion?: "higher-v1";
   readonly wealdMonsterLevel?: 2 | 3;
+  readonly warrensSourceVersion?: "mixed-v1";
   readonly monsterDrawScope?: MonsterDrawScope;
   readonly permanentlyRemovedCombatCardIds?: readonly string[];
 };
@@ -59,7 +61,8 @@ export function combatCardIdForPoolInstance(
     pool.coveSourceVersion !== undefined ||
     pool.coveMonsterLevel !== undefined ||
     pool.wealdSourceVersion !== undefined ||
-    pool.wealdMonsterLevel !== undefined
+    pool.wealdMonsterLevel !== undefined ||
+    pool.warrensSourceVersion !== undefined
   )
     return undefined;
   const match = /^monster-deck:p(\d+)$/.exec(instanceId);
@@ -71,6 +74,8 @@ export function combatCardIdForPoolInstance(
 
 /** 保留完整核心来源目录；出征实例由明确地点过滤，不将已选地点全部混池。 */
 function monsterPoolInstances(pool: MonsterPoolDeckState, maxLevel: number) {
+  if (pool.location !== "warrens" && pool.warrensSourceVersion !== undefined)
+    throw new Error("其他地点不能携带 Warrens 怪物池版本");
   if (pool.location === undefined || pool.location === "ruins") {
     if (
       pool.wealdInstances !== undefined ||
@@ -90,7 +95,8 @@ function monsterPoolInstances(pool: MonsterPoolDeckState, maxLevel: number) {
       pool.coveSourceVersion !== undefined ||
       pool.coveMonsterLevel !== undefined ||
       pool.wealdSourceVersion !== undefined ||
-      pool.wealdMonsterLevel !== undefined
+      pool.wealdMonsterLevel !== undefined ||
+      (pool.warrensSourceVersion !== undefined && pool.warrensSourceVersion !== "mixed-v1")
     )
       throw new Error("Warrens 怪物池不能携带扩展地点版本字段");
     if (maxLevel !== 1) throw new Error("Warrens 怪物池仅支持 I 级出征");
@@ -100,7 +106,10 @@ function monsterPoolInstances(pool: MonsterPoolDeckState, maxLevel: number) {
         .filter((card) => card.location === "common" && card.level === maxLevel)
         .map((card) => card.combatCardId),
     );
-    return ruinsMonsterPool(core, maxLevel).filter((entry) => commonIds.has(entry.cardId));
+    const common = ruinsMonsterPool(core, maxLevel).filter((entry) => commonIds.has(entry.cardId));
+    return pool.warrensSourceVersion === "mixed-v1"
+      ? [...common, ...WARRENS_LEVEL_ONE_MONSTER_INSTANCES]
+      : common;
   }
   if (pool.location === "cove") {
     const higher = pool.coveSourceVersion === "higher-v1";

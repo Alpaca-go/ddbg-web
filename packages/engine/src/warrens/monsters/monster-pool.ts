@@ -8,8 +8,24 @@ import {
   type ContentPackId,
 } from "../../../../data/src/shared/content-packs";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
+import { buildWarrensLevelOneCombatCatalog } from "./monster-sources";
 
-/** R9–W4：I 级 Warrens 出征仅通用怪物池（尚无当地战斗卡接线）。 */
+export const WARRENS_LEVEL_ONE_MONSTER_INSTANCES = buildWarrensLevelOneCombatCatalog().flatMap(
+  (card) => {
+    const front = card.type_position_tags?.includes("Front") ?? false;
+    const back = card.type_position_tags?.includes("Back") ?? false;
+    if (front === back) throw new Error(`Warrens I 级怪物缺少唯一部署方向：${card.id}`);
+    return card.pages.map((page) => ({
+      instanceId: `monster-deck:warrens:p${String(page).padStart(3, "0")}`,
+      cardId: card.id,
+      edge: front ? ("front" as const) : ("back" as const),
+      stanceSlots: 1 as const,
+      verified: true as const,
+    }));
+  },
+);
+
+/** I 级基础池。旧沙盒沿用通用实例，正式 Warrens 出征显式启用混池。 */
 export function createWarrensLevelOneMonsterPoolState(input: {
   readonly contentPacks: readonly ContentPackId[];
   readonly core: readonly MonsterPoolCard[];

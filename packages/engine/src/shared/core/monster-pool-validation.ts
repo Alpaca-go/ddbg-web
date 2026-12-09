@@ -19,6 +19,7 @@ export function monsterPoolCatalogValidForLocation(
       pool.coveMonsterLevel === undefined &&
       pool.wealdSourceVersion === undefined &&
       pool.wealdMonsterLevel === undefined &&
+      pool.warrensSourceVersion === undefined &&
       monsterPoolCatalogSchema.safeParse(pool.cards).success
     );
   if (location === "cove") {
