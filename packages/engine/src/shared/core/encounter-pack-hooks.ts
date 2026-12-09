@@ -74,8 +74,8 @@ export type EncounterPackHooks = {
     command: EncounterBattleStartFlags,
   ) => ApplyResult;
 
-  /** 英雄回合开始（状态结算后）触发（如 Cove Deep Pool）。 */
-  readonly onHeroTurnStart?: (result: ApplyResult, actorId: string) => ApplyResult | null;
+  /** 回合开始状态结算后的效果（如 Cove Deep Pool、Warrens Rotten Food Store）。 */
+  readonly onTurnStartAfterStatus?: (result: ApplyResult, actorId: string) => ApplyResult | null;
   /** 回合开始状态收尾前触发拦截（如 Weald Hag 释放锅内英雄）。 */
   readonly beforeFinishTurnStart?: (
     result: ApplyResult,
@@ -314,10 +314,10 @@ export function runPackAfterFirstRoundDeckDealt(state: GameState): ApplyResult {
   return { state: current, events };
 }
 
-export function runPackHeroTurnStart(result: ApplyResult, actorId: string): ApplyResult {
+export function runPackTurnStartAfterStatus(result: ApplyResult, actorId: string): ApplyResult {
   let current = result;
   for (const h of listRegisteredEncounterPackHooks()) {
-    const next = h.onHeroTurnStart?.(current, actorId);
+    const next = h.onTurnStartAfterStatus?.(current, actorId);
     if (next) current = next;
   }
   return current;

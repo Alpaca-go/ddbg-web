@@ -29,7 +29,7 @@ import {
   runPackExpandInitiativeDeckSides,
   runPackFinishTurnEarly,
   runPackFinishTurnStep,
-  runPackHeroTurnStart,
+  runPackTurnStartAfterStatus,
   runPackRecordTurnActionCount,
   runPackRejectFinishTurn,
   runPackRoundEnd,
@@ -1152,12 +1152,12 @@ export function completeTurnStart(result: ApplyResult, actorId: string): ApplyRe
     events: [...pressure.events, ...status.events],
   };
   ensurePackHooksRegistered();
-  const afterPool = runPackHeroTurnStart(started, actorId);
+  const afterRoomEffects = runPackTurnStartAfterStatus(started, actorId);
   const triggerDeaths = pressure.events.flatMap((event) =>
     event.type === "heroHealthResolved" && event.resolution.deathblow ? [event.entityId] : [],
   );
   return finishTurnStartAfterStatus(
-    afterPool,
+    afterRoomEffects,
     actorId,
     status.entity.dead,
     status.stunned,

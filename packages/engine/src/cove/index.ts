@@ -68,7 +68,7 @@ export function registerCovePackHooks(): void {
     afterImpendingDoomBattleStart: applyCoveRoomBattleStart,
     afterLootBattleStart: (state, battle, command) =>
       applyCoveBossBattleStartAfterLoot(state, battle, command.coveShanties),
-    onHeroTurnStart: beginHeroTurnCoveDeepPool,
+    onTurnStartAfterStatus: beginHeroTurnCoveDeepPool,
     onFinishTurnEarly: resolveCoveRoomTurnEnd,
     afterEndTurnAreaHeal: withCoveEchoAfterBattleUpdate,
     recordTurnActionCount: (state, actor) =>

@@ -18,8 +18,9 @@ import {
   applyWarrensFoulThroneBattleStart,
   applyWarrensInfectedWeaponryBleed,
   applyWarrensSewageOrWater,
+  beginMonsterTurnWarrensRottenFood,
 } from "./rooms/room-effects-runtime";
-import { resolveWarrensMonsterTurnStart, resolveWarrensRoomTurnEnd } from "./rooms/encounter";
+import { resolveWarrensRoomTurnEnd } from "./rooms/encounter";
 import { WARRENS_LEVEL_ONE_MONSTER_INSTANCES } from "./monsters/monster-pool";
 
 export function registerWarrensBosses() {
@@ -75,8 +76,15 @@ export function registerWarrensPackHooks(): void {
       };
     },
     afterFirstRoundDeckDealt: applyWarrensFoulThroneBattleStart,
-    beforeFinishTurnStart: (result, context) =>
-      resolveWarrensMonsterTurnStart(result, context.actorId),
+    onTurnStartAfterStatus: (result, actorId) =>
+      result.state.dungeon?.monsterPool?.warrensSourceVersion === "mixed-v1"
+        ? beginMonsterTurnWarrensRottenFood(result, actorId)
+        : null,
+    // Retain the historical turn-start result for saves predating formal Warrens expeditions.
+    beforeFinishTurnStart: (result, { actorId }) =>
+      result.state.dungeon?.monsterPool?.warrensSourceVersion === "mixed-v1"
+        ? null
+        : (beginMonsterTurnWarrensRottenFood(result, actorId) ?? result),
     onFinishTurnEarly: (state, actorId, events) => {
       const warrens = resolveWarrensRoomTurnEnd(state, actorId, events);
       return { stop: false, result: warrens.result };
