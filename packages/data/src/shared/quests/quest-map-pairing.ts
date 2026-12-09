@@ -10,8 +10,8 @@ import {
   isFormalCoveHigherEmbarkQuest,
   isFormalCoveHigherTaskQuest,
   isSandboxCoveEmbarkQuest,
+  isSandboxWarrensEmbarkQuest,
   isSandboxWealdEmbarkQuest,
-  warrensLevelOneQuestAwaitingReview,
 } from "./basic-quests";
 import type { ContentPackId } from "../content-packs";
 
@@ -24,8 +24,18 @@ export function expeditionLocationEmbarkBlockReason(
 ): string | null {
   if (expeditionRegion === "weald") return "Weald 任务未列入当前正式出征生产路径";
   if (expeditionRegion === "cove") return "Cove 任务未列入当前正式出征生产路径";
-  if (expeditionRegion === "warrens") return "Warrens 正式出征未开放";
+  if (expeditionRegion === "warrens") return "Warrens 任务未列入当前正式出征生产路径";
   return null;
+}
+
+/** Warrens I 级正式生产路径（村庄出征／沙盒；须选 Warrens 包）。 */
+export function formalWarrensProductionEmbarkAllowed(
+  expeditionRegion: QuestExpeditionRegion,
+  questId: string,
+  packs?: readonly ContentPackId[],
+): boolean {
+  if (expeditionRegion !== "warrens" || !packs?.includes("warrens")) return false;
+  return isSandboxWarrensEmbarkQuest(questId);
 }
 
 /** 核心 + Weald 正式 Stygian／Standard／Radiant 生产路径（`createCampaignQuest`、村庄出征）。 */
@@ -76,17 +86,12 @@ export function sandboxExpeditionEmbarkBlockReason(
   if (formalWealdProductionEmbarkAllowed(expeditionRegion, questId, packs, wealdHigherQuestOffers))
     return null;
   if (formalCoveProductionEmbarkAllowed(expeditionRegion, questId, packs)) return null;
+  if (formalWarrensProductionEmbarkAllowed(expeditionRegion, questId, packs)) return null;
   if (
     expeditionMode === "stygian" &&
     formalCoveStygianProductionEmbarkAllowed(expeditionRegion, questId, packs)
   )
     return null;
-  if (
-    expeditionRegion === "warrens" &&
-    packs?.includes("warrens") &&
-    warrensLevelOneQuestAwaitingReview(questId)
-  )
-    return "Warrens I 级任务内容尚待核准，正式出征未开放";
   return expeditionLocationEmbarkBlockReason(expeditionRegion);
 }
 
@@ -111,7 +116,11 @@ export function questMapLayoutMatchesExpedition(
   tokenTotal: number,
 ): boolean {
   const layoutRegion = inferQuestMapRegion(layout);
-  if (expeditionRegion === "weald" || expeditionRegion === "cove") {
+  if (
+    expeditionRegion === "weald" ||
+    expeditionRegion === "cove" ||
+    expeditionRegion === "warrens"
+  ) {
     return tokenTotal === 8 && layoutRegion === "ruins";
   }
   return layoutRegion === expeditionRegion;

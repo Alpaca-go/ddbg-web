@@ -189,6 +189,15 @@ export type BattleArea = {
   readonly coveSeaWaters?: true;
   readonly coveRiteOfTheDeep?: true;
   readonly coveEcho?: true;
+  readonly warrensInfectiousMucus?: true;
+  readonly warrensToxicSewage?: true;
+  readonly warrensTrashSearch?: true;
+  readonly warrensPutridSewerage?: true;
+  readonly warrensShinies?: true;
+  readonly warrensInfectedWeaponry?: true;
+  readonly warrensRottenFoodStore?: true;
+  readonly warrensBlightedWater?: true;
+  readonly warrensCorruptingAura?: true;
   readonly id: string;
   /** 板块已核实的容量；未提供时位移解析器拒绝，不补默认值。 */
   readonly capacity?: number;
@@ -220,6 +229,8 @@ export type BattleSetup = {
   readonly wealdMechanics?: true;
   /** Cove 零容量等地点机制；须与出征 contentPacks 含 cove 一并判定。 */
   readonly coveMechanics?: true;
+  /** Warrens 房间机制；须与出征 contentPacks 含 warrens 一并判定。 */
+  readonly warrensMechanics?: true;
   readonly wealdPrecious?: true;
   readonly wealdOurs?: true;
   readonly wealdClearingMonsters?: true;
@@ -545,6 +556,7 @@ export type BattleState = BattleSetup & {
   readonly deferTemplarsPitToss?: true;
   readonly wealdMechanics?: true;
   readonly coveMechanics?: true;
+  readonly warrensMechanics?: true;
   readonly wealdPrecious?: true;
   readonly wealdOurs?: true;
   readonly wealdClearingMonsters?: true;

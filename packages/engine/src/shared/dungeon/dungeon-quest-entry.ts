@@ -11,11 +11,13 @@ import {
   isFormalCoveHigherEmbarkQuest,
   isFormalCoveHigherTaskQuest,
   isSandboxCoveEmbarkQuest,
+  isSandboxWarrensEmbarkQuest,
   isSandboxWealdEmbarkQuest,
 } from "../../../../data/src/shared/quests/basic-quests";
 import { rebuildLocationQuestDecks } from "../quest/location-quest-sources";
 import { WEALD_APPROVED_ROOM_CARDS } from "../../weald/rooms/room-catalog";
 import { COVE_APPROVED_ROOM_CARDS } from "../../cove/rooms/room-catalog";
+import { WARRENS_APPROVED_ROOM_CARDS } from "../../warrens/rooms/room-catalog";
 import {
   mergeCoveExpeditionMonsters,
   type CoveQuestSources,
@@ -139,6 +141,7 @@ export function createCoreDungeonQuest(
       ("bossQuest" in quest && quest.bossQuest) ||
       isSandboxWealdEmbarkQuest(questId) ||
       isSandboxCoveEmbarkQuest(questId) ||
+      isSandboxWarrensEmbarkQuest(questId) ||
       isFormalCoveHigherTaskQuest(questId) ||
       formalCoveStygianHigher ||
       whispering ||
@@ -229,10 +232,13 @@ export function createCoreDungeonQuest(
   if (problem) throw new Error(problem);
   const wealdSandbox = quest?.expeditionRegion === "weald";
   const coveSandbox = quest?.expeditionRegion === "cove";
+  const warrensSandbox = quest?.expeditionRegion === "warrens";
   if (wealdSandbox && (!contentPacks?.includes("weald") || !sources.weald))
     throw new Error("Weald 沙盒出征需要已选内容包与完整核准来源");
   if (coveSandbox && (!contentPacks?.includes("cove") || !sources.cove))
     throw new Error("Cove 沙盒出征需要已选内容包与完整核准来源");
+  if (warrensSandbox && (!contentPacks?.includes("warrens") || !sources.warrens))
+    throw new Error("Warrens 沙盒出征需要已选内容包与完整核准来源");
   const decks = wealdSandbox
     ? rebuildLocationQuestDecks(
         sources,
@@ -243,7 +249,9 @@ export function createCoreDungeonQuest(
       )
     : coveSandbox
       ? rebuildLocationQuestDecks(sources, "cove", quest.level, contentPacks)
-      : rebuildCoreQuestDecks(sources);
+      : warrensSandbox
+        ? rebuildLocationQuestDecks(sources, "warrens", quest.level, contentPacks)
+        : rebuildCoreQuestDecks(sources);
   const draw = initialQuestDrawMode
     ? drawInitialQuestOffers(seed, contentPacks, initialQuestDrawMode)
     : undefined;
@@ -267,7 +275,9 @@ export function createCoreDungeonQuest(
       ? WEALD_APPROVED_ROOM_CARDS
       : coveSandbox
         ? COVE_APPROVED_ROOM_CARDS
-        : sources.rooms,
+        : warrensSandbox
+          ? WARRENS_APPROVED_ROOM_CARDS
+          : sources.rooms,
     decks.monsterPool.cards,
     {
       ...decks.catalog,
@@ -285,7 +295,9 @@ export function createCoreDungeonQuest(
                 decks.catalog.monsters,
               ),
             }
-          : {}),
+          : warrensSandbox
+            ? { monsters: decks.catalog.monsters }
+            : {}),
       conditions,
       trinkets,
     },
@@ -310,7 +322,7 @@ export function createCoreDungeonQuest(
         discardedQuests: draw.offers.filter((id) => id !== questId),
       },
     };
-  if ((wealdSandbox || coveSandbox) && game.dungeon) {
+  if ((wealdSandbox || coveSandbox || warrensSandbox) && game.dungeon) {
     const drawScope =
       wealdSandbox && quest && "monsterDrawScope" in quest ? quest.monsterDrawScope : undefined;
     game = {

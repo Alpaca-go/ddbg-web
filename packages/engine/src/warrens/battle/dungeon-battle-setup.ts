@@ -1,0 +1,30 @@
+import type { BattleSetup } from "../../shared/battle/battle";
+import type { DungeonState } from "../../shared/dungeon/dungeon";
+import type { WarrensRoomTile } from "../../../../data/src/warrens/tiles/room-tile-geometry";
+import { readExpeditionRoomRegion } from "../../shared/dungeon/expedition-room-catalog";
+import { warrensPackSelected, warrensRoomTileBattleAreas } from "../mechanics";
+import { applyWarrensRoomEffectBattleAreas } from "../rooms/room-battle-areas";
+
+export function warrensBattleCreationEnabled(
+  d: Pick<DungeonState, "contentPacks" | "questDistribution" | "monsterPool">,
+  tile: Pick<WarrensRoomTile, "location" | "geometryVerified">,
+): boolean {
+  return (
+    tile.location === "warrens" &&
+    tile.geometryVerified === true &&
+    warrensPackSelected(d.contentPacks) &&
+    readExpeditionRoomRegion(d) === "warrens"
+  );
+}
+
+export function applyWarrensBattleSetup<T extends BattleSetup>(
+  setup: T,
+  tile: WarrensRoomTile,
+  enableMechanics: boolean,
+  dungeon?: Pick<DungeonState, "roomCards" | "contentPacks">,
+): T {
+  let areas = warrensRoomTileBattleAreas(tile, { warrensMechanics: enableMechanics });
+  if (enableMechanics) areas = applyWarrensRoomEffectBattleAreas(areas, dungeon);
+  if (!enableMechanics) return { ...setup, areas };
+  return { ...setup, warrensMechanics: true, areas };
+}

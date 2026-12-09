@@ -12,9 +12,41 @@ import {
 import { warrensStygianRoomsSchema } from "../../../../data/src/warrens/rooms/stygian-rooms";
 import { warrensRoomTileGeometryFileSchema } from "../../../../data/src/warrens/tiles/room-tile-geometry";
 import { warrensPunchboardFileSchema } from "../../../../data/src/warrens/punchboard/punchboard";
+import { locationCurioPool } from "../../../../data/src/shared/curios/curio-pool";
+import type { ContentPackId } from "../../../../data/src/shared/content-packs";
 import { warrensQuestDefinitions } from "../../../../data/src/warrens/quests/quest-definitions";
 import type { CoreQuestSources } from "../../shared/dungeon/dungeon-quest-entry";
 import { withWarrensMonsterSources } from "../monsters/monster-sources";
+import { createWarrensLevelOneMonsterPoolState } from "../monsters/monster-pool";
+
+export function rebuildWarrensQuestDecks(
+  selected: CoreQuestSources,
+  level: number,
+  packs?: readonly ContentPackId[],
+) {
+  const local = selected.warrens;
+  if (level !== 1 || !packs?.includes("warrens") || !local?.curios)
+    throw new Error("Warrens 地点来源需要已选内容包、I 级任务与完整核准目录");
+  const commonIds = new Set(
+    selected.monsters
+      .filter((card) => card.location === "common" && card.level === level)
+      .map((card) => card.combatCardId),
+  );
+  const common = selected.catalog.monsters.filter((card) => commonIds.has(card.id));
+  if (
+    common.length !== commonIds.size ||
+    new Set(common.map((card) => card.id)).size !== commonIds.size
+  )
+    throw new Error("Warrens 通用战斗来源缺失或重复");
+  return {
+    catalog: { ...selected.catalog, monsters: common },
+    curios: locationCurioPool(selected.curios, { location: "warrens", cards: local.curios }),
+    monsterPool: createWarrensLevelOneMonsterPoolState({
+      contentPacks: packs,
+      core: selected.monsters,
+    }),
+  };
+}
 
 /** 已发布内容来源。各目录仍由对应的出征准入规则决定是否进入牌堆。 */
 export function withWarrensQuestSources(sources: CoreQuestSources): CoreQuestSources {

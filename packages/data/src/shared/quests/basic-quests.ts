@@ -146,6 +146,22 @@ export function basicQuestEnabledForContentPacks(
 }
 
 /** I 级正式生产路径：p001–p005（须选 Weald 包）；村庄 I 级池仍经 `questsForCampaignLevel` 排除 Weald。 */
+/** I 级正式生产路径：p001–p005（须选 Warrens 包）；村庄 I 级池仍经 `questsForCampaignLevel` 排除 Warrens。 */
+export const SANDBOX_WARRENS_EMBARK_QUEST_IDS = [
+  "quest:warrens:p001",
+  "quest:warrens:p002",
+  "quest:warrens:p003",
+  "quest:warrens:p004",
+  "quest:warrens:p005",
+] as const;
+export type SandboxWarrensEmbarkQuestId = (typeof SANDBOX_WARRENS_EMBARK_QUEST_IDS)[number];
+
+export function isSandboxWarrensEmbarkQuest(
+  questId: string,
+): questId is SandboxWarrensEmbarkQuestId {
+  return (SANDBOX_WARRENS_EMBARK_QUEST_IDS as readonly string[]).includes(questId);
+}
+
 export const SANDBOX_WEALD_EMBARK_QUEST_IDS = [
   "quest:weald:p001",
   "quest:weald:p002",
@@ -192,7 +208,8 @@ export function sandboxEmbarkQuestsForPacks(packs?: readonly ContentPackId[]) {
     (q) =>
       (packs?.includes("weald") === true && isSandboxWealdEmbarkQuest(q.id)) ||
       (packs?.includes("cove") === true &&
-        (isSandboxCoveEmbarkQuest(q.id) || isFormalCoveHigherTaskQuest(q.id))),
+        (isSandboxCoveEmbarkQuest(q.id) || isFormalCoveHigherTaskQuest(q.id))) ||
+      (packs?.includes("warrens") === true && isSandboxWarrensEmbarkQuest(q.id)),
   );
   return [...base, ...extra];
 }

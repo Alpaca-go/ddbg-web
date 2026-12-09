@@ -30,6 +30,15 @@ export function monsterPoolCatalogValidForLocation(
       return false;
     }
   }
+  if (location === "warrens") {
+    if (pool.location !== "warrens") return false;
+    try {
+      dungeonMonsterPoolThrough(pool, level);
+      return true;
+    } catch {
+      return false;
+    }
+  }
   if (location !== "weald" || pool.location !== "weald") return false;
   try {
     dungeonMonsterPoolThrough(pool, level);
@@ -43,6 +52,7 @@ export function dungeonMonsterPoolCatalogValid(d: DungeonState): boolean {
   const location = readExpeditionRoomRegion(d);
   if (location === "weald" && !d.contentPacks?.includes("weald")) return false;
   if (location === "cove" && !d.contentPacks?.includes("cove")) return false;
+  if (location === "warrens" && !d.contentPacks?.includes("warrens")) return false;
   return monsterPoolCatalogValidForLocation(
     d.monsterPool,
     location,

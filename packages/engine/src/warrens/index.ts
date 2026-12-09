@@ -1,8 +1,26 @@
+import { registerBattlePackHooks } from "../shared/core/pack-hooks";
 import { registerEncounterPackHooks } from "../shared/core/encounter-pack-hooks";
+import { registerDungeonBattlePackHooks } from "../shared/core/dungeon-battle-pack-hooks";
+import type { WarrensRoomTile } from "../../../data/src/warrens/tiles/room-tile-geometry";
 import { ensureSwinePrinceIBossScriptRegistered } from "./bosses/swine-prince/swine-prince-i";
 import { ensureFleshIBossScriptRegistered } from "./bosses/flesh/flesh-i";
 import { applyFleshIOneBodyBattleStart } from "./bosses/flesh/flesh-i-combat-runtime";
 import { applySwinePrinceIWilburBattleStart } from "./bosses/swine-prince/swine-prince-i-combat-runtime";
+import {
+  applyWarrensBattleSetup,
+  warrensBattleCreationEnabled,
+} from "./battle/dungeon-battle-setup";
+import { warrensPackSelected } from "./mechanics";
+import { selectWarrensRoomTile, warrensRoomCardFromUnknown } from "./tiles/room-tile-selection";
+import {
+  applyWarrensInfectedWeaponryBleed,
+  applyWarrensSewageOrWater,
+} from "./rooms/room-effects-runtime";
+import {
+  applyWarrensRoomBattleStart,
+  resolveWarrensMonsterTurnStart,
+  resolveWarrensRoomTurnEnd,
+} from "./rooms/encounter";
 
 export function registerWarrensBosses() {
   ensureSwinePrinceIBossScriptRegistered();
@@ -10,6 +28,25 @@ export function registerWarrensBosses() {
 }
 
 export function registerWarrensPackHooks(): void {
+  registerBattlePackHooks({
+    packId: "warrens",
+    afterEntityShuffled: (state, entityId) => applyWarrensSewageOrWater(state, entityId, true),
+    afterMonsterSkillRecorded: (before, result, actorId, skillSlot, targetMode) => {
+      if (targetMode !== "single" || skillSlot < 0) return result;
+      const resolved = result.events.find((e) => e.type === "monsterSkillResolved");
+      const targetId =
+        resolved?.type === "monsterSkillResolved" ? resolved.resolution.targetId : undefined;
+      if (!targetId) return result;
+      const bleed = applyWarrensInfectedWeaponryBleed(
+        result.state,
+        actorId,
+        targetId,
+        result.events,
+      );
+      return bleed ?? result;
+    },
+  });
+
   registerEncounterPackHooks({
     packId: "warrens",
     afterPyreBattleStart: (state) => {
@@ -20,6 +57,35 @@ export function registerWarrensPackHooks(): void {
         state: wilbur.state,
         events: [...oneBody.events, ...wilbur.events],
       };
+    },
+    afterImpendingDoomBattleStart: applyWarrensRoomBattleStart,
+    beforeFinishTurnStart: (result, context) =>
+      resolveWarrensMonsterTurnStart(result, context.actorId),
+    onFinishTurnEarly: (state, actorId, events) => {
+      const warrens = resolveWarrensRoomTurnEnd(state, actorId, events);
+      return { stop: false, result: warrens.result };
+    },
+  });
+
+  registerDungeonBattlePackHooks({
+    packId: "warrens",
+    selectRoomTile: (d, roomCard, tileId) => {
+      const warrensCard = warrensRoomCardFromUnknown(roomCard);
+      if (!warrensCard || !warrensPackSelected(d?.contentPacks)) return null;
+      const selected = selectWarrensRoomTile(warrensCard, tileId);
+      return selected.status === "matched"
+        ? {
+            status: "matched",
+            packId: "warrens",
+            tile: selected.tile,
+            deployment: selected.deployment,
+          }
+        : { status: "unmatched" };
+    },
+    configureBattleSetup: (d, battleSetup, tile) => {
+      const warrensTile = tile as WarrensRoomTile;
+      const enabled = warrensBattleCreationEnabled(d, warrensTile);
+      return applyWarrensBattleSetup(battleSetup, warrensTile, enabled, d);
     },
   });
 }

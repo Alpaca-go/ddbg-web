@@ -3,6 +3,8 @@ import {
   nextCoveExpeditionDecks,
 } from "../../cove/quests/campaign-expedition";
 import { loadCoveQuestSources } from "../../cove/quests/quest-sources";
+import { nextWarrensExpeditionDecks } from "../../warrens/quests/campaign-expedition";
+import { withWarrensQuestSources } from "../../warrens/quests/quest-sources";
 import { WEALD_HIGHER_BOSS_ENTRIES } from "../../weald/bosses/higher-boss-entries";
 import {
   readExpeditionRoomRegion,
@@ -43,11 +45,11 @@ function wealdBossExpeditionRegion(d: DungeonState, questId: string): Expedition
 }
 
 function expeditionCoreSources(d: DungeonState): CoreQuestSources {
-  return {
+  const core: CoreQuestSources = {
     catalog: {
       ...d.battleCatalog!,
       monsters: d.battleCatalog!.monsters.filter(
-        (m) => !m.id.includes(":weald:") && !m.id.includes(":cove:"),
+        (m) => !m.id.includes(":weald:") && !m.id.includes(":cove:") && !m.id.includes(":warrens:"),
       ),
     },
     monsters: d.monsterPool!.cards,
@@ -65,6 +67,8 @@ function expeditionCoreSources(d: DungeonState): CoreQuestSources {
       : {}),
     ...(d.contentPacks?.includes("cove") ? { cove: loadCoveQuestSources() } : {}),
   };
+  if (!d.contentPacks?.includes("warrens")) return core;
+  return withWarrensQuestSources(core);
 }
 
 /** W-02 / R9–10：地点来源来自随程序交付的数据；不把上一趟活动堆当新地点来源。 */
@@ -139,6 +143,8 @@ export function nextExpeditionLocationDecks(d: DungeonState, questId: string) {
   }
 
   if (region === "cove") return nextCoveExpeditionDecks(d, quest, coreSources);
+
+  if (region === "warrens") return nextWarrensExpeditionDecks(d, quest, coreSources);
 
   throw new Error("未知出征地点");
 }

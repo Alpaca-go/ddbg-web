@@ -5,6 +5,7 @@ import {
   warrensRoomFileSchema,
   type WarrensNormalRoomCard,
 } from "./room";
+import { warrensOrdinaryRoomEffects } from "./room-effect-catalog";
 
 const EXPECTED_NAMES = [
   "Putrid Cellar",
@@ -120,6 +121,7 @@ export function buildWarrensRooms(raw: RawFile) {
         `Warrens 房间 p${page} 名称「${name}」与核准表「${EXPECTED_NAMES[index]}」不一致`,
       );
     const verified = VERIFIED_EFFECTS[index]!;
+    const reviewed = warrensOrdinaryRoomEffects[page];
     return {
       id: `room:warrens:${String(page).padStart(2, "0")}`,
       name,
@@ -133,11 +135,18 @@ export function buildWarrensRooms(raw: RawFile) {
         back: WARRENS_ROOM_BACK,
         page,
       },
-      verifiedEffect: {
-        summary: verified.summary,
-        runtimeReady: false as const,
-        effectAreaBinding: verified.effectAreaBinding,
-      },
+      verifiedEffect: reviewed
+        ? {
+            summary: verified.summary,
+            runtimeReady: true as const,
+            effectAreaBinding: "confirmed" as const,
+            reviewedEffect: reviewed,
+          }
+        : {
+            summary: verified.summary,
+            runtimeReady: false as const,
+            effectAreaBinding: verified.effectAreaBinding,
+          },
       pendingReview: [],
     };
   });

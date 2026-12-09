@@ -51,8 +51,10 @@ export {
   sandboxEmbarkQuests,
   sandboxEmbarkQuestsForPacks,
   isSandboxCoveEmbarkQuest,
+  isSandboxWarrensEmbarkQuest,
   isSandboxWealdEmbarkQuest,
   SANDBOX_COVE_EMBARK_QUEST_IDS,
+  SANDBOX_WARRENS_EMBARK_QUEST_IDS,
   SANDBOX_WEALD_EMBARK_QUEST_IDS,
 } from "./shared/quests/basic-quests";
 export {
@@ -70,6 +72,7 @@ export {
   questMapLayoutPageNumber,
   formalCoveProductionEmbarkAllowed,
   formalCoveStygianProductionEmbarkAllowed,
+  formalWarrensProductionEmbarkAllowed,
   formalWealdProductionEmbarkAllowed,
   sandboxExpeditionEmbarkBlockReason,
 } from "./shared/quests/quest-map-pairing";

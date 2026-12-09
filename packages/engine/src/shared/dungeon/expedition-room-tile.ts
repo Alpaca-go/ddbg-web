@@ -7,8 +7,13 @@ import {
 } from "../../weald/tiles/room-tile-selection";
 import { coveRoomCardFromUnknown, selectCoveRoomTile } from "../../cove/tiles/room-tile-selection";
 import { covePackSelected } from "../../cove/mechanics";
+import {
+  warrensRoomCardFromUnknown,
+  selectWarrensRoomTile,
+} from "../../warrens/tiles/room-tile-selection";
+import { warrensPackSelected } from "../../warrens/mechanics";
 
-/** 按出征地点选择房间板块校验（Weald / Cove 走扩展选板，遗迹走核心目录）。 */
+/** 按出征地点选择房间板块校验（Weald / Cove / Warrens 走扩展选板，遗迹走核心目录）。 */
 export function readExpeditionRoomTile(
   card: unknown,
   d: Pick<DungeonState, "questDistribution" | "contentPacks" | "monsterPool" | "roomCards">,
@@ -24,6 +29,11 @@ export function readExpeditionRoomTile(
     const coveCard = coveRoomCardFromUnknown(card);
     if (!coveCard) return { status: "refused" as const, reason: "Cove 房间身份无效" };
     return selectCoveRoomTile(coveCard, expectedTileId);
+  }
+  if (region === "warrens" && warrensPackSelected(d.contentPacks)) {
+    const warrensCard = warrensRoomCardFromUnknown(card);
+    if (!warrensCard) return { status: "refused" as const, reason: "Warrens 房间身份无效" };
+    return selectWarrensRoomTile(warrensCard, expectedTileId);
   }
   return readRoomTile(card, expectedTileId);
 }
