@@ -37,7 +37,7 @@ describe("Warrens 普通中型/大型怪物规范化", () => {
     }
   });
 
-  it("只纳入普通牌堆与一张大型战斗卡，不混入 Boss / Wilbur / Flesh", () => {
+  it("普通牌堆收录两张 II 级参考卡及其大型战斗卡", () => {
     const expectedPages = WARRENS_NORMAL_MONSTER_IDENTITIES.filter((e) =>
       e.id.startsWith("monster_medium:"),
     ).flatMap((e) => e.pages);
@@ -69,6 +69,15 @@ describe("Warrens 普通中型/大型怪物规范化", () => {
       (c) => c.id === "monster_medium:warrens:p016",
     );
     expect(reference && "card_kind" in reference).toBe(true);
+    expect(
+      built.monster_medium.cards.find((c) => c.id === "monster_medium:warrens:p017"),
+    ).toMatchObject({
+      name: "Swinetaur",
+      card_kind: "large_monster_reference",
+      level: 2,
+      pages: [17],
+      type_position_tags: ["Human", "Beast", "Front", "Large"],
+    });
     for (const card of built.monster_medium.cards.filter((c) => !("card_kind" in c))) {
       expect(card.verification.unverified).toBe(true);
       expect("skills" in card).toBe(true);

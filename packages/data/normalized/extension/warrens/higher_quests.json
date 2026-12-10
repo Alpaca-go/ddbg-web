@@ -50,7 +50,7 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"],
+      "pendingConfirmation": ["目标房指定怪物的部署顺序与同级大型怪物来源待接通"],
       "rulesVerified": false,
       "runtimeReady": false
     },
@@ -81,7 +81,7 @@
             "count": 3
           },
           {
-            "kind": "curio",
+            "kind": "empty",
             "count": 1
           },
           {
@@ -96,11 +96,11 @@
         "randomSlots": 0
       },
       "xp": {
-        "subject": "largeMonsterSlain",
+        "subject": "objectiveCleared",
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"],
+      "pendingConfirmation": ["目标房怪物替换、战斗提前结束与先攻接续待接通"],
       "rulesVerified": false,
       "runtimeReady": false
     },
@@ -155,7 +155,7 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"],
+      "pendingConfirmation": ["消耗食物诱敌、随机房间与专属怪物部署待接通"],
       "rulesVerified": false,
       "runtimeReady": false
     },
@@ -204,8 +204,8 @@
         "per": 2,
         "cap": 3
       },
-      "pendingConfirmation": ["房间分布专属图标待印核"],
-      "rulesVerified": false,
+      "pendingConfirmation": [],
+      "rulesVerified": true,
       "runtimeReady": false
     },
     {
@@ -249,7 +249,7 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"],
+      "pendingConfirmation": ["当地怪物的状态免疫待接通"],
       "rulesVerified": false,
       "runtimeReady": false
     },

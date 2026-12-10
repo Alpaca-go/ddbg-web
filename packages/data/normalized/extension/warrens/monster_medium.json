@@ -8,9 +8,9 @@
     "dictionary": "dictionary/icon-dictionary-v1.8.json"
   },
   "stats": {
-    "cards": 7,
+    "cards": 8,
     "verified": 0,
-    "unverified": 7
+    "unverified": 8
   },
   "cards": [
     {
@@ -6921,6 +6921,1401 @@
           }
         ],
         [
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "feebce50c4",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          }
+        ],
+        [
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "008b352b2d",
+              "in_dictionary": true,
+              "status": "confirmed",
+              "key": "stance_aggressive_unlit",
+              "kind": "position",
+              "meaning_en": "Stance: Aggressive (sword) – unlit (PvP card top row) / large-monster row",
+              "meaning_zh": "站位：进攻（未点亮，PvP卡顶行/大型怪物行）",
+              "value": null,
+              "naming": "confirmed"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "cc43dc238b",
+              "in_dictionary": true,
+              "status": "confirmed",
+              "key": "stance_defensive_large_monster",
+              "kind": "position",
+              "meaning_en": "Stance: Defensive (shield) – large monster",
+              "meaning_zh": "站位：防御（大型怪）",
+              "value": null,
+              "naming": "confirmed"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "42c2d59e59",
+              "in_dictionary": true,
+              "status": "confirmed",
+              "key": "stance_ranged_large_monster",
+              "kind": "position",
+              "meaning_en": "Stance: Ranged (arrows) – large monster",
+              "meaning_zh": "站位：远程（大型怪）",
+              "value": null,
+              "naming": "confirmed"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "5a1ae218a7",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "monster_medium:warrens:p017",
+      "pages": [17],
+      "copies": 1,
+      "name": "Swinetaur",
+      "level": 2,
+      "type_position_raw": "Human - Beast - Front - Large",
+      "type_position_tags": ["Human", "Beast", "Front", "Large"],
+      "copy_variants": [],
+      "front_icons": [
+        {
+          "iconId": "56ea9289ab",
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "level_badge",
+          "kind": "other",
+          "meaning_en": "Level badge (trinkets/boss/quest)",
+          "meaning_zh": "等级徽章（饰品/Boss/任务）",
+          "value": null,
+          "naming": "confirmed"
+        },
+        {
+          "iconId": "0ed740be29",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "ef0fce1c8f",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "deb273fcea",
+          "in_dictionary": true,
+          "status": "decor",
+          "key": "decor",
+          "kind": "decor",
+          "meaning_en": "Decor / not an icon",
+          "meaning_zh": "装饰 / 非图标",
+          "value": null,
+          "naming": "decor"
+        },
+        {
+          "iconId": "713dded835",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "47892f0d92",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "2dc4efc969",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "f41bf2bba5",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "220ead991e",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "a880894587",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "0ec81f31f9",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "3bf5c72ffd",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "be953db5ea",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "220ead991e",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "331cb023c2",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "c4e7f81b1d",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "be953db5ea",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "81b611af40",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "220ead991e",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "01535003f6",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "d8333cb8e2",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "646ab4ec93",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "53dc1653f1",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "bd3ddf1a95",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "d154d36ceb",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "370013b0ce",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "be953db5ea",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "a880894587",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "01535003f6",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "a62b43f7d5",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "d8333cb8e2",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "46ffea61eb",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "b065823729",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "352e2330d7",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "0c51041473",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "98ada1b4c7",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "14c26f77fa",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "bd3ddf1a95",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "ea46c2694e",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "09efff09a0",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "feebce50c4",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        },
+        {
+          "iconId": "008b352b2d",
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "stance_aggressive_unlit",
+          "kind": "position",
+          "meaning_en": "Stance: Aggressive (sword) – unlit (PvP card top row) / large-monster row",
+          "meaning_zh": "站位：进攻（未点亮，PvP卡顶行/大型怪物行）",
+          "value": null,
+          "naming": "confirmed"
+        },
+        {
+          "iconId": "cc43dc238b",
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "stance_defensive_large_monster",
+          "kind": "position",
+          "meaning_en": "Stance: Defensive (shield) – large monster",
+          "meaning_zh": "站位：防御（大型怪）",
+          "value": null,
+          "naming": "confirmed"
+        },
+        {
+          "iconId": "42c2d59e59",
+          "in_dictionary": true,
+          "status": "confirmed",
+          "key": "stance_ranged_large_monster",
+          "kind": "position",
+          "meaning_en": "Stance: Ranged (arrows) – large monster",
+          "meaning_zh": "站位：远程（大型怪）",
+          "value": null,
+          "naming": "confirmed"
+        },
+        {
+          "iconId": "5a1ae218a7",
+          "in_dictionary": false,
+          "status": null,
+          "key": null,
+          "kind": null,
+          "meaning_en": null,
+          "meaning_zh": null,
+          "value": null,
+          "naming": "unverified"
+        }
+      ],
+      "back_icons": [],
+      "issues": [],
+      "verification": {
+        "unverified": true,
+        "reasons": [
+          "icon:01535003f6",
+          "icon:09efff09a0",
+          "icon:0c51041473",
+          "icon:0ec81f31f9",
+          "icon:0ed740be29",
+          "icon:14c26f77fa",
+          "icon:220ead991e",
+          "icon:2dc4efc969",
+          "icon:331cb023c2",
+          "icon:352e2330d7",
+          "icon:370013b0ce",
+          "icon:3bf5c72ffd",
+          "icon:46ffea61eb",
+          "icon:47892f0d92",
+          "icon:53dc1653f1",
+          "icon:5a1ae218a7",
+          "icon:646ab4ec93",
+          "icon:713dded835",
+          "icon:81b611af40",
+          "icon:98ada1b4c7",
+          "icon:a62b43f7d5",
+          "icon:a880894587",
+          "icon:b065823729",
+          "icon:bd3ddf1a95",
+          "icon:be953db5ea",
+          "icon:c4e7f81b1d",
+          "icon:d154d36ceb",
+          "icon:d8333cb8e2",
+          "icon:ea46c2694e",
+          "icon:ef0fce1c8f",
+          "icon:f41bf2bba5",
+          "icon:feebce50c4"
+        ]
+      },
+      "card_kind": "large_monster_reference",
+      "lines": [
+        [
+          {
+            "type": "text",
+            "text": "Swinetaur"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Human - Beast"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Front - Large"
+          }
+        ],
+        [
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "56ea9289ab",
+              "in_dictionary": true,
+              "status": "confirmed",
+              "key": "level_badge",
+              "kind": "other",
+              "meaning_en": "Level badge (trinkets/boss/quest)",
+              "meaning_zh": "等级徽章（饰品/Boss/任务）",
+              "value": null,
+              "naming": "confirmed"
+            }
+          },
+          {
+            "type": "text",
+            "text": " II"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Human - Beast - Front - LargeSwinetaur"
+          }
+        ],
+        [
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "0ed740be29",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " II "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "ef0fce1c8f",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " 1"
+          }
+        ],
+        [
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "deb273fcea",
+              "in_dictionary": true,
+              "status": "decor",
+              "key": "decor",
+              "kind": "decor",
+              "meaning_en": "Decor / not an icon",
+              "meaning_zh": "装饰 / 非图标",
+              "value": null,
+              "naming": "decor"
+            }
+          },
+          {
+            "type": "text",
+            "text": " Resistances    Immunities "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "2dc4efc969",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "47892f0d92",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          }
+        ],
+        [
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "713dded835",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          }
+        ],
+        [
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "f41bf2bba5",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          }
+        ],
+        [
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "220ead991e",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " 1Pig Spear"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Self Crit 1 "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "0ec81f31f9",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " 11 "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "a880894587",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " 1 "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "3bf5c72ffd",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " Crowded"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Pull 1 Acc 9 "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "be953db5ea",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " 6"
+          }
+        ],
+        [
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "331cb023c2",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          }
+        ],
+        [
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "220ead991e",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " 2Boar Rush"
+          }
+        ],
+        [
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "c4e7f81b1d",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " 40"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Self Pull 2Crit 2 "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "be953db5ea",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " 17 Acc 9 "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "d8333cb8e2",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " 11 "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "81b611af40",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " Furthest2 "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "01535003f6",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "220ead991e",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " 3Trot Retreat"
+          }
+        ],
+        [
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "646ab4ec93",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "53dc1653f1",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "d154d36ceb",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " 3 "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "46ffea61eb",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "370013b0ce",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "b065823729",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " 11-5 "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "bd3ddf1a95",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " 1t Self Crit 1 Push 2 "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "be953db5ea",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " 10 Acc 8 "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "d8333cb8e2",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " 7 "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "a880894587",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " 1Closest "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "01535003f6",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          }
+        ],
+        [
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "0c51041473",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "14c26f77fa",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " 2 "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "352e2330d7",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " 6-10 "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "a62b43f7d5",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "98ada1b4c7",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          }
+        ],
+        [
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "bd3ddf1a95",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " 1t"
+          }
+        ],
+        [
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "ea46c2694e",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          }
+        ],
+        [
+          {
+            "type": "icon",
+            "icon": {
+              "iconId": "09efff09a0",
+              "in_dictionary": false,
+              "status": null,
+              "key": null,
+              "kind": null,
+              "meaning_en": null,
+              "meaning_zh": null,
+              "value": null,
+              "naming": "unverified"
+            }
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
           {
             "type": "icon",
             "icon": {

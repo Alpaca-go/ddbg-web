@@ -20,8 +20,7 @@ const PRINT_ROOT = "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/";
 
 /**
  * Warrens 普通中型/大型怪物（印刷 MG_DD_04）；Boss / Wilbur / Flesh 部位 / 待印核双面卡不纳入。
- * Large Carrion Eater 仅 medium p016 参考卡进 normalized，large p008 保留 raw。
- * Swinetaur 仅 large p001 战斗卡进 normalized，medium p017 保留 raw。
+ * 两张 II 级大型怪物各有一张中型尺寸牌堆参考卡及一张大型战斗卡。
  */
 export const WARRENS_NORMAL_MONSTER_IDENTITIES = [
   { id: "monster_medium:warrens:p001", name: "Swine Chopper", pages: [1, 2, 3], level: 1 },
@@ -33,6 +32,13 @@ export const WARRENS_NORMAL_MONSTER_IDENTITIES = [
     id: "monster_medium:warrens:p016",
     name: "Large Carrion Eater",
     pages: [16],
+    level: 2,
+    reference: true,
+  },
+  {
+    id: "monster_medium:warrens:p017",
+    name: "Swinetaur",
+    pages: [17],
     level: 2,
     reference: true,
   },
@@ -80,6 +86,33 @@ function selectBatch(raw: RawFile, parsed: unknown, category: "monster_medium" |
       row.copies !== card.copies
     )
       throw new Error(`Warrens 怪物身份、来源或解析结果不符：${entry.id}`);
+    if (entry.id === "monster_medium:warrens:p017") {
+      const lines = card.faces.front.lines.map(({ text }) => text);
+      const nameIndex = lines.indexOf(entry.name);
+      // 参考卡把类型和站位印在两行。技能文字来自卡面里的缩略图。
+      if (
+        nameIndex < 0 ||
+        lines[nameIndex + 1] !== "Human - Beast" ||
+        lines[nameIndex + 2] !== "Front - Large"
+      )
+        throw new Error(`Warrens Swinetaur 缺少核准的参考卡标题：${entry.id}`);
+      const typePosition = lines.slice(nameIndex + 1, nameIndex + 3).join(" - ");
+      return {
+        raw: card,
+        parsed: {
+          id: entry.id,
+          name: entry.name,
+          pages: [...entry.pages],
+          copies: card.copies,
+          level: entry.level,
+          card_kind: "large_monster_reference",
+          type_position_raw: typePosition,
+          type_position_tags: typePosition.split(" - "),
+          lines_raw: lines,
+          issues: [],
+        },
+      };
+    }
     if ("reference" in entry && entry.reference) {
       if (row.card_kind !== "large_monster_reference")
         throw new Error(`Warrens 参考卡 card_kind 不符：${entry.id}`);

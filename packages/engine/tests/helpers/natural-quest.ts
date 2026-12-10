@@ -276,6 +276,15 @@ export function naturalQuest(
         (kind === "curio" && state.dungeon!.curioRoom?.stage === "guarded")
       ) {
         step({ type: "prepareDungeonBattle" });
+        if (
+          state.battle &&
+          state.dungeon!.bossExpeditionRegion === "warrens" &&
+          kind === "objective"
+        ) {
+          fight();
+          if (state.dungeon!.campaignFailure) return;
+          continue;
+        }
         const coveBoss = state.dungeon!.activeBossThreatScriptId?.split(":");
         const roomCardId = state.dungeon!.roomCards!.active!.cardId;
         const coveDeploy =

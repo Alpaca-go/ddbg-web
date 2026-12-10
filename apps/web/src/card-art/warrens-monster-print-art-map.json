@@ -11,7 +11,7 @@
       "pngRel paths are relative to .cache/print-card-art/ after export-print-card-art.mjs.",
       "dual-sheet cards excluded from normalized are not listed here."
     ],
-    "rowCount": 18
+    "rowCount": 20
   },
   "cards": [
     {
@@ -177,6 +177,33 @@
       "reviewVerdict": "normalized"
     },
     {
+      "id": "monster_medium:warrens:p017",
+      "name": "Swinetaur",
+      "level": 2,
+      "category": "monster_medium",
+      "face": "front",
+      "printPage": 17,
+      "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
+      "pdfRel": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p017.png",
+      "matchMethod": "page+normalized",
+      "reviewVerdict": "normalized"
+    },
+    {
+      "id": "monster_medium:warrens:p017:back",
+      "engineId": "monster_medium:warrens:p017",
+      "name": "Swinetaur",
+      "level": 2,
+      "category": "monster_medium",
+      "face": "back",
+      "printPage": 17,
+      "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_BACK",
+      "pdfRel": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_70_120_monsters_medium_BACK.pdf",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_BACK.pdf_p017.png",
+      "matchMethod": "page+normalized",
+      "reviewVerdict": "normalized"
+    },
+    {
       "id": "monster_medium:warrens:p018",
       "name": "Swine Skiver",
       "level": 3,
@@ -258,5 +285,5 @@
       "reviewVerdict": "normalized"
     }
   ],
-  "pendingConfirmation": ["Swinetaur medium p017 await print reconciliation."]
+  "pendingConfirmation": []
 }

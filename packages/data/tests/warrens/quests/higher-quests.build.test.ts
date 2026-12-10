@@ -24,14 +24,26 @@ describe("Warrens II／III 任务印刷目录", () => {
     expect(buildWarrensHigherQuests(raw)).toEqual(built);
   });
 
-  it("十张无运行时；特殊规则已录入，分布图标仍待印核", () => {
+  it("II 级按印核分布与 XP 发布，Mapping the Sewers 已完成规则核对", () => {
     expect(built.cards.every((c) => c.runtimeReady === false)).toBe(true);
-    expect(built.cards.every((c) => c.pendingConfirmation.length > 0)).toBe(true);
     const mapping = built.cards.find((c) => c.id === "quest:warrens:p009")!;
-    expect(mapping.pendingConfirmation).toEqual(["房间分布专属图标待印核"]);
+    expect(mapping).toMatchObject({
+      rulesVerified: true,
+      pendingConfirmation: [],
+      specialRuleLines: [],
+      xp: { subject: "roomsCleared", per: 2 },
+    });
+    const carrion = built.cards.find((c) => c.id === "quest:warrens:p007")!;
+    expect(carrion.distribution.counts).toEqual([
+      { kind: "objective", count: 3 },
+      { kind: "empty", count: 1 },
+      { kind: "dark", count: 2 },
+      { kind: "trap", count: 2 },
+    ]);
+    expect(carrion.xp).toEqual({ subject: "objectiveCleared", per: 1, cap: 3 });
     const ringleaders = built.cards.find((c) => c.id === "quest:warrens:p006")!;
-    expect(ringleaders.pendingConfirmation[0]).toContain("特殊规则已按 Kyries 续审稿录入");
     expect(ringleaders.specialRuleLines.join(" ")).toContain("Swine Skiver");
+    expect(built.cards.filter((c) => !c.rulesVerified)).toHaveLength(9);
   });
 
   it("页码 p006–p015 与 ID 对齐", () => {

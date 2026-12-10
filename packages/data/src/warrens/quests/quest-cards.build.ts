@@ -5,12 +5,16 @@ import exploreTheSewers from "../../../normalized/extension/warrens/explore_the_
 import familyTrinkets from "../../../normalized/extension/warrens/family_trinkets_distribution.json";
 import wormSquash from "../../../normalized/extension/warrens/worm_squash_distribution.json";
 import disarmThem from "../../../normalized/extension/warrens/disarm_them_distribution.json";
-import { roomDistributionSchema, type RoomDistribution } from "../../shared/quests/dungeon-layout";
+import {
+  roomDistributionSchema,
+  type RoomDistribution,
+  type RoomTokenKind,
+} from "../../shared/quests/dungeon-layout";
 import { familyTrinketsQuest } from "./p003-family-trinkets";
 import { wormSquashQuest } from "./p004-worm-squash";
 import { disarmThemQuest } from "./p005-disarm-them";
 import { WARRENS_MONSTER_PROFILES } from "../monsters/monster-profiles";
-function matchesQuestCounts(
+export function matchesQuestCounts(
   actual: readonly { kind: string; count: number }[],
   expected: readonly { kind: string; count: number }[],
 ) {
@@ -81,7 +85,11 @@ function countAfterDistributionIcon(line: string, hash: string, index: number) {
 }
 
 /** 自底栏行抽取各图标数量；灰色角标 后缀计数。 */
-export function parseWarrensQuestDistributionLines(lines: readonly string[], page: number) {
+export function parseWarrensQuestDistributionLines(
+  lines: readonly string[],
+  page: number,
+  tokens: Readonly<Record<string, RoomTokenKind>> = WARRENS_QUEST_TOKEN_HASH,
+) {
   // Family Trinkets 正面底栏空房与暗房之间的提取图样属于边饰。
   const decoration =
     page === 3
@@ -89,14 +97,13 @@ export function parseWarrensQuestDistributionLines(lines: readonly string[], pag
       : undefined;
   const counts = new Map<string, number>();
   for (const line of lines.filter((l) => DIST_LINE.test(l))) {
-    for (const hash of Object.keys(WARRENS_QUEST_TOKEN_HASH)) {
+    for (const [hash, kind] of Object.entries(tokens)) {
       if (hash === decoration) continue;
       const needle = `{icon:${hash}}`;
       let searchFrom = 0;
       while (true) {
         const index = line.indexOf(needle, searchFrom);
         if (index < 0) break;
-        const kind = WARRENS_QUEST_TOKEN_HASH[hash]!;
         const count = countAfterDistributionIcon(line, hash, index);
         counts.set(kind, (counts.get(kind) ?? 0) + count);
         searchFrom = index + needle.length;

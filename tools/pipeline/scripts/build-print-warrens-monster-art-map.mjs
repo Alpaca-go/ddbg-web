@@ -85,9 +85,7 @@ const map = {
     rowCount: cards.length,
   },
   cards,
-  pendingConfirmation: [
-    "Large Carrion Eater large p008 and Swinetaur medium p017 await print reconciliation.",
-  ],
+  pendingConfirmation: [],
 };
 
 mkdirSync(dirname(out), { recursive: true });

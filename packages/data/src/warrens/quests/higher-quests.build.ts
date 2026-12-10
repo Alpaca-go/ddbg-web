@@ -1,10 +1,31 @@
 import { printSourceIcon } from "../../shared/print-icons";
 import type { RawFile } from "../../shared/extract/raw";
-import { WARRENS_QUEST_FRONT, WARRENS_QUEST_BACK } from "./quest-cards";
+import { WARRENS_QUEST_FRONT, WARRENS_QUEST_BACK, WARRENS_QUEST_TOKEN_HASH } from "./quest-cards";
 import { warrensHigherQuestsSchema } from "./higher-quests";
+import { matchesQuestCounts, parseWarrensQuestDistributionLines } from "./quest-cards.build";
+import { warrensQuestDefinitions } from "./quest-definitions";
 
 const RULES_ENTERED_PENDING = ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"] as const;
-const DISTRIBUTION_ONLY_PENDING = ["房间分布专属图标待印核"] as const;
+
+const levelTwoTokenKinds = {
+  ...WARRENS_QUEST_TOKEN_HASH,
+  [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p007:front:4")]: "empty",
+  [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p008:front:7")]: "curio",
+  [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p010:front:4")]: "dark",
+} as const;
+
+const levelTwoCountBadges = [
+  printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p007:front:5"),
+  printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p008:front:8"),
+  printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p010:front:5"),
+];
+
+const levelTwoXp = {
+  swineSkiverSlain: /^1 Xp\/ Swine Skiver (Slain|killed)\.$/,
+  objectiveCleared: /^1 Xp\/ Objective Room cleared\.$/,
+  roomsCleared: /^1 Xp\/ 2 Rooms cleared\.$/,
+  lairCleared: /^1 Xp\/ Lair cleared$/,
+};
 
 const rows = [
   [
@@ -12,51 +33,33 @@ const rows = [
     2,
     "Ringleaders",
     12,
-    { objective: 3, empty: 1, dark: 1, treasure: 2, trap: 1 },
+    null,
     "swineSkiverSlain",
     1,
-    RULES_ENTERED_PENDING,
+    ["目标房指定怪物的部署顺序与同级大型怪物来源待接通"],
   ],
   [
     7,
     2,
     "Carrion Infestation",
     4,
-    { objective: 3, curio: 1, dark: 2, trap: 2 },
-    "largeMonsterSlain",
+    null,
+    "objectiveCleared",
     1,
-    RULES_ENTERED_PENDING,
+    ["目标房怪物替换、战斗提前结束与先攻接续待接通"],
   ],
   [
     8,
     2,
     "Bait Them Out",
     12,
-    { empty: 3, curio: 1, lair: 1, treasure: 1, trap: 2 },
+    null,
     "swineSkiverSlain",
     1,
-    RULES_ENTERED_PENDING,
+    ["消耗食物诱敌、随机房间与专属怪物部署待接通"],
   ],
-  [
-    9,
-    2,
-    "Mapping the Sewers",
-    0,
-    { empty: 1, dark: 1, curio: 1, lair: 2, treasure: 2, trap: 1 },
-    "roomsCleared",
-    2,
-    DISTRIBUTION_ONLY_PENDING,
-  ],
-  [
-    10,
-    2,
-    "A New Breed",
-    8,
-    { empty: 1, dark: 1, curio: 1, lair: 3, trap: 2 },
-    "lairCleared",
-    1,
-    RULES_ENTERED_PENDING,
-  ],
+  [9, 2, "Mapping the Sewers", 0, null, "roomsCleared", 2, []],
+  [10, 2, "A New Breed", 8, null, "lairCleared", 1, ["当地怪物的状态免疫待接通"]],
   [
     11,
     3,
@@ -150,6 +153,32 @@ export function buildWarrensHigherQuests(raw: RawFile) {
     const start = printedLines.indexOf("SPECIAL RULES"),
       end = printedLines.indexOf("XP");
     if (end < 0) throw new Error(`任务 XP 节缺失：${id}`);
+    const countsFromDefinition = warrensQuestDefinitions.find((quest) => quest.id === id)
+      ?.distribution.counts;
+    const normalizedCounts = counts
+      ? Object.entries(counts).map(([kind, count]) => ({ kind, count }))
+      : countsFromDefinition;
+    if (!normalizedCounts) throw new Error(`缺少任务分布：${id}`);
+    if (level === 2) {
+      const xp = printedLines[end + 1] ?? "";
+      const distributionLines = printedLines
+        .slice(end + 2)
+        .map((line) =>
+          levelTwoCountBadges.reduce(
+            (text, iconId) => text.replaceAll(`{icon:${iconId}}`, ""),
+            line,
+          ),
+        );
+      const actual = parseWarrensQuestDistributionLines(
+        distributionLines,
+        page,
+        levelTwoTokenKinds,
+      );
+      if (!matchesQuestCounts(actual, normalizedCounts))
+        throw new Error(`任务底栏分布与核准记录不符：${id}`);
+      if (!levelTwoXp[subject].test(xp)) throw new Error(`任务 XP 行与核准记录不符：${id}`);
+      if (page === 9 && start >= 0) throw new Error(`Mapping the Sewers 出现额外特殊规则：${id}`);
+    }
     return {
       id,
       name,
@@ -158,12 +187,12 @@ export function buildWarrensHigherQuests(raw: RawFile) {
       source: { front: WARRENS_QUEST_FRONT, back: WARRENS_QUEST_BACK, page },
       specialRuleLines: start < 0 || end <= start ? [] : printedLines.slice(start + 1, end),
       distribution: {
-        counts: Object.entries(counts).map(([kind, count]) => ({ kind, count })),
+        counts: normalizedCounts,
         randomSlots: 0 as const,
       },
       xp: { subject, per, cap: 3 as const },
       pendingConfirmation: [...pending],
-      rulesVerified: false as const,
+      rulesVerified: pending.length === 0,
       runtimeReady: false as const,
     };
   });

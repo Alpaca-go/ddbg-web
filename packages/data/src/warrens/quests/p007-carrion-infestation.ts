@@ -13,7 +13,7 @@ export const carrionInfestationQuest = {
     source: "Warrens QUEST FRONT p7",
     counts: [
       { kind: "objective", count: 3 },
-      { kind: "curio", count: 1 },
+      { kind: "empty", count: 1 },
       { kind: "dark", count: 2 },
       { kind: "trap", count: 2 },
     ],
