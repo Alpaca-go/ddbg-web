@@ -53,6 +53,7 @@ const noPayload = commandObject({
     "prepareDungeonBattle",
     "prepareDungeonMonsters",
     "resolveDungeonRoom",
+    "baitSwineSkiver",
     "resolveDungeonPressure",
     "drawInitiative",
     "resolveShuffles",
@@ -126,7 +127,7 @@ export const savedCommandSchema = z.union([
   commandObject({
     type: z.literal("advanceRuinsAct"),
     warrensLevelTwoQuests: z
-      .literal([true, "ringleaders-v1", CURRENT_WARRENS_LEVEL_TWO_QUESTS])
+      .literal([true, "ringleaders-v1", "carrion-infestation-v1", CURRENT_WARRENS_LEVEL_TWO_QUESTS])
       .optional(),
   }),
   commandObject({ type: z.literal("enterDarkestDungeon") }),

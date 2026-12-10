@@ -28,6 +28,7 @@ import { QUEST_FRONT } from "../../core/quests/quest-cards";
 import { WEALD_QUEST_FRONT } from "../../weald/quests/quest-cards";
 import { ringleadersQuest } from "../../warrens/quests/p006-ringleaders";
 import { carrionInfestationQuest } from "../../warrens/quests/p007-carrion-infestation";
+import { baitThemOutQuest } from "../../warrens/quests/p008-bait-them-out";
 import { mappingTheSewersQuest } from "../../warrens/quests/p009-mapping-the-sewers";
 
 export type QuestXpKind =
@@ -158,12 +159,19 @@ const FAMILY_TRINKETS_WARRENS_LEVEL_ONE_QUEST_IDS = [
 ] as const;
 
 export const CURRENT_WARRENS_LEVEL_ONE_QUESTS = "worm-squash" as const;
-export const CURRENT_WARRENS_LEVEL_TWO_QUESTS = "carrion-infestation-v1" as const;
+export const CURRENT_WARRENS_LEVEL_TWO_QUESTS = "bait-them-out-v1" as const;
 export type WarrensLevelTwoQuestVersion =
-  true | "ringleaders-v1" | typeof CURRENT_WARRENS_LEVEL_TWO_QUESTS;
+  true | "ringleaders-v1" | "carrion-infestation-v1" | typeof CURRENT_WARRENS_LEVEL_TWO_QUESTS;
 
 export function formalWarrensLevelTwoQuestIds(version?: WarrensLevelTwoQuestVersion) {
   if (version === CURRENT_WARRENS_LEVEL_TWO_QUESTS)
+    return [
+      mappingTheSewersQuest.id,
+      ringleadersQuest.id,
+      carrionInfestationQuest.id,
+      baitThemOutQuest.id,
+    ];
+  if (version === "carrion-infestation-v1")
     return [mappingTheSewersQuest.id, ringleadersQuest.id, carrionInfestationQuest.id];
   if (version === "ringleaders-v1") return [mappingTheSewersQuest.id, ringleadersQuest.id];
   return version === true ? [mappingTheSewersQuest.id] : [];

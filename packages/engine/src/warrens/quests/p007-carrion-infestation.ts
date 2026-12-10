@@ -1,5 +1,5 @@
 import { MAGGOT_MONSTER_ID } from "../../../../data/src/core/monsters/ordinary-monster-headers";
-import { CURRENT_WARRENS_LEVEL_TWO_QUESTS } from "../../../../data/src/shared/quests/basic-quests";
+import { formalWarrensLevelTwoQuestIds } from "../../../../data/src/shared/quests/basic-quests";
 import { carrionInfestationQuest } from "../../../../data/src/warrens/quests/p007-carrion-infestation";
 import { rejectBattleCommand, type BattleEntity } from "../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../shared/core/command";
@@ -19,7 +19,9 @@ const initialCarrionEaters = WARRENS_LEVEL_ONE_MONSTER_INSTANCES.filter(
 export function carrionInfestationObjective(dungeon: DungeonState): boolean {
   return (
     dungeon.questDistribution?.questId === carrionInfestationQuest.id &&
-    dungeon.warrensLevelTwoQuests === CURRENT_WARRENS_LEVEL_TWO_QUESTS &&
+    formalWarrensLevelTwoQuestIds(dungeon.warrensLevelTwoQuests).some(
+      (id) => id === carrionInfestationQuest.id,
+    ) &&
     dungeon.monsterPool?.warrensSourceVersion === "level-two-v1" &&
     dungeon.explorationSetup?.dungeonLevel === carrionInfestationQuest.level &&
     dungeon.rooms.some(({ id, kind }) => id === dungeon.position && kind === "objective")

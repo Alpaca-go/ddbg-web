@@ -32,7 +32,7 @@ export function prepareDungeonBattle(state: GameState): ApplyResult {
     d.pending ||
     d.mustLeaveRoomId === d.position ||
     !room ||
-    room?.cleared ||
+    (room.cleared && d.baitThemOutRoomId !== d.position) ||
     !isGuardedDungeonRoom(d)
   )
     return refuse("需要未清理的 Lair / Treasure / Objective / 有守卫 Curio 战斗入口");

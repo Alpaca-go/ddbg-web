@@ -151,7 +151,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
     d.phase !== "awaitingRoom" ||
     d.pending ||
     active?.roomId !== d.position ||
-    room?.cleared ||
+    (room?.cleared && d.baitThemOutRoomId !== d.position) ||
     !isGuardedDungeonRoom(d) ||
     !d.roomCards?.active?.tileId ||
     d.roomCards.active.roomId !== d.position ||
@@ -699,7 +699,8 @@ export function finishDungeonBattle(state: GameState): ApplyResult {
   const bonus = victory ? (kind === "treasure" ? 20 : fundraiser && kind === "lair" ? 10 : 0) : 0;
   const activeCardId = d.roomCards!.active!.cardId;
   const setAside = readSetAsideRoomCardIds(d);
-  const { curioRoom: previousCurio, ...returnedDungeon } = d;
+  const { curioRoom: previousCurio, baitThemOutRoomId: _baitRoom, ...returnedDungeon } = d;
+  void _baitRoom;
   const defeatedMonsterCardIds = victory
     ? b.entities
         .filter((entity) => entity.side === "monster" && entity.dead && entity.monsterCardId)

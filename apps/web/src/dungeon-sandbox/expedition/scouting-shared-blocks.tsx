@@ -2,6 +2,7 @@ import {
   canLeaveDungeon,
   canRestDungeon,
   canSetupForwardCamp,
+  canBaitSwineSkiver,
   PROVISION_EFFECTS,
   dungeonProvisionWindow,
   warmUpDarkRoomNeedsTorch,
@@ -229,6 +230,11 @@ export function ScoutingNavigationButtons({
               设 forward camp（{p.face === "torch" ? "Torch" : "Shovel"}）
             </button>
           ))}
+      {canBaitSwineSkiver(game) && (
+        <button type="button" onClick={() => dispatch({ type: "baitSwineSkiver" })}>
+          消耗 1 份食物诱敌
+        </button>
+      )}
       {questId === "quest:p012" && (
         <p data-testid="forward-camp-count">设营次数：{d.forwardCampSetups ?? 0}</p>
       )}

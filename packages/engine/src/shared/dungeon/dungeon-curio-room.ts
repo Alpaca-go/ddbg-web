@@ -188,6 +188,7 @@ export function chooseDungeonRoomCurio(
 export function isGuardedDungeonRoom(d: NonNullable<GameState["dungeon"]>): boolean {
   const room = d.rooms.find((r) => r.id === d.position);
   return (
+    d.baitThemOutRoomId === d.position ||
     room?.kind === "lair" ||
     room?.kind === "treasure" ||
     room?.kind === "objective" ||

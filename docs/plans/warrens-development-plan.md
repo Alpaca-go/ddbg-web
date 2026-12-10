@@ -1,5 +1,12 @@
 # Warrens 开发计划
 
+## 2026-12-10 Bait Them Out 诱敌
+
+- 对照 Warrens 任务正面 p8，已接开局额外 3 Food，验证加入公共池时不消耗额外骰子。构建器核对 d10 增援三段与印刷一致。
+- [R-295](../rulings.md#r-295bait-them-out-的-random-room) 结清 Q-WARRENS-50。空房每次诱敌消耗 1 Food，队伍留在原节点，从房间牌堆顶抽战场，立即部署 III 级 Swine Skiver 及 d10 指定的 0、2 或 3 只普通或小型增援。可以在同一空房重复诱敌。每击杀一只 Skiver 得 1 XP，最多 3 XP。
+- 新 I→II 升幕可抽到 p8，旧任务池按原序重放。回放校验覆盖正式选卡和补给。受控战斗覆盖在同一空房连续诱敌两次、按牌堆顶换战场、牌堆回收及回村发放 2 XP。下一步接 p10《A New Breed》的当地怪物状态免疫。
+- 32 个定向测试文件共 148 项通过，含增援骰的六个边界值。两条既有 Warrens 网页冒烟无重试通过。类型检查、lint 和生产构建通过。
+
 ## 2026-12-10 Carrion Infestation 目标房
 
 - 复核 Warrens 任务正面 p7。目标房从 II 级牌堆取 p16 参考实例部署 Large Carrion Eater，再用两张 I 级 Carrion Eater 任务组件填满姿态。普通房沿用原房间牌堆。定向测试覆盖四个姿态位、指定实例及未入场牌保留。

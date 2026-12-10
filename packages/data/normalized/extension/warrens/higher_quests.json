@@ -155,9 +155,9 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["消耗食物诱敌、随机房间与专属怪物部署待接通"],
-      "rulesVerified": false,
-      "runtimeReady": false
+      "pendingConfirmation": [],
+      "rulesVerified": true,
+      "runtimeReady": true
     },
     {
       "id": "quest:warrens:p009",

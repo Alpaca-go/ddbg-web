@@ -145,6 +145,7 @@ export type {
 export { canLeaveDungeon } from "./shared/dungeon/dungeon-exit";
 export { canRestDungeon } from "./shared/dungeon/dungeon-rest";
 export { canSetupForwardCamp, setupForwardCamp } from "./shared/dungeon/dungeon-forward-camp";
+export { canBaitSwineSkiver } from "./warrens/quests/p008-bait-them-out";
 export { dungeonProvisionWindow } from "./shared/dungeon/dungeon-provision-window";
 
 export { isInvokingMonster } from "./core/rooms/ruins-08-invocation-chamber-battle";

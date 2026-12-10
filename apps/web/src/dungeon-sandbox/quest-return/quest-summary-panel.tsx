@@ -44,21 +44,24 @@ export function QuestSummaryPanel({
                 : d.questSummary.questId === "quest:weald:p011"
                   ? `已烧毁 ${d.questSummary.taskProgress} 棵目标橡树`
                   : `任务进度 ${d.questSummary.taskProgress}`
-            : "largeCarrionEaterKills" in d.questSummary
-              ? `击杀 Large Carrion Eater ${d.questSummary.largeCarrionEaterKills} 只`
-              : "returnedTrinketIds" in d.questSummary
-                ? `已交还 ${d.questSummary.returnedTrinketIds.length} 件 II 级饰品`
-                : d.questSummary.questId === "quest:weald:p001" &&
-                    "broughtBackCount" in d.questSummary
-                  ? `带回 ${d.questSummary.broughtBackCount} 个坏死真菌 · 任务目标${d.questSummary.objectiveMet ? "已取得" : "未取得"}`
-                  : d.questSummary.questId === "quest:weald:p002" && "croneKills" in d.questSummary
-                    ? `击杀 Crone ${d.questSummary.croneKills} 只`
-                    : d.questSummary.questId === "quest:weald:p003" &&
-                        "oaksDisinfected" in d.questSummary
-                      ? `已消毒 ${d.questSummary.oaksDisinfected} 棵橡树`
-                      : d.questSummary.questId === "quest:weald:p005"
-                        ? `已清理 ${d.questSummary.clearedRoomIds.length} 间房（每 2 间 1 XP）`
-                        : `${d.questSummary.questId !== "quest:p001" ? "巢穴清理" : "清理"} ${quest?.xpKind === "flat" ? "Boss 定额" : quest ? `${d.questSummary.clearedRoomIds.length} / ${questPrintedXpCap(quest)} 间` : `${d.questSummary.clearedRoomIds.length} 间`}`}{" "}
+            : "swineSkiverKills" in d.questSummary
+              ? `击杀 Swine Skiver ${d.questSummary.swineSkiverKills} 只`
+              : "largeCarrionEaterKills" in d.questSummary
+                ? `击杀 Large Carrion Eater ${d.questSummary.largeCarrionEaterKills} 只`
+                : "returnedTrinketIds" in d.questSummary
+                  ? `已交还 ${d.questSummary.returnedTrinketIds.length} 件 II 级饰品`
+                  : d.questSummary.questId === "quest:weald:p001" &&
+                      "broughtBackCount" in d.questSummary
+                    ? `带回 ${d.questSummary.broughtBackCount} 个坏死真菌 · 任务目标${d.questSummary.objectiveMet ? "已取得" : "未取得"}`
+                    : d.questSummary.questId === "quest:weald:p002" &&
+                        "croneKills" in d.questSummary
+                      ? `击杀 Crone ${d.questSummary.croneKills} 只`
+                      : d.questSummary.questId === "quest:weald:p003" &&
+                          "oaksDisinfected" in d.questSummary
+                        ? `已消毒 ${d.questSummary.oaksDisinfected} 棵橡树`
+                        : d.questSummary.questId === "quest:weald:p005"
+                          ? `已清理 ${d.questSummary.clearedRoomIds.length} 间房（每 2 间 1 XP）`
+                          : `${d.questSummary.questId !== "quest:p001" ? "巢穴清理" : "清理"} ${quest?.xpKind === "flat" ? "Boss 定额" : quest ? `${d.questSummary.clearedRoomIds.length} / ${questPrintedXpCap(quest)} 间` : `${d.questSummary.clearedRoomIds.length} 间`}`}{" "}
           · 每名英雄
           {d.questSummary.awarded ? "已发" : "待发"} {d.questSummary.xpPerHero} XP · 驿站
           {d.questSummary.awarded ? "已发" : "待发"} {d.questSummary.stagecoachXp} XP

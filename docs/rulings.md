@@ -3845,11 +3845,28 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **修订**（Kyries，2026-12-10）。核心包的 Brigand Bloodletter、Brigand Cutthroat、Brigand Fusilier、Brigand Raider 和 Brigand Hunter 都属于 Brigand Ambush 的范围。任一核心包 Brigand 在战斗中生成均可触发威胁，同批生成一只或多只时，每名英雄只承受一次 Mark 1t。由 Brigand Vvulf 召唤时，怪物等级必须小于或等于 Vvulf 自身等级，并遵循技能指定的召唤对象。
 - **来源**：Warrens Boss Abilities 背面 p4 的 Brigand Ambush，地牢侧地点边界见 [R-273](#r-273跨地点迫近威胁的地牢侧能力边界)。
 
+### R-295：Bait Them Out 的 random Room
+
+- 日期：2026-12-10
+- 核准：Kyries 确认 `quest:warrens:p008` Bait Them Out（Warrens 任务 FRONT 第 8 页）里，“Start battle immediately in a random Room” 不是把队伍移到地牢地图上的另一间房。
+- 裁定：
+  - 队伍在空房中花费 1 个补给品诱敌 Swine Skiver（LvL 3）后，留在当前空房，立刻开始战斗。
+  - 这里的 “random Room” 指战斗用的房间。按核心规则书第 15 页 Reveal Room，抽房间牌堆顶的一张，找出对应的 Room Tile 放到桌面中央。随机的是这张房间牌和它对应的房间板块。
+  - 不把队伍棋子移到地牢地图上的随机房间。
+  - 同一空房可重复诱敌。
+- 边界：只覆盖 `quest:warrens:p008`。不扩展到其他任务。不改代码，不开放出征。
+- 依据：Kyries 2026-12-10；Warrens 任务 FRONT p8；核心规则书第 15 页 Empty，以及 Setting up the Battlefield 的 Reveal Room。
+
 ### Q-WARRENS-49：Carrion Infestation 的原位替换与先攻
 
 - **已印核**：Warrens 任务正面 p7 规定，目标房开战部署一只 Large Carrion Eater 与两只 Carrion Eater。战斗中大型种阵亡立即替换为普通种，普通种阵亡立即替换为 Maggot，只剩 Maggot 时占领房间并结束战斗。每清一间目标房得 1 XP。
 - **确认**（Kyries，2026-12-10）：替代者在阵亡怪物的当前区域和姿态原位入场，沿用该怪物本轮的行动资格。已行动的不能再行动，尚未行动的保留机会，先攻牌序保持原样。大型种替换为普通种后释放原本占用的额外空间和姿态格。
 - **来源**：Warrens 任务正面 p7 的替换规则。核心规则书第 17 页用于开场部署。
+
+### Q-WARRENS-50：Bait Them Out 抽房与重复诱敌
+
+- **已印核**：Warrens 任务正面 p8 规定额外获得 3 Food，可在空房消耗 1 Food 诱出 III 级 Swine Skiver。增援为 d10 的 1–4 两只普通或小型怪物、5–8 三只、9–10 零只。每击杀一只 Swine Skiver 得 1 XP。
+- **已结案**（2026-12-10）：队伍留在当前空房，抽房间牌堆顶的一张来布置战场。同一空房可重复诱敌。详见 [R-295](#r-295bait-them-out-的-random-room)。
 
 > 注：以下四条 Cove 扩展裁定原在 `cove` 分支按 `Q-193`–`Q-196` 编号，与上文主线核心盒的 `Q-193`–`Q-196`（已分别结案为 R-276–R-278）存在历史并号；保留原标题以维持既有文档与锚点兼容。
 

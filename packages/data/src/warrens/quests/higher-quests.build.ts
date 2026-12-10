@@ -4,6 +4,7 @@ import { WARRENS_QUEST_FRONT, WARRENS_QUEST_BACK, WARRENS_QUEST_TOKEN_HASH } fro
 import { warrensHigherQuestsSchema } from "./higher-quests";
 import { matchesQuestCounts, parseWarrensQuestDistributionLines } from "./quest-cards.build";
 import { warrensQuestDefinitions } from "./quest-definitions";
+import { baitThemOutQuest } from "./p008-bait-them-out";
 
 const RULES_ENTERED_PENDING = ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"] as const;
 
@@ -30,16 +31,7 @@ const levelTwoXp = {
 const rows = [
   [6, 2, "Ringleaders", 12, null, "swineSkiverSlain", 1, []],
   [7, 2, "Carrion Infestation", 4, null, "objectiveCleared", 1, []],
-  [
-    8,
-    2,
-    "Bait Them Out",
-    12,
-    null,
-    "swineSkiverSlain",
-    1,
-    ["消耗食物诱敌、随机房间与专属怪物部署待接通"],
-  ],
+  [8, 2, "Bait Them Out", 12, null, "swineSkiverSlain", 1, []],
   [9, 2, "Mapping the Sewers", 0, null, "roomsCleared", 2, []],
   [10, 2, "A New Breed", 8, null, "lairCleared", 1, ["当地怪物的状态免疫待接通"]],
   [
@@ -168,6 +160,21 @@ export function buildWarrensHigherQuests(raw: RawFile) {
       )
         throw new Error(`Ringleaders 的目标房、部署或胜利条件与印刷面不符：${id}`);
       if (page === 9 && start >= 0) throw new Error(`Mapping the Sewers 出现额外特殊规则：${id}`);
+      if (page === 8) {
+        const rules = printedLines.slice(start + 1, end).join(" ");
+        const [two, three, none] = baitThemOutQuest.reinforcements;
+        if (
+          start < 0 ||
+          !rules.startsWith(
+            `Before entering the Dungeon, gain ${baitThemOutQuest.startingFood} additional `,
+          ) ||
+          !rules.includes(`${two.min}-${two.max} spawn ${two.count} additional monsters`) ||
+          !rules.includes(`${three.min}-${three.max} spawn ${three.count} additional monsters`) ||
+          none.count !== 0 ||
+          !rules.endsWith(`${none.min}-${none.max} nothing.`)
+        )
+          throw new Error(`Bait Them Out 的开局食物或增援骰表与印刷面不符：${id}`);
+      }
     }
     return {
       id,
@@ -183,7 +190,7 @@ export function buildWarrensHigherQuests(raw: RawFile) {
       xp: { subject, per, cap: 3 as const },
       pendingConfirmation: [...pending],
       rulesVerified: pending.length === 0,
-      runtimeReady: [6, 7, 9].includes(page),
+      runtimeReady: [6, 7, 8, 9].includes(page),
     };
   });
   return warrensHigherQuestsSchema.parse({ schema: "ddbg-warrens-higher-quests-v1", cards });

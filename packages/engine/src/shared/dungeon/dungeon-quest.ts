@@ -16,6 +16,7 @@ import {
   coveShipwrecksQuestSummarySchema,
   coveTaintedTrinketsQuestSummarySchema,
   wormSquashQuestSummarySchema,
+  baitThemOutQuestSummarySchema,
 } from "../../../../data/src/shared/quest-summary";
 import {
   matchesQuestCounts,
@@ -27,6 +28,8 @@ import type { DungeonState } from "./dungeon";
 import { fungalResearchXpFromBroughtBack } from "../../weald/quests/p001-fungal-research-quest";
 import { disinfectionXpFromOakCount } from "../../weald/quests/p003-disinfection-quest";
 import { coveSampleXpFromWounds, coveUnitXpFromCount } from "../../cove/quests/quest-xp";
+import { baitThemOutActive } from "../../warrens/quests/p008-bait-them-out";
+import { baitThemOutQuest } from "../../../../data/src/warrens/quests/p008-bait-them-out";
 
 export const FUNDRAISER_PROMPT =
   "Fundraiser：可捐献任意不超过余额的整数金币。每 20 金币得 1 XP，最多 3 XP。0 金币表示不捐献。";
@@ -102,7 +105,10 @@ export function readDungeonQuestProgress(d: DungeonState) {
   )
     return refuse("No Other Way 烧毁目标记录无效");
   const completedRoomIds =
-    quest.xpKind === "camp" || quest.xpKind === "broughtBack" || quest.xpKind === "returnedTrinkets"
+    quest.xpKind === "camp" ||
+    quest.xpKind === "broughtBack" ||
+    quest.xpKind === "returnedTrinkets" ||
+    baitThemOutActive(d)
       ? clearedRoomIds
       : rooms.data
           .filter(
@@ -135,6 +141,29 @@ export function summarizeDungeonQuest(state: GameState): ApplyResult {
   if (progress.status === "refused") return refuse(progress.reason);
   const { completedRoomIds: clearedRoomIds, quest } = progress;
   if (quest.xpKind === "returnedTrinkets") return offerFamilyTrinketsReturn(state);
+  if (baitThemOutActive(d)) {
+    const swineSkiverKills = d.baitThemOutKills ?? 0;
+    const xp = Math.min(baitThemOutQuest.maxRooms, swineSkiverKills);
+    const summary = baitThemOutQuestSummarySchema.safeParse({
+      questId: baitThemOutQuest.id,
+      name: baitThemOutQuest.name,
+      clearedRoomIds,
+      swineSkiverKills,
+      xpPerHero: xp,
+      stagecoachXp: xp,
+      awarded: false,
+    });
+    if (!summary.success) return refuse("Bait Them Out 击杀记录或待发 XP 无效");
+    return {
+      state: { ...state, dungeon: { ...d, questSummary: summary.data } },
+      events: [
+        {
+          type: "dungeonUpdated",
+          message: `Bait Them Out：击杀 Swine Skiver ${swineSkiverKills} 只，待发 ${xp} XP`,
+        },
+      ],
+    };
+  }
   if (
     quest.id === "quest:warrens:p004" &&
     (d.wormSquashKills !== undefined || d.warrensLevelOneQuests === "worm-squash")

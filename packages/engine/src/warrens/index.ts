@@ -53,6 +53,10 @@ import {
   prepareCarrionInfestationBattleCatalog,
   replaceCarrionInfestationCasualties,
 } from "./quests/p007-carrion-infestation";
+import {
+  prepareBaitThemOutBattleCatalog,
+  recordBaitThemOutKill,
+} from "./quests/p008-bait-them-out";
 
 export function registerWarrensBosses() {
   ensureSwinePrinceIBossScriptRegistered();
@@ -155,8 +159,12 @@ export function registerWarrensPackHooks(): void {
     prepareBattleCatalog: (d, spawns, catalog) =>
       prepareWormSquashBattleCatalog(d, spawns, catalog) ??
       prepareRingleadersBattleCatalog(d, spawns, catalog) ??
-      prepareCarrionInfestationBattleCatalog(d, spawns, catalog),
-    patchDungeonOnBattleFinish: recordWormSquashKill,
+      prepareCarrionInfestationBattleCatalog(d, spawns, catalog) ??
+      prepareBaitThemOutBattleCatalog(d, spawns, catalog),
+    patchDungeonOnBattleFinish: (context) => ({
+      ...recordWormSquashKill(context),
+      ...recordBaitThemOutKill(context),
+    }),
     checkMonsterLevelAllowance: (d, spawn, card) => {
       const version = d.monsterPool?.warrensSourceVersion;
       const instances =

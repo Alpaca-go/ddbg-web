@@ -7,7 +7,7 @@ import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { approvedWarrensCombatCard } from "../monsters/monster-sources";
 
 const { skiver, carrionEater } = ringleadersQuest.objectiveMonsters;
-const skiverSpawn: SpawnCard = { ...skiver, verified: true };
+export const skiverSpawn: SpawnCard = { ...skiver, verified: true };
 
 export function ringleadersObjective(d: DungeonState): boolean {
   return (
@@ -33,7 +33,7 @@ export function skipRingleadersLargeMonster(card: SpawnCard): boolean {
   return card.stanceSlots === 2 && card.cardId !== carrionEater.cardId;
 }
 
-function matchesSkiver(spawn: SpawnPlacement) {
+export function matchesSkiver(spawn: SpawnPlacement) {
   return (
     spawn.instanceId === skiver.instanceId &&
     spawn.cardId === skiver.cardId &&
@@ -72,6 +72,10 @@ export function prepareRingleadersBattleCatalog(
   catalog: readonly DungeonBattleMonsterCard[],
 ) {
   if (!ringleadersOutsidePoolIds(d).length || !spawns.some(matchesSkiver)) return null;
+  return prepareSkiverBattleCatalog(catalog);
+}
+
+export function prepareSkiverBattleCatalog(catalog: readonly DungeonBattleMonsterCard[]) {
   const card = approvedWarrensCombatCard(skiver.cardId);
   if (
     card.level !== skiver.level ||

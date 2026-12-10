@@ -8,6 +8,12 @@ export const baitThemOutQuest = {
   roomsPerXp: 1,
   maxRooms: 3,
   expeditionRegion: "warrens" as const,
+  startingFood: 3,
+  reinforcements: [
+    { min: 1, max: 4, count: 2 },
+    { min: 5, max: 8, count: 3 },
+    { min: 9, max: 10, count: 0 },
+  ],
   distribution: roomDistributionSchema.parse({
     questId: "quest:warrens:p008",
     source: "Warrens QUEST FRONT p8",

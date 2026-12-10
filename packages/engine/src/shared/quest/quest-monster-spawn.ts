@@ -17,6 +17,7 @@ import { coveForcedOutsidePoolIds } from "../../cove/quests/forced-monsters";
 import { wormSquashOutsidePoolIds } from "../../warrens/quests/p004-worm-squash";
 import { ringleadersOutsidePoolIds } from "../../warrens/quests/p006-ringleaders";
 import { carrionInfestationOutsidePoolIds } from "../../warrens/quests/p007-carrion-infestation";
+import { baitThemOutOutsidePoolIds } from "../../warrens/quests/p008-bait-them-out";
 
 const cards = questCardsSchema.parse(questCards);
 
@@ -85,6 +86,7 @@ export function questMonsterOutsidePoolInstanceIds(d: DungeonState): readonly st
     ...wormSquashOutsidePoolIds(d),
     ...ringleadersOutsidePoolIds(d),
     ...carrionInfestationOutsidePoolIds(d),
+    ...baitThemOutOutsidePoolIds(d),
   ];
   const plan = readQuestMonsterPlanAtRoom(d);
   if (!plan || !questMonsterDeploymentMatchesPlan(d, plan))

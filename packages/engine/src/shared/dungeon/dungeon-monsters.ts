@@ -8,7 +8,7 @@ import {
 } from "./expedition-room-catalog";
 import { readExpeditionRoomTile } from "./expedition-room-tile";
 import type { ApplyResult, GameState } from "../core/command";
-import { createRng } from "../core/rng";
+import { createRng, rollD10 } from "../core/rng";
 import { spawnMonsters } from "../core/spawn";
 import { curioRoomGuardBattleActive, isGuardedDungeonRoom } from "./dungeon-curio-room";
 import { prepareCurioRoomGuardMonsters } from "../core/curio-room-guard";
@@ -40,6 +40,10 @@ import {
   carrionInfestationObjective,
   prepareCarrionInfestationDeck,
 } from "../../warrens/quests/p007-carrion-infestation";
+import {
+  baitThemOutBattleActive,
+  prepareBaitThemOutDeck,
+} from "../../warrens/quests/p008-bait-them-out";
 
 /** 完整 Common + Ruins（1..DL 累加）一次洗牌，真实抽牌后记录部署，不筛掉缺战斗字段的卡。 */
 export function prepareDungeonMonsters(state: GameState): ApplyResult {
@@ -68,7 +72,7 @@ export function prepareDungeonMonsters(state: GameState): ApplyResult {
   if (
     d.phase !== "awaitingRoom" ||
     d.pending ||
-    room?.cleared ||
+    (room?.cleared && d.baitThemOutRoomId !== d.position) ||
     !isGuardedDungeonRoom(d) ||
     active?.roomId !== d.position ||
     !active?.tileId ||
@@ -138,23 +142,29 @@ export function prepareDungeonMonsters(state: GameState): ApplyResult {
   const localWarrensObjective = warrensObjectiveHasLocalMonsters(d);
   const ringleaders = ringleadersObjective(d);
   const carrionInfestation = carrionInfestationObjective(d);
+  const baitRoll = baitThemOutBattleActive(d) ? rollD10(rng) : undefined;
+  const bait = baitRoll === undefined ? undefined : prepareBaitThemOutDeck(deck, baitRoll);
+  if (bait && bait.selected.length !== bait.reinforcementCount + 1)
+    return refuse("Bait Them Out 的普通或小型增援怪物不足");
   const skipSpawn = (card: import("../core/spawn").SpawnCard) =>
     (localLair && !card.cardId.includes(":weald:")) ||
     (localWarrensObjective && !card.cardId.includes(":warrens:")) ||
     (ringleaders && skipRingleadersLargeMonster(card)) ||
     Boolean(threatSkip?.(card));
   const forcedWorm = wormSquashObjective(d);
-  const deckWithObjective = carrionInfestation
-    ? prepareCarrionInfestationDeck(threatDeck.deck)
-    : ringleaders
-      ? prepareRingleadersDeck(threatDeck.deck)
-      : forcedWorm
-        ? [wormSquashSpawn, ...threatDeck.deck]
-        : threatDeck.deck;
+  const deckWithObjective =
+    bait?.selected ??
+    (carrionInfestation
+      ? prepareCarrionInfestationDeck(threatDeck.deck)
+      : ringleaders
+        ? prepareRingleadersDeck(threatDeck.deck)
+        : forcedWorm
+          ? [wormSquashSpawn, ...threatDeck.deck]
+          : threatDeck.deck);
   if (!deckWithObjective) return refuse("Warrens 目标房缺少任务指定的 Carrion Eater 组件");
   const spawned = spawnMonsters(deckWithObjective, deployment.monsters, { skipSpawn });
   if (spawned.type === "refused") return refuse(spawned.reason);
-  if (spawned.monsters.reduce((n, m) => n + m.stanceSlots, 0) !== 4)
+  if (!bait && spawned.monsters.reduce((n, m) => n + m.stanceSlots, 0) !== 4)
     return refuse("牌堆未填满四姿态，不提交半场部署");
   const missing = spawned.monsters.flatMap((m) => {
     const card = pool.cards.find((c) => c.combatCardId === m.cardId);
@@ -170,10 +180,10 @@ export function prepareDungeonMonsters(state: GameState): ApplyResult {
       ...state,
       dungeon: {
         ...d,
-        cursor: d.cursor + (pool.remaining === null ? deck.length - 1 : 0),
+        cursor: d.cursor + (pool.remaining === null ? deck.length - 1 : 0) + Number(!!bait),
         monsterPool: {
           ...pool,
-          remaining: spawned.remaining.map((m) => m.instanceId),
+          remaining: [...spawned.remaining, ...(bait?.remaining ?? [])].map((m) => m.instanceId),
           discarded: spawned.discarded.map((m) => m.instanceId),
           active: { roomId: d.position, monsters: spawned.monsters, blockedReason },
         },
@@ -183,9 +193,11 @@ export function prepareDungeonMonsters(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: carrionInfestation
-          ? "Carrion Infestation：已部署一只 Large Carrion Eater 和两只 Carrion Eater"
-          : `完整 ${catalog.length} 张怪物池（DL${dungeonLevel}）已抽 ${spawned.drawn - Number(forcedWorm || ringleaders)} 张${forcedWorm ? "；首位部署任务指定的 II 级 Large Carrion Eater" : ""}${ringleaders ? "；先部署 III 级 Swine Skiver 与 II 级 Large Carrion Eater" : ""}${threatDeck.forced ? "；Army of the Dead 首位生成 Bone Captain" : ""}：${blockedReason}`,
+        message: bait
+          ? `Bait Them Out：增援骰 ${baitRoll}，Swine Skiver 与 ${bait.reinforcementCount} 只增援入场`
+          : carrionInfestation
+            ? "Carrion Infestation：已部署一只 Large Carrion Eater 和两只 Carrion Eater"
+            : `完整 ${catalog.length} 张怪物池（DL${dungeonLevel}）已抽 ${spawned.drawn - Number(forcedWorm || ringleaders)} 张${forcedWorm ? "；首位部署任务指定的 II 级 Large Carrion Eater" : ""}${ringleaders ? "；先部署 III 级 Swine Skiver 与 II 级 Large Carrion Eater" : ""}${threatDeck.forced ? "；Army of the Dead 首位生成 Bone Captain" : ""}：${blockedReason}`,
       },
     ],
   };

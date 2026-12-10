@@ -158,6 +158,7 @@ import {
 } from "../dungeon/dungeon-starting-provisions";
 import { useDungeonProvision } from "../dungeon/dungeon-provision-use";
 import { setupForwardCamp } from "../dungeon/dungeon-forward-camp";
+import { baitSwineSkiver } from "../../warrens/quests/bait-swine-skiver";
 import {
   beginReturnToHamlet,
   chooseHamletQuirk,
@@ -396,6 +397,7 @@ type BaseCommand =
   | { readonly type: "rollDungeonProvisions" }
   | { readonly type: "restDungeon"; readonly printedRestBudget?: true | undefined }
   | { readonly type: "setupForwardCamp"; readonly provisionId: string }
+  | { readonly type: "baitSwineSkiver" }
   | { readonly type: "summarizeDungeonQuest" }
   | { readonly type: "startDungeonBattle" }
   | { readonly type: "finishDungeonBattle" }
@@ -844,6 +846,7 @@ function dispatchCommand(
       : rejectBattleCommand(state, "请先完成饰品交还选择");
   if (command.type === "restDungeon") return restDungeon(state, command);
   if (command.type === "setupForwardCamp") return setupForwardCamp(state, command);
+  if (command.type === "baitSwineSkiver") return baitSwineSkiver(state);
   if (state.dungeon?.pending?.id.startsWith("dungeon-rest:"))
     return command.type === "resolveChoice"
       ? restDungeon(state, command)

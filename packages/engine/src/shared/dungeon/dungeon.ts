@@ -395,6 +395,8 @@ export type DungeonState = {
   /** `quest:weald:p002` 击杀 Crone 计数（回村 XP）。 */
   readonly questExceptionCroneKills?: number;
   readonly wormSquashKills?: number;
+  readonly baitThemOutRoomId?: string;
+  readonly baitThemOutKills?: number;
   /** `quest:weald:p003` 已消毒橡树计数（回村 XP）。 */
   readonly disinfectionOakCount?: number;
   readonly disinfectedOakRoomIds?: readonly string[];

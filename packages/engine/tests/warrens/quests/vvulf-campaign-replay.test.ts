@@ -79,7 +79,7 @@ it("公开命令完成两趟普通出征、击败 Vvulf 并进入 II 幕，完�
     log.push(command);
     game = result.state;
   };
-  const embark = (target?: "quest:warrens:p006" | "quest:warrens:p007") => {
+  const embark = (target?: "quest:warrens:p006" | "quest:warrens:p007" | "quest:warrens:p008") => {
     game = normalizeSkillSlots(game, log);
     step({ type: "offerNextQuest" });
     const draw = game.dungeon!.pending!;
@@ -322,7 +322,7 @@ it("公开命令完成两趟普通出征、击败 Vvulf 并进入 II 幕，完�
   });
   game = beforeAdvance;
   log.length = bossLogLength;
-  step({ type: "advanceRuinsAct", warrensLevelTwoQuests: CURRENT_WARRENS_LEVEL_TWO_QUESTS });
+  step({ type: "advanceRuinsAct", warrensLevelTwoQuests: "carrion-infestation-v1" });
   game = prepareHamletDay(game, log, WEALD_NATURAL_ACT_TWO_CAMPAIGN_DRIVE);
   embark("quest:warrens:p007");
   step({ type: "rollDungeonProvisions" });
@@ -411,6 +411,80 @@ it("公开命令完成两趟普通出征、击败 Vvulf 并进入 II 幕，完�
     questId: "quest:warrens:p007",
     clearedRoomIds: [roomId],
     xpPerHero: 1,
+    awarded: true,
+  });
+
+  game = beforeAdvance;
+  log.length = bossLogLength;
+  step({ type: "advanceRuinsAct", warrensLevelTwoQuests: CURRENT_WARRENS_LEVEL_TWO_QUESTS });
+  game = prepareHamletDay(game, log, WEALD_NATURAL_ACT_TWO_CAMPAIGN_DRIVE);
+  embark("quest:warrens:p008");
+  step({ type: "rollDungeonProvisions" });
+  while (game.dungeon?.pending) {
+    const { id, options } = game.dungeon.pending;
+    step({ type: "resolveChoice", choiceId: id, optionId: options[0]!.id });
+  }
+  reload();
+
+  const baitDungeon = game.dungeon!;
+  const emptyRoom = baitDungeon.rooms.find(({ kind }) => kind === "empty")!.id;
+  game = {
+    ...game,
+    dungeon: {
+      ...baitDungeon,
+      position: emptyRoom,
+      rooms: baitDungeon.rooms.map((room) =>
+        room.id === emptyRoom ? { ...room, revealed: true, cleared: true } : room,
+      ),
+    },
+  };
+  const roomCards = new Set<string>();
+  for (let count = 1; count <= 2; count++) {
+    const original = game;
+    const dungeon = game.dungeon!;
+    const food = dungeon.explorationSetup!.provisions.filter(({ face }) => face === "food").length;
+    const expectedRoom = dungeon.roomCards?.deck?.[0];
+    step({ type: "baitSwineSkiver" });
+    expect(applyCommand(original, { type: "baitSwineSkiver" }).state).toEqual(game);
+    expect(game.dungeon?.position).toBe(emptyRoom);
+    expect(game.battle?.encounter).toBeDefined();
+    expect(game.battle?.provisions?.filter(({ face }) => face === "food")).toHaveLength(food - 1);
+    const selected = game.dungeon!.roomCards!.active!.cardId;
+    if (expectedRoom) expect(selected).toBe(expectedRoom);
+    roomCards.add(selected);
+    const battle = game.battle!;
+    expect(
+      battle.entities
+        .filter(({ side }) => side === "monster")
+        .map(({ monsterCardId }) => monsterCardId),
+    ).toContain("monster_medium:warrens:p018");
+    expect(
+      battle.entities
+        .filter(({ side }) => side === "monster")
+        .every(({ stanceSlots }) => stanceSlots === 1),
+    ).toBe(true);
+    const defeated = battle.entities.map((entity) =>
+      entity.side === "monster" ? { ...entity, dead: true, wounds: entity.life! } : entity,
+    );
+    game = endAfterCasualties({
+      state: { ...game, battle: { ...battle, entities: defeated } },
+      events: [],
+    })!.state;
+    step({ type: "finishDungeonBattle" });
+    expect(game.dungeon?.position).toBe(emptyRoom);
+    expect(game.dungeon?.baitThemOutKills).toBe(count);
+    expect(game.dungeon?.baitThemOutRoomId).toBeUndefined();
+    expect(game.dungeon?.monsterPool?.remaining).not.toContain("monster-deck:warrens:p018");
+  }
+  expect(roomCards.size).toBe(2);
+  step({ type: "leaveDungeon" });
+  step({ type: "resolveChoice", choiceId: game.dungeon!.pending!.id, optionId: "agree" });
+  step({ type: "summarizeDungeonQuest" });
+  game = prepareHamlet(game, [], WEALD_NATURAL_ACT_TWO_CAMPAIGN_DRIVE);
+  expect(game.dungeon?.questSummary).toMatchObject({
+    questId: "quest:warrens:p008",
+    swineSkiverKills: 2,
+    xpPerHero: 2,
     awarded: true,
   });
 }, 90_000);

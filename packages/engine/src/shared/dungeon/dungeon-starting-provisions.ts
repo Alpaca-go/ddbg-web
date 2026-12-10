@@ -21,6 +21,7 @@ import { scoutAheadPlanProblem } from "../hamlet/hamlet-scout-ahead";
 import { readFinalBattlePlanAfterDarkestVictory } from "../../core/bosses/darkest/darkest-content";
 import { rejectBattleCommand } from "../battle/battle";
 import { beginCovePurifyProvisionFlip } from "../../cove/quests/p005-purify-the-eldritch-signs-provision-flip";
+import { baitThemOutQuest } from "../../../../data/src/warrens/quests/p008-bait-them-out";
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 
@@ -348,11 +349,19 @@ export function setupDungeonProvisions(
     const questInfo = questStartingProvisionOverflow(completed);
     const potionCount = readQuestStartingPotions(completed);
     const potionItems = potionCount > 0 ? questStartingPotionItems(potionCount) : [];
+    const foodItems =
+      completed.questDistribution?.questId === baitThemOutQuest.id
+        ? Array.from({ length: baitThemOutQuest.startingFood }, (_, index) => ({
+            id: `dungeon-quest-starting-food:${index}`,
+            face: "food" as const,
+          }))
+        : [];
+    const extraItems = [...potionItems, ...foodItems];
     const mergedProvisions: readonly { readonly id: string; readonly face: ProvisionFace }[] =
       questInfo.questItems.length > 0
         ? [...questInfo.provisions, ...questInfo.questItems]
         : (completed.explorationSetup?.provisions ?? []);
-    const overflow = Math.max(0, mergedProvisions.length + potionItems.length - 16);
+    const overflow = Math.max(0, mergedProvisions.length + extraItems.length - 16);
     if (overflow > 0 && !state.inventoryOverflow) {
       return beginProvisionDiscard(
         {
@@ -362,7 +371,7 @@ export function setupDungeonProvisions(
             pending: null,
             provisionDiscard: {
               questItems: questInfo.questItems,
-              extraItems: potionItems,
+              extraItems,
               remaining: overflow,
             },
           },
@@ -371,7 +380,7 @@ export function setupDungeonProvisions(
           ...events,
           {
             type: "dungeonUpdated",
-            message: `开局补给将超过 16：须丢弃 ${overflow} 个既有补给后再加入任务道具与额外 Potion`,
+            message: `开局补给将超过 16：须丢弃 ${overflow} 个既有补给后再加入任务道具与额外${foodItems.length ? "食物" : " Potion"}`,
           },
         ],
       );
@@ -380,7 +389,7 @@ export function setupDungeonProvisions(
       ...completed,
       explorationSetup: {
         ...completed.explorationSetup!,
-        provisions: [...mergedProvisions, ...potionItems],
+        provisions: [...mergedProvisions, ...extraItems],
       },
     };
     const questEvents: GameEvent[] = [
@@ -397,6 +406,14 @@ export function setupDungeonProvisions(
             {
               type: "dungeonUpdated" as const,
               message: `Disinfection：开局额外加入 ${potionItems.length} 枚公共池 Potion`,
+            },
+          ]
+        : []),
+      ...(foodItems.length
+        ? [
+            {
+              type: "dungeonUpdated" as const,
+              message: `Bait Them Out：开局额外获得 ${foodItems.length} 份食物`,
             },
           ]
         : []),
