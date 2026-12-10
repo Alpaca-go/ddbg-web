@@ -271,7 +271,7 @@
             "count": 2
           },
           {
-            "kind": "objective",
+            "kind": "treasure",
             "count": 2
           },
           {
@@ -290,7 +290,7 @@
         "per": 2,
         "cap": 3
       },
-      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"],
+      "pendingConfirmation": ["特殊规则已录入，正式结算待接入"],
       "rulesVerified": false,
       "runtimeReady": false
     },
@@ -334,7 +334,7 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"],
+      "pendingConfirmation": ["特殊规则已录入，正式结算待接入"],
       "rulesVerified": false,
       "runtimeReady": false
     },
@@ -384,7 +384,7 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"],
+      "pendingConfirmation": ["特殊规则已录入，正式结算待接入"],
       "rulesVerified": false,
       "runtimeReady": false
     },
@@ -415,7 +415,7 @@
             "count": 2
           },
           {
-            "kind": "objective",
+            "kind": "treasure",
             "count": 1
           },
           {
@@ -434,7 +434,7 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"],
+      "pendingConfirmation": ["特殊规则已录入，正式结算待接入"],
       "rulesVerified": false,
       "runtimeReady": false
     },
@@ -465,19 +465,15 @@
           },
           {
             "kind": "curio",
-            "count": 1
-          },
-          {
-            "kind": "empty",
-            "count": 1
-          },
-          {
-            "kind": "lair",
             "count": 2
           },
           {
-            "kind": "trap",
+            "kind": "lair",
             "count": 3
+          },
+          {
+            "kind": "trap",
+            "count": 2
           }
         ],
         "randomSlots": 0
@@ -487,7 +483,7 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["特殊规则已按 Kyries 续审稿录入；房间分布专属图标待印核"],
+      "pendingConfirmation": ["特殊规则已录入，正式结算待接入"],
       "rulesVerified": false,
       "runtimeReady": false
     }

@@ -13,7 +13,7 @@ export const deepInTheWarrensQuest = {
     source: "Warrens QUEST FRONT p11",
     counts: [
       { kind: "curio", count: 2 },
-      { kind: "objective", count: 2 },
+      { kind: "treasure", count: 2 },
       { kind: "lair", count: 2 },
       { kind: "trap", count: 2 },
     ],

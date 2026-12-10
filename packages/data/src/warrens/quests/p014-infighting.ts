@@ -13,7 +13,7 @@ export const infightingQuest = {
     source: "Warrens QUEST FRONT p14",
     counts: [
       { kind: "empty", count: 2 },
-      { kind: "objective", count: 1 },
+      { kind: "treasure", count: 1 },
       { kind: "lair", count: 3 },
       { kind: "trap", count: 2 },
     ],

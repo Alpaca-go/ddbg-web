@@ -64,7 +64,31 @@ export const WARRENS_LEVEL_TWO_MONSTER_INSTANCES = levelTwoReferences.map(({ pag
   };
 });
 
-export function warrensCommonMonsterInstances(core: readonly MonsterPoolCard[], level: 1 | 2) {
+const skiver = approvedWarrensCombatCard("monster_medium:warrens:p018");
+if (skiver.level !== 3 || !skiver.type_position_tags?.includes("Back"))
+  throw new Error("Warrens III 级 Swine Skiver 需要核准的后排战斗卡");
+
+const levelThreeInstances = skiver.pages.map((page) => ({
+  instanceId: `monster-deck:warrens:p${String(page).padStart(3, "0")}`,
+  cardId: skiver.id,
+  edge: "back" as const,
+  stanceSlots: 1 as const,
+  verified: true as const,
+}));
+
+const localInstances = {
+  "mixed-v1": { level: 1, cards: WARRENS_LEVEL_ONE_MONSTER_INSTANCES },
+  "level-two-v1": { level: 2, cards: WARRENS_LEVEL_TWO_MONSTER_INSTANCES },
+  "level-three-v1": { level: 3, cards: levelThreeInstances },
+} as const;
+
+export type WarrensMonsterPoolVersion = keyof typeof localInstances;
+
+export function readWarrensLocalMonsterPool(version: WarrensMonsterPoolVersion | undefined) {
+  return version && Object.hasOwn(localInstances, version) ? localInstances[version] : undefined;
+}
+
+export function warrensCommonMonsterInstances(core: readonly MonsterPoolCard[], level: 1 | 2 | 3) {
   const commonIds = new Set(
     core
       .filter((card) => card.location === "common" && card.level === level)
@@ -83,7 +107,7 @@ export function warrensCommonMonsterInstances(core: readonly MonsterPoolCard[], 
 export function createWarrensMonsterPoolState(input: {
   readonly contentPacks: readonly ContentPackId[];
   readonly core: readonly MonsterPoolCard[];
-  readonly level: 1 | 2;
+  readonly level: 1 | 2 | 3;
 }) {
   if (!normalizeContentPacks(input.contentPacks).includes("warrens"))
     throw new Error("Warrens 内容包未启用");
@@ -93,6 +117,7 @@ export function createWarrensMonsterPoolState(input: {
     cards: core,
     location: "warrens" as const,
     ...(input.level === 2 ? { warrensSourceVersion: "level-two-v1" as const } : {}),
+    ...(input.level === 3 ? { warrensSourceVersion: "level-three-v1" as const } : {}),
     remaining: null,
     discarded: [],
     active: null,

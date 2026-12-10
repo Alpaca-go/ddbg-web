@@ -1,5 +1,11 @@
 # Warrens 开发计划
 
+## 2026-12-11 Warrens III 级怪物池与任务底栏
+
+- 按 Warrens 规则书第 3 页的地点组牌规则，以及中型怪物正面 p18／p19 的 Back 标识，III 级地点牌堆由同级通用怪物和两张 Swine Skiver 组成。两张牌各有独立实例，共用核准战斗卡，从后排占一格。出征目录、实例反查和普通战斗准入已支持该版本。
+- 对照任务正面 p11–15 与核心规则书第 15 页。Deep in the Warrens 的两枚目标房改为宝藏房，Infighting 的一枚目标房改为宝藏房，Drums of Doom 改为 1 暗房、2 奇物、3 巢穴、2 陷阱。Alpha Swine 与 Foul Arsenal 的底栏、五张牌的 XP 行均与卡面一致。发布构建逐张核对分布和 XP。
+- 五张任务仍待各自特殊规则接线后开放。下一批从 Deep in the Warrens 的离房弃补给与 II→III 升幕任务池开始。本批重新生成了数据，按 Kyries 要求未运行测试、类型检查、lint 或生产构建。
+
 ## 2026-12-11 Brigand Vvulf II
 
 - 核对 Warrens 大型怪物正面 p3、Boss Abilities 正面 p2／p5 和背面 p5。按 Warrens 规则书第 3 页的 Vvulf 开战布置，12 号房由 Vvulf II 从进攻姿态独自开战，洗入两张怪物先攻，每轮行动两次。战斗卡为 88 Life、1 Dodge。

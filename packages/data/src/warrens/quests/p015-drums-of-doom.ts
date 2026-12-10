@@ -13,10 +13,9 @@ export const drumsOfDoomQuest = {
     source: "Warrens QUEST FRONT p15",
     counts: [
       { kind: "dark", count: 1 },
-      { kind: "curio", count: 1 },
-      { kind: "empty", count: 1 },
-      { kind: "lair", count: 2 },
-      { kind: "trap", count: 3 },
+      { kind: "curio", count: 2 },
+      { kind: "lair", count: 3 },
+      { kind: "trap", count: 2 },
     ],
   }),
 } as const;

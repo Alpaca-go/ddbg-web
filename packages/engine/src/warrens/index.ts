@@ -45,10 +45,7 @@ import {
   beginMonsterTurnWarrensRottenFood,
 } from "./rooms/room-effects-runtime";
 import { resolveWarrensRoomTurnEnd } from "./rooms/encounter";
-import {
-  WARRENS_LEVEL_ONE_MONSTER_INSTANCES,
-  WARRENS_LEVEL_TWO_MONSTER_INSTANCES,
-} from "./monsters/monster-pool";
+import { readWarrensLocalMonsterPool } from "./monsters/monster-pool";
 import { prepareWormSquashBattleCatalog, recordWormSquashKill } from "./quests/p004-worm-squash";
 import { prepareRingleadersBattleCatalog } from "./quests/p006-ringleaders";
 import {
@@ -171,16 +168,12 @@ export function registerWarrensPackHooks(): void {
       ...recordBaitThemOutKill(context),
     }),
     checkMonsterLevelAllowance: (d, spawn, card) => {
-      const version = d.monsterPool?.warrensSourceVersion;
-      const instances =
-        version === "level-two-v1"
-          ? WARRENS_LEVEL_TWO_MONSTER_INSTANCES
-          : WARRENS_LEVEL_ONE_MONSTER_INSTANCES;
+      const local = readWarrensLocalMonsterPool(d.monsterPool?.warrensSourceVersion);
       if (
         !warrensPackSelected(d.contentPacks) ||
         d.monsterPool?.location !== "warrens" ||
-        version === undefined ||
-        !instances.some(
+        !local ||
+        !local.cards.some(
           (instance) =>
             instance.instanceId === spawn.instanceId &&
             instance.cardId === card.id &&
@@ -189,9 +182,7 @@ export function registerWarrensPackHooks(): void {
         )
       )
         return null;
-      return version === "level-two-v1"
-        ? { kind: "local", expectedLevel: 2, higherApproved: true }
-        : { kind: "local", expectedLevel: 1, higherApproved: false };
+      return { kind: "local", expectedLevel: local.level, higherApproved: local.level > 1 };
     },
     selectRoomTile: (d, roomCard, tileId) => {
       const warrensCard = warrensRoomCardFromUnknown(roomCard);
