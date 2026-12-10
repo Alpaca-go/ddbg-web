@@ -29,16 +29,7 @@ const levelTwoXp = {
 
 const rows = [
   [6, 2, "Ringleaders", 12, null, "swineSkiverSlain", 1, []],
-  [
-    7,
-    2,
-    "Carrion Infestation",
-    4,
-    null,
-    "objectiveCleared",
-    1,
-    ["目标房怪物替换、战斗提前结束与先攻接续待接通"],
-  ],
+  [7, 2, "Carrion Infestation", 4, null, "objectiveCleared", 1, []],
   [
     8,
     2,
@@ -192,7 +183,7 @@ export function buildWarrensHigherQuests(raw: RawFile) {
       xp: { subject, per, cap: 3 as const },
       pendingConfirmation: [...pending],
       rulesVerified: pending.length === 0,
-      runtimeReady: page === 6 || page === 9,
+      runtimeReady: [6, 7, 9].includes(page),
     };
   });
   return warrensHigherQuestsSchema.parse({ schema: "ddbg-warrens-higher-quests-v1", cards });

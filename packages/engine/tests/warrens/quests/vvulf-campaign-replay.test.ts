@@ -10,7 +10,7 @@ import {
   combatCardIdForPoolInstance,
   dungeonMonsterPoolThrough,
 } from "../../../src/shared/core/monster-pool-runtime";
-import { endAfterCasualties } from "../../../src/shared/dungeon/encounter";
+import { endAfterCasualties, removeCasualties } from "../../../src/shared/dungeon/encounter";
 import { createCampaignQuest } from "../../../src/shared/hamlet/campaign-entry";
 import { drawInitialQuestOffers } from "../../../src/shared/hamlet/initial-quest-draw";
 import { createCompactQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
@@ -79,12 +79,12 @@ it("公开命令完成两趟普通出征、击败 Vvulf 并进入 II 幕，完�
     log.push(command);
     game = result.state;
   };
-  const embark = (ringleaders = false) => {
+  const embark = (target?: "quest:warrens:p006" | "quest:warrens:p007") => {
     game = normalizeSkillSlots(game, log);
     step({ type: "offerNextQuest" });
     const draw = game.dungeon!.pending!;
     if (draw.id.startsWith("hamlet-quest-draw:")) {
-      const mode = ringleaders ? "hamlet-quest-draw:warrens-two" : drawMode;
+      const mode = target ? "hamlet-quest-draw:warrens-two" : drawMode;
       const option = draw.options.find(({ id }) => id === mode) ?? draw.options[0]!;
       step({ type: "resolveChoice", choiceId: draw.id, optionId: option.id });
     }
@@ -92,7 +92,7 @@ it("公开命令完成两趟普通出征、击败 Vvulf 并进入 II 幕，完�
     step({
       type: "resolveChoice",
       choiceId: offer.id,
-      optionId: ringleaders ? "quest:warrens:p006" : pick(offer.options.map(({ id }) => id)),
+      optionId: target ?? pick(offer.options.map(({ id }) => id)),
       bossEdgeRooms: true,
     });
   };
@@ -234,9 +234,9 @@ it("公开命令完成两趟普通出征、击败 Vvulf 并进入 II 幕，完�
 
   game = beforeAdvance;
   log.length = bossLogLength;
-  step({ type: "advanceRuinsAct", warrensLevelTwoQuests: CURRENT_WARRENS_LEVEL_TWO_QUESTS });
+  step({ type: "advanceRuinsAct", warrensLevelTwoQuests: "ringleaders-v1" });
   game = prepareHamletDay(game, log, WEALD_NATURAL_ACT_TWO_CAMPAIGN_DRIVE);
-  embark(true);
+  embark("quest:warrens:p006");
   expect(game.dungeon).toMatchObject({
     campaignLevel: 2,
     questDistribution: { questId: "quest:warrens:p006" },
@@ -318,6 +318,99 @@ it("公开命令完成两趟普通出征、击败 Vvulf 并进入 II 幕，完�
     clearedRoomIds: [...objectiveIds].sort(),
     xpPerHero: 3,
     stagecoachXp: 3,
+    awarded: true,
+  });
+  game = beforeAdvance;
+  log.length = bossLogLength;
+  step({ type: "advanceRuinsAct", warrensLevelTwoQuests: CURRENT_WARRENS_LEVEL_TWO_QUESTS });
+  game = prepareHamletDay(game, log, WEALD_NATURAL_ACT_TWO_CAMPAIGN_DRIVE);
+  embark("quest:warrens:p007");
+  step({ type: "rollDungeonProvisions" });
+  while (game.dungeon?.pending) {
+    const { id, options } = game.dungeon.pending;
+    step({ type: "resolveChoice", choiceId: id, optionId: options[0]!.id });
+  }
+  expect(game.dungeon?.phase).toBe("ready");
+  reload();
+
+  const dungeon = game.dungeon!;
+  const roomId = dungeon.rooms.find(({ kind }) => kind === "objective")!.id;
+  game = {
+    ...game,
+    dungeon: {
+      ...dungeon,
+      position: roomId,
+      phase: "awaitingRoom",
+      rooms: dungeon.rooms.map((room) => (room.id === roomId ? { ...room, revealed: true } : room)),
+    },
+  };
+  step({ type: "prepareDungeonBattle" });
+  step({ type: "prepareDungeonMonsters" });
+  step({ type: "startDungeonBattle" });
+  step({ type: "startBattle" });
+  const originals = game.battle!.entities.filter(({ side }) => side === "monster");
+  expect(originals.map(({ monsterCardId }) => monsterCardId)).toEqual([
+    "monster_large:warrens:p008",
+    "monster_medium:warrens:p013",
+    "monster_medium:warrens:p013",
+  ]);
+  const large = originals[0]!;
+  game = {
+    ...game,
+    battle: {
+      ...game.battle!,
+      encounter: { ...game.battle!.encounter!, actedIds: [large.id] },
+    },
+  };
+  const kill = (ids: readonly string[]) => {
+    const b = game.battle!;
+    const entities = b.entities.map((entity) =>
+      ids.includes(entity.id) ? { ...entity, dead: true, wounds: entity.life! } : entity,
+    );
+    const result = removeCasualties(
+      { state: { ...game, battle: { ...b, entities } }, events: [] },
+      ids,
+    );
+    expect(result.events).not.toContainEqual(expect.objectContaining({ type: "commandRefused" }));
+    game = result.state;
+    expect(game.battle?.encounter).toEqual(b.encounter);
+    expect(game.battle?.rngCursor).toBe(b.rngCursor);
+    for (const id of ids) {
+      const before = b.entities.find((entity) => entity.id === id)!;
+      expect(game.battle?.entities.find((entity) => entity.id === id)).toMatchObject({
+        areaId: before.areaId,
+        stance: before.stance,
+        stanceSlots: 1,
+        wounds: 0,
+        dead: false,
+      });
+    }
+    return endAfterCasualties(result);
+  };
+  expect(kill([large.id])).toBeNull();
+  expect(game.battle?.entities.find(({ id }) => id === large.id)?.monsterCardId).toBe(
+    "monster_medium:warrens:p013",
+  );
+  const won = kill(originals.map(({ id }) => id))!;
+  expect(won.state.battle?.encounter?.turn).toEqual({ type: "finished", outcome: "victory" });
+  expect(
+    won.state.battle?.entities
+      .filter(({ side, dead }) => side === "monster" && !dead)
+      .map(({ monsterCardId }) => monsterCardId),
+  ).toEqual(["monster_medium:p031", "monster_medium:p031", "monster_medium:p031"]);
+  game = won.state;
+  step({ type: "finishDungeonBattle" });
+  expect(game.dungeon?.monsterPool?.remaining).toContain(large.id);
+  expect(game.dungeon?.monsterPool?.remaining).not.toContain(originals[1]!.id);
+  expect(game.dungeon?.monsterPool?.remaining).not.toContain(originals[2]!.id);
+  step({ type: "leaveDungeon" });
+  step({ type: "resolveChoice", choiceId: game.dungeon!.pending!.id, optionId: "agree" });
+  step({ type: "summarizeDungeonQuest" });
+  game = prepareHamlet(game, [], WEALD_NATURAL_ACT_TWO_CAMPAIGN_DRIVE);
+  expect(game.dungeon?.questSummary).toMatchObject({
+    questId: "quest:warrens:p007",
+    clearedRoomIds: [roomId],
+    xpPerHero: 1,
     awarded: true,
   });
 }, 90_000);

@@ -1,5 +1,6 @@
 import { WHITE_CELL_STALK } from "../../../../data/src/core/bosses/mammoth-cyst/mammoth-cyst";
 import { ringleadersSkiverDefeated } from "../../warrens/quests/p006-ringleaders";
+import { carrionInfestationOnlyMaggotsRemain } from "../../warrens/quests/p007-carrion-infestation";
 import { chainSwinePrinceAfterWilburRiposte } from "../../warrens/bosses/swine-prince/swine-prince-i-combat-runtime";
 import {
   clearShufflingHorrorCompanions,
@@ -733,6 +734,8 @@ export function endAfterCasualties(result: ApplyResult): ApplyResult | null {
   }
   if (ringleadersSkiverDefeated(result.state))
     return finishBattle(result.state, "victory", result.events, "Swine Skiver 已击杀，战斗胜利");
+  if (carrionInfestationOnlyMaggotsRemain(result.state))
+    return finishBattle(result.state, "victory", result.events, "只剩 Maggot，目标房已占领");
   return monstersDefeated && !packPreventsVictoryOnAllMonstersDefeated(result.state)
     ? finishBattle(result.state, "victory", result.events)
     : null;

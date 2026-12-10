@@ -125,7 +125,9 @@ export const savedCommandSchema = z.union([
   }),
   commandObject({
     type: z.literal("advanceRuinsAct"),
-    warrensLevelTwoQuests: z.literal([true, CURRENT_WARRENS_LEVEL_TWO_QUESTS]).optional(),
+    warrensLevelTwoQuests: z
+      .literal([true, "ringleaders-v1", CURRENT_WARRENS_LEVEL_TWO_QUESTS])
+      .optional(),
   }),
   commandObject({ type: z.literal("enterDarkestDungeon") }),
   commandObject({ type: z.literal("useCoreTrinket"), ...actor, cardId: z.enum(CORE_TRINKET_IDS) }),

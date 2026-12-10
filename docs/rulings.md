@@ -3845,6 +3845,12 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **修订**（Kyries，2026-12-10）。核心包的 Brigand Bloodletter、Brigand Cutthroat、Brigand Fusilier、Brigand Raider 和 Brigand Hunter 都属于 Brigand Ambush 的范围。任一核心包 Brigand 在战斗中生成均可触发威胁，同批生成一只或多只时，每名英雄只承受一次 Mark 1t。由 Brigand Vvulf 召唤时，怪物等级必须小于或等于 Vvulf 自身等级，并遵循技能指定的召唤对象。
 - **来源**：Warrens Boss Abilities 背面 p4 的 Brigand Ambush，地牢侧地点边界见 [R-273](#r-273跨地点迫近威胁的地牢侧能力边界)。
 
+### Q-WARRENS-49：Carrion Infestation 的原位替换与先攻
+
+- **已印核**：Warrens 任务正面 p7 规定，目标房开战部署一只 Large Carrion Eater 与两只 Carrion Eater。战斗中大型种阵亡立即替换为普通种，普通种阵亡立即替换为 Maggot，只剩 Maggot 时占领房间并结束战斗。每清一间目标房得 1 XP。
+- **确认**（Kyries，2026-12-10）：替代者在阵亡怪物的当前区域和姿态原位入场，沿用该怪物本轮的行动资格。已行动的不能再行动，尚未行动的保留机会，先攻牌序保持原样。大型种替换为普通种后释放原本占用的额外空间和姿态格。
+- **来源**：Warrens 任务正面 p7 的替换规则。核心规则书第 17 页用于开场部署。
+
 > 注：以下四条 Cove 扩展裁定原在 `cove` 分支按 `Q-193`–`Q-196` 编号，与上文主线核心盒的 `Q-193`–`Q-196`（已分别结案为 R-276–R-278）存在历史并号；保留原标题以维持既有文档与锚点兼容。
 
 ### Q-193

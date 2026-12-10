@@ -8,6 +8,11 @@ export const carrionInfestationQuest = {
   roomsPerXp: 1,
   maxRooms: 3,
   expeditionRegion: "warrens" as const,
+  objectiveMonsters: {
+    largeCarrionEaterId: "monster_large:warrens:p008",
+    carrionEaterId: "monster_medium:warrens:p013",
+    initialCarrionEaterCount: 2,
+  },
   distribution: roomDistributionSchema.parse({
     questId: "quest:warrens:p007",
     source: "Warrens QUEST FRONT p7",

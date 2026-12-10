@@ -1,4 +1,4 @@
-import { CURRENT_WARRENS_LEVEL_TWO_QUESTS } from "../../../../data/src/shared/quests/basic-quests";
+import { formalWarrensLevelTwoQuestIds } from "../../../../data/src/shared/quests/basic-quests";
 import { ringleadersQuest } from "../../../../data/src/warrens/quests/p006-ringleaders";
 import type { GameState } from "../../shared/core/command";
 import type { DungeonBattleMonsterCard } from "../../shared/core/dungeon-battle-pack-hooks";
@@ -11,7 +11,9 @@ const skiverSpawn: SpawnCard = { ...skiver, verified: true };
 
 export function ringleadersObjective(d: DungeonState): boolean {
   return (
-    d.warrensLevelTwoQuests === CURRENT_WARRENS_LEVEL_TWO_QUESTS &&
+    formalWarrensLevelTwoQuestIds(d.warrensLevelTwoQuests).some(
+      (id) => id === ringleadersQuest.id,
+    ) &&
     d.questDistribution?.questId === ringleadersQuest.id &&
     d.monsterPool?.warrensSourceVersion === "level-two-v1" &&
     d.explorationSetup?.dungeonLevel === ringleadersQuest.level &&

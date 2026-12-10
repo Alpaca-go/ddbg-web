@@ -100,9 +100,9 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["目标房怪物替换、战斗提前结束与先攻接续待接通"],
-      "rulesVerified": false,
-      "runtimeReady": false
+      "pendingConfirmation": [],
+      "rulesVerified": true,
+      "runtimeReady": true
     },
     {
       "id": "quest:warrens:p008",

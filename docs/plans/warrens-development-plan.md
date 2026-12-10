@@ -1,5 +1,11 @@
 # Warrens 开发计划
 
+## 2026-12-10 Carrion Infestation 目标房
+
+- 复核 Warrens 任务正面 p7。目标房从 II 级牌堆取 p16 参考实例部署 Large Carrion Eater，再用两张 I 级 Carrion Eater 任务组件填满姿态。普通房沿用原房间牌堆。定向测试覆盖四个姿态位、指定实例及未入场牌保留。
+- [Q-WARRENS-49](../rulings.md#q-warrens-49carrion-infestation-的原位替换与先攻) 确认战中 Large Carrion Eater → Carrion Eater → Maggot 在原区域、原姿态立即替换，沿用本轮行动资格。只剩活着的 Maggot 时立即获胜，每清一间目标房得 1 XP。新 I→II 升幕可抽到 p7，原有两种 II 级任务池版本按原序重放。
+- 战役命令严格重放到出征、补给完成。受控目标房测试验证原位替换、同批替换、先攻和 RNG 游标、只剩 Maggot 时获胜、组件回收和回村发放 1 XP。30 个 Warrens 定向文件共 137 项通过，两条网页冒烟无重试通过，lint 和生产构建通过。下一步处理 p8《Bait Them Out》的食物诱敌、随机房间和专属部署，然后接 p10。
+
 ## 2026-12-10 Ringleaders 09 号目标房
 
 - Warrens 任务正面 p6 的三个目标房都使用 09 号 Foul Throne。按核心规则书第 17 页及中型怪物正面 p18 的 Back 标记，III 级 Swine Skiver 占支援端一格。II 级 Large Carrion Eater 用当地牌堆的 p16 参考实例，按大型怪物正面 p8 从进攻端占两格。剩下一格从同级地点牌堆随机补一只普通或小型怪物。按核心规则书第 25 页回收牌套，下一间目标房可复用同一批组件。

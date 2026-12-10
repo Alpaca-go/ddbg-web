@@ -1,9 +1,14 @@
 import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 import { wormSquashQuest } from "../../../../data/src/warrens/quests/p004-worm-squash";
 import { ringleadersQuest } from "../../../../data/src/warrens/quests/p006-ringleaders";
+import { carrionInfestationQuest } from "../../../../data/src/warrens/quests/p007-carrion-infestation";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { wormSquashOutsidePoolIds } from "./p004-worm-squash";
 import { ringleadersDeploymentMatches, ringleadersObjective } from "./p006-ringleaders";
+import {
+  carrionInfestationDeploymentMatches,
+  carrionInfestationObjective,
+} from "./p007-carrion-infestation";
 
 export function warrensObjectiveHasLocalMonsters(dungeon: DungeonState): boolean {
   if (dungeon.rooms.find((room) => room.id === dungeon.position)?.kind !== "objective")
@@ -17,6 +22,12 @@ export function warrensObjectiveHasLocalMonsters(dungeon: DungeonState): boolean
 export function warrensObjectiveDeploymentHold(dungeon: DungeonState): string | undefined {
   if (dungeon.rooms.find((room) => room.id === dungeon.position)?.kind !== "objective")
     return undefined;
+  if (
+    dungeon.questDistribution?.questId === carrionInfestationQuest.id &&
+    (!carrionInfestationObjective(dungeon) ||
+      (dungeon.monsterPool?.active && !carrionInfestationDeploymentMatches(dungeon)))
+  )
+    return "Carrion Infestation 的目标房需要一只 Large Carrion Eater 和两只 Carrion Eater";
   if (
     dungeon.questDistribution?.questId === ringleadersQuest.id &&
     (!ringleadersObjective(dungeon) ||

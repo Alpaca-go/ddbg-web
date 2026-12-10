@@ -49,6 +49,10 @@ import {
 } from "./monsters/monster-pool";
 import { prepareWormSquashBattleCatalog, recordWormSquashKill } from "./quests/p004-worm-squash";
 import { prepareRingleadersBattleCatalog } from "./quests/p006-ringleaders";
+import {
+  prepareCarrionInfestationBattleCatalog,
+  replaceCarrionInfestationCasualties,
+} from "./quests/p007-carrion-infestation";
 
 export function registerWarrensBosses() {
   ensureSwinePrinceIBossScriptRegistered();
@@ -118,6 +122,7 @@ export function registerWarrensPackHooks(): void {
           side === "monster" && !dead && monsterCardId ? [monsterCardId] : [],
         ) ?? [],
       ),
+    beforeRemoveCasualties: replaceCarrionInfestationCasualties,
     clearCompanionCasualties: (result, ids) => {
       const flesh = settleFleshIOneBodyCasualties(result, ids);
       return clearVvulfCompanions(flesh.result, flesh.ids);
@@ -149,7 +154,8 @@ export function registerWarrensPackHooks(): void {
     finishBossBattle: finishActiveWarrensBossBattle,
     prepareBattleCatalog: (d, spawns, catalog) =>
       prepareWormSquashBattleCatalog(d, spawns, catalog) ??
-      prepareRingleadersBattleCatalog(d, spawns, catalog),
+      prepareRingleadersBattleCatalog(d, spawns, catalog) ??
+      prepareCarrionInfestationBattleCatalog(d, spawns, catalog),
     patchDungeonOnBattleFinish: recordWormSquashKill,
     checkMonsterLevelAllowance: (d, spawn, card) => {
       const version = d.monsterPool?.warrensSourceVersion;
