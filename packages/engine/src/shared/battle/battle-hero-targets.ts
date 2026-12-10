@@ -31,8 +31,11 @@ import { beforeTargetShuffle } from "./battle-target-pressure";
 import { beginHeroTrinketWindow } from "./battle-trinket-ability";
 import type { HeroTrinketAttack } from "./battle-trinket-ability";
 import type { HeroSkillTrinketWindow } from "../../../../data/src/core/heroes/hero-skill-trinkets";
-import { chainSwinePrinceIEnragedDestructionAfterHeroSkill } from "../../warrens/bosses/swine-prince/swine-prince-i-combat-runtime";
-import { withFleshOneBodyPoolState } from "../../warrens/bosses/flesh/flesh-i-combat-runtime";
+import {
+  chainSwinePrinceIEnragedDestructionAfterHeroSkill,
+  usesSwinePrinceRoomSetup,
+} from "../../warrens/bosses/swine-prince/swine-prince-i-combat-runtime";
+import { settleFleshHeroTargetWounds } from "../../warrens/bosses/flesh/flesh-i-combat-runtime";
 import { withAncestor1ReflectionsGuardEntities } from "../../core/bosses/ancestor/ancestor1-reflections-guard";
 import { chainGestatingHeartIchorAfterHeroSkill } from "../../core/bosses/final/gestating-heart-ichor";
 import { absoluteNothingnessTargetRefusal } from "../../core/bosses/ancestor/ancestor2-absolute-nothingness";
@@ -282,10 +285,7 @@ export function playHeroSkillTargets(
     settled.state,
     settled.state.battle!.entities,
   );
-  const statuses = withFleshOneBodyPoolState(
-    { ...settled.state.battle!, entities: guardedEntities },
-    guardedEntities,
-  );
+  const statuses = settleFleshHeroTargetWounds(settled.state, guardedEntities);
   const event: HeroSkillTargetsResolvedEvent = {
     ...(resume?.announced ? { phase: "afterOwn" as const } : {}),
     type: "heroSkillTargetsResolved",
@@ -355,6 +355,8 @@ export function playHeroSkillTargets(
           roll,
           resolution: success,
         },
-        casualtyIds,
+        usesSwinePrinceRoomSetup(state)
+          ? newlyDefeatedIds(battle, chained.state.battle!.entities)
+          : casualtyIds,
       );
 }

@@ -1,5 +1,8 @@
 import type { BattleEntity, BattleState, OneBodyLifePool } from "../../../shared/battle/battle";
-import type { ApplyResult, GameState } from "../../../shared/core/command";
+import { distance } from "../../../shared/battle/battle";
+import type { ApplyResult, GameEvent, GameState } from "../../../shared/core/command";
+import { createRng } from "../../../shared/core/rng";
+import { compareCodeUnits } from "../../../shared/core/stable-json";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
 import { runBossHook } from "../../../core/bosses/hooks";
 import { resolveEncounterBossScriptId } from "../../../core/bosses/encounter-rules";
@@ -26,6 +29,67 @@ const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 export function usesFleshIRoomSetup(state: GameState): boolean {
   const active = state.dungeon?.roomCards?.active;
   return active?.cardId === "room:warrens:11" && active.tileId === "room_tile:warrens:11";
+}
+
+export function moveOtherFleshPartsAtTurnEnd(
+  state: GameState,
+  actorId: string,
+  events: readonly GameEvent[],
+): ApplyResult {
+  const battle = state.battle;
+  const actor = battle?.entities.find((entity) => entity.id === actorId);
+  if (
+    !battle ||
+    !usesFleshIRoomSetup(state) ||
+    actor?.dead ||
+    actor?.oneBodyPoolId !== FLESH_I_ONE_BODY_POOL_ID
+  )
+    return { state, events };
+
+  const parts = battle.entities
+    .filter(
+      (entity) =>
+        !entity.dead && entity.id !== actorId && entity.oneBodyPoolId === actor.oneBodyPoolId,
+    )
+    .sort((a, b) => STANCES.indexOf(a.stance!) - STANCES.indexOf(b.stance!));
+  let entities = battle.entities;
+  let rngCursor = battle.rngCursor;
+  const moves: GameEvent[] = [];
+  for (const part of parts) {
+    const steps = distance(battle.areas, part.areaId, actor.areaId);
+    if (steps === null || steps === 0) continue;
+    const area = battle.areas.find((entry) => entry.id === part.areaId)!;
+    const candidates = area.adjacent
+      .filter((id) => {
+        if (distance(battle.areas, id, actor.areaId) !== steps - 1) return false;
+        const capacity = battle.areas.find((entry) => entry.id === id)?.capacity ?? 0;
+        const occupied = entities
+          .filter((entry) => !entry.dead && entry.areaId === id)
+          .reduce((sum, entry) => sum + (entry.side === "hero" ? 1 : (entry.stanceSlots ?? 1)), 0);
+        return occupied < capacity;
+      })
+      .sort(compareCodeUnits);
+    if (!candidates.length) continue;
+    let destination = candidates[0]!;
+    if (candidates.length > 1) {
+      const rng = createRng(state.seed);
+      for (let i = 0; i < rngCursor; i += 1) rng.next();
+      destination = candidates[Math.floor(rng.next() * candidates.length)]!;
+      rngCursor += 1;
+    }
+    entities = entities.map((entity) =>
+      entity.id === part.id ? { ...entity, areaId: destination } : entity,
+    );
+    moves.push({
+      type: "dungeonUpdated",
+      message: `One Body：${part.id} 向 ${actorId} 移动至 ${destination}`,
+    });
+  }
+  if (!moves.length) return { state, events };
+  return {
+    state: { ...state, battle: { ...battle, entities, rngCursor } },
+    events: [...events, ...moves],
+  };
 }
 
 export function readFleshIOneBodyPartBattleStartPlan(
@@ -98,16 +162,17 @@ function fleshEntities(battle: BattleState): readonly BattleEntity[] {
 export function reconcileFleshOneBodyPools(
   battle: BattleState,
   entities: readonly BattleEntity[],
+  sharedWounds?: number,
 ): readonly BattleEntity[] {
   const flesh = entities.filter(
     (entity) => entity.side === "monster" && entity.oneBodyPoolId === FLESH_I_ONE_BODY_POOL_ID,
   );
   if (flesh.length === 0) return entities;
-  const maxWounds = Math.max(...flesh.map((entity) => entity.wounds));
+  const wounds = sharedWounds ?? Math.max(...flesh.map((entity) => entity.wounds));
   const stored = battle.oneBodyPools?.[FLESH_I_ONE_BODY_POOL_ID];
   const life = stored?.life ?? flesh.find((entity) => entity.life !== undefined)?.life ?? null;
   if (life === null) return entities;
-  const pool = { life, wounds: maxWounds };
+  const pool = { life, wounds };
   const dead = pool.wounds >= pool.life;
   return entities.map((entity) => {
     if (entity.oneBodyPoolId !== FLESH_I_ONE_BODY_POOL_ID) return entity;
@@ -123,8 +188,9 @@ export function reconcileFleshOneBodyPools(
 export function withFleshOneBodyPoolState(
   battle: BattleState,
   entities: readonly BattleEntity[],
+  sharedWounds?: number,
 ): BattleState {
-  const synced = reconcileFleshOneBodyPools(battle, entities);
+  const synced = reconcileFleshOneBodyPools(battle, entities, sharedWounds);
   const flesh = synced.filter((entity) => entity.oneBodyPoolId === FLESH_I_ONE_BODY_POOL_ID);
   if (flesh.length === 0) return { ...battle, entities: synced };
   const member = flesh[0]!;
@@ -138,6 +204,21 @@ export function withFleshOneBodyPoolState(
     entities: synced,
     oneBodyPools: { ...battle.oneBodyPools, [FLESH_I_ONE_BODY_POOL_ID]: pool },
   };
+}
+
+/** 共骰逐名结算后，将每个部位实际增加的伤口写入同一生命池。 */
+export function settleFleshHeroTargetWounds(
+  state: GameState,
+  entities: readonly BattleEntity[],
+): BattleState {
+  const battle = state.battle!;
+  const pool = battle.oneBodyPools?.[FLESH_I_ONE_BODY_POOL_ID];
+  if (!usesFleshIRoomSetup(state) || !pool) return withFleshOneBodyPoolState(battle, entities);
+
+  const total = entities
+    .filter((entity) => entity.oneBodyPoolId === FLESH_I_ONE_BODY_POOL_ID)
+    .reduce((sum, entity) => sum + Math.max(0, entity.wounds - pool.wounds), 0);
+  return withFleshOneBodyPoolState(battle, entities, pool.wounds + total);
 }
 
 /** 持续状态与反击走通用伤亡入口，在补位前同步共享伤口。 */

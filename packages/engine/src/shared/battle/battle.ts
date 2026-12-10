@@ -51,7 +51,10 @@ import type { ConditionPool } from "../core/conditions";
 import type { PassiveHolder } from "../core/passive";
 import { cancelSkillAfterRoll } from "./battle-passive";
 import { withFleshOneBodyPoolState } from "../../warrens/bosses/flesh/flesh-i-combat-runtime";
-import { chainSwinePrinceIEnragedDestructionAfterHeroSkill } from "../../warrens/bosses/swine-prince/swine-prince-i-combat-runtime";
+import {
+  chainSwinePrinceIEnragedDestructionAfterHeroSkill,
+  usesSwinePrinceRoomSetup,
+} from "../../warrens/bosses/swine-prince/swine-prince-i-combat-runtime";
 import { chainGestatingHeartIchorAfterHeroSkill } from "../../core/bosses/final/gestating-heart-ichor";
 import { withAncestor1ReflectionsGuardEntities } from "../../core/bosses/ancestor/ancestor1-reflections-guard";
 import {
@@ -1021,7 +1024,14 @@ export function playHeroSkill(
     battle.entities,
     actor.id,
   );
-  return shuffleIntents.length ? chained : recordEncounterSkill(chained, skillEvent, casualtyIds);
+  if (shuffleIntents.length) return chained;
+  return recordEncounterSkill(
+    chained,
+    skillEvent,
+    usesSwinePrinceRoomSetup(state)
+      ? newlyDefeatedIds(battle, chained.state.battle!.entities)
+      : casualtyIds,
+  );
 }
 
 /** 旧技能视图只计算原始伤口；Life 由有序生命层处理，不能误判英雄为怪物死亡。 */

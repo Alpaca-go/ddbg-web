@@ -8,8 +8,9 @@ import {
 import type { GameState } from "../../../../src/shared/core/command";
 import { applyCommand } from "../../../../src/shared/core/command";
 import { applyEncounterCommand, nextBattleRoll } from "../../../../src/shared/dungeon/encounter";
+import { createRng } from "../../../../src/shared/core/rng";
 import type { MonsterCardView } from "../../../../src/shared/core/monster-skill";
-import type { SkillStance } from "../../../../src/core/heroes/hero-skill";
+import type { HeroSkillCardView, SkillStance } from "../../../../src/core/heroes/hero-skill";
 import { createLootState } from "../../../../src/shared/trinkets/loot";
 import {
   FLESH_I_HEAD_MONSTER_CARD_ID,
@@ -33,6 +34,12 @@ const { cards: heroProfiles } = JSON.parse(
     "utf8",
   ),
 ) as { cards: readonly (NonNullable<BattleSetup["heroStats"]>[number] & { dodge: number })[] };
+const { cards: heroSkills } = JSON.parse(
+  readFileSync(
+    new URL("../../../../../data/normalized/corebox/hero_skill.json", import.meta.url),
+    "utf8",
+  ),
+) as { cards: HeroSkillCardView[] };
 
 function verifiedFleshPartCard(id: string, life: number): MonsterCardView {
   return {
@@ -372,6 +379,77 @@ describe("The Flesh I · One Body 最小运行时", () => {
     expect(attacked.state.battle!.oneBodyPools?.[FLESH_I_ONE_BODY_POOL_ID]?.wounds).toBe(94);
   });
 
+  it.each([
+    [5, 10, [3, 3], false],
+    [8, 10, [3, null], false],
+    [5, 88, [3, 3], true],
+  ] as const)(
+    "Flashing Daggers 共骰 %i，依据各部位实际伤害扣减共享生命",
+    (roll, wounds, damage, lethal) => {
+      const initial = fleshTurn(startFleshRoom().state, "flesh:head", roll);
+      const hero = heroProfiles.find((card) => card.name === "GRAVE ROBBER" && card.level === 1)!;
+      const skill = heroSkills.find((card) => card.id === "hero_skill:core:h09:p175")!;
+      const battle = withFleshOneBodyPoolState(
+        initial.battle,
+        initial.battle.entities.map((entity) => {
+          if (entity.id === "flesh:head") return { ...entity, wounds };
+          if (entity.id !== "h1") return entity;
+          return {
+            ...entity,
+            areaId: "b",
+            hero: hero.name,
+            heroStatId: hero.id,
+            life: hero.life,
+            dodge: hero.dodge,
+            skillIds: [skill.id],
+          };
+        }),
+      );
+      const attacked = applyCommand(
+        {
+          ...initial,
+          battle: {
+            ...battle,
+            heroStats: [...(battle.heroStats ?? []), hero],
+            skills: [skill],
+            encounter: {
+              ...battle.encounter!,
+              turn: { type: "hero", actorId: "h1", actions: 2, usedSkillIds: [] },
+            },
+          },
+        },
+        {
+          type: "playHeroSkillTargets",
+          actorId: "h1",
+          skillId: skill.id,
+          targetIds: ["flesh:head", "flesh:heart"],
+        },
+      );
+      const refused = attacked.events.find((event) => event.type === "commandRefused");
+      expect(refused, refused?.message).toBeUndefined();
+      expect(attacked.events).toContainEqual(
+        expect.objectContaining({
+          type: "heroSkillTargetsResolved",
+          roll,
+          resolutions: damage.map((damageDealt) => expect.objectContaining({ damageDealt })),
+        }),
+      );
+      const updated = attacked.state.battle!;
+      const remainingWounds = wounds + (damage[0] ?? 0) + (damage[1] ?? 0);
+      expect(updated.rngCursor).toBe(battle.rngCursor + 1);
+      expect(updated.oneBodyPools?.[FLESH_I_ONE_BODY_POOL_ID]).toEqual({
+        life: 93,
+        wounds: remainingWounds,
+      });
+      const parts = updated.entities.filter((e) => e.oneBodyPoolId === FLESH_I_ONE_BODY_POOL_ID);
+      expect(parts.map((e) => e.wounds)).toEqual(Array(4).fill(remainingWounds));
+      expect(attacked.events.filter((event) => event.type === "casualtyRemoved")).toHaveLength(
+        lethal ? 4 : 0,
+      );
+      if (lethal) expect(updated.encounter?.turn).toEqual({ type: "finished", outcome: "victory" });
+    },
+  );
+
   it("共享 Life：任一部位受伤同步到全池，且致命一击同步击杀全部四部位并更新池 wounds", () => {
     const battle = fleshBattle().battle!;
     const withParts = applyFleshIOneBodyBattleStart({
@@ -405,6 +483,48 @@ describe("The Flesh I · One Body 最小运行时", () => {
       life: sharedLife,
       wounds: sharedLife,
     });
+  });
+
+  it("One Body 按姿态先占唯一空位，后续部位留在原地", () => {
+    const state = fleshTurn(startFleshRoom().state, "flesh:head", 5);
+    const battle = {
+      ...state.battle,
+      areas: state.battle.areas.map((area) => (area.id === "a" ? { ...area, capacity: 6 } : area)),
+    };
+    const result = applyCommand(
+      { ...state, battle },
+      { type: "playMonsterSkill", actorId: "flesh:head", targetId: "h0", skillSlot: 1 },
+    );
+    const parts = result.state.battle!.entities.filter(
+      (entity) => entity.oneBodyPoolId === FLESH_I_ONE_BODY_POOL_ID,
+    );
+    expect(parts.map((part) => part.areaId)).toEqual(["a", "a", "a", "b"]);
+    expect(result.state.battle!.rngCursor).toBe(battle.rngCursor + 1);
+  });
+
+  it("同一部位并列最短落点使用一个种子随机值", () => {
+    const state = fleshTurn(startFleshRoom().state, "flesh:head", 5);
+    const battle = {
+      ...state.battle,
+      areas: [
+        { id: "a", adjacent: ["c", "d"], elevation: "normal", capacity: 10 },
+        { id: "b", adjacent: ["d", "c"], elevation: "normal", capacity: 8 },
+        { id: "c", adjacent: ["a", "b"], elevation: "normal", capacity: 1 },
+        { id: "d", adjacent: ["a", "b"], elevation: "normal", capacity: 1 },
+      ] as BattleSetup["areas"],
+    };
+    const rng = createRng(state.seed);
+    for (let index = 0; index < battle.rngCursor + 1; index += 1) rng.next();
+    const first = rng.next() < 0.5 ? "c" : "d";
+    const result = applyCommand(
+      { ...state, battle },
+      { type: "playMonsterSkill", actorId: "flesh:head", targetId: "h0", skillSlot: 1 },
+    );
+    const parts = result.state.battle!.entities.filter(
+      (entity) => entity.oneBodyPoolId === FLESH_I_ONE_BODY_POOL_ID,
+    );
+    expect(parts.map((part) => part.areaId)).toEqual(["a", first, "a", first === "c" ? "d" : "c"]);
+    expect(result.state.battle!.rngCursor).toBe(battle.rngCursor + 2);
   });
 
   it("morph 第 2 轮起拒绝且不改状态", () => {

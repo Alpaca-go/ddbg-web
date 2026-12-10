@@ -8,7 +8,7 @@ import type {
 } from "../../../shared/core/command";
 import { skillTargetView, writeResolution, distance } from "../../../shared/battle/battle";
 import { applySkillHealth } from "../../../shared/battle/battle-health";
-import { nextBattleRoll } from "../../../shared/dungeon/encounter";
+import { newlyDefeatedIds, nextBattleRoll } from "../../../shared/dungeon/encounter";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
 import {
   readMonsterAttackView,
@@ -30,10 +30,11 @@ import { getBossScript } from "../../../core/bosses/registry";
 import type { BossScriptDefinition, BossSummonOk } from "../../../core/bosses/types";
 import { monsterCombatThreatDamageBonus } from "../../../core/bosses/threat-passive-runtime";
 import { buildSwinePrinceICombatCatalog } from "./swine-prince-i-catalog";
+import { resolveSwinePrinceEnragedDestruction } from "./swine-prince-i-enraged-destruction";
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 
-function usesSwinePrinceRoomSetup(state: GameState): boolean {
+export function usesSwinePrinceRoomSetup(state: GameState): boolean {
   const active = state.dungeon?.roomCards?.active;
   return active?.cardId === "room:warrens:10" && active.tileId === "room_tile:warrens:10";
 }
@@ -316,12 +317,15 @@ export function readSwinePrinceIEnragedDestructionSkillSlot(
 function wilburWoundsIncreased(
   before: readonly BattleEntity[],
   after: readonly BattleEntity[],
+  includeLethal = false,
 ): boolean {
   const prior = before.find(
     (entity) => entity.monsterCardId === SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID && !entity.dead,
   );
   const next = after.find(
-    (entity) => entity.monsterCardId === SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID && !entity.dead,
+    (entity) =>
+      entity.monsterCardId === SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID &&
+      (includeLethal || !entity.dead),
   );
   if (!prior || !next) return false;
   return next.wounds > prior.wounds;
@@ -342,10 +346,7 @@ export function applySwinePrinceIEnragedDestruction(
   const prince = princeEntity(battle);
   if (!prince) return { state, events: [] };
   if (usesSwinePrinceRoomSetup(state)) {
-    return {
-      state,
-      events: [{ type: "commandRefused", message: "Enraged Destruction 固定范围伤害等待裁定" }],
-    };
+    return resolveSwinePrinceEnragedDestruction(state, prince);
   }
   const offender = battle.entities.find(
     (entity) => entity.id === offendingHeroId && entity.side === "hero" && !entity.dead,
@@ -503,11 +504,69 @@ export function chainSwinePrinceIEnragedDestructionAfterHeroSkill(
   if (result.events.some((event) => event.type === "commandRefused")) return result;
   const battle = result.state.battle;
   if (!battle?.encounter) return result;
-  if (!wilburWoundsIncreased(beforeEntities, battle.entities)) return result;
+  const official = usesSwinePrinceRoomSetup(result.state);
+  if (!wilburWoundsIncreased(beforeEntities, battle.entities, official)) return result;
+  if (official) {
+    const wilbur = battle.entities.find(
+      (entity) => entity.monsterCardId === SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID,
+    );
+    const damaged = result.events.some((event) => {
+      const resolutions =
+        event.type === "heroSkillResolved"
+          ? [event.resolution]
+          : event.type === "heroSkillTargetsResolved"
+            ? event.resolutions
+            : [];
+      return resolutions.some(
+        (resolution) => resolution.targetId === wilbur?.id && (resolution.damageDealt ?? 0) > 0,
+      );
+    });
+    if (!damaged) return result;
+  }
   const enraged = applySwinePrinceIEnragedDestruction(result.state, heroActorId);
   if (enraged.events.some((event) => event.type === "commandRefused")) return enraged;
+  let state = enraged.state;
+  const continuation = state.battle?.shuffleContinuation;
+  if (official && continuation?.type === "heroSkillResolved") {
+    state = {
+      ...state,
+      battle: {
+        ...state.battle!,
+        shuffleContinuation: {
+          ...continuation,
+          casualtyIds: [
+            ...(continuation.casualtyIds ?? []),
+            ...newlyDefeatedIds(battle, state.battle!.entities),
+          ],
+        },
+      },
+    };
+  }
   return {
-    state: enraged.state,
+    state,
     events: [...result.events, ...enraged.events],
   };
+}
+
+export function chainSwinePrinceAfterWilburRiposte(
+  result: ApplyResult,
+  resolved: MonsterSkillResolvedEvent,
+): ApplyResult {
+  const state = result.state;
+  if (
+    !usesSwinePrinceRoomSetup(state) ||
+    !state.battle?.entities.some(
+      (entity) =>
+        entity.id === resolved.actorId &&
+        entity.monsterCardId === SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID,
+    )
+  )
+    return result;
+  const multi = result.events.find((event) => event.type === "monsterSkillTargetsResolved");
+  const resolutions = multi?.resolutions ?? [resolved.resolution];
+  if (!resolutions.some((resolution) => (resolution.riposteDamage ?? 0) > 0)) return result;
+  const prince = princeEntity(state.battle);
+  if (!prince) return result;
+  const reaction = resolveSwinePrinceEnragedDestruction(state, prince);
+  return { ...reaction, events: [...result.events, ...reaction.events] };
 }

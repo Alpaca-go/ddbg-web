@@ -8,7 +8,7 @@ import {
 import { applyCommand } from "../../../../src/shared/core/command";
 import type { GameState } from "../../../../src/shared/core/command";
 import type { HeroSkillCardView } from "../../../../src/core/heroes/hero-skill";
-import { applyEncounterCommand } from "../../../../src/shared/dungeon/encounter";
+import { applyEncounterCommand, nextBattleRoll } from "../../../../src/shared/dungeon/encounter";
 import type { MonsterCardView } from "../../../../src/shared/core/monster-skill";
 import { readMonsterAttackView } from "../../../../src/shared/core/monster-skill";
 import { readPrintedTargets } from "../../../../src/core/heroes/hero-skill";
@@ -368,6 +368,156 @@ describe("Swine Prince I · Enraged Destruction 最小运行时", () => {
   beforeEach(() => {
     clearBossScriptsForTest();
     ensureSwinePrinceIBossScriptRegistered();
+  });
+
+  it("10 号房 Wilbur 被击杀仍触发全体伤害，先算 Riposte 再应用 Protection", () => {
+    const setup = swinePrinceBattleWithSmite();
+    const start = applyCommand(
+      {
+        ...setup,
+        dungeon: {
+          ...setup.dungeon!,
+          roomCards: {
+            cards: [],
+            deck: null,
+            discard: [],
+            active: {
+              roomId: "boss",
+              cardId: "room:warrens:10",
+              tileId: "room_tile:warrens:10",
+              blockedReason: "已部署",
+            },
+          },
+        },
+        battle: {
+          ...setup.battle!,
+          monsterStanceAreas: { aggressive: "a", defensive: "a", ranged: "b", support: "a" },
+        },
+      },
+      { type: "startBattle" },
+    ).state;
+    const battle = start.battle!;
+    const wilbur = battle.entities.find((entity) => entity.monsterCardId === wilburCard.id)!;
+    const prince = battle.entities.find((entity) => entity.monsterCardId === princeCard.id)!;
+    const actors = battle.entities.map((entity): BattleEntity => {
+      if (entity.id === wilbur.id) return { ...entity, wounds: 5 };
+      if (entity.id === prince.id) return { ...entity, wounds: entity.life! - 3 };
+      if (entity.id === "h0")
+        return {
+          ...entity,
+          areaId: "b",
+          protection: true,
+          riposte: true,
+          statusStacks: [
+            { kind: "protection", remaining: 1 },
+            { kind: "riposte", remaining: 1 },
+          ],
+        };
+      return entity;
+    });
+    let rngCursor = battle.rngCursor;
+    while (nextBattleRoll(start.seed, rngCursor) !== 5) rngCursor += 1;
+    const state: GameState = {
+      ...start,
+      battle: {
+        ...battle,
+        rngCursor,
+        entities: actors,
+        encounter: {
+          ...battle.encounter!,
+          turn: { type: "hero", actorId: "h0", actions: 2, usedSkillIds: [] },
+        },
+      },
+    };
+    const woundsOnly = chainSwinePrinceIEnragedDestructionAfterHeroSkill(
+      {
+        state: {
+          ...state,
+          battle: {
+            ...state.battle!,
+            entities: actors.map((e) => (e.id === wilbur.id ? { ...e, wounds: 6 } : e)),
+          },
+        },
+        events: [],
+      },
+      actors,
+      "h0",
+    );
+    expect(woundsOnly.events).toEqual([]);
+
+    const bled = applyCommand(
+      {
+        ...state,
+        battle: {
+          ...state.battle!,
+          entities: actors.map((entity) =>
+            entity.id === wilbur.id
+              ? { ...entity, statusStacks: [{ kind: "bleed", amount: 1, remaining: 1 }] }
+              : entity,
+          ),
+          encounter: {
+            ...battle.encounter!,
+            deck: ["monster"],
+            actedIds: [prince.id],
+            turn: { type: "awaitingInitiative" },
+          },
+        },
+      },
+      { type: "drawInitiative" },
+    );
+    expect(bled.state.battle!.entities.find((entity) => entity.id === wilbur.id)?.wounds).toBe(6);
+    expect(
+      bled.events.some(
+        (event) => "message" in event && event.message.includes("Enraged Destruction"),
+      ),
+    ).toBe(false);
+
+    const wilburAttack = applyCommand(
+      {
+        ...state,
+        battle: {
+          ...state.battle!,
+          areas: [
+            { id: "a", elevation: "normal", adjacent: ["c"], capacity: 10 },
+            { id: "c", elevation: "normal", adjacent: ["a", "b"], capacity: 10 },
+            { id: "b", elevation: "normal", adjacent: ["c"], capacity: 8 },
+          ],
+          entities: actors.map((entity) =>
+            entity.id === "h0" ? { ...entity, areaId: "a" } : entity,
+          ),
+          encounter: { ...battle.encounter!, turn: { type: "monster", actorId: wilbur.id } },
+        },
+      },
+      { type: "playMonsterSkill", actorId: wilbur.id, targetId: "h0", skillSlot: 1 },
+    );
+    const reflected = wilburAttack.state.battle!.shuffleIntents.length
+      ? applyCommand(wilburAttack.state, { type: "resolveShuffles" })
+      : wilburAttack;
+    expect(reflected.state.battle!.entities.find((entity) => entity.id === wilbur.id)?.wounds).toBe(
+      6,
+    );
+    expect(reflected.state.battle!.entities.find((entity) => entity.id === "h1")?.wounds).toBe(6);
+
+    const attacked = applyCommand(state, {
+      type: "playHeroSkill",
+      actorId: "h0",
+      targetId: wilbur.id,
+      skillId: smite.id,
+    });
+    const refused = attacked.events.find((event) => event.type === "commandRefused");
+    expect(refused, refused?.message).toBeUndefined();
+    expect(
+      attacked.state.battle!.entities.filter((e) => e.side === "hero").map((e) => e.wounds),
+    ).toEqual([3, 6, 6, 6]);
+    expect(attacked.state.battle!.entities.find((entity) => entity.id === prince.id)).toMatchObject(
+      { dead: true, wounds: prince.life },
+    );
+    expect(attacked.events.filter((event) => event.type === "casualtyRemoved")).toHaveLength(2);
+    expect(attacked.state.battle!.encounter?.turn).toEqual({
+      type: "finished",
+      outcome: "victory",
+    });
+    expect(attacked.state.battle!.rngCursor).toBe(rngCursor + 1);
   });
 
   it("enragedDestruction 钩子与 slot 常量已声明", () => {

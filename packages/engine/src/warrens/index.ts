@@ -6,6 +6,7 @@ import { ensureSwinePrinceIBossScriptRegistered } from "./bosses/swine-prince/sw
 import { ensureFleshIBossScriptRegistered } from "./bosses/flesh/flesh-i";
 import {
   applyFleshIOneBodyBattleStart,
+  moveOtherFleshPartsAtTurnEnd,
   settleFleshIOneBodyCasualties,
   usesFleshIRoomSetup,
 } from "./bosses/flesh/flesh-i-combat-runtime";
@@ -14,6 +15,7 @@ import {
   expandSwinePrinceInitiativeDeck,
   recordSwinePrinceTurn,
   swinePrinceActionQuotaReached,
+  usesSwinePrinceRoomSetup,
 } from "./bosses/swine-prince/swine-prince-i-combat-runtime";
 import {
   applyWarrensBattleSetup,
@@ -97,12 +99,18 @@ export function registerWarrensPackHooks(): void {
     // Retain the historical turn-start result for saves predating formal Warrens expeditions.
     beforeFinishTurnStart: (result, { actorId }) =>
       usesFleshIRoomSetup(result.state) ||
+      usesSwinePrinceRoomSetup(result.state) ||
       result.state.dungeon?.monsterPool?.warrensSourceVersion === "mixed-v1"
         ? null
         : (beginMonsterTurnWarrensRottenFood(result, actorId) ?? result),
     onFinishTurnEarly: (state, actorId, events) => {
       const warrens = resolveWarrensRoomTurnEnd(state, actorId, events);
-      return { stop: false, result: warrens.result };
+      return {
+        stop: warrens.stop,
+        result: warrens.stop
+          ? warrens.result
+          : moveOtherFleshPartsAtTurnEnd(warrens.result.state, actorId, warrens.result.events),
+      };
     },
   });
 

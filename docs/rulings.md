@@ -3824,6 +3824,16 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - 边界：只覆盖 quest:warrens:p004。不扩展到 Warrens p006 Ringleaders、p007 Carrion Infestation，也不改 R-265。不改代码，不开放出征。
 - 依据：Kyries 2026-12-09；Warrens 任务 FRONT p4；大型怪物 FRONT p8；Warrens 规则书第 2 页模型表（Large Carrion Eater 无倍数）；核心第 17、25 页；修订后的 R-247。
 
+### R-291：Enraged Destruction 的触发与伤害
+
+- **确认**（Kyries，2026-12-10，结清 Q-WARRENS-46）。Wilbur 受到攻击伤害时，仍在场的 Swine Prince 对全体存活英雄造成固定 6 点基础伤害。按 [R-026](#r-026) 计算各英雄的 Riposte 与 Protection，无需掷攻击骰。环境伤害及持续状态造成的伤口均不触发。
+- **来源**：Warrens Boss Abilities FRONT p10 的 Enraged Destruction。
+
+### R-292：The Flesh 部位的回合末移动
+
+- **确认**（Kyries，2026-12-10，结清 Q-WARRENS-47）。部位回合结束后，其他部位按 Aggressive → Defensive → Ranged → Support 的顺序各沿最短路朝当前部位移动 1 格。每一步使用之前的移动更新后的容量。多个同样短且有空位的落点用种子随机选一个。没有合法下一格的部位留在原地。
+- **来源**：Warrens Boss Abilities FRONT p16 的 One Body。
+
 > 注：以下四条 Cove 扩展裁定原在 `cove` 分支按 `Q-193`–`Q-196` 编号，与上文主线核心盒的 `Q-193`–`Q-196`（已分别结案为 R-276–R-278）存在历史并号；保留原标题以维持既有文档与锚点兼容。
 
 ### Q-193

@@ -1,4 +1,5 @@
 import { WHITE_CELL_STALK } from "../../../../data/src/core/bosses/mammoth-cyst/mammoth-cyst";
+import { chainSwinePrinceAfterWilburRiposte } from "../../warrens/bosses/swine-prince/swine-prince-i-combat-runtime";
 import {
   clearShufflingHorrorCompanions,
   continueShufflingHorrorSkill,
@@ -1047,7 +1048,11 @@ export function recordMonsterSkill(
   if (!battle?.encounter || battle.encounter.turn.type !== "monster") return result;
   const pressure = resolveBattlePressure(result);
   if (pressure.events.some((event) => event.type === "commandRefused")) return pressure;
-  const afterAttack = applyMonsterAfterAttackWounds(pressure, resolved);
+  const afterAttack = chainSwinePrinceAfterWilburRiposte(
+    applyMonsterAfterAttackWounds(pressure, resolved),
+    resolved,
+  );
+  if (afterAttack.events.some((e) => e.type === "commandRefused")) return afterAttack;
   const ids = [
     ...casualtyIds,
     ...pressureCasualties(battle, pressure),
