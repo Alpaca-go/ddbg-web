@@ -1,4 +1,4 @@
-import { CURRENT_WARRENS_LEVEL_TWO_QUESTS } from "../../../../data/src/shared/quests/basic-quests";
+import { formalWarrensLevelTwoQuestIds } from "../../../../data/src/shared/quests/basic-quests";
 import { baitThemOutQuest } from "../../../../data/src/warrens/quests/p008-bait-them-out";
 import type { GameState } from "../../shared/core/command";
 import type {
@@ -13,7 +13,9 @@ import { matchesSkiver, prepareSkiverBattleCatalog, skiverSpawn } from "./p006-r
 export function baitThemOutActive(d: DungeonState): boolean {
   return (
     d.questDistribution?.questId === baitThemOutQuest.id &&
-    d.warrensLevelTwoQuests === CURRENT_WARRENS_LEVEL_TWO_QUESTS &&
+    formalWarrensLevelTwoQuestIds(d.warrensLevelTwoQuests).some(
+      (id) => id === baitThemOutQuest.id,
+    ) &&
     d.monsterPool?.warrensSourceVersion === "level-two-v1" &&
     d.explorationSetup?.dungeonLevel === baitThemOutQuest.level
   );

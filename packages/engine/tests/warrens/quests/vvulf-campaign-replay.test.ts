@@ -79,7 +79,10 @@ it("公开命令完成两趟普通出征、击败 Vvulf 并进入 II 幕，完�
     log.push(command);
     game = result.state;
   };
-  const embark = (target?: "quest:warrens:p006" | "quest:warrens:p007" | "quest:warrens:p008") => {
+  const embark = (
+    target?:
+      "quest:warrens:p006" | "quest:warrens:p007" | "quest:warrens:p008" | "quest:warrens:p010",
+  ) => {
     game = normalizeSkillSlots(game, log);
     step({ type: "offerNextQuest" });
     const draw = game.dungeon!.pending!;
@@ -416,7 +419,7 @@ it("公开命令完成两趟普通出征、击败 Vvulf 并进入 II 幕，完�
 
   game = beforeAdvance;
   log.length = bossLogLength;
-  step({ type: "advanceRuinsAct", warrensLevelTwoQuests: CURRENT_WARRENS_LEVEL_TWO_QUESTS });
+  step({ type: "advanceRuinsAct", warrensLevelTwoQuests: "bait-them-out-v1" });
   game = prepareHamletDay(game, log, WEALD_NATURAL_ACT_TWO_CAMPAIGN_DRIVE);
   embark("quest:warrens:p008");
   step({ type: "rollDungeonProvisions" });
@@ -485,6 +488,65 @@ it("公开命令完成两趟普通出征、击败 Vvulf 并进入 II 幕，完�
     questId: "quest:warrens:p008",
     swineSkiverKills: 2,
     xpPerHero: 2,
+    awarded: true,
+  });
+
+  game = beforeAdvance;
+  log.length = bossLogLength;
+  step({ type: "advanceRuinsAct", warrensLevelTwoQuests: CURRENT_WARRENS_LEVEL_TWO_QUESTS });
+  game = prepareHamletDay(game, log, WEALD_NATURAL_ACT_TWO_CAMPAIGN_DRIVE);
+  embark("quest:warrens:p010");
+  step({ type: "rollDungeonProvisions" });
+  while (game.dungeon?.pending) {
+    const { id, options } = game.dungeon.pending;
+    step({ type: "resolveChoice", choiceId: id, optionId: options[0]!.id });
+  }
+  reload();
+
+  const newBreedDungeon = game.dungeon!;
+  const lairId = newBreedDungeon.rooms.find(({ kind }) => kind === "lair")!.id;
+  game = {
+    ...game,
+    dungeon: {
+      ...newBreedDungeon,
+      position: lairId,
+      phase: "awaitingRoom",
+      rooms: newBreedDungeon.rooms.map((room) =>
+        room.id === lairId ? { ...room, revealed: true } : room,
+      ),
+    },
+  };
+  step({ type: "prepareDungeonBattle" });
+  step({ type: "prepareDungeonMonsters" });
+  step({ type: "startDungeonBattle" });
+  step({ type: "startBattle" });
+  const newBreedBattle = game.battle!;
+  const immunities = newBreedBattle.monsters!.filter(
+    ({ immuneToTargetConditions }) => immuneToTargetConditions,
+  );
+  expect(immunities.map(({ id }) => id)).toEqual(
+    expect.arrayContaining(["monster_large:warrens:p001", "monster_large:warrens:p008"]),
+  );
+  expect(
+    newBreedBattle.monsters!.find(({ id }) => id === "monster_medium:p050")
+      ?.immuneToTargetConditions,
+  ).toBeUndefined();
+  const cleared = newBreedBattle.entities.map((entity) =>
+    entity.side === "monster" ? { ...entity, dead: true, wounds: entity.life! } : entity,
+  );
+  game = endAfterCasualties({
+    state: { ...game, battle: { ...newBreedBattle, entities: cleared } },
+    events: [],
+  })!.state;
+  step({ type: "finishDungeonBattle" });
+  step({ type: "leaveDungeon" });
+  step({ type: "resolveChoice", choiceId: game.dungeon!.pending!.id, optionId: "agree" });
+  step({ type: "summarizeDungeonQuest" });
+  game = prepareHamlet(game, [], WEALD_NATURAL_ACT_TWO_CAMPAIGN_DRIVE);
+  expect(game.dungeon?.questSummary).toMatchObject({
+    questId: "quest:warrens:p010",
+    clearedRoomIds: [lairId],
+    xpPerHero: 1,
     awarded: true,
   });
 }, 90_000);

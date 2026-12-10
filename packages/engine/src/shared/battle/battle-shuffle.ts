@@ -97,17 +97,20 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
       targetMonster !== undefined &&
       isPyreCard(targetMonster.id) &&
       monsterShuffleImmune(targetMonster);
+    const targetConditionImmune = targetMonster?.immuneToTargetConditions === true;
     // 自身效果无视免疫；目标Shuffle在当前A4被免疫，不触发位移被动。
     if (
       entity &&
       (intent.entityId !== continuation.actorId ||
-        (state.chainCrowding &&
+        (!targetConditionImmune &&
+          state.chainCrowding &&
           entity.side === "monster" &&
           (!entity.monsterCardId ||
             !selfShuffleExemptionCardIds.includes(entity.monsterCardId)))) &&
       (ancestorGlory(next.areas, entity) ||
         defence?.shuffleImmune ||
         pyreImmune ||
+        targetConditionImmune ||
         (state.chainCrowding && targetMonster !== undefined && monsterShuffleImmune(targetMonster)))
     ) {
       next = { ...next, shuffleIntents: next.shuffleIntents.slice(1) };
@@ -115,7 +118,10 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
       events.push({
         type: "passiveTriggered",
         entityId: entity.id,
-        trigger: defence?.shuffleImmune || pyreImmune ? "shuffleImmunity" : "ancestorGlory",
+        trigger:
+          defence?.shuffleImmune || pyreImmune || targetConditionImmune
+            ? "shuffleImmunity"
+            : "ancestorGlory",
         message: `${entity.id}：免疫目标 Shuffle；技能的自身位移仍会结算`,
       });
       continue;

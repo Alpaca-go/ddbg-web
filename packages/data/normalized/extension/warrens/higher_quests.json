@@ -249,9 +249,9 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["当地怪物的状态免疫待接通"],
-      "rulesVerified": false,
-      "runtimeReady": false
+      "pendingConfirmation": [],
+      "rulesVerified": true,
+      "runtimeReady": true
     },
     {
       "id": "quest:warrens:p011",

@@ -57,6 +57,7 @@ import {
   prepareBaitThemOutBattleCatalog,
   recordBaitThemOutKill,
 } from "./quests/p008-bait-them-out";
+import { applyANewBreedConditionImmunity } from "./quests/p010-a-new-breed";
 
 export function registerWarrensBosses() {
   ensureSwinePrinceIBossScriptRegistered();
@@ -204,7 +205,10 @@ export function registerWarrensPackHooks(): void {
     configureBattleSetup: (d, battleSetup, tile) => {
       const warrensTile = tile as WarrensRoomTile;
       const enabled = warrensBattleCreationEnabled(d, warrensTile);
-      return applyWarrensBattleSetup(battleSetup, warrensTile, enabled, d);
+      return applyANewBreedConditionImmunity(
+        d,
+        applyWarrensBattleSetup(battleSetup, warrensTile, enabled, d),
+      );
     },
   });
 }

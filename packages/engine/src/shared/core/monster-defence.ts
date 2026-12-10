@@ -4,6 +4,7 @@ import type { StatusKind } from "./status";
 export type MonsterDefenceIcon = { readonly key: string | null; readonly naming: string };
 
 export type MonsterDefenceCard = {
+  readonly immuneToTargetConditions?: true;
   readonly rules?:
     | {
         readonly resistances?: readonly string[];
@@ -49,6 +50,7 @@ export function monsterStatusResistances(card: MonsterDefenceCard): readonly Sta
 }
 
 export function monsterStatusImmunities(card: MonsterDefenceCard): readonly StatusKind[] | null {
+  if (card.immuneToTargetConditions) return STATUS_KINDS;
   return annotatedKinds(card.rules?.immunities) ?? confirmedStatusKinds(card.immunities);
 }
 
@@ -61,6 +63,7 @@ export function monsterShuffleResist(card: MonsterDefenceCard): boolean {
 }
 
 export function monsterShuffleImmune(card: MonsterDefenceCard): boolean {
+  if (card.immuneToTargetConditions) return true;
   return (
     card.rules?.shuffleImmune ??
     Boolean(card.immunities?.some((icon) => icon.key === "shuffle_resist"))

@@ -33,7 +33,7 @@ const rows = [
   [7, 2, "Carrion Infestation", 4, null, "objectiveCleared", 1, []],
   [8, 2, "Bait Them Out", 12, null, "swineSkiverSlain", 1, []],
   [9, 2, "Mapping the Sewers", 0, null, "roomsCleared", 2, []],
-  [10, 2, "A New Breed", 8, null, "lairCleared", 1, ["当地怪物的状态免疫待接通"]],
+  [10, 2, "A New Breed", 8, null, "lairCleared", 1, []],
   [
     11,
     3,
@@ -160,6 +160,13 @@ export function buildWarrensHigherQuests(raw: RawFile) {
       )
         throw new Error(`Ringleaders 的目标房、部署或胜利条件与印刷面不符：${id}`);
       if (page === 9 && start >= 0) throw new Error(`Mapping the Sewers 出现额外特殊规则：${id}`);
+      if (
+        page === 10 &&
+        (start < 0 ||
+          printedLines.slice(start + 1, end).join(" ") !==
+            "Warrens Monsters are immune to Conditions.")
+      )
+        throw new Error(`A New Breed 的当地怪物免疫与印刷面不符：${id}`);
       if (page === 8) {
         const rules = printedLines.slice(start + 1, end).join(" ");
         const [two, three, none] = baitThemOutQuest.reinforcements;
@@ -190,7 +197,7 @@ export function buildWarrensHigherQuests(raw: RawFile) {
       xp: { subject, per, cap: 3 as const },
       pendingConfirmation: [...pending],
       rulesVerified: pending.length === 0,
-      runtimeReady: [6, 7, 8, 9].includes(page),
+      runtimeReady: level === 2,
     };
   });
   return warrensHigherQuestsSchema.parse({ schema: "ddbg-warrens-higher-quests-v1", cards });

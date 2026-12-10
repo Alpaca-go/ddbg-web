@@ -96,6 +96,7 @@ export function monsterSkillTarget(skill: MonsterSkillView | undefined): string 
 }
 
 export type MonsterCardView = {
+  readonly immuneToTargetConditions?: true;
   readonly type_position_tags?: readonly string[];
   readonly id: string;
   readonly life: number;
