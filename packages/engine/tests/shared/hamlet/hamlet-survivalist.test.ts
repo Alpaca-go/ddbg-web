@@ -5,6 +5,7 @@ import { naturalAbbeyQuest } from "../../helpers/abbey-quest";
 import { coreQuestSources } from "../../helpers/core-quest";
 import { hamletActionOptions } from "../../../src/shared/hamlet/hamlet-actions";
 import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
+import { swinePrinceIIBossScript } from "../../../src/warrens/bosses/swine-prince/swine-prince-ii";
 
 let baseline: ReturnType<typeof naturalAbbeyQuest>;
 beforeAll(() => {
@@ -105,6 +106,27 @@ it("封锁仍可升级，每级20金最高III；升级改变价格/可用档，�
   };
   expect(ok(poor, visit()).dungeon!.gold).toBe(0);
   expect(applyCommand(poor, visit(2)).state).toBe(poor);
+});
+
+it("Uneasy Times II 按原价收取，每次访问少一颗补给骰，最低为零", () => {
+  const base = fixture(2);
+  const state: GameState = {
+    ...base,
+    dungeon: {
+      ...base.dungeon!,
+      contentPacks: ["core", "warrens"],
+      campaignLevel: 2,
+      activeBossThreatScriptId: swinePrinceIIBossScript.id,
+      imminentThreatDescriptionCardId: swinePrinceIIBossScript.combatEntry.descriptionAbilityCardId,
+    },
+  };
+  const first = ok(state, visit(1));
+  expect(first.dungeon!.gold).toBe(99);
+  expect(first.dungeon!.heroes[0]?.nextQuestProvisionDice ?? 0).toBe(0);
+  const second = ok(state, visit(2));
+  expect(second.dungeon!.gold).toBe(97);
+  expect(second.dungeon!.heroes[0]?.nextQuestProvisionDice).toBe(1);
+  expect(second.dungeon!.cursor).toBe(state.dungeon!.cursor);
 });
 it("未开放档、越序、缺钱、非法累计数量与溢出原子拒绝", () => {
   const game = fixture(),

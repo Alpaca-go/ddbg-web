@@ -4,6 +4,7 @@ import { fleshIBossScript } from "./flesh/flesh-i";
 import { swinePrinceIBossScript } from "./swine-prince/swine-prince-i";
 import type { WarrensBossIdentity } from "../catalog";
 import { vvulfIBossScript } from "./vvulf/vvulf-i";
+import { swinePrinceIIBossScript } from "./swine-prince/swine-prince-ii";
 
 const levelOneBosses = [
   { identity: "swinePrince", script: swinePrinceIBossScript },
@@ -18,8 +19,12 @@ export function warrensCampaignBossesEnabled(
 }
 
 export function warrensBossActEntry(scriptId: string, level: CampaignLevel) {
-  if (level !== 1) return undefined;
-  const boss = levelOneBosses.find(({ script }) => script.id === scriptId);
+  const boss =
+    level === 1
+      ? levelOneBosses.find(({ script }) => script.id === scriptId)
+      : level === 2 && scriptId === swinePrinceIIBossScript.id
+        ? { identity: "swinePrince" as const, script: swinePrinceIIBossScript }
+        : undefined;
   const entry = boss?.script.combatEntry;
   if (!boss || !entry) return undefined;
   return {

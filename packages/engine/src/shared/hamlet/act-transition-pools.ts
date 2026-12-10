@@ -103,7 +103,6 @@ export function switchExpansionActPools(
   if (!contentPacks.includes(location)) return blocked(`${location} 升幕须已选对应扩展包`);
   if (
     ![1, 2].includes(fromLevel) ||
-    (location === "warrens" && fromLevel !== 1) ||
     monsterPool.location !== location ||
     !monsterPoolCatalogValidForLocation(monsterPool, location, fromLevel) ||
     monsterPool.active
@@ -122,12 +121,14 @@ export function switchExpansionActPools(
       ? dungeonMonsterPoolThrough(
           location === "cove"
             ? createCoveLevelOneMonsterPoolState({ core: monsterPool.cards, contentPacks })
-            : createWealdLevelOneMonsterPoolState({
-                core: monsterPool.cards,
-                medium: wealdMediumSource,
-                large: wealdLargeSource,
-                contentPacks,
-              }),
+            : location === "warrens"
+              ? { cards: monsterPool.cards, location: "warrens", warrensSourceVersion: "mixed-v1" }
+              : createWealdLevelOneMonsterPoolState({
+                  core: monsterPool.cards,
+                  medium: wealdMediumSource,
+                  large: wealdLargeSource,
+                  contentPacks,
+                }),
           1,
         )
       : [];

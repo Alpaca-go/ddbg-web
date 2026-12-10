@@ -9,6 +9,7 @@ import {
   warrensBossThreatDescriptionCards,
   warrensCampaignBossesEnabled,
 } from "../../warrens/bosses/boss-act-entry";
+import { SWINE_PRINCE_II_DESCRIPTION_CARD_ID } from "../../warrens/bosses/swine-prince/swine-prince-ii";
 
 const LOCATION_EXPANSION_PACKS: readonly ContentPackId[] = ["weald", "cove", "warrens"];
 
@@ -44,6 +45,7 @@ export type LocationThreatPoolContext = Pick<
   | "warrensLevelOneQuests"
   | "warrensLevelOneBosses"
   | "warrensVvulfI"
+  | "warrensSwinePrinceII"
 >;
 
 /** 地点战役升幕按各包已接通的等级抽威胁。 */
@@ -130,6 +132,8 @@ export function locationThreatPool(
     const defeated = d.defeatedWarrensBossIdentities ?? [];
     if (!validWarrensBossDefeats(defeated)) throw new Error("Warrens Boss 击败记录无效");
     if (level === 1) pool.push(...warrensBossThreatDescriptionCards(defeated, d.warrensVvulfI));
+    if (level === 2 && d.warrensSwinePrinceII && !defeated.includes("swinePrince"))
+      pool.push(SWINE_PRINCE_II_DESCRIPTION_CARD_ID);
   }
   return pool;
 }

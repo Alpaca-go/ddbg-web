@@ -3857,6 +3857,11 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - 边界：只覆盖 `quest:warrens:p008`。不扩展到其他任务。不改代码，不开放出征。
 - 依据：Kyries 2026-12-10；Warrens 任务 FRONT p8；核心规则书第 15 页 Empty，以及 Setting up the Battlefield 的 Reveal Room。
 
+### R-296：Uneasy Times II 的 Survivalist 补给骰
+
+- **确认**（Kyries，2026-12-10）。迫近威胁 Uneasy Times II 生效时，每次使用 Survivalist 按选项原价支付，下趟任务少获得 1 颗该选项提供的补给骰，最低为 0 颗。
+- **来源**：Warrens Boss Abilities 背面 p11 的 Uneasy Times II，核心规则书第 34 页 Survivalist。
+
 ### Q-WARRENS-49：Carrion Infestation 的原位替换与先攻
 
 - **已印核**：Warrens 任务正面 p7 规定，目标房开战部署一只 Large Carrion Eater 与两只 Carrion Eater。战斗中大型种阵亡立即替换为普通种，普通种阵亡立即替换为 Maggot，只剩 Maggot 时占领房间并结束战斗。每清一间目标房得 1 XP。

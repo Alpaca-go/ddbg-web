@@ -348,6 +348,7 @@ export type DungeonState = {
   readonly warrensLevelTwoQuests?: WarrensLevelTwoQuestVersion;
   readonly warrensLevelOneBosses?: true;
   readonly warrensVvulfI?: true;
+  readonly warrensSwinePrinceII?: true;
   readonly familyTrinketsByLair?: Readonly<Record<string, string>>;
   readonly familyTrinketsReturned?: readonly string[];
   readonly wealdViragoKills?: number;

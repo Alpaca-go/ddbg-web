@@ -179,7 +179,7 @@
           },
           "hamlet": {
             "name": "Uneasy Times II",
-            "effect": "survivalistDebuff",
+            "effect": "survivalistProvisionDiceReduction",
             "amount": 1
           }
         }
@@ -363,7 +363,7 @@
           },
           "hamlet": {
             "name": "Uneasy Times III",
-            "effect": "survivalistDebuff",
+            "effect": "survivalistProvisionDiceReduction",
             "amount": 2
           }
         }

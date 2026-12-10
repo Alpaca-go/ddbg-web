@@ -129,6 +129,7 @@ function faceTheThreatQuestContext(
     | "shriekerBossBattles"
     | "wealdHigherBosses"
     | "coveHigherBosses"
+    | "warrensSwinePrinceII"
     | "contentPacks"
   >,
 ): import("./types").FaceTheThreatQuestContext {
@@ -138,6 +139,7 @@ function faceTheThreatQuestContext(
     ...(d.contentPacks ? { contentPacks: d.contentPacks } : {}),
     ...(d.wealdHigherBosses ? { wealdHigherBosses: true as const } : {}),
     ...(d.coveHigherBosses ? { coveHigherBosses: true as const } : {}),
+    ...(d.warrensSwinePrinceII ? { warrensSwinePrinceII: true as const } : {}),
     ...(d.shriekerBossBattles ? { shriekerBossBattles: true as const } : {}),
     ...(d.pounderBossBattles ? { pounderBossBattles: true as const } : {}),
   };
@@ -196,6 +198,7 @@ export function requireFaceTheThreatEmbarkPlanForSandbox(
     | "shriekerBossBattles"
     | "wealdHigherBosses"
     | "coveHigherBosses"
+    | "warrensSwinePrinceII"
     | "contentPacks"
   >,
 ): StoredFaceTheThreatEmbarkPlan {

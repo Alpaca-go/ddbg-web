@@ -26,7 +26,11 @@ import {
   fleshIBossScript,
   fleshOneBodyPartStance,
 } from "./flesh/flesh-i";
-import { buildSwinePrinceICombatCatalog } from "./swine-prince/swine-prince-i-catalog";
+import {
+  buildSwinePrinceICombatCatalog,
+  buildSwinePrinceIICombatCatalog,
+} from "./swine-prince/swine-prince-i-catalog";
+import { swinePrinceIIBossScript } from "./swine-prince/swine-prince-ii";
 import {
   SWINE_PRINCE_I_COMBAT_MONSTER_CARD_ID,
   SWINE_PRINCE_I_DESCRIPTION_ABILITY_CARD_ID,
@@ -38,6 +42,7 @@ import { buildVvulfICombatCatalog, vvulfIBossScript } from "./vvulf/vvulf-i";
 const bosses = () =>
   [
     {
+      level: 1,
       script: vvulfIBossScript.id,
       card: vvulfIContent.faces[0].rawId,
       description: vvulfIContent.abilities.descriptionCardId,
@@ -51,6 +56,7 @@ const bosses = () =>
       buildCatalog: buildVvulfICombatCatalog,
     },
     {
+      level: 1,
       script: FLESH_I_SCRIPT_ID,
       card: FLESH_I_COMBAT_MONSTER_CARD_ID,
       description: FLESH_I_DESCRIPTION_ABILITY_CARD_ID,
@@ -64,6 +70,7 @@ const bosses = () =>
       buildCatalog: buildFleshICombatCatalog,
     },
     {
+      level: 1,
       script: SWINE_PRINCE_I_SCRIPT_ID,
       card: SWINE_PRINCE_I_COMBAT_MONSTER_CARD_ID,
       description: SWINE_PRINCE_I_DESCRIPTION_ABILITY_CARD_ID,
@@ -75,6 +82,20 @@ const bosses = () =>
       stance: "aggressive",
       stanceSlots: 2,
       buildCatalog: buildSwinePrinceICombatCatalog,
+    },
+    {
+      level: 2,
+      script: swinePrinceIIBossScript.id,
+      card: swinePrinceIIBossScript.combatEntry.combatMonsterCardId,
+      description: swinePrinceIIBossScript.combatEntry.descriptionAbilityCardId,
+      room: POISONOUS_WATERS.roomId,
+      tile: POISONOUS_WATERS.tileId,
+      entity: "swine-prince",
+      label: swinePrinceIIBossScript.displayName,
+      combatEntry: swinePrinceIIBossScript.combatEntry,
+      stance: "aggressive",
+      stanceSlots: 2,
+      buildCatalog: buildSwinePrinceIICombatCatalog,
     },
   ] as const;
 const roomCatalog = warrensBossRoomFileSchema.parse(rooms).cards;
@@ -103,8 +124,8 @@ export function deployWarrensBossObjectiveRoom(state: GameState): ApplyResult {
     !d.bossLocationSources ||
     !d.locationBossThreats ||
     d.bossExpeditionRegion !== "warrens" ||
-    d.campaignLevel !== 1 ||
-    d.explorationSetup?.dungeonLevel !== 1 ||
+    d.campaignLevel !== boss.level ||
+    d.explorationSetup?.dungeonLevel !== boss.level ||
     d.activeBossThreatScriptId !== boss.script ||
     d.imminentThreatDescriptionCardId !== boss.description ||
     d.questDistribution?.questId !== FACE_THE_THREAT_QUEST_ID ||
@@ -186,7 +207,7 @@ export function deployWarrensBossObjectiveRoom(state: GameState): ApplyResult {
         ? "Brigand Vvulf I 已部署，等待开战洗入先攻"
         : boss.script === FLESH_I_SCRIPT_ID
           ? "The Flesh I 已部署，等待开战布置其余部位和先攻"
-          : "Swine Prince I 已部署，等待开战布置 Wilbur 和先攻";
+          : `${boss.label} 已部署，等待开战布置 Wilbur 和先攻`;
     return {
       state: {
         ...state,
@@ -227,5 +248,5 @@ export function finishActiveWarrensBossBattle(state: GameState): ApplyResult | u
     d.roomCards.active.tileId !== boss.tile
   )
     return undefined;
-  return finishDeployedBossBattle(state, boss, 1);
+  return finishDeployedBossBattle(state, boss, boss.level);
 }

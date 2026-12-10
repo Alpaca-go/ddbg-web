@@ -3,6 +3,7 @@ import { registerEncounterPackHooks } from "../shared/core/encounter-pack-hooks"
 import { registerDungeonBattlePackHooks } from "../shared/core/dungeon-battle-pack-hooks";
 import type { WarrensRoomTile } from "../../../data/src/warrens/tiles/room-tile-geometry";
 import { ensureSwinePrinceIBossScriptRegistered } from "./bosses/swine-prince/swine-prince-i";
+import { ensureSwinePrinceIIBossScriptRegistered } from "./bosses/swine-prince/swine-prince-ii";
 import { ensureFleshIBossScriptRegistered } from "./bosses/flesh/flesh-i";
 import { finishActiveWarrensBossBattle } from "./bosses/boss-deploy";
 import { continueVvulfIGetThem } from "./bosses/vvulf/vvulf-i-summon";
@@ -61,6 +62,7 @@ import { applyANewBreedConditionImmunity } from "./quests/p010-a-new-breed";
 
 export function registerWarrensBosses() {
   ensureSwinePrinceIBossScriptRegistered();
+  ensureSwinePrinceIIBossScriptRegistered();
   ensureFleshIBossScriptRegistered();
   ensureVvulfIBossScriptRegistered();
 }

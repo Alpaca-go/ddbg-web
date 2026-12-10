@@ -109,6 +109,18 @@ export function effectiveHamletSanitariumHealAmount(d: DungeonState, baseAmount:
   return Math.max(0, baseAmount + delta);
 }
 
+export function survivalistProvisionDiceReduction(d: DungeonState): number {
+  const script = readActiveBossThreatScript(d);
+  if (!script) return 0;
+  const passive = runBossHook(script, "threatPassiveHamlet", {
+    scriptId: script.id,
+    side: "hamlet",
+  });
+  return passive.status === "ok" && passive.effect === "survivalistProvisionDiceReduction"
+    ? passive.amount
+    : 0;
+}
+
 /** 村庄建筑付费服务额外金币消耗（如 Drowned Crew Repay， 仅作用于付费服务）。 */
 export function hamletServiceGoldDeltaFromActiveBossThreat(d: DungeonState): number {
   const script = readActiveBossThreatScript(d);

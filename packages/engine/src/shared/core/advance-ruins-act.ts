@@ -14,10 +14,19 @@ import { warrensCampaignBossesEnabled } from "../../warrens/bosses/boss-act-entr
 export function advanceRuinsAct(
   state: GameState,
   warrensLevelTwoQuests?: WarrensLevelTwoQuestVersion,
+  warrensSwinePrinceII?: true,
 ): ApplyResult {
   const readiness = readRuinsActTransitionReadiness(state);
   if (readiness.kind === "blocked") return rejectBattleCommand(state, readiness.reason);
   const d = state.dungeon!;
+  if (
+    warrensSwinePrinceII &&
+    (readiness.plan.toLevel !== 2 ||
+      !d.locationBossThreats ||
+      !d.bossLocationSources ||
+      !warrensCampaignBossesEnabled(d))
+  )
+    return rejectBattleCommand(state, "Swine Prince II 需要已启用 Warrens Boss 的 I→II 升幕");
   if (
     warrensLevelTwoQuests &&
     (readiness.plan.toLevel !== 2 ||
@@ -69,7 +78,11 @@ export function advanceRuinsAct(
   const drawn = drawImminentThreatAfterActAdvance(
     {
       ...state,
-      dungeon: { ...base, campaignLevel: readiness.plan.toLevel },
+      dungeon: {
+        ...base,
+        campaignLevel: readiness.plan.toLevel,
+        ...(warrensSwinePrinceII ? { warrensSwinePrinceII } : {}),
+      },
     },
     { type: "drawImminentThreatAfterActAdvance" },
   );

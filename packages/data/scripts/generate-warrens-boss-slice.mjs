@@ -252,7 +252,11 @@ const swineHigher = {
         combatCardId: "boss_ability:warrens:p011",
         enragedDamage: 12,
         threats: {
-          dungeon: { name: "Uneasy Times II", hamletEffect: "survivalistDebuff", amount: 1 },
+          dungeon: {
+            name: "Uneasy Times II",
+            hamletEffect: "survivalistProvisionDiceReduction",
+            amount: 1,
+          },
           hamlet: {
             name: "Bestial Bloodlust",
             dungeonEffect: "beastMonsterDamageBonus",
@@ -297,7 +301,11 @@ const swineHigher = {
         combatCardId: "boss_ability:warrens:p012",
         enragedDamage: 18,
         threats: {
-          dungeon: { name: "Uneasy Times III", hamletEffect: "survivalistDebuff", amount: 2 },
+          dungeon: {
+            name: "Uneasy Times III",
+            hamletEffect: "survivalistProvisionDiceReduction",
+            amount: 2,
+          },
           hamlet: {
             name: "Bestial Bloodlust III",
             dungeonEffect: "beastMonsterDamageBonus",

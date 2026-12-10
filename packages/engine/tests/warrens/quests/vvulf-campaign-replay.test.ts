@@ -15,6 +15,8 @@ import { createCampaignQuest } from "../../../src/shared/hamlet/campaign-entry";
 import { drawInitialQuestOffers } from "../../../src/shared/hamlet/initial-quest-draw";
 import { createCompactQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
 import { VVULF_I_SCRIPT_ID } from "../../../src/warrens/bosses/vvulf/vvulf-i-threat";
+import { survivalistServices } from "../../../src/shared/hamlet/hamlet-buildings";
+import { monsterThreatFlatDamageBonus } from "../../../src/core/bosses/threat-passive-runtime";
 import { withWarrensQuestSources } from "../../../src/warrens/quests/quest-sources";
 import { coreQuestSources } from "../../helpers/core-quest";
 import { naturalParty, naturalQuest } from "../../helpers/natural-quest";
@@ -548,5 +550,118 @@ it("公开命令完成两趟普通出征、击败 Vvulf 并进入 II 幕，完�
     clearedRoomIds: [lairId],
     xpPerHero: 1,
     awarded: true,
+  });
+
+  game = beforeAdvance;
+  log.length = bossLogLength;
+  step({
+    type: "advanceRuinsAct",
+    warrensLevelTwoQuests: CURRENT_WARRENS_LEVEL_TWO_QUESTS,
+    warrensSwinePrinceII: true,
+  });
+  expect(game.dungeon).toMatchObject({
+    activeBossThreatScriptId: "boss:warrens:swine_prince:2",
+    imminentThreatDescriptionCardId: "boss_ability:warrens:p008",
+    campaignLevel: 2,
+  });
+  reload();
+
+  expect(survivalistServices(game.dungeon!)[0]).toMatchObject({ amount: 0, cost: 1 });
+  expect(monsterThreatFlatDamageBonus(game.dungeon!, ["Beast", "Large"])).toBe(4);
+  expect(monsterThreatFlatDamageBonus(game.dungeon!, ["Human"])).toBe(0);
+  expect(
+    monsterThreatFlatDamageBonus(
+      {
+        ...game.dungeon!,
+        questDistribution: { ...game.dungeon!.questDistribution!, questId: "quest:p007" },
+      },
+      ["Beast"],
+    ),
+  ).toBe(0);
+  // 两次普通任务与战斗伤亡用受控夹具；威胁抽取已经通过完整日志重放。
+  const advanced = game.dungeon!;
+  game = {
+    ...game,
+    dungeon: {
+      ...advanced,
+      completedRegularQuests: [
+        ...advanced.completedRegularQuests!,
+        { questId: "quest:warrens:p009", campaignLevel: 2 },
+        { questId: "quest:warrens:p010", campaignLevel: 2 },
+      ],
+    },
+  };
+  game = prepareHamletDay(game, log, WEALD_NATURAL_ACT_TWO_CAMPAIGN_DRIVE);
+  embark();
+  expect(game.dungeon).toMatchObject({
+    questDistribution: { questId: "quest:p019" },
+    bossExpeditionRegion: "warrens",
+    warrensSwinePrinceII: true,
+    monsterPool: { location: "warrens", warrensSourceVersion: "level-two-v1" },
+    faceTheThreatEmbarkPlan: { resolvedScriptId: "boss:warrens:swine_prince:2" },
+  });
+  step({ type: "rollDungeonProvisions" });
+  while (game.dungeon?.pending) {
+    const { id, options } = game.dungeon.pending;
+    step({ type: "resolveChoice", choiceId: id, optionId: options[0]!.id });
+  }
+  const princeDungeon = game.dungeon!;
+  const princeRoom = princeDungeon.rooms.find(({ kind }) => kind === "objective")!.id;
+  game = {
+    ...game,
+    dungeon: {
+      ...princeDungeon,
+      position: princeRoom,
+      phase: "awaitingRoom",
+      rooms: princeDungeon.rooms.map((room) =>
+        room.id === princeRoom ? { ...room, revealed: true } : room,
+      ),
+    },
+  };
+  step({ type: "prepareDungeonBattle" });
+  expect(game.dungeon?.roomCards?.active).toMatchObject({
+    cardId: "room:warrens:10",
+    tileId: "room_tile:warrens:10",
+  });
+  step({ type: "startBattle" });
+  const princeBattle = game.battle!;
+  expect(princeBattle.entities.filter(({ side }) => side === "monster")).toEqual([
+    expect.objectContaining({
+      monsterCardId: "monster_large:warrens:p006",
+      stance: "aggressive",
+      life: 121,
+    }),
+    expect.objectContaining({
+      monsterCardId: "monster_medium:warrens:p021",
+      stance: "ranged",
+      life: 18,
+    }),
+  ]);
+  expect(princeBattle.encounter?.deck.filter((side) => side === "monster")).toHaveLength(3);
+  expect(game.dungeon?.bossCombatThreatCeased).toBe("boss:warrens:swine_prince:2");
+  expect(monsterThreatFlatDamageBonus(game.dungeon!, ["Beast"])).toBe(0);
+  const casualties = princeBattle.entities.map((entity) =>
+    entity.side === "monster" ? { ...entity, dead: true, wounds: entity.life! } : entity,
+  );
+  game = endAfterCasualties({
+    state: { ...game, battle: { ...princeBattle, entities: casualties } },
+    events: [],
+  })!.state;
+  step({ type: "finishDungeonBattle" });
+  expect(game.dungeon?.defeatedWarrensBossIdentities).toEqual(["brigandVvulf", "swinePrince"]);
+  step({ type: "leaveDungeon" });
+  step({ type: "resolveChoice", choiceId: game.dungeon!.pending!.id, optionId: "agree" });
+  step({ type: "summarizeDungeonQuest" });
+  game = prepareHamlet(game, [], WEALD_NATURAL_ACT_TWO_CAMPAIGN_DRIVE);
+  expect(game.dungeon?.questSummary).toMatchObject({
+    questId: "quest:p019",
+    xpPerHero: 3,
+    awarded: true,
+  });
+  step({ type: "advanceRuinsAct" });
+  expect(game.dungeon).toMatchObject({
+    campaignLevel: 3,
+    monsterPool: { location: "ruins" },
+    defeatedWarrensBossIdentities: ["brigandVvulf", "swinePrince"],
   });
 }, 90_000);

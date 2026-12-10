@@ -127,6 +127,13 @@ export function QuestSummaryPanel({
                       dispatch({
                         type: "advanceRuinsAct",
                         ...(d.campaignLevel === 1 &&
+                        d.warrensLevelOneBosses &&
+                        d.bossLocationSources &&
+                        d.locationBossThreats &&
+                        d.contentPacks?.includes("warrens")
+                          ? { warrensSwinePrinceII: true }
+                          : {}),
+                        ...(d.campaignLevel === 1 &&
                         d.warrensLevelOneQuests &&
                         d.contentPacks?.includes("warrens") &&
                         d.mode !== "stygian"

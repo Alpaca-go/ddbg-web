@@ -1,5 +1,12 @@
 # Warrens 开发计划
 
+## 2026-12-10 Swine Prince II
+
+- 核对 Warrens 大型怪物正面 p6、中型怪物正面 p21、Boss Abilities 正反面 p11 和 Warrens 规则书第 3 页。10 号房正式布置 Swine Prince II 与 Wilbur II，三张怪物先攻，其中 Prince 两次行动。Wilbur 受到攻击伤害时，Enraged Destruction 对存活英雄造成固定 12 点基础伤害，沿用 [R-291](../rulings.md#r-291enraged-destruction-的触发与伤害) 的触发和防护结算。
+- 新 I→II 升幕选项可抽取 Swine Prince II，已经击败 Swine Prince 的战役移除其描述卡。Bestial Bloodlust 在 Warrens 地牢内使 Beast 攻击伤害 +4，进入 Boss 战时翻面停止。Uneasy Times II 按 [R-296](../rulings.md#r-296uneasy-times-ii-的-survivalist-补给骰)，Survivalist 原价支付、每次少提供一颗补给骰。旧升幕日志沿用原牌池。
+- 固定种子实际出征、击败 Vvulf I 后抽到 Swine Prince II 的升幕日志可严格重放。受控 II 幕进度验证 Face the Threat 选卡、正式板块和先攻、Boss 胜利回村发放 3 XP、进入 III 幕的遗迹牌堆。下一批核对 The Flesh II，之后接 Brigand Vvulf II。
+- Warrens 数据、引擎及 Survivalist 定向测试通过 155 项，Warrens Playwright 冒烟通过 2 条，类型检查、lint 和生产构建通过。
+
 ## 2026-12-10 A New Breed 条件免疫
 
 - 核对 Warrens 任务正面 p10 与核心规则书第 20–21 页。任务战斗中的 Warrens 当地怪物免疫目标施加的持续状态和 Shuffle。自身效果仍按原技能结算，通用怪物沿用各自的抗性和免疫。每清一间巢穴得 1 XP。

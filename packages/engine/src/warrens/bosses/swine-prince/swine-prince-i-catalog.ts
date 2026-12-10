@@ -1,14 +1,27 @@
 import {
   SWINE_PRINCE_I_ATTACKS,
+  SWINE_PRINCE_II_ATTACKS,
   swinePrinceIContent,
 } from "../../../../../data/src/warrens/bosses/swine-prince/swine-prince-attacks";
+import { swinePrinceIIContent } from "../../../../../data/src/warrens/bosses/swine-prince/swine-prince-higher";
 import { monsterStanceGroupsSchema } from "../../../../../data/src/shared/monster-stance";
 import type { MonsterCardView, MonsterSkillView } from "../../../shared/core/monster-skill";
 import { readWarrensMonsterAttack } from "../../monsters/monster-attack";
 
 /** 核准两张普通战斗面。能力卡触发与正式出征准入另由 Boss 运行时处理。 */
 export function buildSwinePrinceICombatCatalog(): readonly MonsterCardView[] {
-  return swinePrinceIContent.faces.map((face) => {
+  return buildSwinePrinceCombatCatalog(swinePrinceIContent.faces, SWINE_PRINCE_I_ATTACKS);
+}
+
+export function buildSwinePrinceIICombatCatalog(): readonly MonsterCardView[] {
+  return buildSwinePrinceCombatCatalog(swinePrinceIIContent.faces, SWINE_PRINCE_II_ATTACKS);
+}
+
+function buildSwinePrinceCombatCatalog(
+  faces: typeof swinePrinceIContent.faces,
+  attacks: typeof SWINE_PRINCE_I_ATTACKS,
+): readonly MonsterCardView[] {
+  return faces.map((face) => {
     const card: MonsterCardView & { readonly name: string } = {
       id: face.rawId,
       name: face.name,
@@ -30,8 +43,9 @@ export function buildSwinePrinceICombatCatalog(): readonly MonsterCardView[] {
       ]),
       skills: [],
     };
-    const skills = SWINE_PRINCE_I_ATTACKS.filter((rule) => rule.cardId === face.rawId).map(
-      (rule) => {
+    const skills = attacks
+      .filter((rule) => rule.cardId === face.rawId)
+      .map((rule) => {
         const skill: MonsterSkillView = {
           slot: rule.slot,
           name: rule.name,
@@ -54,8 +68,7 @@ export function buildSwinePrinceICombatCatalog(): readonly MonsterCardView[] {
             ...attack.view.effect_lines,
           ],
         };
-      },
-    );
+      });
     return { ...card, skills };
   });
 }

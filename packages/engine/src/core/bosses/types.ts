@@ -211,6 +211,13 @@ export type BossThreatPassiveHamletOk =
     }
   | {
       readonly status: "ok";
+      readonly effect: "survivalistProvisionDiceReduction";
+      readonly amount: number;
+      readonly sourceAbilityCardId: string;
+      readonly rulesRef: readonly string[];
+    }
+  | {
+      readonly status: "ok";
       readonly effect: "abbeyBlocked";
       readonly blockedBuildings: readonly ["abbey"];
       readonly sourceAbilityCardId: string;
@@ -571,6 +578,7 @@ export type FaceTheThreatQuestContext = {
   readonly contentPacks?: readonly import("../../../../data/src/shared/content-packs").ContentPackId[];
   readonly wealdHigherBosses?: true;
   readonly coveHigherBosses?: true;
+  readonly warrensSwinePrinceII?: true;
   readonly pounderBossBattles?: true;
   readonly shriekerBossBattles?: true;
   readonly questId: BasicQuestId;

@@ -17,6 +17,7 @@ import {
 } from "./darkest/darkest-mid-boss-scripts";
 import { getBossScript } from "./registry";
 import type { BossScriptId } from "./types";
+import { warrensBossActEntry } from "../../warrens/bosses/boss-act-entry";
 
 /** quest:p019 @ CL I 沙盒缺省；与 `necromancer-i` 脚本 id 一致，避免 quest-bridge ↔ 脚本模块循环依赖。 */
 const FACE_THE_THREAT_DEFAULT_SCRIPT_ID_CL1 =
@@ -69,6 +70,7 @@ export type BossQuestScriptContext = {
   readonly contentPacks?: readonly import("../../../../data/src/shared/content-packs").ContentPackId[];
   readonly wealdHigherBosses?: true;
   readonly coveHigherBosses?: true;
+  readonly warrensSwinePrinceII?: true;
   readonly campaignLevel?: CampaignLevel;
   readonly activeBossThreatScriptId?: BossScriptId;
   readonly imminentThreatDescriptionCardId?: string;
@@ -86,6 +88,15 @@ export function resolveBossScriptIdForQuest(
   if (!isBossQuestId(questId)) return undefined;
   const level = readCampaignLevel(context ?? {});
   if (questId === FACE_THE_THREAT_QUEST_ID && level > 1) {
+    if (context?.warrensSwinePrinceII && context.contentPacks?.includes("warrens")) {
+      const active = context.activeBossThreatScriptId;
+      const warrens = active && warrensBossActEntry(active, level);
+      if (warrens && context.imminentThreatDescriptionCardId === warrens.description) {
+        ensureCampaignBossScriptsRegistered(context.contentPacks);
+        if (getBossScript(warrens.script)?.combatEntry?.combatMonsterCardId === warrens.card)
+          return warrens.script;
+      }
+    }
     const wealdEntry = WEALD_HIGHER_BOSS_ENTRIES.find(
       (e) => e.scriptId === context?.activeBossThreatScriptId && e.scriptId.endsWith(`:${level}`),
     );

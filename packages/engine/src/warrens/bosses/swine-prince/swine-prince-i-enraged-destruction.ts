@@ -11,10 +11,9 @@ import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { passiveDamageWounds } from "../../../shared/core/passive";
 import { defenceTrinketReaction } from "../../../shared/trinkets/trinket-reactions";
 import { SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID } from "./swine-prince-i";
+import { swinePrinceIIContent } from "../../../../../data/src/warrens/bosses/swine-prince/swine-prince-higher";
 
-const ENRAGED_DESTRUCTION_DAMAGE = 6;
-
-/** 能力卡正面 p10 的自动命中伤害。 */
+/** Swine Prince 能力卡的自动命中伤害。 */
 export function resolveSwinePrinceEnragedDestruction(
   state: GameState,
   prince: BattleEntity,
@@ -22,6 +21,11 @@ export function resolveSwinePrinceEnragedDestruction(
   const battle = state.battle!;
   if (prince.life === undefined)
     return rejectBattleCommand(state, "Enraged Destruction 缺少 Prince 的生命值");
+  const levelTwo = prince.monsterCardId === swinePrinceIIContent.faces[0].rawId;
+  const abilityId = levelTwo
+    ? swinePrinceIIContent.abilities.combatCardId
+    : SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID;
+  const damageAmount = levelTwo ? swinePrinceIIContent.abilities.enragedDamage : 6;
   const targets = battle.entities.filter((entity) => entity.side === "hero" && !entity.dead);
   const hits = targets.map((target) => {
     const view = skillTargetView(target, battle);
@@ -30,17 +34,17 @@ export function resolveSwinePrinceEnragedDestruction(
       : { halve: false, statuses: [] };
     const damage = resolveAttackDamage(
       view,
-      ENRAGED_DESTRUCTION_DAMAGE,
+      damageAmount,
       false,
       target.protection === true,
       defence.halve,
     );
     return {
       resolution: {
-        ...fixedDamageResolution(target, SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID),
+        ...fixedDamageResolution(target, abilityId),
         outcome: "hit" as const,
         effect: "damage" as const,
-        printedAmount: ENRAGED_DESTRUCTION_DAMAGE,
+        printedAmount: damageAmount,
         damageDealt: damage.damageDealt,
         riposteDamage: target.riposte ? Math.ceil(damage.beforeProtection / 2) : 0,
         targetTrinketStatusEffects: defence.statuses,
@@ -98,7 +102,7 @@ export function resolveSwinePrinceEnragedDestruction(
     events: [
       {
         type: "dungeonUpdated",
-        message: `Enraged Destruction：全体英雄承受 ${ENRAGED_DESTRUCTION_DAMAGE} 点基础伤害`,
+        message: `Enraged Destruction：全体英雄承受 ${damageAmount} 点基础伤害`,
       },
       ...health.events,
       ...statuses.events,

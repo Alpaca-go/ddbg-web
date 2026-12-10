@@ -2,6 +2,7 @@ import type { ApplyResult, GameState } from "../core/command";
 import type { DungeonState } from "../dungeon/dungeon";
 import { rejectBattleCommand } from "../battle/battle";
 import { vvulfIUpgradeSurcharge } from "../../warrens/bosses/vvulf/vvulf-i-threat";
+import { survivalistProvisionDiceReduction } from "../../core/bosses/threat-passive-runtime";
 
 export const recoveryBuildings = ["abbey", "tavern", "sanitarium"] as const;
 export type RecoveryBuilding = (typeof recoveryBuildings)[number];
@@ -141,15 +142,19 @@ export function survivalistServices(d: DungeonState) {
   if (buildingLevelsProblem(d)) return [];
   const level = recoveryBuildingLevel(d, "survivalist");
   const costs = { 1: [1], 2: [1, 3], 3: [0, 2, 4] } as const;
-  return costs[level].map((cost, i) => ({
-    id: `survivalist${i + 1}` as SurvivalistServiceId,
-    building: "survivalist" as const,
-    effect: "provisions" as const,
-    amount: i + 1,
-    cost,
-    level,
-    label: `生存专家 ${["I", "II", "III"][level - 1]}：下次任务 +${i + 1} 颗补给骰（${cost} 金）`,
-  }));
+  const reduction = survivalistProvisionDiceReduction(d);
+  return costs[level].map((cost, i) => {
+    const amount = Math.max(0, i + 1 - reduction);
+    return {
+      id: `survivalist${i + 1}` as SurvivalistServiceId,
+      building: "survivalist" as const,
+      effect: "provisions" as const,
+      amount,
+      cost,
+      level,
+      label: `生存专家 ${["I", "II", "III"][level - 1]}：下次任务 +${amount} 颗补给骰（${cost} 金）`,
+    };
+  });
 }
 /** §4.5：原语、数值、价格和开放等级来自官方表。 */
 export function recoveryServices(d: DungeonState) {

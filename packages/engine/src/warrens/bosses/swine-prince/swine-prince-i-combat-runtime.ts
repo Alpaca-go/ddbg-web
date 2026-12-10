@@ -29,10 +29,23 @@ import {
 import { getBossScript } from "../../../core/bosses/registry";
 import type { BossScriptDefinition, BossSummonOk } from "../../../core/bosses/types";
 import { monsterCombatThreatDamageBonus } from "../../../core/bosses/threat-passive-runtime";
-import { buildSwinePrinceICombatCatalog } from "./swine-prince-i-catalog";
+import {
+  buildSwinePrinceICombatCatalog,
+  buildSwinePrinceIICombatCatalog,
+} from "./swine-prince-i-catalog";
+import {
+  SWINE_PRINCE_II_CARD_ID,
+  SWINE_PRINCE_II_SCRIPT_ID,
+  WILBUR_II_CARD_ID,
+} from "./swine-prince-ii";
 import { resolveSwinePrinceEnragedDestruction } from "./swine-prince-i-enraged-destruction";
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
+const princeCards = [
+  SWINE_PRINCE_I_COMBAT_MONSTER_CARD_ID,
+  SWINE_PRINCE_II_CARD_ID,
+] as readonly string[];
+const wilburCards = [SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID, WILBUR_II_CARD_ID] as readonly string[];
 
 export function usesSwinePrinceRoomSetup(state: GameState): boolean {
   const active = state.dungeon?.roomCards?.active;
@@ -57,7 +70,7 @@ export function recordSwinePrinceTurn(state: GameState, actor: BattleEntity): Ga
     !battle ||
     !encounter ||
     !usesSwinePrinceRoomSetup(state) ||
-    actor.monsterCardId !== SWINE_PRINCE_I_COMBAT_MONSTER_CARD_ID ||
+    !princeCards.includes(actor.monsterCardId ?? "") ||
     actor.dead
   )
     return state;
@@ -77,7 +90,7 @@ export function swinePrinceActionQuotaReached(state: GameState, actor: BattleEnt
   return (
     !usesSwinePrinceRoomSetup(state) ||
     actor.dead ||
-    actor.monsterCardId !== SWINE_PRINCE_I_COMBAT_MONSTER_CARD_ID ||
+    !princeCards.includes(actor.monsterCardId ?? "") ||
     (state.battle?.encounter?.swinePrinceActions ?? 0) >=
       SWINE_PRINCE_I_SETUP.monsterInitiativeCards - 1
   );
@@ -86,7 +99,8 @@ export function swinePrinceActionQuotaReached(state: GameState, actor: BattleEnt
 export function readSwinePrinceIWilburBattleStartPlan(
   script: BossScriptDefinition,
 ): BossSummonOk["value"] | null {
-  if (script.id !== SWINE_PRINCE_I_SCRIPT_ID) return null;
+  if (script.id !== SWINE_PRINCE_I_SCRIPT_ID && script.id !== SWINE_PRINCE_II_SCRIPT_ID)
+    return null;
   const result = runBossHook(script, "summon", {
     scriptId: script.id,
     skillSlot: 0,
@@ -101,15 +115,11 @@ function livingMonsters(battle: BattleState) {
 }
 
 function princeEntity(battle: BattleState): BattleEntity | undefined {
-  return livingMonsters(battle).find(
-    (entity) => entity.monsterCardId === SWINE_PRINCE_I_COMBAT_MONSTER_CARD_ID,
-  );
+  return livingMonsters(battle).find((entity) => princeCards.includes(entity.monsterCardId ?? ""));
 }
 
 function wilburEntity(battle: BattleState): BattleEntity | undefined {
-  return livingMonsters(battle).find(
-    (entity) => entity.monsterCardId === SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID,
-  );
+  return livingMonsters(battle).find((entity) => wilburCards.includes(entity.monsterCardId ?? ""));
 }
 
 export function readSwinePrinceIWilburMarkEnabled(script: BossScriptDefinition): boolean {
@@ -149,8 +159,8 @@ export function swinePrinceIWilburMarkShouldForceSkill(state: GameState, actorId
   return Boolean(prince);
 }
 
-function readWilburCard(battle: BattleState): MonsterCardView | null {
-  const card = battle.monsters?.find((entry) => entry.id === SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID);
+function readWilburCard(battle: BattleState, cardId: string): MonsterCardView | null {
+  const card = battle.monsters?.find((entry) => entry.id === cardId);
   if (!card || card.verification.unverified) return null;
   if (!Number.isInteger(card.life) || card.life < 1) return null;
   return card;
@@ -182,19 +192,22 @@ export function applySwinePrinceIWilburBattleStart(state: GameState): ApplyResul
   const d = state.dungeon;
   if (!battle || !d) return { state, events: [] };
   const scriptId = resolveEncounterBossScriptId(state);
-  if (scriptId !== SWINE_PRINCE_I_SCRIPT_ID) return { state, events: [] };
+  if (scriptId !== SWINE_PRINCE_I_SCRIPT_ID && scriptId !== SWINE_PRINCE_II_SCRIPT_ID)
+    return { state, events: [] };
   const script = getBossScript(scriptId);
   if (!script) return { state, events: [] };
   if (!princeEntity(battle)) return { state, events: [] };
   if (wilburEntity(battle)) return { state, events: [] };
 
   const plan = readSwinePrinceIWilburBattleStartPlan(script);
-  if (!plan || plan.summonMonsterCardId !== SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID) {
+  const levelTwo = scriptId === SWINE_PRINCE_II_SCRIPT_ID;
+  const wilburCardId = levelTwo ? WILBUR_II_CARD_ID : SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID;
+  if (!plan || plan.summonMonsterCardId !== wilburCardId) {
     return { state, events: [] };
   }
   const officialRoom = usesSwinePrinceRoomSetup(state);
   if (officialRoom) {
-    const cards = buildSwinePrinceICombatCatalog();
+    const cards = levelTwo ? buildSwinePrinceIICombatCatalog() : buildSwinePrinceICombatCatalog();
     const ids = new Set(cards.map((card) => card.id));
     battle = {
       ...battle,
@@ -205,14 +218,14 @@ export function applySwinePrinceIWilburBattleStart(state: GameState): ApplyResul
     ? swinePrinceIWilburBattleStartStance(true)
     : (plan.fixedStance ?? swinePrinceIWilburBattleStartStance());
 
-  const card = readWilburCard(battle);
+  const card = readWilburCard(battle, wilburCardId);
   if (!card) {
     return {
       state,
       events: [
         {
           type: "commandRefused",
-          message: `Swine Prince Wilbur 缺少已核实 ${SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID}，不能猜开战布置`,
+          message: `Swine Prince Wilbur 缺少已核实 ${wilburCardId}，不能猜开战布置`,
         },
       ],
     };
@@ -288,7 +301,7 @@ export function applySwinePrinceIWilburBattleStart(state: GameState): ApplyResul
     events: [
       {
         type: "dungeonUpdated",
-        message: `Swine Prince I · Wilbur：${officialRoom ? "远程" : "支援"}姿态开局写入 ${wilburId}（${areaId}；${script.displayName}）`,
+        message: `${script.displayName} · Wilbur：${officialRoom ? "远程" : "支援"}姿态开局写入 ${wilburId}（${areaId}；${script.displayName}）`,
       },
     ],
   };
@@ -320,13 +333,9 @@ function wilburWoundsIncreased(
   includeLethal = false,
 ): boolean {
   const prior = before.find(
-    (entity) => entity.monsterCardId === SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID && !entity.dead,
+    (entity) => wilburCards.includes(entity.monsterCardId ?? "") && !entity.dead,
   );
-  const next = after.find(
-    (entity) =>
-      entity.monsterCardId === SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID &&
-      (includeLethal || !entity.dead),
-  );
+  const next = after.find((entity) => entity.id === prior?.id && (includeLethal || !entity.dead));
   if (!prior || !next) return false;
   return next.wounds > prior.wounds;
 }
@@ -339,6 +348,10 @@ export function applySwinePrinceIEnragedDestruction(
   const battle = state.battle;
   if (!battle) return { state, events: [] };
   const scriptId = resolveEncounterBossScriptId(state);
+  if (scriptId === SWINE_PRINCE_II_SCRIPT_ID && usesSwinePrinceRoomSetup(state)) {
+    const prince = princeEntity(battle);
+    return prince ? resolveSwinePrinceEnragedDestruction(state, prince) : { state, events: [] };
+  }
   if (scriptId !== SWINE_PRINCE_I_SCRIPT_ID) return { state, events: [] };
   const script = getBossScript(scriptId);
   if (!script || !readSwinePrinceIEnragedDestructionEnabled(script)) return { state, events: [] };
@@ -507,8 +520,8 @@ export function chainSwinePrinceIEnragedDestructionAfterHeroSkill(
   const official = usesSwinePrinceRoomSetup(result.state);
   if (!wilburWoundsIncreased(beforeEntities, battle.entities, official)) return result;
   if (official) {
-    const wilbur = battle.entities.find(
-      (entity) => entity.monsterCardId === SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID,
+    const wilbur = battle.entities.find((entity) =>
+      wilburCards.includes(entity.monsterCardId ?? ""),
     );
     const damaged = result.events.some((event) => {
       const resolutions =
@@ -557,8 +570,7 @@ export function chainSwinePrinceAfterWilburRiposte(
     !usesSwinePrinceRoomSetup(state) ||
     !state.battle?.entities.some(
       (entity) =>
-        entity.id === resolved.actorId &&
-        entity.monsterCardId === SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID,
+        entity.id === resolved.actorId && wilburCards.includes(entity.monsterCardId ?? ""),
     )
   )
     return result;

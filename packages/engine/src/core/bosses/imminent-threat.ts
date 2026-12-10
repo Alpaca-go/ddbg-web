@@ -197,7 +197,7 @@ function applyImminentThreatDraw(
   const cursor = d.cursor + rngDraws;
   if (d.shriekerBossBattles) ensureShriekerIBossScriptRegistered();
   if (d.pounderDungeonThreats) ensurePounderIBossScriptRegistered();
-  if (d.wealdHigherBosses || d.contentPacks?.includes("cove")) {
+  if (d.wealdHigherBosses || d.warrensSwinePrinceII || d.contentPacks?.includes("cove")) {
     ensureCampaignBossScriptsRegistered(d.contentPacks);
   }
   const scriptId = resolveScriptIdForDescriptionCard(
