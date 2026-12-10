@@ -1,3 +1,4 @@
+import { vvulfIIContent } from "../../../../../data/src/warrens/bosses/vvulf/vvulf-higher";
 import {
   canVvulfSummonBrigand,
   vvulfIContent,
@@ -17,36 +18,51 @@ import { recordMonsterSkill } from "../../../shared/dungeon/encounter";
 
 const GET_THEM = "Get Them!";
 
-export function vvulfIRoomActive(state: GameState): boolean {
+export function readVvulfRoomContent(state: GameState) {
   const dungeon = state.dungeon;
-  return (
-    dungeon?.bossExpeditionRegion === "warrens" &&
-    dungeon.campaignLevel === 1 &&
-    dungeon.roomCards?.active?.cardId === BARRICADES.roomId &&
-    dungeon.roomCards.active.tileId === BARRICADES.tileId
-  );
+  if (
+    dungeon?.bossExpeditionRegion !== "warrens" ||
+    dungeon.roomCards?.active?.cardId !== BARRICADES.roomId ||
+    dungeon.roomCards.active.tileId !== BARRICADES.tileId
+  )
+    return undefined;
+  if (dungeon.campaignLevel === 1) return vvulfIContent;
+  if (dungeon.campaignLevel === 2 && dungeon.warrensVvulfII) return vvulfIIContent;
+  return undefined;
 }
 
-export function summonVvulfIBrigand(
+export function vvulfSummonEntityId(level: 1 | 2, entityCount: number): string {
+  return `vvulf:${level === 1 ? "fusilier" : "cutthroat"}:${entityCount}`;
+}
+
+export function summonVvulfBrigand(
   state: GameState,
+  level: 1 | 2,
   cardId: string,
   options: Rulebook31SummonOptions,
 ): ApplyResult {
-  if (!canVvulfSummonBrigand(cardId, vvulfIContent.faces[0].level)) {
+  if (!canVvulfSummonBrigand(cardId, level)) {
     return { state, events: [...(options.chainEvents ?? [])] };
   }
   return summonMonsterRulebook31(state, cardId, options);
 }
 
-export function applyVvulfIGetThemSummon(result: ApplyResult, targetAreaId: string): ApplyResult {
+export function applyVvulfGetThemSummon(
+  result: ApplyResult,
+  targetAreaId: string,
+  level: 1 | 2,
+): ApplyResult {
   const { state } = result;
   const battle = state.battle!;
-  const { fusilierCardId } = vvulfIContent.abilities.getThem;
+  const cardId =
+    level === 2
+      ? vvulfIIContent.abilities.summonCardId
+      : vvulfIContent.abilities.getThem.fusilierCardId;
   if (!battle.areas.some(({ id }) => id === targetAreaId))
     return rejectBattleCommand(state, "Get Them! 缺少选中的目标区域");
 
-  const summoned = summonVvulfIBrigand(state, fusilierCardId, {
-    entityId: `vvulf:fusilier:${battle.entities.length}`,
+  const summoned = summonVvulfBrigand(state, level, cardId, {
+    entityId: vvulfSummonEntityId(level, battle.entities.length),
     targetAreaId,
     chainCrowding: true,
     withInitiative: true,
@@ -72,20 +88,20 @@ export function applyVvulfIGetThemSummon(result: ApplyResult, targetAreaId: stri
   };
 }
 
-export function continueVvulfIGetThem(
+export function continueVvulfGetThem(
   result: ApplyResult,
   resolved: MonsterSkillResolvedEvent,
   casualtyIds: readonly string[],
 ): ApplyResult | null {
-  if (!vvulfIRoomActive(result.state) || resolved.skillSlot !== 1 || resolved.vvulfGetThemSettled)
-    return null;
+  const face = readVvulfRoomContent(result.state)?.faces[0];
+  if (!face || resolved.skillSlot !== 1 || resolved.vvulfGetThemSettled) return null;
   const battle = result.state.battle!;
   const actor = battle.entities.find(({ id }) => id === resolved.actorId);
-  if (actor?.monsterCardId !== vvulfIContent.faces[0].rawId) return null;
+  if (actor?.monsterCardId !== face.rawId) return null;
   if (actor.dead) return null;
   const areaId = battle.entities.find(({ id }) => id === resolved.resolution.targetId)?.areaId;
   if (!areaId) return rejectBattleCommand(result.state, "Get Them! 缺少选中的目标区域");
-  const summoned = applyVvulfIGetThemSummon(result, areaId);
+  const summoned = applyVvulfGetThemSummon(result, areaId, face.level);
   if (summoned.events.some(({ type }) => type === "commandRefused")) return summoned;
   const casualties = summoned.state
     .battle!.entities.filter(

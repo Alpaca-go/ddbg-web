@@ -4,7 +4,7 @@ import { fleshIIBossScript } from "./flesh/flesh-ii";
 import { fleshIBossScript } from "./flesh/flesh-i";
 import { swinePrinceIBossScript } from "./swine-prince/swine-prince-i";
 import type { WarrensBossIdentity } from "../catalog";
-import { vvulfIBossScript } from "./vvulf/vvulf-i";
+import { vvulfIBossScript, vvulfIIBossScript } from "./vvulf/vvulf-i";
 import { swinePrinceIIBossScript } from "./swine-prince/swine-prince-ii";
 
 const levelOneBosses = [
@@ -16,6 +16,7 @@ const levelOneBosses = [
 const levelTwoBosses = [
   { identity: "swinePrince", script: swinePrinceIIBossScript },
   { identity: "flesh", script: fleshIIBossScript },
+  { identity: "brigandVvulf", script: vvulfIIBossScript },
 ] as const;
 
 export function warrensCampaignBossesEnabled(

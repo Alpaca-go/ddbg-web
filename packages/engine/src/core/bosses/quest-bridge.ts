@@ -72,6 +72,7 @@ export type BossQuestScriptContext = {
   readonly coveHigherBosses?: true;
   readonly warrensSwinePrinceII?: true;
   readonly warrensFleshII?: true;
+  readonly warrensVvulfII?: true;
   readonly campaignLevel?: CampaignLevel;
   readonly activeBossThreatScriptId?: BossScriptId;
   readonly imminentThreatDescriptionCardId?: string;
@@ -90,14 +91,19 @@ export function resolveBossScriptIdForQuest(
   const level = readCampaignLevel(context ?? {});
   if (questId === FACE_THE_THREAT_QUEST_ID && level > 1) {
     if (
-      (context?.warrensSwinePrinceII || context?.warrensFleshII) &&
+      (context?.warrensSwinePrinceII || context?.warrensFleshII || context?.warrensVvulfII) &&
       context.contentPacks?.includes("warrens")
     ) {
+      const enabled = {
+        flesh: context.warrensFleshII,
+        swinePrince: context.warrensSwinePrinceII,
+        brigandVvulf: context.warrensVvulfII,
+      };
       const active = context.activeBossThreatScriptId;
       const warrens = active && warrensBossActEntry(active, level);
       if (
         warrens &&
-        (warrens.identity === "flesh" ? context.warrensFleshII : context.warrensSwinePrinceII) &&
+        enabled[warrens.identity] &&
         context.imminentThreatDescriptionCardId === warrens.description
       ) {
         ensureCampaignBossScriptsRegistered(context.contentPacks);

@@ -1,4 +1,3 @@
-import { vvulfIContent } from "../../../../../data/src/warrens/bosses/vvulf/vvulf";
 import {
   rejectBattleCommand,
   skillTargetView,
@@ -18,25 +17,24 @@ import {
   newlyDefeatedIds,
   removeCasualties,
 } from "../../../shared/dungeon/encounter";
-import { summonVvulfIBrigand, vvulfIRoomActive } from "./vvulf-i-summon";
-
-const vvulfCard = vvulfIContent.faces[0];
-const isVvulf = (entity: BattleEntity) => entity.monsterCardId === vvulfCard.rawId;
+import { readVvulfRoomContent, summonVvulfBrigand, vvulfSummonEntityId } from "./vvulf-i-summon";
 
 export function expandVvulfInitiative(
   deck: BattleEntity["side"][],
   battle: BattleState,
   state: GameState,
 ) {
-  return vvulfIRoomActive(state) &&
-    battle.entities.some((entity) => isVvulf(entity) && !entity.dead)
+  const card = readVvulfRoomContent(state)?.faces[0];
+  return card &&
+    battle.entities.some((entity) => entity.monsterCardId === card.rawId && !entity.dead)
     ? [...deck, "monster" as const]
     : deck;
 }
 
 export function recordVvulfTurn(state: GameState, actor: BattleEntity): GameState {
   const battle = state.battle;
-  if (!battle?.encounter || !vvulfIRoomActive(state) || !isVvulf(actor)) return state;
+  const card = readVvulfRoomContent(state)?.faces[0];
+  if (!battle?.encounter || !card || actor.monsterCardId !== card.rawId) return state;
   return {
     ...state,
     battle: {
@@ -47,18 +45,22 @@ export function recordVvulfTurn(state: GameState, actor: BattleEntity): GameStat
 }
 
 export function vvulfActionQuotaReached(state: GameState, actor: BattleEntity): boolean {
+  const content = readVvulfRoomContent(state);
   return (
-    !vvulfIRoomActive(state) ||
-    !isVvulf(actor) ||
-    (state.battle?.encounter?.vvulfActions ?? 0) >= vvulfIContent.abilities.actionsPerRound
+    !content ||
+    actor.monsterCardId !== content.faces[0].rawId ||
+    (state.battle?.encounter?.vvulfActions ?? 0) >= content.abilities.actionsPerRound
   );
 }
 
 export function clearVvulfCompanions(result: ApplyResult, ids: readonly string[]) {
   const battle = result.state.battle!;
+  const card = readVvulfRoomContent(result.state)?.faces[0];
   if (
-    !vvulfIRoomActive(result.state) ||
-    !battle.entities.some((entity) => isVvulf(entity) && entity.dead && ids.includes(entity.id))
+    !card ||
+    !battle.entities.some(
+      (entity) => entity.monsterCardId === card.rawId && entity.dead && ids.includes(entity.id),
+    )
   )
     return { result, ids };
   const companions = battle.entities.filter(({ side, dead }) => side === "monster" && !dead);
@@ -81,7 +83,7 @@ export function clearVvulfCompanions(result: ApplyResult, ids: readonly string[]
   };
 }
 
-export function finishVvulfISpecialAction(
+function finishVvulfSpecialAction(
   result: ApplyResult,
   initial: NonNullable<GameState["battle"]>,
   actorId: string,
@@ -96,21 +98,22 @@ export function finishVvulfISpecialAction(
   return endAfterCasualties(casualties) ?? finishTurn(casualties.state, actorId, casualties.events);
 }
 
-export function prepareVvulfITimesUp(state: GameState, actorId: string): ApplyResult | null {
+export function prepareVvulfTimesUp(state: GameState, actorId: string): ApplyResult | null {
   const battle = state.battle!;
+  const content = readVvulfRoomContent(state);
   const areaId = battle.vvulfBarrelAreaId;
   if (
     !areaId ||
-    !vvulfIRoomActive(state) ||
+    !content ||
     !battle.entities.some(
-      ({ id, monsterCardId }) => id === actorId && monsterCardId === vvulfCard.rawId,
+      ({ id, monsterCardId }) => id === actorId && monsterCardId === content.faces[0].rawId,
     )
   )
     return null;
   const { vvulfBarrelAreaId: _barrel, ...withoutBarrel } = battle;
   void _barrel;
   const targets = battle.entities.filter((entity) => !entity.dead && entity.areaId === areaId);
-  const damage = vvulfIContent.abilities.barrelOBombs.removeAndDamage;
+  const damage = content.abilities.barrelOBombs.removeAndDamage;
   const hits = targets.map((target) => {
     const view = skillTargetView(target, battle);
     const { damageDealt } = resolveAttackDamage(view, damage, false, target.protection === true);
@@ -147,7 +150,7 @@ export function prepareVvulfITimesUp(state: GameState, actorId: string): ApplyRe
     actorId,
   );
   if (health.status === "refused") return rejectBattleCommand(state, health.reason);
-  return finishVvulfISpecialAction(
+  return finishVvulfSpecialAction(
     {
       state: {
         ...state,
@@ -166,22 +169,23 @@ export function prepareVvulfITimesUp(state: GameState, actorId: string): ApplyRe
   );
 }
 
-export function prepareVvulfITowerShield(
+export function prepareVvulfTowerShield(
   state: GameState,
   actorId: string,
   skillSlot: number,
   rngCursor: number,
 ): ApplyResult | null {
   const battle = state.battle!;
+  const content = readVvulfRoomContent(state);
   if (
     skillSlot !== 2 ||
-    !vvulfIRoomActive(state) ||
+    !content ||
     !battle.entities.some(
-      ({ id, monsterCardId }) => id === actorId && monsterCardId === vvulfCard.rawId,
+      ({ id, monsterCardId }) => id === actorId && monsterCardId === content.faces[0].rawId,
     )
   )
     return null;
-  const skill = vvulfCard.skills.find((entry) => entry.slot === 2)!;
+  const skill = content.faces[0].skills.find((entry) => entry.slot === 2)!;
   const guarded = applyBattleSkillStatuses(
     battle,
     battle.entities,
@@ -192,20 +196,24 @@ export function prepareVvulfITowerShield(
     skill.selfEffects,
   );
   if (guarded.status === "refused") return rejectBattleCommand(state, guarded.reason);
-  const { fusilierCardId } = vvulfIContent.abilities.towerShield;
-  const summoned = summonVvulfIBrigand(
+  const level = content.faces[0].level;
+  const abilities = content.abilities;
+  const cardId =
+    "summonCardId" in abilities ? abilities.summonCardId : abilities.towerShield.fusilierCardId;
+  const summoned = summonVvulfBrigand(
     {
       ...state,
       battle: { ...battle, entities: guarded.entities, rngCursor: guarded.rngCursor },
     },
-    fusilierCardId,
+    level,
+    cardId,
     {
-      entityId: `vvulf:fusilier:${battle.entities.length}`,
+      entityId: vvulfSummonEntityId(level, battle.entities.length),
       chainCrowding: true,
       logLabel: "Tower Shield",
       withInitiative: true,
       chainEvents: guarded.events,
     },
   );
-  return finishVvulfISpecialAction(summoned, battle, actorId);
+  return finishVvulfSpecialAction(summoned, battle, actorId);
 }

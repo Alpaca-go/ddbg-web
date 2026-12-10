@@ -201,6 +201,7 @@ function applyImminentThreatDraw(
     d.wealdHigherBosses ||
     d.warrensSwinePrinceII ||
     d.warrensFleshII ||
+    d.warrensVvulfII ||
     d.contentPacks?.includes("cove")
   ) {
     ensureCampaignBossScriptsRegistered(d.contentPacks);

@@ -7,9 +7,9 @@ import { ensureSwinePrinceIIBossScriptRegistered } from "./bosses/swine-prince/s
 import { ensureFleshIIBossScriptRegistered } from "./bosses/flesh/flesh-ii";
 import { ensureFleshIBossScriptRegistered } from "./bosses/flesh/flesh-i";
 import { finishActiveWarrensBossBattle } from "./bosses/boss-deploy";
-import { continueVvulfIGetThem } from "./bosses/vvulf/vvulf-i-summon";
-import { applyVvulfIBrigandAmbush } from "./bosses/vvulf/vvulf-i-threat";
-import { ensureVvulfIBossScriptRegistered } from "./bosses/vvulf/vvulf-i";
+import { continueVvulfGetThem } from "./bosses/vvulf/vvulf-i-summon";
+import { applyVvulfBrigandThreat } from "./bosses/vvulf/vvulf-i-threat";
+import { ensureVvulfBossScriptsRegistered } from "./bosses/vvulf/vvulf-i";
 import {
   clearVvulfCompanions,
   expandVvulfInitiative,
@@ -66,7 +66,7 @@ export function registerWarrensBosses() {
   ensureSwinePrinceIIBossScriptRegistered();
   ensureFleshIBossScriptRegistered();
   ensureFleshIIBossScriptRegistered();
-  ensureVvulfIBossScriptRegistered();
+  ensureVvulfBossScriptsRegistered();
 }
 
 export function registerWarrensPackHooks(): void {
@@ -108,7 +108,7 @@ export function registerWarrensPackHooks(): void {
 
   registerEncounterPackHooks({
     packId: "warrens",
-    beforeMonsterSkillConditions: continueVvulfIGetThem,
+    beforeMonsterSkillConditions: continueVvulfGetThem,
     expandInitiativeDeckSides: (deck, battle, state) =>
       expandVvulfInitiative(expandSwinePrinceInitiativeDeck(deck, battle, state), battle, state),
     recordTurnActionCount: (state, actor) =>
@@ -125,7 +125,7 @@ export function registerWarrensPackHooks(): void {
       };
     },
     afterFirstRoundDeckDealt: (state) =>
-      applyVvulfIBrigandAmbush(
+      applyVvulfBrigandThreat(
         applyWarrensFoulThroneBattleStart(state),
         state.battle?.entities.flatMap(({ side, dead, monsterCardId }) =>
           side === "monster" && !dead && monsterCardId ? [monsterCardId] : [],

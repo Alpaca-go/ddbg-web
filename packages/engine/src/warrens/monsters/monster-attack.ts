@@ -11,6 +11,7 @@ import type { HeroSkillCardView, SkillSegment } from "../../core/heroes/hero-ski
 import { compileApprovedMonsterEffectPlan } from "../../shared/core/monster-effect-plan";
 import type { MonsterCardView, MonsterSkillView } from "../../shared/core/monster-skill";
 import { sameJsonValue } from "../../shared/core/stable-json";
+import { VVULF_II_ATTACKS } from "../../../../data/src/warrens/bosses/vvulf/vvulf-higher";
 import { VVULF_I_ATTACKS } from "../../../../data/src/warrens/bosses/vvulf/vvulf";
 
 const attackRules = [
@@ -20,6 +21,7 @@ const attackRules = [
   ...FLESH_I_ATTACKS,
   ...FLESH_II_ATTACKS,
   ...VVULF_I_ATTACKS,
+  ...VVULF_II_ATTACKS,
 ];
 
 export function readWarrensMonsterAttack(monster: MonsterCardView, skill: MonsterSkillView) {

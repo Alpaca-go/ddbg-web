@@ -1,5 +1,12 @@
 # Warrens 开发计划
 
+## 2026-12-11 Brigand Vvulf II
+
+- 核对 Warrens 大型怪物正面 p3、Boss Abilities 正面 p2／p5 和背面 p5。按 Warrens 规则书第 3 页的 Vvulf 开战布置，12 号房由 Vvulf II 从进攻姿态独自开战，洗入两张怪物先攻，每轮行动两次。战斗卡为 88 Life、1 Dodge。
+- Get Them! 和 Tower Shield 改召唤 Brigand Cutthroat。Get Them! 在选中区域放桶，同区角色受 Time’s Up! 的 15 点基础伤害。召唤、落空和容量结算复用 [R-293](../rulings.md#r-293brigand-vvulf-i-的-get-them-召唤) 与 [R-294](../rulings.md#r-294brigand-ambush-i-的生成批次) 的同类处理。
+- Brigand Assault 在 Warrens 地牢内按生成批次给每名存活英雄施加 Mark 2t 和 Debuff 1t，进入 Boss 战时停用。Stolen Material II 使村庄建筑升级贵 7 金。新 I→II 升幕加入未被击败的 Vvulf II，旧命令保留原牌池。
+- 按 Kyries 要求，本批只实现，未运行测试、lint 或构建，已启动的类型检查已终止。下一步进入 III 级内容的印核与接线。
+
 ## 2026-12-11 The Flesh II
 
 - 核对 Boss Abilities 正反面 p17、Warrens 中型怪物正面 p24、p27、p30、p33 及 Warrens 规则书第 4 页。新升幕版本把 II 级描述卡加入正式牌池，11 号目标房部署 Head、Bone、Heart、Butt。四部位共享 123 Life，每部位每轮行动一次，回合结束按 [R-292](../rulings.md#r-292the-flesh-部位的回合末移动) 移动。Creeping Sickness II 每日结束往每个未访问建筑放 2 个伤口代币。

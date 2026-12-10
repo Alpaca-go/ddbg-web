@@ -16,12 +16,13 @@ export function advanceRuinsAct(
   warrensLevelTwoQuests?: WarrensLevelTwoQuestVersion,
   warrensSwinePrinceII?: true,
   warrensFleshII?: true,
+  warrensVvulfII?: true,
 ): ApplyResult {
   const readiness = readRuinsActTransitionReadiness(state);
   if (readiness.kind === "blocked") return rejectBattleCommand(state, readiness.reason);
   const d = state.dungeon!;
   if (
-    (warrensSwinePrinceII || warrensFleshII) &&
+    (warrensSwinePrinceII || warrensFleshII || warrensVvulfII) &&
     (readiness.plan.toLevel !== 2 ||
       !d.locationBossThreats ||
       !d.bossLocationSources ||
@@ -84,6 +85,7 @@ export function advanceRuinsAct(
         campaignLevel: readiness.plan.toLevel,
         ...(warrensSwinePrinceII ? { warrensSwinePrinceII } : {}),
         ...(warrensFleshII ? { warrensFleshII } : {}),
+        ...(warrensVvulfII ? { warrensVvulfII } : {}),
       },
     },
     { type: "drawImminentThreatAfterActAdvance" },

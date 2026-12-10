@@ -557,156 +557,63 @@ const fleshHigher = {
   ],
 };
 
-const vvulfI = {
-  schema: "ddbg-warrens-vvulf-i-v0",
-  combatReady: false,
-  runtimeReady: false,
-  pendingReview: [
-    "Q-WARRENS-32：Barrel O'Bombs 微缩体与 Get Them!/Tower Shield 召唤明细待 runtime",
-  ],
-  sources: {
-    combatFront: sources.combatLargeFront,
-    combatBack: sources.combatLargeBack,
-    abilityFront: sources.abilityFront,
-    abilityBack: sources.abilityBack,
-  },
-  faces: [
-    {
-      role: "vvulf",
-      rawId: "monster_large:warrens:p002",
-      face: "front",
-      name: "Brigand Vvulf",
-      level: 1,
-      types: ["human", "large"],
-      stanceSlots: 2,
-      life: 66,
-      speed: 0,
-      dodge: 5,
-      resistances: [],
-      immunities: [],
-      skills: [
-        {
-          slot: 1,
-          name: "Get Them!",
-          target: "crowded",
-          range: 1,
-          maxTargets: 2,
-          crit: 1,
-          critDamage: 2,
-          accuracy: 10,
-          damage: 1,
-          effects: [{ kind: "pendingIcon", note: "Summon Fusilier + Barrel O'Bombs" }],
-        },
-        {
-          slot: 2,
-          name: "Tower Shield",
-          target: "crowded",
-          range: 2,
-          maxTargets: 2,
-          crit: 0,
-          critDamage: 2,
-          accuracy: 10,
-          damage: 1,
-          effects: [{ kind: "pendingIcon", note: "Summon Fusilier" }],
-        },
-        {
-          slot: 3,
-          name: "Warcry",
-          target: "crowded",
-          range: 2,
-          maxTargets: 2,
-          crit: 0,
-          critDamage: 2,
-          accuracy: 10,
-          damage: 1,
-          effects: [{ kind: "pendingIcon", note: "Self buff" }],
-        },
-      ],
-      selection: [
-        { min: 1, max: 5, slot: 1 },
-        { min: 6, max: 7, slot: 2 },
-        { min: 8, max: 10, slot: 3 },
-      ],
-    },
-  ],
-  abilities: {
-    descriptionCardId: "boss_ability:warrens:p001",
-    combatCardId: "boss_ability:warrens:p004",
-    actionsPerRound: 2,
-    ruleSummaries: [
-      "Time's Up!：Barrel O'Bombs 在场时移除并对区域内角色造成伤害 10（I）",
-      "Barrel O'Bombs 微缩体登记：不入 normalized 怪物池，仅 Boss 数据注释",
-    ],
-    threats: {
-      dungeon: {
-        name: "Brigand Ambush I",
-        summary: "Brigand spawn: heroes debuff 1t",
-        recordedOnly: true,
-      },
-      hamlet: {
-        name: "Stolen Material I",
-        summary: "Building upgrades cost +4",
-        recordedOnly: true,
-      },
-    },
-    barrelOBombs: { miniatureNote: true, removeAndDamage: 10 },
-  },
-  setup: {
-    rule: "Warrens W4",
-    vvulfStance: "aggressive",
-    monsterInitiativeCards: 2,
-    heroInitiativeCards: 4,
-  },
-  tile: stubTile(12, "Brigand Vvulf", {
-    heroes: { aggressive: "?", defensive: "?", ranged: "?", support: "?" },
-    monsters: { aggressive: "?", defensive: "?", ranged: "?", support: "?" },
-  }),
-};
-
+// The reviewed I card supplies the common stance and skill structure.
+const vvulfI = JSON.parse(fs.readFileSync(path.join(outDir, "vvulf_i.json"), "utf8"));
 const vvulfHigher = {
   schema: "ddbg-warrens-vvulf-higher-v0",
-  combatReady: false,
-  runtimeReady: false,
   sources: vvulfI.sources,
   cards: [
     {
       level: 2,
+      combatReady: true,
+      runtimeReady: true,
       faces: [
         {
           ...vvulfI.faces[0],
           rawId: "monster_large:warrens:p003",
           level: 2,
           life: 88,
-          speed: 1,
-          skills: vvulfI.faces[0].skills.map((s) => ({ ...s, critDamage: 4, damage: 2 })),
+          dodge: 1,
+          skills: vvulfI.faces[0].skills.map((s) =>
+            s.slot === 2 ? s : { ...s, critDamage: 4, accuracy: 11, damage: 2 },
+          ),
         },
       ],
       abilities: {
         descriptionCardId: "boss_ability:warrens:p002",
         combatCardId: "boss_ability:warrens:p005",
+        actionsPerRound: 2,
         barrelOBombs: { removeAndDamage: 15 },
-        reinforcements: { fusilierCard: "Brigand Cutthroat", listedInAbility: true },
+        summonCardId: "monster_medium:p024",
         threats: {
-          dungeon: { name: "Brigand Assault II", summary: "debuff 2t + riposte 1t on spawn" },
-          hamlet: { name: "Stolen Material II", summary: "upgrade cost +7" },
+          dungeon: { name: "Brigand Assault", markDuration: 2, debuffDuration: 1 },
+          hamlet: { name: "Stolen Material II", upgradeGoldIncrease: 7 },
         },
       },
     },
     {
       level: 3,
+      combatReady: false,
+      runtimeReady: false,
       faces: [
         {
           ...vvulfI.faces[0],
           rawId: "monster_large:warrens:p004",
           level: 3,
           life: 111,
-          speed: 2,
-          skills: vvulfI.faces[0].skills.map((s) => ({
-            ...s,
-            critDamage: 6,
-            damage: 3,
-            accuracy: 12,
-          })),
+          dodge: 2,
+          skills: vvulfI.faces[0].skills.map((s) => {
+            const summonRaider = { kind: "pendingIcon", note: "Summon Raider（待确认）" };
+            if (s.slot === 2) return { ...s, targetEffects: [summonRaider] };
+            const effects =
+              s.slot === 1
+                ? [
+                    ...s.effects,
+                    { ...summonRaider, note: "Summon Raider + Barrel O'Bombs（待确认）" },
+                  ]
+                : s.effects;
+            return { ...s, critDamage: 6, damage: 3, accuracy: 12, effects };
+          }),
         },
       ],
       abilities: {
@@ -715,8 +622,16 @@ const vvulfHigher = {
         barrelOBombs: { removeAndDamage: 20 },
         reinforcements: { fusilierCard: "Brigand Raider", listedInAbility: true },
         threats: {
-          dungeon: { name: "Brigand Assault III", recordedOnly: true },
-          hamlet: { name: "Stolen Material III", recordedOnly: true },
+          dungeon: {
+            name: "Brigand Onslaught",
+            subtitle: "Stolen Material III",
+            recordedOnly: true,
+          },
+          hamlet: {
+            name: "Stolen Material III",
+            subtitle: "Brigand Onslaught",
+            recordedOnly: true,
+          },
         },
       },
     },
@@ -729,7 +644,6 @@ const files = {
   "swine_prince_higher.json": swineHigher,
   "flesh_i.json": fleshI,
   "flesh_higher.json": fleshHigher,
-  "vvulf_i.json": vvulfI,
   "vvulf_higher.json": vvulfHigher,
 };
 for (const [name, data] of Object.entries(files)) {

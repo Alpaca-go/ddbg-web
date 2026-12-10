@@ -128,6 +128,7 @@ export const savedCommandSchema = z.union([
     type: z.literal("advanceRuinsAct"),
     warrensSwinePrinceII: z.literal(true).optional(),
     warrensFleshII: z.literal(true).optional(),
+    warrensVvulfII: z.literal(true).optional(),
     warrensLevelTwoQuests: z
       .literal([
         true,

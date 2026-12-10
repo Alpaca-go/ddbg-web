@@ -1,7 +1,5 @@
 {
   "schema": "ddbg-warrens-vvulf-higher-v0",
-  "combatReady": false,
-  "runtimeReady": false,
   "sources": {
     "combatFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT.pdf",
     "combatBack": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_140x140_monster_large_BACK.pdf",
@@ -11,6 +9,8 @@
   "cards": [
     {
       "level": 2,
+      "combatReady": true,
+      "runtimeReady": true,
       "faces": [
         {
           "role": "vvulf",
@@ -40,10 +40,6 @@
                 {
                   "kind": "stun",
                   "duration": 1
-                },
-                {
-                  "kind": "pendingIcon",
-                  "note": "Summon Cutthroat + Barrel O'Bombs（待确认）"
                 }
               ],
               "requiredStances": ["aggressive", "defensive", "ranged", "support"]
@@ -56,12 +52,6 @@
                 {
                   "kind": "guard",
                   "duration": 1
-                }
-              ],
-              "targetEffects": [
-                {
-                  "kind": "pendingIcon",
-                  "note": "Summon Cutthroat（待确认）"
                 }
               ],
               "requiredStances": ["aggressive", "defensive", "ranged"]
@@ -116,31 +106,28 @@
       "abilities": {
         "descriptionCardId": "boss_ability:warrens:p002",
         "combatCardId": "boss_ability:warrens:p005",
+        "actionsPerRound": 2,
         "barrelOBombs": {
           "removeAndDamage": 15
         },
-        "reinforcements": {
-          "fusilierCard": "Brigand Cutthroat",
-          "listedInAbility": true
-        },
+        "summonCardId": "monster_medium:p024",
         "threats": {
           "dungeon": {
             "name": "Brigand Assault",
-            "subtitle": "Stolen Material II",
-            "summary": "When a Brigand is spawned in battle, each Hero suffers Mark 2t and Debuff 1t.",
-            "recordedOnly": true
+            "markDuration": 2,
+            "debuffDuration": 1
           },
           "hamlet": {
             "name": "Stolen Material II",
-            "subtitle": "Brigand Assault",
-            "summary": "upgrade cost +7",
-            "recordedOnly": true
+            "upgradeGoldIncrease": 7
           }
         }
       }
     },
     {
       "level": 3,
+      "combatReady": false,
+      "runtimeReady": false,
       "faces": [
         {
           "role": "vvulf",
@@ -188,13 +175,13 @@
                   "duration": 1
                 }
               ],
+              "requiredStances": ["aggressive", "defensive", "ranged"],
               "targetEffects": [
                 {
                   "kind": "pendingIcon",
                   "note": "Summon Raider（待确认）"
                 }
-              ],
-              "requiredStances": ["aggressive", "defensive", "ranged"]
+              ]
             },
             {
               "slot": 3,

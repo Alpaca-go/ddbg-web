@@ -1,3 +1,7 @@
+import {
+  vvulfIIContent,
+  VVULF_II_ATTACKS,
+} from "../../../../../data/src/warrens/bosses/vvulf/vvulf-higher";
 import { vvulfIContent, VVULF_I_ATTACKS } from "../../../../../data/src/warrens/bosses/vvulf/vvulf";
 import {
   defaultBossSlotPlacementHook,
@@ -7,15 +11,12 @@ import { getBossScript, registerBossScript } from "../../../core/bosses/registry
 import { DEFAULT_BOSS_BATTLE_RULES } from "../../../core/bosses/rules";
 import type { BossScriptDefinition } from "../../../core/bosses/types";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
-import { VVULF_I_SCRIPT_ID } from "./vvulf-i-threat";
+import { VVULF_I_SCRIPT_ID, VVULF_II_SCRIPT_ID } from "./vvulf-i-threat";
 
-const {
-  abilities,
-  faces: [face],
-  setup,
-} = vvulfIContent;
-
-export function buildVvulfICombatCatalog(): readonly (MonsterCardView & {
+function buildVvulfCombatCatalog(
+  face: (typeof vvulfIContent.faces | typeof vvulfIIContent.faces)[0],
+  attacks: typeof VVULF_I_ATTACKS,
+): readonly (MonsterCardView & {
   readonly name: string;
 })[] {
   return [
@@ -31,7 +32,7 @@ export function buildVvulfICombatCatalog(): readonly (MonsterCardView & {
       immunities: face.immunities.map((key) => ({ key: `${key}_resist`, naming: "confirmed" })),
       stanceGroups: face.stanceGroups,
       skills: face.skills.map(({ slot, name }) => {
-        const attack = VVULF_I_ATTACKS.find((rule) => rule.slot === slot);
+        const attack = attacks.find((rule) => rule.slot === slot);
         return {
           slot,
           name,
@@ -47,24 +48,55 @@ export function buildVvulfICombatCatalog(): readonly (MonsterCardView & {
   ];
 }
 
-export const vvulfIBossScript: BossScriptDefinition = {
-  id: VVULF_I_SCRIPT_ID,
-  displayName: "Brigand Vvulf I",
-  rules: DEFAULT_BOSS_BATTLE_RULES,
-  combatEntry: {
-    descriptionAbilityCardId: abilities.descriptionCardId,
-    combatAbilityCardId: abilities.combatCardId,
-    combatMonsterCardId: face.rawId,
-    printedInitiativeCards: setup.monsterInitiativeCards,
-    printedActionsPerRound: abilities.actionsPerRound,
-  },
-  hooks: {
-    faceTheThreatEmbark: defaultFaceTheThreatEmbarkHook,
-    bossSlotPlacement: defaultBossSlotPlacementHook,
-    monsterTurnActionCount: () => ({ status: "ok", value: abilities.actionsPerRound }),
-  },
-};
+export function buildVvulfICombatCatalog() {
+  return buildVvulfCombatCatalog(vvulfIContent.faces[0], VVULF_I_ATTACKS);
+}
 
-export function ensureVvulfIBossScriptRegistered(): void {
-  if (!getBossScript(VVULF_I_SCRIPT_ID)) registerBossScript(vvulfIBossScript);
+export function buildVvulfIICombatCatalog() {
+  return buildVvulfCombatCatalog(vvulfIIContent.faces[0], VVULF_II_ATTACKS);
+}
+
+function vvulfBossScript(
+  id: BossScriptDefinition["id"],
+  displayName: string,
+  content: typeof vvulfIContent | typeof vvulfIIContent,
+) {
+  const {
+    abilities,
+    faces: [face],
+  } = content;
+  return {
+    id,
+    displayName,
+    rules: DEFAULT_BOSS_BATTLE_RULES,
+    combatEntry: {
+      descriptionAbilityCardId: abilities.descriptionCardId,
+      combatAbilityCardId: abilities.combatCardId,
+      combatMonsterCardId: face.rawId,
+      printedInitiativeCards: vvulfIContent.setup.monsterInitiativeCards,
+      printedActionsPerRound: abilities.actionsPerRound,
+    },
+    hooks: {
+      faceTheThreatEmbark: defaultFaceTheThreatEmbarkHook,
+      bossSlotPlacement: defaultBossSlotPlacementHook,
+      monsterTurnActionCount: () => ({ status: "ok", value: abilities.actionsPerRound }),
+    },
+  } satisfies BossScriptDefinition;
+}
+
+export const vvulfIBossScript = vvulfBossScript(
+  VVULF_I_SCRIPT_ID,
+  "Brigand Vvulf I",
+  vvulfIContent,
+);
+export const vvulfIIBossScript = vvulfBossScript(
+  VVULF_II_SCRIPT_ID,
+  "Brigand Vvulf II",
+  vvulfIIContent,
+);
+
+export function ensureVvulfBossScriptsRegistered(): void {
+  for (const script of [vvulfIBossScript, vvulfIIBossScript]) {
+    if (!getBossScript(script.id)) registerBossScript(script);
+  }
 }

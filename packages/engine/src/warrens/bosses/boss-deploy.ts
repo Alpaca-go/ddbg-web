@@ -38,24 +38,32 @@ import {
   SWINE_PRINCE_I_SCRIPT_ID,
   swinePrinceIBossScript,
 } from "./swine-prince/swine-prince-i";
-import { buildVvulfICombatCatalog, vvulfIBossScript } from "./vvulf/vvulf-i";
+import {
+  buildVvulfICombatCatalog,
+  buildVvulfIICombatCatalog,
+  vvulfIBossScript,
+  vvulfIIBossScript,
+} from "./vvulf/vvulf-i";
 
 const bosses = () =>
   [
-    {
-      level: 1,
-      script: vvulfIBossScript.id,
-      card: vvulfIContent.faces[0].rawId,
-      description: vvulfIContent.abilities.descriptionCardId,
+    ...[
+      { level: 1 as const, script: vvulfIBossScript, buildCatalog: buildVvulfICombatCatalog },
+      { level: 2 as const, script: vvulfIIBossScript, buildCatalog: buildVvulfIICombatCatalog },
+    ].map(({ level, script, buildCatalog }) => ({
+      level,
+      script: script.id,
+      card: script.combatEntry.combatMonsterCardId,
+      description: script.combatEntry.descriptionAbilityCardId,
       room: BARRICADES.roomId,
       tile: BARRICADES.tileId,
       entity: "vvulf",
-      label: "Brigand Vvulf I",
-      combatEntry: vvulfIBossScript.combatEntry,
+      label: script.displayName,
+      combatEntry: script.combatEntry,
       stance: vvulfIContent.setup.vvulfStance,
       stanceSlots: vvulfIContent.faces[0].stanceSlots,
-      buildCatalog: buildVvulfICombatCatalog,
-    },
+      buildCatalog,
+    })),
     {
       level: 1,
       script: FLESH_I_SCRIPT_ID,
@@ -218,8 +226,8 @@ export function deployWarrensBossObjectiveRoom(state: GameState): ApplyResult {
       provisionWindows: true,
     });
     const message =
-      boss.script === vvulfIBossScript.id
-        ? "Brigand Vvulf I 已部署，等待开战洗入先攻"
+      boss.room === BARRICADES.roomId
+        ? `${boss.label} 已部署，等待开战洗入先攻`
         : boss.room === "room:warrens:11"
           ? `${boss.label} 已部署，等待开战布置其余部位和先攻`
           : `${boss.label} 已部署，等待开战布置 Wilbur 和先攻`;

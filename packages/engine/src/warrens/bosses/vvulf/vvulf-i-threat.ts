@@ -1,3 +1,4 @@
+import { vvulfIIContent } from "../../../../../data/src/warrens/bosses/vvulf/vvulf-higher";
 import { vvulfIContent } from "../../../../../data/src/warrens/bosses/vvulf/vvulf";
 import { readEffectiveBossThreatScriptId } from "../../../core/bosses/threat-campaign";
 import { applyBattleSkillStatuses } from "../../../shared/battle/battle-skill-status";
@@ -9,33 +10,43 @@ import { readExpeditionRoomRegion } from "../../../shared/dungeon/expedition-roo
 
 export const VVULF_I_SCRIPT_ID = "boss:warrens:brigandVvulf:1" as const;
 
-function vvulfIThreatActive(d: DungeonState): boolean {
-  return (
-    (d.campaignLevel ?? 1) === 1 &&
-    d.imminentThreatDescriptionCardId === vvulfIContent.abilities.descriptionCardId &&
-    readEffectiveBossThreatScriptId(d) === VVULF_I_SCRIPT_ID
-  );
+export const VVULF_II_SCRIPT_ID = "boss:warrens:brigandVvulf:2" as const;
+
+function readVvulfThreat(d: DungeonState) {
+  const level = d.campaignLevel ?? 1;
+  const abilities =
+    level === 1
+      ? vvulfIContent.abilities
+      : level === 2 && d.warrensVvulfII
+        ? vvulfIIContent.abilities
+        : undefined;
+  const scriptId = level === 1 ? VVULF_I_SCRIPT_ID : VVULF_II_SCRIPT_ID;
+  return abilities &&
+    d.imminentThreatDescriptionCardId === abilities.descriptionCardId &&
+    readEffectiveBossThreatScriptId(d) === scriptId
+    ? abilities.threats
+    : undefined;
 }
 
-export function vvulfIUpgradeSurcharge(d: DungeonState | undefined): number {
-  return d && vvulfIThreatActive(d)
-    ? vvulfIContent.abilities.threats.hamlet.upgradeGoldIncrease
-    : 0;
+export function vvulfUpgradeSurcharge(d: DungeonState | undefined): number {
+  return (d && readVvulfThreat(d)?.hamlet.upgradeGoldIncrease) ?? 0;
 }
 
-export function applyVvulfIBrigandAmbush(
+export function applyVvulfBrigandThreat(
   result: ApplyResult,
   spawnedCardIds: readonly string[],
 ): ApplyResult {
   const { state } = result;
   const { battle, dungeon } = state;
-  const rule = vvulfIContent.abilities.threats.dungeon;
+  const rule = dungeon && readVvulfThreat(dungeon)?.dungeon;
   if (
     !battle ||
     !dungeon ||
-    !vvulfIThreatActive(dungeon) ||
+    !rule ||
     readExpeditionRoomRegion(dungeon) !== "warrens" ||
-    !rule.monsterCardIds.some((id) => spawnedCardIds.includes(id))
+    !vvulfIContent.abilities.threats.dungeon.monsterCardIds.some((id) =>
+      spawnedCardIds.includes(id),
+    )
   )
     return result;
   const statuses = applyBattleSkillStatuses(
@@ -45,8 +56,13 @@ export function applyVvulfIBrigandAmbush(
     battle.entities
       .filter(({ side, dead }) => side === "hero" && !dead)
       .map((hero) => ({
-        ...fixedDamageResolution(hero, "threat:Brigand Ambush"),
-        targetStatusEffects: [{ kind: "mark", duration: rule.markDuration }],
+        ...fixedDamageResolution(hero, `threat:${rule.name}`),
+        targetStatusEffects: [
+          { kind: "mark" as const, duration: rule.markDuration },
+          ...("debuffDuration" in rule
+            ? [{ kind: "debuff" as const, duration: rule.debuffDuration }]
+            : []),
+        ],
       })),
     state.seed,
     battle.rngCursor,

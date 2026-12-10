@@ -6,11 +6,11 @@ import {
 import type { GameState } from "../../../../src/shared/core/command";
 import type { DungeonState } from "../../../../src/shared/dungeon/dungeon";
 import {
-  applyVvulfIGetThemSummon,
-  summonVvulfIBrigand,
+  applyVvulfGetThemSummon,
+  summonVvulfBrigand,
 } from "../../../../src/warrens/bosses/vvulf/vvulf-i-summon";
 import {
-  applyVvulfIBrigandAmbush,
+  applyVvulfBrigandThreat,
   VVULF_I_SCRIPT_ID,
 } from "../../../../src/warrens/bosses/vvulf/vvulf-i-threat";
 import { hamletUpgradeCost } from "../../../../src/shared/hamlet/hamlet-buildings";
@@ -41,7 +41,7 @@ function setup(): GameState {
 
 it("Get Them! 的 Fusilier 与炸药桶落入目标区，先攻只为 Fusilier 增加", () => {
   const state = setup();
-  const { battle } = applyVvulfIGetThemSummon({ state, events: [] }, "E").state;
+  const { battle } = applyVvulfGetThemSummon({ state, events: [] }, "E", 1).state;
   expect(battle?.vvulfBarrelAreaId).toBe("E");
   expect(battle?.entities.filter(({ monsterCardId }) => monsterCardId === fusilierCardId)).toEqual([
     expect.objectContaining({ areaId: "E", stance: "defensive" }),
@@ -65,13 +65,13 @@ it("Get Them! 无可用姿态时仍放桶，已有桶时继续召唤但保留旧
       ],
     },
   };
-  const noSummon = applyVvulfIGetThemSummon({ state: full, events: [] }, "E").state;
+  const noSummon = applyVvulfGetThemSummon({ state: full, events: [] }, "E", 1).state;
   expect(noSummon.battle?.entities).toEqual(full.battle?.entities);
   expect(noSummon.battle?.rngCursor).toBe(full.battle?.rngCursor);
   expect(noSummon.battle?.vvulfBarrelAreaId).toBe("E");
 
   const previous: GameState = { ...game, battle: { ...battle, vvulfBarrelAreaId: "C" } };
-  const second = applyVvulfIGetThemSummon({ state: previous, events: [] }, "E").state;
+  const second = applyVvulfGetThemSummon({ state: previous, events: [] }, "E", 1).state;
   expect(second.battle?.vvulfBarrelAreaId).toBe("C");
   expect(
     second.battle?.entities.find(({ monsterCardId }) => monsterCardId === fusilierCardId)?.areaId,
@@ -90,7 +90,7 @@ it("Get Them! 目标区无可用容量时仍放桶", () => {
       ),
     },
   };
-  const next = applyVvulfIGetThemSummon({ state, events: [] }, "E").state;
+  const next = applyVvulfGetThemSummon({ state, events: [] }, "E", 1).state;
   expect(next.battle?.entities).toEqual(state.battle?.entities);
   expect(next.battle?.vvulfBarrelAreaId).toBe("E");
 });
@@ -107,7 +107,7 @@ it("Vvulf 可召唤同级和低级的核心包 Brigand", () => {
   expect(brigands.every((id) => canVvulfSummonBrigand(id, 3))).toBe(true);
   expect(canVvulfSummonBrigand("monster_medium:p031", 3)).toBe(false);
   const state = setup();
-  expect(summonVvulfIBrigand(state, "monster_medium:p056", { entityId: "raider" })).toEqual({
+  expect(summonVvulfBrigand(state, 1, "monster_medium:p056", { entityId: "raider" })).toEqual({
     state,
     events: [],
   });
@@ -127,9 +127,9 @@ it("Brigand Ambush 接受所有核心包 Brigand，同批只标记一次，跨�
   } as unknown as DungeonState;
   const state = { ...game, dungeon };
   const result = { state, events: [] };
-  expect(applyVvulfIBrigandAmbush(result, ["monster_medium:p031"])).toBe(result);
+  expect(applyVvulfBrigandThreat(result, ["monster_medium:p031"])).toBe(result);
   for (const batch of [...brigands.map((id) => [id]), [...brigands, brigands[1]!]]) {
-    const marked = applyVvulfIBrigandAmbush(result, batch);
+    const marked = applyVvulfBrigandThreat(result, batch);
     for (const hero of marked.state.battle!.entities.filter(({ side }) => side === "hero")) {
       expect(hero.statusStacks?.filter(({ kind }) => kind === "mark")).toEqual([
         expect.objectContaining({ remaining: 1 }),
@@ -137,9 +137,7 @@ it("Brigand Ambush 接受所有核心包 Brigand，同批只标记一次，跨�
     }
   }
   const elsewhere: GameState = { ...state, dungeon: { ...dungeon, bossExpeditionRegion: "cove" } };
-  expect(applyVvulfIBrigandAmbush({ state: elsewhere, events: [] }, brigands).state).toBe(
-    elsewhere,
-  );
+  expect(applyVvulfBrigandThreat({ state: elsewhere, events: [] }, brigands).state).toBe(elsewhere);
   expect(hamletUpgradeCost("blacksmith", elsewhere.dungeon)).toBe(14);
   expect(
     hamletUpgradeCost("tavern", { ...dungeon, bossCombatThreatCeased: VVULF_I_SCRIPT_ID }),

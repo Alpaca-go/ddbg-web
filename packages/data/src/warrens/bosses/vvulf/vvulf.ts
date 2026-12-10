@@ -44,7 +44,7 @@ const vvulfTowerShieldSkillSchema = z.strictObject({
 const vvulfSkillSchema = z.union([vvulfCombatSkillSchema, vvulfTowerShieldSkillSchema]);
 const pendingIcon = z.strictObject({ kind: z.literal("pendingIcon"), note: z.string().min(1) });
 
-const vvulfFaceSchema = z.strictObject({
+export const vvulfFaceSchema = z.strictObject({
   role: z.literal("vvulf"),
   rawId: z.enum([
     "monster_large:warrens:p002",
@@ -89,7 +89,9 @@ export const warrensVvulfIContentSchema = z.strictObject({
     abilityFront: z.literal(WARRENS_BOSS_ABILITIES_FRONT),
     abilityBack: z.literal(WARRENS_BOSS_ABILITIES_BACK),
   }),
-  faces: z.tuple([vvulfFaceSchema]),
+  faces: z.tuple([
+    vvulfFaceSchema.extend({ rawId: z.literal("monster_large:warrens:p002"), level: z.literal(1) }),
+  ]),
   abilities: z.strictObject({
     descriptionCardId: z.literal("boss_ability:warrens:p001"),
     combatCardId: z.literal("boss_ability:warrens:p004"),
@@ -143,8 +145,6 @@ export const warrensVvulfIContentSchema = z.strictObject({
 export type WarrensVvulfIContent = z.infer<typeof warrensVvulfIContentSchema>;
 export const vvulfIContent = warrensVvulfIContentSchema.parse(printed);
 
-const [face] = vvulfIContent.faces;
-
 export function canVvulfSummonBrigand(cardId: string, vvulfLevel: number): boolean {
   const monster = coreMonsterByCombatId.get(cardId);
   return (
@@ -154,26 +154,30 @@ export function canVvulfSummonBrigand(cardId: string, vvulfLevel: number): boole
   );
 }
 
-export const VVULF_I_ATTACKS = face.skills.flatMap((skill) =>
-  skill.slot === 2
-    ? []
-    : [
-        warrensMonsterAttackSchema.parse({
-          cardId: face.rawId,
-          slot: skill.slot,
-          name: skill.name,
-          target: "Crowded",
-          crit: skill.crit,
-          criticalDamage: skill.critDamage,
-          acc: skill.accuracy,
-          damage: skill.damage,
-          range: skill.range,
-          targets: skill.maxTargets,
-          effects: skill.effects.map((effect) =>
-            effect.kind === "stress"
-              ? { type: "stress", scope: "target", amount: effect.amount }
-              : { type: "status", scope: "target", kind: effect.kind, duration: effect.duration },
-          ),
-        }),
-      ],
-);
+export function buildVvulfAttacks(face: z.infer<typeof vvulfFaceSchema>) {
+  return face.skills.flatMap((skill) =>
+    skill.slot === 2
+      ? []
+      : [
+          warrensMonsterAttackSchema.parse({
+            cardId: face.rawId,
+            slot: skill.slot,
+            name: skill.name,
+            target: "Crowded",
+            crit: skill.crit,
+            criticalDamage: skill.critDamage,
+            acc: skill.accuracy,
+            damage: skill.damage,
+            range: skill.range,
+            targets: skill.maxTargets,
+            effects: skill.effects.map((effect) =>
+              effect.kind === "stress"
+                ? { type: "stress", scope: "target", amount: effect.amount }
+                : { type: "status", scope: "target", kind: effect.kind, duration: effect.duration },
+            ),
+          }),
+        ],
+  );
+}
+
+export const VVULF_I_ATTACKS = buildVvulfAttacks(vvulfIContent.faces[0]);

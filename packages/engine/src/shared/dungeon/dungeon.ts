@@ -350,6 +350,7 @@ export type DungeonState = {
   readonly warrensVvulfI?: true;
   readonly warrensSwinePrinceII?: true;
   readonly warrensFleshII?: true;
+  readonly warrensVvulfII?: true;
   readonly familyTrinketsByLair?: Readonly<Record<string, string>>;
   readonly familyTrinketsReturned?: readonly string[];
   readonly wealdViragoKills?: number;

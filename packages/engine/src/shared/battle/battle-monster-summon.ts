@@ -2,7 +2,7 @@ import { monsterShuffleResist } from "../core/monster-defence";
 import { compareCodeUnits } from "../core/stable-json";
 import { applyHeroAreaEntryEffects } from "./battle-hero-area-entry";
 import { planSummonCrowding } from "../core/summon-crowding";
-import { applyVvulfIBrigandAmbush } from "../../warrens/bosses/vvulf/vvulf-i-threat";
+import { applyVvulfBrigandThreat } from "../../warrens/bosses/vvulf/vvulf-i-threat";
 import { distance, rejectBattleCommand } from "./battle";
 import type { BattleEntity, BattleState } from "./battle";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
@@ -367,7 +367,7 @@ export function summonMonsterRulebook31(
       return tele;
     summonResult = tele;
   }
-  return applyVvulfIBrigandAmbush(summonResult, [card.id]);
+  return applyVvulfBrigandThreat(summonResult, [card.id]);
 }
 
 export function chooseRulebook31Summon(state: GameState, optionId: string): ApplyResult {

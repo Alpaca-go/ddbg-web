@@ -1,7 +1,7 @@
 import type { ApplyResult, GameState } from "../core/command";
 import type { DungeonState } from "../dungeon/dungeon";
 import { rejectBattleCommand } from "../battle/battle";
-import { vvulfIUpgradeSurcharge } from "../../warrens/bosses/vvulf/vvulf-i-threat";
+import { vvulfUpgradeSurcharge } from "../../warrens/bosses/vvulf/vvulf-i-threat";
 import { survivalistProvisionDiceReduction } from "../../core/bosses/threat-passive-runtime";
 
 export const recoveryBuildings = ["abbey", "tavern", "sanitarium"] as const;
@@ -45,7 +45,7 @@ export function stagecoachWaitingTokens(d: DungeonState): number | null {
 }
 export function hamletUpgradeCost(building: UpgradableBuilding, dungeon?: DungeonState) {
   const base = building === "blacksmith" || building === "nomadWagon" ? 10 : 20;
-  return base + vvulfIUpgradeSurcharge(dungeon);
+  return base + vvulfUpgradeSurcharge(dungeon);
 }
 /** 付费升级与Labor Force共享一级升级/驿站发放，免费事件不走付款入口。 */
 export function raiseHamletBuilding(d: DungeonState, building: UpgradableBuilding): DungeonState {
