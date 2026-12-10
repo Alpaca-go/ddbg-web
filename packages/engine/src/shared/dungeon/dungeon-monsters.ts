@@ -31,6 +31,11 @@ import { prepareForcedWealdTaskMonsters } from "../../weald/quests/forced-monste
 import { prepareCoveForcedMonsterDeployment } from "../../cove/quests/forced-monsters";
 import { warrensObjectiveHasLocalMonsters } from "../../warrens/quests/objective-monsters";
 import { wormSquashObjective, wormSquashSpawn } from "../../warrens/quests/p004-worm-squash";
+import {
+  prepareRingleadersDeck,
+  ringleadersObjective,
+  skipRingleadersLargeMonster,
+} from "../../warrens/quests/p006-ringleaders";
 
 /** 完整 Common + Ruins（1..DL 累加）一次洗牌，真实抽牌后记录部署，不筛掉缺战斗字段的卡。 */
 export function prepareDungeonMonsters(state: GameState): ApplyResult {
@@ -127,12 +132,19 @@ export function prepareDungeonMonsters(state: GameState): ApplyResult {
     d.questDistribution?.questId === "quest:weald:p008" &&
     room?.kind === "lair";
   const localWarrensObjective = warrensObjectiveHasLocalMonsters(d);
+  const ringleaders = ringleadersObjective(d);
   const skipSpawn = (card: import("../core/spawn").SpawnCard) =>
     (localLair && !card.cardId.includes(":weald:")) ||
     (localWarrensObjective && !card.cardId.includes(":warrens:")) ||
+    (ringleaders && skipRingleadersLargeMonster(card)) ||
     Boolean(threatSkip?.(card));
   const forcedWorm = wormSquashObjective(d);
-  const deckWithObjective = forcedWorm ? [wormSquashSpawn, ...threatDeck.deck] : threatDeck.deck;
+  const deckWithObjective = ringleaders
+    ? prepareRingleadersDeck(threatDeck.deck)
+    : forcedWorm
+      ? [wormSquashSpawn, ...threatDeck.deck]
+      : threatDeck.deck;
+  if (!deckWithObjective) return refuse("Ringleaders 目标房需要 II 级牌堆中的 Large Carrion Eater");
   const spawned = spawnMonsters(deckWithObjective, deployment.monsters, { skipSpawn });
   if (spawned.type === "refused") return refuse(spawned.reason);
   if (spawned.monsters.reduce((n, m) => n + m.stanceSlots, 0) !== 4)
@@ -164,7 +176,7 @@ export function prepareDungeonMonsters(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: `完整 ${catalog.length} 张怪物池（DL${dungeonLevel}）已抽 ${spawned.drawn - Number(forcedWorm)} 张${forcedWorm ? "；首位部署任务指定的 II 级 Large Carrion Eater" : ""}${threatDeck.forced ? "；Army of the Dead 首位生成 Bone Captain" : ""}：${blockedReason}`,
+        message: `完整 ${catalog.length} 张怪物池（DL${dungeonLevel}）已抽 ${spawned.drawn - Number(forcedWorm || ringleaders)} 张${forcedWorm ? "；首位部署任务指定的 II 级 Large Carrion Eater" : ""}${ringleaders ? "；先部署 III 级 Swine Skiver 与 II 级 Large Carrion Eater" : ""}${threatDeck.forced ? "；Army of the Dead 首位生成 Bone Captain" : ""}：${blockedReason}`,
       },
     ],
   };

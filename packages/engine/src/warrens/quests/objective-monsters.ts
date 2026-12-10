@@ -1,7 +1,9 @@
 import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 import { wormSquashQuest } from "../../../../data/src/warrens/quests/p004-worm-squash";
+import { ringleadersQuest } from "../../../../data/src/warrens/quests/p006-ringleaders";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { wormSquashOutsidePoolIds } from "./p004-worm-squash";
+import { ringleadersDeploymentMatches, ringleadersObjective } from "./p006-ringleaders";
 
 export function warrensObjectiveHasLocalMonsters(dungeon: DungeonState): boolean {
   if (dungeon.rooms.find((room) => room.id === dungeon.position)?.kind !== "objective")
@@ -15,6 +17,12 @@ export function warrensObjectiveHasLocalMonsters(dungeon: DungeonState): boolean
 export function warrensObjectiveDeploymentHold(dungeon: DungeonState): string | undefined {
   if (dungeon.rooms.find((room) => room.id === dungeon.position)?.kind !== "objective")
     return undefined;
+  if (
+    dungeon.questDistribution?.questId === ringleadersQuest.id &&
+    (!ringleadersObjective(dungeon) ||
+      (dungeon.monsterPool?.active && !ringleadersDeploymentMatches(dungeon)))
+  )
+    return "Ringleaders 的 09 号目标房需要 Skiver、Large Carrion Eater 和一只普通或小型怪物";
   if (
     dungeon.questDistribution?.questId === wormSquashQuest.id &&
     dungeon.monsterPool?.active &&

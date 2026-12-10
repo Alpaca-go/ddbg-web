@@ -1,3 +1,4 @@
+import type { WarrensLevelTwoQuestVersion } from "../../../../data/src/shared/quests/basic-quests";
 import { withFanaticRules } from "../../core/bosses/fanatic/fanatic-rules-compat";
 import { ensurePackHooksRegistered } from "./registry";
 import {
@@ -438,7 +439,10 @@ type BaseCommand =
   | { readonly type: "deployDarkestOrdinaryEncounter" }
   | { readonly type: "offerNextQuest" }
   | { readonly type: "advanceCampaignLevel" }
-  | { readonly type: "advanceRuinsAct"; readonly warrensLevelTwoQuests?: true | undefined }
+  | {
+      readonly type: "advanceRuinsAct";
+      readonly warrensLevelTwoQuests?: WarrensLevelTwoQuestVersion | undefined;
+    }
   | { readonly type: "enterDarkestDungeon" }
   | SetActiveBossThreatCommand
   | EstablishImminentThreatCommand

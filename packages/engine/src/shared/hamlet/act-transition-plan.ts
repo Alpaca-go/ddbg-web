@@ -4,9 +4,10 @@ import {
   basicQuests,
   formalWarrensLevelOneQuestIds,
   type WarrensLevelOneQuestVersion,
+  type WarrensLevelTwoQuestVersion,
+  formalWarrensLevelTwoQuestIds,
   questsForCampaignLevel,
 } from "../../../../data/src/shared/quests/basic-quests";
-import { mappingTheSewersQuest } from "../../../../data/src/warrens/quests/p009-mapping-the-sewers";
 import {
   monsterPoolFileSchema,
   ruinsMonsterPool,
@@ -39,7 +40,7 @@ export function buildRuinsActTransitionPlan(
   defeatedBosses: readonly RuinsBossIdentity[],
   removedQuestIds: readonly string[],
   warrensLevelOneQuests?: WarrensLevelOneQuestVersion,
-  warrensLevelTwoQuests?: true,
+  warrensLevelTwoQuests?: WarrensLevelTwoQuestVersion,
 ) {
   if (
     ![1, 2].includes(fromLevel) ||
@@ -61,7 +62,7 @@ export function buildRuinsActTransitionPlan(
     ...new Set([
       ...removedQuestIds,
       ...formalWarrensLevelOneQuestIds(warrensLevelOneQuests),
-      ...(fromLevel === 2 && warrensLevelTwoQuests ? [mappingTheSewersQuest.id] : []),
+      ...(fromLevel === 2 ? formalWarrensLevelTwoQuestIds(warrensLevelTwoQuests) : []),
       ...basicQuests
         .filter(
           (q) =>
@@ -124,7 +125,7 @@ export function buildLocationActTransitionPlan(
     readonly contentPacks: readonly ContentPackId[];
     readonly wealdHigherBosses?: true;
     readonly warrensLevelOneQuests?: WarrensLevelOneQuestVersion;
-    readonly warrensLevelTwoQuests?: true;
+    readonly warrensLevelTwoQuests?: WarrensLevelTwoQuestVersion;
     readonly warrensLevelOneBosses?: true;
     readonly poolLocation?: "ruins" | "weald" | "cove";
     readonly defeatedRuinsBossIdentities: readonly RuinsBossIdentity[];

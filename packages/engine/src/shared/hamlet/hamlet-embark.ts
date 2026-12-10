@@ -549,7 +549,7 @@ export function chooseNextQuest(
   const next = {
     ...(d.wealdHigherQuestOffers ? { wealdHigherQuestOffers: d.wealdHigherQuestOffers } : {}),
     ...(d.warrensLevelOneQuests ? { warrensLevelOneQuests: d.warrensLevelOneQuests } : {}),
-    ...(d.warrensLevelTwoQuests ? { warrensLevelTwoQuests: true as const } : {}),
+    ...(d.warrensLevelTwoQuests ? { warrensLevelTwoQuests: d.warrensLevelTwoQuests } : {}),
     ...(d.warrensLevelOneBosses ? { warrensLevelOneBosses: true as const } : {}),
     ...(d.warrensVvulfI ? { warrensVvulfI: true as const } : {}),
     ...(quest.id === "quest:weald:p015" ? { whisperingWoodsQuest: true as const } : {}),

@@ -1,4 +1,5 @@
 import { WHITE_CELL_STALK } from "../../../../data/src/core/bosses/mammoth-cyst/mammoth-cyst";
+import { ringleadersSkiverDefeated } from "../../warrens/quests/p006-ringleaders";
 import { chainSwinePrinceAfterWilburRiposte } from "../../warrens/bosses/swine-prince/swine-prince-i-combat-runtime";
 import {
   clearShufflingHorrorCompanions,
@@ -281,6 +282,7 @@ function finishBattle(
   state: GameState,
   outcome: "victory" | "retreat",
   events: readonly GameEvent[],
+  victoryMessage = "怪物全灭，战斗胜利",
 ): ApplyResult {
   const battle = state.battle!;
   return {
@@ -299,7 +301,7 @@ function finishBattle(
         ...event(
           battle,
           "battleFinished",
-          outcome === "victory" ? "怪物全灭，战斗胜利" : "第 4 轮结束，被迫撤退",
+          outcome === "victory" ? victoryMessage : "第 4 轮结束，被迫撤退",
         ),
         outcome,
       },
@@ -729,6 +731,8 @@ export function endAfterCasualties(result: ApplyResult): ApplyResult | null {
       ],
     };
   }
+  if (ringleadersSkiverDefeated(result.state))
+    return finishBattle(result.state, "victory", result.events, "Swine Skiver 已击杀，战斗胜利");
   return monstersDefeated && !packPreventsVictoryOnAllMonstersDefeated(result.state)
     ? finishBattle(result.state, "victory", result.events)
     : null;

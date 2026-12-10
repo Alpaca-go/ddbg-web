@@ -51,7 +51,7 @@ export const warrensHigherQuestsSchema = z
       if (
         card.id !== `quest:warrens:p${String(card.source.page).padStart(3, "0")}` ||
         card.level !== (card.source.page <= 10 ? 2 : 3) ||
-        (card.runtimeReady && (!card.rulesVerified || card.source.page !== 9)) ||
+        (card.runtimeReady && (!card.rulesVerified || ![6, 9].includes(card.source.page))) ||
         card.rulesVerified !== (card.pendingConfirmation.length === 0) ||
         counts.reduce<number>((sum, row) => sum + row.count, randomSlots) !== 8 ||
         new Set(counts.map((row) => row.kind)).size !== counts.length

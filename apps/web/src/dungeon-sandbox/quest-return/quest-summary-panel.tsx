@@ -1,5 +1,6 @@
 import type { PendingChoice } from "@ddbg/engine";
 import {
+  CURRENT_WARRENS_LEVEL_TWO_QUESTS,
   questPrintedXpCap,
   readBasicQuest,
 } from "../../../../../packages/data/src/shared/quests/basic-quests";
@@ -126,7 +127,7 @@ export function QuestSummaryPanel({
                         d.warrensLevelOneQuests &&
                         d.contentPacks?.includes("warrens") &&
                         d.mode !== "stygian"
-                          ? { warrensLevelTwoQuests: true }
+                          ? { warrensLevelTwoQuests: CURRENT_WARRENS_LEVEL_TWO_QUESTS }
                           : {}),
                       })
                     }

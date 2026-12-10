@@ -100,7 +100,7 @@ export const WARRENS_MONSTER_PROFILES = [
     level: 3,
     dodge: 3,
     speed: 3,
-    stanceSlots: 2,
+    stanceSlots: 1,
     resistances: ["stun", "blight"],
     stanceGroups: [
       { stances: ["aggressive"], skill: 3 },

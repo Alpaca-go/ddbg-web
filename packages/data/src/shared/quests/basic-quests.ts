@@ -26,6 +26,8 @@ import { cardContentPack, packEnabled, type ContentPackId } from "../content-pac
 import type { QuestExpeditionRegion } from "./quest-map-pairing";
 import { QUEST_FRONT } from "../../core/quests/quest-cards";
 import { WEALD_QUEST_FRONT } from "../../weald/quests/quest-cards";
+import { ringleadersQuest } from "../../warrens/quests/p006-ringleaders";
+import { mappingTheSewersQuest } from "../../warrens/quests/p009-mapping-the-sewers";
 
 export type QuestXpKind =
   | "all"
@@ -155,6 +157,14 @@ const FAMILY_TRINKETS_WARRENS_LEVEL_ONE_QUEST_IDS = [
 ] as const;
 
 export const CURRENT_WARRENS_LEVEL_ONE_QUESTS = "worm-squash" as const;
+export const CURRENT_WARRENS_LEVEL_TWO_QUESTS = "ringleaders-v1" as const;
+export type WarrensLevelTwoQuestVersion = true | typeof CURRENT_WARRENS_LEVEL_TWO_QUESTS;
+
+export function formalWarrensLevelTwoQuestIds(version?: WarrensLevelTwoQuestVersion) {
+  if (version === CURRENT_WARRENS_LEVEL_TWO_QUESTS)
+    return [mappingTheSewersQuest.id, ringleadersQuest.id];
+  return version === true ? [mappingTheSewersQuest.id] : [];
+}
 export type WarrensLevelOneQuestVersion =
   true | "family-trinkets" | "disarm-them" | typeof CURRENT_WARRENS_LEVEL_ONE_QUESTS;
 

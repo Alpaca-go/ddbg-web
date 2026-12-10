@@ -1,11 +1,17 @@
 # Warrens 开发计划
 
+## 2026-12-10 Ringleaders 09 号目标房
+
+- Warrens 任务正面 p6 的三个目标房都使用 09 号 Foul Throne。按核心规则书第 17 页及中型怪物正面 p18 的 Back 标记，III 级 Swine Skiver 占支援端一格。II 级 Large Carrion Eater 用当地牌堆的 p16 参考实例，按大型怪物正面 p8 从进攻端占两格。剩下一格从同级地点牌堆随机补一只普通或小型怪物。按核心规则书第 25 页回收牌套，下一间目标房可复用同一批组件。
+- 击杀该房的 Swine Skiver 当即结束战斗。每间目标房只有在击杀 Skiver 后取胜才计入 XP，每次 1 XP，最多 3 XP。新 I→II 升幕命令让村庄 II 级 Warrens 任务池包含 Ringleaders 与 Mapping the Sewers，历史命令继续按原池重放。
+- 战役命令严格重放至 Ringleaders 出征补给完成。三个受控战斗分别验证 09 号部署、仅击杀同伴不结束、Skiver 阵亡即胜利、怪物牌堆回收及回村发放 3 XP。29 个 Warrens 引擎与数据测试文件共 135 项通过，既有两条 Warrens 网页冒烟无重试通过。生产构建仍有大分块警告。
+- 下一步接 p7《Carrion Infestation》的怪物替换、战斗结束和先攻接续，之后处理 p8、p10。II 级 Warrens Boss、III 级内容及 Stygian 另行接线。
+
 ## 2026-12-10 II 级怪物牌堆与 Mapping the Sewers
 
 - Standard／Radiant 战役可在 I→II 升幕后从村庄抽选 Warrens 任务正面 p9《Mapping the Sewers》。按核心规则书第 15 页处理房间探索，累计每清 2 间房得 1 XP，最多计 6 间房。正式升幕命令记录 II 级任务池版本，既有命令按原任务池和随机数游标重放。
 - 按 Warrens 规则书第 3 页构建 II 级普通怪物牌堆。当地牌为中型参考卡正面 p16／17，分别调用大型战斗卡正面 p8 Large Carrion Eater 和 p1 Swinetaur，两张均从进攻端占两格。通用怪物按 II 级纳入，地点继续使用 Warrens 房卡和奇物。
 - 明亮模式种子 13 从 Vvulf I 回村存档分两路验证升幕。历史命令仍进入遗迹，新命令可抽到 p9，检查两张当地实例和同级通用实例，并实际部署 Swinetaur。清 3 间房回村发放 1 XP，出征和回村均严格重放。33 个定向文件共 149 项通过，既有两条 Warrens 浏览器冒烟无重试通过。类型检查、lint 和生产构建通过，构建仍有大分块警告。
-- 下一步处理 p6《Ringleaders》的 09 号目标房。印刷文字要求部署 III 级 Swine Skiver、Large Carrion Eater，并用一只随机普通或小型怪物补满姿态。击杀 Swine Skiver 时立即结束战斗，并按击杀计 XP。先核对指定怪物的部署顺序与 Large Carrion Eater 的牌堆归属，再接 p7、p8 和 p10 的专属规则。II 级 Warrens Boss、III 级内容及 Stygian 另行接线。
 
 ## 2026-12-10 I 幕连续战役验收与 II 级印核
 

@@ -28,16 +28,7 @@ const levelTwoXp = {
 };
 
 const rows = [
-  [
-    6,
-    2,
-    "Ringleaders",
-    12,
-    null,
-    "swineSkiverSlain",
-    1,
-    ["目标房指定怪物的部署顺序与同级大型怪物来源待接通"],
-  ],
+  [6, 2, "Ringleaders", 12, null, "swineSkiverSlain", 1, []],
   [
     7,
     2,
@@ -177,6 +168,14 @@ export function buildWarrensHigherQuests(raw: RawFile) {
       if (!matchesQuestCounts(actual, normalizedCounts))
         throw new Error(`任务底栏分布与核准记录不符：${id}`);
       if (!levelTwoXp[subject].test(xp)) throw new Error(`任务 XP 行与核准记录不符：${id}`);
+      if (
+        page === 6 &&
+        (start < 0 ||
+          !/^Objective Room is always Room \{icon:[a-f0-9]+\} 9 \. Spawn a Swine Skiver \(LvL 3\) and a Large Carrion Eater there, plus a random monster of normal or small size to fill the Stances\. The Battle ends immediately once the Swine Skiver is killed\.$/.test(
+            printedLines.slice(start + 1, end).join(" "),
+          ))
+      )
+        throw new Error(`Ringleaders 的目标房、部署或胜利条件与印刷面不符：${id}`);
       if (page === 9 && start >= 0) throw new Error(`Mapping the Sewers 出现额外特殊规则：${id}`);
     }
     return {
@@ -193,7 +192,7 @@ export function buildWarrensHigherQuests(raw: RawFile) {
       xp: { subject, per, cap: 3 as const },
       pendingConfirmation: [...pending],
       rulesVerified: pending.length === 0,
-      runtimeReady: page === 9,
+      runtimeReady: page === 6 || page === 9,
     };
   });
   return warrensHigherQuestsSchema.parse({ schema: "ddbg-warrens-higher-quests-v1", cards });

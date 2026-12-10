@@ -48,6 +48,7 @@ import {
   WARRENS_LEVEL_TWO_MONSTER_INSTANCES,
 } from "./monsters/monster-pool";
 import { prepareWormSquashBattleCatalog, recordWormSquashKill } from "./quests/p004-worm-squash";
+import { prepareRingleadersBattleCatalog } from "./quests/p006-ringleaders";
 
 export function registerWarrensBosses() {
   ensureSwinePrinceIBossScriptRegistered();
@@ -146,7 +147,9 @@ export function registerWarrensPackHooks(): void {
   registerDungeonBattlePackHooks({
     packId: "warrens",
     finishBossBattle: finishActiveWarrensBossBattle,
-    prepareBattleCatalog: prepareWormSquashBattleCatalog,
+    prepareBattleCatalog: (d, spawns, catalog) =>
+      prepareWormSquashBattleCatalog(d, spawns, catalog) ??
+      prepareRingleadersBattleCatalog(d, spawns, catalog),
     patchDungeonOnBattleFinish: recordWormSquashKill,
     checkMonsterLevelAllowance: (d, spawn, card) => {
       const version = d.monsterPool?.warrensSourceVersion;

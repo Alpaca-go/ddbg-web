@@ -1,14 +1,16 @@
 import { expect, it } from "vitest";
 import {
   CURRENT_WARRENS_LEVEL_ONE_QUESTS,
+  CURRENT_WARRENS_LEVEL_TWO_QUESTS,
   type BasicQuestId,
 } from "../../../../data/src/shared/quests/basic-quests";
 import type { QuestStart } from "../../../../data/src/shared/quest-save";
-import { applyCommand, type Command } from "../../../src/shared/core/command";
+import { applyCommand, type Command, type GameState } from "../../../src/shared/core/command";
 import {
   combatCardIdForPoolInstance,
   dungeonMonsterPoolThrough,
 } from "../../../src/shared/core/monster-pool-runtime";
+import { endAfterCasualties } from "../../../src/shared/dungeon/encounter";
 import { createCampaignQuest } from "../../../src/shared/hamlet/campaign-entry";
 import { drawInitialQuestOffers } from "../../../src/shared/hamlet/initial-quest-draw";
 import { createCompactQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
@@ -77,19 +79,20 @@ it("公开命令完成两趟普通出征、击败 Vvulf 并进入 II 幕，完�
     log.push(command);
     game = result.state;
   };
-  const embark = () => {
+  const embark = (ringleaders = false) => {
     game = normalizeSkillSlots(game, log);
     step({ type: "offerNextQuest" });
     const draw = game.dungeon!.pending!;
     if (draw.id.startsWith("hamlet-quest-draw:")) {
-      const option = draw.options.find(({ id }) => id === drawMode) ?? draw.options[0]!;
+      const mode = ringleaders ? "hamlet-quest-draw:warrens-two" : drawMode;
+      const option = draw.options.find(({ id }) => id === mode) ?? draw.options[0]!;
       step({ type: "resolveChoice", choiceId: draw.id, optionId: option.id });
     }
     const offer = game.dungeon!.pending!;
     step({
       type: "resolveChoice",
       choiceId: offer.id,
-      optionId: pick(offer.options.map(({ id }) => id)),
+      optionId: ringleaders ? "quest:warrens:p006" : pick(offer.options.map(({ id }) => id)),
       bossEdgeRooms: true,
     });
   };
@@ -228,4 +231,93 @@ it("公开命令完成两趟普通出征、击败 Vvulf 并进入 II 幕，完�
     questId: "quest:warrens:p009",
   });
   reload();
-}, 60_000);
+
+  game = beforeAdvance;
+  log.length = bossLogLength;
+  step({ type: "advanceRuinsAct", warrensLevelTwoQuests: CURRENT_WARRENS_LEVEL_TWO_QUESTS });
+  game = prepareHamletDay(game, log, WEALD_NATURAL_ACT_TWO_CAMPAIGN_DRIVE);
+  embark(true);
+  expect(game.dungeon).toMatchObject({
+    campaignLevel: 2,
+    questDistribution: { questId: "quest:warrens:p006" },
+    monsterPool: { location: "warrens", warrensSourceVersion: "level-two-v1" },
+  });
+  reload();
+  step({ type: "rollDungeonProvisions" });
+  while (game.dungeon?.pending) {
+    const { id, options } = game.dungeon.pending;
+    step({ type: "resolveChoice", choiceId: id, optionId: options[0]!.id });
+  }
+  expect(game.dungeon?.phase).toBe("ready");
+  reload();
+
+  // Controlled combat fixtures begin after the full embark and provision logs have replayed.
+  const objectiveIds = game
+    .dungeon!.rooms.filter(({ kind }) => kind === "objective")
+    .map(({ id }) => id);
+  expect(objectiveIds).toHaveLength(3);
+  const skiverId = "monster-deck:warrens:p018";
+  const carrionId = "monster-deck:warrens:p016";
+  for (const roomId of objectiveIds) {
+    const dungeon = game.dungeon!;
+    game = {
+      ...game,
+      dungeon: {
+        ...dungeon,
+        position: roomId,
+        phase: "awaitingRoom",
+        rooms: dungeon.rooms.map((room) =>
+          room.id === roomId ? { ...room, revealed: true } : room,
+        ),
+      },
+    };
+    step({ type: "prepareDungeonBattle" });
+    expect(game.dungeon?.roomCards?.active).toMatchObject({
+      roomId,
+      cardId: "room:warrens:09",
+      tileId: "room_tile:warrens:09",
+    });
+    step({ type: "prepareDungeonMonsters" });
+    expect(game.dungeon?.monsterPool?.active?.monsters).toEqual([
+      expect.objectContaining({ instanceId: skiverId, stance: "support", stanceSlots: 1 }),
+      expect.objectContaining({ instanceId: carrionId, stance: "aggressive", stanceSlots: 2 }),
+      expect.objectContaining({ stance: "ranged", stanceSlots: 1 }),
+    ]);
+    expect(game.dungeon?.monsterPool?.remaining).not.toContain(carrionId);
+    step({ type: "startDungeonBattle" });
+    step({ type: "startBattle" });
+
+    const withCasualty = (id: string): GameState => {
+      const battle = game.battle!;
+      return {
+        ...game,
+        battle: {
+          ...battle,
+          entities: battle.entities.map((entity) =>
+            entity.id === id ? { ...entity, wounds: entity.life!, dead: true } : entity,
+          ),
+        },
+      };
+    };
+    expect(endAfterCasualties({ state: withCasualty(carrionId), events: [] })).toBeNull();
+    const won = endAfterCasualties({ state: withCasualty(skiverId), events: [] })!;
+    expect(won.state.battle?.encounter?.turn).toEqual({ type: "finished", outcome: "victory" });
+    expect(won.state.battle?.entities.find(({ id }) => id === carrionId)?.dead).toBe(false);
+    game = won.state;
+    step({ type: "finishDungeonBattle" });
+    expect(game.dungeon?.rooms.find(({ id }) => id === roomId)?.cleared).toBe(true);
+    expect(game.dungeon?.monsterPool?.remaining).toContain(carrionId);
+    expect(game.dungeon?.monsterPool?.remaining).not.toContain(skiverId);
+  }
+  step({ type: "leaveDungeon" });
+  step({ type: "resolveChoice", choiceId: game.dungeon!.pending!.id, optionId: "agree" });
+  step({ type: "summarizeDungeonQuest" });
+  game = prepareHamlet(game, [], WEALD_NATURAL_ACT_TWO_CAMPAIGN_DRIVE);
+  expect(game.dungeon?.questSummary).toMatchObject({
+    questId: "quest:warrens:p006",
+    clearedRoomIds: [...objectiveIds].sort(),
+    xpPerHero: 3,
+    stagecoachXp: 3,
+    awarded: true,
+  });
+}, 90_000);

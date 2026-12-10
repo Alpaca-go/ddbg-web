@@ -50,9 +50,9 @@
         "per": 1,
         "cap": 3
       },
-      "pendingConfirmation": ["目标房指定怪物的部署顺序与同级大型怪物来源待接通"],
-      "rulesVerified": false,
-      "runtimeReady": false
+      "pendingConfirmation": [],
+      "rulesVerified": true,
+      "runtimeReady": true
     },
     {
       "id": "quest:warrens:p007",

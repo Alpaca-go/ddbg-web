@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   basicQuests,
   CURRENT_WARRENS_LEVEL_ONE_QUESTS,
+  CURRENT_WARRENS_LEVEL_TWO_QUESTS,
   isFormalCoveHigherTaskQuest,
   type BasicQuestId,
 } from "./quests/basic-quests";
@@ -124,7 +125,7 @@ export const savedCommandSchema = z.union([
   }),
   commandObject({
     type: z.literal("advanceRuinsAct"),
-    warrensLevelTwoQuests: z.literal(true).optional(),
+    warrensLevelTwoQuests: z.literal([true, CURRENT_WARRENS_LEVEL_TWO_QUESTS]).optional(),
   }),
   commandObject({ type: z.literal("enterDarkestDungeon") }),
   commandObject({ type: z.literal("useCoreTrinket"), ...actor, cardId: z.enum(CORE_TRINKET_IDS) }),

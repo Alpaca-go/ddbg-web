@@ -1,3 +1,4 @@
+import type { WarrensLevelTwoQuestVersion } from "../../../../data/src/shared/quests/basic-quests";
 import type { ApplyResult, GameState } from "./command";
 import { rejectBattleCommand } from "../battle/battle";
 import { readRuinsActTransitionReadiness } from "../hamlet/act-transition-readiness";
@@ -10,7 +11,10 @@ import { createRng } from "./rng";
 import { warrensCampaignBossesEnabled } from "../../warrens/bosses/boss-act-entry";
 
 /** §2.2：先校验，再按威胁抽取→怪物洗牌顺序原子提交。 */
-export function advanceRuinsAct(state: GameState, warrensLevelTwoQuests?: true): ApplyResult {
+export function advanceRuinsAct(
+  state: GameState,
+  warrensLevelTwoQuests?: WarrensLevelTwoQuestVersion,
+): ApplyResult {
   const readiness = readRuinsActTransitionReadiness(state);
   if (readiness.kind === "blocked") return rejectBattleCommand(state, readiness.reason);
   const d = state.dungeon!;

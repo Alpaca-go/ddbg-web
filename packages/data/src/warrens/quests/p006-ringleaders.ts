@@ -9,6 +9,16 @@ export const ringleadersQuest = {
   maxRooms: 3,
   expeditionRegion: "warrens" as const,
   setAsideRoomCardId: "room:warrens:09" as const,
+  objectiveMonsters: {
+    skiver: {
+      cardId: "monster_medium:warrens:p018",
+      instanceId: "monster-deck:warrens:p018",
+      level: 3,
+      edge: "back",
+      stanceSlots: 1,
+    },
+    carrionEater: { cardId: "monster_large:warrens:p008", level: 2 },
+  },
   distribution: roomDistributionSchema.parse({
     questId: "quest:warrens:p006",
     source: "Warrens QUEST FRONT p6",

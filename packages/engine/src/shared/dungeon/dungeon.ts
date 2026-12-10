@@ -56,6 +56,7 @@ import type { DungeonQuestSummary } from "../../../../data/src/shared/quest-summ
 import {
   readBasicQuest,
   type WarrensLevelOneQuestVersion,
+  type WarrensLevelTwoQuestVersion,
 } from "../../../../data/src/shared/quests/basic-quests";
 import type { ScoutRest } from "../../../../data/src/shared/quests/scout-rest";
 
@@ -344,7 +345,7 @@ export type DungeonState = {
   readonly whisperingWoodsQuest?: true;
   readonly wealdHigherQuestOffers?: true | "tasks-v1";
   readonly warrensLevelOneQuests?: WarrensLevelOneQuestVersion;
-  readonly warrensLevelTwoQuests?: true;
+  readonly warrensLevelTwoQuests?: WarrensLevelTwoQuestVersion;
   readonly warrensLevelOneBosses?: true;
   readonly warrensVvulfI?: true;
   readonly familyTrinketsByLair?: Readonly<Record<string, string>>;
