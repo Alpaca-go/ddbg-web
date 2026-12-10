@@ -3834,6 +3834,16 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **确认**（Kyries，2026-12-10，结清 Q-WARRENS-47）。部位回合结束后，其他部位按 Aggressive → Defensive → Ranged → Support 的顺序各沿最短路朝当前部位移动 1 格。每一步使用之前的移动更新后的容量。多个同样短且有空位的落点用种子随机选一个。没有合法下一格的部位留在原地。
 - **来源**：Warrens Boss Abilities FRONT p16 的 One Body。
 
+### R-293：Brigand Vvulf I 的 Get Them! 召唤
+
+- **确认**（Kyries，2026-12-10，结清 Q-WARRENS-32）。Brigand Fusilier 和 Barrel O’Bombs 都放在本次 Crowded 攻击选定的区域。攻击全落空时仍结算两种召唤。Fusilier 因姿态或区域容量无法入场时仍放桶。场上已有桶时不再放桶，Fusilier 仍按通常召唤条件结算。
+- **来源**：Warrens Boss Abilities 正面 p4、大型怪物正面 p2 技能 1、Warrens 规则书第 3 页。
+
+### R-294：Brigand Ambush I 的生成批次
+
+- **确认**（Kyries，2026-12-10，结清 Q-WARRENS-48）。同级普通 Brigand Bloodletter 和 Brigand Fusilier 触发威胁。同一次部署生成一只或多只符合条件的怪物时，每名英雄只承受一次 Mark 1t。
+- **来源**：Warrens Boss Abilities 背面 p4 的 Brigand Ambush，地牢侧地点边界见 [R-273](#r-273跨地点迫近威胁的地牢侧能力边界)。
+
 > 注：以下四条 Cove 扩展裁定原在 `cove` 分支按 `Q-193`–`Q-196` 编号，与上文主线核心盒的 `Q-193`–`Q-196`（已分别结案为 R-276–R-278）存在历史并号；保留原标题以维持既有文档与锚点兼容。
 
 ### Q-193

@@ -2,6 +2,8 @@ import rooms from "../../../../data/normalized/extension/warrens/boss_rooms.json
 import tiles from "../../../../data/normalized/extension/warrens/room_tile_geometry.json";
 import { warrensBossRoomFileSchema } from "../../../../data/src/warrens/rooms/room";
 import { POISONOUS_WATERS } from "../../../../data/src/warrens/rooms/swine-prince-room";
+import { BARRICADES } from "../../../../data/src/warrens/rooms/brigand-vvulf-room";
+import { vvulfIContent } from "../../../../data/src/warrens/bosses/vvulf/vvulf";
 import { warrensRoomTileGeometryFileSchema } from "../../../../data/src/warrens/tiles/room-tile-geometry";
 import { finishDeployedBossBattle } from "../../core/bosses/boss-finish";
 import { buildBossHeroEntities } from "../../core/bosses/hero-deploy";
@@ -31,9 +33,23 @@ import {
   SWINE_PRINCE_I_SCRIPT_ID,
   swinePrinceIBossScript,
 } from "./swine-prince/swine-prince-i";
+import { buildVvulfICombatCatalog, vvulfIBossScript } from "./vvulf/vvulf-i";
 
 const bosses = () =>
   [
+    {
+      script: vvulfIBossScript.id,
+      card: vvulfIContent.faces[0].rawId,
+      description: vvulfIContent.abilities.descriptionCardId,
+      room: BARRICADES.roomId,
+      tile: BARRICADES.tileId,
+      entity: "vvulf",
+      label: "Brigand Vvulf I",
+      combatEntry: vvulfIBossScript.combatEntry,
+      stance: vvulfIContent.setup.vvulfStance,
+      stanceSlots: vvulfIContent.faces[0].stanceSlots,
+      buildCatalog: buildVvulfICombatCatalog,
+    },
     {
       script: FLESH_I_SCRIPT_ID,
       card: FLESH_I_COMBAT_MONSTER_CARD_ID,
@@ -106,7 +122,7 @@ export function deployWarrensBossObjectiveRoom(state: GameState): ApplyResult {
     d.monsterPool?.active ||
     !d.battleCatalog ||
     !room ||
-    (boss.script === SWINE_PRINCE_I_SCRIPT_ID && !room.verifiedEffect?.runtimeReady) ||
+    (boss.script !== FLESH_I_SCRIPT_ID && !room.verifiedEffect?.runtimeReady) ||
     !tile?.geometryVerified ||
     tile.deployment.printReview !== "verified" ||
     tile.unresolvedMarkers.length ||
@@ -166,9 +182,11 @@ export function deployWarrensBossObjectiveRoom(state: GameState): ApplyResult {
       provisionWindows: true,
     });
     const message =
-      boss.script === FLESH_I_SCRIPT_ID
-        ? "The Flesh I 已部署，等待开战布置其余部位和先攻"
-        : "Swine Prince I 已部署，等待开战布置 Wilbur 和先攻";
+      boss.script === vvulfIBossScript.id
+        ? "Brigand Vvulf I 已部署，等待开战洗入先攻"
+        : boss.script === FLESH_I_SCRIPT_ID
+          ? "The Flesh I 已部署，等待开战布置其余部位和先攻"
+          : "Swine Prince I 已部署，等待开战布置 Wilbur 和先攻";
     return {
       state: {
         ...state,

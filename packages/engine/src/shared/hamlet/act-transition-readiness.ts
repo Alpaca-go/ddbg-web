@@ -23,6 +23,11 @@ import {
   coveLocationActAdvanceEnabled,
   readCampaignBossDefeatCounts,
 } from "./campaign-boss-defeats";
+import {
+  validWarrensBossDefeats,
+  warrensBossActEntry,
+  warrensCampaignBossesEnabled,
+} from "../../warrens/bosses/boss-act-entry";
 
 export function wealdLocationActAdvanceEnabled(
   d: Pick<DungeonState, "locationBossThreats" | "wealdHigherBosses" | "bossLocationSources">,
@@ -47,7 +52,7 @@ export function requiresRuinsActAdvance(d: DungeonState): boolean {
   )
     return false;
   if (level === 1) return true;
-  if (coveLocationActAdvanceEnabled(d)) {
+  if (coveLocationActAdvanceEnabled(d) || warrensCampaignBossesEnabled(d)) {
     const script = d.activeBossThreatScriptId;
     const entry = script && bossActEntryFromCeasedScript(script, level);
     return !(
@@ -108,6 +113,7 @@ function recordedActBoss(
   const ruins = ruinsBossIdentityForScriptId(script);
   const weald = wealdBossIdentityForScriptId(script);
   const cove = coveBossIdentityForScriptId(script);
+  const warrens = warrensBossActEntry(script, d.campaignLevel ?? 1)?.identity;
   return (
     (ruins !== undefined && d.defeatedRuinsBossIdentities?.includes(ruins)) ||
     (weald !== undefined &&
@@ -115,7 +121,10 @@ function recordedActBoss(
       d.defeatedWealdBossIdentities?.includes(weald)) ||
     (cove !== undefined &&
       coveLocationActAdvanceEnabled(d) &&
-      d.defeatedCoveBossIdentities?.includes(cove))
+      d.defeatedCoveBossIdentities?.includes(cove)) ||
+    (warrens !== undefined &&
+      warrensCampaignBossesEnabled(d) &&
+      d.defeatedWarrensBossIdentities?.includes(warrens))
   );
 }
 
@@ -123,15 +132,16 @@ function readLocationActTransitionReadiness(state: GameState): RuinsActTransitio
   const blocked = (reason: string): RuinsActTransitionReadiness => ({ kind: "blocked", reason });
   const d = state.dungeon!;
   const coveEnabled = coveLocationActAdvanceEnabled(d);
+  const warrensEnabled = warrensCampaignBossesEnabled(d);
   const wealdEnabled = wealdLocationActAdvanceEnabled(d);
   if (wealdEnabled && d.wealdHigherQuestOffers === true)
     return blocked("已弃用的 wealdHigherQuestOffers:true 不能接通 II 级生产池");
   const level = d.campaignLevel ?? 1;
   if (wealdEnabled && level === 2 && d.wealdHigherQuestOffers !== "tasks-v1")
     return blocked("Weald II 级升幕须 production tasks-v1 普通任务版本");
-  const { ruins, weald, cove } = readCampaignBossDefeatCounts(d);
+  const { ruins, weald, cove, warrens } = readCampaignBossDefeatCounts(d);
   const wealdDefeated = wealdEnabled ? weald : [];
-  const total = ruins.length + wealdDefeated.length + cove.length;
+  const total = ruins.length + wealdDefeated.length + cove.length + warrens.length;
   if (total !== level)
     return blocked(
       `本幕须已击败 ${level} 个战役 Boss（遗迹与已选地点合计）；当前合计 ${total}（§2.2）`,
@@ -142,7 +152,8 @@ function readLocationActTransitionReadiness(state: GameState): RuinsActTransitio
     new Set(wealdDefeated).size !== wealdDefeated.length ||
     wealdDefeated.some((id) => !WEALD_BOSS_IDENTITIES.includes(id)) ||
     new Set(cove).size !== cove.length ||
-    cove.some((id) => !COVE_BOSS_IDENTITIES.includes(id))
+    cove.some((id) => !COVE_BOSS_IDENTITIES.includes(id)) ||
+    !validWarrensBossDefeats(warrens)
   )
     return blocked("战役 Boss 击败记录重复或身份无效");
   const ceased = d.bossCombatThreatCeased;
@@ -150,7 +161,7 @@ function readLocationActTransitionReadiness(state: GameState): RuinsActTransitio
   const embark = d.faceTheThreatEmbarkPlan;
   if (
     !entry ||
-    (coveEnabled && (!ceased || !recordedActBoss(d, ceased))) ||
+    ((coveEnabled || warrensEnabled) && (!ceased || !recordedActBoss(d, ceased))) ||
     !embark ||
     embark.questId !== "quest:p019" ||
     embark.resolvedScriptId !== entry.script ||
@@ -162,19 +173,22 @@ function readLocationActTransitionReadiness(state: GameState): RuinsActTransitio
   )
     return blocked("最近击败 Boss 须与当前等级的出征、停止威胁面及描述卡身份一致");
   try {
-    const poolLocation: "weald" | "cove" =
-      d.monsterPool?.location === "weald" && wealdEnabled
+    const sourceLocation = d.monsterPool?.location;
+    const poolLocation =
+      sourceLocation === "weald" && wealdEnabled
         ? "weald"
-        : d.monsterPool?.location === "cove" && coveEnabled
+        : sourceLocation === "cove" && coveEnabled
           ? "cove"
-          : coveEnabled
-            ? "cove"
-            : "weald";
+          : warrensEnabled
+            ? "ruins"
+            : coveEnabled
+              ? "cove"
+              : "weald";
     return {
       kind: "ready",
       location: poolLocation,
       plan:
-        coveEnabled || d.warrensLevelOneQuests
+        coveEnabled || warrensEnabled || d.warrensLevelOneQuests
           ? buildLocationActTransitionPlan(
               level as 1 | 2,
               // 村庄换任务会记录上一趟 p019；升幕只退役普通任务堆。
@@ -189,6 +203,9 @@ function readLocationActTransitionReadiness(state: GameState): RuinsActTransitio
                 defeatedRuinsBossIdentities: ruins,
                 defeatedWealdBossIdentities: wealdDefeated,
                 defeatedCoveBossIdentities: cove,
+                ...(warrensEnabled
+                  ? { warrensLevelOneBosses: true, defeatedWarrensBossIdentities: warrens }
+                  : {}),
               },
             )
           : buildWealdActTransitionPlan(
@@ -234,7 +251,11 @@ export function readRuinsActTransitionReadiness(state: GameState): RuinsActTrans
   if (d.activeBossThreatScriptId) return blocked("已击败Boss的迫近威胁须先清除");
   if (countCompletedRegularQuestsAtCampaignLevel(d, level) !== 2)
     return blocked("本幕须已完成两个普通任务再击败Boss（§2.1）");
-  if (coveLocationActAdvanceEnabled(d) || wealdLocationActAdvanceEnabled(d))
+  if (
+    coveLocationActAdvanceEnabled(d) ||
+    wealdLocationActAdvanceEnabled(d) ||
+    warrensCampaignBossesEnabled(d)
+  )
     return readLocationActTransitionReadiness(state);
   if (d.locationBossThreats && !d.wealdHigherBosses)
     return blocked("Weald II／III 级 Boss 描述来源及升幕尚未核准接通");

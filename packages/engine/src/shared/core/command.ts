@@ -339,6 +339,7 @@ export type HeroSkillTargetsResolvedEvent = {
 export type MonsterSkillResolvedEvent = {
   /** 已核实召唤原语的目标区域；穿过自身位移续接后，只在回合收尾消费一次。 */
   readonly summonTargetAreaId?: string;
+  readonly vvulfGetThemSettled?: true;
   /** Weald I 级技能召唤（姿态对应区域；与 necromancer 目标区路径独立）。 */
   readonly wealdSummon?: { readonly cardId: string; readonly count: 1 };
   readonly phase?: "ownPending" | "afterOwn";

@@ -5,6 +5,15 @@ import type { WarrensRoomTile } from "../../../data/src/warrens/tiles/room-tile-
 import { ensureSwinePrinceIBossScriptRegistered } from "./bosses/swine-prince/swine-prince-i";
 import { ensureFleshIBossScriptRegistered } from "./bosses/flesh/flesh-i";
 import { finishActiveWarrensBossBattle } from "./bosses/boss-deploy";
+import { continueVvulfIGetThem } from "./bosses/vvulf/vvulf-i-summon";
+import { applyVvulfIBrigandAmbush } from "./bosses/vvulf/vvulf-i-threat";
+import { ensureVvulfIBossScriptRegistered } from "./bosses/vvulf/vvulf-i";
+import {
+  clearVvulfCompanions,
+  expandVvulfInitiative,
+  recordVvulfTurn,
+  vvulfActionQuotaReached,
+} from "./bosses/vvulf/vvulf-i-turn";
 import {
   applyFleshIOneBodyBattleStart,
   moveOtherFleshPartsAtTurnEnd,
@@ -30,7 +39,7 @@ import {
   applyWarrensFoulThroneBattleStart,
   applyWarrensInfectedWeaponryBleed,
   applyWarrensSewageOrWater,
-  applyPoisonousWaters,
+  applyWarrensBossRoomEntry,
   beginMonsterTurnWarrensRottenFood,
 } from "./rooms/room-effects-runtime";
 import { resolveWarrensRoomTurnEnd } from "./rooms/encounter";
@@ -40,13 +49,14 @@ import { prepareWormSquashBattleCatalog, recordWormSquashKill } from "./quests/p
 export function registerWarrensBosses() {
   ensureSwinePrinceIBossScriptRegistered();
   ensureFleshIBossScriptRegistered();
+  ensureVvulfIBossScriptRegistered();
 }
 
 export function registerWarrensPackHooks(): void {
   registerBattlePackHooks({
     packId: "warrens",
     afterEntityShuffled: (state, entityId) => applyWarrensSewageOrWater(state, entityId, true),
-    afterHeroEnteredAreas: applyPoisonousWaters,
+    afterHeroEnteredAreas: applyWarrensBossRoomEntry,
     adjustMonsterSkillHealthEffects: adjustWarrensMonsterSkillHealthEffects,
     afterMonsterSkillRecorded: (before, result, actorId, skillSlot, targetMode) => {
       if (skillSlot < 0) return result;
@@ -81,9 +91,13 @@ export function registerWarrensPackHooks(): void {
 
   registerEncounterPackHooks({
     packId: "warrens",
-    expandInitiativeDeckSides: expandSwinePrinceInitiativeDeck,
-    recordTurnActionCount: recordSwinePrinceTurn,
-    actionQuotaReached: swinePrinceActionQuotaReached,
+    beforeMonsterSkillConditions: continueVvulfIGetThem,
+    expandInitiativeDeckSides: (deck, battle, state) =>
+      expandVvulfInitiative(expandSwinePrinceInitiativeDeck(deck, battle, state), battle, state),
+    recordTurnActionCount: (state, actor) =>
+      recordVvulfTurn(recordSwinePrinceTurn(state, actor), actor),
+    actionQuotaReached: (state, actor) =>
+      swinePrinceActionQuotaReached(state, actor) && vvulfActionQuotaReached(state, actor),
     afterPyreBattleStart: (state) => {
       const oneBody = applyFleshIOneBodyBattleStart(state);
       if (oneBody.events.some((entry) => entry.type === "commandRefused")) return oneBody;
@@ -93,8 +107,17 @@ export function registerWarrensPackHooks(): void {
         events: [...oneBody.events, ...wilbur.events],
       };
     },
-    afterFirstRoundDeckDealt: applyWarrensFoulThroneBattleStart,
-    clearCompanionCasualties: settleFleshIOneBodyCasualties,
+    afterFirstRoundDeckDealt: (state) =>
+      applyVvulfIBrigandAmbush(
+        applyWarrensFoulThroneBattleStart(state),
+        state.battle?.entities.flatMap(({ side, dead, monsterCardId }) =>
+          side === "monster" && !dead && monsterCardId ? [monsterCardId] : [],
+        ) ?? [],
+      ),
+    clearCompanionCasualties: (result, ids) => {
+      const flesh = settleFleshIOneBodyCasualties(result, ids);
+      return clearVvulfCompanions(flesh.result, flesh.ids);
+    },
     onTurnStartAfterStatus: (result, actorId) =>
       result.state.dungeon?.monsterPool?.warrensSourceVersion === "mixed-v1"
         ? beginMonsterTurnWarrensRottenFood(result, actorId)

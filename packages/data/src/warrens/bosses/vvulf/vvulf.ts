@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { warrensMonsterAttackSchema } from "../../monsters/monster-rules";
+import printed from "../../../../normalized/extension/warrens/vvulf_i.json";
 import {
   WARRENS_BOSS_ABILITIES_BACK,
   WARRENS_BOSS_ABILITIES_FRONT,
@@ -9,7 +11,6 @@ import { warrensBossTileStubSchema } from "../../tiles/boss-tile";
 import { warrensSkillRequiredStancesSchema } from "../swine-prince/skill-stance-groups";
 import { monsterStanceGroupsSchema } from "../../../shared/monster-stance";
 
-const pendingIcon = z.strictObject({ kind: z.literal("pendingIcon"), note: z.string().min(1) });
 const stunEffect = z.strictObject({ kind: z.literal("stun"), duration: z.literal(1) });
 const stressEffect = z.strictObject({ kind: z.literal("stress"), amount: z.literal(1) });
 const guardSelf = z.strictObject({ kind: z.literal("guard"), duration: z.literal(1) });
@@ -25,7 +26,7 @@ const vvulfCombatSkillSchema = z.strictObject({
   accuracy: z.int().nonnegative(),
   damage: z.int().nonnegative(),
   requiredStances: warrensSkillRequiredStancesSchema,
-  effects: z.array(z.union([pendingIcon, stunEffect, stressEffect])),
+  effects: z.tuple([z.union([stunEffect, stressEffect])]),
 });
 
 const vvulfTowerShieldSkillSchema = z.strictObject({
@@ -34,10 +35,10 @@ const vvulfTowerShieldSkillSchema = z.strictObject({
   kind: z.literal("nonCombat"),
   requiredStances: warrensSkillRequiredStancesSchema,
   selfEffects: z.tuple([guardSelf]),
-  targetEffects: z.array(pendingIcon).min(1),
 });
 
 const vvulfSkillSchema = z.union([vvulfCombatSkillSchema, vvulfTowerShieldSkillSchema]);
+const pendingIcon = z.strictObject({ kind: z.literal("pendingIcon"), note: z.string().min(1) });
 
 const vvulfFaceSchema = z.strictObject({
   role: z.literal("vvulf"),
@@ -60,11 +61,24 @@ const vvulfFaceSchema = z.strictObject({
   stanceGroups: monsterStanceGroupsSchema,
 });
 
+export const warrensVvulfHigherFaceSchema = vvulfFaceSchema.extend({
+  skills: z
+    .array(
+      z.union([
+        vvulfCombatSkillSchema.extend({
+          effects: z.array(z.union([stunEffect, stressEffect, pendingIcon])),
+        }),
+        vvulfTowerShieldSkillSchema.extend({ targetEffects: z.array(pendingIcon).min(1) }),
+      ]),
+    )
+    .length(3),
+});
+
 export const warrensVvulfIContentSchema = z.strictObject({
   schema: z.literal("ddbg-warrens-vvulf-i-v0"),
-  combatReady: z.literal(false),
-  runtimeReady: z.literal(false),
-  pendingReview: z.array(z.string()).min(1),
+  combatReady: z.literal(true),
+  runtimeReady: z.literal(true),
+  pendingReview: z.tuple([]),
   sources: z.strictObject({
     combatFront: z.literal(WARRENS_MONSTER_LARGE_FRONT),
     combatBack: z.literal(WARRENS_MONSTER_LARGE_BACK),
@@ -76,19 +90,36 @@ export const warrensVvulfIContentSchema = z.strictObject({
     descriptionCardId: z.literal("boss_ability:warrens:p001"),
     combatCardId: z.literal("boss_ability:warrens:p004"),
     actionsPerRound: z.literal(2),
+    getThem: z.strictObject({
+      fusilierCardId: z.literal("monster_medium:p027"),
+      placement: z.literal("targetArea"),
+      trigger: z.literal("afterAttack"),
+      barrelPlacement: z.literal("ifAbsentIndependentOfFusilier"),
+    }),
+    towerShield: z.strictObject({
+      fusilierCardId: z.literal("monster_medium:p027"),
+      placement: z.literal("stanceArea"),
+    }),
     ruleSummaries: z.array(z.string()).min(1),
     threats: z.strictObject({
       dungeon: z.strictObject({
         name: z.literal("Brigand Ambush"),
         subtitle: z.literal("Stolen Material I"),
         summary: z.string(),
-        recordedOnly: z.literal(true),
+        recordedOnly: z.literal(false),
+        monsterCardIds: z.tuple([
+          z.literal("monster_large:p002"),
+          z.literal("monster_medium:p027"),
+        ]),
+        markDuration: z.literal(1),
+        trigger: z.literal("oncePerSpawnBatch"),
       }),
       hamlet: z.strictObject({
         name: z.literal("Stolen Material I"),
         subtitle: z.literal("Brigand Ambush"),
         summary: z.string(),
-        recordedOnly: z.literal(true),
+        recordedOnly: z.literal(false),
+        upgradeGoldIncrease: z.literal(4),
       }),
     }),
     barrelOBombs: z.strictObject({
@@ -106,3 +137,30 @@ export const warrensVvulfIContentSchema = z.strictObject({
 });
 
 export type WarrensVvulfIContent = z.infer<typeof warrensVvulfIContentSchema>;
+export const vvulfIContent = warrensVvulfIContentSchema.parse(printed);
+
+const [face] = vvulfIContent.faces;
+
+export const VVULF_I_ATTACKS = face.skills.flatMap((skill) =>
+  skill.slot === 2
+    ? []
+    : [
+        warrensMonsterAttackSchema.parse({
+          cardId: face.rawId,
+          slot: skill.slot,
+          name: skill.name,
+          target: "Crowded",
+          crit: skill.crit,
+          criticalDamage: skill.critDamage,
+          acc: skill.accuracy,
+          damage: skill.damage,
+          range: skill.range,
+          targets: skill.maxTargets,
+          effects: skill.effects.map((effect) =>
+            effect.kind === "stress"
+              ? { type: "stress", scope: "target", amount: effect.amount }
+              : { type: "status", scope: "target", kind: effect.kind, duration: effect.duration },
+          ),
+        }),
+      ],
+);

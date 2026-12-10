@@ -1,7 +1,8 @@
 import type { CampaignLevel } from "../../../data/src/shared/quests/basic-quests";
 import { SWINE_PRINCE_I_DESCRIPTION_ABILITY_CARD_ID } from "./bosses/swine-prince/swine-prince-i";
 import { FLESH_I_DESCRIPTION_ABILITY_CARD_ID } from "./bosses/flesh/flesh-i";
-/** Warrens 三 Boss（spec 扩展 §2.3；迫近威胁池接线仍 hold）。 */
+import { vvulfIContent } from "../../../data/src/warrens/bosses/vvulf/vvulf";
+/** Warrens 三位 Boss 的地点身份。 */
 export type WarrensBossIdentity = "swinePrince" | "flesh" | "brigandVvulf";
 
 export const WARRENS_BOSS_DESCRIPTION_CARD_ID: Record<
@@ -19,7 +20,7 @@ export const WARRENS_BOSS_DESCRIPTION_CARD_ID: Record<
     3: undefined,
   },
   brigandVvulf: {
-    1: undefined,
+    1: vvulfIContent.abilities.descriptionCardId,
     2: undefined,
     3: undefined,
   },

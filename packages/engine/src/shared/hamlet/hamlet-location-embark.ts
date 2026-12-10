@@ -90,10 +90,12 @@ export function nextExpeditionLocationDecks(d: DungeonState, questId: string) {
 
   if (region === "ruins") {
     const decks = rebuildCoreQuestDecks(coreSources);
+    const advancedFromWarrens =
+      currentRegion === "warrens" && d.warrensLevelOneBosses && d.monsterPool.location === "ruins";
     return {
       battleCatalog: coreSources.catalog,
       roomCards: { cards: coreSources.rooms, deck: null, discard: [], active: null },
-      monsterPool: decks.monsterPool,
+      monsterPool: advancedFromWarrens ? d.monsterPool : decks.monsterPool,
       curio: { cards: decks.curios, deck: null, discard: [], active: null },
     } satisfies Partial<DungeonState>;
   }

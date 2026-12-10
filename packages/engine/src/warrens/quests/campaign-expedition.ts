@@ -4,23 +4,20 @@ import { sourcesForContentPacks } from "../../shared/core/content-packs";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import type { CoreQuestSources } from "../../shared/dungeon/dungeon-quest-entry";
 import { rebuildWarrensQuestDecks } from "./quest-sources";
-import { FLESH_I_DESCRIPTION_ABILITY_CARD_ID, FLESH_I_SCRIPT_ID } from "../bosses/flesh/flesh-i";
-import {
-  SWINE_PRINCE_I_DESCRIPTION_ABILITY_CARD_ID,
-  SWINE_PRINCE_I_SCRIPT_ID,
-} from "../bosses/swine-prince/swine-prince-i";
+import { warrensBossActEntry } from "../bosses/boss-act-entry";
 import { FACE_THE_THREAT_QUEST_ID } from "../../core/bosses/quest-bridge";
 
 export function warrensBossExpeditionRegion(d: DungeonState, questId: string): "warrens" | null {
+  const entry =
+    d.campaignLevel && d.activeBossThreatScriptId
+      ? warrensBossActEntry(d.activeBossThreatScriptId, d.campaignLevel)
+      : undefined;
   return d.bossLocationSources &&
     d.locationBossThreats &&
     d.contentPacks?.includes("warrens") &&
     questId === FACE_THE_THREAT_QUEST_ID &&
-    d.campaignLevel === 1 &&
-    ((d.activeBossThreatScriptId === FLESH_I_SCRIPT_ID &&
-      d.imminentThreatDescriptionCardId === FLESH_I_DESCRIPTION_ABILITY_CARD_ID) ||
-      (d.activeBossThreatScriptId === SWINE_PRINCE_I_SCRIPT_ID &&
-        d.imminentThreatDescriptionCardId === SWINE_PRINCE_I_DESCRIPTION_ABILITY_CARD_ID))
+    entry &&
+    d.imminentThreatDescriptionCardId === entry.description
     ? "warrens"
     : null;
 }

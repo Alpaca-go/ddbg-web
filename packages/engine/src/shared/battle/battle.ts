@@ -298,6 +298,7 @@ export type OneBodyLifePool = {
 };
 
 export type BattleState = BattleSetup & {
+  readonly vvulfBarrelAreaId?: string;
   readonly wealdLootFaces?: readonly import("../trinkets/loot").ProvisionFace[];
   /** 显式启用的 Whispering Woods 最近已结算轮；旧战斗省略。 */
   readonly whisperingWoodsRound?: number;
@@ -433,6 +434,7 @@ export type BattleState = BattleSetup & {
         readonly choice: PendingChoice;
         readonly cardId: string;
         readonly entityId: string;
+        readonly targetAreaId?: string;
         readonly logLabel?: string;
         readonly chainEvents?: readonly import("../core/command").GameEvent[];
       }

@@ -64,7 +64,7 @@ describe("Warrens 十二面板块几何（Kyries 2026-11-29 审阅稿）", () =>
     }
   });
 
-  it("核对稿锚点：01 A/B=5；02 J=5 K=3；04 G=3；09/10 合并 G；11 A–F；12 B=5", () => {
+  it("核对稿锚点：01 A/B=5；02 J=5 K=3；04 G=3；09/10 合并 G；11 A–F；12 B=5 E=3", () => {
     const cap = (n: number, id: string) =>
       built.tiles.find((t) => t.number === n)!.areas.find((a) => a.id === id)!.capacity;
     expect(cap(1, "A")).toBe(5);
@@ -96,6 +96,10 @@ describe("Warrens 十二面板块几何（Kyries 2026-11-29 审阅稿）", () =>
     expect(eleven.deployment.monsters.aggressive).toBe("G");
     expect(eleven.deployment.heroes.aggressive).toBe("I");
     expect(cap(12, "B")).toBe(5);
+    expect(cap(12, "E")).toBe(3);
+    expect(
+      built.tiles.find((tile) => tile.number === 12)?.specialRegions.map((r) => r.areaId),
+    ).toEqual(["E"]);
   });
 
   it("02 转角 G–H / G–J 为 cornerOnly", () => {

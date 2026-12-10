@@ -35,6 +35,7 @@ import {
 } from "./threat-description-catalog";
 import { readActiveBossThreatScriptId } from "./threat-campaign";
 import type { BossScriptId } from "./types";
+import { warrensBossExpeditionRegion } from "../../warrens/quests/campaign-expedition";
 
 export type EstablishImminentThreatCommand = {
   readonly type: "establishImminentThreat";
@@ -46,6 +47,8 @@ export type EstablishImminentThreatCommand = {
   readonly shriekerBossBattles?: true | undefined;
   readonly wealdHigherBosses?: true | undefined;
   readonly coveHigherBosses?: true | undefined;
+  readonly warrensLevelOneBosses?: true | undefined;
+  readonly warrensVvulfI?: true | undefined;
 };
 
 export type DrawImminentThreatAfterActAdvanceCommand = {
@@ -56,17 +59,21 @@ export type ImminentThreatCommand =
   EstablishImminentThreatCommand | DrawImminentThreatAfterActAdvanceCommand;
 
 /**
- * 只读判断当前战役是否处于“新遗迹首趟出征、尚未抽取初始迫近威胁”的停点。
+ * 只读判断当前战役是否处于首趟出征且尚未抽取初始迫近威胁。
  * 多包首次抽 2 选 1（`initialQuestDrawMode`）会把未选中的 1 张初始任务记入 `discardedQuests`，不应误判为老战役。
  */
 export function needsInitialImminentThreat(d: DungeonState): boolean {
   const maxInitialDiscards = d.initialQuestDrawMode ? 1 : 0;
   const region = readBasicQuest(d.questDistribution)?.expeditionRegion;
+  const warrensCampaignStart =
+    d.warrensLevelOneQuests !== undefined &&
+    (region === "warrens" ||
+      (d.initialQuestDrawMode !== undefined && (region === "cove" || region === "weald")));
   return (
     d.phase === "awaitingProvisions" &&
     d.position === "S" &&
     (d.campaignLevel ?? 1) === 1 &&
-    (region === "ruins" || (region === "warrens" && d.warrensLevelOneQuests !== undefined)) &&
+    (region === "ruins" || warrensCampaignStart) &&
     !d.activeBossThreatScriptId &&
     !d.imminentThreatDescriptionCardId &&
     !d.startingProvisionChoices?.length &&
@@ -133,7 +140,7 @@ function appendDefeatedLocationBoss<T extends string>(
   return [...list, identity];
 }
 
-/** 清除迫近威胁后记录地点 Boss 击败（遗迹／Weald／Cove 分轨）。 */
+/** 清除迫近威胁后按地点记录 Boss 击败。 */
 export function recordLocationBossDefeatsOnThreatCleared(
   d: DungeonState,
   clearedScriptId: BossScriptId,
@@ -250,6 +257,17 @@ export function establishImminentThreat(
   if (state.battle) return rejectBattleCommand(state, "战斗进行中不能定威胁");
   const d = state.dungeon;
   if (!d) return rejectBattleCommand(state, "缺少战役状态，不能定威胁");
+  if (command.warrensVvulfI && !command.warrensLevelOneBosses)
+    return rejectBattleCommand(state, "Vvulf I 需要正式 Warrens I 级威胁牌池");
+  if (
+    command.warrensLevelOneBosses &&
+    (!command.locationBosses ||
+      !command.locationSources ||
+      !d.warrensLevelOneQuests ||
+      !d.contentPacks?.includes("warrens") ||
+      d.mode === "stygian")
+  )
+    return rejectBattleCommand(state, "Warrens I 级威胁需要已启用的正式任务池与地点来源");
   if (
     command.shriekerBossBattles &&
     (!command.locationBosses || !command.locationSources || !d.contentPacks?.includes("weald"))
@@ -297,9 +315,18 @@ export function establishImminentThreat(
     );
   const level = readCampaignLevel(d);
   if (level !== 1) return rejectBattleCommand(state, "战役开局定威胁须为战役 I 级（spec §2.4）");
+  const campaign = command.warrensLevelOneBosses
+    ? {
+        ...d,
+        warrensLevelOneBosses: true as const,
+        ...(command.warrensVvulfI ? { warrensVvulfI: true as const } : {}),
+      }
+    : d;
   let pool: readonly string[];
   try {
-    pool = command.locationBosses ? locationThreatPool(d, 1) : imminentThreatPoolForCampaign(1, []);
+    pool = command.locationBosses
+      ? locationThreatPool(campaign, 1)
+      : imminentThreatPoolForCampaign(1, []);
   } catch (error) {
     return rejectBattleCommand(state, error instanceof Error ? error.message : "地点威胁来源无效");
   }
@@ -308,7 +335,7 @@ export function establishImminentThreat(
       ? {
           ...state,
           dungeon: {
-            ...d,
+            ...campaign,
             locationBossThreats: true,
             ...(command.locationSources ? { bossLocationSources: true } : {}),
             ...(command.wealdHigherBosses ? { wealdHigherBosses: true } : {}),
@@ -327,30 +354,28 @@ export function establishImminentThreat(
   let next = result.state.dungeon!;
   const coveBossOnP019 =
     next.activeBossThreatScriptId?.startsWith("boss:cove:") && next.contentPacks?.includes("cove");
+  const warrensBossOnP019 = warrensBossExpeditionRegion(next, d.questDistribution?.questId ?? "");
   if (
     command.locationSources &&
     (next.activeBossThreatScriptId === "boss:weald:hag:1" ||
       (command.shriekerBossBattles && next.activeBossThreatScriptId === "boss:weald:shrieker:1") ||
       (command.pounderBossBattles &&
         next.activeBossThreatScriptId === "boss:weald:brigandPounder:1") ||
-      coveBossOnP019) &&
+      coveBossOnP019 ||
+      warrensBossOnP019) &&
     d.questDistribution?.questId === "quest:p019"
   ) {
+    const bossExpeditionRegion = warrensBossOnP019 ?? (coveBossOnP019 ? "cove" : "weald");
     if (d.phase !== "awaitingProvisions")
-      return rejectBattleCommand(state, "Weald Boss 地点来源只能在 p019 开局补给前重建");
+      return rejectBattleCommand(state, "Boss 地点来源只能在 p019 开局补给前重建");
     try {
       const decks = nextExpeditionLocationDecks(next, "quest:p019");
-      if (!decks)
-        return rejectBattleCommand(
-          state,
-          coveBossOnP019 ? "Cove Boss 缺少地点来源" : "Weald Boss 缺少地点来源",
-        );
-      const bossExpeditionRegion = coveBossOnP019 ? ("cove" as const) : ("weald" as const);
+      if (!decks) return rejectBattleCommand(state, `${bossExpeditionRegion} Boss 缺少地点来源`);
       next = { ...next, ...decks, bossExpeditionRegion };
     } catch (error) {
       return rejectBattleCommand(
         state,
-        error instanceof Error ? error.message : "Weald Boss 地点来源无效",
+        error instanceof Error ? error.message : "Boss 地点来源无效",
       );
     }
   }

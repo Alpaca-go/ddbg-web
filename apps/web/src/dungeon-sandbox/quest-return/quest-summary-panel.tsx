@@ -148,7 +148,7 @@ export function QuestSummaryPanel({
                     <div key={building}>
                       {buildingLabels[building]} {["I", "II", "III"][level - 1]}
                       <button disabled={!allowed} onClick={() => dispatch(command)}>
-                        升级{buildingLabels[building]}（{hamletUpgradeCost(building)} 金）
+                        升级{buildingLabels[building]}（{hamletUpgradeCost(building, d)} 金）
                       </button>
                     </div>
                   );

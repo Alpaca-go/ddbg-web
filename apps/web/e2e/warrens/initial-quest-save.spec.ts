@@ -14,6 +14,7 @@ test("正式首趟抽到 Worm Squash，出征后保存并重载", async ({ page 
   await expect(quests.locator('option[value="quest:warrens:p004"]')).toHaveCount(1);
   await quests.selectOption("quest:warrens:p004");
   await page.getByRole("button", { name: "进入地牢", exact: true }).click();
+  await expect(page.getByTestId("initial-threat-setup")).toContainText("Brigand Vvulf");
   await page.getByRole("button", { name: "抽取迫近威胁", exact: true }).click();
   await expect(page.getByTestId("initial-threat-result")).toBeVisible();
   await page.getByRole("button", { name: "掷开局补给骰", exact: true }).click();

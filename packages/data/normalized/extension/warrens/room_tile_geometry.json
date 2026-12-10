@@ -2646,7 +2646,7 @@
         },
         {
           "id": "E",
-          "capacity": 4,
+          "capacity": 3,
           "elevation": "normal"
         },
         {
@@ -2706,7 +2706,7 @@
           "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
-          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "printedText": "Barricades 橙星",
           "runtimeReady": false
         }
       ],

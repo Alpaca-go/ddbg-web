@@ -52,6 +52,10 @@ import {
 } from "../../warrens/bosses/swine-prince/swine-prince-i-combat-runtime";
 import { prepareFleshHeartAction } from "../../warrens/bosses/flesh/flesh-i-sanguine-stroke";
 import {
+  prepareVvulfITimesUp,
+  prepareVvulfITowerShield,
+} from "../../warrens/bosses/vvulf/vvulf-i-turn";
+import {
   applyHeartOfDarknessImpendingDoomFromEncounter,
   heartOfDarknessImpendingDoomShouldReplaceSkill,
 } from "../../core/bosses/final/heart-of-darkness-combat-runtime";
@@ -126,6 +130,8 @@ export function prepareMonsterAction(
   const card = battle.monsters?.find((entry) => entry.id === actor?.monsterCardId);
   if (!actor || actor.side !== "monster" || actor.dead || !card)
     return rejectBattleCommand(state, "怪物或已关联卡牌不可用");
+  const timesUp = prepareVvulfITimesUp(state, actor.id);
+  if (timesUp) return timesUp;
   if (actor.monsterCardId === HAG_I_CAULDRON_FULL_MONSTER_CARD_ID && battle.hagCauldron)
     return applyHagIBoil(state, actor.id);
   if (actor.oneBodyPoolId) {
@@ -232,6 +238,13 @@ export function prepareMonsterAction(
     selected = pick;
   }
 
+  const towerShield = prepareVvulfITowerShield(
+    state,
+    actor.id,
+    selected.skillSlot,
+    battle.rngCursor + Number(needsRoll),
+  );
+  if (towerShield) return towerShield;
   const fleshHeart = prepareFleshHeartAction(state, actor, selected.skillSlot);
   if (fleshHeart) return fleshHeart;
 

@@ -119,6 +119,8 @@ export const savedCommandSchema = z.union([
     shriekerBossBattles: z.literal(true).optional(),
     wealdHigherBosses: z.literal(true).optional(),
     coveHigherBosses: z.literal(true).optional(),
+    warrensLevelOneBosses: z.literal(true).optional(),
+    warrensVvulfI: z.literal(true).optional(),
   }),
   commandObject({ type: z.literal("advanceRuinsAct") }),
   commandObject({ type: z.literal("enterDarkestDungeon") }),

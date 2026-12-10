@@ -23,6 +23,11 @@ import { buildCoveHigherMonsterPool } from "../../cove/monsters/higher-monster-p
 import type { WealdBossIdentity } from "../../weald/catalog";
 import { questIdsForLocationDeck } from "./hamlet-location-quest-draw";
 import { buildWealdHigherMonsterPool } from "../../weald/monsters/higher-monster-pool";
+import type { WarrensBossIdentity } from "../../warrens/catalog";
+import {
+  validWarrensBossDefeats,
+  warrensCampaignBossesEnabled,
+} from "../../warrens/bosses/boss-act-entry";
 
 const monsters = monsterPoolFileSchema.parse(monsterSource).cards;
 const trinkets = normalizedTrinketFileSchema.parse(trinketSource).cards;
@@ -116,20 +121,26 @@ export function buildLocationActTransitionPlan(
     readonly contentPacks: readonly ContentPackId[];
     readonly wealdHigherBosses?: true;
     readonly warrensLevelOneQuests?: WarrensLevelOneQuestVersion;
-    readonly poolLocation?: "weald" | "cove";
+    readonly warrensLevelOneBosses?: true;
+    readonly poolLocation?: "ruins" | "weald" | "cove";
     readonly defeatedRuinsBossIdentities: readonly RuinsBossIdentity[];
     readonly defeatedWealdBossIdentities: readonly WealdBossIdentity[];
     readonly defeatedCoveBossIdentities?: readonly CoveBossIdentity[];
+    readonly defeatedWarrensBossIdentities?: readonly WarrensBossIdentity[];
   },
 ) {
   const packs = campaign.contentPacks;
   const hasCove = packs.includes("cove");
   const wealdReady = packs.includes("weald") && campaign.wealdHigherBosses === true;
+  const warrens = warrensCampaignBossesEnabled(campaign)
+    ? (campaign.defeatedWarrensBossIdentities ?? [])
+    : [];
   const total =
     campaign.defeatedRuinsBossIdentities.length +
     (wealdReady ? campaign.defeatedWealdBossIdentities.length : 0) +
-    (hasCove ? (campaign.defeatedCoveBossIdentities?.length ?? 0) : 0);
-  if (![1, 2].includes(fromLevel) || total !== fromLevel)
+    (hasCove ? (campaign.defeatedCoveBossIdentities?.length ?? 0) : 0) +
+    warrens.length;
+  if (![1, 2].includes(fromLevel) || total !== fromLevel || !validWarrensBossDefeats(warrens))
     throw new Error("升幕计划须有对应幕次的不重复战役 Boss 击败记录");
   if (
     new Set(removedQuestIds).size !== removedQuestIds.length ||
@@ -183,24 +194,32 @@ export function buildLocationActTransitionPlan(
         .map((q) => q.id),
     ]),
   ].sort();
+  const poolLocation = campaign.poolLocation ?? (hasCove ? "cove" : "weald");
+  const higherMonsters =
+    poolLocation === "ruins"
+      ? ruinsMonsterPool(monsters, toLevel)
+      : (poolLocation === "cove" ? buildCoveHigherMonsterPool : buildWealdHigherMonsterPool)({
+          contentPacks: packs,
+          core: monsters,
+          level: toLevel,
+        });
   return {
     fromLevel,
     toLevel,
     imminentThreatDescriptionCardIds: [...locationThreatPool(campaign, toLevel)],
     retiredQuestIds,
     nextOrdinaryQuestIds: [
-      ...(hasCove ? questIdsForLocationDeck("ruins", toLevel) : []),
+      ...(hasCove || campaign.warrensLevelOneBosses
+        ? questIdsForLocationDeck("ruins", toLevel)
+        : []),
       ...questIdsForLocationDeck("weald", toLevel, packs, higherTasks),
       ...questIdsForLocationDeck("cove", toLevel, packs),
     ],
     retainExistingMonsterInstances: true as const,
-    addedMonsterInstances: ((campaign.poolLocation ?? (hasCove ? "cove" : "weald")) === "cove"
-      ? buildCoveHigherMonsterPool
-      : buildWealdHigherMonsterPool)({
-      contentPacks: packs,
-      core: monsters,
-      level: toLevel,
-    }).map((m) => ({ instanceId: m.instanceId, cardId: m.cardId })),
+    addedMonsterInstances: higherMonsters.map((m) => ({
+      instanceId: m.instanceId,
+      cardId: m.cardId,
+    })),
     eligibleDungeonTrinketCardIds: trinkets.filter((c) => c.level === toLevel).map((c) => c.id),
     nomadOnlyTrinketLevels: Array.from({ length: fromLevel }, (_, i) => i + 1),
     retainHeldTrinkets: true as const,

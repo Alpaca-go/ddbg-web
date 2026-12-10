@@ -4,21 +4,31 @@ import { coveBossThreatDescriptionCards } from "../../cove/bosses/threat-pool-ca
 import { imminentThreatPoolForCampaign, RUINS_BOSS_IDENTITIES } from "./threat-description-catalog";
 import { WEALD_BOSS_DESCRIPTION_CARD_ID, WEALD_BOSS_IDENTITIES } from "../../weald/catalog";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
+import {
+  validWarrensBossDefeats,
+  warrensBossThreatDescriptionCards,
+  warrensCampaignBossesEnabled,
+} from "../../warrens/bosses/boss-act-entry";
 
-const LOCATION_EXPANSION_PACKS: readonly ContentPackId[] = ["weald", "cove"];
+const LOCATION_EXPANSION_PACKS: readonly ContentPackId[] = ["weald", "cove", "warrens"];
 
 function assertLocationThreatPacks(
   packs: readonly ContentPackId[] | undefined,
   warrensLevelOneQuests?: DungeonState["warrensLevelOneQuests"],
+  warrensBossesEnabled = false,
 ) {
   if (!packs?.includes("core") || new Set(packs).size !== packs.length)
     throw new Error("地点威胁入口须显式核心包且无重复内容包（地点扩展）");
   const expansion = packs.filter(
-    (p) => p !== "core" && !(p === "warrens" && warrensLevelOneQuests),
+    (p) => p !== "core" && !(p === "warrens" && warrensLevelOneQuests && !warrensBossesEnabled),
   );
   if (!expansion.length)
     throw new Error("地点威胁入口须至少启用一个已接通的扩展地点包（Weald 或 Cove）");
-  if (expansion.some((p) => !LOCATION_EXPANSION_PACKS.includes(p)))
+  if (
+    expansion.some(
+      (p) => !LOCATION_EXPANSION_PACKS.includes(p) || (p === "warrens" && !warrensBossesEnabled),
+    )
+  )
     throw new Error("地点威胁入口尚未核准 Warrens 等内容包（地点扩展）");
 }
 
@@ -29,27 +39,37 @@ export type LocationThreatPoolContext = Pick<
   | "defeatedRuinsBossIdentities"
   | "defeatedWealdBossIdentities"
   | "defeatedCoveBossIdentities"
+  | "defeatedWarrensBossIdentities"
   | "wealdHigherBosses"
   | "warrensLevelOneQuests"
+  | "warrensLevelOneBosses"
+  | "warrensVvulfI"
 >;
 
-/** 升幕抽威胁：已开地点威胁且（Weald 高等级生产标记 或 已选 Cove）。 */
+/** 地点战役升幕按各包已接通的等级抽威胁。 */
 export function useLocationThreatPoolOnActAdvance(
-  d: Pick<DungeonState, "locationBossThreats" | "contentPacks" | "wealdHigherBosses">,
+  d: Pick<
+    DungeonState,
+    "locationBossThreats" | "contentPacks" | "wealdHigherBosses" | "warrensLevelOneBosses"
+  >,
 ): boolean {
   if (!d.locationBossThreats) return false;
   if (d.wealdHigherBosses) return true;
-  return d.contentPacks?.includes("cove") === true;
+  return d.contentPacks?.includes("cove") === true || warrensCampaignBossesEnabled(d);
 }
 
-/** II／III：仅 Weald、且无 Cove 兜底时，仍要求 wealdHigherBosses（W3）。 */
+/** 旧 Weald 战役只有在支持升幕后才能继续抽取。 */
 export function actAdvanceLocationThreatDrawBlocked(
-  d: Pick<DungeonState, "locationBossThreats" | "contentPacks" | "wealdHigherBosses">,
+  d: Parameters<typeof useLocationThreatPoolOnActAdvance>[0],
   level: CampaignLevel,
 ): boolean {
   if (!d.locationBossThreats || level < 2) return false;
   const packs = d.contentPacks;
-  return packs?.includes("weald") === true && !d.wealdHigherBosses && !packs.includes("cove");
+  return (
+    packs?.includes("weald") === true &&
+    !d.wealdHigherBosses &&
+    !useLocationThreatPoolOnActAdvance(d)
+  );
 }
 
 export function expansionBossDefeatsForActAdvance(
@@ -60,12 +80,15 @@ export function expansionBossDefeatsForActAdvance(
     | "wealdHigherBosses"
     | "defeatedWealdBossIdentities"
     | "defeatedCoveBossIdentities"
+    | "defeatedWarrensBossIdentities"
+    | "warrensLevelOneBosses"
   >,
 ): number {
   if (!d.locationBossThreats) return 0;
   let total = 0;
   if (d.wealdHigherBosses) total += d.defeatedWealdBossIdentities?.length ?? 0;
   if (d.contentPacks?.includes("cove")) total += d.defeatedCoveBossIdentities?.length ?? 0;
+  if (warrensCampaignBossesEnabled(d)) total += d.defeatedWarrensBossIdentities?.length ?? 0;
   return total;
 }
 
@@ -75,7 +98,8 @@ export function locationThreatPool(
   level: CampaignLevel,
 ): readonly string[] {
   const packs = d.contentPacks;
-  assertLocationThreatPacks(packs, d.warrensLevelOneQuests);
+  const hasWarrensBosses = warrensCampaignBossesEnabled(d);
+  assertLocationThreatPacks(packs, d.warrensLevelOneQuests, hasWarrensBosses);
   const hasWeald = packs!.includes("weald");
   const hasCove = packs!.includes("cove");
   const ruins = d.defeatedRuinsBossIdentities ?? [];
@@ -101,6 +125,11 @@ export function locationThreatPool(
   }
   if (hasCove) {
     pool.push(...coveBossThreatDescriptionCards(level, d.defeatedCoveBossIdentities ?? []));
+  }
+  if (hasWarrensBosses) {
+    const defeated = d.defeatedWarrensBossIdentities ?? [];
+    if (!validWarrensBossDefeats(defeated)) throw new Error("Warrens Boss 击败记录无效");
+    if (level === 1) pool.push(...warrensBossThreatDescriptionCards(defeated, d.warrensVvulfI));
   }
   return pool;
 }

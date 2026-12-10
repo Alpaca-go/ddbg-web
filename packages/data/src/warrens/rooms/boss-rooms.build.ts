@@ -2,6 +2,7 @@ import type { RawFile } from "../../shared/extract/raw";
 import { WARRENS_ROOM_BACK, WARRENS_ROOM_FRONT } from "../bosses/print";
 import { warrensBossRoomFileSchema, type WarrensBossRoomCard } from "./room";
 import { POISONOUS_WATERS } from "./swine-prince-room";
+import { BARRICADES } from "./brigand-vvulf-room";
 
 const BOSS_PENDING = "Warrens Boss 房留待专属 Boss 刀核准；不得进入普通房间牌堆";
 const FLESH_DEPLOY_PENDING = "Flesh Boss 房部署与战斗接入待核准";
@@ -20,7 +21,7 @@ const EFFECTS: Record<number, { summary: string; pendingReview: readonly string[
     pendingReview: [BOSS_PENDING, FLESH_DEPLOY_PENDING],
   },
   12: {
-    summary: "Barricades：英雄进入此 Area → suffer 2×［Wound］/Dungeon Level。",
+    summary: `Barricades：英雄进入此 Area → suffer ${BARRICADES.woundsPerDungeonLevel}×［Wound］/Dungeon Level。`,
     pendingReview: [BOSS_PENDING],
   },
 };
@@ -63,6 +64,16 @@ export function buildWarrensBossRooms(raw: RawFile) {
         )
     )
       throw new Error("Poisonous Waters 印刷效果行与核准数值不一致");
+    if (
+      page === 12 &&
+      !plain
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .includes(
+          `Barricades: Heroes entering this Area suffer ${BARRICADES.woundsPerDungeonLevel} /Dungeon Level.`,
+        )
+    )
+      throw new Error("Barricades 印刷效果行与核准数值不一致");
     return {
       id: `room:warrens:${String(page).padStart(2, "0")}` as WarrensBossRoomCard["id"],
       name,
@@ -73,9 +84,10 @@ export function buildWarrensBossRooms(raw: RawFile) {
       poolEligible: false as const,
       printedLines: [...lines],
       source: { front: WARRENS_ROOM_FRONT, back: WARRENS_ROOM_BACK, page },
-      verifiedEffect: poisonousWaters
-        ? { summary: meta.summary, runtimeReady: true, effectAreaBinding: "confirmed" }
-        : { summary: meta.summary, runtimeReady: false, effectAreaBinding: "pending" },
+      verifiedEffect:
+        poisonousWaters || page === 12
+          ? { summary: meta.summary, runtimeReady: true, effectAreaBinding: "confirmed" }
+          : { summary: meta.summary, runtimeReady: false, effectAreaBinding: "pending" },
       classificationEvidence: [
         `印刷正文含独立一行「BOSS」（FRONT p${page}）`,
         `标题解析为「${titleLine}」`,

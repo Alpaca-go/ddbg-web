@@ -136,6 +136,7 @@ export type EncounterState = {
   readonly actedIds: readonly string[];
   readonly darkestBossActions?: Readonly<Record<string, number>>;
   readonly swinePrinceActions?: number;
+  readonly vvulfActions?: number;
   readonly turn:
     | { readonly type: "awaitingInitiative" }
     | {

@@ -2,6 +2,7 @@ import { monsterShuffleResist } from "../core/monster-defence";
 import { compareCodeUnits } from "../core/stable-json";
 import { applyHeroAreaEntryEffects } from "./battle-hero-area-entry";
 import { planSummonCrowding } from "../core/summon-crowding";
+import { applyVvulfIBrigandAmbush } from "../../warrens/bosses/vvulf/vvulf-i-threat";
 import { distance, rejectBattleCommand } from "./battle";
 import type { BattleEntity, BattleState } from "./battle";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
@@ -123,6 +124,7 @@ export function resolveSummonAreaPlacement(
   summonWidth: 1 | 2,
   optionId?: string,
   label = "战斗召唤",
+  chainCrowding = state.chainCrowding === true,
 ):
   | { readonly battle: BattleState; readonly areaId: string }
   | {
@@ -132,7 +134,7 @@ export function resolveSummonAreaPlacement(
   | { readonly status: "invalid" }
   | { readonly status: "refused"; readonly message: string } {
   const battle = state.battle!;
-  if (state.chainCrowding) return planSummonCrowding(state, preferredAreaId, summonWidth);
+  if (chainCrowding) return planSummonCrowding(state, preferredAreaId, summonWidth);
   const preferred = battle.areas.find((a) => a.id === preferredAreaId);
   if (!preferred || !areaLegalForSummonEnd(state, preferredAreaId))
     return {
@@ -200,6 +202,8 @@ export function summonStanceAreaId(
 
 export type Rulebook31SummonOptions = {
   readonly entityId: string;
+  readonly targetAreaId?: string;
+  readonly chainCrowding?: true;
   readonly displacement?: string;
   readonly logLabel?: string;
   readonly withInitiative?: boolean;
@@ -239,7 +243,7 @@ export function summonMonsterRulebook31(
       ],
     };
   }
-  const preferredAreaId = summonStanceAreaId(battle, stance);
+  const preferredAreaId = options.targetAreaId ?? summonStanceAreaId(battle, stance);
   if (!preferredAreaId) {
     return rejectBattleCommand(
       state,
@@ -252,6 +256,7 @@ export function summonMonsterRulebook31(
     width,
     options.displacement,
     label,
+    options.chainCrowding,
   );
   if ("status" in placement) {
     if (placement.status === "invalid") return { state, events: options.chainEvents ?? [] };
@@ -272,6 +277,7 @@ export function summonMonsterRulebook31(
             choice,
             cardId,
             entityId: options.entityId,
+            ...(options.targetAreaId ? { targetAreaId: options.targetAreaId } : {}),
             ...(options.logLabel ? { logLabel: options.logLabel } : {}),
             ...(options.chainEvents?.length ? { chainEvents: options.chainEvents } : {}),
           },
@@ -361,7 +367,7 @@ export function summonMonsterRulebook31(
       return tele;
     summonResult = tele;
   }
-  return summonResult;
+  return applyVvulfIBrigandAmbush(summonResult, [card.id]);
 }
 
 export function chooseRulebook31Summon(state: GameState, optionId: string): ApplyResult {
@@ -371,6 +377,7 @@ export function chooseRulebook31Summon(state: GameState, optionId: string): Appl
   }
   return summonMonsterRulebook31(state, pending.cardId, {
     entityId: pending.entityId,
+    ...(pending.targetAreaId ? { targetAreaId: pending.targetAreaId } : {}),
     displacement: optionId,
     ...(pending.logLabel ? { logLabel: pending.logLabel } : {}),
     ...(pending.chainEvents?.length ? { chainEvents: pending.chainEvents } : {}),

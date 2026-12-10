@@ -9,6 +9,7 @@ import { statusProjection } from "../../shared/core/status";
 import type { SkillHealthEffect } from "../../core/heroes/hero-skill";
 import type { WarrensRoomReviewedEffect } from "../../../../data/src/warrens/rooms/room-effect-catalog";
 import { POISONOUS_WATERS } from "../../../../data/src/warrens/rooms/swine-prince-room";
+import { BARRICADES } from "../../../../data/src/warrens/rooms/brigand-vvulf-room";
 import { warrensMechanicsActive } from "../mechanics";
 import { readActiveWarrensRoomEffect, warrensRoomEffectActive } from "./room-active-effect";
 
@@ -79,7 +80,7 @@ function applyBlightToEntity(
   };
 }
 
-export function applyPoisonousWaters(
+function applyPoisonousWaters(
   result: ApplyResult,
   heroId: string,
   path: readonly string[],
@@ -113,6 +114,54 @@ export function applyPoisonousWaters(
     if (current.events.some((event) => event.type === "commandRefused")) return current;
   }
   return current;
+}
+
+export function applyWarrensBossRoomEntry(
+  result: ApplyResult,
+  heroId: string,
+  path: readonly string[],
+): ApplyResult {
+  const { state } = result;
+  const battle = state.battle;
+  const dungeon = state.dungeon;
+  const active = dungeon?.roomCards?.active;
+  if (active?.cardId !== BARRICADES.roomId) return applyPoisonousWaters(result, heroId, path);
+  const hero = battle?.entities.find(({ id }) => id === heroId);
+  const level = dungeon?.explorationSetup?.dungeonLevel;
+  if (
+    !battle ||
+    !warrensMechanicsActive(state) ||
+    dungeon?.bossExpeditionRegion !== "warrens" ||
+    active.tileId !== BARRICADES.tileId ||
+    hero?.side !== "hero" ||
+    hero.dead ||
+    !level
+  )
+    return result;
+  const healthEffects = path
+    .filter((area) => area === BARRICADES.areaId)
+    .map((): SkillHealthEffect => ({
+      entityId: hero.id,
+      side: "hero",
+      source: "selfWound",
+      effect: { type: "wounds", amounts: [BARRICADES.woundsPerDungeonLevel * level] },
+    }));
+  if (!healthEffects.length) return result;
+  const health = applySkillHealth(
+    battle,
+    battle.entities,
+    { resolution: fixedDamageResolution(hero, "area:Barricades"), healthEffects },
+    state.seed,
+    battle.rngCursor,
+  );
+  if (health.status === "refused") return rejectBattleCommand(state, health.reason);
+  return {
+    state: {
+      ...state,
+      battle: { ...battle, entities: health.entities, rngCursor: health.rngCursor },
+    },
+    events: [...result.events, ...health.events],
+  };
 }
 
 /** 位移结算时是否由怪物技能引起；无 shuffleContinuation 时不猜（R-048）。 */

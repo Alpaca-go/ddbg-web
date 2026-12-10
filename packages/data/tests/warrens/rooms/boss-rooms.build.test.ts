@@ -29,6 +29,10 @@ it("Boss 房 normalized 仅含 room:warrens:10–12，且与印刷 BOSS 标签�
   });
   expect(file.cards[0]?.pendingReview).toEqual([]);
   expect(file.cards[1]?.pendingReview.some((line) => line.includes("Flesh Boss 房"))).toBe(true);
-  expect(file.cards[2]?.verifiedEffect?.summary).toContain("［Wound］");
+  expect(file.cards[2]?.verifiedEffect).toMatchObject({
+    summary: expect.stringContaining("［Wound］"),
+    runtimeReady: true,
+    effectAreaBinding: "confirmed",
+  });
   expect(file.cards[2]?.pendingReview.some((line) => line.includes("Barricades"))).toBe(false);
 });

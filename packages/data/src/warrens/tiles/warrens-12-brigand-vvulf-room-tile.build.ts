@@ -1,8 +1,9 @@
 import { areas, edges, orangeStar, tile } from "./room-tile-geometry-helpers.build";
+import { BARRICADES } from "../rooms/brigand-vvulf-room";
 
 export const warrens12RoomTile = tile({
-  id: "room_tile:warrens:12",
-  roomId: "room:warrens:12",
+  id: BARRICADES.tileId,
+  roomId: BARRICADES.roomId,
   number: 12,
   name: "Brigand Vvulf Room",
   geometryVerified: true,
@@ -15,13 +16,13 @@ export const warrens12RoomTile = tile({
     { id: "B", capacity: 5 },
     { id: "C", capacity: 4 },
     { id: "D", capacity: 3 },
-    { id: "E", capacity: 4 },
+    { id: "E", capacity: 3 },
     { id: "F", capacity: 4 },
     { id: "G", capacity: 3 },
   ]),
   edges: edges(["A-B", "B-C", "B-E", "D-E", "E-F", "E-G"]),
   necroticFungusAreas: [],
   zeroCapacityAreas: [],
-  specialRegions: [orangeStar("E")],
+  specialRegions: [{ ...orangeStar(BARRICADES.areaId), printedText: "Barricades 橙星" }],
   wallNotes: ["Boss 面；E 为 Π 形包 F；B 容量 5"],
 });

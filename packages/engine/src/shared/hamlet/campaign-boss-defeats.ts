@@ -7,6 +7,11 @@ import { wealdBossActEntry } from "../../weald/bosses/boss-act-entry";
 import { WEALD_BOSS_IDENTITIES, type WealdBossIdentity } from "../../weald/catalog";
 import { COVE_BOSS_IDENTITIES } from "../../cove/catalog";
 import { coveBossActEntry } from "../../cove/bosses/boss-act-entry";
+import {
+  validWarrensBossDefeats,
+  warrensBossActEntry,
+  warrensCampaignBossesEnabled,
+} from "../../warrens/bosses/boss-act-entry";
 
 export function coveLocationActAdvanceEnabled(
   d: Pick<DungeonState, "locationBossThreats" | "contentPacks">,
@@ -25,7 +30,17 @@ export function readCampaignBossDefeatCounts(d: DungeonState) {
   const ruins = d.defeatedRuinsBossIdentities ?? [];
   const weald = d.defeatedWealdBossIdentities ?? [];
   const cove = coveLocationActAdvanceEnabled(d) ? (d.defeatedCoveBossIdentities ?? []) : [];
-  return { ruins, weald, cove, total: ruins.length + weald.length + cove.length };
+  const warrens =
+    d.locationBossThreats && warrensCampaignBossesEnabled(d)
+      ? (d.defeatedWarrensBossIdentities ?? [])
+      : [];
+  return {
+    ruins,
+    weald,
+    cove,
+    warrens,
+    total: ruins.length + weald.length + cove.length + warrens.length,
+  };
 }
 
 function validateDefeatRecords(
@@ -46,7 +61,7 @@ function validateDefeatRecords(
 
 /** III 幕按战役启用的地点合计 Boss 击败记录。 */
 export function campaignActIIIBossesComplete(d: DungeonState): boolean {
-  const { ruins, weald, cove } = readCampaignBossDefeatCounts(d);
+  const { ruins, weald, cove, warrens } = readCampaignBossDefeatCounts(d);
   try {
     validateDefeatRecords(ruins, weald);
   } catch {
@@ -56,7 +71,10 @@ export function campaignActIIIBossesComplete(d: DungeonState): boolean {
     return false;
   const wealdCount =
     d.locationBossThreats && d.wealdHigherBosses && d.bossLocationSources ? weald.length : 0;
-  return ruins.length + wealdCount + cove.length === 3;
+  return (
+    validWarrensBossDefeats(warrens) &&
+    ruins.length + wealdCount + cove.length + warrens.length === 3
+  );
 }
 
 export function allDefeatedBossIdentityKeys(
@@ -73,6 +91,7 @@ export function bossActEntryFromCeasedScript(
   if (script.startsWith("boss:cove:")) {
     return coveBossActEntry(script, level);
   }
+  if (script.startsWith("boss:warrens:")) return warrensBossActEntry(script, level);
   const wealdMatch = /^boss:weald:(hag|brigandPounder|shrieker):(\d)$/.exec(script);
   if (wealdMatch) {
     const identity = wealdMatch[1] as WealdBossIdentity;

@@ -16,6 +16,9 @@ import { withWarrensQuestSources } from "../../../src/warrens/quests/quest-sourc
 import { coreQuestSources } from "../../helpers/core-quest";
 import { naturalParty, naturalQuest } from "../../helpers/natural-quest";
 import { prepareHamlet } from "../../helpers/weald-face-the-threat-natural-prefix";
+import { locationThreatPool } from "../../../src/core/bosses/location-threat-pool";
+import { warrensBossThreatDescriptionCards } from "../../../src/warrens/bosses/boss-act-entry";
+import { VVULF_I_SCRIPT_ID } from "../../../src/warrens/bosses/vvulf/vvulf-i-threat";
 
 const packs = ["core", "warrens"] as const;
 const sources = withWarrensQuestSources(coreQuestSources);
@@ -30,6 +33,69 @@ const start: QuestStart = {
   bossEdgeRooms: true,
   stygianRoomRules: "full",
 };
+
+it("正式新战役可抽到三位 Warrens Boss，旧抽取命令保留牌池与骰序", () => {
+  const contentPacks = ["core", "cove", "warrens"] as const;
+  const legacy = {
+    type: "establishImminentThreat",
+    locationBosses: true,
+    locationSources: true,
+  } as const;
+  const formal = { ...legacy, warrensLevelOneBosses: true } as const;
+  const complete = { ...formal, warrensVvulfI: true } as const;
+  const localCards = warrensBossThreatDescriptionCards([]);
+  const seen = new Set<string>();
+  let seenVvulf = false;
+  for (let seed = 0; seed < 32 && (seen.size < localCards.length || !seenVvulf); seed++) {
+    const setup = {
+      ...start,
+      seed,
+      contentPacks: [...contentPacks],
+      warrensLevelOneQuests: "worm-squash" as const,
+    };
+    const game = createCoreDungeonQuest(
+      seed,
+      setup.questId,
+      setup.mode,
+      setup.party,
+      sources,
+      true,
+      "full",
+      contentPacks,
+      undefined,
+      undefined,
+      undefined,
+      setup.warrensLevelOneQuests,
+    );
+    const old = applyCommand(game, legacy).state;
+    const oldPool = locationThreatPool({ contentPacks: ["core", "cove"] }, 1);
+    expect(oldPool).toContain(old.dungeon?.imminentThreatDescriptionCardId);
+    expect(old.dungeon?.cursor).toBe(game.dungeon!.cursor + oldPool.length - 1);
+    const next = applyCommand(game, formal).state;
+    expect(next.dungeon?.cursor).toBe(old.dungeon!.cursor + localCards.length);
+    expect(next.dungeon?.activeBossThreatScriptId).not.toBe(VVULF_I_SCRIPT_ID);
+    const completeDraw = applyCommand(game, complete).state;
+    expect(completeDraw.dungeon?.cursor).toBe(next.dungeon!.cursor + 1);
+    if (!seenVvulf && completeDraw.dungeon?.activeBossThreatScriptId === VVULF_I_SCRIPT_ID) {
+      const save = createCompactQuestSave(setup, [complete], completeDraw, sources);
+      expect(loadQuestSave(JSON.parse(JSON.stringify(save)), sources).game).toEqual(completeDraw);
+      seenVvulf = true;
+    }
+    const card = next.dungeon!.imminentThreatDescriptionCardId!;
+    if (!localCards.includes(card) || seen.has(card)) continue;
+    seen.add(card);
+    expect(next.dungeon?.activeBossThreatScriptId).toMatch(/^boss:warrens:.*:1$/);
+    for (const [command, state] of [
+      [legacy, old],
+      [formal, next],
+    ] as const) {
+      const save = createCompactQuestSave(setup, [command], state, sources);
+      expect(loadQuestSave(JSON.parse(JSON.stringify(save)), sources).game).toEqual(state);
+    }
+  }
+  expect(seen).toEqual(new Set(localCards));
+  expect(seenVvulf).toBe(true);
+});
 
 it("旧正式战役首趟保持两张 Warrens 任务的牌序与混合怪物池", () => {
   expect(initialQuestDrawModes(packs)).toEqual([]);

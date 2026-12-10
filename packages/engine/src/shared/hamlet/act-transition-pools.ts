@@ -92,7 +92,7 @@ export function switchWealdActPools(
 }
 
 export function switchExpansionActPools(
-  location: "weald" | "cove",
+  location: "weald" | "cove" | "warrens",
   fromLevel: 1 | 2,
   monsterPool: MonsterPool,
   trinketPool: TrinketPool,
@@ -103,6 +103,7 @@ export function switchExpansionActPools(
   if (!contentPacks.includes(location)) return blocked(`${location} 升幕须已选对应扩展包`);
   if (
     ![1, 2].includes(fromLevel) ||
+    (location === "warrens" && fromLevel !== 1) ||
     monsterPool.location !== location ||
     !monsterPoolCatalogValidForLocation(monsterPool, location, fromLevel) ||
     monsterPool.active
@@ -154,33 +155,35 @@ export function switchExpansionActPools(
   if (afterIssue) return blocked(afterIssue);
   const createHigher =
     location === "cove" ? createCoveHigherMonsterPoolState : createWealdHigherMonsterPoolState;
-  // 地点池沿用正式出征的同级目录，遗迹由 switchRuinsActPools 处理累加。
-  const higher = createHigher({
-    core: monsterPool.cards,
-    contentPacks,
-    level: nextLevel,
-  });
+  // Warrens 高等级出征开放前，在村庄切换到遗迹怪物池。
+  const higher =
+    location === "warrens"
+      ? { cards: monsterPool.cards, location: "ruins" as const }
+      : createHigher({ core: monsterPool.cards, contentPacks, level: nextLevel });
+  const retainedRemovals =
+    location === "warrens"
+      ? removed.filter((id) =>
+          dungeonMonsterPoolThrough(higher, nextLevel).some((m) => m.cardId === id),
+        )
+      : removed;
   const nextExpected = dungeonMonsterPoolThrough(
-    { ...higher, permanentlyRemovedCombatCardIds: removed },
+    { ...higher, permanentlyRemovedCombatCardIds: retainedRemovals },
     nextLevel,
   ).map((m) => m.instanceId);
   const carry = actual.filter((id) => nextExpected.includes(id));
   const added = nextExpected.filter((id) => !carry.includes(id));
   const nextPool: MonsterPool = {
     ...higher,
-    ...(removed.length ? { permanentlyRemovedCombatCardIds: removed } : {}),
+    ...(monsterPool.permanentlyRemovedCombatCardIds
+      ? { permanentlyRemovedCombatCardIds: retainedRemovals }
+      : {}),
     remaining: [...carry, ...added],
     discarded: [],
     active: null,
   };
   return {
     kind: "ready",
-    monsterPool: monsterPool.permanentlyRemovedCombatCardIds
-      ? {
-          ...nextPool,
-          permanentlyRemovedCombatCardIds: monsterPool.permanentlyRemovedCombatCardIds,
-        }
-      : nextPool,
+    monsterPool: nextPool,
     trinkets: switched,
   };
 }

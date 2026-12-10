@@ -126,8 +126,8 @@
       },
       "verifiedEffect": {
         "summary": "Barricades：英雄进入此 Area → suffer 2×［Wound］/Dungeon Level。",
-        "runtimeReady": false,
-        "effectAreaBinding": "pending"
+        "runtimeReady": true,
+        "effectAreaBinding": "confirmed"
       },
       "classificationEvidence": [
         "印刷正文含独立一行「BOSS」（FRONT p12）",

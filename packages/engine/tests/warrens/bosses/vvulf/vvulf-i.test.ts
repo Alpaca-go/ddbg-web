@@ -1,0 +1,115 @@
+import { expect, it } from "vitest";
+import { vvulfIContent } from "../../../../../data/src/warrens/bosses/vvulf/vvulf";
+import type { GameState } from "../../../../src/shared/core/command";
+import type { DungeonState } from "../../../../src/shared/dungeon/dungeon";
+import { applyVvulfIGetThemSummon } from "../../../../src/warrens/bosses/vvulf/vvulf-i-summon";
+import {
+  applyVvulfIBrigandAmbush,
+  VVULF_I_SCRIPT_ID,
+} from "../../../../src/warrens/bosses/vvulf/vvulf-i-threat";
+import { hamletUpgradeCost } from "../../../../src/shared/hamlet/hamlet-buildings";
+import { coreQuestSources } from "../../../helpers/core-quest";
+import { roomEffectFixture } from "../../../helpers/room-effects";
+
+const { fusilierCardId } = vvulfIContent.abilities.getThem;
+const brigands = vvulfIContent.abilities.threats.dungeon.monsterCardIds;
+const tiles = ["C", "E", "G"].map((id) => ({
+  id,
+  capacity: 5,
+  elevation: "normal" as const,
+  adjacent: ["C", "E", "G"].filter((area) => area !== id),
+}));
+
+function setup(): GameState {
+  const game = roomEffectFixture(tiles);
+  const battle = game.battle!;
+  const fusilier = coreQuestSources.catalog.monsters.find(({ id }) => id === fusilierCardId)!;
+  return { ...game, battle: { ...battle, monsters: [...battle.monsters!, fusilier] } };
+}
+
+it("Get Them! 的 Fusilier 与炸药桶落入目标区，先攻只为 Fusilier 增加", () => {
+  const state = setup();
+  const { battle } = applyVvulfIGetThemSummon({ state, events: [] }, "E").state;
+  expect(battle?.vvulfBarrelAreaId).toBe("E");
+  expect(battle?.entities.filter(({ monsterCardId }) => monsterCardId === fusilierCardId)).toEqual([
+    expect.objectContaining({ areaId: "E", stance: "defensive" }),
+  ]);
+  expect(battle?.encounter?.deck.length).toBe(state.battle!.encounter!.deck.length + 1);
+});
+
+it("Get Them! 无可用姿态时仍放桶，已有桶时继续召唤但保留旧桶", () => {
+  const game = setup();
+  const battle = game.battle!;
+  const boss = battle.entities.find(({ side }) => side === "monster")!;
+  const full: GameState = {
+    ...game,
+    battle: {
+      ...battle,
+      entities: [
+        ...battle.entities,
+        { ...boss, id: "defensive", stance: "defensive" },
+        { ...boss, id: "ranged", stance: "ranged" },
+        { ...boss, id: "support", stance: "support" },
+      ],
+    },
+  };
+  const noSummon = applyVvulfIGetThemSummon({ state: full, events: [] }, "E").state;
+  expect(noSummon.battle?.entities).toEqual(full.battle?.entities);
+  expect(noSummon.battle?.rngCursor).toBe(full.battle?.rngCursor);
+  expect(noSummon.battle?.vvulfBarrelAreaId).toBe("E");
+
+  const previous: GameState = { ...game, battle: { ...battle, vvulfBarrelAreaId: "C" } };
+  const second = applyVvulfIGetThemSummon({ state: previous, events: [] }, "E").state;
+  expect(second.battle?.vvulfBarrelAreaId).toBe("C");
+  expect(
+    second.battle?.entities.find(({ monsterCardId }) => monsterCardId === fusilierCardId)?.areaId,
+  ).toBe("E");
+});
+
+it("Get Them! 目标区无可用容量时仍放桶", () => {
+  const game = setup();
+  const battle = game.battle!;
+  const state: GameState = {
+    ...game,
+    battle: {
+      ...battle,
+      areas: battle.areas.map((area) =>
+        area.id === "E" ? { ...area, capacity: 1, adjacent: [] } : area,
+      ),
+    },
+  };
+  const next = applyVvulfIGetThemSummon({ state, events: [] }, "E").state;
+  expect(next.battle?.entities).toEqual(state.battle?.entities);
+  expect(next.battle?.vvulfBarrelAreaId).toBe("E");
+});
+
+it("Brigand Ambush 同批两种 Brigand 只标记一次，跨地点仅保留建筑加价", () => {
+  const game = setup();
+  const dungeon = {
+    campaignLevel: 1,
+    contentPacks: ["core", "warrens"],
+    locationBossThreats: true,
+    bossLocationSources: true,
+    bossExpeditionRegion: "warrens",
+    activeBossThreatScriptId: VVULF_I_SCRIPT_ID,
+    imminentThreatDescriptionCardId: vvulfIContent.abilities.descriptionCardId,
+    questDistribution: { questId: "quest:p019" },
+  } as unknown as DungeonState;
+  const state = { ...game, dungeon };
+  const result = { state, events: [] };
+  expect(applyVvulfIBrigandAmbush(result, ["monster_medium:p031"])).toBe(result);
+  const marked = applyVvulfIBrigandAmbush(result, [...brigands, brigands[1]]);
+  for (const hero of marked.state.battle!.entities.filter(({ side }) => side === "hero")) {
+    expect(hero.statusStacks?.filter(({ kind }) => kind === "mark")).toEqual([
+      expect.objectContaining({ remaining: 1 }),
+    ]);
+  }
+  const elsewhere: GameState = { ...state, dungeon: { ...dungeon, bossExpeditionRegion: "cove" } };
+  expect(applyVvulfIBrigandAmbush({ state: elsewhere, events: [] }, brigands).state).toBe(
+    elsewhere,
+  );
+  expect(hamletUpgradeCost("blacksmith", elsewhere.dungeon)).toBe(14);
+  expect(
+    hamletUpgradeCost("tavern", { ...dungeon, bossCombatThreatCeased: VVULF_I_SCRIPT_ID }),
+  ).toBe(20);
+});

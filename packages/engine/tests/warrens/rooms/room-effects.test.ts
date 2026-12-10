@@ -14,7 +14,7 @@ import {
   warrensDisplacementFromEnemy,
 } from "../../../src/warrens/rooms/room-effects-runtime";
 import type { BattleSetup } from "../../../src/shared/battle/battle";
-import type { GameState } from "../../../src/shared/core/command";
+import { applyCommand, type GameState } from "../../../src/shared/core/command";
 import type { DungeonState } from "../../../src/shared/dungeon/dungeon";
 import { roomEffectFixture } from "../../helpers/room-effects";
 
@@ -83,6 +83,41 @@ function warrensBattle(
 }
 
 describe("Warrens 房间效果", () => {
+  it.each([1, 2, 3] as const)("12 号房进入橙星区时按 DL %i 受到直接伤口", (level) => {
+    const base = warrensBattle("room:warrens:12", WARRENS_GRID, (battle) => ({
+      ...battle,
+      entities: battle.entities.map((entity) =>
+        entity.id === "h0" ? { ...entity, areaId: "B", wounds: 0, guard: true } : entity,
+      ),
+    }));
+    const d = base.dungeon!;
+    const state: GameState = {
+      ...base,
+      dungeon: {
+        ...d,
+        bossExpeditionRegion: "warrens",
+        explorationSetup: { ...d.explorationSetup!, dungeonLevel: level },
+        roomCards: {
+          ...d.roomCards!,
+          active: { ...d.roomCards!.active!, tileId: "room_tile:warrens:12" },
+        },
+      },
+    };
+    const moved = applyCommand(state, { type: "moveHero", actorId: "h0", path: ["E"] });
+    expect(moved.events.filter(({ type }) => type === "commandRefused")).toEqual([]);
+    expect(moved.state.battle?.entities.find(({ id }) => id === "h0")).toMatchObject({
+      areaId: "E",
+      guard: true,
+      wounds: 2 * level,
+    });
+    expect(moved.state.battle?.rngCursor).toBe(state.battle!.rngCursor);
+    const left = applyCommand(moved.state, { type: "moveHero", actorId: "h0", path: ["F"] });
+    expect(left.state.battle?.entities.find(({ id }) => id === "h0")).toMatchObject({
+      areaId: "F",
+      wounds: 2 * level,
+    });
+  });
+
   it("normalized 数据不声明 confirmed / runtimeReady（引擎以 catalog 为准）", () => {
     const file = warrensRoomFileSchema.parse(rooms);
     for (const card of file.cards) {

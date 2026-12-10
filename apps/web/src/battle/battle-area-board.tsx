@@ -190,6 +190,7 @@ export function BattleAreaBoard({
                   {collectorLootPending ? "（拾取待确认）" : "：可在同区花一个行动拾取一枚"}
                 </p>
               )}
+              {battle.vvulfBarrelAreaId === area.id && <span>炸药桶</span>}
               {battle.woodenPews?.some((pew) => pew.areaId === area.id) && (
                 <p>
                   木长椅 ×{battle.woodenPews.filter((pew) => pew.areaId === area.id).length}

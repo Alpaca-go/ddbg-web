@@ -7,6 +7,7 @@ import { drawImminentThreatAfterActAdvance } from "../../core/bosses/imminent-th
 import { conditionPoolProblem } from "./conditions";
 import { buildingLevelsProblem } from "../hamlet/hamlet-buildings";
 import { createRng } from "./rng";
+import { warrensCampaignBossesEnabled } from "../../warrens/bosses/boss-act-entry";
 
 /** §2.2：先校验，再按威胁抽取→怪物洗牌顺序原子提交。 */
 export function advanceRuinsAct(state: GameState): ApplyResult {
@@ -32,7 +33,8 @@ export function advanceRuinsAct(state: GameState): ApplyResult {
   const location = d.monsterPool.location;
   const switched =
     (location === "cove" && readiness.location === "cove") ||
-    (location === "weald" && wealdLocationActAdvanceEnabled(d))
+    (location === "weald" && wealdLocationActAdvanceEnabled(d)) ||
+    (location === "warrens" && warrensCampaignBossesEnabled(d))
       ? switchExpansionActPools(
           location,
           readiness.plan.fromLevel,

@@ -1,6 +1,7 @@
 import type { ApplyResult, GameState } from "../core/command";
 import type { DungeonState } from "../dungeon/dungeon";
 import { rejectBattleCommand } from "../battle/battle";
+import { vvulfIUpgradeSurcharge } from "../../warrens/bosses/vvulf/vvulf-i-threat";
 
 export const recoveryBuildings = ["abbey", "tavern", "sanitarium"] as const;
 export type RecoveryBuilding = (typeof recoveryBuildings)[number];
@@ -41,8 +42,9 @@ export function stagecoachWaitingTokens(d: DungeonState): number | null {
     ? count
     : null;
 }
-export function hamletUpgradeCost(building: UpgradableBuilding) {
-  return building === "blacksmith" || building === "nomadWagon" ? 10 : 20;
+export function hamletUpgradeCost(building: UpgradableBuilding, dungeon?: DungeonState) {
+  const base = building === "blacksmith" || building === "nomadWagon" ? 10 : 20;
+  return base + vvulfIUpgradeSurcharge(dungeon);
 }
 /** 付费升级与Labor Force共享一级升级/驿站发放，免费事件不走付款入口。 */
 export function raiseHamletBuilding(d: DungeonState, building: UpgradableBuilding): DungeonState {
@@ -67,7 +69,7 @@ export function canUpgradeHamletBuilding(state: GameState, building: UpgradableB
     (building !== "stagecoach" || stagecoachWaitingTokens(d) !== null) &&
     upgradableBuildings.includes(building) &&
     Number.isSafeInteger(d.gold) &&
-    d.gold >= hamletUpgradeCost(building) &&
+    d.gold >= hamletUpgradeCost(building, d) &&
     recoveryBuildingLevel(d, building) < 3,
   );
 }
@@ -85,7 +87,7 @@ export function upgradeHamletBuilding(
   const d = state.dungeon!;
   const next = raiseHamletBuilding(d, command.building),
     level = recoveryBuildingLevel(next, command.building),
-    cost = hamletUpgradeCost(command.building);
+    cost = hamletUpgradeCost(command.building, d);
   return {
     state: {
       ...state,
