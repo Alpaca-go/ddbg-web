@@ -8,6 +8,7 @@ import { monsterShuffleResist } from "../../shared/core/monster-defence";
 import type { SpawnCard, SpawnPlacement } from "../../shared/core/spawn";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { WARRENS_LEVEL_ONE_MONSTER_INSTANCES } from "../monsters/monster-pool";
+import { biggerTroublesActive } from "../bosses/flesh/bigger-troubles";
 import { approvedWarrensCombatCard } from "../monsters/monster-sources";
 
 const { largeCarrionEaterId, carrionEaterId, initialCarrionEaterCount } =
@@ -53,6 +54,12 @@ export function carrionInfestationOutsidePoolIds(d: DungeonState): readonly stri
 
 export function carrionInfestationDeploymentMatches(d: DungeonState): boolean {
   const monsters = d.monsterPool?.active?.monsters;
+  if (biggerTroublesActive(d))
+    return (
+      carrionInfestationObjective(d) &&
+      monsters?.[0]?.stanceSlots === 2 &&
+      monsters.some(({ cardId }) => cardId === largeCarrionEaterId)
+    );
   return (
     monsters?.length === initialCarrionEaterCount + 1 &&
     monsters.some(
@@ -68,7 +75,10 @@ export function prepareCarrionInfestationBattleCatalog(
   spawns: readonly SpawnPlacement[],
   catalog: readonly DungeonBattleMonsterCard[],
 ) {
-  if (!carrionInfestationDeploymentMatches(d) || !spawns.some(matchesInitialCarrionEater))
+  if (
+    !carrionInfestationDeploymentMatches(d) ||
+    (!biggerTroublesActive(d) && !spawns.some(matchesInitialCarrionEater))
+  )
     return null;
   const carrion = approvedWarrensCombatCard(carrionEaterId);
   return {

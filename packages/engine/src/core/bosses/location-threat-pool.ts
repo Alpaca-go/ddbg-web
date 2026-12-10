@@ -9,6 +9,7 @@ import {
   warrensBossThreatDescriptionCards,
   warrensCampaignBossesEnabled,
 } from "../../warrens/bosses/boss-act-entry";
+import { FLESH_II_DESCRIPTION_CARD_ID } from "../../warrens/bosses/flesh/flesh-ii";
 import { SWINE_PRINCE_II_DESCRIPTION_CARD_ID } from "../../warrens/bosses/swine-prince/swine-prince-ii";
 
 const LOCATION_EXPANSION_PACKS: readonly ContentPackId[] = ["weald", "cove", "warrens"];
@@ -46,6 +47,7 @@ export type LocationThreatPoolContext = Pick<
   | "warrensLevelOneBosses"
   | "warrensVvulfI"
   | "warrensSwinePrinceII"
+  | "warrensFleshII"
 >;
 
 /** 地点战役升幕按各包已接通的等级抽威胁。 */
@@ -134,6 +136,8 @@ export function locationThreatPool(
     if (level === 1) pool.push(...warrensBossThreatDescriptionCards(defeated, d.warrensVvulfI));
     if (level === 2 && d.warrensSwinePrinceII && !defeated.includes("swinePrince"))
       pool.push(SWINE_PRINCE_II_DESCRIPTION_CARD_ID);
+    if (level === 2 && d.warrensFleshII && !defeated.includes("flesh"))
+      pool.push(FLESH_II_DESCRIPTION_CARD_ID);
   }
   return pool;
 }

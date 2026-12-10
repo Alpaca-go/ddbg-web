@@ -1,5 +1,11 @@
 # Warrens 开发计划
 
+## 2026-12-11 The Flesh II
+
+- 核对 Boss Abilities 正反面 p17、Warrens 中型怪物正面 p24、p27、p30、p33 及 Warrens 规则书第 4 页。新升幕版本把 II 级描述卡加入正式牌池，11 号目标房部署 Head、Bone、Heart、Butt。四部位共享 123 Life，每部位每轮行动一次，回合结束按 [R-292](../rulings.md#r-292the-flesh-部位的回合末移动) 移动。Creeping Sickness II 每日结束往每个未访问建筑放 2 个伤口代币。
+- [R-297](../rulings.md#r-297bigger-troubles-的首只大型怪物与补位) 确认先抽并部署大型怪物，再依序部署放得下的任务或奇物指定怪物。补位牌不足时，将本次找大型怪物弃掉的牌洗回补位。
+- 按 Kyries 要求，本批未运行测试。村庄转移伤口若需要死门骰，仍由现有村庄入口拦截。下一项是 Brigand Vvulf II。
+
 ## 2026-12-10 Swine Prince II
 
 - 核对 Warrens 大型怪物正面 p6、中型怪物正面 p21、Boss Abilities 正反面 p11 和 Warrens 规则书第 3 页。10 号房正式布置 Swine Prince II 与 Wilbur II，三张怪物先攻，其中 Prince 两次行动。Wilbur 受到攻击伤害时，Enraged Destruction 对存活英雄造成固定 12 点基础伤害，沿用 [R-291](../rulings.md#r-291enraged-destruction-的触发与伤害) 的触发和防护结算。

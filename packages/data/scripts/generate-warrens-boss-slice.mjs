@@ -492,9 +492,8 @@ const fleshHigher = {
           dungeon: {
             name: "Bigger Troubles II",
             drawUntilLargeMonster: true,
-            implementDraw: false,
           },
-          hamlet: { name: "Creeping Sickness II", summary: "2 wounds per unvisited building" },
+          hamlet: { name: "Creeping Sickness II", woundsPerUnvisitedBuilding: 2 },
         },
       },
     },
@@ -550,9 +549,8 @@ const fleshHigher = {
           dungeon: {
             name: "Bigger Troubles III",
             drawUntilLargeMonster: true,
-            implementDraw: false,
           },
-          hamlet: { name: "Creeping Sickness III", summary: "3 wounds per unvisited building" },
+          hamlet: { name: "Creeping Sickness III", woundsPerUnvisitedBuilding: 3 },
         },
       },
     },

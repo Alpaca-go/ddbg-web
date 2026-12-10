@@ -553,6 +553,7 @@ export function chooseNextQuest(
     ...(d.warrensLevelOneBosses ? { warrensLevelOneBosses: true as const } : {}),
     ...(d.warrensVvulfI ? { warrensVvulfI: true as const } : {}),
     ...(d.warrensSwinePrinceII ? { warrensSwinePrinceII: true as const } : {}),
+    ...(d.warrensFleshII ? { warrensFleshII: true as const } : {}),
     ...(quest.id === "quest:weald:p015" ? { whisperingWoodsQuest: true as const } : {}),
     layout: parsedLayout,
     ...(d.initialQuestDrawMode ? { initialQuestDrawMode: d.initialQuestDrawMode } : {}),

@@ -8,6 +8,7 @@ import type {
 import type { SpawnCard, SpawnPlacement } from "../../shared/core/spawn";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { dungeonProvisionWindow } from "../../shared/dungeon/dungeon-provision-window";
+import { biggerTroublesActive } from "../bosses/flesh/bigger-troubles";
 import { matchesSkiver, prepareSkiverBattleCatalog, skiverSpawn } from "./p006-ringleaders";
 
 export function baitThemOutActive(d: DungeonState): boolean {
@@ -64,7 +65,7 @@ export function baitThemOutOutsidePoolIds(d: DungeonState): readonly string[] {
   const active = d.monsterPool?.active;
   return baitThemOutBattleActive(d) &&
     active?.roomId === d.position &&
-    active.monsters.some(matchesSkiver)
+    active.monsters.some((spawn) => matchesSkiver(spawn, biggerTroublesActive(d)))
     ? [skiverSpawn.instanceId]
     : [];
 }
@@ -74,8 +75,9 @@ export function prepareBaitThemOutBattleCatalog(
   spawns: readonly SpawnPlacement[],
   catalog: readonly DungeonBattleMonsterCard[],
 ) {
-  return baitThemOutOutsidePoolIds(d).length && spawns.some(matchesSkiver)
-    ? prepareSkiverBattleCatalog(catalog)
+  return baitThemOutOutsidePoolIds(d).length &&
+    spawns.some((spawn) => matchesSkiver(spawn, biggerTroublesActive(d)))
+    ? prepareSkiverBattleCatalog(catalog, biggerTroublesActive(d))
     : null;
 }
 

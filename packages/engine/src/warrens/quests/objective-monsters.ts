@@ -3,6 +3,7 @@ import { wormSquashQuest } from "../../../../data/src/warrens/quests/p004-worm-s
 import { ringleadersQuest } from "../../../../data/src/warrens/quests/p006-ringleaders";
 import { carrionInfestationQuest } from "../../../../data/src/warrens/quests/p007-carrion-infestation";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
+import { biggerTroublesActive } from "../bosses/flesh/bigger-troubles";
 import { wormSquashOutsidePoolIds } from "./p004-worm-squash";
 import { ringleadersDeploymentMatches, ringleadersObjective } from "./p006-ringleaders";
 import {
@@ -37,12 +38,15 @@ export function warrensObjectiveDeploymentHold(dungeon: DungeonState): string | 
   if (
     dungeon.questDistribution?.questId === wormSquashQuest.id &&
     dungeon.monsterPool?.active &&
-    !wormSquashOutsidePoolIds(dungeon).length
+    !wormSquashOutsidePoolIds(dungeon).length &&
+    !(biggerTroublesActive(dungeon) && dungeon.monsterPool.active.monsters[0]?.stanceSlots === 2)
   )
     return "Worm Squash 的目标房须已部署 II 级 Large Carrion Eater";
   if (
     warrensObjectiveHasLocalMonsters(dungeon) &&
-    dungeon.monsterPool?.active?.monsters.some(({ cardId }) => !cardId.includes(":warrens:"))
+    dungeon.monsterPool?.active?.monsters
+      .slice(biggerTroublesActive(dungeon) ? 1 : 0)
+      .some(({ cardId }) => !cardId.includes(":warrens:"))
   )
     return "Disarm Them 的目标房只部署 Warrens 当地怪物";
   return undefined;

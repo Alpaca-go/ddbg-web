@@ -3,7 +3,10 @@ import {
   SWINE_PRINCE_I_ATTACKS,
   SWINE_PRINCE_II_ATTACKS,
 } from "../../../../data/src/warrens/bosses/swine-prince/swine-prince-attacks";
-import { FLESH_I_ATTACKS } from "../../../../data/src/warrens/bosses/flesh/flesh-attacks";
+import {
+  FLESH_I_ATTACKS,
+  FLESH_II_ATTACKS,
+} from "../../../../data/src/warrens/bosses/flesh/flesh-attacks";
 import type { HeroSkillCardView, SkillSegment } from "../../core/heroes/hero-skill";
 import { compileApprovedMonsterEffectPlan } from "../../shared/core/monster-effect-plan";
 import type { MonsterCardView, MonsterSkillView } from "../../shared/core/monster-skill";
@@ -15,6 +18,7 @@ const attackRules = [
   ...SWINE_PRINCE_I_ATTACKS,
   ...SWINE_PRINCE_II_ATTACKS,
   ...FLESH_I_ATTACKS,
+  ...FLESH_II_ATTACKS,
   ...VVULF_I_ATTACKS,
 ];
 

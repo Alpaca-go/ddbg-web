@@ -7,7 +7,6 @@ import type { MonsterCardView } from "../../../shared/core/monster-skill";
 import { runBossHook } from "../../../core/bosses/hooks";
 import { resolveEncounterBossScriptId } from "../../../core/bosses/encounter-rules";
 import {
-  FLESH_I_COMBAT_MONSTER_CARD_ID,
   FLESH_I_HEAD_MONSTER_CARD_ID,
   FLESH_I_ONE_BODY_POOL_ID,
   FLESH_I_ONE_BODY_PART_ORDER,
@@ -17,7 +16,8 @@ import {
 } from "./flesh-i";
 import { getBossScript } from "../../../core/bosses/registry";
 import { monsterShuffleResist } from "../../../shared/core/monster-defence";
-import { buildFleshICombatCatalog } from "./flesh-i-catalog";
+import { FLESH_II_HEAD_CARD_ID, FLESH_II_SCRIPT_ID, fleshIIPartCardId } from "./flesh-ii";
+import { buildFleshICombatCatalog, buildFleshIICombatCatalog } from "./flesh-i-catalog";
 import type {
   BossScriptDefinition,
   BossSummonOk,
@@ -96,7 +96,7 @@ export function readFleshIOneBodyPartBattleStartPlan(
   script: BossScriptDefinition,
   part: FleshOneBodyPart,
 ): BossSummonOk["value"] | null {
-  if (script.id !== FLESH_I_SCRIPT_ID) return null;
+  if (script.id !== FLESH_I_SCRIPT_ID && script.id !== FLESH_II_SCRIPT_ID) return null;
   const result = runBossHook(script, "summon", {
     scriptId: script.id,
     skillSlot: 0,
@@ -120,8 +120,8 @@ function livingMonsters(battle: BattleState) {
   return battle.entities.filter((entity) => entity.side === "monster" && !entity.dead);
 }
 
-function fleshPartCardIds(): readonly string[] {
-  return FLESH_I_ONE_BODY_PART_ORDER.map((part) => fleshOneBodyPartCardId(part));
+function fleshPartCardIds(levelTwo = false): readonly string[] {
+  return FLESH_I_ONE_BODY_PART_ORDER.map(levelTwo ? fleshIIPartCardId : fleshOneBodyPartCardId);
 }
 
 function readPartCard(battle: BattleState, cardId: string): MonsterCardView | null {
@@ -151,8 +151,8 @@ function stanceAreaId(battle: BattleState, stance: (typeof STANCES)[number]): st
   return hero?.areaId ?? null;
 }
 
-function fleshEntities(battle: BattleState): readonly BattleEntity[] {
-  const ids = new Set(fleshPartCardIds());
+function fleshEntities(battle: BattleState, levelTwo: boolean): readonly BattleEntity[] {
+  const ids = new Set(fleshPartCardIds(levelTwo));
   return livingMonsters(battle).filter(
     (entity) => entity.monsterCardId && ids.has(entity.monsterCardId),
   );
@@ -241,19 +241,21 @@ export function settleFleshIOneBodyCasualties(result: ApplyResult, ids: readonly
   };
 }
 
-/** The Flesh I · One Body：Boss 战 `startBattle` 写入四部位 + 共享 Life 池。 */
+/** The Flesh · One Body：Boss 战 `startBattle` 写入四部位 + 共享 Life 池。 */
 export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
   let battle = state.battle;
   const d = state.dungeon;
   if (!battle || !d) return { state, events: [] };
   const scriptId = resolveEncounterBossScriptId(state);
-  if (scriptId !== FLESH_I_SCRIPT_ID) return { state, events: [] };
+  if (scriptId !== FLESH_I_SCRIPT_ID && scriptId !== FLESH_II_SCRIPT_ID)
+    return { state, events: [] };
   const script = getBossScript(scriptId);
   if (!script) return { state, events: [] };
+  const levelTwo = scriptId === FLESH_II_SCRIPT_ID;
 
   const officialRoom = usesFleshIRoomSetup(state);
   if (officialRoom) {
-    const cards = buildFleshICombatCatalog();
+    const cards = levelTwo ? buildFleshIICombatCatalog() : buildFleshICombatCatalog();
     const ids = new Set(cards.map((card) => card.id));
     battle = {
       ...battle,
@@ -264,7 +266,7 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
       }),
     };
   }
-  const existing = fleshEntities(battle);
+  const existing = fleshEntities(battle, levelTwo);
   if (existing.length >= 4) {
     const synced = withFleshOneBodyPoolState(battle, battle.entities);
     if (synced === battle) return { state, events: [] };
@@ -273,7 +275,7 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
       events: [
         {
           type: "dungeonUpdated",
-          message: "The Flesh I · One Body：四部位已在场，已同步共享 Life",
+          message: `${script.displayName} · One Body：四部位已在场，已同步共享 Life`,
         },
       ],
     };
@@ -285,20 +287,23 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
       events: [
         {
           type: "commandRefused",
-          message: "The Flesh I · One Body：缺少已核实 Head 实体，不能猜开战布置",
+          message: `${script.displayName} · One Body：缺少已核实 Head 实体，不能猜开战布置`,
         },
       ],
     };
   }
 
-  const headCard = readPartCard(battle, FLESH_I_HEAD_MONSTER_CARD_ID);
+  const headCard = readPartCard(
+    battle,
+    levelTwo ? FLESH_II_HEAD_CARD_ID : FLESH_I_HEAD_MONSTER_CARD_ID,
+  );
   if (!headCard) {
     return {
       state,
       events: [
         {
           type: "commandRefused",
-          message: "The Flesh I · One Body：缺少已核实部位卡，不能猜开战布置",
+          message: `${script.displayName} · One Body：缺少已核实部位卡，不能猜开战布置`,
         },
       ],
     };
@@ -309,7 +314,7 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
   const poolLife = headCard.life;
   const poolWounds = Math.max(...existing.map((entity) => entity.wounds));
   for (const part of FLESH_I_ONE_BODY_PART_ORDER) {
-    const cardId = fleshOneBodyPartCardId(part);
+    const cardId = levelTwo ? fleshIIPartCardId(part) : fleshOneBodyPartCardId(part);
     if (nextBattle.entities.some((entity) => entity.monsterCardId === cardId && !entity.dead)) {
       continue;
     }
@@ -320,7 +325,7 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
         events: [
           {
             type: "commandRefused",
-            message: `The Flesh I · One Body：部位 ${part} 召唤计划未核实`,
+            message: `${script.displayName} · One Body：部位 ${part} 召唤计划未核实`,
           },
         ],
       };
@@ -332,7 +337,7 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
         events: [
           {
             type: "commandRefused",
-            message: `The Flesh I · One Body：缺少已核实 ${part} 卡`,
+            message: `${script.displayName} · One Body：缺少已核实 ${part} 卡`,
           },
         ],
       };
@@ -345,7 +350,7 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
         events: [
           {
             type: "commandRefused",
-            message: `The Flesh I · One Body：姿态轨 ${stance} 无空间`,
+            message: `${script.displayName} · One Body：姿态轨 ${stance} 无空间`,
           },
         ],
       };
@@ -359,7 +364,7 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
         events: [
           {
             type: "commandRefused",
-            message: `The Flesh I · One Body：缺 ${stance} 对应区域`,
+            message: `${script.displayName} · One Body：缺 ${stance} 对应区域`,
           },
         ],
       };
@@ -401,7 +406,7 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
   const withPool = withFleshOneBodyPoolState(
     nextBattle,
     nextBattle.entities.map((entity) =>
-      entity.monsterCardId && fleshPartCardIds().includes(entity.monsterCardId)
+      entity.monsterCardId && fleshPartCardIds(levelTwo).includes(entity.monsterCardId)
         ? {
             ...entity,
             oneBodyPoolId: FLESH_I_ONE_BODY_POOL_ID,
@@ -420,7 +425,7 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: `The Flesh I · One Body：写入 ${added.join("、")}（共享 Life ${poolLife}；${script.displayName}）`,
+        message: `${script.displayName} · One Body：写入 ${added.join("、")}（共享 Life ${poolLife}；${script.displayName}）`,
       },
     ],
   };
@@ -445,5 +450,5 @@ export function applyFleshOneBodyMorphAtRoundStart(state: GameState, round: numb
 }
 
 export function isFleshOneBodyCombatMonsterCardId(cardId: string): boolean {
-  return fleshPartCardIds().includes(cardId) || cardId === FLESH_I_COMBAT_MONSTER_CARD_ID;
+  return fleshPartCardIds().includes(cardId) || fleshPartCardIds(true).includes(cardId);
 }

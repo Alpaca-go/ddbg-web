@@ -1,3 +1,8 @@
+import {
+  biggerTroublesActive,
+  drawBiggerTroublesMonster,
+} from "../../warrens/bosses/flesh/bigger-troubles";
+import { createRng } from "../core/rng";
 import { dungeonMonsterPoolCatalogValid } from "../core/monster-pool-validation";
 import questCards from "../../../../data/normalized/corebox/quest_cards.json";
 import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
@@ -113,15 +118,16 @@ export function questMonsterDeploymentMatchesPlan(
   plan: QuestMonsterPlan,
 ): boolean {
   const active = d.monsterPool?.active;
-  if (!active || active.roomId !== d.position || active.monsters.length !== 1) return false;
+  if (!active || active.roomId !== d.position) return false;
   const poolCard = findQuestMonsterPoolCard(d.monsterPool!.cards, plan);
   if (!poolCard) return false;
-  const spawn = active.monsters[0]!;
-  return (
+  const matches = (spawn: SpawnCard) =>
     spawn.cardId === poolCard.combatCardId &&
     spawn.stanceSlots === poolCard.stanceSlots &&
-    spawn.edge === poolCard.edge
-  );
+    spawn.edge === poolCard.edge;
+  if (biggerTroublesActive(d))
+    return active.monsters[0]?.stanceSlots === 2 && active.monsters.some(matches);
+  return active.monsters.length === 1 && matches(active.monsters[0]!);
 }
 
 /** QUEST p9/p13：按计划生成指定怪物；不洗牌、不填满四姿态、不推断额外生成。 */
@@ -152,16 +158,38 @@ export function prepareQuestMonsterDeployment(
     return refuse(
       `${plan.monsterName} 缺少真实牌池实例，不能伪造任务指定生成（QUEST p${plan.source.page}）`,
     );
-  const spawned = spawnMonsters([spawnCard], deployment);
-  if (spawned.type === "refused") return refuse(spawned.reason);
-  const catalogIds = new Set(catalog.map((entry) => entry.instanceId));
-  const outsidePool = !catalogIds.has(spawnCard.instanceId);
   const baseRemaining = pool.remaining ?? catalog.map((entry) => entry.instanceId);
-  const remaining = outsidePool
-    ? baseRemaining
-    : baseRemaining.filter((id) => id !== spawnCard.instanceId);
+  const biggerTroubles = biggerTroublesActive(d);
+  let cursor = d.cursor;
+  const deck = biggerTroubles
+    ? baseRemaining.map((id) => catalog.find(({ instanceId }) => instanceId === id)!)
+    : [];
+  if (deck.some((card) => !card)) return refuse("任务怪物牌堆不守恒");
+  if (biggerTroubles && pool.remaining === null) {
+    const rng = createRng(state.seed);
+    for (let i = 0; i < cursor; i++) rng.next();
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(rng.next() * (i + 1));
+      [deck[i], deck[j]] = [deck[j]!, deck[i]!];
+      cursor++;
+    }
+  }
+  const large = biggerTroubles ? drawBiggerTroublesMonster(deck) : undefined;
+  if (biggerTroubles && !large) return refuse("Bigger Troubles 的牌堆没有大型怪物");
+  const designated = large?.first.instanceId === spawnCard.instanceId ? [] : [spawnCard];
+  const spawned = spawnMonsters(large ? [large.first, ...designated] : [spawnCard], deployment, {
+    skipUnplaceable: !!large,
+  });
+  if (spawned.type === "refused") return refuse(spawned.reason);
+  const spawnedIds = new Set(spawned.monsters.map(({ instanceId }) => instanceId));
+  const discarded = (large?.discarded ?? [])
+    .map(({ instanceId }) => instanceId)
+    .filter((id) => !spawnedIds.has(id));
+  const remaining = (large ? deck.map(({ instanceId }) => instanceId) : baseRemaining).filter(
+    (id) => !spawnedIds.has(id) && !discarded.includes(id),
+  );
   if (
-    (!outsidePool && remaining.some((id) => id === spawnCard.instanceId)) ||
+    remaining.some((id) => spawnedIds.has(id)) ||
     new Set(remaining).size !== remaining.length ||
     remaining.some((id) => !catalog.some((entry) => entry.instanceId === id))
   )
@@ -179,17 +207,20 @@ export function prepareQuestMonsterDeployment(
       ? `任务加成 Life +${plan.lifeBonus}、Dodge +${plan.dodgeBonus}；`
       : "";
   const level = plan.printedMonsterLevel === null ? "" : ` ${plan.printedMonsterLevel} 级`;
-  const blockedReason = `${bonus}${missing}任务指定已部署${level} ${plan.monsterName}；按已批字段检查后入场。不洗牌、不填满四姿态、不推断额外生成（QUEST p${plan.source.page}）。`;
+  const blockedReason = large
+    ? `Bigger Troubles：首位部署 ${large.first.cardId}${spawnedIds.has(spawnCard.instanceId) ? `；任务指定怪物 ${spawnCard.cardId} 已入场` : "；任务指定怪物无空位"}`
+    : `${bonus}${missing}任务指定已部署${level} ${plan.monsterName}；按已批字段检查后入场。不洗牌、不填满四姿态、不推断额外生成（QUEST p${plan.source.page}）。`;
   const active = d.roomCards!.active!;
   return {
     state: {
       ...state,
       dungeon: {
         ...d,
+        cursor,
         monsterPool: {
           ...pool,
           remaining,
-          discarded: pool.discarded,
+          discarded: [...pool.discarded, ...discarded],
           active: { roomId: d.position, monsters: spawned.monsters, blockedReason },
         },
         roomCards: { ...d.roomCards!, active: { ...active, blockedReason } },
@@ -198,7 +229,9 @@ export function prepareQuestMonsterDeployment(
     events: [
       {
         type: "dungeonUpdated",
-        message: `任务指定生成${level} ${plan.monsterName}（QUEST p${plan.source.page}）：${blockedReason}`,
+        message: large
+          ? blockedReason
+          : `任务指定生成${level} ${plan.monsterName}（QUEST p${plan.source.page}）：${blockedReason}`,
       },
     ],
   };

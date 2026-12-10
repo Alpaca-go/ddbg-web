@@ -1,3 +1,8 @@
+import {
+  biggerTroublesActive,
+  drawBiggerTroublesMonster,
+  refillBiggerTroublesSlots,
+} from "../../warrens/bosses/flesh/bigger-troubles";
 import { ruinsMonsterPool } from "../../../../data/src/core/monsters/monster-pool";
 import { dungeonMonsterPoolCatalogValid } from "./monster-pool-validation";
 import type { ApplyResult, GameState } from "./command";
@@ -57,8 +62,11 @@ export function prepareCurioRoomGuardMonsters(
   if (!guardCandidates.length) return refuse(state, "Curio 房守卫战没有可抽的 II 级怪");
   const rng = createRng(state.seed);
   for (let index = 0; index < d.cursor; index += 1) rng.next();
-  const guard = guardCandidates[Math.floor(rng.next() * guardCandidates.length)]!;
-  let cursor = d.cursor + 1;
+  const biggerTroubles = biggerTroublesActive(d);
+  const oldGuard = biggerTroubles
+    ? undefined
+    : guardCandidates[Math.floor(rng.next() * guardCandidates.length)]!;
+  let cursor = d.cursor + Number(!biggerTroubles);
   const deck = ids.map((id) => catalog.find((entry) => entry.instanceId === id)!);
   if (pool.remaining === null) {
     for (let index = deck.length - 1; index > 0; index -= 1) {
@@ -67,21 +75,50 @@ export function prepareCurioRoomGuardMonsters(
       cursor += 1;
     }
   }
-  const spawned = spawnMonsters([guard, ...deck], deployment);
+  const large = biggerTroubles ? drawBiggerTroublesMonster(deck) : undefined;
+  if (biggerTroubles && !large) return refuse(state, "Bigger Troubles 的牌堆没有大型怪物");
+  const guard = oldGuard ?? guardCandidates[Math.floor(rng.next() * guardCandidates.length)]!;
+  if (large) cursor++;
+  const selected =
+    large && large.first.instanceId !== guard.instanceId
+      ? [
+          large.first,
+          guard,
+          ...large.tail.filter(({ instanceId }) => instanceId !== guard.instanceId),
+        ]
+      : large
+        ? [large.first, ...large.tail]
+        : [guard, ...deck];
+  const placed = spawnMonsters(selected, deployment, { skipUnplaceable: !!large });
+  if (placed.type === "refused") return refuse(state, placed.reason);
+  const discarded = (large?.discarded ?? []).filter(
+    ({ instanceId }) => instanceId !== guard.instanceId,
+  );
+  const spawned = large
+    ? refillBiggerTroublesSlots(placed, discarded, deployment, rng)
+    : { ...placed, extraRolls: 0 };
   if (spawned.type === "refused") return refuse(state, spawned.reason);
   if (spawned.monsters.reduce((sum, monster) => sum + monster.stanceSlots, 0) !== 4)
     return refuse(state, "Curio 房守卫战未填满四姿态，不提交半场部署");
-  const blockedReason = `Rising Threat：Curio 房守卫战包含 1 只 II 级怪（${guard.cardId}）；其余位按本层池补满四姿态，不重抽。`;
+  const guardSpawned = spawned.monsters.some(({ instanceId }) => instanceId === guard.instanceId);
+  const blockedReason = large
+    ? `Bigger Troubles：首位部署 ${large.first.cardId}${guardSpawned ? `；守卫 ${guard.cardId} 随后部署` : "；守卫无空位"}`
+    : `Rising Threat：Curio 房守卫战包含 1 只 II 级怪（${guard.cardId}）；其余位按本层池补满四姿态，不重抽。`;
   return {
     state: {
       ...state,
       dungeon: {
         ...d,
-        cursor,
-        curioRoom: { ...d.curioRoom!, guardInstanceId: guard.instanceId },
+        cursor: cursor + spawned.extraRolls,
+        curioRoom: {
+          ...d.curioRoom!,
+          ...(!large || guardSpawned ? { guardInstanceId: guard.instanceId } : {}),
+        },
         monsterPool: {
           ...pool,
-          remaining: spawned.remaining.map((entry) => entry.instanceId),
+          remaining: spawned.remaining
+            .map((entry) => entry.instanceId)
+            .filter((id) => !large || ids.includes(id)),
           discarded: spawned.discarded.map((entry) => entry.instanceId),
           active: { roomId: d.position, monsters: spawned.monsters, blockedReason },
         },

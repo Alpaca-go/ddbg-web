@@ -18,7 +18,8 @@ import { sameJsonValue } from "../../shared/core/stable-json";
 import { isCampaignExpeditionMode } from "../../shared/hamlet/campaign-expedition-mode";
 import { createLootState } from "../../shared/trinkets/loot";
 import { warrensPackSelected, warrensRoomTileBattleAreas } from "../mechanics";
-import { buildFleshICombatCatalog } from "./flesh/flesh-i-catalog";
+import { fleshIIBossScript } from "./flesh/flesh-ii";
+import { buildFleshICombatCatalog, buildFleshIICombatCatalog } from "./flesh/flesh-i-catalog";
 import {
   FLESH_I_COMBAT_MONSTER_CARD_ID,
   FLESH_I_DESCRIPTION_ABILITY_CARD_ID,
@@ -68,6 +69,20 @@ const bosses = () =>
       stance: fleshOneBodyPartStance("head"),
       stanceSlots: 1,
       buildCatalog: buildFleshICombatCatalog,
+    },
+    {
+      level: 2,
+      script: fleshIIBossScript.id,
+      card: fleshIIBossScript.combatEntry.combatMonsterCardId,
+      description: fleshIIBossScript.combatEntry.descriptionAbilityCardId,
+      room: "room:warrens:11",
+      tile: "room_tile:warrens:11",
+      entity: "flesh:head",
+      label: fleshIIBossScript.displayName,
+      combatEntry: fleshIIBossScript.combatEntry,
+      stance: fleshOneBodyPartStance("head"),
+      stanceSlots: 1,
+      buildCatalog: buildFleshIICombatCatalog,
     },
     {
       level: 1,
@@ -143,7 +158,7 @@ export function deployWarrensBossObjectiveRoom(state: GameState): ApplyResult {
     d.monsterPool?.active ||
     !d.battleCatalog ||
     !room ||
-    (boss.script !== FLESH_I_SCRIPT_ID && !room.verifiedEffect?.runtimeReady) ||
+    (boss.room !== "room:warrens:11" && !room.verifiedEffect?.runtimeReady) ||
     !tile?.geometryVerified ||
     tile.deployment.printReview !== "verified" ||
     tile.unresolvedMarkers.length ||
@@ -205,8 +220,8 @@ export function deployWarrensBossObjectiveRoom(state: GameState): ApplyResult {
     const message =
       boss.script === vvulfIBossScript.id
         ? "Brigand Vvulf I 已部署，等待开战洗入先攻"
-        : boss.script === FLESH_I_SCRIPT_ID
-          ? "The Flesh I 已部署，等待开战布置其余部位和先攻"
+        : boss.room === "room:warrens:11"
+          ? `${boss.label} 已部署，等待开战布置其余部位和先攻`
           : `${boss.label} 已部署，等待开战布置 Wilbur 和先攻`;
     return {
       state: {

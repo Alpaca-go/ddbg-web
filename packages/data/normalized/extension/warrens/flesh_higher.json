@@ -187,13 +187,12 @@
           "dungeon": {
             "name": "Bigger Troubles",
             "subtitle": "Creeping Sickness II",
-            "drawUntilLargeMonster": true,
-            "implementDraw": false
+            "drawUntilLargeMonster": true
           },
           "hamlet": {
             "name": "Creeping Sickness II",
             "subtitle": "Bigger Troubles",
-            "summary": "2 wounds per unvisited building"
+            "woundsPerUnvisitedBuilding": 2
           }
         }
       }
@@ -376,13 +375,12 @@
           "dungeon": {
             "name": "Huge Troubles",
             "subtitle": "Creeping Sickness III",
-            "drawUntilLargeMonster": true,
-            "implementDraw": false
+            "drawUntilLargeMonster": true
           },
           "hamlet": {
             "name": "Creeping Sickness III",
             "subtitle": "Huge Troubles",
-            "summary": "3 wounds per unvisited building"
+            "woundsPerUnvisitedBuilding": 3
           }
         }
       }

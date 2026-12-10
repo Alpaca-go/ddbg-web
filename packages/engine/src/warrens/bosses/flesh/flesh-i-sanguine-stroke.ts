@@ -3,9 +3,9 @@ import { rejectBattleCommand } from "../../../shared/battle/battle";
 import type { BattleEntity } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { finishTurn, nextBattleRoll } from "../../../shared/dungeon/encounter";
-import { FLESH_I_HEART_MONSTER_CARD_ID, FLESH_I_ONE_BODY_POOL_ID } from "./flesh-i";
+import { FLESH_I_ONE_BODY_POOL_ID } from "./flesh-i";
 import { usesFleshIRoomSetup, withFleshOneBodyPoolState } from "./flesh-i-combat-runtime";
-import { fleshHeartHealView, fleshHeartHeal } from "./flesh-i-catalog";
+import { fleshHeartI, fleshHeartII } from "./flesh-i-catalog";
 
 const stances = ["aggressive", "defensive", "ranged", "support"] as const;
 
@@ -15,11 +15,12 @@ export function prepareFleshHeartAction(
   skillSlot: number,
 ): ApplyResult | null {
   const battle = state.battle;
+  const heart = [fleshHeartI, fleshHeartII].find(({ cardId }) => cardId === actor.monsterCardId);
   if (
     !battle ||
-    actor.monsterCardId !== FLESH_I_HEART_MONSTER_CARD_ID ||
+    !heart ||
     actor.oneBodyPoolId !== FLESH_I_ONE_BODY_POOL_ID ||
-    skillSlot !== fleshHeartHeal.slot ||
+    skillSlot !== heart.skill.slot ||
     !usesFleshIRoomSetup(state)
   )
     return null;
@@ -39,7 +40,7 @@ export function prepareFleshHeartAction(
 
   const roll = nextBattleRoll(state.seed, battle.rngCursor);
   const { resolution } = resolveMonsterAttackEffects(
-    fleshHeartHealView,
+    heart.view,
     {
       actor: { id: actor.id, wounds: actor.wounds, buffStacks: actor.buffStacks ?? 0 },
       target,
@@ -67,7 +68,7 @@ export function prepareFleshHeartAction(
         type: "monsterSupportResolved",
         actorId: actor.id,
         targetId: target.id,
-        skillSlot: fleshHeartHeal.slot,
+        skillSlot: heart.skill.slot,
         heal,
         statuses: [],
         message: `Sanguine Stroke 掷出 ${roll}，移除 ${heal} 个伤口`,

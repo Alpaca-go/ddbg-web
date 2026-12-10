@@ -444,6 +444,7 @@ type BaseCommand =
   | {
       readonly type: "advanceRuinsAct";
       readonly warrensSwinePrinceII?: true | undefined;
+      readonly warrensFleshII?: true | undefined;
       readonly warrensLevelTwoQuests?: WarrensLevelTwoQuestVersion | undefined;
     }
   | { readonly type: "enterDarkestDungeon" }
@@ -737,7 +738,12 @@ function dispatchCommand(
   if (command.type === "offerNextQuest") return offerNextQuest(state);
   if (command.type === "advanceCampaignLevel") return advanceCampaignLevel(state);
   if (command.type === "advanceRuinsAct")
-    return advanceRuinsAct(state, command.warrensLevelTwoQuests, command.warrensSwinePrinceII);
+    return advanceRuinsAct(
+      state,
+      command.warrensLevelTwoQuests,
+      command.warrensSwinePrinceII,
+      command.warrensFleshII,
+    );
   if (command.type === "enterDarkestDungeon") return enterDarkestDungeon(state);
   if (command.type === "establishImminentThreat") return establishImminentThreat(state, command);
   if (command.type === "drawImminentThreatAfterActAdvance")

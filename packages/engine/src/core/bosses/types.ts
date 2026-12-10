@@ -579,6 +579,7 @@ export type FaceTheThreatQuestContext = {
   readonly wealdHigherBosses?: true;
   readonly coveHigherBosses?: true;
   readonly warrensSwinePrinceII?: true;
+  readonly warrensFleshII?: true;
   readonly pounderBossBattles?: true;
   readonly shriekerBossBattles?: true;
   readonly questId: BasicQuestId;

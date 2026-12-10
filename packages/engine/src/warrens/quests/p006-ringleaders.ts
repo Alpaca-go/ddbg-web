@@ -4,6 +4,7 @@ import type { GameState } from "../../shared/core/command";
 import type { DungeonBattleMonsterCard } from "../../shared/core/dungeon-battle-pack-hooks";
 import type { SpawnCard, SpawnPlacement } from "../../shared/core/spawn";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
+import { biggerTroublesActive } from "../bosses/flesh/bigger-troubles";
 import { approvedWarrensCombatCard } from "../monsters/monster-sources";
 
 const { skiver, carrionEater } = ringleadersQuest.objectiveMonsters;
@@ -33,22 +34,28 @@ export function skipRingleadersLargeMonster(card: SpawnCard): boolean {
   return card.stanceSlots === 2 && card.cardId !== carrionEater.cardId;
 }
 
-export function matchesSkiver(spawn: SpawnPlacement) {
+export function matchesSkiver(spawn: SpawnPlacement, relocated = false) {
   return (
     spawn.instanceId === skiver.instanceId &&
     spawn.cardId === skiver.cardId &&
     spawn.edge === skiver.edge &&
     spawn.stanceSlots === skiver.stanceSlots &&
-    spawn.stance === "support"
+    (relocated || spawn.stance === "support")
   );
 }
 
 export function ringleadersDeploymentMatches(d: DungeonState): boolean {
   const monsters = d.monsterPool?.active?.monsters;
+  if (biggerTroublesActive(d))
+    return (
+      ringleadersObjective(d) &&
+      monsters?.[0]?.stanceSlots === 2 &&
+      monsters.some((spawn) => matchesSkiver(spawn, true))
+    );
   return (
     ringleadersObjective(d) &&
     monsters?.length === 3 &&
-    monsters.some(matchesSkiver) &&
+    monsters.some((spawn) => matchesSkiver(spawn)) &&
     monsters.some(
       ({ cardId, stance, stanceSlots }) =>
         cardId === carrionEater.cardId && stance === "aggressive" && stanceSlots === 2,
@@ -61,7 +68,7 @@ export function ringleadersOutsidePoolIds(d: DungeonState): readonly string[] {
   const active = d.monsterPool?.active;
   return ringleadersObjective(d) &&
     active?.roomId === d.position &&
-    active.monsters.some(matchesSkiver)
+    active.monsters.some((spawn) => matchesSkiver(spawn, biggerTroublesActive(d)))
     ? [skiver.instanceId]
     : [];
 }
@@ -71,11 +78,18 @@ export function prepareRingleadersBattleCatalog(
   spawns: readonly SpawnPlacement[],
   catalog: readonly DungeonBattleMonsterCard[],
 ) {
-  if (!ringleadersOutsidePoolIds(d).length || !spawns.some(matchesSkiver)) return null;
-  return prepareSkiverBattleCatalog(catalog);
+  if (
+    !ringleadersOutsidePoolIds(d).length ||
+    !spawns.some((spawn) => matchesSkiver(spawn, biggerTroublesActive(d)))
+  )
+    return null;
+  return prepareSkiverBattleCatalog(catalog, biggerTroublesActive(d));
 }
 
-export function prepareSkiverBattleCatalog(catalog: readonly DungeonBattleMonsterCard[]) {
+export function prepareSkiverBattleCatalog(
+  catalog: readonly DungeonBattleMonsterCard[],
+  relocated = false,
+) {
   const card = approvedWarrensCombatCard(skiver.cardId);
   if (
     card.level !== skiver.level ||
@@ -86,7 +100,7 @@ export function prepareSkiverBattleCatalog(catalog: readonly DungeonBattleMonste
   return {
     cards: [...catalog.filter((entry) => entry.id !== skiver.cardId), card],
     allowsForced: (spawn: SpawnPlacement, entry: DungeonBattleMonsterCard) =>
-      matchesSkiver(spawn) && entry === card,
+      matchesSkiver(spawn, relocated) && entry === card,
   };
 }
 

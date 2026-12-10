@@ -20,6 +20,8 @@ export function spawnMonsters(
     readonly skipSpawn?: (card: SpawnCard) => boolean;
     /** 补怪时保留已有姿态，必要时按同一大型怪替换规则处理。 */
     readonly initial?: readonly SpawnPlacement[];
+    /** 保留先前部署的位置，放不下的牌回到 remaining。 */
+    readonly skipUnplaceable?: boolean;
   },
 ):
   | { type: "refused"; reason: string }
@@ -92,6 +94,10 @@ export function spawnMonsters(
       continue;
     }
     let position = destination(card);
+    if (position === undefined && options?.skipUnplaceable) {
+      skippedCards.push(card);
+      continue;
+    }
     if (position === undefined && card.stanceSlots === 2) {
       const lastSmall = placed.map((entry) => entry.card.stanceSlots).lastIndexOf(1);
       if (lastSmall < 0) return { type: "refused", reason: "大型怪无空间且没有可替换的小型怪" };

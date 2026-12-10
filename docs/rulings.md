@@ -3862,6 +3862,13 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **确认**（Kyries，2026-12-10）。迫近威胁 Uneasy Times II 生效时，每次使用 Survivalist 按选项原价支付，下趟任务少获得 1 颗该选项提供的补给骰，最低为 0 颗。
 - **来源**：Warrens Boss Abilities 背面 p11 的 Uneasy Times II，核心规则书第 34 页 Survivalist。
 
+### R-297：Bigger Troubles 的首只大型怪物与补位
+
+- **确认**（Kyries，2026-12-11）。Bigger Troubles 生效时，每场先从当前怪物牌堆顶逐张抽取，弃掉先抽到的非大型怪物，部署第一只大型怪物。
+- 遇到任务或奇物指定怪物时，大型怪物优先入场。再按原指定顺序使用剩余姿态格，放不下的指定怪物本场跳过。
+- 需要补位而剩余牌不足时，把本次为找大型怪物而弃掉的牌洗回，再继续补位。
+- **来源**：Warrens Boss Abilities 背面 p17、Warrens 规则书第 4 页 Flesh Dungeon Threats、核心规则书第 17 页 Spawn Monsters。地牢侧地点边界见 [R-273](#r-273跨地点迫近威胁的地牢侧能力边界)。
+
 ### Q-WARRENS-49：Carrion Infestation 的原位替换与先攻
 
 - **已印核**：Warrens 任务正面 p7 规定，目标房开战部署一只 Large Carrion Eater 与两只 Carrion Eater。战斗中大型种阵亡立即替换为普通种，普通种阵亡立即替换为 Maggot，只剩 Maggot 时占领房间并结束战斗。每清一间目标房得 1 XP。

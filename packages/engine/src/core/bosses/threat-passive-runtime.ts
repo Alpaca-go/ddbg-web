@@ -399,7 +399,9 @@ export function applyBossThreatCreepingSicknessEndOfHamletDay(state: GameState):
     );
   }
   if (prepComplete && h.buildingWounds && Object.keys(h.buildingWounds).length) {
-    messages.push("Hamlet 阶段结束：清除建筑上剩余伤口代币（Creeping Sickness I）");
+    messages.push(
+      `Hamlet 阶段结束：清除建筑上剩余伤口代币（Creeping Sickness ${perBuilding === 2 ? "II" : "I"}）`,
+    );
   }
   if (!added.length && !prepComplete) return { state, events: [] };
 

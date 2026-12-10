@@ -1,5 +1,6 @@
 import type { CampaignLevel } from "../../../../data/src/shared/quests/basic-quests";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
+import { fleshIIBossScript } from "./flesh/flesh-ii";
 import { fleshIBossScript } from "./flesh/flesh-i";
 import { swinePrinceIBossScript } from "./swine-prince/swine-prince-i";
 import type { WarrensBossIdentity } from "../catalog";
@@ -12,6 +13,11 @@ const levelOneBosses = [
   { identity: "brigandVvulf", script: vvulfIBossScript },
 ] as const;
 
+const levelTwoBosses = [
+  { identity: "swinePrince", script: swinePrinceIIBossScript },
+  { identity: "flesh", script: fleshIIBossScript },
+] as const;
+
 export function warrensCampaignBossesEnabled(
   d: Pick<DungeonState, "contentPacks" | "warrensLevelOneBosses">,
 ): boolean {
@@ -22,8 +28,8 @@ export function warrensBossActEntry(scriptId: string, level: CampaignLevel) {
   const boss =
     level === 1
       ? levelOneBosses.find(({ script }) => script.id === scriptId)
-      : level === 2 && scriptId === swinePrinceIIBossScript.id
-        ? { identity: "swinePrince" as const, script: swinePrinceIIBossScript }
+      : level === 2
+        ? levelTwoBosses.find(({ script }) => script.id === scriptId)
         : undefined;
   const entry = boss?.script.combatEntry;
   if (!boss || !entry) return undefined;
