@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { applyCommand, type GameState } from "../../src/shared/core/command";
+import type { DungeonState } from "../../src/shared/dungeon/dungeon";
 import {
   readRuinsActTransitionReadiness,
   wealdLocationActAdvanceEnabled,
@@ -29,7 +30,7 @@ const wealdProduction = {
   contentPacks: ["core", "weald"] as const,
 };
 
-function withoutBossExpeditionRegion<T extends { bossExpeditionRegion?: "weald" | "cove" }>(
+function withoutBossExpeditionRegion<T extends Pick<DungeonState, "bossExpeditionRegion">>(
   dungeon: T,
 ): Omit<T, "bossExpeditionRegion"> {
   const { bossExpeditionRegion: _r, ...rest } = dungeon;

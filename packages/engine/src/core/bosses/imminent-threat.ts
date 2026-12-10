@@ -27,6 +27,7 @@ import {
   resolveScriptIdForDescriptionCard,
   ruinsBossIdentityForScriptId,
   unregisteredImminentThreatHold,
+  warrensBossIdentityForDescriptionCard,
   wealdBossIdentityForScriptId,
   type CoveBossIdentity,
   type RuinsBossIdentity,
@@ -154,6 +155,22 @@ export function recordLocationBossDefeatsOnThreatCleared(
     next = {
       ...next,
       defeatedCoveBossIdentities: appendDefeatedLocationBoss(next.defeatedCoveBossIdentities, cove),
+    };
+  }
+  const description = next.imminentThreatDescriptionCardId;
+  const warrens =
+    next.bossExpeditionRegion === "warrens" &&
+    description &&
+    resolveScriptIdForDescriptionCard(description, next.contentPacks) === clearedScriptId
+      ? warrensBossIdentityForDescriptionCard(description)
+      : undefined;
+  if (warrens) {
+    next = {
+      ...next,
+      defeatedWarrensBossIdentities: appendDefeatedLocationBoss(
+        next.defeatedWarrensBossIdentities,
+        warrens,
+      ),
     };
   }
   return next;

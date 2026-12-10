@@ -26,7 +26,9 @@ export function readExpeditionRoomRegion(
   if (
     d.locationBossThreats &&
     d.bossLocationSources &&
-    (d.bossExpeditionRegion === "weald" || d.bossExpeditionRegion === "cove") &&
+    (d.bossExpeditionRegion === "weald" ||
+      d.bossExpeditionRegion === "cove" ||
+      d.bossExpeditionRegion === "warrens") &&
     d.questDistribution?.questId === "quest:p019"
   )
     return d.bossExpeditionRegion;

@@ -3,7 +3,10 @@ import {
   nextCoveExpeditionDecks,
 } from "../../cove/quests/campaign-expedition";
 import { loadCoveQuestSources } from "../../cove/quests/quest-sources";
-import { nextWarrensExpeditionDecks } from "../../warrens/quests/campaign-expedition";
+import {
+  nextWarrensExpeditionDecks,
+  warrensBossExpeditionRegion,
+} from "../../warrens/quests/campaign-expedition";
 import { withWarrensQuestSources } from "../../warrens/quests/quest-sources";
 import { WEALD_HIGHER_BOSS_ENTRIES } from "../../weald/bosses/higher-boss-entries";
 import {
@@ -76,6 +79,7 @@ export function nextExpeditionLocationDecks(d: DungeonState, questId: string) {
   const quest = basicQuests.find((q) => q.id === questId)!;
   const region =
     coveBossExpeditionRegion(d, questId) ??
+    warrensBossExpeditionRegion(d, questId) ??
     wealdBossExpeditionRegion(d, questId) ??
     expeditionRegionForQuestId(questId);
   const currentRegion = readExpeditionRoomRegion(d);

@@ -230,9 +230,10 @@ export type DungeonState = {
     readonly campaignLevel: import("../../../../data/src/shared/quests/basic-quests").CampaignLevel;
   }[];
   /** W3：本趟 p019 的地点，威胁清除后仍供回村守恒读取。 */
-  readonly bossExpeditionRegion?: "weald" | "cove";
+  readonly bossExpeditionRegion?: "weald" | "cove" | "warrens";
   readonly defeatedWealdBossIdentities?: readonly import("../../weald/catalog").WealdBossIdentity[];
   readonly defeatedCoveBossIdentities?: readonly import("../../cove/catalog").CoveBossIdentity[];
+  readonly defeatedWarrensBossIdentities?: readonly import("../../warrens/catalog").WarrensBossIdentity[];
   /** 本战役已击败的 Ruins Boss（升幕抽下一张威胁时排除，spec §2.2）。 */
   readonly defeatedRuinsBossIdentities?: readonly import("../../core/bosses/threat-description-catalog").RuinsBossIdentity[];
   /** 准备结束后抽到的下一任务候选项，选定后清除。 */

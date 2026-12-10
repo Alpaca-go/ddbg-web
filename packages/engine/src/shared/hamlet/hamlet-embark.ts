@@ -49,6 +49,7 @@ import { isDarkestQuest, setupDarkestDungeon } from "../../core/quests/darkest-s
 import { placeFaceTheThreatRooms } from "../../core/bosses/edge-room-placement";
 import { nextExpeditionLocationDecks } from "./hamlet-location-embark";
 import { coveBossExpeditionRegion } from "../../cove/quests/campaign-expedition";
+import { warrensBossExpeditionRegion } from "../../warrens/quests/campaign-expedition";
 
 type Hero = DungeonState["heroes"][number];
 
@@ -576,6 +577,9 @@ export function chooseNextQuest(
       ? { bossExpeditionRegion: "weald" as const }
       : {}),
     ...(coveBossExpeditionRegion(d, quest.id) ? { bossExpeditionRegion: "cove" as const } : {}),
+    ...(warrensBossExpeditionRegion(d, quest.id)
+      ? { bossExpeditionRegion: "warrens" as const }
+      : {}),
     battleCatalog: locationDecks?.battleCatalog ?? d.battleCatalog!,
     conditions: d.conditions!,
     trinkets: washed.pool,
@@ -628,6 +632,9 @@ export function chooseNextQuest(
       : {}),
     ...(d.defeatedCoveBossIdentities
       ? { defeatedCoveBossIdentities: d.defeatedCoveBossIdentities }
+      : {}),
+    ...(d.defeatedWarrensBossIdentities
+      ? { defeatedWarrensBossIdentities: d.defeatedWarrensBossIdentities }
       : {}),
     ...(d.defeatedRuinsBossIdentities
       ? { defeatedRuinsBossIdentities: d.defeatedRuinsBossIdentities }

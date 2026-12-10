@@ -7,6 +7,8 @@ import {
   prepareShriekerIObjectiveRoom,
 } from "../../weald/bosses/boss-deploy";
 import { prepareCoveBossObjectiveRoom } from "../../cove/bosses/boss-deploy";
+import { deployFleshIObjectiveRoom } from "../../warrens/bosses/flesh/flesh-i-deploy";
+import { FLESH_I_SCRIPT_ID } from "../../warrens/bosses/flesh/flesh-i";
 import { roomCatalogSchema } from "../../../../data/src/core/rooms/room";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import { rejectBattleCommand } from "../../shared/battle/battle";
@@ -110,6 +112,8 @@ export function prepareBossObjectiveRoom(state: GameState): ApplyResult {
     return prepareCoveBossObjectiveRoom(state, "shambler");
   if (d.activeBossThreatScriptId?.startsWith("boss:cove:drowned-crew:"))
     return prepareCoveBossObjectiveRoom(state, "drowned-crew");
+  if (d.activeBossThreatScriptId === FLESH_I_SCRIPT_ID && d.bossExpeditionRegion === "warrens")
+    return deployFleshIObjectiveRoom(state);
   const scriptId = resolveBossScriptIdForQuest(FACE_THE_THREAT_QUEST_ID, d);
   const registered = scriptId ? getBossScript(scriptId)?.combatEntry : undefined;
   const family = (Object.keys(rooms) as (keyof typeof rooms)[]).find((key) =>

@@ -4,6 +4,20 @@ import { sourcesForContentPacks } from "../../shared/core/content-packs";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import type { CoreQuestSources } from "../../shared/dungeon/dungeon-quest-entry";
 import { rebuildWarrensQuestDecks } from "./quest-sources";
+import { FLESH_I_DESCRIPTION_ABILITY_CARD_ID, FLESH_I_SCRIPT_ID } from "../bosses/flesh/flesh-i";
+import { FACE_THE_THREAT_QUEST_ID } from "../../core/bosses/quest-bridge";
+
+export function warrensBossExpeditionRegion(d: DungeonState, questId: string): "warrens" | null {
+  return d.bossLocationSources &&
+    d.locationBossThreats &&
+    d.contentPacks?.includes("warrens") &&
+    questId === FACE_THE_THREAT_QUEST_ID &&
+    d.campaignLevel === 1 &&
+    d.activeBossThreatScriptId === FLESH_I_SCRIPT_ID &&
+    d.imminentThreatDescriptionCardId === FLESH_I_DESCRIPTION_ABILITY_CARD_ID
+    ? "warrens"
+    : null;
+}
 
 export function nextWarrensExpeditionDecks(
   d: DungeonState,
@@ -14,7 +28,7 @@ export function nextWarrensExpeditionDecks(
     throw new Error("地点切换需要已选 Warrens 包与完整核准目录（W-02）");
   const decks = rebuildWarrensQuestDecks(
     sourcesForContentPacks(coreSources, d.contentPacks),
-    quest.level,
+    quest.id === FACE_THE_THREAT_QUEST_ID ? (d.campaignLevel ?? 1) : quest.level,
     d.contentPacks,
     true,
   );

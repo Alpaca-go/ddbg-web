@@ -4,6 +4,7 @@ import { registerDungeonBattlePackHooks } from "../shared/core/dungeon-battle-pa
 import type { WarrensRoomTile } from "../../../data/src/warrens/tiles/room-tile-geometry";
 import { ensureSwinePrinceIBossScriptRegistered } from "./bosses/swine-prince/swine-prince-i";
 import { ensureFleshIBossScriptRegistered } from "./bosses/flesh/flesh-i";
+import { finishActiveFleshIBattle } from "./bosses/flesh/flesh-i-deploy";
 import {
   applyFleshIOneBodyBattleStart,
   moveOtherFleshPartsAtTurnEnd,
@@ -116,6 +117,7 @@ export function registerWarrensPackHooks(): void {
 
   registerDungeonBattlePackHooks({
     packId: "warrens",
+    finishBossBattle: finishActiveFleshIBattle,
     prepareBattleCatalog: prepareWormSquashBattleCatalog,
     patchDungeonOnBattleFinish: recordWormSquashKill,
     checkMonsterLevelAllowance: (d, spawn, card) => {
