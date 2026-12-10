@@ -22,7 +22,7 @@ import { resumeSkillOwnEffects } from "./battle-own-effects";
 import { compareCodeUnits } from "../core/stable-json";
 import { applySpikedPit } from "../../core/rooms/ruins-04-spiked-pit-battle";
 import { applyTemplarsSpikes } from "../../core/bosses/templars/templars-spikes";
-import { applyHeroTeleporterMoveStress } from "../../core/rooms/darkest-06-teleporters-battle";
+import { applyHeroAreaEntryEffects } from "./battle-hero-area-entry";
 import { readHeroPassiveDefence } from "./battle-skill-status";
 
 /** 持有 Balanced 的英雄决定是否少移 1；不改变原技能骰或其他位移意图。 */
@@ -269,7 +269,7 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
     }
     // 技能位移、怪物 Push/Pull 及连锁挤占使英雄进入或经过橙星区时逐步触发压力 +1。
     if (result.path.length > 0) {
-      const tele = applyHeroTeleporterMoveStress(pitState, intent.entityId, result.path, []);
+      const tele = applyHeroAreaEntryEffects(pitState, intent.entityId, result.path, []);
       if (tele.events.some((event) => event.type === "commandRefused")) return tele;
       next = tele.state.battle!;
       pitState = { ...state, battle: next };
@@ -289,7 +289,7 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
       )
       .sort((a, b) => compareCodeUnits(a.id, b.id));
     for (const displacedHero of crowdedHeroes) {
-      const tele = applyHeroTeleporterMoveStress(
+      const tele = applyHeroAreaEntryEffects(
         pitState,
         displacedHero.id,
         [displacedHero.areaId],

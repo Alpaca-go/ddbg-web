@@ -6,7 +6,7 @@ import {
   runPackAfterMonsterPositioned,
 } from "../core/pack-hooks";
 import { compareCodeUnits } from "../core/stable-json";
-import { applyHeroTeleporterMoveStress } from "../../core/rooms/darkest-06-teleporters-battle";
+import { applyHeroAreaEntryEffects } from "./battle-hero-area-entry";
 export { roomTileBattleAreas } from "./room-tile-areas";
 import { isMonsterSupportSkill } from "./battle-monster-support";
 import { isPyreCard } from "../../core/bosses/fanatic/pyre-skill";
@@ -340,7 +340,7 @@ export function moveMonsterToRange(
   };
   let positionedResult: ApplyResult = { state: next, events: [event] };
   if (displaced) {
-    const tele = applyHeroTeleporterMoveStress(
+    const tele = applyHeroAreaEntryEffects(
       positionedResult.state,
       displaced.entityId,
       [displaced.to],

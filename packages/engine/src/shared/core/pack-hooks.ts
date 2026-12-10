@@ -37,6 +37,12 @@ export type BattlePackHooks = {
   readonly selfShuffleExemptionCardId?: (state: GameState) => string | undefined;
   /** 位移落点后的额外区域伤害或状态触发（如 Cove Sharp Stones）。 */
   readonly afterEntityShuffled?: (state: GameState, entityId: string) => ApplyResult | null;
+  /** 英雄进入或经过区域后的效果，按已结算路径顺序处理。 */
+  readonly afterHeroEnteredAreas?: (
+    result: ApplyResult,
+    heroId: string,
+    path: readonly string[],
+  ) => ApplyResult;
   /** 怪物技能生命效果结算前调整伤害量（如 Warrens Infected Weaponry +3）。 */
   readonly adjustMonsterSkillHealthEffects?: (
     state: GameState,
@@ -185,6 +191,20 @@ export function runPackAfterMonsterSkillRecorded(
     if (hooks.afterMonsterSkillRecorded) {
       current = hooks.afterMonsterSkillRecorded(before, current, actorId, skillSlot, targetMode);
     }
+  }
+  return current;
+}
+
+export function runPackAfterHeroEnteredAreas(
+  result: ApplyResult,
+  heroId: string,
+  path: readonly string[],
+): ApplyResult {
+  let current = result;
+  for (const hooks of listRegisteredBattlePackHooks()) {
+    if (!hooks.afterHeroEnteredAreas) continue;
+    current = hooks.afterHeroEnteredAreas(current, heroId, path);
+    if (current.events.some((event) => event.type === "commandRefused")) return current;
   }
   return current;
 }

@@ -1,6 +1,6 @@
 import { monsterShuffleResist } from "../core/monster-defence";
 import { compareCodeUnits } from "../core/stable-json";
-import { applyHeroTeleporterMoveStress } from "../../core/rooms/darkest-06-teleporters-battle";
+import { applyHeroAreaEntryEffects } from "./battle-hero-area-entry";
 import { planSummonCrowding } from "../core/summon-crowding";
 import { distance, rejectBattleCommand } from "./battle";
 import type { BattleEntity, BattleState } from "./battle";
@@ -347,7 +347,7 @@ export function summonMonsterRulebook31(
     )
     .sort((a, b) => compareCodeUnits(a.id, b.id));
   for (const displacedHero of displacedHeroes) {
-    const tele = applyHeroTeleporterMoveStress(
+    const tele = applyHeroAreaEntryEffects(
       summonResult.state,
       displacedHero.id,
       [displacedHero.areaId],

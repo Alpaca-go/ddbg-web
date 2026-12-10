@@ -13,7 +13,7 @@ import { resolveBattlePressure } from "../core/pressure";
 import { triggerBattlePassive } from "./battle-passive";
 import { isSmallMonster } from "./battle-small";
 import { clearAncestorConditions } from "../../core/rooms/ruins-07-tomb-of-ancestor-battle";
-import { applyHeroTeleporterMoveStress } from "../../core/rooms/darkest-06-teleporters-battle";
+import { applyHeroAreaEntryEffects } from "./battle-hero-area-entry";
 import { templarsProductionCombatActive } from "../../core/bosses/templars/templars-i-deploy";
 
 export type MoveHeroCommand = {
@@ -130,7 +130,7 @@ export function moveHero(state: GameState, command: MoveHeroCommand): ApplyResul
       message: mustMove ? "消耗移动行动，下一行动必须离开无空间区域" : "消耗移动行动，只改变区域",
     },
   ];
-  const teleporter = applyHeroTeleporterMoveStress(next, actor.id, command.path, [
+  const teleporter = applyHeroAreaEntryEffects(next, actor.id, command.path, [
     ...events,
     ...passive.events,
   ]);

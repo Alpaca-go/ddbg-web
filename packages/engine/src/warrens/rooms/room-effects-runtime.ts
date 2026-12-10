@@ -8,6 +8,7 @@ import { gainNegativeQuirk } from "../../shared/core/conditions";
 import { statusProjection } from "../../shared/core/status";
 import type { SkillHealthEffect } from "../../core/heroes/hero-skill";
 import type { WarrensRoomReviewedEffect } from "../../../../data/src/warrens/rooms/room-effect-catalog";
+import { POISONOUS_WATERS } from "../../../../data/src/warrens/rooms/swine-prince-room";
 import { warrensMechanicsActive } from "../mechanics";
 import { readActiveWarrensRoomEffect, warrensRoomEffectActive } from "./room-active-effect";
 
@@ -76,6 +77,42 @@ function applyBlightToEntity(
       },
     ],
   };
+}
+
+export function applyPoisonousWaters(
+  result: ApplyResult,
+  heroId: string,
+  path: readonly string[],
+): ApplyResult {
+  const { state } = result;
+  const dungeon = state.dungeon;
+  const active = dungeon?.roomCards?.active;
+  const rule = POISONOUS_WATERS;
+  const hero = state.battle?.entities.find((entity) => entity.id === heroId);
+  if (
+    !warrensMechanicsActive(state) ||
+    dungeon?.bossExpeditionRegion !== "warrens" ||
+    active?.cardId !== rule.roomId ||
+    active.tileId !== rule.tileId ||
+    hero?.side !== "hero" ||
+    hero.dead
+  )
+    return result;
+
+  let current = result;
+  for (const area of path) {
+    if (!rule.areaIds.some((id) => id === area)) continue;
+    current = applyBlightToEntity(
+      current.state,
+      heroId,
+      rule.blightStacks,
+      rule.blightDuration,
+      "Poisonous Waters",
+      current.events,
+    );
+    if (current.events.some((event) => event.type === "commandRefused")) return current;
+  }
+  return current;
 }
 
 /** 位移结算时是否由怪物技能引起；无 shuffleContinuation 时不猜（R-048）。 */

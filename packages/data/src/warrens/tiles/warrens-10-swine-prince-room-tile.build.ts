@@ -1,8 +1,9 @@
 import { areas, edges, orangeStar, tile } from "./room-tile-geometry-helpers.build";
+import { POISONOUS_WATERS } from "../rooms/swine-prince-room";
 
 export const warrens10RoomTile = tile({
-  id: "room_tile:warrens:10",
-  roomId: "room:warrens:10",
+  id: POISONOUS_WATERS.tileId,
+  roomId: POISONOUS_WATERS.roomId,
   number: 10,
   name: "Swine Prince Room",
   geometryVerified: true,
@@ -12,7 +13,7 @@ export const warrens10RoomTile = tile({
   lootAreas: [],
   areas: areas([
     { id: "A", capacity: 3 },
-    { id: "B", capacity: 4 },
+    { id: "B", capacity: 5 },
     { id: "C", capacity: 3 },
     { id: "D", capacity: 3 },
     { id: "E", capacity: 4 },
@@ -26,6 +27,9 @@ export const warrens10RoomTile = tile({
   ),
   necroticFungusAreas: [],
   zeroCapacityAreas: [],
-  specialRegions: [orangeStar("E"), orangeStar("F")],
+  specialRegions: POISONOUS_WATERS.areaIds.map((areaId) => ({
+    ...orangeStar(areaId),
+    printedText: "Poisonous Waters 橙星",
+  })),
   wallNotes: ["Boss 面；原 I 并入 G；左下 L 形粗黑"],
 });

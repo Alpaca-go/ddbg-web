@@ -72,6 +72,10 @@ describe("Warrens 十二面板块几何（Kyries 2026-11-29 审阅稿）", () =>
     expect(cap(2, "J")).toBe(5);
     expect(cap(2, "K")).toBe(3);
     expect(cap(4, "G")).toBe(3);
+    expect(cap(10, "B")).toBe(5);
+    expect(
+      built.tiles.find((tile) => tile.number === 10)?.specialRegions.map((region) => region.areaId),
+    ).toEqual(["E", "F"]);
     expect(
       built.tiles
         .find((t) => t.number === 9)!

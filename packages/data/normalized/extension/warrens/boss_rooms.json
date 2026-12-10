@@ -33,15 +33,15 @@
         "page": 10
       },
       "verifiedEffect": {
-        "summary": "Poisonous Waters：英雄进入此处 → 1×［腐蚀］3t。",
-        "runtimeReady": false,
-        "effectAreaBinding": "pending"
+        "summary": "Poisonous Waters：英雄进入橙星区域 → 1×［腐蚀］3t。",
+        "runtimeReady": true,
+        "effectAreaBinding": "confirmed"
       },
       "classificationEvidence": [
         "印刷正文含独立一行「BOSS」（FRONT p10）",
         "标题解析为「10—Swine Prince Room」"
       ],
-      "pendingReview": ["Warrens Boss 房留待专属 Boss 刀核准；不得进入普通房间牌堆"]
+      "pendingReview": []
     },
     {
       "id": "room:warrens:11",

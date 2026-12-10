@@ -57,11 +57,18 @@ export const warrensRoomFileSchema = z
 export type WarrensNormalRoomCard = z.infer<typeof warrensNormalRoomCardSchema>;
 
 /** 与 #838 切片并用 `room:warrens:NN`（两位房间号）；raw 仍为 `room:warrens:pNNN` 页索引。 */
-const roomEffectSchema = z.strictObject({
-  summary: z.string().min(1),
-  runtimeReady: z.literal(false),
-  effectAreaBinding: z.literal("pending"),
-});
+const roomEffectSchema = z.discriminatedUnion("runtimeReady", [
+  z.strictObject({
+    summary: z.string().min(1),
+    runtimeReady: z.literal(false),
+    effectAreaBinding: z.literal("pending"),
+  }),
+  z.strictObject({
+    summary: z.string().min(1),
+    runtimeReady: z.literal(true),
+    effectAreaBinding: z.literal("confirmed"),
+  }),
+]);
 
 const roomSourceSchema = z.strictObject({
   front: z.literal(WARRENS_ROOM_FRONT),
@@ -82,7 +89,7 @@ export const warrensBossRoomCardSchema = z
     source: roomSourceSchema,
     verifiedEffect: roomEffectSchema.nullable(),
     classificationEvidence: z.array(z.string()).min(1),
-    pendingReview: z.array(z.string()).min(1),
+    pendingReview: z.array(z.string()),
   })
   .superRefine((card, ctx) => {
     const expected = `room:warrens:${String(card.number).padStart(2, "0")}`;

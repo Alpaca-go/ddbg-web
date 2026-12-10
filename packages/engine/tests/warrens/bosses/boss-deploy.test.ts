@@ -1,21 +1,25 @@
 import { expect, it } from "vitest";
-import { applyCommand, type GameState } from "../../../../src/shared/core/command";
-import { createCoreDungeonQuest } from "../../../../src/shared/dungeon/dungeon-quest-entry";
-import { readExpeditionRoomRegion } from "../../../../src/shared/dungeon/expedition-room-catalog";
-import { nextExpeditionLocationDecks } from "../../../../src/shared/hamlet/hamlet-location-embark";
-import { FACE_EMBARK_LAYOUT_PLACED } from "../../../../src/core/bosses/face-the-threat-embark-runtime";
-import { FACE_THE_THREAT_QUEST_ID } from "../../../../src/core/bosses/quest-bridge";
+import { applyCommand, type GameState } from "../../../src/shared/core/command";
+import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
+import { readExpeditionRoomRegion } from "../../../src/shared/dungeon/expedition-room-catalog";
+import { nextExpeditionLocationDecks } from "../../../src/shared/hamlet/hamlet-location-embark";
+import { FACE_EMBARK_LAYOUT_PLACED } from "../../../src/core/bosses/face-the-threat-embark-runtime";
+import { FACE_THE_THREAT_QUEST_ID } from "../../../src/core/bosses/quest-bridge";
 import {
-  FLESH_I_DESCRIPTION_ABILITY_CARD_ID,
   FLESH_I_ONE_BODY_POOL_ID,
   FLESH_I_SCRIPT_ID,
   fleshIBossScript,
-} from "../../../../src/warrens/bosses/flesh/flesh-i";
-import { withWarrensQuestSources } from "../../../../src/warrens/quests/quest-sources";
-import { coreQuestSources } from "../../../helpers/core-quest";
-import { naturalParty } from "../../../helpers/natural-quest";
+} from "../../../src/warrens/bosses/flesh/flesh-i";
+import {
+  swinePrinceIBossScript,
+  SWINE_PRINCE_I_SCRIPT_ID,
+} from "../../../src/warrens/bosses/swine-prince/swine-prince-i";
+import { withWarrensQuestSources } from "../../../src/warrens/quests/quest-sources";
+import { coreQuestSources } from "../../helpers/core-quest";
+import { naturalParty } from "../../helpers/natural-quest";
+import { fixedDamageResolution } from "../../../src/shared/battle/battle-fixed-damage";
 
-function pendingFleshRoom(): GameState {
+function pendingBossRoom(boss = fleshIBossScript): GameState {
   const game = createCoreDungeonQuest(
     7,
     "quest:warrens:p001",
@@ -36,8 +40,8 @@ function pendingFleshRoom(): GameState {
       campaignLevel: 1,
       position,
       pending: null,
-      activeBossThreatScriptId: FLESH_I_SCRIPT_ID,
-      imminentThreatDescriptionCardId: FLESH_I_DESCRIPTION_ABILITY_CARD_ID,
+      activeBossThreatScriptId: boss.id,
+      imminentThreatDescriptionCardId: boss.combatEntry!.descriptionAbilityCardId,
       locationBossThreats: true,
       bossLocationSources: true,
       bossExpeditionRegion: "warrens",
@@ -50,8 +54,8 @@ function pendingFleshRoom(): GameState {
       questDistribution: { ...d.questDistribution!, questId: FACE_THE_THREAT_QUEST_ID },
       faceTheThreatEmbarkPlan: {
         questId: FACE_THE_THREAT_QUEST_ID,
-        resolvedScriptId: FLESH_I_SCRIPT_ID,
-        combatEntry: fleshIBossScript.combatEntry!,
+        resolvedScriptId: boss.id,
+        combatEntry: boss.combatEntry!,
         layoutWiringHold: FACE_EMBARK_LAYOUT_PLACED,
         roomPlacement: "edgeRooms",
       },
@@ -71,7 +75,7 @@ function pendingFleshRoom(): GameState {
 }
 
 it("11 号目标房通过公开命令部署，开战补齐部位，胜利后回地图并记录击败", () => {
-  const initial = pendingFleshRoom();
+  const initial = pendingBossRoom();
   const d = initial.dungeon!;
   expect(readExpeditionRoomRegion(d)).toBe("warrens");
   const deployed = applyCommand(initial, { type: "prepareDungeonBattle" });
@@ -139,7 +143,7 @@ it("11 号目标房通过公开命令部署，开战补齐部位，胜利后回�
 });
 
 it("迫近威胁身份不符时拒绝部署且保留原状态", () => {
-  const initial = pendingFleshRoom();
+  const initial = pendingBossRoom();
   const mismatched = {
     ...initial,
     dungeon: { ...initial.dungeon!, imminentThreatDescriptionCardId: "boss_ability:warrens:p007" },
@@ -147,4 +151,77 @@ it("迫近威胁身份不符时拒绝部署且保留原状态", () => {
   const result = applyCommand(mismatched, { type: "prepareDungeonBattle" });
   expect(result.state).toBe(mismatched);
   expect(result.events).toEqual([expect.objectContaining({ type: "commandRefused" })]);
+});
+
+it("10 号房部署 Prince 与 Wilbur，英雄经过 E、F 分别获得一次腐蚀", () => {
+  const initial = pendingBossRoom(swinePrinceIBossScript);
+  const deployed = applyCommand(initial, { type: "prepareDungeonBattle" });
+  expect(deployed.events.filter((event) => event.type === "commandRefused")).toEqual([]);
+  expect(deployed.state.dungeon?.roomCards?.active?.tileId).toBe("room_tile:warrens:10");
+  const started = applyCommand(deployed.state, { type: "startBattle" });
+  expect(started.events.filter((event) => event.type === "commandRefused")).toEqual([]);
+  expect(started.state.dungeon?.bossCombatThreatCeased).toBe(SWINE_PRINCE_I_SCRIPT_ID);
+  const battle = started.state.battle!;
+  expect(battle.areas.find((area) => area.id === "B")?.capacity).toBe(5);
+  expect(battle.entities.filter((entity) => entity.side === "monster")).toMatchObject([
+    { id: "swine-prince", areaId: "B", stance: "aggressive", stanceSlots: 2 },
+    { areaId: "B", stance: "ranged", stanceSlots: 1 },
+  ]);
+  expect(battle.encounter?.deck.filter((side) => side === "monster")).toHaveLength(3);
+  const hero = battle.entities.find((entity) => entity.hero === "HIGHWAYMAN")!;
+  const state: GameState = {
+    ...started.state,
+    battle: {
+      ...battle,
+      encounter: {
+        ...battle.encounter!,
+        turn: { type: "hero", actorId: hero.id, actions: 2, usedSkillIds: [] },
+      },
+    },
+  };
+  const moved = applyCommand(state, { type: "moveHero", actorId: hero.id, path: ["E", "F"] });
+  expect(moved.events.filter((event) => event.type === "commandRefused")).toEqual([]);
+  expect(moved.state.battle!.entities.find((entity) => entity.id === hero.id)).toMatchObject({
+    areaId: "F",
+    wounds: hero.wounds,
+    statusStacks: [
+      { kind: "blight", amount: 1, remaining: 3 },
+      { kind: "blight", amount: 1, remaining: 3 },
+    ],
+  });
+  expect(moved.state.battle!.rngCursor).toBe(battle.rngCursor);
+
+  const prepared: GameState = {
+    ...state,
+    battle: {
+      ...state.battle!,
+      shuffleIntents: [
+        {
+          entityId: hero.id,
+          relativeToId: "swine-prince",
+          move: { direction: "pull", distance: 1 },
+        },
+      ],
+      shuffleContinuation: {
+        type: "heroSkillResolved",
+        actorId: hero.id,
+        roll: null,
+        message: "结算位移",
+        resolution: fixedDamageResolution(hero, hero.skillIds[0]!),
+      },
+    },
+  };
+  const pending = applyCommand(prepared, { type: "resolveShuffles" });
+  const shuffled = pending.pendingChoice
+    ? applyCommand(pending.state, {
+        type: "resolveChoice",
+        choiceId: pending.pendingChoice.id,
+        optionId: "E",
+      })
+    : pending;
+  expect(shuffled.events.filter((event) => event.type === "commandRefused")).toEqual([]);
+  expect(shuffled.state.battle!.entities.find((entity) => entity.id === hero.id)).toMatchObject({
+    areaId: "E",
+    statusStacks: [{ kind: "blight", amount: 1, remaining: 3 }],
+  });
 });

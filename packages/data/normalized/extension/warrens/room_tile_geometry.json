@@ -2165,7 +2165,7 @@
         },
         {
           "id": "B",
-          "capacity": 4,
+          "capacity": 5,
           "elevation": "normal"
         },
         {
@@ -2281,7 +2281,7 @@
           "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
-          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "printedText": "Poisonous Waters 橙星",
           "runtimeReady": false
         },
         {
@@ -2289,7 +2289,7 @@
           "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
-          "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
+          "printedText": "Poisonous Waters 橙星",
           "runtimeReady": false
         }
       ],

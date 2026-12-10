@@ -4,7 +4,7 @@ import { registerDungeonBattlePackHooks } from "../shared/core/dungeon-battle-pa
 import type { WarrensRoomTile } from "../../../data/src/warrens/tiles/room-tile-geometry";
 import { ensureSwinePrinceIBossScriptRegistered } from "./bosses/swine-prince/swine-prince-i";
 import { ensureFleshIBossScriptRegistered } from "./bosses/flesh/flesh-i";
-import { finishActiveFleshIBattle } from "./bosses/flesh/flesh-i-deploy";
+import { finishActiveWarrensBossBattle } from "./bosses/boss-deploy";
 import {
   applyFleshIOneBodyBattleStart,
   moveOtherFleshPartsAtTurnEnd,
@@ -30,6 +30,7 @@ import {
   applyWarrensFoulThroneBattleStart,
   applyWarrensInfectedWeaponryBleed,
   applyWarrensSewageOrWater,
+  applyPoisonousWaters,
   beginMonsterTurnWarrensRottenFood,
 } from "./rooms/room-effects-runtime";
 import { resolveWarrensRoomTurnEnd } from "./rooms/encounter";
@@ -45,6 +46,7 @@ export function registerWarrensPackHooks(): void {
   registerBattlePackHooks({
     packId: "warrens",
     afterEntityShuffled: (state, entityId) => applyWarrensSewageOrWater(state, entityId, true),
+    afterHeroEnteredAreas: applyPoisonousWaters,
     adjustMonsterSkillHealthEffects: adjustWarrensMonsterSkillHealthEffects,
     afterMonsterSkillRecorded: (before, result, actorId, skillSlot, targetMode) => {
       if (skillSlot < 0) return result;
@@ -117,7 +119,7 @@ export function registerWarrensPackHooks(): void {
 
   registerDungeonBattlePackHooks({
     packId: "warrens",
-    finishBossBattle: finishActiveFleshIBattle,
+    finishBossBattle: finishActiveWarrensBossBattle,
     prepareBattleCatalog: prepareWormSquashBattleCatalog,
     patchDungeonOnBattleFinish: recordWormSquashKill,
     checkMonsterLevelAllowance: (d, spawn, card) => {
