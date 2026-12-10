@@ -155,7 +155,7 @@ export function switchExpansionActPools(
   if (afterIssue) return blocked(afterIssue);
   const createHigher =
     location === "cove" ? createCoveHigherMonsterPoolState : createWealdHigherMonsterPoolState;
-  // Warrens 高等级出征开放前，在村庄切换到遗迹怪物池。
+  // Warrens 回村升幕时先使用遗迹怪物池，选定下趟任务后再重建地点牌堆。
   const higher =
     location === "warrens"
       ? { cards: monsterPool.cards, location: "ruins" as const }

@@ -25,7 +25,9 @@ describe("Warrens II／III 任务印刷目录", () => {
   });
 
   it("II 级按印核分布与 XP 发布，Mapping the Sewers 已完成规则核对", () => {
-    expect(built.cards.every((c) => c.runtimeReady === false)).toBe(true);
+    expect(built.cards.filter((c) => c.runtimeReady).map((c) => c.id)).toEqual([
+      "quest:warrens:p009",
+    ]);
     const mapping = built.cards.find((c) => c.id === "quest:warrens:p009")!;
     expect(mapping).toMatchObject({
       rulesVerified: true,

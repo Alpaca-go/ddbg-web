@@ -43,7 +43,10 @@ import {
   beginMonsterTurnWarrensRottenFood,
 } from "./rooms/room-effects-runtime";
 import { resolveWarrensRoomTurnEnd } from "./rooms/encounter";
-import { WARRENS_LEVEL_ONE_MONSTER_INSTANCES } from "./monsters/monster-pool";
+import {
+  WARRENS_LEVEL_ONE_MONSTER_INSTANCES,
+  WARRENS_LEVEL_TWO_MONSTER_INSTANCES,
+} from "./monsters/monster-pool";
 import { prepareWormSquashBattleCatalog, recordWormSquashKill } from "./quests/p004-worm-squash";
 
 export function registerWarrensBosses() {
@@ -119,14 +122,14 @@ export function registerWarrensPackHooks(): void {
       return clearVvulfCompanions(flesh.result, flesh.ids);
     },
     onTurnStartAfterStatus: (result, actorId) =>
-      result.state.dungeon?.monsterPool?.warrensSourceVersion === "mixed-v1"
+      result.state.dungeon?.monsterPool?.warrensSourceVersion !== undefined
         ? beginMonsterTurnWarrensRottenFood(result, actorId)
         : null,
     // Retain the historical turn-start result for saves predating formal Warrens expeditions.
     beforeFinishTurnStart: (result, { actorId }) =>
       usesFleshIRoomSetup(result.state) ||
       usesSwinePrinceRoomSetup(result.state) ||
-      result.state.dungeon?.monsterPool?.warrensSourceVersion === "mixed-v1"
+      result.state.dungeon?.monsterPool?.warrensSourceVersion !== undefined
         ? null
         : (beginMonsterTurnWarrensRottenFood(result, actorId) ?? result),
     onFinishTurnEarly: (state, actorId, events) => {
@@ -146,11 +149,16 @@ export function registerWarrensPackHooks(): void {
     prepareBattleCatalog: prepareWormSquashBattleCatalog,
     patchDungeonOnBattleFinish: recordWormSquashKill,
     checkMonsterLevelAllowance: (d, spawn, card) => {
+      const version = d.monsterPool?.warrensSourceVersion;
+      const instances =
+        version === "level-two-v1"
+          ? WARRENS_LEVEL_TWO_MONSTER_INSTANCES
+          : WARRENS_LEVEL_ONE_MONSTER_INSTANCES;
       if (
         !warrensPackSelected(d.contentPacks) ||
         d.monsterPool?.location !== "warrens" ||
-        d.monsterPool.warrensSourceVersion !== "mixed-v1" ||
-        !WARRENS_LEVEL_ONE_MONSTER_INSTANCES.some(
+        version === undefined ||
+        !instances.some(
           (instance) =>
             instance.instanceId === spawn.instanceId &&
             instance.cardId === card.id &&
@@ -159,7 +167,9 @@ export function registerWarrensPackHooks(): void {
         )
       )
         return null;
-      return { kind: "local", expectedLevel: 1, higherApproved: false };
+      return version === "level-two-v1"
+        ? { kind: "local", expectedLevel: 2, higherApproved: true }
+        : { kind: "local", expectedLevel: 1, higherApproved: false };
     },
     selectRoomTile: (d, roomCard, tileId) => {
       const warrensCard = warrensRoomCardFromUnknown(roomCard);

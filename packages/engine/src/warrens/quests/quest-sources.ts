@@ -18,9 +18,13 @@ import { warrensQuestDefinitions } from "../../../../data/src/warrens/quests/que
 import type { CoreQuestSources } from "../../shared/dungeon/dungeon-quest-entry";
 import {
   buildWarrensLevelOneCombatCatalog,
+  approvedWarrensCombatCard,
   withWarrensMonsterSources,
 } from "../monsters/monster-sources";
-import { createWarrensLevelOneMonsterPoolState } from "../monsters/monster-pool";
+import {
+  createWarrensMonsterPoolState,
+  WARRENS_LEVEL_TWO_MONSTER_INSTANCES,
+} from "../monsters/monster-pool";
 
 export function rebuildWarrensQuestDecks(
   selected: CoreQuestSources,
@@ -29,8 +33,13 @@ export function rebuildWarrensQuestDecks(
   localMonsters?: true,
 ) {
   const local = selected.warrens;
-  if (level !== 1 || !packs?.includes("warrens") || !local?.curios)
-    throw new Error("Warrens 地点来源需要已选内容包、I 级任务与完整核准目录");
+  if (
+    (level !== 1 && level !== 2) ||
+    !packs?.includes("warrens") ||
+    !local?.curios ||
+    (level === 2 && !localMonsters)
+  )
+    throw new Error("Warrens 地点来源需要已选内容包、已核准任务等级与完整目录");
   const commonIds = new Set(
     selected.monsters
       .filter((card) => card.location === "common" && card.level === level)
@@ -42,11 +51,17 @@ export function rebuildWarrensQuestDecks(
     new Set(common.map((card) => card.id)).size !== commonIds.size
   )
     throw new Error("Warrens 通用战斗来源缺失或重复");
-  const pool = createWarrensLevelOneMonsterPoolState({
+  const pool = createWarrensMonsterPoolState({
     contentPacks: packs,
     core: selected.monsters,
+    level,
   });
-  const localCatalog = localMonsters ? buildWarrensLevelOneCombatCatalog() : [];
+  const localCatalog =
+    level === 2
+      ? WARRENS_LEVEL_TWO_MONSTER_INSTANCES.map(({ cardId }) => approvedWarrensCombatCard(cardId))
+      : localMonsters
+        ? buildWarrensLevelOneCombatCatalog()
+        : [];
   const localIds = new Set(localCatalog.map((card) => card.id));
   return {
     catalog: {
@@ -56,7 +71,8 @@ export function rebuildWarrensQuestDecks(
         : common,
     },
     curios: locationCurioPool(selected.curios, { location: "warrens", cards: local.curios }),
-    monsterPool: localMonsters ? { ...pool, warrensSourceVersion: "mixed-v1" as const } : pool,
+    monsterPool:
+      level === 1 && localMonsters ? { ...pool, warrensSourceVersion: "mixed-v1" as const } : pool,
   };
 }
 

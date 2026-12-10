@@ -206,7 +206,7 @@
       },
       "pendingConfirmation": [],
       "rulesVerified": true,
-      "runtimeReady": false
+      "runtimeReady": true
     },
     {
       "id": "quest:warrens:p010",

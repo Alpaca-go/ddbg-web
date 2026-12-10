@@ -1,5 +1,9 @@
 import { ruinsMonsterPoolThrough } from "../../../../data/src/core/monsters/monster-pool";
-import { WARRENS_LEVEL_ONE_MONSTER_INSTANCES } from "../../warrens/monsters/monster-pool";
+import {
+  WARRENS_LEVEL_ONE_MONSTER_INSTANCES,
+  WARRENS_LEVEL_TWO_MONSTER_INSTANCES,
+  warrensCommonMonsterInstances,
+} from "../../warrens/monsters/monster-pool";
 import {
   monsterPoolCatalogSchema,
   ruinsMonsterPool,
@@ -30,7 +34,7 @@ export type MonsterPoolDeckState = {
   readonly coveMonsterLevel?: 2 | 3;
   readonly wealdSourceVersion?: "higher-v1";
   readonly wealdMonsterLevel?: 2 | 3;
-  readonly warrensSourceVersion?: "mixed-v1";
+  readonly warrensSourceVersion?: "mixed-v1" | "level-two-v1";
   readonly monsterDrawScope?: MonsterDrawScope;
   readonly permanentlyRemovedCombatCardIds?: readonly string[];
 };
@@ -47,9 +51,12 @@ export function combatCardIdForPoolInstance(
 ): string | undefined {
   if (pool.location === "weald" || pool.location === "cove" || pool.location === "warrens") {
     try {
-      return monsterPoolInstances(pool, pool.wealdMonsterLevel ?? pool.coveMonsterLevel ?? 1).find(
-        (entry) => entry.instanceId === instanceId,
-      )?.cardId;
+      return monsterPoolInstances(
+        pool,
+        pool.wealdMonsterLevel ??
+          pool.coveMonsterLevel ??
+          (pool.warrensSourceVersion === "level-two-v1" ? 2 : 1),
+      ).find((entry) => entry.instanceId === instanceId)?.cardId;
     } catch {
       return undefined;
     }
@@ -96,17 +103,17 @@ function monsterPoolInstances(pool: MonsterPoolDeckState, maxLevel: number) {
       pool.coveMonsterLevel !== undefined ||
       pool.wealdSourceVersion !== undefined ||
       pool.wealdMonsterLevel !== undefined ||
-      (pool.warrensSourceVersion !== undefined && pool.warrensSourceVersion !== "mixed-v1")
+      (pool.warrensSourceVersion !== undefined &&
+        pool.warrensSourceVersion !== "mixed-v1" &&
+        pool.warrensSourceVersion !== "level-two-v1")
     )
       throw new Error("Warrens 怪物池不能携带扩展地点版本字段");
-    if (maxLevel !== 1) throw new Error("Warrens 怪物池仅支持 I 级出征");
+    const level = pool.warrensSourceVersion === "level-two-v1" ? 2 : 1;
+    if (maxLevel !== level) throw new Error("Warrens 怪物池与出征等级不匹配");
     const core = monsterPoolCatalogSchema.parse(pool.cards);
-    const commonIds = new Set(
-      core
-        .filter((card) => card.location === "common" && card.level === maxLevel)
-        .map((card) => card.combatCardId),
-    );
-    const common = ruinsMonsterPool(core, maxLevel).filter((entry) => commonIds.has(entry.cardId));
+    const common = warrensCommonMonsterInstances(core, level);
+    if (pool.warrensSourceVersion === "level-two-v1")
+      return [...common, ...WARRENS_LEVEL_TWO_MONSTER_INSTANCES];
     return pool.warrensSourceVersion === "mixed-v1"
       ? [...common, ...WARRENS_LEVEL_ONE_MONSTER_INSTANCES]
       : common;

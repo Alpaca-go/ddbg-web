@@ -1,5 +1,12 @@
 # Warrens 开发计划
 
+## 2026-12-10 II 级怪物牌堆与 Mapping the Sewers
+
+- Standard／Radiant 战役可在 I→II 升幕后从村庄抽选 Warrens 任务正面 p9《Mapping the Sewers》。按核心规则书第 15 页处理房间探索，累计每清 2 间房得 1 XP，最多计 6 间房。正式升幕命令记录 II 级任务池版本，既有命令按原任务池和随机数游标重放。
+- 按 Warrens 规则书第 3 页构建 II 级普通怪物牌堆。当地牌为中型参考卡正面 p16／17，分别调用大型战斗卡正面 p8 Large Carrion Eater 和 p1 Swinetaur，两张均从进攻端占两格。通用怪物按 II 级纳入，地点继续使用 Warrens 房卡和奇物。
+- 明亮模式种子 13 从 Vvulf I 回村存档分两路验证升幕。历史命令仍进入遗迹，新命令可抽到 p9，检查两张当地实例和同级通用实例，并实际部署 Swinetaur。清 3 间房回村发放 1 XP，出征和回村均严格重放。33 个定向文件共 149 项通过，既有两条 Warrens 浏览器冒烟无重试通过。类型检查、lint 和生产构建通过，构建仍有大分块警告。
+- 下一步处理 p6《Ringleaders》的 09 号目标房。印刷文字要求部署 III 级 Swine Skiver、Large Carrion Eater，并用一只随机普通或小型怪物补满姿态。击杀 Swine Skiver 时立即结束战斗，并按击杀计 XP。先核对指定怪物的部署顺序与 Large Carrion Eater 的牌堆归属，再接 p7、p8 和 p10 的专属规则。II 级 Warrens Boss、III 级内容及 Stygian 另行接线。
+
 ## 2026-12-10 I 幕连续战役验收与 II 级印核
 
 - 明亮模式种子 13 从首趟抽选出发，用 468 条公开命令结算两趟普通出征、击败 Brigand Vvulf I、回村领 3 XP、升幕并从村庄进入首趟 II 级遗迹任务。回归分别在 Face the Threat 出征、Boss 回村领完 XP、II 级出征时严格重放累积日志，三处均从实际命令状态接续。

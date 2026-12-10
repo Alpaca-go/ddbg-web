@@ -5,6 +5,10 @@ import {
 } from "../../../../data/src/shared/quests/basic-quests";
 import type { QuestStart } from "../../../../data/src/shared/quest-save";
 import { applyCommand, type Command } from "../../../src/shared/core/command";
+import {
+  combatCardIdForPoolInstance,
+  dungeonMonsterPoolThrough,
+} from "../../../src/shared/core/monster-pool-runtime";
 import { createCampaignQuest } from "../../../src/shared/hamlet/campaign-entry";
 import { drawInitialQuestOffers } from "../../../src/shared/hamlet/initial-quest-draw";
 import { createCompactQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
@@ -24,7 +28,13 @@ const packs = ["core", "warrens"] as const;
 const sources = withWarrensQuestSources(coreQuestSources);
 const version = CURRENT_WARRENS_LEVEL_ONE_QUESTS;
 const drawMode = "hamlet-quest-draw:split-ruins-warrens";
-const preferred = ["quest:p019", "quest:warrens:p001", "quest:warrens:p002", "quest:warrens:p005"];
+const preferred = [
+  "quest:p019",
+  "quest:warrens:p009",
+  "quest:warrens:p001",
+  "quest:warrens:p002",
+  "quest:warrens:p005",
+];
 const pick = (offers: readonly string[]) =>
   (preferred.find((id) => offers.includes(id)) ??
     offers.find((id) => id !== "quest:warrens:p003") ??
@@ -126,6 +136,8 @@ it("公开命令完成两趟普通出征、击败 Vvulf 并进入 II 幕，完�
     hamletReturn: { phase: "complete" },
   });
   reload();
+  const beforeAdvance = game;
+  const bossLogLength = log.length;
   step({ type: "advanceRuinsAct" });
   game = prepareHamletDay(game, log, WEALD_NATURAL_ACT_TWO_CAMPAIGN_DRIVE);
   embark();
@@ -143,5 +155,77 @@ it("公开命令完成两趟普通出征、击败 Vvulf 并进入 II 幕，完�
       campaignLevel: 1,
     }),
   );
+  reload();
+
+  game = beforeAdvance;
+  log.length = bossLogLength;
+  step({ type: "advanceRuinsAct", warrensLevelTwoQuests: true });
+  game = prepareHamletDay(game, log, WEALD_NATURAL_ACT_TWO_CAMPAIGN_DRIVE);
+  embark();
+  expect(game.dungeon).toMatchObject({
+    campaignLevel: 2,
+    questDistribution: { questId: "quest:warrens:p009" },
+    monsterPool: { location: "warrens", warrensSourceVersion: "level-two-v1" },
+  });
+  const pool = game.dungeon!.monsterPool!;
+  const instances = dungeonMonsterPoolThrough(pool, 2);
+  const local = instances.filter(({ instanceId }) =>
+    instanceId.startsWith("monster-deck:warrens:"),
+  );
+  expect(local).toEqual([
+    expect.objectContaining({
+      instanceId: "monster-deck:warrens:p016",
+      cardId: "monster_large:warrens:p008",
+      edge: "front",
+      stanceSlots: 2,
+    }),
+    expect.objectContaining({
+      instanceId: "monster-deck:warrens:p017",
+      cardId: "monster_large:warrens:p001",
+      edge: "front",
+      stanceSlots: 2,
+    }),
+  ]);
+  for (const instance of instances) {
+    expect(combatCardIdForPoolInstance(pool, instance.instanceId)).toBe(instance.cardId);
+    expect(
+      game.dungeon!.battleCatalog!.monsters.find(({ id }) => id === instance.cardId)?.level,
+    ).toBe(2);
+  }
+  reload();
+  const deployed = new Set<string>();
+  const mapping = naturalQuest(seed, "quest:warrens:p009", true, sources, 2, {
+    continueFrom: game,
+    survival: true,
+    emergencyHeal: true,
+    handleDeaths: true,
+    preferStagecoachRevival: true,
+    restThreshold: 4,
+    heroAction: useCombatProvisions,
+    allTrinkets: true,
+    observe(state, command) {
+      if (command.type === "startDungeonBattle") {
+        for (const entity of state.battle?.entities ?? [])
+          if (entity.monsterCardId) deployed.add(entity.monsterCardId);
+      }
+    },
+  });
+  expect(mapping.stopReason).toBeNull();
+  expect(mapping.state.dungeon?.campaignFailure).toBeUndefined();
+  expect(mapping.state.dungeon?.questSummary).toMatchObject({
+    clearedRoomIds: ["B", "C", "E"],
+    xpPerHero: 1,
+  });
+  expect(deployed).toContain("monster_large:warrens:p001");
+  log.push(...mapping.commands);
+  game = prepareHamlet(mapping.state, log, WEALD_NATURAL_ACT_TWO_CAMPAIGN_DRIVE);
+  expect(game.dungeon?.questSummary).toMatchObject({
+    questId: "quest:warrens:p009",
+    awarded: true,
+  });
+  expect(game.dungeon?.completedRegularQuests).toContainEqual({
+    campaignLevel: 2,
+    questId: "quest:warrens:p009",
+  });
   reload();
 }, 60_000);

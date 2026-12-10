@@ -4,7 +4,6 @@ import { skillBelongsToFormalHero } from "../core/formal-roster-catalog";
 import {
   asQuestMapPairingQuest,
   basicQuests,
-  formalWarrensLevelOneQuestIds,
 } from "../../../../data/src/shared/quests/basic-quests";
 import { pickEmbarkQuestMapLayout } from "../../../../data/src/shared/quests/quest-map-pairing";
 import { sandboxExpeditionEmbarkBlockReason } from "../../../../data/src/shared/quests/quest-map-pairing";
@@ -16,6 +15,7 @@ import {
   legalHamletQuestDrawModes,
   remainingQuestIdsForLocationDeck,
   remainingQuestIdsSinglePool,
+  questIdsForLocationDeck,
   type HamletQuestDrawOptionId,
 } from "./hamlet-location-quest-draw";
 import type { BasicQuestId } from "../../../../data/src/shared/quests/basic-quests";
@@ -331,6 +331,7 @@ export function offerNextQuest(state: GameState): ApplyResult {
         discarded,
         d.wealdHigherQuestOffers,
         d.warrensLevelOneQuests,
+        d.warrensLevelTwoQuests,
       ),
     );
     if (!allRemaining.length)
@@ -347,6 +348,7 @@ export function offerNextQuest(state: GameState): ApplyResult {
       discarded,
       d.wealdHigherQuestOffers,
       d.warrensLevelOneQuests,
+      d.warrensLevelTwoQuests,
     );
     if (!modes.length)
       return rejectBattleCommand(
@@ -364,6 +366,7 @@ export function offerNextQuest(state: GameState): ApplyResult {
         discarded,
         d.wealdHigherQuestOffers,
         d.warrensLevelOneQuests,
+        d.warrensLevelTwoQuests,
       );
       if ("reason" in drawn) return rejectBattleCommand(state, drawn.reason);
       return presentHamletNextQuestOffer(state, d, campaignLevel, drawn.offers, drawn.cursor);
@@ -434,6 +437,7 @@ export function chooseHamletQuestDrawMode(
     discarded,
     d.wealdHigherQuestOffers,
     d.warrensLevelOneQuests,
+    d.warrensLevelTwoQuests,
   );
   if ("reason" in drawn) return rejectBattleCommand(state, drawn.reason);
   const { pending: _pending, ...dungeonBase } = d;
@@ -472,10 +476,17 @@ export function chooseNextQuest(
   const quest = basicQuests.find((q) => q.id === optionId);
   const campaignLevel = readCampaignLevel(d);
   if (!quest) return rejectBattleCommand(state, "未知任务，未出征");
-  if (
+  const warrensQuestAllowed =
     quest.expeditionRegion === "warrens" &&
-    !formalWarrensLevelOneQuestIds(d.warrensLevelOneQuests).some((id) => id === quest.id)
-  )
+    questIdsForLocationDeck(
+      "warrens",
+      campaignLevel,
+      d.contentPacks,
+      undefined,
+      d.warrensLevelOneQuests,
+      d.warrensLevelTwoQuests,
+    ).includes(quest.id);
+  if (quest.expeditionRegion === "warrens" && !warrensQuestAllowed)
     return rejectBattleCommand(state, "Warrens 任务未获当前战役的正式出征准入");
   const locationBlock = sandboxExpeditionEmbarkBlockReason(
     quest.expeditionRegion,
@@ -484,7 +495,7 @@ export function chooseNextQuest(
     d.wealdHigherQuestOffers,
     d.mode,
   );
-  if (locationBlock) return rejectBattleCommand(state, locationBlock);
+  if (locationBlock && !warrensQuestAllowed) return rejectBattleCommand(state, locationBlock);
   const faceEmbark = resolveFaceTheThreatEmbarkForChoose(state, optionId);
   if (faceEmbark.kind === "refused") return faceEmbark.result;
   if (!isFaceTheThreatQuestId(quest.id) && quest.level !== campaignLevel)
@@ -538,6 +549,7 @@ export function chooseNextQuest(
   const next = {
     ...(d.wealdHigherQuestOffers ? { wealdHigherQuestOffers: d.wealdHigherQuestOffers } : {}),
     ...(d.warrensLevelOneQuests ? { warrensLevelOneQuests: d.warrensLevelOneQuests } : {}),
+    ...(d.warrensLevelTwoQuests ? { warrensLevelTwoQuests: true as const } : {}),
     ...(d.warrensLevelOneBosses ? { warrensLevelOneBosses: true as const } : {}),
     ...(d.warrensVvulfI ? { warrensVvulfI: true as const } : {}),
     ...(quest.id === "quest:weald:p015" ? { whisperingWoodsQuest: true as const } : {}),

@@ -119,7 +119,17 @@ export function QuestSummaryPanel({
                 <div data-testid="ruins-act-advance">
                   <button
                     disabled={!!pendingChoice || readiness?.kind !== "ready"}
-                    onClick={() => dispatch({ type: "advanceRuinsAct" })}
+                    onClick={() =>
+                      dispatch({
+                        type: "advanceRuinsAct",
+                        ...(d.campaignLevel === 1 &&
+                        d.warrensLevelOneQuests &&
+                        d.contentPacks?.includes("warrens") &&
+                        d.mode !== "stygian"
+                          ? { warrensLevelTwoQuests: true }
+                          : {}),
+                      })
+                    }
                   >
                     推进战役至{(d.campaignLevel ?? 1) + 1}级
                   </button>

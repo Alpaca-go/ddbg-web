@@ -438,7 +438,7 @@ type BaseCommand =
   | { readonly type: "deployDarkestOrdinaryEncounter" }
   | { readonly type: "offerNextQuest" }
   | { readonly type: "advanceCampaignLevel" }
-  | { readonly type: "advanceRuinsAct" }
+  | { readonly type: "advanceRuinsAct"; readonly warrensLevelTwoQuests?: true | undefined }
   | { readonly type: "enterDarkestDungeon" }
   | SetActiveBossThreatCommand
   | EstablishImminentThreatCommand
@@ -729,7 +729,8 @@ function dispatchCommand(
       : rejectBattleCommand(state, "请先选择下一任务");
   if (command.type === "offerNextQuest") return offerNextQuest(state);
   if (command.type === "advanceCampaignLevel") return advanceCampaignLevel(state);
-  if (command.type === "advanceRuinsAct") return advanceRuinsAct(state);
+  if (command.type === "advanceRuinsAct")
+    return advanceRuinsAct(state, command.warrensLevelTwoQuests);
   if (command.type === "enterDarkestDungeon") return enterDarkestDungeon(state);
   if (command.type === "establishImminentThreat") return establishImminentThreat(state, command);
   if (command.type === "drawImminentThreatAfterActAdvance")

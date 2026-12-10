@@ -112,7 +112,7 @@ const rows = [
   ],
 ] as const;
 
-/** 印刷数据批；专属运行时未接通，runtimeReady 恒为 false。 */
+/** 从印刷来源核对任务，接通的普通任务可进入同级地点池。 */
 export function buildWarrensHigherQuests(raw: RawFile) {
   if (raw.category !== "quest" || raw.cards.length !== 15)
     throw new Error("需要完整 Warrens 任务来源");
@@ -193,7 +193,7 @@ export function buildWarrensHigherQuests(raw: RawFile) {
       xp: { subject, per, cap: 3 as const },
       pendingConfirmation: [...pending],
       rulesVerified: pending.length === 0,
-      runtimeReady: false as const,
+      runtimeReady: page === 9,
     };
   });
   return warrensHigherQuestsSchema.parse({ schema: "ddbg-warrens-higher-quests-v1", cards });

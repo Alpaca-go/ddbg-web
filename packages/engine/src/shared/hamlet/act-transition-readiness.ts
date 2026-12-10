@@ -200,6 +200,7 @@ function readLocationActTransitionReadiness(state: GameState): RuinsActTransitio
                 ...(d.warrensLevelOneQuests
                   ? { warrensLevelOneQuests: d.warrensLevelOneQuests }
                   : {}),
+                ...(d.warrensLevelTwoQuests ? { warrensLevelTwoQuests: true } : {}),
                 defeatedRuinsBossIdentities: ruins,
                 defeatedWealdBossIdentities: wealdDefeated,
                 defeatedCoveBossIdentities: cove,
@@ -287,6 +288,7 @@ export function readRuinsActTransitionReadiness(state: GameState): RuinsActTrans
         defeated,
         d.discardedQuests ?? [],
         d.warrensLevelOneQuests,
+        d.warrensLevelTwoQuests,
       ),
     };
   } catch (error) {

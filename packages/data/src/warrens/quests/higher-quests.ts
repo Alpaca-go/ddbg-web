@@ -38,7 +38,7 @@ export const warrensHigherQuestsSchema = z
           }),
           pendingConfirmation: z.array(z.string()),
           rulesVerified: z.boolean(),
-          runtimeReady: z.literal(false),
+          runtimeReady: z.boolean(),
         }),
       )
       .length(10),
@@ -51,7 +51,7 @@ export const warrensHigherQuestsSchema = z
       if (
         card.id !== `quest:warrens:p${String(card.source.page).padStart(3, "0")}` ||
         card.level !== (card.source.page <= 10 ? 2 : 3) ||
-        card.runtimeReady !== false ||
+        (card.runtimeReady && (!card.rulesVerified || card.source.page !== 9)) ||
         card.rulesVerified !== (card.pendingConfirmation.length === 0) ||
         counts.reduce<number>((sum, row) => sum + row.count, randomSlots) !== 8 ||
         new Set(counts.map((row) => row.kind)).size !== counts.length

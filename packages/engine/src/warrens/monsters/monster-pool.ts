@@ -8,7 +8,12 @@ import {
   type ContentPackId,
 } from "../../../../data/src/shared/content-packs";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
-import { buildWarrensLevelOneCombatCatalog } from "./monster-sources";
+import {
+  approvedWarrensCombatCard,
+  buildWarrensLevelOneCombatCatalog,
+  warrensMonsterQuestSources,
+} from "./monster-sources";
+import { normalizedMonsterMediumFileSchema } from "../../../../data/src/shared/schema";
 
 export const WARRENS_LEVEL_ONE_MONSTER_INSTANCES = buildWarrensLevelOneCombatCatalog().flatMap(
   (card) => {
@@ -25,28 +30,69 @@ export const WARRENS_LEVEL_ONE_MONSTER_INSTANCES = buildWarrensLevelOneCombatCat
   },
 );
 
-/** I 级基础池。旧沙盒沿用通用实例，正式 Warrens 出征显式启用混池。 */
-export function createWarrensLevelOneMonsterPoolState(input: {
-  readonly contentPacks: readonly ContentPackId[];
-  readonly core: readonly MonsterPoolCard[];
-}) {
-  if (!normalizeContentPacks(input.contentPacks).includes("warrens"))
-    throw new Error("Warrens 内容包未启用");
-  const core = monsterPoolCatalogSchema.parse(input.core);
+const levelTwoReferences = [
+  { page: 16, cardId: "monster_large:warrens:p008" },
+  { page: 17, cardId: "monster_large:warrens:p001" },
+] as const;
+
+const mediumCards = normalizedMonsterMediumFileSchema.parse(
+  warrensMonsterQuestSources.medium,
+).cards;
+export const WARRENS_LEVEL_TWO_MONSTER_INSTANCES = levelTwoReferences.map(({ page, cardId }) => {
+  const reference = mediumCards.find((entry) => entry.pages.includes(page));
+  const combat = approvedWarrensCombatCard(cardId);
+  if (
+    !reference ||
+    !("card_kind" in reference) ||
+    reference.card_kind !== "large_monster_reference" ||
+    reference.pages.length !== 1 ||
+    reference.level !== 2 ||
+    combat.level !== 2 ||
+    reference.name !== combat.name ||
+    !reference.type_position_tags.includes("Front") ||
+    !reference.type_position_tags.includes("Large") ||
+    !combat.type_position_tags?.includes("Front") ||
+    !combat.type_position_tags.includes("Large")
+  )
+    throw new Error(`Warrens II 级参考卡或战斗卡不匹配：p${page}`);
+  return {
+    instanceId: `monster-deck:warrens:p${String(page).padStart(3, "0")}`,
+    cardId,
+    edge: "front" as const,
+    stanceSlots: 2 as const,
+    verified: true as const,
+  };
+});
+
+export function warrensCommonMonsterInstances(core: readonly MonsterPoolCard[], level: 1 | 2) {
   const commonIds = new Set(
     core
-      .filter((card) => card.location === "common" && card.level === 1)
+      .filter((card) => card.location === "common" && card.level === level)
       .map((card) => card.combatCardId),
   );
-  const common = ruinsMonsterPool(core, 1).filter((card) => commonIds.has(card.cardId));
+  const common = ruinsMonsterPool(core, level).filter((card) => commonIds.has(card.cardId));
   if (
     [...commonIds].some((id) => !common.some((card) => card.cardId === id)) ||
     new Set(common.map((c) => c.instanceId)).size !== common.length
   )
     throw new Error("Warrens 通用战斗来源缺失或重复");
+  return common;
+}
+
+/** I 级基础池。旧沙盒沿用通用实例，正式 Warrens 出征显式启用混池。 */
+export function createWarrensMonsterPoolState(input: {
+  readonly contentPacks: readonly ContentPackId[];
+  readonly core: readonly MonsterPoolCard[];
+  readonly level: 1 | 2;
+}) {
+  if (!normalizeContentPacks(input.contentPacks).includes("warrens"))
+    throw new Error("Warrens 内容包未启用");
+  const core = monsterPoolCatalogSchema.parse(input.core);
+  warrensCommonMonsterInstances(core, input.level);
   return {
     cards: core,
     location: "warrens" as const,
+    ...(input.level === 2 ? { warrensSourceVersion: "level-two-v1" as const } : {}),
     remaining: null,
     discarded: [],
     active: null,

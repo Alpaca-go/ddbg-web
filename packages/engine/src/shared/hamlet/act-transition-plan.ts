@@ -6,6 +6,7 @@ import {
   type WarrensLevelOneQuestVersion,
   questsForCampaignLevel,
 } from "../../../../data/src/shared/quests/basic-quests";
+import { mappingTheSewersQuest } from "../../../../data/src/warrens/quests/p009-mapping-the-sewers";
 import {
   monsterPoolFileSchema,
   ruinsMonsterPool,
@@ -38,6 +39,7 @@ export function buildRuinsActTransitionPlan(
   defeatedBosses: readonly RuinsBossIdentity[],
   removedQuestIds: readonly string[],
   warrensLevelOneQuests?: WarrensLevelOneQuestVersion,
+  warrensLevelTwoQuests?: true,
 ) {
   if (
     ![1, 2].includes(fromLevel) ||
@@ -59,6 +61,7 @@ export function buildRuinsActTransitionPlan(
     ...new Set([
       ...removedQuestIds,
       ...formalWarrensLevelOneQuestIds(warrensLevelOneQuests),
+      ...(fromLevel === 2 && warrensLevelTwoQuests ? [mappingTheSewersQuest.id] : []),
       ...basicQuests
         .filter(
           (q) =>
@@ -121,6 +124,7 @@ export function buildLocationActTransitionPlan(
     readonly contentPacks: readonly ContentPackId[];
     readonly wealdHigherBosses?: true;
     readonly warrensLevelOneQuests?: WarrensLevelOneQuestVersion;
+    readonly warrensLevelTwoQuests?: true;
     readonly warrensLevelOneBosses?: true;
     readonly poolLocation?: "ruins" | "weald" | "cove";
     readonly defeatedRuinsBossIdentities: readonly RuinsBossIdentity[];
@@ -151,12 +155,14 @@ export function buildLocationActTransitionPlan(
       if ("bossQuest" in quest && quest.bossQuest) return true;
       if (quest.expeditionRegion === "weald") return !wealdOrdinaryQuestId(id);
       if (quest.expeditionRegion === "warrens")
-        return (
-          !packs.includes("warrens") ||
-          !formalWarrensLevelOneQuestIds(campaign.warrensLevelOneQuests).some(
-            (candidate) => candidate === id,
-          )
-        );
+        return !questIdsForLocationDeck(
+          "warrens",
+          quest.level,
+          packs,
+          undefined,
+          campaign.warrensLevelOneQuests,
+          campaign.warrensLevelTwoQuests,
+        ).includes(quest.id);
       return (
         quest.expeditionRegion !== undefined &&
         quest.expeditionRegion !== "ruins" &&
@@ -180,6 +186,7 @@ export function buildLocationActTransitionPlan(
           packs,
           undefined,
           campaign.warrensLevelOneQuests,
+          campaign.warrensLevelTwoQuests,
         ),
       ]),
       ...basicQuests
