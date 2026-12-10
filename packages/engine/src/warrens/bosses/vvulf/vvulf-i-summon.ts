@@ -1,7 +1,13 @@
-import { vvulfIContent } from "../../../../../data/src/warrens/bosses/vvulf/vvulf";
+import {
+  canVvulfSummonBrigand,
+  vvulfIContent,
+} from "../../../../../data/src/warrens/bosses/vvulf/vvulf";
 import { BARRICADES } from "../../../../../data/src/warrens/rooms/brigand-vvulf-room";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
-import { summonMonsterRulebook31 } from "../../../shared/battle/battle-monster-summon";
+import {
+  summonMonsterRulebook31,
+  type Rulebook31SummonOptions,
+} from "../../../shared/battle/battle-monster-summon";
 import type {
   ApplyResult,
   GameState,
@@ -21,6 +27,17 @@ export function vvulfIRoomActive(state: GameState): boolean {
   );
 }
 
+export function summonVvulfIBrigand(
+  state: GameState,
+  cardId: string,
+  options: Rulebook31SummonOptions,
+): ApplyResult {
+  if (!canVvulfSummonBrigand(cardId, vvulfIContent.faces[0].level)) {
+    return { state, events: [...(options.chainEvents ?? [])] };
+  }
+  return summonMonsterRulebook31(state, cardId, options);
+}
+
 export function applyVvulfIGetThemSummon(result: ApplyResult, targetAreaId: string): ApplyResult {
   const { state } = result;
   const battle = state.battle!;
@@ -28,7 +45,7 @@ export function applyVvulfIGetThemSummon(result: ApplyResult, targetAreaId: stri
   if (!battle.areas.some(({ id }) => id === targetAreaId))
     return rejectBattleCommand(state, "Get Them! 缺少选中的目标区域");
 
-  const summoned = summonMonsterRulebook31(state, fusilierCardId, {
+  const summoned = summonVvulfIBrigand(state, fusilierCardId, {
     entityId: `vvulf:fusilier:${battle.entities.length}`,
     targetAreaId,
     chainCrowding: true,

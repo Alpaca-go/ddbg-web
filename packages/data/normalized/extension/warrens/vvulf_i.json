@@ -125,7 +125,13 @@
         "subtitle": "Stolen Material I",
         "summary": "When a Brigand is spawned in battle, each Hero suffers Mark 1t.",
         "recordedOnly": false,
-        "monsterCardIds": ["monster_large:p002", "monster_medium:p027"],
+        "monsterCardIds": [
+          "monster_large:p002",
+          "monster_medium:p024",
+          "monster_medium:p027",
+          "monster_medium:p056",
+          "monster_medium:p059"
+        ],
         "markDuration": 1,
         "trigger": "oncePerSpawnBatch"
       },

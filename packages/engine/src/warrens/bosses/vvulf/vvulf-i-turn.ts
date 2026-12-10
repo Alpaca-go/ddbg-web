@@ -7,7 +7,6 @@ import {
 } from "../../../shared/battle/battle";
 import { fixedDamageResolution } from "../../../shared/battle/battle-fixed-damage";
 import { applySkillHealth } from "../../../shared/battle/battle-health";
-import { summonMonsterRulebook31 } from "../../../shared/battle/battle-monster-summon";
 import { applyBattleSkillStatuses } from "../../../shared/battle/battle-skill-status";
 import { resolveAttackDamage } from "../../../shared/core/attack-damage";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
@@ -19,7 +18,7 @@ import {
   newlyDefeatedIds,
   removeCasualties,
 } from "../../../shared/dungeon/encounter";
-import { vvulfIRoomActive } from "./vvulf-i-summon";
+import { summonVvulfIBrigand, vvulfIRoomActive } from "./vvulf-i-summon";
 
 const vvulfCard = vvulfIContent.faces[0];
 const isVvulf = (entity: BattleEntity) => entity.monsterCardId === vvulfCard.rawId;
@@ -194,7 +193,7 @@ export function prepareVvulfITowerShield(
   );
   if (guarded.status === "refused") return rejectBattleCommand(state, guarded.reason);
   const { fusilierCardId } = vvulfIContent.abilities.towerShield;
-  const summoned = summonMonsterRulebook31(
+  const summoned = summonVvulfIBrigand(
     {
       ...state,
       battle: { ...battle, entities: guarded.entities, rngCursor: guarded.rngCursor },

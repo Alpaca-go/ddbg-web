@@ -1,4 +1,5 @@
 import { z } from "zod";
+import coreMonsterPool from "../../../../normalized/corebox/monster_pool.json";
 import { warrensMonsterAttackSchema } from "../../monsters/monster-rules";
 import printed from "../../../../normalized/extension/warrens/vvulf_i.json";
 import {
@@ -14,6 +15,9 @@ import { monsterStanceGroupsSchema } from "../../../shared/monster-stance";
 const stunEffect = z.strictObject({ kind: z.literal("stun"), duration: z.literal(1) });
 const stressEffect = z.strictObject({ kind: z.literal("stress"), amount: z.literal(1) });
 const guardSelf = z.strictObject({ kind: z.literal("guard"), duration: z.literal(1) });
+const coreMonsterByCombatId = new Map(
+  coreMonsterPool.cards.map((card) => [card.combatCardId, card]),
+);
 
 const vvulfCombatSkillSchema = z.strictObject({
   slot: z.union([z.literal(1), z.literal(3)]),
@@ -107,10 +111,10 @@ export const warrensVvulfIContentSchema = z.strictObject({
         subtitle: z.literal("Stolen Material I"),
         summary: z.string(),
         recordedOnly: z.literal(false),
-        monsterCardIds: z.tuple([
-          z.literal("monster_large:p002"),
-          z.literal("monster_medium:p027"),
-        ]),
+        monsterCardIds: z
+          .array(z.string().refine((id) => coreMonsterByCombatId.has(id)))
+          .min(1)
+          .refine((ids) => new Set(ids).size === ids.length),
         markDuration: z.literal(1),
         trigger: z.literal("oncePerSpawnBatch"),
       }),
@@ -140,6 +144,15 @@ export type WarrensVvulfIContent = z.infer<typeof warrensVvulfIContentSchema>;
 export const vvulfIContent = warrensVvulfIContentSchema.parse(printed);
 
 const [face] = vvulfIContent.faces;
+
+export function canVvulfSummonBrigand(cardId: string, vvulfLevel: number): boolean {
+  const monster = coreMonsterByCombatId.get(cardId);
+  return (
+    monster !== undefined &&
+    monster.level <= vvulfLevel &&
+    vvulfIContent.abilities.threats.dungeon.monsterCardIds.includes(cardId)
+  );
+}
 
 export const VVULF_I_ATTACKS = face.skills.flatMap((skill) =>
   skill.slot === 2

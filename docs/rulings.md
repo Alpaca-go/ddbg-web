@@ -3841,7 +3841,8 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 
 ### R-294：Brigand Ambush I 的生成批次
 
-- **确认**（Kyries，2026-12-10，结清 Q-WARRENS-48）。同级普通 Brigand Bloodletter 和 Brigand Fusilier 触发威胁。同一次部署生成一只或多只符合条件的怪物时，每名英雄只承受一次 Mark 1t。
+- **初次确认**（Kyries，2026-12-10，结清 Q-WARRENS-48）。当时仅同级的 Brigand Bloodletter 和 Brigand Fusilier 触发威胁。
+- **修订**（Kyries，2026-12-10）。核心包的 Brigand Bloodletter、Brigand Cutthroat、Brigand Fusilier、Brigand Raider 和 Brigand Hunter 都属于 Brigand Ambush 的范围。任一核心包 Brigand 在战斗中生成均可触发威胁，同批生成一只或多只时，每名英雄只承受一次 Mark 1t。由 Brigand Vvulf 召唤时，怪物等级必须小于或等于 Vvulf 自身等级，并遵循技能指定的召唤对象。
 - **来源**：Warrens Boss Abilities 背面 p4 的 Brigand Ambush，地牢侧地点边界见 [R-273](#r-273跨地点迫近威胁的地牢侧能力边界)。
 
 > 注：以下四条 Cove 扩展裁定原在 `cove` 分支按 `Q-193`–`Q-196` 编号，与上文主线核心盒的 `Q-193`–`Q-196`（已分别结案为 R-276–R-278）存在历史并号；保留原标题以维持既有文档与锚点兼容。

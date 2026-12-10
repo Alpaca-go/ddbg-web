@@ -20,7 +20,7 @@
 - Warrens 规则书第 3 页规定 Vvulf 独自从进攻姿态开战，洗入 2 张怪物先攻与 4 张英雄先攻。Barrel O’Bombs 是独立模型，无战斗卡、不占区域容量，英雄不能选它为目标。板块背面 p6 的橙星在 E 区，印有 3 个容量点，已修正原登记的 4。房卡正面 p12 的 Barricades 已接入共用区域进入结算，英雄每次进入橙星区域承受每地牢等级 2 点直接伤口。
 - 大型怪物战斗卡正面 p2 核对了 66 Life、0 Dodge、2 Speed、抗腐蚀与流血、免疫眩晕与位移。支援位固定 Get Them!；其余三姿态共用 1–5／6–7／8–10 三段选招，依次为 Get Them!、Tower Shield、Warcry。能力正面 p4 确认 Time’s Up! 在炸药桶在场时替代本次技能，移除炸药桶并对同区所有角色造成 10 点伤害。Tower Shield 使 Vvulf 获得 Guard 1t 并召唤一名 Brigand Fusilier，未指定区域，按核心规则书第 31 页及 [R-034](../rulings.md#r-034)、[R-271](../rulings.md#r-271召唤入场空间不足时的连锁挤占q-189) 处理。
 - [R-293](../rulings.md#r-293brigand-vvulf-i-的-get-them-召唤) 结清 Q-WARRENS-32。Get Them! 按 Crowded 选出的区域放置召唤物。落空也执行召唤，Fusilier 未入场仍放桶，已有一桶时保留原区域。Tower Shield 按首空姿态召唤，Time’s Up! 移除桶并结算同区角色所受伤害。
-- [R-294](../rulings.md#r-294brigand-ambush-i-的生成批次) 结清 Q-WARRENS-48。同级普通 Brigand Bloodletter 或 Brigand Fusilier 生成时，对该批次只施加一次 Mark 1t。Stolen Material I 建筑付费升级增加 4 金币。
+- [R-294](../rulings.md#r-294brigand-ambush-i-的生成批次) 修订 Q-WARRENS-48。核心包的五种 Brigand 都能触发 Brigand Ambush，每个生成批次施加一次 Mark 1t。Vvulf 召唤时按自身等级限制上限。新增覆盖五种怪物分别触发、混合批次、低级召唤及高等级拒绝的断言，Vvulf 定向与战役回放共 7 项通过。Stolen Material I 建筑付费升级增加 4 金币。
 - 验证覆盖房卡与板块目录重建、Barricades 的等级结算、Get Them! 全落空和召唤无空间、Time’s Up! 同区双方受伤、Boss 阵亡清场与击败登记、Brigand Ambush 批次标记，以及 Vvulf 首抽严格重放。31 个定向文件、147 项测试和两条无重试 Warrens 网页冒烟通过。
 - 12 号房接通 Vvulf I 部署、两次行动、技能和战后交接。新建战役用独立命令字段把 Vvulf I 加入威胁池，旧有两位 Warrens Boss 的抽取牌序保留。
 - I 幕真实战役日志已在本页上方验收，接续 II 级内容。

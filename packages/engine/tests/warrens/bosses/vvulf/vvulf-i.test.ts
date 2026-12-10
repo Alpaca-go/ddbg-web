@@ -1,8 +1,14 @@
 import { expect, it } from "vitest";
-import { vvulfIContent } from "../../../../../data/src/warrens/bosses/vvulf/vvulf";
+import {
+  canVvulfSummonBrigand,
+  vvulfIContent,
+} from "../../../../../data/src/warrens/bosses/vvulf/vvulf";
 import type { GameState } from "../../../../src/shared/core/command";
 import type { DungeonState } from "../../../../src/shared/dungeon/dungeon";
-import { applyVvulfIGetThemSummon } from "../../../../src/warrens/bosses/vvulf/vvulf-i-summon";
+import {
+  applyVvulfIGetThemSummon,
+  summonVvulfIBrigand,
+} from "../../../../src/warrens/bosses/vvulf/vvulf-i-summon";
 import {
   applyVvulfIBrigandAmbush,
   VVULF_I_SCRIPT_ID,
@@ -12,7 +18,13 @@ import { coreQuestSources } from "../../../helpers/core-quest";
 import { roomEffectFixture } from "../../../helpers/room-effects";
 
 const { fusilierCardId } = vvulfIContent.abilities.getThem;
-const brigands = vvulfIContent.abilities.threats.dungeon.monsterCardIds;
+const brigands = [
+  "monster_large:p002",
+  "monster_medium:p024",
+  "monster_medium:p027",
+  "monster_medium:p056",
+  "monster_medium:p059",
+];
 const tiles = ["C", "E", "G"].map((id) => ({
   id,
   capacity: 5,
@@ -83,7 +95,25 @@ it("Get Them! 目标区无可用容量时仍放桶", () => {
   expect(next.battle?.vvulfBarrelAreaId).toBe("E");
 });
 
-it("Brigand Ambush 同批两种 Brigand 只标记一次，跨地点仅保留建筑加价", () => {
+it("Vvulf 可召唤同级和低级的核心包 Brigand", () => {
+  expect(brigands.map((id) => canVvulfSummonBrigand(id, 1))).toEqual([
+    true,
+    true,
+    true,
+    false,
+    false,
+  ]);
+  expect(canVvulfSummonBrigand("monster_medium:p024", 2)).toBe(true);
+  expect(brigands.every((id) => canVvulfSummonBrigand(id, 3))).toBe(true);
+  expect(canVvulfSummonBrigand("monster_medium:p031", 3)).toBe(false);
+  const state = setup();
+  expect(summonVvulfIBrigand(state, "monster_medium:p056", { entityId: "raider" })).toEqual({
+    state,
+    events: [],
+  });
+});
+
+it("Brigand Ambush 接受所有核心包 Brigand，同批只标记一次，跨地点仅保留建筑加价", () => {
   const game = setup();
   const dungeon = {
     campaignLevel: 1,
@@ -98,11 +128,13 @@ it("Brigand Ambush 同批两种 Brigand 只标记一次，跨地点仅保留建�
   const state = { ...game, dungeon };
   const result = { state, events: [] };
   expect(applyVvulfIBrigandAmbush(result, ["monster_medium:p031"])).toBe(result);
-  const marked = applyVvulfIBrigandAmbush(result, [...brigands, brigands[1]]);
-  for (const hero of marked.state.battle!.entities.filter(({ side }) => side === "hero")) {
-    expect(hero.statusStacks?.filter(({ kind }) => kind === "mark")).toEqual([
-      expect.objectContaining({ remaining: 1 }),
-    ]);
+  for (const batch of [...brigands.map((id) => [id]), [...brigands, brigands[1]!]]) {
+    const marked = applyVvulfIBrigandAmbush(result, batch);
+    for (const hero of marked.state.battle!.entities.filter(({ side }) => side === "hero")) {
+      expect(hero.statusStacks?.filter(({ kind }) => kind === "mark")).toEqual([
+        expect.objectContaining({ remaining: 1 }),
+      ]);
+    }
   }
   const elsewhere: GameState = { ...state, dungeon: { ...dungeon, bossExpeditionRegion: "cove" } };
   expect(applyVvulfIBrigandAmbush({ state: elsewhere, events: [] }, brigands).state).toBe(
