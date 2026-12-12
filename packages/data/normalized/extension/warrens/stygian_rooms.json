@@ -33,7 +33,11 @@
       "verifiedEffect": {
         "summary": "Infectious Mucus：英雄在此结束回合须弃 1 份补给并 suffer［压力］+1。（Stygian 有别于普通房无 +1）",
         "runtimeReady": false,
-        "effectAreaBinding": "partial"
+        "effectAreaBinding": "confirmed"
+      },
+      "rule": {
+        "kind": "infectiousMucus",
+        "stressOnHeroTurnEnd": 1
       },
       "pendingReview": [],
       "source": {

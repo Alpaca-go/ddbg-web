@@ -570,6 +570,7 @@ export function chooseNextQuest(
     ...(d.contentPacks ? { contentPacks: d.contentPacks } : {}),
     mode: d.mode,
     ...(d.stygianRoomRules ? { stygianRoomRules: d.stygianRoomRules } : {}),
+    ...(d.warrensStygianRoomRules ? { warrensStygianRoomRules: d.warrensStygianRoomRules } : {}),
     cursor: shuffled.cursor,
     position: "S" as const,
     heroes: applied.heroes,

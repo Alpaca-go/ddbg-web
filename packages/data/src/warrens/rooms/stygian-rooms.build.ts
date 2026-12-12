@@ -4,17 +4,23 @@ import {
   WARRENS_STYGIAN_ROOM_FRONT,
   validateWarrensStygianRoomNames,
   warrensStygianRoomIdentity,
+  putridCellarStygianRuleSchema,
   warrensStygianRoomsSchema,
 } from "./stygian-rooms";
 
+const putridCellarRule = putridCellarStygianRuleSchema.parse({
+  kind: "infectiousMucus",
+  stressOnHeroTurnEnd: 1,
+});
+
 const VERIFIED_EFFECTS: readonly {
   readonly summary: string;
-  readonly effectAreaBinding: "partial";
+  readonly effectAreaBinding: "partial" | "confirmed";
 }[] = [
   {
     summary:
       "Infectious Mucus：英雄在此结束回合须弃 1 份补给并 suffer［压力］+1。（Stygian 有别于普通房无 +1）",
-    effectAreaBinding: "partial",
+    effectAreaBinding: "confirmed",
   },
   {
     summary:
@@ -61,7 +67,7 @@ function assertPrintedDrift(page: number, printed: string, cardId: string) {
     1: () =>
       printed.includes("Infectious Mucus") &&
       printed.includes("discard a Provision") &&
-      printed.includes("+1."),
+      printed.includes(`+${putridCellarRule.stressOnHeroTurnEnd}.`),
     2: () =>
       printed.includes("Toxic Sewage") && printed.includes("suffer 2") && printed.includes("3t."),
     3: () =>
@@ -137,6 +143,7 @@ export function buildWarrensStygianRooms(raw: RawFile) {
             runtimeReady: false as const,
             effectAreaBinding: verified.effectAreaBinding,
           },
+          ...(front.page === 1 ? { rule: putridCellarRule } : {}),
           pendingReview: [],
           source: {
             front: WARRENS_STYGIAN_ROOM_FRONT,

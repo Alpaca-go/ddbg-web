@@ -18,6 +18,7 @@ export function RoomCardFace({
     /^stygian_room:weald:p(\d{3})$/.exec(roomCardId)?.[1] ??
     /^stygian_room:weald:(\d{2})$/.exec(roomCardId)?.[1];
   const coveStygianPage = /^stygian_room:cove:(\d{2})$/.exec(roomCardId)?.[1];
+  const warrensStygianPage = /^stygian_room:warrens:(0[1-9])$/.exec(roomCardId)?.[1];
   const art =
     entry ??
     (coreStygianPage
@@ -32,7 +33,11 @@ export function RoomCardFace({
           ? {
               pngRel: `png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_rooms_Stygian_FRONT.pdf_p${Number(coveStygianPage)}.png`,
             }
-          : undefined);
+          : warrensStygianPage
+            ? {
+                pngRel: `png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_63x88_rooms_Stygian_FRONT.pdf_p0${warrensStygianPage}.png`,
+              }
+            : undefined);
   const [failed, setFailed] = useState(!art);
 
   const className = [

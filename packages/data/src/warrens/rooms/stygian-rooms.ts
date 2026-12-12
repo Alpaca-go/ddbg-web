@@ -29,6 +29,13 @@ export const warrensStygianReplacementTargets = [
   { number: 9, name: "Foul Throne" },
 ] as const;
 
+export const WARRENS_STYGIAN_ROOM_RULES = "putrid-cellar-v1" as const;
+
+export const putridCellarStygianRuleSchema = z.strictObject({
+  kind: z.literal("infectiousMucus"),
+  stressOnHeroTurnEnd: z.literal(1),
+});
+
 const verifiedEffectSchema = z.strictObject({
   summary: z.string().min(1),
   runtimeReady: z.literal(false),
@@ -45,6 +52,7 @@ const warrensStygianRoomCardSchema = z
     replacesCardId: z.string().regex(/^room:warrens:\d{2}$/),
     printedLines: z.array(z.string()).min(1),
     verifiedEffect: verifiedEffectSchema,
+    rule: putridCellarStygianRuleSchema.optional(),
     pendingReview: z.array(z.string()),
     source: z.strictObject({
       front: z.literal(WARRENS_STYGIAN_ROOM_FRONT),
@@ -63,6 +71,11 @@ const warrensStygianRoomCardSchema = z
     const target = warrensStygianReplacementTargets.find((t) => t.number === card.number);
     if (!target || target.name !== card.name)
       ctx.addIssue({ code: "custom", message: "Warrens Stygian 房间名称与印刷房号表不一致" });
+    if (card.rule && (card.number !== 1 || card.verifiedEffect.effectAreaBinding !== "confirmed"))
+      ctx.addIssue({
+        code: "custom",
+        message: "Stygian Infectious Mucus 须绑定 01 号房的核准区域",
+      });
     if (card.pendingReview.length > 0)
       ctx.addIssue({
         code: "custom",

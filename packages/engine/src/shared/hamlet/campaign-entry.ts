@@ -11,6 +11,7 @@ import {
   CURRENT_WARRENS_LEVEL_ONE_QUESTS,
   type BasicQuestId,
 } from "../../../../data/src/shared/quests/basic-quests";
+import { WARRENS_STYGIAN_ROOM_RULES } from "../../../../data/src/warrens/rooms/stygian-rooms";
 import type { DungeonState } from "../dungeon/dungeon";
 import type { HamletQuestDrawOptionId } from "./hamlet-location-quest-draw";
 
@@ -37,6 +38,7 @@ export function createCampaignQuest(
     initialQuestDrawMode,
     undefined,
     wealdHigherQuestOffers,
-    packs.includes("warrens") && mode !== "stygian" ? CURRENT_WARRENS_LEVEL_ONE_QUESTS : undefined,
+    packs.includes("warrens") ? CURRENT_WARRENS_LEVEL_ONE_QUESTS : undefined,
+    packs.includes("warrens") && mode === "stygian" ? WARRENS_STYGIAN_ROOM_RULES : undefined,
   );
 }

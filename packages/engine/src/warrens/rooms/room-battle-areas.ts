@@ -1,9 +1,10 @@
 import type { WarrensRoomReviewedEffect } from "../../../../data/src/warrens/rooms/room-effect-catalog";
 import type { BattleArea } from "../../shared/battle/battle";
-import type { DungeonState } from "../../shared/dungeon/dungeon";
+import {
+  readActiveWarrensStygianRoom,
+  type WarrensStygianRoomContext,
+} from "./stygian-room-effects";
 import { readActiveWarrensRoomEffect, readWarrensRoomCardNumber } from "./room-active-effect";
-
-type WarrensRoomEffectDungeon = Pick<DungeonState, "contentPacks" | "roomCards">;
 
 function tagAreas(
   areas: readonly BattleArea[],
@@ -16,12 +17,19 @@ function tagAreas(
 
 export function applyWarrensRoomEffectBattleAreas(
   areas: readonly BattleArea[],
-  d: WarrensRoomEffectDungeon | undefined,
+  d: WarrensStygianRoomContext | undefined,
 ): readonly BattleArea[] {
   const page = readWarrensRoomCardNumber(d);
   const effect = readActiveWarrensRoomEffect(d);
   if (!page || !effect) return areas;
-  return applyWarrensRoomEffectToAreas(areas, effect);
+  const projected = applyWarrensRoomEffectToAreas(areas, effect);
+  const rule = readActiveWarrensStygianRoom(d)?.rule;
+  return rule?.kind === "infectiousMucus" && effect.kind === "infectiousMucus"
+    ? tagAreas(projected, effect.areaIds, {
+        endTurnStress: rule.stressOnHeroTurnEnd,
+        endTurnStressName: "Infectious Mucus",
+      })
+    : projected;
 }
 
 export function applyWarrensRoomEffectToAreas(

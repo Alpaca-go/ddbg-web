@@ -1,5 +1,22 @@
 # Warrens 开发计划
 
+## 2026-12-12 Stygian Putrid Cellar
+
+- 按 [R-274](../rulings.md#r-274stygian-房间可玩性无未确认部分即可玩) 接入 01 号替换卡。印刷正面 p1 的三个橙星与普通板块 A、B、D 对齐。英雄在这些区域结束回合时，沿用普通房按公共补给池顺序弃一份补给的处理，再按战斗压力规则承受 +1 基础压力。没有补给时仍处理压力。
+- 新建含 Warrens 的 Stygian 战役开放 I 级任务抽选并记住房间规则版本。房牌与板块仍按普通房 ID 管理，台面展示本地 Stygian 卡图。旧存档沿用原房卡规则。
+- 本批已重建发布数据。按 Kyries 要求未运行测试、类型检查、lint 或生产构建。下一项是 02 号 The Sewage。
+
+| 待接替换房            | 尚未接入的结算                                       |
+| --------------------- | ---------------------------------------------------- |
+| 02 The Sewage         | 敌方位移进入与回合末的 Stygian 腐蚀                  |
+| 03 Infected Storage   | Trash Search 的疾病和四份补给选择                    |
+| 04 Experiment Deposit | 每轮首只受伤怪物、移动、完全治疗与增益               |
+| 05 Dumped Shinies     | Putrid Sewerage 和 Shinies 的 Stygian 参数及补给代价 |
+| 06 Rusted Armory      | 星区攻击附加伤害和流血                               |
+| 07 Swinery            | 回合开始叠加两堆不同持续时间的增益                   |
+| 08 The Gutter         | 位移进入与回合末的 Stygian 腐蚀                      |
+| 09 Foul Throne        | 首张先攻的增益／减益和回合末腐化光环                 |
+
 ## 2026-12-12 Brigand Vvulf III
 
 - 核对 Warrens 大型怪物正面 p4 和 Boss Abilities 正反面 p6。按 Warrens 规则书第 3 页，12 号房由 111 Life、2 Dodge 的 Vvulf 从进攻姿态独自开战，每轮行动两次。Get Them! 与 Tower Shield 召唤核心包 III 级 Brigand Raider，Time’s Up! 的炸药桶对同区角色造成 20 点基础伤害。召唤时序、空间与落空处理沿用 [R-293](../rulings.md#r-293brigand-vvulf-i-的-get-them-召唤)。

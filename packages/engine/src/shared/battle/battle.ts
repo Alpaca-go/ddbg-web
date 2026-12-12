@@ -175,7 +175,8 @@ export type BattleArea = {
     | "Healing Waters"
     | "Clearing"
     | "Cove Deep Pool"
-    | "Cove Old Storage";
+    | "Cove Old Storage"
+    | "Infectious Mucus";
   /** Cove Circle of Protection 星区（room:cove:01 B）。 */
   readonly coveCircleOfProtection?: true;
   /** Cove Deep Pool（room:cove:02）；含 Stygian 回合开始压力时为 1。 */

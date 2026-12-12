@@ -97,10 +97,9 @@ export function DungeonQuest() {
   };
   if (started) return <DungeonSandbox formal />;
 
-  const warrensLevelOneQuests =
-    contentPacks.includes("warrens") && mode !== "stygian"
-      ? CURRENT_WARRENS_LEVEL_ONE_QUESTS
-      : undefined;
+  const warrensLevelOneQuests = contentPacks.includes("warrens")
+    ? CURRENT_WARRENS_LEVEL_ONE_QUESTS
+    : undefined;
   const drawModes = initialQuestDrawModes(contentPacks, warrensLevelOneQuests);
   const drawEnabled = drawModes.length > 0;
   const effectiveDrawMode = drawModes.some((plan) => plan.optionId === drawMode)
@@ -178,6 +177,9 @@ export function DungeonQuest() {
         mode,
         ...(game.dungeon?.stygianRoomRules
           ? { stygianRoomRules: game.dungeon.stygianRoomRules }
+          : {}),
+        ...(game.dungeon?.warrensStygianRoomRules
+          ? { warrensStygianRoomRules: game.dungeon.warrensStygianRoomRules }
           : {}),
         party: party.map((hero) => ({ ...hero, skillIds: [...hero.skillIds] })),
       });
@@ -314,6 +316,7 @@ export function DungeonQuest() {
                 : contentPacks.includes("weald")
                   ? "Stygian：起始 0 金；自有 Boss Abilities 的角色（含 Cauldron）技能 +1 Crit；核心 17 + Weald 九张普通房 Stygian（Boss 房不替换）。"
                   : "Stygian：起始 0 金，Boss +1 Crit，17 张普通房间使用 Stygian 卡。"}
+            {contentPacks.includes("warrens") && " Warrens 已启用 01 号房的 Stygian 卡。"}
           </p>
         )}
       </header>

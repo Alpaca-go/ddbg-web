@@ -3,6 +3,7 @@ import type { DungeonState } from "../../shared/dungeon/dungeon";
 import type { WarrensRoomTile } from "../../../../data/src/warrens/tiles/room-tile-geometry";
 import { readExpeditionRoomRegion } from "../../shared/dungeon/expedition-room-catalog";
 import { warrensPackSelected, warrensRoomTileBattleAreas } from "../mechanics";
+import type { WarrensStygianRoomContext } from "../rooms/stygian-room-effects";
 import { applyWarrensRoomEffectBattleAreas } from "../rooms/room-battle-areas";
 
 export function warrensBattleCreationEnabled(
@@ -21,7 +22,7 @@ export function applyWarrensBattleSetup<T extends BattleSetup>(
   setup: T,
   tile: WarrensRoomTile,
   enableMechanics: boolean,
-  dungeon?: Pick<DungeonState, "roomCards" | "contentPacks">,
+  dungeon?: WarrensStygianRoomContext,
 ): T {
   let areas = warrensRoomTileBattleAreas(tile, { warrensMechanics: enableMechanics });
   if (enableMechanics) areas = applyWarrensRoomEffectBattleAreas(areas, dungeon);

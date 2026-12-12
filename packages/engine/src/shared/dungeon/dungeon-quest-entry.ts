@@ -107,14 +107,23 @@ export function createCoreDungeonQuest(
   whisperingWoodsQuest?: true,
   wealdHigherQuestOffers?: true | "tasks-v1",
   warrensLevelOneQuests?: WarrensLevelOneQuestVersion,
+  warrensStygianRoomRules?: DungeonState["warrensStygianRoomRules"],
 ) {
   if (contentPacks !== undefined) {
     contentPacks = normalizeContentPacks(contentPacks);
     sources = sourcesForContentPacks(sources, contentPacks);
   }
   const quest = basicQuests.find((quest) => quest.id === questId);
-  if (warrensLevelOneQuests && (!contentPacks?.includes("warrens") || mode === "stygian"))
-    throw new Error("Warrens I 级战役需要已启用内容包及 Standard 或 Radiant 模式");
+  if (
+    warrensStygianRoomRules &&
+    (mode !== "stygian" || stygianRoomRules !== "full" || !contentPacks?.includes("warrens"))
+  )
+    throw new Error("Warrens Stygian 房间须已启用 Warrens 包与 Stygian 替换规则");
+  if (
+    warrensLevelOneQuests &&
+    (!contentPacks?.includes("warrens") || (mode === "stygian" && !warrensStygianRoomRules))
+  )
+    throw new Error("Warrens I 级战役需要已启用内容包与对应模式规则");
   if (wealdHigherQuestOffers && !contentPacks?.includes("weald"))
     throw new Error("高等级 Weald 任务版本需要 Weald 包");
   const advanced =
@@ -375,7 +384,14 @@ export function createCoreDungeonQuest(
   if (questId === "quest:weald:p003" && game.dungeon)
     game = { ...game, dungeon: { ...game.dungeon, disinfectionOakCount: 0 } };
   if (mode === "stygian" && stygianRoomRules && game.dungeon)
-    game = { ...game, dungeon: { ...game.dungeon, stygianRoomRules } };
+    game = {
+      ...game,
+      dungeon: {
+        ...game.dungeon,
+        stygianRoomRules,
+        ...(warrensStygianRoomRules ? { warrensStygianRoomRules } : {}),
+      },
+    };
   if (isDarkestQuest(questId)) return setupDarkestDungeon(game);
   if (questId !== FACE_THE_THREAT_QUEST_ID) return game;
   const dungeon = game.dungeon;

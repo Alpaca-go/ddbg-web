@@ -263,13 +263,15 @@ export function endTurnWarrensRoomEffects(
   const turn = battle.encounter?.turn;
 
   if (actor.side === "hero" && area?.warrensInfectiousMucus) {
-    const pool = state.dungeon?.explorationSetup?.provisions ?? [];
+    const stygian = area.endTurnStressName === "Infectious Mucus";
+    const pool = (stygian ? battle.provisions : state.dungeon?.explorationSetup?.provisions) ?? [];
     if (!pool.length) return { state, events: [...events] };
     const [dropped, ...rest] = pool;
     if (!state.dungeon?.explorationSetup) return { state, events: [...events] };
     return {
       state: {
         ...state,
+        ...(stygian ? { battle: { ...battle, provisions: rest } } : {}),
         dungeon: {
           ...state.dungeon,
           explorationSetup: {

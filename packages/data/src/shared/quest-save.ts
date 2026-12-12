@@ -1,4 +1,5 @@
 import { CORE_TRINKET_IDS } from "../core/trinkets/trinket-bindings";
+import { WARRENS_STYGIAN_ROOM_RULES } from "../warrens/rooms/stygian-rooms";
 import { z } from "zod";
 import {
   basicQuests,
@@ -375,6 +376,7 @@ export const questStartSchema = z.strictObject({
   contentPacks: contentPacksSchema.optional(),
   bossEdgeRooms: z.boolean().optional(),
   stygianRoomRules: z.literal("full").optional(),
+  warrensStygianRoomRules: z.literal(WARRENS_STYGIAN_ROOM_RULES).optional(),
   skillLightBeforeCrit: z.literal(true).optional(),
   coreMonsterHeaderRules: z
     .union([

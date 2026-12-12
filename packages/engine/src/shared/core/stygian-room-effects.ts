@@ -10,6 +10,7 @@ import { readCampaignLevel } from "../hamlet/hamlet-campaign";
 import { applyBattleSkillStatuses } from "../battle/battle-skill-status";
 import { fixedDamageResolution } from "../battle/battle-fixed-damage";
 import { removeAncestorConditions } from "../../core/rooms/ruins-07-tomb-of-ancestor-battle";
+import { readActiveWarrensStygianRoom } from "../../warrens/rooms/stygian-room-effects";
 import { readActiveCoveStygianRoom } from "../../cove/rooms/stygian-room-effects";
 import { readActiveWealdStygianRoom } from "../../weald/rooms/stygian-room-effects";
 
@@ -22,7 +23,9 @@ export function readActiveStygianRoom(d: DungeonState) {
   if (!replacesCardId) return undefined;
   const card = reviewedRooms.find((c) => c.replacesCardId === replacesCardId);
   if (card) return card;
-  return readActiveWealdStygianRoom(d) ?? readActiveCoveStygianRoom(d);
+  return (
+    readActiveWealdStygianRoom(d) ?? readActiveCoveStygianRoom(d) ?? readActiveWarrensStygianRoom(d)
+  );
 }
 
 export function endTurnStygianArea(
