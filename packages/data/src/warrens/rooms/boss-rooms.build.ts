@@ -4,26 +4,13 @@ import { warrensBossRoomFileSchema, type WarrensBossRoomCard } from "./room";
 import { POISONOUS_WATERS } from "./swine-prince-room";
 import { BARRICADES } from "./brigand-vvulf-room";
 
-const BOSS_PENDING = "Warrens Boss 房留待专属 Boss 刀核准；不得进入普通房间牌堆";
-const FLESH_DEPLOY_PENDING = "Flesh Boss 房部署与战斗接入待核准";
-
 function stripIcons(line: string) {
   return line.replace(/\{icon:[^}]+\}/g, "").trim();
 }
 
-const EFFECTS: Record<number, { summary: string; pendingReview: readonly string[] }> = {
-  10: {
-    summary: `Poisonous Waters：英雄进入橙星区域 → ${POISONOUS_WATERS.blightStacks}×［腐蚀］${POISONOUS_WATERS.blightDuration}t。`,
-    pendingReview: [],
-  },
-  11: {
-    summary: "Flesh Boss 房：印刷面无额外房间效果文案（仅 BOSS 标签）。",
-    pendingReview: [BOSS_PENDING, FLESH_DEPLOY_PENDING],
-  },
-  12: {
-    summary: `Barricades：英雄进入此 Area → suffer ${BARRICADES.woundsPerDungeonLevel}×［Wound］/Dungeon Level。`,
-    pendingReview: [BOSS_PENDING],
-  },
+const EFFECTS: Partial<Record<number, string>> = {
+  10: `Poisonous Waters：英雄进入橙星区域 → ${POISONOUS_WATERS.blightStacks}×［腐蚀］${POISONOUS_WATERS.blightDuration}t。`,
+  12: `Barricades：英雄进入此 Area → suffer ${BARRICADES.woundsPerDungeonLevel}×［Wound］/Dungeon Level。`,
 };
 
 /** 从完整 room raw（含 p1–p12）构建 Boss 房 normalized；普通房由 #838 切片另行输出。 */
@@ -52,7 +39,9 @@ export function buildWarrensBossRooms(raw: RawFile) {
       .replace(/^\d+\s*[—–-]\s*/, "")
       .replace(/\s+Room$/, "")
       .trim();
-    const meta = EFFECTS[page]!;
+    const summary = EFFECTS[page];
+    if (page === 11 && plain.some((line) => ![titleLine, String(page), "BOSS"].includes(line)))
+      throw new Error("Flesh Room 出现尚未接入的印刷效果行");
     const poisonousWaters = page === 10;
     if (
       poisonousWaters &&
@@ -84,15 +73,14 @@ export function buildWarrensBossRooms(raw: RawFile) {
       poolEligible: false as const,
       printedLines: [...lines],
       source: { front: WARRENS_ROOM_FRONT, back: WARRENS_ROOM_BACK, page },
-      verifiedEffect:
-        poisonousWaters || page === 12
-          ? { summary: meta.summary, runtimeReady: true, effectAreaBinding: "confirmed" }
-          : { summary: meta.summary, runtimeReady: false, effectAreaBinding: "pending" },
+      verifiedEffect: summary
+        ? { summary, runtimeReady: true, effectAreaBinding: "confirmed" }
+        : null,
       classificationEvidence: [
         `印刷正文含独立一行「BOSS」（FRONT p${page}）`,
         `标题解析为「${titleLine}」`,
       ],
-      pendingReview: [...meta.pendingReview],
+      pendingReview: [],
     };
   });
   return warrensBossRoomFileSchema.parse({ schema: "ddbg-warrens-boss-room-v0", cards });

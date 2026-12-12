@@ -26,6 +26,11 @@ import { requiresRuinsActAdvance } from "../../../src/shared/hamlet/act-transiti
 import { dungeonMonsterPoolThrough } from "../../../src/shared/core/monster-pool-runtime";
 import { ruinsActReadyFixture } from "../../helpers/ruins-act";
 import { vvulfIBossScript } from "../../../src/warrens/bosses/vvulf/vvulf-i";
+import { fleshIIIBossScript } from "../../../src/warrens/bosses/flesh/flesh-ii";
+import { loadCoveQuestSources } from "../../../src/cove/quests/quest-sources";
+import { DARKEST_QUEST_IDS } from "../../../src/core/quests/darkest-entry";
+import { actThreeCompleteFixture } from "../../helpers/act-three-complete";
+import { WARRENS_STYGIAN_ROOM_RULES } from "../../../../data/src/warrens/rooms/stygian-rooms";
 
 it.each([fleshIBossScript, swinePrinceIBossScript, vvulfIBossScript])(
   "村庄的 Face the Threat 抽选绑定 $displayName 的 Warrens 出征目录",
@@ -73,16 +78,22 @@ it.each([fleshIBossScript, swinePrinceIBossScript, vvulfIBossScript])(
   },
 );
 
-function pendingBossRoom(boss = fleshIBossScript): GameState {
+function pendingBossRoom(
+  boss = fleshIBossScript,
+  level: 1 | 3 = 1,
+  mode: "radiant" | "standard" | "stygian" = "radiant",
+): GameState {
+  const sources =
+    level === 3 ? { ...coreQuestSources, cove: loadCoveQuestSources() } : coreQuestSources;
   const game = createCoreDungeonQuest(
     7,
     FACE_THE_THREAT_QUEST_ID,
-    "radiant",
+    mode,
     naturalParty,
-    withWarrensQuestSources(coreQuestSources),
+    withWarrensQuestSources(sources),
     true,
     "full",
-    ["core", "warrens"],
+    level === 3 ? ["core", "cove", "warrens"] : ["core", "warrens"],
   );
   const d = game.dungeon!;
   const position = d.rooms.find((room) => room.kind === "objective")!.id;
@@ -91,7 +102,7 @@ function pendingBossRoom(boss = fleshIBossScript): GameState {
     dungeon: {
       ...d,
       phase: "awaitingRoom",
-      campaignLevel: 1,
+      campaignLevel: level,
       position,
       pending: null,
       activeBossThreatScriptId: boss.id,
@@ -100,10 +111,17 @@ function pendingBossRoom(boss = fleshIBossScript): GameState {
       bossLocationSources: true,
       warrensLevelOneQuests: "worm-squash",
       warrensLevelOneBosses: true,
+      ...(mode === "stygian" && { warrensStygianRoomRules: WARRENS_STYGIAN_ROOM_RULES }),
+      ...(level === 3 && {
+        warrensFleshIII: true,
+        trinkets: actThreeCompleteFixture().dungeon!.trinkets!,
+        defeatedRuinsBossIdentities: ["necromancer"],
+        defeatedCoveBossIdentities: ["siren"],
+      }),
       bossExpeditionRegion: "warrens",
       explorationSetup: {
         ...d.explorationSetup!,
-        dungeonLevel: 1,
+        dungeonLevel: level,
         light: 4,
         provisions: [],
       },
@@ -124,9 +142,30 @@ function pendingBossRoom(boss = fleshIBossScript): GameState {
   const decks = nextExpeditionLocationDecks(target.dungeon!, FACE_THE_THREAT_QUEST_ID);
   expect(decks?.monsterPool).toMatchObject({
     location: "warrens",
-    warrensSourceVersion: "mixed-v1",
+    warrensSourceVersion: level === 3 ? "level-three-v1" : "mixed-v1",
   });
   return { ...target, dungeon: { ...target.dungeon!, ...decks } };
+}
+
+function fleshLethalBleedCheckpoint(state: GameState): GameState {
+  const battle = state.battle!;
+  const pool = battle.oneBodyPools![FLESH_I_ONE_BODY_POOL_ID]!;
+  const wounds = pool.life - 2;
+  return {
+    ...state,
+    battle: {
+      ...battle,
+      encounter: { ...battle.encounter!, deck: ["monster"] },
+      entities: battle.entities.map((entity) =>
+        entity.id === "flesh:head"
+          ? { ...entity, wounds, statusStacks: [{ kind: "bleed", amount: 3, remaining: 1 }] }
+          : entity.oneBodyPoolId === FLESH_I_ONE_BODY_POOL_ID
+            ? { ...entity, wounds }
+            : entity,
+      ),
+      oneBodyPools: { [FLESH_I_ONE_BODY_POOL_ID]: { ...pool, wounds } },
+    },
+  };
 }
 
 it("11 号目标房通过公开命令部署，开战补齐部位，胜利后回地图并记录击败", () => {
@@ -155,25 +194,7 @@ it("11 号目标房通过公开命令部署，开战补齐部位，胜利后回�
   ).toEqual(["G", "A", "F", "B"]);
   expect(battle.oneBodyPools?.[FLESH_I_ONE_BODY_POOL_ID]).toEqual({ life: 93, wounds: 0 });
 
-  const beforeDraw = {
-    ...started.state,
-    battle: {
-      ...battle,
-      encounter: { ...battle.encounter!, deck: ["monster"] as const },
-      entities: battle.entities.map((entity) =>
-        entity.id === "flesh:head"
-          ? {
-              ...entity,
-              wounds: 91,
-              statusStacks: [{ kind: "bleed" as const, amount: 3, remaining: 1 }],
-            }
-          : entity.side === "monster"
-            ? { ...entity, wounds: 91 }
-            : entity,
-      ),
-      oneBodyPools: { [FLESH_I_ONE_BODY_POOL_ID]: { life: 93, wounds: 91 } },
-    },
-  };
+  const beforeDraw = fleshLethalBleedCheckpoint(started.state);
   const drawn = applyCommand(beforeDraw, { type: "drawInitiative" });
   const defeated = applyCommand(drawn.state, {
     type: "resolveChoice",
@@ -246,6 +267,80 @@ it("11 号目标房通过公开命令部署，开战补齐部位，胜利后回�
     monsterPool: advanced.monsterPool,
   });
 });
+
+it.each(["standard", "stygian"] as const)(
+  "%s 混合地点战役从 The Flesh III 的第三场 Boss 胜利续接最暗地牢",
+  (mode) => {
+    let state = pendingBossRoom(fleshIIIBossScript, 3, mode);
+    const log: Command[] = [];
+    const step = (command: Command) => {
+      const result = applyCommand(state, command);
+      expect(result.events.filter(({ type }) => type === "commandRefused")).toEqual([]);
+      log.push(command);
+      state = result.state;
+      return result;
+    };
+    step({ type: "prepareDungeonBattle" });
+    expect(state.dungeon!.roomCards?.active?.cardId).toBe("room:warrens:11");
+    step({ type: "startBattle" });
+    expect(state.battle!.oneBodyPools?.[FLESH_I_ONE_BODY_POOL_ID]).toEqual({
+      life: 155,
+      wounds: 0,
+    });
+
+    const checkpoint = fleshLethalBleedCheckpoint(state);
+    state = checkpoint;
+    log.length = 0;
+    const drawn = step({ type: "drawInitiative" });
+    step({ type: "resolveChoice", choiceId: drawn.pendingChoice!.id, optionId: "continue" });
+    step({ type: "finishDungeonBattle" });
+    expect(state.dungeon).toMatchObject({
+      bossQuestVictory: true,
+      defeatedRuinsBossIdentities: ["necromancer"],
+      defeatedCoveBossIdentities: ["siren"],
+      defeatedWarrensBossIdentities: ["flesh"],
+    });
+    step({ type: "leaveDungeon" });
+    step({ type: "resolveChoice", choiceId: state.dungeon!.pending!.id, optionId: "agree" });
+    step({ type: "summarizeDungeonQuest" });
+    state = prepareHamlet(state, log, { handleDeaths: true, skillFallback: true });
+    expect(state.dungeon!.questSummary).toMatchObject({ xpPerHero: 3, awarded: true });
+    expect(applyCommand(state, { type: "enterDarkestDungeon" }).state).toBe(state);
+    state = prepareHamletDay(state, log, { skillFallback: true });
+    const ordinaryOffer = applyCommand(state, { type: "offerNextQuest" });
+    expect(ordinaryOffer.events[0]).toMatchObject({
+      type: "commandRefused",
+      message: expect.stringContaining("进入最暗地牢"),
+    });
+    expect(ordinaryOffer.state).toBe(state);
+
+    const cursor = state.dungeon!.cursor;
+    step({ type: "enterDarkestDungeon" });
+    expect(state.dungeon!.cursor).toBe(cursor + 2);
+    const choice = state.dungeon!.pending!;
+    expect(choice.options).toHaveLength(1);
+    const questId = choice.options[0]!.id;
+    expect(DARKEST_QUEST_IDS).toContain(questId);
+    step({ type: "resolveChoice", choiceId: choice.id, optionId: questId });
+    expect(state.dungeon).toMatchObject({
+      phase: "awaitingProvisions",
+      questDistribution: { questId },
+      trinkets: { level: 3 },
+    });
+    expect(state.dungeon!.rooms).toHaveLength(16);
+    expect(state.dungeon!.darkest?.monsterDeck).toHaveLength(26);
+    expect(state.dungeon!.monsterPool).toBeUndefined();
+    const roomCards = state.dungeon!.roomCards!;
+    expect(roomCards.deck).toHaveLength(8);
+    expect(
+      roomCards.deck!.map((id) => roomCards.cards.find((card) => card.id === id)?.location),
+    ).toEqual(Array(8).fill("darkestDungeon"));
+    step({ type: "rollDungeonProvisions" });
+    expect(
+      log.reduce((current, command) => applyCommand(current, command).state, checkpoint),
+    ).toEqual(state);
+  },
+);
 
 it("迫近威胁身份不符时拒绝部署且保留原状态", () => {
   const initial = pendingBossRoom();

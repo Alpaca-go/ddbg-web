@@ -1,5 +1,12 @@
 # Warrens 开发计划
 
+## 2026-12-12 最暗地牢入口与 Boss 房发布核对
+
+- Standard 与 Stygian 混合地点的引擎验收使用已击败 Necromancer 与 Siren 的 III 幕检查点，执行 The Flesh III 的房间部署和开战，再从致胜流血前的检查点执行公开命令。覆盖第三场 Boss 胜利、3 XP、回村准备、唯一最暗任务抽签、最暗专用房间和怪物牌堆及补给骰。重放决胜后的命令可得到相同状态。 [R-191](../rulings.md#r-191) · [R-192](../rulings.md#r-192)
+- 10–12 号 Boss 房清除过期的待审标记。10 Poisonous Waters 与 12 Barricades 保留已核准区域效果。11 Flesh Room 以空值表示无独立房间效果，部位部署由 Boss 脚本处理。
+- 本地印刷渲染图已核对 Leper 与 Antiquarian 的正反面互换位置和可见 Rubine 轮廓。立牌原始冲压板 PDF 暂缺，绝对坐标与去刀线导出待源文件复核。
+- Warrens、Cove 升幕与最暗入口定向测试共 35 文件、186 项通过。三个 Warrens Playwright 冒烟、类型检查、lint 和生产构建通过。
+
 ## 2026-12-12 普通房与村庄威胁收尾
 
 - 普通 03 Trash Search 先结算疾病，再自选 6 份补给。普通 04 按首只新承受伤口锁定怪物，向 G 区定位，回合末在该区完全治疗。两版共用锁定时机，增益 2t 仅来自 Stygian 印刷卡。 [R-298](../rulings.md#r-298experiment-deposit-每轮首只受伤怪物)
