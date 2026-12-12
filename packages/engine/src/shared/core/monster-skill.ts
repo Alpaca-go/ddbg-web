@@ -140,6 +140,7 @@ export type MonsterCombatState = Pick<
   readonly guardedHeroOmitted?: boolean;
   /** 迫近威胁对英雄攻击的 flat 伤害加值（Beast / Eldritch）；由运行时从 `activeBossThreatScriptId` 合并。 */
   readonly threatFlatDamageBonus?: number;
+  readonly roomDamageBonus?: number;
   /** Stygian 下 Boss 技能 +1 Crit。 */
   readonly stygianBossCrit?: boolean;
   readonly questMonsterCritBonus?: number;
@@ -586,6 +587,7 @@ function resolveMonsterSkillInternal(
       target: combat.target,
       areaDistance: combat.areaDistance,
       targetsInArea: combat.targetsInArea ?? 1,
+      ...(combat.roomDamageBonus ? { roomDamageBonus: combat.roomDamageBonus } : {}),
       ...(combat.roomAccuracyBonus ? { roomAccuracyBonus: combat.roomAccuracyBonus } : {}),
       ...(combat.questMonsterCritBonus
         ? { questMonsterCritBonus: combat.questMonsterCritBonus }

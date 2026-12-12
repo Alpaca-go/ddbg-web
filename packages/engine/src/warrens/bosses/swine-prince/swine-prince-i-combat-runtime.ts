@@ -1,6 +1,6 @@
 import type { BattleEntity, BattleState } from "../../../shared/battle/battle";
 import { monsterShuffleResist } from "../../../shared/core/monster-defence";
-import { stygianBossCritApplies } from "../../../core/bosses/stygian-boss-crit";
+import { warrensStygianBossCritBonus } from "../../../core/bosses/stygian-boss-crit";
 import type {
   ApplyResult,
   GameState,
@@ -474,7 +474,7 @@ export function applySwinePrinceIEnragedDestruction(
       )
       .map((entry) => ({ ...entry, stress: entry.stress! })),
     threatFlatDamageBonus: monsterCombatThreatDamageBonus(state.dungeon, card),
-    stygianBossCrit: stygianBossCritApplies(state.dungeon?.mode, card.id),
+    questMonsterCritBonus: warrensStygianBossCritBonus(state.dungeon, card.id),
   };
 
   const resolved = resolveMonsterSkill(card, skillSlot, combat, roll);

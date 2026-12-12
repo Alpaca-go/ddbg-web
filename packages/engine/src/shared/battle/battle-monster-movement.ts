@@ -1,3 +1,5 @@
+import { finishMonsterSelfAfterMove } from "./battle-monster-action";
+import { experimentDepositGoal } from "../../warrens/rooms/experiment-deposit";
 import {
   applyPackMonsterSpeedModifiers,
   checkPackAreaEntryAllowed,
@@ -65,6 +67,7 @@ export function moveMonsterToRange(
   const actor = battle.entities.find((entity) => entity.id === action.actorId);
   const target = battle.entities.find((entity) => entity.id === action.targetId);
   const card = battle.monsters?.find((card) => card.id === actor?.monsterCardId);
+  const selfAfterMove = action.selfAfterMove === true && action.actorId === action.targetId;
   const matchmanAction = isPackMonsterAlliedTargetAction(state, command.actorId);
   if (
     !actor ||
@@ -74,7 +77,8 @@ export function moveMonsterToRange(
     !target ||
     (target.side !== "hero" &&
       !(
-        (isCollectedVestalCard(card?.id) ||
+        (selfAfterMove ||
+          isCollectedVestalCard(card?.id) ||
           isBoneBearerRally(card?.id, action.skillSlot) ||
           isMonsterSupportSkill(card?.id, action.skillSlot) ||
           matchmanAction) &&
@@ -87,17 +91,21 @@ export function moveMonsterToRange(
     return rejectBattleCommand(state, "需要已关联卡牌、明确占格数的普通怪与存活英雄目标");
   const attack = readMonsterAttackView(card, action.skillSlot);
   if (attack.status === "refused") return rejectBattleCommand(state, attack.reason);
-  const range = readPrintedRange(attack.view);
+  const range = selfAfterMove
+    ? { kind: "exact" as const, distance: 0 }
+    : readPrintedRange(attack.view);
   // Matchman 的唯一目标是 Pounder，不给历史卡面投影补造英雄／怪物头图标。
-  const targets = matchmanAction
-    ? { kind: "exact" as const, max: 1 }
-    : readPrintedTargets(attack.view);
+  const targets =
+    selfAfterMove || matchmanAction
+      ? { kind: "exact" as const, max: 1 }
+      : readPrintedTargets(attack.view);
   if ((range.kind !== "exact" && range.kind !== "interval") || targets.kind !== "exact")
     return rejectBattleCommand(state, "需要已核实射程与目标数量");
   const minRange = range.kind === "exact" ? range.distance : range.min;
   const maxRange = range.kind === "exact" ? range.distance : range.max;
   // 复用纯技能校验，不掷骰或写伤害；预设印刷距离只用来排除未知数值 / 不支持效果。
   const probe =
+    selfAfterMove ||
     matchmanAction ||
     isCollectedVestalCard(card.id) ||
     isMonsterSupportSkill(card.id, action.skillSlot) ||
@@ -129,6 +137,7 @@ export function moveMonsterToRange(
   const origin = battle.areas.find((area) => area.id === actor.areaId);
   if (!targetArea || !origin) return rejectBattleCommand(state, "角色区域不在已核实几何内");
   const inRange = (area: BattleArea) => {
+    if (selfAfterMove) return true;
     const steps = distance(battle.areas, area.id, target.areaId);
     return (
       steps !== null &&
@@ -149,14 +158,16 @@ export function moveMonsterToRange(
   const movementAreas = battle.areas
     .filter((area) => allowedIds.has(area.id))
     .map((area) => ({ ...area, adjacent: area.adjacent.filter((id) => allowedIds.has(id)) }));
+  const goal = experimentDepositGoal(state, actor.id);
   const firing = movementAreas.filter(inRange);
   // 与全部几何出手位断开时原地跳过，不造距离或要求无用的 Speed。
   const unreachable =
+    !goal &&
     !inRange(origin) &&
     !firing.some((area) => distance(movementAreas, origin.id, area.id) !== null);
   let options = [origin.id];
   let skipped = unreachable;
-  if (!inRange(origin) && !unreachable) {
+  if (goal ? goal !== origin.id : !inRange(origin) && !unreachable) {
     if (!Number.isSafeInteger(card.speed) || card.speed! < 0)
       return rejectBattleCommand(state, "缺少已核实 Speed 非负整数");
     const moveSpeed = applyPackMonsterSpeedModifiers(state, actor, card.speed!);
@@ -186,28 +197,38 @@ export function moveMonsterToRange(
       (!isSmallMonster(battle, actor) &&
         living.some((e) => e.areaId === area.id && isSmallMonster(battle, e)));
     const legal = reachable.filter(canEnd);
-    options = [
-      ...preferEldritchPowerMoveOptions(
-        movementAreas,
-        origin.id,
-        legal.filter(inRange).map((area) => area.id),
-      ),
-    ];
-    if (options.length === 0) {
-      skipped = true;
-      // 满员的几何出手位仍参与靠近评分；容量只限制本次最终落点。
-      const scored = legal.map((area) => ({
-        id: area.id,
-        steps: scoreEldritchPowerApproachSteps(
-          movementAreas,
-          area.id,
-          firing.map((goal) => goal.id),
-        ),
+    if (goal) {
+      const scored = legal.map(({ id }) => ({
+        id,
+        steps: distance(movementAreas, id, goal) ?? Infinity,
       }));
-      const best = Math.min(...scored.map((area) => area.steps));
-      if (!Number.isFinite(best))
-        return rejectBattleCommand(state, "没有容量允许的落点，需核对输入状态");
-      options = scored.filter((area) => area.steps === best).map((area) => area.id);
+      const best = Math.min(...scored.map(({ steps }) => steps));
+      if (Number.isFinite(best))
+        options = scored.filter(({ steps }) => steps === best).map(({ id }) => id);
+    } else {
+      options = [
+        ...preferEldritchPowerMoveOptions(
+          movementAreas,
+          origin.id,
+          legal.filter(inRange).map((area) => area.id),
+        ),
+      ];
+      if (options.length === 0) {
+        skipped = true;
+        // 满员的几何出手位仍参与靠近评分；容量只限制本次最终落点。
+        const scored = legal.map((area) => ({
+          id: area.id,
+          steps: scoreEldritchPowerApproachSteps(
+            movementAreas,
+            area.id,
+            firing.map((goal) => goal.id),
+          ),
+        }));
+        const best = Math.min(...scored.map((area) => area.steps));
+        if (!Number.isFinite(best))
+          return rejectBattleCommand(state, "没有容量允许的落点，需核对输入状态");
+        options = scored.filter((area) => area.steps === best).map((area) => area.id);
+      }
     }
   }
   options = [...preferEldritchPowerMoveOptions(movementAreas, origin.id, options)].sort();
@@ -217,7 +238,11 @@ export function moveMonsterToRange(
     const choice = {
       id: `monster-move:${battle.choiceCursor}`,
       actorId: target.id,
-      prompt: skipped ? "选择最接近出手位置的落点，随后跳过" : "选择怪物射程内的合法落点",
+      prompt: goal
+        ? "选择最靠近 Experiment Deposit 的合法落点"
+        : skipped
+          ? "选择最接近出手位置的落点，随后跳过"
+          : "选择怪物射程内的合法落点",
       options: options.map((id) => ({ id, label: id })),
     };
     return {
@@ -235,6 +260,7 @@ export function moveMonsterToRange(
   }
   const to = chosenArea ?? options[0]!;
   const destination = battle.areas.find((area) => area.id === to)!;
+  if (goal) skipped = !inRange(destination);
   const living = battle.entities.filter((entity) => !entity.dead && entity.id !== actor.id);
   const slots = (entity: typeof actor) => (entity.side === "hero" ? 1 : entity.stanceSlots!);
   const occupancy = (areaId: string) =>
@@ -334,9 +360,13 @@ export function moveMonsterToRange(
     ...(displaced ? { displaced } : {}),
     message: unreachable
       ? "几何出手位置完全不可达，原地跳过剩余回合"
-      : skipped
-        ? "按 Speed 靠近出手位置并跳过剩余回合"
-        : "已按射程完成 Speed 定位",
+      : goal
+        ? skipped
+          ? "向 Experiment Deposit 移动，目标在射程外"
+          : "向 Experiment Deposit 移动"
+        : skipped
+          ? "按 Speed 靠近出手位置并跳过剩余回合"
+          : "已按射程完成 Speed 定位",
   };
   let positionedResult: ApplyResult = { state: next, events: [event] };
   if (displaced) {
@@ -353,6 +383,10 @@ export function moveMonsterToRange(
     )
       return tele;
     positionedResult = tele;
+  }
+  if (selfAfterMove) {
+    const self = finishMonsterSelfAfterMove(positionedResult.state);
+    return { ...self, events: [...positionedResult.events, ...self.events] };
   }
   if (!skipped) return positionedResult;
   const finished = applyEncounterCommand(positionedResult.state, {

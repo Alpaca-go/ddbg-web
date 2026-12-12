@@ -1,21 +1,20 @@
 # Warrens 开发计划
 
-## 2026-12-12 Stygian Putrid Cellar
+## 2026-12-12 普通房与村庄威胁收尾
 
-- 按 [R-274](../rulings.md#r-274stygian-房间可玩性无未确认部分即可玩) 接入 01 号替换卡。印刷正面 p1 的三个橙星与普通板块 A、B、D 对齐。英雄在这些区域结束回合时，沿用普通房按公共补给池顺序弃一份补给的处理，再按战斗压力规则承受 +1 基础压力。没有补给时仍处理压力。
-- 新建含 Warrens 的 Stygian 战役开放 I 级任务抽选并记住房间规则版本。房牌与板块仍按普通房 ID 管理，台面展示本地 Stygian 卡图。旧存档沿用原房卡规则。
-- 本批已重建发布数据。按 Kyries 要求未运行测试、类型检查、lint 或生产构建。下一项是 02 号 The Sewage。
+- 普通 03 Trash Search 先结算疾病，再自选 6 份补给。普通 04 按首只新承受伤口锁定怪物，向 G 区定位，回合末在该区完全治疗。两版共用锁定时机，增益 2t 仅来自 Stygian 印刷卡。 [R-298](../rulings.md#r-298experiment-deposit-每轮首只受伤怪物)
+- 普通 05 的 Putrid Sewerage 结算主动移动和位移经过的橙星，伤害固定为 3 点。Shinies 在绿星区无怪物时使用，按卡面支付补给、受腐蚀与选择饰品奖励。普通 06 先加伤再结算防御，只对命中的伤害攻击施加流血。普通 09 按英雄的当前负面怪癖判定，第四张怪癖先完成替换再结束回合。 [R-026](../rulings.md#r-026)
+- Creeping Sickness 在英雄进入建筑后、服务前转移伤口。已在死门时用战役 RNG 掷一次死门骰。空白时继续服务，骷髅时完成建筑访问与当天该英雄的行动，按已有死亡与替补流程继续，未发生的服务无需付款。未访建筑与日末清除按进入下一天前的访问记录处理。 [R-005](../rulings.md#r-005)
+- 新战役记录上述行为版本。既有命令日志按其起始版本重放。Warrens 与共享村庄定向 87 文件、478 项通过，最终房间专项 33 项通过。类型检查、lint、生产构建及两条首趟出征与存读档冒烟通过。
+- 下一步是高阶混合地点战役至最暗地牢入口的连续验收，以及 Boss 房发布标记和立牌印核收尾。
 
-| 待接替换房            | 尚未接入的结算                                       |
-| --------------------- | ---------------------------------------------------- |
-| 02 The Sewage         | 敌方位移进入与回合末的 Stygian 腐蚀                  |
-| 03 Infected Storage   | Trash Search 的疾病和四份补给选择                    |
-| 04 Experiment Deposit | 每轮首只受伤怪物、移动、完全治疗与增益               |
-| 05 Dumped Shinies     | Putrid Sewerage 和 Shinies 的 Stygian 参数及补给代价 |
-| 06 Rusted Armory      | 星区攻击附加伤害和流血                               |
-| 07 Swinery            | 回合开始叠加两堆不同持续时间的增益                   |
-| 08 The Gutter         | 位移进入与回合末的 Stygian 腐蚀                      |
-| 09 Foul Throne        | 首张先攻的增益／减益和回合末腐化光环                 |
+## 2026-12-12 Stygian 正式战役
+
+- 九张普通房按房号替换，沿用普通房牌堆、板块和部署。印刷正面 p1–9 与本地板块逐张核对，Swinery Stygian 的橙星为 C／D／I。10–12 号房沿用 Boss 房卡。 [房间审阅](../reviews/warrens-stygian-room-review-2026-11-28.md) · [R-274](../rulings.md#r-274stygian-房间可玩性无未确认部分即可玩)
+- 房间规则覆盖回合末压力、腐蚀、负面怪癖与增益，敌方位移入区的腐蚀，Trash Search 的疾病与四份补给，Shinies 的补给支付、腐蚀与饰品，以及 Infected Weaponry 的按级加伤与流血。Shinies 按卡面两种奖励接线。I／II 级可抽高一级饰品或抽同级饰品并得 20 金，III 级只提供同级奖励。Experiment Deposit 按新伤口顺序锁定本轮第一只怪物，向 G 区定位，在该区结束回合时完全治疗并获得增益。 [R-298](../rulings.md#r-298experiment-deposit-每轮首只受伤怪物)
+- 新 Stygian 存档使用九房规则版本，启用 Warrens I–III 级任务池、Boss 池和升幕。Swine Prince、Brigand Vvulf 与 The Flesh 四个部位的技能享有 +1 Crit。旧存档按起始版本继续回放。 [R-036](../rulings.md#r-036)
+- 验证通过。Warrens、相关核心／Weald／Cove 及网页定向共 37 文件、183 项。最后一次夹具类型调整后房间测试复跑 27 项通过。类型检查、lint、生产构建和两条 Playwright 冒烟通过。浏览器覆盖 Standard／Stygian 首趟抽选、迫近威胁与保存重载。升幕用已达成战役条件的夹具验证 I→II 与 II→III。
+- 04 的锁定时机已确认。本批已完成，后续按扩展顺序接续 Crimson Court。
 
 ## 2026-12-12 Brigand Vvulf III
 

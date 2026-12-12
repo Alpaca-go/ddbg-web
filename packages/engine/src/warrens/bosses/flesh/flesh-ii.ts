@@ -4,7 +4,12 @@ import {
 } from "../../../../../data/src/warrens/bosses/flesh/flesh-higher";
 import { getBossScript, registerBossScript } from "../../../core/bosses/registry";
 import type { BossScriptDefinition, FleshOneBodyPart } from "../../../core/bosses/types";
-import { fleshIBossScript, fleshOneBodyPartStance } from "./flesh-i";
+import {
+  defaultFaceTheThreatEmbarkHook,
+  defaultBossSlotPlacementHook,
+} from "../../../core/bosses/boss-hooks";
+import { DEFAULT_BOSS_BATTLE_RULES } from "../../../core/bosses/rules";
+import { fleshOneBodyPartStance } from "./flesh-i";
 
 export const FLESH_II_SCRIPT_ID = "boss:warrens:flesh:2" as const;
 export const FLESH_III_SCRIPT_ID = "boss:warrens:flesh:3" as const;
@@ -24,7 +29,7 @@ function buildHigherFleshBossScript(
   return {
     id,
     displayName: level === 2 ? "The Flesh II" : "The Flesh III",
-    rules: fleshIBossScript.rules,
+    rules: DEFAULT_BOSS_BATTLE_RULES,
     combatEntry: {
       descriptionAbilityCardId: abilities.descriptionCardId,
       combatAbilityCardId: abilities.combatCardId,
@@ -33,8 +38,8 @@ function buildHigherFleshBossScript(
       printedActionsPerRound: 4,
     },
     hooks: {
-      faceTheThreatEmbark: fleshIBossScript.hooks.faceTheThreatEmbark!,
-      bossSlotPlacement: fleshIBossScript.hooks.bossSlotPlacement!,
+      faceTheThreatEmbark: defaultFaceTheThreatEmbarkHook,
+      bossSlotPlacement: defaultBossSlotPlacementHook,
       monsterTurnActionCount: () => ({ status: "ok", value: 1 }),
       summon: (context) =>
         context.purpose === "battleStartOneBodyPart" && context.oneBodyPart

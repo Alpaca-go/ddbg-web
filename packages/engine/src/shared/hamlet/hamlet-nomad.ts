@@ -1,7 +1,11 @@
 import { GYPSY_TRAIL } from "../../../../data/src/core/hamlet/hamlet-event-rules";
 import type { ApplyResult, GameState } from "../core/command";
 import { rejectBattleCommand } from "../battle/battle";
-import { currentHamletHero, finishHamletAction } from "./hamlet-actions";
+import {
+  currentHamletHero,
+  enterBuildingWithCreepingSickness,
+  finishHamletAction,
+} from "./hamlet-actions";
 import { hamletServiceGoldDeltaFromActiveBossThreat } from "../../core/bosses/threat-passive-runtime";
 import { buildingLevelsProblem, recoveryBuildingLevel } from "./hamlet-buildings";
 import {
@@ -157,8 +161,12 @@ export function visitNomadWagon(state: GameState, actorId: string): ApplyResult 
     h.visitedBuildings?.includes("nomadWagon")
   )
     return rejectBattleCommand(state, reason ?? "游商已封锁/占用、有待选或不是当前英雄");
-  const pool = d.trinkets!;
-  let cursor = d.cursor,
+  const entry = enterBuildingWithCreepingSickness(state, actorId, "nomadWagon");
+  if (entry.status === "stopped") return entry.result;
+  const entered = entry.result.state;
+  const visited = entered.dungeon!;
+  const pool = visited.trinkets!;
+  let cursor = visited.cursor,
     nextPool = pool;
   if (pool.display === undefined) {
     const building = recoveryBuildingLevel(d, "nomadWagon");
@@ -215,15 +223,19 @@ export function visitNomadWagon(state: GameState, actorId: string): ApplyResult 
     const issue = trinketPoolProblem(nextPool, d.heroes);
     if (issue) return rejectBattleCommand(state, issue);
   }
-  return shopping({
-    ...state,
+  const result = shopping({
+    ...entered,
     dungeon: {
-      ...d,
+      ...visited,
       cursor,
       trinkets: nextPool,
-      hamlet: { ...h, visitedBuildings: [...(h.visitedBuildings ?? []), "nomadWagon"] },
+      hamlet: {
+        ...visited.hamlet!,
+        visitedBuildings: [...(h.visitedBuildings ?? []), "nomadWagon"],
+      },
     },
   });
+  return { ...result, events: [...entry.result.events, ...result.events] };
 }
 /** 一个访问最多买一件。付款后沿获得饰品选择，完成装备/弃置后才推进当前英雄。 */
 export function chooseNomadWagon(

@@ -1,3 +1,4 @@
+import { recoverExperimentDepositMonster } from "./experiment-deposit";
 import type { ApplyResult, GameEvent, GameState } from "../../shared/core/command";
 import {
   applyWarrensFoulThroneBattleStart,
@@ -12,8 +13,16 @@ export function resolveWarrensRoomTurnEnd(
   state: GameState,
   actorId: string,
   events: readonly GameEvent[],
+  warrensAuraResolved: boolean,
 ): { readonly stop: boolean; readonly result: ApplyResult } {
-  const ended = endTurnWarrensRoomEffects(state, actorId, events);
-  if (ended) return { stop: false, result: ended };
-  return { stop: false, result: { state, events } };
+  const ended = warrensAuraResolved ? null : endTurnWarrensRoomEffects(state, actorId, events);
+  if (ended)
+    return {
+      stop:
+        !!ended.pendingChoice ||
+        ended.events.some((e) => e.type === "commandRefused") ||
+        ["halted", "finished"].includes(ended.state.battle?.encounter?.turn.type ?? ""),
+      result: ended,
+    };
+  return { stop: false, result: recoverExperimentDepositMonster({ state, events }, actorId) };
 }

@@ -86,6 +86,7 @@ function replay(
     start.wealdHigherQuestOffers,
     start.warrensLevelOneQuests,
     start.warrensStygianRoomRules,
+    start.warrensGameplayRules,
   );
   if (!start.skillLightBeforeCrit) {
     const { skillLightBeforeCrit, ...legacy } = game;
@@ -301,6 +302,9 @@ function buildSaveHeader(start: QuestStart, game: GameState) {
         ? { warrensLevelOneQuests: game.dungeon.warrensLevelOneQuests }
         : {}),
       ...(stygianRoomRules ? { stygianRoomRules } : {}),
+      ...(game.dungeon?.warrensGameplayRules
+        ? { warrensGameplayRules: game.dungeon.warrensGameplayRules }
+        : {}),
       ...(game.dungeon?.warrensStygianRoomRules
         ? { warrensStygianRoomRules: game.dungeon.warrensStygianRoomRules }
         : {}),

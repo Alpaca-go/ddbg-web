@@ -13,7 +13,7 @@ import { getBossScript, registerBossScript } from "../../../core/bosses/registry
 import { DEFAULT_BOSS_BATTLE_RULES } from "../../../core/bosses/rules";
 import type { BossScriptDefinition } from "../../../core/bosses/types";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
-import { VVULF_I_SCRIPT_ID, VVULF_II_SCRIPT_ID, VVULF_III_SCRIPT_ID } from "./vvulf-i-threat";
+import { VVULF_I_SCRIPT_ID, VVULF_II_SCRIPT_ID, VVULF_III_SCRIPT_ID } from "./script-ids";
 
 function buildVvulfCombatCatalog(
   face: (

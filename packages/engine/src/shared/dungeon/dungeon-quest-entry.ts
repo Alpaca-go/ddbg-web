@@ -108,11 +108,14 @@ export function createCoreDungeonQuest(
   wealdHigherQuestOffers?: true | "tasks-v1",
   warrensLevelOneQuests?: WarrensLevelOneQuestVersion,
   warrensStygianRoomRules?: DungeonState["warrensStygianRoomRules"],
+  warrensGameplayRules?: true,
 ) {
   if (contentPacks !== undefined) {
     contentPacks = normalizeContentPacks(contentPacks);
     sources = sourcesForContentPacks(sources, contentPacks);
   }
+  if (warrensGameplayRules && !contentPacks?.includes("warrens"))
+    throw new Error("Warrens 房间规则须启用 Warrens 内容包");
   const quest = basicQuests.find((quest) => quest.id === questId);
   if (
     warrensStygianRoomRules &&
@@ -335,6 +338,8 @@ export function createCoreDungeonQuest(
   let game: GameState = { ...initial, skillLightBeforeCrit: true };
   if (wealdHigherQuestOffers && game.dungeon)
     game = { ...game, dungeon: { ...game.dungeon, wealdHigherQuestOffers } };
+  if (warrensGameplayRules && game.dungeon)
+    game = { ...game, dungeon: { ...game.dungeon, warrensGameplayRules } };
   if (warrensLevelOneQuests && game.dungeon)
     game = { ...game, dungeon: { ...game.dungeon, warrensLevelOneQuests } };
   if ((advanced || formalCoveStygianHigher) && game.dungeon)

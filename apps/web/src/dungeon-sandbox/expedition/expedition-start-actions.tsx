@@ -1,3 +1,4 @@
+import { WARRENS_STYGIAN_ROOM_RULES } from "../../../../../packages/data/src/warrens/rooms/stygian-rooms";
 import { getBossScript } from "@ddbg/engine";
 import type { Command, ContentPackId, DungeonState } from "@ddbg/engine";
 import type { DungeonDispatch } from "../view-props";
@@ -42,7 +43,9 @@ export function ExpeditionStartActions({
   const missing = formal && needsInitialThreat(dungeon);
   const packs = dungeon.contentPacks;
   const warrensBosses =
-    !!packs?.includes("warrens") && !!dungeon.warrensLevelOneQuests && dungeon.mode !== "stygian";
+    !!packs?.includes("warrens") &&
+    !!dungeon.warrensLevelOneQuests &&
+    (dungeon.mode !== "stygian" || dungeon.warrensStygianRoomRules === WARRENS_STYGIAN_ROOM_RULES);
   const locationBosses =
     !!packs?.includes("core") &&
     (packs.includes("weald") || packs.includes("cove") || warrensBosses);

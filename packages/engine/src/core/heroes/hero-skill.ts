@@ -569,6 +569,7 @@ export type SkillCombatState = {
   readonly targetAreaLower?: boolean;
   /** Drowning Waters：此区域内的英雄被怪物攻击时，怪物 Acc +1。 */
   readonly roomAccuracyBonus?: 1;
+  readonly roomDamageBonus?: number;
   /**
    * 当前光照 0–5（规则书第 29 页）。0–4 让暴击阈值 +1。恰好 5 不加暴击，
    * 但目标是英雄时命中阈值再减 1（英雄 Dodge +1）。恰好 0 且目标是怪物时，命中
@@ -3685,6 +3686,7 @@ function resolveSkill(
       let baseDamage =
         amount +
         (combat.trinketModifiers?.damage ?? 0) +
+        (sourceSide === "monster" && target.side === "hero" ? (combat.roomDamageBonus ?? 0) : 0) +
         (actorBonusAmount !== undefined &&
         combat.actor &&
         Array.isArray(combat.actor.statusStacks) &&

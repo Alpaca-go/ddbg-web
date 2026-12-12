@@ -2,7 +2,12 @@ import type { ApplyResult, GameState } from "../../shared/core/command";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { nextBattleRoll } from "../../shared/battle/battle-roll";
 import { passiveStress } from "../../shared/core/passive";
-import { resolveHeroHealth } from "../heroes/hero-health";
+import {
+  resolveHeroHealth,
+  resolveSeededHeroHealth,
+  type HeroHealthEffect,
+  type HeroHealthResolution,
+} from "../heroes/hero-health";
 import { resolveBattlePressure } from "../../shared/core/pressure";
 import {
   applyHamletThreatDebuff,
@@ -424,18 +429,33 @@ export function transferCreepingSicknessBuildingWoundsToHero(
   d: DungeonState,
   hero: HamletHero,
   building: string,
+  seed?: number,
 ):
-  | { readonly status: "ok"; readonly dungeon: DungeonState; readonly hero: HamletHero }
+  | {
+      readonly status: "ok";
+      readonly dungeon: DungeonState;
+      readonly hero: HamletHero;
+      readonly health?: {
+        readonly effect: HeroHealthEffect;
+        readonly resolution: Extract<HeroHealthResolution, { status: "resolved" }>;
+      };
+    }
   | { readonly status: "refused"; readonly reason: string } {
   const woundsOnBuilding = d.hamlet?.buildingWounds?.[building] ?? 0;
   if (woundsOnBuilding <= 0) return { status: "ok", dungeon: d, hero };
   if (!hero.attributesVerified || hero.life === undefined || hero.wounds === undefined || hero.dead)
     return { status: "refused", reason: "Creeping Sickness 转移伤口缺已核实 Life / 伤口" };
 
-  const health = resolveHeroHealth(
-    { life: hero.life, wounds: hero.wounds, dead: false },
-    { type: "wounds", amounts: Array.from({ length: woundsOnBuilding }, () => 1) },
-  );
+  const healthState = { life: hero.life, wounds: hero.wounds, dead: false };
+  const effect = {
+    type: "wounds",
+    amounts: Array.from({ length: woundsOnBuilding }, () => 1),
+  } as const;
+  const seeded =
+    d.warrensGameplayRules && seed !== undefined
+      ? resolveSeededHeroHealth(healthState, effect, seed, d.cursor)
+      : undefined;
+  const health = seeded ?? resolveHeroHealth(healthState, effect);
   if (health.status !== "resolved") {
     return {
       status: "refused",
@@ -451,8 +471,10 @@ export function transferCreepingSicknessBuildingWoundsToHero(
     dungeon: {
       ...d,
       hamlet: { ...d.hamlet!, buildingWounds },
+      ...(seeded ? { cursor: seeded.rngCursor } : {}),
     },
-    hero: { ...hero, wounds: health.state.wounds },
+    hero: { ...hero, wounds: health.state.wounds, ...(health.deathblow ? { dead: true } : {}) },
+    ...(seeded ? { health: { effect, resolution: health } } : {}),
   };
 }
 

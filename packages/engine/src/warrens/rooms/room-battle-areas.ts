@@ -22,8 +22,18 @@ export function applyWarrensRoomEffectBattleAreas(
   const page = readWarrensRoomCardNumber(d);
   const effect = readActiveWarrensRoomEffect(d);
   if (!page || !effect) return areas;
-  const projected = applyWarrensRoomEffectToAreas(areas, effect);
   const rule = readActiveWarrensStygianRoom(d)?.rule;
+  const projected =
+    rule?.kind === "rottenFoodStore"
+      ? tagAreas(areas, rule.areaIds, { warrensRottenFoodStore: true })
+      : applyWarrensRoomEffectToAreas(areas, effect);
+  if (effect.kind === "trashSearch" && (rule?.kind === "trashSearch" || d?.warrensGameplayRules))
+    return tagAreas(projected, [effect.areaId], { warrensTrashSearchAction: true });
+  if (
+    effect.kind === "putridSewerage" &&
+    (rule?.kind === "putridSewerage" || d?.warrensGameplayRules)
+  )
+    return tagAreas(projected, [effect.shiniesAreaId], { warrensShiniesAction: true });
   return rule?.kind === "infectiousMucus" && effect.kind === "infectiousMucus"
     ? tagAreas(projected, effect.areaIds, {
         endTurnStress: rule.stressOnHeroTurnEnd,

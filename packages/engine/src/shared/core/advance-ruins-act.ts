@@ -1,3 +1,4 @@
+import { WARRENS_STYGIAN_ROOM_RULES } from "../../../../data/src/warrens/rooms/stygian-rooms";
 import type {
   WarrensLevelTwoQuestVersion,
   WarrensLevelThreeQuestVersion,
@@ -41,7 +42,7 @@ export function advanceRuinsAct(
     (readiness.plan.toLevel !== 2 ||
       !d.warrensLevelOneQuests ||
       !d.contentPacks?.includes("warrens") ||
-      d.mode === "stygian")
+      (d.mode === "stygian" && d.warrensStygianRoomRules !== WARRENS_STYGIAN_ROOM_RULES))
   )
     return rejectBattleCommand(state, "Warrens II 级任务需要已启用 Warrens 正式任务的 I→II 升幕");
   if (
@@ -57,7 +58,7 @@ export function advanceRuinsAct(
     (readiness.plan.toLevel !== 3 ||
       !d.warrensLevelOneQuests ||
       !d.contentPacks?.includes("warrens") ||
-      d.mode === "stygian")
+      (d.mode === "stygian" && d.warrensStygianRoomRules !== WARRENS_STYGIAN_ROOM_RULES))
   )
     return rejectBattleCommand(
       state,

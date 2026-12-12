@@ -1,3 +1,8 @@
+import { trackExperimentDepositWounds } from "../../warrens/rooms/experiment-deposit";
+import {
+  addWarrensWeaponryBleed,
+  warrensRoomAttackBonus,
+} from "../../warrens/rooms/room-effects-runtime";
 import {
   HAG_I_CAULDRON_FULL_MONSTER_CARD_ID,
   applyPounderIFireInTheHole,
@@ -59,7 +64,10 @@ import type { MonsterCardView } from "../core/monster-skill";
 import type { HeroSkillCardView } from "../../core/heroes/hero-skill";
 import { resolveMonsterAttackEffects } from "../../core/heroes/hero-skill";
 import { alphaSwineCritBonus } from "../../warrens/quests/p012-alpha-swine";
-import { stygianBossCritApplies } from "../../core/bosses/stygian-boss-crit";
+import {
+  stygianBossCritApplies,
+  warrensStygianBossCritBonus,
+} from "../../core/bosses/stygian-boss-crit";
 import { applyPackMonsterSkillHealthEffects } from "../core/pack-hooks";
 
 /** Self 目标、无英雄目标：不掷攻击骰，走 verified 自身效果。 */
@@ -86,8 +94,11 @@ function playMonsterSelfSkill(
     guardedHeroOmitted: false,
     untargetedHeroesBesideTarget: [],
     threatFlatDamageBonus: monsterCombatThreatDamageBonus(state.dungeon, card),
+    roomDamageBonus: warrensRoomAttackBonus(state, actor.id),
     stygianBossCrit: stygianBossCritApplies(state.dungeon?.mode, card.id),
-    questMonsterCritBonus: alphaSwineCritBonus(state.dungeon, card.id),
+    questMonsterCritBonus:
+      alphaSwineCritBonus(state.dungeon, card.id) +
+      warrensStygianBossCritBonus(state.dungeon, card.id),
   };
   const roll = resume ? resume.roll! : nextBattleRoll(state.seed, battle.rngCursor);
   let effects = resolveMonsterAttackEffects(view, combat, roll);
@@ -155,7 +166,11 @@ function playMonsterSelfSkill(
     },
     events: [event, ...health.events, ...statuses.events],
   };
-  return recordMonsterSkill(applied, event, newlyDefeatedIds(battle, statuses.entities));
+  return recordMonsterSkill(
+    trackExperimentDepositWounds(state, applied),
+    event,
+    newlyDefeatedIds(battle, statuses.entities),
+  );
 }
 
 /** 调用方手动指定已选技能 / 单个目标；不执行姿态选招、目标 AI 或移动。 */
@@ -305,8 +320,11 @@ export function playMonsterSkill(
       .map((entry) => ({ ...entry, stress: entry.stress! })),
     ...(command.shuffleChoice === undefined ? {} : { shuffleChoice: command.shuffleChoice }),
     threatFlatDamageBonus: monsterCombatThreatDamageBonus(state.dungeon, card),
+    roomDamageBonus: warrensRoomAttackBonus(state, actor.id),
     stygianBossCrit: stygianBossCritApplies(state.dungeon?.mode, card.id),
-    questMonsterCritBonus: alphaSwineCritBonus(state.dungeon, card.id),
+    questMonsterCritBonus:
+      alphaSwineCritBonus(state.dungeon, card.id) +
+      warrensStygianBossCritBonus(state.dungeon, card.id),
   };
   const needsChoice =
     command.shuffleChoice === undefined && needsMonsterSkillShuffleChoice(card, command.skillSlot);
@@ -409,23 +427,24 @@ export function playMonsterSkill(
     current.rngCursor + Number(!resume && !noAttackRoll),
   );
   if (health.status === "refused") return rejectBattleCommand(state, health.reason);
-  const pressure = beforeTargetShuffle(state, current, health, [result.resolution]);
+  const attackResolution = addWarrensWeaponryBleed(state, actor.id, result.resolution);
+  const pressure = beforeTargetShuffle(state, current, health, [attackResolution]);
   if (pressure.events.some((event) => event.type === "commandRefused")) return pressure;
   const statuses = applyBattleSkillStatuses(
     pressure.state.battle!,
     pressure.state.battle!.entities,
     actor.id,
-    [result.resolution],
+    [attackResolution],
     state.seed,
     pressure.state.battle!.rngCursor,
   );
   if (statuses.status === "refused") return rejectBattleCommand(state, statuses.reason);
   const casualtyIds = newlyDefeatedIds(battle, statuses.entities);
   const event: MonsterSkillResolvedEvent = {
-    ...(attack.necromancerSummon && result.resolution.outcome !== "miss"
+    ...(attack.necromancerSummon && attackResolution.outcome !== "miss"
       ? { summonTargetAreaId: target.areaId }
       : {}),
-    ...(attack.wealdSummon && result.resolution.outcome !== "miss"
+    ...(attack.wealdSummon && attackResolution.outcome !== "miss"
       ? { wealdSummon: attack.wealdSummon }
       : {}),
     ...(resume?.announced ? { phase: "afterOwn" as const } : {}),
@@ -435,26 +454,26 @@ export function playMonsterSkill(
     skillSlot: command.skillSlot,
     roll: noAttackRoll ? null : roll,
     actorDead: result.actorDead,
-    resolution: result.resolution,
+    resolution: attackResolution,
   };
   const intents: ShuffleIntent[] = [];
-  if (result.resolution.actorShuffle)
+  if (attackResolution.actorShuffle)
     intents.push({
       entityId: actor.id,
       relativeToId: target.id,
-      move: result.resolution.actorShuffle,
+      move: attackResolution.actorShuffle,
     });
-  if (result.resolution.targetShuffle)
+  if (attackResolution.targetShuffle)
     intents.push({
       entityId: target.id,
       relativeToId: actor.id,
-      move: result.resolution.targetShuffle,
+      move: attackResolution.targetShuffle,
     });
   const deferTemplarsPitToss =
     templarsProductionCombatActive(state) &&
     intents.length > 0 &&
     templarAttackTriggersPitToss(card, command.skillSlot) &&
-    result.resolution.outcome !== "miss";
+    attackResolution.outcome !== "miss";
   const applied: ApplyResult = {
     state: {
       ...pressure.state,
@@ -478,10 +497,14 @@ export function playMonsterSkill(
     events: [event, ...pressure.events, ...statuses.events],
   };
   const roomApplied = withToxicMushrooms(state, applied, command.toxicMushrooms, actor.id, [
-    result.resolution,
+    attackResolution,
   ]);
   if (roomApplied.events.some((event) => event.type === "commandRefused")) return roomApplied;
   if (intents.length) return roomApplied;
-  const recorded = recordMonsterSkill(roomApplied, event, casualtyIds);
+  const recorded = recordMonsterSkill(
+    trackExperimentDepositWounds(state, roomApplied),
+    event,
+    casualtyIds,
+  );
   return resolveCoveMonsterSkillTriggers(state, recorded, actor.id, command.skillSlot, "single");
 }

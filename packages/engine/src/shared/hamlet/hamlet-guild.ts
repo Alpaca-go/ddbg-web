@@ -1,7 +1,11 @@
 import { skillBelongsToFormalHero } from "../core/formal-roster-catalog";
 import type { ApplyResult, GameState } from "../core/command";
 import { rejectBattleCommand } from "../battle/battle";
-import { currentHamletHero, finishHamletAction } from "./hamlet-actions";
+import {
+  currentHamletHero,
+  enterBuildingWithCreepingSickness,
+  finishHamletAction,
+} from "./hamlet-actions";
 import { hamletServiceGoldDeltaFromActiveBossThreat } from "../../core/bosses/threat-passive-runtime";
 import { buildingLevelsProblem } from "./hamlet-buildings";
 import { ownedHeroSkills } from "../../core/heroes/hero-loadout";
@@ -170,17 +174,21 @@ export function visitGuild(state: GameState, actorId: string): ApplyResult {
     h.visitedBuildings?.includes("guild")
   )
     return rejectBattleCommand(state, reason ?? "公会已封锁/占用、有待选或不是当前英雄");
-  return pending({
-    ...state,
+  const entry = enterBuildingWithCreepingSickness(state, actorId, "guild");
+  if (entry.status === "stopped") return entry.result;
+  const entered = entry.result.state;
+  const result = pending({
+    ...entered,
     dungeon: {
-      ...d,
+      ...entered.dungeon!,
       hamlet: {
-        ...h,
+        ...entered.dungeon!.hamlet!,
         guildUpgrades: 0,
         visitedBuildings: [...(h.visitedBuildings ?? []), "guild"],
       },
     },
   });
+  return { ...result, events: [...entry.result.events, ...result.events] };
 }
 function finish(state: GameState): ApplyResult {
   const d = state.dungeon!,

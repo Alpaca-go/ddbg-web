@@ -164,21 +164,6 @@ export const CURRENT_WARRENS_LEVEL_TWO_QUESTS = "a-new-breed-v1" as const;
 export const WARRENS_LEVEL_THREE_QUEST_VERSIONS = [
   "deep-in-the-warrens-v1",
   "alpha-swine-v1",
-] as const;
-export const WARRENS_LEVEL_THREE_QUEST_VERSIONS = [
-  "deep-in-the-warrens-v1",
-  "alpha-swine-v1",
-  "foul-arsenal-v1",
-] as const;
-export const WARRENS_LEVEL_THREE_QUEST_VERSIONS = [
-  "deep-in-the-warrens-v1",
-  "alpha-swine-v1",
-  "foul-arsenal-v1",
-  "infighting-v1",
-] as const;
-export const WARRENS_LEVEL_THREE_QUEST_VERSIONS = [
-  "deep-in-the-warrens-v1",
-  "alpha-swine-v1",
   "foul-arsenal-v1",
   "infighting-v1",
   "drums-of-doom-v1",

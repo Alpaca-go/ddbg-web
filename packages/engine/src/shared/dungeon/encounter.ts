@@ -1,3 +1,4 @@
+import { trackExperimentDepositWounds } from "../../warrens/rooms/experiment-deposit";
 import { WHITE_CELL_STALK } from "../../../../data/src/core/bosses/mammoth-cyst/mammoth-cyst";
 import { ringleadersSkiverDefeated } from "../../warrens/quests/p006-ringleaders";
 import { carrionInfestationOnlyMaggotsRemain } from "../../warrens/quests/p007-carrion-infestation";
@@ -315,6 +316,7 @@ export function finishTurn(
   actorId: string,
   events: readonly GameEvent[],
   evilEyeResolved = false,
+  warrensAuraResolved = false,
 ): ApplyResult {
   ensurePackHooksRegistered();
   const fire = state.battle?.pounderFire;
@@ -333,7 +335,7 @@ export function finishTurn(
   }
   const packRefused = runPackRejectFinishTurn(state, actorId);
   if (packRefused) return packRefused;
-  const roomTurn = runPackFinishTurnEarly(state, actorId, events);
+  const roomTurn = runPackFinishTurnEarly(state, actorId, events, warrensAuraResolved);
   if (roomTurn.stop) return roomTurn.result;
   state = roomTurn.result.state;
   events = roomTurn.result.events;
@@ -1166,7 +1168,10 @@ export function completeTurnStart(result: ApplyResult, actorId: string): ApplyRe
     events: [...pressure.events, ...status.events],
   };
   ensurePackHooksRegistered();
-  const afterRoomEffects = runPackTurnStartAfterStatus(started, actorId);
+  const afterRoomEffects = runPackTurnStartAfterStatus(
+    trackExperimentDepositWounds(pressure.state, started),
+    actorId,
+  );
   const triggerDeaths = pressure.events.flatMap((event) =>
     event.type === "heroHealthResolved" && event.resolution.deathblow ? [event.entityId] : [],
   );

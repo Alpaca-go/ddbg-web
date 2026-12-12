@@ -1,4 +1,4 @@
-import type { WARRENS_STYGIAN_ROOM_RULES } from "../../../../data/src/warrens/rooms/stygian-rooms";
+import type { WarrensStygianRoomRulesVersion } from "../../../../data/src/warrens/rooms/stygian-rooms";
 import type {
   SUPPLY_RUN,
   UNSETTLING_DARKNESS,
@@ -314,7 +314,8 @@ export type DungeonState = {
   readonly mode: "standard" | "radiant" | "stygian";
   /** 固定整条战役的 Stygian 房间效果，旧日志缺省时仍用标准卡。 */
   readonly stygianRoomRules?: import("../../../../data/src/shared/quest-save").QuestStart["stygianRoomRules"];
-  readonly warrensStygianRoomRules?: typeof WARRENS_STYGIAN_ROOM_RULES;
+  readonly warrensGameplayRules?: true;
+  readonly warrensStygianRoomRules?: WarrensStygianRoomRulesVersion;
   readonly cursor: number;
   readonly position: string;
   readonly heroes: readonly (PassiveHero & {

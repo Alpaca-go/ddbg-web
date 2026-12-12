@@ -30,3 +30,14 @@ export function warrensRoomEffectActive(
   if (!warrensMechanicsActive(state)) return false;
   return readActiveWarrensRoomEffect(state.dungeon)?.kind === kind;
 }
+
+/** 核准的普通房完整行为由战役起点记录，供严格回放。 */
+export function readCompletedWarrensOrdinaryRule<K extends WarrensRoomReviewedEffect["kind"]>(
+  dungeon: import("./stygian-room-effects").WarrensStygianRoomContext | undefined,
+  kind: K,
+): Extract<WarrensRoomReviewedEffect, { kind: K }> | undefined {
+  const effect = dungeon?.warrensGameplayRules && readActiveWarrensRoomEffect(dungeon);
+  return effect && effect.kind === kind
+    ? (effect as Extract<WarrensRoomReviewedEffect, { kind: K }>)
+    : undefined;
+}

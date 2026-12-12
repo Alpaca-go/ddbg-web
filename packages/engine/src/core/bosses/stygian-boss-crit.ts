@@ -1,3 +1,5 @@
+import { WARRENS_STYGIAN_ROOM_RULES } from "../../../../data/src/warrens/rooms/stygian-rooms";
+
 /**
  * Stygian 下「所有 Boss 的技能 +1 Crit」。
  * Boss = 拥有自己 Boss Abilities 卡的角色（`boss_ability:weald:p019`–`p021` 等为 Cauldron I–III）。
@@ -58,9 +60,44 @@ export const STYGIAN_BOSS_CARD_IDS: ReadonlySet<string> = new Set<string>([
   "monster_large:cove:p011",
 ]);
 
+// Swine Prince、Brigand Vvulf 及 The Flesh 的四个部位共用各主体的 Boss Abilities 卡。
+const warrensBossCardIds = new Set([
+  "monster_large:warrens:p002",
+  "monster_large:warrens:p003",
+  "monster_large:warrens:p004",
+  "monster_large:warrens:p005",
+  "monster_large:warrens:p006",
+  "monster_large:warrens:p007",
+  "monster_medium:warrens:p023",
+  "monster_medium:warrens:p024",
+  "monster_medium:warrens:p025",
+  "monster_medium:warrens:p026",
+  "monster_medium:warrens:p027",
+  "monster_medium:warrens:p028",
+  "monster_medium:warrens:p029",
+  "monster_medium:warrens:p030",
+  "monster_medium:warrens:p031",
+  "monster_medium:warrens:p032",
+  "monster_medium:warrens:p033",
+  "monster_medium:warrens:p034",
+]);
+
 export function stygianBossCritApplies(
   mode: string | undefined,
   cardId: string | undefined,
 ): boolean {
   return mode === "stygian" && cardId !== undefined && STYGIAN_BOSS_CARD_IDS.has(cardId);
+}
+
+export function warrensStygianBossCritBonus(
+  dungeon:
+    | Pick<import("../../shared/dungeon/dungeon").DungeonState, "mode" | "warrensStygianRoomRules">
+    | undefined,
+  cardId: string,
+): number {
+  return dungeon?.mode === "stygian" &&
+    dungeon.warrensStygianRoomRules === WARRENS_STYGIAN_ROOM_RULES &&
+    warrensBossCardIds.has(cardId)
+    ? 1
+    : 0;
 }

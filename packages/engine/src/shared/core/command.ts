@@ -1,3 +1,4 @@
+import { trackExperimentDepositWounds } from "../../warrens/rooms/experiment-deposit";
 import type {
   WarrensLevelTwoQuestVersion,
   WarrensLevelThreeQuestVersion,
@@ -115,7 +116,11 @@ import {
   beginReplacementPreparation,
   chooseReplacementPreparation,
 } from "../hamlet/replacement-preparation";
-import { applyHamletAction, chooseAbbeyQuirk } from "../hamlet/hamlet-actions";
+import {
+  applyHamletAction,
+  chooseAbbeyQuirk,
+  settleWarrensHamletDay,
+} from "../hamlet/hamlet-actions";
 import { visitNomadWagon, chooseNomadWagon } from "../hamlet/hamlet-nomad";
 import { visitBlacksmith } from "../hamlet/hamlet-blacksmith";
 import { visitGuild, chooseGuild } from "../hamlet/hamlet-guild";
@@ -280,6 +285,7 @@ import {
   beginHallAscension,
   chooseHallAscension,
 } from "../../core/rooms/darkest-02-hall-of-ascension-battle";
+import { beginWarrensRoomAction, resolveWarrensRoomChoice } from "../../warrens/rooms/room-actions";
 import { beginEldritchVault } from "../../core/rooms/darkest-03-eldritch-vault-battle";
 import { hideAndHeal } from "../../core/rooms/ruins-06-treasure-chamber-battle";
 import {
@@ -481,6 +487,8 @@ type BaseCommand =
   | { readonly type: "cleanseCoveTaintedTrinket"; readonly actorId: string }
   | { readonly type: "igniteWealdOak"; readonly actorId: string }
   | { readonly type: "hallAscension"; readonly actorId: string }
+  | { readonly type: "warrensTrashSearch"; readonly actorId: string }
+  | { readonly type: "warrensShinies"; readonly actorId: string }
   | { readonly type: "eldritchVault"; readonly actorId: string }
   | { readonly type: "hideAndHeal"; readonly actorId: string }
   | { readonly type: "coveStashSearch"; readonly actorId: string }
@@ -1039,6 +1047,7 @@ function dispatchCommand(
     if (pending.type === "resolveProvision")
       return consumeResolveProvision(state, command.optionId);
     if (pending.type === "evilEyeQuirk") return chooseEvilEyeQuirk(state, command.optionId);
+    if (pending.type === "warrensRoom") return resolveWarrensRoomChoice(state, command.optionId);
     if (isCoveRoomChoice(pending))
       return resolveCoveRoomChoice(state, pending.type, command.optionId);
     if (pending.type === "hallAscension") return chooseHallAscension(state, command.optionId);
@@ -1107,6 +1116,12 @@ function dispatchCommand(
   if (command.type === "disinfectInfectedOak") return disinfectInfectedOak(state, command.actorId);
   if (isCoveQuestAction(command)) return applyCoveQuestAction(state, command);
   if (command.type === "hallAscension") return beginHallAscension(state, command.actorId);
+  if (command.type === "warrensTrashSearch" || command.type === "warrensShinies")
+    return beginWarrensRoomAction(
+      state,
+      command.actorId,
+      command.type === "warrensTrashSearch" ? "trashSearch" : "putridSewerage",
+    );
   if (command.type === "eldritchVault") return beginEldritchVault(state, command.actorId);
   if (command.type === "hideAndHeal") return hideAndHeal(state, command.actorId);
   if (isCoveRoomAction(command)) return applyCoveRoomAction(state, command);
@@ -1291,9 +1306,9 @@ export function applyCommand(
     historicalFanaticRules,
     historicalShufflingHorror,
   );
-  const result = offerDeepInTheWarrensDiscard(
+  const result = trackExperimentDepositWounds(
     prepared,
-    settleFoulArsenalInfections(prepared, applied),
+    offerDeepInTheWarrensDiscard(prepared, settleFoulArsenalInfections(prepared, applied)),
   );
   const historicalBossRules = historicalDarkestMidBossResolution || historicalAncestorReplication;
   if (prepared === state && !historicalBossRules) return result;
@@ -1578,7 +1593,9 @@ function applyCommandCore(
   const result = dispatched.events.some((e) => e.type === "commandRefused")
     ? dispatched
     : continuePoolRebirth(
-        continueDeathEstates(applyWhisperingWoodsRoundStart(state, command, dispatched)),
+        continueDeathEstates(
+          applyWhisperingWoodsRoundStart(state, command, settleWarrensHamletDay(state, dispatched)),
+        ),
       );
   const puff = withAbyssalPuff(state, applyFinalSwipeSpawn(state, result));
   const refused = puff.events.find((event) => event.type === "commandRefused");

@@ -2,8 +2,13 @@ import { expect, it } from "vitest";
 import {
   CURRENT_WARRENS_LEVEL_ONE_QUESTS,
   CURRENT_WARRENS_LEVEL_TWO_QUESTS,
+  CURRENT_WARRENS_LEVEL_THREE_QUESTS,
   type BasicQuestId,
 } from "../../../../data/src/shared/quests/basic-quests";
+import {
+  WARRENS_STYGIAN_ROOM_RULES,
+  LEGACY_WARRENS_STYGIAN_ROOM_RULES,
+} from "../../../../data/src/warrens/rooms/stygian-rooms";
 import type { QuestStart } from "../../../../data/src/shared/quest-save";
 import { applyCommand, type Command, type GameState } from "../../../src/shared/core/command";
 import {
@@ -145,6 +150,29 @@ it("公开命令完成两趟普通出征、击败 Vvulf 并进入 II 幕，完�
   });
   reload();
   const beforeAdvance = game;
+  const stygianAdvanceII = applyCommand(
+    {
+      ...game,
+      dungeon: {
+        ...game.dungeon!,
+        mode: "stygian",
+        warrensStygianRoomRules: WARRENS_STYGIAN_ROOM_RULES,
+      },
+    },
+    {
+      type: "advanceRuinsAct",
+      warrensLevelTwoQuests: CURRENT_WARRENS_LEVEL_TWO_QUESTS,
+      warrensSwinePrinceII: true,
+      warrensFleshII: true,
+      warrensVvulfII: true,
+    },
+  );
+  expect(stygianAdvanceII.events.filter((e) => e.type === "commandRefused")).toEqual([]);
+  expect(stygianAdvanceII.state.dungeon).toMatchObject({
+    campaignLevel: 2,
+    mode: "stygian",
+    warrensLevelTwoQuests: CURRENT_WARRENS_LEVEL_TWO_QUESTS,
+  });
   const bossLogLength = log.length;
   step({ type: "advanceRuinsAct" });
   game = prepareHamletDay(game, log, WEALD_NATURAL_ACT_TWO_CAMPAIGN_DRIVE);
@@ -658,6 +686,36 @@ it("公开命令完成两趟普通出征、击败 Vvulf 并进入 II 幕，完�
     xpPerHero: 3,
     awarded: true,
   });
+  const thirdAct = {
+    type: "advanceRuinsAct",
+    warrensLevelThreeQuests: CURRENT_WARRENS_LEVEL_THREE_QUESTS,
+    warrensSwinePrinceIII: true,
+    warrensFleshIII: true,
+    warrensVvulfIII: true,
+  } as const;
+  const oldStygian = {
+    ...game,
+    dungeon: {
+      ...game.dungeon!,
+      mode: "stygian",
+      warrensStygianRoomRules: LEGACY_WARRENS_STYGIAN_ROOM_RULES,
+    },
+  } as const;
+  expect(applyCommand(oldStygian, thirdAct).events[0]?.type).toBe("commandRefused");
+  const stygianAdvanceIII = applyCommand(
+    {
+      ...oldStygian,
+      dungeon: { ...oldStygian.dungeon, warrensStygianRoomRules: WARRENS_STYGIAN_ROOM_RULES },
+    },
+    thirdAct,
+  );
+  expect(stygianAdvanceIII.events.filter((e) => e.type === "commandRefused")).toEqual([]);
+  expect(stygianAdvanceIII.state.dungeon).toMatchObject({
+    campaignLevel: 3,
+    mode: "stygian",
+    warrensLevelThreeQuests: CURRENT_WARRENS_LEVEL_THREE_QUESTS,
+  });
+
   step({ type: "advanceRuinsAct" });
   expect(game.dungeon).toMatchObject({
     campaignLevel: 3,

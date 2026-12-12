@@ -1,3 +1,6 @@
+import { experimentDepositGoal } from "../../warrens/rooms/experiment-deposit";
+import { moveMonsterToRange } from "./battle-monster-movement";
+import type { BattleEntity } from "./battle";
 import {
   HAG_I_CAULDRON_FULL_MONSTER_CARD_ID,
   applyHagIBoil,
@@ -99,6 +102,7 @@ export type PreparedMonsterAction = {
   readonly selectionRoll: number | null;
   /** Speed 定位最多执行一次；攻击仍走既有技能命令与 RNG。 */
   readonly positioned?: true;
+  readonly selfAfterMove?: true;
   readonly shufflingHorrorEffect?: ShufflingHorrorEffect;
 };
 
@@ -286,61 +290,26 @@ export function prepareMonsterAction(
   const self = readMonsterSelfStatuses(card, selected.skillSlot);
   if (self.status === "refused") return rejectBattleCommand(state, self.reason);
   if (self.status === "ready") {
-    if (actor.wounds >= card.life) return rejectBattleCommand(state, "死亡的怪物不能使用自身技能");
-    const applied = applyBattleSkillStatuses(
-      battle,
-      battle.entities,
-      actor.id,
-      [],
-      undefined,
-      battle.rngCursor,
-      self.effects,
-    );
-    if (applied.status === "refused") return rejectBattleCommand(state, applied.reason);
-    // 自身治疗与 Remove 在同一路径、不掷命中，Remove 清空该状态的全部堆叠。
-    const entities = applied.entities.map((entity) => {
-      if (entity.id !== actor.id) return entity;
-      const wounds = Math.max(0, entity.wounds - (self.selfHeal ?? 0));
-      if (!self.cleanse) return wounds === entity.wounds ? entity : { ...entity, wounds };
-      const stacks = (entity.statusStacks ?? []).filter(
-        (stack) => stack.kind !== "bleed" && stack.kind !== "blight",
-      );
-      return {
-        ...entity,
-        wounds,
-        bleed: [] as readonly string[],
-        blight: [] as readonly string[],
-        ...(entity.statusStacks === undefined
-          ? {}
-          : { statusStacks: stacks, ...statusProjection(stacks, entity.innateProtection) }),
-      };
-    });
-    return finishTurn(
-      {
-        ...state,
-        battle: {
-          ...battle,
-          entities,
-          monsterAction: null,
-          rngCursor: battle.rngCursor + (needsRoll ? 1 : 0),
-        },
-      },
-      actor.id,
-      [
+    const action: PreparedMonsterAction = {
+      actorId: actor.id,
+      targetId: actor.id,
+      skillSlot: selected.skillSlot,
+      selectionRoll: selected.roll,
+    };
+    const ready = {
+      ...state,
+      battle: { ...battle, rngCursor: battle.rngCursor + Number(needsRoll) },
+    };
+    const goal = experimentDepositGoal(ready, actor.id);
+    if (goal && actor.areaId !== goal)
+      return moveMonsterToRange(
         {
-          type: "monsterSelfSkillResolved",
-          actorId: actor.id,
-          skillSlot: selected.skillSlot,
-          skillId: `${card.id}:skill${selected.skillSlot}`,
-          selectionRoll: selected.roll,
-          effects: self.effects,
-          ...(self.selfHeal === undefined ? {} : { selfHeal: self.selfHeal }),
-          ...(self.cleanse ? { cleanse: true as const } : {}),
-          message: "怪物纯自身状态技能已生效；不掷攻击骰",
+          ...ready,
+          battle: { ...ready.battle, monsterAction: { ...action, selfAfterMove: true } },
         },
-        ...applied.events,
-      ],
-    );
+        { type: "moveMonsterToRange", actorId: actor.id },
+      );
+    return settleMonsterSelfSkill(ready, actor, action, self);
   }
   const support =
     isCollectedVestalCard(card.id) ||
@@ -459,4 +428,80 @@ export function prepareMonsterAction(
       },
     ],
   };
+}
+
+function settleMonsterSelfSkill(
+  state: GameState,
+  actor: BattleEntity,
+  action: PreparedMonsterAction,
+  self: Extract<ReturnType<typeof readMonsterSelfStatuses>, { status: "ready" }>,
+): ApplyResult {
+  const battle = state.battle!;
+  if (actor.wounds >= actor.life!) return rejectBattleCommand(state, "死亡的怪物不能使用自身技能");
+  const applied = applyBattleSkillStatuses(
+    battle,
+    battle.entities,
+    actor.id,
+    [],
+    undefined,
+    battle.rngCursor,
+    self.effects,
+  );
+  if (applied.status === "refused") return rejectBattleCommand(state, applied.reason);
+  // 自身治疗与 Remove 在同一路径、不掷命中，Remove 清空该状态的全部堆叠。
+  const entities = applied.entities.map((entity) => {
+    if (entity.id !== actor.id) return entity;
+    const wounds = Math.max(0, entity.wounds - (self.selfHeal ?? 0));
+    if (!self.cleanse) return wounds === entity.wounds ? entity : { ...entity, wounds };
+    const stacks = (entity.statusStacks ?? []).filter(
+      (stack) => stack.kind !== "bleed" && stack.kind !== "blight",
+    );
+    return {
+      ...entity,
+      wounds,
+      bleed: [] as readonly string[],
+      blight: [] as readonly string[],
+      ...(entity.statusStacks === undefined
+        ? {}
+        : { statusStacks: stacks, ...statusProjection(stacks, entity.innateProtection) }),
+    };
+  });
+  return finishTurn(
+    {
+      ...state,
+      battle: {
+        ...battle,
+        entities,
+        monsterAction: null,
+      },
+    },
+    actor.id,
+    [
+      {
+        type: "monsterSelfSkillResolved",
+        actorId: actor.id,
+        skillSlot: action.skillSlot,
+        skillId: `${actor.monsterCardId}:skill${action.skillSlot}`,
+        selectionRoll: action.selectionRoll,
+        effects: self.effects,
+        ...(self.selfHeal === undefined ? {} : { selfHeal: self.selfHeal }),
+        ...(self.cleanse ? { cleanse: true as const } : {}),
+        message: "怪物纯自身状态技能已生效；不掷攻击骰",
+      },
+      ...applied.events,
+    ],
+  );
+}
+
+export function finishMonsterSelfAfterMove(state: GameState): ApplyResult {
+  const battle = state.battle!;
+  const action = battle.monsterAction!;
+  const actor = battle.entities.find(({ id }) => id === action.actorId);
+  const card = battle.monsters?.find(({ id }) => id === actor?.monsterCardId);
+  if (!actor || !card || !action.selfAfterMove || !action.positioned)
+    return rejectBattleCommand(state, "怪物自身技能缺少已完成的房间定位");
+  const self = readMonsterSelfStatuses(card, action.skillSlot);
+  return self.status === "ready"
+    ? settleMonsterSelfSkill(state, actor, action, self)
+    : rejectBattleCommand(state, "房间定位后的自身技能无效");
 }

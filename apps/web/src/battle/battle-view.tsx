@@ -596,6 +596,24 @@ export function BattleView({
                     摧毁眼睛（2行动，正面怪癖、全体压力−5）
                   </button>
                 )}
+              {actorArea?.warrensTrashSearchAction && (
+                <button
+                  data-action-group="loot"
+                  disabled={!heroTurn || turn.mustMove || turn.actions < 1}
+                  onClick={() => send({ type: "warrensTrashSearch", actorId: actor!.id })}
+                >
+                  Trash Search
+                </button>
+              )}
+              {actorArea?.warrensShiniesAction && (
+                <button
+                  data-action-group="loot"
+                  disabled={!heroTurn || turn.mustMove || turn.actions < 1}
+                  onClick={() => send({ type: "warrensShinies", actorId: actor!.id })}
+                >
+                  Shinies
+                </button>
+              )}
               {actorArea?.eldritchVaultTrinkets && (
                 <button
                   data-action-group="loot"

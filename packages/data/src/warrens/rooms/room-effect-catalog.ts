@@ -16,11 +16,22 @@ export const warrensRoomReviewedEffectSchema = z.discriminatedUnion("kind", [
   }),
   effectWithRuntimeGate("trashSearch", {
     areaId: z.literal("C"),
+    actions: z.literal(1),
+    provisions: z.literal(6),
+  }),
+  effectWithRuntimeGate("experimentDeposit", {
+    areaId: z.literal("G"),
   }),
   effectWithRuntimeGate("putridSewerage", {
     sewerageAreaIds: z.tuple([z.literal("B"), z.literal("D")]),
     shiniesAreaId: z.literal("B"),
     enterDamage: z.literal(3),
+    enterBlightStacks: z.literal(1),
+    actions: z.literal(1),
+    provisionCost: z.literal(2),
+    rewardBlightStacks: z.literal(2),
+    rewardBlightDuration: z.literal(2),
+    fallbackGold: z.literal(20),
     enterBlightDuration: z.literal(3),
   }),
   effectWithRuntimeGate("infectedWeaponry", {
@@ -48,7 +59,7 @@ export const warrensRoomReviewedEffectSchema = z.discriminatedUnion("kind", [
 
 export type WarrensRoomReviewedEffect = z.infer<typeof warrensRoomReviewedEffectSchema>;
 
-/** 普通房 01–09 已接线效果（跳过 04 Experiment Deposit）。 */
+/** 普通房 01–09 已接线效果。 */
 export const warrensOrdinaryRoomEffects: Readonly<Record<number, WarrensRoomReviewedEffect>> = {
   1: { kind: "infectiousMucus", runtimeReady: true, areaIds: ["A", "B", "D"] },
   2: {
@@ -58,13 +69,20 @@ export const warrensOrdinaryRoomEffects: Readonly<Record<number, WarrensRoomRevi
     blightStacks: 2,
     blightDuration: 2,
   },
-  3: { kind: "trashSearch", runtimeReady: true, areaId: "C" },
+  3: { kind: "trashSearch", runtimeReady: true, areaId: "C", actions: 1, provisions: 6 },
+  4: { kind: "experimentDeposit", runtimeReady: true, areaId: "G" },
   5: {
     kind: "putridSewerage",
     runtimeReady: true,
     sewerageAreaIds: ["B", "D"],
     shiniesAreaId: "B",
     enterDamage: 3,
+    enterBlightStacks: 1,
+    actions: 1,
+    provisionCost: 2,
+    rewardBlightStacks: 2,
+    rewardBlightDuration: 2,
+    fallbackGold: 20,
     enterBlightDuration: 3,
   },
   6: {

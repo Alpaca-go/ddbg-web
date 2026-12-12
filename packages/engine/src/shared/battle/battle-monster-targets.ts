@@ -1,3 +1,8 @@
+import { trackExperimentDepositWounds } from "../../warrens/rooms/experiment-deposit";
+import {
+  addWarrensWeaponryBleed,
+  warrensRoomAttackBonus,
+} from "../../warrens/rooms/room-effects-runtime";
 import { ECHOING_LIGHT } from "../../../../data/src/core/bosses/shuffling-horror/shuffling-horror";
 import { withToxicMushrooms } from "../../weald/rooms/weald-01-fungal-spores-battle";
 import { beginDamageStoneWindow, damageStoneHealthEffects } from "./battle-damage-stone";
@@ -12,7 +17,10 @@ import {
 import type { ApplyResult, GameState, MonsterSkillTargetsResolvedEvent } from "../core/command";
 import { monsterCombatThreatDamageBonus } from "../../core/bosses/threat-passive-runtime";
 import { alphaSwineCritBonus } from "../../warrens/quests/p012-alpha-swine";
-import { stygianBossCritApplies } from "../../core/bosses/stygian-boss-crit";
+import {
+  stygianBossCritApplies,
+  warrensStygianBossCritBonus,
+} from "../../core/bosses/stygian-boss-crit";
 import { newlyDefeatedIds, nextBattleRoll, recordMonsterSkill } from "../dungeon/encounter";
 import {
   needsMonsterSkillShuffleChoice,
@@ -92,8 +100,11 @@ export function playMonsterSkillTargets(
       ? {}
       : { shuffleChoice: command.shuffleChoices?.[target.id] ?? command.shuffleChoice }),
     threatFlatDamageBonus: monsterCombatThreatDamageBonus(state.dungeon, card),
+    roomDamageBonus: warrensRoomAttackBonus(state, actor.id),
     stygianBossCrit: stygianBossCritApplies(state.dungeon?.mode, card.id),
-    questMonsterCritBonus: alphaSwineCritBonus(state.dungeon, card.id),
+    questMonsterCritBonus:
+      alphaSwineCritBonus(state.dungeon, card.id) +
+      warrensStygianBossCritBonus(state.dungeon, card.id),
   }));
   const missingChoice = needsMonsterSkillShuffleChoice(card, command.skillSlot)
     ? contexts.find((c) => c.shuffleChoice === undefined)
@@ -216,7 +227,7 @@ export function playMonsterSkillTargets(
           targetLightDelta: 0,
           actorLightDelta: index === 0 ? ECHOING_LIGHT.amount : 0,
         }
-      : resolution,
+      : addWarrensWeaponryBleed(state, actor.id, resolution),
   );
   const representative = resolutions.find((r) => r.outcome === "crit") ?? resolutions[0]!;
   const healthEffects = multiTargetHealthEffects(results);
@@ -339,6 +350,10 @@ export function playMonsterSkillTargets(
   );
   if (roomApplied.events.some((event) => event.type === "commandRefused")) return roomApplied;
   if (intents.length) return roomApplied;
-  const recorded = recordMonsterSkill(roomApplied, continuation, casualtyIds);
+  const recorded = recordMonsterSkill(
+    trackExperimentDepositWounds(state, roomApplied),
+    continuation,
+    casualtyIds,
+  );
   return resolveCoveMonsterSkillTriggers(state, recorded, actor.id, command.skillSlot, "multiple");
 }

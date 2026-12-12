@@ -1,7 +1,11 @@
 import { skillBelongsToFormalHero } from "../core/formal-roster-catalog";
 import type { ApplyResult, GameState } from "../core/command";
 import { rejectBattleCommand } from "../battle/battle";
-import { currentHamletHero, finishHamletAction } from "./hamlet-actions";
+import {
+  currentHamletHero,
+  enterBuildingWithCreepingSickness,
+  finishHamletAction,
+} from "./hamlet-actions";
 import { buildingLevelsProblem, recoveryBuildingLevel } from "./hamlet-buildings";
 import { hamletServiceGoldDeltaFromActiveBossThreat } from "../../core/bosses/threat-passive-runtime";
 
@@ -129,8 +133,12 @@ export function visitBlacksmith(state: GameState, command: BlacksmithCommand): A
       !Number.isSafeInteger(previousDice + 1))
   )
     return rejectBattleCommand(state, "下次任务奖励补给骰数量无效，未付款或消耗行动");
+  const entry = enterBuildingWithCreepingSickness(state, hero.id, "blacksmith");
+  if (entry.status === "stopped") return entry.result;
+  const entered = entry.result.state;
+  const paid = entered.dungeon!;
   const updated = {
-    ...hero,
+    ...paid.heroes.find((a) => a.id === hero.id)!,
     nextQuestSkillUpgrades: [
       ...prior.filter((u) => u.originalSkillId !== command.skillId),
       { originalSkillId: selected.original.id, temporarySkillId: selected.upgraded.id },
@@ -138,14 +146,15 @@ export function visitBlacksmith(state: GameState, command: BlacksmithCommand): A
     ...(level === 3 ? { nextQuestProvisionDice: previousDice + 1 } : {}),
   };
   const next = {
-    ...d,
-    gold: d.gold - cost,
-    heroes: d.heroes.map((a) => (a.id === hero.id ? updated : a)),
-    hamlet: { ...h, visitedBuildings: [...(h.visitedBuildings ?? []), "blacksmith"] },
+    ...paid,
+    gold: paid.gold - cost,
+    heroes: paid.heroes.map((a) => (a.id === hero.id ? updated : a)),
+    hamlet: { ...paid.hamlet!, visitedBuildings: [...(h.visitedBuildings ?? []), "blacksmith"] },
   };
   return {
-    state: { ...state, dungeon: finishHamletAction(next, hero.id, false) },
+    state: { ...entered, dungeon: finishHamletAction(next, hero.id, false) },
     events: [
+      ...entry.result.events,
       {
         type: "dungeonUpdated",
         message: `${hero.id}支付${cost}金：${selected.original.name}下次任务按${selected.upgraded.level}级使用${level === 3 ? "，奖励补给骰+1" : ""}；原卡保留，出征时装备、任务结束归还`,

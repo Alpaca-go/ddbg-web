@@ -11,6 +11,8 @@ const pendingSteps: Record<
     label: "等待英雄出锅",
     hint: "选择邻接合法区域；英雄回到进攻姿态，其余英雄向后顺位。",
   },
+  foulArsenalQuirk: { label: "等待怪癖替换", hint: "选择要替换的正面怪癖。" },
+  warrensRoom: { label: "等待房间效果选择", hint: "按当前提示完成选择。" },
   evilEyeQuirk: { label: "等待怪癖替换", hint: "选择已有正面怪癖；获得新正面时也可弃掉新卡。" },
   hallAscension: {
     label: "等待升华升级选择",

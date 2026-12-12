@@ -40,5 +40,6 @@ export function createCampaignQuest(
     wealdHigherQuestOffers,
     packs.includes("warrens") ? CURRENT_WARRENS_LEVEL_ONE_QUESTS : undefined,
     packs.includes("warrens") && mode === "stygian" ? WARRENS_STYGIAN_ROOM_RULES : undefined,
+    packs.includes("warrens") ? true : undefined,
   );
 }

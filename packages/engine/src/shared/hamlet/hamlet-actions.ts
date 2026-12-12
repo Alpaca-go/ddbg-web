@@ -1,5 +1,5 @@
 import { healingTrinketReaction } from "../trinkets/trinket-reactions";
-import type { ApplyResult, GameState, PendingChoice } from "../core/command";
+import type { ApplyResult, GameEvent, GameState, PendingChoice } from "../core/command";
 import type { DungeonState } from "../dungeon/dungeon";
 import { rejectBattleCommand } from "../battle/battle";
 import { conditionPoolProblem, gainPositiveQuirk, replaceConditionQuirk } from "../core/conditions";
@@ -112,12 +112,100 @@ export function finishHamletAction(
       day: remainingDays ? h.day + 1 : h.day,
       caretaker: null,
       blockedBuildings: h.weekBlockedBuildings ?? [],
-      visitedBuildings: [],
+      visitedBuildings: d.warrensGameplayRules ? (h.visitedBuildings ?? []) : [],
       actedHeroes: [],
       heroOrder: [],
     },
   };
 }
+/** 建筑服务前承受伤口；死亡结束本次访问并交给已有替补流程。 */
+export function enterBuildingWithCreepingSickness(
+  state: GameState,
+  heroId: string,
+  building: string,
+): { readonly status: "entered" | "stopped"; readonly result: ApplyResult } {
+  const d = state.dungeon!;
+  if (!d.warrensGameplayRules || !d.hamlet?.buildingWounds?.[building])
+    return { status: "entered", result: { state, events: [] } };
+  const hero = d.heroes.find((a) => a.id === heroId)!;
+  const exposure = transferCreepingSicknessBuildingWoundsToHero(d, hero, building, state.seed);
+  if (exposure.status === "refused")
+    return { status: "stopped", result: rejectBattleCommand(state, exposure.reason) };
+  const synced = syncHero(exposure.hero);
+  const updated =
+    synced.dead && synced.combat ? { ...synced, combat: { ...synced.combat, dead: true } } : synced;
+  const wounded = {
+    ...exposure.dungeon,
+    heroes: d.heroes.map((a) => (a.id === hero.id ? updated : a)),
+  };
+  const events: GameEvent[] = exposure.health
+    ? [
+        {
+          type: "heroHealthResolved",
+          entityId: hero.id,
+          ...exposure.health,
+          message: "Creeping Sickness：转移建筑伤口",
+        },
+      ]
+    : [];
+  if (!updated.dead)
+    return { status: "entered", result: { state: { ...state, dungeon: wounded }, events } };
+  const spent = finishHamletAction(
+    {
+      ...wounded,
+      hamlet: {
+        ...wounded.hamlet!,
+        visitedBuildings: [...(wounded.hamlet!.visitedBuildings ?? []), building],
+      },
+    },
+    hero.id,
+    false,
+  );
+  return {
+    status: "stopped",
+    result: {
+      state: {
+        ...state,
+        dungeon: {
+          ...spent,
+          hamletReturn: { ...d.hamletReturn!, phase: "awaitingReplacement" },
+          replacementResume: "hamletThreat",
+        },
+      },
+      events: [
+        ...events,
+        {
+          type: "dungeonUpdated",
+          message: "Creeping Sickness：英雄在接受服务前死亡，等待替补入队",
+        },
+      ],
+    },
+  };
+}
+
+/** 从所有村庄命令的同一日末边界结算威胁，包括建筑待选、技能和死亡。 */
+export function settleWarrensHamletDay(before: GameState, result: ApplyResult): ApplyResult {
+  const d = result.state.dungeon;
+  const hamlet = d?.hamlet;
+  if (
+    !d?.warrensGameplayRules ||
+    !hamlet ||
+    before.dungeon?.hamlet?.phase !== "heroActions" ||
+    (hamlet.phase !== "awaitingCaretaker" && hamlet.phase !== "preparationComplete")
+  )
+    return result;
+  const settled = applyBossThreatCreepingSicknessEndOfHamletDay(result.state);
+  const next = settled.state.dungeon!;
+  return {
+    ...result,
+    state: {
+      ...settled.state,
+      dungeon: { ...next, hamlet: { ...next.hamlet!, visitedBuildings: [] } },
+    },
+    events: [...result.events, ...settled.events],
+  };
+}
+
 /** 一个公开命令完整支付/结算/占用/推进，拒绝不改金币、牌池或RNG。 */
 export function applyHamletAction(state: GameState, command: HamletActionCommand): ApplyResult {
   const d = state.dungeon,
@@ -151,6 +239,7 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
     endDay = false,
     message: string;
   let pending: PendingChoice | undefined;
+  const healthEvents: GameEvent[] = [];
   if (command.type === "visitHamletBuilding" && command.serviceId === "graveyardGuard") {
     if (
       !isHauntedGraveyardGuard(d, hero.id) ||
@@ -286,12 +375,22 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
         : service.cost;
     const cost = baseCost > 0 ? baseCost + repay : 0;
     if (d.gold < cost) return rejectBattleCommand(state, "共享金币不足，未支付或消耗行动");
-    const transferred = transferCreepingSicknessBuildingWoundsToHero(d, hero, service.building);
-    if (transferred.status === "refused") return rejectBattleCommand(state, transferred.reason);
-    next = transferred.dungeon;
-    updated = transferred.hero;
+    let serviceBase = d;
+    if (d.warrensGameplayRules) {
+      const exposure = enterBuildingWithCreepingSickness(state, hero.id, service.building);
+      if (exposure.status === "stopped") return exposure.result;
+      const entered = exposure.result;
+      next = serviceBase = entered.state.dungeon!;
+      updated = next.heroes.find((a) => a.id === hero.id)!;
+      healthEvents.push(...entered.events);
+    } else {
+      const transferred = transferCreepingSicknessBuildingWoundsToHero(d, hero, service.building);
+      if (transferred.status === "refused") return rejectBattleCommand(state, transferred.reason);
+      next = transferred.dungeon;
+      updated = transferred.hero;
+    }
     if (service.effect === "virtue") {
-      const gained = grantGraveyardVirtue(d, hero.id, state.seed);
+      const gained = grantGraveyardVirtue(serviceBase, hero.id, state.seed);
       if (gained.status === "refused") return rejectBattleCommand(state, gained.reason);
       next = gained.dungeon;
       updated = next.heroes.find((a) => a.id === hero.id)!;
@@ -336,14 +435,20 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
       if (health.status !== "resolved") return rejectBattleCommand(state, "治疗状态无效");
       updated = { ...updated, wounds: health.state.wounds };
     } else {
-      const pool = d.conditions,
-        problem = pool ? conditionPoolProblem(pool, d.heroes) : "缺疾病 / 怪癖池";
+      const pool = serviceBase.conditions,
+        problem = pool ? conditionPoolProblem(pool, serviceBase.heroes) : "缺疾病 / 怪癖池";
       if (problem || !pool) return rejectBattleCommand(state, problem!);
       if (service.effect === "positiveQuirk") {
-        const gained = gainPositiveQuirk(pool, d.heroes, hero.id, state.seed, d.cursor);
+        const gained = gainPositiveQuirk(
+          pool,
+          serviceBase.heroes,
+          hero.id,
+          state.seed,
+          serviceBase.cursor,
+        );
         if (gained.status === "refused") return rejectBattleCommand(state, gained.reason);
         next = {
-          ...d,
+          ...serviceBase,
           conditions: gained.pool,
           cursor: gained.cursor,
         };
@@ -362,15 +467,21 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
       } else if (service.effect === "disease") {
         if (!hero.diseaseId) return rejectBattleCommand(state, "当前英雄没有疾病可移除");
         next = {
-          ...d,
+          ...serviceBase,
           conditions: { ...pool, diseaseDiscard: [...pool.diseaseDiscard, hero.diseaseId] },
         };
-        updated = { ...hero, diseaseId: null };
+        updated = { ...(d.warrensGameplayRules ? updated : hero), diseaseId: null };
       } else {
         if (ids.length < 1 || ids.length > 2 || ids.some((id) => !hero.quirkIds?.includes(id)))
           return rejectBattleCommand(state, "请选择当前英雄持有的1或2张怪癖");
-        next = { ...d, conditions: { ...pool, quirkDiscard: [...pool.quirkDiscard, ...ids] } };
-        updated = { ...hero, quirkIds: hero.quirkIds!.filter((id) => !ids.includes(id)) };
+        next = {
+          ...serviceBase,
+          conditions: { ...pool, quirkDiscard: [...pool.quirkDiscard, ...ids] },
+        };
+        updated = {
+          ...(d.warrensGameplayRules ? updated : hero),
+          quirkIds: hero.quirkIds!.filter((id) => !ids.includes(id)),
+        };
       }
     }
     next = {
@@ -387,7 +498,7 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
   if (pending)
     return {
       state: { ...state, dungeon: { ...next, pending, decision: d.decision + 1 } },
-      events: [{ type: "dungeonUpdated", message }],
+      events: [...healthEvents, { type: "dungeonUpdated", message }],
       pendingChoice: pending,
     };
   next = finishHamletAction(next, hero.id, endDay);
@@ -395,17 +506,24 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
   const dayEnded =
     hamletAfter &&
     (hamletAfter.phase === "awaitingCaretaker" || hamletAfter.phase === "preparationComplete");
-  if (dayEnded) {
+  if (dayEnded && !d.warrensGameplayRules) {
     const creeping = applyBossThreatCreepingSicknessEndOfHamletDay({ ...state, dungeon: next });
     if (creeping.events.some((event) => event.type === "commandRefused")) {
       const refused = creeping.events.find((event) => event.type === "commandRefused");
       return rejectBattleCommand(state, refused?.message ?? "Creeping Sickness 日末结算失败");
     }
     next = creeping.state.dungeon!;
-    const events = [{ type: "dungeonUpdated" as const, message }, ...creeping.events];
+    const events = [
+      ...healthEvents,
+      { type: "dungeonUpdated" as const, message },
+      ...creeping.events,
+    ];
     return { state: { ...state, dungeon: next }, events };
   }
-  return { state: { ...state, dungeon: next }, events: [{ type: "dungeonUpdated", message }] };
+  return {
+    state: { ...state, dungeon: next },
+    events: [...healthEvents, { type: "dungeonUpdated", message }],
+  };
 }
 /** 已付款并占用；选择仅收尾当前访问，不重抽、不重复收费。 */
 export function chooseAbbeyQuirk(

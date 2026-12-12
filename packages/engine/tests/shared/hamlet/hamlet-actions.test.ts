@@ -1,3 +1,4 @@
+import { resolveSeededHeroHealth } from "../../../src/core/heroes/hero-health";
 import { expect, it } from "vitest";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
@@ -363,4 +364,80 @@ it.each([false, true])("村庄死亡替补继承原行动使用状态=%s，天�
   expect(joined.dungeon!.hamlet!.day).toBe(d.hamlet!.day);
   expect(joined.dungeon!.hamlet!.remainingDays).toBe(d.hamlet!.remainingDays);
   expect(joined.dungeon!.phase).toBe("inHamlet");
+});
+
+it.each(["blank", "skull"] as const)(
+  "Creeping Sickness 死门骰 %s 只消耗一次并保留访问进度",
+  (face) => {
+    const base = fixture();
+    const d = base.dungeon!;
+    const actor = currentHamletHero(base)!;
+    const act = visit(actor.id, "tavern3");
+    const health = { life: actor.life!, wounds: actor.life!, dead: false };
+    const effect = { type: "wounds", amounts: [1, 1] } as const;
+    const seed = Array.from({ length: 50 }, (_, i) => i).find((value) => {
+      const result = resolveSeededHeroHealth(health, effect, value, d.cursor);
+      return result.status === "resolved" && result.face === face;
+    })!;
+    const state: GameState = {
+      ...base,
+      seed,
+      dungeon: {
+        ...d,
+        contentPacks: ["core", "warrens"],
+        warrensGameplayRules: true,
+        hamlet: { ...d.hamlet!, buildingWounds: { tavern: 2 } },
+        heroes: d.heroes.map((h) => (h.id === actor.id ? { ...h, wounds: h.life! } : h)),
+      },
+    };
+    const result = applyCommand(state, act);
+    expect(result.events.filter((e) => e.type === "commandRefused")).toEqual([]);
+    expect(result.events.filter((e) => e.type === "heroHealthResolved")).toEqual([
+      expect.objectContaining({ resolution: expect.objectContaining({ face }) }),
+    ]);
+    const after = result.state.dungeon!;
+    expect(after.cursor).toBe(d.cursor + 1);
+    expect(after.hamlet?.buildingWounds?.tavern).toBeUndefined();
+    expect(after.hamlet?.visitedBuildings).toContain("tavern");
+    expect(after.hamlet?.actedHeroes).toContain(actor.id);
+    if (face === "blank") {
+      expect(after.heroes.find(({ id }) => id === actor.id)).toMatchObject({
+        stress: 4,
+      });
+      expect(after.heroes.find(({ id }) => id === actor.id)?.dead).not.toBe(true);
+      expect(after.gold).toBeLessThan(d.gold);
+      return;
+    }
+    expect(after.gold).toBe(d.gold);
+    expect(after.heroes.find(({ id }) => id === actor.id)?.dead).toBe(true);
+    expect(after.hamletReturn?.phase).toBe("awaitingReplacement");
+    expect(after.deadHeroNames?.length).toBe(1);
+    const joined = ok(prepareTestReplacement(result.state), { type: "joinPreparedReplacements" });
+    expect(joined.dungeon?.hamletReturn?.phase).toBe("complete");
+    expect(currentHamletHero(joined)?.id).toBe(d.hamlet?.heroOrder[1]);
+    expect(joined.dungeon?.hamlet?.visitedBuildings).toContain("tavern");
+  },
+);
+
+it("公会访问前转移建筑伤口，待选期间保留已结算的伤口与随机数", () => {
+  const base = fixture();
+  const d = base.dungeon!;
+  const actor = currentHamletHero(base)!;
+  const state: GameState = {
+    ...base,
+    dungeon: {
+      ...d,
+      contentPacks: ["core", "warrens"],
+      warrensGameplayRules: true,
+      hamlet: { ...d.hamlet!, blockedBuildings: [], buildingWounds: { guild: 1 } },
+    },
+  };
+  const entered = applyCommand(state, { type: "visitGuild", actorId: actor.id });
+  expect(entered.events.find(({ type }) => type === "commandRefused")).toBeUndefined();
+  expect(entered.pendingChoice).toBeDefined();
+  expect(entered.state.dungeon!.heroes.find(({ id }) => id === actor.id)?.wounds).toBe(
+    actor.wounds! + 1,
+  );
+  expect(entered.state.dungeon!.hamlet?.buildingWounds?.guild).toBeUndefined();
+  expect(entered.state.dungeon!.cursor).toBe(d.cursor);
 });

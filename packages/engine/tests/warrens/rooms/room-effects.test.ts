@@ -1,3 +1,18 @@
+import { coreQuestSources } from "../../helpers/core-quest";
+import {
+  experimentDepositGoal,
+  trackExperimentDepositWounds,
+} from "../../../src/warrens/rooms/experiment-deposit";
+import { approvedWarrensCombatCard } from "../../../src/warrens/monsters/monster-sources";
+import { createTrinketPool } from "../../../src/shared/trinkets/trinket-acquisition";
+import { createLootState } from "../../../src/shared/trinkets/loot";
+import trinkets from "../../../../data/normalized/corebox/trinket.json";
+import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
+import {
+  WARRENS_STYGIAN_ROOM_RULES,
+  LEGACY_WARRENS_STYGIAN_ROOM_RULES,
+} from "../../../../data/src/warrens/rooms/stygian-rooms";
+import { readActiveWarrensStygianRoom } from "../../../src/warrens/rooms/stygian-room-effects";
 import { describe, expect, it } from "vitest";
 import rooms from "../../../../data/normalized/extension/warrens/room.json";
 import {
@@ -5,13 +20,18 @@ import {
   warrensRoomReviewedEffectSchema,
 } from "../../../../data/src/warrens/rooms/room-effect-catalog";
 import { warrensRoomFileSchema } from "../../../../data/src/warrens/rooms/room";
-import { applyWarrensRoomEffectToAreas } from "../../../src/warrens/rooms/room-battle-areas";
+import {
+  applyWarrensRoomEffectBattleAreas,
+  applyWarrensRoomEffectToAreas,
+} from "../../../src/warrens/rooms/room-battle-areas";
 import {
   adjustWarrensMonsterSkillHealthEffects,
   applyWarrensFoulThroneBattleStart,
   applyWarrensSewageOrWater,
   endTurnWarrensRoomEffects,
   warrensDisplacementFromEnemy,
+  warrensRoomAttackBonus,
+  beginMonsterTurnWarrensRottenFood,
 } from "../../../src/warrens/rooms/room-effects-runtime";
 import type { BattleSetup } from "../../../src/shared/battle/battle";
 import { applyCommand, type GameState } from "../../../src/shared/core/command";
@@ -303,4 +323,443 @@ describe("Warrens 房间效果", () => {
     expect(adjusted[0]?.effect.type).toBe("wounds");
     if (adjusted[0]?.effect.type === "wounds") expect(adjusted[0].effect.amounts[0]).toBe(7);
   });
+});
+
+function stygianBattle(
+  number: string,
+  heroArea: string,
+  level: 1 | 2 | 3 = 1,
+  mode: "standard" | "stygian" = "stygian",
+) {
+  const battle = warrensBattle("room:warrens:" + number, WARRENS_GRID);
+  const dungeon: DungeonState = {
+    ...battle.dungeon!,
+    mode,
+    ...(mode === "stygian"
+      ? { stygianRoomRules: "full", warrensStygianRoomRules: WARRENS_STYGIAN_ROOM_RULES }
+      : { warrensGameplayRules: true }),
+    explorationSetup: { ...battle.dungeon!.explorationSetup!, dungeonLevel: level },
+  };
+  return withEntityArea(
+    withBattle({ ...battle, dungeon }, (b) => ({
+      ...b,
+      areas: applyWarrensRoomEffectBattleAreas(b.areas, dungeon),
+      provisions: [],
+    })),
+    "h0",
+    heroArea,
+  );
+}
+
+describe("Warrens Stygian 房间", () => {
+  it("九张普通房替换、Boss 房维持原卡，旧档只替换 01", () => {
+    for (const number of ["01", "02", "03", "05", "06", "07", "08", "09", "04", "10", "11", "12"]) {
+      const d = stygianBattle(number, "A").dungeon!;
+      expect(readActiveWarrensStygianRoom(d)?.id).toBe(
+        ["10", "11", "12"].includes(number) ? undefined : "stygian_room:warrens:" + number,
+      );
+      expect(
+        readActiveWarrensStygianRoom({
+          ...d,
+          warrensStygianRoomRules: LEGACY_WARRENS_STYGIAN_ROOM_RULES,
+        })?.id,
+      ).toBe(number === "01" ? "stygian_room:warrens:01" : undefined);
+    }
+  });
+
+  it.each([
+    ["02", "E", 2, 3],
+    ["08", "D", 4, 2],
+  ] as const)(
+    "%s 在星区结束英雄回合时使用卡面的腐蚀数量及持续时间",
+    (number, area, count, duration) => {
+      const state = stygianBattle(number, area);
+      const swapped = applyCommand(state, {
+        type: "changeStance",
+        actorId: "h0",
+        direction: "backward",
+      });
+      const result = applyCommand(swapped.state, {
+        type: "changeStance",
+        actorId: "h0",
+        direction: "forward",
+      });
+      expect(result.events.filter((e) => e.type === "commandRefused")).toEqual([]);
+      const stacks = result.state
+        .battle!.entities.find(({ id }) => id === "h0")!
+        .statusStacks!.filter(({ kind }) => kind === "blight");
+      expect(stacks.map(({ remaining }) => remaining)).toEqual(Array(count).fill(duration));
+    },
+  );
+
+  it("Trash Search 支付一行动并在同一次操作里选择四份补给", () => {
+    const state = stygianBattle("03", "C");
+    let result = applyCommand(state, { type: "warrensTrashSearch", actorId: "h0" });
+    expect(result.events.some(({ type }) => type === "diseaseAcquired")).toBe(true);
+    for (const face of ["food", "torch", "tool", "food"]) {
+      expect(result.pendingChoice?.options.map(({ id }) => id)).toContain(face);
+      result = applyCommand(result.state, {
+        type: "resolveChoice",
+        choiceId: result.pendingChoice!.id,
+        optionId: face,
+      });
+    }
+    expect(result.state.battle!.provisions?.map(({ face }) => face)).toEqual([
+      "food",
+      "torch",
+      "tool",
+      "food",
+    ]);
+    expect(result.state.battle?.encounter?.turn).toMatchObject({ type: "hero", actions: 1 });
+    expect(result.pendingChoice).toBeUndefined();
+  });
+
+  it("05 自愿移动进入每个橙星区结算该等级伤害和两堆腐蚀", () => {
+    const state = withBattle(stygianBattle("05", "A", 2), (b) => ({
+      ...b,
+      entities: b.entities.map((e) => (e.id === "h0" ? { ...e, wounds: 0 } : e)),
+    }));
+    const entered = applyCommand(state, { type: "moveHero", actorId: "h0", path: ["B"] });
+    expect(entered.events.filter(({ type }) => type === "commandRefused")).toEqual([]);
+    const result = applyCommand(entered.state, { type: "moveHero", actorId: "h0", path: ["D"] });
+    expect(result.events.filter(({ type }) => type === "commandRefused")).toEqual([]);
+    const hero = result.state.battle!.entities.find(({ id }) => id === "h0")!;
+    expect(hero.wounds).toBe(12);
+    expect(
+      hero.statusStacks?.filter(({ kind }) => kind === "blight").map(({ remaining }) => remaining),
+    ).toEqual([3, 3, 3, 3]);
+  });
+
+  it("06 Stygian 加伤随地牢等级且离开星区后失效", () => {
+    const state = withEntityArea(stygianBattle("06", "A", 3), "m", "D");
+    expect(warrensRoomAttackBonus(state, "m")).toBe(9);
+    expect(warrensRoomAttackBonus(withEntityArea(state, "m", "A"), "m")).toBe(0);
+  });
+
+  it("07 印刷橙星区 C/D/I 的怪物获得两堆不同持续时间的增益", () => {
+    const state = stygianBattle("07", "A");
+    expect(state.battle!.areas.filter((a) => a.warrensRottenFoodStore).map(({ id }) => id)).toEqual(
+      ["C", "D", "I"],
+    );
+    const result = beginMonsterTurnWarrensRottenFood({ state, events: [] }, "m");
+    expect(
+      result?.state
+        .battle!.entities.find(({ id }) => id === "m")
+        ?.statusStacks?.map(({ remaining }) => remaining),
+    ).toEqual([3, 2]);
+  });
+
+  it("09 首张先攻为英雄获得增益 2t，为怪物减益 1t", () => {
+    for (const side of ["hero", "monster"] as const) {
+      const battle = stygianBattle("09", "F");
+      const state = withBattle(battle, (b) => ({
+        ...b,
+        encounter: { ...b.encounter!, deck: [side] },
+      }));
+      const result = applyWarrensFoulThroneBattleStart(state);
+      expect(
+        result.state.battle!.entities.find((e) => e.side === side)?.statusStacks?.at(-1),
+      ).toMatchObject(
+        side === "hero" ? { kind: "buff", remaining: 2 } : { kind: "debuff", remaining: 1 },
+      );
+    }
+  });
+});
+
+it.each(["standard", "stygian"] as const)(
+  "Experiment Deposit %s 锁定本轮首只新受伤的怪物并强制朝 G 定位",
+  (mode) => {
+    const card = approvedWarrensCombatCard("monster_medium:warrens:p001");
+    const base = withBattle(stygianBattle("04", "B", 1, mode), (b) => ({
+      ...b,
+      monsters: [card],
+      entities: b.entities.map((e) =>
+        e.id === "m" ? { ...e, areaId: "A", life: card.life, monsterCardId: card.id } : e,
+      ),
+    }));
+    expect(experimentDepositGoal(base, "m")).toBeUndefined();
+    const wounded = withBattle(base, (b) => ({
+      ...b,
+      entities: b.entities.map((e) => (e.id === "m" ? { ...e, wounds: 2 } : e)),
+      monsterAction: { actorId: "m", skillSlot: 1, targetId: "h0", selectionRoll: null },
+      encounter: { ...b.encounter!, turn: { type: "monster", actorId: "m" } },
+    }));
+    const locked = trackExperimentDepositWounds(base, { state: wounded, events: [] }).state;
+    expect(experimentDepositGoal(locked, "m")).toBe("G");
+    const moved = applyCommand(locked, { type: "moveMonsterToRange", actorId: "m" });
+    expect(moved.events.some((e) => e.type === "monsterPositioned" && e.to === "G")).toBe(true);
+    const recovered =
+      moved.state.battle!.encounter!.turn.type === "monster"
+        ? applyCommand(moved.state, {
+            type: "playMonsterSkill",
+            actorId: "m",
+            skillSlot: 1,
+            targetId: "h0",
+          })
+        : moved;
+    expect(recovered.events.filter((e) => e.type === "commandRefused")).toEqual([]);
+    expect(recovered.state.battle!.entities.find((e) => e.id === "m")).toMatchObject({
+      wounds: 0,
+      ...(mode === "stygian" ? { statusStacks: [{ kind: "buff", remaining: 2 }] } : {}),
+    });
+    if (mode === "standard")
+      expect(recovered.state.battle!.entities.find(({ id }) => id === "m")?.buffStacks ?? 0).toBe(
+        0,
+      );
+    const newRound = withBattle(recovered.state, (b) => ({
+      ...b,
+      encounter: { ...b.encounter!, round: b.encounter!.round + 1 },
+    }));
+    expect(experimentDepositGoal(newRound, "m")).toBeUndefined();
+  },
+);
+
+it.each([
+  [1, 2],
+  [1, 1],
+  [2, 3],
+  [2, 2],
+  [3, 3],
+] as const)("Shinies 从地牢等级 %i 抽等级 %i 饰品", (level, rewardLevel) => {
+  const pool = createTrinketPool(normalizedTrinketFileSchema.parse(trinkets).cards, level);
+  const state = withBattle(stygianBattle("05", "B", level), (b) => ({
+    ...b,
+    trinkets: pool,
+    loot: createLootState(),
+    provisions: [
+      { id: "food-1", face: "food" },
+      { id: "tool-1", face: "tool" },
+      { id: "torch-1", face: "torch" },
+    ],
+  }));
+  let result = applyCommand(state, { type: "warrensShinies", actorId: "h0" });
+  const options = [...(level < 3 ? [String(rewardLevel)] : []), "tool-1", "torch-1", "discard-new"];
+  for (const optionId of options) {
+    expect(result.pendingChoice?.options.map(({ id }) => id)).toContain(optionId);
+    result = applyCommand(result.state, {
+      type: "resolveChoice",
+      choiceId: result.pendingChoice!.id,
+      optionId,
+    });
+  }
+  expect(result.pendingChoice).toBeUndefined();
+  expect(result.state.battle!.provisions).toEqual([{ id: "food-1", face: "food" }]);
+  expect(result.state.battle!.loot!.gold).toBe(level === rewardLevel ? 20 : 0);
+  expect(
+    result.state
+      .battle!.entities.find(({ id }) => id === "h0")
+      ?.statusStacks?.map(({ remaining }) => remaining),
+  ).toEqual([2, 2]);
+  const finalPool = result.state.battle!.trinkets!;
+  expect(
+    level !== rewardLevel
+      ? finalPool.inactive?.find((p) => p.level === rewardLevel)?.discard
+      : finalPool.discard,
+  ).toHaveLength(1);
+});
+
+it.each(["standard", "stygian"] as const)(
+  "%s Corrupting Aura 替换第四张怪癖后只续接一次",
+  (mode) => {
+    const state = withBattle(stygianBattle("09", "F", 1, mode), (b) => {
+      const positive = b
+        .conditions!.quirks.filter(({ polarity }) => polarity === "positive")
+        .slice(0, mode === "standard" ? 3 : 2);
+      const negative = b.conditions!.quirks.find(({ polarity }) => polarity === "negative")!;
+      return {
+        ...b,
+        entities: b.entities.map((e) =>
+          e.id === "h0"
+            ? {
+                ...e,
+                quirkIds: [
+                  ...positive.map(({ id }) => id),
+                  ...(mode === "stygian" ? [negative.id] : []),
+                ],
+              }
+            : e,
+        ),
+        encounter: {
+          ...b.encounter!,
+          turn: { type: "hero", actorId: "h0", actions: 1, usedSkillIds: [], mustMove: false },
+        },
+      };
+    });
+    const resolved = applyCommand(state, {
+      type: "changeStance",
+      actorId: "h0",
+      direction: "backward",
+    });
+    expect(resolved.state.battle!.pending).toMatchObject({
+      type: "warrensRoom",
+      step: "warrensAuraQuirk",
+    });
+    expect(resolved.pendingChoice?.options).toHaveLength(mode === "standard" ? 3 : 2);
+    const chosen = applyCommand(resolved.state, {
+      type: "resolveChoice",
+      choiceId: resolved.pendingChoice!.id,
+      optionId: resolved.pendingChoice!.options[0]!.id,
+    });
+    expect(chosen.events.filter(({ type }) => type === "commandRefused")).toEqual([]);
+    expect(chosen.state.battle?.pending).toBe(null);
+    expect(chosen.state.battle?.conditions?.negativeDeck).toEqual(
+      resolved.state.battle?.conditions?.negativeDeck,
+    );
+    expect(chosen.state.battle?.encounter?.actedIds).toContain("h0");
+  },
+);
+
+it("Experiment Deposit 自身技能也先定位，再按原规则结算", () => {
+  const rattler = coreQuestSources.catalog.monsters.find((c) => c.id === "monster_medium:p053")!;
+  const card = {
+    ...rattler,
+    stanceGroups: [
+      { stances: ["aggressive", "defensive", "ranged", "support"] as const, skill: 1 as const },
+    ],
+  };
+  const state = withBattle(stygianBattle("04", "B"), (b) => ({
+    ...b,
+    monsters: [card],
+    entities: b.entities.map((e) =>
+      e.id === "m"
+        ? {
+            ...e,
+            areaId: "A",
+            life: card.life,
+            wounds: 2,
+            monsterCardId: card.id,
+          }
+        : e,
+    ),
+    encounter: { ...b.encounter!, turn: { type: "monster", actorId: "m" } },
+    warrensExperimentTarget: { round: b.encounter!.round, actorId: "m" },
+  }));
+  const result = applyCommand(state, { type: "prepareMonsterAction", actorId: "m" });
+  expect(result.events.filter((e) => e.type === "commandRefused")).toEqual([]);
+  expect(
+    result.events
+      .filter((e) => e.type === "monsterPositioned" || e.type === "monsterSelfSkillResolved")
+      .map(({ type }) => type),
+  ).toEqual(["monsterPositioned", "monsterSelfSkillResolved"]);
+  expect(result.state.battle!.entities.find(({ id }) => id === "m")).toMatchObject({
+    areaId: "G",
+    wounds: 0,
+  });
+});
+
+it("普通 Trash Search 结算疾病并选择六份补给，历史房间版本保留旧行为", () => {
+  const state = stygianBattle("03", "C", 1, "standard");
+  const { warrensGameplayRules: _, ...legacyDungeon } = state.dungeon!;
+  void _;
+  const action = { type: "warrensTrashSearch", actorId: "h0" } as const;
+  expect(applyCommand({ ...state, dungeon: legacyDungeon }, action).events[0]?.type).toBe(
+    "commandRefused",
+  );
+  let result = applyCommand(state, action);
+  expect(result.events.some(({ type }) => type === "diseaseAcquired")).toBe(true);
+  for (let i = 0; i < 6; i++) {
+    expect(result.pendingChoice).toBeDefined();
+    result = applyCommand(result.state, {
+      type: "resolveChoice",
+      choiceId: result.pendingChoice!.id,
+      optionId: "food",
+    });
+  }
+  expect(result.state.battle!.provisions).toHaveLength(6);
+  expect(result.state.battle!.encounter?.turn).toMatchObject({ type: "hero", actions: 1 });
+});
+
+it("普通 Dumped Shinies 主动入区承受固定伤害，拾取仍可用", () => {
+  const state = withBattle(stygianBattle("05", "A", 3, "standard"), (b) => ({
+    ...b,
+    trinkets: createTrinketPool(normalizedTrinketFileSchema.parse(trinkets).cards, 3),
+    loot: createLootState(),
+    entities: b.entities.map((e) => (e.id === "h0" ? { ...e, wounds: 0 } : e)),
+    provisions: [
+      { id: "food-a", face: "food" },
+      { id: "food-b", face: "food" },
+    ],
+  }));
+  let result = applyCommand(state, { type: "moveHero", actorId: "h0", path: ["B"] });
+  const hero = result.state.battle!.entities.find(({ id }) => id === "h0")!;
+  expect(hero.wounds).toBe(3);
+  expect(hero.statusStacks?.filter(({ kind }) => kind === "blight")).toMatchObject([
+    { remaining: 3 },
+  ]);
+  result = applyCommand(result.state, { type: "warrensShinies", actorId: "h0" });
+  for (const optionId of ["food-a", "food-b", "discard-new"]) {
+    expect(result.pendingChoice?.options.map(({ id }) => id)).toContain(optionId);
+    result = applyCommand(result.state, {
+      type: "resolveChoice",
+      choiceId: result.pendingChoice!.id,
+      optionId,
+    });
+  }
+  expect(result.state.battle!.provisions).toEqual([]);
+  expect(result.state.battle!.loot!.gold).toBe(20);
+});
+
+it("新版普通 Infected Weaponry 在攻击参数中加固定伤害，历史追加伤口入口不再重复加", () => {
+  const state = withEntityArea(stygianBattle("06", "B", 3, "standard"), "m", "D");
+  const wounds = [
+    {
+      entityId: "h0",
+      side: "hero",
+      source: "attack",
+      effect: { type: "wounds", amounts: [4] },
+    },
+  ] as const;
+  expect(warrensRoomAttackBonus(state, "m")).toBe(3);
+  expect(adjustWarrensMonsterSkillHealthEffects(state, "m", wounds)).toBe(wounds);
+});
+
+it("Rusted Armory 普通怪物命中时在防护前加伤并额外施加两堆流血，落空时不流血", () => {
+  const card = approvedWarrensCombatCard("monster_medium:warrens:p001");
+  const state = withBattle(stygianBattle("06", "B", 1, "standard"), (b) => ({
+    ...b,
+    monsters: [card],
+    entities: b.entities.map((e) =>
+      e.id === "m"
+        ? { ...e, areaId: "D", life: card.life, monsterCardId: card.id }
+        : e.id === "h0"
+          ? { ...e, protection: true, innateProtection: true, wounds: 0 }
+          : e,
+    ),
+    monsterAction: {
+      actorId: "m",
+      skillSlot: 1,
+      targetId: "h0",
+      selectionRoll: null,
+      positioned: true,
+    },
+    encounter: { ...b.encounter!, turn: { type: "monster", actorId: "m" } },
+  }));
+  const attacks = Array.from({ length: 20 }, (_, seed) =>
+    applyCommand(
+      { ...state, seed },
+      { type: "playMonsterSkill", actorId: "m", skillSlot: 1, targetId: "h0" },
+    ),
+  );
+  for (const outcome of ["hit", "miss"] as const) {
+    const result = attacks.find((attack) =>
+      attack.events.some(
+        (e) => e.type === "monsterSkillResolved" && e.resolution.outcome === outcome,
+      ),
+    )!;
+    expect(result).toBeDefined();
+    expect(result.events.filter(({ type }) => type === "commandRefused")).toEqual([]);
+    const event = result.events.find((e) => e.type === "monsterSkillResolved")!;
+    const hero = result.state.battle!.entities.find(({ id }) => id === "h0")!;
+    const bleed = hero.statusStacks?.filter(({ kind }) => kind === "bleed") ?? [];
+    if (outcome === "hit") {
+      expect(event.resolution.damageDealt).toBe(
+        Math.ceil((event.resolution.printedAmount! + 3) / 2),
+      );
+      // 该攻击本身施加一堆，房间再附加两堆。
+      expect(bleed.map(({ remaining }) => remaining)).toEqual([2, 2, 2]);
+    } else {
+      expect(hero.wounds).toBe(0);
+      expect(bleed).toHaveLength(0);
+    }
+  }
 });

@@ -1,3 +1,4 @@
+import { warrensOrdinaryRoomEffect } from "./room-effect-catalog";
 import type { RawFile } from "../../shared/extract/raw";
 import {
   WARRENS_ROOM_BACK,
@@ -106,6 +107,40 @@ function assertRoomFace(
   };
 }
 
+function assertInteractiveRoomPrint(page: number, lines: readonly string[]) {
+  const effect = warrensOrdinaryRoomEffect(page);
+  const text = lines
+    .join(" ")
+    .replace(/\{icon:[^}]+\}/g, "@")
+    .replace(/\s+/g, " ");
+  const expected: string[] = [];
+  switch (effect?.kind) {
+    case "trashSearch":
+      expected.push(
+        `Trash Search: Spend ${effect.actions} action and suffer @ ; gain ${effect.provisions} Provisions of your choice.`,
+      );
+      break;
+    case "experimentDeposit":
+      expected.push(
+        "@ : First wounded Monster each round will always move towards here and will fully heal if it ends its turn here.",
+      );
+      break;
+    case "putridSewerage":
+      expected.push(
+        `Putrid Sewerage: Heroes entering here suffer @ ${effect.enterDamage} and ${effect.enterBlightStacks} @ ${effect.enterBlightDuration}t.`,
+        `Shinies: When no Monsters are here, spend ${effect.actions === 1 ? "an action" : effect.actions + " actions"} and discard ${effect.provisionCost} Provisions to suffer ${effect.rewardBlightStacks} @ ${effect.rewardBlightDuration}t and draw a Trinket of higher level (or of equal level +${effect.fallbackGold} @ ).`,
+      );
+      break;
+    case "infectedWeaponry":
+      expected.push(
+        `Infected Weaponry: Monsters attacking from these Areas deal @ +${effect.bonusDamage} and ${effect.bleedStacks} @ ${effect.bleedDuration}t.`,
+      );
+      break;
+  }
+  if (expected.some((line) => !text.includes(line)))
+    throw new Error(`Warrens 普通房 p${page} 的印刷效果与结算参数不符`);
+}
+
 /** 九张 Warrens 普通房间：raw 可含 p10–p12 Boss，但 normalized 仅输出 p1–p9。 */
 export function buildWarrensRooms(raw: RawFile) {
   if (raw.category !== "room" || raw.cards.length < 9)
@@ -118,6 +153,7 @@ export function buildWarrensRooms(raw: RawFile) {
       throw new Error(
         `Warrens 房间 p${page} 名称「${name}」与核准表「${EXPECTED_NAMES[index]}」不一致`,
       );
+    assertInteractiveRoomPrint(page, lines);
     const verified = VERIFIED_EFFECTS[index]!;
     return {
       id: `room:warrens:${String(page).padStart(2, "0")}`,

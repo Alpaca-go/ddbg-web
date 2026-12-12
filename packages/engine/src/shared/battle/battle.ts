@@ -196,6 +196,8 @@ export type BattleArea = {
   readonly warrensInfectiousMucus?: true;
   readonly warrensToxicSewage?: true;
   readonly warrensTrashSearch?: true;
+  readonly warrensTrashSearchAction?: true;
+  readonly warrensShiniesAction?: true;
   readonly warrensPutridSewerage?: true;
   readonly warrensShinies?: true;
   readonly warrensInfectedWeaponry?: true;
@@ -327,6 +329,8 @@ export type BattleState = BattleSetup & {
   /** Eldritch Vault 本次抽出的 III 级饰品候选（未选饰品洗回牌堆）。 */
   readonly eldritchVaultOffer?: { readonly cardIds: readonly string[] };
   readonly eldritchVaultReward?: true;
+  readonly warrensShiniesReward?: true;
+  readonly warrensExperimentTarget?: { readonly round: number; readonly actorId: string };
   /** Prophet · Wooden Pew 区域标记（不占容量、非可选目标；room 代币）。 */
   readonly woodenPews?: readonly {
     readonly areaId: string;
@@ -447,6 +451,19 @@ export type BattleState = BattleSetup & {
         readonly actorId: string;
         readonly choice: PendingChoice;
         readonly events: readonly GameEvent[];
+      }
+    | {
+        readonly type: "warrensRoom";
+        readonly step:
+          | "warrensTrashQuirk"
+          | "warrensTrashProvision"
+          | "warrensShiniesCost"
+          | "warrensShiniesRewardLevel"
+          | "warrensAuraQuirk";
+        readonly actorId: string;
+        readonly remaining: number;
+        readonly rewardLevel?: 1 | 2 | 3;
+        readonly choice: PendingChoice;
       }
     | { readonly type: "foulArsenalQuirk"; readonly choice: PendingChoice }
     | { readonly type: "hallAscension"; readonly actorId: string; readonly choice: PendingChoice }

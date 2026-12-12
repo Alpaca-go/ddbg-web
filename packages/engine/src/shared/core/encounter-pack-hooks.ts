@@ -98,6 +98,7 @@ export type EncounterPackHooks = {
     state: GameState,
     actorId: string,
     events: readonly GameEvent[],
+    warrensAuraResolved: boolean,
   ) => { readonly stop: boolean; readonly result: ApplyResult };
   /** 区域回合末治疗后的状态同步（如 Cove Echo）。 */
   readonly afterEndTurnAreaHeal?: (
@@ -367,12 +368,13 @@ export function runPackFinishTurnEarly(
   state: GameState,
   actorId: string,
   events: readonly GameEvent[],
+  warrensAuraResolved = false,
 ): { readonly stop: boolean; readonly result: ApplyResult } {
   let currentState = state;
   let currentEvents = events;
   for (const h of listRegisteredEncounterPackHooks()) {
     if (!h.onFinishTurnEarly) continue;
-    const step = h.onFinishTurnEarly(currentState, actorId, currentEvents);
+    const step = h.onFinishTurnEarly(currentState, actorId, currentEvents, warrensAuraResolved);
     if (step.stop) return step;
     currentState = step.result.state;
     currentEvents = step.result.events;

@@ -50,14 +50,14 @@ describe("Warrens Stygian 九张房间卡（审阅入库、包隔离）", () => 
           .faces.front.lines.map((l) => l.text),
       );
     const four = built.cards.find((c) => c.number === 4)!;
-    expect(four.verifiedEffect.summary).toContain("gains");
+    expect(four.rule).toEqual({ kind: "experimentDeposit", areaId: "G", buffDuration: 2 });
     expect(four.printedLines.join(" ")).toContain("First wounded Monster");
     const one = built.cards.find((c) => c.number === 1)!;
     expect(one.verifiedEffect.summary).toContain("［压力］");
     expect(one.printedLines.join(" ")).toContain("and suffer");
     expect(one.printedLines.join(" ")).toContain("+1.");
     const nine = built.cards.find((c) => c.number === 9)!;
-    expect(nine.verifiedEffect.summary).toContain("勿补");
+    expect(nine.rule.kind).toBe("foulThrone");
     expect(nine.printedLines.join(" ")).not.toContain("if they");
   });
 

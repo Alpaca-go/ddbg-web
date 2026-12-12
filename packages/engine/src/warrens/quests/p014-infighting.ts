@@ -1,5 +1,5 @@
 import { infightingQuest } from "../../../../data/src/warrens/quests/p014-infighting";
-import type { ApplyResult, GameState } from "../../shared/core/command";
+import type { ApplyResult } from "../../shared/core/command";
 import type { SpawnCard } from "../../shared/core/spawn";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { warrensLevelThreeLair, warrensLevelThreeQuestActive } from "./higher-lair";

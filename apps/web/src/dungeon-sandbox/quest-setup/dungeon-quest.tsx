@@ -178,6 +178,9 @@ export function DungeonQuest() {
         ...(game.dungeon?.stygianRoomRules
           ? { stygianRoomRules: game.dungeon.stygianRoomRules }
           : {}),
+        ...(game.dungeon?.warrensGameplayRules
+          ? { warrensGameplayRules: game.dungeon.warrensGameplayRules }
+          : {}),
         ...(game.dungeon?.warrensStygianRoomRules
           ? { warrensStygianRoomRules: game.dungeon.warrensStygianRoomRules }
           : {}),
@@ -316,7 +319,7 @@ export function DungeonQuest() {
                 : contentPacks.includes("weald")
                   ? "Stygian：起始 0 金；自有 Boss Abilities 的角色（含 Cauldron）技能 +1 Crit；核心 17 + Weald 九张普通房 Stygian（Boss 房不替换）。"
                   : "Stygian：起始 0 金，Boss +1 Crit，17 张普通房间使用 Stygian 卡。"}
-            {contentPacks.includes("warrens") && " Warrens 已启用 01 号房的 Stygian 卡。"}
+            {contentPacks.includes("warrens") && " Warrens 启用九张 Stygian 普通房。"}
           </p>
         )}
       </header>

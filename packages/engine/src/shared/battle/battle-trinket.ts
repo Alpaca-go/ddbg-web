@@ -236,13 +236,21 @@ export function resolveBattleTrinketChoice(state: GameState, optionId: string): 
     turn?.type !== "hero" ||
     turn.actorId !== pending.actorId ||
     !b.trinkets ||
-    (!b.lootChestUsed && !familyChest) ||
+    (!b.lootChestUsed && !familyChest && !b.warrensShiniesReward) ||
     b.trinkets.incoming?.actorId !== pending.actorId
   )
     return rejectBattleCommand(state, "饰品获得上下文无效");
   const chosen = chooseTrinket(b.trinkets, heroes(b), optionId);
   if (chosen.status === "refused") return rejectBattleCommand(state, chosen.reason);
-  const next: GameState = { ...state, battle: { ...b, trinkets: chosen.pool, pending: null } };
+  const { warrensShiniesReward, ...finished } = b;
+  const next: GameState = {
+    ...state,
+    battle: {
+      ...(chosen.pool.incoming && warrensShiniesReward ? b : finished),
+      trinkets: chosen.pool,
+      pending: null,
+    },
+  };
   const events: GameEvent[] = [
     {
       type: "roomInteractionResolved",

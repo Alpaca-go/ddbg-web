@@ -247,7 +247,7 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
       pitState = { ...state, battle: next };
       events.push(...pit.events);
     }
-    const packShuffleEffects = runPackAfterEntityShuffled(pitState, intent.entityId);
+    const packShuffleEffects = runPackAfterEntityShuffled(pitState, intent.entityId, result.path);
     if (packShuffleEffects.refused) return packShuffleEffects.refused;
     if (packShuffleEffects.events.length > 0 || packShuffleEffects.state !== pitState) {
       next = packShuffleEffects.state.battle!;

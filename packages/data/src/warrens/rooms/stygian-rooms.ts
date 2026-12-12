@@ -29,17 +29,90 @@ export const warrensStygianReplacementTargets = [
   { number: 9, name: "Foul Throne" },
 ] as const;
 
-export const WARRENS_STYGIAN_ROOM_RULES = "putrid-cellar-v1" as const;
+export const LEGACY_WARRENS_STYGIAN_ROOM_RULES = "putrid-cellar-v1" as const;
+export const WARRENS_STYGIAN_ROOM_RULES = "rooms-v2" as const;
+export const warrensStygianRoomRulesVersionSchema = z.enum([
+  LEGACY_WARRENS_STYGIAN_ROOM_RULES,
+  WARRENS_STYGIAN_ROOM_RULES,
+]);
+export type WarrensStygianRoomRulesVersion = z.infer<typeof warrensStygianRoomRulesVersionSchema>;
 
 export const putridCellarStygianRuleSchema = z.strictObject({
   kind: z.literal("infectiousMucus"),
   stressOnHeroTurnEnd: z.literal(1),
 });
 
+export const warrensStygianRuleSchema = z.discriminatedUnion("kind", [
+  putridCellarStygianRuleSchema,
+  z.strictObject({
+    kind: z.literal("experimentDeposit"),
+    areaId: z.literal("G"),
+    buffDuration: z.int().positive(),
+  }),
+  z.strictObject({
+    kind: z.literal("toxicSewage"),
+    blightStacks: z.int().positive(),
+    blightDuration: z.int().positive(),
+  }),
+  z.strictObject({
+    kind: z.literal("trashSearch"),
+    actions: z.int().positive(),
+    provisions: z.int().positive(),
+  }),
+  z.strictObject({
+    kind: z.literal("putridSewerage"),
+    enterDamagePerLevel: z.int().positive(),
+    enterBlightStacks: z.int().positive(),
+    enterBlightDuration: z.int().positive(),
+    actions: z.int().positive(),
+    provisionCost: z.int().positive(),
+    rewardBlightStacks: z.int().positive(),
+    rewardBlightDuration: z.int().positive(),
+    fallbackGold: z.int().positive(),
+  }),
+  z.strictObject({
+    kind: z.literal("infectedWeaponry"),
+    bonusDamagePerLevel: z.int().positive(),
+    bleedStacks: z.int().positive(),
+    bleedDuration: z.int().positive(),
+  }),
+  z.strictObject({
+    kind: z.literal("rottenFoodStore"),
+    extraBuffDuration: z.int().positive(),
+    buffDuration: z.int().positive(),
+    areaIds: z.tuple([z.literal("C"), z.literal("D"), z.literal("I")]),
+  }),
+  z.strictObject({
+    kind: z.literal("blightedWater"),
+    blightStacks: z.int().positive(),
+    blightDuration: z.int().positive(),
+  }),
+  z.strictObject({
+    kind: z.literal("foulThrone"),
+    heroBuffDuration: z.int().positive(),
+    monsterDebuffDuration: z.int().positive(),
+    monsterAuraBuffDuration: z.int().positive(),
+  }),
+]);
+
+export type WarrensStygianRule = z.infer<typeof warrensStygianRuleSchema>;
+
+const ruleKinds = [
+  "infectiousMucus",
+  "toxicSewage",
+  "trashSearch",
+  "experimentDeposit",
+  "putridSewerage",
+  "infectedWeaponry",
+  "rottenFoodStore",
+  "blightedWater",
+  "foulThrone",
+] as const;
+
 const verifiedEffectSchema = z.strictObject({
   summary: z.string().min(1),
-  runtimeReady: z.literal(false),
-  effectAreaBinding: z.enum(["pending", "partial", "confirmed"]),
+  runtimeReady: z.literal(true),
+  effectAreaBinding: z.literal("confirmed"),
 });
 
 const warrensStygianRoomCardSchema = z
@@ -52,7 +125,7 @@ const warrensStygianRoomCardSchema = z
     replacesCardId: z.string().regex(/^room:warrens:\d{2}$/),
     printedLines: z.array(z.string()).min(1),
     verifiedEffect: verifiedEffectSchema,
-    rule: putridCellarStygianRuleSchema.optional(),
+    rule: warrensStygianRuleSchema,
     pendingReview: z.array(z.string()),
     source: z.strictObject({
       front: z.literal(WARRENS_STYGIAN_ROOM_FRONT),
@@ -71,10 +144,10 @@ const warrensStygianRoomCardSchema = z
     const target = warrensStygianReplacementTargets.find((t) => t.number === card.number);
     if (!target || target.name !== card.name)
       ctx.addIssue({ code: "custom", message: "Warrens Stygian 房间名称与印刷房号表不一致" });
-    if (card.rule && (card.number !== 1 || card.verifiedEffect.effectAreaBinding !== "confirmed"))
+    if (card.rule.kind !== ruleKinds[card.number - 1])
       ctx.addIssue({
         code: "custom",
-        message: "Stygian Infectious Mucus 须绑定 01 号房的核准区域",
+        message: "Stygian 房间规则及运行状态必须与印刷房号和区域绑定一致",
       });
     if (card.pendingReview.length > 0)
       ctx.addIssue({

@@ -36,7 +36,11 @@ export type BattlePackHooks = {
   /** 连锁挤占中豁免自身位移免疫检查的怪物卡 ID（如 Cove Shambler）。 */
   readonly selfShuffleExemptionCardId?: (state: GameState) => string | undefined;
   /** 位移落点后的额外区域伤害或状态触发（如 Cove Sharp Stones）。 */
-  readonly afterEntityShuffled?: (state: GameState, entityId: string) => ApplyResult | null;
+  readonly afterEntityShuffled?: (
+    state: GameState,
+    entityId: string,
+    path: readonly string[],
+  ) => ApplyResult | null;
   /** 英雄进入或经过区域后的效果，按已结算路径顺序处理。 */
   readonly afterHeroEnteredAreas?: (
     result: ApplyResult,
@@ -159,6 +163,7 @@ export function applyPackMonsterSkillHealthEffects(
 export function runPackAfterEntityShuffled(
   state: GameState,
   entityId: string,
+  path: readonly string[],
 ): {
   readonly state: GameState;
   readonly events: readonly ApplyResult["events"][number][];
@@ -168,7 +173,7 @@ export function runPackAfterEntityShuffled(
   const events: ApplyResult["events"][number][] = [];
   for (const hooks of listRegisteredBattlePackHooks()) {
     if (!hooks.afterEntityShuffled) continue;
-    const triggered = hooks.afterEntityShuffled(current, entityId);
+    const triggered = hooks.afterEntityShuffled(current, entityId, path);
     if (!triggered) continue;
     if (triggered.events.some((event) => event.type === "commandRefused")) {
       return { state: current, events, refused: triggered };

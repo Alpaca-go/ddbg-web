@@ -1,3 +1,4 @@
+import { WARRENS_STYGIAN_ROOM_RULES } from "../../../../data/src/warrens/rooms/stygian-rooms";
 import { ensureShriekerIBossScriptRegistered } from "../../weald/bosses/shrieker/shrieker-i";
 import { nextExpeditionLocationDecks } from "../../shared/hamlet/hamlet-location-embark";
 import { ensurePounderIBossScriptRegistered } from "../../weald/bosses/pounder/pounder-i";
@@ -274,7 +275,7 @@ export function establishImminentThreat(
       !command.locationSources ||
       !d.warrensLevelOneQuests ||
       !d.contentPacks?.includes("warrens") ||
-      d.mode === "stygian")
+      (d.mode === "stygian" && d.warrensStygianRoomRules !== WARRENS_STYGIAN_ROOM_RULES))
   )
     return rejectBattleCommand(state, "Warrens I 级威胁需要已启用的正式任务池与地点来源");
   if (

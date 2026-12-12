@@ -39,6 +39,7 @@ import { selectWarrensRoomTile, warrensRoomCardFromUnknown } from "./tiles/room-
 import type { MonsterSkillResolvedEvent } from "../shared/core/command";
 import {
   adjustWarrensMonsterSkillHealthEffects,
+  readWarrensWeaponryRule,
   applyWarrensFoulThroneBattleStart,
   applyWarrensInfectedWeaponryBleed,
   applyWarrensSewageOrWater,
@@ -79,26 +80,27 @@ export function registerWarrensBosses() {
 export function registerWarrensPackHooks(): void {
   registerBattlePackHooks({
     packId: "warrens",
-    afterEntityShuffled: (state, entityId) => applyWarrensSewageOrWater(state, entityId, true),
+    afterEntityShuffled: (state, entityId, path) =>
+      applyWarrensSewageOrWater(state, entityId, true, path),
     afterHeroEnteredAreas: applyWarrensBossRoomEntry,
     adjustMonsterSkillHealthEffects: adjustWarrensMonsterSkillHealthEffects,
     afterMonsterSkillRecorded: (before, result, actorId, skillSlot, targetMode) => {
-      if (skillSlot < 0) return result;
-      const targetIds =
+      const weaponry = readWarrensWeaponryRule(before.dungeon);
+      const applies = (r: MonsterSkillResolvedEvent["resolution"]) =>
+        !weaponry || r.damageDealt !== null;
+      if (skillSlot < 0 || before.dungeon?.warrensGameplayRules) return result;
+      const resolved = result.events.find((e) =>
         targetMode === "multiple"
-          ? ((
-              result.events.find((e) => e.type === "monsterSkillTargetsResolved") as
-                import("../shared/core/command").MonsterSkillTargetsResolvedEvent | undefined
-            )?.resolutions.map((r) => r.targetId) ?? [])
-          : result.events.find(
-                (e): e is MonsterSkillResolvedEvent => e.type === "monsterSkillResolved",
-              )?.resolution.targetId
-            ? [
-                result.events.find(
-                  (e): e is MonsterSkillResolvedEvent => e.type === "monsterSkillResolved",
-                )!.resolution.targetId,
-              ]
+          ? e.type === "monsterSkillTargetsResolved"
+          : e.type === "monsterSkillResolved",
+      );
+      const resolutions =
+        resolved?.type === "monsterSkillTargetsResolved"
+          ? resolved.resolutions
+          : resolved?.type === "monsterSkillResolved"
+            ? [resolved.resolution]
             : [];
+      const targetIds = resolutions.filter(applies).map((r) => r.targetId);
       let current = result;
       for (const targetId of targetIds) {
         const bleed = applyWarrensInfectedWeaponryBleed(
@@ -157,8 +159,8 @@ export function registerWarrensPackHooks(): void {
       result.state.dungeon?.monsterPool?.warrensSourceVersion !== undefined
         ? null
         : (beginMonsterTurnWarrensRottenFood(result, actorId) ?? result),
-    onFinishTurnEarly: (state, actorId, events) => {
-      const warrens = resolveWarrensRoomTurnEnd(state, actorId, events);
+    onFinishTurnEarly: (state, actorId, events, warrensAuraResolved) => {
+      const warrens = resolveWarrensRoomTurnEnd(state, actorId, events, warrensAuraResolved);
       return {
         stop: warrens.stop,
         result: warrens.stop

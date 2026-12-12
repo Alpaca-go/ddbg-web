@@ -1,3 +1,4 @@
+import { WARRENS_STYGIAN_ROOM_RULES } from "../../../../../packages/data/src/warrens/rooms/stygian-rooms";
 import type { PendingChoice } from "@ddbg/engine";
 import {
   CURRENT_WARRENS_LEVEL_TWO_QUESTS,
@@ -142,7 +143,8 @@ export function QuestSummaryPanel({
                         ...(d.campaignLevel === 1 &&
                         d.warrensLevelOneQuests &&
                         d.contentPacks?.includes("warrens") &&
-                        d.mode !== "stygian"
+                        (d.mode !== "stygian" ||
+                          d.warrensStygianRoomRules === WARRENS_STYGIAN_ROOM_RULES)
                           ? { warrensLevelTwoQuests: CURRENT_WARRENS_LEVEL_TWO_QUESTS }
                           : {}),
                         ...(d.campaignLevel === 2 &&
@@ -159,7 +161,8 @@ export function QuestSummaryPanel({
                         ...(d.campaignLevel === 2 &&
                         d.warrensLevelOneQuests &&
                         d.contentPacks?.includes("warrens") &&
-                        d.mode !== "stygian"
+                        (d.mode !== "stygian" ||
+                          d.warrensStygianRoomRules === WARRENS_STYGIAN_ROOM_RULES)
                           ? { warrensLevelThreeQuests: CURRENT_WARRENS_LEVEL_THREE_QUESTS }
                           : {}),
                       })

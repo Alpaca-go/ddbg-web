@@ -4,14 +4,25 @@ import { applyBattleSkillStatuses } from "../../shared/battle/battle-skill-statu
 import { fixedDamageResolution } from "../../shared/battle/battle-fixed-damage";
 import { applySkillHealth } from "../../shared/battle/battle-health";
 import { passiveDamageWounds } from "../../shared/core/passive";
+import { openWarrensAuraChoice } from "./room-actions";
+import {
+  endAfterCasualties,
+  newlyDefeatedIds,
+  removeCasualties,
+} from "../../shared/dungeon/encounter";
 import { gainNegativeQuirk } from "../../shared/core/conditions";
 import { statusProjection } from "../../shared/core/status";
-import type { SkillHealthEffect } from "../../core/heroes/hero-skill";
+import type { HeroSkillResolution, SkillHealthEffect } from "../../core/heroes/hero-skill";
 import type { WarrensRoomReviewedEffect } from "../../../../data/src/warrens/rooms/room-effect-catalog";
 import { POISONOUS_WATERS } from "../../../../data/src/warrens/rooms/swine-prince-room";
 import { BARRICADES } from "../../../../data/src/warrens/rooms/brigand-vvulf-room";
+import { readActiveWarrensStygianRoom, readWarrensStygianRule } from "./stygian-room-effects";
 import { warrensMechanicsActive } from "../mechanics";
-import { readActiveWarrensRoomEffect, warrensRoomEffectActive } from "./room-active-effect";
+import {
+  readActiveWarrensRoomEffect,
+  readCompletedWarrensOrdinaryRule,
+  warrensRoomEffectActive,
+} from "./room-active-effect";
 
 function readEffect<K extends WarrensRoomReviewedEffect["kind"]>(
   state: GameState,
@@ -32,7 +43,7 @@ function areaTagged(
   return area && tag in area && (area as Record<string, unknown>)[tag] === true;
 }
 
-function applyBlightToEntity(
+export function applyBlightToEntity(
   state: GameState,
   entityId: string,
   stacks: number,
@@ -125,7 +136,17 @@ export function applyWarrensBossRoomEntry(
   const battle = state.battle;
   const dungeon = state.dungeon;
   const active = dungeon?.roomCards?.active;
-  if (active?.cardId !== BARRICADES.roomId) return applyPoisonousWaters(result, heroId, path);
+  if (active?.cardId !== BARRICADES.roomId) {
+    const rule = readPutridSewerageEntryRule(dungeon);
+    if (!rule || !warrensMechanicsActive(state)) return applyPoisonousWaters(result, heroId, path);
+    let current = result;
+    for (const area of path) {
+      if (!battle || !areaTagged(battle, area, "warrensPutridSewerage")) continue;
+      current = applyPutridSewerage(current, heroId, rule);
+      if (current.events.some((event) => event.type === "commandRefused")) break;
+    }
+    return current;
+  }
   const hero = battle?.entities.find(({ id }) => id === heroId);
   const level = dungeon?.explorationSetup?.dungeonLevel;
   if (
@@ -172,18 +193,122 @@ export function warrensDisplacementFromEnemy(state: GameState): boolean {
   return actor?.side === "monster";
 }
 
+function readPutridSewerageEntryRule(dungeon: GameState["dungeon"]) {
+  return (
+    readWarrensStygianRule(dungeon, "putridSewerage") ??
+    readCompletedWarrensOrdinaryRule(dungeon, "putridSewerage")
+  );
+}
+
+function applyPutridSewerage(
+  result: ApplyResult,
+  entityId: string,
+  rule: NonNullable<ReturnType<typeof readPutridSewerageEntryRule>>,
+): ApplyResult {
+  const { state, events } = result;
+  const battle = state.battle!;
+  const hero = battle.entities.find((e) => e.id === entityId);
+  if (hero?.side !== "hero" || hero.dead) return result;
+  const level = state.dungeon?.explorationSetup?.dungeonLevel;
+  if ("enterDamagePerLevel" in rule && !level)
+    return rejectBattleCommand(state, "Putrid Sewerage 需要地牢等级");
+  const damage =
+    "enterDamagePerLevel" in rule ? rule.enterDamagePerLevel * level! : rule.enterDamage;
+  const health = applySkillHealth(
+    battle,
+    battle.entities,
+    {
+      resolution: fixedDamageResolution(hero, "area:warrensPutridSewerage"),
+      healthEffects: [
+        {
+          entityId,
+          side: "hero",
+          source: "attack",
+          effect: {
+            type: "wounds",
+            amounts: [damage, ...passiveDamageWounds(hero)],
+          },
+        },
+      ],
+    },
+    state.seed,
+    battle.rngCursor,
+  );
+  if (health.status === "refused") return rejectBattleCommand(state, health.reason);
+  return applyBlightToEntity(
+    { ...state, battle: { ...battle, entities: health.entities, rngCursor: health.rngCursor } },
+    entityId,
+    rule.enterBlightStacks,
+    rule.enterBlightDuration,
+    "warrensPutridSewerage",
+    [...events, ...health.events],
+  );
+}
+
 export function applyWarrensSewageOrWater(
   state: GameState,
   entityId: string,
   fromDisplacement: boolean,
+  path?: readonly string[],
 ): ApplyResult | null {
-  if (!warrensMechanicsActive(state) || !fromDisplacement || !warrensDisplacementFromEnemy(state))
-    return null;
+  if (!warrensMechanicsActive(state) || !fromDisplacement) return null;
   const battle = state.battle!;
   const entity = battle.entities.find((e) => e.id === entityId);
   if (!entity || entity.dead) return null;
   const area = battle.areas.find((a) => a.id === entity.areaId);
-  if (entity.side === "hero" && area?.warrensToxicSewage) {
+  const fromMonster = warrensDisplacementFromEnemy(state);
+  const rule =
+    readPutridSewerageEntryRule(state.dungeon) ?? readActiveWarrensStygianRoom(state.dungeon)?.rule;
+  if (
+    rule?.kind === "putridSewerage" ||
+    rule?.kind === "toxicSewage" ||
+    rule?.kind === "blightedWater"
+  ) {
+    const source = battle.entities.find((e) => e.id === battle.shuffleContinuation?.actorId);
+    let result: ApplyResult = { state, events: [] };
+    for (const id of path ?? [entity.areaId]) {
+      if (
+        rule.kind === "putridSewerage" &&
+        entity.side === "hero" &&
+        areaTagged(battle, id, "warrensPutridSewerage")
+      ) {
+        result = applyPutridSewerage(result, entityId, rule);
+      }
+      if (
+        rule.kind === "toxicSewage" &&
+        source?.side === "monster" &&
+        entity.side === "hero" &&
+        areaTagged(battle, id, "warrensToxicSewage")
+      ) {
+        result = applyBlightToEntity(
+          result.state,
+          entityId,
+          rule.blightStacks,
+          rule.blightDuration,
+          "warrensToxicSewage",
+          result.events,
+        );
+      }
+      if (
+        rule.kind === "blightedWater" &&
+        source &&
+        source.side !== entity.side &&
+        areaTagged(battle, id, "warrensBlightedWater")
+      ) {
+        result = applyBlightToEntity(
+          result.state,
+          entityId,
+          rule.blightStacks,
+          rule.blightDuration,
+          "warrensBlightedWater",
+          result.events,
+        );
+      }
+      if (result.events.some((e) => e.type === "commandRefused")) break;
+    }
+    return result.state === state && !result.events.length ? null : result;
+  }
+  if (fromMonster && entity.side === "hero" && area?.warrensToxicSewage) {
     const effect = readEffect(state, "toxicSewage");
     if (effect)
       return applyBlightToEntity(
@@ -195,7 +320,7 @@ export function applyWarrensSewageOrWater(
         [],
       );
   }
-  if (area?.warrensBlightedWater) {
+  if (area?.warrensBlightedWater && fromMonster) {
     const effect = readEffect(state, "blightedWater");
     if (effect)
       return applyBlightToEntity(
@@ -207,7 +332,7 @@ export function applyWarrensSewageOrWater(
         [],
       );
   }
-  if (entity.side === "hero" && area?.warrensPutridSewerage) {
+  if (fromMonster && entity.side === "hero" && area?.warrensPutridSewerage) {
     const effect = readEffect(state, "putridSewerage");
     if (!effect) return null;
     const resolution = fixedDamageResolution(entity, "area:warrensPutridSewerage");
@@ -263,7 +388,7 @@ export function endTurnWarrensRoomEffects(
   const turn = battle.encounter?.turn;
 
   if (actor.side === "hero" && area?.warrensInfectiousMucus) {
-    const stygian = area.endTurnStressName === "Infectious Mucus";
+    const stygian = !!readWarrensStygianRule(state.dungeon, "infectiousMucus");
     const pool = (stygian ? battle.provisions : state.dungeon?.explorationSetup?.provisions) ?? [];
     if (!pool.length) return { state, events: [...events] };
     const [dropped, ...rest] = pool;
@@ -299,7 +424,8 @@ export function endTurnWarrensRoomEffects(
     "actorId" in turn &&
     turn.actorId === actorId
   ) {
-    const effect = readEffect(state, "toxicSewage");
+    const effect =
+      readWarrensStygianRule(state.dungeon, "toxicSewage") ?? readEffect(state, "toxicSewage");
     if (effect)
       return applyBlightToEntity(
         state,
@@ -312,7 +438,8 @@ export function endTurnWarrensRoomEffects(
   }
 
   if (area?.warrensBlightedWater && turn && "actorId" in turn && turn.actorId === actorId) {
-    const effect = readEffect(state, "blightedWater");
+    const effect =
+      readWarrensStygianRule(state.dungeon, "blightedWater") ?? readEffect(state, "blightedWater");
     if (effect)
       return applyBlightToEntity(
         state,
@@ -328,11 +455,13 @@ export function endTurnWarrensRoomEffects(
     const pool = battle.conditions;
     if (!pool) return rejectBattleCommand(state, "Corrupting Aura 需要怪癖池");
     const dHero = state.dungeon?.heroes?.find((h) => h.id === actorId);
-    const quirkIds = dHero?.quirkIds ?? [];
+    const ordinary = readCompletedWarrensOrdinaryRule(state.dungeon, "foulThrone");
+    const quirkIds = (ordinary ? actor.quirkIds : dHero?.quirkIds) ?? [];
     const hasNegative = quirkIds.some((id) =>
       pool.quirks.some((q) => q.id === id && q.polarity === "negative"),
     );
-    if (hasNegative) return { state, events: [...events] };
+    const stygian = !!readWarrensStygianRule(state.dungeon, "foulThrone");
+    if (!stygian && hasNegative) return { state, events: [...events] };
     const gained = gainNegativeQuirk(
       pool,
       battle.entities.filter((e) => e.side === "hero"),
@@ -341,7 +470,7 @@ export function endTurnWarrensRoomEffects(
       battle.rngCursor,
     );
     if (gained.status === "refused") return rejectBattleCommand(state, gained.reason);
-    return {
+    const result: ApplyResult = {
       state: {
         ...state,
         battle: {
@@ -361,10 +490,18 @@ export function endTurnWarrensRoomEffects(
         },
       ],
     };
+    if (!stygian && !ordinary) return result;
+    if (gained.replaceOptions) return openWarrensAuraChoice(result, actorId, gained.replaceOptions);
+    const removed = removeCasualties(
+      result,
+      newlyDefeatedIds(battle, result.state.battle!.entities),
+    );
+    return endAfterCasualties(removed) ?? removed;
   }
 
   if (actor.side === "monster" && area?.warrensCorruptingAura) {
-    const effect = readEffect(state, "foulThrone");
+    const effect =
+      readWarrensStygianRule(state.dungeon, "foulThrone") ?? readEffect(state, "foulThrone");
     if (!effect) return null;
     const others = battle.entities.filter(
       (e) => e.side === "monster" && !e.dead && e.id !== actorId,
@@ -414,9 +551,11 @@ export function beginMonsterTurnWarrensRottenFood(
   if (!areaTagged(battle, actor.areaId, "warrensRottenFoodStore")) return null;
   const effect = readEffect(result.state, "rottenFoodStore");
   if (!effect) return null;
+  const extra = readWarrensStygianRule(result.state.dungeon, "rottenFoodStore");
   const stacks = [
     ...(actor.statusStacks ?? []),
-    { kind: "buff" as const, remaining: effect.buffDuration },
+    ...(extra ? [{ kind: "buff" as const, remaining: extra.extraBuffDuration }] : []),
+    { kind: "buff" as const, remaining: extra?.buffDuration ?? effect.buffDuration },
   ];
   const entities = battle.entities.map((e) =>
     e.id === actorId
@@ -431,7 +570,7 @@ export function beginMonsterTurnWarrensRottenFood(
         type: "passiveTriggered",
         entityId: actorId,
         trigger: "warrensRottenFoodStore",
-        message: `Rotten Food Store：怪物开始回合增益 ${effect.buffDuration}t`,
+        message: `Rotten Food Store：怪物开始回合增益 ${extra?.buffDuration ?? effect.buffDuration}t`,
       },
     ],
   };
@@ -441,7 +580,8 @@ export function applyWarrensFoulThroneBattleStart(state: GameState): ApplyResult
   if (!warrensMechanicsActive(state) || !warrensRoomEffectActive(state, "foulThrone")) {
     return { state, events: [] };
   }
-  const effect = readEffect(state, "foulThrone");
+  const effect =
+    readWarrensStygianRule(state.dungeon, "foulThrone") ?? readEffect(state, "foulThrone");
   if (!effect) return { state, events: [] };
   const battle = state.battle!;
   const deck = battle.encounter?.deck;
@@ -495,6 +635,30 @@ export function applyWarrensFoulThroneBattleStart(state: GameState): ApplyResult
   };
 }
 
+export function readWarrensWeaponryRule(dungeon: GameState["dungeon"]) {
+  return (
+    readWarrensStygianRule(dungeon, "infectedWeaponry") ??
+    readCompletedWarrensOrdinaryRule(dungeon, "infectedWeaponry")
+  );
+}
+
+export function warrensRoomAttackBonus(state: GameState, actorId: string): number {
+  const rule = readWarrensWeaponryRule(state.dungeon);
+  const battle = state.battle;
+  const actor = battle?.entities.find((e) => e.id === actorId);
+  if (
+    !rule ||
+    !battle ||
+    actor?.side !== "monster" ||
+    !warrensMechanicsActive(state) ||
+    !areaTagged(battle, actor.areaId, "warrensInfectedWeaponry")
+  )
+    return 0;
+  return "bonusDamagePerLevel" in rule
+    ? rule.bonusDamagePerLevel * (state.dungeon?.explorationSetup?.dungeonLevel ?? 0)
+    : rule.bonusDamage;
+}
+
 export function adjustWarrensMonsterSkillHealthEffects(
   state: GameState,
   actorId: string,
@@ -512,6 +676,7 @@ export function adjustWarrensMonsterSkillHealthEffects(
     !areaTagged(battle, actor.areaId, "warrensInfectedWeaponry")
   )
     return healthEffects;
+  if (readWarrensWeaponryRule(state.dungeon)) return healthEffects;
   return healthEffects.map((row) => {
     if (row.side !== "hero" || row.effect.type !== "wounds" || row.effect.amounts[0] === undefined)
       return row;
@@ -525,6 +690,44 @@ export function adjustWarrensMonsterSkillHealthEffects(
   });
 }
 
+export function addWarrensWeaponryBleed(
+  state: GameState,
+  actorId: string,
+  resolution: HeroSkillResolution,
+): HeroSkillResolution {
+  const dungeon = state.dungeon;
+  const battle = state.battle;
+  if (
+    !dungeon?.warrensGameplayRules ||
+    !battle ||
+    !warrensMechanicsActive(state) ||
+    resolution.damageDealt === null
+  )
+    return resolution;
+  const rule = readWarrensWeaponryRule(dungeon);
+  const actor = battle.entities.find((e) => e.id === actorId);
+  const target = battle.entities.find((e) => e.id === resolution.targetId);
+  if (
+    !rule ||
+    actor?.side !== "monster" ||
+    target?.side !== "hero" ||
+    !areaTagged(battle, actor.areaId, "warrensInfectedWeaponry")
+  )
+    return resolution;
+  return {
+    ...resolution,
+    targetStatusEffects: [
+      ...(resolution.targetStatusEffects ?? []),
+      ...Array.from({ length: rule.bleedStacks }, () => ({
+        kind: "bleed" as const,
+        amount: 1,
+        duration: rule.bleedDuration,
+      })),
+    ],
+  };
+}
+
+/** 旧命令日志的位移后效果。新战役随命中的攻击一起结算。 */
 export function applyWarrensInfectedWeaponryBleed(
   state: GameState,
   actorId: string,
@@ -545,6 +748,7 @@ export function applyWarrensInfectedWeaponryBleed(
     return null;
   const target = battle.entities.find((e) => e.id === targetId);
   if (!target || target.dead || target.side !== "hero") return null;
+  const bleed = readWarrensStygianRule(state.dungeon, "infectedWeaponry") ?? effect;
   const resolution = fixedDamageResolution(target, "area:warrensInfectedWeaponry");
   const statuses = applyBattleSkillStatuses(
     battle,
@@ -553,10 +757,10 @@ export function applyWarrensInfectedWeaponryBleed(
     [
       {
         ...resolution,
-        targetStatusEffects: Array.from({ length: effect.bleedStacks }, () => ({
+        targetStatusEffects: Array.from({ length: bleed.bleedStacks }, () => ({
           kind: "bleed" as const,
           amount: 1,
-          duration: effect.bleedDuration,
+          duration: bleed.bleedDuration,
         })),
       },
     ],
@@ -576,7 +780,7 @@ export function applyWarrensInfectedWeaponryBleed(
         type: "passiveTriggered",
         entityId: actorId,
         trigger: "warrensInfectedWeaponryBleed",
-        message: `Infected Weaponry：目标 ${effect.bleedStacks}×流血 ${effect.bleedDuration}t`,
+        message: `Infected Weaponry：目标 ${bleed.bleedStacks}×流血 ${bleed.bleedDuration}t`,
       },
     ],
   };

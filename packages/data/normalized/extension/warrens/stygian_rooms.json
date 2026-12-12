@@ -31,8 +31,8 @@
         "and suffer {icon:cf49605103} +1."
       ],
       "verifiedEffect": {
-        "summary": "Infectious Mucus：英雄在此结束回合须弃 1 份补给并 suffer［压力］+1。（Stygian 有别于普通房无 +1）",
-        "runtimeReady": false,
+        "summary": "Infectious Mucus：英雄在此结束回合弃 1 份补给并承受［压力］+1。",
+        "runtimeReady": true,
         "effectAreaBinding": "confirmed"
       },
       "rule": {
@@ -80,9 +80,14 @@
         "suffer 2 {icon:6b4663dd8e} 3t."
       ],
       "verifiedEffect": {
-        "summary": "Toxic Sewage：因怪物造成的［位移］进入此区域，或在此结束回合 → 2×［腐蚀］3t。保留 this area。",
-        "runtimeReady": false,
-        "effectAreaBinding": "partial"
+        "summary": "Toxic Sewage：英雄被怪物位移至星区或在此结束回合，承受 2 堆腐蚀 3t。",
+        "runtimeReady": true,
+        "effectAreaBinding": "confirmed"
+      },
+      "rule": {
+        "kind": "toxicSewage",
+        "blightStacks": 2,
+        "blightDuration": 3
       },
       "pendingReview": [],
       "source": {
@@ -123,9 +128,14 @@
         "choice."
       ],
       "verifiedEffect": {
-        "summary": "Trash Search：花费 1 行动并 suffer［疾病］；自选 4 份给养。",
-        "runtimeReady": false,
-        "effectAreaBinding": "partial"
+        "summary": "Trash Search：花 1 行动并承受疾病，自选 4 份补给。",
+        "runtimeReady": true,
+        "effectAreaBinding": "confirmed"
+      },
+      "rule": {
+        "kind": "trashSearch",
+        "actions": 1,
+        "provisions": 4
       },
       "pendingReview": [],
       "source": {
@@ -168,9 +178,14 @@
         "if it ends its turn here."
       ],
       "verifiedEffect": {
-        "summary": "无效果名（勿补标题）：每轮第一只受伤怪物始终向此处移动；在此结束回合则完全治愈并 gains［增益］2t。",
-        "runtimeReady": false,
-        "effectAreaBinding": "partial"
+        "summary": "每轮首只新受伤的怪物向 G 区移动，在该区结束回合时完全治疗并获得增益 2t。",
+        "runtimeReady": true,
+        "effectAreaBinding": "confirmed"
+      },
+      "rule": {
+        "kind": "experimentDeposit",
+        "areaId": "G",
+        "buffDuration": 2
       },
       "pendingReview": [],
       "source": {
@@ -213,9 +228,20 @@
         "higher Level (or of equal level +20 {icon:62a69a139e} )."
       ],
       "verifiedEffect": {
-        "summary": "Putrid Sewerage：进入 →［伤害］3/Dungeon Level + 2×［腐蚀］3t。Shinies：无怪时花 1 行动弃 2 给养 → 2×［腐蚀］2t + 抽更高等级饰品（或同级+20［金币］）。",
-        "runtimeReady": false,
-        "effectAreaBinding": "partial"
+        "summary": "Putrid Sewerage：进入橙星区承受每地牢等级 3 点伤害和 2 堆腐蚀 3t。Shinies：绿星区无怪时花 1 行动并弃 2 份补给，承受 2 堆腐蚀 2t，抽高一级饰品或同级饰品加 20 金。",
+        "runtimeReady": true,
+        "effectAreaBinding": "confirmed"
+      },
+      "rule": {
+        "kind": "putridSewerage",
+        "enterDamagePerLevel": 3,
+        "enterBlightStacks": 2,
+        "enterBlightDuration": 3,
+        "actions": 1,
+        "provisionCost": 2,
+        "rewardBlightStacks": 2,
+        "rewardBlightDuration": 2,
+        "fallbackGold": 20
       },
       "pendingReview": [],
       "source": {
@@ -256,9 +282,15 @@
         "{icon:267feaec5e} +3 /Dungeon Level and 2 {icon:47093796f0} 3t."
       ],
       "verifiedEffect": {
-        "summary": "Infected Weaponry：怪物从 these Areas 攻击 →［伤害］+3/Dungeon Level + 2×［流血］3t。",
-        "runtimeReady": false,
-        "effectAreaBinding": "partial"
+        "summary": "Infected Weaponry：怪物从星区发动攻击，每地牢等级追加 3 点伤害，并施加 2 堆流血 3t。",
+        "runtimeReady": true,
+        "effectAreaBinding": "confirmed"
+      },
+      "rule": {
+        "kind": "infectedWeaponry",
+        "bonusDamagePerLevel": 3,
+        "bleedStacks": 2,
+        "bleedDuration": 3
       },
       "pendingReview": [],
       "source": {
@@ -298,9 +330,15 @@
         "starting their turn here gain {icon:8468565d82} 3t, {icon:44105a6a3e} 2t."
       ],
       "verifiedEffect": {
-        "summary": "Rotten Food Store：怪物在此开始回合 →［增益］3t、［增益］2t。",
-        "runtimeReady": false,
-        "effectAreaBinding": "partial"
+        "summary": "Rotten Food Store：怪物在星区开始回合，获得增益 3t 和增益 2t 各一堆。",
+        "runtimeReady": true,
+        "effectAreaBinding": "confirmed"
+      },
+      "rule": {
+        "kind": "rottenFoodStore",
+        "extraBuffDuration": 3,
+        "buffDuration": 2,
+        "areaIds": ["C", "D", "I"]
       },
       "pendingReview": [],
       "source": {
@@ -337,9 +375,14 @@
         "suffer 4 {icon:6b4663dd8e} 2t."
       ],
       "verifiedEffect": {
-        "summary": "Blighted Water：Charactersentering this area following an ［位移］ caused by a enemy or ending their turn here, suffer 4×［腐蚀］2t。",
-        "runtimeReady": false,
-        "effectAreaBinding": "partial"
+        "summary": "Blighted Water：角色被敌方位移至星区或在此结束回合，承受 4 堆腐蚀 2t。",
+        "runtimeReady": true,
+        "effectAreaBinding": "confirmed"
+      },
+      "rule": {
+        "kind": "blightedWater",
+        "blightStacks": 4,
+        "blightDuration": 2
       },
       "pendingReview": [],
       "source": {
@@ -380,9 +423,15 @@
         "Monsters gain {icon:44105a6a3e} 2t."
       ],
       "verifiedEffect": {
-        "summary": "Sneak Attack!：首张先攻为英雄则英雄［增益］2t，为怪物则怪物［减益］1t。Corrupting Aura：英雄回合结束获 Negative Quirk（勿补「若无怪癖」）；怪物回合结束则其余怪物［增益］2t。",
-        "runtimeReady": false,
-        "effectAreaBinding": "partial"
+        "summary": "Sneak Attack!：首张先攻为英雄时英雄增益 2t，为怪物时怪物减益 1t。Corrupting Aura：英雄在星区结束回合获负面怪癖，怪物在星区结束回合时其余怪物增益 2t。",
+        "runtimeReady": true,
+        "effectAreaBinding": "confirmed"
+      },
+      "rule": {
+        "kind": "foulThrone",
+        "heroBuffDuration": 2,
+        "monsterDebuffDuration": 1,
+        "monsterAuraBuffDuration": 2
       },
       "pendingReview": [],
       "source": {
