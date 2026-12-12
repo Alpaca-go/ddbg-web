@@ -176,13 +176,21 @@ export const WARRENS_LEVEL_THREE_QUEST_VERSIONS = [
   "foul-arsenal-v1",
   "infighting-v1",
 ] as const;
-export const CURRENT_WARRENS_LEVEL_THREE_QUESTS = "infighting-v1" as const;
+export const WARRENS_LEVEL_THREE_QUEST_VERSIONS = [
+  "deep-in-the-warrens-v1",
+  "alpha-swine-v1",
+  "foul-arsenal-v1",
+  "infighting-v1",
+  "drums-of-doom-v1",
+] as const;
+export const CURRENT_WARRENS_LEVEL_THREE_QUESTS = "drums-of-doom-v1" as const;
 export type WarrensLevelThreeQuestVersion = (typeof WARRENS_LEVEL_THREE_QUEST_VERSIONS)[number];
 const levelThreeWarrensQuestIds = [
   "quest:warrens:p011",
   "quest:warrens:p012",
   "quest:warrens:p013",
   "quest:warrens:p014",
+  "quest:warrens:p015",
 ] as const;
 
 export function formalWarrensLevelThreeQuestIds(version?: WarrensLevelThreeQuestVersion) {

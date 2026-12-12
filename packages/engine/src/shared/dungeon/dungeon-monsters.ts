@@ -1,3 +1,4 @@
+import { drumsOfDoomLair, drumsOfDoomSpawn } from "../../warrens/quests/p015-drums-of-doom";
 import { infightingLair, infightingSkiver } from "../../warrens/quests/p014-infighting";
 import { alphaSwineLair, alphaSwineSpawn } from "../../warrens/quests/p012-alpha-swine";
 import {
@@ -170,9 +171,11 @@ export function prepareDungeonMonsters(state: GameState): ApplyResult {
   const infighting = infightingLair(d);
   const forcedLair = alphaSwineLair(d)
     ? alphaSwineSpawn
-    : infighting
-      ? infightingSkiver(remainingDeck)
-      : undefined;
+    : drumsOfDoomLair(d)
+      ? drumsOfDoomSpawn
+      : infighting
+        ? infightingSkiver(remainingDeck)
+        : undefined;
   if (infighting && !forcedLair) return refuse("Infighting 的怪物牌堆缺少 Swine Skiver");
   const availableForObjective = !large ? threatDeck.deck : [large.first, ...remainingDeck];
   const deckWithObjective =

@@ -6,8 +6,6 @@ import { matchesQuestCounts, parseWarrensQuestDistributionLines } from "./quest-
 import { warrensQuestDefinitions } from "./quest-definitions";
 import { baitThemOutQuest } from "./p008-bait-them-out";
 
-const RULES_ENTERED_PENDING = ["特殊规则已录入，正式结算待接入"] as const;
-
 const higherQuestTokenKinds = {
   ...WARRENS_QUEST_TOKEN_HASH,
   [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p011:front:4")]: "treasure",
@@ -40,7 +38,7 @@ const rows = [
   [12, 3, "Alpha Swine", 8, "lairCleared", 1, []],
   [13, 3, "Foul Arsenal", 12, "objectiveCleared", 1, []],
   [14, 3, "Infighting", 8, "lairCleared", 1, []],
-  [15, 3, "Drums of Doom", 8, "lairCleared", 1, RULES_ENTERED_PENDING],
+  [15, 3, "Drums of Doom", 8, "lairCleared", 1, []],
 ] as const;
 
 /** 从印刷来源核对任务，接通的普通任务可进入同级地点池。 */

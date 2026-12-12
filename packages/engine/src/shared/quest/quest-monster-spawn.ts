@@ -2,6 +2,7 @@ import {
   biggerTroublesActive,
   drawBiggerTroublesMonster,
 } from "../../warrens/bosses/flesh/bigger-troubles";
+import { drumsOfDoomLair, drumsOfDoomSpawn } from "../../warrens/quests/p015-drums-of-doom";
 import { alphaSwineLair, alphaSwineSpawn } from "../../warrens/quests/p012-alpha-swine";
 import { createRng } from "../core/rng";
 import { dungeonMonsterPoolCatalogValid } from "../core/monster-pool-validation";
@@ -93,13 +94,18 @@ export function questMonsterOutsidePoolInstanceIds(d: DungeonState): readonly st
     ...ringleadersOutsidePoolIds(d),
     ...carrionInfestationOutsidePoolIds(d),
     ...baitThemOutOutsidePoolIds(d),
-    ...(alphaSwineLair(d) &&
-    active.monsters.some(
-      ({ instanceId, cardId }) =>
-        instanceId === alphaSwineSpawn.instanceId && cardId === alphaSwineSpawn.cardId,
-    )
-      ? [alphaSwineSpawn.instanceId]
-      : []),
+    ...[
+      ...(alphaSwineLair(d) ? [alphaSwineSpawn] : []),
+      ...(drumsOfDoomLair(d) ? [drumsOfDoomSpawn] : []),
+    ]
+      .filter(
+        (card) =>
+          !catalogIds.has(card.instanceId) &&
+          active.monsters.some(
+            ({ instanceId, cardId }) => instanceId === card.instanceId && cardId === card.cardId,
+          ),
+      )
+      .map(({ instanceId }) => instanceId),
   ];
   const plan = readQuestMonsterPlanAtRoom(d);
   if (!plan || !questMonsterDeploymentMatchesPlan(d, plan))

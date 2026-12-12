@@ -57,6 +57,13 @@ import {
   prepareBaitThemOutBattleCatalog,
   recordBaitThemOutKill,
 } from "./quests/p008-bait-them-out";
+import {
+  activateDrumsOfDoom,
+  drumsOfDoomLair,
+  drumsOfDoomSpawn,
+  startDrumsOfDoom,
+  transferDrumsOfDoomGuard,
+} from "./quests/p015-drums-of-doom";
 import { applyInfightingInitiative } from "./quests/p014-infighting";
 import { alphaSwineLair, alphaSwineSpawn } from "./quests/p012-alpha-swine";
 import { applyANewBreedConditionImmunity } from "./quests/p010-a-new-breed";
@@ -126,20 +133,23 @@ export function registerWarrensPackHooks(): void {
     },
     afterFirstRoundDeckDealt: (state) =>
       applyVvulfBrigandThreat(
-        applyInfightingInitiative(applyWarrensFoulThroneBattleStart(state)),
+        startDrumsOfDoom(applyInfightingInitiative(applyWarrensFoulThroneBattleStart(state))),
         state.battle?.entities.flatMap(({ side, dead, monsterCardId }) =>
           side === "monster" && !dead && monsterCardId ? [monsterCardId] : [],
         ) ?? [],
       ),
-    beforeRemoveCasualties: replaceCarrionInfestationCasualties,
+    beforeRemoveCasualties: (result, ids) =>
+      transferDrumsOfDoomGuard(replaceCarrionInfestationCasualties(result, ids), ids),
     clearCompanionCasualties: (result, ids) => {
       const flesh = settleFleshIOneBodyCasualties(result, ids);
       return clearVvulfCompanions(flesh.result, flesh.ids);
     },
-    onTurnStartAfterStatus: (result, actorId) =>
-      result.state.dungeon?.monsterPool?.warrensSourceVersion !== undefined
-        ? beginMonsterTurnWarrensRottenFood(result, actorId)
-        : null,
+    onTurnStartAfterStatus: (result, actorId) => {
+      const drums = activateDrumsOfDoom(result, actorId);
+      return drums.state.dungeon?.monsterPool?.warrensSourceVersion !== undefined
+        ? (beginMonsterTurnWarrensRottenFood(drums, actorId) ?? drums)
+        : drums;
+    },
     // Retain the historical turn-start result for saves predating formal Warrens expeditions.
     beforeFinishTurnStart: (result, { actorId }) =>
       usesFleshIRoomSetup(result.state) ||
@@ -166,10 +176,13 @@ export function registerWarrensPackHooks(): void {
       prepareRingleadersBattleCatalog(d, spawns, catalog) ??
       prepareCarrionInfestationBattleCatalog(d, spawns, catalog) ??
       prepareBaitThemOutBattleCatalog(d, spawns, catalog) ??
-      (alphaSwineLair(d)
+      (alphaSwineLair(d) || drumsOfDoomLair(d)
         ? {
             cards: catalog.map((card) =>
-              card.id === alphaSwineSpawn.cardId ? approvedWarrensCombatCard(card.id) : card,
+              spawns.some(({ cardId }) => cardId === card.id) &&
+              (card.id === alphaSwineSpawn.cardId || card.id === drumsOfDoomSpawn.cardId)
+                ? approvedWarrensCombatCard(card.id)
+                : card,
             ),
             allowsForced: () => false,
           }
@@ -179,6 +192,14 @@ export function registerWarrensPackHooks(): void {
       ...recordBaitThemOutKill(context),
     }),
     checkMonsterLevelAllowance: (d, spawn, card) => {
+      if (
+        drumsOfDoomLair(d) &&
+        spawn.instanceId === drumsOfDoomSpawn.instanceId &&
+        card.id === drumsOfDoomSpawn.cardId &&
+        spawn.edge === drumsOfDoomSpawn.edge &&
+        spawn.stanceSlots === drumsOfDoomSpawn.stanceSlots
+      )
+        return { kind: "local", expectedLevel: 1, higherApproved: false };
       if (
         alphaSwineLair(d) &&
         spawn.instanceId === alphaSwineSpawn.instanceId &&
