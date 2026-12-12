@@ -4,6 +4,8 @@ export const alphaSwineQuest = {
   id: "quest:warrens:p012",
   name: "Alpha Swine",
   level: 3 as const,
+  lairMonsterCardId: "monster_large:warrens:p001",
+  lairCritBonus: 1,
   xpKind: "lair" as const,
   roomsPerXp: 1,
   maxRooms: 3,

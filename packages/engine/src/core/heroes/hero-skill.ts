@@ -511,6 +511,7 @@ export type SkillCombatState = {
   readonly standingAccuracyPenalty?: number;
   /** Stygian 下 Boss 技能 +1 Crit（仅由怪物战斗上下文传入）。 */
   readonly stygianBossCrit?: boolean;
+  readonly questMonsterCritBonus?: number;
   /** 引擎内部续接：骰面阈值仍用声明时光照，自身效果不重复。 */
   readonly ownEffectsApplied?: true;
   readonly effectLight?: number;
@@ -3490,6 +3491,7 @@ function resolveSkill(
         enemyDebuffStacks +
         lightCrit +
         (combat.stygianBossCrit ? 1 : 0) +
+        (combat.questMonsterCritBonus ?? 0) +
         (combat.trinketModifiers?.crit ?? 0)
     )
       outcome = "crit";

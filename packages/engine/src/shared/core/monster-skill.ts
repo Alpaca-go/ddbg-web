@@ -142,6 +142,7 @@ export type MonsterCombatState = Pick<
   readonly threatFlatDamageBonus?: number;
   /** Stygian 下 Boss 技能 +1 Crit。 */
   readonly stygianBossCrit?: boolean;
+  readonly questMonsterCritBonus?: number;
 };
 
 export type MonsterSkillResolution = {

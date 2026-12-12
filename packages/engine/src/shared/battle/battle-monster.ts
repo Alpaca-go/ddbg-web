@@ -58,6 +58,7 @@ import { beforeTargetShuffle } from "./battle-target-pressure";
 import type { MonsterCardView } from "../core/monster-skill";
 import type { HeroSkillCardView } from "../../core/heroes/hero-skill";
 import { resolveMonsterAttackEffects } from "../../core/heroes/hero-skill";
+import { alphaSwineCritBonus } from "../../warrens/quests/p012-alpha-swine";
 import { stygianBossCritApplies } from "../../core/bosses/stygian-boss-crit";
 import { applyPackMonsterSkillHealthEffects } from "../core/pack-hooks";
 
@@ -86,6 +87,7 @@ function playMonsterSelfSkill(
     untargetedHeroesBesideTarget: [],
     threatFlatDamageBonus: monsterCombatThreatDamageBonus(state.dungeon, card),
     stygianBossCrit: stygianBossCritApplies(state.dungeon?.mode, card.id),
+    questMonsterCritBonus: alphaSwineCritBonus(state.dungeon, card.id),
   };
   const roll = resume ? resume.roll! : nextBattleRoll(state.seed, battle.rngCursor);
   let effects = resolveMonsterAttackEffects(view, combat, roll);
@@ -304,6 +306,7 @@ export function playMonsterSkill(
     ...(command.shuffleChoice === undefined ? {} : { shuffleChoice: command.shuffleChoice }),
     threatFlatDamageBonus: monsterCombatThreatDamageBonus(state.dungeon, card),
     stygianBossCrit: stygianBossCritApplies(state.dungeon?.mode, card.id),
+    questMonsterCritBonus: alphaSwineCritBonus(state.dungeon, card.id),
   };
   const needsChoice =
     command.shuffleChoice === undefined && needsMonsterSkillShuffleChoice(card, command.skillSlot);

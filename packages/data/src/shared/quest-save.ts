@@ -4,7 +4,7 @@ import {
   basicQuests,
   CURRENT_WARRENS_LEVEL_ONE_QUESTS,
   CURRENT_WARRENS_LEVEL_TWO_QUESTS,
-  CURRENT_WARRENS_LEVEL_THREE_QUESTS,
+  WARRENS_LEVEL_THREE_QUEST_VERSIONS,
   isFormalCoveHigherTaskQuest,
   type BasicQuestId,
 } from "./quests/basic-quests";
@@ -130,7 +130,7 @@ export const savedCommandSchema = z.union([
     warrensSwinePrinceII: z.literal(true).optional(),
     warrensFleshII: z.literal(true).optional(),
     warrensVvulfII: z.literal(true).optional(),
-    warrensLevelThreeQuests: z.literal(CURRENT_WARRENS_LEVEL_THREE_QUESTS).optional(),
+    warrensLevelThreeQuests: z.enum(WARRENS_LEVEL_THREE_QUEST_VERSIONS).optional(),
     warrensLevelTwoQuests: z
       .literal([
         true,

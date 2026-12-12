@@ -1,3 +1,4 @@
+import { approvedWarrensCombatCard } from "./monsters/monster-sources";
 import { registerBattlePackHooks } from "../shared/core/pack-hooks";
 import { registerEncounterPackHooks } from "../shared/core/encounter-pack-hooks";
 import { registerDungeonBattlePackHooks } from "../shared/core/dungeon-battle-pack-hooks";
@@ -56,6 +57,7 @@ import {
   prepareBaitThemOutBattleCatalog,
   recordBaitThemOutKill,
 } from "./quests/p008-bait-them-out";
+import { alphaSwineLair, alphaSwineSpawn } from "./quests/p012-alpha-swine";
 import { applyANewBreedConditionImmunity } from "./quests/p010-a-new-breed";
 
 export function registerWarrensBosses() {
@@ -162,12 +164,28 @@ export function registerWarrensPackHooks(): void {
       prepareWormSquashBattleCatalog(d, spawns, catalog) ??
       prepareRingleadersBattleCatalog(d, spawns, catalog) ??
       prepareCarrionInfestationBattleCatalog(d, spawns, catalog) ??
-      prepareBaitThemOutBattleCatalog(d, spawns, catalog),
+      prepareBaitThemOutBattleCatalog(d, spawns, catalog) ??
+      (alphaSwineLair(d)
+        ? {
+            cards: catalog.map((card) =>
+              card.id === alphaSwineSpawn.cardId ? approvedWarrensCombatCard(card.id) : card,
+            ),
+            allowsForced: () => false,
+          }
+        : null),
     patchDungeonOnBattleFinish: (context) => ({
       ...recordWormSquashKill(context),
       ...recordBaitThemOutKill(context),
     }),
     checkMonsterLevelAllowance: (d, spawn, card) => {
+      if (
+        alphaSwineLair(d) &&
+        spawn.instanceId === alphaSwineSpawn.instanceId &&
+        card.id === alphaSwineSpawn.cardId &&
+        spawn.edge === alphaSwineSpawn.edge &&
+        spawn.stanceSlots === alphaSwineSpawn.stanceSlots
+      )
+        return { kind: "local", expectedLevel: 2, higherApproved: true };
       const local = readWarrensLocalMonsterPool(d.monsterPool?.warrensSourceVersion);
       if (
         !warrensPackSelected(d.contentPacks) ||

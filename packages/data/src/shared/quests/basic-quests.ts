@@ -30,7 +30,6 @@ import { ringleadersQuest } from "../../warrens/quests/p006-ringleaders";
 import { carrionInfestationQuest } from "../../warrens/quests/p007-carrion-infestation";
 import { baitThemOutQuest } from "../../warrens/quests/p008-bait-them-out";
 import { aNewBreedQuest } from "../../warrens/quests/p010-a-new-breed";
-import { deepInTheWarrensQuest } from "../../warrens/quests/p011-deep-in-the-warrens";
 import { mappingTheSewersQuest } from "../../warrens/quests/p009-mapping-the-sewers";
 
 export type QuestXpKind =
@@ -162,13 +161,17 @@ const FAMILY_TRINKETS_WARRENS_LEVEL_ONE_QUEST_IDS = [
 
 export const CURRENT_WARRENS_LEVEL_ONE_QUESTS = "worm-squash" as const;
 export const CURRENT_WARRENS_LEVEL_TWO_QUESTS = "a-new-breed-v1" as const;
-export const CURRENT_WARRENS_LEVEL_THREE_QUESTS = "deep-in-the-warrens-v1" as const;
-export type WarrensLevelThreeQuestVersion = typeof CURRENT_WARRENS_LEVEL_THREE_QUESTS;
+export const WARRENS_LEVEL_THREE_QUEST_VERSIONS = [
+  "deep-in-the-warrens-v1",
+  "alpha-swine-v1",
+] as const;
+export const CURRENT_WARRENS_LEVEL_THREE_QUESTS = "alpha-swine-v1" as const;
+export type WarrensLevelThreeQuestVersion = (typeof WARRENS_LEVEL_THREE_QUEST_VERSIONS)[number];
+const levelThreeWarrensQuestIds = ["quest:warrens:p011", "quest:warrens:p012"] as const;
 
 export function formalWarrensLevelThreeQuestIds(version?: WarrensLevelThreeQuestVersion) {
-  return version === CURRENT_WARRENS_LEVEL_THREE_QUESTS
-    ? ([deepInTheWarrensQuest.id] as const)
-    : [];
+  const index = version === undefined ? -1 : WARRENS_LEVEL_THREE_QUEST_VERSIONS.indexOf(version);
+  return levelThreeWarrensQuestIds.slice(0, index + 1);
 }
 export type WarrensLevelTwoQuestVersion =
   | true

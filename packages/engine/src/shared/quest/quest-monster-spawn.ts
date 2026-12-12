@@ -2,6 +2,7 @@ import {
   biggerTroublesActive,
   drawBiggerTroublesMonster,
 } from "../../warrens/bosses/flesh/bigger-troubles";
+import { alphaSwineLair, alphaSwineSpawn } from "../../warrens/quests/p012-alpha-swine";
 import { createRng } from "../core/rng";
 import { dungeonMonsterPoolCatalogValid } from "../core/monster-pool-validation";
 import questCards from "../../../../data/normalized/corebox/quest_cards.json";
@@ -92,6 +93,13 @@ export function questMonsterOutsidePoolInstanceIds(d: DungeonState): readonly st
     ...ringleadersOutsidePoolIds(d),
     ...carrionInfestationOutsidePoolIds(d),
     ...baitThemOutOutsidePoolIds(d),
+    ...(alphaSwineLair(d) &&
+    active.monsters.some(
+      ({ instanceId, cardId }) =>
+        instanceId === alphaSwineSpawn.instanceId && cardId === alphaSwineSpawn.cardId,
+    )
+      ? [alphaSwineSpawn.instanceId]
+      : []),
   ];
   const plan = readQuestMonsterPlanAtRoom(d);
   if (!plan || !questMonsterDeploymentMatchesPlan(d, plan))

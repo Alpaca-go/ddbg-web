@@ -11,6 +11,7 @@ import {
 } from "../../core/heroes/hero-skill-actor-health";
 import type { ApplyResult, GameState, MonsterSkillTargetsResolvedEvent } from "../core/command";
 import { monsterCombatThreatDamageBonus } from "../../core/bosses/threat-passive-runtime";
+import { alphaSwineCritBonus } from "../../warrens/quests/p012-alpha-swine";
 import { stygianBossCritApplies } from "../../core/bosses/stygian-boss-crit";
 import { newlyDefeatedIds, nextBattleRoll, recordMonsterSkill } from "../dungeon/encounter";
 import {
@@ -92,6 +93,7 @@ export function playMonsterSkillTargets(
       : { shuffleChoice: command.shuffleChoices?.[target.id] ?? command.shuffleChoice }),
     threatFlatDamageBonus: monsterCombatThreatDamageBonus(state.dungeon, card),
     stygianBossCrit: stygianBossCritApplies(state.dungeon?.mode, card.id),
+    questMonsterCritBonus: alphaSwineCritBonus(state.dungeon, card.id),
   }));
   const missingChoice = needsMonsterSkillShuffleChoice(card, command.skillSlot)
     ? contexts.find((c) => c.shuffleChoice === undefined)

@@ -37,7 +37,7 @@ const rows = [
   [9, 2, "Mapping the Sewers", 0, "roomsCleared", 2, []],
   [10, 2, "A New Breed", 8, "lairCleared", 1, []],
   [11, 3, "Deep in the Warrens", 0, "roomsCleared", 2, []],
-  [12, 3, "Alpha Swine", 8, "lairCleared", 1, RULES_ENTERED_PENDING],
+  [12, 3, "Alpha Swine", 8, "lairCleared", 1, []],
   [13, 3, "Foul Arsenal", 12, "objectiveCleared", 1, RULES_ENTERED_PENDING],
   [14, 3, "Infighting", 8, "lairCleared", 1, RULES_ENTERED_PENDING],
   [15, 3, "Drums of Doom", 8, "lairCleared", 1, RULES_ENTERED_PENDING],
