@@ -2,7 +2,7 @@ import printed from "../../../../normalized/extension/warrens/swine_prince_i.jso
 import type { MonsterEffectPlan } from "../../../shared/monsters/monster-effects";
 import { warrensMonsterAttackSchema } from "../../monsters/monster-rules";
 import { warrensSwinePrinceIContentSchema } from "./swine-prince";
-import { swinePrinceIIContent } from "./swine-prince-higher";
+import { swinePrinceIIContent, swinePrinceIIIContent } from "./swine-prince-higher";
 
 export const swinePrinceIContent = warrensSwinePrinceIContentSchema.parse(printed);
 
@@ -51,3 +51,4 @@ function buildSwinePrinceAttacks(faces: typeof swinePrinceIContent.faces) {
 
 export const SWINE_PRINCE_I_ATTACKS = buildSwinePrinceAttacks(swinePrinceIContent.faces);
 export const SWINE_PRINCE_II_ATTACKS = buildSwinePrinceAttacks(swinePrinceIIContent.faces);
+export const SWINE_PRINCE_III_ATTACKS = buildSwinePrinceAttacks(swinePrinceIIIContent.faces);

@@ -30,8 +30,9 @@ import {
 import {
   buildSwinePrinceICombatCatalog,
   buildSwinePrinceIICombatCatalog,
+  buildSwinePrinceIIICombatCatalog,
 } from "./swine-prince/swine-prince-i-catalog";
-import { swinePrinceIIBossScript } from "./swine-prince/swine-prince-ii";
+import { swinePrinceIIBossScript, swinePrinceIIIBossScript } from "./swine-prince/swine-prince-ii";
 import {
   SWINE_PRINCE_I_COMBAT_MONSTER_CARD_ID,
   SWINE_PRINCE_I_DESCRIPTION_ABILITY_CARD_ID,
@@ -106,20 +107,31 @@ const bosses = () =>
       stanceSlots: 2,
       buildCatalog: buildSwinePrinceICombatCatalog,
     },
-    {
-      level: 2,
-      script: swinePrinceIIBossScript.id,
-      card: swinePrinceIIBossScript.combatEntry.combatMonsterCardId,
-      description: swinePrinceIIBossScript.combatEntry.descriptionAbilityCardId,
+    ...[
+      {
+        level: 2 as const,
+        script: swinePrinceIIBossScript,
+        buildCatalog: buildSwinePrinceIICombatCatalog,
+      },
+      {
+        level: 3 as const,
+        script: swinePrinceIIIBossScript,
+        buildCatalog: buildSwinePrinceIIICombatCatalog,
+      },
+    ].map(({ level, script, buildCatalog }) => ({
+      level,
+      script: script.id,
+      card: script.combatEntry.combatMonsterCardId,
+      description: script.combatEntry.descriptionAbilityCardId,
       room: POISONOUS_WATERS.roomId,
       tile: POISONOUS_WATERS.tileId,
       entity: "swine-prince",
-      label: swinePrinceIIBossScript.displayName,
-      combatEntry: swinePrinceIIBossScript.combatEntry,
-      stance: "aggressive",
-      stanceSlots: 2,
-      buildCatalog: buildSwinePrinceIICombatCatalog,
-    },
+      label: script.displayName,
+      combatEntry: script.combatEntry,
+      stance: "aggressive" as const,
+      stanceSlots: 2 as const,
+      buildCatalog,
+    })),
   ] as const;
 const roomCatalog = warrensBossRoomFileSchema.parse(rooms).cards;
 const tileCatalog = warrensRoomTileGeometryFileSchema.parse(tiles).tiles;

@@ -32,11 +32,15 @@ import { monsterCombatThreatDamageBonus } from "../../../core/bosses/threat-pass
 import {
   buildSwinePrinceICombatCatalog,
   buildSwinePrinceIICombatCatalog,
+  buildSwinePrinceIIICombatCatalog,
 } from "./swine-prince-i-catalog";
 import {
   SWINE_PRINCE_II_CARD_ID,
   SWINE_PRINCE_II_SCRIPT_ID,
   WILBUR_II_CARD_ID,
+  SWINE_PRINCE_III_CARD_ID,
+  SWINE_PRINCE_III_SCRIPT_ID,
+  WILBUR_III_CARD_ID,
 } from "./swine-prince-ii";
 import { resolveSwinePrinceEnragedDestruction } from "./swine-prince-i-enraged-destruction";
 
@@ -44,8 +48,13 @@ const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 const princeCards = [
   SWINE_PRINCE_I_COMBAT_MONSTER_CARD_ID,
   SWINE_PRINCE_II_CARD_ID,
+  SWINE_PRINCE_III_CARD_ID,
 ] as readonly string[];
-const wilburCards = [SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID, WILBUR_II_CARD_ID] as readonly string[];
+const wilburCards = [
+  SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID,
+  WILBUR_II_CARD_ID,
+  WILBUR_III_CARD_ID,
+] as readonly string[];
 
 export function usesSwinePrinceRoomSetup(state: GameState): boolean {
   const active = state.dungeon?.roomCards?.active;
@@ -99,7 +108,11 @@ export function swinePrinceActionQuotaReached(state: GameState, actor: BattleEnt
 export function readSwinePrinceIWilburBattleStartPlan(
   script: BossScriptDefinition,
 ): BossSummonOk["value"] | null {
-  if (script.id !== SWINE_PRINCE_I_SCRIPT_ID && script.id !== SWINE_PRINCE_II_SCRIPT_ID)
+  if (
+    script.id !== SWINE_PRINCE_I_SCRIPT_ID &&
+    script.id !== SWINE_PRINCE_II_SCRIPT_ID &&
+    script.id !== SWINE_PRINCE_III_SCRIPT_ID
+  )
     return null;
   const result = runBossHook(script, "summon", {
     scriptId: script.id,
@@ -192,7 +205,11 @@ export function applySwinePrinceIWilburBattleStart(state: GameState): ApplyResul
   const d = state.dungeon;
   if (!battle || !d) return { state, events: [] };
   const scriptId = resolveEncounterBossScriptId(state);
-  if (scriptId !== SWINE_PRINCE_I_SCRIPT_ID && scriptId !== SWINE_PRINCE_II_SCRIPT_ID)
+  if (
+    scriptId !== SWINE_PRINCE_I_SCRIPT_ID &&
+    scriptId !== SWINE_PRINCE_II_SCRIPT_ID &&
+    scriptId !== SWINE_PRINCE_III_SCRIPT_ID
+  )
     return { state, events: [] };
   const script = getBossScript(scriptId);
   if (!script) return { state, events: [] };
@@ -201,13 +218,22 @@ export function applySwinePrinceIWilburBattleStart(state: GameState): ApplyResul
 
   const plan = readSwinePrinceIWilburBattleStartPlan(script);
   const levelTwo = scriptId === SWINE_PRINCE_II_SCRIPT_ID;
-  const wilburCardId = levelTwo ? WILBUR_II_CARD_ID : SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID;
+  const levelThree = scriptId === SWINE_PRINCE_III_SCRIPT_ID;
+  const wilburCardId = levelThree
+    ? WILBUR_III_CARD_ID
+    : levelTwo
+      ? WILBUR_II_CARD_ID
+      : SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID;
   if (!plan || plan.summonMonsterCardId !== wilburCardId) {
     return { state, events: [] };
   }
   const officialRoom = usesSwinePrinceRoomSetup(state);
   if (officialRoom) {
-    const cards = levelTwo ? buildSwinePrinceIICombatCatalog() : buildSwinePrinceICombatCatalog();
+    const cards = levelThree
+      ? buildSwinePrinceIIICombatCatalog()
+      : levelTwo
+        ? buildSwinePrinceIICombatCatalog()
+        : buildSwinePrinceICombatCatalog();
     const ids = new Set(cards.map((card) => card.id));
     battle = {
       ...battle,
@@ -348,7 +374,10 @@ export function applySwinePrinceIEnragedDestruction(
   const battle = state.battle;
   if (!battle) return { state, events: [] };
   const scriptId = resolveEncounterBossScriptId(state);
-  if (scriptId === SWINE_PRINCE_II_SCRIPT_ID && usesSwinePrinceRoomSetup(state)) {
+  if (
+    (scriptId === SWINE_PRINCE_II_SCRIPT_ID || scriptId === SWINE_PRINCE_III_SCRIPT_ID) &&
+    usesSwinePrinceRoomSetup(state)
+  ) {
     const prince = princeEntity(battle);
     return prince ? resolveSwinePrinceEnragedDestruction(state, prince) : { state, events: [] };
   }

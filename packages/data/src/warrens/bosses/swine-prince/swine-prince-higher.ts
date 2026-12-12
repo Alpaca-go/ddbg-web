@@ -4,8 +4,8 @@ import { warrensSwinePrinceIContentSchema } from "./swine-prince";
 
 export const warrensSwinePrinceHigherContentSchema = z.strictObject({
   schema: z.literal("ddbg-warrens-swine-prince-higher-v0"),
-  combatReady: z.literal(false),
-  runtimeReady: z.literal(false),
+  combatReady: z.literal(true),
+  runtimeReady: z.literal(true),
   sources: warrensSwinePrinceIContentSchema.shape.sources,
   cards: z
     .array(
@@ -70,4 +70,6 @@ export const warrensSwinePrinceHigherContentSchema = z.strictObject({
 });
 
 export type WarrensSwinePrinceHigherContent = z.infer<typeof warrensSwinePrinceHigherContentSchema>;
-export const swinePrinceIIContent = warrensSwinePrinceHigherContentSchema.parse(printed).cards[0]!;
+const higherCards = warrensSwinePrinceHigherContentSchema.parse(printed).cards;
+export const swinePrinceIIContent = higherCards[0]!;
+export const swinePrinceIIIContent = higherCards[1]!;

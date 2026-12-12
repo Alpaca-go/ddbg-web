@@ -1,5 +1,12 @@
 # Warrens 开发计划
 
+## 2026-12-12 Swine Prince III
+
+- 核对 Warrens 大型怪物正面 p7、中型怪物正面 p22、Boss Abilities 正反面 p12，以及 Warrens 规则书第 3 页的专属房部署。10 号房部署 171 Life 的 Prince 与 23 Life 的 Wilbur，三张怪物先攻，Prince 每轮行动两次。Wilbur 受到攻击伤害后，Enraged Destruction 对存活英雄造成 18 点基础伤害，沿用 [R-291](../rulings.md#r-291enraged-destruction-的触发与伤害) 的触发与防护结算。
+- Bestial Frenzy 在 Warrens 地牢内让 Beast 攻击伤害 +6，开打 Boss 战时停用。Uneasy Times III 使 Survivalist 每次少提供两颗补给骰，最低为零，沿用 [R-296](../rulings.md#r-296uneasy-times-ii-的-survivalist-补给骰) 的原价与扣减流程。
+- 新 II→III 升幕命令可抽取尚未击败的 Swine Prince III，并使用正式 Face the Threat、击败登记与 III 幕回村流程。旧命令沿用原牌池。重新生成的 II／III 战斗与能力字段和已发布数据一致，本批更新了可用性标记。
+- 按 Kyries 要求，本批未运行测试、类型检查、lint 或生产构建。下一项是 The Flesh III。
+
 ## 2026-12-12 Drums of Doom
 
 - 按 Warrens 任务正面 p15，巢穴固定部署 Swine Drummer，随后第一只怪物获得 Guard 4t。携带者死亡时，剩余 Guard 按进攻、防御、远程、支援顺序移交。鼓手激活时，所有存活怪物获得两堆 Buff 2t。每清一个巢穴得 1 XP。新升幕版本开放 p11–15，历次版本保留各自的牌序。

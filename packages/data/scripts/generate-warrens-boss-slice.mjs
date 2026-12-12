@@ -52,270 +52,113 @@ function stubTile(number, name, deployment) {
   };
 }
 
-const swinePrinceI = {
-  schema: "ddbg-warrens-swine-prince-i-v0",
-  combatReady: false,
-  runtimeReady: false,
-  pendingReview: [
-    "Q-WARRENS-25：印刷 Wilbur 姿态标 Range，引擎 hold 仍映射 support；数据层记录 ranged，不修改 engine",
-    "Q-WARRENS-30：Enraged Destruction / Mark 图标化效果 combatReady 待批",
-  ],
-  sources: {
-    combatFront: sources.combatLargeFront,
-    combatBack: sources.combatLargeBack,
-    abilityFront: sources.abilityFront,
-    abilityBack: sources.abilityBack,
-  },
-  faces: [
-    {
-      role: "prince",
-      rawId: "monster_large:warrens:p005",
-      face: "front",
-      name: "Swine Prince",
-      level: 1,
-      types: ["beast", "large"],
-      stanceSlots: 2,
-      life: 84,
-      speed: 0,
-      dodge: 8,
-      resistances: ["stun"],
-      immunities: ["bleed"],
-      skills: [
-        {
-          slot: 1,
-          name: "Obliterate Body",
-          target: "closest",
-          range: 1,
-          maxTargets: 1,
-          crit: 1,
-          critDamage: 11,
-          accuracy: 10,
-          damage: 7,
-          effects: [{ kind: "pendingIcon", note: "Printed +7 vs Marked" }],
-        },
-        {
-          slot: 2,
-          name: "Obliterate Masses",
-          target: "crowded",
-          range: 1,
-          maxTargets: 1,
-          crit: 1,
-          critDamage: 8,
-          accuracy: 10,
-          damage: 5,
-          effects: [],
-        },
-        {
-          slot: 3,
-          name: "Wild Flailing",
-          target: "closest",
-          range: 1,
-          maxTargets: 1,
-          crit: 1,
-          critDamage: 11,
-          accuracy: 8,
-          damage: 7,
-          effects: [{ kind: "pendingIcon", note: "Printed +5 vs Marked" }],
-        },
-      ],
-      selection: [
-        { min: 1, max: 4, slot: 1 },
-        { min: 5, max: 8, slot: 2 },
-        { min: 9, max: 10, slot: 3 },
-      ],
-    },
-    {
-      role: "wilbur",
-      rawId: "monster_medium:warrens:p020",
-      face: "front",
-      name: "Wilbur",
-      level: 1,
-      types: ["beast", "small"],
-      stanceSlots: 1,
-      life: 11,
-      speed: 2,
-      dodge: 8,
-      resistances: [],
-      immunities: [],
-      skills: [
-        {
-          slot: 1,
-          name: "End This One",
-          target: "mostWounded",
-          range: 2,
-          maxTargets: 1,
-          crit: 0,
-          critDamage: 2,
-          accuracy: 11,
-          damage: 1,
-          effects: [
-            { kind: "selfPush", distance: 1 },
-            { kind: "pendingIcon", note: "Mark 1t" },
-          ],
-        },
-        {
-          slot: 2,
-          name: "End These Two",
-          target: "crowded",
-          range: 2,
-          maxTargets: 2,
-          crit: 0,
-          critDamage: 2,
-          accuracy: 11,
-          damage: 1,
-          effects: [
-            { kind: "selfPush", distance: 1 },
-            { kind: "pendingIcon", note: "Mark 1t" },
-          ],
-        },
-      ],
-      selection: [
-        { min: 1, max: 5, slot: 1 },
-        { min: 6, max: 10, slot: 2 },
-      ],
-    },
-  ],
-  abilities: {
-    descriptionCardId: "boss_ability:warrens:p007",
-    combatCardId: "boss_ability:warrens:p010",
-    actionsPerRound: 2,
-    ruleSummaries: [
-      "ACTIONS / Round: 2",
-      "Enraged Destruction：Wilbur 受伤后 Prince 对全体英雄反噬 6（图标待核实）",
-    ],
-    threats: {
-      dungeon: {
-        name: "Uneasy Times I",
-        summary: "Survivalist blocked",
-        hamletEffect: "survivalistBlocked",
-      },
-      hamlet: {
-        name: "Bestial Rage",
-        summary: "Beasts deal +2 damage",
-        dungeonEffect: "beastMonsterDamageBonus",
-        amount: 2,
-      },
-    },
-  },
-  setup: {
-    rule: "Warrens W4",
-    princeStance: "aggressive",
-    wilburStance: "ranged",
-    wilburEngineStanceHold: "support",
-    monsterInitiativeCards: 2,
-    heroInitiativeCards: 4,
-  },
-  tile: stubTile(10, "Swine Prince", {
-    heroes: { aggressive: "?", defensive: "?", ranged: "?", support: "?" },
-    monsters: { aggressive: "?", defensive: "?", ranged: "?", support: "?" },
-  }),
-};
-
+const swinePrinceI = JSON.parse(fs.readFileSync(path.join(outDir, "swine_prince_i.json"), "utf8"));
 const swineHigher = {
   schema: "ddbg-warrens-swine-prince-higher-v0",
-  combatReady: false,
-  runtimeReady: false,
+  combatReady: true,
+  runtimeReady: true,
   sources: swinePrinceI.sources,
   cards: [
     {
       level: 2,
-      faces: [
-        {
-          ...swinePrinceI.faces[0],
-          rawId: "monster_large:warrens:p006",
-          level: 2,
-          life: 121,
-          speed: 1,
-          skills: swinePrinceI.faces[0].skills.map((s) => ({
-            ...s,
-            accuracy: s.slot === 1 ? 11 : s.accuracy,
-            damage: s.slot === 1 ? 9 : s.slot === 2 ? 7 : 9,
-            critDamage: s.slot === 1 ? 14 : s.slot === 2 ? 12 : 14,
-          })),
-        },
-        {
-          ...swinePrinceI.faces[1],
-          rawId: "monster_medium:warrens:p021",
-          level: 2,
-          life: 18,
-          speed: 3,
-          skills: swinePrinceI.faces[1].skills.map((s) => ({
-            ...s,
-            accuracy: 12,
-            damage: 2,
-            critDamage: 4,
-          })),
-        },
+      princeId: "monster_large:warrens:p006",
+      wilburId: "monster_medium:warrens:p021",
+      princeLife: 121,
+      wilburLife: 18,
+      princeAttacks: [
+        [11, 9, 14],
+        [11, 7, 12],
+        [9, 9, 14],
       ],
+      wilburAttack: [12, 2, 4],
       abilities: {
         descriptionCardId: "boss_ability:warrens:p008",
         combatCardId: "boss_ability:warrens:p011",
         enragedDamage: 12,
         threats: {
-          dungeon: {
-            name: "Uneasy Times II",
-            hamletEffect: "survivalistProvisionDiceReduction",
-            amount: 1,
-          },
+          dungeon: { name: "Bestial Bloodlust", effect: "beastMonsterDamageBonus", amount: 4 },
           hamlet: {
-            name: "Bestial Bloodlust",
-            dungeonEffect: "beastMonsterDamageBonus",
-            amount: 4,
+            name: "Uneasy Times II",
+            effect: "survivalistProvisionDiceReduction",
+            amount: 1,
           },
         },
       },
-      setup: { ...swinePrinceI.setup, monsterInitiativeCards: 2 },
     },
     {
       level: 3,
-      faces: [
-        {
-          ...swinePrinceI.faces[0],
-          rawId: "monster_large:warrens:p007",
-          level: 3,
-          life: 171,
-          speed: 2,
-          skills: swinePrinceI.faces[0].skills.map((s) => ({
-            ...s,
-            accuracy: s.slot === 3 ? 10 : 12,
-            damage: s.slot === 1 ? 12 : s.slot === 2 ? 9 : 12,
-            critDamage: s.slot === 1 ? 20 : s.slot === 2 ? 15 : 20,
-          })),
-        },
-        {
-          ...swinePrinceI.faces[1],
-          rawId: "monster_medium:warrens:p022",
-          level: 3,
-          life: 23,
-          speed: 4,
-          skills: swinePrinceI.faces[1].skills.map((s) => ({
-            ...s,
-            accuracy: 12,
-            damage: 3,
-            critDamage: 6,
-          })),
-        },
+      princeId: "monster_large:warrens:p007",
+      wilburId: "monster_medium:warrens:p022",
+      princeLife: 171,
+      wilburLife: 23,
+      princeAttacks: [
+        [12, 12, 20],
+        [12, 9, 15],
+        [10, 12, 20],
       ],
+      wilburAttack: [12, 3, 6],
       abilities: {
         descriptionCardId: "boss_ability:warrens:p009",
         combatCardId: "boss_ability:warrens:p012",
         enragedDamage: 18,
         threats: {
-          dungeon: {
-            name: "Uneasy Times III",
-            hamletEffect: "survivalistProvisionDiceReduction",
-            amount: 2,
-          },
+          dungeon: { name: "Bestial Frenzy", effect: "beastMonsterDamageBonus", amount: 6 },
           hamlet: {
-            name: "Bestial Bloodlust III",
-            dungeonEffect: "beastMonsterDamageBonus",
-            amount: 6,
+            name: "Uneasy Times III",
+            effect: "survivalistProvisionDiceReduction",
+            amount: 2,
           },
         },
       },
-      setup: { ...swinePrinceI.setup, monsterInitiativeCards: 2 },
     },
-  ],
+  ].map(
+    ({
+      level,
+      princeId,
+      wilburId,
+      princeLife,
+      wilburLife,
+      princeAttacks,
+      wilburAttack,
+      abilities,
+    }) => ({
+      level,
+      faces: [
+        {
+          ...swinePrinceI.faces[0],
+          rawId: princeId,
+          level,
+          life: princeLife,
+          dodge: level - 1,
+          skills: swinePrinceI.faces[0].skills.map((skill, index) => {
+            const [accuracy, damage, critDamage] = princeAttacks[index];
+            return {
+              ...skill,
+              accuracy,
+              damage,
+              critDamage,
+              effects: skill.effects.map((effect) =>
+                effect.kind === "damageBonusVsMarked" ? { ...effect, amount: damage } : effect,
+              ),
+            };
+          }),
+        },
+        {
+          ...swinePrinceI.faces[1],
+          rawId: wilburId,
+          level,
+          life: wilburLife,
+          dodge: level + 1,
+          skills: swinePrinceI.faces[1].skills.map((skill) => {
+            const [accuracy, damage, critDamage] = wilburAttack;
+            return { ...skill, accuracy, damage, critDamage };
+          }),
+        },
+      ],
+      abilities,
+      setup: swinePrinceI.setup,
+    }),
+  ),
 };
 
 function fleshPart(part, level, page, life, speed, skill) {
@@ -640,7 +483,6 @@ const vvulfHigher = {
 
 fs.mkdirSync(outDir, { recursive: true });
 const files = {
-  "swine_prince_i.json": swinePrinceI,
   "swine_prince_higher.json": swineHigher,
   "flesh_i.json": fleshI,
   "flesh_higher.json": fleshHigher,

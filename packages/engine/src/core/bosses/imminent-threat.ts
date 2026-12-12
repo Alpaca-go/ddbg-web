@@ -200,6 +200,7 @@ function applyImminentThreatDraw(
   if (
     d.wealdHigherBosses ||
     d.warrensSwinePrinceII ||
+    d.warrensSwinePrinceIII ||
     d.warrensFleshII ||
     d.warrensVvulfII ||
     d.contentPacks?.includes("cove")

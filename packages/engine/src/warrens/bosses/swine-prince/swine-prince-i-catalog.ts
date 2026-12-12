@@ -1,9 +1,13 @@
 import {
   SWINE_PRINCE_I_ATTACKS,
   SWINE_PRINCE_II_ATTACKS,
+  SWINE_PRINCE_III_ATTACKS,
   swinePrinceIContent,
 } from "../../../../../data/src/warrens/bosses/swine-prince/swine-prince-attacks";
-import { swinePrinceIIContent } from "../../../../../data/src/warrens/bosses/swine-prince/swine-prince-higher";
+import {
+  swinePrinceIIContent,
+  swinePrinceIIIContent,
+} from "../../../../../data/src/warrens/bosses/swine-prince/swine-prince-higher";
 import { monsterStanceGroupsSchema } from "../../../../../data/src/shared/monster-stance";
 import type { MonsterCardView, MonsterSkillView } from "../../../shared/core/monster-skill";
 import { readWarrensMonsterAttack } from "../../monsters/monster-attack";
@@ -15,6 +19,10 @@ export function buildSwinePrinceICombatCatalog(): readonly MonsterCardView[] {
 
 export function buildSwinePrinceIICombatCatalog(): readonly MonsterCardView[] {
   return buildSwinePrinceCombatCatalog(swinePrinceIIContent.faces, SWINE_PRINCE_II_ATTACKS);
+}
+
+export function buildSwinePrinceIIICombatCatalog(): readonly MonsterCardView[] {
+  return buildSwinePrinceCombatCatalog(swinePrinceIIIContent.faces, SWINE_PRINCE_III_ATTACKS);
 }
 
 function buildSwinePrinceCombatCatalog(

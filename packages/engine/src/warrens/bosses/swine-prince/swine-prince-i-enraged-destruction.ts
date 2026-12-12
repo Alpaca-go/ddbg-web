@@ -11,7 +11,10 @@ import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { passiveDamageWounds } from "../../../shared/core/passive";
 import { defenceTrinketReaction } from "../../../shared/trinkets/trinket-reactions";
 import { SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID } from "./swine-prince-i";
-import { swinePrinceIIContent } from "../../../../../data/src/warrens/bosses/swine-prince/swine-prince-higher";
+import {
+  swinePrinceIIContent,
+  swinePrinceIIIContent,
+} from "../../../../../data/src/warrens/bosses/swine-prince/swine-prince-higher";
 
 /** Swine Prince 能力卡的自动命中伤害。 */
 export function resolveSwinePrinceEnragedDestruction(
@@ -21,11 +24,11 @@ export function resolveSwinePrinceEnragedDestruction(
   const battle = state.battle!;
   if (prince.life === undefined)
     return rejectBattleCommand(state, "Enraged Destruction 缺少 Prince 的生命值");
-  const levelTwo = prince.monsterCardId === swinePrinceIIContent.faces[0].rawId;
-  const abilityId = levelTwo
-    ? swinePrinceIIContent.abilities.combatCardId
-    : SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID;
-  const damageAmount = levelTwo ? swinePrinceIIContent.abilities.enragedDamage : 6;
+  const higherContent = [swinePrinceIIContent, swinePrinceIIIContent].find(
+    ({ faces }) => faces[0].rawId === prince.monsterCardId,
+  );
+  const abilityId = higherContent?.abilities.combatCardId ?? SWINE_PRINCE_I_COMBAT_ABILITY_CARD_ID;
+  const damageAmount = higherContent?.abilities.enragedDamage ?? 6;
   const targets = battle.entities.filter((entity) => entity.side === "hero" && !entity.dead);
   const hits = targets.map((target) => {
     const view = skillTargetView(target, battle);

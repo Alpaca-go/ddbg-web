@@ -11,7 +11,10 @@ import {
 } from "../../warrens/bosses/boss-act-entry";
 import { vvulfIIBossScript } from "../../warrens/bosses/vvulf/vvulf-i";
 import { FLESH_II_DESCRIPTION_CARD_ID } from "../../warrens/bosses/flesh/flesh-ii";
-import { SWINE_PRINCE_II_DESCRIPTION_CARD_ID } from "../../warrens/bosses/swine-prince/swine-prince-ii";
+import {
+  SWINE_PRINCE_II_DESCRIPTION_CARD_ID,
+  SWINE_PRINCE_III_DESCRIPTION_CARD_ID,
+} from "../../warrens/bosses/swine-prince/swine-prince-ii";
 
 const LOCATION_EXPANSION_PACKS: readonly ContentPackId[] = ["weald", "cove", "warrens"];
 
@@ -48,6 +51,7 @@ export type LocationThreatPoolContext = Pick<
   | "warrensLevelOneBosses"
   | "warrensVvulfI"
   | "warrensSwinePrinceII"
+  | "warrensSwinePrinceIII"
   | "warrensFleshII"
   | "warrensVvulfII"
 >;
@@ -142,6 +146,8 @@ export function locationThreatPool(
       pool.push(FLESH_II_DESCRIPTION_CARD_ID);
     if (level === 2 && d.warrensVvulfII && !defeated.includes("brigandVvulf"))
       pool.push(vvulfIIBossScript.combatEntry.descriptionAbilityCardId);
+    if (level === 3 && d.warrensSwinePrinceIII && !defeated.includes("swinePrince"))
+      pool.push(SWINE_PRINCE_III_DESCRIPTION_CARD_ID);
   }
   return pool;
 }

@@ -2,6 +2,7 @@ import { WARRENS_MONSTER_ATTACK_RULES } from "../../../../data/src/warrens/monst
 import {
   SWINE_PRINCE_I_ATTACKS,
   SWINE_PRINCE_II_ATTACKS,
+  SWINE_PRINCE_III_ATTACKS,
 } from "../../../../data/src/warrens/bosses/swine-prince/swine-prince-attacks";
 import {
   FLESH_I_ATTACKS,
@@ -18,6 +19,7 @@ const attackRules = [
   ...WARRENS_MONSTER_ATTACK_RULES,
   ...SWINE_PRINCE_I_ATTACKS,
   ...SWINE_PRINCE_II_ATTACKS,
+  ...SWINE_PRINCE_III_ATTACKS,
   ...FLESH_I_ATTACKS,
   ...FLESH_II_ATTACKS,
   ...VVULF_I_ATTACKS,

@@ -146,6 +146,13 @@ export function QuestSummaryPanel({
                           ? { warrensLevelTwoQuests: CURRENT_WARRENS_LEVEL_TWO_QUESTS }
                           : {}),
                         ...(d.campaignLevel === 2 &&
+                        d.warrensLevelOneBosses &&
+                        d.bossLocationSources &&
+                        d.locationBossThreats &&
+                        d.contentPacks?.includes("warrens")
+                          ? { warrensSwinePrinceIII: true }
+                          : {}),
+                        ...(d.campaignLevel === 2 &&
                         d.warrensLevelOneQuests &&
                         d.contentPacks?.includes("warrens") &&
                         d.mode !== "stygian"

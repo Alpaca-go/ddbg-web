@@ -40,7 +40,9 @@ describe("Warrens Swine Prince 数据层", () => {
     expect(approvedI.pendingReview.some((q) => q.includes("Wilbur 姿态"))).toBe(true);
   });
 
-  it("II/III 等级卡面页递增且不授予 combatReady", () => {
+  it("II/III 等级卡面页递增，战斗与运行时已核准", () => {
+    expect(approvedHigher.combatReady).toBe(true);
+    expect(approvedHigher.runtimeReady).toBe(true);
     expect(approvedHigher.cards.map((c) => c.level)).toEqual([2, 3]);
     expect(approvedHigher.cards.flatMap((c) => c.faces.map((f) => f.rawId.slice(-3)))).toEqual([
       "006",

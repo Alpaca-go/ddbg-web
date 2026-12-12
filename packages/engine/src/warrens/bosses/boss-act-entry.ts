@@ -5,7 +5,7 @@ import { fleshIBossScript } from "./flesh/flesh-i";
 import { swinePrinceIBossScript } from "./swine-prince/swine-prince-i";
 import type { WarrensBossIdentity } from "../catalog";
 import { vvulfIBossScript, vvulfIIBossScript } from "./vvulf/vvulf-i";
-import { swinePrinceIIBossScript } from "./swine-prince/swine-prince-ii";
+import { swinePrinceIIBossScript, swinePrinceIIIBossScript } from "./swine-prince/swine-prince-ii";
 
 const levelOneBosses = [
   { identity: "swinePrince", script: swinePrinceIBossScript },
@@ -19,6 +19,12 @@ const levelTwoBosses = [
   { identity: "brigandVvulf", script: vvulfIIBossScript },
 ] as const;
 
+const bossesByLevel = {
+  1: levelOneBosses,
+  2: levelTwoBosses,
+  3: [{ identity: "swinePrince", script: swinePrinceIIIBossScript }],
+} as const;
+
 export function warrensCampaignBossesEnabled(
   d: Pick<DungeonState, "contentPacks" | "warrensLevelOneBosses">,
 ): boolean {
@@ -26,12 +32,7 @@ export function warrensCampaignBossesEnabled(
 }
 
 export function warrensBossActEntry(scriptId: string, level: CampaignLevel) {
-  const boss =
-    level === 1
-      ? levelOneBosses.find(({ script }) => script.id === scriptId)
-      : level === 2
-        ? levelTwoBosses.find(({ script }) => script.id === scriptId)
-        : undefined;
+  const boss = bossesByLevel[level].find(({ script }) => script.id === scriptId);
   const entry = boss?.script.combatEntry;
   if (!boss || !entry) return undefined;
   return {

@@ -1,7 +1,7 @@
 {
   "schema": "ddbg-warrens-swine-prince-higher-v0",
-  "combatReady": false,
-  "runtimeReady": false,
+  "combatReady": true,
+  "runtimeReady": true,
   "sources": {
     "combatFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT.pdf",
     "combatBack": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_140x140_monster_large_BACK.pdf",

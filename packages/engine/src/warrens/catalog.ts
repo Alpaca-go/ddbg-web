@@ -4,7 +4,10 @@ import { FLESH_II_DESCRIPTION_CARD_ID } from "./bosses/flesh/flesh-ii";
 import { FLESH_I_DESCRIPTION_ABILITY_CARD_ID } from "./bosses/flesh/flesh-i";
 import { vvulfIIContent } from "../../../data/src/warrens/bosses/vvulf/vvulf-higher";
 import { vvulfIContent } from "../../../data/src/warrens/bosses/vvulf/vvulf";
-import { SWINE_PRINCE_II_DESCRIPTION_CARD_ID } from "./bosses/swine-prince/swine-prince-ii";
+import {
+  SWINE_PRINCE_II_DESCRIPTION_CARD_ID,
+  SWINE_PRINCE_III_DESCRIPTION_CARD_ID,
+} from "./bosses/swine-prince/swine-prince-ii";
 /** Warrens 三位 Boss 的地点身份。 */
 export type WarrensBossIdentity = "swinePrince" | "flesh" | "brigandVvulf";
 
@@ -15,7 +18,7 @@ export const WARRENS_BOSS_DESCRIPTION_CARD_ID: Record<
   swinePrince: {
     1: SWINE_PRINCE_I_DESCRIPTION_ABILITY_CARD_ID,
     2: SWINE_PRINCE_II_DESCRIPTION_CARD_ID,
-    3: undefined,
+    3: SWINE_PRINCE_III_DESCRIPTION_CARD_ID,
   },
   flesh: {
     1: FLESH_I_DESCRIPTION_ABILITY_CARD_ID,
