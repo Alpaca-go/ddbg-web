@@ -1,6 +1,7 @@
 import type { PendingChoice } from "@ddbg/engine";
 import {
   CURRENT_WARRENS_LEVEL_TWO_QUESTS,
+  CURRENT_WARRENS_LEVEL_THREE_QUESTS,
   questPrintedXpCap,
   readBasicQuest,
 } from "../../../../../packages/data/src/shared/quests/basic-quests";
@@ -59,7 +60,8 @@ export function QuestSummaryPanel({
                       : d.questSummary.questId === "quest:weald:p003" &&
                           "oaksDisinfected" in d.questSummary
                         ? `已消毒 ${d.questSummary.oaksDisinfected} 棵橡树`
-                        : d.questSummary.questId === "quest:weald:p005"
+                        : d.questSummary.questId === "quest:weald:p005" ||
+                            quest?.id === "quest:warrens:p011"
                           ? `已清理 ${d.questSummary.clearedRoomIds.length} 间房（每 2 间 1 XP）`
                           : `${d.questSummary.questId !== "quest:p001" ? "巢穴清理" : "清理"} ${quest?.xpKind === "flat" ? "Boss 定额" : quest ? `${d.questSummary.clearedRoomIds.length} / ${questPrintedXpCap(quest)} 间` : `${d.questSummary.clearedRoomIds.length} 间`}`}{" "}
           · 每名英雄
@@ -142,6 +144,12 @@ export function QuestSummaryPanel({
                         d.contentPacks?.includes("warrens") &&
                         d.mode !== "stygian"
                           ? { warrensLevelTwoQuests: CURRENT_WARRENS_LEVEL_TWO_QUESTS }
+                          : {}),
+                        ...(d.campaignLevel === 2 &&
+                        d.warrensLevelOneQuests &&
+                        d.contentPacks?.includes("warrens") &&
+                        d.mode !== "stygian"
+                          ? { warrensLevelThreeQuests: CURRENT_WARRENS_LEVEL_THREE_QUESTS }
                           : {}),
                       })
                     }

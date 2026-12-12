@@ -36,7 +36,7 @@ const rows = [
   [8, 2, "Bait Them Out", 12, "swineSkiverSlain", 1, []],
   [9, 2, "Mapping the Sewers", 0, "roomsCleared", 2, []],
   [10, 2, "A New Breed", 8, "lairCleared", 1, []],
-  [11, 3, "Deep in the Warrens", 0, "roomsCleared", 2, RULES_ENTERED_PENDING],
+  [11, 3, "Deep in the Warrens", 0, "roomsCleared", 2, []],
   [12, 3, "Alpha Swine", 8, "lairCleared", 1, RULES_ENTERED_PENDING],
   [13, 3, "Foul Arsenal", 12, "objectiveCleared", 1, RULES_ENTERED_PENDING],
   [14, 3, "Infighting", 8, "lairCleared", 1, RULES_ENTERED_PENDING],
@@ -135,6 +135,13 @@ export function buildWarrensHigherQuests(raw: RawFile) {
       )
         throw new Error(`Bait Them Out 的开局食物或增援骰表与印刷面不符：${id}`);
     }
+    if (
+      page === 11 &&
+      (start < 0 ||
+        printedLines.slice(start + 1, end).join(" ") !==
+          "After you leave a Room, choose and discard a Provision.")
+    )
+      throw new Error(`Deep in the Warrens 的离房补给规则与印刷面不符：${id}`);
     return {
       id,
       name,
@@ -149,7 +156,7 @@ export function buildWarrensHigherQuests(raw: RawFile) {
       xp: { subject, per, cap: 3 as const },
       pendingConfirmation: [...pending],
       rulesVerified: pending.length === 0,
-      runtimeReady: level === 2,
+      runtimeReady: pending.length === 0,
     };
   });
   return warrensHigherQuestsSchema.parse({ schema: "ddbg-warrens-higher-quests-v1", cards });

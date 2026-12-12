@@ -332,6 +332,7 @@ export function offerNextQuest(state: GameState): ApplyResult {
         d.wealdHigherQuestOffers,
         d.warrensLevelOneQuests,
         d.warrensLevelTwoQuests,
+        d.warrensLevelThreeQuests,
       ),
     );
     if (!allRemaining.length)
@@ -349,6 +350,7 @@ export function offerNextQuest(state: GameState): ApplyResult {
       d.wealdHigherQuestOffers,
       d.warrensLevelOneQuests,
       d.warrensLevelTwoQuests,
+      d.warrensLevelThreeQuests,
     );
     if (!modes.length)
       return rejectBattleCommand(
@@ -367,6 +369,7 @@ export function offerNextQuest(state: GameState): ApplyResult {
         d.wealdHigherQuestOffers,
         d.warrensLevelOneQuests,
         d.warrensLevelTwoQuests,
+        d.warrensLevelThreeQuests,
       );
       if ("reason" in drawn) return rejectBattleCommand(state, drawn.reason);
       return presentHamletNextQuestOffer(state, d, campaignLevel, drawn.offers, drawn.cursor);
@@ -438,6 +441,7 @@ export function chooseHamletQuestDrawMode(
     d.wealdHigherQuestOffers,
     d.warrensLevelOneQuests,
     d.warrensLevelTwoQuests,
+    d.warrensLevelThreeQuests,
   );
   if ("reason" in drawn) return rejectBattleCommand(state, drawn.reason);
   const { pending: _pending, ...dungeonBase } = d;
@@ -485,6 +489,7 @@ export function chooseNextQuest(
       undefined,
       d.warrensLevelOneQuests,
       d.warrensLevelTwoQuests,
+      d.warrensLevelThreeQuests,
     ).includes(quest.id);
   if (quest.expeditionRegion === "warrens" && !warrensQuestAllowed)
     return rejectBattleCommand(state, "Warrens 任务未获当前战役的正式出征准入");
@@ -550,6 +555,7 @@ export function chooseNextQuest(
     ...(d.wealdHigherQuestOffers ? { wealdHigherQuestOffers: d.wealdHigherQuestOffers } : {}),
     ...(d.warrensLevelOneQuests ? { warrensLevelOneQuests: d.warrensLevelOneQuests } : {}),
     ...(d.warrensLevelTwoQuests ? { warrensLevelTwoQuests: d.warrensLevelTwoQuests } : {}),
+    ...(d.warrensLevelThreeQuests ? { warrensLevelThreeQuests: d.warrensLevelThreeQuests } : {}),
     ...(d.warrensLevelOneBosses ? { warrensLevelOneBosses: true as const } : {}),
     ...(d.warrensVvulfI ? { warrensVvulfI: true as const } : {}),
     ...(d.warrensSwinePrinceII ? { warrensSwinePrinceII: true as const } : {}),

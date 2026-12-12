@@ -1,4 +1,7 @@
-import type { WarrensLevelTwoQuestVersion } from "../../../../data/src/shared/quests/basic-quests";
+import type {
+  WarrensLevelTwoQuestVersion,
+  WarrensLevelThreeQuestVersion,
+} from "../../../../data/src/shared/quests/basic-quests";
 import type { ApplyResult, GameState } from "./command";
 import { rejectBattleCommand } from "../battle/battle";
 import { readRuinsActTransitionReadiness } from "../hamlet/act-transition-readiness";
@@ -17,6 +20,7 @@ export function advanceRuinsAct(
   warrensSwinePrinceII?: true,
   warrensFleshII?: true,
   warrensVvulfII?: true,
+  warrensLevelThreeQuests?: WarrensLevelThreeQuestVersion,
 ): ApplyResult {
   const readiness = readRuinsActTransitionReadiness(state);
   if (readiness.kind === "blocked") return rejectBattleCommand(state, readiness.reason);
@@ -37,6 +41,17 @@ export function advanceRuinsAct(
       d.mode === "stygian")
   )
     return rejectBattleCommand(state, "Warrens II 级任务需要已启用 Warrens 正式任务的 I→II 升幕");
+  if (
+    warrensLevelThreeQuests &&
+    (readiness.plan.toLevel !== 3 ||
+      !d.warrensLevelOneQuests ||
+      !d.contentPacks?.includes("warrens") ||
+      d.mode === "stygian")
+  )
+    return rejectBattleCommand(
+      state,
+      "Warrens III 级任务需要已启用 Warrens 正式任务的 II→III 升幕",
+    );
   if (d.explorationSetup?.dungeonLevel !== readiness.plan.fromLevel)
     return rejectBattleCommand(state, "源地牢等级与战役等级不符，未提交升幕");
   if (
@@ -116,6 +131,7 @@ export function advanceRuinsAct(
         ...next,
         ...wealdTasks,
         ...(warrensLevelTwoQuests ? { warrensLevelTwoQuests } : {}),
+        ...(warrensLevelThreeQuests ? { warrensLevelThreeQuests } : {}),
         cursor,
         discardedQuests: readiness.plan.retiredQuestIds,
         monsterPool: { ...switched.monsterPool, remaining: deck },

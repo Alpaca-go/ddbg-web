@@ -1,4 +1,7 @@
-import type { WarrensLevelTwoQuestVersion } from "../../../../data/src/shared/quests/basic-quests";
+import type {
+  WarrensLevelTwoQuestVersion,
+  WarrensLevelThreeQuestVersion,
+} from "../../../../data/src/shared/quests/basic-quests";
 import { withFanaticRules } from "../../core/bosses/fanatic/fanatic-rules-compat";
 import { ensurePackHooksRegistered } from "./registry";
 import {
@@ -144,6 +147,11 @@ import { upgradeHamletBuilding } from "../hamlet/hamlet-buildings";
 import type { UpgradeHamletBuildingCommand } from "../hamlet/hamlet-buildings";
 import { setEquippedSkills } from "../../core/heroes/hero-loadout";
 import type { SetEquippedSkillsCommand } from "../../core/heroes/hero-loadout";
+import {
+  chooseDeepInTheWarrensDiscard,
+  DEEP_IN_WARRENS_DISCARD_CHOICE,
+  offerDeepInTheWarrensDiscard,
+} from "../../warrens/quests/p011-deep-in-the-warrens";
 import { applyDungeonCommand } from "../dungeon/dungeon";
 import { summarizeDungeonQuest, resolveFundraiserGold } from "../dungeon/dungeon-quest";
 import {
@@ -447,6 +455,7 @@ type BaseCommand =
       readonly warrensFleshII?: true | undefined;
       readonly warrensVvulfII?: true | undefined;
       readonly warrensLevelTwoQuests?: WarrensLevelTwoQuestVersion | undefined;
+      readonly warrensLevelThreeQuests?: WarrensLevelThreeQuestVersion | undefined;
     }
   | { readonly type: "enterDarkestDungeon" }
   | SetActiveBossThreatCommand
@@ -745,6 +754,7 @@ function dispatchCommand(
       command.warrensSwinePrinceII,
       command.warrensFleshII,
       command.warrensVvulfII,
+      command.warrensLevelThreeQuests,
     );
   if (command.type === "enterDarkestDungeon") return enterDarkestDungeon(state);
   if (command.type === "establishImminentThreat") return establishImminentThreat(state, command);
@@ -1256,7 +1266,7 @@ export function applyCommand(
   const weald = legacyWealdTargets ? state : upgradeWealdExpeditionTargets(state);
   const headers = historicalCoreMonsterHeaders ? weald : withCoreMonsterHeaderRules(weald, false);
   const prepared = withFanaticRules(headers, historicalFanaticRules);
-  const result = applyCommandRules(
+  const applied = applyCommandRules(
     historicalDarkestMidBossResolution || historicalAncestorReplication
       ? {
           ...prepared,
@@ -1270,6 +1280,7 @@ export function applyCommand(
     historicalFanaticRules,
     historicalShufflingHorror,
   );
+  const result = offerDeepInTheWarrensDiscard(prepared, applied);
   const historicalBossRules = historicalDarkestMidBossResolution || historicalAncestorReplication;
   if (prepared === state && !historicalBossRules) return result;
   if (result.events.some((event) => event.type === "commandRefused")) return { ...result, state };
@@ -1292,6 +1303,10 @@ function applyCommandRules(
   historicalFanaticRules: boolean,
   historicalShufflingHorror: boolean,
 ): ApplyResult {
+  if (state.dungeon?.pending?.id.startsWith(DEEP_IN_WARRENS_DISCARD_CHOICE))
+    return command.type === "resolveChoice"
+      ? chooseDeepInTheWarrensDiscard(state, command.choiceId, command.optionId)
+      : rejectBattleCommand(state, "请先完成离房弃补给选择");
   if (command.chainCrowding && !state.chainCrowding) {
     if (
       state.battle?.pending ||

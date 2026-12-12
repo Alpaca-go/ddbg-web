@@ -57,6 +57,7 @@ import {
   readBasicQuest,
   type WarrensLevelOneQuestVersion,
   type WarrensLevelTwoQuestVersion,
+  type WarrensLevelThreeQuestVersion,
 } from "../../../../data/src/shared/quests/basic-quests";
 import type { ScoutRest } from "../../../../data/src/shared/quests/scout-rest";
 
@@ -346,6 +347,7 @@ export type DungeonState = {
   readonly wealdHigherQuestOffers?: true | "tasks-v1";
   readonly warrensLevelOneQuests?: WarrensLevelOneQuestVersion;
   readonly warrensLevelTwoQuests?: WarrensLevelTwoQuestVersion;
+  readonly warrensLevelThreeQuests?: WarrensLevelThreeQuestVersion;
   readonly warrensLevelOneBosses?: true;
   readonly warrensVvulfI?: true;
   readonly warrensSwinePrinceII?: true;

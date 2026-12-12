@@ -290,9 +290,9 @@
         "per": 2,
         "cap": 3
       },
-      "pendingConfirmation": ["特殊规则已录入，正式结算待接入"],
-      "rulesVerified": false,
-      "runtimeReady": false
+      "pendingConfirmation": [],
+      "rulesVerified": true,
+      "runtimeReady": true
     },
     {
       "id": "quest:warrens:p012",
