@@ -1,4 +1,5 @@
 import {
+  readObjectiveRecoveryStepLabel,
   canLeaveDungeon,
   canRestDungeon,
   canSetupForwardCamp,
@@ -102,6 +103,20 @@ export function ScoutingPendingChoice({
   );
 }
 
+export const roomLocationLabels = {
+  ruins: "遗迹",
+  weald: "荒野",
+  cove: "海湾",
+  warrens: "Warrens",
+  darkestDungeon: "最暗地牢",
+} as const;
+export function roomDeckSummary(
+  location: keyof typeof roomLocationLabels,
+  deck: readonly string[] | null,
+) {
+  return `${roomLocationLabels[location]} · 普通牌堆${deck === null ? "尚未洗牌" : `余 ${deck.length} 张`}`;
+}
+
 export function ScoutingRoomResolutionNotice({
   d,
   alertStyle = false,
@@ -116,13 +131,24 @@ export function ScoutingRoomResolutionNotice({
       className={alertStyle ? "tt-alert" : undefined}
       role={alertStyle ? "status" : undefined}
     >
-      {d.roomResolution.kind === "dark"
-        ? "Dark 光照降低已支付"
-        : `Trap 已分配：${d.roomResolution.resolvedHeroIds.join("、") || "无"}`}
-      {d.roomResolution.completed ? "；全员完成，保留代币" : "；仍需完成房间结算"}
-      {d.roomResolution.kind !== "dark" && "；先压力，再对存活英雄结算分配伤口"}
-      {d.roomResolution.pendingAllocation &&
-        `；${d.roomResolution.pendingAllocation.heroId} 尚待 ${d.roomResolution.pendingAllocation.wounds} 伤口`}
+      {d.roomResolution.kind === "objective" ? (
+        <>
+          {readObjectiveRecoveryStepLabel(d)} ·{" "}
+          {d.roomResolution.completed
+            ? "已完成"
+            : `还需 ${d.roomResolution.actionsRemaining} 次行动`}
+        </>
+      ) : (
+        <>
+          {d.roomResolution.kind === "dark"
+            ? "Dark 光照降低已支付"
+            : `Trap 已分配：${d.roomResolution.resolvedHeroIds.join("、") || "无"}`}
+          {d.roomResolution.completed ? "；全员完成，保留代币" : "；仍需完成房间结算"}
+          {d.roomResolution.kind !== "dark" && "；先压力，再对存活英雄结算分配伤口"}
+          {d.roomResolution.pendingAllocation &&
+            `；${d.roomResolution.pendingAllocation.heroId} 尚待 ${d.roomResolution.pendingAllocation.wounds} 伤口`}
+        </>
+      )}
     </p>
   );
 }
@@ -139,6 +165,16 @@ export function ScoutingRoomEntryActions({
   readonly dispatch: DungeonViewProps["dispatch"];
 }) {
   if (d.phase !== "awaitingRoom" || pendingChoice) return null;
+  if (
+    currentRoom?.kind === "objective" &&
+    d.roomResolution?.kind === "objective" &&
+    d.roomResolution.roomId === d.position
+  )
+    return d.roomResolution.completed ? null : (
+      <button onClick={() => dispatch({ type: "resolveDungeonRoom" })}>
+        {readObjectiveRecoveryStepLabel(d)}
+      </button>
+    );
   return (
     <>
       {(currentRoom?.kind === "lair" ||
@@ -157,13 +193,6 @@ export function ScoutingRoomEntryActions({
           结算挖掘点：补给与免费休息
         </button>
       )}
-      {currentRoom?.kind === "objective" &&
-        d.roomResolution?.kind === "objective" &&
-        !d.roomResolution.completed && (
-          <button onClick={() => dispatch({ type: "resolveDungeonRoom" })}>
-            拾取任务目标（骨骸）
-          </button>
-        )}
       {(["trap", "dark"].includes(currentRoom?.kind ?? "") ||
         (currentRoom?.kind === "curio" && d.curioRoom?.roomId !== d.position)) && (
         <button onClick={() => dispatch({ type: "resolveDungeonRoom" })}>

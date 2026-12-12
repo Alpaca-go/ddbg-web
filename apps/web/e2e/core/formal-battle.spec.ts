@@ -34,7 +34,7 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
       "选择下一段探索",
       "掷探索骰并开始结算",
       "抽房间牌并匹配战斗板块",
-      "从完整 42 张怪物池抽牌并记录部署",
+      "抽取怪物并记录部署",
       "结算当前 Curio",
       "结算 Curio 守卫骰 房间",
       "结算 Dark 房间",
@@ -61,7 +61,8 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   await click("进入房间战斗");
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByTestId("tabletop-view")).toHaveAttribute("data-formal-flow", "1");
-  await expect(page.getByRole("region", { name: "站位轨道" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "怪物站位" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "英雄站位" })).toBeVisible();
   await expect(page.getByRole("region", { name: "区域板" })).toBeVisible();
   await expect(page.getByTestId("tabletop-initiative")).toContainText("第 — / 4 轮");
   await click("开始战斗");
@@ -70,7 +71,7 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   await click("抽取先攻");
   await expect(remaining).toContainText(`余牌 ${before - 1} 张`);
   await expect(page.getByTestId("tabletop-turn-actor")).not.toContainText("等待抽取先攻");
-  await expect(page.getByLabel("当前翻开先攻")).toContainText(/英|怪/);
+  await expect(page.getByLabel("本轮已翻开先攻")).toHaveText("英");
   await expect(
     page.getByRole("list", { name: "回合轨" }).locator('[aria-current="step"]'),
   ).toHaveText("1");

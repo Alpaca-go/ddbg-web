@@ -113,6 +113,18 @@ pnpm package:web
 
 部署平台只指向 `deploy/web`（或 `apps/web/dist`）。不要上传仓库根目录，也不要把 `packages/data/normalized` 作为静态文件单独上传——它已经在构建时打进 JS 了。
 
+### 私有图片服务
+
+开发服务器和 Vite 预览通过 `apps/web/card-art-cache-plugin.ts` 读取本地图片。`pnpm package:web` 不复制这些文件。只部署静态包时，卡面、技能图标和界面图片可能缺失。需要显示图片时，在私有部署环境中为以下同源路径配置只读静态映射，保留子目录结构。
+
+| 请求路径             | 对应的私有目录                                             |
+| -------------------- | ---------------------------------------------------------- |
+| `/print-card-art/`   | `DDBG_PRINT_CARD_ART_CACHE`，默认 `.cache/print-card-art/` |
+| `/ddbg-assets-plus/` | `DDBG_ASSETS_PLUS_ROOT`，默认 `.cache/ddbg-assets-plus/`   |
+| `/hero-skill-icons/` | `DDBG_HERO_SKILL_ICON_ROOT`，默认使用上行目录的 `hero/`    |
+
+表中的环境变量由 Vite 插件读取。静态服务器需要单独配置映射，不要公开整个缓存目录或将美术文件提交到仓库。在实际部署地址打开建队页和任务卡，检查浏览器网络面板中这三类图片请求均返回图片，避免站点回退路由用首页 HTML 响应缺失图片。
+
 ## 如果部署包变大
 
 优先检查：

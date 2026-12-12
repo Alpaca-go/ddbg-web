@@ -24,6 +24,8 @@ import { FormalTabletopScoutingPanel } from "./formal-tabletop-scouting-panel";
 import { ReplacementHeroActions } from "./replacement-hero-actions";
 import {
   BOSS_ROOM_LABELS,
+  roomDeckSummary,
+  roomLocationLabels,
   ScoutingNavigationButtons,
   ScoutingPendingChoice,
   ScoutingProvisionFieldset,
@@ -289,26 +291,17 @@ export function ScoutingPanel({
           const printedCard = stygianCard ?? roomCard;
           const label = stygianCard ? `${stygianCard.name} · Stygian` : roomCard.name;
           const selectedTile = readRoomTile(roomCard, active.tileId);
-          const roomLocationLabel =
-            roomCard.location === "ruins"
-              ? "遗迹"
-              : roomCard.location === "weald"
-                ? "荒野"
-                : roomCard.location === "cove"
-                  ? "海湾"
-                  : "最暗地牢";
           return (
             <div className="panel" data-testid="dungeon-room-card">
               <div className="dungeon-room-card-row">
                 <RoomCardFace key={printedCard.id} roomCardId={printedCard.id} label={label} />
                 <div>
                   <h3>
-                    {label} · {roomLocationLabel} {roomCard.number}
+                    {label} · {roomLocationLabels[roomCard.location]} {roomCard.number}
                   </h3>
                   <p>
-                    完整遗迹房间牌池 9 张 · 普通牌堆
-                    {d.roomCards.deck === null ? "尚未洗牌" : `余 ${d.roomCards.deck.length} 张`} ·
-                    已抽 1 张 · 印刷页 {printedCard.source.page}
+                    {roomDeckSummary(roomCard.location, d.roomCards.deck)} · 印刷页{" "}
+                    {printedCard.source.page}
                   </p>
                   <p>地点与 Boss 分堆。转录保留原文和图标 ID。</p>
                 </div>
@@ -337,7 +330,7 @@ export function ScoutingPanel({
                 active.tileId &&
                 !(d.darkest ? d.darkest.ordinaryDeployment : d.monsterPool?.active) && (
                   <button onClick={() => dispatch({ type: "prepareDungeonMonsters" })}>
-                    {d.darkest ? "布置房间怪物" : "从完整 42 张怪物池抽牌并记录部署"}
+                    {d.darkest ? "布置房间怪物" : "抽取怪物并记录部署"}
                   </button>
                 )}
               {active.tileId && d.darkest?.ordinaryDeployment && (
@@ -351,9 +344,8 @@ export function ScoutingPanel({
                     进入房间战斗
                   </button>
                   <p>
-                    Common + Ruins I · 完整牌池 42 张 · 余牌 {d.monsterPool.remaining!.length} ·
-                    部署 {d.monsterPool.active.monsters.length} · 弃牌{" "}
-                    {d.monsterPool.discarded.length}
+                    怪物池 · 余牌 {d.monsterPool.remaining!.length} · 部署{" "}
+                    {d.monsterPool.active.monsters.length} · 弃牌 {d.monsterPool.discarded.length}
                   </p>
                   {d.monsterPool.active.monsters.map((m) => (
                     <p key={m.instanceId}>

@@ -16,6 +16,7 @@ export {
   FORTUNATE_ARMLET_ID,
 } from "./shared/battle/battle-fortunate-armlet";
 export type { TrinketPool } from "./shared/trinkets/trinket-acquisition";
+export { readObjectiveRecoveryStepLabel } from "./shared/dungeon/dungeon-objective";
 export { createDungeonSandbox, startingGoldForMode } from "./shared/dungeon/dungeon";
 export type {
   DungeonState,

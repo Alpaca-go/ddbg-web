@@ -34,7 +34,7 @@ import {
   applyWarrensBattleSetup,
   warrensBattleCreationEnabled,
 } from "./battle/dungeon-battle-setup";
-import { warrensPackSelected } from "./mechanics";
+import { warrensMechanicsActive, warrensPackSelected } from "./mechanics";
 import { selectWarrensRoomTile, warrensRoomCardFromUnknown } from "./tiles/room-tile-selection";
 import type { MonsterSkillResolvedEvent } from "../shared/core/command";
 import {
@@ -152,8 +152,9 @@ export function registerWarrensPackHooks(): void {
         ? (beginMonsterTurnWarrensRottenFood(drums, actorId) ?? drums)
         : drums;
     },
-    // Retain the historical turn-start result for saves predating formal Warrens expeditions.
+    // 只有旧版 Warrens 战斗保留原结算。返回非空结果会截断通用阵亡、眩晕及空锅跳过处理。
     beforeFinishTurnStart: (result, { actorId }) =>
+      !warrensMechanicsActive(result.state) ||
       usesFleshIRoomSetup(result.state) ||
       usesSwinePrinceRoomSetup(result.state) ||
       result.state.dungeon?.monsterPool?.warrensSourceVersion !== undefined

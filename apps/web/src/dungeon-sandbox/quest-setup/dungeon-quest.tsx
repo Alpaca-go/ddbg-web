@@ -97,6 +97,14 @@ export function DungeonQuest() {
   };
   if (started) return <DungeonSandbox formal />;
 
+  const stygianLocations = CONTENT_PACKS.filter(
+    (p) => p.id !== "core" && contentPacks.includes(p.id),
+  ).map((p) => p.name);
+  const stygianHint =
+    "Stygian：起始 0 金，自有 Boss Abilities 的角色（含 Cauldron）技能 +1 Crit。核心 17 张普通房间使用 Stygian 卡。" +
+    (stygianLocations.length
+      ? `${stygianLocations.join("、")} 各替换九张普通房，Boss 房不替换。`
+      : "");
   const warrensLevelOneQuests = contentPacks.includes("warrens")
     ? CURRENT_WARRENS_LEVEL_ONE_QUESTS
     : undefined;
@@ -297,29 +305,14 @@ export function DungeonQuest() {
             data-testid="embark-mode-stygian"
             aria-pressed={mode === "stygian"}
             onClick={() => setMode("stygian")}
-            title={
-              contentPacks.includes("weald") && contentPacks.includes("cove")
-                ? "Stygian：起始 0 金、Boss +1 Crit；核心 17 + Weald/Cove 各 9 张普通房 Stygian（Boss 房不替换）"
-                : contentPacks.includes("cove")
-                  ? "Stygian：起始 0 金、Boss +1 Crit；核心 17 + Cove 九张普通房 Stygian（Boss 房不替换）"
-                  : contentPacks.includes("weald")
-                    ? "Stygian：起始 0 金、Boss +1 Crit；核心 17 张 + Weald 9 张普通房 Stygian（Boss 房不替换）"
-                    : "Stygian：起始 0 金、Boss +1 Crit，使用 17 张 Stygian 房间卡"
-            }
+            title={stygianHint}
           >
             Stygian
           </button>
         </div>
         {mode === "stygian" && (
           <p className="embark-roster-hint" data-testid="embark-stygian-warning">
-            {contentPacks.includes("weald") && contentPacks.includes("cove")
-              ? "Stygian：起始 0 金；自有 Boss Abilities 的角色（含 Cauldron）技能 +1 Crit；核心 17 + Weald/Cove 各九张普通房 Stygian（Boss 10–12 不替换）。"
-              : contentPacks.includes("cove")
-                ? "Stygian：起始 0 金，Boss +1 Crit；核心 17 + Cove 九张普通房 Stygian（Boss 10–12 不替换）。"
-                : contentPacks.includes("weald")
-                  ? "Stygian：起始 0 金；自有 Boss Abilities 的角色（含 Cauldron）技能 +1 Crit；核心 17 + Weald 九张普通房 Stygian（Boss 房不替换）。"
-                  : "Stygian：起始 0 金，Boss +1 Crit，17 张普通房间使用 Stygian 卡。"}
-            {contentPacks.includes("warrens") && " Warrens 启用九张 Stygian 普通房。"}
+            {stygianHint}
           </p>
         )}
       </header>

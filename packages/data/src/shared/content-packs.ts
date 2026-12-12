@@ -15,18 +15,17 @@ export const CONTENT_PACKS = [
   {
     id: "weald",
     name: "Weald",
-    description: "I–III 级普通任务与三位 Boss；Stygian 地点布置待开放",
+    description: "I–III 幕地点战役，含 Hag、Shrieker 和 Brigand Pounder",
   },
   {
     id: "warrens",
     name: "Warrens",
-    description: "I–III 级地点任务数据（15 张）；Swine Prince I、The Flesh I；地点战役出征尚未开放",
+    description: "I–III 幕地点战役，含 Swine Prince、The Flesh 和 Brigand Vvulf",
   },
   {
     id: "cove",
     name: "Cove",
-    description:
-      "I 级普通任务（p001–p005）与 Siren／Shambler／Drowned Crew；II／III 出征与威胁脚本部分 hold",
+    description: "I–III 幕地点战役，含 Siren、Shambler 和 Drowned Crew",
   },
 ] as const;
 

@@ -23,6 +23,7 @@ import { dungeonFlowStep } from "../../tabletop/phase/dungeon-flow-step";
 import { ReplacementHeroActions } from "./replacement-hero-actions";
 import {
   BOSS_ROOM_LABELS,
+  roomDeckSummary,
   ScoutingNavigationButtons,
   ScoutingPendingChoice,
   ScoutingProvisionFieldset,
@@ -219,7 +220,7 @@ export function FormalTabletopScoutingPanel({
                   active.tileId &&
                   !(d.darkest ? d.darkest.ordinaryDeployment : d.monsterPool?.active) && (
                     <button onClick={() => dispatch({ type: "prepareDungeonMonsters" })}>
-                      {d.darkest ? "布置房间怪物" : "从完整 42 张怪物池抽牌并记录部署"}
+                      {d.darkest ? "布置房间怪物" : "抽取怪物并记录部署"}
                     </button>
                   )}
                 {active.tileId && d.darkest?.ordinaryDeployment && (
@@ -371,9 +372,8 @@ export function FormalTabletopScoutingPanel({
                   {stygianCard && " · Stygian"}）
                 </summary>
                 <p>
-                  完整遗迹房间牌池 9 张 · 普通牌堆
-                  {d.roomCards.deck === null ? "尚未洗牌" : `余 ${d.roomCards.deck.length} 张`} ·
-                  印刷页 {printedCard.source.page}
+                  {roomDeckSummary(roomCard.location, d.roomCards.deck)} · 印刷页{" "}
+                  {printedCard.source.page}
                 </p>
                 {active.tileId && selectedTile.status === "matched" && (
                   <p>

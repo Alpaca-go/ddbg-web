@@ -37,6 +37,8 @@ import type { BattleSetup } from "../../../src/shared/battle/battle";
 import { applyCommand, type GameState } from "../../../src/shared/core/command";
 import type { DungeonState } from "../../../src/shared/dungeon/dungeon";
 import { roomEffectFixture } from "../../helpers/room-effects";
+import { ensurePackHooksRegistered } from "../../../src/shared/core/registry";
+import { runPackBeforeFinishTurnStart } from "../../../src/shared/core/encounter-pack-hooks";
 
 function blightStacks(entity: {
   blight: readonly unknown[];
@@ -103,6 +105,21 @@ function warrensBattle(
 }
 
 describe("Warrens 房间效果", () => {
+  it("选中 Warrens 时只在旧版当地战斗拦截回合开始结算", () => {
+    ensurePackHooksRegistered();
+    const legacy = warrensBattle("room:warrens:01", WARRENS_GRID);
+    const other = roomEffectFixture(WARRENS_GRID);
+    const intercept = (state: GameState) =>
+      runPackBeforeFinishTurnStart(
+        { state, events: [] },
+        { actorId: "h0", dead: false, stunned: false, casualtyIds: [] },
+      );
+    expect(intercept(legacy)?.state).toBe(legacy);
+    expect(
+      intercept({ ...other, dungeon: { ...other.dungeon!, contentPacks: ["core", "warrens"] } }),
+    ).toBeNull();
+  });
+
   it.each([1, 2, 3] as const)("12 号房进入橙星区时按 DL %i 受到直接伤口", (level) => {
     const base = warrensBattle("room:warrens:12", WARRENS_GRID, (battle) => ({
       ...battle,

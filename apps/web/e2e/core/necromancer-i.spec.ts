@@ -39,9 +39,9 @@ for (const mode of ["standard", "radiant"] as const) {
     await page.getByRole("button", { name: "抽房间牌并匹配战斗板块", exact: true }).click();
     const deploy = page.getByRole("button", { name: "部署 Necromancer I 战斗", exact: true });
     await expect(deploy).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "从完整 42 张怪物池抽牌并记录部署", exact: true }),
-    ).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "抽取怪物并记录部署", exact: true })).toHaveCount(
+      0,
+    );
     // 错级状态不得展示I级入口；不修改生产准入或存档。
     await page.evaluate(async () => {
       const path = "/src/dungeon-sandbox/store.ts";
