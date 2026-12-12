@@ -130,6 +130,7 @@ export const savedCommandSchema = z.union([
     warrensSwinePrinceII: z.literal(true).optional(),
     warrensSwinePrinceIII: z.literal(true).optional(),
     warrensFleshII: z.literal(true).optional(),
+    warrensFleshIII: z.literal(true).optional(),
     warrensVvulfII: z.literal(true).optional(),
     warrensLevelThreeQuests: z.enum(WARRENS_LEVEL_THREE_QUEST_VERSIONS).optional(),
     warrensLevelTwoQuests: z

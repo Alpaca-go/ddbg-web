@@ -7,6 +7,7 @@ import {
 import {
   FLESH_I_ATTACKS,
   FLESH_II_ATTACKS,
+  FLESH_III_ATTACKS,
 } from "../../../../data/src/warrens/bosses/flesh/flesh-attacks";
 import type { HeroSkillCardView, SkillSegment } from "../../core/heroes/hero-skill";
 import { compileApprovedMonsterEffectPlan } from "../../shared/core/monster-effect-plan";
@@ -22,6 +23,7 @@ const attackRules = [
   ...SWINE_PRINCE_III_ATTACKS,
   ...FLESH_I_ATTACKS,
   ...FLESH_II_ATTACKS,
+  ...FLESH_III_ATTACKS,
   ...VVULF_I_ATTACKS,
   ...VVULF_II_ATTACKS,
 ];

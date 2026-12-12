@@ -7,7 +7,6 @@ import type { MonsterCardView } from "../../../shared/core/monster-skill";
 import { runBossHook } from "../../../core/bosses/hooks";
 import { resolveEncounterBossScriptId } from "../../../core/bosses/encounter-rules";
 import {
-  FLESH_I_HEAD_MONSTER_CARD_ID,
   FLESH_I_ONE_BODY_POOL_ID,
   FLESH_I_ONE_BODY_PART_ORDER,
   FLESH_I_SCRIPT_ID,
@@ -16,8 +15,12 @@ import {
 } from "./flesh-i";
 import { getBossScript } from "../../../core/bosses/registry";
 import { monsterShuffleResist } from "../../../shared/core/monster-defence";
-import { FLESH_II_HEAD_CARD_ID, FLESH_II_SCRIPT_ID, fleshIIPartCardId } from "./flesh-ii";
-import { buildFleshICombatCatalog, buildFleshIICombatCatalog } from "./flesh-i-catalog";
+import { FLESH_II_SCRIPT_ID, FLESH_III_SCRIPT_ID, higherFleshPartCardId } from "./flesh-ii";
+import {
+  buildFleshICombatCatalog,
+  buildFleshIICombatCatalog,
+  buildFleshIIICombatCatalog,
+} from "./flesh-i-catalog";
 import type {
   BossScriptDefinition,
   BossSummonOk,
@@ -96,7 +99,12 @@ export function readFleshIOneBodyPartBattleStartPlan(
   script: BossScriptDefinition,
   part: FleshOneBodyPart,
 ): BossSummonOk["value"] | null {
-  if (script.id !== FLESH_I_SCRIPT_ID && script.id !== FLESH_II_SCRIPT_ID) return null;
+  if (
+    script.id !== FLESH_I_SCRIPT_ID &&
+    script.id !== FLESH_II_SCRIPT_ID &&
+    script.id !== FLESH_III_SCRIPT_ID
+  )
+    return null;
   const result = runBossHook(script, "summon", {
     scriptId: script.id,
     skillSlot: 0,
@@ -120,8 +128,12 @@ function livingMonsters(battle: BattleState) {
   return battle.entities.filter((entity) => entity.side === "monster" && !entity.dead);
 }
 
-function fleshPartCardIds(levelTwo = false): readonly string[] {
-  return FLESH_I_ONE_BODY_PART_ORDER.map(levelTwo ? fleshIIPartCardId : fleshOneBodyPartCardId);
+function fleshPartCardIdAtLevel(part: FleshOneBodyPart, level: 1 | 2 | 3): string {
+  return level === 1 ? fleshOneBodyPartCardId(part) : higherFleshPartCardId(level, part);
+}
+
+function fleshPartCardIds(level: 1 | 2 | 3): readonly string[] {
+  return FLESH_I_ONE_BODY_PART_ORDER.map((part) => fleshPartCardIdAtLevel(part, level));
 }
 
 function readPartCard(battle: BattleState, cardId: string): MonsterCardView | null {
@@ -151,8 +163,8 @@ function stanceAreaId(battle: BattleState, stance: (typeof STANCES)[number]): st
   return hero?.areaId ?? null;
 }
 
-function fleshEntities(battle: BattleState, levelTwo: boolean): readonly BattleEntity[] {
-  const ids = new Set(fleshPartCardIds(levelTwo));
+function fleshEntities(battle: BattleState, level: 1 | 2 | 3): readonly BattleEntity[] {
+  const ids = new Set(fleshPartCardIds(level));
   return livingMonsters(battle).filter(
     (entity) => entity.monsterCardId && ids.has(entity.monsterCardId),
   );
@@ -247,15 +259,24 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
   const d = state.dungeon;
   if (!battle || !d) return { state, events: [] };
   const scriptId = resolveEncounterBossScriptId(state);
-  if (scriptId !== FLESH_I_SCRIPT_ID && scriptId !== FLESH_II_SCRIPT_ID)
+  if (
+    scriptId !== FLESH_I_SCRIPT_ID &&
+    scriptId !== FLESH_II_SCRIPT_ID &&
+    scriptId !== FLESH_III_SCRIPT_ID
+  )
     return { state, events: [] };
   const script = getBossScript(scriptId);
   if (!script) return { state, events: [] };
-  const levelTwo = scriptId === FLESH_II_SCRIPT_ID;
+  const level = scriptId === FLESH_III_SCRIPT_ID ? 3 : scriptId === FLESH_II_SCRIPT_ID ? 2 : 1;
 
   const officialRoom = usesFleshIRoomSetup(state);
   if (officialRoom) {
-    const cards = levelTwo ? buildFleshIICombatCatalog() : buildFleshICombatCatalog();
+    const cards =
+      level === 3
+        ? buildFleshIIICombatCatalog()
+        : level === 2
+          ? buildFleshIICombatCatalog()
+          : buildFleshICombatCatalog();
     const ids = new Set(cards.map((card) => card.id));
     battle = {
       ...battle,
@@ -266,7 +287,7 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
       }),
     };
   }
-  const existing = fleshEntities(battle, levelTwo);
+  const existing = fleshEntities(battle, level);
   if (existing.length >= 4) {
     const synced = withFleshOneBodyPoolState(battle, battle.entities);
     if (synced === battle) return { state, events: [] };
@@ -293,10 +314,7 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
     };
   }
 
-  const headCard = readPartCard(
-    battle,
-    levelTwo ? FLESH_II_HEAD_CARD_ID : FLESH_I_HEAD_MONSTER_CARD_ID,
-  );
+  const headCard = readPartCard(battle, fleshPartCardIdAtLevel("head", level));
   if (!headCard) {
     return {
       state,
@@ -314,7 +332,7 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
   const poolLife = headCard.life;
   const poolWounds = Math.max(...existing.map((entity) => entity.wounds));
   for (const part of FLESH_I_ONE_BODY_PART_ORDER) {
-    const cardId = levelTwo ? fleshIIPartCardId(part) : fleshOneBodyPartCardId(part);
+    const cardId = fleshPartCardIdAtLevel(part, level);
     if (nextBattle.entities.some((entity) => entity.monsterCardId === cardId && !entity.dead)) {
       continue;
     }
@@ -406,7 +424,7 @@ export function applyFleshIOneBodyBattleStart(state: GameState): ApplyResult {
   const withPool = withFleshOneBodyPoolState(
     nextBattle,
     nextBattle.entities.map((entity) =>
-      entity.monsterCardId && fleshPartCardIds(levelTwo).includes(entity.monsterCardId)
+      entity.monsterCardId && fleshPartCardIds(level).includes(entity.monsterCardId)
         ? {
             ...entity,
             oneBodyPoolId: FLESH_I_ONE_BODY_POOL_ID,
@@ -450,5 +468,5 @@ export function applyFleshOneBodyMorphAtRoundStart(state: GameState, round: numb
 }
 
 export function isFleshOneBodyCombatMonsterCardId(cardId: string): boolean {
-  return fleshPartCardIds().includes(cardId) || fleshPartCardIds(true).includes(cardId);
+  return ([1, 2, 3] as const).some((level) => fleshPartCardIds(level).includes(cardId));
 }

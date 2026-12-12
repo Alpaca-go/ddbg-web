@@ -1,7 +1,7 @@
 {
   "schema": "ddbg-warrens-flesh-higher-v0",
-  "combatReady": false,
-  "runtimeReady": false,
+  "combatReady": true,
+  "runtimeReady": true,
   "sources": {
     "combatFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf",
     "combatBack": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_70_120_monsters_medium_BACK.pdf",
@@ -210,7 +210,7 @@
           "types": ["eldritch"],
           "stanceSlots": 1,
           "sharedLife": 155,
-          "speed": 3,
+          "speed": 2,
           "dodge": 3,
           "resistances": ["blight", "bleed"],
           "immunities": ["shuffle"],
@@ -253,7 +253,7 @@
           "types": ["eldritch"],
           "stanceSlots": 1,
           "sharedLife": 155,
-          "speed": 3,
+          "speed": 2,
           "dodge": 3,
           "resistances": ["stun", "bleed"],
           "immunities": ["shuffle"],
@@ -295,7 +295,7 @@
           "types": ["eldritch"],
           "stanceSlots": 1,
           "sharedLife": 155,
-          "speed": 4,
+          "speed": 3,
           "dodge": 4,
           "resistances": ["stun"],
           "immunities": ["shuffle"],
@@ -333,7 +333,7 @@
           "types": ["eldritch"],
           "stanceSlots": 1,
           "sharedLife": 155,
-          "speed": 2,
+          "speed": 3,
           "dodge": 2,
           "resistances": ["blight", "bleed", "debuff"],
           "immunities": ["stun", "shuffle"],
@@ -375,7 +375,8 @@
           "dungeon": {
             "name": "Huge Troubles",
             "subtitle": "Creeping Sickness III",
-            "drawUntilLargeMonster": true
+            "drawUntilLargeMonster": true,
+            "excludeLevelOneLarge": true
           },
           "hamlet": {
             "name": "Creeping Sickness III",

@@ -1,9 +1,13 @@
 import {
   FLESH_I_ATTACKS,
   FLESH_II_ATTACKS,
+  FLESH_III_ATTACKS,
   fleshIContent,
 } from "../../../../../data/src/warrens/bosses/flesh/flesh-attacks";
-import { fleshIIContent } from "../../../../../data/src/warrens/bosses/flesh/flesh-higher";
+import {
+  fleshIIContent,
+  fleshIIIContent,
+} from "../../../../../data/src/warrens/bosses/flesh/flesh-higher";
 import type { HeroSkillCardView, SkillSegment } from "../../../core/heroes/hero-skill";
 import type { MonsterCardView, MonsterSkillView } from "../../../shared/core/monster-skill";
 import { readWarrensMonsterAttack } from "../../monsters/monster-attack";
@@ -48,6 +52,7 @@ function buildHeartHeal(faces: typeof fleshIContent.faces) {
 
 export const fleshHeartI = buildHeartHeal(fleshIContent.faces);
 export const fleshHeartII = buildHeartHeal(fleshIIContent.faces);
+export const fleshHeartIII = buildHeartHeal(fleshIIIContent.faces);
 
 function buildFleshCombatCatalog(
   faces: typeof fleshIContent.faces,
@@ -104,4 +109,8 @@ export function buildFleshICombatCatalog() {
 
 export function buildFleshIICombatCatalog() {
   return buildFleshCombatCatalog(fleshIIContent.faces, FLESH_II_ATTACKS, fleshHeartII);
+}
+
+export function buildFleshIIICombatCatalog() {
+  return buildFleshCombatCatalog(fleshIIIContent.faces, FLESH_III_ATTACKS, fleshHeartIII);
 }

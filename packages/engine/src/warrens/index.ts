@@ -5,7 +5,7 @@ import { registerDungeonBattlePackHooks } from "../shared/core/dungeon-battle-pa
 import type { WarrensRoomTile } from "../../../data/src/warrens/tiles/room-tile-geometry";
 import { ensureSwinePrinceIBossScriptRegistered } from "./bosses/swine-prince/swine-prince-i";
 import { ensureHigherSwinePrinceBossScriptsRegistered } from "./bosses/swine-prince/swine-prince-ii";
-import { ensureFleshIIBossScriptRegistered } from "./bosses/flesh/flesh-ii";
+import { ensureHigherFleshBossScriptsRegistered } from "./bosses/flesh/flesh-ii";
 import { ensureFleshIBossScriptRegistered } from "./bosses/flesh/flesh-i";
 import { finishActiveWarrensBossBattle } from "./bosses/boss-deploy";
 import { continueVvulfGetThem } from "./bosses/vvulf/vvulf-i-summon";
@@ -72,7 +72,7 @@ export function registerWarrensBosses() {
   ensureSwinePrinceIBossScriptRegistered();
   ensureHigherSwinePrinceBossScriptsRegistered();
   ensureFleshIBossScriptRegistered();
-  ensureFleshIIBossScriptRegistered();
+  ensureHigherFleshBossScriptsRegistered();
   ensureVvulfBossScriptsRegistered();
 }
 

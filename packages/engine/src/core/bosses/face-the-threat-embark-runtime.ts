@@ -132,6 +132,7 @@ function faceTheThreatQuestContext(
     | "warrensSwinePrinceII"
     | "warrensSwinePrinceIII"
     | "warrensFleshII"
+    | "warrensFleshIII"
     | "warrensVvulfII"
     | "contentPacks"
   >,
@@ -145,6 +146,7 @@ function faceTheThreatQuestContext(
     ...(d.warrensSwinePrinceII ? { warrensSwinePrinceII: true as const } : {}),
     ...(d.warrensSwinePrinceIII ? { warrensSwinePrinceIII: true as const } : {}),
     ...(d.warrensFleshII ? { warrensFleshII: true as const } : {}),
+    ...(d.warrensFleshIII ? { warrensFleshIII: true as const } : {}),
     ...(d.warrensVvulfII ? { warrensVvulfII: true as const } : {}),
     ...(d.shriekerBossBattles ? { shriekerBossBattles: true as const } : {}),
     ...(d.pounderBossBattles ? { pounderBossBattles: true as const } : {}),
@@ -207,6 +209,7 @@ export function requireFaceTheThreatEmbarkPlanForSandbox(
     | "warrensSwinePrinceII"
     | "warrensSwinePrinceIII"
     | "warrensFleshII"
+    | "warrensFleshIII"
     | "warrensVvulfII"
     | "contentPacks"
   >,

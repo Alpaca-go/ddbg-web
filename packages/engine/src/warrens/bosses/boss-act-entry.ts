@@ -1,6 +1,6 @@
 import type { CampaignLevel } from "../../../../data/src/shared/quests/basic-quests";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
-import { fleshIIBossScript } from "./flesh/flesh-ii";
+import { fleshIIBossScript, fleshIIIBossScript } from "./flesh/flesh-ii";
 import { fleshIBossScript } from "./flesh/flesh-i";
 import { swinePrinceIBossScript } from "./swine-prince/swine-prince-i";
 import type { WarrensBossIdentity } from "../catalog";
@@ -22,7 +22,10 @@ const levelTwoBosses = [
 const bossesByLevel = {
   1: levelOneBosses,
   2: levelTwoBosses,
-  3: [{ identity: "swinePrince", script: swinePrinceIIIBossScript }],
+  3: [
+    { identity: "swinePrince", script: swinePrinceIIIBossScript },
+    { identity: "flesh", script: fleshIIIBossScript },
+  ],
 } as const;
 
 export function warrensCampaignBossesEnabled(

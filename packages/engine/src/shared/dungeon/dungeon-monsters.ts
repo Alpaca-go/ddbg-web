@@ -174,7 +174,7 @@ export function prepareDungeonMonsters(state: GameState): ApplyResult {
     : drumsOfDoomLair(d)
       ? drumsOfDoomSpawn
       : infighting
-        ? infightingSkiver(remainingDeck)
+        ? (infightingSkiver(remainingDeck) ?? infightingSkiver(large?.discarded ?? []))
         : undefined;
   if (infighting && !forcedLair) return refuse("Infighting 的怪物牌堆缺少 Swine Skiver");
   const availableForObjective = !large ? threatDeck.deck : [large.first, ...remainingDeck];
@@ -206,16 +206,19 @@ export function prepareDungeonMonsters(state: GameState): ApplyResult {
   });
   const poolIds = new Set(ids);
   if (placed.type === "refused") return refuse(placed.reason);
+  const discardedByThreat = (large?.discarded ?? []).filter(
+    ({ instanceId }) => instanceId !== forcedLair?.instanceId,
+  );
   const spawned =
     large && (!bait || bait.reinforcementCount > 0)
       ? refillBiggerTroublesSlots(
           placed,
-          large.discarded,
+          discardedByThreat,
           deployment.monsters,
           rng,
           bait ? (card) => card.stanceSlots === 2 || skipSpawn(card) : skipSpawn,
         )
-      : { ...placed, discarded: [...(large?.discarded ?? []), ...placed.discarded], extraRolls: 0 };
+      : { ...placed, discarded: [...discardedByThreat, ...placed.discarded], extraRolls: 0 };
   if (spawned.type === "refused") return refuse(spawned.reason);
   if (!bait && spawned.monsters.reduce((n, m) => n + m.stanceSlots, 0) !== 4)
     return refuse("牌堆未填满四姿态，不提交半场部署");

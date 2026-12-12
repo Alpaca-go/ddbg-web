@@ -1,3 +1,6 @@
+import { fleshIIIContent } from "../../../../data/src/warrens/bosses/flesh/flesh-higher";
+import { readEffectiveBossThreatScriptId } from "../../core/bosses/threat-campaign";
+import { FLESH_III_SCRIPT_ID } from "../bosses/flesh/flesh-ii";
 import { WARRENS_APPROVED_ROOM_CARDS } from "../rooms/room-catalog";
 import type { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
 import { sourcesForContentPacks } from "../../shared/core/content-packs";
@@ -17,7 +20,7 @@ export function warrensBossExpeditionRegion(d: DungeonState, questId: string): "
     d.contentPacks?.includes("warrens") &&
     (d.campaignLevel === 1 ||
       (d.campaignLevel === 2 && (d.warrensSwinePrinceII || d.warrensFleshII || d.warrensVvulfII)) ||
-      (d.campaignLevel === 3 && d.warrensSwinePrinceIII)) &&
+      (d.campaignLevel === 3 && (d.warrensSwinePrinceIII || d.warrensFleshIII))) &&
     questId === FACE_THE_THREAT_QUEST_ID &&
     entry &&
     d.imminentThreatDescriptionCardId === entry.description
@@ -41,7 +44,15 @@ export function nextWarrensExpeditionDecks(
   return {
     battleCatalog: decks.catalog,
     roomCards: { cards: WARRENS_APPROVED_ROOM_CARDS, deck: null, discard: [], active: null },
-    monsterPool: decks.monsterPool,
+    monsterPool: {
+      ...decks.monsterPool,
+      ...(d.campaignLevel === 3 &&
+      d.warrensFleshIII &&
+      readEffectiveBossThreatScriptId(d) === FLESH_III_SCRIPT_ID &&
+      fleshIIIContent.abilities.threats.dungeon.excludeLevelOneLarge
+        ? { warrensExcludeLevelOneLarge: true as const }
+        : {}),
+    },
     curio: { cards: decks.curios, deck: null, discard: [], active: null },
     ...("setAsideRoomCardId" in quest ? { setAsideRoomCardId: quest.setAsideRoomCardId } : {}),
   } satisfies Partial<DungeonState>;

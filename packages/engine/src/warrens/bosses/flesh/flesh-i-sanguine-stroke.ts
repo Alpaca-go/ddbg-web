@@ -5,7 +5,7 @@ import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { finishTurn, nextBattleRoll } from "../../../shared/dungeon/encounter";
 import { FLESH_I_ONE_BODY_POOL_ID } from "./flesh-i";
 import { usesFleshIRoomSetup, withFleshOneBodyPoolState } from "./flesh-i-combat-runtime";
-import { fleshHeartI, fleshHeartII } from "./flesh-i-catalog";
+import { fleshHeartI, fleshHeartII, fleshHeartIII } from "./flesh-i-catalog";
 
 const stances = ["aggressive", "defensive", "ranged", "support"] as const;
 
@@ -15,7 +15,9 @@ export function prepareFleshHeartAction(
   skillSlot: number,
 ): ApplyResult | null {
   const battle = state.battle;
-  const heart = [fleshHeartI, fleshHeartII].find(({ cardId }) => cardId === actor.monsterCardId);
+  const heart = [fleshHeartI, fleshHeartII, fleshHeartIII].find(
+    ({ cardId }) => cardId === actor.monsterCardId,
+  );
   if (
     !battle ||
     !heart ||

@@ -4,8 +4,8 @@ import { warrensFleshIContentSchema } from "./flesh";
 
 export const warrensFleshHigherContentSchema = z.strictObject({
   schema: z.literal("ddbg-warrens-flesh-higher-v0"),
-  combatReady: z.literal(false),
-  runtimeReady: z.literal(false),
+  combatReady: z.literal(true),
+  runtimeReady: z.literal(true),
   sources: warrensFleshIContentSchema.shape.sources,
   cards: z
     .array(
@@ -21,6 +21,7 @@ export const warrensFleshHigherContentSchema = z.strictObject({
               name: z.enum(["Bigger Troubles", "Huge Troubles"]),
               subtitle: z.enum(["Creeping Sickness II", "Creeping Sickness III"]),
               drawUntilLargeMonster: z.literal(true),
+              excludeLevelOneLarge: z.literal(true).optional(),
             }),
             hamlet: z.strictObject({
               name: z.enum(["Creeping Sickness II", "Creeping Sickness III"]),
@@ -40,6 +41,8 @@ export const warrensFleshHigherContentSchema = z.strictObject({
         two.abilities.combatCardId === "boss_ability:warrens:p017" &&
         three.abilities.descriptionCardId === "boss_ability:warrens:p015" &&
         three.abilities.combatCardId === "boss_ability:warrens:p018" &&
+        two.abilities.threats.dungeon.excludeLevelOneLarge === undefined &&
+        three.abilities.threats.dungeon.excludeLevelOneLarge === true &&
         [two, three].every(
           (card) =>
             card.sharedLife === (card.level === 2 ? 123 : 155) &&
@@ -57,4 +60,6 @@ export const warrensFleshHigherContentSchema = z.strictObject({
 
 export type WarrensFleshHigherContent = z.infer<typeof warrensFleshHigherContentSchema>;
 
-export const fleshIIContent = warrensFleshHigherContentSchema.parse(printed).cards[0]!;
+const higherCards = warrensFleshHigherContentSchema.parse(printed).cards;
+export const fleshIIContent = higherCards[0]!;
+export const fleshIIIContent = higherCards[1]!;

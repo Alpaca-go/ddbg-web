@@ -202,6 +202,7 @@ function applyImminentThreatDraw(
     d.warrensSwinePrinceII ||
     d.warrensSwinePrinceIII ||
     d.warrensFleshII ||
+    d.warrensFleshIII ||
     d.warrensVvulfII ||
     d.contentPacks?.includes("cove")
   ) {

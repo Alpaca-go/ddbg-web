@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 /**
- * 一次性生成 Warrens Boss normalized JSON（slice 5）。
- * 数据来源：packages/data/extract/extension/warrens/raw/*.json
+ * 从已核准的 I 级目录和高等级卡面参数生成 Warrens Boss II／III 级目录。
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -10,47 +9,6 @@ import { log } from "node:console";
 
 const dataRoot = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 const outDir = path.join(dataRoot, "normalized/extension/warrens");
-
-const PRINT = "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/";
-const sources = {
-  abilityFront: `${PRINT}DD_EN_WARRENS_CARDS_70_120_Boss_Abilities_FRONT.pdf`,
-  abilityBack: `${PRINT}DD_EN_WARRENS_CARDS_70_120_Boss_Abilities_BACK.pdf`,
-  combatLargeFront: `${PRINT}DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT.pdf`,
-  combatLargeBack: `${PRINT}DD_EN_WARRENS_CARDS_140x140_monster_large_BACK.pdf`,
-  combatMediumFront: `${PRINT}DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf`,
-  combatMediumBack: `${PRINT}DD_EN_WARRENS_CARDS_70_120_monsters_medium_BACK.pdf`,
-};
-
-function stubTile(number, name, deployment) {
-  return {
-    id: `room_tile:warrens:${String(number).padStart(2, "0")}`,
-    rawId: `dungeon_tile:warrens:p${String(number).padStart(3, "0")}`,
-    roomId: `room:warrens:${String(number).padStart(2, "0")}`,
-    location: "warrens",
-    number,
-    name,
-    source: {
-      file: `${PRINT}DD_WARRENS_TILES_FRONT.pdf`,
-      back: `${PRINT}DD_WARRENS_TILES_BACK.pdf`,
-      page: number - 9,
-      face: "front",
-    },
-    geometryVerified: false,
-    geometryComplete: false,
-    usable: false,
-    pendingReview: [
-      "Q-WARRENS-29：Boss 板块几何与 Room+Tile 对照待印核（R-048）；本刀不授予 usable",
-    ],
-    deployment: { printReview: "pending", lootAreas: [], markers: [], ...deployment },
-    areas: [],
-    edges: [],
-    necroticFungusAreas: [],
-    zeroCapacityAreas: [],
-    specialRegions: [],
-    wallNotes: [],
-    unresolvedMarkers: ["dungeon_tile Boss 页序待 Kyries 对照 Warrens Tiles PDF"],
-  };
-}
 
 const swinePrinceI = JSON.parse(fs.readFileSync(path.join(outDir, "swine_prince_i.json"), "utf8"));
 const swineHigher = {
@@ -161,243 +119,108 @@ const swineHigher = {
   ),
 };
 
-function fleshPart(part, level, page, life, speed, skill) {
-  const ids = {
-    head: ["head", "Maws of Life"],
-    bone: ["bone", "Bone Zephyr"],
-    heart: ["heart", "Sanguine Stroke"],
-    butt: ["butt", "Undulating Invasion"],
-  };
-  const [role, defaultName] = ids[part];
-  return {
-    role,
-    rawId: `monster_medium:warrens:p${String(page).padStart(3, "0")}`,
-    face: "front",
-    name: `Flesh ${role[0].toUpperCase()}${role.slice(1)}`,
-    level,
-    types: ["eldritch"],
-    stanceSlots: 1,
-    sharedLife: life,
-    speed,
-    dodge: 0,
-    resistances: [],
-    immunities: [],
-    skills: [{ slot: 1, name: skill?.name ?? defaultName, ...skill }],
-    selection: [{ min: 1, max: 10, slot: 1 }],
-  };
-}
-
-const fleshI = {
-  schema: "ddbg-warrens-flesh-i-v0",
-  combatReady: false,
-  runtimeReady: false,
-  pendingReview: ["Q-WARRENS-31：四部位 morph 表与共享 Life 运行时 hold；仅登记印刷目录"],
-  sources: {
-    combatFront: sources.combatMediumFront,
-    combatBack: sources.combatMediumBack,
-    abilityFront: sources.abilityFront,
-    abilityBack: sources.abilityBack,
-  },
-  oneBodySharedLife: 93,
-  faces: [
-    fleshPart("head", 1, 23, 93, 1, {
-      target: "closest",
-      range: 0,
-      maxTargets: 1,
-      crit: 1,
-      critDamage: 14,
-      accuracy: 9,
-      damage: 8,
-      effects: [{ kind: "pendingIcon", note: "debuff 2t" }],
-    }),
-    fleshPart("bone", 1, 26, 93, 1, {
-      target: "mostStressed",
-      range: 1,
-      maxTargets: 1,
-      crit: 1,
-      critDamage: 6,
-      accuracy: 9,
-      damage: 3,
-      effects: [{ kind: "pendingIcon", note: "debuff 1t" }],
-    }),
-    fleshPart("heart", 1, 29, 93, 1, {
-      target: "closest",
-      range: 2,
-      maxTargets: 2,
-      crit: 2,
-      critDamage: 11,
-      accuracy: 10,
-      damage: 6,
-      effects: [],
-    }),
-    fleshPart("butt", 1, 32, 93, 0, {
-      target: "furthest",
-      range: 1,
-      maxTargets: 1,
-      crit: 1,
-      critDamage: 9,
-      accuracy: 9,
-      damage: 6,
-      effects: [{ kind: "pendingIcon", note: "blight 2t" }],
-    }),
-  ],
-  abilities: {
-    descriptionCardId: "boss_ability:warrens:p013",
-    combatCardId: "boss_ability:warrens:p016",
-    actionsPerRound: 4,
-    ruleSummaries: [
-      "One Body：四部位共享 Life；每部位每轮 1 行动；回合末其余部位向当前部位移动 1 格",
-    ],
-    threats: {
-      dungeon: {
-        name: "Big Troubles I",
-        summary: "Large monster spawn gains Guard 2t",
-        runtimeNote: "recordedOnly",
-      },
-      hamlet: {
-        name: "Creeping Sickness I",
-        summary: "Wounds on unvisited buildings",
-        runtimeNote: "recordedOnly",
-      },
-    },
-    dungeonThreatHigher: {
-      II: { name: "Bigger Troubles II", drawUntilLargeMonster: true, implementDraw: false },
-      III: { name: "Bigger Troubles III", drawUntilLargeMonster: true, implementDraw: false },
-    },
-  },
-  setup: {
-    rule: "Warrens W4",
-    partStances: { head: "aggressive", bone: "defensive", heart: "ranged", butt: "support" },
-    monsterInitiativeCards: 4,
-    heroInitiativeCards: 4,
-  },
-  tile: stubTile(11, "The Flesh", {
-    heroes: { aggressive: "?", defensive: "?", ranged: "?", support: "?" },
-    monsters: { aggressive: "?", defensive: "?", ranged: "?", support: "?" },
-  }),
-};
-
+const fleshI = JSON.parse(fs.readFileSync(path.join(outDir, "flesh_i.json"), "utf8"));
 const fleshHigher = {
   schema: "ddbg-warrens-flesh-higher-v0",
-  combatReady: false,
-  runtimeReady: false,
+  combatReady: true,
+  runtimeReady: true,
   sources: fleshI.sources,
   cards: [
     {
       level: 2,
       sharedLife: 123,
-      faces: [
-        fleshPart("head", 2, 24, 123, 2, {
-          target: "closest",
-          range: 0,
-          maxTargets: 1,
-          crit: 1,
-          critDamage: 17,
-          accuracy: 10,
-          damage: 11,
-          effects: [{ kind: "pendingIcon", note: "debuff 3t" }],
-        }),
-        fleshPart("bone", 2, 27, 123, 2, {
-          target: "mostStressed",
-          range: 1,
-          maxTargets: 1,
-          crit: 1,
-          critDamage: 7,
-          accuracy: 10,
-          damage: 4,
-          effects: [{ kind: "pendingIcon", note: "debuff 1t" }],
-        }),
-        fleshPart("heart", 2, 30, 123, 3, {
-          target: "closest",
-          range: 2,
-          maxTargets: 2,
-          crit: 2,
-          critDamage: 14,
-          accuracy: 11,
-          damage: 7,
-          effects: [],
-        }),
-        fleshPart("butt", 2, 33, 123, 1, {
-          target: "furthest",
-          range: 1,
-          maxTargets: 1,
-          crit: 1,
-          critDamage: 12,
-          accuracy: 10,
-          damage: 8,
-          effects: [{ kind: "pendingIcon", note: "blight 3t" }],
-        }),
+      speeds: [2, 2, 3, 3],
+      dodges: [2, 2, 3, 1],
+      attackValues: [
+        [10, 11, 17],
+        [10, 4, 7],
+        [11, 7, 14],
+        [10, 8, 12],
       ],
-      abilities: {
-        descriptionCardId: "boss_ability:warrens:p014",
-        combatCardId: "boss_ability:warrens:p017",
-        threats: {
-          dungeon: {
-            name: "Bigger Troubles II",
-            drawUntilLargeMonster: true,
-          },
-          hamlet: { name: "Creeping Sickness II", woundsPerUnvisitedBuilding: 2 },
-        },
-      },
+      damageOverTime: 2,
+      descriptionCardId: "boss_ability:warrens:p014",
+      combatCardId: "boss_ability:warrens:p017",
+      dungeonThreat: "Bigger Troubles",
+      hamletThreat: "Creeping Sickness II",
     },
     {
       level: 3,
       sharedLife: 155,
-      faces: [
-        fleshPart("head", 3, 25, 155, 3, {
-          target: "closest",
-          range: 0,
-          maxTargets: 1,
-          crit: 1,
-          critDamage: 22,
-          accuracy: 11,
-          damage: 14,
-          effects: [{ kind: "pendingIcon", note: "debuff 3t" }],
-        }),
-        fleshPart("bone", 3, 28, 155, 3, {
-          target: "mostStressed",
-          range: 1,
-          maxTargets: 1,
-          crit: 1,
-          critDamage: 10,
-          accuracy: 11,
-          damage: 5,
-          effects: [{ kind: "pendingIcon", note: "debuff 1t" }],
-        }),
-        fleshPart("heart", 3, 31, 155, 4, {
-          target: "closest",
-          range: 2,
-          maxTargets: 2,
-          crit: 2,
-          critDamage: 17,
-          accuracy: 12,
-          damage: 9,
-          effects: [],
-        }),
-        fleshPart("butt", 3, 34, 155, 2, {
-          target: "furthest",
-          range: 1,
-          maxTargets: 1,
-          crit: 1,
-          critDamage: 17,
-          accuracy: 11,
-          damage: 10,
-          effects: [{ kind: "pendingIcon", note: "blight 3t" }],
-        }),
+      speeds: [2, 2, 3, 3],
+      dodges: [3, 3, 4, 2],
+      attackValues: [
+        [11, 14, 22],
+        [11, 5, 10],
+        [12, 9, 17],
+        [11, 10, 17],
       ],
+      damageOverTime: 3,
+      descriptionCardId: "boss_ability:warrens:p015",
+      combatCardId: "boss_ability:warrens:p018",
+      dungeonThreat: "Huge Troubles",
+      hamletThreat: "Creeping Sickness III",
+    },
+  ].map(
+    ({
+      level,
+      sharedLife,
+      speeds,
+      dodges,
+      attackValues,
+      damageOverTime,
+      descriptionCardId,
+      combatCardId,
+      dungeonThreat,
+      hamletThreat,
+    }) => ({
+      level,
+      sharedLife,
+      faces: fleshI.faces.map((face, index) => {
+        const [accuracy, amount, criticalAmount] = attackValues[index];
+        const [skill] = face.skills;
+        const healing = skill.rollKind === "heal";
+        return {
+          ...face,
+          rawId: `monster_medium:warrens:p0${23 + level - 1 + index * 3}`,
+          level,
+          sharedLife,
+          speed: speeds[index],
+          dodge: dodges[index],
+          skills: [
+            {
+              ...skill,
+              accuracy,
+              ...(healing
+                ? { heal: amount, critHeal: criticalAmount }
+                : { damage: amount, critDamage: criticalAmount }),
+              effects: skill.effects.map((effect) =>
+                effect.kind === "bleed" || effect.kind === "blight"
+                  ? { ...effect, amount: damageOverTime, duration: 3 }
+                  : effect,
+              ),
+            },
+          ],
+        };
+      }),
       abilities: {
-        descriptionCardId: "boss_ability:warrens:p015",
-        combatCardId: "boss_ability:warrens:p018",
+        descriptionCardId,
+        combatCardId,
         threats: {
           dungeon: {
-            name: "Bigger Troubles III",
+            name: dungeonThreat,
+            subtitle: hamletThreat,
             drawUntilLargeMonster: true,
+            ...(level === 3 ? { excludeLevelOneLarge: true } : {}),
           },
-          hamlet: { name: "Creeping Sickness III", woundsPerUnvisitedBuilding: 3 },
+          hamlet: {
+            name: hamletThreat,
+            subtitle: dungeonThreat,
+            woundsPerUnvisitedBuilding: level,
+          },
         },
       },
-    },
-  ],
+    }),
+  ),
 };
 
 // The reviewed I card supplies the common stance and skill structure.
@@ -484,7 +307,6 @@ const vvulfHigher = {
 fs.mkdirSync(outDir, { recursive: true });
 const files = {
   "swine_prince_higher.json": swineHigher,
-  "flesh_i.json": fleshI,
   "flesh_higher.json": fleshHigher,
   "vvulf_higher.json": vvulfHigher,
 };

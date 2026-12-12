@@ -1,5 +1,12 @@
 # Warrens 开发计划
 
+## 2026-12-12 The Flesh III
+
+- 核对 Warrens Boss Abilities 正反面 p18、中型怪物正面 p25／p28／p31／p34 和 Warrens 规则书第 4 页。11 号房的 Head、Bone、Heart、Butt 共享 155 Life，各行动一次；回合末按 [R-292](../rulings.md#r-292the-flesh-部位的回合末移动) 移动。四部位 Speed 按卡面修正为 2／2／3／3。
+- Huge Troubles 在 Warrens 出征期间移出 I 级大型怪物，每场战斗优先从牌堆抽大型怪物，再按 [R-297](../rulings.md#r-297bigger-troubles-的首只大型怪物与补位) 处理指定怪物和补位。Infighting 若先弃到指定的 Swine Skiver，仍从这次弃牌取回指定实例，避免重复部署或回收。
+- Creeping Sickness III 每日结束给每个未访建筑放 3 个伤口代币。村庄转移若需要死门骰，仍由既有入口拦截。新的 II→III 升幕可抽取尚未击败的 The Flesh III，旧命令保留各自牌池。
+- 已重新生成发布数据，II 级卡面字段一致。按 Kyries 要求，未运行测试、类型检查、lint 或生产构建。下一项是 Brigand Vvulf III。
+
 ## 2026-12-12 Swine Prince III
 
 - 核对 Warrens 大型怪物正面 p7、中型怪物正面 p22、Boss Abilities 正反面 p12，以及 Warrens 规则书第 3 页的专属房部署。10 号房部署 171 Life 的 Prince 与 23 Life 的 Wilbur，三张怪物先攻，Prince 每轮行动两次。Wilbur 受到攻击伤害后，Enraged Destruction 对存活英雄造成 18 点基础伤害，沿用 [R-291](../rulings.md#r-291enraged-destruction-的触发与伤害) 的触发与防护结算。

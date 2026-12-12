@@ -150,7 +150,7 @@ export function QuestSummaryPanel({
                         d.bossLocationSources &&
                         d.locationBossThreats &&
                         d.contentPacks?.includes("warrens")
-                          ? { warrensSwinePrinceIII: true }
+                          ? { warrensSwinePrinceIII: true, warrensFleshIII: true }
                           : {}),
                         ...(d.campaignLevel === 2 &&
                         d.warrensLevelOneQuests &&

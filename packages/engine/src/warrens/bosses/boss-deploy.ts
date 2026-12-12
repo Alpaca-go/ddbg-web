@@ -18,8 +18,12 @@ import { sameJsonValue } from "../../shared/core/stable-json";
 import { isCampaignExpeditionMode } from "../../shared/hamlet/campaign-expedition-mode";
 import { createLootState } from "../../shared/trinkets/loot";
 import { warrensPackSelected, warrensRoomTileBattleAreas } from "../mechanics";
-import { fleshIIBossScript } from "./flesh/flesh-ii";
-import { buildFleshICombatCatalog, buildFleshIICombatCatalog } from "./flesh/flesh-i-catalog";
+import { fleshIIBossScript, fleshIIIBossScript } from "./flesh/flesh-ii";
+import {
+  buildFleshICombatCatalog,
+  buildFleshIICombatCatalog,
+  buildFleshIIICombatCatalog,
+} from "./flesh/flesh-i-catalog";
 import {
   FLESH_I_COMBAT_MONSTER_CARD_ID,
   FLESH_I_DESCRIPTION_ABILITY_CARD_ID,
@@ -79,20 +83,23 @@ const bosses = () =>
       stanceSlots: 1,
       buildCatalog: buildFleshICombatCatalog,
     },
-    {
-      level: 2,
-      script: fleshIIBossScript.id,
-      card: fleshIIBossScript.combatEntry.combatMonsterCardId,
-      description: fleshIIBossScript.combatEntry.descriptionAbilityCardId,
+    ...[
+      { level: 2 as const, script: fleshIIBossScript, buildCatalog: buildFleshIICombatCatalog },
+      { level: 3 as const, script: fleshIIIBossScript, buildCatalog: buildFleshIIICombatCatalog },
+    ].map(({ level, script, buildCatalog }) => ({
+      level,
+      script: script.id,
+      card: script.combatEntry.combatMonsterCardId,
+      description: script.combatEntry.descriptionAbilityCardId,
       room: "room:warrens:11",
       tile: "room_tile:warrens:11",
       entity: "flesh:head",
-      label: fleshIIBossScript.displayName,
-      combatEntry: fleshIIBossScript.combatEntry,
+      label: script.displayName,
+      combatEntry: script.combatEntry,
       stance: fleshOneBodyPartStance("head"),
-      stanceSlots: 1,
-      buildCatalog: buildFleshIICombatCatalog,
-    },
+      stanceSlots: 1 as const,
+      buildCatalog,
+    })),
     {
       level: 1,
       script: SWINE_PRINCE_I_SCRIPT_ID,

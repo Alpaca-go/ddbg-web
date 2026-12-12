@@ -1,6 +1,9 @@
 import type { CampaignLevel } from "../../../data/src/shared/quests/basic-quests";
 import { SWINE_PRINCE_I_DESCRIPTION_ABILITY_CARD_ID } from "./bosses/swine-prince/swine-prince-i";
-import { FLESH_II_DESCRIPTION_CARD_ID } from "./bosses/flesh/flesh-ii";
+import {
+  FLESH_II_DESCRIPTION_CARD_ID,
+  FLESH_III_DESCRIPTION_CARD_ID,
+} from "./bosses/flesh/flesh-ii";
 import { FLESH_I_DESCRIPTION_ABILITY_CARD_ID } from "./bosses/flesh/flesh-i";
 import { vvulfIIContent } from "../../../data/src/warrens/bosses/vvulf/vvulf-higher";
 import { vvulfIContent } from "../../../data/src/warrens/bosses/vvulf/vvulf";
@@ -23,7 +26,7 @@ export const WARRENS_BOSS_DESCRIPTION_CARD_ID: Record<
   flesh: {
     1: FLESH_I_DESCRIPTION_ABILITY_CARD_ID,
     2: FLESH_II_DESCRIPTION_CARD_ID,
-    3: undefined,
+    3: FLESH_III_DESCRIPTION_CARD_ID,
   },
   brigandVvulf: {
     1: vvulfIContent.abilities.descriptionCardId,

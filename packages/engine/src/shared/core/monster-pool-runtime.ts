@@ -35,6 +35,7 @@ export type MonsterPoolDeckState = {
   readonly wealdSourceVersion?: "higher-v1";
   readonly wealdMonsterLevel?: 2 | 3;
   readonly warrensSourceVersion?: WarrensMonsterPoolVersion;
+  readonly warrensExcludeLevelOneLarge?: true;
   readonly monsterDrawScope?: MonsterDrawScope;
   readonly permanentlyRemovedCombatCardIds?: readonly string[];
 };
@@ -70,7 +71,8 @@ export function combatCardIdForPoolInstance(
     pool.coveMonsterLevel !== undefined ||
     pool.wealdSourceVersion !== undefined ||
     pool.wealdMonsterLevel !== undefined ||
-    pool.warrensSourceVersion !== undefined
+    pool.warrensSourceVersion !== undefined ||
+    pool.warrensExcludeLevelOneLarge !== undefined
   )
     return undefined;
   const match = /^monster-deck:p(\d+)$/.exec(instanceId);
@@ -82,7 +84,10 @@ export function combatCardIdForPoolInstance(
 
 /** 保留完整核心来源目录；出征实例由明确地点过滤，不将已选地点全部混池。 */
 function monsterPoolInstances(pool: MonsterPoolDeckState, maxLevel: number) {
-  if (pool.location !== "warrens" && pool.warrensSourceVersion !== undefined)
+  if (
+    pool.location !== "warrens" &&
+    (pool.warrensSourceVersion !== undefined || pool.warrensExcludeLevelOneLarge)
+  )
     throw new Error("其他地点不能携带 Warrens 怪物池版本");
   if (pool.location === undefined || pool.location === "ruins") {
     if (
@@ -105,14 +110,25 @@ function monsterPoolInstances(pool: MonsterPoolDeckState, maxLevel: number) {
       pool.coveMonsterLevel !== undefined ||
       pool.wealdSourceVersion !== undefined ||
       pool.wealdMonsterLevel !== undefined ||
-      (pool.warrensSourceVersion !== undefined && !local)
+      (pool.warrensSourceVersion !== undefined && !local) ||
+      (pool.warrensExcludeLevelOneLarge && local?.level !== 3)
     )
       throw new Error("Warrens 怪物池不能携带扩展地点版本字段");
     const level = local?.level ?? 1;
     if (maxLevel !== level) throw new Error("Warrens 怪物池与出征等级不匹配");
     const core = monsterPoolCatalogSchema.parse(pool.cards);
     const common = warrensCommonMonsterInstances(core, level);
-    return local ? [...common, ...local.cards] : common;
+    const cards = local ? [...common, ...local.cards] : common;
+    if (!pool.warrensExcludeLevelOneLarge) return cards;
+    const levelOneLarge = new Set(
+      core
+        .filter(({ level, stanceSlots }) => level === 1 && stanceSlots === 2)
+        .map(({ combatCardId }) => combatCardId),
+    );
+    for (const card of readWarrensLocalMonsterPool("mixed-v1")?.cards ?? []) {
+      if (card.stanceSlots === 2) levelOneLarge.add(card.cardId);
+    }
+    return cards.filter(({ cardId }) => !levelOneLarge.has(cardId));
   }
   if (pool.location === "cove") {
     const higher = pool.coveSourceVersion === "higher-v1";

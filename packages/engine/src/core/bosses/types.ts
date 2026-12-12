@@ -581,6 +581,7 @@ export type FaceTheThreatQuestContext = {
   readonly warrensSwinePrinceII?: true;
   readonly warrensSwinePrinceIII?: true;
   readonly warrensFleshII?: true;
+  readonly warrensFleshIII?: true;
   readonly warrensVvulfII?: true;
   readonly pounderBossBattles?: true;
   readonly shriekerBossBattles?: true;

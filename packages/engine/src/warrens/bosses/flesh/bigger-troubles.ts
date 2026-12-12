@@ -2,10 +2,11 @@ import { readDungeonBossThreatScript } from "../../../core/bosses/threat-passive
 import { spawnMonsters, type SpawnCard } from "../../../shared/core/spawn";
 import type { Rng } from "../../../shared/core/rng";
 import type { DungeonState } from "../../../shared/dungeon/dungeon";
-import { FLESH_II_SCRIPT_ID } from "./flesh-ii";
+import { FLESH_II_SCRIPT_ID, FLESH_III_SCRIPT_ID } from "./flesh-ii";
 
 export function biggerTroublesActive(dungeon: DungeonState): boolean {
-  return readDungeonBossThreatScript(dungeon)?.id === FLESH_II_SCRIPT_ID;
+  const scriptId = readDungeonBossThreatScript(dungeon)?.id;
+  return scriptId === FLESH_II_SCRIPT_ID || scriptId === FLESH_III_SCRIPT_ID;
 }
 
 /** Warrens 规则书第 4 页：从当前牌堆顶逐张弃到第一张大型怪物。 */

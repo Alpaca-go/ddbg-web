@@ -1,6 +1,6 @@
 import printed from "../../../../normalized/extension/warrens/flesh_i.json";
 import { warrensMonsterAttackSchema } from "../../monsters/monster-rules";
-import { fleshIIContent } from "./flesh-higher";
+import { fleshIIContent, fleshIIIContent } from "./flesh-higher";
 import { warrensFleshIContentSchema } from "./flesh";
 
 export const fleshIContent = warrensFleshIContentSchema.parse(printed);
@@ -42,3 +42,4 @@ function buildFleshAttacks(faces: typeof fleshIContent.faces) {
 
 export const FLESH_I_ATTACKS = buildFleshAttacks(fleshIContent.faces);
 export const FLESH_II_ATTACKS = buildFleshAttacks(fleshIIContent.faces);
+export const FLESH_III_ATTACKS = buildFleshAttacks(fleshIIIContent.faces);
