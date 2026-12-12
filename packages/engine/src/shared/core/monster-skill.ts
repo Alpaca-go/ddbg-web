@@ -587,6 +587,9 @@ function resolveMonsterSkillInternal(
       areaDistance: combat.areaDistance,
       targetsInArea: combat.targetsInArea ?? 1,
       ...(combat.roomAccuracyBonus ? { roomAccuracyBonus: combat.roomAccuracyBonus } : {}),
+      ...(combat.questMonsterCritBonus
+        ? { questMonsterCritBonus: combat.questMonsterCritBonus }
+        : {}),
       ...(combat.light === undefined ? {} : { light: combat.light }),
       ...(combat.ownEffectsApplied ? { ownEffectsApplied: true as const } : {}),
       ...(combat.effectLight === undefined ? {} : { effectLight: combat.effectLight }),
