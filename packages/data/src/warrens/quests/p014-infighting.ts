@@ -4,6 +4,7 @@ export const infightingQuest = {
   id: "quest:warrens:p014",
   name: "Infighting",
   level: 3 as const,
+  lairMonsterCardId: "monster_medium:warrens:p018",
   xpKind: "lair" as const,
   roomsPerXp: 1,
   maxRooms: 3,

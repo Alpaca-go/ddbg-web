@@ -51,6 +51,11 @@ import type { ConditionPool } from "../core/conditions";
 import type { PassiveHero } from "../core/passive-runtime";
 import { triggerDungeonPassive } from "./dungeon-passive";
 import type { TrinketPool } from "../trinkets/trinket-acquisition";
+import {
+  INFIGHTING_REVEAL_OPTION,
+  infightingActive,
+  infightingRevealOptions,
+} from "../../warrens/quests/p014-infighting";
 import { leaveDungeon } from "./dungeon-exit";
 import type { DungeonQuestSummary } from "../../../../data/src/shared/quest-summary";
 import {
@@ -776,7 +781,29 @@ export function applyDungeonCommand(
         events: [...passive.events, ...scouted.events, ...torchDrop.events],
       };
     }
-    return finish(
+    const infighting = infightingActive(d) && d.pending.id.startsWith("dungeon-route:");
+    if (infighting && command.optionId.startsWith(INFIGHTING_REVEAL_OPTION)) {
+      const roomId = command.optionId.slice(INFIGHTING_REVEAL_OPTION.length);
+      return finish(
+        {
+          ...d,
+          decision: d.decision + 1,
+          rooms: d.rooms.map((room) => (room.id === roomId ? { ...room, revealed: true } : room)),
+          pending: {
+            ...d.pending,
+            id: `dungeon-route:${d.decision}`,
+            options: d.pending.options.filter(({ id }) => !id.startsWith(INFIGHTING_REVEAL_OPTION)),
+          },
+        },
+        `Infighting：已揭示 ${roomId}，请选择路线`,
+      );
+    }
+    const revealedLair =
+      infighting &&
+      d.rooms.some(
+        ({ id, kind, revealed }) => id === command.optionId && kind === "lair" && revealed,
+      );
+    const chosen = finish(
       {
         ...d,
         pending: null,
@@ -787,14 +814,19 @@ export function applyDungeonCommand(
         exploration: {
           from: d.position,
           to: command.optionId,
-          dicePerHero: (d.mode === "radiant" ? 1 : 2) - (d.scoutBonus ? 1 : 0),
+          dicePerHero: revealedLair ? 0 : (d.mode === "radiant" ? 1 : 2) - (d.scoutBonus ? 1 : 0),
+          ...(revealedLair ? { rolls: [] } : {}),
         },
       },
-      "下一段探索已选定，等待危险结算；队伍尚未移动",
+      revealedLair
+        ? "Infighting：直接进入已揭示的巢穴"
+        : "下一段探索已选定，等待危险结算；队伍尚未移动",
     );
+    return revealedLair ? continueDungeonExploration(chosen) : chosen;
   }
   if (d.pending) return refuse("请先完成待选决定");
   if (command.type === "scoutDungeon") {
+    if (infightingActive(d)) return refuse("Infighting 禁止侦察，请在选路线时揭示一间相邻房");
     if (d.mustLeaveRoomId === d.position) return refuse("第四轮撤退后须先离开房间");
     if (d.layout.nodes.find((n) => n.id === d.position)?.kind !== "room")
       return refuse("仅房间节点允许侦察；灰点和起点不允许");
@@ -826,7 +858,10 @@ export function applyDungeonCommand(
       pending: {
         id: `dungeon-route:${d.decision}`,
         prompt: "选择下一段探索（选定后掷骰，逐英雄结算）",
-        options: routes.map((id) => ({ id, label: id })),
+        options: [
+          ...infightingRevealOptions(d, routes),
+          ...routes.map((id) => ({ id, label: id })),
+        ],
       },
     },
     "等待选择相邻节点",

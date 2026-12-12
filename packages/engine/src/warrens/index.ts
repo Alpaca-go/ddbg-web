@@ -57,6 +57,7 @@ import {
   prepareBaitThemOutBattleCatalog,
   recordBaitThemOutKill,
 } from "./quests/p008-bait-them-out";
+import { applyInfightingInitiative } from "./quests/p014-infighting";
 import { alphaSwineLair, alphaSwineSpawn } from "./quests/p012-alpha-swine";
 import { applyANewBreedConditionImmunity } from "./quests/p010-a-new-breed";
 
@@ -125,7 +126,7 @@ export function registerWarrensPackHooks(): void {
     },
     afterFirstRoundDeckDealt: (state) =>
       applyVvulfBrigandThreat(
-        applyWarrensFoulThroneBattleStart(state),
+        applyInfightingInitiative(applyWarrensFoulThroneBattleStart(state)),
         state.battle?.entities.flatMap(({ side, dead, monsterCardId }) =>
           side === "monster" && !dead && monsterCardId ? [monsterCardId] : [],
         ) ?? [],

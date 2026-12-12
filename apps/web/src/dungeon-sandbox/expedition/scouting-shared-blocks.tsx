@@ -194,12 +194,14 @@ export function ScoutingNavigationButtons({
   const d = game.dungeon!;
   return (
     <>
-      <button
-        disabled={!!pendingChoice || d.phase !== "ready" || d.mustLeaveRoomId === d.position}
-        onClick={() => dispatch({ type: "scoutDungeon" })}
-      >
-        侦察
-      </button>{" "}
+      {!(questId === "quest:warrens:p014" && d.warrensLevelThreeQuests) && (
+        <button
+          disabled={!!pendingChoice || d.phase !== "ready" || d.mustLeaveRoomId === d.position}
+          onClick={() => dispatch({ type: "scoutDungeon" })}
+        >
+          侦察
+        </button>
+      )}{" "}
       <button
         disabled={!!pendingChoice || d.phase !== "ready"}
         onClick={() => dispatch({ type: "beginDungeonExploration" })}
