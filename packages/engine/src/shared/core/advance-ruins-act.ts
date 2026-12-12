@@ -23,6 +23,7 @@ export function advanceRuinsAct(
   warrensLevelThreeQuests?: WarrensLevelThreeQuestVersion,
   warrensSwinePrinceIII?: true,
   warrensFleshIII?: true,
+  warrensVvulfIII?: true,
 ): ApplyResult {
   const readiness = readRuinsActTransitionReadiness(state);
   if (readiness.kind === "blocked") return rejectBattleCommand(state, readiness.reason);
@@ -44,7 +45,7 @@ export function advanceRuinsAct(
   )
     return rejectBattleCommand(state, "Warrens II 级任务需要已启用 Warrens 正式任务的 I→II 升幕");
   if (
-    (warrensSwinePrinceIII || warrensFleshIII) &&
+    (warrensSwinePrinceIII || warrensFleshIII || warrensVvulfIII) &&
     (readiness.plan.toLevel !== 3 ||
       !d.locationBossThreats ||
       !d.bossLocationSources ||
@@ -113,6 +114,7 @@ export function advanceRuinsAct(
         ...(warrensFleshII ? { warrensFleshII } : {}),
         ...(warrensFleshIII ? { warrensFleshIII } : {}),
         ...(warrensVvulfII ? { warrensVvulfII } : {}),
+        ...(warrensVvulfIII ? { warrensVvulfIII } : {}),
       },
     },
     { type: "drawImminentThreatAfterActAdvance" },

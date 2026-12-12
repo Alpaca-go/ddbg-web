@@ -75,6 +75,7 @@ export type BossQuestScriptContext = {
   readonly warrensFleshII?: true;
   readonly warrensFleshIII?: true;
   readonly warrensVvulfII?: true;
+  readonly warrensVvulfIII?: true;
   readonly campaignLevel?: CampaignLevel;
   readonly activeBossThreatScriptId?: BossScriptId;
   readonly imminentThreatDescriptionCardId?: string;
@@ -97,13 +98,14 @@ export function resolveBossScriptIdForQuest(
         context?.warrensFleshII ||
         context?.warrensVvulfII ||
         context?.warrensSwinePrinceIII ||
-        context?.warrensFleshIII) &&
+        context?.warrensFleshIII ||
+        context?.warrensVvulfIII) &&
       context.contentPacks?.includes("warrens")
     ) {
       const enabled = {
         flesh: level === 2 ? context.warrensFleshII : context.warrensFleshIII,
         swinePrince: level === 2 ? context.warrensSwinePrinceII : context.warrensSwinePrinceIII,
-        brigandVvulf: level === 2 && context.warrensVvulfII,
+        brigandVvulf: level === 2 ? context.warrensVvulfII : context.warrensVvulfIII,
       };
       const active = context.activeBossThreatScriptId;
       const warrens = active && warrensBossActEntry(active, level);

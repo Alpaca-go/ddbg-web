@@ -42,7 +42,6 @@ const vvulfTowerShieldSkillSchema = z.strictObject({
 });
 
 const vvulfSkillSchema = z.union([vvulfCombatSkillSchema, vvulfTowerShieldSkillSchema]);
-const pendingIcon = z.strictObject({ kind: z.literal("pendingIcon"), note: z.string().min(1) });
 
 export const vvulfFaceSchema = z.strictObject({
   role: z.literal("vvulf"),
@@ -63,19 +62,6 @@ export const vvulfFaceSchema = z.strictObject({
   immunities: z.tuple([z.literal("stun"), z.literal("shuffle")]),
   skills: z.array(vvulfSkillSchema).length(3),
   stanceGroups: monsterStanceGroupsSchema,
-});
-
-export const warrensVvulfHigherFaceSchema = vvulfFaceSchema.extend({
-  skills: z
-    .array(
-      z.union([
-        vvulfCombatSkillSchema.extend({
-          effects: z.array(z.union([stunEffect, stressEffect, pendingIcon])),
-        }),
-        vvulfTowerShieldSkillSchema.extend({ targetEffects: z.array(pendingIcon).min(1) }),
-      ]),
-    )
-    .length(3),
 });
 
 export const warrensVvulfIContentSchema = z.strictObject({

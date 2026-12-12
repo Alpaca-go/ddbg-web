@@ -126,8 +126,8 @@
     },
     {
       "level": 3,
-      "combatReady": false,
-      "runtimeReady": false,
+      "combatReady": true,
+      "runtimeReady": true,
       "faces": [
         {
           "role": "vvulf",
@@ -157,10 +157,6 @@
                 {
                   "kind": "stun",
                   "duration": 1
-                },
-                {
-                  "kind": "pendingIcon",
-                  "note": "Summon Raider + Barrel O'Bombs（待确认）"
                 }
               ],
               "requiredStances": ["aggressive", "defensive", "ranged", "support"]
@@ -175,13 +171,7 @@
                   "duration": 1
                 }
               ],
-              "requiredStances": ["aggressive", "defensive", "ranged"],
-              "targetEffects": [
-                {
-                  "kind": "pendingIcon",
-                  "note": "Summon Raider（待确认）"
-                }
-              ]
+              "requiredStances": ["aggressive", "defensive", "ranged"]
             },
             {
               "slot": 3,
@@ -233,23 +223,20 @@
       "abilities": {
         "descriptionCardId": "boss_ability:warrens:p003",
         "combatCardId": "boss_ability:warrens:p006",
+        "actionsPerRound": 2,
         "barrelOBombs": {
           "removeAndDamage": 20
         },
-        "reinforcements": {
-          "fusilierCard": "Brigand Raider",
-          "listedInAbility": true
-        },
+        "summonCardId": "monster_medium:p056",
         "threats": {
           "dungeon": {
             "name": "Brigand Onslaught",
-            "subtitle": "Stolen Material III",
-            "recordedOnly": true
+            "markDuration": 3,
+            "debuffDuration": 2
           },
           "hamlet": {
             "name": "Stolen Material III",
-            "subtitle": "Brigand Onslaught",
-            "recordedOnly": true
+            "upgradeGoldIncrease": 10
           }
         }
       }

@@ -46,8 +46,10 @@ import {
 import {
   buildVvulfICombatCatalog,
   buildVvulfIICombatCatalog,
+  buildVvulfIIICombatCatalog,
   vvulfIBossScript,
   vvulfIIBossScript,
+  vvulfIIIBossScript,
 } from "./vvulf/vvulf-i";
 
 const bosses = () =>
@@ -55,6 +57,7 @@ const bosses = () =>
     ...[
       { level: 1 as const, script: vvulfIBossScript, buildCatalog: buildVvulfICombatCatalog },
       { level: 2 as const, script: vvulfIIBossScript, buildCatalog: buildVvulfIICombatCatalog },
+      { level: 3 as const, script: vvulfIIIBossScript, buildCatalog: buildVvulfIIICombatCatalog },
     ].map(({ level, script, buildCatalog }) => ({
       level,
       script: script.id,

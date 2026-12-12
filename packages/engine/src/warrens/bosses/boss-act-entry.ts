@@ -4,7 +4,7 @@ import { fleshIIBossScript, fleshIIIBossScript } from "./flesh/flesh-ii";
 import { fleshIBossScript } from "./flesh/flesh-i";
 import { swinePrinceIBossScript } from "./swine-prince/swine-prince-i";
 import type { WarrensBossIdentity } from "../catalog";
-import { vvulfIBossScript, vvulfIIBossScript } from "./vvulf/vvulf-i";
+import { vvulfIBossScript, vvulfIIBossScript, vvulfIIIBossScript } from "./vvulf/vvulf-i";
 import { swinePrinceIIBossScript, swinePrinceIIIBossScript } from "./swine-prince/swine-prince-ii";
 
 const levelOneBosses = [
@@ -25,6 +25,7 @@ const bossesByLevel = {
   3: [
     { identity: "swinePrince", script: swinePrinceIIIBossScript },
     { identity: "flesh", script: fleshIIIBossScript },
+    { identity: "brigandVvulf", script: vvulfIIIBossScript },
   ],
 } as const;
 

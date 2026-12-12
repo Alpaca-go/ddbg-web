@@ -1,4 +1,7 @@
-import { vvulfIIContent } from "../../../../../data/src/warrens/bosses/vvulf/vvulf-higher";
+import {
+  vvulfIIContent,
+  vvulfIIIContent,
+} from "../../../../../data/src/warrens/bosses/vvulf/vvulf-higher";
 import { vvulfIContent } from "../../../../../data/src/warrens/bosses/vvulf/vvulf";
 import { readEffectiveBossThreatScriptId } from "../../../core/bosses/threat-campaign";
 import { applyBattleSkillStatuses } from "../../../shared/battle/battle-skill-status";
@@ -11,6 +14,7 @@ import { readExpeditionRoomRegion } from "../../../shared/dungeon/expedition-roo
 export const VVULF_I_SCRIPT_ID = "boss:warrens:brigandVvulf:1" as const;
 
 export const VVULF_II_SCRIPT_ID = "boss:warrens:brigandVvulf:2" as const;
+export const VVULF_III_SCRIPT_ID = "boss:warrens:brigandVvulf:3" as const;
 
 function readVvulfThreat(d: DungeonState) {
   const level = d.campaignLevel ?? 1;
@@ -19,8 +23,11 @@ function readVvulfThreat(d: DungeonState) {
       ? vvulfIContent.abilities
       : level === 2 && d.warrensVvulfII
         ? vvulfIIContent.abilities
-        : undefined;
-  const scriptId = level === 1 ? VVULF_I_SCRIPT_ID : VVULF_II_SCRIPT_ID;
+        : level === 3 && d.warrensVvulfIII
+          ? vvulfIIIContent.abilities
+          : undefined;
+  const scriptId =
+    level === 1 ? VVULF_I_SCRIPT_ID : level === 2 ? VVULF_II_SCRIPT_ID : VVULF_III_SCRIPT_ID;
   return abilities &&
     d.imminentThreatDescriptionCardId === abilities.descriptionCardId &&
     readEffectiveBossThreatScriptId(d) === scriptId

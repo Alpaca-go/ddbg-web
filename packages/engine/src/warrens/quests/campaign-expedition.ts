@@ -20,7 +20,8 @@ export function warrensBossExpeditionRegion(d: DungeonState, questId: string): "
     d.contentPacks?.includes("warrens") &&
     (d.campaignLevel === 1 ||
       (d.campaignLevel === 2 && (d.warrensSwinePrinceII || d.warrensFleshII || d.warrensVvulfII)) ||
-      (d.campaignLevel === 3 && (d.warrensSwinePrinceIII || d.warrensFleshIII))) &&
+      (d.campaignLevel === 3 &&
+        (d.warrensSwinePrinceIII || d.warrensFleshIII || d.warrensVvulfIII))) &&
     questId === FACE_THE_THREAT_QUEST_ID &&
     entry &&
     d.imminentThreatDescriptionCardId === entry.description

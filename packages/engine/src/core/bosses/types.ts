@@ -583,6 +583,7 @@ export type FaceTheThreatQuestContext = {
   readonly warrensFleshII?: true;
   readonly warrensFleshIII?: true;
   readonly warrensVvulfII?: true;
+  readonly warrensVvulfIII?: true;
   readonly pounderBossBattles?: true;
   readonly shriekerBossBattles?: true;
   readonly questId: BasicQuestId;

@@ -1,5 +1,9 @@
 import type { CampaignLevel } from "../../../../data/src/shared/quests/basic-quests";
-import { vvulfIBossScript, vvulfIIBossScript } from "../../warrens/bosses/vvulf/vvulf-i";
+import {
+  vvulfIBossScript,
+  vvulfIIBossScript,
+  vvulfIIIBossScript,
+} from "../../warrens/bosses/vvulf/vvulf-i";
 import { bossEnabledForPacks, type ContentPackId } from "../../../../data/src/shared/content-packs";
 import { ensureCoreBossScriptsRegistered } from "./necromancer/necromancer-i";
 import {
@@ -191,6 +195,8 @@ function resolveAnyScriptIdForDescriptionCard(descriptionCardId: string): BossSc
     return vvulfIBossScript.id;
   if (descriptionCardId === vvulfIIBossScript.combatEntry.descriptionAbilityCardId)
     return vvulfIIBossScript.id;
+  if (descriptionCardId === vvulfIIIBossScript.combatEntry.descriptionAbilityCardId)
+    return vvulfIIIBossScript.id;
   if (descriptionCardId === NECROMANCER_I_DESCRIPTION_ABILITY_CARD_ID) {
     return NECROMANCER_I_SCRIPT_ID;
   }

@@ -204,6 +204,7 @@ function applyImminentThreatDraw(
     d.warrensFleshII ||
     d.warrensFleshIII ||
     d.warrensVvulfII ||
+    d.warrensVvulfIII ||
     d.contentPacks?.includes("cove")
   ) {
     ensureCampaignBossScriptsRegistered(d.contentPacks);

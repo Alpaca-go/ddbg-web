@@ -259,8 +259,8 @@ const vvulfHigher = {
     },
     {
       level: 3,
-      combatReady: false,
-      runtimeReady: false,
+      combatReady: true,
+      runtimeReady: true,
       faces: [
         {
           ...vvulfI.faces[0],
@@ -268,36 +268,20 @@ const vvulfHigher = {
           level: 3,
           life: 111,
           dodge: 2,
-          skills: vvulfI.faces[0].skills.map((s) => {
-            const summonRaider = { kind: "pendingIcon", note: "Summon Raider（待确认）" };
-            if (s.slot === 2) return { ...s, targetEffects: [summonRaider] };
-            const effects =
-              s.slot === 1
-                ? [
-                    ...s.effects,
-                    { ...summonRaider, note: "Summon Raider + Barrel O'Bombs（待确认）" },
-                  ]
-                : s.effects;
-            return { ...s, critDamage: 6, damage: 3, accuracy: 12, effects };
-          }),
+          skills: vvulfI.faces[0].skills.map((s) =>
+            s.slot === 2 ? s : { ...s, critDamage: 6, damage: 3, accuracy: 12 },
+          ),
         },
       ],
       abilities: {
         descriptionCardId: "boss_ability:warrens:p003",
         combatCardId: "boss_ability:warrens:p006",
+        actionsPerRound: 2,
         barrelOBombs: { removeAndDamage: 20 },
-        reinforcements: { fusilierCard: "Brigand Raider", listedInAbility: true },
+        summonCardId: "monster_medium:p056",
         threats: {
-          dungeon: {
-            name: "Brigand Onslaught",
-            subtitle: "Stolen Material III",
-            recordedOnly: true,
-          },
-          hamlet: {
-            name: "Stolen Material III",
-            subtitle: "Brigand Onslaught",
-            recordedOnly: true,
-          },
+          dungeon: { name: "Brigand Onslaught", markDuration: 3, debuffDuration: 2 },
+          hamlet: { name: "Stolen Material III", upgradeGoldIncrease: 10 },
         },
       },
     },

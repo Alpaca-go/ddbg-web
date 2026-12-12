@@ -5,7 +5,10 @@ import {
   FLESH_III_DESCRIPTION_CARD_ID,
 } from "./bosses/flesh/flesh-ii";
 import { FLESH_I_DESCRIPTION_ABILITY_CARD_ID } from "./bosses/flesh/flesh-i";
-import { vvulfIIContent } from "../../../data/src/warrens/bosses/vvulf/vvulf-higher";
+import {
+  vvulfIIContent,
+  vvulfIIIContent,
+} from "../../../data/src/warrens/bosses/vvulf/vvulf-higher";
 import { vvulfIContent } from "../../../data/src/warrens/bosses/vvulf/vvulf";
 import {
   SWINE_PRINCE_II_DESCRIPTION_CARD_ID,
@@ -31,7 +34,7 @@ export const WARRENS_BOSS_DESCRIPTION_CARD_ID: Record<
   brigandVvulf: {
     1: vvulfIContent.abilities.descriptionCardId,
     2: vvulfIIContent.abilities.descriptionCardId,
-    3: undefined,
+    3: vvulfIIIContent.abilities.descriptionCardId,
   },
 };
 

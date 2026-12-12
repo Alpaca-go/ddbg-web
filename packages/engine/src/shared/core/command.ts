@@ -460,6 +460,7 @@ type BaseCommand =
       readonly warrensFleshII?: true | undefined;
       readonly warrensFleshIII?: true | undefined;
       readonly warrensVvulfII?: true | undefined;
+      readonly warrensVvulfIII?: true | undefined;
       readonly warrensLevelTwoQuests?: WarrensLevelTwoQuestVersion | undefined;
       readonly warrensLevelThreeQuests?: WarrensLevelThreeQuestVersion | undefined;
     }
@@ -763,6 +764,7 @@ function dispatchCommand(
       command.warrensLevelThreeQuests,
       command.warrensSwinePrinceIII,
       command.warrensFleshIII,
+      command.warrensVvulfIII,
     );
   if (command.type === "enterDarkestDungeon") return enterDarkestDungeon(state);
   if (command.type === "establishImminentThreat") return establishImminentThreat(state, command);

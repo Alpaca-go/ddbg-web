@@ -9,7 +9,7 @@ import {
   warrensBossThreatDescriptionCards,
   warrensCampaignBossesEnabled,
 } from "../../warrens/bosses/boss-act-entry";
-import { vvulfIIBossScript } from "../../warrens/bosses/vvulf/vvulf-i";
+import { vvulfIIBossScript, vvulfIIIBossScript } from "../../warrens/bosses/vvulf/vvulf-i";
 import {
   FLESH_II_DESCRIPTION_CARD_ID,
   FLESH_III_DESCRIPTION_CARD_ID,
@@ -58,6 +58,7 @@ export type LocationThreatPoolContext = Pick<
   | "warrensFleshII"
   | "warrensFleshIII"
   | "warrensVvulfII"
+  | "warrensVvulfIII"
 >;
 
 /** 地点战役升幕按各包已接通的等级抽威胁。 */
@@ -154,6 +155,8 @@ export function locationThreatPool(
       pool.push(SWINE_PRINCE_III_DESCRIPTION_CARD_ID);
     if (level === 3 && d.warrensFleshIII && !defeated.includes("flesh"))
       pool.push(FLESH_III_DESCRIPTION_CARD_ID);
+    if (level === 3 && d.warrensVvulfIII && !defeated.includes("brigandVvulf"))
+      pool.push(vvulfIIIBossScript.combatEntry.descriptionAbilityCardId);
   }
   return pool;
 }

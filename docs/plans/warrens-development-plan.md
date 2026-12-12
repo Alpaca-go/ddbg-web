@@ -1,5 +1,11 @@
 # Warrens 开发计划
 
+## 2026-12-12 Brigand Vvulf III
+
+- 核对 Warrens 大型怪物正面 p4 和 Boss Abilities 正反面 p6。按 Warrens 规则书第 3 页，12 号房由 111 Life、2 Dodge 的 Vvulf 从进攻姿态独自开战，每轮行动两次。Get Them! 与 Tower Shield 召唤核心包 III 级 Brigand Raider，Time’s Up! 的炸药桶对同区角色造成 20 点基础伤害。召唤时序、空间与落空处理沿用 [R-293](../rulings.md#r-293brigand-vvulf-i-的-get-them-召唤)。
+- Brigand Onslaught 沿用 [R-294](../rulings.md#r-294brigand-ambush-i-的生成批次) 的 Brigand 范围和生成批次，对每名存活英雄施加 Mark 3t 与 Debuff 2t。进入 Boss 战后停用。Stolen Material III 使村庄建筑升级加价 10 金币。
+- 新 II→III 升幕支持三位 Warrens III 级 Boss，已击败的对应身份从威胁池移除。旧升幕命令各自保留原牌池。数据已重新生成，II 级卡面字段一致。按 Kyries 要求，未运行测试、类型检查、lint 或生产构建。下一项是 Warrens Stygian 普通房替换。
+
 ## 2026-12-12 The Flesh III
 
 - 核对 Warrens Boss Abilities 正反面 p18、中型怪物正面 p25／p28／p31／p34 和 Warrens 规则书第 4 页。11 号房的 Head、Bone、Heart、Butt 共享 155 Life，各行动一次；回合末按 [R-292](../rulings.md#r-292the-flesh-部位的回合末移动) 移动。四部位 Speed 按卡面修正为 2／2／3／3。

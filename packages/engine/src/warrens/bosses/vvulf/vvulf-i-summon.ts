@@ -1,4 +1,7 @@
-import { vvulfIIContent } from "../../../../../data/src/warrens/bosses/vvulf/vvulf-higher";
+import {
+  vvulfIIContent,
+  vvulfIIIContent,
+} from "../../../../../data/src/warrens/bosses/vvulf/vvulf-higher";
 import {
   canVvulfSummonBrigand,
   vvulfIContent,
@@ -28,16 +31,17 @@ export function readVvulfRoomContent(state: GameState) {
     return undefined;
   if (dungeon.campaignLevel === 1) return vvulfIContent;
   if (dungeon.campaignLevel === 2 && dungeon.warrensVvulfII) return vvulfIIContent;
+  if (dungeon.campaignLevel === 3 && dungeon.warrensVvulfIII) return vvulfIIIContent;
   return undefined;
 }
 
-export function vvulfSummonEntityId(level: 1 | 2, entityCount: number): string {
-  return `vvulf:${level === 1 ? "fusilier" : "cutthroat"}:${entityCount}`;
+export function vvulfSummonEntityId(level: 1 | 2 | 3, entityCount: number): string {
+  return `vvulf:${level === 1 ? "fusilier" : level === 2 ? "cutthroat" : "raider"}:${entityCount}`;
 }
 
 export function summonVvulfBrigand(
   state: GameState,
-  level: 1 | 2,
+  level: 1 | 2 | 3,
   cardId: string,
   options: Rulebook31SummonOptions,
 ): ApplyResult {
@@ -50,14 +54,16 @@ export function summonVvulfBrigand(
 export function applyVvulfGetThemSummon(
   result: ApplyResult,
   targetAreaId: string,
-  level: 1 | 2,
+  level: 1 | 2 | 3,
 ): ApplyResult {
   const { state } = result;
   const battle = state.battle!;
   const cardId =
-    level === 2
-      ? vvulfIIContent.abilities.summonCardId
-      : vvulfIContent.abilities.getThem.fusilierCardId;
+    level === 3
+      ? vvulfIIIContent.abilities.summonCardId
+      : level === 2
+        ? vvulfIIContent.abilities.summonCardId
+        : vvulfIContent.abilities.getThem.fusilierCardId;
   if (!battle.areas.some(({ id }) => id === targetAreaId))
     return rejectBattleCommand(state, "Get Them! 缺少选中的目标区域");
 
