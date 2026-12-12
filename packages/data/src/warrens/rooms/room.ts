@@ -5,11 +5,11 @@ export const WARRENS_ROOM_FRONT =
 export const WARRENS_ROOM_BACK =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_BACK.pdf";
 
-/** normalized 数据层仅登记印刷裁定摘要与绑定进度；引擎接线以 `room-effect-catalog` 为准。 */
+/** 房间规则在 `room-effect-catalog` 定义，此处记录已发布的绑定状态。 */
 const verifiedEffectSchema = z.strictObject({
   summary: z.string().min(1),
-  runtimeReady: z.literal(false),
-  effectAreaBinding: z.enum(["pending", "partial", "confirmed"]),
+  runtimeReady: z.literal(true),
+  effectAreaBinding: z.literal("confirmed"),
 });
 
 const sourceSchema = z.strictObject({

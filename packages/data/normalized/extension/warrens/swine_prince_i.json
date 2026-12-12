@@ -1,12 +1,8 @@
 {
   "schema": "ddbg-warrens-swine-prince-i-v0",
-  "combatReady": false,
-  "runtimeReady": false,
-  "pendingReview": [
-    "印刷 Wilbur 姿态标 Range，引擎 hold 仍映射 support；数据层记录 ranged，不修改 engine",
-    "Enraged Destruction / Mark 图标化效果 combatReady 待批",
-    "规则书 Swine Prince 先攻 3 张；引擎 hold 仍登记 printedInitiativeCards: 2"
-  ],
+  "combatReady": true,
+  "runtimeReady": true,
+  "pendingReview": [],
   "sources": {
     "combatFront": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT.pdf",
     "combatBack": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_140x140_monster_large_BACK.pdf",
@@ -175,7 +171,7 @@
     "actionsPerRound": 2,
     "ruleSummaries": [
       "ACTIONS / Round: 2",
-      "Enraged Destruction：Wilbur 受伤后 Prince 对全体英雄反噬 6（图标待核实）"
+      "Enraged Destruction：Wilbur 受到攻击伤害后，场上的 Prince 对每名存活英雄造成 6 点基础伤害。"
     ],
     "threats": {
       "dungeon": {
@@ -195,50 +191,11 @@
     "rule": "Warrens rules p3",
     "princeStance": "aggressive",
     "wilburStance": "ranged",
-    "wilburEngineStanceHold": "support",
     "monsterInitiativeCards": 3,
     "heroInitiativeCards": 4
   },
   "tile": {
     "id": "room_tile:warrens:10",
-    "rawId": "dungeon_tile:warrens:p010",
-    "roomId": "room:warrens:10",
-    "location": "warrens",
-    "number": 10,
-    "name": "Swine Prince",
-    "source": {
-      "file": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_WARRENS_TILES_FRONT.pdf",
-      "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_WARRENS_TILES_BACK.pdf",
-      "page": 1,
-      "face": "front"
-    },
-    "geometryVerified": false,
-    "geometryComplete": false,
-    "usable": false,
-    "pendingReview": ["Boss 板块几何与 Room+Tile 对照待印核；本刀不授予 usable"],
-    "deployment": {
-      "printReview": "pending",
-      "lootAreas": [],
-      "markers": [],
-      "heroes": {
-        "aggressive": "?",
-        "defensive": "?",
-        "ranged": "?",
-        "support": "?"
-      },
-      "monsters": {
-        "aggressive": "?",
-        "defensive": "?",
-        "ranged": "?",
-        "support": "?"
-      }
-    },
-    "areas": [],
-    "edges": [],
-    "necroticFungusAreas": [],
-    "zeroCapacityAreas": [],
-    "specialRegions": [],
-    "wallNotes": [],
-    "unresolvedMarkers": ["dungeon_tile Boss 页序待 Kyries 对照 Warrens Tiles PDF"]
+    "roomId": "room:warrens:10"
   }
 }

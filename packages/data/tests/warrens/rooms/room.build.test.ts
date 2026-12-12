@@ -31,14 +31,17 @@ describe("Warrens 九张普通房间", () => {
     }
   });
 
-  it("九张普通房均登记续审稿 verifiedEffect，且无待审停点", () => {
-    expect(built.cards.every((c) => c.verifiedEffect !== null)).toBe(true);
-    expect(built.cards.every((c) => c.pendingReview.length === 0)).toBe(true);
+  it("九张普通房均发布房间效果和区域绑定", () => {
+    for (const card of built.cards) {
+      expect(card.verifiedEffect).toMatchObject({
+        runtimeReady: true,
+        effectAreaBinding: "confirmed",
+      });
+      expect(card.pendingReview).toEqual([]);
+    }
     const room1 = built.cards.find((c) => c.number === 1)!;
     expect(room1.name).toBe("Putrid Cellar");
     expect(room1.verifiedEffect?.summary).toContain("补给");
-    expect(room1.verifiedEffect?.runtimeReady).toBe(false);
-    expect(room1.verifiedEffect?.effectAreaBinding).toBe("partial");
     expect(room1.printedLines.join(" ")).not.toMatch(/suffer \+1/);
     const room5 = built.cards.find((c) => c.number === 5)!;
     expect(room5.verifiedEffect?.summary).toContain("Putrid Sewerage");

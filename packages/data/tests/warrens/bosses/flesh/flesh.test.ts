@@ -4,11 +4,14 @@ import fleshHigher from "../../../../normalized/extension/warrens/flesh_higher.j
 import { warrensFleshIContentSchema } from "../../../../src/warrens/bosses/flesh/flesh";
 import { warrensFleshHigherContentSchema } from "../../../../src/warrens/bosses/flesh/flesh-higher";
 
-it("Flesh One Body 四部位与更高威胁只登记不实现抽牌", () => {
+it("Flesh I 发布 One Body 四部位，II／III 级目录各自声明抽牌威胁", () => {
   const i = warrensFleshIContentSchema.parse(fleshI);
   const higher = warrensFleshHigherContentSchema.parse(fleshHigher);
   expect(i.faces.map((f) => f.role)).toEqual(["head", "bone", "heart", "butt"]);
   expect(i.setup.partStances.butt).toBe("support");
-  expect(i.abilities.dungeonThreatHigher.II.implementDraw).toBe(false);
-  expect(higher.cards[1]?.abilities.threats.dungeon.drawUntilLargeMonster).toBe(true);
+  expect(i).toMatchObject({ combatReady: true, runtimeReady: true, pendingReview: [] });
+  expect(higher.cards.map((card) => card.abilities.threats.dungeon.drawUntilLargeMonster)).toEqual([
+    true,
+    true,
+  ]);
 });

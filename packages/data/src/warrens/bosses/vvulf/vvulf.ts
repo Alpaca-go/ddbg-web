@@ -8,7 +8,7 @@ import {
   WARRENS_MONSTER_LARGE_BACK,
   WARRENS_MONSTER_LARGE_FRONT,
 } from "../print";
-import { warrensBossTileStubSchema } from "../../tiles/boss-tile";
+import { warrensBossTileReferenceSchema } from "../../tiles/boss-tile";
 import { warrensSkillRequiredStancesSchema } from "../swine-prince/skill-stance-groups";
 import { monsterStanceGroupsSchema } from "../../../shared/monster-stance";
 
@@ -125,7 +125,7 @@ export const warrensVvulfIContentSchema = z.strictObject({
     monsterInitiativeCards: z.literal(2),
     heroInitiativeCards: z.literal(4),
   }),
-  tile: warrensBossTileStubSchema,
+  tile: warrensBossTileReferenceSchema(12),
 });
 
 export type WarrensVvulfIContent = z.infer<typeof warrensVvulfIContentSchema>;

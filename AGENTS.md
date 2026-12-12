@@ -4,7 +4,7 @@
 
 ## 当前开发入口
 
-核心盒、Weald、Cove 与 Warrens 已集成至 `origin/main`。Warrens 的地点战役仍在开发，后续以 `origin/main` 为 PR 目标。
+核心盒、Weald、Cove 与 Warrens 已集成至 `origin/main`。Warrens 已开放 I–III 幕地点战役、Standard 与 Stygian 房间及最暗地牢续接。后续以 `origin/main` 为 PR 目标。
 
 Weald 扩展按 Kyries 已确认的 [开发计划](./docs/plans/weald-development-plan.md) 顺序推进。新 session 先读该文档的“当前进度与下一步”，核对工作区后接续最早未完成步骤；结束前更新进度、待确认项、下一步和验证结果。
 
@@ -31,7 +31,7 @@ Cove／Warrens 新增或调整内容数据时，先读并遵循[内容数据文�
 ## 项目目标与范围
 
 - 从零做《暗黑地牢桌游》网页客户端。先做核心盒（遗迹 Ruins + 最暗地牢 Darkest Dungeon），走通完整战役，再按地点扩展。
-- 默认顺序：Weald → Cove → Warrens → Crimson Court → The Color of Madness → Master Webber → Butcher's Circus（PvP）。Musketeer 已由 R-200 覆盖 R-008，纳入正式英雄与英雄选池；Weald 与 Cove 已并入主干；Warrens 仅含部分原型与内容包登记，地点战役尚未开放。
+- 默认顺序：Weald → Cove → Warrens → Crimson Court → The Color of Madness → Master Webber → Butcher's Circus（PvP）。Musketeer 已由 R-200 覆盖 R-008，纳入正式英雄与英雄选池。Weald、Cove 与 Warrens 的地点战役已并入主干。
 - 首版只做单设备、1–4 人轮流操作（hot-seat）、英文卡面 + 中文 UI。
 - 不在首版范围：联机多人、手机端深度适配、完整中文化卡面、动画与音效、AI 托管英雄、成就与统计。
 

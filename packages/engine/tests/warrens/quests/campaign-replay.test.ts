@@ -130,6 +130,31 @@ it("旧正式战役首趟保持两张 Warrens 任务的牌序与混合怪物池"
   const save = createQuestSave({ ...start, questId }, [], game, sources);
   expect(save.start.warrensLevelOneQuests).toBe(true);
   expect(loadQuestSave(JSON.parse(JSON.stringify(save)), sources).game).toEqual(game);
+  const roomCards = game.dungeon!.roomCards!;
+  const oldRoomCards = {
+    ...roomCards,
+    cards: roomCards.cards.map((card) =>
+      card.location === "warrens" && "verifiedEffect" in card && card.verifiedEffect
+        ? {
+            ...card,
+            verifiedEffect: {
+              ...card.verifiedEffect,
+              runtimeReady: false,
+              effectAreaBinding: "partial",
+            },
+          }
+        : card,
+    ),
+  };
+  expect(oldRoomCards.cards).not.toEqual(roomCards.cards);
+  const oldDungeon = { ...game.dungeon!, roomCards: oldRoomCards };
+  expect(
+    loadQuestSave({ ...save, snapshot: { ...game, dungeon: oldDungeon } }, sources).game,
+  ).toEqual(game);
+  const invalidSnapshot = { ...game, dungeon: { ...oldDungeon, cursor: oldDungeon.cursor + 1 } };
+  expect(() => loadQuestSave({ ...save, snapshot: invalidSnapshot }, sources)).toThrow(
+    "存档快照与回放不一致",
+  );
   const legacy = createCoreDungeonQuest(
     seed,
     questId,

@@ -33,11 +33,10 @@ describe("Warrens Swine Prince 数据层", () => {
     const wilbur = medium.cards.find((c) => c.id === approvedI.faces[1].rawId)!;
     expect(wilbur.faces.front.page).toBe(20);
     expect(approvedI.setup.wilburStance).toBe("ranged");
-    expect(approvedI.setup.wilburEngineStanceHold).toBe("support");
     expect(approvedI.setup.monsterInitiativeCards).toBe(3);
     expect(approvedI.abilities.threats.dungeon.name).toBe("Bestial Rage");
     expect(approvedI.abilities.threats.hamlet.name).toBe("Uneasy Times I");
-    expect(approvedI.pendingReview.some((q) => q.includes("Wilbur 姿态"))).toBe(true);
+    expect(approvedI).toMatchObject({ combatReady: true, runtimeReady: true, pendingReview: [] });
   });
 
   it("II/III 等级卡面页递增，战斗与运行时已核准", () => {
@@ -51,7 +50,7 @@ describe("Warrens Swine Prince 数据层", () => {
       "022",
     ]);
     expect(
-      warrensSwinePrinceIContentSchema.safeParse({ ...swineI, combatReady: true }).success,
+      warrensSwinePrinceIContentSchema.safeParse({ ...swineI, combatReady: false }).success,
     ).toBe(false);
   });
 });

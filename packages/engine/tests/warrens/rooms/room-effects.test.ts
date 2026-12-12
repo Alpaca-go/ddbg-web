@@ -138,11 +138,14 @@ describe("Warrens 房间效果", () => {
     });
   });
 
-  it("normalized 数据不声明 confirmed / runtimeReady（引擎以 catalog 为准）", () => {
+  it("普通房的发布状态与规则目录一致", () => {
     const file = warrensRoomFileSchema.parse(rooms);
     for (const card of file.cards) {
-      expect(card.verifiedEffect?.runtimeReady).toBe(false);
-      expect(card.verifiedEffect?.effectAreaBinding).toBe("partial");
+      const effect = warrensRoomReviewedEffectSchema.parse(warrensOrdinaryRoomEffects[card.number]);
+      expect(card.verifiedEffect).toMatchObject({
+        runtimeReady: effect.runtimeReady,
+        effectAreaBinding: "confirmed",
+      });
     }
   });
 

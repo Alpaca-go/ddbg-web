@@ -286,8 +286,7 @@ export type { WealdShriekerHigherContent } from "./weald/bosses/shrieker/shrieke
 
 export { warrensBossRoomCardSchema, warrensBossRoomFileSchema } from "./warrens/rooms/room";
 export type { WarrensBossRoomCard } from "./warrens/rooms/room";
-export { warrensBossTileStubSchema } from "./warrens/tiles/boss-tile";
-export type { WarrensBossTileStub } from "./warrens/tiles/boss-tile";
+export { warrensBossTileReferenceSchema } from "./warrens/tiles/boss-tile";
 export {
   WARRENS_BOSS_ABILITIES_BACK,
   WARRENS_BOSS_ABILITIES_FRONT,

@@ -188,7 +188,6 @@
         "rule": "Warrens rules p3",
         "princeStance": "aggressive",
         "wilburStance": "ranged",
-        "wilburEngineStanceHold": "support",
         "monsterInitiativeCards": 3,
         "heroInitiativeCards": 4
       }
@@ -372,7 +371,6 @@
         "rule": "Warrens rules p3",
         "princeStance": "aggressive",
         "wilburStance": "ranged",
-        "wilburEngineStanceHold": "support",
         "monsterInitiativeCards": 3,
         "heroInitiativeCards": 4
       }

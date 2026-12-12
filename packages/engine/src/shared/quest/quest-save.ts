@@ -65,6 +65,41 @@ function canonicalReplay(game: GameState, legacySave: boolean): string {
   return canonical({ ...game, trinketChoice });
 }
 
+/** v1 快照曾内嵌普通 Warrens 房的旧发布标记；其余字段仍与回放逐项比较。 */
+function upgradeWarrensRoomMetadata(snapshot: unknown): unknown {
+  if (!snapshot || typeof snapshot !== "object") return snapshot;
+  const game = snapshot as GameState;
+  const roomCards = game.dungeon?.roomCards;
+  const cards = Array.isArray(roomCards?.cards)
+    ? roomCards.cards.map((card: (typeof roomCards.cards)[number]) => {
+        if (
+          card?.location !== "warrens" ||
+          card.boss !== false ||
+          !/^room:warrens:0[1-9]$/.test(card.id)
+        )
+          return card;
+        const effect = card.verifiedEffect as
+          { summary: string; runtimeReady: boolean; effectAreaBinding: string } | null | undefined;
+        return effect?.runtimeReady === false && effect.effectAreaBinding === "partial"
+          ? {
+              ...card,
+              verifiedEffect: { ...effect, runtimeReady: true, effectAreaBinding: "confirmed" },
+            }
+          : card;
+      })
+    : undefined;
+  return {
+    ...game,
+    ...(cards && { dungeon: { ...game.dungeon, roomCards: { ...roomCards, cards } } }),
+    ...(game.trinketChoice && {
+      trinketChoice: {
+        ...game.trinketChoice,
+        original: upgradeWarrensRoomMetadata(game.trinketChoice.original),
+      },
+    }),
+  };
+}
+
 function replay(
   start: QuestStart,
   commands: readonly Command[],
@@ -454,7 +489,8 @@ export function loadQuestSave(
     return { ...restored, start, commands };
   }
   const restoredKey = canonicalReplay(restored.game, false);
-  let snapshotKey = canonical(upgradeFallenHeroSnapshot(save.snapshot, restored.game));
+  const snapshot = upgradeWarrensRoomMetadata(save.snapshot);
+  let snapshotKey = canonical(upgradeFallenHeroSnapshot(snapshot, restored.game));
   if (restoredKey !== snapshotKey && save.start.questId === "quest:p019") {
     const previousGame = save.snapshot as GameState | null;
     const previousDungeon = previousGame?.dungeon;
@@ -482,7 +518,7 @@ export function loadQuestSave(
           },
         };
         if (
-          canonicalReplay(legacy, false) === canonical(save.snapshot) &&
+          canonicalReplay(legacy, false) === canonical(snapshot) &&
           canonicalReplay(upgraded, false) === restoredKey
         ) {
           snapshotKey = restoredKey;

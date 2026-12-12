@@ -5,11 +5,10 @@ import {
   WARRENS_MONSTER_LARGE_BACK,
   WARRENS_MONSTER_LARGE_FRONT,
 } from "../print";
-import { warrensBossTileStubSchema } from "../../tiles/boss-tile";
+import { warrensBossTileReferenceSchema } from "../../tiles/boss-tile";
 import { warrensSkillRequiredStancesSchema } from "./skill-stance-groups";
 
 const effectSchema = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("pendingIcon"), note: z.string().min(1) }),
   z.strictObject({ kind: z.literal("selfPush"), distance: z.int().positive() }),
   z.strictObject({ kind: z.literal("damageBonusVsMarked"), amount: z.int().positive() }),
   z.strictObject({ kind: z.literal("mark"), duration: z.int().positive() }),
@@ -88,9 +87,9 @@ const wilburFaceSchema = z.strictObject({
 
 export const warrensSwinePrinceIContentSchema = z.strictObject({
   schema: z.literal("ddbg-warrens-swine-prince-i-v0"),
-  combatReady: z.literal(false),
-  runtimeReady: z.literal(false),
-  pendingReview: z.array(z.string()).min(1),
+  combatReady: z.literal(true),
+  runtimeReady: z.literal(true),
+  pendingReview: z.tuple([]),
   sources: z.strictObject({
     combatFront: z.literal(WARRENS_MONSTER_LARGE_FRONT),
     combatBack: z.literal(WARRENS_MONSTER_LARGE_BACK),
@@ -121,11 +120,10 @@ export const warrensSwinePrinceIContentSchema = z.strictObject({
     rule: z.literal("Warrens rules p3"),
     princeStance: z.literal("aggressive"),
     wilburStance: z.literal("ranged"),
-    wilburEngineStanceHold: z.literal("support"),
     monsterInitiativeCards: z.literal(3),
     heroInitiativeCards: z.literal(4),
   }),
-  tile: warrensBossTileStubSchema,
+  tile: warrensBossTileReferenceSchema(10),
 });
 
 export type WarrensSwinePrinceIContent = z.infer<typeof warrensSwinePrinceIContentSchema>;

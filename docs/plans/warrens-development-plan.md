@@ -1,5 +1,12 @@
 # Warrens 开发计划
 
+## 2026-12-12 普通房与 I 级 Boss 发布状态
+
+- 九张普通房的发布目录已标记效果可运行和区域已确认，规则继续由现行房间目录执行。旧 v1 完整快照读取时更新历史发布标记，然后继续严格比对回放。v2 紧凑快照使用现有规则状态投影。
+- Swine Prince I、The Flesh I 和 Brigand Vvulf I 引用 10–12 号已核准板块，部署几何统一由板块目录提供。移除已过期的待审说明，旧沙盒保留 Wilbur 的 Support 开战行为。The Flesh II／III 的抽牌威胁由各自高等级目录登记。 [R-291](../rulings.md#r-291enraged-destruction-的触发与伤害) · [R-292](../rulings.md#r-292the-flesh-部位的回合末移动) · [R-297](../rulings.md#r-297bigger-troubles-的首只大型怪物与补位)
+- `AGENTS.md` 已同步 Warrens 正式开放状态。原始冲压板复核与从开局贯穿三幕的整局存档验收留待单独安排。
+- Warrens 定向测试 174 项、共享存档回归 14 项和两条网页存读档冒烟通过。类型检查、lint 和生产构建通过。
+
 ## 2026-12-12 最暗地牢入口与 Boss 房发布核对
 
 - Standard 与 Stygian 混合地点的引擎验收使用已击败 Necromancer 与 Siren 的 III 幕检查点，执行 The Flesh III 的房间部署和开战，再从致胜流血前的检查点执行公开命令。覆盖第三场 Boss 胜利、3 XP、回村准备、唯一最暗任务抽签、最暗专用房间和怪物牌堆及补给骰。重放决胜后的命令可得到相同状态。 [R-191](../rulings.md#r-191) · [R-192](../rulings.md#r-192)

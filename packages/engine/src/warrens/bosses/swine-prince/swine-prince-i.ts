@@ -40,13 +40,13 @@ export const SWINE_PRINCE_I_WILBUR_MONSTER_CARD_ID = "monster_medium:warrens:p02
 
 /**
  * Swine Prince I 战斗卡 · Enraged Destruction 技能 slot。
- * Warrens `monster_large` extract / PDF p5 页序待 Kyries 核实前，运行时与单测均用本常量。
+ * Warrens `monster_large` 正面 p5。
  */
 export const SWINE_PRINCE_I_ENRAGED_DESTRUCTION_SKILL_SLOT = 3 as const;
 
 /**
  * Wilbur I · End This One（Mark）技能 slot。
- * Warrens `monster_medium` extract / PDF p20 页序待 Kyries 核实前，运行时与单测均用本常量。
+ * Warrens `monster_medium` 正面 p20。
  */
 export const SWINE_PRINCE_I_WILBUR_MARK_SKILL_SLOT = 1 as const;
 
@@ -54,9 +54,7 @@ export const SWINE_PRINCE_I_SETUP = swinePrinceIContent.setup;
 
 /** Warrens 规则书第 3 页。旧沙盒仍采用原开战姿态。 */
 export function swinePrinceIWilburBattleStartStance(officialRoom = false): "ranged" | "support" {
-  return officialRoom
-    ? SWINE_PRINCE_I_SETUP.wilburStance
-    : SWINE_PRINCE_I_SETUP.wilburEngineStanceHold;
+  return officialRoom ? SWINE_PRINCE_I_SETUP.wilburStance : "support";
 }
 
 const dungeonThreatPassive = (): BossThreatPassiveDungeonOk => ({

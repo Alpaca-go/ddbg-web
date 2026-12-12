@@ -5,7 +5,7 @@ import {
   WARRENS_MONSTER_MEDIUM_BACK,
   WARRENS_MONSTER_MEDIUM_FRONT,
 } from "../print";
-import { warrensBossTileStubSchema } from "../../tiles/boss-tile";
+import { warrensBossTileReferenceSchema } from "../../tiles/boss-tile";
 import { warrensSkillRequiredStancesSchema } from "../swine-prince/skill-stance-groups";
 
 const bleedEffect = z.strictObject({
@@ -72,9 +72,9 @@ const fleshPartSchema = z.strictObject({
 
 export const warrensFleshIContentSchema = z.strictObject({
   schema: z.literal("ddbg-warrens-flesh-i-v0"),
-  combatReady: z.literal(false),
-  runtimeReady: z.literal(false),
-  pendingReview: z.array(z.string()).min(1),
+  combatReady: z.literal(true),
+  runtimeReady: z.literal(true),
+  pendingReview: z.tuple([]),
   sources: z.strictObject({
     combatFront: z.literal(WARRENS_MONSTER_MEDIUM_FRONT),
     combatBack: z.literal(WARRENS_MONSTER_MEDIUM_BACK),
@@ -93,27 +93,11 @@ export const warrensFleshIContentSchema = z.strictObject({
         name: z.literal("Big Troubles"),
         subtitle: z.literal("Creeping Sickness I"),
         summary: z.string(),
-        runtimeNote: z.literal("recordedOnly"),
       }),
       hamlet: z.strictObject({
         name: z.literal("Creeping Sickness I"),
         subtitle: z.literal("Big Troubles"),
         summary: z.string(),
-        runtimeNote: z.literal("recordedOnly"),
-      }),
-    }),
-    dungeonThreatHigher: z.strictObject({
-      II: z.strictObject({
-        name: z.literal("Bigger Troubles"),
-        subtitle: z.literal("Creeping Sickness II"),
-        drawUntilLargeMonster: z.literal(true),
-        implementDraw: z.literal(false),
-      }),
-      III: z.strictObject({
-        name: z.literal("Huge Troubles"),
-        subtitle: z.literal("Creeping Sickness III"),
-        drawUntilLargeMonster: z.literal(true),
-        implementDraw: z.literal(false),
       }),
     }),
   }),
@@ -128,7 +112,7 @@ export const warrensFleshIContentSchema = z.strictObject({
     monsterInitiativeCards: z.literal(4),
     heroInitiativeCards: z.literal(4),
   }),
-  tile: warrensBossTileStubSchema,
+  tile: warrensBossTileReferenceSchema(11),
 });
 
 export type WarrensFleshIContent = z.infer<typeof warrensFleshIContentSchema>;
