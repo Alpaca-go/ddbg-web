@@ -152,6 +152,10 @@ import {
   DEEP_IN_WARRENS_DISCARD_CHOICE,
   offerDeepInTheWarrensDiscard,
 } from "../../warrens/quests/p011-deep-in-the-warrens";
+import {
+  chooseFoulArsenalQuirk,
+  settleFoulArsenalInfections,
+} from "../../warrens/quests/p013-foul-arsenal";
 import { applyDungeonCommand } from "../dungeon/dungeon";
 import { summarizeDungeonQuest, resolveFundraiserGold } from "../dungeon/dungeon-quest";
 import {
@@ -994,6 +998,7 @@ function dispatchCommand(
         ? (result ?? rejectBattleCommand(state, "Small 选择已过期"))
         : finishTurn(result.state, pending.actorId, result.events);
     }
+    if (pending.type === "foulArsenalQuirk") return chooseFoulArsenalQuirk(state, command.optionId);
     if (pending.type === "conditionReplace") {
       const b = state.battle!;
       if (!b.conditions) return rejectBattleCommand(state, "缺少疾病 / 怪癖池");
@@ -1280,7 +1285,10 @@ export function applyCommand(
     historicalFanaticRules,
     historicalShufflingHorror,
   );
-  const result = offerDeepInTheWarrensDiscard(prepared, applied);
+  const result = offerDeepInTheWarrensDiscard(
+    prepared,
+    settleFoulArsenalInfections(prepared, applied),
+  );
   const historicalBossRules = historicalDarkestMidBossResolution || historicalAncestorReplication;
   if (prepared === state && !historicalBossRules) return result;
   if (result.events.some((event) => event.type === "commandRefused")) return { ...result, state };

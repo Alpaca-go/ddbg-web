@@ -299,6 +299,7 @@ export type OneBodyLifePool = {
 
 export type BattleState = BattleSetup & {
   readonly vvulfBarrelAreaId?: string;
+  readonly foulArsenalInfections?: readonly string[];
   readonly wealdLootFaces?: readonly import("../trinkets/loot").ProvisionFace[];
   /** 显式启用的 Whispering Woods 最近已结算轮；旧战斗省略。 */
   readonly whisperingWoodsRound?: number;
@@ -446,6 +447,7 @@ export type BattleState = BattleSetup & {
         readonly choice: PendingChoice;
         readonly events: readonly GameEvent[];
       }
+    | { readonly type: "foulArsenalQuirk"; readonly choice: PendingChoice }
     | { readonly type: "hallAscension"; readonly actorId: string; readonly choice: PendingChoice }
     | { readonly type: "trinketReward"; readonly actorId: string; readonly choice: PendingChoice }
     | { readonly type: "invokerMove"; readonly actorId: string; readonly choice: PendingChoice }

@@ -33,6 +33,7 @@ describe("Warrens II／III 任务印刷目录", () => {
       "quest:warrens:p010",
       "quest:warrens:p011",
       "quest:warrens:p012",
+      "quest:warrens:p013",
     ]);
     const mapping = built.cards.find((c) => c.id === "quest:warrens:p009")!;
     expect(mapping).toMatchObject({
@@ -52,7 +53,7 @@ describe("Warrens II／III 任务印刷目录", () => {
     const ringleaders = built.cards.find((c) => c.id === "quest:warrens:p006")!;
     expect(ringleaders.specialRuleLines.join(" ")).toContain("Swine Skiver");
     expect(ringleaders.xp).toEqual({ subject: "swineSkiverSlain", per: 1, cap: 3 });
-    expect(built.cards.filter((c) => !c.rulesVerified)).toHaveLength(3);
+    expect(built.cards.filter((c) => !c.rulesVerified)).toHaveLength(2);
   });
 
   it("页码 p006–p015 与 ID 对齐", () => {
