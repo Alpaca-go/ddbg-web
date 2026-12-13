@@ -8,6 +8,14 @@ const HERO_SKILL_ICON_PREFIX = "/hero-skill-icons";
 const ASSETS_PLUS_PREFIX = "/ddbg-assets-plus";
 const LEGACY_WINDOWS_ASSETS_PLUS_ROOT = "D:/ddbg-assets plus";
 
+export function resolvePrintCacheRoot(repoRoot: string, configured?: string): string {
+  const local = resolve(repoRoot, ".cache/print-card-art");
+  if (!configured) return local;
+  const preferred = resolve(configured);
+  if (statSync(preferred, { throwIfNoEntry: false })?.isDirectory()) return preferred;
+  return statSync(local, { throwIfNoEntry: false })?.isDirectory() ? local : preferred;
+}
+
 function resolveAssetsPlusRoot(repoRoot: string): string {
   if (process.env.DDBG_ASSETS_PLUS_ROOT) return resolve(process.env.DDBG_ASSETS_PLUS_ROOT);
   const localCache = resolve(repoRoot, ".cache/ddbg-assets-plus");
@@ -93,9 +101,7 @@ export function createCacheStaticMiddleware(
  * - Kyries UI PNGs (menu 箭头等): DDBG_ASSETS_PLUS_ROOT or <repo>/.cache/ddbg-assets-plus
  */
 export function cardArtCachePlugin(repoRoot: string): Plugin {
-  const printCacheDir = resolve(
-    process.env.DDBG_PRINT_CARD_ART_CACHE || resolve(repoRoot, ".cache/print-card-art"),
-  );
+  const printCacheDir = resolvePrintCacheRoot(repoRoot, process.env.DDBG_PRINT_CARD_ART_CACHE);
   const assetsPlusDir = resolveAssetsPlusRoot(repoRoot);
   const heroSkillIconDir = resolve(
     process.env.DDBG_HERO_SKILL_ICON_ROOT || resolve(assetsPlusDir, "hero"),

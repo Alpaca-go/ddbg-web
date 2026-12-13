@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { EventEmitter } from "node:events";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { createCacheStaticMiddleware } from "../../card-art-cache-plugin";
+import { createCacheStaticMiddleware, resolvePrintCacheRoot } from "../../card-art-cache-plugin";
 
 function invokeMiddleware(
   middleware: ReturnType<typeof createCacheStaticMiddleware>,
@@ -59,6 +59,17 @@ describe("cardArtCachePlugin static cache middleware", () => {
 
   afterAll(() => {
     if (rootDir) rmSync(rootDir, { recursive: true, force: true });
+  });
+
+  it("指定目录失效时使用仓库私有缓存，仍优先使用有效的指定目录", () => {
+    const local = join(rootDir, ".cache/print-card-art");
+    const configured = join(rootDir, "external");
+    expect(resolvePrintCacheRoot(rootDir, configured)).toBe(configured);
+    mkdirSync(local, { recursive: true });
+    expect(resolvePrintCacheRoot(rootDir, configured)).toBe(local);
+    expect(resolvePrintCacheRoot(rootDir, join(rootDir, "sub/card.png"))).toBe(local);
+    mkdirSync(configured);
+    expect(resolvePrintCacheRoot(rootDir, configured)).toBe(configured);
   });
 
   it("rejects malformed URI encoding, traversal, null bytes, and directory paths", async () => {
