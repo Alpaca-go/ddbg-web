@@ -111,7 +111,7 @@ const map = {
   tokens,
   pendingConfirmation: [
     "COM punchboard room tokens not exported in this slice.",
-    "Battle Room Tile faces: see room-tile-print-art-map.json (9 approved Ruins faces only).",
+    "Battle Room Tile faces: see room-tile-print-art-map.json (61 verified faces across Core/Weald/Cove/Warrens).",
   ],
 };
 

@@ -8,7 +8,8 @@ export default defineConfig({
   workers: 1,
   use: { ...base.use, baseURL: "http://127.0.0.1:8081" },
   webServer: {
-    command: "pnpm exec vite preview --port 8081 --host 127.0.0.1 --strictPort",
+    command:
+      "pnpm exec vite preview --configLoader runner --port 8081 --host 127.0.0.1 --strictPort",
     url: "http://127.0.0.1:8081",
     reuseExistingServer: false,
   },

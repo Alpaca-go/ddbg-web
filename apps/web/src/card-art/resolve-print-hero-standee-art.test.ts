@@ -8,11 +8,11 @@ import {
 } from "./resolve-print-hero-standee-art";
 
 describe("print hero standee art map", () => {
-  it("maps 14 formal heroes (Core 8 + Weald/Cove/Warrens 6) to punchboard pngRel slugs", () => {
+  it("maps all 18 formal heroes (Core 11 + Weald/Cove/Warrens 6 + Musketeer 1) to punchboard pngRel slugs", () => {
     const meta = heroStandeeArtMapMeta();
     expect(meta.schema).toBe("ddbg.print-hero-standee-art-map.v1");
-    expect(meta.standeeCount).toBe(14);
-    expect(listHeroStandeeArt().length).toBe(14);
+    expect(meta.standeeCount).toBe(18);
+    expect(listHeroStandeeArt().length).toBe(18);
     for (const row of standeeMap.standees) {
       expect(row.diecutWhPt[0]).toBeGreaterThan(175);
       expect(row.diecutWhPt[1]).toBeGreaterThan(235);
@@ -20,6 +20,10 @@ describe("print hero standee art map", () => {
       expect(cachedPrintHeroStandeeUrl(row)).toBe(`/print-card-art/${row.pngRel}`);
     }
     for (const hero of [
+      "ARBALEST",
+      "JESTER",
+      "ABOMINATION",
+      "MUSKETEER",
       "HOUNDMASTER",
       "SHIELDBREAKER",
       "MAN-AT-ARMS",
@@ -38,8 +42,8 @@ describe("print hero standee art map", () => {
     expect(json).not.toContain("steamusercontent");
   });
 
-  it("records pending items instead of inventing extension heroes", () => {
-    expect(heroStandeeArtMapMeta().pendingConfirmation.length).toBeGreaterThan(0);
-    expect(lookupHeroStandeeArt("JESTER")).toBeUndefined();
+  it("has zero pending items once all 18 formal hero standees are verified", () => {
+    expect(heroStandeeArtMapMeta().pendingConfirmation).toEqual([]);
+    expect(lookupHeroStandeeArt("UNKNOWN_HERO")).toBeUndefined();
   });
 });

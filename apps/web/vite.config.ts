@@ -24,12 +24,23 @@ export default defineConfig({
     alias: { "@ddbg/engine": resolve(repoRoot, "packages/engine/src/index.ts") },
   },
   build: {
+    chunkSizeWarningLimit: 2000,
     rolldownOptions: {
       output: {
         codeSplitting: {
           includeDependenciesRecursively: false,
           groups: [
             { name: "battle-catalogs", test: /virtual:battle-shared-data/ },
+            { name: "data-core", test: /packages[\\/]data[\\/]normalized[\\/]corebox/ },
+            {
+              name: "data-weald",
+              test: /packages[\\/]data[\\/]normalized[\\/]extension[\\/]weald/,
+            },
+            { name: "data-cove", test: /packages[\\/]data[\\/]normalized[\\/]extension[\\/]cove/ },
+            {
+              name: "data-warrens",
+              test: /packages[\\/]data[\\/]normalized[\\/]extension[\\/]warrens/,
+            },
             { name: "vendor", test: /node_modules/ },
           ],
         },

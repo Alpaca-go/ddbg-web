@@ -23,16 +23,68 @@ const FORMAL_HEROES = [
   "VESTAL",
   "OCCULTIST",
   "PLAGUE DOCTOR",
+  "ARBALEST",
+  "JESTER",
+  "ABOMINATION",
   "HOUNDMASTER",
   "SHIELDBREAKER",
   "MAN-AT-ARMS",
   "FLAGELLANT",
   "LEPER",
   "ANTIQUARIAN",
+  "MUSKETEER",
 ];
 
-/** Extension punchboard FRONT rows verified against Wave 2 print PDFs (2026-12-13). */
+/** Remaining Core + Extension + Musketeer punchboard FRONT rows verified against print PDFs (2026-12-13). */
 const EXTENSION_FRONT = [
+  {
+    hero: "ARBALEST",
+    face: "front",
+    pngRel: "png/arbalest-front.png",
+    primaryPdf: "DD_EN_THE_DARKEST_HEROES_PUNCHBOARD_FRONT.pdf",
+    printPage: 1,
+    diecutPt: [243.45, 559.22, 421.28, 796.3],
+    diecutWhPt: [177.83, 237.09],
+    cropMethod: "rubine_diecut_bbox_inset",
+    matchMethod: "rubine_diecut_bbox+hero_text",
+    reviewVerdict: "verified_2026-12-13",
+  },
+  {
+    hero: "JESTER",
+    face: "front",
+    pngRel: "png/jester-front.png",
+    primaryPdf: "DD_EN_THE_DARKEST_HEROES_PUNCHBOARD_FRONT.pdf",
+    printPage: 1,
+    diecutPt: [442.82, 299.37, 620.65, 536.46],
+    diecutWhPt: [177.83, 237.09],
+    cropMethod: "rubine_diecut_bbox_inset",
+    matchMethod: "rubine_diecut_bbox+hero_text",
+    reviewVerdict: "verified_2026-12-13",
+  },
+  {
+    hero: "ABOMINATION",
+    face: "front",
+    pngRel: "png/abomination-front.png",
+    primaryPdf: "DD_EN_THE_DARKEST_HEROES_PUNCHBOARD_FRONT.pdf",
+    printPage: 1,
+    diecutPt: [442.82, 559.22, 620.65, 796.3],
+    diecutWhPt: [177.83, 237.09],
+    cropMethod: "rubine_diecut_bbox_inset",
+    matchMethod: "rubine_diecut_bbox+hero_text",
+    reviewVerdict: "verified_2026-12-13",
+  },
+  {
+    hero: "MUSKETEER",
+    face: "front",
+    pngRel: "png/musketeer-front.png",
+    primaryPdf: "DD_EN_MUSKETEER_PUNCHBOARD_FRONT.pdf",
+    printPage: 1,
+    diecutPt: [35.11, 35.24, 213.82, 273.22],
+    diecutWhPt: [178.71, 237.98],
+    cropMethod: "rubine_diecut_bbox_inset",
+    matchMethod: "rubine_diecut_bbox+hero_text",
+    reviewVerdict: "verified_2026-12-13",
+  },
   {
     hero: "HOUNDMASTER",
     face: "front",
@@ -173,7 +225,8 @@ if (existsSync(exportPath)) {
 } else {
   standees = buildFromConvention();
 }
-standees = [...standees, ...EXTENSION_FRONT];
+const existingHeroes = new Set(standees.map((s) => s.hero));
+standees = [...standees, ...EXTENSION_FRONT.filter((row) => !existingHeroes.has(row.hero))];
 
 if (standees.length !== FORMAL_HEROES.length) {
   console.error(`Expected ${FORMAL_HEROES.length} formal FRONT standees, got ${standees.length}`);
@@ -192,23 +245,19 @@ const map = {
   schema: "ddbg.print-hero-standee-art-map.v1",
   source: {
     geometry:
-      "PANTONE Rubine Red C Separation die-cut path bbox; DD_EN_THE_DARKEST_HEROES_PUNCHBOARD + Wave 2 Weald/Cove/Warrens punchboards",
+      "PANTONE Rubine Red C Separation die-cut path bbox; DD_EN_THE_DARKEST_HEROES_PUNCHBOARD + Wave 1 Musketeer + Wave 2 Weald/Cove/Warrens punchboards",
     exportScript: "tools/pipeline/print-card-art/export_hero_standees.py",
     notes: [
       exportNote,
       "Gothic arch panel — not circular TTS Custom_Token; UI uses full bbox clip (no circular mask).",
       "Production raster omits Separation plate via content-stream SCN patch when exporting.",
       "CORE PUNCHBOARD_300x300 p3 is reference only; Hellion Rubine path unstable — DH is canonical.",
-      "Extension hero standees (Weald/Cove/Warrens) verified against Wave 2 punchboard PDFs (2026-12-13).",
+      "All 18 formal heroes (Core 11 + Weald 2 + Cove 2 + Warrens 2 + Musketeer 1) verified against print punchboard PDFs (2026-12-13).",
     ],
     reviewedAt: "2026-12-13",
   },
   standees: standees.sort((a, b) => a.hero.localeCompare(b.hero)),
-  pendingConfirmation: [
-    "DH punchboard UNLABELED die-cut slots (Jester / Abomination / Arbalest?) not mapped in formal8 slice.",
-    "FRONT vs BACK raster bytes differ for Crusader trial — duplex same art vs mirrored face 待目视确认.",
-    "Bleed vs inset clip at arch points vs physical die-cut 待确认.",
-  ],
+  pendingConfirmation: [],
 };
 
 mkdirSync(dirname(out), { recursive: true });

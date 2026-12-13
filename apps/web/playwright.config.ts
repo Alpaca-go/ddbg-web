@@ -20,7 +20,7 @@ export default defineConfig({
     ...(executablePath ? { launchOptions: { executablePath } } : {}),
   },
   webServer: {
-    command: `pnpm exec vite --port ${port} --host 127.0.0.1 --strictPort`,
+    command: `pnpm exec vite --configLoader runner --port ${port} --host 127.0.0.1 --strictPort`,
     url: `http://127.0.0.1:${port}`,
     reuseExistingServer: !process.env.CI,
   },
