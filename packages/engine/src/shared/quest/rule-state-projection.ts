@@ -180,10 +180,18 @@ export function canonicalJson(value: unknown): string {
  * 用于 v2 紧凑存档的体积收敛与摘要校验，避免因文案润色或目录扩充破坏既有存档。
  */
 export function projectRuleStateCore(game: GameState): unknown {
-  return JSON.parse(canonicalJson(projectGameObject(game)));
+  return JSON.parse(ruleStateJson(game));
+}
+
+export function ruleStateJson(game: GameState): string {
+  return canonicalJson(projectGameObject(game));
+}
+
+export function digestRuleStateJson(json: string): string {
+  return `sha256:${sha256Hex(json)}`;
 }
 
 /** 计算纯规则态核心投影的规范化 SHA-256 摘要。 */
 export function computeRuleStateDigest(game: GameState): string {
-  return `sha256:${sha256Hex(canonicalJson(projectRuleStateCore(game)))}`;
+  return digestRuleStateJson(ruleStateJson(game));
 }

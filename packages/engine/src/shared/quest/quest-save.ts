@@ -1,5 +1,6 @@
 import { withFanaticRules } from "../../core/bosses/fanatic/fanatic-rules-compat";
 import { compareCodeUnits } from "../core/stable-json";
+import { withReplayCardValidation } from "../core/card-validation";
 import { restoreLegacyWealdTargets } from "../../weald/monsters/target-compat";
 import { matchesWarrensCatalogCard } from "../../warrens/monsters/monster-sources";
 import { withCoreMonsterHeaderRules } from "../../core/monsters/monster-header-compat";
@@ -20,11 +21,7 @@ import type {
   QuestSaveV2,
   QuestStart,
 } from "../../../../data/src/shared/quest-save";
-import {
-  canonicalJson,
-  computeRuleStateDigest,
-  projectRuleStateCore,
-} from "./rule-state-projection";
+import { canonicalJson, digestRuleStateJson, ruleStateJson } from "./rule-state-projection";
 import { createCoreDungeonQuest } from "../dungeon/dungeon-quest-entry";
 import type { CoreQuestSources } from "../dungeon/dungeon-quest-entry";
 import { readCampaignLevel } from "../hamlet/hamlet-campaign";
@@ -101,7 +98,11 @@ function upgradeWarrensRoomMetadata(snapshot: unknown): unknown {
   };
 }
 
-function replay(
+function replay(...args: Parameters<typeof replayCommandsFromStart>) {
+  return withReplayCardValidation(() => replayCommandsFromStart(...args));
+}
+
+function replayCommandsFromStart(
   start: QuestStart,
   commands: readonly Command[],
   sources: CoreQuestSources,
@@ -384,24 +385,19 @@ export function createCompactQuestSave(
   sources: CoreQuestSources,
 ): QuestSaveV2 {
   const header = buildSaveHeader(start, game);
-  const projectedGame = projectRuleStateCore(game);
+  const projectedGame = ruleStateJson(game);
   const save = questSaveV2Schema.parse({
     ...header,
     version: 2,
     commands,
-    snapshot: projectedGame,
-    stateDigest: computeRuleStateDigest(game),
+    snapshot: JSON.parse(projectedGame),
+    stateDigest: digestRuleStateJson(projectedGame),
   });
   validateSaveMetadataRanges(save);
   const restored = replay(save.start, replayCommands(save.commands), sources);
   if (save.campaignLevel !== readCampaignLevel(restored.game.dungeon ?? {}))
     throw new Error("战役等级与任务入口及命令日志不一致，未保存");
-  const restoredProjected = projectRuleStateCore(restored.game);
-  const restoredDigest = computeRuleStateDigest(restored.game);
-  if (
-    canonicalJson(restoredProjected) !== canonicalJson(save.snapshot) ||
-    restoredDigest !== save.stateDigest
-  )
+  if (ruleStateJson(restored.game) !== projectedGame)
     throw new Error("当前状态与任务入口及命令日志不一致，未保存");
   return save;
 }
@@ -481,11 +477,10 @@ export function loadQuestSave(
   )
     throw new Error("存档声明的战役等级与回放不一致；未替换当前进度");
   if (save.version === 2) {
-    const projected = projectRuleStateCore(restored.game);
-    const expectedDigest = computeRuleStateDigest(restored.game);
+    const projected = ruleStateJson(restored.game);
     if (
-      canonicalJson(save.snapshot) !== canonicalJson(projected) ||
-      save.stateDigest !== expectedDigest
+      canonicalJson(save.snapshot) !== projected ||
+      save.stateDigest !== digestRuleStateJson(projected)
     )
       throw new Error("存档快照与回放不一致，或游戏数据版本已变化；未替换当前进度");
     return { ...restored, start, commands };

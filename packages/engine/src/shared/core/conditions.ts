@@ -5,6 +5,7 @@ import type { DiseaseCard } from "../../../../data/src/core/hamlet/disease";
 import { normalizedQuirkCardSchema } from "../../../../data/src/shared/schema";
 import type { NormalizedQuirkCard } from "../../../../data/src/shared/schema";
 import { createRng } from "./rng";
+import { validCard } from "./card-validation";
 import { quirkById } from "../../../../data/src/core/hamlet/quirk-rules";
 import type { PassiveHolder } from "./passive";
 
@@ -81,10 +82,10 @@ export function conditionPoolProblem(
   if (
     pool.diseases.length !== 11 ||
     pool.quirks.length !== 35 ||
-    Array.from(pool.diseases).some((c) => !diseaseCardSchema.safeParse(c).success) ||
+    Array.from(pool.diseases).some((c) => !validCard(diseaseCardSchema, c)) ||
     Array.from(pool.quirks).some(
       (c) =>
-        !normalizedQuirkCardSchema.safeParse(c).success ||
+        !validCard(normalizedQuirkCardSchema, c) ||
         c.copies !== 1 ||
         c.pages.length !== 1 ||
         c.id !== `quirk:p${String(c.pages[0]).padStart(3, "0")}` ||

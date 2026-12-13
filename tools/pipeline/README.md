@@ -14,6 +14,17 @@
 | `extract-print/`         | 从印刷 PDF／图片提取原始 JSON 的离线工具                | 否    |
 | `print-card-art/`        | 卡图批处理与 Python 测试                                | 是    |
 
+## 存档性能探针
+
+在仓库根目录运行以下命令。默认测量网页使用的 v2 紧凑存档，每组预热一次再采样三次。
+
+```sh
+pnpm --filter @ddbg/web exec vite build --config ../../tools/pipeline/save-profile.config.ts --configLoader runner
+node .cache/quest-save-profile/profile.mjs
+```
+
+设置 `DDBG_PROFILE_V1=1` 可对照完整快照。设置 `DDBG_PROFILE_MAX_LOG=1` 另测 5000 和 10000 条命令。扩展日志以合法 ping 补足长度，只衡量日志处理开销。跨幕实战回放见 `packages/engine/tests/cove/campaign-replay.test.ts`。
+
 ## 交付相关入口（不可随意改名／移动）
 
 | 入口                                         | 被谁调用                                        |

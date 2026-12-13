@@ -2,6 +2,7 @@ import { performance } from "node:perf_hooks";
 import { applyCommand } from "../../../packages/engine/src/shared/core/command";
 import type { Command, GameState } from "../../../packages/engine/src/shared/core/command";
 import {
+  createCompactQuestSave,
   createQuestSave,
   loadQuestSave,
 } from "../../../packages/engine/src/shared/quest/quest-save";
@@ -42,12 +43,15 @@ function measure(action: () => unknown) {
 }
 
 function profile(label: string, commands: readonly Command[], game: GameState) {
-  const json = JSON.stringify(createQuestSave(start, commands, game, coreQuestSources));
-  const save = measure(() =>
-    JSON.stringify(createQuestSave(start, commands, game, coreQuestSources)),
-  );
+  const create = process.env.DDBG_PROFILE_V1 ? createQuestSave : createCompactQuestSave;
+  const encode = () => JSON.stringify(create(start, commands, game, coreQuestSources));
+  const json = encode();
+  const save = measure(encode);
   const load = measure(() => loadQuestSave(JSON.parse(json), coreQuestSources));
-  console.info(label, `${commands.length} 命令，${Buffer.byteLength(json)} 字节`);
+  console.info(
+    label,
+    `v${JSON.parse(json).version}，${commands.length} 命令，${Buffer.byteLength(json)} 字节`,
+  );
   console.table({ "保存及编码 ms": save, "解码及严格加载 ms": load });
 }
 

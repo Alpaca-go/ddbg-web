@@ -1,6 +1,7 @@
 import { normalizedTrinketCardSchema } from "../../../../data/src/shared/schema";
 import type { NormalizedTrinketCard } from "../../../../data/src/shared/schema";
 import { createRng } from "../core/rng";
+import { validCard } from "../core/card-validation";
 
 type Hero = { readonly id: string; readonly level?: number; readonly dead?: boolean };
 export type TrinketPool = {
@@ -32,11 +33,13 @@ type Action =
   | { type: "equip"; heroId: string }
   | { type: "discardHeld"; cardId: string }
   | { type: "transfer"; cardId: string; heroId: string };
-const idsFor = (level: number) =>
+const levelIds = [1, 2, 3].map((level) =>
   Array.from(
     { length: level === 1 ? 14 : 12 },
     (_, i) => `trinket:p${String(i + (level === 1 ? 1 : level === 2 ? 15 : 27)).padStart(3, "0")}`,
-  );
+  ),
+);
+const idsFor = (level: number): readonly string[] => levelIds[level - 1] ?? [];
 
 export function createTrinketPool(
   cards: readonly NormalizedTrinketCard[],
@@ -63,7 +66,7 @@ export function createTrinketPool(
 
 function trinketCardOk(card: NormalizedTrinketCard, expectedLevel?: number) {
   return (
-    normalizedTrinketCardSchema.safeParse(card).success &&
+    validCard(normalizedTrinketCardSchema, card) &&
     (expectedLevel === undefined || card.level === expectedLevel) &&
     card.back_level === card.level &&
     card.copies === 1 &&

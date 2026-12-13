@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { sha256Hex } from "../../../src/shared/core/sha256";
 import {
+  canonicalJson,
   computeRuleStateDigest,
   projectRuleStateCore,
 } from "../../../src/shared/quest/rule-state-projection";
@@ -70,6 +71,9 @@ describe("QuestSave v2 compact rule-state projection", () => {
     const v2Bytes = JSON.stringify(v2).length;
     expect(v2.version).toBe(2);
     expect(v2.stateDigest).toMatch(/^sha256:[0-9a-f]{64}$/);
+    expect(v2.stateDigest).toBe(
+      "sha256:" + createHash("sha256").update(canonicalJson(v2.snapshot)).digest("hex"),
+    );
     expect(v2Bytes).toBeLessThan(v1Bytes * 0.15);
 
     const snapshot = v2.snapshot as Record<string, Record<string, unknown>>;

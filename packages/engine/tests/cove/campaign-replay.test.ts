@@ -5,7 +5,11 @@ import { loadCoveQuestSources } from "../../src/cove/quests/quest-sources";
 import { applyCommand, type Command, type GameState } from "../../src/shared/core/command";
 import { createCampaignQuest } from "../../src/shared/hamlet/campaign-entry";
 import { drawInitialQuestOffers } from "../../src/shared/hamlet/initial-quest-draw";
-import { createQuestSave, loadQuestSave } from "../../src/shared/quest/quest-save";
+import {
+  createCompactQuestSave,
+  createQuestSave,
+  loadQuestSave,
+} from "../../src/shared/quest/quest-save";
 import { coreQuestSources } from "../helpers/core-quest";
 import { naturalParty, naturalQuest } from "../helpers/natural-quest";
 import {
@@ -131,6 +135,10 @@ it("Cove 同一命令日志击败 Drowned Crew I，读档后正式部署 Siren I
           }),
         );
         const restored = reload(deployment!.state, log);
+        const compact = createCompactQuestSave(start, log, deployment!.state, sources);
+        const resumed = loadQuestSave(JSON.parse(JSON.stringify(compact)), sources);
+        expect(resumed.commands).toEqual(log);
+        expect(resumed.game).toEqual(restored);
         expect(restored.dungeon).toMatchObject({
           campaignLevel: 2,
           activeBossThreatScriptId: "boss:cove:siren:2",
