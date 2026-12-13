@@ -26,7 +26,7 @@ describe("icon-effects 语义与效果解释表（表 A）", () => {
     expect(entryKeys).toEqual([...entryKeys].sort());
     expect(artKeys).toEqual([...artKeys].sort());
     expect(entryKeys.length).toBe(105);
-    expect(artKeys.length).toBe(17);
+    expect(artKeys.length).toBe(18);
 
     const entrySet = new Set(entryKeys);
     const artSet = new Set(artKeys);

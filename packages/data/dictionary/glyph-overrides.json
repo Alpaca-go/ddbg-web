@@ -3,9 +3,23 @@
   "description": "Stage 3 人工拍板覆盖表：在合并冻结的 v1.8 + additions 生成 glyph-map.json 时应用，不回改历史 v1.8 快照。",
   "overrides": [
     {
+      "glyph": "5781549905",
+      "rank": 280,
+      "target": "bleed",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
       "glyph": "9b1134d0b0",
       "rank": 335,
       "target": "area_d10_marker",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "c89dd8dbf1",
+      "rank": 342,
+      "target": "blight",
       "status": "confirmed",
       "source": "kyries_review_2026-12-13"
     },
@@ -46,6 +60,29 @@
       "source": "kyries_review_2026-12-13"
     },
     {
+      "glyph": "014dc9dcb8",
+      "rank": 641,
+      "target": "occupancy_pips",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "06688f2394",
+      "rank": 643,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "08339ef8bc",
+      "rank": 644,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
       "glyph": "08886e662e",
       "rank": 645,
       "target": "debuff",
@@ -60,10 +97,42 @@
       "source": "kyries_review_2026-12-13"
     },
     {
+      "glyph": "0e92891c45",
+      "rank": 648,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
       "glyph": "10365b3e0f",
       "rank": 649,
       "target": "heal",
       "status": "confirmed",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "103d268269",
+      "rank": 650,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "105260cbab",
+      "rank": 651,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "10adba9e2c",
+      "rank": 652,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
       "source": "kyries_review_2026-12-13"
     },
     {
@@ -88,6 +157,46 @@
       "source": "kyries_review_2026-12-13"
     },
     {
+      "glyph": "1792b24a61",
+      "rank": 656,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "17b5cfadb7",
+      "rank": 657,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "1a9f621ff7",
+      "rank": 659,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "1cfa696e1a",
+      "rank": 660,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "1efc7543ae",
+      "rank": 662,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
       "glyph": "202a92746e",
       "rank": 663,
       "target": "wound",
@@ -102,10 +211,49 @@
       "source": "kyries_review_2026-12-13"
     },
     {
+      "glyph": "381205f250",
+      "rank": 670,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "41f0322ccd",
+      "rank": 675,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
       "glyph": "45a68d7cd6",
       "rank": 677,
       "target": "shuffle",
       "status": "confirmed",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "4901fef081",
+      "rank": 678,
+      "target": "occupancy_pips",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "4936b480ab",
+      "rank": 679,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "4a64ee7321",
+      "rank": 680,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
       "source": "kyries_review_2026-12-13"
     },
     {
@@ -116,10 +264,34 @@
       "source": "kyries_review_2026-12-13"
     },
     {
+      "glyph": "4da7b87bf8",
+      "rank": 682,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
       "glyph": "4f7549c1b8",
       "rank": 683,
       "target": "buff",
       "status": "confirmed",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "56f5edfaf7",
+      "rank": 685,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "5c7710c7bf",
+      "rank": 689,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
       "source": "kyries_review_2026-12-13"
     },
     {
@@ -137,6 +309,30 @@
       "source": "kyries_review_2026-12-13"
     },
     {
+      "glyph": "7a72de3c9a",
+      "rank": 699,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "819f5882d2",
+      "rank": 701,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "892619480b",
+      "rank": 704,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
       "glyph": "8cbe7d6703",
       "rank": 705,
       "target": "debuff",
@@ -151,10 +347,42 @@
       "source": "kyries_review_2026-12-13"
     },
     {
+      "glyph": "91ebf0f7aa",
+      "rank": 707,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
       "glyph": "92d117f31a",
       "rank": 708,
       "target": "bleed",
       "status": "confirmed",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "9d4d2d4f6b",
+      "rank": 712,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "ae3ad4d08f",
+      "rank": 717,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "b50aab3b47",
+      "rank": 719,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
       "source": "kyries_review_2026-12-13"
     },
     {
@@ -165,10 +393,50 @@
       "source": "kyries_review_2026-12-13"
     },
     {
+      "glyph": "bae62dc8fc",
+      "rank": 722,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
       "glyph": "bc2c444070",
       "rank": 724,
       "target": "buff",
       "status": "confirmed",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "bcb8008c02",
+      "rank": 725,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "c3b228e0f6",
+      "rank": 727,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "cd22caa2f8",
+      "rank": 728,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "d14c095022",
+      "rank": 729,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
       "source": "kyries_review_2026-12-13"
     },
     {
@@ -193,6 +461,14 @@
       "source": "kyries_review_2026-12-13"
     },
     {
+      "glyph": "d9c7603861",
+      "rank": 736,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
       "glyph": "db99160daa",
       "rank": 737,
       "target": "art_ignore",
@@ -205,6 +481,14 @@
       "rank": 738,
       "target": "potion",
       "status": "confirmed",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "df010a86c0",
+      "rank": 739,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
       "source": "kyries_review_2026-12-13"
     },
     {
@@ -222,6 +506,14 @@
       "source": "kyries_review_2026-12-13"
     },
     {
+      "glyph": "e90c210715",
+      "rank": 744,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
       "glyph": "ecd1d4820d",
       "rank": 745,
       "target": "room_treasure",
@@ -232,6 +524,43 @@
       "glyph": "f912c18659",
       "rank": 750,
       "target": "debuff",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "fff5a44e28",
+      "rank": 754,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "02014aa709",
+      "rank": 756,
+      "target": "area_marker",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "03062c47cd",
+      "rank": 757,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "038ffa17fb",
+      "rank": 758,
+      "target": "blight",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "06c13f0a05",
+      "rank": 759,
+      "target": "stress",
       "status": "confirmed",
       "source": "kyries_review_2026-12-13"
     },
@@ -268,6 +597,21 @@
       "rank": 770,
       "target": "rubble",
       "status": "confirmed",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "1eaa08f9af",
+      "rank": 771,
+      "target": "stun",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "1ec04dbd9e",
+      "rank": 772,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
       "source": "kyries_review_2026-12-13"
     },
     {
@@ -391,10 +735,34 @@
       "source": "kyries_review_2026-12-13"
     },
     {
+      "glyph": "6c4beba5fd",
+      "rank": 814,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
       "glyph": "7034784ee1",
       "rank": 817,
       "target": "stun",
       "status": "confirmed",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "71bf6c0f18",
+      "rank": 818,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "723d85db03",
+      "rank": 819,
+      "target": "art_ignore",
+      "artCategory": "decor",
+      "status": "decor",
       "source": "kyries_review_2026-12-13"
     },
     {
@@ -497,10 +865,34 @@
       "source": "kyries_review_2026-12-13"
     },
     {
+      "glyph": "b54339615e",
+      "rank": 858,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
       "glyph": "b67c3cefe7",
       "rank": 861,
       "target": "bleed",
       "status": "confirmed",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "bb3fc748b2",
+      "rank": 864,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "bcd93f5a5c",
+      "rank": 865,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
       "source": "kyries_review_2026-12-13"
     },
     {
@@ -526,10 +918,26 @@
       "source": "kyries_review_2026-12-13"
     },
     {
+      "glyph": "d2e64ecf2f",
+      "rank": 878,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
       "glyph": "d6d2330453",
       "rank": 880,
       "target": "art_ignore",
       "artCategory": "decor",
+      "status": "decor",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "d70828702c",
+      "rank": 881,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
       "status": "decor",
       "source": "kyries_review_2026-12-13"
     },
@@ -560,6 +968,14 @@
       "rank": 887,
       "target": "shuffle",
       "status": "confirmed",
+      "source": "kyries_review_2026-12-13"
+    },
+    {
+      "glyph": "e05de4a155",
+      "rank": 890,
+      "target": "art_ignore",
+      "artCategory": "room_minimap_art",
+      "status": "decor",
       "source": "kyries_review_2026-12-13"
     },
     {

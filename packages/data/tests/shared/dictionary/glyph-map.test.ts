@@ -76,7 +76,7 @@ describe("glyph-map 构建期印刷哈希归类表（表 B）", () => {
     }
 
     const unsettled = glyphMap.glyphs.filter((g) => g.target === null);
-    expect(unsettled).toHaveLength(53);
+    expect(unsettled).toHaveLength(0);
   });
 
   it("resolveGlyphEffect 可一步将哈希解析为表 A 效果条目、美术忽略或未核实状态", () => {
@@ -110,8 +110,6 @@ describe("glyph-map 构建期印刷哈希归类表（表 B）", () => {
       expect(resolvedArt.artCategory).toBe("banner_ornament");
     }
 
-    const unreviewedEntry = glyphMap.glyphs.find((g) => g.target === null)!;
-    expect(resolveGlyphEffect(unreviewedEntry.glyph).kind).toBe("unverified");
     expect(resolveGlyphEffect("not-a-registered-glyph")).toEqual({
       kind: "unverified",
       glyph: null,

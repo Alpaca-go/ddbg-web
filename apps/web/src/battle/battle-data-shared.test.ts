@@ -97,5 +97,6 @@ it("virtual:battle-icon-labels 从语义效果解释表输出按 key 索引的�
   expect(mod.iconLabels.room_treasure).toMatchObject({ en: "Treasure Room", zh: "宝藏房" });
   expect(mod.iconLabels.range).toMatchObject({ en: "Range", zh: "射程" });
   expect(mod.artIgnoreIconKeys).toContain("self_plate");
-  expect(mod.artIgnoreIconKeys).toHaveLength(17);
+  expect(mod.artIgnoreIconKeys).toContain("room_minimap_art");
+  expect(mod.artIgnoreIconKeys).toHaveLength(18);
 });

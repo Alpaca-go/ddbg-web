@@ -4,23 +4,22 @@
 
 ## 总览
 
-- 未核准/待审总数：**53** 条（`unreviewed` 51 + `needs_review` 2）
+- 未核准/待审总数：**0** 条（`unreviewed` 0 + `needs_review` 0）
 - v1.8 历史 `inconsistencies` 记录：**18** 组
 - 涉及卡面位置已全部命中，零孤立哈希。
 
 | 批次   | 范围                                | 条数 |
 | ------ | ----------------------------------- | ---: |
-| 批次 A | 任务 / Boss 能力 / 村庄事件与版图   |    1 |
+| 批次 A | 任务 / Boss 能力 / 村庄事件与版图   |    0 |
 | 批次 B | 英雄属性卡（抗性/免疫栏与村庄技能） |    0 |
 | 批次 C | 核心盒疾病卡                        |    0 |
-| 批次 D | 英雄 PvP 卡面                       |    2 |
-| 批次 E | 房间 / 冥暗房间 / 地牢板块          |   50 |
+| 批次 D | 英雄 PvP 卡面                       |    0 |
+| 批次 E | 房间 / 冥暗房间 / 地牢板块          |    0 |
 
-## 批次 A：任务 / Boss 能力 / 村庄事件与版图（1 条）
+## 批次 A：任务 / Boss 能力 / 村庄事件与版图（0 条）
 
-| rank | glyph        | group        | occ | 候选提示   | 首处卡面位置与可读上下文                                                  |
-| ---: | ------------ | ------------ | --: | ---------- | ------------------------------------------------------------------------- |
-| r819 | `723d85db03` | `g_723d85db` |   1 | 待目视确认 | `quest:quest:p005:front:p5#8`（I）：{room_treasure} 【?】 1 {art:decor} 1 |
+| rank | glyph | group | occ | 候选提示 | 首处卡面位置与可读上下文 |
+| ---: | ----- | ----- | --: | -------- | ------------------------ |
 
 ## 批次 B：英雄属性卡（抗性/免疫栏与村庄技能）（0 条）
 
@@ -32,67 +31,15 @@
 | rank | glyph | group | occ | 候选提示 | 首处卡面位置与可读上下文 |
 | ---: | ----- | ----- | --: | -------- | ------------------------ |
 
-## 批次 D：英雄 PvP 卡面（2 条）
+## 批次 D：英雄 PvP 卡面（0 条）
 
-| rank | glyph        | group        | occ | 候选提示   | 首处卡面位置与可读上下文                                                          |
-| ---: | ------------ | ------------ | --: | ---------- | --------------------------------------------------------------------------------- |
-| r280 | `5781549905` | `g_57815499` |   6 | 待目视确认 | `hero_pvp:hero_pvp:p003:back:p3#8`（2）：{target_effects} Remove {?:r342} 【?】 , |
-| r342 | `c89dd8dbf1` | `g_c89dd8db` |   5 | 待目视确认 | `hero_pvp:hero_pvp:p003:back:p3#9`（2）：{target_effects} Remove 【?】 {?:r280} , |
+| rank | glyph | group | occ | 候选提示 | 首处卡面位置与可读上下文 |
+| ---: | ----- | ----- | --: | -------- | ------------------------ |
 
-## 批次 E：房间 / 冥暗房间 / 地牢板块（50 条）
+## 批次 E：房间 / 冥暗房间 / 地牢板块（0 条）
 
-| rank | glyph        | group             | occ | 候选提示                                      | 首处卡面位置与可读上下文                                                                                                                    |
-| ---: | ------------ | ----------------- | --: | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| r641 | `014dc9dcb8` | `occupancy`       |   3 | 候选:occupancy_pips 族 / art_ignore（需目视） | `dungeon_tile:dungeon_tile:p011:back:p11#28`（6）（纯图样无同行文字）                                                                       |
-| r643 | `06688f2394` | `room_pips_burst` |   2 | 候选:occupancy_pips 族 / art_ignore（需目视） | `room:room:p019:front:p19#6`（6—Teleporters）：【?】                                                                                        |
-| r644 | `08339ef8bc` | `g_544755f5`      |   2 | 待目视确认                                    | `room:room:p002:front:p2#14`（2—Torture Chamber）：【?】 {?:r660}                                                                           |
-| r648 | `0e92891c45` | `g_0e92891c`      |   2 | 待目视确认                                    | `room:room:p009:front:p9#11`（9—Old Abbey）：【?】                                                                                          |
-| r650 | `103d268269` | `occupancy`       |   2 | 候选:occupancy_pips 族 / art_ignore（需目视） | `room:room:p019:front:p19#8`（6—Teleporters）：【?】                                                                                        |
-| r651 | `105260cbab` | `room_pips_burst` |   2 | 候选:occupancy_pips 族 / art_ignore（需目视） | `room:room:p007:front:p7#14`（7—Tomb of Ancestor）：【?】                                                                                   |
-| r652 | `10adba9e2c` | `sliver`          |   2 | 候选:art_ignore(decor)（碎边）                | `room:room:p004:front:p4#11`（4—Spiked Pit）：【?】                                                                                         |
-| r656 | `1792b24a61` | `g_1792b24a`      |   2 | 待目视确认                                    | `room:room:p015:front:p15#19`（2—Hall of Ascension）：【?】                                                                                 |
-| r657 | `17b5cfadb7` | `room_pips_burst` |   2 | 候选:occupancy_pips 族 / art_ignore（需目视） | `room:room:p004:front:p4#16`（4—Spiked Pit）：【?】 A                                                                                       |
-| r659 | `1a9f621ff7` | `g_1a9f621f`      |   2 | 待目视确认                                    | `room:room:p015:front:p15#9`（2—Hall of Ascension）：【?】 !                                                                                |
-| r660 | `1cfa696e1a` | `g_90da148d`      |   2 | 待目视确认                                    | `room:room:p002:front:p2#15`（2—Torture Chamber）：{?:r644} 【?】                                                                           |
-| r662 | `1efc7543ae` | `occupancy`       |   2 | 候选:occupancy_pips 族 / art_ignore（需目视） | `room:room:p018:front:p18#6`（5—Eldritch Power Chamber）：【?】                                                                             |
-| r670 | `381205f250` | `g_ec5b6362`      |   2 | 待目视确认                                    | `room:room:p004:front:p4#28`（4—Spiked Pit）：【?】                                                                                         |
-| r675 | `41f0322ccd` | `g_41f0322c`      |   2 | 待目视确认                                    | `room:room:p020:front:p20#9`（7—Evil Eye）：{start_monster_aggressive} 【?】 {start_monster_ranged} {start_monster_support}                 |
-| r678 | `4901fef081` | `occupancy`       |   8 | 候选:occupancy_pips 族 / art_ignore（需目视） | `dungeon_tile:dungeon_tile:p003:front:p3#16`（dungeon_tile:p003）（纯图样无同行文字）                                                       |
-| r679 | `4936b480ab` | `g_4936b480`      |   2 | 待目视确认                                    | `room:room:p001:front:p1#36`（1—Ritual Chamber）：【?】 !                                                                                   |
-| r680 | `4a64ee7321` | `g_4a64ee73`      |   2 | 待目视确认                                    | `room:room:p002:front:p2#2`（2—Torture Chamber）：【?】 !                                                                                   |
-| r682 | `4da7b87bf8` | `occupancy`       |   2 | 候选:occupancy_pips 族 / art_ignore（需目视） | `room:room:p013:front:p13#5`（13—Fanatic Room）：【?】                                                                                      |
-| r685 | `56f5edfaf7` | `g_56f5edfa`      |   2 | 待目视确认                                    | `room:room:p011:front:p11#19`（11—Prophet Room）：【?】                                                                                     |
-| r689 | `5c7710c7bf` | `room_pips_burst` |   2 | 候选:occupancy_pips 族 / art_ignore（需目视） | `room:room:p017:front:p17#7`（4—Toxic Chamber）：【?】                                                                                      |
-| r699 | `7a72de3c9a` | `room_pips_burst` |   2 | 候选:occupancy_pips 族 / art_ignore（需目视） | `room:room:p014:front:p14#15`（1—Pool of Rebirth）：【?】                                                                                   |
-| r701 | `819f5882d2` | `occupancy`       |   2 | 候选:occupancy_pips 族 / art_ignore（需目视） | `room:room:p008:front:p8#4`（8—Invocation Chamber）：【?】                                                                                  |
-| r704 | `892619480b` | `room_pips_burst` |   2 | 候选:occupancy_pips 族 / art_ignore（需目视） | `room:room:p005:front:p5#6`（5—Beacon of Light）：【?】                                                                                     |
-| r707 | `91ebf0f7aa` | `g_91ebf0f7`      |   2 | 待目视确认                                    | `room:room:p016:front:p16#26`（3—Eldritch Vault）：【?】                                                                                    |
-| r712 | `9d4d2d4f6b` | `g_9d4d2d4f`      |   2 | 待目视确认                                    | `room:room:p016:front:p16#16`（3—Eldritch Vault）：【?】                                                                                    |
-| r717 | `ae3ad4d08f` | `g_7992756c`      |   2 | 待目视确认                                    | `room:room:p014:front:p14#24`（1—Pool of Rebirth）：【?】                                                                                   |
-| r719 | `b50aab3b47` | `occupancy`       |   2 | 候选:occupancy_pips 族 / art_ignore（需目视） | `room:room:p007:front:p7#4`（7—Tomb of Ancestor）：【?】                                                                                    |
-| r722 | `bae62dc8fc` | `g_ec5b6362`      |   2 | 待目视确认                                    | `room:room:p005:front:p5#12`（5—Beacon of Light）：【?】                                                                                    |
-| r725 | `bcb8008c02` | `g_bcb8008c`      |   2 | 待目视确认                                    | `room:room:p021:front:p21#2`（8—Temple of the Chosen）：【?】 {art:decor} 8                                                                 |
-| r727 | `c3b228e0f6` | `room_pips_burst` |   2 | 候选:occupancy_pips 族 / art_ignore（需目视） | `room:room:p003:front:p3#17`（3—Healing Fountain）：【?】                                                                                   |
-| r728 | `cd22caa2f8` | `occupancy`       |   2 | 候选:occupancy_pips 族 / art_ignore（需目视） | `room:room:p015:front:p15#18`（2—Hall of Ascension）：【?】                                                                                 |
-| r729 | `d14c095022` | `occupancy`       |   2 | 候选:occupancy_pips 族 / art_ignore（需目视） | `room:room:p001:front:p1#6`（1—Ritual Chamber）：【?】                                                                                      |
-| r736 | `d9c7603861` | `occupancy`       |   2 | 候选:occupancy_pips 族 / art_ignore（需目视） | `room:room:p012:front:p12#6`（12—Collector Room）：【?】                                                                                    |
-| r739 | `df010a86c0` | `occupancy`       |   2 | 候选:occupancy_pips 族 / art_ignore（需目视） | `room:room:p002:front:p2#5`（2—Torture Chamber）：【?】                                                                                     |
-| r744 | `e90c210715` | `sliver`          |   2 | 候选:art_ignore(decor)（碎边）                | `room:room:p001:front:p1#22`（1—Ritual Chamber）：【?】                                                                                     |
-| r754 | `fff5a44e28` | `occupancy`       |   2 | 候选:occupancy_pips 族 / art_ignore（需目视） | `room:room:p002:front:p2#4`（2—Torture Chamber）：【?】                                                                                     |
-| r756 | `02014aa709` | `area_marker`     |   1 | 候选:area_marker                              | `stygian_room:stygian_room:p015:front:p15#34`（stygian_room:p015）：through a 【?】 Area suffer {stress} +2.                                |
-| r757 | `03062c47cd` | `g_0591dde3`      |   1 | 待目视确认                                    | `room:room:p006:front:p6#20`（6—Treasure Chamber）：【?】 {start_hero_ranged}                                                               |
-| r758 | `038ffa17fb` | `blight`          |   1 | 高置信:blight                                 | `stygian_room:stygian_room:p013:front:p13#38`（4—Toxic Chamber）：their turn here suffer 1 【?】 3t.                                        |
-| r759 | `06c13f0a05` | `stress`          |   1 | 高置信:stress                                 | `stygian_room:stygian_room:p006:front:p6#41`（6—Treasure Chamber）：2 actions here and suffer 【?】 +1 to                                   |
-| r771 | `1eaa08f9af` | `stun`            |   1 | 候选:stun                                     | `stygian_room:stygian_room:p007:front:p7#37`（7—Tomb of Ancestor）：turn here remove all {blight} , {bleed} , {debuff} , 【?】 and {mark} . |
-| r772 | `1ec04dbd9e` | `g_1dbb2085`      |   1 | 待目视确认                                    | `room:room:p010:front:p10#5`（10—Necromancer Room）：【?】                                                                                  |
-| r814 | `6c4beba5fd` | `g_6c4beba5`      |   1 | 待目视确认                                    | `room:room:p003:front:p3#4`（3—Healing Fountain）：【?】                                                                                    |
-| r818 | `71bf6c0f18` | `occupancy`       |   1 | 候选:occupancy_pips 族 / art_ignore（需目视） | `room:room:p024:front:p24#29`（11—Mammoth Cyst Room）：【?】                                                                                |
-| r858 | `b54339615e` | `g_b5433961`      |   1 | 待目视确认                                    | `room:room:p022:front:p22#4`（9—Templars Room）：【?】                                                                                      |
-| r864 | `bb3fc748b2` | `occupancy`       |   1 | 候选:occupancy_pips 族 / art_ignore（需目视） | `room:room:p015:front:p15#6`（2—Hall of Ascension）：【?】                                                                                  |
-| r865 | `bcd93f5a5c` | `g_bcd93f5a`      |   1 | 待目视确认                                    | `room:room:p019:front:p19#13`（6—Teleporters）：【?】                                                                                       |
-| r878 | `d2e64ecf2f` | `g_d2e64ecf`      |   1 | 待目视确认                                    | `room:room:p011:front:p11#16`（11—Prophet Room）：【?】                                                                                     |
-| r881 | `d70828702c` | `occupancy`       |   1 | 候选:occupancy_pips 族 / art_ignore（需目视） | `stygian_room:stygian_room:p016:front:p16#26`（stygian_room:p016）：【?】                                                                   |
-| r890 | `e05de4a155` | `occupancy`       |   1 | 候选:occupancy_pips 族 / art_ignore（需目视） | `room:room:p024:front:p24#21`（11—Mammoth Cyst Room）：【?】                                                                                |
+| rank | glyph | group | occ | 候选提示 | 首处卡面位置与可读上下文 |
+| ---: | ----- | ----- | --: | -------- | ------------------------ |
 
 ## v1.8 历史冲突清单（18 组）
 
