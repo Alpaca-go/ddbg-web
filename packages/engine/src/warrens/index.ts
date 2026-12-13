@@ -1,4 +1,5 @@
 import { approvedWarrensCombatCard } from "./monsters/monster-sources";
+import { experimentDepositGoal, trackExperimentDepositWounds } from "./rooms/experiment-deposit";
 import { registerBattlePackHooks } from "../shared/core/pack-hooks";
 import { registerEncounterPackHooks } from "../shared/core/encounter-pack-hooks";
 import { registerDungeonBattlePackHooks } from "../shared/core/dungeon-battle-pack-hooks";
@@ -25,6 +26,7 @@ import {
 } from "./bosses/flesh/flesh-i-combat-runtime";
 import {
   applySwinePrinceIWilburBattleStart,
+  chainSwinePrinceAfterWilburRiposte,
   expandSwinePrinceInitiativeDeck,
   recordSwinePrinceTurn,
   swinePrinceActionQuotaReached,
@@ -49,9 +51,13 @@ import {
 import { resolveWarrensRoomTurnEnd } from "./rooms/encounter";
 import { readWarrensLocalMonsterPool } from "./monsters/monster-pool";
 import { prepareWormSquashBattleCatalog, recordWormSquashKill } from "./quests/p004-worm-squash";
-import { prepareRingleadersBattleCatalog } from "./quests/p006-ringleaders";
+import {
+  prepareRingleadersBattleCatalog,
+  ringleadersSkiverDefeated,
+} from "./quests/p006-ringleaders";
 import {
   prepareCarrionInfestationBattleCatalog,
+  carrionInfestationOnlyMaggotsRemain,
   replaceCarrionInfestationCasualties,
 } from "./quests/p007-carrion-infestation";
 import {
@@ -80,6 +86,8 @@ export function registerWarrensBosses() {
 export function registerWarrensPackHooks(): void {
   registerBattlePackHooks({
     packId: "warrens",
+    monsterMovementGoal: experimentDepositGoal,
+    trackWounds: trackExperimentDepositWounds,
     afterEntityShuffled: (state, entityId, path) =>
       applyWarrensSewageOrWater(state, entityId, true, path),
     afterHeroEnteredAreas: applyWarrensBossRoomEntry,
@@ -117,6 +125,12 @@ export function registerWarrensPackHooks(): void {
 
   registerEncounterPackHooks({
     packId: "warrens",
+    objectiveVictoryMessage: (state) => {
+      if (ringleadersSkiverDefeated(state)) return "Swine Skiver 已击杀，战斗胜利";
+      if (carrionInfestationOnlyMaggotsRemain(state)) return "只剩 Maggot，目标房已占领";
+      return undefined;
+    },
+    afterMonsterAttackWounds: chainSwinePrinceAfterWilburRiposte,
     beforeMonsterSkillConditions: continueVvulfGetThem,
     expandInitiativeDeckSides: (deck, battle, state) =>
       expandVvulfInitiative(expandSwinePrinceInitiativeDeck(deck, battle, state), battle, state),

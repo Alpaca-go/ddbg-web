@@ -1,8 +1,5 @@
-import { trackExperimentDepositWounds } from "../../warrens/rooms/experiment-deposit";
+import { trackPackWounds } from "../core/pack-hooks";
 import { WHITE_CELL_STALK } from "../../../../data/src/core/bosses/mammoth-cyst/mammoth-cyst";
-import { ringleadersSkiverDefeated } from "../../warrens/quests/p006-ringleaders";
-import { carrionInfestationOnlyMaggotsRemain } from "../../warrens/quests/p007-carrion-infestation";
-import { chainSwinePrinceAfterWilburRiposte } from "../../warrens/bosses/swine-prince/swine-prince-i-combat-runtime";
 import {
   clearShufflingHorrorCompanions,
   continueShufflingHorrorSkill,
@@ -18,6 +15,8 @@ import {
   readPackMonsterSkipActionMessage,
   runPackAfterEndTurnAreaHeal,
   runPackAfterHeroSkillPressure,
+  readPackObjectiveVictoryMessage,
+  runPackAfterMonsterAttackWounds,
   runPackAfterMonsterSkillCasualties,
   runPackAfterMonsterSkillTurn,
   runPackBattleStartAfterLoot,
@@ -734,10 +733,8 @@ export function endAfterCasualties(result: ApplyResult): ApplyResult | null {
       ],
     };
   }
-  if (ringleadersSkiverDefeated(result.state))
-    return finishBattle(result.state, "victory", result.events, "Swine Skiver 已击杀，战斗胜利");
-  if (carrionInfestationOnlyMaggotsRemain(result.state))
-    return finishBattle(result.state, "victory", result.events, "只剩 Maggot，目标房已占领");
+  const victory = readPackObjectiveVictoryMessage(result.state);
+  if (victory !== undefined) return finishBattle(result.state, "victory", result.events, victory);
   return monstersDefeated && !packPreventsVictoryOnAllMonstersDefeated(result.state)
     ? finishBattle(result.state, "victory", result.events)
     : null;
@@ -1058,7 +1055,7 @@ export function recordMonsterSkill(
   if (!battle?.encounter || battle.encounter.turn.type !== "monster") return result;
   const pressure = resolveBattlePressure(result);
   if (pressure.events.some((event) => event.type === "commandRefused")) return pressure;
-  const afterAttack = chainSwinePrinceAfterWilburRiposte(
+  const afterAttack = runPackAfterMonsterAttackWounds(
     applyMonsterAfterAttackWounds(pressure, resolved),
     resolved,
   );
@@ -1169,7 +1166,7 @@ export function completeTurnStart(result: ApplyResult, actorId: string): ApplyRe
   };
   ensurePackHooksRegistered();
   const afterRoomEffects = runPackTurnStartAfterStatus(
-    trackExperimentDepositWounds(pressure.state, started),
+    trackPackWounds(pressure.state, started),
     actorId,
   );
   const triggerDeaths = pressure.events.flatMap((event) =>

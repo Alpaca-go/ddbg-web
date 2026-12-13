@@ -28,7 +28,11 @@ describe("shared pack hook registry & decoupling boundary", () => {
     ensurePackHooksRegistered();
     ensurePackHooksRegistered(["weald", "cove", "warrens"]);
 
-    expect(listRegisteredBattlePackHooks().map((entry) => entry.packId)).toEqual(["cove", "weald"]);
+    expect(listRegisteredBattlePackHooks().map((entry) => entry.packId)).toEqual([
+      "cove",
+      "warrens",
+      "weald",
+    ]);
     expect(listRegisteredEncounterPackHooks().map((entry) => entry.packId)).toEqual([
       "weald",
       "cove",
@@ -37,6 +41,7 @@ describe("shared pack hook registry & decoupling boundary", () => {
     expect(listRegisteredDungeonBattlePackHooks().map((entry) => entry.packId)).toEqual([
       "weald",
       "cove",
+      "warrens",
     ]);
   });
 

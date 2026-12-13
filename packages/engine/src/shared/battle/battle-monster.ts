@@ -1,4 +1,3 @@
-import { trackExperimentDepositWounds } from "../../warrens/rooms/experiment-deposit";
 import {
   addWarrensWeaponryBleed,
   warrensRoomAttackBonus,
@@ -68,7 +67,7 @@ import {
   stygianBossCritApplies,
   warrensStygianBossCritBonus,
 } from "../../core/bosses/stygian-boss-crit";
-import { applyPackMonsterSkillHealthEffects } from "../core/pack-hooks";
+import { applyPackMonsterSkillHealthEffects, trackPackWounds } from "../core/pack-hooks";
 
 /** Self 目标、无英雄目标：不掷攻击骰，走 verified 自身效果。 */
 function playMonsterSelfSkill(
@@ -167,7 +166,7 @@ function playMonsterSelfSkill(
     events: [event, ...health.events, ...statuses.events],
   };
   return recordMonsterSkill(
-    trackExperimentDepositWounds(state, applied),
+    trackPackWounds(state, applied),
     event,
     newlyDefeatedIds(battle, statuses.entities),
   );
@@ -501,10 +500,6 @@ export function playMonsterSkill(
   ]);
   if (roomApplied.events.some((event) => event.type === "commandRefused")) return roomApplied;
   if (intents.length) return roomApplied;
-  const recorded = recordMonsterSkill(
-    trackExperimentDepositWounds(state, roomApplied),
-    event,
-    casualtyIds,
-  );
+  const recorded = recordMonsterSkill(trackPackWounds(state, roomApplied), event, casualtyIds);
   return resolveCoveMonsterSkillTriggers(state, recorded, actor.id, command.skillSlot, "single");
 }

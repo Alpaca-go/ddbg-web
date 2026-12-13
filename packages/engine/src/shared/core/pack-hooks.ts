@@ -13,6 +13,8 @@ export type AreaEntryDecision =
  */
 export type BattlePackHooks = {
   readonly packId: ContentPackId;
+  readonly monsterMovementGoal?: (state: GameState, actorId: string) => string | undefined;
+  readonly trackWounds?: (before: GameState, result: ApplyResult) => ApplyResult;
   /** 修正英雄有效移动速度（如 Cove Running Water / Sea Waters）。 */
   readonly modifyHeroSpeed?: (state: GameState, entity: BattleEntity, speed: number) => number;
   /** 修正怪物有效移动速度（如 Cove Running Water）。 */
@@ -71,6 +73,21 @@ export function registerBattlePackHooks(hooks: BattlePackHooks): void {
 
 export function listRegisteredBattlePackHooks(): readonly BattlePackHooks[] {
   return [...battlePackHookMap.values()].sort((a, b) => compareCodeUnits(a.packId, b.packId));
+}
+
+export function readPackMonsterMovementGoal(state: GameState, actorId: string) {
+  for (const hooks of listRegisteredBattlePackHooks()) {
+    const goal = hooks.monsterMovementGoal?.(state, actorId);
+    if (goal !== undefined) return goal;
+  }
+  return undefined;
+}
+
+export function trackPackWounds(before: GameState, result: ApplyResult): ApplyResult {
+  for (const hooks of listRegisteredBattlePackHooks()) {
+    if (hooks.trackWounds) result = hooks.trackWounds(before, result);
+  }
+  return result;
 }
 
 export function applyPackHeroSpeedModifiers(

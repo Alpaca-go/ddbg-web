@@ -1,4 +1,4 @@
-import { trackExperimentDepositWounds } from "../../warrens/rooms/experiment-deposit";
+import { trackPackWounds } from "./pack-hooks";
 import type {
   WarrensLevelTwoQuestVersion,
   WarrensLevelThreeQuestVersion,
@@ -1306,7 +1306,7 @@ export function applyCommand(
     historicalFanaticRules,
     historicalShufflingHorror,
   );
-  const result = trackExperimentDepositWounds(
+  const result = trackPackWounds(
     prepared,
     offerDeepInTheWarrensDiscard(prepared, settleFoulArsenalInfections(prepared, applied)),
   );

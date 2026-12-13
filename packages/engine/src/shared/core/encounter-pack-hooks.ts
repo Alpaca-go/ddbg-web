@@ -32,6 +32,11 @@ export type EncounterPackHooks = {
   readonly excludedFromCombatVictory?: (entity: BattleEntity) => boolean;
   /** 是否在常规怪物清光时阻断立即判胜（如 Weald Burning Oak）。 */
   readonly preventsVictoryOnAllMonstersDefeated?: (state: GameState) => boolean;
+  readonly objectiveVictoryMessage?: (state: GameState) => string | undefined;
+  readonly afterMonsterAttackWounds?: (
+    result: ApplyResult,
+    resolved: MonsterSkillResolvedEvent,
+  ) => ApplyResult;
 
   /** 回合初构造先攻牌堆时追加阵营牌。 */
   readonly expandInitiativeDeckSides?: (
@@ -181,6 +186,26 @@ export function listRegisteredEncounterPackHooks(): readonly EncounterPackHooks[
     if (bi !== -1) return 1;
     return compareCodeUnits(a.packId, b.packId);
   });
+}
+
+export function readPackObjectiveVictoryMessage(state: GameState) {
+  for (const hooks of listRegisteredEncounterPackHooks()) {
+    const message = hooks.objectiveVictoryMessage?.(state);
+    if (message !== undefined) return message;
+  }
+  return undefined;
+}
+
+export function runPackAfterMonsterAttackWounds(
+  result: ApplyResult,
+  resolved: MonsterSkillResolvedEvent,
+): ApplyResult {
+  for (const hooks of listRegisteredEncounterPackHooks()) {
+    if (!hooks.afterMonsterAttackWounds) continue;
+    result = hooks.afterMonsterAttackWounds(result, resolved);
+    if (result.events.some((event) => event.type === "commandRefused")) break;
+  }
+  return result;
 }
 
 export function packEntityHasNoInitiative(

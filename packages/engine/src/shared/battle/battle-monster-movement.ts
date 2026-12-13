@@ -1,7 +1,7 @@
 import { finishMonsterSelfAfterMove } from "./battle-monster-action";
-import { experimentDepositGoal } from "../../warrens/rooms/experiment-deposit";
 import {
   applyPackMonsterSpeedModifiers,
+  readPackMonsterMovementGoal,
   checkPackAreaEntryAllowed,
   checkPackMonsterMoveRefusal,
   isPackMonsterAlliedTargetAction,
@@ -158,7 +158,7 @@ export function moveMonsterToRange(
   const movementAreas = battle.areas
     .filter((area) => allowedIds.has(area.id))
     .map((area) => ({ ...area, adjacent: area.adjacent.filter((id) => allowedIds.has(id)) }));
-  const goal = experimentDepositGoal(state, actor.id);
+  const goal = readPackMonsterMovementGoal(state, actor.id);
   const firing = movementAreas.filter(inRange);
   // 与全部几何出手位断开时原地跳过，不造距离或要求无用的 Speed。
   const unreachable =

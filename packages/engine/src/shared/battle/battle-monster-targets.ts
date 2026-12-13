@@ -1,4 +1,3 @@
-import { trackExperimentDepositWounds } from "../../warrens/rooms/experiment-deposit";
 import {
   addWarrensWeaponryBleed,
   warrensRoomAttackBonus,
@@ -27,7 +26,7 @@ import {
   resolveMonsterSkillEffects,
   readMonsterAttackView,
 } from "../core/monster-skill";
-import { applyPackMonsterSkillHealthEffects } from "../core/pack-hooks";
+import { applyPackMonsterSkillHealthEffects, trackPackWounds } from "../core/pack-hooks";
 import type { ShuffleIntent } from "../core/shuffle";
 import type { MonsterCardView, MonsterCombatState } from "../core/monster-skill";
 import type { PlayMonsterSkillCommand } from "./battle-monster";
@@ -351,7 +350,7 @@ export function playMonsterSkillTargets(
   if (roomApplied.events.some((event) => event.type === "commandRefused")) return roomApplied;
   if (intents.length) return roomApplied;
   const recorded = recordMonsterSkill(
-    trackExperimentDepositWounds(state, roomApplied),
+    trackPackWounds(state, roomApplied),
     continuation,
     casualtyIds,
   );
