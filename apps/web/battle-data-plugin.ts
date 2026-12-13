@@ -3,6 +3,7 @@ import { RUINS_BOSS_CATALOG_CARD_IDS } from "../../packages/engine/src/core/boss
 import { darkestMonsterPoolFileSchema } from "../../packages/data/src/core/monsters/darkest-monster-pool";
 import { coreHigherSkillAvailable } from "../../packages/engine/src/core/heroes/higher-skill-catalog";
 import { readFileSync } from "node:fs";
+import { hasApprovedHigherMonsterFields } from "../../packages/data/src/core/monsters/verified-monster-entry";
 import { loadIconDictionary } from "../../packages/data/src/shared/dictionary/load";
 import type { Plugin } from "vite";
 import { createConditionPool } from "../../packages/engine/src/shared/core/conditions";
@@ -319,6 +320,7 @@ export function buildBattleCatalog(mode: CatalogName) {
       return {
         ...card,
         dodge: card.dodge,
+        speed: card.speed,
         spawnEdge: edges[0] === "Front" ? "front" : "back",
         stanceSlots: card.type_position_tags.includes("Large") ? 2 : 1,
       };
@@ -387,7 +389,21 @@ export function buildBattleCatalog(mode: CatalogName) {
     conditions,
     heroStats: heroStats.map((card) => slimHeroStat(card as unknown as Record<string, unknown>)),
     skills: skills.map((card) => slimHeroSkill(card as unknown as Record<string, unknown>)),
-    monsters: monsters.map((card) => slimMonster(card as unknown as Record<string, unknown>)),
+    monsters: monsters.map((card) => ({
+      ...slimMonster(card as unknown as Record<string, unknown>),
+      // 大型怪物的战斗卡与抽牌卡页码可能不同，必须保留入场核验所用的原页码。
+      ...(hasApprovedHigherMonsterFields({
+        id: card.id,
+        name: card.name,
+        level: card.level,
+        pages: card.pages,
+        speed: card.speed,
+        stanceGroups: card.stanceGroups,
+        ...(card.innateProtection !== undefined ? { innateProtection: card.innateProtection } : {}),
+      })
+        ? { pages: card.pages }
+        : {}),
+    })),
     ...(currentQuest
       ? {
           bossMonsters: bossMonsters.map((card) =>
@@ -401,6 +417,30 @@ export function buildBattleCatalog(mode: CatalogName) {
     tileName: tile.name,
   } satisfies Pick<BattleData, "conditions" | "deployment" | "areas" | "tileName"> &
     Record<string, unknown>;
+}
+
+/** 仅处理以默认导出读取的只读目录。开发服务器仍使用原生 JSON。 */
+export function normalizedCatalogPlugin(): Plugin {
+  const prefix = "\0virtual:normalized-catalog:";
+  const filename =
+    /\/(?:monster_(?:medium|large)(?:_higher)?|common_level3_monsters|pounder_companions|trinket)\.json$/;
+  return {
+    name: "normalized-catalog-icons",
+    apply: "build",
+    enforce: "pre",
+    async resolveId(source, importer, options) {
+      if (!filename.test(source)) return null;
+      const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
+      if (!resolved?.id.includes("/packages/data/normalized/")) return null;
+      return prefix + resolved.id + ".js";
+    },
+    load(id) {
+      if (!id.startsWith(prefix)) return null;
+      const file = id.slice(prefix.length, -3);
+      this.addWatchFile(file);
+      return serializeBattleEntries(JSON.parse(readFileSync(file, "utf8")), "default");
+    },
+  };
 }
 
 /** 构建时校验目录并共享完全相同的条目。 */

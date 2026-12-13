@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-import { battleDataPlugin } from "./battle-data-plugin";
+import { battleDataPlugin, normalizedCatalogPlugin } from "./battle-data-plugin";
 import { cardArtCachePlugin } from "./card-art-cache-plugin";
 
 const repoRoot = resolve(fileURLToPath(new URL("../..", import.meta.url)));
@@ -12,7 +12,13 @@ const repoRoot = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 export const DEV_SERVER_PORT = 8080;
 
 export default defineConfig({
-  plugins: [battleDataPlugin(), cardArtCachePlugin(repoRoot), react(), tailwindcss()],
+  plugins: [
+    normalizedCatalogPlugin(),
+    battleDataPlugin(),
+    cardArtCachePlugin(repoRoot),
+    react(),
+    tailwindcss(),
+  ],
   resolve: {
     // 直接用源码路径代替 workspace 链接，避免 node_modules 里出现第二份 engine 路径。
     alias: { "@ddbg/engine": resolve(repoRoot, "packages/engine/src/index.ts") },

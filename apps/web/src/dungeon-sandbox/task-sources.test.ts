@@ -37,6 +37,44 @@ import {
   naturalQuest,
 } from "../../../../packages/engine/tests/helpers/natural-quest";
 import { coreParty } from "../../../../packages/engine/tests/helpers/core-quest";
+import { hasApprovedHigherMonsterFields } from "../../../../packages/data/src/core/monsters/verified-monster-entry";
+
+it("网页保留高等级战斗卡核准页码，旧快照只允许整批缺省", () => {
+  const start = {
+    seed: 1,
+    questId: "quest:p001" as const,
+    mode: "radiant" as const,
+    party: coreParty.map((hero) => ({ ...hero, skillIds: [...hero.skillIds] })),
+  };
+  const game = createCoreDungeonQuest(
+    start.seed,
+    start.questId,
+    start.mode,
+    start.party,
+    taskSources,
+  );
+  const save = JSON.parse(JSON.stringify(createQuestSave(start, [], game, taskSources)));
+  const cards: { id: string; pages?: number[] }[] = save.snapshot.dungeon.battleCatalog.monsters;
+  for (const [id, pages] of [
+    ["monster_medium:p053", [53, 54, 55]],
+    ["monster_large:p003", [3]],
+  ] as const) {
+    const card = taskSources.catalog.monsters.find((c) => c.id === id)!;
+    expect(card.pages).toEqual(pages);
+    expect(hasApprovedHigherMonsterFields(card)).toBe(true);
+  }
+  const approved = new Set(
+    taskSources.catalog.monsters.filter(hasApprovedHigherMonsterFields).map((c) => c.id),
+  );
+  for (const card of cards) if (approved.has(card.id)) delete card.pages;
+  expect(loadQuestSave(save, taskSources).game).toEqual(game);
+  const ghoul = cards.find((c) => c.id === "monster_large:p003")!;
+  ghoul.pages = [3];
+  expect(() => loadQuestSave(save, taskSources)).toThrow();
+  ghoul.pages = [49];
+  expect(() => loadQuestSave(save, taskSources)).toThrow();
+}, 30000);
+
 it("接入 Warrens 前的目录须严格回放，不能用篡改的快照升级", () => {
   const start = {
     seed: 1,

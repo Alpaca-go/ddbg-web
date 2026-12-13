@@ -3,6 +3,7 @@ import { compareCodeUnits } from "../core/stable-json";
 import { withReplayCardValidation } from "../core/card-validation";
 import { restoreLegacyWealdTargets } from "../../weald/monsters/target-compat";
 import { matchesWarrensCatalogCard } from "../../warrens/monsters/monster-sources";
+import { hasApprovedHigherMonsterFields } from "../../../../data/src/core/monsters/verified-monster-entry";
 import { withCoreMonsterHeaderRules } from "../../core/monsters/monster-header-compat";
 import { migrateLegacyCardIds } from "./legacy-card-ids";
 import { DARKEST_BOSS_CATALOG_CARD_IDS } from "../../core/bosses/darkest/darkest-boss-catalog";
@@ -252,6 +253,27 @@ function replayCommands(commands: QuestSave["commands"]): Command[] {
     return command;
   });
 }
+/** 早期网页 v1 目录统一省略高等级战斗卡页码。仅投影可信回放，不补写输入快照。 */
+function withoutWebMonsterPages(game: GameState) {
+  const catalog = game.dungeon?.battleCatalog;
+  if (!catalog) return game;
+  const approved = new Set(
+    catalog.monsters.filter(hasApprovedHigherMonsterFields).map((c) => c.id),
+  );
+  const omitPages = <T extends { readonly id: string }>(card: T) =>
+    approved.has(card.id) ? { ...card, pages: undefined } : card;
+  return {
+    ...game,
+    dungeon: {
+      ...game.dungeon,
+      battleCatalog: { ...catalog, monsters: catalog.monsters.map(omitPages) },
+    },
+    ...(game.battle?.monsters
+      ? { battle: { ...game.battle, monsters: game.battle.monsters.map(omitPages) } }
+      : {}),
+  };
+}
+
 function onlyAddedApprovedMonsterCards(old: GameState, restored: GameState): boolean {
   const before = old.battle?.monsters,
     after = restored.battle?.monsters;
@@ -488,6 +510,11 @@ export function loadQuestSave(
   const restoredKey = canonicalReplay(restored.game, false);
   const snapshot = upgradeWarrensRoomMetadata(save.snapshot);
   let snapshotKey = canonical(upgradeFallenHeroSnapshot(snapshot, restored.game));
+  if (
+    snapshotKey !== restoredKey &&
+    snapshotKey === canonical(withoutWebMonsterPages(restored.game))
+  )
+    snapshotKey = restoredKey;
   if (restoredKey !== snapshotKey && save.start.questId === "quest:p019") {
     const previousGame = save.snapshot as GameState | null;
     const previousDungeon = previousGame?.dungeon;
