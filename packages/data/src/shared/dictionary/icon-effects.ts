@@ -261,3 +261,56 @@ export function buildCurioEffectFromIcon(
   }
   throw new Error(`语义词条未定义 Curio 效果映射：${key}`);
 }
+
+/** 根据已核准的 Curio 效果反查表 A 语义 key。 */
+export function curioIconKeyOfEffect(effect: CurioEffect): string {
+  switch (effect.type) {
+    case "stress":
+      return "stress";
+    case "gold":
+      return "gold";
+    case "status":
+      return effect.kind;
+    case "drawDisease":
+      return "disease";
+    case "drawQuirk":
+      return `draw_${effect.polarity}_quirk`;
+    case "drawTrinket":
+      return "draw_trinket";
+    case "rollProvision":
+      return "roll_for_provisions";
+  }
+}
+
+/** 过渡期将表 A 角色映射回旧版 NormalizedIcon.kind，确保迁移期间发布目录逐字节稳定。 */
+export function legacyIconKindOf(entry: IconEffectEntry): string {
+  if (entry.key === "stress") return "stress";
+  if (entry.key === "disease") return "disease";
+  if (entry.key === "damage" || entry.key === "crit_damage" || entry.key === "wound") {
+    return "damage_type";
+  }
+  if (
+    entry.key === "d10" ||
+    entry.key === "wild_face" ||
+    entry.key === "monster_stance_row_marker"
+  ) {
+    return "dice_face";
+  }
+  if (
+    entry.effect?.primitive === "apply_status" ||
+    entry.effect?.primitive === "status_pair" ||
+    entry.effect?.primitive === "shuffle"
+  ) {
+    return "status";
+  }
+  if (entry.role === "resist") return "resist";
+  if (entry.role === "stance") return "position";
+  if (
+    entry.role === "target" &&
+    entry.key.startsWith("target_") &&
+    entry.key !== "target_effects"
+  ) {
+    return "target";
+  }
+  return "other";
+}

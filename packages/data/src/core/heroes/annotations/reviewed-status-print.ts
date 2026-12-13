@@ -1,4 +1,4 @@
-import semantics from "../../../../dictionary/icon-semantics-v1.json";
+import { getIconEffect, legacyIconKindOf } from "../../../shared/dictionary/icon-effects";
 import type { RawCard } from "../../../shared/card-normalization";
 import { noteIcon, resolveText, type IconLookup } from "../../../shared/icons";
 import type { NormalizedIcon } from "../../../shared/schema";
@@ -31,8 +31,12 @@ export function resolveReviewedStatusPrint(
           if (original.key === kind) return;
           throw new Error(`${id} 核准状态与已识别图标冲突：${lineIndex}/${segmentIndex}`);
         }
-        const meaning = semantics.keys.find((entry) => entry.key === kind);
-        if (original.naming !== "unverified" || !meaning) {
+        const meaning = getIconEffect(kind);
+        if (
+          original.naming !== "unverified" ||
+          !meaning ||
+          meaning.effect?.primitive !== "apply_status"
+        ) {
           throw new Error(`${id} 核准状态图标不符：${lineIndex}/${segmentIndex}`);
         }
         // 指纹仅用于连接同一份提取中的效果段和正面图标清单。
@@ -48,9 +52,9 @@ export function resolveReviewedStatusPrint(
           in_dictionary: false,
           status: "confirmed",
           key: kind,
-          kind: meaning.kind,
-          meaning_en: meaning.nameEn,
-          meaning_zh: meaning.nameZh,
+          kind: legacyIconKindOf(meaning),
+          meaning_en: meaning.display.en,
+          meaning_zh: meaning.display.zh,
           value: null,
           naming: "confirmed",
           approval: "card_position",

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import semantics from "../../../dictionary/icon-semantics-v1.json";
+import { getIconEffect, legacyIconKindOf } from "../../shared/dictionary/icon-effects";
 import type { RawCard } from "../../shared/card-normalization";
 import type { IconLookup } from "../../shared/icons";
 import type { NormalizedIcon } from "../../shared/schema";
@@ -44,17 +44,17 @@ export function reviewedHeroAttributeLookup(
       (count, line) => count + line.text.split(`{icon:${icon.iconId}}`).length - 1,
       0,
     );
-    const meaning = semantics.keys.find((entry) => entry.key === key);
-    if (matches.length !== 1 || references > 1 || !meaning)
+    const meaning = getIconEffect(key);
+    if (matches.length !== 1 || references > 1 || !meaning || meaning.role !== "stat")
       throw new Error(`${face.file} p${face.page} 无法唯一定位核准属性图标：${index}`);
     confirmed.set(icon.iconId, {
       ...icon,
       status: "confirmed",
       naming: "confirmed",
       key,
-      kind: meaning.kind,
-      meaning_en: meaning.nameEn,
-      meaning_zh: meaning.nameZh,
+      kind: legacyIconKindOf(meaning),
+      meaning_en: meaning.display.en,
+      meaning_zh: meaning.display.zh,
       approval: "card_position",
     });
   }

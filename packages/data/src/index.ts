@@ -133,6 +133,7 @@ export type { IconDictionary, IconEntry, IconStatus } from "./shared/dictionary/
 export {
   ICON_ROLES,
   buildCurioEffectFromIcon,
+  curioIconKeyOfEffect,
   getIconEffect,
   iconDisplaySchema,
   iconEffectEntrySchema,
@@ -140,6 +141,7 @@ export {
   iconEffectsCatalogSchema,
   iconRoleSchema,
   isArtIgnoreKey,
+  legacyIconKindOf,
   loadIconEffectsCatalog,
   requireIconEffect,
   resolveIconDisplay,

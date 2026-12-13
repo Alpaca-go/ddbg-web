@@ -1,5 +1,6 @@
 import { printIcon, printSourceIcon } from "../../shared/print-icons";
-import { formatCurioPrintedRow } from "../../shared/curios/printed-row";
+import { curioPrintedValueOfEffect, formatCurioPrintedRow } from "../../shared/curios/printed-row";
+import { buildCurioEffectFromIcon } from "../../shared/dictionary/icon-effects";
 import type { RawFile } from "../../shared/extract/raw";
 import {
   WEALD_CURIO_FRONT,
@@ -9,35 +10,37 @@ import {
 import type { CurioEffect } from "../../shared/curios/curio";
 
 type Row = readonly [iconId: string, printed: string, effect: CurioEffect];
-const stress: Row = [printIcon("stress", 129), "+1", { type: "stress", amount: 1 }];
+const curioRow = (iconId: string, effect: CurioEffect): Row => [
+  iconId,
+  curioPrintedValueOfEffect(effect),
+  effect,
+];
+const stress: Row = curioRow(printIcon("stress", 129), buildCurioEffectFromIcon("stress"));
 const negative = (
   id = printSourceIcon("extension/weald/raw/curio.json:curio:weald:p001:front:3"),
-): Row => [id, "", { type: "drawQuirk", polarity: "negative", count: 1 }];
+): Row => curioRow(id, buildCurioEffectFromIcon("draw_negative_quirk"));
 const positive = (
   id = printSourceIcon("extension/weald/raw/curio.json:curio:weald:p004:front:4"),
-): Row => [id, "", { type: "drawQuirk", polarity: "positive", count: 1 }];
-const blight: Row = [
-  printIcon("blight", 294),
-  "1 · 3t",
-  { type: "status", kind: "blight", amount: 1, duration: 3 },
-];
-const bleed: Row = [
+): Row => curioRow(id, buildCurioEffectFromIcon("draw_positive_quirk"));
+const blight: Row = curioRow(printIcon("blight", 294), buildCurioEffectFromIcon("blight"));
+const bleed: Row = curioRow(
   printSourceIcon("extension/weald/raw/curio.json:curio:weald:p002:front:3"),
-  "1 · 3t",
-  { type: "status", kind: "bleed", amount: 1, duration: 3 },
-];
-const disease: Row = [
+  buildCurioEffectFromIcon("bleed"),
+);
+const disease: Row = curioRow(
   printSourceIcon("extension/weald/raw/curio.json:curio:weald:p003:front:5"),
-  "",
-  { type: "drawDisease", count: 1 },
-];
-const trinket: Row = [printIcon("draw_trinket", 331), "", { type: "drawTrinket", count: 1 }];
-const provision: Row = [
+  buildCurioEffectFromIcon("disease"),
+);
+const trinket: Row = curioRow(
+  printIcon("draw_trinket", 331),
+  buildCurioEffectFromIcon("draw_trinket"),
+);
+const provision: Row = curioRow(
   printIcon("roll_for_provisions", 296),
-  "",
-  { type: "rollProvision", count: 1 },
-];
-const gold = (amount: 5 | 10, id: string): Row => [id, String(amount), { type: "gold", amount }];
+  buildCurioEffectFromIcon("roll_for_provisions"),
+);
+const gold = (amount: 5 | 10, id: string): Row =>
+  curioRow(id, buildCurioEffectFromIcon("gold", { amount }));
 // 仅批准当前版 p1–16 的逐卡四行，不扩大全局图标词典。
 const rows: readonly (readonly Row[])[] = [
   [

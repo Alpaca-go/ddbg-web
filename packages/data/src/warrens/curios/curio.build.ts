@@ -1,5 +1,6 @@
 import { printIcon, printSourceIcon } from "../../shared/print-icons";
-import { formatCurioPrintedRow } from "../../shared/curios/printed-row";
+import { curioPrintedValueOfEffect, formatCurioPrintedRow } from "../../shared/curios/printed-row";
+import { buildCurioEffectFromIcon } from "../../shared/dictionary/icon-effects";
 import type { RawFile } from "../../shared/extract/raw";
 import {
   WARRENS_CURIO_BACK,
@@ -9,32 +10,23 @@ import {
 import type { CurioEffect } from "../../shared/curios/curio";
 
 type Row = readonly [iconId: string, printed: string, effect: CurioEffect];
-const stress: Row = [printIcon("stress", 129), "+1", { type: "stress", amount: 1 }];
-const negative = (id: string): Row => [
-  id,
-  "",
-  { type: "drawQuirk", polarity: "negative", count: 1 },
+const curioRow = (iconId: string, effect: CurioEffect): Row => [
+  iconId,
+  curioPrintedValueOfEffect(effect),
+  effect,
 ];
-const positive = (id: string): Row => [
-  id,
-  "",
-  { type: "drawQuirk", polarity: "positive", count: 1 },
-];
-const blight = (id: string): Row => [
-  id,
-  "1 · 3t",
-  { type: "status", kind: "blight", amount: 1, duration: 3 },
-];
-const bleed = (id: string): Row => [
-  id,
-  "1 · 3t",
-  { type: "status", kind: "bleed", amount: 1, duration: 3 },
-];
-const debuff = (id: string): Row => [id, "2t", { type: "status", kind: "debuff", duration: 2 }];
-const disease = (id: string): Row => [id, "", { type: "drawDisease", count: 1 }];
-const trinket = (id: string): Row => [id, "", { type: "drawTrinket", count: 1 }];
-const provision = (id: string): Row => [id, "", { type: "rollProvision", count: 1 }];
-const gold = (amount: 5 | 10, id: string): Row => [id, String(amount), { type: "gold", amount }];
+const stress: Row = curioRow(printIcon("stress", 129), buildCurioEffectFromIcon("stress"));
+const negative = (id: string): Row => curioRow(id, buildCurioEffectFromIcon("draw_negative_quirk"));
+const positive = (id: string): Row => curioRow(id, buildCurioEffectFromIcon("draw_positive_quirk"));
+const blight = (id: string): Row => curioRow(id, buildCurioEffectFromIcon("blight"));
+const bleed = (id: string): Row => curioRow(id, buildCurioEffectFromIcon("bleed"));
+const debuff = (id: string): Row => curioRow(id, buildCurioEffectFromIcon("debuff"));
+const disease = (id: string): Row => curioRow(id, buildCurioEffectFromIcon("disease"));
+const trinket = (id: string): Row => curioRow(id, buildCurioEffectFromIcon("draw_trinket"));
+const provision = (id: string): Row =>
+  curioRow(id, buildCurioEffectFromIcon("roll_for_provisions"));
+const gold = (amount: 5 | 10, id: string): Row =>
+  curioRow(id, buildCurioEffectFromIcon("gold", { amount }));
 
 /** Warrens Curio p1–16 逐卡四行；Kyries 续审稿 2026-12-09 按裁定。 */
 const rowsByPage: readonly (readonly Row[])[] = [

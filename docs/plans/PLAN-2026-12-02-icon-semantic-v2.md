@@ -190,4 +190,8 @@
     - 新增强类型注册表模块 [icon-effects.ts](../../packages/data/src/shared/dictionary/icon-effects.ts) 与 `packages/data/src/index.ts` 导出，提供 `loadIconEffectsCatalog`、`getIconEffect`、`requireIconEffect`、`isArtIgnoreKey`、`resolveIconDisplay`、`buildCurioEffectFromIcon`；
     - 前端 [battle-data-plugin.ts](../../apps/web/battle-data-plugin.ts)、[battle-data.d.ts](../../apps/web/src/battle-data.d.ts) 与 [skill-card-text.tsx](../../apps/web/src/battle/skill-card-text.tsx) 已切断 `loadIconDictionary` 依赖，改为按语义 `key` 读取表 A 展示中文名称与规则提示并自动忽略美术/排版标记；
     - 补充 [icon-effects.test.ts](../../packages/data/tests/shared/dictionary/icon-effects.test.ts)、[skill-card-text.test.tsx](../../apps/web/src/battle/skill-card-text.test.tsx) 与 `battle-data-shared.test.ts` 校验用例，同步更新 [smoke.spec.ts](../../apps/web/e2e/core/smoke.spec.ts) 两处旧词典文案断言。
-- **下一步**：启动 **Stage 1 / PR 2**——将 `curios` 效果行构建器与英雄状态构建器试点接入 `icon-effects.ts`，随后进入 **Stage 2**（合并生成表 B `glyph-map.json` 并清理冗余 CSV 与历史 CHANGELOG）。
+  - **Stage 1 / PR 2 已完成**：
+    - 在 [icon-effects.ts](../../packages/data/src/shared/dictionary/icon-effects.ts) 与 [printed-row.ts](../../packages/data/src/shared/curios/printed-row.ts) 补齐 `curioIconKeyOfEffect`、`curioPrintedValueOfEffect`、`legacyIconKindOf`；
+    - Corebox、Weald、Cove、Warrens 四包的 `curio.build.ts` 全部改为从表 A 实例化 `CurioEffect`；
+    - 英雄状态与属性位置核准构建器（[reviewed-status-print.ts](../../packages/data/src/core/heroes/annotations/reviewed-status-print.ts)、[hero-attribute-print.build.ts](../../packages/data/src/core/heroes/hero-attribute-print.build.ts)）切至表 A，全仓源码零 `icon-semantics-v1.json` 引用。
+- **下一步**：启动 **Stage 2**——将 `icon-dictionary-v1.8.json` 与 `print-icon-additions.json` 合并生成纯构建期哈希归类表 `glyph-map.json`（表 B），清理重复 CSV 与 8 份历史 CHANGELOG，更新 `load.ts` 与 `pnpm lint` 校验。

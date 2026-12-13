@@ -1,5 +1,6 @@
 import { hasPrintIconMeaning, printIcon, printSourceIcon } from "../../shared/print-icons";
 import { formatCurioPrintedRow } from "../../shared/curios/printed-row";
+import { buildCurioEffectFromIcon } from "../../shared/dictionary/icon-effects";
 import type { RawFile } from "../../shared/extract/raw";
 import { COVE_CURIO_FRONT, COVE_CURIO_BACK, coveCurioFileSchema } from "../../shared/curios/curio";
 import type { CurioEffect } from "../../shared/curios/curio";
@@ -11,8 +12,8 @@ type Row = readonly [
   reason: string | null,
 ];
 const pending = "Cove Curio 效果图标待核对";
-const stress: CurioEffect = { type: "stress", amount: 1 };
-const provision: CurioEffect = { type: "rollProvision", count: 1 };
+const stress: CurioEffect = buildCurioEffectFromIcon("stress");
+const provision: CurioEffect = buildCurioEffectFromIcon("roll_for_provisions");
 const EFFECT_Y_MIN = 40;
 
 /** 按印刷 FRONT p1–16 登记；后续核准的效果由下方构建器按本行图标与数值生成。 */
@@ -202,18 +203,20 @@ function effectIcons(rawCard: RawFile["cards"][number]) {
 function confirmedEffect(iconId: string, printed: string): CurioEffect | null {
   for (const kind of ["bleed", "blight"] as const) {
     if (hasPrintIconMeaning(iconId, kind) && printed === "1 · 3t")
-      return { type: "status", kind, amount: 1, duration: 3 };
+      return buildCurioEffectFromIcon(kind);
   }
   if (hasPrintIconMeaning(iconId, "debuff") && printed === "2t")
-    return { type: "status", kind: "debuff", duration: 2 };
+    return buildCurioEffectFromIcon("debuff");
   if (hasPrintIconMeaning(iconId, "gold") && (printed === "5" || printed === "10"))
-    return { type: "gold", amount: printed === "5" ? 5 : 10 };
+    return buildCurioEffectFromIcon("gold", { amount: printed === "5" ? 5 : 10 });
   if (printed !== "") return null;
-  if (hasPrintIconMeaning(iconId, "disease")) return { type: "drawDisease", count: 1 };
-  if (hasPrintIconMeaning(iconId, "draw_trinket")) return { type: "drawTrinket", count: 1 };
-  for (const polarity of ["negative", "positive"] as const) {
-    if (hasPrintIconMeaning(iconId, `draw_${polarity}_quirk`))
-      return { type: "drawQuirk", polarity, count: 1 };
+  for (const key of [
+    "disease",
+    "draw_trinket",
+    "draw_negative_quirk",
+    "draw_positive_quirk",
+  ] as const) {
+    if (hasPrintIconMeaning(iconId, key)) return buildCurioEffectFromIcon(key);
   }
   return null;
 }

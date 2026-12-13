@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import semantics from "../../../dictionary/icon-semantics-v1.json";
 import { curioEffectSchema } from "../../../src/shared/curios/curio";
+import { curioPrintedValueOfEffect } from "../../../src/shared/curios/printed-row";
 import {
   buildCurioEffectFromIcon,
+  curioIconKeyOfEffect,
   getIconEffect,
   iconEffectsCatalogSchema,
   isArtIgnoreKey,
+  legacyIconKindOf,
   loadIconEffectsCatalog,
   requireIconEffect,
   resolveIconDisplay,
@@ -94,11 +97,26 @@ describe("icon-effects 语义与效果解释表（表 A）", () => {
       "draw_trinket",
       "roll_for_provisions",
     ]) {
-      expect(() => curioEffectSchema.parse(buildCurioEffectFromIcon(key))).not.toThrow();
+      const built = buildCurioEffectFromIcon(key);
+      expect(() => curioEffectSchema.parse(built)).not.toThrow();
+      expect(curioIconKeyOfEffect(built)).toBe(key);
     }
+    expect(curioIconKeyOfEffect(buildCurioEffectFromIcon("gold", { amount: 5 }))).toBe("gold");
+    expect(curioPrintedValueOfEffect(buildCurioEffectFromIcon("stress"))).toBe("+1");
+    expect(curioPrintedValueOfEffect(buildCurioEffectFromIcon("bleed"))).toBe("1 · 3t");
+    expect(curioPrintedValueOfEffect(buildCurioEffectFromIcon("buff"))).toBe("2t");
+    expect(curioPrintedValueOfEffect(buildCurioEffectFromIcon("gold", { amount: 10 }))).toBe("10");
+    expect(curioPrintedValueOfEffect(buildCurioEffectFromIcon("disease"))).toBe("");
     expect(() => buildCurioEffectFromIcon("gold")).toThrow("金币 Curio 效果必须指定有效面额");
     expect(() => buildCurioEffectFromIcon("dodge")).toThrow("不是可执行效果");
     expect(() => buildCurioEffectFromIcon("stun")).toThrow("未定义 Curio 效果映射");
+  });
+
+  it("过渡期 legacyIconKindOf 与历史语义目录逐条一致", () => {
+    const legacyByKey = new Map(semantics.keys.map((entry) => [entry.key, entry.kind]));
+    for (const entry of catalog.entries) {
+      expect(legacyIconKindOf(entry), entry.key).toBe(legacyByKey.get(entry.key));
+    }
   });
 
   it("提供清晰的展示查询与美术忽略判断，并拒绝不一致的 schema 数据", () => {

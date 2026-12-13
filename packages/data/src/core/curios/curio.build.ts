@@ -1,4 +1,8 @@
-import { formatCurioPrintedRow } from "../../shared/curios/printed-row";
+import { curioPrintedValueOfEffect, formatCurioPrintedRow } from "../../shared/curios/printed-row";
+import {
+  buildCurioEffectFromIcon,
+  curioIconKeyOfEffect,
+} from "../../shared/dictionary/icon-effects";
 import type { RawFile } from "../../shared/extract/raw";
 import type { IconDictionary } from "../../shared/dictionary/schema";
 import { CURIO_FRONT, CURIO_BACK, curioFileSchema } from "../../shared/curios/curio";
@@ -6,17 +10,17 @@ import type { CurioEffect } from "../../shared/curios/curio";
 
 type RawFace = RawFile["cards"][number]["faces"]["front"];
 
-const stress = { type: "stress", amount: 1 } as const;
-const bleed = { type: "status", kind: "bleed", amount: 1, duration: 3 } as const;
-const blight = { type: "status", kind: "blight", amount: 1, duration: 3 } as const;
-const buff = { type: "status", kind: "buff", duration: 2 } as const;
-const debuff = { type: "status", kind: "debuff", duration: 2 } as const;
-const gold = (amount: 5 | 10) => ({ type: "gold", amount }) as const;
-const negative = { type: "drawQuirk", polarity: "negative", count: 1 } as const;
-const positive = { type: "drawQuirk", polarity: "positive", count: 1 } as const;
-const disease = { type: "drawDisease", count: 1 } as const;
-const trinket = { type: "drawTrinket", count: 1 } as const;
-const provisions = { type: "rollProvision", count: 1 } as const;
+const stress = buildCurioEffectFromIcon("stress");
+const bleed = buildCurioEffectFromIcon("bleed");
+const blight = buildCurioEffectFromIcon("blight");
+const buff = buildCurioEffectFromIcon("buff");
+const debuff = buildCurioEffectFromIcon("debuff");
+const gold = (amount: 5 | 10) => buildCurioEffectFromIcon("gold", { amount });
+const negative = buildCurioEffectFromIcon("draw_negative_quirk");
+const positive = buildCurioEffectFromIcon("draw_positive_quirk");
+const disease = buildCurioEffectFromIcon("disease");
+const trinket = buildCurioEffectFromIcon("draw_trinket");
+const provisions = buildCurioEffectFromIcon("roll_for_provisions");
 
 /** 按核心盒正面页序和效果行顺序登记核准效果。 */
 const approvedRows: readonly (readonly CurioEffect[])[] = [
@@ -76,28 +80,7 @@ function extractEffectRows(face: RawFace, cardId: string, rowCount: number) {
 }
 
 function printedEffect(effect: CurioEffect): { key: string; value: string } {
-  switch (effect.type) {
-    case "stress":
-      return { key: effect.type, value: `+${effect.amount}` };
-    case "gold":
-      return { key: effect.type, value: String(effect.amount) };
-    case "status":
-      return {
-        key: effect.kind,
-        value:
-          effect.amount === undefined
-            ? `${effect.duration}t`
-            : `${effect.amount} · ${effect.duration}t`,
-      };
-    case "drawQuirk":
-      return { key: `draw_${effect.polarity}_quirk`, value: "" };
-    case "drawDisease":
-      return { key: "disease", value: "" };
-    case "drawTrinket":
-      return { key: "draw_trinket", value: "" };
-    case "rollProvision":
-      return { key: "roll_for_provisions", value: "" };
-  }
+  return { key: curioIconKeyOfEffect(effect), value: curioPrintedValueOfEffect(effect) };
 }
 export function buildCurios(raw: RawFile, dictionary: IconDictionary) {
   if (raw.category !== "curio" || raw.cards.length !== 24)
