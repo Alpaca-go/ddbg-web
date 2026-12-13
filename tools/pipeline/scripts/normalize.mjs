@@ -27,6 +27,7 @@ const result = spawnSync(
     "packages/data/tests/cove/quests/higher-quests.build.test.ts",
     "packages/data/tests/cove/bosses/boss-catalog.build.test.ts",
     "packages/data/tests/warrens/curios/curio.build.test.ts",
+    "packages/data/tests/warrens/punchboard/punchboard.build.test.ts",
     "packages/data/tests/warrens/rooms/room.build.test.ts",
     "packages/data/tests/warrens/tiles/room-tile-geometry.build.test.ts",
     "packages/data/tests/warrens/monsters/monsters.build.test.ts",

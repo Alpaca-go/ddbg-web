@@ -5,7 +5,7 @@ import { naturalAbbeyQuest } from "../../helpers/abbey-quest";
 import { coreQuestSources } from "../../helpers/core-quest";
 import { hamletActionOptions } from "../../../src/shared/hamlet/hamlet-actions";
 import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
-import { swinePrinceIIBossScript } from "../../../src/warrens/bosses/swine-prince/swine-prince-ii";
+import { swinePrinceIIBossScript } from "../../../src/warrens/bosses/swine-prince/swine-prince-higher";
 
 let baseline: ReturnType<typeof naturalAbbeyQuest>;
 beforeAll(() => {

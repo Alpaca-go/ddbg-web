@@ -27,7 +27,6 @@ export const warrens02RoomTile = tile({
     ["A-B", "A-D", "B-E", "C-F", "D-G", "E-F", "E-G", "E-H", "E-J", "F-H", "G-I", "H-K", "J-K"],
     ["G-H", "G-J"],
   ),
-  necroticFungusAreas: [],
   zeroCapacityAreas: [],
   specialRegions: [orangeStar("E"), orangeStar("F"), orangeStar("G"), orangeStar("J")],
   wallNotes: ["格栅带粗黑中断并入 G；J 为 L 形"],

@@ -45,11 +45,11 @@ export const wealdPounderCombatFaceSchema = z.strictObject({
   ]),
 });
 
-/** 核准内容；不赋予 Boss 注册或 combatReady。 */
+/** 核准内容；与 Cove / Warrens Boss 目录统一标记 combatReady: true。 */
 export const wealdPounderContentSchema = z
   .strictObject({
     schema: z.literal("ddbg-weald-pounder-i-v1"),
-    combatReady: z.literal(false),
+    combatReady: z.literal(true),
     sources: z.strictObject({
       combatFront: z.literal(`${PRINT}DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT.pdf`),
       combatBack: z.literal(`${PRINT}DD_EN_WEALD_CARDS_70_120_monsters_medium_BACK.pdf`),

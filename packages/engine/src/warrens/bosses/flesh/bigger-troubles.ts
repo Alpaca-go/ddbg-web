@@ -2,7 +2,7 @@ import { readDungeonBossThreatScript } from "../../../core/bosses/threat-passive
 import { spawnMonsters, type SpawnCard } from "../../../shared/core/spawn";
 import type { Rng } from "../../../shared/core/rng";
 import type { DungeonState } from "../../../shared/dungeon/dungeon";
-import { FLESH_II_SCRIPT_ID, FLESH_III_SCRIPT_ID } from "./flesh-ii";
+import { FLESH_II_SCRIPT_ID, FLESH_III_SCRIPT_ID } from "./flesh-higher";
 
 export function biggerTroublesActive(dungeon: DungeonState): boolean {
   const scriptId = readDungeonBossThreatScript(dungeon)?.id;

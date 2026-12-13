@@ -26,7 +26,7 @@ import { requiresRuinsActAdvance } from "../../../src/shared/hamlet/act-transiti
 import { dungeonMonsterPoolThrough } from "../../../src/shared/core/monster-pool-runtime";
 import { ruinsActReadyFixture } from "../../helpers/ruins-act";
 import { vvulfIBossScript } from "../../../src/warrens/bosses/vvulf/vvulf-i";
-import { fleshIIIBossScript } from "../../../src/warrens/bosses/flesh/flesh-ii";
+import { fleshIIIBossScript } from "../../../src/warrens/bosses/flesh/flesh-higher";
 import { loadCoveQuestSources } from "../../../src/cove/quests/quest-sources";
 import { DARKEST_QUEST_IDS } from "../../../src/core/quests/darkest-entry";
 import { actThreeCompleteFixture } from "../../helpers/act-three-complete";
@@ -519,3 +519,59 @@ it("10 号房部署 Prince 与 Wilbur，英雄经过 E、F 分别获得一次腐
     statusStacks: [{ kind: "blight", amount: 1, remaining: 3 }],
   });
 });
+
+it.each([
+  {
+    boss: swinePrinceIBossScript,
+    roomId: "room:warrens:10",
+    tileId: "room_tile:warrens:10",
+    deployType: "deploySwinePrince" as const,
+    wrongDeployType: "deployFlesh" as const,
+  },
+  {
+    boss: fleshIBossScript,
+    roomId: "room:warrens:11",
+    tileId: "room_tile:warrens:11",
+    deployType: "deployFlesh" as const,
+    wrongDeployType: "deployVvulf" as const,
+  },
+  {
+    boss: vvulfIBossScript,
+    roomId: "room:warrens:12",
+    tileId: "room_tile:warrens:12",
+    deployType: "deployVvulf" as const,
+    wrongDeployType: "deploySwinePrince" as const,
+  },
+])(
+  "两步流：warrensBossTwoStep 先绑定 $roomId，再经 $deployType 部署并开战",
+  ({ boss, roomId, tileId, deployType, wrongDeployType }) => {
+    const initial = pendingBossRoom(boss);
+    const bound = applyCommand(initial, {
+      type: "prepareDungeonBattle",
+      warrensBossTwoStep: true,
+    });
+    expect(bound.events.filter((e) => e.type === "commandRefused")).toEqual([]);
+    expect(bound.state.battle).toBeUndefined();
+    expect(bound.state.dungeon?.phase).toBe("awaitingRoom");
+    expect(bound.state.dungeon?.roomCards?.active).toMatchObject({
+      cardId: roomId,
+      roomId: initial.dungeon!.position,
+    });
+    expect(bound.state.dungeon?.roomCards?.active?.tileId).toBeUndefined();
+
+    const wrong = applyCommand(bound.state, { type: wrongDeployType });
+    expect(wrong.events).toEqual([expect.objectContaining({ type: "commandRefused" })]);
+    expect(wrong.state).toBe(bound.state);
+
+    const deployed = applyCommand(bound.state, { type: deployType });
+    expect(deployed.events.filter((e) => e.type === "commandRefused")).toEqual([]);
+    expect(deployed.state.dungeon?.phase).toBe("inBattle");
+    expect(deployed.state.dungeon?.roomCards?.active).toMatchObject({
+      cardId: roomId,
+      tileId,
+    });
+    const started = applyCommand(deployed.state, { type: "startBattle" });
+    expect(started.events.filter((e) => e.type === "commandRefused")).toEqual([]);
+    expect(started.state.dungeon?.bossCombatThreatCeased).toBe(boss.id);
+  },
+);

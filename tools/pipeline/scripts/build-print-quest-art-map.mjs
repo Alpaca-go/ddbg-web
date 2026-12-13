@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 /**
- * Promote exploration CSV quest rows → quest-print-art-map.json
- * (all 19 print pages; only basic-quests ids are gameplay-enabled)
+ * Promote Core exploration CSV + Weald/Cove/Warrens normalized quests → quest-print-art-map.json
  */
-import { writeFileSync, mkdirSync } from "node:fs";
-import { dirname, relative, resolve } from "node:path";
+import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
+import { basename, dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   loadExplorationOkRows,
@@ -17,89 +16,45 @@ const repoRoot = resolve(here, "../../..");
 
 const CSV = "tools/pipeline/print-card-art/fixtures/print-exploration-review-ok-auto.csv";
 const TRIM = { widthPt: 198.43, heightPt: 340.16 };
-const ENABLED_QUEST_IDS = [
-  "quest:p001",
-  "quest:p002",
-  "quest:p003",
-  "quest:p004",
-  "quest:p005",
-  "quest:p006",
-  "quest:p007",
-  "quest:p008",
-  "quest:p009",
-  "quest:p010",
-  "quest:p011",
-  "quest:p012",
-  "quest:p013",
-  "quest:p014",
-  "quest:p015",
-  "quest:p016",
-  "quest:p017",
-  "quest:p018",
-  "quest:p019",
-];
-const ART_ONLY_QUEST_IDS = [];
-const ALL_QUEST_IDS = [...ENABLED_QUEST_IDS, ...ART_ONLY_QUEST_IDS].sort(
-  (a, b) => Number(a.replace("quest:p", "")) - Number(b.replace("quest:p", "")),
+const EXTENSION_PACKS = ["weald", "cove", "warrens"];
+const CORE_ENABLED_QUEST_IDS = Array.from(
+  { length: 19 },
+  (_, index) => `quest:p${String(index + 1).padStart(3, "0")}`,
 );
 
-const QUEST_NAMES = {
-  "quest:p001": "Scout Ahead I",
-  "quest:p002": "Wipe 'Em Out I",
-  "quest:p003": "Fundraiser I",
-  "quest:p004": "Dem Bones I",
-  "quest:p005": "Rising Threat I",
-  "quest:p006": "Disruption II",
-  "quest:p007": "Clear the Path II",
-  "quest:p008": "Reduce to Rubble II",
-  "quest:p009": "Break Them II",
-  "quest:p010": "Purify the Fountains II",
-  "quest:p011": "Warm Up the Halls III",
-  "quest:p012": "Forward Camps III",
-  "quest:p013": "They Are Back III",
-  "quest:p014": "Creeping Darkness III",
-  "quest:p015": "The Threat is Real III",
-  "quest:p016": "We Are The Flame",
-  "quest:p017": "Light the Way",
-  "quest:p018": "Belly of the Beast",
-  "quest:p019": "Face the Threat!",
-};
+function pngRelForPdfPage(pdfRel, page) {
+  const slug = pdfRel.replace(/\//g, "_").replace(/ /g, "_");
+  return `png/${slug}_p${String(page).padStart(3, "0")}.png`;
+}
 
 const allQuestRows = loadExplorationOkRows(repoRoot, CSV).filter((r) => r.category === "quest");
 const rowsById = new Map(allQuestRows.map((r) => [r.engineId, r]));
 
-for (const id of ALL_QUEST_IDS) {
+for (const id of CORE_ENABLED_QUEST_IDS) {
   if (!rowsById.has(id)) {
     console.error(`Missing CSV row for ${id}`);
     process.exit(1);
   }
 }
-if (allQuestRows.length !== ALL_QUEST_IDS.length) {
-  console.error(`Expected ${ALL_QUEST_IDS.length} quest rows in CSV, got ${allQuestRows.length}`);
+if (allQuestRows.length !== CORE_ENABLED_QUEST_IDS.length) {
+  console.error(
+    `Expected ${CORE_ENABLED_QUEST_IDS.length} quest rows in CSV, got ${allQuestRows.length}`,
+  );
   process.exit(1);
 }
 
-const cards = ALL_QUEST_IDS.map((engineId) => {
+const coreCards = CORE_ENABLED_QUEST_IDS.map((engineId) => {
   const r = rowsById.get(engineId);
-  const expectedName = QUEST_NAMES[engineId];
-  if (!expectedName) {
-    console.error(`No expected name for ${engineId}`);
-    process.exit(1);
-  }
-  if (r.name !== expectedName && engineId !== "quest:p002") {
-    // CSV uses straight apostrophe; basic-quests uses curly — allow CSV name
-  }
   const page = Number(r.printPage);
   const idPage = Number(engineId.replace("quest:p", ""));
   if (idPage !== page) {
     console.error(`${engineId}: id page ${idPage} ≠ printPage ${page}`);
     process.exit(1);
   }
-  const status = ENABLED_QUEST_IDS.includes(engineId) ? "enabled" : "art-only";
   return {
     id: engineId,
     name: r.name,
-    status,
+    status: "enabled",
     faces: {
       front: {
         pngRel: r.pngRel,
@@ -121,20 +76,72 @@ const cards = ALL_QUEST_IDS.map((engineId) => {
   };
 });
 
+const extensionCards = [];
+for (const pack of EXTENSION_PACKS) {
+  const levelOne = JSON.parse(
+    readFileSync(
+      resolve(repoRoot, `packages/data/normalized/extension/${pack}/quest_cards.json`),
+      "utf8",
+    ),
+  );
+  const higher = JSON.parse(
+    readFileSync(
+      resolve(repoRoot, `packages/data/normalized/extension/${pack}/higher_quests.json`),
+      "utf8",
+    ),
+  );
+  const all = [...levelOne.cards, ...higher.cards].sort((a, b) => a.source.page - b.source.page);
+  for (const card of all) {
+    const { front, back, page } = card.source;
+    const backPdf = back ?? front.replace(/_FRONT\.pdf$/, "_BACK.pdf");
+    extensionCards.push({
+      id: card.id,
+      name: card.name,
+      status: "enabled",
+      faces: {
+        front: {
+          pngRel: pngRelForPdfPage(front, page),
+          printPage: page,
+          primaryPdf: basename(front),
+          cropMethod: "trimbox",
+          textSnippet: card.name,
+        },
+        back: {
+          pngRel: pngRelForPdfPage(backPdf, page),
+          printPage: page,
+          primaryPdf: basename(backPdf),
+          cropMethod: "trimbox",
+          textSnippet: card.name,
+        },
+      },
+      matchMethod: "normalized_source_page",
+      reviewVerdict: "ok",
+    });
+  }
+}
+
+const cards = [...coreCards, ...extensionCards];
+const enabledQuestIds = cards.filter((c) => c.status === "enabled").map((c) => c.id);
+const artOnlyQuestIds = cards.filter((c) => c.status === "art-only").map((c) => c.id);
+
 const out = resolve(repoRoot, "apps/web/src/card-art/quest-print-art-map.json");
 const map = {
   schema: "ddbg.print-quest-art-map.v1",
   source: {
     csv: CSV,
+    extensionNormalized: EXTENSION_PACKS.flatMap((pack) => [
+      `packages/data/normalized/extension/${pack}/quest_cards.json`,
+      `packages/data/normalized/extension/${pack}/higher_quests.json`,
+    ]),
     geometry: "Full-page TrimBox 198.43×340.16pt",
     trimBoxPt: TRIM,
-    exportScript: "tools/pipeline/scripts/export-print-corebox-trim-decks.mjs",
-    enabledQuestIds: ENABLED_QUEST_IDS,
-    artOnlyQuestIds: ART_ONLY_QUEST_IDS,
-    reviewedAt: "2026-10-20",
+    exportScript: "tools/pipeline/scripts/export-print-all.mjs",
+    enabledQuestIds,
+    artOnlyQuestIds,
+    reviewedAt: "2026-12-13",
     notes: [
-      "All 19 quest print pages mapped; status enabled = basic-quests.ts + UI quest pool, art-only = raster only.",
-      "quest:p012 Forward Camps III：data-pool-only（empty×3 + randomizeNonObjective×5）。",
+      "Core 19 + Weald 15 + Cove 15 + Warrens 15 = 64 quest print pages mapped in one unified catalog.",
+      "pngRel paths are relative to .cache/print-card-art/ after export-print-card-art.mjs.",
     ],
   },
   cards,
@@ -144,5 +151,5 @@ const map = {
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(map, null, 2) + "\n", "utf8");
 console.log(
-  `Wrote ${cards.length} quest cards (${ENABLED_QUEST_IDS.length} enabled, ${ART_ONLY_QUEST_IDS.length} art-only) → ${relative(repoRoot, out).replaceAll("\\", "/")}`,
+  `Wrote ${cards.length} quest cards (${enabledQuestIds.length} enabled, ${artOnlyQuestIds.length} art-only) → ${relative(repoRoot, out).replaceAll("\\", "/")}`,
 );

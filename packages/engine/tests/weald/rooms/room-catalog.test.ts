@@ -14,11 +14,11 @@ describe("Weald 房间目录包隔离", () => {
     );
   });
 
-  it("选中 weald 时返回九张核准板块且均不可参战", () => {
+  it("选中 weald 时返回九张核准板块且 usable 均为 true", () => {
     const catalog = wealdRoomCatalogForPacks(["core", "weald"]);
     expect(catalog?.rooms).toHaveLength(9);
     expect(catalog?.tiles).toHaveLength(9);
-    expect(catalog?.tiles.every((t) => t.usable === false)).toBe(true);
+    expect(catalog?.tiles.every((t) => t.usable === true)).toBe(true);
     expect(findWealdRoomTile("room:weald:07")?.geometryComplete).toBe(true);
     const one = WEALD_APPROVED_ROOM_TILES.find((t) => t.number === 1)!;
     expect(one.edges.filter((e) => !e.cornerOnly && !e.blocked)).toHaveLength(11);

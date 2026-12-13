@@ -59,7 +59,7 @@ it("Pounder仍为特殊触发，Matchman无命中骰，威胁读取实际面值"
     [2, 2, 7],
     [3, 3, 9],
   ]);
-  expect(content.combatReady).toBe(false);
+  expect(content.combatReady).toBe(true);
 });
 
 it("拒绝伪造同级Bloodletter、错误炮伤、跨级面与重复等级", () => {

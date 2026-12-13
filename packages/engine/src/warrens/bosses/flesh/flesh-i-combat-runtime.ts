@@ -15,7 +15,7 @@ import {
 } from "./flesh-i";
 import { getBossScript } from "../../../core/bosses/registry";
 import { monsterShuffleResist } from "../../../shared/core/monster-defence";
-import { FLESH_II_SCRIPT_ID, FLESH_III_SCRIPT_ID, higherFleshPartCardId } from "./flesh-ii";
+import { FLESH_II_SCRIPT_ID, FLESH_III_SCRIPT_ID, higherFleshPartCardId } from "./flesh-higher";
 import {
   buildFleshICombatCatalog,
   buildFleshIICombatCatalog,

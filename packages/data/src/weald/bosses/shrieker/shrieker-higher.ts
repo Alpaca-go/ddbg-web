@@ -46,7 +46,7 @@ const abilities = base.shape.abilities.extend({
 export const wealdShriekerHigherContentSchema = z
   .strictObject({
     schema: z.literal("ddbg-weald-shrieker-higher-v2"),
-    combatReady: z.literal(false),
+    combatReady: z.literal(true),
     sources: base.shape.sources,
     cards: z.array(z.strictObject({ level, faces: z.tuple([face, face]), abilities })).length(2),
   })

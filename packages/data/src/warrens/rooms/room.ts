@@ -18,7 +18,7 @@ const sourceSchema = z.strictObject({
   page: z.int().min(1).max(9),
 });
 
-/** 九张普通 Warrens 房间（不含 Boss p10–p12）。 */
+/** 九张普通 Warrens 房间（p1–p9）。 */
 export const warrensNormalRoomCardSchema = z
   .strictObject({
     id: z.string().regex(/^room:warrens:\d{2}$/),
@@ -38,25 +38,6 @@ export const warrensNormalRoomCardSchema = z
       ctx.addIssue({ code: "custom", message: "Warrens 普通房间身份与房间号/印刷页不一致" });
   });
 
-export const warrensRoomCatalogSchema = z
-  .array(warrensNormalRoomCardSchema)
-  .length(9)
-  .refine((cards) => new Set(cards.map((c) => c.id)).size === 9, "九张 Warrens 普通房间不可重复");
-
-export const warrensRoomFileSchema = z
-  .strictObject({
-    schema: z.literal("ddbg-warrens-room-v0"),
-    cards: warrensRoomCatalogSchema,
-  })
-  .superRefine((file, ctx) => {
-    const pages = file.cards.map((c) => c.source.page).sort((a, b) => a - b);
-    if (pages.join(",") !== "1,2,3,4,5,6,7,8,9")
-      ctx.addIssue({ code: "custom", message: "必须包含 Warrens 普通房印刷 p1–p9" });
-  });
-
-export type WarrensNormalRoomCard = z.infer<typeof warrensNormalRoomCardSchema>;
-
-/** 与 #838 切片并用 `room:warrens:NN`（两位房间号）；raw 仍为 `room:warrens:pNNN` 页索引。 */
 const roomEffectSchema = z.discriminatedUnion("runtimeReady", [
   z.strictObject({
     summary: z.string().min(1),
@@ -70,12 +51,13 @@ const roomEffectSchema = z.discriminatedUnion("runtimeReady", [
   }),
 ]);
 
-const roomSourceSchema = z.strictObject({
+const bossRoomSourceSchema = z.strictObject({
   front: z.literal(WARRENS_ROOM_FRONT),
   back: z.literal(WARRENS_ROOM_BACK),
   page: z.int().min(10).max(12),
 });
 
+/** 三张 Boss 房（p10–p12）：只作 Boss 部署来源，poolEligible=false，不进入普通房间牌堆。 */
 export const warrensBossRoomCardSchema = z
   .strictObject({
     id: z.enum(["room:warrens:10", "room:warrens:11", "room:warrens:12"]),
@@ -86,7 +68,7 @@ export const warrensBossRoomCardSchema = z
     boss: z.literal(true),
     poolEligible: z.literal(false),
     printedLines: z.array(z.string()).min(1),
-    source: roomSourceSchema,
+    source: bossRoomSourceSchema,
     verifiedEffect: roomEffectSchema.nullable(),
     classificationEvidence: z.array(z.string()).min(1),
     pendingReview: z.array(z.string()),
@@ -97,18 +79,30 @@ export const warrensBossRoomCardSchema = z
       ctx.addIssue({ code: "custom", message: "Warrens Boss 房身份与房间号/印刷页不一致" });
   });
 
-export const warrensBossRoomFileSchema = z
+/** 十二张 Warrens 房间（普通房 p1–p9 + Boss 房 p10–p12）。 */
+export const warrensRoomCardSchema = z.discriminatedUnion("boss", [
+  warrensNormalRoomCardSchema,
+  warrensBossRoomCardSchema,
+]);
+
+export const warrensRoomCatalogSchema = z
+  .array(warrensRoomCardSchema)
+  .length(12)
+  .refine((cards) => new Set(cards.map((c) => c.id)).size === 12, "十二张 Warrens 房间不可重复")
+  .refine((cards) => cards.filter((c) => !c.boss).length === 9, "必须恰好包含九张 Warrens 普通房间")
+  .refine((cards) => cards.filter((c) => c.boss).length === 3, "必须恰好包含三张 Warrens Boss 房");
+
+export const warrensRoomFileSchema = z
   .strictObject({
-    schema: z.literal("ddbg-warrens-boss-room-v0"),
-    cards: z
-      .array(warrensBossRoomCardSchema)
-      .length(3)
-      .refine((cards) => new Set(cards.map((c) => c.id)).size === 3, "三张 Boss 房不可重复"),
+    schema: z.literal("ddbg-warrens-room-v0"),
+    cards: warrensRoomCatalogSchema,
   })
   .superRefine((file, ctx) => {
     const pages = file.cards.map((c) => c.source.page).sort((a, b) => a - b);
-    if (pages.join(",") !== "10,11,12")
-      ctx.addIssue({ code: "custom", message: "必须包含 Warrens Boss 房印刷 p10–p12" });
+    if (pages.join(",") !== "1,2,3,4,5,6,7,8,9,10,11,12")
+      ctx.addIssue({ code: "custom", message: "必须包含 Warrens 印刷 p1–p12 十二张房间" });
   });
 
+export type WarrensRoomCard = z.infer<typeof warrensRoomCardSchema>;
+export type WarrensNormalRoomCard = z.infer<typeof warrensNormalRoomCardSchema>;
 export type WarrensBossRoomCard = z.infer<typeof warrensBossRoomCardSchema>;

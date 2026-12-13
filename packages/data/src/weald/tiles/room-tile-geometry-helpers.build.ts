@@ -92,7 +92,7 @@ export function tile(
   return wealdRoomTileSchema.parse({
     ...rest,
     location: "weald",
-    usable: false,
+    usable: true,
     unresolvedMarkers: [],
     deployment: {
       printReview: "verified",

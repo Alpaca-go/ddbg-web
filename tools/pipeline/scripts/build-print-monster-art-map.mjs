@@ -1,17 +1,14 @@
 #!/usr/bin/env node
 /**
- * Promote Kyries-reviewed print monster CSV → apps/web card-art JSON map.
- *
- * Usage (repo root):
- *   node tools/pipeline/scripts/build-print-monster-art-map.mjs \
- *     --csv tools/pipeline/print-card-art/fixtures/print-monster-review-ok-fixed-p021.csv
+ * Promote Core reviewed print monster CSV + Weald/Cove/Warrens extracted monster decks → apps/web monster-print-art-map.json.
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { dirname, relative, resolve } from "node:path";
+import { basename, dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "../../..");
+const EXTENSION_PACKS = ["weald", "cove", "warrens"];
 
 function parseArgs(argv) {
   let csv = resolve(
@@ -41,9 +38,13 @@ function parseCsv(text) {
   return rows;
 }
 
-function loadNormalizedIds(category) {
-  const path = resolve(repoRoot, `packages/data/normalized/corebox/${category}.json`);
-  const data = JSON.parse(readFileSync(path, "utf8"));
+function pngRelForPdfPage(pdfRel, page) {
+  const slug = pdfRel.replace(/\//g, "_").replace(/ /g, "_");
+  return `png/${slug}_p${String(page).padStart(3, "0")}.png`;
+}
+
+function loadNormalizedIds(relPath) {
+  const data = JSON.parse(readFileSync(resolve(repoRoot, relPath), "utf8"));
   return data.cards.map((c) => c.id);
 }
 
@@ -56,7 +57,7 @@ const PRINT_MONSTER_ART_ALIASES = {
 const { csv, out } = parseArgs(process.argv);
 const rows = parseCsv(readFileSync(csv, "utf8")).filter((r) => r.verdict === "ok");
 if (rows.length !== 72) {
-  console.error(`Expected 72 verdict=ok rows, got ${rows.length}`);
+  console.error(`Expected 72 verdict=ok core rows, got ${rows.length}`);
   process.exit(1);
 }
 
@@ -89,36 +90,83 @@ for (const [aliasId, baseId] of Object.entries(PRINT_MONSTER_ART_ALIASES)) {
   });
 }
 
-const cards = [...cardsFromCsv, ...aliasCards];
+const extensionCards = [];
+for (const pack of EXTENSION_PACKS) {
+  for (const category of ["monster_medium", "monster_large"]) {
+    const raw = JSON.parse(
+      readFileSync(
+        resolve(repoRoot, `packages/data/extract/extension/${pack}/raw/${category}.json`),
+        "utf8",
+      ),
+    );
+    const parsed = JSON.parse(
+      readFileSync(
+        resolve(repoRoot, `packages/data/extract/extension/${pack}/parsed/${category}.json`),
+        "utf8",
+      ),
+    );
+    const parsedById = new Map(parsed.cards.map((c) => [c.id, c]));
+    for (const card of raw.cards) {
+      const front = card.faces.front;
+      const meta = parsedById.get(card.id);
+      const firstLine = (front.lines?.[0]?.text ?? "").replace(/\{icon:[^}]+\}/g, "").trim();
+      const name = (meta?.name || firstLine || card.id).trim();
+      const level = typeof meta?.level === "number" ? meta.level : 1;
+      extensionCards.push({
+        id: card.id,
+        name,
+        level,
+        category,
+        pngRel: pngRelForPdfPage(front.file, front.page),
+        printPage: front.page,
+        primaryPdf: basename(front.file, ".pdf"),
+        matchMethod: "extract_source_page",
+        reviewVerdict: "ok",
+      });
+    }
+  }
+}
 
+const cards = [...cardsFromCsv, ...aliasCards, ...extensionCards];
 const covered = new Set(cards.map((c) => c.id));
 const uncoveredEngineIds = [
-  ...loadNormalizedIds("monster_medium"),
-  ...loadNormalizedIds("monster_large"),
+  ...loadNormalizedIds("packages/data/normalized/corebox/monster_medium.json"),
+  ...loadNormalizedIds("packages/data/normalized/corebox/monster_large.json"),
+  ...loadNormalizedIds("packages/data/normalized/extension/weald/monster_medium.json"),
+  ...loadNormalizedIds("packages/data/normalized/extension/weald/monster_large.json"),
+  ...loadNormalizedIds("packages/data/normalized/extension/weald/higher_monsters.json"),
+  ...loadNormalizedIds("packages/data/normalized/extension/weald/pounder_companions.json"),
+  ...loadNormalizedIds("packages/data/normalized/extension/weald/quest_exception_monsters.json"),
+  ...loadNormalizedIds("packages/data/normalized/extension/cove/monster_medium.json"),
+  ...loadNormalizedIds("packages/data/normalized/extension/cove/monster_large.json"),
+  ...loadNormalizedIds("packages/data/normalized/extension/cove/monster_medium_higher.json"),
+  ...loadNormalizedIds("packages/data/normalized/extension/cove/monster_large_higher.json"),
+  ...loadNormalizedIds("packages/data/normalized/extension/cove/boss_combat_cards.json"),
+  ...loadNormalizedIds("packages/data/normalized/extension/warrens/monster_medium.json"),
+  ...loadNormalizedIds("packages/data/normalized/extension/warrens/monster_large.json"),
 ].filter((id) => !covered.has(id));
 
 const map = {
   schema: "ddbg.print-monster-art-map.v1",
   source: {
     csv: relative(repoRoot, csv).replaceAll("\\", "/"),
+    extensionPacks: EXTENSION_PACKS,
     verdictFilter: "ok",
     rowCount: cards.length,
     notes: [
-      "Human review CSV (Kyries); includes corrected monsters_medium FRONT p021 → Cultist Acolyte.",
-      "ADD_014 medium monsters reuse base print PNG via PRINT_MONSTER_ART_ALIASES (2026-10-20 Kyries).",
+      "Core 74 monsters (72 reviewed CSV + 2 ADD_014 aliases) + Weald 29 + Cove 25 + Warrens 31 = 159 monster/boss combat faces.",
       "pngRel paths are relative to .cache/print-card-art/ after export-print-card-art.mjs.",
-      "Monster UI uses print PNG only (no TTS fallback); see resolve-monster-art.ts.",
+      "Monster UI uses print PNG only (no TTS fallback); see resolve-print-monster-art.ts.",
       "raster uses TrimBox / 3 mm bleed from print pipeline; no invented crop in UI.",
     ],
     reviewedCsvRowCount: cardsFromCsv.length,
     aliasRowCount: aliasCards.length,
+    extensionRowCount: extensionCards.length,
   },
   cards,
   uncoveredEngineIds,
   pendingConfirmation: uncoveredEngineIds.length
-    ? [
-        `${uncoveredEngineIds.length} normalized engine id(s) not in reviewed CSV (extension / out of scope).`,
-      ]
+    ? [`${uncoveredEngineIds.length} normalized monster id(s) not covered by print map.`]
     : [],
 };
 

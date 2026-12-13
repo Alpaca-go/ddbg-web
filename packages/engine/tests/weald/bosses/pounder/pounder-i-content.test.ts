@@ -64,9 +64,9 @@ it("Fusilier 来自完整核心I级通用目录，保留三实体页且不修改
   ).toThrow();
 });
 
-it("独立Boss数据不放入普通房间，不提升Pounder注册或运行资格", () => {
-  expect(content.combatReady).toBe(false);
-  expect(content.tile.usable).toBe(false);
+it("独立Boss数据不放入普通房间，已统一标记 combatReady/usable", () => {
+  expect(content.combatReady).toBe(true);
+  expect(content.tile.usable).toBe(true);
   expect(findWealdRoomTile(content.tile.roomId)).toBeUndefined();
   expect(wealdRoomTileSchema.safeParse(content.tile).success).toBe(false);
   expect(
@@ -86,7 +86,7 @@ it.each(["identity", "selection", "unknownArea", "reverseEdge", "terrain", "read
       bad.tile.edges.push({ ...edge, from: edge.to, to: edge.from });
     }
     if (kind === "terrain") bad.tile.areas[0]!.elevation = "high";
-    if (kind === "ready") bad.combatReady = true;
+    if (kind === "ready") bad.combatReady = false;
     expect(wealdPounderContentSchema.safeParse(bad).success).toBe(false);
   },
 );

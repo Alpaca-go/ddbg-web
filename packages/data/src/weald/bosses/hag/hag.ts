@@ -51,7 +51,7 @@ export const wealdHagCombatFaceSchema = z.strictObject({
 export const wealdHagContentSchema = z
   .strictObject({
     schema: z.literal("ddbg-weald-hag-i-v1"),
-    combatReady: z.literal(false),
+    combatReady: z.literal(true),
     sources: z.strictObject({
       combatFront: z.literal(`${PRINT}DD_EN_WEALD_CARDS_140x140_monster_large_FRONT.pdf`),
       combatBack: z.literal(`${PRINT}DD_EN_WEALD_CARDS_140x140_monster_large_BACK.pdf`),

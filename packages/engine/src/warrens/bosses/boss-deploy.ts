@@ -1,6 +1,9 @@
-import rooms from "../../../../data/normalized/extension/warrens/boss_rooms.json";
+import rooms from "../../../../data/normalized/extension/warrens/room.json";
 import tiles from "../../../../data/normalized/extension/warrens/room_tile_geometry.json";
-import { warrensBossRoomFileSchema } from "../../../../data/src/warrens/rooms/room";
+import {
+  warrensRoomFileSchema,
+  type WarrensBossRoomCard,
+} from "../../../../data/src/warrens/rooms/room";
 import { POISONOUS_WATERS } from "../../../../data/src/warrens/rooms/swine-prince-room";
 import { BARRICADES } from "../../../../data/src/warrens/rooms/brigand-vvulf-room";
 import { vvulfIContent } from "../../../../data/src/warrens/bosses/vvulf/vvulf";
@@ -18,7 +21,7 @@ import { sameJsonValue } from "../../shared/core/stable-json";
 import { isCampaignExpeditionMode } from "../../shared/hamlet/campaign-expedition-mode";
 import { createLootState } from "../../shared/trinkets/loot";
 import { warrensPackSelected, warrensRoomTileBattleAreas } from "../mechanics";
-import { fleshIIBossScript, fleshIIIBossScript } from "./flesh/flesh-ii";
+import { fleshIIBossScript, fleshIIIBossScript } from "./flesh/flesh-higher";
 import {
   buildFleshICombatCatalog,
   buildFleshIICombatCatalog,
@@ -36,7 +39,10 @@ import {
   buildSwinePrinceIICombatCatalog,
   buildSwinePrinceIIICombatCatalog,
 } from "./swine-prince/swine-prince-i-catalog";
-import { swinePrinceIIBossScript, swinePrinceIIIBossScript } from "./swine-prince/swine-prince-ii";
+import {
+  swinePrinceIIBossScript,
+  swinePrinceIIIBossScript,
+} from "./swine-prince/swine-prince-higher";
 import {
   SWINE_PRINCE_I_COMBAT_MONSTER_CARD_ID,
   SWINE_PRINCE_I_DESCRIPTION_ABILITY_CARD_ID,
@@ -52,6 +58,8 @@ import {
   vvulfIIIBossScript,
 } from "./vvulf/vvulf-i";
 
+import type { WarrensBossIdentity } from "../catalog";
+
 const bosses = () =>
   [
     ...[
@@ -59,6 +67,7 @@ const bosses = () =>
       { level: 2 as const, script: vvulfIIBossScript, buildCatalog: buildVvulfIICombatCatalog },
       { level: 3 as const, script: vvulfIIIBossScript, buildCatalog: buildVvulfIIICombatCatalog },
     ].map(({ level, script, buildCatalog }) => ({
+      family: "brigandVvulf" as WarrensBossIdentity,
       level,
       script: script.id,
       card: script.combatEntry.combatMonsterCardId,
@@ -73,6 +82,7 @@ const bosses = () =>
       buildCatalog,
     })),
     {
+      family: "flesh" as WarrensBossIdentity,
       level: 1,
       script: FLESH_I_SCRIPT_ID,
       card: FLESH_I_COMBAT_MONSTER_CARD_ID,
@@ -90,6 +100,7 @@ const bosses = () =>
       { level: 2 as const, script: fleshIIBossScript, buildCatalog: buildFleshIICombatCatalog },
       { level: 3 as const, script: fleshIIIBossScript, buildCatalog: buildFleshIIICombatCatalog },
     ].map(({ level, script, buildCatalog }) => ({
+      family: "flesh" as WarrensBossIdentity,
       level,
       script: script.id,
       card: script.combatEntry.combatMonsterCardId,
@@ -104,6 +115,7 @@ const bosses = () =>
       buildCatalog,
     })),
     {
+      family: "swinePrince" as WarrensBossIdentity,
       level: 1,
       script: SWINE_PRINCE_I_SCRIPT_ID,
       card: SWINE_PRINCE_I_COMBAT_MONSTER_CARD_ID,
@@ -129,6 +141,7 @@ const bosses = () =>
         buildCatalog: buildSwinePrinceIIICombatCatalog,
       },
     ].map(({ level, script, buildCatalog }) => ({
+      family: "swinePrince" as WarrensBossIdentity,
       level,
       script: script.id,
       card: script.combatEntry.combatMonsterCardId,
@@ -143,50 +156,103 @@ const bosses = () =>
       buildCatalog,
     })),
   ] as const;
-const roomCatalog = warrensBossRoomFileSchema.parse(rooms).cards;
+const roomCatalog = warrensRoomFileSchema
+  .parse(rooms)
+  .cards.filter((card): card is WarrensBossRoomCard => card.boss);
 const tileCatalog = warrensRoomTileGeometryFileSchema.parse(tiles).tiles;
 
-/** 专属目标房部署主怪物，开战钩子补上其余部位或 Wilbur。 */
-export function deployWarrensBossObjectiveRoom(state: GameState): ApplyResult {
+function warrensBossObjectiveMatches(
+  state: GameState,
+  boss: ReturnType<typeof bosses>[number],
+): boolean {
+  const d = state.dungeon;
+  const plan = d?.faceTheThreatEmbarkPlan;
+  const objective = d?.rooms.find((entry) => entry.id === d.position);
+  ensureCampaignBossScriptsRegistered(d?.contentPacks);
+  return Boolean(
+    d &&
+    !state.battle &&
+    d.phase === "awaitingRoom" &&
+    !d.pending &&
+    isCampaignExpeditionMode(d.mode) &&
+    warrensPackSelected(d.contentPacks) &&
+    d.bossLocationSources &&
+    d.locationBossThreats &&
+    d.bossExpeditionRegion === "warrens" &&
+    d.campaignLevel === boss.level &&
+    d.explorationSetup?.dungeonLevel === boss.level &&
+    d.activeBossThreatScriptId === boss.script &&
+    d.imminentThreatDescriptionCardId === boss.description &&
+    d.questDistribution?.questId === FACE_THE_THREAT_QUEST_ID &&
+    resolveBossScriptIdForQuest(FACE_THE_THREAT_QUEST_ID, d) === boss.script &&
+    plan?.questId === FACE_THE_THREAT_QUEST_ID &&
+    plan.roomPlacement === "edgeRooms" &&
+    plan.resolvedScriptId === boss.script &&
+    sameJsonValue(plan.combatEntry, boss.combatEntry) &&
+    objective?.kind === "objective" &&
+    objective.revealed &&
+    !objective.cleared &&
+    d.mustLeaveRoomId !== d.position &&
+    d.roomCards &&
+    !d.monsterPool?.active &&
+    d.battleCatalog,
+  );
+}
+
+/** 两步流第一步：绑定 Warrens Boss 专属房卡（不直接建战），等待 deploySwinePrince / deployFlesh / deployVvulf。 */
+export function prepareWarrensBossObjectiveRoom(state: GameState): ApplyResult {
   const d = state.dungeon;
   const boss = bosses().find((entry) => entry.script === d?.activeBossThreatScriptId);
   const room = roomCatalog.find((entry) => entry.id === boss?.room);
-  const tile = tileCatalog.find(
-    (entry) => entry.id === boss?.tile && entry.roomId === boss?.room && entry.boss === true,
-  );
-  const plan = d?.faceTheThreatEmbarkPlan;
-  const objective = d?.rooms.find((entry) => entry.id === d.position);
-  const refuse = (message: string) => rejectBattleCommand(state, message);
-  ensureCampaignBossScriptsRegistered(d?.contentPacks);
   if (
     !d ||
     !boss ||
-    state.battle ||
-    d.phase !== "awaitingRoom" ||
-    d.pending ||
-    !isCampaignExpeditionMode(d.mode) ||
-    !warrensPackSelected(d.contentPacks) ||
-    !d.bossLocationSources ||
-    !d.locationBossThreats ||
-    d.bossExpeditionRegion !== "warrens" ||
-    d.campaignLevel !== boss.level ||
-    d.explorationSetup?.dungeonLevel !== boss.level ||
-    d.activeBossThreatScriptId !== boss.script ||
-    d.imminentThreatDescriptionCardId !== boss.description ||
-    d.questDistribution?.questId !== FACE_THE_THREAT_QUEST_ID ||
-    resolveBossScriptIdForQuest(FACE_THE_THREAT_QUEST_ID, d) !== boss.script ||
-    plan?.questId !== FACE_THE_THREAT_QUEST_ID ||
-    plan.roomPlacement !== "edgeRooms" ||
-    plan.resolvedScriptId !== boss.script ||
-    !sameJsonValue(plan.combatEntry, boss.combatEntry) ||
-    objective?.kind !== "objective" ||
-    !objective.revealed ||
-    objective.cleared ||
-    d.mustLeaveRoomId === d.position ||
+    !room ||
     !d.roomCards ||
     d.roomCards.active ||
-    d.monsterPool?.active ||
-    !d.battleCatalog ||
+    !warrensBossObjectiveMatches(state, boss)
+  )
+    return rejectBattleCommand(state, "需要 Warrens 实际迫近威胁及未清目标房");
+  const message = `${room.name} 已绑定实际迫近威胁，保留普通房间牌堆`;
+  return {
+    state: {
+      ...state,
+      dungeon: {
+        ...d,
+        roomCards: {
+          ...d.roomCards,
+          active: { roomId: d.position, cardId: room.id, blockedReason: message },
+        },
+      },
+    },
+    events: [{ type: "dungeonUpdated", message }],
+  };
+}
+
+function deployWarrensBossBattle(
+  state: GameState,
+  boss: ReturnType<typeof bosses>[number],
+  requireBoundRoom: boolean,
+): ApplyResult {
+  const d = state.dungeon;
+  const room = roomCatalog.find((entry) => entry.id === boss.room);
+  const tile = tileCatalog.find(
+    (entry) => entry.id === boss.tile && entry.roomId === boss.room && entry.boss === true,
+  );
+  const active = d?.roomCards?.active;
+  const refuse = (message: string) => rejectBattleCommand(state, message);
+  const activeValid = requireBoundRoom
+    ? Boolean(
+        active &&
+        active.cardId === boss.room &&
+        active.roomId === d?.position &&
+        active.tileId === undefined,
+      )
+    : !active;
+  if (
+    !d ||
+    !warrensBossObjectiveMatches(state, boss) ||
+    !activeValid ||
     !room ||
     (boss.room !== "room:warrens:11" && !room.verifiedEffect?.runtimeReady) ||
     !tile?.geometryVerified ||
@@ -235,11 +301,11 @@ export function deployWarrensBossObjectiveRoom(state: GameState): ApplyResult {
       areas: warrensRoomTileBattleAreas(tile, { warrensMechanics: true }),
       monsterStanceAreas: tile.deployment.monsters,
       warrensMechanics: true,
-      heroStats: d.battleCatalog.heroStats,
-      skills: d.battleCatalog.skills,
+      heroStats: d.battleCatalog!.heroStats,
+      skills: d.battleCatalog!.skills,
       monsters,
-      light: d.explorationSetup.light,
-      provisions: d.explorationSetup.provisions,
+      light: d.explorationSetup!.light,
+      provisions: d.explorationSetup!.provisions,
       resolveCards: d.resolveCards,
       ...(d.conditions ? { conditions: d.conditions } : {}),
       ...(d.trinkets ? { trinkets: d.trinkets } : {}),
@@ -260,7 +326,7 @@ export function deployWarrensBossObjectiveRoom(state: GameState): ApplyResult {
           ...d,
           phase: "inBattle",
           roomCards: {
-            ...d.roomCards,
+            ...d.roomCards!,
             active: {
               roomId: d.position,
               cardId: room.id,
@@ -281,6 +347,28 @@ export function deployWarrensBossObjectiveRoom(state: GameState): ApplyResult {
   } catch (error) {
     return refuse(error instanceof Error ? error.message : String(error));
   }
+}
+
+/** 两步流第二步：与 Cove / Weald / Ruins 一致的专属 Boss 部署命令入口。 */
+export function deployWarrensBoss(state: GameState, family: WarrensBossIdentity): ApplyResult {
+  const d = state.dungeon;
+  const boss = bosses().find(
+    (entry) => entry.family === family && entry.level === d?.campaignLevel,
+  );
+  if (!boss) return rejectBattleCommand(state, "Warrens Boss 部署需要有效战役等级");
+  return deployWarrensBossBattle(state, boss, true);
+}
+
+/** 一步流兼容入口：专属目标房直接部署主怪物，开战钩子补上其余部位或 Wilbur（保留旧档严格回放）。 */
+export function deployWarrensBossObjectiveRoom(state: GameState): ApplyResult {
+  const d = state.dungeon;
+  const boss = bosses().find((entry) => entry.script === d?.activeBossThreatScriptId);
+  if (!boss)
+    return rejectBattleCommand(
+      state,
+      "Warrens Boss 需要匹配的迫近威胁、正式目标房、核准板块与四名英雄",
+    );
+  return deployWarrensBossBattle(state, boss, false);
 }
 
 export function finishActiveWarrensBossBattle(state: GameState): ApplyResult | undefined {

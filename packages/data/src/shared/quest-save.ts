@@ -52,7 +52,6 @@ const noPayload = commandObject({
     "beginDungeonBacktrack",
     "rollDungeonExploration",
     "resolveDungeonCurio",
-    "prepareDungeonBattle",
     "prepareDungeonMonsters",
     "resolveDungeonRoom",
     "baitSwineSkiver",
@@ -64,6 +63,10 @@ const noPayload = commandObject({
 /** 存档仅允许公开命令的完整参数，不接受状态注入或额外字段。 */
 export const savedCommandSchema = z.union([
   commandObject({ type: z.literal("restDungeon"), printedRestBudget: z.literal(true).optional() }),
+  commandObject({
+    type: z.literal("prepareDungeonBattle"),
+    warrensBossTwoStep: z.literal(true).optional(),
+  }),
   commandObject({
     type: z.literal("startBattle"),
     coveShanties: z.union([z.literal(true), z.literal("stance-tie")]).optional(),
@@ -89,6 +92,9 @@ export const savedCommandSchema = z.union([
   commandObject({ type: z.literal("deploySiren") }),
   commandObject({ type: z.literal("deployShambler") }),
   commandObject({ type: z.literal("deployDrownedCrew") }),
+  commandObject({ type: z.literal("deploySwinePrince") }),
+  commandObject({ type: z.literal("deployFlesh") }),
+  commandObject({ type: z.literal("deployVvulf") }),
   commandObject({
     type: z.literal("useShamblersAltar"),
     ...actor,

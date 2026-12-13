@@ -150,7 +150,7 @@ describe("Hag II／III 印刷目录", () => {
       mutate(bad);
       expect(wealdHagHigherContentSchema.safeParse(bad).success).toBe(false);
     }
-    expect(wealdHagHigherContentSchema.safeParse({ ...printed, combatReady: true }).success).toBe(
+    expect(wealdHagHigherContentSchema.safeParse({ ...printed, combatReady: false }).success).toBe(
       false,
     );
     expect(wealdHagContentSchema.safeParse(printed).success).toBe(false);

@@ -5,7 +5,10 @@ import ordinaryTiles from "../../../../normalized/extension/weald/room_tile_geom
 import { rawFileSchema } from "../../../../src/shared/extract/raw";
 import { wealdHagContentSchema } from "../../../../src/weald/bosses/hag/hag";
 import { wealdHagTileSchema } from "../../../../src/weald/tiles/weald-10-hag-room-tile";
-import { wealdRoomTileGeometryFileSchema } from "../../../../src/weald/tiles/room-tile-geometry";
+import {
+  wealdRoomTileGeometryFileSchema,
+  wealdRoomTileSchema,
+} from "../../../../src/weald/tiles/room-tile-geometry";
 import { loadNormalizedWealdLevelOneMonsters } from "../../../../src/weald/write";
 
 const approved = wealdHagContentSchema.parse(content);
@@ -157,14 +160,15 @@ describe("Hag I 独立印刷目录", () => {
     const pool = loadNormalizedWealdLevelOneMonsters();
     const ids = [...pool.monster_medium.cards, ...pool.monster_large.cards].map((c) => c.id);
     for (const face of approved.faces) expect(ids).not.toContain(face.rawId);
-    expect(wealdRoomTileGeometryFileSchema.parse(ordinaryTiles).tiles).toHaveLength(9);
+    expect(wealdRoomTileGeometryFileSchema.parse(ordinaryTiles).tiles).toHaveLength(12);
+    expect(wealdRoomTileSchema.safeParse(approved.tile).success).toBe(false);
     expect(
       wealdRoomTileGeometryFileSchema.safeParse({
         ...ordinaryTiles,
         tiles: [...ordinaryTiles.tiles, approved.tile],
       }).success,
     ).toBe(false);
-    expect(wealdHagContentSchema.safeParse({ ...content, combatReady: true }).success).toBe(false);
-    expect(wealdHagTileSchema.safeParse({ ...approved.tile, usable: true }).success).toBe(false);
+    expect(wealdHagContentSchema.safeParse({ ...content, combatReady: false }).success).toBe(false);
+    expect(wealdHagTileSchema.safeParse({ ...approved.tile, usable: false }).success).toBe(false);
   });
 });

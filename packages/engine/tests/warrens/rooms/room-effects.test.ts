@@ -157,7 +157,7 @@ describe("Warrens 房间效果", () => {
 
   it("普通房的发布状态与规则目录一致", () => {
     const file = warrensRoomFileSchema.parse(rooms);
-    for (const card of file.cards) {
+    for (const card of file.cards.filter((entry) => !entry.boss)) {
       const effect = warrensRoomReviewedEffectSchema.parse(warrensOrdinaryRoomEffects[card.number]);
       expect(card.verifiedEffect).toMatchObject({
         runtimeReady: effect.runtimeReady,

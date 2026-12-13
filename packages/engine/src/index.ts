@@ -354,6 +354,7 @@ export type {
   DrawImminentThreatAfterActAdvanceCommand,
   RuinsBossIdentity,
   WealdBossIdentity,
+  CoveBossIdentity,
   WarrensBossIdentity,
 } from "./core/bosses/index";
 export {

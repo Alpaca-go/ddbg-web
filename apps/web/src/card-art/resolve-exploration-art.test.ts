@@ -13,19 +13,22 @@ import {
 } from "./resolve-exploration-art";
 
 describe("print exploration art map (Kyries CSV)", () => {
-  it("covers 39 UI faces (25 room + 14 quest_map) with print URLs", () => {
+  it("covers 75 UI faces (25 core + 36 extension rooms + 14 quest_map) with print URLs", () => {
     const meta = printExplorationArtMapMeta();
     expect(meta.schema).toBe("ddbg.print-exploration-art-map.v1");
-    expect(meta.uiCardCount).toBe(39);
+    expect(meta.uiCardCount).toBe(75);
     const uiCards = printMap.cards.filter(
       (c) => c.category === "room" || c.category === "quest_map",
     );
-    expect(uiCards).toHaveLength(39);
+    expect(uiCards).toHaveLength(75);
     for (const card of uiCards) {
       expect(card.pngRel).toMatch(/^png\/.+\.png$/);
       expect(card.reviewVerdict).toBe("ok");
       expect(cachedPrintExplorationUrl(card)).toBe(`/print-card-art/${card.pngRel}`);
     }
+    expect(lookupRoomCardArt("room:weald:01")?.page).toBe(1);
+    expect(lookupRoomCardArt("room:cove:10")?.boss).toBe(true);
+    expect(lookupRoomCardArt("room:warrens:11")?.boss).toBe(true);
   });
 
   it("maps Ritual Chamber and Fanatic Room to print pages", () => {
@@ -70,7 +73,7 @@ describe("print room token art map (punchboard Rubine die-cut)", () => {
     expect(meta.printSchema).toBe("ddbg.print-exploration-art-map.v1");
     expect(meta.roomTokenPrintSchema).toBe("ddbg.print-room-token-art-map.v1");
     expect(meta.questMapCount).toBe(14);
-    expect(meta.roomCardCount).toBe(25);
+    expect(meta.roomCardCount).toBe(61);
     expect(meta.roomTokenCount).toBe(7);
     expect(meta.pendingConfirmation.length).toBeGreaterThan(0);
   });

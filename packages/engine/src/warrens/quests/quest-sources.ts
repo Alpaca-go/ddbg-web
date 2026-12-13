@@ -1,13 +1,13 @@
 import curios from "../../../../data/normalized/extension/warrens/curio.json";
 import rooms from "../../../../data/normalized/extension/warrens/room.json";
-import bossRooms from "../../../../data/normalized/extension/warrens/boss_rooms.json";
 import stygianRooms from "../../../../data/normalized/extension/warrens/stygian_rooms.json";
 import roomTiles from "../../../../data/normalized/extension/warrens/room_tile_geometry.json";
 import punchboard from "../../../../data/normalized/extension/warrens/punchboard.json";
 import { warrensCurioFileSchema } from "../../../../data/src/shared/curios/curio";
 import {
   warrensRoomFileSchema,
-  warrensBossRoomFileSchema,
+  type WarrensBossRoomCard,
+  type WarrensNormalRoomCard,
 } from "../../../../data/src/warrens/rooms/room";
 import { warrensStygianRoomsSchema } from "../../../../data/src/warrens/rooms/stygian-rooms";
 import { warrensRoomTileGeometryFileSchema } from "../../../../data/src/warrens/tiles/room-tile-geometry";
@@ -78,11 +78,12 @@ export function rebuildWarrensQuestDecks(
 
 /** 已发布内容来源。各目录仍由对应的出征准入规则决定是否进入牌堆。 */
 export function withWarrensQuestSources(sources: CoreQuestSources): CoreQuestSources {
-  const ordinaryRooms = warrensRoomFileSchema.parse(rooms).cards;
-  const bossRoomSources = warrensBossRoomFileSchema.parse(bossRooms).cards;
+  const allRooms = warrensRoomFileSchema.parse(rooms).cards;
+  const ordinaryRooms = allRooms.filter((room): room is WarrensNormalRoomCard => !room.boss);
+  const bossRoomSources = allRooms.filter((room): room is WarrensBossRoomCard => room.boss);
   const stygianRoomCards = warrensStygianRoomsSchema.parse(stygianRooms).cards;
   const tiles = warrensRoomTileGeometryFileSchema.parse(roomTiles).tiles;
-  const roomById = new Map([...ordinaryRooms, ...bossRoomSources].map((room) => [room.id, room]));
+  const roomById = new Map(allRooms.map((room) => [room.id, room]));
   for (const tile of tiles) {
     const room = roomById.get(tile.roomId);
     if (room?.number !== tile.number || room.boss !== (tile.boss === true))

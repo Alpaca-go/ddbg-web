@@ -284,8 +284,18 @@ export type { WealdPounderHigherContent } from "./weald/bosses/pounder/pounder-h
 export { wealdShriekerHigherContentSchema } from "./weald/bosses/shrieker/shrieker-higher";
 export type { WealdShriekerHigherContent } from "./weald/bosses/shrieker/shrieker-higher";
 
-export { warrensBossRoomCardSchema, warrensBossRoomFileSchema } from "./warrens/rooms/room";
-export type { WarrensBossRoomCard } from "./warrens/rooms/room";
+export {
+  warrensBossRoomCardSchema,
+  warrensNormalRoomCardSchema,
+  warrensRoomCardSchema,
+  warrensRoomCatalogSchema,
+  warrensRoomFileSchema,
+} from "./warrens/rooms/room";
+export type {
+  WarrensBossRoomCard,
+  WarrensNormalRoomCard,
+  WarrensRoomCard,
+} from "./warrens/rooms/room";
 export { warrensBossTileReferenceSchema } from "./warrens/tiles/boss-tile";
 export {
   WARRENS_BOSS_ABILITIES_BACK,

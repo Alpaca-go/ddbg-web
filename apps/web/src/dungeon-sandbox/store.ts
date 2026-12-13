@@ -56,6 +56,11 @@ export const useDungeonStore = create<{
         ...(command.type === "restDungeon" && s.game.dungeon?.rest?.questId === "quest:weald:p008"
           ? { printedRestBudget: true as const }
           : {}),
+        ...(command.type === "prepareDungeonBattle" &&
+        s.game.dungeon?.bossExpeditionRegion === "warrens" &&
+        s.game.dungeon?.questDistribution?.questId === "quest:p019"
+          ? { warrensBossTwoStep: true as const }
+          : {}),
         ...(command.type === "resolveChoice" ? { bossEdgeRooms: true } : {}),
       };
       try {

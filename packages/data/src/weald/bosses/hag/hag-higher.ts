@@ -15,7 +15,7 @@ const face = wealdHagCombatFaceSchema.extend({
 export const wealdHagHigherContentSchema = z
   .strictObject({
     schema: z.literal("ddbg-weald-hag-higher-v1"),
-    combatReady: z.literal(false),
+    combatReady: z.literal(true),
     sources: wealdHagContentSchema.shape.sources,
     cards: z
       .array(

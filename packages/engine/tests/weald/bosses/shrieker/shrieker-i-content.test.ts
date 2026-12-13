@@ -43,7 +43,7 @@ it("十区、14 共边及部署投影不修改数据", () => {
 });
 it("数据不会把 Boss 加进普通房间或移出原描述概率池", () => {
   expect(content.combatReady).toBe(true);
-  expect(content.tile.usable).toBe(false);
+  expect(content.tile.usable).toBe(true);
   expect(findWealdRoomTile(content.tile.roomId)).toBeUndefined();
   expect(wealdRoomTileSchema.safeParse(content.tile).success).toBe(false);
   expect(locationThreatPool({ contentPacks: ["core", "weald"] }, 1)).toContain(

@@ -20,7 +20,6 @@ export const warrens08RoomTile = tile({
     { id: "G", capacity: 4 },
   ]),
   edges: edges(["A-C", "C-F", "B-E", "E-G", "C-D", "D-E"]),
-  necroticFungusAreas: [],
   zeroCapacityAreas: [],
   specialRegions: [orangeStar("D")],
   wallNotes: ["十字粗黑带左右臂；B 同格英雄防御与怪物支援"],

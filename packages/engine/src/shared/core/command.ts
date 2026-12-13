@@ -133,6 +133,7 @@ import { advanceCampaignLevel } from "../hamlet/hamlet-campaign";
 import { advanceRuinsAct } from "./advance-ruins-act";
 import { enterDarkestDungeon } from "../../core/quests/darkest-entry";
 import { setActiveBossThreat } from "../../core/bosses/active-boss-threat-command";
+import { deployWarrensBoss } from "../../warrens/bosses/boss-deploy";
 import {
   chooseHauntedGraveyard,
   hauntedHamletCommandProblem,
@@ -447,6 +448,9 @@ type BaseCommand =
   | { readonly type: "deploySiren" }
   | { readonly type: "deployShambler" }
   | { readonly type: "deployDrownedCrew" }
+  | { readonly type: "deploySwinePrince" }
+  | { readonly type: "deployFlesh" }
+  | { readonly type: "deployVvulf" }
   | { readonly type: "deployHagI" }
   | { readonly type: "deployHagHigher" }
   | { readonly type: "deployFanaticI" }
@@ -935,6 +939,9 @@ function dispatchCommand(
   if (command.type === "deploySiren") return deployCoveBoss(state, "siren");
   if (command.type === "deployShambler") return deployCoveBoss(state, "shambler");
   if (command.type === "deployDrownedCrew") return deployCoveBoss(state, "drowned-crew");
+  if (command.type === "deploySwinePrince") return deployWarrensBoss(state, "swinePrince");
+  if (command.type === "deployFlesh") return deployWarrensBoss(state, "flesh");
+  if (command.type === "deployVvulf") return deployWarrensBoss(state, "brigandVvulf");
   if (command.type === "deployHagI") return deployHagI(state);
   if (command.type === "deployHagHigher") return deployHagHigher(state);
   if (command.type === "deployFanaticI") return deployFanaticI(state);

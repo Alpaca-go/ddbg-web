@@ -5,6 +5,9 @@ import { roomCatalogSchema } from "../../../src/core/rooms/room";
 import { wealdNormalRoomCardSchema, wealdRoomFileSchema } from "../../../src/weald/rooms/room";
 import { cardContentPack } from "../../../src/shared/content-packs";
 import { buildWealdRooms } from "../../../src/weald/rooms/room.build";
+import { writeNormalizedWealdRooms } from "../../../src/weald/write";
+
+if (process.env.WRITE_NORMALIZED === "1") writeNormalizedWealdRooms();
 
 const read = (file: string): unknown =>
   JSON.parse(readFileSync(new URL(`../../../${file}`, import.meta.url), "utf8")) as unknown;

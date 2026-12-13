@@ -7,7 +7,10 @@ import {
   prepareShriekerIObjectiveRoom,
 } from "../../weald/bosses/boss-deploy";
 import { prepareCoveBossObjectiveRoom } from "../../cove/bosses/boss-deploy";
-import { deployWarrensBossObjectiveRoom } from "../../warrens/bosses/boss-deploy";
+import {
+  deployWarrensBossObjectiveRoom,
+  prepareWarrensBossObjectiveRoom,
+} from "../../warrens/bosses/boss-deploy";
 import { roomCatalogSchema } from "../../../../data/src/core/rooms/room";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import { rejectBattleCommand } from "../../shared/battle/battle";
@@ -66,7 +69,10 @@ function ruinsBossObjectiveBlockedReason(
 }
 
 /** 目标房使用实际 Boss 的专属房间，不抽普通房间牌、不消费 RNG。 */
-export function prepareBossObjectiveRoom(state: GameState): ApplyResult {
+export function prepareBossObjectiveRoom(
+  state: GameState,
+  options?: { readonly warrensBossTwoStep?: true },
+): ApplyResult {
   const d = state.dungeon!;
   const plan = d.faceTheThreatEmbarkPlan;
   const room = d.rooms.find((r) => r.id === d.position);
@@ -111,7 +117,10 @@ export function prepareBossObjectiveRoom(state: GameState): ApplyResult {
     return prepareCoveBossObjectiveRoom(state, "shambler");
   if (d.activeBossThreatScriptId?.startsWith("boss:cove:drowned-crew:"))
     return prepareCoveBossObjectiveRoom(state, "drowned-crew");
-  if (d.bossExpeditionRegion === "warrens") return deployWarrensBossObjectiveRoom(state);
+  if (d.bossExpeditionRegion === "warrens")
+    return options?.warrensBossTwoStep
+      ? prepareWarrensBossObjectiveRoom(state)
+      : deployWarrensBossObjectiveRoom(state);
   const scriptId = resolveBossScriptIdForQuest(FACE_THE_THREAT_QUEST_ID, d);
   const registered = scriptId ? getBossScript(scriptId)?.combatEntry : undefined;
   const family = (Object.keys(rooms) as (keyof typeof rooms)[]).find((key) =>

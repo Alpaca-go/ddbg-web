@@ -51,7 +51,7 @@ export const warrensRoomTileSchema = z
     }),
     geometryVerified: z.boolean(),
     geometryComplete: z.boolean(),
-    usable: z.literal(false),
+    usable: z.literal(true),
     deployment: deploymentSchema,
     areas: z
       .array(
@@ -71,7 +71,6 @@ export const warrensRoomTileSchema = z
         blocked: z.boolean(),
       }),
     ),
-    necroticFungusAreas: z.array(z.string()),
     zeroCapacityAreas: z.array(z.string()),
     specialRegions: z.array(
       z.strictObject({
@@ -120,7 +119,6 @@ export const warrensRoomTileSchema = z
     const ids = new Set(tile.areas.map((a) => a.id));
     if (ids.size !== tile.areas.length) ctx.addIssue({ code: "custom", message: "区域 ID 重复" });
     for (const areaId of [
-      ...tile.necroticFungusAreas,
       ...tile.zeroCapacityAreas,
       ...tile.deployment.markers.map((m) => m.areaId),
       ...tile.specialRegions.map((r) => r.areaId),

@@ -21,7 +21,6 @@ export const warrens12RoomTile = tile({
     { id: "G", capacity: 3 },
   ]),
   edges: edges(["A-B", "B-C", "B-E", "D-E", "E-F", "E-G"]),
-  necroticFungusAreas: [],
   zeroCapacityAreas: [],
   specialRegions: [{ ...orangeStar(BARRICADES.areaId), printedText: "Barricades 橙星" }],
   wallNotes: ["Boss 面；E 为 Π 形包 F；B 容量 5"],

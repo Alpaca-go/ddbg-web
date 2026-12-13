@@ -124,7 +124,7 @@ export function tile(
     ...rest,
     number,
     location: "warrens",
-    usable: false,
+    usable: true,
     source: sourceFor(number),
     rawId: `dungeon_tile:warrens:p${String(Math.ceil(number / 2)).padStart(3, "0")}`,
     unresolvedMarkers: [],

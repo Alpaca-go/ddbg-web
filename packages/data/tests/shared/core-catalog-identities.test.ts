@@ -17,7 +17,6 @@ import coveBossCombatCards from "../../normalized/extension/cove/boss_combat_car
 import { COVE_SIREN_ORDINARY_SUMMON_CARD_IDS } from "../../src/cove/bosses/boss-combat-cards";
 import warrensCurios from "../../normalized/extension/warrens/curio.json";
 import warrensRooms from "../../normalized/extension/warrens/room.json";
-import warrensBossRooms from "../../normalized/extension/warrens/boss_rooms.json";
 import warrensStygian from "../../normalized/extension/warrens/stygian_rooms.json";
 import warrensTiles from "../../normalized/extension/warrens/room_tile_geometry.json";
 import wealdMedium from "../../normalized/extension/weald/monster_medium.json";
@@ -91,7 +90,6 @@ it("核心和扩展正式目录的实体 ID 唯一，核心 Boss 引用解析到
     ...coveBossCombatCards.cards,
     ...warrensCurios.cards,
     ...warrensRooms.cards,
-    ...warrensBossRooms.cards,
     ...warrensStygian.cards,
     ...warrensTiles.tiles,
     ...wealdCurios.cards,
@@ -134,25 +132,22 @@ it("核心和扩展正式目录的实体 ID 唯一，核心 Boss 引用解析到
 
 it("房间、板块、替换牌和任务预留引用闭合", () => {
   const standard = new Map(
-    [
-      ...rooms.cards,
-      ...wealdRooms.cards,
-      ...coveRooms.cards,
-      ...warrensRooms.cards,
-      ...warrensBossRooms.cards,
-    ].map((room) => [room.id, room]),
+    [...rooms.cards, ...wealdRooms.cards, ...coveRooms.cards, ...warrensRooms.cards].map((room) => [
+      room.id,
+      room,
+    ]),
   );
   expect(new Set(tiles.tiles.map((tile) => tile.roomId))).toEqual(
     new Set(rooms.cards.map((room) => room.id)),
   );
   expect(new Set(wealdTiles.tiles.map((tile) => tile.roomId))).toEqual(
-    new Set(wealdRooms.cards.filter((room) => !room.boss).map((room) => room.id)),
+    new Set(wealdRooms.cards.map((room) => room.id)),
   );
   expect(new Set(coveTiles.tiles.map((tile) => tile.roomId))).toEqual(
     new Set(coveRooms.cards.map((room) => room.id)),
   );
   expect(new Set(warrensTiles.tiles.map((tile) => tile.roomId))).toEqual(
-    new Set([...warrensRooms.cards, ...warrensBossRooms.cards].map((room) => room.id)),
+    new Set(warrensRooms.cards.map((room) => room.id)),
   );
   for (const tile of [
     ...tiles.tiles,

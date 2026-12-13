@@ -39,6 +39,29 @@ describe("print room tile art map", () => {
     expect(resolveRoomTileFaceUrl("room_tile:ruins:03")).toBe(
       cachedPrintRoomTileRelUrl("manual/room-tile-faces/room_tile-ruins-03.png"),
     );
+
+    expect(meta.tileCount).toBe(61);
+    expect(lookupRoomTileArt("room_tile:weald:10")).toMatchObject({
+      face: "back",
+      printPage: 5,
+      primaryPdf: "DD_WEALD_TILES_BACK.pdf",
+    });
+    expect(lookupRoomTileArt("room_tile:cove:10")).toMatchObject({
+      face: "back",
+      printPage: 5,
+      primaryPdf: "DD_COVE_TILES_BACK.pdf",
+    });
+    expect(lookupRoomTileArt("room_tile:warrens:02")).toMatchObject({
+      name: "The Sewage",
+      face: "back",
+      printPage: 1,
+      primaryPdf: "DD_WARRENS_TILES_BACK.pdf",
+    });
+    expect(lookupRoomTileArt("room_tile:warrens:12")).toMatchObject({
+      face: "back",
+      printPage: 6,
+      primaryPdf: "DD_WARRENS_TILES_BACK.pdf",
+    });
   });
 
   it("exposes face path convention when tile id is unknown to map", () => {

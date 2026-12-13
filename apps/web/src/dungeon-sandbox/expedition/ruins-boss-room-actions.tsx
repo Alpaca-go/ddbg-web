@@ -32,6 +32,42 @@ const entries = [
   ...([1, 2, 3] as const).map(
     (level) =>
       ({
+        id: "swine-prince",
+        level,
+        name: `Swine Prince ${["I", "II", "III"][level - 1]}`,
+        roomName: "Swine Prince",
+        room: "room:warrens:10",
+        script: `boss:warrens:swine_prince:${level}`,
+        command: "deploySwinePrince",
+      }) as const,
+  ),
+  ...([1, 2, 3] as const).map(
+    (level) =>
+      ({
+        id: "flesh",
+        level,
+        name: `The Flesh ${["I", "II", "III"][level - 1]}`,
+        roomName: "Flesh",
+        room: "room:warrens:11",
+        script: `boss:warrens:flesh:${level}`,
+        command: "deployFlesh",
+      }) as const,
+  ),
+  ...([1, 2, 3] as const).map(
+    (level) =>
+      ({
+        id: "vvulf",
+        level,
+        name: `Brigand Vvulf ${["I", "II", "III"][level - 1]}`,
+        roomName: "Brigand Vvulf",
+        room: "room:warrens:12",
+        script: `boss:warrens:vvulf:${level}`,
+        command: "deployVvulf",
+      }) as const,
+  ),
+  ...([1, 2, 3] as const).map(
+    (level) =>
+      ({
         id: "drowned-crew",
         level,
         name: `Drowned Crew ${["I", "II", "III"][level - 1]}`,
@@ -292,6 +328,10 @@ function bossRoomEntry(d: DungeonState) {
         (d.contentPacks?.includes("cove") &&
           d.bossLocationSources &&
           d.bossExpeditionRegion === "cove")) &&
+      (!["swine-prince", "flesh", "vvulf"].includes(e.id) ||
+        (d.contentPacks?.includes("warrens") &&
+          d.bossLocationSources &&
+          d.bossExpeditionRegion === "warrens")) &&
       d.campaignLevel === e.level &&
       d.roomCards?.active?.cardId === e.room &&
       d.activeBossThreatScriptId === e.script &&

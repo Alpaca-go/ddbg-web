@@ -6,22 +6,24 @@ import {
   printMonsterArtMapMeta,
 } from "./resolve-print-monster-art";
 
-describe("print monster art map (Kyries CSV)", () => {
-  it("covers reviewed CSV monsters plus ADD_014 aliases with pngRel under png/", () => {
+describe("print monster art map (Core + Weald + Cove + Warrens)", () => {
+  it("covers Core 74 + Weald 29 + Cove 25 + Warrens 31 monsters with pngRel under png/", () => {
     const meta = printMonsterArtMapMeta();
     expect(meta.schema).toBe("ddbg.print-monster-art-map.v1");
-    const warrensBossCards = printMap.cards.filter((card) => card.id.includes(":warrens:"));
-    expect(warrensBossCards).toHaveLength(21);
-    expect(meta.cardCount - warrensBossCards.length).toBe(74);
+    expect(printMap.cards.filter((card) => card.id.includes(":weald:"))).toHaveLength(29);
+    expect(printMap.cards.filter((card) => card.id.includes(":cove:"))).toHaveLength(25);
+    expect(printMap.cards.filter((card) => card.id.includes(":warrens:"))).toHaveLength(31);
+    expect(meta.cardCount).toBe(159);
     expect(meta.uncoveredEngineIds).toEqual([]);
     for (const card of printMap.cards) {
       expect(card.pngRel).toMatch(/^png\/.+\.png$/);
-      expect(card.id.includes(":warrens:") ? ["pending"] : ["ok", "alias"]).toContain(
-        card.reviewVerdict,
-      );
+      expect(["ok", "alias"]).toContain(card.reviewVerdict);
       expect(lookupPrintMonsterFace(card.id)?.pngRel).toBe(card.pngRel);
       expect(cachedPrintMonsterUrl(card)).toBe(`/print-card-art/${card.pngRel}`);
     }
+    expect(lookupPrintMonsterFace("monster_medium:weald:p001")?.printPage).toBe(1);
+    expect(lookupPrintMonsterFace("monster_medium:cove:p001")?.printPage).toBe(1);
+    expect(lookupPrintMonsterFace("monster_medium:warrens:p001")?.printPage).toBe(1);
   });
 
   it("binds Cultist Acolyte I to reviewed FRONT p021", () => {

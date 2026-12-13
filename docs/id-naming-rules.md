@@ -17,7 +17,7 @@
 ```
 
 - `<category>`：小写 snake_case，与 normalized 文件名一致。
-- `<location>`：`ruins` / `darkest` / `weald` / `cove`。核心盒 `location` 字段的
+- `<location>`：`ruins` / `darkest` / `weald` / `cove` / `warrens`。核心盒 `location` 字段的
   `darkestDungeon` 在 ID 里写 `darkest`。
 - `<pack>`：
   - 其他类别：内容包 `weald` / `cove` / `warrens`（未来扩展先登记）；`musketeer`
@@ -71,7 +71,7 @@ stygian_room:<location>:NN
 ### 2.3 地点段
 
 - 核心盒：`ruins`（遗迹 1–13）、`darkest`（最暗 1–12）。
-- 扩展：`weald`（1–12）、`cove`（1–12）；`warrens` 未来有房间时同样用 `NN`。
+- 扩展：`weald`（1–12）、`cove`（1–12）、`warrens`（1–12）。
 - 一个内容包如果包含多个地点，房间族用**地点**段，不用包段；包段只用于 §3 的其他类别。
 - 核心盒 `room.json` 的 `location` 仍是 `ruins` / `darkestDungeon`；ID 段写
   `ruins` / `darkest`，两者由 schema 映射。
@@ -264,9 +264,9 @@ hero_skill:musketeer:h18:p358       // Aimed Shot I
 > 新增地点或内容包时只改 registry，不在各个 schema 里逐个补字符串。
 
 - 房间族：
-  - `^room:(?:ruins|darkest|weald|cove):\d{2}$`
-  - `^room_tile:(?:ruins|darkest|weald|cove):\d{2}$`
-  - `^stygian_room:(?:ruins|darkest|weald|cove):\d{2}$`
+  - `^room:(?:ruins|darkest|weald|cove|warrens):\d{2}$`
+  - `^room_tile:(?:ruins|darkest|weald|cove|warrens):\d{2}$`
+  - `^stygian_room:(?:ruins|darkest|weald|cove|warrens):\d{2}$`
 - 其他类别：
   - `^quest:(?:(?:weald|cove|warrens):)?p\d{3}$`
   - `^monster_medium:(?:(?:weald|cove|warrens):)?p\d{3}$`
@@ -304,7 +304,7 @@ hero_skill:musketeer:h18:p358       // Aimed Shot I
 
 ### 8.1 当前状态
 
-- 核心、Weald、Cove 的现行房间目录采用 v2。核心房间族由 `424c187b` 迁移。
+- 核心、Weald、Cove、Warrens 的现行房间目录均采用 v2。核心房间族由 `424c187b` 迁移。
 - 英雄 STAT 与 SKILL 已采用 v1.1，分别见 `d11fd8af` 与 `91b4bc6a`。
 - v1 存档读入口识别迁移前核心房间族和英雄 STAT／SKILL ID，转换起点、日志及快照后严格回放。重存沿用 v1 格式并只写 canonical ID。历史目录中的 `verified_*` 字段按已核规则路径校验，规则结果或其他快照字段不符时拒绝。以下条目保留迁移批次范围。
 

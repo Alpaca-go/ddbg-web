@@ -49,7 +49,7 @@ const abilities = base.shape.abilities.extend({
 export const wealdPounderHigherContentSchema = z
   .strictObject({
     schema: z.literal("ddbg-weald-pounder-higher-v1"),
-    combatReady: z.literal(false),
+    combatReady: z.literal(true),
     sources: base.shape.sources,
     cards: z
       .array(

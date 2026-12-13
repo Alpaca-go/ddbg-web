@@ -41,7 +41,7 @@ import {
   SWINE_PRINCE_III_CARD_ID,
   SWINE_PRINCE_III_SCRIPT_ID,
   WILBUR_III_CARD_ID,
-} from "./swine-prince-ii";
+} from "./swine-prince-higher";
 import { resolveSwinePrinceEnragedDestruction } from "./swine-prince-i-enraged-destruction";
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;

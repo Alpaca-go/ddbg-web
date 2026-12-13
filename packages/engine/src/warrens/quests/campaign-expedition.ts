@@ -1,6 +1,6 @@
 import { fleshIIIContent } from "../../../../data/src/warrens/bosses/flesh/flesh-higher";
 import { readEffectiveBossThreatScriptId } from "../../core/bosses/threat-campaign";
-import { FLESH_III_SCRIPT_ID } from "../bosses/flesh/flesh-ii";
+import { FLESH_III_SCRIPT_ID } from "../bosses/flesh/flesh-higher";
 import { WARRENS_APPROVED_ROOM_CARDS } from "../rooms/room-catalog";
 import type { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
 import { sourcesForContentPacks } from "../../shared/core/content-packs";

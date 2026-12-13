@@ -2,14 +2,18 @@
   "schema": "ddbg.print-room-tile-art-map.v1",
   "source": {
     "geometry": "packages/data/normalized/corebox/room_tile_geometry.json",
-    "tileCount": 25,
-    "exportScript": "tools/pipeline/print-card-art/export_room_tile_faces.py",
+    "extensionGeometries": [
+      "packages/data/normalized/extension/weald/room_tile_geometry.json",
+      "packages/data/normalized/extension/cove/room_tile_geometry.json",
+      "packages/data/normalized/extension/warrens/room_tile_geometry.json"
+    ],
+    "tileCount": 61,
+    "exportScript": "tools/pipeline/scripts/export-print-all.mjs",
     "notes": [
       "facePngRel paths are relative to .cache/print-card-art/ (DDBG_PRINT_CARD_ART_CACHE).",
+      "Core 25 tiles use manual/room-tile-faces/*.png; Weald 12 + Cove 12 + Warrens 12 use exported Wave 2 TILES PNGs.",
       "Battle UI uses whole TrimBox page only (no per-area crops in web).",
-      "page/file come from approved room_tile_geometry source; missing PNG → Chinese placeholder.",
-      "Regenerate map: node tools/pipeline/scripts/build-print-room-tile-art-map.mjs",
-      "Export PNGs: node tools/pipeline/scripts/export-print-room-tile-faces.mjs --input <EN_FILES>"
+      "page/file/face come from approved room_tile_geometry sources."
     ]
   },
   "tiles": [
@@ -289,82 +293,404 @@
       "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I"]
     },
     {
+      "tileId": "room_tile:weald:01",
+      "name": "Fungal Spores",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_WEALD_TILES_FRONT.pdf_p001.png",
+      "printPage": 1,
+      "primaryPdf": "DD_WEALD_TILES_FRONT.pdf",
+      "face": "front",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H"]
+    },
+    {
+      "tileId": "room_tile:weald:02",
+      "name": "Ambush",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_WEALD_TILES_BACK.pdf_p001.png",
+      "printPage": 1,
+      "primaryPdf": "DD_WEALD_TILES_BACK.pdf",
+      "face": "back",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I"]
+    },
+    {
+      "tileId": "room_tile:weald:03",
+      "name": "Thick Woods",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_WEALD_TILES_FRONT.pdf_p002.png",
+      "printPage": 2,
+      "primaryPdf": "DD_WEALD_TILES_FRONT.pdf",
+      "face": "front",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K"]
+    },
+    {
+      "tileId": "room_tile:weald:04",
+      "name": "Stash",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_WEALD_TILES_BACK.pdf_p002.png",
+      "printPage": 2,
+      "primaryPdf": "DD_WEALD_TILES_BACK.pdf",
+      "face": "back",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I"]
+    },
+    {
+      "tileId": "room_tile:weald:05",
+      "name": "Infected Oak",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_WEALD_TILES_FRONT.pdf_p003.png",
+      "printPage": 3,
+      "primaryPdf": "DD_WEALD_TILES_FRONT.pdf",
+      "face": "front",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I"]
+    },
+    {
+      "tileId": "room_tile:weald:06",
+      "name": "Chase in the Woods",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_WEALD_TILES_BACK.pdf_p003.png",
+      "printPage": 3,
+      "primaryPdf": "DD_WEALD_TILES_BACK.pdf",
+      "face": "back",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H"]
+    },
+    {
+      "tileId": "room_tile:weald:07",
+      "name": "Chasm",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_WEALD_TILES_FRONT.pdf_p004.png",
+      "printPage": 4,
+      "primaryPdf": "DD_WEALD_TILES_FRONT.pdf",
+      "face": "front",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"]
+    },
+    {
+      "tileId": "room_tile:weald:08",
+      "name": "Fungal Overgrowth",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_WEALD_TILES_BACK.pdf_p004.png",
+      "printPage": 4,
+      "primaryPdf": "DD_WEALD_TILES_BACK.pdf",
+      "face": "back",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I"]
+    },
+    {
+      "tileId": "room_tile:weald:09",
+      "name": "The Clearing",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_WEALD_TILES_FRONT.pdf_p005.png",
+      "printPage": 5,
+      "primaryPdf": "DD_WEALD_TILES_FRONT.pdf",
+      "face": "front",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G"]
+    },
+    {
+      "tileId": "room_tile:weald:10",
+      "name": "Hag",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_WEALD_TILES_BACK.pdf_p005.png",
+      "printPage": 5,
+      "primaryPdf": "DD_WEALD_TILES_BACK.pdf",
+      "face": "back",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K"]
+    },
+    {
+      "tileId": "room_tile:weald:11",
+      "name": "Shrieker",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_WEALD_TILES_FRONT.pdf_p006.png",
+      "printPage": 6,
+      "primaryPdf": "DD_WEALD_TILES_FRONT.pdf",
+      "face": "front",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"]
+    },
+    {
+      "tileId": "room_tile:weald:12",
+      "name": "Brigand Pounder",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_WEALD_TILES_BACK.pdf_p006.png",
+      "printPage": 6,
+      "primaryPdf": "DD_WEALD_TILES_BACK.pdf",
+      "face": "back",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]
+    },
+    {
+      "tileId": "room_tile:cove:01",
+      "name": "Eldritch Augmentation",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_COVE_TILES_FRONT.pdf_p001.png",
+      "printPage": 1,
+      "primaryPdf": "DD_COVE_TILES_FRONT.pdf",
+      "face": "front",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I"]
+    },
+    {
+      "tileId": "room_tile:cove:02",
+      "name": "Flooded Room",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_COVE_TILES_BACK.pdf_p001.png",
+      "printPage": 1,
+      "primaryPdf": "DD_COVE_TILES_BACK.pdf",
+      "face": "back",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"]
+    },
+    {
+      "tileId": "room_tile:cove:03",
+      "name": "The Hoarders",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_COVE_TILES_FRONT.pdf_p002.png",
+      "printPage": 2,
+      "primaryPdf": "DD_COVE_TILES_FRONT.pdf",
+      "face": "front",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"]
+    },
+    {
+      "tileId": "room_tile:cove:04",
+      "name": "Buried Treasures",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_COVE_TILES_BACK.pdf_p002.png",
+      "printPage": 2,
+      "primaryPdf": "DD_COVE_TILES_BACK.pdf",
+      "face": "back",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K"]
+    },
+    {
+      "tileId": "room_tile:cove:05",
+      "name": "Twin Idols",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_COVE_TILES_FRONT.pdf_p003.png",
+      "printPage": 3,
+      "primaryPdf": "DD_COVE_TILES_FRONT.pdf",
+      "face": "front",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]
+    },
+    {
+      "tileId": "room_tile:cove:06",
+      "name": "Lairs in Tunnels",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_COVE_TILES_BACK.pdf_p003.png",
+      "printPage": 3,
+      "primaryPdf": "DD_COVE_TILES_BACK.pdf",
+      "face": "back",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I"]
+    },
+    {
+      "tileId": "room_tile:cove:07",
+      "name": "Shipwreck",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_COVE_TILES_FRONT.pdf_p004.png",
+      "printPage": 4,
+      "primaryPdf": "DD_COVE_TILES_FRONT.pdf",
+      "face": "front",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]
+    },
+    {
+      "tileId": "room_tile:cove:08",
+      "name": "Sea Rites",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_COVE_TILES_BACK.pdf_p004.png",
+      "printPage": 4,
+      "primaryPdf": "DD_COVE_TILES_BACK.pdf",
+      "face": "back",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]
+    },
+    {
+      "tileId": "room_tile:cove:09",
+      "name": "Temple of the Deep One",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_COVE_TILES_FRONT.pdf_p005.png",
+      "printPage": 5,
+      "primaryPdf": "DD_COVE_TILES_FRONT.pdf",
+      "face": "front",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H"]
+    },
+    {
+      "tileId": "room_tile:cove:10",
+      "name": "Siren’s Room",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_COVE_TILES_BACK.pdf_p005.png",
+      "printPage": 5,
+      "primaryPdf": "DD_COVE_TILES_BACK.pdf",
+      "face": "back",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"]
+    },
+    {
+      "tileId": "room_tile:cove:11",
+      "name": "Shambler’s Room",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_COVE_TILES_FRONT.pdf_p006.png",
+      "printPage": 6,
+      "primaryPdf": "DD_COVE_TILES_FRONT.pdf",
+      "face": "front",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K"]
+    },
+    {
+      "tileId": "room_tile:cove:12",
+      "name": "Drowned Crew Room",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_COVE_TILES_BACK.pdf_p006.png",
+      "printPage": 6,
+      "primaryPdf": "DD_COVE_TILES_BACK.pdf",
+      "face": "back",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"]
+    },
+    {
       "tileId": "room_tile:warrens:01",
       "name": "Putrid Cellar",
       "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_WARRENS_TILES_FRONT.pdf_p001.png",
       "printPage": 1,
       "primaryPdf": "DD_WARRENS_TILES_FRONT.pdf",
       "face": "front",
-      "matchMethod": "warrens_tile_catalog",
+      "matchMethod": "geometry_source_trim_page",
       "reviewVerdict": "geometry_verified",
-      "areaIds": [],
-      "pendingGeometry": true
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H"]
     },
     {
       "tileId": "room_tile:warrens:02",
       "name": "The Sewage",
-      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_WARRENS_TILES_FRONT.pdf_p002.png",
-      "printPage": 2,
-      "primaryPdf": "DD_WARRENS_TILES_FRONT.pdf",
-      "face": "front",
-      "matchMethod": "warrens_tile_catalog",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_WARRENS_TILES_BACK.pdf_p001.png",
+      "printPage": 1,
+      "primaryPdf": "DD_WARRENS_TILES_BACK.pdf",
+      "face": "back",
+      "matchMethod": "geometry_source_trim_page",
       "reviewVerdict": "geometry_verified",
-      "areaIds": [],
-      "pendingGeometry": true
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K"]
     },
     {
       "tileId": "room_tile:warrens:03",
       "name": "Infected Storage",
-      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_WARRENS_TILES_FRONT.pdf_p003.png",
-      "printPage": 3,
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_WARRENS_TILES_FRONT.pdf_p002.png",
+      "printPage": 2,
       "primaryPdf": "DD_WARRENS_TILES_FRONT.pdf",
       "face": "front",
-      "matchMethod": "warrens_tile_catalog",
+      "matchMethod": "geometry_source_trim_page",
       "reviewVerdict": "geometry_verified",
-      "areaIds": [],
-      "pendingGeometry": true
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K"]
     },
     {
       "tileId": "room_tile:warrens:04",
       "name": "Experiment Deposit",
-      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_WARRENS_TILES_FRONT.pdf_p004.png",
-      "printPage": 4,
-      "primaryPdf": "DD_WARRENS_TILES_FRONT.pdf",
-      "face": "front",
-      "matchMethod": "warrens_tile_catalog",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_WARRENS_TILES_BACK.pdf_p002.png",
+      "printPage": 2,
+      "primaryPdf": "DD_WARRENS_TILES_BACK.pdf",
+      "face": "back",
+      "matchMethod": "geometry_source_trim_page",
       "reviewVerdict": "geometry_verified",
-      "areaIds": [],
-      "pendingGeometry": true
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]
     },
     {
       "tileId": "room_tile:warrens:05",
       "name": "Dumped Shinies",
-      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_WARRENS_TILES_FRONT.pdf_p005.png",
-      "printPage": 5,
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_WARRENS_TILES_FRONT.pdf_p003.png",
+      "printPage": 3,
       "primaryPdf": "DD_WARRENS_TILES_FRONT.pdf",
       "face": "front",
-      "matchMethod": "warrens_tile_catalog",
+      "matchMethod": "geometry_source_trim_page",
       "reviewVerdict": "geometry_verified",
-      "areaIds": [],
-      "pendingGeometry": true
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I"]
     },
     {
       "tileId": "room_tile:warrens:06",
       "name": "Rusted Armory",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_WARRENS_TILES_BACK.pdf_p003.png",
+      "printPage": 3,
+      "primaryPdf": "DD_WARRENS_TILES_BACK.pdf",
+      "face": "back",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I"]
+    },
+    {
+      "tileId": "room_tile:warrens:07",
+      "name": "Swinery",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_WARRENS_TILES_FRONT.pdf_p004.png",
+      "printPage": 4,
+      "primaryPdf": "DD_WARRENS_TILES_FRONT.pdf",
+      "face": "front",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I"]
+    },
+    {
+      "tileId": "room_tile:warrens:08",
+      "name": "The Gutter",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_WARRENS_TILES_BACK.pdf_p004.png",
+      "printPage": 4,
+      "primaryPdf": "DD_WARRENS_TILES_BACK.pdf",
+      "face": "back",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G"]
+    },
+    {
+      "tileId": "room_tile:warrens:09",
+      "name": "Foul Throne",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_WARRENS_TILES_FRONT.pdf_p005.png",
+      "printPage": 5,
+      "primaryPdf": "DD_WARRENS_TILES_FRONT.pdf",
+      "face": "front",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H"]
+    },
+    {
+      "tileId": "room_tile:warrens:10",
+      "name": "Swine Prince Room",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_WARRENS_TILES_BACK.pdf_p005.png",
+      "printPage": 5,
+      "primaryPdf": "DD_WARRENS_TILES_BACK.pdf",
+      "face": "back",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H"]
+    },
+    {
+      "tileId": "room_tile:warrens:11",
+      "name": "Flesh Room",
       "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_WARRENS_TILES_FRONT.pdf_p006.png",
       "printPage": 6,
       "primaryPdf": "DD_WARRENS_TILES_FRONT.pdf",
       "face": "front",
-      "matchMethod": "warrens_tile_catalog",
+      "matchMethod": "geometry_source_trim_page",
       "reviewVerdict": "geometry_verified",
-      "areaIds": [],
-      "pendingGeometry": true
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K"]
+    },
+    {
+      "tileId": "room_tile:warrens:12",
+      "name": "Brigand Vvulf Room",
+      "facePngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_WARRENS_TILES_BACK.pdf_p006.png",
+      "printPage": 6,
+      "primaryPdf": "DD_WARRENS_TILES_BACK.pdf",
+      "face": "back",
+      "matchMethod": "geometry_source_trim_page",
+      "reviewVerdict": "geometry_verified",
+      "areaIds": ["A", "B", "C", "D", "E", "F", "G"]
     }
   ],
   "pendingConfirmation": [
-    "Mapped: 25 geometryVerified faces from the approved room_tile_geometry catalog.",
-    "Other faces remain unmapped until their individual geometry is approved.",
-    "PNG binaries gitignored; local cache required for battle underlay art.",
-    "Warrens 6 板块：正反面 BACK PDF 已写入 normalized source；geometryVerified 仍为 false，room 07–09 对应待印核。"
+    "Mapped: 61 geometryVerified faces across Core (25), Weald (12), Cove (12), and Warrens (12).",
+    "PNG binaries gitignored; local cache required for battle underlay art."
   ]
 }

@@ -1,11 +1,14 @@
 import type { CampaignLevel } from "../../../../data/src/shared/quests/basic-quests";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
-import { fleshIIBossScript, fleshIIIBossScript } from "./flesh/flesh-ii";
+import { fleshIIBossScript, fleshIIIBossScript } from "./flesh/flesh-higher";
 import { fleshIBossScript } from "./flesh/flesh-i";
 import { swinePrinceIBossScript } from "./swine-prince/swine-prince-i";
 import type { WarrensBossIdentity } from "../catalog";
 import { vvulfIBossScript, vvulfIIBossScript, vvulfIIIBossScript } from "./vvulf/vvulf-i";
-import { swinePrinceIIBossScript, swinePrinceIIIBossScript } from "./swine-prince/swine-prince-ii";
+import {
+  swinePrinceIIBossScript,
+  swinePrinceIIIBossScript,
+} from "./swine-prince/swine-prince-higher";
 
 const levelOneBosses = [
   { identity: "swinePrince", script: swinePrinceIBossScript },

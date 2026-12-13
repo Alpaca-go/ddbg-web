@@ -13,15 +13,15 @@ const ART_ONLY = printMap.source.artOnlyQuestIds;
 const basicQuestIds = new Set<string>(basicQuests.map((q) => q.id));
 
 describe("print quest art map", () => {
-  it("maps all 19 print pages with TrimBox geometry", () => {
+  it("maps all 64 print pages (Core 19 + Weald 15 + Cove 15 + Warrens 15) with TrimBox geometry", () => {
     const meta = printQuestArtMapMeta();
     expect(meta.schema).toBe("ddbg.print-quest-art-map.v1");
-    expect(meta.cardCount).toBe(19);
+    expect(meta.cardCount).toBe(64);
     expect(meta.enabledQuestIds).toEqual([...ENABLED]);
     expect(meta.artOnlyQuestIds).toEqual([...ART_ONLY]);
     expect(meta.trimBoxPt).toMatchObject({ widthPt: 198.43, heightPt: 340.16 });
     expect(meta.pendingConfirmation).toHaveLength(0);
-    expect(printMap.cards).toHaveLength(19);
+    expect(printMap.cards).toHaveLength(64);
 
     const enabledCards = printMap.cards.filter((c) => c.status === "enabled");
     const artOnlyCards = printMap.cards.filter((c) => c.status === "art-only");
@@ -30,8 +30,9 @@ describe("print quest art map", () => {
 
     for (const card of printMap.cards) {
       expect(lookupPrintQuestFace(card.id)).toBeDefined();
-      const page = Number(card.id.replace("quest:p", ""));
+      const page = Number(card.id.slice(card.id.lastIndexOf(":p") + 2));
       expect(card.faces.front.printPage).toBe(page);
+      expect(card.faces.back.printPage).toBe(page);
       expect(card.faces.front.cropMethod).toBe("trimbox");
       expect(cachedPrintQuestUrl(card.faces.front)).toBe(
         `/print-card-art/${card.faces.front.pngRel}`,
@@ -68,13 +69,19 @@ describe("print quest art map", () => {
     expect(basicQuestIds.has("quest:p012")).toBe(true);
   });
 
-  it("maps Warrens extension quests as art-only", () => {
+  it("maps Weald, Cove, and Warrens extension quests as enabled in the unified map", () => {
     const pork = lookupPrintQuestFace("quest:warrens:p001");
     expect(pork?.name).toBe("Pork Chop");
-    expect(pork?.status).toBe("art-only");
+    expect(pork?.status).toBe("enabled");
     expect(pork?.faces.front.printPage).toBe(1);
-    expect(cachedPrintQuestUrl(pork!.faces.front)).toContain("warrens/quests/front-p001.png");
+    expect(cachedPrintQuestUrl(pork!.faces.front)).toContain(
+      "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf_p001.png",
+    );
     expect(lookupPrintQuestFace("quest:warrens:p015")).toBeDefined();
+    expect(lookupPrintQuestFace("quest:weald:p001")?.faces.front.printPage).toBe(1);
+    expect(lookupPrintQuestFace("quest:weald:p015")?.faces.back.printPage).toBe(15);
+    expect(lookupPrintQuestFace("quest:cove:p001")?.faces.front.printPage).toBe(1);
+    expect(lookupPrintQuestFace("quest:cove:p015")?.faces.back.printPage).toBe(15);
   });
 
   it("enables Boss quests p016–p019", () => {

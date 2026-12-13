@@ -22,7 +22,6 @@ export const warrens06RoomTile = tile({
     { id: "I", capacity: 3 },
   ]),
   edges: edges(["A-D", "D-G", "B-E", "E-H", "C-F", "F-I", "D-E", "E-F"]),
-  necroticFungusAreas: [],
   zeroCapacityAreas: [],
   specialRegions: [orangeStar("D"), orangeStar("F"), orangeStar("G"), orangeStar("I")],
   wallNotes: ["中排竖粗黑中断，D–E、E–F 共细边"],

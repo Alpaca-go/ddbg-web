@@ -16,13 +16,16 @@ const curioNorm = JSON.parse(
 );
 
 describe("print curio art map", () => {
-  it("maps 24 核心 + 16 Warrens curios，TrimBox 与页码 id 对齐", () => {
+  it("maps 24 核心 + 16 Weald + 16 Cove + 16 Warrens curios，TrimBox 与页码 id 对齐", () => {
     const meta = printCurioArtMapMeta();
     expect(meta.schema).toBe("ddbg.print-curio-art-map.v1");
-    expect(meta.cardCount).toBe(40);
+    expect(meta.cardCount).toBe(72);
     expect(meta.trimBoxPt).toMatchObject({ widthPt: 178.58, heightPt: 249.45, x0Pt: 21, y0Pt: 21 });
     const coreCards = printMap.cards.filter((c) => c.id.startsWith("curio:p"));
     expect(coreCards).toHaveLength(24);
+    expect(printMap.cards.filter((c) => c.id.startsWith("curio:weald:"))).toHaveLength(16);
+    expect(printMap.cards.filter((c) => c.id.startsWith("curio:cove:"))).toHaveLength(16);
+    expect(printMap.cards.filter((c) => c.id.startsWith("curio:warrens:"))).toHaveLength(16);
     for (const card of coreCards) {
       const page = Number(card.id.replace("curio:p", ""));
       expect(card.faces.front.printPage).toBe(page);
@@ -35,6 +38,9 @@ describe("print curio art map", () => {
       );
       expect(lookupPrintCurioFace(card.id)?.faces.front.pngRel).toBe(card.faces.front.pngRel);
     }
+    expect(lookupPrintCurioFace("curio:weald:p001")?.faces.front.printPage).toBe(1);
+    expect(lookupPrintCurioFace("curio:cove:p001")?.faces.front.printPage).toBe(1);
+    expect(lookupPrintCurioFace("curio:warrens:p001")?.faces.front.printPage).toBe(1);
   });
 
   it("matches normalized card names to text snippets", () => {

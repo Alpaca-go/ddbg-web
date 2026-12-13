@@ -57,7 +57,7 @@ export const wealdRoomTileBaseSchema = z
     }),
     geometryVerified: z.boolean(),
     geometryComplete: z.boolean(),
-    usable: z.literal(false),
+    usable: z.literal(true),
     deployment: deploymentSchema,
     areas: z
       .array(
@@ -183,19 +183,28 @@ export const wealdRoomTileSchema = wealdRoomTileBaseSchema.safeExtend({
   geometryComplete: z.literal(true),
 });
 
+/** 10–12 号 Boss 板块（Hag / Shrieker / Brigand Pounder），不混入普通 1–9 号选板池。 */
+export const wealdBossRoomTileSchema = wealdRoomTileBaseSchema.safeExtend({
+  number: z.int().min(10).max(12),
+  geometryVerified: z.literal(true),
+  geometryComplete: z.literal(true),
+});
+
+export const wealdRoomTileEntrySchema = z.union([wealdRoomTileSchema, wealdBossRoomTileSchema]);
+
 export const wealdRoomTileGeometryFileSchema = z
   .strictObject({
     schema: z.literal("ddbg-weald-room-tile-geometry-v0"),
     category: z.literal("weald_room_tile_geometry"),
     tiles: z
-      .array(wealdRoomTileSchema)
-      .length(9)
-      .refine((tiles) => new Set(tiles.map((t) => t.id)).size === 9, "九张板块面不可重复"),
+      .array(wealdRoomTileEntrySchema)
+      .length(12)
+      .refine((tiles) => new Set(tiles.map((t) => t.id)).size === 12, "十二张板块面不可重复"),
   })
   .superRefine((file, ctx) => {
     const numbers = file.tiles.map((t) => t.number).sort((a, b) => a - b);
-    if (numbers.join(",") !== "1,2,3,4,5,6,7,8,9")
-      ctx.addIssue({ code: "custom", message: "必须覆盖 1–9 号板块" });
+    if (numbers.join(",") !== "1,2,3,4,5,6,7,8,9,10,11,12")
+      ctx.addIssue({ code: "custom", message: "必须覆盖 1–12 号板块" });
     if (
       new Set(file.tiles.map((tile) => `${tile.rawId}:${tile.source.face}`)).size !==
       file.tiles.length
@@ -204,3 +213,4 @@ export const wealdRoomTileGeometryFileSchema = z
   });
 
 export type WealdRoomTile = z.infer<typeof wealdRoomTileSchema>;
+export type WealdRoomTileEntry = z.infer<typeof wealdRoomTileEntrySchema>;

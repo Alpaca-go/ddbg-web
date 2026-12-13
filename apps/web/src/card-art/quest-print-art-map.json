@@ -2,12 +2,20 @@
   "schema": "ddbg.print-quest-art-map.v1",
   "source": {
     "csv": "tools/pipeline/print-card-art/fixtures/print-exploration-review-ok-auto.csv",
+    "extensionNormalized": [
+      "packages/data/normalized/extension/weald/quest_cards.json",
+      "packages/data/normalized/extension/weald/higher_quests.json",
+      "packages/data/normalized/extension/cove/quest_cards.json",
+      "packages/data/normalized/extension/cove/higher_quests.json",
+      "packages/data/normalized/extension/warrens/quest_cards.json",
+      "packages/data/normalized/extension/warrens/higher_quests.json"
+    ],
     "geometry": "Full-page TrimBox 198.43×340.16pt",
     "trimBoxPt": {
       "widthPt": 198.43,
       "heightPt": 340.16
     },
-    "exportScript": "tools/pipeline/scripts/export-print-corebox-trim-decks.mjs",
+    "exportScript": "tools/pipeline/scripts/export-print-all.mjs",
     "enabledQuestIds": [
       "quest:p001",
       "quest:p002",
@@ -27,13 +35,58 @@
       "quest:p016",
       "quest:p017",
       "quest:p018",
-      "quest:p019"
+      "quest:p019",
+      "quest:weald:p001",
+      "quest:weald:p002",
+      "quest:weald:p003",
+      "quest:weald:p004",
+      "quest:weald:p005",
+      "quest:weald:p006",
+      "quest:weald:p007",
+      "quest:weald:p008",
+      "quest:weald:p009",
+      "quest:weald:p010",
+      "quest:weald:p011",
+      "quest:weald:p012",
+      "quest:weald:p013",
+      "quest:weald:p014",
+      "quest:weald:p015",
+      "quest:cove:p001",
+      "quest:cove:p002",
+      "quest:cove:p003",
+      "quest:cove:p004",
+      "quest:cove:p005",
+      "quest:cove:p006",
+      "quest:cove:p007",
+      "quest:cove:p008",
+      "quest:cove:p009",
+      "quest:cove:p010",
+      "quest:cove:p011",
+      "quest:cove:p012",
+      "quest:cove:p013",
+      "quest:cove:p014",
+      "quest:cove:p015",
+      "quest:warrens:p001",
+      "quest:warrens:p002",
+      "quest:warrens:p003",
+      "quest:warrens:p004",
+      "quest:warrens:p005",
+      "quest:warrens:p006",
+      "quest:warrens:p007",
+      "quest:warrens:p008",
+      "quest:warrens:p009",
+      "quest:warrens:p010",
+      "quest:warrens:p011",
+      "quest:warrens:p012",
+      "quest:warrens:p013",
+      "quest:warrens:p014",
+      "quest:warrens:p015"
     ],
     "artOnlyQuestIds": [],
-    "reviewedAt": "2026-10-20",
+    "reviewedAt": "2026-12-13",
     "notes": [
-      "All 19 quest print pages mapped; status enabled = basic-quests.ts + UI quest pool, art-only = raster only.",
-      "quest:p012 Forward Camps III：data-pool-only（empty×3 + randomizeNonObjective×5）。"
+      "Core 19 + Weald 15 + Cove 15 + Warrens 15 = 64 quest print pages mapped in one unified catalog.",
+      "pngRel paths are relative to .cache/print-card-art/ after export-print-card-art.mjs."
     ]
   },
   "cards": [
@@ -472,6 +525,1041 @@
         }
       },
       "matchMethod": "page_order+ocr",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:weald:p001",
+      "name": "Fungal Research",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf_p001.png",
+          "printPage": 1,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Fungal Research"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf_p001.png",
+          "printPage": 1,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Fungal Research"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:weald:p002",
+      "name": "Circle of Witches",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf_p002.png",
+          "printPage": 2,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Circle of Witches"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf_p002.png",
+          "printPage": 2,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Circle of Witches"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:weald:p003",
+      "name": "Disinfection",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf_p003.png",
+          "printPage": 3,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Disinfection"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf_p003.png",
+          "printPage": 3,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Disinfection"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:weald:p004",
+      "name": "Purge the Woods",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf_p004.png",
+          "printPage": 4,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Purge the Woods"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf_p004.png",
+          "printPage": 4,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Purge the Woods"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:weald:p005",
+      "name": "Patrol the Woods",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf_p005.png",
+          "printPage": 5,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Patrol the Woods"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf_p005.png",
+          "printPage": 5,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Patrol the Woods"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:weald:p006",
+      "name": "Spreaders of Miasma",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf_p006.png",
+          "printPage": 6,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Spreaders of Miasma"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf_p006.png",
+          "printPage": 6,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Spreaders of Miasma"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:weald:p007",
+      "name": "Lost Treasures",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf_p007.png",
+          "printPage": 7,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Lost Treasures"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf_p007.png",
+          "printPage": 7,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Lost Treasures"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:weald:p008",
+      "name": "Searching in the Dark",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf_p008.png",
+          "printPage": 8,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Searching in the Dark"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf_p008.png",
+          "printPage": 8,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Searching in the Dark"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:weald:p009",
+      "name": "Hounds of the Woods",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf_p009.png",
+          "printPage": 9,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Hounds of the Woods"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf_p009.png",
+          "printPage": 9,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Hounds of the Woods"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:weald:p010",
+      "name": "Lost Supplies",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf_p010.png",
+          "printPage": 10,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Lost Supplies"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf_p010.png",
+          "printPage": 10,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Lost Supplies"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:weald:p011",
+      "name": "No Other Way",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf_p011.png",
+          "printPage": 11,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "No Other Way"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf_p011.png",
+          "printPage": 11,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "No Other Way"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:weald:p012",
+      "name": "Great Unclean Ones",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf_p012.png",
+          "printPage": 12,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Great Unclean Ones"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf_p012.png",
+          "printPage": 12,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Great Unclean Ones"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:weald:p013",
+      "name": "Final Swipe",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf_p013.png",
+          "printPage": 13,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Final Swipe"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf_p013.png",
+          "printPage": 13,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Final Swipe"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:weald:p014",
+      "name": "The Infected",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf_p014.png",
+          "printPage": 14,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "The Infected"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf_p014.png",
+          "printPage": 14,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "The Infected"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:weald:p015",
+      "name": "Whispering Woods",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf_p015.png",
+          "printPage": 15,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Whispering Woods"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf_p015.png",
+          "printPage": 15,
+          "primaryPdf": "DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Whispering Woods"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:cove:p001",
+      "name": "Test the Waters",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf_p001.png",
+          "printPage": 1,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Test the Waters"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_BACK.pdf_p001.png",
+          "printPage": 1,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Test the Waters"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:cove:p002",
+      "name": "Deep Waters",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf_p002.png",
+          "printPage": 2,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Deep Waters"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_BACK.pdf_p002.png",
+          "printPage": 2,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Deep Waters"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:cove:p003",
+      "name": "Deep Horrors",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf_p003.png",
+          "printPage": 3,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Deep Horrors"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_BACK.pdf_p003.png",
+          "printPage": 3,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Deep Horrors"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:cove:p004",
+      "name": "Unclean Waters",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf_p004.png",
+          "printPage": 4,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Unclean Waters"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_BACK.pdf_p004.png",
+          "printPage": 4,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Unclean Waters"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:cove:p005",
+      "name": "Purify the Eldritch Signs",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf_p005.png",
+          "printPage": 5,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Purify the Eldritch Signs"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_BACK.pdf_p005.png",
+          "printPage": 5,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Purify the Eldritch Signs"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:cove:p006",
+      "name": "Deep Waters 2",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf_p006.png",
+          "printPage": 6,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Deep Waters 2"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_BACK.pdf_p006.png",
+          "printPage": 6,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Deep Waters 2"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:cove:p007",
+      "name": "Unclean Waters 2",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf_p007.png",
+          "printPage": 7,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Unclean Waters 2"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_BACK.pdf_p007.png",
+          "printPage": 7,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Unclean Waters 2"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:cove:p008",
+      "name": "Deep Horrors 2",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf_p008.png",
+          "printPage": 8,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Deep Horrors 2"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_BACK.pdf_p008.png",
+          "printPage": 8,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Deep Horrors 2"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:cove:p009",
+      "name": "The Deep Ones",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf_p009.png",
+          "printPage": 9,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "The Deep Ones"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_BACK.pdf_p009.png",
+          "printPage": 9,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "The Deep Ones"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:cove:p010",
+      "name": "Eldritch Purging",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf_p010.png",
+          "printPage": 10,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Eldritch Purging"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_BACK.pdf_p010.png",
+          "printPage": 10,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Eldritch Purging"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:cove:p011",
+      "name": "Deep Waters 3",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf_p011.png",
+          "printPage": 11,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Deep Waters 3"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_BACK.pdf_p011.png",
+          "printPage": 11,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Deep Waters 3"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:cove:p012",
+      "name": "Unclean Waters 3",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf_p012.png",
+          "printPage": 12,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Unclean Waters 3"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_BACK.pdf_p012.png",
+          "printPage": 12,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Unclean Waters 3"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:cove:p013",
+      "name": "The Deep Ones 2",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf_p013.png",
+          "printPage": 13,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "The Deep Ones 2"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_BACK.pdf_p013.png",
+          "printPage": 13,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "The Deep Ones 2"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:cove:p014",
+      "name": "The Shipwrecks",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf_p014.png",
+          "printPage": 14,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "The Shipwrecks"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_BACK.pdf_p014.png",
+          "printPage": 14,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "The Shipwrecks"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:cove:p015",
+      "name": "Tainted Trinkets",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf_p015.png",
+          "printPage": 15,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Tainted Trinkets"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_quests_BACK.pdf_p015.png",
+          "printPage": 15,
+          "primaryPdf": "DD_EN_COVE_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Tainted Trinkets"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:warrens:p001",
+      "name": "Pork Chop",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf_p001.png",
+          "printPage": 1,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Pork Chop"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf_p001.png",
+          "printPage": 1,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Pork Chop"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:warrens:p002",
+      "name": "Explore the Sewers",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf_p002.png",
+          "printPage": 2,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Explore the Sewers"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf_p002.png",
+          "printPage": 2,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Explore the Sewers"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:warrens:p003",
+      "name": "Family Trinkets",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf_p003.png",
+          "printPage": 3,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Family Trinkets"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf_p003.png",
+          "printPage": 3,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Family Trinkets"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:warrens:p004",
+      "name": "Worm Squash",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf_p004.png",
+          "printPage": 4,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Worm Squash"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf_p004.png",
+          "printPage": 4,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Worm Squash"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:warrens:p005",
+      "name": "Disarm Them",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf_p005.png",
+          "printPage": 5,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Disarm Them"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf_p005.png",
+          "printPage": 5,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Disarm Them"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:warrens:p006",
+      "name": "Ringleaders",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf_p006.png",
+          "printPage": 6,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Ringleaders"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf_p006.png",
+          "printPage": 6,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Ringleaders"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:warrens:p007",
+      "name": "Carrion Infestation",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf_p007.png",
+          "printPage": 7,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Carrion Infestation"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf_p007.png",
+          "printPage": 7,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Carrion Infestation"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:warrens:p008",
+      "name": "Bait Them Out",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf_p008.png",
+          "printPage": 8,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Bait Them Out"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf_p008.png",
+          "printPage": 8,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Bait Them Out"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:warrens:p009",
+      "name": "Mapping the Sewers",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf_p009.png",
+          "printPage": 9,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Mapping the Sewers"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf_p009.png",
+          "printPage": 9,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Mapping the Sewers"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:warrens:p010",
+      "name": "A New Breed",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf_p010.png",
+          "printPage": 10,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "A New Breed"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf_p010.png",
+          "printPage": 10,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "A New Breed"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:warrens:p011",
+      "name": "Deep in the Warrens",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf_p011.png",
+          "printPage": 11,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Deep in the Warrens"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf_p011.png",
+          "printPage": 11,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Deep in the Warrens"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:warrens:p012",
+      "name": "Alpha Swine",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf_p012.png",
+          "printPage": 12,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Alpha Swine"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf_p012.png",
+          "printPage": 12,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Alpha Swine"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:warrens:p013",
+      "name": "Foul Arsenal",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf_p013.png",
+          "printPage": 13,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Foul Arsenal"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf_p013.png",
+          "printPage": 13,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Foul Arsenal"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:warrens:p014",
+      "name": "Infighting",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf_p014.png",
+          "printPage": 14,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Infighting"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf_p014.png",
+          "printPage": 14,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Infighting"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "quest:warrens:p015",
+      "name": "Drums of Doom",
+      "status": "enabled",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf_p015.png",
+          "printPage": 15,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Drums of Doom"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf_p015.png",
+          "printPage": 15,
+          "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Drums of Doom"
+        }
+      },
+      "matchMethod": "normalized_source_page",
       "reviewVerdict": "ok"
     }
   ],

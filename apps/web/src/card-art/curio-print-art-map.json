@@ -2,6 +2,11 @@
   "schema": "ddbg.print-curio-art-map.v1",
   "source": {
     "csv": "tools/pipeline/print-card-art/fixtures/print-exploration-review-ok-auto.csv",
+    "extensionNormalized": [
+      "packages/data/normalized/extension/weald/curio.json",
+      "packages/data/normalized/extension/cove/curio.json",
+      "packages/data/normalized/extension/warrens/curio.json"
+    ],
     "geometry": "Full-page TrimBox per card (21,21)-(199.58,270.45) = 178.58×249.45pt",
     "trimBoxPt": {
       "widthPt": 178.58,
@@ -11,10 +16,10 @@
       "x1Pt": 199.58,
       "y1Pt": 270.45
     },
-    "exportScript": "tools/pipeline/scripts/export-print-corebox-trim-decks.mjs",
-    "reviewedAt": "2026-10-20",
+    "exportScript": "tools/pipeline/scripts/export-print-all.mjs",
+    "reviewedAt": "2026-12-13",
     "notes": [
-      "Page n → curio:p0nn; FRONT V2 + BACK PDFs各 24 页。",
+      "Core 24 curios (CSV) + Weald 16 + Cove 16 + Warrens 16 (normalized source.front/back/page).",
       "pngRel paths relative to .cache/print-card-art after export."
     ]
   },
@@ -548,6 +553,710 @@
       "reviewVerdict": "ok"
     },
     {
+      "id": "curio:weald:p001",
+      "name": "Ancient Coffin",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf_p001.png",
+          "printPage": 1,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Ancient Coffin"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf_p001.png",
+          "printPage": 1,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Ancient Coffin"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:weald:p002",
+      "name": "Ancient Coffin",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf_p002.png",
+          "printPage": 2,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Ancient Coffin"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf_p002.png",
+          "printPage": 2,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Ancient Coffin"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:weald:p003",
+      "name": "Beast Carcass",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf_p003.png",
+          "printPage": 3,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Beast Carcass"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf_p003.png",
+          "printPage": 3,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Beast Carcass"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:weald:p004",
+      "name": "Eerie Spiderweb",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf_p004.png",
+          "printPage": 4,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Eerie Spiderweb"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf_p004.png",
+          "printPage": 4,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Eerie Spiderweb"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:weald:p005",
+      "name": "Left Luggage",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf_p005.png",
+          "printPage": 5,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Left Luggage"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf_p005.png",
+          "printPage": 5,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Left Luggage"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:weald:p006",
+      "name": "Left Luggage",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf_p006.png",
+          "printPage": 6,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Left Luggage"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf_p006.png",
+          "printPage": 6,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Left Luggage"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:weald:p007",
+      "name": "Mummified Remains",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf_p007.png",
+          "printPage": 7,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Mummified Remains"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf_p007.png",
+          "printPage": 7,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Mummified Remains"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:weald:p008",
+      "name": "Old Tree",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf_p008.png",
+          "printPage": 8,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Old Tree"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf_p008.png",
+          "printPage": 8,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Old Tree"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:weald:p009",
+      "name": "Old Tree",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf_p009.png",
+          "printPage": 9,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Old Tree"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf_p009.png",
+          "printPage": 9,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Old Tree"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:weald:p010",
+      "name": "Pristine Fountain",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf_p010.png",
+          "printPage": 10,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Pristine Fountain"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf_p010.png",
+          "printPage": 10,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Pristine Fountain"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:weald:p011",
+      "name": "Pristine Fountain",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf_p011.png",
+          "printPage": 11,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Pristine Fountain"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf_p011.png",
+          "printPage": 11,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Pristine Fountain"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:weald:p012",
+      "name": "Shallow Grave",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf_p012.png",
+          "printPage": 12,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Shallow Grave"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf_p012.png",
+          "printPage": 12,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Shallow Grave"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:weald:p013",
+      "name": "Shallow Grave",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf_p013.png",
+          "printPage": 13,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Shallow Grave"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf_p013.png",
+          "printPage": 13,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Shallow Grave"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:weald:p014",
+      "name": "Traveler’s Tent",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf_p014.png",
+          "printPage": 14,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Traveler’s Tent"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf_p014.png",
+          "printPage": 14,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Traveler’s Tent"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:weald:p015",
+      "name": "Troubling Effigy",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf_p015.png",
+          "printPage": 15,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Troubling Effigy"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf_p015.png",
+          "printPage": 15,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Troubling Effigy"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:weald:p016",
+      "name": "Troubling Effigy",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf_p016.png",
+          "printPage": 16,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Troubling Effigy"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf_p016.png",
+          "printPage": 16,
+          "primaryPdf": "DD_EN_WEALD_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Troubling Effigy"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:cove:p001",
+      "name": "Barnacle Crusted Chest",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf_p001.png",
+          "printPage": 1,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Barnacle Crusted Chest"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf_p001.png",
+          "printPage": 1,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Barnacle Crusted Chest"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:cove:p002",
+      "name": "Barnacle Crusted Chest",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf_p002.png",
+          "printPage": 2,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Barnacle Crusted Chest"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf_p002.png",
+          "printPage": 2,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Barnacle Crusted Chest"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:cove:p003",
+      "name": "Bas Relief",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf_p003.png",
+          "printPage": 3,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Bas Relief"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf_p003.png",
+          "printPage": 3,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Bas Relief"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:cove:p004",
+      "name": "Bas Relief",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf_p004.png",
+          "printPage": 4,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Bas Relief"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf_p004.png",
+          "printPage": 4,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Bas Relief"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:cove:p005",
+      "name": "Brackish Tide Pool",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf_p005.png",
+          "printPage": 5,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Brackish Tide Pool"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf_p005.png",
+          "printPage": 5,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Brackish Tide Pool"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:cove:p006",
+      "name": "Brackish Tide Pool",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf_p006.png",
+          "printPage": 6,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Brackish Tide Pool"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf_p006.png",
+          "printPage": 6,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Brackish Tide Pool"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:cove:p007",
+      "name": "Eerie Coral",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf_p007.png",
+          "printPage": 7,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Eerie Coral"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf_p007.png",
+          "printPage": 7,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Eerie Coral"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:cove:p008",
+      "name": "Eerie Coral",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf_p008.png",
+          "printPage": 8,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Eerie Coral"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf_p008.png",
+          "printPage": 8,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Eerie Coral"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:cove:p009",
+      "name": "Fish Idol",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf_p009.png",
+          "printPage": 9,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Fish Idol"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf_p009.png",
+          "printPage": 9,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Fish Idol"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:cove:p010",
+      "name": "Fish Idol",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf_p010.png",
+          "printPage": 10,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Fish Idol"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf_p010.png",
+          "printPage": 10,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Fish Idol"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:cove:p011",
+      "name": "Fish Carcass",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf_p011.png",
+          "printPage": 11,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Fish Carcass"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf_p011.png",
+          "printPage": 11,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Fish Carcass"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:cove:p012",
+      "name": "Fish Carcass",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf_p012.png",
+          "printPage": 12,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Fish Carcass"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf_p012.png",
+          "printPage": 12,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Fish Carcass"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:cove:p013",
+      "name": "Giant Oyster",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf_p013.png",
+          "printPage": 13,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Giant Oyster"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf_p013.png",
+          "printPage": 13,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Giant Oyster"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:cove:p014",
+      "name": "Giant Oyster",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf_p014.png",
+          "printPage": 14,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Giant Oyster"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf_p014.png",
+          "printPage": 14,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Giant Oyster"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:cove:p015",
+      "name": "Ship’s Figurehead",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf_p015.png",
+          "printPage": 15,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Ship’s Figurehead"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf_p015.png",
+          "printPage": 15,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Ship’s Figurehead"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "curio:cove:p016",
+      "name": "Ship’s Figurehead",
+      "faces": {
+        "front": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf_p016.png",
+          "printPage": 16,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_FRONT.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Ship’s Figurehead"
+        },
+        "back": {
+          "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf_p016.png",
+          "printPage": 16,
+          "primaryPdf": "DD_EN_COVE_CARDS_63x88_CURIO_BACK.pdf",
+          "cropMethod": "trimbox",
+          "textSnippet": "Ship’s Figurehead"
+        }
+      },
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
       "id": "curio:warrens:p001",
       "name": "Bone Altar",
       "faces": {
@@ -566,8 +1275,8 @@
           "textSnippet": "Bone Altar"
         }
       },
-      "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "pending_review"
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "curio:warrens:p002",
@@ -588,8 +1297,8 @@
           "textSnippet": "Bone Altar"
         }
       },
-      "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "pending_review"
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "curio:warrens:p003",
@@ -610,8 +1319,8 @@
           "textSnippet": "Dinner Cart"
         }
       },
-      "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "pending_review"
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "curio:warrens:p004",
@@ -632,8 +1341,8 @@
           "textSnippet": "Dinner Cart"
         }
       },
-      "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "pending_review"
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "curio:warrens:p005",
@@ -654,8 +1363,8 @@
           "textSnippet": "Makeshift Dining Table"
         }
       },
-      "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "pending_review"
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "curio:warrens:p006",
@@ -676,8 +1385,8 @@
           "textSnippet": "Makeshift Dining Table"
         }
       },
-      "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "pending_review"
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "curio:warrens:p007",
@@ -698,8 +1407,8 @@
           "textSnippet": "Moonshine Barrel"
         }
       },
-      "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "pending_review"
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "curio:warrens:p008",
@@ -720,8 +1429,8 @@
           "textSnippet": "Moonshine Barrel"
         }
       },
-      "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "pending_review"
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "curio:warrens:p009",
@@ -742,8 +1451,8 @@
           "textSnippet": "Occult Scrawlings"
         }
       },
-      "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "pending_review"
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "curio:warrens:p010",
@@ -764,8 +1473,8 @@
           "textSnippet": "Pile of Bones"
         }
       },
-      "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "pending_review"
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "curio:warrens:p011",
@@ -786,8 +1495,8 @@
           "textSnippet": "Pile of Bones"
         }
       },
-      "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "pending_review"
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "curio:warrens:p012",
@@ -808,8 +1517,8 @@
           "textSnippet": "Pile of Scrolls"
         }
       },
-      "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "pending_review"
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "curio:warrens:p013",
@@ -830,8 +1539,8 @@
           "textSnippet": "Rack of Blades"
         }
       },
-      "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "pending_review"
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "curio:warrens:p014",
@@ -852,8 +1561,8 @@
           "textSnippet": "Rack of Blades"
         }
       },
-      "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "pending_review"
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "curio:warrens:p015",
@@ -874,8 +1583,8 @@
           "textSnippet": "Sacrificial Stone"
         }
       },
-      "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "pending_review"
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "curio:warrens:p016",
@@ -896,11 +1605,9 @@
           "textSnippet": "Sacrificial Stone"
         }
       },
-      "matchMethod": "warrens_location_extract",
-      "reviewVerdict": "pending_review"
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
     }
   ],
-  "pendingConfirmation": [
-    "Warrens 16 Curio：正反面已接 MG_DD_04 CURIO BACK PDF（TrimBox 导出）；效果行待印核。"
-  ]
+  "pendingConfirmation": []
 }

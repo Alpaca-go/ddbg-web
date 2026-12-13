@@ -42,7 +42,6 @@ export const warrens04RoomTile = tile({
     "J-K",
     "K-L",
   ]),
-  necroticFungusAreas: [],
   zeroCapacityAreas: [],
   specialRegions: [orangeStar("G")],
   wallNotes: ["右列上下粗黑隔开 D–G、G–L"],

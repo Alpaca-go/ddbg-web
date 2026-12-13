@@ -5,33 +5,29 @@ import { registerEncounterPackHooks } from "../shared/core/encounter-pack-hooks"
 import { registerDungeonBattlePackHooks } from "../shared/core/dungeon-battle-pack-hooks";
 import type { WarrensRoomTile } from "../../../data/src/warrens/tiles/room-tile-geometry";
 import { ensureSwinePrinceIBossScriptRegistered } from "./bosses/swine-prince/swine-prince-i";
-import { ensureHigherSwinePrinceBossScriptsRegistered } from "./bosses/swine-prince/swine-prince-ii";
-import { ensureHigherFleshBossScriptsRegistered } from "./bosses/flesh/flesh-ii";
+import { ensureHigherSwinePrinceBossScriptsRegistered } from "./bosses/swine-prince/swine-prince-higher";
+import { ensureHigherFleshBossScriptsRegistered } from "./bosses/flesh/flesh-higher";
 import { ensureFleshIBossScriptRegistered } from "./bosses/flesh/flesh-i";
 import { finishActiveWarrensBossBattle } from "./bosses/boss-deploy";
-import { continueVvulfGetThem } from "./bosses/vvulf/vvulf-i-summon";
-import { applyVvulfBrigandThreat } from "./bosses/vvulf/vvulf-i-threat";
 import { ensureVvulfBossScriptsRegistered } from "./bosses/vvulf/vvulf-i";
 import {
-  clearVvulfCompanions,
-  expandVvulfInitiative,
-  recordVvulfTurn,
-  vvulfActionQuotaReached,
-} from "./bosses/vvulf/vvulf-i-turn";
-import {
   applyFleshIOneBodyBattleStart,
-  moveOtherFleshPartsAtTurnEnd,
-  settleFleshIOneBodyCasualties,
-  usesFleshIRoomSetup,
-} from "./bosses/flesh/flesh-i-combat-runtime";
-import {
   applySwinePrinceIWilburBattleStart,
+  applyVvulfBrigandThreat,
   chainSwinePrinceAfterWilburRiposte,
+  clearVvulfCompanions,
+  continueVvulfGetThem,
   expandSwinePrinceInitiativeDeck,
+  expandVvulfInitiative,
+  moveOtherFleshPartsAtTurnEnd,
   recordSwinePrinceTurn,
+  recordVvulfTurn,
+  settleFleshIOneBodyCasualties,
   swinePrinceActionQuotaReached,
+  usesFleshIRoomSetup,
   usesSwinePrinceRoomSetup,
-} from "./bosses/swine-prince/swine-prince-i-combat-runtime";
+  vvulfActionQuotaReached,
+} from "./bosses/encounter";
 import {
   applyWarrensBattleSetup,
   warrensBattleCreationEnabled,

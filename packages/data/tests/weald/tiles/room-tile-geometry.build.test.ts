@@ -79,7 +79,7 @@ describe("Weald 板块几何与部署（–包隔离）", () => {
     assertWealdRoomsPackIsolated();
     for (const tile of builtTiles.tiles) {
       expect(cardContentPack({ id: tile.roomId })).toBe("weald");
-      expect(tile.usable).toBe(false);
+      expect(tile.usable).toBe(true);
     }
   });
 });

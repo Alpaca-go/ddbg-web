@@ -509,7 +509,7 @@ export type DungeonCommand =
   | { readonly type: "beginDungeonBacktrack" }
   | { readonly type: "rollDungeonExploration" }
   | { readonly type: "resolveDungeonCurio" }
-  | { readonly type: "prepareDungeonBattle" }
+  | { readonly type: "prepareDungeonBattle"; readonly warrensBossTwoStep?: true | undefined }
   | { readonly type: "prepareDungeonMonsters" }
   | { readonly type: "resolveDungeonRoom" }
   | { readonly type: "resolveDungeonPressure" };
@@ -689,7 +689,11 @@ export function applyDungeonCommand(
     (command.type === "resolveChoice" && d.pending?.id.startsWith("dungeon-exit:"))
   )
     return leaveDungeon(state, command);
-  if (command.type === "prepareDungeonBattle") return prepareDungeonBattle(state);
+  if (command.type === "prepareDungeonBattle")
+    return prepareDungeonBattle(
+      state,
+      command.warrensBossTwoStep ? { warrensBossTwoStep: true } : undefined,
+    );
   if (command.type === "prepareDungeonMonsters") return prepareDungeonMonsters(state);
   if (command.type === "resolveDungeonRoom") return beginDungeonRoom(state);
   if (command.type === "resolveChoice" && d.pending?.id.startsWith("dungeon-room-curio-"))

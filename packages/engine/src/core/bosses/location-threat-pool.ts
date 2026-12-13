@@ -13,11 +13,11 @@ import { vvulfIIBossScript, vvulfIIIBossScript } from "../../warrens/bosses/vvul
 import {
   FLESH_II_DESCRIPTION_CARD_ID,
   FLESH_III_DESCRIPTION_CARD_ID,
-} from "../../warrens/bosses/flesh/flesh-ii";
+} from "../../warrens/bosses/flesh/flesh-higher";
 import {
   SWINE_PRINCE_II_DESCRIPTION_CARD_ID,
   SWINE_PRINCE_III_DESCRIPTION_CARD_ID,
-} from "../../warrens/bosses/swine-prince/swine-prince-ii";
+} from "../../warrens/bosses/swine-prince/swine-prince-higher";
 
 const LOCATION_EXPANSION_PACKS: readonly ContentPackId[] = ["weald", "cove", "warrens"];
 

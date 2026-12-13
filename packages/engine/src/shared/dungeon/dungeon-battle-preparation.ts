@@ -19,7 +19,10 @@ import { expeditionRoomDeckWithoutSetAside } from "./expedition-room-catalog";
 import { familyTrinketsLair } from "../../warrens/quests/p003-family-trinkets";
 
 /** 遗迹普通房间完整洗牌，取顶牌再匹配板块；不替换未获批房间。 */
-export function prepareDungeonBattle(state: GameState): ApplyResult {
+export function prepareDungeonBattle(
+  state: GameState,
+  options?: { readonly warrensBossTwoStep?: true },
+): ApplyResult {
   const d = state.dungeon!;
   const c = d.roomCards;
   const room = d.rooms.find((r) => r.id === d.position);
@@ -37,7 +40,7 @@ export function prepareDungeonBattle(state: GameState): ApplyResult {
   )
     return refuse("需要未清理的 Lair / Treasure / Objective / 有守卫 Curio 战斗入口");
   if (d.darkest) return prepareDarkestRoom(state);
-  const objective = prepareObjectiveRoomBattle(state);
+  const objective = prepareObjectiveRoomBattle(state, options);
   if (objective) return objective;
   const roomRegion = readExpeditionRoomRegion(d);
   if (!c || !expeditionRoomCatalogParses(c.cards, roomRegion))

@@ -69,6 +69,8 @@ const vvulfIIICardSchema = z.strictObject({
 
 export const warrensVvulfHigherContentSchema = z.strictObject({
   schema: z.literal("ddbg-warrens-vvulf-higher-v0"),
+  combatReady: z.literal(true),
+  runtimeReady: z.literal(true),
   sources: warrensVvulfIContentSchema.shape.sources,
   cards: z.tuple([vvulfIICardSchema, vvulfIIICardSchema]),
 });

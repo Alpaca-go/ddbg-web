@@ -2,17 +2,18 @@
   "schema": "ddbg.print-monster-art-map.v1",
   "source": {
     "csv": "tools/pipeline/print-card-art/fixtures/print-monster-review-ok-fixed-p021.csv",
+    "extensionPacks": ["weald", "cove", "warrens"],
     "verdictFilter": "ok",
-    "rowCount": 74,
+    "rowCount": 159,
     "notes": [
-      "Human review CSV (Kyries); includes corrected monsters_medium FRONT p021 → Cultist Acolyte.",
-      "ADD_014 medium monsters reuse base print PNG via PRINT_MONSTER_ART_ALIASES (2026-10-20 Kyries).",
+      "Core 74 monsters (72 reviewed CSV + 2 ADD_014 aliases) + Weald 29 + Cove 25 + Warrens 31 = 159 monster/boss combat faces.",
       "pngRel paths are relative to .cache/print-card-art/ after export-print-card-art.mjs.",
-      "Monster UI uses print PNG only (no TTS fallback); see resolve-monster-art.ts.",
+      "Monster UI uses print PNG only (no TTS fallback); see resolve-print-monster-art.ts.",
       "raster uses TrimBox / 3 mm bleed from print pipeline; no invented crop in UI."
     ],
     "reviewedCsvRowCount": 72,
-    "aliasRowCount": 2
+    "aliasRowCount": 2,
+    "extensionRowCount": 85
   },
   "cards": [
     {
@@ -904,76 +905,686 @@
       "reviewedAt": "2026-10-19T05:31:55.879Z"
     },
     {
-      "id": "monster_large:warrens:p002",
-      "name": "Brigand Vvulf",
+      "id": "monster_medium:weald:p001",
+      "name": "Ectoplasm",
       "level": 1,
-      "category": "monster_large",
-      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT.pdf_p002.png",
-      "printPage": 2,
-      "primaryPdf": "DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT",
-      "matchMethod": "page+name",
-      "reviewVerdict": "pending",
-      "reviewedAt": null
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT.pdf_p001.png",
+      "printPage": 1,
+      "primaryPdf": "DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
     },
     {
-      "id": "monster_large:warrens:p003",
-      "name": "Brigand Vvulf",
-      "level": 2,
-      "category": "monster_large",
-      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT.pdf_p003.png",
-      "printPage": 3,
-      "primaryPdf": "DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT",
-      "matchMethod": "page+name",
-      "reviewVerdict": "pending",
-      "reviewedAt": null
-    },
-    {
-      "id": "monster_large:warrens:p004",
-      "name": "Brigand Vvulf",
-      "level": 3,
-      "category": "monster_large",
-      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT.pdf_p004.png",
+      "id": "monster_medium:weald:p004",
+      "name": "Large Ectoplasm",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT.pdf_p004.png",
       "printPage": 4,
-      "primaryPdf": "DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT",
-      "matchMethod": "page+name",
-      "reviewVerdict": "pending",
-      "reviewedAt": null
+      "primaryPdf": "DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
     },
     {
-      "id": "monster_large:warrens:p005",
-      "name": "Swine Prince",
+      "id": "monster_medium:weald:p005",
+      "name": "Large Ectoplasm",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT.pdf_p005.png",
+      "printPage": 5,
+      "primaryPdf": "DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:weald:p006",
+      "name": "Rabid Gnasher",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT.pdf_p006.png",
+      "printPage": 6,
+      "primaryPdf": "DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:weald:p009",
+      "name": "Fungal Scratcher",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT.pdf_p009.png",
+      "printPage": 9,
+      "primaryPdf": "DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:weald:p012",
+      "name": "Fungal Artillery",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT.pdf_p012.png",
+      "printPage": 12,
+      "primaryPdf": "DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:weald:p015",
+      "name": "Crone",
+      "level": 2,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT.pdf_p015.png",
+      "printPage": 15,
+      "primaryPdf": "DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:weald:p017",
+      "name": "Unclean Giant",
+      "level": 2,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT.pdf_p017.png",
+      "printPage": 17,
+      "primaryPdf": "DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:weald:p018",
+      "name": "Hateful Virago",
+      "level": 3,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT.pdf_p018.png",
+      "printPage": 18,
+      "primaryPdf": "DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:weald:p020",
+      "name": "Brigand Pounder",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT.pdf_p020.png",
+      "printPage": 20,
+      "primaryPdf": "DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:weald:p021",
+      "name": "Brigand Pounder",
+      "level": 2,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT.pdf_p021.png",
+      "printPage": 21,
+      "primaryPdf": "DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:weald:p022",
+      "name": "Brigand Pounder",
+      "level": 3,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT.pdf_p022.png",
+      "printPage": 22,
+      "primaryPdf": "DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:weald:p023",
+      "name": "Brigand Matchman",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT.pdf_p023.png",
+      "printPage": 23,
+      "primaryPdf": "DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:weald:p024",
+      "name": "Brigand Matchman",
+      "level": 2,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT.pdf_p024.png",
+      "printPage": 24,
+      "primaryPdf": "DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:weald:p025",
+      "name": "Brigand Matchman",
+      "level": 3,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT.pdf_p025.png",
+      "printPage": 25,
+      "primaryPdf": "DD_EN_WEALD_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:weald:p001",
+      "name": "Large Ectoplasm",
       "level": 1,
       "category": "monster_large",
-      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT.pdf_p005.png",
-      "printPage": 5,
-      "primaryPdf": "DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT",
-      "matchMethod": "page+name",
-      "reviewVerdict": "pending",
-      "reviewedAt": null
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_140x140_monster_large_FRONT.pdf_p001.png",
+      "printPage": 1,
+      "primaryPdf": "DD_EN_WEALD_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
     },
     {
-      "id": "monster_large:warrens:p006",
-      "name": "Swine Prince",
+      "id": "monster_large:weald:p003",
+      "name": "Unclean Giant",
       "level": 2,
       "category": "monster_large",
-      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT.pdf_p006.png",
-      "printPage": 6,
-      "primaryPdf": "DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT",
-      "matchMethod": "page+name",
-      "reviewVerdict": "pending",
-      "reviewedAt": null
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_140x140_monster_large_FRONT.pdf_p003.png",
+      "printPage": 3,
+      "primaryPdf": "DD_EN_WEALD_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
     },
     {
-      "id": "monster_large:warrens:p007",
-      "name": "Swine Prince",
+      "id": "monster_large:weald:p004",
+      "name": "Shrieker",
+      "level": 1,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_140x140_monster_large_FRONT.pdf_p004.png",
+      "printPage": 4,
+      "primaryPdf": "DD_EN_WEALD_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:weald:p005",
+      "name": "Shrieker",
+      "level": 2,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_140x140_monster_large_FRONT.pdf_p005.png",
+      "printPage": 5,
+      "primaryPdf": "DD_EN_WEALD_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:weald:p006",
+      "name": "Shrieker",
       "level": 3,
       "category": "monster_large",
-      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT.pdf_p007.png",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_140x140_monster_large_FRONT.pdf_p006.png",
+      "printPage": 6,
+      "primaryPdf": "DD_EN_WEALD_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:weald:p007",
+      "name": "Shrieker’s Nest",
+      "level": 1,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_140x140_monster_large_FRONT.pdf_p007.png",
       "printPage": 7,
-      "primaryPdf": "DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT",
-      "matchMethod": "page+name",
-      "reviewVerdict": "pending",
-      "reviewedAt": null
+      "primaryPdf": "DD_EN_WEALD_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:weald:p008",
+      "name": "Shrieker’s Nest",
+      "level": 2,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_140x140_monster_large_FRONT.pdf_p008.png",
+      "printPage": 8,
+      "primaryPdf": "DD_EN_WEALD_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:weald:p009",
+      "name": "Shrieker’s Nest",
+      "level": 3,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_140x140_monster_large_FRONT.pdf_p009.png",
+      "printPage": 9,
+      "primaryPdf": "DD_EN_WEALD_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:weald:p010",
+      "name": "Hag",
+      "level": 1,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_140x140_monster_large_FRONT.pdf_p010.png",
+      "printPage": 10,
+      "primaryPdf": "DD_EN_WEALD_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:weald:p011",
+      "name": "Hag",
+      "level": 2,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_140x140_monster_large_FRONT.pdf_p011.png",
+      "printPage": 11,
+      "primaryPdf": "DD_EN_WEALD_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:weald:p012",
+      "name": "Hag",
+      "level": 3,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_140x140_monster_large_FRONT.pdf_p012.png",
+      "printPage": 12,
+      "primaryPdf": "DD_EN_WEALD_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:weald:p013",
+      "name": "Cauldron Empty",
+      "level": 1,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_140x140_monster_large_FRONT.pdf_p013.png",
+      "printPage": 13,
+      "primaryPdf": "DD_EN_WEALD_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:weald:p014",
+      "name": "Cauldron Empty",
+      "level": 2,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_140x140_monster_large_FRONT.pdf_p014.png",
+      "printPage": 14,
+      "primaryPdf": "DD_EN_WEALD_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:weald:p015",
+      "name": "Cauldron Empty",
+      "level": 3,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_06_EN_WEALD_DD_EN_WEALD_CARDS_140x140_monster_large_FRONT.pdf_p015.png",
+      "printPage": 15,
+      "primaryPdf": "DD_EN_WEALD_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:cove:p001",
+      "name": "Pelagic Shaman",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf_p001.png",
+      "printPage": 1,
+      "primaryPdf": "DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:cove:p004",
+      "name": "Drowned Thrall",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf_p004.png",
+      "printPage": 4,
+      "primaryPdf": "DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:cove:p007",
+      "name": "Pelagic Grouper",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf_p007.png",
+      "printPage": 7,
+      "primaryPdf": "DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:cove:p010",
+      "name": "Deep Stinger",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf_p010.png",
+      "printPage": 10,
+      "primaryPdf": "DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:cove:p013",
+      "name": "Sea Maggot",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf_p013.png",
+      "printPage": 13,
+      "primaryPdf": "DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:cove:p016",
+      "name": "Pelagic Guardian",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf_p016.png",
+      "printPage": 16,
+      "primaryPdf": "DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:cove:p018",
+      "name": "Uca Major",
+      "level": 2,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf_p018.png",
+      "printPage": 18,
+      "primaryPdf": "DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:cove:p020",
+      "name": "Squiffy Ghast",
+      "level": 3,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf_p020.png",
+      "printPage": 20,
+      "primaryPdf": "DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:cove:p023",
+      "name": "Shambler Tentacle",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf_p023.png",
+      "printPage": 23,
+      "primaryPdf": "DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:cove:p025",
+      "name": "Shambler Tentacle",
+      "level": 2,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf_p025.png",
+      "printPage": 25,
+      "primaryPdf": "DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:cove:p027",
+      "name": "Shambler Tentacle",
+      "level": 3,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf_p027.png",
+      "printPage": 27,
+      "primaryPdf": "DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:cove:p029",
+      "name": "Drowned Anchorman",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf_p029.png",
+      "printPage": 29,
+      "primaryPdf": "DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:cove:p030",
+      "name": "Drowned Anchorman",
+      "level": 2,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf_p030.png",
+      "printPage": 30,
+      "primaryPdf": "DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:cove:p031",
+      "name": "Drowned Anchorman",
+      "level": 3,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT.pdf_p031.png",
+      "printPage": 31,
+      "primaryPdf": "DD_EN_COVE_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:cove:p001",
+      "name": "Uca Major",
+      "level": 2,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_140x140_monster_large_FRONT.pdf_p001.png",
+      "printPage": 1,
+      "primaryPdf": "DD_EN_COVE_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:cove:p002",
+      "name": "Uca Major",
+      "level": 2,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_140x140_monster_large_FRONT.pdf_p002.png",
+      "printPage": 2,
+      "primaryPdf": "DD_EN_COVE_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:cove:p003",
+      "name": "Shambler",
+      "level": 1,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_140x140_monster_large_FRONT.pdf_p003.png",
+      "printPage": 3,
+      "primaryPdf": "DD_EN_COVE_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:cove:p004",
+      "name": "Shambler",
+      "level": 2,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_140x140_monster_large_FRONT.pdf_p004.png",
+      "printPage": 4,
+      "primaryPdf": "DD_EN_COVE_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:cove:p005",
+      "name": "Shambler",
+      "level": 3,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_140x140_monster_large_FRONT.pdf_p005.png",
+      "printPage": 5,
+      "primaryPdf": "DD_EN_COVE_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:cove:p006",
+      "name": "Siren",
+      "level": 1,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_140x140_monster_large_FRONT.pdf_p006.png",
+      "printPage": 6,
+      "primaryPdf": "DD_EN_COVE_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:cove:p007",
+      "name": "Siren",
+      "level": 2,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_140x140_monster_large_FRONT.pdf_p007.png",
+      "printPage": 7,
+      "primaryPdf": "DD_EN_COVE_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:cove:p008",
+      "name": "Siren",
+      "level": 3,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_140x140_monster_large_FRONT.pdf_p008.png",
+      "printPage": 8,
+      "primaryPdf": "DD_EN_COVE_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:cove:p009",
+      "name": "Drowned Crew",
+      "level": 1,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_140x140_monster_large_FRONT.pdf_p009.png",
+      "printPage": 9,
+      "primaryPdf": "DD_EN_COVE_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:cove:p010",
+      "name": "Drowned Crew",
+      "level": 2,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_140x140_monster_large_FRONT.pdf_p010.png",
+      "printPage": 10,
+      "primaryPdf": "DD_EN_COVE_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:cove:p011",
+      "name": "Drowned Crew",
+      "level": 3,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_05_EN_COVE_DD_EN_COVE_CARDS_140x140_monster_large_FRONT.pdf_p011.png",
+      "printPage": 11,
+      "primaryPdf": "DD_EN_COVE_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:warrens:p001",
+      "name": "Swine Chopper",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p001.png",
+      "printPage": 1,
+      "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:warrens:p004",
+      "name": "Swine Slasher",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p004.png",
+      "printPage": 4,
+      "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:warrens:p007",
+      "name": "Swine Wretch",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p007.png",
+      "printPage": 7,
+      "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:warrens:p010",
+      "name": "Swine Drummer",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p010.png",
+      "printPage": 10,
+      "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:warrens:p013",
+      "name": "Carrion Eater",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p013.png",
+      "printPage": 13,
+      "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:warrens:p016",
+      "name": "Large Carrion Eater",
+      "level": 2,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p016.png",
+      "printPage": 16,
+      "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:warrens:p017",
+      "name": "Swinetaur",
+      "level": 2,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p017.png",
+      "printPage": 17,
+      "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:warrens:p018",
+      "name": "Swine Skiver",
+      "level": 3,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p018.png",
+      "printPage": 18,
+      "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "monster_medium:warrens:p020",
@@ -983,9 +1594,8 @@
       "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p020.png",
       "printPage": 20,
       "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
-      "matchMethod": "page+name",
-      "reviewVerdict": "pending",
-      "reviewedAt": null
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "monster_medium:warrens:p021",
@@ -995,9 +1605,8 @@
       "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p021.png",
       "printPage": 21,
       "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
-      "matchMethod": "page+name",
-      "reviewVerdict": "pending",
-      "reviewedAt": null
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "monster_medium:warrens:p022",
@@ -1007,9 +1616,8 @@
       "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p022.png",
       "printPage": 22,
       "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
-      "matchMethod": "page+name",
-      "reviewVerdict": "pending",
-      "reviewedAt": null
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "monster_medium:warrens:p023",
@@ -1019,45 +1627,8 @@
       "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p023.png",
       "printPage": 23,
       "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
-      "matchMethod": "page+name",
-      "reviewVerdict": "pending",
-      "reviewedAt": null
-    },
-    {
-      "id": "monster_medium:warrens:p026",
-      "name": "Flesh Bone",
-      "level": 1,
-      "category": "monster_medium",
-      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p026.png",
-      "printPage": 26,
-      "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
-      "matchMethod": "page+name",
-      "reviewVerdict": "pending",
-      "reviewedAt": null
-    },
-    {
-      "id": "monster_medium:warrens:p029",
-      "name": "Flesh Heart",
-      "level": 1,
-      "category": "monster_medium",
-      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p029.png",
-      "printPage": 29,
-      "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
-      "matchMethod": "page+name",
-      "reviewVerdict": "pending",
-      "reviewedAt": null
-    },
-    {
-      "id": "monster_medium:warrens:p032",
-      "name": "Flesh Butt",
-      "level": 1,
-      "category": "monster_medium",
-      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p032.png",
-      "printPage": 32,
-      "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
-      "matchMethod": "page+name",
-      "reviewVerdict": "pending",
-      "reviewedAt": null
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "monster_medium:warrens:p024",
@@ -1067,9 +1638,8 @@
       "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p024.png",
       "printPage": 24,
       "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
-      "matchMethod": "page+name",
-      "reviewVerdict": "pending",
-      "reviewedAt": null
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "monster_medium:warrens:p025",
@@ -1079,9 +1649,19 @@
       "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p025.png",
       "printPage": 25,
       "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
-      "matchMethod": "page+name",
-      "reviewVerdict": "pending",
-      "reviewedAt": null
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:warrens:p026",
+      "name": "Flesh Bone",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p026.png",
+      "printPage": 26,
+      "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "monster_medium:warrens:p027",
@@ -1091,9 +1671,8 @@
       "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p027.png",
       "printPage": 27,
       "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
-      "matchMethod": "page+name",
-      "reviewVerdict": "pending",
-      "reviewedAt": null
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "monster_medium:warrens:p028",
@@ -1103,9 +1682,19 @@
       "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p028.png",
       "printPage": 28,
       "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
-      "matchMethod": "page+name",
-      "reviewVerdict": "pending",
-      "reviewedAt": null
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:warrens:p029",
+      "name": "Flesh Heart",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p029.png",
+      "printPage": 29,
+      "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "monster_medium:warrens:p030",
@@ -1115,9 +1704,8 @@
       "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p030.png",
       "printPage": 30,
       "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
-      "matchMethod": "page+name",
-      "reviewVerdict": "pending",
-      "reviewedAt": null
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "monster_medium:warrens:p031",
@@ -1127,9 +1715,19 @@
       "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p031.png",
       "printPage": 31,
       "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
-      "matchMethod": "page+name",
-      "reviewVerdict": "pending",
-      "reviewedAt": null
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_medium:warrens:p032",
+      "name": "Flesh Butt",
+      "level": 1,
+      "category": "monster_medium",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p032.png",
+      "printPage": 32,
+      "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "monster_medium:warrens:p033",
@@ -1139,9 +1737,8 @@
       "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p033.png",
       "printPage": 33,
       "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
-      "matchMethod": "page+name",
-      "reviewVerdict": "pending",
-      "reviewedAt": null
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
     },
     {
       "id": "monster_medium:warrens:p034",
@@ -1151,13 +1748,98 @@
       "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT.pdf_p034.png",
       "printPage": 34,
       "primaryPdf": "DD_EN_WARRENS_CARDS_70_120_monsters_medium_FRONT",
-      "matchMethod": "page+name",
-      "reviewVerdict": "pending",
-      "reviewedAt": null
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:warrens:p001",
+      "name": "Swinetaur",
+      "level": 2,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT.pdf_p001.png",
+      "printPage": 1,
+      "primaryPdf": "DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:warrens:p002",
+      "name": "Brigand Vvulf",
+      "level": 1,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT.pdf_p002.png",
+      "printPage": 2,
+      "primaryPdf": "DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:warrens:p003",
+      "name": "Brigand Vvulf",
+      "level": 2,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT.pdf_p003.png",
+      "printPage": 3,
+      "primaryPdf": "DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:warrens:p004",
+      "name": "Brigand Vvulf",
+      "level": 3,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT.pdf_p004.png",
+      "printPage": 4,
+      "primaryPdf": "DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:warrens:p005",
+      "name": "Swine Prince",
+      "level": 1,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT.pdf_p005.png",
+      "printPage": 5,
+      "primaryPdf": "DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:warrens:p006",
+      "name": "Swine Prince",
+      "level": 2,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT.pdf_p006.png",
+      "printPage": 6,
+      "primaryPdf": "DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:warrens:p007",
+      "name": "Swine Prince",
+      "level": 3,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT.pdf_p007.png",
+      "printPage": 7,
+      "primaryPdf": "DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "monster_large:warrens:p008",
+      "name": "Large Carrion Eater",
+      "level": 2,
+      "category": "monster_large",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT.pdf_p008.png",
+      "printPage": 8,
+      "primaryPdf": "DD_EN_WARRENS_CARDS_140x140_monster_large_FRONT",
+      "matchMethod": "extract_source_page",
+      "reviewVerdict": "ok"
     }
   ],
   "uncoveredEngineIds": [],
-  "pendingConfirmation": [
-    "Warrens Boss 战斗卡（large p2–7、medium p20–34 部位）已登记 pngRel scaffold，reviewVerdict=pending，待 .cache 导出后由 Kyries 批核"
-  ]
+  "pendingConfirmation": []
 }

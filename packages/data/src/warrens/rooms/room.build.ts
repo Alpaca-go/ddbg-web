@@ -1,10 +1,14 @@
 import { warrensOrdinaryRoomEffect } from "./room-effect-catalog";
+import { POISONOUS_WATERS } from "./swine-prince-room";
+import { BARRICADES } from "./brigand-vvulf-room";
 import type { RawFile } from "../../shared/extract/raw";
 import {
   WARRENS_ROOM_BACK,
   WARRENS_ROOM_FRONT,
   warrensRoomFileSchema,
+  type WarrensBossRoomCard,
   type WarrensNormalRoomCard,
+  type WarrensRoomCard,
 } from "./room";
 const EXPECTED_NAMES = [
   "Putrid Cellar",
@@ -129,11 +133,84 @@ function assertInteractiveRoomPrint(page: number, lines: readonly string[]) {
     throw new Error(`Warrens 普通房 p${page} 的印刷效果与结算参数不符`);
 }
 
-/** 九张 Warrens 普通房间：raw 可含 p10–p12 Boss，但 normalized 仅输出 p1–p9。 */
+const BOSS_EFFECTS: Partial<Record<number, string>> = {
+  10: `Poisonous Waters：英雄进入橙星区域 → ${POISONOUS_WATERS.blightStacks}×［腐蚀］${POISONOUS_WATERS.blightDuration}t。`,
+  12: `Barricades：英雄进入此 Area → suffer ${BARRICADES.woundsPerDungeonLevel}×［Wound］/Dungeon Level。`,
+};
+
+function buildWarrensBossRoomCards(raw: RawFile): WarrensBossRoomCard[] {
+  return [10, 11, 12].map((page) => {
+    const card = raw.cards.find((entry) => entry.faces.front.page === page);
+    if (!card) throw new Error(`raw 缺少 Warrens Boss 房 p${page}`);
+    const front = card.faces.front;
+    const back = card.faces.back;
+    if (
+      front.file !== WARRENS_ROOM_FRONT ||
+      back?.file !== WARRENS_ROOM_BACK ||
+      back.page !== front.page ||
+      card.copies !== 1 ||
+      card.id !== `room:warrens:p${String(front.page).padStart(3, "0")}`
+    )
+      throw new Error(`Warrens Boss 房 p${page} 来源、页码或 raw ID 不一致`);
+    const lines = front.lines.map((line) => line.text);
+    const plain = lines.map(stripIcons).filter((line) => line.length > 0);
+    if (!plain.some((line) => line === "BOSS"))
+      throw new Error(`Warrens p${page} 缺少印刷 BOSS 标签`);
+    const titleLine = plain.find((line) => new RegExp(`^${page}\\s*[—–-]`).test(line)) ?? plain[0]!;
+    const name = titleLine
+      .replace(/^\d+\s*[—–-]\s*/, "")
+      .replace(/\s+Room$/, "")
+      .trim();
+    const summary = BOSS_EFFECTS[page];
+    if (page === 11 && plain.some((line) => ![titleLine, String(page), "BOSS"].includes(line)))
+      throw new Error("Flesh Room 出现尚未接入的印刷效果行");
+    if (
+      page === 10 &&
+      !plain
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .includes(
+          `Poisonous Waters: Heroes entering here, suffer ${POISONOUS_WATERS.blightStacks} ${POISONOUS_WATERS.blightDuration}t.`,
+        )
+    )
+      throw new Error("Poisonous Waters 印刷效果行与核准数值不一致");
+    if (
+      page === 12 &&
+      !plain
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .includes(
+          `Barricades: Heroes entering this Area suffer ${BARRICADES.woundsPerDungeonLevel} /Dungeon Level.`,
+        )
+    )
+      throw new Error("Barricades 印刷效果行与核准数值不一致");
+    return {
+      id: `room:warrens:${String(page).padStart(2, "0")}` as WarrensBossRoomCard["id"],
+      name,
+      copies: 1 as const,
+      location: "warrens" as const,
+      number: page,
+      boss: true as const,
+      poolEligible: false as const,
+      printedLines: [...lines],
+      source: { front: WARRENS_ROOM_FRONT, back: WARRENS_ROOM_BACK, page },
+      verifiedEffect: summary
+        ? { summary, runtimeReady: true, effectAreaBinding: "confirmed" }
+        : null,
+      classificationEvidence: [
+        `印刷正文含独立一行「BOSS」（FRONT p${page}）`,
+        `标题解析为「${titleLine}」`,
+      ],
+      pendingReview: [],
+    };
+  });
+}
+
+/** 十二张 Warrens 房间：普通房 p1–p9 + Boss 房 p10–p12。 */
 export function buildWarrensRooms(raw: RawFile) {
-  if (raw.category !== "room" || raw.cards.length < 9)
-    throw new Error("需要完整 Warrens Room raw（至少含普通房 p1–p9）");
-  const cards: WarrensNormalRoomCard[] = Array.from({ length: 9 }, (_, index) => {
+  if (raw.category !== "room" || raw.cards.length < 12)
+    throw new Error("需要完整 Warrens Room raw（含普通房 p1–p9 与 Boss 房 p10–p12）");
+  const normalCards: WarrensNormalRoomCard[] = Array.from({ length: 9 }, (_, index) => {
     const page = index + 1;
     const { lines } = assertRoomFace(raw, page);
     const name = parsePrintedName(lines, page);
@@ -165,5 +242,6 @@ export function buildWarrensRooms(raw: RawFile) {
       pendingReview: [],
     };
   });
+  const cards: WarrensRoomCard[] = [...normalCards, ...buildWarrensBossRoomCards(raw)];
   return warrensRoomFileSchema.parse({ schema: "ddbg-warrens-room-v0", cards });
 }

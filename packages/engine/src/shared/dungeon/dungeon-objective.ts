@@ -127,12 +127,15 @@ export function allRuinsRoomCardIds(
 }
 
 /** 目标房守卫战使用旁置牌或从八张堆抽顶，不洗回旁置牌。 */
-export function prepareObjectiveRoomBattle(state: GameState): ApplyResult | null {
+export function prepareObjectiveRoomBattle(
+  state: GameState,
+  options?: { readonly warrensBossTwoStep?: true },
+): ApplyResult | null {
   const d = state.dungeon!;
   const room = d.rooms.find((r) => r.id === d.position);
   if (room?.kind !== "objective") return null;
   if (d.faceTheThreatEmbarkPlan?.roomPlacement === "edgeRooms")
-    return prepareBossObjectiveRoom(state);
+    return prepareBossObjectiveRoom(state, options);
   const aside = readSetAsideRoomCardIds(d);
   const c = d.roomCards;
   const region = readExpeditionRoomRegion(d);

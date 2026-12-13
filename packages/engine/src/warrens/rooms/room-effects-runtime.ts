@@ -185,7 +185,7 @@ export function applyWarrensBossRoomEntry(
   };
 }
 
-/** 位移结算时是否由怪物技能引起；无 shuffleContinuation 时不猜（R-048）。 */
+/** 位移结算时是否由怪物技能引起；无 shuffleContinuation 时按未触发处理。 */
 export function warrensDisplacementFromEnemy(state: GameState): boolean {
   const cont = state.battle?.shuffleContinuation;
   if (!cont || cont.type !== "monsterSkillResolved") return false;

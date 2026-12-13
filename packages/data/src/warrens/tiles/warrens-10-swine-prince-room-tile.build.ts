@@ -25,7 +25,6 @@ export const warrens10RoomTile = tile({
     ["A-B", "A-D", "B-E", "B-F", "C-F", "D-E", "E-F", "E-G", "E-H", "F-G", "G-H"],
     ["A-E"],
   ),
-  necroticFungusAreas: [],
   zeroCapacityAreas: [],
   specialRegions: POISONOUS_WATERS.areaIds.map((areaId) => ({
     ...orangeStar(areaId),

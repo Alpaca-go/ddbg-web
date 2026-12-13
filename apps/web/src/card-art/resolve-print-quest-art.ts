@@ -1,6 +1,5 @@
 import { printCardArtUrl } from "./print-art-url";
 import printMap from "./quest-print-art-map.json";
-import warrensPrintMap from "./warrens-quest-print-art-map.json";
 
 export type PrintQuestFaceEntry = {
   readonly pngRel: string;
@@ -24,10 +23,9 @@ export type PrintQuestArtCard = {
   readonly reviewVerdict: string;
 };
 
-const byId = new Map<string, PrintQuestArtCard>([
-  ...(printMap.cards as PrintQuestArtCard[]).map((card) => [card.id, card] as const),
-  ...(warrensPrintMap.cards as PrintQuestArtCard[]).map((card) => [card.id, card] as const),
-]);
+const byId = new Map<string, PrintQuestArtCard>(
+  (printMap.cards as PrintQuestArtCard[]).map((card) => [card.id, card]),
+);
 
 export function lookupPrintQuestFace(
   questId: string,

@@ -26,4 +26,8 @@ describe("resolveBattleRoomTileId", () => {
   it("maps battle sandbox default tile name to ritual chamber", () => {
     expect(resolveBattleRoomTileId({} as GameState, "Ritual Chamber")).toBe("room_tile:ruins:01");
   });
+
+  it("resolves warrens room names from warrens tile geometry", () => {
+    expect(resolveBattleRoomTileId({} as GameState, "Putrid Cellar")).toBe("room_tile:warrens:01");
+  });
 });

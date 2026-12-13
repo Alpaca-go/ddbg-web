@@ -171,7 +171,7 @@ export function buildLocationActTransitionPlan(
       );
     })
   )
-    throw new Error("任务移出记录须为当前或先前等级的普通任务（遗迹或 Weald）");
+    throw new Error("任务移出记录须为当前或先前等级的普通任务");
   const toLevel = (fromLevel + 1) as 2 | 3;
   const higherTasks = wealdReady ? ("tasks-v1" as const) : undefined;
   const olderLevels = fromLevel === 1 ? ([1] as const) : ([1, 2] as const);

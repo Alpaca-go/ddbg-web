@@ -41,7 +41,6 @@ export const warrens11RoomTile = tile({
     "I-J",
     "I-K",
   ]),
-  necroticFungusAreas: [],
   zeroCapacityAreas: [],
   specialRegions: [],
   wallNotes: ["Boss 面；Kyries 改定 G 怪物攻击、I 英雄攻击"],

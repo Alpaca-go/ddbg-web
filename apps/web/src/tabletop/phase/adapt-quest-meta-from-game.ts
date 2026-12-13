@@ -14,6 +14,7 @@ function formatLocationLabel(region: string | undefined): string {
   if (region === "ruins") return "遗迹";
   if (region === "weald") return "荒野";
   if (region === "cove") return "海湾";
+  if (region === "warrens") return "Warrens";
   if (region === "darkest") return "最暗地牢";
   return "—";
 }
