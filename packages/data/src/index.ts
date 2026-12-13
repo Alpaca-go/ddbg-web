@@ -153,6 +153,14 @@ export type {
   IconEffectsCatalog,
   IconRole,
 } from "./shared/dictionary/icon-effects";
+export {
+  glyphEntrySchema,
+  glyphMapSchema,
+  loadGlyphMap,
+  resolveGlyph,
+  resolveGlyphEffect,
+} from "./shared/dictionary/glyph-map";
+export type { GlyphEntry, GlyphMap, ResolvedGlyph } from "./shared/dictionary/glyph-map";
 export { monsterStanceGroupsSchema } from "./shared/monster-stance";
 export type { MonsterStanceGroups } from "./shared/monster-stance";
 export type { NormalizedCorebox, NormalizedCoreboxInput } from "./core/corebox.build";

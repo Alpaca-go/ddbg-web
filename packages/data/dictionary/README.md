@@ -1,15 +1,18 @@
-# 核心盒图标词典 v1.8
+# 图标语义与印刷哈希词典
 
-本目录是含义词典，没有图片。`iconId` 与 `packages/data/extract/corebox/raw/` 里的图标聚类 id 相同。
+本目录存放全仓共用的**语义与效果解释表（表 A）**及**构建期印刷哈希归类表（表 B）**，不含图片。
 
-- `icon-dictionary-v1.8.json`：983 条（Curio 效果行批次补充 7 条，旧 rank 不变）。文件开头的 `schema` 写了字段、6 种 status 和 key 命名约定；`inconsistencies` 是已知不一致清单。历史 `all976` stats 字段名保留，其数值覆盖当前全部条目。
-- `icon-dictionary-v1.8.csv`：同一份表。
-- `print-icon-additions.json` 收录 v1.8 后核准的印刷映射，使用同一词条结构。新指纹沿用已有语义 key，按下一个 rank 追加。旧 rank 保持固定。归一化及索引生成都合并读取两份数据。指纹如果已出现在旧卡原始数据中，按修正旧映射评审，核对受影响的旧卡。
-- `print-icon-additions-CHANGELOG.md`：补充映射批次说明（含 Cove 2026-11-28）。
-- `icon-semantics-v1.json` 按语义展示两份词典的映射，供新卡审阅及查阅。生成命令见[图标图例与语义目录](../../../docs/data-legend.md#全局图标语义目录-v1)。
-- `icon-dictionary-v1.8-CHANGELOG.md`：v1.8 的 79 条归类（batch-08）。v1.7 的说明在 `icon-dictionary-v1.7-CHANGELOG.md`，v1.6 的说明在 `icon-dictionary-v1.6-CHANGELOG.md`，v1.5 的说明在 `icon-dictionary-v1.5-CHANGELOG.md`，v1.4 的说明在 `icon-dictionary-v1.4-CHANGELOG.md`，v1.3 的说明在 `icon-dictionary-v1.3-CHANGELOG.md`，v1.2 的说明在 `icon-dictionary-v1.2-CHANGELOG.md`，v1.1 的说明在 `icon-dictionary-v1.1-CHANGELOG.md`。
-- `start_locations_by_placement.csv`：房间卡起始位置的逐处归类。rank 127、132、258、259、379 在词典里是 `start_*_any`，具体站位以这个文件为准。
+## 现行双层表
 
-历史词典快照不参与 Prettier。Zod schema 在 `packages/data/src/shared/dictionary/`。
+- `icon-effects.json`（**表 A**）：105 条正式游戏语义与效果定义（含角色分类、引擎原语模板与中英文规则说明）+ 17 条 `artIgnoreKeys`。前端 UI、构建器与校验模块统一查表（源码入口在 `packages/data/src/shared/dictionary/icon-effects.ts`）。
+- `glyph-map.json`（**表 B**）：1,248 条构建期印刷哈希归类表（`glyph → 表 A 语义 key | art_ignore | null`），由 `node tools/pipeline/scripts/build-glyph-map.mjs` 生成并由 `pnpm lint` 校验引用完整性（源码入口在 `packages/data/src/shared/dictionary/glyph-map.ts`）。
 
-`confirmed` 与 `confirmed_rulebook` 可以用来命名。`needs_review`（key 为 `pending_<iconId>`）、`unsure`、`unreviewed` 保留占位。截至 2026-10-26 `needs_review` 第二批确认，全表仅 rank 335（`9b1134d0b0`）仍为 `needs_review`。规范化层在 `packages/data/normalized/`。Musketeer 不在这批核心盒快照里。
+## 过渡期保留与历史文件
+
+- `icon-dictionary-v1.8.json`（983 条）与 `print-icon-additions.json`（265 条）：v1 原始快照与补充映射，供过渡期 `loadIconDictionary()` 及旧构建器使用，计划在 Stage 5 发布层切换完成后退场。
+- `print-icon-index.json` / `icon-semantics-v1.json`：过渡期派生文件，由 `pnpm lint` 校验同步。
+- `print-icon-additions-CHANGELOG.md`：补充映射批次说明。
+- `start_locations_by_placement.csv`：房间卡起始位置的逐处归类（rank 127、132、258、259、379 过渡期依据，计划在 Stage 3 清零混聚后下线）。
+- 历史 `icon-dictionary-v1.1`–`v1.8-CHANGELOG.md` 已归档至 `docs/archive/dictionary/`；重复的 `icon-dictionary-v1.8.csv` 已移除。
+
+`confirmed` 与 `confirmed_rulebook` 可以用来命名。`needs_review`、`unsure`、`unreviewed` 保持未验证占位（R-048）。Zod schema 与注册表模块位于 `packages/data/src/shared/dictionary/`。

@@ -6,7 +6,7 @@
 
 ## 来源
 
-词典版本 v1.8（2026-10-08；2026-10-11 按 R-061 补充五个 Wound 同义图标；2026-10-12 按 R-064 确认 17 个 Curio hash，其中新收 7 条）。同一份表有 JSON 和 CSV，中文变更说明在 `icon-dictionary-v1.8-CHANGELOG.md`。v1.7、v1.6、v1.5、v1.4、v1.3、v1.2 与 v1.1 的说明仍留在目录里。
+词典版本 v1.8（2026-10-08；2026-10-11 按 R-061 补充五个 Wound 同义图标；2026-10-12 按 R-064 确认 17 个 Curio hash，其中新收 7 条）。中文变更说明（v1.1–v1.8）已归档至 [`docs/archive/dictionary/`](./archive/dictionary/)，冗余 CSV 副本已移除。现行双层架构为表 A [`icon-effects.json`](../packages/data/dictionary/icon-effects.json)（语义与效果解释表）+ 表 B [`glyph-map.json`](../packages/data/dictionary/glyph-map.json)（构建期印刷哈希归类表）。
 
 - Kyries 2026-10-06 人工审阅。审阅里接受或修改过的条目记为 `confirmed`。2026-10-07 批准的 PvP 站位同样是 `confirmed`。
 - 规则书页码在每条的 `rulebook_refs`。`confirmed_rulebook` 是 Kyries 原先标成装饰、2026-10-07 改成规则书含义并批准的条目。页码主要来自核心规则书第 16 页（房间起始位置、战利品）和第 18 页（容纳标记）。

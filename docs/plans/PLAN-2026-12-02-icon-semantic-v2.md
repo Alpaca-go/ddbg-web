@@ -194,4 +194,8 @@
     - 在 [icon-effects.ts](../../packages/data/src/shared/dictionary/icon-effects.ts) 与 [printed-row.ts](../../packages/data/src/shared/curios/printed-row.ts) 补齐 `curioIconKeyOfEffect`、`curioPrintedValueOfEffect`、`legacyIconKindOf`；
     - Corebox、Weald、Cove、Warrens 四包的 `curio.build.ts` 全部改为从表 A 实例化 `CurioEffect`；
     - 英雄状态与属性位置核准构建器（[reviewed-status-print.ts](../../packages/data/src/core/heroes/annotations/reviewed-status-print.ts)、[hero-attribute-print.build.ts](../../packages/data/src/core/heroes/hero-attribute-print.build.ts)）切至表 A，全仓源码零 `icon-semantics-v1.json` 引用。
-- **下一步**：启动 **Stage 2**——将 `icon-dictionary-v1.8.json` 与 `print-icon-additions.json` 合并生成纯构建期哈希归类表 `glyph-map.json`（表 B），清理重复 CSV 与 8 份历史 CHANGELOG，更新 `load.ts` 与 `pnpm lint` 校验。
+  - **Stage 2 已完成**：
+    - 新增 [build-glyph-map.mjs](../../tools/pipeline/scripts/build-glyph-map.mjs) 并生成表 B [glyph-map.json](../../packages/data/dictionary/glyph-map.json)（1,248 条无损合并，227 KB），纳入 `pnpm lint` 强校验；
+    - 新增 [glyph-map.ts](../../packages/data/src/shared/dictionary/glyph-map.ts)（提供 `loadGlyphMap`、`resolveGlyph`、`resolveGlyphEffect`）与 [glyph-map.test.ts](../../packages/data/tests/shared/dictionary/glyph-map.test.ts)；
+    - 删除冗余的 `icon-dictionary-v1.8.csv`（372 KB），将 v1.1–v1.8 历史 CHANGELOG 归档至 `docs/archive/dictionary/`，并同步更新 `.prettierignore`、`.gitattributes` 与文档链接。
+- **下一步**：启动 **Stage 3**——编写只读位置审计脚本，生成 138 条 `unreviewed` + 1 条 `needs_review`（rank 335）+ 18 组 `inconsistencies`（含 `skill_art` 误并及 `start_*_any` 混聚）的卡面位置证据报告，提交 Kyries 集中审阅拍板清零。

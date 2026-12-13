@@ -531,44 +531,9 @@ describe("图标词典 v1.8", () => {
     expect(issues).toEqual([]);
   });
 
-  it("CSV 与 JSON 是同一份表", () => {
-    const rows = parseCsv(readFileSync(path.join(DICT_ROOT, "icon-dictionary-v1.8.csv"), "utf8"));
-    const header = rows[0];
-    expect(header).toBeDefined();
-    if (!header) return;
-    const idCol = column(header, "iconId");
-    const rankCol = column(header, "rank");
-    const statusCol = column(header, "status");
-    const keyCol = column(header, "key");
-    const enCol = column(header, "meaning_en");
-    const zhCol = column(header, "meaning_zh");
-    const kindCol = column(header, "kind");
-    const valueCol = column(header, "value");
-    const glyphCol = column(header, "value_in_glyph");
-    const refsCol = column(header, "rulebook_refs");
-    const byId = new Map(rows.slice(1).map((row) => [row[idCol] ?? "", row]));
-    expect(byId.size).toBe(dictionary.icons.length);
-    for (const icon of dictionary.icons) {
-      const row = byId.get(icon.iconId);
-      expect(row, icon.iconId).toBeDefined();
-      if (!row) continue;
-      expect(Number(row[rankCol])).toBe(icon.rank);
-      expect(row[statusCol]).toBe(icon.status);
-      expect(row[keyCol]).toBe(icon.key);
-      expect(row[enCol]).toBe(icon.meaning_en);
-      expect(row[zhCol]).toBe(icon.meaning_zh);
-      expect(row[kindCol]).toBe(icon.kind);
-      expect(row[valueCol] === "" ? null : Number(row[valueCol])).toBe(icon.value);
-      expect(row[glyphCol] === "True").toBe(icon.value_in_glyph);
-      expect(row[refsCol]).toBe(icon.rulebook_refs.join(" || "));
-    }
-  });
-
   it("v1.8 核心盒快照不含 Musketeer，后续印刷映射另行登记", () => {
-    for (const name of ["icon-dictionary-v1.8.json", "icon-dictionary-v1.8.csv"]) {
-      const text = readFileSync(path.join(DICT_ROOT, name), "utf8");
-      expect(text.toLowerCase()).not.toContain("musketeer");
-    }
+    const text = readFileSync(path.join(DICT_ROOT, "icon-dictionary-v1.8.json"), "utf8");
+    expect(text.toLowerCase()).not.toContain("musketeer");
   });
 
   it("v1.2 的 31 条：合并行沿用目标含义，留下的行用 pending_ key", () => {
