@@ -3,6 +3,7 @@ import { RUINS_BOSS_CATALOG_CARD_IDS } from "../../packages/engine/src/core/boss
 import { darkestMonsterPoolFileSchema } from "../../packages/data/src/core/monsters/darkest-monster-pool";
 import { coreHigherSkillAvailable } from "../../packages/engine/src/core/heroes/higher-skill-catalog";
 import { readFileSync } from "node:fs";
+import { loadIconDictionary } from "../../packages/data/src/shared/dictionary/load";
 import type { Plugin } from "vite";
 import { createConditionPool } from "../../packages/engine/src/shared/core/conditions";
 import { roomTileBattleAreas } from "../../packages/engine/src/shared/battle/room-tile-areas";
@@ -34,6 +35,7 @@ const catalogNames = [
 ] as const;
 type CatalogName = (typeof catalogNames)[number];
 const sharedName = "virtual:battle-shared-data";
+const labelsName = "virtual:battle-icon-labels";
 const virtualId = (name: CatalogName) => "virtual:" + name;
 const resolvedId = (name: CatalogName) => "\0" + virtualId(name);
 
@@ -417,11 +419,29 @@ export function battleDataPlugin(): Plugin {
       shared = undefined;
     },
     resolveId(id) {
-      if (id === sharedName || catalogNames.some((name) => virtualId(name) === id))
+      if (
+        id === labelsName ||
+        id === sharedName ||
+        catalogNames.some((name) => virtualId(name) === id)
+      )
         return "\0" + id;
       return null;
     },
     load(id) {
+      // 仅供界面显示，避免向战斗目录和旧档快照写入额外字段。
+      if (id === "\0" + labelsName) {
+        const labels = Object.fromEntries(
+          loadIconDictionary()
+            .icons.filter(
+              (icon) =>
+                (icon.status === "confirmed" || icon.status === "confirmed_rulebook") &&
+                icon.key &&
+                icon.meaning_zh,
+            )
+            .map((icon) => [icon.iconId, { key: icon.key, zh: icon.meaning_zh }]),
+        );
+        return "export const iconLabels = " + JSON.stringify(labels) + ";";
+      }
       if (id === "\0" + sharedName)
         return "export const entries = " + JSON.stringify(readShared().entries) + ";";
       const name = catalogNames.find((candidate) => resolvedId(candidate) === id);

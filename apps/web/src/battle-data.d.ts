@@ -1,3 +1,7 @@
+declare module "virtual:battle-icon-labels" {
+  export const iconLabels: Readonly<Record<string, { key: string; zh: string }>>;
+}
+
 declare module "virtual:battle-data" {
   export const battleData: import("./battle/battle-data-types").BattleData;
 }

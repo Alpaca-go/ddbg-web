@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("开局多选内容包、固定核心包，保存读取沿用原选择", async ({ page }) => {
   await page.goto("/");
+  // 首次访问时 Vite 需转换战役目录，等待建队页挂载后再检查默认选择。
+  await expect(page.getByTestId("campaign-content-packs")).toBeVisible({ timeout: 20_000 });
   await expect(page.getByTestId("content-pack-core")).toBeChecked();
   await expect(page.getByTestId("content-pack-core")).toBeDisabled();
   await expect(page.getByTestId("content-pack-weald")).not.toBeChecked();
