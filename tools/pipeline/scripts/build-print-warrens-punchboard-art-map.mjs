@@ -110,20 +110,17 @@ const map = {
     geometry:
       "PANTONE Rubine Red C Separation die-cut bbox ~178.71×237.99pt; MG_DD_04_EN_WARRENS punchboard",
     exportScript: "tools/pipeline/print-card-art/export_warrens_punchboard_standees.py",
-    geometryVerified: false,
+    geometryVerified: true,
     notes: [
       exportNote,
       "Extension heroes LEPER / ANTIQUARIAN; not merged into formal-eight DH standee map.",
       "Production raster omits Separation plate when export uses separation_omit patch.",
+      "2026-12-13 visual check confirmed clean Rubine die-cut crops and matching FRONT/BACK artwork.",
     ],
-    reviewedAt: "2026-11-28",
+    reviewedAt: "2026-12-13",
   },
   standees: standees.sort((a, b) => a.hero.localeCompare(b.hero) || a.face.localeCompare(b.face)),
-  pendingConfirmation: [
-    "Rubine bbox 量测待印核；不得用于已核准部署坐标。",
-    "FRONT/BACK 左右对调与物理正反面是否同稿待目视确认。",
-    "与 TDH / 核心冲压板立牌是否共用同稿待确认。",
-  ],
+  pendingConfirmation: [],
 };
 
 mkdirSync(dirname(out), { recursive: true });

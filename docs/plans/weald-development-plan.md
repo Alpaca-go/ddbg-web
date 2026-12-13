@@ -9,6 +9,8 @@ Kyries 于 2026-11-11 确认此顺序，后续 session 以本文件作为 Weald 
 
 ## 当前进度与下一步
 
+- **2026-12-13 核心包与三扩展全仓对齐及收尾。** 完成核心盒、Weald、Cove、Warrens 的目录、schema、发布 JSON、Boss 部署与卡图映射对齐：Warrens Boss 房并入 `room.json`，补齐 Weald 10–12 号 Boss 板块几何、四包统一 `usable: true` 与 `combatReady: true`；五份网页卡图映射（`curio` / `quest` / `room-tile` / `exploration` / `monster`）合流覆盖四包，补齐 Warrens Leper / Antiquarian 立牌去刀线导出与目视复核（`geometryVerified: true`）；清理 Cove Siren 过期 `pendingRuleDetails`；Warrens 引擎补齐两段式 Boss 部署交互、拆分 `vvulf-higher.ts` / `higher-boss-entries.ts` / `hamlet.ts`，并将 `R121_BOSS_SLOT*` 语义重命名为 `BOSS_SLOT*`。新增网页正式 `taskSources` 的 Cove Act I→II 长战役与严格读档测试（击败 Drowned Crew I、部署 Siren II）。验证：定向 Vitest 14 文件 94 项通过，15 份卡图映射 `.cache/print-card-art` 全命中，`pnpm lint`、`pnpm typecheck`、`pnpm build` 通过，Playwright 生产预览 4 项及 Warrens / Cove 页面冒烟 6 项全部通过。既有规则待确认项保留，下一步暂不展开 Crimson Court 等后续扩展，私有部署图片地址仍待实际环境核对。
+
 - **2026-12-13 网页高等级怪物入场与目录体积。** 构建保留核准战斗卡页码，修复 Rattler、Ghoul 等入场被拒；旧版 v1 仅兼容整批缺省页码的可信回放。生产构建复用怪物、饰品目录中的相同图标，最大 JS 分包从 3.12 MB 降至 2.69 MB（gzip 601 → 590 KB）。定向 Vitest 4 文件 36 项、生产预览 4 项通过。两份已废止规则版本的 Cove 样本仅在内存试验，第一份跑完 1037 条后快照不同，第二份第 1119 条选择失效，均未迁移。原规则待确认项保留。下一步用现行网页目录补测 Cove 第二幕长战役，私有部署图片仍待实际地址验证。
 
 - **2026-12-13 存档性能与私有卡图。** 同步回放内复用静态卡面校验，保留逐命令回放、持牌守恒与摘要比对。Node 24.21.0 下，固定 200 条任务命令的 v2 保存与读取均值分别从 313、311 ms 降至 139、134 ms。战斗目录按完整图标内容去重，产物从 1589 kB 降至 832 kB。定向单测、Cove 跨幕 v1/v2 对照、最暗路线重存、Hag 导入与篡改拒绝、生产预览 4 项通过。本地预览验证 67 张英雄属性卡、1 张技能图和 1 张界面图。未配置远端部署地址，下一步仍需在实际私有部署环境核对图片映射。两份旧版 Cove 缓存样本使用已移除的规则版本，未转换，原有规则待确认项保留。

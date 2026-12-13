@@ -17,14 +17,14 @@ import type {
 } from "./types";
 
 /** quest_map:p011 三 Boss 位节点 id。 */
-export const R121_BOSS_SLOTS_QUEST_MAP_P011 = p011BossSlotNodeIds;
+export const BOSS_SLOTS_QUEST_MAP_P011 = p011BossSlotNodeIds;
 
 /** quest_map:p012 三 Boss 位节点 id。 */
-export const R121_BOSS_SLOTS_QUEST_MAP_P012 = p012BossSlotNodeIds;
+export const BOSS_SLOTS_QUEST_MAP_P012 = p012BossSlotNodeIds;
 
-export const R121_BOSS_SLOT_LAYOUTS = {
-  "quest_map:p011": R121_BOSS_SLOTS_QUEST_MAP_P011,
-  "quest_map:p012": R121_BOSS_SLOTS_QUEST_MAP_P012,
+export const BOSS_SLOT_LAYOUTS = {
+  "quest_map:p011": BOSS_SLOTS_QUEST_MAP_P011,
+  "quest_map:p012": BOSS_SLOTS_QUEST_MAP_P012,
 } as const satisfies Record<string, readonly string[]>;
 
 export const FACE_EMBARK_WIRING_HOLD = "出征 Boss 与战斗卡已确定";
@@ -39,7 +39,7 @@ function sameStringSet(a: readonly string[], b: readonly string[]): boolean {
 }
 
 export function canonicalBossSlotNodeIdsForLayout(layoutId: string): readonly string[] | undefined {
-  return R121_BOSS_SLOT_LAYOUTS[layoutId as keyof typeof R121_BOSS_SLOT_LAYOUTS];
+  return BOSS_SLOT_LAYOUTS[layoutId as keyof typeof BOSS_SLOT_LAYOUTS];
 }
 
 export function resolveBossScriptIdForFaceTheThreatContext(

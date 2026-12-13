@@ -322,7 +322,7 @@ export {
   runBossSlotPlacementForScript,
   defaultFaceTheThreatEmbarkHook,
   defaultBossSlotPlacementHook,
-  R121_BOSS_SLOT_LAYOUTS,
+  BOSS_SLOT_LAYOUTS,
   setActiveBossThreat,
   establishImminentThreat,
   drawImminentThreatAfterActAdvance,

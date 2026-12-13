@@ -49,14 +49,13 @@ import {
   SWINE_PRINCE_I_SCRIPT_ID,
   swinePrinceIBossScript,
 } from "./swine-prince/swine-prince-i";
+import { buildVvulfICombatCatalog, vvulfIBossScript } from "./vvulf/vvulf-i";
 import {
-  buildVvulfICombatCatalog,
   buildVvulfIICombatCatalog,
   buildVvulfIIICombatCatalog,
-  vvulfIBossScript,
   vvulfIIBossScript,
   vvulfIIIBossScript,
-} from "./vvulf/vvulf-i";
+} from "./vvulf/vvulf-higher";
 
 import type { WarrensBossIdentity } from "../catalog";
 

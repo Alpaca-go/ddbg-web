@@ -1,9 +1,6 @@
 import type { CampaignLevel } from "../../../../data/src/shared/quests/basic-quests";
-import {
-  vvulfIBossScript,
-  vvulfIIBossScript,
-  vvulfIIIBossScript,
-} from "../../warrens/bosses/vvulf/vvulf-i";
+import { vvulfIBossScript } from "../../warrens/bosses/vvulf/vvulf-i";
+import { vvulfIIBossScript, vvulfIIIBossScript } from "../../warrens/bosses/vvulf/vvulf-higher";
 import { bossEnabledForPacks, type ContentPackId } from "../../../../data/src/shared/content-packs";
 import { ensureCoreBossScriptsRegistered } from "./necromancer/necromancer-i";
 import {

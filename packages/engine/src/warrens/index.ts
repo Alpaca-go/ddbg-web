@@ -9,7 +9,8 @@ import { ensureHigherSwinePrinceBossScriptsRegistered } from "./bosses/swine-pri
 import { ensureHigherFleshBossScriptsRegistered } from "./bosses/flesh/flesh-higher";
 import { ensureFleshIBossScriptRegistered } from "./bosses/flesh/flesh-i";
 import { finishActiveWarrensBossBattle } from "./bosses/boss-deploy";
-import { ensureVvulfBossScriptsRegistered } from "./bosses/vvulf/vvulf-i";
+import { ensureVvulfIBossScriptRegistered } from "./bosses/vvulf/vvulf-i";
+import { ensureHigherVvulfBossScriptsRegistered } from "./bosses/vvulf/vvulf-higher";
 import {
   applyFleshIOneBodyBattleStart,
   applySwinePrinceIWilburBattleStart,
@@ -76,7 +77,8 @@ export function registerWarrensBosses() {
   ensureHigherSwinePrinceBossScriptsRegistered();
   ensureFleshIBossScriptRegistered();
   ensureHigherFleshBossScriptsRegistered();
-  ensureVvulfBossScriptsRegistered();
+  ensureVvulfIBossScriptRegistered();
+  ensureHigherVvulfBossScriptsRegistered();
 }
 
 export function registerWarrensPackHooks(): void {

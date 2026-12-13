@@ -1,9 +1,3 @@
-import {
-  vvulfIIContent,
-  vvulfIIIContent,
-  VVULF_II_ATTACKS,
-  VVULF_III_ATTACKS,
-} from "../../../../../data/src/warrens/bosses/vvulf/vvulf-higher";
 import { vvulfIContent, VVULF_I_ATTACKS } from "../../../../../data/src/warrens/bosses/vvulf/vvulf";
 import {
   defaultBossSlotPlacementHook,
@@ -13,12 +7,20 @@ import { getBossScript, registerBossScript } from "../../../core/bosses/registry
 import { DEFAULT_BOSS_BATTLE_RULES } from "../../../core/bosses/rules";
 import type { BossScriptDefinition } from "../../../core/bosses/types";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
-import { VVULF_I_SCRIPT_ID, VVULF_II_SCRIPT_ID, VVULF_III_SCRIPT_ID } from "./script-ids";
+import { VVULF_I_SCRIPT_ID } from "./script-ids";
 
-function buildVvulfCombatCatalog(
-  face: (
-    typeof vvulfIContent.faces | typeof vvulfIIContent.faces | typeof vvulfIIIContent.faces
-  )[0],
+export function buildVvulfCombatCatalog(
+  face: {
+    readonly rawId: string;
+    readonly name: string;
+    readonly life: number;
+    readonly speed: number;
+    readonly dodge: number;
+    readonly resistances: readonly string[];
+    readonly immunities: readonly string[];
+    readonly stanceGroups: (typeof vvulfIContent.faces)[0]["stanceGroups"];
+    readonly skills: readonly { readonly slot: number; readonly name: string }[];
+  },
   attacks: typeof VVULF_I_ATTACKS,
 ): readonly (MonsterCardView & {
   readonly name: string;
@@ -56,18 +58,17 @@ export function buildVvulfICombatCatalog() {
   return buildVvulfCombatCatalog(vvulfIContent.faces[0], VVULF_I_ATTACKS);
 }
 
-export function buildVvulfIICombatCatalog() {
-  return buildVvulfCombatCatalog(vvulfIIContent.faces[0], VVULF_II_ATTACKS);
-}
-
-export function buildVvulfIIICombatCatalog() {
-  return buildVvulfCombatCatalog(vvulfIIIContent.faces[0], VVULF_III_ATTACKS);
-}
-
-function vvulfBossScript(
+export function buildVvulfBossScript(
   id: BossScriptDefinition["id"],
   displayName: string,
-  content: typeof vvulfIContent | typeof vvulfIIContent | typeof vvulfIIIContent,
+  content: {
+    readonly abilities: {
+      readonly descriptionCardId: string;
+      readonly combatCardId: string;
+      readonly actionsPerRound: number;
+    };
+    readonly faces: readonly [{ readonly rawId: string }];
+  },
 ) {
   const {
     abilities,
@@ -92,25 +93,12 @@ function vvulfBossScript(
   } satisfies BossScriptDefinition;
 }
 
-export const vvulfIBossScript = vvulfBossScript(
+export const vvulfIBossScript = buildVvulfBossScript(
   VVULF_I_SCRIPT_ID,
   "Brigand Vvulf I",
   vvulfIContent,
 );
-export const vvulfIIBossScript = vvulfBossScript(
-  VVULF_II_SCRIPT_ID,
-  "Brigand Vvulf II",
-  vvulfIIContent,
-);
 
-export const vvulfIIIBossScript = vvulfBossScript(
-  VVULF_III_SCRIPT_ID,
-  "Brigand Vvulf III",
-  vvulfIIIContent,
-);
-
-export function ensureVvulfBossScriptsRegistered(): void {
-  for (const script of [vvulfIBossScript, vvulfIIBossScript, vvulfIIIBossScript]) {
-    if (!getBossScript(script.id)) registerBossScript(script);
-  }
+export function ensureVvulfIBossScriptRegistered(): void {
+  if (!getBossScript(vvulfIBossScript.id)) registerBossScript(vvulfIBossScript);
 }

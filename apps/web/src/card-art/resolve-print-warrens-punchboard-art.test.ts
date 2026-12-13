@@ -12,7 +12,8 @@ describe("Warrens punchboard print art map", () => {
     const meta = warrensPunchboardArtMapMeta();
     expect(meta.schema).toBe("ddbg.print-warrens-punchboard-art-map.v1");
     expect(meta.standeeCount).toBe(4);
-    expect(meta.geometryVerified).toBe(false);
+    expect(meta.geometryVerified).toBe(true);
+    expect(meta.pendingConfirmation).toEqual([]);
     expect(listWarrensPunchboardArt()).toHaveLength(4);
     for (const row of standeeMap.standees) {
       expect(row.diecutWhPt).toEqual([178.71, 237.99]);

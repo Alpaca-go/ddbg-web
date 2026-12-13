@@ -1,5 +1,12 @@
 # Warrens 开发计划
 
+## 2026-12-13 四包对齐、立牌复核与两段式 Boss 部署
+
+- 10–12 号 Boss 房并入 `packages/data/normalized/extension/warrens/room.json`，移除独立 `boss_rooms.json` 及多余的 `necroticFungusAreas` 字段，12 块房板统一 `usable: true`，`vvulf_higher.json` 补齐顶层 `combatReady` / `runtimeReady`。
+- 使用 Wave 2 原始冲压板 PDF 导出 Leper / Antiquarian 四面去刀线立牌 PNG 并目视核对通过，`warrens-punchboard-print-art-map.json` 标记 `geometryVerified: true`、`pendingConfirmation: []`；任务、怪物、奇物、探索与房板五份网页卡图映射统一合流四包并修复 Warrens 01–06 房板页码偏移。
+- 引擎补齐可选两段式 Boss 部署（旧命令日志继续严格单步回放）、拆分 `vvulf-higher.ts` / `higher-boss-entries.ts` / `hamlet.ts` / `encounter.ts`；网页补齐 9 个 Warrens Boss 部署按钮、`resolveBattleRoomTileId` 与桌面阶段地点标题映射。
+- 验证：定向 Vitest、卡图索引校验、`pnpm lint`、`pnpm typecheck`、`pnpm build`、Playwright 生产预览 4 项及 Warrens / Cove 6 项冒烟全部通过。
+
 ## 2026-12-12 普通房与 I 级 Boss 发布状态
 
 - 九张普通房的发布目录已标记效果可运行和区域已确认，规则继续由现行房间目录执行。旧 v1 完整快照读取时更新历史发布标记，然后继续严格比对回放。v2 紧凑快照使用现有规则状态投影。

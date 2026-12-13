@@ -19,9 +19,9 @@ export {
   defaultBossSlotPlacementHook,
   defaultFaceTheThreatEmbarkHook,
   FACE_EMBARK_WIRING_HOLD,
-  R121_BOSS_SLOTS_QUEST_MAP_P011,
-  R121_BOSS_SLOTS_QUEST_MAP_P012,
-  R121_BOSS_SLOT_LAYOUTS,
+  BOSS_SLOTS_QUEST_MAP_P011,
+  BOSS_SLOTS_QUEST_MAP_P012,
+  BOSS_SLOT_LAYOUTS,
   resolveBossScriptIdForFaceTheThreatContext,
 } from "./boss-hooks";
 

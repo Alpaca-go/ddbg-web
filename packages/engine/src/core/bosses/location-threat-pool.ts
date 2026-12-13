@@ -9,7 +9,7 @@ import {
   warrensBossThreatDescriptionCards,
   warrensCampaignBossesEnabled,
 } from "../../warrens/bosses/boss-act-entry";
-import { vvulfIIBossScript, vvulfIIIBossScript } from "../../warrens/bosses/vvulf/vvulf-i";
+import { vvulfIIBossScript, vvulfIIIBossScript } from "../../warrens/bosses/vvulf/vvulf-higher";
 import {
   FLESH_II_DESCRIPTION_CARD_ID,
   FLESH_III_DESCRIPTION_CARD_ID,

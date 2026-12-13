@@ -1,7 +1,7 @@
 import type { ApplyResult, GameState } from "../core/command";
 import type { DungeonState } from "../dungeon/dungeon";
 import { rejectBattleCommand } from "../battle/battle";
-import { vvulfUpgradeSurcharge } from "../../warrens/bosses/vvulf/vvulf-i-threat";
+import { vvulfUpgradeSurcharge } from "../../warrens/bosses/hamlet";
 import { survivalistProvisionDiceReduction } from "../../core/bosses/threat-passive-runtime";
 
 export const recoveryBuildings = ["abbey", "tavern", "sanitarium"] as const;

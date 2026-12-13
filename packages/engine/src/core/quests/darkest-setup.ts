@@ -14,7 +14,7 @@ import type {
   RoomTokenKind,
 } from "../../../../data/src/shared/quests/dungeon-layout";
 import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
-import { R121_BOSS_SLOT_LAYOUTS } from "../bosses/boss-hooks";
+import { BOSS_SLOT_LAYOUTS } from "../bosses/boss-hooks";
 import { switchTrinketDungeonLevel } from "../../shared/trinkets/trinket-acquisition";
 import { createRng } from "../../shared/core/rng";
 import type { GameState, ApplyResult } from "../../shared/core/command";
@@ -45,7 +45,7 @@ export function placeDarkestRooms(seed: number, kinds: readonly RoomTokenKind[],
     return out;
   };
   const maps = coreQuestMapLayouts()
-    .filter((l) => l.id in R121_BOSS_SLOT_LAYOUTS)
+    .filter((l) => l.id in BOSS_SLOT_LAYOUTS)
     .sort((a, b) => compareCodeUnits(a.id, b.id));
   if (
     maps.length !== 2 ||
@@ -54,7 +54,7 @@ export function placeDarkestRooms(seed: number, kinds: readonly RoomTokenKind[],
   )
     throw new Error("最暗布置需要两张获批地图与16枚含唯一目标的代币");
   const layout: DungeonLayout = shuffle(maps)[0]!;
-  const bossIds = R121_BOSS_SLOT_LAYOUTS[layout.id as keyof typeof R121_BOSS_SLOT_LAYOUTS];
+  const bossIds = BOSS_SLOT_LAYOUTS[layout.id as keyof typeof BOSS_SLOT_LAYOUTS];
   if (
     layout.review !== "confirmed" ||
     layout.unresolvedMarkers?.length ||

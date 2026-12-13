@@ -13,8 +13,8 @@ import {
   runFaceTheThreatEmbarkForQuest,
   defaultFaceTheThreatEmbarkHook,
   defaultBossSlotPlacementHook,
-  R121_BOSS_SLOTS_QUEST_MAP_P011,
-  R121_BOSS_SLOTS_QUEST_MAP_P012,
+  BOSS_SLOTS_QUEST_MAP_P011,
+  BOSS_SLOTS_QUEST_MAP_P012,
   canonicalBossSlotNodeIdsForLayout,
 } from "../../../src/core/bosses/index";
 
@@ -90,7 +90,7 @@ describe("Face the Threat 通用钩子", () => {
     const p11 = defaultBossSlotPlacementHook({
       scriptId: NECROMANCER_I_SCRIPT_ID,
       layoutId: "quest_map:p011",
-      bossSlotNodeIds: [...R121_BOSS_SLOTS_QUEST_MAP_P011],
+      bossSlotNodeIds: [...BOSS_SLOTS_QUEST_MAP_P011],
     });
     expect(p11.status).toBe("ok");
     if (p11.status === "ok") {
@@ -100,7 +100,7 @@ describe("Face the Threat 通用钩子", () => {
 
     const p12 = runBossSlotPlacementForScript(NECROMANCER_I_SCRIPT_ID, {
       layoutId: "quest_map:p012",
-      bossSlotNodeIds: [...R121_BOSS_SLOTS_QUEST_MAP_P012],
+      bossSlotNodeIds: [...BOSS_SLOTS_QUEST_MAP_P012],
     });
     expect(p12.status).toBe("ok");
 

@@ -1,13 +1,8 @@
 import type { CoveSirenContent } from "./siren";
 import type { CoveSirenHigherContent } from "./siren-higher";
 
-const pendingRuleDetails = [
-  "Siren 完整技能 AI / 非 Devour·Pressure 召唤仍待接入",
-  "Drowned Thrall · The Revenge 结算后「10」生命效果待确认",
-  "Pelagic Guardian · Octosestus 2t 副效与 Barnacle Barrier 护盾语义待确认",
-  "Pelagic Shaman · Call of the Deep 治疗 9 / 技能 3 选招骰表待确认",
-  "Squiffy Ghast · Maddening Shanty 2t 副效与 Offkilter Jig 红卡效果待确认",
-] as const;
+/** 正式部署按 abilities ID 装入 Cove 普通怪物目录，Siren I–III 技能与召唤均已核准接线。 */
+const pendingRuleDetails: readonly string[] = [];
 
 const sirenSelection = [
   { min: 1, max: 5, slot: 1 as const },

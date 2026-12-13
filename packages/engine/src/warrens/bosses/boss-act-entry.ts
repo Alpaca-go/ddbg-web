@@ -4,7 +4,8 @@ import { fleshIIBossScript, fleshIIIBossScript } from "./flesh/flesh-higher";
 import { fleshIBossScript } from "./flesh/flesh-i";
 import { swinePrinceIBossScript } from "./swine-prince/swine-prince-i";
 import type { WarrensBossIdentity } from "../catalog";
-import { vvulfIBossScript, vvulfIIBossScript, vvulfIIIBossScript } from "./vvulf/vvulf-i";
+import { vvulfIBossScript } from "./vvulf/vvulf-i";
+import { vvulfIIBossScript, vvulfIIIBossScript } from "./vvulf/vvulf-higher";
 import {
   swinePrinceIIBossScript,
   swinePrinceIIIBossScript,
