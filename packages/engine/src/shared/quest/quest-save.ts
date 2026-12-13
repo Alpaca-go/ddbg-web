@@ -1,6 +1,7 @@
 import { withFanaticRules } from "../../core/bosses/fanatic/fanatic-rules-compat";
 import { compareCodeUnits } from "../core/stable-json";
 import { restoreLegacyWealdTargets } from "../../weald/monsters/target-compat";
+import { matchesWarrensCatalogCard } from "../../warrens/monsters/monster-sources";
 import { withCoreMonsterHeaderRules } from "../../core/monsters/monster-header-compat";
 import { migrateLegacyCardIds } from "./legacy-card-ids";
 import { DARKEST_BOSS_CATALOG_CARD_IDS } from "../../core/bosses/darkest/darkest-boss-catalog";
@@ -265,7 +266,8 @@ function onlyAddedApprovedMonsterCards(old: GameState, restored: GameState): boo
         (c) =>
           RUINS_BOSS_CATALOG_CARD_IDS.has(c.id) ||
           DARKEST_BOSS_CATALOG_CARD_IDS.has(c.id) ||
-          darkestPool.cards.some((entry) => entry.combatCardId === c.id),
+          darkestPool.cards.some((entry) => entry.combatCardId === c.id) ||
+          matchesWarrensCatalogCard(c),
       )
   );
 }

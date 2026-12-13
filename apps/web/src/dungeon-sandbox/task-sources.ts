@@ -40,7 +40,8 @@ export const preBossTaskSources: CoreQuestSources = {
   },
 };
 
-export const taskSources: CoreQuestSources = withWarrensQuestSources({
+/** 接入 Warrens 怪物前的网页目录，仅用于校验历史存档。 */
+export const preWarrensTaskSources: CoreQuestSources = {
   cove: loadCoveQuestSources(),
   weald: {
     medium: wealdMedium,
@@ -52,7 +53,9 @@ export const taskSources: CoreQuestSources = withWarrensQuestSources({
     ...preBossTaskSources.catalog,
     monsters: [...preBossQuestBattleData.monsters, ...bossMonsters],
   },
-});
+};
+
+export const taskSources = withWarrensQuestSources(preWarrensTaskSources);
 
 /** 之前的固定属性目录。只供旧档完整回放，绝不读取存档自带的属性作规则。 */
 export const preHeroStatReviewTaskSources: CoreQuestSources = {

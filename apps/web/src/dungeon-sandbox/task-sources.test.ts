@@ -19,6 +19,7 @@ vi.mock("virtual:quest-battle-data-v2", async () => ({
 import { applyCommand, createCoreDungeonQuest, createQuestSave, loadQuestSave } from "@ddbg/engine";
 import {
   preAbominationTaskSources,
+  preWarrensTaskSources,
   preHeroStatReviewTaskSources,
   preDarkestTaskSources,
   preProphetTaskSources,
@@ -36,6 +37,24 @@ import {
   naturalQuest,
 } from "../../../../packages/engine/tests/helpers/natural-quest";
 import { coreParty } from "../../../../packages/engine/tests/helpers/core-quest";
+it("接入 Warrens 前的目录须严格回放，不能用篡改的快照升级", () => {
+  const start = {
+    seed: 1,
+    questId: "quest:p001" as const,
+    mode: "radiant" as const,
+    party: coreParty.map((hero) => ({ ...hero, skillIds: [...hero.skillIds] })),
+  };
+  const make = (sources: typeof taskSources) =>
+    createCoreDungeonQuest(start.seed, start.questId, start.mode, start.party, sources);
+  const save = createQuestSave(start, [], make(preWarrensTaskSources), preWarrensTaskSources);
+  const load = (value: unknown) => loadQuestSave(value, taskSources, [preWarrensTaskSources]);
+  expect(() => loadQuestSave(save, taskSources)).toThrow();
+  expect(load(save).game).toEqual(make(taskSources));
+  const altered = JSON.parse(JSON.stringify(save));
+  altered.snapshot.dungeon.battleCatalog.monsters[0].life += 1;
+  expect(() => load(altered)).toThrow();
+}, 30000);
+
 it("仅在旧目录回放和新目录结果都匹配时更新旧存档", () => {
   const start = {
     seed: 1,
@@ -85,32 +104,42 @@ it("#416 catalog snapshots are validated against fixed old sources before upgrad
   expect(() => loadQuestSave(tampered, taskSources, [preAbominationTaskSources])).toThrow();
 }, 30000);
 
-it("网页补入最暗九种怪物后，旧真实战斗存档仅迁移可信目录，玩家状态篡改仍拒绝", () => {
+it("最暗地牢旧目录相差九种怪物", () => {
   expect(
     preNecromancerTaskSources.catalog.monsters.length -
       preDarkestTaskSources.catalog.monsters.length,
   ).toBe(9);
-  const prefix = naturalQuest(1, "quest:p001", true, preDarkestTaskSources, 2, {
-    observe(state) {
-      if (state.battle) throw Error("battle-prefix");
-    },
-  });
-  expect(prefix.stopReason).toBe("battle-prefix");
-  const start = {
-    seed: 1,
-    questId: "quest:p001" as const,
-    mode: "radiant" as const,
-    party: naturalParty,
-  };
-  const saved = createQuestSave(start, prefix.commands, prefix.state, preDarkestTaskSources);
-  expect(() => loadQuestSave(saved, taskSources)).toThrow();
-  const loaded = loadQuestSave(saved, taskSources, [preDarkestTaskSources]);
-  expect(loaded.game.battle!.monsters).toHaveLength(taskSources.catalog.monsters.length);
-  expect(loaded.game.dungeon!.heroes).toEqual(prefix.state.dungeon!.heroes);
-  const forged = JSON.parse(JSON.stringify(saved));
-  forged.snapshot.battle.entities[0].wounds++;
-  expect(() => loadQuestSave(forged, taskSources, [preDarkestTaskSources])).toThrow();
-}, 30000);
+});
+
+it.each([
+  ["最暗地牢", preDarkestTaskSources],
+  ["Warrens", preWarrensTaskSources],
+] as const)(
+  "补入 %s 怪物后，战斗中存档仅迁移可信目录，玩家状态篡改仍拒绝",
+  (_name, previous) => {
+    const prefix = naturalQuest(1, "quest:p001", true, previous, 2, {
+      observe(state) {
+        if (state.battle) throw Error("battle-prefix");
+      },
+    });
+    expect(prefix.stopReason).toBe("battle-prefix");
+    const start = {
+      seed: 1,
+      questId: "quest:p001" as const,
+      mode: "radiant" as const,
+      party: naturalParty,
+    };
+    const saved = createQuestSave(start, prefix.commands, prefix.state, previous);
+    expect(() => loadQuestSave(saved, taskSources)).toThrow();
+    const loaded = loadQuestSave(saved, taskSources, [previous]);
+    expect(loaded.game.battle!.monsters).toHaveLength(taskSources.catalog.monsters.length);
+    expect(loaded.game.dungeon!.heroes).toEqual(prefix.state.dungeon!.heroes);
+    const forged = JSON.parse(JSON.stringify(saved));
+    forged.snapshot.battle.entities[0].wounds++;
+    expect(() => loadQuestSave(forged, taskSources, [previous])).toThrow();
+  },
+  30000,
+);
 
 it("正式目录补入Necromancer I后，旧目录存档仍先严格验证再升级", () => {
   const start = {

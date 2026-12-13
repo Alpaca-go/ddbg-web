@@ -9,6 +9,12 @@ import { readWarrensMonsterAttack } from "./monster-attack";
 
 const warrensCatalogViews = buildWarrensMonsterCatalogViews(warrensMedium, warrensLarge);
 
+/** 旧战斗目录升级只接受与本地发布目录完全一致的新增卡。 */
+export function matchesWarrensCatalogCard(card: { readonly id: string }): boolean {
+  const published = warrensCatalogViews.find((entry) => entry.id === card.id);
+  return !!published && sameJsonValue(card, published);
+}
+
 /** 正式 I 级视图由已复核的印刷战斗字段生成。沙盒目录仍可重放旧存档。 */
 export function buildWarrensLevelOneCombatCatalog() {
   return WARRENS_MONSTER_PROFILES.filter((profile) => profile.level === 1).map(approvedCombatCard);
