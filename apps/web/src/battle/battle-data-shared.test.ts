@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { shareBattleCatalogs } from "./battle-data-shared";
+import { serializeBattleEntries, shareBattleCatalogs } from "./battle-data-shared";
 import { battleDataPlugin, buildBattleCatalog } from "../../battle-data-plugin";
 
 it("构建共享条目保留目录顺序、空数组及同卡号历史差异", () => {
@@ -30,6 +30,10 @@ it("四份真实构建目录共享前后逐项一致，历史目录不会混入�
     ).map((id) => [id, buildBattleCatalog(id)]),
   );
   const shared = shareBattleCatalogs(catalogs);
+  const source = serializeBattleEntries(shared.entries);
+  const decoded = new Function(source.replace("export const entries=", "return "))();
+  expect(JSON.stringify(decoded)).toBe(JSON.stringify(shared.entries));
+  expect(source.length).toBeLessThan(JSON.stringify(shared.entries).length);
   for (const [id, catalog] of Object.entries(catalogs)) {
     const restored = new Function("entries", `return (${shared.modules[id]});`)(shared.entries);
     expect(restored).toEqual(catalog);

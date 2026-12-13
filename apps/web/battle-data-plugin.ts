@@ -15,7 +15,7 @@ import {
 import { diseaseFileSchema } from "../../packages/data/src/core/hamlet/disease";
 import { normalizedHeroStatFileSchema } from "../../packages/data/src/core/heroes/hero-stat";
 import { heroSkillIdForPage } from "../../packages/data/src/core/heroes/hero-registry";
-import { shareBattleCatalogs } from "./src/battle/battle-data-shared";
+import { serializeBattleEntries, shareBattleCatalogs } from "./src/battle/battle-data-shared";
 import { roomTileGeometryFileSchema } from "../../packages/data/src/core/tiles/room-tile";
 import {
   canonicalHeroSkillFileSchema,
@@ -442,8 +442,7 @@ export function battleDataPlugin(): Plugin {
         );
         return "export const iconLabels = " + JSON.stringify(labels) + ";";
       }
-      if (id === "\0" + sharedName)
-        return "export const entries = " + JSON.stringify(readShared().entries) + ";";
+      if (id === "\0" + sharedName) return serializeBattleEntries(readShared().entries);
       const name = catalogNames.find((candidate) => resolvedId(candidate) === id);
       if (!name) return null;
       if (building)
