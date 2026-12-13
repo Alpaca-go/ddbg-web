@@ -3,16 +3,25 @@ import rawCatalog from "../../../dictionary/icon-effects.json";
 import { curioEffectSchema, type CurioEffect } from "../curios/curio";
 import { STATUS_KINDS } from "../status-kinds";
 
-/** 语义与效果解释表允许的 7 类角色。 */
+/** 语义与效果解释表允许的 6 类角色（抗性/免疫由所在栏位决定，不再另分 resist 角色）。 */
 export const ICON_ROLES = [
   "effect",
   "stat",
-  "resist",
   "target",
   "stance",
   "resource",
   "board_and_rule",
 ] as const;
+
+/** 过渡期旧语义 key 到规范表 A key 的单向映射，待 Stage 5 发布层切完后移除。 */
+export const LEGACY_SEMANTIC_KEY_ALIASES: Readonly<Record<string, string>> = {
+  bleed_resist: "bleed",
+  blight_resist: "blight",
+  debuff_resist: "debuff",
+  shuffle_resist: "shuffle",
+  crit_damage: "damage",
+  loot_token_placement: "loot_token",
+};
 
 export const iconRoleSchema = z.enum(ICON_ROLES);
 export type IconRole = z.infer<typeof iconRoleSchema>;
@@ -36,17 +45,11 @@ export const iconEffectSpecSchema = z.discriminatedUnion("primitive", [
     curioDefault: curioEffectSchema.optional(),
   }),
   z.strictObject({
-    primitive: z.literal("status_pair"),
-    statuses: z.tuple([z.literal("bleed"), z.literal("blight")]),
-    params: z.array(z.enum(["mode", "target"])).min(1),
-  }),
-  z.strictObject({
     primitive: z.literal("shuffle"),
     params: z.array(z.enum(["direction", "distance", "target"])).min(1),
   }),
   z.strictObject({
     primitive: z.literal("deal_damage"),
-    critical: z.boolean(),
     params: z.array(z.enum(["amount", "target"])).min(1),
   }),
   z.strictObject({
@@ -219,9 +222,14 @@ function getArtIgnoreSet(): ReadonlySet<string> {
   return cachedArtIgnore;
 }
 
-/** 按语义 key 查询解释表条目；未登记或已归入美术忽略项时返回 undefined。 */
+/** 将历史合并/更名前的语义 key 规范化到表 A 现行 key。 */
+export function canonicalSemanticKey(key: string): string {
+  return Object.hasOwn(LEGACY_SEMANTIC_KEY_ALIASES, key) ? LEGACY_SEMANTIC_KEY_ALIASES[key]! : key;
+}
+
+/** 按语义 key 查询解释表条目（自动兼容过渡期旧别名）；未登记或已归入美术忽略项时返回 undefined。 */
 export function getIconEffect(key: string): IconEffectEntry | undefined {
-  return getEntryMap().get(key);
+  return getEntryMap().get(canonicalSemanticKey(key));
 }
 
 /** 强制按语义 key 获取解释表条目，供构建器与校验流程使用。 */
@@ -286,7 +294,7 @@ export function curioIconKeyOfEffect(effect: CurioEffect): string {
 export function legacyIconKindOf(entry: IconEffectEntry): string {
   if (entry.key === "stress") return "stress";
   if (entry.key === "disease") return "disease";
-  if (entry.key === "damage" || entry.key === "crit_damage" || entry.key === "wound") {
+  if (entry.key === "damage" || entry.key === "wound") {
     return "damage_type";
   }
   if (
@@ -296,14 +304,9 @@ export function legacyIconKindOf(entry: IconEffectEntry): string {
   ) {
     return "dice_face";
   }
-  if (
-    entry.effect?.primitive === "apply_status" ||
-    entry.effect?.primitive === "status_pair" ||
-    entry.effect?.primitive === "shuffle"
-  ) {
+  if (entry.effect?.primitive === "apply_status" || entry.effect?.primitive === "shuffle") {
     return "status";
   }
-  if (entry.role === "resist") return "resist";
   if (entry.role === "stance") return "position";
   if (
     entry.role === "target" &&

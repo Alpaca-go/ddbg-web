@@ -3,7 +3,9 @@ import semantics from "../../../dictionary/icon-semantics-v1.json";
 import { curioEffectSchema } from "../../../src/shared/curios/curio";
 import { curioPrintedValueOfEffect } from "../../../src/shared/curios/printed-row";
 import {
+  LEGACY_SEMANTIC_KEY_ALIASES,
   buildCurioEffectFromIcon,
+  canonicalSemanticKey,
   curioIconKeyOfEffect,
   getIconEffect,
   iconEffectsCatalogSchema,
@@ -18,7 +20,7 @@ import { STATUS_KINDS } from "../../../src/shared/status-kinds";
 describe("icon-effects 语义与效果解释表（表 A）", () => {
   const catalog = loadIconEffectsCatalog();
 
-  it("覆盖 icon-semantics-v1 的全部 122 个语义 key 且与 artIgnoreKeys 严格互斥", () => {
+  it("严格覆盖收敛后的 105 条正式语义与 17 条美术忽略项，且与历史语义目录映射完备", () => {
     const entryKeys = catalog.entries.map((entry) => entry.key);
     const artKeys = catalog.artIgnoreKeys;
     expect(entryKeys).toEqual([...entryKeys].sort());
@@ -26,9 +28,47 @@ describe("icon-effects 语义与效果解释表（表 A）", () => {
     expect(entryKeys.length).toBe(105);
     expect(artKeys.length).toBe(17);
 
-    const union = new Set([...entryKeys, ...artKeys]);
-    expect(union.size).toBe(entryKeys.length + artKeys.length);
-    expect(union).toEqual(new Set(semantics.keys.map((entry) => entry.key)));
+    const entrySet = new Set(entryKeys);
+    const artSet = new Set(artKeys);
+    expect(new Set([...entryKeys, ...artKeys]).size).toBe(entryKeys.length + artKeys.length);
+
+    // 历史 *_resist、crit_damage、bleed_blight、room_type 与 loot_token_placement 已收敛或拆分。
+    for (const retired of [
+      "bleed_resist",
+      "blight_resist",
+      "debuff_resist",
+      "shuffle_resist",
+      "crit_damage",
+      "bleed_blight",
+      "room_type",
+      "loot_token_placement",
+    ]) {
+      expect(entrySet.has(retired), retired).toBe(false);
+    }
+    for (const splitRoom of [
+      "room_empty",
+      "room_dark",
+      "room_curio",
+      "room_trap",
+      "room_treasure",
+      "room_lair",
+      "room_objective",
+      "loot_token",
+    ]) {
+      expect(entrySet.has(splitRoom), splitRoom).toBe(true);
+    }
+
+    // 除已退场待拆的 bleed_blight 与拆为 7 条的 room_type 外，历史目录其余 key 全部收敛到表 A 或 artIgnoreKeys。
+    for (const legacy of semantics.keys) {
+      if (legacy.key === "bleed_blight" || legacy.key === "room_type") continue;
+      const mapped = canonicalSemanticKey(legacy.key);
+      expect(entrySet.has(mapped) || artSet.has(mapped), legacy.key).toBe(true);
+    }
+
+    // 过渡期别名查表仍能无缝命中表 A 规范词条。
+    for (const [legacyKey, canonicalKey] of Object.entries(LEGACY_SEMANTIC_KEY_ALIASES)) {
+      expect(getIconEffect(legacyKey)?.key).toBe(canonicalKey);
+    }
   });
 
   it("所有核心战斗状态（STATUS_KINDS）均在表 A 注册为 apply_status 效果原语", () => {
@@ -115,7 +155,13 @@ describe("icon-effects 语义与效果解释表（表 A）", () => {
   it("过渡期 legacyIconKindOf 与历史语义目录逐条一致", () => {
     const legacyByKey = new Map(semantics.keys.map((entry) => [entry.key, entry.kind]));
     for (const entry of catalog.entries) {
-      expect(legacyIconKindOf(entry), entry.key).toBe(legacyByKey.get(entry.key));
+      const expected =
+        entry.key === "loot_token"
+          ? legacyByKey.get("loot_token_placement")
+          : entry.key.startsWith("room_") && entry.key !== "room_number"
+            ? legacyByKey.get("room_type")
+            : legacyByKey.get(entry.key);
+      expect(legacyIconKindOf(entry), entry.key).toBe(expected);
     }
   });
 

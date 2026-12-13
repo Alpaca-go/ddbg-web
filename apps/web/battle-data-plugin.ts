@@ -4,7 +4,10 @@ import { darkestMonsterPoolFileSchema } from "../../packages/data/src/core/monst
 import { coreHigherSkillAvailable } from "../../packages/engine/src/core/heroes/higher-skill-catalog";
 import { readFileSync } from "node:fs";
 import { hasApprovedHigherMonsterFields } from "../../packages/data/src/core/monsters/verified-monster-entry";
-import { loadIconEffectsCatalog } from "../../packages/data/src/shared/dictionary/icon-effects";
+import {
+  LEGACY_SEMANTIC_KEY_ALIASES,
+  loadIconEffectsCatalog,
+} from "../../packages/data/src/shared/dictionary/icon-effects";
 import type { Plugin } from "vite";
 import { createConditionPool } from "../../packages/engine/src/shared/core/conditions";
 import { roomTileBattleAreas } from "../../packages/engine/src/shared/battle/room-tile-areas";
@@ -466,9 +469,13 @@ export function battleDataPlugin(): Plugin {
       // 仅供界面按语义 key 展示中文与规则提示，避免前端耦合底层印刷哈希词典。
       if (id === "\0" + labelsName) {
         const catalog = loadIconEffectsCatalog();
-        const labels = Object.fromEntries(
-          catalog.entries.map((entry) => [entry.key, entry.display]),
-        );
+        const byKey = new Map(catalog.entries.map((entry) => [entry.key, entry.display]));
+        const labels: Record<string, (typeof catalog.entries)[number]["display"]> =
+          Object.fromEntries(byKey);
+        for (const [legacyKey, canonicalKey] of Object.entries(LEGACY_SEMANTIC_KEY_ALIASES)) {
+          const display = byKey.get(canonicalKey);
+          if (display) labels[legacyKey] = display;
+        }
         return (
           "export const iconLabels = " +
           JSON.stringify(labels) +

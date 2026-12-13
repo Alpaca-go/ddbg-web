@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import overridesFile from "../../../dictionary/glyph-overrides.json";
 import {
   glyphMapSchema,
   loadGlyphMap,
@@ -6,17 +7,29 @@ import {
   resolveGlyphEffect,
 } from "../../../src/shared/dictionary/glyph-map";
 import {
+  canonicalSemanticKey,
   isArtIgnoreKey,
   loadIconEffectsCatalog,
 } from "../../../src/shared/dictionary/icon-effects";
 import { loadIconDictionary } from "../../../src/shared/dictionary/load";
 
+const ROOM_TYPE_BY_MEANING_EN: Readonly<Record<string, string>> = {
+  "Empty Room": "room_empty",
+  "Dark Room": "room_dark",
+  "Curio Room": "room_curio",
+  "Trap Room": "room_trap",
+  "Treasure Room": "room_treasure",
+  "Lair Room": "room_lair",
+  "Objective Room": "room_objective",
+};
+
 describe("glyph-map 构建期印刷哈希归类表（表 B）", () => {
   const glyphMap = loadGlyphMap();
   const legacy = loadIconDictionary();
   const effects = loadIconEffectsCatalog();
+  const overridesByGlyph = new Map(overridesFile.overrides.map((entry) => [entry.glyph, entry]));
 
-  it("无损覆盖 v1.8 + print-icon-additions 全部 1,248 条印刷哈希", () => {
+  it("无损覆盖 v1.8 + additions 全部 1,248 条哈希并准确应用 Stage 3 拍板与收敛规则", () => {
     expect(glyphMap.glyphCount).toBe(legacy.icons.length);
     expect(glyphMap.glyphs).toHaveLength(1248);
 
@@ -25,6 +38,24 @@ describe("glyph-map 构建期印刷哈希归类表（表 B）", () => {
       const mapped = resolveGlyph(icon.iconId);
       expect(mapped, icon.iconId).toBeDefined();
       expect(mapped!.rank).toBe(icon.rank);
+
+      const override = overridesByGlyph.get(icon.iconId);
+      if (override) {
+        expect(mapped!.target).toBe(override.target);
+        expect(mapped!.status).toBe(override.status);
+        expect(mapped!.source).toBe(override.source);
+        if (override.target === "art_ignore") {
+          expect(mapped!.artCategory).toBe(override.artCategory);
+        }
+        continue;
+      }
+
+      if (icon.key === "bleed_blight") {
+        expect(mapped!.target).toBeNull();
+        expect(mapped!.status).toBe("needs_review");
+        continue;
+      }
+
       expect(mapped!.status).toBe(icon.status);
       if (
         icon.status === "unreviewed" ||
@@ -35,11 +66,17 @@ describe("glyph-map 构建期印刷哈希归类表（表 B）", () => {
       } else if (icon.status === "decor" || isArtIgnoreKey(icon.key)) {
         expect(mapped!.target).toBe("art_ignore");
         expect(mapped!.artCategory).toBe(icon.status === "decor" ? "decor" : icon.key);
+      } else if (icon.key === "room_type") {
+        expect(mapped!.target).toBe(ROOM_TYPE_BY_MEANING_EN[icon.meaning_en]);
       } else {
-        expect(mapped!.target).toBe(icon.key);
+        const expected = canonicalSemanticKey(icon.key);
+        expect(mapped!.target).toBe(expected);
         expect(effectKeys.has(mapped!.target!)).toBe(true);
       }
     }
+
+    const unsettled = glyphMap.glyphs.filter((g) => g.target === null);
+    expect(unsettled).toHaveLength(53);
   });
 
   it("resolveGlyphEffect 可一步将哈希解析为表 A 效果条目、美术忽略或未核实状态", () => {
@@ -52,6 +89,20 @@ describe("glyph-map 构建期印刷哈希归类表（表 B）", () => {
       expect(resolvedBleed.effect.effect?.primitive).toBe("apply_status");
     }
 
+    const resistEntry = legacy.icons.find((icon) => icon.key === "bleed_resist")!;
+    const resolvedResist = resolveGlyphEffect(resistEntry.iconId);
+    expect(resolvedResist.kind).toBe("semantic");
+    if (resolvedResist.kind === "semantic") {
+      expect(resolvedResist.effect.key).toBe("bleed");
+    }
+
+    const pilferLoot = legacy.icons.find((icon) => icon.rank === 529)!;
+    const resolvedLoot = resolveGlyphEffect(pilferLoot.iconId);
+    expect(resolvedLoot.kind).toBe("semantic");
+    if (resolvedLoot.kind === "semantic") {
+      expect(resolvedLoot.effect.key).toBe("loot_token");
+    }
+
     const artEntry = legacy.icons.find((icon) => icon.key === "banner_ornament")!;
     const resolvedArt = resolveGlyphEffect(artEntry.iconId);
     expect(resolvedArt.kind).toBe("art_ignore");
@@ -59,8 +110,8 @@ describe("glyph-map 构建期印刷哈希归类表（表 B）", () => {
       expect(resolvedArt.artCategory).toBe("banner_ornament");
     }
 
-    const unreviewedEntry = legacy.icons.find((icon) => icon.status === "unreviewed")!;
-    expect(resolveGlyphEffect(unreviewedEntry.iconId).kind).toBe("unverified");
+    const unreviewedEntry = glyphMap.glyphs.find((g) => g.target === null)!;
+    expect(resolveGlyphEffect(unreviewedEntry.glyph).kind).toBe("unverified");
     expect(resolveGlyphEffect("not-a-registered-glyph")).toEqual({
       kind: "unverified",
       glyph: null,

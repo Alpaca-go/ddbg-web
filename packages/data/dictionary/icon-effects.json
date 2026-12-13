@@ -53,7 +53,7 @@
       "display": {
         "en": "Bleed",
         "zh": "流血",
-        "summaryZh": "持续伤害状态：受影响单位在回合开始时承受对应点数的流血创伤。"
+        "summaryZh": "持续伤害状态：效果行表示施加/移除流血，抗性或免疫栏表示流血抗性/免疫。"
       },
       "effect": {
         "primitive": "apply_status",
@@ -63,50 +63,18 @@
       }
     },
     {
-      "key": "bleed_blight",
-      "role": "effect",
-      "display": {
-        "en": "Bleed & Blight",
-        "zh": "流血+腐蚀",
-        "summaryZh": "组合状态标记：同时作用于流血与腐蚀（常见于同步清除或成对施加）。"
-      },
-      "effect": {
-        "primitive": "status_pair",
-        "statuses": ["bleed", "blight"],
-        "params": ["mode", "target"]
-      }
-    },
-    {
-      "key": "bleed_resist",
-      "role": "resist",
-      "display": {
-        "en": "Bleed Resistance",
-        "zh": "流血抗性",
-        "summaryZh": "抗性/免疫栏中的流血标记，用于降低或免疫流血效果。"
-      }
-    },
-    {
       "key": "blight",
       "role": "effect",
       "display": {
         "en": "Blight",
         "zh": "腐蚀",
-        "summaryZh": "持续伤害状态：受影响单位在回合开始时承受对应点数的腐蚀创伤。"
+        "summaryZh": "持续伤害状态：效果行表示施加/移除腐蚀，抗性或免疫栏表示腐蚀抗性/免疫。"
       },
       "effect": {
         "primitive": "apply_status",
         "status": "blight",
         "params": ["amount", "duration", "target"],
         "curioDefault": { "type": "status", "kind": "blight", "amount": 1, "duration": 3 }
-      }
-    },
-    {
-      "key": "blight_resist",
-      "role": "resist",
-      "display": {
-        "en": "Blight Resistance",
-        "zh": "腐蚀抗性",
-        "summaryZh": "抗性/免疫栏中的腐蚀标记，用于降低或免疫腐蚀效果。"
       }
     },
     {
@@ -152,20 +120,6 @@
       }
     },
     {
-      "key": "crit_damage",
-      "role": "effect",
-      "display": {
-        "en": "Critical Damage",
-        "zh": "暴击伤害",
-        "summaryZh": "暴击命中时造成的攻击伤害数值。"
-      },
-      "effect": {
-        "primitive": "deal_damage",
-        "critical": true,
-        "params": ["amount", "target"]
-      }
-    },
-    {
       "key": "curio",
       "role": "board_and_rule",
       "display": {
@@ -189,11 +143,10 @@
       "display": {
         "en": "Damage",
         "zh": "伤害",
-        "summaryZh": "造成对应点数的攻击伤害（图标内或旁注数字为伤害值）。"
+        "summaryZh": "造成对应点数的攻击伤害（含命中与暴击栏位，图标内或旁注数字为伤害值）。"
       },
       "effect": {
         "primitive": "deal_damage",
-        "critical": false,
         "params": ["amount", "target"]
       }
     },
@@ -216,22 +169,13 @@
       "display": {
         "en": "Debuff",
         "zh": "减益",
-        "summaryZh": "负面状态标记：持续期间生效，具体减益项与数值由卡面规则指定。"
+        "summaryZh": "负面状态标记：效果行表示施加/移除减益，抗性或免疫栏表示减益抗性/免疫。"
       },
       "effect": {
         "primitive": "apply_status",
         "status": "debuff",
         "params": ["duration", "target", "details"],
         "curioDefault": { "type": "status", "kind": "debuff", "duration": 2 }
-      }
-    },
-    {
-      "key": "debuff_resist",
-      "role": "resist",
-      "display": {
-        "en": "Debuff Resistance",
-        "zh": "减益抗性",
-        "summaryZh": "抗性/免疫栏中的减益标记，用于降低或免疫减益效果。"
       }
     },
     {
@@ -410,12 +354,12 @@
       }
     },
     {
-      "key": "loot_token_placement",
-      "role": "board_and_rule",
+      "key": "loot_token",
+      "role": "resource",
       "display": {
-        "en": "Loot Token Placement",
-        "zh": "战利品标记放置",
-        "summaryZh": "指示房间板块中战利品标记的初始摆放区域。"
+        "en": "Loot Token",
+        "zh": "战利品标记",
+        "summaryZh": "战利品标记（小宝箱）：在板块上标示战利品摆放格位，在技能/效果中表示抽取战利品标记。"
       }
     },
     {
@@ -610,6 +554,42 @@
       }
     },
     {
+      "key": "room_curio",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Curio Room",
+        "zh": "奇物房",
+        "summaryZh": "任务房间分布中的奇物房类型图标。"
+      }
+    },
+    {
+      "key": "room_dark",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Dark Room",
+        "zh": "暗房",
+        "summaryZh": "任务房间分布中的暗房类型图标。"
+      }
+    },
+    {
+      "key": "room_empty",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Empty Room",
+        "zh": "空房",
+        "summaryZh": "任务房间分布中的空房类型图标。"
+      }
+    },
+    {
+      "key": "room_lair",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Lair Room",
+        "zh": "巢穴房",
+        "summaryZh": "任务房间分布中的巢穴房类型图标。"
+      }
+    },
+    {
       "key": "room_number",
       "role": "board_and_rule",
       "display": {
@@ -619,12 +599,30 @@
       }
     },
     {
-      "key": "room_type",
+      "key": "room_objective",
       "role": "board_and_rule",
       "display": {
-        "en": "Room Type",
-        "zh": "房间类型",
-        "summaryZh": "任务分布表与房间标记上的房间类型图标（空房、暗房、奇物、陷阱、宝藏、巢穴、目标房等）。"
+        "en": "Objective Room",
+        "zh": "目标房",
+        "summaryZh": "任务房间分布中的目标房类型图标。"
+      }
+    },
+    {
+      "key": "room_trap",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Trap Room",
+        "zh": "陷阱房",
+        "summaryZh": "任务房间分布中的陷阱房类型图标。"
+      }
+    },
+    {
+      "key": "room_treasure",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Treasure Room",
+        "zh": "宝藏房",
+        "summaryZh": "任务房间分布中的宝藏房类型图标。"
       }
     },
     {
@@ -651,20 +649,11 @@
       "display": {
         "en": "Shuffle",
         "zh": "位移",
-        "summaryZh": "按推（Push）或拉（Pull）及格数移动自身或目标所在区域。"
+        "summaryZh": "位移机制：效果行表示推（Push）/拉（Pull）移动单位，抗性或免疫栏表示位移抗性/免疫。"
       },
       "effect": {
         "primitive": "shuffle",
         "params": ["direction", "distance", "target"]
-      }
-    },
-    {
-      "key": "shuffle_resist",
-      "role": "resist",
-      "display": {
-        "en": "Shuffle Resistance",
-        "zh": "位移抗性",
-        "summaryZh": "抗性/免疫栏中的位移标记，用于降低或免疫强制位移。"
       }
     },
     {

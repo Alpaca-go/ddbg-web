@@ -198,4 +198,8 @@
     - 新增 [build-glyph-map.mjs](../../tools/pipeline/scripts/build-glyph-map.mjs) 并生成表 B [glyph-map.json](../../packages/data/dictionary/glyph-map.json)（1,248 条无损合并，227 KB），纳入 `pnpm lint` 强校验；
     - 新增 [glyph-map.ts](../../packages/data/src/shared/dictionary/glyph-map.ts)（提供 `loadGlyphMap`、`resolveGlyph`、`resolveGlyphEffect`）与 [glyph-map.test.ts](../../packages/data/tests/shared/dictionary/glyph-map.test.ts)；
     - 删除冗余的 `icon-dictionary-v1.8.csv`（372 KB），将 v1.1–v1.8 历史 CHANGELOG 归档至 `docs/archive/dictionary/`，并同步更新 `.prettierignore`、`.gitattributes` 与文档链接。
-- **下一步**：启动 **Stage 3**——编写只读位置审计脚本，生成 138 条 `unreviewed` + 1 条 `needs_review`（rank 335）+ 18 组 `inconsistencies`（含 `skill_art` 误并及 `start_*_any` 混聚）的卡面位置证据报告，提交 Kyries 集中审阅拍板清零。
+  - **Stage 3（第一批拍板与表 A 收敛已完成，2026-12-13）**：
+    - 按 Kyries 拍板完成表 A 结构收敛：4 条 `*_resist` 合并回 `bleed`/`blight`/`debuff`/`shuffle`（移除 `resist` 角色，保留 6 类角色）、`crit_damage` 合并回 `damage`、`bleed_blight` 退场（2 条历史误标哈希回到待拆分队列）、`room_type` 拆为 7 条独立 `room_*`、`loot_token_placement` 统一更名为 `loot_token`；
+    - 新增 [glyph-overrides.json](../../packages/data/dictionary/glyph-overrides.json) 落入首批 **88 条**人工拍板结果并重新生成表 B `glyph-map.json`，批次 B（英雄属性）与批次 C（疾病）已 **0 残留**，总待审项由 **139 条降至 53 条**（批次 A 剩 1、批次 D 剩 2 条待拆 `bleed_blight`、批次 E 剩 50）；
+    - 已同步更新 [stage3-glyph-backlog-audit-2026-12-13.md](../reviews/stage3-glyph-backlog-audit-2026-12-13.md) 与本地可视化审阅页 `.cache/stage3-glyph-review/index.html`。
+- **下一步**：继续处理剩余 **53 条**（含 `r819`、`r280`/`r342` 拆分及批次 E 的 50 条框选/词条问题）；清零后按 Stage 4 分批将 94 个构建器切至表 A + 表 B 语义驱动。
