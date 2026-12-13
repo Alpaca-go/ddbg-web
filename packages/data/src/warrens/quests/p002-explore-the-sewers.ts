@@ -1,4 +1,4 @@
-import exploreTheSewers from "../../../normalized/extension/warrens/explore_the_sewers_distribution.json";
+import warrensQuestCards from "../../../normalized/extension/warrens/quest_cards.json";
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
 
 export const exploreTheSewersQuest = {
@@ -9,5 +9,7 @@ export const exploreTheSewersQuest = {
   roomsPerXp: 2,
   maxRooms: 6,
   expeditionRegion: "warrens" as const,
-  distribution: roomDistributionSchema.parse(exploreTheSewers),
+  distribution: roomDistributionSchema.parse(
+    warrensQuestCards.cards.find((c) => c.id === "quest:warrens:p002")!.distribution,
+  ),
 } as const;

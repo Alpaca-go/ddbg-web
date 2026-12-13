@@ -1,10 +1,59 @@
 import { printLine, printSourceIcon } from "../../shared/print-icons";
 import type { RawFile } from "../../shared/extract/raw";
-import porkChop from "../../../normalized/extension/warrens/pork_chop_distribution.json";
-import exploreTheSewers from "../../../normalized/extension/warrens/explore_the_sewers_distribution.json";
-import familyTrinkets from "../../../normalized/extension/warrens/family_trinkets_distribution.json";
-import wormSquash from "../../../normalized/extension/warrens/worm_squash_distribution.json";
-import disarmThem from "../../../normalized/extension/warrens/disarm_them_distribution.json";
+const porkChop = {
+  questId: "quest:warrens:p001",
+  source: "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf p1",
+  counts: [
+    { kind: "empty", count: 1 },
+    { kind: "dark", count: 2 },
+    { kind: "lair", count: 3 },
+    { kind: "treasure", count: 1 },
+    { kind: "trap", count: 1 },
+  ],
+};
+const exploreTheSewers = {
+  questId: "quest:warrens:p002",
+  source: "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf p2",
+  counts: [
+    { kind: "empty", count: 2 },
+    { kind: "dark", count: 1 },
+    { kind: "curio", count: 2 },
+    { kind: "lair", count: 1 },
+    { kind: "treasure", count: 1 },
+    { kind: "trap", count: 1 },
+  ],
+};
+const familyTrinkets = {
+  questId: "quest:warrens:p003",
+  source: "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf p3",
+  counts: [
+    { kind: "empty", count: 1 },
+    { kind: "dark", count: 1 },
+    { kind: "curio", count: 2 },
+    { kind: "lair", count: 3 },
+    { kind: "trap", count: 1 },
+  ],
+};
+const wormSquash = {
+  questId: "quest:warrens:p004",
+  source: "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf p4",
+  counts: [
+    { kind: "objective", count: 3 },
+    { kind: "dark", count: 1 },
+    { kind: "treasure", count: 1 },
+    { kind: "trap", count: 3 },
+  ],
+};
+const disarmThem = {
+  questId: "quest:warrens:p005",
+  source: "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf p5",
+  counts: [
+    { kind: "objective", count: 3 },
+    { kind: "dark", count: 1 },
+    { kind: "treasure", count: 1 },
+    { kind: "trap", count: 3 },
+  ],
+};
 import {
   roomDistributionSchema,
   type RoomDistribution,

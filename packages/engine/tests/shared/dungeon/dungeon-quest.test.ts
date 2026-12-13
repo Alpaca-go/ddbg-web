@@ -1,11 +1,12 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { describe, expect, it } from "vitest";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import { scoutQuestSummarySchema } from "../../../../data/src/shared/quest-summary";
 import { roomDistributionSchema } from "../../../../data/src/shared/quests/dungeon-layout";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
+const distribution = questDistributionById("quest:p001");
 
 const initial = () => createDungeonSandbox(31, layout, distribution, "radiant", "G");
 const choose = (state: GameState, optionId: string) =>

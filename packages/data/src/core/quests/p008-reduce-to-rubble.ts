@@ -1,5 +1,5 @@
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
-import reduceToRubble from "../../../normalized/corebox/reduce_to_rubble_distribution.json";
+import coreQuestCards from "../../../normalized/corebox/quest_cards.json";
 
 export const reduceToRubbleQuest = {
   id: "quest:p008",
@@ -9,5 +9,7 @@ export const reduceToRubbleQuest = {
   roomsPerXp: 1,
   maxRooms: 3,
   expeditionRegion: "ruins" as const,
-  distribution: roomDistributionSchema.parse(reduceToRubble),
+  distribution: roomDistributionSchema.parse(
+    coreQuestCards.cards.find((c) => c.id === "quest:p008")!.distribution,
+  ),
 } as const;

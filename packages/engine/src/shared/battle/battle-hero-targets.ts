@@ -33,9 +33,9 @@ import type { HeroTrinketAttack } from "./battle-trinket-ability";
 import type { HeroSkillTrinketWindow } from "../../../../data/src/core/heroes/hero-skill-trinkets";
 import {
   chainSwinePrinceIEnragedDestructionAfterHeroSkill,
+  settleFleshHeroTargetWounds,
   usesSwinePrinceRoomSetup,
-} from "../../warrens/bosses/swine-prince/swine-prince-i-combat-runtime";
-import { settleFleshHeroTargetWounds } from "../../warrens/bosses/flesh/flesh-i-combat-runtime";
+} from "../../warrens/bosses/encounter";
 import { withAncestor1ReflectionsGuardEntities } from "../../core/bosses/ancestor/ancestor1-reflections-guard";
 import { chainGestatingHeartIchorAfterHeroSkill } from "../../core/bosses/final/gestating-heart-ichor";
 import { absoluteNothingnessTargetRefusal } from "../../core/bosses/ancestor/ancestor2-absolute-nothingness";

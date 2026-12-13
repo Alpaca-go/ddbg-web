@@ -133,18 +133,19 @@ it("旧正式战役首趟保持两张 Warrens 任务的牌序与混合怪物池"
   const roomCards = game.dungeon!.roomCards!;
   const oldRoomCards = {
     ...roomCards,
-    cards: roomCards.cards.map((card) =>
-      card.location === "warrens" && "verifiedEffect" in card && card.verifiedEffect
-        ? {
-            ...card,
-            verifiedEffect: {
-              ...card.verifiedEffect,
-              runtimeReady: false,
-              effectAreaBinding: "partial",
-            },
-          }
-        : card,
-    ),
+    cards: roomCards.cards.map((card) => {
+      if (card.location !== "warrens" || !("reviewedEffect" in card) || !card.reviewedEffect)
+        return card;
+      const { reviewedEffect, ...rest } = card;
+      return {
+        ...rest,
+        verifiedEffect: {
+          ...reviewedEffect,
+          runtimeReady: false,
+          effectAreaBinding: "partial",
+        },
+      };
+    }),
   };
   expect(oldRoomCards.cards).not.toEqual(roomCards.cards);
   const oldDungeon = { ...game.dungeon!, roomCards: oldRoomCards };

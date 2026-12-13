@@ -21,7 +21,7 @@ import { openBattleTrinketChoice } from "../../shared/battle/battle-trinket";
 import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
 import trinketFile from "../../../../data/normalized/corebox/trinket.json";
 import { warrensMechanicsActive } from "../mechanics";
-import { applyBlightToEntity } from "./room-effects-runtime";
+import { applyBlightToEntity } from "./room-effect-helpers";
 import { readWarrensStygianRule } from "./stygian-room-effects";
 
 const trinketCatalog = () => normalizedTrinketFileSchema.parse(trinketFile).cards;

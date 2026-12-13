@@ -10,6 +10,18 @@ import { buildWarrensLevelOneQuestCards } from "./quests/quest-cards.build";
 import { buildWarrensHigherQuests } from "./quests/higher-quests.build";
 import { buildWarrensPunchboard } from "./punchboard/punchboard.build";
 import { buildWarrensStygianRooms } from "./rooms/stygian-rooms.build";
+import {
+  buildWarrensFleshHigherContent,
+  buildWarrensFleshIContent,
+} from "./bosses/flesh/flesh.build";
+import {
+  buildWarrensSwinePrinceHigherContent,
+  buildWarrensSwinePrinceIContent,
+} from "./bosses/swine-prince/swine-prince.build";
+import {
+  buildWarrensVvulfHigherContent,
+  buildWarrensVvulfIContent,
+} from "./bosses/vvulf/vvulf.build";
 
 export function loadNormalizedWarrensCurios() {
   return buildWarrensCurios(
@@ -128,5 +140,28 @@ export function writeNormalizedWarrensRoomTiles(
 ) {
   const built = loadNormalizedWarrensRoomTiles();
   writeDataFiles(outputDir, { "room_tile_geometry.json": built });
+  return built;
+}
+
+export function loadNormalizedWarrensBossCatalog() {
+  return {
+    flesh_i: buildWarrensFleshIContent(),
+    flesh_higher: buildWarrensFleshHigherContent(),
+    swine_prince_i: buildWarrensSwinePrinceIContent(),
+    swine_prince_higher: buildWarrensSwinePrinceHigherContent(),
+    vvulf_i: buildWarrensVvulfIContent(),
+    vvulf_higher: buildWarrensVvulfHigherContent(),
+  };
+}
+
+export function writeNormalizedWarrensBossCatalog(
+  outputDir = path.join(DATA_ROOT, "normalized/extension/warrens"),
+) {
+  const built = loadNormalizedWarrensBossCatalog();
+  writeDataFiles(outputDir, {
+    "flesh_higher.json": built.flesh_higher,
+    "swine_prince_higher.json": built.swine_prince_higher,
+    "vvulf_higher.json": built.vvulf_higher,
+  });
   return built;
 }

@@ -1,3 +1,4 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { describe, expect, it } from "vitest";
 import resolveFile from "../../../../data/normalized/corebox/virtue_affliction.json";
 import quirkFile from "../../../../data/normalized/corebox/quirk.json";
@@ -12,12 +13,12 @@ import type { ResolveCard } from "../../../src/shared/core/pressure";
 import { WEALD_APPROVED_ROOM_TILES } from "../../../src/weald/tiles/room-tile-catalog";
 import { wealdRoomTileBattleAreas } from "../../../src/weald/mechanics";
 import { INFECTION_OAK_ROOM_CARD_ID } from "../../../src/weald/quests/p003-disinfection-constants";
-import distribution from "../../../../data/normalized/extension/weald/disinfection_distribution.json";
 import {
   disinfectInfectedOak,
   endTurnPoisonousRoots,
   readInfectedOakAction,
 } from "../../../src/weald/rooms/weald-05-infected-oak-battle";
+const distribution = questDistributionById("quest:weald:p003");
 
 const tileFive = WEALD_APPROVED_ROOM_TILES.find((t) => t.number === 5)!;
 const crusaderStat = coreQuestSources.catalog.heroStats.find(

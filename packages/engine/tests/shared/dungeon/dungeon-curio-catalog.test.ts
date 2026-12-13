@@ -1,10 +1,10 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { expect, it } from "vitest";
 import coreRaw from "../../../../data/normalized/corebox/curio.json";
 import wealdRaw from "../../../../data/normalized/extension/weald/curio.json";
 import warrensRaw from "../../../../data/normalized/extension/warrens/curio.json";
 import coveRaw from "../../../../data/normalized/extension/cove/curio.json";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import {
   curioFileSchema,
   coveCurioFileSchema,
@@ -23,6 +23,7 @@ import { createCampaignQuest } from "../../../src/shared/hamlet/campaign-entry";
 import { withWarrensQuestSources } from "../../../src/warrens/quests/quest-sources";
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";
 import { drawDungeonCurio } from "../../../src/shared/dungeon/dungeon-curio";
+const distribution = questDistributionById("quest:p001");
 
 const core = curioFileSchema.parse(coreRaw).cards;
 const weald = locationCurioPool(core, {

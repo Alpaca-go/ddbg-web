@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   applyWealdBattleSetup,
-  readDungeonExpeditionRegion,
   wealdBattleCreationEnabled,
 } from "../../../src/weald/battle/dungeon-battle-setup";
+import { readDungeonExpeditionRegion } from "../../../src/shared/dungeon/expedition-room-catalog";
 import { NECROTIC_FUNGUS_MONSTER_CARD_ID } from "../../../src/weald/quests/necrotic-fungus";
 import { WEALD_APPROVED_ROOM_TILES } from "../../../src/weald/tiles/room-tile-catalog";
 import type { BattleSetup } from "../../../src/shared/battle/battle";

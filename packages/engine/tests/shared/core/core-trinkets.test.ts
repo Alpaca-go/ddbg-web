@@ -1,3 +1,4 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { it, expect } from "vitest";
 import { trinketBattle } from "../../helpers/trinket-battle";
 import { coreQuestSources } from "../../helpers/core-quest";
@@ -6,11 +7,11 @@ import type { ApplyResult, GameState, Command } from "../../../src/shared/core/c
 import type { CoreTrinketId } from "../../../../data/src/core/trinkets/trinket-bindings";
 import { nextBattleRoll } from "../../../src/shared/battle/battle-roll";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import trinkets from "../../../../data/normalized/corebox/trinket.json";
 import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
 import { savedCommandSchema } from "../../../../data/src/shared/quest-save";
+const distribution = questDistributionById("quest:p001");
 const allCards = normalizedTrinketFileSchema.parse(trinkets).cards;
 function ok(r: ApplyResult) {
   expect(

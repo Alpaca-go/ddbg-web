@@ -1,6 +1,6 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { describe, expect, it } from "vitest";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import layouts from "../../../../data/normalized/corebox/dungeon_layouts.json";
 import {
   dungeonLayoutSchema,
@@ -9,6 +9,7 @@ import {
 import { applyCommand } from "../../../src/shared/core/command";
 import type { GameState } from "../../../src/shared/core/command";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
+const distribution = questDistributionById("quest:p001");
 
 const setup = (mode: "standard" | "radiant" = "standard") =>
   createDungeonSandbox(1, layout, distribution, mode, "G");

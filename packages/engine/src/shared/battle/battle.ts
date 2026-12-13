@@ -50,11 +50,11 @@ import type { LootState, LootToken } from "../trinkets/loot";
 import type { ConditionPool } from "../core/conditions";
 import type { PassiveHolder } from "../core/passive";
 import { cancelSkillAfterRoll } from "./battle-passive";
-import { withFleshOneBodyPoolState } from "../../warrens/bosses/flesh/flesh-i-combat-runtime";
 import {
   chainSwinePrinceIEnragedDestructionAfterHeroSkill,
   usesSwinePrinceRoomSetup,
-} from "../../warrens/bosses/swine-prince/swine-prince-i-combat-runtime";
+  withFleshOneBodyPoolState,
+} from "../../warrens/bosses/encounter";
 import { chainGestatingHeartIchorAfterHeroSkill } from "../../core/bosses/final/gestating-heart-ichor";
 import { withAncestor1ReflectionsGuardEntities } from "../../core/bosses/ancestor/ancestor1-reflections-guard";
 import {

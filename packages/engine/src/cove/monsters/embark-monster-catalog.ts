@@ -9,8 +9,7 @@ import {
   COVE_LEVEL_ONE_MONSTER_IDENTITIES,
 } from "../../../../data/src/cove/monsters/monsters.build";
 import medium from "../../../../data/normalized/extension/cove/monster_medium.json";
-import mediumHigher from "../../../../data/normalized/extension/cove/monster_medium_higher.json";
-import largeHigher from "../../../../data/normalized/extension/cove/monster_large_higher.json";
+import large from "../../../../data/normalized/extension/cove/monster_large.json";
 import type { MonsterCardView } from "../../shared/core/monster-skill";
 import type { SkillSegment } from "../../core/heroes/hero-skill";
 import { COVE_LEVEL_ONE_COMBAT_CARD_IDS } from "../../../../data/src/cove/monsters/monster-pool";
@@ -255,8 +254,8 @@ export function buildCoveHigherEmbarkMonsterCatalog(level: 2 | 3): (MonsterCardV
   readonly dodge: number;
 })[] {
   if (level !== 2 && level !== 3) throw new Error("Cove 高等级出征目录只支持 II／III");
-  const medium = normalizedMonsterMediumFileSchema.parse(mediumHigher);
-  const large = normalizedMonsterLargeFileSchema.parse(largeHigher);
+  const mediumParsed = normalizedMonsterMediumFileSchema.parse(medium);
+  const largeParsed = normalizedMonsterLargeFileSchema.parse(large);
   const combatIds =
     level === 2
       ? (["monster_large:cove:p001", "monster_large:cove:p002"] as const)
@@ -264,7 +263,7 @@ export function buildCoveHigherEmbarkMonsterCatalog(level: 2 | 3): (MonsterCardV
   return combatIds.map((id) => {
     const identity = COVE_HIGHER_MONSTER_IDENTITIES.find((entry) => entry.id === id);
     if (!identity || identity.level !== level) throw new Error(`Cove 出征目录缺卡：${id}`);
-    const file = id.startsWith("monster_large:") ? large : medium;
+    const file = id.startsWith("monster_large:") ? largeParsed : mediumParsed;
     const source = file.cards.find((card) => card.id === id);
     if (!source || source.level !== level) throw new Error(`Cove 出征目录缺卡：${id}`);
     return projectCoveEncounterMonster(source, identity);

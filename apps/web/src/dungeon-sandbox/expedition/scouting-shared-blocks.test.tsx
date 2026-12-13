@@ -1,8 +1,8 @@
+import { questDistributionById } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { createDungeonSandbox, type DungeonState } from "@ddbg/engine";
-import { questMapP001 as layout } from "../../../../../packages/data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../../packages/data/normalized/corebox/scout_ahead_distribution.json";
+import { questMapP001 as layout } from "../../../../../packages/data/tests/helpers/quest-map-p001";
 import { demBonesQuest } from "../../../../../packages/data/src/core/quests/p004-dem-bones";
 import { purifyTheFountainsQuest } from "../../../../../packages/data/src/core/quests/p010-purify-the-fountains";
 import {
@@ -10,6 +10,7 @@ import {
   ScoutingRoomEntryActions,
   ScoutingRoomResolutionNotice,
 } from "./scouting-shared-blocks";
+const distribution = questDistributionById("quest:p001");
 
 const initial = createDungeonSandbox(1, layout, distribution, "standard", "S").dungeon!;
 const room = { id: initial.position, kind: "objective", revealed: true } as const;

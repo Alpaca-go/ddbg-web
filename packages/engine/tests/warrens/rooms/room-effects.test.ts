@@ -2,7 +2,7 @@ import { coreQuestSources } from "../../helpers/core-quest";
 import {
   experimentDepositGoal,
   trackExperimentDepositWounds,
-} from "../../../src/warrens/rooms/experiment-deposit";
+} from "../../../src/warrens/rooms/warrens-04-experiment-deposit-battle";
 import { approvedWarrensCombatCard } from "../../../src/warrens/monsters/monster-sources";
 import { createTrinketPool } from "../../../src/shared/trinkets/trinket-acquisition";
 import { createLootState } from "../../../src/shared/trinkets/loot";
@@ -159,7 +159,7 @@ describe("Warrens 房间效果", () => {
     const file = warrensRoomFileSchema.parse(rooms);
     for (const card of file.cards.filter((entry) => !entry.boss)) {
       const effect = warrensRoomReviewedEffectSchema.parse(warrensOrdinaryRoomEffects[card.number]);
-      expect(card.verifiedEffect).toMatchObject({
+      expect(card.reviewedEffect).toMatchObject({
         runtimeReady: effect.runtimeReady,
         effectAreaBinding: "confirmed",
       });

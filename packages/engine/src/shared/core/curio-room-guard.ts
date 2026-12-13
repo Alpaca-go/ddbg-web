@@ -2,7 +2,7 @@ import {
   biggerTroublesActive,
   drawBiggerTroublesMonster,
   refillBiggerTroublesSlots,
-} from "../../warrens/bosses/flesh/bigger-troubles";
+} from "../../warrens/bosses/encounter";
 import { ruinsMonsterPool } from "../../../../data/src/core/monsters/monster-pool";
 import { dungeonMonsterPoolCatalogValid } from "./monster-pool-validation";
 import type { ApplyResult, GameState } from "./command";

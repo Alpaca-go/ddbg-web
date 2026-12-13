@@ -410,6 +410,7 @@ export {
   coveZeroCapacityEndTurnRefusal,
 } from "./cove/mechanics";
 export { readCoveSampleAction } from "./cove/quests/p001-test-the-waters-sample";
+export { loadWealdQuestSources } from "./weald/quests/quest-sources";
 export { loadCoveQuestSources } from "./cove/quests/quest-sources";
 export { readCovePurifySignAction } from "./cove/quests/p005-purify-the-eldritch-signs-purify";
 export { readCoveShipwreckSearchAction } from "./cove/quests/p014-the-shipwrecks";

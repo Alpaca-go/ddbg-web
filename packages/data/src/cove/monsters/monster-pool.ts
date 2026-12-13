@@ -63,12 +63,20 @@ export function buildCoveLevelOneMonsterInstances(
   )
     throw new Error("Cove 怪物牌堆来源不符");
   const expectedIds = new Set<string>(COVE_LEVEL_ONE_MONSTER_IDENTITIES.map((entry) => entry.id));
+  const allowedIds = new Set<string>([
+    ...expectedIds,
+    ...COVE_HIGHER_MONSTER_IDENTITIES.filter((e) => e.id.startsWith("monster_medium:")).map(
+      (e) => e.id,
+    ),
+  ]);
+  const levelOneCards = medium.cards.filter((card) => card.level === 1);
   if (
-    medium.cards.length !== COVE_LEVEL_ONE_MONSTER_IDENTITIES.length ||
-    medium.cards.some((card) => !expectedIds.has(card.id))
+    medium.cards.some((card) => !allowedIds.has(card.id)) ||
+    levelOneCards.length !== COVE_LEVEL_ONE_MONSTER_IDENTITIES.length ||
+    levelOneCards.some((card) => !expectedIds.has(card.id))
   )
     throw new Error("Cove 怪物牌堆目录缺卡或混入未登记实体");
-  const instances = medium.cards.flatMap((card) => {
+  const instances = levelOneCards.flatMap((card) => {
     const edges = card.type_position_tags.filter((tag) => tag === "Front" || tag === "Back");
     if (edges.length !== 1 || card.copies !== card.pages.length)
       throw new Error(`Cove 抽牌卡部署身份不符：${card.id}`);

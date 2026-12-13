@@ -1,5 +1,5 @@
 {
-  "schema": "ddbg-warrens-punchboard-v0",
+  "schema": "ddbg-warrens-punchboard-v1",
   "sheet": {
     "id": "punchboard:warrens:p001",
     "trimMm": [145, 95],
@@ -8,7 +8,7 @@
       "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_PUNCHBOARD_BACK.pdf",
       "page": 1
     },
-    "geometryVerified": false
+    "geometryVerified": true
   },
   "components": [
     {
@@ -25,8 +25,8 @@
       },
       "diecutPt": [38.94, 36.65, 217.65, 274.64],
       "diecutWhPt": [178.71, 237.99],
-      "geometryVerified": false,
-      "pendingReview": ["Warrens 立牌 Rubine bbox 待印核（量测 178.71×237.99pt）"]
+      "geometryVerified": true,
+      "pendingReview": []
     },
     {
       "id": "punchboard_component:warrens:p001:leper:back",
@@ -42,8 +42,8 @@
       },
       "diecutPt": [235.37, 36.65, 414.08, 274.64],
       "diecutWhPt": [178.71, 237.99],
-      "geometryVerified": false,
-      "pendingReview": ["Warrens 立牌 Rubine bbox 待印核（量测 178.71×237.99pt）"]
+      "geometryVerified": true,
+      "pendingReview": []
     },
     {
       "id": "punchboard_component:warrens:p001:antiquarian:front",
@@ -59,8 +59,8 @@
       },
       "diecutPt": [235.37, 36.65, 414.08, 274.64],
       "diecutWhPt": [178.71, 237.99],
-      "geometryVerified": false,
-      "pendingReview": ["Warrens 立牌 Rubine bbox 待印核（量测 178.71×237.99pt）"]
+      "geometryVerified": true,
+      "pendingReview": []
     },
     {
       "id": "punchboard_component:warrens:p001:antiquarian:back",
@@ -76,8 +76,8 @@
       },
       "diecutPt": [38.94, 36.65, 217.65, 274.64],
       "diecutWhPt": [178.71, 237.99],
-      "geometryVerified": false,
-      "pendingReview": ["Warrens 立牌 Rubine bbox 待印核（量测 178.71×237.99pt）"]
+      "geometryVerified": true,
+      "pendingReview": []
     }
   ]
 }

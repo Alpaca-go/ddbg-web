@@ -1,5 +1,5 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { expect, it } from "vitest";
-import forwardCamps from "../../../../data/normalized/corebox/forward_camps_distribution.json";
 import {
   basicQuests,
   storedDistributionMatchesQuest,
@@ -15,10 +15,11 @@ import {
   drawAndMaterializeRoomDistribution,
   nonObjectiveRoomTokenPoolCopiesPerKind,
 } from "../../../../data/src/shared/quests/room-distribution-expand";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import { expandRoomDistributionForEmbark } from "../../../src/shared/core/room-distribution-expand";
 import { createRng } from "../../../src/shared/core/rng";
+const forwardCamps = questDistributionById("quest:p012");
 
 it("Forward Camps 分布：empty×3、Objective×0、randomizeNonObjective×5，代币总数 8", () => {
   const parsed = roomDistributionSchema.parse(forwardCamps);

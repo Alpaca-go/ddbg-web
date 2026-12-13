@@ -77,6 +77,10 @@ function checkTests(area, pack, typeDirs) {
     }
     if (area === "data")
       failures.push(`data tests/${pack} 顶层不允许散落测试文件（应归入类型目录）：${entry.name}`);
+    if (area === "engine" && entry.name !== "mechanics.test.ts")
+      failures.push(
+        `engine tests/${pack} 顶层只允许 mechanics.test.ts（其余应归入类型目录）：${entry.name}`,
+      );
   }
 }
 
@@ -115,7 +119,7 @@ function checkDataPackContents(pack) {
   const bossEntries = entries(`${base}/bosses`, { optional: true });
   for (const entry of bossEntries) {
     if (!entry.isDirectory()) {
-      if (!/^boss-/.test(entry.name) && entry.name !== "print.ts")
+      if (!/^boss-/.test(entry.name))
         failures.push(`data/${pack}/bosses/${entry.name} 应归入 bosses/<boss>/ 子目录`);
       continue;
     }

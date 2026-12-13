@@ -3,7 +3,7 @@ import { z } from "zod";
 import { warrensFleshIContentSchema } from "./flesh";
 
 export const warrensFleshHigherContentSchema = z.strictObject({
-  schema: z.literal("ddbg-warrens-flesh-higher-v0"),
+  schema: z.literal("ddbg-warrens-flesh-higher-v1"),
   combatReady: z.literal(true),
   runtimeReady: z.literal(true),
   sources: warrensFleshIContentSchema.shape.sources,

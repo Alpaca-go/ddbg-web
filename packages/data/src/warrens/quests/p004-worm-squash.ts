@@ -1,4 +1,4 @@
-import wormSquash from "../../../normalized/extension/warrens/worm_squash_distribution.json";
+import warrensQuestCards from "../../../normalized/extension/warrens/quest_cards.json";
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
 
 export const wormSquashQuest = {
@@ -17,5 +17,7 @@ export const wormSquashQuest = {
     edge: "front",
     stanceSlots: 2,
   } as const,
-  distribution: roomDistributionSchema.parse(wormSquash),
+  distribution: roomDistributionSchema.parse(
+    warrensQuestCards.cards.find((c) => c.id === "quest:warrens:p004")!.distribution,
+  ),
 } as const;

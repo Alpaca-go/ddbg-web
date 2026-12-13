@@ -2,7 +2,7 @@ import { monsterShuffleResist } from "../core/monster-defence";
 import { compareCodeUnits } from "../core/stable-json";
 import { applyHeroAreaEntryEffects } from "./battle-hero-area-entry";
 import { planSummonCrowding } from "../core/summon-crowding";
-import { applyVvulfBrigandThreat } from "../../warrens/bosses/vvulf/vvulf-i-threat";
+import { applyVvulfBrigandThreat } from "../../warrens/bosses/encounter";
 import { distance, rejectBattleCommand } from "./battle";
 import type { BattleEntity, BattleState } from "./battle";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";

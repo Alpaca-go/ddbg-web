@@ -1,12 +1,13 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { expect, it } from "vitest";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import statData from "../../../../data/normalized/corebox/hero_stat.json";
 import { normalizedHeroStatFileSchema } from "../../../../data/src/core/heroes/hero-stat";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
 import type { ProvisionFace } from "../../../src/shared/trinkets/loot";
+const distribution = questDistributionById("quest:p001");
 const stats = normalizedHeroStatFileSchema.parse(statData).cards.map((s) => ({
   id: s.id,
   rawId: s.rawId,

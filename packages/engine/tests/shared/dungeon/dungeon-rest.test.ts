@@ -1,11 +1,11 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import diseases from "../../../../data/normalized/corebox/disease.json";
 import quirks from "../../../../data/normalized/corebox/quirk.json";
 import { diseaseFileSchema } from "../../../../data/src/core/hamlet/disease";
 import { normalizedQuirkFileSchema } from "../../../../data/src/shared/schema";
 import { createConditionPool } from "../../../src/shared/core/conditions";
 import { describe, expect, it } from "vitest";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import stats from "../../../../data/normalized/corebox/hero_stat.json";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
@@ -16,6 +16,7 @@ import { QUIRK_NAMES } from "../../../src/shared/core/passive";
 
 import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
 import { savedCommandSchema } from "../../../../data/src/shared/quest-save";
+const distribution = questDistributionById("quest:p001");
 
 function setup(roomDistribution: unknown = distribution, dungeonLevel: 1 | 2 = 1): GameState {
   const heroes = ["CRUSADER", "HELLION", "HIGHWAYMAN", "VESTAL"].map((name, i) => {

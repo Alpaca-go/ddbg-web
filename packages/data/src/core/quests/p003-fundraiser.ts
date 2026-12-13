@@ -1,5 +1,5 @@
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
-import fundraiser from "../../../normalized/corebox/fundraiser_distribution.json";
+import coreQuestCards from "../../../normalized/corebox/quest_cards.json";
 
 export const fundraiserQuest = {
   id: "quest:p003",
@@ -9,5 +9,7 @@ export const fundraiserQuest = {
   roomsPerXp: 20,
   maxRooms: 2,
   expeditionRegion: "ruins" as const,
-  distribution: roomDistributionSchema.parse(fundraiser),
+  distribution: roomDistributionSchema.parse(
+    coreQuestCards.cards.find((c) => c.id === "quest:p003")!.distribution,
+  ),
 } as const;

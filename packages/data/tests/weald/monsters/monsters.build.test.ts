@@ -8,7 +8,7 @@ import {
   loadNormalizedWealdLevelOneMonsters,
   writeNormalizedWealdLevelOneMonsters,
 } from "../../../src/weald/write";
-import { wealdLevelOneMonsterInput } from "./level-one-monster-input";
+import { wealdLevelOneMonsterInput } from "../../helpers/weald-level-one-monster-input";
 
 const root = new URL("../../../", import.meta.url);
 const built = loadNormalizedWealdLevelOneMonsters();

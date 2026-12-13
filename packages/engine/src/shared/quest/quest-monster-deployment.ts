@@ -1,6 +1,6 @@
 import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 import type { DungeonState } from "../dungeon/dungeon";
-import { biggerTroublesActive } from "../../warrens/bosses/flesh/bigger-troubles";
+import { biggerTroublesActive } from "../../warrens/bosses/encounter";
 import { warrensObjectiveDeploymentHold } from "../../warrens/quests/objective-monsters";
 import {
   questMonsterDeploymentMatchesPlan,

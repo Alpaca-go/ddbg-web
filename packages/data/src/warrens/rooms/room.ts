@@ -6,7 +6,7 @@ export const WARRENS_ROOM_BACK =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_BACK.pdf";
 
 /** 房间规则在 `room-effect-catalog` 定义，此处记录已发布的绑定状态。 */
-const verifiedEffectSchema = z.strictObject({
+const reviewedEffectSchema = z.strictObject({
   summary: z.string().min(1),
   runtimeReady: z.literal(true),
   effectAreaBinding: z.literal("confirmed"),
@@ -29,7 +29,7 @@ export const warrensNormalRoomCardSchema = z
     boss: z.literal(false),
     printedLines: z.array(z.string()).min(1),
     source: sourceSchema,
-    verifiedEffect: verifiedEffectSchema.nullable(),
+    reviewedEffect: reviewedEffectSchema.nullable(),
     pendingReview: z.array(z.string()),
   })
   .superRefine((card, ctx) => {
@@ -69,7 +69,7 @@ export const warrensBossRoomCardSchema = z
     poolEligible: z.literal(false),
     printedLines: z.array(z.string()).min(1),
     source: bossRoomSourceSchema,
-    verifiedEffect: roomEffectSchema.nullable(),
+    reviewedEffect: roomEffectSchema.nullable(),
     classificationEvidence: z.array(z.string()).min(1),
     pendingReview: z.array(z.string()),
   })
@@ -94,7 +94,7 @@ export const warrensRoomCatalogSchema = z
 
 export const warrensRoomFileSchema = z
   .strictObject({
-    schema: z.literal("ddbg-warrens-room-v0"),
+    schema: z.literal("ddbg-warrens-room-v1"),
     cards: warrensRoomCatalogSchema,
   })
   .superRefine((file, ctx) => {

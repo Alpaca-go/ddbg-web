@@ -8,15 +8,26 @@ import {
 } from "./resolve-print-hero-standee-art";
 
 describe("print hero standee art map", () => {
-  it("maps eight formal heroes to DH punchboard pngRel slugs", () => {
+  it("maps 14 formal heroes (Core 8 + Weald/Cove/Warrens 6) to punchboard pngRel slugs", () => {
     const meta = heroStandeeArtMapMeta();
     expect(meta.schema).toBe("ddbg.print-hero-standee-art-map.v1");
-    expect(meta.standeeCount).toBe(8);
-    expect(listHeroStandeeArt().length).toBe(8);
+    expect(meta.standeeCount).toBe(14);
+    expect(listHeroStandeeArt().length).toBe(14);
     for (const row of standeeMap.standees) {
-      expect(row.diecutWhPt).toEqual([177.83, 237.09]);
+      expect(row.diecutWhPt[0]).toBeGreaterThan(175);
+      expect(row.diecutWhPt[1]).toBeGreaterThan(235);
       expect(lookupHeroStandeeArt(row.hero)?.pngRel).toBe(row.pngRel);
       expect(cachedPrintHeroStandeeUrl(row)).toBe(`/print-card-art/${row.pngRel}`);
+    }
+    for (const hero of [
+      "HOUNDMASTER",
+      "SHIELDBREAKER",
+      "MAN-AT-ARMS",
+      "FLAGELLANT",
+      "LEPER",
+      "ANTIQUARIAN",
+    ]) {
+      expect(lookupHeroStandeeArt(hero)?.reviewVerdict).toBe("verified_2026-12-13");
     }
   });
 

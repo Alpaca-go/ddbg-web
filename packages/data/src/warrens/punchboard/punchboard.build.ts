@@ -5,7 +5,7 @@ import {
   warrensPunchboardFileSchema,
 } from "./punchboard";
 
-/** Rubine path bbox from本地 PDF 量测；未核准前仅供卡图 map 接线。 */
+/** Rubine path bbox from Wave 2 原始印刷 PDF 量测并已完成导出图目视复核。 */
 const DIE_CUT: Record<
   "LEPER" | "ANTIQUARIAN",
   Record<"front" | "back", { diecutPt: readonly [number, number, number, number] }>
@@ -21,8 +21,6 @@ const DIE_CUT: Record<
 };
 
 const DIE_WH: readonly [number, number] = [178.71, 237.99];
-
-const GEOMETRY_PENDING = "Warrens 立牌 Rubine bbox 待印核（量测 178.71×237.99pt）";
 
 const COMPONENTS = [
   ["leper", "LEPER"],
@@ -73,19 +71,19 @@ export function buildWarrensPunchboard(raw: RawFile) {
         source,
         diecutPt: [...die.diecutPt],
         diecutWhPt: [...DIE_WH],
-        geometryVerified: false as const,
-        pendingReview: [GEOMETRY_PENDING],
+        geometryVerified: true as const,
+        pendingReview: [],
       };
     }),
   );
 
   return warrensPunchboardFileSchema.parse({
-    schema: "ddbg-warrens-punchboard-v0",
+    schema: "ddbg-warrens-punchboard-v1",
     sheet: {
       id: "punchboard:warrens:p001",
       trimMm: [145, 95],
       source,
-      geometryVerified: false,
+      geometryVerified: true,
     },
     components,
   });

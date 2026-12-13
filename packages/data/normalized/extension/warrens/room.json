@@ -1,5 +1,5 @@
 {
-  "schema": "ddbg-warrens-room-v0",
+  "schema": "ddbg-warrens-room-v1",
   "cards": [
     {
       "id": "room:warrens:01",
@@ -32,7 +32,7 @@
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_BACK.pdf",
         "page": 1
       },
-      "verifiedEffect": {
+      "reviewedEffect": {
         "summary": "Infectious Mucus：英雄在此结束回合须弃 1 份补给。印刷无「and suffer +1」",
         "runtimeReady": true,
         "effectAreaBinding": "confirmed"
@@ -75,7 +75,7 @@
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_BACK.pdf",
         "page": 2
       },
-      "verifiedEffect": {
+      "reviewedEffect": {
         "summary": "Toxic Sewage：因怪物造成的［位移］进入此区域，或在此结束回合 → 2×［腐蚀］2t。保留 this area。",
         "runtimeReady": true,
         "effectAreaBinding": "confirmed"
@@ -117,7 +117,7 @@
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_BACK.pdf",
         "page": 3
       },
-      "verifiedEffect": {
+      "reviewedEffect": {
         "summary": "Trash Search：花费 1 行动 + suffer［疾病］；自选 6 份给养。",
         "runtimeReady": true,
         "effectAreaBinding": "confirmed"
@@ -162,7 +162,7 @@
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_BACK.pdf",
         "page": 4
       },
-      "verifiedEffect": {
+      "reviewedEffect": {
         "summary": "无效果名（勿补标题）：每轮第一只受伤怪物始终向此处移动；在此结束回合则完全治愈。无 gains…2t。",
         "runtimeReady": true,
         "effectAreaBinding": "confirmed"
@@ -207,7 +207,7 @@
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_BACK.pdf",
         "page": 5
       },
-      "verifiedEffect": {
+      "reviewedEffect": {
         "summary": "Putrid Sewerage：进入 →［伤害］3 + 1×［腐蚀］3t。Shinies：无怪时花 1 行动弃 2 给养 → 2×［腐蚀］2t + 抽更高等级饰品（或同级+20［金币］）。",
         "runtimeReady": true,
         "effectAreaBinding": "confirmed"
@@ -250,7 +250,7 @@
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_BACK.pdf",
         "page": 6
       },
-      "verifiedEffect": {
+      "reviewedEffect": {
         "summary": "Infected Weaponry：怪物从 these Areas 攻击 →［伤害］+3 + 2×［流血］2t。",
         "runtimeReady": true,
         "effectAreaBinding": "confirmed"
@@ -289,7 +289,7 @@
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_BACK.pdf",
         "page": 7
       },
-      "verifiedEffect": {
+      "reviewedEffect": {
         "summary": "Rotten Food Store：怪物在此开始回合 →［增益］2t。",
         "runtimeReady": true,
         "effectAreaBinding": "confirmed"
@@ -327,7 +327,7 @@
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_BACK.pdf",
         "page": 8
       },
-      "verifiedEffect": {
+      "reviewedEffect": {
         "summary": "Blighted Water：Characters entering this area following an ［位移］ caused by a enemy or ending their turn here, suffer 4×［腐蚀］1t。",
         "runtimeReady": true,
         "effectAreaBinding": "confirmed"
@@ -370,7 +370,7 @@
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_BACK.pdf",
         "page": 9
       },
-      "verifiedEffect": {
+      "reviewedEffect": {
         "summary": "Sneak Attack!：首张先攻为英雄则英雄［增益］3t，为怪物则怪物［减益］2t。Corrupting Aura：英雄回合结束无负面怪癖则获 Negative Quirk；怪物回合结束则其余怪物［增益］2t。",
         "runtimeReady": true,
         "effectAreaBinding": "confirmed"
@@ -408,7 +408,7 @@
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_BACK.pdf",
         "page": 10
       },
-      "verifiedEffect": {
+      "reviewedEffect": {
         "summary": "Poisonous Waters：英雄进入橙星区域 → 1×［腐蚀］3t。",
         "runtimeReady": true,
         "effectAreaBinding": "confirmed"
@@ -455,7 +455,7 @@
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_BACK.pdf",
         "page": 11
       },
-      "verifiedEffect": null,
+      "reviewedEffect": null,
       "classificationEvidence": [
         "印刷正文含独立一行「BOSS」（FRONT p11）",
         "标题解析为「11—Flesh Room」"
@@ -493,7 +493,7 @@
         "back": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_63x88_rooms_BACK.pdf",
         "page": 12
       },
-      "verifiedEffect": {
+      "reviewedEffect": {
         "summary": "Barricades：英雄进入此 Area → suffer 2×［Wound］/Dungeon Level。",
         "runtimeReady": true,
         "effectAreaBinding": "confirmed"

@@ -1,5 +1,5 @@
 import { areas, edges, orangeStar, tile } from "./room-tile-geometry-helpers.build";
-import { POISONOUS_WATERS } from "../rooms/swine-prince-room";
+import { POISONOUS_WATERS } from "../bosses/swine-prince/swine-prince-room";
 
 export const warrens10RoomTile = tile({
   id: POISONOUS_WATERS.tileId,

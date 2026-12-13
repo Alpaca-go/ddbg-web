@@ -71,5 +71,5 @@ export function buildCoveRooms(raw: RawFile) {
       ],
     };
   });
-  return coveRoomFileSchema.parse({ schema: "ddbg-cove-room-v0", cards });
+  return coveRoomFileSchema.parse({ schema: "ddbg-cove-room-v1", cards });
 }

@@ -1,6 +1,6 @@
 import { warrensOrdinaryRoomEffect } from "./room-effect-catalog";
-import { POISONOUS_WATERS } from "./swine-prince-room";
-import { BARRICADES } from "./brigand-vvulf-room";
+import { POISONOUS_WATERS } from "../bosses/swine-prince/swine-prince-room";
+import { BARRICADES } from "../bosses/vvulf/vvulf-room";
 import type { RawFile } from "../../shared/extract/raw";
 import {
   WARRENS_ROOM_BACK,
@@ -194,7 +194,7 @@ function buildWarrensBossRoomCards(raw: RawFile): WarrensBossRoomCard[] {
       poolEligible: false as const,
       printedLines: [...lines],
       source: { front: WARRENS_ROOM_FRONT, back: WARRENS_ROOM_BACK, page },
-      verifiedEffect: summary
+      reviewedEffect: summary
         ? { summary, runtimeReady: true, effectAreaBinding: "confirmed" }
         : null,
       classificationEvidence: [
@@ -234,7 +234,7 @@ export function buildWarrensRooms(raw: RawFile) {
         back: WARRENS_ROOM_BACK,
         page,
       },
-      verifiedEffect: {
+      reviewedEffect: {
         summary: EFFECT_SUMMARIES[index]!.summary,
         runtimeReady: effect.runtimeReady,
         effectAreaBinding: "confirmed",
@@ -243,5 +243,5 @@ export function buildWarrensRooms(raw: RawFile) {
     };
   });
   const cards: WarrensRoomCard[] = [...normalCards, ...buildWarrensBossRoomCards(raw)];
-  return warrensRoomFileSchema.parse({ schema: "ddbg-warrens-room-v0", cards });
+  return warrensRoomFileSchema.parse({ schema: "ddbg-warrens-room-v1", cards });
 }

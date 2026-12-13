@@ -1,6 +1,6 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { describe, expect, it } from "vitest";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import stats from "../../../../data/normalized/corebox/hero_stat.json";
 import catalog from "../../../../data/normalized/corebox/virtue_affliction.json";
 import layouts from "../../../../data/normalized/corebox/dungeon_layouts.json";
@@ -11,6 +11,7 @@ import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import type { DungeonState } from "../../../src/shared/dungeon/dungeon";
 import { continueDungeonExploration } from "../../../src/shared/dungeon/dungeon-exploration";
 import type { ResolveCard } from "../../../src/shared/core/pressure";
+const distribution = questDistributionById("quest:p001");
 
 const stances = ["aggressive", "defensive", "ranged", "support"] as const;
 const heroes = ["CRUSADER", "HELLION", "HIGHWAYMAN", "VESTAL"].map((name, i) => {

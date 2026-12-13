@@ -1,16 +1,10 @@
 import { z } from "zod";
 import printed from "../../../../normalized/extension/warrens/vvulf_higher.json";
-import {
-  buildVvulfAttacks,
-  canVvulfSummonBrigand,
-  vvulfFaceSchema,
-  warrensVvulfIContentSchema,
-} from "./vvulf";
+import { canVvulfSummonBrigand, vvulfFaceSchema, warrensVvulfIContentSchema } from "./vvulf";
+import { buildVvulfAttacks } from "./vvulf-attacks";
 
 const vvulfIICardSchema = z.strictObject({
   level: z.literal(2),
-  combatReady: z.literal(true),
-  runtimeReady: z.literal(true),
   faces: z.tuple([
     vvulfFaceSchema.extend({
       rawId: z.literal("monster_large:warrens:p003"),
@@ -39,8 +33,6 @@ const vvulfIICardSchema = z.strictObject({
 
 const vvulfIIICardSchema = z.strictObject({
   level: z.literal(3),
-  combatReady: z.literal(true),
-  runtimeReady: z.literal(true),
   faces: z.tuple([
     vvulfFaceSchema.extend({
       rawId: z.literal("monster_large:warrens:p004"),
@@ -68,7 +60,7 @@ const vvulfIIICardSchema = z.strictObject({
 });
 
 export const warrensVvulfHigherContentSchema = z.strictObject({
-  schema: z.literal("ddbg-warrens-vvulf-higher-v0"),
+  schema: z.literal("ddbg-warrens-vvulf-higher-v1"),
   combatReady: z.literal(true),
   runtimeReady: z.literal(true),
   sources: warrensVvulfIContentSchema.shape.sources,

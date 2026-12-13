@@ -10,8 +10,8 @@ const read = (file: string): unknown =>
   JSON.parse(readFileSync(new URL(file, root), "utf8")) as unknown;
 
 const higher = () => ({
-  mediumHigher: read("normalized/extension/cove/monster_medium_higher.json"),
-  largeHigher: read("normalized/extension/cove/monster_large_higher.json"),
+  mediumHigher: read("normalized/extension/cove/monster_medium.json"),
+  largeHigher: read("normalized/extension/cove/monster_large.json"),
 });
 
 describe("Cove II／III 当地实体目录", () => {

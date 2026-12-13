@@ -4,7 +4,7 @@ import {
   WARRENS_BOSS_ABILITIES_FRONT,
   WARRENS_MONSTER_MEDIUM_BACK,
   WARRENS_MONSTER_MEDIUM_FRONT,
-} from "../print";
+} from "../boss-print";
 import { warrensBossTileReferenceSchema } from "../../tiles/boss-tile";
 import { warrensSkillRequiredStancesSchema } from "../swine-prince/skill-stance-groups";
 
@@ -71,7 +71,7 @@ const fleshPartSchema = z.strictObject({
 });
 
 export const warrensFleshIContentSchema = z.strictObject({
-  schema: z.literal("ddbg-warrens-flesh-i-v0"),
+  schema: z.literal("ddbg-warrens-flesh-i-v1"),
   combatReady: z.literal(true),
   runtimeReady: z.literal(true),
   pendingReview: z.tuple([]),

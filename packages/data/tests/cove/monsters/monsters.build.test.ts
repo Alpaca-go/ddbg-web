@@ -12,8 +12,8 @@ import { COVE_MONSTER_CATALOG_EXCLUSIONS } from "../../../src/cove/monsters/excl
 import {
   loadNormalizedCoveHigherMonsters,
   loadNormalizedCoveLevelOneMonsters,
-  writeNormalizedCoveHigherMonsters,
-  writeNormalizedCoveLevelOneMonsters,
+  loadNormalizedCoveNormalMonsters,
+  writeNormalizedCoveNormalMonsters,
 } from "../../../src/cove/write";
 
 const root = new URL("../../../", import.meta.url);
@@ -31,9 +31,9 @@ function input() {
 }
 
 if (process.env.WRITE_NORMALIZED === "1") {
-  writeNormalizedCoveLevelOneMonsters();
-  writeNormalizedCoveHigherMonsters();
+  writeNormalizedCoveNormalMonsters();
 }
+const unifiedBuilt = loadNormalizedCoveNormalMonsters();
 const built = loadNormalizedCoveLevelOneMonsters();
 const higherBuilt = loadNormalizedCoveHigherMonsters();
 
@@ -50,8 +50,8 @@ const catalogedIds = () =>
   ]);
 
 describe("Cove I 级普通怪物规范化（内容包隔离）", () => {
-  it("重建结果与提交文件一致，来源仍指向 Cove", () => {
-    for (const [name, file] of Object.entries(built)) {
+  it("合并重建结果与提交的 monster_medium / monster_large 一致，来源仍指向 Cove", () => {
+    for (const [name, file] of Object.entries(unifiedBuilt)) {
       expect(file).toEqual(read(`normalized/extension/cove/${name}.json`));
       expect(file.sources.raw).toBe(`extract/extension/cove/raw/${name}.json`);
       expect(file.sources.parsed).toBe(`extract/extension/cove/parsed/${name}.json`);
@@ -126,12 +126,13 @@ describe("Cove I 级普通怪物规范化（内容包隔离）", () => {
   );
 });
 
-describe("Cove II／III 普通怪物资料目录（与 I 级分文件）", () => {
-  it("重建结果与提交文件一致", () => {
+describe("Cove II／III 普通怪物资料目录（合入 monster_medium / monster_large）", () => {
+  it("高等级卡已完整并入提交的 monster_medium / monster_large 文件", () => {
     for (const [name, file] of Object.entries(higherBuilt)) {
-      const fileName =
-        name === "monster_medium" ? "monster_medium_higher.json" : "monster_large_higher.json";
-      expect(file).toEqual(read(`normalized/extension/cove/${fileName}`));
+      const disk = read(`normalized/extension/cove/${name}.json`) as { cards: { id: string }[] };
+      for (const card of file.cards) {
+        expect(disk.cards.find((entry) => entry.id === card.id)).toEqual(card);
+      }
       expect(file.sources.raw).toBe(`extract/extension/cove/raw/${name}.json`);
       expect(file.sources.parsed).toBe(`extract/extension/cove/parsed/${name}.json`);
     }

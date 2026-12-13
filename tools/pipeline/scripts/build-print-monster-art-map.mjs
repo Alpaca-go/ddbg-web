@@ -139,8 +139,6 @@ const uncoveredEngineIds = [
   ...loadNormalizedIds("packages/data/normalized/extension/weald/quest_exception_monsters.json"),
   ...loadNormalizedIds("packages/data/normalized/extension/cove/monster_medium.json"),
   ...loadNormalizedIds("packages/data/normalized/extension/cove/monster_large.json"),
-  ...loadNormalizedIds("packages/data/normalized/extension/cove/monster_medium_higher.json"),
-  ...loadNormalizedIds("packages/data/normalized/extension/cove/monster_large_higher.json"),
   ...loadNormalizedIds("packages/data/normalized/extension/cove/boss_combat_cards.json"),
   ...loadNormalizedIds("packages/data/normalized/extension/warrens/monster_medium.json"),
   ...loadNormalizedIds("packages/data/normalized/extension/warrens/monster_large.json"),

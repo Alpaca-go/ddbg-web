@@ -1,3 +1,4 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { expect, it } from "vitest";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { GameState } from "../../../src/shared/core/command";
@@ -10,12 +11,12 @@ import {
 import { createCampaignQuestSandbox } from "../../helpers/campaign-quest-sandbox";
 import { naturalHamletStart } from "../../helpers/guild-quest";
 import { coreQuestSources, coreParty } from "../../helpers/core-quest";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import reduceDistribution from "../../../../data/normalized/corebox/reduce_to_rubble_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import { createTrinketPool } from "../../../src/shared/trinkets/trinket-acquisition";
 import trinkets from "../../../../data/normalized/corebox/trinket.json";
 import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
+const reduceDistribution = questDistributionById("quest:p008");
 
 const GUARDED_KINDS = ["treasure", "lair", "objective"] as const;
 type GuardedKind = (typeof GUARDED_KINDS)[number] | "curio";

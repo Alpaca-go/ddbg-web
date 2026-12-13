@@ -308,7 +308,7 @@ export {
   WARRENS_ROOM_FRONT,
   WARRENS_TILES_BACK,
   WARRENS_TILES_FRONT,
-} from "./warrens/bosses/print";
+} from "./warrens/bosses/boss-print";
 export { warrensSwinePrinceIContentSchema } from "./warrens/bosses/swine-prince/swine-prince";
 export type { WarrensSwinePrinceIContent } from "./warrens/bosses/swine-prince/swine-prince";
 export { warrensSwinePrinceHigherContentSchema } from "./warrens/bosses/swine-prince/swine-prince-higher";

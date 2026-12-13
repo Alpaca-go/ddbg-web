@@ -1,5 +1,5 @@
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
-import purifyTheFountains from "../../../normalized/corebox/purify_the_fountains_distribution.json";
+import coreQuestCards from "../../../normalized/corebox/quest_cards.json";
 
 export const purifyTheFountainsQuest = {
   id: "quest:p010",
@@ -17,5 +17,7 @@ export const purifyTheFountainsQuest = {
   /** 开局携带 3 个不可丢弃的任务药水（Potion）；净化额外耗 1 个。 */
   questStartingProvisions: [{ face: "potion", count: 3 }] as const,
   objectiveRecoveryProvision: "potion" as const,
-  distribution: roomDistributionSchema.parse(purifyTheFountains),
+  distribution: roomDistributionSchema.parse(
+    coreQuestCards.cards.find((c) => c.id === "quest:p010")!.distribution,
+  ),
 } as const;

@@ -1,4 +1,4 @@
-import { experimentDepositGoal } from "../../warrens/rooms/experiment-deposit";
+import { experimentDepositGoal } from "../../warrens/rooms/warrens-04-experiment-deposit-battle";
 import { moveMonsterToRange } from "./battle-monster-movement";
 import type { BattleEntity } from "./battle";
 import {
@@ -50,14 +50,12 @@ import {
   prophetRubbleShouldReplaceSkill,
 } from "../../core/bosses/prophet/prophet-i-combat-runtime";
 import {
-  readSwinePrinceIWilburMarkSkillSlot,
-  swinePrinceIWilburMarkShouldForceSkill,
-} from "../../warrens/bosses/swine-prince/swine-prince-i-combat-runtime";
-import { prepareFleshHeartAction } from "../../warrens/bosses/flesh/flesh-i-sanguine-stroke";
-import {
+  prepareFleshHeartAction,
   prepareVvulfTimesUp,
   prepareVvulfTowerShield,
-} from "../../warrens/bosses/vvulf/vvulf-i-turn";
+  readSwinePrinceIWilburMarkSkillSlot,
+  swinePrinceIWilburMarkShouldForceSkill,
+} from "../../warrens/bosses/monster-action";
 import {
   applyHeartOfDarknessImpendingDoomFromEncounter,
   heartOfDarknessImpendingDoomShouldReplaceSkill,

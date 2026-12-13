@@ -1,5 +1,5 @@
 {
-  "schema": "ddbg-warrens-flesh-higher-v0",
+  "schema": "ddbg-warrens-flesh-higher-v1",
   "combatReady": true,
   "runtimeReady": true,
   "sources": {
@@ -30,6 +30,7 @@
             {
               "slot": 1,
               "name": "Maws of Life",
+              "rollKind": "damage",
               "target": "closest",
               "range": 0,
               "maxTargets": 1,
@@ -37,15 +38,14 @@
               "critDamage": 17,
               "accuracy": 10,
               "damage": 11,
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"],
               "effects": [
                 {
                   "kind": "bleed",
                   "amount": 2,
                   "duration": 3
                 }
-              ],
-              "rollKind": "damage",
-              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
+              ]
             }
           ],
           "selection": [
@@ -73,6 +73,7 @@
             {
               "slot": 1,
               "name": "Bone Zephyr",
+              "rollKind": "damage",
               "target": "mostStressed",
               "range": 1,
               "maxTargets": 1,
@@ -80,14 +81,13 @@
               "critDamage": 7,
               "accuracy": 10,
               "damage": 4,
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"],
               "effects": [
                 {
                   "kind": "stun",
                   "duration": 1
                 }
-              ],
-              "rollKind": "damage",
-              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
+              ]
             }
           ],
           "selection": [
@@ -115,17 +115,17 @@
             {
               "slot": 1,
               "name": "Sanguine Stroke",
-              "target": "closestMonster",
-              "maxTargets": 1,
-              "crit": 2,
-              "accuracy": 11,
-              "effects": [],
               "rollKind": "heal",
+              "target": "closestMonster",
               "rangeMin": 0,
               "rangeMax": 2,
+              "maxTargets": 1,
+              "crit": 2,
               "critHeal": 14,
+              "accuracy": 11,
               "heal": 7,
-              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"],
+              "effects": []
             }
           ],
           "selection": [
@@ -153,6 +153,7 @@
             {
               "slot": 1,
               "name": "Undulating Invasion",
+              "rollKind": "damage",
               "target": "furthest",
               "range": 1,
               "maxTargets": 1,
@@ -160,15 +161,14 @@
               "critDamage": 12,
               "accuracy": 10,
               "damage": 8,
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"],
               "effects": [
                 {
                   "kind": "blight",
                   "amount": 2,
                   "duration": 3
                 }
-              ],
-              "rollKind": "damage",
-              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
+              ]
             }
           ],
           "selection": [
@@ -218,6 +218,7 @@
             {
               "slot": 1,
               "name": "Maws of Life",
+              "rollKind": "damage",
               "target": "closest",
               "range": 0,
               "maxTargets": 1,
@@ -225,15 +226,14 @@
               "critDamage": 22,
               "accuracy": 11,
               "damage": 14,
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"],
               "effects": [
                 {
                   "kind": "bleed",
                   "amount": 3,
                   "duration": 3
                 }
-              ],
-              "rollKind": "damage",
-              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
+              ]
             }
           ],
           "selection": [
@@ -261,6 +261,7 @@
             {
               "slot": 1,
               "name": "Bone Zephyr",
+              "rollKind": "damage",
               "target": "mostStressed",
               "range": 1,
               "maxTargets": 1,
@@ -268,14 +269,13 @@
               "critDamage": 10,
               "accuracy": 11,
               "damage": 5,
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"],
               "effects": [
                 {
                   "kind": "stun",
                   "duration": 1
                 }
-              ],
-              "rollKind": "damage",
-              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
+              ]
             }
           ],
           "selection": [
@@ -303,17 +303,17 @@
             {
               "slot": 1,
               "name": "Sanguine Stroke",
-              "target": "closestMonster",
-              "maxTargets": 1,
-              "crit": 2,
-              "accuracy": 12,
-              "effects": [],
               "rollKind": "heal",
+              "target": "closestMonster",
               "rangeMin": 0,
               "rangeMax": 2,
+              "maxTargets": 1,
+              "crit": 2,
               "critHeal": 17,
+              "accuracy": 12,
               "heal": 9,
-              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"],
+              "effects": []
             }
           ],
           "selection": [
@@ -341,6 +341,7 @@
             {
               "slot": 1,
               "name": "Undulating Invasion",
+              "rollKind": "damage",
               "target": "furthest",
               "range": 1,
               "maxTargets": 1,
@@ -348,15 +349,14 @@
               "critDamage": 17,
               "accuracy": 11,
               "damage": 10,
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"],
               "effects": [
                 {
                   "kind": "blight",
                   "amount": 3,
                   "duration": 3
                 }
-              ],
-              "rollKind": "damage",
-              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
+              ]
             }
           ],
           "selection": [

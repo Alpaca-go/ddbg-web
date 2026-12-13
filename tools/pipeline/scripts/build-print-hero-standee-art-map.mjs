@@ -23,6 +23,88 @@ const FORMAL_HEROES = [
   "VESTAL",
   "OCCULTIST",
   "PLAGUE DOCTOR",
+  "HOUNDMASTER",
+  "SHIELDBREAKER",
+  "MAN-AT-ARMS",
+  "FLAGELLANT",
+  "LEPER",
+  "ANTIQUARIAN",
+];
+
+/** Extension punchboard FRONT rows verified against Wave 2 print PDFs (2026-12-13). */
+const EXTENSION_FRONT = [
+  {
+    hero: "HOUNDMASTER",
+    face: "front",
+    pngRel: "png/weald-houndmaster-front.png",
+    primaryPdf: "DD_EN_WEALD_PUNCHBOARD_FRONT.pdf",
+    printPage: 1,
+    diecutPt: [38.46, 36.65, 217.17, 274.64],
+    diecutWhPt: [178.71, 237.98],
+    cropMethod: "rubine_diecut_bbox_inset",
+    matchMethod: "rubine_diecut_bbox+hero_text",
+    reviewVerdict: "verified_2026-12-13",
+  },
+  {
+    hero: "SHIELDBREAKER",
+    face: "front",
+    pngRel: "png/weald-shieldbreaker-front.png",
+    primaryPdf: "DD_EN_WEALD_PUNCHBOARD_FRONT.pdf",
+    printPage: 1,
+    diecutPt: [321.35, 36.65, 500.06, 274.64],
+    diecutWhPt: [178.71, 237.98],
+    cropMethod: "rubine_diecut_bbox_inset",
+    matchMethod: "rubine_diecut_bbox+hero_text",
+    reviewVerdict: "verified_2026-12-13",
+  },
+  {
+    hero: "MAN-AT-ARMS",
+    face: "front",
+    pngRel: "png/cove-man-at-arms-front.png",
+    primaryPdf: "DD_EN_COVE_PUNCHBOARD_FRONT.pdf",
+    printPage: 1,
+    diecutPt: [38.94, 36.65, 217.65, 274.64],
+    diecutWhPt: [178.71, 237.98],
+    cropMethod: "rubine_diecut_bbox_inset",
+    matchMethod: "rubine_diecut_bbox+hero_text",
+    reviewVerdict: "verified_2026-12-13",
+  },
+  {
+    hero: "FLAGELLANT",
+    face: "front",
+    pngRel: "png/cove-flagellant-front.png",
+    primaryPdf: "DD_EN_COVE_PUNCHBOARD_FRONT.pdf",
+    printPage: 1,
+    diecutPt: [235.37, 36.65, 414.08, 274.64],
+    diecutWhPt: [178.71, 237.98],
+    cropMethod: "rubine_diecut_bbox_inset",
+    matchMethod: "rubine_diecut_bbox+hero_text",
+    reviewVerdict: "verified_2026-12-13",
+  },
+  {
+    hero: "LEPER",
+    face: "front",
+    pngRel: "png/warrens-leper-front.png",
+    primaryPdf: "DD_EN_WARRENS_PUNCHBOARD_FRONT.pdf",
+    printPage: 1,
+    diecutPt: [38.94, 36.65, 217.65, 274.64],
+    diecutWhPt: [178.71, 237.99],
+    cropMethod: "rubine_diecut_bbox_inset",
+    matchMethod: "rubine_diecut_bbox+hero_text",
+    reviewVerdict: "verified_2026-12-13",
+  },
+  {
+    hero: "ANTIQUARIAN",
+    face: "front",
+    pngRel: "png/warrens-antiquarian-front.png",
+    primaryPdf: "DD_EN_WARRENS_PUNCHBOARD_FRONT.pdf",
+    printPage: 1,
+    diecutPt: [235.37, 36.65, 414.08, 274.64],
+    diecutWhPt: [178.71, 237.99],
+    cropMethod: "rubine_diecut_bbox_inset",
+    matchMethod: "rubine_diecut_bbox+hero_text",
+    reviewVerdict: "verified_2026-12-13",
+  },
 ];
 
 /** Evidence-backed FRONT rows when export JSON is absent (cloud CI). */
@@ -91,9 +173,10 @@ if (existsSync(exportPath)) {
 } else {
   standees = buildFromConvention();
 }
+standees = [...standees, ...EXTENSION_FRONT];
 
-if (standees.length !== 8) {
-  console.error(`Expected 8 formal FRONT standees, got ${standees.length}`);
+if (standees.length !== FORMAL_HEROES.length) {
+  console.error(`Expected ${FORMAL_HEROES.length} formal FRONT standees, got ${standees.length}`);
   process.exit(1);
 }
 
@@ -109,15 +192,16 @@ const map = {
   schema: "ddbg.print-hero-standee-art-map.v1",
   source: {
     geometry:
-      "PANTONE Rubine Red C Separation die-cut path bbox 177.83×237.09pt; DD_EN_THE_DARKEST_HEROES_PUNCHBOARD",
+      "PANTONE Rubine Red C Separation die-cut path bbox; DD_EN_THE_DARKEST_HEROES_PUNCHBOARD + Wave 2 Weald/Cove/Warrens punchboards",
     exportScript: "tools/pipeline/print-card-art/export_hero_standees.py",
     notes: [
       exportNote,
       "Gothic arch panel — not circular TTS Custom_Token; UI uses full bbox clip (no circular mask).",
       "Production raster omits Separation plate via content-stream SCN patch when exporting.",
       "CORE PUNCHBOARD_300x300 p3 is reference only; Hellion Rubine path unstable — DH is canonical.",
+      "Extension hero standees (Weald/Cove/Warrens) verified against Wave 2 punchboard PDFs (2026-12-13).",
     ],
-    reviewedAt: "2026-10-20",
+    reviewedAt: "2026-12-13",
   },
   standees: standees.sort((a, b) => a.hero.localeCompare(b.hero)),
   pendingConfirmation: [

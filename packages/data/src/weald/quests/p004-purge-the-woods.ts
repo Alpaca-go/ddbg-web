@@ -1,5 +1,5 @@
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
-import purgeTheWoods from "../../../normalized/extension/weald/purge_the_woods_distribution.json";
+import wealdQuestCards from "../../../normalized/extension/weald/quest_cards.json";
 
 export const purgeTheWoodsQuest = {
   id: "quest:weald:p004",
@@ -11,5 +11,7 @@ export const purgeTheWoodsQuest = {
   expeditionRegion: "weald" as const,
   /** 出征怪物池 `monsterDrawScope: wealdLocalOnly`（仅 14 张当地实例可抽）。 */
   monsterDrawScope: "wealdLocalOnly" as const,
-  distribution: roomDistributionSchema.parse(purgeTheWoods),
+  distribution: roomDistributionSchema.parse(
+    wealdQuestCards.cards.find((c) => c.id === "quest:weald:p004")!.distribution,
+  ),
 } as const;

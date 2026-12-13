@@ -1,6 +1,6 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { expect, it } from "vitest";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import purify from "../../../../data/normalized/corebox/purify_the_fountains_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import {
   applyCommand,
   type Command,
@@ -12,6 +12,7 @@ import {
   isQuestProvisionId,
   QUEST_PROVISION_PREFIX,
 } from "../../../src/shared/quest/quest-provisions";
+const purify = questDistributionById("quest:p010");
 
 const heroes = (["aggressive", "defensive", "ranged", "support"] as const).map((stance, i) => ({
   id: `h${i}`,

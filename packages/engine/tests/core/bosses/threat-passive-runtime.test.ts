@@ -1,6 +1,6 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { describe, expect, it, beforeEach } from "vitest";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
@@ -32,6 +32,7 @@ import { coreParty, coreQuestSources } from "../../helpers/core-quest";
 import { rollHamletCaretaker } from "../../../src/shared/hamlet/hamlet-event";
 import { currentHamletHero } from "../../../src/shared/hamlet/hamlet-actions";
 import { readFileSync } from "node:fs";
+const distribution = questDistributionById("quest:p001");
 
 const arbalist: MonsterCardView = JSON.parse(
   readFileSync(

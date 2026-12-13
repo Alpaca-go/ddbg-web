@@ -1,5 +1,5 @@
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
-import faceTheThreat from "../../../normalized/corebox/face_the_threat_distribution.json";
+import coreQuestCards from "../../../normalized/corebox/quest_cards.json";
 
 export const faceTheThreatQuest = {
   id: "quest:p019",
@@ -9,5 +9,7 @@ export const faceTheThreatQuest = {
   flatXp: 3 as const,
   expeditionRegion: "ruins" as const,
   bossQuest: true as const,
-  distribution: roomDistributionSchema.parse(faceTheThreat),
+  distribution: roomDistributionSchema.parse(
+    coreQuestCards.cards.find((c) => c.id === "quest:p019")!.distribution,
+  ),
 } as const;

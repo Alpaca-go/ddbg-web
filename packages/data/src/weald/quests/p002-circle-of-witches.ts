@@ -1,5 +1,5 @@
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
-import circleOfWitches from "../../../normalized/extension/weald/circle_of_witches_distribution.json";
+import wealdQuestCards from "../../../normalized/extension/weald/quest_cards.json";
 
 export const circleOfWitchesQuest = {
   id: "quest:weald:p002",
@@ -15,5 +15,7 @@ export const circleOfWitchesQuest = {
     monsterLevel: 2 as const,
     count: 1 as const,
   },
-  distribution: roomDistributionSchema.parse(circleOfWitches),
+  distribution: roomDistributionSchema.parse(
+    wealdQuestCards.cards.find((c) => c.id === "quest:weald:p002")!.distribution,
+  ),
 } as const;

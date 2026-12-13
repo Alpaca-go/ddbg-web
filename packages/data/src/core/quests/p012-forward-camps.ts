@@ -1,5 +1,5 @@
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
-import forwardCamps from "../../../normalized/corebox/forward_camps_distribution.json";
+import coreQuestCards from "../../../normalized/corebox/quest_cards.json";
 
 export const forwardCampsQuest = {
   id: "quest:p012",
@@ -9,5 +9,7 @@ export const forwardCampsQuest = {
   roomsPerXp: 1,
   maxRooms: 3,
   expeditionRegion: "ruins" as const,
-  distribution: roomDistributionSchema.parse(forwardCamps),
+  distribution: roomDistributionSchema.parse(
+    coreQuestCards.cards.find((c) => c.id === "quest:p012")!.distribution,
+  ),
 } as const;

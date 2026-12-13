@@ -6,7 +6,7 @@ import {
   canVvulfSummonBrigand,
   vvulfIContent,
 } from "../../../../../data/src/warrens/bosses/vvulf/vvulf";
-import { BARRICADES } from "../../../../../data/src/warrens/rooms/brigand-vvulf-room";
+import { BARRICADES } from "../../../../../data/src/warrens/bosses/vvulf/vvulf-room";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
 import {
   summonMonsterRulebook31,

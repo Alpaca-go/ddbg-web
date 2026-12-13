@@ -1,7 +1,7 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { printIcon } from "../../../../data/src/shared/print-icons";
 import { expect, it } from "vitest";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import rawCurios from "../../../../data/normalized/corebox/curio.json";
 import stats from "../../../../data/normalized/corebox/hero_stat.json";
 import { curioFileSchema } from "../../../../data/src/shared/curios/curio";
@@ -24,6 +24,7 @@ import {
   createTrinketPool,
   trinketPoolProblem,
 } from "../../../src/shared/trinkets/trinket-acquisition";
+const distribution = questDistributionById("quest:p001");
 
 const cards = curioFileSchema.parse(rawCurios).cards;
 const approvedStats = normalizedHeroStatFileSchema

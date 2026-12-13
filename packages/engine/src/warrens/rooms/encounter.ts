@@ -1,4 +1,4 @@
-import { recoverExperimentDepositMonster } from "./experiment-deposit";
+import { recoverExperimentDepositMonster } from "./warrens-04-experiment-deposit-battle";
 import type { ApplyResult, GameEvent, GameState } from "../../shared/core/command";
 import {
   applyWarrensFoulThroneBattleStart,

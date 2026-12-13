@@ -4,7 +4,7 @@ import {
   WARRENS_BOSS_ABILITIES_FRONT,
   WARRENS_MONSTER_LARGE_BACK,
   WARRENS_MONSTER_LARGE_FRONT,
-} from "../print";
+} from "../boss-print";
 import { warrensBossTileReferenceSchema } from "../../tiles/boss-tile";
 import { warrensSkillRequiredStancesSchema } from "./skill-stance-groups";
 
@@ -86,7 +86,7 @@ const wilburFaceSchema = z.strictObject({
 });
 
 export const warrensSwinePrinceIContentSchema = z.strictObject({
-  schema: z.literal("ddbg-warrens-swine-prince-i-v0"),
+  schema: z.literal("ddbg-warrens-swine-prince-i-v1"),
   combatReady: z.literal(true),
   runtimeReady: z.literal(true),
   pendingReview: z.tuple([]),

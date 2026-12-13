@@ -1,6 +1,6 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { expect, it } from "vitest";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import resolveData from "../../../../data/normalized/corebox/virtue_affliction.json";
 import statData from "../../../../data/normalized/corebox/hero_stat.json";
 import diseaseData from "../../../../data/normalized/corebox/disease.json";
@@ -14,6 +14,7 @@ import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import type { DungeonState, DungeonBattleCatalog } from "../../../src/shared/dungeon/dungeon";
 import { createConditionPool, conditionPoolProblem } from "../../../src/shared/core/conditions";
 import type { ResolveCard } from "../../../src/shared/core/pressure";
+const distribution = questDistributionById("quest:p001");
 
 const stats = normalizedHeroStatFileSchema
   .parse(statData)

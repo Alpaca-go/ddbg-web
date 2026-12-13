@@ -1,8 +1,9 @@
-import wealdMedium from "../../../../packages/data/normalized/extension/weald/monster_medium.json";
-import wealdLarge from "../../../../packages/data/normalized/extension/weald/monster_large.json";
-import wealdCurios from "../../../../packages/data/normalized/extension/weald/curio.json";
-import { wealdCurioFileSchema } from "../../../../packages/data/src/shared/curios/curio";
-import { createTrinketPool, loadCoveQuestSources, withWarrensQuestSources } from "@ddbg/engine";
+import {
+  createTrinketPool,
+  loadCoveQuestSources,
+  loadWealdQuestSources,
+  withWarrensQuestSources,
+} from "@ddbg/engine";
 import type { CoreQuestSources } from "@ddbg/engine";
 import { battleData } from "virtual:battle-data";
 import { battleData as questBattleData } from "virtual:quest-battle-data";
@@ -43,11 +44,7 @@ export const preBossTaskSources: CoreQuestSources = {
 /** 接入 Warrens 怪物前的网页目录，仅用于校验历史存档。 */
 export const preWarrensTaskSources: CoreQuestSources = {
   cove: loadCoveQuestSources(),
-  weald: {
-    medium: wealdMedium,
-    large: wealdLarge,
-    curios: wealdCurioFileSchema.parse(wealdCurios).cards,
-  },
+  weald: loadWealdQuestSources(),
   ...legacyTaskSources,
   catalog: {
     ...preBossTaskSources.catalog,

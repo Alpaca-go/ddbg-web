@@ -1,6 +1,6 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { describe, expect, it } from "vitest";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import catalog from "../../../../data/normalized/corebox/virtue_affliction.json";
 import diseaseData from "../../../../data/normalized/corebox/disease.json";
 import quirkData from "../../../../data/normalized/corebox/quirk.json";
@@ -13,6 +13,7 @@ import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import type { DungeonState } from "../../../src/shared/dungeon/dungeon";
 import type { ResolveCard } from "../../../src/shared/core/pressure";
 import { createRng } from "../../../src/shared/core/rng";
+const distribution = questDistributionById("quest:p001");
 
 const heroes = [
   { id: "h0", stress: 0, life: 10, wounds: 0, attributesVerified: true },

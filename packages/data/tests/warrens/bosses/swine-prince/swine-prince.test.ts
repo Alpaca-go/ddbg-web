@@ -5,6 +5,7 @@ import swineHigher from "../../../../normalized/extension/warrens/swine_prince_h
 import { rawFileSchema } from "../../../../src/shared/extract/raw";
 import { warrensSwinePrinceIContentSchema } from "../../../../src/warrens/bosses/swine-prince/swine-prince";
 import { warrensSwinePrinceHigherContentSchema } from "../../../../src/warrens/bosses/swine-prince/swine-prince-higher";
+import { buildWarrensSwinePrinceHigherContent } from "../../../../src/warrens/bosses/swine-prince/swine-prince.build";
 
 const readRaw = (name: string) =>
   rawFileSchema.parse(
@@ -40,6 +41,7 @@ describe("Warrens Swine Prince 数据层", () => {
   });
 
   it("II/III 等级卡面页递增，战斗与运行时已核准", () => {
+    expect(approvedHigher).toEqual(buildWarrensSwinePrinceHigherContent());
     expect(approvedHigher.combatReady).toBe(true);
     expect(approvedHigher.runtimeReady).toBe(true);
     expect(approvedHigher.cards.map((c) => c.level)).toEqual([2, 3]);

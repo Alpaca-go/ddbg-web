@@ -1,28 +1,41 @@
 {
   "schema": "ddbg.print-hero-standee-art-map.v1",
   "source": {
-    "geometry": "PANTONE Rubine Red C Separation die-cut path bbox 177.83×237.09pt; DD_EN_THE_DARKEST_HEROES_PUNCHBOARD",
+    "geometry": "PANTONE Rubine Red C Separation die-cut path bbox; DD_EN_THE_DARKEST_HEROES_PUNCHBOARD + Wave 2 Weald/Cove/Warrens punchboards",
     "exportScript": "tools/pipeline/print-card-art/export_hero_standees.py",
     "notes": [
-      "pngRel slugs from export_hero_standees.py; run export then build on a machine with EN_FILES PDFs.",
+      "Merged from .cache/print-card-art/hero-standee-export.json",
       "Gothic arch panel — not circular TTS Custom_Token; UI uses full bbox clip (no circular mask).",
       "Production raster omits Separation plate via content-stream SCN patch when exporting.",
-      "CORE PUNCHBOARD_300x300 p3 is reference only; Hellion Rubine path unstable — DH is canonical."
+      "CORE PUNCHBOARD_300x300 p3 is reference only; Hellion Rubine path unstable — DH is canonical.",
+      "Extension hero standees (Weald/Cove/Warrens) verified against Wave 2 punchboard PDFs (2026-12-13)."
     ],
-    "reviewedAt": "2026-10-20"
+    "reviewedAt": "2026-12-13"
   },
   "standees": [
+    {
+      "hero": "ANTIQUARIAN",
+      "face": "front",
+      "pngRel": "png/warrens-antiquarian-front.png",
+      "primaryPdf": "DD_EN_WARRENS_PUNCHBOARD_FRONT.pdf",
+      "printPage": 1,
+      "diecutPt": [235.37, 36.65, 414.08, 274.64],
+      "diecutWhPt": [178.71, 237.99],
+      "cropMethod": "rubine_diecut_bbox_inset",
+      "matchMethod": "rubine_diecut_bbox+hero_text",
+      "reviewVerdict": "verified_2026-12-13"
+    },
     {
       "hero": "BOUNTY HUNTER",
       "face": "front",
       "pngRel": "png/bounty-hunter-front.png",
       "primaryPdf": "DD_EN_THE_DARKEST_HEROES_PUNCHBOARD_FRONT.pdf",
       "printPage": 1,
-      "diecutPt": [442.82, 39.53, 620.65, 276.62],
-      "diecutWhPt": [177.83, 237.09],
+      "diecutPt": [442.822509765625, 39.53215789794922, 620.6535034179688, 276.6181640625],
+      "diecutWhPt": [177.83099365234375, 237.08600616455078],
       "cropMethod": "rubine_diecut_bbox_inset",
-      "matchMethod": "rubine_diecut_bbox+hero_text",
-      "reviewVerdict": "geometry_evidence_2026-10-20"
+      "matchMethod": "exported",
+      "reviewVerdict": "exported"
     },
     {
       "hero": "CRUSADER",
@@ -30,11 +43,23 @@
       "pngRel": "png/crusader-front.png",
       "primaryPdf": "DD_EN_THE_DARKEST_HEROES_PUNCHBOARD_FRONT.pdf",
       "printPage": 1,
-      "diecutPt": [44.08, 39.53, 221.91, 276.62],
-      "diecutWhPt": [177.83, 237.09],
+      "diecutPt": [44.082298278808594, 39.53215789794922, 221.91329956054688, 276.6181640625],
+      "diecutWhPt": [177.83100128173828, 237.08600616455078],
+      "cropMethod": "rubine_diecut_bbox_inset",
+      "matchMethod": "exported",
+      "reviewVerdict": "exported"
+    },
+    {
+      "hero": "FLAGELLANT",
+      "face": "front",
+      "pngRel": "png/cove-flagellant-front.png",
+      "primaryPdf": "DD_EN_COVE_PUNCHBOARD_FRONT.pdf",
+      "printPage": 1,
+      "diecutPt": [235.37, 36.65, 414.08, 274.64],
+      "diecutWhPt": [178.71, 237.98],
       "cropMethod": "rubine_diecut_bbox_inset",
       "matchMethod": "rubine_diecut_bbox+hero_text",
-      "reviewVerdict": "geometry_evidence_2026-10-20"
+      "reviewVerdict": "verified_2026-12-13"
     },
     {
       "hero": "GRAVE ROBBER",
@@ -42,11 +67,11 @@
       "pngRel": "png/grave-robber-front.png",
       "primaryPdf": "DD_EN_THE_DARKEST_HEROES_PUNCHBOARD_FRONT.pdf",
       "printPage": 1,
-      "diecutPt": [243.45, 299.37, 421.28, 536.46],
-      "diecutWhPt": [177.83, 237.09],
+      "diecutPt": [243.45249938964844, 299.3746032714844, 421.28350830078125, 536.4605712890625],
+      "diecutWhPt": [177.8310089111328, 237.08596801757812],
       "cropMethod": "rubine_diecut_bbox_inset",
-      "matchMethod": "rubine_diecut_bbox+hero_text",
-      "reviewVerdict": "geometry_evidence_2026-10-20"
+      "matchMethod": "exported",
+      "reviewVerdict": "exported"
     },
     {
       "hero": "HELLION",
@@ -54,11 +79,11 @@
       "pngRel": "png/hellion-front.png",
       "primaryPdf": "DD_EN_THE_DARKEST_HEROES_PUNCHBOARD_FRONT.pdf",
       "printPage": 1,
-      "diecutPt": [243.45, 39.53, 421.28, 276.62],
-      "diecutWhPt": [177.83, 237.09],
+      "diecutPt": [243.45249938964844, 39.53215789794922, 421.28350830078125, 276.6181640625],
+      "diecutWhPt": [177.8310089111328, 237.08600616455078],
       "cropMethod": "rubine_diecut_bbox_inset",
-      "matchMethod": "rubine_diecut_bbox+hero_text",
-      "reviewVerdict": "geometry_evidence_2026-10-20"
+      "matchMethod": "exported",
+      "reviewVerdict": "exported"
     },
     {
       "hero": "HIGHWAYMAN",
@@ -66,11 +91,47 @@
       "pngRel": "png/highwayman-front.png",
       "primaryPdf": "DD_EN_THE_DARKEST_HEROES_PUNCHBOARD_FRONT.pdf",
       "printPage": 1,
-      "diecutPt": [44.08, 299.37, 221.91, 536.46],
-      "diecutWhPt": [177.83, 237.09],
+      "diecutPt": [44.082298278808594, 299.3746032714844, 221.91329956054688, 536.4605712890625],
+      "diecutWhPt": [177.83100128173828, 237.08596801757812],
+      "cropMethod": "rubine_diecut_bbox_inset",
+      "matchMethod": "exported",
+      "reviewVerdict": "exported"
+    },
+    {
+      "hero": "HOUNDMASTER",
+      "face": "front",
+      "pngRel": "png/weald-houndmaster-front.png",
+      "primaryPdf": "DD_EN_WEALD_PUNCHBOARD_FRONT.pdf",
+      "printPage": 1,
+      "diecutPt": [38.46, 36.65, 217.17, 274.64],
+      "diecutWhPt": [178.71, 237.98],
       "cropMethod": "rubine_diecut_bbox_inset",
       "matchMethod": "rubine_diecut_bbox+hero_text",
-      "reviewVerdict": "geometry_evidence_2026-10-20"
+      "reviewVerdict": "verified_2026-12-13"
+    },
+    {
+      "hero": "LEPER",
+      "face": "front",
+      "pngRel": "png/warrens-leper-front.png",
+      "primaryPdf": "DD_EN_WARRENS_PUNCHBOARD_FRONT.pdf",
+      "printPage": 1,
+      "diecutPt": [38.94, 36.65, 217.65, 274.64],
+      "diecutWhPt": [178.71, 237.99],
+      "cropMethod": "rubine_diecut_bbox_inset",
+      "matchMethod": "rubine_diecut_bbox+hero_text",
+      "reviewVerdict": "verified_2026-12-13"
+    },
+    {
+      "hero": "MAN-AT-ARMS",
+      "face": "front",
+      "pngRel": "png/cove-man-at-arms-front.png",
+      "primaryPdf": "DD_EN_COVE_PUNCHBOARD_FRONT.pdf",
+      "printPage": 1,
+      "diecutPt": [38.94, 36.65, 217.65, 274.64],
+      "diecutWhPt": [178.71, 237.98],
+      "cropMethod": "rubine_diecut_bbox_inset",
+      "matchMethod": "rubine_diecut_bbox+hero_text",
+      "reviewVerdict": "verified_2026-12-13"
     },
     {
       "hero": "OCCULTIST",
@@ -78,11 +139,11 @@
       "pngRel": "png/occultist-front.png",
       "primaryPdf": "DD_EN_THE_DARKEST_HEROES_PUNCHBOARD_FRONT.pdf",
       "printPage": 2,
-      "diecutPt": [44.08, 39.53, 221.91, 276.62],
-      "diecutWhPt": [177.83, 237.09],
+      "diecutPt": [44.082298278808594, 39.53215789794922, 221.91329956054688, 276.6181640625],
+      "diecutWhPt": [177.83100128173828, 237.08600616455078],
       "cropMethod": "rubine_diecut_bbox_inset",
-      "matchMethod": "rubine_diecut_bbox+hero_text",
-      "reviewVerdict": "geometry_evidence_2026-10-20"
+      "matchMethod": "exported",
+      "reviewVerdict": "exported"
     },
     {
       "hero": "PLAGUE DOCTOR",
@@ -90,11 +151,23 @@
       "pngRel": "png/plague-doctor-front.png",
       "primaryPdf": "DD_EN_THE_DARKEST_HEROES_PUNCHBOARD_FRONT.pdf",
       "printPage": 2,
-      "diecutPt": [243.45, 39.53, 421.28, 276.62],
-      "diecutWhPt": [177.83, 237.09],
+      "diecutPt": [243.45249938964844, 39.53215789794922, 421.28350830078125, 276.6181640625],
+      "diecutWhPt": [177.8310089111328, 237.08600616455078],
+      "cropMethod": "rubine_diecut_bbox_inset",
+      "matchMethod": "exported",
+      "reviewVerdict": "exported"
+    },
+    {
+      "hero": "SHIELDBREAKER",
+      "face": "front",
+      "pngRel": "png/weald-shieldbreaker-front.png",
+      "primaryPdf": "DD_EN_WEALD_PUNCHBOARD_FRONT.pdf",
+      "printPage": 1,
+      "diecutPt": [321.35, 36.65, 500.06, 274.64],
+      "diecutWhPt": [178.71, 237.98],
       "cropMethod": "rubine_diecut_bbox_inset",
       "matchMethod": "rubine_diecut_bbox+hero_text",
-      "reviewVerdict": "geometry_evidence_2026-10-20"
+      "reviewVerdict": "verified_2026-12-13"
     },
     {
       "hero": "VESTAL",
@@ -102,11 +175,11 @@
       "pngRel": "png/vestal-front.png",
       "primaryPdf": "DD_EN_THE_DARKEST_HEROES_PUNCHBOARD_FRONT.pdf",
       "printPage": 1,
-      "diecutPt": [44.08, 559.22, 221.91, 796.3],
-      "diecutWhPt": [177.83, 237.09],
+      "diecutPt": [44.082298278808594, 559.2171020507812, 221.91329956054688, 796.3031005859375],
+      "diecutWhPt": [177.83100128173828, 237.08599853515625],
       "cropMethod": "rubine_diecut_bbox_inset",
-      "matchMethod": "rubine_diecut_bbox+hero_text",
-      "reviewVerdict": "geometry_evidence_2026-10-20"
+      "matchMethod": "exported",
+      "reviewVerdict": "exported"
     }
   ],
   "pendingConfirmation": [

@@ -1,6 +1,6 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { describe, expect, it } from "vitest";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import statData from "../../../../data/normalized/corebox/hero_stat.json";
 import diseaseData from "../../../../data/normalized/corebox/disease.json";
 import quirkData from "../../../../data/normalized/corebox/quirk.json";
@@ -16,6 +16,7 @@ import type { GameState } from "../../../src/shared/core/command";
 import type { ProvisionEffect } from "../../../src/shared/core/provision-use";
 import type { ResolveCard } from "../../../src/shared/core/pressure";
 import { statusProjection, tickStatusStacks } from "../../../src/shared/core/status";
+const distribution = questDistributionById("quest:p001");
 
 const stat = normalizedHeroStatFileSchema
   .parse(statData)

@@ -1,5 +1,5 @@
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
-import disinfection from "../../../normalized/extension/weald/disinfection_distribution.json";
+import wealdQuestCards from "../../../normalized/extension/weald/quest_cards.json";
 
 export const disinfectionQuest = {
   id: "quest:weald:p003",
@@ -11,5 +11,7 @@ export const disinfectionQuest = {
   expeditionRegion: "weald" as const,
   setAsideRoomCardId: "room:weald:05" as const,
   startingPotions: 3 as const,
-  distribution: roomDistributionSchema.parse(disinfection),
+  distribution: roomDistributionSchema.parse(
+    wealdQuestCards.cards.find((c) => c.id === "quest:weald:p003")!.distribution,
+  ),
 } as const;

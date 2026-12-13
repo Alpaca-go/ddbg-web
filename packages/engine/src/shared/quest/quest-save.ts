@@ -73,16 +73,29 @@ function upgradeWarrensRoomMetadata(snapshot: unknown): unknown {
     ? roomCards.cards.map((card: (typeof roomCards.cards)[number]) => {
         if (
           card?.location !== "warrens" ||
-          card.boss !== false ||
-          !/^room:warrens:0[1-9]$/.test(card.id)
+          (!/^room:warrens:0[1-9]$/.test(card.id) && !/^stygian_room:warrens:0[1-9]$/.test(card.id))
         )
           return card;
-        const effect = card.verifiedEffect as
+        if ("verifiedEffect" in card) {
+          const { verifiedEffect, ...rest } = card as Record<string, unknown>;
+          const effect = verifiedEffect as
+            | { summary: string; runtimeReady: boolean; effectAreaBinding: string }
+            | null
+            | undefined;
+          return {
+            ...rest,
+            reviewedEffect:
+              effect?.runtimeReady === false && effect.effectAreaBinding === "partial"
+                ? { ...effect, runtimeReady: true, effectAreaBinding: "confirmed" }
+                : (effect ?? null),
+          } as (typeof roomCards.cards)[number];
+        }
+        const effect = (card as Record<string, unknown>).reviewedEffect as
           { summary: string; runtimeReady: boolean; effectAreaBinding: string } | null | undefined;
         return effect?.runtimeReady === false && effect.effectAreaBinding === "partial"
           ? {
               ...card,
-              verifiedEffect: { ...effect, runtimeReady: true, effectAreaBinding: "confirmed" },
+              reviewedEffect: { ...effect, runtimeReady: true, effectAreaBinding: "confirmed" },
             }
           : card;
       })

@@ -116,6 +116,12 @@ export const basicQuests = questDefinitions.map((quest) => {
   return { ...quest, printedName: card.name, restPoints: card.restPoints };
 });
 
+export function questDistributionById(questId: BasicQuestId) {
+  const quest = basicQuests.find((entry) => entry.id === questId);
+  if (!quest) throw new Error(`未知任务分布：${questId}`);
+  return quest.distribution;
+}
+
 export function warrensLevelOneQuestAwaitingReview(questId: string): boolean {
   return warrensQuestCards.cards.some(
     (card) => card.id === questId && card.pendingConfirmation.length > 0,

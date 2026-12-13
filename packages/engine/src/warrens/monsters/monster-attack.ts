@@ -17,7 +17,7 @@ import {
   VVULF_II_ATTACKS,
   VVULF_III_ATTACKS,
 } from "../../../../data/src/warrens/bosses/vvulf/vvulf-higher";
-import { VVULF_I_ATTACKS } from "../../../../data/src/warrens/bosses/vvulf/vvulf";
+import { VVULF_I_ATTACKS } from "../../../../data/src/warrens/bosses/vvulf/vvulf-attacks";
 
 const attackRules = [
   ...WARRENS_MONSTER_ATTACK_RULES,

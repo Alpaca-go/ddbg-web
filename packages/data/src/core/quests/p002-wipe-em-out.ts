@@ -1,5 +1,5 @@
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
-import wipe from "../../../normalized/corebox/wipe_em_out_distribution.json";
+import coreQuestCards from "../../../normalized/corebox/quest_cards.json";
 
 export const wipeEmOutQuest = {
   id: "quest:p002",
@@ -9,5 +9,7 @@ export const wipeEmOutQuest = {
   roomsPerXp: 1,
   maxRooms: 3,
   expeditionRegion: "ruins" as const,
-  distribution: roomDistributionSchema.parse(wipe),
+  distribution: roomDistributionSchema.parse(
+    coreQuestCards.cards.find((c) => c.id === "quest:p002")!.distribution,
+  ),
 } as const;

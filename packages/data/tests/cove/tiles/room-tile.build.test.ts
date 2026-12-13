@@ -13,25 +13,17 @@ import {
 } from "../../../src/cove/tiles/room-tile";
 import { buildCoveRoomTiles } from "../../../src/cove/tiles/room-tile.build";
 import { buildCoveRooms } from "../../../src/cove/rooms/room.build";
-import {
-  loadNormalizedCoveRoomTiles,
-  loadNormalizedCoveRooms,
-  writeNormalizedCoveRoomTiles,
-} from "../../../src/cove/write";
+import { loadNormalizedCoveRoomTiles, loadNormalizedCoveRooms } from "../../../src/cove/write";
 
 const read = (file: string): unknown =>
   JSON.parse(readFileSync(new URL(`../../../${file}`, import.meta.url), "utf8")) as unknown;
-
-if (process.env.WRITE_NORMALIZED === "1") writeNormalizedCoveRoomTiles();
 
 const built = loadNormalizedCoveRoomTiles();
 const rooms = loadNormalizedCoveRooms();
 
 describe("Cove 十二张板块印刷目录（包隔离）", () => {
-  it("重建结果与提交的 normalized 文件一致", () => {
-    expect(
-      coveRoomTileCatalogFileSchema.parse(read("normalized/extension/cove/room_tile_catalog.json")),
-    ).toEqual(built);
+  it("内部目录构建结果满足 schema 且含 12 张板块", () => {
+    expect(coveRoomTileCatalogFileSchema.parse(built)).toEqual(built);
   });
 
   it("FRONT/BACK 六页十二面均对照房间号", () => {

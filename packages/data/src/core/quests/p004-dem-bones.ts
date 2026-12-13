@@ -1,5 +1,5 @@
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
-import demBones from "../../../normalized/corebox/dem_bones_distribution.json";
+import coreQuestCards from "../../../normalized/corebox/quest_cards.json";
 
 export const demBonesQuest = {
   id: "quest:p004",
@@ -14,5 +14,7 @@ export const demBonesQuest = {
   /** 任务卡 SPECIAL RULES：英雄须在区域内花费 2 行动拾取骨骸后目标房才算清理。 */
   objectiveRecoveryActions: 2 as const,
   objectiveRecoveryStepLabel: "拾取骨骸" as const,
-  distribution: roomDistributionSchema.parse(demBones),
+  distribution: roomDistributionSchema.parse(
+    coreQuestCards.cards.find((c) => c.id === "quest:p004")!.distribution,
+  ),
 } as const;

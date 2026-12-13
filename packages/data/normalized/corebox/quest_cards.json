@@ -21,6 +21,32 @@
     "{icon:6e6012866a} 2 {icon:ee1e8eadcd} 1"
    ],
    "specialRuleLines": [],
+   "distribution": {
+    "questId": "quest:p001",
+    "source": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf p1",
+    "counts": [
+     {
+      "kind": "empty",
+      "count": 2
+     },
+     {
+      "kind": "dark",
+      "count": 1
+     },
+     {
+      "kind": "curio",
+      "count": 2
+     },
+     {
+      "kind": "lair",
+      "count": 2
+     },
+     {
+      "kind": "trap",
+      "count": 1
+     }
+    ]
+   },
    "source": {
     "front": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf",
     "back": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_BACK.pdf",
@@ -46,6 +72,28 @@
     "{icon:6e6012866a} 3 {icon:ee1e8eadcd} 2"
    ],
    "specialRuleLines": [],
+   "distribution": {
+    "questId": "quest:p002",
+    "source": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf p2",
+    "counts": [
+     {
+      "kind": "empty",
+      "count": 2
+     },
+     {
+      "kind": "dark",
+      "count": 1
+     },
+     {
+      "kind": "lair",
+      "count": 3
+     },
+     {
+      "kind": "trap",
+      "count": 2
+     }
+    ]
+   },
    "source": {
     "front": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf",
     "back": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_BACK.pdf",
@@ -85,6 +133,32 @@
     "as the minimum Quest goal.",
     "Clearing Lairs awards 10 {icon:fb419f48c4} ."
    ],
+   "distribution": {
+    "questId": "quest:p003",
+    "source": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf p3",
+    "counts": [
+     {
+      "kind": "empty",
+      "count": 1
+     },
+     {
+      "kind": "curio",
+      "count": 2
+     },
+     {
+      "kind": "treasure",
+      "count": 1
+     },
+     {
+      "kind": "lair",
+      "count": 2
+     },
+     {
+      "kind": "trap",
+      "count": 2
+     }
+    ]
+   },
    "source": {
     "front": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf",
     "back": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_BACK.pdf",
@@ -128,6 +202,36 @@
     "Objective Rooms are cleared only",
     "if the bones have been collected."
    ],
+   "distribution": {
+    "questId": "quest:p004",
+    "source": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf p4",
+    "counts": [
+     {
+      "kind": "objective",
+      "count": 3
+     },
+     {
+      "kind": "empty",
+      "count": 1
+     },
+     {
+      "kind": "curio",
+      "count": 1
+     },
+     {
+      "kind": "treasure",
+      "count": 1
+     },
+     {
+      "kind": "lair",
+      "count": 1
+     },
+     {
+      "kind": "trap",
+      "count": 1
+     }
+    ]
+   },
    "source": {
     "front": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf",
     "back": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_BACK.pdf",
@@ -161,6 +265,32 @@
     "When spawning Monsters in Curio",
     "Rooms, draw 1 Level 2 Monster."
    ],
+   "distribution": {
+    "questId": "quest:p005",
+    "source": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf p5",
+    "counts": [
+     {
+      "kind": "empty",
+      "count": 2
+     },
+     {
+      "kind": "dark",
+      "count": 1
+     },
+     {
+      "kind": "curio",
+      "count": 3
+     },
+     {
+      "kind": "treasure",
+      "count": 1
+     },
+     {
+      "kind": "trap",
+      "count": 1
+     }
+    ]
+   },
    "source": {
     "front": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf",
     "back": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_BACK.pdf",
@@ -199,6 +329,28 @@
     "you start the Quest; you won’t use",
     "them during other encounters."
    ],
+   "distribution": {
+    "questId": "quest:p006",
+    "source": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf p6",
+    "counts": [
+     {
+      "kind": "objective",
+      "count": 3
+     },
+     {
+      "kind": "dark",
+      "count": 2
+     },
+     {
+      "kind": "curio",
+      "count": 2
+     },
+     {
+      "kind": "lair",
+      "count": 1
+     }
+    ]
+   },
    "source": {
     "front": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf",
     "back": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_BACK.pdf",
@@ -223,6 +375,32 @@
     "{icon:6e6012866a} 2 {icon:ee1e8eadcd} 1"
    ],
    "specialRuleLines": [],
+   "distribution": {
+    "questId": "quest:p007",
+    "source": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf p7",
+    "counts": [
+     {
+      "kind": "dark",
+      "count": 1
+     },
+     {
+      "kind": "curio",
+      "count": 2
+     },
+     {
+      "kind": "treasure",
+      "count": 2
+     },
+     {
+      "kind": "lair",
+      "count": 2
+     },
+     {
+      "kind": "trap",
+      "count": 1
+     }
+    ]
+   },
    "source": {
     "front": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf",
     "back": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_BACK.pdf",
@@ -250,6 +428,28 @@
     "{icon:6e6012866a} 3 {icon:ee1e8eadcd} 2"
    ],
    "specialRuleLines": [],
+   "distribution": {
+    "questId": "quest:p008",
+    "source": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf p8",
+    "counts": [
+     {
+      "kind": "dark",
+      "count": 1
+     },
+     {
+      "kind": "curio",
+      "count": 2
+     },
+     {
+      "kind": "lair",
+      "count": 3
+     },
+     {
+      "kind": "trap",
+      "count": 2
+     }
+    ]
+   },
    "source": {
     "front": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf",
     "back": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_BACK.pdf",
@@ -281,6 +481,28 @@
     "In Objective Rooms, spawn",
     "1 Bone Bearer (Level III)"
    ],
+   "distribution": {
+    "questId": "quest:p009",
+    "source": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf p9",
+    "counts": [
+     {
+      "kind": "objective",
+      "count": 3
+     },
+     {
+      "kind": "empty",
+      "count": 2
+     },
+     {
+      "kind": "curio",
+      "count": 1
+     },
+     {
+      "kind": "trap",
+      "count": 2
+     }
+    ]
+   },
    "source": {
     "front": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf",
     "back": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_BACK.pdf",
@@ -326,6 +548,32 @@
     "{icon:700c7def3e} 3 at the start of the quest; you",
     "will not use it in other meetings."
    ],
+   "distribution": {
+    "questId": "quest:p010",
+    "source": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf p10",
+    "counts": [
+     {
+      "kind": "objective",
+      "count": 3
+     },
+     {
+      "kind": "dark",
+      "count": 2
+     },
+     {
+      "kind": "curio",
+      "count": 1
+     },
+     {
+      "kind": "treasure",
+      "count": 1
+     },
+     {
+      "kind": "trap",
+      "count": 1
+     }
+    ]
+   },
    "source": {
     "front": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf",
     "back": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_BACK.pdf",
@@ -364,6 +612,28 @@
     "light them up (in addition to its",
     "standard effect) and clear them."
    ],
+   "distribution": {
+    "questId": "quest:p011",
+    "source": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf p11",
+    "counts": [
+     {
+      "kind": "dark",
+      "count": 3
+     },
+     {
+      "kind": "curio",
+      "count": 2
+     },
+     {
+      "kind": "lair",
+      "count": 2
+     },
+     {
+      "kind": "trap",
+      "count": 1
+     }
+    ]
+   },
    "source": {
     "front": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf",
     "back": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_BACK.pdf",
@@ -402,6 +672,17 @@
     "Rooms and randomize non-",
     "Objective rooms for the rest."
    ],
+   "distribution": {
+    "questId": "quest:p012",
+    "source": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf p12",
+    "counts": [
+     {
+      "kind": "empty",
+      "count": 3
+     }
+    ],
+    "randomizeNonObjective": 5
+   },
    "source": {
     "front": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf",
     "back": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_BACK.pdf",
@@ -438,6 +719,32 @@
     "a Bone Captain who has",
     "+20 Life and +2 Dodge"
    ],
+   "distribution": {
+    "questId": "quest:p013",
+    "source": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf p13",
+    "counts": [
+     {
+      "kind": "objective",
+      "count": 3
+     },
+     {
+      "kind": "empty",
+      "count": 1
+     },
+     {
+      "kind": "dark",
+      "count": 1
+     },
+     {
+      "kind": "curio",
+      "count": 1
+     },
+     {
+      "kind": "trap",
+      "count": 2
+     }
+    ]
+   },
    "source": {
     "front": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf",
     "back": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_BACK.pdf",
@@ -471,6 +778,36 @@
     "Whenever an Unholy Monster is",
     "spawned, Heroes suffer {icon:1a8139fc55} +1 each."
    ],
+   "distribution": {
+    "questId": "quest:p014",
+    "source": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf p14",
+    "counts": [
+     {
+      "kind": "empty",
+      "count": 1
+     },
+     {
+      "kind": "dark",
+      "count": 1
+     },
+     {
+      "kind": "curio",
+      "count": 2
+     },
+     {
+      "kind": "treasure",
+      "count": 1
+     },
+     {
+      "kind": "lair",
+      "count": 2
+     },
+     {
+      "kind": "trap",
+      "count": 1
+     }
+    ]
+   },
    "source": {
     "front": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf",
     "back": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_BACK.pdf",
@@ -502,6 +839,28 @@
     "Do not spawn any",
     "Level 1 Monsters in Lairs"
    ],
+   "distribution": {
+    "questId": "quest:p015",
+    "source": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf p15",
+    "counts": [
+     {
+      "kind": "dark",
+      "count": 2
+     },
+     {
+      "kind": "treasure",
+      "count": 1
+     },
+     {
+      "kind": "lair",
+      "count": 3
+     },
+     {
+      "kind": "trap",
+      "count": 2
+     }
+    ]
+   },
    "source": {
     "front": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf",
     "back": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_BACK.pdf",
@@ -532,6 +891,36 @@
     "Shuffling Horror will prevent the",
     "Ancestor using its 2nd Form."
    ],
+   "distribution": {
+    "questId": "quest:p016",
+    "source": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf p16",
+    "counts": [
+     {
+      "kind": "objective",
+      "count": 1
+     },
+     {
+      "kind": "empty",
+      "count": 3
+     },
+     {
+      "kind": "dark",
+      "count": 3
+     },
+     {
+      "kind": "curio",
+      "count": 3
+     },
+     {
+      "kind": "lair",
+      "count": 3
+     },
+     {
+      "kind": "trap",
+      "count": 3
+     }
+    ]
+   },
    "source": {
     "front": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf",
     "back": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_BACK.pdf",
@@ -565,6 +954,36 @@
     "Templar Warlord will prevent the",
     "Ancestor using its 1st Form."
    ],
+   "distribution": {
+    "questId": "quest:p017",
+    "source": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf p17",
+    "counts": [
+     {
+      "kind": "objective",
+      "count": 1
+     },
+     {
+      "kind": "empty",
+      "count": 3
+     },
+     {
+      "kind": "dark",
+      "count": 3
+     },
+     {
+      "kind": "curio",
+      "count": 3
+     },
+     {
+      "kind": "lair",
+      "count": 3
+     },
+     {
+      "kind": "trap",
+      "count": 3
+     }
+    ]
+   },
    "source": {
     "front": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf",
     "back": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_BACK.pdf",
@@ -597,6 +1016,36 @@
     "Cell Stalk) will prevent the Ancestor",
     "using its Gestating Heart form."
    ],
+   "distribution": {
+    "questId": "quest:p018",
+    "source": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf p18",
+    "counts": [
+     {
+      "kind": "objective",
+      "count": 1
+     },
+     {
+      "kind": "empty",
+      "count": 3
+     },
+     {
+      "kind": "dark",
+      "count": 3
+     },
+     {
+      "kind": "curio",
+      "count": 3
+     },
+     {
+      "kind": "lair",
+      "count": 3
+     },
+     {
+      "kind": "trap",
+      "count": 3
+     }
+    ]
+   },
    "source": {
     "front": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf",
     "back": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_BACK.pdf",
@@ -629,6 +1078,40 @@
     "can’t return to the Hamlet",
     "before you defeat the Boss!"
    ],
+   "distribution": {
+    "questId": "quest:p019",
+    "source": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf p19",
+    "counts": [
+     {
+      "kind": "objective",
+      "count": 1
+     },
+     {
+      "kind": "empty",
+      "count": 1
+     },
+     {
+      "kind": "dark",
+      "count": 2
+     },
+     {
+      "kind": "curio",
+      "count": 1
+     },
+     {
+      "kind": "treasure",
+      "count": 1
+     },
+     {
+      "kind": "lair",
+      "count": 1
+     },
+     {
+      "kind": "trap",
+      "count": 1
+     }
+    ]
+   },
    "source": {
     "front": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf",
     "back": "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_BACK.pdf",

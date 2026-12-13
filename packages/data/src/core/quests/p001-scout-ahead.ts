@@ -1,5 +1,5 @@
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
-import scout from "../../../normalized/corebox/scout_ahead_distribution.json";
+import coreQuestCards from "../../../normalized/corebox/quest_cards.json";
 
 export const scoutAheadQuest = {
   id: "quest:p001",
@@ -9,5 +9,7 @@ export const scoutAheadQuest = {
   roomsPerXp: 2,
   maxRooms: 6,
   expeditionRegion: "ruins" as const,
-  distribution: roomDistributionSchema.parse(scout),
+  distribution: roomDistributionSchema.parse(
+    coreQuestCards.cards.find((c) => c.id === "quest:p001")!.distribution,
+  ),
 } as const;

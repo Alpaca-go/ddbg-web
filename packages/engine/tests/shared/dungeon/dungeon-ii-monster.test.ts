@@ -1,6 +1,6 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { expect, it } from "vitest";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../data/normalized/corebox/clear_the_path_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import trinkets from "../../../../data/normalized/corebox/trinket.json";
 import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
 import { RUINS_DL2_APPROVED_HIGHER_COMBAT_IDS } from "../../../../data/src/core/monsters/ruins-pool-admission.build";
@@ -16,6 +16,7 @@ import { resolveMonsterSkill } from "../../../src/shared/core/monster-skill";
 import { createBattleState } from "../../../src/shared/battle/battle";
 import type { BattleEntity } from "../../../src/shared/battle/battle";
 import { nextBattleRoll } from "../../../src/shared/dungeon/encounter";
+const distribution = questDistributionById("quest:p007");
 
 const spearman = sources.catalog.monsters.find((c) => c.id === "monster_medium:p013")!;
 const higherTrinkets = createTrinketPool(normalizedTrinketFileSchema.parse(trinkets).cards, 2);

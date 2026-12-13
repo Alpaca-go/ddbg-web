@@ -17,6 +17,21 @@ export function expeditionRegionForQuestId(questId: string | undefined): Expedit
   return "ruins";
 }
 
+/** 结合任务卡与怪物池来源识别出征区域（含最暗地牢）。 */
+export function readDungeonExpeditionRegion(
+  d: Pick<DungeonState, "questDistribution" | "monsterPool">,
+): "ruins" | "weald" | "cove" | "warrens" | "darkestDungeon" {
+  const quest = basicQuests.find((q) => q.id === d.questDistribution?.questId);
+  const questRegion =
+    (quest as { readonly expeditionRegion?: string } | undefined)?.expeditionRegion ??
+    quest?.expeditionRegion;
+  if (questRegion === "darkestDungeon") return "darkestDungeon";
+  if (questRegion === "weald" || d.monsterPool?.location === "weald") return "weald";
+  if (questRegion === "cove" || d.monsterPool?.location === "cove") return "cove";
+  if (questRegion === "warrens" || d.monsterPool?.location === "warrens") return "warrens";
+  return "ruins";
+}
+
 export function readExpeditionRoomRegion(
   d: Pick<
     DungeonState,

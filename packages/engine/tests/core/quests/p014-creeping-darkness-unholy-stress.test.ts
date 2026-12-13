@@ -1,6 +1,6 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import creepingDarkness from "../../../../data/normalized/corebox/creeping_darkness_distribution.json";
 import {
   createBattleState,
   type BattleEntity,
@@ -13,6 +13,7 @@ import {
   applyCreepingDarknessUnholySpawnStress,
   CREEPING_DARKNESS_III_QUEST_ID,
 } from "../../../src/core/quests/p014-creeping-darkness-unholy-stress";
+const creepingDarkness = questDistributionById("quest:p014");
 
 function cards<T>(file: string): T[] {
   return JSON.parse(

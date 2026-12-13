@@ -27,11 +27,11 @@ pnpm --filter @ddbg/pipeline normalize
 
 ## Cove 板块
 
-`room_tile_catalog.json` 登记 12 面板块的印刷身份和房间关联。`room_tile_geometry.json` 发布已核准的区域、邻接、部署和战利品资料。运行时按正式房间入口校验几何与部署。 [Cove 开发计划](../../../docs/plans/cove-development-plan.md)
+`room_tile_geometry.json` 登记 12 面板块的印刷身份、房间关联与已核准的区域、邻接、部署和战利品资料。运行时按正式房间入口校验几何与部署。 [Cove 开发计划](../../../docs/plans/cove-development-plan.md)
 
 ## Cove 怪物与地点牌堆
 
-`monster_medium.json`、`monster_large.json` 发布 I 级普通怪物目录。`monster_medium_higher.json`、`monster_large_higher.json` 发布 II／III 级普通怪物目录。四份文件沿用 `ddbg-normalized-v0`。出征按等级与内容包从核准目录重建实例，指定怪物、Boss 与专属召唤物各按对应出征入口接入。
+`monster_medium.json`、`monster_large.json` 合并发布 I–III 级普通怪物目录（与 Core / Warrens 同为两文件结构），沿用 `ddbg-normalized-v0`。出征按等级与内容包从核准目录重建实例，指定怪物、Boss 与专属召唤物各按对应出征入口接入。
 
 ## Cove 任务
 

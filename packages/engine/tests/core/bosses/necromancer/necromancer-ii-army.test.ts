@@ -1,6 +1,6 @@
+import { questDistributionById } from "../../../../../data/src/shared/quests/basic-quests";
 import { beforeEach, describe, expect, it } from "vitest";
-import { questMapP001 as layout } from "../../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../../data/normalized/corebox/clear_the_path_distribution.json";
+import { questMapP001 as layout } from "../../../../../data/tests/helpers/quest-map-p001";
 import { createDungeonSandbox } from "../../../../src/shared/dungeon/dungeon";
 import { applyCommand, type Command, type GameState } from "../../../../src/shared/core/command";
 import { coreParty, coreQuestSources as sources } from "../../../helpers/core-quest";
@@ -9,6 +9,7 @@ import {
   ensureNecromancerIIBossScriptRegistered,
   NECROMANCER_II_SCRIPT_ID,
 } from "../../../../src/core/bosses/necromancer/necromancer-ii";
+const distribution = questDistributionById("quest:p007");
 
 function setup(seed = 3): GameState {
   const heroes = coreParty.map((hero, i) => {

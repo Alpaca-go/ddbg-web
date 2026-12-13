@@ -1,4 +1,4 @@
-import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
+import { readDungeonExpeditionRegion } from "../../shared/dungeon/expedition-room-catalog";
 import type { BattleSetup } from "../../shared/battle/battle";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import type { WealdRoomTile } from "../../../../data/src/weald/tiles/room-tile-geometry";
@@ -8,20 +8,6 @@ import {
   necroticFungusEntitiesForTile,
 } from "../quests/necrotic-fungus";
 import { wealdPackSelected, wealdRoomTileBattleAreas } from "../mechanics";
-
-/** 与怪物池校验一致；步骤 5 任务未登记时可用 monsterPool.location 识别 Weald 出征（步骤 2 目录接线）。 */
-export function readDungeonExpeditionRegion(
-  d: Pick<DungeonState, "questDistribution" | "monsterPool">,
-): "ruins" | "weald" | "darkestDungeon" {
-  const quest = basicQuests.find((q) => q.id === d.questDistribution?.questId);
-  const questRegion =
-    (quest as { readonly expeditionRegion?: string } | undefined)?.expeditionRegion ??
-    quest?.expeditionRegion;
-  if (questRegion === "darkestDungeon") return "darkestDungeon";
-  if (questRegion === "weald") return "weald";
-  if (d.monsterPool?.location === "weald") return "weald";
-  return "ruins";
-}
 
 export function wealdBattleCreationEnabled(
   d: Pick<DungeonState, "contentPacks" | "questDistribution" | "monsterPool">,

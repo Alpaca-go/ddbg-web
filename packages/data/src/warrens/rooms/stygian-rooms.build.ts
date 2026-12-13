@@ -141,7 +141,7 @@ export function buildWarrensStygianRooms(raw: RawFile) {
           copies: 1 as const,
           ...identity,
           printedLines: lines,
-          verifiedEffect: {
+          reviewedEffect: {
             summary,
             runtimeReady: true,
             effectAreaBinding: "confirmed",

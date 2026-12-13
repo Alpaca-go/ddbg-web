@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
 
 export const QUEST_FRONT = "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_FRONT.pdf";
 export const QUEST_BACK = "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70_120_quests_BACK.pdf";
@@ -14,6 +15,7 @@ export const questCardsSchema = z
           restPoints: z.int().positive(),
           printedLines: z.array(z.string()).min(1),
           specialRuleLines: z.array(z.string()),
+          distribution: roomDistributionSchema,
           source: z.strictObject({
             front: z.literal(QUEST_FRONT),
             back: z.literal(QUEST_BACK),

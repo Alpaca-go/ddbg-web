@@ -1,10 +1,5 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { expect, it } from "vitest";
-import demBones from "../../../../data/normalized/corebox/dem_bones_distribution.json";
-import risingThreat from "../../../../data/normalized/corebox/rising_threat_distribution.json";
-import creepingDarkness from "../../../../data/normalized/corebox/creeping_darkness_distribution.json";
-import forwardCamps from "../../../../data/normalized/corebox/forward_camps_distribution.json";
-import weAreTheFlame from "../../../../data/normalized/corebox/we_are_the_flame_distribution.json";
-import faceTheThreat from "../../../../data/normalized/corebox/face_the_threat_distribution.json";
 import { roomDistributionTokenTotal } from "../../../../data/src/shared/quests/dungeon-layout";
 import {
   asQuestMapPairingQuest,
@@ -16,6 +11,12 @@ import {
   bossFlatQuestSummarySchema,
   standardBasicQuestSummarySchema,
 } from "../../../../data/src/shared/quest-summary";
+const demBones = questDistributionById("quest:p004");
+const risingThreat = questDistributionById("quest:p005");
+const creepingDarkness = questDistributionById("quest:p014");
+const forwardCamps = questDistributionById("quest:p012");
+const weAreTheFlame = questDistributionById("quest:p016");
+const faceTheThreat = questDistributionById("quest:p019");
 
 const GOLDEN: Record<
   string,

@@ -4,8 +4,8 @@ import {
   warrensRoomFileSchema,
   type WarrensBossRoomCard,
 } from "../../../../data/src/warrens/rooms/room";
-import { POISONOUS_WATERS } from "../../../../data/src/warrens/rooms/swine-prince-room";
-import { BARRICADES } from "../../../../data/src/warrens/rooms/brigand-vvulf-room";
+import { POISONOUS_WATERS } from "../../../../data/src/warrens/bosses/swine-prince/swine-prince-room";
+import { BARRICADES } from "../../../../data/src/warrens/bosses/vvulf/vvulf-room";
 import { vvulfIContent } from "../../../../data/src/warrens/bosses/vvulf/vvulf";
 import { warrensRoomTileGeometryFileSchema } from "../../../../data/src/warrens/tiles/room-tile-geometry";
 import { finishDeployedBossBattle } from "../../core/bosses/boss-finish";
@@ -253,7 +253,7 @@ function deployWarrensBossBattle(
     !warrensBossObjectiveMatches(state, boss) ||
     !activeValid ||
     !room ||
-    (boss.room !== "room:warrens:11" && !room.verifiedEffect?.runtimeReady) ||
+    (boss.room !== "room:warrens:11" && !room.reviewedEffect?.runtimeReady) ||
     !tile?.geometryVerified ||
     tile.deployment.printReview !== "verified" ||
     tile.unresolvedMarkers.length ||

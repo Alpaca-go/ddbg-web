@@ -1,6 +1,6 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { expect, it } from "vitest";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import rawCurios from "../../../../data/normalized/corebox/curio.json";
 import rawStats from "../../../../data/normalized/corebox/hero_stat.json";
 import diseases from "../../../../data/normalized/corebox/disease.json";
@@ -18,6 +18,7 @@ import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
 import { createLootState } from "../../../src/shared/trinkets/loot";
 import { resolveSeededHeroHealth } from "../../../src/core/heroes/hero-health";
+const distribution = questDistributionById("quest:p001");
 
 const cards = curioFileSchema.parse(rawCurios).cards;
 const stats = normalizedHeroStatFileSchema.parse(rawStats)

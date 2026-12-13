@@ -1,11 +1,12 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { describe, expect, it } from "vitest";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../data/normalized/corebox/fundraiser_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
 import { canLeaveDungeon } from "../../../src/shared/dungeon/dungeon-exit";
 import { dungeonQuestSummarySchema } from "../../../../data/src/shared/quest-summary";
+const distribution = questDistributionById("quest:p003");
 
 function setup(gold = 80, cleared = true): GameState {
   const s = createDungeonSandbox(1, layout, distribution);

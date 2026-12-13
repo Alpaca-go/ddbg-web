@@ -1,8 +1,7 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { beforeAll, expect, it } from "vitest";
 import { ruinsMonsterPoolThrough } from "../../../../data/src/core/monsters/monster-pool";
-import reduceDistribution from "../../../../data/normalized/corebox/reduce_to_rubble_distribution.json";
 import { savedCommandSchema } from "../../../../data/src/shared/quest-save";
-import clearDistribution from "../../../../data/normalized/corebox/clear_the_path_distribution.json";
 import {
   basicQuests,
   questsForCampaignLevel,
@@ -14,6 +13,8 @@ import { naturalAbbeyQuest } from "../../helpers/abbey-quest";
 import { naturalHamletStart } from "../../helpers/guild-quest";
 import { coreQuestSources } from "../../helpers/core-quest";
 import { loadQuestSave } from "../../../src/shared/quest/quest-save";
+const reduceDistribution = questDistributionById("quest:p008");
+const clearDistribution = questDistributionById("quest:p007");
 
 let baseline: ReturnType<typeof naturalHamletStart>;
 beforeAll(() => {

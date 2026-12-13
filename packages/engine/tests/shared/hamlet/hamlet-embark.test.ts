@@ -1,9 +1,9 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { beforeAll, expect, it } from "vitest";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import { nextProvisionFace } from "../../../src/shared/trinkets/loot";
 import { naturalAbbeyQuest } from "../../helpers/abbey-quest";
 import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
@@ -13,6 +13,7 @@ import {
   applyTemporarySkillUpgrades,
   restoreTemporarySkillUpgrades,
 } from "../../../src/shared/hamlet/hamlet-embark";
+const distribution = questDistributionById("quest:p001");
 
 let baseline: ReturnType<typeof naturalAbbeyQuest>;
 beforeAll(() => {

@@ -1,12 +1,13 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { beforeAll, expect, it } from "vitest";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import { ownedHeroSkills } from "../../../src/core/heroes/hero-loadout";
 import { coreQuestSources } from "../../helpers/core-quest";
 import { guildQuest } from "../../helpers/guild-quest";
+const distribution = questDistributionById("quest:p001");
 
 let baseline: ReturnType<typeof guildQuest>;
 beforeAll(() => {

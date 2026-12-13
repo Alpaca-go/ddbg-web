@@ -3,7 +3,7 @@ import printed from "../../../../normalized/extension/warrens/swine_prince_highe
 import { warrensSwinePrinceIContentSchema } from "./swine-prince";
 
 export const warrensSwinePrinceHigherContentSchema = z.strictObject({
-  schema: z.literal("ddbg-warrens-swine-prince-higher-v0"),
+  schema: z.literal("ddbg-warrens-swine-prince-higher-v1"),
   combatReady: z.literal(true),
   runtimeReady: z.literal(true),
   sources: warrensSwinePrinceIContentSchema.shape.sources,

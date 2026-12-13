@@ -1,15 +1,16 @@
+import { questDistributionById } from "../../../../packages/data/src/shared/quests/basic-quests";
 import type { DungeonState } from "@ddbg/engine";
 import { createDungeonSandbox, createTrinketPool } from "@ddbg/engine";
 import { battleData } from "virtual:battle-data";
-import distribution from "../../../../packages/data/normalized/corebox/scout_ahead_distribution.json";
-import wipeDistribution from "../../../../packages/data/normalized/corebox/wipe_em_out_distribution.json";
-import fundraiserDistribution from "../../../../packages/data/normalized/corebox/fundraiser_distribution.json";
 import {
   roomDistributionSchema,
   roomDistributionTokenTotal,
 } from "../../../../packages/data/src/shared/quests/dungeon-layout";
 import { coreMonsterPool, coreRooms, coreTrinkets, curios, layouts } from "./dungeon-data";
 import type { Fixture } from "./fixture-types";
+const distribution = questDistributionById("quest:p001");
+const wipeDistribution = questDistributionById("quest:p002");
+const fundraiserDistribution = questDistributionById("quest:p003");
 
 export type { Fixture };
 

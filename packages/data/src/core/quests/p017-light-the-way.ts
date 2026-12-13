@@ -1,5 +1,5 @@
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
-import lightTheWay from "../../../normalized/corebox/light_the_way_distribution.json";
+import coreQuestCards from "../../../normalized/corebox/quest_cards.json";
 
 export const lightTheWayQuest = {
   id: "quest:p017",
@@ -9,5 +9,7 @@ export const lightTheWayQuest = {
   flatXp: 3 as const,
   expeditionRegion: "darkestDungeon" as const,
   bossQuest: true as const,
-  distribution: roomDistributionSchema.parse(lightTheWay),
+  distribution: roomDistributionSchema.parse(
+    coreQuestCards.cards.find((c) => c.id === "quest:p017")!.distribution,
+  ),
 } as const;

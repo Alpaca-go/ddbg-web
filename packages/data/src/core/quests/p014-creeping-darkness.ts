@@ -1,5 +1,5 @@
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
-import creepingDarkness from "../../../normalized/corebox/creeping_darkness_distribution.json";
+import coreQuestCards from "../../../normalized/corebox/quest_cards.json";
 
 export const creepingDarknessQuest = {
   id: "quest:p014",
@@ -9,5 +9,7 @@ export const creepingDarknessQuest = {
   roomsPerXp: 2,
   maxRooms: 6,
   expeditionRegion: "ruins" as const,
-  distribution: roomDistributionSchema.parse(creepingDarkness),
+  distribution: roomDistributionSchema.parse(
+    coreQuestCards.cards.find((c) => c.id === "quest:p014")!.distribution,
+  ),
 } as const;

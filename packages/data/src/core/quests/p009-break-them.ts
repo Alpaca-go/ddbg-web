@@ -1,5 +1,5 @@
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
-import breakThem from "../../../normalized/corebox/break_them_distribution.json";
+import coreQuestCards from "../../../normalized/corebox/quest_cards.json";
 
 export const breakThemQuest = {
   id: "quest:p009",
@@ -9,5 +9,7 @@ export const breakThemQuest = {
   roomsPerXp: 1,
   maxRooms: 3,
   expeditionRegion: "ruins" as const,
-  distribution: roomDistributionSchema.parse(breakThem),
+  distribution: roomDistributionSchema.parse(
+    coreQuestCards.cards.find((c) => c.id === "quest:p009")!.distribution,
+  ),
 } as const;

@@ -1,7 +1,6 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { describe, expect, it } from "vitest";
-import forwardCamps from "../../../../data/normalized/corebox/forward_camps_distribution.json";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import scoutDistribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import { forwardCampsQuestSummarySchema } from "../../../../data/src/shared/quest-summary";
 import { roomDistributionSchema } from "../../../../data/src/shared/quests/dungeon-layout";
 import { applyCommand } from "../../../src/shared/core/command";
@@ -12,6 +11,8 @@ import {
 } from "../../../src/shared/dungeon/dungeon-forward-camp";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import { expandRoomDistributionForEmbark } from "../../../src/shared/core/room-distribution-expand";
+const forwardCamps = questDistributionById("quest:p012");
+const scoutDistribution = questDistributionById("quest:p001");
 
 function forwardCampsReady(position = "G"): GameState {
   const template = roomDistributionSchema.parse(forwardCamps);

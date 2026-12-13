@@ -1,3 +1,4 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { nextBattleRoll } from "../../../src/shared/dungeon/encounter";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty } from "../../helpers/core-quest";
@@ -10,10 +11,7 @@ import {
 import rawCurios from "../../../../data/normalized/corebox/curio.json";
 import { curioFileSchema } from "../../../../data/src/shared/curios/curio";
 import { expect, it } from "vitest";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
-import wipeDistribution from "../../../../data/normalized/corebox/wipe_em_out_distribution.json";
-import fundraiserDistribution from "../../../../data/normalized/corebox/fundraiser_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import rooms from "../../../../data/normalized/corebox/room.json";
 import pool from "../../../../data/normalized/corebox/monster_pool.json";
 import statsFile from "../../../../data/normalized/corebox/hero_stat.json";
@@ -59,6 +57,9 @@ import { readRoomTile } from "../../../src/shared/core/room-tile-selection";
 import { endAfterCasualties } from "../../../src/shared/dungeon/encounter";
 import { replacementHeroCandidates } from "../../../src/core/heroes/hero-death-estate";
 import { hallAscensionFixture } from "../../helpers/hall-ascension";
+const distribution = questDistributionById("quest:p001");
+const wipeDistribution = questDistributionById("quest:p002");
+const fundraiserDistribution = questDistributionById("quest:p003");
 
 const stats = normalizedHeroStatFileSchema
   .parse(statsFile)

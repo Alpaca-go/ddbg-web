@@ -46,7 +46,7 @@ describe("Warrens 十二张房间（九普通房 + 三 Boss 房）", () => {
   it("九张普通房均发布房间效果和区域绑定", () => {
     const normal = built.cards.filter((c) => !c.boss);
     for (const card of normal) {
-      expect(card.verifiedEffect).toMatchObject({
+      expect(card.reviewedEffect).toMatchObject({
         runtimeReady: true,
         effectAreaBinding: "confirmed",
       });
@@ -54,24 +54,24 @@ describe("Warrens 十二张房间（九普通房 + 三 Boss 房）", () => {
     }
     const room1 = normal.find((c) => c.number === 1)!;
     expect(room1.name).toBe("Putrid Cellar");
-    expect(room1.verifiedEffect?.summary).toContain("补给");
+    expect(room1.reviewedEffect?.summary).toContain("补给");
     expect(room1.printedLines.join(" ")).not.toMatch(/suffer \+1/);
     const room5 = normal.find((c) => c.number === 5)!;
-    expect(room5.verifiedEffect?.summary).toContain("Putrid Sewerage");
-    expect(room5.verifiedEffect?.summary).toContain("Shinies");
+    expect(room5.reviewedEffect?.summary).toContain("Putrid Sewerage");
+    expect(room5.reviewedEffect?.summary).toContain("Shinies");
   });
 
   it("三张 Boss 房与印刷 BOSS 标签、效果及 I 级 Boss 部署板块一致", () => {
     const raw = rawFileSchema.parse(read("extract/extension/warrens/raw/room.json"));
     const out = buildWarrensRooms(raw);
     const boss = out.cards.filter((c) => c.boss);
-    expect(boss[0]?.verifiedEffect?.summary).toContain("Poisonous Waters");
-    expect(boss[0]?.verifiedEffect).toMatchObject({
+    expect(boss[0]?.reviewedEffect?.summary).toContain("Poisonous Waters");
+    expect(boss[0]?.reviewedEffect).toMatchObject({
       runtimeReady: true,
       effectAreaBinding: "confirmed",
     });
-    expect(boss[1]?.verifiedEffect).toBeNull();
-    expect(boss[2]?.verifiedEffect).toMatchObject({
+    expect(boss[1]?.reviewedEffect).toBeNull();
+    expect(boss[2]?.reviewedEffect).toMatchObject({
       summary: expect.stringContaining("［Wound］"),
       runtimeReady: true,
       effectAreaBinding: "confirmed",

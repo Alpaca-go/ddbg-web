@@ -1,4 +1,4 @@
-import disarmThem from "../../../normalized/extension/warrens/disarm_them_distribution.json";
+import warrensQuestCards from "../../../normalized/extension/warrens/quest_cards.json";
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
 
 export const disarmThemQuest = {
@@ -11,5 +11,7 @@ export const disarmThemQuest = {
   expeditionRegion: "warrens" as const,
   setAsideRoomCardId: "room:warrens:06" as const,
   objectiveMonsterLocation: "warrens" as const,
-  distribution: roomDistributionSchema.parse(disarmThem),
+  distribution: roomDistributionSchema.parse(
+    warrensQuestCards.cards.find((c) => c.id === "quest:warrens:p005")!.distribution,
+  ),
 } as const;

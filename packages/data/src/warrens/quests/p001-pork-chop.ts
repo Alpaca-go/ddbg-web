@@ -1,4 +1,4 @@
-import porkChop from "../../../normalized/extension/warrens/pork_chop_distribution.json";
+import warrensQuestCards from "../../../normalized/extension/warrens/quest_cards.json";
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
 
 export const porkChopQuest = {
@@ -9,5 +9,7 @@ export const porkChopQuest = {
   roomsPerXp: 1,
   maxRooms: 3,
   expeditionRegion: "warrens" as const,
-  distribution: roomDistributionSchema.parse(porkChop),
+  distribution: roomDistributionSchema.parse(
+    warrensQuestCards.cards.find((c) => c.id === "quest:warrens:p001")!.distribution,
+  ),
 } as const;

@@ -12,16 +12,16 @@ const raw = rawFileSchema.parse(
 const built = buildWarrensPunchboard(raw);
 
 describe("Warrens punchboard 规范化（MG_DD_04）", () => {
-  it("单张冲压板、四枚双面立牌组件；几何未核准", () => {
+  it("单张冲压板、四枚双面立牌组件；几何已核准且无待审项", () => {
     expect(warrensPunchboardFileSchema.parse(built)).toEqual(built);
     expect(built.sheet.id).toBe("punchboard:warrens:p001");
-    expect(built.sheet.geometryVerified).toBe(false);
+    expect(built.sheet.geometryVerified).toBe(true);
     expect(built.components).toHaveLength(4);
     for (const row of built.components) {
-      expect(row.geometryVerified).toBe(false);
+      expect(row.geometryVerified).toBe(true);
       expect(row.kind).toBe("hero_standee");
       expect(cardContentPack({ id: row.id })).toBe("warrens");
-      expect(row.pendingReview[0]).toMatch(/Rubine bbox 待印核/);
+      expect(row.pendingReview).toEqual([]);
     }
     expect(new Set(built.components.map((c) => c.hero))).toEqual(new Set(["LEPER", "ANTIQUARIAN"]));
   });

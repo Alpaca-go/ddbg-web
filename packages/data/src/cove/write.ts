@@ -5,7 +5,11 @@ import { rawFileSchema } from "../shared/extract/raw";
 import { buildCoveBossAbilities } from "./bosses/boss-abilities.build";
 import { buildCoveBossCombatCards } from "./bosses/boss-combat-cards.build";
 import { buildCoveCurios } from "./curios/curio.build";
-import { buildCoveHigherMonsters, buildCoveLevelOneMonsters } from "./monsters/monsters.build";
+import {
+  buildCoveHigherMonsters,
+  buildCoveLevelOneMonsters,
+  buildCoveNormalMonsters,
+} from "./monsters/monsters.build";
 import { buildCoveRooms } from "./rooms/room.build";
 import {
   buildCoveDrownedCrewHigherContent,
@@ -63,14 +67,6 @@ export function loadNormalizedCoveRoomTiles() {
   return buildCoveRoomTiles(tileRaw(), loadNormalizedCoveRooms().cards);
 }
 
-export function writeNormalizedCoveRoomTiles(
-  outputDir = path.join(DATA_ROOT, "normalized/extension/cove"),
-) {
-  const built = loadNormalizedCoveRoomTiles();
-  writeDataFiles(outputDir, { "room_tile_catalog.json": built });
-  return built;
-}
-
 export function loadNormalizedCoveRoomTileGeometry() {
   return buildCoveRoomTileGeometry();
 }
@@ -80,6 +76,28 @@ export function writeNormalizedCoveRoomTileGeometry(
 ) {
   const built = loadNormalizedCoveRoomTileGeometry();
   writeDataFiles(outputDir, { "room_tile_geometry.json": built });
+  return built;
+}
+
+export function loadNormalizedCoveNormalMonsters() {
+  const source = "extract/extension/cove";
+  return buildCoveNormalMonsters({
+    mediumRaw: rawFileSchema.parse(readDataJson(`${source}/raw/monster_medium.json`)),
+    largeRaw: rawFileSchema.parse(readDataJson(`${source}/raw/monster_large.json`)),
+    mediumParsed: readDataJson(`${source}/parsed/monster_medium.json`),
+    largeParsed: readDataJson(`${source}/parsed/monster_large.json`),
+    dictionary: loadIconDictionary(),
+  });
+}
+
+export function writeNormalizedCoveNormalMonsters(
+  outputDir = path.join(DATA_ROOT, "normalized/extension/cove"),
+) {
+  const built = loadNormalizedCoveNormalMonsters();
+  writeDataFiles(outputDir, {
+    "monster_medium.json": built.monster_medium,
+    "monster_large.json": built.monster_large,
+  });
   return built;
 }
 
@@ -94,17 +112,6 @@ export function loadNormalizedCoveLevelOneMonsters() {
   });
 }
 
-export function writeNormalizedCoveLevelOneMonsters(
-  outputDir = path.join(DATA_ROOT, "normalized/extension/cove"),
-) {
-  const built = loadNormalizedCoveLevelOneMonsters();
-  writeDataFiles(outputDir, {
-    "monster_medium.json": built.monster_medium,
-    "monster_large.json": built.monster_large,
-  });
-  return built;
-}
-
 export function loadNormalizedCoveHigherMonsters() {
   const source = "extract/extension/cove";
   return buildCoveHigherMonsters({
@@ -114,17 +121,6 @@ export function loadNormalizedCoveHigherMonsters() {
     largeParsed: readDataJson(`${source}/parsed/monster_large.json`),
     dictionary: loadIconDictionary(),
   });
-}
-
-export function writeNormalizedCoveHigherMonsters(
-  outputDir = path.join(DATA_ROOT, "normalized/extension/cove"),
-) {
-  const built = loadNormalizedCoveHigherMonsters();
-  writeDataFiles(outputDir, {
-    "monster_medium_higher.json": built.monster_medium,
-    "monster_large_higher.json": built.monster_large,
-  });
-  return built;
 }
 
 export function loadNormalizedCoveStygianRooms() {

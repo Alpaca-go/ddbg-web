@@ -1,7 +1,4 @@
-import {
-  biggerTroublesActive,
-  drawBiggerTroublesMonster,
-} from "../../warrens/bosses/flesh/bigger-troubles";
+import { biggerTroublesActive, drawBiggerTroublesMonster } from "../../warrens/bosses/encounter";
 import { drumsOfDoomLair, drumsOfDoomSpawn } from "../../warrens/quests/p015-drums-of-doom";
 import { alphaSwineLair, alphaSwineSpawn } from "../../warrens/quests/p012-alpha-swine";
 import { createRng } from "../core/rng";

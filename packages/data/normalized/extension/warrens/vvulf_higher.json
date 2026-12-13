@@ -1,5 +1,5 @@
 {
-  "schema": "ddbg-warrens-vvulf-higher-v0",
+  "schema": "ddbg-warrens-vvulf-higher-v1",
   "combatReady": true,
   "runtimeReady": true,
   "sources": {
@@ -11,8 +11,6 @@
   "cards": [
     {
       "level": 2,
-      "combatReady": true,
-      "runtimeReady": true,
       "faces": [
         {
           "role": "vvulf",
@@ -38,25 +36,25 @@
               "critDamage": 4,
               "accuracy": 11,
               "damage": 2,
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"],
               "effects": [
                 {
                   "kind": "stun",
                   "duration": 1
                 }
-              ],
-              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
+              ]
             },
             {
               "slot": 2,
               "name": "Tower Shield",
               "kind": "nonCombat",
+              "requiredStances": ["aggressive", "defensive", "ranged"],
               "selfEffects": [
                 {
                   "kind": "guard",
                   "duration": 1
                 }
-              ],
-              "requiredStances": ["aggressive", "defensive", "ranged"]
+              ]
             },
             {
               "slot": 3,
@@ -68,13 +66,13 @@
               "critDamage": 4,
               "accuracy": 11,
               "damage": 2,
+              "requiredStances": ["aggressive", "defensive", "ranged"],
               "effects": [
                 {
                   "kind": "stress",
                   "amount": 1
                 }
-              ],
-              "requiredStances": ["aggressive", "defensive", "ranged"]
+              ]
             }
           ],
           "stanceGroups": [
@@ -128,8 +126,6 @@
     },
     {
       "level": 3,
-      "combatReady": true,
-      "runtimeReady": true,
       "faces": [
         {
           "role": "vvulf",
@@ -155,25 +151,25 @@
               "critDamage": 6,
               "accuracy": 12,
               "damage": 3,
+              "requiredStances": ["aggressive", "defensive", "ranged", "support"],
               "effects": [
                 {
                   "kind": "stun",
                   "duration": 1
                 }
-              ],
-              "requiredStances": ["aggressive", "defensive", "ranged", "support"]
+              ]
             },
             {
               "slot": 2,
               "name": "Tower Shield",
               "kind": "nonCombat",
+              "requiredStances": ["aggressive", "defensive", "ranged"],
               "selfEffects": [
                 {
                   "kind": "guard",
                   "duration": 1
                 }
-              ],
-              "requiredStances": ["aggressive", "defensive", "ranged"]
+              ]
             },
             {
               "slot": 3,
@@ -185,13 +181,13 @@
               "critDamage": 6,
               "accuracy": 12,
               "damage": 3,
+              "requiredStances": ["aggressive", "defensive", "ranged"],
               "effects": [
                 {
                   "kind": "stress",
                   "amount": 1
                 }
-              ],
-              "requiredStances": ["aggressive", "defensive", "ranged"]
+              ]
             }
           ],
           "stanceGroups": [

@@ -1,5 +1,5 @@
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
-import patrolTheWoods from "../../../normalized/extension/weald/patrol_the_woods_distribution.json";
+import wealdQuestCards from "../../../normalized/extension/weald/quest_cards.json";
 
 export const patrolTheWoodsQuest = {
   id: "quest:weald:p005",
@@ -9,5 +9,7 @@ export const patrolTheWoodsQuest = {
   roomsPerXp: 2,
   maxRooms: 6,
   expeditionRegion: "weald" as const,
-  distribution: roomDistributionSchema.parse(patrolTheWoods),
+  distribution: roomDistributionSchema.parse(
+    wealdQuestCards.cards.find((c) => c.id === "quest:weald:p005")!.distribution,
+  ),
 } as const;

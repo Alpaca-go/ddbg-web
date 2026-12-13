@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { monsterMediumCardSchema } from "../../../src/shared/extract/parsed";
 import { buildWealdLevelOneMonsters } from "../../../src/weald/monsters/monsters.build";
 import { loadNormalizedWealdLevelOneMonsters } from "../../../src/weald/write";
-import { wealdLevelOneMonsterInput } from "./level-one-monster-input";
+import { wealdLevelOneMonsterInput } from "../../helpers/weald-level-one-monster-input";
 
 const built = loadNormalizedWealdLevelOneMonsters();
 

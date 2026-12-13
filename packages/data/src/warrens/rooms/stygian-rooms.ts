@@ -109,7 +109,7 @@ const ruleKinds = [
   "foulThrone",
 ] as const;
 
-const verifiedEffectSchema = z.strictObject({
+const reviewedEffectSchema = z.strictObject({
   summary: z.string().min(1),
   runtimeReady: z.literal(true),
   effectAreaBinding: z.literal("confirmed"),
@@ -124,7 +124,7 @@ const warrensStygianRoomCardSchema = z
     number: z.int().min(1).max(9),
     replacesCardId: z.string().regex(/^room:warrens:\d{2}$/),
     printedLines: z.array(z.string()).min(1),
-    verifiedEffect: verifiedEffectSchema,
+    reviewedEffect: reviewedEffectSchema,
     rule: warrensStygianRuleSchema,
     pendingReview: z.array(z.string()),
     source: z.strictObject({

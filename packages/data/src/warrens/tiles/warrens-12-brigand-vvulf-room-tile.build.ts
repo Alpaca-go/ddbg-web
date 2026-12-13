@@ -1,5 +1,5 @@
 import { areas, edges, orangeStar, tile } from "./room-tile-geometry-helpers.build";
-import { BARRICADES } from "../rooms/brigand-vvulf-room";
+import { BARRICADES } from "../bosses/vvulf/vvulf-room";
 
 export const warrens12RoomTile = tile({
   id: BARRICADES.tileId,

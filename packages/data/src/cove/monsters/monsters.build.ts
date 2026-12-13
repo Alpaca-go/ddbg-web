@@ -180,7 +180,7 @@ export function buildCoveLevelOneMonsters(input: {
   );
 }
 
-/** II／III 资料目录；独立 normalized 文件，不接出征或当地牌堆。 */
+/** II／III 资料目录。 */
 export function buildCoveHigherMonsters(input: {
   mediumRaw: RawFile;
   largeRaw: RawFile;
@@ -192,5 +192,26 @@ export function buildCoveHigherMonsters(input: {
     input,
     COVE_HIGHER_MONSTER_IDENTITIES.filter((entry) => entry.id.startsWith("monster_medium:")),
     COVE_HIGHER_MONSTER_IDENTITIES.filter((entry) => entry.id.startsWith("monster_large:")),
+  );
+}
+
+/** 合并发布 I–III 级 Cove 普通怪物（与 Core / Warrens 同为 monster_medium + monster_large 两文件）。 */
+export function buildCoveNormalMonsters(input: {
+  mediumRaw: RawFile;
+  largeRaw: RawFile;
+  mediumParsed: unknown;
+  largeParsed: unknown;
+  dictionary: IconDictionary;
+}) {
+  return buildCoveMonsterCatalog(
+    input,
+    [
+      ...withLevel(COVE_LEVEL_ONE_MONSTER_IDENTITIES, 1),
+      ...COVE_HIGHER_MONSTER_IDENTITIES.filter((entry) => entry.id.startsWith("monster_medium:")),
+    ],
+    [
+      ...withLevel(COVE_LEVEL_ONE_LARGE_IDENTITIES, 1),
+      ...COVE_HIGHER_MONSTER_IDENTITIES.filter((entry) => entry.id.startsWith("monster_large:")),
+    ],
   );
 }

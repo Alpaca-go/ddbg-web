@@ -1,5 +1,5 @@
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
-import bellyOfTheBeast from "../../../normalized/corebox/belly_of_the_beast_distribution.json";
+import coreQuestCards from "../../../normalized/corebox/quest_cards.json";
 
 export const bellyOfTheBeastQuest = {
   id: "quest:p018",
@@ -9,5 +9,7 @@ export const bellyOfTheBeastQuest = {
   flatXp: 3 as const,
   expeditionRegion: "darkestDungeon" as const,
   bossQuest: true as const,
-  distribution: roomDistributionSchema.parse(bellyOfTheBeast),
+  distribution: roomDistributionSchema.parse(
+    coreQuestCards.cards.find((c) => c.id === "quest:p018")!.distribution,
+  ),
 } as const;

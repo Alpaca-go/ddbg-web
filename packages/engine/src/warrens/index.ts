@@ -1,5 +1,8 @@
 import { approvedWarrensCombatCard } from "./monsters/monster-sources";
-import { experimentDepositGoal, trackExperimentDepositWounds } from "./rooms/experiment-deposit";
+import {
+  experimentDepositGoal,
+  trackExperimentDepositWounds,
+} from "./rooms/warrens-04-experiment-deposit-battle";
 import { registerBattlePackHooks } from "../shared/core/pack-hooks";
 import { registerEncounterPackHooks } from "../shared/core/encounter-pack-hooks";
 import { registerDungeonBattlePackHooks } from "../shared/core/dungeon-battle-pack-hooks";

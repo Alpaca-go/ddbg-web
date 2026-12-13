@@ -9,8 +9,8 @@ import {
   normalizeContentPacks,
   type ContentPackId,
 } from "../../../../data/src/shared/content-packs";
-import normalizedCoveMediumHigher from "../../../../data/normalized/extension/cove/monster_medium_higher.json";
-import normalizedCoveLargeHigher from "../../../../data/normalized/extension/cove/monster_large_higher.json";
+import normalizedCoveMediumHigher from "../../../../data/normalized/extension/cove/monster_medium.json";
+import normalizedCoveLargeHigher from "../../../../data/normalized/extension/cove/monster_large.json";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 
 /** R9–C1：II／III 同级通用 + 当地目录；当地 combatReady 仍为 false。 */

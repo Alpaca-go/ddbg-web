@@ -6,7 +6,7 @@ import {
 } from "../../../../../data/src/warrens/bosses/vvulf/vvulf-higher";
 import { getBossScript, registerBossScript } from "../../../core/bosses/registry";
 import { VVULF_II_SCRIPT_ID, VVULF_III_SCRIPT_ID } from "./script-ids";
-import { buildVvulfBossScript, buildVvulfCombatCatalog } from "./vvulf-i";
+import { buildVvulfBossScript, buildVvulfCombatCatalog } from "./vvulf-shared";
 
 export function buildVvulfIICombatCatalog() {
   return buildVvulfCombatCatalog(vvulfIIContent.faces[0], VVULF_II_ATTACKS);

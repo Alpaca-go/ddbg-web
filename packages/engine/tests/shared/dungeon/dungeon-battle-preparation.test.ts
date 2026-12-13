@@ -1,12 +1,13 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { describe, expect, it } from "vitest";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import roomData from "../../../../data/normalized/corebox/room.json";
 import { roomFileSchema } from "../../../../data/src/core/rooms/room";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { GameState } from "../../../src/shared/core/command";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import type { DungeonState } from "../../../src/shared/dungeon/dungeon";
+const distribution = questDistributionById("quest:p001");
 
 const cards = roomFileSchema.parse(roomData).cards;
 function setup(seed = 1, kind: DungeonState["rooms"][number]["kind"] = "lair"): GameState {

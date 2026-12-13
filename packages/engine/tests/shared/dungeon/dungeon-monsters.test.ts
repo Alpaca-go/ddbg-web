@@ -1,6 +1,6 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { expect, it } from "vitest";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import roomData from "../../../../data/normalized/corebox/room.json";
 import poolData from "../../../../data/normalized/corebox/monster_pool.json";
 import { roomFileSchema } from "../../../../data/src/core/rooms/room";
@@ -11,6 +11,7 @@ import {
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import type { GameState } from "../../../src/shared/core/command";
 import { applyCommand } from "../../../src/shared/core/command";
+const distribution = questDistributionById("quest:p001");
 
 const cards = monsterPoolFileSchema.parse(poolData).cards;
 function setup(seed = 11): GameState {

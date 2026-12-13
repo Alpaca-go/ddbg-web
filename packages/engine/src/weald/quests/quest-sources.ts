@@ -1,4 +1,7 @@
-import { type CurioCard } from "../../../../data/src/shared/curios/curio";
+import wealdMedium from "../../../../data/normalized/extension/weald/monster_medium.json";
+import wealdLarge from "../../../../data/normalized/extension/weald/monster_large.json";
+import wealdCurios from "../../../../data/normalized/extension/weald/curio.json";
+import { wealdCurioFileSchema, type CurioCard } from "../../../../data/src/shared/curios/curio";
 import { locationCurioPool } from "../../../../data/src/shared/curios/curio-pool";
 import type { ContentPackId } from "../../shared/core/content-packs";
 import type { CoreQuestSources } from "../../shared/dungeon/dungeon-quest-entry";
@@ -14,6 +17,14 @@ export type WealdQuestSources = {
   readonly large: unknown;
   readonly curios: readonly CurioCard[];
 };
+
+export function loadWealdQuestSources(): WealdQuestSources {
+  return {
+    medium: wealdMedium,
+    large: wealdLarge,
+    curios: wealdCurioFileSchema.parse(wealdCurios).cards,
+  };
+}
 
 export type WealdDeckVersion = "weald-higher-v1" | "weald-tasks-v1";
 

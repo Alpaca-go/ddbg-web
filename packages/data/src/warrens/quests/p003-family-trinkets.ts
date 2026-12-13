@@ -1,4 +1,4 @@
-import familyTrinkets from "../../../normalized/extension/warrens/family_trinkets_distribution.json";
+import warrensQuestCards from "../../../normalized/extension/warrens/quest_cards.json";
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
 
 export const familyTrinketsQuest = {
@@ -9,5 +9,7 @@ export const familyTrinketsQuest = {
   trinketLevel: 2 as const,
   maxReturnedTrinkets: 3,
   expeditionRegion: "warrens" as const,
-  distribution: roomDistributionSchema.parse(familyTrinkets),
+  distribution: roomDistributionSchema.parse(
+    warrensQuestCards.cards.find((c) => c.id === "quest:warrens:p003")!.distribution,
+  ),
 } as const;

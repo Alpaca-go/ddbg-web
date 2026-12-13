@@ -5,7 +5,7 @@ import {
   biggerTroublesActive,
   drawBiggerTroublesMonster,
   refillBiggerTroublesSlots,
-} from "../../warrens/bosses/flesh/bigger-troubles";
+} from "../../warrens/bosses/encounter";
 import { dungeonMonsterPoolCatalogValid } from "../core/monster-pool-validation";
 import { dungeonMonsterPoolThrough } from "../core/monster-pool-runtime";
 import {

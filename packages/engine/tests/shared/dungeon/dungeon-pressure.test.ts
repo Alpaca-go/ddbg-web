@@ -1,12 +1,13 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { GameState, Command } from "../../../src/shared/core/command";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import type { DungeonState } from "../../../src/shared/dungeon/dungeon";
 import type { ResolveCard } from "../../../src/shared/core/pressure";
+const distribution = questDistributionById("quest:p001");
 
 const cards: ResolveCard[] = JSON.parse(
   readFileSync(

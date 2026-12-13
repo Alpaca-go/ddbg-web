@@ -30,7 +30,7 @@
         "their turn here must discard a Provision",
         "and suffer {icon:cf49605103} +1."
       ],
-      "verifiedEffect": {
+      "reviewedEffect": {
         "summary": "Infectious Mucus：英雄在此结束回合弃 1 份补给并承受［压力］+1。",
         "runtimeReady": true,
         "effectAreaBinding": "confirmed"
@@ -79,7 +79,7 @@
         "a monster or ending their turn here,",
         "suffer 2 {icon:6b4663dd8e} 3t."
       ],
-      "verifiedEffect": {
+      "reviewedEffect": {
         "summary": "Toxic Sewage：英雄被怪物位移至星区或在此结束回合，承受 2 堆腐蚀 3t。",
         "runtimeReady": true,
         "effectAreaBinding": "confirmed"
@@ -127,7 +127,7 @@
         "suffer {icon:9ad2a81165} ; gain 4 Provisions of your",
         "choice."
       ],
-      "verifiedEffect": {
+      "reviewedEffect": {
         "summary": "Trash Search：花 1 行动并承受疾病，自选 4 份补给。",
         "runtimeReady": true,
         "effectAreaBinding": "confirmed"
@@ -177,7 +177,7 @@
         "here, will fully heal and gains {icon:8468565d82} 2t",
         "if it ends its turn here."
       ],
-      "verifiedEffect": {
+      "reviewedEffect": {
         "summary": "每轮首只新受伤的怪物向 G 区移动，在该区结束回合时完全治疗并获得增益 2t。",
         "runtimeReady": true,
         "effectAreaBinding": "confirmed"
@@ -227,7 +227,7 @@
         "to suffer 2 {icon:6b4663dd8e} 2t and draw a Trinket of",
         "higher Level (or of equal level +20 {icon:62a69a139e} )."
       ],
-      "verifiedEffect": {
+      "reviewedEffect": {
         "summary": "Putrid Sewerage：进入橙星区承受每地牢等级 3 点伤害和 2 堆腐蚀 3t。Shinies：绿星区无怪时花 1 行动并弃 2 份补给，承受 2 堆腐蚀 2t，抽高一级饰品或同级饰品加 20 金。",
         "runtimeReady": true,
         "effectAreaBinding": "confirmed"
@@ -281,7 +281,7 @@
         "attacking from these Areas deal",
         "{icon:267feaec5e} +3 /Dungeon Level and 2 {icon:47093796f0} 3t."
       ],
-      "verifiedEffect": {
+      "reviewedEffect": {
         "summary": "Infected Weaponry：怪物从星区发动攻击，每地牢等级追加 3 点伤害，并施加 2 堆流血 3t。",
         "runtimeReady": true,
         "effectAreaBinding": "confirmed"
@@ -329,7 +329,7 @@
         "{icon:82dcd05901} Rotten Food Store: Monsters",
         "starting their turn here gain {icon:8468565d82} 3t, {icon:44105a6a3e} 2t."
       ],
-      "verifiedEffect": {
+      "reviewedEffect": {
         "summary": "Rotten Food Store：怪物在星区开始回合，获得增益 3t 和增益 2t 各一堆。",
         "runtimeReady": true,
         "effectAreaBinding": "confirmed"
@@ -374,7 +374,7 @@
         "enemy or ending their turn here,",
         "suffer 4 {icon:6b4663dd8e} 2t."
       ],
-      "verifiedEffect": {
+      "reviewedEffect": {
         "summary": "Blighted Water：角色被敌方位移至星区或在此结束回合，承受 4 堆腐蚀 2t。",
         "runtimeReady": true,
         "effectAreaBinding": "confirmed"
@@ -422,7 +422,7 @@
         "a Monster ends its turn here, all other",
         "Monsters gain {icon:44105a6a3e} 2t."
       ],
-      "verifiedEffect": {
+      "reviewedEffect": {
         "summary": "Sneak Attack!：首张先攻为英雄时英雄增益 2t，为怪物时怪物减益 1t。Corrupting Aura：英雄在星区结束回合获负面怪癖，怪物在星区结束回合时其余怪物增益 2t。",
         "runtimeReady": true,
         "effectAreaBinding": "confirmed"

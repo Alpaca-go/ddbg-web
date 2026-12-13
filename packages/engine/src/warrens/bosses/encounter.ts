@@ -1,12 +1,20 @@
 export {
+  biggerTroublesActive,
+  drawBiggerTroublesMonster,
+  refillBiggerTroublesSlots,
+} from "./flesh/bigger-troubles";
+export {
   applyFleshIOneBodyBattleStart,
   moveOtherFleshPartsAtTurnEnd,
+  settleFleshHeroTargetWounds,
   settleFleshIOneBodyCasualties,
   usesFleshIRoomSetup,
+  withFleshOneBodyPoolState,
 } from "./flesh/flesh-i-combat-runtime";
 export {
   applySwinePrinceIWilburBattleStart,
   chainSwinePrinceAfterWilburRiposte,
+  chainSwinePrinceIEnragedDestructionAfterHeroSkill,
   expandSwinePrinceInitiativeDeck,
   recordSwinePrinceTurn,
   swinePrinceActionQuotaReached,

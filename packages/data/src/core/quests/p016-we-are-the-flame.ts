@@ -1,5 +1,5 @@
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
-import weAreTheFlame from "../../../normalized/corebox/we_are_the_flame_distribution.json";
+import coreQuestCards from "../../../normalized/corebox/quest_cards.json";
 
 export const weAreTheFlameQuest = {
   id: "quest:p016",
@@ -9,5 +9,7 @@ export const weAreTheFlameQuest = {
   flatXp: 3 as const,
   expeditionRegion: "darkestDungeon" as const,
   bossQuest: true as const,
-  distribution: roomDistributionSchema.parse(weAreTheFlame),
+  distribution: roomDistributionSchema.parse(
+    coreQuestCards.cards.find((c) => c.id === "quest:p016")!.distribution,
+  ),
 } as const;

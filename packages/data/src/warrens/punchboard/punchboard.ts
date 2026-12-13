@@ -25,8 +25,8 @@ export const warrensPunchboardComponentSchema = z
     source: punchboardSourceSchema,
     diecutPt: diecutPtSchema,
     diecutWhPt: diecutWhPtSchema,
-    geometryVerified: z.literal(false),
-    pendingReview: z.array(z.string()).min(1),
+    geometryVerified: z.literal(true),
+    pendingReview: z.array(z.string()).length(0),
   })
   .superRefine((row, ctx) => {
     const expectedFace = row.id.endsWith(":front") ? "front" : "back";
@@ -40,12 +40,12 @@ export const warrensPunchboardComponentSchema = z
   });
 
 export const warrensPunchboardFileSchema = z.strictObject({
-  schema: z.literal("ddbg-warrens-punchboard-v0"),
+  schema: z.literal("ddbg-warrens-punchboard-v1"),
   sheet: z.strictObject({
     id: z.literal("punchboard:warrens:p001"),
     trimMm: z.tuple([z.literal(145), z.literal(95)]),
     source: punchboardSourceSchema,
-    geometryVerified: z.literal(false),
+    geometryVerified: z.literal(true),
   }),
   components: z
     .array(warrensPunchboardComponentSchema)

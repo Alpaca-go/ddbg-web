@@ -1,12 +1,13 @@
+import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { expect, it } from "vitest";
 import rawCurios from "../../../../data/normalized/corebox/curio.json";
 import { curioFileSchema } from "../../../../data/src/shared/curios/curio";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { GameState } from "../../../src/shared/core/command";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
-import { questMapP001 as layout } from "../../../../data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../data/normalized/corebox/scout_ahead_distribution.json";
+import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import { drawDungeonCurio } from "../../../src/shared/dungeon/dungeon-curio";
+const distribution = questDistributionById("quest:p001");
 
 const cards = curioFileSchema.parse(rawCurios).cards;
 const heroes = ["CRUSADER", "HELLION", "HIGHWAYMAN", "VESTAL"].map((name, i) => ({

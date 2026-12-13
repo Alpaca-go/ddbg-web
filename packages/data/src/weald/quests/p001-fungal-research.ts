@@ -1,5 +1,5 @@
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
-import fungalResearch from "../../../normalized/extension/weald/fungal_research_distribution.json";
+import wealdQuestCards from "../../../normalized/extension/weald/quest_cards.json";
 
 export const fungalResearchQuest = {
   id: "quest:weald:p001",
@@ -10,5 +10,7 @@ export const fungalResearchQuest = {
   broughtBackSubject: "necroticFungus" as const,
   expeditionRegion: "weald" as const,
   setAsideRoomCardIds: ["room:weald:03", "room:weald:06", "room:weald:08"] as const,
-  distribution: roomDistributionSchema.parse(fungalResearch),
+  distribution: roomDistributionSchema.parse(
+    wealdQuestCards.cards.find((c) => c.id === "quest:weald:p001")!.distribution,
+  ),
 } as const;

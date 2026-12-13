@@ -55,7 +55,7 @@ export const coveRoomCatalogSchema = z
 
 export const coveRoomFileSchema = z
   .strictObject({
-    schema: z.literal("ddbg-cove-room-v0"),
+    schema: z.literal("ddbg-cove-room-v1"),
     cards: coveRoomCatalogSchema,
   })
   .superRefine((file, ctx) => {

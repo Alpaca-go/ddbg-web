@@ -1,8 +1,9 @@
+import { questDistributionById } from "../../../../packages/data/src/shared/quests/basic-quests";
 import { describe, expect, it } from "vitest";
 import { createDungeonSandbox } from "@ddbg/engine";
-import { questMapP001 as layout } from "../../../../packages/data/tests/core/tiles/quest-maps/p001";
-import distribution from "../../../../packages/data/normalized/corebox/scout_ahead_distribution.json";
+import { questMapP001 as layout } from "../../../../packages/data/tests/helpers/quest-map-p001";
 import { questObjectiveProgressLine, questXpProgressShort } from "./quest-objective-line";
+const distribution = questDistributionById("quest:p001");
 
 describe("questObjectiveProgressLine", () => {
   it("reads cleared rooms for scout quest", () => {

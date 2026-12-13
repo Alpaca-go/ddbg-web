@@ -1,13 +1,12 @@
 import { z } from "zod";
 import coreMonsterPool from "../../../../normalized/corebox/monster_pool.json";
-import { warrensMonsterAttackSchema } from "../../monsters/monster-rules";
 import printed from "../../../../normalized/extension/warrens/vvulf_i.json";
 import {
   WARRENS_BOSS_ABILITIES_BACK,
   WARRENS_BOSS_ABILITIES_FRONT,
   WARRENS_MONSTER_LARGE_BACK,
   WARRENS_MONSTER_LARGE_FRONT,
-} from "../print";
+} from "../boss-print";
 import { warrensBossTileReferenceSchema } from "../../tiles/boss-tile";
 import { warrensSkillRequiredStancesSchema } from "../swine-prince/skill-stance-groups";
 import { monsterStanceGroupsSchema } from "../../../shared/monster-stance";
@@ -65,7 +64,7 @@ export const vvulfFaceSchema = z.strictObject({
 });
 
 export const warrensVvulfIContentSchema = z.strictObject({
-  schema: z.literal("ddbg-warrens-vvulf-i-v0"),
+  schema: z.literal("ddbg-warrens-vvulf-i-v1"),
   combatReady: z.literal(true),
   runtimeReady: z.literal(true),
   pendingReview: z.tuple([]),
@@ -139,31 +138,3 @@ export function canVvulfSummonBrigand(cardId: string, vvulfLevel: number): boole
     vvulfIContent.abilities.threats.dungeon.monsterCardIds.includes(cardId)
   );
 }
-
-export function buildVvulfAttacks(face: z.infer<typeof vvulfFaceSchema>) {
-  return face.skills.flatMap((skill) =>
-    skill.slot === 2
-      ? []
-      : [
-          warrensMonsterAttackSchema.parse({
-            cardId: face.rawId,
-            slot: skill.slot,
-            name: skill.name,
-            target: "Crowded",
-            crit: skill.crit,
-            criticalDamage: skill.critDamage,
-            acc: skill.accuracy,
-            damage: skill.damage,
-            range: skill.range,
-            targets: skill.maxTargets,
-            effects: skill.effects.map((effect) =>
-              effect.kind === "stress"
-                ? { type: "stress", scope: "target", amount: effect.amount }
-                : { type: "status", scope: "target", kind: effect.kind, duration: effect.duration },
-            ),
-          }),
-        ],
-  );
-}
-
-export const VVULF_I_ATTACKS = buildVvulfAttacks(vvulfIContent.faces[0]);

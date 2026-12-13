@@ -1,5 +1,5 @@
 import { roomDistributionSchema } from "../../shared/quests/dungeon-layout";
-import clearThePath from "../../../normalized/corebox/clear_the_path_distribution.json";
+import coreQuestCards from "../../../normalized/corebox/quest_cards.json";
 
 export const clearThePathQuest = {
   id: "quest:p007",
@@ -9,5 +9,7 @@ export const clearThePathQuest = {
   roomsPerXp: 2,
   maxRooms: 6,
   expeditionRegion: "ruins" as const,
-  distribution: roomDistributionSchema.parse(clearThePath),
+  distribution: roomDistributionSchema.parse(
+    coreQuestCards.cards.find((c) => c.id === "quest:p007")!.distribution,
+  ),
 } as const;
