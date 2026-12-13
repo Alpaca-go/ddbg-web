@@ -1,0 +1,1094 @@
+{
+  "schema": "ddbg-icon-effects-v1",
+  "artIgnoreKeys": [
+    "banner_ornament",
+    "card_back_marker_red_down_arrow",
+    "card_back_marker_yellow_down_arrow",
+    "d10_result_guide_arrow",
+    "decor",
+    "hero_emblem",
+    "hero_portrait",
+    "monster_stance_slot_frame",
+    "pa_heading",
+    "quirk_disease_card_emblem",
+    "res_panel",
+    "self_plate",
+    "skill_art",
+    "skill_level_frame",
+    "target_plate",
+    "text_plate",
+    "trinket_picture"
+  ],
+  "entries": [
+    {
+      "key": "area_d10_marker",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Area d10-Roll Marker",
+        "zh": "十面骰区域标记",
+        "summaryZh": "房间或板块区域上的十面骰判定标记，数字或范围标示触发结果。"
+      }
+    },
+    {
+      "key": "area_marker",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Area Marker",
+        "zh": "区域标记",
+        "summaryZh": "标识房间卡牌效果对应的地图板块区域。"
+      }
+    },
+    {
+      "key": "bandages",
+      "role": "resource",
+      "display": {
+        "en": "Bandages",
+        "zh": "绷带",
+        "summaryZh": "补给道具：用于移除流血状态或响应特定事件。"
+      }
+    },
+    {
+      "key": "bleed",
+      "role": "effect",
+      "display": {
+        "en": "Bleed",
+        "zh": "流血",
+        "summaryZh": "持续伤害状态：受影响单位在回合开始时承受对应点数的流血创伤。"
+      },
+      "effect": {
+        "primitive": "apply_status",
+        "status": "bleed",
+        "params": ["amount", "duration", "target"],
+        "curioDefault": { "type": "status", "kind": "bleed", "amount": 1, "duration": 3 }
+      }
+    },
+    {
+      "key": "bleed_blight",
+      "role": "effect",
+      "display": {
+        "en": "Bleed & Blight",
+        "zh": "流血+腐蚀",
+        "summaryZh": "组合状态标记：同时作用于流血与腐蚀（常见于同步清除或成对施加）。"
+      },
+      "effect": {
+        "primitive": "status_pair",
+        "statuses": ["bleed", "blight"],
+        "params": ["mode", "target"]
+      }
+    },
+    {
+      "key": "bleed_resist",
+      "role": "resist",
+      "display": {
+        "en": "Bleed Resistance",
+        "zh": "流血抗性",
+        "summaryZh": "抗性/免疫栏中的流血标记，用于降低或免疫流血效果。"
+      }
+    },
+    {
+      "key": "blight",
+      "role": "effect",
+      "display": {
+        "en": "Blight",
+        "zh": "腐蚀",
+        "summaryZh": "持续伤害状态：受影响单位在回合开始时承受对应点数的腐蚀创伤。"
+      },
+      "effect": {
+        "primitive": "apply_status",
+        "status": "blight",
+        "params": ["amount", "duration", "target"],
+        "curioDefault": { "type": "status", "kind": "blight", "amount": 1, "duration": 3 }
+      }
+    },
+    {
+      "key": "blight_resist",
+      "role": "resist",
+      "display": {
+        "en": "Blight Resistance",
+        "zh": "腐蚀抗性",
+        "summaryZh": "抗性/免疫栏中的腐蚀标记，用于降低或免疫腐蚀效果。"
+      }
+    },
+    {
+      "key": "buff",
+      "role": "effect",
+      "display": {
+        "en": "Buff",
+        "zh": "增益",
+        "summaryZh": "正面状态标记：持续期间生效，具体增益项与数值由卡面规则指定。"
+      },
+      "effect": {
+        "primitive": "apply_status",
+        "status": "buff",
+        "params": ["duration", "target", "details"],
+        "curioDefault": { "type": "status", "kind": "buff", "duration": 2 }
+      }
+    },
+    {
+      "key": "compare_gte",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Greater Than or Equal",
+        "zh": "大于等于",
+        "summaryZh": "规则条件中的不小于/大于比较符号。"
+      }
+    },
+    {
+      "key": "compare_lte",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Less Than or Equal",
+        "zh": "小于等于",
+        "summaryZh": "规则条件中的不大于/小于比较符号。"
+      }
+    },
+    {
+      "key": "crit",
+      "role": "stat",
+      "display": {
+        "en": "Critical Hit",
+        "zh": "暴击",
+        "summaryZh": "攻击判定达到暴击阈值时触发暴击效果与暴击伤害。"
+      }
+    },
+    {
+      "key": "crit_damage",
+      "role": "effect",
+      "display": {
+        "en": "Critical Damage",
+        "zh": "暴击伤害",
+        "summaryZh": "暴击命中时造成的攻击伤害数值。"
+      },
+      "effect": {
+        "primitive": "deal_damage",
+        "critical": true,
+        "params": ["amount", "target"]
+      }
+    },
+    {
+      "key": "curio",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Curio",
+        "zh": "奇物",
+        "summaryZh": "房间探索中的奇物遭遇或奇物互动标记。"
+      }
+    },
+    {
+      "key": "d10",
+      "role": "board_and_rule",
+      "display": {
+        "en": "d10 Die",
+        "zh": "十面骰",
+        "summaryZh": "投掷十面骰进行命中、抵抗、事件或随机判定。"
+      }
+    },
+    {
+      "key": "damage",
+      "role": "effect",
+      "display": {
+        "en": "Damage",
+        "zh": "伤害",
+        "summaryZh": "造成对应点数的攻击伤害（图标内或旁注数字为伤害值）。"
+      },
+      "effect": {
+        "primitive": "deal_damage",
+        "critical": false,
+        "params": ["amount", "target"]
+      }
+    },
+    {
+      "key": "damage_or_heal_combined_marker",
+      "role": "effect",
+      "display": {
+        "en": "Damage / Heal Marker",
+        "zh": "伤害/治疗组合标记",
+        "summaryZh": "兼作伤害与治疗栏位的组合图标，具体含义按所在卡面技能规则确定。"
+      },
+      "effect": {
+        "primitive": "combined_damage_or_heal",
+        "params": ["amount", "mode", "target"]
+      }
+    },
+    {
+      "key": "debuff",
+      "role": "effect",
+      "display": {
+        "en": "Debuff",
+        "zh": "减益",
+        "summaryZh": "负面状态标记：持续期间生效，具体减益项与数值由卡面规则指定。"
+      },
+      "effect": {
+        "primitive": "apply_status",
+        "status": "debuff",
+        "params": ["duration", "target", "details"],
+        "curioDefault": { "type": "status", "kind": "debuff", "duration": 2 }
+      }
+    },
+    {
+      "key": "debuff_resist",
+      "role": "resist",
+      "display": {
+        "en": "Debuff Resistance",
+        "zh": "减益抗性",
+        "summaryZh": "抗性/免疫栏中的减益标记，用于降低或免疫减益效果。"
+      }
+    },
+    {
+      "key": "disease",
+      "role": "effect",
+      "display": {
+        "en": "Disease",
+        "zh": "疾病",
+        "summaryZh": "抽取或承受疾病卡；也用作疾病类效果的语义标记。"
+      },
+      "effect": {
+        "primitive": "draw_disease",
+        "params": ["count"],
+        "curioDefault": { "type": "drawDisease", "count": 1 }
+      }
+    },
+    {
+      "key": "dodge",
+      "role": "stat",
+      "display": {
+        "en": "Dodge",
+        "zh": "闪避",
+        "summaryZh": "单位基础闪避值，决定对手命中所需的攻击骰门槛。"
+      }
+    },
+    {
+      "key": "draw_negative_quirk",
+      "role": "effect",
+      "display": {
+        "en": "Draw Negative Quirk",
+        "zh": "抽负面怪癖",
+        "summaryZh": "从怪癖牌堆中抽取一张负面怪癖并施加给英雄。"
+      },
+      "effect": {
+        "primitive": "draw_quirk",
+        "polarity": "negative",
+        "params": ["count"],
+        "curioDefault": { "type": "drawQuirk", "polarity": "negative", "count": 1 }
+      }
+    },
+    {
+      "key": "draw_positive_quirk",
+      "role": "effect",
+      "display": {
+        "en": "Draw Positive Quirk",
+        "zh": "抽正面怪癖",
+        "summaryZh": "从怪癖牌堆中抽取一张正面怪癖并赋予英雄。"
+      },
+      "effect": {
+        "primitive": "draw_quirk",
+        "polarity": "positive",
+        "params": ["count"],
+        "curioDefault": { "type": "drawQuirk", "polarity": "positive", "count": 1 }
+      }
+    },
+    {
+      "key": "draw_trinket",
+      "role": "effect",
+      "display": {
+        "en": "Draw Trinket",
+        "zh": "抽饰品卡",
+        "summaryZh": "从饰品牌堆中抽取对应等级的饰品卡作为奖励。"
+      },
+      "effect": {
+        "primitive": "draw_trinket",
+        "params": ["count"],
+        "curioDefault": { "type": "drawTrinket", "count": 1 }
+      }
+    },
+    {
+      "key": "food",
+      "role": "resource",
+      "display": {
+        "en": "Food",
+        "zh": "食物",
+        "summaryZh": "补给道具：用于响应饥饿检验、休息恢复或回血。"
+      }
+    },
+    {
+      "key": "gold",
+      "role": "effect",
+      "display": {
+        "en": "Gold",
+        "zh": "金币",
+        "summaryZh": "获得或支付对应数量的金币。"
+      },
+      "effect": {
+        "primitive": "change_gold",
+        "params": ["amount"],
+        "curioAmountOptions": [5, 10]
+      }
+    },
+    {
+      "key": "guard",
+      "role": "effect",
+      "display": {
+        "en": "Guard",
+        "zh": "守护",
+        "summaryZh": "保护状态：持续期间由守护者代替目标承受攻击。"
+      },
+      "effect": {
+        "primitive": "apply_status",
+        "status": "guard",
+        "params": ["duration", "target"]
+      }
+    },
+    {
+      "key": "heal",
+      "role": "effect",
+      "display": {
+        "en": "Heal",
+        "zh": "治疗",
+        "summaryZh": "移除目标或自身对应点数的创伤标记。"
+      },
+      "effect": {
+        "primitive": "heal",
+        "params": ["amount", "target"]
+      }
+    },
+    {
+      "key": "high_ground",
+      "role": "board_and_rule",
+      "display": {
+        "en": "High Ground",
+        "zh": "高地",
+        "summaryZh": "房间板块的高地地形标记，按规则影响攻防判定。"
+      }
+    },
+    {
+      "key": "hunger",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Hunger",
+        "zh": "饥饿",
+        "summaryZh": "探索中的饥饿事件标记，需要消耗食物或承受惩罚。"
+      }
+    },
+    {
+      "key": "level_badge",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Level Badge",
+        "zh": "等级徽章",
+        "summaryZh": "标识卡牌、饰品或技能对应的等级（I / II / III）。"
+      }
+    },
+    {
+      "key": "life",
+      "role": "stat",
+      "display": {
+        "en": "Life",
+        "zh": "生命值",
+        "summaryZh": "单位生命上限，承受创伤达到上限时进入死门或被击败。"
+      }
+    },
+    {
+      "key": "light",
+      "role": "effect",
+      "display": {
+        "en": "Light",
+        "zh": "光照",
+        "summaryZh": "调整地牢光照等级（增减火把亮度）。"
+      },
+      "effect": {
+        "primitive": "change_light",
+        "params": ["delta"]
+      }
+    },
+    {
+      "key": "location",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Location Banner",
+        "zh": "地点旗帜",
+        "summaryZh": "标识卡牌或怪物所属的地点区域（如遗迹、荒林、海湾、兽窟、最暗地牢）。"
+      }
+    },
+    {
+      "key": "loot_token_placement",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Loot Token Placement",
+        "zh": "战利品标记放置",
+        "summaryZh": "指示房间板块中战利品标记的初始摆放区域。"
+      }
+    },
+    {
+      "key": "mark",
+      "role": "effect",
+      "display": {
+        "en": "Mark",
+        "zh": "标记",
+        "summaryZh": "目标标记状态：持续期间可触发特定技能的额外伤害或联动效果。"
+      },
+      "effect": {
+        "primitive": "apply_status",
+        "status": "mark",
+        "params": ["duration", "target"]
+      }
+    },
+    {
+      "key": "monster_stance_row_marker",
+      "role": "stance",
+      "display": {
+        "en": "Monster Stance-Row Marker",
+        "zh": "怪物站位栏标记",
+        "summaryZh": "怪物卡上标示当前站位栏技能组合的行标记。"
+      }
+    },
+    {
+      "key": "monster_stance_slot_ranged_support",
+      "role": "stance",
+      "display": {
+        "en": "Monster Stance Slot: Ranged / Support",
+        "zh": "怪物站位栏：远程/支援",
+        "summaryZh": "怪物卡上同时对应远程与支援站位的复合技能栏。"
+      }
+    },
+    {
+      "key": "monster_stance_slot_with_skill_numbers",
+      "role": "stance",
+      "display": {
+        "en": "Monster Stance Slot with Skill Numbers",
+        "zh": "怪物站位栏（含技能号）",
+        "summaryZh": "标有对应技能编号的怪物站位选择栏。"
+      }
+    },
+    {
+      "key": "monster_support",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Monster Support",
+        "zh": "怪物支援",
+        "summaryZh": "怪物在支援站位或特定触发下生效的支援规则标记。"
+      }
+    },
+    {
+      "key": "negative_quirk",
+      "role": "resource",
+      "display": {
+        "en": "Negative Quirk",
+        "zh": "负面怪癖",
+        "summaryZh": "指代英雄持有的负面怪癖卡。"
+      }
+    },
+    {
+      "key": "occupancy_limit",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Area Occupancy Limit",
+        "zh": "区域容纳上限",
+        "summaryZh": "指示单个战斗区域可容纳单位格位的上限。"
+      }
+    },
+    {
+      "key": "occupancy_pips",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Area Occupancy Pips",
+        "zh": "区域容纳标记",
+        "summaryZh": "板块区域中以圆点数量标示可容纳的单位格位数。"
+      }
+    },
+    {
+      "key": "occupancy_pips_with_area_marker",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Area Occupancy Pips + Area Marker",
+        "zh": "区域容纳标记 + 区域标记",
+        "summaryZh": "同时包含区域容纳圆点与区域效果标记的复合板块符号。"
+      }
+    },
+    {
+      "key": "occupancy_pips_with_high_ground",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Area Occupancy Pips + High Ground",
+        "zh": "区域容纳标记 + 高地",
+        "summaryZh": "同时标示区域容纳圆点与高地地形属性的复合板块符号。"
+      }
+    },
+    {
+      "key": "occupancy_pips_with_high_ground_and_area_marker",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Area Occupancy Pips + High Ground + Area Marker",
+        "zh": "区域容纳标记 + 高地 + 区域标记",
+        "summaryZh": "同时标示容纳圆点、高地属性与区域效果标记的复合板块符号。"
+      }
+    },
+    {
+      "key": "potion",
+      "role": "resource",
+      "display": {
+        "en": "Medicinal Herbs / Antivenom",
+        "zh": "药水",
+        "summaryZh": "补给药水类图标（抗毒剂/药草等），用于清除状态或完成特定奇物/任务互动。"
+      }
+    },
+    {
+      "key": "preparation_days",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Preparation Days",
+        "zh": "准备天数",
+        "summaryZh": "任务允许英雄在村庄进行战前准备的天数。"
+      }
+    },
+    {
+      "key": "protection",
+      "role": "effect",
+      "display": {
+        "en": "Protection",
+        "zh": "防护",
+        "summaryZh": "减伤状态：持续期间按规则减免承受的攻击伤害。"
+      },
+      "effect": {
+        "primitive": "apply_status",
+        "status": "protection",
+        "params": ["duration", "target"]
+      }
+    },
+    {
+      "key": "provisions",
+      "role": "resource",
+      "display": {
+        "en": "Provisions",
+        "zh": "补给",
+        "summaryZh": "泛指各类探索补给道具。"
+      }
+    },
+    {
+      "key": "quirk",
+      "role": "resource",
+      "display": {
+        "en": "Quirk",
+        "zh": "怪癖",
+        "summaryZh": "指代正面或负面怪癖卡。"
+      }
+    },
+    {
+      "key": "range",
+      "role": "stat",
+      "display": {
+        "en": "Range",
+        "zh": "射程",
+        "summaryZh": "技能可作用的目标区域距离范围。"
+      }
+    },
+    {
+      "key": "riposte",
+      "role": "effect",
+      "display": {
+        "en": "Riposte",
+        "zh": "反击",
+        "summaryZh": "反击状态：持续期间在受到攻击时触发反击判定。"
+      },
+      "effect": {
+        "primitive": "apply_status",
+        "status": "riposte",
+        "params": ["duration", "target"]
+      }
+    },
+    {
+      "key": "roll_for_provisions",
+      "role": "effect",
+      "display": {
+        "en": "Roll for Provisions",
+        "zh": "掷补给骰",
+        "summaryZh": "投掷补给骰并获得对应骰面的补给道具。"
+      },
+      "effect": {
+        "primitive": "roll_provision",
+        "params": ["count"],
+        "curioDefault": { "type": "rollProvision", "count": 1 }
+      }
+    },
+    {
+      "key": "room_number",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Room Number",
+        "zh": "房间编号",
+        "summaryZh": "用于配对房间卡与对应地图板块的编号标记。"
+      }
+    },
+    {
+      "key": "room_type",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Room Type",
+        "zh": "房间类型",
+        "summaryZh": "任务分布表与房间标记上的房间类型图标（空房、暗房、奇物、陷阱、宝藏、巢穴、目标房等）。"
+      }
+    },
+    {
+      "key": "rubble",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Rubble",
+        "zh": "瓦砾",
+        "summaryZh": "探索遭遇中的瓦砾障碍，需消耗工具清除或承受惩罚。"
+      }
+    },
+    {
+      "key": "self_effects",
+      "role": "target",
+      "display": {
+        "en": "Self Effects",
+        "zh": "自身效果",
+        "summaryZh": "标识后续效果作用于技能使用者自身。"
+      }
+    },
+    {
+      "key": "shuffle",
+      "role": "effect",
+      "display": {
+        "en": "Shuffle",
+        "zh": "位移",
+        "summaryZh": "按推（Push）或拉（Pull）及格数移动自身或目标所在区域。"
+      },
+      "effect": {
+        "primitive": "shuffle",
+        "params": ["direction", "distance", "target"]
+      }
+    },
+    {
+      "key": "shuffle_resist",
+      "role": "resist",
+      "display": {
+        "en": "Shuffle Resistance",
+        "zh": "位移抗性",
+        "summaryZh": "抗性/免疫栏中的位移标记，用于降低或免疫强制位移。"
+      }
+    },
+    {
+      "key": "skill_number",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Skill Number",
+        "zh": "技能编号",
+        "summaryZh": "怪物卡上对应选招骰结果的技能编号。"
+      }
+    },
+    {
+      "key": "speed",
+      "role": "stat",
+      "display": {
+        "en": "Speed",
+        "zh": "速度",
+        "summaryZh": "单位移动力或先攻相关速度属性。"
+      }
+    },
+    {
+      "key": "stance_aggressive_lit",
+      "role": "stance",
+      "display": {
+        "en": "Aggressive Stance (Active)",
+        "zh": "进攻站位（可用）",
+        "summaryZh": "点亮的进攻姿态图标，表示技能可在进攻姿态使用。"
+      }
+    },
+    {
+      "key": "stance_aggressive_monster_slot",
+      "role": "stance",
+      "display": {
+        "en": "Monster Stance: Aggressive",
+        "zh": "怪物站位：进攻",
+        "summaryZh": "怪物卡上对应进攻姿态的选招栏。"
+      }
+    },
+    {
+      "key": "stance_aggressive_unlit",
+      "role": "stance",
+      "display": {
+        "en": "Aggressive Stance (Inactive)",
+        "zh": "进攻站位（不可用）",
+        "summaryZh": "未点亮的进攻姿态图标，表示技能不可在进攻姿态使用。"
+      }
+    },
+    {
+      "key": "stance_defensive_inline",
+      "role": "stance",
+      "display": {
+        "en": "Defensive Stance",
+        "zh": "防御站位",
+        "summaryZh": "规则文本行内引用的防御姿态图标。"
+      }
+    },
+    {
+      "key": "stance_defensive_large_monster",
+      "role": "stance",
+      "display": {
+        "en": "Large Monster Stance: Defensive",
+        "zh": "大型怪站位：防御",
+        "summaryZh": "大型怪物卡上的防御姿态标识。"
+      }
+    },
+    {
+      "key": "stance_defensive_lit",
+      "role": "stance",
+      "display": {
+        "en": "Defensive Stance (Active)",
+        "zh": "防御站位（可用）",
+        "summaryZh": "点亮的防御姿态图标，表示技能可在防御姿态使用。"
+      }
+    },
+    {
+      "key": "stance_defensive_monster_slot",
+      "role": "stance",
+      "display": {
+        "en": "Monster Stance: Defensive",
+        "zh": "怪物站位：防御",
+        "summaryZh": "怪物卡上对应防御姿态的选招栏。"
+      }
+    },
+    {
+      "key": "stance_defensive_unlit",
+      "role": "stance",
+      "display": {
+        "en": "Defensive Stance (Inactive)",
+        "zh": "防御站位（不可用）",
+        "summaryZh": "未点亮的防御姿态图标，表示技能不可在防御姿态使用。"
+      }
+    },
+    {
+      "key": "stance_ranged_abomination_row",
+      "role": "stance",
+      "display": {
+        "en": "Ranged Stance (Abomination Row)",
+        "zh": "远程站位（憎恶顶行）",
+        "summaryZh": "憎恶技能卡顶行的远程姿态变体图标（待 Stage 3 消歧归并）。"
+      }
+    },
+    {
+      "key": "stance_ranged_inline",
+      "role": "stance",
+      "display": {
+        "en": "Ranged Stance",
+        "zh": "远程站位",
+        "summaryZh": "规则文本行内引用的远程姿态图标。"
+      }
+    },
+    {
+      "key": "stance_ranged_large_monster",
+      "role": "stance",
+      "display": {
+        "en": "Large Monster Stance: Ranged",
+        "zh": "大型怪站位：远程",
+        "summaryZh": "大型怪物卡上的远程姿态标识。"
+      }
+    },
+    {
+      "key": "stance_ranged_lit",
+      "role": "stance",
+      "display": {
+        "en": "Ranged Stance (Active)",
+        "zh": "远程站位（可用）",
+        "summaryZh": "点亮的远程姿态图标，表示技能可在远程姿态使用。"
+      }
+    },
+    {
+      "key": "stance_ranged_monster_slot",
+      "role": "stance",
+      "display": {
+        "en": "Monster Stance: Ranged",
+        "zh": "怪物站位：远程",
+        "summaryZh": "怪物卡上对应远程姿态的选招栏。"
+      }
+    },
+    {
+      "key": "stance_ranged_unlit",
+      "role": "stance",
+      "display": {
+        "en": "Ranged Stance (Inactive)",
+        "zh": "远程站位（不可用）",
+        "summaryZh": "未点亮的远程姿态图标，表示技能不可在远程姿态使用。"
+      }
+    },
+    {
+      "key": "stance_support_inline",
+      "role": "stance",
+      "display": {
+        "en": "Support Stance",
+        "zh": "支援站位",
+        "summaryZh": "规则文本行内引用的支援姿态图标。"
+      }
+    },
+    {
+      "key": "stance_support_lit",
+      "role": "stance",
+      "display": {
+        "en": "Support Stance (Active)",
+        "zh": "支援站位（可用）",
+        "summaryZh": "点亮的支援姿态图标，表示技能可在支援姿态使用。"
+      }
+    },
+    {
+      "key": "stance_support_monster_slot",
+      "role": "stance",
+      "display": {
+        "en": "Monster Stance: Support",
+        "zh": "怪物站位：支援",
+        "summaryZh": "怪物卡上对应支援姿态的选招栏。"
+      }
+    },
+    {
+      "key": "stance_support_unlit",
+      "role": "stance",
+      "display": {
+        "en": "Support Stance (Inactive)",
+        "zh": "支援站位（不可用）",
+        "summaryZh": "未点亮的支援姿态图标，表示技能不可在支援姿态使用。"
+      }
+    },
+    {
+      "key": "start_any_defensive",
+      "role": "stance",
+      "display": {
+        "en": "Starting Location: Defensive (Mixed Side)",
+        "zh": "起始位置：防御（阵营混聚）",
+        "summaryZh": "房间部署的防御起始位（历史阵营混聚占位，待 Stage 3 拆清）。"
+      }
+    },
+    {
+      "key": "start_hero_aggressive",
+      "role": "stance",
+      "display": {
+        "en": "Hero Starting Location: Aggressive",
+        "zh": "英雄起始位置：进攻",
+        "summaryZh": "进攻姿态英雄在战斗开始时的初始部署区域。"
+      }
+    },
+    {
+      "key": "start_hero_any",
+      "role": "stance",
+      "display": {
+        "en": "Hero Starting Location (Mixed Stance)",
+        "zh": "英雄起始位置（站位混聚）",
+        "summaryZh": "英雄起始部署区域（历史站位混聚占位，待 Stage 3 拆清）。"
+      }
+    },
+    {
+      "key": "start_hero_defensive",
+      "role": "stance",
+      "display": {
+        "en": "Hero Starting Location: Defensive",
+        "zh": "英雄起始位置：防御",
+        "summaryZh": "防御姿态英雄在战斗开始时的初始部署区域。"
+      }
+    },
+    {
+      "key": "start_hero_ranged",
+      "role": "stance",
+      "display": {
+        "en": "Hero Starting Location: Ranged",
+        "zh": "英雄起始位置：远程",
+        "summaryZh": "远程姿态英雄在战斗开始时的初始部署区域。"
+      }
+    },
+    {
+      "key": "start_hero_support",
+      "role": "stance",
+      "display": {
+        "en": "Hero Starting Location: Support",
+        "zh": "英雄起始位置：支援",
+        "summaryZh": "支援姿态英雄在战斗开始时的初始部署区域。"
+      }
+    },
+    {
+      "key": "start_monster_aggressive",
+      "role": "stance",
+      "display": {
+        "en": "Monster Starting Location: Aggressive",
+        "zh": "怪物起始位置：进攻",
+        "summaryZh": "进攻姿态怪物在战斗开始时的初始部署区域。"
+      }
+    },
+    {
+      "key": "start_monster_any",
+      "role": "stance",
+      "display": {
+        "en": "Monster Starting Location (Mixed Stance)",
+        "zh": "怪物起始位置（站位混聚）",
+        "summaryZh": "怪物起始部署区域（历史站位混聚占位，待 Stage 3 拆清）。"
+      }
+    },
+    {
+      "key": "start_monster_defensive",
+      "role": "stance",
+      "display": {
+        "en": "Monster Starting Location: Defensive",
+        "zh": "怪物起始位置：防御",
+        "summaryZh": "防御姿态怪物在战斗开始时的初始部署区域。"
+      }
+    },
+    {
+      "key": "start_monster_ranged",
+      "role": "stance",
+      "display": {
+        "en": "Monster Starting Location: Ranged",
+        "zh": "怪物起始位置：远程",
+        "summaryZh": "远程姿态怪物在战斗开始时的初始部署区域。"
+      }
+    },
+    {
+      "key": "start_monster_support",
+      "role": "stance",
+      "display": {
+        "en": "Monster Starting Location: Support",
+        "zh": "怪物起始位置：支援",
+        "summaryZh": "支援姿态怪物在战斗开始时的初始部署区域。"
+      }
+    },
+    {
+      "key": "stress",
+      "role": "effect",
+      "display": {
+        "en": "Stress",
+        "zh": "压力",
+        "summaryZh": "增加或减轻英雄承受的压力点数（正数增压，负数减压）。"
+      },
+      "effect": {
+        "primitive": "change_stress",
+        "params": ["amount", "target"],
+        "curioDefault": { "type": "stress", "amount": 1 }
+      }
+    },
+    {
+      "key": "stun",
+      "role": "effect",
+      "display": {
+        "en": "Stun",
+        "zh": "眩晕",
+        "summaryZh": "控制状态：受影响单位在回合开始时因眩晕跳过行动。"
+      },
+      "effect": {
+        "primitive": "apply_status",
+        "status": "stun",
+        "params": ["duration", "target"]
+      }
+    },
+    {
+      "key": "summon",
+      "role": "effect",
+      "display": {
+        "en": "Summon",
+        "zh": "召唤",
+        "summaryZh": "在战场部署新的怪物或附属单位，具体对象由卡面规则指定。"
+      },
+      "effect": {
+        "primitive": "summon_monster",
+        "params": ["monster", "count"]
+      }
+    },
+    {
+      "key": "target_effects",
+      "role": "target",
+      "display": {
+        "en": "Target Effects",
+        "zh": "目标效果",
+        "summaryZh": "标识后续效果作用于选定的技能目标。"
+      }
+    },
+    {
+      "key": "target_hero",
+      "role": "target",
+      "display": {
+        "en": "Target: Hero",
+        "zh": "目标：英雄",
+        "summaryZh": "限定技能或效果以友方英雄为作用目标。"
+      }
+    },
+    {
+      "key": "target_hero_or_monster",
+      "role": "target",
+      "display": {
+        "en": "Target: Hero or Monster",
+        "zh": "目标：英雄或怪物",
+        "summaryZh": "技能或效果可同时以英雄或怪物为作用目标。"
+      }
+    },
+    {
+      "key": "target_monster",
+      "role": "target",
+      "display": {
+        "en": "Target: Monster",
+        "zh": "目标：怪物",
+        "summaryZh": "限定技能或效果以敌方怪物为作用目标。"
+      }
+    },
+    {
+      "key": "token_colour",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Monster Token Colour",
+        "zh": "怪物标记颜色",
+        "summaryZh": "怪物卡上区分同种怪物指示物颜色的标记。"
+      }
+    },
+    {
+      "key": "tool_provision",
+      "role": "resource",
+      "display": {
+        "en": "Tool / Shovel",
+        "zh": "工具/铲子",
+        "summaryZh": "补给道具：用于清理瓦砾障碍或特定奇物互动。"
+      }
+    },
+    {
+      "key": "torch_provision",
+      "role": "resource",
+      "display": {
+        "en": "Torch",
+        "zh": "火把",
+        "summaryZh": "补给道具：用于提升光照或在奇物互动中抑制负面效果。"
+      }
+    },
+    {
+      "key": "trap",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Trap",
+        "zh": "陷阱",
+        "summaryZh": "房间或走廊中的陷阱遭遇标记。"
+      }
+    },
+    {
+      "key": "value_badge",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Value Modifier Badge",
+        "zh": "数值修正徽章",
+        "summaryZh": "叠加在属性图标上的正负数值修正徽章（如闪避 -1 / +2）。"
+      }
+    },
+    {
+      "key": "wild_face",
+      "role": "board_and_rule",
+      "display": {
+        "en": "Wild Face",
+        "zh": "万能骰面",
+        "summaryZh": "补给骰或特殊骰上的“DD”万能面，可任选所需结果。"
+      }
+    },
+    {
+      "key": "wound",
+      "role": "effect",
+      "display": {
+        "en": "Wound",
+        "zh": "创伤",
+        "summaryZh": "直接承受对应点数的创伤标记（不经普通攻击防御流程）。"
+      },
+      "effect": {
+        "primitive": "suffer_wound",
+        "params": ["amount", "target"]
+      }
+    }
+  ]
+}

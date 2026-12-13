@@ -4,7 +4,7 @@ import { darkestMonsterPoolFileSchema } from "../../packages/data/src/core/monst
 import { coreHigherSkillAvailable } from "../../packages/engine/src/core/heroes/higher-skill-catalog";
 import { readFileSync } from "node:fs";
 import { hasApprovedHigherMonsterFields } from "../../packages/data/src/core/monsters/verified-monster-entry";
-import { loadIconDictionary } from "../../packages/data/src/shared/dictionary/load";
+import { loadIconEffectsCatalog } from "../../packages/data/src/shared/dictionary/icon-effects";
 import type { Plugin } from "vite";
 import { createConditionPool } from "../../packages/engine/src/shared/core/conditions";
 import { roomTileBattleAreas } from "../../packages/engine/src/shared/battle/room-tile-areas";
@@ -44,19 +44,14 @@ type RawIcon = {
   readonly iconId: string;
   readonly key: string | null;
   readonly naming: string;
-  readonly meaning_zh?: string | null;
-  readonly meaning_en?: string | null;
 };
 
-/** 仅保留运行时需要的图标字段；文本展示行按需保留已确认中英释义，裁剪词典审计冗余字段。 */
-function slimIcon(icon: RawIcon, keepMeaning = false) {
-  const confirmed = icon.naming === "confirmed" || icon.naming === "confirmed_rulebook";
+/** 仅保留运行时需要的图标字段；展示文案统一从语义效果解释表按 key 查表。 */
+function slimIcon(icon: RawIcon) {
   return {
     iconId: icon.iconId,
     key: icon.key,
     naming: icon.naming,
-    ...(keepMeaning && confirmed && icon.meaning_zh ? { meaning_zh: icon.meaning_zh } : {}),
-    ...(keepMeaning && confirmed && icon.meaning_en ? { meaning_en: icon.meaning_en } : {}),
   };
 }
 
@@ -64,14 +59,14 @@ type RawSegment =
   | { readonly type: "text"; readonly text: string }
   | { readonly type: "icon"; readonly icon: RawIcon };
 
-function slimSegments(segments: readonly RawSegment[], keepMeaning = false) {
+function slimSegments(segments: readonly RawSegment[]) {
   return segments.map((seg) =>
-    seg.type === "icon" ? { type: "icon" as const, icon: slimIcon(seg.icon, keepMeaning) } : seg,
+    seg.type === "icon" ? { type: "icon" as const, icon: slimIcon(seg.icon) } : seg,
   );
 }
 
-function slimLines(lines: readonly (readonly RawSegment[])[], keepMeaning = false) {
-  return lines.map((line) => slimSegments(line, keepMeaning));
+function slimLines(lines: readonly (readonly RawSegment[])[]) {
+  return lines.map((line) => slimSegments(line));
 }
 
 function slimUnlabeledNumbers<T extends { readonly anchor: Record<string, unknown> }>(
@@ -124,16 +119,16 @@ function slimHeroSkill(card: Record<string, unknown>) {
       : [],
     front_icons: frontIcons,
     ...(Array.isArray(card.stats_line)
-      ? { stats_line: slimSegments(card.stats_line as RawSegment[], true) }
+      ? { stats_line: slimSegments(card.stats_line as RawSegment[]) }
       : {}),
     ...(Array.isArray(card.effect_lines)
-      ? { effect_lines: slimLines(card.effect_lines as RawSegment[][], true) }
+      ? { effect_lines: slimLines(card.effect_lines as RawSegment[][]) }
       : {}),
     ...(backFace
       ? {
           back_face_skill: {
             ...backFace,
-            lines: slimLines(backFace.lines, true),
+            lines: slimLines(backFace.lines),
           },
         }
       : {}),
@@ -468,19 +463,19 @@ export function battleDataPlugin(): Plugin {
       return null;
     },
     load(id) {
-      // 仅供界面显示，避免向战斗目录和旧档快照写入额外字段。
+      // 仅供界面按语义 key 展示中文与规则提示，避免前端耦合底层印刷哈希词典。
       if (id === "\0" + labelsName) {
+        const catalog = loadIconEffectsCatalog();
         const labels = Object.fromEntries(
-          loadIconDictionary()
-            .icons.filter(
-              (icon) =>
-                (icon.status === "confirmed" || icon.status === "confirmed_rulebook") &&
-                icon.key &&
-                icon.meaning_zh,
-            )
-            .map((icon) => [icon.iconId, { key: icon.key, zh: icon.meaning_zh }]),
+          catalog.entries.map((entry) => [entry.key, entry.display]),
         );
-        return "export const iconLabels = " + JSON.stringify(labels) + ";";
+        return (
+          "export const iconLabels = " +
+          JSON.stringify(labels) +
+          ";\nexport const artIgnoreIconKeys = " +
+          JSON.stringify(catalog.artIgnoreKeys) +
+          ";"
+        );
       }
       if (id === "\0" + sharedName) return serializeBattleEntries(readShared().entries);
       const name = catalogNames.find((candidate) => resolvedId(candidate) === id);

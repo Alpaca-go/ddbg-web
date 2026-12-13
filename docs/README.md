@@ -21,7 +21,7 @@
 - [plans/weald-development-plan.md](plans/weald-development-plan.md)、[plans/cove-development-plan.md](plans/cove-development-plan.md)、[plans/warrens-development-plan.md](plans/warrens-development-plan.md)：扩展包进度与下一步。
 - [plans/content-icon-semantic-workflow.md](plans/content-icon-semantic-workflow.md)：新增／修改内容图标时必读。
 - [plans/hero-skill-effect-migration.md](plans/hero-skill-effect-migration.md)：英雄技能效果迁移清单。
-- [plans/PLAN-2026-12-02-icon-semantic-v2.md](plans/PLAN-2026-12-02-icon-semantic-v2.md)：图标语义 v2 设计稿（待确认）。
+- [plans/PLAN-2026-12-02-icon-semantic-v2.md](plans/PLAN-2026-12-02-icon-semantic-v2.md)：图标语义效果解释表与全仓收敛正式实施计划（已确认方向）。
 
 ## 历史归档与审阅证据
 

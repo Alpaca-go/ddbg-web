@@ -1,0 +1,263 @@
+import { z } from "zod";
+import rawCatalog from "../../../dictionary/icon-effects.json";
+import { curioEffectSchema, type CurioEffect } from "../curios/curio";
+import { STATUS_KINDS } from "../status-kinds";
+
+/** 语义与效果解释表允许的 7 类角色。 */
+export const ICON_ROLES = [
+  "effect",
+  "stat",
+  "resist",
+  "target",
+  "stance",
+  "resource",
+  "board_and_rule",
+] as const;
+
+export const iconRoleSchema = z.enum(ICON_ROLES);
+export type IconRole = z.infer<typeof iconRoleSchema>;
+
+const semanticKeySchema = z.string().regex(/^[a-z0-9_]+$/);
+
+export const iconDisplaySchema = z.strictObject({
+  en: z.string().min(1),
+  zh: z.string().min(1),
+  summaryZh: z.string().min(1),
+});
+export type IconDisplay = Readonly<z.infer<typeof iconDisplaySchema>>;
+
+const statusKindSchema = z.enum(STATUS_KINDS as [string, ...string[]]);
+
+export const iconEffectSpecSchema = z.discriminatedUnion("primitive", [
+  z.strictObject({
+    primitive: z.literal("apply_status"),
+    status: statusKindSchema,
+    params: z.array(z.enum(["amount", "duration", "target", "details"])).min(1),
+    curioDefault: curioEffectSchema.optional(),
+  }),
+  z.strictObject({
+    primitive: z.literal("status_pair"),
+    statuses: z.tuple([z.literal("bleed"), z.literal("blight")]),
+    params: z.array(z.enum(["mode", "target"])).min(1),
+  }),
+  z.strictObject({
+    primitive: z.literal("shuffle"),
+    params: z.array(z.enum(["direction", "distance", "target"])).min(1),
+  }),
+  z.strictObject({
+    primitive: z.literal("deal_damage"),
+    critical: z.boolean(),
+    params: z.array(z.enum(["amount", "target"])).min(1),
+  }),
+  z.strictObject({
+    primitive: z.literal("suffer_wound"),
+    params: z.array(z.enum(["amount", "target"])).min(1),
+  }),
+  z.strictObject({
+    primitive: z.literal("heal"),
+    params: z.array(z.enum(["amount", "target"])).min(1),
+  }),
+  z.strictObject({
+    primitive: z.literal("combined_damage_or_heal"),
+    params: z.array(z.enum(["amount", "mode", "target"])).min(1),
+  }),
+  z.strictObject({
+    primitive: z.literal("change_stress"),
+    params: z.array(z.enum(["amount", "target"])).min(1),
+    curioDefault: z.strictObject({ type: z.literal("stress"), amount: z.literal(1) }),
+  }),
+  z.strictObject({
+    primitive: z.literal("change_light"),
+    params: z.array(z.enum(["delta"])).min(1),
+  }),
+  z.strictObject({
+    primitive: z.literal("change_gold"),
+    params: z.array(z.enum(["amount"])).min(1),
+    curioAmountOptions: z.tuple([z.literal(5), z.literal(10)]),
+  }),
+  z.strictObject({
+    primitive: z.literal("draw_disease"),
+    params: z.array(z.enum(["count"])).min(1),
+    curioDefault: z.strictObject({ type: z.literal("drawDisease"), count: z.literal(1) }),
+  }),
+  z.strictObject({
+    primitive: z.literal("draw_quirk"),
+    polarity: z.enum(["positive", "negative"]),
+    params: z.array(z.enum(["count"])).min(1),
+    curioDefault: z.strictObject({
+      type: z.literal("drawQuirk"),
+      polarity: z.enum(["positive", "negative"]),
+      count: z.literal(1),
+    }),
+  }),
+  z.strictObject({
+    primitive: z.literal("draw_trinket"),
+    params: z.array(z.enum(["count"])).min(1),
+    curioDefault: z.strictObject({ type: z.literal("drawTrinket"), count: z.literal(1) }),
+  }),
+  z.strictObject({
+    primitive: z.literal("roll_provision"),
+    params: z.array(z.enum(["count"])).min(1),
+    curioDefault: z.strictObject({ type: z.literal("rollProvision"), count: z.literal(1) }),
+  }),
+  z.strictObject({
+    primitive: z.literal("summon_monster"),
+    params: z.array(z.enum(["monster", "count"])).min(1),
+  }),
+]);
+export type IconEffectSpec = Readonly<z.infer<typeof iconEffectSpecSchema>>;
+
+export const iconEffectEntrySchema = z
+  .strictObject({
+    key: semanticKeySchema,
+    role: iconRoleSchema,
+    display: iconDisplaySchema,
+    effect: iconEffectSpecSchema.optional(),
+  })
+  .superRefine((entry, ctx) => {
+    if (entry.role === "effect" && !entry.effect) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["effect"],
+        message: "effect 角色必须声明 effect 原语",
+      });
+    }
+    if (entry.role !== "effect" && entry.effect) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["effect"],
+        message: "非 effect 角色不得附加可执行 effect 原语",
+      });
+    }
+    if (
+      entry.effect?.primitive === "apply_status" &&
+      entry.effect.curioDefault &&
+      (entry.effect.curioDefault.type !== "status" ||
+        entry.effect.curioDefault.kind !== entry.effect.status)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["effect", "curioDefault"],
+        message: "状态词条的 Curio 默认效果必须与该状态种类一致",
+      });
+    }
+    if (
+      entry.effect?.primitive === "draw_quirk" &&
+      entry.effect.curioDefault.polarity !== entry.effect.polarity
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["effect", "curioDefault"],
+        message: "怪癖词条的 Curio 默认极性必须与词条极性一致",
+      });
+    }
+  });
+export type IconEffectEntry = Readonly<z.infer<typeof iconEffectEntrySchema>>;
+
+export const iconEffectsCatalogSchema = z
+  .strictObject({
+    schema: z.literal("ddbg-icon-effects-v1"),
+    artIgnoreKeys: z.array(semanticKeySchema).min(1),
+    entries: z.array(iconEffectEntrySchema).min(1),
+  })
+  .superRefine((catalog, ctx) => {
+    const entryKeys = new Set<string>();
+    for (const [index, entry] of catalog.entries.entries()) {
+      if (entryKeys.has(entry.key)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["entries", index, "key"],
+          message: `语义 key 重复：${entry.key}`,
+        });
+      }
+      entryKeys.add(entry.key);
+    }
+    const artKeys = new Set<string>();
+    for (const [index, key] of catalog.artIgnoreKeys.entries()) {
+      if (artKeys.has(key)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["artIgnoreKeys", index],
+          message: `artIgnoreKeys 重复：${key}`,
+        });
+      }
+      if (entryKeys.has(key)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["artIgnoreKeys", index],
+          message: `语义 key 不得同时出现在 entries 与 artIgnoreKeys：${key}`,
+        });
+      }
+      artKeys.add(key);
+    }
+  });
+export type IconEffectsCatalog = Readonly<z.infer<typeof iconEffectsCatalogSchema>>;
+
+let cachedCatalog: IconEffectsCatalog | undefined;
+let cachedByKey: ReadonlyMap<string, IconEffectEntry> | undefined;
+let cachedArtIgnore: ReadonlySet<string> | undefined;
+
+/** 加载并校验全仓共用的语义与效果解释表（表 A）。 */
+export function loadIconEffectsCatalog(): IconEffectsCatalog {
+  if (!cachedCatalog) {
+    cachedCatalog = iconEffectsCatalogSchema.parse(rawCatalog);
+  }
+  return cachedCatalog;
+}
+
+function getEntryMap(): ReadonlyMap<string, IconEffectEntry> {
+  if (!cachedByKey) {
+    cachedByKey = new Map(loadIconEffectsCatalog().entries.map((entry) => [entry.key, entry]));
+  }
+  return cachedByKey;
+}
+
+function getArtIgnoreSet(): ReadonlySet<string> {
+  if (!cachedArtIgnore) {
+    cachedArtIgnore = new Set(loadIconEffectsCatalog().artIgnoreKeys);
+  }
+  return cachedArtIgnore;
+}
+
+/** 按语义 key 查询解释表条目；未登记或已归入美术忽略项时返回 undefined。 */
+export function getIconEffect(key: string): IconEffectEntry | undefined {
+  return getEntryMap().get(key);
+}
+
+/** 强制按语义 key 获取解释表条目，供构建器与校验流程使用。 */
+export function requireIconEffect(key: string): IconEffectEntry {
+  const entry = getIconEffect(key);
+  if (!entry) throw new Error(`语义效果解释表缺少词条：${key}`);
+  return entry;
+}
+
+/** 判断语义 key 是否属于应过滤的美术/排版忽略项。 */
+export function isArtIgnoreKey(key: string): boolean {
+  return getArtIgnoreSet().has(key);
+}
+
+/** 获取前端或日志展示所需的中英文名称与规则提示。 */
+export function resolveIconDisplay(key: string): IconDisplay | undefined {
+  return getIconEffect(key)?.display;
+}
+
+/** 由语义效果解释表实例化 Curio 效果；金币需显式传入卡面面额（5 或 10）。 */
+export function buildCurioEffectFromIcon(
+  key: string,
+  options?: { readonly amount?: 5 | 10 },
+): CurioEffect {
+  const entry = requireIconEffect(key);
+  const spec = entry.effect;
+  if (!spec) throw new Error(`语义词条不是可执行效果，无法生成 Curio 效果：${key}`);
+  if (spec.primitive === "change_gold") {
+    const amount = options?.amount;
+    if (amount === undefined || !spec.curioAmountOptions.includes(amount)) {
+      throw new Error(`金币 Curio 效果必须指定有效面额（5 或 10）：${key}`);
+    }
+    return curioEffectSchema.parse({ type: "gold", amount });
+  }
+  if ("curioDefault" in spec && spec.curioDefault) {
+    return curioEffectSchema.parse(spec.curioDefault);
+  }
+  throw new Error(`语义词条未定义 Curio 效果映射：${key}`);
+}

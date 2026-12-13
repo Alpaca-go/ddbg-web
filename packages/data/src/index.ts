@@ -130,6 +130,27 @@ export {
   iconStatusSchema,
 } from "./shared/dictionary/schema";
 export type { IconDictionary, IconEntry, IconStatus } from "./shared/dictionary/schema";
+export {
+  ICON_ROLES,
+  buildCurioEffectFromIcon,
+  getIconEffect,
+  iconDisplaySchema,
+  iconEffectEntrySchema,
+  iconEffectSpecSchema,
+  iconEffectsCatalogSchema,
+  iconRoleSchema,
+  isArtIgnoreKey,
+  loadIconEffectsCatalog,
+  requireIconEffect,
+  resolveIconDisplay,
+} from "./shared/dictionary/icon-effects";
+export type {
+  IconDisplay,
+  IconEffectEntry,
+  IconEffectSpec,
+  IconEffectsCatalog,
+  IconRole,
+} from "./shared/dictionary/icon-effects";
 export { monsterStanceGroupsSchema } from "./shared/monster-stance";
 export type { MonsterStanceGroups } from "./shared/monster-stance";
 export type { NormalizedCorebox, NormalizedCoreboxInput } from "./core/corebox.build";

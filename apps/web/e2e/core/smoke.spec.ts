@@ -48,7 +48,7 @@ test("加载获批数据，多目标治疗共用一骰且选择不会跨区域�
   await expect(page.getByLabel("目标", { exact: true })).toHaveCount(0);
   const selfCard = page.getByTestId("skill-card-text");
   await expect(selfCard).toContainText("Bulwark of Faith · 等级 3");
-  await expect(selfCard).toContainText("[防护] 3t, [标记] 2t, [光照（火把）] +2");
+  await expect(selfCard).toContainText("[防护] 3t, [标记] 2t, [光照] +2");
   await expect(selfCard).not.toContainText("self_effects");
   await page.getByRole("button", { name: "使用技能", exact: true }).click();
   await expect(page.getByTestId("entity-hero-0")).toContainText("防护 / 3t；标记 / 2t");
@@ -360,7 +360,7 @@ test("英雄射程拒绝后移动攻击，胜利停场且同种子回放一致",
     await expect(monsterCard).toBeVisible();
     await expect(monsterCard).toContainText("Crit");
     await expect(monsterCard).toContainText("Acc");
-    await expect(monsterCard).toContainText("[伤害（图标内数字为伤害值）]");
+    await expect(monsterCard).toContainText("[伤害]");
     const selectionLog = page.getByRole("region", { name: "战斗日志" });
     await expect(selectionLog).toContainText("第 1 轮开始");
     await expect(selectionLog).toContainText("第 1 轮 · 先攻：怪物 · 回合：Bone Soldier");

@@ -76,3 +76,23 @@ it("四份真实构建目录共享前后逐项一致，历史目录不会混入�
   }
   expect(JSON.stringify(shared).length).toBeLessThan(JSON.stringify(catalogs).length);
 });
+
+it("virtual:battle-icon-labels 从语义效果解释表输出按 key 索引的展示文案与忽略列表", () => {
+  const load = battleDataPlugin().load as (id: string) => string;
+  const source = load("\0virtual:battle-icon-labels");
+  const mod = new Function(
+    source
+      .replace("export const iconLabels = ", "const iconLabels = ")
+      .replace("export const artIgnoreIconKeys = ", "const artIgnoreIconKeys = ") +
+      "\nreturn { iconLabels, artIgnoreIconKeys };",
+  )() as {
+    iconLabels: Record<string, { en: string; zh: string; summaryZh: string }>;
+    artIgnoreIconKeys: string[];
+  };
+  expect(Object.keys(mod.iconLabels)).toHaveLength(105);
+  expect(mod.iconLabels.bleed).toMatchObject({ en: "Bleed", zh: "流血" });
+  expect(mod.iconLabels.damage).toMatchObject({ en: "Damage", zh: "伤害" });
+  expect(mod.iconLabels.range).toMatchObject({ en: "Range", zh: "射程" });
+  expect(mod.artIgnoreIconKeys).toContain("self_plate");
+  expect(mod.artIgnoreIconKeys).toHaveLength(17);
+});

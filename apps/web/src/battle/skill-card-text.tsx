@@ -1,7 +1,9 @@
 import type { SkillSegment } from "@ddbg/engine";
-import { iconLabels } from "virtual:battle-icon-labels";
+import { artIgnoreIconKeys, iconLabels } from "virtual:battle-icon-labels";
 
-/** 只呈现卡面与已批准词典；不从文字计算数值或命名未知图标。 */
+const ART_IGNORE_KEYS = new Set(artIgnoreIconKeys);
+
+/** 只呈现卡面与已核准语义效果解释表；不从文字计算数值或命名未知图标。 */
 export function SkillCardText({
   name,
   level,
@@ -22,20 +24,16 @@ export function SkillCardText({
             if (segment.type === "text") return <span key={j}>{segment.text}</span>;
             const icon = segment.icon;
             if (icon.naming === "decor") return null;
+            if (icon.key && ART_IGNORE_KEYS.has(icon.key)) return null;
             const confirmed = ["confirmed", "confirmed_rulebook"].includes(icon.naming);
-            const entry = icon.iconId ? iconLabels[icon.iconId] : undefined;
+            const entry = icon.key ? iconLabels[icon.key] : undefined;
             const label =
-              confirmed && "meaning_zh" in icon && typeof icon.meaning_zh === "string"
-                ? icon.meaning_zh
+              confirmed && entry
+                ? entry.zh
                 : confirmed && icon.key
-                  ? entry?.key === icon.key
-                    ? entry.zh
-                    : icon.key
+                  ? icon.key
                   : `未核实:${"iconId" in icon ? String(icon.iconId) : "原始图标"}`;
-            const description =
-              confirmed && "meaning_en" in icon && typeof icon.meaning_en === "string"
-                ? icon.meaning_en
-                : undefined;
+            const description = confirmed && entry ? `${entry.en} — ${entry.summaryZh}` : undefined;
             return (
               <span key={j} className="card-icon-label" title={description}>
                 [{label}]
