@@ -1,12 +1,26 @@
-import { printIcon, printSourceIcon } from "../../../src/shared/print-icons";
+import { readFileSync } from "node:fs";
 import additions from "../../../dictionary/print-icon-additions.json";
+import { loadGlyphMap } from "../../../src/shared/dictionary/glyph-map";
+import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { describe, expect, it } from "vitest";
+
+const readRaw = (rel: string) =>
+  rawFileSchema.parse(
+    JSON.parse(readFileSync(new URL(`../../../extract/${rel}`, import.meta.url), "utf8")),
+  );
+const coveMedium = readRaw("extension/cove/raw/monster_medium.json");
+const coveLarge = readRaw("extension/cove/raw/monster_large.json");
+const coreTiles = readRaw("corebox/raw/dungeon_tile.json");
+const rawIcon = (raw: ReturnType<typeof readRaw>, id: string, index: number) =>
+  raw.cards.find((card) => card.id === id)!.faces.front.icons[index]!.iconId;
+const glyphByRank = (rank: number) =>
+  loadGlyphMap().glyphs.find((entry) => entry.rank === rank)!.glyph;
 
 /** 整合分支错开 #883（1232）/#887（1233）后为 1234–1246 */
 const BATCH = [
   {
     label: "F6",
-    iconId: printIcon("life", 1234),
+    iconId: glyphByRank(1234),
     key: "life",
     rank: 1234,
     value: 60,
@@ -14,48 +28,40 @@ const BATCH = [
   },
   {
     label: "F26",
-    iconId: printIcon("life", 1235),
+    iconId: glyphByRank(1235),
     key: "life",
     rank: 1235,
     value: 30,
     valueInGlyph: true,
   },
-  { label: "F27", iconId: printIcon("skill_number", 1236), key: "skill_number", rank: 1236 },
+  { label: "F27", iconId: glyphByRank(1236), key: "skill_number", rank: 1236 },
   {
     label: "F13",
-    iconId: printSourceIcon(
-      "extension/cove/raw/monster_medium.json:monster_medium:cove:p013:front:24",
-    ),
+    iconId: rawIcon(coveMedium, "monster_medium:cove:p013", 24),
     key: "debuff",
     rank: 1237,
   },
   {
     label: "F50",
-    iconId: printSourceIcon(
-      "extension/cove/raw/monster_medium.json:monster_medium:cove:p010:front:19",
-    ),
+    iconId: rawIcon(coveMedium, "monster_medium:cove:p010", 19),
     key: "debuff",
     rank: 1238,
   },
   {
     label: "F112",
-    iconId: printSourceIcon(
-      "extension/cove/raw/monster_large.json:monster_large:cove:p001:front:34",
-    ),
+    iconId: rawIcon(coveLarge, "monster_large:cove:p001", 34),
     key: "debuff",
     rank: 1239,
   },
   {
     label: "F63",
-    iconId: printSourceIcon(
-      "extension/cove/raw/monster_medium.json:monster_medium:cove:p016:front:10",
-    ),
+    iconId: rawIcon(coveMedium, "monster_medium:cove:p016", 10),
     key: "bleed",
     rank: 1240,
   },
   {
     label: "F72",
-    iconId: printIcon("damage", 1241),
+    iconId: glyphByRank(1241),
     key: "damage",
     rank: 1241,
     value: 2,
@@ -63,27 +69,25 @@ const BATCH = [
   },
   {
     label: "F80",
-    iconId: printSourceIcon(
-      "extension/cove/raw/monster_medium.json:monster_medium:cove:p010:front:20",
-    ),
+    iconId: rawIcon(coveMedium, "monster_medium:cove:p010", 20),
     key: "disease",
     rank: 1242,
   },
   {
     label: "I25",
-    iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:19"),
+    iconId: rawIcon(coreTiles, "dungeon_tile:p001", 19),
     key: "loot_token_placement",
     rank: 1243,
   },
-  { label: "E31", iconId: printIcon("monster_support", 1244), key: "monster_support", rank: 1244 },
-  { label: "F90", iconId: printIcon("negative_quirk", 1245), key: "negative_quirk", rank: 1245 },
-  { label: "I40", iconId: printIcon("high_ground", 1246), key: "high_ground", rank: 1246 },
+  { label: "E31", iconId: glyphByRank(1244), key: "monster_support", rank: 1244 },
+  { label: "F90", iconId: glyphByRank(1245), key: "negative_quirk", rank: 1245 },
+  { label: "I40", iconId: glyphByRank(1246), key: "high_ground", rank: 1246 },
 ] as const;
 
 const UNTOUCHED = new Set([
-  printIcon("light", 1230),
-  printIcon("debuff", 1229),
-  printSourceIcon("extension/cove/raw/monster_large.json:monster_large:cove:p001:front:9"),
+  glyphByRank(1230),
+  glyphByRank(1229),
+  rawIcon(coveLarge, "monster_large:cove:p001", 9),
 ]);
 
 describe("Cove Kyries 2026-12-03：13 枚点名图标", () => {
@@ -109,17 +113,14 @@ describe("Cove Kyries 2026-12-03：13 枚点名图标", () => {
   });
 
   it("新语义 notes 显式禁止错误旧 key", () => {
-    const e31 = byId.get(printIcon("monster_support", 1244))!.notes;
+    const e31 = byId.get(glyphByRank(1244))!.notes;
     for (const fragment of ["start_monster_support", "start_hero_support", "stance_support_lit"]) {
       expect(e31.includes(fragment)).toBe(true);
     }
-    const f90 = byId.get(printIcon("negative_quirk", 1245))!.notes;
+    const f90 = byId.get(glyphByRank(1245))!.notes;
     expect(f90.includes("draw_negative_quirk")).toBe(true);
-    const i40 = byId.get(printIcon("high_ground", 1246))!.notes;
-    for (const fragment of [
-      printIcon("occupancy_pips_with_high_ground", 1080),
-      "occupancy_pips_with_high_ground",
-    ]) {
+    const i40 = byId.get(glyphByRank(1246))!.notes;
+    for (const fragment of [glyphByRank(1080), "occupancy_pips_with_high_ground"]) {
       expect(i40.includes(fragment)).toBe(true);
     }
   });

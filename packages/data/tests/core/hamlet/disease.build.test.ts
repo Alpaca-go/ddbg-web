@@ -1,4 +1,3 @@
-import { printSourceIcon } from "../../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
@@ -64,13 +63,10 @@ it("完整 11 张疾病目录锁定触发、效果参数与印刷页", () => {
 it("不命名未知卡面图标、不清验证原因；可再生 JSON 与管线一致", () => {
   const before = structuredClone({ raw, dictionary });
   expect(built.cards[0]!.verification.unverified).toBe(true);
-  expect(
-    built.cards[0]!.icons.find(
-      (i) => i.iconId === printSourceIcon("corebox/raw/disease.json:disease:p001:front:3"),
-    ),
-  ).toMatchObject({
+  const unknownIconId = raw.cards[0]!.faces.front.icons[3]!.iconId;
+  expect(built.cards[0]!.icons.find((i) => i.iconId === unknownIconId)).toMatchObject({
     naming: "unverified",
-    key: `unknown_${printSourceIcon("corebox/raw/disease.json:disease:p001:front:3")}`,
+    key: `unknown_${unknownIconId}`,
   });
   expect(buildDiseases(raw, dictionary)).toEqual(built);
   expect(loadNormalizedCorebox().disease).toEqual(built);

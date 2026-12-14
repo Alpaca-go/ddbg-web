@@ -1,4 +1,3 @@
-import { printIcon } from "../../../src/shared/print-icons";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { RAW_CARD_CATEGORIES, RAW_SHEET_CATEGORIES } from "../../../src/shared/extract/raw";
+import { loadGlyphMap } from "../../../src/shared/dictionary/glyph-map";
 import { extractSummarySchema } from "../../../src/shared/extract/reports";
 import type { IconEntry, IconStatus } from "../../../src/shared/dictionary/schema";
 import {
@@ -376,36 +376,32 @@ describe("图标词典 v1.8", () => {
   });
 
   it("batch 2026-10-26：Kyries 批准 7 个 needs_review hash", () => {
-    const byId = new Map(dictionary.icons.map((icon) => [icon.iconId, icon]));
-    expect(byId.get(printIcon("stance_support_monster_slot", 216))).toMatchObject({
+    const byRank = new Map(dictionary.icons.map((icon) => [icon.rank, icon]));
+    expect(byRank.get(216)).toMatchObject({
       key: "stance_support_monster_slot",
       status: "confirmed",
       source: "kyries_review_2026-10-26",
       previous_status: "needs_review",
     });
-    expect(byId.get(printIcon("start_monster_any", 379))).toMatchObject({
+    expect(byRank.get(379)).toMatchObject({
       key: "start_monster_any",
       status: "confirmed_rulebook",
       source: "kyries_review_2026-10-26",
       previous_status: "needs_review",
     });
-    expect(byId.get(printIcon("quirk", 478))).toMatchObject({
+    expect(byRank.get(478)).toMatchObject({
       key: "quirk",
       status: "confirmed",
       proposal: null,
     });
-    for (const id of [
-      printIcon("trinket_picture", 603),
-      printIcon("trinket_picture", 642),
-      printIcon("trinket_picture", 714),
-    ]) {
-      expect(byId.get(id)).toMatchObject({
+    for (const rank of [603, 642, 714]) {
+      expect(byRank.get(rank)).toMatchObject({
         key: "trinket_picture",
         status: "confirmed",
         kind: "other",
       });
     }
-    expect(byId.get(printIcon("bleed", 715))).toMatchObject({
+    expect(byRank.get(715)).toMatchObject({
       key: "bleed",
       status: "confirmed",
       kind: "status",
@@ -414,28 +410,26 @@ describe("图标词典 v1.8", () => {
   });
 
   it("batch-2 2026-10-26：余下 needs_review 仅 r335 leave", () => {
-    const byId = new Map(dictionary.icons.map((icon) => [icon.iconId, icon]));
+    const byRank = new Map(dictionary.icons.map((icon) => [icon.rank, icon]));
     const needs = dictionary.icons.filter((icon) => icon.status === "needs_review");
     expect(needs.map((icon) => icon.rank)).toEqual([335]);
-    expect(needs[0]?.iconId).toBe(printIcon("needs_review", 335));
+    expect(needs[0]?.iconId).toBe(byRank.get(335)?.iconId);
     expect(needs[0]?.proposal?.key).toBe("area_d10_teleport");
-    expect(byId.get(printIcon("compare_lte", 726))).toMatchObject({
+    expect(byRank.get(726)).toMatchObject({
       key: "compare_lte",
       status: "confirmed",
     });
-    expect(byId.get(printIcon("compare_gte", 855))).toMatchObject({
+    expect(byRank.get(855)).toMatchObject({
       key: "compare_gte",
       status: "confirmed",
     });
-    expect(byId.get(printIcon("compare_lte", 746))?.notes).toContain(
-      `merged_into=${printIcon("compare_lte", 726)}`,
-    );
-    expect(byId.get(printIcon("value_badge", 799))).toMatchObject({
+    expect(byRank.get(746)?.notes).toContain(`merged_into=${byRank.get(726)!.iconId}`);
+    expect(byRank.get(799)).toMatchObject({
       key: "value_badge",
       value: -2,
       value_in_glyph: true,
     });
-    expect(byId.get(printIcon("d10", 911))).toMatchObject({
+    expect(byRank.get(911)).toMatchObject({
       key: "d10",
       value: 10,
       value_in_glyph: true,
@@ -443,12 +437,12 @@ describe("图标词典 v1.8", () => {
   });
 
   it("逐项批准Shuffle/Blight/Wound三个hash，不补value或推广其他图标", () => {
-    for (const [id, key] of [
-      [printIcon("shuffle", 548), "shuffle"],
-      [printIcon("blight", 876), "blight"],
-      [printIcon("wound", 804), "wound"],
-    ]) {
-      expect(dictionary.icons.find((i) => i.iconId === id)).toMatchObject({
+    for (const [rank, key] of [
+      [548, "shuffle"],
+      [876, "blight"],
+      [804, "wound"],
+    ] as const) {
+      expect(dictionary.icons.find((i) => i.rank === rank)).toMatchObject({
         key,
         status: "confirmed",
         value: null,
@@ -1005,7 +999,7 @@ describe("图标词典 v1.8", () => {
       // 原 r955 已按完整卡面更正为抽负面怪癖。
       if (rank === 955) {
         expect(byRank.get(rank)).toMatchObject({
-          iconId: printIcon("draw_negative_quirk", 955),
+          iconId: loadGlyphMap().glyphs.find((g) => g.rank === 955)!.glyph,
           key: "draw_negative_quirk",
           status: "confirmed",
           source: "kyries_review_2026-10-30",
@@ -1094,7 +1088,7 @@ describe("图标词典 v1.8", () => {
     expect(fromUnreviewed).toBe(48);
 
     const highwayman = byRank.get(539);
-    expect(highwayman?.iconId).toBe(printIcon("skill_art", 539));
+    expect(highwayman?.iconId).toBe(loadGlyphMap().glyphs.find((g) => g.rank === 539)!.glyph);
     expect(highwayman?.iconId).not.toBe(jesterBack?.iconId);
     expect(highwayman?.meaning_en).not.toBe(jesterBack?.meaning_en);
     expect(highwayman?.notes).toContain("Not merge_into r490");

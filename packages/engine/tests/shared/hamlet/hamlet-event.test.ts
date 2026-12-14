@@ -1,5 +1,4 @@
 import { iconDictionarySchema } from "../../../../data/src/shared/dictionary/schema";
-import { printIcon } from "../../../../data/src/shared/print-icons";
 import { expect, it } from "vitest";
 import events from "../../../../data/normalized/corebox/hamlet_event.json";
 import dictionary from "../../../../data/dictionary/icon-dictionary-v1.8.json";
@@ -63,9 +62,7 @@ it("完整 16 张事件保留原文并按卡位校验准备天数", () => {
   expect(cards.filter((c) => c.runtime !== "unimplemented").map((c) => c.source.page)).toEqual([
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
   ]);
-  expect(dictionary.icons.find((c) => c.iconId === printIcon("occupancy_pips", 324))!.key).toBe(
-    "occupancy_pips",
-  );
+  expect(dictionary.icons.find((c) => c.rank === 324)!.key).toBe("occupancy_pips");
   expect(hamletEventFileSchema.safeParse({ ...events, cards: cards.slice(1) }).success).toBe(false);
 });
 it("同位置的新徽记和补给骰图样沿用已核准规则", () => {

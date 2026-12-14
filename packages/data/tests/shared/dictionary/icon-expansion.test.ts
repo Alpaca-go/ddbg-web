@@ -6,7 +6,6 @@ import { defineHeroModule } from "../../../src/core/heroes/annotations/patch-hel
 import { matchesCoreTrinketPrint } from "../../../src/core/trinkets/trinket-bindings";
 import { loadIconDictionary } from "../../../src/shared/dictionary/load";
 import { createIconLookup } from "../../../src/shared/icons";
-import { printIcon } from "../../../src/shared/print-icons";
 import { DATA_ROOT } from "../../../src/shared/write-files";
 import * as write from "../../../src/write";
 
@@ -30,25 +29,6 @@ vi.mock("../../../dictionary/print-icon-additions.json", async (importOriginal) 
     placeholder: `{icon:${iconId}}`,
   }));
   return { default: [...additions, ...entries] };
-});
-
-vi.mock("../../../dictionary/print-icon-index.json", async (importOriginal) => {
-  const { default: index } = await importOriginal<{
-    default: typeof import("../../../dictionary/print-icon-index.json");
-  }>();
-  const { default: additions } = await import("../../../dictionary/print-icon-additions.json");
-  const { iconEntrySchema } = await import("../../../src/shared/dictionary/schema");
-  const [range, bleed] = iconEntrySchema.array().parse(additions).slice(-2);
-  return {
-    default: {
-      ...index,
-      labels: {
-        ...index.labels,
-        range: [...index.labels.range, [range!.rank, range!.iconId]],
-        bleed: [...index.labels.bleed, [bleed!.rank, bleed!.iconId]],
-      },
-    },
-  };
 });
 
 it("追加射程和流血的印刷变体，旧目录逐字节一致", () => {
@@ -80,8 +60,8 @@ it("英雄与饰品语义核对均接受同义新变体，拒绝异义变体", (
   const dictionary = loadIconDictionary();
   const lookup = createIconLookup(dictionary);
   expect(lookup.resolve(fixture.bleedId)).toMatchObject({ key: "bleed", naming: "confirmed" });
-  expect(printIcon("bleed", dictionary.icons.at(-1)!.rank)).toBe(fixture.bleedId);
-  expect(printIcon("bleed", 213)).not.toBe(fixture.bleedId);
+  expect(dictionary.icons.at(-1)!.iconId).toBe(fixture.bleedId);
+  expect(dictionary.icons.find((icon) => icon.rank === 213)!.iconId).not.toBe(fixture.bleedId);
 
   const core = write.loadNormalizedCorebox();
   const charm = core.trinket.cards.find((card) => card.id === "trinket:p003")!;

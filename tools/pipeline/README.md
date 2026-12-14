@@ -27,15 +27,15 @@ node .cache/quest-save-profile/profile.mjs
 
 ## 交付相关入口（不可随意改名／移动）
 
-| 入口                                         | 被谁调用                                        |
-| -------------------------------------------- | ----------------------------------------------- |
-| `scripts/check-package-structure.mjs`        | 根 `pnpm lint`                                  |
-| `scripts/check-doc-links.mjs`                | 根 `pnpm lint`                                  |
-| `scripts/build-print-icon-index.mjs --check` | 根 `pnpm lint`                                  |
-| `scripts/build-icon-semantics.mjs --check`   | 根 `pnpm lint`                                  |
-| `scripts/package-web.mjs`                    | 根 `pnpm package:web`                           |
-| `print-card-art/`                            | `.github/workflows/ci.yml`（Python 测试与依赖） |
-| `scripts/normalize.mjs`                      | 重建 `packages/data/normalized/**`              |
+| 入口                                       | 被谁调用                                        |
+| ------------------------------------------ | ----------------------------------------------- |
+| `scripts/check-package-structure.mjs`      | 根 `pnpm lint`                                  |
+| `scripts/check-doc-links.mjs`              | 根 `pnpm lint`                                  |
+| `scripts/build-glyph-map.mjs --check`      | 根 `pnpm lint`                                  |
+| `scripts/build-icon-semantics.mjs --check` | 根 `pnpm lint`                                  |
+| `scripts/package-web.mjs`                  | 根 `pnpm package:web`                           |
+| `print-card-art/`                          | `.github/workflows/ci.yml`（Python 测试与依赖） |
+| `scripts/normalize.mjs`                    | 重建 `packages/data/normalized/**`              |
 
 ## 命名规则
 

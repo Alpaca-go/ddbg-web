@@ -1,11 +1,14 @@
-import { printIcon } from "../../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import normalized from "../../../normalized/corebox/curio.json";
+import { loadGlyphMap } from "../../../src/shared/dictionary/glyph-map";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { iconDictionarySchema } from "../../../src/shared/dictionary/schema";
 import { curioFileSchema, isNegativeCurioEffect } from "../../../src/shared/curios/curio";
 import { buildCurios } from "../../../src/core/curios/curio.build";
+
+const glyphByRank = (rank: number) =>
+  loadGlyphMap().glyphs.find((entry) => entry.rank === rank)!.glyph;
 
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const raw = rawFileSchema.parse(read("../../../extract/corebox/raw/curio.json"));
@@ -102,7 +105,7 @@ it("24 张全部效果行已核实且可再生，来源 / 份数 / ID 守恒，�
 it("核准行接受同位置的新图样，描述区域出现的同义图样不参与效果", () => {
   const changed = structuredClone(raw);
   const face = changed.cards[0]!.faces.front;
-  const oldId = printIcon("draw_negative_quirk", 978);
+  const oldId = glyphByRank(978);
   // 未登记图样的占位指纹；只用于本测试替换同位置图样。
   const alias = "1".repeat(10);
   face.icons = face.icons.map((icon) =>
@@ -120,8 +123,8 @@ it("核准行接受同位置的新图样，描述区域出现的同义图样不�
 it("图样已有冲突语义时，只有对应效果行待复核", () => {
   const changed = structuredClone(raw);
   const face = changed.cards[0]!.faces.front;
-  const oldId = printIcon("draw_negative_quirk", 978);
-  const conflicting = printIcon("draw_positive_quirk", 671);
+  const oldId = glyphByRank(978);
+  const conflicting = glyphByRank(671);
   face.icons = face.icons.map((icon) =>
     icon.iconId === oldId ? { ...icon, iconId: conflicting } : icon,
   );
@@ -133,7 +136,7 @@ it("图样已有冲突语义时，只有对应效果行待复核", () => {
 it("换来源、删效果图标或改动对应行的印刷数值会拒绝构建", () => {
   const missing = structuredClone(raw);
   missing.cards[20]!.faces.front.icons = missing.cards[20]!.faces.front.icons.filter(
-    (i) => i.iconId !== printIcon("bleed", 211),
+    (i) => i.iconId !== glyphByRank(211),
   );
   expect(() => buildCurios(missing, dictionary)).toThrow("效果图标");
   const wrongSource = structuredClone(raw);

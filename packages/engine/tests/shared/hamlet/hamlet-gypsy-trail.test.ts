@@ -1,6 +1,5 @@
 import { iconDictionarySchema } from "../../../../data/src/shared/dictionary/schema";
 import dictionary from "../../../../data/dictionary/icon-dictionary-v1.8.json";
-import { printLine } from "../../../../data/src/shared/print-icons";
 import { beforeAll, expect, it } from "vitest";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
@@ -95,9 +94,9 @@ it("Gypsy限定身份/天数/完整效果行守门，规范化只启用该事件
   for (const field of ["effect", "page", "id"] as const) {
     const changed = structuredClone(rawFileSchema.parse(raw));
     if (field === "effect")
-      changed.cards[8]!.faces.front.lines.at(-2)!.text = printLine(
-        "Heroes gain +6 {extract:corebox/raw/hamlet_event.json:hamlet_event:p009:front:1} when",
-      );
+      changed.cards[8]!.faces.front.lines.at(-2)!.text = changed.cards[8]!.faces.front.lines.at(
+        -2,
+      )!.text.replace("+5", "+6");
     if (field === "page") changed.cards[8]!.faces.front.page = 10;
     if (field === "id") changed.cards[8]!.id = "hamlet_event:p010";
     expect(() => buildHamletEvents(changed, iconDictionarySchema.parse(dictionary))).toThrow(

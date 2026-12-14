@@ -1,7 +1,7 @@
-import { printLine } from "../../../src/shared/print-icons";
 import { readFileSync, writeFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
+import { renderTileSemanticLine } from "../../../src/shared/tiles/tile-semantic-text";
 import {
   readStygianRoomReplacement,
   stygianRoomsSchema,
@@ -65,9 +65,7 @@ it("拒绝缺卡、重复、错来源/双面页码/标题及错替换目标", ()
   }
   const printed = structuredClone(raw);
   const pool = printed.cards[9]!.faces.front.lines.find((line) =>
-    line.text.includes(
-      printLine("{extract:corebox/raw/stygian_room.json:stygian_room:p004:front:45}"),
-    ),
+    renderTileSemanticLine(line.text).includes("{stress} +2"),
   )!;
   pool.text = pool.text.replace("+2", "+1");
   expect(() => buildStygianRooms(printed, standard)).toThrow(/Stygian 房间核准效果的来源文字漂移/);

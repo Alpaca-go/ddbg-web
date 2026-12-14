@@ -1,4 +1,3 @@
-import { printIcon } from "../../../../data/src/shared/print-icons";
 import { expect, it } from "vitest";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
@@ -69,13 +68,14 @@ function stanceOrder(heroes: readonly { id: string; stance?: string | null }[]) 
 
 it("In Good Spirits效果图标d10已确认，运行时已接通", () => {
   const card = cards.find((c) => c.id === "hamlet_event:p014")!;
+  const d10 = dictionary.icons.find((i) => i.rank === 387)!;
   expect(card).toMatchObject({
     name: "In Good Spirits",
     days: 3,
     runtime: "inGoodSpirits",
-    effectIconIds: [printIcon("d10", 387)],
+    effectIconIds: [d10.iconId],
   });
-  expect(dictionary.icons.find((i) => i.iconId === printIcon("d10", 387))).toMatchObject({
+  expect(d10).toMatchObject({
     key: "d10",
     status: "confirmed",
   });

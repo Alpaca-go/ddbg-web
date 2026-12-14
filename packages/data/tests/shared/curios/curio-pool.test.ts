@@ -1,6 +1,6 @@
-import { printIcon } from "../../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { loadGlyphMap } from "../../../src/shared/dictionary/glyph-map";
 import {
   coveCurioFileSchema,
   curioFileSchema,
@@ -19,11 +19,13 @@ describe("地点奇物组池（核心 R9–Weald W3）", () => {
     const raw = read("extract/corebox/raw/curio.json") as {
       cards: { id: string; faces: { front: { icons: { iconId: string }[] } } }[];
     };
+    const glyphByRank = (rank: number) =>
+      loadGlyphMap().glyphs.find((entry) => entry.rank === rank)!.glyph;
     for (const card of core) {
       const common = card.source.page <= 8;
       expect(curioPoolIdentity(card)).toBe(common ? "common" : "ruins");
       expect(JSON.stringify(raw.cards.find((entry) => entry.id === card.id))).toContain(
-        common ? printIcon("location", 237) : printIcon("location", 141),
+        common ? glyphByRank(237) : glyphByRank(141),
       );
     }
   });

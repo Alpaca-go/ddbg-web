@@ -1,4 +1,3 @@
-import { printSourceIcon } from "../../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
@@ -105,12 +104,12 @@ describe("Weald 16 张 Curio 转录与审阅边界（W1/W3）", () => {
       if (mutation === "back") first.faces.back!.page = 2;
       if (mutation === "number")
         first.faces.front.spans = first.faces.front.spans.filter((span) => span.t.trim() !== "10");
-      if (mutation === "icon")
+      if (mutation === "icon") {
+        const targetIconId = first.faces.front.icons[3]!.iconId;
         first.faces.front.icons = first.faces.front.icons.filter(
-          (icon) =>
-            icon.iconId !==
-            printSourceIcon("extension/weald/raw/curio.json:curio:weald:p001:front:3"),
+          (icon) => icon.iconId !== targetIconId,
         );
+      }
       if (mutation === "name") first.faces.front.lines[0]!.text = "Other";
       expect(() => buildWealdCurios(source.raw)).toThrow();
     },
