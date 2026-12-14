@@ -1,30 +1,10 @@
-import { printIcon, printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
-import {
-  roomDistributionSchema,
-  type RoomDistribution,
-  type RoomTokenKind,
-} from "../../shared/quests/dungeon-layout";
+import { roomDistributionSchema, type RoomDistribution } from "../../shared/quests/dungeon-layout";
 
 export const WARRENS_QUEST_FRONT =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf";
 export const WARRENS_QUEST_BACK =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_EN_WARRENS_CARDS_70_120_quests_BACK.pdf";
-
-/** 印刷任务卡房间分布栏的图标与房间语义。 */
-export const WARRENS_QUEST_TOKEN_HASH: Readonly<Record<string, RoomTokenKind>> = {
-  [printIcon("decor", 167)]: "empty",
-  [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p001:front:2")]: "empty",
-  [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p004:front:3")]: "objective",
-  [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p001:front:6")]: "treasure",
-  [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p001:front:8")]: "trap",
-  [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p002:front:5")]: "curio",
-  [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p001:front:4")]: "dark",
-  [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p001:front:7")]: "lair",
-  [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p001:front:3")]: "dark",
-  [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p002:front:4")]: "curio",
-  [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p003:front:5")]: "dark",
-};
 
 export const warrensQuestCardSchema = z
   .strictObject({

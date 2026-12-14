@@ -1,5 +1,10 @@
-import { printLine, printSourceIcon } from "../../shared/print-icons";
 import type { RawFile } from "../../shared/extract/raw";
+import {
+  hasQuestLevelLine,
+  lineHasRoomTokenIcon,
+  parseQuestDistributionFooterLines,
+  renderQuestSemanticText,
+} from "../../shared/quests/quest-footer-icons";
 const porkChop = {
   questId: "quest:warrens:p001",
   source: "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf p1",
@@ -54,11 +59,7 @@ const disarmThem = {
     { kind: "trap", count: 3 },
   ],
 };
-import {
-  roomDistributionSchema,
-  type RoomDistribution,
-  type RoomTokenKind,
-} from "../../shared/quests/dungeon-layout";
+import { roomDistributionSchema, type RoomDistribution } from "../../shared/quests/dungeon-layout";
 import { familyTrinketsQuest } from "./p003-family-trinkets";
 import { wormSquashQuest } from "./p004-worm-squash";
 import { disarmThemQuest } from "./p005-disarm-them";
@@ -75,33 +76,12 @@ export function matchesQuestCounts(
 import {
   WARRENS_QUEST_BACK,
   WARRENS_QUEST_FRONT,
-  WARRENS_QUEST_TOKEN_HASH,
   warrensQuestCardsSchema,
   type WarrensQuestCards,
 } from "./quest-cards";
 
-function printTokenPattern(token: string) {
-  return printLine(token).replace(/[{}]/g, "\\$&");
-}
-
-const BACK_LEVEL_I = new RegExp(
-  "Quest\\s+\\{icon:" +
-    printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p001:back:0") +
-    String.raw`\}\s*I\b`,
-);
-const FRONT_LEVEL_I = new RegExp(
-  String.raw`\{icon:` +
-    printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p001:front:1") +
-    String.raw`\}\s*I\b`,
-);
-const DISTRIBUTION_SUFFIX = new RegExp(
-  String.raw`^\s*` + printTokenPattern("{print:decor@262}") + String.raw`\s*`,
-);
-const DIST_LINE = /\{icon:[a-f0-9]+\}/;
-
 function parseTitle(lines: readonly string[]) {
-  const levelLine = lines.find((l) => FRONT_LEVEL_I.test(l));
-  if (!levelLine) throw new Error("缺少正面等级行");
+  if (!hasQuestLevelLine(lines, "I")) throw new Error("缺少正面等级行");
   const beforeXp = (() => {
     const xp = lines.indexOf("XP");
     return xp < 0 ? lines : lines.slice(0, xp);
@@ -123,43 +103,9 @@ function parseTitle(lines: readonly string[]) {
   throw new Error("缺少正面标题行");
 }
 
-function countAfterDistributionIcon(line: string, hash: string, index: number) {
-  let rest = line.slice(index + `{icon:${hash}}`.length);
-  rest = rest.replace(DISTRIBUTION_SUFFIX, "");
-  const direct = rest.match(/^(\d+)/);
-  if (direct) return Number(direct[1]);
-  const beforeNext = rest.split(/\{icon:[a-f0-9]+\}/)[0] ?? "";
-  const embedded = beforeNext.match(/(\d+)/);
-  return embedded ? Number(embedded[1]) : 1;
-}
-
-/** 自底栏行抽取各图标数量；灰色角标 后缀计数。 */
-export function parseWarrensQuestDistributionLines(
-  lines: readonly string[],
-  page: number,
-  tokens: Readonly<Record<string, RoomTokenKind>> = WARRENS_QUEST_TOKEN_HASH,
-) {
-  // Family Trinkets 正面底栏空房与暗房之间的提取图样属于边饰。
-  const decoration =
-    page === 3
-      ? printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p003:front:4")
-      : undefined;
-  const counts = new Map<string, number>();
-  for (const line of lines.filter((l) => DIST_LINE.test(l))) {
-    for (const [hash, kind] of Object.entries(tokens)) {
-      if (hash === decoration) continue;
-      const needle = `{icon:${hash}}`;
-      let searchFrom = 0;
-      while (true) {
-        const index = line.indexOf(needle, searchFrom);
-        if (index < 0) break;
-        const count = countAfterDistributionIcon(line, hash, index);
-        counts.set(kind, (counts.get(kind) ?? 0) + count);
-        searchFrom = index + needle.length;
-      }
-    }
-  }
-  return [...counts.entries()].map(([kind, count]) => ({ kind, count }));
+/** 自底栏行经表 B → 表 A 抽取各房间代币数量；灰色角标自动跳过。 */
+export function parseWarrensQuestDistributionLines(lines: readonly string[]) {
+  return parseQuestDistributionFooterLines(lines);
 }
 
 const LEVEL_ONE_REGISTRY: readonly {
@@ -229,7 +175,8 @@ export function buildWarrensLevelOneQuestCards(raw: RawFile): WarrensQuestCards 
         front.file !== WARRENS_QUEST_FRONT ||
         back?.file !== WARRENS_QUEST_BACK ||
         back?.page !== front.page ||
-        !BACK_LEVEL_I.test(backLines[0] ?? "")
+        !backLines[0]?.startsWith("Quest ") ||
+        !hasQuestLevelLine(backLines.slice(0, 1), "I")
       )
         throw new Error(`任务来源或背面等级不符：${card.id}`);
       const { name, restPoints } = parseTitle(lines);
@@ -256,22 +203,17 @@ export function buildWarrensLevelOneQuestCards(raw: RawFile): WarrensQuestCards 
       if (card.id === wormSquashQuest.id || card.id === disarmThemQuest.id) {
         const objectiveQuest = card.id === wormSquashQuest.id ? wormSquashQuest : disarmThemQuest;
         const roomNumber = Number(objectiveQuest.setAsideRoomCardId.split(":").at(-1));
-        const locationSymbol = printSourceIcon(
-          "extension/warrens/raw/quest.json:quest:warrens:p004:front:2",
-        );
         if (
-          specialRuleLines[0] !==
-          `Objective Room is always Room {icon:${locationSymbol}} ${roomNumber} .`
+          renderQuestSemanticText(specialRuleLines[0] ?? "") !==
+          `Objective Room is always Room {location} ${roomNumber} .`
         )
           throw new Error(`目标房间号与印刷面不符：${card.id}`);
       }
       if (card.id === disarmThemQuest.id) {
-        const monsterLocationSymbol = printSourceIcon(
-          "extension/warrens/raw/quest.json:quest:warrens:p005:front:3",
-        );
         if (
           specialRuleLines.length !== 2 ||
-          specialRuleLines[1] !== `Spawn only {icon:${monsterLocationSymbol}} Monsters there.` ||
+          renderQuestSemanticText(specialRuleLines[1] ?? "") !==
+            "Spawn only {location} Monsters there." ||
           lines[end + 1] !== "1 Xp/ Objective Room Cleared."
         )
           throw new Error(`Disarm Them 的地点怪物限制或 XP 与印刷面不符：${card.id}`);
@@ -288,10 +230,8 @@ export function buildWarrensLevelOneQuestCards(raw: RawFile): WarrensQuestCards 
         )
           throw new Error(`Worm Squash 的目标怪物或击杀 XP 与印刷面不符：${card.id}`);
       }
-      const distLines = lines.filter((l) =>
-        Object.keys(WARRENS_QUEST_TOKEN_HASH).some((hash) => l.includes(`{icon:${hash}}`)),
-      );
-      const parsedCounts = parseWarrensQuestDistributionLines(distLines, front.page);
+      const distLines = lines.filter((l) => lineHasRoomTokenIcon(l));
+      const parsedCounts = parseWarrensQuestDistributionLines(distLines);
       if (!matchesQuestCounts(parsedCounts, quest.distribution.counts))
         throw new Error(`卡底分布与登记不一致：${card.id}`);
       const pendingConfirmation = pendingByPage[front.page] ?? ["Warrens 任务规则待印核"];

@@ -1,12 +1,11 @@
 import type { RawFile } from "../../shared/extract/raw";
 import { matchesQuestCounts } from "../../shared/quests/basic-quests";
+import { hasQuestLevelLine } from "../../shared/quests/quest-footer-icons";
 import { COVE_QUEST_FRONT } from "./quest-cards";
 import {
   assertCoveQuestRaw,
   distributionSource,
   footerDistributionLines,
-  FRONT_LEVEL_II,
-  FRONT_LEVEL_III,
   parseCoveQuestDistributionLines,
   parseHigherQuestLevel,
   parseHigherQuestTitle,
@@ -22,7 +21,7 @@ export function buildCoveHigherQuestCards(raw: RawFile): CoveQuestHigherCards {
       return (
         page >= 6 &&
         page <= 15 &&
-        lines.some((l) => FRONT_LEVEL_II.test(l) || FRONT_LEVEL_III.test(l))
+        (hasQuestLevelLine(lines, "II") || hasQuestLevelLine(lines, "III"))
       );
     })
     .sort((a, b) => a.faces.front.page - b.faces.front.page)

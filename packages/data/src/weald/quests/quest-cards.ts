@@ -1,28 +1,10 @@
-import { printIcon, printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
-import {
-  roomDistributionSchema,
-  type RoomDistribution,
-  type RoomTokenKind,
-} from "../../shared/quests/dungeon-layout";
+import { roomDistributionSchema, type RoomDistribution } from "../../shared/quests/dungeon-layout";
 
 export const WEALD_QUEST_FRONT =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_quests_FRONT.pdf";
 export const WEALD_QUEST_BACK =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_70_120_quests_BACK.pdf";
-
-/** Weald 任务底栏图标及重叠图样对应的房间代币。 */
-export const WEALD_QUEST_TOKEN_HASH: Readonly<Record<string, RoomTokenKind>> = {
-  [printSourceIcon("extension/weald/raw/quest.json:quest:weald:p001:front:5")]: "objective",
-  [printIcon("decor", 167)]: "empty",
-  [printSourceIcon("extension/weald/raw/quest.json:quest:weald:p001:front:7")]: "dark",
-  [printSourceIcon("extension/weald/raw/quest.json:quest:weald:p002:front:6")]: "dark",
-  [printSourceIcon("extension/weald/raw/quest.json:quest:weald:p001:front:8")]: "curio",
-  [printSourceIcon("extension/weald/raw/quest.json:quest:weald:p005:front:6")]: "curio",
-  [printSourceIcon("extension/weald/raw/quest.json:quest:weald:p001:front:9")]: "trap",
-  [printSourceIcon("extension/weald/raw/quest.json:quest:weald:p002:front:9")]: "treasure",
-  [printSourceIcon("extension/weald/raw/quest.json:quest:weald:p003:front:10")]: "lair",
-};
 
 export const wealdQuestCardSchema = z
   .strictObject({

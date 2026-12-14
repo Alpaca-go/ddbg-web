@@ -1,65 +1,29 @@
-import { printLine } from "../../shared/print-icons";
 import type { RawFile } from "../../shared/extract/raw";
 import { basicQuests, matchesQuestCounts } from "../../shared/quests/basic-quests";
 import {
+  hasQuestLevelLine,
+  lineHasRoomTokenIcon,
+  parseQuestDistributionFooterLines,
+} from "../../shared/quests/quest-footer-icons";
+import {
   WEALD_QUEST_BACK,
   WEALD_QUEST_FRONT,
-  WEALD_QUEST_TOKEN_HASH,
   wealdQuestCardsSchema,
   type WealdQuestCards,
 } from "./quest-cards";
 
-function printTokenPattern(token: string) {
-  return printLine(token).replace(/[{}]/g, "\\$&");
-}
-
-const BACK_LEVEL_I = new RegExp(printTokenPattern("{print:level_badge@23}") + String.raw`\s*I\b`);
-const FRONT_LEVEL_I = new RegExp(
-  printTokenPattern("{extract:extension/weald/raw/quest.json:quest:weald:p001:front:1}") +
-    String.raw`\s*I\b`,
-);
-const DISTRIBUTION_SUFFIX = new RegExp(
-  String.raw`^\s*` + printTokenPattern("{print:decor@262}") + String.raw`\s*`,
-);
-const DIST_LINE = /\{icon:[a-f0-9]+\}/;
-
 function parseTitle(lines: readonly string[]) {
-  const levelLine = lines.find((l) => FRONT_LEVEL_I.test(l));
+  if (!hasQuestLevelLine(lines, "I")) throw new Error("缺少正面等级行或标题行");
   const titleLine = lines.find((l) => /^\d+(?:\s|$)/.test(l));
-  if (!levelLine || !titleLine) throw new Error("缺少正面等级行或标题行");
+  if (!titleLine) throw new Error("缺少正面等级行或标题行");
   const m = titleLine.match(/^(\d+)\s*(.*)$/);
   if (!m) throw new Error("正面休息点或名称漂移");
   return { restPoints: Number(m[1]), name: m[2]!.trim() };
 }
 
-function countAfterDistributionIcon(line: string, hash: string, index: number) {
-  let rest = line.slice(index + `{icon:${hash}}`.length);
-  rest = rest.replace(DISTRIBUTION_SUFFIX, "");
-  const direct = rest.match(/^(\d+)/);
-  if (direct) return Number(direct[1]);
-  const beforeNext = rest.split(/\{icon:[a-f0-9]+\}/)[0] ?? "";
-  const embedded = beforeNext.match(/(\d+)/);
-  return embedded ? Number(embedded[1]) : 1;
-}
-
-/** 自底栏行抽取各图标数量。灰色角标只作数量后缀。 */
+/** 自底栏行经表 B → 表 A 抽取各房间代币数量；灰色角标自动跳过。 */
 export function parseWealdQuestDistributionLines(lines: readonly string[]) {
-  const counts = new Map<string, number>();
-  for (const line of lines.filter((l) => DIST_LINE.test(l))) {
-    for (const hash of Object.keys(WEALD_QUEST_TOKEN_HASH)) {
-      const needle = `{icon:${hash}}`;
-      let searchFrom = 0;
-      while (true) {
-        const index = line.indexOf(needle, searchFrom);
-        if (index < 0) break;
-        const kind = WEALD_QUEST_TOKEN_HASH[hash]!;
-        const count = countAfterDistributionIcon(line, hash, index);
-        counts.set(kind, (counts.get(kind) ?? 0) + count);
-        searchFrom = index + needle.length;
-      }
-    }
-  }
-  return [...counts.entries()].map(([kind, count]) => ({ kind, count }));
+  return parseQuestDistributionFooterLines(lines);
 }
 
 export function buildWealdLevelOneQuestCards(raw: RawFile): WealdQuestCards {
@@ -81,7 +45,7 @@ export function buildWealdLevelOneQuestCards(raw: RawFile): WealdQuestCards {
         front.file !== WEALD_QUEST_FRONT ||
         back?.file !== WEALD_QUEST_BACK ||
         back?.page !== front.page ||
-        !BACK_LEVEL_I.test(backLines[0] ?? "")
+        !hasQuestLevelLine(backLines.slice(0, 1), "I")
       )
         throw new Error(`任务来源或背面等级不符：${card.id}`);
       const { name, restPoints } = parseTitle(lines);
@@ -98,9 +62,7 @@ export function buildWealdLevelOneQuestCards(raw: RawFile): WealdQuestCards {
       const start = lines.indexOf("SPECIAL RULES"),
         end = lines.indexOf("XP");
       const specialRuleLines = start < 0 || end < 0 ? [] : lines.slice(start + 1, end);
-      const distLines = lines.filter((l) =>
-        Object.keys(WEALD_QUEST_TOKEN_HASH).some((hash) => l.includes(`{icon:${hash}}`)),
-      );
+      const distLines = lines.filter((l) => lineHasRoomTokenIcon(l));
       const parsedCounts = parseWealdQuestDistributionLines(distLines);
       if (!matchesQuestCounts(parsedCounts, quest.distribution.counts))
         throw new Error(`卡底分布与登记不一致：${card.id}`);

@@ -1,25 +1,10 @@
-import { printSourceIcon } from "../../shared/print-icons";
 import type { RawFile } from "../../shared/extract/raw";
-import { WARRENS_QUEST_FRONT, WARRENS_QUEST_BACK, WARRENS_QUEST_TOKEN_HASH } from "./quest-cards";
+import { hasQuestLevelLine } from "../../shared/quests/quest-footer-icons";
+import { WARRENS_QUEST_FRONT, WARRENS_QUEST_BACK } from "./quest-cards";
 import { warrensHigherQuestsSchema } from "./higher-quests";
 import { matchesQuestCounts, parseWarrensQuestDistributionLines } from "./quest-cards.build";
 import { warrensQuestDefinitions } from "./quest-definitions";
 import { baitThemOutQuest } from "./p008-bait-them-out";
-
-const higherQuestTokenKinds = {
-  ...WARRENS_QUEST_TOKEN_HASH,
-  [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p011:front:4")]: "treasure",
-  [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p007:front:4")]: "empty",
-  [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p008:front:7")]: "curio",
-  [printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p010:front:4")]: "dark",
-} as const;
-
-const higherQuestCountBadges = [
-  printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p014:front:6"),
-  printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p007:front:5"),
-  printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p008:front:8"),
-  printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p010:front:5"),
-];
 
 const higherQuestXp = {
   swineSkiverSlain: /^1 Xp\/ Swine Skiver (Slain|killed)\.$/,
@@ -61,12 +46,7 @@ export function buildWarrensHigherQuests(raw: RawFile) {
       back?.file !== WARRENS_QUEST_BACK ||
       front.page !== page ||
       back.page !== page ||
-      !printedLines.some(
-        (line) =>
-          line.includes(
-            `{icon:${printSourceIcon("extension/warrens/raw/quest.json:quest:warrens:p001:front:1")}}`,
-          ) && line.endsWith(` ${numeral}`),
-      ) ||
+      !hasQuestLevelLine(printedLines, numeral) ||
       !back.lines.some((line) => line.text.endsWith(` ${numeral}`))
     )
       throw new Error(`任务来源或等级不符：${id}`);
@@ -85,19 +65,8 @@ export function buildWarrensHigherQuests(raw: RawFile) {
     const normalizedCounts = warrensQuestDefinitions.find((quest) => quest.id === id)?.distribution
       .counts;
     if (!normalizedCounts) throw new Error(`缺少任务分布：${id}`);
-    const distributionLines = printedLines
-      .slice(end + 2)
-      .map((line) =>
-        higherQuestCountBadges.reduce(
-          (text, iconId) => text.replaceAll(`{icon:${iconId}}`, ""),
-          line,
-        ),
-      );
-    const actual = parseWarrensQuestDistributionLines(
-      distributionLines,
-      page,
-      higherQuestTokenKinds,
-    );
+    const distributionLines = printedLines.slice(end + 2);
+    const actual = parseWarrensQuestDistributionLines(distributionLines);
     if (!matchesQuestCounts(actual, normalizedCounts))
       throw new Error(`任务底栏分布与核准记录不符：${id}`);
     if (!higherQuestXp[subject].test(printedLines[end + 1] ?? ""))

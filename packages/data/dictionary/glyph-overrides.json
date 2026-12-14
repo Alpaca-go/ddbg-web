@@ -3,6 +3,13 @@
   "description": "Stage 3 人工拍板覆盖表：在合并冻结的 v1.8 + additions 生成 glyph-map.json 时应用，不回改历史 v1.8 快照。",
   "overrides": [
     {
+      "glyph": "6f701b5f5f",
+      "rank": 167,
+      "target": "room_empty",
+      "status": "confirmed",
+      "source": "stage4c_quest_room_empty_2026-12-14"
+    },
+    {
       "glyph": "5781549905",
       "rank": 280,
       "target": "bleed",
@@ -1041,6 +1048,111 @@
       "target": "gold",
       "status": "confirmed",
       "source": "kyries_review_2026-12-13"
+    }
+  ],
+  "additions": [
+    {
+      "glyph": "d3a3e38ee9",
+      "target": "room_objective",
+      "status": "confirmed",
+      "source": "stage4c_quest_room_tokens_2026-12-14"
+    },
+    {
+      "glyph": "e7b30e2005",
+      "target": "room_trap",
+      "status": "confirmed",
+      "source": "stage4c_quest_room_tokens_2026-12-14"
+    },
+    {
+      "glyph": "509c4a958c",
+      "target": "room_curio",
+      "status": "confirmed",
+      "source": "stage4c_quest_room_tokens_2026-12-14"
+    },
+    {
+      "glyph": "1154a8a4d4",
+      "target": "room_lair",
+      "status": "confirmed",
+      "source": "stage4c_quest_room_tokens_2026-12-14"
+    },
+    {
+      "glyph": "adcdfc394a",
+      "target": "room_dark",
+      "status": "confirmed",
+      "source": "stage4c_quest_room_tokens_2026-12-14"
+    },
+    {
+      "glyph": "7b075a3925",
+      "target": "room_dark",
+      "status": "confirmed",
+      "source": "stage4c_quest_room_tokens_2026-12-14"
+    },
+    {
+      "glyph": "365b7941a4",
+      "target": "room_curio",
+      "status": "confirmed",
+      "source": "stage4c_quest_room_tokens_2026-12-14"
+    },
+    {
+      "glyph": "9ddfcb30db",
+      "target": "room_empty",
+      "status": "confirmed",
+      "source": "stage4c_quest_room_tokens_2026-12-14"
+    },
+    {
+      "glyph": "eafc8e69df",
+      "target": "art_ignore",
+      "artCategory": "decor",
+      "status": "decor",
+      "source": "stage4c_quest_quantity_badges_2026-12-14"
+    },
+    {
+      "glyph": "f1011c773e",
+      "target": "art_ignore",
+      "artCategory": "decor",
+      "status": "decor",
+      "source": "stage4c_quest_quantity_badges_2026-12-14"
+    },
+    {
+      "glyph": "9c704f593d",
+      "target": "art_ignore",
+      "artCategory": "decor",
+      "status": "decor",
+      "source": "stage4c_quest_quantity_badges_2026-12-14"
+    },
+    {
+      "glyph": "23b85d8acd",
+      "target": "art_ignore",
+      "artCategory": "decor",
+      "status": "decor",
+      "source": "stage4c_quest_quantity_badges_2026-12-14"
+    },
+    {
+      "glyph": "26d488ee76",
+      "target": "provisions",
+      "status": "confirmed",
+      "source": "stage4c_quest_provisions_2026-12-14"
+    },
+    {
+      "glyph": "3a61674831",
+      "target": "art_ignore",
+      "artCategory": "level_badge",
+      "status": "confirmed",
+      "source": "stage4c_quest_level_badge_2026-12-14"
+    },
+    {
+      "glyph": "ea6ec441c3",
+      "target": "art_ignore",
+      "artCategory": "location",
+      "status": "confirmed",
+      "source": "stage4c_quest_location_badge_2026-12-14"
+    },
+    {
+      "glyph": "8acd50162d",
+      "target": "art_ignore",
+      "artCategory": "location",
+      "status": "confirmed",
+      "source": "stage4c_quest_location_badge_2026-12-14"
     }
   ]
 }

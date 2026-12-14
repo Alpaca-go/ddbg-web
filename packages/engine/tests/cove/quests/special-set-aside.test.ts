@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
-import {
-  COVE_CORROSION_6A5A,
-  COVE_CORROSION_C491,
-  COVE_UNCLEAN_BY_QUEST,
-} from "../../../../data/src/cove/quests/runtime-quest-flags";
+import { COVE_UNCLEAN_BY_QUEST } from "../../../../data/src/cove/quests/runtime-quest-flags";
 import { readSetAsideRoomCardIds } from "../../../src/shared/dungeon/dungeon-objective";
 import { covePackSelected } from "../../../src/cove/mechanics";
 import { coveConsumeSetAsideAfterEncounter } from "../../../src/cove/quests/set-aside";
@@ -38,11 +34,22 @@ describe("Cove SPECIAL 目录（包隔离）", () => {
     expect(covePackSelected(["core", "cove"])).toBe(true);
   });
 
-  it("腐蚀 hash 分键不合并", () => {
-    expect(COVE_UNCLEAN_BY_QUEST["quest:cove:p004"]!.iconHash).toBe(COVE_CORROSION_C491);
-    expect(COVE_UNCLEAN_BY_QUEST["quest:cove:p007"]!.iconHash).toBe(COVE_CORROSION_6A5A);
-    expect(COVE_UNCLEAN_BY_QUEST["quest:cove:p012"]!.iconHash).toBe(COVE_CORROSION_C491);
-    expect(COVE_CORROSION_C491).not.toBe(COVE_CORROSION_6A5A);
+  it("Unclean Waters 统一按表 A 语义 blight 驱动且各幕层数回合正确", () => {
+    expect(COVE_UNCLEAN_BY_QUEST["quest:cove:p004"]).toEqual({
+      effectKey: "blight",
+      stacks: 2,
+      turns: 3,
+    });
+    expect(COVE_UNCLEAN_BY_QUEST["quest:cove:p007"]).toEqual({
+      effectKey: "blight",
+      stacks: 3,
+      turns: 3,
+    });
+    expect(COVE_UNCLEAN_BY_QUEST["quest:cove:p012"]).toEqual({
+      effectKey: "blight",
+      stacks: 3,
+      turns: 4,
+    });
   });
 
   it("p001 / p005 / p014 旁置与放回标记", () => {

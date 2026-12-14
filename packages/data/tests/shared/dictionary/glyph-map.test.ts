@@ -30,9 +30,10 @@ describe("glyph-map 构建期印刷哈希归类表（表 B）", () => {
   const effects = loadIconEffectsCatalog();
   const overridesByGlyph = new Map(overridesFile.overrides.map((entry) => [entry.glyph, entry]));
 
-  it("无损覆盖 v1.8 + additions 全部 1,248 条哈希并准确应用 Stage 3 拍板与收敛规则", () => {
-    expect(glyphMap.glyphCount).toBe(legacy.icons.length);
-    expect(glyphMap.glyphs).toHaveLength(1248);
+  it("无损覆盖 v1.8 + additions + 扩展补录全部哈希并准确应用 Stage 3/4 拍板与收敛规则", () => {
+    const extraAdditions = overridesFile.additions ?? [];
+    expect(glyphMap.glyphCount).toBe(legacy.icons.length + extraAdditions.length);
+    expect(glyphMap.glyphs).toHaveLength(1248 + extraAdditions.length);
 
     const effectKeys = new Set(effects.entries.map((entry) => entry.key));
     for (const icon of legacy.icons) {
@@ -75,6 +76,17 @@ describe("glyph-map 构建期印刷哈希归类表（表 B）", () => {
         const expected = canonicalSemanticKey(icon.key);
         expect(mapped!.target).toBe(expected);
         expect(effectKeys.has(mapped!.target!)).toBe(true);
+      }
+    }
+
+    for (const added of extraAdditions) {
+      const mapped = resolveGlyph(added.glyph);
+      expect(mapped, added.glyph).toBeDefined();
+      expect(mapped!.target).toBe(added.target);
+      expect(mapped!.status).toBe(added.status);
+      expect(mapped!.source).toBe(added.source);
+      if (added.target === "art_ignore") {
+        expect(mapped!.artCategory).toBe(added.artCategory);
       }
     }
 

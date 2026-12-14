@@ -8,7 +8,10 @@ import {
   questsForContentPacks,
 } from "../../../src/shared/quests/basic-quests";
 import {
-  WEALD_QUEST_TOKEN_HASH,
+  ROOM_TOKEN_KIND_BY_ICON_KEY,
+  lineHasRoomTokenIcon,
+} from "../../../src/shared/quests/quest-footer-icons";
+import {
   wealdQuestCardSchema,
   wealdQuestCardsSchema,
   wealdDistributionMatchesRegistry,
@@ -43,8 +46,8 @@ describe("Weald I 级五张任务规范化", () => {
     ).toBe(false);
   });
 
-  it("分布 hash kind 覆盖五张已裁定组合", () => {
-    for (const kind of new Set(Object.values(WEALD_QUEST_TOKEN_HASH))) {
+  it("表 A 房间类型语义覆盖五张已裁定组合", () => {
+    for (const kind of new Set(Object.values(ROOM_TOKEN_KIND_BY_ICON_KEY))) {
       expect(built.cards.some((c) => c.distribution.counts.some((row) => row.kind === kind))).toBe(
         ["lair", "treasure", "objective", "empty", "dark", "curio", "trap"].includes(kind),
       );
@@ -58,9 +61,7 @@ describe("Weald I 级五张任务规范化", () => {
     for (const card of built.cards) {
       const rawCard = raw.cards.find((c) => c.id === card.id)!;
       const lines = rawCard.faces.front.lines.map((l) => l.text);
-      const distLines = lines.filter((l) =>
-        Object.keys(WEALD_QUEST_TOKEN_HASH).some((hash) => l.includes(`{icon:${hash}}`)),
-      );
+      const distLines = lines.filter((l) => lineHasRoomTokenIcon(l));
       expect(
         matchesQuestCounts(parseWealdQuestDistributionLines(distLines), card.distribution.counts),
       ).toBe(true);

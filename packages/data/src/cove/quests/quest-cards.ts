@@ -1,31 +1,8 @@
-import { printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
-import {
-  roomDistributionSchema,
-  type RoomDistribution,
-  type RoomTokenKind,
-} from "../../shared/quests/dungeon-layout";
+import { roomDistributionSchema, type RoomDistribution } from "../../shared/quests/dungeon-layout";
 
 export const COVE_QUEST_FRONT =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/DD_EN_COVE_CARDS_70_120_quests_FRONT.pdf";
-
-/**
- * 底栏分布 hash → kind（Kyries 2026-11-29 Cove 任务图标审阈；见 docs/archive/cove-icon-decisions/cove-icon-decisions-confirmed-2026-11-29.json）。
- * Kyries 2026-12-03：`584507e207` named merged_into `af3ce426ec`（dark，保留指纹）。
- * `be78e95113`→lair（Kyries 2026-12-03；独立 Cove 巢穴房 hash）。
- */
-export const COVE_QUEST_TOKEN_HASH: Readonly<Record<string, RoomTokenKind>> = {
-  [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p001:front:7")]: "objective",
-  [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p001:front:8")]: "empty",
-  [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p001:front:10")]: "dark",
-  [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p003:front:7")]: "trap",
-  [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p002:front:5")]: "curio",
-  [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p002:front:8")]: "lair",
-  [printSourceIcon("extension/cove/raw/quest.json:quest:cove:p003:front:4")]: "empty",
-  [printSourceIcon("extension/weald/raw/quest.json:quest:weald:p001:front:7")]: "dark",
-  [printSourceIcon("extension/weald/raw/quest.json:quest:weald:p001:front:8")]: "curio",
-  [printSourceIcon("extension/weald/raw/quest.json:quest:weald:p002:front:9")]: "treasure",
-};
 
 export const coveQuestCardSchema = z
   .strictObject({
@@ -68,23 +45,6 @@ export const coveQuestCardsSchema = z
   });
 
 export type CoveQuestCards = z.infer<typeof coveQuestCardsSchema>;
-
-/** 旧 Cove 任务目录的来源说明未列全暗房和巢穴的核准印刷变体。 */
-export function matchesLegacyCoveDistributionSource(
-  questId: string,
-  savedSource: string,
-  currentSource: string,
-): boolean {
-  if (!/^quest:cove:p0(?:0[1-9]|1[0-5])$/.test(questId)) return false;
-  const missing =
-    questId === "quest:cove:p001"
-      ? `${printSourceIcon("extension/cove/raw/quest.json:quest:cove:p002:front:8")}→lair`
-      : `${printSourceIcon("extension/cove/raw/quest.json:quest:cove:p001:front:10")}→dark`;
-  return (
-    currentSource.includes(`, ${missing}`) &&
-    savedSource === currentSource.replace(`, ${missing}`, "")
-  );
-}
 
 export function coveDistributionMatchesCatalog(
   distribution: RoomDistribution,

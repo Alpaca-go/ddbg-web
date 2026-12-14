@@ -9,8 +9,8 @@ import {
   questsForCampaignLevel,
   questsForContentPacks,
 } from "../../../src/shared/quests/basic-quests";
+import { lineHasRoomTokenIcon } from "../../../src/shared/quests/quest-footer-icons";
 import {
-  WARRENS_QUEST_TOKEN_HASH,
   warrensQuestCardSchema,
   warrensQuestCardsSchema,
   warrensDistributionMatchesRegistry,
@@ -60,14 +60,9 @@ describe("Warrens I 级五张任务规范化", () => {
     for (const card of built.cards) {
       const rawCard = raw.cards.find((c) => c.id === card.id)!;
       const lines = rawCard.faces.front.lines.map((l) => l.text);
-      const distLines = lines.filter((l) =>
-        Object.keys(WARRENS_QUEST_TOKEN_HASH).some((hash) => l.includes(`{icon:${hash}}`)),
-      );
+      const distLines = lines.filter((l) => lineHasRoomTokenIcon(l));
       expect(
-        matchesQuestCounts(
-          parseWarrensQuestDistributionLines(distLines, card.source.page),
-          card.distribution.counts,
-        ),
+        matchesQuestCounts(parseWarrensQuestDistributionLines(distLines), card.distribution.counts),
       ).toBe(true);
     }
   });

@@ -1,6 +1,6 @@
 {
   "schema": "ddbg-glyph-map-v1",
-  "glyphCount": 1248,
+  "glyphCount": 1264,
   "glyphs": [
     {
       "glyph": "8d4bbe5e11",
@@ -1265,10 +1265,9 @@
     {
       "glyph": "6f701b5f5f",
       "rank": 167,
-      "target": "art_ignore",
-      "artCategory": "decor",
-      "status": "decor",
-      "source": "kyries_review_2026-10-06"
+      "target": "room_empty",
+      "status": "confirmed",
+      "source": "stage4c_quest_room_empty_2026-12-14"
     },
     {
       "glyph": "9446490c37",
@@ -9478,6 +9477,125 @@
       "target": "summon",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-12-09"
+    },
+    {
+      "glyph": "d3a3e38ee9",
+      "rank": 1249,
+      "target": "room_objective",
+      "status": "confirmed",
+      "source": "stage4c_quest_room_tokens_2026-12-14"
+    },
+    {
+      "glyph": "e7b30e2005",
+      "rank": 1250,
+      "target": "room_trap",
+      "status": "confirmed",
+      "source": "stage4c_quest_room_tokens_2026-12-14"
+    },
+    {
+      "glyph": "509c4a958c",
+      "rank": 1251,
+      "target": "room_curio",
+      "status": "confirmed",
+      "source": "stage4c_quest_room_tokens_2026-12-14"
+    },
+    {
+      "glyph": "1154a8a4d4",
+      "rank": 1252,
+      "target": "room_lair",
+      "status": "confirmed",
+      "source": "stage4c_quest_room_tokens_2026-12-14"
+    },
+    {
+      "glyph": "adcdfc394a",
+      "rank": 1253,
+      "target": "room_dark",
+      "status": "confirmed",
+      "source": "stage4c_quest_room_tokens_2026-12-14"
+    },
+    {
+      "glyph": "7b075a3925",
+      "rank": 1254,
+      "target": "room_dark",
+      "status": "confirmed",
+      "source": "stage4c_quest_room_tokens_2026-12-14"
+    },
+    {
+      "glyph": "365b7941a4",
+      "rank": 1255,
+      "target": "room_curio",
+      "status": "confirmed",
+      "source": "stage4c_quest_room_tokens_2026-12-14"
+    },
+    {
+      "glyph": "9ddfcb30db",
+      "rank": 1256,
+      "target": "room_empty",
+      "status": "confirmed",
+      "source": "stage4c_quest_room_tokens_2026-12-14"
+    },
+    {
+      "glyph": "eafc8e69df",
+      "rank": 1257,
+      "target": "art_ignore",
+      "artCategory": "decor",
+      "status": "decor",
+      "source": "stage4c_quest_quantity_badges_2026-12-14"
+    },
+    {
+      "glyph": "f1011c773e",
+      "rank": 1258,
+      "target": "art_ignore",
+      "artCategory": "decor",
+      "status": "decor",
+      "source": "stage4c_quest_quantity_badges_2026-12-14"
+    },
+    {
+      "glyph": "9c704f593d",
+      "rank": 1259,
+      "target": "art_ignore",
+      "artCategory": "decor",
+      "status": "decor",
+      "source": "stage4c_quest_quantity_badges_2026-12-14"
+    },
+    {
+      "glyph": "23b85d8acd",
+      "rank": 1260,
+      "target": "art_ignore",
+      "artCategory": "decor",
+      "status": "decor",
+      "source": "stage4c_quest_quantity_badges_2026-12-14"
+    },
+    {
+      "glyph": "26d488ee76",
+      "rank": 1261,
+      "target": "provisions",
+      "status": "confirmed",
+      "source": "stage4c_quest_provisions_2026-12-14"
+    },
+    {
+      "glyph": "3a61674831",
+      "rank": 1262,
+      "target": "art_ignore",
+      "artCategory": "level_badge",
+      "status": "confirmed",
+      "source": "stage4c_quest_level_badge_2026-12-14"
+    },
+    {
+      "glyph": "ea6ec441c3",
+      "rank": 1263,
+      "target": "art_ignore",
+      "artCategory": "location",
+      "status": "confirmed",
+      "source": "stage4c_quest_location_badge_2026-12-14"
+    },
+    {
+      "glyph": "8acd50162d",
+      "rank": 1264,
+      "target": "art_ignore",
+      "artCategory": "location",
+      "status": "confirmed",
+      "source": "stage4c_quest_location_badge_2026-12-14"
     }
   ]
 }

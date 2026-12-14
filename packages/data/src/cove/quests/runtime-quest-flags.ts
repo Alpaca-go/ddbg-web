@@ -1,18 +1,14 @@
-import { printIcon } from "../../shared/print-icons";
-/** Kyries 2026-12-01：腐蚀图标分键，不合并（印刷审定 hash，非 printSourceIcon 合并键）。 */
-export const COVE_CORROSION_C491 = printIcon("blight", 1086);
-export const COVE_CORROSION_6A5A = printIcon("blight", 1085);
-
+/** Unclean Waters 系列任务在表 A 对应语义 `blight`（腐蚀），层数与回合按卡面区分。 */
 export type CoveUncleanWatersRule = {
-  readonly iconHash: string;
+  readonly effectKey: "blight";
   readonly stacks: number;
   readonly turns: number;
 };
 
 export const COVE_UNCLEAN_BY_QUEST: Readonly<Record<string, CoveUncleanWatersRule>> = {
-  "quest:cove:p004": { iconHash: COVE_CORROSION_C491, stacks: 2, turns: 3 },
-  "quest:cove:p007": { iconHash: COVE_CORROSION_6A5A, stacks: 3, turns: 3 },
-  "quest:cove:p012": { iconHash: COVE_CORROSION_C491, stacks: 3, turns: 4 },
+  "quest:cove:p004": { effectKey: "blight", stacks: 2, turns: 3 },
+  "quest:cove:p007": { effectKey: "blight", stacks: 3, turns: 3 },
+  "quest:cove:p012": { effectKey: "blight", stacks: 3, turns: 4 },
 };
 
 /** 进入目标房随机抽旁置牌，遭遇结束后放回旁置（p001、p005、p014 共用）。 */

@@ -31,7 +31,7 @@ function killedCoveMonsterCasualtyIds(
   return ids;
 }
 
-/** quest Cove Unclean Waters：每次击杀 Cove 怪各结算一次腐蚀；hash 分键见 coveUncleanWaters。 */
+/** quest Cove Unclean Waters：每次击杀 Cove 怪各结算一次腐蚀。 */
 export function applyCoveUncleanWatersHeroKills(
   result: ApplyResult,
   killerId: string,
@@ -47,7 +47,7 @@ export function applyCoveUncleanWatersHeroKills(
   const resolutions = kills.map((casualtyId, index) => ({
     ...fixedDamageResolution(killer, `quest:cove:unclean:${casualtyId}:${index}`),
     targetStatusEffects: Array.from({ length: rule.stacks }, () => ({
-      kind: "blight" as const,
+      kind: rule.effectKey,
       amount: 1,
       duration: rule.turns,
     })),
@@ -63,7 +63,7 @@ export function applyCoveUncleanWatersHeroKills(
   if (statuses.status === "refused") return rejectBattleCommand(result.state, statuses.reason);
   const killEvents = kills.map((_, index) => ({
     type: "dungeonUpdated" as const,
-    message: `Unclean Waters（${rule.iconHash}）：击杀 Cove 怪 ${index + 1}/${kills.length}，腐蚀 ${rule.stacks}/${rule.turns}t`,
+    message: `Unclean Waters（${rule.effectKey}）：击杀 Cove 怪 ${index + 1}/${kills.length}，腐蚀 ${rule.stacks}/${rule.turns}t`,
   }));
   return {
     state: {

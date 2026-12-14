@@ -1,6 +1,6 @@
-import { printSourceIcon } from "../../shared/print-icons";
 import type { z } from "zod";
 import type { RawFile } from "../../shared/extract/raw";
+import { hasQuestLevelLine } from "../../shared/quests/quest-footer-icons";
 import { WEALD_QUEST_FRONT, WEALD_QUEST_BACK } from "./quest-cards";
 import { expectedWealdQuestSupplementalReview, wealdHigherQuestsSchema } from "./higher-quests";
 
@@ -111,9 +111,7 @@ export function buildWealdHigherQuests(raw: RawFile) {
       front.page !== page ||
       back.page !== page ||
       !printedLines.includes(`${restPoints} ${name}`) ||
-      !printedLines.includes(
-        `{icon:${printSourceIcon("extension/weald/raw/quest.json:quest:weald:p001:front:1")}} ${numeral}`,
-      ) ||
+      !hasQuestLevelLine(printedLines, numeral) ||
       !back.lines.some((line) => line.text.endsWith(` ${numeral}`))
     )
       throw new Error(`任务来源、等级或标题漂移：${id}`);

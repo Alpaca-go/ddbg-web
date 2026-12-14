@@ -179,6 +179,35 @@ if (usedOverrides.size !== overridesByGlyph.size) {
   throw new Error(`glyph-overrides.json 存在未命中基线词典的孤立哈希：${unused.join(", ")}`);
 }
 
+for (const entry of overridesFile.additions ?? []) {
+  if (seenGlyphs.has(entry.glyph)) {
+    throw new Error(`glyph-overrides.json additions 哈希重复：${entry.glyph}`);
+  }
+  seenGlyphs.add(entry.glyph);
+  let target;
+  let artCategory;
+  if (entry.target === "art_ignore") {
+    if (!artIgnoreKeys.has(entry.artCategory)) {
+      throw new Error(`addition artCategory 未登记：${entry.artCategory} (${entry.glyph})`);
+    }
+    target = "art_ignore";
+    artCategory = entry.artCategory;
+  } else {
+    if (!semanticKeys.has(entry.target)) {
+      throw new Error(`addition target 未在表 A 登记：${entry.target} (${entry.glyph})`);
+    }
+    target = entry.target;
+  }
+  glyphs.push({
+    glyph: entry.glyph,
+    rank: glyphs.length + 1,
+    target,
+    ...(artCategory ? { artCategory } : {}),
+    status: entry.status,
+    ...(entry.source ? { source: entry.source } : {}),
+  });
+}
+
 const output = {
   schema: "ddbg-glyph-map-v1",
   glyphCount: glyphs.length,

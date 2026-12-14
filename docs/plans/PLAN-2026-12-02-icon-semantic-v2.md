@@ -211,4 +211,8 @@
     - [trinket-bindings.ts](../../packages/data/src/core/trinkets/trinket-bindings.ts) 与 [trinket-print-alignment.ts](../../packages/data/src/core/trinkets/trinket-print-alignment.ts) 移除全部 ~72 处 `printIcon(...)` 硬编码，改为按表 A 规范语义 key（经 `canonicalSemanticKey` 归并）核对双面文本与 p013 正面姿态；
     - [core/rooms/stygian-rooms.build.ts](../../packages/data/src/core/rooms/stygian-rooms.build.ts) 与 [weald/rooms/stygian-rooms.build.ts](../../packages/data/src/weald/rooms/stygian-rooms.build.ts) 移除全部 `printLine` / `{extract:...}`，改为经表 B `resolveGlyphEffect` 渲染可读语义文本并校验；
     - 同步更新 [icon-expansion.test.ts](../../packages/data/tests/shared/dictionary/icon-expansion.test.ts)、[trinket-metadata.build.test.ts](../../packages/data/tests/core/trinkets/trinket-metadata.build.test.ts) 与 [battle-attack-trinkets.test.ts](../../packages/engine/tests/shared/battle/battle-attack-trinkets.test.ts)，锁定“拒绝语义漂移/未核实、接受同义印刷变体”的新契约。
-- **下一步**：启动 **Stage 4C**（迁移 4 包 `quests` 构建器至表 A + 表 B 语义驱动，采用 7 条细粒度 `room_*` 语义 key）。
+  - **Stage 4C 已完成（2026-12-14）**：
+    - 在 [glyph-overrides.json](../../packages/data/dictionary/glyph-overrides.json) 与 [build-glyph-map.mjs](../../tools/pipeline/scripts/build-glyph-map.mjs) 补录 16 条 Weald/Warrens 任务卡扩展哈希（房间代币、数量角标、补给、等级徽章与地点标识）并将任务专用 `r167` 升格为 `room_empty`，表 B 总计 1,264 条且未审项保持 0；
+    - 新增共享模块 [quest-footer-icons.ts](../../packages/data/src/shared/quests/quest-footer-icons.ts)，统一由表 B → 表 A 7 条 `room_*` 语义驱动 4 包任务卡的等级行校验、底栏房间分布解析与规则行语义渲染；
+    - 全面清除 Weald / Cove / Warrens 任务构建器与 [runtime-quest-flags.ts](../../packages/data/src/cove/quests/runtime-quest-flags.ts) 中的 `printIcon` / `printSourceIcon` / `printLine` 与分包哈希表（`COVE_UNCLEAN_BY_QUEST` 改为语义 `effectKey: "blight"`），并清净重生成 Cove `quest_cards.json` / `higher_quests.json`（移除 `distribution.source` 中的硬编码哈希串）与 `print-icon-index.json`。
+- **下一步**：启动 **Stage 4D**（迁移 4 包 `monsters` 构建器至表 A + 表 B 语义驱动，并清理全部 9 处旧 `*_resist` 兼容分支）。
