@@ -27,13 +27,13 @@ describe("高等级 Weald 独立目录与组池", () => {
       life: 39,
       dodge: 4,
       speed: 3,
-      immunities: [{ key: "stun_resist" }],
+      immunities: [{ key: "stun" }],
     });
     expect(giant()).toMatchObject({
       life: 60,
       dodge: 1,
       speed: 1,
-      resistances: [{ key: "stun_resist" }, { key: "blight_resist" }, { key: "shuffle_resist" }],
+      resistances: [{ key: "stun" }, { key: "blight" }, { key: "shuffle" }],
     });
     for (const occupied of [
       ["aggressive", "defensive"],

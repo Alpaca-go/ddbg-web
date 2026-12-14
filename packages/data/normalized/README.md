@@ -31,7 +31,7 @@ pnpm --filter @ddbg/pipeline normalize
 
 ## Cove 怪物与地点牌堆
 
-`monster_medium.json`、`monster_large.json` 合并发布 I–III 级普通怪物目录（与 Core / Warrens 同为两文件结构），沿用 `ddbg-normalized-v0`。出征按等级与内容包从核准目录重建实例，指定怪物、Boss 与专属召唤物各按对应出征入口接入。
+`monster_medium.json`、`monster_large.json` 合并发布 I–III 级普通怪物目录（与 Core / Warrens 同为两文件结构），沿用 `ddbg-normalized-v2`。出征按等级与内容包从核准目录重建实例，指定怪物、Boss 与专属召唤物各按对应出征入口接入。
 
 ## Cove 任务
 
@@ -63,7 +63,7 @@ pnpm --filter @ddbg/pipeline normalize
 
 ## 和 parsed 的差别
 
-- 图标解析成 `naming`。只有 `confirmed` 和 `confirmed_rulebook` 可以当名字用。`needs_review`（`pending_` key）、`unsure`、`unreviewed`，以及词典没有的 iconId，都是 `unverified`。卡上有这种图标时，`verification.unverified` 为 true（R-048）。提取器标成 `decor` 的放置（面板、细条、文字底板）不是游戏图标，不放进这层，也不因此把卡标成未验证。
+- 图标已于 `ddbg-normalized-v2` 收敛为纯表 A 语义引用（`{ key, naming, value? }`，零 10 位印刷哈希、零 `dictionary_version` 冗余）。只有表 B 中 `confirmed` / `confirmed_rulebook` 归类到表 A 正式语义的条目可命名；表 B 标记为 `art_ignore` 的纯美术、排版底板与装饰在构建期直接过滤，不进入发布层也不使卡未验证。表 B 未收录的扩展印刷哈希按 R-048 保留 `{ key: null, naming: "unverified" }` 并将卡标成 `verification.unverified: true`。
 - 印在 Crit / Acc 标签里的数字留在 `printed_labels`。标签旁边、以及没有标签的数字在 `unlabeled_numbers`，不使用 `crit_value` / `acc_value`。
 - 怪物心形里的数字叫 `life`（规则书第 24 页）。parsed 里的字段名是 `hp`。
 - Abomination 变身卡用 `back_face_skill`。背面名字可以和正面不同。

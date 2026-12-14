@@ -24,13 +24,13 @@ it("两面属性、类型、抗性免疫保留；Pounder 不自行选招", () =>
   ]);
   expect(pounder!.type_position_tags).toEqual([]);
   expect(matchman!.type_position_tags).toEqual(["Human"]);
-  expect(matchman!.resistances?.map((i) => i.key)).toEqual(["stun_resist", "shuffle_resist"]);
+  expect(matchman!.resistances?.map((i) => i.key)).toEqual(["stun", "shuffle"]);
   expect(pounder!.immunities?.map((i) => i.key)).toEqual([
-    "stun_resist",
-    "bleed_resist",
-    "blight_resist",
-    "debuff_resist",
-    "shuffle_resist",
+    "stun",
+    "bleed",
+    "blight",
+    "debuff",
+    "shuffle",
   ]);
   for (const stance of ["aggressive", "defensive", "ranged", "support"] as const) {
     expect(selectMonsterSkill(pounder!, [stance]).status).toBe("refused");

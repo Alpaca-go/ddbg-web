@@ -154,7 +154,7 @@ describe("完整 Nt 注解的技能状态接线", () => {
       setup(bleed, 0, {
         ...soldier,
         immunities: [],
-        resistances: [{ key: "bleed_resist", naming: "confirmed" }],
+        resistances: [{ key: "bleed", naming: "confirmed" }],
         rules: { ...soldier.rules, immunities: [], resistances: ["bleed"] },
       }),
       command(bleed),

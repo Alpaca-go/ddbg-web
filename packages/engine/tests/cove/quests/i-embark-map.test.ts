@@ -124,7 +124,7 @@ describe("Cove I 级开图出征（整合分支）", () => {
             { stances: ["aggressive", "defensive"], skill: 1 },
             { stances: ["ranged", "support"], skill: 2 },
           ],
-          resistances: [{ key: "bleed_resist", naming: "confirmed" }],
+          resistances: [{ key: "bleed", naming: "confirmed" }],
         });
       } else if (cardId === COVE_PELAGIC_SHAMAN_CARD_ID) {
         expect(card).toMatchObject({ life: 8, speed: 3, dodge: 1 });

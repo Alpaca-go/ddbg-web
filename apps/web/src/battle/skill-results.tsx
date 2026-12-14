@@ -41,11 +41,7 @@ export function SkillResults({
             <details>
               <summary>{entityName(result.targetId)} · 未结算效果</summary>
               {result.skipped.map((item) => (
-                <p key={item.code}>
-                  {item.code === "effect_lines"
-                    ? "卡面效果行未完整支持，本次未结算。"
-                    : "组合标记没有额外结算。"}
-                </p>
+                <p key={item.code}>卡面效果行未完整支持，本次未结算。</p>
               ))}
             </details>
           )}

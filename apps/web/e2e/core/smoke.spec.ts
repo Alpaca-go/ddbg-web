@@ -182,9 +182,7 @@ test("加载获批数据，多目标治疗共用一骰且选择不会跨区域�
     await expect(log).toContainText("CRUSADER · 结算后伤口 2/17");
     await expect(log).toContainText("VESTAL · 结算后伤口 3/12");
     await expect(log).toContainText("技能：Divine Comfort · CRUSADER：暴击 · 印刷治疗值 3");
-    await expect(log.getByText(/· 未结算效果$/, { exact: false })).toHaveCount(3);
-    await log.getByText("CRUSADER · 未结算效果", { exact: true }).click();
-    await expect(log.getByText("组合标记没有额外结算。", { exact: true }).first()).toBeVisible();
+    await expect(log.getByText(/· 未结算效果$/, { exact: false })).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath("multi-target-result.png"), fullPage: true });
     // 成功使用后再次尝试不会扣行动或多掷骰。
     await page.getByRole("button", { name: "使用技能", exact: true }).click();

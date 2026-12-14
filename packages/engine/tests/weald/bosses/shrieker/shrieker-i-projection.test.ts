@@ -17,12 +17,8 @@ it("核准属性／抗性与全姿态十面选招，Nest 不伪造主动技能",
     dodge: 2,
     type_position_tags: ["Eldritch", "Beast", "Large"],
   });
-  expect(shrieker!.resistances!.map((e) => e.key)).toEqual([
-    "stun_resist",
-    "bleed_resist",
-    "shuffle_resist",
-  ]);
-  expect(shrieker!.immunities!.map((e) => e.key)).toEqual(["blight_resist"]);
+  expect(shrieker!.resistances!.map((e) => e.key)).toEqual(["stun", "bleed", "shuffle"]);
+  expect(shrieker!.immunities!.map((e) => e.key)).toEqual(["blight"]);
   expect(nest).toMatchObject({
     life: 20,
     speed: 0,

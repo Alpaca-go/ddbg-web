@@ -16,8 +16,6 @@ packages/data/extract/extension/cove
 packages/data/extract/extension/warrens
 packages/data/extract/extension/musketeer
 docs/archive/dictionary
-packages/data/dictionary/icon-dictionary-v1.8.json
-packages/data/dictionary/start_locations_by_placement.csv
 packages/data/normalized/corebox
 packages/data/normalized/extension/weald
 packages/data/normalized/extension/cove

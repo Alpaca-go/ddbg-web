@@ -1,6 +1,6 @@
 # 方案：图标语义效果解释表与全仓收敛（正式实施计划）
 
-> 状态：**已确认方向（2026-12-13）**，准备进入 Stage 1。
+> 状态：**全部 5 个阶段已完成（2026-12-14）**。
 > 本方案在 2026-12-02 设计稿基础上升级为完整收敛计划（涵盖效果解释表建设、词典双层拆分、历史未审与冲突清零、构建器与发布层全面去哈希）。
 > 前置规范：[内容图标语义、裁定引用与效果解耦规范](content-icon-semantic-workflow.md)、[ID 命名规范](../id-naming-rules.md)、[图标图例与语义目录](../data-legend.md)。
 
@@ -234,4 +234,19 @@
     - 清理剩余 23 个测试文件（`@ddbg/data` 14 个、`@ddbg/engine` 9 个）对 `print-icons.ts` 与 `print-icon-index.json` 的全部引用；
     - 正式删除 `packages/data/src/shared/print-icons.ts`、`packages/data/dictionary/print-icon-index.json` 与 `tools/pipeline/scripts/build-print-icon-index.mjs`，从根目录 `package.json` `lint` 移除旧索引检查，并同步更新 [content-data-conventions.md](../content-data-conventions.md)、[dictionary/README.md](../../packages/data/dictionary/README.md) 与 [tools/pipeline/README.md](../../tools/pipeline/README.md)；
     - 引擎与构建器中面向旧版 `normalized/` 的 `{self_plate}` / `{text_plate}` 兼容过滤延至 **Stage 5** 随 `normalized/` 去除 `art_ignore` 一并退场，确保零回归。
-- **下一步**：启动 **Stage 5（发布层 `normalized/` v2 瘦身与旧词典彻底退场）**——先盘点 73 份 `normalized/*.json` 与 76 份测试的 schema 切换方案并拆成 2–3 个小 PR。
+  - **Stage 5A 已完成（2026-12-14，`48f46f38`）**：
+    - 全部 4 包归一化管线切换至表 B（`glyph-map.json`）+ 表 A（`icon-effects.json`），发布格式升至 `ddbg-normalized-v2`（纯表 A 语义引用 `{ key, naming, value? }`，过滤全部 `art_ignore`，移除逐卡 `iconId`、`in_dictionary`、`meaning_zh`、`dictionary_version` / `dictionaryVersion`）；
+    - 全仓 72 份 `packages/data/normalized/**/*.json` 总体积由 **9.70 MB 降至 3.64 MB（-62.5%）**，实现零 10 位图标哈希与零无效表 A key；
+    - 按确认的 **Option A+** 策略在 `renderSemanticText` 裁剪展示行中的纯 `{unverified_icon}` 占位行与行首独立前缀，将 `unverified_icon` 总出现次数由 **1,219 降至 162（-86.7%）**，同时严格保留 R-048 `verification.unverified` 与内嵌于英文规则句中的未核实标记；
+    - 彻底移除引擎/构建器/前端中的 `{self_plate}`、`{text_plate}`、`{target_plate}`、`witchPull`、`skill_number`、`combinedHealMarker`、`STANCE_LIT`/`STANCE_UNLIT`、`SkillIconRef.iconId`、`curio.rows[].iconId` 等兼容分支，并修复 14 处扩展怪物/Boss 引擎投影的 `*_resist` 拼接残留。
+  - **Stage 5B 已完成（2026-12-14，`d696a086`）**：
+    - 移除 `LEGACY_SEMANTIC_KEY_ALIASES`、`LEGACY_ART_IGNORE_ALIASES`、`canonicalSemanticKey`、`legacyIconKindOf`、`createIconLookup` 与 `packages/data/src/shared/dictionary/load.ts`，精简 `dictionary/schema.ts`；
+    - 正式删除 `icon-dictionary-v1.8.json`、`print-icon-additions.json`、`icon-semantics-v1.json`、`start_locations_by_placement.csv` 与 `tools/pipeline/scripts/build-icon-semantics.mjs`；
+    - 归档 `glyph-overrides.json`、`print-icon-additions-CHANGELOG.md` 至 `docs/archive/dictionary/`，归档 `audit-glyph-backlog.mjs` 至 `tools/pipeline/archive/2026-12/`；
+    - 重构 [build-glyph-map.mjs](../../tools/pipeline/scripts/build-glyph-map.mjs) 为独立表 B 校验器（对接表 A 强校验），更新 `extract_weald_location.py` 切至表 A + 表 B，清理/迁移旧词典相关测试，移除根 `package.json` `lint` 中的 `build-icon-semantics.mjs --check`。
+  - **Stage 5C 已完成（2026-12-14，全方案收官）**：
+    - 同步更新 `.gitattributes`、`.prettierignore`、[content-data-conventions.md](../content-data-conventions.md)、[data-legend.md](../data-legend.md)、[docs/README.md](../README.md)、[dictionary/README.md](../../packages/data/dictionary/README.md)、[normalized/README.md](../../packages/data/normalized/README.md) 与 [tools/pipeline/README.md](../../tools/pipeline/README.md)；
+    - 最终目录 `packages/data/dictionary/` 仅保留 3 份文件：`icon-effects.json`（66 条核心语义 + 31 条 `artIgnoreKeys`）、`glyph-map.json`（1,268 条已拍板哈希、0 未审）与 `README.md`；
+    - 同步清理 `apps/web/src/battle/skill-results.tsx` 与 `apps/web/e2e/core/smoke.spec.ts` 中残留的 `combinedHealMarker` 死分支，并修正全量测试暴露的 7 处旧测试 `*_resist` 夹具/断言；
+    - 最终验证：`pnpm typecheck` 0 错误、`pnpm lint` 全绿（ESLint + Prettier + 包结构 + 文档链接 + `build-glyph-map.mjs --check`）、`pnpm build` 通过、全仓单元测试 751 份有效测试文件（5,847 条有效用例，另 1 份 / 6 条固有 skipped）全部通过、Playwright 冒烟 5 份 spec / 8 条核心路径用例全部一次通过。
+- **结案**：Stage 1–5 全部收官，无剩余过渡兼容层或历史词典文件。

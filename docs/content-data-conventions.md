@@ -14,14 +14,14 @@
 
 - **包在第一层，类型在第二层。** 源码包段用 `core`、`weald`、`cove`、`warrens`。TypeScript 文件用 kebab-case，Zod 导出用 `*Schema`，构建函数用 `build*`。跨包复用的解析、格式化和归一逻辑放 `shared/`。
 - **提取和发布各有入口。** 扩展提取放 `extract/extension/<pack>/{raw,parsed}/`，发布文件放 `normalized/extension/<pack>/`。核心盒对应 `extract/corebox/` 和 `normalized/corebox/`。JSON 文件名沿用 snake_case，如 `boss_ability.json`、`quest_cards.json` 和 `room_tile_geometry.json`。英雄使用下文的共享发布目录。
-- **沿用同类目录的顶层结构。** 使用现有 `schema` 标识、`cards` 或 `tiles` 容器、来源字段、字段名和空值约定。通用卡牌目录已有 `dictionary_version`、`category`、`sources`、`stats` 的按 schema 填写。Curio 使用 `dictionaryVersion`。包级数量、页段和身份校验按对应印刷目录扩展。
+- **沿用同类目录的顶层结构。** 使用现有 `schema` 标识（通用卡牌目录已升级至 `ddbg-normalized-v2`）、`cards` 或 `tiles` 容器、来源字段、字段名和空值约定。通用卡牌目录已有 `category`、`sources`、`stats` 的按 schema 填写；发布层不再携带 `dictionary_version` / `dictionaryVersion` 或逐卡 10 位图标哈希。包级数量、页段和身份校验按对应印刷目录扩展。
 - **印刷身份、审核状态和运行时准入分别记录。** 保留原印刷文字、来源文件、页码及必要的面。未确认数据按该类 schema 记录原因或停点。已有 `usable`、`combatReady`、`runtimeReady` 或 `poolEligible` 时按对应准入条件设置。规则结算放在 `packages/engine`。
 - **图标语义按出现位置核准。** 新增和修改按[内容图标语义与效果录入流程](plans/content-icon-semantic-workflow.md)执行。以实体 ID、面、行段或区域定位，同义图样经人工确认即可引用已有语义。构建器使用同一份核准参数生成规则和所需的印刷核对内容。原始提取、词典与生成索引继续支持现有印刷校验及旧档回放。
 - **引用只用 canonical ID。** 页码型实体使用印刷页，怪物重复印刷用首印页和 `pages`。房间族使用地点与房间号。若现有目录将来源分布在页数组、分面字段或文件级 `sources`，沿用该类 schema 的来源形状。历史 `rawId` 仅追溯提取实体。
 
 已迁移的结算路径直接引用[效果词典](../packages/data/src/shared/effects.ts)。例如 `bleed` 定义流血的回合开始行为，卡牌规则声明本次施加的数值、持续时间和目标。英雄直攻使用 `rules.directAttack` 声明姿态、射程、目标上限、命中与暴击数值及命中时效果。
 构建器与测试不再硬编码印刷哈希或旧 `printIcon` / `printSourceIcon` / `printLine` 辅助，统一经表 B（`glyph-map.json` → `resolveGlyphEffect`）解析为表 A（`icon-effects.json`）规范语义后核对规则。
-新增印刷哈希核准映射后，将其录入 `packages/data/dictionary/glyph-overrides.json` 并运行 `node tools/pipeline/scripts/build-glyph-map.mjs` 重建表 B；更新旧过渡词典时同步运行 `node tools/pipeline/scripts/build-icon-semantics.mjs`。`pnpm lint` 会校验生成表与手写源码及测试中的裸哈希约束。
+新增印刷哈希核准映射后，直接维护表 B（`packages/data/dictionary/glyph-map.json`，需先确保目标语义已在表 A `packages/data/dictionary/icon-effects.json` 登记或标为 `art_ignore`），并运行 `node tools/pipeline/scripts/build-glyph-map.mjs --check` 校验。`pnpm lint` 会自动执行表 B 与表 A 的引用完整性及格式检查，并阻止源码与测试中出现裸哈希。
 
 完整的读写与发布边界见 [仓库布局](repo-layout.md)。当前暴露的读写入口见 [write.ts](../packages/data/src/write.ts)。
 
@@ -37,8 +37,8 @@
 ## curios
 
 - **文件**使用 `curios/curio.build.ts`。公共 schema、效果判别联合、地点牌池和印刷行格式化函数放在 `shared/curios/`。来源路径、页段和核准表按包登记，输出 `curio.json`。
-- **卡牌**使用 `curio:<pack>:pNNN`。目录包含 `schema`、`dictionaryVersion`、`cards`。单卡保留 `id`、`name`、`text`、`copies`、`source: { front, back, page }` 和按印刷顺序排列的 `rows`。
-- **效果行**使用 `{ printed, iconId, effect, reason }`。核准行填写结构化 `effect`，`reason` 为 `null`。待确认行填写 `effect: null` 和停点原因。逐卡核准的图标含义按卡面范围使用。
+- **卡牌**使用 `curio:<pack>:pNNN`。目录包含 `schema`、`cards`。单卡保留 `id`、`name`、`text`、`copies`、`source: { front, back, page }` 和按印刷顺序排列的 `rows`。
+- **效果行**使用 `{ printed, effect, reason }`（`printed` 中使用表 A 语义 `{<key>}` 标记，不再输出印刷 `iconId`）。核准行填写结构化 `effect`，`reason` 为 `null`。待确认行填写 `effect: null` 和停点原因。逐卡核准的图标含义按卡面范围使用。
 
 参考 [Curio schema](../packages/data/src/shared/curios/curio.ts) 和 [Cove 构建器](../packages/data/src/cove/curios/curio.build.ts)。
 

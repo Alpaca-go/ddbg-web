@@ -93,7 +93,7 @@ function fixture(script: string): GameState {
     dead: false,
     bleed: [],
     blight: [],
-    shuffleResist: boss.resistances?.some((r) => r.key === "shuffle_resist") ?? false,
+    shuffleResist: boss.resistances?.some((r) => r.key === "shuffle") ?? false,
   });
   const base = createBattleState(7, {
     entities,

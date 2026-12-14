@@ -557,7 +557,7 @@ describe("威胁被动运行时接线", () => {
     } as unknown as NonNullable<GameState["dungeon"]>;
     const base = { guard: false, bleed: [] as string[], blight: [] as string[] };
     const card = {
-      resistances: [{ key: "shuffle_resist", naming: "confirmed" }],
+      resistances: [{ key: "shuffle", naming: "confirmed" }],
       immunities: [{ key: "stun", naming: "confirmed" }],
     };
     const large = withLargeMonsterSpawnStatus(dungeon, { ...base, stanceSlots: 2 as const }, card);

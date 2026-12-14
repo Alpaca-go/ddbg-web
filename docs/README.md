@@ -12,7 +12,7 @@
 | [id-naming-rules.md](id-naming-rules.md)                   | 实体 ID 命名规范（必读）                       |
 | [repo-layout.md](repo-layout.md)                           | 仓库分层、扩展包结构标准、测试与部署边界       |
 | [content-data-conventions.md](content-data-conventions.md) | 数据文件命名与结构规范                         |
-| [data-legend.md](data-legend.md)                           | 卡面图标图例与全局图标语义目录 v1              |
+| [data-legend.md](data-legend.md)                           | 卡面图标图例与双层语义表（表 A / 表 B）        |
 | [print-card-art-local.md](print-card-art-local.md)         | 本地印刷卡图导出流水线、各类卡图映射与缓存说明 |
 
 ## 规格与计划
@@ -21,7 +21,7 @@
 - [plans/weald-development-plan.md](plans/weald-development-plan.md)、[plans/cove-development-plan.md](plans/cove-development-plan.md)、[plans/warrens-development-plan.md](plans/warrens-development-plan.md)：扩展包进度与下一步。
 - [plans/content-icon-semantic-workflow.md](plans/content-icon-semantic-workflow.md)：新增／修改内容图标时必读。
 - [plans/hero-skill-effect-migration.md](plans/hero-skill-effect-migration.md)：英雄技能效果迁移清单。
-- [plans/PLAN-2026-12-02-icon-semantic-v2.md](plans/PLAN-2026-12-02-icon-semantic-v2.md)：图标语义效果解释表与全仓收敛正式实施计划（已确认方向）。
+- [plans/PLAN-2026-12-02-icon-semantic-v2.md](plans/PLAN-2026-12-02-icon-semantic-v2.md)：图标语义效果解释表与全仓收敛正式实施计划（已完成）。
 
 ## 历史归档与审阅证据
 
