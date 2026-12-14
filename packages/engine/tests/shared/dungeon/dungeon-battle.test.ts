@@ -333,9 +333,7 @@ it("真实部署读取获批Shuffle抗性；有无抗性都由原卡确定，不
     const battle = entered.state.battle;
     for (const entity of battle.entities.filter((entity) => entity.side === "monster")) {
       const card = battle.monsters!.find((card) => card.id === entity.monsterCardId)!;
-      expect(entity.shuffleResist).toBe(
-        card.resistances!.some((icon) => icon.key === "shuffle_resist"),
-      );
+      expect(entity.shuffleResist).toBe(card.resistances!.some((icon) => icon.key === "shuffle"));
       if (card.id === "monster_medium:p010") {
         expect(entity.innateProtection).toBe(true);
         expect(entity.protection).toBe(true);

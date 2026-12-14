@@ -1,4 +1,5 @@
 import type { RawFile } from "../../shared/extract/raw";
+import { renderSemanticLines } from "../../shared/icons";
 import {
   WARRENS_STYGIAN_ROOM_BACK,
   WARRENS_STYGIAN_ROOM_FRONT,
@@ -140,7 +141,7 @@ export function buildWarrensStygianRooms(raw: RawFile) {
           name,
           copies: 1 as const,
           ...identity,
-          printedLines: lines,
+          printedLines: renderSemanticLines(lines),
           reviewedEffect: {
             summary,
             runtimeReady: true,

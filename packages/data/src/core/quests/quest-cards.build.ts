@@ -1,4 +1,5 @@
 import type { RawFile } from "../../shared/extract/raw";
+import { renderSemanticLines } from "../../shared/icons";
 import { basicQuests } from "../../shared/quests/basic-quests";
 import { questCardsSchema } from "./quest-cards";
 import { roomDistributionSchema, type RoomDistribution } from "../../shared/quests/dungeon-layout";
@@ -527,8 +528,8 @@ export function buildQuestCards(raw: RawFile) {
           name,
           level,
           restPoints,
-          printedLines: lines,
-          specialRuleLines: start < 0 ? [] : lines.slice(start + 1, end),
+          printedLines: renderSemanticLines(lines),
+          specialRuleLines: start < 0 ? [] : renderSemanticLines(lines.slice(start + 1, end)),
           distribution: roomDistributionSchema.parse(CORE_QUEST_DISTRIBUTIONS[card.id]),
           source: { front: front.file, back: back.file, page: front.page },
         };

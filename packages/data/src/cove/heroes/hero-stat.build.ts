@@ -7,8 +7,15 @@ import {
 import { z } from "zod";
 import type { RawFile } from "../../shared/extract/raw";
 import { levelSchema } from "../../shared/extract/common";
-import type { IconDictionary } from "../../shared/dictionary/schema";
-import { createIconLookup, finishVerification, noteIcon, resolveLines } from "../../shared/icons";
+import {
+  createGlyphLookup,
+  finishVerification,
+  noteIcon,
+  publishIcons,
+  renderSemanticLines,
+  resolveLines,
+  type IconLookup,
+} from "../../shared/icons";
 import { normalizedIconSchema, verificationSchema } from "../../shared/schema";
 import { buildHigherHeroDefence } from "../../core/heroes/hero-higher-defence.build";
 import {
@@ -79,11 +86,10 @@ export type CoveHeroStatCard = z.infer<typeof coveHeroStatCardSchema>;
 
 export function buildCoveHeroStats(
   raw: RawFile,
-  dictionary: IconDictionary,
+  dictionaryLookup: IconLookup = createGlyphLookup(),
   approved: readonly (typeof approvedCoveHeroStats)[number][] = approvedCoveHeroStats,
 ): CoveHeroStatCard[] {
   if (raw.category !== "hero_stat") throw new Error("Cove 英雄属性来源类别错误");
-  const dictionaryLookup = createIconLookup(dictionary);
   const cards = approved.map(({ attributeIcons, ...entry }) => {
     const attributes = coveAttributesSchema.parse(entry);
     const sources = raw.cards.filter((card) => card.id === attributes.rawId);
@@ -112,13 +118,23 @@ export function buildCoveHeroStats(
       reasons,
     );
     const separator = heroDefenceSeparator(face);
-    const icons = face.icons
-      .filter((placement) => !placement.decor)
-      .map((placement) => {
-        const icon = lookup.resolve(placement.iconId);
-        if (placement !== separator) noteIcon(icon, reasons);
-        return { ...icon, bbox: placement.bbox };
-      });
+    const renderLookup: IconLookup = separator
+      ? {
+          resolve: (iconId) =>
+            iconId === separator.iconId
+              ? { iconId, key: "decor", naming: "confirmed", artIgnore: true }
+              : lookup.resolve(iconId),
+        }
+      : lookup;
+    const icons = publishIcons(
+      face.icons
+        .filter((placement) => !placement.decor && placement !== separator)
+        .map((placement) => {
+          const icon = lookup.resolve(placement.iconId);
+          noteIcon(icon, reasons);
+          return icon;
+        }),
+    );
     const higherDefence = buildHigherHeroDefence(
       `${attributes.rawId}:${attributes.face}`,
       face,
@@ -130,12 +146,11 @@ export function buildCoveHeroStats(
       source: { file: face.file, page: face.page },
       attributesVerified: true,
       ...(higherDefence ? { rules: { higherConditionDefence: higherDefence } } : {}),
-      lines: face.lines.map((line) => line.text),
-      icons: icons.map((entry) => {
-        const { bbox, ...icon } = entry;
-        void bbox;
-        return icon;
-      }),
+      lines: renderSemanticLines(
+        face.lines.map((line) => line.text),
+        renderLookup,
+      ),
+      icons,
       verification: finishVerification(reasons),
     });
   });

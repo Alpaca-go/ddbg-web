@@ -34,16 +34,23 @@ export function attachCoreOrdinaryMonsterHeader<
     return fail("卡面来源");
 
   const approvedUnknown = new Map<string, number>();
+  const iconIdOf = (icon: NormalizedIcon | null | undefined) =>
+    icon && "iconId" in icon && typeof icon.iconId === "string" ? icon.iconId : undefined;
   const matches = (icon: NormalizedIcon, ...keys: string[]): boolean => {
-    if (!front.icons.some((candidate) => !candidate.decor && candidate.iconId === icon.iconId))
+    const iconId = iconIdOf(icon);
+    if (
+      iconId !== undefined &&
+      !front.icons.some((candidate) => !candidate.decor && candidate.iconId === iconId)
+    )
       return false;
     if (icon.naming === "confirmed" || icon.naming === "confirmed_rulebook")
       return icon.key !== null && keys.includes(canonicalSemanticKey(icon.key));
     if (icon.naming !== "unverified") return false;
-    approvedUnknown.set(icon.iconId, (approvedUnknown.get(icon.iconId) ?? 0) + 1);
+    if (iconId !== undefined) approvedUnknown.set(iconId, (approvedUnknown.get(iconId) ?? 0) + 1);
     return true;
   };
 
+  let resolvedLifeIcon = card.life_icon;
   if (card.id === MAGGOT_MONSTER_ID && card.life_icon.key === "skill_number") {
     // 原始提取把技能编号当作生命，真正的生命数值在心形图标内。
     const lifeNumbers = card.header_unlabeled_numbers.filter(
@@ -58,6 +65,7 @@ export function attachCoreOrdinaryMonsterHeader<
       !matches(life.anchor.inside_icon, "life")
     )
       return fail("Life");
+    resolvedLifeIcon = life.anchor.inside_icon;
   } else if (card.life !== header.life || !matches(card.life_icon, "life")) {
     return fail("Life");
   }
@@ -93,14 +101,15 @@ export function attachCoreOrdinaryMonsterHeader<
     if (
       front.icons.filter((icon) => !icon.decor && icon.iconId === iconId).length ===
         confirmedCount &&
-      !card.back_icons.some((icon) => icon.iconId === iconId) &&
-      !card.copy_variants.some(({ icon }) => icon.iconId === iconId)
+      !card.back_icons.some((icon) => iconIdOf(icon) === iconId) &&
+      !card.copy_variants.some(({ icon }) => icon && iconIdOf(icon) === iconId)
     )
-      reasons.delete(`icon:${iconId}`);
+      reasons.delete("unverified_icon");
   }
   return {
     ...card,
     life: header.life,
+    life_icon: resolvedLifeIcon,
     dodge: header.dodge,
     rules: { ...card.rules, ...coreOrdinaryMonsterDefence(header) },
     verification:

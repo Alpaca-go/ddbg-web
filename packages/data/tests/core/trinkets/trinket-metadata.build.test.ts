@@ -18,13 +18,13 @@ it("仅饰品重建一致，疾病缺失行、Dodge与负面怪癖使用批准�
       built.cards
         .find((c) => c.id === id)!
         .upright_half.effect_lines.flat()
-        .some((s) => s.type === "icon" && s.icon.key === "dodge" && s.icon.status === "confirmed"),
+        .some((s) => s.type === "icon" && s.icon.key === "dodge" && s.icon.naming === "confirmed"),
     ).toBe(true);
   expect(
     built.cards
       .find((c) => c.id === "trinket:p038")!
       .inverted_half.effect_lines.flat()
-      .some((s) => s.type === "icon" && s.icon.key === "draw_negative_quirk"),
+      .some((s) => s.type === "icon" && s.icon.key === "negative_quirk"),
   ).toBe(true);
   expect(built.cards.every((c) => !c.verification.unverified)).toBe(true);
 });

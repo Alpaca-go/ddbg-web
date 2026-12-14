@@ -1,3 +1,4 @@
+import { resolveGlyphEffect } from "../../shared/dictionary/glyph-map";
 import type { RawFile } from "../../shared/extract/raw";
 import {
   MONSTER_POOL_BACK,
@@ -37,10 +38,11 @@ export function buildMonsterPool(
         )
           throw new Error("怪物牌池缺少一致的规范化卡");
         const identity = monsterPoolIdentity(front.page);
-        const locationIcon = view.front_icons.filter(
-          (icon) =>
-            icon.key === "location" && ["confirmed", "confirmed_rulebook"].includes(icon.naming),
-        );
+        const locationIcon = front.icons.filter((icon) => {
+          if (icon.decor) return false;
+          const resolved = resolveGlyphEffect(icon.iconId);
+          return resolved.kind === "art_ignore" && resolved.artCategory === "location";
+        });
         const emblemId = locationIcon[0]?.iconId;
         if (emblemId) {
           const prevEmblem = emblemByLocation.get(identity.location);

@@ -25,6 +25,7 @@ import type { RawCard } from "../../shared/card-normalization";
 import { finishVerification } from "../../shared/icons";
 import { monsterEffectLines } from "../../shared/monsters/monster-effect-line";
 import type {
+  NormalizedIcon,
   NormalizedMonsterLargeCard,
   NormalizedMonsterMediumCard,
   Segment,
@@ -38,7 +39,6 @@ function projectEffectSignatures(
   lines: readonly (readonly Segment[])[],
   expected: string,
   matches: (part: IconSegment, key: string) => boolean,
-  shuffleResistVariant = false,
   splitHealGlyph = false,
 ): string[] | undefined {
   if (lines.some((line) => !line.length)) return;
@@ -49,7 +49,7 @@ function projectEffectSignatures(
       line
         .map((part) => {
           if (part.type === "text") return part.text;
-          if (part.icon.key === "self_plate") return "{self_plate}";
+          if ("artIgnore" in part.icon && part.icon.artIgnore) return "";
           // 绿色治疗图样在这些卡的 PDF 文本中可能拆成两段。
           if (
             splitHealGlyph &&
@@ -59,19 +59,12 @@ function projectEffectSignatures(
           )
             return matches(part, "heal") ? "{heal}" : "{unexpected}";
           const key = keys[index++];
-          const printed =
-            shuffleResistVariant && key === "shuffle" && part.icon.key === "shuffle_resist"
-              ? "shuffle_resist"
-              : key;
-          return printed && matches(part, printed) ? `{${printed}}` : "{unexpected}";
+          return key && matches(part, key) ? `{${key}}` : "{unexpected}";
         })
         .join(""),
     ),
   );
-  const combined = signatures.join("").replaceAll("{self_plate}", "");
-  let comparable = shuffleResistVariant
-    ? combined.replaceAll("{shuffle_resist}", "{shuffle}")
-    : combined;
+  let comparable = signatures.join("");
   if (splitHealGlyph)
     comparable = comparable.replace(/\{heal\}(?:\{heal\})?(\d+)(?:\{heal\})?/g, "{heal}$1");
   return comparable === expected ? signatures : undefined;
@@ -109,11 +102,16 @@ export function attachCoreMonsterAttacks<
     if (!decor) front.set(iconId, (front.get(iconId) ?? 0) + 1);
   }
   const approvedOccurrences = new Map<string, number>();
+  const iconIdOf = (icon: NormalizedIcon | null | undefined) =>
+    icon && "iconId" in icon && typeof icon.iconId === "string" ? icon.iconId : undefined;
   const matches = (part: IconSegment | undefined, key: string) => {
-    if (!part || !front.has(part.icon.iconId)) return false;
-    const { iconId, naming } = part.icon;
-    if (naming !== "unverified") return naming !== "decor" && part.icon.key === key;
-    approvedOccurrences.set(iconId, (approvedOccurrences.get(iconId) ?? 0) + 1);
+    if (!part) return false;
+    const iconId = iconIdOf(part.icon);
+    if (iconId !== undefined && !front.has(iconId)) return false;
+    const { naming } = part.icon;
+    if (naming !== "unverified") return part.icon.key === key;
+    if (iconId !== undefined)
+      approvedOccurrences.set(iconId, (approvedOccurrences.get(iconId) ?? 0) + 1);
     return true;
   };
   const collector = COLLECTOR_HEADERS.find(({ id }) => id === card.id);
@@ -161,12 +159,13 @@ export function attachCoreMonsterAttacks<
           effectLines,
           signature,
           matches,
-          false,
           Boolean(collector) || entry === TIME_HEALS_ALL,
         );
         const [badge, range, ...targets] = header
           .filter(isIcon)
-          .filter(({ icon }) => icon.naming !== "decor" && icon.key !== "target_plate");
+          .filter(
+            ({ icon }) => !("artIgnore" in icon && icon.artIgnore && icon.key !== "skill_number"),
+          );
         const text = compact(
           header.map((part) => (part.type === "text" ? part.text : "")).join(""),
         );
@@ -202,7 +201,7 @@ export function attachCoreMonsterAttacks<
                 number?.numeric !== rule.range ||
                 number.anchor.type !== "beside_icon" ||
                 number.anchor.inside_icon !== null ||
-                number.anchor.left_icon?.iconId !== range?.icon.iconId)
+                iconIdOf(number.anchor.left_icon) !== iconIdOf(range?.icon))
         )
           return fail(entry.slot);
         return {
@@ -250,12 +249,13 @@ export function attachCoreMonsterAttacks<
         effectLines,
         expectedEffects,
         matches,
-        entry.id === "monster_medium:p066" && entry.slot === 3,
         Boolean(collector),
       );
       const [badge, range, ...targets] = header
         .filter(isIcon)
-        .filter(({ icon }) => icon.naming !== "decor" && icon.key !== "target_plate");
+        .filter(
+          ({ icon }) => !("artIgnore" in icon && icon.artIgnore && icon.key !== "skill_number"),
+        );
       const headerText = compact(
         header.map((part) => (part.type === "text" ? part.text : "")).join(""),
       );
@@ -320,7 +320,7 @@ export function attachCoreMonsterAttacks<
               ? rangeNumber.numeric !== null || rangeNumber.text !== rangeText
               : rangeNumber.numeric !== attack.range) ||
             rangeNumber.anchor.inside_icon !== null ||
-            rangeNumber.anchor.left_icon?.iconId !== range?.icon.iconId))
+            iconIdOf(rangeNumber.anchor.left_icon) !== iconIdOf(range?.icon)))
       )
         return fail(entry.slot);
       // 保留旧版目录中独立的压力／条件伤害字段，供旧存档严格比较。
@@ -357,10 +357,10 @@ export function attachCoreMonsterAttacks<
   for (const [iconId, count] of approvedOccurrences) {
     if (
       front.get(iconId) === count &&
-      !card.back_icons.some((icon) => icon.iconId === iconId) &&
-      !card.copy_variants.some(({ icon }) => icon.iconId === iconId)
+      !card.back_icons.some((icon) => iconIdOf(icon) === iconId) &&
+      !card.copy_variants.some(({ icon }) => icon && iconIdOf(icon) === iconId)
     )
-      reasons.delete(`icon:${iconId}`);
+      reasons.delete("unverified_icon");
   }
   return reasons.size === card.verification.reasons.length
     ? result

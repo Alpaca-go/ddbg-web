@@ -29,7 +29,7 @@ describe("SkillCardText 语义效果解释表展示", () => {
             { type: "text", text: " +2, " },
             {
               type: "icon",
-              icon: { iconId: "unverified-sample", key: null, naming: "unverified" },
+              icon: { key: null, naming: "unverified" },
             },
           ],
         ]}
@@ -43,6 +43,6 @@ describe("SkillCardText 语义效果解释表展示", () => {
     expect(html).not.toContain("self_plate");
     expect(html).not.toContain("文字底板");
     expect(html).not.toContain("decor");
-    expect(html).toContain("[未核实:unverified-sample]");
+    expect(html).toContain("[未核实图标]");
   });
 });

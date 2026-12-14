@@ -25,12 +25,6 @@ const stancesById = new Map(
 export function attachReviewedHeroStances(
   cards: readonly NormalizedHeroSkillCard[],
 ): NormalizedHeroSkillCard[] {
-  const references = new Map<string, NormalizedIcon>();
-  for (const icon of cards.flatMap((card) => card.top_row_icons)) {
-    if (icon.key && icon.naming === "confirmed" && icon.key.startsWith("stance_")) {
-      references.set(icon.key, icon);
-    }
-  }
   return cards.map((card) => {
     if (!reviewedIds.has(card.id)) return card;
     const stances = stancesById.get(card.id);
@@ -38,20 +32,20 @@ export function attachReviewedHeroStances(
     const row = card.top_row_icons.filter((icon) => icon.key !== "text_plate");
     if (
       row.length !== slots.length ||
-      row.some((icon, index) => !icon.key?.startsWith(`stance_${slots[index]}_`))
+      row.some(
+        (icon, index) =>
+          icon.key !== `stance_${slots[index]}` &&
+          icon.key !== "stance_unlit" &&
+          !(slots[index] === "ranged" && icon.key === "stance_ranged_abomination_row"),
+      )
     ) {
       throw new Error(`${card.id} 审校姿态行漂移`);
     }
     return {
       ...card,
-      top_row_icons: card.top_row_icons.map((icon) => {
-        if (icon.key === "text_plate") return icon;
-        const slot = slots[row.indexOf(icon)]!;
-        const key = `stance_${slot}_${stances.includes(slot) ? "lit" : "unlit"}`;
-        const reference = references.get(key);
-        if (!reference) throw new Error(`缺少已确认的姿态图标 ${key}`);
-        return reference;
-      }),
+      top_row_icons: slots
+        .filter((slot) => stances.includes(slot))
+        .map((slot): NormalizedIcon => ({ key: `stance_${slot}`, naming: "confirmed" })),
     };
   });
 }

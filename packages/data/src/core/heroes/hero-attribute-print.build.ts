@@ -1,8 +1,7 @@
 import { z } from "zod";
-import { getIconEffect, legacyIconKindOf } from "../../shared/dictionary/icon-effects";
+import { getIconEffect } from "../../shared/dictionary/icon-effects";
 import type { RawCard } from "../../shared/card-normalization";
-import type { IconLookup } from "../../shared/icons";
-import type { NormalizedIcon } from "../../shared/schema";
+import type { BuildIcon, IconLookup } from "../../shared/icons";
 
 const attributeIconsSchema = z.array(
   z.strictObject({ index: z.int().nonnegative(), key: z.enum(["life", "dodge", "speed"]) }),
@@ -26,7 +25,7 @@ export function reviewedHeroAttributeLookup(
   reviews: z.input<typeof attributeIconsSchema> | undefined,
 ): IconLookup {
   if (reviews === undefined) return lookup;
-  const confirmed = new Map<string, NormalizedIcon>();
+  const confirmed = new Map<string, BuildIcon>();
   const positions = new Set<number>();
   for (const { index, key } of attributeIconsSchema.parse(reviews)) {
     const placement = face.icons[index];
@@ -34,8 +33,12 @@ export function reviewedHeroAttributeLookup(
       throw new Error(`${face.file} p${face.page} 属性图标核准位置无效：${index}`);
     positions.add(index);
     const icon = lookup.resolve(placement.iconId);
-    if (icon.in_dictionary || icon.naming !== "unverified") {
-      if (icon.key === key && (icon.naming === "confirmed" || icon.naming === "confirmed_rulebook"))
+    if (icon.naming !== "unverified") {
+      if (
+        !icon.artIgnore &&
+        icon.key === key &&
+        (icon.naming === "confirmed" || icon.naming === "confirmed_rulebook")
+      )
         continue;
       throw new Error(`${face.file} p${face.page} 属性图标核准与现有词典冲突：${index}`);
     }
@@ -48,13 +51,10 @@ export function reviewedHeroAttributeLookup(
     if (matches.length !== 1 || references > 1 || !meaning || meaning.role !== "stat")
       throw new Error(`${face.file} p${face.page} 无法唯一定位核准属性图标：${index}`);
     confirmed.set(icon.iconId, {
-      ...icon,
-      status: "confirmed",
+      iconId: icon.iconId,
       naming: "confirmed",
       key,
-      kind: legacyIconKindOf(meaning),
-      meaning_en: meaning.display.en,
-      meaning_zh: meaning.display.zh,
+      artIgnore: false,
       approval: "card_position",
     });
   }

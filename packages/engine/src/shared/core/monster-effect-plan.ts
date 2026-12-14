@@ -57,11 +57,6 @@ export function compileMonsterEffectPlan(
   );
   if (JSON.stringify(signatures) !== JSON.stringify(plan.signatures))
     return refuse("怪物效果计划与卡面整行不符");
-  // 旧目录的 Fate’s Pull 只接受已核实的抗性图样变体。
-  const witchPull =
-    view.id === "monster_medium:p066:skill3" &&
-    signatures.length === 1 &&
-    signatures[0] === "{target_effects}{shuffle_resist}Pull2,{stress}+1";
   const legacyBodySlam = view.id === `${TEMPLARS.impaler.id}:skill${TEMPLAR_MIDDLE_ATTACK_SLOT}`;
   let previousScope = "";
   const plannedSignature = plan.effects
@@ -110,14 +105,10 @@ export function compileMonsterEffectPlan(
     canonicalRemoveSignature(
       signatures
         .join("")
-        .replace(/\{shuffle_resist\}/g, witchPull ? "{shuffle}" : "{shuffle_resist}")
-        .replace(/\{self_plate\}/g, "") // 「Self」文字底板是版面装饰，不是效果原语
         .replace(/,/g, "")
         .replace(/PitToss$/, (word) => (legacyBodySlam ? "" : word))
         .replace(/Teleport/g, "") // White Cell Stalk · boss_ability:p031 Teleport 落点由运行时处理，印刷整行仅签名守门
         .replace(/\{summon\}/g, "") // Echoing Disassembly / Necromancer 等 · summon 几何 hold，图标仅签名守门
-        .replace(/\{damage_or_heal_combined_marker\}(?=\{heal\})/g, "")
-        .replace(/\{damage_or_heal_combined_marker\}(\d+)\{heal\}/g, "{heal}$1")
         .replace(/\{heal\}(?:\{heal\})?(\d+)(?:\{heal\})?/g, "{heal}$1"),
     ) !== canonicalRemoveSignature(plannedSignature)
   )
@@ -129,13 +120,9 @@ export function compileMonsterEffectPlan(
       return refuse("怪物效果包含未确认图标");
     icons.set(segment.icon.key, segment);
     const canonical = canonicalSemanticKey(segment.icon.key);
-    if (canonical !== segment.icon.key && canonical !== "shuffle" && !icons.has(canonical)) {
+    if (canonical !== segment.icon.key && !icons.has(canonical)) {
       icons.set(canonical, { ...segment, icon: { ...segment.icon, key: canonical } });
     }
-  }
-  if (witchPull) {
-    const original = icons.get("shuffle_resist")!;
-    icons.set("shuffle", { ...original, icon: { ...original.icon, key: "shuffle" } });
   }
   return compileMonsterEffects(view, plan.effects, (key) => icons.get(key));
 }

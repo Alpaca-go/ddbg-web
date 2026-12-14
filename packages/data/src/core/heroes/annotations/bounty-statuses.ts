@@ -97,13 +97,17 @@ export function applyBountyStatuses(
       ({ kind, scope }) => kind === "debuff" && scope === "target",
     );
     const glyph = debuff && card.effect_lines[debuff.lineIndex]?.[debuff.segmentIndex];
-    const resolvedGlyph = glyph?.type === "icon" ? resolveGlyphEffect(glyph.icon.iconId) : null;
+    const glyphId =
+      glyph?.type === "icon" && "iconId" in glyph.icon ? String(glyph.icon.iconId) : null;
+    const resolvedGlyph = glyphId ? resolveGlyphEffect(glyphId) : null;
     if (
       !debuff ||
       duplicate ||
       glyph?.type !== "icon" ||
-      resolvedGlyph?.kind !== "semantic" ||
-      (resolvedGlyph.effect.key !== "buff" && resolvedGlyph.effect.key !== "debuff") ||
+      (resolvedGlyph
+        ? resolvedGlyph.kind !== "semantic" ||
+          (resolvedGlyph.effect.key !== "buff" && resolvedGlyph.effect.key !== "debuff")
+        : glyph.icon.key !== "buff" && glyph.icon.key !== "debuff") ||
       card.effect_lines.some((line) =>
         line.some(
           (s) => s.type === "icon" && !["confirmed", "confirmed_rulebook"].includes(s.icon.naming),
@@ -121,8 +125,7 @@ export function applyBountyStatuses(
                   icon: {
                     ...s.icon,
                     key: "debuff",
-                    meaning_en: "Debuff",
-                    meaning_zh: "减益",
+                    ...("artIgnore" in s.icon ? { artIgnore: false } : {}),
                   },
                 }
               : s,

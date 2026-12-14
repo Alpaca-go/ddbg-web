@@ -25,11 +25,11 @@ function heroSourceList(field: keyof ReturnType<typeof heroSourcePaths>) {
 export const heroStatSourcesSchema = z.strictObject({
   parsed: z.null(),
   raw: heroSourceList("stat"),
-  dictionary: z.literal("dictionary/icon-dictionary-v1.8.json"),
+  dictionary: z.literal("dictionary/icon-effects.json"),
 });
 
 export const heroSkillSourcesSchema = z.strictObject({
   parsed: heroSourceList("skillParsed"),
   raw: heroSourceList("skillRaw"),
-  dictionary: z.literal("dictionary/icon-dictionary-v1.8.json"),
+  dictionary: z.literal("dictionary/icon-effects.json"),
 });

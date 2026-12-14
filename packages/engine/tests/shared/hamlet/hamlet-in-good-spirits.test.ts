@@ -8,7 +8,7 @@ import { createRng } from "../../../src/shared/core/rng";
 import { nextBattleRoll } from "../../../src/shared/dungeon/encounter";
 import events from "../../../../data/normalized/corebox/hamlet_event.json";
 import { hamletEventFileSchema } from "../../../../data/src/core/hamlet/hamlet-event";
-import dictionary from "../../../../data/dictionary/icon-dictionary-v1.8.json";
+import { loadGlyphMap } from "../../../../data/src/shared/dictionary/glyph-map";
 
 const cards = hamletEventFileSchema.parse(events).cards;
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
@@ -68,15 +68,15 @@ function stanceOrder(heroes: readonly { id: string; stance?: string | null }[]) 
 
 it("In Good Spirits效果图标d10已确认，运行时已接通", () => {
   const card = cards.find((c) => c.id === "hamlet_event:p014")!;
-  const d10 = dictionary.icons.find((i) => i.rank === 387)!;
+  const d10 = loadGlyphMap().glyphs.find((i) => i.rank === 387)!;
   expect(card).toMatchObject({
     name: "In Good Spirits",
     days: 3,
     runtime: "inGoodSpirits",
-    effectIconIds: [d10.iconId],
   });
+  expect(card.effectLines.join(" ")).toContain("{d10}");
   expect(d10).toMatchObject({
-    key: "d10",
+    target: "d10",
     status: "confirmed",
   });
 });

@@ -1,6 +1,6 @@
 import { HERO_PRINT_SOURCES } from "./print-sources";
 import { resolveGlyphEffect } from "../../../shared/dictionary/glyph-map";
-import { canonicalSemanticKey } from "../../../shared/dictionary/icon-effects";
+import { canonicalSemanticKey, isArtIgnoreKey } from "../../../shared/dictionary/icon-effects";
 import { fillStatusPrint } from "./status-print";
 import { parseAnnotatedHeroSkillCard } from "../../../shared/schema";
 import type { NormalizedHeroSkillCard, Segment } from "../../../shared/schema";
@@ -19,7 +19,14 @@ type IconSegment = Extract<Segment, { type: "icon" }>;
 type TransferEntry = Extract<SpecialEntry, { kind: "transfer" }>;
 
 function cloneKey(segment: IconSegment, key: string): IconSegment {
-  return { type: "icon", icon: { ...segment.icon, key } };
+  return {
+    type: "icon",
+    icon: {
+      ...segment.icon,
+      key,
+      ...("artIgnore" in segment.icon ? { artIgnore: isArtIgnoreKey(key) } : {}),
+    },
+  };
 }
 
 function iconFromCard(card: NormalizedHeroSkillCard, key: string): IconSegment {
@@ -66,7 +73,9 @@ function correctionIcon(
   if ("line" in ref) {
     const line = ref.line === "stats" ? card.stats_line : card.effect_lines[ref.line];
     const segment = line?.[ref.segment];
-    const resolved = segment?.type === "icon" ? resolveGlyphEffect(segment.icon.iconId) : null;
+    const glyphId =
+      segment?.type === "icon" && "iconId" in segment.icon ? String(segment.icon.iconId) : null;
+    const resolved = glyphId ? resolveGlyphEffect(glyphId) : null;
     const matchesResolved =
       resolved === null ||
       resolved.kind === "unverified" ||
@@ -106,9 +115,10 @@ function correctNumbers(
       inside_icon: entry.inside ? resolve(entry.inside).icon : null,
     },
   });
+  const iconKeyOf = (ic: { readonly key: string | null } | null) => ic?.key ?? null;
   const removals = correction.remove?.map(({ inside, ...match }) => ({
     ...match,
-    insideId: inside ? resolve(inside).icon.iconId : inside,
+    insideKey: inside ? iconKeyOf(resolve(inside).icon) : inside,
   }));
   const kept = numbers.filter((number) => {
     const { anchor } = number;
@@ -121,11 +131,11 @@ function correctNumbers(
         (anchor.type !== "beside_icon" || !match.leftKeys.includes(anchor.left_icon?.key ?? ""))
       )
         return false;
-      if (match.insideId === undefined) return true;
+      if (match.insideKey === undefined) return true;
       if (anchor.type !== "beside_icon") return false;
-      return match.insideId === null
+      return match.insideKey === null
         ? anchor.inside_icon === null
-        : anchor.inside_icon?.iconId === match.insideId;
+        : iconKeyOf(anchor.inside_icon) === match.insideKey;
     });
   });
   const replace = correction.replaceLeft;

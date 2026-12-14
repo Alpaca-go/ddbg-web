@@ -37,9 +37,9 @@ it("Fate’s Pull 命中 Pull2 与压力1；落空无位移或压力", () => {
   });
   expect(card).toEqual(before);
   const icon = card.skills[2]!.effect_lines.flat().find(
-    (s) => s.type === "icon" && s.icon.key === "shuffle_resist",
+    (s) => s.type === "icon" && s.icon.key === "shuffle",
   );
-  expect(icon?.type === "icon" && icon.icon.key).toBe("shuffle_resist");
+  expect(icon?.type === "icon" && icon.icon.key).toBe("shuffle");
 });
 it("不外推其它身份或槽位，错误原语数值拒绝", () => {
   const skill = card.skills[2]!;

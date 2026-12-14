@@ -1,5 +1,6 @@
 import { readBossAbilityFront } from "../boss-ability-source.build";
 import type { RawFile } from "../../../shared/extract/raw";
+import { renderSemanticLines } from "../../../shared/icons";
 import { ruinsBossAbilitiesSchema, ruinsBossAbilityManifest } from "./ruins-boss-abilities";
 
 /** 原始图标保留为占位符；不由印刷文本推断执行规则。 */
@@ -31,8 +32,11 @@ export function buildRuinsBossAbilities(raw: RawFile) {
         level,
         actionsPerRound,
         sourcePage: page,
-        front: { sourceFile: front.file, textLines },
-        back: { sourceFile: back.file, textLines: back.lines.slice(1).map((l) => l.text) },
+        front: { sourceFile: front.file, textLines: renderSemanticLines(textLines) },
+        back: {
+          sourceFile: back.file,
+          textLines: renderSemanticLines(back.lines.slice(1).map((l) => l.text)),
+        },
       };
     }),
   });

@@ -1,15 +1,9 @@
 import { z } from "zod";
-import type { IconDictionary } from "../../shared/dictionary/schema";
 import { monsterLargeFileSchema, monsterMediumFileSchema } from "../../shared/extract/parsed";
 import type { RawFile } from "../../shared/extract/raw";
 import { rawFileSchema } from "../../shared/extract/raw";
 import { buildMonsterLarge, buildMonsterMedium } from "../../shared/monsters/monsters.build";
-import { createIconLookup } from "../../shared/icons";
-import { withMonsterCardRules } from "../../shared/rules";
-import {
-  normalizedMonsterLargeFileSchema,
-  normalizedMonsterMediumFileSchema,
-} from "../../shared/schema";
+import { createGlyphLookup, type IconLookup } from "../../shared/icons";
 import {
   attachVerifiedWarrensLargeMonsters,
   attachVerifiedWarrensMonsters,
@@ -145,37 +139,29 @@ export function buildWarrensNormalMonsters(input: {
   largeRaw: RawFile;
   mediumParsed: unknown;
   largeParsed: unknown;
-  dictionary: IconDictionary;
+  lookup?: IconLookup;
 }) {
   const medium = selectBatch(input.mediumRaw, input.mediumParsed, "monster_medium");
   const large = selectBatch(input.largeRaw, input.largeParsed, "monster_large");
-  const lookup = createIconLookup(input.dictionary);
-  const built = {
+  const lookup = input.lookup ?? createGlyphLookup();
+  return {
     monster_medium: buildMonsterMedium(
       monsterMediumFileSchema.parse(medium.parsed),
       medium.raw,
       lookup,
-      { sourceRoot: SOURCE_ROOT },
+      {
+        sourceRoot: SOURCE_ROOT,
+        mapCatalog: (cards) => attachVerifiedWarrensMonsters(cards, medium.raw.cards),
+      },
     ),
     monster_large: buildMonsterLarge(
       monsterLargeFileSchema.parse(large.parsed),
       large.raw,
       lookup,
-      { sourceRoot: SOURCE_ROOT },
+      {
+        sourceRoot: SOURCE_ROOT,
+        mapCatalog: (cards) => attachVerifiedWarrensLargeMonsters(cards, large.raw.cards),
+      },
     ),
-  };
-  return {
-    monster_medium: normalizedMonsterMediumFileSchema.parse({
-      ...built.monster_medium,
-      cards: attachVerifiedWarrensMonsters(built.monster_medium.cards, medium.raw.cards).map(
-        (card) => withMonsterCardRules(card),
-      ),
-    }),
-    monster_large: normalizedMonsterLargeFileSchema.parse({
-      ...built.monster_large,
-      cards: attachVerifiedWarrensLargeMonsters(built.monster_large.cards, large.raw.cards).map(
-        (card) => withMonsterCardRules(card),
-      ),
-    }),
   };
 }

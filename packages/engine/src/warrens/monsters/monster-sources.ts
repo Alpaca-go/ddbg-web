@@ -54,7 +54,7 @@ function approvedCombatCard(profile: (typeof WARRENS_MONSTER_PROFILES)[number]) 
   )
     throw new Error(`Warrens 怪物缺少匹配的核准战斗字段：${profile.cardId}`);
 
-  const defenceIcon = (kind: string) => ({ key: `${kind}_resist`, naming: "confirmed" });
+  const defenceIcon = (key: string) => ({ key, naming: "confirmed" });
   const card = {
     ...source,
     verification: { unverified: false },

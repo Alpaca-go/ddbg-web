@@ -1,4 +1,5 @@
 import type { RawFile } from "../../shared/extract/raw";
+import { renderSemanticLines } from "../../shared/icons";
 import { COVE_ROOM_BACK, COVE_ROOM_FRONT, coveRoomFileSchema, type CoveRoomCard } from "./room";
 
 function stripIcons(line: string) {
@@ -50,7 +51,7 @@ export function buildCoveRooms(raw: RawFile) {
       copies: 1 as const,
       location: "cove" as const,
       number: page,
-      printedLines: [...lines],
+      printedLines: renderSemanticLines(lines),
       source: { front: COVE_ROOM_FRONT, back: COVE_ROOM_BACK, page } as const,
     };
     if (page <= 9)

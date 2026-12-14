@@ -7,7 +7,7 @@ import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-
 import { createRng } from "../../../src/shared/core/rng";
 import events from "../../../../data/normalized/corebox/hamlet_event.json";
 import { hamletEventFileSchema } from "../../../../data/src/core/hamlet/hamlet-event";
-import dictionary from "../../../../data/dictionary/icon-dictionary-v1.8.json";
+import { loadGlyphMap } from "../../../../data/src/shared/dictionary/glyph-map";
 
 const cards = hamletEventFileSchema.parse(events).cards;
 function firstEvent(seed: number) {
@@ -64,13 +64,10 @@ it("三张目标卡无未审效果图标；Unsettling Darkness光照图标已确
   for (const id of ["hamlet_event:p004", "hamlet_event:p008", "hamlet_event:p015"]) {
     const card = cards.find((c) => c.id === id)!;
     expect(card.dayBadge.status).toBe("confirmed");
-    for (const iconId of card.effectIconIds) {
-      const icon = dictionary.icons.find((i) => i.iconId === iconId)!;
-      expect(icon.status, iconId).toBe("confirmed");
-    }
+    expect(card.effectLines.join(" ")).not.toContain("{unverified_icon}");
   }
-  expect(dictionary.icons.find((i) => i.rank === 171)).toMatchObject({
-    key: "light",
+  expect(loadGlyphMap().glyphs.find((i) => i.rank === 171)).toMatchObject({
+    target: "light",
     status: "confirmed",
   });
 });

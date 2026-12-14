@@ -1,5 +1,3 @@
-import { iconDictionarySchema } from "../../../../data/src/shared/dictionary/schema";
-import dictionary from "../../../../data/dictionary/icon-dictionary-v1.8.json";
 import { beforeAll, expect, it } from "vitest";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
@@ -64,9 +62,7 @@ beforeAll(() => {
 const draw: Command = { type: "drawHamletEvent" };
 
 it("The Feast完整身份/效果行签名守门，完整十六事件已启用", () => {
-  expect(
-    buildHamletEvents(rawFileSchema.parse(raw), iconDictionarySchema.parse(dictionary)),
-  ).toEqual(events);
+  expect(buildHamletEvents(rawFileSchema.parse(raw))).toEqual(events);
   expect(events.cards[9]).toMatchObject({ runtime: "feast", days: 1 });
   expect(events.cards.filter((c) => c.runtime === "unimplemented")).toEqual([]);
   for (const field of ["effect", "page", "id"] as const) {
@@ -75,9 +71,7 @@ it("The Feast完整身份/效果行签名守门，完整十六事件已启用", 
       changed.cards[9]!.faces.front.lines.at(-1)!.text = "fully restore both icons.";
     if (field === "page") changed.cards[9]!.faces.front.page = 9;
     if (field === "id") changed.cards[9]!.id = "hamlet_event:p009";
-    expect(() => buildHamletEvents(changed, iconDictionarySchema.parse(dictionary))).toThrow(
-      /漂移/,
-    );
+    expect(() => buildHamletEvents(changed)).toThrow(/漂移/);
   }
 });
 

@@ -1,11 +1,10 @@
 {
- "schema": "ddbg-normalized-v0",
- "dictionary_version": "1.8",
+ "schema": "ddbg-normalized-v2",
  "category": "virtue_affliction",
  "sources": {
   "parsed": null,
   "raw": "extract/corebox/raw/virtue_affliction.json",
-  "dictionary": "dictionary/icon-dictionary-v1.8.json"
+  "dictionary": "dictionary/icon-effects.json"
  },
  "stats": {
   "cards": 10,
@@ -47,14 +46,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "376806cc5a",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll (range follows)",
-       "meaning_zh": "十面骰判定（后接范围）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -65,14 +57,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "7e404a95c6",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll range plate",
-       "meaning_zh": "十面骰判定范围底板",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -83,36 +68,13 @@
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "6a2fd9f572",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_yellow_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: yellow down-arrow (virtue/affliction backs)",
-       "meaning_zh": "卡背标记：黄色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
       "type": "text",
       "text": "Self "
      },
      {
       "type": "icon",
       "icon": {
-       "iconId": "33b2d5bc22",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "stress",
-       "kind": "stress",
-       "meaning_en": "Stress (parchment cards)",
-       "meaning_zh": "压力（羊皮纸卡）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -124,47 +86,15 @@
    ],
    "icons": [
     {
-     "iconId": "376806cc5a",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll (range follows)",
-     "meaning_zh": "十面骰判定（后接范围）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "7e404a95c6",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll range plate",
-     "meaning_zh": "十面骰判定范围底板",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "6a2fd9f572",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_yellow_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: yellow down-arrow (virtue/affliction backs)",
-     "meaning_zh": "卡背标记：黄色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -218,14 +148,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "376806cc5a",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll (range follows)",
-       "meaning_zh": "十面骰判定（后接范围）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -236,14 +159,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "7e404a95c6",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll range plate",
-       "meaning_zh": "十面骰判定范围底板",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -256,30 +172,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "6a2fd9f572",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_yellow_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: yellow down-arrow (virtue/affliction backs)",
-       "meaning_zh": "卡背标记：黄色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "5d95c49a05",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "target_hero",
-       "kind": "target",
-       "meaning_en": "Target: Hero(es) (one icon per target)",
-       "meaning_zh": "目标：英雄（图标数=目标数）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -290,14 +183,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "5d95c49a05",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "target_hero",
-       "kind": "target",
-       "meaning_en": "Target: Hero(es) (one icon per target)",
-       "meaning_zh": "目标：英雄（图标数=目标数）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -308,14 +194,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "5d95c49a05",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "target_hero",
-       "kind": "target",
-       "meaning_en": "Target: Hero(es) (one icon per target)",
-       "meaning_zh": "目标：英雄（图标数=目标数）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -326,14 +205,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "5d95c49a05",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "target_hero",
-       "kind": "target",
-       "meaning_en": "Target: Hero(es) (one icon per target)",
-       "meaning_zh": "目标：英雄（图标数=目标数）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -346,14 +218,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "33b2d5bc22",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "stress",
-       "kind": "stress",
-       "meaning_en": "Stress (parchment cards)",
-       "meaning_zh": "压力（羊皮纸卡）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -365,91 +230,31 @@
    ],
    "icons": [
     {
-     "iconId": "376806cc5a",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll (range follows)",
-     "meaning_zh": "十面骰判定（后接范围）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "7e404a95c6",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll range plate",
-     "meaning_zh": "十面骰判定范围底板",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "6a2fd9f572",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_yellow_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: yellow down-arrow (virtue/affliction backs)",
-     "meaning_zh": "卡背标记：黄色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "5d95c49a05",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "target_hero",
-     "kind": "target",
-     "meaning_en": "Target: Hero(es) (one icon per target)",
-     "meaning_zh": "目标：英雄（图标数=目标数）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "5d95c49a05",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "target_hero",
-     "kind": "target",
-     "meaning_en": "Target: Hero(es) (one icon per target)",
-     "meaning_zh": "目标：英雄（图标数=目标数）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "5d95c49a05",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "target_hero",
-     "kind": "target",
-     "meaning_en": "Target: Hero(es) (one icon per target)",
-     "meaning_zh": "目标：英雄（图标数=目标数）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "5d95c49a05",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "target_hero",
-     "kind": "target",
-     "meaning_en": "Target: Hero(es) (one icon per target)",
-     "meaning_zh": "目标：英雄（图标数=目标数）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -503,14 +308,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "376806cc5a",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll (range follows)",
-       "meaning_zh": "十面骰判定（后接范围）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -521,14 +319,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "7e404a95c6",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll range plate",
-       "meaning_zh": "十面骰判定范围底板",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -539,36 +330,13 @@
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "6a2fd9f572",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_yellow_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: yellow down-arrow (virtue/affliction backs)",
-       "meaning_zh": "卡背标记：黄色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
       "type": "text",
       "text": "Self "
      },
      {
       "type": "icon",
       "icon": {
-       "iconId": "0d5461924f",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "buff",
-       "kind": "status",
-       "meaning_en": "Buff",
-       "meaning_zh": "增益",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -580,47 +348,15 @@
    ],
    "icons": [
     {
-     "iconId": "376806cc5a",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll (range follows)",
-     "meaning_zh": "十面骰判定（后接范围）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "7e404a95c6",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll range plate",
-     "meaning_zh": "十面骰判定范围底板",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "6a2fd9f572",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_yellow_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: yellow down-arrow (virtue/affliction backs)",
-     "meaning_zh": "卡背标记：黄色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "0d5461924f",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "buff",
-     "kind": "status",
-     "meaning_en": "Buff",
-     "meaning_zh": "增益",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -674,14 +410,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "376806cc5a",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll (range follows)",
-       "meaning_zh": "十面骰判定（后接范围）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -692,14 +421,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "7e404a95c6",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll range plate",
-       "meaning_zh": "十面骰判定范围底板",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -712,30 +434,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "6a2fd9f572",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_yellow_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: yellow down-arrow (virtue/affliction backs)",
-       "meaning_zh": "卡背标记：黄色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "5d95c49a05",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "target_hero",
-       "kind": "target",
-       "meaning_en": "Target: Hero(es) (one icon per target)",
-       "meaning_zh": "目标：英雄（图标数=目标数）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -746,14 +445,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "5d95c49a05",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "target_hero",
-       "kind": "target",
-       "meaning_en": "Target: Hero(es) (one icon per target)",
-       "meaning_zh": "目标：英雄（图标数=目标数）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -764,14 +456,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "5d95c49a05",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "target_hero",
-       "kind": "target",
-       "meaning_en": "Target: Hero(es) (one icon per target)",
-       "meaning_zh": "目标：英雄（图标数=目标数）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -782,14 +467,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "5d95c49a05",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "target_hero",
-       "kind": "target",
-       "meaning_en": "Target: Hero(es) (one icon per target)",
-       "meaning_zh": "目标：英雄（图标数=目标数）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -802,14 +480,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "39f19572d5",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "buff",
-       "kind": "status",
-       "meaning_en": "Buff",
-       "meaning_zh": "增益",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -821,91 +492,31 @@
    ],
    "icons": [
     {
-     "iconId": "376806cc5a",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll (range follows)",
-     "meaning_zh": "十面骰判定（后接范围）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "7e404a95c6",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll range plate",
-     "meaning_zh": "十面骰判定范围底板",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "6a2fd9f572",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_yellow_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: yellow down-arrow (virtue/affliction backs)",
-     "meaning_zh": "卡背标记：黄色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "5d95c49a05",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "target_hero",
-     "kind": "target",
-     "meaning_en": "Target: Hero(es) (one icon per target)",
-     "meaning_zh": "目标：英雄（图标数=目标数）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "5d95c49a05",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "target_hero",
-     "kind": "target",
-     "meaning_en": "Target: Hero(es) (one icon per target)",
-     "meaning_zh": "目标：英雄（图标数=目标数）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "5d95c49a05",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "target_hero",
-     "kind": "target",
-     "meaning_en": "Target: Hero(es) (one icon per target)",
-     "meaning_zh": "目标：英雄（图标数=目标数）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "5d95c49a05",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "target_hero",
-     "kind": "target",
-     "meaning_en": "Target: Hero(es) (one icon per target)",
-     "meaning_zh": "目标：英雄（图标数=目标数）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "39f19572d5",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "buff",
-     "kind": "status",
-     "meaning_en": "Buff",
-     "meaning_zh": "增益",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -959,14 +570,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "376806cc5a",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll (range follows)",
-       "meaning_zh": "十面骰判定（后接范围）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -977,14 +581,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "7e404a95c6",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll range plate",
-       "meaning_zh": "十面骰判定范围底板",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -995,36 +592,13 @@
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "6a2fd9f572",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_yellow_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: yellow down-arrow (virtue/affliction backs)",
-       "meaning_zh": "卡背标记：黄色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
       "type": "text",
       "text": "Self "
      },
      {
       "type": "icon",
       "icon": {
-       "iconId": "7f0a59a7a0",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "heal",
-       "kind": "other",
-       "meaning_en": "Heal",
-       "meaning_zh": "治疗",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1035,14 +609,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "910a0c12fe",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "heal",
-       "kind": "other",
-       "meaning_en": "Heal",
-       "meaning_zh": "治疗",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1060,58 +627,19 @@
    ],
    "icons": [
     {
-     "iconId": "376806cc5a",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll (range follows)",
-     "meaning_zh": "十面骰判定（后接范围）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "7e404a95c6",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll range plate",
-     "meaning_zh": "十面骰判定范围底板",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "6a2fd9f572",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_yellow_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: yellow down-arrow (virtue/affliction backs)",
-     "meaning_zh": "卡背标记：黄色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "7f0a59a7a0",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal",
-     "meaning_zh": "治疗",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "910a0c12fe",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal",
-     "meaning_zh": "治疗",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -1166,14 +694,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "376806cc5a",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll (range follows)",
-       "meaning_zh": "十面骰判定（后接范围）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1184,14 +705,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "7e404a95c6",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll range plate",
-       "meaning_zh": "十面骰判定范围底板",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1202,36 +716,13 @@
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "09f92af544",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_red_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-       "meaning_zh": "卡背标记：红色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
       "type": "text",
       "text": "Self "
      },
      {
       "type": "icon",
       "icon": {
-       "iconId": "33b2d5bc22",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "stress",
-       "kind": "stress",
-       "meaning_en": "Stress (parchment cards)",
-       "meaning_zh": "压力（羊皮纸卡）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1243,47 +734,15 @@
    ],
    "icons": [
     {
-     "iconId": "376806cc5a",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll (range follows)",
-     "meaning_zh": "十面骰判定（后接范围）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "7e404a95c6",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll range plate",
-     "meaning_zh": "十面骰判定范围底板",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "09f92af544",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_red_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-     "meaning_zh": "卡背标记：红色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -1337,14 +796,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "376806cc5a",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll (range follows)",
-       "meaning_zh": "十面骰判定（后接范围）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1355,36 +807,13 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "7e404a95c6",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll range plate",
-       "meaning_zh": "十面骰判定范围底板",
-       "value": null,
        "naming": "confirmed"
       }
      },
      {
       "type": "text",
       "text": " 1-4"
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "09f92af544",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_red_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-       "meaning_zh": "卡背标记：红色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
      }
     ],
     [
@@ -1402,36 +831,11 @@
    ],
    "icons": [
     {
-     "iconId": "376806cc5a",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll (range follows)",
-     "meaning_zh": "十面骰判定（后接范围）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "7e404a95c6",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll range plate",
-     "meaning_zh": "十面骰判定范围底板",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "09f92af544",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_red_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-     "meaning_zh": "卡背标记：红色下箭头",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -1484,14 +888,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "376806cc5a",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll (range follows)",
-       "meaning_zh": "十面骰判定（后接范围）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1502,14 +899,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "7e404a95c6",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll range plate",
-       "meaning_zh": "十面骰判定范围底板",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1520,36 +910,13 @@
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "09f92af544",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_red_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-       "meaning_zh": "卡背标记：红色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
       "type": "text",
       "text": "Self "
      },
      {
       "type": "icon",
       "icon": {
-       "iconId": "d42d7955d3",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "wound",
-       "kind": "damage_type",
-       "meaning_en": "Wound",
-       "meaning_zh": "伤口",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1560,14 +927,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "2c1824ea21",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "wound",
-       "kind": "damage_type",
-       "meaning_en": "Wound",
-       "meaning_zh": "伤口",
-       "value": null,
        "naming": "confirmed"
       }
      }
@@ -1581,58 +941,19 @@
    ],
    "icons": [
     {
-     "iconId": "376806cc5a",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll (range follows)",
-     "meaning_zh": "十面骰判定（后接范围）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "7e404a95c6",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll range plate",
-     "meaning_zh": "十面骰判定范围底板",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "09f92af544",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_red_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-     "meaning_zh": "卡背标记：红色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "d42d7955d3",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "wound",
-     "kind": "damage_type",
-     "meaning_en": "Wound",
-     "meaning_zh": "伤口",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "2c1824ea21",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "wound",
-     "kind": "damage_type",
-     "meaning_en": "Wound",
-     "meaning_zh": "伤口",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -1687,14 +1008,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "376806cc5a",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll (range follows)",
-       "meaning_zh": "十面骰判定（后接范围）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1705,14 +1019,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "7e404a95c6",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll range plate",
-       "meaning_zh": "十面骰判定范围底板",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1725,30 +1032,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "09f92af544",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_red_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-       "meaning_zh": "卡背标记：红色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "5d95c49a05",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "target_hero",
-       "kind": "target",
-       "meaning_en": "Target: Hero(es) (one icon per target)",
-       "meaning_zh": "目标：英雄（图标数=目标数）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1759,14 +1043,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "5d95c49a05",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "target_hero",
-       "kind": "target",
-       "meaning_en": "Target: Hero(es) (one icon per target)",
-       "meaning_zh": "目标：英雄（图标数=目标数）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1777,14 +1054,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "5d95c49a05",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "target_hero",
-       "kind": "target",
-       "meaning_en": "Target: Hero(es) (one icon per target)",
-       "meaning_zh": "目标：英雄（图标数=目标数）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1795,14 +1065,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "5d95c49a05",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "target_hero",
-       "kind": "target",
-       "meaning_en": "Target: Hero(es) (one icon per target)",
-       "meaning_zh": "目标：英雄（图标数=目标数）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1815,14 +1078,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "33b2d5bc22",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "stress",
-       "kind": "stress",
-       "meaning_en": "Stress (parchment cards)",
-       "meaning_zh": "压力（羊皮纸卡）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1834,91 +1090,31 @@
    ],
    "icons": [
     {
-     "iconId": "376806cc5a",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll (range follows)",
-     "meaning_zh": "十面骰判定（后接范围）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "7e404a95c6",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll range plate",
-     "meaning_zh": "十面骰判定范围底板",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "09f92af544",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_red_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-     "meaning_zh": "卡背标记：红色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "5d95c49a05",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "target_hero",
-     "kind": "target",
-     "meaning_en": "Target: Hero(es) (one icon per target)",
-     "meaning_zh": "目标：英雄（图标数=目标数）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "5d95c49a05",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "target_hero",
-     "kind": "target",
-     "meaning_en": "Target: Hero(es) (one icon per target)",
-     "meaning_zh": "目标：英雄（图标数=目标数）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "5d95c49a05",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "target_hero",
-     "kind": "target",
-     "meaning_en": "Target: Hero(es) (one icon per target)",
-     "meaning_zh": "目标：英雄（图标数=目标数）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "5d95c49a05",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "target_hero",
-     "kind": "target",
-     "meaning_en": "Target: Hero(es) (one icon per target)",
-     "meaning_zh": "目标：英雄（图标数=目标数）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -1978,14 +1174,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "376806cc5a",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll (range follows)",
-       "meaning_zh": "十面骰判定（后接范围）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1996,38 +1185,13 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "7e404a95c6",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll range plate",
-       "meaning_zh": "十面骰判定范围底板",
-       "value": null,
        "naming": "confirmed"
       }
      },
      {
       "type": "text",
-      "text": " 1-5 "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "5a4fbf9781",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "result_table_arrow",
-       "kind": "marker",
-       "meaning_en": "Result table pointer",
-       "meaning_zh": "结果表指向标记",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
-      "type": "text",
-      "text": " Stance"
+      "text": " 1-5 Stance"
      }
     ],
     [
@@ -2046,14 +1210,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "376806cc5a",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll (range follows)",
-       "meaning_zh": "十面骰判定（后接范围）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -2064,38 +1221,13 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "7e404a95c6",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll range plate",
-       "meaning_zh": "十面骰判定范围底板",
-       "value": null,
        "naming": "confirmed"
       }
      },
      {
       "type": "text",
-      "text": " 6-10 "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "5a4fbf9781",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "result_table_arrow",
-       "kind": "marker",
-       "meaning_en": "Result table pointer",
-       "meaning_zh": "结果表指向标记",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
-      "type": "text",
-      "text": " Stance"
+      "text": " 6-10 Stance"
      }
     ],
     [
@@ -2107,69 +1239,19 @@
    ],
    "icons": [
     {
-     "iconId": "376806cc5a",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll (range follows)",
-     "meaning_zh": "十面骰判定（后接范围）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "5a4fbf9781",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "result_table_arrow",
-     "kind": "marker",
-     "meaning_en": "Result table pointer",
-     "meaning_zh": "结果表指向标记",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "7e404a95c6",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll range plate",
-     "meaning_zh": "十面骰判定范围底板",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "376806cc5a",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll (range follows)",
-     "meaning_zh": "十面骰判定（后接范围）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "5a4fbf9781",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "result_table_arrow",
-     "kind": "marker",
-     "meaning_en": "Result table pointer",
-     "meaning_zh": "结果表指向标记",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "7e404a95c6",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll range plate",
-     "meaning_zh": "十面骰判定范围底板",
-     "value": null,
      "naming": "confirmed"
     }
    ],

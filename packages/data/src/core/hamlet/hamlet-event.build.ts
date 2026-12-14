@@ -1,16 +1,15 @@
-import { canonicalSemanticKey } from "../../shared/dictionary/icon-effects";
-import type { IconDictionary } from "../../shared/dictionary/schema";
+import { resolveGlyphEffect } from "../../shared/dictionary/glyph-map";
 import type { RawFile } from "../../shared/extract/raw";
+import { createGlyphLookup, renderSemanticLines, type IconLookup } from "../../shared/icons";
 import { approvedHamletEvents } from "./hamlet-event-rules";
 import { hamletEventFileSchema } from "./hamlet-event";
 
 const frontFile = "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70x120_Hamelt_Events_FRONT.pdf";
 const backFile = "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_70x120_Hamelt_Events_BACK.pdf";
 
-export function buildHamletEvents(raw: RawFile, dictionary: IconDictionary) {
+export function buildHamletEvents(raw: RawFile, lookup: IconLookup = createGlyphLookup()) {
   if (raw.category !== "hamlet_event" || raw.cards.length !== 16)
     throw new Error("需要完整核心盒村庄事件");
-  const keys = new Map(dictionary.icons.map(({ iconId, key }) => [iconId, key]));
   return hamletEventFileSchema.parse({
     schema: "ddbg-hamlet-event-v1",
     cards: raw.cards.map((card) => {
@@ -48,30 +47,25 @@ export function buildHamletEvents(raw: RawFile, dictionary: IconDictionary) {
           return middle >= bbox[1] && middle <= bbox[3];
         }),
       );
-      const effectLines = effectRows.map(({ text }) => text);
-      const effectIconIds: string[] = [];
+      const rawEffectLines = effectRows.map(({ text }) => text);
+      let seenEffectIcons = 0;
       const semantics = Array.from(
         approved.effectText.matchAll(/\{([a-z_0-9]+)\}/g),
         (token) => token[1]!,
       );
       const icons = front.icons.filter((icon) => !icon.decor && icon !== badge[0]);
-      const printedEffectText = effectLines
+      const printedEffectText = rawEffectLines
         .join(" ")
         .replace(/\{icon:([a-f0-9]{10})\}/g, (_, iconId: string) => {
-          const expected = semantics[effectIconIds.length];
-          effectIconIds.push(iconId);
-          const rawKey = keys.get(iconId);
-          const key = rawKey ? canonicalSemanticKey(rawKey) : undefined;
+          const expected = semantics[seenEffectIcons++];
+          const resolved = resolveGlyphEffect(iconId);
+          const key = resolved.kind === "semantic" ? resolved.effect.key : undefined;
           const placement = icons.findIndex(
             (icon) =>
               icon.iconId === iconId &&
               effectRows.some(({ bbox }) => icon.bbox[1] < bbox[3] && icon.bbox[3] > bbox[1]),
           );
-          if (
-            placement < 0 ||
-            !expected ||
-            (rawKey && !rawKey.startsWith("unknown_") && key !== canonicalSemanticKey(expected))
-          )
+          if (placement < 0 || !expected || (key && key !== expected))
             throw new Error(`${approved.name}身份或完整效果行漂移：${card.id}`);
           icons.splice(placement, 1);
           return `{${expected}}`;
@@ -83,11 +77,13 @@ export function buildHamletEvents(raw: RawFile, dictionary: IconDictionary) {
         id: card.id,
         name: approved.name,
         source: { file: front.file, page: front.page },
-        dayBadge: { iconId: match[1], printed: match[2], status: "confirmed" },
+        dayBadge: { printed: match[2], status: "confirmed" },
         days: approved.days,
-        printedLines: front.lines.map((line) => line.text),
-        effectLines,
-        effectIconIds: [...new Set(effectIconIds)],
+        printedLines: renderSemanticLines(
+          front.lines.map((line) => line.text),
+          lookup,
+        ),
+        effectLines: renderSemanticLines(rawEffectLines, lookup),
         permanentlyRemoved: approved.permanentlyRemoved,
         runtime: approved.runtime,
       };

@@ -14,13 +14,10 @@ export const wealdMonsterProfileSchema = z.strictObject({
   stanceSlots: z.union([z.literal(1), z.literal(2)]),
   stanceGroups: monsterStanceGroupsSchema,
   resistance: z.enum(["blight", "stun"]),
-  resistanceIcon: z.string().regex(/^[a-f0-9]{10}$/),
   immunities: z.array(z.never()).length(0),
 });
 
-export const wealdMonsterProfileRuleSchema = wealdMonsterProfileSchema.omit({
-  resistanceIcon: true,
-});
+export const wealdMonsterProfileRuleSchema = wealdMonsterProfileSchema;
 
 /** 仅当前五种 I 级怪物；保留原始效果签名，不批准整卡或全局图标。 */
 export const wealdMonsterAttackSchema = z.strictObject({

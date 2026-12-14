@@ -45,8 +45,8 @@ function setup(
       : 1);
   const seed = Array.from({ length: 300 }, (_, i) => i).find((s) => nextBattleRoll(s, 0) === roll)!;
   const common = { wounds: 0, guard: false, dead: false, bleed: [], blight: [], statusStacks: [] };
-  const lit = card.top_row_icons?.find((icon) => /^stance_.*_lit$/.test(icon.key ?? ""));
-  const stance = (lit?.key?.replace(/^stance_|_lit$/g, "") ?? "ranged") as NonNullable<
+  const lit = card.top_row_icons?.find((icon) => /^stance_/.test(icon.key ?? ""));
+  const stance = (lit?.key?.replace(/^stance_/, "") ?? "ranged") as NonNullable<
     BattleEntity["stance"]
   >;
   const foe = patch.monsterCard ?? monster;

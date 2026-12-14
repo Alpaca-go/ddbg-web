@@ -1,4 +1,5 @@
 import type { RawFile } from "../../shared/extract/raw";
+import { renderSemanticLines } from "../../shared/icons";
 import { WEALD_ROOM_FRONT, WEALD_ROOM_BACK, wealdRoomFileSchema } from "./room";
 
 export function buildWealdRooms(raw: RawFile) {
@@ -29,7 +30,7 @@ export function buildWealdRooms(raw: RawFile) {
         copies: card.copies as 1,
         location: "weald" as const,
         number: front.page,
-        printedLines: lines,
+        printedLines: renderSemanticLines(lines),
         source: { front: WEALD_ROOM_FRONT, back: WEALD_ROOM_BACK, page: front.page },
       };
       if (front.page <= 9)

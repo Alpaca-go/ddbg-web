@@ -77,7 +77,7 @@ export function buildWealdCroneCatalog(): DungeonBattleCatalog["monsters"][numbe
   return {
     ...card,
     verification: { unverified: false },
-    resistances: card.resistances.map((key) => ({ key: `${key}_resist`, naming: "confirmed" })),
+    resistances: card.resistances.map((key) => ({ key, naming: "confirmed" })),
     skills,
   };
 }

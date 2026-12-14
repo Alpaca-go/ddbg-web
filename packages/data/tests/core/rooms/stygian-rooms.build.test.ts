@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
+import { renderSemanticLines } from "../../../src/shared/icons";
 import { renderTileSemanticLine } from "../../../src/shared/tiles/tile-semantic-text";
 import {
   readStygianRoomReplacement,
@@ -41,9 +42,11 @@ it("17张可再生，只替换九张遗迹/八张最暗非Boss房，保留正文
   }
   for (const c of built.cards)
     expect(c.printedLines).toEqual(
-      raw.cards
-        .find((r) => r.faces.front.page === c.source.page)!
-        .faces.front.lines.map((l) => l.text),
+      renderSemanticLines(
+        raw.cards
+          .find((r) => r.faces.front.page === c.source.page)!
+          .faces.front.lines.map((l) => l.text),
+      ),
     );
   expect(new Set(built.cards.map((card) => card.reviewedEffect.kind)).size).toBe(17);
   const copy = readStygianRoomReplacement(built, "room:ruins:01")!;

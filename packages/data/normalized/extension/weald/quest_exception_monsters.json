@@ -1,6 +1,5 @@
 {
- "schema": "ddbg-normalized-v0",
- "dictionary_version": "1.8",
+ "schema": "ddbg-normalized-v2",
  "category": "quest_exception_monster",
  "source": "Weald 中型怪物 FRONT p15–16",
  "cards": [

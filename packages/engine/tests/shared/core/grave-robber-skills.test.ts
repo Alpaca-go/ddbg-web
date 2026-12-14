@@ -1,5 +1,4 @@
 import { expect, it } from "vitest";
-import { loadGlyphMap } from "../../../../data/src/shared/dictionary/glyph-map";
 import { loadNormalizedCorebox } from "../../../../data/src/core/write";
 import { createBattleState } from "../../../src/shared/battle/battle";
 import type { BattleEntity, BattleSetup } from "../../../src/shared/battle/battle";
@@ -353,14 +352,13 @@ it("Toxin Trickery I：不掷骰清 Bleed/Blight 并放 Buff 2t；无 skipped", 
   });
 });
 
-it("Pilfer： 限定命名；词典仍 unreviewed；命令 schema 接受 pilfer；GR 退出未接线名单", () => {
+it("Pilfer： 限定命名；loot_token 已入表 B；命令 schema 接受 pilfer；GR 退出未接线名单", () => {
   const face = data.hero_stat.cards.find((c) => c.id === "hero_stat:core:h09:p017:front")!;
   expect(face.lines.some((line) => line.includes("Hamlet Skill: Pilfer"))).toBe(true);
-  const pilferIconId = loadGlyphMap().glyphs.find((g) => g.rank === 529)!.glyph;
-  expect(
-    face.icons.some((icon) => icon.iconId === pilferIconId && icon.naming === "unverified"),
-  ).toBe(true);
-  expect(face.verification.reasons).toContain(`icon:${pilferIconId}`);
+  expect(face.icons.some((icon) => icon.key === "loot_token" && icon.naming === "confirmed")).toBe(
+    true,
+  );
+  expect(face.verification.unverified).toBe(false);
   expect(FORMAL_HEROES_WITH_UNWIRED_COMBAT_SKILLS).not.toContain("GRAVE ROBBER");
   expect(
     savedCommandSchema.safeParse({

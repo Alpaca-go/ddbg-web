@@ -1,4 +1,5 @@
 import type { RawFile } from "../../shared/extract/raw";
+import { renderSemanticLines } from "../../shared/icons";
 import { ROOM_FRONT, ROOM_BACK, roomIdentity, roomFileSchema } from "./room";
 
 export function buildRooms(raw: RawFile) {
@@ -25,7 +26,7 @@ export function buildRooms(raw: RawFile) {
         name,
         copies: card.copies,
         ...identity,
-        printedLines: lines,
+        printedLines: renderSemanticLines(lines),
         source: { front: front.file, back: card.faces.back.file, page: front.page },
       };
     }),

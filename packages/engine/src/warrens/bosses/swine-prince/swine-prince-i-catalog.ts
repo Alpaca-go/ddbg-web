@@ -42,7 +42,7 @@ function buildSwinePrinceCombatCatalog(
         return tag === "large" ? "Large" : "Small";
       }),
       resistances: face.resistances.map((key) => ({ key, naming: "confirmed" })),
-      immunities: face.immunities.map((key) => ({ key: `${key}_resist`, naming: "confirmed" })),
+      immunities: face.immunities.map((key) => ({ key, naming: "confirmed" })),
       stanceGroups: monsterStanceGroupsSchema.parse([
         {
           stances: [...face.skills[0]!.requiredStances],

@@ -1,10 +1,16 @@
 import type { HeroSkillCard, HeroSkillFile } from "../../shared/extract/parsed";
 import type { RawFile } from "../../shared/extract/raw";
-import { finishVerification, resolveLines } from "../../shared/icons";
+import {
+  finishVerification,
+  publishIcons,
+  publishLines,
+  publishNonEmptyLines,
+  publishSegments,
+  resolveLines,
+} from "../../shared/icons";
 import type { IconLookup } from "../../shared/icons";
 import { heroSkillId } from "./hero-registry";
-import type { NormalizedHeroSkillFile } from "../../shared/schema";
-import { normalizedHeroSkillFileSchema } from "../../shared/schema";
+import type { NormalizedHeroSkillCard, NormalizedHeroSkillFile } from "../../shared/schema";
 import { STATUS_EFFECTS } from "./annotations";
 import { resolveReviewedStatusPrint } from "./annotations/reviewed-status-print";
 import {
@@ -13,6 +19,7 @@ import {
   faceIcons,
   printedLabels,
   unlabeledNumbers,
+  publishUnlabeledNumbers,
   statsLine,
   cardStats,
 } from "../../shared/card-normalization";
@@ -82,14 +89,37 @@ export function buildHeroSkills(
       verification: finishVerification(reasons),
     };
   });
-  return normalizedHeroSkillFileSchema.parse({
-    schema: "ddbg-normalized-v0",
-    dictionary_version: "1.8",
+  return {
+    schema: "ddbg-normalized-v2",
     category: "hero_skill",
     sources,
     stats: cardStats(cards),
     cards,
-  });
+  };
+}
+
+/** 发布期瘦身：过滤全部 art_ignore 图标并移除构建期 iconId / artIgnore 字段。 */
+export function publishHeroSkillCard(card: NormalizedHeroSkillCard): NormalizedHeroSkillCard {
+  const base = {
+    ...card,
+    unlabeled_numbers: publishUnlabeledNumbers(card.unlabeled_numbers),
+    effect_lines: publishLines(card.effect_lines),
+    top_row_icons: publishIcons(card.top_row_icons),
+    name_row_icons: publishIcons(card.name_row_icons),
+    stats_line: card.stats_line ? publishSegments(card.stats_line) : null,
+    front_icons: publishIcons(card.front_icons),
+    back_icons: publishIcons(card.back_icons),
+  };
+  if ("card_kind" in base) {
+    return {
+      ...base,
+      back_face_skill: {
+        ...base.back_face_skill,
+        lines: publishNonEmptyLines(base.back_face_skill.lines),
+      },
+    };
+  }
+  return base;
 }
 
 function canonicalSkillId(card: Pick<HeroSkillCard, "id" | "pages"> & { hero?: string | null }) {

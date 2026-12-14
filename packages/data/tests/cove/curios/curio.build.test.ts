@@ -4,7 +4,7 @@ import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { coveCurioFileSchema, planCurioEffects } from "../../../src/shared/curios/curio";
 import { buildCoveCurios } from "../../../src/cove/curios/curio.build";
 import { loadNormalizedCoveCurios, writeNormalizedCoveCurios } from "../../../src/cove/write";
-import { formatCurioPrintedRow } from "../../../src/shared/curios/printed-row";
+import { formatCurioSemanticRow } from "../../../src/shared/curios/printed-row";
 
 const read = (file: string): unknown =>
   JSON.parse(readFileSync(new URL(`../../../${file}`, import.meta.url), "utf8")) as unknown;
@@ -27,18 +27,12 @@ describe("Cove 16 张 Curio 转录与审阅边界（C1）", () => {
 
   it("p011 Fish Carcass 第 2 行裸抽负面怪癖、第 3 行 1 blight 3t", () => {
     const card = built.cards.find((entry) => entry.id === "curio:cove:p011")!;
-    const rawIcons = input().raw.cards.find((entry) => entry.id === "curio:cove:p011")!.faces.front
-      .icons;
-    const negative = rawIcons[3]!.iconId;
-    const blight = rawIcons[4]!.iconId;
     expect(card.rows[1]).toMatchObject({
-      iconId: negative,
-      printed: formatCurioPrintedRow("", negative),
+      printed: formatCurioSemanticRow("", "negative_quirk"),
       effect: { type: "drawQuirk", polarity: "negative", count: 1 },
     });
     expect(card.rows[2]).toMatchObject({
-      iconId: blight,
-      printed: formatCurioPrintedRow("1 · 3t", blight),
+      printed: formatCurioSemanticRow("1 · 3t", "blight"),
       effect: { type: "status", kind: "blight", amount: 1, duration: 3 },
     });
   });

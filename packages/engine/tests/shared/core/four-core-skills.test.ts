@@ -45,8 +45,8 @@ function setup(card = skill(1), seed = 1, maxTargets = readPrintedTargets(card))
       : range.kind === "interval"
         ? ["a", "b", "c"][range.min]!
         : "a";
-  const lit = card.top_row_icons.find((icon) => /^stance_.*_lit$/.test(icon.key ?? ""))!;
-  const stance = lit.key!.replace(/^stance_|_lit$/g, "") as SkillStance;
+  const lit = card.top_row_icons.find((icon) => /^stance_/.test(icon.key ?? ""))!;
+  const stance = lit.key!.replace(/^stance_/, "") as SkillStance;
   const otherStances = (["aggressive", "defensive", "ranged", "support"] as const).filter(
     (s) => s !== stance,
   );

@@ -70,7 +70,7 @@ function buildFleshCombatCatalog(
       verification: { unverified: false },
       type_position_tags: ["Eldritch"],
       resistances: face.resistances.map((key) => ({ key, naming: "confirmed" })),
-      immunities: face.immunities.map((kind) => ({ key: `${kind}_resist`, naming: "confirmed" })),
+      immunities: face.immunities.map((key) => ({ key, naming: "confirmed" })),
       stanceGroups: [{ stances: printed.requiredStances, skill: printed.slot }],
       skills: [],
     };

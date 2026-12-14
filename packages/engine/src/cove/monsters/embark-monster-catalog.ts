@@ -101,11 +101,8 @@ function projectCoveEncounterMonster(
     speed: profile.speed,
     dodge: profile.dodge,
     stanceGroups: profile.stanceGroups,
-    resistances: profile.resistances.map((key) => ({
-      key: `${key}_resist`,
-      naming: "confirmed",
-    })),
-    immunities: profile.immunities.map((key) => ({ key: `${key}_resist`, naming: "confirmed" })),
+    resistances: profile.resistances.map((key) => ({ key, naming: "confirmed" })),
+    immunities: profile.immunities.map((key) => ({ key, naming: "confirmed" })),
     skills: source.skills.map((skill) => {
       const attack = skill.rules!.coveAttack!;
       const { crit, criticalDamage, acc, damage, range, targets, afterAttackSelfWounds } = attack;
@@ -183,10 +180,7 @@ function projectCoveEncounterMonster(
           ...base,
           printed_labels: [],
           unlabeled_numbers: [],
-          lines: [
-            [icon("skill_number"), text(`${skill.slot} ${attack.name} Self`)],
-            ...effectLines,
-          ],
+          lines: [[text(`${skill.slot} ${attack.name} Self`)], ...effectLines],
         };
       if (ally && range !== undefined && targets === 1)
         return {

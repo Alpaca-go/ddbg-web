@@ -117,7 +117,7 @@ export function projectAbominationSkill(
     ];
     if (
       JSON.stringify(source.slice(-4).map(signature)) !== JSON.stringify(tail) ||
-      !source.some((l) => signature(l) === "{text_plate} Beast Form Only")
+      !source.some((l) => signature(l) === "Beast Form Only")
     )
       throw new Error("Abomination reverse effects changed");
   }

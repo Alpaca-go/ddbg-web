@@ -57,12 +57,12 @@ describe("完整页核实的十张意志卡触发", () => {
     ).toThrow(/角色/);
     expect(
       changed((card) => {
-        card.lines[5]![2] = { type: "text", text: " -3" };
+        card.lines[4]![2] = { type: "text", text: " -3" };
       }),
     ).toThrow(/文本/);
     expect(
       changed((card) => {
-        const segment = card.lines[5]![1]!;
+        const segment = card.lines[4]![1]!;
         if (segment.type === "icon") segment.icon.naming = "unverified";
       }),
     ).toThrow(/未确认/);

@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { rawFileSchema } from "../../../../src/shared/extract/raw";
+import { renderSemanticLines } from "../../../../src/shared/icons";
 import {
   readRuinsBossAbility,
   ruinsBossAbilitiesSchema,
@@ -26,7 +27,9 @@ it("四Boss三级双面可再生，能力和威胁文字保留图标与原始行
   expect(JSON.parse(readFileSync(target, "utf8"))).toEqual(built);
   for (const c of built.cards) {
     const source = raw.cards.find((r) => r.id === c.id)!;
-    expect(c.back.textLines).toEqual(source.faces.back!.lines.slice(1).map((l) => l.text));
+    expect(c.back.textLines).toEqual(
+      renderSemanticLines(source.faces.back!.lines.slice(1).map((l) => l.text)),
+    );
     expect(c.front.textLines.join(" ").length).toBeGreaterThan(0);
     expect(readRuinsBossAbility(built, c.bossId, c.level)?.id).toBe(c.id);
   }
@@ -34,6 +37,9 @@ it("四Boss三级双面可再生，能力和威胁文字保留图标与原始行
     "Already Collected",
   );
   expect(readRuinsBossAbility(built, "fanatic", 3)?.back.textLines.join(" ")).toMatch(
+    /\{[a-z0-9_]+\}/,
+  );
+  expect(readRuinsBossAbility(built, "fanatic", 3)?.back.textLines.join(" ")).not.toMatch(
     /\{icon:[a-f0-9]{10}\}/,
   );
   expect(readRuinsBossAbility(built, "hag", 1)).toBeUndefined();

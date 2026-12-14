@@ -1,16 +1,10 @@
 import { z } from "zod";
-import type { IconDictionary } from "../../shared/dictionary/schema";
 import { monsterLargeFileSchema, monsterMediumFileSchema } from "../../shared/extract/parsed";
 import type { RawFile } from "../../shared/extract/raw";
 import { rawFileSchema } from "../../shared/extract/raw";
 import { buildMonsterLarge, buildMonsterMedium } from "../../shared/monsters/monsters.build";
-import { createIconLookup } from "../../shared/icons";
-import { withMonsterCardRules } from "../../shared/rules";
+import { createGlyphLookup, type IconLookup } from "../../shared/icons";
 import { attachVerifiedCoveMonster } from "./verified-monsters.build";
-import {
-  normalizedMonsterMediumFileSchema,
-  normalizedMonsterLargeFileSchema,
-} from "../../shared/schema";
 
 const SOURCE_ROOT = "extract/extension/cove";
 const PRINT_ROOT = "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_05_EN_COVE/";
@@ -122,7 +116,7 @@ function buildCoveMonsterCatalog(
     largeRaw: RawFile;
     mediumParsed: unknown;
     largeParsed: unknown;
-    dictionary: IconDictionary;
+    lookup?: IconLookup;
   },
   mediumIdentities: readonly CoveMonsterCatalogIdentity[],
   largeIdentities: readonly CoveMonsterCatalogIdentity[],
@@ -134,34 +128,26 @@ function buildCoveMonsterCatalog(
     mediumIdentities,
   );
   const large = selectBatch(input.largeRaw, input.largeParsed, "monster_large", largeIdentities);
-  const lookup = createIconLookup(input.dictionary);
-  const built = {
+  const lookup = input.lookup ?? createGlyphLookup();
+  return {
     monster_medium: buildMonsterMedium(
       monsterMediumFileSchema.parse(medium.parsed),
       medium.raw,
       lookup,
-      { sourceRoot: SOURCE_ROOT },
+      {
+        sourceRoot: SOURCE_ROOT,
+        mapCatalog: (cards) => cards.map(attachVerifiedCoveMonster),
+      },
     ),
     monster_large: buildMonsterLarge(
       monsterLargeFileSchema.parse(large.parsed),
       large.raw,
       lookup,
-      { sourceRoot: SOURCE_ROOT },
+      {
+        sourceRoot: SOURCE_ROOT,
+        mapCatalog: (cards) => cards.map(attachVerifiedCoveMonster),
+      },
     ),
-  };
-  return {
-    monster_medium: normalizedMonsterMediumFileSchema.parse({
-      ...built.monster_medium,
-      cards: built.monster_medium.cards
-        .map(attachVerifiedCoveMonster)
-        .map((card) => withMonsterCardRules(card)),
-    }),
-    monster_large: normalizedMonsterLargeFileSchema.parse({
-      ...built.monster_large,
-      cards: built.monster_large.cards
-        .map(attachVerifiedCoveMonster)
-        .map((card) => withMonsterCardRules(card)),
-    }),
   };
 }
 
@@ -171,7 +157,7 @@ export function buildCoveLevelOneMonsters(input: {
   largeRaw: RawFile;
   mediumParsed: unknown;
   largeParsed: unknown;
-  dictionary: IconDictionary;
+  lookup?: IconLookup;
 }) {
   return buildCoveMonsterCatalog(
     input,
@@ -186,7 +172,7 @@ export function buildCoveHigherMonsters(input: {
   largeRaw: RawFile;
   mediumParsed: unknown;
   largeParsed: unknown;
-  dictionary: IconDictionary;
+  lookup?: IconLookup;
 }) {
   return buildCoveMonsterCatalog(
     input,
@@ -201,7 +187,7 @@ export function buildCoveNormalMonsters(input: {
   largeRaw: RawFile;
   mediumParsed: unknown;
   largeParsed: unknown;
-  dictionary: IconDictionary;
+  lookup?: IconLookup;
 }) {
   return buildCoveMonsterCatalog(
     input,

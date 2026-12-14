@@ -32,6 +32,8 @@ it("按段引用射程仍拒绝错误段位、语义和伪造的同名图标", (
   expect(apply(0, "range")([card])[0]?.stats_line).toEqual([original]);
   expect(() => apply(1, "range")([card])).toThrow(/印刷行图标漂移/);
   expect(() => apply(0, "stress")([card])).toThrow(/印刷图标引用|印刷行图标漂移/);
-  const changed = { ...original, icon: { ...original.icon, iconId: "0".repeat(10) } };
-  expect(() => apply(0, "range")([{ ...card, stats_line: [changed] }])).toThrow(/印刷行图标漂移/);
+  const changed = { ...original, icon: { ...original.icon, key: "damage" } };
+  expect(() => apply(0, "range")([{ ...card, stats_line: [changed] }])).toThrow(
+    /印刷行图标漂移|印刷数据漂移/,
+  );
 });

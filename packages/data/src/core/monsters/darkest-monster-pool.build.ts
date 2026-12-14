@@ -1,3 +1,4 @@
+import { resolveGlyphEffect } from "../../shared/dictionary/glyph-map";
 import type { RawFile } from "../../shared/extract/raw";
 import { MONSTER_POOL_FRONT, MONSTER_POOL_BACK } from "./monster-pool";
 import { DARKEST_MONSTER_IDENTITIES, darkestMonsterPoolFileSchema } from "./darkest-monster-pool";
@@ -17,11 +18,11 @@ export function buildDarkestMonsterPool(raw: RawFile, medium: NormalizedMonsterM
         const front = card.faces.front;
         const view = medium.cards.find((c) => c.id === card.id);
         const identity = DARKEST_MONSTER_IDENTITIES.find((c) => c.first === front.page);
-        const locationIcons =
-          view?.front_icons.filter(
-            (icon) =>
-              icon.key === "location" && ["confirmed", "confirmed_rulebook"].includes(icon.naming),
-          ) ?? [];
+        const locationIcons = front.icons.filter((icon) => {
+          if (icon.decor) return false;
+          const resolved = resolveGlyphEffect(icon.iconId);
+          return resolved.kind === "art_ignore" && resolved.artCategory === "location";
+        });
         const locationId = locationIcons[0]?.iconId;
         if (locationId && darkestLocationIconId === undefined) darkestLocationIconId = locationId;
         if (

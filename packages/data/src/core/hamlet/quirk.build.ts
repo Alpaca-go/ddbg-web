@@ -1,5 +1,10 @@
 import type { RawFile } from "../../shared/extract/raw";
-import { finishVerification, resolveLines } from "../../shared/icons";
+import {
+  finishVerification,
+  publishIcons,
+  publishNonEmptyLines,
+  resolveLines,
+} from "../../shared/icons";
 import type { IconLookup } from "../../shared/icons";
 import { quirkById } from "./quirk-rules";
 import type { NormalizedQuirkFile } from "../../shared/schema";
@@ -26,11 +31,13 @@ export function buildQuirks(raw: RawFile, lookup: IconLookup): NormalizedQuirkFi
     if (approved && approved.name !== name) throw new Error(`怪癖卡名漂移：${card.id}`);
     const polarity = approved?.polarity ?? null;
     if (!polarity) reasons.add("quirk_polarity_unlisted");
-    const icons = faceIcons(card.faces.front.icons, lookup, reasons);
-    const lines = resolveLines(
-      card.faces.front.lines.map((line) => line.text),
-      lookup,
-      reasons,
+    const icons = publishIcons(faceIcons(card.faces.front.icons, lookup, reasons));
+    const lines = publishNonEmptyLines(
+      resolveLines(
+        card.faces.front.lines.map((line) => line.text),
+        lookup,
+        reasons,
+      ),
     );
     return {
       id: card.id,
@@ -47,8 +54,7 @@ export function buildQuirks(raw: RawFile, lookup: IconLookup): NormalizedQuirkFi
     };
   });
   return normalizedQuirkFileSchema.parse({
-    schema: "ddbg-normalized-v0",
-    dictionary_version: "1.8",
+    schema: "ddbg-normalized-v2",
     category: "quirk",
     sources: { parsed: null, raw: "extract/corebox/raw/quirk.json", dictionary: DICTIONARY_SOURCE },
     stats: cardStats(cards),

@@ -2,7 +2,6 @@ import { expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { iconDictionarySchema } from "../../../src/shared/dictionary/schema";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import {
   approvedWealdHeroStats,
@@ -15,10 +14,9 @@ const DATA_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..
 const json = (rel: string) => JSON.parse(readFileSync(path.join(DATA_ROOT, rel), "utf8"));
 
 const raw = rawFileSchema.parse(json("extract/extension/weald/raw/hero_stat.json"));
-const dictionary = iconDictionarySchema.parse(json("dictionary/icon-dictionary-v1.8.json"));
 
 it("Weald：六面获批 STAT 与 raw 一致", () => {
-  const built = buildWealdHeroStats(raw, dictionary);
+  const built = buildWealdHeroStats(raw);
   expect(built).toHaveLength(approvedWealdHeroStats.length);
   const cases: [string, number, number, number, number][] = [
     ["hero_stat:weald:h17:p034:front", 1, 11, 1, 2],
@@ -49,11 +47,10 @@ it("免疫栏标题分隔线按印刷位置识别，移出标题的未知图样�
   const marker = face.icons.find(({ bbox }) => bbox[0] === 38.92 && bbox[1] === 126)!;
   const unseen = "0".repeat(10);
   marker.iconId = unseen;
-  const render = () => buildWealdHeroStats(changed, dictionary, [approved])[0]!;
+  const render = () => buildWealdHeroStats(changed, undefined, [approved])[0]!;
 
   const card = render();
-  expect(card.verification.reasons).not.toContain(`icon:${unseen}`);
-  expect(card.icons).toContainEqual(expect.objectContaining({ iconId: unseen }));
+  expect(card.verification.reasons).not.toContain("unverified_icon");
   marker.bbox = [30, 126, 31.5, 144.77];
-  expect(render().verification.reasons).toContain(`icon:${unseen}`);
+  expect(render().verification.reasons).toContain("unverified_icon");
 });

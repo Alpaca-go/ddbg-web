@@ -1,4 +1,5 @@
 import type { RawFile } from "../../shared/extract/raw";
+import { renderSemanticLines } from "../../shared/icons";
 import { matchesQuestCounts } from "../../shared/quests/basic-quests";
 import { hasQuestLevelLine } from "../../shared/quests/quest-footer-icons";
 import { COVE_QUEST_FRONT } from "./quest-cards";
@@ -44,8 +45,8 @@ export function buildCoveHigherQuestCards(raw: RawFile): CoveQuestHigherCards {
         name,
         level,
         restPoints,
-        printedLines: lines,
-        specialRuleLines,
+        printedLines: renderSemanticLines(lines),
+        specialRuleLines: renderSemanticLines(specialRuleLines),
         distribution: {
           questId: card.id,
           source: distributionSource(front.page, footerLines),

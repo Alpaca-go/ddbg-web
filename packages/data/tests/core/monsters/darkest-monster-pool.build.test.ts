@@ -75,9 +75,9 @@ it("缺牌、重复份数、错等级/排位、混入召唤物与伪称战斗就
     ),
   ).toThrow();
   expect(() =>
-    buildDarkestMonsterPool(raw, {
-      ...medium,
-      cards: medium.cards.map((c) => (c.id === first.id ? { ...c, front_icons: [] } : c)),
-    }),
+    buildDarkestMonsterPool(
+      rawWith({ faces: { ...first.faces, front: { ...first.faces.front, icons: [] } } }),
+      medium,
+    ),
   ).toThrow();
 });

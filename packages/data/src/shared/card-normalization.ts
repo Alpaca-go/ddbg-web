@@ -1,9 +1,9 @@
 import type { RawFile } from "./extract/raw";
-import { noteIcon, resolveText } from "./icons";
-import type { IconLookup } from "./icons";
-import type { NormalizedIcon, Segment } from "./schema";
+import { noteIcon, resolveText, toPublishedIcon } from "./icons";
+import type { BuildIcon, BuildSegment, IconLookup } from "./icons";
+import type { NormalizedIcon } from "./schema";
 
-export const DICTIONARY_SOURCE = "dictionary/icon-dictionary-v1.8.json" as const;
+export const DICTIONARY_SOURCE = "dictionary/icon-effects.json" as const;
 
 export type RawCard = RawFile["cards"][number];
 
@@ -35,8 +35,8 @@ export function faceIcons(
   icons: RawCard["faces"]["front"]["icons"],
   lookup: IconLookup,
   reasons: Set<string>,
-): NormalizedIcon[] {
-  const resolved: NormalizedIcon[] = [];
+): BuildIcon[] {
+  const resolved: BuildIcon[] = [];
   for (const placement of icons) {
     // 提取器标了 decor 的是面板、细条、文字底板，不是待命名的游戏图标。
     if (placement.decor) continue;
@@ -120,11 +120,38 @@ export function unlabeledNumbers(
   ];
 }
 
+export function publishUnlabeledNumbers(
+  items: readonly {
+    readonly text: string;
+    readonly numeric: number | null;
+    readonly anchor:
+      | { readonly type: "printed_label"; readonly label: "Crit" | "Acc" }
+      | {
+          readonly type: "beside_icon";
+          readonly left_icon: NormalizedIcon | BuildIcon | null;
+          readonly inside_icon: NormalizedIcon | BuildIcon | null;
+        };
+  }[],
+) {
+  return items.map((item) => {
+    if (item.anchor.type !== "beside_icon") return item;
+    return {
+      text: item.text,
+      numeric: item.numeric,
+      anchor: {
+        type: "beside_icon" as const,
+        left_icon: item.anchor.left_icon ? toPublishedIcon(item.anchor.left_icon) : null,
+        inside_icon: item.anchor.inside_icon ? toPublishedIcon(item.anchor.inside_icon) : null,
+      },
+    };
+  });
+}
+
 export function statsLine(
   raw: string | null,
   lookup: IconLookup,
   reasons: Set<string>,
-): Segment[] | null {
+): BuildSegment[] | null {
   if (raw === null) return null;
   return resolveText(raw, lookup, reasons);
 }

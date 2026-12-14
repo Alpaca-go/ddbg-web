@@ -45,7 +45,6 @@ const virtualId = (name: CatalogName) => "virtual:" + name;
 const resolvedId = (name: CatalogName) => "\0" + virtualId(name);
 
 type RawIcon = {
-  readonly iconId: string;
   readonly key: string | null;
   readonly naming: string;
 };
@@ -53,7 +52,6 @@ type RawIcon = {
 /** 仅保留运行时需要的图标字段；展示文案统一从语义效果解释表按 key 查表。 */
 function slimIcon(icon: RawIcon) {
   return {
-    iconId: icon.iconId,
     key: icon.key,
     naming: icon.naming,
   };

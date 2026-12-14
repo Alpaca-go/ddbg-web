@@ -1,4 +1,5 @@
 import type { RawFile } from "../../shared/extract/raw";
+import { renderSemanticLines } from "../../shared/icons";
 import { hasQuestLevelLine } from "../../shared/quests/quest-footer-icons";
 import { WARRENS_QUEST_FRONT, WARRENS_QUEST_BACK } from "./quest-cards";
 import { warrensHigherQuestsSchema } from "./higher-quests";
@@ -115,7 +116,8 @@ export function buildWarrensHigherQuests(raw: RawFile) {
       level,
       restPoints,
       source: { front: WARRENS_QUEST_FRONT, back: WARRENS_QUEST_BACK, page },
-      specialRuleLines: start < 0 || end <= start ? [] : printedLines.slice(start + 1, end),
+      specialRuleLines:
+        start < 0 || end <= start ? [] : renderSemanticLines(printedLines.slice(start + 1, end)),
       distribution: {
         counts: normalizedCounts,
         randomSlots: 0 as const,

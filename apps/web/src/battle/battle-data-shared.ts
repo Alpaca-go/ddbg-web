@@ -7,7 +7,7 @@ export function serializeBattleEntries(
   function encode(value: unknown): string {
     if (!value || typeof value !== "object") return JSON.stringify(value);
     if (Array.isArray(value)) return `[${value.map(encode).join(",")}]`;
-    if ("iconId" in value && "naming" in value) {
+    if ("key" in value && "naming" in value) {
       const json = JSON.stringify(value);
       if (!icons.has(json)) icons.set(json, icons.size);
       return `icons[${icons.get(json)}]`;

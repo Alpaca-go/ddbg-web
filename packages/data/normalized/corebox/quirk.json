@@ -1,11 +1,10 @@
 {
- "schema": "ddbg-normalized-v0",
- "dictionary_version": "1.8",
+ "schema": "ddbg-normalized-v2",
  "category": "quirk",
  "sources": {
   "parsed": null,
   "raw": "extract/corebox/raw/quirk.json",
-  "dictionary": "dictionary/icon-dictionary-v1.8.json"
+  "dictionary": "dictionary/icon-effects.json"
  },
  "stats": {
   "cards": 35,
@@ -27,84 +26,15 @@
    "lines": [
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "b78e7b8c8a",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "text_plate",
-       "kind": "other",
-       "meaning_en": "Quirk name plate (text background)",
-       "meaning_zh": "怪癖名称底板（文字背景）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
       "type": "text",
-      "text": " Clotter"
+      "text": "Clotter"
      }
     ],
     [
      {
       "type": "icon",
       "icon": {
-       "iconId": "63506ccc70",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "dbe7e40350",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "e847e28998",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_yellow_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-       "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "c43c46e6de",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "bleed",
-       "kind": "status",
-       "meaning_en": "Bleed",
-       "meaning_zh": "流血",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -116,69 +46,11 @@
    ],
    "icons": [
     {
-     "iconId": "b78e7b8c8a",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "text_plate",
-     "kind": "other",
-     "meaning_en": "Quirk name plate (text background)",
-     "meaning_zh": "怪癖名称底板（文字背景）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c43c46e6de",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "bleed",
-     "kind": "status",
-     "meaning_en": "Bleed",
-     "meaning_zh": "流血",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "63506ccc70",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "dbe7e40350",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "e847e28998",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_yellow_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-     "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c43c46e6de",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "bleed",
-     "kind": "status",
-     "meaning_en": "Bleed",
-     "meaning_zh": "流血",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -209,14 +81,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "78d1cc55d3",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "light",
-       "kind": "other",
-       "meaning_en": "Light (torch)",
-       "meaning_zh": "光照（火把）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -229,30 +94,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "e847e28998",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_yellow_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-       "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "b145dba436",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "buff",
-       "kind": "status",
-       "meaning_en": "Buff",
-       "meaning_zh": "增益",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -264,36 +106,11 @@
    ],
    "icons": [
     {
-     "iconId": "78d1cc55d3",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "light",
-     "kind": "other",
-     "meaning_en": "Light (torch)",
-     "meaning_zh": "光照（火把）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "e847e28998",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_yellow_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-     "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "b145dba436",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "buff",
-     "kind": "status",
-     "meaning_en": "Buff",
-     "meaning_zh": "增益",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -324,14 +141,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "8404726857",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "heal",
-       "kind": "other",
-       "meaning_en": "Heal",
-       "meaning_zh": "治疗",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -342,14 +152,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "910a0c12fe",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "heal",
-       "kind": "other",
-       "meaning_en": "Heal",
-       "meaning_zh": "治疗",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -362,30 +165,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "e847e28998",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_yellow_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-       "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "8404726857",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "heal",
-       "kind": "other",
-       "meaning_en": "Heal",
-       "meaning_zh": "治疗",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -396,14 +176,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "910a0c12fe",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "heal",
-       "kind": "other",
-       "meaning_en": "Heal",
-       "meaning_zh": "治疗",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -415,58 +188,19 @@
    ],
    "icons": [
     {
-     "iconId": "8404726857",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal",
-     "meaning_zh": "治疗",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "910a0c12fe",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal",
-     "meaning_zh": "治疗",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "e847e28998",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_yellow_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-     "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-     "value": null,
+     "key": "heal",
      "naming": "confirmed"
     },
     {
-     "iconId": "8404726857",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal",
-     "meaning_zh": "治疗",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "910a0c12fe",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal",
-     "meaning_zh": "治疗",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -497,14 +231,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "f122d682f4",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "stun",
-       "kind": "status",
-       "meaning_en": "Stun (large, quirk)",
-       "meaning_zh": "眩晕（大，怪癖卡）",
-       "value": null,
        "naming": "confirmed"
       }
      }
@@ -513,30 +240,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "e847e28998",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_yellow_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-       "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "f122d682f4",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "stun",
-       "kind": "status",
-       "meaning_en": "Stun (large, quirk)",
-       "meaning_zh": "眩晕（大，怪癖卡）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -548,36 +252,11 @@
    ],
    "icons": [
     {
-     "iconId": "f122d682f4",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stun",
-     "kind": "status",
-     "meaning_en": "Stun (large, quirk)",
-     "meaning_zh": "眩晕（大，怪癖卡）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "e847e28998",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_yellow_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-     "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "f122d682f4",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stun",
-     "kind": "status",
-     "meaning_en": "Stun (large, quirk)",
-     "meaning_zh": "眩晕（大，怪癖卡）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -608,14 +287,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "78d1cc55d3",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "light",
-       "kind": "other",
-       "meaning_en": "Light (torch)",
-       "meaning_zh": "光照（火把）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -626,170 +298,19 @@
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "e847e28998",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_yellow_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-       "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "813eadf38f",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "02fb736f34",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "quirk_disease_card_emblem",
-       "kind": "other",
-       "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-       "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
       "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "c71ddd3685",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "a36e3446f7",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " -1"
+      "text": "-1"
      }
     ]
    ],
    "icons": [
     {
-     "iconId": "78d1cc55d3",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "light",
-     "kind": "other",
-     "meaning_en": "Light (torch)",
-     "meaning_zh": "光照（火把）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "e847e28998",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_yellow_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-     "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
-    },
-    {
-     "iconId": "a36e3446f7",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "813eadf38f",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "02fb736f34",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "quirk_disease_card_emblem",
-     "kind": "other",
-     "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-     "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c71ddd3685",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
     }
    ],
    "verification": {
@@ -811,217 +332,34 @@
    "lines": [
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "48b482ee0b",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "text_plate",
-       "kind": "other",
-       "meaning_en": "Quirk name plate (text background)",
-       "meaning_zh": "怪癖名称底板（文字背景）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
       "type": "text",
-      "text": " Evasive"
+      "text": "Evasive"
      }
     ],
     [
      {
       "type": "icon",
       "icon": {
-       "iconId": "c3727c7056",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "dodge",
-       "kind": "other",
-       "meaning_en": "Dodge",
-       "meaning_zh": "闪避",
-       "value": null,
        "naming": "confirmed"
       }
      }
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "e847e28998",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_yellow_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-       "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "813eadf38f",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "02fb736f34",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "quirk_disease_card_emblem",
-       "kind": "other",
-       "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-       "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
       "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "c71ddd3685",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "a36e3446f7",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " -1"
+      "text": "-1"
      }
     ]
    ],
    "icons": [
     {
-     "iconId": "48b482ee0b",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "text_plate",
-     "kind": "other",
-     "meaning_en": "Quirk name plate (text background)",
-     "meaning_zh": "怪癖名称底板（文字背景）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c3727c7056",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "dodge",
-     "kind": "other",
-     "meaning_en": "Dodge",
-     "meaning_zh": "闪避",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "e847e28998",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_yellow_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-     "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
-    },
-    {
-     "iconId": "a36e3446f7",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "813eadf38f",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "02fb736f34",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "quirk_disease_card_emblem",
-     "kind": "other",
-     "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-     "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c71ddd3685",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
     }
    ],
    "verification": {
@@ -1051,14 +389,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "78d1cc55d3",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "light",
-       "kind": "other",
-       "meaning_en": "Light (torch)",
-       "meaning_zh": "光照（火把）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1069,170 +400,19 @@
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "e847e28998",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_yellow_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-       "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "813eadf38f",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "02fb736f34",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "quirk_disease_card_emblem",
-       "kind": "other",
-       "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-       "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
       "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "c71ddd3685",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "a36e3446f7",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " -1"
+      "text": "-1"
      }
     ]
    ],
    "icons": [
     {
-     "iconId": "78d1cc55d3",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "light",
-     "kind": "other",
-     "meaning_en": "Light (torch)",
-     "meaning_zh": "光照（火把）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "e847e28998",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_yellow_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-     "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
-    },
-    {
-     "iconId": "a36e3446f7",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "813eadf38f",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "02fb736f34",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "quirk_disease_card_emblem",
-     "kind": "other",
-     "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-     "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c71ddd3685",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
     }
    ],
    "verification": {
@@ -1262,64 +442,20 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "3ad2f03a28",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "trap",
-       "kind": "other",
-       "meaning_en": "Trap (player aid heading)",
-       "meaning_zh": "陷阱（玩家辅助卡标题）",
-       "value": null,
        "naming": "confirmed"
       }
      }
     ],
     [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "e847e28998",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_yellow_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-       "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "9ce4169551",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "value_badge",
-       "kind": "other",
-       "meaning_en": "Value badge +2 (on dodge icon)",
-       "meaning_zh": "数值徽章 +2（叠在闪避图标上）",
-       "value": 2,
-       "naming": "confirmed"
-      }
-     },
      {
       "type": "text",
-      "text": " +2 "
+      "text": "+2 "
      },
      {
       "type": "icon",
       "icon": {
-       "iconId": "7a472f5d6f",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "dodge",
-       "kind": "other",
-       "meaning_en": "Dodge (value printed next)",
-       "meaning_zh": "闪避（后接数值）",
-       "value": null,
        "naming": "confirmed"
       }
      }
@@ -1327,47 +463,11 @@
    ],
    "icons": [
     {
-     "iconId": "3ad2f03a28",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "trap",
-     "kind": "other",
-     "meaning_en": "Trap (player aid heading)",
-     "meaning_zh": "陷阱（玩家辅助卡标题）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "e847e28998",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_yellow_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-     "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "9ce4169551",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "value_badge",
-     "kind": "other",
-     "meaning_en": "Value badge +2 (on dodge icon)",
-     "meaning_zh": "数值徽章 +2（叠在闪避图标上）",
-     "value": 2,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "7a472f5d6f",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "dodge",
-     "kind": "other",
-     "meaning_en": "Dodge (value printed next)",
-     "meaning_zh": "闪避（后接数值）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -1390,315 +490,31 @@
    "lines": [
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "48b482ee0b",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "text_plate",
-       "kind": "other",
-       "meaning_en": "Quirk name plate (text background)",
-       "meaning_zh": "怪癖名称底板（文字背景）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
       "type": "text",
-      "text": " Resilient"
+      "text": "Resilient"
      }
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "813eadf38f",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
+      "type": "text",
+      "text": "- X"
      }
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "02fb736f34",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "quirk_disease_card_emblem",
-       "kind": "other",
-       "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-       "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "c71ddd3685",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
       "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "a36e3446f7",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " - X"
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "e847e28998",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_yellow_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-       "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "813eadf38f",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "02fb736f34",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "quirk_disease_card_emblem",
-       "kind": "other",
-       "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-       "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "c71ddd3685",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "d3854361b8",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " - 1"
+      "text": "- 1"
      }
     ]
    ],
    "icons": [
     {
-     "iconId": "48b482ee0b",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "text_plate",
-     "kind": "other",
-     "meaning_en": "Quirk name plate (text background)",
-     "meaning_zh": "怪癖名称底板（文字背景）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "a36e3446f7",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "813eadf38f",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "02fb736f34",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "quirk_disease_card_emblem",
-     "kind": "other",
-     "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-     "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c71ddd3685",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "e847e28998",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_yellow_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-     "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
-    },
-    {
-     "iconId": "d3854361b8",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "813eadf38f",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "02fb736f34",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "quirk_disease_card_emblem",
-     "kind": "other",
-     "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-     "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c71ddd3685",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
     }
    ],
    "verification": {
@@ -1728,184 +544,26 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "6e68b2add8",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "food",
-       "kind": "other",
-       "meaning_en": "Food (provision)",
-       "meaning_zh": "食物（补给）",
-       "value": null,
        "naming": "confirmed"
       }
      }
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "e847e28998",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_yellow_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-       "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "813eadf38f",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "02fb736f34",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "quirk_disease_card_emblem",
-       "kind": "other",
-       "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-       "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
       "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "c71ddd3685",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "a36e3446f7",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " -1"
+      "text": "-1"
      }
     ]
    ],
    "icons": [
     {
-     "iconId": "6e68b2add8",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "food",
-     "kind": "other",
-     "meaning_en": "Food (provision)",
-     "meaning_zh": "食物（补给）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "e847e28998",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_yellow_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-     "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
-    },
-    {
-     "iconId": "a36e3446f7",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "813eadf38f",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "02fb736f34",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "quirk_disease_card_emblem",
-     "kind": "other",
-     "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-     "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c71ddd3685",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
     }
    ],
    "verification": {
@@ -1935,14 +593,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "90558ded71",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "blight",
-       "kind": "status",
-       "meaning_en": "Blight",
-       "meaning_zh": "腐蚀",
-       "value": null,
        "naming": "confirmed"
       }
      }
@@ -1951,30 +602,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "e847e28998",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_yellow_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-       "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "1e762e1c58",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "blight",
-       "kind": "status",
-       "meaning_en": "Blight",
-       "meaning_zh": "腐蚀",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1986,36 +614,11 @@
    ],
    "icons": [
     {
-     "iconId": "90558ded71",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "blight",
-     "kind": "status",
-     "meaning_en": "Blight",
-     "meaning_zh": "腐蚀",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "e847e28998",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_yellow_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-     "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "1e762e1c58",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "blight",
-     "kind": "status",
-     "meaning_en": "Blight",
-     "meaning_zh": "腐蚀",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -2046,14 +649,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "19034463df",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "crit",
-       "kind": "other",
-       "meaning_en": "Critical hit marker ('X Crit!')",
-       "meaning_zh": "暴击标记（“X Crit!”）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -2066,30 +662,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "e847e28998",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_yellow_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-       "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "19034463df",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "crit",
-       "kind": "other",
-       "meaning_en": "Critical hit marker ('X Crit!')",
-       "meaning_zh": "暴击标记（“X Crit!”）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -2101,36 +674,11 @@
    ],
    "icons": [
     {
-     "iconId": "19034463df",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "crit",
-     "kind": "other",
-     "meaning_en": "Critical hit marker ('X Crit!')",
-     "meaning_zh": "暴击标记（“X Crit!”）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "e847e28998",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_yellow_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-     "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "19034463df",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "crit",
-     "kind": "other",
-     "meaning_en": "Critical hit marker ('X Crit!')",
-     "meaning_zh": "暴击标记（“X Crit!”）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -2161,14 +709,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "78d1cc55d3",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "light",
-       "kind": "other",
-       "meaning_en": "Light (torch)",
-       "meaning_zh": "光照（火把）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -2181,30 +722,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "e847e28998",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_yellow_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-       "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "7f0a59a7a0",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "heal",
-       "kind": "other",
-       "meaning_en": "Heal",
-       "meaning_zh": "治疗",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -2215,14 +733,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "9824e0b432",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "heal",
-       "kind": "other",
-       "meaning_en": "Heal",
-       "meaning_zh": "治疗",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -2234,47 +745,15 @@
    ],
    "icons": [
     {
-     "iconId": "78d1cc55d3",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "light",
-     "kind": "other",
-     "meaning_en": "Light (torch)",
-     "meaning_zh": "光照（火把）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "e847e28998",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_yellow_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-     "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "7f0a59a7a0",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal",
-     "meaning_zh": "治疗",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "9824e0b432",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal",
-     "meaning_zh": "治疗",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -2305,14 +784,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "b2ac0f25e8",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "shuffle_resist",
-       "kind": "resist",
-       "meaning_en": "Shuffle (large monster resistances)",
-       "meaning_zh": "位移（大型怪抗性）",
-       "value": null,
+       "key": "shuffle",
        "naming": "confirmed"
       }
      }
@@ -2321,30 +793,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "e847e28998",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_yellow_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-       "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "b2ac0f25e8",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "shuffle_resist",
-       "kind": "resist",
-       "meaning_en": "Shuffle (large monster resistances)",
-       "meaning_zh": "位移（大型怪抗性）",
-       "value": null,
+       "key": "shuffle",
        "naming": "confirmed"
       }
      },
@@ -2356,36 +805,11 @@
    ],
    "icons": [
     {
-     "iconId": "b2ac0f25e8",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "shuffle_resist",
-     "kind": "resist",
-     "meaning_en": "Shuffle (large monster resistances)",
-     "meaning_zh": "位移（大型怪抗性）",
-     "value": null,
+     "key": "shuffle",
      "naming": "confirmed"
     },
     {
-     "iconId": "e847e28998",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_yellow_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-     "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "b2ac0f25e8",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "shuffle_resist",
-     "kind": "resist",
-     "meaning_en": "Shuffle (large monster resistances)",
-     "meaning_zh": "位移（大型怪抗性）",
-     "value": null,
+     "key": "shuffle",
      "naming": "confirmed"
     }
    ],
@@ -2408,217 +832,34 @@
    "lines": [
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "17e22aa213",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "text_plate",
-       "kind": "other",
-       "meaning_en": "Quirk name plate (text background)",
-       "meaning_zh": "怪癖名称底板（文字背景）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
       "type": "text",
-      "text": " Hoarder"
+      "text": "Hoarder"
      }
     ],
     [
      {
       "type": "icon",
       "icon": {
-       "iconId": "269d523c85",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "curio",
-       "kind": "other",
-       "meaning_en": "Curio (exploration marker)",
-       "meaning_zh": "奇物（探索标记）",
-       "value": null,
        "naming": "confirmed"
       }
      }
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "e847e28998",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_yellow_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-       "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "813eadf38f",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "02fb736f34",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "quirk_disease_card_emblem",
-       "kind": "other",
-       "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-       "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
       "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "c71ddd3685",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "a36e3446f7",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " -1"
+      "text": "-1"
      }
     ]
    ],
    "icons": [
     {
-     "iconId": "17e22aa213",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "text_plate",
-     "kind": "other",
-     "meaning_en": "Quirk name plate (text background)",
-     "meaning_zh": "怪癖名称底板（文字背景）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "269d523c85",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "curio",
-     "kind": "other",
-     "meaning_en": "Curio (exploration marker)",
-     "meaning_zh": "奇物（探索标记）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "e847e28998",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_yellow_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-     "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
-    },
-    {
-     "iconId": "a36e3446f7",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "813eadf38f",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "02fb736f34",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "quirk_disease_card_emblem",
-     "kind": "other",
-     "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-     "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c71ddd3685",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
     }
    ],
    "verification": {
@@ -2648,14 +889,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "19034463df",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "crit",
-       "kind": "other",
-       "meaning_en": "Critical hit marker ('X Crit!')",
-       "meaning_zh": "暴击标记（“X Crit!”）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -2668,30 +902,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "e847e28998",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_yellow_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-       "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "d60e426011",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "crit_damage",
-       "kind": "damage_type",
-       "meaning_en": "Critical Damage",
-       "meaning_zh": "暴击伤害",
-       "value": null,
+       "key": "damage",
        "naming": "confirmed"
       }
      },
@@ -2703,36 +914,11 @@
    ],
    "icons": [
     {
-     "iconId": "19034463df",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "crit",
-     "kind": "other",
-     "meaning_en": "Critical hit marker ('X Crit!')",
-     "meaning_zh": "暴击标记（“X Crit!”）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "e847e28998",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_yellow_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-     "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "d60e426011",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "crit_damage",
-     "kind": "damage_type",
-     "meaning_en": "Critical Damage",
-     "meaning_zh": "暴击伤害",
-     "value": null,
+     "key": "damage",
      "naming": "confirmed"
     }
    ],
@@ -2763,14 +949,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "376806cc5a",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll (range follows)",
-       "meaning_zh": "十面骰判定（后接范围）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -2781,195 +960,32 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "72efe52ca5",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "d10 die face result 1",
-       "meaning_zh": "十面骰面结果 1",
-       "value": 1,
-       "naming": "confirmed"
+       "naming": "confirmed",
+       "value": 1
       }
      }
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "e847e28998",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_yellow_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-       "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "813eadf38f",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "02fb736f34",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "quirk_disease_card_emblem",
-       "kind": "other",
-       "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-       "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
       "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "c71ddd3685",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "a36e3446f7",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " -1"
+      "text": "-1"
      }
     ]
    ],
    "icons": [
     {
-     "iconId": "376806cc5a",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll (range follows)",
-     "meaning_zh": "十面骰判定（后接范围）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "72efe52ca5",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "d10 die face result 1",
-     "meaning_zh": "十面骰面结果 1",
-     "value": 1,
-     "naming": "confirmed"
+     "naming": "confirmed",
+     "value": 1
     },
     {
-     "iconId": "e847e28998",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_yellow_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: yellow down-arrow (quirk backs)",
-     "meaning_zh": "卡背标记：黄色下箭头（怪癖卡背）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
-    },
-    {
-     "iconId": "a36e3446f7",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "813eadf38f",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "02fb736f34",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "quirk_disease_card_emblem",
-     "kind": "other",
-     "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-     "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c71ddd3685",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
     }
    ],
    "verification": {
@@ -2991,70 +1007,8 @@
    "lines": [
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "17e22aa213",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "text_plate",
-       "kind": "other",
-       "meaning_en": "Quirk name plate (text background)",
-       "meaning_zh": "怪癖名称底板（文字背景）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
       "type": "text",
-      "text": " Anemic"
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "999538a901",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "dbe7e40350",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "09f92af544",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_red_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-       "meaning_zh": "卡背标记：红色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
+      "text": "Anemic"
      }
     ],
     [
@@ -3065,14 +1019,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "d9c36480ed",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "bleed",
-       "kind": "status",
-       "meaning_en": "Bleed (curio)",
-       "meaning_zh": "流血（奇物）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -3084,69 +1031,11 @@
    ],
    "icons": [
     {
-     "iconId": "17e22aa213",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "text_plate",
-     "kind": "other",
-     "meaning_en": "Quirk name plate (text background)",
-     "meaning_zh": "怪癖名称底板（文字背景）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c43c46e6de",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "bleed",
-     "kind": "status",
-     "meaning_en": "Bleed",
-     "meaning_zh": "流血",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "999538a901",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "dbe7e40350",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "09f92af544",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_red_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-     "meaning_zh": "卡背标记：红色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "d9c36480ed",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "bleed",
-     "kind": "status",
-     "meaning_en": "Bleed (curio)",
-     "meaning_zh": "流血（奇物）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -3177,14 +1066,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "78d1cc55d3",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "light",
-       "kind": "other",
-       "meaning_en": "Light (torch)",
-       "meaning_zh": "光照（火把）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -3195,170 +1077,19 @@
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "09f92af544",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_red_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-       "meaning_zh": "卡背标记：红色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "813eadf38f",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "02fb736f34",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "quirk_disease_card_emblem",
-       "kind": "other",
-       "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-       "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
       "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "c71ddd3685",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "a36e3446f7",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " +1"
+      "text": "+1"
      }
     ]
    ],
    "icons": [
     {
-     "iconId": "78d1cc55d3",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "light",
-     "kind": "other",
-     "meaning_en": "Light (torch)",
-     "meaning_zh": "光照（火把）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "09f92af544",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_red_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-     "meaning_zh": "卡背标记：红色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
-    },
-    {
-     "iconId": "a36e3446f7",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "813eadf38f",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "02fb736f34",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "quirk_disease_card_emblem",
-     "kind": "other",
-     "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-     "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c71ddd3685",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
     }
    ],
    "verification": {
@@ -3388,14 +1119,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "19034463df",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "crit",
-       "kind": "other",
-       "meaning_en": "Critical hit marker ('X Crit!')",
-       "meaning_zh": "暴击标记（“X Crit!”）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -3408,30 +1132,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "09f92af544",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_red_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-       "meaning_zh": "卡背标记：红色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "2bc58148bf",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "debuff",
-       "kind": "status",
-       "meaning_en": "Debuff",
-       "meaning_zh": "减益",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -3443,36 +1144,11 @@
    ],
    "icons": [
     {
-     "iconId": "19034463df",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "crit",
-     "kind": "other",
-     "meaning_en": "Critical hit marker ('X Crit!')",
-     "meaning_zh": "暴击标记（“X Crit!”）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "09f92af544",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_red_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-     "meaning_zh": "卡背标记：红色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "2bc58148bf",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "debuff",
-     "kind": "status",
-     "meaning_en": "Debuff",
-     "meaning_zh": "减益",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -3503,14 +1179,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "19034463df",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "crit",
-       "kind": "other",
-       "meaning_en": "Critical hit marker ('X Crit!')",
-       "meaning_zh": "暴击标记（“X Crit!”）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -3521,170 +1190,19 @@
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "09f92af544",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_red_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-       "meaning_zh": "卡背标记：红色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "813eadf38f",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "02fb736f34",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "quirk_disease_card_emblem",
-       "kind": "other",
-       "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-       "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
       "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "c71ddd3685",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "a36e3446f7",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " +1"
+      "text": "+1"
      }
     ]
    ],
    "icons": [
     {
-     "iconId": "19034463df",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "crit",
-     "kind": "other",
-     "meaning_en": "Critical hit marker ('X Crit!')",
-     "meaning_zh": "暴击标记（“X Crit!”）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "09f92af544",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_red_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-     "meaning_zh": "卡背标记：红色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
-    },
-    {
-     "iconId": "a36e3446f7",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "813eadf38f",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "02fb736f34",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "quirk_disease_card_emblem",
-     "kind": "other",
-     "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-     "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c71ddd3685",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
     }
    ],
    "verification": {
@@ -3714,14 +1232,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "8404726857",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "heal",
-       "kind": "other",
-       "meaning_en": "Heal",
-       "meaning_zh": "治疗",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -3732,14 +1243,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "9824e0b432",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "heal",
-       "kind": "other",
-       "meaning_en": "Heal",
-       "meaning_zh": "治疗",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -3752,30 +1256,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "09f92af544",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_red_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-       "meaning_zh": "卡背标记：红色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "8404726857",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "heal",
-       "kind": "other",
-       "meaning_en": "Heal",
-       "meaning_zh": "治疗",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -3786,14 +1267,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "910a0c12fe",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "heal",
-       "kind": "other",
-       "meaning_en": "Heal",
-       "meaning_zh": "治疗",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -3805,58 +1279,19 @@
    ],
    "icons": [
     {
-     "iconId": "8404726857",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal",
-     "meaning_zh": "治疗",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "9824e0b432",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal",
-     "meaning_zh": "治疗",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "09f92af544",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_red_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-     "meaning_zh": "卡背标记：红色下箭头",
-     "value": null,
+     "key": "heal",
      "naming": "confirmed"
     },
     {
-     "iconId": "8404726857",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal",
-     "meaning_zh": "治疗",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "910a0c12fe",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal",
-     "meaning_zh": "治疗",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -3879,36 +1314,15 @@
    "lines": [
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "48b482ee0b",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "text_plate",
-       "kind": "other",
-       "meaning_en": "Quirk name plate (text background)",
-       "meaning_zh": "怪癖名称底板（文字背景）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
       "type": "text",
-      "text": " Shocker"
+      "text": "Shocker"
      }
     ],
     [
      {
       "type": "icon",
       "icon": {
-       "iconId": "19034463df",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "crit",
-       "kind": "other",
-       "meaning_en": "Critical hit marker ('X Crit!')",
-       "meaning_zh": "暴击标记（“X Crit!”）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -3921,30 +1335,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "09f92af544",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_red_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-       "meaning_zh": "卡背标记：红色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "f122d682f4",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "stun",
-       "kind": "status",
-       "meaning_en": "Stun (large, quirk)",
-       "meaning_zh": "眩晕（大，怪癖卡）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -3956,47 +1347,11 @@
    ],
    "icons": [
     {
-     "iconId": "48b482ee0b",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "text_plate",
-     "kind": "other",
-     "meaning_en": "Quirk name plate (text background)",
-     "meaning_zh": "怪癖名称底板（文字背景）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "19034463df",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "crit",
-     "kind": "other",
-     "meaning_en": "Critical hit marker ('X Crit!')",
-     "meaning_zh": "暴击标记（“X Crit!”）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "09f92af544",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_red_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-     "meaning_zh": "卡背标记：红色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "f122d682f4",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stun",
-     "kind": "status",
-     "meaning_en": "Stun (large, quirk)",
-     "meaning_zh": "眩晕（大，怪癖卡）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -4031,40 +1386,12 @@
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "09f92af544",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_red_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-       "meaning_zh": "卡背标记：红色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
       "type": "text",
       "text": "Virtue Chance -1"
      }
     ]
    ],
-   "icons": [
-    {
-     "iconId": "09f92af544",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_red_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-     "meaning_zh": "卡背标记：红色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "icons": [],
    "verification": {
     "unverified": false,
     "reasons": []
@@ -4092,14 +1419,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "78d1cc55d3",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "light",
-       "kind": "other",
-       "meaning_en": "Light (torch)",
-       "meaning_zh": "光照（火把）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -4110,170 +1430,19 @@
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "09f92af544",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_red_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-       "meaning_zh": "卡背标记：红色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "813eadf38f",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "02fb736f34",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "quirk_disease_card_emblem",
-       "kind": "other",
-       "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-       "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
       "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "c71ddd3685",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "a36e3446f7",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " +1"
+      "text": "+1"
      }
     ]
    ],
    "icons": [
     {
-     "iconId": "78d1cc55d3",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "light",
-     "kind": "other",
-     "meaning_en": "Light (torch)",
-     "meaning_zh": "光照（火把）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "09f92af544",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_red_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-     "meaning_zh": "卡背标记：红色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
-    },
-    {
-     "iconId": "a36e3446f7",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "813eadf38f",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "02fb736f34",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "quirk_disease_card_emblem",
-     "kind": "other",
-     "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-     "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c71ddd3685",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
     }
    ],
    "verification": {
@@ -4303,14 +1472,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "19034463df",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "crit",
-       "kind": "other",
-       "meaning_en": "Critical hit marker ('X Crit!')",
-       "meaning_zh": "暴击标记（“X Crit!”）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -4321,170 +1483,19 @@
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "09f92af544",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_red_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-       "meaning_zh": "卡背标记：红色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "813eadf38f",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "02fb736f34",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "quirk_disease_card_emblem",
-       "kind": "other",
-       "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-       "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
       "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "c71ddd3685",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "a36e3446f7",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " +1"
+      "text": "+1"
      }
     ]
    ],
    "icons": [
     {
-     "iconId": "19034463df",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "crit",
-     "kind": "other",
-     "meaning_en": "Critical hit marker ('X Crit!')",
-     "meaning_zh": "暴击标记（“X Crit!”）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "09f92af544",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_red_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-     "meaning_zh": "卡背标记：红色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
-    },
-    {
-     "iconId": "a36e3446f7",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "813eadf38f",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "02fb736f34",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "quirk_disease_card_emblem",
-     "kind": "other",
-     "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-     "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c71ddd3685",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
     }
    ],
    "verification": {
@@ -4514,64 +1525,20 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "3ad2f03a28",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "trap",
-       "kind": "other",
-       "meaning_en": "Trap (player aid heading)",
-       "meaning_zh": "陷阱（玩家辅助卡标题）",
-       "value": null,
        "naming": "confirmed"
       }
      }
     ],
     [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "09f92af544",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_red_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-       "meaning_zh": "卡背标记：红色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "52e99dee17",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "value_badge",
-       "kind": "other",
-       "meaning_en": "Value badge −2 (on dodge icon)",
-       "meaning_zh": "数值徽章 −2（叠在闪避图标上）",
-       "value": -2,
-       "naming": "confirmed"
-      }
-     },
      {
       "type": "text",
-      "text": " -2 "
+      "text": "-2 "
      },
      {
       "type": "icon",
       "icon": {
-       "iconId": "7a472f5d6f",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "dodge",
-       "kind": "other",
-       "meaning_en": "Dodge (value printed next)",
-       "meaning_zh": "闪避（后接数值）",
-       "value": null,
        "naming": "confirmed"
       }
      }
@@ -4579,47 +1546,11 @@
    ],
    "icons": [
     {
-     "iconId": "3ad2f03a28",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "trap",
-     "kind": "other",
-     "meaning_en": "Trap (player aid heading)",
-     "meaning_zh": "陷阱（玩家辅助卡标题）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "09f92af544",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_red_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-     "meaning_zh": "卡背标记：红色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "52e99dee17",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "value_badge",
-     "kind": "other",
-     "meaning_en": "Value badge −2 (on dodge icon)",
-     "meaning_zh": "数值徽章 −2（叠在闪避图标上）",
-     "value": -2,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "7a472f5d6f",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "dodge",
-     "kind": "other",
-     "meaning_en": "Dodge (value printed next)",
-     "meaning_zh": "闪避（后接数值）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -4642,315 +1573,31 @@
    "lines": [
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "b78e7b8c8a",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "text_plate",
-       "kind": "other",
-       "meaning_en": "Quirk name plate (text background)",
-       "meaning_zh": "怪癖名称底板（文字背景）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
       "type": "text",
-      "text": " Nervous"
+      "text": "Nervous"
      }
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "813eadf38f",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
+      "type": "text",
+      "text": "+X"
      }
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "02fb736f34",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "quirk_disease_card_emblem",
-       "kind": "other",
-       "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-       "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "c71ddd3685",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
       "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "d3854361b8",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " +X"
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "09f92af544",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_red_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-       "meaning_zh": "卡背标记：红色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "813eadf38f",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "02fb736f34",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "quirk_disease_card_emblem",
-       "kind": "other",
-       "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-       "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "c71ddd3685",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "a36e3446f7",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " +1"
+      "text": "+1"
      }
     ]
    ],
    "icons": [
     {
-     "iconId": "b78e7b8c8a",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "text_plate",
-     "kind": "other",
-     "meaning_en": "Quirk name plate (text background)",
-     "meaning_zh": "怪癖名称底板（文字背景）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "d3854361b8",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "813eadf38f",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "02fb736f34",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "quirk_disease_card_emblem",
-     "kind": "other",
-     "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-     "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c71ddd3685",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "09f92af544",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_red_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-     "meaning_zh": "卡背标记：红色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
-    },
-    {
-     "iconId": "a36e3446f7",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "813eadf38f",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "02fb736f34",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "quirk_disease_card_emblem",
-     "kind": "other",
-     "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-     "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c71ddd3685",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
     }
    ],
    "verification": {
@@ -4980,184 +1627,26 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "030d73b0ba",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "food",
-       "kind": "other",
-       "meaning_en": "Food (player aid heading picture)",
-       "meaning_zh": "食物（玩家辅助卡标题图）",
-       "value": null,
        "naming": "confirmed"
       }
      }
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "09f92af544",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_red_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-       "meaning_zh": "卡背标记：红色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "813eadf38f",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "02fb736f34",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "quirk_disease_card_emblem",
-       "kind": "other",
-       "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-       "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
       "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "c71ddd3685",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "a36e3446f7",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " +1"
+      "text": "+1"
      }
     ]
    ],
    "icons": [
     {
-     "iconId": "030d73b0ba",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "food",
-     "kind": "other",
-     "meaning_en": "Food (player aid heading picture)",
-     "meaning_zh": "食物（玩家辅助卡标题图）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "09f92af544",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_red_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-     "meaning_zh": "卡背标记：红色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
-    },
-    {
-     "iconId": "a36e3446f7",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "813eadf38f",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "02fb736f34",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "quirk_disease_card_emblem",
-     "kind": "other",
-     "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-     "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c71ddd3685",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
     }
    ],
    "verification": {
@@ -5187,30 +1676,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "90558ded71",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "blight",
-       "kind": "status",
-       "meaning_en": "Blight",
-       "meaning_zh": "腐蚀",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "09f92af544",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_red_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-       "meaning_zh": "卡背标记：红色下箭头",
-       "value": null,
        "naming": "confirmed"
       }
      }
@@ -5223,14 +1689,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "90558ded71",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "blight",
-       "kind": "status",
-       "meaning_en": "Blight",
-       "meaning_zh": "腐蚀",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -5242,36 +1701,11 @@
    ],
    "icons": [
     {
-     "iconId": "90558ded71",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "blight",
-     "kind": "status",
-     "meaning_en": "Blight",
-     "meaning_zh": "腐蚀",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "09f92af544",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_red_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-     "meaning_zh": "卡背标记：红色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "90558ded71",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "blight",
-     "kind": "status",
-     "meaning_en": "Blight",
-     "meaning_zh": "腐蚀",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -5302,14 +1736,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "19034463df",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "crit",
-       "kind": "other",
-       "meaning_en": "Critical hit marker ('X Crit!')",
-       "meaning_zh": "暴击标记（“X Crit!”）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -5322,30 +1749,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "09f92af544",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_red_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-       "meaning_zh": "卡背标记：红色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "d60e426011",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "crit_damage",
-       "kind": "damage_type",
-       "meaning_en": "Critical Damage",
-       "meaning_zh": "暴击伤害",
-       "value": null,
+       "key": "damage",
        "naming": "confirmed"
       }
      },
@@ -5357,36 +1761,11 @@
    ],
    "icons": [
     {
-     "iconId": "19034463df",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "crit",
-     "kind": "other",
-     "meaning_en": "Critical hit marker ('X Crit!')",
-     "meaning_zh": "暴击标记（“X Crit!”）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "09f92af544",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_red_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-     "meaning_zh": "卡背标记：红色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "d60e426011",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "crit_damage",
-     "kind": "damage_type",
-     "meaning_en": "Critical Damage",
-     "meaning_zh": "暴击伤害",
-     "value": null,
+     "key": "damage",
      "naming": "confirmed"
     }
    ],
@@ -5417,14 +1796,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "78d1cc55d3",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "light",
-       "kind": "other",
-       "meaning_en": "Light (torch)",
-       "meaning_zh": "光照（火把）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -5437,30 +1809,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "09f92af544",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_red_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-       "meaning_zh": "卡背标记：红色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "d42d7955d3",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "wound",
-       "kind": "damage_type",
-       "meaning_en": "Wound",
-       "meaning_zh": "创伤",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -5471,14 +1820,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "2c1824ea21",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "wound",
-       "kind": "damage_type",
-       "meaning_en": "Wound",
-       "meaning_zh": "创伤",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -5490,47 +1832,15 @@
    ],
    "icons": [
     {
-     "iconId": "78d1cc55d3",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "light",
-     "kind": "other",
-     "meaning_en": "Light (torch)",
-     "meaning_zh": "光照（火把）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "09f92af544",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_red_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-     "meaning_zh": "卡背标记：红色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "d42d7955d3",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "wound",
-     "kind": "damage_type",
-     "meaning_en": "Wound",
-     "meaning_zh": "创伤",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "2c1824ea21",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "wound",
-     "kind": "damage_type",
-     "meaning_en": "Wound",
-     "meaning_zh": "创伤",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -5561,184 +1871,26 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "269d523c85",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "curio",
-       "kind": "other",
-       "meaning_en": "Curio (exploration marker)",
-       "meaning_zh": "奇物（探索标记）",
-       "value": null,
        "naming": "confirmed"
       }
      }
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "09f92af544",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_red_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-       "meaning_zh": "卡背标记：红色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "813eadf38f",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "02fb736f34",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "quirk_disease_card_emblem",
-       "kind": "other",
-       "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-       "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
       "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "c71ddd3685",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "a36e3446f7",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " +1"
+      "text": "+1"
      }
     ]
    ],
    "icons": [
     {
-     "iconId": "269d523c85",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "curio",
-     "kind": "other",
-     "meaning_en": "Curio (exploration marker)",
-     "meaning_zh": "奇物（探索标记）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "09f92af544",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_red_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-     "meaning_zh": "卡背标记：红色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
-    },
-    {
-     "iconId": "a36e3446f7",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "813eadf38f",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "02fb736f34",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "quirk_disease_card_emblem",
-     "kind": "other",
-     "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-     "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c71ddd3685",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
     }
    ],
    "verification": {
@@ -5768,15 +1920,9 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "adcab0541a",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "d10 die face result 10",
-       "meaning_zh": "十面骰面结果 10",
-       "value": 10,
-       "naming": "confirmed"
+       "naming": "confirmed",
+       "value": 10
       }
      }
     ],
@@ -5784,30 +1930,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "09f92af544",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_red_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-       "meaning_zh": "卡背标记：红色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "6888d0cf12",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "wound",
-       "kind": "damage_type",
-       "meaning_en": "Wound",
-       "meaning_zh": "创伤",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -5819,36 +1942,12 @@
    ],
    "icons": [
     {
-     "iconId": "adcab0541a",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "d10 die face result 10",
-     "meaning_zh": "十面骰面结果 10",
-     "value": 10,
-     "naming": "confirmed"
+     "naming": "confirmed",
+     "value": 10
     },
     {
-     "iconId": "09f92af544",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_red_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-     "meaning_zh": "卡背标记：红色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "6888d0cf12",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "wound",
-     "kind": "damage_type",
-     "meaning_en": "Wound",
-     "meaning_zh": "创伤",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -5877,102 +1976,15 @@
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "813eadf38f",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "02fb736f34",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "quirk_disease_card_emblem",
-       "kind": "other",
-       "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-       "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "c71ddd3685",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
       "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "d3854361b8",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " +X"
+      "text": "+X"
      }
     ],
     [
      {
       "type": "icon",
       "icon": {
-       "iconId": "09f92af544",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "card_back_marker_red_down_arrow",
-       "kind": "other",
-       "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-       "meaning_zh": "卡背标记：红色下箭头",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "6888d0cf12",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "wound",
-       "kind": "damage_type",
-       "meaning_en": "Wound",
-       "meaning_zh": "创伤",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -5984,80 +1996,11 @@
    ],
    "icons": [
     {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "d3854361b8",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "813eadf38f",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "02fb736f34",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "quirk_disease_card_emblem",
-     "kind": "other",
-     "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-     "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c71ddd3685",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "09f92af544",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "card_back_marker_red_down_arrow",
-     "kind": "other",
-     "meaning_en": "Card back marker: red down-arrow (quirk/virtue-affliction backs)",
-     "meaning_zh": "卡背标记：红色下箭头",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "6888d0cf12",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "wound",
-     "kind": "damage_type",
-     "meaning_en": "Wound",
-     "meaning_zh": "创伤",
-     "value": null,
      "naming": "confirmed"
     }
    ],

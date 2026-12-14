@@ -19,7 +19,7 @@
    "textLines": [
     "Pit Toss: When the Templar Impaler",
     "hits a Hero with his Body Slam Skill,",
-    "roll a {icon:d91e56a591} to see which Pit Area",
+    "roll a {d10} to see which Pit Area",
     "he’ll throw them into. If the Area",
     "has no space, ignore this effect."
    ],
@@ -32,9 +32,9 @@
    "sourcePage": 30,
    "actionsPerRound": 2,
    "textLines": [
-    "Summon {icon:ab045955ed} : If there is no White",
+    "Summon {summon} : If there is no White",
     "Cell Stalk in play, instead of using a",
-    "Skill, Mammoth Cyst will {icon:ab045955ed} one."
+    "Skill, Mammoth Cyst will {summon} one."
    ],
    "combatReady": true
   },
@@ -46,7 +46,7 @@
    "actionsPerRound": 2,
    "textLines": [
     "Teleport: When it hits a Hero",
-    "with the Teleport Skill, roll a {icon:d91e56a591}",
+    "with the Teleport Skill, roll a {d10}",
     "to see where they’ll land."
    ],
    "combatReady": true
@@ -83,10 +83,10 @@
     "Ancestor will use the Time Heals All",
     "Skill. Otherwise, he will take actions",
     "until all Monster Stances are full.",
-    "Reflections: The Reflections have {icon:1d1884bc2a}",
+    "Reflections: The Reflections have {guard}",
     "at all times. When a Imperfect",
     "Reflection dies, the Ancestor",
-    "suffers 10 {icon:b4f3f42fe4} ."
+    "suffers 10 {wound} ."
    ],
    "combatReady": true
   },
@@ -99,9 +99,9 @@
    "textLines": [
     "Swift Teleportation: After the",
     "Ancestor finishes an action, roll",
-    "a {icon:d91e56a591} to see where he teleports",
-    "to: 1-3 {icon:ba58ec175e} Area, 4-6 {icon:f53b3fb732} Area, 7-9",
-    "{icon:3af899ff70} Area, 10 no teleportation.",
+    "a {d10} to see where he teleports",
+    "to: 1-3 {stance_defensive} Area, 4-6 {stance_ranged} Area, 7-9",
+    "{stance_support} Area, 10 no teleportation.",
     "Absolute Nothingness: The Absolute",
     "Nothingness are untargetable but they",
     "still occupy one space in their Areas."
@@ -117,8 +117,8 @@
    "textLines": [
     "Ichor: Each time a Hero deals",
     "damage to the Gestating Heart,",
-    "they {icon:7f0a59a7a0} {icon:910a0c12fe} 2 and suffer 2 {icon:90558ded71} 3t.",
-    "Summon {icon:ab045955ed} : {icon:ab045955ed} a random",
+    "they {heal} {heal} 2 and suffer 2 {blight} 3t.",
+    "Summon {summon} : {summon} a random",
     "Darkest Dungeon Monster."
    ],
    "combatReady": true
@@ -133,7 +133,7 @@
     "Impending Doom: At the start",
     "of Battle and each time Heart",
     "of Darkness finishes an action,",
-    "roll a {icon:d91e56a591} and place it next to its",
+    "roll a {d10} and place it next to its",
     "card. Next time its turn comes,",
     "it’ll use the corresponding Skill."
    ],

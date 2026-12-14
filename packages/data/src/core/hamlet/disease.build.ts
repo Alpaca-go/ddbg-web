@@ -1,10 +1,17 @@
 import type { RawFile } from "../../shared/extract/raw";
-import type { IconDictionary } from "../../shared/dictionary/schema";
 import { DISEASE_FRONT, DISEASE_BACK, diseaseFileSchema } from "./disease";
 import { approvedDiseases } from "./disease-rules";
-import { createIconLookup, resolveLines, noteIcon, finishVerification } from "../../shared/icons";
+import {
+  createGlyphLookup,
+  resolveLines,
+  noteIcon,
+  finishVerification,
+  publishIcons,
+  publishNonEmptyLines,
+  type IconLookup,
+} from "../../shared/icons";
 
-export function buildDiseases(raw: RawFile, dictionary: IconDictionary) {
+export function buildDiseases(raw: RawFile, lookup: IconLookup = createGlyphLookup()) {
   if (
     raw.category !== "disease" ||
     raw.kind !== "card" ||
@@ -12,7 +19,6 @@ export function buildDiseases(raw: RawFile, dictionary: IconDictionary) {
     raw.n_copies_total !== 11
   )
     throw new Error("完整疾病来源必须为 11 张核心盒牌");
-  const lookup = createIconLookup(dictionary);
   const cards = raw.cards.map((card) => {
     const front = card.faces.front,
       back = card.faces.back;
@@ -31,18 +37,22 @@ export function buildDiseases(raw: RawFile, dictionary: IconDictionary) {
     )
       throw new Error("疾病卡面来源身份漂移");
     const reasons = new Set<string>();
-    const lines = resolveLines(
-      front.lines.map((l) => l.text),
-      lookup,
-      reasons,
+    const lines = publishNonEmptyLines(
+      resolveLines(
+        front.lines.map((l) => l.text),
+        lookup,
+        reasons,
+      ),
     );
-    const icons = front.icons
-      .filter((i) => !i.decor)
-      .map((i) => {
-        const icon = lookup.resolve(i.iconId);
-        noteIcon(icon, reasons);
-        return icon;
-      });
+    const icons = publishIcons(
+      front.icons
+        .filter((i) => !i.decor)
+        .map((i) => {
+          const icon = lookup.resolve(i.iconId);
+          noteIcon(icon, reasons);
+          return icon;
+        }),
+    );
     return {
       id: card.id,
       name: entry.name,
@@ -59,7 +69,7 @@ export function buildDiseases(raw: RawFile, dictionary: IconDictionary) {
     category: "disease",
     sources: {
       raw: "extract/corebox/raw/disease.json",
-      dictionary: "dictionary/icon-dictionary-v1.8.json",
+      dictionary: "dictionary/icon-effects.json",
       rules: "DD_EN_COREBOX_RULES.pdf",
     },
     cards,

@@ -34,7 +34,7 @@ export function buildVvulfCombatCatalog(
       verification: { unverified: false },
       type_position_tags: ["Human", "Large"],
       resistances: face.resistances.map((key) => ({ key, naming: "confirmed" })),
-      immunities: face.immunities.map((key) => ({ key: `${key}_resist`, naming: "confirmed" })),
+      immunities: face.immunities.map((key) => ({ key, naming: "confirmed" })),
       stanceGroups: face.stanceGroups,
       skills: face.skills.map(({ slot, name }) => {
         const attack = attacks.find((rule) => rule.slot === slot);

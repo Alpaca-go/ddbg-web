@@ -195,11 +195,11 @@ function attachBuffGuard(
         interval.max === review.range &&
         range?.numeric === null &&
         range.text === `${review.rangeMinimum}-${review.range}`;
-  const printedStances = STANCES.map(
-    (stance) => "stance_" + stance + (review.stances.includes(stance) ? "_lit" : "_unlit"),
+  const printedStances = STANCES.filter((stance) => review.stances.includes(stance)).map(
+    (stance) => `stance_${stance}`,
   );
   const topKeys = card.top_row_icons
-    .filter(({ key }) => key !== "text_plate")
+    .filter((icon) => !("artIgnore" in icon && icon.artIgnore))
     .map(({ key }) => key);
   const headerTargets = headerHeroTargets(card);
   const reviewedTargets = review.selfRange

@@ -1,8 +1,9 @@
 import {
   extractCurioEffectIcons,
-  formatCurioPrintedRow,
+  formatCurioSemanticRow,
   resolveCurioEffectFromGlyph,
 } from "../../shared/curios/printed-row";
+import { curioIconKeyOfEffect } from "../../shared/dictionary/icon-effects";
 import type { RawFile } from "../../shared/extract/raw";
 import { COVE_CURIO_FRONT, COVE_CURIO_BACK, coveCurioFileSchema } from "../../shared/curios/curio";
 
@@ -98,13 +99,15 @@ export function buildCoveCurios(raw: RawFile) {
           throw new Error(`Cove Curio 印刷数字漂移：${card.id} / ${iconId}`);
         const resolved = resolveCurioEffectFromGlyph(iconId, printed);
         return {
-          iconId,
-          printed: formatCurioPrintedRow(printed, iconId),
+          printed: formatCurioSemanticRow(
+            printed,
+            resolved ? curioIconKeyOfEffect(resolved) : "unverified_icon",
+          ),
           effect: resolved,
           reason: resolved ? null : pending,
         };
       }),
     };
   });
-  return coveCurioFileSchema.parse({ schema: "ddbg-curio-v1", dictionaryVersion: "1.8", cards });
+  return coveCurioFileSchema.parse({ schema: "ddbg-curio-v1", cards });
 }

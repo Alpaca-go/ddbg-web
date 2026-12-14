@@ -23,11 +23,11 @@ describe("Weald 已核准战斗目录", () => {
     expect(
       catalog.map((card) => [card.name, card.dodge, card.speed, card.resistances?.[0]?.key]),
     ).toEqual([
-      ["Ectoplasm", 0, 1, "blight_resist"],
-      ["Rabid Gnasher", 2, 3, "stun_resist"],
-      ["Fungal Scratcher", 0, 1, "blight_resist"],
-      ["Fungal Artillery", 1, 1, "blight_resist"],
-      ["Large Ectoplasm", 0, 1, "stun_resist"],
+      ["Ectoplasm", 0, 1, "blight"],
+      ["Rabid Gnasher", 2, 3, "stun"],
+      ["Fungal Scratcher", 0, 1, "blight"],
+      ["Fungal Artillery", 1, 1, "blight"],
+      ["Large Ectoplasm", 0, 1, "stun"],
     ]);
     for (const card of catalog) {
       expect(card.verification.unverified).toBe(false);
@@ -48,14 +48,12 @@ describe("Weald 已核准战斗目录", () => {
     });
   });
 
-  it("战斗抗性读取 语义，兼容从新图样生成的印刷字段", () => {
+  it("战斗抗性读取语义，不受未核实印刷图标别名影响", () => {
     const source = sources();
     const first = source.medium.cards[0]!;
-    const rules = first.rules as { wealdProfile: { resistanceIcon: string } };
-    const printed = first.resistances as { iconId: string }[];
+    const printed = first.resistances as { key: string | null; naming: string }[];
     const original = buildWealdMonsterCatalog(source.medium, source.large);
-    rules.wealdProfile.resistanceIcon = "a".repeat(10);
-    printed[0]!.iconId = rules.wealdProfile.resistanceIcon;
+    printed[0] = { key: "blight", naming: "confirmed" };
     expect(buildWealdMonsterCatalog(source.medium, source.large)).toEqual(original);
   });
 

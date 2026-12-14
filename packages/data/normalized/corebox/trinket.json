@@ -1,11 +1,10 @@
 {
- "schema": "ddbg-normalized-v0",
- "dictionary_version": "1.8",
+ "schema": "ddbg-normalized-v2",
  "category": "trinket",
  "sources": {
   "parsed": "extract/corebox/parsed/trinket.json",
   "raw": "extract/corebox/raw/trinket.json",
-  "dictionary": "dictionary/icon-dictionary-v1.8.json"
+  "dictionary": "dictionary/icon-effects.json"
  },
  "stats": {
   "cards": 38,
@@ -48,65 +47,8 @@
     ],
     "printed_rotation": 180
    },
-   "front_icons": [
-    {
-     "iconId": "7ac91ac027",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c2a399f571",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "front_icons": [],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -134,14 +76,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "d8557730a4",
-        "in_dictionary": true,
-        "status": "confirmed",
-        "key": "stance_ranged_lit",
-        "kind": "position",
-        "meaning_en": "Stance: Ranged (arrows) – lit (PvP card top row)",
-        "meaning_zh": "站位：远程（点亮，PvP卡顶行）",
-        "value": null,
+        "key": "stance_ranged",
         "naming": "confirmed"
        }
       }
@@ -164,74 +99,11 @@
    },
    "front_icons": [
     {
-     "iconId": "7c928f9b47",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "d8557730a4",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "stance_ranged_lit",
-     "kind": "position",
-     "meaning_en": "Stance: Ranged (arrows) – lit (PvP card top row)",
-     "meaning_zh": "站位：远程（点亮，PvP卡顶行）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3273bc5781",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
+     "key": "stance_ranged",
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -265,14 +137,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "d07276858c",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "bleed",
-        "kind": "status",
-        "meaning_en": "Bleed",
-        "meaning_zh": "流血",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -299,85 +164,11 @@
    },
    "front_icons": [
     {
-     "iconId": "514145709a",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "d07276858c",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "bleed",
-     "kind": "status",
-     "meaning_en": "Bleed",
-     "meaning_zh": "流血",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "5b76b6044f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "0bda5a65b4",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "text_plate",
-     "kind": "other",
-     "meaning_en": "Trinket name plate (text background)",
-     "meaning_zh": "饰品名称底板（文字背景）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -411,14 +202,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "b75805594c",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "blight",
-        "kind": "status",
-        "meaning_en": "Blight (as removed condition)",
-        "meaning_zh": "腐蚀（被移除）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -445,85 +229,11 @@
    },
    "front_icons": [
     {
-     "iconId": "184487eb61",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "b75805594c",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "blight",
-     "kind": "status",
-     "meaning_en": "Blight (as removed condition)",
-     "meaning_zh": "腐蚀（被移除）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "9ce5cbc01d",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c4673f6f5c",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "fecb71daa7",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    }
-   ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -560,14 +270,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "edc2ad45fb",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "light",
-        "kind": "other",
-        "meaning_en": "Flame with down-arrow (trinket) – possibly Light decrease",
-        "meaning_zh": "火焰+下箭头（饰品）– 可能为光照降低",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -581,85 +284,15 @@
    },
    "front_icons": [
     {
-     "iconId": "595a8ad50f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "da7dc436c3",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "b5ab209baa",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c72009d6f9",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "edc2ad45fb",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "light",
-     "kind": "other",
-     "meaning_en": "Flame with down-arrow (trinket) – possibly Light decrease",
-     "meaning_zh": "火焰+下箭头（饰品）– 可能为光照降低",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -701,65 +334,8 @@
     ],
     "printed_rotation": 180
    },
-   "front_icons": [
-    {
-     "iconId": "2895426437",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "9ce5cbc01d",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "ca9cb6ff63",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "front_icons": [],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -783,14 +359,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "c09318dfea",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "damage",
-        "kind": "damage_type",
-        "meaning_en": "Damage +3",
-        "meaning_zh": "伤害 +3",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -820,14 +389,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "48ca9f366e",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "wound",
-        "kind": "damage_type",
-        "meaning_en": "Wound",
-        "meaning_zh": "创伤",
-        "value": null,
         "naming": "confirmed"
        }
       }
@@ -837,85 +399,15 @@
    },
    "front_icons": [
     {
-     "iconId": "966135ff4e",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c09318dfea",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "damage",
-     "kind": "damage_type",
-     "meaning_en": "Damage +3",
-     "meaning_zh": "伤害 +3",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "a54d817382",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "e39caa936e",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "2527d01768",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "48ca9f366e",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "wound",
-     "kind": "damage_type",
-     "meaning_en": "Wound",
-     "meaning_zh": "创伤",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -949,14 +441,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "aa731a7f72",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "debuff",
-        "kind": "status",
-        "meaning_en": "Debuff",
-        "meaning_zh": "减益",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -983,74 +468,11 @@
    },
    "front_icons": [
     {
-     "iconId": "e8277b12e9",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "aa731a7f72",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "debuff",
-     "kind": "status",
-     "meaning_en": "Debuff",
-     "meaning_zh": "减益",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "9ce5cbc01d",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "e39caa936e",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "b93f44b5d8",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -1078,14 +500,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "f4539842c2",
-        "in_dictionary": true,
-        "status": "confirmed",
-        "key": "stance_support_lit",
-        "kind": "position",
-        "meaning_en": "Stance: Support (pillars) – lit (PvP card top row)",
-        "meaning_zh": "站位：支援（点亮，PvP卡顶行）",
-        "value": null,
+        "key": "stance_support",
         "naming": "confirmed"
        }
       }
@@ -1108,85 +523,11 @@
    },
    "front_icons": [
     {
-     "iconId": "c80192cfcc",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (Sage's Book)",
-     "meaning_zh": "饰品插图（Sage's Book）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "f4539842c2",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "stance_support_lit",
-     "kind": "position",
-     "meaning_en": "Stance: Support (pillars) – lit (PvP card top row)",
-     "meaning_zh": "站位：支援（点亮，PvP卡顶行）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "032fd6cccd",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (Sage's Book, inverted)",
-     "meaning_zh": "饰品插图（Sage's Book，逆位）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "fecb71daa7",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    }
-   ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
+     "key": "stance_support",
      "naming": "confirmed"
     }
    ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -1214,14 +555,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "4648c9e5ec",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "speed",
-        "kind": "other",
-        "meaning_en": "Speed (movement)",
-        "meaning_zh": "速度（移动）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -1232,14 +566,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "22c0a26f50",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "dodge",
-        "kind": "other",
-        "meaning_en": "Dodge",
-        "meaning_zh": "闪避",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -1263,14 +590,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "b0f4ca8612",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "speed",
-        "kind": "other",
-        "meaning_en": "Speed (movement)",
-        "meaning_zh": "速度（移动）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -1281,14 +601,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "003b470410",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "dodge",
-        "kind": "other",
-        "meaning_en": "Dodge (inverted glyph)",
-        "meaning_zh": "闪避（逆位图形）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -1302,107 +615,23 @@
    },
    "front_icons": [
     {
-     "iconId": "f12310ec0f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "22c0a26f50",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "dodge",
-     "kind": "other",
-     "meaning_en": "Dodge",
-     "meaning_zh": "闪避",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "4648c9e5ec",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "speed",
-     "kind": "other",
-     "meaning_en": "Speed (movement)",
-     "meaning_zh": "速度（移动）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "6398aa2440",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "003b470410",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "dodge",
-     "kind": "other",
-     "meaning_en": "Dodge (inverted glyph)",
-     "meaning_zh": "闪避（逆位图形）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "b0f4ca8612",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "speed",
-     "kind": "other",
-     "meaning_en": "Speed (movement)",
-     "meaning_zh": "速度（移动）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -1436,14 +665,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "f122d682f4",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "stun",
-        "kind": "status",
-        "meaning_en": "Stun (large, quirk)",
-        "meaning_zh": "眩晕（大，怪癖卡）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -1470,85 +692,11 @@
    },
    "front_icons": [
     {
-     "iconId": "7d4f72667e",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "3dd52e05c6",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "f122d682f4",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stun",
-     "kind": "status",
-     "meaning_en": "Stun (large, quirk)",
-     "meaning_zh": "眩晕（大，怪癖卡）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "7e05c9a61f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -1582,14 +730,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "07a4208ff9",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "trap",
-        "kind": "other",
-        "meaning_en": "Trap",
-        "meaning_zh": "陷阱",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -1600,14 +741,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "66254314c8",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "hunger",
-        "kind": "other",
-        "meaning_en": "Hunger",
-        "meaning_zh": "饥饿",
-        "value": null,
         "naming": "confirmed"
        }
       }
@@ -1639,14 +773,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "1edc13cad2",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "trap",
-        "kind": "other",
-        "meaning_en": "Trap",
-        "meaning_zh": "陷阱",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -1657,14 +784,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "1edc13cad2",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "trap",
-        "kind": "other",
-        "meaning_en": "Trap",
-        "meaning_zh": "陷阱",
-        "value": null,
         "naming": "confirmed"
        }
       }
@@ -1674,107 +794,23 @@
    },
    "front_icons": [
     {
-     "iconId": "a08da49488",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (Survival Guide)",
-     "meaning_zh": "饰品插图（Survival Guide）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "66254314c8",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "hunger",
-     "kind": "other",
-     "meaning_en": "Hunger",
-     "meaning_zh": "饥饿",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "07a4208ff9",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "trap",
-     "kind": "other",
-     "meaning_en": "Trap",
-     "meaning_zh": "陷阱",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "1edc13cad2",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "trap",
-     "kind": "other",
-     "meaning_en": "Trap",
-     "meaning_zh": "陷阱",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "1edc13cad2",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "trap",
-     "kind": "other",
-     "meaning_en": "Trap",
-     "meaning_zh": "陷阱",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "4225deba9e",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -1818,74 +854,11 @@
    },
    "front_icons": [
     {
-     "iconId": "2a24f84417",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "fe18ec5b80",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "stance_aggressive_lit",
-     "kind": "position",
-     "meaning_en": "Stance: Aggressive (sword) – lit (PvP card top row)",
-     "meaning_zh": "站位：进攻（点亮，PvP卡顶行）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "6549384f13",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
+     "key": "stance_aggressive",
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -1913,14 +886,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "f7bd151d17",
-        "in_dictionary": true,
-        "status": "confirmed",
-        "key": "stance_defensive_lit",
-        "kind": "position",
-        "meaning_en": "Stance: Defensive (shield) – lit (PvP card top row)",
-        "meaning_zh": "站位：防御（点亮，PvP卡顶行）",
-        "value": null,
+        "key": "stance_defensive",
         "naming": "confirmed"
        }
       }
@@ -1943,74 +909,11 @@
    },
    "front_icons": [
     {
-     "iconId": "a08da49488",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (Survival Guide)",
-     "meaning_zh": "饰品插图（Survival Guide）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "f7bd151d17",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "stance_defensive_lit",
-     "kind": "position",
-     "meaning_en": "Stance: Defensive (shield) – lit (PvP card top row)",
-     "meaning_zh": "站位：防御（点亮，PvP卡顶行）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "6549384f13",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
+     "key": "stance_defensive",
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -2038,14 +941,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "6e68b2add8",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "food",
-        "kind": "other",
-        "meaning_en": "Food (provision)",
-        "meaning_zh": "食物（补给）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -2056,14 +952,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "7f0a59a7a0",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "heal",
-        "kind": "other",
-        "meaning_en": "Heal",
-        "meaning_zh": "治疗",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -2074,14 +963,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "910a0c12fe",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "heal",
-        "kind": "other",
-        "meaning_en": "Heal",
-        "meaning_zh": "治疗",
-        "value": null,
         "naming": "confirmed"
        }
       }
@@ -2101,14 +983,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "a64616e9c5",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "bleed",
-        "kind": "status",
-        "meaning_en": "Bleed (inverted glyph)",
-        "meaning_zh": "流血（逆位图形）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -2122,107 +997,23 @@
    },
    "front_icons": [
     {
-     "iconId": "e9208ef6e9",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "6e68b2add8",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "food",
-     "kind": "other",
-     "meaning_en": "Food (provision)",
-     "meaning_zh": "食物（补给）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "7f0a59a7a0",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal",
-     "meaning_zh": "治疗",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "910a0c12fe",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal",
-     "meaning_zh": "治疗",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "5f535810c0",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "a64616e9c5",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "bleed",
-     "kind": "status",
-     "meaning_en": "Bleed (inverted glyph)",
-     "meaning_zh": "流血（逆位图形）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -2250,14 +1041,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "96dfcd2af2",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "disease",
-        "kind": "other",
-        "meaning_en": "Disease",
-        "meaning_zh": "疾病",
-        "value": null,
         "naming": "confirmed"
        }
       }
@@ -2283,14 +1067,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "b0f4ca8612",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "speed",
-        "kind": "other",
-        "meaning_en": "Speed (movement)",
-        "meaning_zh": "速度（移动）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -2301,14 +1078,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "b0f4ca8612",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "speed",
-        "kind": "other",
-        "meaning_en": "Speed (movement)",
-        "meaning_zh": "速度（移动）",
-        "value": null,
         "naming": "confirmed"
        }
       }
@@ -2318,96 +1088,19 @@
    },
    "front_icons": [
     {
-     "iconId": "c80192cfcc",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (Sage's Book)",
-     "meaning_zh": "饰品插图（Sage's Book）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "96dfcd2af2",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "disease",
-     "kind": "other",
-     "meaning_en": "Disease",
-     "meaning_zh": "疾病",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "1b4fcbe0ae",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "b0f4ca8612",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "speed",
-     "kind": "other",
-     "meaning_en": "Speed (movement)",
-     "meaning_zh": "速度（移动）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "b0f4ca8612",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "speed",
-     "kind": "other",
-     "meaning_en": "Speed (movement)",
-     "meaning_zh": "速度（移动）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -2431,14 +1124,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "33b2d5bc22",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "stress",
-        "kind": "stress",
-        "meaning_en": "Stress (parchment cards)",
-        "meaning_zh": "压力（羊皮纸卡）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -2465,74 +1151,11 @@
    },
    "front_icons": [
     {
-     "iconId": "2005cb4c49",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "9ce5cbc01d",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "e39caa936e",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "a7f9d5bd10",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -2556,14 +1179,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "33b2d5bc22",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "stress",
-        "kind": "stress",
-        "meaning_en": "Stress (parchment cards)",
-        "meaning_zh": "压力（羊皮纸卡）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -2583,14 +1199,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "003b470410",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "dodge",
-        "kind": "other",
-        "meaning_en": "Dodge (inverted glyph)",
-        "meaning_zh": "闪避（逆位图形）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -2604,85 +1213,15 @@
    },
    "front_icons": [
     {
-     "iconId": "c80192cfcc",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (Sage's Book)",
-     "meaning_zh": "饰品插图（Sage's Book）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "032fd6cccd",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (Sage's Book, inverted)",
-     "meaning_zh": "饰品插图（Sage's Book，逆位）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "003b470410",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "dodge",
-     "kind": "other",
-     "meaning_en": "Dodge (inverted glyph)",
-     "meaning_zh": "闪避（逆位图形）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -2706,14 +1245,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "22c0a26f50",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "dodge",
-        "kind": "other",
-        "meaning_en": "Dodge",
-        "meaning_zh": "闪避",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -2724,14 +1256,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "78d1cc55d3",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "light",
-        "kind": "other",
-        "meaning_en": "Light (torch)",
-        "meaning_zh": "光照（火把）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -2744,14 +1269,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "206c655597",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "compare_gte",
-        "kind": "other",
-        "meaning_en": "Greater-than-or-equal comparison (Camouflage Cloak light condition)",
-        "meaning_zh": "大于等于比较符（Camouflage Cloak 光照条件）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -2775,14 +1293,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "ccca0ec836",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "stun",
-        "kind": "status",
-        "meaning_en": "Stun",
-        "meaning_zh": "眩晕",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -2796,107 +1307,23 @@
    },
    "front_icons": [
     {
-     "iconId": "857f920639",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "22c0a26f50",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "dodge",
-     "kind": "other",
-     "meaning_en": "Dodge",
-     "meaning_zh": "闪避",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "78d1cc55d3",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "light",
-     "kind": "other",
-     "meaning_en": "Light (torch)",
-     "meaning_zh": "光照（火把）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "206c655597",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "compare_gte",
-     "kind": "other",
-     "meaning_en": "Greater-than-or-equal comparison (Camouflage Cloak light condition)",
-     "meaning_zh": "大于等于比较符（Camouflage Cloak 光照条件）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "a54d817382",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "e39caa936e",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "f93cec8923",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "ccca0ec836",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stun",
-     "kind": "status",
-     "meaning_en": "Stun",
-     "meaning_zh": "眩晕",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -2924,14 +1351,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "8404726857",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "heal",
-        "kind": "other",
-        "meaning_en": "Heal",
-        "meaning_zh": "治疗",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -2942,14 +1362,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "910a0c12fe",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "heal",
-        "kind": "other",
-        "meaning_en": "Heal",
-        "meaning_zh": "治疗",
-        "value": null,
         "naming": "confirmed"
        }
       }
@@ -2969,14 +1382,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "9939df0801",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "heal",
-        "kind": "other",
-        "meaning_en": "Heal",
-        "meaning_zh": "治疗",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -2987,14 +1393,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "c890c74db0",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "heal",
-        "kind": "other",
-        "meaning_en": "Heal (amount printed inside)",
-        "meaning_zh": "治疗（图标内数字）",
-        "value": null,
         "naming": "confirmed"
        }
       }
@@ -3004,107 +1403,23 @@
    },
    "front_icons": [
     {
-     "iconId": "e479e31fcd",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "8404726857",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal",
-     "meaning_zh": "治疗",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "910a0c12fe",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal",
-     "meaning_zh": "治疗",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "837c317b01",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c890c74db0",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal (amount printed inside)",
-     "meaning_zh": "治疗（图标内数字）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "9939df0801",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal",
-     "meaning_zh": "治疗",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -3132,14 +1447,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "78d1cc55d3",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "light",
-        "kind": "other",
-        "meaning_en": "Light (torch)",
-        "meaning_zh": "光照（火把）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -3150,14 +1458,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "c1d74de856",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "compare_lte",
-        "kind": "other",
-        "meaning_en": "Less-than comparison (trinket light condition)",
-        "meaning_zh": "小于比较符（饰品光照条件）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -3177,14 +1478,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "b3f370e3ec",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "compare_gte",
-        "kind": "other",
-        "meaning_en": "Greater-than comparison (trinket light condition)",
-        "meaning_zh": "大于比较符（饰品光照条件）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -3207,14 +1501,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "c4fa19b296",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "light",
-        "kind": "other",
-        "meaning_en": "Flame with down-arrow (trinket) – possibly Light decrease",
-        "meaning_zh": "火焰+下箭头（饰品）– 可能为光照降低",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -3225,14 +1512,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "c09318dfea",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "damage",
-        "kind": "damage_type",
-        "meaning_en": "Damage +3",
-        "meaning_zh": "伤害 +3",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -3246,140 +1526,27 @@
    },
    "front_icons": [
     {
-     "iconId": "7d4f72667e",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "7f666ef205",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "78d1cc55d3",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "light",
-     "kind": "other",
-     "meaning_en": "Light (torch)",
-     "meaning_zh": "光照（火把）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "c1d74de856",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "compare_lte",
-     "kind": "other",
-     "meaning_en": "Less-than comparison (trinket light condition)",
-     "meaning_zh": "小于比较符（饰品光照条件）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c09318dfea",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "damage",
-     "kind": "damage_type",
-     "meaning_en": "Damage +3",
-     "meaning_zh": "伤害 +3",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "73f552cf40",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c4fa19b296",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "light",
-     "kind": "other",
-     "meaning_en": "Flame with down-arrow (trinket) – possibly Light decrease",
-     "meaning_zh": "火焰+下箭头（饰品）– 可能为光照降低",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "b3f370e3ec",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "compare_gte",
-     "kind": "other",
-     "meaning_en": "Greater-than comparison (trinket light condition)",
-     "meaning_zh": "大于比较符（饰品光照条件）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "0bda5a65b4",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "text_plate",
-     "kind": "other",
-     "meaning_en": "Trinket name plate (text background)",
-     "meaning_zh": "饰品名称底板（文字背景）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -3409,14 +1576,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "c09318dfea",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "damage",
-        "kind": "damage_type",
-        "meaning_en": "Damage +3",
-        "meaning_zh": "伤害 +3",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -3440,14 +1600,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "b0f4ca8612",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "speed",
-        "kind": "other",
-        "meaning_en": "Speed (movement)",
-        "meaning_zh": "速度（移动）",
-        "value": null,
         "naming": "confirmed"
        }
       }
@@ -3457,85 +1610,15 @@
    },
    "front_icons": [
     {
-     "iconId": "3c1b5623f6",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c09318dfea",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "damage",
-     "kind": "damage_type",
-     "meaning_en": "Damage +3",
-     "meaning_zh": "伤害 +3",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "a54d817382",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "ccf64b2935",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "b0f4ca8612",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "speed",
-     "kind": "other",
-     "meaning_en": "Speed (movement)",
-     "meaning_zh": "速度（移动）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -3563,14 +1646,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "7f0a59a7a0",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "heal",
-        "kind": "other",
-        "meaning_en": "Heal",
-        "meaning_zh": "治疗",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -3581,14 +1657,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "910a0c12fe",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "heal",
-        "kind": "other",
-        "meaning_en": "Heal",
-        "meaning_zh": "治疗",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -3612,14 +1681,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "a64616e9c5",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "bleed",
-        "kind": "status",
-        "meaning_en": "Bleed (inverted glyph)",
-        "meaning_zh": "流血（逆位图形）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -3633,96 +1695,19 @@
    },
    "front_icons": [
     {
-     "iconId": "ad4858a9f9",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "7f0a59a7a0",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal",
-     "meaning_zh": "治疗",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "910a0c12fe",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal",
-     "meaning_zh": "治疗",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "9ce5cbc01d",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "e39caa936e",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "54868f605f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "a64616e9c5",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "bleed",
-     "kind": "status",
-     "meaning_en": "Bleed (inverted glyph)",
-     "meaning_zh": "流血（逆位图形）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -3750,14 +1735,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "686ca3dd0a",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "provisions",
-        "kind": "other",
-        "meaning_en": "Provisions (player aid heading picture: die with Wild 'DD' face)",
-        "meaning_zh": "补给（玩家辅助卡标题图：含万能“DD”面的骰子）",
-        "value": null,
         "naming": "confirmed"
        }
       }
@@ -3773,14 +1751,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "dd86508746",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "stress",
-        "kind": "stress",
-        "meaning_en": "Stress",
-        "meaning_zh": "压力",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -3794,85 +1765,15 @@
    },
    "front_icons": [
     {
-     "iconId": "803c6d0f09",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "686ca3dd0a",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "provisions",
-     "kind": "other",
-     "meaning_en": "Provisions (player aid heading picture: die with Wild 'DD' face)",
-     "meaning_zh": "补给（玩家辅助卡标题图：含万能“DD”面的骰子）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "9ce5cbc01d",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "e39caa936e",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "48dc3d37f2",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "dd86508746",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress",
-     "meaning_zh": "压力",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -3909,14 +1810,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "dd86508746",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "stress",
-        "kind": "stress",
-        "meaning_en": "Stress",
-        "meaning_zh": "压力",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -3933,74 +1827,11 @@
    },
    "front_icons": [
     {
-     "iconId": "fc3594bb8c",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "46e70cf52a",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "dd86508746",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress",
-     "meaning_zh": "压力",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -4028,14 +1859,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "9f080685f9",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "light",
-        "kind": "other",
-        "meaning_en": "Light (torch)",
-        "meaning_zh": "光照（火把）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -4048,14 +1872,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "ed3b7ac902",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "compare_lte",
-        "kind": "other",
-        "meaning_en": "Less-than comparison (trinket light condition)",
-        "meaning_zh": "小于比较符（饰品光照条件）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -4085,14 +1902,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "edc2ad45fb",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "light",
-        "kind": "other",
-        "meaning_en": "Flame with down-arrow (trinket) – possibly Light decrease",
-        "meaning_zh": "火焰+下箭头（饰品）– 可能为光照降低",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -4103,14 +1913,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "8c829e3754",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "compare_gte",
-        "kind": "other",
-        "meaning_en": "Greater-than comparison (trinket light condition)",
-        "meaning_zh": "大于比较符（饰品光照条件）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -4121,14 +1924,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "c09318dfea",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "damage",
-        "kind": "damage_type",
-        "meaning_en": "Damage +3",
-        "meaning_zh": "伤害 +3",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -4142,129 +1938,27 @@
    },
    "front_icons": [
     {
-     "iconId": "7d4f72667e",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "fc00a39cf5",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "9f080685f9",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "light",
-     "kind": "other",
-     "meaning_en": "Light (torch)",
-     "meaning_zh": "光照（火把）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "ed3b7ac902",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "compare_lte",
-     "kind": "other",
-     "meaning_en": "Less-than comparison (trinket light condition)",
-     "meaning_zh": "小于比较符（饰品光照条件）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c09318dfea",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "damage",
-     "kind": "damage_type",
-     "meaning_en": "Damage +3",
-     "meaning_zh": "伤害 +3",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "cb0bebf0b6",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "edc2ad45fb",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "light",
-     "kind": "other",
-     "meaning_en": "Flame with down-arrow (trinket) – possibly Light decrease",
-     "meaning_zh": "火焰+下箭头（饰品）– 可能为光照降低",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "8c829e3754",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "compare_gte",
-     "kind": "other",
-     "meaning_en": "Greater-than comparison (trinket light condition)",
-     "meaning_zh": "大于比较符（饰品光照条件）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -4301,14 +1995,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "dd86508746",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "stress",
-        "kind": "stress",
-        "meaning_en": "Stress",
-        "meaning_zh": "压力",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -4322,74 +2009,11 @@
    },
    "front_icons": [
     {
-     "iconId": "57b98e6bb8",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "7685db4856",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "dd86508746",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress",
-     "meaning_zh": "压力",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -4413,14 +2037,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "33b2d5bc22",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "stress",
-        "kind": "stress",
-        "meaning_en": "Stress (parchment cards)",
-        "meaning_zh": "压力（羊皮纸卡）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -4431,14 +2048,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "9f080685f9",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "light",
-        "kind": "other",
-        "meaning_en": "Light (torch)",
-        "meaning_zh": "光照（火把）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -4449,14 +2059,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "c1d74de856",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "compare_lte",
-        "kind": "other",
-        "meaning_en": "Less-than comparison (trinket light condition)",
-        "meaning_zh": "小于比较符（饰品光照条件）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -4486,14 +2089,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "edc2ad45fb",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "light",
-        "kind": "other",
-        "meaning_en": "Flame with down-arrow (trinket) – possibly Light decrease",
-        "meaning_zh": "火焰+下箭头（饰品）– 可能为光照降低",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -4504,14 +2100,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "599b5b0881",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "compare_gte",
-        "kind": "other",
-        "meaning_en": "Greater-than comparison (trinket light condition)",
-        "meaning_zh": "大于比较符（饰品光照条件）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -4525,129 +2114,27 @@
    },
    "front_icons": [
     {
-     "iconId": "92ee4154b9",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "9f080685f9",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "light",
-     "kind": "other",
-     "meaning_en": "Light (torch)",
-     "meaning_zh": "光照（火把）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "c1d74de856",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "compare_lte",
-     "kind": "other",
-     "meaning_en": "Less-than comparison (trinket light condition)",
-     "meaning_zh": "小于比较符（饰品光照条件）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "ee6aa010a5",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "edc2ad45fb",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "light",
-     "kind": "other",
-     "meaning_en": "Flame with down-arrow (trinket) – possibly Light decrease",
-     "meaning_zh": "火焰+下箭头（饰品）– 可能为光照降低",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "599b5b0881",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "compare_gte",
-     "kind": "other",
-     "meaning_en": "Greater-than comparison (trinket light condition)",
-     "meaning_zh": "大于比较符（饰品光照条件）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "0bda5a65b4",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "text_plate",
-     "kind": "other",
-     "meaning_en": "Trinket name plate (text background)",
-     "meaning_zh": "饰品名称底板（文字背景）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -4671,14 +2158,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "22c0a26f50",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "dodge",
-        "kind": "other",
-        "meaning_en": "Dodge",
-        "meaning_zh": "闪避",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -4702,14 +2182,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "8fc1e0c2e9",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "food",
-        "kind": "other",
-        "meaning_en": "Food (provision)",
-        "meaning_zh": "食物（补给）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -4723,85 +2196,15 @@
    },
    "front_icons": [
     {
-     "iconId": "134545d87a",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "22c0a26f50",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "dodge",
-     "kind": "other",
-     "meaning_en": "Dodge",
-     "meaning_zh": "闪避",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "5ba2b54c10",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "8fc1e0c2e9",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "food",
-     "kind": "other",
-     "meaning_en": "Food (provision)",
-     "meaning_zh": "食物（补给）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -4825,14 +2228,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "7f0a59a7a0",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "heal",
-        "kind": "other",
-        "meaning_en": "Heal",
-        "meaning_zh": "治疗",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -4843,14 +2239,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "c80e839741",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "heal",
-        "kind": "other",
-        "meaning_en": "Heal (amount printed inside)",
-        "meaning_zh": "治疗（图标内数字）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -4870,14 +2259,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "dd86508746",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "stress",
-        "kind": "stress",
-        "meaning_en": "Stress",
-        "meaning_zh": "压力",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -4891,96 +2273,19 @@
    },
    "front_icons": [
     {
-     "iconId": "e528def849",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "7f0a59a7a0",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal",
-     "meaning_zh": "治疗",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "c80e839741",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal (amount printed inside)",
-     "meaning_zh": "治疗（图标内数字）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "52779b6cc8",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "dd86508746",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress",
-     "meaning_zh": "压力",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -5008,14 +2313,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "d8557730a4",
-        "in_dictionary": true,
-        "status": "confirmed",
-        "key": "stance_ranged_lit",
-        "kind": "position",
-        "meaning_en": "Stance: Ranged (arrows) – lit (PvP card top row)",
-        "meaning_zh": "站位：远程（点亮，PvP卡顶行）",
-        "value": null,
+        "key": "stance_ranged",
         "naming": "confirmed"
        }
       }
@@ -5035,14 +2333,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "3e15d1efba",
-        "in_dictionary": true,
-        "status": "confirmed",
-        "key": "stance_ranged_lit",
-        "kind": "position",
-        "meaning_en": "Stance: Ranged (arrows) – lit (PvP card top row)",
-        "meaning_zh": "站位：远程（点亮，PvP卡顶行）",
-        "value": null,
+        "key": "stance_ranged",
         "naming": "confirmed"
        }
       }
@@ -5052,85 +2343,15 @@
    },
    "front_icons": [
     {
-     "iconId": "28f0232002",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
+     "key": "stance_ranged",
      "naming": "confirmed"
     },
     {
-     "iconId": "d8557730a4",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "stance_ranged_lit",
-     "kind": "position",
-     "meaning_en": "Stance: Ranged (arrows) – lit (PvP card top row)",
-     "meaning_zh": "站位：远程（点亮，PvP卡顶行）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3e15d1efba",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "stance_ranged_lit",
-     "kind": "position",
-     "meaning_en": "Stance: Ranged (arrows) – lit (PvP card top row)",
-     "meaning_zh": "站位：远程（点亮，PvP卡顶行）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "624a476888",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
+     "key": "stance_ranged",
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -5158,14 +2379,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "fe18ec5b80",
-        "in_dictionary": true,
-        "status": "confirmed",
-        "key": "stance_aggressive_lit",
-        "kind": "position",
-        "meaning_en": "Stance: Aggressive (sword) – lit (PvP card top row)",
-        "meaning_zh": "站位：进攻（点亮，PvP卡顶行）",
-        "value": null,
+        "key": "stance_aggressive",
         "naming": "confirmed"
        }
       }
@@ -5185,14 +2399,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "bb21fa4f0f",
-        "in_dictionary": true,
-        "status": "confirmed",
-        "key": "stance_aggressive_lit",
-        "kind": "position",
-        "meaning_en": "Stance: Aggressive (sword) – lit (PvP card top row)",
-        "meaning_zh": "站位：进攻（点亮，PvP卡顶行）",
-        "value": null,
+        "key": "stance_aggressive",
         "naming": "confirmed"
        }
       }
@@ -5202,85 +2409,15 @@
    },
    "front_icons": [
     {
-     "iconId": "2a24f84417",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
+     "key": "stance_aggressive",
      "naming": "confirmed"
     },
     {
-     "iconId": "fe18ec5b80",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "stance_aggressive_lit",
-     "kind": "position",
-     "meaning_en": "Stance: Aggressive (sword) – lit (PvP card top row)",
-     "meaning_zh": "站位：进攻（点亮，PvP卡顶行）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "bb21fa4f0f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "stance_aggressive_lit",
-     "kind": "position",
-     "meaning_en": "Stance: Aggressive (sword) – lit (PvP card top row)",
-     "meaning_zh": "站位：进攻（点亮，PvP卡顶行）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "6549384f13",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
+     "key": "stance_aggressive",
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -5308,14 +2445,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "f7bd151d17",
-        "in_dictionary": true,
-        "status": "confirmed",
-        "key": "stance_defensive_lit",
-        "kind": "position",
-        "meaning_en": "Stance: Defensive (shield) – lit (PvP card top row)",
-        "meaning_zh": "站位：防御（点亮，PvP卡顶行）",
-        "value": null,
+        "key": "stance_defensive",
         "naming": "confirmed"
        }
       }
@@ -5335,14 +2465,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "8b801d29d7",
-        "in_dictionary": true,
-        "status": "confirmed",
-        "key": "stance_defensive_lit",
-        "kind": "position",
-        "meaning_en": "Stance: Defensive (shield) – lit (PvP card top row)",
-        "meaning_zh": "站位：防御（点亮，PvP卡顶行）",
-        "value": null,
+        "key": "stance_defensive",
         "naming": "confirmed"
        }
       }
@@ -5352,85 +2475,15 @@
    },
    "front_icons": [
     {
-     "iconId": "ecfbc6800c",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
+     "key": "stance_defensive",
      "naming": "confirmed"
     },
     {
-     "iconId": "f7bd151d17",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "stance_defensive_lit",
-     "kind": "position",
-     "meaning_en": "Stance: Defensive (shield) – lit (PvP card top row)",
-     "meaning_zh": "站位：防御（点亮，PvP卡顶行）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "8b801d29d7",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "stance_defensive_lit",
-     "kind": "position",
-     "meaning_en": "Stance: Defensive (shield) – lit (PvP card top row)",
-     "meaning_zh": "站位：防御（点亮，PvP卡顶行）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "d876d6e8c3",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
+     "key": "stance_defensive",
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -5458,14 +2511,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "f4539842c2",
-        "in_dictionary": true,
-        "status": "confirmed",
-        "key": "stance_support_lit",
-        "kind": "position",
-        "meaning_en": "Stance: Support (pillars) – lit (PvP card top row)",
-        "meaning_zh": "站位：支援（点亮，PvP卡顶行）",
-        "value": null,
+        "key": "stance_support",
         "naming": "confirmed"
        }
       }
@@ -5485,14 +2531,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "7faa97dbde",
-        "in_dictionary": true,
-        "status": "confirmed",
-        "key": "stance_support_lit",
-        "kind": "position",
-        "meaning_en": "Stance: Support (pillars) – lit (PvP card top row)",
-        "meaning_zh": "站位：支援（点亮，PvP卡顶行）",
-        "value": null,
+        "key": "stance_support",
         "naming": "confirmed"
        }
       }
@@ -5502,85 +2541,15 @@
    },
    "front_icons": [
     {
-     "iconId": "2c64de3af7",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
+     "key": "stance_support",
      "naming": "confirmed"
     },
     {
-     "iconId": "f4539842c2",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "stance_support_lit",
-     "kind": "position",
-     "meaning_en": "Stance: Support (pillars) – lit (PvP card top row)",
-     "meaning_zh": "站位：支援（点亮，PvP卡顶行）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "7faa97dbde",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "stance_support_lit",
-     "kind": "position",
-     "meaning_en": "Stance: Support (pillars) – lit (PvP card top row)",
-     "meaning_zh": "站位：支援（点亮，PvP卡顶行）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "bf43d23b79",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
+     "key": "stance_support",
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -5604,14 +2573,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "33b2d5bc22",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "stress",
-        "kind": "stress",
-        "meaning_en": "Stress (parchment cards)",
-        "meaning_zh": "压力（羊皮纸卡）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -5624,14 +2586,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "ed3b7ac902",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "compare_lte",
-        "kind": "other",
-        "meaning_en": "Less-than comparison (trinket light condition)",
-        "meaning_zh": "小于比较符（饰品光照条件）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -5642,14 +2597,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "49cd46c0d4",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "light",
-        "kind": "other",
-        "meaning_en": "Light (torch)",
-        "meaning_zh": "光照（火把）",
-        "value": null,
         "naming": "confirmed"
        }
       }
@@ -5665,14 +2613,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "be2e32545a",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "compare_gte",
-        "kind": "other",
-        "meaning_en": "Greater-than comparison (trinket light condition)",
-        "meaning_zh": "大于比较符（饰品光照条件）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -5683,14 +2624,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "edc2ad45fb",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "light",
-        "kind": "other",
-        "meaning_en": "Flame with down-arrow (trinket) – possibly Light decrease",
-        "meaning_zh": "火焰+下箭头（饰品）– 可能为光照降低",
-        "value": null,
         "naming": "confirmed"
        }
       }
@@ -5712,129 +2646,27 @@
    },
    "front_icons": [
     {
-     "iconId": "2a24f84417",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "49cd46c0d4",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "light",
-     "kind": "other",
-     "meaning_en": "Light (torch)",
-     "meaning_zh": "光照（火把）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "ed3b7ac902",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "compare_lte",
-     "kind": "other",
-     "meaning_en": "Less-than comparison (trinket light condition)",
-     "meaning_zh": "小于比较符（饰品光照条件）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "bc084f9ee3",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "edc2ad45fb",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "light",
-     "kind": "other",
-     "meaning_en": "Flame with down-arrow (trinket) – possibly Light decrease",
-     "meaning_zh": "火焰+下箭头（饰品）– 可能为光照降低",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "be2e32545a",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "compare_gte",
-     "kind": "other",
-     "meaning_en": "Greater-than comparison (trinket light condition)",
-     "meaning_zh": "大于比较符（饰品光照条件）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "0bda5a65b4",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "text_plate",
-     "kind": "other",
-     "meaning_en": "Trinket name plate (text background)",
-     "meaning_zh": "饰品名称底板（文字背景）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -5858,14 +2690,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "33b2d5bc22",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "stress",
-        "kind": "stress",
-        "meaning_en": "Stress (parchment cards)",
-        "meaning_zh": "压力（羊皮纸卡）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -5889,14 +2714,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "c09318dfea",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "damage",
-        "kind": "damage_type",
-        "meaning_en": "Damage +3",
-        "meaning_zh": "伤害 +3",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -5910,85 +2728,15 @@
    },
    "front_icons": [
     {
-     "iconId": "721833cbfb",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "9ce5cbc01d",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "e39caa936e",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "1fdbb57836",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c09318dfea",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "damage",
-     "kind": "damage_type",
-     "meaning_en": "Damage +3",
-     "meaning_zh": "伤害 +3",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -6022,14 +2770,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "8404726857",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "heal",
-        "kind": "other",
-        "meaning_en": "Heal",
-        "meaning_zh": "治疗",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -6040,14 +2781,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "9824e0b432",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "heal",
-        "kind": "other",
-        "meaning_en": "Heal",
-        "meaning_zh": "治疗",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -6067,14 +2801,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "edc2ad45fb",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "light",
-        "kind": "other",
-        "meaning_en": "Flame with down-arrow (trinket) – possibly Light decrease",
-        "meaning_zh": "火焰+下箭头（饰品）– 可能为光照降低",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -6088,96 +2815,19 @@
    },
    "front_icons": [
     {
-     "iconId": "e78188c405",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "8404726857",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal",
-     "meaning_zh": "治疗",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "9824e0b432",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "heal",
-     "kind": "other",
-     "meaning_en": "Heal",
-     "meaning_zh": "治疗",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "a54d817382",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "5eb228c3fb",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "edc2ad45fb",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "light",
-     "kind": "other",
-     "meaning_en": "Flame with down-arrow (trinket) – possibly Light decrease",
-     "meaning_zh": "火焰+下箭头（饰品）– 可能为光照降低",
-     "value": null,
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,
@@ -6205,14 +2855,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "d07276858c",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "bleed",
-        "kind": "status",
-        "meaning_en": "Bleed",
-        "meaning_zh": "流血",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -6223,14 +2866,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "90558ded71",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "blight",
-        "kind": "status",
-        "meaning_en": "Blight",
-        "meaning_zh": "腐蚀",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -6241,14 +2877,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "aa731a7f72",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "debuff",
-        "kind": "status",
-        "meaning_en": "Debuff",
-        "meaning_zh": "减益",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -6259,14 +2888,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "f122d682f4",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "stun",
-        "kind": "status",
-        "meaning_en": "Stun (large, quirk)",
-        "meaning_zh": "眩晕（大，怪癖卡）",
-        "value": null,
         "naming": "confirmed"
        }
       },
@@ -6277,14 +2899,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "192ea1fea9",
-        "in_dictionary": true,
-        "status": "confirmed",
         "key": "mark",
-        "kind": "status",
-        "meaning_en": "Mark",
-        "meaning_zh": "标记",
-        "value": null,
         "naming": "confirmed"
        }
       }
@@ -6310,14 +2925,7 @@
       {
        "type": "icon",
        "icon": {
-        "iconId": "b7d0cfd524",
-        "in_dictionary": true,
-        "status": "confirmed",
-        "key": "draw_negative_quirk",
-        "kind": "other",
-        "meaning_en": "Draw a Negative Quirk",
-        "meaning_zh": "抽负面怪癖",
-        "value": null,
+        "key": "negative_quirk",
         "naming": "confirmed"
        }
       }
@@ -6327,129 +2935,31 @@
    },
    "front_icons": [
     {
-     "iconId": "10061b9d0d",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "f122d682f4",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stun",
-     "kind": "status",
-     "meaning_en": "Stun (large, quirk)",
-     "meaning_zh": "眩晕（大，怪癖卡）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "192ea1fea9",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "mark",
-     "kind": "status",
-     "meaning_en": "Mark",
-     "meaning_zh": "标记",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "d07276858c",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "bleed",
-     "kind": "status",
-     "meaning_en": "Bleed",
-     "meaning_zh": "流血",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "aa731a7f72",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "debuff",
-     "kind": "status",
-     "meaning_en": "Debuff",
-     "meaning_zh": "减益",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "90558ded71",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "blight",
-     "kind": "status",
-     "meaning_en": "Blight",
-     "meaning_zh": "腐蚀",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "0c9e989b70",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "b7d0cfd524",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "draw_negative_quirk",
-     "kind": "other",
-     "meaning_en": "Draw a Negative Quirk",
-     "meaning_zh": "抽负面怪癖",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "afb3fe2d69",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "trinket_picture",
-     "kind": "other",
-     "meaning_en": "Trinket picture (likely art)",
-     "meaning_zh": "饰品插图（疑似插画）",
-     "value": null,
+     "key": "negative_quirk",
      "naming": "confirmed"
     }
    ],
-   "back_icons": [
-    {
-     "iconId": "3f3ab3a88f",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Trinket level badge",
-     "meaning_zh": "饰品等级徽章",
-     "value": null,
-     "naming": "confirmed"
-    }
-   ],
+   "back_icons": [],
    "issues": [],
    "verification": {
     "unverified": false,

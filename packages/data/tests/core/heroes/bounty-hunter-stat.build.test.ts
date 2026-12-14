@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { resolveGlyphEffect } from "../../../src/shared/dictionary/glyph-map";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
-import { iconDictionarySchema } from "../../../src/shared/dictionary/schema";
 import {
   buildHeroStats,
   normalizedHeroStatCardSchema,
@@ -12,8 +11,7 @@ import { readHigherHeroDefence } from "../../../src/core/heroes/hero-higher-defe
 const json = (path: string) =>
   JSON.parse(readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8"));
 const raw = rawFileSchema.parse(json("extract/corebox/raw/hero_stat.json"));
-const dictionary = iconDictionarySchema.parse(json("dictionary/icon-dictionary-v1.8.json"));
-const built = buildHeroStats(raw, dictionary);
+const built = buildHeroStats(raw);
 const cards = built.cards.filter((c) => c.name === "BOUNTY HUNTER");
 const isSemanticKey = (iconId: string, key: string) => {
   const resolved = resolveGlyphEffect(iconId);
@@ -78,24 +76,17 @@ it("三面独立黄金值与完整防御", () => {
   });
 });
 
-it("III限定图标只在该卡左栏解释，整卡未验证与全局词典原样保留", () => {
-  const beforeRaw = structuredClone(raw),
-    beforeDictionary = structuredClone(dictionary);
+it("III限定图标已在表 B 确认，三面验证状态完整且构建不突变", () => {
+  const beforeRaw = structuredClone(raw);
   const third = cards[2]!;
   expect(readHigherHeroDefence(third)!.resistances).toEqual(["stun", "debuff", "bleed"]);
-  expect(third.icons.find((i) => i.iconId === p006BleedIcon)).toMatchObject({
-    naming: "unverified",
-    value: null,
+  expect(resolveGlyphEffect(p006BleedIcon)).toMatchObject({
+    kind: "semantic",
+    effect: { key: "debuff" },
   });
-  expect(third.verification).toEqual({
-    unverified: true,
-    reasons: [`icon:${p006BleedIcon}`],
-  });
-  expect(dictionary.icons.find((i) => i.iconId === p006BleedIcon)!.status).toBe("unreviewed");
-  expect(cards.slice(0, 2).every((c) => !c.verification.unverified)).toBe(true);
-  expect(buildHeroStats(raw, dictionary)).toEqual(built);
+  expect(cards.every((c) => !c.verification.unverified)).toBe(true);
+  expect(buildHeroStats(raw)).toEqual(built);
   expect(raw).toEqual(beforeRaw);
-  expect(dictionary).toEqual(beforeDictionary);
 });
 
 it("三张完整左右栏逐面守门：缺失、重复、移入免疫栏、未知新增图标均拒绝", () => {
@@ -108,7 +99,7 @@ it("三张完整左右栏逐面守门：缺失、重复、移入免疫栏、未�
       if (change === "duplicate") face.icons.push(structuredClone(icon));
       if (change === "side") icon.bbox = [46, 135, 55, 145];
       if (change === "extra") face.icons.push({ iconId: "0".repeat(10), bbox: [31, 135, 36, 145] });
-      expect(() => buildHeroStats(changed, dictionary)).toThrow(/漂移/);
+      expect(() => buildHeroStats(changed)).toThrow(/漂移/);
     }
 });
 
@@ -149,7 +140,7 @@ it("限定审批不可换英雄、等级、数字或源页，不能把局部获�
   expect(
     normalizedHeroStatCardSchema.safeParse({
       ...third,
-      verification: { unverified: false, reasons: [] },
+      verification: { unverified: true, reasons: [] },
     }).success,
   ).toBe(false);
   const old = built.cards[1]!;
@@ -185,6 +176,6 @@ it("生成数据含获批面，不生成III背面或Jester；数字/来源漂移
       if (key === "number") face.spans.find((s) => s.t === String(c.life))!.t = "99";
       if (key === "speed") face.icons = face.icons.filter((i) => !isSemanticKey(i.iconId, "speed"));
       if (key === "name") face.spans.find((s) => s.t === "BOUNTY HUNTER")!.t = "JESTER";
-      expect(() => buildHeroStats(changed, dictionary)).toThrow();
+      expect(() => buildHeroStats(changed)).toThrow();
     }
 });

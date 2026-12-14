@@ -8,7 +8,7 @@
       "level": 1,
       "restPoints": 8,
       "printedLines": [
-        "{icon:e1c34ea8a2} I",
+        "I",
         "8",
         "Pork Chop",
         "These swine abominations have",
@@ -18,8 +18,8 @@
         "Eradicate their lair, lest they eradicate us!",
         "XP",
         "1 Xp/ Lair cleared.",
-        "{icon:6f701b5f5f} 1 {icon:0fd90af65e} {icon:a2e7f1dd7b} 2",
-        "{icon:a488fd5ff1} 1 {icon:be78e95113} 3 {icon:e7b30e2005} 1"
+        "{room_empty} 1 {room_dark} 2",
+        "{room_treasure} 1 {room_lair} 3 {room_trap} 1"
       ],
       "specialRuleLines": [],
       "distribution": {
@@ -62,7 +62,7 @@
       "level": 1,
       "restPoints": 0,
       "printedLines": [
-        "{icon:e1c34ea8a2} I",
+        "I",
         "- Explore the Sewers",
         "The vast sewer network has",
         "lied abandoned for far too",
@@ -72,8 +72,8 @@
         "layout for future expeditions.",
         "XP",
         "1 Xp/ 2 Rooms cleared.",
-        "{icon:6f701b5f5f} 2 {icon:7b075a3925} 1 {icon:509c4a958c} {icon:a2e7f1dd7b} 2",
-        "{icon:a488fd5ff1} 1 {icon:be78e95113} 1 {icon:e7b30e2005} 1"
+        "{room_empty} 2 {room_dark} 1 {room_curio} 2",
+        "{room_treasure} 1 {room_lair} 1 {room_trap} 1"
       ],
       "specialRuleLines": [],
       "distribution": {
@@ -120,7 +120,7 @@
       "level": 1,
       "restPoints": 0,
       "printedLines": [
-        "{icon:e1c34ea8a2} I",
+        "I",
         "- Family Trinkets",
         "The villagers have lived in constant",
         "fear for far too long. Some brave",
@@ -140,8 +140,8 @@
         "(up to a maximum of 3 trinkets).",
         "XP",
         "1 Xp/ LvL 2 Trinket returned.",
-        "{icon:6f701b5f5f} 1 {icon:0fd90af65e} {icon:e473d2b695} 1",
-        "{icon:365b7941a4} 2 {icon:be78e95113} 3 {icon:e7b30e2005} 1"
+        "{room_empty} 1 {room_dark} 1",
+        "{room_curio} 2 {room_lair} 3 {room_trap} 1"
       ],
       "specialRuleLines": [
         "Spawn only Rooms with Loot",
@@ -192,7 +192,7 @@
       "level": 1,
       "restPoints": 12,
       "printedLines": [
-        "{icon:e1c34ea8a2} I",
+        "I",
         "12 Worm Squash",
         "Feral beasts known as the",
         "carrion eaters have begun to",
@@ -202,16 +202,16 @@
         "littering their halls. Enter the dark murky",
         "warrens, find them, and eradicate them.",
         "SPECIAL RULES",
-        "Objective Room is always Room {icon:ea6ec441c3} 8 .",
+        "Objective Room is always Room 8 .",
         "Spawn a Large Carrion Eater (LvL 2)",
         "when starting a battle there.",
         "XP",
         "1 Xp/ Large Carrion Eater slain.",
-        "{icon:d3a3e38ee9} 3 {icon:0fd90af65e} {icon:f1011c773e} 1",
-        "{icon:a488fd5ff1} 1 {icon:e7b30e2005} 3"
+        "{room_objective} 3 {room_dark} 1",
+        "{room_treasure} 1 {room_trap} 3"
       ],
       "specialRuleLines": [
-        "Objective Room is always Room {icon:ea6ec441c3} 8 .",
+        "Objective Room is always Room 8 .",
         "Spawn a Large Carrion Eater (LvL 2)",
         "when starting a battle there."
       ],
@@ -251,7 +251,7 @@
       "level": 1,
       "restPoints": 12,
       "printedLines": [
-        "{icon:e1c34ea8a2} I",
+        "I",
         "12 Disarm Them",
         "Not only have the beasts",
         "increased their numbers,",
@@ -262,17 +262,14 @@
         "deep into the warrens’ bowels, find their",
         "storage room and put it to the flames.",
         "SPECIAL RULES",
-        "Objective Room is always Room {icon:ea6ec441c3} 6 .",
-        "Spawn only {icon:8acd50162d} Monsters there.",
+        "Objective Room is always Room 6 .",
+        "Spawn only Monsters there.",
         "XP",
         "1 Xp/ Objective Room Cleared.",
-        "{icon:d3a3e38ee9} 3 {icon:0fd90af65e} {icon:f1011c773e} 1",
-        "{icon:a488fd5ff1} 1 {icon:e7b30e2005} 3"
+        "{room_objective} 3 {room_dark} 1",
+        "{room_treasure} 1 {room_trap} 3"
       ],
-      "specialRuleLines": [
-        "Objective Room is always Room {icon:ea6ec441c3} 6 .",
-        "Spawn only {icon:8acd50162d} Monsters there."
-      ],
+      "specialRuleLines": ["Objective Room is always Room 6 .", "Spawn only Monsters there."],
       "distribution": {
         "questId": "quest:warrens:p005",
         "source": "DD_EN_WARRENS_CARDS_70_120_quests_FRONT.pdf p5",

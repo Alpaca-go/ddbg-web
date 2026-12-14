@@ -109,8 +109,8 @@ export function projectPounderCombatFaces(faces: readonly PounderPrintedFace[]):
       innateProtection: face.innateProtection,
       type_position_tags: face.types.map(() => "Human"),
       verification: { unverified: false },
-      resistances: face.resistances.map((key) => ({ key: `${key}_resist`, naming: "confirmed" })),
-      immunities: face.immunities.map((key) => ({ key: `${key}_resist`, naming: "confirmed" })),
+      resistances: face.resistances.map((key) => ({ key, naming: "confirmed" })),
+      immunities: face.immunities.map((key) => ({ key, naming: "confirmed" })),
       stanceGroups: pounder ? [] : [{ stances: [...stances], skill: skill.slot }],
       skills: [projected],
     };

@@ -1,4 +1,5 @@
 import type { RawFile } from "../../shared/extract/raw";
+import { renderSemanticLines } from "../../shared/icons";
 import {
   hasQuestLevelLine,
   lineHasRoomTokenIcon,
@@ -240,8 +241,8 @@ export function buildWarrensLevelOneQuestCards(raw: RawFile): WarrensQuestCards 
         name,
         level: 1 as const,
         restPoints,
-        printedLines: lines,
-        specialRuleLines,
+        printedLines: renderSemanticLines(lines),
+        specialRuleLines: renderSemanticLines(specialRuleLines),
         distribution: quest.distribution,
         source: { front: WARRENS_QUEST_FRONT, back: WARRENS_QUEST_BACK, page: front.page },
         rulesVerified: pendingConfirmation.length === 0,

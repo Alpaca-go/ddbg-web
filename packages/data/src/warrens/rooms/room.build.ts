@@ -2,6 +2,7 @@ import { warrensOrdinaryRoomEffect } from "./room-effect-catalog";
 import { POISONOUS_WATERS } from "../bosses/swine-prince/swine-prince-room";
 import { BARRICADES } from "../bosses/vvulf/vvulf-room";
 import type { RawFile } from "../../shared/extract/raw";
+import { renderSemanticLines } from "../../shared/icons";
 import {
   WARRENS_ROOM_BACK,
   WARRENS_ROOM_FRONT,
@@ -192,7 +193,7 @@ function buildWarrensBossRoomCards(raw: RawFile): WarrensBossRoomCard[] {
       number: page,
       boss: true as const,
       poolEligible: false as const,
-      printedLines: [...lines],
+      printedLines: renderSemanticLines(lines),
       source: { front: WARRENS_ROOM_FRONT, back: WARRENS_ROOM_BACK, page },
       reviewedEffect: summary
         ? { summary, runtimeReady: true, effectAreaBinding: "confirmed" }
@@ -228,7 +229,7 @@ export function buildWarrensRooms(raw: RawFile) {
       location: "warrens" as const,
       number: page,
       boss: false as const,
-      printedLines: [...lines],
+      printedLines: renderSemanticLines(lines),
       source: {
         front: WARRENS_ROOM_FRONT,
         back: WARRENS_ROOM_BACK,

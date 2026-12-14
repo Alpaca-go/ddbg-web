@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
+import { renderSemanticLines } from "../../../src/shared/icons";
 import { renderQuestSemanticText } from "../../../src/shared/quests/quest-footer-icons";
 import { questCardsSchema, readQuestCard } from "../../../src/core/quests/quest-cards";
 import { basicQuests } from "../../../src/shared/quests/basic-quests";
@@ -38,7 +39,9 @@ it("十九张任务卡与出征定义核对后可再生，通用Boss任务没有
   expect(readQuestCard(built, "quest:p999")).toBeUndefined();
   for (const c of built.cards)
     expect(c.printedLines).toEqual(
-      raw.cards.find((r) => r.id === c.id)!.faces.front.lines.map((l) => l.text),
+      renderSemanticLines(
+        raw.cards.find((r) => r.id === c.id)!.faces.front.lines.map((l) => l.text),
+      ),
     );
   const copy = readQuestCard(built, "quest:p004")!;
   copy.specialRuleLines.length = 0;

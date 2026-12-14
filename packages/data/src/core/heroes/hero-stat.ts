@@ -146,8 +146,7 @@ export const canonicalHeroStatCardSchema = coreHeroStatAttributesSchema
 
 export const normalizedHeroStatFileSchema = z
   .strictObject({
-    schema: z.literal("ddbg-normalized-v0"),
-    dictionary_version: z.literal("1.8"),
+    schema: z.literal("ddbg-normalized-v2"),
     category: z.literal("hero_stat"),
     sources: heroStatSourcesSchema,
     cards: z.array(canonicalHeroStatCardSchema),

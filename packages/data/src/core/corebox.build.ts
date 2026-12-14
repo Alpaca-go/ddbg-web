@@ -21,15 +21,7 @@ import { NECROMANCER_ARMY, NECROMANCER_COMBAT } from "./bosses/necromancer/necro
 import { buildQuestCards } from "./quests/quest-cards.build";
 import { buildStygianRooms } from "./rooms/stygian-rooms.build";
 import { buildDarkestMonsterPool } from "./monsters/darkest-monster-pool.build";
-import type { IconDictionary } from "../shared/dictionary/schema";
-import type {
-  HeroSkillFile,
-  MonsterMediumFile,
-  MonsterLargeFile,
-  TrinketFile,
-} from "../shared/extract/parsed";
-import type { RawFile } from "../shared/extract/raw";
-import { createIconLookup } from "../shared/icons";
+import { createGlyphLookup, type IconLookup } from "../shared/icons";
 import { attachReviewedHeroStances } from "./heroes/reviewed-hero-stances.build";
 import {
   applyHeroAnnotations,
@@ -85,7 +77,18 @@ import {
   normalizedVirtueAfflictionFileSchema,
 } from "../shared/schema";
 import { DICTIONARY_SOURCE } from "../shared/card-normalization";
-import { buildHeroSkills, canonicalHeroSkillCards } from "./heroes/hero-skill.build";
+import type {
+  HeroSkillFile,
+  MonsterMediumFile,
+  MonsterLargeFile,
+  TrinketFile,
+} from "../shared/extract/parsed";
+import type { RawFile } from "../shared/extract/raw";
+import {
+  buildHeroSkills,
+  canonicalHeroSkillCards,
+  publishHeroSkillCard,
+} from "./heroes/hero-skill.build";
 import { buildCoreMonsters } from "./monsters/monsters.build";
 import { buildTrinkets } from "./trinkets/trinket.build";
 import { buildQuirks } from "./hamlet/quirk.build";
@@ -124,7 +127,7 @@ export type NormalizedCoreboxInput = {
   curios: RawFile;
   heroStats: RawFile;
   roomTiles: RawFile;
-  dictionary: IconDictionary;
+  lookup?: IconLookup;
   heroSkills: HeroSkillFile;
   heroSkillRaw: RawFile;
   monsterMedium: MonsterMediumFile;
@@ -149,9 +152,9 @@ export type NormalizedCoreboxInput = {
   extensionMusketeerHeroStatRaw?: RawFile;
 };
 
-/** 用词典 v1.8 把 parsed / raw 收成规范化卡。纯函数，不读盘。 */
+/** 用表 B（glyph-map.json）+ 表 A（icon-effects.json）把 parsed / raw 收成发布层 v2 规范化卡。纯函数，不读盘。 */
 export function buildNormalizedCorebox(input: NormalizedCoreboxInput): NormalizedCorebox {
-  const lookup = createIconLookup(input.dictionary);
+  const lookup = input.lookup ?? createGlyphLookup();
   const { medium, large } = buildCoreMonsters(input, lookup);
   for (const { summon } of Object.values(NECROMANCER_COMBAT)) {
     if (
@@ -202,8 +205,8 @@ export function buildNormalizedCorebox(input: NormalizedCoreboxInput): Normalize
       (pack) => heroSourcePaths(pack)[field],
     );
   return {
-    disease: buildDiseases(input.diseases, input.dictionary),
-    hamlet_event: buildHamletEvents(input.hamletEvents, input.dictionary),
+    disease: buildDiseases(input.diseases, lookup),
+    hamlet_event: buildHamletEvents(input.hamletEvents, lookup),
     monster_pool: buildMonsterPool(input.monsterMediumRaw, medium, large),
     darkest_monster_pool: buildDarkestMonsterPool(input.monsterMediumRaw, medium),
     darkest_boss_content: buildDarkestBossContent(
@@ -219,9 +222,9 @@ export function buildNormalizedCorebox(input: NormalizedCoreboxInput): Normalize
     quest_cards: buildQuestCards(input.questsRaw),
     stygian_rooms: buildStygianRooms(input.stygianRooms, input.rooms),
     room: buildRooms(input.rooms),
-    curio: buildCurios(input.curios, input.dictionary),
+    curio: buildCurios(input.curios),
     hero_stat: (() => {
-      const core = buildHeroStats(input.heroStats, input.dictionary);
+      const core = buildHeroStats(input.heroStats, lookup);
       return normalizedHeroStatFileSchema.parse({
         ...core,
         sources: {
@@ -231,16 +234,12 @@ export function buildNormalizedCorebox(input: NormalizedCoreboxInput): Normalize
         cards: [
           ...core.cards,
           ...(heroInputs.warrens.stat
-            ? buildWarrensHeroStats(heroInputs.warrens.stat, input.dictionary)
+            ? buildWarrensHeroStats(heroInputs.warrens.stat, lookup)
             : []),
-          ...(heroInputs.cove.stat
-            ? buildCoveHeroStats(heroInputs.cove.stat, input.dictionary)
-            : []),
-          ...(heroInputs.weald.stat
-            ? buildWealdHeroStats(heroInputs.weald.stat, input.dictionary)
-            : []),
+          ...(heroInputs.cove.stat ? buildCoveHeroStats(heroInputs.cove.stat, lookup) : []),
+          ...(heroInputs.weald.stat ? buildWealdHeroStats(heroInputs.weald.stat, lookup) : []),
           ...(heroInputs.musketeer.stat
-            ? buildMusketeerHeroStats(heroInputs.musketeer.stat, input.dictionary)
+            ? buildMusketeerHeroStats(heroInputs.musketeer.stat, lookup)
             : []),
         ],
       });
@@ -299,7 +298,7 @@ export function buildNormalizedCorebox(input: NormalizedCoreboxInput): Normalize
               ),
             ),
           ),
-        ),
+        ).map(publishHeroSkillCard),
       });
     })(),
     room_tile_geometry: (() => {

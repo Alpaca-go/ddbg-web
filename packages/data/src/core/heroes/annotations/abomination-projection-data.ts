@@ -188,12 +188,7 @@ export const ABOMINATION_PROJECTIONS: readonly AbominationProjectionRow[] = [
         "{self_effects} Self {stress} -1",
       ],
       printedLabels: [],
-      topIcons: [
-        "stance_support_lit",
-        "stance_ranged_lit",
-        "stance_defensive_lit",
-        "stance_aggressive_lit",
-      ],
+      topIcons: ["stance_support", "stance_ranged", "stance_defensive", "stance_aggressive"],
       statuses: [
         {
           lineIndex: 2,
@@ -249,12 +244,7 @@ export const ABOMINATION_PROJECTIONS: readonly AbominationProjectionRow[] = [
         "{self_effects} Self {stress} -1",
       ],
       printedLabels: [],
-      topIcons: [
-        "stance_support_lit",
-        "stance_ranged_lit",
-        "stance_defensive_lit",
-        "stance_aggressive_lit",
-      ],
+      topIcons: ["stance_support", "stance_ranged", "stance_defensive", "stance_aggressive"],
       statuses: [
         {
           lineIndex: 2,
@@ -310,12 +300,7 @@ export const ABOMINATION_PROJECTIONS: readonly AbominationProjectionRow[] = [
         "{self_effects} Self {stress} -1",
       ],
       printedLabels: [],
-      topIcons: [
-        "stance_support_lit",
-        "stance_ranged_lit",
-        "stance_defensive_lit",
-        "stance_aggressive_lit",
-      ],
+      topIcons: ["stance_support", "stance_ranged", "stance_defensive", "stance_aggressive"],
       statuses: [
         {
           lineIndex: 2,

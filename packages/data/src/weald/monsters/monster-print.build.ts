@@ -9,16 +9,20 @@ const compact = (text: string) => text.replace(/\s+/g, "");
 export function matchesMonsterPrintIcon(icon: NormalizedIcon, key: string): boolean {
   return (
     icon.naming === "unverified" ||
-    (icon.naming !== "decor" &&
-      icon.key !== null &&
-      canonicalSemanticKey(icon.key) === canonicalSemanticKey(key))
+    (icon.key !== null && canonicalSemanticKey(icon.key) === canonicalSemanticKey(key))
   );
 }
 
-function printSignature(line: readonly Segment[]): string {
+function iconIdOf(icon: NormalizedIcon | null | undefined): string | undefined {
+  return icon && "iconId" in icon && typeof icon.iconId === "string" ? icon.iconId : undefined;
+}
+
+function rawPrintSignature(line: readonly Segment[]): string {
   return compact(
     line
-      .map((segment) => (segment.type === "text" ? segment.text : `{${segment.icon.iconId}}`))
+      .map((segment) =>
+        segment.type === "text" ? segment.text : `{${iconIdOf(segment.icon) ?? segment.icon.key}}`,
+      )
       .join(""),
   );
 }
@@ -63,7 +67,7 @@ export function verifyWealdAttackPrint(
   const ranges = skill.unlabeled_numbers.filter((item) => item.anchor.type === "beside_icon");
   const range = ranges[0];
   const targetIcons = targetSegments.filter((segment) => segment.type === "icon");
-  const signatures = skill.effect_lines.map(printSignature);
+  const rawSignatures = skill.effect_lines.map(rawPrintSignature);
   const expectedIcons = Array.from(expectedEffect.matchAll(/\{([^}]+)\}/g), (match) => match[1]!);
   const effectLine = skill.effect_lines[0] ?? [];
   let iconIndex = 0;
@@ -72,14 +76,21 @@ export function verifyWealdAttackPrint(
       .map((segment) => {
         if (segment.type === "text") return segment.text;
         const key = expectedIcons[iconIndex++];
+        const id = iconIdOf(segment.icon);
         return key &&
-          frontIcons.has(segment.icon.iconId) &&
+          (id === undefined || frontIcons.has(id)) &&
           matchesMonsterPrintIcon(segment.icon, key)
           ? `{${key}}`
           : "{unexpected}";
       })
       .join(""),
   );
+
+  const rangeId = rangeIcon?.type === "icon" ? iconIdOf(rangeIcon.icon) : undefined;
+  const leftId =
+    range?.anchor.type === "beside_icon" && range.anchor.left_icon
+      ? iconIdOf(range.anchor.left_icon)
+      : undefined;
 
   if (
     badge?.type !== "icon" ||
@@ -99,38 +110,38 @@ export function verifyWealdAttackPrint(
     range.anchor.type !== "beside_icon" ||
     range.anchor.inside_icon !== null ||
     rangeIcon?.type !== "icon" ||
-    !frontIcons.has(rangeIcon.icon.iconId) ||
+    (rangeId !== undefined && !frontIcons.has(rangeId)) ||
     !matchesMonsterPrintIcon(rangeIcon.icon, "range") ||
-    range.anchor.left_icon?.iconId !== rangeIcon.icon.iconId ||
+    (rangeId !== undefined && leftId !== rangeId) ||
     targetIcons.length !== entry.targets ||
     targetIcons.some((segment) => !matchesMonsterPrintIcon(segment.icon, "target_hero")) ||
     skill.effect_lines.length !== (expectedEffect ? 1 : 0) ||
     actualEffect !== expectedEffect ||
-    JSON.stringify(printedEffects.map(printSignature)) !== JSON.stringify(signatures)
+    JSON.stringify(printedEffects.map(rawPrintSignature)) !== JSON.stringify(rawSignatures)
   )
     throw new Error(`Weald 技能卡面漂移：${entry.cardId} / ${entry.slot}`);
-  return signatures;
+  return expectedEffect ? [actualEffect] : [];
 }
 
 export function verifyWealdDefencePrint(
   card: NormalizedMonsterLargeCard,
   front: RawCard["faces"]["front"],
   resistance: "blight" | "stun",
-): string {
+): void {
   // 五张核准正面中，唯一抗性位于栏标题下方。用提取坐标定位此栏。
   const placements = front.icons.filter(
     ({ bbox: [x1, y1, x2, y2], decor }) =>
       !decor && x1 >= 5 && x2 <= 18 && (y1 + y2) / 2 >= 33 && (y1 + y2) / 2 <= 39,
   );
   const icon = card.resistances[0];
+  const id = icon ? iconIdOf(icon) : undefined;
   if (
     card.resistances.length !== 1 ||
     card.immunities.length !== 0 ||
     placements.length !== 1 ||
     !icon ||
-    placements[0]?.iconId !== icon.iconId ||
+    (id !== undefined && placements[0]?.iconId !== id) ||
     !matchesMonsterPrintIcon(icon, resistance)
   )
     throw new Error(`Weald 抗性或免疫栏漂移：${card.id}`);
-  return icon.iconId;
 }

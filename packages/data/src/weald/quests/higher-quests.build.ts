@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import type { RawFile } from "../../shared/extract/raw";
+import { renderSemanticLines } from "../../shared/icons";
 import { hasQuestLevelLine } from "../../shared/quests/quest-footer-icons";
 import { WEALD_QUEST_FRONT, WEALD_QUEST_BACK } from "./quest-cards";
 import { expectedWealdQuestSupplementalReview, wealdHigherQuestsSchema } from "./higher-quests";
@@ -125,7 +126,7 @@ export function buildWealdHigherQuests(raw: RawFile) {
       level,
       restPoints,
       source: { front: WEALD_QUEST_FRONT, back: WEALD_QUEST_BACK, page },
-      specialRuleLines: printedLines.slice(start + 1, end),
+      specialRuleLines: renderSemanticLines(printedLines.slice(start + 1, end)),
       distribution: {
         counts: Object.entries(counts).map(([kind, count]) => ({ kind, count })),
         randomSlots: page === 8 ? 5 : 0,

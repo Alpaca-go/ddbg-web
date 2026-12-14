@@ -57,10 +57,17 @@ describe("Cove 任务暗房图标（Kyries 2026-12-03）", () => {
     const p001 = normalized.cards.find((c) => c.id === "quest:cove:p001")!;
     const xp = p001.printedLines.indexOf("XP");
     const footer = p001.printedLines.slice(xp + 1);
-    expect(footer.some((line) => line.includes(`{icon:${COVE_DARK_HASH}}`))).toBe(true);
-    expect(footer.some((line) => line.includes(`{icon:${DARK_MERGE_TARGET}}`))).toBe(false);
+    expect(footer.some((line) => line.includes("{room_dark}"))).toBe(true);
+    expect(footer.some((line) => /\{icon:[0-9a-f]{10}\}/.test(line))).toBe(false);
 
-    const parsed = parseCoveQuestDistributionLines(footer);
+    const rawLines = coveRaw.cards
+      .find((c) => c.id === "quest:cove:p001")!
+      .faces.front.lines.map((line) => line.text);
+    const rawFooter = rawLines.slice(rawLines.indexOf("XP") + 1);
+    expect(rawFooter.some((line) => line.includes(`{icon:${COVE_DARK_HASH}}`))).toBe(true);
+    expect(rawFooter.some((line) => line.includes(`{icon:${DARK_MERGE_TARGET}}`))).toBe(false);
+
+    const parsed = parseCoveQuestDistributionLines(rawFooter);
     const total = parsed.reduce((sum, entry) => sum + entry.count, 0);
     expect(total).toBe(8);
     expect(parsed).toContainEqual({ kind: "dark", count: 1 });

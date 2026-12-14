@@ -5,14 +5,12 @@ export const hamletEventCardSchema = z
     name: z.string().min(1),
     source: z.strictObject({ file: z.string().min(1), page: z.int().min(1).max(16) }),
     dayBadge: z.strictObject({
-      iconId: z.string().regex(/^[a-f0-9]{10}$/),
       printed: z.enum(["1", "2", "3", "4", "?"]),
       status: z.enum(["pending", "confirmed"]),
     }),
     days: z.int().min(1).max(4).nullable(),
     printedLines: z.array(z.string()).min(1),
     effectLines: z.array(z.string()),
-    effectIconIds: z.array(z.string().regex(/^[a-f0-9]{10}$/)),
     permanentlyRemoved: z.boolean(),
     runtime: z.enum([
       "none",

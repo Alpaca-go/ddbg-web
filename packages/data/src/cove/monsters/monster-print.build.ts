@@ -1,38 +1,34 @@
-import { resolveGlyphEffect } from "../../shared/dictionary/glyph-map";
 import type { CoveMonsterAttack } from "./monster-rules";
 import type { coveMonsterProfileSchema } from "../../shared/monsters/cove-compatibility";
 import type { z } from "zod";
 
 type CoveProfile = z.infer<typeof coveMonsterProfileSchema>;
 
-function semanticKeyOfGlyph(iconId: string | undefined): string | null {
-  if (!iconId) return null;
-  const resolved = resolveGlyphEffect(iconId);
-  return resolved.kind === "semantic" ? resolved.effect.key : null;
+type PrintedIcon = { readonly key: string | null; readonly naming?: string };
+
+function semanticKeyOf(icon: PrintedIcon | null | undefined): string | null {
+  if (!icon || icon.naming === "unverified") return null;
+  return icon.key;
 }
 
 function coveEffectSignatures(
   lines: readonly (readonly (
     | { readonly type: "text"; readonly text: string }
-    | {
-        readonly type: "icon";
-        readonly icon: { readonly iconId?: string };
-      }
+    | { readonly type: "icon"; readonly icon: PrintedIcon }
   )[])[],
 ) {
   return lines.map((line) =>
     line
       .map((segment) => {
         if (segment.type === "text") return segment.text;
-        const key = semanticKeyOfGlyph(segment.icon.iconId);
-        return `{${key ?? `unverified:${segment.icon.iconId ?? "missing"}`}}`;
+        const key = semanticKeyOf(segment.icon);
+        return `{${key ?? "unverified"}}`;
       })
       .join("")
       .replace(/\s+/g, ""),
   );
 }
 
-type PrintedIcon = { readonly iconId?: string };
 type PrintedAttack = {
   readonly name?: string;
   readonly target?: string | null;
@@ -59,7 +55,7 @@ export function matchesCoveAttackPrint(skill: PrintedAttack, entry: CoveMonsterA
   const ranges = skill.unlabeled_numbers.filter(
     (item) =>
       item.anchor.type === "beside_icon" &&
-      semanticKeyOfGlyph(item.anchor.left_icon?.iconId) === "range" &&
+      semanticKeyOf(item.anchor.left_icon) === "range" &&
       item.anchor.inside_icon === null,
   );
   const signatures = entry.effectSignatures ? coveEffectSignatures(skill.effect_lines) : undefined;
@@ -97,7 +93,7 @@ function sameSemanticKeySet(
   expectedKinds: readonly string[],
   hasShuffle: boolean | undefined,
 ): boolean {
-  const actual = icons.map((icon) => semanticKeyOfGlyph(icon.iconId));
+  const actual = icons.map((icon) => semanticKeyOf(icon));
   if (actual.some((key) => key === null)) return false;
   const expected = [...expectedKinds, ...(hasShuffle ? ["shuffle"] : [])];
   if (actual.length !== expected.length) return false;

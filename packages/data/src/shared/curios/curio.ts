@@ -81,7 +81,6 @@ export const curioCardSchema = z
       .array(
         z.strictObject({
           printed: z.string().min(1),
-          iconId: z.string().regex(/^[0-9a-f]{10}$/),
           effect: curioEffectSchema.nullable(),
           reason: z.string().nullable(),
         }),
@@ -122,7 +121,6 @@ export const wealdCurioCatalogSchema = z
   );
 export const curioFileSchema = z.strictObject({
   schema: z.literal("ddbg-curio-v1"),
-  dictionaryVersion: z.literal("1.8"),
   cards: curioCatalogSchema,
 });
 export type CurioCard = z.infer<typeof curioCardSchema>;

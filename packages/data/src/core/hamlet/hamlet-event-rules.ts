@@ -25,7 +25,7 @@ export const approvedHamletEvents: Readonly<Record<string, ApprovedHamletEvent>>
     days: 2,
     runtime: "supplyRun",
     permanentlyRemoved: false,
-    effectText: `Party gains +${SUPPLY_RUN.bonusDice} {provision_dice} before the next Quest.`,
+    effectText: `Party gains +${SUPPLY_RUN.bonusDice} {provisions} before the next Quest.`,
   },
   "hamlet_event:p002": {
     name: "Busy Week",
@@ -39,7 +39,7 @@ export const approvedHamletEvents: Readonly<Record<string, ApprovedHamletEvent>>
     days: 4,
     runtime: "lostShipment",
     permanentlyRemoved: false,
-    effectText: `Party rolls -${LOST_SHIPMENT.cancelledDice} {provision_dice} before the next Quest.`,
+    effectText: `Party rolls -${LOST_SHIPMENT.cancelledDice} {provisions} before the next Quest.`,
   },
   [UNSETTLING_DARKNESS.id]: {
     name: "Unsettling Darkness",
@@ -90,7 +90,7 @@ export const approvedHamletEvents: Readonly<Record<string, ApprovedHamletEvent>>
     days: 1,
     runtime: "feast",
     permanentlyRemoved: false,
-    effectText: "Each Hero can choose to fully restore either {stress} or {wound} .",
+    effectText: "Each Hero can choose to fully restore either {stress} or {life} .",
   },
   "hamlet_event:p011": {
     name: "Medical Breakthrough",

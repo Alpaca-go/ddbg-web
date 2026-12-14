@@ -23,16 +23,11 @@ export function SkillCardText({
           {line.map((segment, j) => {
             if (segment.type === "text") return <span key={j}>{segment.text}</span>;
             const icon = segment.icon;
-            if (icon.naming === "decor") return null;
             if (icon.key && ART_IGNORE_KEYS.has(icon.key)) return null;
             const confirmed = ["confirmed", "confirmed_rulebook"].includes(icon.naming);
             const entry = icon.key ? iconLabels[icon.key] : undefined;
             const label =
-              confirmed && entry
-                ? entry.zh
-                : confirmed && icon.key
-                  ? icon.key
-                  : `未核实:${"iconId" in icon ? String(icon.iconId) : "原始图标"}`;
+              confirmed && entry ? entry.zh : confirmed && icon.key ? icon.key : "未核实图标";
             const description = confirmed && entry ? `${entry.en} — ${entry.summaryZh}` : undefined;
             return (
               <span key={j} className="card-icon-label" title={description}>

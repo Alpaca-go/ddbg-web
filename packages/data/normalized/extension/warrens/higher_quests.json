@@ -12,7 +12,7 @@
         "page": 6
       },
       "specialRuleLines": [
-        "Objective Room is always Room {icon:ea6ec441c3} 9 .",
+        "Objective Room is always Room 9 .",
         "Spawn a Swine Skiver (LvL 3) and",
         "a Large Carrion Eater there, plus",
         "a random monster of normal or",
@@ -116,11 +116,11 @@
       },
       "specialRuleLines": [
         "Before entering the Dungeon, gain",
-        "3 additional {icon:af3a72916a} . When in an empty",
-        "Room, you may spend a {icon:af3a72916a} to bait",
+        "3 additional {unverified_icon} . When in an empty",
+        "Room, you may spend a {unverified_icon} to bait",
         "a Swine Skiver (LvL 3). Start battle",
         "immediately in a random Room with a",
-        "Swine Skiver, then roll a {icon:476151cc4c} : 1-4 spawn",
+        "Swine Skiver, then roll a {unverified_icon} : 1-4 spawn",
         "2 additional monsters of normal or small",
         "size, 5-8 spawn 3 additional monsters",
         "of normal or small size, 9-10 nothing."
@@ -306,7 +306,7 @@
       },
       "specialRuleLines": [
         "In Lairs, always spawn a Swinetaur.",
-        "{icon:00deeac1eb} Monsters in Lairs have +1 Crit."
+        "Monsters in Lairs have +1 Crit."
       ],
       "distribution": {
         "counts": [
@@ -349,10 +349,10 @@
         "page": 13
       },
       "specialRuleLines": [
-        "Objective Room is always Room {icon:ea6ec441c3} 6 .",
+        "Objective Room is always Room 6 .",
         "When a Hero is dropped to",
         "Death’s Door when fighting",
-        "there, they suffer {icon:90a3ef79ca} ."
+        "there, they suffer {unverified_icon} ."
       ],
       "distribution": {
         "counts": [
@@ -451,11 +451,11 @@
       "specialRuleLines": [
         "Always spawn a Swine Drummer in",
         "Lairs. The first Monster you spawn",
-        "after this gains {icon:2003c5b6f7} 4t. When it dies,",
-        "the remaining {icon:d93d76a1b3} goes to the next",
+        "after this gains {unverified_icon} 4t. When it dies,",
+        "the remaining {unverified_icon} goes to the next",
         "Monster in Stance priority order.",
         "When a Swine Drummer is activated",
-        "in Lairs, all Monsters gain {icon:8f7e74ac34} 2t, {icon:8f7e74ac34} 2t."
+        "in Lairs, all Monsters gain {unverified_icon} 2t, {unverified_icon} 2t."
       ],
       "distribution": {
         "counts": [

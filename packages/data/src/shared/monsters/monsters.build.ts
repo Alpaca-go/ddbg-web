@@ -5,7 +5,15 @@ import type {
   MonsterLargeFile,
 } from "../extract/parsed";
 import type { RawFile } from "../extract/raw";
-import { finishVerification, noteIcon, resolveLines } from "../icons";
+import {
+  finishVerification,
+  noteIcon,
+  publishIcons,
+  publishLines,
+  publishNonEmptyLines,
+  resolveLines,
+  toPublishedIcon,
+} from "../icons";
 import type { IconLookup } from "../icons";
 import { withMonsterCardRules } from "../rules";
 import type {
@@ -25,8 +33,44 @@ import {
   printedLabels,
   besideIcons,
   unlabeledNumbers,
+  publishUnlabeledNumbers,
   cardStats,
 } from "../card-normalization";
+
+function publishMonsterCard<T extends NormalizedMonsterMediumCard | NormalizedMonsterLargeCard>(
+  card: T,
+): T {
+  const shared = {
+    ...card,
+    copy_variants: card.copy_variants.map((variant) => ({
+      ...variant,
+      icon: variant.icon ? toPublishedIcon(variant.icon) : null,
+    })),
+    front_icons: publishIcons(card.front_icons),
+    back_icons: publishIcons(card.back_icons),
+  };
+  if ("card_kind" in shared) {
+    return {
+      ...shared,
+      lines: publishNonEmptyLines(shared.lines),
+    } as T;
+  }
+  return {
+    ...shared,
+    life_icon: toPublishedIcon(shared.life_icon) ?? { key: null, naming: "unverified" },
+    resistances: publishIcons(shared.resistances),
+    immunities: publishIcons(shared.immunities),
+    header_unlabeled_numbers: publishUnlabeledNumbers(shared.header_unlabeled_numbers),
+    skills: shared.skills.map((skill) => ({
+      ...skill,
+      unlabeled_numbers: publishUnlabeledNumbers(skill.unlabeled_numbers),
+      effect_lines: publishLines(skill.effect_lines),
+      lines: publishNonEmptyLines(skill.lines),
+    })),
+    footer_lines: publishNonEmptyLines(shared.footer_lines),
+    back_texts: publishNonEmptyLines(shared.back_texts),
+  } as T;
+}
 
 function isLargeReference(
   card: MonsterMediumCard,
@@ -149,20 +193,20 @@ export function buildMonsterMedium(
     const normalized = buildMonsterCard(card, printed, lookup);
     return mapCombatCard ? mapCombatCard(normalized, printed) : normalized;
   });
+  const mapped = applyMonsterResistances(
+    (mapCatalog ? mapCatalog(cards) : cards).map((card) => withMonsterCardRules(card)),
+    resistances,
+  ).map(publishMonsterCard);
   return normalizedMonsterMediumFileSchema.parse({
-    schema: "ddbg-normalized-v0",
-    dictionary_version: "1.8",
+    schema: "ddbg-normalized-v2",
     category: "monster_medium",
     sources: {
       parsed: `${sourceRoot}/parsed/monster_medium.json`,
       raw: `${sourceRoot}/raw/monster_medium.json`,
       dictionary: DICTIONARY_SOURCE,
     },
-    stats: cardStats(cards),
-    cards: applyMonsterResistances(
-      (mapCatalog ? mapCatalog(cards) : cards).map((card) => withMonsterCardRules(card)),
-      resistances,
-    ),
+    stats: cardStats(mapped),
+    cards: mapped,
   });
 }
 
@@ -183,19 +227,19 @@ export function buildMonsterLarge(
     const normalized = buildMonsterCard(card, printed, lookup);
     return mapCombatCard ? mapCombatCard(normalized, printed) : normalized;
   });
+  const mapped = applyMonsterResistances(
+    (mapCatalog ? mapCatalog(cards) : cards).map((card) => withMonsterCardRules(card)),
+    resistances,
+  ).map(publishMonsterCard);
   return normalizedMonsterLargeFileSchema.parse({
-    schema: "ddbg-normalized-v0",
-    dictionary_version: "1.8",
+    schema: "ddbg-normalized-v2",
     category: "monster_large",
     sources: {
       parsed: `${sourceRoot}/parsed/monster_large.json`,
       raw: `${sourceRoot}/raw/monster_large.json`,
       dictionary: DICTIONARY_SOURCE,
     },
-    stats: cardStats(cards),
-    cards: applyMonsterResistances(
-      (mapCatalog ? mapCatalog(cards) : cards).map((card) => withMonsterCardRules(card)),
-      resistances,
-    ),
+    stats: cardStats(mapped),
+    cards: mapped,
   });
 }

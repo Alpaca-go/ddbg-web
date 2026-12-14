@@ -1,4 +1,5 @@
 import type { RawFile } from "../../shared/extract/raw";
+import { renderSemanticLines } from "../../shared/icons";
 import {
   WEALD_STYGIAN_ROOM_BACK,
   WEALD_STYGIAN_ROOM_FRONT,
@@ -74,7 +75,7 @@ export function buildWealdStygianRooms(raw: RawFile, standardRooms: WealdRoomFil
           name,
           copies: 1 as const,
           ...identity,
-          printedLines: lines,
+          printedLines: renderSemanticLines(lines),
           reviewedEffect,
           source: {
             front: WEALD_STYGIAN_ROOM_FRONT,

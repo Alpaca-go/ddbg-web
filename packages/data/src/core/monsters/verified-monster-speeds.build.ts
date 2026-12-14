@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { normalizedMonsterMediumCardSchema } from "../../shared/schema";
 import type { NormalizedMonsterMediumCard } from "../../shared/schema";
 
 const entrySchema = z.strictObject({
@@ -113,6 +112,6 @@ export function attachVerifiedMonsterSpeeds(
   const byId = new Map(approved.map((entry) => [entry.id, entry.speed]));
   return cards.map((card) => {
     const speed = byId.get(card.id);
-    return speed !== undefined ? normalizedMonsterMediumCardSchema.parse({ ...card, speed }) : card;
+    return speed !== undefined && "skills" in card ? { ...card, speed } : card;
   });
 }

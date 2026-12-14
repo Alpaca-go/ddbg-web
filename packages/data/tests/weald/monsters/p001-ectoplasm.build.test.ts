@@ -35,20 +35,9 @@ it("以本卡的位置核准抗性、射程与召唤同义图样，并从实印�
   const result = buildWealdLevelOneMonsters(source).monster_medium.cards[0]!;
   if (!("skills" in original) || !("skills" in result)) throw new Error("缺少 Ectoplasm");
   expect(result.verification.unverified).toBe(true);
-  expect(result.rules?.wealdProfile).toEqual({
-    ...original.rules?.wealdProfile,
-    resistanceIcon: variants.get(resistance),
-  });
+  expect(result.rules?.wealdProfile).toEqual(original.rules?.wealdProfile);
   expect(result.skills[0]?.rules).toEqual(original.skills[0]?.rules);
-  expect(result.skills[1]?.rules?.wealdAttack).toEqual({
-    ...original.skills[1]?.rules?.wealdAttack,
-    effectSignatures: [
-      original.skills[1]!.rules!.wealdAttack!.effectSignatures![0]!.replace(
-        summon,
-        variants.get(summon)!,
-      ),
-    ],
-  });
+  expect(result.skills[1]?.rules?.wealdAttack).toEqual(original.skills[1]?.rules?.wealdAttack);
 });
 
 it("拒绝本卡抗性图样移出核准栏位", () => {

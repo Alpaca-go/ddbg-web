@@ -109,7 +109,7 @@ export function buildWealdMonsterCatalog(
       stanceSlots: profile.stanceSlots,
       type_position_tags: [...source.type_position_tags],
       stanceGroups: structuredClone(profile.stanceGroups),
-      resistances: [{ key: `${profile.resistance}_resist`, naming: "confirmed" }],
+      resistances: [{ key: profile.resistance, naming: "confirmed" }],
       immunities: [],
       skills,
       verification: { unverified: false },

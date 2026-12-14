@@ -1,4 +1,5 @@
 import type { RawFile } from "../../shared/extract/raw";
+import { renderSemanticLines } from "../../shared/icons";
 import {
   COVE_BOSS_LARGE_FRONT,
   COVE_BOSS_MEDIUM_FRONT,
@@ -58,7 +59,7 @@ export function buildCoveBossCombatCards(mediumRaw: RawFile, largeRaw: RawFile) 
         printedType: printedType(frontLines),
         sourcePage: card.faces.front.page,
         sourceFile,
-        printedLines: frontLines,
+        printedLines: renderSemanticLines(frontLines),
         boss: true as const,
         poolEligible: false as const,
         combatReady: (COVE_BOSS_COMBAT_READY_IDS as readonly string[]).includes(entry.id),

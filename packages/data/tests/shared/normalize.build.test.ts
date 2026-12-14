@@ -1,9 +1,11 @@
 import { attachCoreMonsterAttacks } from "../../src/core/monsters/monster-attacks.build";
 import { attachCoreOrdinaryMonsterHeader } from "../../src/core/monsters/ordinary-monster-headers.build";
-import { createIconLookup } from "../../src/shared/icons";
-import { loadIconDictionary } from "../../src/shared/dictionary/load";
+import { buildMonsterMedium } from "../../src/shared/monsters/monsters.build";
+import { createGlyphLookup } from "../../src/shared/icons";
 import { readDataJson } from "../../src/shared/write-files";
-import { loadGlyphMap } from "../../src/shared/dictionary/glyph-map";
+import { loadGlyphMap, resolveGlyphEffect } from "../../src/shared/dictionary/glyph-map";
+import { heroSkillFileSchema, monsterMediumFileSchema } from "../../src/shared/extract/parsed";
+import type { NormalizedMonsterMediumCard } from "../../src/shared/schema";
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -14,7 +16,6 @@ import { describe, expect, it } from "vitest";
 import { virtueById } from "../../src/core/hamlet/virtue-rules";
 import { quirkById } from "../../src/core/hamlet/quirk-rules";
 import { HERO_SKILL_BASE, heroSkillId } from "../../src/core/heroes/hero-registry";
-import { heroSkillFileSchema } from "../../src/shared/extract/parsed";
 import { rawFileSchema } from "../../src/shared/extract/raw";
 import { loadNormalizedCorebox, writeNormalizedCorebox } from "../../src/write";
 
@@ -92,7 +93,7 @@ function iconsNamed(
       return;
     }
     if (!node || typeof node !== "object") return;
-    if ("iconId" in node && "naming" in node) {
+    if ("key" in node && "naming" in node) {
       const icon = node as {
         iconId?: string;
         key?: string | null;
@@ -172,7 +173,7 @@ describe("规范化核心盒", () => {
   it("怪物用 life，大型参考卡没有 life", () => {
     for (const card of built.monster_large.cards) {
       expect(card.life).toBeGreaterThan(0);
-      expect(card.life_icon.iconId).toMatch(/^[0-9a-f]{10}$/);
+      expect(card.life_icon).toEqual({ key: "life", naming: "confirmed" });
     }
     const references = built.monster_medium.cards.filter(
       (card) => "card_kind" in card && card.card_kind === "large_monster_reference",
@@ -237,12 +238,15 @@ describe("规范化核心盒", () => {
     expect(dirk?.verification.unverified).toBe(false);
 
     const targetHero182 = loadGlyphMap().glyphs.find((g) => g.rank === 182)!.glyph;
-    const merged = iconsNamed(built.virtue_affliction, (icon) => icon.iconId === targetHero182);
+    expect(resolveGlyphEffect(targetHero182)).toMatchObject({
+      kind: "semantic",
+      effect: { key: "target_hero" },
+    });
+    const merged = iconsNamed(built.virtue_affliction, (icon) => icon.key === "target_hero");
     expect(merged.length).toBeGreaterThan(0);
     for (const icon of merged) {
       expect(icon.naming).toBe("confirmed");
       expect(icon.key).toBe("target_hero");
-      expect(icon.meaning_en).toBe("Target: Hero(es) (one icon per target)");
     }
   });
 
@@ -316,7 +320,11 @@ describe("规范化核心盒", () => {
       expect(card?.verification).toEqual({ unverified: false, reasons: [] });
     }
     const summon702 = loadGlyphMap().glyphs.find((g) => g.rank === 702)!.glyph;
-    const summonIcons = iconsNamed(built.monster_large, (icon) => icon.iconId === summon702);
+    expect(resolveGlyphEffect(summon702)).toMatchObject({
+      kind: "semantic",
+      effect: { key: "summon" },
+    });
+    const summonIcons = iconsNamed(built.monster_large, (icon) => icon.key === "summon");
     expect(summonIcons.length).toBeGreaterThan(0);
     for (const icon of summonIcons) {
       expect(icon.naming).toBe("confirmed");
@@ -339,58 +347,92 @@ describe("规范化核心盒", () => {
   });
 });
 
+function prePublishCoreMedium(id: string): {
+  card: Exclude<NormalizedMonsterMediumCard, { card_kind: "large_monster_reference" }>;
+  raw: ReturnType<typeof rawFileSchema.parse>["cards"][number];
+} {
+  const rawFile = rawFileSchema.parse(readDataJson("extract/corebox/raw/monster_medium.json"));
+  const parsedFile = monsterMediumFileSchema.parse(
+    readDataJson("extract/corebox/parsed/monster_medium.json"),
+  );
+  const raw = rawFile.cards.find((item) => item.id === id)!;
+  let captured: NormalizedMonsterMediumCard | undefined;
+  buildMonsterMedium(parsedFile, rawFile, createGlyphLookup(), {
+    sourceRoot: "extract/corebox",
+    mapCatalog: (cards) => {
+      const target = cards.find((item) => item.id === id);
+      if (target) captured = structuredClone(target);
+      return cards;
+    },
+  });
+  if (!captured || !("skills" in captured)) throw new Error(`缺少 ${id}`);
+  return { card: captured, raw };
+}
+
 it("Graveyard Slash 按技能位置接受未登记射程图样，拒绝可读伤害漂移", () => {
-  const card = structuredClone(loadNormalizedCorebox().monster_medium.cards[0]!);
-  if (!("skills" in card)) throw new Error("缺少 Bone Soldier");
-  const raw = rawFileSchema
-    .parse(readDataJson("extract/corebox/raw/monster_medium.json"))
-    .cards.find((item) => item.id === card.id)!;
+  const { card, raw } = prePublishCoreMedium("monster_medium:p001");
   const skill = card.skills[0]!;
   const range = skill.unlabeled_numbers[2]?.anchor;
   if (range?.type !== "beside_icon" || !range.left_icon) throw new Error("缺少射程位置");
-  const original = range.left_icon.iconId;
-  const replacement = createIconLookup(loadIconDictionary()).resolve("e".repeat(10));
+  const replacement = createGlyphLookup().resolve("e".repeat(10));
   expect(replacement.naming).toBe("unverified");
   range.left_icon = replacement;
   for (const segment of skill.lines[0]!) {
-    if (segment.type === "icon" && segment.icon.iconId === original) segment.icon = replacement;
+    if (segment.type === "icon" && segment.icon.key === "range") segment.icon = replacement;
   }
   const placement = raw.faces.front.icons
-    .filter(({ iconId }) => iconId === original)
+    .filter(({ iconId }) => {
+      const resolved = resolveGlyphEffect(iconId);
+      return resolved.kind === "semantic" && resolved.effect.key === "range";
+    })
     .sort((a, b) => a.bbox[1] - b.bbox[1])[0]!;
   placement.iconId = replacement.iconId;
-  expect(attachCoreMonsterAttacks(card, raw)).toEqual(card);
+  expect(attachCoreMonsterAttacks(card, raw).skills[0]?.rules).toEqual(
+    built.monster_medium.cards.find((c) => c.id === card.id && "skills" in c) &&
+      (
+        built.monster_medium.cards.find((c) => c.id === card.id) as Exclude<
+          NormalizedMonsterMediumCard,
+          { card_kind: "large_monster_reference" }
+        >
+      ).skills[0]?.rules,
+  );
   skill.unlabeled_numbers[1]!.numeric = 6;
   expect(() => attachCoreMonsterAttacks(card, raw)).toThrow("核心怪物技能卡面漂移");
 });
 
 it("Tempting Goblet 核对未登记图样与压力数值", () => {
-  const card = structuredClone(loadNormalizedCorebox().monster_medium.cards[1]!);
-  if (!("skills" in card)) throw new Error("缺少 Bone Courtier");
-  const raw = rawFileSchema
-    .parse(readDataJson("extract/corebox/raw/monster_medium.json"))
-    .cards.find((item) => item.id === card.id)!;
+  const { card, raw } = prePublishCoreMedium("monster_medium:p004");
   const skill = card.skills[0]!;
   expect(skill.unlabeled_numbers.map(({ numeric }) => numeric)).toEqual([5, 3, 2]);
-  const replacement = createIconLookup(loadIconDictionary()).resolve("e".repeat(10));
+  const replacement = createGlyphLookup().resolve("e".repeat(10));
   expect(replacement.naming).toBe("unverified");
-  const placement = raw.faces.front.icons.find(({ iconId }) =>
-    skill.effect_lines[0]!.some(
-      (part) => part.type === "icon" && part.icon.key === "stress" && part.icon.iconId === iconId,
-    ),
-  )!;
+  const placement = raw.faces.front.icons.find(({ iconId }) => {
+    const resolved = resolveGlyphEffect(iconId);
+    return resolved.kind === "semantic" && resolved.effect.key === "stress";
+  })!;
   placement.iconId = replacement.iconId;
   for (const line of [skill.lines[2]!, skill.effect_lines[0]!]) {
     for (const part of line) {
       if (part.type === "icon" && part.icon.key === "stress") part.icon = replacement;
     }
   }
-  expect(attachCoreMonsterAttacks(card, raw)).toEqual(card);
+  const attached = attachCoreMonsterAttacks(card, raw);
+  expect(attached.skills[0]?.rules).toEqual(
+    (
+      built.monster_medium.cards.find((c) => c.id === card.id) as Exclude<
+        NormalizedMonsterMediumCard,
+        { card_kind: "large_monster_reference" }
+      >
+    ).skills[0]?.rules,
+  );
   const pending = {
     ...card,
-    verification: { unverified: true, reasons: [`icon:${replacement.iconId}`] },
+    verification: { unverified: true, reasons: ["unverified_icon"] },
   };
-  expect(attachCoreMonsterAttacks(pending, raw)).toEqual(card);
+  expect(attachCoreMonsterAttacks(pending, raw).verification).toEqual({
+    unverified: false,
+    reasons: [],
+  });
   // 同一图样在背面出现时，正面技能核准不替背面消除待审状态。
   pending.back_icons = [...pending.back_icons, replacement];
   expect(attachCoreMonsterAttacks(pending, raw).verification).toEqual(pending.verification);
@@ -401,14 +443,9 @@ it("Tempting Goblet 核对未登记图样与压力数值", () => {
 });
 
 it("Bone Arbalist 按卡面位置核准 Quarrel 与 Bayonet Jab", () => {
-  const source = structuredClone(loadNormalizedCorebox().monster_medium.cards).find(
-    (card) => card.id === "monster_medium:p007",
-  )!;
-  if (!("skills" in source)) throw new Error("缺少 Bone Arbalist");
-  const raw = rawFileSchema
-    .parse(readDataJson("extract/corebox/raw/monster_medium.json"))
-    .cards.find((item) => item.id === source.id)!;
-  expect(source.skills[0]?.rules).toMatchObject({
+  const published = built.monster_medium.cards.find((card) => card.id === "monster_medium:p007")!;
+  if (!("skills" in published)) throw new Error("缺少 Bone Arbalist");
+  expect(published.skills[0]?.rules).toMatchObject({
     coreAttack: {
       target: "Marked -> Furthest",
       range: 2,
@@ -424,7 +461,7 @@ it("Bone Arbalist 按卡面位置核准 Quarrel 与 Bayonet Jab", () => {
       effects: [{ type: "damageBonus", condition: "marked", amount: 1 }],
     },
   });
-  expect(source.skills[1]?.rules).toMatchObject({
+  expect(published.skills[1]?.rules).toMatchObject({
     coreAttack: {
       target: "Closest",
       range: 0,
@@ -440,21 +477,22 @@ it("Bone Arbalist 按卡面位置核准 Quarrel 与 Bayonet Jab", () => {
     },
   });
 
-  const replacement = createIconLookup(loadIconDictionary()).resolve("e".repeat(10));
+  const { card: source, raw } = prePublishCoreMedium("monster_medium:p007");
+  const replacement = createGlyphLookup().resolve("e".repeat(10));
   expect(replacement.naming).toBe("unverified");
-  const effectIcon = source.skills[0]!.effect_lines[0]!.find(
-    (part) => part.type === "icon" && part.icon.key === "mark",
-  );
-  if (effectIcon?.type !== "icon") throw new Error("缺少 Quarrel Mark 图样");
-  const placement = raw.faces.front.icons.find(({ iconId }) => iconId === effectIcon.icon.iconId)!;
+  const placement = raw.faces.front.icons.find(({ iconId }) => {
+    const resolved = resolveGlyphEffect(iconId);
+    return resolved.kind === "semantic" && resolved.effect.key === "mark";
+  })!;
   placement.iconId = replacement.iconId;
   for (const line of [source.skills[0]!.lines[2]!, source.skills[0]!.effect_lines[0]!]) {
     for (const part of line) {
-      if (part.type === "icon" && part.icon.iconId === effectIcon.icon.iconId)
-        part.icon = replacement;
+      if (part.type === "icon" && part.icon.key === "mark") part.icon = replacement;
     }
   }
-  expect(attachCoreMonsterAttacks(source, raw)).toEqual(source);
+  expect(attachCoreMonsterAttacks(source, raw).skills[0]?.rules).toEqual(
+    published.skills[0]?.rules,
+  );
 
   const value = source.skills[0]!.effect_lines[0]!.find(
     (part) => part.type === "text" && part.text.includes("+1"),
@@ -465,21 +503,16 @@ it("Bone Arbalist 按卡面位置核准 Quarrel 与 Bayonet Jab", () => {
 });
 
 it("Bayonet Jab 复用提取的技能行，图样坐标变化时生成同样的规则", () => {
-  const card = structuredClone(
-    loadNormalizedCorebox().monster_medium.cards.find((item) => item.id === "monster_medium:p007")!,
-  );
-  if (!("skills" in card)) throw new Error("缺少 Bone Arbalist");
-  const raw = rawFileSchema
-    .parse(readDataJson("extract/corebox/raw/monster_medium.json"))
-    .cards.find((item) => item.id === card.id)!;
-  const icon = card.skills[1]!.effect_lines[0]!.find(
-    (part) => part.type === "icon" && part.icon.key === "shuffle",
-  );
-  if (icon?.type !== "icon") throw new Error("缺少 Bayonet Jab Push 图样");
-  const placement = raw.faces.front.icons.find(({ iconId }) => iconId === icon.icon.iconId)!;
+  const { card, raw } = prePublishCoreMedium("monster_medium:p007");
+  const published = built.monster_medium.cards.find((item) => item.id === "monster_medium:p007")!;
+  if (!("skills" in published)) throw new Error("缺少 Bone Arbalist");
+  const placement = raw.faces.front.icons.find(({ iconId }) => {
+    const resolved = resolveGlyphEffect(iconId);
+    return resolved.kind === "semantic" && resolved.effect.key === "shuffle";
+  })!;
   placement.bbox[1] -= 5;
   placement.bbox[3] -= 5;
-  expect(attachCoreMonsterAttacks(card, raw)).toEqual(card);
+  expect(attachCoreMonsterAttacks(card, raw).skills[1]?.rules).toEqual(published.skills[1]?.rules);
 
   card.skills[1]!.lines.pop();
   expect(() => attachCoreMonsterAttacks(card, raw)).toThrow(/p007 \/ 2/);
@@ -493,15 +526,17 @@ it("普通怪物头部只批准指定栏位的图样别名，并拒绝生命数�
   const raw = rawFileSchema
     .parse(readDataJson("extract/corebox/raw/monster_medium.json"))
     .cards.find((entry) => entry.id === card.id)!;
-  const previous = card.resistances[0]!;
-  // 词典未收录的占位指纹；只用于本测试替换同一抗性栏位。
-  const alias = createIconLookup(loadIconDictionary()).resolve("e".repeat(10));
-  const placement = raw.faces.front.icons.find(
-    ({ iconId, decor }) => !decor && iconId === previous.iconId,
-  )!;
+  const previousKey = card.resistances[0]!.key;
+  // 表 B 未收录的占位指纹；只用于本测试替换同一抗性栏位。
+  const alias = createGlyphLookup().resolve("e".repeat(10));
+  const placement = raw.faces.front.icons.find(({ iconId, decor }) => {
+    if (decor) return false;
+    const resolved = resolveGlyphEffect(iconId);
+    return resolved.kind === "semantic" && resolved.effect.key === previousKey;
+  })!;
   placement.iconId = alias.iconId;
   card.resistances[0] = alias;
-  card.verification = { unverified: true, reasons: [`icon:${alias.iconId}`] };
+  card.verification = { unverified: true, reasons: ["unverified_icon"] };
 
   const verified = attachCoreOrdinaryMonsterHeader(card, raw);
   expect(verified.rules).toEqual(card.rules);

@@ -2,15 +2,13 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { resolveGlyphEffect } from "../../../src/shared/dictionary/glyph-map";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
-import { iconDictionarySchema } from "../../../src/shared/dictionary/schema";
 import { buildHeroStats } from "../../../src/core/heroes/hero-stat.build";
 import { readHigherHeroDefence } from "../../../src/core/heroes/hero-higher-defence";
 
 const json = (path: string) =>
   JSON.parse(readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8"));
 const raw = rawFileSchema.parse(json("extract/corebox/raw/hero_stat.json"));
-const dictionary = iconDictionarySchema.parse(json("dictionary/icon-dictionary-v1.8.json"));
-const built = buildHeroStats(raw, dictionary);
+const built = buildHeroStats(raw);
 const isSemanticKey = (iconId: string, key: string) => {
   const resolved = resolveGlyphEffect(iconId);
   return resolved.kind === "semantic" && resolved.effect.key === key;

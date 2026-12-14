@@ -120,7 +120,7 @@ import { resolveAttackDamage } from "../../shared/core/attack-damage";
  * 目标位移只在命中或暴击时记上。暴击、Protection、Riposte 都不改这个距离。
  * 目标有 Shuffle 抗性时，目标位移再少 1，最低到 0（规则书第 21 页）。
  * 只减一次。自身位移不减：英雄位移自己时可以选择无视自己的抗性，这里不替玩家选。
- * 不把免疫当成距离直接归零。确认过的图标 key 仍是 `shuffle_resist`，含义没有另分成免疫。
+ * 不把免疫当成距离直接归零。确认过的位移抗性在表 A 统一归为 `shuffle`，由所在抗性/免疫栏位区分含义。
  * 印刷文字恰好是「Push N or Pull N」、两边是同一个正整数时，调用方传入选定的
  * 方向才记上那个距离，不替玩家选其中一边。没传入方向时这行仍跳过，技能若没有
  * 别的可结算效果就整次拒绝。和眩晕、增益、标记或反击写在同一行，或「Push N or」
@@ -254,7 +254,6 @@ import { resolveAttackDamage } from "../../shared/core/attack-damage";
  */
 
 export type SkillIconRef = {
-  readonly iconId?: string;
   readonly key: string | null;
   readonly naming: string;
 };
@@ -586,7 +585,7 @@ export type SkillCombatState = {
 };
 
 export type SkippedSkillEffect = {
-  readonly code: "effect_lines" | "damage_or_heal_combined_marker";
+  readonly code: "effect_lines";
 };
 
 /**
@@ -1032,7 +1031,6 @@ function readSelfWound(skill: HeroSkillCardView): SelfHeal {
 function selfHealLine(line: readonly SkillSegment[], amount: number): boolean {
   let self = 0;
   let heal = 0;
-  let marker = 0;
   let sawAmount = false;
   let sawSelfWord = false;
   for (const segment of line) {
@@ -1058,13 +1056,9 @@ function selfHealLine(line: readonly SkillSegment[], amount: number): boolean {
       heal += 1;
       continue;
     }
-    if (segment.icon.key === "damage_or_heal_combined_marker") {
-      marker += 1;
-      continue;
-    }
     return false;
   }
-  return self === 1 && heal === 1 && marker <= 1 && sawAmount && sawSelfWord;
+  return self === 1 && heal === 1 && sawAmount && sawSelfWord;
 }
 
 /** 「1」「1,」「-1」。逗号只是两个效果之间的分隔，不是另一个数字。 */
@@ -1140,7 +1134,6 @@ function selfHealStressLine(
   let self = 0;
   let heal = 0;
   let stress = 0;
-  let marker = 0;
   let sawSelfWord = false;
   let healAmount: number | null = null;
   let stressAmount: number | null = null;
@@ -1181,13 +1174,9 @@ function selfHealStressLine(
       pending = "stress";
       continue;
     }
-    if (segment.icon.key === "damage_or_heal_combined_marker") {
-      marker += 1;
-      continue;
-    }
     return null;
   }
-  if (self !== 1 || heal !== 1 || stress !== 1 || marker > 1 || !sawSelfWord) return null;
+  if (self !== 1 || heal !== 1 || stress !== 1 || !sawSelfWord) return null;
   if (healAmount === null || stressAmount === null || pending !== null) return null;
   return { heal: healAmount, stress: stressAmount };
 }
@@ -1826,29 +1815,19 @@ function formFromLine(line: readonly SkillSegment[]): SkillForm | null {
 
 const FORM_ONLY_TEXT = /^(Beast|Human) Form Only$/;
 
-/**
- * 只接受「文字底板 + Beast Form Only / Human Form Only」这一整行。
- * 底板的词典说明同时写了两种形态，没有这句印刷文字就不算限定。
- */
+/** 只接受「Beast Form Only / Human Form Only」这一整行纯文本形态限定。 */
 function formRequirementFromLine(line: readonly SkillSegment[]): SkillForm | null {
-  let plates = 0;
   let form: SkillForm | null = null;
   for (const segment of line) {
-    if (segment.type === "text") {
-      const text = segment.text.trim();
-      if (text === "") continue;
-      if (form !== null) return null;
-      const matched = FORM_ONLY_TEXT.exec(text);
-      if (matched?.[1] === "Beast") form = "beast";
-      else if (matched?.[1] === "Human") form = "human";
-      else return null;
-      continue;
-    }
-    if (segment.type !== "icon") return null;
-    if (!NAMED.has(segment.icon.naming) || segment.icon.key !== "text_plate") return null;
-    plates += 1;
+    if (segment.type !== "text") return null;
+    const text = segment.text.trim();
+    if (text === "") continue;
+    if (form !== null) return null;
+    const matched = FORM_ONLY_TEXT.exec(text);
+    if (matched?.[1] === "Beast") form = "beast";
+    else if (matched?.[1] === "Human") form = "human";
+    else return null;
   }
-  if (plates !== 1 || form === null) return null;
   return form;
 }
 
@@ -1882,7 +1861,7 @@ function formRequirementProblem(skill: HeroSkillCardView, combat: SkillCombatSta
 
 function isStanceIcon(icon: SkillIconRef): boolean {
   if (icon.key === null || !NAMED.has(icon.naming)) return false;
-  return STANCE_LIT.has(icon.key) || STANCE_UNLIT.has(icon.key) || STANCE_UNMARKED.has(icon.key);
+  return STANCE_KEY.has(icon.key);
 }
 
 /** 背面版式里单独的一行姿态图标。没有时为 null。两行都像姿态行时读不清。 */
@@ -2034,31 +2013,14 @@ function readsAsSelfTarget(skill: HeroSkillCardView): boolean {
   return range === 1 && targetIcon === 0 && selfWords === 1;
 }
 
-function hasCombinedMarker(skill: HeroSkillCardView, keys: readonly string[]): boolean {
-  if (skill.rules?.directAttack) return skill.rules.directAttack.combinedHealMarker === true;
-  if (skill.rules?.healSupport) return skill.rules.healSupport.combinedHealMarker === true;
-  if (keys.includes("damage_or_heal_combined_marker")) return true;
-  for (const line of skill.effect_lines) {
-    for (const segment of line) {
-      if (segment.type !== "icon") continue;
-      if (segment.icon.key !== "damage_or_heal_combined_marker") continue;
-      if (!NAMED.has(segment.icon.naming)) continue;
-      return true;
-    }
-  }
-  return false;
-}
-
 function skippedEffects(
   skill: HeroSkillCardView,
   keys: readonly string[],
   resolvedEffectLines: number,
   unchosenShuffle = false,
 ): SkippedSkillEffect[] {
+  void keys;
   const skipped: SkippedSkillEffect[] = [];
-  if (hasCombinedMarker(skill, keys)) {
-    skipped.push({ code: "damage_or_heal_combined_marker" });
-  }
   if (
     unchosenShuffle ||
     (skill.effect_lines.length > 0 && resolvedEffectLines !== skill.effect_lines.length)
@@ -2093,25 +2055,12 @@ function readAreaHeroes(
   return { ok: true, heroes };
 }
 
-const STANCE_LIT = new Map<string, SkillStance>([
-  ["stance_support_lit", "support"],
-  ["stance_ranged_lit", "ranged"],
-  ["stance_defensive_lit", "defensive"],
-  ["stance_aggressive_lit", "aggressive"],
+const STANCE_KEY = new Map<string, SkillStance>([
+  ["stance_support", "support"],
+  ["stance_ranged", "ranged"],
+  ["stance_defensive", "defensive"],
+  ["stance_aggressive", "aggressive"],
 ]);
-
-const STANCE_UNLIT = new Map<string, SkillStance>([
-  ["stance_support_unlit", "support"],
-  ["stance_ranged_unlit", "ranged"],
-  ["stance_defensive_unlit", "defensive"],
-  ["stance_aggressive_unlit", "aggressive"],
-]);
-
-/**
- * 词典把这枚图标写成「confirm lit/unlit」。key 本身不是点亮，也不是未点亮。
- * 不从英文说明里补。
- */
-const STANCE_UNMARKED = new Map<string, SkillStance>([["stance_ranged_abomination_row", "ranged"]]);
 
 export type HeroSkillStanceMark = "lit" | "unlit" | "unknown";
 
@@ -2206,6 +2155,17 @@ function readStanceMarks(
   }
   const icons = skill.top_row_icons;
   if (!Array.isArray(icons)) return { ok: false };
+  if (icons.length === 0) {
+    return {
+      ok: true,
+      marks: {
+        support: "unknown",
+        ranged: "unknown",
+        defensive: "unknown",
+        aggressive: "unknown",
+      },
+    };
+  }
   const marks: Record<SkillStance, StanceMark | "absent"> = {
     support: "absent",
     ranged: "absent",
@@ -2215,34 +2175,19 @@ function readStanceMarks(
   for (const icon of icons) {
     if (typeof icon !== "object" || icon === null) return { ok: false };
     if (typeof icon.naming !== "string" || !NAMED.has(icon.naming)) return { ok: false };
-    if (icon.key === "text_plate") continue;
     if (typeof icon.key !== "string") return { ok: false };
-    const lit = STANCE_LIT.get(icon.key);
-    const unlit = STANCE_UNLIT.get(icon.key);
-    const unmarked = STANCE_UNMARKED.get(icon.key);
-    let stance: SkillStance | undefined;
-    let mark: StanceMark | undefined;
-    if (lit !== undefined) {
-      stance = lit;
-      mark = "lit";
-    } else if (unlit !== undefined) {
-      stance = unlit;
-      mark = "unlit";
-    } else if (unmarked !== undefined) {
-      stance = unmarked;
-      mark = "unknown";
-    }
-    if (stance === undefined || mark === undefined) return { ok: false };
+    const stance = STANCE_KEY.get(icon.key);
+    if (stance === undefined) return { ok: false };
     if (marks[stance] !== "absent") return { ok: false };
-    marks[stance] = mark;
+    marks[stance] = "lit";
   }
   return {
     ok: true,
     marks: {
-      support: marks.support === "absent" ? "unknown" : marks.support,
-      ranged: marks.ranged === "absent" ? "unknown" : marks.ranged,
-      defensive: marks.defensive === "absent" ? "unknown" : marks.defensive,
-      aggressive: marks.aggressive === "absent" ? "unknown" : marks.aggressive,
+      support: marks.support === "absent" ? "unlit" : marks.support,
+      ranged: marks.ranged === "absent" ? "unlit" : marks.ranged,
+      defensive: marks.defensive === "absent" ? "unlit" : marks.defensive,
+      aggressive: marks.aggressive === "absent" ? "unlit" : marks.aggressive,
     },
   };
 }
@@ -3088,7 +3033,7 @@ function resolveSkill(
       active.printed_labels.length ||
       active.stats_line !== null ||
       text !==
-        `{target_effects}{damage_or_heal_combined_marker}{heal}${support.heal},{stress}${support.stress},{light}+${support.light}` ||
+        `{target_effects}{heal}${support.heal},{stress}${support.stress},{light}+${support.light}` ||
       line?.some(
         (s) => s.type === "icon" && !["confirmed", "confirmed_rulebook"].includes(s.icon.naming),
       )

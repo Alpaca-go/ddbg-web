@@ -1,5 +1,6 @@
 import { resolveGlyphEffect } from "../../shared/dictionary/glyph-map";
 import type { RawFile } from "../../shared/extract/raw";
+import { renderSemanticLines } from "../../shared/icons";
 import {
   stygianRoomIdentity,
   stygianReviewedEffects,
@@ -57,7 +58,7 @@ export function buildStygianRooms(raw: RawFile, standardRaw: RawFile) {
           name: titles[0]!.replace(/^\d+—/, "").trim(),
           copies: 1,
           ...identity,
-          printedLines: lines,
+          printedLines: renderSemanticLines(lines),
           reviewedEffect,
           source: { front: front.file, back: back.file, page: front.page },
         };

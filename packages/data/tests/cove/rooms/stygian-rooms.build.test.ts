@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cardContentPack } from "../../../src/shared/content-packs";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
+import { renderSemanticLines } from "../../../src/shared/icons";
 import { stygianRoomsSchema } from "../../../src/core/rooms/stygian-rooms";
 import {
   coveStygianRoomsSchema,
@@ -48,9 +49,11 @@ describe("Cove Stygian 九张房间卡（印刷目录、包隔离）", () => {
     }
     for (const c of built.cards)
       expect(c.printedLines).toEqual(
-        stygianRaw.cards
-          .find((r) => r.faces.front.page === c.source.page)!
-          .faces.front.lines.map((l) => l.text),
+        renderSemanticLines(
+          stygianRaw.cards
+            .find((r) => r.faces.front.page === c.source.page)!
+            .faces.front.lines.map((l) => l.text),
+        ),
       );
   });
 

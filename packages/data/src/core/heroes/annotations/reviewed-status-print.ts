@@ -1,7 +1,6 @@
-import { getIconEffect, legacyIconKindOf } from "../../../shared/dictionary/icon-effects";
+import { getIconEffect } from "../../../shared/dictionary/icon-effects";
 import type { RawCard } from "../../../shared/card-normalization";
-import { noteIcon, resolveText, type IconLookup } from "../../../shared/icons";
-import type { NormalizedIcon } from "../../../shared/schema";
+import { noteIcon, resolveText, type BuildIcon, type IconLookup } from "../../../shared/icons";
 import type { StatusEffectEntry } from "./types";
 
 export function resolveReviewedStatusPrint(
@@ -12,7 +11,7 @@ export function resolveReviewedStatusPrint(
   reasons: Set<string>,
   reviews: readonly StatusEffectEntry[],
 ) {
-  const placements = new Map<number, NormalizedIcon>();
+  const placements = new Map<number, BuildIcon>();
   const effectLines = lines.map((line, lineIndex) => {
     const segments = resolveText(line, lookup, new Set());
     for (const review of reviews) {
@@ -27,7 +26,10 @@ export function resolveReviewedStatusPrint(
           throw new Error(`${id} 核准状态图标位置漂移：${lineIndex}/${segmentIndex}`);
         }
         const original = segment.icon;
-        if (original.naming === "confirmed" || original.naming === "confirmed_rulebook") {
+        if (
+          !original.artIgnore &&
+          (original.naming === "confirmed" || original.naming === "confirmed_rulebook")
+        ) {
           if (original.key === kind) return;
           throw new Error(`${id} 核准状态与已识别图标冲突：${lineIndex}/${segmentIndex}`);
         }
@@ -47,16 +49,11 @@ export function resolveReviewedStatusPrint(
         if (position === undefined || matches.length !== 1 || placements.has(position)) {
           throw new Error(`${id} 无法唯一定位正面状态图标：${lineIndex}/${segmentIndex}`);
         }
-        const icon: NormalizedIcon = {
+        const icon: BuildIcon = {
           iconId: original.iconId,
-          in_dictionary: false,
-          status: "confirmed",
           key: kind,
-          kind: legacyIconKindOf(meaning),
-          meaning_en: meaning.display.en,
-          meaning_zh: meaning.display.zh,
-          value: null,
           naming: "confirmed",
+          artIgnore: false,
           approval: "card_position",
         };
         segments[segmentIndex] = { type: "icon", icon };

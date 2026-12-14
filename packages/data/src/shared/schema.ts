@@ -15,8 +15,8 @@ import {
   warrensMonsterProfileSchema,
 } from "../warrens/monsters/monster-rules";
 
-import { iconStatusSchema } from "./dictionary/schema";
-import { iconIdSchema, levelSchema, pageListSchema } from "./extract/common";
+import { hasIconEffect } from "./dictionary/icon-effects";
+import { levelSchema, pageListSchema } from "./extract/common";
 import { monsterStanceGroupsSchema } from "./monster-stance";
 import { STATUS_KINDS } from "./status-kinds";
 import {
@@ -28,98 +28,36 @@ import {
   healSupportSchema,
 } from "./effects";
 
-/** 可以拿来命名的只有 confirmed / confirmed_rulebook。decor 不是游戏图标。其余 标未验证。 */
-export const NAMINGS = ["confirmed", "confirmed_rulebook", "decor", "unverified"] as const;
+/** 发布层仅保留已确认语义图标与未核实占位；纯美术/排版标记（art_ignore / decor）在发布前统一过滤。 */
+export const NAMINGS = ["confirmed", "confirmed_rulebook", "unverified"] as const;
 
 export const namingSchema = z.enum(NAMINGS);
 
-const UNVERIFIED_STATUSES = new Set(["needs_review", "unsure", "unreviewed"]);
+const semanticKeySchema = z.string().regex(/^[a-z0-9_]+$/);
 
-/** 词典条目落到卡面上的结果。未收录的 iconId 也走这一结构，naming 为 unverified。 */
+/** 发布层 v2 语义图标引用：仅引用表 A（icon-effects.json）语义 key，零哈希、零重复释义。 */
 export const normalizedIconSchema = z
   .strictObject({
-    iconId: iconIdSchema,
-    in_dictionary: z.boolean(),
-    status: iconStatusSchema.nullable(),
-    key: z.string().nullable(),
-    kind: z.string().nullable(),
-    meaning_en: z.string().nullable(),
-    meaning_zh: z.string().nullable(),
-    value: z.int().nullable(),
+    key: semanticKeySchema.nullable(),
     naming: namingSchema,
-    /** 卡面限定的后续批准；不修改基础词典或其他卡的同形图标。 */
-    approval: z.literal("card_position").optional(),
+    value: z.int().optional(),
   })
   .superRefine((icon, ctx) => {
-    if (!icon.in_dictionary && icon.approval === "card_position") {
-      if (
-        icon.naming !== "confirmed" ||
-        icon.status !== "confirmed" ||
-        !icon.key ||
-        !icon.kind ||
-        !icon.meaning_en ||
-        !icon.meaning_zh
-      ) {
-        ctx.addIssue({ code: "custom", message: "卡面位置核准须提供完整语义" });
-      }
-      return;
-    }
-    if (!icon.in_dictionary) {
-      if (
-        icon.status !== null ||
-        icon.key !== null ||
-        icon.kind !== null ||
-        icon.meaning_en !== null ||
-        icon.meaning_zh !== null ||
-        icon.value !== null ||
-        icon.naming !== "unverified"
-      ) {
+    if (icon.naming === "unverified") {
+      if (icon.key !== null || icon.value !== undefined) {
         ctx.addIssue({
           code: "custom",
-          message: "词典未收录的图标只保留 iconId，并标为未验证",
-          path: ["naming"],
+          message: "未核实图标必须为 key: null 且不得携带 value",
+          path: ["key"],
         });
       }
       return;
     }
-    if (icon.status === null || icon.key === null || icon.kind === null) {
+    if (icon.key === null || !hasIconEffect(icon.key)) {
       ctx.addIssue({
         code: "custom",
-        message: "词典内的图标要带上 status、key、kind",
-        path: ["status"],
-      });
-      return;
-    }
-    if (icon.meaning_en === null || icon.meaning_zh === null) {
-      ctx.addIssue({
-        code: "custom",
-        message: "词典内的图标要带上含义字段",
-        path: ["meaning_en"],
-      });
-    }
-    const expected =
-      icon.status === "confirmed" || icon.status === "confirmed_rulebook" || icon.status === "decor"
-        ? icon.status
-        : "unverified";
-    if (icon.naming !== expected) {
-      ctx.addIssue({
-        code: "custom",
-        message: "naming 与 status 不一致",
-        path: ["naming"],
-      });
-    }
-    if (icon.key.startsWith("pending_") && icon.status !== "needs_review") {
-      ctx.addIssue({
-        code: "custom",
-        message: "pending_ key 必须标为未验证",
+        message: `已确认图标必须引用表 A 有效语义 key：${String(icon.key)}`,
         path: ["key"],
-      });
-    }
-    if (UNVERIFIED_STATUSES.has(icon.status) && icon.naming !== "unverified") {
-      ctx.addIssue({
-        code: "custom",
-        message: "needs_review / unsure / unreviewed 必须标为未验证",
-        path: ["naming"],
       });
     }
   });
@@ -458,7 +396,7 @@ const monsterShared = {
     z.strictObject({
       page: z.int().positive(),
       face: z.enum(["front", "back"]),
-      icon: normalizedIconSchema,
+      icon: normalizedIconSchema.nullable(),
     }),
   ),
   front_icons: z.array(normalizedIconSchema),
@@ -651,7 +589,7 @@ export const normalizedVirtueAfflictionCardSchema = z
 const sourcePairSchema = z.strictObject({
   parsed: z.string().min(1).nullable(),
   raw: z.string().min(1),
-  dictionary: z.literal("dictionary/icon-dictionary-v1.8.json"),
+  dictionary: z.literal("dictionary/icon-effects.json"),
 });
 
 const statsSchema = z.strictObject({
@@ -666,8 +604,7 @@ function normalizedFileSchema<
 >(category: string, cardSchema: T, sourcesSchema: S) {
   return z
     .strictObject({
-      schema: z.literal("ddbg-normalized-v0"),
-      dictionary_version: z.literal("1.8"),
+      schema: z.literal("ddbg-normalized-v2"),
       category: z.literal(category),
       sources: sourcesSchema,
       stats: statsSchema,
@@ -827,7 +764,7 @@ export type NormalizedHeroSkillCard = NormalizedHeroSkillCardBase & {
   annotation_bleed_blight_transfer?: HeroSkillRules["transfer"];
 };
 
-/** applier 输出解析：把内部旧字段就地折成 rules，schema 只校验 rules 形状。 */
+/** applier 输出解析：把内部旧字段就地折成 rules，仅校验 rules 形状（构建期允许保留 BuildIcon，发布末尾统一瘦身校验）。 */
 export function parseAnnotatedHeroSkillCard(input: unknown): NormalizedHeroSkillCard {
   const raw = input as Record<string, unknown>;
   const annotations = Object.fromEntries(
@@ -836,8 +773,10 @@ export function parseAnnotatedHeroSkillCard(input: unknown): NormalizedHeroSkill
   const rest = Object.fromEntries(
     Object.entries(raw).filter(([key]) => !key.startsWith("annotation_")),
   );
-  const parsed = normalizedHeroSkillCardSchema.parse(rest);
-  const rules = { ...(parsed.rules ?? {}) } as Record<string, unknown>;
+  const rules = { ...((rest.rules as Record<string, unknown> | undefined) ?? {}) } as Record<
+    string,
+    unknown
+  >;
   const a = annotations as Record<string, unknown>;
   const map: Record<string, string> = {
     annotation_status_effects: "statuses",
@@ -864,7 +803,8 @@ export function parseAnnotatedHeroSkillCard(input: unknown): NormalizedHeroSkill
   if (a.annotation_target_stress !== undefined) target.stress = a.annotation_target_stress;
   if (a.annotation_target_support !== undefined) target.support = a.annotation_target_support;
   if (Object.keys(target).length) rules.target = target;
-  return { ...parsed, rules } as NormalizedHeroSkillCard;
+  const parsedRules = Object.keys(rules).length ? heroSkillRulesSchema.parse(rules) : undefined;
+  return (parsedRules ? { ...rest, rules: parsedRules } : rest) as NormalizedHeroSkillCard;
 }
 
 export type NormalizedHeroSkillFile = z.infer<typeof normalizedHeroSkillFileSchema>;

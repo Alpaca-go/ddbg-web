@@ -31,8 +31,8 @@ function attachControl(
         range?.numeric === null &&
         range.text === `${base.rangeMinimum}-${base.range}`);
   const labels = new Map(card.printed_labels.map(({ label, value }) => [label, value]));
-  const expectedStances = STANCES.map(
-    (stance) => `stance_${stance}_${base.stances.includes(stance) ? "lit" : "unlit"}`,
+  const expectedStances = STANCES.filter((stance) => base.stances.includes(stance)).map(
+    (stance) => `stance_${stance}`,
   );
   if (
     card.verification.unverified ||
@@ -45,7 +45,10 @@ function attachControl(
     card.printed_labels.length !== (base.critical ? 2 : 1) ||
     labels.get("Acc") !== base.hit.threshold ||
     (base.critical ? labels.get("Crit") !== base.critical.threshold : labels.has("Crit")) ||
-    card.top_row_icons.map(({ key }) => key).join() !== expectedStances.join()
+    card.top_row_icons
+      .filter((icon) => !("artIgnore" in icon && icon.artIgnore))
+      .map(({ key }) => key)
+      .join() !== expectedStances.join()
   )
     throw new Error(card.id + " 控制技能准入与已核卡面不符");
 

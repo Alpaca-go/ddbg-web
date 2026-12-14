@@ -53,7 +53,7 @@ function setup(roll = 5, fork = false, monsterId = "monster_medium:p021") {
         stance: "aggressive",
         stanceSlots: 1,
         skillIds: [],
-        shuffleResist: enemy.resistances?.some((i) => i.key === "shuffle_resist") ?? false,
+        shuffleResist: enemy.resistances?.some((i) => i.key === "shuffle") ?? false,
       },
     ],
     areas: [

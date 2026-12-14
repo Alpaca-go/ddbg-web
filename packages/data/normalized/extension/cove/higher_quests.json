@@ -8,7 +8,7 @@
    "level": 2,
    "restPoints": 8,
    "printedLines": [
-    "{icon:e1c34ea8a2} II",
+    "II",
     "8 Deep Waters 2",
     "You have been there more than",
     "once. Yet we know little of the",
@@ -21,8 +21,8 @@
     "Always initiate battle in Curio Rooms.",
     "XP",
     "1 Xp/ 2 Rooms cleared.",
-    "{icon:af3ce426ec} 1 {icon:7608a63135} {icon:a2e7f1dd7b} 2",
-    "{icon:a488fd5ff1} 1 {icon:be78e95113} 3 {icon:2140042d06} 1"
+    "{room_dark} 1 {room_curio} 2",
+    "{room_treasure} 1 {room_lair} 3 {room_trap} 1"
    ],
    "specialRuleLines": [
     "Always initiate battle in Curio Rooms."
@@ -65,7 +65,7 @@
    "level": 2,
    "restPoints": 12,
    "printedLines": [
-    "{icon:e1c34ea8a2} II",
+    "II",
     "12 Unclean Waters 2",
     "Rancid, fetid, and obscene.",
     "That’s how the cove waters smell",
@@ -75,15 +75,15 @@
     "quickly and efficiently.",
     "SPECIAL RULES",
     "When a Hero kills a Cove",
-    "Monster they suffer 3 {icon:6a5aaf626a} 3t.",
+    "Monster they suffer 3 {blight} 3t.",
     "XP",
     "1 Xp/ Lair cleared.",
-    "{icon:af3ce426ec} 1 {icon:7608a63135} {icon:a2e7f1dd7b} 1",
-    "{icon:a488fd5ff1} 1 {icon:be78e95113} 3 {icon:2140042d06} 2"
+    "{room_dark} 1 {room_curio} 1",
+    "{room_treasure} 1 {room_lair} 3 {room_trap} 2"
    ],
    "specialRuleLines": [
     "When a Hero kills a Cove",
-    "Monster they suffer 3 {icon:6a5aaf626a} 3t."
+    "Monster they suffer 3 {blight} 3t."
    ],
    "distribution": {
     "questId": "quest:cove:p007",
@@ -123,7 +123,7 @@
    "level": 2,
    "restPoints": 12,
    "printedLines": [
-    "{icon:e1c34ea8a2} II",
+    "II",
     "12 Deep Horrors 2",
     "The madness has not yet ended,",
     "for a Uca Major plagues the",
@@ -138,8 +138,8 @@
     "from the Monster Deck.",
     "XP",
     "1 Xp/ Uca Major killed.",
-    "{icon:2efab15a07} 3 {icon:04e53fa5cc} {icon:3ee6243549} 3",
-    "{icon:af3ce426ec} 1 {icon:2140042d06} 1"
+    "{room_objective} 3 {room_empty} 3",
+    "{room_dark} 1 {room_trap} 1"
    ],
    "specialRuleLines": [
     "Objective Rooms always spawn 1",
@@ -181,7 +181,7 @@
    "level": 2,
    "restPoints": 8,
    "printedLines": [
-    "{icon:e1c34ea8a2} II",
+    "II",
     "8 The Deep Ones",
     "These horrific fish-nightmares",
     "reside deep in the cove’s rancid",
@@ -190,8 +190,8 @@
     "and brave the cove’s dangers. Find the place",
     "they live in and put them to the sword!",
     "SPECIAL RULES",
-    "Objective Rooms are Rooms {icon:0db3807e84} 2 ,",
-    "{icon:0db3807e84} 5 , {icon:0db3807e84} 6 & {icon:0db3807e84} 8 .",
+    "Objective Rooms are Rooms 2 ,",
+    "5 , 6 & 8 .",
     "Set these Rooms aside at the",
     "Dungeon start, and pick one of them",
     "at random each time you enter an",
@@ -199,12 +199,12 @@
     "Monsters in Objective Rooms.",
     "XP",
     "1 Xp/ Objective Rooms cleared.",
-    "{icon:2efab15a07} 3 {icon:04e53fa5cc} {icon:3ee6243549} 2",
-    "{icon:af3ce426ec} 2 {icon:2140042d06} 1"
+    "{room_objective} 3 {room_empty} 2",
+    "{room_dark} 2 {room_trap} 1"
    ],
    "specialRuleLines": [
-    "Objective Rooms are Rooms {icon:0db3807e84} 2 ,",
-    "{icon:0db3807e84} 5 , {icon:0db3807e84} 6 & {icon:0db3807e84} 8 .",
+    "Objective Rooms are Rooms 2 ,",
+    "5 , 6 & 8 .",
     "Set these Rooms aside at the",
     "Dungeon start, and pick one of them",
     "at random each time you enter an",
@@ -245,7 +245,7 @@
    "level": 2,
    "restPoints": 12,
    "printedLines": [
-    "{icon:e1c34ea8a2} II",
+    "II",
     "12 Eldritch Purging",
     "You have braved many dangers,",
     "but not the eldritch nightmares",
@@ -262,8 +262,8 @@
     "effects of a Curio Card.",
     "XP",
     "1 Xp/ Curio Room cleared.",
-    "{icon:af3ce426ec} 1 {icon:7608a63135} {icon:e473d2b695} 3",
-    "{icon:a488fd5ff1} 2 {icon:be78e95113} 1 {icon:2140042d06} 1"
+    "{room_dark} 1 {room_curio} 3",
+    "{room_treasure} 2 {room_lair} 1 {room_trap} 1"
    ],
    "specialRuleLines": [
     "Always initiate battle in Curio",
@@ -309,7 +309,7 @@
    "level": 3,
    "restPoints": 8,
    "printedLines": [
-    "{icon:e1c34ea8a2} III",
+    "III",
     "8 Deep Waters 3",
     "It is painful to ask, but you should",
     "head down the cove once more.",
@@ -326,8 +326,8 @@
     "effects of a Curio Card.",
     "XP",
     "1 Xp/ 2 Rooms cleared.",
-    "{icon:af3ce426ec} 1 {icon:7608a63135} {icon:a2e7f1dd7b} 2",
-    "{icon:a488fd5ff1} 1 {icon:be78e95113} 3 {icon:2140042d06} 1"
+    "{room_dark} 1 {room_curio} 2",
+    "{room_treasure} 1 {room_lair} 3 {room_trap} 1"
    ],
    "specialRuleLines": [
     "Always initiate battle in Curio",
@@ -373,7 +373,7 @@
    "level": 3,
    "restPoints": 12,
    "printedLines": [
-    "{icon:e1c34ea8a2} III",
+    "III",
     "12 Unclean Waters 3",
     "The waters are still poisonous,",
     "and even though you’ve tried",
@@ -384,15 +384,15 @@
     "from it... ever...again.",
     "SPECIAL RULES",
     "When a Hero kills a Cove",
-    "Monster they suffer 3 {icon:c491fb0b8e} 4t.",
+    "Monster they suffer 3 {blight} 4t.",
     "XP",
     "1 Xp/ Lair cleared.",
-    "{icon:af3ce426ec} 1 {icon:7608a63135} {icon:a2e7f1dd7b} 1",
-    "{icon:a488fd5ff1} 1 {icon:be78e95113} 3 {icon:2140042d06} 2"
+    "{room_dark} 1 {room_curio} 1",
+    "{room_treasure} 1 {room_lair} 3 {room_trap} 2"
    ],
    "specialRuleLines": [
     "When a Hero kills a Cove",
-    "Monster they suffer 3 {icon:c491fb0b8e} 4t."
+    "Monster they suffer 3 {blight} 4t."
    ],
    "distribution": {
     "questId": "quest:cove:p012",
@@ -432,7 +432,7 @@
    "level": 3,
    "restPoints": 8,
    "printedLines": [
-    "{icon:e1c34ea8a2} III",
+    "III",
     "8 The Deep Ones 2",
     "The most dangerous of these",
     "fish-monsters have yet to be put",
@@ -441,8 +441,8 @@
     "abominable deep ones. Make sure they never",
     "swim up to the surface for vengeance...",
     "SPECIAL RULES",
-    "Objective Rooms are Rooms {icon:0db3807e84} 2 ,",
-    "{icon:0db3807e84} 5 , {icon:0db3807e84} 6 & {icon:0db3807e84} 8 . Set these",
+    "Objective Rooms are Rooms 2 ,",
+    "5 , 6 & 8 . Set these",
     "Rooms aside at the Dungeon start,",
     "and pick one of them at random each",
     "time you enter an Objective Room.",
@@ -450,12 +450,12 @@
     "Cove Monsters in Objective Rooms.",
     "XP",
     "1 Xp/ Objective Rooms cleared.",
-    "{icon:2efab15a07} 3 {icon:04e53fa5cc} {icon:afe6664db9} 1",
-    "{icon:af3ce426ec} 2 {icon:2140042d06} 2"
+    "{room_objective} 3 {room_empty} 1",
+    "{room_dark} 2 {room_trap} 2"
    ],
    "specialRuleLines": [
-    "Objective Rooms are Rooms {icon:0db3807e84} 2 ,",
-    "{icon:0db3807e84} 5 , {icon:0db3807e84} 6 & {icon:0db3807e84} 8 . Set these",
+    "Objective Rooms are Rooms 2 ,",
+    "5 , 6 & 8 . Set these",
     "Rooms aside at the Dungeon start,",
     "and pick one of them at random each",
     "time you enter an Objective Room.",
@@ -496,7 +496,7 @@
    "level": 3,
    "restPoints": 4,
    "printedLines": [
-    "{icon:e1c34ea8a2} III",
+    "III",
     "4 The Shipwrecks",
     "Long ago, a ship filled with",
     "idols was lost ashore. Its",
@@ -507,19 +507,19 @@
     "go down to the cove’s depths and find",
     "them... and destroy them...",
     "SPECIAL RULES",
-    "Room {icon:0db3807e84} 7 is the Objective Room.",
-    "When searching in {icon:d5d738b619} Areas, rolling",
+    "Room 7 is the Objective Room.",
+    "When searching in {area_marker} Areas, rolling",
     "4-8 will give you an idol in place of",
     "the provision of your choice. Only",
     "one idol can be found per shipwreck.",
     "XP",
     "1 Xp/ Per Idol found.",
-    "{icon:2efab15a07} 3 {icon:04e53fa5cc} {icon:3ee6243549} 2",
-    "{icon:67dc216fc3} 2 {icon:a488fd5ff1} 1"
+    "{room_objective} 3 {room_empty} 2",
+    "{room_curio} 2 {room_treasure} 1"
    ],
    "specialRuleLines": [
-    "Room {icon:0db3807e84} 7 is the Objective Room.",
-    "When searching in {icon:d5d738b619} Areas, rolling",
+    "Room 7 is the Objective Room.",
+    "When searching in {area_marker} Areas, rolling",
     "4-8 will give you an idol in place of",
     "the provision of your choice. Only",
     "one idol can be found per shipwreck."
@@ -558,7 +558,7 @@
    "level": 3,
    "restPoints": null,
    "printedLines": [
-    "{icon:e1c34ea8a2} III",
+    "III",
     "- Tainted Trinkets",
     "All that glitters is not gold, some",
     "treasures bear a curse untold. These",
@@ -566,13 +566,13 @@
     "to be purified, lest we risk getting corrupted by",
     "their demonic influence. You know how...",
     "SPECIAL RULES",
-    "Objective Rooms are: {icon:0db3807e84} 1 , {icon:0db3807e84} 5 , {icon:0db3807e84} 9 .",
+    "Objective Rooms are: 1 , 5 , 9 .",
     "Each Hero gets 1 level 3 Trinket at random,",
     "those Trinkets are considered tainted. If a",
     "Hero can’t get a Trinket, they choose one",
     "of theirs to become tainted. When in an",
     "Objective Room, a Hero can spend one action",
-    "in Area {icon:9120cba1df} (this can be done only once per",
+    "in Area {area_marker} (this can be done only once per",
     "Room) to cleanse the Trinket and score one",
     "objective. Upon returning to Hamlet, each",
     "Hero with a tainted Trinket can suffer 2",
@@ -580,17 +580,17 @@
     "and shuffle it back into its respective deck.",
     "XP",
     "1 Xp/ Cleansed Trinket.",
-    "{icon:2efab15a07} 3 {icon:37173ff105} 1",
-    "{icon:af3ce426ec} 2 {icon:67dc216fc3} 1 {icon:2140042d06} 1"
+    "{room_objective} 3 {room_empty} 1",
+    "{room_dark} 2 {room_curio} 1 {room_trap} 1"
    ],
    "specialRuleLines": [
-    "Objective Rooms are: {icon:0db3807e84} 1 , {icon:0db3807e84} 5 , {icon:0db3807e84} 9 .",
+    "Objective Rooms are: 1 , 5 , 9 .",
     "Each Hero gets 1 level 3 Trinket at random,",
     "those Trinkets are considered tainted. If a",
     "Hero can’t get a Trinket, they choose one",
     "of theirs to become tainted. When in an",
     "Objective Room, a Hero can spend one action",
-    "in Area {icon:9120cba1df} (this can be done only once per",
+    "in Area {area_marker} (this can be done only once per",
     "Room) to cleanse the Trinket and score one",
     "objective. Upon returning to Hamlet, each",
     "Hero with a tainted Trinket can suffer 2",

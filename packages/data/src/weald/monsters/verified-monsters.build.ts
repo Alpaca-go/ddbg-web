@@ -26,7 +26,7 @@ export function attachVerifiedWealdMonsters(
       new Set(card.skills.map((skill) => skill.slot)).size !== attacks.length
     )
       throw new Error(`Weald 卡身份不符：${card.id}`);
-    const resistanceIcon = verifyWealdDefencePrint(card, front, profile.resistance);
+    verifyWealdDefencePrint(card, front, profile.resistance);
     const frontIcons = new Set(
       front.icons.filter((icon) => !icon.decor).map((icon) => icon.iconId),
     );
@@ -34,7 +34,7 @@ export function attachVerifiedWealdMonsters(
       ...card,
       rules: {
         ...card.rules,
-        wealdProfile: wealdMonsterProfileSchema.parse({ ...profile, resistanceIcon }),
+        wealdProfile: wealdMonsterProfileSchema.parse(profile),
       },
       dodge: profile.dodge,
       speed: profile.speed,

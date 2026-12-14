@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import normalized from "../../../normalized/corebox/room.json";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
+import { renderSemanticLines } from "../../../src/shared/icons";
 import { roomFileSchema } from "../../../src/core/rooms/room";
 import { buildRooms } from "../../../src/core/rooms/room.build";
 
@@ -20,7 +21,8 @@ it("25 张可再生，遗迹 9 / 最暗地牢 8 / Boss 8；文本图标不解释
   expect(
     file.cards.every(
       (c, i) =>
-        c.printedLines.join("\n") === raw.cards[i]!.faces.front.lines.map((l) => l.text).join("\n"),
+        c.printedLines.join("\n") ===
+        renderSemanticLines(raw.cards[i]!.faces.front.lines.map((l) => l.text)).join("\n"),
     ),
   ).toBe(true);
 });

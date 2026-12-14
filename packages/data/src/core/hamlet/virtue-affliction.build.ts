@@ -1,5 +1,10 @@
 import type { RawFile } from "../../shared/extract/raw";
-import { finishVerification, resolveLines } from "../../shared/icons";
+import {
+  finishVerification,
+  publishIcons,
+  publishNonEmptyLines,
+  resolveLines,
+} from "../../shared/icons";
 import type { IconLookup } from "../../shared/icons";
 import { virtueById } from "./virtue-rules";
 import { approvedResolveLookup } from "./approved-resolve-icons.build";
@@ -37,18 +42,19 @@ export function buildVirtues(raw: RawFile, lookup: IconLookup): NormalizedVirtue
       source_front: VIRTUE_FRONT,
       source_back: backFile,
       back_has_data: false as const,
-      lines: resolveLines(
-        card.faces.front.lines.map((line) => line.text),
-        cardLookup,
-        reasons,
+      lines: publishNonEmptyLines(
+        resolveLines(
+          card.faces.front.lines.map((line) => line.text),
+          cardLookup,
+          reasons,
+        ),
       ),
-      icons: faceIcons(card.faces.front.icons, cardLookup, reasons),
+      icons: publishIcons(faceIcons(card.faces.front.icons, cardLookup, reasons)),
       verification: finishVerification(reasons),
     };
   });
   return normalizedVirtueAfflictionFileSchema.parse({
-    schema: "ddbg-normalized-v0",
-    dictionary_version: "1.8",
+    schema: "ddbg-normalized-v2",
     category: "virtue_affliction",
     sources: {
       parsed: null,

@@ -59,7 +59,7 @@ export const diseaseCardSchema = z
     if (
       card.verification.unverified !== card.verification.reasons.length > 0 ||
       icons.some(
-        (i) => i.naming === "unverified" && !card.verification.reasons.includes(`icon:${i.iconId}`),
+        (i) => i.naming === "unverified" && !card.verification.reasons.includes("unverified_icon"),
       )
     )
       ctx.addIssue({
@@ -81,7 +81,7 @@ export const diseaseFileSchema = z
     category: z.literal("disease"),
     sources: z.strictObject({
       raw: z.literal("extract/corebox/raw/disease.json"),
-      dictionary: z.literal("dictionary/icon-dictionary-v1.8.json"),
+      dictionary: z.literal("dictionary/icon-effects.json"),
       rules: z.literal("DD_EN_COREBOX_RULES.pdf"),
     }),
     cards: z.array(diseaseCardSchema).length(11),

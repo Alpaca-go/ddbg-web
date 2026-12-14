@@ -48,13 +48,7 @@ export function readMonsterSelfStatuses(
   const header = compiled.view.stats_line ?? [];
   if (
     legacy &&
-    (header.filter((s) => s.type === "icon").length !== 1 ||
-      header.some(
-        (s) =>
-          s.type === "icon" &&
-          (s.icon.key !== "skill_number" ||
-            !["confirmed", "confirmed_rulebook"].includes(s.icon.naming)),
-      ) ||
+    (header.some((s) => s.type === "icon") ||
       header
         .filter((s) => s.type === "text")
         .map((s) => s.text)

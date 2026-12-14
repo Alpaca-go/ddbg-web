@@ -37,11 +37,10 @@ export function attachVerifiedResolveTriggers(
       .map((segment) => (segment.type === "text" ? segment.text : `{${segment.icon.key}}`))
       .join("")
       .replace(/\s+/g, "");
-    const arrow = entry.role === "virtue" ? "yellow" : "red";
     const expected =
       "fullText" in entry.printed
         ? entry.printed.fullText
-        : `${entry.name}Atthestartofyourturn:{d10}{d10}1-${entry.rollMax}{card_back_marker_${arrow}_down_arrow}${entry.printed.suffix}`;
+        : `${entry.name}Atthestartofyourturn:{d10}{d10}1-${entry.rollMax}${entry.printed.suffix}`;
     if (text !== expected) throw new Error(`意志卡完整文本 / 图标漂移：${entry.id}`);
     byId.set(entry.id, { rollMin: 1, rollMax: entry.rollMax, effect: entry.effect });
   }

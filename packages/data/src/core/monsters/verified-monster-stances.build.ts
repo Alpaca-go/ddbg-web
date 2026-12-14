@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { monsterStanceGroupsSchema } from "../../shared/monster-stance";
-import { normalizedMonsterMediumCardSchema } from "../../shared/schema";
 import type { NormalizedMonsterMediumCard } from "../../shared/schema";
 
 const entrySchema = z.strictObject({
@@ -721,10 +720,24 @@ export function attachVerifiedMonsterStances(
       JSON.stringify(card.stanceGroups) !== JSON.stringify(entry.stanceGroups)
     )
       throw new Error(`姿态映射与既有分组冲突：${entry.id}`);
+    for (const group of entry.stanceGroups) {
+      const refs =
+        "skill" in group
+          ? group.skill === null
+            ? []
+            : [group.skill]
+          : "rollTable" in group
+            ? group.rollTable.map((row) => row.skill)
+            : [];
+      for (const slot of refs) {
+        if (card.skills.filter((skill) => skill.slot === slot).length !== 1)
+          throw new Error(`姿态映射引用的技能必须唯一存在：${entry.id}#${slot}`);
+      }
+    }
   }
   const byId = new Map(approved.map((entry) => [entry.id, entry.stanceGroups]));
   return cards.map((card) => {
     const stanceGroups = byId.get(card.id);
-    return stanceGroups ? normalizedMonsterMediumCardSchema.parse({ ...card, stanceGroups }) : card;
+    return stanceGroups && "skills" in card ? { ...card, stanceGroups } : card;
   });
 }

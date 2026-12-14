@@ -1,7 +1,6 @@
 import path from "node:path";
 import { DATA_ROOT, readDataJson, writeDataFiles } from "../shared/write-files";
-import { loadIconDictionary } from "../shared/dictionary/load";
-import { createIconLookup } from "../shared/icons";
+import { createGlyphLookup } from "../shared/icons";
 import { buildWealdHigherMonsters } from "./monsters/higher-monsters.build";
 import { rawFileSchema } from "../shared/extract/raw";
 import { buildWealdLevelOneMonsters } from "./monsters/monsters.build";
@@ -47,7 +46,6 @@ export function loadNormalizedWealdLevelOneMonsters() {
     largeRaw: rawFileSchema.parse(readDataJson(`${source}/raw/monster_large.json`)),
     mediumParsed: readDataJson(`${source}/parsed/monster_medium.json`),
     largeParsed: readDataJson(`${source}/parsed/monster_large.json`),
-    dictionary: loadIconDictionary(),
   });
 }
 
@@ -69,7 +67,7 @@ export function loadNormalizedWealdHigherMonsters() {
     largeRaw: rawFileSchema.parse(readDataJson(`${source}/raw/monster_large.json`)),
     mediumParsed: readDataJson(`${source}/parsed/monster_medium.json`),
     largeParsed: readDataJson(`${source}/parsed/monster_large.json`),
-    lookup: createIconLookup(loadIconDictionary()),
+    lookup: createGlyphLookup(),
   });
 }
 

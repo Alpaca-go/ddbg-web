@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { canonicalSemanticKey } from "../../../src/shared/dictionary/icon-effects";
 import { loadGlyphMap } from "../../../src/shared/dictionary/glyph-map";
 import { loadIconDictionary } from "../../../src/shared/dictionary/load";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
@@ -48,7 +49,7 @@ describe("Cove 奇物 14 枚 hash 词典（2026-12-02，copy-key keep-hash）", 
       expect(row!.key).toBe(key);
       expect(row!.status).toBe("confirmed");
       expect(row).not.toHaveProperty("merged_into");
-      expect(lookup.resolve(iconId).key).toBe(key);
+      expect(lookup.resolve(iconId).key).toBe(canonicalSemanticKey(key));
       expect(lookup.resolve(iconId).naming).toBe("confirmed");
     }
     expect(new Set(COVE_CURIO_14.map(([id]) => id)).size).toBe(14);

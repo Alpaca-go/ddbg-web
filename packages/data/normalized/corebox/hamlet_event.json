@@ -9,26 +9,22 @@
     "page": 1
    },
    "dayBadge": {
-    "iconId": "ef839b6878",
     "printed": "2",
     "status": "confirmed"
    },
    "days": 2,
    "printedLines": [
-    "{icon:ef839b6878} 2 Supply Run",
+    "{preparation_days} 2 Supply Run",
     "‘Tis not only the Heroes but",
     "the common folk too, that",
     "offer up anything they can for",
     "the Hamlet’s common good.",
-    "Party gains +2 {icon:d712688f15}",
+    "Party gains +2 {provisions}",
     "before the next Quest."
    ],
    "effectLines": [
-    "Party gains +2 {icon:d712688f15}",
+    "Party gains +2 {provisions}",
     "before the next Quest."
-   ],
-   "effectIconIds": [
-    "d712688f15"
    ],
    "permanentlyRemoved": false,
    "runtime": "supplyRun"
@@ -41,13 +37,12 @@
     "page": 2
    },
    "dayBadge": {
-    "iconId": "ef839b6878",
     "printed": "2",
     "status": "confirmed"
    },
    "days": 2,
    "printedLines": [
-    "{icon:ef839b6878} 2 Busy Week",
+    "{preparation_days} 2 Busy Week",
     "He was nowhere to be seen. Yet",
     "one could feel his uneasy presence",
     "and hear his irritating laughter.",
@@ -58,7 +53,6 @@
     "Do not place the Caretaker",
     "anywhere this week."
    ],
-   "effectIconIds": [],
    "permanentlyRemoved": false,
    "runtime": "noCaretaker"
   },
@@ -70,26 +64,22 @@
     "page": 3
    },
    "dayBadge": {
-    "iconId": "61587999f3",
     "printed": "4",
     "status": "confirmed"
    },
    "days": 4,
    "printedLines": [
-    "{icon:61587999f3} 4 Lost Shipment",
+    "{preparation_days} 4 Lost Shipment",
     "Everyone was expecting the",
     "goods to arrive intact. But",
     "all they got was news of",
     "misfortune and loss...",
-    "Party rolls -2 {icon:d712688f15}",
+    "Party rolls -2 {provisions}",
     "before the next Quest."
    ],
    "effectLines": [
-    "Party rolls -2 {icon:d712688f15}",
+    "Party rolls -2 {provisions}",
     "before the next Quest."
-   ],
-   "effectIconIds": [
-    "d712688f15"
    ],
    "permanentlyRemoved": false,
    "runtime": "lostShipment"
@@ -102,25 +92,21 @@
     "page": 4
    },
    "dayBadge": {
-    "iconId": "1cdbcf4cc7",
     "printed": "3",
     "status": "confirmed"
    },
    "days": 3,
    "printedLines": [
-    "{icon:1cdbcf4cc7} 3 Unsettling Darkness",
+    "{preparation_days} 3 Unsettling Darkness",
     "When darkness forms shapes",
     "in the horizon making all",
     "candle lights dim. This",
     "was one such week, one of",
     "unsettling darkness...",
-    "Start at {icon:d13c8b76af} 4 next run."
+    "Start at {light} 4 next run."
    ],
    "effectLines": [
-    "Start at {icon:d13c8b76af} 4 next run."
-   ],
-   "effectIconIds": [
-    "d13c8b76af"
+    "Start at {light} 4 next run."
    ],
    "permanentlyRemoved": false,
    "runtime": "unsettlingDarkness"
@@ -133,18 +119,16 @@
     "page": 5
    },
    "dayBadge": {
-    "iconId": "1cdbcf4cc7",
     "printed": "3",
     "status": "confirmed"
    },
    "days": 3,
    "printedLines": [
-    "{icon:1cdbcf4cc7} 3 Uneventful Week",
+    "{preparation_days} 3 Uneventful Week",
     "The most exquisite news, to",
     "have a week without any..."
    ],
    "effectLines": [],
-   "effectIconIds": [],
    "permanentlyRemoved": false,
    "runtime": "none"
   },
@@ -156,13 +140,12 @@
     "page": 6
    },
    "dayBadge": {
-    "iconId": "1cdbcf4cc7",
     "printed": "3",
     "status": "confirmed"
    },
    "days": 3,
    "printedLines": [
-    "{icon:1cdbcf4cc7} 3 Labor Force",
+    "{preparation_days} 3 Labor Force",
     "Families banded together, seeking",
     "to renovate one of the Hamlet’s",
     "buildings. Their altruism a",
@@ -178,7 +161,6 @@
     "it this week. Discard this event",
     "from the deck permanently."
    ],
-   "effectIconIds": [],
    "permanentlyRemoved": true,
    "runtime": "laborForce"
   },
@@ -190,28 +172,21 @@
     "page": 7
    },
    "dayBadge": {
-    "iconId": "43aaf29bbb",
     "printed": "1",
     "status": "confirmed"
    },
    "days": 1,
    "printedLines": [
-    "{icon:43aaf29bbb} 1 Town Fair",
+    "{occupancy_pips} 1 Town Fair",
     "Happiness and revelry drive",
     "the demons away, albeit",
     "only for a short while...",
-    "{icon:7616568d52} {icon:7616568d52} {icon:7616568d52} {icon:7616568d52} : {icon:c3daa80da5} -3",
-    "and {icon:3ee34939e2} {icon:20ffe98e2d} 2 /Hero Level."
+    "{target_hero} {target_hero} {target_hero} {target_hero} : {stress} -3",
+    "and {heal} {heal} 2 /Hero Level."
    ],
    "effectLines": [
-    "{icon:7616568d52} {icon:7616568d52} {icon:7616568d52} {icon:7616568d52} : {icon:c3daa80da5} -3",
-    "and {icon:3ee34939e2} {icon:20ffe98e2d} 2 /Hero Level."
-   ],
-   "effectIconIds": [
-    "7616568d52",
-    "c3daa80da5",
-    "3ee34939e2",
-    "20ffe98e2d"
+    "{target_hero} {target_hero} {target_hero} {target_hero} : {stress} -3",
+    "and {heal} {heal} 2 /Hero Level."
    ],
    "permanentlyRemoved": false,
    "runtime": "townFair"
@@ -224,13 +199,12 @@
     "page": 8
    },
    "dayBadge": {
-    "iconId": "ef839b6878",
     "printed": "2",
     "status": "confirmed"
    },
    "days": 2,
    "printedLines": [
-    "{icon:ef839b6878} 2 Traveling Merchants",
+    "{preparation_days} 2 Traveling Merchants",
     "Distrust and hope embodied",
     "on these men’s faces. Their",
     "gain, our survival.",
@@ -247,7 +221,6 @@
     "be whichever side they want",
     "before the next Quest."
    ],
-   "effectIconIds": [],
    "permanentlyRemoved": false,
    "runtime": "travelingMerchants"
   },
@@ -259,26 +232,22 @@
     "page": 9
    },
    "dayBadge": {
-    "iconId": "ef839b6878",
     "printed": "2",
     "status": "confirmed"
    },
    "days": 2,
    "printedLines": [
-    "{icon:ef839b6878} 2 Gypsy Trail",
+    "{preparation_days} 2 Gypsy Trail",
     "Back then, the villagers sought",
     "to drive the gypsies away from",
     "their lands. Now they only pray",
     "that they stay some more...",
-    "Heroes gain +5 {icon:08a25c05cf} when",
+    "Heroes gain +5 {gold} when",
     "selling Trinkets."
    ],
    "effectLines": [
-    "Heroes gain +5 {icon:08a25c05cf} when",
+    "Heroes gain +5 {gold} when",
     "selling Trinkets."
-   ],
-   "effectIconIds": [
-    "08a25c05cf"
    ],
    "permanentlyRemoved": false,
    "runtime": "gypsyTrail"
@@ -291,26 +260,21 @@
     "page": 10
    },
    "dayBadge": {
-    "iconId": "43aaf29bbb",
     "printed": "1",
     "status": "confirmed"
    },
    "days": 1,
    "printedLines": [
-    "{icon:43aaf29bbb} 1 The Feast",
+    "{occupancy_pips} 1 The Feast",
     "A feast in commemoration of",
     "the family estate’s honor and",
     "our willingness to survive...",
     "Each Hero can choose to",
-    "fully restore either {icon:9d58d3d431} or {icon:d9009c6f91} ."
+    "fully restore either {stress} or {life} ."
    ],
    "effectLines": [
     "Each Hero can choose to",
-    "fully restore either {icon:9d58d3d431} or {icon:d9009c6f91} ."
-   ],
-   "effectIconIds": [
-    "9d58d3d431",
-    "d9009c6f91"
+    "fully restore either {stress} or {life} ."
    ],
    "permanentlyRemoved": false,
    "runtime": "feast"
@@ -323,13 +287,12 @@
     "page": 11
    },
    "dayBadge": {
-    "iconId": "1cdbcf4cc7",
     "printed": "3",
     "status": "confirmed"
    },
    "days": 3,
    "printedLines": [
-    "{icon:1cdbcf4cc7} 3 Medical Breakthrough",
+    "{preparation_days} 3 Medical Breakthrough",
     "Even maladies can be defeated",
     "by the power of the human mind.",
     "What about darkness though?",
@@ -340,7 +303,6 @@
     "Party removes a disease",
     "from a Hero."
    ],
-   "effectIconIds": [],
    "permanentlyRemoved": false,
    "runtime": "removeDisease"
   },
@@ -352,13 +314,12 @@
     "page": 12
    },
    "dayBadge": {
-    "iconId": "ef839b6878",
     "printed": "2",
     "status": "confirmed"
    },
    "days": 2,
    "printedLines": [
-    "{icon:ef839b6878} 2 Caregivers Convention",
+    "{preparation_days} 2 Caregivers Convention",
     "Open your heart to another,",
     "united under a common cause.",
     "Let your heart not falter.",
@@ -369,7 +330,6 @@
     "Each Hero can remove",
     "a Quirk for free."
    ],
-   "effectIconIds": [],
    "permanentlyRemoved": false,
    "runtime": "removeQuirks"
   },
@@ -381,13 +341,12 @@
     "page": 13
    },
    "dayBadge": {
-    "iconId": "61587999f3",
     "printed": "4",
     "status": "confirmed"
    },
    "days": 4,
    "printedLines": [
-    "{icon:61587999f3} 4 General Repairs",
+    "{preparation_days} 4 General Repairs",
     "His role is quite demanding,",
     "to keep an abandoned hamlet",
     "from falling apart...",
@@ -400,7 +359,6 @@
     "roll for another location",
     "to be blocked each day."
    ],
-   "effectIconIds": [],
    "permanentlyRemoved": false,
    "runtime": "extraBlock"
   },
@@ -412,31 +370,27 @@
     "page": 14
    },
    "dayBadge": {
-    "iconId": "1cdbcf4cc7",
     "printed": "3",
     "status": "confirmed"
    },
    "days": 3,
    "printedLines": [
-    "{icon:1cdbcf4cc7} 3 In Good Spirits",
+    "{preparation_days} 3 In Good Spirits",
     "With spirits lifted and head held",
     "high, eager and resolute, the",
     "Heroes marched to their doom...",
-    "Each Hero rolls a {icon:94bfa4dde4} , the",
+    "Each Hero rolls a {d10} , the",
     "Hero or Heroes that roll the",
     "highest gain a Virtue and",
     "place(s) their (or their) stress",
     "marker on the red side."
    ],
    "effectLines": [
-    "Each Hero rolls a {icon:94bfa4dde4} , the",
+    "Each Hero rolls a {d10} , the",
     "Hero or Heroes that roll the",
     "highest gain a Virtue and",
     "place(s) their (or their) stress",
     "marker on the red side."
-   ],
-   "effectIconIds": [
-    "94bfa4dde4"
    ],
    "permanentlyRemoved": false,
    "runtime": "inGoodSpirits"
@@ -449,13 +403,12 @@
     "page": 15
    },
    "dayBadge": {
-    "iconId": "ef839b6878",
     "printed": "2",
     "status": "confirmed"
    },
    "days": 2,
    "printedLines": [
-    "{icon:ef839b6878} 2 Guild Training",
+    "{preparation_days} 2 Guild Training",
     "The guildmaster was once a",
     "benevolent adventurer who has",
     "witnessed the death of all his",
@@ -472,7 +425,6 @@
     "Discard this event from",
     "the deck permanently."
    ],
-   "effectIconIds": [],
    "permanentlyRemoved": true,
    "runtime": "guildTraining"
   },
@@ -484,13 +436,12 @@
     "page": 16
    },
    "dayBadge": {
-    "iconId": "9d38361e87",
     "printed": "?",
     "status": "confirmed"
    },
    "days": null,
    "printedLines": [
-    "{icon:9d38361e87} ? Militia Training",
+    "{preparation_days} ? Militia Training",
     "The Hamlet’s guards train",
     "intensely. If only the Heroes could",
     "benefit from that. Alas, they’d lose",
@@ -504,7 +455,6 @@
     "one Lvl 1 Skill. If they",
     "do, 0 days. Else 3 days."
    ],
-   "effectIconIds": [],
    "permanentlyRemoved": false,
    "runtime": "militiaTraining"
   }

@@ -260,6 +260,11 @@ export function canonicalSemanticKey(key: string): string {
   return Object.hasOwn(LEGACY_SEMANTIC_KEY_ALIASES, key) ? LEGACY_SEMANTIC_KEY_ALIASES[key]! : key;
 }
 
+/** 按语义 key 严格判断是否为表 A 现行正式词条（不含过渡期旧别名）。 */
+export function hasIconEffect(key: string): boolean {
+  return getEntryMap().has(key);
+}
+
 /** 按语义 key 查询解释表条目（自动兼容过渡期旧别名）；未登记或已归入美术忽略项时返回 undefined。 */
 export function getIconEffect(key: string): IconEffectEntry | undefined {
   return getEntryMap().get(canonicalSemanticKey(key));

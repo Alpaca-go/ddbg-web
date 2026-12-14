@@ -2,9 +2,12 @@ import {
   assertCurioIconMatchesEffect,
   curioPrintedValueOfEffect,
   extractCurioEffectIcons,
-  formatCurioPrintedRow,
+  formatCurioSemanticRow,
 } from "../../shared/curios/printed-row";
-import { buildCurioEffectFromIcon } from "../../shared/dictionary/icon-effects";
+import {
+  buildCurioEffectFromIcon,
+  curioIconKeyOfEffect,
+} from "../../shared/dictionary/icon-effects";
 import type { RawFile } from "../../shared/extract/raw";
 import {
   WEALD_CURIO_FRONT,
@@ -106,13 +109,12 @@ export function buildWealdCurios(raw: RawFile) {
         )
           throw new Error(`Weald Curio 图标或数字漂移：${card.id} / ${iconId}`);
         return {
-          iconId,
-          printed: formatCurioPrintedRow(printed, iconId),
+          printed: formatCurioSemanticRow(printed, curioIconKeyOfEffect(effect)),
           effect,
           reason: null,
         };
       }),
     };
   });
-  return wealdCurioFileSchema.parse({ schema: "ddbg-curio-v1", dictionaryVersion: "1.8", cards });
+  return wealdCurioFileSchema.parse({ schema: "ddbg-curio-v1", cards });
 }

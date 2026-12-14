@@ -1,6 +1,5 @@
 import path from "node:path";
 import { DATA_ROOT, readDataJson, writeDataFiles } from "../shared/write-files";
-import { loadIconDictionary } from "../shared/dictionary/load";
 import { rawFileSchema } from "../shared/extract/raw";
 import { buildCoveBossAbilities } from "./bosses/boss-abilities.build";
 import { buildCoveBossCombatCards } from "./bosses/boss-combat-cards.build";
@@ -86,7 +85,6 @@ export function loadNormalizedCoveNormalMonsters() {
     largeRaw: rawFileSchema.parse(readDataJson(`${source}/raw/monster_large.json`)),
     mediumParsed: readDataJson(`${source}/parsed/monster_medium.json`),
     largeParsed: readDataJson(`${source}/parsed/monster_large.json`),
-    dictionary: loadIconDictionary(),
   });
 }
 
@@ -108,7 +106,6 @@ export function loadNormalizedCoveLevelOneMonsters() {
     largeRaw: rawFileSchema.parse(readDataJson(`${source}/raw/monster_large.json`)),
     mediumParsed: readDataJson(`${source}/parsed/monster_medium.json`),
     largeParsed: readDataJson(`${source}/parsed/monster_large.json`),
-    dictionary: loadIconDictionary(),
   });
 }
 
@@ -119,7 +116,6 @@ export function loadNormalizedCoveHigherMonsters() {
     largeRaw: rawFileSchema.parse(readDataJson(`${source}/raw/monster_large.json`)),
     mediumParsed: readDataJson(`${source}/parsed/monster_medium.json`),
     largeParsed: readDataJson(`${source}/parsed/monster_large.json`),
-    dictionary: loadIconDictionary(),
   });
 }
 

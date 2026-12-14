@@ -15,11 +15,11 @@ describe("逐卡核实的状态持续时间", () => {
     const raw = rawFileSchema.parse(dataFiles.readDataJson(source.skillRaw));
     const parsed = heroSkillFileSchema.parse(dataFiles.readDataJson(source.skillParsed));
     const review = cards.find((card) => card.id === "hero_skill:core:h04:p082")!;
-    const status = review.effect_lines[0]![2]!;
-    if (status.type !== "icon") throw new Error("缺少 Open Vein 状态图标");
-    const original = status.icon.iconId;
     const unseen = "0".repeat(10);
     const parsedCard = parsed.cards.find((card) => card.pages[0] === 82)!;
+    const original = [
+      ...parsedCard.effect_lines_raw[0]!.matchAll(/\{icon:([0-9a-f]{10})\}/g),
+    ][1]![1]!;
     const front = raw.cards.find((card) => card.id === parsedCard.id)!.faces.front;
     front.icons.find((icon) => icon.iconId === original)!.iconId = unseen;
     parsedCard.effect_lines_raw[0] = parsedCard.effect_lines_raw[0]!.replace(original, unseen);
@@ -32,8 +32,9 @@ describe("逐卡核实的状态持续时间", () => {
     try {
       const built = loadNormalizedCorebox().hero_skill.cards.find((card) => card.id === review.id)!;
       expect(built.verification.unverified).toBe(false);
-      expect(built.effect_lines[0]![2]).toMatchObject({
-        icon: { iconId: unseen, key: "bleed", in_dictionary: false, approval: "card_position" },
+      expect(built.effect_lines[0]![2]).toEqual({
+        type: "icon",
+        icon: { key: "bleed", naming: "confirmed" },
       });
       expect(built.rules).toEqual(review.rules);
 

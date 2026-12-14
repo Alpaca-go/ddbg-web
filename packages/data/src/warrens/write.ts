@@ -4,7 +4,6 @@ import { rawFileSchema } from "../shared/extract/raw";
 import { buildWarrensCurios } from "./curios/curio.build";
 import { buildWarrensRooms } from "./rooms/room.build";
 import { buildWarrensRoomTiles } from "./tiles/room-tile-geometry.build";
-import { loadIconDictionary } from "../shared/dictionary/load";
 import { buildWarrensNormalMonsters } from "./monsters/monsters.build";
 import { buildWarrensLevelOneQuestCards } from "./quests/quest-cards.build";
 import { buildWarrensHigherQuests } from "./quests/higher-quests.build";
@@ -60,7 +59,6 @@ export function loadNormalizedWarrensNormalMonsters() {
     largeRaw: rawFileSchema.parse(readDataJson(`${SOURCE}/raw/monster_large.json`)),
     mediumParsed: readDataJson(`${SOURCE}/parsed/monster_medium.json`),
     largeParsed: readDataJson(`${SOURCE}/parsed/monster_large.json`),
-    dictionary: loadIconDictionary(),
   });
 }
 

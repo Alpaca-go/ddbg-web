@@ -1,15 +1,13 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
-import { iconDictionarySchema } from "../../../src/shared/dictionary/schema";
 import { diseaseFileSchema } from "../../../src/core/hamlet/disease";
 import { buildDiseases } from "../../../src/core/hamlet/disease.build";
 import { loadNormalizedCorebox } from "../../../src/core/write";
 const read = (file: string) =>
   JSON.parse(readFileSync(new URL(`../../../${file}`, import.meta.url), "utf8"));
 const raw = rawFileSchema.parse(read("extract/corebox/raw/disease.json"));
-const dictionary = iconDictionarySchema.parse(read("dictionary/icon-dictionary-v1.8.json"));
-const built = buildDiseases(raw, dictionary);
+const built = buildDiseases(raw);
 it("完整 11 张疾病目录锁定触发、效果参数与印刷页", () => {
   expect(built.cards.map((c) => [c.name, c.rule.trigger, c.rule.effects])).toEqual([
     [
@@ -60,25 +58,21 @@ it("完整 11 张疾病目录锁定触发、效果参数与印刷页", () => {
     Array.from({ length: 11 }, () => ["trigger", "effects"]),
   );
 });
-it("不命名未知卡面图标、不清验证原因；可再生 JSON 与管线一致", () => {
-  const before = structuredClone({ raw, dictionary });
-  expect(built.cards[0]!.verification.unverified).toBe(true);
-  const unknownIconId = raw.cards[0]!.faces.front.icons[3]!.iconId;
-  expect(built.cards[0]!.icons.find((i) => i.iconId === unknownIconId)).toMatchObject({
-    naming: "unverified",
-    key: `unknown_${unknownIconId}`,
-  });
-  expect(buildDiseases(raw, dictionary)).toEqual(built);
+it("表 B 完整确认后不再含未核实图标；可再生 JSON 与管线一致", () => {
+  const before = structuredClone(raw);
+  expect(built.cards.every((c) => !c.verification.unverified)).toBe(true);
+  expect(built.cards[0]!.icons.every((i) => i.naming === "confirmed" && i.key !== null)).toBe(true);
+  expect(buildDiseases(raw)).toEqual(built);
   expect(loadNormalizedCorebox().disease).toEqual(built);
   expect(read("normalized/corebox/disease.json")).toEqual(built);
-  expect({ raw, dictionary }).toEqual(before);
+  expect(raw).toEqual(before);
 });
 it("缺牌、重复牌、假身份 / 数值 / 旧来源字段及原始来源漂移都拒绝", () => {
   for (const bad of [
     {
       ...built,
       cards: built.cards.map((c, i) =>
-        i === 0 ? { ...c, verification: { unverified: false, reasons: [] } } : c,
+        i === 0 ? { ...c, verification: { unverified: true, reasons: [] } } : c,
       ),
     },
     { ...built, cards: built.cards.slice(1) },
@@ -107,6 +101,6 @@ it("缺牌、重复牌、假身份 / 数值 / 旧来源字段及原始来源漂�
     expect(diseaseFileSchema.safeParse(bad).success).toBe(false);
   const changed = structuredClone(raw);
   changed.cards[0]!.faces.front.lines[0]!.text = "wrong";
-  expect(() => buildDiseases(changed, dictionary)).toThrow("身份漂移");
-  expect(() => buildDiseases({ ...raw, cards: raw.cards.slice(1) }, dictionary)).toThrow("11 张");
+  expect(() => buildDiseases(changed)).toThrow("身份漂移");
+  expect(() => buildDiseases({ ...raw, cards: raw.cards.slice(1) })).toThrow("11 张");
 });

@@ -7,7 +7,6 @@ export function readLegacyNecromancerSkill(view: HeroSkillCardView): HeroSkillCa
   const push = entry?.effects?.find((effect) => effect.type === "shuffle");
   if (!entry || !push || !entry.summonName) return null;
   const pressure = entry.effects?.find((effect) => effect.type === "stress");
-  const includesSelfPlate = entry.level !== 1 && entry.slot === 2;
   const summon = entry.summonName.replace(/\s/g, "");
   if (view.verification.unverified || view.effect_lines.length !== (pressure ? 2 : 1)) return null;
   const line = view.effect_lines[0]!;
@@ -17,7 +16,7 @@ export function readLegacyNecromancerSkill(view: HeroSkillCardView): HeroSkillCa
     .replace(/\s/g, "");
   if (
     signature !==
-      `{self_effects}${includesSelfPlate ? "{self_plate}" : ""}Self{shuffle}Push${push.distance}{target_effects}{summon}${summon}` ||
+      `{self_effects}Self{shuffle}Push${push.distance}{target_effects}{summon}${summon}` ||
     view.effect_lines
       .flat()
       .some(
@@ -26,9 +25,7 @@ export function readLegacyNecromancerSkill(view: HeroSkillCardView): HeroSkillCa
   )
     return null;
   const target = line.findIndex((s) => s.type === "icon" && s.icon.key === "target_effects");
-  const self = line
-    .slice(0, target)
-    .filter((s) => s.type !== "icon" || s.icon.key !== "self_plate");
+  const self = line.slice(0, target);
   if (pressure) {
     const stress = view.effect_lines[1]!;
     if (

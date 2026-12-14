@@ -1,11 +1,14 @@
-import { curioPrintedValueOfEffect, formatCurioPrintedRow } from "../../shared/curios/printed-row";
+import {
+  curioPrintedValueOfEffect,
+  formatCurioPrintedRow,
+  formatCurioSemanticRow,
+} from "../../shared/curios/printed-row";
+import { resolveGlyphEffect } from "../../shared/dictionary/glyph-map";
 import {
   buildCurioEffectFromIcon,
-  canonicalSemanticKey,
   curioIconKeyOfEffect,
 } from "../../shared/dictionary/icon-effects";
 import type { RawFile } from "../../shared/extract/raw";
-import type { IconDictionary } from "../../shared/dictionary/schema";
 import { CURIO_FRONT, CURIO_BACK, curioFileSchema } from "../../shared/curios/curio";
 import type { CurioEffect } from "../../shared/curios/curio";
 
@@ -83,10 +86,9 @@ function extractEffectRows(face: RawFace, cardId: string, rowCount: number) {
 function printedEffect(effect: CurioEffect): { key: string; value: string } {
   return { key: curioIconKeyOfEffect(effect), value: curioPrintedValueOfEffect(effect) };
 }
-export function buildCurios(raw: RawFile, dictionary: IconDictionary) {
+export function buildCurios(raw: RawFile) {
   if (raw.category !== "curio" || raw.cards.length !== 24)
     throw new Error("需要完整核心盒 Curio raw");
-  const lookup = new Map(dictionary.icons.map((i) => [i.iconId, i]));
   const cards = raw.cards.map((c) => {
     const f = c.faces.front;
     if (f.file !== CURIO_FRONT || c.faces.back?.file !== CURIO_BACK || c.copies !== 1)
@@ -108,7 +110,7 @@ export function buildCurios(raw: RawFile, dictionary: IconDictionary) {
       rows: extractEffectRows(f, c.id, effects.length).map(({ icon, texts }, index) => {
         const effect = effects[index]!;
         const { key, value } = printedEffect(effect);
-        const printed = formatCurioPrintedRow(value, icon.iconId);
+        const rawPrinted = formatCurioPrintedRow(value, icon.iconId);
         const extracted = [
           { x: icon.bbox[0], text: `{icon:${icon.iconId}}` },
           ...texts.map((span) => ({ x: span.bbox[0], text: span.t.trim() })),
@@ -116,16 +118,21 @@ export function buildCurios(raw: RawFile, dictionary: IconDictionary) {
           .sort((a, b) => a.x - b.x)
           .map(({ text }) => text)
           .join(" ");
-        if (extracted !== printed) throw new Error(`${c.id} 第 ${index + 1} 行印刷数字或位置漂移`);
-        const known = lookup.get(icon.iconId);
-        const knownKey = known ? canonicalSemanticKey(known.key) : null;
+        if (extracted !== rawPrinted)
+          throw new Error(`${c.id} 第 ${index + 1} 行印刷数字或位置漂移`);
+        const resolved = resolveGlyphEffect(icon.iconId);
+        const knownKey = resolved.kind === "semantic" ? resolved.effect.key : null;
         const reason =
-          known && knownKey && !known.key.startsWith("unknown_") && knownKey !== key
+          knownKey && knownKey !== key
             ? `图样语义与第 ${index + 1} 行不符（预期 ${key}，提取为 ${knownKey}）`
             : null;
-        return { iconId: icon.iconId, printed, effect: reason ? null : effect, reason };
+        const printed = formatCurioSemanticRow(
+          value,
+          reason ? (knownKey ?? "unverified_icon") : key,
+        );
+        return { printed, effect: reason ? null : effect, reason };
       }),
     };
   });
-  return curioFileSchema.parse({ schema: "ddbg-curio-v1", dictionaryVersion: "1.8", cards });
+  return curioFileSchema.parse({ schema: "ddbg-curio-v1", cards });
 }

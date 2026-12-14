@@ -111,7 +111,7 @@
    "specialRuleLines": [
     "Fill the rest of the Room slots",
     "with random Rooms. Spawn",
-    "only {icon:e933aa63f0} Monsters in Lairs."
+    "only {unverified_icon} Monsters in Lairs."
    ],
    "distribution": {
     "counts": [
@@ -143,8 +143,8 @@
     "page": 9
    },
    "specialRuleLines": [
-    "Objective Rooms are Rooms {icon:497092fe1f} 1 ,",
-    "{icon:497092fe1f} 3 & {icon:497092fe1f} 6 . Upon entering,",
+    "Objective Rooms are Rooms {unverified_icon} 1 ,",
+    "3 & {unverified_icon} 6 . Upon entering,",
     "randomly choose one and",
     "discard it once secured. Spawn",
     "3 Rabid Gnashers there."
@@ -203,7 +203,7 @@
     "of their normal Loot. When returning",
     "to the Hamlet and gaining Xp for the",
     "Provisions you brought back, you’ll also",
-    "gain the 1 {icon:aeb7ab28d8} per Provision as normal."
+    "gain the 1 {unverified_icon} per Provision as normal."
    ],
    "distribution": {
     "counts": [
@@ -259,9 +259,9 @@
     "page": 11
    },
    "specialRuleLines": [
-    "Objective Room is always room {icon:497092fe1f} 5 . A",
-    "Hero must spend an action and a {icon:e53a881e84} when in",
-    "Area {icon:401040514c} to set the oak ablaze. Heroes must",
+    "Objective Room is always room {unverified_icon} 5 . A",
+    "Hero must spend an action and a {unverified_icon} when in",
+    "Area {unverified_icon} to set the oak ablaze. Heroes must",
     "wait until the end of the next round for the",
     "oak to burn. This means it cannot be done",
     "during round 4. At the end of the round that",
@@ -372,8 +372,8 @@
     "page": 13
    },
    "specialRuleLines": [
-    "When you spawn a {icon:e933aa63f0} Monster in",
-    "Battle, all Heroes suffer 1 {icon:7edb8f71f4} 2t."
+    "When you spawn a {unverified_icon} Monster in",
+    "Battle, all Heroes suffer 1 {unverified_icon} 2t."
    ],
    "distribution": {
     "counts": [
@@ -422,7 +422,7 @@
    },
    "specialRuleLines": [
     "When a Monster in a Lair is killed,",
-    "all Heroes suffer 2 {icon:7edb8f71f4} 2t, 2 {icon:49485b465b} 2t."
+    "all Heroes suffer 2 {unverified_icon} 2t, 2 {unverified_icon} 2t."
    ],
    "distribution": {
     "counts": [
@@ -474,7 +474,7 @@
    },
    "specialRuleLines": [
     "At the start of each Battle",
-    "round, Heroes suffer {icon:800cca21c7} +1."
+    "round, Heroes suffer {unverified_icon} +1."
    ],
    "distribution": {
     "counts": [

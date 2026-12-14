@@ -1,7 +1,5 @@
-import { iconDictionarySchema } from "../../../../data/src/shared/dictionary/schema";
 import { expect, it } from "vitest";
 import events from "../../../../data/normalized/corebox/hamlet_event.json";
-import dictionary from "../../../../data/dictionary/icon-dictionary-v1.8.json";
 import { hamletEventFileSchema } from "../../../../data/src/core/hamlet/hamlet-event";
 import { buildHamletEvents } from "../../../../data/src/core/hamlet/hamlet-event.build";
 import raw from "../../../../data/extract/corebox/raw/hamlet_event.json";
@@ -54,15 +52,12 @@ function firstEvent(seed: number) {
 const seedFor = (id: string) =>
   Array.from({ length: 300 }, (_, i) => i + 1).find((seed) => firstEvent(seed) === id)!;
 it("完整 16 张事件保留原文并按卡位校验准备天数", () => {
-  expect(
-    buildHamletEvents(rawFileSchema.parse(raw), iconDictionarySchema.parse(dictionary)),
-  ).toEqual(events);
+  expect(buildHamletEvents(rawFileSchema.parse(raw))).toEqual(events);
   expect(cards.map((c) => c.days)).toEqual([2, 2, 4, 3, 3, 3, 1, 2, 2, 1, 3, 2, 4, 3, 2, null]);
   expect(cards.filter((c) => c.permanentlyRemoved).map((c) => c.source.page)).toEqual([6, 15]);
   expect(cards.filter((c) => c.runtime !== "unimplemented").map((c) => c.source.page)).toEqual([
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
   ]);
-  expect(dictionary.icons.find((c) => c.rank === 324)!.key).toBe("occupancy_pips");
   expect(hamletEventFileSchema.safeParse({ ...events, cards: cards.slice(1) }).success).toBe(false);
 });
 it("同位置的新徽记和补给骰图样沿用已核准规则", () => {
@@ -78,12 +73,11 @@ it("同位置的新徽记和补给骰图样沿用已核准规则", () => {
       line.text,
     ),
   }));
-  const rebuilt = buildHamletEvents(changed, iconDictionarySchema.parse(dictionary)).cards[0]!;
+  const rebuilt = buildHamletEvents(changed).cards[0]!;
   expect(rebuilt).toMatchObject({
     days: 2,
     runtime: "supplyRun",
-    dayBadge: { iconId: aliases[0] },
-    effectIconIds: [aliases[1]],
+    dayBadge: { printed: "2", status: "confirmed" },
   });
 });
 

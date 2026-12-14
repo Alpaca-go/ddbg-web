@@ -6,8 +6,15 @@ import { z } from "zod";
 import type { RawFile } from "../../shared/extract/raw";
 import { normalizedIconSchema, verificationSchema } from "../../shared/schema";
 import { canonicalSemanticKey } from "../../shared/dictionary/icon-effects";
-import { createIconLookup, finishVerification, noteIcon, resolveLines } from "../../shared/icons";
-import type { IconDictionary } from "../../shared/dictionary/schema";
+import {
+  createGlyphLookup,
+  finishVerification,
+  noteIcon,
+  publishIcons,
+  renderSemanticLines,
+  resolveLines,
+  type IconLookup,
+} from "../../shared/icons";
 import { buildHigherHeroDefence } from "./hero-higher-defence.build";
 import { readHigherHeroDefence } from "./hero-higher-defence";
 import { heroStatId } from "./hero-registry";
@@ -64,8 +71,7 @@ export const normalizedHeroStatCardSchema = coreHeroStatAttributesSchema
       card.verification.unverified !== card.verification.reasons.length > 0 ||
       card.icons.some(
         (icon) =>
-          icon.naming === "unverified" &&
-          !card.verification.reasons.includes(`icon:${icon.iconId}`),
+          icon.naming === "unverified" && !card.verification.reasons.includes("unverified_icon"),
       )
     )
       ctx.addIssue({ code: "custom", message: "未确认图标必须保留整卡未验证原因" });
@@ -75,13 +81,12 @@ export type NormalizedHeroStatCard = z.infer<typeof normalizedHeroStatCardSchema
 
 const coreHeroStatFileSchema = z
   .strictObject({
-    schema: z.literal("ddbg-normalized-v0"),
-    dictionary_version: z.literal("1.8"),
+    schema: z.literal("ddbg-normalized-v2"),
     category: z.literal("hero_stat"),
     sources: z.strictObject({
       parsed: z.null(),
       raw: z.literal("extract/corebox/raw/hero_stat.json"),
-      dictionary: z.literal("dictionary/icon-dictionary-v1.8.json"),
+      dictionary: z.literal("dictionary/icon-effects.json"),
     }),
     cards: z.array(normalizedHeroStatCardSchema),
   })
@@ -90,14 +95,13 @@ const coreHeroStatFileSchema = z
       ctx.addIssue({ code: "custom", message: "英雄属性 raw id + face 重复" });
   });
 
-/** 获批属性单独入库，其他图标仍由词典决定验证状态；纯函数，不修改 raw / 词典。 */
+/** 获批属性单独入库，其他图标仍由表 B + 表 A 决定验证状态；纯函数，不修改 raw。 */
 export function buildHeroStats(
   raw: RawFile,
-  dictionary: IconDictionary,
+  dictionaryLookup: IconLookup = createGlyphLookup(),
   approved: readonly (typeof approvedHeroStats)[number][] = approvedHeroStats,
 ): z.infer<typeof coreHeroStatFileSchema> {
   if (raw.category !== "hero_stat" || raw.kind !== "card") throw new Error("英雄属性来源类别错误");
-  const dictionaryLookup = createIconLookup(dictionary);
   const cards = approved.map(({ attributeIcons, ...entry }) => {
     const attributes = coreHeroStatAttributesSchema.parse(entry);
     const sources = raw.cards.filter((card) => card.id === attributes.rawId);
@@ -124,13 +128,15 @@ export function buildHeroStats(
       lookup,
       reasons,
     );
-    const icons = face.icons
-      .filter((placement) => !placement.decor)
-      .map((placement) => {
-        const icon = lookup.resolve(placement.iconId);
-        noteIcon(icon, reasons);
-        return icon;
-      });
+    const icons = publishIcons(
+      face.icons
+        .filter((placement) => !placement.decor)
+        .map((placement) => {
+          const icon = lookup.resolve(placement.iconId);
+          noteIcon(icon, reasons);
+          return icon;
+        }),
+    );
     const defence = approvedHeroConditionDefences[`${attributes.rawId}:${attributes.face}`];
     const defenceKey = defence?.kind ?? (attributes.name === "ARBALEST" ? "shuffle" : undefined);
     const buffReviewed =
@@ -193,19 +199,21 @@ export function buildHeroStats(
       source: { file: face.file, page: face.page },
       attributesVerified: true,
       ...(Object.keys(rules).length ? { rules } : {}),
-      lines: face.lines.map((line) => line.text),
+      lines: renderSemanticLines(
+        face.lines.map((line) => line.text),
+        lookup,
+      ),
       icons,
       verification: finishVerification(reasons),
     });
   });
   const file = coreHeroStatFileSchema.parse({
-    schema: "ddbg-normalized-v0",
-    dictionary_version: "1.8",
+    schema: "ddbg-normalized-v2",
     category: "hero_stat",
     sources: {
       parsed: null,
       raw: "extract/corebox/raw/hero_stat.json",
-      dictionary: "dictionary/icon-dictionary-v1.8.json",
+      dictionary: "dictionary/icon-effects.json",
     },
     cards,
   });

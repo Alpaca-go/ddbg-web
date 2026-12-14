@@ -2,14 +2,12 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { resolveGlyphEffect } from "../../../src/shared/dictionary/glyph-map";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
-import { iconDictionarySchema } from "../../../src/shared/dictionary/schema";
 import { buildHeroStats } from "../../../src/core/heroes/hero-stat.build";
 
 const json = (path: string) =>
   JSON.parse(readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8"));
 const raw = rawFileSchema.parse(json("extract/corebox/raw/hero_stat.json"));
-const dictionary = iconDictionarySchema.parse(json("dictionary/icon-dictionary-v1.8.json"));
-const built = buildHeroStats(raw, dictionary);
+const built = buildHeroStats(raw);
 const isSemanticKey = (iconId: string, key: string) => {
   const resolved = resolveGlyphEffect(iconId);
   return resolved.kind === "semantic" && resolved.effect.key === key;
@@ -81,12 +79,9 @@ it("印刷raw六面Life/Dodge/Speed与身份交叉核实后六面入库且attrib
   expect(built.cards.filter((c) => c.name === "JESTER")).toHaveLength(3);
 });
 
-it("三枚限定图标保持词典unreviewed；左右栏与印刷一致；Jester同hash不入库", () => {
+it("三枚限定图标已在表 B 确认；左右栏与印刷一致", () => {
   for (const iconId of LIMITED_ICONS) {
-    expect(dictionary.icons.find((i) => i.iconId === iconId)).toMatchObject({
-      status: "unreviewed",
-      key: `unknown_${iconId}`,
-    });
+    expect(resolveGlyphEffect(iconId).kind).toBe("semantic");
   }
   expect(face("hero_stat:p011", "front").icons.some((i) => i.iconId === P011_DEBUFF)).toBe(true);
   const defence: ReadonlyArray<readonly [string, "front" | "back", readonly string[]]> = [

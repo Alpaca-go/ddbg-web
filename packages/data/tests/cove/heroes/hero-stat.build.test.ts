@@ -2,7 +2,6 @@ import { expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { iconDictionarySchema } from "../../../src/shared/dictionary/schema";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import {
   approvedCoveHeroStats,
@@ -15,10 +14,9 @@ const DATA_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..
 const json = (rel: string) => JSON.parse(readFileSync(path.join(DATA_ROOT, rel), "utf8"));
 
 const raw = rawFileSchema.parse(json("extract/extension/cove/raw/hero_stat.json"));
-const dictionary = iconDictionarySchema.parse(json("dictionary/icon-dictionary-v1.8.json"));
 
 it("Cove：六面获批 STAT 与 raw 一致", () => {
-  const built = buildCoveHeroStats(raw, dictionary);
+  const built = buildCoveHeroStats(raw);
   expect(built).toHaveLength(approvedCoveHeroStats.length);
   const cases: [string, number, number, number, number][] = [
     ["hero_stat:cove:h13:p026:front", 1, 12, 2, 2],

@@ -3,7 +3,7 @@
  "category": "disease",
  "sources": {
   "raw": "extract/corebox/raw/disease.json",
-  "dictionary": "dictionary/icon-dictionary-v1.8.json",
+  "dictionary": "dictionary/icon-effects.json",
   "rules": "DD_EN_COREBOX_RULES.pdf"
  },
  "cards": [
@@ -27,33 +27,8 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "5f34280843",
-       "in_dictionary": true,
-       "status": "unreviewed",
-       "key": "unknown_5f34280843",
-       "kind": "",
-       "meaning_en": "",
-       "meaning_zh": "",
-       "value": null,
-       "naming": "unverified"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "ddb1074c57",
-       "in_dictionary": true,
-       "status": "unreviewed",
-       "key": "unknown_ddb1074c57",
-       "kind": "",
-       "meaning_en": "",
-       "meaning_zh": "",
-       "value": null,
-       "naming": "unverified"
+       "key": "blight",
+       "naming": "confirmed"
       }
      }
     ],
@@ -65,15 +40,8 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "59cefe7f08",
-       "in_dictionary": true,
-       "status": "unreviewed",
-       "key": "unknown_59cefe7f08",
-       "kind": "",
-       "meaning_en": "",
-       "meaning_zh": "",
-       "value": null,
-       "naming": "unverified"
+       "key": "blight",
+       "naming": "confirmed"
       }
      },
      {
@@ -85,15 +53,8 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "e5fd164ffd",
-       "in_dictionary": true,
-       "status": "unreviewed",
-       "key": "unknown_e5fd164ffd",
-       "kind": "",
-       "meaning_en": "",
-       "meaning_zh": "",
-       "value": null,
-       "naming": "unverified"
+       "key": "wound",
+       "naming": "confirmed"
       }
      },
      {
@@ -103,15 +64,8 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "b8913b788c",
-       "in_dictionary": true,
-       "status": "unreviewed",
-       "key": "unknown_b8913b788c",
-       "kind": "",
-       "meaning_en": "",
-       "meaning_zh": "",
-       "value": null,
-       "naming": "unverified"
+       "key": "wound",
+       "naming": "confirmed"
       }
      },
      {
@@ -122,70 +76,25 @@
    ],
    "icons": [
     {
-     "iconId": "5f34280843",
-     "in_dictionary": true,
-     "status": "unreviewed",
-     "key": "unknown_5f34280843",
-     "kind": "",
-     "meaning_en": "",
-     "meaning_zh": "",
-     "value": null,
-     "naming": "unverified"
+     "key": "blight",
+     "naming": "confirmed"
     },
     {
-     "iconId": "ddb1074c57",
-     "in_dictionary": true,
-     "status": "unreviewed",
-     "key": "unknown_ddb1074c57",
-     "kind": "",
-     "meaning_en": "",
-     "meaning_zh": "",
-     "value": null,
-     "naming": "unverified"
+     "key": "blight",
+     "naming": "confirmed"
     },
     {
-     "iconId": "59cefe7f08",
-     "in_dictionary": true,
-     "status": "unreviewed",
-     "key": "unknown_59cefe7f08",
-     "kind": "",
-     "meaning_en": "",
-     "meaning_zh": "",
-     "value": null,
-     "naming": "unverified"
+     "key": "wound",
+     "naming": "confirmed"
     },
     {
-     "iconId": "e5fd164ffd",
-     "in_dictionary": true,
-     "status": "unreviewed",
-     "key": "unknown_e5fd164ffd",
-     "kind": "",
-     "meaning_en": "",
-     "meaning_zh": "",
-     "value": null,
-     "naming": "unverified"
-    },
-    {
-     "iconId": "b8913b788c",
-     "in_dictionary": true,
-     "status": "unreviewed",
-     "key": "unknown_b8913b788c",
-     "kind": "",
-     "meaning_en": "",
-     "meaning_zh": "",
-     "value": null,
-     "naming": "unverified"
+     "key": "wound",
+     "naming": "confirmed"
     }
    ],
    "verification": {
-    "unverified": true,
-    "reasons": [
-     "icon:59cefe7f08",
-     "icon:5f34280843",
-     "icon:b8913b788c",
-     "icon:ddb1074c57",
-     "icon:e5fd164ffd"
-    ]
+    "unverified": false,
+    "reasons": []
    },
    "rule": {
     "trigger": "blightToApply",
@@ -224,14 +133,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "6e68b2add8",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "food",
-       "kind": "other",
-       "meaning_en": "Food (provision)",
-       "meaning_zh": "食物（补给）",
-       "value": null,
        "naming": "confirmed"
       }
      }
@@ -240,14 +142,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "6e68b2add8",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "food",
-       "kind": "other",
-       "meaning_en": "Food (provision)",
-       "meaning_zh": "食物（补给）",
-       "value": null,
        "naming": "confirmed"
       }
      }
@@ -256,14 +151,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "33b2d5bc22",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "stress",
-       "kind": "stress",
-       "meaning_en": "Stress (parchment cards)",
-       "meaning_zh": "压力（羊皮纸卡）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -275,36 +163,15 @@
    ],
    "icons": [
     {
-     "iconId": "6e68b2add8",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "food",
-     "kind": "other",
-     "meaning_en": "Food (provision)",
-     "meaning_zh": "食物（补给）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "6e68b2add8",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "food",
-     "kind": "other",
-     "meaning_en": "Food (provision)",
-     "meaning_zh": "食物（补给）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
     }
    ],
@@ -389,53 +256,14 @@
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "999538a901",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "dbe7e40350",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     }
-    ],
-    [
-     {
       "type": "text",
       "text": "1 "
      },
      {
       "type": "icon",
       "icon": {
-       "iconId": "b67c3cefe7",
-       "in_dictionary": true,
-       "status": "unreviewed",
-       "key": "unknown_b67c3cefe7",
-       "kind": "",
-       "meaning_en": "",
-       "meaning_zh": "",
-       "value": null,
-       "naming": "unverified"
+       "key": "bleed",
+       "naming": "confirmed"
       }
      },
      {
@@ -447,15 +275,8 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "e5fd164ffd",
-       "in_dictionary": true,
-       "status": "unreviewed",
-       "key": "unknown_e5fd164ffd",
-       "kind": "",
-       "meaning_en": "",
-       "meaning_zh": "",
-       "value": null,
-       "naming": "unverified"
+       "key": "wound",
+       "naming": "confirmed"
       }
      },
      {
@@ -465,15 +286,8 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "b8913b788c",
-       "in_dictionary": true,
-       "status": "unreviewed",
-       "key": "unknown_b8913b788c",
-       "kind": "",
-       "meaning_en": "",
-       "meaning_zh": "",
-       "value": null,
-       "naming": "unverified"
+       "key": "wound",
+       "naming": "confirmed"
       }
      },
      {
@@ -484,79 +298,25 @@
    ],
    "icons": [
     {
-     "iconId": "c43c46e6de",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "bleed",
-     "kind": "status",
-     "meaning_en": "Bleed",
-     "meaning_zh": "流血",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "999538a901",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
+     "key": "bleed",
+     "naming": "confirmed"
     },
     {
-     "iconId": "dbe7e40350",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
+     "key": "wound",
+     "naming": "confirmed"
     },
     {
-     "iconId": "b67c3cefe7",
-     "in_dictionary": true,
-     "status": "unreviewed",
-     "key": "unknown_b67c3cefe7",
-     "kind": "",
-     "meaning_en": "",
-     "meaning_zh": "",
-     "value": null,
-     "naming": "unverified"
-    },
-    {
-     "iconId": "e5fd164ffd",
-     "in_dictionary": true,
-     "status": "unreviewed",
-     "key": "unknown_e5fd164ffd",
-     "kind": "",
-     "meaning_en": "",
-     "meaning_zh": "",
-     "value": null,
-     "naming": "unverified"
-    },
-    {
-     "iconId": "b8913b788c",
-     "in_dictionary": true,
-     "status": "unreviewed",
-     "key": "unknown_b8913b788c",
-     "kind": "",
-     "meaning_en": "",
-     "meaning_zh": "",
-     "value": null,
-     "naming": "unverified"
+     "key": "wound",
+     "naming": "confirmed"
     }
    ],
    "verification": {
-    "unverified": true,
-    "reasons": [
-     "icon:b67c3cefe7",
-     "icon:b8913b788c",
-     "icon:e5fd164ffd"
-    ]
+    "unverified": false,
+    "reasons": []
    },
    "rule": {
     "trigger": "bleedToApply",
@@ -595,14 +355,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "4648c9e5ec",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "speed",
-       "kind": "other",
-       "meaning_en": "Speed (movement)",
-       "meaning_zh": "速度（移动）",
-       "value": null,
        "naming": "confirmed"
       }
      }
@@ -611,15 +364,8 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "202a92746e",
-       "in_dictionary": true,
-       "status": "unreviewed",
-       "key": "unknown_202a92746e",
-       "kind": "",
-       "meaning_en": "",
-       "meaning_zh": "",
-       "value": null,
-       "naming": "unverified"
+       "key": "wound",
+       "naming": "confirmed"
       }
      },
      {
@@ -630,33 +376,17 @@
    ],
    "icons": [
     {
-     "iconId": "4648c9e5ec",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "speed",
-     "kind": "other",
-     "meaning_en": "Speed (movement)",
-     "meaning_zh": "速度（移动）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "202a92746e",
-     "in_dictionary": true,
-     "status": "unreviewed",
-     "key": "unknown_202a92746e",
-     "kind": "",
-     "meaning_en": "",
-     "meaning_zh": "",
-     "value": null,
-     "naming": "unverified"
+     "key": "wound",
+     "naming": "confirmed"
     }
    ],
    "verification": {
-    "unverified": true,
-    "reasons": [
-     "icon:202a92746e"
-    ]
+    "unverified": false,
+    "reasons": []
    },
    "rule": {
     "trigger": "moveAction",
@@ -689,15 +419,8 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "151dbc7818",
-       "in_dictionary": true,
-       "status": "unreviewed",
-       "key": "unknown_151dbc7818",
-       "kind": "",
-       "meaning_en": "",
-       "meaning_zh": "",
-       "value": null,
-       "naming": "unverified"
+       "key": "damage",
+       "naming": "confirmed"
       }
      },
      {
@@ -709,15 +432,8 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "202a92746e",
-       "in_dictionary": true,
-       "status": "unreviewed",
-       "key": "unknown_202a92746e",
-       "kind": "",
-       "meaning_en": "",
-       "meaning_zh": "",
-       "value": null,
-       "naming": "unverified"
+       "key": "wound",
+       "naming": "confirmed"
       }
      },
      {
@@ -728,34 +444,17 @@
    ],
    "icons": [
     {
-     "iconId": "151dbc7818",
-     "in_dictionary": true,
-     "status": "unreviewed",
-     "key": "unknown_151dbc7818",
-     "kind": "",
-     "meaning_en": "",
-     "meaning_zh": "",
-     "value": null,
-     "naming": "unverified"
+     "key": "damage",
+     "naming": "confirmed"
     },
     {
-     "iconId": "202a92746e",
-     "in_dictionary": true,
-     "status": "unreviewed",
-     "key": "unknown_202a92746e",
-     "kind": "",
-     "meaning_en": "",
-     "meaning_zh": "",
-     "value": null,
-     "naming": "unverified"
+     "key": "wound",
+     "naming": "confirmed"
     }
    ],
    "verification": {
-    "unverified": true,
-    "reasons": [
-     "icon:151dbc7818",
-     "icon:202a92746e"
-    ]
+    "unverified": false,
+    "reasons": []
    },
    "rule": {
     "trigger": "damageTaken",
@@ -788,192 +487,31 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "31f483557e",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "shuffle",
-       "kind": "status",
-       "meaning_en": "Shuffle",
-       "meaning_zh": "位移",
-       "value": null,
        "naming": "confirmed"
       }
      }
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "cb7e51e2f5",
-       "in_dictionary": true,
-       "status": "unreviewed",
-       "key": "unknown_cb7e51e2f5",
-       "kind": "",
-       "meaning_en": "",
-       "meaning_zh": "",
-       "value": null,
-       "naming": "unverified"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "02fb736f34",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "quirk_disease_card_emblem",
-       "kind": "other",
-       "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-       "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "c71ddd3685",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
       "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "d3854361b8",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "87e6f4c5a5",
-       "in_dictionary": true,
-       "status": "unreviewed",
-       "key": "unknown_87e6f4c5a5",
-       "kind": "",
-       "meaning_en": "",
-       "meaning_zh": "",
-       "value": null,
-       "naming": "unverified"
-      }
-     },
-     {
-      "type": "text",
-      "text": " +2"
+      "text": "+2"
      }
     ]
    ],
    "icons": [
     {
-     "iconId": "31f483557e",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "shuffle",
-     "kind": "status",
-     "meaning_en": "Shuffle",
-     "meaning_zh": "位移",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
-    },
-    {
-     "iconId": "d3854361b8",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "cb7e51e2f5",
-     "in_dictionary": true,
-     "status": "unreviewed",
-     "key": "unknown_cb7e51e2f5",
-     "kind": "",
-     "meaning_en": "",
-     "meaning_zh": "",
-     "value": null,
-     "naming": "unverified"
-    },
-    {
-     "iconId": "02fb736f34",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "quirk_disease_card_emblem",
-     "kind": "other",
-     "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-     "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "87e6f4c5a5",
-     "in_dictionary": true,
-     "status": "unreviewed",
-     "key": "unknown_87e6f4c5a5",
-     "kind": "",
-     "meaning_en": "",
-     "meaning_zh": "",
-     "value": null,
-     "naming": "unverified"
-    },
-    {
-     "iconId": "c71ddd3685",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
     }
    ],
    "verification": {
-    "unverified": true,
-    "reasons": [
-     "icon:87e6f4c5a5",
-     "icon:cb7e51e2f5"
-    ]
+    "unverified": false,
+    "reasons": []
    },
    "rule": {
     "trigger": "shuffled",
@@ -1003,86 +541,15 @@
     ],
     [
      {
-      "type": "icon",
-      "icon": {
-       "iconId": "813eadf38f",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "02fb736f34",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "quirk_disease_card_emblem",
-       "kind": "other",
-       "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-       "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-       "value": null,
-       "naming": "confirmed"
-      }
-     }
-    ],
-    [
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "c71ddd3685",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
       "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "a36e3446f7",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " + X"
+      "text": "+ X"
      }
     ],
     [
      {
       "type": "icon",
       "icon": {
-       "iconId": "33b2d5bc22",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "stress",
-       "kind": "stress",
-       "meaning_en": "Stress (parchment cards)",
-       "meaning_zh": "压力（羊皮纸卡）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1095,15 +562,8 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "e3ac175262",
-       "in_dictionary": true,
-       "status": "unreviewed",
-       "key": "unknown_e3ac175262",
-       "kind": "",
-       "meaning_en": "",
-       "meaning_zh": "",
-       "value": null,
-       "naming": "unverified"
+       "key": "wound",
+       "naming": "confirmed"
       }
      },
      {
@@ -1113,115 +573,33 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "34de89a6d3",
-       "in_dictionary": true,
-       "status": "unreviewed",
-       "key": "unknown_34de89a6d3",
-       "kind": "",
-       "meaning_en": "",
-       "meaning_zh": "",
-       "value": null,
-       "naming": "unverified"
+       "key": "wound",
+       "naming": "confirmed"
       }
      }
     ]
    ],
    "icons": [
     {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "a36e3446f7",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "813eadf38f",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "02fb736f34",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "quirk_disease_card_emblem",
-     "kind": "other",
-     "meaning_en": "Quirk/disease card emblem (helmet silhouette) – confirm",
-     "meaning_zh": "怪癖/疾病卡徽记（头盔剪影）待确认",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c71ddd3685",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "33b2d5bc22",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "stress",
-     "kind": "stress",
-     "meaning_en": "Stress (parchment cards)",
-     "meaning_zh": "压力（羊皮纸卡）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "e3ac175262",
-     "in_dictionary": true,
-     "status": "unreviewed",
-     "key": "unknown_e3ac175262",
-     "kind": "",
-     "meaning_en": "",
-     "meaning_zh": "",
-     "value": null,
-     "naming": "unverified"
+     "key": "wound",
+     "naming": "confirmed"
     },
     {
-     "iconId": "34de89a6d3",
-     "in_dictionary": true,
-     "status": "unreviewed",
-     "key": "unknown_34de89a6d3",
-     "kind": "",
-     "meaning_en": "",
-     "meaning_zh": "",
-     "value": null,
-     "naming": "unverified"
+     "key": "wound",
+     "naming": "confirmed"
     }
    ],
    "verification": {
-    "unverified": true,
-    "reasons": [
-     "icon:34de89a6d3",
-     "icon:e3ac175262"
-    ]
+    "unverified": false,
+    "reasons": []
    },
    "rule": {
     "trigger": "stressSuffered",
@@ -1258,15 +636,8 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "1b35bda956",
-       "in_dictionary": true,
-       "status": "unreviewed",
-       "key": "unknown_1b35bda956",
-       "kind": "",
-       "meaning_en": "",
-       "meaning_zh": "",
-       "value": null,
-       "naming": "unverified"
+       "key": "rubble",
+       "naming": "confirmed"
       }
      }
     ],
@@ -1278,14 +649,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "c43c46e6de",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "bleed",
-       "kind": "status",
-       "meaning_en": "Bleed",
-       "meaning_zh": "流血",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1297,33 +661,17 @@
    ],
    "icons": [
     {
-     "iconId": "1b35bda956",
-     "in_dictionary": true,
-     "status": "unreviewed",
-     "key": "unknown_1b35bda956",
-     "kind": "",
-     "meaning_en": "",
-     "meaning_zh": "",
-     "value": null,
-     "naming": "unverified"
+     "key": "rubble",
+     "naming": "confirmed"
     },
     {
-     "iconId": "c43c46e6de",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "bleed",
-     "kind": "status",
-     "meaning_en": "Bleed",
-     "meaning_zh": "流血",
-     "value": null,
      "naming": "confirmed"
     }
    ],
    "verification": {
-    "unverified": true,
-    "reasons": [
-     "icon:1b35bda956"
-    ]
+    "unverified": false,
+    "reasons": []
    },
    "rule": {
     "trigger": "rubbleResolved",
@@ -1357,15 +705,8 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "7fa9369a45",
-       "in_dictionary": true,
-       "status": "unreviewed",
-       "key": "unknown_7fa9369a45",
-       "kind": "",
-       "meaning_en": "",
-       "meaning_zh": "",
-       "value": null,
-       "naming": "unverified"
+       "key": "hunger",
+       "naming": "confirmed"
       }
      }
     ],
@@ -1377,14 +718,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "c43c46e6de",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "bleed",
-       "kind": "status",
-       "meaning_en": "Bleed",
-       "meaning_zh": "流血",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1396,33 +730,17 @@
    ],
    "icons": [
     {
-     "iconId": "7fa9369a45",
-     "in_dictionary": true,
-     "status": "unreviewed",
-     "key": "unknown_7fa9369a45",
-     "kind": "",
-     "meaning_en": "",
-     "meaning_zh": "",
-     "value": null,
-     "naming": "unverified"
+     "key": "hunger",
+     "naming": "confirmed"
     },
     {
-     "iconId": "c43c46e6de",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "bleed",
-     "kind": "status",
-     "meaning_en": "Bleed",
-     "meaning_zh": "流血",
-     "value": null,
      "naming": "confirmed"
     }
    ],
    "verification": {
-    "unverified": true,
-    "reasons": [
-     "icon:7fa9369a45"
-    ]
+    "unverified": false,
+    "reasons": []
    },
    "rule": {
     "trigger": "hungerResolved",
@@ -1456,15 +774,8 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "151dbc7818",
-       "in_dictionary": true,
-       "status": "unreviewed",
-       "key": "unknown_151dbc7818",
-       "kind": "",
-       "meaning_en": "",
-       "meaning_zh": "",
-       "value": null,
-       "naming": "unverified"
+       "key": "damage",
+       "naming": "confirmed"
       }
      },
      {
@@ -1480,14 +791,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "90558ded71",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "blight",
-       "kind": "status",
-       "meaning_en": "Blight",
-       "meaning_zh": "腐蚀",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1499,33 +803,17 @@
    ],
    "icons": [
     {
-     "iconId": "151dbc7818",
-     "in_dictionary": true,
-     "status": "unreviewed",
-     "key": "unknown_151dbc7818",
-     "kind": "",
-     "meaning_en": "",
-     "meaning_zh": "",
-     "value": null,
-     "naming": "unverified"
+     "key": "damage",
+     "naming": "confirmed"
     },
     {
-     "iconId": "90558ded71",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "blight",
-     "kind": "status",
-     "meaning_en": "Blight",
-     "meaning_zh": "腐蚀",
-     "value": null,
      "naming": "confirmed"
     }
    ],
    "verification": {
-    "unverified": true,
-    "reasons": [
-     "icon:151dbc7818"
-    ]
+    "unverified": false,
+    "reasons": []
    },
    "rule": {
     "trigger": "damageTaken",

@@ -29,7 +29,6 @@ export type DirectAttackEntry = Omit<
   | "onHit"
   | "onUse"
   | "selfHeal"
-  | "combinedHealMarker"
   | "selfStress"
   | "requiredForm"
 > & {
@@ -42,7 +41,6 @@ export type HealSupportEntry = Omit<
   | "selfStress"
   | "selfHealStress"
   | "requiredForm"
-  | "combinedHealMarker"
   | "targetHeal"
   | "targetStress"
   | "targetLight"

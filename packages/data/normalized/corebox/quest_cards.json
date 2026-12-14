@@ -7,7 +7,7 @@
    "level": 1,
    "restPoints": 8,
    "printedLines": [
-    "{icon:96c024d2c6} I {icon:f2d3273b1d}",
+    "I",
     "8 Scout Ahead",
     "The estate has remained secret",
     "for far too long...",
@@ -17,8 +17,8 @@
     "shadows though?",
     "XP",
     "1 Xp/ 2 Rooms cleared.",
-    "{icon:6f701b5f5f} 2 {icon:25bc58381e} 1 {icon:d07a10730a} {icon:a2e7f1dd7b} 2",
-    "{icon:6e6012866a} 2 {icon:ee1e8eadcd} 1"
+    "{room_empty} 2 1 2",
+    "2 1"
    ],
    "specialRuleLines": [],
    "distribution": {
@@ -59,7 +59,7 @@
    "level": 1,
    "restPoints": 12,
    "printedLines": [
-    "{icon:96c024d2c6} I {icon:f2d3273b1d}",
+    "I",
     "12 Wipe ‘Em Out",
     "The Monsters’ unholy presence",
     "tainted the very opulent halls of",
@@ -68,8 +68,8 @@
     "“Slay them all!”",
     "XP",
     "1 Xp/ Lair cleared.",
-    "{icon:6f701b5f5f} 2 {icon:25bc58381e} 1",
-    "{icon:6e6012866a} 3 {icon:ee1e8eadcd} 2"
+    "{room_empty} 2 1",
+    "3 2"
    ],
    "specialRuleLines": [],
    "distribution": {
@@ -106,7 +106,7 @@
    "level": 1,
    "restPoints": 8,
    "printedLines": [
-    "{icon:96c024d2c6} I {icon:f2d3273b1d}",
+    "I",
     "8",
     "Fundraiser",
     "Wealth brings wealth, and to",
@@ -120,18 +120,18 @@
     "SPECIAL RULES",
     "One Lair Room must be cleared",
     "as the minimum Quest goal.",
-    "Clearing Lairs awards 10 {icon:fb419f48c4} .",
+    "Clearing Lairs awards 10 {gold} .",
     "XP",
     "After the Quest is over, you can",
     "give any amount of Gold to the",
-    "Heir, gaining 1 Xp/20 {icon:08a25c05cf} given.",
-    "{icon:6f701b5f5f} 1 {icon:feea73ac43} 2 {icon:ecd1d4820d} {icon:a2e7f1dd7b} 1",
-    "{icon:6e6012866a} 2 {icon:ee1e8eadcd} 2"
+    "Heir, gaining 1 Xp/20 {gold} given.",
+    "{room_empty} 1 2 {room_treasure} 1",
+    "2 2"
    ],
    "specialRuleLines": [
     "One Lair Room must be cleared",
     "as the minimum Quest goal.",
-    "Clearing Lairs awards 10 {icon:fb419f48c4} ."
+    "Clearing Lairs awards 10 {gold} ."
    ],
    "distribution": {
     "questId": "quest:p003",
@@ -171,7 +171,7 @@
    "level": 1,
    "restPoints": 8,
    "printedLines": [
-    "{icon:96c024d2c6} I {icon:f2d3273b1d}",
+    "I",
     "8",
     "Dem Bones",
     "A revered ancestor was laid to rest",
@@ -181,23 +181,23 @@
     "your shoulders - to retrieve them, lest they fall",
     "prey to the dark taint of the land.",
     "SPECIAL RULES",
-    "Objective Rooms are {icon:700c7def3e} 7 . A Hero",
-    "must spend 2 actions in the {icon:0fd119772a} Area",
+    "Objective Rooms are {occupancy_limit} 7 . A Hero",
+    "must spend 2 actions in the {area_marker} Area",
     "to recover the bones. Set aside the",
-    "room {icon:700c7def3e} 7 at the start of the quest;",
+    "room {occupancy_limit} 7 at the start of the quest;",
     "you will not use it in other meetings.",
     "Objective Rooms are cleared only",
     "if the bones have been collected.",
     "XP",
     "1 Xp/ Bone collected.",
-    "{icon:7d43c83ef2} 3 {icon:6f701b5f5f} 1 {icon:d07a10730a} {icon:a2e7f1dd7b} 1",
-    "{icon:c736bcb48e} 1 {icon:6e6012866a} 1 {icon:ee1e8eadcd} 1"
+    "3 {room_empty} 1 1",
+    "1 1 1"
    ],
    "specialRuleLines": [
-    "Objective Rooms are {icon:700c7def3e} 7 . A Hero",
-    "must spend 2 actions in the {icon:0fd119772a} Area",
+    "Objective Rooms are {occupancy_limit} 7 . A Hero",
+    "must spend 2 actions in the {area_marker} Area",
     "to recover the bones. Set aside the",
-    "room {icon:700c7def3e} 7 at the start of the quest;",
+    "room {occupancy_limit} 7 at the start of the quest;",
     "you will not use it in other meetings.",
     "Objective Rooms are cleared only",
     "if the bones have been collected."
@@ -244,7 +244,7 @@
    "level": 1,
    "restPoints": 12,
    "printedLines": [
-    "{icon:96c024d2c6} I {icon:f2d3273b1d}",
+    "I",
     "12 Rising Threat",
     "Time passes and the demons",
     "grow stronger, casting a heavier",
@@ -257,8 +257,8 @@
     "Rooms, draw 1 Level 2 Monster.",
     "XP",
     "1 Xp/ Curio Room cleared.",
-    "{icon:6f701b5f5f} 2 {icon:25bc58381e} 1 {icon:feea73ac43} 3",
-    "{icon:ecd1d4820d} {icon:723d85db03} 1 {icon:ee1e8eadcd} 1"
+    "{room_empty} 2 1 3",
+    "{room_treasure} 1 1"
    ],
    "specialRuleLines": [
     "Curio Rooms always have Battles.",
@@ -303,7 +303,7 @@
    "level": 2,
    "restPoints": 12,
    "printedLines": [
-    "{icon:96c024d2c6} II {icon:f2d3273b1d}",
+    "II",
     "12 Disruption",
     "As the cult’s ominous rituals",
     "taint the halls of the ruins, dark",
@@ -312,19 +312,19 @@
     "Delve deep into their lair and put an end to",
     "the cultists’ rituals once and for all!",
     "SPECIAL RULES",
-    "Objective Rooms are Rooms {icon:700c7def3e} 4",
-    "& {icon:700c7def3e} 8 . Pick one at random each",
+    "Objective Rooms are Rooms {occupancy_limit} 4",
+    "& {occupancy_limit} 8 . Pick one at random each",
     "time you enter. Set them aside when",
     "you start the Quest; you won’t use",
     "them during other encounters.",
     "XP",
     "1 Xp/ Objective Room cleared.",
-    "{icon:7d43c83ef2} 3 {icon:25bc58381e} 2",
-    "{icon:d07a10730a} {icon:f698b6fd6c} 2 {icon:6e6012866a} 1"
+    "3 2",
+    "2 1"
    ],
    "specialRuleLines": [
-    "Objective Rooms are Rooms {icon:700c7def3e} 4",
-    "& {icon:700c7def3e} 8 . Pick one at random each",
+    "Objective Rooms are Rooms {occupancy_limit} 4",
+    "& {occupancy_limit} 8 . Pick one at random each",
     "time you enter. Set them aside when",
     "you start the Quest; you won’t use",
     "them during other encounters."
@@ -363,7 +363,7 @@
    "level": 2,
    "restPoints": 8,
    "printedLines": [
-    "{icon:96c024d2c6} II {icon:f2d3273b1d}",
+    "II",
     "8 Clear the Path",
     "The path ahead in the ruins is",
     "littered by fearsome terrors and",
@@ -371,8 +371,8 @@
     "clear the path once and for all!",
     "XP",
     "1 Xp/ 2 Rooms cleared.",
-    "{icon:25bc58381e} 1 {icon:d07a10730a} {icon:a2e7f1dd7b} 2 {icon:c736bcb48e} 2",
-    "{icon:6e6012866a} 2 {icon:ee1e8eadcd} 1"
+    "1 2 2",
+    "2 1"
    ],
    "specialRuleLines": [],
    "distribution": {
@@ -413,7 +413,7 @@
    "level": 2,
    "restPoints": 12,
    "printedLines": [
-    "{icon:96c024d2c6} II {icon:f2d3273b1d}",
+    "II",
     "12 Reduce to Rubble",
     "Their numbers have increased",
     "as they infest more Rooms,",
@@ -424,8 +424,8 @@
     "make them pay for what they’ve caused.",
     "XP",
     "1 Xp/ Lair Room cleared.",
-    "{icon:25bc58381e} 1 {icon:d07a10730a} {icon:f698b6fd6c} 2",
-    "{icon:6e6012866a} 3 {icon:ee1e8eadcd} 2"
+    "1 2",
+    "3 2"
    ],
    "specialRuleLines": [],
    "distribution": {
@@ -462,7 +462,7 @@
    "level": 2,
    "restPoints": 8,
    "printedLines": [
-    "{icon:96c024d2c6} II {icon:f2d3273b1d}",
+    "II",
     "8 Break Them",
     "Thin their numbers. Nothing",
     "can be achieved if their leaders",
@@ -474,8 +474,8 @@
     "1 Bone Bearer (Level III)",
     "XP",
     "1 Xp/ Objective Room cleared.",
-    "{icon:7d43c83ef2} 3 {icon:6f701b5f5f} 2",
-    "{icon:d07a10730a} {icon:f698b6fd6c} 1 {icon:ee1e8eadcd} 2"
+    "3 {room_empty} 2",
+    "1 2"
    ],
    "specialRuleLines": [
     "In Objective Rooms, spawn",
@@ -515,37 +515,37 @@
    "level": 2,
    "restPoints": 12,
    "printedLines": [
-    "{icon:96c024d2c6} II {icon:f2d3273b1d}",
+    "II",
     "12 Purify the Fountains",
     "Those once majestic works are",
     "turned to odious cesspools. Save",
     "them, purify them, deliver them from evil!",
     "SPECIAL RULES",
-    "Objective Rooms are {icon:700c7def3e} 3 . Add 3 {icon:dd2d2467ec}",
+    "Objective Rooms are {occupancy_limit} 3 . Add 3 {potion}",
     "to your starting Provisions if possible.",
     "When in an Objective Room, the Healing",
     "Fountain does not function unless a",
-    "Hero spends 2 actions and 1 {icon:dd2d2467ec} when",
+    "Hero spends 2 actions and 1 {potion} when",
     "there to purify it. Objective Rooms are",
     "cleared only if the Healing Fountain",
     "has been purified. Set aside the room",
-    "{icon:700c7def3e} 3 at the start of the quest; you",
+    "{occupancy_limit} 3 at the start of the quest; you",
     "will not use it in other meetings.",
     "XP",
     "1 Xp/ Fountain Purified.",
-    "{icon:7d43c83ef2} 3 {icon:25bc58381e} 2 {icon:d07a10730a} {icon:a2e7f1dd7b} 1",
-    "{icon:c736bcb48e} 1 {icon:ee1e8eadcd} 1"
+    "3 2 1",
+    "1 1"
    ],
    "specialRuleLines": [
-    "Objective Rooms are {icon:700c7def3e} 3 . Add 3 {icon:dd2d2467ec}",
+    "Objective Rooms are {occupancy_limit} 3 . Add 3 {potion}",
     "to your starting Provisions if possible.",
     "When in an Objective Room, the Healing",
     "Fountain does not function unless a",
-    "Hero spends 2 actions and 1 {icon:dd2d2467ec} when",
+    "Hero spends 2 actions and 1 {potion} when",
     "there to purify it. Objective Rooms are",
     "cleared only if the Healing Fountain",
     "has been purified. Set aside the room",
-    "{icon:700c7def3e} 3 at the start of the quest; you",
+    "{occupancy_limit} 3 at the start of the quest; you",
     "will not use it in other meetings."
    ],
    "distribution": {
@@ -586,7 +586,7 @@
    "level": 3,
    "restPoints": 4,
    "printedLines": [
-    "{icon:96c024d2c6} III {icon:f2d3273b1d}",
+    "III",
     "4 Warm Up the Halls",
     "The dark recesses of the ruins",
     "house even more sinister and",
@@ -596,19 +596,19 @@
     "in hand and a righteous purpose.",
     "SPECIAL RULES",
     "After rolling for Provisions, each Hero",
-    "may turn one of them into a {icon:edd5bed33f} .",
-    "Use a {icon:edd5bed33f} in Dark Rooms to",
+    "may turn one of them into a {torch_provision} .",
+    "Use a {torch_provision} in Dark Rooms to",
     "light them up (in addition to its",
     "standard effect) and clear them.",
     "XP",
     "1 Xp/ Dark Room luminated.",
-    "{icon:25bc58381e} 3 {icon:feea73ac43} 2",
-    "{icon:6e6012866a} 2 {icon:ee1e8eadcd} 1"
+    "3 2",
+    "2 1"
    ],
    "specialRuleLines": [
     "After rolling for Provisions, each Hero",
-    "may turn one of them into a {icon:edd5bed33f} .",
-    "Use a {icon:edd5bed33f} in Dark Rooms to",
+    "may turn one of them into a {torch_provision} .",
+    "Use a {torch_provision} in Dark Rooms to",
     "light them up (in addition to its",
     "standard effect) and clear them."
    ],
@@ -646,7 +646,7 @@
    "level": 3,
    "restPoints": 8,
    "printedLines": [
-    "{icon:96c024d2c6} III {icon:f2d3273b1d}",
+    "III",
     "8 Forward Camps",
     "Your biggest expedition to the",
     "Darkest Dungeon will only",
@@ -655,18 +655,18 @@
     "those camps, lest you fall prey to tiredness",
     "and darkness.",
     "SPECIAL RULES",
-    "Use a {icon:edd5bed33f} or a {icon:58a22b11c6} in Empty Rooms",
+    "Use a {torch_provision} or a {tool_provision} in Empty Rooms",
     "to set up forwards camps. To set",
     "up this Dungeon, use 3 Empty",
     "Rooms and randomize non-",
     "Objective rooms for the rest.",
     "XP",
     "1 Xp/ Set up camp.",
-    "{icon:6f701b5f5f} 3 {icon:25bc58381e} ? {icon:feea73ac43} ?",
-    "{icon:c736bcb48e} ? {icon:6e6012866a} ? {icon:ee1e8eadcd} ?"
+    "{room_empty} 3 ? ?",
+    "? ? ?"
    ],
    "specialRuleLines": [
-    "Use a {icon:edd5bed33f} or a {icon:58a22b11c6} in Empty Rooms",
+    "Use a {torch_provision} or a {tool_provision} in Empty Rooms",
     "to set up forwards camps. To set",
     "up this Dungeon, use 3 Empty",
     "Rooms and randomize non-",
@@ -695,7 +695,7 @@
    "level": 3,
    "restPoints": 8,
    "printedLines": [
-    "{icon:96c024d2c6} III {icon:f2d3273b1d}",
+    "III",
     "8 They Are Back",
     "Treachery will never rest, even",
     "unto death. For recent reports",
@@ -711,8 +711,8 @@
     "+20 Life and +2 Dodge",
     "XP",
     "1 Xp/ Objective Room cleared.",
-    "{icon:7d43c83ef2} 3 {icon:6f701b5f5f} 1 {icon:0fd90af65e} {icon:a2e7f1dd7b} 1",
-    "{icon:feea73ac43} 1 {icon:ee1e8eadcd} 2"
+    "3 {room_empty} 1 {room_dark} 1",
+    "1 2"
    ],
    "specialRuleLines": [
     "In Objective Room spawn",
@@ -757,7 +757,7 @@
    "level": 3,
    "restPoints": 8,
    "printedLines": [
-    "{icon:96c024d2c6} III {icon:f2d3273b1d}",
+    "III",
     "8 Creeping Darkness",
     "An abyssal influence is",
     "spreading among the ruins,",
@@ -768,15 +768,15 @@
     "threaten your very existence.",
     "SPECIAL RULES",
     "Whenever an Unholy Monster is",
-    "spawned, Heroes suffer {icon:1a8139fc55} +1 each.",
+    "spawned, Heroes suffer {stress} +1 each.",
     "XP",
     "1 Xp/ 2 Rooms cleared.",
-    "{icon:6f701b5f5f} 1 {icon:25bc58381e} 1 {icon:d07a10730a} {icon:a2e7f1dd7b} 2",
-    "{icon:c736bcb48e} 1 {icon:6e6012866a} 2 {icon:ee1e8eadcd} 1"
+    "{room_empty} 1 1 2",
+    "1 2 1"
    ],
    "specialRuleLines": [
     "Whenever an Unholy Monster is",
-    "spawned, Heroes suffer {icon:1a8139fc55} +1 each."
+    "spawned, Heroes suffer {stress} +1 each."
    ],
    "distribution": {
     "questId": "quest:p014",
@@ -820,7 +820,7 @@
    "level": 3,
    "restPoints": 8,
    "printedLines": [
-    "{icon:96c024d2c6} III {icon:f2d3273b1d}",
+    "III",
     "8 The Threat is Real",
     "The gates of oblivion have",
     "opened, spouting forth horrible",
@@ -832,8 +832,8 @@
     "Level 1 Monsters in Lairs",
     "XP",
     "1 Xp/ Lair cleared.",
-    "{icon:25bc58381e} 2 {icon:c736bcb48e} 1",
-    "{icon:5281dfacce} {icon:f698b6fd6c} 3 {icon:ee1e8eadcd} 2"
+    "2 1",
+    "{room_lair} 3 2"
    ],
    "specialRuleLines": [
     "Do not spawn any",
@@ -873,7 +873,7 @@
    "level": 3,
    "restPoints": 20,
    "printedLines": [
-    "{icon:96c024d2c6} III {icon:21bef16313}",
+    "III",
     "20 We Are The Flame",
     "SPECIAL RULES",
     "The Boss for this Quest is",
@@ -882,8 +882,8 @@
     "Ancestor using its 2nd Form.",
     "XP",
     "3 Xp",
-    "{icon:7d43c83ef2} 1 {icon:6f701b5f5f} 3 {icon:25bc58381e} 3",
-    "{icon:d07a10730a} {icon:5790845c5c} 3 {icon:6e6012866a} 3 {icon:ee1e8eadcd} 3"
+    "1 {room_empty} 3 3",
+    "3 3 3"
    ],
    "specialRuleLines": [
     "The Boss for this Quest is",
@@ -933,7 +933,7 @@
    "level": 3,
    "restPoints": 20,
    "printedLines": [
-    "{icon:96c024d2c6} III {icon:21bef16313}",
+    "III",
     "20",
     "Light the Way",
     "SPECIAL RULES",
@@ -944,8 +944,8 @@
     "Ancestor using its 1st Form.",
     "XP",
     "3 Xp",
-    "{icon:7d43c83ef2} 1 {icon:6f701b5f5f} 3 {icon:25bc58381e} 3",
-    "{icon:d07a10730a} {icon:5790845c5c} 3 {icon:6e6012866a} 3 {icon:ee1e8eadcd} 3"
+    "1 {room_empty} 3 3",
+    "3 3 3"
    ],
    "specialRuleLines": [
     "The Boss for this Quest is Templar",
@@ -996,7 +996,7 @@
    "level": 3,
    "restPoints": 20,
    "printedLines": [
-    "{icon:96c024d2c6} III {icon:21bef16313}",
+    "III",
     "20 Belly of the Beast",
     "SPECIAL RULES",
     "The Boss for this Quest is Mammoth",
@@ -1006,8 +1006,8 @@
     "using its Gestating Heart form.",
     "XP",
     "3 Xp",
-    "{icon:7d43c83ef2} 1 {icon:6f701b5f5f} 3 {icon:25bc58381e} 3",
-    "{icon:d07a10730a} {icon:5790845c5c} 3 {icon:6e6012866a} 3 {icon:ee1e8eadcd} 3"
+    "1 {room_empty} 3 3",
+    "3 3 3"
    ],
    "specialRuleLines": [
     "The Boss for this Quest is Mammoth",
@@ -1069,8 +1069,8 @@
     "before you defeat the Boss!",
     "XP",
     "3 Xp",
-    "{icon:7d43c83ef2} 1 {icon:6f701b5f5f} 1 {icon:25bc58381e} 2 {icon:d07a10730a} {icon:f698b6fd6c} 1",
-    "{icon:c736bcb48e} 1 {icon:6e6012866a} 1 {icon:ee1e8eadcd} 1"
+    "1 {room_empty} 1 2 1",
+    "1 1 1"
    ],
    "specialRuleLines": [
     "Set up this Dungeon according",

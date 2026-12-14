@@ -10,6 +10,7 @@ import { MAMMOTH_CYST, WHITE_CELL_STALK } from "../mammoth-cyst/mammoth-cyst";
 import { TEMPLARS, TEMPLAR_ACTIONS_PER_ROUND } from "../templars/templars";
 import { readBossAbilityFront } from "../boss-ability-source.build";
 import type { RawFile } from "../../../shared/extract/raw";
+import { renderSemanticLines } from "../../../shared/icons";
 import { darkestBossAbilitiesSchema } from "./darkest-boss-abilities";
 
 const darkestBossAbilityManifest = [
@@ -74,7 +75,7 @@ export function buildDarkestBossAbilities(raw: RawFile) {
         sourceFile: front.file,
         sourcePage: page,
         actionsPerRound,
-        textLines,
+        textLines: renderSemanticLines(textLines),
         combatReady: true,
       };
     }),

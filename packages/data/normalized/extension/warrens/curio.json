@@ -1,6 +1,5 @@
 {
   "schema": "ddbg-curio-v1",
-  "dictionaryVersion": "1.8",
   "cards": [
     {
       "id": "curio:warrens:p001",
@@ -14,8 +13,7 @@
       },
       "rows": [
         {
-          "printed": "{icon:12438e9a49} +1",
-          "iconId": "12438e9a49",
+          "printed": "{stress} +1",
           "effect": {
             "type": "stress",
             "amount": 1
@@ -23,8 +21,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:abbab6017d}",
-          "iconId": "abbab6017d",
+          "printed": "{negative_quirk}",
           "effect": {
             "type": "drawQuirk",
             "polarity": "negative",
@@ -33,8 +30,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:e32277f2d6}",
-          "iconId": "e32277f2d6",
+          "printed": "{positive_quirk}",
           "effect": {
             "type": "drawQuirk",
             "polarity": "positive",
@@ -43,8 +39,7 @@
           "reason": null
         },
         {
-          "printed": "5 {icon:c870a39e26}",
-          "iconId": "c870a39e26",
+          "printed": "5 {gold}",
           "effect": {
             "type": "gold",
             "amount": 5
@@ -65,8 +60,7 @@
       },
       "rows": [
         {
-          "printed": "{icon:12438e9a49} +1",
-          "iconId": "12438e9a49",
+          "printed": "{stress} +1",
           "effect": {
             "type": "stress",
             "amount": 1
@@ -74,8 +68,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:9083ca75b8}",
-          "iconId": "9083ca75b8",
+          "printed": "{negative_quirk}",
           "effect": {
             "type": "drawQuirk",
             "polarity": "negative",
@@ -84,8 +77,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:604a7d83ac} 2t",
-          "iconId": "604a7d83ac",
+          "printed": "{debuff} 2t",
           "effect": {
             "type": "status",
             "kind": "debuff",
@@ -94,8 +86,7 @@
           "reason": null
         },
         {
-          "printed": "10 {icon:40761ae25e}",
-          "iconId": "40761ae25e",
+          "printed": "10 {gold}",
           "effect": {
             "type": "gold",
             "amount": 10
@@ -116,8 +107,7 @@
       },
       "rows": [
         {
-          "printed": "1 {icon:3d2d3fadd1} 3t",
-          "iconId": "3d2d3fadd1",
+          "printed": "1 {blight} 3t",
           "effect": {
             "type": "status",
             "kind": "blight",
@@ -127,8 +117,7 @@
           "reason": null
         },
         {
-          "printed": "5 {icon:c870a39e26}",
-          "iconId": "c870a39e26",
+          "printed": "5 {gold}",
           "effect": {
             "type": "gold",
             "amount": 5
@@ -136,8 +125,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:8983cae39d}",
-          "iconId": "8983cae39d",
+          "printed": "{positive_quirk}",
           "effect": {
             "type": "drawQuirk",
             "polarity": "positive",
@@ -146,8 +134,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:ae45f5bcb3}",
-          "iconId": "ae45f5bcb3",
+          "printed": "{roll_for_provisions}",
           "effect": {
             "type": "rollProvision",
             "count": 1
@@ -168,8 +155,7 @@
       },
       "rows": [
         {
-          "printed": "{icon:12438e9a49} +1",
-          "iconId": "12438e9a49",
+          "printed": "{stress} +1",
           "effect": {
             "type": "stress",
             "amount": 1
@@ -177,8 +163,7 @@
           "reason": null
         },
         {
-          "printed": "1 {icon:ee28e41d15} 3t",
-          "iconId": "ee28e41d15",
+          "printed": "1 {bleed} 3t",
           "effect": {
             "type": "status",
             "kind": "bleed",
@@ -188,8 +173,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:b4627031be}",
-          "iconId": "b4627031be",
+          "printed": "{disease}",
           "effect": {
             "type": "drawDisease",
             "count": 1
@@ -197,8 +181,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:ae45f5bcb3}",
-          "iconId": "ae45f5bcb3",
+          "printed": "{roll_for_provisions}",
           "effect": {
             "type": "rollProvision",
             "count": 1
@@ -219,8 +202,7 @@
       },
       "rows": [
         {
-          "printed": "{icon:12438e9a49} +1",
-          "iconId": "12438e9a49",
+          "printed": "{stress} +1",
           "effect": {
             "type": "stress",
             "amount": 1
@@ -228,8 +210,7 @@
           "reason": null
         },
         {
-          "printed": "1 {icon:ee28e41d15} 3t",
-          "iconId": "ee28e41d15",
+          "printed": "1 {bleed} 3t",
           "effect": {
             "type": "status",
             "kind": "bleed",
@@ -239,8 +220,7 @@
           "reason": null
         },
         {
-          "printed": "5 {icon:c870a39e26}",
-          "iconId": "c870a39e26",
+          "printed": "5 {gold}",
           "effect": {
             "type": "gold",
             "amount": 5
@@ -248,8 +228,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:85e094f269}",
-          "iconId": "85e094f269",
+          "printed": "{draw_trinket}",
           "effect": {
             "type": "drawTrinket",
             "count": 1
@@ -270,8 +249,7 @@
       },
       "rows": [
         {
-          "printed": "{icon:12438e9a49} +1",
-          "iconId": "12438e9a49",
+          "printed": "{stress} +1",
           "effect": {
             "type": "stress",
             "amount": 1
@@ -279,8 +257,7 @@
           "reason": null
         },
         {
-          "printed": "1 {icon:3d2d3fadd1} 3t",
-          "iconId": "3d2d3fadd1",
+          "printed": "1 {blight} 3t",
           "effect": {
             "type": "status",
             "kind": "blight",
@@ -290,8 +267,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:b4627031be}",
-          "iconId": "b4627031be",
+          "printed": "{disease}",
           "effect": {
             "type": "drawDisease",
             "count": 1
@@ -299,8 +275,7 @@
           "reason": null
         },
         {
-          "printed": "10 {icon:c870a39e26}",
-          "iconId": "c870a39e26",
+          "printed": "10 {gold}",
           "effect": {
             "type": "gold",
             "amount": 10
@@ -321,8 +296,7 @@
       },
       "rows": [
         {
-          "printed": "{icon:12438e9a49} +1",
-          "iconId": "12438e9a49",
+          "printed": "{stress} +1",
           "effect": {
             "type": "stress",
             "amount": 1
@@ -330,8 +304,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:b4627031be}",
-          "iconId": "b4627031be",
+          "printed": "{disease}",
           "effect": {
             "type": "drawDisease",
             "count": 1
@@ -339,8 +312,7 @@
           "reason": null
         },
         {
-          "printed": "5 {icon:40761ae25e}",
-          "iconId": "40761ae25e",
+          "printed": "5 {gold}",
           "effect": {
             "type": "gold",
             "amount": 5
@@ -348,8 +320,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:85e094f269}",
-          "iconId": "85e094f269",
+          "printed": "{draw_trinket}",
           "effect": {
             "type": "drawTrinket",
             "count": 1
@@ -370,8 +341,7 @@
       },
       "rows": [
         {
-          "printed": "{icon:288c9a0062}",
-          "iconId": "288c9a0062",
+          "printed": "{negative_quirk}",
           "effect": {
             "type": "drawQuirk",
             "polarity": "negative",
@@ -380,8 +350,7 @@
           "reason": null
         },
         {
-          "printed": "1 {icon:3d2d3fadd1} 3t",
-          "iconId": "3d2d3fadd1",
+          "printed": "1 {blight} 3t",
           "effect": {
             "type": "status",
             "kind": "blight",
@@ -391,8 +360,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:b4627031be}",
-          "iconId": "b4627031be",
+          "printed": "{disease}",
           "effect": {
             "type": "drawDisease",
             "count": 1
@@ -400,8 +368,7 @@
           "reason": null
         },
         {
-          "printed": "10 {icon:c870a39e26}",
-          "iconId": "c870a39e26",
+          "printed": "10 {gold}",
           "effect": {
             "type": "gold",
             "amount": 10
@@ -422,8 +389,7 @@
       },
       "rows": [
         {
-          "printed": "{icon:12438e9a49} +1",
-          "iconId": "12438e9a49",
+          "printed": "{stress} +1",
           "effect": {
             "type": "stress",
             "amount": 1
@@ -431,8 +397,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:b4627031be}",
-          "iconId": "b4627031be",
+          "printed": "{disease}",
           "effect": {
             "type": "drawDisease",
             "count": 1
@@ -440,8 +405,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:604a7d83ac} 2t",
-          "iconId": "604a7d83ac",
+          "printed": "{debuff} 2t",
           "effect": {
             "type": "status",
             "kind": "debuff",
@@ -450,8 +414,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:4fbd5890e2}",
-          "iconId": "4fbd5890e2",
+          "printed": "{positive_quirk}",
           "effect": {
             "type": "drawQuirk",
             "polarity": "positive",
@@ -473,8 +436,7 @@
       },
       "rows": [
         {
-          "printed": "{icon:12438e9a49} +1",
-          "iconId": "12438e9a49",
+          "printed": "{stress} +1",
           "effect": {
             "type": "stress",
             "amount": 1
@@ -482,8 +444,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:288c9a0062}",
-          "iconId": "288c9a0062",
+          "printed": "{negative_quirk}",
           "effect": {
             "type": "drawQuirk",
             "polarity": "negative",
@@ -492,8 +453,7 @@
           "reason": null
         },
         {
-          "printed": "1 {icon:3d2d3fadd1} 3t",
-          "iconId": "3d2d3fadd1",
+          "printed": "1 {blight} 3t",
           "effect": {
             "type": "status",
             "kind": "blight",
@@ -503,8 +463,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:b4627031be}",
-          "iconId": "b4627031be",
+          "printed": "{disease}",
           "effect": {
             "type": "drawDisease",
             "count": 1
@@ -525,8 +484,7 @@
       },
       "rows": [
         {
-          "printed": "{icon:12438e9a49} +1",
-          "iconId": "12438e9a49",
+          "printed": "{stress} +1",
           "effect": {
             "type": "stress",
             "amount": 1
@@ -534,8 +492,7 @@
           "reason": null
         },
         {
-          "printed": "1 {icon:ee28e41d15} 3t",
-          "iconId": "ee28e41d15",
+          "printed": "1 {bleed} 3t",
           "effect": {
             "type": "status",
             "kind": "bleed",
@@ -545,8 +502,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:b4627031be}",
-          "iconId": "b4627031be",
+          "printed": "{disease}",
           "effect": {
             "type": "drawDisease",
             "count": 1
@@ -554,8 +510,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:ae45f5bcb3}",
-          "iconId": "ae45f5bcb3",
+          "printed": "{roll_for_provisions}",
           "effect": {
             "type": "rollProvision",
             "count": 1
@@ -576,8 +531,7 @@
       },
       "rows": [
         {
-          "printed": "{icon:12438e9a49} +1",
-          "iconId": "12438e9a49",
+          "printed": "{stress} +1",
           "effect": {
             "type": "stress",
             "amount": 1
@@ -585,8 +539,7 @@
           "reason": null
         },
         {
-          "printed": "1 {icon:3d2d3fadd1} 3t",
-          "iconId": "3d2d3fadd1",
+          "printed": "1 {blight} 3t",
           "effect": {
             "type": "status",
             "kind": "blight",
@@ -596,8 +549,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:604a7d83ac} 2t",
-          "iconId": "604a7d83ac",
+          "printed": "{debuff} 2t",
           "effect": {
             "type": "status",
             "kind": "debuff",
@@ -606,8 +558,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:4fbd5890e2}",
-          "iconId": "4fbd5890e2",
+          "printed": "{positive_quirk}",
           "effect": {
             "type": "drawQuirk",
             "polarity": "positive",
@@ -629,8 +580,7 @@
       },
       "rows": [
         {
-          "printed": "{icon:288c9a0062}",
-          "iconId": "288c9a0062",
+          "printed": "{negative_quirk}",
           "effect": {
             "type": "drawQuirk",
             "polarity": "negative",
@@ -639,8 +589,7 @@
           "reason": null
         },
         {
-          "printed": "1 {icon:ee28e41d15} 3t",
-          "iconId": "ee28e41d15",
+          "printed": "1 {bleed} 3t",
           "effect": {
             "type": "status",
             "kind": "bleed",
@@ -650,8 +599,7 @@
           "reason": null
         },
         {
-          "printed": "1 {icon:3d2d3fadd1} 3t",
-          "iconId": "3d2d3fadd1",
+          "printed": "1 {blight} 3t",
           "effect": {
             "type": "status",
             "kind": "blight",
@@ -661,8 +609,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:ae45f5bcb3}",
-          "iconId": "ae45f5bcb3",
+          "printed": "{roll_for_provisions}",
           "effect": {
             "type": "rollProvision",
             "count": 1
@@ -683,8 +630,7 @@
       },
       "rows": [
         {
-          "printed": "{icon:12438e9a49} +1",
-          "iconId": "12438e9a49",
+          "printed": "{stress} +1",
           "effect": {
             "type": "stress",
             "amount": 1
@@ -692,8 +638,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:288c9a0062}",
-          "iconId": "288c9a0062",
+          "printed": "{negative_quirk}",
           "effect": {
             "type": "drawQuirk",
             "polarity": "negative",
@@ -702,8 +647,7 @@
           "reason": null
         },
         {
-          "printed": "1 {icon:3d2d3fadd1} 3t",
-          "iconId": "3d2d3fadd1",
+          "printed": "1 {blight} 3t",
           "effect": {
             "type": "status",
             "kind": "blight",
@@ -713,8 +657,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:85e094f269}",
-          "iconId": "85e094f269",
+          "printed": "{draw_trinket}",
           "effect": {
             "type": "drawTrinket",
             "count": 1
@@ -735,8 +678,7 @@
       },
       "rows": [
         {
-          "printed": "{icon:288c9a0062}",
-          "iconId": "288c9a0062",
+          "printed": "{negative_quirk}",
           "effect": {
             "type": "drawQuirk",
             "polarity": "negative",
@@ -745,8 +687,7 @@
           "reason": null
         },
         {
-          "printed": "1 {icon:3d2d3fadd1} 3t",
-          "iconId": "3d2d3fadd1",
+          "printed": "1 {blight} 3t",
           "effect": {
             "type": "status",
             "kind": "blight",
@@ -756,8 +697,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:b4627031be}",
-          "iconId": "b4627031be",
+          "printed": "{disease}",
           "effect": {
             "type": "drawDisease",
             "count": 1
@@ -765,8 +705,7 @@
           "reason": null
         },
         {
-          "printed": "10 {icon:c870a39e26}",
-          "iconId": "c870a39e26",
+          "printed": "10 {gold}",
           "effect": {
             "type": "gold",
             "amount": 10
@@ -787,8 +726,7 @@
       },
       "rows": [
         {
-          "printed": "{icon:12438e9a49} +1",
-          "iconId": "12438e9a49",
+          "printed": "{stress} +1",
           "effect": {
             "type": "stress",
             "amount": 1
@@ -796,8 +734,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:9083ca75b8}",
-          "iconId": "9083ca75b8",
+          "printed": "{negative_quirk}",
           "effect": {
             "type": "drawQuirk",
             "polarity": "negative",
@@ -806,8 +743,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:604a7d83ac} 2t",
-          "iconId": "604a7d83ac",
+          "printed": "{debuff} 2t",
           "effect": {
             "type": "status",
             "kind": "debuff",
@@ -816,8 +752,7 @@
           "reason": null
         },
         {
-          "printed": "{icon:85e094f269}",
-          "iconId": "85e094f269",
+          "printed": "{draw_trinket}",
           "effect": {
             "type": "drawTrinket",
             "count": 1

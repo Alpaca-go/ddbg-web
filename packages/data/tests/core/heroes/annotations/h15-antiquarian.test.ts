@@ -39,9 +39,10 @@ it("Warrens Antiquarian 高等级逐卡覆盖签名", () => {
     expect(lineSignature(card.effect_lines[line]!)).toBe(sig);
   }
   const fortify = data.hero_skill.cards.find((c) => c.id === "hero_skill:warrens:h15:p308")!;
+  expect(fortify.stats_line?.some((s) => s.type === "icon" && s.icon.key === "heal")).toBe(true);
   expect(
     fortify.stats_line?.some(
       (s) => s.type === "icon" && s.icon.key === "damage_or_heal_combined_marker",
     ),
-  ).toBe(true);
+  ).toBe(false);
 });

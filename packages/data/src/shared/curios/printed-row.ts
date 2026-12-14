@@ -24,9 +24,17 @@ export function curioPrintedValueOfEffect(effect: CurioEffect): string {
   }
 }
 
-/** 用印刷顺序排布效果图标与数字。 */
+/** 用印刷顺序排布效果图标（raw 哈希占位，仅供构建期核对原始提取）与数字。 */
 export function formatCurioPrintedRow(printed: string, iconId: string): string {
   const token = `{icon:${iconId}}`;
+  if (printed === "+1" || printed === "2t") return `${token} ${printed}`;
+  if (printed === "1 · 3t") return `1 ${token} 3t`;
+  return `${printed} ${token}`.trim();
+}
+
+/** 用印刷顺序排布发布层表 A 语义占位与数字。 */
+export function formatCurioSemanticRow(printed: string, semanticKey: string): string {
+  const token = `{${semanticKey}}`;
   if (printed === "+1" || printed === "2t") return `${token} ${printed}`;
   if (printed === "1 · 3t") return `1 ${token} 3t`;
   return `${printed} ${token}`.trim();

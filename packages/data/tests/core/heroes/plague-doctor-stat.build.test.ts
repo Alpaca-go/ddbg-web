@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { resolveGlyphEffect } from "../../../src/shared/dictionary/glyph-map";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
-import { iconDictionarySchema } from "../../../src/shared/dictionary/schema";
 import {
   buildHeroStats,
   normalizedHeroStatCardSchema,
@@ -12,8 +11,7 @@ import { readHigherHeroDefence } from "../../../src/core/heroes/hero-higher-defe
 const json = (path: string) =>
   JSON.parse(readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8"));
 const raw = rawFileSchema.parse(json("extract/corebox/raw/hero_stat.json"));
-const dictionary = iconDictionarySchema.parse(json("dictionary/icon-dictionary-v1.8.json"));
-const built = buildHeroStats(raw, dictionary);
+const built = buildHeroStats(raw);
 const cards = built.cards.filter((c) => c.name === "PLAGUE DOCTOR");
 const isSemanticKey = (iconId: string, key: string) => {
   const resolved = resolveGlyphEffect(iconId);
@@ -47,28 +45,23 @@ it("三面独立黄金值；III从Blight抗性变为Blight/Disease双免疫", ()
   });
 });
 
-it(`III图标${P014_FRONT_12}只在本卡免疫注解解释，raw/词典/整卡未验证原样保留`, () => {
-  const originalRaw = structuredClone(raw),
-    originalDictionary = structuredClone(dictionary);
-  expect(dictionary.icons.find((i) => i.iconId === P014_FRONT_12)).toMatchObject({
-    status: "unreviewed",
-    key: `unknown_${P014_FRONT_12}`,
+it(`III图标${P014_FRONT_12}已在表 B 确认，构建确定且不突变 raw`, () => {
+  const originalRaw = structuredClone(raw);
+  expect(resolveGlyphEffect(P014_FRONT_12)).toMatchObject({
+    kind: "semantic",
+    effect: { key: "blight" },
   });
-  expect(cards[2]!.icons.find((i) => i.iconId === P014_FRONT_12)).toMatchObject({
-    naming: "unverified",
-    value: null,
+  expect(cards[2]!.icons.some((i) => i.key === "blight" && i.naming === "confirmed")).toBe(true);
+  expect(cards[2]!.verification).toEqual({
+    unverified: false,
+    reasons: [],
   });
-  expect(cards[2]!.verification).toMatchObject({
-    unverified: true,
-    reasons: expect.arrayContaining([`icon:${P014_FRONT_12}`]),
-  });
-  expect(buildHeroStats(raw, dictionary)).toEqual(built);
+  expect(buildHeroStats(raw)).toEqual(built);
   expect(raw).toEqual(originalRaw);
-  expect(dictionary).toEqual(originalDictionary);
   expect(
     normalizedHeroStatCardSchema.safeParse({
       ...cards[2]!,
-      verification: { unverified: false, reasons: [] },
+      verification: { unverified: true, reasons: [] },
     }).success,
   ).toBe(false);
 });
@@ -85,7 +78,7 @@ it("完整防御栏逐面拒绝缺失/重复/左右交换/新增图标；不把I
       if (change === "duplicate") face.icons.push(structuredClone(icon));
       if (change === "side") icon.bbox = card.level === 3 ? [22, 136, 28, 143] : [50, 136, 56, 143];
       if (change === "extra") face.icons.push({ iconId: "0".repeat(10), bbox: [31, 136, 36, 143] });
-      expect(() => buildHeroStats(changed, dictionary)).toThrow(/漂移/);
+      expect(() => buildHeroStats(changed)).toThrow(/漂移/);
     }
 });
 
@@ -155,6 +148,6 @@ it("生成一致且只输出获批面；原始生命数字、移动数量或来�
       if (change === "speed")
         face.icons = face.icons.filter((i) => !isSemanticKey(i.iconId, "speed"));
       if (change === "page") face.page = 99;
-      expect(() => buildHeroStats(changed, dictionary)).toThrow();
+      expect(() => buildHeroStats(changed)).toThrow();
     }
 });

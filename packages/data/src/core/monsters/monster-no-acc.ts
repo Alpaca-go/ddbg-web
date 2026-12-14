@@ -156,18 +156,16 @@ export function coreMonsterNoAccPrint(entry: ApprovedNoAccSkill): string {
   const ordinary = effects?.filter((effect) => effect.type !== "cleanse") ?? [];
   const lines = monsterEffectLines(ordinary, `${entry.id} / ${entry.slot}`).join("");
   if (entry.id === MAMMOTH_CYST.id && entry.slot === REVIVIFY_SLOT)
-    return lines.replace("{heal}", "{damage_or_heal_combined_marker}") + "{heal}";
+    return lines.replace("{heal}", "") + "{heal}";
   if (entry.id === WHITE_CELL_STALK.id && entry.slot === RECONSTITUTE_SLOT)
     return lines.replace(",{buff}", "{heal},{buff}");
-  if (entry.id === "monster_medium:p069" && entry.slot === 2)
-    return lines.replace("{heal}", "{damage_or_heal_combined_marker}{heal}");
+  if (entry.id === "monster_medium:p069" && entry.slot === 2) return lines;
   if (entry.id === "monster_medium:p086" && entry.slot === 2) return lines + "{heal}";
   const cleanse = effects?.find((effect) => effect.type === "cleanse");
   if (!cleanse) return lines;
-  // 旧目录保留印刷的合并治疗标记与 Remove 栏的图样别名、顺序。
   const icons = [...cleanse.kinds]
     .sort((a, b) => b.localeCompare(a))
-    .map((kind) => (kind === "blight" ? "{blight_resist}" : `{${kind}}`))
+    .map((kind) => `{${kind}}`)
     .join("");
-  return lines.replace("{heal}", "{damage_or_heal_combined_marker}{heal}") + `,Remove:${icons}`;
+  return lines + `,Remove:${icons}`;
 }

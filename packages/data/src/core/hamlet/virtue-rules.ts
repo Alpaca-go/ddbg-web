@@ -103,7 +103,7 @@ export const approvedVirtues: readonly ApprovedVirtue[] = [
     effect: { type: "stanceMove", forwardThrough: 5, distance: 1 },
     printed: {
       fullText:
-        "IrrationalAtthestartofyourturn:Move1{d10}{d10}1-5{result_table_arrow}Stanceforward.Move1{d10}{d10}6-10{result_table_arrow}Stancebackward.",
+        "IrrationalAtthestartofyourturn:Move1{d10}{d10}1-5Stanceforward.Move1{d10}{d10}6-10Stancebackward.",
     },
   },
 ];

@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { resolveGlyphEffect } from "../../../src/shared/dictionary/glyph-map";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
-import { iconDictionarySchema } from "../../../src/shared/dictionary/schema";
 import {
   buildHeroStats,
   normalizedHeroStatCardSchema,
@@ -12,8 +11,7 @@ import { readHigherHeroDefence } from "../../../src/core/heroes/hero-higher-defe
 const json = (path: string) =>
   JSON.parse(readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8"));
 const raw = rawFileSchema.parse(json("extract/corebox/raw/hero_stat.json"));
-const dictionary = iconDictionarySchema.parse(json("dictionary/icon-dictionary-v1.8.json"));
-const built = buildHeroStats(raw, dictionary);
+const built = buildHeroStats(raw);
 const grave = built.cards.filter((c) => c.name === "GRAVE ROBBER");
 const occult = built.cards.filter((c) => c.name === "OCCULTIST");
 const rawIcon = (rawId: string, side: "front" | "back", index: number) =>
@@ -44,31 +42,29 @@ it("六面独立黄金值与限定防御", () => {
   expect(built.cards).toHaveLength(33);
 });
 
-it("限定图标只在获批卡面位置解释，词典/raw/整卡未验证与Jester同hash原样保留", () => {
-  const beforeRaw = structuredClone(raw),
-    beforeDictionary = structuredClone(dictionary);
-  for (const [id, iconId] of [
-    ["hero_stat:core:h09:p017:back", P018_BLIGHT],
-    ["hero_stat:core:h09:p018:front", P018_BLIGHT],
-    ["hero_stat:core:h10:p019:front", P011_DEBUFF],
-    ["hero_stat:core:h10:p019:back", P019_DEBUFF],
-    ["hero_stat:core:h10:p020:front", P018_BLIGHT],
+it("限定图标已在表 B 确认，构建确定且不突变 raw", () => {
+  const beforeRaw = structuredClone(raw);
+  for (const [id, expectedKey] of [
+    ["hero_stat:core:h09:p017:back", "blight"],
+    ["hero_stat:core:h09:p018:front", "blight"],
+    ["hero_stat:core:h10:p019:front", "debuff"],
+    ["hero_stat:core:h10:p019:back", "debuff"],
+    ["hero_stat:core:h10:p020:front", "blight"],
   ] as const) {
     const card = built.cards.find((c) => c.id === id)!;
-    expect(card.icons.find((i) => i.iconId === iconId)).toMatchObject({
-      naming: "unverified",
-      value: null,
-    });
-    expect(card.verification.reasons).toContain(`icon:${iconId}`);
+    expect(card.icons.some((i) => i.key === expectedKey && i.naming === "confirmed")).toBe(true);
+    expect(card.verification.unverified).toBe(false);
   }
-  expect(dictionary.icons.find((i) => i.iconId === P011_DEBUFF)!.status).toBe("unreviewed");
-  expect(buildHeroStats(raw, dictionary)).toEqual(built);
+  expect(resolveGlyphEffect(P011_DEBUFF)).toMatchObject({
+    kind: "semantic",
+    effect: { key: "debuff" },
+  });
+  expect(buildHeroStats(raw)).toEqual(built);
   expect(raw).toEqual(beforeRaw);
-  expect(dictionary).toEqual(beforeDictionary);
   expect(
     normalizedHeroStatCardSchema.safeParse({
       ...occult[0]!,
-      verification: { unverified: false, reasons: [] },
+      verification: { unverified: true, reasons: [] },
     }).success,
   ).toBe(false);
 });
@@ -91,7 +87,7 @@ it("完整防御栏逐面拒绝缺失/重复/左右交换/新增；不外推Jest
       if (change === "duplicate") face.icons.push(structuredClone(icon));
       if (change === "side") icon.bbox = [50, 136, 56, 143];
       if (change === "extra") face.icons.push({ iconId: "0".repeat(10), bbox: [31, 136, 36, 143] });
-      expect(() => buildHeroStats(changed, dictionary)).toThrow(/漂移/);
+      expect(() => buildHeroStats(changed)).toThrow(/漂移/);
     }
   for (const card of occult)
     for (const patch of [{ name: "JESTER" }, { life: card.life + 1 }])

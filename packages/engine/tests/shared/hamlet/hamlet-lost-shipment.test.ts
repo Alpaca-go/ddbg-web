@@ -1,5 +1,3 @@
-import { iconDictionarySchema } from "../../../../data/src/shared/dictionary/schema";
-import dictionary from "../../../../data/dictionary/icon-dictionary-v1.8.json";
 import { expect, it } from "vitest";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
@@ -42,9 +40,7 @@ function seedFor(mode: "standard" | "radiant") {
   })!;
 }
 it("Lost Shipment完整身份/效果行守门；16张事件均启用，生成文件可复现", () => {
-  expect(
-    buildHamletEvents(rawFileSchema.parse(raw), iconDictionarySchema.parse(dictionary)),
-  ).toEqual(events);
+  expect(buildHamletEvents(rawFileSchema.parse(raw))).toEqual(events);
   expect(events.cards[2]).toMatchObject({ runtime: "lostShipment", days: 4 });
   expect(events.cards.filter((c) => c.runtime === "unimplemented")).toEqual([]);
   for (const field of ["effect", "page", "id"] as const) {
@@ -55,9 +51,7 @@ it("Lost Shipment完整身份/效果行守门；16张事件均启用，生成文
       )!.text.replace("-2", "-3");
     if (field === "page") changed.cards[2]!.faces.front.page = 1;
     if (field === "id") changed.cards[2]!.id = "hamlet_event:p001";
-    expect(() => buildHamletEvents(changed, iconDictionarySchema.parse(dictionary))).toThrow(
-      /漂移/,
-    );
+    expect(() => buildHamletEvents(changed)).toThrow(/漂移/);
   }
 });
 

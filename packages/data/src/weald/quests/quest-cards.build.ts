@@ -1,4 +1,5 @@
 import type { RawFile } from "../../shared/extract/raw";
+import { renderSemanticLines } from "../../shared/icons";
 import { basicQuests, matchesQuestCounts } from "../../shared/quests/basic-quests";
 import {
   hasQuestLevelLine,
@@ -71,8 +72,8 @@ export function buildWealdLevelOneQuestCards(raw: RawFile): WealdQuestCards {
         name,
         level: 1 as const,
         restPoints,
-        printedLines: lines,
-        specialRuleLines,
+        printedLines: renderSemanticLines(lines),
+        specialRuleLines: renderSemanticLines(specialRuleLines),
         distribution: quest.distribution,
         source: { front: WEALD_QUEST_FRONT, back: WEALD_QUEST_BACK, page: front.page },
         rulesVerified: true,

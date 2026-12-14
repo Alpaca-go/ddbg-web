@@ -70,8 +70,8 @@ export function buildWealdHigherMonsterCatalog(level: 2 | 3): DungeonBattleCatal
         stanceSlots: card.stanceSlots,
         type_position_tags: card.type_position_tags,
         stanceGroups: card.stanceGroups,
-        resistances: card.resistances.map((key) => ({ key: `${key}_resist`, naming: "confirmed" })),
-        immunities: card.immunities.map((key) => ({ key: `${key}_resist`, naming: "confirmed" })),
+        resistances: card.resistances.map((key) => ({ key, naming: "confirmed" })),
+        immunities: card.immunities.map((key) => ({ key, naming: "confirmed" })),
         verification: { unverified: false },
         skills,
       };

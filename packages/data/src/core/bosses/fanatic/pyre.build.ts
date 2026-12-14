@@ -34,7 +34,7 @@ export function verifyPyrePrint(
         !front.icons.some((entry) => entry.iconId === icon.iconId && !entry.decor) ||
         (!["confirmed", "confirmed_rulebook"].includes(icon.naming)
           ? icon.naming !== "unverified"
-          : icon.key !== expected[index] && icon.key !== `${expected[index]}_resist`),
+          : icon.key !== expected[index]),
     )
   )
     throw new Error(`${card.id} Pyre 免疫栏卡面漂移`);

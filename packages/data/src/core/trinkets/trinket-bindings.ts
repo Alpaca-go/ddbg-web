@@ -341,7 +341,7 @@ export function matchesFortunateArmletPrint(card: NormalizedTrinketCard): boolea
   return (
     matchesCoreTrinketPrint(card, "trinket:p025") &&
     glyph?.type === "icon" &&
-    glyph.icon.status === "confirmed"
+    confirmed(glyph.icon.naming)
   );
 }
 

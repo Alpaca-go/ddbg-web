@@ -994,13 +994,13 @@ it("完整牌池包含未核实卡：抽到实际 p1 后保留具体行，即使
   const d = p.dungeon!;
   // 已洗牌的合法全池，验证任意顶牌，不构造缩减牌堆。
   const p1 = cards.find((c) => c.id === "curio:p001")!;
-  const blockedIcons = [p1.rows[1]!.iconId, p1.rows[2]!.iconId];
+  const blockedRows = [p1.rows[1]!.printed, p1.rows[2]!.printed];
   const unknownCards = cards.map((c) =>
     c.id === "curio:p001"
       ? {
           ...c,
-          rows: c.rows.map((r) =>
-            blockedIcons.includes(r.iconId) ? { ...r, effect: null, reason: "测试：未获批" } : r,
+          rows: c.rows.map((r, index) =>
+            index === 1 || index === 2 ? { ...r, effect: null, reason: "测试：未获批" } : r,
           ),
         }
       : c,
@@ -1012,8 +1012,8 @@ it("完整牌池包含未核实卡：抽到实际 p1 后保留具体行，即使
   const drawn = choose(ordered, "use:p4").state;
   const stopped = applyCommand(drawn, { type: "resolveDungeonCurio" }).state;
   expect(stopped.dungeon!.curio!.active!.blockedReason).toContain("效果行待复核");
-  expect(stopped.dungeon!.curio!.active!.blockedReason).toContain(blockedIcons[0]!);
-  expect(stopped.dungeon!.curio!.active!.blockedReason).toContain(blockedIcons[1]!);
+  expect(stopped.dungeon!.curio!.active!.blockedReason).toContain(blockedRows[0]!);
+  expect(stopped.dungeon!.curio!.active!.blockedReason).toContain(blockedRows[1]!);
   expect(stopped.dungeon).toMatchObject({
     position: "G",
     phase: "awaitingCurio",

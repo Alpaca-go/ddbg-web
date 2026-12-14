@@ -51,8 +51,8 @@ const file: unknown = JSON.parse(readFileSync(SKILL_FILE, "utf8"));
 if (typeof file !== "object" || file === null || !("cards" in file) || !Array.isArray(file.cards)) {
   throw new Error("hero_skill.json 缺少 cards");
 }
-if (!("dictionary_version" in file) || file.dictionary_version !== "1.8") {
-  throw new Error("测试要用词典 v1.8 的规范化英雄技能");
+if (!("schema" in file) || file.schema !== "ddbg-normalized-v2") {
+  throw new Error("测试要用 v2 规范化英雄技能");
 }
 
 const rawSkills = JSON.parse(
@@ -143,8 +143,8 @@ if (
 ) {
   throw new Error("monster_medium.json 缺少 cards");
 }
-if (!("dictionary_version" in monsterFile) || monsterFile.dictionary_version !== "1.8") {
-  throw new Error("测试要用词典 v1.8 的规范化怪物卡");
+if (!("schema" in monsterFile) || monsterFile.schema !== "ddbg-normalized-v2") {
+  throw new Error("测试要用 v2 规范化怪物卡");
 }
 
 function monsterResistances(value: unknown): MonsterResist[] {
@@ -440,7 +440,7 @@ describe("resolveHeroSkill", () => {
       targetStress: null,
       besideActorStress: null,
       untargetedBesideTargetStress: null,
-      skipped: [{ code: "damage_or_heal_combined_marker" }],
+      skipped: [],
     });
   });
 
@@ -1388,7 +1388,7 @@ describe("resolveHeroSkill", () => {
       targetStress: 5,
       besideActorStress: [{ id: "crusader", stress: 1 }],
       untargetedBesideTargetStress: [{ id: "highwayman", stress: 6 }],
-      skipped: [{ code: "damage_or_heal_combined_marker" }],
+      skipped: [],
     });
     expect(combat).toEqual(frozen);
 
@@ -1401,7 +1401,7 @@ describe("resolveHeroSkill", () => {
       actorStress: 4,
       besideActorStress: [{ id: "crusader", stress: 2 }],
       riposteDamage: null,
-      skipped: [{ code: "damage_or_heal_combined_marker" }],
+      skipped: [],
     });
 
     const missed = use(
@@ -1467,7 +1467,7 @@ describe("resolveHeroSkill", () => {
       actorWounds: 4,
       actorStress: 1,
       targetStress: 2,
-      skipped: [{ code: "damage_or_heal_combined_marker" }],
+      skipped: [],
     });
     expect(
       use(
@@ -1519,7 +1519,7 @@ describe("resolveHeroSkill", () => {
       wounds: 4,
       actorWounds: 3,
       actorStress: 4,
-      skipped: [{ code: "damage_or_heal_combined_marker" }],
+      skipped: [],
     });
     expect(
       use(
@@ -1614,7 +1614,7 @@ describe("resolveHeroSkill", () => {
       targetProtectionIgnored: false,
       actorStunMarkCleared: false,
       targetStunMarkCleared: false,
-      skipped: [{ code: "damage_or_heal_combined_marker" }],
+      skipped: [],
     });
     expect(
       use(
@@ -1638,7 +1638,7 @@ describe("resolveHeroSkill", () => {
       targetProtectionIgnored: false,
       actorStunMarkCleared: false,
       targetStunMarkCleared: false,
-      skipped: [{ code: "damage_or_heal_combined_marker" }],
+      skipped: [],
     });
   });
 
@@ -1868,7 +1868,7 @@ describe("resolveHeroSkill", () => {
       targetProtectionIgnored: false,
       actorStunMarkCleared: false,
       targetStunMarkCleared: false,
-      skipped: [{ code: "damage_or_heal_combined_marker" }],
+      skipped: [],
     });
     expect(
       use(
@@ -2858,10 +2858,7 @@ describe("resolveHeroSkill", () => {
       "self_effects",
       "Self Change: Human",
     ]);
-    expect(lineParts.find((line) => line.includes("text_plate"))).toEqual([
-      "text_plate",
-      "Beast Form Only",
-    ]);
+    expect(lineParts.find((line) => line.includes("Beast Form Only"))).toEqual(["Beast Form Only"]);
     expect(lineParts.find((line) => line.includes("target_effects"))).toEqual([
       "target_effects",
       "Allies:",
@@ -2875,10 +2872,10 @@ describe("resolveHeroSkill", () => {
       "-1",
     ]);
     expect(lineParts[0]).toEqual([
-      "stance_support_lit",
-      "stance_ranged_lit",
-      "stance_defensive_lit",
-      "stance_aggressive_lit",
+      "stance_support",
+      "stance_ranged",
+      "stance_defensive",
+      "stance_aggressive",
     ]);
     expect(
       skill.unlabeled_numbers
@@ -3162,7 +3159,7 @@ describe("resolveHeroSkill", () => {
     expect(bile.level).toBe(1);
     expect(bile.hero).toBe("ABOMINATION");
     expect(bile.verification.unverified).toBe(false);
-    expect(bile.top_row_icons?.some((icon) => icon.key === "text_plate")).toBe(true);
+    expect(bile.top_row_icons?.some((icon) => icon.key === "text_plate")).toBe(false);
     expect(
       bile.effect_lines.some((line) =>
         line.some((segment) => segment.type === "text" && segment.text.includes("Form Only")),
@@ -3191,7 +3188,7 @@ describe("resolveHeroSkill", () => {
     });
 
     const manacles = card("hero_skill:core:h11:p211");
-    expect(manacles.top_row_icons?.some((icon) => icon.key === "text_plate")).toBe(true);
+    expect(manacles.top_row_icons?.some((icon) => icon.key === "text_plate")).toBe(false);
     expect(
       manacles.effect_lines.some((line) =>
         line.some((segment) => segment.type === "text" && segment.text.includes("Form Only")),
@@ -3492,7 +3489,7 @@ describe("resolveHeroSkill", () => {
       actorWounds: 4,
       actorStress: 5,
       targetStress: 5,
-      skipped: [{ code: "damage_or_heal_combined_marker" }],
+      skipped: [],
     });
     expect(
       use(
@@ -3510,7 +3507,7 @@ describe("resolveHeroSkill", () => {
       actorWounds: 1,
       actorStress: 4,
       targetStress: 4,
-      skipped: [{ code: "damage_or_heal_combined_marker" }],
+      skipped: [],
     });
 
     const third = card("hero_skill:core:h11:p219");
@@ -3542,7 +3539,7 @@ describe("resolveHeroSkill", () => {
       actorWounds: 5,
       actorStress: 0,
       targetStress: 0,
-      skipped: [{ code: "damage_or_heal_combined_marker" }],
+      skipped: [],
     });
     expect(
       use(
@@ -3643,10 +3640,8 @@ describe("resolveHeroSkill", () => {
     expect(skill.hero).toBe("VESTAL");
     expect(skill.verification.unverified).toBe(false);
     expect(skill.top_row_icons?.map((icon) => icon.key)).toEqual([
-      "stance_support_unlit",
-      "stance_ranged_unlit",
-      "stance_defensive_lit",
-      "stance_aggressive_lit",
+      "stance_defensive",
+      "stance_aggressive",
     ]);
     expect(
       skill.unlabeled_numbers
@@ -3766,12 +3761,7 @@ describe("resolveHeroSkill", () => {
     expect(swan.hero).toBe("HELLION");
     expect(swan.verification.unverified).toBe(false);
     expect(swan.effect_lines).toHaveLength(0);
-    expect(swan.top_row_icons?.map((icon) => icon.key)).toEqual([
-      "stance_support_unlit",
-      "stance_ranged_unlit",
-      "stance_defensive_unlit",
-      "stance_aggressive_lit",
-    ]);
+    expect(swan.top_row_icons?.map((icon) => icon.key)).toEqual(["stance_aggressive"]);
     const soldier = { id: "soldier", side: "monster" as const, wounds: 0, dodge: 0 };
     expect(
       use(
@@ -3822,10 +3812,10 @@ describe("resolveHeroSkill", () => {
     const heal = card("hero_skill:core:h01:p013");
     expect(heal.name).toBe("Battle Heal");
     expect(heal.top_row_icons?.map((icon) => icon.key)).toEqual([
-      "stance_support_lit",
-      "stance_ranged_lit",
-      "stance_defensive_lit",
-      "stance_aggressive_lit",
+      "stance_support",
+      "stance_ranged",
+      "stance_defensive",
+      "stance_aggressive",
     ]);
     expect(
       use(
@@ -3849,10 +3839,8 @@ describe("resolveHeroSkill", () => {
     expect(tune.name).toBe("Inspiring Tune");
     expect(tune.level).toBe(2);
     expect(tune.top_row_icons?.map((icon) => icon.key)).toEqual([
-      "stance_support_lit",
-      "stance_ranged_lit",
-      "stance_defensive_unlit",
-      "stance_aggressive_unlit",
+      "stance_support",
+      "stance_ranged",
     ]);
     const beside = {
       actor: { id: "jester", wounds: 0, stress: 4, stance: "aggressive" as const },
@@ -3889,13 +3877,10 @@ describe("resolveHeroSkill", () => {
     expect(manacles.hero).toBe("ABOMINATION");
     expect(manacles.verification.unverified).toBe(false);
     expect(manacles.top_row_icons?.map((icon) => icon.key)).toEqual([
-      "text_plate",
-      "stance_support_unlit",
-      "stance_ranged_lit",
-      "stance_defensive_lit",
-      "stance_aggressive_unlit",
+      "stance_ranged",
+      "stance_defensive",
     ]);
-    expect(manacles.top_row_icons?.find((icon) => icon.key === "stance_ranged_lit")?.naming).toBe(
+    expect(manacles.top_row_icons?.find((icon) => icon.key === "stance_ranged")?.naming).toBe(
       "confirmed",
     );
     expect(manacles.unlabeled_numbers.filter((item) => item.numeric === null)).toEqual([
@@ -3981,11 +3966,8 @@ describe("resolveHeroSkill", () => {
     expect(rake.hero).toBe("ABOMINATION");
     expect(rake.verification.unverified).toBe(false);
     expect(rake.top_row_icons?.map((icon) => icon.key)).toEqual([
-      "text_plate",
-      "stance_support_unlit",
-      "stance_ranged_unlit",
-      "stance_defensive_lit",
-      "stance_aggressive_lit",
+      "stance_defensive",
+      "stance_aggressive",
     ]);
     expect(
       rake.unlabeled_numbers
@@ -4601,7 +4583,7 @@ describe("resolveHeroSkill", () => {
       actorWounds: 3,
       actorStress: 3,
       targetStress: 5,
-      skipped: [{ code: "damage_or_heal_combined_marker" }],
+      skipped: [],
     });
     expect(
       use("hero_skill:core:h05:p098", { ...comfortCombat, targetsInArea: 4 }, 2),
@@ -4905,7 +4887,7 @@ describe("resolveHeroSkill", () => {
       actorWounds: 1,
       actorStress: 4,
       targetStress: 3,
-      skipped: [{ code: "damage_or_heal_combined_marker" }],
+      skipped: [],
     });
     expect(
       use("hero_skill:core:h01:p013", { actor: { ...vestal, buffStacks: 0 }, target: patient }, 3),
@@ -6706,7 +6688,7 @@ describe("resolveHeroSkill", () => {
       actorWounds: 1,
       actorStress: 5,
       targetStress: 3,
-      skipped: [{ code: "damage_or_heal_combined_marker" }],
+      skipped: [],
     });
     expect(
       use("hero_skill:core:h01:p013", { actor: vestal, target: patient, targetAreaLower: true }, 2),
@@ -7340,7 +7322,7 @@ describe("resolveHeroSkill", () => {
       actorStress: 4,
       targetStress: 5,
       besideActorStress: [{ id: "crusader", stress: 2 }],
-      skipped: [{ code: "damage_or_heal_combined_marker" }],
+      skipped: [],
     });
     expect(use("hero_skill:core:h05:p097", healFar, 4)).toMatchObject({
       outcome: "hit",
@@ -7894,7 +7876,7 @@ describe("resolveHeroSkill", () => {
       actorWounds: 1,
       actorStress: 4,
       targetStress: 3,
-      skipped: [{ code: "damage_or_heal_combined_marker" }],
+      skipped: [],
     });
     // 减益没有把暴击阈值再抬到 4。掷 4 仍落空。
     expect(
@@ -8017,7 +7999,7 @@ describe("resolveHeroSkill", () => {
       actorWounds: 1,
       actorStress: 4,
       targetStress: 2,
-      skipped: [{ code: "damage_or_heal_combined_marker" }, { code: "effect_lines" }],
+      skipped: [{ code: "effect_lines" }],
     });
     expect(bright).toEqual(frozen);
     expect(use("hero_skill:core:h08:p163", { actor: arbalest, target: ally }, 8)).toMatchObject({
@@ -8058,7 +8040,7 @@ describe("resolveHeroSkill", () => {
       printedAmount: 4,
       wounds: 2,
       actorStress: 4,
-      skipped: [{ code: "damage_or_heal_combined_marker" }, { code: "effect_lines" }],
+      skipped: [{ code: "effect_lines" }],
     });
     // Dodge 7 再 +1，命中阈值是 0。Crit 0，掷 1 也落空。
     expect(
@@ -8172,7 +8154,7 @@ describe("resolveHeroSkill", () => {
       actorWounds: 2,
       actorStress: 5,
       targetStress: 3,
-      skipped: [{ code: "damage_or_heal_combined_marker" }],
+      skipped: [],
     });
     expect(
       use(
@@ -8361,7 +8343,7 @@ describe("resolveHeroSkill", () => {
       cry.effect_lines[1]
         ?.filter((segment) => segment.type === "icon")
         .map((segment) => segment.icon.key),
-    ).toEqual(["target_effects", "damage_or_heal_combined_marker", "heal", "stress", "light"]);
+    ).toEqual(["target_effects", "heal", "stress", "light"]);
     expect(
       use(
         "hero_skill:core:h01:p019",
@@ -9189,7 +9171,7 @@ describe("resolveHeroSkill", () => {
     expect(defender.unverified).toBe(false);
     expect(defender.life).toBe(10);
     expect(defender.dodge).toBe(0);
-    expect(defender.resistances).toEqual([{ key: "shuffle_resist", naming: "confirmed" }]);
+    expect(defender.resistances).toEqual([{ key: "shuffle", naming: "confirmed" }]);
 
     const shot = card("hero_skill:core:h04:p070");
     expect(shot.name).toBe("Point Blank Shot");
@@ -9869,12 +9851,12 @@ describe("resolveHeroSkill", () => {
       skill.effect_lines[1]
         ?.filter((segment) => segment.type === "icon")
         .map((segment) => segment.icon.key),
-    ).toEqual(["self_effects", "damage_or_heal_combined_marker", "heal", "stress"]);
+    ).toEqual(["self_effects", "heal", "stress"]);
     expect(
       skill.effect_lines[1]
         ?.filter((segment) => segment.type === "text")
         .map((segment) => segment.text),
-    ).toEqual([" Self ", " ", " 1 , ", " -1"]);
+    ).toEqual([" Self ", " 1 , ", " -1"]);
     expect(
       skill.unlabeled_numbers
         .filter(
@@ -9899,7 +9881,7 @@ describe("resolveHeroSkill", () => {
       skill.effect_lines[2]
         ?.filter((segment) => segment.type === "icon")
         .map((segment) => segment.icon.key),
-    ).toEqual(["target_effects", "damage_or_heal_combined_marker", "heal", "stress", "light"]);
+    ).toEqual(["target_effects", "heal", "stress", "light"]);
 
     const combat: SkillCombatState = {
       actor: { id: "crusader", wounds: 5, stress: 4, stance: "support" },
@@ -9937,7 +9919,7 @@ describe("resolveHeroSkill", () => {
       targetStress: 6,
       besideActorStress: [{ id: "highwayman", stress: 2 }],
       untargetedBesideTargetStress: null,
-      skipped: [{ code: "damage_or_heal_combined_marker" }, { code: "effect_lines" }],
+      skipped: [{ code: "effect_lines" }],
     });
     expect(combat).toEqual(frozen);
     // 没有 Acc，骰面不改结果。光照 1 的「承受压力 +1」不加在这次减压上。
@@ -9992,7 +9974,7 @@ describe("resolveHeroSkill", () => {
       actorWounds: 2,
       actorStress: 7,
       targetStress: 1,
-      skipped: [{ code: "damage_or_heal_combined_marker" }, { code: "effect_lines" }],
+      skipped: [{ code: "effect_lines" }],
     });
     expect(
       use(
@@ -11398,7 +11380,7 @@ describe("resolveHeroSkill", () => {
 
     const defender = monster("monster_medium:p010");
     expect(defender.name).toBe("Bone Defender");
-    expect(defender.resistances).toEqual([{ key: "shuffle_resist", naming: "confirmed" }]);
+    expect(defender.resistances).toEqual([{ key: "shuffle", naming: "confirmed" }]);
     expect(
       use(
         "hero_skill:core:h07:p145",

@@ -138,6 +138,7 @@ export {
   canonicalSemanticKey,
   curioIconKeyOfEffect,
   getIconEffect,
+  hasIconEffect,
   iconDisplaySchema,
   iconEffectEntrySchema,
   iconEffectSpecSchema,

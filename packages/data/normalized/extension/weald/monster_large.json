@@ -1,11 +1,10 @@
 {
- "schema": "ddbg-normalized-v0",
- "dictionary_version": "1.8",
+ "schema": "ddbg-normalized-v2",
  "category": "monster_large",
  "sources": {
   "parsed": "extract/extension/weald/parsed/monster_large.json",
   "raw": "extract/extension/weald/raw/monster_large.json",
-  "dictionary": "dictionary/icon-dictionary-v1.8.json"
+  "dictionary": "dictionary/icon-effects.json"
  },
  "stats": {
   "cards": 1,
@@ -33,14 +32,7 @@
      "page": 1,
      "face": "front",
      "icon": {
-      "iconId": "efa61fd505",
-      "in_dictionary": false,
-      "status": null,
       "key": null,
-      "kind": null,
-      "meaning_en": null,
-      "meaning_zh": null,
-      "value": null,
       "naming": "unverified"
      }
     },
@@ -48,567 +40,174 @@
      "page": 2,
      "face": "front",
      "icon": {
-      "iconId": "bda23296e7",
-      "in_dictionary": false,
-      "status": null,
       "key": null,
-      "kind": null,
-      "meaning_en": null,
-      "meaning_zh": null,
-      "value": null,
       "naming": "unverified"
      }
     }
    ],
    "front_icons": [
     {
-     "iconId": "904b2f5950",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "efa61fd505",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "1f5d70530d",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "dodge",
-     "kind": "other",
-     "meaning_en": "Dodge (value printed next)",
-     "meaning_zh": "闪避（后接数值）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "56ea9289ab",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "level_badge",
-     "kind": "other",
-     "meaning_en": "Level badge (trinkets/boss/quest)",
-     "meaning_zh": "等级徽章（饰品/Boss/任务）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "c62d8b02b3",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "ed3571b02c",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "86bf0146dc",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "4648c9e5ec",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "speed",
-     "kind": "other",
-     "meaning_en": "Speed (movement)",
-     "meaning_zh": "速度（移动）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "f7c80430e4",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "4879ef90c3",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "skill_number",
-     "kind": "other",
-     "meaning_en": "Monster skill number badge (1/2/3)",
-     "meaning_zh": "怪物技能编号牌（1/2/3）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "73863d0313",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "513f0c5b35",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "8d4bbe5e11",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "damage",
-     "kind": "damage_type",
-     "meaning_en": "Damage (value printed inside)",
-     "meaning_zh": "伤害（图标内数字为伤害值）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "8d4bbe5e11",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "damage",
-     "kind": "damage_type",
-     "meaning_en": "Damage (value printed inside)",
-     "meaning_zh": "伤害（图标内数字为伤害值）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "4879ef90c3",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "skill_number",
-     "kind": "other",
-     "meaning_en": "Monster skill number badge (1/2/3)",
-     "meaning_zh": "怪物技能编号牌（1/2/3）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "4879ef90c3",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "skill_number",
-     "kind": "other",
-     "meaning_en": "Monster skill number badge (1/2/3)",
-     "meaning_zh": "怪物技能编号牌（1/2/3）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "73863d0313",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "73863d0313",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "513f0c5b35",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "513f0c5b35",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "513f0c5b35",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "8d4bbe5e11",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "damage",
-     "kind": "damage_type",
-     "meaning_en": "Damage (value printed inside)",
-     "meaning_zh": "伤害（图标内数字为伤害值）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "8d4bbe5e11",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "damage",
-     "kind": "damage_type",
-     "meaning_en": "Damage (value printed inside)",
-     "meaning_zh": "伤害（图标内数字为伤害值）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "8d4bbe5e11",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "damage",
-     "kind": "damage_type",
-     "meaning_en": "Damage (value printed inside)",
-     "meaning_zh": "伤害（图标内数字为伤害值）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "8d4bbe5e11",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "damage",
-     "kind": "damage_type",
-     "meaning_en": "Damage (value printed inside)",
-     "meaning_zh": "伤害（图标内数字为伤害值）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "86bf0146dc",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "1bcf831fea",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "701329b97c",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "701329b97c",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "f4d84068a2",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "f4d84068a2",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "be477a0715",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "cb3a891f3d",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "008b352b2d",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "stance_aggressive_unlit",
-     "kind": "position",
-     "meaning_en": "Stance: Aggressive (sword) – unlit (PvP card top row) / large-monster row",
-     "meaning_zh": "站位：进攻（未点亮，PvP卡顶行/大型怪物行）",
-     "value": null,
+     "key": "stance_defensive",
      "naming": "confirmed"
     },
     {
-     "iconId": "cc43dc238b",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "stance_defensive_large_monster",
-     "kind": "position",
-     "meaning_en": "Stance: Defensive (shield) – large monster",
-     "meaning_zh": "站位：防御（大型怪）",
-     "value": null,
+     "key": "stance_ranged",
      "naming": "confirmed"
     },
     {
-     "iconId": "42c2d59e59",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "stance_ranged_large_monster",
-     "kind": "position",
-     "meaning_en": "Stance: Ranged (arrows) – large monster",
-     "meaning_zh": "站位：远程（大型怪）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "5a1ae218a7",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "3b173828d1",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "skill_number",
-     "kind": "other",
-     "meaning_en": "Monster skill number badge (1/2/3)",
-     "meaning_zh": "怪物技能编号牌（1/2/3）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "8b5ce59f3a",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "7f4ed77130",
-     "in_dictionary": true,
-     "status": "decor",
-     "key": "decor",
-     "kind": "decor",
-     "meaning_en": "Decor / not an icon",
-     "meaning_zh": "装饰 / 非图标",
-     "value": null,
-     "naming": "decor"
-    },
-    {
-     "iconId": "bcaf8600be",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "bf56fec65f",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "7c7de22bc1",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "skill_number",
-     "kind": "other",
-     "meaning_en": "Skill ID",
-     "meaning_zh": "技能编号",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "8b5ce59f3a",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     },
     {
-     "iconId": "e8402e9734",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll (range follows)",
-     "meaning_zh": "十面骰判定（后接范围）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "a6bb9cc289",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll (range follows)",
-     "meaning_zh": "十面骰判定（后接范围）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "a6bb9cc289",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll (range follows)",
-     "meaning_zh": "十面骰判定（后接范围）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "e8402e9734",
-     "in_dictionary": true,
-     "status": "confirmed",
      "key": "d10",
-     "kind": "dice_face",
-     "meaning_en": "Ten-sided die roll (range follows)",
-     "meaning_zh": "十面骰判定（后接范围）",
-     "value": null,
      "naming": "confirmed"
     },
     {
-     "iconId": "f8f441a0ac",
-     "in_dictionary": true,
-     "status": "confirmed",
-     "key": "skill_number",
-     "kind": "other",
-     "meaning_en": "Monster skill number badge (1/2/3)",
-     "meaning_zh": "怪物技能编号牌（1/2/3）",
-     "value": null,
-     "naming": "confirmed"
-    },
-    {
-     "iconId": "8b5ce59f3a",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     }
    ],
@@ -617,36 +216,12 @@
    "verification": {
     "unverified": true,
     "reasons": [
-     "icon:1bcf831fea",
-     "icon:513f0c5b35",
-     "icon:5a1ae218a7",
-     "icon:701329b97c",
-     "icon:73863d0313",
-     "icon:86bf0146dc",
-     "icon:8b5ce59f3a",
-     "icon:904b2f5950",
-     "icon:bcaf8600be",
-     "icon:bda23296e7",
-     "icon:be477a0715",
-     "icon:bf56fec65f",
-     "icon:c62d8b02b3",
-     "icon:cb3a891f3d",
-     "icon:ed3571b02c",
-     "icon:efa61fd505",
-     "icon:f4d84068a2",
-     "icon:f7c80430e4"
+     "unverified_icon"
     ]
    },
    "life": 22,
    "life_icon": {
-    "iconId": "f7c80430e4",
-    "in_dictionary": false,
-    "status": null,
     "key": null,
-    "kind": null,
-    "meaning_en": null,
-    "meaning_zh": null,
-    "value": null,
     "naming": "unverified"
    },
    "rules": {
@@ -689,7 +264,6 @@
       }
      ],
      "resistance": "stun",
-     "resistanceIcon": "86bf0146dc",
      "immunities": []
     }
    },
@@ -697,14 +271,7 @@
    "speed": 1,
    "resistances": [
     {
-     "iconId": "86bf0146dc",
-     "in_dictionary": false,
-     "status": null,
      "key": null,
-     "kind": null,
-     "meaning_en": null,
-     "meaning_zh": null,
-     "value": null,
      "naming": "unverified"
     }
    ],
@@ -717,14 +284,7 @@
       "type": "beside_icon",
       "left_icon": null,
       "inside_icon": {
-       "iconId": "1f5d70530d",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "dodge",
-       "kind": "other",
-       "meaning_en": "Dodge (value printed next)",
-       "meaning_zh": "闪避（后接数值）",
-       "value": null,
        "naming": "confirmed"
       }
      }
@@ -770,14 +330,7 @@
        "anchor": {
         "type": "beside_icon",
         "left_icon": {
-         "iconId": "73863d0313",
-         "in_dictionary": false,
-         "status": null,
          "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
-         "value": null,
          "naming": "unverified"
         },
         "inside_icon": null
@@ -788,34 +341,13 @@
      "lines": [
       [
        {
-        "type": "icon",
-        "icon": {
-         "iconId": "4879ef90c3",
-         "in_dictionary": true,
-         "status": "confirmed",
-         "key": "skill_number",
-         "kind": "other",
-         "meaning_en": "Monster skill number badge (1/2/3)",
-         "meaning_zh": "怪物技能编号牌（1/2/3）",
-         "value": null,
-         "naming": "confirmed"
-        }
-       },
-       {
         "type": "text",
-        "text": " 1 Big Slime "
+        "text": "1 Big Slime "
        },
        {
         "type": "icon",
         "icon": {
-         "iconId": "73863d0313",
-         "in_dictionary": false,
-         "status": null,
          "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
-         "value": null,
          "naming": "unverified"
         }
        },
@@ -826,14 +358,7 @@
        {
         "type": "icon",
         "icon": {
-         "iconId": "513f0c5b35",
-         "in_dictionary": false,
-         "status": null,
          "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
-         "value": null,
          "naming": "unverified"
         }
        }
@@ -846,14 +371,7 @@
        {
         "type": "icon",
         "icon": {
-         "iconId": "8d4bbe5e11",
-         "in_dictionary": true,
-         "status": "confirmed",
          "key": "damage",
-         "kind": "damage_type",
-         "meaning_en": "Damage (value printed inside)",
-         "meaning_zh": "伤害（图标内数字为伤害值）",
-         "value": null,
          "naming": "confirmed"
         }
        },
@@ -864,14 +382,7 @@
        {
         "type": "icon",
         "icon": {
-         "iconId": "8d4bbe5e11",
-         "in_dictionary": true,
-         "status": "confirmed",
          "key": "damage",
-         "kind": "damage_type",
-         "meaning_en": "Damage (value printed inside)",
-         "meaning_zh": "伤害（图标内数字为伤害值）",
-         "value": null,
          "naming": "confirmed"
         }
        },
@@ -936,14 +447,7 @@
        "anchor": {
         "type": "beside_icon",
         "left_icon": {
-         "iconId": "73863d0313",
-         "in_dictionary": false,
-         "status": null,
          "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
-         "value": null,
          "naming": "unverified"
         },
         "inside_icon": null
@@ -955,14 +459,7 @@
        {
         "type": "icon",
         "icon": {
-         "iconId": "701329b97c",
-         "in_dictionary": false,
-         "status": null,
          "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
-         "value": null,
          "naming": "unverified"
         }
        },
@@ -973,14 +470,7 @@
        {
         "type": "icon",
         "icon": {
-         "iconId": "86bf0146dc",
-         "in_dictionary": false,
-         "status": null,
          "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
-         "value": null,
          "naming": "unverified"
         }
        },
@@ -993,34 +483,13 @@
      "lines": [
       [
        {
-        "type": "icon",
-        "icon": {
-         "iconId": "4879ef90c3",
-         "in_dictionary": true,
-         "status": "confirmed",
-         "key": "skill_number",
-         "kind": "other",
-         "meaning_en": "Monster skill number badge (1/2/3)",
-         "meaning_zh": "怪物技能编号牌（1/2/3）",
-         "value": null,
-         "naming": "confirmed"
-        }
-       },
-       {
         "type": "text",
-        "text": " 2 Slime Smack "
+        "text": "2 Slime Smack "
        },
        {
         "type": "icon",
         "icon": {
-         "iconId": "73863d0313",
-         "in_dictionary": false,
-         "status": null,
          "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
-         "value": null,
          "naming": "unverified"
         }
        },
@@ -1031,14 +500,7 @@
        {
         "type": "icon",
         "icon": {
-         "iconId": "513f0c5b35",
-         "in_dictionary": false,
-         "status": null,
          "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
-         "value": null,
          "naming": "unverified"
         }
        },
@@ -1049,14 +511,7 @@
        {
         "type": "icon",
         "icon": {
-         "iconId": "513f0c5b35",
-         "in_dictionary": false,
-         "status": null,
          "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
-         "value": null,
          "naming": "unverified"
         }
        }
@@ -1069,14 +524,7 @@
        {
         "type": "icon",
         "icon": {
-         "iconId": "8d4bbe5e11",
-         "in_dictionary": true,
-         "status": "confirmed",
          "key": "damage",
-         "kind": "damage_type",
-         "meaning_en": "Damage (value printed inside)",
-         "meaning_zh": "伤害（图标内数字为伤害值）",
-         "value": null,
          "naming": "confirmed"
         }
        },
@@ -1087,14 +535,7 @@
        {
         "type": "icon",
         "icon": {
-         "iconId": "8d4bbe5e11",
-         "in_dictionary": true,
-         "status": "confirmed",
          "key": "damage",
-         "kind": "damage_type",
-         "meaning_en": "Damage (value printed inside)",
-         "meaning_zh": "伤害（图标内数字为伤害值）",
-         "value": null,
          "naming": "confirmed"
         }
        },
@@ -1107,14 +548,7 @@
        {
         "type": "icon",
         "icon": {
-         "iconId": "701329b97c",
-         "in_dictionary": false,
-         "status": null,
          "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
-         "value": null,
          "naming": "unverified"
         }
        },
@@ -1125,14 +559,7 @@
        {
         "type": "icon",
         "icon": {
-         "iconId": "86bf0146dc",
-         "in_dictionary": false,
-         "status": null,
          "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
-         "value": null,
          "naming": "unverified"
         }
        },
@@ -1155,7 +582,7 @@
        "range": 1,
        "targets": 2,
        "effectSignatures": [
-        "{701329b97c}{86bf0146dc}1t"
+        "{target_effects}{stun}1t"
        ],
        "effects": [
         {
@@ -1207,14 +634,7 @@
        "anchor": {
         "type": "beside_icon",
         "left_icon": {
-         "iconId": "73863d0313",
-         "in_dictionary": false,
-         "status": null,
          "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
-         "value": null,
          "naming": "unverified"
         },
         "inside_icon": null
@@ -1226,14 +646,7 @@
        {
         "type": "icon",
         "icon": {
-         "iconId": "701329b97c",
-         "in_dictionary": false,
-         "status": null,
          "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
-         "value": null,
          "naming": "unverified"
         }
        },
@@ -1244,14 +657,7 @@
        {
         "type": "icon",
         "icon": {
-         "iconId": "1bcf831fea",
-         "in_dictionary": false,
-         "status": null,
          "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
-         "value": null,
          "naming": "unverified"
         }
        },
@@ -1264,34 +670,13 @@
      "lines": [
       [
        {
-        "type": "icon",
-        "icon": {
-         "iconId": "4879ef90c3",
-         "in_dictionary": true,
-         "status": "confirmed",
-         "key": "skill_number",
-         "kind": "other",
-         "meaning_en": "Monster skill number badge (1/2/3)",
-         "meaning_zh": "怪物技能编号牌（1/2/3）",
-         "value": null,
-         "naming": "confirmed"
-        }
-       },
-       {
         "type": "text",
-        "text": " 3 Cytokinesis "
+        "text": "3 Cytokinesis "
        },
        {
         "type": "icon",
         "icon": {
-         "iconId": "73863d0313",
-         "in_dictionary": false,
-         "status": null,
          "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
-         "value": null,
          "naming": "unverified"
         }
        },
@@ -1302,14 +687,7 @@
        {
         "type": "icon",
         "icon": {
-         "iconId": "513f0c5b35",
-         "in_dictionary": false,
-         "status": null,
          "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
-         "value": null,
          "naming": "unverified"
         }
        }
@@ -1322,14 +700,7 @@
        {
         "type": "icon",
         "icon": {
-         "iconId": "8d4bbe5e11",
-         "in_dictionary": true,
-         "status": "confirmed",
          "key": "damage",
-         "kind": "damage_type",
-         "meaning_en": "Damage (value printed inside)",
-         "meaning_zh": "伤害（图标内数字为伤害值）",
-         "value": null,
          "naming": "confirmed"
         }
        },
@@ -1340,14 +711,7 @@
        {
         "type": "icon",
         "icon": {
-         "iconId": "8d4bbe5e11",
-         "in_dictionary": true,
-         "status": "confirmed",
          "key": "damage",
-         "kind": "damage_type",
-         "meaning_en": "Damage (value printed inside)",
-         "meaning_zh": "伤害（图标内数字为伤害值）",
-         "value": null,
          "naming": "confirmed"
         }
        },
@@ -1360,14 +724,7 @@
        {
         "type": "icon",
         "icon": {
-         "iconId": "701329b97c",
-         "in_dictionary": false,
-         "status": null,
          "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
-         "value": null,
          "naming": "unverified"
         }
        },
@@ -1378,14 +735,7 @@
        {
         "type": "icon",
         "icon": {
-         "iconId": "1bcf831fea",
-         "in_dictionary": false,
-         "status": null,
          "key": null,
-         "kind": null,
-         "meaning_en": null,
-         "meaning_zh": null,
-         "value": null,
          "naming": "unverified"
         }
        },
@@ -1408,7 +758,7 @@
        "range": 1,
        "targets": 1,
        "effectSignatures": [
-        "{701329b97c}{1bcf831fea}1LargeEctoplasm"
+        "{target_effects}{summon}1LargeEctoplasm"
        ],
        "summon": {
         "cardId": "monster_large:weald:p001",
@@ -1423,14 +773,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "a6bb9cc289",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll (range follows)",
-       "meaning_zh": "十面骰判定（后接范围）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1441,14 +784,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "f4d84068a2",
-       "in_dictionary": false,
-       "status": null,
        "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
-       "value": null,
        "naming": "unverified"
       }
      },
@@ -1459,14 +795,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "a6bb9cc289",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll (range follows)",
-       "meaning_zh": "十面骰判定（后接范围）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1477,14 +806,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "f4d84068a2",
-       "in_dictionary": false,
-       "status": null,
        "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
-       "value": null,
        "naming": "unverified"
       }
      },
@@ -1495,14 +817,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "e8402e9734",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll (range follows)",
-       "meaning_zh": "十面骰判定（后接范围）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1513,14 +828,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "be477a0715",
-       "in_dictionary": false,
-       "status": null,
        "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
-       "value": null,
        "naming": "unverified"
       }
      },
@@ -1531,14 +839,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "e8402e9734",
-       "in_dictionary": true,
-       "status": "confirmed",
        "key": "d10",
-       "kind": "dice_face",
-       "meaning_en": "Ten-sided die roll (range follows)",
-       "meaning_zh": "十面骰判定（后接范围）",
-       "value": null,
        "naming": "confirmed"
       }
      },
@@ -1549,51 +850,8 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "cb3a891f3d",
-       "in_dictionary": false,
-       "status": null,
        "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
-       "value": null,
        "naming": "unverified"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "3b173828d1",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "skill_number",
-       "kind": "other",
-       "meaning_en": "Monster skill number badge (1/2/3)",
-       "meaning_zh": "怪物技能编号牌（1/2/3）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "f8f441a0ac",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "skill_number",
-       "kind": "other",
-       "meaning_en": "Monster skill number badge (1/2/3)",
-       "meaning_zh": "怪物技能编号牌（1/2/3）",
-       "value": null,
-       "naming": "confirmed"
       }
      },
      {
@@ -1603,14 +861,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "8b5ce59f3a",
-       "in_dictionary": false,
-       "status": null,
        "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
-       "value": null,
        "naming": "unverified"
       }
      },
@@ -1621,14 +872,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "8b5ce59f3a",
-       "in_dictionary": false,
-       "status": null,
        "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
-       "value": null,
        "naming": "unverified"
       }
      },
@@ -1639,14 +883,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "8b5ce59f3a",
-       "in_dictionary": false,
-       "status": null,
        "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
-       "value": null,
        "naming": "unverified"
       }
      },
@@ -1657,14 +894,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "008b352b2d",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "stance_aggressive_unlit",
-       "kind": "position",
-       "meaning_en": "Stance: Aggressive (sword) – unlit (PvP card top row) / large-monster row",
-       "meaning_zh": "站位：进攻（未点亮，PvP卡顶行/大型怪物行）",
-       "value": null,
+       "key": "stance_defensive",
        "naming": "confirmed"
       }
      },
@@ -1675,14 +905,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "cc43dc238b",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "stance_defensive_large_monster",
-       "kind": "position",
-       "meaning_en": "Stance: Defensive (shield) – large monster",
-       "meaning_zh": "站位：防御（大型怪）",
-       "value": null,
+       "key": "stance_ranged",
        "naming": "confirmed"
       }
      },
@@ -1693,32 +916,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "42c2d59e59",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "stance_ranged_large_monster",
-       "kind": "position",
-       "meaning_en": "Stance: Ranged (arrows) – large monster",
-       "meaning_zh": "站位：远程（大型怪）",
-       "value": null,
-       "naming": "confirmed"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "5a1ae218a7",
-       "in_dictionary": false,
-       "status": null,
        "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
-       "value": null,
        "naming": "unverified"
       }
      }
@@ -1727,32 +925,7 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "7f4ed77130",
-       "in_dictionary": true,
-       "status": "decor",
-       "key": "decor",
-       "kind": "decor",
-       "meaning_en": "Decor / not an icon",
-       "meaning_zh": "装饰 / 非图标",
-       "value": null,
-       "naming": "decor"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "bcaf8600be",
-       "in_dictionary": false,
-       "status": null,
        "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
-       "value": null,
        "naming": "unverified"
       }
      },
@@ -1763,33 +936,8 @@
      {
       "type": "icon",
       "icon": {
-       "iconId": "bf56fec65f",
-       "in_dictionary": false,
-       "status": null,
        "key": null,
-       "kind": null,
-       "meaning_en": null,
-       "meaning_zh": null,
-       "value": null,
        "naming": "unverified"
-      }
-     },
-     {
-      "type": "text",
-      "text": " "
-     },
-     {
-      "type": "icon",
-      "icon": {
-       "iconId": "7c7de22bc1",
-       "in_dictionary": true,
-       "status": "confirmed",
-       "key": "skill_number",
-       "kind": "other",
-       "meaning_en": "Skill ID",
-       "meaning_zh": "技能编号",
-       "value": null,
-       "naming": "confirmed"
       }
      },
      {

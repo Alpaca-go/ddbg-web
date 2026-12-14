@@ -42,9 +42,9 @@ function attachDirectHeroAttack(
   const printedEffects = card.effect_lines.map(lineSignature);
   const approvedPrint = projection?.printedLines;
   const effectLines = (approvedPrint ? (form?.lines ?? []) : printedEffects).map(compactEffect);
-  const printedStances = (["support", "ranged", "defensive", "aggressive"] as const).map(
-    (stance) => "stance_" + stance + (review.stances.includes(stance) ? "_lit" : "_unlit"),
-  );
+  const printedStances = (["support", "ranged", "defensive", "aggressive"] as const)
+    .filter((stance) => review.stances.includes(stance))
+    .map((stance) => `stance_${stance}`);
   const statusesAt = new Map<number, string>();
   for (const { lineIndex, scope, kind, amount, duration } of effects) {
     const prefix = scope === "self" ? "{self_effects}Self" : "{target_effects}";
@@ -157,8 +157,10 @@ function attachDirectHeroAttack(
     card.rules.targets?.monster !== review.monsterTargets ||
     card.rules.targets.hero !== 0 ||
     card.rules.targets.heroOrMonster !== 0 ||
-    card.top_row_icons.map(({ key }) => key).join() !==
-      (form ? ["text_plate", ...printedStances] : printedStances).join() ||
+    card.top_row_icons
+      .filter((icon) => !("artIgnore" in icon && icon.artIgnore))
+      .map(({ key }) => key)
+      .join() !== printedStances.join() ||
     card.effect_lines.some((line) =>
       line.some(
         (part) =>
@@ -193,7 +195,6 @@ function attachDirectHeroAttack(
     onHit,
     ...(onUse.length ? { onUse } : {}),
     ...(heal ? { selfHeal: heal.amount } : {}),
-    ...(heal && healStatus === undefined ? { combinedHealMarker: true } : {}),
     ...(stress ? { selfStress: stress.amount } : {}),
     ...(form?.requiredForm ? { requiredForm: form.requiredForm } : {}),
     ...(bonuses.length === 1 ? { damageBonus: bonuses[0] } : {}),

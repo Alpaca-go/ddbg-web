@@ -1,9 +1,8 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { resolveGlyphEffect } from "../../../src/shared/dictionary/glyph-map";
-import { createIconLookup } from "../../../src/shared/icons";
+import { createGlyphLookup } from "../../../src/shared/icons";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
-import { iconDictionarySchema } from "../../../src/shared/dictionary/schema";
 import {
   buildHeroStats,
   normalizedHeroStatCardSchema,
@@ -17,9 +16,8 @@ import {
 const json = (path: string) =>
   JSON.parse(readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8"));
 const raw = rawFileSchema.parse(json("extract/corebox/raw/hero_stat.json"));
-const dictionary = iconDictionarySchema.parse(json("dictionary/icon-dictionary-v1.8.json"));
-const lookup = createIconLookup(dictionary);
-const cards = buildHeroStats(raw, dictionary).cards;
+const lookup = createGlyphLookup();
+const cards = buildHeroStats(raw, lookup).cards;
 const rawIcon = (rawId: string, side: "front" | "back", index: number) =>
   raw.cards.find((c) => c.id === rawId)!.faces[side]!.icons[index]!.iconId;
 const P001_BACK_9 = rawIcon("hero_stat:p001", "back", 9);
@@ -72,18 +70,14 @@ it("八卡独立黄金表：完整左右栏，不把Shuffle/Disease当作持续�
         ].includes(c.name),
     ),
   ).toHaveLength(5);
-  expect(
-    cards.find((c) => c.id === "hero_stat:core:h01:p001:back")!.verification.reasons,
-  ).toContain(`icon:${P001_BACK_9}`);
-  expect(
-    cards
-      .find((c) => c.id === "hero_stat:core:h02:p004:front")!
-      .icons.find((i) => i.iconId === P004_FRONT_11)!.naming,
-  ).toBe("unverified");
+  expect(cards.find((c) => c.id === "hero_stat:core:h01:p001:back")!.verification.unverified).toBe(
+    false,
+  );
+  expect(resolveGlyphEffect(P004_FRONT_11).kind).toBe("semantic");
 });
 it("生成确定/不突变，图标缺失/重复/跨左右栏/标题漂移及身份漂移拒绝", () => {
   const before = structuredClone(raw);
-  expect(buildHeroStats(raw, dictionary).cards).toEqual(cards);
+  expect(buildHeroStats(raw, lookup).cards).toEqual(cards);
   expect(raw).toEqual(before);
   const original = raw.cards.find((c) => c.id === "hero_stat:p001")!.faces.back!;
   for (const mutate of [

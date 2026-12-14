@@ -114,11 +114,11 @@ function attachHealSupport(
         interval.max === review.range &&
         range?.numeric === null &&
         range.text === `${review.rangeMinimum}-${review.range}`;
-  const printedStances = STANCES.map(
-    (stance) => "stance_" + stance + (review.stances.includes(stance) ? "_lit" : "_unlit"),
+  const printedStances = STANCES.filter((stance) => review.stances.includes(stance)).map(
+    (stance) => `stance_${stance}`,
   );
   const topKeys = card.top_row_icons
-    .filter(({ key }) => key !== "text_plate")
+    .filter((icon) => !("artIgnore" in icon && icon.artIgnore))
     .map(({ key }) => key);
   const selfHeal = card.rules?.self?.heal;
   const selfStress = card.rules?.self?.stress;
@@ -142,15 +142,6 @@ function attachHealSupport(
     part.type === "text" ||
     part.icon?.naming === "confirmed" ||
     part.icon?.naming === "confirmed_rulebook";
-  const hasCombined =
-    card.stats_line?.some(
-      (part) => part.type === "icon" && part.icon.key === "damage_or_heal_combined_marker",
-    ) ||
-    card.effect_lines.some((line) =>
-      line.some(
-        (part) => part.type === "icon" && part.icon.key === "damage_or_heal_combined_marker",
-      ),
-    );
   if (
     card.verification.unverified ||
     !validRange ||
@@ -198,7 +189,6 @@ function attachHealSupport(
           ...(targetHealRule ? { targetHeal: targetHealRule.amount } : {}),
           ...(targetStressRule ? { targetStress: targetStressRule.amount } : {}),
         }),
-    ...(hasCombined ? { combinedHealMarker: true } : {}),
     ...(onHit.length ? { onHit } : {}),
     ...(onUse.length ? { onUse } : {}),
     ...(removal.length ? { removal } : {}),

@@ -1,7 +1,6 @@
 import { expect, it } from "vitest";
 import { loadNormalizedCorebox } from "../../../../src/core/write";
 import { lineSignature } from "../../../../src/core/heroes/annotations/shared";
-import { resolveGlyphEffect } from "../../../../src/shared/dictionary/glyph-map";
 
 it("Shieldbreaker 高等级逐卡覆盖签名", () => {
   const data = loadNormalizedCorebox();
@@ -26,10 +25,6 @@ it("Shieldbreaker 高等级逐卡覆盖签名", () => {
     impale.stats_line?.filter((s) => s.type === "icon" && s.icon.key === "target_monster"),
   ).toHaveLength(4);
   expect(
-    impale.stats_line?.filter((s) => {
-      if (s.type !== "icon") return false;
-      const resolved = resolveGlyphEffect(s.icon.iconId);
-      return resolved.kind === "semantic" && resolved.effect.key === "target_hero";
-    }),
+    impale.stats_line?.filter((s) => s.type === "icon" && s.icon.key === "target_hero"),
   ).toHaveLength(0);
 });

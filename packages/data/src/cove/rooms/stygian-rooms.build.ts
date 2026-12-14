@@ -1,4 +1,5 @@
 import type { RawFile } from "../../shared/extract/raw";
+import { renderSemanticLines } from "../../shared/icons";
 import type { z } from "zod";
 import { coveRoomFileSchema } from "./room";
 import { coveStygianReviewedEffects } from "./room-effect-catalog";
@@ -57,7 +58,7 @@ export function buildCoveStygianRooms(raw: RawFile, standardRooms: CoveRoomFile)
           name,
           copies: 1 as const,
           ...identity,
-          printedLines: lines,
+          printedLines: renderSemanticLines(lines),
           reviewedEffect,
           expeditionRoomPoolEligible: false as const,
           source: {

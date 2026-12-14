@@ -1,4 +1,5 @@
 import type { RawFile } from "../../shared/extract/raw";
+import { renderSemanticLines } from "../../shared/icons";
 import {
   COVE_BOSS_ABILITIES_BACK,
   COVE_BOSS_ABILITIES_FRONT,
@@ -76,8 +77,8 @@ export function buildCoveBossAbilities(raw: RawFile) {
         poolEligible: false as const,
         combatReady: (COVE_BOSS_ABILITY_READY_IDS as readonly string[]).includes(card.id),
         textOnly: !(COVE_BOSS_ABILITY_READY_IDS as readonly string[]).includes(card.id),
-        front: { sourceFile: COVE_BOSS_ABILITIES_FRONT, textLines: frontBody },
-        back: { sourceFile: COVE_BOSS_ABILITIES_BACK, textLines: backBody },
+        front: { sourceFile: COVE_BOSS_ABILITIES_FRONT, textLines: renderSemanticLines(frontBody) },
+        back: { sourceFile: COVE_BOSS_ABILITIES_BACK, textLines: renderSemanticLines(backBody) },
       };
     }),
   });

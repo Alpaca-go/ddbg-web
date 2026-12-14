@@ -13,10 +13,10 @@ it("Emboldening Vapours I完整黄金注解，四姿态、无Acc/Crit，保留�
   expect(card.rules?.target?.header).toEqual({ lineIndex: 0, source: "print_front" });
   expect(card.printed_labels).toEqual([]);
   expect(card.top_row_icons.map((i) => i.key)).toEqual([
-    "stance_support_lit",
-    "stance_ranged_lit",
-    "stance_defensive_lit",
-    "stance_aggressive_lit",
+    "stance_support",
+    "stance_ranged",
+    "stance_defensive",
+    "stance_aggressive",
   ]);
   expect(card.unlabeled_numbers.find((n) => n.text === "3t")?.numeric).toBeNull();
   for (const p of [143, 144])

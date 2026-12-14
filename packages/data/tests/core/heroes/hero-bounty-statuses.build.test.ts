@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { loadNormalizedCorebox } from "../../../src/core/write";
 import { applyHeroBountyStatuses } from "../../../src/core/heroes/annotations";
-import { iconDictionarySchema } from "../../../src/shared/dictionary/schema";
+import { loadGlyphMap } from "../../../src/shared/dictionary/glyph-map";
 
 const file = loadNormalizedCorebox().hero_skill,
   cards = file.cards;
@@ -52,30 +52,17 @@ it("两卡完整状态黄金值；Mark射程0–2、Caltrops伤害数字不混�
     ["Acc", 9],
   ]);
 });
-it("仅目标效果段修正语义，图标ID/原清单/未命名数字/全局词典保持原样", () => {
-  const dictionary = iconDictionarySchema.parse(
-    JSON.parse(
-      readFileSync(
-        new URL("../../../dictionary/icon-dictionary-v1.8.json", import.meta.url),
-        "utf8",
-      ),
-    ),
-  );
-  const buff329 = dictionary.icons.find((i) => i.rank === 329 && i.key === "buff")!.iconId;
-  const buff86 = dictionary.icons.find((i) => i.rank === 86 && i.key === "buff")!.iconId;
-  expect(dictionary.icons.find((i) => i.iconId === buff329)!.key).toBe("buff");
+it("仅目标效果段修正语义，原清单/未命名数字/表 B 保持原样", () => {
+  const glyphMap = loadGlyphMap();
+  expect(glyphMap.glyphs.find((i) => i.rank === 329)!.target).toBe("buff");
   for (const c of [mark, caltrops]) {
-    expect(c.front_icons.find((i) => i.iconId === buff329)!.key).toBe("buff");
-    expect(
-      c.effect_lines[0]!.find((s) => s.type === "icon" && s.icon.iconId === buff329),
-    ).toMatchObject({ type: "icon", icon: { key: "debuff", iconId: buff329 } });
+    expect(c.front_icons.some((i) => i.key === "buff")).toBe(true);
+    expect(c.effect_lines[0]!.some((s) => s.type === "icon" && s.icon.key === "debuff")).toBe(true);
     expect(
       c.unlabeled_numbers.filter((n) => /t$/.test(n.text)).every((n) => n.numeric === null),
     ).toBe(true);
   }
-  expect(
-    mark.effect_lines[1]!.find((s) => s.type === "icon" && s.icon.iconId === buff86),
-  ).toMatchObject({ type: "icon", icon: { key: "buff" } });
+  expect(mark.effect_lines[1]!.some((s) => s.type === "icon" && s.icon.key === "buff")).toBe(true);
 });
 it("生成可重复且不突变、不触碰其余五张I技能或其他卡", () => {
   const before = structuredClone(cards),
@@ -127,7 +114,7 @@ it("限定身份、印刷数值、整行、图标与射程漂移原子拒绝，�
         const s = c.effect_lines[0]!.find(
           (seg) => seg.type === "icon" && seg.icon.key === "debuff",
         )!;
-        if (s.type === "icon") s.icon.iconId = "0".repeat(10);
+        if (s.type === "icon") s.icon.key = "bleed";
       },
       (c: typeof mark) => {
         const s = c.effect_lines[0]!.find((s) => s.type === "icon")!;

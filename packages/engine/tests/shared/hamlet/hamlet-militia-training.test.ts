@@ -1,5 +1,3 @@
-import { iconDictionarySchema } from "../../../../data/src/shared/dictionary/schema";
-import dictionary from "../../../../data/dictionary/icon-dictionary-v1.8.json";
 import { expect, it } from "vitest";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
@@ -123,16 +121,13 @@ it("Militia 保留可变准备天数并校验完整效果，十六事件均已�
   expect(cards[15]).toMatchObject({
     name: "Militia Training",
     days: null,
-    effectIconIds: [],
     runtime: "militiaTraining",
     permanentlyRemoved: false,
   });
   expect(cards.filter((c) => c.runtime === "unimplemented")).toEqual([]);
   const changed = structuredClone(rawFileSchema.parse(raw));
   changed.cards[15]!.faces.front.lines.at(-1)!.text = "do, 0 days. Else 4 days.";
-  expect(() => buildHamletEvents(changed, iconDictionarySchema.parse(dictionary))).toThrow(
-    "完整效果行漂移",
-  );
+  expect(() => buildHamletEvents(changed)).toThrow("完整效果行漂移");
 });
 
 it("完整16张自然抽Militia，拒绝升级保留3天、无技能/金币/XP变更，洗回后看守人及存档正常", () => {

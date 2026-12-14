@@ -458,18 +458,6 @@ it("Fortunate Armlet 录入拒绝卡面漂移，已核准效果脱离印刷字�
           ...card.inverted_half,
           effect_lines: [
             [
-              { ...glyph, icon: { ...glyph.icon, status: "needs_review" as const } },
-              { type: "text" as const, text: " +1" },
-            ],
-          ],
-        },
-      },
-      {
-        ...card,
-        inverted_half: {
-          ...card.inverted_half,
-          effect_lines: [
-            [
               { ...glyph, icon: { ...glyph.icon, naming: "unverified" as const } },
               { type: "text" as const, text: " +1" },
             ],
@@ -486,7 +474,7 @@ it("Fortunate Armlet 录入拒绝卡面漂移，已核准效果脱离印刷字�
           ...card.inverted_half,
           effect_lines: [
             [
-              { ...glyph, icon: { ...glyph.icon, iconId: "0".repeat(10) } },
+              { ...glyph, icon: { ...glyph.icon, naming: "confirmed_rulebook" as const } },
               { type: "text" as const, text: " +1" },
             ],
           ],
@@ -802,7 +790,7 @@ it("Warrior’s Bracer 录入核对 p013 正面语义图标，缺失、改名、
   expect(
     matchesBracerFrontStance({
       ...bracer,
-      front_icons: [...others, { ...glyph, iconId: "0".repeat(10) }],
+      front_icons: [...others, { ...glyph, naming: "confirmed_rulebook" as const }],
     }),
   ).toBe(true);
 });

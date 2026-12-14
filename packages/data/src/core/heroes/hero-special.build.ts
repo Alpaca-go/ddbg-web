@@ -1,4 +1,5 @@
 import { specialSkillSchema } from "../../shared/effects";
+import { publishNonEmptyLines } from "../../shared/icons";
 import type { NormalizedHeroSkillCard } from "../../shared/schema";
 import { HERO_ANNOTATIONS } from "./annotations";
 import { lineSignature } from "./annotations/shared";
@@ -9,8 +10,10 @@ const verified = new Set(["confirmed", "confirmed_rulebook"]);
 
 function attachSpecial(card: Card, entry: SpecialEntry): Card {
   const { id, name, level, ...config } = entry;
-  const stances = entry.stances.map((stance) => `stance_${stance}_lit`);
-  const frontStances = card.top_row_icons.filter(({ key }) => key !== "text_plate");
+  const stances = entry.stances.map((stance) => `stance_${stance}`);
+  const frontStances = card.top_row_icons.filter(
+    (icon) => !("artIgnore" in icon && icon.artIgnore),
+  );
   const check = (condition: unknown) => {
     if (!condition) throw new Error(`${id} 特殊结算规则与已核卡面不符`);
   };
@@ -126,14 +129,11 @@ function attachSpecial(card: Card, entry: SpecialEntry): Card {
         backSkill.lines
           .flat()
           .every((part) => part.type === "text" || verified.has(part.icon.naming)) &&
-        JSON.stringify(backSkill.lines.map(lineSignature)) ===
+        JSON.stringify(publishNonEmptyLines(backSkill.lines).map(lineSignature)) ===
           JSON.stringify([
             stances.map((key) => `{${key}}`).join(" "),
-            "{text_plate} Beast Form Only",
-            "{banner_ornament}",
-            "{skill_art}",
+            "Beast Form Only",
             `Transform to Human ${roman}`,
-            "{banner_ornament}",
             "{range} All Allies",
             "{self_effects} Self Change: Human",
             `{target_effects} Allies: {stress} ${back.alliesStress}`,

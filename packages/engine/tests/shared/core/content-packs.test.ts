@@ -129,7 +129,7 @@ it("Warrens 的发布目录与怪物只随选中的内容包进入战役来源",
   expect(local.roomTiles).toHaveLength(12);
   expect(local.stygianRooms).toHaveLength(9);
   expect(local.punchboard?.components).toHaveLength(4);
-  expect(local.punchboard?.sheet.geometryVerified).toBe(false);
+  expect(local.punchboard?.sheet.geometryVerified).toBe(true);
   expect(local.bossRoomSources).toHaveLength(3);
   expect(local.bossRoomSources?.every((card) => !card.poolEligible)).toBe(true);
   const roomIds = new Set(local.rooms?.map((card) => card.id));
@@ -165,8 +165,11 @@ it("Cove Curio、房间与 I 级怪物目录仅在勾选 Cove 包时进入战役
   expect(enabled.cove?.rooms?.every((card) => card.id.startsWith("room:cove:"))).toBe(true);
   expect(enabled.cove?.bossRoomSources).toHaveLength(3);
   expect(enabled.cove?.bossRoomSources.every((card) => card.poolEligible === false)).toBe(true);
-  expect(enabled.cove?.monsters.medium).toHaveLength(COVE_LEVEL_ONE_MONSTER_IDENTITIES.length);
-  expect(enabled.cove?.monsters.large).toHaveLength(0);
+  expect(enabled.cove?.monsters.medium.filter((card) => card.level === 1)).toHaveLength(
+    COVE_LEVEL_ONE_MONSTER_IDENTITIES.length,
+  );
+  expect(enabled.cove?.monsters.medium).toHaveLength(8);
+  expect(enabled.cove?.monsters.large).toHaveLength(2);
   expect(
     enabled.cove?.monsters.medium.every((card) => card.id.startsWith("monster_medium:cove:")),
   ).toBe(true);

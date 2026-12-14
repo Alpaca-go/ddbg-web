@@ -1,6 +1,11 @@
 import type { TrinketCard, TrinketFile } from "../../shared/extract/parsed";
 import type { RawFile } from "../../shared/extract/raw";
-import { finishVerification, resolveLines } from "../../shared/icons";
+import {
+  finishVerification,
+  publishIcons,
+  publishNonEmptyLines,
+  resolveLines,
+} from "../../shared/icons";
 import type { IconLookup } from "../../shared/icons";
 import { ATTACK_TRINKET_RULES, FORTUNATE_ARMLET_ID } from "./attack-trinket-rules";
 import { attackTrinketPrintProblem, statusCharmPrintProblem } from "./trinket-print-alignment";
@@ -35,7 +40,7 @@ export function buildTrinkets(
     const half = (source: TrinketCard["upright_half"]) => ({
       name: source.name,
       level: source.level,
-      effect_lines: resolveLines(source.effect_lines_raw, lookup, reasons),
+      effect_lines: publishNonEmptyLines(resolveLines(source.effect_lines_raw, lookup, reasons)),
       printed_rotation: source.printed_rotation,
     });
     const useStress =
@@ -52,8 +57,8 @@ export function buildTrinkets(
       upright_half: half(card.upright_half),
       inverted_half: half(card.inverted_half),
       ...(useStress === undefined ? {} : { rules: { useStress } }),
-      front_icons: faceIcons(printed.faces.front.icons, lookup, reasons),
-      back_icons: faceIcons(back.icons, lookup, reasons),
+      front_icons: publishIcons(faceIcons(printed.faces.front.icons, lookup, reasons)),
+      back_icons: publishIcons(faceIcons(back.icons, lookup, reasons)),
       issues: card.issues,
       verification: finishVerification(reasons),
     };
@@ -79,8 +84,7 @@ export function buildTrinkets(
       throw new Error(`${id} 已登记攻击 / 状态规则但缺少饰品卡`);
   }
   return normalizedTrinketFileSchema.parse({
-    schema: "ddbg-normalized-v0",
-    dictionary_version: "1.8",
+    schema: "ddbg-normalized-v2",
     category: "trinket",
     sources: {
       parsed: "extract/corebox/parsed/trinket.json",

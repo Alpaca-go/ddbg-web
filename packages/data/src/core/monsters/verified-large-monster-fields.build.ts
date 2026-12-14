@@ -2,7 +2,6 @@ import { HEART_OF_DARKNESS, IMPENDING_DOOM_ROLL_TABLE } from "../bosses/final/he
 import { GESTATING_HEART, GESTATING_HEART_DISPERSION } from "../bosses/final/gestating-heart";
 import { z } from "zod";
 import { monsterStanceGroupsSchema } from "../../shared/monster-stance";
-import { normalizedMonsterLargeCardSchema } from "../../shared/schema";
 import type { NormalizedMonsterLargeCard } from "../../shared/schema";
 
 const entrySchema = z.strictObject({
@@ -390,15 +389,29 @@ export function attachVerifiedLargeMonsterFields(
         JSON.stringify(card.stanceGroups) !== JSON.stringify(entry.stanceGroups))
     )
       throw new Error(`大型怪物映射与既有字段冲突：${entry.id}`);
+    for (const group of entry.stanceGroups) {
+      const refs =
+        "skill" in group
+          ? group.skill === null
+            ? []
+            : [group.skill]
+          : "rollTable" in group
+            ? group.rollTable.map((row) => row.skill)
+            : [];
+      for (const slot of refs) {
+        if (card.skills.filter((skill) => skill.slot === slot).length !== 1)
+          throw new Error(`大型怪物姿态映射引用的技能必须唯一存在：${entry.id}#${slot}`);
+      }
+    }
   }
   return cards.map((card) => {
     const entry = approved.find((e) => e.id === card.id);
     return entry
-      ? normalizedMonsterLargeCardSchema.parse({
+      ? {
           ...card,
           speed: entry.speed,
           stanceGroups: entry.stanceGroups,
-        })
+        }
       : card;
   });
 }
