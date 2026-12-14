@@ -6,17 +6,17 @@ import { ancestorRoomSchema } from "./darkest-12-ancestor-room-tile";
 import { mammothCystRoomSchema } from "./darkest-11-mammoth-cyst-room-tile";
 import { shufflingHorrorRoomSchema } from "./darkest-10-shuffling-horror-room-tile";
 import { templarsRoomSchema } from "./darkest-09-templars-room-tile";
-import { templeOfTheChosenSchema } from "./darkest-08-temple-of-the-chosen-room-tile.build";
-import { evilEyeSchema } from "./darkest-07-evil-eye-room-tile.build";
-import { teleportersSchema } from "./darkest-06-teleporters-room-tile.build";
-import { eldritchPowerChamberSchema } from "./darkest-05-eldritch-power-chamber-room-tile.build";
-import { toxicChamberSchema } from "./darkest-04-toxic-chamber-room-tile.build";
-import { eldritchVaultSchema } from "./darkest-03-eldritch-vault-room-tile.build";
-import { hallOfAscensionSchema } from "./darkest-02-hall-of-ascension-room-tile.build";
+import { templeOfTheChosenSchema } from "./darkest-08-temple-of-the-chosen-room-tile";
+import { evilEyeSchema } from "./darkest-07-evil-eye-room-tile";
+import { teleportersSchema } from "./darkest-06-teleporters-room-tile";
+import { eldritchPowerChamberSchema } from "./darkest-05-eldritch-power-chamber-room-tile";
+import { toxicChamberSchema } from "./darkest-04-toxic-chamber-room-tile";
+import { eldritchVaultSchema } from "./darkest-03-eldritch-vault-room-tile";
+import { hallOfAscensionSchema } from "./darkest-02-hall-of-ascension-room-tile";
 import { z } from "zod";
 import { tortureChamberSchema } from "./ruins-02-torture-chamber-room-tile.build";
 import { approvedExtraRuinsTileSchema } from "./approved-ruins-tiles.build";
-import { poolOfRebirthSchema } from "./darkest-01-pool-of-rebirth-room-tile.build";
+import { poolOfRebirthSchema } from "./darkest-01-pool-of-rebirth-room-tile";
 import { ritualChamberSchema } from "./ruins-01-ritual-chamber-room-tile";
 
 export const roomTileGeometrySchema = z.union([

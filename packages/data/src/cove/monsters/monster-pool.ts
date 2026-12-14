@@ -3,7 +3,7 @@ import { normalizedMonsterMediumFileSchema } from "../../shared/schema";
 import {
   COVE_HIGHER_MONSTER_IDENTITIES,
   COVE_LEVEL_ONE_MONSTER_IDENTITIES,
-} from "./monsters.build";
+} from "./monster-identities";
 import { normalizedMonsterLargeFileSchema } from "../../shared/schema";
 
 export const COVE_PELAGIC_GROUPER_CARD_ID = "monster_medium:cove:p007";

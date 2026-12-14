@@ -24,13 +24,17 @@ export default defineConfig({
     alias: { "@ddbg/engine": resolve(repoRoot, "packages/engine/src/index.ts") },
   },
   build: {
-    chunkSizeWarningLimit: 2000,
+    chunkSizeWarningLimit: 1250,
     rolldownOptions: {
       output: {
         codeSplitting: {
           includeDependenciesRecursively: false,
           groups: [
             { name: "battle-catalogs", test: /virtual:battle-shared-data/ },
+            {
+              name: "card-art-maps",
+              test: /apps[\\/]web[\\/]src[\\/]card-art[\\/].*-print-art-map\.json/,
+            },
             { name: "data-core", test: /packages[\\/]data[\\/]normalized[\\/]corebox/ },
             {
               name: "data-weald",
@@ -41,6 +45,8 @@ export default defineConfig({
               name: "data-warrens",
               test: /packages[\\/]data[\\/]normalized[\\/]extension[\\/]warrens/,
             },
+            { name: "data-runtime", test: /packages[\\/]data[\\/](?:src|dictionary)[\\/]/ },
+            { name: "engine", test: /packages[\\/]engine[\\/]src[\\/]/ },
             { name: "vendor", test: /node_modules/ },
           ],
         },

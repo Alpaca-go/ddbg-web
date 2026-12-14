@@ -7,7 +7,7 @@ import {
 import {
   COVE_HIGHER_MONSTER_IDENTITIES,
   COVE_LEVEL_ONE_MONSTER_IDENTITIES,
-} from "../../../../data/src/cove/monsters/monsters.build";
+} from "../../../../data/src/cove/monsters/monster-identities";
 import medium from "../../../../data/normalized/extension/cove/monster_medium.json";
 import large from "../../../../data/normalized/extension/cove/monster_large.json";
 import type { MonsterCardView } from "../../shared/core/monster-skill";

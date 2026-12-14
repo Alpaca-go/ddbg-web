@@ -1,4 +1,5 @@
-import { TEMPLARS_SPIKE_AREAS, TEMPLARS_SPIKES } from "./darkest-09-templars-spikes";
+import { TEMPLARS_SPIKE_AREAS } from "./darkest-09-templars-spikes";
+import { templarsRoomEffectLines } from "./darkest-09-templars-room-tile";
 import type { RawFile } from "../../shared/extract/raw";
 import {
   countTileSemanticIcons,
@@ -6,6 +7,8 @@ import {
   renderTileSemanticLine,
 } from "../../shared/tiles/tile-semantic-text";
 import { ROOM_FRONT } from "../rooms/room";
+
+export { templarsRoomEffectLines };
 
 export function assertTemplarsRoomTileLabels(raw: RawFile): void {
   const face = raw.cards.find((c) => c.id === "dungeon_tile:p013")?.faces.front;
@@ -22,11 +25,6 @@ export function assertTemplarsRoomTileLabels(raw: RawFile): void {
   )
     throw new Error("Templars Room 五个尖刺星标或印刷编号漂移");
 }
-
-export const templarsRoomEffectLines = [
-  "{area_marker} Spikes: Heroes {shuffle} or ending their",
-  `move here take {damage} ${TEMPLARS_SPIKES.damage} and Bleed ${TEMPLARS_SPIKES.bleed.amount} {bleed} ${TEMPLARS_SPIKES.bleed.duration}t.`,
-] as const;
 
 export function assertTemplarsRoomEffectSource(rooms: RawFile): void {
   const cards = rooms.cards.filter((c) => c.id === "room:p022");

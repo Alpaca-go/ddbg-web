@@ -1,8 +1,12 @@
-import { TEMPLARS_SPIKE_AREAS } from "./darkest-09-templars-spikes";
-import { templarsRoomEffectLines } from "./darkest-09-templars-room-tile.build";
+import { TEMPLARS_SPIKE_AREAS, TEMPLARS_SPIKES } from "./darkest-09-templars-spikes";
 import { z } from "zod";
 import { iconIdSchema } from "../../shared/extract/common";
 import { ROOM_FRONT } from "../rooms/room";
+
+export const templarsRoomEffectLines = [
+  "{area_marker} Spikes: Heroes {shuffle} or ending their",
+  `move here take {damage} ${TEMPLARS_SPIKES.damage} and Bleed ${TEMPLARS_SPIKES.bleed.amount} {bleed} ${TEMPLARS_SPIKES.bleed.duration}t.`,
+] as const;
 
 const placements = z.strictObject({
   aggressive: z.string(),
