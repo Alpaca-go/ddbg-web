@@ -55,8 +55,9 @@
     {
       "glyph": "fef75233ed",
       "rank": 639,
-      "target": "start_hero_support",
-      "status": "confirmed",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
+      "status": "decor",
       "source": "kyries_review_2026-12-13"
     },
     {

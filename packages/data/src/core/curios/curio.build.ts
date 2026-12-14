@@ -1,6 +1,7 @@
 import { curioPrintedValueOfEffect, formatCurioPrintedRow } from "../../shared/curios/printed-row";
 import {
   buildCurioEffectFromIcon,
+  canonicalSemanticKey,
   curioIconKeyOfEffect,
 } from "../../shared/dictionary/icon-effects";
 import type { RawFile } from "../../shared/extract/raw";
@@ -16,8 +17,8 @@ const blight = buildCurioEffectFromIcon("blight");
 const buff = buildCurioEffectFromIcon("buff");
 const debuff = buildCurioEffectFromIcon("debuff");
 const gold = (amount: 5 | 10) => buildCurioEffectFromIcon("gold", { amount });
-const negative = buildCurioEffectFromIcon("draw_negative_quirk");
-const positive = buildCurioEffectFromIcon("draw_positive_quirk");
+const negative = buildCurioEffectFromIcon("negative_quirk");
+const positive = buildCurioEffectFromIcon("positive_quirk");
 const disease = buildCurioEffectFromIcon("disease");
 const trinket = buildCurioEffectFromIcon("draw_trinket");
 const provisions = buildCurioEffectFromIcon("roll_for_provisions");
@@ -117,9 +118,10 @@ export function buildCurios(raw: RawFile, dictionary: IconDictionary) {
           .join(" ");
         if (extracted !== printed) throw new Error(`${c.id} 第 ${index + 1} 行印刷数字或位置漂移`);
         const known = lookup.get(icon.iconId);
+        const knownKey = known ? canonicalSemanticKey(known.key) : null;
         const reason =
-          known && !known.key.startsWith("unknown_") && known.key !== key
-            ? `图样语义与第 ${index + 1} 行不符（预期 ${key}，提取为 ${known.key}）`
+          known && knownKey && !known.key.startsWith("unknown_") && knownKey !== key
+            ? `图样语义与第 ${index + 1} 行不符（预期 ${key}，提取为 ${knownKey}）`
             : null;
         return { iconId: icon.iconId, printed, effect: reason ? null : effect, reason };
       }),

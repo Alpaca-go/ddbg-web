@@ -40,7 +40,8 @@
     {
       "glyph": "6eb2ab6c16",
       "rank": 6,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -70,7 +71,8 @@
     {
       "glyph": "986406076a",
       "rank": 10,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -84,21 +86,22 @@
     {
       "glyph": "96c024d2c6",
       "rank": 12,
-      "target": "level_badge",
+      "target": "art_ignore",
+      "artCategory": "level_badge",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "8bc055471a",
       "rank": 13,
-      "target": "stance_defensive_lit",
+      "target": "stance_defensive",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "d9551e4669",
       "rank": 14,
-      "target": "stance_ranged_lit",
+      "target": "stance_ranged",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -112,21 +115,22 @@
     {
       "glyph": "e23c5f7bb8",
       "rank": 16,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "9e4a5bb3a3",
       "rank": 17,
-      "target": "stance_support_lit",
+      "target": "stance_support",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "208e98c5d6",
       "rank": 18,
-      "target": "stance_aggressive_lit",
+      "target": "stance_aggressive",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -163,7 +167,8 @@
     {
       "glyph": "0c9e989b70",
       "rank": 23,
-      "target": "level_badge",
+      "target": "art_ignore",
+      "artCategory": "level_badge",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -184,21 +189,22 @@
     {
       "glyph": "c6e6594386",
       "rank": 26,
-      "target": "stance_defensive_lit",
+      "target": "stance_defensive",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
     {
       "glyph": "6d3ed51daf",
       "rank": 27,
-      "target": "stance_ranged_lit",
+      "target": "stance_ranged",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
     {
       "glyph": "e3ee686e8a",
       "rank": 28,
-      "target": "stance_aggressive_unlit",
+      "target": "art_ignore",
+      "artCategory": "stance_unlit",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -219,14 +225,16 @@
     {
       "glyph": "978f861dea",
       "rank": 31,
-      "target": "stance_support_unlit",
+      "target": "art_ignore",
+      "artCategory": "stance_unlit",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "0a289df640",
       "rank": 32,
-      "target": "stance_support_unlit",
+      "target": "art_ignore",
+      "artCategory": "stance_unlit",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -247,14 +255,14 @@
     {
       "glyph": "9abedd9ef8",
       "rank": 35,
-      "target": "stance_aggressive_lit",
+      "target": "stance_aggressive",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
     {
       "glyph": "6614fddb3c",
       "rank": 36,
-      "target": "stance_support_lit",
+      "target": "stance_support",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -268,7 +276,7 @@
     {
       "glyph": "7eeaf1ad74",
       "rank": 38,
-      "target": "stance_defensive_monster_slot",
+      "target": "stance_defensive",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -291,28 +299,30 @@
     {
       "glyph": "2ce1cd4d1b",
       "rank": 41,
-      "target": "stance_aggressive_monster_slot",
+      "target": "stance_aggressive",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "e8a4b7eebf",
       "rank": 42,
-      "target": "damage_or_heal_combined_marker",
+      "target": "art_ignore",
+      "artCategory": "damage_or_heal_combined_marker",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "f7e08a02e7",
       "rank": 43,
-      "target": "monster_stance_row_marker",
+      "target": "art_ignore",
+      "artCategory": "monster_stance_row_marker",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "010cc97a8a",
       "rank": 44,
-      "target": "stance_ranged_monster_slot",
+      "target": "stance_ranged",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -336,7 +346,7 @@
     {
       "glyph": "0ba73142d3",
       "rank": 47,
-      "target": "stance_support_monster_slot",
+      "target": "stance_support",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -350,21 +360,24 @@
     {
       "glyph": "7c7de22bc1",
       "rank": 49,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "802ad6ada3",
       "rank": 50,
-      "target": "monster_stance_slot_ranged_support",
+      "target": "art_ignore",
+      "artCategory": "monster_stance_slot_ranged_support",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "071976e5cb",
       "rank": 51,
-      "target": "stance_defensive_unlit",
+      "target": "art_ignore",
+      "artCategory": "stance_unlit",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -401,14 +414,15 @@
     {
       "glyph": "ef63419250",
       "rank": 56,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "9e89b8399f",
       "rank": 57,
-      "target": "stance_aggressive_monster_slot",
+      "target": "stance_aggressive",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -430,14 +444,16 @@
     {
       "glyph": "cd12362298",
       "rank": 60,
-      "target": "stance_ranged_unlit",
+      "target": "art_ignore",
+      "artCategory": "stance_unlit",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "008b352b2d",
       "rank": 61,
-      "target": "stance_aggressive_unlit",
+      "target": "art_ignore",
+      "artCategory": "stance_unlit",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -460,7 +476,8 @@
     {
       "glyph": "4843c9b620",
       "rank": 64,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -481,21 +498,24 @@
     {
       "glyph": "2e22db7a98",
       "rank": 67,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "9197a15623",
       "rank": 68,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "6023d48212",
       "rank": 69,
-      "target": "monster_stance_slot_with_skill_numbers",
+      "target": "art_ignore",
+      "artCategory": "monster_stance_slot_with_skill_numbers",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -532,28 +552,31 @@
     {
       "glyph": "8bd94417b0",
       "rank": 74,
-      "target": "stance_defensive_monster_slot",
+      "target": "stance_defensive",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "3f3ab3a88f",
       "rank": 75,
-      "target": "level_badge",
+      "target": "art_ignore",
+      "artCategory": "level_badge",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "4628698e2d",
       "rank": 76,
-      "target": "stance_ranged_unlit",
+      "target": "art_ignore",
+      "artCategory": "stance_unlit",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
     {
       "glyph": "7fe8e19eb9",
       "rank": 77,
-      "target": "stance_aggressive_unlit",
+      "target": "art_ignore",
+      "artCategory": "stance_unlit",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -599,7 +622,8 @@
     {
       "glyph": "ad3f9feee0",
       "rank": 83,
-      "target": "stance_defensive_unlit",
+      "target": "art_ignore",
+      "artCategory": "stance_unlit",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -628,14 +652,16 @@
     {
       "glyph": "664fc83b90",
       "rank": 87,
-      "target": "token_colour",
+      "target": "art_ignore",
+      "artCategory": "token_colour",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "67c08f463c",
       "rank": 88,
-      "target": "start_hero_ranged",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
@@ -663,7 +689,8 @@
     {
       "glyph": "01d6f8c930",
       "rank": 92,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -677,21 +704,24 @@
     {
       "glyph": "81250916ec",
       "rank": 94,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "bb8a050552",
       "rank": 95,
-      "target": "token_colour",
+      "target": "art_ignore",
+      "artCategory": "token_colour",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "f2d3273b1d",
       "rank": 96,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -712,7 +742,8 @@
     {
       "glyph": "be11b8ced8",
       "rank": 99,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -741,21 +772,22 @@
     {
       "glyph": "42c2d59e59",
       "rank": 103,
-      "target": "stance_ranged_large_monster",
+      "target": "stance_ranged",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "cc43dc238b",
       "rank": 104,
-      "target": "stance_defensive_large_monster",
+      "target": "stance_defensive",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "4cd99e2a5c",
       "rank": 105,
-      "target": "start_monster_ranged",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
@@ -769,7 +801,8 @@
     {
       "glyph": "0591dde355",
       "rank": 107,
-      "target": "start_monster_aggressive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
@@ -923,7 +956,8 @@
     {
       "glyph": "d4d6e375b6",
       "rank": 127,
-      "target": "start_hero_any",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
@@ -952,14 +986,16 @@
     {
       "glyph": "51a56b9bb3",
       "rank": 131,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "71cd10f39d",
       "rank": 132,
-      "target": "start_any_defensive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
@@ -990,7 +1026,8 @@
     {
       "glyph": "0328c674d1",
       "rank": 136,
-      "target": "token_colour",
+      "target": "art_ignore",
+      "artCategory": "token_colour",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -1028,14 +1065,16 @@
     {
       "glyph": "27fe03d7a2",
       "rank": 141,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "7992756c4a",
       "rank": 142,
-      "target": "start_monster_defensive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
@@ -1049,7 +1088,8 @@
     {
       "glyph": "9614979938",
       "rank": 144,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -1077,7 +1117,8 @@
     {
       "glyph": "ad876fdcc1",
       "rank": 148,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -1099,7 +1140,8 @@
     {
       "glyph": "895cbc2e41",
       "rank": 151,
-      "target": "stance_ranged_abomination_row",
+      "target": "art_ignore",
+      "artCategory": "stance_ranged_abomination_row",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -1163,7 +1205,8 @@
     {
       "glyph": "449dcc9abb",
       "rank": 159,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -1214,7 +1257,8 @@
     {
       "glyph": "6cee7f5b3b",
       "rank": 166,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -1229,7 +1273,8 @@
     {
       "glyph": "9446490c37",
       "rank": 168,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -1314,7 +1359,7 @@
     {
       "glyph": "3fe634e723",
       "rank": 180,
-      "target": "draw_negative_quirk",
+      "target": "negative_quirk",
       "status": "confirmed",
       "source": "kyries_review_2026-10-12"
     },
@@ -1335,14 +1380,15 @@
     {
       "glyph": "77f7d57f8d",
       "rank": 183,
-      "target": "occupancy_pips_with_area_marker",
+      "target": "occupancy_pips",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
     {
       "glyph": "90da148d08",
       "rank": 184,
-      "target": "start_hero_aggressive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
@@ -1356,7 +1402,8 @@
     {
       "glyph": "bac4b293b0",
       "rank": 186,
-      "target": "monster_stance_slot_with_skill_numbers",
+      "target": "art_ignore",
+      "artCategory": "monster_stance_slot_with_skill_numbers",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -1371,7 +1418,8 @@
     {
       "glyph": "26f23ab2ef",
       "rank": 188,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -1392,7 +1440,8 @@
     {
       "glyph": "995efc58a1",
       "rank": 191,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -1437,7 +1486,8 @@
     {
       "glyph": "ddaf80f706",
       "rank": 197,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -1451,7 +1501,8 @@
     {
       "glyph": "f588f5fe21",
       "rank": 199,
-      "target": "monster_stance_slot_with_skill_numbers",
+      "target": "art_ignore",
+      "artCategory": "monster_stance_slot_with_skill_numbers",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -1466,7 +1517,8 @@
     {
       "glyph": "1348d729eb",
       "rank": 201,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -1497,7 +1549,7 @@
     {
       "glyph": "666392745d",
       "rank": 205,
-      "target": "occupancy_pips_with_area_marker",
+      "target": "occupancy_pips",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07",
       "value": 2,
@@ -1513,14 +1565,16 @@
     {
       "glyph": "85a84fd9af",
       "rank": 207,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "8a36350c76",
       "rank": 208,
-      "target": "token_colour",
+      "target": "art_ignore",
+      "artCategory": "token_colour",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -1570,14 +1624,15 @@
     {
       "glyph": "0e2b0006bf",
       "rank": 215,
-      "target": "start_monster_aggressive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
     {
       "glyph": "293f170eab",
       "rank": 216,
-      "target": "stance_support_monster_slot",
+      "target": "stance_support",
       "status": "confirmed",
       "source": "kyries_review_2026-10-26"
     },
@@ -1591,7 +1646,8 @@
     {
       "glyph": "3b32f5de34",
       "rank": 218,
-      "target": "start_hero_aggressive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
@@ -1605,14 +1661,16 @@
     {
       "glyph": "544755f56d",
       "rank": 220,
-      "target": "start_hero_defensive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
     {
       "glyph": "5867540e37",
       "rank": 221,
-      "target": "start_hero_defensive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
@@ -1698,7 +1756,8 @@
     {
       "glyph": "09c6df8d2e",
       "rank": 233,
-      "target": "start_hero_aggressive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
@@ -1719,7 +1778,7 @@
     {
       "glyph": "1f623cfca0",
       "rank": 236,
-      "target": "occupancy_pips_with_area_marker",
+      "target": "occupancy_pips",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07",
       "value": 3,
@@ -1728,7 +1787,8 @@
     {
       "glyph": "3825ad46df",
       "rank": 237,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -1757,21 +1817,24 @@
     {
       "glyph": "820463bba5",
       "rank": 241,
-      "target": "start_monster_ranged",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-10-07"
     },
     {
       "glyph": "8368f94a97",
       "rank": 242,
-      "target": "start_monster_support",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
     {
       "glyph": "8de7d6d4d7",
       "rank": 243,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -1880,28 +1943,32 @@
     {
       "glyph": "86ee78e9f6",
       "rank": 258,
-      "target": "start_hero_any",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
     {
       "glyph": "9990256f37",
       "rank": 259,
-      "target": "start_monster_any",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
     {
       "glyph": "9ce5cbc01d",
       "rank": 260,
-      "target": "level_badge",
+      "target": "art_ignore",
+      "artCategory": "level_badge",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "a1e9e5ab21",
       "rank": 261,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -1946,7 +2013,8 @@
     {
       "glyph": "dd27139285",
       "rank": 267,
-      "target": "monster_stance_slot_with_skill_numbers",
+      "target": "art_ignore",
+      "artCategory": "monster_stance_slot_with_skill_numbers",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -1960,14 +2028,16 @@
     {
       "glyph": "e39caa936e",
       "rank": 269,
-      "target": "level_badge",
+      "target": "art_ignore",
+      "artCategory": "level_badge",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "f35c34b85b",
       "rank": 270,
-      "target": "level_badge",
+      "target": "art_ignore",
+      "artCategory": "level_badge",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -1982,7 +2052,8 @@
     {
       "glyph": "0997fde3ed",
       "rank": 272,
-      "target": "token_colour",
+      "target": "art_ignore",
+      "artCategory": "token_colour",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -2004,7 +2075,8 @@
     {
       "glyph": "3563dddbbc",
       "rank": 275,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -2034,7 +2106,8 @@
     {
       "glyph": "552a741a9a",
       "rank": 279,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -2064,7 +2137,8 @@
     {
       "glyph": "5fea7f4a1d",
       "rank": 283,
-      "target": "start_monster_support",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -2108,7 +2182,8 @@
     {
       "glyph": "87c1cfdf96",
       "rank": 289,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -2174,7 +2249,8 @@
     {
       "glyph": "b66a13ec73",
       "rank": 298,
-      "target": "start_hero_defensive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
@@ -2233,7 +2309,8 @@
     {
       "glyph": "ec5b6362c8",
       "rank": 306,
-      "target": "start_hero_support",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
@@ -2285,14 +2362,16 @@
     {
       "glyph": "1560457709",
       "rank": 313,
-      "target": "monster_stance_slot_with_skill_numbers",
+      "target": "art_ignore",
+      "artCategory": "monster_stance_slot_with_skill_numbers",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "1bdc97b07d",
       "rank": 314,
-      "target": "start_hero_support",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
@@ -2394,7 +2473,8 @@
     {
       "glyph": "70bc0b2351",
       "rank": 328,
-      "target": "start_hero_ranged",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
@@ -2432,14 +2512,16 @@
     {
       "glyph": "8f5b9368a9",
       "rank": 333,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
     {
       "glyph": "903a585468",
       "rank": 334,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -2482,7 +2564,8 @@
     {
       "glyph": "ba026d4b74",
       "rank": 340,
-      "target": "start_monster_support",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
@@ -2519,7 +2602,8 @@
     {
       "glyph": "e128e21432",
       "rank": 345,
-      "target": "start_hero_aggressive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
@@ -2625,7 +2709,8 @@
     {
       "glyph": "24e6be3998",
       "rank": 359,
-      "target": "start_monster_defensive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -2656,7 +2741,7 @@
     {
       "glyph": "37a120f76f",
       "rank": 363,
-      "target": "occupancy_pips_with_area_marker",
+      "target": "occupancy_pips",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07",
       "value": 2,
@@ -2665,21 +2750,23 @@
     {
       "glyph": "38668d05ef",
       "rank": 364,
-      "target": "start_monster_support",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
     {
       "glyph": "3ab2c5d940",
       "rank": 365,
-      "target": "start_monster_defensive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
     {
       "glyph": "3af899ff70",
       "rank": 366,
-      "target": "stance_support_inline",
+      "target": "stance_support",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -2754,7 +2841,8 @@
     {
       "glyph": "68effd780d",
       "rank": 376,
-      "target": "start_monster_ranged",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -2776,7 +2864,8 @@
     {
       "glyph": "73a29c830c",
       "rank": 379,
-      "target": "start_monster_any",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_review_2026-10-26"
     },
@@ -2806,14 +2895,15 @@
     {
       "glyph": "87b236a78e",
       "rank": 383,
-      "target": "start_hero_aggressive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07"
     },
     {
       "glyph": "8bbbde748d",
       "rank": 384,
-      "target": "occupancy_pips_with_area_marker",
+      "target": "occupancy_pips",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07",
       "value": 4,
@@ -2822,7 +2912,8 @@
     {
       "glyph": "9156a1fd04",
       "rank": 385,
-      "target": "monster_stance_slot_with_skill_numbers",
+      "target": "art_ignore",
+      "artCategory": "monster_stance_slot_with_skill_numbers",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -2865,14 +2956,15 @@
     {
       "glyph": "9e8ab90883",
       "rank": 391,
-      "target": "start_monster_support",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-10-07"
     },
     {
       "glyph": "a0ed98587f",
       "rank": 392,
-      "target": "occupancy_pips_with_area_marker",
+      "target": "occupancy_pips",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_rulebook_2026-10-07",
       "value": 3,
@@ -2898,7 +2990,8 @@
     {
       "glyph": "a54d817382",
       "rank": 395,
-      "target": "level_badge",
+      "target": "art_ignore",
+      "artCategory": "level_badge",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -2970,7 +3063,7 @@
     {
       "glyph": "ba58ec175e",
       "rank": 405,
-      "target": "stance_defensive_inline",
+      "target": "stance_defensive",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -3102,7 +3195,8 @@
     {
       "glyph": "e791ca9665",
       "rank": 423,
-      "target": "start_hero_support",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -3123,7 +3217,7 @@
     {
       "glyph": "f53b3fb732",
       "rank": 426,
-      "target": "stance_ranged_inline",
+      "target": "stance_ranged",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -3261,7 +3355,8 @@
     {
       "glyph": "11e491c203",
       "rank": 444,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -3330,7 +3425,8 @@
     {
       "glyph": "1dbb20856f",
       "rank": 453,
-      "target": "start_monster_aggressive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -3353,7 +3449,8 @@
     {
       "glyph": "21bef16313",
       "rank": 456,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -3494,7 +3591,8 @@
     {
       "glyph": "324b070464",
       "rank": 474,
-      "target": "start_hero_defensive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -3509,14 +3607,15 @@
     {
       "glyph": "382acc9dc4",
       "rank": 476,
-      "target": "draw_negative_quirk",
+      "target": "negative_quirk",
       "status": "confirmed",
       "source": "kyries_review_2026-10-12"
     },
     {
       "glyph": "3c35c71d73",
       "rank": 477,
-      "target": "start_monster_support",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -3626,7 +3725,8 @@
     {
       "glyph": "4b08ecf53b",
       "rank": 491,
-      "target": "token_colour",
+      "target": "art_ignore",
+      "artCategory": "token_colour",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -3641,7 +3741,8 @@
     {
       "glyph": "4e14460439",
       "rank": 493,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -3680,7 +3781,7 @@
     {
       "glyph": "538ebeb34d",
       "rank": 498,
-      "target": "stance_defensive_monster_slot",
+      "target": "stance_defensive",
       "status": "confirmed",
       "source": "kyries_review_2026-10-06"
     },
@@ -3727,7 +3828,8 @@
     {
       "glyph": "59bb98a0c2",
       "rank": 504,
-      "target": "start_monster_support",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -4191,7 +4293,8 @@
     {
       "glyph": "9e4bb98b5c",
       "rank": 563,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -4387,7 +4490,7 @@
     {
       "glyph": "bade862391",
       "rank": 588,
-      "target": "stance_defensive_monster_slot",
+      "target": "stance_defensive",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -4521,7 +4624,7 @@
     {
       "glyph": "c959195d7a",
       "rank": 605,
-      "target": "stance_aggressive_monster_slot",
+      "target": "stance_aggressive",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -4745,7 +4848,7 @@
     {
       "glyph": "f184b9a6fb",
       "rank": 634,
-      "target": "stance_support_lit",
+      "target": "stance_support",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -4784,8 +4887,9 @@
     {
       "glyph": "fef75233ed",
       "rank": 639,
-      "target": "start_hero_support",
-      "status": "confirmed",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
+      "status": "decor",
       "source": "kyries_review_2026-12-13"
     },
     {
@@ -4981,7 +5085,8 @@
     {
       "glyph": "23c84b422a",
       "rank": 665,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -5024,7 +5129,7 @@
     {
       "glyph": "3a7dfcb577",
       "rank": 671,
-      "target": "draw_positive_quirk",
+      "target": "positive_quirk",
       "status": "confirmed",
       "source": "kyries_review_2026-10-12"
     },
@@ -5038,7 +5143,7 @@
     {
       "glyph": "3ae4312868",
       "rank": 673,
-      "target": "draw_positive_quirk",
+      "target": "positive_quirk",
       "status": "confirmed",
       "source": "kyries_review_2026-10-12"
     },
@@ -5204,7 +5309,8 @@
     {
       "glyph": "6a08bec9e4",
       "rank": 695,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -5226,7 +5332,8 @@
     {
       "glyph": "71f198286a",
       "rank": 698,
-      "target": "monster_stance_slot_with_skill_numbers",
+      "target": "art_ignore",
+      "artCategory": "monster_stance_slot_with_skill_numbers",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -5241,7 +5348,7 @@
     {
       "glyph": "7b1a554877",
       "rank": 700,
-      "target": "draw_negative_quirk",
+      "target": "negative_quirk",
       "status": "confirmed",
       "source": "kyries_review_2026-10-12"
     },
@@ -5502,7 +5609,7 @@
     {
       "glyph": "d8557730a4",
       "rank": 735,
-      "target": "stance_ranged_lit",
+      "target": "stance_ranged",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -5598,14 +5705,14 @@
     {
       "glyph": "f4539842c2",
       "rank": 748,
-      "target": "stance_support_lit",
+      "target": "stance_support",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
     {
       "glyph": "f7bd151d17",
       "rank": 749,
-      "target": "stance_defensive_lit",
+      "target": "stance_defensive",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -5626,7 +5733,7 @@
     {
       "glyph": "fe18ec5b80",
       "rank": 752,
-      "target": "stance_aggressive_lit",
+      "target": "stance_aggressive",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -5884,7 +5991,7 @@
     {
       "glyph": "3e15d1efba",
       "rank": 787,
-      "target": "stance_ranged_lit",
+      "target": "stance_ranged",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -5906,7 +6013,8 @@
     {
       "glyph": "4065698895",
       "rank": 790,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -5972,7 +6080,8 @@
     {
       "glyph": "52e99dee17",
       "rank": 799,
-      "target": "value_badge",
+      "target": "art_ignore",
+      "artCategory": "value_badge",
       "status": "confirmed",
       "source": "kyries_review_2026-10-26",
       "value": -2,
@@ -6039,7 +6148,7 @@
     {
       "glyph": "643d396fef",
       "rank": 808,
-      "target": "stance_ranged_monster_slot",
+      "target": "stance_ranged",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -6166,14 +6275,15 @@
     {
       "glyph": "7faa97dbde",
       "rank": 825,
-      "target": "stance_support_lit",
+      "target": "stance_support",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
     {
       "glyph": "8162b8dc76",
       "rank": 826,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -6202,7 +6312,7 @@
     {
       "glyph": "8b801d29d7",
       "rank": 830,
-      "target": "stance_defensive_lit",
+      "target": "stance_defensive",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -6216,7 +6326,8 @@
     {
       "glyph": "8c86066948",
       "rank": 832,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -6237,7 +6348,8 @@
     {
       "glyph": "926308c455",
       "rank": 835,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -6305,14 +6417,16 @@
     {
       "glyph": "9c7c873a20",
       "rank": 844,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
     {
       "glyph": "9ce4169551",
       "rank": 845,
-      "target": "value_badge",
+      "target": "art_ignore",
+      "artCategory": "value_badge",
       "status": "confirmed",
       "source": "kyries_review_2026-10-26",
       "value": 2,
@@ -6356,7 +6470,8 @@
     {
       "glyph": "ae6fa33200",
       "rank": 851,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -6421,7 +6536,8 @@
     {
       "glyph": "b5ab209baa",
       "rank": 860,
-      "target": "level_badge",
+      "target": "art_ignore",
+      "artCategory": "level_badge",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -6443,7 +6559,7 @@
     {
       "glyph": "bb21fa4f0f",
       "rank": 863,
-      "target": "stance_aggressive_lit",
+      "target": "stance_aggressive",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -6592,14 +6708,16 @@
     {
       "glyph": "da7dc436c3",
       "rank": 883,
-      "target": "level_badge",
+      "target": "art_ignore",
+      "artCategory": "level_badge",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
     {
       "glyph": "dcecbb1734",
       "rank": 884,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-10-07"
     },
@@ -7152,7 +7270,7 @@
     {
       "glyph": "b7d0cfd524",
       "rank": 955,
-      "target": "draw_negative_quirk",
+      "target": "negative_quirk",
       "status": "confirmed",
       "source": "kyries_review_2026-10-30"
     },
@@ -7334,21 +7452,21 @@
     {
       "glyph": "449d2d43ed",
       "rank": 978,
-      "target": "draw_negative_quirk",
+      "target": "negative_quirk",
       "status": "confirmed",
       "source": "kyries_review_2026-10-12"
     },
     {
       "glyph": "3e2792bc5b",
       "rank": 979,
-      "target": "draw_positive_quirk",
+      "target": "positive_quirk",
       "status": "confirmed",
       "source": "kyries_review_2026-10-12"
     },
     {
       "glyph": "8b7f872f77",
       "rank": 980,
-      "target": "draw_positive_quirk",
+      "target": "positive_quirk",
       "status": "confirmed",
       "source": "kyries_review_2026-10-12"
     },
@@ -7432,35 +7550,35 @@
     {
       "glyph": "188b149a77",
       "rank": 992,
-      "target": "draw_negative_quirk",
+      "target": "negative_quirk",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "51ee2324e3",
       "rank": 993,
-      "target": "draw_negative_quirk",
+      "target": "negative_quirk",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "bc4c4c71d2",
       "rank": 994,
-      "target": "draw_negative_quirk",
+      "target": "negative_quirk",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "4bfe02849b",
       "rank": 995,
-      "target": "draw_positive_quirk",
+      "target": "positive_quirk",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "4fbd5890e2",
       "rank": 996,
-      "target": "draw_positive_quirk",
+      "target": "positive_quirk",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-28"
     },
@@ -7474,7 +7592,8 @@
     {
       "glyph": "432714b571",
       "rank": 998,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-28"
     },
@@ -7783,315 +7902,348 @@
     {
       "glyph": "03524a7ece",
       "rank": 1037,
-      "target": "occupancy_pips_with_area_marker",
+      "target": "occupancy_pips",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "eee86b25fe",
       "rank": 1038,
-      "target": "occupancy_pips_with_area_marker",
+      "target": "occupancy_pips",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "ab27044bdb",
       "rank": 1039,
-      "target": "occupancy_pips_with_area_marker",
+      "target": "occupancy_pips",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "d0db4f8340",
       "rank": 1040,
-      "target": "occupancy_pips_with_area_marker",
+      "target": "occupancy_pips",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "3325186041",
       "rank": 1041,
-      "target": "occupancy_pips_with_area_marker",
+      "target": "occupancy_pips",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "8507f04bc8",
       "rank": 1042,
-      "target": "occupancy_pips_with_area_marker",
+      "target": "occupancy_pips",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "a5312a8b4f",
       "rank": 1043,
-      "target": "occupancy_pips_with_area_marker",
+      "target": "occupancy_pips",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "a68737946b",
       "rank": 1044,
-      "target": "occupancy_pips_with_area_marker",
+      "target": "occupancy_pips",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "b0f97be42d",
       "rank": 1045,
-      "target": "occupancy_pips_with_area_marker",
+      "target": "occupancy_pips",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "b86d600bf8",
       "rank": 1046,
-      "target": "occupancy_pips_with_area_marker",
+      "target": "occupancy_pips",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "89d8f0b8db",
       "rank": 1047,
-      "target": "start_hero_defensive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "1773908fcf",
       "rank": 1048,
-      "target": "start_hero_defensive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "c18c29c0ad",
       "rank": 1049,
-      "target": "start_hero_defensive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "d097da1b47",
       "rank": 1050,
-      "target": "start_hero_defensive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "7321f0720d",
       "rank": 1051,
-      "target": "start_hero_defensive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "49d58f8be4",
       "rank": 1052,
-      "target": "start_hero_aggressive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "d48ffdf75b",
       "rank": 1053,
-      "target": "start_hero_aggressive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "ee951e3771",
       "rank": 1054,
-      "target": "start_hero_aggressive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "427c35ebd8",
       "rank": 1055,
-      "target": "start_hero_support",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "6e7ac3e7ba",
       "rank": 1056,
-      "target": "start_hero_support",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "b0906b14f5",
       "rank": 1057,
-      "target": "start_hero_support",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "52f18e6059",
       "rank": 1058,
-      "target": "start_hero_ranged",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "b431ee24d4",
       "rank": 1059,
-      "target": "start_hero_ranged",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "14ed877df8",
       "rank": 1060,
-      "target": "start_monster_defensive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "fa03a59d48",
       "rank": 1061,
-      "target": "start_monster_defensive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "45792e6820",
       "rank": 1062,
-      "target": "start_monster_aggressive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "b3bed65cc7",
       "rank": 1063,
-      "target": "start_monster_aggressive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "130e406a91",
       "rank": 1064,
-      "target": "start_monster_aggressive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "a210285ad2",
       "rank": 1065,
-      "target": "start_monster_aggressive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "04480583f0",
       "rank": 1066,
-      "target": "start_monster_ranged",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "773b5a997f",
       "rank": 1067,
-      "target": "start_monster_ranged",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "3a8dde7028",
       "rank": 1068,
-      "target": "start_monster_ranged",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "42fd3c115f",
       "rank": 1069,
-      "target": "start_hero_ranged",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "6fb6fe3130",
       "rank": 1070,
-      "target": "start_monster_defensive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "c3e0c15d60",
       "rank": 1071,
-      "target": "start_monster_defensive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "e32d996389",
       "rank": 1072,
-      "target": "start_monster_support",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "2f58e6d463",
       "rank": 1073,
-      "target": "start_monster_ranged",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "7cb2ea5f88",
       "rank": 1074,
-      "target": "start_monster_support",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "9d7233188f",
       "rank": 1075,
-      "target": "start_monster_support",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "a70c926562",
       "rank": 1076,
-      "target": "start_monster_support",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "d8e742198e",
       "rank": 1077,
-      "target": "start_monster_support",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "5d4431c3fa",
       "rank": 1078,
-      "target": "start_monster_support",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "be4f829eb7",
       "rank": 1079,
-      "target": "room_number",
+      "target": "art_ignore",
+      "artCategory": "room_number",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "0b3b996f9c",
       "rank": 1080,
-      "target": "occupancy_pips_with_high_ground",
+      "target": "occupancy_pips",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-28"
     },
     {
       "glyph": "4d23d01af2",
       "rank": 1081,
-      "target": "occupancy_pips_with_high_ground_and_area_marker",
+      "target": "occupancy_pips",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-28"
     },
@@ -8105,7 +8257,8 @@
     {
       "glyph": "0db3807e84",
       "rank": 1083,
-      "target": "room_number",
+      "target": "art_ignore",
+      "artCategory": "room_number",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
@@ -8154,7 +8307,8 @@
     {
       "glyph": "e1c34ea8a2",
       "rank": 1090,
-      "target": "level_badge",
+      "target": "art_ignore",
+      "artCategory": "level_badge",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
@@ -8234,77 +8388,88 @@
     {
       "glyph": "56ea9289ab",
       "rank": 1101,
-      "target": "level_badge",
+      "target": "art_ignore",
+      "artCategory": "level_badge",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "a71873e35d",
       "rank": 1102,
-      "target": "token_colour",
+      "target": "art_ignore",
+      "artCategory": "token_colour",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "c16b1b4326",
       "rank": 1103,
-      "target": "token_colour",
+      "target": "art_ignore",
+      "artCategory": "token_colour",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "55c9152b27",
       "rank": 1104,
-      "target": "token_colour",
+      "target": "art_ignore",
+      "artCategory": "token_colour",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "97d99ffd11",
       "rank": 1105,
-      "target": "token_colour",
+      "target": "art_ignore",
+      "artCategory": "token_colour",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "02d5c2a9dc",
       "rank": 1106,
-      "target": "token_colour",
+      "target": "art_ignore",
+      "artCategory": "token_colour",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "1e4a1d40ef",
       "rank": 1107,
-      "target": "token_colour",
+      "target": "art_ignore",
+      "artCategory": "token_colour",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "3c24532ea0",
       "rank": 1108,
-      "target": "token_colour",
+      "target": "art_ignore",
+      "artCategory": "token_colour",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "4008b12811",
       "rank": 1109,
-      "target": "token_colour",
+      "target": "art_ignore",
+      "artCategory": "token_colour",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "9f3af480e4",
       "rank": 1110,
-      "target": "token_colour",
+      "target": "art_ignore",
+      "artCategory": "token_colour",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "c79b193992",
       "rank": 1111,
-      "target": "token_colour",
+      "target": "art_ignore",
+      "artCategory": "token_colour",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
@@ -8332,63 +8497,72 @@
     {
       "glyph": "409e1fa564",
       "rank": 1115,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "45dd6b0c38",
       "rank": 1116,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "52c98eccde",
       "rank": 1117,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "7b3973ce4e",
       "rank": 1118,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "81ae30f594",
       "rank": 1119,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "b0117cb1fe",
       "rank": 1120,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "d47e8d1f2f",
       "rank": 1121,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "d8c51d2ad5",
       "rank": 1122,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "e5419084cd",
       "rank": 1123,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
@@ -8638,14 +8812,16 @@
     {
       "glyph": "46ee75d104",
       "rank": 1158,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "4879ef90c3",
       "rank": 1159,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
@@ -8659,7 +8835,8 @@
     {
       "glyph": "5abee514e8",
       "rank": 1161,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
@@ -8682,7 +8859,8 @@
     {
       "glyph": "a2c0bae6cc",
       "rank": 1164,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
@@ -8717,7 +8895,8 @@
     {
       "glyph": "b904edf127",
       "rank": 1169,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
@@ -8752,7 +8931,8 @@
     {
       "glyph": "d9c4a6f358",
       "rank": 1174,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
@@ -8766,7 +8946,8 @@
     {
       "glyph": "e16f5147a4",
       "rank": 1176,
-      "target": "token_colour",
+      "target": "art_ignore",
+      "artCategory": "token_colour",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
@@ -8780,7 +8961,8 @@
     {
       "glyph": "e3be4c99dc",
       "rank": 1178,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
@@ -8816,7 +8998,8 @@
     {
       "glyph": "ed60b9a293",
       "rank": 1183,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
@@ -8844,7 +9027,8 @@
     {
       "glyph": "f8f441a0ac",
       "rank": 1187,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
@@ -8900,7 +9084,8 @@
     {
       "glyph": "963f0628a8",
       "rank": 1195,
-      "target": "level_badge",
+      "target": "art_ignore",
+      "artCategory": "level_badge",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
@@ -8949,49 +9134,50 @@
     {
       "glyph": "94f08ce095",
       "rank": 1202,
-      "target": "occupancy_pips_with_high_ground",
+      "target": "occupancy_pips",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "99defa3f83",
       "rank": 1203,
-      "target": "occupancy_pips_with_high_ground",
+      "target": "occupancy_pips",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "a4752853a1",
       "rank": 1204,
-      "target": "occupancy_pips_with_high_ground",
+      "target": "occupancy_pips",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "aa1188cfce",
       "rank": 1205,
-      "target": "occupancy_pips_with_high_ground",
+      "target": "occupancy_pips",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "b609dfb7d1",
       "rank": 1206,
-      "target": "occupancy_pips_with_high_ground",
+      "target": "occupancy_pips",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "ca7729301e",
       "rank": 1207,
-      "target": "location",
+      "target": "art_ignore",
+      "artCategory": "location",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "ef662409e2",
       "rank": 1208,
-      "target": "occupancy_pips_with_high_ground",
+      "target": "occupancy_pips",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
@@ -9012,28 +9198,31 @@
     {
       "glyph": "fe60b8b3f7",
       "rank": 1211,
-      "target": "occupancy_pips_with_high_ground",
+      "target": "occupancy_pips",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "15c2ee46f7",
       "rank": 1212,
-      "target": "start_hero_defensive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "641e8d049c",
       "rank": 1213,
-      "target": "start_hero_defensive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-29"
     },
     {
       "glyph": "b2e6abce4b",
       "rank": 1214,
-      "target": "start_hero_defensive",
+      "target": "art_ignore",
+      "artCategory": "tile_start_marker",
       "status": "confirmed_rulebook",
       "source": "kyries_approved_proposal_2026-11-29"
     },
@@ -9199,7 +9388,8 @@
     {
       "glyph": "3b173828d1",
       "rank": 1236,
-      "target": "skill_number",
+      "target": "art_ignore",
+      "artCategory": "skill_number",
       "status": "confirmed",
       "source": "kyries_approved_proposal_2026-12-03"
     },

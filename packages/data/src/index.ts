@@ -132,6 +132,7 @@ export {
 export type { IconDictionary, IconEntry, IconStatus } from "./shared/dictionary/schema";
 export {
   ICON_ROLES,
+  LEGACY_ART_IGNORE_ALIASES,
   LEGACY_SEMANTIC_KEY_ALIASES,
   buildCurioEffectFromIcon,
   canonicalSemanticKey,

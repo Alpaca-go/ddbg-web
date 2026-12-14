@@ -5,20 +5,33 @@
     "card_back_marker_red_down_arrow",
     "card_back_marker_yellow_down_arrow",
     "d10_result_guide_arrow",
+    "damage_or_heal_combined_marker",
     "decor",
     "hero_emblem",
     "hero_portrait",
+    "level_badge",
+    "location",
+    "monster_stance_row_marker",
     "monster_stance_slot_frame",
+    "monster_stance_slot_ranged_support",
+    "monster_stance_slot_with_skill_numbers",
     "pa_heading",
     "quirk_disease_card_emblem",
     "res_panel",
     "room_minimap_art",
+    "room_number",
     "self_plate",
     "skill_art",
     "skill_level_frame",
+    "skill_number",
+    "stance_ranged_abomination_row",
+    "stance_unlit",
     "target_plate",
     "text_plate",
-    "trinket_picture"
+    "tile_start_marker",
+    "token_colour",
+    "trinket_picture",
+    "value_badge"
   ],
   "entries": [
     {
@@ -152,19 +165,6 @@
       }
     },
     {
-      "key": "damage_or_heal_combined_marker",
-      "role": "effect",
-      "display": {
-        "en": "Damage / Heal Marker",
-        "zh": "伤害/治疗组合标记",
-        "summaryZh": "兼作伤害与治疗栏位的组合图标，具体含义按所在卡面技能规则确定。"
-      },
-      "effect": {
-        "primitive": "combined_damage_or_heal",
-        "params": ["amount", "mode", "target"]
-      }
-    },
-    {
       "key": "debuff",
       "role": "effect",
       "display": {
@@ -200,36 +200,6 @@
         "en": "Dodge",
         "zh": "闪避",
         "summaryZh": "单位基础闪避值，决定对手命中所需的攻击骰门槛。"
-      }
-    },
-    {
-      "key": "draw_negative_quirk",
-      "role": "effect",
-      "display": {
-        "en": "Draw Negative Quirk",
-        "zh": "抽负面怪癖",
-        "summaryZh": "从怪癖牌堆中抽取一张负面怪癖并施加给英雄。"
-      },
-      "effect": {
-        "primitive": "draw_quirk",
-        "polarity": "negative",
-        "params": ["count"],
-        "curioDefault": { "type": "drawQuirk", "polarity": "negative", "count": 1 }
-      }
-    },
-    {
-      "key": "draw_positive_quirk",
-      "role": "effect",
-      "display": {
-        "en": "Draw Positive Quirk",
-        "zh": "抽正面怪癖",
-        "summaryZh": "从怪癖牌堆中抽取一张正面怪癖并赋予英雄。"
-      },
-      "effect": {
-        "primitive": "draw_quirk",
-        "polarity": "positive",
-        "params": ["count"],
-        "curioDefault": { "type": "drawQuirk", "polarity": "positive", "count": 1 }
       }
     },
     {
@@ -315,15 +285,6 @@
       }
     },
     {
-      "key": "level_badge",
-      "role": "board_and_rule",
-      "display": {
-        "en": "Level Badge",
-        "zh": "等级徽章",
-        "summaryZh": "标识卡牌、饰品或技能对应的等级（I / II / III）。"
-      }
-    },
-    {
       "key": "life",
       "role": "stat",
       "display": {
@@ -343,15 +304,6 @@
       "effect": {
         "primitive": "change_light",
         "params": ["delta"]
-      }
-    },
-    {
-      "key": "location",
-      "role": "board_and_rule",
-      "display": {
-        "en": "Location Banner",
-        "zh": "地点旗帜",
-        "summaryZh": "标识卡牌或怪物所属的地点区域（如遗迹、荒林、海湾、兽窟、最暗地牢）。"
       }
     },
     {
@@ -378,33 +330,6 @@
       }
     },
     {
-      "key": "monster_stance_row_marker",
-      "role": "stance",
-      "display": {
-        "en": "Monster Stance-Row Marker",
-        "zh": "怪物站位栏标记",
-        "summaryZh": "怪物卡上标示当前站位栏技能组合的行标记。"
-      }
-    },
-    {
-      "key": "monster_stance_slot_ranged_support",
-      "role": "stance",
-      "display": {
-        "en": "Monster Stance Slot: Ranged / Support",
-        "zh": "怪物站位栏：远程/支援",
-        "summaryZh": "怪物卡上同时对应远程与支援站位的复合技能栏。"
-      }
-    },
-    {
-      "key": "monster_stance_slot_with_skill_numbers",
-      "role": "stance",
-      "display": {
-        "en": "Monster Stance Slot with Skill Numbers",
-        "zh": "怪物站位栏（含技能号）",
-        "summaryZh": "标有对应技能编号的怪物站位选择栏。"
-      }
-    },
-    {
       "key": "monster_support",
       "role": "board_and_rule",
       "display": {
@@ -415,11 +340,17 @@
     },
     {
       "key": "negative_quirk",
-      "role": "resource",
+      "role": "effect",
       "display": {
         "en": "Negative Quirk",
         "zh": "负面怪癖",
-        "summaryZh": "指代英雄持有的负面怪癖卡。"
+        "summaryZh": "负面怪癖：在效果中表示抽取/施加负面怪癖，在条件中指代英雄持有的负面怪癖。"
+      },
+      "effect": {
+        "primitive": "draw_quirk",
+        "polarity": "negative",
+        "params": ["count"],
+        "curioDefault": { "type": "drawQuirk", "polarity": "negative", "count": 1 }
       }
     },
     {
@@ -441,30 +372,18 @@
       }
     },
     {
-      "key": "occupancy_pips_with_area_marker",
-      "role": "board_and_rule",
+      "key": "positive_quirk",
+      "role": "effect",
       "display": {
-        "en": "Area Occupancy Pips + Area Marker",
-        "zh": "区域容纳标记 + 区域标记",
-        "summaryZh": "同时包含区域容纳圆点与区域效果标记的复合板块符号。"
-      }
-    },
-    {
-      "key": "occupancy_pips_with_high_ground",
-      "role": "board_and_rule",
-      "display": {
-        "en": "Area Occupancy Pips + High Ground",
-        "zh": "区域容纳标记 + 高地",
-        "summaryZh": "同时标示区域容纳圆点与高地地形属性的复合板块符号。"
-      }
-    },
-    {
-      "key": "occupancy_pips_with_high_ground_and_area_marker",
-      "role": "board_and_rule",
-      "display": {
-        "en": "Area Occupancy Pips + High Ground + Area Marker",
-        "zh": "区域容纳标记 + 高地 + 区域标记",
-        "summaryZh": "同时标示容纳圆点、高地属性与区域效果标记的复合板块符号。"
+        "en": "Positive Quirk",
+        "zh": "正面怪癖",
+        "summaryZh": "正面怪癖：在效果中表示抽取/赋予正面怪癖，在条件中指代英雄持有的正面怪癖。"
+      },
+      "effect": {
+        "primitive": "draw_quirk",
+        "polarity": "positive",
+        "params": ["count"],
+        "curioDefault": { "type": "drawQuirk", "polarity": "positive", "count": 1 }
       }
     },
     {
@@ -591,15 +510,6 @@
       }
     },
     {
-      "key": "room_number",
-      "role": "board_and_rule",
-      "display": {
-        "en": "Room Number",
-        "zh": "房间编号",
-        "summaryZh": "用于配对房间卡与对应地图板块的编号标记。"
-      }
-    },
-    {
       "key": "room_objective",
       "role": "board_and_rule",
       "display": {
@@ -658,15 +568,6 @@
       }
     },
     {
-      "key": "skill_number",
-      "role": "board_and_rule",
-      "display": {
-        "en": "Skill Number",
-        "zh": "技能编号",
-        "summaryZh": "怪物卡上对应选招骰结果的技能编号。"
-      }
-    },
-    {
       "key": "speed",
       "role": "stat",
       "display": {
@@ -676,264 +577,39 @@
       }
     },
     {
-      "key": "stance_aggressive_lit",
+      "key": "stance_aggressive",
       "role": "stance",
       "display": {
-        "en": "Aggressive Stance (Active)",
-        "zh": "进攻站位（可用）",
-        "summaryZh": "点亮的进攻姿态图标，表示技能可在进攻姿态使用。"
+        "en": "Aggressive Stance",
+        "zh": "进攻站位",
+        "summaryZh": "进攻姿态（剑）：英雄可用技能姿态、怪物选招栏或规则行内引用的进攻站位。"
       }
     },
     {
-      "key": "stance_aggressive_monster_slot",
-      "role": "stance",
-      "display": {
-        "en": "Monster Stance: Aggressive",
-        "zh": "怪物站位：进攻",
-        "summaryZh": "怪物卡上对应进攻姿态的选招栏。"
-      }
-    },
-    {
-      "key": "stance_aggressive_unlit",
-      "role": "stance",
-      "display": {
-        "en": "Aggressive Stance (Inactive)",
-        "zh": "进攻站位（不可用）",
-        "summaryZh": "未点亮的进攻姿态图标，表示技能不可在进攻姿态使用。"
-      }
-    },
-    {
-      "key": "stance_defensive_inline",
+      "key": "stance_defensive",
       "role": "stance",
       "display": {
         "en": "Defensive Stance",
         "zh": "防御站位",
-        "summaryZh": "规则文本行内引用的防御姿态图标。"
+        "summaryZh": "防御姿态（盾）：英雄可用技能姿态、怪物选招栏或规则行内引用的防御站位。"
       }
     },
     {
-      "key": "stance_defensive_large_monster",
-      "role": "stance",
-      "display": {
-        "en": "Large Monster Stance: Defensive",
-        "zh": "大型怪站位：防御",
-        "summaryZh": "大型怪物卡上的防御姿态标识。"
-      }
-    },
-    {
-      "key": "stance_defensive_lit",
-      "role": "stance",
-      "display": {
-        "en": "Defensive Stance (Active)",
-        "zh": "防御站位（可用）",
-        "summaryZh": "点亮的防御姿态图标，表示技能可在防御姿态使用。"
-      }
-    },
-    {
-      "key": "stance_defensive_monster_slot",
-      "role": "stance",
-      "display": {
-        "en": "Monster Stance: Defensive",
-        "zh": "怪物站位：防御",
-        "summaryZh": "怪物卡上对应防御姿态的选招栏。"
-      }
-    },
-    {
-      "key": "stance_defensive_unlit",
-      "role": "stance",
-      "display": {
-        "en": "Defensive Stance (Inactive)",
-        "zh": "防御站位（不可用）",
-        "summaryZh": "未点亮的防御姿态图标，表示技能不可在防御姿态使用。"
-      }
-    },
-    {
-      "key": "stance_ranged_abomination_row",
-      "role": "stance",
-      "display": {
-        "en": "Ranged Stance (Abomination Row)",
-        "zh": "远程站位（憎恶顶行）",
-        "summaryZh": "憎恶技能卡顶行的远程姿态变体图标（待 Stage 3 消歧归并）。"
-      }
-    },
-    {
-      "key": "stance_ranged_inline",
+      "key": "stance_ranged",
       "role": "stance",
       "display": {
         "en": "Ranged Stance",
         "zh": "远程站位",
-        "summaryZh": "规则文本行内引用的远程姿态图标。"
+        "summaryZh": "远程姿态（箭）：英雄可用技能姿态、怪物选招栏或规则行内引用的远程站位。"
       }
     },
     {
-      "key": "stance_ranged_large_monster",
-      "role": "stance",
-      "display": {
-        "en": "Large Monster Stance: Ranged",
-        "zh": "大型怪站位：远程",
-        "summaryZh": "大型怪物卡上的远程姿态标识。"
-      }
-    },
-    {
-      "key": "stance_ranged_lit",
-      "role": "stance",
-      "display": {
-        "en": "Ranged Stance (Active)",
-        "zh": "远程站位（可用）",
-        "summaryZh": "点亮的远程姿态图标，表示技能可在远程姿态使用。"
-      }
-    },
-    {
-      "key": "stance_ranged_monster_slot",
-      "role": "stance",
-      "display": {
-        "en": "Monster Stance: Ranged",
-        "zh": "怪物站位：远程",
-        "summaryZh": "怪物卡上对应远程姿态的选招栏。"
-      }
-    },
-    {
-      "key": "stance_ranged_unlit",
-      "role": "stance",
-      "display": {
-        "en": "Ranged Stance (Inactive)",
-        "zh": "远程站位（不可用）",
-        "summaryZh": "未点亮的远程姿态图标，表示技能不可在远程姿态使用。"
-      }
-    },
-    {
-      "key": "stance_support_inline",
+      "key": "stance_support",
       "role": "stance",
       "display": {
         "en": "Support Stance",
         "zh": "支援站位",
-        "summaryZh": "规则文本行内引用的支援姿态图标。"
-      }
-    },
-    {
-      "key": "stance_support_lit",
-      "role": "stance",
-      "display": {
-        "en": "Support Stance (Active)",
-        "zh": "支援站位（可用）",
-        "summaryZh": "点亮的支援姿态图标，表示技能可在支援姿态使用。"
-      }
-    },
-    {
-      "key": "stance_support_monster_slot",
-      "role": "stance",
-      "display": {
-        "en": "Monster Stance: Support",
-        "zh": "怪物站位：支援",
-        "summaryZh": "怪物卡上对应支援姿态的选招栏。"
-      }
-    },
-    {
-      "key": "stance_support_unlit",
-      "role": "stance",
-      "display": {
-        "en": "Support Stance (Inactive)",
-        "zh": "支援站位（不可用）",
-        "summaryZh": "未点亮的支援姿态图标，表示技能不可在支援姿态使用。"
-      }
-    },
-    {
-      "key": "start_any_defensive",
-      "role": "stance",
-      "display": {
-        "en": "Starting Location: Defensive (Mixed Side)",
-        "zh": "起始位置：防御（阵营混聚）",
-        "summaryZh": "房间部署的防御起始位（历史阵营混聚占位，待 Stage 3 拆清）。"
-      }
-    },
-    {
-      "key": "start_hero_aggressive",
-      "role": "stance",
-      "display": {
-        "en": "Hero Starting Location: Aggressive",
-        "zh": "英雄起始位置：进攻",
-        "summaryZh": "进攻姿态英雄在战斗开始时的初始部署区域。"
-      }
-    },
-    {
-      "key": "start_hero_any",
-      "role": "stance",
-      "display": {
-        "en": "Hero Starting Location (Mixed Stance)",
-        "zh": "英雄起始位置（站位混聚）",
-        "summaryZh": "英雄起始部署区域（历史站位混聚占位，待 Stage 3 拆清）。"
-      }
-    },
-    {
-      "key": "start_hero_defensive",
-      "role": "stance",
-      "display": {
-        "en": "Hero Starting Location: Defensive",
-        "zh": "英雄起始位置：防御",
-        "summaryZh": "防御姿态英雄在战斗开始时的初始部署区域。"
-      }
-    },
-    {
-      "key": "start_hero_ranged",
-      "role": "stance",
-      "display": {
-        "en": "Hero Starting Location: Ranged",
-        "zh": "英雄起始位置：远程",
-        "summaryZh": "远程姿态英雄在战斗开始时的初始部署区域。"
-      }
-    },
-    {
-      "key": "start_hero_support",
-      "role": "stance",
-      "display": {
-        "en": "Hero Starting Location: Support",
-        "zh": "英雄起始位置：支援",
-        "summaryZh": "支援姿态英雄在战斗开始时的初始部署区域。"
-      }
-    },
-    {
-      "key": "start_monster_aggressive",
-      "role": "stance",
-      "display": {
-        "en": "Monster Starting Location: Aggressive",
-        "zh": "怪物起始位置：进攻",
-        "summaryZh": "进攻姿态怪物在战斗开始时的初始部署区域。"
-      }
-    },
-    {
-      "key": "start_monster_any",
-      "role": "stance",
-      "display": {
-        "en": "Monster Starting Location (Mixed Stance)",
-        "zh": "怪物起始位置（站位混聚）",
-        "summaryZh": "怪物起始部署区域（历史站位混聚占位，待 Stage 3 拆清）。"
-      }
-    },
-    {
-      "key": "start_monster_defensive",
-      "role": "stance",
-      "display": {
-        "en": "Monster Starting Location: Defensive",
-        "zh": "怪物起始位置：防御",
-        "summaryZh": "防御姿态怪物在战斗开始时的初始部署区域。"
-      }
-    },
-    {
-      "key": "start_monster_ranged",
-      "role": "stance",
-      "display": {
-        "en": "Monster Starting Location: Ranged",
-        "zh": "怪物起始位置：远程",
-        "summaryZh": "远程姿态怪物在战斗开始时的初始部署区域。"
-      }
-    },
-    {
-      "key": "start_monster_support",
-      "role": "stance",
-      "display": {
-        "en": "Monster Starting Location: Support",
-        "zh": "怪物起始位置：支援",
-        "summaryZh": "支援姿态怪物在战斗开始时的初始部署区域。"
+        "summaryZh": "支援姿态（柱）：英雄可用技能姿态、怪物选招栏或规则行内引用的支援站位。"
       }
     },
     {
@@ -1014,15 +690,6 @@
       }
     },
     {
-      "key": "token_colour",
-      "role": "board_and_rule",
-      "display": {
-        "en": "Monster Token Colour",
-        "zh": "怪物标记颜色",
-        "summaryZh": "怪物卡上区分同种怪物指示物颜色的标记。"
-      }
-    },
-    {
       "key": "tool_provision",
       "role": "resource",
       "display": {
@@ -1047,15 +714,6 @@
         "en": "Trap",
         "zh": "陷阱",
         "summaryZh": "房间或走廊中的陷阱遭遇标记。"
-      }
-    },
-    {
-      "key": "value_badge",
-      "role": "board_and_rule",
-      "display": {
-        "en": "Value Modifier Badge",
-        "zh": "数值修正徽章",
-        "summaryZh": "叠加在属性图标上的正负数值修正徽章（如闪避 -1 / +2）。"
       }
     },
     {

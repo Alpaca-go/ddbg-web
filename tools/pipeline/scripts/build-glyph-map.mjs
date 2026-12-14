@@ -26,6 +26,42 @@ const KEY_CONSOLIDATION = {
   shuffle_resist: "shuffle",
   crit_damage: "damage",
   loot_token_placement: "loot_token",
+  draw_positive_quirk: "positive_quirk",
+  draw_negative_quirk: "negative_quirk",
+  occupancy_pips_with_area_marker: "occupancy_pips",
+  occupancy_pips_with_high_ground: "occupancy_pips",
+  occupancy_pips_with_high_ground_and_area_marker: "occupancy_pips",
+  stance_aggressive_lit: "stance_aggressive",
+  stance_aggressive_monster_slot: "stance_aggressive",
+  stance_defensive_lit: "stance_defensive",
+  stance_defensive_monster_slot: "stance_defensive",
+  stance_defensive_large_monster: "stance_defensive",
+  stance_defensive_inline: "stance_defensive",
+  stance_ranged_lit: "stance_ranged",
+  stance_ranged_monster_slot: "stance_ranged",
+  stance_ranged_large_monster: "stance_ranged",
+  stance_ranged_inline: "stance_ranged",
+  stance_support_lit: "stance_support",
+  stance_support_monster_slot: "stance_support",
+  stance_support_inline: "stance_support",
+};
+
+const ART_IGNORE_CONSOLIDATION = {
+  stance_aggressive_unlit: "stance_unlit",
+  stance_defensive_unlit: "stance_unlit",
+  stance_ranged_unlit: "stance_unlit",
+  stance_support_unlit: "stance_unlit",
+  start_any_defensive: "tile_start_marker",
+  start_hero_aggressive: "tile_start_marker",
+  start_hero_any: "tile_start_marker",
+  start_hero_defensive: "tile_start_marker",
+  start_hero_ranged: "tile_start_marker",
+  start_hero_support: "tile_start_marker",
+  start_monster_aggressive: "tile_start_marker",
+  start_monster_any: "tile_start_marker",
+  start_monster_defensive: "tile_start_marker",
+  start_monster_ranged: "tile_start_marker",
+  start_monster_support: "tile_start_marker",
 };
 
 const ROOM_TYPE_BY_MEANING_EN = {
@@ -90,7 +126,6 @@ for (const [index, icon] of allIcons.entries()) {
       target = override.target;
     }
   } else if (icon.key === "bleed_blight") {
-    // 历史上将并排的两个独立状态图标误标为组合 key，回到待拆分队列等待目视拆为 bleed / blight。
     target = null;
     status = "needs_review";
   } else if (
@@ -99,8 +134,13 @@ for (const [index, icon] of allIcons.entries()) {
     icon.status === "needs_review"
   ) {
     target = null;
-  } else if (icon.status === "decor" || artIgnoreKeys.has(icon.key)) {
-    const category = icon.status === "decor" ? "decor" : icon.key;
+  } else if (
+    icon.status === "decor" ||
+    artIgnoreKeys.has(icon.key) ||
+    Object.hasOwn(ART_IGNORE_CONSOLIDATION, icon.key)
+  ) {
+    const category =
+      icon.status === "decor" ? "decor" : (ART_IGNORE_CONSOLIDATION[icon.key] ?? icon.key);
     if (!artIgnoreKeys.has(category)) {
       throw new Error(`表 B 美术忽略类别未在表 A artIgnoreKeys 登记：${category} (${icon.iconId})`);
     }

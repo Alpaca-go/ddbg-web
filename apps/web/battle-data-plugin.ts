@@ -5,6 +5,7 @@ import { coreHigherSkillAvailable } from "../../packages/engine/src/core/heroes/
 import { readFileSync } from "node:fs";
 import { hasApprovedHigherMonsterFields } from "../../packages/data/src/core/monsters/verified-monster-entry";
 import {
+  LEGACY_ART_IGNORE_ALIASES,
   LEGACY_SEMANTIC_KEY_ALIASES,
   loadIconEffectsCatalog,
 } from "../../packages/data/src/shared/dictionary/icon-effects";
@@ -476,11 +477,12 @@ export function battleDataPlugin(): Plugin {
           const display = byKey.get(canonicalKey);
           if (display) labels[legacyKey] = display;
         }
+        const artIgnore = [...catalog.artIgnoreKeys, ...Object.keys(LEGACY_ART_IGNORE_ALIASES)];
         return (
           "export const iconLabels = " +
           JSON.stringify(labels) +
           ";\nexport const artIgnoreIconKeys = " +
-          JSON.stringify(catalog.artIgnoreKeys) +
+          JSON.stringify(artIgnore) +
           ";"
         );
       }

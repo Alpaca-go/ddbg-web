@@ -21,6 +21,43 @@ export const LEGACY_SEMANTIC_KEY_ALIASES: Readonly<Record<string, string>> = {
   shuffle_resist: "shuffle",
   crit_damage: "damage",
   loot_token_placement: "loot_token",
+  draw_positive_quirk: "positive_quirk",
+  draw_negative_quirk: "negative_quirk",
+  occupancy_pips_with_area_marker: "occupancy_pips",
+  occupancy_pips_with_high_ground: "occupancy_pips",
+  occupancy_pips_with_high_ground_and_area_marker: "occupancy_pips",
+  stance_aggressive_lit: "stance_aggressive",
+  stance_aggressive_monster_slot: "stance_aggressive",
+  stance_defensive_lit: "stance_defensive",
+  stance_defensive_monster_slot: "stance_defensive",
+  stance_defensive_large_monster: "stance_defensive",
+  stance_defensive_inline: "stance_defensive",
+  stance_ranged_lit: "stance_ranged",
+  stance_ranged_monster_slot: "stance_ranged",
+  stance_ranged_large_monster: "stance_ranged",
+  stance_ranged_inline: "stance_ranged",
+  stance_support_lit: "stance_support",
+  stance_support_monster_slot: "stance_support",
+  stance_support_inline: "stance_support",
+};
+
+/** 过渡期旧 key 到表 A artIgnoreKeys 类别的映射（涵盖暗灯姿态与板块起始部署位）。 */
+export const LEGACY_ART_IGNORE_ALIASES: Readonly<Record<string, string>> = {
+  stance_aggressive_unlit: "stance_unlit",
+  stance_defensive_unlit: "stance_unlit",
+  stance_ranged_unlit: "stance_unlit",
+  stance_support_unlit: "stance_unlit",
+  start_any_defensive: "tile_start_marker",
+  start_hero_aggressive: "tile_start_marker",
+  start_hero_any: "tile_start_marker",
+  start_hero_defensive: "tile_start_marker",
+  start_hero_ranged: "tile_start_marker",
+  start_hero_support: "tile_start_marker",
+  start_monster_aggressive: "tile_start_marker",
+  start_monster_any: "tile_start_marker",
+  start_monster_defensive: "tile_start_marker",
+  start_monster_ranged: "tile_start_marker",
+  start_monster_support: "tile_start_marker",
 };
 
 export const iconRoleSchema = z.enum(ICON_ROLES);
@@ -59,10 +96,6 @@ export const iconEffectSpecSchema = z.discriminatedUnion("primitive", [
   z.strictObject({
     primitive: z.literal("heal"),
     params: z.array(z.enum(["amount", "target"])).min(1),
-  }),
-  z.strictObject({
-    primitive: z.literal("combined_damage_or_heal"),
-    params: z.array(z.enum(["amount", "mode", "target"])).min(1),
   }),
   z.strictObject({
     primitive: z.literal("change_stress"),
@@ -239,9 +272,12 @@ export function requireIconEffect(key: string): IconEffectEntry {
   return entry;
 }
 
-/** 判断语义 key 是否属于应过滤的美术/排版忽略项。 */
+/** 判断语义 key 是否属于应过滤的美术/排版忽略项（含过渡期旧 key 别名）。 */
 export function isArtIgnoreKey(key: string): boolean {
-  return getArtIgnoreSet().has(key);
+  const mapped = Object.hasOwn(LEGACY_ART_IGNORE_ALIASES, key)
+    ? LEGACY_ART_IGNORE_ALIASES[key]!
+    : key;
+  return getArtIgnoreSet().has(mapped);
 }
 
 /** 获取前端或日志展示所需的中英文名称与规则提示。 */
@@ -282,7 +318,7 @@ export function curioIconKeyOfEffect(effect: CurioEffect): string {
     case "drawDisease":
       return "disease";
     case "drawQuirk":
-      return `draw_${effect.polarity}_quirk`;
+      return `${effect.polarity}_quirk`;
     case "drawTrinket":
       return "draw_trinket";
     case "rollProvision":
@@ -297,11 +333,7 @@ export function legacyIconKindOf(entry: IconEffectEntry): string {
   if (entry.key === "damage" || entry.key === "wound") {
     return "damage_type";
   }
-  if (
-    entry.key === "d10" ||
-    entry.key === "wild_face" ||
-    entry.key === "monster_stance_row_marker"
-  ) {
+  if (entry.key === "d10" || entry.key === "wild_face") {
     return "dice_face";
   }
   if (entry.effect?.primitive === "apply_status" || entry.effect?.primitive === "shuffle") {

@@ -7,6 +7,7 @@ import {
   resolveGlyphEffect,
 } from "../../../src/shared/dictionary/glyph-map";
 import {
+  LEGACY_ART_IGNORE_ALIASES,
   canonicalSemanticKey,
   isArtIgnoreKey,
   loadIconEffectsCatalog,
@@ -65,7 +66,9 @@ describe("glyph-map 构建期印刷哈希归类表（表 B）", () => {
         expect(mapped!.target).toBeNull();
       } else if (icon.status === "decor" || isArtIgnoreKey(icon.key)) {
         expect(mapped!.target).toBe("art_ignore");
-        expect(mapped!.artCategory).toBe(icon.status === "decor" ? "decor" : icon.key);
+        const expectedArt =
+          icon.status === "decor" ? "decor" : (LEGACY_ART_IGNORE_ALIASES[icon.key] ?? icon.key);
+        expect(mapped!.artCategory).toBe(expectedArt);
       } else if (icon.key === "room_type") {
         expect(mapped!.target).toBe(ROOM_TYPE_BY_MEANING_EN[icon.meaning_en]);
       } else {

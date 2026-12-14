@@ -210,13 +210,13 @@ function confirmedEffect(iconId: string, printed: string): CurioEffect | null {
   if (hasPrintIconMeaning(iconId, "gold") && (printed === "5" || printed === "10"))
     return buildCurioEffectFromIcon("gold", { amount: printed === "5" ? 5 : 10 });
   if (printed !== "") return null;
-  for (const key of [
-    "disease",
-    "draw_trinket",
-    "draw_negative_quirk",
-    "draw_positive_quirk",
+  for (const [legacyKey, semanticKey] of [
+    ["disease", "disease"],
+    ["draw_trinket", "draw_trinket"],
+    ["draw_negative_quirk", "negative_quirk"],
+    ["draw_positive_quirk", "positive_quirk"],
   ] as const) {
-    if (hasPrintIconMeaning(iconId, key)) return buildCurioEffectFromIcon(key);
+    if (hasPrintIconMeaning(iconId, legacyKey)) return buildCurioEffectFromIcon(semanticKey);
   }
   return null;
 }

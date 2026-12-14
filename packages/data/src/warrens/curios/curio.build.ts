@@ -16,8 +16,8 @@ const curioRow = (iconId: string, effect: CurioEffect): Row => [
   effect,
 ];
 const stress: Row = curioRow(printIcon("stress", 129), buildCurioEffectFromIcon("stress"));
-const negative = (id: string): Row => curioRow(id, buildCurioEffectFromIcon("draw_negative_quirk"));
-const positive = (id: string): Row => curioRow(id, buildCurioEffectFromIcon("draw_positive_quirk"));
+const negative = (id: string): Row => curioRow(id, buildCurioEffectFromIcon("negative_quirk"));
+const positive = (id: string): Row => curioRow(id, buildCurioEffectFromIcon("positive_quirk"));
 const blight = (id: string): Row => curioRow(id, buildCurioEffectFromIcon("blight"));
 const bleed = (id: string): Row => curioRow(id, buildCurioEffectFromIcon("bleed"));
 const debuff = (id: string): Row => curioRow(id, buildCurioEffectFromIcon("debuff"));

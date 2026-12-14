@@ -18,10 +18,10 @@ const curioRow = (iconId: string, effect: CurioEffect): Row => [
 const stress: Row = curioRow(printIcon("stress", 129), buildCurioEffectFromIcon("stress"));
 const negative = (
   id = printSourceIcon("extension/weald/raw/curio.json:curio:weald:p001:front:3"),
-): Row => curioRow(id, buildCurioEffectFromIcon("draw_negative_quirk"));
+): Row => curioRow(id, buildCurioEffectFromIcon("negative_quirk"));
 const positive = (
   id = printSourceIcon("extension/weald/raw/curio.json:curio:weald:p004:front:4"),
-): Row => curioRow(id, buildCurioEffectFromIcon("draw_positive_quirk"));
+): Row => curioRow(id, buildCurioEffectFromIcon("positive_quirk"));
 const blight: Row = curioRow(printIcon("blight", 294), buildCurioEffectFromIcon("blight"));
 const bleed: Row = curioRow(
   printSourceIcon("extension/weald/raw/curio.json:curio:weald:p002:front:3"),

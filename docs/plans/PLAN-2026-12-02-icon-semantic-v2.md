@@ -199,7 +199,9 @@
     - 新增 [glyph-map.ts](../../packages/data/src/shared/dictionary/glyph-map.ts)（提供 `loadGlyphMap`、`resolveGlyph`、`resolveGlyphEffect`）与 [glyph-map.test.ts](../../packages/data/tests/shared/dictionary/glyph-map.test.ts)；
     - 删除冗余的 `icon-dictionary-v1.8.csv`（372 KB），将 v1.1–v1.8 历史 CHANGELOG 归档至 `docs/archive/dictionary/`，并同步更新 `.prettierignore`、`.gitattributes` 与文档链接。
   - **Stage 3 已完结（2026-12-13）**：
-    - 按 Kyries 拍板完成表 A 结构收敛：4 条 `*_resist` 合并回 `bleed`/`blight`/`debuff`/`shuffle`（移除 `resist` 角色，保留 6 类角色）、`crit_damage` 合并回 `damage`、`bleed_blight` 彻底拆回 `bleed`（`r280`）与 `blight`（`r342`）并退场、`room_type` 拆为 7 条独立 `room_*`、`loot_token_placement` 统一更名为 `loot_token`，新增 `art_ignore` 类别 `room_minimap_art`；
-    - [glyph-overrides.json](../../packages/data/dictionary/glyph-overrides.json) 共收录 **141 条** Stage 3 人工拍板（含 88 条首批 + 44 条纯房间卡缩略图忽略 + 9 条收尾），重新生成表 B `glyph-map.json` 后全仓 **1,248 / 1,248 条印刷哈希 100% 归类完成（未审项清零至 0）**，并在 [glyph-map.test.ts](../../packages/data/tests/shared/dictionary/glyph-map.test.ts) 锁定 `unsettled === 0` 门禁；
-    - 审计报告 [stage3-glyph-backlog-audit-2026-12-13.md](../reviews/stage3-glyph-backlog-audit-2026-12-13.md) 已归零确认。
+    - 按 Kyries 拍板完成表 A 深度瘦身（由 122 条旧语义收敛至 **66 条核心语义 + 31 条 `artIgnoreKeys`**）：
+      - 4 条 `*_resist` 合并回 `bleed`/`blight`/`debuff`/`shuffle`（移除 `resist` 角色，保留 6 类角色）；`crit_damage` 合并回 `damage`；`bleed_blight` 拆回 `bleed`（`r280`）与 `blight`（`r342`）；`room_type` 拆为 7 条独立 `room_*`；`loot_token_placement` 更名为 `loot_token`；怪癖收敛为 `quirk` / `positive_quirk` / `negative_quirk`；
+      - 3 条 `occupancy_pips_with_*` 合并回 `occupancy_pips`；`stance` 32 条收敛为 **4 条通用姿态**（`stance_aggressive` / `stance_defensive` / `stance_ranged` / `stance_support`），暗灯 `stance_*_unlit` 归 `art_ignore:stance_unlit`，11 条板块起始位 `start_*` 归 `art_ignore:tile_start_marker`；
+      - `damage_or_heal_combined_marker`（治疗图底图碎片）、3 条怪物姿态栏边框、`token_colour`、`level_badge`、`skill_number`、`room_number`、`value_badge`、`location` 与 `room_minimap_art` 全部移入 `artIgnoreKeys`；
+    - [glyph-overrides.json](../../packages/data/dictionary/glyph-overrides.json) 共收录 **141 条** Stage 3 人工拍板，重新生成表 B `glyph-map.json` 后全仓 **1,248 / 1,248 条印刷哈希 100% 归类完成（未审项清零至 0）**，并在 [glyph-map.test.ts](../../packages/data/tests/shared/dictionary/glyph-map.test.ts) 锁定 `unsettled === 0` 门禁。
 - **下一步**：启动 **Stage 4**——按类别分批将 94 个构建器切至表 A + 表 B 语义驱动，消除 784 处 `printIcon`/`printSourceIcon`/`printLine` 与 9 处旧 `*_resist` 绕弯特判；首批 **Stage 4A** 处理 `curios`（4 包）+ `hamlet`（6 文件）。

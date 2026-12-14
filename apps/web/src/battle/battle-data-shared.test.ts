@@ -89,14 +89,21 @@ it("virtual:battle-icon-labels 从语义效果解释表输出按 key 索引的�
     iconLabels: Record<string, { en: string; zh: string; summaryZh: string }>;
     artIgnoreIconKeys: string[];
   };
-  expect(Object.keys(mod.iconLabels)).toHaveLength(111);
+  expect(Object.keys(mod.iconLabels)).toHaveLength(90);
   expect(mod.iconLabels.bleed).toMatchObject({ en: "Bleed", zh: "流血" });
   expect(mod.iconLabels.bleed_resist).toMatchObject({ en: "Bleed", zh: "流血" });
   expect(mod.iconLabels.damage).toMatchObject({ en: "Damage", zh: "伤害" });
   expect(mod.iconLabels.loot_token).toMatchObject({ en: "Loot Token", zh: "战利品标记" });
   expect(mod.iconLabels.room_treasure).toMatchObject({ en: "Treasure Room", zh: "宝藏房" });
+  expect(mod.iconLabels.stance_aggressive).toMatchObject({
+    en: "Aggressive Stance",
+    zh: "进攻站位",
+  });
   expect(mod.iconLabels.range).toMatchObject({ en: "Range", zh: "射程" });
   expect(mod.artIgnoreIconKeys).toContain("self_plate");
   expect(mod.artIgnoreIconKeys).toContain("room_minimap_art");
-  expect(mod.artIgnoreIconKeys).toHaveLength(18);
+  expect(mod.artIgnoreIconKeys).toContain("damage_or_heal_combined_marker");
+  expect(mod.artIgnoreIconKeys).toContain("stance_aggressive_unlit");
+  expect(mod.artIgnoreIconKeys).toContain("start_hero_support");
+  expect(mod.artIgnoreIconKeys).toHaveLength(46);
 });
