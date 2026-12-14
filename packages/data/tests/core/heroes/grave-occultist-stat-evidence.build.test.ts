@@ -1,6 +1,6 @@
-import { printSourceIcon, printIcon } from "../../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { resolveGlyphEffect } from "../../../src/shared/dictionary/glyph-map";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { iconDictionarySchema } from "../../../src/shared/dictionary/schema";
 import { buildHeroStats } from "../../../src/core/heroes/hero-stat.build";
@@ -10,10 +10,15 @@ const json = (path: string) =>
 const raw = rawFileSchema.parse(json("extract/corebox/raw/hero_stat.json"));
 const dictionary = iconDictionarySchema.parse(json("dictionary/icon-dictionary-v1.8.json"));
 const built = buildHeroStats(raw, dictionary);
-
-const LIFE = printIcon("life", 34);
-const DODGE = printIcon("dodge", 33);
-const SPEED = printIcon("speed", 4);
+const isSemanticKey = (iconId: string, key: string) => {
+  const resolved = resolveGlyphEffect(iconId);
+  return resolved.kind === "semantic" && resolved.effect.key === key;
+};
+const rawIcon = (rawId: string, side: "front" | "back", index: number) =>
+  raw.cards.find((c) => c.id === rawId)!.faces[side]!.icons[index]!.iconId;
+const P018_BLIGHT = rawIcon("hero_stat:p018", "front", 14);
+const P011_DEBUFF = rawIcon("hero_stat:p011", "front", 10);
+const P019_DEBUFF = rawIcon("hero_stat:p019", "back", 10);
 
 /** 印刷数字与限定防御入库后仍保留词典 unreviewed（不改全局）。 */
 const PRINT_FACES = [
@@ -25,19 +30,15 @@ const PRINT_FACES = [
   ["hero_stat:p020", "front", "OCCULTIST", "III", 18, 3, 3],
 ] as const;
 
-const LIMITED_ICONS = [
-  printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p018:front:14"),
-  printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p011:front:10"),
-  printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p019:back:10"),
-] as const;
+const LIMITED_ICONS = [P018_BLIGHT, P011_DEBUFF, P019_DEBUFF] as const;
 
 function face(rawId: string, side: "front" | "back") {
   const card = raw.cards.find((c) => c.id === rawId)!;
   return card.faces[side]!;
 }
 
-function printedNumber(f: NonNullable<ReturnType<typeof face>>, iconId: string) {
-  const placements = f.icons.filter((i) => i.iconId === iconId && !i.decor);
+function printedNumber(f: NonNullable<ReturnType<typeof face>>, key: "life" | "dodge") {
+  const placements = f.icons.filter((i) => isSemanticKey(i.iconId, key) && !i.decor);
   expect(placements).toHaveLength(1);
   const [left, top, right, bottom] = placements[0]!.bbox;
   const numbers = f.spans.filter((span) => {
@@ -50,11 +51,17 @@ function printedNumber(f: NonNullable<ReturnType<typeof face>>, iconId: string) 
 }
 
 function speedCount(f: NonNullable<ReturnType<typeof face>>) {
-  const life = f.icons.find((i) => i.iconId === LIFE && !i.decor)!;
+  const life = f.icons.find((i) => isSemanticKey(i.iconId, "life") && !i.decor)!;
   const [, top, right, bottom] = life.bbox;
   return f.icons.filter((icon) => {
     const y = (icon.bbox[1] + icon.bbox[3]) / 2;
-    return icon.iconId === SPEED && !icon.decor && icon.bbox[0] >= right && y >= top && y <= bottom;
+    return (
+      isSemanticKey(icon.iconId, "speed") &&
+      !icon.decor &&
+      icon.bbox[0] >= right &&
+      y >= top &&
+      y <= bottom
+    );
   }).length;
 }
 
@@ -63,8 +70,8 @@ it("印刷raw六面Life/Dodge/Speed与身份交叉核实后六面入库且attrib
     const f = face(rawId, side);
     expect(f.spans.some((s) => s.t === name)).toBe(true);
     expect(f.spans.some((s) => s.t === levelMark)).toBe(true);
-    expect(printedNumber(f, LIFE)).toBe(life);
-    expect(printedNumber(f, DODGE)).toBe(dodge);
+    expect(printedNumber(f, "life")).toBe(life);
+    expect(printedNumber(f, "dodge")).toBe(dodge);
     expect(speedCount(f)).toBe(speed);
   }
   const cards = built.cards.filter((c) => ["GRAVE ROBBER", "OCCULTIST"].includes(c.name));
@@ -81,54 +88,16 @@ it("三枚限定图标保持词典unreviewed；左右栏与印刷一致；Jester
       key: `unknown_${iconId}`,
     });
   }
-  expect(
-    face("hero_stat:p011", "front").icons.some(
-      (i) => i.iconId === printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p011:front:10"),
-    ),
-  ).toBe(true);
+  expect(face("hero_stat:p011", "front").icons.some((i) => i.iconId === P011_DEBUFF)).toBe(true);
   const defence: ReadonlyArray<readonly [string, "front" | "back", readonly string[]]> = [
-    ["hero_stat:p017", "front", [printIcon("blight", 219)]],
-    [
-      "hero_stat:p017",
-      "back",
-      [
-        printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p018:front:14"),
-        printIcon("debuff", 344),
-      ],
-    ],
-    [
-      "hero_stat:p018",
-      "front",
-      [
-        printIcon("bleed", 299),
-        printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p018:front:14"),
-        printIcon("debuff", 344),
-      ],
-    ],
-    [
-      "hero_stat:p019",
-      "front",
-      [printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p011:front:10")],
-    ],
-    [
-      "hero_stat:p019",
-      "back",
-      [
-        printIcon("bleed", 299),
-        printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p019:back:10"),
-      ],
-    ],
-    [
-      "hero_stat:p020",
-      "front",
-      [
-        printIcon("bleed", 299),
-        printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p018:front:14"),
-        printIcon("debuff", 344),
-      ],
-    ],
+    ["hero_stat:p017", "front", ["blight"]],
+    ["hero_stat:p017", "back", ["blight", "debuff"]],
+    ["hero_stat:p018", "front", ["bleed", "blight", "debuff"]],
+    ["hero_stat:p019", "front", ["debuff"]],
+    ["hero_stat:p019", "back", ["bleed", "debuff"]],
+    ["hero_stat:p020", "front", ["bleed", "blight", "debuff"]],
   ];
-  for (const [rawId, side, icons] of defence) {
+  for (const [rawId, side, expectedKeys] of defence) {
     const f = face(rawId, side);
     const label = f.spans.filter((s) => s.t === "Resistances        Immunities");
     const hamlet = f.spans.filter((s) => s.t === "Hamlet Skill:");
@@ -148,6 +117,11 @@ it("三枚限定图标保持词典unreviewed；左右栏与印刷一致；Jester
       )
       .sort((a, b) => a.bbox[0] - b.bbox[0]);
     expect(frame.every((i) => (i.bbox[0] + i.bbox[2]) / 2 < split)).toBe(true);
-    expect(frame.map((i) => i.iconId)).toEqual([...icons]);
+    expect(
+      frame.map((i) => {
+        const resolved = resolveGlyphEffect(i.iconId);
+        return resolved.kind === "semantic" ? resolved.effect.key : null;
+      }),
+    ).toEqual([...expectedKeys]);
   }
 });

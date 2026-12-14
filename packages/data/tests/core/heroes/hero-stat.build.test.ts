@@ -1,6 +1,6 @@
-import { printSourceIcon, printIcon, printLine } from "../../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { resolveGlyphEffect } from "../../../src/shared/dictionary/glyph-map";
 import { iconDictionarySchema } from "../../../src/shared/dictionary/schema";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { createIconLookup } from "../../../src/shared/icons";
@@ -27,6 +27,15 @@ const raw = rawFileSchema.parse(json("extract/corebox/raw/hero_stat.json"));
 const dictionary = iconDictionarySchema.parse(json("dictionary/icon-dictionary-v1.8.json"));
 const built = buildHeroStats(raw, dictionary);
 const first = approvedHeroStats[0]!;
+const isSemanticKey = (iconId: string, key: string) => {
+  const resolved = resolveGlyphEffect(iconId);
+  return resolved.kind === "semantic" && resolved.effect.key === key;
+};
+const rawIcon = (rawId: string, side: "front" | "back", index: number) =>
+  raw.cards.find((c) => c.id === rawId)!.faces[side]!.icons[index]!.iconId;
+const P003_FRONT_9 = rawIcon("hero_stat:p003", "front", 9);
+const P001_BACK_9 = rawIcon("hero_stat:p001", "back", 9);
+const P001_BACK_10 = rawIcon("hero_stat:p001", "back", 10);
 
 describe("八名英雄24面获批属性", () => {
   it("限定五个 I 级 id 的完整防御，红滴读 Bleed，不修改原图标或词典", () => {
@@ -95,22 +104,18 @@ describe("八名英雄24面获批属性", () => {
       { ...built.cards[1], annotation_condition_defence: annotation },
     ])
       expect(normalizedHeroStatCardSchema.safeParse(withLegacyId(card)).success).toBe(false);
-    const originalIcon = createIconLookup(dictionary).resolve(
-      printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p003:front:9"),
-    );
-    expect(
-      hellion.icons.find(
-        (i) => i.iconId === printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p003:front:9"),
-      ),
-    ).toEqual(originalIcon);
+    const originalIcon = createIconLookup(dictionary).resolve(P003_FRONT_9);
+    expect(hellion.icons.find((i) => i.iconId === P003_FRONT_9)).toEqual(originalIcon);
     expect(originalIcon.naming).toBe("unverified");
   });
   it("免疫栏增加图标或抗性图标移到右栏时拒绝，不能只靠文字行通过", () => {
     for (const mutate of [
-      (face: (typeof raw.cards)[number]["faces"]["front"]) =>
-        face.icons.push({ iconId: printIcon("stun", 114), bbox: [46, 135, 55, 145] }),
       (face: (typeof raw.cards)[number]["faces"]["front"]) => {
-        face.icons.find((i) => i.iconId === printIcon("stun", 114))!.bbox = [46, 135, 55, 145];
+        const stunIcon = face.icons.find((i) => isSemanticKey(i.iconId, "stun"))!;
+        face.icons.push({ iconId: stunIcon.iconId, bbox: [46, 135, 55, 145] });
+      },
+      (face: (typeof raw.cards)[number]["faces"]["front"]) => {
+        face.icons.find((i) => isSemanticKey(i.iconId, "stun"))!.bbox = [46, 135, 55, 145];
       },
     ]) {
       const changed = structuredClone(raw);
@@ -136,15 +141,16 @@ describe("八名英雄24面获批属性", () => {
       rules: { buffDefence: { resistant: false, immune: false, source: "print_front" } },
       verification: {
         unverified: true,
-        reasons: expect.arrayContaining([
-          `icon:${printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p003:front:9")}`,
-        ]),
+        reasons: expect.arrayContaining([`icon:${P003_FRONT_9}`]),
       },
     });
     const changed = structuredClone(raw);
     const face = changed.cards.find((c) => c.id === "hero_stat:p001")!.faces.front!;
-    face.lines.find((l) => l.text === printLine("{print:stun@114}"))!.text +=
-      printLine(" {print:buff@252}");
+    const stunIconId = face.icons.find((i) => isSemanticKey(i.iconId, "stun"))!.iconId;
+    const buffIconId = dictionary.icons.find(
+      (i) => i.key === "buff" && i.status === "confirmed",
+    )!.iconId;
+    face.lines.find((l) => l.text === `{icon:${stunIconId}}`)!.text += ` {icon:${buffIconId}}`;
     expect(() => buildHeroStats(changed, dictionary)).toThrow(/Buff.*漂移/);
   });
   it("独立预期锁定 raw id + face、英雄、等级及原四英雄获批值", () => {
@@ -211,8 +217,8 @@ describe("八名英雄24面获批属性", () => {
     }
     const unverified = built.cards[1]!;
     expect(unverified.verification.reasons).toEqual([
-      `icon:${printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p001:back:9")}`,
-      `icon:${printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p001:back:10")}`,
+      `icon:${P001_BACK_9}`,
+      `icon:${P001_BACK_10}`,
     ]);
     expect(
       normalizedHeroStatCardSchema.safeParse(
@@ -278,7 +284,10 @@ describe("八名英雄24面获批属性", () => {
     changed.cards[0]!.faces.front.spans.find((span) => span.t === "17")!.t = "18";
     expect(() => buildHeroStats(changed, dictionary)).toThrow("冲突");
     const withdrawn = structuredClone(dictionary);
-    withdrawn.icons.find((icon) => icon.iconId === printIcon("life", 34))!.status = "needs_review";
+    const lifeId = raw.cards[0]!.faces.front.icons.find((i) =>
+      isSemanticKey(i.iconId, "life"),
+    )!.iconId;
+    withdrawn.icons.find((icon) => icon.iconId === lifeId)!.status = "needs_review";
     expect(() => buildHeroStats(raw, withdrawn)).toThrow("已确认图标");
   });
 
@@ -286,7 +295,8 @@ describe("八名英雄24面获批属性", () => {
     const changed = structuredClone(raw);
     const face = changed.cards.find((card) => card.id === first.rawId)!.faces[first.face]!;
     const lookup = structuredClone(dictionary);
-    const life = lookup.icons.find((icon) => icon.iconId === printIcon("life", 34))!;
+    const lifeId = face.icons.find((i) => isSemanticKey(i.iconId, "life"))!.iconId;
+    const life = lookup.icons.find((icon) => icon.iconId === lifeId)!;
     const variant = "0".repeat(10);
     lookup.icons.push({ ...life, iconId: variant, rank: lookup.icons.at(-1)!.rank + 1 });
     face.icons.find((icon) => icon.iconId === life.iconId)!.iconId = variant;
@@ -302,15 +312,11 @@ describe("八名英雄24面获批属性", () => {
     expect(card!.icons).toContainEqual(expect.objectContaining({ iconId: variant, key: "life" }));
   });
 
-  it.each([
-    ["life", 34],
-    ["dodge", 33],
-    ["speed", 4],
-  ] as const)("允许按本卡位置核准未登记的 %s 图样", (key, rank) => {
+  it.each(["life", "dodge", "speed"] as const)("允许按本卡位置核准未登记的 %s 图样", (key) => {
     const changed = structuredClone(raw);
     const face = changed.cards.find((card) => card.id === first.rawId)!.faces[first.face]!;
-    const original = printIcon(key, rank);
-    const index = face.icons.findIndex((icon) => icon.iconId === original);
+    const index = face.icons.findIndex((icon) => isSemanticKey(icon.iconId, key));
+    const original = face.icons[index]!.iconId;
     const variant = "0".repeat(10);
     face.icons[index]!.iconId = variant;
     for (const line of face.lines) line.text = line.text.replaceAll(original, variant);

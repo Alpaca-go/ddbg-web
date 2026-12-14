@@ -1,5 +1,6 @@
 import { HERO_PRINT_SOURCES } from "./print-sources";
-import { hasPrintIconMeaning } from "../../../shared/print-icons";
+import { resolveGlyphEffect } from "../../../shared/dictionary/glyph-map";
+import { canonicalSemanticKey } from "../../../shared/dictionary/icon-effects";
 import { fillStatusPrint } from "./status-print";
 import { parseAnnotatedHeroSkillCard } from "../../../shared/schema";
 import type { NormalizedHeroSkillCard, Segment } from "../../../shared/schema";
@@ -65,11 +66,18 @@ function correctionIcon(
   if ("line" in ref) {
     const line = ref.line === "stats" ? card.stats_line : card.effect_lines[ref.line];
     const segment = line?.[ref.segment];
+    const resolved = segment?.type === "icon" ? resolveGlyphEffect(segment.icon.iconId) : null;
+    const matchesResolved =
+      resolved === null ||
+      resolved.kind === "unverified" ||
+      (resolved.kind === "semantic" &&
+        resolved.effect.key === canonicalSemanticKey(ref.expectKey)) ||
+      (resolved.kind === "art_ignore" && resolved.artCategory === ref.expectKey);
     if (
       segment?.type !== "icon" ||
       segment.icon.key !== ref.expectKey ||
       !["confirmed", "confirmed_rulebook"].includes(segment.icon.naming) ||
-      !hasPrintIconMeaning(segment.icon.iconId, ref.expectKey)
+      !matchesResolved
     )
       throw new Error(`${card.id} 印刷行图标漂移：${ref.expectKey}`);
     icon = segment;

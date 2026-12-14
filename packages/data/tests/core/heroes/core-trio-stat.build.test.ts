@@ -1,6 +1,6 @@
-import { printIcon } from "../../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { resolveGlyphEffect } from "../../../src/shared/dictionary/glyph-map";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { iconDictionarySchema } from "../../../src/shared/dictionary/schema";
 import { buildHeroStats } from "../../../src/core/heroes/hero-stat.build";
@@ -11,10 +11,10 @@ const json = (path: string) =>
 const raw = rawFileSchema.parse(json("extract/corebox/raw/hero_stat.json"));
 const dictionary = iconDictionarySchema.parse(json("dictionary/icon-dictionary-v1.8.json"));
 const built = buildHeroStats(raw, dictionary);
-
-const LIFE = printIcon("life", 34);
-const DODGE = printIcon("dodge", 33);
-const SPEED = printIcon("speed", 4);
+const isSemanticKey = (iconId: string, key: string) => {
+  const resolved = resolveGlyphEffect(iconId);
+  return resolved.kind === "semantic" && resolved.effect.key === key;
+};
 
 const PRINT_FACES = [
   ["hero_stat:p011", "front", "JESTER", "I", 10, 2, 3],
@@ -33,8 +33,8 @@ function face(rawId: string, side: "front" | "back") {
   return card.faces[side]!;
 }
 
-function printedNumber(f: NonNullable<ReturnType<typeof face>>, iconId: string) {
-  const placements = f.icons.filter((i) => i.iconId === iconId && !i.decor);
+function printedNumber(f: NonNullable<ReturnType<typeof face>>, key: "life" | "dodge") {
+  const placements = f.icons.filter((i) => isSemanticKey(i.iconId, key) && !i.decor);
   expect(placements).toHaveLength(1);
   const [left, top, right, bottom] = placements[0]!.bbox;
   const numbers = f.spans.filter((span) => {
@@ -47,11 +47,17 @@ function printedNumber(f: NonNullable<ReturnType<typeof face>>, iconId: string) 
 }
 
 function speedCount(f: NonNullable<ReturnType<typeof face>>) {
-  const life = f.icons.find((i) => i.iconId === LIFE && !i.decor)!;
+  const life = f.icons.find((i) => isSemanticKey(i.iconId, "life") && !i.decor)!;
   const [, top, right, bottom] = life.bbox;
   return f.icons.filter((icon) => {
     const y = (icon.bbox[1] + icon.bbox[3]) / 2;
-    return icon.iconId === SPEED && !icon.decor && icon.bbox[0] >= right && y >= top && y <= bottom;
+    return (
+      isSemanticKey(icon.iconId, "speed") &&
+      !icon.decor &&
+      icon.bbox[0] >= right &&
+      y >= top &&
+      y <= bottom
+    );
   }).length;
 }
 
@@ -60,8 +66,8 @@ it("印刷 raw 九面 Life/Dodge/Speed 与身份交叉核实；入库 attributes
     const f = face(rawId, side);
     expect(f.spans.some((s) => s.t === name)).toBe(true);
     expect(f.spans.some((s) => s.t === levelMark)).toBe(true);
-    expect(printedNumber(f, LIFE)).toBe(life);
-    expect(printedNumber(f, DODGE)).toBe(dodge);
+    expect(printedNumber(f, "life")).toBe(life);
+    expect(printedNumber(f, "dodge")).toBe(dodge);
     expect(speedCount(f)).toBe(speed);
   }
   const trio = built.cards.filter((c) => ["JESTER", "ARBALEST", "ABOMINATION"].includes(c.name));

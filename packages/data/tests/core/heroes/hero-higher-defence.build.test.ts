@@ -1,6 +1,6 @@
-import { printIcon, printSourceIcon } from "../../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { resolveGlyphEffect } from "../../../src/shared/dictionary/glyph-map";
 import { createIconLookup } from "../../../src/shared/icons";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { iconDictionarySchema } from "../../../src/shared/dictionary/schema";
@@ -20,6 +20,10 @@ const raw = rawFileSchema.parse(json("extract/corebox/raw/hero_stat.json"));
 const dictionary = iconDictionarySchema.parse(json("dictionary/icon-dictionary-v1.8.json"));
 const lookup = createIconLookup(dictionary);
 const cards = buildHeroStats(raw, dictionary).cards;
+const rawIcon = (rawId: string, side: "front" | "back", index: number) =>
+  raw.cards.find((c) => c.id === rawId)!.faces[side]!.icons[index]!.iconId;
+const P001_BACK_9 = rawIcon("hero_stat:p001", "back", 9);
+const P004_FRONT_11 = rawIcon("hero_stat:p004", "front", 11);
 
 it("八卡独立黄金表：完整左右栏，不把Shuffle/Disease当作持续状态或外推其他卡", () => {
   expect(
@@ -70,13 +74,11 @@ it("八卡独立黄金表：完整左右栏，不把Shuffle/Disease当作持续�
   ).toHaveLength(5);
   expect(
     cards.find((c) => c.id === "hero_stat:core:h01:p001:back")!.verification.reasons,
-  ).toContain(`icon:${printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p001:back:9")}`);
+  ).toContain(`icon:${P001_BACK_9}`);
   expect(
     cards
       .find((c) => c.id === "hero_stat:core:h02:p004:front")!
-      .icons.find(
-        (i) => i.iconId === printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p004:front:11"),
-      )!.naming,
+      .icons.find((i) => i.iconId === P004_FRONT_11)!.naming,
   ).toBe("unverified");
 });
 it("生成确定/不突变，图标缺失/重复/跨左右栏/标题漂移及身份漂移拒绝", () => {
@@ -86,23 +88,13 @@ it("生成确定/不突变，图标缺失/重复/跨左右栏/标题漂移及身
   const original = raw.cards.find((c) => c.id === "hero_stat:p001")!.faces.back!;
   for (const mutate of [
     (face: typeof original) => {
-      face.icons = face.icons.filter(
-        (i) => i.iconId !== printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p001:back:9"),
-      );
+      face.icons = face.icons.filter((i) => i.iconId !== P001_BACK_9);
     },
     (face: typeof original) => {
-      face.icons.push(
-        structuredClone(
-          face.icons.find(
-            (i) => i.iconId === printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p001:back:9"),
-          )!,
-        ),
-      );
+      face.icons.push(structuredClone(face.icons.find((i) => i.iconId === P001_BACK_9)!));
     },
     (face: typeof original) => {
-      const icon = face.icons.find(
-        (i) => i.iconId === printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p001:back:9"),
-      )!;
+      const icon = face.icons.find((i) => i.iconId === P001_BACK_9)!;
       icon.bbox = [50, icon.bbox[1], 55, icon.bbox[3]];
     },
     (face: typeof original) => {
@@ -119,7 +111,10 @@ it("生成确定/不突变，图标缺失/重复/跨左右栏/标题漂移及身
 it("高等级抗性按已确认语义和栏位核对，接受同义图样", () => {
   const card = raw.cards.find((entry) => entry.id === "hero_stat:p002")!;
   const face = structuredClone(card.faces.front);
-  const original = printIcon("stun", 114);
+  const original = face.icons.find((icon) => {
+    const resolved = resolveGlyphEffect(icon.iconId);
+    return resolved.kind === "semantic" && resolved.effect.key === "stun";
+  })!.iconId;
   const variant = "0".repeat(10);
   face.icons.find((icon) => icon.iconId === original)!.iconId = variant;
   const oldIcon = lookup.resolve(original);

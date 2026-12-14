@@ -1,6 +1,6 @@
-import { printSourceIcon, printIcon } from "../../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { resolveGlyphEffect } from "../../../src/shared/dictionary/glyph-map";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { iconDictionarySchema } from "../../../src/shared/dictionary/schema";
 import {
@@ -16,6 +16,11 @@ const dictionary = iconDictionarySchema.parse(json("dictionary/icon-dictionary-v
 const built = buildHeroStats(raw, dictionary);
 const grave = built.cards.filter((c) => c.name === "GRAVE ROBBER");
 const occult = built.cards.filter((c) => c.name === "OCCULTIST");
+const rawIcon = (rawId: string, side: "front" | "back", index: number) =>
+  raw.cards.find((c) => c.id === rawId)!.faces[side]!.icons[index]!.iconId;
+const P018_BLIGHT = rawIcon("hero_stat:p018", "front", 14);
+const P011_DEBUFF = rawIcon("hero_stat:p011", "front", 10);
+const P019_DEBUFF = rawIcon("hero_stat:p019", "back", 10);
 
 it("六面独立黄金值与限定防御", () => {
   expect(
@@ -43,26 +48,11 @@ it("限定图标只在获批卡面位置解释，词典/raw/整卡未验证与Je
   const beforeRaw = structuredClone(raw),
     beforeDictionary = structuredClone(dictionary);
   for (const [id, iconId] of [
-    [
-      "hero_stat:core:h09:p017:back",
-      printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p018:front:14"),
-    ],
-    [
-      "hero_stat:core:h09:p018:front",
-      printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p018:front:14"),
-    ],
-    [
-      "hero_stat:core:h10:p019:front",
-      printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p011:front:10"),
-    ],
-    [
-      "hero_stat:core:h10:p019:back",
-      printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p019:back:10"),
-    ],
-    [
-      "hero_stat:core:h10:p020:front",
-      printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p018:front:14"),
-    ],
+    ["hero_stat:core:h09:p017:back", P018_BLIGHT],
+    ["hero_stat:core:h09:p018:front", P018_BLIGHT],
+    ["hero_stat:core:h10:p019:front", P011_DEBUFF],
+    ["hero_stat:core:h10:p019:back", P019_DEBUFF],
+    ["hero_stat:core:h10:p020:front", P018_BLIGHT],
   ] as const) {
     const card = built.cards.find((c) => c.id === id)!;
     expect(card.icons.find((i) => i.iconId === iconId)).toMatchObject({
@@ -71,11 +61,7 @@ it("限定图标只在获批卡面位置解释，词典/raw/整卡未验证与Je
     });
     expect(card.verification.reasons).toContain(`icon:${iconId}`);
   }
-  expect(
-    dictionary.icons.find(
-      (i) => i.iconId === printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p011:front:10"),
-    )!.status,
-  ).toBe("unreviewed");
+  expect(dictionary.icons.find((i) => i.iconId === P011_DEBUFF)!.status).toBe("unreviewed");
   expect(buildHeroStats(raw, dictionary)).toEqual(built);
   expect(raw).toEqual(beforeRaw);
   expect(dictionary).toEqual(beforeDictionary);
@@ -92,15 +78,15 @@ it("完整防御栏逐面拒绝缺失/重复/左右交换/新增；不外推Jest
     for (const change of ["missing", "duplicate", "side", "extra"] as const) {
       const changed = structuredClone(raw);
       const face = changed.cards.find((c) => c.id === card.rawId)!.faces[card.face]!;
-      const target =
-        card.id === "hero_stat:core:h10:p019:front"
-          ? printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p011:front:10")
-          : card.id === "hero_stat:core:h10:p019:back"
-            ? printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p019:back:10")
-            : card.level === 1
-              ? printIcon("blight", 219)
-              : printSourceIcon("corebox/raw/hero_stat.json:hero_stat:p018:front:14");
-      const icon = face.icons.find((i) => i.iconId === target)!;
+      const icon = face.icons.find((i) => {
+        if (card.id === "hero_stat:core:h10:p019:front") return i.iconId === P011_DEBUFF;
+        if (card.id === "hero_stat:core:h10:p019:back") return i.iconId === P019_DEBUFF;
+        if (card.level === 1) {
+          const resolved = resolveGlyphEffect(i.iconId);
+          return resolved.kind === "semantic" && resolved.effect.key === "blight";
+        }
+        return i.iconId === P018_BLIGHT;
+      })!;
       if (change === "missing") face.icons = face.icons.filter((i) => i !== icon);
       if (change === "duplicate") face.icons.push(structuredClone(icon));
       if (change === "side") icon.bbox = [50, 136, 56, 143];

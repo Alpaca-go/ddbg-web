@@ -1,4 +1,3 @@
-import { printIcon } from "../../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { loadNormalizedCorebox } from "../../../src/core/write";
@@ -62,18 +61,20 @@ it("仅目标效果段修正语义，图标ID/原清单/未命名数字/全局�
       ),
     ),
   );
-  expect(dictionary.icons.find((i) => i.iconId === printIcon("buff", 329))!.key).toBe("buff");
+  const buff329 = dictionary.icons.find((i) => i.rank === 329 && i.key === "buff")!.iconId;
+  const buff86 = dictionary.icons.find((i) => i.rank === 86 && i.key === "buff")!.iconId;
+  expect(dictionary.icons.find((i) => i.iconId === buff329)!.key).toBe("buff");
   for (const c of [mark, caltrops]) {
-    expect(c.front_icons.find((i) => i.iconId === printIcon("buff", 329))!.key).toBe("buff");
+    expect(c.front_icons.find((i) => i.iconId === buff329)!.key).toBe("buff");
     expect(
-      c.effect_lines[0]!.find((s) => s.type === "icon" && s.icon.iconId === printIcon("buff", 329)),
-    ).toMatchObject({ type: "icon", icon: { key: "debuff", iconId: printIcon("buff", 329) } });
+      c.effect_lines[0]!.find((s) => s.type === "icon" && s.icon.iconId === buff329),
+    ).toMatchObject({ type: "icon", icon: { key: "debuff", iconId: buff329 } });
     expect(
       c.unlabeled_numbers.filter((n) => /t$/.test(n.text)).every((n) => n.numeric === null),
     ).toBe(true);
   }
   expect(
-    mark.effect_lines[1]!.find((s) => s.type === "icon" && s.icon.iconId === printIcon("buff", 86)),
+    mark.effect_lines[1]!.find((s) => s.type === "icon" && s.icon.iconId === buff86),
   ).toMatchObject({ type: "icon", icon: { key: "buff" } });
 });
 it("生成可重复且不突变、不触碰其余五张I技能或其他卡", () => {
@@ -124,7 +125,7 @@ it("限定身份、印刷数值、整行、图标与射程漂移原子拒绝，�
       },
       (c: typeof mark) => {
         const s = c.effect_lines[0]!.find(
-          (s) => s.type === "icon" && s.icon.iconId === printIcon("buff", 329),
+          (seg) => seg.type === "icon" && seg.icon.key === "debuff",
         )!;
         if (s.type === "icon") s.icon.iconId = "0".repeat(10);
       },

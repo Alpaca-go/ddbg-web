@@ -1,4 +1,4 @@
-import { hasPrintIconMeaning } from "../../../shared/print-icons";
+import { resolveGlyphEffect } from "../../../shared/dictionary/glyph-map";
 import { parseAnnotatedHeroSkillCard } from "../../../shared/schema";
 import type { NormalizedHeroSkillCard, Segment } from "../../../shared/schema";
 import type { BountyStatusRow } from "./types";
@@ -97,12 +97,13 @@ export function applyBountyStatuses(
       ({ kind, scope }) => kind === "debuff" && scope === "target",
     );
     const glyph = debuff && card.effect_lines[debuff.lineIndex]?.[debuff.segmentIndex];
+    const resolvedGlyph = glyph?.type === "icon" ? resolveGlyphEffect(glyph.icon.iconId) : null;
     if (
       !debuff ||
       duplicate ||
       glyph?.type !== "icon" ||
-      (!hasPrintIconMeaning(glyph.icon.iconId, "buff") &&
-        !hasPrintIconMeaning(glyph.icon.iconId, "debuff")) ||
+      resolvedGlyph?.kind !== "semantic" ||
+      (resolvedGlyph.effect.key !== "buff" && resolvedGlyph.effect.key !== "debuff") ||
       card.effect_lines.some((line) =>
         line.some(
           (s) => s.type === "icon" && !["confirmed", "confirmed_rulebook"].includes(s.icon.naming),
