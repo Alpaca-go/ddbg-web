@@ -465,7 +465,7 @@ export function battleDataPlugin(): Plugin {
       if (id === "\0" + labelsName) {
         const catalog = loadIconEffectsCatalog();
         const labels = Object.fromEntries(
-          catalog.entries.map((entry) => [entry.key, entry.display]),
+          catalog.entries.map((entry) => [entry.key, { ...entry.display, role: entry.role }]),
         );
         return (
           "export const iconLabels = " +

@@ -1,6 +1,14 @@
 declare module "virtual:battle-icon-labels" {
   export const iconLabels: Readonly<
-    Record<string, { readonly en: string; readonly zh: string; readonly summaryZh: string }>
+    Record<
+      string,
+      {
+        readonly en: string;
+        readonly zh: string;
+        readonly summaryZh: string;
+        readonly role?: string;
+      }
+    >
   >;
   export const artIgnoreIconKeys: readonly string[];
 }

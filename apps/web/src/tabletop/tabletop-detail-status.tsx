@@ -1,20 +1,12 @@
 import type { StatusStack } from "@ddbg/engine";
-
-const STATUS_ZH: Partial<Record<StatusStack["kind"], string>> = {
-  bleed: "流血",
-  blight: "腐蚀",
-  stun: "眩晕",
-  buff: "增益",
-  debuff: "减益",
-  riposte: "反击",
-  guard: "守护",
-  mark: "标记",
-  protection: "防护",
-};
+import {
+  formatStatusStackLabel,
+  iconBadgeTone,
+  statusStackTooltip,
+} from "../shared/semantic-icon-badge";
 
 export function formatStatusStack(stack: StatusStack): string {
-  const label = STATUS_ZH[stack.kind] ?? stack.kind;
-  return `${label} ${stack.remaining}t`;
+  return formatStatusStackLabel(stack);
 }
 
 export function TabletopStatusList({
@@ -29,15 +21,22 @@ export function TabletopStatusList({
   }
   return (
     <ul className="tt-detail__status-list" {...(testId ? { "data-testid": testId } : {})}>
-      {stacks.map((stack, index) => (
-        <li
-          key={`${stack.kind}-${index}`}
-          className="tt-condition-chip"
-          data-asset-type="punchboard_token"
-        >
-          {formatStatusStack(stack)}
-        </li>
-      ))}
+      {stacks.map((stack, index) => {
+        const tone = iconBadgeTone(stack.kind, "effect");
+        const tip = statusStackTooltip(stack);
+        return (
+          <li
+            key={`${stack.kind}-${index}`}
+            className={`tt-condition-chip sem-badge sem-badge--${tone}`}
+            data-asset-type="punchboard_token"
+            title={tip}
+            data-tooltip={tip}
+            tabIndex={0}
+          >
+            {formatStatusStack(stack)}
+          </li>
+        );
+      })}
     </ul>
   );
 }

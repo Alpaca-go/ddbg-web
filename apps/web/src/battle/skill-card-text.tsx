@@ -1,5 +1,6 @@
 import type { SkillSegment } from "@ddbg/engine";
 import { artIgnoreIconKeys, iconLabels } from "virtual:battle-icon-labels";
+import { SemanticIconBadge } from "../shared/semantic-icon-badge";
 
 const ART_IGNORE_KEYS = new Set(artIgnoreIconKeys);
 
@@ -22,17 +23,15 @@ export function SkillCardText({
         <p key={i}>
           {line.map((segment, j) => {
             if (segment.type === "text") return <span key={j}>{segment.text}</span>;
-            const icon = segment.icon;
-            if (icon.key && ART_IGNORE_KEYS.has(icon.key)) return null;
-            const confirmed = ["confirmed", "confirmed_rulebook"].includes(icon.naming);
-            const entry = icon.key ? iconLabels[icon.key] : undefined;
-            const label =
-              confirmed && entry ? entry.zh : confirmed && icon.key ? icon.key : "未核实图标";
-            const description = confirmed && entry ? `${entry.en} — ${entry.summaryZh}` : undefined;
             return (
-              <span key={j} className="card-icon-label" title={description}>
-                [{label}]
-              </span>
+              <SemanticIconBadge
+                key={j}
+                iconKey={segment.icon.key}
+                naming={segment.icon.naming}
+                className="card-icon-label"
+                labels={iconLabels}
+                artIgnore={ART_IGNORE_KEYS}
+              />
             );
           })}
         </p>

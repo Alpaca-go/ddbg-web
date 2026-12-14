@@ -1318,9 +1318,125 @@ button.card-face:hover:enabled {
 .card-text p {
   color: #aaa599;
   margin-top: 0.5rem;
+  line-height: 1.55;
 }
 .card-icon-label {
   color: #e0cf9f;
+}
+.sem-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.04rem 0.32rem;
+  margin: 0 0.08rem;
+  border-radius: 3px;
+  border: 1px solid #5a5241;
+  background: #232019;
+  color: #e5d8b8;
+  font-size: 0.88em;
+  line-height: 1.35;
+  vertical-align: baseline;
+  cursor: help;
+}
+.sem-badge:focus-visible {
+  outline: 2px solid #d4b879;
+  outline-offset: 2px;
+}
+.sem-badge--crimson {
+  border-color: #7c302c;
+  background: #2c1514;
+  color: #f0a49b;
+}
+.sem-badge--blight {
+  border-color: #466e34;
+  background: #172613;
+  color: #b4e29a;
+}
+.sem-badge--gold {
+  border-color: #8b7236;
+  background: #2a2312;
+  color: #f3da96;
+}
+.sem-badge--violet {
+  border-color: #6b4b7a;
+  background: #231829;
+  color: #d9b6eb;
+}
+.sem-badge--steel {
+  border-color: #476882;
+  background: #14202b;
+  color: #a9d1ee;
+}
+.sem-badge--stance {
+  border-color: #7a5c3a;
+  background: #261d14;
+  color: #e5c396;
+}
+.sem-badge--resource {
+  border-color: #6d6149;
+  background: #242018;
+  color: #ded2b7;
+}
+.sem-badge--rule {
+  border-color: #545047;
+  background: #1e1d19;
+  color: #d6d0c2;
+}
+.sem-badge--unverified {
+  border-color: #705828;
+  background: #261f12;
+  color: #d4b472;
+  border-style: dashed;
+}
+.sem-badge[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(280px, 76vw);
+  padding: 0.45rem 0.6rem;
+  border-radius: 5px;
+  border: 1px solid #8f7748;
+  background: #14120f;
+  color: #ece6d8;
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  text-align: left;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.78);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s ease;
+  z-index: 60;
+}
+.sem-badge[data-tooltip]:hover::after,
+.sem-badge[data-tooltip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+}
+.tt-detail .sem-badge[data-tooltip]::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.tt-party .sem-badge[data-tooltip]::after {
+  left: 0;
+  transform: none;
+}
+.sem-text-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.sem-text-lines p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #d5cfc1;
 }
 .log {
   margin-top: 1rem;

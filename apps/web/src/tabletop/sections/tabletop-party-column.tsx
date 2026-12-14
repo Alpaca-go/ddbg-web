@@ -5,6 +5,7 @@ import { PhasePlaceholder } from "../phase/phase-placeholder";
 import type { FlowPhaseId } from "../phase/flow-phase";
 import { StandeeToken } from "../standee-token";
 import { stanceLabelZh } from "../tabletop-stance-label";
+import { iconBadgeTone, statusStackTooltip } from "../../shared/semantic-icon-badge";
 import { formatStatusStack } from "../tabletop-detail-status";
 import type { TabletopHeroState } from "../tabletop-types";
 
@@ -199,15 +200,21 @@ export function TabletopPartyColumn({
                 {!compact && <StressTrack stress={hero.stress} stressFace={hero.stressFace} />}
                 <div className="tt-hero-row__conditions">
                   {hero.statusStacks.length ? (
-                    hero.statusStacks.map((s, index) => (
-                      <span
-                        key={`${s.kind}-${index}`}
-                        className="tt-condition-chip tt-stat-animate"
-                        data-asset-type="punchboard_token"
-                      >
-                        {compact ? formatStatusStack(s) : `${s.kind}/${s.remaining}t`}
-                      </span>
-                    ))
+                    hero.statusStacks.map((s, index) => {
+                      const tone = iconBadgeTone(s.kind, "effect");
+                      const tip = statusStackTooltip(s);
+                      return (
+                        <span
+                          key={`${s.kind}-${index}`}
+                          className={`tt-condition-chip tt-stat-animate sem-badge sem-badge--${tone}`}
+                          data-asset-type="punchboard_token"
+                          title={tip}
+                          data-tooltip={tip}
+                        >
+                          {compact ? formatStatusStack(s) : `${s.kind}/${s.remaining}t`}
+                        </span>
+                      );
+                    })
                   ) : (
                     <span className="tt-hero-row__cond-empty muted">无状态</span>
                   )}
