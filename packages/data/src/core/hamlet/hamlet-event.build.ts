@@ -1,3 +1,4 @@
+import { canonicalSemanticKey } from "../../shared/dictionary/icon-effects";
 import type { IconDictionary } from "../../shared/dictionary/schema";
 import type { RawFile } from "../../shared/extract/raw";
 import { approvedHamletEvents } from "./hamlet-event-rules";
@@ -59,7 +60,8 @@ export function buildHamletEvents(raw: RawFile, dictionary: IconDictionary) {
         .replace(/\{icon:([a-f0-9]{10})\}/g, (_, iconId: string) => {
           const expected = semantics[effectIconIds.length];
           effectIconIds.push(iconId);
-          const key = keys.get(iconId);
+          const rawKey = keys.get(iconId);
+          const key = rawKey ? canonicalSemanticKey(rawKey) : undefined;
           const placement = icons.findIndex(
             (icon) =>
               icon.iconId === iconId &&
@@ -68,7 +70,7 @@ export function buildHamletEvents(raw: RawFile, dictionary: IconDictionary) {
           if (
             placement < 0 ||
             !expected ||
-            (key && !key.startsWith("unknown_") && key !== expected)
+            (rawKey && !rawKey.startsWith("unknown_") && key !== canonicalSemanticKey(expected))
           )
             throw new Error(`${approved.name}身份或完整效果行漂移：${card.id}`);
           icons.splice(placement, 1);

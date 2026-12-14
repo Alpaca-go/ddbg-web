@@ -1,5 +1,9 @@
-import { printIcon, printSourceIcon } from "../../shared/print-icons";
-import { curioPrintedValueOfEffect, formatCurioPrintedRow } from "../../shared/curios/printed-row";
+import {
+  assertCurioIconMatchesEffect,
+  curioPrintedValueOfEffect,
+  extractCurioEffectIcons,
+  formatCurioPrintedRow,
+} from "../../shared/curios/printed-row";
 import { buildCurioEffectFromIcon } from "../../shared/dictionary/icon-effects";
 import type { RawFile } from "../../shared/extract/raw";
 import {
@@ -9,107 +13,36 @@ import {
 } from "../../shared/curios/curio";
 import type { CurioEffect } from "../../shared/curios/curio";
 
-type Row = readonly [iconId: string, printed: string, effect: CurioEffect];
-const curioRow = (iconId: string, effect: CurioEffect): Row => [
-  iconId,
-  curioPrintedValueOfEffect(effect),
-  effect,
-];
-const stress: Row = curioRow(printIcon("stress", 129), buildCurioEffectFromIcon("stress"));
-const negative = (
-  id = printSourceIcon("extension/weald/raw/curio.json:curio:weald:p001:front:3"),
-): Row => curioRow(id, buildCurioEffectFromIcon("negative_quirk"));
-const positive = (
-  id = printSourceIcon("extension/weald/raw/curio.json:curio:weald:p004:front:4"),
-): Row => curioRow(id, buildCurioEffectFromIcon("positive_quirk"));
-const blight: Row = curioRow(printIcon("blight", 294), buildCurioEffectFromIcon("blight"));
-const bleed: Row = curioRow(
-  printSourceIcon("extension/weald/raw/curio.json:curio:weald:p002:front:3"),
-  buildCurioEffectFromIcon("bleed"),
-);
-const disease: Row = curioRow(
-  printSourceIcon("extension/weald/raw/curio.json:curio:weald:p003:front:5"),
-  buildCurioEffectFromIcon("disease"),
-);
-const trinket: Row = curioRow(
-  printIcon("draw_trinket", 331),
-  buildCurioEffectFromIcon("draw_trinket"),
-);
-const provision: Row = curioRow(
-  printIcon("roll_for_provisions", 296),
-  buildCurioEffectFromIcon("roll_for_provisions"),
-);
-const gold = (amount: 5 | 10, id: string): Row =>
-  curioRow(id, buildCurioEffectFromIcon("gold", { amount }));
-// 仅批准当前版 p1–16 的逐卡四行，不扩大全局图标词典。
-const rows: readonly (readonly Row[])[] = [
-  [
-    stress,
-    negative(),
-    blight,
-    gold(10, printSourceIcon("extension/weald/raw/curio.json:curio:weald:p001:front:6")),
-  ],
-  [
-    negative(printSourceIcon("extension/weald/raw/curio.json:curio:weald:p002:front:2")),
-    bleed,
-    blight,
-    gold(5, printSourceIcon("extension/weald/raw/curio.json:curio:weald:p001:front:6")),
-  ],
-  [stress, negative(), blight, disease],
-  [
-    stress,
-    negative(printSourceIcon("extension/weald/raw/curio.json:curio:weald:p004:front:3")),
-    positive(),
-    trinket,
-  ],
-  [
-    stress,
-    negative(),
-    blight,
-    gold(10, printSourceIcon("extension/weald/raw/curio.json:curio:weald:p005:front:6")),
-  ],
-  [
-    bleed,
-    positive(printSourceIcon("extension/weald/raw/curio.json:curio:weald:p006:front:3")),
-    gold(5, printSourceIcon("extension/weald/raw/curio.json:curio:weald:p005:front:6")),
-    trinket,
-  ],
-  [stress, negative(), blight, disease],
-  [stress, blight, positive(), trinket],
-  [
-    negative(),
-    blight,
-    gold(5, printSourceIcon("extension/weald/raw/curio.json:curio:weald:p005:front:6")),
-    trinket,
-  ],
-  [
-    stress,
-    negative(),
-    blight,
-    gold(10, printSourceIcon("extension/weald/raw/curio.json:curio:weald:p001:front:6")),
-  ],
-  [
-    negative(),
-    blight,
-    gold(5, printSourceIcon("extension/weald/raw/curio.json:curio:weald:p005:front:6")),
-    positive(printSourceIcon("extension/weald/raw/curio.json:curio:weald:p011:front:6")),
-  ],
-  [
-    stress,
-    bleed,
-    disease,
-    gold(10, printSourceIcon("extension/weald/raw/curio.json:curio:weald:p001:front:6")),
-  ],
-  [stress, negative(), blight, provision],
-  [
-    stress,
-    negative(printSourceIcon("extension/weald/raw/curio.json:curio:weald:p002:front:2")),
-    disease,
-    provision,
-  ],
-  [stress, negative(), blight, provision],
+const stress = buildCurioEffectFromIcon("stress");
+const negative = buildCurioEffectFromIcon("negative_quirk");
+const positive = buildCurioEffectFromIcon("positive_quirk");
+const blight = buildCurioEffectFromIcon("blight");
+const bleed = buildCurioEffectFromIcon("bleed");
+const disease = buildCurioEffectFromIcon("disease");
+const trinket = buildCurioEffectFromIcon("draw_trinket");
+const provision = buildCurioEffectFromIcon("roll_for_provisions");
+const gold = (amount: 5 | 10) => buildCurioEffectFromIcon("gold", { amount });
+
+/** 按印刷 FRONT p1–16 逐卡登记核准效果，图标按卡面位置自动提取并与表 A/表 B 核对。 */
+const approvedRows: readonly (readonly CurioEffect[])[] = [
+  [stress, negative, blight, gold(10)],
+  [negative, bleed, blight, gold(5)],
+  [stress, negative, blight, disease],
+  [stress, negative, positive, trinket],
+  [stress, negative, blight, gold(10)],
+  [bleed, positive, gold(5), trinket],
+  [stress, negative, blight, disease],
+  [stress, blight, positive, trinket],
+  [negative, blight, gold(5), trinket],
+  [stress, negative, blight, gold(10)],
+  [negative, blight, gold(5), positive],
+  [stress, bleed, disease, gold(10)],
+  [stress, negative, blight, provision],
+  [stress, negative, disease, provision],
+  [stress, negative, blight, provision],
   [stress, bleed, blight, provision],
 ];
+
 const names = [
   "Ancient Coffin",
   "Ancient Coffin",
@@ -129,7 +62,7 @@ const names = [
   "Troubling Effigy",
 ];
 
-/** 逐卡核准；校验来源、页码、图标和数字，不读取私有 PDF。 */
+/** 逐卡核准；校验来源、页码、位置图标与印刷数字，不依赖硬编码印刷哈希。 */
 export function buildWealdCurios(raw: RawFile) {
   if (raw.category !== "curio" || raw.cards.length !== 16 || raw.n_copies_total !== 16)
     throw new Error("需要完整 Weald Curio raw");
@@ -137,6 +70,7 @@ export function buildWealdCurios(raw: RawFile) {
     const front = card.faces.front;
     const page = front.page;
     const name = front.lines[0]?.text.replace(/\s*\{icon:[^}]+\}/g, "");
+    const expected = approvedRows[page - 1];
     if (
       front.file !== WEALD_CURIO_FRONT ||
       card.faces.back?.file !== WEALD_CURIO_BACK ||
@@ -145,9 +79,13 @@ export function buildWealdCurios(raw: RawFile) {
       card.copies !== 1 ||
       JSON.stringify(card.pages) !== `[${page}]` ||
       name !== names[page - 1] ||
-      !rows[page - 1]
+      !expected
     )
       throw new Error(`Weald Curio 来源、身份或副本不符：${card.id}`);
+    const icons = extractCurioEffectIcons(front);
+    if (icons.length !== expected.length) {
+      throw new Error(`Weald Curio 效果图标数量漂移：${card.id}`);
+    }
     return {
       id: card.id,
       name,
@@ -157,9 +95,11 @@ export function buildWealdCurios(raw: RawFile) {
         .map((line) => line.text)
         .join(" "),
       source: { front: front.file, back: card.faces.back.file, page },
-      rows: rows[page - 1]!.map(([iconId, printed, effect]) => {
+      rows: expected.map((effect, index) => {
+        const iconId = icons[index]!.iconId;
+        const printed = curioPrintedValueOfEffect(effect);
+        assertCurioIconMatchesEffect(card.id, index, iconId, effect);
         if (
-          !front.icons.some((icon) => icon.iconId === iconId) ||
           (printed.match(/\+?\d+t?/g) ?? []).some(
             (number) => !front.spans.some((span) => span.t.trim() === number),
           )

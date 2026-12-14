@@ -204,4 +204,7 @@
       - 3 条 `occupancy_pips_with_*` 合并回 `occupancy_pips`；`stance` 32 条收敛为 **4 条通用姿态**（`stance_aggressive` / `stance_defensive` / `stance_ranged` / `stance_support`），暗灯 `stance_*_unlit` 归 `art_ignore:stance_unlit`，11 条板块起始位 `start_*` 归 `art_ignore:tile_start_marker`；
       - `damage_or_heal_combined_marker`（治疗图底图碎片）、3 条怪物姿态栏边框、`token_colour`、`level_badge`、`skill_number`、`room_number`、`value_badge`、`location` 与 `room_minimap_art` 全部移入 `artIgnoreKeys`；
     - [glyph-overrides.json](../../packages/data/dictionary/glyph-overrides.json) 共收录 **141 条** Stage 3 人工拍板，重新生成表 B `glyph-map.json` 后全仓 **1,248 / 1,248 条印刷哈希 100% 归类完成（未审项清零至 0）**，并在 [glyph-map.test.ts](../../packages/data/tests/shared/dictionary/glyph-map.test.ts) 锁定 `unsettled === 0` 门禁。
-- **下一步**：启动 **Stage 4**——按类别分批将 94 个构建器切至表 A + 表 B 语义驱动，消除 784 处 `printIcon`/`printSourceIcon`/`printLine` 与 9 处旧 `*_resist` 绕弯特判；首批 **Stage 4A** 处理 `curios`（4 包）+ `hamlet`（6 文件）。
+  - **Stage 4A 已完成（2026-12-14）**：
+    - 在 [printed-row.ts](../../packages/data/src/shared/curios/printed-row.ts) 新增共享的 `extractCurioEffectIcons`、`assertCurioIconMatchesEffect`、`resolveCurioEffectFromGlyph`；
+    - Weald、Cove、Warrens 三包 `curio.build.ts` 与核心 `approved-resolve-icons.build.ts` 已全面清除 `printIcon` / `printSourceIcon` / `hasPrintIconMeaning`，改由表 B + 表 A 语义驱动（Cove Curio 64 行直接由表 B 哈希归类 → 表 A 效果表动态实例化），重生成 `print-icon-index.json` 瘦身掉 55+ 条无用来源定位器。
+- **下一步**：启动 **Stage 4B**（迁移 `trinkets` + `rooms` 构建器至表 A + 表 B 语义驱动）。

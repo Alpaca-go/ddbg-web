@@ -1,16 +1,17 @@
-import { printIcon } from "../../shared/print-icons";
+import { resolveGlyph } from "../../shared/dictionary/glyph-map";
 import type { IconLookup } from "../../shared/icons";
 
-/** 只批准两张完整正面，不把其他卡的同形图标一起升级。 */
+/** 只批准两张完整正面，按表 B 归类语义识别创伤与结果表箭头，不再硬编码旧词典序号。 */
 export function approvedResolveLookup(cardId: string, base: IconLookup): IconLookup {
   return {
     resolve(iconId) {
       const icon = base.resolve(iconId);
-      const wound =
-        cardId === "virtue_affliction:p008" &&
-        [printIcon("wound", 668), printIcon("wound", 731)].includes(iconId);
+      const mapped = resolveGlyph(iconId);
+      const wound = cardId === "virtue_affliction:p008" && mapped?.target === "wound";
       const arrow =
-        cardId === "virtue_affliction:p010" && iconId === printIcon("d10_result_guide_arrow", 687);
+        cardId === "virtue_affliction:p010" &&
+        mapped?.target === "art_ignore" &&
+        mapped.artCategory === "d10_result_guide_arrow";
       if (!wound && !arrow) return icon;
       if (!icon.in_dictionary) throw new Error(`已核准图样在基础词典缺失：${iconId}`);
       return {
