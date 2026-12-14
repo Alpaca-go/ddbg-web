@@ -1,3 +1,4 @@
+import { useCallback, useState } from "react";
 import {
   hamletUpgradeCost,
   recoveryBuildingLevel,
@@ -15,6 +16,20 @@ import {
   cachedPrintHamletBuildingTileUrl,
   lookupHamletBuildingTileArt,
 } from "../../card-art/resolve-print-hamlet-building-tile-art";
+import {
+  cachedPrintHeroStatUrl,
+  lookupPrintHeroStatFace,
+} from "../../card-art/resolve-print-hero-stat-art";
+import {
+  cachedPrintMonsterUrl,
+  lookupPrintMonsterFace,
+} from "../../card-art/resolve-print-monster-art";
+import { cachedPrintQuestUrl, lookupPrintQuestFace } from "../../card-art/resolve-print-quest-art";
+import {
+  cachedPrintTrinketUrl,
+  lookupPrintTrinketFace,
+} from "../../card-art/resolve-print-trinket-art";
+import { CardInspectModal, type CardInspectPayload } from "../../shared/card-inspect-modal";
 import {
   lookupDiseaseRule,
   lookupQuestRule,
@@ -68,23 +83,58 @@ function romanLevel(level: number): string {
   return level === 1 ? "I" : level === 2 ? "II" : level === 3 ? "III" : String(level);
 }
 
-function HeroDetail({ hero }: { readonly hero: TabletopHeroState }) {
+function HeroDetail({
+  hero,
+  onInspect,
+}: {
+  readonly hero: TabletopHeroState;
+  readonly onInspect: (payload: CardInspectPayload) => void;
+}) {
   const quirkIds = hero.quirkIds ?? [];
   const disease = hero.diseaseId ? lookupDiseaseRule(hero.diseaseId) : undefined;
   const resolveCard = hero.resolveCardId ? lookupResolveCardRule(hero.resolveCardId) : undefined;
   const attrParts: string[] = [];
   if (hero.dodge !== undefined) attrParts.push(`闪避 ${hero.dodge}`);
   if (hero.speed !== undefined) attrParts.push(`速度 ${hero.speed}`);
+  const heroArtEntry = hero.heroStatId ? lookupPrintHeroStatFace(hero.heroStatId) : undefined;
+  const heroArtUrl = heroArtEntry ? cachedPrintHeroStatUrl(heroArtEntry) : undefined;
+  const heroNotes: string[] = [
+    hero.lifeKnown
+      ? `${woundsLine(hero.wounds, hero.life, true)} · 压力 ${hero.stress}/10`
+      : "伤口 — · 压力 —",
+    `姿态 ${stanceLabelZh(hero.stance)} · 区 ${hero.areaId}${attrParts.length ? ` · ${attrParts.join(" · ")}` : ""}`,
+  ];
+  if (resolveCard) heroNotes.push(`意志状态：${resolveCard.name}`);
+  if (disease) heroNotes.push(`疾病：${disease.name}`);
 
   return (
     <div className="tt-detail__body" data-testid="tabletop-detail-hero">
       <div className="tt-detail__card-slot" data-asset-type="hero_stat">
-        <HeroStatCardFace
-          {...(hero.heroStatId ? { heroStatId: hero.heroStatId } : {})}
-          label={`${hero.hero} 英雄卡`}
-          className="tt-detail__hero-stat"
-          testId={`hero-stat-face-${hero.id}`}
-        />
+        <button
+          type="button"
+          className="tt-detail__zoom-btn"
+          aria-label={`放大查看 ${hero.hero} 英雄卡`}
+          data-testid={`inspect-hero-stat-${hero.id}`}
+          onClick={() =>
+            onInspect({
+              title: `${hero.hero} 英雄卡`,
+              subtitle: `区 ${hero.areaId} · ${stanceLabelZh(hero.stance)}`,
+              imageUrl: heroArtUrl,
+              imageAlt: `${hero.hero} 英雄卡`,
+              extraNotes: heroNotes,
+            })
+          }
+        >
+          <HeroStatCardFace
+            {...(hero.heroStatId ? { heroStatId: hero.heroStatId } : {})}
+            label={`${hero.hero} 英雄卡`}
+            className="tt-detail__hero-stat"
+            testId={`hero-stat-face-${hero.id}`}
+          />
+          <span className="tt-detail__zoom-hint" aria-hidden="true">
+            点击放大
+          </span>
+        </button>
       </div>
       <p className="tt-detail__stat" data-testid="tabletop-detail-wounds">
         {hero.lifeKnown
@@ -122,14 +172,38 @@ function HeroDetail({ hero }: { readonly hero: TabletopHeroState }) {
         <div className="tt-detail__trinket-list" data-testid="tabletop-detail-hero-trinkets">
           {hero.trinkets.map((trinket) => {
             const info = lookupTrinketHalfRule(trinket.cardId, trinket.face);
+            const face = trinket.face === "inverted" ? "back" : "front";
+            const artEntry = lookupPrintTrinketFace(trinket.cardId, face);
+            const artUrl = artEntry ? cachedPrintTrinketUrl(artEntry.faceEntry) : undefined;
             return (
               <div key={`${trinket.cardId}-${trinket.face}`} className="tt-rule-box">
-                <CoreboxPrintCardFace
-                  deck="trinket"
-                  cardId={trinket.cardId}
-                  face={trinket.face === "inverted" ? "back" : "front"}
-                  size="sm"
-                />
+                <button
+                  type="button"
+                  className="tt-detail__zoom-btn"
+                  aria-label={`放大查看饰品 ${info?.name ?? trinket.cardId}`}
+                  onClick={() =>
+                    onInspect({
+                      title: info?.name ?? trinket.cardId,
+                      subtitle: info
+                        ? `饰品 · 等级 ${info.level}（${trinket.face === "inverted" ? "倒置面" : "正面"}）`
+                        : trinket.face === "inverted"
+                          ? "倒置面"
+                          : "正面",
+                      imageUrl: artUrl,
+                      segmentLines: info?.effectLines,
+                    })
+                  }
+                >
+                  <CoreboxPrintCardFace
+                    deck="trinket"
+                    cardId={trinket.cardId}
+                    face={face}
+                    size="sm"
+                  />
+                  <span className="tt-detail__zoom-hint" aria-hidden="true">
+                    放大
+                  </span>
+                </button>
                 {info && (
                   <div className="tt-rule-box__meta">
                     <p className="tt-rule-box__title">
@@ -210,9 +284,11 @@ function HeroDetail({ hero }: { readonly hero: TabletopHeroState }) {
 function MonsterDetail({
   monster,
   entityName,
+  onInspect,
 }: {
   readonly monster: TabletopMonsterState;
   readonly entityName: (id: string) => string;
+  readonly onInspect: (payload: CardInspectPayload) => void;
 }) {
   const prepared = monster.preparedSkill;
   const attrParts: string[] = [];
@@ -221,11 +297,43 @@ function MonsterDetail({
   if (monster.innateProtection) attrParts.push("天生防护");
   const resistances = monster.resistances ?? [];
   const immunities = monster.immunities ?? [];
+  const monsterArtEntry = lookupPrintMonsterFace(monster.monsterCardId);
+  const monsterArtUrl = monsterArtEntry ? cachedPrintMonsterUrl(monsterArtEntry) : undefined;
+  const monsterNotes: string[] = [
+    `${woundsLine(monster.wounds, monster.life, monster.lifeKnown)}${attrParts.length ? ` · ${attrParts.join(" · ")}` : ""}`,
+  ];
+  if (prepared) {
+    monsterNotes.push(
+      `本回合选招：技能位 ${prepared.skillSlot} ${prepared.skillName} → 目标 ${entityName(prepared.targetId)}`,
+    );
+  }
 
   return (
     <div className="tt-detail__body" data-testid="tabletop-detail-monster">
       <div className="tt-detail__card-slot" data-asset-type="monster_medium">
-        <MonsterCardFace monsterCardId={monster.monsterCardId} label={monster.name} size="md" />
+        <button
+          type="button"
+          className="tt-detail__zoom-btn"
+          aria-label={`放大查看怪物卡 ${monster.name}`}
+          data-testid={`inspect-monster-${monster.id}`}
+          onClick={() =>
+            onInspect({
+              title: monster.name,
+              subtitle: monster.stance
+                ? `姿态 ${stanceLabelZh(monster.stance)} · 区 ${monster.areaId}`
+                : `区 ${monster.areaId}`,
+              imageUrl: monsterArtUrl,
+              imageAlt: monster.name,
+              segmentLines: prepared?.lines,
+              extraNotes: monsterNotes,
+            })
+          }
+        >
+          <MonsterCardFace monsterCardId={monster.monsterCardId} label={monster.name} size="md" />
+          <span className="tt-detail__zoom-hint" aria-hidden="true">
+            点击放大
+          </span>
+        </button>
       </div>
       <p className="tt-detail__stat" data-testid="tabletop-detail-wounds">
         {woundsLine(monster.wounds, monster.life, monster.lifeKnown)}
@@ -308,9 +416,11 @@ function MonsterDetail({
 function RoomDetail({
   roomCardId,
   engineGame,
+  onInspect,
 }: {
   readonly roomCardId: string;
   readonly engineGame?: GameState | null | undefined;
+  readonly onInspect: (payload: CardInspectPayload) => void;
 }) {
   const entry = lookupRoomCardArt(roomCardId);
   const src = entry ? cachedPrintExplorationUrl(entry) : undefined;
@@ -330,14 +440,34 @@ function RoomDetail({
   return (
     <div className="tt-detail__body" data-testid="tabletop-detail-room">
       <div className="tt-detail__card-slot" data-asset-type="room">
-        <TabletopRasterImage
-          {...(src ? { src } : {})}
-          label={caption}
-          placeholderLabel={caption}
-          assetType="room"
-          className="tt-detail__room-img"
-          testId={`tabletop-detail-room-img-${roomCardId}`}
-        />
+        <button
+          type="button"
+          className="tt-detail__zoom-btn"
+          aria-label={`放大查看房间卡 ${caption}`}
+          data-testid={`inspect-room-${roomCardId}`}
+          onClick={() =>
+            onInspect({
+              title: info ? `${info.number}—${caption}` : caption,
+              subtitle: [locationText, kindTag].filter(Boolean).join(" · ") || undefined,
+              imageUrl: src,
+              imageAlt: caption,
+              summaryZh: info?.summaryZh,
+              textLines: info?.ruleLines,
+            })
+          }
+        >
+          <TabletopRasterImage
+            {...(src ? { src } : {})}
+            label={caption}
+            placeholderLabel={caption}
+            assetType="room"
+            className="tt-detail__room-img"
+            testId={`tabletop-detail-room-img-${roomCardId}`}
+          />
+          <span className="tt-detail__zoom-hint" aria-hidden="true">
+            点击放大
+          </span>
+        </button>
       </div>
       <p className="tt-detail__stat">
         {info ? `${info.number}—${caption}` : caption}
@@ -371,9 +501,11 @@ function RoomDetail({
 function BuildingDetail({
   buildingId,
   engineGame,
+  onInspect,
 }: {
   readonly buildingId: string;
   readonly engineGame?: GameState | null | undefined;
+  readonly onInspect: (payload: CardInspectPayload) => void;
 }) {
   const dungeon = engineGame?.dungeon;
   const upgradable = isUpgradableBuilding(buildingId);
@@ -391,14 +523,33 @@ function BuildingDetail({
   return (
     <div className="tt-detail__body" data-testid="tabletop-detail-building">
       <div className="tt-detail__card-slot" data-asset-type="hamlet_building">
-        <TabletopRasterImage
-          {...(src ? { src } : {})}
-          label={`${label} 建筑板块`}
-          placeholderLabel={`${label} 建筑板块`}
-          assetType="hamlet_building"
-          className="tt-detail__building-tile"
-          testId={`tabletop-detail-building-${buildingId}`}
-        />
+        <button
+          type="button"
+          className="tt-detail__zoom-btn"
+          aria-label={`放大查看 ${label} 建筑板块`}
+          data-testid={`inspect-building-${buildingId}`}
+          onClick={() =>
+            onInspect({
+              title: `${label} 建筑板块`,
+              subtitle: upgradable ? `等级 ${romanLevel(level)}` : "固定建筑",
+              imageUrl: src,
+              imageAlt: `${label} 建筑板块`,
+              summaryZh: BUILDING_SUMMARY_ZH[buildingId] ?? "村庄设施",
+            })
+          }
+        >
+          <TabletopRasterImage
+            {...(src ? { src } : {})}
+            label={`${label} 建筑板块`}
+            placeholderLabel={`${label} 建筑板块`}
+            assetType="hamlet_building"
+            className="tt-detail__building-tile"
+            testId={`tabletop-detail-building-${buildingId}`}
+          />
+          <span className="tt-detail__zoom-hint" aria-hidden="true">
+            点击放大
+          </span>
+        </button>
       </div>
       <h4 className="tt-detail__section">
         {label} · {upgradable ? `等级 ${romanLevel(level)}` : "固定建筑"}
@@ -434,20 +585,50 @@ function BuildingDetail({
 function QuestDetail({
   questCardId,
   quest,
+  onInspect,
 }: {
   readonly questCardId: string;
   readonly quest: TabletopQuestMeta;
+  readonly onInspect: (payload: CardInspectPayload) => void;
 }) {
   const info = lookupQuestRule(questCardId);
+  const questArtEntry = lookupPrintQuestFace(questCardId, "front");
+  const questArtUrl = questArtEntry ? cachedPrintQuestUrl(questArtEntry.faceEntry) : undefined;
+  const questNotes: string[] = [];
+  if (info && info.restPoints !== null) {
+    questNotes.push(`休息点 / 柴火：${info.restPoints > 0 ? info.restPoints : "无"}`);
+  }
+  if (info?.xpLine) questNotes.push(`XP 条件：${info.xpLine}`);
+
   return (
     <div className="tt-detail__body" data-testid="tabletop-detail-quest">
       <div className="tt-detail__card-slot" data-asset-type="quest">
-        <CoreboxPrintCardFace
-          deck="quest"
-          cardId={questCardId}
-          label={quest.questLabel}
-          size="md"
-        />
+        <button
+          type="button"
+          className="tt-detail__zoom-btn"
+          aria-label={`放大查看任务卡 ${quest.questLabel}`}
+          data-testid={`inspect-quest-${questCardId}`}
+          onClick={() =>
+            onInspect({
+              title: quest.questLabel,
+              subtitle: `${quest.locationLabel} · ${quest.dungeonLevel} · XP ${quest.xpProgress}`,
+              imageUrl: questArtUrl,
+              imageAlt: quest.questLabel,
+              textLines: info?.specialRuleLines,
+              extraNotes: questNotes.length > 0 ? questNotes : undefined,
+            })
+          }
+        >
+          <CoreboxPrintCardFace
+            deck="quest"
+            cardId={questCardId}
+            label={quest.questLabel}
+            size="md"
+          />
+          <span className="tt-detail__zoom-hint" aria-hidden="true">
+            点击放大
+          </span>
+        </button>
       </div>
       <p className="tt-detail__stat">{quest.questLabel}</p>
       <p className="tt-detail__stat">
@@ -512,6 +693,9 @@ export function TabletopDetailPanel({
   readonly entityName: (id: string) => string;
   readonly engineGame?: GameState | null | undefined;
 }) {
+  const [inspectPayload, setInspectPayload] = useState<CardInspectPayload | null>(null);
+  const closeInspect = useCallback(() => setInspectPayload(null), []);
+
   const hero = kind === "hero" && targetId ? heroes.find((h) => h.id === targetId) : undefined;
   const monster =
     kind === "monster" && targetId ? monsters.find((m) => m.id === targetId) : undefined;
@@ -545,16 +729,25 @@ export function TabletopDetailPanel({
             {detailCaption}
           </p>
         )}
-        {hero && !hero.isEmpty && <HeroDetail hero={hero} />}
-        {monster && <MonsterDetail monster={monster} entityName={entityName} />}
+        {hero && !hero.isEmpty && <HeroDetail hero={hero} onInspect={setInspectPayload} />}
+        {monster && (
+          <MonsterDetail monster={monster} entityName={entityName} onInspect={setInspectPayload} />
+        )}
         {kind === "room" && targetId && (
-          <RoomDetail roomCardId={targetId} engineGame={engineGame} />
+          <RoomDetail roomCardId={targetId} engineGame={engineGame} onInspect={setInspectPayload} />
         )}
         {kind === "building" && targetId && (
-          <BuildingDetail buildingId={targetId} engineGame={engineGame} />
+          <BuildingDetail
+            buildingId={targetId}
+            engineGame={engineGame}
+            onInspect={setInspectPayload}
+          />
         )}
-        {kind === "quest" && targetId && <QuestDetail questCardId={targetId} quest={quest} />}
+        {kind === "quest" && targetId && (
+          <QuestDetail questCardId={targetId} quest={quest} onInspect={setInspectPayload} />
+        )}
       </div>
+      <CardInspectModal payload={inspectPayload} onClose={closeInspect} />
     </aside>
   );
 }

@@ -8,16 +8,15 @@ import type { DungeonState, PendingChoice } from "@ddbg/engine";
 import { readBasicQuest } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import { restPoints } from "../../../../../packages/data/src/shared/quests/scout-rest";
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
+import { cachedPrintCurioUrl, lookupPrintCurioFace } from "../../card-art/resolve-print-curio-art";
 import { MonsterCardFace } from "../../card-art/monster-card-face";
 import { RoomCardFace } from "../../card-art/room-card-face";
+import { CardInspectModal, type CardInspectPayload } from "../../shared/card-inspect-modal";
+import { SemanticTextLines } from "../../shared/semantic-icon-badge";
 import { DungeonStanceOrder } from "./dungeon-stance-order";
 import { provisionTallyLine } from "./provision-tally";
-import { curioEffectLabel } from "../curio-effect-label";
-import {
-  isNegativeCurioEffect,
-  type CurioCard,
-  type CurioEffect,
-} from "../../../../../packages/data/src/shared/curios/curio";
+import { CurioRowItem } from "./curio-row-item";
+import type { CurioCard } from "../../../../../packages/data/src/shared/curios/curio";
 import type { DungeonViewProps } from "../view-props";
 import { dungeonFlowStep } from "../../tabletop/phase/dungeon-flow-step";
 import { ReplacementHeroActions } from "./replacement-hero-actions";
@@ -43,6 +42,7 @@ function CurioBlock({
   pendingChoice,
   dispatch,
   variant,
+  onInspect,
 }: {
   readonly card: CurioCard;
   readonly curio: NonNullable<NonNullable<DungeonState["curio"]>["active"]>;
@@ -52,13 +52,35 @@ function CurioBlock({
   readonly pendingChoice: PendingChoice | null | undefined;
   readonly dispatch: DungeonViewProps["dispatch"];
   readonly variant: "active" | "settled";
+  readonly onInspect: (payload: CardInspectPayload) => void;
 }) {
   if (!curio) return null;
   const testId = variant === "active" ? "dungeon-curio" : "dungeon-curio-settled";
+  const curioArt = lookupPrintCurioFace(card.id, "front");
+  const curioArtUrl = curioArt ? cachedPrintCurioUrl(curioArt.faceEntry) : undefined;
   return (
     <div className="panel" data-testid={testId} data-curio-variant={variant}>
       <div className="dungeon-room-card-row">
-        <CoreboxPrintCardFace deck="curio" cardId={card.id} label={card.name} />
+        <button
+          type="button"
+          className="tt-detail__zoom-btn"
+          aria-label={`放大查看奇物卡 ${card.name}`}
+          onClick={() =>
+            onInspect({
+              title: `Curio · ${card.name}`,
+              subtitle: `p${card.source.page} · ${curio.protected ? "抽卡前已使用 Torch" : "未使用 Torch"}`,
+              imageUrl: curioArtUrl,
+              imageAlt: card.name,
+              summaryZh: card.text,
+              textLines: card.rows.map((r) => r.printed),
+            })
+          }
+        >
+          <CoreboxPrintCardFace deck="curio" cardId={card.id} label={card.name} />
+          <span className="tt-detail__zoom-hint" aria-hidden="true">
+            点击放大
+          </span>
+        </button>
         <div>
           <h3>
             {variant === "settled" ? "已结算 · " : ""}
@@ -84,13 +106,9 @@ function CurioBlock({
         </div>
       </div>
       {variant === "active" && (
-        <ul>
+        <ul className="curio-row-list">
           {card.rows.map((r, i) => (
-            <li key={i}>
-              {r.effect
-                ? `${curioEffectLabel(r.effect as CurioEffect)}${curio.protected && isNegativeCurioEffect(r.effect as CurioEffect) ? " · Torch 保护" : ""}`
-                : `${r.printed} · 待确认（${r.reason}）`}
-            </li>
+            <CurioRowItem key={i} row={r} protectedByTorch={curio.protected} />
           ))}
         </ul>
       )}
@@ -107,13 +125,9 @@ function CurioBlock({
         <details>
           <summary>查看 Curio 卡面全文与行效果</summary>
           <p>{card.text}</p>
-          <ul>
+          <ul className="curio-row-list">
             {card.rows.map((r, i) => (
-              <li key={i}>
-                {r.effect
-                  ? curioEffectLabel(r.effect as CurioEffect)
-                  : `${r.printed} · 待确认（${r.reason}）`}
-              </li>
+              <CurioRowItem key={i} row={r} />
             ))}
           </ul>
         </details>
@@ -132,6 +146,7 @@ export function FormalTabletopScoutingPanel({
   readonly pendingChoice: PendingChoice | null | undefined;
 }) {
   const [provisionTarget, setProvisionTarget] = useState("hero-0");
+  const [inspectPayload, setInspectPayload] = useState<CardInspectPayload | null>(null);
   const d = game.dungeon!;
   const currentRoom = d.rooms.find((r) => r.id === d.position);
   const quest = readBasicQuest(d.questDistribution);
@@ -263,6 +278,7 @@ export function FormalTabletopScoutingPanel({
             pendingChoice={pendingChoice}
             dispatch={dispatch}
             variant="active"
+            onInspect={setInspectPayload}
           />
         )}
         {pendingRolls.length > 0 && (
@@ -355,6 +371,7 @@ export function FormalTabletopScoutingPanel({
             pendingChoice={pendingChoice}
             dispatch={dispatch}
             variant="settled"
+            onInspect={setInspectPayload}
           />
         )}
         {d.roomCards?.active &&
@@ -382,9 +399,7 @@ export function FormalTabletopScoutingPanel({
                     {[...new Set(Object.values(selectedTile.deployment.monsters))].join(" / ")}
                   </p>
                 )}
-                {printedCard.printedLines.map((line, i) => (
-                  <p key={i}>{line}</p>
-                ))}
+                <SemanticTextLines lines={printedCard.printedLines} />
               </details>
             );
           })()}
@@ -404,6 +419,7 @@ export function FormalTabletopScoutingPanel({
           命令 {commands.length} · 布置 RNG 游标 {d.cursor} · 探索按当前光照结算
         </p>
       </details>
+      <CardInspectModal payload={inspectPayload} onClose={() => setInspectPayload(null)} />
     </div>
   );
 }

@@ -8,16 +8,17 @@ import type { PendingChoice } from "@ddbg/engine";
 import { readBasicQuest } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import { restPoints } from "../../../../../packages/data/src/shared/quests/scout-rest";
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
+import { cachedPrintCurioUrl, lookupPrintCurioFace } from "../../card-art/resolve-print-curio-art";
 import { RoomCardFace } from "../../card-art/room-card-face";
+import { CardInspectModal, type CardInspectPayload } from "../../shared/card-inspect-modal";
 import { DungeonStanceOrder } from "./dungeon-stance-order";
 import { formatProvisionInventoryLine } from "../../shared/choice-display-label";
 import { provisionTallyLine } from "./provision-tally";
-import { curioEffectLabel } from "../curio-effect-label";
+import { CurioRowItem } from "./curio-row-item";
 import { HamletEventSection } from "../hamlet/hamlet-event-section";
 import { QuestSummaryPanel } from "../quest-return/quest-summary-panel";
 import type { DungeonViewProps } from "../view-props";
 import type { DungeonState } from "@ddbg/engine";
-import { isNegativeCurioEffect } from "../../../../../packages/data/src/shared/curios/curio";
 import { QuestCardField } from "../quest-setup/quest-card-field";
 import { dungeonFlowStep } from "../../tabletop/phase/dungeon-flow-step";
 import { FormalTabletopScoutingPanel } from "./formal-tabletop-scouting-panel";
@@ -81,6 +82,7 @@ export function ScoutingPanel({
   layout?: "panel" | "tabletop";
 }) {
   const [provisionTarget, setProvisionTarget] = useState("hero-0");
+  const [inspectPayload, setInspectPayload] = useState<CardInspectPayload | null>(null);
   const d = game.dungeon!;
   const currentRoom = d.rooms.find((r) => r.id === d.position);
   const quest = readBasicQuest(d.questDistribution);
@@ -443,7 +445,27 @@ export function ScoutingPanel({
       {card && shownCurio && (
         <div className="panel" data-testid="dungeon-curio">
           <div className="dungeon-room-card-row">
-            <CoreboxPrintCardFace deck="curio" cardId={card.id} label={card.name} />
+            <button
+              type="button"
+              className="tt-detail__zoom-btn"
+              aria-label={`放大查看奇物卡 ${card.name}`}
+              onClick={() => {
+                const art = lookupPrintCurioFace(card.id, "front");
+                setInspectPayload({
+                  title: `Curio · ${card.name}`,
+                  subtitle: `p${card.source.page} · ${shownCurio.protected ? "抽卡前已使用 Torch" : "未使用 Torch"}`,
+                  imageUrl: art ? cachedPrintCurioUrl(art.faceEntry) : undefined,
+                  imageAlt: card.name,
+                  summaryZh: card.text,
+                  textLines: card.rows.map((r) => r.printed),
+                });
+              }}
+            >
+              <CoreboxPrintCardFace deck="curio" cardId={card.id} label={card.name} />
+              <span className="tt-detail__zoom-hint" aria-hidden="true">
+                点击放大
+              </span>
+            </button>
             <div>
               <h3>
                 Curio · {card.name} · p{card.source.page}
@@ -460,13 +482,9 @@ export function ScoutingPanel({
               </p>
             </div>
           </div>
-          <ul>
+          <ul className="curio-row-list">
             {card.rows.map((r, i) => (
-              <li key={i}>
-                {r.effect
-                  ? `${curioEffectLabel(r.effect)}${shownCurio.protected && isNegativeCurioEffect(r.effect) ? " · Torch 保护" : ""}`
-                  : `${r.printed} · 待确认（${r.reason}）`}
-              </li>
+              <CurioRowItem key={i} row={r} protectedByTorch={shownCurio.protected} />
             ))}
           </ul>
           {d.phase === "awaitingCurio" && (
@@ -480,6 +498,7 @@ export function ScoutingPanel({
           {d.curio!.active?.blockedReason && <p role="status">{d.curio!.active.blockedReason}</p>}
         </div>
       )}
+      <CardInspectModal payload={inspectPayload} onClose={() => setInspectPayload(null)} />
       {d.exploration?.rolls && (
         <p data-testid="dungeon-rolls">
           {d.exploration.rolls

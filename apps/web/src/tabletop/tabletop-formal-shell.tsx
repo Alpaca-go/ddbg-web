@@ -29,6 +29,7 @@ import { mergeTabletopDisplayState } from "./use-tabletop-display-state";
 import { useTabletopEntityName } from "./use-tabletop-entity-name";
 import { TabletopFormalUiProvider } from "./tabletop-formal-ui-context";
 import { questObjectiveProgressLine } from "../shared/quest-objective-line";
+import { RulesReferenceDrawer } from "../shared/rules-reference-drawer";
 import "./tabletop.css";
 
 type FormalUiAction =
@@ -103,6 +104,9 @@ export function TabletopFormalShell({
 }) {
   const storeGame = useDungeonStore((s) => s.game);
   const [battleActionHost, setBattleActionHost] = useState<HTMLDivElement | null>(null);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const toggleRules = useCallback(() => setRulesOpen((open) => !open), []);
+  const closeRules = useCallback(() => setRulesOpen(false), []);
   const beforeEmbark = questSetupActive || Boolean(preEmbarkPhase);
   const engineGame: GameState | null = beforeEmbark ? null : storeGame;
 
@@ -314,6 +318,8 @@ export function TabletopFormalShell({
           onToggleLog={toggleLog}
           onToggleAtmosphere={toggleAtmosphere}
           atmosphereEnabled={state.ui.atmosphereEnabled}
+          onToggleRules={toggleRules}
+          rulesOpen={rulesOpen}
           onSelectQuest={() => selectQuest(state.quest.questCardId)}
           questDetailSelected={
             detailOpen &&
@@ -391,6 +397,7 @@ export function TabletopFormalShell({
             )}
           </div>
         </div>
+        <RulesReferenceDrawer open={rulesOpen} onClose={closeRules} />
       </div>
     </TabletopFormalUiProvider>
   );

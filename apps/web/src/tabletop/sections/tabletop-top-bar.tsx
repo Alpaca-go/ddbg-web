@@ -32,6 +32,8 @@ export function TabletopTopBar({
   onToggleLog,
   onToggleAtmosphere,
   atmosphereEnabled,
+  onToggleRules,
+  rulesOpen = false,
   onSelectQuest,
   questDetailSelected,
 }: {
@@ -51,6 +53,8 @@ export function TabletopTopBar({
   readonly onToggleLog: () => void;
   readonly onToggleAtmosphere: () => void;
   readonly atmosphereEnabled: boolean;
+  readonly onToggleRules?: () => void;
+  readonly rulesOpen?: boolean;
   readonly onSelectQuest?: () => void;
   readonly questDetailSelected?: boolean;
 }) {
@@ -160,6 +164,18 @@ export function TabletopTopBar({
             caption={quest.questLabel}
             {...(onSelectQuest ? { onSelect: onSelectQuest, selected: questDetailSelected } : {})}
           />
+        )}
+        {onToggleRules && (
+          <button
+            type="button"
+            className="tt-top__btn"
+            aria-expanded={rulesOpen}
+            onClick={onToggleRules}
+            data-testid="tabletop-rules-btn"
+            title="打开规则与图标速查抽屉"
+          >
+            规则速查
+          </button>
         )}
         <button type="button" className="tt-top__btn" onClick={onToggleLog}>
           日志

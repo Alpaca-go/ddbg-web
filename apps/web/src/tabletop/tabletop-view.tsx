@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { FLOW_PHASE_BREADCRUMB, type FlowPhaseId } from "./phase/flow-phase";
 import { resolveEffectiveFlowPhase, resolveFlowStepText } from "./phase/engine-bridge";
 import { TabletopTopBar } from "./sections/tabletop-top-bar";
@@ -14,10 +14,14 @@ import { useTabletopDisplayState } from "./use-tabletop-display-state";
 import { useTabletopEntityName } from "./use-tabletop-entity-name";
 import { TabletopDebugPanel } from "./tabletop-debug-panel";
 import { planForPhase } from "./phase/phase-zone-plan";
+import { RulesReferenceDrawer } from "../shared/rules-reference-drawer";
 import "./tabletop.css";
 
 export function TabletopView() {
   const { engineGame, worldPatch, engineMode } = useTabletopEngineSession();
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const toggleRules = useCallback(() => setRulesOpen((open) => !open), []);
+  const closeRules = useCallback(() => setRulesOpen(false), []);
   const {
     state: mockState,
     canConfirm,
@@ -79,6 +83,8 @@ export function TabletopView() {
           onToggleLog={toggleLog}
           onToggleAtmosphere={toggleAtmosphere}
           atmosphereEnabled={state.ui.atmosphereEnabled}
+          onToggleRules={toggleRules}
+          rulesOpen={rulesOpen}
           onSelectQuest={() => selectQuest(state.quest.questCardId)}
           questDetailSelected={
             state.ui.detailTargetKind === "quest" &&
@@ -162,6 +168,7 @@ export function TabletopView() {
             </ul>
           </div>
         </div>
+        <RulesReferenceDrawer open={rulesOpen} onClose={closeRules} />
       </div>
       <TabletopDebugPanel
         demoPhaseOverride={state.ui.demoPhaseOverride}
