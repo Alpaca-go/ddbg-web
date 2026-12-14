@@ -1,4 +1,3 @@
-import { iconDictionarySchema } from "../../src/shared/dictionary/schema";
 import { rawFileSchema } from "../../src/shared/extract/raw";
 import { readDataJson } from "../../src/shared/write-files";
 
@@ -10,6 +9,5 @@ export function wealdLevelOneMonsterInput() {
       cards: Record<string, unknown>[];
     },
     largeParsed: readDataJson("extract/extension/weald/parsed/monster_large.json"),
-    dictionary: iconDictionarySchema.parse(readDataJson("dictionary/icon-dictionary-v1.8.json")),
   };
 }

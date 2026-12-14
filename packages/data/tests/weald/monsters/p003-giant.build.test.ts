@@ -2,8 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { buildWealdHigherMonsters } from "../../../src/weald/monsters/higher-monsters.build";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
-import { createIconLookup } from "../../../src/shared/icons";
-import { loadIconDictionary } from "../../../src/shared/dictionary/load";
+import { createGlyphLookup } from "../../../src/shared/icons";
 import { readDataJson } from "../../../src/shared/write-files";
 import { monsterLargeCardSchema } from "../../../src/shared/extract/parsed";
 
@@ -21,7 +20,7 @@ function input() {
     largeParsed: readDataJson(`${source}/parsed/monster_large.json`) as {
       cards: Record<string, unknown>[];
     },
-    lookup: createIconLookup(loadIconDictionary()),
+    lookup: createGlyphLookup(),
   };
 }
 

@@ -3,8 +3,7 @@ import base from "../../../../normalized/extension/weald/shrieker_i.json";
 import { verifyWealdShriekerPrint } from "../../../../src/weald/bosses/shrieker/shrieker.build";
 import { wealdShriekerContentSchema } from "../../../../src/weald/bosses/shrieker/shrieker";
 import { rawFileSchema } from "../../../../src/shared/extract/raw";
-import { createIconLookup } from "../../../../src/shared/icons";
-import { loadIconDictionary } from "../../../../src/shared/dictionary/load";
+import { createGlyphLookup } from "../../../../src/shared/icons";
 import { readDataJson } from "../../../../src/shared/write-files";
 import printed from "../../../../normalized/extension/weald/shrieker_higher.json";
 import { wealdShriekerHigherContentSchema as schema } from "../../../../src/weald/bosses/shrieker/shrieker-higher";
@@ -49,7 +48,7 @@ it("Shrieker I–III 的技能、Nest、治疗与补给威胁按正反面核验"
       monsters,
       abilities,
       cards,
-      createIconLookup(loadIconDictionary()),
+      createGlyphLookup(),
     ),
   ).not.toThrow();
 });

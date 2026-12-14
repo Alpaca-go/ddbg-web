@@ -4,8 +4,8 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { defineHeroModule } from "../../../src/core/heroes/annotations/patch-helpers";
 import { matchesCoreTrinketPrint } from "../../../src/core/trinkets/trinket-bindings";
-import { loadIconDictionary } from "../../../src/shared/dictionary/load";
-import { createIconLookup } from "../../../src/shared/icons";
+import { loadGlyphMap } from "../../../src/shared/dictionary/glyph-map";
+import { createGlyphLookup } from "../../../src/shared/icons";
 import { DATA_ROOT } from "../../../src/shared/write-files";
 import * as write from "../../../src/write";
 
@@ -14,24 +14,36 @@ const fixture = vi.hoisted(() => ({
   bleedId: "2".repeat(10),
 }));
 
-vi.mock("../../../dictionary/print-icon-additions.json", async (importOriginal) => {
-  const { default: dictionary } = await import("../../../dictionary/icon-dictionary-v1.8.json");
-  const { default: additions } = await importOriginal<{
-    default: typeof import("../../../dictionary/print-icon-additions.json");
+vi.mock("../../../dictionary/glyph-map.json", async (importOriginal) => {
+  const { default: original } = await importOriginal<{
+    default: {
+      schema: string;
+      glyphCount: number;
+      glyphs: Array<{
+        glyph: string;
+        rank: number;
+        target: string | null;
+        artCategory?: string;
+        status: string;
+        source?: string;
+      }>;
+    };
   }>();
-  const entries = [
-    { key: "range", iconId: fixture.rangeId },
-    { key: "bleed", iconId: fixture.bleedId },
-  ].map(({ key, iconId }, index) => ({
-    ...dictionary.icons.find((icon) => icon.key === key && icon.status === "confirmed")!,
-    iconId,
-    rank: dictionary.icons.length + additions.length + index + 1,
-    placeholder: `{icon:${iconId}}`,
-  }));
-  return { default: [...additions, ...entries] };
+  const baseRank = original.glyphs.length;
+  const extra = [
+    { glyph: fixture.rangeId, rank: baseRank + 1, target: "range", status: "confirmed" },
+    { glyph: fixture.bleedId, rank: baseRank + 2, target: "bleed", status: "confirmed" },
+  ];
+  return {
+    default: {
+      ...original,
+      glyphCount: original.glyphs.length + extra.length,
+      glyphs: [...original.glyphs, ...extra],
+    },
+  };
 });
 
-it("追加射程和流血的印刷变体，旧目录逐字节一致", () => {
+it("在表 B 追加射程和流血的印刷变体，发布目录逐字节一致", () => {
   const output = mkdtempSync(path.join(tmpdir(), "ddbg-icon-expansion-"));
   try {
     const coreDir = path.join(output, "corebox");
@@ -56,12 +68,12 @@ it("追加射程和流血的印刷变体，旧目录逐字节一致", () => {
   }
 });
 
-it("英雄与饰品语义核对均接受同义新变体，拒绝异义变体", () => {
-  const dictionary = loadIconDictionary();
-  const lookup = createIconLookup(dictionary);
+it("英雄与饰品语义核对均接受表 B 同义新变体，拒绝异义变体", () => {
+  const glyphMap = loadGlyphMap();
+  const lookup = createGlyphLookup();
   expect(lookup.resolve(fixture.bleedId)).toMatchObject({ key: "bleed", naming: "confirmed" });
-  expect(dictionary.icons.at(-1)!.iconId).toBe(fixture.bleedId);
-  expect(dictionary.icons.find((icon) => icon.rank === 213)!.iconId).not.toBe(fixture.bleedId);
+  expect(glyphMap.glyphs.at(-1)!.glyph).toBe(fixture.bleedId);
+  expect(glyphMap.glyphs.find((icon) => icon.rank === 213)!.glyph).not.toBe(fixture.bleedId);
 
   const core = write.loadNormalizedCorebox();
   const charm = core.trinket.cards.find((card) => card.id === "trinket:p003")!;

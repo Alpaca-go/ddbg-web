@@ -1,4 +1,3 @@
-import { canonicalSemanticKey } from "../../shared/dictionary/icon-effects";
 import type { NormalizedTrinketCard } from "../../shared/schema";
 
 /** 完整印刷双面语义绑定；所有图标统一按表 A 规范语义 key 核对，不再硬编码印刷哈希。 */
@@ -325,9 +324,7 @@ export function matchesCoreTrinketPrint(card: NormalizedTrinketCard, id: CoreTri
         JSON.stringify(
           half.effect_lines.map((line) =>
             line.map((segment) =>
-              segment.type === "text"
-                ? segment.text
-                : `{${segment.icon.key ? canonicalSemanticKey(segment.icon.key) : "unverified"}}`,
+              segment.type === "text" ? segment.text : `{${segment.icon.key ?? "unverified"}}`,
             ),
           ),
         ) === faces[index],
@@ -349,13 +346,10 @@ export function matchesFortunateArmletPrint(card: NormalizedTrinketCard): boolea
 export function matchesBracerFrontStance(card: NormalizedTrinketCard): boolean {
   const { key } = CORE_TRINKET_BINDINGS["trinket:p013"].frontStance();
   const stanceIcons = card.front_icons.filter(
-    (icon) => icon.key && canonicalSemanticKey(icon.key).startsWith("stance_"),
+    (icon) => icon.key !== null && icon.key.startsWith("stance_"),
   );
   return (
     stanceIcons.length === 1 &&
-    stanceIcons.some(
-      (icon) =>
-        icon.key !== null && canonicalSemanticKey(icon.key) === key && confirmed(icon.naming),
-    )
+    stanceIcons.some((icon) => icon.key === key && confirmed(icon.naming))
   );
 }

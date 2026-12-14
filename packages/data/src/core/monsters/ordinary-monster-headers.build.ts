@@ -1,5 +1,4 @@
 import type { RawCard } from "../../shared/card-normalization";
-import { canonicalSemanticKey } from "../../shared/dictionary/icon-effects";
 import { finishVerification } from "../../shared/icons";
 import type {
   NormalizedIcon,
@@ -44,7 +43,7 @@ export function attachCoreOrdinaryMonsterHeader<
     )
       return false;
     if (icon.naming === "confirmed" || icon.naming === "confirmed_rulebook")
-      return icon.key !== null && keys.includes(canonicalSemanticKey(icon.key));
+      return icon.key !== null && keys.includes(icon.key);
     if (icon.naming !== "unverified") return false;
     if (iconId !== undefined) approvedUnknown.set(iconId, (approvedUnknown.get(iconId) ?? 0) + 1);
     return true;

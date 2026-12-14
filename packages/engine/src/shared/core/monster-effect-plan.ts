@@ -1,4 +1,3 @@
-import { canonicalSemanticKey } from "../../../../data/src/shared/dictionary/icon-effects";
 import {
   TEMPLARS,
   TEMPLAR_MIDDLE_ATTACK_SLOT,
@@ -31,7 +30,7 @@ function canonicalRemoveSignature(signature: string): string {
   const head = signature.slice(0, at);
   const tail = signature.slice(at).replace(/^Remove:?/, "");
   if (tail.replace(/\{[a-z_]+\}/g, "") !== "") return signature;
-  const keys = [...tail.matchAll(/\{([a-z_]+)\}/g)].map((match) => canonicalSemanticKey(match[1]!));
+  const keys = [...tail.matchAll(/\{([a-z_]+)\}/g)].map((match) => match[1]!);
   if (keys.length === 0 || keys.some((key) => !(CLEANSE_ORDER as readonly string[]).includes(key)))
     return signature;
   const kinds = CLEANSE_ORDER.filter((kind) => keys.includes(kind));
@@ -119,10 +118,6 @@ export function compileMonsterEffectPlan(
     if (!segment.icon.key || !["confirmed", "confirmed_rulebook"].includes(segment.icon.naming))
       return refuse("怪物效果包含未确认图标");
     icons.set(segment.icon.key, segment);
-    const canonical = canonicalSemanticKey(segment.icon.key);
-    if (canonical !== segment.icon.key && !icons.has(canonical)) {
-      icons.set(canonical, { ...segment, icon: { ...segment.icon, key: canonical } });
-    }
   }
   return compileMonsterEffects(view, plan.effects, (key) => icons.get(key));
 }

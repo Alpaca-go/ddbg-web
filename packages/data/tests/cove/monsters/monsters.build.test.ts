@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { iconDictionarySchema } from "../../../src/shared/dictionary/schema";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import {
   COVE_HIGHER_MONSTER_IDENTITIES,
@@ -26,7 +25,6 @@ function input() {
     largeRaw: rawFileSchema.parse(read("extract/extension/cove/raw/monster_large.json")),
     mediumParsed: read("extract/extension/cove/parsed/monster_medium.json"),
     largeParsed: read("extract/extension/cove/parsed/monster_large.json"),
-    dictionary: iconDictionarySchema.parse(read("dictionary/icon-dictionary-v1.8.json")),
   };
 }
 

@@ -1,17 +1,13 @@
 import { describe, expect, it } from "vitest";
-import semantics from "../../../dictionary/icon-semantics-v1.json";
 import { curioEffectSchema } from "../../../src/shared/curios/curio";
 import { curioPrintedValueOfEffect } from "../../../src/shared/curios/printed-row";
 import {
-  LEGACY_ART_IGNORE_ALIASES,
-  LEGACY_SEMANTIC_KEY_ALIASES,
   buildCurioEffectFromIcon,
-  canonicalSemanticKey,
   curioIconKeyOfEffect,
   getIconEffect,
+  hasIconEffect,
   iconEffectsCatalogSchema,
   isArtIgnoreKey,
-  legacyIconKindOf,
   loadIconEffectsCatalog,
   requireIconEffect,
   resolveIconDisplay,
@@ -21,7 +17,7 @@ import { STATUS_KINDS } from "../../../src/shared/status-kinds";
 describe("icon-effects 语义与效果解释表（表 A）", () => {
   const catalog = loadIconEffectsCatalog();
 
-  it("严格覆盖收敛后的 66 条核心语义与 31 条美术忽略项，且与历史语义目录映射完备", () => {
+  it("严格覆盖收敛后的 66 条核心语义与 31 条美术忽略项，无历史冗余键", () => {
     const entryKeys = catalog.entries.map((entry) => entry.key);
     const artKeys = catalog.artIgnoreKeys;
     expect(entryKeys).toEqual([...entryKeys].sort());
@@ -30,7 +26,6 @@ describe("icon-effects 语义与效果解释表（表 A）", () => {
     expect(artKeys.length).toBe(31);
 
     const entrySet = new Set(entryKeys);
-    const artSet = new Set(artKeys);
     expect(new Set([...entryKeys, ...artKeys]).size).toBe(entryKeys.length + artKeys.length);
 
     for (const retired of [
@@ -56,6 +51,8 @@ describe("icon-effects 语义与效果解释表（表 A）", () => {
       "start_hero_aggressive",
     ]) {
       expect(entrySet.has(retired), retired).toBe(false);
+      expect(hasIconEffect(retired), retired).toBe(false);
+      expect(getIconEffect(retired), retired).toBeUndefined();
     }
 
     for (const kept of [
@@ -75,21 +72,7 @@ describe("icon-effects 语义与效果解释表（表 A）", () => {
       "stance_support",
     ]) {
       expect(entrySet.has(kept), kept).toBe(true);
-    }
-
-    // 除已拆分的 bleed_blight 与 room_type 外，历史目录全部 key 均已收敛到表 A 或 artIgnoreKeys。
-    for (const legacy of semantics.keys) {
-      if (legacy.key === "bleed_blight" || legacy.key === "room_type") continue;
-      const mapped = canonicalSemanticKey(legacy.key);
-      expect(entrySet.has(mapped) || isArtIgnoreKey(legacy.key), legacy.key).toBe(true);
-    }
-
-    for (const [legacyKey, canonicalKey] of Object.entries(LEGACY_SEMANTIC_KEY_ALIASES)) {
-      expect(getIconEffect(legacyKey)?.key).toBe(canonicalKey);
-    }
-    for (const [legacyArt, canonicalArt] of Object.entries(LEGACY_ART_IGNORE_ALIASES)) {
-      expect(artSet.has(canonicalArt), canonicalArt).toBe(true);
-      expect(isArtIgnoreKey(legacyArt), legacyArt).toBe(true);
+      expect(hasIconEffect(kept), kept).toBe(true);
     }
   });
 
@@ -104,7 +87,7 @@ describe("icon-effects 语义与效果解释表（表 A）", () => {
     }
   });
 
-  it("可由解释表直接实例化并校验全部 Curio 效果原语（含过渡期别名兼容）", () => {
+  it("可由解释表直接实例化并校验全部 Curio 效果原语", () => {
     expect(buildCurioEffectFromIcon("stress")).toEqual({ type: "stress", amount: 1 });
     expect(buildCurioEffectFromIcon("gold", { amount: 5 })).toEqual({ type: "gold", amount: 5 });
     expect(buildCurioEffectFromIcon("gold", { amount: 10 })).toEqual({ type: "gold", amount: 10 });
@@ -141,16 +124,6 @@ describe("icon-effects 语义与效果解释表（表 A）", () => {
       polarity: "negative",
       count: 1,
     });
-    expect(buildCurioEffectFromIcon("draw_positive_quirk")).toEqual({
-      type: "drawQuirk",
-      polarity: "positive",
-      count: 1,
-    });
-    expect(buildCurioEffectFromIcon("draw_negative_quirk")).toEqual({
-      type: "drawQuirk",
-      polarity: "negative",
-      count: 1,
-    });
     expect(buildCurioEffectFromIcon("draw_trinket")).toEqual({ type: "drawTrinket", count: 1 });
     expect(buildCurioEffectFromIcon("roll_for_provisions")).toEqual({
       type: "rollProvision",
@@ -182,23 +155,7 @@ describe("icon-effects 语义与效果解释表（表 A）", () => {
     expect(() => buildCurioEffectFromIcon("gold")).toThrow("金币 Curio 效果必须指定有效面额");
     expect(() => buildCurioEffectFromIcon("dodge")).toThrow("不是可执行效果");
     expect(() => buildCurioEffectFromIcon("stun")).toThrow("未定义 Curio 效果映射");
-  });
-
-  it("过渡期 legacyIconKindOf 与历史语义目录逐条一致", () => {
-    const legacyByKey = new Map(semantics.keys.map((entry) => [entry.key, entry.kind]));
-    for (const entry of catalog.entries) {
-      const expected =
-        entry.key === "loot_token"
-          ? legacyByKey.get("loot_token_placement")
-          : entry.key === "positive_quirk"
-            ? legacyByKey.get("draw_positive_quirk")
-            : entry.key.startsWith("room_")
-              ? legacyByKey.get("room_type")
-              : entry.key.startsWith("stance_")
-                ? "position"
-                : legacyByKey.get(entry.key);
-      expect(legacyIconKindOf(entry), entry.key).toBe(expected);
-    }
+    expect(() => buildCurioEffectFromIcon("draw_positive_quirk")).toThrow("语义效果解释表缺少词条");
   });
 
   it("提供清晰的展示查询与美术忽略判断，并拒绝不一致的 schema 数据", () => {
@@ -209,8 +166,10 @@ describe("icon-effects 语义与效果解释表（表 A）", () => {
     expect(isArtIgnoreKey("skill_art")).toBe(true);
     expect(isArtIgnoreKey("damage_or_heal_combined_marker")).toBe(true);
     expect(isArtIgnoreKey("location")).toBe(true);
-    expect(isArtIgnoreKey("stance_aggressive_unlit")).toBe(true);
-    expect(isArtIgnoreKey("start_hero_support")).toBe(true);
+    expect(isArtIgnoreKey("stance_unlit")).toBe(true);
+    expect(isArtIgnoreKey("tile_start_marker")).toBe(true);
+    expect(isArtIgnoreKey("stance_aggressive_unlit")).toBe(false);
+    expect(isArtIgnoreKey("start_hero_support")).toBe(false);
     expect(isArtIgnoreKey("bleed")).toBe(false);
     expect(() => requireIconEffect("missing_key")).toThrow("语义效果解释表缺少词条");
 

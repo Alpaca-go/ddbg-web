@@ -1,6 +1,6 @@
 import { resolveGlyphEffect } from "./dictionary/glyph-map";
-import type { IconDictionary, IconStatus } from "./dictionary/schema";
-import { canonicalSemanticKey, isArtIgnoreKey } from "./dictionary/icon-effects";
+import type { IconStatus } from "./dictionary/schema";
+import { isArtIgnoreKey } from "./dictionary/icon-effects";
 import type { NormalizedIcon, Segment } from "./schema";
 
 const TOKEN = /\{icon:([0-9a-f]{10})\}/g;
@@ -64,40 +64,6 @@ export function createGlyphLookup(): IconLookup {
     };
   }
   return cachedGlyphLookup;
-}
-
-/** 过渡期兼容入口（将在 Stage 5B 随旧词典一并移除）；不传词典时直接走表 B + 表 A。 */
-export function createIconLookup(dictionary?: IconDictionary): IconLookup {
-  if (!dictionary) return createGlyphLookup();
-  const byId = new Map(dictionary.icons.map((icon) => [icon.iconId, icon]));
-  return {
-    resolve(iconId: string): BuildIcon {
-      const entry = byId.get(iconId);
-      if (!entry) {
-        return { iconId, key: null, naming: "unverified", artIgnore: false };
-      }
-      if (entry.status === "decor" || isArtIgnoreKey(entry.key)) {
-        return {
-          iconId: entry.iconId,
-          key: entry.key,
-          naming: "confirmed",
-          ...(entry.value !== null ? { value: entry.value } : {}),
-          artIgnore: true,
-        };
-      }
-      const naming = namingOf(entry.status);
-      if (naming === "unverified") {
-        return { iconId: entry.iconId, key: null, naming: "unverified", artIgnore: false };
-      }
-      return {
-        iconId: entry.iconId,
-        key: canonicalSemanticKey(entry.key),
-        naming,
-        ...(entry.value !== null ? { value: entry.value } : {}),
-        artIgnore: false,
-      };
-    },
-  };
 }
 
 export function noteIcon(

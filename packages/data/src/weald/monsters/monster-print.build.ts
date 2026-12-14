@@ -1,5 +1,4 @@
 import type { RawCard } from "../../shared/card-normalization";
-import { canonicalSemanticKey } from "../../shared/dictionary/icon-effects";
 import type { NormalizedIcon, NormalizedMonsterLargeCard, Segment } from "../../shared/schema";
 import type { WealdMonsterAttack } from "./monster-rules";
 import { wealdMonsterEffectLine } from "./monster-effect-line";
@@ -7,10 +6,7 @@ import { wealdMonsterEffectLine } from "./monster-effect-line";
 const compact = (text: string) => text.replace(/\s+/g, "");
 
 export function matchesMonsterPrintIcon(icon: NormalizedIcon, key: string): boolean {
-  return (
-    icon.naming === "unverified" ||
-    (icon.key !== null && canonicalSemanticKey(icon.key) === canonicalSemanticKey(key))
-  );
+  return icon.naming === "unverified" || (icon.key !== null && icon.key === key);
 }
 
 function iconIdOf(icon: NormalizedIcon | null | undefined): string | undefined {

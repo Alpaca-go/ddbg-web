@@ -1,4 +1,3 @@
-import { canonicalSemanticKey } from "../../../../data/src/shared/dictionary/icon-effects";
 import { STATUS_KINDS } from "./status";
 import type { StatusKind } from "./status";
 
@@ -30,12 +29,11 @@ export function confirmedStatusKinds(
   const kinds: StatusKind[] = [];
   for (const icon of icons) {
     if (icon.key === null) return null;
-    const canonical = canonicalSemanticKey(icon.key);
-    if (canonical === "shuffle") {
+    if (icon.key === "shuffle") {
       if (icon.naming !== "confirmed" && icon.naming !== "confirmed_rulebook") return null;
       continue;
     }
-    const kind = STATUS_KINDS.find((entry) => canonical === entry);
+    const kind = STATUS_KINDS.find((entry) => icon.key === entry);
     if (!kind || (icon.naming !== "confirmed" && icon.naming !== "confirmed_rulebook")) return null;
     kinds.push(kind);
   }
@@ -60,23 +58,13 @@ export function monsterStatusImmunities(card: MonsterDefenceCard): readonly Stat
 /** 即时位移防御；与持久状态堆分开。 */
 export function monsterShuffleResist(card: MonsterDefenceCard): boolean {
   return (
-    card.rules?.shuffleResist ??
-    Boolean(
-      card.resistances?.some(
-        (icon) => icon.key !== null && canonicalSemanticKey(icon.key) === "shuffle",
-      ),
-    )
+    card.rules?.shuffleResist ?? Boolean(card.resistances?.some((icon) => icon.key === "shuffle"))
   );
 }
 
 export function monsterShuffleImmune(card: MonsterDefenceCard): boolean {
   if (card.immuneToTargetConditions) return true;
   return (
-    card.rules?.shuffleImmune ??
-    Boolean(
-      card.immunities?.some(
-        (icon) => icon.key !== null && canonicalSemanticKey(icon.key) === "shuffle",
-      ),
-    )
+    card.rules?.shuffleImmune ?? Boolean(card.immunities?.some((icon) => icon.key === "shuffle"))
   );
 }

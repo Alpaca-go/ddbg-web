@@ -122,20 +122,11 @@ export type {
 } from "./shared/extract/parsed";
 export { extractSummarySchema, reconciliationReportSchema } from "./shared/extract/reports";
 export type { ExtractSummary, ReconciliationReport } from "./shared/extract/reports";
-export {
-  ICON_STATUSES,
-  iconDictionarySchema,
-  iconEntrySchema,
-  iconKeyConventionIssues,
-  iconStatusSchema,
-} from "./shared/dictionary/schema";
-export type { IconDictionary, IconEntry, IconStatus } from "./shared/dictionary/schema";
+export { ICON_STATUSES, iconStatusSchema } from "./shared/dictionary/schema";
+export type { IconStatus } from "./shared/dictionary/schema";
 export {
   ICON_ROLES,
-  LEGACY_ART_IGNORE_ALIASES,
-  LEGACY_SEMANTIC_KEY_ALIASES,
   buildCurioEffectFromIcon,
-  canonicalSemanticKey,
   curioIconKeyOfEffect,
   getIconEffect,
   hasIconEffect,
@@ -145,7 +136,6 @@ export {
   iconEffectsCatalogSchema,
   iconRoleSchema,
   isArtIgnoreKey,
-  legacyIconKindOf,
   loadIconEffectsCatalog,
   requireIconEffect,
   resolveIconDisplay,

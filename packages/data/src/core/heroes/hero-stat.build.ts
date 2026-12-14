@@ -5,7 +5,6 @@ import {
 import { z } from "zod";
 import type { RawFile } from "../../shared/extract/raw";
 import { normalizedIconSchema, verificationSchema } from "../../shared/schema";
-import { canonicalSemanticKey } from "../../shared/dictionary/icon-effects";
 import {
   createGlyphLookup,
   finishVerification,
@@ -167,7 +166,7 @@ export function buildHeroStats(
       const icon = lookup.resolve(iconId);
       const confirmed =
         icon.key !== null &&
-        canonicalSemanticKey(icon.key) === defenceKey &&
+        icon.key === defenceKey &&
         (icon.naming === "confirmed" || icon.naming === "confirmed_rulebook");
       const matches =
         defence?.iconPosition === undefined

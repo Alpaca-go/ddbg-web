@@ -4,7 +4,6 @@ import {
   matchesFortunateArmletPrint,
 } from "../../../../data/src/core/trinkets/trinket-bindings";
 import type { CoreTrinketId } from "../../../../data/src/core/trinkets/trinket-bindings";
-import { canonicalSemanticKey } from "../../../../data/src/shared/dictionary/icon-effects";
 import { nextBattleRoll } from "../../../src/shared/battle/battle-roll";
 import type { PlayMonsterSkillCommand } from "../../../src/shared/battle/battle-monster";
 import { expect, it } from "vitest";
@@ -759,13 +758,11 @@ it.each(["trinket:p001", "trinket:p013"] as const)(
 it("Warrior’s Bracer 录入核对 p013 正面语义图标，缺失、改名、未核实或冲突均拒绝，同义变体接受", () => {
   const { state } = fixture(["trinket:p013"]);
   const bracer = state.battle.trinkets!.cards.find((c) => c.id === "trinket:p013")!;
-  const glyph = bracer.front_icons.find(
-    (i) => i.key !== null && canonicalSemanticKey(i.key) === "stance_aggressive",
-  )!;
+  const glyph = bracer.front_icons.find((i) => i.key === "stance_aggressive")!;
   const others = bracer.front_icons.filter((i) => i !== glyph);
   for (const front_icons of [
     others,
-    [...others, { ...glyph, key: "stance_defensive_lit" }],
+    [...others, { ...glyph, key: "stance_defensive" }],
     [...others, { ...glyph, status: "needs_review" as const, naming: "unverified" as const }],
     [...bracer.front_icons, glyph],
   ]) {
@@ -984,7 +981,7 @@ it("戒指反面图标漂移在录入时拒绝，未核实状态在掷骰前拒�
         effect_lines: [
           [
             { type: "text" as const, text: "Acc-2 if not in " },
-            { ...glyph, icon: { ...glyph.icon, key: "stance_support_lit" } },
+            { ...glyph, icon: { ...glyph.icon, key: "stance_support" } },
           ],
         ],
       },

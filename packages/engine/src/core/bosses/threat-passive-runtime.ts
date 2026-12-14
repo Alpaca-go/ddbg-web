@@ -1,4 +1,3 @@
-import { canonicalSemanticKey } from "../../../../data/src/shared/dictionary/icon-effects";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { nextBattleRoll } from "../../shared/battle/battle-roll";
@@ -489,13 +488,12 @@ export function confirmedStatusKinds(
   const kinds: StatusKind[] = [];
   for (const icon of icons) {
     if (icon.key === null) return null;
-    const canonical = canonicalSemanticKey(icon.key);
     if (
-      canonical === "shuffle" &&
+      icon.key === "shuffle" &&
       (icon.naming === "confirmed" || icon.naming === "confirmed_rulebook")
     )
       continue;
-    const kind = STATUS_KINDS.find((entry) => canonical === entry);
+    const kind = STATUS_KINDS.find((entry) => icon.key === entry);
     if (!kind || (icon.naming !== "confirmed" && icon.naming !== "confirmed_rulebook")) return null;
     kinds.push(kind);
   }

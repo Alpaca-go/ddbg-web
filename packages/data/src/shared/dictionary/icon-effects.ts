@@ -13,53 +13,6 @@ export const ICON_ROLES = [
   "board_and_rule",
 ] as const;
 
-/** 过渡期旧语义 key 到规范表 A key 的单向映射，待 Stage 5 发布层切完后移除。 */
-export const LEGACY_SEMANTIC_KEY_ALIASES: Readonly<Record<string, string>> = {
-  bleed_resist: "bleed",
-  blight_resist: "blight",
-  debuff_resist: "debuff",
-  shuffle_resist: "shuffle",
-  crit_damage: "damage",
-  loot_token_placement: "loot_token",
-  draw_positive_quirk: "positive_quirk",
-  draw_negative_quirk: "negative_quirk",
-  occupancy_pips_with_area_marker: "occupancy_pips",
-  occupancy_pips_with_high_ground: "occupancy_pips",
-  occupancy_pips_with_high_ground_and_area_marker: "occupancy_pips",
-  stance_aggressive_lit: "stance_aggressive",
-  stance_aggressive_monster_slot: "stance_aggressive",
-  stance_defensive_lit: "stance_defensive",
-  stance_defensive_monster_slot: "stance_defensive",
-  stance_defensive_large_monster: "stance_defensive",
-  stance_defensive_inline: "stance_defensive",
-  stance_ranged_lit: "stance_ranged",
-  stance_ranged_monster_slot: "stance_ranged",
-  stance_ranged_large_monster: "stance_ranged",
-  stance_ranged_inline: "stance_ranged",
-  stance_support_lit: "stance_support",
-  stance_support_monster_slot: "stance_support",
-  stance_support_inline: "stance_support",
-};
-
-/** 过渡期旧 key 到表 A artIgnoreKeys 类别的映射（涵盖暗灯姿态与板块起始部署位）。 */
-export const LEGACY_ART_IGNORE_ALIASES: Readonly<Record<string, string>> = {
-  stance_aggressive_unlit: "stance_unlit",
-  stance_defensive_unlit: "stance_unlit",
-  stance_ranged_unlit: "stance_unlit",
-  stance_support_unlit: "stance_unlit",
-  start_any_defensive: "tile_start_marker",
-  start_hero_aggressive: "tile_start_marker",
-  start_hero_any: "tile_start_marker",
-  start_hero_defensive: "tile_start_marker",
-  start_hero_ranged: "tile_start_marker",
-  start_hero_support: "tile_start_marker",
-  start_monster_aggressive: "tile_start_marker",
-  start_monster_any: "tile_start_marker",
-  start_monster_defensive: "tile_start_marker",
-  start_monster_ranged: "tile_start_marker",
-  start_monster_support: "tile_start_marker",
-};
-
 export const iconRoleSchema = z.enum(ICON_ROLES);
 export type IconRole = z.infer<typeof iconRoleSchema>;
 
@@ -255,19 +208,14 @@ function getArtIgnoreSet(): ReadonlySet<string> {
   return cachedArtIgnore;
 }
 
-/** 将历史合并/更名前的语义 key 规范化到表 A 现行 key。 */
-export function canonicalSemanticKey(key: string): string {
-  return Object.hasOwn(LEGACY_SEMANTIC_KEY_ALIASES, key) ? LEGACY_SEMANTIC_KEY_ALIASES[key]! : key;
-}
-
-/** 按语义 key 严格判断是否为表 A 现行正式词条（不含过渡期旧别名）。 */
+/** 按语义 key 判断是否为表 A 现行正式词条。 */
 export function hasIconEffect(key: string): boolean {
   return getEntryMap().has(key);
 }
 
-/** 按语义 key 查询解释表条目（自动兼容过渡期旧别名）；未登记或已归入美术忽略项时返回 undefined。 */
+/** 按语义 key 查询解释表条目；未登记或已归入美术忽略项时返回 undefined。 */
 export function getIconEffect(key: string): IconEffectEntry | undefined {
-  return getEntryMap().get(canonicalSemanticKey(key));
+  return getEntryMap().get(key);
 }
 
 /** 强制按语义 key 获取解释表条目，供构建器与校验流程使用。 */
@@ -277,12 +225,9 @@ export function requireIconEffect(key: string): IconEffectEntry {
   return entry;
 }
 
-/** 判断语义 key 是否属于应过滤的美术/排版忽略项（含过渡期旧 key 别名）。 */
+/** 判断语义 key 是否属于应过滤的美术/排版忽略项。 */
 export function isArtIgnoreKey(key: string): boolean {
-  const mapped = Object.hasOwn(LEGACY_ART_IGNORE_ALIASES, key)
-    ? LEGACY_ART_IGNORE_ALIASES[key]!
-    : key;
-  return getArtIgnoreSet().has(mapped);
+  return getArtIgnoreSet().has(key);
 }
 
 /** 获取前端或日志展示所需的中英文名称与规则提示。 */
@@ -329,28 +274,4 @@ export function curioIconKeyOfEffect(effect: CurioEffect): string {
     case "rollProvision":
       return "roll_for_provisions";
   }
-}
-
-/** 过渡期将表 A 角色映射回旧版 NormalizedIcon.kind，确保迁移期间发布目录逐字节稳定。 */
-export function legacyIconKindOf(entry: IconEffectEntry): string {
-  if (entry.key === "stress") return "stress";
-  if (entry.key === "disease") return "disease";
-  if (entry.key === "damage" || entry.key === "wound") {
-    return "damage_type";
-  }
-  if (entry.key === "d10" || entry.key === "wild_face") {
-    return "dice_face";
-  }
-  if (entry.effect?.primitive === "apply_status" || entry.effect?.primitive === "shuffle") {
-    return "status";
-  }
-  if (entry.role === "stance") return "position";
-  if (
-    entry.role === "target" &&
-    entry.key.startsWith("target_") &&
-    entry.key !== "target_effects"
-  ) {
-    return "target";
-  }
-  return "other";
 }

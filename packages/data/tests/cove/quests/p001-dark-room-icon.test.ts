@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import additions from "../../../dictionary/print-icon-additions.json";
-import { resolveGlyphEffect } from "../../../src/shared/dictionary/glyph-map";
+import { loadGlyphMap, resolveGlyphEffect } from "../../../src/shared/dictionary/glyph-map";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { roomTokenKindOfGlyph } from "../../../src/shared/quests/quest-footer-icons";
 import { parseCoveQuestDistributionLines } from "../../../src/cove/quests/quest-cards-parse.build";
@@ -19,13 +18,13 @@ const COVE_DARK_HASH = coveRaw.cards.find((c) => c.id === "quest:cove:p001")!.fa
   .iconId;
 
 describe("Cove 任务暗房图标（Kyries 2026-12-03）", () => {
-  it("历史追加表保留印刷指纹，表 B 归入独立表 A 语义 room_dark", () => {
-    const row = additions.find((icon) => icon.iconId === COVE_DARK_HASH);
+  it("表 B 保留印刷指纹并归入独立表 A 语义 room_dark", () => {
+    const row = loadGlyphMap().glyphs.find((icon) => icon.glyph === COVE_DARK_HASH);
     expect(row).toBeDefined();
     expect(row!.rank).toBe(1233);
-    expect(row!.meaning_en).toBe("Dark Room");
-    expect(row!.notes).toContain(`merged_into=${DARK_MERGE_TARGET}`);
-    expect(row!.iconId).not.toBe(DARK_MERGE_TARGET);
+    expect(row!.target).toBe("room_dark");
+    expect(row!.status).toBe("confirmed");
+    expect(row!.glyph).not.toBe(DARK_MERGE_TARGET);
     expect(resolveGlyphEffect(COVE_DARK_HASH)).toMatchObject({
       kind: "semantic",
       effect: { key: "room_dark" },

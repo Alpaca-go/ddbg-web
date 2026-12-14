@@ -3,8 +3,7 @@ import { expect, it } from "vitest";
 import base from "../../../../normalized/extension/weald/pounder_i.json";
 import { verifyWealdPounderPrint } from "../../../../src/weald/bosses/pounder/pounder.build";
 import { wealdPounderContentSchema } from "../../../../src/weald/bosses/pounder/pounder";
-import { createIconLookup } from "../../../../src/shared/icons";
-import { loadIconDictionary } from "../../../../src/shared/dictionary/load";
+import { createGlyphLookup } from "../../../../src/shared/icons";
 import { readDataJson } from "../../../../src/shared/write-files";
 import printed from "../../../../normalized/extension/weald/pounder_higher.json";
 import pool from "../../../../normalized/corebox/monster_pool.json";
@@ -89,7 +88,7 @@ it("Pounder I–III 炮击、Matchman、增援及正反威胁从核准参数印�
       medium,
       abilities,
       cards,
-      createIconLookup(loadIconDictionary()),
+      createGlyphLookup(),
     ),
   ).not.toThrow();
 });

@@ -1,4 +1,3 @@
-import { canonicalSemanticKey } from "../../shared/dictionary/icon-effects";
 import type { RawFile } from "../../shared/extract/raw";
 import type { IconLookup } from "../../shared/icons";
 import { heroDefenceSeparator } from "./hero-attribute-print.build";
@@ -50,7 +49,7 @@ export function buildHigherHeroDefence(
         }
         return (
           key !== null &&
-          canonicalSemanticKey(key) === kind &&
+          key === kind &&
           (naming === "confirmed" || naming === "confirmed_rulebook")
         );
       });

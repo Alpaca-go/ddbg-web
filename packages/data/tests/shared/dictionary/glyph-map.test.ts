@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import overridesFile from "../../../dictionary/glyph-overrides.json";
 import {
   glyphMapSchema,
   loadGlyphMap,
@@ -7,87 +6,34 @@ import {
   resolveGlyphEffect,
 } from "../../../src/shared/dictionary/glyph-map";
 import {
-  LEGACY_ART_IGNORE_ALIASES,
-  canonicalSemanticKey,
   isArtIgnoreKey,
   loadIconEffectsCatalog,
 } from "../../../src/shared/dictionary/icon-effects";
-import { loadIconDictionary } from "../../../src/shared/dictionary/load";
 
-const ROOM_TYPE_BY_MEANING_EN: Readonly<Record<string, string>> = {
-  "Empty Room": "room_empty",
-  "Dark Room": "room_dark",
-  "Curio Room": "room_curio",
-  "Trap Room": "room_trap",
-  "Treasure Room": "room_treasure",
-  "Lair Room": "room_lair",
-  "Objective Room": "room_objective",
-};
-
-describe("glyph-map 构建期印刷哈希归类表（表 B）", () => {
+describe("glyph-map 构建期印刷哈希归类表（表 B 独立真源）", () => {
   const glyphMap = loadGlyphMap();
-  const legacy = loadIconDictionary();
   const effects = loadIconEffectsCatalog();
-  const overridesByGlyph = new Map(overridesFile.overrides.map((entry) => [entry.glyph, entry]));
 
-  it("无损覆盖 v1.8 + additions + 扩展补录全部哈希并准确应用 Stage 3/4 拍板与收敛规则", () => {
-    const extraAdditions = overridesFile.additions ?? [];
-    expect(glyphMap.glyphCount).toBe(legacy.icons.length + extraAdditions.length);
-    expect(glyphMap.glyphs).toHaveLength(1248 + extraAdditions.length);
+  it("表 B 全部 1,268 条哈希均已结案、rank 连续且与表 A 严格闭环", () => {
+    expect(glyphMap.glyphCount).toBe(glyphMap.glyphs.length);
+    expect(glyphMap.glyphs).toHaveLength(1268);
 
     const effectKeys = new Set(effects.entries.map((entry) => entry.key));
-    for (const icon of legacy.icons) {
-      const mapped = resolveGlyph(icon.iconId);
-      expect(mapped, icon.iconId).toBeDefined();
-      expect(mapped!.rank).toBe(icon.rank);
-
-      const override = overridesByGlyph.get(icon.iconId);
-      if (override) {
-        expect(mapped!.target).toBe(override.target);
-        expect(mapped!.status).toBe(override.status);
-        expect(mapped!.source).toBe(override.source);
-        if (override.target === "art_ignore") {
-          expect(mapped!.artCategory).toBe(override.artCategory);
-        }
-        continue;
-      }
-
-      if (icon.key === "bleed_blight") {
-        expect(mapped!.target).toBeNull();
-        expect(mapped!.status).toBe("needs_review");
-        continue;
-      }
-
-      expect(mapped!.status).toBe(icon.status);
-      if (
-        icon.status === "unreviewed" ||
-        icon.status === "unsure" ||
-        icon.status === "needs_review"
-      ) {
-        expect(mapped!.target).toBeNull();
-      } else if (icon.status === "decor" || isArtIgnoreKey(icon.key)) {
-        expect(mapped!.target).toBe("art_ignore");
-        const expectedArt =
-          icon.status === "decor" ? "decor" : (LEGACY_ART_IGNORE_ALIASES[icon.key] ?? icon.key);
-        expect(mapped!.artCategory).toBe(expectedArt);
-      } else if (icon.key === "room_type") {
-        expect(mapped!.target).toBe(ROOM_TYPE_BY_MEANING_EN[icon.meaning_en]);
+    const seen = new Set<string>();
+    for (const [index, entry] of glyphMap.glyphs.entries()) {
+      expect(seen.has(entry.glyph), entry.glyph).toBe(false);
+      seen.add(entry.glyph);
+      expect(entry.rank).toBe(index + 1);
+      expect(entry.target).not.toBeNull();
+      expect(["confirmed", "confirmed_rulebook", "decor"]).toContain(entry.status);
+      if (entry.target === "art_ignore") {
+        expect(entry.artCategory).toBeDefined();
+        expect(isArtIgnoreKey(entry.artCategory!), entry.glyph).toBe(true);
       } else {
-        const expected = canonicalSemanticKey(icon.key);
-        expect(mapped!.target).toBe(expected);
-        expect(effectKeys.has(mapped!.target!)).toBe(true);
+        expect(effectKeys.has(entry.target!), entry.glyph).toBe(true);
+        expect(entry.artCategory).toBeUndefined();
       }
-    }
-
-    for (const added of extraAdditions) {
-      const mapped = resolveGlyph(added.glyph);
-      expect(mapped, added.glyph).toBeDefined();
-      expect(mapped!.target).toBe(added.target);
-      expect(mapped!.status).toBe(added.status);
-      expect(mapped!.source).toBe(added.source);
-      if (added.target === "art_ignore") {
-        expect(mapped!.artCategory).toBe(added.artCategory);
-      }
+      expect(resolveGlyph(entry.glyph)).toEqual(entry);
     }
 
     const unsettled = glyphMap.glyphs.filter((g) => g.target === null);
@@ -95,8 +41,8 @@ describe("glyph-map 构建期印刷哈希归类表（表 B）", () => {
   });
 
   it("resolveGlyphEffect 可一步将哈希解析为表 A 效果条目、美术忽略或未核实状态", () => {
-    const bleedEntry = legacy.icons.find((icon) => icon.key === "bleed")!;
-    const resolvedBleed = resolveGlyphEffect(bleedEntry.iconId);
+    const bleedEntry = glyphMap.glyphs.find((icon) => icon.target === "bleed")!;
+    const resolvedBleed = resolveGlyphEffect(bleedEntry.glyph);
     expect(resolvedBleed.kind).toBe("semantic");
     if (resolvedBleed.kind === "semantic") {
       expect(resolvedBleed.effect.key).toBe("bleed");
@@ -104,22 +50,15 @@ describe("glyph-map 构建期印刷哈希归类表（表 B）", () => {
       expect(resolvedBleed.effect.effect?.primitive).toBe("apply_status");
     }
 
-    const resistEntry = legacy.icons.find((icon) => icon.key === "bleed_resist")!;
-    const resolvedResist = resolveGlyphEffect(resistEntry.iconId);
-    expect(resolvedResist.kind).toBe("semantic");
-    if (resolvedResist.kind === "semantic") {
-      expect(resolvedResist.effect.key).toBe("bleed");
-    }
-
-    const pilferLoot = legacy.icons.find((icon) => icon.rank === 529)!;
-    const resolvedLoot = resolveGlyphEffect(pilferLoot.iconId);
+    const pilferLoot = glyphMap.glyphs.find((icon) => icon.rank === 529)!;
+    const resolvedLoot = resolveGlyphEffect(pilferLoot.glyph);
     expect(resolvedLoot.kind).toBe("semantic");
     if (resolvedLoot.kind === "semantic") {
       expect(resolvedLoot.effect.key).toBe("loot_token");
     }
 
-    const artEntry = legacy.icons.find((icon) => icon.key === "banner_ornament")!;
-    const resolvedArt = resolveGlyphEffect(artEntry.iconId);
+    const artEntry = glyphMap.glyphs.find((icon) => icon.artCategory === "banner_ornament")!;
+    const resolvedArt = resolveGlyphEffect(artEntry.glyph);
     expect(resolvedArt.kind).toBe("art_ignore");
     if (resolvedArt.kind === "art_ignore") {
       expect(resolvedArt.artCategory).toBe("banner_ornament");

@@ -2,8 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import base from "../../../../normalized/extension/weald/hag_i.json";
 import { verifyWealdHagPrint } from "../../../../src/weald/bosses/hag/hag.build";
-import { createIconLookup } from "../../../../src/shared/icons";
-import { loadIconDictionary } from "../../../../src/shared/dictionary/load";
+import { createGlyphLookup } from "../../../../src/shared/icons";
 import { readDataJson } from "../../../../src/shared/write-files";
 import printed from "../../../../normalized/extension/weald/hag_higher.json";
 import { wealdHagHigherContentSchema } from "../../../../src/weald/bosses/hag/hag-higher";
@@ -33,7 +32,7 @@ describe("Hag II／III 印刷目录", () => {
         raw("monster_large"),
         raw("boss_ability"),
         cards,
-        createIconLookup(loadIconDictionary()),
+        createGlyphLookup(),
       ),
     ).not.toThrow();
   });

@@ -78,15 +78,20 @@ def review(raw, print_root, output):
             doc.close()
     nav = " · ".join(f"<a href='#{cat}'>{cat}</a>" for cat in raw)
     dictionary_dir = ROOT / "packages/data/dictionary"
-    dictionary = json.loads((dictionary_dir / "icon-dictionary-v1.8.json").read_text(encoding="utf-8"))
-    additions = json.loads((dictionary_dir / "print-icon-additions.json").read_text(encoding="utf-8"))
-    entries = {entry["iconId"]: entry for entry in dictionary["icons"] + additions}
+    glyph_map = json.loads((dictionary_dir / "glyph-map.json").read_text(encoding="utf-8"))
+    effects = json.loads((dictionary_dir / "icon-effects.json").read_text(encoding="utf-8"))
+    display_by_key = {entry["key"]: entry["display"]["zh"] for entry in effects["entries"]}
+    entries = {entry["glyph"]: entry for entry in glyph_map["glyphs"]}
     icon_sections = ["<h2 id='icons'>图标待核对</h2><p>仅显示非 decor 聚类。"
-                     "同 ID 的词典条目也须对照图像核实，不自动批准；未列出的 decor 仍须逐卡检查。</p>"]
+                     "同 ID 的表 B 条目也须对照图像核实，不自动批准；未列出的 decor 仍须逐卡检查。</p>"]
     for iid, (filename, card_id, face_name, page_no) in sorted(icons.items()):
         entry = entries.get(iid)
-        candidate = (f"词典同 ID（待核对）：{entry.get('status')} / {entry.get('key')} / "
-                     f"{entry.get('meaning_zh')}" if entry else "词典无同 ID 条目，待命名")
+        if entry:
+            target = entry.get("artCategory") if entry.get("target") == "art_ignore" else entry.get("target")
+            zh = display_by_key.get(target, "美术忽略" if entry.get("target") == "art_ignore" else "")
+            candidate = f"表 B 同 ID（待核对）：{entry.get('status')} / {target} / {zh}"
+        else:
+            candidate = "表 B 无同 ID 条目，待命名"
         icon_sections.append(
             f"<article><h3>{iid}</h3><img src='{filename}' style='max-height:128px'>"
             f"<p>{html.escape(candidate)}</p><p>{card_id} · {face_name} · PDF p{page_no}</p></article>"

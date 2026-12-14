@@ -1,4 +1,3 @@
-import { canonicalSemanticKey } from "../dictionary/icon-effects";
 import { statusKindSchema } from "../schema";
 import type {
   NormalizedMonsterLargeCard,
@@ -37,12 +36,11 @@ function readIcons(icons: readonly DefenceIcon[]): {
   let shuffle = false;
   for (const icon of icons) {
     if (!NAMED.has(icon.naming) || icon.key === null) return null;
-    const canonical = canonicalSemanticKey(icon.key);
-    if (canonical === "shuffle") {
+    if (icon.key === "shuffle") {
       shuffle = true;
       continue;
     }
-    const kind = KINDS.find((entry) => canonical === entry);
+    const kind = KINDS.find((entry) => icon.key === entry);
     if (!kind) return null;
     kinds.push(kind);
   }

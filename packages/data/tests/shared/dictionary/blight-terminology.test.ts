@@ -1,19 +1,13 @@
-import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { iconDictionarySchema } from "../../../src/shared/dictionary/schema";
+import {
+  loadIconEffectsCatalog,
+  requireIconEffect,
+} from "../../../src/shared/dictionary/icon-effects";
 
-it("Blight 图标的中文统一为腐蚀，英文标识保持不变", () => {
-  const dictionary = iconDictionarySchema.parse(
-    JSON.parse(
-      readFileSync(
-        new URL("../../../dictionary/icon-dictionary-v1.8.json", import.meta.url),
-        "utf8",
-      ),
-    ),
-  );
-  const icons = dictionary.icons.filter((icon) =>
-    icon.meaning_en?.toLowerCase().includes("blight"),
-  );
-  expect(icons.length).toBeGreaterThan(0);
-  for (const icon of icons) expect(icon.meaning_zh).toContain("腐蚀");
+it("Blight 图标的中文统一为腐蚀，英文标识保持不变且全表不含旧译名", () => {
+  const blight = requireIconEffect("blight");
+  expect(blight.display.en).toBe("Blight");
+  expect(blight.display.zh).toBe("腐蚀");
+  expect(blight.display.summaryZh).toContain("腐蚀");
+  expect(JSON.stringify(loadIconEffectsCatalog())).not.toContain("\u67af\u840e");
 });

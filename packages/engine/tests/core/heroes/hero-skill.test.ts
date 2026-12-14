@@ -6,8 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import { createRng, resolveHeroSkill, rollD10 } from "../../../src/index";
 import { heroSkillIdForPage } from "../../../../data/src/core/heroes/hero-registry";
-import { createIconLookup, resolveLines } from "../../../../data/src/shared/icons";
-import { iconDictionarySchema } from "../../../../data/src/shared/dictionary/schema";
+import { createGlyphLookup, resolveLines } from "../../../../data/src/shared/icons";
 import type { HeroSkillCardView, HeroSkillResolution, SkillCombatState } from "../../../src/index";
 
 const DATA_DIR = path.resolve(
@@ -58,13 +57,7 @@ if (!("schema" in file) || file.schema !== "ddbg-normalized-v2") {
 const rawSkills = JSON.parse(
   readFileSync(path.join(DATA_DIR, "../../extract/corebox/parsed/hero_skill.json"), "utf8"),
 ) as { cards: { id: string; effect_lines_raw: string[] }[] };
-const legacyIcons = createIconLookup(
-  iconDictionarySchema.parse(
-    JSON.parse(
-      readFileSync(path.join(DATA_DIR, "../../dictionary/icon-dictionary-v1.8.json"), "utf8"),
-    ),
-  ),
-);
+const legacyIcons = createGlyphLookup();
 const cards = new Map<string, FixtureCard>();
 for (const entry of file.cards) {
   if (!isFixtureCard(entry)) throw new Error("英雄技能卡形状对不上");

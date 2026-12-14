@@ -1,6 +1,6 @@
 import { HERO_PRINT_SOURCES } from "./print-sources";
 import { resolveGlyphEffect } from "../../../shared/dictionary/glyph-map";
-import { canonicalSemanticKey, isArtIgnoreKey } from "../../../shared/dictionary/icon-effects";
+import { isArtIgnoreKey } from "../../../shared/dictionary/icon-effects";
 import { fillStatusPrint } from "./status-print";
 import { parseAnnotatedHeroSkillCard } from "../../../shared/schema";
 import type { NormalizedHeroSkillCard, Segment } from "../../../shared/schema";
@@ -79,8 +79,7 @@ function correctionIcon(
     const matchesResolved =
       resolved === null ||
       resolved.kind === "unverified" ||
-      (resolved.kind === "semantic" &&
-        resolved.effect.key === canonicalSemanticKey(ref.expectKey)) ||
+      (resolved.kind === "semantic" && resolved.effect.key === ref.expectKey) ||
       (resolved.kind === "art_ignore" && resolved.artCategory === ref.expectKey);
     if (
       segment?.type !== "icon" ||

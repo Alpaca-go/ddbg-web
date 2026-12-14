@@ -203,7 +203,7 @@
       - 4 条 `*_resist` 合并回 `bleed`/`blight`/`debuff`/`shuffle`（移除 `resist` 角色，保留 6 类角色）；`crit_damage` 合并回 `damage`；`bleed_blight` 拆回 `bleed`（`r280`）与 `blight`（`r342`）；`room_type` 拆为 7 条独立 `room_*`；`loot_token_placement` 更名为 `loot_token`；怪癖收敛为 `quirk` / `positive_quirk` / `negative_quirk`；
       - 3 条 `occupancy_pips_with_*` 合并回 `occupancy_pips`；`stance` 32 条收敛为 **4 条通用姿态**（`stance_aggressive` / `stance_defensive` / `stance_ranged` / `stance_support`），暗灯 `stance_*_unlit` 归 `art_ignore:stance_unlit`，11 条板块起始位 `start_*` 归 `art_ignore:tile_start_marker`；
       - `damage_or_heal_combined_marker`（治疗图底图碎片）、3 条怪物姿态栏边框、`token_colour`、`level_badge`、`skill_number`、`room_number`、`value_badge`、`location` 与 `room_minimap_art` 全部移入 `artIgnoreKeys`；
-    - [glyph-overrides.json](../../packages/data/dictionary/glyph-overrides.json) 共收录 **141 条** Stage 3 人工拍板，重新生成表 B `glyph-map.json` 后全仓 **1,248 / 1,248 条印刷哈希 100% 归类完成（未审项清零至 0）**，并在 [glyph-map.test.ts](../../packages/data/tests/shared/dictionary/glyph-map.test.ts) 锁定 `unsettled === 0` 门禁。
+    - [glyph-overrides.json](../archive/dictionary/glyph-overrides.json) 共收录 **141 条** Stage 3 人工拍板，重新生成表 B `glyph-map.json` 后全仓 **1,248 / 1,248 条印刷哈希 100% 归类完成（未审项清零至 0）**，并在 [glyph-map.test.ts](../../packages/data/tests/shared/dictionary/glyph-map.test.ts) 锁定 `unsettled === 0` 门禁。
   - **Stage 4A 已完成（2026-12-14）**：
     - 在 [printed-row.ts](../../packages/data/src/shared/curios/printed-row.ts) 新增共享的 `extractCurioEffectIcons`、`assertCurioIconMatchesEffect`、`resolveCurioEffectFromGlyph`；
     - Weald、Cove、Warrens 三包 `curio.build.ts` 与核心 `approved-resolve-icons.build.ts` 已全面清除 `printIcon` / `printSourceIcon` / `hasPrintIconMeaning`，改由表 B + 表 A 语义驱动（Cove Curio 64 行直接由表 B 哈希归类 → 表 A 效果表动态实例化），重生成 `print-icon-index.json` 瘦身掉 55+ 条无用来源定位器。
@@ -212,11 +212,11 @@
     - [core/rooms/stygian-rooms.build.ts](../../packages/data/src/core/rooms/stygian-rooms.build.ts) 与 [weald/rooms/stygian-rooms.build.ts](../../packages/data/src/weald/rooms/stygian-rooms.build.ts) 移除全部 `printLine` / `{extract:...}`，改为经表 B `resolveGlyphEffect` 渲染可读语义文本并校验；
     - 同步更新 [icon-expansion.test.ts](../../packages/data/tests/shared/dictionary/icon-expansion.test.ts)、[trinket-metadata.build.test.ts](../../packages/data/tests/core/trinkets/trinket-metadata.build.test.ts) 与 [battle-attack-trinkets.test.ts](../../packages/engine/tests/shared/battle/battle-attack-trinkets.test.ts)，锁定“拒绝语义漂移/未核实、接受同义印刷变体”的新契约。
   - **Stage 4C 已完成（2026-12-14）**：
-    - 在 [glyph-overrides.json](../../packages/data/dictionary/glyph-overrides.json) 与 [build-glyph-map.mjs](../../tools/pipeline/scripts/build-glyph-map.mjs) 补录 16 条 Weald/Warrens 任务卡扩展哈希（房间代币、数量角标、补给、等级徽章与地点标识）并将任务专用 `r167` 升格为 `room_empty`，表 B 总计 1,264 条且未审项保持 0；
+    - 在 [glyph-overrides.json](../archive/dictionary/glyph-overrides.json) 与 [build-glyph-map.mjs](../../tools/pipeline/scripts/build-glyph-map.mjs) 补录 16 条 Weald/Warrens 任务卡扩展哈希（房间代币、数量角标、补给、等级徽章与地点标识）并将任务专用 `r167` 升格为 `room_empty`，表 B 总计 1,264 条且未审项保持 0；
     - 新增共享模块 [quest-footer-icons.ts](../../packages/data/src/shared/quests/quest-footer-icons.ts)，统一由表 B → 表 A 7 条 `room_*` 语义驱动 4 包任务卡的等级行校验、底栏房间分布解析与规则行语义渲染；
     - 全面清除 Weald / Cove / Warrens 任务构建器与 [runtime-quest-flags.ts](../../packages/data/src/cove/quests/runtime-quest-flags.ts) 中的 `printIcon` / `printSourceIcon` / `printLine` 与分包哈希表（`COVE_UNCLEAN_BY_QUEST` 改为语义 `effectKey: "blight"`），并清净重生成 Cove `quest_cards.json` / `higher_quests.json`（移除 `distribution.source` 中的硬编码哈希串）与 `print-icon-index.json`。
   - **Stage 4D 已完成（2026-12-14）**：
-    - 在 [glyph-overrides.json](../../packages/data/dictionary/glyph-overrides.json) 补录 Uca Major 扩展流血抗性哈希（`8caa75b6bb` → `bleed`），表 B 总计 1,265 条且未审项保持 0；
+    - 在 [glyph-overrides.json](../archive/dictionary/glyph-overrides.json) 补录 Uca Major 扩展流血抗性哈希（`8caa75b6bb` → `bleed`），表 B 总计 1,265 条且未审项保持 0；
     - 清除 Corebox 怪物池（[monster-pool.build.ts](../../packages/data/src/core/monsters/monster-pool.build.ts)、[darkest-monster-pool.build.ts](../../packages/data/src/core/monsters/darkest-monster-pool.build.ts)）与 Cove 怪物体系（[monster-profiles.ts](../../packages/data/src/cove/monsters/monster-profiles.ts)、[monster-attack-print.build.ts](../../packages/data/src/cove/monsters/monster-attack-print.build.ts)、[monster-print.build.ts](../../packages/data/src/cove/monsters/monster-print.build.ts)、[cove-compatibility.ts](../../packages/data/src/shared/monsters/cove-compatibility.ts)）中的全部 `printIcon` / `printSourceIcon` 与 55 处印刷哈希签名，全面改为表 B → 表 A 可读语义签名与防御集合核对，并重生成 Cove `monster_medium.json` / `monster_large.json` 与 `print-icon-index.json`；
     - 清理 8 处跨怪物/英雄/引擎的旧 `*_resist` 特判分支，统一经 `canonicalSemanticKey` 收敛至表 A 核心语义，并同步 5 个 Boss 单元测试（全仓 `monsters/` 与 `bosses/` 零 `printIcon` / `printSourceIcon` / `printLine`）。
   - **Stage 4E 已完成（2026-12-14）**：
@@ -227,7 +227,7 @@
     - 对齐 Cove 的无哈希板块几何模型，移除 Weald（12 面 + 3 份 Boss 板块）、Warrens（12 面）与 Corebox Ruins（1–13 号板块）在 `deployment.markers`、`specialRegions`、`printedMarkers`、`printedLoot` 中的全部冗余 `iconId` 哈希，并改用语义文本断言重构 Ruins 10–13 号 Boss 房来源与标签校验；
     - 全仓 `weald/tiles`、`warrens/tiles`、`cove/tiles` 及 `core/tiles/ruins-*` 源码与测试已实现零 `printIcon` / `printSourceIcon` / `printLine`，清净重生成三包 `room_tile_geometry.json` 与 `print-icon-index.json`。
   - **Stage 4F-2 已完成（2026-12-14）**：
-    - 在 [glyph-overrides.json](../../packages/data/dictionary/glyph-overrides.json) 补录 3 条已核实的核心地牢板块哈希（高地 `78197bdba8` → `high_ground`、圣殿骑士尖刺 `6e67687564` → `area_d10_marker`、巨囊紫星 `9454efcf19` → `area_d10_marker`），表 B 总计 1,268 条且未审项保持 0；
+    - 在 [glyph-overrides.json](../archive/dictionary/glyph-overrides.json) 补录 3 条已核实的核心地牢板块哈希（高地 `78197bdba8` → `high_ground`、圣殿骑士尖刺 `6e67687564` → `area_d10_marker`、巨囊紫星 `9454efcf19` → `area_d10_marker`），表 B 总计 1,268 条且未审项保持 0；
     - 在 [tile-semantic-text.ts](../../packages/data/src/shared/tiles/tile-semantic-text.ts) 补齐 `hasEffectLineIcons` 与 `countTileSemanticIcons`，并完成 `core/tiles/darkest-01..12` 全部 16 个源码文件与 12 个测试文件的语义驱动迁移，同时精简 [room-tile.build.ts](../../packages/data/src/core/tiles/room-tile.build.ts) 过渡判断；
     - 清净重生成 [corebox/room_tile_geometry.json](../../packages/data/normalized/corebox/room_tile_geometry.json) 与 `print-icon-index.json`；至此 **全仓 `packages/data/src`、`packages/engine/src` 与 `apps/web/src` 实现零 `print-icons.ts` 引用**。
   - **Stage 4G 已完成（2026-12-14，Stage 4 全阶段收官）**：
