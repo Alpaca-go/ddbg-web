@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { printIcon, printSourceIcon } from "../../shared/print-icons";
 import { iconIdSchema } from "../../shared/extract/common";
 
 /** 几何数据不是可用卡池；未命名图标只保留 ID，不补含义或数值。 */
@@ -38,7 +37,6 @@ export const ritualChamberSchema = z
           .array(
             z.strictObject({
               areaId: z.string().min(1),
-              iconId: iconIdSchema,
               semantic: z.enum(["hero_support_start", "monster_support_start", "cornered"]),
               status: z.enum(["provisional", "confirmed"]),
             }),
@@ -89,20 +87,17 @@ export const ritualChamberSchema = z
     if (tile.deployment?.markers.some((marker) => !ids.has(marker.areaId)))
       ctx.addIssue({ code: "custom", message: "部署标记引用未知区域" });
     const placements = new Set([
-      `C:${printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25")}:hero_support_start`,
-      `D:${printIcon("stance_support_monster_slot", 216)}:monster_support_start`,
-      `C:${printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:3")}:cornered`,
-      `H:${printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:3")}:cornered`,
+      "C:hero_support_start",
+      "D:monster_support_start",
+      "C:cornered",
+      "H:cornered",
     ]);
     if (
       tile.deployment &&
-      (new Set(
-        tile.deployment.markers.map(
-          (marker) => `${marker.areaId}:${marker.iconId}:${marker.semantic}`,
-        ),
-      ).size !== 4 ||
+      (new Set(tile.deployment.markers.map((marker) => `${marker.areaId}:${marker.semantic}`))
+        .size !== 4 ||
         tile.deployment.markers.some(
-          (marker) => !placements.has(`${marker.areaId}:${marker.iconId}:${marker.semantic}`),
+          (marker) => !placements.has(`${marker.areaId}:${marker.semantic}`),
         ))
     )
       ctx.addIssue({ code: "custom", message: "已核准标记限定放置漂移" });

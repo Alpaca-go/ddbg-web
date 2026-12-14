@@ -1,4 +1,3 @@
-import { printSourceIcon } from "../../shared/print-icons";
 import { edges, numberedAreas, approvedTile } from "./ruins-room-tile-geometry.build";
 
 export const ruins07RoomTile = approvedTile({
@@ -18,7 +17,6 @@ export const ruins07RoomTile = approvedTile({
   specialRegions: [
     {
       areaId: "A4",
-      iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p004:front:18"),
       effect: "ancestorGlory",
       printedText:
         "Ancestor's Glory: Heroes standing here are immune to Blight, Bleed, Debuff, Stun, Mark and Shuffle. Remove any of these Conditions if already applied.",

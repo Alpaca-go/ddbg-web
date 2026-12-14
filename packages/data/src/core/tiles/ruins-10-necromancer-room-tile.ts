@@ -1,4 +1,3 @@
-import { printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import { iconIdSchema } from "../../shared/extract/common";
 import { ROOM_FRONT } from "../rooms/room";
@@ -37,7 +36,6 @@ const tileShape = z.strictObject({
     markers: z.array(
       z.strictObject({
         areaId: z.string(),
-        iconId: iconIdSchema,
         semantic: z.string(),
         status: z.literal("confirmed"),
       }),
@@ -86,32 +84,12 @@ export const approvedNecromancerRoom = tileShape.parse({
     monsters: { aggressive: "A" },
     lootAreas: [],
     markers: [
-      [
-        "G",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:54"),
-        "hero_aggressive_start",
-      ],
-      [
-        "G",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:26"),
-        "hero_defensive_start",
-      ],
-      [
-        "G",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:53"),
-        "hero_ranged_start",
-      ],
-      [
-        "G",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
-        "hero_support_start",
-      ],
-      [
-        "A",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:55"),
-        "monster_aggressive_start",
-      ],
-    ].map(([areaId, iconId, semantic]) => ({ areaId, iconId, semantic, status: "confirmed" })),
+      ["G", "hero_aggressive_start"],
+      ["G", "hero_defensive_start"],
+      ["G", "hero_ranged_start"],
+      ["G", "hero_support_start"],
+      ["A", "monster_aggressive_start"],
+    ].map(([areaId, semantic]) => ({ areaId, semantic, status: "confirmed" })),
   },
   areas: [3, 4, 3, 4, 3, 2, 4, 2].map((capacity, i) => ({
     id: String.fromCharCode(65 + i),

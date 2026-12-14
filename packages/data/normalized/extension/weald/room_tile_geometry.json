@@ -37,55 +37,46 @@
     "markers": [
      {
       "areaId": "G",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "G",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "G",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "G",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "F",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "A",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "B",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "E",
-      "iconId": "f9f205b9e1",
       "semantic": "loot_chest",
       "status": "confirmed"
      }
@@ -218,7 +209,6 @@
    "specialRegions": [
     {
      "areaId": "C",
-     "iconId": "ea307609d9",
      "effect": "toxicMushrooms",
      "status": "confirmed",
      "printedText": "Toxic Mushrooms: 怪物攻击该区域英雄未命中时，仅该区域所有英雄 1 腐蚀 2t",
@@ -226,7 +216,6 @@
     },
     {
      "areaId": "E",
-     "iconId": "ea307609d9",
      "effect": "toxicMushrooms",
      "status": "confirmed",
      "printedText": "Toxic Mushrooms: 怪物攻击该区域英雄未命中时，仅该区域所有英雄 1 腐蚀 2t",
@@ -234,7 +223,6 @@
     },
     {
      "areaId": "F",
-     "iconId": "ea307609d9",
      "effect": "toxicMushrooms",
      "status": "confirmed",
      "printedText": "Toxic Mushrooms: 怪物攻击该区域英雄未命中时，仅该区域所有英雄 1 腐蚀 2t",
@@ -242,7 +230,6 @@
     },
     {
      "areaId": "G",
-     "iconId": "ea307609d9",
      "effect": "toxicMushrooms",
      "status": "confirmed",
      "printedText": "Toxic Mushrooms: 怪物攻击该区域英雄未命中时，仅该区域所有英雄 1 腐蚀 2t",
@@ -287,55 +274,46 @@
     "markers": [
      {
       "areaId": "E",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "E",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "E",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "E",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "G",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "I",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "G",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "F",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "f9f205b9e1",
       "semantic": "loot_chest",
       "status": "confirmed"
      }
@@ -516,73 +494,61 @@
     "markers": [
      {
       "areaId": "C",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "F",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "J",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "J",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "H",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "G",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "B",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "E",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "A",
-      "iconId": "f9f205b9e1",
       "semantic": "loot_chest",
       "status": "confirmed"
      },
      {
       "areaId": "D",
-      "iconId": "f9f205b9e1",
       "semantic": "loot_chest",
       "status": "confirmed"
      },
      {
       "areaId": "I",
-      "iconId": "f9f205b9e1",
       "semantic": "loot_chest",
       "status": "confirmed"
      },
      {
       "areaId": "K",
-      "iconId": "f9f205b9e1",
       "semantic": "loot_chest",
       "status": "confirmed"
      }
@@ -786,55 +752,46 @@
     "markers": [
      {
       "areaId": "G",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "F",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "A",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "I",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "H",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "B",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "D",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "D",
-      "iconId": "f9f205b9e1",
       "semantic": "loot_chest",
       "status": "confirmed"
      }
@@ -966,7 +923,6 @@
    "specialRegions": [
     {
      "areaId": "D",
-     "iconId": "ea307609d9",
      "effect": "precious",
      "status": "confirmed",
      "printedText": "Precious: 怪物在 D 结束回合时其他怪物增益 2t ×2",
@@ -1015,61 +971,51 @@
     "markers": [
      {
       "areaId": "F",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "H",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "G",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "E",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "A",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "G",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "B",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "B",
-      "iconId": "f9f205b9e1",
       "semantic": "loot_chest",
       "status": "confirmed"
      },
      {
       "areaId": "D",
-      "iconId": "f9f205b9e1",
       "semantic": "loot_chest",
       "status": "confirmed"
      }
@@ -1252,7 +1198,6 @@
    "specialRegions": [
     {
      "areaId": "B",
-     "iconId": "ea307609d9",
      "effect": "poisonousRoots",
      "status": "confirmed",
      "printedText": "Poisonous Roots: 英雄在该区域结束回合受到 2 腐蚀 2t",
@@ -1260,7 +1205,6 @@
     },
     {
      "areaId": "D",
-     "iconId": "ea307609d9",
      "effect": "poisonousRoots",
      "status": "confirmed",
      "printedText": "Poisonous Roots: 英雄在该区域结束回合受到 2 腐蚀 2t",
@@ -1268,7 +1212,6 @@
     },
     {
      "areaId": "E",
-     "iconId": "ea307609d9",
      "effect": "poisonousRoots",
      "status": "confirmed",
      "printedText": "Poisonous Roots: 英雄在该区域结束回合受到 2 腐蚀 2t",
@@ -1276,7 +1219,6 @@
     },
     {
      "areaId": "G",
-     "iconId": "ea307609d9",
      "effect": "poisonousRoots",
      "status": "confirmed",
      "printedText": "Poisonous Roots: 英雄在该区域结束回合受到 2 腐蚀 2t",
@@ -1323,55 +1265,46 @@
     "markers": [
      {
       "areaId": "G",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "A",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "H",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "D",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "F",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "E",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "B",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "H",
-      "iconId": "f9f205b9e1",
       "semantic": "loot_chest",
       "status": "confirmed"
      }
@@ -1538,61 +1471,51 @@
     "markers": [
      {
       "areaId": "F",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "G",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "F",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "E",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "D",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "A",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "B",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "A",
-      "iconId": "f9f205b9e1",
       "semantic": "loot_chest",
       "status": "confirmed"
      },
      {
       "areaId": "B",
-      "iconId": "f9f205b9e1",
       "semantic": "loot_chest",
       "status": "confirmed"
      }
@@ -1817,61 +1740,51 @@
     "markers": [
      {
       "areaId": "I",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "I",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "G",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "H",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "H",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "D",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "D",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "A",
-      "iconId": "f9f205b9e1",
       "semantic": "loot_chest",
       "status": "confirmed"
      },
      {
       "areaId": "B",
-      "iconId": "f9f205b9e1",
       "semantic": "loot_chest",
       "status": "confirmed"
      }
@@ -2064,55 +1977,46 @@
     "markers": [
      {
       "areaId": "A",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "A",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "E",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "D",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "G",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "B",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "B",
-      "iconId": "f9f205b9e1",
       "semantic": "loot_chest",
       "status": "confirmed"
      }
@@ -2222,7 +2126,6 @@
    "specialRegions": [
     {
      "areaId": "B",
-     "iconId": "41c31d63d8",
      "effect": "clearingHere",
      "status": "confirmed",
      "printedText": "Clearing: 英雄在 B 结束回合恢复 1 压力；怪物在 B 结束回合随机移除一个宝箱",
@@ -2230,7 +2133,6 @@
     },
     {
      "areaId": "B",
-     "iconId": "41c31d63d8",
      "effect": "clearingOurs",
      "status": "confirmed",
      "printedText": "Ours!: 英雄拾取宝箱时所有怪物减益 1t、增益 2t（不限于 B）",
@@ -2276,49 +2178,41 @@
     "markers": [
      {
       "areaId": "A",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "I",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "J",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "J",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "B",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "B",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "F",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "F",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      }
@@ -2728,49 +2622,41 @@
     "markers": [
      {
       "areaId": "K",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "J",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "L",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "J",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "B",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "D",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "I",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      }

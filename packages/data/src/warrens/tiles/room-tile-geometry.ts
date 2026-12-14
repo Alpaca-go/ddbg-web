@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { iconIdSchema } from "../../shared/extract/common";
 
 export const WARRENS_TILES_FRONT =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_04_EN_WARRENS/DD_WARRENS_TILES_FRONT.pdf";
@@ -27,7 +26,6 @@ const deploymentSchema = z.strictObject({
   markers: z.array(
     z.strictObject({
       areaId: z.string(),
-      iconId: iconIdSchema,
       semantic: z.string(),
       status: z.literal("confirmed"),
     }),
@@ -75,7 +73,6 @@ export const warrensRoomTileSchema = z
     specialRegions: z.array(
       z.strictObject({
         areaId: z.string(),
-        iconId: iconIdSchema,
         effect: warrensPrintedStarEffectSchema,
         status: z.literal("confirmed"),
         printedText: z.string(),

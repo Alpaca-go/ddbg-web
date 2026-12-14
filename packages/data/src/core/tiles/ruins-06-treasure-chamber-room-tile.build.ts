@@ -1,4 +1,3 @@
-import { printSourceIcon } from "../../shared/print-icons";
 import { edges, numberedAreas, approvedTile } from "./ruins-room-tile-geometry.build";
 
 export const ruins06RoomTile = approvedTile({
@@ -18,13 +17,11 @@ export const ruins06RoomTile = approvedTile({
   specialRegions: [
     {
       areaId: "T5",
-      iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p004:front:18"),
       effect: "lootTheChest",
       printedText: "Loot the Chest: Spend 2 actions here to draw a Trinket. Once per battle.",
     },
     {
       areaId: "T6",
-      iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p004:front:18"),
       effect: "hideAndHeal",
       printedText:
         "Hide and Heal: If there are no Monsters in this Area, spend 1 action here and suffer Stress +2 to remove all Wounds.",

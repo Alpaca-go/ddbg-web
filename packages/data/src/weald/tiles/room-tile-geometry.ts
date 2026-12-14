@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { iconIdSchema } from "../../shared/extract/common";
 
 export const WEALD_TILES_FRONT =
   "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_WEALD_TILES_FRONT.pdf";
@@ -34,7 +33,6 @@ const deploymentSchema = z.strictObject({
   markers: z.array(
     z.strictObject({
       areaId: z.string(),
-      iconId: iconIdSchema,
       semantic: z.string(),
       status: z.literal("confirmed"),
     }),
@@ -82,7 +80,6 @@ export const wealdRoomTileBaseSchema = z
     specialRegions: z.array(
       z.strictObject({
         areaId: z.string(),
-        iconId: iconIdSchema,
         effect: wealdSpecialEffectSchema,
         status: z.literal("confirmed"),
         printedText: z.string(),

@@ -1,4 +1,3 @@
-import { printIcon } from "../../shared/print-icons";
 import { placements, edges } from "./ruins-room-tile-geometry.build";
 import { ruinsRoomTileShape } from "./ruins-room-tile";
 
@@ -26,7 +25,6 @@ export const ruins03RoomTile = ruinsRoomTileShape.parse({
   specialRegions: [
     {
       areaId: "G",
-      iconId: printIcon("area_marker", 435),
       effect: "healingWaters",
       status: "confirmed",
       printedText: "Healing Waters: Heroes ending their turn here heal 3.",

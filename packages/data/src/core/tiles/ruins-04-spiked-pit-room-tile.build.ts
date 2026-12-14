@@ -1,4 +1,3 @@
-import { printSourceIcon } from "../../shared/print-icons";
 import { edges, numberedAreas, approvedTile } from "./ruins-room-tile-geometry.build";
 
 export const ruins04RoomTile = approvedTile({
@@ -34,13 +33,11 @@ export const ruins04RoomTile = approvedTile({
   specialRegions: [
     {
       areaId: "S5",
-      iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:3"),
       effect: "circleOfPower",
       printedText: "Circle of Power: Monsters ending their turn here heal 4.",
     },
     ...["S8", "S9"].map((areaId) => ({
       areaId,
-      iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:3"),
       effect: "spikedPit" as const,
       printedText:
         "Spiked Pit: Heroes and Monsters that are Shuffled or standing here at the end of their turn take Damage 3 and suffer Bleed 1 / 3t.",

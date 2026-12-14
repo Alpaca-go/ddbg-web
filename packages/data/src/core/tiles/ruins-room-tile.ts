@@ -29,7 +29,6 @@ export const ruinsRoomTileShape = z.strictObject({
     markers: z.array(
       z.strictObject({
         areaId: z.string(),
-        iconId: iconIdSchema,
         semantic: z.string(),
         status: z.literal("confirmed"),
       }),
@@ -38,7 +37,6 @@ export const ruinsRoomTileShape = z.strictObject({
   specialRegions: z.array(
     z.strictObject({
       areaId: z.string(),
-      iconId: iconIdSchema,
       effect: z.enum([
         "healingWaters",
         "stressfulDarkness",

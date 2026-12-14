@@ -1,6 +1,6 @@
-import { printIcon, printSourceIcon } from "../../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { resolveGlyphEffect } from "../../../src/shared/dictionary/glyph-map";
 import geometry from "../../../normalized/corebox/room_tile_geometry.json";
 import rooms from "../../../normalized/corebox/room.json";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
@@ -108,41 +108,30 @@ it("Room p12来源与无额外卡文记录漂移拒绝", () => {
   }
 });
 
-it("Tile BACK p7来源、编号、三宝箱与八姿态图标缺失拒绝", () => {
-  for (const kind of [
-    "page",
-    "file",
-    "number",
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:20"),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:19"),
-    printIcon("stance_support_monster_slot", 216),
-    printIcon("stance_ranged_monster_slot", 808),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:38"),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:54"),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:55"),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:53"),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:26"),
-  ]) {
+it("Tile BACK p7来源、编号、三宝箱缺失或图标清空拒绝", () => {
+  for (const kind of ["page", "file", "number", "loot", "icons"] as const) {
     const source = raw("dungeon_tile"),
       face = source.cards.find((c) => c.id === "dungeon_tile:p007")!.faces.back!;
     if (kind === "page") face.page = 5;
     else if (kind === "file") face.file = "wrong.pdf";
     else if (kind === "number") face.spans = face.spans.filter((s) => s.t !== "12");
-    else face.icons = face.icons.filter((i) => i.iconId !== kind);
+    else if (kind === "loot") {
+      face.icons = face.icons.filter((i) => {
+        const resolved = resolveGlyphEffect(i.iconId);
+        return !(resolved.kind === "semantic" && resolved.effect.key === "loot_token");
+      });
+    } else face.icons = [];
     expect(() => buildRoomTileGeometry(source)).toThrow();
   }
 });
 
 it("拒绝单个宝箱或叹号丢失，不能合并三个标记", () => {
-  for (const iconId of [
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:20"),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:19"),
-  ]) {
-    const source = raw("dungeon_tile");
-    const face = source.cards.find((c) => c.id === "dungeon_tile:p007")!.faces.back!;
-    const index = face.icons.findIndex((i) => i.iconId === iconId);
-    face.icons.splice(index, 1);
-    expect(() => buildRoomTileGeometry(source)).toThrow();
-  }
+  const source = raw("dungeon_tile");
+  const face = source.cards.find((c) => c.id === "dungeon_tile:p007")!.faces.back!;
+  const index = face.icons.findIndex((i) => {
+    const resolved = resolveGlyphEffect(i.iconId);
+    return resolved.kind === "semantic" && resolved.effect.key === "loot_token";
+  });
+  face.icons.splice(index, 1);
+  expect(() => buildRoomTileGeometry(source)).toThrow();
 });

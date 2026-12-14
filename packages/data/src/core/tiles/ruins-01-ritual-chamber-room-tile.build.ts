@@ -1,5 +1,4 @@
 import { ritualChamberSchema } from "./ruins-01-ritual-chamber-room-tile";
-import { printIcon, printSourceIcon } from "../../shared/print-icons";
 
 /** Kyries 2026-10-10 批准核对表，E-F 黑墙不相邻；只有这一面。 */
 export const approvedRoomTileGeometry = ritualChamberSchema.parse({
@@ -18,30 +17,10 @@ export const approvedRoomTileGeometry = ritualChamberSchema.parse({
     monsters: { aggressive: "J", defensive: "D", support: "D", ranged: "F" },
     lootAreas: ["C", "H"],
     markers: [
-      {
-        areaId: "C",
-        iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
-        semantic: "hero_support_start",
-        status: "confirmed",
-      },
-      {
-        areaId: "D",
-        iconId: printIcon("stance_support_monster_slot", 216),
-        semantic: "monster_support_start",
-        status: "confirmed",
-      },
-      {
-        areaId: "C",
-        iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:3"),
-        semantic: "cornered",
-        status: "confirmed",
-      },
-      {
-        areaId: "H",
-        iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:3"),
-        semantic: "cornered",
-        status: "confirmed",
-      },
+      { areaId: "C", semantic: "hero_support_start", status: "confirmed" },
+      { areaId: "D", semantic: "monster_support_start", status: "confirmed" },
+      { areaId: "C", semantic: "cornered", status: "confirmed" },
+      { areaId: "H", semantic: "cornered", status: "confirmed" },
     ],
   },
   areas: [

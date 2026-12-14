@@ -1,4 +1,3 @@
-import { printIcon, printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import { iconIdSchema } from "../../shared/extract/common";
 import { ROOM_FRONT } from "../rooms/room";
@@ -37,7 +36,6 @@ const tileShape = z.strictObject({
     markers: z.array(
       z.strictObject({
         areaId: z.string(),
-        iconId: iconIdSchema,
         semantic: z.string(),
         status: z.literal("confirmed"),
       }),
@@ -86,39 +84,15 @@ export const approvedFanaticRoom = tileShape.parse({
     monsters: { aggressive: "B", defensive: "B", ranged: "E", support: "E" },
     lootAreas: [],
     markers: [
-      [
-        "H",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:54"),
-        "hero_aggressive_start",
-      ],
-      [
-        "A",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:26"),
-        "hero_defensive_start",
-      ],
-      [
-        "H",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:53"),
-        "hero_ranged_start",
-      ],
-      [
-        "C",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
-        "hero_support_start",
-      ],
-      [
-        "B",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:55"),
-        "monster_aggressive_start",
-      ],
-      [
-        "B",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:38"),
-        "monster_defensive_start",
-      ],
-      ["E", printIcon("stance_ranged_monster_slot", 808), "monster_ranged_start"],
-      ["E", printIcon("stance_support_monster_slot", 216), "monster_support_start"],
-    ].map(([areaId, iconId, semantic]) => ({ areaId, iconId, semantic, status: "confirmed" })),
+      ["H", "hero_aggressive_start"],
+      ["A", "hero_defensive_start"],
+      ["H", "hero_ranged_start"],
+      ["C", "hero_support_start"],
+      ["B", "monster_aggressive_start"],
+      ["B", "monster_defensive_start"],
+      ["E", "monster_ranged_start"],
+      ["E", "monster_support_start"],
+    ].map(([areaId, semantic]) => ({ areaId, semantic, status: "confirmed" })),
   },
   areas: [3, 3, 3, 4, 3, 4, 3, 3, 3].map((capacity, i) => ({
     id: String.fromCharCode(65 + i),

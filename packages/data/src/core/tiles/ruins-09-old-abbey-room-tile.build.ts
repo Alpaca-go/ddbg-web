@@ -1,4 +1,3 @@
-import { printSourceIcon } from "../../shared/print-icons";
 import { edges, numberedAreas, approvedTile } from "./ruins-room-tile-geometry.build";
 
 export const ruins09RoomTile = approvedTile({
@@ -29,7 +28,6 @@ export const ruins09RoomTile = approvedTile({
   ],
   specialRegions: ["O1", "O5"].map((areaId) => ({
     areaId,
-    iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:3"),
     effect: "feelingThePresence" as const,
     printedText:
       "Feeling the Presence: Heroes ending their turn here suffer Stress +1 per Negative Quirk and heal 1 / Hero Level per Positive Quirk.",

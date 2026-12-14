@@ -1,4 +1,3 @@
-import { printSourceIcon } from "../../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import geometry from "../../../normalized/corebox/room_tile_geometry.json";
@@ -103,24 +102,19 @@ it("Room p11来源与无额外卡文记录漂移拒绝", () => {
   }
 });
 
-it("Tile FRONT p6来源、编号与五姿态图标缺失拒绝", () => {
-  for (const kind of [
-    "page",
-    "file",
-    "number",
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p006:front:14"),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:54"),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:55"),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:53"),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:26"),
-  ]) {
+it("Tile FRONT p6来源、编号、橙色标记缺失或图标清空拒绝", () => {
+  for (const kind of ["page", "file", "number", "marker", "icons"] as const) {
     const source = raw("dungeon_tile"),
       face = source.cards.find((c) => c.id === "dungeon_tile:p006")!.faces.front;
     if (kind === "page") face.page = 5;
     else if (kind === "file") face.file = "wrong.pdf";
     else if (kind === "number") face.spans = face.spans.filter((s) => s.t !== "11");
-    else face.icons = face.icons.filter((i) => i.iconId !== kind);
+    else if (kind === "marker") {
+      const markerId = face.lines
+        .map((l) => l.text.match(/^\{icon:([a-f0-9]{10})\}\s+1-2$/)?.[1])
+        .find(Boolean)!;
+      face.icons = face.icons.filter((i) => i.iconId !== markerId);
+    } else face.icons = [];
     expect(() => buildRoomTileGeometry(source)).toThrow();
   }
 });

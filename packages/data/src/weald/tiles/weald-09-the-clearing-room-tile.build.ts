@@ -1,10 +1,5 @@
-import { printSourceIcon } from "../../shared/print-icons";
 import { edges, areas, tile } from "./room-tile-geometry-helpers.build";
 import { WEALD_TILES_FRONT } from "./room-tile-geometry";
-
-const GREEN_STAR = printSourceIcon(
-  "extension/weald/raw/monster_medium.json:monster_medium:weald:p012:front:26",
-);
 
 export const weald09RoomTile = tile({
   id: "room_tile:weald:09",
@@ -33,7 +28,6 @@ export const weald09RoomTile = tile({
   specialRegions: [
     {
       areaId: "B",
-      iconId: GREEN_STAR,
       effect: "clearingHere",
       status: "confirmed",
       printedText: "Clearing: 英雄在 B 结束回合恢复 1 压力；怪物在 B 结束回合随机移除一个宝箱",
@@ -41,7 +35,6 @@ export const weald09RoomTile = tile({
     },
     {
       areaId: "B",
-      iconId: GREEN_STAR,
       effect: "clearingOurs",
       status: "confirmed",
       printedText: "Ours!: 英雄拾取宝箱时所有怪物减益 1t、增益 2t（不限于 B）",

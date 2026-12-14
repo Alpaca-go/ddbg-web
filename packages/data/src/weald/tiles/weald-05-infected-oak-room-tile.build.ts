@@ -1,4 +1,4 @@
-import { edges, areas, tile, ORANGE_STAR } from "./room-tile-geometry-helpers.build";
+import { edges, areas, tile } from "./room-tile-geometry-helpers.build";
 import { WEALD_TILES_FRONT } from "./room-tile-geometry";
 
 export const weald05RoomTile = tile({
@@ -32,7 +32,6 @@ export const weald05RoomTile = tile({
   zeroCapacityAreas: ["I"],
   specialRegions: ["B", "D", "E", "G"].map((areaId) => ({
     areaId,
-    iconId: ORANGE_STAR,
     effect: "poisonousRoots" as const,
     status: "confirmed" as const,
     printedText: "Poisonous Roots: 英雄在该区域结束回合受到 2 腐蚀 2t",

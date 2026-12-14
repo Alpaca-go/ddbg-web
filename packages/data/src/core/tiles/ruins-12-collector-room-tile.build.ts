@@ -1,86 +1,47 @@
-import { printLine, printSourceIcon } from "../../shared/print-icons";
+import { resolveGlyphEffect } from "../../shared/dictionary/glyph-map";
 import type { RawFile } from "../../shared/extract/raw";
+import { renderTileSemanticLine, stripIconTokens } from "../../shared/tiles/tile-semantic-text";
 import { ROOM_FRONT } from "../rooms/room";
-const approvedRoomLines = [
-  printLine("{print:location@96} 12—Collector Room"),
-  printLine("{print:occupancy_pips@79}"),
-  printLine("{print:occupancy_limit@91} 12"),
-  printLine("{extract:corebox/raw/room.json:room:p012:front:6}"),
-  printLine("{print:start_monster_support@364}"),
-  printLine("{print:start_hero_ranged@88} {print:start_any_defensive@132}"),
-  printLine("{extract:corebox/raw/room.json:room:p012:front:6}"),
-  printLine("{print:occupancy_pips@100}"),
-  printLine("{print:start_monster_ranged@105}"),
-  printLine("{print:start_monster_aggressive@107}"),
-  printLine("{print:occupancy_pips@100}"),
-  printLine("{print:occupancy_pips@100}"),
-  printLine("{print:occupancy_pips@46}"),
-  printLine(
-    "{print:loot_token_placement@65} ! {print:loot_token_placement@65} ! {print:loot_token_placement@65} !",
-  ),
-  printLine("{print:start_monster_defensive@142}"),
-  printLine("{print:start_hero_any@127} {print:start_hero_aggressive@184}"),
-  "BOSS",
-];
+
 export function assertCollectorRoomSource(rooms: RawFile): void {
   const cards = rooms.cards.filter((c) => c.id === "room:p012");
   const card = cards[0];
+  const lines = card?.faces.front.lines.map((l) => l.text) ?? [];
+  const middle = lines.slice(1, -1);
   if (
     rooms.category !== "room" ||
     cards.length !== 1 ||
     card?.source_set !== "base" ||
     card.faces.front.file !== ROOM_FRONT ||
     card.faces.front.page !== 12 ||
-    JSON.stringify(card.faces.front.lines.map((l) => l.text)) !== JSON.stringify(approvedRoomLines)
+    renderTileSemanticLine(lines[0] ?? "") !== "{location} 12—Collector Room" ||
+    lines.at(-1) !== "BOSS" ||
+    !middle.some((l) => renderTileSemanticLine(l) === "{occupancy_limit} 12") ||
+    !middle.some(
+      (l) => renderTileSemanticLine(l) === "{loot_token} ! {loot_token} ! {loot_token} !",
+    ) ||
+    middle.some((l) => !["", "12", "! ! !"].includes(stripIconTokens(l)))
   )
     throw new Error("Collector Room p12来源或无额外卡文记录漂移");
 }
-const approvedTileLines = [
-  printLine(
-    "{extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:5} {extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:7} {extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:5}",
-  ),
-  printLine("{print:occupancy_limit@91} 12"),
-  printLine("{extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:5}"),
-  printLine("{extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:5}"),
-  printLine("{print:stance_support_monster_slot@216}"),
-  printLine(
-    "{extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:53} {extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:26}",
-  ),
-  printLine("{extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:16}"),
-  printLine(
-    "{extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:5} {extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:5}",
-  ),
-  printLine("{extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:16}"),
-  printLine("{extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:24}"),
-  printLine("{extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:5}"),
-  printLine("{extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:5}"),
-  printLine("{print:stance_ranged_monster_slot@808}"),
-  printLine("{extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:55}"),
-  printLine("{extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:24}"),
-  printLine("{extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:16}"),
-  printLine(
-    "{extract:corebox/raw/dungeon_tile.json:dungeon_tile:p006:back:4} {extract:corebox/raw/dungeon_tile.json:dungeon_tile:p005:back:32}",
-  ),
-  printLine("{extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:24}"),
-  printLine("{extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:24}"),
-  printLine("{extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:16}"),
-  printLine(
-    "{extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:20} {extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:19} ! {extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:20} {extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:19} ! {extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:20} {extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:19} !",
-  ),
-  printLine("{extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:38}"),
-  printLine(
-    "{extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25} {extract:corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:54}",
-  ),
-];
+
 export function assertCollectorTileLabels(raw: RawFile): void {
   const face = raw.cards.find((c) => c.id === "dungeon_tile:p007")?.faces.back;
+  if (!face) throw new Error("收藏家三宝箱、叹号与印刷编号漂移");
+  const lines = face.lines.map((l) => l.text);
+  const lootIcons = face.icons.filter((i) => {
+    const resolved = resolveGlyphEffect(i.iconId);
+    return resolved.kind === "semantic" && resolved.effect.key === "loot_token";
+  });
   if (
-    !face ||
-    JSON.stringify(face.lines.map((l) => l.text)) !== JSON.stringify(approvedTileLines) ||
-    [
-      printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:20"),
-      printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:19"),
-    ].some((id) => face.icons.filter((i) => i.iconId === id).length !== 3)
+    !lines.some((l) => renderTileSemanticLine(l) === "{occupancy_limit} 12") ||
+    !lines.some(
+      (l) =>
+        renderTileSemanticLine(l) ===
+        "{loot_token} {loot_token} ! {loot_token} {loot_token} ! {loot_token} {loot_token} !",
+    ) ||
+    lootIcons.length !== 6 ||
+    lines.some((l) => !["", "12", "! ! !"].includes(stripIconTokens(l)))
   )
     throw new Error("收藏家三宝箱、叹号与印刷编号漂移");
 }

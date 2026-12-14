@@ -9,9 +9,12 @@ import {
   assertWealdRoomsPackIsolated,
   buildWealdRoomTiles,
 } from "../../../src/weald/tiles/room-tile-geometry.build";
+import { writeNormalizedWealdRooms } from "../../../src/weald/write";
 
 const read = (file: string): unknown =>
   JSON.parse(readFileSync(new URL(`../../../${file}`, import.meta.url), "utf8")) as unknown;
+
+if (process.env.WRITE_NORMALIZED === "1") writeNormalizedWealdRooms();
 
 const builtTiles = buildWealdRoomTiles();
 

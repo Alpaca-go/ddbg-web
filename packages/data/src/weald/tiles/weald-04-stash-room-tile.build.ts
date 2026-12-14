@@ -1,4 +1,4 @@
-import { edges, areas, tile, ORANGE_STAR } from "./room-tile-geometry-helpers.build";
+import { edges, areas, tile } from "./room-tile-geometry-helpers.build";
 import { WEALD_TILES_BACK } from "./room-tile-geometry";
 
 export const weald04RoomTile = tile({
@@ -33,7 +33,6 @@ export const weald04RoomTile = tile({
   specialRegions: [
     {
       areaId: "D",
-      iconId: ORANGE_STAR,
       effect: "precious",
       status: "confirmed",
       printedText: "Precious: 怪物在 D 结束回合时其他怪物增益 2t ×2",

@@ -1,4 +1,3 @@
-import { printSourceIcon } from "../../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
@@ -155,7 +154,7 @@ describe("获批 Ritual Chamber 几何", () => {
         unresolvedMarkers: [
           {
             areaId: "C",
-            iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:3"),
+            iconId: "0".repeat(10),
             semantic: "guessed",
           },
         ],
@@ -185,7 +184,6 @@ describe("获批 Ritual Chamber 几何", () => {
       specialRegions: [
         {
           areaId: "H",
-          iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:3"),
           effect: "unholyAura",
           status: "confirmed",
           runtimeReady: true,
@@ -212,13 +210,11 @@ describe("获批 Ritual Chamber 几何", () => {
         .sort(),
     ).toEqual(["C-H", "F-D", "F-H"]);
     expect(tile.deployment!.markers.every((m) => m.status === "confirmed")).toBe(true);
-    // 同 hash 的 Ritual 星形继续是 Cornered；本面不使用这项运行时语义。
     expect(
-      file.tiles[0]!.deployment!.markers.filter(
-        (m) =>
-          m.iconId === printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:3"),
-      ).map((m) => m.semantic),
-    ).toEqual(["cornered", "cornered"]);
+      file.tiles[0]!.deployment!.markers.filter((m) => m.semantic === "cornered").map(
+        (m) => m.areaId,
+      ),
+    ).toEqual(["C", "H"]);
   });
 
   it("完整禁疗运行时开放后锁定本面，不套用 Cornered", () => {
@@ -258,10 +254,7 @@ describe("获批 Ritual Chamber 几何", () => {
         copy.cards[1]!.faces.back!.spans = copy.cards[1]!.faces.front.spans;
       },
       (copy: typeof raw) => {
-        copy.cards[1]!.faces.back!.icons = copy.cards[1]!.faces.back!.icons.filter(
-          (i) =>
-            i.iconId !== printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:3"),
-        );
+        copy.cards[1]!.faces.back!.icons = [];
       },
     ]) {
       const copy = structuredClone(raw);

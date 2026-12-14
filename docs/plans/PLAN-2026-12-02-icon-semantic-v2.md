@@ -222,4 +222,8 @@
   - **Stage 4E 已完成（2026-12-14）**：
     - [bounty-statuses.ts](../../packages/data/src/core/heroes/annotations/bounty-statuses.ts) 与 [patch-helpers.ts](../../packages/data/src/core/heroes/annotations/patch-helpers.ts) 移除 `hasPrintIconMeaning`，改为经表 B `resolveGlyphEffect` 与表 A `canonicalSemanticKey` 核对英雄注解图标语义；
     - 同步清理 9 个英雄数据测试文件（`h16-shieldbreaker`、`bounty-hunter-stat`、`core-trio-stat`、`grave-occultist-stat*`、`hero-bounty-statuses`、`hero-higher-defence`、`hero-stat`、`plague-doctor-stat`）中的全部 `printIcon` / `printSourceIcon` / `printLine`，全仓 `heroes/` 源码与测试实现零旧印刷图标辅助引用，并重生成 `print-icon-index.json`。
-- **下一步**：启动 **Stage 4F**（迁移 `tiles` 构建器——`core/tiles` 35 文件 + 扩展 3 文件至表 A + 表 B 语义驱动）。
+  - **Stage 4F-1 已完成（2026-12-14）**：
+    - 新增共享模块 [tile-semantic-text.ts](../../packages/data/src/shared/tiles/tile-semantic-text.ts)（基于表 B `resolveGlyphEffect` 提供 `renderTileSemanticLine` 与 `stripIconTokens`）；
+    - 对齐 Cove 的无哈希板块几何模型，移除 Weald（12 面 + 3 份 Boss 板块）、Warrens（12 面）与 Corebox Ruins（1–13 号板块）在 `deployment.markers`、`specialRegions`、`printedMarkers`、`printedLoot` 中的全部冗余 `iconId` 哈希，并改用语义文本断言重构 Ruins 10–13 号 Boss 房来源与标签校验；
+    - 全仓 `weald/tiles`、`warrens/tiles`、`cove/tiles` 及 `core/tiles/ruins-*` 源码与测试已实现零 `printIcon` / `printSourceIcon` / `printLine`，清净重生成三包 `room_tile_geometry.json` 与 `print-icon-index.json`。
+- **下一步**：启动 **Stage 4F-2**（迁移 `core/tiles/darkest-01..12` 房间板块构建器与测试至表 A + 表 B 语义驱动）。

@@ -1,4 +1,3 @@
-import { printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import { iconIdSchema } from "../../shared/extract/common";
 import { ROOM_FRONT } from "../rooms/room";
@@ -32,9 +31,6 @@ const tileShape = z.strictObject({
   printedMarkers: z.array(
     z.strictObject({
       areaId: z.string(),
-      iconId: z.literal(
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p006:front:14"),
-      ),
       color: z.literal("orange"),
       printedRange: z.string(),
       status: z.literal("confirmed"),
@@ -48,7 +44,6 @@ const tileShape = z.strictObject({
     markers: z.array(
       z.strictObject({
         areaId: z.string(),
-        iconId: iconIdSchema,
         semantic: z.string(),
         status: z.literal("confirmed"),
       }),
@@ -92,62 +87,14 @@ export const approvedProphetRoom = tileShape.parse({
   effectSource: { roomId: "room:ruins:11", file: ROOM_FRONT, page: 11 },
   specialRegions: [],
   printedMarkers: [
-    {
-      areaId: "A",
-      iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p006:front:14"),
-      color: "orange",
-      printedRange: "1-2",
-      status: "confirmed",
-    },
-    {
-      areaId: "B",
-      iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p006:front:14"),
-      color: "orange",
-      printedRange: "3",
-      status: "confirmed",
-    },
-    {
-      areaId: "C",
-      iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p006:front:14"),
-      color: "orange",
-      printedRange: "4",
-      status: "confirmed",
-    },
-    {
-      areaId: "D",
-      iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p006:front:14"),
-      color: "orange",
-      printedRange: "5",
-      status: "confirmed",
-    },
-    {
-      areaId: "E",
-      iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p006:front:14"),
-      color: "orange",
-      printedRange: "6",
-      status: "confirmed",
-    },
-    {
-      areaId: "F",
-      iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p006:front:14"),
-      color: "orange",
-      printedRange: "7-8",
-      status: "confirmed",
-    },
-    {
-      areaId: "G",
-      iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p006:front:14"),
-      color: "orange",
-      printedRange: "9",
-      status: "confirmed",
-    },
-    {
-      areaId: "H",
-      iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p006:front:14"),
-      color: "orange",
-      printedRange: "10",
-      status: "confirmed",
-    },
+    { areaId: "A", color: "orange", printedRange: "1-2", status: "confirmed" },
+    { areaId: "B", color: "orange", printedRange: "3", status: "confirmed" },
+    { areaId: "C", color: "orange", printedRange: "4", status: "confirmed" },
+    { areaId: "D", color: "orange", printedRange: "5", status: "confirmed" },
+    { areaId: "E", color: "orange", printedRange: "6", status: "confirmed" },
+    { areaId: "F", color: "orange", printedRange: "7-8", status: "confirmed" },
+    { areaId: "G", color: "orange", printedRange: "9", status: "confirmed" },
+    { areaId: "H", color: "orange", printedRange: "10", status: "confirmed" },
   ],
   deployment: {
     printReview: "verified",
@@ -155,32 +102,12 @@ export const approvedProphetRoom = tileShape.parse({
     monsters: { aggressive: "E" },
     lootAreas: [],
     markers: [
-      [
-        "C",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:54"),
-        "hero_aggressive_start",
-      ],
-      [
-        "H",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:26"),
-        "hero_defensive_start",
-      ],
-      [
-        "H",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:53"),
-        "hero_ranged_start",
-      ],
-      [
-        "D",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
-        "hero_support_start",
-      ],
-      [
-        "E",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:55"),
-        "monster_aggressive_start",
-      ],
-    ].map(([areaId, iconId, semantic]) => ({ areaId, iconId, semantic, status: "confirmed" })),
+      ["C", "hero_aggressive_start"],
+      ["H", "hero_defensive_start"],
+      ["H", "hero_ranged_start"],
+      ["D", "hero_support_start"],
+      ["E", "monster_aggressive_start"],
+    ].map(([areaId, semantic]) => ({ areaId, semantic, status: "confirmed" })),
   },
   areas: [4, 3, 3, 3, 3, 4, 3, 3].map((capacity, i) => ({
     id: String.fromCharCode(65 + i),

@@ -1,23 +1,5 @@
-import { printIcon, printSourceIcon } from "../../shared/print-icons";
 import { ruinsRoomTileShape, type ApprovedRuinsRoomTile } from "./ruins-room-tile";
 
-const markerIds = {
-  hero_aggressive_start: printSourceIcon(
-    "corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:54",
-  ),
-  hero_defensive_start: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:26"),
-  hero_ranged_start: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:53"),
-  hero_support_start: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
-  monster_aggressive_start: printSourceIcon(
-    "corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:55",
-  ),
-  monster_defensive_start: printSourceIcon(
-    "corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:38",
-  ),
-  monster_ranged_start: printIcon("stance_ranged_monster_slot", 808),
-  monster_support_start: printIcon("stance_support_monster_slot", 216),
-  loot_chest: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:20"),
-} as const;
 export function placements(
   heroes: ApprovedRuinsRoomTile["deployment"]["heroes"],
   monsters: ApprovedRuinsRoomTile["deployment"]["monsters"],
@@ -25,19 +7,14 @@ export function placements(
 ) {
   return [
     ...(["hero", "monster"] as const).flatMap((side) =>
-      (["aggressive", "defensive", "ranged", "support"] as const).map((s) => {
-        const semantic = `${side}_${s}_start` as keyof typeof markerIds;
-        return {
-          areaId: (side === "hero" ? heroes : monsters)[s],
-          iconId: markerIds[semantic],
-          semantic,
-          status: "confirmed" as const,
-        };
-      }),
+      (["aggressive", "defensive", "ranged", "support"] as const).map((s) => ({
+        areaId: (side === "hero" ? heroes : monsters)[s],
+        semantic: `${side}_${s}_start`,
+        status: "confirmed" as const,
+      })),
     ),
     ...loot.map((areaId) => ({
       areaId,
-      iconId: markerIds.loot_chest,
       semantic: "loot_chest",
       status: "confirmed" as const,
     })),

@@ -142,49 +142,41 @@
       "markers": [
         {
           "areaId": "K",
-          "iconId": "7b8c742c86",
           "semantic": "hero_aggressive_start",
           "status": "confirmed"
         },
         {
           "areaId": "J",
-          "iconId": "1a71d94723",
           "semantic": "hero_defensive_start",
           "status": "confirmed"
         },
         {
           "areaId": "L",
-          "iconId": "7ab26866fc",
           "semantic": "hero_ranged_start",
           "status": "confirmed"
         },
         {
           "areaId": "J",
-          "iconId": "39d6ddf024",
           "semantic": "hero_support_start",
           "status": "confirmed"
         },
         {
           "areaId": "B",
-          "iconId": "8787ebb1b2",
           "semantic": "monster_aggressive_start",
           "status": "confirmed"
         },
         {
           "areaId": "D",
-          "iconId": "1f26dc63eb",
           "semantic": "monster_defensive_start",
           "status": "confirmed"
         },
         {
           "areaId": "I",
-          "iconId": "643d396fef",
           "semantic": "monster_ranged_start",
           "status": "confirmed"
         },
         {
           "areaId": "C",
-          "iconId": "293f170eab",
           "semantic": "monster_support_start",
           "status": "confirmed"
         }

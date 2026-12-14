@@ -35,55 +35,46 @@
         "markers": [
           {
             "areaId": "F",
-            "iconId": "90da148d08",
             "semantic": "hero_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "H",
-            "iconId": "544755f56d",
             "semantic": "hero_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "H",
-            "iconId": "67c08f463c",
             "semantic": "hero_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "F",
-            "iconId": "ec5b6362c8",
             "semantic": "hero_support_start",
             "status": "confirmed"
           },
           {
             "areaId": "A",
-            "iconId": "2ce1cd4d1b",
             "semantic": "monster_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "B",
-            "iconId": "7eeaf1ad74",
             "semantic": "monster_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "D",
-            "iconId": "643d396fef",
             "semantic": "monster_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "D",
-            "iconId": "293f170eab",
             "semantic": "monster_support_start",
             "status": "confirmed"
           },
           {
             "areaId": "G",
-            "iconId": "7e288c22e5",
             "semantic": "loot_chest",
             "status": "confirmed"
           }
@@ -179,7 +170,6 @@
       "specialRegions": [
         {
           "areaId": "A",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
@@ -187,7 +177,6 @@
         },
         {
           "areaId": "B",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
@@ -195,7 +184,6 @@
         },
         {
           "areaId": "D",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
@@ -238,55 +226,46 @@
         "markers": [
           {
             "areaId": "I",
-            "iconId": "90da148d08",
             "semantic": "hero_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "I",
-            "iconId": "544755f56d",
             "semantic": "hero_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "K",
-            "iconId": "67c08f463c",
             "semantic": "hero_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "I",
-            "iconId": "ec5b6362c8",
             "semantic": "hero_support_start",
             "status": "confirmed"
           },
           {
             "areaId": "D",
-            "iconId": "2ce1cd4d1b",
             "semantic": "monster_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "D",
-            "iconId": "7eeaf1ad74",
             "semantic": "monster_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "B",
-            "iconId": "643d396fef",
             "semantic": "monster_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "A",
-            "iconId": "293f170eab",
             "semantic": "monster_support_start",
             "status": "confirmed"
           },
           {
             "areaId": "C",
-            "iconId": "7e288c22e5",
             "semantic": "loot_chest",
             "status": "confirmed"
           }
@@ -445,7 +424,6 @@
       "specialRegions": [
         {
           "areaId": "E",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
@@ -453,7 +431,6 @@
         },
         {
           "areaId": "F",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
@@ -461,7 +438,6 @@
         },
         {
           "areaId": "G",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
@@ -469,7 +445,6 @@
         },
         {
           "areaId": "J",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
@@ -512,55 +487,46 @@
         "markers": [
           {
             "areaId": "A",
-            "iconId": "90da148d08",
             "semantic": "hero_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "J",
-            "iconId": "544755f56d",
             "semantic": "hero_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "A",
-            "iconId": "67c08f463c",
             "semantic": "hero_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "J",
-            "iconId": "ec5b6362c8",
             "semantic": "hero_support_start",
             "status": "confirmed"
           },
           {
             "areaId": "I",
-            "iconId": "2ce1cd4d1b",
             "semantic": "monster_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "E",
-            "iconId": "7eeaf1ad74",
             "semantic": "monster_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "H",
-            "iconId": "643d396fef",
             "semantic": "monster_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "F",
-            "iconId": "293f170eab",
             "semantic": "monster_support_start",
             "status": "confirmed"
           },
           {
             "areaId": "B",
-            "iconId": "7e288c22e5",
             "semantic": "loot_chest",
             "status": "confirmed"
           }
@@ -707,7 +673,6 @@
       "specialRegions": [
         {
           "areaId": "C",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
@@ -750,61 +715,51 @@
         "markers": [
           {
             "areaId": "A",
-            "iconId": "90da148d08",
             "semantic": "hero_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "A",
-            "iconId": "544755f56d",
             "semantic": "hero_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "J",
-            "iconId": "67c08f463c",
             "semantic": "hero_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "L",
-            "iconId": "ec5b6362c8",
             "semantic": "hero_support_start",
             "status": "confirmed"
           },
           {
             "areaId": "K",
-            "iconId": "2ce1cd4d1b",
             "semantic": "monster_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "F",
-            "iconId": "7eeaf1ad74",
             "semantic": "monster_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "F",
-            "iconId": "643d396fef",
             "semantic": "monster_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "H",
-            "iconId": "293f170eab",
             "semantic": "monster_support_start",
             "status": "confirmed"
           },
           {
             "areaId": "C",
-            "iconId": "7e288c22e5",
             "semantic": "loot_chest",
             "status": "confirmed"
           },
           {
             "areaId": "D",
-            "iconId": "7e288c22e5",
             "semantic": "loot_chest",
             "status": "confirmed"
           }
@@ -974,7 +929,6 @@
       "specialRegions": [
         {
           "areaId": "G",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
@@ -1017,49 +971,41 @@
         "markers": [
           {
             "areaId": "I",
-            "iconId": "90da148d08",
             "semantic": "hero_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "I",
-            "iconId": "544755f56d",
             "semantic": "hero_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "I",
-            "iconId": "67c08f463c",
             "semantic": "hero_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "I",
-            "iconId": "ec5b6362c8",
             "semantic": "hero_support_start",
             "status": "confirmed"
           },
           {
             "areaId": "E",
-            "iconId": "2ce1cd4d1b",
             "semantic": "monster_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "F",
-            "iconId": "7eeaf1ad74",
             "semantic": "monster_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "A",
-            "iconId": "643d396fef",
             "semantic": "monster_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "C",
-            "iconId": "293f170eab",
             "semantic": "monster_support_start",
             "status": "confirmed"
           }
@@ -1178,7 +1124,6 @@
       "specialRegions": [
         {
           "areaId": "B",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
@@ -1186,7 +1131,6 @@
         },
         {
           "areaId": "B",
-          "iconId": "41c31d63d8",
           "effect": "printedGreenStar",
           "status": "confirmed",
           "printedText": "印刷绿星，未见区上字母；房间卡效果绑定待确认",
@@ -1194,7 +1138,6 @@
         },
         {
           "areaId": "D",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
@@ -1237,67 +1180,56 @@
         "markers": [
           {
             "areaId": "H",
-            "iconId": "90da148d08",
             "semantic": "hero_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "H",
-            "iconId": "544755f56d",
             "semantic": "hero_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "H",
-            "iconId": "67c08f463c",
             "semantic": "hero_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "H",
-            "iconId": "ec5b6362c8",
             "semantic": "hero_support_start",
             "status": "confirmed"
           },
           {
             "areaId": "D",
-            "iconId": "2ce1cd4d1b",
             "semantic": "monster_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "F",
-            "iconId": "7eeaf1ad74",
             "semantic": "monster_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "B",
-            "iconId": "643d396fef",
             "semantic": "monster_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "G",
-            "iconId": "293f170eab",
             "semantic": "monster_support_start",
             "status": "confirmed"
           },
           {
             "areaId": "A",
-            "iconId": "7e288c22e5",
             "semantic": "loot_chest",
             "status": "confirmed"
           },
           {
             "areaId": "C",
-            "iconId": "7e288c22e5",
             "semantic": "loot_chest",
             "status": "confirmed"
           },
           {
             "areaId": "I",
-            "iconId": "7e288c22e5",
             "semantic": "loot_chest",
             "status": "confirmed"
           }
@@ -1404,7 +1336,6 @@
       "specialRegions": [
         {
           "areaId": "D",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
@@ -1412,7 +1343,6 @@
         },
         {
           "areaId": "F",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
@@ -1420,7 +1350,6 @@
         },
         {
           "areaId": "G",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
@@ -1428,7 +1357,6 @@
         },
         {
           "areaId": "I",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
@@ -1471,67 +1399,56 @@
         "markers": [
           {
             "areaId": "H",
-            "iconId": "90da148d08",
             "semantic": "hero_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "G",
-            "iconId": "544755f56d",
             "semantic": "hero_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "G",
-            "iconId": "67c08f463c",
             "semantic": "hero_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "G",
-            "iconId": "ec5b6362c8",
             "semantic": "hero_support_start",
             "status": "confirmed"
           },
           {
             "areaId": "D",
-            "iconId": "2ce1cd4d1b",
             "semantic": "monster_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "I",
-            "iconId": "7eeaf1ad74",
             "semantic": "monster_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "A",
-            "iconId": "643d396fef",
             "semantic": "monster_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "C",
-            "iconId": "293f170eab",
             "semantic": "monster_support_start",
             "status": "confirmed"
           },
           {
             "areaId": "C",
-            "iconId": "7e288c22e5",
             "semantic": "loot_chest",
             "status": "confirmed"
           },
           {
             "areaId": "F",
-            "iconId": "7e288c22e5",
             "semantic": "loot_chest",
             "status": "confirmed"
           },
           {
             "areaId": "H",
-            "iconId": "7e288c22e5",
             "semantic": "loot_chest",
             "status": "confirmed"
           }
@@ -1650,7 +1567,6 @@
       "specialRegions": [
         {
           "areaId": "A",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
@@ -1658,7 +1574,6 @@
         },
         {
           "areaId": "C",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
@@ -1666,7 +1581,6 @@
         },
         {
           "areaId": "D",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
@@ -1674,7 +1588,6 @@
         },
         {
           "areaId": "I",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
@@ -1717,61 +1630,51 @@
         "markers": [
           {
             "areaId": "F",
-            "iconId": "90da148d08",
             "semantic": "hero_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "B",
-            "iconId": "544755f56d",
             "semantic": "hero_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "F",
-            "iconId": "67c08f463c",
             "semantic": "hero_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "G",
-            "iconId": "ec5b6362c8",
             "semantic": "hero_support_start",
             "status": "confirmed"
           },
           {
             "areaId": "A",
-            "iconId": "2ce1cd4d1b",
             "semantic": "monster_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "B",
-            "iconId": "7eeaf1ad74",
             "semantic": "monster_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "A",
-            "iconId": "643d396fef",
             "semantic": "monster_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "B",
-            "iconId": "293f170eab",
             "semantic": "monster_support_start",
             "status": "confirmed"
           },
           {
             "areaId": "B",
-            "iconId": "7e288c22e5",
             "semantic": "loot_chest",
             "status": "confirmed"
           },
           {
             "areaId": "G",
-            "iconId": "7e288c22e5",
             "semantic": "loot_chest",
             "status": "confirmed"
           }
@@ -1856,7 +1759,6 @@
       "specialRegions": [
         {
           "areaId": "D",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
@@ -1899,55 +1801,46 @@
         "markers": [
           {
             "areaId": "F",
-            "iconId": "90da148d08",
             "semantic": "hero_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "D",
-            "iconId": "544755f56d",
             "semantic": "hero_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "G",
-            "iconId": "67c08f463c",
             "semantic": "hero_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "G",
-            "iconId": "ec5b6362c8",
             "semantic": "hero_support_start",
             "status": "confirmed"
           },
           {
             "areaId": "B",
-            "iconId": "2ce1cd4d1b",
             "semantic": "monster_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "B",
-            "iconId": "7eeaf1ad74",
             "semantic": "monster_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "F",
-            "iconId": "643d396fef",
             "semantic": "monster_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "D",
-            "iconId": "293f170eab",
             "semantic": "monster_support_start",
             "status": "confirmed"
           },
           {
             "areaId": "C",
-            "iconId": "7e288c22e5",
             "semantic": "loot_chest",
             "status": "confirmed"
           }
@@ -2055,7 +1948,6 @@
       "specialRegions": [
         {
           "areaId": "F",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "印刷橙星，未见区上字母；房间卡效果绑定待确认",
@@ -2100,49 +1992,41 @@
         "markers": [
           {
             "areaId": "G",
-            "iconId": "90da148d08",
             "semantic": "hero_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "D",
-            "iconId": "544755f56d",
             "semantic": "hero_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "G",
-            "iconId": "67c08f463c",
             "semantic": "hero_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "D",
-            "iconId": "ec5b6362c8",
             "semantic": "hero_support_start",
             "status": "confirmed"
           },
           {
             "areaId": "B",
-            "iconId": "2ce1cd4d1b",
             "semantic": "monster_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "B",
-            "iconId": "7eeaf1ad74",
             "semantic": "monster_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "B",
-            "iconId": "643d396fef",
             "semantic": "monster_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "B",
-            "iconId": "293f170eab",
             "semantic": "monster_support_start",
             "status": "confirmed"
           }
@@ -2268,7 +2152,6 @@
       "specialRegions": [
         {
           "areaId": "E",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "Poisonous Waters 橙星",
@@ -2276,7 +2159,6 @@
         },
         {
           "areaId": "F",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "Poisonous Waters 橙星",
@@ -2321,49 +2203,41 @@
         "markers": [
           {
             "areaId": "I",
-            "iconId": "90da148d08",
             "semantic": "hero_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "H",
-            "iconId": "544755f56d",
             "semantic": "hero_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "J",
-            "iconId": "67c08f463c",
             "semantic": "hero_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "C",
-            "iconId": "ec5b6362c8",
             "semantic": "hero_support_start",
             "status": "confirmed"
           },
           {
             "areaId": "G",
-            "iconId": "2ce1cd4d1b",
             "semantic": "monster_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "A",
-            "iconId": "7eeaf1ad74",
             "semantic": "monster_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "F",
-            "iconId": "643d396fef",
             "semantic": "monster_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "B",
-            "iconId": "293f170eab",
             "semantic": "monster_support_start",
             "status": "confirmed"
           }
@@ -2564,49 +2438,41 @@
         "markers": [
           {
             "areaId": "C",
-            "iconId": "90da148d08",
             "semantic": "hero_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "B",
-            "iconId": "544755f56d",
             "semantic": "hero_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "C",
-            "iconId": "67c08f463c",
             "semantic": "hero_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "B",
-            "iconId": "ec5b6362c8",
             "semantic": "hero_support_start",
             "status": "confirmed"
           },
           {
             "areaId": "F",
-            "iconId": "2ce1cd4d1b",
             "semantic": "monster_aggressive_start",
             "status": "confirmed"
           },
           {
             "areaId": "F",
-            "iconId": "7eeaf1ad74",
             "semantic": "monster_defensive_start",
             "status": "confirmed"
           },
           {
             "areaId": "G",
-            "iconId": "643d396fef",
             "semantic": "monster_ranged_start",
             "status": "confirmed"
           },
           {
             "areaId": "A",
-            "iconId": "293f170eab",
             "semantic": "monster_support_start",
             "status": "confirmed"
           }
@@ -2691,7 +2557,6 @@
       "specialRegions": [
         {
           "areaId": "E",
-          "iconId": "ea307609d9",
           "effect": "printedOrangeStar",
           "status": "confirmed",
           "printedText": "Barricades 橙星",

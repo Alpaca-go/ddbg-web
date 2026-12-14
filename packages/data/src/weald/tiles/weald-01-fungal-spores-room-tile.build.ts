@@ -1,4 +1,4 @@
-import { edges, areas, tile, ORANGE_STAR } from "./room-tile-geometry-helpers.build";
+import { edges, areas, tile } from "./room-tile-geometry-helpers.build";
 import { WEALD_TILES_FRONT } from "./room-tile-geometry";
 
 export const weald01RoomTile = tile({
@@ -31,7 +31,6 @@ export const weald01RoomTile = tile({
   zeroCapacityAreas: [],
   specialRegions: ["C", "E", "F", "G"].map((areaId) => ({
     areaId,
-    iconId: ORANGE_STAR,
     effect: "toxicMushrooms" as const,
     status: "confirmed" as const,
     printedText: "Toxic Mushrooms: 怪物攻击该区域英雄未命中时，仅该区域所有英雄 1 腐蚀 2t",

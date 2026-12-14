@@ -1,4 +1,3 @@
-import { printSourceIcon } from "../../shared/print-icons";
 import { edges, numberedAreas, approvedTile } from "./ruins-room-tile-geometry.build";
 
 export const ruins08RoomTile = approvedTile({
@@ -18,14 +17,12 @@ export const ruins08RoomTile = approvedTile({
   specialRegions: [
     {
       areaId: "I4",
-      iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:3"),
       effect: "theInvokers",
       printedText:
         "The Invokers: The last Monster each round always moves towards this Area instead of step 2 of the Monster's turn.",
     },
     {
       areaId: "I4",
-      iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:3"),
       effect: "invokingAbyss",
       printedText:
         "Invoking Abyss: At the end of a round, if there are Monsters in this Area, all four Heroes suffer Stress +2.",

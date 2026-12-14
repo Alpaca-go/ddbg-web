@@ -1,4 +1,3 @@
-import { printIcon, printSourceIcon } from "../../shared/print-icons";
 import { placements, edges } from "./ruins-room-tile-geometry.build";
 import { ruinsRoomTileShape } from "./ruins-room-tile";
 
@@ -26,7 +25,6 @@ export const ruins05RoomTile = ruinsRoomTileShape.parse({
   specialRegions: [
     ...["L1", "L3", "L6", "L7", "L9"].map((areaId) => ({
       areaId,
-      iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:3"),
       effect: "stressfulDarkness",
       status: "confirmed",
       printedText: "Stressful Darkness: Heroes ending their turn here suffer +1 Stress.",
@@ -34,7 +32,6 @@ export const ruins05RoomTile = ruinsRoomTileShape.parse({
     })),
     {
       areaId: "L2",
-      iconId: printIcon("area_marker", 435),
       effect: "beaconOfLight",
       status: "confirmed",
       printedText: "Beacon of Light: Heroes ending their turn here recover 1 Stress.",

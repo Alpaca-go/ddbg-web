@@ -10,7 +10,6 @@ import {
 } from "../../../src/warrens/tiles/room-tile-geometry.build";
 import { writeNormalizedWarrensRoomTiles } from "../../../src/warrens/write";
 import { cardContentPack } from "../../../src/shared/content-packs";
-import { printSourceIcon } from "../../../src/shared/print-icons";
 
 const read = (file: string): unknown =>
   JSON.parse(readFileSync(new URL(`../../../${file}`, import.meta.url), "utf8")) as unknown;
@@ -132,7 +131,6 @@ describe("Warrens 十二面板块几何（Kyries 2026-11-29 审阅稿）", () =>
         specialRegions: [
           {
             areaId: "A",
-            iconId: printSourceIcon("extension/weald/raw/room.json:room:weald:p004:front:30"),
             effect: "printedOrangeStar",
             status: "confirmed",
             printedText: "x",

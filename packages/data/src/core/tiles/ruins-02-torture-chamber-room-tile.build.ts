@@ -1,11 +1,8 @@
-import { printIcon, printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
-import { iconIdSchema } from "../../shared/extract/common";
 
 const areaId = z.enum(["A", "B", "C", "D", "E", "F", "G", "H"]);
 const placement = z.strictObject({
   areaId,
-  iconId: iconIdSchema,
   semantic: z.enum([
     "hero_support_start",
     "hero_ranged_start",
@@ -56,7 +53,6 @@ export const tortureChamberSchema = z
     specialRegions: z.tuple([
       z.strictObject({
         areaId: z.literal("H"),
-        iconId: z.literal(printSourceIcon("corebox/raw/room.json:room:p002:front:22")),
         effect: z.literal("unholyAura"),
         status: z.literal("confirmed"),
         printedText: z.literal("Unholy Aura: Heroes in this Area can't heal or be healed."),
@@ -86,62 +82,22 @@ export const tortureChamberSchema = z
       tile.edges.some((e) => e.from === e.to)
     )
       ctx.addIssue({ code: "custom", message: "Torture 区域或边重复 / 自连" });
-    const markers = tile.deployment.markers
-      .map((m) => `${m.areaId}:${m.iconId}:${m.semantic}`)
-      .sort();
-    const expected = approvedTorturePlacements
-      .map((m) => `${m.areaId}:${m.iconId}:${m.semantic}`)
-      .sort();
+    const markers = tile.deployment.markers.map((m) => `${m.areaId}:${m.semantic}`).sort();
+    const expected = approvedTorturePlacements.map((m) => `${m.areaId}:${m.semantic}`).sort();
     if (JSON.stringify(markers) !== JSON.stringify(expected))
       ctx.addIssue({ code: "custom", message: "VQ-03 / 04 本面标记放置漂移" });
   });
 
 const approvedTorturePlacements = [
-  {
-    areaId: "H",
-    iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
-    semantic: "hero_support_start",
-  },
-  {
-    areaId: "H",
-    iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:53"),
-    semantic: "hero_ranged_start",
-  },
-  {
-    areaId: "H",
-    iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:26"),
-    semantic: "hero_defensive_start",
-  },
-  {
-    areaId: "H",
-    iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:54"),
-    semantic: "hero_aggressive_start",
-  },
-  {
-    areaId: "C",
-    iconId: printIcon("stance_support_monster_slot", 216),
-    semantic: "monster_support_start",
-  },
-  {
-    areaId: "E",
-    iconId: printIcon("stance_ranged_monster_slot", 808),
-    semantic: "monster_ranged_start",
-  },
-  {
-    areaId: "D",
-    iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:38"),
-    semantic: "monster_defensive_start",
-  },
-  {
-    areaId: "D",
-    iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:55"),
-    semantic: "monster_aggressive_start",
-  },
-  ...["A", "B", "E"].map((areaId) => ({
-    areaId,
-    iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:20"),
-    semantic: "loot_chest",
-  })),
+  { areaId: "H", semantic: "hero_support_start" },
+  { areaId: "H", semantic: "hero_ranged_start" },
+  { areaId: "H", semantic: "hero_defensive_start" },
+  { areaId: "H", semantic: "hero_aggressive_start" },
+  { areaId: "C", semantic: "monster_support_start" },
+  { areaId: "E", semantic: "monster_ranged_start" },
+  { areaId: "D", semantic: "monster_defensive_start" },
+  { areaId: "D", semantic: "monster_aggressive_start" },
+  ...["A", "B", "E"].map((areaId) => ({ areaId, semantic: "loot_chest" })),
 ];
 
 export const approvedTortureChamber = tortureChamberSchema.parse({
@@ -164,7 +120,6 @@ export const approvedTortureChamber = tortureChamberSchema.parse({
   specialRegions: [
     {
       areaId: "H",
-      iconId: printSourceIcon("corebox/raw/room.json:room:p002:front:22"),
       effect: "unholyAura",
       status: "confirmed",
       printedText: "Unholy Aura: Heroes in this Area can't heal or be healed.",
