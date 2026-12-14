@@ -226,4 +226,8 @@
     - 新增共享模块 [tile-semantic-text.ts](../../packages/data/src/shared/tiles/tile-semantic-text.ts)（基于表 B `resolveGlyphEffect` 提供 `renderTileSemanticLine` 与 `stripIconTokens`）；
     - 对齐 Cove 的无哈希板块几何模型，移除 Weald（12 面 + 3 份 Boss 板块）、Warrens（12 面）与 Corebox Ruins（1–13 号板块）在 `deployment.markers`、`specialRegions`、`printedMarkers`、`printedLoot` 中的全部冗余 `iconId` 哈希，并改用语义文本断言重构 Ruins 10–13 号 Boss 房来源与标签校验；
     - 全仓 `weald/tiles`、`warrens/tiles`、`cove/tiles` 及 `core/tiles/ruins-*` 源码与测试已实现零 `printIcon` / `printSourceIcon` / `printLine`，清净重生成三包 `room_tile_geometry.json` 与 `print-icon-index.json`。
-- **下一步**：启动 **Stage 4F-2**（迁移 `core/tiles/darkest-01..12` 房间板块构建器与测试至表 A + 表 B 语义驱动）。
+  - **Stage 4F-2 已完成（2026-12-14）**：
+    - 在 [glyph-overrides.json](../../packages/data/dictionary/glyph-overrides.json) 补录 3 条已核实的核心地牢板块哈希（高地 `78197bdba8` → `high_ground`、圣殿骑士尖刺 `6e67687564` → `area_d10_marker`、巨囊紫星 `9454efcf19` → `area_d10_marker`），表 B 总计 1,268 条且未审项保持 0；
+    - 在 [tile-semantic-text.ts](../../packages/data/src/shared/tiles/tile-semantic-text.ts) 补齐 `hasEffectLineIcons` 与 `countTileSemanticIcons`，并完成 `core/tiles/darkest-01..12` 全部 16 个源码文件与 12 个测试文件的语义驱动迁移，同时精简 [room-tile.build.ts](../../packages/data/src/core/tiles/room-tile.build.ts) 过渡判断；
+    - 清净重生成 [corebox/room_tile_geometry.json](../../packages/data/normalized/corebox/room_tile_geometry.json) 与 [print-icon-index.json](../../packages/data/dictionary/print-icon-index.json)；至此 **全仓 `packages/data/src`、`packages/engine/src` 与 `apps/web/src` 实现零 `print-icons.ts` 引用**。
+- **下一步**：启动 **Stage 4G**（清理 `packages/engine/src` 残留的 `{self_plate}` / `{text_plate}` 过滤、清除剩余测试文件中的 `print-icons` 引用，并正式删除 `print-icons.ts`、`print-icon-index.json` 与 `build-print-icon-index.mjs`）。

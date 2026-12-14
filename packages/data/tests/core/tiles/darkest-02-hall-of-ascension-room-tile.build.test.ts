@@ -1,8 +1,8 @@
-import { printIcon } from "../../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import geometry from "../../../normalized/corebox/room_tile_geometry.json";
 import rooms from "../../../normalized/corebox/room.json";
+import { resolveGlyphEffect } from "../../../src/shared/dictionary/glyph-map";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import {
   approvedHallOfAscension,
@@ -71,7 +71,10 @@ it("B区效果绑定Room p15截图对应卡文；来源、压力图标或文字�
     if (kind === "page") face.page = 14;
     if (kind === "text") face.lines.at(-1)!.text += " changed";
     if (kind === "icon")
-      face.icons = face.icons.filter((i) => i.iconId !== printIcon("stress", 145));
+      face.icons = face.icons.filter((i) => {
+        const resolved = resolveGlyphEffect(i.iconId);
+        return !(resolved.kind === "semantic" && resolved.effect.key === "stress");
+      });
     expect(() => assertHallOfAscensionEffectSource(changed)).toThrow();
   }
 });

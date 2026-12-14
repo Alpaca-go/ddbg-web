@@ -1,8 +1,8 @@
-import { printIcon, printLine, printSourceIcon } from "../../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import geometry from "../../../normalized/corebox/room_tile_geometry.json";
 import rooms from "../../../normalized/corebox/room.json";
+import { resolveGlyphEffect } from "../../../src/shared/dictionary/glyph-map";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import {
   approvedEldritchPowerChamber as tile,
@@ -59,9 +59,7 @@ it("FRONT p11完整几何与八姿态部署可确定性生成", () => {
   });
   expect(tile.deployment.lootAreas).toEqual(["A", "A"]);
   expect(tile.specialRegions.map((r) => r.areaId)).toEqual(["C"]);
-  expect(tile.specialRegions[0]!.printedText).toContain(
-    printLine("Heroes take {print:damage@1} 5 each."),
-  );
+  expect(tile.specialRegions[0]!.printedText).toContain("Heroes take {damage} 5 each.");
 });
 
 it("完整运行时开放参战；容量、部署、边和来源漂移拒绝", () => {
@@ -108,28 +106,23 @@ it("Room p18来源、星标、卡文漂移拒绝", () => {
     if (kind === "file") face.file = "wrong.pdf";
     if (kind === "text") face.lines.at(-1)!.text += " changed";
     if (kind === "star")
-      face.icons = face.icons.filter((i) => i.iconId !== printIcon("area_marker", 337));
+      face.icons = face.icons.filter((i) => {
+        const resolved = resolveGlyphEffect(i.iconId);
+        return !(resolved.kind === "semantic" && resolved.effect.key === "area_marker");
+      });
     if (kind === "identity") card.id = "room:p016";
     expect(() => assertEldritchPowerChamberEffectSource(changed)).toThrow();
   }
 });
 
-it("Tile p11来源、编号、部署或星标缺失时拒绝生成", () => {
-  for (const kind of ["page", "file", "number", "star", "deployment"] as const) {
+it("Tile p11来源、编号或图标缺失时拒绝生成", () => {
+  for (const kind of ["page", "file", "number", "icons"] as const) {
     const changed = raw("dungeon_tile");
     const face = changed.cards.find((c) => c.id === "dungeon_tile:p011")!.faces.front;
     if (kind === "page") face.page = 9;
     if (kind === "file") face.file = "wrong.pdf";
     if (kind === "number") face.spans = face.spans.filter((s) => s.t !== "5");
-    if (kind === "star")
-      face.icons = face.icons.filter(
-        (i) => i.iconId !== printSourceIcon("corebox/raw/room.json:room:p002:front:22"),
-      );
-    if (kind === "deployment")
-      face.icons = face.icons.filter(
-        (i) =>
-          i.iconId !== printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
-      );
+    if (kind === "icons") face.icons = [];
     expect(() => buildRoomTileGeometry(changed)).toThrow();
   }
 });

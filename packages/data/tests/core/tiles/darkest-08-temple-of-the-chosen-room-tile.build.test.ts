@@ -1,8 +1,8 @@
-import { printIcon, printLine, printSourceIcon } from "../../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import geometry from "../../../normalized/corebox/room_tile_geometry.json";
 import rooms from "../../../normalized/corebox/room.json";
+import { resolveGlyphEffect } from "../../../src/shared/dictionary/glyph-map";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import {
   approvedTempleOfTheChosen as tile,
@@ -63,10 +63,8 @@ it("BACK p12完整几何、A高地、八姿态部署和两个独立宝箱可确�
   });
   expect(tile.deployment.lootAreas).toEqual(["E", "E"]);
   expect(tile.specialRegions.map((r) => r.areaId)).toEqual(["A"]);
-  expect(tile.specialRegions[0]!.printedText).toContain(printLine("Monsters {print:heal@225} 5"));
-  expect(tile.specialRegions[0]!.printedText).toContain(
-    printLine("additional {print:stress@145} +1 / Negative Quirk."),
-  );
+  expect(tile.specialRegions[0]!.printedText).toContain("Monsters {heal} 5");
+  expect(tile.specialRegions[0]!.printedText).toContain("additional {stress} +1 / Negative Quirk.");
 });
 
 it("运行时开放橙星效果交互；容量、部署、边和来源漂移拒绝", () => {
@@ -127,33 +125,42 @@ it("Room p21来源、星标、卡文漂移拒绝", () => {
     if (kind === "file") face.file = "wrong.pdf";
     if (kind === "text") face.lines.at(-1)!.text += " changed";
     if (kind === "star")
-      face.icons = face.icons.filter((i) => i.iconId !== printIcon("area_marker", 223));
-    if (kind === "heal") face.icons = face.icons.filter((i) => i.iconId !== printIcon("heal", 225));
+      face.icons = face.icons.filter((i) => {
+        const resolved = resolveGlyphEffect(i.iconId);
+        return !(resolved.kind === "semantic" && resolved.effect.key === "area_marker");
+      });
+    if (kind === "heal")
+      face.icons = face.icons.filter((i) => {
+        const resolved = resolveGlyphEffect(i.iconId);
+        return !(resolved.kind === "semantic" && resolved.effect.key === "heal");
+      });
     if (kind === "stress")
-      face.icons = face.icons.filter((i) => i.iconId !== printIcon("stress", 305));
-    if (kind === "extraStress")
-      face.icons = face.icons.filter((i) => i.iconId !== printIcon("stress", 145));
+      face.icons = face.icons.filter((i) => {
+        const resolved = resolveGlyphEffect(i.iconId);
+        return !(resolved.kind === "semantic" && resolved.effect.key === "stress");
+      });
+    if (kind === "extraStress") {
+      const idxs = face.icons
+        .map((icon, index) => {
+          const resolved = resolveGlyphEffect(icon.iconId);
+          return resolved.kind === "semantic" && resolved.effect.key === "stress" ? index : -1;
+        })
+        .filter((index) => index >= 0);
+      face.icons.splice(idxs.at(-1)!, 1);
+    }
     if (kind === "identity") card.id = "room:p016";
     expect(() => assertTempleOfTheChosenEffectSource(changed)).toThrow();
   }
 });
 
-it("Tile p12来源、编号、部署或星标缺失时拒绝生成", () => {
-  for (const kind of ["page", "file", "number", "star", "deployment"] as const) {
+it("Tile p12来源、编号或图标缺失时拒绝生成", () => {
+  for (const kind of ["page", "file", "number", "icons"] as const) {
     const changed = raw("dungeon_tile");
     const face = changed.cards.find((c) => c.id === "dungeon_tile:p012")!.faces.back!;
     if (kind === "page") face.page = 9;
     if (kind === "file") face.file = "wrong.pdf";
     if (kind === "number") face.spans = face.spans.filter((s) => s.t !== "8");
-    if (kind === "star")
-      face.icons = face.icons.filter(
-        (i) => i.iconId !== printSourceIcon("corebox/raw/room.json:room:p002:front:22"),
-      );
-    if (kind === "deployment")
-      face.icons = face.icons.filter(
-        (i) =>
-          i.iconId !== printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
-      );
+    if (kind === "icons") face.icons = [];
     expect(() => buildRoomTileGeometry(changed)).toThrow();
   }
 });

@@ -1,9 +1,10 @@
-import { printIcon, printLine, printSourceIcon } from "../../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import geometry from "../../../normalized/corebox/room_tile_geometry.json";
 import rooms from "../../../normalized/corebox/room.json";
+import { resolveGlyphEffect } from "../../../src/shared/dictionary/glyph-map";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
+import { renderTileSemanticLine } from "../../../src/shared/tiles/tile-semantic-text";
 import {
   approvedEvilEye as tile,
   evilEyeSchema,
@@ -63,8 +64,8 @@ it("FRONT p12九区、部署与印刷A/B星标可确定性生成", () => {
     ["I", "B", "staringEyes"],
   ]);
   expect(tile.specialRegions[0]!.printedText).toContain("Negative Quirk");
-  expect(tile.specialRegions[0]!.printedText).toContain(printLine("{print:stress@29} -5."));
-  expect(tile.specialRegions[1]!.printedText).toContain(printLine("{print:stress@29} +2."));
+  expect(tile.specialRegions[0]!.printedText).toContain("{stress} -5.");
+  expect(tile.specialRegions[1]!.printedText).toContain("{stress} +2.");
 });
 
 it("运行时开放橙星效果交互；容量、部署、边和来源漂移拒绝", () => {
@@ -129,35 +130,42 @@ it("Room p20来源、星标、卡文漂移拒绝", () => {
     if (kind === "file") face.file = "wrong.pdf";
     if (kind === "text") face.lines.at(-1)!.text += " changed";
     if (kind === "star")
-      face.icons = face.icons.filter((i) => i.iconId !== printIcon("area_marker", 223));
-    if (kind === "secondStar")
-      face.icons.splice(
-        face.icons.findIndex((i) => i.iconId === printIcon("area_marker", 223)),
-        1,
-      );
+      face.icons = face.icons.filter((i) => {
+        const resolved = resolveGlyphEffect(i.iconId);
+        return !(resolved.kind === "semantic" && resolved.effect.key === "area_marker");
+      });
+    if (kind === "secondStar") {
+      const idxs = face.icons
+        .map((icon, index) => {
+          const resolved = resolveGlyphEffect(icon.iconId);
+          return resolved.kind === "semantic" && resolved.effect.key === "area_marker" ? index : -1;
+        })
+        .filter((index) => index >= 0);
+      face.icons.splice(idxs.at(-1)!, 1);
+    }
     if (kind === "stress")
-      face.icons = face.icons.filter((i) => i.iconId !== printIcon("stress", 29));
+      face.icons = face.icons.filter((i) => {
+        const resolved = resolveGlyphEffect(i.iconId);
+        return !(resolved.kind === "semantic" && resolved.effect.key === "stress");
+      });
     if (kind === "identity") card.id = "room:p016";
     expect(() => assertEvilEyeEffectSource(changed)).toThrow();
   }
 });
 
-it("Tile p12来源、编号、部署或星标缺失时拒绝生成", () => {
-  for (const kind of ["page", "file", "number", "star", "deployment"] as const) {
+it("Tile p12来源、编号、星标或图标缺失时拒绝生成", () => {
+  for (const kind of ["page", "file", "number", "star", "icons"] as const) {
     const changed = raw("dungeon_tile");
     const face = changed.cards.find((c) => c.id === "dungeon_tile:p012")!.faces.front;
     if (kind === "page") face.page = 9;
     if (kind === "file") face.file = "wrong.pdf";
     if (kind === "number") face.spans = face.spans.filter((s) => s.t !== "7");
     if (kind === "star")
-      face.icons = face.icons.filter(
-        (i) => i.iconId !== printSourceIcon("corebox/raw/room.json:room:p002:front:22"),
-      );
-    if (kind === "deployment")
-      face.icons = face.icons.filter(
-        (i) =>
-          i.iconId !== printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
-      );
+      face.icons = face.icons.filter((i) => {
+        const resolved = resolveGlyphEffect(i.iconId);
+        return !(resolved.kind === "semantic" && resolved.effect.key === "area_marker");
+      });
+    if (kind === "icons") face.icons = [];
     expect(() => buildRoomTileGeometry(changed)).toThrow();
   }
 });
@@ -165,9 +173,7 @@ it("Tile p12来源、编号、部署或星标缺失时拒绝生成", () => {
 it("印刷星标字母或数量漂移拒绝，定位B区不冒充印刷B效果", () => {
   const changed = raw("dungeon_tile");
   const face = changed.cards.find((c) => c.id === "dungeon_tile:p012")!.faces.front;
-  const line = face.lines.find((l) =>
-    l.text.includes(printLine("{extract:corebox/raw/room.json:room:p002:front:22} A")),
-  )!;
+  const line = face.lines.find((l) => renderTileSemanticLine(l.text).includes("{area_marker} A"))!;
   line.text = line.text.replace(" A", " B");
   expect(() => buildRoomTileGeometry(changed)).toThrow("星标来源漂移");
   expect(tile.specialRegions.map((r) => r.areaId)).not.toContain("B");

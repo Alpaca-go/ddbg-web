@@ -1,31 +1,35 @@
-import { printIcon, printLine, printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import { iconIdSchema } from "../../shared/extract/common";
 import type { RawFile } from "../../shared/extract/raw";
+import {
+  countTileSemanticIcons,
+  hasEffectLineIcons,
+  renderTileSemanticLine,
+} from "../../shared/tiles/tile-semantic-text";
 import { ROOM_FRONT } from "../rooms/room";
 
 export const evilEyeEffectLines = [
-  printLine("{print:area_marker@223} A Evil Gaze: Heroes ending their turn here"),
+  "{area_marker} A Evil Gaze: Heroes ending their turn here",
   "take a Negative Quirk. A Hero can spend",
   "2 actions here to destroy the Eye to gain a",
-  printLine("Positive Quirk and all Heroes also gain {print:stress@29} -5."),
-  printLine("{print:area_marker@223} B Staring Eyes: Heroes ending"),
-  printLine("their turn here suffer {print:stress@29} +2."),
+  "Positive Quirk and all Heroes also gain {stress} -5.",
+  "{area_marker} B Staring Eyes: Heroes ending",
+  "their turn here suffer {stress} +2.",
 ] as const;
 
 export function assertEvilEyeEffectSource(rooms: RawFile): void {
   const cards = rooms.cards.filter((c) => c.id === "room:p020");
   const card = cards[0];
+  const effectRawLines = card?.faces.front.lines.slice(-6).map((l) => l.text) ?? [];
   if (
     rooms.category !== "room" ||
     cards.length !== 1 ||
     card?.source_set !== "base" ||
     card.faces.front.file !== ROOM_FRONT ||
     card.faces.front.page !== 20 ||
-    JSON.stringify(card.faces.front.lines.slice(-6).map((l) => l.text)) !==
+    JSON.stringify(effectRawLines.map(renderTileSemanticLine)) !==
       JSON.stringify(evilEyeEffectLines) ||
-    card.faces.front.icons.filter((i) => i.iconId === printIcon("area_marker", 223)).length !== 2 ||
-    card.faces.front.icons.filter((i) => i.iconId === printIcon("stress", 29)).length !== 2
+    !hasEffectLineIcons(card.faces.front.icons, effectRawLines)
   )
     throw new Error("EvilEye Room p20来源或效果行漂移");
 }
@@ -33,13 +37,13 @@ export function assertEvilEyeEffectSource(rooms: RawFile): void {
 export function assertEvilEyeTileLabels(raw: RawFile): void {
   const face = raw.cards.find((c) => c.id === "dungeon_tile:p012")?.faces.front;
   const labels = face?.lines
-    .filter((l) => l.text.includes(printLine("{extract:corebox/raw/room.json:room:p002:front:22}")))
-    .map((l) => l.text.at(-1));
+    .map((l) => renderTileSemanticLine(l.text))
+    .filter((l) => l.includes("{area_marker}"))
+    .map((l) => l.at(-1));
   if (
+    !face ||
     JSON.stringify(labels) !== JSON.stringify(["B", "B", "A", "B", "B"]) ||
-    face?.icons.filter(
-      (i) => i.iconId === printSourceIcon("corebox/raw/room.json:room:p002:front:22"),
-    ).length !== 5
+    countTileSemanticIcons(face.icons, "area_marker") !== 5
   )
     throw new Error("Evil Eye印刷A/B星标来源漂移");
 }
@@ -72,7 +76,6 @@ const tileShape = z.strictObject({
   specialRegions: z.array(
     z.strictObject({
       areaId: z.enum(["A", "D", "E", "H", "I"]),
-      iconId: z.literal(printSourceIcon("corebox/raw/room.json:room:p002:front:22")),
       printedLabel: z.enum(["A", "B"]),
       effect: z.enum(["evilGaze", "staringEyes"]),
       status: z.literal("confirmed"),
@@ -88,7 +91,6 @@ const tileShape = z.strictObject({
     markers: z.array(
       z.strictObject({
         areaId: z.string(),
-        iconId: iconIdSchema,
         semantic: z.string(),
         status: z.literal("confirmed"),
       }),
@@ -141,59 +143,20 @@ export const approvedEvilEye = tileShape.parse({
   specialRegions: [
     {
       areaId: "E",
-      iconId: printSourceIcon("corebox/raw/room.json:room:p002:front:22"),
       printedLabel: "A",
       effect: "evilGaze",
       status: "confirmed",
-      printedText: printLine(
-        "{print:area_marker@223} A Evil Gaze: Heroes ending their turn here take a Negative Quirk. A Hero can spend 2 actions here to destroy the Eye to gain a Positive Quirk and all Heroes also gain {print:stress@29} -5.",
-      ),
+      printedText: evilEyeEffectLines.slice(0, 4).join(" "),
       runtimeReady: true,
     },
-    {
-      areaId: "A",
-      iconId: printSourceIcon("corebox/raw/room.json:room:p002:front:22"),
-      printedLabel: "B",
-      effect: "staringEyes",
-      status: "confirmed",
-      printedText: printLine(
-        "{print:area_marker@223} B Staring Eyes: Heroes ending their turn here suffer {print:stress@29} +2.",
-      ),
-      runtimeReady: true,
-    },
-    {
-      areaId: "D",
-      iconId: printSourceIcon("corebox/raw/room.json:room:p002:front:22"),
-      printedLabel: "B",
-      effect: "staringEyes",
-      status: "confirmed",
-      printedText: printLine(
-        "{print:area_marker@223} B Staring Eyes: Heroes ending their turn here suffer {print:stress@29} +2.",
-      ),
-      runtimeReady: true,
-    },
-    {
-      areaId: "H",
-      iconId: printSourceIcon("corebox/raw/room.json:room:p002:front:22"),
-      printedLabel: "B",
-      effect: "staringEyes",
-      status: "confirmed",
-      printedText: printLine(
-        "{print:area_marker@223} B Staring Eyes: Heroes ending their turn here suffer {print:stress@29} +2.",
-      ),
-      runtimeReady: true,
-    },
-    {
-      areaId: "I",
-      iconId: printSourceIcon("corebox/raw/room.json:room:p002:front:22"),
-      printedLabel: "B",
-      effect: "staringEyes",
-      status: "confirmed",
-      printedText: printLine(
-        "{print:area_marker@223} B Staring Eyes: Heroes ending their turn here suffer {print:stress@29} +2.",
-      ),
-      runtimeReady: true,
-    },
+    ...(["A", "D", "H", "I"] as const).map((areaId) => ({
+      areaId,
+      printedLabel: "B" as const,
+      effect: "staringEyes" as const,
+      status: "confirmed" as const,
+      printedText: evilEyeEffectLines.slice(4).join(" "),
+      runtimeReady: true as const,
+    })),
   ],
   deployment: {
     printReview: "verified",
@@ -211,39 +174,15 @@ export const approvedEvilEye = tileShape.parse({
     },
     lootAreas: ["A", "I"],
     markers: [
-      [
-        "G",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:54"),
-        "hero_aggressive_start",
-      ],
-      [
-        "G",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:26"),
-        "hero_defensive_start",
-      ],
-      [
-        "G",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:53"),
-        "hero_ranged_start",
-      ],
-      [
-        "G",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
-        "hero_support_start",
-      ],
-      [
-        "C",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:55"),
-        "monster_aggressive_start",
-      ],
-      [
-        "C",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:38"),
-        "monster_defensive_start",
-      ],
-      ["C", printIcon("stance_ranged_monster_slot", 808), "monster_ranged_start"],
-      ["C", printIcon("stance_support_monster_slot", 216), "monster_support_start"],
-    ].map(([areaId, iconId, semantic]) => ({ areaId, iconId, semantic, status: "confirmed" })),
+      ["G", "hero_aggressive_start"],
+      ["G", "hero_defensive_start"],
+      ["G", "hero_ranged_start"],
+      ["G", "hero_support_start"],
+      ["C", "monster_aggressive_start"],
+      ["C", "monster_defensive_start"],
+      ["C", "monster_ranged_start"],
+      ["C", "monster_support_start"],
+    ].map(([areaId, semantic]) => ({ areaId, semantic, status: "confirmed" })),
   },
   areas: [
     ["A", 2, "normal"],

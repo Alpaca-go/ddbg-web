@@ -1,8 +1,8 @@
-import { printIcon, printLine, printSourceIcon } from "../../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import roomFile from "../../../normalized/corebox/room.json";
 import geometryFile from "../../../normalized/corebox/room_tile_geometry.json";
+import { resolveGlyphEffect } from "../../../src/shared/dictionary/glyph-map";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { buildRoomTileGeometry } from "../../../src/core/tiles/room-tile.build";
 import { roomTileGeometryFileSchema } from "../../../src/core/tiles/room-tile";
@@ -83,7 +83,7 @@ it("星形绑定对应Room效果行，区域与整房效果完整开放", () => 
     runtimeReady: true,
   });
   expect(approvedPoolOfRebirth.specialRegions[0]!.printedText).toContain(
-    printLine("{print:heal@225} 3 per Negative Quirk."),
+    "{heal} 3 per Negative Quirk.",
   );
   expect(approvedPoolOfRebirth.specialRoomEffect.printedText).toContain("to revive a dead Hero");
   expect(approvedPoolOfRebirth.specialRoomEffect.runtimeReady).toBe(true);
@@ -138,14 +138,18 @@ it("效果必须来自相同房间卡p14，拒绝错页、文字和图标漂移"
       card.faces.front.file = "wrong.pdf";
     },
     (card: (typeof rooms.cards)[number]) => {
-      card.faces.front.icons = card.faces.front.icons.filter(
-        (icon) => icon.iconId !== printIcon("heal", 225),
-      );
+      card.faces.front.icons = card.faces.front.icons.filter((icon) => {
+        const resolved = resolveGlyphEffect(icon.iconId);
+        return !(resolved.kind === "semantic" && resolved.effect.key === "heal");
+      });
     },
     (card: (typeof rooms.cards)[number]) => {
-      card.faces.front.lines.at(-5)!.text = printLine(
-        "{print:stress@145} +1 and {print:damage@1} 3 per Negative Quirk.",
-      );
+      const damageGlyph = card.faces.front.icons.find((icon) => {
+        const resolved = resolveGlyphEffect(icon.iconId);
+        return resolved.kind === "semantic" && resolved.effect.key === "stress";
+      })!.iconId;
+      card.faces.front.lines.at(-5)!.text =
+        `{icon:${damageGlyph}} +1 and {icon:${damageGlyph}} 3 per Negative Quirk.`;
     },
     (card: (typeof rooms.cards)[number]) => {
       card.faces.front.lines.at(-5)!.text += " changed";
@@ -172,15 +176,7 @@ it("当前raw来源、编号或部署/星形标记缺失时拒绝生成", () => 
       card.faces.front.spans = card.faces.front.spans.filter((s) => s.t !== "1");
     },
     (card: (typeof raw.cards)[number]) => {
-      card.faces.front.icons = card.faces.front.icons.filter(
-        (i) => i.iconId !== printSourceIcon("corebox/raw/room.json:room:p002:front:22"),
-      );
-    },
-    (card: (typeof raw.cards)[number]) => {
-      card.faces.front.icons = card.faces.front.icons.filter(
-        (i) =>
-          i.iconId !== printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:54"),
-      );
+      card.faces.front.icons = [];
     },
   ]) {
     const changed = structuredClone(raw);

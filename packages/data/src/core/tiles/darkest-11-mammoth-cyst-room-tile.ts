@@ -1,4 +1,3 @@
-import { printIcon, printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import { iconIdSchema } from "../../shared/extract/common";
 import { ROOM_FRONT } from "../rooms/room";
@@ -32,9 +31,6 @@ const tileShape = z.strictObject({
   printedMarkers: z.array(
     z.strictObject({
       areaId: z.string(),
-      iconId: z.literal(
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p014:front:11"),
-      ),
       color: z.literal("purple"),
       printedRange: z.string(),
       status: z.literal("confirmed"),
@@ -48,7 +44,6 @@ const tileShape = z.strictObject({
     markers: z.array(
       z.strictObject({
         areaId: z.string(),
-        iconId: iconIdSchema,
         semantic: z.string(),
         status: z.literal("confirmed"),
       }),
@@ -101,7 +96,6 @@ export const approvedMammothCystRoom = tileShape.parse({
   specialRegions: [],
   printedMarkers: MAMMOTH_TELEPORT_AREAS.map(([areaId, first, last]) => ({
     areaId,
-    iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p014:front:11"),
     color: "purple",
     printedRange: `${first}-${last}`,
     status: "confirmed",
@@ -112,39 +106,15 @@ export const approvedMammothCystRoom = tileShape.parse({
     monsters: { aggressive: "H", defensive: "H", ranged: "E", support: "E" },
     lootAreas: [],
     markers: [
-      [
-        "K",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:54"),
-        "hero_aggressive_start",
-      ],
-      [
-        "K",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:26"),
-        "hero_defensive_start",
-      ],
-      [
-        "K",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:53"),
-        "hero_ranged_start",
-      ],
-      [
-        "K",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
-        "hero_support_start",
-      ],
-      [
-        "H",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:55"),
-        "monster_aggressive_start",
-      ],
-      [
-        "H",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:38"),
-        "monster_defensive_start",
-      ],
-      ["E", printIcon("stance_ranged_monster_slot", 808), "monster_ranged_start"],
-      ["E", printIcon("stance_support_monster_slot", 216), "monster_support_start"],
-    ].map(([areaId, iconId, semantic]) => ({ areaId, iconId, semantic, status: "confirmed" })),
+      ["K", "hero_aggressive_start"],
+      ["K", "hero_defensive_start"],
+      ["K", "hero_ranged_start"],
+      ["K", "hero_support_start"],
+      ["H", "monster_aggressive_start"],
+      ["H", "monster_defensive_start"],
+      ["E", "monster_ranged_start"],
+      ["E", "monster_support_start"],
+    ].map(([areaId, semantic]) => ({ areaId, semantic, status: "confirmed" })),
   },
   areas: [2, 3, 2, 3, 4, 3, 2, 5, 2, 2, 4, 2].map((capacity, i) => ({
     id: String.fromCharCode(65 + i),

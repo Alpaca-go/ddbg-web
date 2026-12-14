@@ -1,26 +1,27 @@
-import { printIcon, printLine, printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import { iconIdSchema } from "../../shared/extract/common";
 import type { RawFile } from "../../shared/extract/raw";
+import { hasEffectLineIcons, renderTileSemanticLine } from "../../shared/tiles/tile-semantic-text";
 import { ROOM_FRONT } from "../rooms/room";
 
 export const toxicChamberEffectLines = [
-  printLine("{print:area_marker@337} Toxic Vapors: Heroes"),
+  "{area_marker} Toxic Vapors: Heroes",
   "standing here suffer -3 Acc.",
 ] as const;
 
 export function assertToxicChamberEffectSource(rooms: RawFile): void {
   const cards = rooms.cards.filter((c) => c.id === "room:p017");
   const card = cards[0];
+  const effectRawLines = card?.faces.front.lines.slice(-2).map((l) => l.text) ?? [];
   if (
     rooms.category !== "room" ||
     cards.length !== 1 ||
     card?.source_set !== "base" ||
     card.faces.front.file !== ROOM_FRONT ||
     card.faces.front.page !== 17 ||
-    JSON.stringify(card.faces.front.lines.slice(-2).map((l) => l.text)) !==
+    JSON.stringify(effectRawLines.map(renderTileSemanticLine)) !==
       JSON.stringify(toxicChamberEffectLines) ||
-    !card.faces.front.icons.some((i) => i.iconId === printIcon("area_marker", 337))
+    !hasEffectLineIcons(card.faces.front.icons, effectRawLines)
   )
     throw new Error("Toxic Chamber Room p17来源或效果行漂移");
 }
@@ -53,7 +54,6 @@ const tileShape = z.strictObject({
   specialRegions: z.array(
     z.strictObject({
       areaId: z.enum(["A", "B", "C", "E"]),
-      iconId: z.literal(printSourceIcon("corebox/raw/room.json:room:p002:front:22")),
       effect: z.literal("toxicVapors"),
       status: z.literal("confirmed"),
       printedText: z.string(),
@@ -68,7 +68,6 @@ const tileShape = z.strictObject({
     markers: z.array(
       z.strictObject({
         areaId: z.string(),
-        iconId: iconIdSchema,
         semantic: z.string(),
         status: z.literal("confirmed"),
       }),
@@ -118,48 +117,13 @@ export const approvedToxicChamber = tileShape.parse({
     file: "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_63x88_rooms_FRONT.pdf",
     page: 17,
   },
-  specialRegions: [
-    {
-      areaId: "A",
-      iconId: printSourceIcon("corebox/raw/room.json:room:p002:front:22"),
-      effect: "toxicVapors",
-      status: "confirmed",
-      printedText: printLine(
-        "{print:area_marker@337} Toxic Vapors: Heroes standing here suffer -3 Acc.",
-      ),
-      runtimeReady: true,
-    },
-    {
-      areaId: "B",
-      iconId: printSourceIcon("corebox/raw/room.json:room:p002:front:22"),
-      effect: "toxicVapors",
-      status: "confirmed",
-      printedText: printLine(
-        "{print:area_marker@337} Toxic Vapors: Heroes standing here suffer -3 Acc.",
-      ),
-      runtimeReady: true,
-    },
-    {
-      areaId: "C",
-      iconId: printSourceIcon("corebox/raw/room.json:room:p002:front:22"),
-      effect: "toxicVapors",
-      status: "confirmed",
-      printedText: printLine(
-        "{print:area_marker@337} Toxic Vapors: Heroes standing here suffer -3 Acc.",
-      ),
-      runtimeReady: true,
-    },
-    {
-      areaId: "E",
-      iconId: printSourceIcon("corebox/raw/room.json:room:p002:front:22"),
-      effect: "toxicVapors",
-      status: "confirmed",
-      printedText: printLine(
-        "{print:area_marker@337} Toxic Vapors: Heroes standing here suffer -3 Acc.",
-      ),
-      runtimeReady: true,
-    },
-  ],
+  specialRegions: (["A", "B", "C", "E"] as const).map((areaId) => ({
+    areaId,
+    effect: "toxicVapors",
+    status: "confirmed",
+    printedText: toxicChamberEffectLines.join(" "),
+    runtimeReady: true,
+  })),
   deployment: {
     printReview: "verified",
     heroes: {
@@ -176,39 +140,15 @@ export const approvedToxicChamber = tileShape.parse({
     },
     lootAreas: ["B", "B", "E", "E"],
     markers: [
-      [
-        "J",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:54"),
-        "hero_aggressive_start",
-      ],
-      [
-        "H",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:26"),
-        "hero_defensive_start",
-      ],
-      [
-        "J",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:53"),
-        "hero_ranged_start",
-      ],
-      [
-        "H",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
-        "hero_support_start",
-      ],
-      [
-        "D",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:55"),
-        "monster_aggressive_start",
-      ],
-      [
-        "G",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:38"),
-        "monster_defensive_start",
-      ],
-      ["F", printIcon("stance_ranged_monster_slot", 808), "monster_ranged_start"],
-      ["F", printIcon("stance_support_monster_slot", 216), "monster_support_start"],
-    ].map(([areaId, iconId, semantic]) => ({ areaId, iconId, semantic, status: "confirmed" })),
+      ["J", "hero_aggressive_start"],
+      ["H", "hero_defensive_start"],
+      ["J", "hero_ranged_start"],
+      ["H", "hero_support_start"],
+      ["D", "monster_aggressive_start"],
+      ["G", "monster_defensive_start"],
+      ["F", "monster_ranged_start"],
+      ["F", "monster_support_start"],
+    ].map(([areaId, semantic]) => ({ areaId, semantic, status: "confirmed" })),
   },
   areas: [
     ["A", 2, "normal"],

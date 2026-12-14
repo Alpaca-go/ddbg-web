@@ -1,28 +1,28 @@
-import { printIcon, printLine, printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import { iconIdSchema } from "../../shared/extract/common";
 import type { RawFile } from "../../shared/extract/raw";
+import { hasEffectLineIcons, renderTileSemanticLine } from "../../shared/tiles/tile-semantic-text";
 import { ROOM_FRONT } from "../rooms/room";
 
 export const hallOfAscensionEffectLines = [
-  printLine("{print:area_marker@312} : Heroes can spend 2 actions here"),
-  printLine("and suffer {print:stress@145} +3 to instantly upgrade"),
+  "{area_marker} : Heroes can spend 2 actions here",
+  "and suffer {stress} +3 to instantly upgrade",
   "themselves or one of their Skills.",
 ] as const;
 
 export function assertHallOfAscensionEffectSource(rooms: RawFile): void {
   const cards = rooms.cards.filter((c) => c.id === "room:p015");
   const card = cards[0];
+  const effectRawLines = card?.faces.front.lines.slice(-3).map((l) => l.text) ?? [];
   if (
     rooms.category !== "room" ||
     cards.length !== 1 ||
     card?.source_set !== "base" ||
     card.faces.front.file !== ROOM_FRONT ||
     card.faces.front.page !== 15 ||
-    JSON.stringify(card.faces.front.lines.slice(-3).map((l) => l.text)) !==
+    JSON.stringify(effectRawLines.map(renderTileSemanticLine)) !==
       JSON.stringify(hallOfAscensionEffectLines) ||
-    !card.faces.front.icons.some((i) => i.iconId === printIcon("stress", 145)) ||
-    !card.faces.front.icons.some((i) => i.iconId === printIcon("area_marker", 312))
+    !hasEffectLineIcons(card.faces.front.icons, effectRawLines)
   )
     throw new Error("Hall of Ascension Room p15来源或效果行漂移");
 }
@@ -55,7 +55,6 @@ const tileShape = z.strictObject({
   specialRegions: z.array(
     z.strictObject({
       areaId: z.literal("B"),
-      iconId: z.literal(printIcon("area_marker", 435)),
       effect: z.literal("hallOfAscensionUpgrade"),
       status: z.literal("confirmed"),
       printedText: z.string(),
@@ -70,7 +69,6 @@ const tileShape = z.strictObject({
     markers: z.array(
       z.strictObject({
         areaId: z.string(),
-        iconId: iconIdSchema,
         semantic: z.string(),
         status: z.literal("confirmed"),
       }),
@@ -123,12 +121,9 @@ export const approvedHallOfAscension = tileShape.parse({
   specialRegions: [
     {
       areaId: "B",
-      iconId: printIcon("area_marker", 435),
       effect: "hallOfAscensionUpgrade",
       status: "confirmed",
-      printedText: printLine(
-        "{print:area_marker@312} : Heroes can spend 2 actions here and suffer {print:stress@145} +3 to instantly upgrade themselves or one of their Skills.",
-      ),
+      printedText: hallOfAscensionEffectLines.join(" "),
       runtimeReady: true,
     },
   ],
@@ -148,55 +143,15 @@ export const approvedHallOfAscension = tileShape.parse({
     },
     lootAreas: ["A", "C", "C"],
     markers: [
-      {
-        areaId: "L",
-        iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:54"),
-        semantic: "hero_aggressive_start",
-        status: "confirmed",
-      },
-      {
-        areaId: "J",
-        iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:26"),
-        semantic: "hero_defensive_start",
-        status: "confirmed",
-      },
-      {
-        areaId: "L",
-        iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:53"),
-        semantic: "hero_ranged_start",
-        status: "confirmed",
-      },
-      {
-        areaId: "J",
-        iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
-        semantic: "hero_support_start",
-        status: "confirmed",
-      },
-      {
-        areaId: "H",
-        iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:55"),
-        semantic: "monster_aggressive_start",
-        status: "confirmed",
-      },
-      {
-        areaId: "G",
-        iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:38"),
-        semantic: "monster_defensive_start",
-        status: "confirmed",
-      },
-      {
-        areaId: "E",
-        iconId: printIcon("stance_ranged_monster_slot", 808),
-        semantic: "monster_ranged_start",
-        status: "confirmed",
-      },
-      {
-        areaId: "K",
-        iconId: printIcon("stance_support_monster_slot", 216),
-        semantic: "monster_support_start",
-        status: "confirmed",
-      },
-    ],
+      ["L", "hero_aggressive_start"],
+      ["J", "hero_defensive_start"],
+      ["L", "hero_ranged_start"],
+      ["J", "hero_support_start"],
+      ["H", "monster_aggressive_start"],
+      ["G", "monster_defensive_start"],
+      ["E", "monster_ranged_start"],
+      ["K", "monster_support_start"],
+    ].map(([areaId, semantic]) => ({ areaId, semantic, status: "confirmed" })),
   },
   areas: [
     {

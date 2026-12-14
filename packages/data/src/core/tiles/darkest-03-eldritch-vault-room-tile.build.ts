@@ -1,29 +1,29 @@
-import { printIcon, printLine, printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import { iconIdSchema } from "../../shared/extract/common";
 import type { RawFile } from "../../shared/extract/raw";
+import { hasEffectLineIcons, renderTileSemanticLine } from "../../shared/tiles/tile-semantic-text";
 import { ROOM_FRONT } from "../rooms/room";
 
 export const eldritchVaultEffectLines = [
-  printLine("{print:area_marker@312} : A Hero can spend 2 actions"),
+  "{area_marker} : A Hero can spend 2 actions",
   "here and draw one Level 3 Trinket",
   "per Hero in play. Equipping one of",
-  printLine("those Trinkets causes {print:stress@305} +2."),
+  "those Trinkets causes {stress} +2.",
 ] as const;
 
 export function assertEldritchVaultEffectSource(rooms: RawFile): void {
   const cards = rooms.cards.filter((c) => c.id === "room:p016");
   const card = cards[0];
+  const effectRawLines = card?.faces.front.lines.slice(-4).map((l) => l.text) ?? [];
   if (
     rooms.category !== "room" ||
     cards.length !== 1 ||
     card?.source_set !== "base" ||
     card.faces.front.file !== ROOM_FRONT ||
     card.faces.front.page !== 16 ||
-    JSON.stringify(card.faces.front.lines.slice(-4).map((l) => l.text)) !==
+    JSON.stringify(effectRawLines.map(renderTileSemanticLine)) !==
       JSON.stringify(eldritchVaultEffectLines) ||
-    !card.faces.front.icons.some((i) => i.iconId === printIcon("stress", 305)) ||
-    !card.faces.front.icons.some((i) => i.iconId === printIcon("area_marker", 312))
+    !hasEffectLineIcons(card.faces.front.icons, effectRawLines)
   )
     throw new Error("Eldritch Vault Room p16来源或效果行漂移");
 }
@@ -56,7 +56,6 @@ const tileShape = z.strictObject({
   specialRegions: z.array(
     z.strictObject({
       areaId: z.literal("E"),
-      iconId: z.literal(printIcon("area_marker", 435)),
       effect: z.literal("eldritchVaultTrinkets"),
       status: z.literal("confirmed"),
       printedText: z.string(),
@@ -71,7 +70,6 @@ const tileShape = z.strictObject({
     markers: z.array(
       z.strictObject({
         areaId: z.string(),
-        iconId: iconIdSchema,
         semantic: z.string(),
         status: z.literal("confirmed"),
       }),
@@ -124,12 +122,9 @@ export const approvedEldritchVault = tileShape.parse({
   specialRegions: [
     {
       areaId: "E",
-      iconId: printIcon("area_marker", 435),
       effect: "eldritchVaultTrinkets",
       status: "confirmed",
-      printedText: printLine(
-        "{print:area_marker@312} : A Hero can spend 2 actions here and draw one Level 3 Trinket per Hero in play. Equipping one of those Trinkets causes {print:stress@305} +2.",
-      ),
+      printedText: eldritchVaultEffectLines.join(" "),
       runtimeReady: true,
     },
   ],
@@ -149,39 +144,15 @@ export const approvedEldritchVault = tileShape.parse({
     },
     lootAreas: [],
     markers: [
-      [
-        "C",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:54"),
-        "hero_aggressive_start",
-      ],
-      [
-        "F",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:26"),
-        "hero_defensive_start",
-      ],
-      [
-        "I",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:53"),
-        "hero_ranged_start",
-      ],
-      [
-        "A",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
-        "hero_support_start",
-      ],
-      [
-        "H",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:55"),
-        "monster_aggressive_start",
-      ],
-      [
-        "B",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:38"),
-        "monster_defensive_start",
-      ],
-      ["D", printIcon("stance_ranged_monster_slot", 808), "monster_ranged_start"],
-      ["G", printIcon("stance_support_monster_slot", 216), "monster_support_start"],
-    ].map(([areaId, iconId, semantic]) => ({ areaId, iconId, semantic, status: "confirmed" })),
+      ["C", "hero_aggressive_start"],
+      ["F", "hero_defensive_start"],
+      ["I", "hero_ranged_start"],
+      ["A", "hero_support_start"],
+      ["H", "monster_aggressive_start"],
+      ["B", "monster_defensive_start"],
+      ["D", "monster_ranged_start"],
+      ["G", "monster_support_start"],
+    ].map(([areaId, semantic]) => ({ areaId, semantic, status: "confirmed" })),
   },
   areas: "ABCDEFGHI".split("").map((id) => ({
     id,

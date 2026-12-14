@@ -1,33 +1,29 @@
-import { printIcon, printLine, printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import { iconIdSchema } from "../../shared/extract/common";
 import type { RawFile } from "../../shared/extract/raw";
+import { hasEffectLineIcons, renderTileSemanticLine } from "../../shared/tiles/tile-semantic-text";
 import { ROOM_FRONT } from "../rooms/room";
 
 export const templeOfTheChosenEffectLines = [
-  printLine("{print:area_marker@223} Rite of the Chosen: When"),
+  "{area_marker} Rite of the Chosen: When",
   "a Monster ends its turn here, all",
-  printLine("Monsters {print:heal@225} 5 and Heroes {print:stress@305} +1 plus an"),
-  printLine("additional {print:stress@145} +1 / Negative Quirk."),
+  "Monsters {heal} 5 and Heroes {stress} +1 plus an",
+  "additional {stress} +1 / Negative Quirk.",
 ] as const;
 
 export function assertTempleOfTheChosenEffectSource(rooms: RawFile): void {
   const cards = rooms.cards.filter((c) => c.id === "room:p021");
   const card = cards[0];
+  const effectRawLines = card?.faces.front.lines.slice(-4).map((l) => l.text) ?? [];
   if (
     rooms.category !== "room" ||
     cards.length !== 1 ||
     card?.source_set !== "base" ||
     card.faces.front.file !== ROOM_FRONT ||
     card.faces.front.page !== 21 ||
-    JSON.stringify(card.faces.front.lines.slice(-4).map((l) => l.text)) !==
+    JSON.stringify(effectRawLines.map(renderTileSemanticLine)) !==
       JSON.stringify(templeOfTheChosenEffectLines) ||
-    [
-      printIcon("area_marker", 223),
-      printIcon("heal", 225),
-      printIcon("stress", 305),
-      printIcon("stress", 145),
-    ].some((id) => !card.faces.front.icons.some((i) => i.iconId === id))
+    !hasEffectLineIcons(card.faces.front.icons, effectRawLines)
   )
     throw new Error("Temple of the Chosen Room p21来源或效果行漂移");
 }
@@ -60,7 +56,6 @@ const tileShape = z.strictObject({
   specialRegions: z.array(
     z.strictObject({
       areaId: z.literal("A"),
-      iconId: z.literal(printSourceIcon("corebox/raw/room.json:room:p002:front:22")),
       effect: z.literal("riteOfTheChosen"),
       status: z.literal("confirmed"),
       printedText: z.string(),
@@ -75,7 +70,6 @@ const tileShape = z.strictObject({
     markers: z.array(
       z.strictObject({
         areaId: z.string(),
-        iconId: iconIdSchema,
         semantic: z.string(),
         status: z.literal("confirmed"),
       }),
@@ -128,12 +122,9 @@ export const approvedTempleOfTheChosen = tileShape.parse({
   specialRegions: [
     {
       areaId: "A",
-      iconId: printSourceIcon("corebox/raw/room.json:room:p002:front:22"),
       effect: "riteOfTheChosen",
       status: "confirmed",
-      printedText: printLine(
-        "{print:area_marker@223} Rite of the Chosen: When a Monster ends its turn here, all Monsters {print:heal@225} 5 and Heroes {print:stress@305} +1 plus an additional {print:stress@145} +1 / Negative Quirk.",
-      ),
+      printedText: templeOfTheChosenEffectLines.join(" "),
       runtimeReady: true,
     },
   ],
@@ -153,39 +144,15 @@ export const approvedTempleOfTheChosen = tileShape.parse({
     },
     lootAreas: ["E", "E"],
     markers: [
-      [
-        "F",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:54"),
-        "hero_aggressive_start",
-      ],
-      [
-        "F",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:26"),
-        "hero_defensive_start",
-      ],
-      [
-        "F",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:53"),
-        "hero_ranged_start",
-      ],
-      [
-        "F",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
-        "hero_support_start",
-      ],
-      [
-        "E",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:55"),
-        "monster_aggressive_start",
-      ],
-      [
-        "G",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:38"),
-        "monster_defensive_start",
-      ],
-      ["C", printIcon("stance_ranged_monster_slot", 808), "monster_ranged_start"],
-      ["A", printIcon("stance_support_monster_slot", 216), "monster_support_start"],
-    ].map(([areaId, iconId, semantic]) => ({ areaId, iconId, semantic, status: "confirmed" })),
+      ["F", "hero_aggressive_start"],
+      ["F", "hero_defensive_start"],
+      ["F", "hero_ranged_start"],
+      ["F", "hero_support_start"],
+      ["E", "monster_aggressive_start"],
+      ["G", "monster_defensive_start"],
+      ["C", "monster_ranged_start"],
+      ["A", "monster_support_start"],
+    ].map(([areaId, semantic]) => ({ areaId, semantic, status: "confirmed" })),
   },
   areas: [
     ["A", 4, "high"],

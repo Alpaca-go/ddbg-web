@@ -1,4 +1,3 @@
-import { printIcon, printSourceIcon } from "../../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import geometry from "../../../normalized/corebox/room_tile_geometry.json";
@@ -97,26 +96,14 @@ it("Room p25来源与无额外卡文记录漂移拒绝", () => {
   }
 });
 
-it("Tile BACK p14来源、编号与八姿态图标缺失拒绝", () => {
-  for (const kind of [
-    "page",
-    "file",
-    "number",
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
-    printIcon("stance_support_monster_slot", 216),
-    printIcon("stance_ranged_monster_slot", 808),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:54"),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:55"),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:38"),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:53"),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:26"),
-  ]) {
+it("Tile BACK p14来源、编号或图标缺失拒绝", () => {
+  for (const kind of ["page", "file", "number", "icons"] as const) {
     const source = raw("dungeon_tile"),
       face = source.cards.find((c) => c.id === "dungeon_tile:p014")!.faces.back!;
     if (kind === "page") face.page = 13;
     else if (kind === "file") face.file = "wrong.pdf";
     else if (kind === "number") face.spans = face.spans.filter((s) => s.t !== "12");
-    else face.icons = face.icons.filter((i) => i.iconId !== kind);
+    else face.icons = [];
     expect(() => buildRoomTileGeometry(source)).toThrow();
   }
 });

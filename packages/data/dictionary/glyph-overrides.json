@@ -1159,6 +1159,24 @@
       "target": "bleed",
       "status": "confirmed",
       "source": "stage4d_cove_uca_major_bleed_2026-12-14"
+    },
+    {
+      "glyph": "78197bdba8",
+      "target": "high_ground",
+      "status": "confirmed",
+      "source": "stage4f2_corebox_dungeon_tile_high_ground_2026-12-14"
+    },
+    {
+      "glyph": "6e67687564",
+      "target": "area_d10_marker",
+      "status": "confirmed",
+      "source": "stage4f2_corebox_templars_spike_d10_2026-12-14"
+    },
+    {
+      "glyph": "9454efcf19",
+      "target": "area_d10_marker",
+      "status": "confirmed",
+      "source": "stage4f2_corebox_mammoth_cyst_purple_d10_2026-12-14"
     }
   ]
 }

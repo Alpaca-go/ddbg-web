@@ -1,28 +1,29 @@
-import { printIcon, printLine, printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import { iconIdSchema } from "../../shared/extract/common";
 import type { RawFile } from "../../shared/extract/raw";
+import { hasEffectLineIcons, renderTileSemanticLine } from "../../shared/tiles/tile-semantic-text";
 import { ROOM_FRONT } from "../rooms/room";
 
 export const eldritchPowerChamberEffectLines = [
   "When Monsters need to move into range",
   "distance, they always move towards",
-  printLine("Area {print:area_marker@337} . If a Monster ends its turn in"),
-  printLine("{print:area_marker@337} Area, Heroes take {print:damage@1} 5 each."),
+  "Area {area_marker} . If a Monster ends its turn in",
+  "{area_marker} Area, Heroes take {damage} 5 each.",
 ] as const;
 
 export function assertEldritchPowerChamberEffectSource(rooms: RawFile): void {
   const cards = rooms.cards.filter((c) => c.id === "room:p018");
   const card = cards[0];
+  const effectRawLines = card?.faces.front.lines.slice(-4).map((l) => l.text) ?? [];
   if (
     rooms.category !== "room" ||
     cards.length !== 1 ||
     card?.source_set !== "base" ||
     card.faces.front.file !== ROOM_FRONT ||
     card.faces.front.page !== 18 ||
-    JSON.stringify(card.faces.front.lines.slice(-4).map((l) => l.text)) !==
+    JSON.stringify(effectRawLines.map(renderTileSemanticLine)) !==
       JSON.stringify(eldritchPowerChamberEffectLines) ||
-    !card.faces.front.icons.some((i) => i.iconId === printIcon("area_marker", 337))
+    !hasEffectLineIcons(card.faces.front.icons, effectRawLines)
   )
     throw new Error("Eldritch Power Chamber Room p18来源或效果行漂移");
 }
@@ -55,7 +56,6 @@ const tileShape = z.strictObject({
   specialRegions: z.array(
     z.strictObject({
       areaId: z.literal("C"),
-      iconId: z.literal(printSourceIcon("corebox/raw/room.json:room:p002:front:22")),
       effect: z.literal("eldritchPower"),
       status: z.literal("confirmed"),
       printedText: z.string(),
@@ -70,7 +70,6 @@ const tileShape = z.strictObject({
     markers: z.array(
       z.strictObject({
         areaId: z.string(),
-        iconId: iconIdSchema,
         semantic: z.string(),
         status: z.literal("confirmed"),
       }),
@@ -123,12 +122,9 @@ export const approvedEldritchPowerChamber = tileShape.parse({
   specialRegions: [
     {
       areaId: "C",
-      iconId: printSourceIcon("corebox/raw/room.json:room:p002:front:22"),
       effect: "eldritchPower",
       status: "confirmed",
-      printedText: printLine(
-        "When Monsters need to move into range distance, they always move towards Area {print:area_marker@337} . If a Monster ends its turn in {print:area_marker@337} Area, Heroes take {print:damage@1} 5 each.",
-      ),
+      printedText: eldritchPowerChamberEffectLines.join(" "),
       runtimeReady: true,
     },
   ],
@@ -148,39 +144,15 @@ export const approvedEldritchPowerChamber = tileShape.parse({
     },
     lootAreas: ["A", "A"],
     markers: [
-      [
-        "G",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:54"),
-        "hero_aggressive_start",
-      ],
-      [
-        "G",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:26"),
-        "hero_defensive_start",
-      ],
-      [
-        "C",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:53"),
-        "hero_ranged_start",
-      ],
-      [
-        "C",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
-        "hero_support_start",
-      ],
-      [
-        "E",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:55"),
-        "monster_aggressive_start",
-      ],
-      [
-        "E",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:38"),
-        "monster_defensive_start",
-      ],
-      ["A", printIcon("stance_ranged_monster_slot", 808), "monster_ranged_start"],
-      ["F", printIcon("stance_support_monster_slot", 216), "monster_support_start"],
-    ].map(([areaId, iconId, semantic]) => ({ areaId, iconId, semantic, status: "confirmed" })),
+      ["G", "hero_aggressive_start"],
+      ["G", "hero_defensive_start"],
+      ["C", "hero_ranged_start"],
+      ["C", "hero_support_start"],
+      ["E", "monster_aggressive_start"],
+      ["E", "monster_defensive_start"],
+      ["A", "monster_ranged_start"],
+      ["F", "monster_support_start"],
+    ].map(([areaId, semantic]) => ({ areaId, semantic, status: "confirmed" })),
   },
   areas: [
     ["A", 2, "normal"],

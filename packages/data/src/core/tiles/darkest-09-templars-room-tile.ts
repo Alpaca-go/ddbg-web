@@ -1,6 +1,5 @@
 import { TEMPLARS_SPIKE_AREAS } from "./darkest-09-templars-spikes";
 import { templarsRoomEffectLines } from "./darkest-09-templars-room-tile.build";
-import { printIcon, printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import { iconIdSchema } from "../../shared/extract/common";
 import { ROOM_FRONT } from "../rooms/room";
@@ -33,9 +32,6 @@ const tileShape = z.strictObject({
   specialRegions: z.array(
     z.strictObject({
       areaId: z.enum(TEMPLARS_SPIKE_AREAS.map(({ areaId }) => areaId)),
-      iconId: z.literal(
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p013:front:14"),
-      ),
       effect: z.literal("spikes"),
       status: z.literal("confirmed"),
       printedText: z.string(),
@@ -51,7 +47,6 @@ const tileShape = z.strictObject({
     markers: z.array(
       z.strictObject({
         areaId: z.string(),
-        iconId: iconIdSchema,
         semantic: z.string(),
         status: z.literal("confirmed"),
       }),
@@ -103,7 +98,6 @@ export const approvedTemplarsRoom = tileShape.parse({
   },
   specialRegions: TEMPLARS_SPIKE_AREAS.map(({ areaId, min, max }) => ({
     areaId,
-    iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p013:front:14"),
     effect: "spikes",
     status: "confirmed",
     printedText: templarsRoomEffectLines.join(" "),
@@ -126,55 +120,15 @@ export const approvedTemplarsRoom = tileShape.parse({
     },
     lootAreas: [],
     markers: [
-      {
-        areaId: "I",
-        iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:54"),
-        semantic: "hero_aggressive_start",
-        status: "confirmed",
-      },
-      {
-        areaId: "F",
-        iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:26"),
-        semantic: "hero_defensive_start",
-        status: "confirmed",
-      },
-      {
-        areaId: "G",
-        iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:53"),
-        semantic: "hero_ranged_start",
-        status: "confirmed",
-      },
-      {
-        areaId: "F",
-        iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
-        semantic: "hero_support_start",
-        status: "confirmed",
-      },
-      {
-        areaId: "M",
-        iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:55"),
-        semantic: "monster_aggressive_start",
-        status: "confirmed",
-      },
-      {
-        areaId: "M",
-        iconId: printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:38"),
-        semantic: "monster_defensive_start",
-        status: "confirmed",
-      },
-      {
-        areaId: "C",
-        iconId: printIcon("stance_ranged_monster_slot", 808),
-        semantic: "monster_ranged_start",
-        status: "confirmed",
-      },
-      {
-        areaId: "C",
-        iconId: printIcon("stance_support_monster_slot", 216),
-        semantic: "monster_support_start",
-        status: "confirmed",
-      },
-    ],
+      ["I", "hero_aggressive_start"],
+      ["F", "hero_defensive_start"],
+      ["G", "hero_ranged_start"],
+      ["F", "hero_support_start"],
+      ["M", "monster_aggressive_start"],
+      ["M", "monster_defensive_start"],
+      ["C", "monster_ranged_start"],
+      ["C", "monster_support_start"],
+    ].map(([areaId, semantic]) => ({ areaId, semantic, status: "confirmed" })),
   },
   areas: [
     {

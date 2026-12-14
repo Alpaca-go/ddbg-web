@@ -2104,15 +2104,14 @@
    "specialRegions": [
     {
      "areaId": "F",
-     "iconId": "4591aebebd",
      "effect": "poolOfRebirth",
      "status": "confirmed",
-     "printedText": "{icon:62d166a84f} : Heroes ending their turn here suffer {icon:9b00e692ba} +1 and {icon:731f6665d0} 3 per Negative Quirk.",
+     "printedText": "{area_marker} : Heroes ending their turn here suffer {stress} +1 and {heal} 3 per Negative Quirk.",
      "runtimeReady": true
     }
    ],
    "specialRoomEffect": {
-    "printedText": "Special Room Effect: Once the Room is cleared, Heroes can suffer {icon:df38279161} +4 each, to revive a dead Hero and place them in the Stagecoach.",
+    "printedText": "Special Room Effect: Once the Room is cleared, Heroes can suffer {stress} +4 each, to revive a dead Hero and place them in the Stagecoach.",
     "runtimeReady": true
    },
    "deployment": {
@@ -2133,49 +2132,41 @@
     "markers": [
      {
       "areaId": "L",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "J",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "A",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "E",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "K",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "G",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "I",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      }
@@ -2407,10 +2398,9 @@
    "specialRegions": [
     {
      "areaId": "B",
-     "iconId": "0d13b745be",
      "effect": "hallOfAscensionUpgrade",
      "status": "confirmed",
-     "printedText": "{icon:0fd119772a} : Heroes can spend 2 actions here and suffer {icon:9b00e692ba} +3 to instantly upgrade themselves or one of their Skills.",
+     "printedText": "{area_marker} : Heroes can spend 2 actions here and suffer {stress} +3 to instantly upgrade themselves or one of their Skills.",
      "runtimeReady": true
     }
    ],
@@ -2436,49 +2426,41 @@
     "markers": [
      {
       "areaId": "L",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "J",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "L",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "J",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "H",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "G",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "E",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "K",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      }
@@ -2668,10 +2650,9 @@
    "specialRegions": [
     {
      "areaId": "E",
-     "iconId": "0d13b745be",
      "effect": "eldritchVaultTrinkets",
      "status": "confirmed",
-     "printedText": "{icon:0fd119772a} : A Hero can spend 2 actions here and draw one Level 3 Trinket per Hero in play. Equipping one of those Trinkets causes {icon:df38279161} +2.",
+     "printedText": "{area_marker} : A Hero can spend 2 actions here and draw one Level 3 Trinket per Hero in play. Equipping one of those Trinkets causes {stress} +2.",
      "runtimeReady": true
     }
    ],
@@ -2693,49 +2674,41 @@
     "markers": [
      {
       "areaId": "C",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "F",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "I",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "A",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "H",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "B",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "D",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "G",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      }
@@ -2862,34 +2835,30 @@
    "specialRegions": [
     {
      "areaId": "A",
-     "iconId": "4591aebebd",
      "effect": "toxicVapors",
      "status": "confirmed",
-     "printedText": "{icon:a74b9dc080} Toxic Vapors: Heroes standing here suffer -3 Acc.",
+     "printedText": "{area_marker} Toxic Vapors: Heroes standing here suffer -3 Acc.",
      "runtimeReady": true
     },
     {
      "areaId": "B",
-     "iconId": "4591aebebd",
      "effect": "toxicVapors",
      "status": "confirmed",
-     "printedText": "{icon:a74b9dc080} Toxic Vapors: Heroes standing here suffer -3 Acc.",
+     "printedText": "{area_marker} Toxic Vapors: Heroes standing here suffer -3 Acc.",
      "runtimeReady": true
     },
     {
      "areaId": "C",
-     "iconId": "4591aebebd",
      "effect": "toxicVapors",
      "status": "confirmed",
-     "printedText": "{icon:a74b9dc080} Toxic Vapors: Heroes standing here suffer -3 Acc.",
+     "printedText": "{area_marker} Toxic Vapors: Heroes standing here suffer -3 Acc.",
      "runtimeReady": true
     },
     {
      "areaId": "E",
-     "iconId": "4591aebebd",
      "effect": "toxicVapors",
      "status": "confirmed",
-     "printedText": "{icon:a74b9dc080} Toxic Vapors: Heroes standing here suffer -3 Acc.",
+     "printedText": "{area_marker} Toxic Vapors: Heroes standing here suffer -3 Acc.",
      "runtimeReady": true
     }
    ],
@@ -2916,49 +2885,41 @@
     "markers": [
      {
       "areaId": "J",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "H",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "J",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "H",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "D",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "G",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "F",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "F",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      }
@@ -3126,10 +3087,9 @@
    "specialRegions": [
     {
      "areaId": "C",
-     "iconId": "4591aebebd",
      "effect": "eldritchPower",
      "status": "confirmed",
-     "printedText": "When Monsters need to move into range distance, they always move towards Area {icon:a74b9dc080} . If a Monster ends its turn in {icon:a74b9dc080} Area, Heroes take {icon:8d4bbe5e11} 5 each.",
+     "printedText": "When Monsters need to move into range distance, they always move towards Area {area_marker} . If a Monster ends its turn in {area_marker} Area, Heroes take {damage} 5 each.",
      "runtimeReady": true
     }
    ],
@@ -3154,49 +3114,41 @@
     "markers": [
      {
       "areaId": "G",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "G",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "E",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "E",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "A",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "F",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      }
@@ -3348,34 +3300,30 @@
    "specialRegions": [
     {
      "areaId": "A",
-     "iconId": "4591aebebd",
      "effect": "teleporters",
      "status": "confirmed",
-     "printedText": "Characters can move and attack between {icon:f9fbe7ebd2} Areas. Heroes moving through a {icon:340d4a530a} Area suffer {icon:df38279161} +1.",
+     "printedText": "Characters can move and attack between {area_marker} Areas. Heroes moving through a {area_marker} Area suffer {stress} +1.",
      "runtimeReady": true
     },
     {
      "areaId": "C",
-     "iconId": "4591aebebd",
      "effect": "teleporters",
      "status": "confirmed",
-     "printedText": "Characters can move and attack between {icon:f9fbe7ebd2} Areas. Heroes moving through a {icon:340d4a530a} Area suffer {icon:df38279161} +1.",
+     "printedText": "Characters can move and attack between {area_marker} Areas. Heroes moving through a {area_marker} Area suffer {stress} +1.",
      "runtimeReady": true
     },
     {
      "areaId": "F",
-     "iconId": "4591aebebd",
      "effect": "teleporters",
      "status": "confirmed",
-     "printedText": "Characters can move and attack between {icon:f9fbe7ebd2} Areas. Heroes moving through a {icon:340d4a530a} Area suffer {icon:df38279161} +1.",
+     "printedText": "Characters can move and attack between {area_marker} Areas. Heroes moving through a {area_marker} Area suffer {stress} +1.",
      "runtimeReady": true
     },
     {
      "areaId": "H",
-     "iconId": "4591aebebd",
      "effect": "teleporters",
      "status": "confirmed",
-     "printedText": "Characters can move and attack between {icon:f9fbe7ebd2} Areas. Heroes moving through a {icon:340d4a530a} Area suffer {icon:df38279161} +1.",
+     "printedText": "Characters can move and attack between {area_marker} Areas. Heroes moving through a {area_marker} Area suffer {stress} +1.",
      "runtimeReady": true
     }
    ],
@@ -3400,49 +3348,41 @@
     "markers": [
      {
       "areaId": "G",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "D",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "B",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "E",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "A",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "F",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "H",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      }
@@ -3540,47 +3480,42 @@
    "specialRegions": [
     {
      "areaId": "E",
-     "iconId": "4591aebebd",
      "printedLabel": "A",
      "effect": "evilGaze",
      "status": "confirmed",
-     "printedText": "{icon:62d166a84f} A Evil Gaze: Heroes ending their turn here take a Negative Quirk. A Hero can spend 2 actions here to destroy the Eye to gain a Positive Quirk and all Heroes also gain {icon:9d58d3d431} -5.",
+     "printedText": "{area_marker} A Evil Gaze: Heroes ending their turn here take a Negative Quirk. A Hero can spend 2 actions here to destroy the Eye to gain a Positive Quirk and all Heroes also gain {stress} -5.",
      "runtimeReady": true
     },
     {
      "areaId": "A",
-     "iconId": "4591aebebd",
      "printedLabel": "B",
      "effect": "staringEyes",
      "status": "confirmed",
-     "printedText": "{icon:62d166a84f} B Staring Eyes: Heroes ending their turn here suffer {icon:9d58d3d431} +2.",
+     "printedText": "{area_marker} B Staring Eyes: Heroes ending their turn here suffer {stress} +2.",
      "runtimeReady": true
     },
     {
      "areaId": "D",
-     "iconId": "4591aebebd",
      "printedLabel": "B",
      "effect": "staringEyes",
      "status": "confirmed",
-     "printedText": "{icon:62d166a84f} B Staring Eyes: Heroes ending their turn here suffer {icon:9d58d3d431} +2.",
+     "printedText": "{area_marker} B Staring Eyes: Heroes ending their turn here suffer {stress} +2.",
      "runtimeReady": true
     },
     {
      "areaId": "H",
-     "iconId": "4591aebebd",
      "printedLabel": "B",
      "effect": "staringEyes",
      "status": "confirmed",
-     "printedText": "{icon:62d166a84f} B Staring Eyes: Heroes ending their turn here suffer {icon:9d58d3d431} +2.",
+     "printedText": "{area_marker} B Staring Eyes: Heroes ending their turn here suffer {stress} +2.",
      "runtimeReady": true
     },
     {
      "areaId": "I",
-     "iconId": "4591aebebd",
      "printedLabel": "B",
      "effect": "staringEyes",
      "status": "confirmed",
-     "printedText": "{icon:62d166a84f} B Staring Eyes: Heroes ending their turn here suffer {icon:9d58d3d431} +2.",
+     "printedText": "{area_marker} B Staring Eyes: Heroes ending their turn here suffer {stress} +2.",
      "runtimeReady": true
     }
    ],
@@ -3605,49 +3540,41 @@
     "markers": [
      {
       "areaId": "G",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "G",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "G",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "G",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      }
@@ -3846,10 +3773,9 @@
    "specialRegions": [
     {
      "areaId": "A",
-     "iconId": "4591aebebd",
      "effect": "riteOfTheChosen",
      "status": "confirmed",
-     "printedText": "{icon:62d166a84f} Rite of the Chosen: When a Monster ends its turn here, all Monsters {icon:731f6665d0} 5 and Heroes {icon:df38279161} +1 plus an additional {icon:9b00e692ba} +1 / Negative Quirk.",
+     "printedText": "{area_marker} Rite of the Chosen: When a Monster ends its turn here, all Monsters {heal} 5 and Heroes {stress} +1 plus an additional {stress} +1 / Negative Quirk.",
      "runtimeReady": true
     }
    ],
@@ -3874,49 +3800,41 @@
     "markers": [
      {
       "areaId": "F",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "F",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "F",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "F",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "E",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "G",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "A",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      }
@@ -4080,46 +3998,41 @@
    "specialRegions": [
     {
      "areaId": "B",
-     "iconId": "6e67687564",
      "effect": "spikes",
      "status": "confirmed",
-     "printedText": "{icon:62d166a84f} Spikes: Heroes {icon:8c4c3c2ec2} or ending their move here take {icon:0453c84dbc} 5 and Bleed 3 {icon:784ec4fe7a} 3t.",
+     "printedText": "{area_marker} Spikes: Heroes {shuffle} or ending their move here take {damage} 5 and Bleed 3 {bleed} 3t.",
      "printedRange": "1-2",
      "runtimeReady": true
     },
     {
      "areaId": "E",
-     "iconId": "6e67687564",
      "effect": "spikes",
      "status": "confirmed",
-     "printedText": "{icon:62d166a84f} Spikes: Heroes {icon:8c4c3c2ec2} or ending their move here take {icon:0453c84dbc} 5 and Bleed 3 {icon:784ec4fe7a} 3t.",
+     "printedText": "{area_marker} Spikes: Heroes {shuffle} or ending their move here take {damage} 5 and Bleed 3 {bleed} 3t.",
      "printedRange": "3-4",
      "runtimeReady": true
     },
     {
      "areaId": "H",
-     "iconId": "6e67687564",
      "effect": "spikes",
      "status": "confirmed",
-     "printedText": "{icon:62d166a84f} Spikes: Heroes {icon:8c4c3c2ec2} or ending their move here take {icon:0453c84dbc} 5 and Bleed 3 {icon:784ec4fe7a} 3t.",
+     "printedText": "{area_marker} Spikes: Heroes {shuffle} or ending their move here take {damage} 5 and Bleed 3 {bleed} 3t.",
      "printedRange": "5-6",
      "runtimeReady": true
     },
     {
      "areaId": "K",
-     "iconId": "6e67687564",
      "effect": "spikes",
      "status": "confirmed",
-     "printedText": "{icon:62d166a84f} Spikes: Heroes {icon:8c4c3c2ec2} or ending their move here take {icon:0453c84dbc} 5 and Bleed 3 {icon:784ec4fe7a} 3t.",
+     "printedText": "{area_marker} Spikes: Heroes {shuffle} or ending their move here take {damage} 5 and Bleed 3 {bleed} 3t.",
      "printedRange": "7-8",
      "runtimeReady": true
     },
     {
      "areaId": "N",
-     "iconId": "6e67687564",
      "effect": "spikes",
      "status": "confirmed",
-     "printedText": "{icon:62d166a84f} Spikes: Heroes {icon:8c4c3c2ec2} or ending their move here take {icon:0453c84dbc} 5 and Bleed 3 {icon:784ec4fe7a} 3t.",
+     "printedText": "{area_marker} Spikes: Heroes {shuffle} or ending their move here take {damage} 5 and Bleed 3 {bleed} 3t.",
      "printedRange": "9-10",
      "runtimeReady": true
     }
@@ -4142,49 +4055,41 @@
     "markers": [
      {
       "areaId": "I",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "F",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "G",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "F",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "M",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "M",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      }
@@ -4460,49 +4365,41 @@
     "markers": [
      {
       "areaId": "G",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "I",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "I",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "B",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "H",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "H",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "D",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      }
@@ -4660,35 +4557,30 @@
    "printedMarkers": [
     {
      "areaId": "A",
-     "iconId": "9454efcf19",
      "color": "purple",
      "printedRange": "1-2",
      "status": "confirmed"
     },
     {
      "areaId": "C",
-     "iconId": "9454efcf19",
      "color": "purple",
      "printedRange": "3-4",
      "status": "confirmed"
     },
     {
      "areaId": "B",
-     "iconId": "9454efcf19",
      "color": "purple",
      "printedRange": "5-6",
      "status": "confirmed"
     },
     {
      "areaId": "G",
-     "iconId": "9454efcf19",
      "color": "purple",
      "printedRange": "7-8",
      "status": "confirmed"
     },
     {
      "areaId": "I",
-     "iconId": "9454efcf19",
      "color": "purple",
      "printedRange": "9-10",
      "status": "confirmed"
@@ -4712,49 +4604,41 @@
     "markers": [
      {
       "areaId": "K",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "K",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "K",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "K",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "H",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "H",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "E",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "E",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      }
@@ -4942,49 +4826,41 @@
     "markers": [
      {
       "areaId": "K",
-      "iconId": "7b8c742c86",
       "semantic": "hero_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "I",
-      "iconId": "1a71d94723",
       "semantic": "hero_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "K",
-      "iconId": "7ab26866fc",
       "semantic": "hero_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "C",
-      "iconId": "39d6ddf024",
       "semantic": "hero_support_start",
       "status": "confirmed"
      },
      {
       "areaId": "E",
-      "iconId": "8787ebb1b2",
       "semantic": "monster_aggressive_start",
       "status": "confirmed"
      },
      {
       "areaId": "B",
-      "iconId": "1f26dc63eb",
       "semantic": "monster_defensive_start",
       "status": "confirmed"
      },
      {
       "areaId": "A",
-      "iconId": "643d396fef",
       "semantic": "monster_ranged_start",
       "status": "confirmed"
      },
      {
       "areaId": "J",
-      "iconId": "293f170eab",
       "semantic": "monster_support_start",
       "status": "confirmed"
      }

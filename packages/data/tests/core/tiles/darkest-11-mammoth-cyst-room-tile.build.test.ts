@@ -1,9 +1,10 @@
-import { printIcon, printLine, printSourceIcon } from "../../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import geometry from "../../../normalized/corebox/room_tile_geometry.json";
 import rooms from "../../../normalized/corebox/room.json";
+import { resolveGlyphEffect } from "../../../src/shared/dictionary/glyph-map";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
+import { renderTileSemanticLine } from "../../../src/shared/tiles/tile-semantic-text";
 import { assertMammothCystRoomSource } from "../../../src/core/tiles/darkest-11-mammoth-cyst-room-tile.build";
 import {
   approvedMammothCystRoom as tile,
@@ -95,43 +96,24 @@ it("Room p24来源与无额外卡文记录漂移拒绝", () => {
   }
 });
 
-it("Tile FRONT p14来源、编号、紫星/区间与八姿态图标缺失拒绝", () => {
-  for (const kind of [
-    "page",
-    "file",
-    "number",
-    "star",
-    "range",
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
-    printIcon("stance_support_monster_slot", 216),
-    printIcon("stance_ranged_monster_slot", 808),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:54"),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:55"),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:38"),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:53"),
-    printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:26"),
-  ]) {
+it("Tile FRONT p14来源、编号、紫星/区间或图标缺失拒绝", () => {
+  for (const kind of ["page", "file", "number", "star", "range", "icons"] as const) {
     const source = raw("dungeon_tile"),
       face = source.cards.find((c) => c.id === "dungeon_tile:p014")!.faces.front;
     if (kind === "page") face.page = 13;
     else if (kind === "file") face.file = "wrong.pdf";
     else if (kind === "number") face.spans = face.spans.filter((s) => s.t !== "11");
-    else if (kind === "star")
-      face.icons.splice(
-        face.icons.findIndex(
-          (i) =>
-            i.iconId ===
-            printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p014:front:11"),
-        ),
-        1,
-      );
-    else if (kind === "range")
+    else if (kind === "star") {
+      const idx = face.icons.findIndex((i) => {
+        const resolved = resolveGlyphEffect(i.iconId);
+        return resolved.kind === "semantic" && resolved.effect.key === "area_d10_marker";
+      });
+      face.icons.splice(idx, 1);
+    } else if (kind === "range")
       face.lines = face.lines.filter(
-        (l) =>
-          l.text !==
-          printLine("{extract:corebox/raw/dungeon_tile.json:dungeon_tile:p014:front:11} 7-8"),
+        (l) => renderTileSemanticLine(l.text) !== "{area_d10_marker} 7-8",
       );
-    else face.icons = face.icons.filter((i) => i.iconId !== kind);
+    else face.icons = [];
     expect(() => buildRoomTileGeometry(source)).toThrow();
   }
 });

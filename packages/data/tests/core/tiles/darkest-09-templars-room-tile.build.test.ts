@@ -1,8 +1,8 @@
-import { printIcon, printSourceIcon } from "../../../src/shared/print-icons";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import geometry from "../../../normalized/corebox/room_tile_geometry.json";
 import rooms from "../../../normalized/corebox/room.json";
+import { resolveGlyphEffect } from "../../../src/shared/dictionary/glyph-map";
 import { rawFileSchema } from "../../../src/shared/extract/raw";
 import { assertTemplarsRoomEffectSource } from "../../../src/core/tiles/darkest-09-templars-room-tile.build";
 import {
@@ -99,45 +99,36 @@ it("拒绝旧部署、尖刺编号/区域、容量、连接与提前开放漂移
 
 it("Room p22来源、卡文及关键图标缺失拒绝", () => {
   expect(() => assertTemplarsRoomEffectSource(raw("room"))).not.toThrow();
-  for (const kind of [
-    "page",
-    "file",
-    "text",
-    printIcon("area_marker", 223),
-    printIcon("shuffle", 548),
-    printIcon("damage", 434),
-    printIcon("bleed", 48),
-  ]) {
+  for (const kind of ["page", "file", "text", "area_marker", "shuffle", "damage", "bleed"]) {
     const source = raw("room");
     const face = source.cards.find((c) => c.id === "room:p022")!.faces.front;
     if (kind === "page") face.page = 21;
     else if (kind === "file") face.file = "wrong.pdf";
     else if (kind === "text") face.lines.at(-1)!.text += " changed";
-    else face.icons = face.icons.filter((i) => i.iconId !== kind);
+    else
+      face.icons = face.icons.filter((i) => {
+        const resolved = resolveGlyphEffect(i.iconId);
+        return !(resolved.kind === "semantic" && resolved.effect.key === kind);
+      });
     expect(() => assertTemplarsRoomEffectSource(source)).toThrow();
   }
 });
 
-it("Tile p13来源、编号、五星数量与八姿态图标缺失拒绝", () => {
-  for (const kind of ["page", "file", "number", "star", "deployment"]) {
+it("Tile p13来源、编号、五星数量或图标缺失拒绝", () => {
+  for (const kind of ["page", "file", "number", "star", "icons"]) {
     const source = raw("dungeon_tile");
     const face = source.cards.find((c) => c.id === "dungeon_tile:p013")!.faces.front;
     if (kind === "page") face.page = 12;
     if (kind === "file") face.file = "wrong.pdf";
     if (kind === "number") face.spans = face.spans.filter((s) => s.t !== "9");
-    if (kind === "star")
-      face.icons.splice(
-        face.icons.findIndex(
-          (i) =>
-            i.iconId ===
-            printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p013:front:14"),
-        ),
-        1,
-      );
-    if (kind === "deployment")
-      face.icons = face.icons.filter(
-        (i) => i.iconId !== printIcon("stance_ranged_monster_slot", 808),
-      );
+    if (kind === "star") {
+      const idx = face.icons.findIndex((i) => {
+        const resolved = resolveGlyphEffect(i.iconId);
+        return resolved.kind === "semantic" && resolved.effect.key === "area_d10_marker";
+      });
+      face.icons.splice(idx, 1);
+    }
+    if (kind === "icons") face.icons = [];
     expect(() => buildRoomTileGeometry(source)).toThrow();
   }
 });

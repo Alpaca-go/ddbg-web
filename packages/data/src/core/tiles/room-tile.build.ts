@@ -74,12 +74,8 @@ export function buildRoomTileGeometry(raw: RawFile): RoomTileGeometryFile {
       !face.spans.some((span) => span.t === ("number" in tile ? String(tile.number) : "1"))
     )
       throw new Error("获批 Room Tile 的 raw ID / 来源 / 页码 / 编号漂移，拒绝生成");
-    for (const marker of [
-      ...tile.unresolvedMarkers,
-      ...(tile.deployment?.markers ?? []),
-      ...("specialRegions" in tile ? tile.specialRegions : []),
-    ]) {
-      if ("iconId" in marker && !face.icons.some((icon) => icon.iconId === marker.iconId))
+    for (const marker of tile.unresolvedMarkers) {
+      if (!face.icons.some((icon) => icon.iconId === marker.iconId))
         throw new Error("未确认标记在来源页缺失，拒绝生成");
     }
     if (face.icons.length === 0) throw new Error("来源页缺少图标，拒绝生成");

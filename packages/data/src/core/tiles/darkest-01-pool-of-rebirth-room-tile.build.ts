@@ -1,15 +1,15 @@
-import { printIcon, printLine, printSourceIcon } from "../../shared/print-icons";
 import { z } from "zod";
 import { iconIdSchema } from "../../shared/extract/common";
 import type { RawFile } from "../../shared/extract/raw";
+import { hasEffectLineIcons, renderTileSemanticLine } from "../../shared/tiles/tile-semantic-text";
 import { ROOM_FRONT } from "../rooms/room";
 
-// 区域星标按对应Room卡解释；保留原始图标签名，不改全局词典。
+// 区域星标按对应Room卡解释，经表 B → 表 A 语义核对。
 export const poolOfRebirthEffectLines = [
-  printLine("{print:area_marker@223} : Heroes ending their turn here suffer"),
-  printLine("{print:stress@145} +1 and {print:heal@225} 3 per Negative Quirk."),
+  "{area_marker} : Heroes ending their turn here suffer",
+  "{stress} +1 and {heal} 3 per Negative Quirk.",
   "Special Room Effect: Once the Room",
-  printLine("is cleared, Heroes can suffer {print:stress@305} +4 each,"),
+  "is cleared, Heroes can suffer {stress} +4 each,",
   "to revive a dead Hero and place them",
   "in the Stagecoach.",
 ] as const;
@@ -17,6 +17,7 @@ export const poolOfRebirthEffectLines = [
 export function assertPoolOfRebirthEffectSource(rooms: RawFile): void {
   const matches = rooms.cards.filter((card) => card.id === "room:p014");
   const card = matches[0];
+  const effectRawLines = card?.faces.front.lines.slice(-6).map((line) => line.text) ?? [];
   if (
     rooms.category !== "room" ||
     matches.length !== 1 ||
@@ -25,14 +26,10 @@ export function assertPoolOfRebirthEffectSource(rooms: RawFile): void {
     card.faces.front.page !== 14 ||
     card.pages.length !== 1 ||
     card.pages[0] !== 14 ||
-    card.faces.front.lines[0]?.text !== printLine("{print:location@131} 1—Pool of Rebirth") ||
-    [
-      printIcon("area_marker", 223),
-      printIcon("stress", 145),
-      printIcon("heal", 225),
-      printIcon("stress", 305),
-    ].some((iconId) => !card.faces.front.icons.some((icon) => icon.iconId === iconId)) ||
-    JSON.stringify(card.faces.front.lines.slice(-6).map((line) => line.text)) !==
+    renderTileSemanticLine(card.faces.front.lines[0]?.text ?? "") !==
+      "{location} 1—Pool of Rebirth" ||
+    !hasEffectLineIcons(card.faces.front.icons, effectRawLines) ||
+    JSON.stringify(effectRawLines.map(renderTileSemanticLine)) !==
       JSON.stringify(poolOfRebirthEffectLines)
   )
     throw new Error("Pool of Rebirth对应Room p14身份、来源或效果行漂移");
@@ -66,7 +63,6 @@ const tileShape = z.strictObject({
   specialRegions: z.array(
     z.strictObject({
       areaId: z.literal("F"),
-      iconId: z.literal(printSourceIcon("corebox/raw/room.json:room:p002:front:22")),
       effect: z.literal("poolOfRebirth"),
       status: z.literal("confirmed"),
       printedText: z.string(),
@@ -82,7 +78,6 @@ const tileShape = z.strictObject({
     markers: z.array(
       z.strictObject({
         areaId: z.string(),
-        iconId: iconIdSchema,
         semantic: z.string(),
         status: z.literal("confirmed"),
       }),
@@ -127,7 +122,6 @@ export const approvedPoolOfRebirth = tileShape.parse({
   specialRegions: [
     {
       areaId: "F",
-      iconId: printSourceIcon("corebox/raw/room.json:room:p002:front:22"),
       effect: "poolOfRebirth",
       status: "confirmed",
       printedText: poolOfRebirthEffectLines.slice(0, 2).join(" "),
@@ -144,39 +138,15 @@ export const approvedPoolOfRebirth = tileShape.parse({
     monsters: { aggressive: "E", defensive: "K", ranged: "G", support: "I" },
     lootAreas: [],
     markers: [
-      [
-        "L",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:54"),
-        "hero_aggressive_start",
-      ],
-      [
-        "J",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:26"),
-        "hero_defensive_start",
-      ],
-      [
-        "C",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:53"),
-        "hero_ranged_start",
-      ],
-      [
-        "A",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:25"),
-        "hero_support_start",
-      ],
-      [
-        "E",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:55"),
-        "monster_aggressive_start",
-      ],
-      [
-        "K",
-        printSourceIcon("corebox/raw/dungeon_tile.json:dungeon_tile:p001:front:38"),
-        "monster_defensive_start",
-      ],
-      ["G", printIcon("stance_ranged_monster_slot", 808), "monster_ranged_start"],
-      ["I", printIcon("stance_support_monster_slot", 216), "monster_support_start"],
-    ].map(([areaId, iconId, semantic]) => ({ areaId, iconId, semantic, status: "confirmed" })),
+      ["L", "hero_aggressive_start"],
+      ["J", "hero_defensive_start"],
+      ["C", "hero_ranged_start"],
+      ["A", "hero_support_start"],
+      ["E", "monster_aggressive_start"],
+      ["K", "monster_defensive_start"],
+      ["G", "monster_ranged_start"],
+      ["I", "monster_support_start"],
+    ].map(([areaId, semantic]) => ({ areaId, semantic, status: "confirmed" })),
   },
   areas: [2, 3, 2, 2, 2, 6, 2, 3, 3, 2, 3, 3].map((capacity, index) => ({
     id: String.fromCharCode(65 + index),
