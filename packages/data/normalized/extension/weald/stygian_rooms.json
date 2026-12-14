@@ -11,10 +11,10 @@
    "printedLines": [
     "1—Fungal Spores",
     "1",
-    "!",
+    "{loot_token} !",
     "Toxic Mushrooms: When a Monster",
     "misses against a Hero in this Area, all",
-    "Heroes in this Area suffer 1 {unverified_icon} 3t."
+    "Heroes in this Area suffer 1 {blight} 3t."
    ],
    "reviewedEffect": {
     "kind": "toxicMushrooms",
@@ -39,9 +39,9 @@
    "printedLines": [
     "2—Ambush",
     "2",
-    "!",
+    "{loot_token} !",
     "Unprepared! At the start of",
-    "Battle, Heroes suffer {unverified_icon} 3t."
+    "Battle, Heroes suffer {debuff} 3t."
    ],
    "reviewedEffect": {
     "kind": "unprepared",
@@ -65,10 +65,10 @@
    "printedLines": [
     "3—Thick Woods",
     "3",
-    "!",
-    "!",
-    "!",
-    "!"
+    "{loot_token} !",
+    "{loot_token} !",
+    "{loot_token} !",
+    "{loot_token} !"
    ],
    "reviewedEffect": null,
    "source": {
@@ -87,9 +87,9 @@
    "printedLines": [
     "4—Stash",
     "4",
-    "! {unverified_icon} !",
+    "{loot_token} ! {loot_token} !",
     "Precious: If a Monster ends its turn",
-    "here, all other Monsters gain {unverified_icon} 3t, {unverified_icon} 3t."
+    "here, all other Monsters gain {buff} 3t, {buff} 3t."
    ],
    "reviewedEffect": {
     "kind": "precious",
@@ -114,10 +114,10 @@
    "printedLines": [
     "5—Infected Oak",
     "5",
-    "!",
-    "!",
+    "{loot_token} !",
+    "{loot_token} !",
     "Poisonous Roots: Heroes ending",
-    "their turn here suffer 2 {unverified_icon} 3t."
+    "their turn here suffer 2 {blight} 3t."
    ],
    "reviewedEffect": {
     "kind": "poisonousRoots",
@@ -142,7 +142,7 @@
    "printedLines": [
     "6—Chase in the Woods",
     "6",
-    "!"
+    "{loot_token} !"
    ],
    "reviewedEffect": null,
    "source": {
@@ -161,8 +161,8 @@
    "printedLines": [
     "7—Chasm",
     "7",
-    "!",
-    "!"
+    "{loot_token} !",
+    "{loot_token} !"
    ],
    "reviewedEffect": null,
    "source": {
@@ -181,11 +181,11 @@
    "printedLines": [
     "8—Fungal Overgrowth",
     "8",
-    "!",
-    "!",
+    "{loot_token} !",
+    "{loot_token} !",
     "Abyssal Puff: When a Necrotic",
     "Fungus is destroyed in this Room,",
-    "all Monsters gain {unverified_icon} 2t, {unverified_icon} 2t."
+    "all Monsters gain {buff} 2t, {buff} 2t."
    ],
    "reviewedEffect": {
     "kind": "abyssalPuff",
@@ -212,9 +212,9 @@
     "9",
     "! ! ! !",
     "Ours! When a Hero loots a chest, all",
-    "Monsters gain {unverified_icon} 3t.",
+    "Monsters gain {buff} 3t.",
     "Clearing: Heroes ending their turn",
-    "here recover 1 {unverified_icon} . When a monster",
+    "here recover 1 {stress} . When a monster",
     "ends its turn here, remove a Loot Chest",
     "at random."
    ],

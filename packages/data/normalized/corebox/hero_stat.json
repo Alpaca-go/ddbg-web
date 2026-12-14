@@ -3649,10 +3649,6 @@
      "naming": "confirmed"
     },
     {
-     "key": null,
-     "naming": "unverified"
-    },
-    {
      "key": "target_hero",
      "naming": "confirmed"
     },
@@ -3666,10 +3662,8 @@
     }
    ],
    "verification": {
-    "unverified": true,
-    "reasons": [
-     "unverified_icon"
-    ]
+    "unverified": false,
+    "reasons": []
    }
   },
   {
@@ -3741,10 +3735,6 @@
      "naming": "confirmed"
     },
     {
-     "key": null,
-     "naming": "unverified"
-    },
-    {
      "key": "target_hero",
      "naming": "confirmed"
     },
@@ -3758,10 +3748,8 @@
     }
    ],
    "verification": {
-    "unverified": true,
-    "reasons": [
-     "unverified_icon"
-    ]
+    "unverified": false,
+    "reasons": []
    }
   },
   {
@@ -3842,10 +3830,6 @@
      "naming": "confirmed"
     },
     {
-     "key": null,
-     "naming": "unverified"
-    },
-    {
      "key": "target_hero",
      "naming": "confirmed"
     },
@@ -3859,10 +3843,8 @@
     }
    ],
    "verification": {
-    "unverified": true,
-    "reasons": [
-     "unverified_icon"
-    ]
+    "unverified": false,
+    "reasons": []
    }
   },
   {

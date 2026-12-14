@@ -1,6 +1,6 @@
 {
   "schema": "ddbg-glyph-map-v1",
-  "glyphCount": 1268,
+  "glyphCount": 1324,
   "glyphs": [
     {
       "glyph": "8d4bbe5e11",
@@ -9624,6 +9624,403 @@
       "target": "area_d10_marker",
       "status": "confirmed",
       "source": "stage4f2_corebox_mammoth_cyst_purple_d10_2026-12-14"
+    },
+    {
+      "glyph": "41c31d63d8",
+      "rank": 1269,
+      "target": "blight",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "45e81387d1",
+      "rank": 1270,
+      "target": "blight",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "8932c5f0ef",
+      "rank": 1271,
+      "target": "blight",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "210cccb6b9",
+      "rank": 1272,
+      "target": "debuff",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "6e94ade3d0",
+      "rank": 1273,
+      "target": "debuff",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "ea307609d9",
+      "rank": 1274,
+      "target": "buff",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "7ad33f784e",
+      "rank": 1275,
+      "target": "buff",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "e347e35b76",
+      "rank": 1276,
+      "target": "buff",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "ebad1ae689",
+      "rank": 1277,
+      "target": "buff",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "e66649ddb5",
+      "rank": 1278,
+      "target": "debuff",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "800cca21c7",
+      "rank": 1279,
+      "target": "stress",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "0dfb7ddd90",
+      "rank": 1280,
+      "target": "stress",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "e5e64a39ca",
+      "rank": 1281,
+      "target": "loot_token",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "497092fe1f",
+      "rank": 1282,
+      "target": "art_ignore",
+      "artCategory": "room_number",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "e933aa63f0",
+      "rank": 1283,
+      "target": "art_ignore",
+      "artCategory": "location",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "008373e459",
+      "rank": 1284,
+      "target": "potion",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "401040514c",
+      "rank": 1285,
+      "target": "area_marker",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "bc73e13882",
+      "rank": 1286,
+      "target": "d10",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "806b25ecac",
+      "rank": 1287,
+      "target": "light",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "aeb7ab28d8",
+      "rank": 1288,
+      "target": "gold",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "e53a881e84",
+      "rank": 1289,
+      "target": "torch_provision",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "7edb8f71f4",
+      "rank": 1290,
+      "target": "blight",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "49485b465b",
+      "rank": 1291,
+      "target": "blight",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "ab733dd8cc",
+      "rank": 1292,
+      "target": "shuffle",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "cfff0d289b",
+      "rank": 1293,
+      "target": "blight",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "0ca1c7294e",
+      "rank": 1294,
+      "target": "disease",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "3f17f4fb88",
+      "rank": 1295,
+      "target": "damage",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "b6ea6a9ea2",
+      "rank": 1296,
+      "target": "blight",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "4aa9945357",
+      "rank": 1297,
+      "target": "gold",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "0e7decd2c5",
+      "rank": 1298,
+      "target": "bleed",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "d81daf5996",
+      "rank": 1299,
+      "target": "buff",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "973bb9e27d",
+      "rank": 1300,
+      "target": "debuff",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "a165445833",
+      "rank": 1301,
+      "target": "buff",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "ce7dcac2dd",
+      "rank": 1302,
+      "target": "wound",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "cf49605103",
+      "rank": 1303,
+      "target": "stress",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "a7d2e9e8ef",
+      "rank": 1304,
+      "target": "shuffle",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "6b4663dd8e",
+      "rank": 1305,
+      "target": "blight",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "9ad2a81165",
+      "rank": 1306,
+      "target": "disease",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "8468565d82",
+      "rank": 1307,
+      "target": "buff",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "44105a6a3e",
+      "rank": 1308,
+      "target": "buff",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "036c671e68",
+      "rank": 1309,
+      "target": "damage",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "43ef30e27c",
+      "rank": 1310,
+      "target": "blight",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "62a69a139e",
+      "rank": 1311,
+      "target": "gold",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "47093796f0",
+      "rank": 1312,
+      "target": "bleed",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "157b3c88cb",
+      "rank": 1313,
+      "target": "buff",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "89af572544",
+      "rank": 1314,
+      "target": "debuff",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "af3a72916a",
+      "rank": 1315,
+      "target": "food",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "476151cc4c",
+      "rank": 1316,
+      "target": "d10",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "90a3ef79ca",
+      "rank": 1317,
+      "target": "disease",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "2003c5b6f7",
+      "rank": 1318,
+      "target": "guard",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "d93d76a1b3",
+      "rank": 1319,
+      "target": "guard",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "8f7e74ac34",
+      "rank": 1320,
+      "target": "buff",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "8b5ce59f3a",
+      "rank": 1321,
+      "target": "d10",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "ed3571b02c",
+      "rank": 1322,
+      "target": "art_ignore",
+      "artCategory": "res_panel",
+      "status": "confirmed",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "55a3fded25",
+      "rank": 1323,
+      "target": "art_ignore",
+      "artCategory": "decor",
+      "status": "decor",
+      "source": "kyries_review_2026-12-14"
+    },
+    {
+      "glyph": "2053ba65e6",
+      "rank": 1324,
+      "target": "art_ignore",
+      "artCategory": "decor",
+      "status": "decor",
+      "source": "kyries_review_2026-12-14"
     }
   ]
 }

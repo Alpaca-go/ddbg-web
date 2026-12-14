@@ -14,9 +14,9 @@ describe("glyph-map 构建期印刷哈希归类表（表 B 独立真源）", () 
   const glyphMap = loadGlyphMap();
   const effects = loadIconEffectsCatalog();
 
-  it("表 B 全部 1,268 条哈希均已结案、rank 连续且与表 A 严格闭环", () => {
+  it("表 B 全部 1,324 条哈希均已结案、rank 连续且与表 A 严格闭环", () => {
     expect(glyphMap.glyphCount).toBe(glyphMap.glyphs.length);
-    expect(glyphMap.glyphs).toHaveLength(1268);
+    expect(glyphMap.glyphs).toHaveLength(1324);
 
     const effectKeys = new Set(effects.entries.map((entry) => entry.key));
     const seen = new Set<string>();

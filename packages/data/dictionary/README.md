@@ -5,7 +5,7 @@
 ## 现行双层表
 
 - `icon-effects.json`（**表 A**）：66 条正式核心游戏语义与效果定义（含 6 类角色、引擎原语模板与中英文规则说明）+ 31 条 `artIgnoreKeys`。前端 UI、构建器与校验模块统一查表（源码入口在 `packages/data/src/shared/dictionary/icon-effects.ts`）。
-- `glyph-map.json`（**表 B**）：1,268 条构建期印刷哈希归类表（`glyph → 表 A 语义 key | art_ignore`，未审项为 0）。表 B 为构建期独立唯一真源，由 `node tools/pipeline/scripts/build-glyph-map.mjs --check` 在 `pnpm lint` 中强制校验其 schema、唯一哈希、表 A 引用完整性与格式（源码入口在 `packages/data/src/shared/dictionary/glyph-map.ts`）。
+- `glyph-map.json`（**表 B**）：1,324 条构建期印刷哈希归类表（`glyph → 表 A 语义 key | art_ignore`，未审项为 0）。表 B 为构建期独立唯一真源，由 `node tools/pipeline/scripts/build-glyph-map.mjs --check` 在 `pnpm lint` 中强制校验其 schema、唯一哈希、表 A 引用完整性与格式（源码入口在 `packages/data/src/shared/dictionary/glyph-map.ts`）。
 
 ## 已退役与归档文件
 

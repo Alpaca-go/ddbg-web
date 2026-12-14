@@ -116,11 +116,11 @@
       },
       "specialRuleLines": [
         "Before entering the Dungeon, gain",
-        "3 additional {unverified_icon} . When in an empty",
-        "Room, you may spend a {unverified_icon} to bait",
+        "3 additional {food} . When in an empty",
+        "Room, you may spend a {food} to bait",
         "a Swine Skiver (LvL 3). Start battle",
         "immediately in a random Room with a",
-        "Swine Skiver, then roll a {unverified_icon} : 1-4 spawn",
+        "Swine Skiver, then roll a {d10} : 1-4 spawn",
         "2 additional monsters of normal or small",
         "size, 5-8 spawn 3 additional monsters",
         "of normal or small size, 9-10 nothing."
@@ -352,7 +352,7 @@
         "Objective Room is always Room 6 .",
         "When a Hero is dropped to",
         "Death’s Door when fighting",
-        "there, they suffer {unverified_icon} ."
+        "there, they suffer {disease} ."
       ],
       "distribution": {
         "counts": [
@@ -451,11 +451,11 @@
       "specialRuleLines": [
         "Always spawn a Swine Drummer in",
         "Lairs. The first Monster you spawn",
-        "after this gains {unverified_icon} 4t. When it dies,",
-        "the remaining {unverified_icon} goes to the next",
+        "after this gains {guard} 4t. When it dies,",
+        "the remaining {guard} goes to the next",
         "Monster in Stance priority order.",
         "When a Swine Drummer is activated",
-        "in Lairs, all Monsters gain {unverified_icon} 2t, {unverified_icon} 2t."
+        "in Lairs, all Monsters gain {buff} 2t, {buff} 2t."
       ],
       "distribution": {
         "counts": [

@@ -88,10 +88,6 @@
      "naming": "unverified"
     },
     {
-     "key": null,
-     "naming": "unverified"
-    },
-    {
      "key": "damage",
      "naming": "confirmed"
     },
@@ -150,22 +146,6 @@
     {
      "key": "damage",
      "naming": "confirmed"
-    },
-    {
-     "key": null,
-     "naming": "unverified"
-    },
-    {
-     "key": null,
-     "naming": "unverified"
-    },
-    {
-     "key": null,
-     "naming": "unverified"
-    },
-    {
-     "key": null,
-     "naming": "unverified"
     },
     {
      "key": null,
@@ -204,6 +184,22 @@
      "naming": "confirmed"
     },
     {
+     "key": null,
+     "naming": "unverified"
+    },
+    {
+     "key": null,
+     "naming": "unverified"
+    },
+    {
+     "key": null,
+     "naming": "unverified"
+    },
+    {
+     "key": "d10",
+     "naming": "confirmed"
+    },
+    {
      "key": "d10",
      "naming": "confirmed"
     },
@@ -220,8 +216,8 @@
      "naming": "unverified"
     },
     {
-     "key": null,
-     "naming": "unverified"
+     "key": "d10",
+     "naming": "confirmed"
     }
    ],
    "back_icons": [],
@@ -964,8 +960,8 @@
      {
       "type": "icon",
       "icon": {
-       "key": null,
-       "naming": "unverified"
+       "key": "d10",
+       "naming": "confirmed"
       }
      },
      {
@@ -986,8 +982,8 @@
      {
       "type": "icon",
       "icon": {
-       "key": null,
-       "naming": "unverified"
+       "key": "d10",
+       "naming": "confirmed"
       }
      },
      {
@@ -2505,10 +2501,6 @@
      "naming": "unverified"
     },
     {
-     "key": null,
-     "naming": "unverified"
-    },
-    {
      "key": "damage",
      "naming": "confirmed"
     },
@@ -3047,10 +3039,6 @@
      "naming": "unverified"
     },
     {
-     "key": null,
-     "naming": "unverified"
-    },
-    {
      "key": "damage",
      "naming": "confirmed"
     },
@@ -3147,8 +3135,8 @@
      "naming": "confirmed"
     },
     {
-     "key": null,
-     "naming": "unverified"
+     "key": "d10",
+     "naming": "confirmed"
     }
    ],
    "back_icons": [],
@@ -3786,8 +3774,8 @@
      {
       "type": "icon",
       "icon": {
-       "key": null,
-       "naming": "unverified"
+       "key": "d10",
+       "naming": "confirmed"
       }
      },
      {
@@ -3935,10 +3923,6 @@
      "naming": "unverified"
     },
     {
-     "key": null,
-     "naming": "unverified"
-    },
-    {
      "key": "damage",
      "naming": "confirmed"
     },
@@ -3979,8 +3963,8 @@
      "naming": "confirmed"
     },
     {
-     "key": null,
-     "naming": "unverified"
+     "key": "blight",
+     "naming": "confirmed"
     },
     {
      "key": null,
@@ -4011,8 +3995,8 @@
      "naming": "unverified"
     },
     {
-     "key": null,
-     "naming": "unverified"
+     "key": "blight",
+     "naming": "confirmed"
     },
     {
      "key": null,
@@ -4063,8 +4047,8 @@
      "naming": "confirmed"
     },
     {
-     "key": null,
-     "naming": "unverified"
+     "key": "d10",
+     "naming": "confirmed"
     },
     {
      "key": "d10",
@@ -4418,8 +4402,8 @@
        {
         "type": "icon",
         "icon": {
-         "key": null,
-         "naming": "unverified"
+         "key": "blight",
+         "naming": "confirmed"
         }
        },
        {
@@ -4514,8 +4498,8 @@
        {
         "type": "icon",
         "icon": {
-         "key": null,
-         "naming": "unverified"
+         "key": "blight",
+         "naming": "confirmed"
         }
        },
        {
@@ -4646,8 +4630,8 @@
        {
         "type": "icon",
         "icon": {
-         "key": null,
-         "naming": "unverified"
+         "key": "blight",
+         "naming": "confirmed"
         }
        },
        {
@@ -4746,8 +4730,8 @@
        {
         "type": "icon",
         "icon": {
-         "key": null,
-         "naming": "unverified"
+         "key": "blight",
+         "naming": "confirmed"
         }
        },
        {
@@ -4916,8 +4900,8 @@
      {
       "type": "icon",
       "icon": {
-       "key": null,
-       "naming": "unverified"
+       "key": "d10",
+       "naming": "confirmed"
       }
      },
      {

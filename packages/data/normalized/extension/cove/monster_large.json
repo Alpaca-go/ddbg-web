@@ -38,10 +38,6 @@
      "naming": "unverified"
     },
     {
-     "key": null,
-     "naming": "unverified"
-    },
-    {
      "key": "bleed",
      "naming": "confirmed"
     },
@@ -178,12 +174,12 @@
      "naming": "unverified"
     },
     {
-     "key": null,
-     "naming": "unverified"
+     "key": "d10",
+     "naming": "confirmed"
     },
     {
-     "key": null,
-     "naming": "unverified"
+     "key": "d10",
+     "naming": "confirmed"
     },
     {
      "key": "d10",
@@ -762,8 +758,8 @@
      {
       "type": "icon",
       "icon": {
-       "key": null,
-       "naming": "unverified"
+       "key": "d10",
+       "naming": "confirmed"
       }
      },
      {
@@ -773,8 +769,8 @@
      {
       "type": "icon",
       "icon": {
-       "key": null,
-       "naming": "unverified"
+       "key": "d10",
+       "naming": "confirmed"
       }
      },
      {
@@ -894,10 +890,6 @@
     {
      "key": "dodge",
      "naming": "confirmed"
-    },
-    {
-     "key": null,
-     "naming": "unverified"
     },
     {
      "key": null,
@@ -1040,12 +1032,12 @@
      "naming": "unverified"
     },
     {
-     "key": null,
-     "naming": "unverified"
+     "key": "d10",
+     "naming": "confirmed"
     },
     {
-     "key": null,
-     "naming": "unverified"
+     "key": "d10",
+     "naming": "confirmed"
     },
     {
      "key": "d10",
@@ -1624,8 +1616,8 @@
      {
       "type": "icon",
       "icon": {
-       "key": null,
-       "naming": "unverified"
+       "key": "d10",
+       "naming": "confirmed"
       }
      },
      {
@@ -1635,8 +1627,8 @@
      {
       "type": "icon",
       "icon": {
-       "key": null,
-       "naming": "unverified"
+       "key": "d10",
+       "naming": "confirmed"
       }
      },
      {

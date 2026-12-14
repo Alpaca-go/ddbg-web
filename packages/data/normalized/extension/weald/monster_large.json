@@ -67,10 +67,6 @@
      "naming": "unverified"
     },
     {
-     "key": null,
-     "naming": "unverified"
-    },
-    {
      "key": "speed",
      "naming": "confirmed"
     },
@@ -175,12 +171,8 @@
      "naming": "unverified"
     },
     {
-     "key": null,
-     "naming": "unverified"
-    },
-    {
-     "key": null,
-     "naming": "unverified"
+     "key": "d10",
+     "naming": "confirmed"
     },
     {
      "key": null,
@@ -207,8 +199,12 @@
      "naming": "confirmed"
     },
     {
-     "key": null,
-     "naming": "unverified"
+     "key": "d10",
+     "naming": "confirmed"
+    },
+    {
+     "key": "d10",
+     "naming": "confirmed"
     }
    ],
    "back_icons": [],
@@ -861,8 +857,8 @@
      {
       "type": "icon",
       "icon": {
-       "key": null,
-       "naming": "unverified"
+       "key": "d10",
+       "naming": "confirmed"
       }
      },
      {
@@ -872,8 +868,8 @@
      {
       "type": "icon",
       "icon": {
-       "key": null,
-       "naming": "unverified"
+       "key": "d10",
+       "naming": "confirmed"
       }
      },
      {
@@ -883,8 +879,8 @@
      {
       "type": "icon",
       "icon": {
-       "key": null,
-       "naming": "unverified"
+       "key": "d10",
+       "naming": "confirmed"
       }
      },
      {

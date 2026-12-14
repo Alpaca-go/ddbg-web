@@ -14,7 +14,7 @@
         "!",
         "Infectious Mucus: Heroes ending",
         "their turn here must discard a Provision",
-        "and suffer {unverified_icon} +1."
+        "and suffer {stress} +1."
       ],
       "reviewedEffect": {
         "summary": "Infectious Mucus：英雄在此结束回合弃 1 份补给并承受［压力］+1。",
@@ -44,9 +44,9 @@
         "2",
         "!",
         "Toxic Sewage: Heroes entering",
-        "this area following an {unverified_icon} caused by",
+        "this area following an {shuffle} caused by",
         "a monster or ending their turn here,",
-        "suffer 2 {unverified_icon} 3t."
+        "suffer 2 {blight} 3t."
       ],
       "reviewedEffect": {
         "summary": "Toxic Sewage：英雄被怪物位移至星区或在此结束回合，承受 2 堆腐蚀 3t。",
@@ -77,7 +77,7 @@
         "3",
         "!",
         "Trash Search: Spend 1 action and",
-        "suffer {unverified_icon} ; gain 4 Provisions of your",
+        "suffer {disease} ; gain 4 Provisions of your",
         "choice."
       ],
       "reviewedEffect": {
@@ -111,7 +111,7 @@
         "!",
         ": First wounded Monster each",
         "round will always move towards",
-        "here, will fully heal and gains {unverified_icon} 2t",
+        "here, will fully heal and gains {buff} 2t",
         "if it ends its turn here."
       ],
       "reviewedEffect": {
@@ -142,11 +142,11 @@
         "5—Dumped Shinies",
         "5",
         "Putrid Sewerage:Heroes entering here",
-        "suffer {unverified_icon} 3 /Dungeon Level and 2 {unverified_icon} 3t.",
+        "suffer {damage} 3 /Dungeon Level and 2 {blight} 3t.",
         "Shinies: When no Monsters are here,",
         "spend an action and discard 2 Provisions",
-        "to suffer 2 {unverified_icon} 2t and draw a Trinket of",
-        "higher Level (or of equal level +20 {unverified_icon} )."
+        "to suffer 2 {blight} 2t and draw a Trinket of",
+        "higher Level (or of equal level +20 {gold} )."
       ],
       "reviewedEffect": {
         "summary": "Putrid Sewerage：进入橙星区承受每地牢等级 3 点伤害和 2 堆腐蚀 3t。Shinies：绿星区无怪时花 1 行动并弃 2 份补给，承受 2 堆腐蚀 2t，抽高一级饰品或同级饰品加 20 金。",
@@ -186,7 +186,7 @@
         "!",
         "Infected Weaponry: Monsters",
         "attacking from these Areas deal",
-        "+3 /Dungeon Level and 2 {unverified_icon} 3t."
+        "+3 /Dungeon Level and 2 {bleed} 3t."
       ],
       "reviewedEffect": {
         "summary": "Infected Weaponry：怪物从星区发动攻击，每地牢等级追加 3 点伤害，并施加 2 堆流血 3t。",
@@ -220,7 +220,7 @@
         "!",
         "!",
         "Rotten Food Store: Monsters",
-        "starting their turn here gain {unverified_icon} 3t, {unverified_icon} 2t."
+        "starting their turn here gain {buff} 3t, {buff} 2t."
       ],
       "reviewedEffect": {
         "summary": "Rotten Food Store：怪物在星区开始回合，获得增益 3t 和增益 2t 各一堆。",
@@ -253,9 +253,9 @@
         "!",
         "!",
         "Blighted Water: Charactersentering",
-        "this area following an {unverified_icon} caused by a",
+        "this area following an {shuffle} caused by a",
         "enemy or ending their turn here,",
-        "suffer 4 {unverified_icon} 2t."
+        "suffer 4 {blight} 2t."
       ],
       "reviewedEffect": {
         "summary": "Blighted Water：角色被敌方位移至星区或在此结束回合，承受 4 堆腐蚀 2t。",
@@ -286,12 +286,12 @@
         "9",
         "!",
         "Sneak Attack!: If the very first Initiative",
-        "Card is Hero, Heroes gain {unverified_icon} 2t. If it is",
-        "Monster, Monsters gain {unverified_icon} 1t.",
+        "Card is Hero, Heroes gain {buff} 2t. If it is",
+        "Monster, Monsters gain {debuff} 1t.",
         "Corrupting Aura: Heroes endind",
         "their turn here gain a Negative Quirk. If",
         "a Monster ends its turn here, all other",
-        "Monsters gain {unverified_icon} 2t."
+        "Monsters gain {buff} 2t."
       ],
       "reviewedEffect": {
         "summary": "Sneak Attack!：首张先攻为英雄时英雄增益 2t，为怪物时怪物减益 1t。Corrupting Aura：英雄在星区结束回合获负面怪癖，怪物在星区结束回合时其余怪物增益 2t。",

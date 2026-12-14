@@ -10,10 +10,10 @@
    "printedLines": [
     "1—Fungal Spores",
     "1",
-    "!",
-    "Toxic Mushrooms: When a Monster",
+    "{loot_token} !",
+    "{area_marker} Toxic Mushrooms: When a Monster",
     "misses against a Hero in this Area, all",
-    "Heroes in this Area suffer 1 {unverified_icon} 2t."
+    "Heroes in this Area suffer 1 {blight} 2t."
    ],
    "source": {
     "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_FRONT.pdf",
@@ -31,9 +31,9 @@
    "printedLines": [
     "2—Ambush",
     "2",
-    "!",
+    "{loot_token} !",
     "Unprepared! At the start of",
-    "Battle, Heroes suffer {unverified_icon} 2t."
+    "Battle, Heroes suffer {debuff} 2t."
    ],
    "source": {
     "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_FRONT.pdf",
@@ -51,10 +51,10 @@
    "printedLines": [
     "3—Thick Woods",
     "3",
-    "!",
-    "!",
-    "!",
-    "!"
+    "{loot_token} !",
+    "{loot_token} !",
+    "{loot_token} !",
+    "{loot_token} !"
    ],
    "source": {
     "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_FRONT.pdf",
@@ -72,9 +72,9 @@
    "printedLines": [
     "4—Stash",
     "4",
-    "! {unverified_icon} !",
-    "Precious: If a Monster ends its turn",
-    "here, all other Monsters gain {unverified_icon} 2t, {unverified_icon} 2t."
+    "{loot_token} ! {loot_token} !",
+    "{area_marker} Precious: If a Monster ends its turn",
+    "here, all other Monsters gain {buff} 2t, {buff} 2t."
    ],
    "source": {
     "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_FRONT.pdf",
@@ -92,10 +92,10 @@
    "printedLines": [
     "5—Infected Oak",
     "5",
-    "!",
-    "!",
-    "Poisonous Roots: Heroes ending",
-    "their turn here suffer 2 {unverified_icon} 2t."
+    "{loot_token} !",
+    "{loot_token} !",
+    "{area_marker} Poisonous Roots: Heroes ending",
+    "their turn here suffer 2 {blight} 2t."
    ],
    "source": {
     "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_FRONT.pdf",
@@ -113,7 +113,7 @@
    "printedLines": [
     "6—Chase in the Woods",
     "6",
-    "!"
+    "{loot_token} !"
    ],
    "source": {
     "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_FRONT.pdf",
@@ -131,8 +131,8 @@
    "printedLines": [
     "7—Chasm",
     "7",
-    "!",
-    "!"
+    "{loot_token} !",
+    "{loot_token} !"
    ],
    "source": {
     "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_FRONT.pdf",
@@ -150,11 +150,11 @@
    "printedLines": [
     "8—Fungal Overgrowth",
     "8",
-    "!",
-    "!",
+    "{loot_token} !",
+    "{loot_token} !",
     "Abyssal Puff: When a Necrotic",
     "Fungus is destroyed in this Room,",
-    "all Monsters gain {unverified_icon} 2t."
+    "all Monsters gain {buff} 2t."
    ],
    "source": {
     "front": "DARKEST_DUNGEON_PRINT_EN_WAVE 2/MG_DD_06_EN_WEALD/DD_EN_WEALD_CARDS_63x88_rooms_FRONT.pdf",
@@ -174,9 +174,9 @@
     "9",
     "! ! ! !",
     "Ours! When a Hero Loots a chest, all",
-    "Monsters gain {unverified_icon} 1t, {unverified_icon} 2t.",
+    "Monsters gain {debuff} 1t, {buff} 2t.",
     "Clearing: Heroes ending their turn",
-    "here recover 1 {unverified_icon} . When a Monster",
+    "here recover 1 {stress} . When a Monster",
     "ends its turn here, remove a Loot Chest",
     "at random."
    ],
@@ -219,11 +219,11 @@
    "printedLines": [
     "11—Shrieker",
     "11",
-    "!",
-    "!",
-    "!",
+    "{loot_token} !",
+    "{loot_token} !",
+    "{loot_token} !",
     "BOSS",
-    "Shrieker’s Nest: Heroes cannot enter",
+    "{area_marker} Shrieker’s Nest: Heroes cannot enter",
     "this Area as long as Shrieker’s Nest is in play."
    ],
    "source": {

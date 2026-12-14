@@ -10,8 +10,8 @@
    - 收录 **66 条** 核心游戏语义（涵盖 `effect`、`stat`、`target`、`stance`、`resource`、`board_and_rule` 6 类角色、中英文展示文案、规则摘要与引擎/Curio 原语模板）以及 **31 条** `artIgnoreKeys`（纯插画、排版底板、边框与引导箭头等美术忽略分类）。
    - 前端 UI、构建器、规则引擎边界与校验模块统一通过 `packages/data/src/shared/dictionary/icon-effects.ts` 查表。
 2. **表 B：构建期印刷哈希归类表 [`glyph-map.json`](../packages/data/dictionary/glyph-map.json)**（`ddbg-glyph-map-v1`，构建期独立唯一真源）
-   - 收录 **1,268 条** 唯一 10 位 hex 印刷哈希（与 `packages/data/extract/` 原始提取的 `iconId` 聚类 id 对应），逐条映射到表 A 的正式语义 `key` 或 `art_ignore`（附 `artCategory`）。
-   - 当前 **1,268 / 1,268 条已全部拍板归类，未审项（`needs_review` / `unsure` / `unreviewed`）为 0**。
+   - 收录 **1,324 条** 唯一 10 位 hex 印刷哈希（与 `packages/data/extract/` 原始提取的 `iconId` 聚类 id 对应），逐条映射到表 A 的正式语义 `key` 或 `art_ignore`（附 `artCategory`）。
+   - 当前 **1,324 / 1,324 条已全部拍板归类，未审项（`needs_review` / `unsure` / `unreviewed`）为 0**。
    - 表 B 仅在构建期经 `packages/data/src/shared/dictionary/glyph-map.ts`（`resolveGlyph` / `resolveGlyphEffect`）解析，不进入前端包、不进入规则引擎、不展开进 `normalized/` 发布 JSON。
 
 ## 状态口径与未验证规则

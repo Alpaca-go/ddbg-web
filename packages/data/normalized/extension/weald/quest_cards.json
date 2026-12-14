@@ -19,8 +19,8 @@
     "hope that they give us further insight as to",
     "what we have to combat.",
     "SPECIAL RULES",
-    "Objective Rooms are rooms {unverified_icon} 3 ,",
-    "6 & {unverified_icon} 8 . Upon entering, randomly",
+    "Objective Rooms are rooms 3 ,",
+    "6 & 8 . Upon entering, randomly",
     "choose one and discard it once secured.",
     "Win Battles there with at least",
     "one unsmashed Necrotic Fungus",
@@ -31,8 +31,8 @@
     "{room_dark} 1 {room_curio} 1 {room_trap} 2"
    ],
    "specialRuleLines": [
-    "Objective Rooms are rooms {unverified_icon} 3 ,",
-    "6 & {unverified_icon} 8 . Upon entering, randomly",
+    "Objective Rooms are rooms 3 ,",
+    "6 & 8 . Upon entering, randomly",
     "choose one and discard it once secured.",
     "Win Battles there with at least",
     "one unsmashed Necrotic Fungus",
@@ -153,11 +153,11 @@
     "the healing magic undo what the dreadful",
     "darkness has done to these majestic trees.",
     "SPECIAL RULES",
-    "Objective Room is always room {unverified_icon} 5 .",
+    "Objective Room is always room 5 .",
     "Start this Quest with 3 additional",
-    "Provisions. A Hero must",
-    "spend one action and a {unverified_icon} when",
-    "in Area {unverified_icon} of the Objective",
+    "{potion} Provisions. A Hero must",
+    "spend one action and a {potion} when",
+    "in Area {area_marker} of the Objective",
     "Room to disinfect the oak.",
     "XP",
     "1 Xp/ Oak disinfected.",
@@ -165,11 +165,11 @@
     "{room_dark} 2 {room_curio} 1 {room_lair} 1"
    ],
    "specialRuleLines": [
-    "Objective Room is always room {unverified_icon} 5 .",
+    "Objective Room is always room 5 .",
     "Start this Quest with 3 additional",
-    "Provisions. A Hero must",
-    "spend one action and a {unverified_icon} when",
-    "in Area {unverified_icon} of the Objective",
+    "{potion} Provisions. A Hero must",
+    "spend one action and a {potion} when",
+    "in Area {area_marker} of the Objective",
     "Room to disinfect the oak."
    ],
    "distribution": {
@@ -220,14 +220,14 @@
     "find and eradicate them. Bring an end to",
     "their madness and hope to our hearts.",
     "SPECIAL RULES",
-    "Spawn only {unverified_icon} Monsters in Lairs.",
+    "Spawn only Monsters in Lairs.",
     "XP",
     "1 Xp/ Lair cleared.",
     "{room_dark} 3",
     "{room_lair} 3 {room_trap} 2"
    ],
    "specialRuleLines": [
-    "Spawn only {unverified_icon} Monsters in Lairs."
+    "Spawn only Monsters in Lairs."
    ],
    "distribution": {
     "questId": "quest:weald:p004",
@@ -270,8 +270,8 @@
     "Eradicate the monsters and ensure that we",
     "sleep yet one more night…",
     "SPECIAL RULES",
-    "When Battle starts, roll a {unverified_icon} . If you",
-    "rolled over your {unverified_icon} Level, place all",
+    "When Battle starts, roll a {d10} . If you",
+    "rolled over your {light} Level, place all",
     "Monster Initiative Cards on top of the",
     "deck for the first round of Battle.",
     "XP",
@@ -280,8 +280,8 @@
     "{room_treasure} 1 {room_lair} 2 {room_trap} 2"
    ],
    "specialRuleLines": [
-    "When Battle starts, roll a {unverified_icon} . If you",
-    "rolled over your {unverified_icon} Level, place all",
+    "When Battle starts, roll a {d10} . If you",
+    "rolled over your {light} Level, place all",
     "Monster Initiative Cards on top of the",
     "deck for the first round of Battle."
    ],
