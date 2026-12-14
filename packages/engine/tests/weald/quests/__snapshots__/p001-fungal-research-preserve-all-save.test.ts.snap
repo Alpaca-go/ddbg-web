@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`seed1 当前版本独立保全全部真菌策略：真实结果与完整日志 1`] = `
+exports[`seed2 当前版本独立保全全部真菌策略：真实结果与完整日志 1`] = `
 {
   "clearedBattles": [
     {
@@ -8,18 +8,39 @@ exports[`seed1 当前版本独立保全全部真菌策略：真实结果与完�
       "destroyed": 0,
       "living": 2,
       "objective": true,
-      "roomId": "G",
+      "roomId": "F",
+    },
+    {
+      "delta": 0,
+      "destroyed": 0,
+      "living": 3,
+      "objective": true,
+      "roomId": "B",
     },
     {
       "delta": 0,
       "destroyed": 0,
       "living": 2,
       "objective": true,
-      "roomId": "B",
+      "roomId": "G",
     },
   ],
-  "phase": "awaitingReplacement",
+  "phase": "exited",
   "stop": null,
-  "summary": null,
+  "summary": {
+    "awarded": false,
+    "broughtBackCount": 0,
+    "clearedRoomIds": [
+      "B",
+      "D",
+      "F",
+      "G",
+    ],
+    "name": "Fungal Research",
+    "objectiveMet": true,
+    "questId": "quest:weald:p001",
+    "stagecoachXp": 0,
+    "xpPerHero": 0,
+  },
 }
 `;

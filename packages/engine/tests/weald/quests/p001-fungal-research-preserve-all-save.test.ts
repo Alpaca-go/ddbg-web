@@ -3,9 +3,14 @@ import { expect, it } from "vitest";
 import { fungalResearchThreeObjectives } from "../../helpers/fungal-research-three-objectives";
 import { disinfectionSources as sources } from "../../helpers/disinfection-quest";
 import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
-// 后 seed1 的 retain-all 路线在替补门结束，无法形成 objectiveMet 摘要；待重定种子后恢复。
-it.skip("seed1 当前版本独立保全全部真菌策略：真实结果与完整日志", () => {
-  const { start, run, clearedBattles } = fungalResearchThreeObjectives(sources, true, "retain-all");
+
+it("seed2 当前版本独立保全全部真菌策略：真实结果与完整日志", () => {
+  const { start, run, clearedBattles } = fungalResearchThreeObjectives(
+    sources,
+    true,
+    "retain-all",
+    2,
+  );
   expect({
     stop: run.stopReason,
     phase: run.state.dungeon!.phase,

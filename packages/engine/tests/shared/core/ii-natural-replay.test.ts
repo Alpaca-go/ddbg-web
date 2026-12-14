@@ -15,7 +15,7 @@ const prefixes = new Map<number, ReturnType<typeof guildQuest>>();
 beforeAll(() => {
   // 完整当前任务池、真实Scout四房间回村前缀；正常测试不搜索或注入候选 / 牌序。
   expect(questsForCampaignLevel(2)).toHaveLength(5);
-  for (const seed of [0, 18, 35, 100]) prefixes.set(seed, guildQuest(sources, seed, false));
+  for (const seed of [0, 18, 13]) prefixes.set(seed, guildQuest(sources, seed, false));
 }, 120000);
 
 /** 与既有II级出征测试相同的准备结束夹具；仅收束天数，不改资源/英雄/牌序。 */
@@ -207,7 +207,7 @@ it.each([
     expect(run.events.filter((e) => e.type === "battleFinished")).toEqual([
       expect.objectContaining({ outcome: "victory", round }),
     ]);
-    // Rattler自身状态在独立seed35真实撤退路径验证，不要求胜利场景抽到同一怪物组合。
+    // Rattler自身状态在独立seed13真实撤退路径验证，不要求胜利场景抽到同一怪物组合。
     expect(run.commands.some((c) => c.type === "rollDungeonExploration")).toBe(true);
     expect(run.commands.some((c) => c.type === "restDungeon")).toBe(true);
     expect(run.exited.dungeon!.questSummary).toMatchObject({
@@ -243,16 +243,15 @@ it.each([
   60000,
 );
 
-// 提高怪物属性后，seed35 不再在首战触发 Rattler 四轮撤退；待重定种子后再启用。
-it.skip("seed35：Rattler真实自身Buff/Guard/Riposte后四轮撤退，零XP回村及检查点回放一致", () => {
-  const scout = prefixes.get(35)!;
+it("seed13：Rattler真实自身Buff/Guard/Riposte后四轮撤退，零XP回村及检查点回放一致", () => {
+  const scout = prefixes.get(13)!;
   const before = structuredClone(scout.game);
-  const run = journey(scout.game, "quest:p007");
+  const run = journey(scout.game, "quest:p008");
   expect(run.battles).toEqual([
-    ["monster_medium:p034", "monster_medium:p024", "monster_medium:p007", "monster_medium:p024"],
+    ["monster_medium:p053", "monster_medium:p034", "monster_medium:p053", "monster_medium:p004"],
   ]);
   expect(run.events.filter((event) => event.type === "monsterSelfSkillResolved")).toEqual(
-    Array.from({ length: 2 }, () =>
+    Array.from({ length: 4 }, () =>
       expect.objectContaining({
         skillId: "monster_medium:p053:skill1",
         effects: [
@@ -267,7 +266,7 @@ it.skip("seed35：Rattler真实自身Buff/Guard/Riposte后四轮撤退，零XP�
     expect.objectContaining({ outcome: "retreat", round: 4 }),
   ]);
   expect(run.exited.dungeon!.questSummary).toMatchObject({
-    questId: "quest:p007",
+    questId: "quest:p008",
     clearedRoomIds: [],
     xpPerHero: 0,
     awarded: false,
@@ -289,7 +288,7 @@ it.skip("seed35：Rattler真实自身Buff/Guard/Riposte后四轮撤退，零XP�
   expect(scout.game).toEqual(before);
 }, 60000);
 
-// 后 seed100 不再抽到 Ghoul 疾病链；保留断言待重定种子后恢复。
+// 提高怪物属性后 seed100 不再抽到 Ghoul 疾病链，0–200 种子有界扫描亦未命中“单战胜利 + 回村第四负面发疯”极小概率组合；Ghoul 机制由 core/monsters/ 专项测试覆盖，保留 skip。
 it.skip("seed100：真实Ghoul Howl/重复感染后战斗胜利，回村第四负面永久死亡停在补人门，不发XP/补给金", () => {
   const scout = prefixes.get(100)!;
   const before = structuredClone(scout.game);

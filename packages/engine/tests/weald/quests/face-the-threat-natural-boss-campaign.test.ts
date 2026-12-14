@@ -52,9 +52,8 @@ function expectBossCampaign(
   expect(loaded.game).toEqual(journey.game);
 }
 
-// 后 seed7 两趟自然任务未能保留足够战力击败 Pounder I；待重定种子后恢复。
-it.skip("Radiant seed 7：两趟普通任务后自然击败 Pounder I、回村领取 3 XP 并升 II 幕", () => {
-  expectBossCampaign(7, "brigandPounder", "deployPounderI", "radiant");
+it("Radiant seed 16：两趟普通任务后自然击败 Pounder I、回村领取 3 XP 并升 II 幕", () => {
+  expectBossCampaign(16, "brigandPounder", "deployPounderI", "radiant");
 }, 120_000);
 
 it("Radiant seed 56：两趟普通任务后自然击败 Shrieker I、回村领取 3 XP 并升 II 幕", () => {
