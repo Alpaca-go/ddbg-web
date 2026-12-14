@@ -1,4 +1,4 @@
-import { printLine } from "../../shared/print-icons";
+import { resolveGlyphEffect } from "../../shared/dictionary/glyph-map";
 import type { RawFile } from "../../shared/extract/raw";
 import {
   stygianRoomIdentity,
@@ -7,6 +7,13 @@ import {
   validateStygianRoomNames,
 } from "./stygian-rooms";
 import { buildRooms } from "./room.build";
+
+function renderSemanticText(text: string): string {
+  return text.replace(/\{icon:([0-9a-f]{10})\}/g, (raw, iconId: string) => {
+    const resolved = resolveGlyphEffect(iconId);
+    return resolved.kind === "semantic" ? `{${resolved.effect.key}}` : raw;
+  });
+}
 
 /** 保留印刷转录，并附加已核准的逐卡效果。 */
 export function buildStygianRooms(raw: RawFile, standardRaw: RawFile) {
@@ -31,27 +38,19 @@ export function buildStygianRooms(raw: RawFile, standardRaw: RawFile) {
         const page = front.page;
         const reviewedEffect = stygianReviewedEffects[page];
         if (!reviewedEffect) throw new Error(`缺少已核对的 Stygian 房间效果：${card.id}`);
-        const printed = lines.join(" ");
+        const semanticPrinted = renderSemanticText(lines.join(" "));
         if (
           (page === 2 &&
-            !printed.includes(
-              printLine(
-                "can’t heal or be healed. Heroes ending their turn here suffer 1 {extract:corebox/raw/stygian_room.json:stygian_room:p002:front:43} /Hero Level.",
-              ),
+            !semanticPrinted.includes(
+              "can’t heal or be healed. Heroes ending their turn here suffer 1 {wound} /Hero Level.",
             )) ||
           (page === 10 &&
-            !printed.includes(
-              printLine(
-                "{print:stress@273} +2 and {extract:corebox/raw/stygian_room.json:stygian_room:p004:front:45} 3 per Negative Quirk. Special Room Effect: Once the Room is cleared, Heroes can suffer {print:stress@273} +4 each, to revive a dead Hero and place them in the Stagecoach.",
-              ),
+            !semanticPrinted.includes(
+              "{stress} +2 and {heal} 3 per Negative Quirk. Special Room Effect: Once the Room is cleared, Heroes can suffer {stress} +4 each, to revive a dead Hero and place them in the Stagecoach.",
             )) ||
           (page === 16 &&
-            (!printed.includes(
-              printLine(
-                "take a Negative Quirk and a {extract:corebox/raw/stygian_room.json:stygian_room:p016:front:34}",
-              ),
-            ) ||
-              !printed.includes(printLine("their turn here suffer {print:stress@248} +3."))))
+            (!semanticPrinted.includes("take a Negative Quirk and a {disease}") ||
+              !semanticPrinted.includes("their turn here suffer {stress} +3.")))
         )
           throw new Error(`Stygian 房间核准效果的来源文字漂移：${card.id}`);
         return {

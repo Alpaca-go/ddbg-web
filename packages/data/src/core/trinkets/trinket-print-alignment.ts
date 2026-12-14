@@ -21,36 +21,40 @@ export function attackTrinketPrintProblem(id: keyof typeof ATTACK_TRINKET_RULES)
     return `${id} Acc ${rule.penalty} 未出现在已核准背面`;
   if (
     rule.damage !== undefined &&
-    !(front.includes(":damage") && front.includes(` +${rule.damage}`))
+    !(front.includes("{damage}") && front.includes(` +${rule.damage}`))
   )
     return `${id} Damage +${rule.damage} 未出现在已核准正面`;
   if (
     rule.woundOnDamage !== undefined &&
-    !(back.includes(":wound") && back.includes(`suffer ${rule.woundOnDamage} `))
+    !(back.includes("{wound}") && back.includes(`suffer ${rule.woundOnDamage} `))
   )
     return `${id} 受伤时 ${rule.woundOnDamage} 伤口未出现在已核准背面`;
   if (
     rule.useStress !== undefined &&
-    !(back.includes(":stress") && back.includes(` +${rule.useStress}`))
+    !(back.includes("{stress}") && back.includes(` +${rule.useStress}`))
   )
     return `${id} 使用压力 +${rule.useStress} 未出现在已核准背面`;
   if (rule.stance !== undefined) {
-    const stanceKey = `stance_${rule.stance}_lit`;
+    const stanceKey = `stance_${rule.stance}`;
     if ("frontStance" in binding) {
       if (binding.frontStance().key !== stanceKey)
         return `${id} 正面姿态图标与 ${rule.stance} 不一致`;
-    } else if (!front.includes(`:${stanceKey}`)) {
+    } else if (!front.includes(`{${stanceKey}}`)) {
       return `${id} 正面缺少 ${rule.stance} 姿态图标`;
     }
   }
   if (
     rule.invertedNotInStance !== undefined &&
-    !(back.includes(`:stance_${rule.invertedNotInStance}_lit`) && back.includes("not in"))
+    !(back.includes(`{stance_${rule.invertedNotInStance}}`) && back.includes("not in"))
   )
     return `${id} 背面“不在 ${rule.invertedNotInStance}”表述与核准签名不一致`;
   if (
     rule.light !== undefined &&
-    !(front.includes(":light") && front.includes("compare_lte") && back.includes("compare_gte"))
+    !(
+      front.includes("{light}") &&
+      front.includes("{compare_lte}") &&
+      back.includes("{compare_gte}")
+    )
   )
     return `${id} 光照条件未出现在已核准双面`;
   return null;
@@ -65,7 +69,7 @@ export function statusCharmPrintProblem(id: keyof typeof STATUS_CHARM_RULES): st
   if (
     !front.includes("additional") ||
     !front.includes(`additional ${amount}`) ||
-    !front.includes(`:${rule.kind}"`) ||
+    !front.includes(`{${rule.kind}}`) ||
     !front.includes(` ${rule.duration}t`)
   )
     return `${id} 状态效果数值与已核准正面不一致`;

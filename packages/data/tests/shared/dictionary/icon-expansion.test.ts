@@ -76,7 +76,7 @@ it("追加射程和流血的印刷变体，旧目录逐字节一致", () => {
   }
 });
 
-it("英雄语义核对接受新射程，饰品精确印刷核对保留旧流血变体", () => {
+it("英雄与饰品语义核对均接受同义新变体，拒绝异义变体", () => {
   const dictionary = loadIconDictionary();
   const lookup = createIconLookup(dictionary);
   expect(lookup.resolve(fixture.bleedId)).toMatchObject({ key: "bleed", naming: "confirmed" });
@@ -86,7 +86,7 @@ it("英雄语义核对接受新射程，饰品精确印刷核对保留旧流血�
   const core = write.loadNormalizedCorebox();
   const charm = core.trinket.cards.find((card) => card.id === "trinket:p003")!;
   expect(matchesCoreTrinketPrint(charm, "trinket:p003")).toBe(true);
-  const changedCharm = {
+  const sameMeaningCharm = {
     ...charm,
     upright_half: {
       ...charm.upright_half,
@@ -99,7 +99,22 @@ it("英雄语义核对接受新射程，饰品精确印刷核对保留旧流血�
       ),
     },
   };
-  expect(matchesCoreTrinketPrint(changedCharm, "trinket:p003")).toBe(false);
+  expect(matchesCoreTrinketPrint(sameMeaningCharm, "trinket:p003")).toBe(true);
+
+  const wrongMeaningCharm = {
+    ...charm,
+    upright_half: {
+      ...charm.upright_half,
+      effect_lines: charm.upright_half.effect_lines.map((line) =>
+        line.map((segment) =>
+          segment.type === "icon" && segment.icon.key === "bleed"
+            ? { ...segment, icon: lookup.resolve(fixture.rangeId) }
+            : segment,
+        ),
+      ),
+    },
+  };
+  expect(matchesCoreTrinketPrint(wrongMeaningCharm, "trinket:p003")).toBe(false);
 
   const bellow = core.hero_skill.cards.find(
     (card) => card.name === "Bellow" && card.level === 1 && card.hero === "MAN-AT-ARMS",

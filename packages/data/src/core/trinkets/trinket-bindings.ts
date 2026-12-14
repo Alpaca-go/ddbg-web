@@ -1,7 +1,7 @@
-import { printIcon } from "../../shared/print-icons";
+import { canonicalSemanticKey } from "../../shared/dictionary/icon-effects";
 import type { NormalizedTrinketCard } from "../../shared/schema";
 
-// 完整印刷双面绑定；verification通过不等于无需逐项解释图标。
+/** 完整印刷双面语义绑定；所有图标统一按表 A 规范语义 key 核对，不再硬编码印刷哈希。 */
 export const CORE_TRINKET_BINDINGS = {
   "trinket:p001": {
     name: "Accuracy Stone",
@@ -11,18 +11,14 @@ export const CORE_TRINKET_BINDINGS = {
   "trinket:p002": {
     name: "Archer’s Ring",
     level: 1,
-    faces: () =>
-      [
-        `[["Acc+2 when in ","@${printIcon("stance_ranged_lit", 735)}:stance_ranged_lit"]]`,
-        '[["Acc-1"]]',
-      ] as const,
+    faces: () => ['[["Acc+2 when in ","{stance_ranged}"]]', '[["Acc-1"]]'] as const,
   },
   "trinket:p003": {
     name: "Bleed Charm",
     level: 1,
     faces: () =>
       [
-        `[["When you hit with a Skill"],["inflict an additional 2 ","@${printIcon("bleed", 213)}:bleed"," 2t"]]`,
+        '[["When you hit with a Skill"],["inflict an additional 2 ","{bleed}"," 2t"]]',
         '[["-1t to a Condition you are causing"]]',
       ] as const,
   },
@@ -31,18 +27,14 @@ export const CORE_TRINKET_BINDINGS = {
     level: 1,
     faces: () =>
       [
-        `[["When you hit with a Skill"],["inflict an additional 2 ","@${printIcon("blight", 339)}:blight"," 2t"]]`,
+        '[["When you hit with a Skill"],["inflict an additional 2 ","{blight}"," 2t"]]',
         '[["-1t to a Condition you are causing"]]',
       ] as const,
   },
   "trinket:p005": {
     name: "Caution Cloak",
     level: 1,
-    faces: () =>
-      [
-        '[["Scout without suffering any"]]',
-        `[["@${printIcon("light", 346)}:light"," -1"]]`,
-      ] as const,
+    faces: () => ['[["Scout without suffering any"]]', '[["{light}"," -1"]]'] as const,
   },
   "trinket:p006": {
     name: "Critical Stone",
@@ -53,36 +45,29 @@ export const CORE_TRINKET_BINDINGS = {
     name: "Damage Stone",
     level: 1,
     faces: () =>
-      [
-        `[["@${printIcon("damage", 341)}:damage"," +3"]]`,
-        `[["When you take Damage:"],["suffer 2 ","@${printIcon("wound", 793)}:wound"]]`,
-      ] as const,
+      ['[["{damage}"," +3"]]', '[["When you take Damage:"],["suffer 2 ","{wound}"]]'] as const,
   },
   "trinket:p008": {
     name: "Debuff Charm",
     level: 1,
     faces: () =>
       [
-        `[["When you hit with a Skill"],["inflict an additional ","@${printIcon("debuff", 716)}:debuff"," 2t"]]`,
+        '[["When you hit with a Skill"],["inflict an additional ","{debuff}"," 2t"]]',
         '[["-1t to a Condition you are causing"]]',
       ] as const,
   },
   "trinket:p009": {
     name: "Sage’s Book",
     level: 1,
-    faces: () =>
-      [
-        `[["Acc+2 when in ","@${printIcon("stance_support_lit", 748)}:stance_support_lit"]]`,
-        '[["Acc-1"]]',
-      ] as const,
+    faces: () => ['[["Acc+2 when in ","{stance_support}"]]', '[["Acc-1"]]'] as const,
   },
   "trinket:p010": {
     name: "Speed Stone",
     level: 1,
     faces: () =>
       [
-        `[["+ ","@${printIcon("speed", 4)}:speed"," or ","@${printIcon("dodge", 458)}:dodge"," +1"]]`,
-        `[["- ","@${printIcon("speed", 397)}:speed"," or ","@${printIcon("dodge", 640)}:dodge"," -1"]]`,
+        '[["+ ","{speed}"," or ","{dodge}"," +1"]]',
+        '[["- ","{speed}"," or ","{dodge}"," -1"]]',
       ] as const,
   },
   "trinket:p011": {
@@ -90,7 +75,7 @@ export const CORE_TRINKET_BINDINGS = {
     level: 1,
     faces: () =>
       [
-        `[["When you hit with a skill"],["inflict an additional ","@${printIcon("stun", 347)}:stun"," 1t"]]`,
+        '[["When you hit with a skill"],["inflict an additional ","{stun}"," 1t"]]',
         '[["-1t to a Condition you are causing"]]',
       ] as const,
   },
@@ -99,36 +84,28 @@ export const CORE_TRINKET_BINDINGS = {
     level: 1,
     faces: () =>
       [
-        `[["When exploring:"],["ignore a ","@${printIcon("trap", 760)}:trap"," or ","@${printIcon("hunger", 809)}:hunger"]]`,
-        `[["When exploring, turn"],["an Exploration Die that"],["is not a ","@${printIcon("trap", 661)}:trap"," , to ","@${printIcon("trap", 661)}:trap"]]`,
+        '[["When exploring:"],["ignore a ","{trap}"," or ","{hunger}"]]',
+        '[["When exploring, turn"],["an Exploration Die that"],["is not a ","{trap}"," , to ","{trap}"]]',
       ] as const,
   },
   "trinket:p013": {
     name: "Warrior’s Bracer",
     level: 1,
     faces: () => ['[["Acc+2 Acc when in"]]', '[["Acc-1"]]'] as const,
-    frontStance: () =>
-      ({
-        iconId: printIcon("stance_aggressive_lit", 752),
-        key: "stance_aggressive_lit",
-      }) as const,
+    frontStance: () => ({ key: "stance_aggressive" }) as const,
   },
   "trinket:p014": {
     name: "Warrior’s Cap",
     level: 1,
-    faces: () =>
-      [
-        `[["Acc+2 when in ","@${printIcon("stance_defensive_lit", 749)}:stance_defensive_lit"]]`,
-        '[["Acc-1"]]',
-      ] as const,
+    faces: () => ['[["Acc+2 when in ","{stance_defensive}"]]', '[["Acc-1"]]'] as const,
   },
   "trinket:p015": {
     name: "Bloodthirst Ring",
     level: 2,
     faces: () =>
       [
-        `[["Consume one ","@${printIcon("food", 240)}:food"," and ","@${printIcon("heal", 160)}:heal"," 10 ","@${printIcon("heal", 143)}:heal"]]`,
-        `[["When hit: Suffer 3 ","@${printIcon("bleed", 715)}:bleed"," 2t"]]`,
+        '[["Consume one ","{food}"," and ","{heal}"," 10 ","{heal}"]]',
+        '[["When hit: Suffer 3 ","{bleed}"," 2t"]]',
       ] as const,
   },
   "trinket:p016": {
@@ -136,35 +113,27 @@ export const CORE_TRINKET_BINDINGS = {
     level: 2,
     faces: () =>
       [
-        `[["When you suffer a ","@${printIcon("disease", 839)}:disease"],["discard it immediately"]]`,
-        `[["- ","@${printIcon("speed", 397)}:speed"," ","@${printIcon("speed", 397)}:speed"]]`,
+        '[["When you suffer a ","{disease}"],["discard it immediately"]]',
+        '[["- ","{speed}"," ","{speed}"]]',
       ] as const,
   },
   "trinket:p017": {
     name: "Book of Holiness",
     level: 2,
-    faces: () =>
-      [
-        `[["@${printIcon("stress", 82)}:stress"," -3"]]`,
-        '[["Turn a hit against you into a Crit."]]',
-      ] as const,
+    faces: () => ['[["{stress}"," -3"]]', '[["Turn a hit against you into a Crit."]]'] as const,
   },
   "trinket:p018": {
     name: "Book of Relaxation",
     level: 2,
-    faces: () =>
-      [
-        `[["@${printIcon("stress", 82)}:stress"," -2"]]`,
-        `[["@${printIcon("dodge", 640)}:dodge"," -2"]]`,
-      ] as const,
+    faces: () => ['[["{stress}"," -2"]]', '[["{dodge}"," -2"]]'] as const,
   },
   "trinket:p019": {
     name: "Camouflage Cloak",
     level: 2,
     faces: () =>
       [
-        `[["@${printIcon("dodge", 458)}:dodge"," +2 if ","@${printIcon("light", 226)}:light"," is 3"],["@${printIcon("compare_gte", 775)}:compare_gte"," <"]]`,
-        `[["When hit: Suffer ","@${printIcon("stun", 875)}:stun"," 1t"]]`,
+        '[["{dodge}"," +2 if ","{light}"," is 3"],["{compare_gte}"," <"]]',
+        '[["When hit: Suffer ","{stun}"," 1t"]]',
       ] as const,
   },
   "trinket:p020": {
@@ -172,8 +141,8 @@ export const CORE_TRINKET_BINDINGS = {
     level: 2,
     faces: () =>
       [
-        `[["When healing: heal ","@${printIcon("heal", 288)}:heal"," +2 ","@${printIcon("heal", 143)}:heal"]]`,
-        `[["When healed: recieve ","@${printIcon("heal", 842)}:heal"," -4 ","@${printIcon("heal", 873)}:heal"]]`,
+        '[["When healing: heal ","{heal}"," +2 ","{heal}"]]',
+        '[["When healed: recieve ","{heal}"," -4 ","{heal}"]]',
       ] as const,
   },
   "trinket:p021": {
@@ -181,8 +150,8 @@ export const CORE_TRINKET_BINDINGS = {
     level: 2,
     faces: () =>
       [
-        `[["Crit+2 if ","@${printIcon("light", 226)}:light"," ","@${printIcon("compare_lte", 726)}:compare_lte"," < 3"]]`,
-        `[["@${printIcon("compare_gte", 855)}:compare_gte"," <"],["When a Skill Hits the Target:"],["if ","@${printIcon("light", 871)}:light"," 3 Deal no ","@${printIcon("damage", 341)}:damage"," ."]]`,
+        '[["Crit+2 if ","{light}"," ","{compare_lte}"," < 3"]]',
+        '[["{compare_gte}"," <"],["When a Skill Hits the Target:"],["if ","{light}"," 3 Deal no ","{damage}"," ."]]',
       ] as const,
   },
   "trinket:p022": {
@@ -190,8 +159,8 @@ export const CORE_TRINKET_BINDINGS = {
     level: 2,
     faces: () =>
       [
-        `[["When hit: Suffer half the"],["@${printIcon("damage", 341)}:damage"," X rounded up"]]`,
-        `[["- ","@${printIcon("speed", 397)}:speed"]]`,
+        '[["When hit: Suffer half the"],["{damage}"," X rounded up"]]',
+        '[["- ","{speed}"]]',
       ] as const,
   },
   "trinket:p023": {
@@ -199,74 +168,61 @@ export const CORE_TRINKET_BINDINGS = {
     level: 2,
     faces: () =>
       [
-        `[["When healed, receive ","@${printIcon("heal", 160)}:heal"," ","@${printIcon("heal", 143)}:heal"," 4"]]`,
-        `[["When hit: Suffer 1 ","@${printIcon("bleed", 715)}:bleed"," 3t"]]`,
+        '[["When healed, receive ","{heal}"," ","{heal}"," 4"]]',
+        '[["When hit: Suffer 1 ","{bleed}"," 3t"]]',
       ] as const,
   },
   "trinket:p024": {
     name: "Camper’s Helmet",
     level: 2,
     faces: () =>
-      [
-        `[["When Camping, roll 2 ","@${printIcon("provisions", 326)}:provisions"]]`,
-        `[["@${printIcon("stress", 268)}:stress"," +1 when Scouting"]]`,
-      ] as const,
+      ['[["When Camping, roll 2 ","{provisions}"]]', '[["{stress}"," +1 when Scouting"]]'] as const,
   },
   "trinket:p025": {
     name: "Fortunate Armlet",
     level: 2,
-    faces: () =>
-      ['[["Acc+1 and Crit+1"]]', `[["@${printIcon("stress", 268)}:stress"," +1"]]`] as const,
+    faces: () => ['[["Acc+1 and Crit+1"]]', '[["{stress}"," +1"]]'] as const,
   },
   "trinket:p026": {
     name: "Solar Bracer",
     level: 2,
     faces: () =>
       [
-        `[["Crit+2 if ","@${printIcon("light", 713)}:light"," 3"],["@${printIcon("compare_lte", 746)}:compare_lte"," <"]]`,
-        `[["When a Skill Hits the Target:"],["if ","@${printIcon("light", 346)}:light"," ","@${printIcon("compare_gte", 831)}:compare_gte"," < 3 Deal no ","@${printIcon("damage", 341)}:damage"," ."]]`,
+        '[["Crit+2 if ","{light}"," 3"],["{compare_lte}"," <"]]',
+        '[["When a Skill Hits the Target:"],["if ","{light}"," ","{compare_gte}"," < 3 Deal no ","{damage}"," ."]]',
       ] as const,
   },
   "trinket:p027": {
     name: "Berserk Charm",
     level: 3,
-    faces: () =>
-      ['[["Gain +1 Action"]]', `[["@${printIcon("stress", 268)}:stress"," +1"]]`] as const,
+    faces: () => ['[["Gain +1 Action"]]', '[["{stress}"," +1"]]'] as const,
   },
   "trinket:p028": {
     name: "Dark Crown",
     level: 3,
     faces: () =>
       [
-        `[["@${printIcon("stress", 82)}:stress"," -9 if ","@${printIcon("light", 713)}:light"," ","@${printIcon("compare_lte", 726)}:compare_lte"," < 3"]]`,
-        `[["When the result is determined,"],["-2 Virtue Chance if ","@${printIcon("light", 346)}:light"," ","@${printIcon("compare_gte", 800)}:compare_gte"," < 3"]]`,
+        '[["{stress}"," -9 if ","{light}"," ","{compare_lte}"," < 3"]]',
+        '[["When the result is determined,"],["-2 Virtue Chance if ","{light}"," ","{compare_gte}"," < 3"]]',
       ] as const,
   },
   "trinket:p029": {
     name: "Fasting Seal",
     level: 3,
-    faces: () =>
-      [
-        `[["@${printIcon("dodge", 458)}:dodge"," +5"]]`,
-        `[["Consume a ","@${printIcon("food", 833)}:food"," gaining no effect"]]`,
-      ] as const,
+    faces: () => ['[["{dodge}"," +5"]]', '[["Consume a ","{food}"," gaining no effect"]]'] as const,
   },
   "trinket:p030": {
     name: "Recovery Charm",
     level: 3,
-    faces: () =>
-      [
-        `[["@${printIcon("heal", 160)}:heal"," ","@${printIcon("heal", 872)}:heal"," 9"]]`,
-        `[["@${printIcon("stress", 268)}:stress"," +2"]]`,
-      ] as const,
+    faces: () => ['[["{heal}"," ","{heal}"," 9"]]', '[["{stress}"," +2"]]'] as const,
   },
   "trinket:p031": {
     name: "Sniper’s Ring",
     level: 3,
     faces: () =>
       [
-        `[["Crit+4 if in ","@${printIcon("stance_ranged_lit", 735)}:stance_ranged_lit"]]`,
-        `[["Acc-2 if not in ","@${printIcon("stance_ranged_lit", 787)}:stance_ranged_lit"]]`,
+        '[["Crit+4 if in ","{stance_ranged}"]]',
+        '[["Acc-2 if not in ","{stance_ranged}"]]',
       ] as const,
   },
   "trinket:p032": {
@@ -274,8 +230,8 @@ export const CORE_TRINKET_BINDINGS = {
     level: 3,
     faces: () =>
       [
-        `[["Crit+4 if in ","@${printIcon("stance_aggressive_lit", 752)}:stance_aggressive_lit"]]`,
-        `[["Acc-2 if not in ","@${printIcon("stance_aggressive_lit", 863)}:stance_aggressive_lit"]]`,
+        '[["Crit+4 if in ","{stance_aggressive}"]]',
+        '[["Acc-2 if not in ","{stance_aggressive}"]]',
       ] as const,
   },
   "trinket:p033": {
@@ -283,8 +239,8 @@ export const CORE_TRINKET_BINDINGS = {
     level: 3,
     faces: () =>
       [
-        `[["Crit+4 if in ","@${printIcon("stance_defensive_lit", 749)}:stance_defensive_lit"]]`,
-        `[["Acc-2 if not in ","@${printIcon("stance_defensive_lit", 830)}:stance_defensive_lit"]]`,
+        '[["Crit+4 if in ","{stance_defensive}"]]',
+        '[["Acc-2 if not in ","{stance_defensive}"]]',
       ] as const,
   },
   "trinket:p034": {
@@ -292,8 +248,8 @@ export const CORE_TRINKET_BINDINGS = {
     level: 3,
     faces: () =>
       [
-        `[["Crit+4 if in ","@${printIcon("stance_support_lit", 748)}:stance_support_lit"]]`,
-        `[["Acc-2 if not in ","@${printIcon("stance_support_lit", 825)}:stance_support_lit"]]`,
+        '[["Crit+4 if in ","{stance_support}"]]',
+        '[["Acc-2 if not in ","{stance_support}"]]',
       ] as const,
   },
   "trinket:p035": {
@@ -301,26 +257,22 @@ export const CORE_TRINKET_BINDINGS = {
     level: 3,
     faces: () =>
       [
-        `[["@${printIcon("stress", 82)}:stress"," -3 if 3"],["@${printIcon("compare_lte", 746)}:compare_lte"," < ","@${printIcon("light", 796)}:light"]]`,
-        `[["@${printIcon("compare_gte", 868)}:compare_gte"," < ","@${printIcon("light", 346)}:light"],["When the result is determined,"],["-2 Virtue Chance if 3"]]`,
+        '[["{stress}"," -3 if 3"],["{compare_lte}"," < ","{light}"]]',
+        '[["{compare_gte}"," < ","{light}"],["When the result is determined,"],["-2 Virtue Chance if 3"]]',
       ] as const,
   },
   "trinket:p036": {
     name: "Book of Sanity",
     level: 3,
-    faces: () =>
-      [
-        `[["@${printIcon("stress", 82)}:stress"," -4"]]`,
-        `[["Suffer ","@${printIcon("damage", 341)}:damage"," 6"]]`,
-      ] as const,
+    faces: () => ['[["{stress}"," -4"]]', '[["Suffer ","{damage}"," 6"]]'] as const,
   },
   "trinket:p037": {
     name: "Candle of Life",
     level: 3,
     faces: () =>
       [
-        `[["You and every Hero in"],["the same Area ","@${printIcon("heal", 288)}:heal"," ","@${printIcon("heal", 558)}:heal"," 6"]]`,
-        `[["@${printIcon("light", 346)}:light"," -2"]]`,
+        '[["You and every Hero in"],["the same Area ","{heal}"," ","{heal}"," 6"]]',
+        '[["{light}"," -2"]]',
       ] as const,
   },
   "trinket:p038": {
@@ -328,8 +280,8 @@ export const CORE_TRINKET_BINDINGS = {
     level: 3,
     faces: () =>
       [
-        `[["Remove all ","@${printIcon("bleed", 213)}:bleed"," , ","@${printIcon("blight", 290)}:blight"," , ","@${printIcon("debuff", 716)}:debuff"," , ","@${printIcon("stun", 347)}:stun"," , ","@${printIcon("mark", 358)}:mark"],["from all Heroes"]]`,
-        `[["Gain a ","@${printIcon("draw_negative_quirk", 955)}:draw_negative_quirk"]]`,
+        '[["Remove all ","{bleed}"," , ","{blight}"," , ","{debuff}"," , ","{stun}"," , ","{mark}"],["from all Heroes"]]',
+        '[["Gain a ","{negative_quirk}"]]',
       ] as const,
   },
 } as const;
@@ -353,7 +305,7 @@ export function hasReviewedCoreTrinketIdentity(
 
 const confirmed = (naming: string) => naming === "confirmed" || naming === "confirmed_rulebook";
 
-/** 校验印刷面与逐卡核准内容。 */
+/** 按表 A 规范语义校验饰品双面核准内容。 */
 export function matchesCoreTrinketPrint(card: NormalizedTrinketCard, id: CoreTrinketId): boolean {
   const binding = CORE_TRINKET_BINDINGS[id];
   const faces = binding.faces();
@@ -375,7 +327,7 @@ export function matchesCoreTrinketPrint(card: NormalizedTrinketCard, id: CoreTri
             line.map((segment) =>
               segment.type === "text"
                 ? segment.text
-                : "@" + segment.icon.iconId + ":" + segment.icon.key,
+                : `{${segment.icon.key ? canonicalSemanticKey(segment.icon.key) : "unverified"}}`,
             ),
           ),
         ) === faces[index],
@@ -393,13 +345,17 @@ export function matchesFortunateArmletPrint(card: NormalizedTrinketCard): boolea
   );
 }
 
-/** p013 的姿态图标没有进入印刷效果行，需单独核对正面图标。 */
+/** p013 的姿态图标没有进入印刷效果行，需单独核对正面姿态语义。 */
 export function matchesBracerFrontStance(card: NormalizedTrinketCard): boolean {
-  const { iconId, key } = CORE_TRINKET_BINDINGS["trinket:p013"].frontStance();
+  const { key } = CORE_TRINKET_BINDINGS["trinket:p013"].frontStance();
+  const stanceIcons = card.front_icons.filter(
+    (icon) => icon.key && canonicalSemanticKey(icon.key).startsWith("stance_"),
+  );
   return (
-    card.front_icons.filter((icon) => icon.key?.startsWith("stance_")).length === 1 &&
-    card.front_icons.some(
-      (icon) => icon.iconId === iconId && icon.key === key && confirmed(icon.naming),
+    stanceIcons.length === 1 &&
+    stanceIcons.some(
+      (icon) =>
+        icon.key !== null && canonicalSemanticKey(icon.key) === key && confirmed(icon.naming),
     )
   );
 }

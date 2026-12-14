@@ -1,10 +1,10 @@
 import {
   matchesBracerFrontStance,
   matchesCoreTrinketPrint,
+  matchesFortunateArmletPrint,
 } from "../../../../data/src/core/trinkets/trinket-bindings";
-import { printIcon } from "../../../../data/src/shared/print-icons";
-import { matchesFortunateArmletPrint } from "../../../../data/src/core/trinkets/trinket-bindings";
 import type { CoreTrinketId } from "../../../../data/src/core/trinkets/trinket-bindings";
+import { canonicalSemanticKey } from "../../../../data/src/shared/dictionary/icon-effects";
 import { nextBattleRoll } from "../../../src/shared/battle/battle-roll";
 import type { PlayMonsterSkillCommand } from "../../../src/shared/battle/battle-monster";
 import { expect, it } from "vitest";
@@ -458,7 +458,7 @@ it("Fortunate Armlet 录入拒绝卡面漂移，已核准效果脱离印刷字�
           ...card.inverted_half,
           effect_lines: [
             [
-              { ...glyph, icon: { ...glyph.icon, iconId: "0".repeat(10) } },
+              { ...glyph, icon: { ...glyph.icon, status: "needs_review" as const } },
               { type: "text" as const, text: " +1" },
             ],
           ],
@@ -479,6 +479,20 @@ it("Fortunate Armlet 录入拒绝卡面漂移，已核准效果脱离印刷字�
     ]) {
       expect(matchesFortunateArmletPrint(changed)).toBe(false);
     }
+    expect(
+      matchesFortunateArmletPrint({
+        ...card,
+        inverted_half: {
+          ...card.inverted_half,
+          effect_lines: [
+            [
+              { ...glyph, icon: { ...glyph.icon, iconId: "0".repeat(10) } },
+              { type: "text" as const, text: " +1" },
+            ],
+          ],
+        },
+      }),
+    ).toBe(true);
     const recorded = {
       ...card,
       front_icons: [],
@@ -754,17 +768,16 @@ it.each(["trinket:p001", "trinket:p013"] as const)(
   },
 );
 
-it("Warrior’s Bracer 录入核对 p013 正面图标，缺失、改名、未核实或冲突均拒绝", () => {
+it("Warrior’s Bracer 录入核对 p013 正面语义图标，缺失、改名、未核实或冲突均拒绝，同义变体接受", () => {
   const { state } = fixture(["trinket:p013"]);
   const bracer = state.battle.trinkets!.cards.find((c) => c.id === "trinket:p013")!;
   const glyph = bracer.front_icons.find(
-    (i) => i.iconId === printIcon("stance_aggressive_lit", 752),
+    (i) => i.key !== null && canonicalSemanticKey(i.key) === "stance_aggressive",
   )!;
-  const others = bracer.front_icons.filter((i) => i.iconId !== glyph.iconId);
+  const others = bracer.front_icons.filter((i) => i !== glyph);
   for (const front_icons of [
     others,
     [...others, { ...glyph, key: "stance_defensive_lit" }],
-    [...others, { ...glyph, iconId: "0".repeat(10) }],
     [...others, { ...glyph, status: "needs_review" as const, naming: "unverified" as const }],
     [...bracer.front_icons, glyph],
   ]) {
@@ -786,6 +799,12 @@ it("Warrior’s Bracer 录入核对 p013 正面图标，缺失、改名、未核
       ),
     ).toBe(false);
   }
+  expect(
+    matchesBracerFrontStance({
+      ...bracer,
+      front_icons: [...others, { ...glyph, iconId: "0".repeat(10) }],
+    }),
+  ).toBe(true);
 });
 
 it("Warrior’s Bracer的新旧能力名单与JSON续接：旧十一张不增窗口，新名单不提前翻面", () => {

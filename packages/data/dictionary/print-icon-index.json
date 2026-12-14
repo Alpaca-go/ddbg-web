@@ -1493,9 +1493,7 @@
     "corebox/raw/room.json:room:p024:front:20": "4901fef081",
     "corebox/raw/room.json:room:p024:front:21": "e05de4a155",
     "corebox/raw/room.json:room:p024:front:29": "71bf6c0f18",
-    "corebox/raw/stygian_room.json:stygian_room:p002:front:43": "d4c2a095b5",
     "corebox/raw/stygian_room.json:stygian_room:p004:front:45": "10365b3e0f",
-    "corebox/raw/stygian_room.json:stygian_room:p016:front:34": "f50b9f6892",
     "extension/cove/raw/curio.json:curio:cove:p001:front:3": "eebbb64c26",
     "extension/cove/raw/curio.json:curio:cove:p001:front:4": "604a7d83ac",
     "extension/cove/raw/curio.json:curio:cove:p001:front:6": "011ae63e02",
@@ -1617,7 +1615,6 @@
     "extension/weald/raw/quest.json:quest:weald:p002:front:9": "a488fd5ff1",
     "extension/weald/raw/quest.json:quest:weald:p003:front:10": "1154a8a4d4",
     "extension/weald/raw/quest.json:quest:weald:p005:front:6": "509c4a958c",
-    "extension/weald/raw/room.json:room:weald:p004:front:30": "ea307609d9",
-    "extension/weald/raw/room.json:room:weald:p009:front:37": "e66649ddb5"
+    "extension/weald/raw/room.json:room:weald:p004:front:30": "ea307609d9"
   }
 }

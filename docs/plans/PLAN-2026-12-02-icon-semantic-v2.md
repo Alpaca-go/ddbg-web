@@ -207,4 +207,8 @@
   - **Stage 4A 已完成（2026-12-14）**：
     - 在 [printed-row.ts](../../packages/data/src/shared/curios/printed-row.ts) 新增共享的 `extractCurioEffectIcons`、`assertCurioIconMatchesEffect`、`resolveCurioEffectFromGlyph`；
     - Weald、Cove、Warrens 三包 `curio.build.ts` 与核心 `approved-resolve-icons.build.ts` 已全面清除 `printIcon` / `printSourceIcon` / `hasPrintIconMeaning`，改由表 B + 表 A 语义驱动（Cove Curio 64 行直接由表 B 哈希归类 → 表 A 效果表动态实例化），重生成 `print-icon-index.json` 瘦身掉 55+ 条无用来源定位器。
-- **下一步**：启动 **Stage 4B**（迁移 `trinkets` + `rooms` 构建器至表 A + 表 B 语义驱动）。
+  - **Stage 4B 已完成（2026-12-14）**：
+    - [trinket-bindings.ts](../../packages/data/src/core/trinkets/trinket-bindings.ts) 与 [trinket-print-alignment.ts](../../packages/data/src/core/trinkets/trinket-print-alignment.ts) 移除全部 ~72 处 `printIcon(...)` 硬编码，改为按表 A 规范语义 key（经 `canonicalSemanticKey` 归并）核对双面文本与 p013 正面姿态；
+    - [core/rooms/stygian-rooms.build.ts](../../packages/data/src/core/rooms/stygian-rooms.build.ts) 与 [weald/rooms/stygian-rooms.build.ts](../../packages/data/src/weald/rooms/stygian-rooms.build.ts) 移除全部 `printLine` / `{extract:...}`，改为经表 B `resolveGlyphEffect` 渲染可读语义文本并校验；
+    - 同步更新 [icon-expansion.test.ts](../../packages/data/tests/shared/dictionary/icon-expansion.test.ts)、[trinket-metadata.build.test.ts](../../packages/data/tests/core/trinkets/trinket-metadata.build.test.ts) 与 [battle-attack-trinkets.test.ts](../../packages/engine/tests/shared/battle/battle-attack-trinkets.test.ts)，锁定“拒绝语义漂移/未核实、接受同义印刷变体”的新契约。
+- **下一步**：启动 **Stage 4C**（迁移 4 包 `quests` 构建器至表 A + 表 B 语义驱动，采用 7 条细粒度 `room_*` 语义 key）。
