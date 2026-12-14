@@ -63,12 +63,18 @@ export function projectMonsterPreparedSkill(
   monsterCardId: string,
   extraMonsters?: readonly MonsterDisplayEntry[],
 ): TabletopMonsterPreparedSkill {
+  const card =
+    extraMonsters?.find((m) => m.id === monsterCardId) ??
+    defaultMonsterDisplayCards.find((m) => m.id === monsterCardId);
+  const skill = card?.skills?.find((s) => s.slot === action.skillSlot);
   return {
     skillSlot: action.skillSlot,
     skillId: resolveMonsterSkillId(monsterCardId, action.skillSlot),
-    skillName: resolveMonsterSkillName(monsterCardId, action.skillSlot, extraMonsters),
+    skillName: skill?.name ?? `技能位 ${action.skillSlot}`,
     selectionRoll: action.selectionRoll,
     targetPriority: null,
     targetId: action.targetId,
+    ...(skill?.lines?.length ? { lines: skill.lines } : {}),
+    ...(skill?.printed_labels?.length ? { printedLabels: skill.printed_labels } : {}),
   };
 }

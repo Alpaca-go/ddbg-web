@@ -68,6 +68,12 @@ function projectBattleHero(
     readonly trinkets: TrinketPool | undefined;
     readonly actedIds: readonly string[];
     readonly turnActorId: string | null;
+    readonly heroStat?:
+      | {
+          readonly dodge?: number | null | undefined;
+          readonly speed?: number | null | undefined;
+        }
+      | undefined;
     readonly options?: AdaptGameStateOptions;
   },
 ): TabletopHeroState {
@@ -75,6 +81,11 @@ function projectBattleHero(
   const life = entity.life;
   const wounds = entity.wounds ?? 0;
   const stress = entity.stress ?? 0;
+  const dodge = entity.dodge ?? ctx.heroStat?.dodge ?? undefined;
+  const speed = ctx.heroStat?.speed ?? undefined;
+  const quirkIds = entity.quirkIds;
+  const diseaseId = entity.diseaseId;
+  const resolveCardId = entity.resolveCardId;
   return {
     id: entity.id,
     hero: displayName(entity, ctx.options),
@@ -97,8 +108,13 @@ function projectBattleHero(
     isCurrentActor: ctx.turnActorId === entity.id,
     dead: Boolean(entity.dead),
     isEmpty: false,
-    quirkCount: entity.quirkIds?.length ?? 0,
-    diseaseCount: entity.diseaseId ? 1 : 0,
+    quirkCount: quirkIds?.length ?? 0,
+    diseaseCount: diseaseId ? 1 : 0,
+    ...(dodge !== undefined ? { dodge } : {}),
+    ...(speed !== undefined ? { speed } : {}),
+    ...(quirkIds && quirkIds.length > 0 ? { quirkIds } : {}),
+    ...(diseaseId !== undefined ? { diseaseId } : {}),
+    ...(resolveCardId !== undefined ? { resolveCardId } : {}),
   };
 }
 
@@ -129,6 +145,10 @@ function projectDungeonHero(
   };
   if (heroStatId) nameInput.heroStatId = heroStatId;
 
+  const quirkIds = hero.quirkIds ?? combat?.quirkIds;
+  const diseaseId = hero.diseaseId ?? combat?.diseaseId;
+  const resolveCardId = hero.resolveCardId ?? combat?.resolveCardId;
+  const dodge = combat?.dodge;
   return {
     id: hero.id,
     hero: displayName(nameInput, ctx.options),
@@ -150,8 +170,12 @@ function projectDungeonHero(
     isCurrentActor: ctx.turnActorId === hero.id,
     dead,
     isEmpty: false,
-    quirkCount: hero.quirkIds?.length ?? combat?.quirkIds?.length ?? 0,
-    diseaseCount: hero.diseaseId || combat?.diseaseId ? 1 : 0,
+    quirkCount: quirkIds?.length ?? 0,
+    diseaseCount: diseaseId ? 1 : 0,
+    ...(dodge !== undefined ? { dodge } : {}),
+    ...(quirkIds && quirkIds.length > 0 ? { quirkIds } : {}),
+    ...(diseaseId !== undefined ? { diseaseId } : {}),
+    ...(resolveCardId !== undefined ? { resolveCardId } : {}),
   };
 }
 
@@ -224,6 +248,9 @@ function projectBattleHeroes(
         trinkets,
         actedIds: turnCtx.actedIds,
         turnActorId: turnCtx.turnActorId,
+        heroStat: entity.heroStatId
+          ? battle.heroStats?.find((stat) => stat.id === entity.heroStatId)
+          : undefined,
         ...(options ? { options } : {}),
       }),
     );
@@ -264,6 +291,27 @@ function projectBattleMonsters(game: GameState): TabletopMonsterState[] {
           ? projectMonsterPreparedSkill(prepared, cardId, battle.monsters)
           : null;
       const name = cardId ? monsterCardName(cardId, battle.monsters) : entity.id;
+      const resistances =
+        card?.rules?.resistances ??
+        card?.resistances
+          ?.filter(
+            (r) =>
+              typeof r.key === "string" && ["confirmed", "confirmed_rulebook"].includes(r.naming),
+          )
+          .map((r) => r.key!) ??
+        [];
+      const immunities =
+        card?.rules?.immunities ??
+        card?.immunities
+          ?.filter(
+            (r) =>
+              typeof r.key === "string" && ["confirmed", "confirmed_rulebook"].includes(r.naming),
+          )
+          .map((r) => r.key!) ??
+        [];
+      const dodge = entity.dodge ?? card?.dodge;
+      const speed = card?.speed;
+      const innateProtection = Boolean(entity.innateProtection ?? card?.innateProtection);
       return {
         id: entity.id,
         monsterCardId: cardId,
@@ -274,6 +322,11 @@ function projectBattleMonsters(game: GameState): TabletopMonsterState[] {
         areaId: entity.areaId,
         ...(entity.stance ? { stance: entity.stance } : {}),
         statusStacks: projectStatusStacks(entity.statusStacks),
+        ...(dodge !== undefined ? { dodge } : {}),
+        ...(speed !== undefined ? { speed } : {}),
+        ...(innateProtection ? { innateProtection } : {}),
+        ...(resistances.length ? { resistances } : {}),
+        ...(immunities.length ? { immunities } : {}),
         preparedSkill: skillForActor,
       };
     });

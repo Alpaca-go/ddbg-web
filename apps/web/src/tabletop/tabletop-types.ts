@@ -42,6 +42,11 @@ export type TabletopHeroState = {
   readonly isEmpty: boolean;
   readonly quirkCount: number;
   readonly diseaseCount: number;
+  readonly dodge?: number;
+  readonly speed?: number;
+  readonly quirkIds?: readonly string[];
+  readonly diseaseId?: string | null;
+  readonly resolveCardId?: string | null;
 };
 
 export type TabletopMonsterState = {
@@ -54,6 +59,11 @@ export type TabletopMonsterState = {
   readonly areaId: string;
   readonly stance?: SkillStance;
   readonly statusStacks: readonly StatusStack[];
+  readonly dodge?: number;
+  readonly speed?: number;
+  readonly innateProtection?: boolean;
+  readonly resistances?: readonly string[];
+  readonly immunities?: readonly string[];
   /** 本回合引擎已保存的选招；无选招或未接引擎时为 null */
   readonly preparedSkill: TabletopMonsterPreparedSkill | null;
 };

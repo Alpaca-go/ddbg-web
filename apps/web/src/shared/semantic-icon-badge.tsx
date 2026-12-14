@@ -1,4 +1,4 @@
-import type { StatusStack } from "@ddbg/engine";
+import type { SkillSegment, StatusStack } from "@ddbg/engine";
 import { ART_IGNORE_KEY_SET, ICON_EFFECT_MAP, type IconLabelMeta } from "./icon-catalog";
 
 export type SemanticBadgeTone =
@@ -175,6 +175,43 @@ export function SemanticTextLine({
         );
       })}
     </>
+  );
+}
+
+export function SemanticSegmentsLines({
+  lines,
+  className,
+  interactive = true,
+  labels = ICON_EFFECT_MAP,
+  artIgnore = ART_IGNORE_KEY_SET,
+}: {
+  readonly lines: readonly (readonly SkillSegment[])[];
+  readonly className?: string;
+  readonly interactive?: boolean;
+  readonly labels?: Readonly<Record<string, IconLabelMeta>>;
+  readonly artIgnore?: ReadonlySet<string>;
+}) {
+  if (!lines.length) return null;
+  return (
+    <div className={`sem-text-lines${className ? ` ${className}` : ""}`}>
+      {lines.map((line, i) => (
+        <p key={i}>
+          {line.map((segment, j) => {
+            if (segment.type === "text") return <span key={j}>{segment.text}</span>;
+            return (
+              <SemanticIconBadge
+                key={j}
+                iconKey={segment.icon.key}
+                naming={segment.icon.naming}
+                interactive={interactive}
+                labels={labels}
+                artIgnore={artIgnore}
+              />
+            );
+          })}
+        </p>
+      ))}
+    </div>
   );
 }
 

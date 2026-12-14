@@ -1438,6 +1438,44 @@ button.card-face:hover:enabled {
   line-height: 1.5;
   color: #d5cfc1;
 }
+.tt-rule-box {
+  background: rgba(18, 17, 14, 0.82);
+  border: 1px solid #3f3a2e;
+  border-radius: 5px;
+  padding: 0.5rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.tt-rule-box__title {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #e6d6b0;
+}
+.tt-rule-box__text {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #cec8ba;
+}
+.tt-rule-box__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.tt-detail__trinket-list,
+.tt-detail__rule-list,
+.tt-detail__defences {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.tt-detail__badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
 .log {
   margin-top: 1rem;
 }

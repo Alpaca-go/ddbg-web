@@ -1,3 +1,9 @@
+import {
+  hamletUpgradeCost,
+  recoveryBuildingLevel,
+  upgradableBuildings,
+  type GameState,
+} from "@ddbg/engine";
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import { HeroStatCardFace } from "../../card-art/hero-stat-card-face";
 import { MonsterCardFace } from "../../card-art/monster-card-face";
@@ -9,6 +15,19 @@ import {
   cachedPrintHamletBuildingTileUrl,
   lookupHamletBuildingTileArt,
 } from "../../card-art/resolve-print-hamlet-building-tile-art";
+import {
+  lookupDiseaseRule,
+  lookupQuestRule,
+  lookupQuirkRule,
+  lookupResolveCardRule,
+  lookupRoomRule,
+  lookupTrinketHalfRule,
+} from "../../shared/card-rule-catalog";
+import {
+  SemanticIconBadge,
+  SemanticSegmentsLines,
+  SemanticTextLines,
+} from "../../shared/semantic-icon-badge";
 import { HAMLET_BUILDING_MARKERS } from "../hamlet-building-markers";
 import { TabletopRasterImage } from "../tabletop-raster-image";
 import { stanceLabelZh } from "../tabletop-stance-label";
@@ -16,13 +35,47 @@ import type { TabletopDetailTargetKind } from "../tabletop-detail-types";
 import { TabletopStatusList, woundsLine } from "../tabletop-detail-status";
 import type { TabletopHeroState, TabletopMonsterState, TabletopQuestMeta } from "../tabletop-types";
 
-const PENDING = "待确认";
+const LOCATION_ZH: Readonly<Record<string, string>> = {
+  ruins: "遗迹",
+  darkestDungeon: "最暗地牢",
+  weald: "荒野",
+  cove: "海湾",
+  warrens: "Warrens",
+};
+
+const BUILDING_SUMMARY_ZH: Readonly<Record<string, string>> = {
+  abbey: "祈祷 / 冥想 / 苦修减压（按建筑等级提升服务档位）",
+  tavern: "畅饮 / 赌博 / 寻欢减压（按建筑等级提升服务档位）",
+  sanitarium: "治疗疾病、移除负面怪癖或锁定正面怪癖",
+  guild: "升级英雄技能卡（固定功能，无需升级建筑）",
+  stagecoach: "补充等待英雄代币与替补英雄（升级增加等待代币上限）",
+  blacksmith: "升级英雄装备与锻造强化（升级解锁更高等级）",
+  nomadWagon: "购买饰品卡（升级提升饰品等级与供应）",
+  survivalist: "购买出征补给骰（升级增加可选补给骰数量）",
+};
 
 function buildingLabel(buildingId: string): string {
   return HAMLET_BUILDING_MARKERS.find((m) => m.id === buildingId)?.label ?? buildingId;
 }
 
+type UpgradableBuildingId = (typeof upgradableBuildings)[number];
+
+function isUpgradableBuilding(id: string): id is UpgradableBuildingId {
+  return (upgradableBuildings as readonly string[]).includes(id);
+}
+
+function romanLevel(level: number): string {
+  return level === 1 ? "I" : level === 2 ? "II" : level === 3 ? "III" : String(level);
+}
+
 function HeroDetail({ hero }: { readonly hero: TabletopHeroState }) {
+  const quirkIds = hero.quirkIds ?? [];
+  const disease = hero.diseaseId ? lookupDiseaseRule(hero.diseaseId) : undefined;
+  const resolveCard = hero.resolveCardId ? lookupResolveCardRule(hero.resolveCardId) : undefined;
+  const attrParts: string[] = [];
+  if (hero.dodge !== undefined) attrParts.push(`闪避 ${hero.dodge}`);
+  if (hero.speed !== undefined) attrParts.push(`速度 ${hero.speed}`);
+
   return (
     <div className="tt-detail__body" data-testid="tabletop-detail-hero">
       <div className="tt-detail__card-slot" data-asset-type="hero_stat">
@@ -40,24 +93,115 @@ function HeroDetail({ hero }: { readonly hero: TabletopHeroState }) {
       </p>
       <p className="tt-detail__stat">
         姿态 {stanceLabelZh(hero.stance)} · 区 {hero.areaId}
+        {attrParts.length ? ` · ${attrParts.join(" · ")}` : ""}
         {hero.dead ? " · 阵亡" : ""}
       </p>
       <h4 className="tt-detail__section">当前状态</h4>
       <TabletopStatusList stacks={hero.statusStacks} testId="tabletop-detail-hero-status" />
-      <p className="tt-detail__stat">
+
+      {resolveCard && (
+        <>
+          <h4 className="tt-detail__section">
+            {resolveCard.role === "virtue"
+              ? "美德（Virtue）"
+              : resolveCard.role === "affliction"
+                ? "折磨（Affliction）"
+                : "意志状态"}
+          </h4>
+          <div className="tt-rule-box" data-testid="tabletop-detail-hero-resolve">
+            <p className="tt-rule-box__title">{resolveCard.name}</p>
+            <SemanticSegmentsLines lines={resolveCard.effectLines} />
+          </div>
+        </>
+      )}
+
+      <h4 className="tt-detail__section">
         饰品 {hero.trinkets.length}/{hero.trinketSlotCount}
-      </p>
-      {hero.trinkets.map((trinket) => (
-        <CoreboxPrintCardFace
-          key={trinket.cardId}
-          deck="trinket"
-          cardId={trinket.cardId}
-          face={trinket.face === "inverted" ? "back" : "front"}
-          size="sm"
-        />
-      ))}
-      {hero.quirkCount > 0 && (
-        <p className="tt-detail__stat muted">怪癖 {hero.quirkCount}（明细待确认）</p>
+      </h4>
+      {hero.trinkets.length > 0 ? (
+        <div className="tt-detail__trinket-list" data-testid="tabletop-detail-hero-trinkets">
+          {hero.trinkets.map((trinket) => {
+            const info = lookupTrinketHalfRule(trinket.cardId, trinket.face);
+            return (
+              <div key={`${trinket.cardId}-${trinket.face}`} className="tt-rule-box">
+                <CoreboxPrintCardFace
+                  deck="trinket"
+                  cardId={trinket.cardId}
+                  face={trinket.face === "inverted" ? "back" : "front"}
+                  size="sm"
+                />
+                {info && (
+                  <div className="tt-rule-box__meta">
+                    <p className="tt-rule-box__title">
+                      {info.name} · 等级 {info.level}（
+                      {trinket.face === "inverted" ? "倒置面" : "正面"}）
+                    </p>
+                    <SemanticSegmentsLines lines={info.effectLines} />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <p className="tt-detail__muted muted">未装备饰品</p>
+      )}
+
+      {(quirkIds.length > 0 || hero.quirkCount > 0) && (
+        <>
+          <h4 className="tt-detail__section">怪癖（{quirkIds.length || hero.quirkCount}）</h4>
+          {quirkIds.length > 0 ? (
+            <div className="tt-detail__rule-list" data-testid="tabletop-detail-hero-quirks">
+              {quirkIds.map((id) => {
+                const quirk = lookupQuirkRule(id);
+                if (!quirk) {
+                  return (
+                    <div key={id} className="tt-rule-box">
+                      <p className="tt-rule-box__title">{id}</p>
+                    </div>
+                  );
+                }
+                const polarityTag =
+                  quirk.polarity === "positive"
+                    ? "正面"
+                    : quirk.polarity === "negative"
+                      ? "负面"
+                      : "怪癖";
+                return (
+                  <div key={id} className="tt-rule-box">
+                    <p className="tt-rule-box__title">
+                      <span
+                        className={`sem-badge sem-badge--${quirk.polarity === "positive" ? "gold" : "violet"}`}
+                      >
+                        {polarityTag}
+                      </span>{" "}
+                      {quirk.name}
+                    </p>
+                    <SemanticSegmentsLines lines={quirk.effectLines} />
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="tt-detail__muted muted">已持有 {hero.quirkCount} 项怪癖</p>
+          )}
+        </>
+      )}
+
+      {(disease || hero.diseaseCount > 0) && (
+        <>
+          <h4 className="tt-detail__section">疾病</h4>
+          {disease ? (
+            <div className="tt-rule-box" data-testid="tabletop-detail-hero-disease">
+              <p className="tt-rule-box__title">
+                <SemanticIconBadge iconKey="disease" bracketed={false} /> {disease.name}
+              </p>
+              <SemanticSegmentsLines lines={disease.effectLines} />
+            </div>
+          ) : (
+            <p className="tt-detail__muted muted">已感染 {hero.diseaseCount} 项疾病</p>
+          )}
+        </>
       )}
     </div>
   );
@@ -71,6 +215,13 @@ function MonsterDetail({
   readonly entityName: (id: string) => string;
 }) {
   const prepared = monster.preparedSkill;
+  const attrParts: string[] = [];
+  if (monster.dodge !== undefined) attrParts.push(`闪避 ${monster.dodge}`);
+  if (monster.speed !== undefined) attrParts.push(`速度 ${monster.speed}`);
+  if (monster.innateProtection) attrParts.push("天生防护");
+  const resistances = monster.resistances ?? [];
+  const immunities = monster.immunities ?? [];
+
   return (
     <div className="tt-detail__body" data-testid="tabletop-detail-monster">
       <div className="tt-detail__card-slot" data-asset-type="monster_medium">
@@ -78,18 +229,52 @@ function MonsterDetail({
       </div>
       <p className="tt-detail__stat" data-testid="tabletop-detail-wounds">
         {woundsLine(monster.wounds, monster.life, monster.lifeKnown)}
+        {attrParts.length ? ` · ${attrParts.join(" · ")}` : ""}
       </p>
       {monster.stance && (
         <p className="tt-detail__stat">
           姿态 {stanceLabelZh(monster.stance)} · 区 {monster.areaId}
         </p>
       )}
+      {(resistances.length > 0 || immunities.length > 0) && (
+        <div className="tt-detail__defences" data-testid="tabletop-detail-monster-defences">
+          {resistances.length > 0 && (
+            <p className="tt-detail__stat">
+              抗性：
+              {resistances.map((key) => (
+                <SemanticIconBadge
+                  key={key}
+                  iconKey={key}
+                  bracketed={false}
+                  extraHint="抗性：持续状态回合数 -1（最低 1t）；位移抗性减免位移"
+                />
+              ))}
+            </p>
+          )}
+          {immunities.length > 0 && (
+            <p className="tt-detail__stat">
+              免疫：
+              {immunities.map((key) => (
+                <SemanticIconBadge
+                  key={key}
+                  iconKey={key}
+                  bracketed={false}
+                  extraHint="免疫：完全不受该状态或位移影响"
+                />
+              ))}
+            </p>
+          )}
+        </div>
+      )}
       <h4 className="tt-detail__section">当前状态 / 修正</h4>
       <TabletopStatusList stacks={monster.statusStacks} testId="tabletop-detail-monster-status" />
       <h4 className="tt-detail__section">本回合选招（只读）</h4>
       {prepared ? (
-        <div className="tt-detail__ai-skill" data-testid="tabletop-detail-monster-skill">
-          <p>
+        <div
+          className="tt-detail__ai-skill tt-rule-box"
+          data-testid="tabletop-detail-monster-skill"
+        >
+          <p className="tt-rule-box__title">
             技能位 {prepared.skillSlot}：{prepared.skillName}
           </p>
           <p>
@@ -98,9 +283,20 @@ function MonsterDetail({
               : `选招 d10=${prepared.selectionRoll}`}
           </p>
           <p>
-            卡面目标优先级：{prepared.targetPriority ?? PENDING} · 目标：
-            {entityName(prepared.targetId)}
+            {prepared.targetPriority ? `卡面目标优先级：${prepared.targetPriority} · ` : ""}
+            目标：{entityName(prepared.targetId)}
           </p>
+          {prepared.printedLabels && prepared.printedLabels.length > 0 && (
+            <p className="tt-detail__stat">
+              {prepared.printedLabels
+                .filter((l) => l.value !== null)
+                .map((l) => `${l.label} ${l.value}`)
+                .join(" · ")}
+            </p>
+          )}
+          {prepared.lines && prepared.lines.length > 0 && (
+            <SemanticSegmentsLines lines={prepared.lines} />
+          )}
         </div>
       ) : (
         <p className="muted">引擎尚未保存本回合选招</p>
@@ -109,10 +305,28 @@ function MonsterDetail({
   );
 }
 
-function RoomDetail({ roomCardId }: { readonly roomCardId: string }) {
+function RoomDetail({
+  roomCardId,
+  engineGame,
+}: {
+  readonly roomCardId: string;
+  readonly engineGame?: GameState | null | undefined;
+}) {
   const entry = lookupRoomCardArt(roomCardId);
   const src = entry ? cachedPrintExplorationUrl(entry) : undefined;
-  const caption = entry?.name ?? "房间卡";
+  const info = lookupRoomRule(roomCardId);
+  const caption = info?.name ?? entry?.name ?? "房间卡";
+  const locationText = info ? (LOCATION_ZH[info.location] ?? info.location) : undefined;
+  const kindTag = info
+    ? info.isBoss
+      ? "Boss 房"
+      : info.isStygian
+        ? "Stygian 替换房"
+        : "普通房"
+    : undefined;
+  const battleAreas = engineGame?.battle?.areas ?? [];
+  const highGroundIds = battleAreas.filter((a) => a.elevation === "high").map((a) => a.id);
+
   return (
     <div className="tt-detail__body" data-testid="tabletop-detail-room">
       <div className="tt-detail__card-slot" data-asset-type="room">
@@ -125,16 +339,55 @@ function RoomDetail({ roomCardId }: { readonly roomCardId: string }) {
           testId={`tabletop-detail-room-img-${roomCardId}`}
         />
       </div>
-      <p className="tt-detail__stat">{caption}</p>
-      <p className="muted">房间类型 / 板块几何：{PENDING}</p>
+      <p className="tt-detail__stat">
+        {info ? `${info.number}—${caption}` : caption}
+        {locationText ? ` · ${locationText}` : ""}
+        {kindTag ? ` · ${kindTag}` : ""}
+      </p>
+      {info?.summaryZh && (
+        <div className="tt-rule-box" data-testid="tabletop-detail-room-summary">
+          <p className="tt-rule-box__title">中文规则要点</p>
+          <p className="tt-rule-box__text">{info.summaryZh}</p>
+        </div>
+      )}
+      {info && info.ruleLines.length > 0 ? (
+        <div className="tt-rule-box" data-testid="tabletop-detail-room-rules">
+          <p className="tt-rule-box__title">卡面规则正文</p>
+          <SemanticTextLines lines={info.ruleLines} />
+        </div>
+      ) : (
+        <p className="tt-detail__muted muted">本房间卡面无额外特殊文字规则</p>
+      )}
+      {battleAreas.length > 0 && (
+        <p className="tt-detail__stat muted" data-testid="tabletop-detail-room-geometry">
+          当前战斗板块：{battleAreas.length} 个区域
+          {highGroundIds.length > 0 ? ` · 高地 ${highGroundIds.join("/")}` : ""}
+        </p>
+      )}
     </div>
   );
 }
 
-function BuildingDetail({ buildingId }: { readonly buildingId: string }) {
-  const tile = lookupHamletBuildingTileArt(buildingId, 2);
+function BuildingDetail({
+  buildingId,
+  engineGame,
+}: {
+  readonly buildingId: string;
+  readonly engineGame?: GameState | null | undefined;
+}) {
+  const dungeon = engineGame?.dungeon;
+  const upgradable = isUpgradableBuilding(buildingId);
+  const level = dungeon && upgradable ? recoveryBuildingLevel(dungeon, buildingId) : 1;
+  const tile = lookupHamletBuildingTileArt(buildingId, level === 3 ? 3 : 2);
   const src = tile ? cachedPrintHamletBuildingTileUrl(tile) : undefined;
   const label = buildingLabel(buildingId);
+  const hamlet = dungeon?.hamlet;
+  const caretakerHere = hamlet?.caretaker === buildingId;
+  const blocked = Boolean(hamlet?.blockedBuildings?.includes(buildingId));
+  const visitedToday = Boolean(hamlet?.visitedBuildings?.includes(buildingId));
+  const woundsOnBuilding = hamlet?.buildingWounds?.[buildingId] ?? 0;
+  const upgradeCost = upgradable && level < 3 ? hamletUpgradeCost(buildingId, dungeon) : null;
+
   return (
     <div className="tt-detail__body" data-testid="tabletop-detail-building">
       <div className="tt-detail__card-slot" data-asset-type="hamlet_building">
@@ -147,11 +400,32 @@ function BuildingDetail({ buildingId }: { readonly buildingId: string }) {
           testId={`tabletop-detail-building-${buildingId}`}
         />
       </div>
-      <h4 className="tt-detail__section">{label}</h4>
-      <ul className="tt-detail__service-list">
-        <li>今日看守占用：{PENDING}</li>
-        <li>服务选项与价格：{PENDING}</li>
-        <li>升级费用：{PENDING}</li>
+      <h4 className="tt-detail__section">
+        {label} · {upgradable ? `等级 ${romanLevel(level)}` : "固定建筑"}
+      </h4>
+      <div className="tt-rule-box">
+        <p className="tt-rule-box__text">{BUILDING_SUMMARY_ZH[buildingId] ?? "村庄设施"}</p>
+      </div>
+      <ul className="tt-detail__service-list" data-testid="tabletop-detail-building-info">
+        <li>
+          今日占用：
+          {caretakerHere
+            ? "看守人占用（今日不可访问）"
+            : blocked
+              ? "已封锁（不可访问）"
+              : visitedToday
+                ? "今日已访问"
+                : "可访问"}
+        </li>
+        {woundsOnBuilding > 0 && <li>建筑伤口标记：{woundsOnBuilding}（进入时转移至英雄）</li>}
+        <li>
+          升级费用：
+          {!upgradable
+            ? "无需升级"
+            : level >= 3
+              ? "已满级（III 级）"
+              : `升至 ${romanLevel(level + 1)} 级需 ${upgradeCost} 金币`}
+        </li>
       </ul>
     </div>
   );
@@ -164,6 +438,7 @@ function QuestDetail({
   readonly questCardId: string;
   readonly quest: TabletopQuestMeta;
 }) {
+  const info = lookupQuestRule(questCardId);
   return (
     <div className="tt-detail__body" data-testid="tabletop-detail-quest">
       <div className="tt-detail__card-slot" data-asset-type="quest">
@@ -178,9 +453,38 @@ function QuestDetail({
       <p className="tt-detail__stat">
         {quest.locationLabel} · {quest.dungeonLevel} · XP {quest.xpProgress}
       </p>
-      <p className="muted">
-        房间构成 / 柴火需求：{PENDING}（已清理 {quest.roomsCleared}/{quest.roomTotal}）
+      <p className="tt-detail__stat" data-testid="tabletop-detail-quest-rest">
+        {info && info.restPoints !== null
+          ? `休息点 / 柴火：${info.restPoints > 0 ? info.restPoints : "无"}`
+          : "通用 Boss 出征"}
+        {quest.roomTotal > 0 ? ` · 已清理 ${quest.roomsCleared}/${quest.roomTotal}` : ""}
       </p>
+      {info && info.distribution.length > 0 && (
+        <div className="tt-rule-box" data-testid="tabletop-detail-quest-distribution">
+          <p className="tt-rule-box__title">房间构成</p>
+          <div className="tt-detail__badge-row">
+            {info.distribution.map((item) => (
+              <SemanticIconBadge
+                key={item.kind}
+                iconKey={item.iconKey}
+                bracketed={false}
+                suffix={` ×${item.count}`}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+      {info?.xpLine && (
+        <p className="tt-detail__stat" data-testid="tabletop-detail-quest-xp">
+          XP 条件：{info.xpLine}
+        </p>
+      )}
+      {info && info.specialRuleLines.length > 0 && (
+        <div className="tt-rule-box" data-testid="tabletop-detail-quest-special">
+          <p className="tt-rule-box__title">任务特殊规则</p>
+          <SemanticTextLines lines={info.specialRuleLines} />
+        </div>
+      )}
     </div>
   );
 }
@@ -195,6 +499,7 @@ export function TabletopDetailPanel({
   heroes,
   monsters,
   entityName,
+  engineGame,
 }: {
   readonly collapsible?: boolean;
   readonly onClose?: () => void;
@@ -205,6 +510,7 @@ export function TabletopDetailPanel({
   readonly heroes: readonly TabletopHeroState[];
   readonly monsters: readonly TabletopMonsterState[];
   readonly entityName: (id: string) => string;
+  readonly engineGame?: GameState | null | undefined;
 }) {
   const hero = kind === "hero" && targetId ? heroes.find((h) => h.id === targetId) : undefined;
   const monster =
@@ -241,8 +547,12 @@ export function TabletopDetailPanel({
         )}
         {hero && !hero.isEmpty && <HeroDetail hero={hero} />}
         {monster && <MonsterDetail monster={monster} entityName={entityName} />}
-        {kind === "room" && targetId && <RoomDetail roomCardId={targetId} />}
-        {kind === "building" && targetId && <BuildingDetail buildingId={targetId} />}
+        {kind === "room" && targetId && (
+          <RoomDetail roomCardId={targetId} engineGame={engineGame} />
+        )}
+        {kind === "building" && targetId && (
+          <BuildingDetail buildingId={targetId} engineGame={engineGame} />
+        )}
         {kind === "quest" && targetId && <QuestDetail questCardId={targetId} quest={quest} />}
       </div>
     </aside>

@@ -352,6 +352,7 @@ export function TabletopFormalShell({
           heroes={state.heroes}
           monsters={state.monsters}
           entityName={entityName}
+          engineGame={engineGame}
         />
 
         {flowPhase === "battle" && engineGame?.battle && (
