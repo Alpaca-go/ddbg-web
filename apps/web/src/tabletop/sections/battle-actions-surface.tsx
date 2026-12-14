@@ -36,9 +36,15 @@ export function BattleActionsSurface({
     );
   if (!ui?.battleActionHost) return null;
   return createPortal(
-    <aside className="actions tt-battle-actions" aria-label="行动面板" data-active-tab={tab}>
+    <aside
+      className="actions tt-battle-actions ov-frame"
+      aria-label="行动面板"
+      data-active-tab={tab}
+    >
       <div className="tt-battle-actions__header">
-        <strong>{caption}</strong>
+        <strong className="ov-label" style={{ margin: 0 }}>
+          {caption}
+        </strong>
         <div role="tablist" aria-label="战斗行动分页">
           {tabs.map(([id, label]) => (
             <button

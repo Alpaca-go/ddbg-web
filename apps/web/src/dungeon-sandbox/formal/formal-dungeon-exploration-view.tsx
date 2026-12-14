@@ -56,15 +56,42 @@ export function FormalDungeonExplorationView({
   const showQuestMap =
     !d.hamlet && !d.hamletReturn && d.phase !== "exited" && d.phase !== "awaitingProvisions";
 
+  const light = d.explorationSetup?.light;
+  const firewood = d.darkest?.excavation?.originalRest ?? d.rest;
+  const firewoodText = firewood ? (firewood.used ? "无（已弃）" : "有") : "无";
+
   return (
     <div
-      className={["tt-formal-exploration", showQuestMap ? "" : "tt-formal-exploration--hub"]
+      className={[
+        "tt-formal-exploration",
+        showQuestMap ? "ov-exploration-grid" : "tt-formal-exploration--hub",
+      ]
         .filter(Boolean)
         .join(" ")}
       data-testid={showQuestMap ? "formal-dungeon-exploration" : "formal-dungeon-phase-center"}
     >
       {showQuestMap && (
-        <div className="tt-formal-exploration__map-stage" aria-label="地牢地图与当前房间">
+        <div
+          className="tt-formal-exploration__map-stage ov-frame"
+          style={{ padding: "0.75rem" }}
+          aria-label="地牢地图与当前房间"
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: "0.5rem",
+              marginBottom: "0.5rem",
+            }}
+          >
+            <p className="ov-label" style={{ margin: 0 }}>
+              任务地图 / QUEST MAP
+            </p>
+            <small className="muted">
+              当前位置 {d.position} · 光照 {light ?? "—"}/5 · 柴火 {firewoodText}
+            </small>
+          </div>
           <div className="tt-formal-exploration__map-slab tabletop-board-slab">
             <DungeonQuestMapFrame
               game={game}

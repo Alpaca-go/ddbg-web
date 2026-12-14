@@ -65,6 +65,10 @@ export function TabletopTopBar({
 
   return (
     <header className="tt-top" data-testid="tabletop-top-bar">
+      <div className="ov-brand" aria-hidden="true">
+        <span className="ov-brand__title">DARKEST DUNGEON</span>
+        <span className="ov-brand__sub">THE BOARD GAME</span>
+      </div>
       {formalResources ? (
         <details className="tt-top__goal">
           <summary data-testid="tabletop-flow-step" title={stepText}>
@@ -113,16 +117,20 @@ export function TabletopTopBar({
         {(phase === "dungeonExploration" || phase === "battle") && (
           <div className="tt-light" aria-label="光照 0–5">
             <span className="tt-resource__label">光照</span>
-            <ol className="tt-light__track">
-              {[5, 4, 3, 2, 1, 0].map((n) => (
+            <ol className="ov-torch">
+              {[1, 2, 3, 4, 5].map((n) => (
                 <li
                   key={n}
-                  className={n === light ? "tt-light__pip tt-light__pip--on" : "tt-light__pip"}
-                >
-                  {n}
-                </li>
+                  className={
+                    light !== undefined && n <= light
+                      ? "ov-torch__flame"
+                      : "ov-torch__flame ov-torch__flame--off"
+                  }
+                  aria-hidden="true"
+                />
               ))}
             </ol>
+            <strong className="ov-torch__num">{light ?? "—"}</strong>
           </div>
         )}
         {phase === "hamlet" && (
@@ -168,7 +176,7 @@ export function TabletopTopBar({
         {onToggleRules && (
           <button
             type="button"
-            className="tt-top__btn"
+            className={`tt-top__btn${rulesOpen ? " tt-top__btn--on" : ""}`}
             aria-expanded={rulesOpen}
             onClick={onToggleRules}
             data-testid="tabletop-rules-btn"
@@ -182,9 +190,9 @@ export function TabletopTopBar({
         </button>
         <button
           type="button"
-          className="tt-top__btn"
+          className={`tt-top__btn${atmosphereEnabled ? " tt-top__btn--on" : ""}`}
           onClick={onToggleAtmosphere}
-          title={formalResources ? "切换桌面氛围" : "V-06：切换木桌烛光氛围（纯 CSS）"}
+          title={formalResources ? "切换烛光桌面氛围" : "V-06：切换木桌烛光氛围（纯 CSS）"}
         >
           氛围{atmosphereEnabled ? "开" : "关"}
         </button>

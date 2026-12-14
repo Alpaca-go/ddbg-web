@@ -272,20 +272,19 @@ export function DungeonQuest() {
 
   return shell(
     <main className="shell">
-      <header className="topbar">
+      <header className="ov-heading">
         <div>
-          <p className="eyebrow">DDBG · PHASE 4</p>
+          <p className="ov-eyebrow">01 / THREAT &amp; HEROES</p>
           <h1>开局建队</h1>
-          <p>正式十八英雄开局四人 · I级任务 · 单设备1–4人轮流操作</p>
-          <p className="embark-roster-hint">
-            可选身份共 {FORMAL_HERO_NAMES.length} 名（与替补白名单一致）。十八名属性与 I–III
-            级战斗技能均已核实接线。缺 token/icon 不阻塞建队；未核实的效果暂不可用。
+          <p className="ov-heading__sub">
+            正式 {FORMAL_HERO_NAMES.length} 名英雄开局四人 · 选定 I 级起始技能 · 单设备 1–4
+            人轮流操作 · <a href="/?view=battle">打开战斗沙盒</a>
           </p>
-          <a href="/?view=battle">打开战斗沙盒</a>
         </div>
         <div className="embark-mode-toggle" role="group" aria-label="任务模式">
           <button
             type="button"
+            className="ov-toggle-btn"
             data-testid="embark-mode-standard"
             aria-pressed={mode === "standard"}
             onClick={() => setMode("standard")}
@@ -294,6 +293,7 @@ export function DungeonQuest() {
           </button>
           <button
             type="button"
+            className="ov-toggle-btn"
             data-testid="embark-mode-radiant"
             aria-pressed={mode === "radiant"}
             onClick={() => setMode("radiant")}
@@ -302,6 +302,7 @@ export function DungeonQuest() {
           </button>
           <button
             type="button"
+            className="ov-toggle-btn"
             data-testid="embark-mode-stygian"
             aria-pressed={mode === "stygian"}
             onClick={() => setMode("stygian")}
@@ -310,35 +311,54 @@ export function DungeonQuest() {
             Stygian
           </button>
         </div>
-        {mode === "stygian" && (
-          <p className="embark-roster-hint" data-testid="embark-stygian-warning">
-            {stygianHint}
-          </p>
-        )}
       </header>
-      <section className="panel">
-        <fieldset aria-label="战役内容包" data-testid="campaign-content-packs">
-          <legend>战役内容包（可多选）</legend>
-          <p>英雄及英雄技能始终全部开放。未选包的其他内容不会加入本次战役；开始后不可更改。</p>
-          {CONTENT_PACKS.map((pack) => (
-            <label key={pack.id} style={{ display: "block" }}>
-              <input
-                type="checkbox"
-                data-testid={`content-pack-${pack.id}`}
-                checked={contentPacks.includes(pack.id)}
-                disabled={pack.id === "core"}
-                onChange={(event) => {
-                  setDrawnMode(null);
-                  setContentPacks((previous) =>
-                    event.target.checked
-                      ? [...previous, pack.id]
-                      : previous.filter((id) => id !== pack.id),
-                  );
-                }}
-              />
-              {pack.name} · {pack.description}
-            </label>
-          ))}
+      {mode === "stygian" && (
+        <p
+          className="ov-frame tt-rule-box"
+          data-testid="embark-stygian-warning"
+          style={{ marginBottom: "0.75rem" }}
+        >
+          <span className="tt-rule-box__title">Stygian 模式规则提醒</span>
+          <span className="tt-rule-box__text">{stygianHint}</span>
+        </p>
+      )}
+      <section className="ov-frame" style={{ padding: "0.9rem" }}>
+        <fieldset
+          className="ov-pack-bar ov-frame"
+          aria-label="战役内容包"
+          data-testid="campaign-content-packs"
+        >
+          <legend className="sr-only">战役内容包（可多选）</legend>
+          <span className="ov-pack-bar__title">战役内容包</span>
+          {CONTENT_PACKS.map((pack) => {
+            const checked = contentPacks.includes(pack.id);
+            return (
+              <label
+                key={pack.id}
+                className={`ov-pack-pill${checked ? " ov-pack-pill--on" : ""}`}
+                title={pack.description}
+              >
+                <input
+                  type="checkbox"
+                  data-testid={`content-pack-${pack.id}`}
+                  checked={checked}
+                  disabled={pack.id === "core"}
+                  onChange={(event) => {
+                    setDrawnMode(null);
+                    setContentPacks((previous) =>
+                      event.target.checked
+                        ? [...previous, pack.id]
+                        : previous.filter((id) => id !== pack.id),
+                    );
+                  }}
+                />
+                {pack.name}
+              </label>
+            );
+          })}
+          <span className="ov-pack-bar__hint">
+            全部 {FORMAL_HERO_NAMES.length} 名英雄与技能始终可选；开局后不可更改内容包
+          </span>
         </fieldset>
         <form
           onSubmit={(e) => {
@@ -350,6 +370,7 @@ export function DungeonQuest() {
           <div className="embark-party-grid" data-testid="embark-party-grid">
             {party.map((hero, index) => {
               const name = partyNames[index]!;
+              const confirmed = skillsConfirmedBySeat[index]!;
               const gapLabel = heroHasUnwiredCombatSkills(name) ? "技能效果未接线" : "";
               return (
                 <fieldset
@@ -359,6 +380,16 @@ export function DungeonQuest() {
                     .filter(Boolean)
                     .join(" · ")}
                 >
+                  <div className="ov-seat-head">
+                    <span>
+                      席位 0{index + 1} · {stanceLabels[hero.stance]}
+                    </span>
+                    <span
+                      className={confirmed ? "ov-seat-status--locked" : "ov-seat-status--editing"}
+                    >
+                      {confirmed ? "✓ 已确认" : `配置中 (${hero.skillIds.length}/3)`}
+                    </span>
+                  </div>
                   <div className="embark-seat">
                     <EmbarkHeroToken
                       seatIndex={index}

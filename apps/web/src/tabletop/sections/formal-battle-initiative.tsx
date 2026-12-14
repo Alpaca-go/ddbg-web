@@ -18,11 +18,11 @@ export function FormalBattleInitiative({
   const heroCount = encounter?.deck.filter((side) => side === "hero").length;
   return (
     <section
-      className="tt-init tt-init--formal"
+      className="tt-init tt-init--formal ov-frame"
       aria-label="当前行动与先攻"
       data-testid="tabletop-initiative"
     >
-      <h3 className="tt-init__title">先攻与回合</h3>
+      <h3 className="tt-init__title ov-label">先攻与回合</h3>
       <p className="tt-init__actor" data-testid="tabletop-turn-actor">
         {actor
           ? `${actor} · ${turn?.type === "hero" ? `剩余 ${turn.actions} 行动` : "怪物回合"}`
@@ -64,7 +64,7 @@ export function FormalBattleInitiative({
           revealed.map((side, index) => (
             <span
               key={index}
-              className="tt-init__card"
+              className={`tt-init__card ${side === "hero" ? "tt-init__card--hero" : "tt-init__card--monster"}`}
               aria-label={side === "hero" ? "英雄先攻" : "怪物先攻"}
             >
               {side === "hero" ? "英" : "怪"}

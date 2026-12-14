@@ -33,65 +33,169 @@ export function QuestSummaryPanel({
   const advanceRequired = requiresRuinsActAdvance(d);
   const readiness = advanceRequired ? readRuinsActTransitionReadiness(game) : null;
   if (!(d.phase === "exited" || d.hamletReturn)) return null;
+  const returnSteps = ["任务摘要与重置", "意志转换与替补", "剩补给换金", "发放 XP", "进入村庄"];
+  const returnStepIndex = d.hamlet
+    ? 4
+    : !d.questSummary
+      ? 0
+      : !d.hamletReturn
+        ? 0
+        : d.hamletReturn.phase === "converting" || d.hamletReturn.phase === "awaitingReplacement"
+          ? 1
+          : d.hamletReturn.phase === "provisions"
+            ? 2
+            : 3;
+  const heroXpMetric = d.questSummary
+    ? `${d.questSummary.awarded ? "已发" : "待发"} +${d.questSummary.xpPerHero} XP`
+    : "待生成";
+  const stagecoachMetric = d.questSummary
+    ? `${d.questSummary.awarded ? "已发" : "待发"} +${d.questSummary.stagecoachXp} XP`
+    : `${d.stagecoachXp} XP`;
+  const provisionCount = d.explorationSetup?.provisions.length ?? 0;
+  const lightValue = d.explorationSetup?.light ?? 5;
+
   return (
-    <div data-testid="dungeon-quest-summary">
-      {d.questSummary ? (
-        <p>
-          {d.questSummary.name} ·{" "}
-          {"taskProgress" in d.questSummary
-            ? d.questSummary.questId === "quest:weald:p006"
-              ? `击杀 Hateful Virago ${d.questSummary.taskProgress} 只`
-              : d.questSummary.questId === "quest:weald:p010"
-                ? `带回 ${d.questSummary.taskProgress} 颗补给（每2颗1XP）`
-                : d.questSummary.questId === "quest:weald:p011"
-                  ? `已烧毁 ${d.questSummary.taskProgress} 棵目标橡树`
-                  : `任务进度 ${d.questSummary.taskProgress}`
-            : "swineSkiverKills" in d.questSummary
-              ? `击杀 Swine Skiver ${d.questSummary.swineSkiverKills} 只`
-              : "largeCarrionEaterKills" in d.questSummary
-                ? `击杀 Large Carrion Eater ${d.questSummary.largeCarrionEaterKills} 只`
-                : "returnedTrinketIds" in d.questSummary
-                  ? `已交还 ${d.questSummary.returnedTrinketIds.length} 件 II 级饰品`
-                  : d.questSummary.questId === "quest:weald:p001" &&
-                      "broughtBackCount" in d.questSummary
-                    ? `带回 ${d.questSummary.broughtBackCount} 个坏死真菌 · 任务目标${d.questSummary.objectiveMet ? "已取得" : "未取得"}`
-                    : d.questSummary.questId === "quest:weald:p002" &&
-                        "croneKills" in d.questSummary
-                      ? `击杀 Crone ${d.questSummary.croneKills} 只`
-                      : d.questSummary.questId === "quest:weald:p003" &&
-                          "oaksDisinfected" in d.questSummary
-                        ? `已消毒 ${d.questSummary.oaksDisinfected} 棵橡树`
-                        : d.questSummary.questId === "quest:weald:p005" ||
-                            quest?.id === "quest:warrens:p011"
-                          ? `已清理 ${d.questSummary.clearedRoomIds.length} 间房（每 2 间 1 XP）`
-                          : `${d.questSummary.questId !== "quest:p001" ? "巢穴清理" : "清理"} ${quest?.xpKind === "flat" ? "Boss 定额" : quest ? `${d.questSummary.clearedRoomIds.length} / ${questPrintedXpCap(quest)} 间` : `${d.questSummary.clearedRoomIds.length} 间`}`}{" "}
-          · 每名英雄
-          {d.questSummary.awarded ? "已发" : "待发"} {d.questSummary.xpPerHero} XP · 驿站
-          {d.questSummary.awarded ? "已发" : "待发"} {d.questSummary.stagecoachXp} XP
-          {d.questSummary.questId === "quest:p003" &&
-            "objectiveMet" in d.questSummary &&
-            (d.questSummary.objectiveMet
-              ? ` · 捐献${d.questSummary.donatedGold}金币`
-              : " · 提前离开，目标未达；跳过捐献")}
+    <div data-testid="dungeon-quest-summary" className="ov-exploration-stage">
+      {!d.hamlet && (
+        <>
+          <header className="ov-heading" style={{ marginBottom: "0.4rem" }}>
+            <div>
+              <p className="ov-eyebrow">05 / RETURN TO HAMLET</p>
+              <h1>回村结算</h1>
+              <p className="ov-heading__sub">
+                规则书 p.32：清状态与洗牌 → 意志转换 → 剩余补给换金 → 发放 XP → 进入村庄
+              </p>
+            </div>
+          </header>
+          <div className="ov-steps" aria-label="回村步骤进度">
+            {returnSteps.map((step, idx) => (
+              <div
+                key={step}
+                className={[
+                  "ov-step",
+                  idx < returnStepIndex
+                    ? "ov-step--done"
+                    : idx === returnStepIndex
+                      ? "ov-step--current"
+                      : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              >
+                <b>{idx < returnStepIndex ? "✓" : `0${idx + 1}`}</b>
+                {step}
+              </div>
+            ))}
+          </div>
+          <div className="ov-metrics" aria-label="回村结算指标">
+            <div className="ov-frame ov-metric">
+              <span className="ov-metric__label">英雄经验</span>
+              <b className="ov-metric__value">{heroXpMetric}</b>
+            </div>
+            <div className="ov-frame ov-metric">
+              <span className="ov-metric__label">驿站经验</span>
+              <b className="ov-metric__value">{stagecoachMetric}</b>
+            </div>
+            <div className="ov-frame ov-metric">
+              <span className="ov-metric__label">共享金币</span>
+              <b className="ov-metric__value">{d.gold} 金</b>
+            </div>
+            <div className="ov-frame ov-metric">
+              <span className="ov-metric__label">光照 / 剩余补给</span>
+              <b className="ov-metric__value">
+                {lightValue}/5 · {provisionCount}
+              </b>
+            </div>
+          </div>
+        </>
+      )}
+      <div className="ov-frame ov-return-report">
+        <p className="ov-label" style={{ marginBottom: 0 }}>
+          {d.hamlet ? "本趟任务战报" : `当前步骤 / ${returnSteps[returnStepIndex]}`}
         </p>
-      ) : (
-        <button
-          disabled={!!pendingChoice}
-          onClick={() => dispatch({ type: "summarizeDungeonQuest" })}
-        >
-          生成任务结算摘要
-        </button>
-      )}
-      {d.questSummary && !d.hamletReturn && (
-        <button
-          disabled={!!pendingChoice}
-          onClick={() => dispatch({ type: "beginReturnToHamlet" })}
-        >
-          返回村庄
-        </button>
-      )}
+        {d.questSummary ? (
+          <p>
+            {d.questSummary.name} ·{" "}
+            {"taskProgress" in d.questSummary
+              ? d.questSummary.questId === "quest:weald:p006"
+                ? `击杀 Hateful Virago ${d.questSummary.taskProgress} 只`
+                : d.questSummary.questId === "quest:weald:p010"
+                  ? `带回 ${d.questSummary.taskProgress} 颗补给（每2颗1XP）`
+                  : d.questSummary.questId === "quest:weald:p011"
+                    ? `已烧毁 ${d.questSummary.taskProgress} 棵目标橡树`
+                    : `任务进度 ${d.questSummary.taskProgress}`
+              : "swineSkiverKills" in d.questSummary
+                ? `击杀 Swine Skiver ${d.questSummary.swineSkiverKills} 只`
+                : "largeCarrionEaterKills" in d.questSummary
+                  ? `击杀 Large Carrion Eater ${d.questSummary.largeCarrionEaterKills} 只`
+                  : "returnedTrinketIds" in d.questSummary
+                    ? `已交还 ${d.questSummary.returnedTrinketIds.length} 件 II 级饰品`
+                    : d.questSummary.questId === "quest:weald:p001" &&
+                        "broughtBackCount" in d.questSummary
+                      ? `带回 ${d.questSummary.broughtBackCount} 个坏死真菌 · 任务目标${d.questSummary.objectiveMet ? "已取得" : "未取得"}`
+                      : d.questSummary.questId === "quest:weald:p002" &&
+                          "croneKills" in d.questSummary
+                        ? `击杀 Crone ${d.questSummary.croneKills} 只`
+                        : d.questSummary.questId === "quest:weald:p003" &&
+                            "oaksDisinfected" in d.questSummary
+                          ? `已消毒 ${d.questSummary.oaksDisinfected} 棵橡树`
+                          : d.questSummary.questId === "quest:weald:p005" ||
+                              quest?.id === "quest:warrens:p011"
+                            ? `已清理 ${d.questSummary.clearedRoomIds.length} 间房（每 2 间 1 XP）`
+                            : `${d.questSummary.questId !== "quest:p001" ? "巢穴清理" : "清理"} ${quest?.xpKind === "flat" ? "Boss 定额" : quest ? `${d.questSummary.clearedRoomIds.length} / ${questPrintedXpCap(quest)} 间` : `${d.questSummary.clearedRoomIds.length} 间`}`}{" "}
+            · 每名英雄
+            {d.questSummary.awarded ? "已发" : "待发"} {d.questSummary.xpPerHero} XP · 驿站
+            {d.questSummary.awarded ? "已发" : "待发"} {d.questSummary.stagecoachXp} XP
+            {d.questSummary.questId === "quest:p003" &&
+              "objectiveMet" in d.questSummary &&
+              (d.questSummary.objectiveMet
+                ? ` · 捐献${d.questSummary.donatedGold}金币`
+                : " · 提前离开，目标未达；跳过捐献")}
+          </p>
+        ) : (
+          <button
+            className="ov-btn-primary"
+            disabled={!!pendingChoice}
+            onClick={() => dispatch({ type: "summarizeDungeonQuest" })}
+          >
+            生成任务结算摘要
+          </button>
+        )}
+        {!d.hamlet && (
+          <div className="ov-return-list" aria-label="队伍回村状态">
+            {d.heroes.map((hero) => {
+              const name =
+                d.battleCatalog?.heroStats.find((s) => s.id === hero.heroStatId)?.name ?? hero.id;
+              return (
+                <div key={hero.id} className="ov-return-row">
+                  <strong>{name}</strong>
+                  <span className="muted">
+                    {hero.dead ? "阵亡" : "生还"} · 伤口 {hero.wounds} · 压力 {hero.stress}/10
+                  </span>
+                  <span style={{ color: "#c9af79" }}>XP {hero.xp}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {d.questSummary && !d.hamletReturn && (
+          <div>
+            <button
+              className="ov-btn-primary"
+              disabled={!!pendingChoice}
+              onClick={() => dispatch({ type: "beginReturnToHamlet" })}
+            >
+              返回村庄
+            </button>
+          </div>
+        )}
+      </div>
       {d.hamletReturn && (
-        <section aria-label="回村步骤" data-testid="hamlet-return">
+        <section
+          className="ov-frame ov-return-report"
+          aria-label="回村步骤"
+          data-testid="hamlet-return"
+        >
           <p>弃牌已洗回 · 状态已移除 · 光照5 · 饰品正置；伤口和压力保留。</p>
           {d.hamletReturn.phase === "converting" && <p>按当前姿态顺序转换意志，请完成怪癖选择。</p>}
           {d.hamletReturn.phase === "awaitingReplacement" && (
@@ -103,12 +207,15 @@ export function QuestSummaryPanel({
           {d.hamletReturn.phase === "provisions" && (
             <>
               <p>可在下方使用补给，剩余每颗兑换1金币；完成后发放XP。</p>
-              <button
-                disabled={!!pendingChoice}
-                onClick={() => dispatch({ type: "finishReturnToHamlet" })}
-              >
-                兑换剩余补给并完成回村
-              </button>
+              <div>
+                <button
+                  className="ov-btn-primary"
+                  disabled={!!pendingChoice}
+                  onClick={() => dispatch({ type: "finishReturnToHamlet" })}
+                >
+                  兑换剩余补给并完成回村
+                </button>
+              </div>
             </>
           )}
           {d.hamletReturn.phase === "complete" && (
@@ -174,32 +281,49 @@ export function QuestSummaryPanel({
                 </div>
               )}
               {!d.hamlet && !advanceRequired && (
-                <button
-                  onClick={() =>
-                    dispatch({ type: d.darkest ? "beginFinalPreparation" : "drawHamletEvent" })
-                  }
-                >
-                  {d.darkest ? "开始最后四天准备" : "抽村庄事件"}
-                </button>
+                <div>
+                  <button
+                    className="ov-btn-primary"
+                    onClick={() =>
+                      dispatch({ type: d.darkest ? "beginFinalPreparation" : "drawHamletEvent" })
+                    }
+                  >
+                    {d.darkest ? "开始最后四天准备" : "抽村庄事件"}
+                  </button>
+                </div>
               )}
-              <p>
+              <p className="muted">
                 驿站累计XP {d.stagecoachXp}；{d.heroes.map((h) => `${h.id} XP ${h.xp}`).join(" · ")}
               </p>
-              <section aria-label="村庄建筑升级" data-testid="hamlet-buildings">
-                <p>团队共同决定升级，每级 20 金（铁匠、游商马车 10 金），不消耗英雄行动。</p>
-                {upgradableBuildings.map((building) => {
-                  const level = recoveryBuildingLevel(d, building);
-                  const command = { type: "upgradeHamletBuilding", building } as const;
-                  const allowed = canUpgradeHamletBuilding(game, building);
-                  return (
-                    <div key={building}>
-                      {buildingLabels[building]} {["I", "II", "III"][level - 1]}
-                      <button disabled={!allowed} onClick={() => dispatch(command)}>
-                        升级{buildingLabels[building]}（{hamletUpgradeCost(building, d)} 金）
-                      </button>
-                    </div>
-                  );
-                })}
+              <section
+                className="tt-rule-box"
+                aria-label="村庄建筑升级"
+                data-testid="hamlet-buildings"
+              >
+                <p className="tt-rule-box__title">村庄建筑升级</p>
+                <p className="tt-rule-box__text">
+                  团队共同决定升级，每级 20 金（铁匠、游商马车 10 金），不消耗英雄行动。
+                </p>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem" }}>
+                  {upgradableBuildings.map((building) => {
+                    const level = recoveryBuildingLevel(d, building);
+                    const command = { type: "upgradeHamletBuilding", building } as const;
+                    const allowed = canUpgradeHamletBuilding(game, building);
+                    return (
+                      <div
+                        key={building}
+                        style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}
+                      >
+                        <small className="muted">
+                          {buildingLabels[building]} {["I", "II", "III"][level - 1]}
+                        </small>
+                        <button disabled={!allowed} onClick={() => dispatch(command)}>
+                          升级{buildingLabels[building]}（{hamletUpgradeCost(building, d)} 金）
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
               </section>
               <p>铁匠记录下次任务临时技能；游商按建筑等级陈列 I–III 级饰品。</p>
               {!!d.hamlet?.weekBlockedBuildings?.length && (

@@ -5,6 +5,7 @@ export type TabletopFormalUiApi = {
   readonly selectBattleEntity: (side: "hero" | "monster", entityId: string) => void;
   readonly selectRoomCard: (roomCardId: string) => void;
   readonly selectRoomNode: (roomNodeId: string) => void;
+  readonly selectBuilding: (buildingId: string) => void;
 };
 
 const TabletopFormalUiContext = createContext<TabletopFormalUiApi | null>(null);

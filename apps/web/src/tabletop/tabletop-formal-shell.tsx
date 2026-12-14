@@ -215,6 +215,13 @@ export function TabletopFormalShell({
     },
     [rememberTrigger],
   );
+  const selectBuilding = useCallback(
+    (buildingId: string) => {
+      rememberTrigger();
+      dispatchUi({ type: "selectDetail", kind: "building", targetId: buildingId });
+    },
+    [rememberTrigger],
+  );
   const selectRoomNode = useCallback(
     (roomNodeId: string) => {
       const active = engineGame?.dungeon?.roomCards?.active;
@@ -249,6 +256,27 @@ export function TabletopFormalShell({
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [detailOpen, closeDetail]);
+  useEffect(() => {
+    if (flowPhase === "questSetup") return;
+    const orderedHeroes = [...state.heroes]
+      .filter((h) => !h.isEmpty)
+      .sort(
+        (a, b) =>
+          ["aggressive", "defensive", "ranged", "support"].indexOf(a.stance) -
+          ["aggressive", "defensive", "ranged", "support"].indexOf(b.stance),
+      );
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && ["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName)) return;
+      if (["1", "2", "3", "4"].includes(event.key)) {
+        const hero = orderedHeroes[Number(event.key) - 1];
+        if (hero) selectHero(hero.id);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [flowPhase, state.heroes, selectHero]);
   const toggleLog = useCallback(() => dispatchUi({ type: "toggleLog" }), []);
   const toggleAtmosphere = useCallback(() => dispatchUi({ type: "toggleAtmosphere" }), []);
 
@@ -266,8 +294,14 @@ export function TabletopFormalShell({
   }, [engineGame, storeEvents]);
 
   const formalUiApi = useMemo(
-    () => ({ selectBattleEntity, selectRoomCard, selectRoomNode, battleActionHost }),
-    [selectBattleEntity, selectRoomCard, selectRoomNode, battleActionHost],
+    () => ({
+      selectBattleEntity,
+      selectRoomCard,
+      selectRoomNode,
+      selectBuilding,
+      battleActionHost,
+    }),
+    [selectBattleEntity, selectRoomCard, selectRoomNode, selectBuilding, battleActionHost],
   );
 
   const explorationObjective =

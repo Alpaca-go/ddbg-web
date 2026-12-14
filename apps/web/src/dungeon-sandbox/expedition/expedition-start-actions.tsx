@@ -69,6 +69,7 @@ export function ExpeditionStartActions({
               : "新战役先从四名遗迹 Boss 中随机确定迫近威胁，再掷开局补给骰。"}
           </p>
           <button
+            className="ov-btn-primary"
             disabled={pending}
             onClick={() =>
               dispatch({
@@ -97,6 +98,7 @@ export function ExpeditionStartActions({
       )}
       {unavailable && <p role="status">抽到的 Boss 尚未开放，已保留抽取结果，可保存战役。</p>}
       <button
+        className="ov-btn-primary"
         disabled={pending || missing || unavailable}
         onClick={() => dispatch({ type: "rollDungeonProvisions" })}
       >

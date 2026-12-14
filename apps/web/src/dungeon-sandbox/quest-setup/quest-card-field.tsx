@@ -1,5 +1,7 @@
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import type { BasicQuestId } from "../../../../../packages/data/src/shared/quests/basic-quests";
+import { lookupQuestRule } from "../../shared/card-rule-catalog";
+import { SemanticIconBadge, SemanticTextLines } from "../../shared/semantic-icon-badge";
 
 export type QuestCardOption = {
   readonly id: BasicQuestId;
@@ -93,37 +95,115 @@ export function QuestCardField({
   readonly readOnly?: boolean;
 }) {
   const selected = quests.find((q) => q.id === questId) ?? quests[0]!;
-  return (
-    <div className="quest-card-field" data-testid="quest-card-field">
-      <label>
-        任务卡
-        {readOnly ? (
+  const selectedRule = lookupQuestRule(selected.id);
+
+  if (readOnly) {
+    return (
+      <div className="quest-card-field" data-testid="quest-card-field">
+        <label>
+          任务卡
           <p className="quest-card-field__readonly-name" data-testid="quest-card-readonly-name">
             {selected.name}
           </p>
-        ) : (
-          <select
-            aria-label="任务卡"
-            value={selected.id}
-            onChange={(e) => onQuestIdChange?.(e.target.value as BasicQuestId)}
-          >
-            {quests.map((q) => (
-              <option key={q.id} value={q.id}>
-                {q.name}
-              </option>
-            ))}
-          </select>
-        )}
-      </label>
-      <div className="quest-start-card">
-        <CoreboxPrintCardFace
-          deck="quest"
-          cardId={selected.id}
-          label={selected.name}
-          testId={`quest-card-face-${selected.id}`}
-        />
+        </label>
+        <div className="quest-start-card">
+          <CoreboxPrintCardFace
+            deck="quest"
+            cardId={selected.id}
+            label={selected.name}
+            testId={`quest-card-face-${selected.id}`}
+          />
+        </div>
       </div>
-      {!readOnly && <QuestGoalNotes quest={selected} />}
+    );
+  }
+
+  return (
+    <div className="quest-card-field" data-testid="quest-card-field">
+      <div className="ov-quest-grid">
+        <div>
+          <label style={{ marginBottom: "0.55rem" }}>
+            任务卡
+            <select
+              aria-label="任务卡"
+              value={selected.id}
+              onChange={(e) => onQuestIdChange?.(e.target.value as BasicQuestId)}
+            >
+              {quests.map((q) => (
+                <option key={q.id} value={q.id}>
+                  {q.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="ov-quest-cards" role="group" aria-label="任务候选卡">
+            {quests.map((q) => {
+              const active = q.id === selected.id;
+              const locLabel = q.id.startsWith("quest:weald:")
+                ? "Weald · DL I"
+                : q.id.startsWith("quest:cove:")
+                  ? "Cove · DL I"
+                  : q.id.startsWith("quest:warrens:")
+                    ? "Warrens · DL I"
+                    : "遗迹 · DL I";
+              return (
+                <button
+                  key={q.id}
+                  type="button"
+                  className={`ov-questcard${active ? " ov-questcard--on" : ""}`}
+                  aria-pressed={active}
+                  onClick={() => onQuestIdChange?.(q.id)}
+                >
+                  <span className="ov-questcard__meta">{locLabel}</span>
+                  <h3 className="ov-questcard__title">{q.name}</h3>
+                  <div className="ov-questcard__art">
+                    <CoreboxPrintCardFace
+                      deck="quest"
+                      cardId={q.id}
+                      label={q.name}
+                      size="sm"
+                      testId={active ? `quest-card-face-${q.id}` : `quest-card-option-${q.id}`}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div className="ov-frame ov-quest-brief">
+          <p className="ov-label" style={{ marginBottom: 0 }}>
+            任务简报 / QUEST BRIEF
+          </p>
+          <h2 style={{ margin: 0 }}>{selected.name}</h2>
+          {selectedRule && selectedRule.distribution.length > 0 && (
+            <div className="tt-rule-box">
+              <p className="tt-rule-box__title">房间构成</p>
+              <div className="tt-detail__badge-row">
+                {selectedRule.distribution.map((item) => (
+                  <SemanticIconBadge
+                    key={item.kind}
+                    iconKey={item.iconKey}
+                    bracketed={false}
+                    suffix={` ×${item.count}`}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="tt-rule-box">
+            <p className="tt-rule-box__title">任务目标与结算</p>
+            <div className="tt-rule-box__text">
+              <QuestGoalNotes quest={selected} />
+            </div>
+          </div>
+          {selectedRule && selectedRule.specialRuleLines.length > 0 && (
+            <div className="tt-rule-box">
+              <p className="tt-rule-box__title">卡面特殊规则</p>
+              <SemanticTextLines lines={selectedRule.specialRuleLines} />
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

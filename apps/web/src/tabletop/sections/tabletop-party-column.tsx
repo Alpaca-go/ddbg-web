@@ -110,11 +110,12 @@ export function TabletopPartyColumn({
 
   return (
     <aside
-      className="tt-party"
+      className="tt-party ov-frame"
       aria-label="队伍"
       data-testid="tabletop-party"
       data-source={dataSource}
     >
+      {showRoster && <p className="ov-party-kicker">远征队 · PARTY</p>}
       {!showRoster && <PhasePlaceholder label={phaseCaption} testId="tabletop-party-phase-ph" />}
       {showRoster &&
         ordered.map((hero) => {
@@ -197,6 +198,35 @@ export function TabletopPartyColumn({
                     压力 {hero.lifeKnown ? `${hero.stress}/10` : "—"}
                   </span>
                 )}
+                {hero.lifeKnown && hero.life > 0 && (
+                  <div className="ov-hp" aria-hidden="true">
+                    <span
+                      className="ov-hp__fill"
+                      style={{
+                        width: `${Math.max(0, Math.min(100, ((hero.life - hero.wounds) / hero.life) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                )}
+                {compact && hero.lifeKnown && (
+                  <div className="ov-pips" aria-hidden="true">
+                    {Array.from({ length: 10 }, (_, idx) => (
+                      <span
+                        key={idx}
+                        className={[
+                          "ov-pips__seg",
+                          idx < hero.stress
+                            ? hero.stressFace === "red"
+                              ? "ov-pips__seg--red"
+                              : "ov-pips__seg--fill"
+                            : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" ")}
+                      />
+                    ))}
+                  </div>
+                )}
                 {!compact && <StressTrack stress={hero.stress} stressFace={hero.stressFace} />}
                 <div className="tt-hero-row__conditions">
                   {hero.statusStacks.length ? (
@@ -231,6 +261,7 @@ export function TabletopPartyColumn({
             </button>
           );
         })}
+      {showRoster && <p className="ov-party-hint">数字键 1–4 查看英雄</p>}
     </aside>
   );
 }

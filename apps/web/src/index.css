@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./overhaul-v2.css";
 
 @font-face {
   font-family: "DwarvenAxe BB";

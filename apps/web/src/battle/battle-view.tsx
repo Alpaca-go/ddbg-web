@@ -421,6 +421,7 @@ export function BattleView({
           <CoreTrinketActions game={game} send={send} />
           {!turn && (
             <button
+              className="ov-btn-primary"
               disabled={frozen}
               onClick={() =>
                 send({
@@ -467,7 +468,9 @@ export function BattleView({
           )}
           {!!game.dungeon?.preparedReplacements?.length && <p>替补已准备，等待战斗结束后入队。</p>}
           {turn?.type === "awaitingInitiative" && !frozen && (
-            <button onClick={() => send({ type: "drawInitiative" })}>抽取先攻</button>
+            <button className="ov-btn-primary" onClick={() => send({ type: "drawInitiative" })}>
+              抽取先攻
+            </button>
           )}
           {pending && (
             <fieldset className="choice" key={pending.id}>
@@ -841,6 +844,7 @@ export function BattleView({
                   </label>
                 )}
                 <button
+                  className="ov-btn-primary"
                   disabled={
                     !skill ||
                     (formal && turn.usedSkillIds.includes(skill.id)) ||

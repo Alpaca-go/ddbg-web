@@ -114,6 +114,7 @@ function CurioBlock({
       )}
       {variant === "active" && phase === "awaitingCurio" && (
         <button
+          className="ov-btn-primary"
           disabled={!!pendingChoice}
           onClick={() => dispatch({ type: "resolveDungeonCurio" })}
         >
@@ -173,9 +174,16 @@ export function FormalTabletopScoutingPanel({
   const eventLine = formatScoutingEventsLine(d, events);
 
   return (
-    <div className="tt-scouting-tabletop panel">
+    <div className="tt-scouting-tabletop ov-exploration-stage">
       <CoreTrinketActions game={game} send={dispatch} />
-      <div className="tt-scouting-tabletop__decisions" data-testid="dungeon-exploration-decisions">
+      <div
+        className="tt-scouting-tabletop__decisions ov-frame"
+        style={{ padding: "0.85rem" }}
+        data-testid="dungeon-exploration-decisions"
+      >
+        <p className="ov-label" style={{ marginBottom: "0.35rem" }}>
+          当前决策 / ACTIVE DECISION
+        </p>
         <DungeonStanceOrder game={game} dispatch={dispatch} />
         {d.mustLeaveRoomId === d.position && (
           <p className="tt-alert" role="status">
@@ -234,18 +242,27 @@ export function FormalTabletopScoutingPanel({
                 {!roomCard.boss &&
                   active.tileId &&
                   !(d.darkest ? d.darkest.ordinaryDeployment : d.monsterPool?.active) && (
-                    <button onClick={() => dispatch({ type: "prepareDungeonMonsters" })}>
+                    <button
+                      className="ov-btn-primary"
+                      onClick={() => dispatch({ type: "prepareDungeonMonsters" })}
+                    >
                       {d.darkest ? "布置房间怪物" : "抽取怪物并记录部署"}
                     </button>
                   )}
                 {active.tileId && d.darkest?.ordinaryDeployment && (
-                  <button onClick={() => dispatch({ type: "startDungeonBattle" })}>
+                  <button
+                    className="ov-btn-primary"
+                    onClick={() => dispatch({ type: "startDungeonBattle" })}
+                  >
                     进入房间战斗
                   </button>
                 )}
                 {d.monsterPool?.active && (
                   <div data-testid="dungeon-monsters">
-                    <button onClick={() => dispatch({ type: "startDungeonBattle" })}>
+                    <button
+                      className="ov-btn-primary"
+                      onClick={() => dispatch({ type: "startDungeonBattle" })}
+                    >
                       进入房间战斗
                     </button>
                     {d.monsterPool.active.monsters.map((m) => {
@@ -289,7 +306,13 @@ export function FormalTabletopScoutingPanel({
         <ReplacementHeroActions game={game} dispatch={dispatch} />
       </div>
 
-      <div className="tt-scouting-tabletop__commands" data-testid="dungeon-exploration-commands">
+      <div
+        className="tt-scouting-tabletop__commands ov-frame ov-commandbar"
+        data-testid="dungeon-exploration-commands"
+      >
+        <p className="ov-label" style={{ margin: "0 0.5rem 0 0" }}>
+          探索命令
+        </p>
         <ScoutingRoomEntryActions
           d={d}
           currentRoom={currentRoom}
@@ -312,6 +335,7 @@ export function FormalTabletopScoutingPanel({
         />
         {d.phase === "awaitingHazards" && !d.exploration?.rolls && (
           <button
+            className="ov-btn-primary"
             disabled={!!pendingChoice}
             onClick={() => dispatch({ type: "rollDungeonExploration" })}
           >
@@ -329,7 +353,11 @@ export function FormalTabletopScoutingPanel({
         />
       </div>
 
-      <details className="tt-scouting-tabletop__archive" data-testid="dungeon-exploration-archive">
+      <details
+        className="tt-scouting-tabletop__archive ov-frame"
+        style={{ padding: "0.65rem 0.85rem" }}
+        data-testid="dungeon-exploration-archive"
+      >
         <summary>探索记录与牌池（只读，不代替当前决策）</summary>
         <p data-testid="dungeon-checkpoint">{dungeonFlowStep(game)}</p>
         <p data-testid="dungeon-bonus">
