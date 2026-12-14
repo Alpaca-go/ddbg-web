@@ -664,10 +664,6 @@
        ]
       }
      ],
-     "resistanceIcons": [
-      "e3479fd8fd"
-     ],
-     "immunityIcons": [],
      "resistances": [
       "bleed"
      ],
@@ -1046,7 +1042,7 @@
        "range": 2,
        "targets": 2,
        "effectSignatures": [
-        "{4dcff60584}Self{ec94a38a82}Push1{45f3b5fdda}{34a2a004de}+1"
+        "{self_effects}Self{shuffle}Push1{target_effects}{stress}+1"
        ],
        "effects": [
         {
@@ -1303,7 +1299,7 @@
        "range": 1,
        "targets": 1,
        "effectSignatures": [
-        "{45f3b5fdda}{c3bf7c5de5}{eccbeaa68d}9,{ce0f6cf784}2t"
+        "{target_effects}{heal}{heal}9,{buff}2t"
        ],
        "effects": [
         {
@@ -2385,10 +2381,6 @@
        ]
       }
      ],
-     "resistanceIcons": [
-      "11005c7ecb"
-     ],
-     "immunityIcons": [],
      "resistances": [
       "stun"
      ],
@@ -2677,7 +2669,7 @@
        "range": 0,
        "targets": 1,
        "effectSignatures": [
-        "{45f3b5fdda}{34a2a004de}+1"
+        "{target_effects}{stress}+1"
        ],
        "effects": [
         {
@@ -3095,8 +3087,8 @@
        "range": 1,
        "targets": 4,
        "effectSignatures": [
-        "{4dcff60584}Self{e1224986ff}Pull1,{45f3b5fdda}{34a2a004de}+1",
-        "afterresolvingtheattack:10{8af845ad07}"
+        "{self_effects}Self{shuffle}Pull1,{target_effects}{stress}+1",
+        "afterresolvingtheattack:10{wound}"
        ],
        "effects": [
         {
@@ -3843,10 +3835,6 @@
        "skill": 2
       }
      ],
-     "resistanceIcons": [
-      "a7c056e02a"
-     ],
-     "immunityIcons": [],
      "resistances": [
       "bleed"
      ],
@@ -5004,11 +4992,6 @@
        ]
       }
      ],
-     "resistanceIcons": [
-      "11005c7ecb",
-      "a7c056e02a"
-     ],
-     "immunityIcons": [],
      "resistances": [
       "stun",
       "bleed"
@@ -5374,7 +5357,7 @@
        "range": 1,
        "targets": 1,
        "effectSignatures": [
-        "{45f3b5fdda}{11005c7ecb}1t,{6e3eba6f1a}1t,{c3ad16245d}"
+        "{target_effects}{stun}1t,{debuff}1t,{disease}"
        ],
        "effects": [
         {
@@ -5701,7 +5684,7 @@
        "range": 0,
        "targets": 1,
        "effectSignatures": [
-        "{45f3b5fdda}2{eed8b5a202}2t,{f809025a0b}2t,{c3ad16245d}"
+        "{target_effects}2{bleed}2t,{debuff}2t,{disease}"
        ],
        "effects": [
         {
@@ -6478,10 +6461,6 @@
        "skill": 1
       }
      ],
-     "resistanceIcons": [
-      "11005c7ecb"
-     ],
-     "immunityIcons": [],
      "resistances": [
       "stun"
      ],
@@ -6800,7 +6779,7 @@
        "range": 1,
        "targets": 1,
        "effectSignatures": [
-        "{45f3b5fdda}{1d881fa183}2t,{c3ad16245d}"
+        "{target_effects}{debuff}2t,{disease}"
        ],
        "effects": [
         {
@@ -7557,11 +7536,6 @@
        ]
       }
      ],
-     "resistanceIcons": [
-      "9ef3662236",
-      "4bb070fd6f"
-     ],
-     "immunityIcons": [],
      "resistances": [
       "bleed"
      ],
@@ -7865,7 +7839,7 @@
        "range": 1,
        "targets": 1,
        "effectSignatures": [
-        "{45f3b5fdda}2{2c09683bde}2t"
+        "{target_effects}2{bleed}2t"
        ],
        "effects": [
         {
@@ -8042,7 +8016,7 @@
        "name": "Barnacle Barrier",
        "target": "Self",
        "effectSignatures": [
-        "{4dcff60584}Self{bfd00db7ca}1t,{ce0f6cf784}2t"
+        "{self_effects}Self{guard}1t,{buff}2t"
        ],
        "effects": [
         {
@@ -10411,12 +10385,6 @@
        "skill": 1
       }
      ],
-     "resistanceIcons": [
-      "e3479fd8fd"
-     ],
-     "immunityIcons": [
-      "11005c7ecb"
-     ],
      "resistances": [
       "bleed"
      ],
@@ -10829,7 +10797,7 @@
        "range": 2,
        "targets": 1,
        "effectSignatures": [
-        "{4dcff60584}Self{e99bb6aa07}Pull2{45f3b5fdda}{6e3eba6f1a}2t,{34a2a004de}+2"
+        "{self_effects}Self{shuffle}Pull2{target_effects}{debuff}2t,{stress}+2"
        ],
        "effects": [
         {
@@ -11247,7 +11215,7 @@
        "range": 2,
        "targets": 4,
        "effectSignatures": [
-        "{4dcff60584}Self{e1224986ff}Push2{45f3b5fdda}{34a2a004de}+1,{d47ccadef0}"
+        "{self_effects}Self{shuffle}Push2{target_effects}{stress}+1,{negative_quirk}"
        ],
        "effects": [
         {

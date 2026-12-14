@@ -122,7 +122,7 @@ export function buildWealdHigherMonsters(input: {
       icons.every(
         ({ iconId }, index) =>
           fingerprints.includes(iconId) &&
-          matchesMonsterPrintIcon(input.lookup.resolve(iconId), `${keys[index]}_resist`),
+          matchesMonsterPrintIcon(input.lookup.resolve(iconId), keys[index]!),
       );
     if (
       speed !== card.speed ||

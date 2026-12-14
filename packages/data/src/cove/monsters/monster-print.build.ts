@@ -1,13 +1,15 @@
-import { printSourceIcon } from "../../shared/print-icons";
+import { resolveGlyphEffect } from "../../shared/dictionary/glyph-map";
 import type { CoveMonsterAttack } from "./monster-rules";
 import type { coveMonsterProfileSchema } from "../../shared/monsters/cove-compatibility";
 import type { z } from "zod";
 
-const rangeIconId = printSourceIcon(
-  "extension/cove/raw/monster_medium.json:monster_medium:cove:p010:front:14",
-);
-
 type CoveProfile = z.infer<typeof coveMonsterProfileSchema>;
+
+function semanticKeyOfGlyph(iconId: string | undefined): string | null {
+  if (!iconId) return null;
+  const resolved = resolveGlyphEffect(iconId);
+  return resolved.kind === "semantic" ? resolved.effect.key : null;
+}
 
 function coveEffectSignatures(
   lines: readonly (readonly (
@@ -20,9 +22,11 @@ function coveEffectSignatures(
 ) {
   return lines.map((line) =>
     line
-      .map((segment) =>
-        segment.type === "text" ? segment.text : `{${segment.icon.iconId ?? "missing"}}`,
-      )
+      .map((segment) => {
+        if (segment.type === "text") return segment.text;
+        const key = semanticKeyOfGlyph(segment.icon.iconId);
+        return `{${key ?? `unverified:${segment.icon.iconId ?? "missing"}`}}`;
+      })
       .join("")
       .replace(/\s+/g, ""),
   );
@@ -46,7 +50,7 @@ type PrintedAttack = {
   readonly effect_lines: Parameters<typeof coveEffectSignatures>[0];
 };
 
-/** 对照已核准的印刷字段。 */
+/** 对照经表 B → 表 A 归类的印刷字段。 */
 export function matchesCoveAttackPrint(skill: PrintedAttack, entry: CoveMonsterAttack): boolean {
   const number = (label: string) =>
     skill.unlabeled_numbers.find(
@@ -55,7 +59,7 @@ export function matchesCoveAttackPrint(skill: PrintedAttack, entry: CoveMonsterA
   const ranges = skill.unlabeled_numbers.filter(
     (item) =>
       item.anchor.type === "beside_icon" &&
-      item.anchor.left_icon?.iconId === rangeIconId &&
+      semanticKeyOfGlyph(item.anchor.left_icon?.iconId) === "range" &&
       item.anchor.inside_icon === null,
   );
   const signatures = entry.effectSignatures ? coveEffectSignatures(skill.effect_lines) : undefined;
@@ -88,6 +92,18 @@ export function matchesCoveAttackPrint(skill: PrintedAttack, entry: CoveMonsterA
   );
 }
 
+function sameSemanticKeySet(
+  icons: readonly PrintedIcon[],
+  expectedKinds: readonly string[],
+  hasShuffle: boolean | undefined,
+): boolean {
+  const actual = icons.map((icon) => semanticKeyOfGlyph(icon.iconId));
+  if (actual.some((key) => key === null)) return false;
+  const expected = [...expectedKinds, ...(hasShuffle ? ["shuffle"] : [])];
+  if (actual.length !== expected.length) return false;
+  return JSON.stringify([...(actual as string[])].sort()) === JSON.stringify([...expected].sort());
+}
+
 export function matchesCoveDefencePrint(
   card: {
     readonly resistances: readonly PrintedIcon[];
@@ -95,12 +111,8 @@ export function matchesCoveDefencePrint(
   },
   profile: CoveProfile,
 ): boolean {
-  const resistanceIds = card.resistances.map((icon) => icon.iconId);
-  const immunityIds = card.immunities.map((icon) => icon.iconId);
   return (
-    resistanceIds.length === profile.resistanceIcons.length &&
-    immunityIds.length === profile.immunityIcons.length &&
-    profile.resistanceIcons.every((iconId, index) => resistanceIds[index] === iconId) &&
-    profile.immunityIcons.every((iconId, index) => immunityIds[index] === iconId)
+    sameSemanticKeySet(card.resistances, profile.resistances, profile.shuffleResist) &&
+    sameSemanticKeySet(card.immunities, profile.immunities, profile.shuffleImmune)
   );
 }

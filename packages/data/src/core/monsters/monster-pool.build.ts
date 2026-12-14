@@ -1,4 +1,3 @@
-import { printIcon } from "../../shared/print-icons";
 import type { RawFile } from "../../shared/extract/raw";
 import {
   MONSTER_POOL_BACK,
@@ -14,6 +13,8 @@ export function buildMonsterPool(
   medium: NormalizedMonsterMediumFile,
   large: NormalizedMonsterLargeFile,
 ) {
+  const emblemByLocation = new Map<string, string>();
+  const locationByEmblem = new Map<string, string>();
   return monsterPoolFileSchema.parse({
     schema: "ddbg-monster-pool-v1",
     source: { front: MONSTER_POOL_FRONT, back: MONSTER_POOL_BACK },
@@ -36,13 +37,23 @@ export function buildMonsterPool(
         )
           throw new Error("怪物牌池缺少一致的规范化卡");
         const identity = monsterPoolIdentity(front.page);
-        const locationIcon = view.front_icons.filter((icon) => icon.key === "location");
-        if (
-          view.level !== identity.level ||
-          locationIcon.length !== 1 ||
-          locationIcon[0]!.iconId !==
-            (identity.location === "ruins" ? printIcon("location", 67) : printIcon("location", 64))
-        )
+        const locationIcon = view.front_icons.filter(
+          (icon) =>
+            icon.key === "location" && ["confirmed", "confirmed_rulebook"].includes(icon.naming),
+        );
+        const emblemId = locationIcon[0]?.iconId;
+        if (emblemId) {
+          const prevEmblem = emblemByLocation.get(identity.location);
+          const prevLocation = locationByEmblem.get(emblemId);
+          if (
+            (prevEmblem !== undefined && prevEmblem !== emblemId) ||
+            (prevLocation !== undefined && prevLocation !== identity.location)
+          )
+            throw new Error("怪物牌池等级 / 地点与核对卡面不符");
+          emblemByLocation.set(identity.location, emblemId);
+          locationByEmblem.set(emblemId, identity.location);
+        }
+        if (view.level !== identity.level || locationIcon.length !== 1)
           throw new Error("怪物牌池等级 / 地点与核对卡面不符");
         const edge = view.type_position_tags.filter((t) => t === "Front" || t === "Back");
         if (edge.length !== 1) throw new Error("怪物牌池需要唯一 Front / Back");

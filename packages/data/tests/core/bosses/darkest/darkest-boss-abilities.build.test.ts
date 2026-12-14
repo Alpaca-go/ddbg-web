@@ -1,6 +1,6 @@
-import { printLine } from "../../../../src/shared/print-icons";
 import { readFileSync, writeFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { renderQuestSemanticText } from "../../../../src/shared/quests/quest-footer-icons";
 import { rawFileSchema } from "../../../../src/shared/extract/raw";
 import { readDarkestBossAbility } from "../../../../src/core/bosses/darkest/darkest-boss-abilities";
 import { buildDarkestBossAbilities } from "../../../../src/core/bosses/darkest/darkest-boss-abilities.build";
@@ -26,9 +26,11 @@ it("九张能力卡经规范化管线可再生，保留Special和原始图标而
   expect(loadNormalizedCorebox().darkest_boss_abilities).toEqual(built);
   expect(JSON.parse(readFileSync(target, "utf8"))).toEqual(built);
   expect(readDarkestBossAbility(built, "boss_ability:p034")?.actionsPerRound).toBe("special");
-  expect(readDarkestBossAbility(built, "boss_ability:p036")?.textLines.join(" ")).toContain(
-    printLine("{print:blight@290}"),
-  );
+  expect(
+    renderQuestSemanticText(
+      readDarkestBossAbility(built, "boss_ability:p036")?.textLines.join(" ") ?? "",
+    ),
+  ).toContain("{blight}");
   expect(built.cards.every((c) => c.combatReady)).toBe(true);
   expect(readDarkestBossAbility(built, "boss_ability:p001")).toBeUndefined();
   const copy = readDarkestBossAbility(built, "boss_ability:p033")!;

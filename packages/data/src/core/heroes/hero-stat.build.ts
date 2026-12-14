@@ -5,6 +5,7 @@ import {
 import { z } from "zod";
 import type { RawFile } from "../../shared/extract/raw";
 import { normalizedIconSchema, verificationSchema } from "../../shared/schema";
+import { canonicalSemanticKey } from "../../shared/dictionary/icon-effects";
 import { createIconLookup, finishVerification, noteIcon, resolveLines } from "../../shared/icons";
 import type { IconDictionary } from "../../shared/dictionary/schema";
 import { buildHigherHeroDefence } from "./hero-higher-defence.build";
@@ -131,8 +132,7 @@ export function buildHeroStats(
         return icon;
       });
     const defence = approvedHeroConditionDefences[`${attributes.rawId}:${attributes.face}`];
-    const defenceKey =
-      defence?.kind ?? (attributes.name === "ARBALEST" ? "shuffle_resist" : undefined);
+    const defenceKey = defence?.kind ?? (attributes.name === "ARBALEST" ? "shuffle" : undefined);
     const buffReviewed =
       attributes.level === 1 && attributes.face === "front" && defenceKey !== undefined;
     if (buffReviewed) {
@@ -160,7 +160,8 @@ export function buildHeroStats(
       const { iconId } = frameIcons[0]!;
       const icon = lookup.resolve(iconId);
       const confirmed =
-        icon.key === defenceKey &&
+        icon.key !== null &&
+        canonicalSemanticKey(icon.key) === defenceKey &&
         (icon.naming === "confirmed" || icon.naming === "confirmed_rulebook");
       const matches =
         defence?.iconPosition === undefined

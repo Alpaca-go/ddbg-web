@@ -1,3 +1,4 @@
+import { canonicalSemanticKey } from "../../../../data/src/shared/dictionary/icon-effects";
 import {
   TEMPLARS,
   TEMPLAR_MIDDLE_ATTACK_SLOT,
@@ -21,8 +22,8 @@ export function compileApprovedMonsterEffectPlan(
 }
 
 /**
- * 只改写「Remove[:]{kind}{kind}」这一种尾段：图标归一（Blight 的 Remove 行印刷的是
- * `blight_resist` 变体）并按 CLEANSE_ORDER 排序。其他内容原样返回，交给比较拒绝。
+ * 只改写「Remove[:]{kind}{kind}」这一种尾段：经表 A 规范语义 key 归并并按 CLEANSE_ORDER 排序。
+ * 其他内容原样返回，交给比较拒绝。
  */
 function canonicalRemoveSignature(signature: string): string {
   const at = signature.indexOf("Remove");
@@ -30,15 +31,10 @@ function canonicalRemoveSignature(signature: string): string {
   const head = signature.slice(0, at);
   const tail = signature.slice(at).replace(/^Remove:?/, "");
   if (tail.replace(/\{[a-z_]+\}/g, "") !== "") return signature;
-  const keys = [...tail.matchAll(/\{([a-z_]+)\}/g)].map((match) => match[1]!);
-  if (
-    keys.length === 0 ||
-    keys.some((key) => !CLEANSE_ORDER.some((kind) => key === kind || key === `${kind}_resist`))
-  )
+  const keys = [...tail.matchAll(/\{([a-z_]+)\}/g)].map((match) => canonicalSemanticKey(match[1]!));
+  if (keys.length === 0 || keys.some((key) => !(CLEANSE_ORDER as readonly string[]).includes(key)))
     return signature;
-  const kinds = CLEANSE_ORDER.filter((kind) =>
-    keys.some((key) => key === kind || key === `${kind}_resist`),
-  );
+  const kinds = CLEANSE_ORDER.filter((kind) => keys.includes(kind));
   return `${head}Remove${kinds.map((kind) => `{${kind}}`).join("")}`;
 }
 
@@ -132,6 +128,10 @@ export function compileMonsterEffectPlan(
     if (!segment.icon.key || !["confirmed", "confirmed_rulebook"].includes(segment.icon.naming))
       return refuse("怪物效果包含未确认图标");
     icons.set(segment.icon.key, segment);
+    const canonical = canonicalSemanticKey(segment.icon.key);
+    if (canonical !== segment.icon.key && canonical !== "shuffle" && !icons.has(canonical)) {
+      icons.set(canonical, { ...segment, icon: { ...segment.icon, key: canonical } });
+    }
   }
   if (witchPull) {
     const original = icons.get("shuffle_resist")!;
@@ -245,12 +245,7 @@ function compileMonsterEffects(
           if (!target) return refuse("cleanse 找不到自身状态行");
           target.push(text("Remove"));
           for (const kind of CLEANSE_ORDER) {
-            const printed = getIcon(kind);
-            const variant = kind === "blight" ? getIcon("blight_resist") : undefined;
-            target.push(
-              printed ??
-                (variant ? { ...variant, icon: { ...variant.icon, key: kind } } : icon(kind)),
-            );
+            target.push(icon(kind));
           }
           continue;
         }

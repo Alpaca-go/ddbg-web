@@ -1,6 +1,6 @@
 {
   "schema": "ddbg-glyph-map-v1",
-  "glyphCount": 1264,
+  "glyphCount": 1265,
   "glyphs": [
     {
       "glyph": "8d4bbe5e11",
@@ -9596,6 +9596,13 @@
       "artCategory": "location",
       "status": "confirmed",
       "source": "stage4c_quest_location_badge_2026-12-14"
+    },
+    {
+      "glyph": "8caa75b6bb",
+      "rank": 1265,
+      "target": "bleed",
+      "status": "confirmed",
+      "source": "stage4d_cove_uca_major_bleed_2026-12-14"
     }
   ]
 }

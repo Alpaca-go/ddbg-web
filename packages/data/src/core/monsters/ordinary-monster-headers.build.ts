@@ -1,4 +1,5 @@
 import type { RawCard } from "../../shared/card-normalization";
+import { canonicalSemanticKey } from "../../shared/dictionary/icon-effects";
 import { finishVerification } from "../../shared/icons";
 import type {
   NormalizedIcon,
@@ -37,7 +38,7 @@ export function attachCoreOrdinaryMonsterHeader<
     if (!front.icons.some((candidate) => !candidate.decor && candidate.iconId === icon.iconId))
       return false;
     if (icon.naming === "confirmed" || icon.naming === "confirmed_rulebook")
-      return icon.key !== null && keys.includes(icon.key);
+      return icon.key !== null && keys.includes(canonicalSemanticKey(icon.key));
     if (icon.naming !== "unverified") return false;
     approvedUnknown.set(icon.iconId, (approvedUnknown.get(icon.iconId) ?? 0) + 1);
     return true;
@@ -82,11 +83,7 @@ export function attachCoreOrdinaryMonsterHeader<
     const icons = card[column];
     if (
       icons.length !== expected.length ||
-      expected.some((kind, index) =>
-        kind === "shuffle"
-          ? !matches(icons[index]!, "shuffle_resist")
-          : !matches(icons[index]!, kind, `${kind}_resist`),
-      )
+      expected.some((kind, index) => !matches(icons[index]!, kind))
     )
       return fail(column);
   }

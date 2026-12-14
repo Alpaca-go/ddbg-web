@@ -1,4 +1,5 @@
 import type { RawCard } from "../../shared/card-normalization";
+import { canonicalSemanticKey } from "../../shared/dictionary/icon-effects";
 import type { NormalizedIcon, NormalizedMonsterLargeCard, Segment } from "../../shared/schema";
 import type { WealdMonsterAttack } from "./monster-rules";
 import { wealdMonsterEffectLine } from "./monster-effect-line";
@@ -6,7 +7,12 @@ import { wealdMonsterEffectLine } from "./monster-effect-line";
 const compact = (text: string) => text.replace(/\s+/g, "");
 
 export function matchesMonsterPrintIcon(icon: NormalizedIcon, key: string): boolean {
-  return icon.naming === "unverified" || (icon.naming !== "decor" && icon.key === key);
+  return (
+    icon.naming === "unverified" ||
+    (icon.naming !== "decor" &&
+      icon.key !== null &&
+      canonicalSemanticKey(icon.key) === canonicalSemanticKey(key))
+  );
 }
 
 function printSignature(line: readonly Segment[]): string {
@@ -123,7 +129,7 @@ export function verifyWealdDefencePrint(
     placements.length !== 1 ||
     !icon ||
     placements[0]?.iconId !== icon.iconId ||
-    !matchesMonsterPrintIcon(icon, `${resistance}_resist`)
+    !matchesMonsterPrintIcon(icon, resistance)
   )
     throw new Error(`Weald 抗性或免疫栏漂移：${card.id}`);
   return icon.iconId;

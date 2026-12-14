@@ -414,10 +414,10 @@ describe("C-013 · Prophet Room d10 绑定与正式几何停点", () => {
         "utf8",
       ),
     ).cards.find((c: { id: string }) => c.id === "room:ruins:11");
-    const markerPrefix = printLine("{print:area_d10_marker@232} ");
     const printed = room.printedLines.flatMap((line: string) => {
-      if (!line.startsWith(markerPrefix)) return [];
-      const marker = line.slice(markerPrefix.length);
+      const rendered = renderQuestSemanticText(line);
+      if (!rendered.startsWith("{area_d10_marker} ")) return [];
+      const marker = rendered.slice("{area_d10_marker} ".length);
       return marker ? [marker] : [];
     });
     expect(printed).toEqual(PROPHET_ROOM_D10_MARKERS);
@@ -943,4 +943,4 @@ describe("C-014 · Rubble 区域多目标与伴战先攻", () => {
     expect(state.battle!.encounter!.actedIds).toEqual([]);
   });
 });
-import { printLine } from "../../../../../data/src/shared/print-icons";
+import { renderQuestSemanticText } from "../../../../../data/src/shared/quests/quest-footer-icons";

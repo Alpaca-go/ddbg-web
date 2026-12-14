@@ -1153,6 +1153,12 @@
       "artCategory": "location",
       "status": "confirmed",
       "source": "stage4c_quest_location_badge_2026-12-14"
+    },
+    {
+      "glyph": "8caa75b6bb",
+      "target": "bleed",
+      "status": "confirmed",
+      "source": "stage4d_cove_uca_major_bleed_2026-12-14"
     }
   ]
 }

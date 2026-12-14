@@ -1,4 +1,3 @@
-import { printIcon } from "../../shared/print-icons";
 import type { RawFile } from "../../shared/extract/raw";
 import { MONSTER_POOL_FRONT, MONSTER_POOL_BACK } from "./monster-pool";
 import { DARKEST_MONSTER_IDENTITIES, darkestMonsterPoolFileSchema } from "./darkest-monster-pool";
@@ -6,6 +5,7 @@ import type { NormalizedMonsterMediumFile } from "../../shared/schema";
 
 /** 最暗怪物独立牌组；不把 Ruins/Common、Boss 和召唤物混入。 */
 export function buildDarkestMonsterPool(raw: RawFile, medium: NormalizedMonsterMediumFile) {
+  let darkestLocationIconId: string | undefined;
   return darkestMonsterPoolFileSchema.parse({
     schema: "ddbg-darkest-monster-pool-v1",
     source: { front: MONSTER_POOL_FRONT, back: MONSTER_POOL_BACK },
@@ -17,6 +17,13 @@ export function buildDarkestMonsterPool(raw: RawFile, medium: NormalizedMonsterM
         const front = card.faces.front;
         const view = medium.cards.find((c) => c.id === card.id);
         const identity = DARKEST_MONSTER_IDENTITIES.find((c) => c.first === front.page);
+        const locationIcons =
+          view?.front_icons.filter(
+            (icon) =>
+              icon.key === "location" && ["confirmed", "confirmed_rulebook"].includes(icon.naming),
+          ) ?? [];
+        const locationId = locationIcons[0]?.iconId;
+        if (locationId && darkestLocationIconId === undefined) darkestLocationIconId = locationId;
         if (
           !view ||
           !("skills" in view) ||
@@ -32,12 +39,8 @@ export function buildDarkestMonsterPool(raw: RawFile, medium: NormalizedMonsterM
           !view.type_position_tags.includes(identity.edge === "front" ? "Front" : "Back") ||
           view.type_position_tags.filter((tag) => tag === "Front" || tag === "Back").length !== 1 ||
           view.type_position_tags.includes("Large") ||
-          !view.front_icons.some(
-            (icon) =>
-              icon.key === "location" &&
-              icon.iconId === printIcon("location", 68) &&
-              ["confirmed", "confirmed_rulebook"].includes(icon.naming),
-          )
+          locationIcons.length !== 1 ||
+          locationId !== darkestLocationIconId
         )
           throw new Error("最暗怪物牌池来源、身份、地点或份数与核对卡面不一致");
         return {

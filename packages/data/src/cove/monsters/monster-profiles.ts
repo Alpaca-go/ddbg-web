@@ -1,4 +1,3 @@
-import { printSourceIcon } from "../../shared/print-icons";
 import { COVE_MONSTER_STANCES } from "./monster-rules";
 import { coveMonsterProfileSchema } from "../../shared/monsters/cove-compatibility";
 
@@ -41,10 +40,6 @@ const profiles = [
       { stances: ["aggressive" as const], skill: 3 as const },
       { stances: ["defensive", "ranged", "support"] as const, rollTable: roll15 },
     ],
-    resistanceIcons: [
-      printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p001:front:11"),
-    ],
-    immunityIcons: [],
     resistances: ["bleed"] as const,
     immunities: [] as const,
   },
@@ -58,10 +53,6 @@ const profiles = [
     speed: 1,
     stanceSlots: 1 as const,
     stanceGroups: [{ stances: [...COVE_MONSTER_STANCES], rollTable: roll19 }],
-    resistanceIcons: [
-      printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p004:front:9"),
-    ],
-    immunityIcons: [],
     resistances: ["stun"] as const,
     immunities: [] as const,
   },
@@ -78,10 +69,6 @@ const profiles = [
       { stances: ["aggressive", "defensive"] as const, skill: 1 },
       { stances: ["ranged", "support"] as const, skill: 2 },
     ],
-    resistanceIcons: [
-      printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p007:front:10"),
-    ],
-    immunityIcons: [],
     resistances: ["bleed"] as const,
     immunities: [] as const,
   },
@@ -95,11 +82,6 @@ const profiles = [
     speed: 2,
     stanceSlots: 1 as const,
     stanceGroups: [{ stances: [...COVE_MONSTER_STANCES], rollTable: roll15 }],
-    resistanceIcons: [
-      printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p010:front:11"),
-      printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p010:front:10"),
-    ],
-    immunityIcons: [],
     resistances: ["stun", "bleed"] as const,
     immunities: [] as const,
   },
@@ -113,10 +95,6 @@ const profiles = [
     speed: 1,
     stanceSlots: 1 as const,
     stanceGroups: [{ stances: [...COVE_MONSTER_STANCES], skill: 1 }],
-    resistanceIcons: [
-      printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p013:front:10"),
-    ],
-    immunityIcons: [],
     resistances: ["stun"] as const,
     immunities: [] as const,
     innateProtection: true,
@@ -131,11 +109,6 @@ const profiles = [
     speed: 1,
     stanceSlots: 1 as const,
     stanceGroups: [{ stances: [...COVE_MONSTER_STANCES], rollTable: rollGuardian }],
-    resistanceIcons: [
-      printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p016:front:10"),
-      printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p016:front:11"),
-    ],
-    immunityIcons: [],
     resistances: ["bleed"] as const,
     immunities: [] as const,
     shuffleResist: true,
@@ -154,12 +127,6 @@ const profiles = [
       { stances: ["aggressive", "defensive"] as const, rollTable: rollSquiffy },
       { stances: ["ranged", "support"] as const, skill: 1 as const },
     ],
-    resistanceIcons: [
-      printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p020:front:11"),
-    ],
-    immunityIcons: [
-      printSourceIcon("extension/cove/raw/monster_medium.json:monster_medium:cove:p020:front:12"),
-    ],
     resistances: ["bleed"] as const,
     immunities: ["stun"] as const,
   },
@@ -173,12 +140,6 @@ const profiles = [
     speed: 1,
     stanceSlots: 2 as const,
     stanceGroups: ucaStanceGroups,
-    resistanceIcons: [
-      printSourceIcon("extension/cove/raw/monster_large.json:monster_large:cove:p001:front:8"),
-      printSourceIcon("extension/cove/raw/monster_large.json:monster_large:cove:p001:front:9"),
-      printSourceIcon("extension/cove/raw/monster_large.json:monster_large:cove:p001:front:7"),
-    ],
-    immunityIcons: [],
     resistances: ["stun", "bleed"] as const,
     immunities: [] as const,
     shuffleResist: true,
@@ -194,12 +155,6 @@ const profiles = [
     speed: 1,
     stanceSlots: 2 as const,
     stanceGroups: ucaStanceGroups,
-    resistanceIcons: [
-      printSourceIcon("extension/cove/raw/monster_large.json:monster_large:cove:p002:front:8"),
-      printSourceIcon("extension/cove/raw/monster_large.json:monster_large:cove:p002:front:9"),
-      printSourceIcon("extension/cove/raw/monster_large.json:monster_large:cove:p002:front:7"),
-    ],
-    immunityIcons: [],
     resistances: ["stun", "bleed"] as const,
     immunities: [] as const,
     shuffleResist: true,

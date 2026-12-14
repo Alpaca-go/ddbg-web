@@ -1,3 +1,4 @@
+import { canonicalSemanticKey } from "../../shared/dictionary/icon-effects";
 import type { RawFile } from "../../shared/extract/raw";
 import type { IconLookup } from "../../shared/icons";
 import { heroDefenceSeparator } from "./hero-attribute-print.build";
@@ -43,12 +44,15 @@ export function buildHigherHeroDefence(
         const placement = actual[index]!;
         const { key, naming } = lookup.resolve(placement.iconId);
         const kind = typeof entry === "string" ? entry : entry[1];
-        const expectedKey = kind === "shuffle" ? "shuffle_resist" : kind;
         if (typeof entry !== "string") {
           if (placement !== face.icons[entry[0]]) return false;
           if (naming === "unverified") return true;
         }
-        return key === expectedKey && (naming === "confirmed" || naming === "confirmed_rulebook");
+        return (
+          key !== null &&
+          canonicalSemanticKey(key) === kind &&
+          (naming === "confirmed" || naming === "confirmed_rulebook")
+        );
       });
     if (!matches) throw new Error("高等级防御图标/左右栏漂移");
   }

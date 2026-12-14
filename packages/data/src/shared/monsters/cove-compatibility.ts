@@ -14,8 +14,6 @@ export const coveMonsterProfileSchema = z.strictObject({
   speed: z.int().nonnegative(),
   stanceSlots: z.union([z.literal(1), z.literal(2)]),
   stanceGroups: monsterStanceGroupsSchema,
-  resistanceIcons: z.array(z.string().regex(/^[a-f0-9]{10}$/)),
-  immunityIcons: z.array(z.string().regex(/^[a-f0-9]{10}$/)),
   resistances: z.array(z.enum(["stun", "bleed", "blight", "debuff"])),
   immunities: z.array(z.enum(["stun", "bleed", "blight", "debuff"])),
   shuffleResist: z.boolean().optional(),
