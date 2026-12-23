@@ -6,7 +6,7 @@ import { useState } from "react";
 import { readRoomTile, readActiveStygianRoom } from "@ddbg/engine";
 import type { DungeonState, PendingChoice } from "@ddbg/engine";
 import { readBasicQuest } from "../../../../../packages/data/src/shared/quests/basic-quests";
-import { restPoints } from "../../../../../packages/data/src/shared/quests/scout-rest";
+import { optionalRestPoints } from "../../../../../packages/data/src/shared/quests/scout-rest";
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import { cachedPrintCurioUrl, lookupPrintCurioFace } from "../../card-art/resolve-print-curio-art";
 import { MonsterCardFace } from "../../card-art/monster-card-face";
@@ -339,9 +339,9 @@ export function FormalTabletopScoutingPanel({
           {quest?.name ?? "任务"} 柴火：
           {(d.darkest?.excavation?.originalRest ?? d.rest)?.used
             ? "已弃置"
-            : d.rest
-              ? `可用（${restPoints(d.rest.questId)}点）`
-              : "无已核实柴火"}
+            : d.rest && (optionalRestPoints(d.rest.questId) ?? 0) > 0
+              ? `可用（${optionalRestPoints(d.rest.questId)}点）`
+              : "无柴火"}
         </p>
         <p data-testid="dungeon-provision-count">
           公共补给（{d.explorationSetup!.provisions.length}/16）

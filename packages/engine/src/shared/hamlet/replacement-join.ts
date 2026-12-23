@@ -12,6 +12,7 @@ import { resumeHamletConversion, settleHamletProvisions } from "./hamlet-return"
 import { finishHamletAction } from "./hamlet-actions";
 import { completeExperimentalVapoursAction } from "./hamlet-experimental-vapours";
 import { completeDarkRitualAction } from "./hamlet-dark-ritual";
+import { completeCoreHamletSkillAction } from "./hamlet-core-skills";
 import { stagecoachProjections } from "./stagecoach-holdings";
 
 const stances = ["aggressive", "defensive", "ranged", "support"] as const;
@@ -230,6 +231,10 @@ export function joinPreparedReplacements(state: GameState): ApplyResult {
       continued = completeDarkRitualAction(asState());
       break;
     }
+    case "hamletCoreSkill": {
+      continued = completeCoreHamletSkillAction(asState());
+      break;
+    }
     case "hamletScout": {
       const actorId = next.hamletScoutActorId;
       if (!actorId || !deadIds.has(actorId) || !next.hamlet || !next.hamletReturn)
@@ -299,15 +304,26 @@ export function joinPreparedReplacements(state: GameState): ApplyResult {
       };
       continued = resolveDungeonPressure(asState());
       break;
-    case "exploration":
-      if (!next.exploration?.rolls) return refuse("缺少已掷探索骰的续接记录");
+    case "exploration": {
+      const exploration = next.exploration;
+      if (!exploration) return refuse("缺少探索路线续接记录");
       next = { ...next, phase: "awaitingHazards", pressureSource: "exploration" };
-      continued = continueDungeonExploration(
-        next.heroes.some((h) => h.stress === 10)
+      if (!exploration.rolls) {
+        continued = next.heroes.some((h) => h.stress === 10)
           ? resolveDungeonPressure({ ...asState(), dungeon: { ...next, phase: "blockedPressure" } })
-          : { state: asState(), events: [] },
-      );
+          : { state: asState(), events: [] };
+      } else {
+        continued = continueDungeonExploration(
+          next.heroes.some((h) => h.stress === 10)
+            ? resolveDungeonPressure({
+                ...asState(),
+                dungeon: { ...next, phase: "blockedPressure" },
+              })
+            : { state: asState(), events: [] },
+        );
+      }
       break;
+    }
     case "ready":
       next = { ...next, phase: "ready", pressureSource: "provision" };
       continued = next.heroes.some((h) => h.stress === 10)

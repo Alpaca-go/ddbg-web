@@ -160,6 +160,7 @@ function present(state: GameState, draft: Draft, message: string): ApplyResult {
 /** 饰品先结算；候选不足是数据停点，只有代币耗尽判战役失败。 */
 export function beginReplacementPreparation(state: GameState): ApplyResult {
   const d = state.dungeon;
+  if (d?.finalFormSequence) return rejectBattleCommand(state, "最终战各形态之间不休整、不补人");
   if (
     !d ||
     !d.battleCatalog ||

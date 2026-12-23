@@ -12,7 +12,7 @@ import type { SkillTargetSide } from "../../heroes/hero-skill";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
 import { skillBelongsToFormalHero } from "../../../shared/core/formal-roster-catalog";
 import { questHeroSkillCount } from "../../heroes/hero-loadout";
-import { ownedHeroSkills } from "../../heroes/hero-loadout";
+import { ownsBossLoadout } from "../hero-deploy";
 import { statusProjection } from "../../../shared/core/status";
 import type { SpawnPlacement } from "../../../shared/core/spawn";
 import { readDarkestBossEncounter } from "./darkest-content";
@@ -143,7 +143,7 @@ function buildHeroEntities(
           ![1, 2, 3].includes(skill.level) ||
           skill.verification.unverified,
       ) ||
-      !ownedHeroSkills(hero, d.battleCatalog!)
+      !ownsBossLoadout(hero, d.battleCatalog!)
     )
       return refuse(`${hero.id} 缺少获批属性或有效装备技能，不能进入最暗 Boss 战`);
     heroes.push({
@@ -308,7 +308,9 @@ export function expandDarkestMidBossInitiativeDeckSides(
         ).length *
         (WHITE_CELL_STALK.actionsPerRound - 1)
       : 0;
-  const extra = Math.max(0, entry.printedInitiativeCards - actorMonsterSides) + whiteCellExtra;
+  const expectedBaseInitiative =
+    scriptId === DARKEST_TEMPLARS_SCRIPT_ID ? actorMonsterSides * 2 : entry.printedInitiativeCards;
+  const extra = Math.max(0, expectedBaseInitiative - actorMonsterSides) + whiteCellExtra;
   if (extra <= 0) return [...deck];
   return [...deck, ...Array.from({ length: extra }, (): SkillTargetSide => "monster")];
 }

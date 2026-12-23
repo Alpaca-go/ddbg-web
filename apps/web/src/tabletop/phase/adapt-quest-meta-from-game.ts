@@ -15,7 +15,7 @@ function formatLocationLabel(region: string | undefined): string {
   if (region === "weald") return "荒野";
   if (region === "cove") return "海湾";
   if (region === "warrens") return "Warrens";
-  if (region === "darkest") return "最暗地牢";
+  if (region === "darkest" || region === "darkestDungeon") return "最暗地牢";
   return "—";
 }
 
@@ -33,12 +33,17 @@ export function adaptQuestMetaFromGame(game: GameState): Partial<TabletopQuestMe
     quest.id === "quest:p019"
       ? (d?.bossExpeditionRegion ?? quest.expeditionRegion)
       : quest.expeditionRegion;
+  const effectiveLevel =
+    quest.id === "quest:p019"
+      ? (d?.explorationSetup?.dungeonLevel ?? d?.campaignLevel ?? quest.level)
+      : quest.level;
+  const actNumber = d?.darkest || d?.finalFormSequence ? 4 : d?.campaignLevel;
   return {
     questCardId: quest.id,
     questLabel: quest.name,
     locationLabel: formatLocationLabel(region),
-    dungeonLevel: formatDungeonLevel(quest.level),
-    actLabel: d?.campaignLevel ? `第 ${d.campaignLevel} 幕` : "—",
+    dungeonLevel: formatDungeonLevel(effectiveLevel),
+    actLabel: actNumber ? `第 ${actNumber} 幕` : "—",
     xpProgress: questXpProgressShort(game),
     roomsCleared: cleared,
     roomTotal: roomTotal > 0 ? roomTotal : 0,

@@ -70,5 +70,7 @@ it("Mammoth Cyst 生产路径全灭仍 停点", () => {
       },
     },
   };
-  expect(applyCommand(wiped, finish).events.some((e) => e.type === "commandRefused")).toBe(true);
+  const finished = applyCommand(wiped, finish);
+  expect(finished.events.some((e) => e.type === "commandRefused")).toBe(false);
+  expect(finished.state.dungeon?.campaignFailure).toBe("bossQuestHeroesDefeated");
 });

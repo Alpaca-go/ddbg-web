@@ -6,8 +6,10 @@ import type { BattleEntity } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { roomTileBattleAreas } from "../../../shared/battle/battle-monster-movement";
 import { skillBelongsToFormalHero } from "../../../shared/core/formal-roster-catalog";
-import { ownedHeroSkills, questHeroSkillCount } from "../../heroes/hero-loadout";
+import { questHeroSkillCount } from "../../heroes/hero-loadout";
+import { ownsBossLoadout } from "../hero-deploy";
 import { statusProjection } from "../../../shared/core/status";
+import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import { createLootState } from "../../../shared/trinkets/loot";
 import { readDarkestBossEncounter } from "../darkest/darkest-content";
 import { DARKEST_SHUFFLING_HORROR_SCRIPT_ID } from "../darkest/darkest-mid-boss-scripts";
@@ -58,7 +60,7 @@ function buildHeroEntities(
           ![1, 2, 3].includes(skill.level) ||
           skill.verification.unverified,
       ) ||
-      !ownedHeroSkills(hero, d.battleCatalog!)
+      !ownsBossLoadout(hero, d.battleCatalog!)
     )
       return refuse(`${hero.id} 缺少获批属性或有效装备技能，不能部署 Shuffling Horror`);
     heroes.push({
@@ -181,6 +183,7 @@ export function deployShufflingHorrorI(state: GameState): ApplyResult {
       areaId: deployment.monsters[actor.stance],
       stance: actor.stance,
       stanceSlots: 2,
+      ...(monsterShuffleResist(bossCard) ? { shuffleResist: true } : {}),
       wounds: 0,
       skillIds: [],
       guard: false,

@@ -4,8 +4,16 @@ import { wealdTaskActive } from "../../weald/quests/higher-task-effects";
 import { resolveOurs } from "../../weald/rooms/weald-09-the-clearing-ours";
 import { rejectBattleCommand } from "../battle/battle";
 import type { BattleState } from "../battle/battle";
+import { triggerBattlePassive } from "../battle/battle-passive";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
-import { finishTurn, nextBattleRoll } from "../dungeon/encounter";
+import { resolveBattlePressure } from "../core/pressure";
+import {
+  endAfterCasualties,
+  finishTurn,
+  newlyDefeatedIds,
+  nextBattleRoll,
+  removeCasualties,
+} from "../dungeon/encounter";
 import { createRng } from "../core/rng";
 import { openFamilyTrinketsChest } from "../battle/battle-trinket";
 import { familyTrinketsLair } from "../../warrens/quests/p003-family-trinkets";
@@ -110,6 +118,7 @@ function finishLoot(
   reward: { gold: number } | { face: ProvisionFace } | { ignoredProvisions: number },
   events: readonly GameEvent[],
   acquisitionBefore?: GameState,
+  goldRoll?: number,
 ): ApplyResult {
   const battle = state.battle!;
   const loot = battle.loot!;
@@ -153,7 +162,8 @@ function finishLoot(
       encounter: { ...battle.encounter!, turn: { ...turn, actions: turn.actions - 1 } },
     },
   };
-  const resolved: GameEvent[] = [
+  let resolvedState: GameState = next;
+  let resolved: GameEvent[] = [
     ...events,
     {
       type: "lootResolved",
@@ -167,7 +177,31 @@ function finishLoot(
           : "拾取战利品，奖励已结算，移除宝箱并消耗一个行动",
     },
   ];
-  const ours = resolveOurs(next, actorId, resolved);
+  if (goldRoll === 1 || goldRoll === 10) {
+    const passive = triggerBattlePassive(
+      resolvedState.battle!,
+      state.seed,
+      [actorId],
+      goldRoll === 10 ? "rolledTen" : "rolledOne",
+    );
+    if (passive.status === "refused") return rejectBattleCommand(state, passive.reason);
+    if (passive.battle !== resolvedState.battle || passive.events.length) {
+      const pressure = resolveBattlePressure({
+        state: { ...resolvedState, battle: passive.battle },
+        events: [...resolved, ...passive.events],
+      });
+      if (pressure.events.some((e) => e.type === "commandRefused")) return pressure;
+      const removed = removeCasualties(
+        pressure,
+        newlyDefeatedIds(battle, pressure.state.battle!.entities),
+      );
+      const ended = endAfterCasualties(removed);
+      if (ended) return ended;
+      resolvedState = removed.state;
+      resolved = [...removed.events];
+    }
+  }
+  const ours = resolveOurs(resolvedState, actorId, resolved);
   if (ours.events.some((e) => e.type === "commandRefused"))
     return rejectBattleCommand(
       state,
@@ -368,13 +402,16 @@ export function interactLoot(state: GameState, actorId: string): ApplyResult {
   if (token.kind === "chooseProvision") return rewardChoice(next, actorId, token, "face", events);
   if (token.kind === "rollProvision") return rollProvision(next, actorId, token, events);
   if (token.kind !== "doubleGold") return rewardChoice(next, actorId, token, "reward", events);
-  const gold = 2 * nextBattleRoll(state.seed, battle.rngCursor);
+  const roll = nextBattleRoll(state.seed, battle.rngCursor);
+  const gold = 2 * roll;
   return finishLoot(
     { ...next, battle: { ...next.battle, rngCursor: battle.rngCursor + 1 } },
     actorId,
     token,
     { gold },
     events,
+    undefined,
+    roll,
   );
 }
 export function resolveLootChoice(state: GameState, optionId: string): ApplyResult {
@@ -390,13 +427,16 @@ export function resolveLootChoice(state: GameState, optionId: string): ApplyResu
       : finishLoot(state, actorId, token, { face: optionId as ProvisionFace }, []);
   }
   if (optionId === "gold") {
+    const roll = nextBattleRoll(state.seed, battle.rngCursor);
     const multiplier = token.kind === "doubleGoldOrChoose" ? 2 : 1;
     return finishLoot(
       { ...state, battle: { ...battle, rngCursor: battle.rngCursor + 1 } },
       actorId,
       token,
-      { gold: multiplier * nextBattleRoll(state.seed, battle.rngCursor) },
+      { gold: multiplier * roll },
       [],
+      undefined,
+      roll,
     );
   }
   if (

@@ -23,6 +23,7 @@ import { selectMonsterTarget, type MonsterTargetHero } from "../../../shared/cor
 import { passiveStress } from "../../../shared/core/passive";
 import { createRng } from "../../../shared/core/rng";
 import { insertSummonInitiative, planSummonCrowding } from "../../../shared/core/summon-crowding";
+import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import { readBossCombatEntry } from "../boss-combat-entry";
 import { resolveEncounterBossScriptId } from "../encounter-rules";
 import { getBossScript } from "../registry";
@@ -449,6 +450,7 @@ function summonEchoingSupports(
       areaId: battle.monsterStanceAreas?.[stance] ?? DARKEST_MID_BOSS_MONSTER_STANCE_AREAS[stance],
       stance,
       stanceSlots: meta.stanceSlots,
+      ...(monsterShuffleResist(card) ? { shuffleResist: true } : {}),
       wounds: 0,
       skillIds: [],
       guard: false,

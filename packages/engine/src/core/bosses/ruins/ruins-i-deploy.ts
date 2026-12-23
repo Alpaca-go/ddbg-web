@@ -9,6 +9,7 @@ import { roomTileBattleAreas } from "../../../shared/battle/battle-monster-movem
 import { skillBelongsToFormalHero } from "../../../shared/core/formal-roster-catalog";
 import { ownedHeroSkills, questHeroSkillCount } from "../../heroes/hero-loadout";
 import { statusProjection } from "../../../shared/core/status";
+import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import { createLootState } from "../../../shared/trinkets/loot";
 import { getBossScript } from "../registry";
 import { resolveBossScriptIdForQuest } from "../quest-bridge";
@@ -232,7 +233,8 @@ function deployRuinsBoss(state: GameState, family: Family, level: 1 | 2 | 3): Ap
           life: boss.life!,
           dodge: dodge!,
           stance: "aggressive",
-          stanceSlots: 1,
+          stanceSlots: boss.type_position_tags?.includes("Large") ? 2 : 1,
+          ...(monsterShuffleResist(boss) ? { shuffleResist: true } : {}),
           areaId: tile.deployment.monsters.aggressive,
           wounds: 0,
           skillIds: [],

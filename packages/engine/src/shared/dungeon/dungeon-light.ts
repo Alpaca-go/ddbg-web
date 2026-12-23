@@ -3,6 +3,7 @@ import { rejectBattleCommand } from "../battle/battle";
 import { triggerDungeonPassive } from "./dungeon-passive";
 import { dungeonProvisionWindow } from "./dungeon-provision-window";
 import { resolveCurioRows } from "./dungeon-curio-effects";
+import { continueDungeonExploration } from "./dungeon-exploration";
 import { resolveDungeonPressure } from "./dungeon-pressure";
 import { completeDungeonDarkRoom } from "./dungeon-room";
 import type { UseProvisionCommand } from "../core/provision-use";
@@ -97,17 +98,25 @@ export function settleDungeonLight(result: ApplyResult): ApplyResult {
     next =
       d.pressureSource === "room"
         ? completeDungeonDarkRoom(result.state)
-        : {
-            state: {
-              ...result.state,
-              dungeon: {
-                ...d,
-                phase: d.pressureSource === "curioProvision" ? "awaitingCurio" : "ready",
-                pending: null,
+        : d.pressureSource === "exploration"
+          ? continueDungeonExploration({
+              state: {
+                ...result.state,
+                dungeon: { ...d, phase: "awaitingHazards", pending: null },
               },
-            },
-            events: [],
-          };
+              events: [],
+            })
+          : {
+              state: {
+                ...result.state,
+                dungeon: {
+                  ...d,
+                  phase: d.pressureSource === "curioProvision" ? "awaitingCurio" : "ready",
+                  pending: null,
+                },
+              },
+              events: [],
+            };
   }
   return { ...next, events: [...result.events, ...next.events] };
 }
@@ -121,7 +130,6 @@ export function useDungeonTorch(state: GameState, command: UseProvisionCommand):
     !d ||
     state.battle ||
     !dungeonProvisionWindow(d) ||
-    d.pending ||
     command.effect !== "raiseLight" ||
     d.roomCards?.active ||
     d.monsterPool?.active ||
@@ -146,7 +154,13 @@ export function useDungeonTorch(state: GameState, command: UseProvisionCommand):
         ...(clearDark
           ? { rooms: d.rooms.map((r) => (r.id === d.position ? { ...r, cleared: true } : r)) }
           : {}),
-        pressureSource: d.phase === "awaitingCurio" ? "curioProvision" : "provision",
+        pending: null,
+        pressureSource:
+          d.phase === "awaitingCurio"
+            ? "curioProvision"
+            : d.phase === "awaitingHazards"
+              ? "exploration"
+              : "provision",
         explorationSetup: {
           ...d.explorationSetup!,
           provisions: pool.filter((p) => p.id !== command.provisionId),

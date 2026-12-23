@@ -164,14 +164,36 @@ it("自身可选（I）；III 对获批 Buff 目标成功；UI I–III 均出现
 });
 
 it("目标缺 Buff 防御或死亡拒绝；压力10走意志续接", () => {
-  const noBuff = patch(fixture(1), "hero-1", {
+  const base = patch(fixture(1), "hero-1", {
     heroStatId: "hero_stat:core:h10:p019:back",
     level: 2,
     heroLevel: 2,
     life: 14,
     attributesVerified: true,
   });
-  // Occ II 无 rules.buffDefence → 作目标拒绝
+  const noBuff: GameState = {
+    ...base,
+    dungeon: {
+      ...base.dungeon!,
+      battleCatalog: {
+        ...base.dungeon!.battleCatalog!,
+        heroStats: base.dungeon!.battleCatalog!.heroStats.map((s) => {
+          if (s.id !== "hero_stat:core:h10:p019:back") return s;
+          const { higherConditionDefence: _h, ...restStat } = s as typeof s & {
+            higherConditionDefence?: unknown;
+          };
+          void _h;
+          const { higherConditionDefence: _rh, ...restRules } = (s.rules ?? {}) as Record<
+            string,
+            unknown
+          >;
+          void _rh;
+          return { ...restStat, rules: restRules } as typeof s;
+        }),
+      },
+    },
+  };
+  // 目标缺少已核实 Buff 防御 → 拒绝
   expect(refused(noBuff).events[0]).toMatchObject({ type: "commandRefused" });
   const dead = patch(fixture(1), "hero-1", { dead: true });
   expect(refused(dead).events[0]).toMatchObject({ type: "commandRefused" });

@@ -72,7 +72,7 @@ it("真实8区/12通路、Boss进攻E、四姿态部署，部署不掷骰/洗先
       monsterCardId: "monster_large:p005",
       areaId: "E",
       stance: "aggressive",
-      stanceSlots: 1,
+      stanceSlots: 2,
     },
   ]);
   expect(b.entities).toHaveLength(5);

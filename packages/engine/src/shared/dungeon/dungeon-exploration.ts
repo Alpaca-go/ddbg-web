@@ -87,7 +87,7 @@ export function continueDungeonExploration(result: ApplyResult): ApplyResult {
           position: to,
           mustLeaveRoomId: undefined,
           pending: null,
-          visited: [...(d.visited ?? [d.exploration.from]), to],
+          visited: [...new Set([...(d.visited ?? [d.exploration.from]), to])],
           traversedCorridors: [...(d.traversedCorridors ?? []), [d.exploration.from, to]],
           rooms: d.rooms.map((r) =>
             r.id === to ? { ...r, revealed: true, ...(cleared ? { cleared: true } : {}) } : r,
@@ -215,6 +215,13 @@ export function applyDungeonExploration(
       if (coveReroll) return coveReroll;
       return complete(state, activeDungeon, roll.id, "空白：无事发生，不触发 Curio");
     }
+    if (roll.face === "curio" && activeDungeon.curio?.deck?.length === 0)
+      return complete(
+        state,
+        activeDungeon,
+        roll.id,
+        "Curio 牌堆已抽空：本次地牢不洗回弃牌，未消耗 Torch",
+      );
     const required =
       roll.face === "hunger"
         ? "food"
@@ -229,8 +236,10 @@ export function applyDungeonExploration(
       }));
     if (roll.face === "hunger") options.push({ id: "suffer", label: "承受 2 × HL 伤口" });
     if (roll.face === "rubble") options.push({ id: "suffer", label: "承受 DL 伤口和 1 压力" });
-    if (roll.face === "darkness")
-      options.push({ id: "suffer", label: "承受 2 压力" }, { id: "light", label: "光照 −1" });
+    if (roll.face === "darkness") {
+      options.push({ id: "suffer", label: "承受 2 压力" });
+      if (d.explorationSetup!.light > 0) options.push({ id: "light", label: "光照 −1" });
+    }
     if (roll.face === "trap") options.push({ id: "attack", label: "陷阱攻击" });
     if (roll.face === "curio") options.push({ id: "draw", label: "不用 Torch，抽 Curio" });
     return finish(
@@ -252,6 +261,7 @@ export function applyDungeonExploration(
   if (roll.face === "curio") return drawDungeonCurio(state, roll.id, command.optionId);
   if (command.optionId === "attack") return resolveDungeonTrap(state, roll.id, roll.heroId);
   if (command.optionId === "light") {
+    if (d.explorationSetup!.light <= 0) return refuse(state, "当前光照已为 0，不能选择光照 −1");
     const changed = changeDungeonLight(state, Math.max(0, d.explorationSetup!.light - 1));
     const rejected = changed.events.find((event) => event.type === "commandRefused");
     if (rejected) return refuse(state, rejected.message);
@@ -299,7 +309,7 @@ export function applyDungeonExploration(
       roll.heroId,
       d.explorationSetup?.provisions.find((p) => p.id === id)?.face,
     );
-    return { ...threat, events: [...merged.events, ...threat.events] };
+    return continueDungeonExploration({ ...threat, events: [...merged.events, ...threat.events] });
   }
   const hero = d.heroes.find((h) => h.id === roll.heroId)!;
   let changed = d;

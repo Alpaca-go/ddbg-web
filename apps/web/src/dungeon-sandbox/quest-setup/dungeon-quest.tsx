@@ -47,12 +47,27 @@ import {
 
 const DEFAULT_QUEST_SEED = 1;
 
+function parseSeedInput(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const n = Number(trimmed);
+  if (!Number.isSafeInteger(n) || n < 0 || n > 0xffffffff) return null;
+  return n;
+}
+
+function randomQuestSeed(): number {
+  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    return buf[0]!;
+  }
+  return Math.floor(Math.random() * 0x7fffffff);
+}
+
 function resolveQuestSeed(): number {
   const raw = new URLSearchParams(window.location.search).get("seed");
   if (raw === null || raw.trim() === "") return DEFAULT_QUEST_SEED;
-  const n = Number(raw);
-  if (!Number.isSafeInteger(n) || n < 0 || n > 0xffffffff) return DEFAULT_QUEST_SEED;
-  return n;
+  return parseSeedInput(raw) ?? DEFAULT_QUEST_SEED;
 }
 
 export function DungeonQuest() {
@@ -67,6 +82,7 @@ export function DungeonQuest() {
     [prepStep, setPrepStep] = useState<"party" | "expedition">("party"),
     [questId, setQuestId] = useState<BasicQuestId>("quest:p001"),
     [mode, setMode] = useState<DungeonState["mode"]>("standard"),
+    [seedText, setSeedText] = useState(() => String(resolveQuestSeed())),
     [error, setError] = useState("");
   const [contentPacks, setContentPacks] = useState<ContentPackId[]>(["core"]);
   const [drawMode, setDrawMode] = useState<HamletQuestDrawOptionId>("hamlet-quest-draw:ruins-two");
@@ -114,16 +130,20 @@ export function DungeonQuest() {
     ? drawMode
     : (drawModes[0]?.optionId ?? drawMode);
   const activeDrawnMode =
-    drawnMode && drawModes.some((plan) => plan.optionId === drawnMode) ? drawnMode : null;
-  const initialDraw =
-    drawEnabled && activeDrawnMode
-      ? drawInitialQuestOffers(
-          resolveQuestSeed(),
-          contentPacks,
-          activeDrawnMode,
-          warrensLevelOneQuests,
-        )
+    drawnMode &&
+    (drawEnabled
+      ? drawModes.some((plan) => plan.optionId === drawnMode)
+      : drawnMode === "hamlet-quest-draw:ruins-two")
+      ? drawnMode
       : null;
+  const initialDraw = activeDrawnMode
+    ? drawInitialQuestOffers(
+        resolveQuestSeed(),
+        contentPacks,
+        activeDrawnMode,
+        warrensLevelOneQuests,
+      )
+    : null;
   const warrensQuestIds = formalWarrensLevelOneQuestIds(warrensLevelOneQuests);
   const availableQuests = sandboxEmbarkQuestsForPacks(contentPacks).filter(
     (quest) =>
@@ -158,7 +178,12 @@ export function DungeonQuest() {
       setError("请先抽取首趟任务");
       return;
     }
-    const seed = resolveQuestSeed();
+    const parsedSeed = parseSeedInput(seedText);
+    if (parsedSeed === null) {
+      setError("战役种子必须为 0 到 4294967295 之间的整数");
+      return;
+    }
+    const seed = parsedSeed;
     try {
       const game = createCampaignQuest(
         seed,
@@ -167,7 +192,7 @@ export function DungeonQuest() {
         party,
         taskSources,
         contentPacks,
-        drawEnabled && drawnMode ? drawnMode : undefined,
+        activeDrawnMode ?? undefined,
         contentPacks.includes("weald") ? "tasks-v1" : undefined,
       );
       beginTask(game, {
@@ -179,7 +204,7 @@ export function DungeonQuest() {
         ...(game.dungeon?.warrensLevelOneQuests
           ? { warrensLevelOneQuests: game.dungeon.warrensLevelOneQuests }
           : {}),
-        ...(drawEnabled && drawnMode ? { initialQuestDrawMode: drawnMode } : {}),
+        ...(activeDrawnMode ? { initialQuestDrawMode: activeDrawnMode } : {}),
         questId: selectedQuest.id,
         bossEdgeRooms: true,
         mode,
@@ -254,7 +279,39 @@ export function DungeonQuest() {
                     : "按地点选择抽法，再抽取两张任务。"}
                 </p>
               </fieldset>
-            ) : undefined
+            ) : (
+              <fieldset>
+                <legend>首趟任务抽选（规则书 2 选 1）</legend>
+                <button
+                  type="button"
+                  disabled={activeDrawnMode !== null}
+                  onClick={() => setDrawnMode("hamlet-quest-draw:ruins-two")}
+                >
+                  抽取首趟任务
+                </button>
+                {initialDraw && <p>从抽出的两张任务中选择一张，另一张永久弃置。</p>}
+              </fieldset>
+            )
+          }
+          seedControls={
+            <fieldset>
+              <legend>战役随机种子</legend>
+              <label>
+                种子
+                <input
+                  type="number"
+                  min={0}
+                  max={4294967295}
+                  step={1}
+                  aria-label="战役随机种子"
+                  value={seedText}
+                  onChange={(event) => setSeedText(event.target.value)}
+                />
+              </label>
+              <button type="button" onClick={() => setSeedText(String(randomQuestSeed()))}>
+                随机种子
+              </button>
+            </fieldset>
           }
           onQuestIdChange={setQuestId}
           onBack={() => {

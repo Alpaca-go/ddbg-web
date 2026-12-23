@@ -4,6 +4,8 @@ import {
   clearShufflingHorrorCompanions,
   continueShufflingHorrorSkill,
 } from "../../core/bosses/shuffling-horror/darkest-shuffling-horror-combat-runtime";
+import { clearMammothCystCompanions } from "../../core/bosses/mammoth-cyst/darkest-mammoth-cyst-combat-runtime";
+import { clearFinalFormCompanions } from "../../core/bosses/final/gestating-heart-summon";
 import { readFinalFormSequence } from "../../core/bosses/final/final-form-sequence";
 import { ensurePackHooksRegistered } from "../core/registry";
 import {
@@ -649,7 +651,9 @@ export function removeCasualties(result: ApplyResult, ids: readonly string[]): A
   ({ result, ids } = runPackClearCompanionCasualties(result, ids));
   ({ result, ids } = clearRuinsBossCompanions(result, ids));
   ({ result, ids } = clearShufflingHorrorCompanions(result, ids));
+  ({ result, ids } = clearMammothCystCompanions(result, ids));
   ({ result, ids } = applyAncestor1ImperfectReflectionDeath(result, ids));
+  ({ result, ids } = clearFinalFormCompanions(result, ids));
   const battle = result.state.battle!;
   const casualties = battle.entities.filter((entity) => entity.dead && ids.includes(entity.id));
   if (!casualties.length) {
@@ -1521,17 +1525,17 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
   if (command.direction !== "forward" && command.direction !== "backward") {
     return rejectBattleCommand(state, "换姿态方向必须是 forward 或 backward");
   }
-  if (turn.type !== "hero" || turn.actorId !== command.actorId)
+  if (turn.type !== "hero" || turn.actorId !== command.actorId || turn.actions <= 0)
     return rejectBattleCommand(state, "当前不是这名英雄的行动回合");
   if (turn.mustMove) return rejectBattleCommand(state, "必须用下一行动离开无空间区域");
   const actor = battle.entities.find((entity) => entity.id === command.actorId)!;
   const position = STANCES.indexOf(actor.stance!);
   const nextPosition = position + (command.direction === "forward" ? -1 : 1);
   const stance = STANCES[nextPosition];
+  if (!stance) return rejectBattleCommand(state, "换姿态超出姿态轨边界");
   const other = battle.entities.find(
     (entity) => entity.side === "hero" && !entity.dead && entity.stance === stance,
   );
-  if (!stance || !other) return rejectBattleCommand(state, "换姿态必须和相邻英雄交换");
   const next: GameState = {
     ...state,
     battle: {
@@ -1539,7 +1543,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
       entities: battle.entities.map((entity) =>
         entity.id === actor.id
           ? { ...entity, stance }
-          : entity.id === other.id
+          : other && entity.id === other.id
             ? { ...entity, stance: actor.stance! }
             : entity,
       ),
@@ -1547,7 +1551,14 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
     },
   };
   const events = [
-    { ...event(battle, "stanceChanged", "与相邻英雄交换姿态，棋子区域不变"), actorId: actor.id },
+    {
+      ...event(
+        battle,
+        "stanceChanged",
+        other ? "与相邻英雄交换姿态，棋子区域不变" : "移入相邻空姿态格，棋子区域不变",
+      ),
+      actorId: actor.id,
+    },
   ];
   return turn.actions === 1 ? finishTurn(next, actor.id, events) : { state: next, events };
 }

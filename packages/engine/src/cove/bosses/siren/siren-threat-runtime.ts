@@ -1,7 +1,7 @@
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { runBossHook } from "../../../core/bosses/hooks";
 import { readDungeonBossThreatScript } from "../../../core/bosses/threat-passive-runtime";
-import { changeDungeonLight } from "../../../shared/dungeon/dungeon-light";
+import { changeDungeonLight, settleDungeonLight } from "../../../shared/dungeon/dungeon-light";
 import { createRng } from "../../../shared/core/rng";
 import { explorationDieSchema } from "../../../../../data/src/shared/exploration";
 import die from "../../../../../data/normalized/corebox/exploration_die.json";
@@ -30,7 +30,9 @@ export function applySirenScoutTorchDrop(state: GameState): ApplyResult {
   const before = d.explorationSetup.light;
   const nextLight = Math.max(0, before - drop);
   if (nextLight === before) return { state, events: [] };
-  const changed = changeDungeonLight(state, nextLight);
+  const changed = settleDungeonLight(
+    changeDungeonLight({ ...state, dungeon: { ...d, pressureSource: "provision" } }, nextLight),
+  );
   return {
     ...changed,
     events: [

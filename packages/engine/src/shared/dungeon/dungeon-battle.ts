@@ -75,7 +75,7 @@ import { coreOrdinaryMonsterHeader } from "../../../../data/src/core/monsters/or
 import { createBattleState, rejectBattleCommand, skillTargetView } from "../battle/battle";
 import type { BattleEntity, BattleSetup } from "../battle/battle";
 import { roomTileBattleAreas } from "../battle/battle-monster-movement";
-import { readActiveStygianRoom, stygianRoomBattleAreas } from "../core/stygian-room-effects";
+import { stygianRoomBattleAreas } from "../core/stygian-room-effects";
 import { createLootState } from "../trinkets/loot";
 import { createRng } from "../core/rng";
 import type { ApplyResult, GameState } from "../core/command";
@@ -136,11 +136,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
   const room = d?.rooms.find((r) => r.id === d.position);
   const refuse = (message: string) => rejectBattleCommand(state, message);
   if (d?.darkest) {
-    if (
-      selected.status === "matched" &&
-      d.darkest.ordinaryDeployment &&
-      (selected.tile.roomId === "room:darkest:01" || readActiveStygianRoom(d))
-    )
+    if (selected.status === "matched" && d.darkest.ordinaryDeployment)
       return deployDarkestOrdinaryEncounter(state);
     const darkestHold = darkestOrdinaryDeploymentHold(d) ?? darkestMidBossDeploymentHold(d);
     if (darkestHold) return refuse(darkestHold);
@@ -566,6 +562,27 @@ export function finishDungeonBattle(state: GameState): ApplyResult {
     return rejectBattleCommand(state, "英雄全灭不能伪装成胜利或第四轮撤退；保持全灭停点");
   if (wipedOut) {
     const dead = b.entities.filter((e) => e.side === "hero");
+    const questId = d.questDistribution?.questId;
+    if (questId && isBossQuestId(questId)) {
+      if (
+        d.pending ||
+        d.deathTrinketChoice ||
+        d.heroes.length !== 4 ||
+        dead.length !== 4 ||
+        dead.some((h) => !h.dead) ||
+        !b.entities.some((e) => e.side === "monster" && !e.dead)
+      )
+        return rejectBattleCommand(state, "Boss 任务英雄全灭结算前须完成阵亡与饰品处置");
+      return {
+        state: { ...state, dungeon: { ...d, campaignFailure: "bossQuestHeroesDefeated" } },
+        events: [
+          {
+            type: "dungeonUpdated",
+            message: "Boss 任务战斗英雄全灭：战役失败；不按逃跑处理、不补人",
+          },
+        ],
+      };
+    }
     const prepared = d.preparedReplacements ?? [];
     const waiting = stagecoachWaitingTokens(d);
     const quest = readBasicQuest(d.questDistribution);

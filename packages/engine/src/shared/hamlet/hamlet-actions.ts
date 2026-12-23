@@ -12,6 +12,11 @@ import { useExperimentalVapours, experimentalVapoursHealing } from "./hamlet-exp
 import { useDarkRitual, darkRitualHealing } from "./hamlet-dark-ritual";
 import { usePilfer } from "./hamlet-pilfer";
 import {
+  useAbominationHamletSkill,
+  useEveryRoseHasItsThorn,
+  useFieldDressing,
+} from "./hamlet-core-skills";
+import {
   effectiveHamletSanitariumHealAmount,
   effectiveHamletStressRecoveryAmount,
   hamletServiceGoldDeltaFromActiveBossThreat,
@@ -33,9 +38,14 @@ import type { RecoveryServiceId, SurvivalistServiceId } from "./hamlet-buildings
 
 export type HamletActionCommand =
   | {
+      readonly type: "passHamletDay";
+      readonly actorId: string;
+    }
+  | {
       readonly type: "useHamletSkill";
       readonly actorId: string;
-      readonly skill: "experimentalVapours" | "darkRitual";
+      readonly skill:
+        "experimentalVapours" | "darkRitual" | "everyRoseHasItsThorn" | "fieldDressing";
       readonly targetId: string;
     }
   | {
@@ -49,15 +59,60 @@ export type HamletActionCommand =
       readonly type: "useHamletSkill";
       readonly actorId: string;
       readonly skill:
+        | "cleanGuns"
         | "intimidate"
         | "sharpenSpear"
         | "zealousSpeech"
         | "pray"
         | "chant"
         | "scoutAhead"
-        | "pilfer";
+        | "pilfer"
+        | "psycheUp"
+        | "angerManagement";
     };
 type Hero = DungeonState["heroes"][number];
+
+export function readHeroBuffDefence(
+  targetStat: NonNullable<DungeonState["battleCatalog"]>["heroStats"][number] | undefined,
+): { readonly resistant: boolean; readonly immune: boolean } | null {
+  if (!targetStat?.attributesVerified) return null;
+  const buff = targetStat.rules?.buffDefence;
+  if (
+    buff &&
+    (buff.source === "print_front" || buff.source === "print_back") &&
+    typeof buff.resistant === "boolean" &&
+    typeof buff.immune === "boolean"
+  ) {
+    return { resistant: buff.resistant, immune: buff.immune };
+  }
+  if (targetStat.level === 1) return null;
+  const directHigher = (
+    targetStat as {
+      readonly higherConditionDefence?: {
+        readonly resistances?: readonly string[];
+        readonly immunities?: readonly string[];
+      };
+    }
+  ).higherConditionDefence;
+  const rulesHigher = (
+    targetStat.rules as
+      | {
+          readonly higherConditionDefence?: {
+            readonly resistances?: readonly string[];
+            readonly immunities?: readonly string[];
+          };
+        }
+      | undefined
+  )?.higherConditionDefence;
+  const def = directHigher ?? rulesHigher;
+  if (def && Array.isArray(def.resistances) && Array.isArray(def.immunities)) {
+    return {
+      resistant: def.resistances.includes("buff"),
+      immune: def.immunities.includes("buff"),
+    };
+  }
+  return null;
+}
 /** §10.1：一次恢复压力事件触发一次Resilient；村庄不套低光照承压。 */
 function recoverStress(hero: Hero, amount: number) {
   return Math.max(0, hero.stress + passiveStress(hero, -amount, 5).amount);
@@ -240,7 +295,10 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
     message: string;
   let pending: PendingChoice | undefined;
   const healthEvents: GameEvent[] = [];
-  if (command.type === "visitHamletBuilding" && command.serviceId === "graveyardGuard") {
+  if (command.type === "passHamletDay") {
+    next = d;
+    message = `${hero.id} 空过当天：不访问建筑、不使用村庄技能`;
+  } else if (command.type === "visitHamletBuilding" && command.serviceId === "graveyardGuard") {
     if (
       !isHauntedGraveyardGuard(d, hero.id) ||
       !Array.isArray(command.quirkIds) ||
@@ -259,15 +317,22 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
     if (command.skill === "experimentalVapours")
       return useExperimentalVapours(state, hero, command.targetId);
     if (command.skill === "darkRitual") return useDarkRitual(state, hero, command.targetId);
+    if (command.skill === "everyRoseHasItsThorn")
+      return useEveryRoseHasItsThorn(state, hero, command.targetId);
+    if (command.skill === "fieldDressing") return useFieldDressing(state, hero, command.targetId);
+    if (command.skill === "psycheUp" || command.skill === "angerManagement")
+      return useAbominationHamletSkill(state, hero, command.skill);
     if (command.skill === "scoutAhead") return useScoutAhead(state, hero);
     if (command.skill === "pilfer") return usePilfer(state, hero);
     const stat = d.battleCatalog?.heroStats.find((s) => s.id === hero.heroStatId);
     if (
       !stat?.attributesVerified ||
-      stat.level !== 1 ||
+      ![1, 2, 3].includes(stat.level) ||
+      hero.level !== stat.level ||
       stat.name !==
         (
           {
+            cleanGuns: "HIGHWAYMAN",
             intimidate: "HELLION",
             sharpenSpear: "HELLION",
             zealousSpeech: "CRUSADER",
@@ -276,13 +341,18 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
           } as const
         )[command.skill]
     )
-      return rejectBattleCommand(state, "当前只接已核实I级英雄的这项村庄技能");
-    if (command.skill === "sharpenSpear") {
+      return rejectBattleCommand(state, "当前英雄不匹配或缺少已核实属性，不能使用这项村庄技能");
+    if (command.skill === "cleanGuns") {
+      const applied = applyPassiveStatus(hero, { kind: "buff", duration: 6 }, "self");
+      if (applied.status === "refused") return rejectBattleCommand(state, applied.reason);
+      next = { ...d, heroes: d.heroes.map((a) => (a.id === hero.id ? syncHero(applied.hero) : a)) };
+      message = "Clean Guns：自身Buff 6t，完成当天行动";
+    } else if (command.skill === "sharpenSpear") {
       // Hero_STAT_FRONT p3：Self Buff 5t，不套目标抗性/免疫。
       const applied = applyPassiveStatus(hero, { kind: "buff", duration: 5 }, "self");
       if (applied.status === "refused") return rejectBattleCommand(state, applied.reason);
       next = { ...d, heroes: d.heroes.map((a) => (a.id === hero.id ? syncHero(applied.hero) : a)) };
-      message = "Sharpen Spear：自身Buff 5t，完成当天行动（Hellion I）";
+      message = "Sharpen Spear：自身Buff 5t，完成当天行动";
     } else if (command.skill === "pray" || command.skill === "chant") {
       const heroes: Hero[] = [];
       for (const target of d.heroes) {
@@ -291,16 +361,13 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
           continue;
         }
         const targetStat = d.battleCatalog!.heroStats.find((s) => s.id === target.heroStatId);
-        const buff = targetStat?.rules?.buffDefence;
+        const buff = readHeroBuffDefence(targetStat);
         if (
           command.skill === "chant" &&
           (!target.attributesVerified ||
             !targetStat?.attributesVerified ||
-            targetStat.level !== 1 ||
-            !buff ||
-            buff.source !== "print_front" ||
-            typeof buff.resistant !== "boolean" ||
-            typeof buff.immune !== "boolean")
+            ![1, 2, 3].includes(targetStat.level) ||
+            !buff)
         )
           return rejectBattleCommand(state, "Chant目标缺少获批Buff防御");
         const applied = applyPassiveStatus(
@@ -327,8 +394,8 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
       next = { ...d, heroes };
       message =
         command.skill === "pray"
-          ? "Pray：自身压力 −9，Debuff 6t；完成当天行动（Vestal I）"
-          : "Chant：全体压力 −1、Buff 3t；完成当天行动（Vestal I）";
+          ? "Pray：自身压力 −9，Debuff 6t；完成当天行动"
+          : "Chant：全体压力 −1、Buff 3t；完成当天行动";
     } else if (command.skill === "intimidate") {
       next = {
         ...d,
@@ -626,6 +693,10 @@ export function hamletActionOptions(state: GameState) {
   }
   options.push(
     {
+      label: "Clean Guns：自身 Buff 6t",
+      command: { type: "useHamletSkill", actorId: hero.id, skill: "cleanGuns" },
+    },
+    {
       label: "Scout Ahead：自身压力 +1，下次地牢揭示一个房间",
       command: { type: "useHamletSkill", actorId: hero.id, skill: "scoutAhead" },
     },
@@ -653,7 +724,35 @@ export function hamletActionOptions(state: GameState) {
       label: "Chant：全体压力 −1，Buff 3t",
       command: { type: "useHamletSkill", actorId: hero.id, skill: "chant" },
     },
+    {
+      label: "Psyche Up（每次村庄限 1 次）：自身 Buff 6t、Protection 6t，全队压力 +1",
+      command: { type: "useHamletSkill", actorId: hero.id, skill: "psycheUp" },
+    },
+    {
+      label: "Anger Management：自身压力 −3，全队压力 −1",
+      command: { type: "useHamletSkill", actorId: hero.id, skill: "angerManagement" },
+    },
   );
+  for (const target of state.dungeon!.heroes)
+    options.push({
+      label: `Every Rose Has Its Thorn：${target.id} 每项怪癖/疾病压力 −2`,
+      command: {
+        type: "useHamletSkill",
+        actorId: hero.id,
+        skill: "everyRoseHasItsThorn",
+        targetId: target.id,
+      },
+    });
+  for (const target of state.dungeon!.heroes)
+    options.push({
+      label: `Field Dressing：掷 d10 治疗 ${target.id}（1–3 治 4，4–8 治 2，9–10 压力 +2）`,
+      command: {
+        type: "useHamletSkill",
+        actorId: hero.id,
+        skill: "fieldDressing",
+        targetId: target.id,
+      },
+    });
   for (const target of state.dungeon!.heroes)
     options.push({
       label: `Experimental Vapours：${target.id}治疗${experimentalVapoursHealing(hero.heroStatId ?? "")}、移除疾病、压力+3`,
@@ -674,6 +773,10 @@ export function hamletActionOptions(state: GameState) {
         targetId: target.id,
       },
     });
+  options.push({
+    label: "空过当天（不访问建筑、不使用村庄技能）",
+    command: { type: "passHamletDay", actorId: hero.id },
+  });
   return options.filter(
     (o) => !applyHamletAction(state, o.command).events.some((e) => e.type === "commandRefused"),
   );

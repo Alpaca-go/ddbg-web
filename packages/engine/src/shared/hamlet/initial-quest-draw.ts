@@ -24,13 +24,15 @@ export function drawInitialQuestOffers(
   mode: HamletQuestDrawOptionId,
   warrensLevelOneQuests?: WarrensLevelOneQuestVersion,
 ) {
+  const validModes = initialQuestDrawModes(packs, warrensLevelOneQuests);
+  const coreOnlyRuinsDraw = !validModes.length && mode === "hamlet-quest-draw:ruins-two";
   if (
     !Number.isSafeInteger(seed) ||
     seed < 0 ||
     seed > 0xffffffff ||
-    !initialQuestDrawModes(packs, warrensLevelOneQuests).some((plan) => plan.optionId === mode)
+    (!coreOnlyRuinsDraw && !validModes.some((plan) => plan.optionId === mode))
   )
-    throw new Error("首趟任务抽法需要已选扩展地点包与合法抽法（W-02）");
+    throw new Error("首趟任务抽法需要已选地点包与合法抽法");
   const drawn = executeHamletQuestDrawMode(
     mode,
     seed,

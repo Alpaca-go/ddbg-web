@@ -1,3 +1,4 @@
+import { createRng } from "../../shared/core/rng";
 import { darkestBossVictoryAfterEncounter } from "../bosses/darkest/darkest-content";
 import { darkestMidBossCombatActive } from "../bosses/darkest/darkest-mid-boss-deploy";
 import { isBossQuestId } from "../bosses/quest-bridge";
@@ -61,18 +62,35 @@ function darkestDeckConservation(
 
 function finishOrdinaryDeck(
   d: DungeonState,
-  victory: boolean,
-): Pick<NonNullable<DungeonState["darkest"]>, "monsterDeckRemaining" | "monsterDeckDiscarded"> {
+  seed: number,
+  startCursor: number,
+): {
+  readonly deck: Pick<
+    NonNullable<DungeonState["darkest"]>,
+    "monsterDeckRemaining" | "monsterDeckDiscarded"
+  >;
+  readonly cursor: number;
+} {
   const deployment = d.darkest!.ordinaryDeployment!;
   const encounterIds = deployment.monsters.map((monster) => monster.instanceId);
   const remaining = [...(d.darkest!.monsterDeckRemaining ?? [])];
   const discarded = [...(d.darkest!.monsterDeckDiscarded ?? [])];
-  if (victory)
-    return {
-      monsterDeckRemaining: remaining,
-      monsterDeckDiscarded: [...discarded, ...encounterIds],
-    };
-  return { monsterDeckRemaining: [...remaining, ...encounterIds], monsterDeckDiscarded: discarded };
+  const shuffled = [...remaining, ...discarded, ...encounterIds];
+  const rng = createRng(seed);
+  for (let i = 0; i < startCursor; i++) rng.next();
+  let cursor = startCursor;
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(rng.next() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j]!, shuffled[i]!];
+    cursor++;
+  }
+  return {
+    deck: {
+      monsterDeckRemaining: shuffled,
+      monsterDeckDiscarded: [],
+    },
+    cursor,
+  };
 }
 
 /** 最暗普通 26 堆与中途 Boss 半场 finish；不依赖 Ruins monsterPool.active。 */
@@ -97,7 +115,19 @@ export function finishDarkestDungeonBattle(state: GameState): ApplyResult {
     loot.placed.length
   )
     return reject(state, "战斗尚未完成或仍有待选 / 全灭停点，不能回传奖励");
-  if (wipedOut) return reject(state, "最暗任务英雄全灭交接待确认，保持停点");
+  if (wipedOut) {
+    if (d.pending || d.deathTrinketChoice)
+      return reject(state, "最暗地牢英雄全灭结算前须完成阵亡饰品处置");
+    return {
+      state: { ...state, dungeon: { ...d, campaignFailure: "bossQuestHeroesDefeated" } },
+      events: [
+        {
+          type: "dungeonUpdated",
+          message: "最暗地牢战斗英雄全灭：战役失败；不按逃跑处理、不补人",
+        },
+      ],
+    };
+  }
   if (
     !Number.isSafeInteger(b.rngCursor) ||
     b.rngCursor < d.cursor ||
@@ -158,7 +188,7 @@ export function finishDarkestDungeonBattle(state: GameState): ApplyResult {
   void _finished;
 
   const deckBefore = midBoss ? [...d.darkest!.monsterDeck] : undefined;
-  const ordinaryDeck = ordinary ? finishOrdinaryDeck(d, victory) : undefined;
+  const ordinaryDeck = ordinary ? finishOrdinaryDeck(d, state.seed, b.rngCursor) : undefined;
   const { ordinaryDeployment: _ordinary, bossDeployment: _boss, ...darkestRest } = d.darkest!;
   void _ordinary;
   void _boss;
@@ -178,7 +208,7 @@ export function finishDarkestDungeonBattle(state: GameState): ApplyResult {
         ...(heroes.some((hero) => hero.dead)
           ? { replacementResume: curioReward ? ("roomCurio" as const) : ("ready" as const) }
           : {}),
-        cursor: b.rngCursor,
+        cursor: ordinaryDeck?.cursor ?? b.rngCursor,
         decision: b.choiceCursor,
         gold: loot.gold + bonus,
         lootPool: { ...loot, gold: loot.gold + bonus },
@@ -201,7 +231,7 @@ export function finishDarkestDungeonBattle(state: GameState): ApplyResult {
         },
         darkest: {
           ...darkestRest,
-          ...(ordinaryDeck ?? {}),
+          ...(ordinaryDeck?.deck ?? {}),
         },
         ...(objectiveRecovery ? { roomResolution: objectiveRecovery } : {}),
         ...(bossQuestVictory ? { bossQuestVictory } : {}),
@@ -216,8 +246,8 @@ export function finishDarkestDungeonBattle(state: GameState): ApplyResult {
         message: victory
           ? objectiveRecovery
             ? `最暗胜利返回地图：须再花费行动拾取任务目标后目标房才算清理`
-            : `最暗胜利返回地图：${ordinary ? "26 堆遭遇牌入弃" : "中途 Boss 半场结束"}${bonus ? `，宝藏奖励 +${bonus} 金币` : ""}；房间牌弃置${bossQuestVictory ? "；目标 Boss 击败边界已记录" : ""}`
-          : `最暗第四轮撤退返回地图：房间未清理，必须先离开；${ordinary ? "26 堆遭遇牌回到余牌" : "Boss 部署已清除"}`,
+            : `最暗胜利返回地图：${ordinary ? "26 堆遭遇牌已洗回怪物牌堆" : "中途 Boss 半场结束"}${bonus ? `，宝藏奖励 +${bonus} 金币` : ""}；房间牌弃置${bossQuestVictory ? "；目标 Boss 击败边界已记录" : ""}`
+          : `最暗第四轮撤退返回地图：房间未清理，必须先离开；${ordinary ? "26 堆遭遇牌已洗回怪物牌堆" : "Boss 部署已清除"}`,
       },
     ],
   };

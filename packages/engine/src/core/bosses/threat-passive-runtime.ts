@@ -45,7 +45,8 @@ import {
 } from "./threat-passive";
 import { skipCurioDrawInCurioRoomsFromBossThreat } from "./threat-passive";
 import type { BossScriptDefinition } from "./types";
-import { changeDungeonLight } from "../../shared/dungeon/dungeon-light";
+import { changeDungeonLight, settleDungeonLight } from "../../shared/dungeon/dungeon-light";
+import { resolveCurioRows } from "../../shared/dungeon/dungeon-curio-effects";
 
 const HAMLET_HERO_STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 
@@ -156,6 +157,16 @@ function applyStressToHeroes(
   d = passive.dungeon;
   const events = [...passive.events, { type: "dungeonUpdated" as const, message }];
   if (d.heroes.some((h) => h.dead)) {
+    if (d.curio?.active && d.heroes.find((h) => h.id === d.curio?.active?.heroId)?.dead) {
+      const cancelled = resolveCurioRows({ ...state, dungeon: d });
+      return { ...cancelled, events: [...events, ...cancelled.events] };
+    }
+    const resume =
+      (pressureSource === "curioProvision" || d.phase === "awaitingCurio") && d.curio?.active
+        ? ("curio" as const)
+        : d.phase === "awaitingHazards" && d.exploration
+          ? ("exploration" as const)
+          : ("ready" as const);
     return {
       state: {
         ...state,
@@ -163,7 +174,7 @@ function applyStressToHeroes(
           ...d,
           phase: "awaitingReplacement",
           pending: null,
-          replacementResume: "exploration",
+          replacementResume: resume,
         },
       },
       events: [
@@ -173,7 +184,13 @@ function applyStressToHeroes(
     };
   }
   if (d.heroes.some((h) => h.stress === 10)) {
-    const source = pressureSource ?? "exploration";
+    const source =
+      pressureSource ??
+      (d.phase === "awaitingCurio"
+        ? "curioProvision"
+        : d.phase === "awaitingHazards" && d.exploration
+          ? "exploration"
+          : "provision");
     return resolveDungeonPressure({
       ...state,
       dungeon: { ...d, phase: "blockedPressure", pressureSource: source },
@@ -193,7 +210,9 @@ export function applyBossThreatTorchDropOnDungeonEntry(state: GameState): ApplyR
   const before = d.explorationSetup.light;
   const nextLight = Math.max(0, before - drop);
   if (nextLight === before) return { state, events: [] };
-  const changed = changeDungeonLight(state, nextLight);
+  const changed = settleDungeonLight(
+    changeDungeonLight({ ...state, dungeon: { ...d, pressureSource: "provision" } }, nextLight),
+  );
   return {
     ...changed,
     events: [

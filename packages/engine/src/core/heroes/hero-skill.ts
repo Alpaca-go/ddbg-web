@@ -511,6 +511,8 @@ export type SkillCombatState = {
   /** Stygian 下 Boss 技能 +1 Crit（仅由怪物战斗上下文传入）。 */
   readonly stygianBossCrit?: boolean;
   readonly questMonsterCritBonus?: number;
+  /** 迫近威胁对英雄攻击的 flat 伤害加值，与房间加伤同在防护减半与反击计算前生效。 */
+  readonly threatFlatDamageBonus?: number;
   /** 引擎内部续接：骰面阈值仍用声明时光照，自身效果不重复。 */
   readonly ownEffectsApplied?: true;
   readonly effectLight?: number;
@@ -3631,7 +3633,9 @@ function resolveSkill(
       let baseDamage =
         amount +
         (combat.trinketModifiers?.damage ?? 0) +
-        (sourceSide === "monster" && target.side === "hero" ? (combat.roomDamageBonus ?? 0) : 0) +
+        (sourceSide === "monster" && target.side === "hero"
+          ? (combat.roomDamageBonus ?? 0) + (combat.threatFlatDamageBonus ?? 0)
+          : 0) +
         (actorBonusAmount !== undefined &&
         combat.actor &&
         Array.isArray(combat.actor.statusStacks) &&
@@ -3755,7 +3759,12 @@ function resolveSkill(
   }
   if (targetStress !== null) {
     let delta = 0;
-    if (recoverCrit && combat.targetInActorArea === true) delta -= 1;
+    if (
+      recoverCrit &&
+      combat.targetInActorArea === true &&
+      (combat.actor === undefined || target.id !== combat.actor.id)
+    )
+      delta -= 1;
     // 承受暴击是已确认的压力事件，低光照额外 +1，不递归触发。
     if (receivedCrit)
       targetStress = changeStress(

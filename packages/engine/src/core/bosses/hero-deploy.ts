@@ -9,7 +9,10 @@ import {
   restoreTemporarySkillUpgrades,
 } from "../../shared/hamlet/hamlet-embark";
 
-function ownsBossLoadout(hero: DungeonState["heroes"][number], catalog: DungeonBattleCatalog) {
+export function ownsBossLoadout(
+  hero: DungeonState["heroes"][number],
+  catalog: DungeonBattleCatalog,
+) {
   const plans = hero.nextQuestSkillUpgrades;
   if (plans === undefined) return ownedHeroSkills(hero, catalog) !== null;
   if (

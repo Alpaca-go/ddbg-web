@@ -143,12 +143,22 @@ it.each([0, 1, 2, 3, 4, 5])(
       "trap",
     ]);
     choose("hero-0:1");
-    choose("light");
-    expect(state.dungeon!.explorationSetup!.light).toBe(Math.max(0, light - 1));
-    expect(state.dungeon).toMatchObject({ position: "G", cursor: 15 });
-    choose("hero-0:2");
-    choose("attack");
-    expect(state.dungeon!.heroes[0]).toMatchObject({ wounds: 4, stress: light <= 3 ? 2 : 1 });
+    if (light === 0) {
+      expect(state.dungeon!.pending!.options.some((o) => o.id === "light")).toBe(false);
+      choose("suffer");
+      expect(state.dungeon!.explorationSetup!.light).toBe(0);
+      expect(state.dungeon).toMatchObject({ position: "G", cursor: 15 });
+      choose("hero-0:2");
+      choose("attack");
+      expect(state.dungeon!.heroes[0]).toMatchObject({ wounds: 4, stress: 5 });
+    } else {
+      choose("light");
+      expect(state.dungeon!.explorationSetup!.light).toBe(Math.max(0, light - 1));
+      expect(state.dungeon).toMatchObject({ position: "G", cursor: 15 });
+      choose("hero-0:2");
+      choose("attack");
+      expect(state.dungeon!.heroes[0]).toMatchObject({ wounds: 4, stress: light <= 3 ? 2 : 1 });
+    }
     expect(state.dungeon!.cursor).toBe(16);
     for (const option of [
       "hero-1:1",
@@ -194,9 +204,15 @@ it("Darkness 降光触发全队具名被动，按新光照汇总一次压力，�
   expect(pick(done, "light").state).toBe(done);
 });
 
-it("光照 0 选择降光不再触发被动；Torch 抵消 Darkness 不提高光照或触发光照被动", () => {
+it("光照 0 禁止选择降光；Torch 抵消 Darkness 不提高光照或触发光照被动", () => {
+  const zeroLight = hazard("darkness", 0, {
+    quirkIds: [quirk("Night Blindness"), quirk("Nocturnal")],
+  });
+  expect(zeroLight.dungeon!.pending!.options.some((o) => o.id === "light")).toBe(false);
+  expect(pick(zeroLight, "light").events.some((e) => e.type === "commandRefused")).toBe(true);
+
   for (const [light, option] of [
-    [0, "light"],
+    [0, "use:torch"],
     [2, "use:torch"],
   ] as const) {
     const s = hazard("darkness", light, {
@@ -206,9 +222,7 @@ it("光照 0 选择降光不再触发被动；Torch 抵消 Darkness 不提高光
     expect(done.dungeon!.explorationSetup!.light).toBe(light);
     expect(done.dungeon!.heroes[0]!.stress).toBe(0);
     expect(done.dungeon!.cursor).toBe(15);
-    expect(done.dungeon!.explorationSetup!.provisions.some((p) => p.id === "torch")).toBe(
-      option === "light",
-    );
+    expect(done.dungeon!.explorationSetup!.provisions.some((p) => p.id === "torch")).toBe(false);
   }
 });
 

@@ -106,6 +106,19 @@ export function awaitDungeonRoomCurio(state: GameState): ApplyResult {
     d.heroes.some((h) => h.dead)
   )
     return refuse(state, "Curio 房间奖励尚不可处理");
+  if (d.curio?.deck?.length === 0) {
+    const { curioRoom: _cleared, ...rest } = d;
+    void _cleared;
+    return {
+      state: { ...state, dungeon: { ...rest, phase: "ready", pending: null } },
+      events: [
+        {
+          type: "dungeonUpdated",
+          message: "房间已清理：Curio 牌堆已抽空，本次地牢不洗回弃牌，直接进入就绪状态",
+        },
+      ],
+    };
+  }
   const pending = {
     id: `dungeon-room-curio-draw:${d.decision}`,
     prompt: "抽卡前决定是否使用 Torch 忽略负面效果",

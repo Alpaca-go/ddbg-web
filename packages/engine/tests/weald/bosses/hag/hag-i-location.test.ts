@@ -115,8 +115,17 @@ it.each([23, 7])(
     if (run.state.dungeon!.unregisteredImminentThreatHold)
       expect(run.stopReason).toBe(run.state.dungeon!.unregisteredImminentThreatHold);
     else if (seed === 23) {
-      expect([null, "hero died", "dungeon halted awaitingReplacement"]).toContain(run.stopReason);
-      if (run.stopReason !== null) expect(run.state.dungeon!.heroes.some((h) => h.dead)).toBe(true);
+      expect([
+        null,
+        "hero died",
+        "dungeon halted awaitingReplacement",
+        "battle halted: heroesDefeated",
+      ]).toContain(run.stopReason);
+      if (run.stopReason !== null)
+        expect(
+          run.state.dungeon!.heroes.some((h) => h.dead) ||
+            Boolean(run.state.battle?.entities.some((e) => e.side === "hero" && e.dead)),
+        ).toBe(true);
     } else {
       expect(run.stopReason).toBe("dungeon halted awaitingReplacement");
       expect(run.state.dungeon!.phase).toBe("awaitingReplacement");

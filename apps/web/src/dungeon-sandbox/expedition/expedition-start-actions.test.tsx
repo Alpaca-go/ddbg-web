@@ -24,10 +24,10 @@ it("new formal campaigns must establish threat before the provision button is en
     html = render(game);
   expect(needsInitialThreat(game.dungeon!)).toBe(true);
   expect(html).toContain("抽取迫近威胁");
-  expect(html).toMatch(/<button disabled="">掷开局补给骰/);
+  expect(html).toMatch(/<button[^>]*disabled="">掷开局补给骰/);
   expect(render(game, false)).not.toContain("抽取迫近威胁");
   expect(render(game, false)).not.toContain("disabled");
-  expect(render(game, true, true)).toMatch(/<button disabled="">抽取迫近威胁/);
+  expect(render(game, true, true)).toMatch(/<button[^>]*disabled="">抽取迫近威胁/);
 });
 it("all four initial bosses show a stable result and strictly restore before and during provisions", () => {
   const seen = new Set<string>();
@@ -125,7 +125,7 @@ it("核心＋Weald 显示地点 Boss 池与未开放提示；未知 Boss 结果�
     },
   };
   expect(render(held)).toContain("抽到的 Boss 尚未开放");
-  expect(render(held)).toMatch(/<button disabled="">掷开局补给骰/);
+  expect(render(held)).toMatch(/<button[^>]*disabled="">掷开局补给骰/);
   const refused = applyCommand(held, { type: "rollDungeonProvisions" });
   expect(refused.events.some((e) => e.type === "commandRefused")).toBe(true);
   expect(refused.state).toBe(held);

@@ -20,14 +20,14 @@ export function applyAncestor1ImperfectReflectionDeath(
     return { result, ids };
 
   const battle = result.state.battle!;
-  const imperfectDied = battle.entities.some(
+  const killedImperfectCount = battle.entities.filter(
     (entity) =>
       entity.side === "monster" &&
       entity.monsterCardId === IMPERFECT_REFLECTION_MONSTER_CARD_ID &&
       entity.dead &&
       ids.includes(entity.id),
-  );
-  if (!imperfectDied) return { result, ids };
+  ).length;
+  if (!killedImperfectCount) return { result, ids };
 
   const ancestor = battle.entities.find(
     (entity) =>
@@ -37,7 +37,7 @@ export function applyAncestor1ImperfectReflectionDeath(
   );
   if (!ancestor || ancestor.life === undefined) return { result, ids };
 
-  const damage = ANCESTOR_REFLECTIONS.imperfectDeathWounds;
+  const damage = ANCESTOR_REFLECTIONS.imperfectDeathWounds * killedImperfectCount;
   const wounds = ancestor.wounds + damage;
   if (!Number.isSafeInteger(wounds)) return { result, ids };
   const updated: typeof ancestor = {

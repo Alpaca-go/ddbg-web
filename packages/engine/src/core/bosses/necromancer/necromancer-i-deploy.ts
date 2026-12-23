@@ -8,6 +8,7 @@ import { roomTileBattleAreas } from "../../../shared/battle/battle-monster-movem
 import { skillBelongsToFormalHero } from "../../../shared/core/formal-roster-catalog";
 import { ownedHeroSkills, questHeroSkillCount } from "../../heroes/hero-loadout";
 import { statusProjection } from "../../../shared/core/status";
+import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import { createLootState } from "../../../shared/trinkets/loot";
 import { getBossScript } from "../registry";
 import { resolveBossScriptIdForQuest } from "../quest-bridge";
@@ -219,6 +220,7 @@ function deployNecromancer(state: GameState, level: NecromancerLevel): ApplyResu
           dodge: dodge!,
           stance: "aggressive",
           stanceSlots: 1,
+          ...(monsterShuffleResist(boss) ? { shuffleResist: true } : {}),
           areaId: tile.data.deployment.monsters.aggressive,
           wounds: 0,
           skillIds: [],

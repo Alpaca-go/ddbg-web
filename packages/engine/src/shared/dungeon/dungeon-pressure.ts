@@ -4,6 +4,7 @@ import { crownTrinketReaction } from "../trinkets/trinket-reactions";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
 import { resolvePressure } from "../core/pressure";
 import { createRng, rollD10 } from "../core/rng";
+import { continueDungeonExploration } from "./dungeon-exploration";
 import { completeDungeonBacktrack } from "./dungeon-backtracking";
 import { continueDungeonTrap, completeDungeonDarkRoom } from "./dungeon-room";
 import { passiveVirtueThreshold } from "../core/passive";
@@ -12,6 +13,7 @@ import { resolveCurioRows } from "./dungeon-curio-effects";
 import { completeScoutAheadAction } from "../hamlet/hamlet-scout-ahead";
 import { completeExperimentalVapoursAction } from "../hamlet/hamlet-experimental-vapours";
 import { completeDarkRitualAction } from "../hamlet/hamlet-dark-ritual";
+import { completeCoreHamletSkillAction } from "../hamlet/hamlet-core-skills";
 
 /** 侦察支付压力后恢复；沿英雄数组顺序，完整牌堆与 RNG 游标属于本次地牢。 */
 export function resolveDungeonPressure(
@@ -55,7 +57,13 @@ export function resolveDungeonPressure(
   }
   const rng = createRng(state.seed);
   for (let i = 0; i < d.cursor; i++) rng.next();
-  for (const hero of d.heroes) {
+  const stanceOrder = ["aggressive", "defensive", "ranged", "support"];
+  const orderedHeroes = [...d.heroes].sort((a, b) => {
+    const ai = a.stance ? stanceOrder.indexOf(a.stance) : 99;
+    const bi = b.stance ? stanceOrder.indexOf(b.stance) : 99;
+    return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi);
+  });
+  for (const hero of orderedHeroes) {
     if (hero.dead || hero.stress !== 10) continue;
     let decision = resolvePressure(
       hero.stress,
@@ -165,6 +173,10 @@ export function resolveDungeonPressure(
     const continued = completeDarkRitualAction({ ...state, dungeon: d });
     return { ...continued, events: [...events, ...continued.events] };
   }
+  if (d.pressureSource === "hamletCoreSkill") {
+    const continued = completeCoreHamletSkillAction({ ...state, dungeon: d });
+    return { ...continued, events: [...events, ...continued.events] };
+  }
   if (
     d.pressureSource === "curio" ||
     (d.pressureSource === "curioProvision" &&
@@ -258,6 +270,7 @@ export function resolveDungeonPressure(
   } else if (d.pressureSource === "exploration") {
     d = { ...d, phase: "awaitingHazards", pending: null };
     events.push({ type: "dungeonUpdated", message: "意志检定完成，续接剩余探索骰；不触发侦察" });
+    return continueDungeonExploration({ state: { ...state, dungeon: d }, events });
   } else {
     const nearby = d.layout.edges.flatMap(([a, b]) =>
       a === d.position ? [b] : b === d.position ? [a] : [],

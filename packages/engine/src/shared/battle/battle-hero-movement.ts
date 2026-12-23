@@ -11,7 +11,7 @@ import {
 import { finishTurnWithTemplarsSpikes } from "../../core/bosses/templars/templars-spikes";
 import { resolveBattlePressure } from "../core/pressure";
 import { triggerBattlePassive } from "./battle-passive";
-import { isSmallMonster } from "./battle-small";
+import { canDisplaceSmallForHeroEntry, isSmallMonster } from "./battle-small";
 import { clearAncestorConditions } from "../../core/rooms/ruins-07-tomb-of-ancestor-battle";
 import { applyHeroAreaEntryEffects } from "./battle-hero-area-entry";
 import { templarsProductionCombatActive } from "../../core/bosses/templars/templars-i-deploy";
@@ -101,8 +101,11 @@ export function moveHero(state: GameState, command: MoveHeroCommand): ApplyResul
     0,
   );
   const mustMove = occupied + 1 > area.capacity! && !others.some((e) => isSmallMonster(battle, e));
-  if (mustMove && turn.actions === 1)
-    return rejectBattleCommand(state, "最后行动不能停在无空间区域；小型怪挤占尚未接入");
+  if (turn.actions === 1 && occupied + 1 > area.capacity!) {
+    if (mustMove) return rejectBattleCommand(state, "最后行动不能停在无空间区域");
+    if (!canDisplaceSmallForHeroEntry(battle, actor.id, from))
+      return rejectBattleCommand(state, "Small 没有合法相邻去处；不能在最后行动进入该区域");
+  }
   let next: GameState = {
     ...state,
     battle: {

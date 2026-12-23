@@ -138,6 +138,7 @@ export function hauntedHamletCommandProblem(
     return undefined;
   if (
     [
+      "passHamletDay",
       "visitHamletBuilding",
       "useHamletSkill",
       "visitGuild",

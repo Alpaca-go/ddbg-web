@@ -7,6 +7,7 @@ import { PROVISION_EFFECTS } from "../core/provision-use";
 import type { UseProvisionCommand } from "../core/provision-use";
 import { statusProjection, statusStackProblem } from "../core/status";
 import { triggerDungeonPassive } from "./dungeon-passive";
+import { continueDungeonExploration } from "./dungeon-exploration";
 import { settleDungeonLight, useDungeonTorch } from "./dungeon-light";
 import { dungeonProvisionWindow } from "./dungeon-provision-window";
 import { applyBossThreatStressOnProvisionUse } from "../../core/bosses/threat-passive-runtime";
@@ -25,7 +26,6 @@ export function useDungeonProvision(state: GameState, command: UseProvisionComma
     !d ||
     state.battle ||
     !dungeonProvisionWindow(d) ||
-    d.pending ||
     !setup ||
     !target ||
     target.dead ||
@@ -94,7 +94,13 @@ export function useDungeonProvision(state: GameState, command: UseProvisionComma
       ...state,
       dungeon: {
         ...d,
-        pressureSource: d.phase === "awaitingCurio" ? "curioProvision" : "provision",
+        pending: null,
+        pressureSource:
+          d.phase === "awaitingCurio"
+            ? "curioProvision"
+            : d.phase === "awaitingHazards"
+              ? "exploration"
+              : "provision",
         explorationSetup: {
           ...setup,
           provisions: setup.provisions.filter((p) => p.id !== provision.id),
@@ -131,10 +137,10 @@ export function useDungeonProvision(state: GameState, command: UseProvisionComma
   if (settled.events.some((e) => e.type === "commandRefused")) return settled;
   const threat = applyBossThreatStressOnProvisionUse(settled.state, target.id, provision.face);
   if (threat.events.some((e) => e.type === "commandRefused")) return threat;
-  const merged = {
+  const merged = continueDungeonExploration({
     ...threat,
     events: [...settled.events, ...threat.events],
-  };
+  });
   return {
     ...merged,
     state: {

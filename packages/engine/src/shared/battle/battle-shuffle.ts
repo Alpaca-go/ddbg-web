@@ -111,7 +111,7 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
         defence?.shuffleImmune ||
         pyreImmune ||
         targetConditionImmune ||
-        (state.chainCrowding && targetMonster !== undefined && monsterShuffleImmune(targetMonster)))
+        (targetMonster !== undefined && monsterShuffleImmune(targetMonster)))
     ) {
       next = { ...next, shuffleIntents: next.shuffleIntents.slice(1) };
       choices = [];
@@ -119,7 +119,10 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
         type: "passiveTriggered",
         entityId: entity.id,
         trigger:
-          defence?.shuffleImmune || pyreImmune || targetConditionImmune
+          defence?.shuffleImmune ||
+          pyreImmune ||
+          targetConditionImmune ||
+          (targetMonster !== undefined && monsterShuffleImmune(targetMonster))
             ? "shuffleImmunity"
             : "ancestorGlory",
         message: `${entity.id}：免疫目标 Shuffle；技能的自身位移仍会结算`,

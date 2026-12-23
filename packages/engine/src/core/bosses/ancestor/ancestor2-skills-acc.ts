@@ -6,6 +6,8 @@ import {
   type BattleState,
 } from "../../../shared/battle/battle";
 import { playMonsterSkill } from "../../../shared/battle/battle-monster";
+import { moveMonsterToRange } from "../../../shared/battle/battle-monster-movement";
+import { readPrintedRange } from "../../heroes/hero-skill";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { selectMonsterTarget, type MonsterTargetHero } from "../../../shared/core/monster-target";
 import { monsterSkillTarget, readMonsterAttackView } from "../../../shared/core/monster-skill";
@@ -104,6 +106,23 @@ function runAncestor2SkillAcc(
   const targetPick = selectAncestor2Target(state, battle, actor, skillSlot, skillLabel);
   if ("events" in targetPick) return targetPick;
 
+  const attack = readMonsterAttackView(card, skillSlot);
+  if (attack.status === "refused") return rejectBattleCommand(state, attack.reason);
+  const target = battle.entities.find((entry) => entry.id === targetPick.targetId);
+  const actorArea = battle.areas.find((area) => area.id === actor.areaId);
+  const targetArea = battle.areas.find((area) => area.id === target?.areaId);
+  const range = readPrintedRange(attack.view);
+  const steps = target ? distance(battle.areas, actor.areaId, target.areaId) : null;
+  const heights = { low: 0, normal: 1, high: 2 };
+  const lower =
+    !!actorArea && !!targetArea && heights[actorArea.elevation] > heights[targetArea.elevation];
+  const alreadyInRange =
+    steps !== null &&
+    ((range.kind === "exact" &&
+      steps >= range.distance &&
+      steps <= range.distance + Number(lower)) ||
+      (range.kind === "interval" && steps >= range.min && steps <= range.max + Number(lower)));
+
   const prepared: GameState = {
     ...state,
     battle: {
@@ -113,10 +132,30 @@ function runAncestor2SkillAcc(
         skillSlot,
         targetId: targetPick.targetId,
         selectionRoll: null,
+        ...(alreadyInRange ? { positioned: true as const } : {}),
       },
     },
   };
-  const played = playMonsterSkill(prepared, {
+  let preEvents: ApplyResult["events"] = [
+    {
+      type: "dungeonUpdated",
+      message: `Ancestor 2 · ${skillLabel}：选定目标 ${targetPick.targetId}`,
+    },
+  ];
+  let readyState = prepared;
+  if (!alreadyInRange) {
+    const moved = moveMonsterToRange(prepared, { type: "moveMonsterToRange", actorId: actor.id });
+    if (moved.events.some((event) => event.type === "commandRefused")) return moved;
+    if (moved.pendingChoice || !moved.state.battle?.monsterAction?.positioned) {
+      return {
+        ...moved,
+        events: [...preEvents, ...moved.events],
+      };
+    }
+    preEvents = [...preEvents, ...moved.events];
+    readyState = moved.state;
+  }
+  const played = playMonsterSkill(readyState, {
     type: "playMonsterSkill",
     actorId: actor.id,
     skillSlot,
@@ -125,13 +164,7 @@ function runAncestor2SkillAcc(
   if (played.events.some((event) => event.type === "commandRefused")) return played;
   return {
     ...played,
-    events: [
-      {
-        type: "dungeonUpdated",
-        message: `Ancestor 2 · ${skillLabel}：选定目标 ${targetPick.targetId}`,
-      },
-      ...played.events,
-    ],
+    events: [...preEvents, ...played.events],
   };
 }
 

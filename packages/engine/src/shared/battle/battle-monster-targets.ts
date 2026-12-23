@@ -60,13 +60,21 @@ export function playMonsterSkillTargets(
   );
   if (candidates.some((e) => !e.stance || !stances.includes(e.stance)))
     return rejectBattleCommand(state, "多目标排序缺少已核实姿态");
+  const hasGuardInArea = candidates.some((e) => e.guard);
+  const keepPrimaryFirst = (!hasGuardInArea || primary.guard) && candidates.length > max;
   const targets = [...candidates]
+    .sort(
+      (a, b) =>
+        (keepPrimaryFirst ? Number(b.id === primary.id) - Number(a.id === primary.id) : 0) ||
+        Number(b.guard) - Number(a.guard) ||
+        stances.indexOf(a.stance!) - stances.indexOf(b.stance!),
+    )
+    .slice(0, max)
     .sort(
       (a, b) =>
         Number(b.guard) - Number(a.guard) ||
         stances.indexOf(a.stance!) - stances.indexOf(b.stance!),
-    )
-    .slice(0, max);
+    );
   const steps = distance(battle.areas, actor.areaId, primary.areaId);
   if (steps === null) return rejectBattleCommand(state, "英雄目标区域不可达");
   const heights = { low: 0, normal: 1, high: 2 };

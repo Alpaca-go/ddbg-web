@@ -3911,3 +3911,25 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **已确认**（Kyries，2026-12-04）：Cove II 级威胁 Haunted Shanties 在合格的 Eldritch 或 Unholy 怪物中选 Life 最高的一只，给予 Guard 3t。最高 Life 并列时选姿态轨最靠前的单位，按 Aggressive → Defensive → Ranged → Support 的顺序。
 - **来源**：Cove Boss Abilities BACK p17 的 Dungeon 半面，以及 [能力审阅](./reviews/cove-runtime-reviews-2026-12.md) 的 Guard 语义核准。
 - **已实现范围**：初始部署及战斗中同批新生成的怪物。旧命令按原规则回放。
+
+### R-299：地牢环路中尚未走过的走廊按未探索走廊判定
+
+- **裁定**（Kyries，2026-12-22）：地牢地图存在环路（如 `quest_map:p004` 的 `E–F–G–X–C–E`）时，若队伍从当前节点走向一个先前已经访问过的节点，但连接两者的那条走廊边尚未实际走过，该次移动按**未探索走廊（Exploration）**判定（照常掷探索骰并结算走廊危害）；只有沿着已经实际走过的走廊边移动到已访问节点时，才按**原路返回（Backtracking）**判定（每条边全员承受 1 点压力，不掷探索骰）。
+- **依据**：核心规则书第 14 页 Exploration 与 Backtracking；Kyries 拍板。
+
+### R-300：村庄准备日允许英雄空过当天行动
+
+- **裁定**（Kyries，2026-12-22）：村庄准备日按姿态顺序轮到某名英雄行动时，允许该英雄选择**空过当天**（不访问任何建筑，也不使用村庄技能），直接完成该英雄当日的行动名额。
+- **依据**：核心规则书第 33 页 Spend your Days；Kyries 拍板。
+
+### R-301：探索阶段的补给插入使用窗口
+
+- **裁定**（Kyries，2026-12-22）：探索阶段允许任意英雄在以下两个窗口自由消耗公共池中的补给骰：
+  1. 已选定本次探索的目标走廊、但**尚未掷探索骰**之前；
+  2. 已掷出探索骰后，**逐颗探索骰结算之间的间隙**（上一颗探索骰及其衍生的奇物/压力/死门已完整结算、下一颗探索骰尚未提交结算选择之前）。
+- **依据**：核心规则书第 12 页 Roll for Provisions（「They can be used any time by any Hero, by discarding the appropriate dice during Exploration」）、第 14 页 Exploration；Kyries 拍板。
+
+### R-302：光照为 0 时的 Stressful Darkness 结算选项
+
+- **裁定**（Kyries，2026-12-22）：当前光照已为 `0` 时，结算探索骰的 `Stressful Darkness` 面不开放「光照 −1」选项，该英雄只能选择消耗 1 个 Torch 或承受 +2 压力。
+- **依据**：核心规则书第 14 页 Stressful Darkness、第 29 页 The Light；Kyries 拍板。

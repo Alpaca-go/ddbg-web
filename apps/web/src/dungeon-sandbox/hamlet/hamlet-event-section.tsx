@@ -158,38 +158,6 @@ export function HamletEventSection({
                   访问公会：永久升级英雄/技能
                 </button>
               )}
-            {d.heroes.map((hero) => {
-              const owned =
-                d.battleCatalog && !pendingChoice ? ownedHeroSkills(hero, d.battleCatalog) : null;
-              if (!owned || !hero.level || !hero.id) return null;
-              const slots = heroSkillSlotCount(hero.level);
-              const candidate = [
-                ...(hero.skillIds ?? []),
-                ...owned.filter((s) => !hero.skillIds?.includes(s.id)).map((s) => s.id),
-              ].slice(0, slots);
-              if (
-                candidate.length !== slots ||
-                (hero.skillIds?.length === slots &&
-                  hero.skillIds.every((id, i) => id === candidate[i]))
-              )
-                return null;
-              if (!canSetEquippedSkills(game, hero.id, candidate)) return null;
-              return (
-                <button
-                  key={`loadout-${hero.id}`}
-                  data-testid={`set-skills-${hero.id}`}
-                  onClick={() =>
-                    dispatch({
-                      type: "setEquippedSkills",
-                      actorId: hero.id,
-                      skillIds: candidate,
-                    })
-                  }
-                >
-                  {hero.id}装满{slots}个技能槽
-                </button>
-              );
-            })}
             {!guarding &&
               currentHamletHero(game) &&
               canVisitNomadWagon(game, currentHamletHero(game)!.id) && (
@@ -226,11 +194,93 @@ export function HamletEventSection({
               </button>
             ))}
           </div>
-          <p>
-            已开放修道院、酒馆、疗养院、生存专家、墓地、铁匠及公会技能升级服务及 Sharpen Spear /
-            Intimidate / Zealous Speech / Pray / Chant。其他服务与村庄技能继续开发。
-          </p>
+          <p>已开放全部村庄建筑服务、核心盒 11 名英雄的村庄技能，以及「空过当天」选项。</p>
         </>
+      )}
+      {d.hamlet.phase !== "eventBlocked" && !pendingChoice && d.battleCatalog && (
+        <details
+          data-testid="hamlet-skill-loadout"
+          open={d.heroes.some(
+            (h) => !!h.level && (h.skillIds?.length ?? 0) < heroSkillSlotCount(h.level),
+          )}
+        >
+          <summary>村庄技能换装（7 选 2+HL，随时免费更换）</summary>
+          {d.heroes.map((hero) => {
+            const owned = ownedHeroSkills(hero, d.battleCatalog!);
+            if (!owned || !hero.level || !hero.id) return null;
+            const slots = heroSkillSlotCount(hero.level);
+            const equippedIds = hero.skillIds ?? [];
+            const unequipped = owned.filter((s) => !equippedIds.includes(s.id));
+            const fillCandidate = [...equippedIds, ...unequipped.map((s) => s.id)].slice(0, slots);
+            const needsFill =
+              fillCandidate.length === slots &&
+              !(
+                equippedIds.length === slots &&
+                equippedIds.every((id, i) => id === fillCandidate[i])
+              ) &&
+              canSetEquippedSkills(game, hero.id, fillCandidate);
+            const heroName =
+              d.battleCatalog!.heroStats.find((s) => s.id === hero.heroStatId)?.name ?? hero.id;
+            return (
+              <div key={`loadout-${hero.id}`}>
+                <p>
+                  <strong>
+                    {heroName}（{hero.id} · {equippedIds.length}/{slots} 槽）
+                  </strong>
+                  ：已装备{" "}
+                  {equippedIds
+                    .map((id) => {
+                      const s = owned.find((entry) => entry.id === id);
+                      return s ? `${s.name} ${["I", "II", "III"][s.level - 1] ?? s.level}` : id;
+                    })
+                    .join(" / ") || "无"}
+                </p>
+                {needsFill && (
+                  <button
+                    type="button"
+                    data-testid={`set-skills-${hero.id}`}
+                    onClick={() =>
+                      dispatch({
+                        type: "setEquippedSkills",
+                        actorId: hero.id,
+                        skillIds: fillCandidate,
+                      })
+                    }
+                  >
+                    {hero.id}装满{slots}个技能槽
+                  </button>
+                )}
+                {equippedIds.length === slots &&
+                  unequipped.map((candidateSkill) =>
+                    equippedIds.map((replaceId) => {
+                      const nextIds = equippedIds.map((id) =>
+                        id === replaceId ? candidateSkill.id : id,
+                      );
+                      if (!canSetEquippedSkills(game, hero.id, nextIds)) return null;
+                      const oldName =
+                        owned.find((entry) => entry.id === replaceId)?.name ?? replaceId;
+                      return (
+                        <button
+                          key={`swap-${hero.id}-${replaceId}-${candidateSkill.id}`}
+                          type="button"
+                          onClick={() =>
+                            dispatch({
+                              type: "setEquippedSkills",
+                              actorId: hero.id,
+                              skillIds: nextIds,
+                            })
+                          }
+                        >
+                          {hero.id}：{oldName} → {candidateSkill.name}{" "}
+                          {["I", "II", "III"][candidateSkill.level - 1] ?? candidateSkill.level}
+                        </button>
+                      );
+                    }),
+                  )}
+              </div>
+            );
+          })}
+        </details>
       )}
       {d.hamlet.phase === "preparationComplete" &&
         (d.hamlet.finalPreparation ? (

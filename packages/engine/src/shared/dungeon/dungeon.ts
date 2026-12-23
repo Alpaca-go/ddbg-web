@@ -167,6 +167,7 @@ export type DungeonState = {
     | "hamletScout"
     | "hamletVapours"
     | "hamletDarkRitual"
+    | "hamletCoreSkill"
     | "hamletTrinket";
   readonly replacementPreparation?: import("../hamlet/replacement-preparation").ReplacementPreparation;
   readonly preparedReplacements?: readonly import("../hamlet/replacement-preparation").PreparedReplacement[];
@@ -262,6 +263,8 @@ export type DungeonState = {
   readonly hamletVapoursActorId?: string;
   /** Dark Ritual效果已付；压力/补人后只结束原行动人的行动。 */
   readonly hamletDarkRitualActorId?: string;
+  /** 核心盒英雄村庄技能（Field Dressing / Psyche Up 等）已付效果后的续接行动人。 */
+  readonly hamletCoreSkillActorId?: string;
   /** 当前开局已取消的常规骰id；Wild/Radiant待选完成后清除。 */
   readonly startingProvisionOmittedIds?: readonly string[];
   readonly shriekerBossBattles?: true;
@@ -444,6 +447,7 @@ export type DungeonState = {
     | "hamletThreat"
     | "hamletScout"
     | "hamletDarkRitual"
+    | "hamletCoreSkill"
     | "scout"
     | "exploration"
     | "backtracking"
@@ -856,9 +860,13 @@ export function applyDungeonCommand(
       "等待全员同意",
     );
   }
-  const routes = adjacent(d).filter(
-    (id) =>
-      d.layout.nodes.find((n) => n.id === id)?.kind !== "start" && !(d.visited ?? []).includes(id),
+  const hasTraversed = (a: string, b: string) =>
+    d.traversedCorridors?.some(([u, v]) => (u === a && v === b) || (u === b && v === a)) ?? false;
+  const routes = adjacent(d).filter((id) =>
+    d.traversedCorridors !== undefined
+      ? !hasTraversed(d.position, id)
+      : d.layout.nodes.find((n) => n.id === id)?.kind !== "start" &&
+        !(d.visited ?? []).includes(id),
   );
   if (!routes.length) return refuse("没有可探索的相邻房间 / 灰点；本切片未接原路返回");
   return finish(

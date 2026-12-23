@@ -73,8 +73,8 @@ describe("最暗普通房 26 牌堆部署", () => {
     expect(applyCommand(deployed.state, { type: "prepareDungeonMonsters" }).state).toBe(
       deployed.state,
     );
-    const battle = applyCommand(deployed.state, { type: "startDungeonBattle" });
-    expect(battle.state).toBe(deployed.state);
+    const battle = ok(deployed.state, { type: "startDungeonBattle" });
+    expect(battle.state.battle!.areas.find((a) => a.id === "E")?.evilGaze).toBe(true);
     const admitted = ok(deployed.state, { type: "deployDarkestOrdinaryEncounter" });
     expect(admitted.state.battle!.areas.find((a) => a.id === "E")?.evilGaze).toBe(true);
     expect(
@@ -82,10 +82,6 @@ describe("最暗普通房 26 牌堆部署", () => {
         .battle!.entities.filter((e) => e.side === "hero")
         .every((e) => e.areaId === "G"),
     ).toBe(true);
-    expect(battle.events[0]).toMatchObject({
-      type: "commandRefused",
-      message: deployment.blockedReason,
-    });
   });
 
   it.each(["quest:p018"] as const)(

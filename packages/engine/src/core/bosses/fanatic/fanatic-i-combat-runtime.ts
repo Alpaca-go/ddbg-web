@@ -77,16 +77,17 @@ export function expandFanaticIInitiativeDeckSides(
   const script = getBossScript(resolveEncounterBossScriptId(state)!);
   const entry = script ? readBossCombatEntry(script) : undefined;
   if (!entry) return [...deck];
-  const livingMonsters = battle.entities.filter(
-    (entity) => entity.side === "monster" && !entity.dead,
-  );
-  if (livingMonsters.length !== 2) return [...deck];
-  const cardIds = new Set(livingMonsters.map((entity) => entity.monsterCardId));
-  if (!cardIds.has(entry.combatMonsterCardId) || !cardIds.has(pyreCardId(battle))) {
+  const living = battle.entities.filter((entity) => entity.side === "monster" && !entity.dead);
+  const cardIds = new Set(living.map((entity) => entity.monsterCardId));
+  if (!cardIds.has(entry.combatMonsterCardId)) {
     return [...deck];
   }
+  const hasPyre = cardIds.has(pyreCardId(battle));
+  const targetMonsterCards = hasPyre
+    ? entry.printedInitiativeCards
+    : entry.printedInitiativeCards - 1;
   const monsterSides = deck.filter((side) => side === "monster").length;
-  const extra = entry.printedInitiativeCards - monsterSides;
+  const extra = targetMonsterCards - monsterSides;
   if (extra <= 0) return [...deck];
   return [...deck, ...Array.from({ length: extra }, (): InitiativeSide => "monster")];
 }
@@ -319,11 +320,15 @@ function closestLivingHero(battle: BattleState, fromAreaId: string): BattleEntit
   const heroes = battle.entities.filter((entity) => entity.side === "hero" && !entity.dead);
   let best: BattleEntity | null = null;
   let bestDistance = Infinity;
+  let bestStance = Infinity;
   for (const hero of heroes) {
     const steps = distance(battle.areas, fromAreaId, hero.areaId);
     if (steps === null) continue;
-    if (steps < bestDistance) {
+    const stanceIdx = hero.stance ? STANCES.indexOf(hero.stance) : 99;
+    const normStance = stanceIdx < 0 ? 99 : stanceIdx;
+    if (steps < bestDistance || (steps === bestDistance && normStance < bestStance)) {
       bestDistance = steps;
+      bestStance = normStance;
       best = hero;
     }
   }

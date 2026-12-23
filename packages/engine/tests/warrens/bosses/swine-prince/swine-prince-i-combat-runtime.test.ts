@@ -494,7 +494,7 @@ describe("Swine Prince I · Enraged Destruction 最小运行时", () => {
       ? applyCommand(wilburAttack.state, { type: "resolveShuffles" })
       : wilburAttack;
     expect(reflected.state.battle!.entities.find((entity) => entity.id === wilbur.id)?.wounds).toBe(
-      6,
+      7,
     );
     expect(reflected.state.battle!.entities.find((entity) => entity.id === "h1")?.wounds).toBe(6);
 

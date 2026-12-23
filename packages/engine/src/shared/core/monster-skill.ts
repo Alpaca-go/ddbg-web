@@ -588,7 +588,11 @@ function resolveMonsterSkillInternal(
       areaDistance: combat.areaDistance,
       targetsInArea: combat.targetsInArea ?? 1,
       ...(combat.roomDamageBonus ? { roomDamageBonus: combat.roomDamageBonus } : {}),
+      ...(combat.threatFlatDamageBonus
+        ? { threatFlatDamageBonus: combat.threatFlatDamageBonus }
+        : {}),
       ...(combat.roomAccuracyBonus ? { roomAccuracyBonus: combat.roomAccuracyBonus } : {}),
+      ...(combat.stygianBossCrit ? { stygianBossCrit: true as const } : {}),
       ...(combat.questMonsterCritBonus
         ? { questMonsterCritBonus: combat.questMonsterCritBonus }
         : {}),
@@ -629,25 +633,7 @@ function resolveMonsterSkillInternal(
             (ordered || baseResolution.outcome === "miss" ? 0 : (attack.targetLight ?? 0)),
         };
   if (resolution.status === "refused") return refused(resolution.reason!);
-  const threatBonus = combat.threatFlatDamageBonus ?? 0;
-  const healthEffects =
-    includeHealthEffects && threatBonus > 0 && effects.healthEffects?.length
-      ? effects.healthEffects.map((entry) => {
-          if (
-            entry.source !== "attack" ||
-            entry.side !== "hero" ||
-            entry.effect.type !== "wounds"
-          ) {
-            return entry;
-          }
-          const [first, ...rest] = entry.effect.amounts;
-          if (first === undefined) return entry;
-          return {
-            ...entry,
-            effect: { type: "wounds" as const, amounts: [first + threatBonus, ...rest] },
-          };
-        })
-      : effects.healthEffects;
+  const healthEffects = effects.healthEffects;
   return {
     monsterId: monster.id,
     skillSlot,

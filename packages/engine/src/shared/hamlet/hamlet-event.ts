@@ -50,6 +50,8 @@ export type HamletEventState = {
   readonly pounderBuildingHeroes?: Readonly<Record<string, string>>;
   /** 当前游商访问已经出售一件；访问结束删除，后续访问重新计数。 */
   readonly nomadSold?: true;
+  /** 堕落者 Psyche Up 每次村庄阶段限用一次。 */
+  readonly abominationPsycheUpUsed?: true;
   readonly guildUpgrades?: number;
   readonly remainingDays?: number;
   /** Labor Force：整个本次村庄准备期间不能访问，独立于每日看守人。 */

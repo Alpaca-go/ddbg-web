@@ -18,6 +18,7 @@ import {
   restoreTemporarySkillUpgrades,
 } from "../../../shared/hamlet/hamlet-embark";
 import { statusProjection } from "../../../shared/core/status";
+import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import { readFinalFormSequence } from "./final-form-sequence";
 import {
   isAncestor1ReflectionMonsterCardId,
@@ -90,6 +91,7 @@ function spawnFormMonsters(
       areaId: FINAL_BATTLE_MONSTER_STANCE_AREAS[stance!],
       stance,
       stanceSlots: stanceSlots(card),
+      ...(monsterShuffleResist(card) ? { shuffleResist: true } : {}),
       wounds: 0,
       skillIds: [],
       guard: reflectionsGuard,

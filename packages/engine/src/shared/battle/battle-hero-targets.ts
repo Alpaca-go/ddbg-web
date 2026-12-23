@@ -1,3 +1,4 @@
+import { passiveStress } from "../core/passive";
 import { beginDamageStoneWindow, damageStoneHealthEffects } from "./battle-damage-stone";
 import { distance, rejectBattleCommand, skillTargetView, writeResolution } from "./battle";
 import { healingForbidden, healingForbiddenMessage } from "./battle-healing";
@@ -106,7 +107,8 @@ export function playHeroSkillTargets(
     areaDistance,
     targetsInArea: living.length,
     targetAreaLower: heights[actorArea.elevation] > heights[targetArea.elevation],
-    targetInActorArea: target.side === "hero" && target.areaId === actor.areaId,
+    targetInActorArea:
+      target.side === "hero" && target.id !== actor.id && target.areaId === actor.areaId,
     guardedEnemyOmitted,
     ...(command.shuffleChoice === undefined ? {} : { shuffleChoice: command.shuffleChoice }),
     heroesBesideActor: battle.entities
@@ -249,7 +251,13 @@ export function playHeroSkillTargets(
             entity.id !== actor.id &&
             entity.areaId === actor.areaId &&
             targetResult.targetStress !== null
-              ? Math.max(0, targetResult.targetStress - 1)
+              ? Math.max(
+                  0,
+                  Math.min(
+                    10,
+                    targetResult.targetStress + passiveStress(entity, -1, current.light).amount,
+                  ),
+                )
               : targetResult.targetStress,
         }
       : { ...actorResult, actorWounds };
@@ -355,7 +363,7 @@ export function playHeroSkillTargets(
           roll,
           resolution: success,
         },
-        usesSwinePrinceRoomSetup(state)
+        chained !== echoedResult || usesSwinePrinceRoomSetup(state)
           ? newlyDefeatedIds(battle, chained.state.battle!.entities)
           : casualtyIds,
       );

@@ -1,7 +1,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { HamletEventSection } from "./hamlet-event-section";
+import { createCoreDungeonQuest } from "@ddbg/engine";
 import { actThreeCompleteFixture } from "../../../../../packages/engine/tests/helpers/act-three-complete";
+import {
+  coreParty,
+  coreQuestSources,
+} from "../../../../../packages/engine/tests/helpers/core-quest";
 import { ruinsActReadyFixture } from "../../../../../packages/engine/tests/helpers/ruins-act";
 import { useDungeonStore } from "../store";
 import { dungeonFlowStep } from "../../tabletop/phase/dungeon-flow-step";
@@ -98,6 +103,41 @@ it("II 级村庄准备完成仍走普通抽取入口，不显示最暗按钮", (
     const html = markup();
     expect(html).not.toContain('data-testid="enter-darkest-dungeon"');
     expect(html).toContain('data-testid="offer-next-quest"');
+  } finally {
+    useDungeonStore.setState(previous);
+  }
+});
+
+it("村庄行动阶段向当前英雄渲染英雄村庄技能与空过当天按钮", () => {
+  const previous = useDungeonStore.getState();
+  try {
+    useDungeonStore.setState({
+      game: createCoreDungeonQuest(40, "quest:p001", "radiant", coreParty, coreQuestSources),
+      commands: [],
+      events: [],
+    });
+    const dispatch = useDungeonStore.getState().dispatch;
+    dispatch({ type: "establishImminentThreat" });
+    dispatch({ type: "rollDungeonProvisions" });
+    while (useDungeonStore.getState().game.dungeon!.pending) {
+      const p = useDungeonStore.getState().game.dungeon!.pending!;
+      dispatch({ type: "resolveChoice", choiceId: p.id, optionId: p.options[0]!.id });
+    }
+    dispatch({ type: "leaveDungeon" });
+    const leavePending = useDungeonStore.getState().game.dungeon!.pending!;
+    dispatch({ type: "resolveChoice", choiceId: leavePending.id, optionId: "agree" });
+    for (const type of [
+      "summarizeDungeonQuest",
+      "beginReturnToHamlet",
+      "finishReturnToHamlet",
+      "drawHamletEvent",
+      "rollHamletCaretaker",
+    ] as const) {
+      dispatch({ type });
+    }
+    const html = markup();
+    expect(html).toContain("Zealous Speech：全体压力 −5，结束当天");
+    expect(html).toContain("空过当天（不访问建筑、不使用村庄技能）");
   } finally {
     useDungeonStore.setState(previous);
   }

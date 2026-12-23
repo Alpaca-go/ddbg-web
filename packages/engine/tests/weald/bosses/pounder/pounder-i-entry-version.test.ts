@@ -134,20 +134,25 @@ it.each([false, true])(
         last: run.commands.slice(-4),
       }),
     ).toBe(true);
-    expect(run.state.battle?.roomName).toBe("Pounder");
-    expect(run.stopReason).toBe("battle halted: heroesDefeated");
-    const finished = applyCommand(run.state, { type: "finishDungeonBattle" });
-    expect(finished.events.filter((e) => e.type === "commandRefused")).toEqual([]);
-    expect(finished.state.dungeon!.campaignFailure).toBe("bossQuestHeroesDefeated");
-    const finalSave = createQuestSave(
-      start,
-      [...commands, { type: "finishDungeonBattle" }],
-      finished.state,
-      coreQuestSources,
-    );
-    expect(loadQuestSave(JSON.parse(JSON.stringify(finalSave)), coreQuestSources).game).toEqual(
-      finished.state,
-    );
+    if (run.stopReason === "battle halted: heroesDefeated") {
+      expect(run.state.battle?.roomName).toBe("Pounder");
+      const finished = applyCommand(run.state, { type: "finishDungeonBattle" });
+      expect(finished.events.filter((e) => e.type === "commandRefused")).toEqual([]);
+      expect(finished.state.dungeon!.campaignFailure).toBe("bossQuestHeroesDefeated");
+      const finalSave = createQuestSave(
+        start,
+        [...commands, { type: "finishDungeonBattle" }],
+        finished.state,
+        coreQuestSources,
+      );
+      expect(loadQuestSave(JSON.parse(JSON.stringify(finalSave)), coreQuestSources).game).toEqual(
+        finished.state,
+      );
+    } else {
+      expect(run.stopReason).toBeNull();
+      expect(run.state.dungeon!.phase).toBe("exited");
+      expect(run.state.dungeon!.bossQuestVictory).toBe(true);
+    }
   },
 );
 

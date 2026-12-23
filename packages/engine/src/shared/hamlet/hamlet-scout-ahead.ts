@@ -17,17 +17,23 @@ export function useScoutAhead(state: GameState, hero: Hero): ApplyResult {
   const d = state.dungeon!;
   const stat = d.battleCatalog?.heroStats.find((s) => s.id === hero.heroStatId);
   const count = d.nextQuestRoomReveals ?? 0;
+  const reviewed = {
+    "hero_stat:core:h03:p005:front": 1,
+    "hero_stat:core:h03:p005:back": 2,
+    "hero_stat:core:h03:p006:front": 3,
+  } as const;
+  const expectedLevel = reviewed[(stat?.id ?? "") as keyof typeof reviewed];
   if (
     !hero.attributesVerified ||
-    stat?.id !== "hero_stat:core:h03:p005:front" ||
-    !stat.attributesVerified ||
+    !expectedLevel ||
+    !stat?.attributesVerified ||
     stat.name !== "BOUNTY HUNTER" ||
-    stat.level !== 1 ||
-    hero.level !== 1 ||
+    stat.level !== expectedLevel ||
+    hero.level !== expectedLevel ||
     scoutAheadPlanProblem(d.nextQuestRoomReveals) ||
     count >= 8
   )
-    return rejectBattleCommand(state, "Scout Ahead只接已核实赏金猎人I，揭示计划须有效");
+    return rejectBattleCommand(state, "Scout Ahead只接已核实赏金猎人I–III，揭示计划须有效");
   // 村庄没有地牢低光照；保留The Worries等既有压力/伤口被动。
   const applied = applyPassiveHero(hero, { type: "stress", amount: 1 }, state.seed, d.cursor, 5);
   if (applied.status === "refused") return rejectBattleCommand(state, applied.reason);

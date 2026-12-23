@@ -835,7 +835,11 @@ function dispatchCommand(
       ? resolveDungeonPressure(state)
       : rejectBattleCommand(state, "请先完成村庄意志检定，勿重复支付压力");
   if (command.type === "upgradeHamletBuilding") return upgradeHamletBuilding(state, command);
-  if (command.type === "visitHamletBuilding" || command.type === "useHamletSkill")
+  if (
+    command.type === "visitHamletBuilding" ||
+    command.type === "useHamletSkill" ||
+    command.type === "passHamletDay"
+  )
     return applyHamletAction(state, command);
   if (command.type === "useShamblersAltar")
     return useShamblersAltar(state, command.actorId, command.tileSection);

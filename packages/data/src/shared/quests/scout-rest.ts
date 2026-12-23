@@ -3,8 +3,11 @@ import { basicQuests } from "./basic-quests";
 import type { BasicQuestId } from "./basic-quests";
 
 /** QUEST：已接通任务的休息点数休息后弃柴火。 */
+export const optionalRestPoints = (id: BasicQuestId): number | null =>
+  basicQuests.find((q) => q.id === id)?.restPoints ?? null;
+
 export const restPoints = (id: BasicQuestId): number => {
-  const rp = basicQuests.find((q) => q.id === id)!.restPoints;
+  const rp = optionalRestPoints(id);
   if (rp === null) throw new Error(`${id} 印刷休息点为「-」，不参与柴火休息（Cove p015 等）`);
   return rp;
 };
@@ -33,8 +36,8 @@ export const scoutRestSchema = z
           .array(
             z.strictObject({
               heroId: z.string().min(1),
-              heal: z.int().min(0).max(12),
-              stress: z.int().min(0).max(12),
+              heal: z.int().min(0).max(24),
+              stress: z.int().min(0).max(24),
             }),
           )
           .length(4),
@@ -42,6 +45,14 @@ export const scoutRestSchema = z
       .optional(),
   })
   .superRefine((rest, ctx) => {
+    if (
+      rest.restPointOverride === undefined &&
+      !(rest.questId === "quest:weald:p008" && !rest.printedRestBudget) &&
+      optionalRestPoints(rest.questId) === null
+    ) {
+      ctx.addIssue({ code: "custom", message: "当前任务无柴火休息" });
+      return;
+    }
     const spend = rest.plan?.spend ?? [];
     const total = spend.reduce((n, s) => n + s.heal + s.stress, 0);
     const budget = scoutRestBudget(rest);

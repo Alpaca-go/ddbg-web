@@ -817,7 +817,7 @@ export function playHeroSkill(
     target: skillTargetView(target, battle),
     light: battle.light,
     targetAreaLower: elevations[actorArea.elevation] > elevations[targetArea.elevation],
-    targetInActorArea: target.side === "hero" && sameArea,
+    targetInActorArea: target.side === "hero" && target.id !== actor.id && sameArea,
     heroesBesideActor: nearby(actor.areaId),
     untargetedHeroesBesideTarget: sameArea ? [] : nearby(target.areaId),
     guardedEnemyOmitted: skillIgnoresGuard(skill)
@@ -1050,7 +1050,7 @@ export function playHeroSkill(
   return recordEncounterSkill(
     chained,
     skillEvent,
-    usesSwinePrinceRoomSetup(state)
+    chained !== result || usesSwinePrinceRoomSetup(state)
       ? newlyDefeatedIds(battle, chained.state.battle!.entities)
       : casualtyIds,
   );
@@ -1155,8 +1155,9 @@ export function resolveSkillStress(
   targetId: string,
   result: HeroSkillResolution,
   selfTarget: boolean,
-  critRecoveryDeferred = false,
+  _critRecoveryDeferred = false,
 ): number | undefined {
+  void _critRecoveryDeferred;
   let stress = entity.stress;
   if (entity.id === actorId) stress = result.actorStress ?? stress;
   if (entity.id === targetId && entity.id !== actorId) stress = result.targetStress ?? stress;
@@ -1167,8 +1168,7 @@ export function resolveSkillStress(
         10,
         (result.actorStress ?? entity.stress) +
           (result.targetStress ?? entity.stress) -
-          entity.stress +
-          (result.outcome === "crit" && !critRecoveryDeferred ? 1 : 0),
+          entity.stress,
       ),
     );
   const nearby = [

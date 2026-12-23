@@ -212,13 +212,14 @@ export const savedCommandSchema = z.union([
   commandObject({
     type: z.literal("useHamletSkill"),
     ...actor,
-    skill: z.enum(["experimentalVapours", "darkRitual"]),
+    skill: z.enum(["experimentalVapours", "darkRitual", "everyRoseHasItsThorn", "fieldDressing"]),
     targetId: id,
   }),
   commandObject({
     type: z.literal("useHamletSkill"),
     ...actor,
     skill: z.enum([
+      "cleanGuns",
       "intimidate",
       "sharpenSpear",
       "zealousSpeech",
@@ -226,7 +227,13 @@ export const savedCommandSchema = z.union([
       "chant",
       "scoutAhead",
       "pilfer",
+      "psycheUp",
+      "angerManagement",
     ]),
+  }),
+  commandObject({
+    type: z.literal("passHamletDay"),
+    ...actor,
   }),
   noPayload,
   commandObject({

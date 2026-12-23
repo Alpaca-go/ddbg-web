@@ -3,8 +3,11 @@ import { InfectedOakAction } from "./infected-oak-action";
 import { useState } from "react";
 import {
   ABOMINATION_DOUBLE_FACED_SKILL_IDS,
+  encounterForcesRetreatAfterRound,
   heroSkillUsesSelfTarget,
   heroMovePathLimit,
+  isBossQuestId,
+  readFinalFormSequence,
   readPrintedTargets,
   PROVISION_EFFECTS,
   HERO_SKILL_TRINKET_IDS,
@@ -83,13 +86,27 @@ export function BattleView({
     : (livingHeroes[0]?.id ?? "");
   const roomTileId = resolveBattleRoomTileId(game, battle.roomName ?? displayData.tileName);
   const turn = battle.encounter?.turn;
+  const finalSequence = readFinalFormSequence(game);
+  const bossQuestActive = Boolean(
+    finalSequence ||
+    (game.dungeon?.questDistribution?.questId &&
+      isBossQuestId(game.dungeon.questDistribution.questId)),
+  );
   const step = game.dungeon?.campaignFailure
-    ? { label: "战役失败", hint: "驿站等待英雄不足，无法补齐队伍。" }
+    ? {
+        label: "战役失败",
+        hint:
+          game.dungeon.campaignFailure === "bossQuestHeroesDefeated"
+            ? "Boss 任务英雄全灭，战役结束。"
+            : "驿站等待英雄不足，无法补齐队伍。",
+      }
     : layout === "dungeon" && turn?.type === "halted"
       ? turn.reason === "heroesDefeated"
         ? {
             label: "英雄全灭",
-            hint: "先处置死者饰品，再点击「结算英雄全灭」检查驿站人数。",
+            hint: bossQuestActive
+              ? "先处置死者饰品，再点击「结算英雄全灭」结束战役。"
+              : "先处置死者饰品，再点击「结算英雄全灭」检查驿站人数。",
           }
         : { label: "双方全灭", hint: "单场停止，无胜利或撤退奖励；保留双方全灭停点。" }
       : battleStep(battle);
@@ -289,11 +306,22 @@ export function BattleView({
             {!formal && "真实房间部署 · 每名英雄装备三个 I 级技能；战后保留状态与补给。"}
             {(turn?.type === "finished" ||
               (turn?.type === "halted" && turn.reason === "heroesDefeated")) &&
-              !game.dungeon?.campaignFailure && (
-                <button onClick={() => send({ type: "finishDungeonBattle" })}>
-                  {turn.type === "halted" ? "结算英雄全灭" : "返回地牢地图"}
+              !game.dungeon?.campaignFailure &&
+              (finalSequence?.progress.status === "awaitingDeployment" ? (
+                <button onClick={() => send({ type: "deployFinalBattleForm", startBattle: true })}>
+                  部署并迎战下一形态
                 </button>
-              )}
+              ) : (
+                <button onClick={() => send({ type: "finishDungeonBattle" })}>
+                  {turn.type === "halted"
+                    ? "结算英雄全灭"
+                    : finalSequence?.progress.status === "fighting"
+                      ? finalSequence.current?.id === "heartOfDarkness"
+                        ? "确认最终战胜利"
+                        : "确认击败当前形态"
+                      : "返回地牢地图"}
+                </button>
+              ))}
           </p>
         )}
       {layout !== "dungeon" && (
@@ -321,7 +349,11 @@ export function BattleView({
         {battle.infectedOakDisinfected && (
           <span data-testid="infected-oak-completed">本场橡树已消毒</span>
         )}
-        <span>第 {battle.encounter?.round ?? "—"} 轮 / 4</span>
+        <span>
+          {encounterForcesRetreatAfterRound(game, 4)
+            ? `第 ${battle.encounter?.round ?? "—"} 轮 / 4`
+            : `第 ${battle.encounter?.round ?? "—"} 轮`}
+        </span>
         <span>光照 {battle.light}</span>
         <strong data-testid="turn-status">{turnText}</strong>
         {frozen && (
@@ -438,6 +470,7 @@ export function BattleView({
             </button>
           )}
           {game.dungeon &&
+            !game.dungeon.finalFormSequence &&
             battle.entities.some(
               (h) =>
                 h.side === "hero" &&

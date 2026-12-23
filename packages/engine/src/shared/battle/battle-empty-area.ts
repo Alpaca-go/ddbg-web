@@ -8,7 +8,11 @@ import {
   newlyDefeatedIds,
   recordEncounterSkill,
 } from "../dungeon/encounter";
-import { hasHeroSkillRoll, resolveHeroSkillEmptyAreaEffects } from "../../core/heroes/hero-skill";
+import {
+  hasHeroSkillRoll,
+  resolveHeroSkillEmptyAreaEffects,
+  skillIgnoresGuard,
+} from "../../core/heroes/hero-skill";
 import { resolveShuffle } from "../core/shuffle";
 import type { ShuffleIntent } from "../core/shuffle";
 import type { ApplyResult, GameState, HeroSkillEmptyAreaResolvedEvent } from "../core/command";
@@ -49,11 +53,14 @@ export function playHeroSkillEmptyArea(
     return rejectBattleCommand(state, "空区域须与使用者连通");
   const heights = { low: 0, normal: 1, high: 2 };
   const combat = {
-    actor,
+    actor:
+      actor.hero === "ABOMINATION" && !actor.form ? { ...actor, form: "human" as const } : actor,
     light: battle.light,
     areaDistance,
     targetAreaLower: heights[actorArea.elevation] > heights[area.elevation],
-    guardedEnemyOmitted: battle.entities.some((e) => !e.dead && e.side === "monster" && e.guard),
+    guardedEnemyOmitted: skillIgnoresGuard(skill)
+      ? false
+      : battle.entities.some((e) => !e.dead && e.side === "monster" && e.guard),
   };
   const probe = resolveHeroSkillEmptyAreaEffects(skill, combat, 1);
   if (

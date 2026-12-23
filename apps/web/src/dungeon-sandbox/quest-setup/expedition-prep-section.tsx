@@ -12,6 +12,7 @@ export function ExpeditionPrepSection({
   error,
   embarking,
   drawControls,
+  seedControls,
   awaitingDraw = false,
 }: {
   readonly quests: readonly QuestCardOption[];
@@ -22,6 +23,7 @@ export function ExpeditionPrepSection({
   readonly error: string;
   readonly embarking: boolean;
   readonly drawControls?: ReactNode;
+  readonly seedControls?: ReactNode;
   readonly awaitingDraw?: boolean;
 }) {
   return (
@@ -34,6 +36,7 @@ export function ExpeditionPrepSection({
         </div>
       </header>
       {drawControls}
+      {seedControls}
       {!awaitingDraw && (
         <QuestCardField quests={quests} questId={questId} onQuestIdChange={onQuestIdChange} />
       )}

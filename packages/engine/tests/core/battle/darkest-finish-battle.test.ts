@@ -132,23 +132,15 @@ describe("最暗 finishDungeonBattle", () => {
     }
   });
   it.each(quests)(
-    "%s：普通房胜利 → ready、清 ordinaryDeployment、遭遇牌入弃且 26 守恒",
+    "%s：普通房胜利 → ready、清 ordinaryDeployment、遭遇牌洗回怪物牌堆且 26 守恒",
     (questId) => {
       const before = startedOrdinary(questId);
-      const deploymentIds = before.dungeon!.darkest!.ordinaryDeployment!.monsters.map(
-        (monster) => monster.instanceId,
-      );
-      const remainingBefore = [...(before.dungeon!.darkest!.monsterDeckRemaining ?? [])];
-      const discardedBefore = before.dungeon!.darkest!.monsterDeckDiscarded ?? [];
       const finished = ok(terminalVictory(before), { type: "finishDungeonBattle" }).state;
       expect(finished.battle).toBeUndefined();
       expect(finished.dungeon!.phase).toBe("ready");
       expect(finished.dungeon!.darkest!.ordinaryDeployment).toBeUndefined();
-      expect(finished.dungeon!.darkest!.monsterDeckRemaining).toEqual(remainingBefore);
-      expect(finished.dungeon!.darkest!.monsterDeckDiscarded).toEqual([
-        ...discardedBefore,
-        ...deploymentIds,
-      ]);
+      expect(finished.dungeon!.darkest!.monsterDeckDiscarded).toEqual([]);
+      expect(finished.dungeon!.darkest!.monsterDeckRemaining).toHaveLength(26);
       const ids = [
         ...(finished.dungeon!.darkest!.monsterDeckRemaining ?? []),
         ...(finished.dungeon!.darkest!.monsterDeckDiscarded ?? []),
@@ -158,20 +150,14 @@ describe("最暗 finishDungeonBattle", () => {
     },
   );
 
-  it("普通房撤退：遭遇牌回到余牌、mustLeaveRoomId", () => {
+  it("普通房撤退：遭遇牌洗回怪物牌堆、mustLeaveRoomId", () => {
     const before = startedOrdinary("quest:p016");
-    const deploymentIds = before.dungeon!.darkest!.ordinaryDeployment!.monsters.map(
-      (monster) => monster.instanceId,
-    );
-    const remainingBefore = [...(before.dungeon!.darkest!.monsterDeckRemaining ?? [])];
     const finished = ok(terminalRetreat(before), { type: "finishDungeonBattle" }).state;
     expect(finished.dungeon!.phase).toBe("ready");
     expect(finished.dungeon!.mustLeaveRoomId).toBe(finished.dungeon!.position);
     expect(finished.dungeon!.darkest!.ordinaryDeployment).toBeUndefined();
-    expect(finished.dungeon!.darkest!.monsterDeckRemaining).toEqual([
-      ...remainingBefore,
-      ...deploymentIds,
-    ]);
+    expect(finished.dungeon!.darkest!.monsterDeckDiscarded).toEqual([]);
+    expect(finished.dungeon!.darkest!.monsterDeckRemaining).toHaveLength(26);
   });
 
   it.each(quests)(

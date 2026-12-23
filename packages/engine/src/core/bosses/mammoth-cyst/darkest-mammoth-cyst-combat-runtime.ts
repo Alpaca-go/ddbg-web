@@ -9,6 +9,7 @@ import {
 } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { insertSummonInitiative, planSummonCrowding } from "../../../shared/core/summon-crowding";
+import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import { finishTurn } from "../../../shared/dungeon/encounter";
 import type { SkillStance } from "../../heroes/hero-skill";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
@@ -116,10 +117,44 @@ function readMonsterDodge(card: MonsterCardView & { readonly dodge?: number }): 
   return Number.isSafeInteger(printed) && printed! >= 0 ? printed! : undefined;
 }
 
-function whiteCellStalkInPlay(battle: BattleState): boolean {
+export function whiteCellStalkInPlay(battle: BattleState): boolean {
   return livingMonsters(battle).some(
     (entity) => entity.monsterCardId === MAMMOTH_CYST_WHITE_CELL_SUMMON_CARD_ID,
   );
+}
+
+export function clearMammothCystCompanions(result: ApplyResult, ids: readonly string[]) {
+  const { state } = result;
+  const battle = state.battle!;
+  if (
+    state.legacyDarkestMidBossResolution ||
+    !isMammothCystMidBossBattle(state) ||
+    !battle.entities.some(
+      (entity) =>
+        entity.side === "monster" &&
+        entity.monsterCardId === MAMMOTH_CYST.id &&
+        entity.dead &&
+        ids.includes(entity.id),
+    )
+  )
+    return { result, ids };
+  const companions = livingMonsters(battle);
+  if (!companions.length) return { result, ids };
+  return {
+    ids: [...ids, ...companions.map((entity) => entity.id)],
+    result: {
+      ...result,
+      state: {
+        ...state,
+        battle: {
+          ...battle,
+          entities: battle.entities.map((entity) =>
+            companions.includes(entity) ? { ...entity, dead: true } : entity,
+          ),
+        },
+      },
+    },
+  };
 }
 
 /** boss_ability:p030：场上无 White Cell Stalk 时召唤一只，代替本回合 Skill。 */
@@ -165,6 +200,7 @@ export function applyMammothCystSummonWhiteCell(state: GameState, actorId: strin
     areaId: battle.monsterStanceAreas?.[stance] ?? DARKEST_MID_BOSS_MONSTER_STANCE_AREAS[stance],
     stance,
     stanceSlots: meta.stanceSlots,
+    ...(monsterShuffleResist(card) ? { shuffleResist: true } : {}),
     wounds: 0,
     skillIds: [],
     guard: false,

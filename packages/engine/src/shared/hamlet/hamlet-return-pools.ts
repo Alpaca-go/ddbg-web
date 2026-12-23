@@ -6,6 +6,7 @@ import { trinketPoolProblem } from "../trinkets/trinket-acquisition";
 import { createLootState } from "../trinkets/loot";
 import { dungeonCurioCatalogValid } from "../dungeon/dungeon-curio-catalog";
 import {
+  readDungeonExpeditionRegion,
   readExpeditionRoomRegion,
   expeditionRoomCatalogParses,
   ordinaryRoomCardsInCatalog,
@@ -33,6 +34,11 @@ export function recoverHamletPools(d: DungeonState, seed: number) {
     rooms.active ||
     !dungeonCurioCatalogValid(d) ||
     !restingMonsterPoolValid(d) ||
+    (d.darkest !== undefined &&
+      (d.darkest.monsterDeck.length !== 26 ||
+        new Set(d.darkest.monsterDeck).size !== 26 ||
+        Boolean(d.darkest.ordinaryDeployment) ||
+        Boolean(d.darkest.bossDeployment))) ||
     !expeditionRoomCatalogParses(rooms.cards, readExpeditionRoomRegion(d))
   )
     return refuse("回村需要完整牌池且所有获得/房间效果已完成");
@@ -40,15 +46,22 @@ export function recoverHamletPools(d: DungeonState, seed: number) {
     conditionPoolProblem(conditions, d.heroes) ?? trinketPoolProblem(trinkets, d.heroes);
   if (problem) return refuse(problem);
   const roomRegion = readExpeditionRoomRegion(d);
+  const isDarkest = readDungeonExpeditionRegion(d) === "darkestDungeon";
   const region = roomRegion;
-  const roomIds = ordinaryRoomCardsInCatalog(rooms.cards, roomRegion).map((c) => c.id);
+  const roomIds = isDarkest
+    ? rooms.cards.filter((c) => c.location === "darkestDungeon" && !c.boss).map((c) => c.id)
+    : ordinaryRoomCardsInCatalog(rooms.cards, roomRegion).map((c) => c.id);
   const conserved = (all: readonly string[], parts: readonly string[]) =>
     parts.length === all.length &&
     new Set(parts).size === all.length &&
     parts.every((id) => all.includes(id));
   // 旁置目标房不进洗牌堆，但仍在九张遗迹目录里；回收时把旁置牌补回守恒等式。
   const asides = readSetAsideRoomCardIds(d);
-  const deck = rooms.deck ?? expeditionRoomDeckWithoutSetAside(rooms.cards, roomRegion, asides);
+  const deck =
+    rooms.deck ??
+    (isDarkest
+      ? roomIds.filter((id) => !asides.includes(id))
+      : expeditionRoomDeckWithoutSetAside(rooms.cards, roomRegion, asides));
   const pool = [...(deck ?? roomIds), ...(rooms.discard ?? []), ...asides];
   const poolConserved =
     pool.length === new Set(pool).size && pool.every((id) => roomIds.includes(id));
@@ -57,9 +70,11 @@ export function recoverHamletPools(d: DungeonState, seed: number) {
       curio.cards.map((c) => c.id),
       [...(curio.deck ?? curio.cards.map((c) => c.id)), ...curio.discard],
     ) ||
-    (region === "ruins"
-      ? !conserved(roomIds, pool)
-      : pool.length !== roomIds.length || !poolConserved)
+    (isDarkest
+      ? roomIds.length !== 8 || !conserved(roomIds, pool)
+      : region === "ruins"
+        ? !conserved(roomIds, pool)
+        : pool.length !== roomIds.length || !poolConserved)
   )
     return refuse("Curio或地点房间牌池不守恒，未回收");
   const tokens = createLootState().available;
@@ -147,7 +162,11 @@ export function recoverHamletPools(d: DungeonState, seed: number) {
     conditions.diseaseDiscard,
     conditions.diseases.filter((c) => !holders.some((h) => h.diseaseId === c.id)).map((c) => c.id),
   );
-  const roomDeck = recycle(rooms.deck, rooms.discard ?? [], region === "ruins" ? roomIds : pool);
+  const roomDeck = recycle(
+    rooms.deck,
+    rooms.discard ?? [],
+    isDarkest || region === "ruins" ? roomIds : pool,
+  );
   // 旁置目标房在回村后放回洗牌堆，下一任务出征时再摘掉。
   const groundedDeck =
     roomDeck === null || roomDeck === undefined

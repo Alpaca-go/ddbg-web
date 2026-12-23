@@ -221,11 +221,22 @@ export function ScoutingNavigationButtons({
   readonly dispatch: DungeonViewProps["dispatch"];
 }) {
   const d = game.dungeon!;
+  const hasUnrevealedAdjacent = d.layout.edges.some(([a, b]) => {
+    const nextId = a === d.position ? b : b === d.position ? a : null;
+    return nextId ? d.rooms.find((r) => r.id === nextId)?.revealed === false : false;
+  });
+  const scoutRedundant = Boolean(d.scoutBonus && !hasUnrevealedAdjacent);
   return (
     <>
       {!(questId === "quest:warrens:p014" && d.warrensLevelThreeQuests) && (
         <button
-          disabled={!!pendingChoice || d.phase !== "ready" || d.mustLeaveRoomId === d.position}
+          disabled={
+            !!pendingChoice ||
+            d.phase !== "ready" ||
+            d.mustLeaveRoomId === d.position ||
+            scoutRedundant
+          }
+          title={scoutRedundant ? "当前房间已侦察且已享有下次探索减骰，无需重复侦察" : undefined}
           onClick={() => dispatch({ type: "scoutDungeon" })}
         >
           侦察

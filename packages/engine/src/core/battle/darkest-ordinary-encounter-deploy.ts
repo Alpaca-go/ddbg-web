@@ -10,7 +10,7 @@ import type { DarkestMonsterPoolFile } from "../../../../data/src/core/monsters/
 import type { MonsterCardView } from "../../shared/core/monster-skill";
 import { skillBelongsToFormalHero } from "../../shared/core/formal-roster-catalog";
 import { questHeroSkillCount } from "../heroes/hero-loadout";
-import { ownedHeroSkills } from "../heroes/hero-loadout";
+import { ownsBossLoadout } from "../bosses/hero-deploy";
 import { statusProjection } from "../../shared/core/status";
 import type { SpawnPlacement } from "../../shared/core/spawn";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
@@ -127,7 +127,7 @@ function buildHeroEntities(
           ![1, 2, 3].includes(skill.level) ||
           skill.verification.unverified,
       ) ||
-      !ownedHeroSkills(hero, d.battleCatalog!)
+      !ownsBossLoadout(hero, d.battleCatalog!)
     )
       return refuse(`${hero.id} 缺少获批属性或有效装备技能，不能进入最暗普通遭遇`);
     heroes.push({

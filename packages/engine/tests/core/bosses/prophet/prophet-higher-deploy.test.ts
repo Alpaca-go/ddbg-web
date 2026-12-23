@@ -59,7 +59,7 @@ it.each([2, 3] as const)(
         monsterCardId: row.card,
         areaId: "E",
         stance: "aggressive",
-        stanceSlots: 1,
+        stanceSlots: 2,
         life: level === 2 ? 106 : 151,
       },
     ]);

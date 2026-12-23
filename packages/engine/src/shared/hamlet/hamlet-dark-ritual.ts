@@ -5,7 +5,7 @@ import { rejectBattleCommand } from "../battle/battle";
 import { resolveHeroHealth } from "../../core/heroes/hero-health";
 import { passiveHeal } from "../core/passive";
 import { applyPassiveHero, applyPassiveStatus } from "../core/passive-runtime";
-import { finishHamletAction } from "./hamlet-actions";
+import { finishHamletAction, readHeroBuffDefence } from "./hamlet-actions";
 import { resolveDungeonPressure } from "../dungeon/dungeon-pressure";
 import { statusProjection } from "../core/status";
 
@@ -60,7 +60,7 @@ export function useDarkRitual(state: GameState, actor: Hero, targetId: string): 
   const row = reviewed[actor.heroStatId as keyof typeof reviewed];
   const target = d.heroes.find((h) => h.id === targetId);
   const targetStat = d.battleCatalog?.heroStats.find((s) => s.id === target?.heroStatId);
-  const buff = targetStat?.rules?.buffDefence;
+  const buff = readHeroBuffDefence(targetStat);
   if (
     !row ||
     !actor.attributesVerified ||
@@ -77,10 +77,7 @@ export function useDarkRitual(state: GameState, actor: Hero, targetId: string): 
     !Number.isSafeInteger(target.wounds) ||
     target.wounds! < 0 ||
     target.wounds! > target.life! ||
-    !buff ||
-    buff.source !== "print_front" ||
-    typeof buff.resistant !== "boolean" ||
-    typeof buff.immune !== "boolean"
+    !buff
   )
     return rejectBattleCommand(
       state,

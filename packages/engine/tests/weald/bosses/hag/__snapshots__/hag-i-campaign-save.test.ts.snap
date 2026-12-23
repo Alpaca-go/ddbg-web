@@ -170,6 +170,7 @@ exports[`地点战役 seed 6／既有替补流程 true／追加技能 false：�
     "Experimental Vapours：hero-3治疗4、移除疾病、压力+3",
     "Experimental Vapours：replacement-1治疗4、移除疾病、压力+3",
     "Experimental Vapours：replacement-6治疗4、移除疾病、压力+3",
+    "空过当天（不访问建筑、不使用村庄技能）",
   ],
 }
 `;

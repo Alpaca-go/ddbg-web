@@ -13,6 +13,35 @@ export function isSmallMonster(battle: BattleState, entity: BattleEntity): boole
   );
 }
 
+/** 英雄最后一次行动移入超容区前，预检是否存在至少一只可合法挤到相邻区的 Small。 */
+export function canDisplaceSmallForHeroEntry(
+  b: BattleState,
+  actorId: string,
+  targetAreaId: string,
+): boolean {
+  const area = b.areas.find((a) => a.id === targetAreaId);
+  if (!area || area.capacity === undefined) return false;
+  const living = b.entities.filter((e) => !e.dead && e.id !== actorId);
+  const slots = (e: BattleEntity) => (e.side === "hero" ? 1 : e.stanceSlots!);
+  const occupancy = (id: string) =>
+    living.filter((e) => e.areaId === id).reduce((n, e) => n + slots(e), 0) +
+    (id === targetAreaId ? 1 : 0);
+  if (occupancy(area.id) <= area.capacity) return true;
+  const small = living.filter((e) => e.areaId === area.id && isSmallMonster(b, e));
+  return small.some(
+    (e) =>
+      occupancy(area.id) - slots(e) <= area.capacity! &&
+      area.adjacent.some((id) => {
+        const adjacent = b.areas.find((a) => a.id === id);
+        return (
+          adjacent?.capacity !== undefined &&
+          occupancy(id) + slots(e) <= adjacent.capacity &&
+          shriekerINestAllowsEntry(b.entities, e, id)
+        );
+      }),
+  );
+}
+
 /** 英雄结束回合时挤出一只 Small；方向待选期间不重复扣行动或结算 Cornered。 */
 export function displaceSmallForHero(
   state: GameState,

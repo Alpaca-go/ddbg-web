@@ -96,7 +96,7 @@ export function completeDungeonDarkRoom(state: GameState): ApplyResult {
     active.completed ||
     active.roomId !== d.position ||
     d.phase !== "awaitingRoom" ||
-    d.heroes.some((h) => h.stress === 10 && !h.dead)
+    (!d.heroes.some((h) => h.dead) && d.heroes.some((h) => h.stress === 10))
   )
     return refuse(state, "Dark 房间续接状态无效，保持停点");
   return finish(
