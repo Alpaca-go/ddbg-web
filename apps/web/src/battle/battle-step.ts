@@ -144,12 +144,25 @@ export function battleStep(battle: BattleState): { readonly label: string; reado
       : { label: "英雄行动", hint: "在行动面板选择移动、交互、换姿态或使用技能。" };
   if (turn.type === "monster") {
     const cardId = battle.entities.find((e) => e.id === turn.actorId)?.monsterCardId;
-    if (cardId === "monster_medium:weald:p020" && !battle.monsterAction)
+    if (
+      [
+        "monster_medium:weald:p020",
+        "monster_medium:weald:p021",
+        "monster_medium:weald:p022",
+      ].includes(cardId ?? "") &&
+      !battle.monsterAction
+    )
       return {
         label: "Pounder 行动",
         hint: "点击「怪物选招与选目标」：缺少 Matchman 时增援，否则结束行动；炮击由 Matchman 触发。",
       };
-    if (cardId === "monster_medium:weald:p023")
+    if (
+      [
+        "monster_medium:weald:p023",
+        "monster_medium:weald:p024",
+        "monster_medium:weald:p025",
+      ].includes(cardId ?? "")
+    )
       return !battle.monsterAction
         ? { label: "Matchman 选择目标", hint: "点击「怪物选招与选目标」，锁定 Pounder。" }
         : battle.monsterAction.positioned

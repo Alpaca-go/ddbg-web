@@ -2,6 +2,9 @@ import monsterSource from "../../../../data/normalized/corebox/monster_pool.json
 import trinketSource from "../../../../data/normalized/corebox/trinket.json";
 import {
   basicQuests,
+  CURRENT_WARRENS_LEVEL_ONE_QUESTS,
+  CURRENT_WARRENS_LEVEL_THREE_QUESTS,
+  CURRENT_WARRENS_LEVEL_TWO_QUESTS,
   formalWarrensLevelOneQuestIds,
   type WarrensLevelOneQuestVersion,
   type WarrensLevelTwoQuestVersion,
@@ -222,6 +225,17 @@ export function buildLocationActTransitionPlan(
         : []),
       ...questIdsForLocationDeck("weald", toLevel, packs, higherTasks),
       ...questIdsForLocationDeck("cove", toLevel, packs),
+      ...(packs.includes("warrens")
+        ? questIdsForLocationDeck(
+            "warrens",
+            toLevel,
+            packs,
+            undefined,
+            campaign.warrensLevelOneQuests ?? CURRENT_WARRENS_LEVEL_ONE_QUESTS,
+            campaign.warrensLevelTwoQuests ?? CURRENT_WARRENS_LEVEL_TWO_QUESTS,
+            CURRENT_WARRENS_LEVEL_THREE_QUESTS,
+          )
+        : []),
     ],
     retainExistingMonsterInstances: true as const,
     addedMonsterInstances: higherMonsters.map((m) => ({

@@ -10,6 +10,7 @@ import { vvulfIContent } from "../../../../data/src/warrens/bosses/vvulf/vvulf";
 import { warrensRoomTileGeometryFileSchema } from "../../../../data/src/warrens/tiles/room-tile-geometry";
 import { finishDeployedBossBattle } from "../../core/bosses/boss-finish";
 import { buildBossHeroEntities } from "../../core/bosses/hero-deploy";
+import { monsterShuffleResist } from "../../shared/core/monster-defence";
 import {
   FACE_THE_THREAT_QUEST_ID,
   resolveBossScriptIdForQuest,
@@ -293,6 +294,7 @@ function deployWarrensBossBattle(
           skillIds: [],
           guard: false,
           dead: false,
+          shuffleResist: monsterShuffleResist(card),
           bleed: [],
           blight: [],
         },

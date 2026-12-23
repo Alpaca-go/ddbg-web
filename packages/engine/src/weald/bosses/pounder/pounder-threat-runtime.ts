@@ -102,7 +102,7 @@ export function readPounderThreatContext(state: GameState) {
     !d.wealdHigherBosses ||
     (level !== 2 && level !== 3) ||
     !d.contentPacks?.includes("weald") ||
-    !["standard", "radiant"].includes(d.mode)
+    !["standard", "radiant", "stygian"].includes(d.mode)
   )
     return null;
   const context = pounderContextForLevel(level);

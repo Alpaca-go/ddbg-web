@@ -8,6 +8,7 @@ import { insertMonsterInitiative } from "../../../core/bosses/monster-initiative
 import { resolveWealdSummonAreaPlacement } from "../../monsters/monster-summon";
 import { WEALD_POUNDER_I_CONTENT as content } from "./pounder-i-content";
 import { createPounderIEntity } from "./pounder-i-projection";
+import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import { readPounderRuntimeContext } from "./pounder-shared";
 
 /** 核心盒 I 级 Brigand 系列怪物卡 ID（由 pounder-i-content.test.ts 守卫不与核心目录漂移）。 */
@@ -186,6 +187,7 @@ function summonEntity(
     bleed: [],
     blight: [],
     statusStacks: [],
+    shuffleResist: monsterShuffleResist(fusilier),
   };
 }
 

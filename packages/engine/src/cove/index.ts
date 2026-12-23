@@ -4,7 +4,7 @@ import { registerDungeonBattlePackHooks } from "../shared/core/dungeon-battle-pa
 import type { CoveRoomTileGeometry } from "../../../data/src/cove/tiles/room-tile-geometry";
 import { applyCoveBattleSetup, coveBattleCreationEnabled } from "./battle/dungeon-battle-setup";
 import { finishActiveCoveBossBattle } from "./bosses/boss-deploy";
-import { covePackSelected } from "./mechanics";
+import { covePackSelected, rejectIfCoveZeroCapacityEndTurn } from "./mechanics";
 import { isCoveLocalBattleMonster, prepareCoveForcedBattleCatalog } from "./quests/forced-monsters";
 import { applyCoveQuestBattleAreaMarkers } from "./quests/quest-area-markers";
 import { coveConsumeSetAsideAfterEncounter } from "./quests/set-aside";
@@ -70,6 +70,58 @@ export function registerCovePackHooks(): void {
       applyCoveBossBattleStartAfterLoot(state, battle, command.coveShanties),
     onTurnStartAfterStatus: beginHeroTurnCoveDeepPool,
     onFinishTurnEarly: resolveCoveRoomTurnEnd,
+    rejectFinishTurn: rejectIfCoveZeroCapacityEndTurn,
+    clearCompanionCasualties: (result, ids) => {
+      const battle = result.state.battle;
+      if (!battle) return { result, ids };
+      const coveBossIds = new Set([
+        "monster_large:cove:p003",
+        "monster_large:cove:p004",
+        "monster_large:cove:p005",
+        "monster_large:cove:p006",
+        "monster_large:cove:p007",
+        "monster_large:cove:p008",
+        "monster_large:cove:p009",
+        "monster_large:cove:p010",
+        "monster_large:cove:p011",
+      ]);
+      const defeatedBoss = battle.entities.find(
+        (e) =>
+          e.side === "monster" &&
+          e.dead &&
+          ids.includes(e.id) &&
+          e.monsterCardId &&
+          coveBossIds.has(e.monsterCardId),
+      );
+      if (!defeatedBoss) return { result, ids };
+      const companions = battle.entities.filter(
+        (e) => e.side === "monster" && !e.dead && e.id !== defeatedBoss.id,
+      );
+      if (!companions.length) return { result, ids };
+      const removedIds = companions.map((e) => e.id);
+      return {
+        ids: [...ids, ...removedIds],
+        result: {
+          ...result,
+          state: {
+            ...result.state,
+            battle: {
+              ...battle,
+              entities: battle.entities.map((e) =>
+                removedIds.includes(e.id) ? { ...e, dead: true } : e,
+              ),
+            },
+          },
+          events: [
+            ...result.events,
+            {
+              type: "dungeonUpdated" as const,
+              message: "Cove Boss 被击败，立即移除场上其余随从怪物",
+            },
+          ],
+        },
+      };
+    },
     afterEndTurnAreaHeal: withCoveEchoAfterBattleUpdate,
     recordTurnActionCount: (state, actor) =>
       recordCoveDrownedCrewTurn(bumpSirenActionRoundCount(state, actor.id), actor),

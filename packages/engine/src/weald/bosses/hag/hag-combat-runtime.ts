@@ -1,4 +1,5 @@
 import { readHagRuntimeContext } from "./hag-shared";
+import { stygianBossCritApplies } from "../../../core/bosses/stygian-boss-crit";
 import { buildHagICombatCatalog } from "./hag-i-projection";
 import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import {
@@ -487,6 +488,7 @@ export function applyHagIBoil(state: GameState, actorId: string): ApplyResult {
       target: skillTargetView(captiveView, b),
       areaDistance: 0,
       light: b.light,
+      stygianBossCrit: stygianBossCritApplies(state.dungeon?.mode, card.id),
     },
     roll,
   );

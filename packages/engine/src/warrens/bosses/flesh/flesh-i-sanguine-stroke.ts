@@ -1,4 +1,5 @@
 import { resolveMonsterAttackEffects } from "../../../core/heroes/hero-skill";
+import { warrensStygianBossCritBonus } from "../../../core/bosses/stygian-boss-crit";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
 import type { BattleEntity } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
@@ -48,6 +49,7 @@ export function prepareFleshHeartAction(
       target,
       areaDistance: 0,
       light: battle.light,
+      questMonsterCritBonus: warrensStygianBossCritBonus(state.dungeon, actor.monsterCardId!),
     },
     roll,
   );

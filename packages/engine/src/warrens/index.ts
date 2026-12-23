@@ -159,7 +159,50 @@ export function registerWarrensPackHooks(): void {
       transferDrumsOfDoomGuard(replaceCarrionInfestationCasualties(result, ids), ids),
     clearCompanionCasualties: (result, ids) => {
       const flesh = settleFleshIOneBodyCasualties(result, ids);
-      return clearVvulfCompanions(flesh.result, flesh.ids);
+      const vvulf = clearVvulfCompanions(flesh.result, flesh.ids);
+      const battle = vvulf.result.state.battle;
+      if (!battle) return vvulf;
+      const swinePrinceIds = new Set([
+        "monster_large:warrens:p005",
+        "monster_large:warrens:p006",
+        "monster_large:warrens:p007",
+      ]);
+      const defeatedPrince = battle.entities.find(
+        (e) =>
+          e.side === "monster" &&
+          e.dead &&
+          vvulf.ids.includes(e.id) &&
+          e.monsterCardId &&
+          swinePrinceIds.has(e.monsterCardId),
+      );
+      if (!defeatedPrince) return vvulf;
+      const companions = battle.entities.filter(
+        (e) => e.side === "monster" && !e.dead && e.id !== defeatedPrince.id,
+      );
+      if (!companions.length) return vvulf;
+      const removedIds = companions.map((e) => e.id);
+      return {
+        ids: [...vvulf.ids, ...removedIds],
+        result: {
+          ...vvulf.result,
+          state: {
+            ...vvulf.result.state,
+            battle: {
+              ...battle,
+              entities: battle.entities.map((e) =>
+                removedIds.includes(e.id) ? { ...e, dead: true } : e,
+              ),
+            },
+          },
+          events: [
+            ...vvulf.result.events,
+            {
+              type: "dungeonUpdated" as const,
+              message: "Swine Prince 被击败，立即移除 Wilbur",
+            },
+          ],
+        },
+      };
     },
     onTurnStartAfterStatus: (result, actorId) => {
       const drums = activateDrumsOfDoom(result, actorId);
