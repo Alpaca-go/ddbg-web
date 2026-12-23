@@ -194,7 +194,7 @@ export function HamletEventSection({
               </button>
             ))}
           </div>
-          <p>已开放全部村庄建筑服务、核心盒 11 名英雄的村庄技能，以及「空过当天」选项。</p>
+          <p>已开放全部村庄建筑服务、全部 18 名正式英雄的村庄技能，以及「空过当天」选项。</p>
         </>
       )}
       {d.hamlet.phase !== "eventBlocked" && !pendingChoice && d.battleCatalog && (

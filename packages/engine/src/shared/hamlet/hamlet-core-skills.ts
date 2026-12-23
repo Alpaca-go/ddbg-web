@@ -90,8 +90,11 @@ export function useEveryRoseHasItsThorn(
 }
 
 /**
- * Arbalest — Field Dressing：
- * 选定一名存活英雄并掷 1 颗 d10：1–3 治疗 4，4–8 治疗 2，9–10 压力 +2。
+ * Arbalest / Musketeer — Field Dressing：
+ * 选定一名存活英雄并掷 1 颗 d10：
+ * L1: 1–3 治疗 4，4–8 治疗 2，9–10 压力 +2；
+ * L2: 1–3 治疗 7，4–8 治疗 4，9–10 压力 +2；
+ * L3: 1–3 治疗 9，4–8 治疗 5，9–10 压力 +2。
  */
 export function useFieldDressing(state: GameState, actor: Hero, targetId: string): ApplyResult {
   const d = state.dungeon!;
@@ -101,7 +104,7 @@ export function useFieldDressing(state: GameState, actor: Hero, targetId: string
   if (
     !actor.attributesVerified ||
     !stat?.attributesVerified ||
-    stat.name !== "ARBALEST" ||
+    (stat.name !== "ARBALEST" && stat.name !== "MUSKETEER") ||
     ![1, 2, 3].includes(stat.level) ||
     actor.level !== stat.level ||
     !target ||
@@ -114,7 +117,7 @@ export function useFieldDressing(state: GameState, actor: Hero, targetId: string
     target.wounds! < 0 ||
     target.wounds! > target.life!
   ) {
-    return rejectBattleCommand(state, "Field Dressing 需要已核实弩手与存活目标英雄及 Life");
+    return rejectBattleCommand(state, "Field Dressing 需要已核实弩手/火枪手与存活目标英雄及 Life");
   }
   const rng = createRng(state.seed);
   for (let i = 0; i < d.cursor; i++) rng.next();
@@ -122,7 +125,13 @@ export function useFieldDressing(state: GameState, actor: Hero, targetId: string
   const nextCursor = d.cursor + 1;
 
   if (roll <= 8) {
-    const baseHeal = roll <= 3 ? 4 : 2;
+    const healTable = {
+      1: [4, 2],
+      2: [7, 4],
+      3: [9, 5],
+    } as const;
+    const [highHeal, lowHeal] = healTable[stat.level as 1 | 2 | 3];
+    const baseHeal = roll <= 3 ? highHeal : lowHeal;
     const amount = passiveHeal(target, healingTrinketReaction(d, actor.id, target.id, baseHeal));
     const health = resolveHeroHealth(
       { life: target.life!, wounds: target.wounds!, dead: false },

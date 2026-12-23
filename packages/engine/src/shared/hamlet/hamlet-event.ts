@@ -52,6 +52,15 @@ export type HamletEventState = {
   readonly nomadSold?: true;
   /** 堕落者 Psyche Up 每次村庄阶段限用一次。 */
   readonly abominationPsycheUpUsed?: true;
+  /** 古董商人 Trinket Scrounge 待选/待装备状态。 */
+  readonly trinketScrounge?: import("./hamlet-expansion-skills").HamletTrinketScroungeState;
+  /** 训犬师 Release the Hound：下一次出征抽取地牢板块时多抽 1 张并二选一。 */
+  readonly releaseTheHound?: true;
+  readonly releaseTheHoundChoice?: {
+    readonly questId: string;
+    readonly layoutIds: readonly string[];
+    readonly bossEdgeRooms: boolean;
+  };
   readonly guildUpgrades?: number;
   readonly remainingDays?: number;
   /** Labor Force：整个本次村庄准备期间不能访问，独立于每日看守人。 */

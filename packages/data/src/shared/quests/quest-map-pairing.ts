@@ -207,12 +207,10 @@ export function pickQuestMapLayoutId(
   return pickQuestMapLayout(quest, seed, cursor, layouts).id;
 }
 
-export function pickEmbarkQuestMapLayout(
+export function embarkQuestMapCandidates(
   quest: QuestMapPairingInput,
-  seed: number,
-  cursor = 0,
   layouts: readonly DungeonLayout[] = parsedLayouts,
-): DungeonLayout {
+): DungeonLayout[] {
   const embarkReady = compatibleQuestMapLayouts(quest, layouts).filter(
     (l) => layoutEmbarkBlocked(l) === null,
   );
@@ -220,9 +218,18 @@ export function pickEmbarkQuestMapLayout(
     throw new Error(`无可出征 QuestMap：${quest.id}（槽数和地点匹配的地图仍待核实或有未解释标记）`);
   }
   const confirmed = embarkReady.filter((l) => l.review === "confirmed");
-  const pool = (confirmed.length ? confirmed : embarkReady)
+  return (confirmed.length ? confirmed : embarkReady)
     .slice()
     .sort((a, b) => a.id.localeCompare(b.id));
+}
+
+export function pickEmbarkQuestMapLayout(
+  quest: QuestMapPairingInput,
+  seed: number,
+  cursor = 0,
+  layouts: readonly DungeonLayout[] = parsedLayouts,
+): DungeonLayout {
+  const pool = embarkQuestMapCandidates(quest, layouts);
   const idx = Math.abs(seed + cursor) % pool.length;
   return dungeonLayoutSchema.parse(pool[idx]!);
 }

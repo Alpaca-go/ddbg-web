@@ -128,7 +128,9 @@ import {
   offerNextQuest,
   chooseNextQuest,
   chooseHamletQuestDrawMode,
+  resolveReleaseTheHoundChoice,
 } from "../hamlet/hamlet-embark";
+import { resolveTrinketScroungeChoice } from "../hamlet/hamlet-expansion-skills";
 import { advanceCampaignLevel } from "../hamlet/hamlet-campaign";
 import { advanceRuinsAct } from "./advance-ruins-act";
 import { enterDarkestDungeon } from "../../core/quests/darkest-entry";
@@ -783,6 +785,14 @@ function dispatchCommand(
   if (command.type === "drawImminentThreatAfterActAdvance")
     return drawImminentThreatAfterActAdvance(state, command);
   if (command.type === "setActiveBossThreat") return setActiveBossThreat(state, command);
+  if (state.dungeon?.pending?.id.startsWith("hamlet-trinket-scrounge:"))
+    return command.type === "resolveChoice"
+      ? resolveTrinketScroungeChoice(state, command.choiceId, command.optionId)
+      : rejectBattleCommand(state, "请先完成 Trinket Scrounge 饰品选择");
+  if (state.dungeon?.pending?.id.startsWith("hamlet-release-hound:"))
+    return command.type === "resolveChoice"
+      ? resolveReleaseTheHoundChoice(state, command.choiceId, command.optionId)
+      : rejectBattleCommand(state, "请先完成 Release the Hound 地牢板块选择");
   if (state.dungeon?.pending?.id.startsWith("hamlet-guild:"))
     return command.type === "resolveChoice"
       ? chooseGuild(state, command.choiceId, command.optionId)

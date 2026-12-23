@@ -218,6 +218,13 @@ export const savedCommandSchema = z.union([
   commandObject({
     type: z.literal("useHamletSkill"),
     ...actor,
+    skill: z.literal("woundCare"),
+    woundCareMode: z.enum(["disease", "quirk", "stress", "heal"]),
+    quirkId: id.optional(),
+  }),
+  commandObject({
+    type: z.literal("useHamletSkill"),
+    ...actor,
     skill: z.enum([
       "cleanGuns",
       "intimidate",
@@ -229,6 +236,11 @@ export const savedCommandSchema = z.union([
       "pilfer",
       "psycheUp",
       "angerManagement",
+      "quarantine",
+      "snakeSkinAndEyes",
+      "lashesSolace",
+      "trinketScrounge",
+      "releaseTheHound",
     ]),
   }),
   commandObject({

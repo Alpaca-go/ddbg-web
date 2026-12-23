@@ -5,7 +5,10 @@ import {
   asQuestMapPairingQuest,
   basicQuests,
 } from "../../../../data/src/shared/quests/basic-quests";
-import { pickEmbarkQuestMapLayout } from "../../../../data/src/shared/quests/quest-map-pairing";
+import {
+  embarkQuestMapCandidates,
+  pickEmbarkQuestMapLayout,
+} from "../../../../data/src/shared/quests/quest-map-pairing";
 import { sandboxExpeditionEmbarkBlockReason } from "../../../../data/src/shared/quests/quest-map-pairing";
 import {
   executeHamletQuestDrawMode,
@@ -455,6 +458,38 @@ export function chooseHamletQuestDrawMode(
   );
 }
 
+export function resolveReleaseTheHoundChoice(
+  state: GameState,
+  choiceId: string,
+  optionId: string,
+): ApplyResult {
+  const d = state.dungeon;
+  const p = d?.pending;
+  const choice = d?.hamlet?.releaseTheHoundChoice;
+  if (
+    !d ||
+    !p ||
+    p.id !== choiceId ||
+    !p.id.startsWith("hamlet-release-hound:") ||
+    !choice ||
+    !choice.layoutIds.includes(optionId)
+  ) {
+    return rejectBattleCommand(state, "Release the Hound 板块选择无效");
+  }
+  const { releaseTheHound: _rth, releaseTheHoundChoice: _rthChoice, ...hamletRest } = d.hamlet!;
+  void _rth;
+  void _rthChoice;
+  const cleared: GameState = {
+    ...state,
+    dungeon: {
+      ...d,
+      pending: null,
+      hamlet: hamletRest,
+    },
+  };
+  return chooseNextQuestWithLayout(cleared, choice.questId, choice.bossEdgeRooms, optionId);
+}
+
 /** 选定任务后布置新地牢：保留战役资源，应用临时技能，游商陈列洗回，进入开局补给。 */
 export function chooseNextQuest(
   state: GameState,
@@ -477,6 +512,16 @@ export function chooseNextQuest(
     !d.nextQuestOffers.includes(optionId as BasicQuestId)
   )
     return rejectBattleCommand(state, reason ?? "下一任务选择无效或已过期");
+  return chooseNextQuestWithLayout(state, optionId, bossEdgeRooms);
+}
+
+function chooseNextQuestWithLayout(
+  state: GameState,
+  optionId: string,
+  bossEdgeRooms: boolean,
+  chosenLayoutId?: string,
+): ApplyResult {
+  const d = state.dungeon!;
   const quest = basicQuests.find((q) => q.id === optionId);
   const campaignLevel = readCampaignLevel(d);
   if (!quest) return rejectBattleCommand(state, "未知任务，未出征");
@@ -512,11 +557,50 @@ export function chooseNextQuest(
   const washed = washNomadDisplay(d.trinkets!, state.seed, d.cursor);
   if (trinketPoolProblem(washed.pool, applied.heroes))
     return rejectBattleCommand(state, trinketPoolProblem(washed.pool, applied.heroes)!);
-  const parsedLayout = pickEmbarkQuestMapLayout(
-    asQuestMapPairingQuest(quest),
-    state.seed,
-    washed.cursor,
-  );
+  const candidates = embarkQuestMapCandidates(asQuestMapPairingQuest(quest));
+  if (d.hamlet?.releaseTheHound && !chosenLayoutId && candidates.length >= 2) {
+    const idx1 = Math.abs(state.seed + washed.cursor) % candidates.length;
+    const idx2 =
+      (idx1 + 1 + (Math.abs(state.seed + washed.cursor + 1) % (candidates.length - 1))) %
+      candidates.length;
+    const pickedLayouts = [candidates[idx1]!, candidates[idx2]!];
+    const pending = {
+      id: `hamlet-release-hound:${d.decision}`,
+      prompt: `Release the Hound（${quest.name}）：从抽出的 2 张地牢板块中选择 1 张出征`,
+      options: pickedLayouts.map((l) => ({
+        id: l.id,
+        label: `选择地牢板块 ${l.id}`,
+      })),
+    };
+    return {
+      state: {
+        ...state,
+        dungeon: {
+          ...d,
+          decision: d.decision + 1,
+          pending,
+          hamlet: {
+            ...d.hamlet,
+            releaseTheHoundChoice: {
+              questId: optionId,
+              layoutIds: pickedLayouts.map((l) => l.id),
+              bossEdgeRooms,
+            },
+          },
+        },
+      },
+      events: [
+        {
+          type: "dungeonUpdated",
+          message: `Release the Hound：为 ${quest.name} 抽出 2 张地牢板块待选`,
+        },
+      ],
+      pendingChoice: pending,
+    };
+  }
+  const parsedLayout = chosenLayoutId
+    ? candidates.find((c) => c.id === chosenLayoutId)!
+    : pickEmbarkQuestMapLayout(asQuestMapPairingQuest(quest), state.seed, washed.cursor);
   const template = roomDistributionSchema.parse(quest.distribution);
   const expanded = expandRoomDistributionForEmbark(template, state.seed, washed.cursor);
   const distribution = expanded.distribution;
@@ -538,7 +622,7 @@ export function chooseNextQuest(
   const priorDiscarded = d.discardedQuests ?? [];
   const newlyDiscarded = [
     d.questSummary!.questId,
-    ...d.nextQuestOffers.filter((id) => id !== optionId),
+    ...(d.nextQuestOffers ?? []).filter((id) => id !== optionId),
   ].filter((id) => !priorDiscarded.includes(id));
   const discardedQuests = [...priorDiscarded, ...newlyDiscarded];
   if (new Set(discardedQuests).size !== discardedQuests.length)

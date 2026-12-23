@@ -17,6 +17,15 @@ import {
   useFieldDressing,
 } from "./hamlet-core-skills";
 import {
+  useLashesSolace,
+  useQuarantine,
+  useReleaseTheHound,
+  useSnakeSkinAndEyes,
+  useTrinketScrounge,
+  useWoundCare,
+  type WoundCareMode,
+} from "./hamlet-expansion-skills";
+import {
   effectiveHamletSanitariumHealAmount,
   effectiveHamletStressRecoveryAmount,
   hamletServiceGoldDeltaFromActiveBossThreat,
@@ -58,6 +67,13 @@ export type HamletActionCommand =
   | {
       readonly type: "useHamletSkill";
       readonly actorId: string;
+      readonly skill: "woundCare";
+      readonly woundCareMode: WoundCareMode;
+      readonly quirkId?: string | undefined;
+    }
+  | {
+      readonly type: "useHamletSkill";
+      readonly actorId: string;
       readonly skill:
         | "cleanGuns"
         | "intimidate"
@@ -68,7 +84,12 @@ export type HamletActionCommand =
         | "scoutAhead"
         | "pilfer"
         | "psycheUp"
-        | "angerManagement";
+        | "angerManagement"
+        | "quarantine"
+        | "snakeSkinAndEyes"
+        | "lashesSolace"
+        | "trinketScrounge"
+        | "releaseTheHound";
     };
 type Hero = DungeonState["heroes"][number];
 
@@ -85,7 +106,6 @@ export function readHeroBuffDefence(
   ) {
     return { resistant: buff.resistant, immune: buff.immune };
   }
-  if (targetStat.level === 1) return null;
   const directHigher = (
     targetStat as {
       readonly higherConditionDefence?: {
@@ -322,6 +342,13 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
     if (command.skill === "fieldDressing") return useFieldDressing(state, hero, command.targetId);
     if (command.skill === "psycheUp" || command.skill === "angerManagement")
       return useAbominationHamletSkill(state, hero, command.skill);
+    if (command.skill === "quarantine") return useQuarantine(state, hero);
+    if (command.skill === "snakeSkinAndEyes") return useSnakeSkinAndEyes(state, hero);
+    if (command.skill === "woundCare")
+      return useWoundCare(state, hero, command.woundCareMode, command.quirkId);
+    if (command.skill === "lashesSolace") return useLashesSolace(state, hero);
+    if (command.skill === "trinketScrounge") return useTrinketScrounge(state, hero);
+    if (command.skill === "releaseTheHound") return useReleaseTheHound(state, hero);
     if (command.skill === "scoutAhead") return useScoutAhead(state, hero);
     if (command.skill === "pilfer") return usePilfer(state, hero);
     const stat = d.battleCatalog?.heroStats.find((s) => s.id === hero.heroStatId);
@@ -732,7 +759,68 @@ export function hamletActionOptions(state: GameState) {
       label: "Anger Management：自身压力 −3，全队压力 −1",
       command: { type: "useHamletSkill", actorId: hero.id, skill: "angerManagement" },
     },
+    {
+      label: "Quarantine：自身承受 6/8/11 点伤口，全体存活英雄压力 −4",
+      command: { type: "useHamletSkill", actorId: hero.id, skill: "quarantine" },
+    },
+    {
+      label: "Snake Skin & Eyes：自身 Protection 4t、Buff 4t，其余存活英雄 Buff 2t",
+      command: { type: "useHamletSkill", actorId: hero.id, skill: "snakeSkinAndEyes" },
+    },
+    {
+      label: "Wound Care：自身 Debuff 4t，移除疾病",
+      command: {
+        type: "useHamletSkill",
+        actorId: hero.id,
+        skill: "woundCare",
+        woundCareMode: "disease",
+      },
+    },
+    {
+      label: "Wound Care：自身 Debuff 4t，压力 −5",
+      command: {
+        type: "useHamletSkill",
+        actorId: hero.id,
+        skill: "woundCare",
+        woundCareMode: "stress",
+      },
+    },
+    {
+      label: "Wound Care：自身 Debuff 4t，治疗 10",
+      command: {
+        type: "useHamletSkill",
+        actorId: hero.id,
+        skill: "woundCare",
+        woundCareMode: "heal",
+      },
+    },
+    {
+      label: "Lashe's Solace：自身承受 8/11/15 点伤口、压力 −3，并获得 1 张正面怪癖",
+      command: { type: "useHamletSkill", actorId: hero.id, skill: "lashesSolace" },
+    },
+    {
+      label: "Trinket Scrounge：支付 5 金并掷 d10 搜刮饰品",
+      command: { type: "useHamletSkill", actorId: hero.id, skill: "trinketScrounge" },
+    },
+    {
+      label: "Release the Hound：下次出征抽取地牢板块时多抽 1 张并二选一",
+      command: { type: "useHamletSkill", actorId: hero.id, skill: "releaseTheHound" },
+    },
   );
+  for (const quirkId of hero.quirkIds ?? []) {
+    const quirkName =
+      state.dungeon!.conditions?.quirks.find((q) => q.id === quirkId)?.name ?? quirkId;
+    options.push({
+      label: `Wound Care：自身 Debuff 4t，移除怪癖 ${quirkName}`,
+      command: {
+        type: "useHamletSkill",
+        actorId: hero.id,
+        skill: "woundCare",
+        woundCareMode: "quirk",
+        quirkId,
+      },
+    });
+  }
   for (const target of state.dungeon!.heroes)
     options.push({
       label: `Every Rose Has Its Thorn：${target.id} 每项怪癖/疾病压力 −2`,
