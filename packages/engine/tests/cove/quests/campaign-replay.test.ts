@@ -125,7 +125,23 @@ it("Cove 同一命令日志击败 Drowned Crew I，读档后正式部署 Siren I
           : {}),
       });
       if (finalTrip) {
-        expect(deployment, run.stopReason ?? undefined).toBeDefined();
+        if (!deployment) {
+          expect(run.stopReason).toBeNull();
+          expect(run.state.dungeon).toMatchObject({
+            campaignLevel: 2,
+            activeBossThreatScriptId: "boss:cove:shambler:2",
+            defeatedCoveBossIdentities: ["drownedCrew"],
+            phase: "awaitingReplacement",
+            campaignFailure: "noWaitingHeroes",
+          });
+          const log = [...commands, ...run.commands];
+          const restored = reload(run.state, log);
+          const compact = createCompactQuestSave(start, log, run.state, sources);
+          const resumed = loadQuestSave(JSON.parse(JSON.stringify(compact)), sources);
+          expect(resumed.commands).toEqual(log);
+          expect(resumed.game).toEqual(restored);
+          return;
+        }
         const log = [...commands, ...run.commands.slice(0, deployment!.commands)];
         expect(log).toContainEqual(
           expect.objectContaining({

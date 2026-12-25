@@ -62,7 +62,6 @@ export function beginTravelingMerchantsChoice(state: GameState): ApplyResult {
     d.pending ||
     d.startingProvisionChoices?.length ||
     !d.explorationSetup ||
-    d.explorationSetup.provisions.length < 8 ||
     d.explorationSetup.provisions.length > 16 ||
     d.heroes.length !== 4
   )
