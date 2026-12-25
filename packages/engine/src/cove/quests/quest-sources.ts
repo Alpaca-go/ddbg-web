@@ -67,7 +67,7 @@ export function rebuildCoveQuestDecks(
 
   const commonIds = new Set(
     selected.monsters
-      .filter((card) => card.location === "common" && card.level === level)
+      .filter((card) => card.location === "common" && card.level <= level)
       .map((card) => card.combatCardId),
   );
   const common = selected.catalog.monsters.filter((card) => commonIds.has(card.id));
@@ -111,8 +111,11 @@ export function rebuildCoveQuestDecks(
     }
   }
 
-  const coveCatalog =
-    level === 1 ? buildCoveEmbarkMonsterCatalog() : buildCoveHigherEmbarkMonsterCatalog(level);
+  const coveCatalog = [
+    ...buildCoveEmbarkMonsterCatalog(),
+    ...(level >= 2 ? buildCoveHigherEmbarkMonsterCatalog(2) : []),
+    ...(level >= 3 ? buildCoveHigherEmbarkMonsterCatalog(3) : []),
+  ];
   const input = { contentPacks: packs, core: selected.monsters };
   return {
     catalog: {

@@ -32,7 +32,12 @@ export function carrionInfestationObjective(dungeon: DungeonState): boolean {
 export function prepareCarrionInfestationDeck(deck: readonly SpawnCard[]) {
   const large = deck.find(({ cardId }) => cardId === largeCarrionEaterId);
   if (!large || initialCarrionEaters.length !== initialCarrionEaterCount) return null;
-  return [large, ...initialCarrionEaters, ...deck.filter((card) => card !== large)];
+  const forcedIds = new Set([large.instanceId, ...initialCarrionEaters.map((c) => c.instanceId)]);
+  return [
+    large,
+    ...initialCarrionEaters,
+    ...deck.filter((card) => !forcedIds.has(card.instanceId)),
+  ];
 }
 
 function matchesInitialCarrionEater(spawn: SpawnPlacement) {
@@ -45,11 +50,10 @@ function matchesInitialCarrionEater(spawn: SpawnPlacement) {
   );
 }
 
+/** 累积怪物池已包含 I 级 Carrion Eater 实例，故不再将其视为池外强召。 */
 export function carrionInfestationOutsidePoolIds(d: DungeonState): readonly string[] {
-  const active = d.monsterPool?.active;
-  return carrionInfestationObjective(d) && active?.roomId === d.position
-    ? active.monsters.filter(matchesInitialCarrionEater).map(({ instanceId }) => instanceId)
-    : [];
+  void d;
+  return [];
 }
 
 export function carrionInfestationDeploymentMatches(d: DungeonState): boolean {
@@ -66,7 +70,7 @@ export function carrionInfestationDeploymentMatches(d: DungeonState): boolean {
       ({ cardId, stanceSlots, stance }) =>
         cardId === largeCarrionEaterId && stanceSlots === 2 && stance === "aggressive",
     ) &&
-    carrionInfestationOutsidePoolIds(d).length === initialCarrionEaterCount
+    monsters.filter(matchesInitialCarrionEater).length === initialCarrionEaterCount
   );
 }
 

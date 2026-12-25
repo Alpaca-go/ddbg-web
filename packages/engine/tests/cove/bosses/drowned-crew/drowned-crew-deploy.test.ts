@@ -1,4 +1,9 @@
 import { expect, it } from "vitest";
+import {
+  DROWNED_CREW_I_ANCHORMAN_SUMMON_CARD_ID,
+  DROWNED_CREW_I_COMBAT_MONSTER_CARD_ID,
+  DROWNED_CREW_I_DESCRIPTION_ABILITY_CARD_ID,
+} from "../../../../src/cove/bosses/drowned-crew/drowned-crew-i";
 import { applyCommand } from "../../../../src/shared/core/command";
 import { endAfterCasualties } from "../../../../src/shared/dungeon/encounter";
 import { closeBattleLoot } from "../../../../src/shared/trinkets/loot";
@@ -8,10 +13,16 @@ import {
 } from "../../../helpers/cove-boss-encounter";
 
 it.each([
+  [
+    1,
+    DROWNED_CREW_I_DESCRIPTION_ABILITY_CARD_ID,
+    DROWNED_CREW_I_COMBAT_MONSTER_CARD_ID,
+    DROWNED_CREW_I_ANCHORMAN_SUMMON_CARD_ID,
+  ],
   [2, "boss_ability:cove:p014", "monster_large:cove:p010", "monster_medium:cove:p030"],
   [3, "boss_ability:cove:p015", "monster_large:cove:p011", "monster_medium:cove:p031"],
 ] as const)(
-  "Drowned Crew %i 正式部署、召唤同级 Anchorman 并回村",
+  "Drowned Crew %i 开战部署同级 Anchorman 至 Ranged，先攻 3 怪 + 4 英雄",
   (level, description, bossCard, summonCard) => {
     const objective = createCoveBossObjective("drowned-crew", level, description);
     const entered = apply(objective, { type: "prepareDungeonBattle" });
@@ -21,22 +32,54 @@ it.each([
     });
     expect(started.dungeon?.roomCards?.active?.tileId).toBe("room_tile:cove:12");
     const battle = started.battle!;
-    expect(battle.encounter!.deck.filter((side) => side === "monster")).toHaveLength(2);
+    expect(battle.encounter!.deck.filter((side) => side === "monster")).toHaveLength(3);
+    expect(battle.encounter!.deck.filter((side) => side === "hero")).toHaveLength(4);
+    const crew = battle.entities.find((entity) => entity.monsterCardId === bossCard)!;
+    expect(crew.stance).toBe("aggressive");
+    const anchorman = battle.entities.find(
+      (entity) => !entity.dead && entity.monsterCardId === summonCard,
+    );
+    expect(anchorman).toBeDefined();
+    expect(anchorman!.stance).toBe("ranged");
+    expect(anchorman!.areaId).toBe(battle.monsterStanceAreas?.ranged);
+    expect(anchorman!.life).toBe(battle.monsters!.find((card) => card.id === summonCard)!.life);
+  },
+);
+
+it.each([
+  [2, "boss_ability:cove:p014", "monster_large:cove:p010", "monster_medium:cove:p030"],
+  [3, "boss_ability:cove:p015", "monster_large:cove:p011", "monster_medium:cove:p031"],
+] as const)(
+  "Drowned Crew %i 开战自带 Anchorman、缺员后可重召并回村",
+  (level, description, bossCard, summonCard) => {
+    const objective = createCoveBossObjective("drowned-crew", level, description);
+    const entered = apply(objective, { type: "prepareDungeonBattle" });
+    const started = apply(apply(entered, { type: "deployDrownedCrew" }), {
+      type: "startBattle",
+      coveShanties: "stance-tie",
+    });
+    expect(started.dungeon?.roomCards?.active?.tileId).toBe("room_tile:cove:12");
+    const battle = started.battle!;
+    expect(battle.encounter!.deck.filter((side) => side === "monster")).toHaveLength(3);
+    expect(
+      battle.entities.some((entity) => !entity.dead && entity.monsterCardId === summonCard),
+    ).toBe(true);
     const actorId = battle.entities.find((entity) => entity.monsterCardId === bossCard)!.id;
-    const summoned = apply(
-      {
-        ...started,
-        battle: {
-          ...battle,
-          encounter: {
-            ...battle.encounter!,
-            deck: ["hero", "monster"],
-            turn: { type: "monster", actorId },
-          },
+    const withoutAnchorman = {
+      ...started,
+      battle: {
+        ...battle,
+        entities: battle.entities.map((entity) =>
+          entity.monsterCardId === summonCard ? { ...entity, dead: true } : entity,
+        ),
+        encounter: {
+          ...battle.encounter!,
+          deck: ["hero" as const, "monster" as const],
+          turn: { type: "monster" as const, actorId },
         },
       },
-      { type: "prepareMonsterAction", actorId },
-    );
+    };
+    const summoned = apply(withoutAnchorman, { type: "prepareMonsterAction", actorId });
     expect(
       summoned.battle?.entities.some(
         (entity) => !entity.dead && entity.monsterCardId === summonCard,

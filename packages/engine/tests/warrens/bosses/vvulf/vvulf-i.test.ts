@@ -113,7 +113,7 @@ it("Vvulf 可召唤同级和低级的核心包 Brigand", () => {
   });
 });
 
-it("Brigand Ambush 接受所有核心包 Brigand，同批只标记一次，跨地点仅保留建筑加价", () => {
+it("Brigand Ambush 接受所有核心包 Brigand，同批只标记一次，并允许跨地点触发", () => {
   const game = setup();
   const dungeon = {
     campaignLevel: 1,
@@ -137,7 +137,12 @@ it("Brigand Ambush 接受所有核心包 Brigand，同批只标记一次，跨�
     }
   }
   const elsewhere: GameState = { ...state, dungeon: { ...dungeon, bossExpeditionRegion: "cove" } };
-  expect(applyVvulfBrigandThreat({ state: elsewhere, events: [] }, brigands).state).toBe(elsewhere);
+  const markedElsewhere = applyVvulfBrigandThreat({ state: elsewhere, events: [] }, brigands);
+  for (const hero of markedElsewhere.state.battle!.entities.filter(({ side }) => side === "hero")) {
+    expect(hero.statusStacks?.filter(({ kind }) => kind === "mark")).toEqual([
+      expect.objectContaining({ remaining: 1 }),
+    ]);
+  }
   expect(hamletUpgradeCost("blacksmith", elsewhere.dungeon)).toBe(14);
   expect(
     hamletUpgradeCost("tavern", { ...dungeon, bossCombatThreatCeased: VVULF_I_SCRIPT_ID }),

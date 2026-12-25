@@ -1,6 +1,5 @@
 import { readHagRuntimeContext } from "./hag-shared";
 import { stygianBossCritApplies } from "../../../core/bosses/stygian-boss-crit";
-import { buildHagICombatCatalog } from "./hag-i-projection";
 import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import {
   rejectBattleCommand,
@@ -458,10 +457,13 @@ export function applyHagIBoil(state: GameState, actorId: string): ApplyResult {
   const b = state.battle;
   const captive = b?.hagCauldron;
   const actor = b?.entities.find((e) => e.id === actorId);
-  const full = buildHagICombatCatalog()[2]!;
+  const context = readHagRuntimeContext(state);
+  const full = context?.catalog.find((c) => c.id === context.fullId);
   const card = b?.monsters?.find((c) => c.id === actor?.monsterCardId);
   if (
     !b ||
+    !context ||
+    !full ||
     !captive ||
     !actor ||
     actor.dead ||
@@ -471,7 +473,6 @@ export function applyHagIBoil(state: GameState, actorId: string): ApplyResult {
     captive.cauldronId !== actorId ||
     b.encounter?.turn.type !== "monster" ||
     b.encounter.turn.actorId !== actorId ||
-    resolveEncounterBossScriptId(state) !== HAG_I_SCRIPT_ID ||
     card?.id !== full.id ||
     actor.life !== full.life ||
     card.verification.unverified ||
@@ -522,9 +523,7 @@ export function applyHagIBoil(state: GameState, actorId: string): ApplyResult {
   };
   const { hagCauldron: _old, ...rest } = next;
   void _old;
-  const empty = buildHagICombatCatalog().find(
-    (c) => c.id === HAG_I_CAULDRON_EMPTY_MONSTER_CARD_ID,
-  )!;
+  const empty = context.catalog.find((c) => c.id === context.emptyId)!;
   const result: ApplyResult = {
     state: {
       ...pressure.state,

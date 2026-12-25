@@ -418,6 +418,7 @@ Kyries 最终拍板。2026-10-06 授权助手先按规则书写下暂定裁定�
 - **日期**：2026-10-06
 - **问题**：战役等级切换时的怪物牌堆和任务卡
 - **裁定**：①【依据规则书】怪物牌堆累加：进入 II 级加入 II 级怪物，进入 III 级再加入 III 级怪物 → I + II + III。被永久移出游戏的怪物（例如 Necromancer I 的威胁）不回来。进入 III 级时，II 级饰品也改为只在 Nomad Wagon 使用，地牢里只抽 III 级饰品。②【暂定】已经进行过的任务卡（不论完成多少）不洗回任务堆；没选的那张永久弃掉；换等级时把旧等级任务堆整个移除。
+- **扩展适用补充**：Weald、Cove、Warrens 的 II / III 幕怪物牌堆统一适用本条累加制，详见 [R-304](#r-304wealdcovewarrens-ii--iii-幕怪物牌堆统一累加)。
 - **依据 / 出处**：R35「Add the Level 2 Monsters … do the same thing for the Level 3 cards」；R11；R32 第 a 步洗回清单（不含任务卡）
 - **关联待确认**：Q-36
 - **理由与备选**：见 [docs/rulings-notes.md](./rulings-notes.md)
@@ -3035,7 +3036,8 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **具体效果**：遗迹 Boss 威胁在 Weald 任务内不生成 Bone Captain、不施加 Beast／Eldritch 加伤、不进地牢／补给压力、不触发开战 Mark、Large 生成 Guard、Curio 房间跳过、战后永久移除非 Unholy 等；Weald Boss 威胁在遗迹任务内同样不触发其地牢侧钩子。
 - **实现**：`activeBossThreatMatchesDungeonLocation` / `readDungeonBossThreatScript` 统一过滤；本批接入遗迹 Boss 的 Army of the Dead、higher ruins 地牢侧、威胁压力与战斗开始状态、战后牌池移除，以及 Weald Boss 的 Hag 补给压力、Pounder Ranged 进场、Shrieker I 补给盗取与 II／III 跳补给骰／高等级盗取。新增 `threat-location-scope.test.ts`；受影响 Boss 场景夹具改用真实 Weald 任务分布或生产 p019 地点标记。Shrieker 收口后 core-trinkets、dungeon-curio 等共享夹具也一并修正。
 - **依据**：W3（按等级混洗所有启用地点 Boss）、核心 §2.3（威胁地牢侧／村庄侧）、R-001、R-048；Kyries 2026-11-18 指令。
-- **状态**：已裁定并实现（2026-11-18；Shrieker 入口 2026-11-19 收口）
+- **显式例外**：Brigand Vvulf I / II / III 的地牢侧威胁允许跨地点触发，详见 [R-303](#r-303brigand-vvulf-地牢侧威胁允许跨地点触发)；其余 Boss 的地牢侧威胁仍维持本条限制。
+- **状态**：已裁定并实现（2026-11-18；Shrieker 入口 2026-11-19 收口；Vvulf 例外见 R-303）
 
 ### R-201
 
@@ -3637,7 +3639,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 - **日期**：2026-11-16。
 - **核准**：Kyries 审核修改 [Hag II／III 审阅稿](./reviews/weald-hag-higher-review-2026-11-16.md) 后通知已审核修改。采用修改后的属性与技能表；Meat Tenderizer II／III 最多 **4** 目标，不采用初稿的 3。
 - **属性**：Hag II／III Life 75／95，Speed 2、Dodge 1；Empty II／III Life 100／136，Full II／III Life 14／19，锅两面 Speed／Dodge 均 0。Empty 有内置 Protection，Full 无；免疫／抗性与技能各项数值见本次核准表。大型占两格依 R-015，不当作另印字段。
-- **锅内英雄**：英雄入锅后不再是可互动单位，只有锅可以互动；Boil 不能选择锅内英雄。此结论适用于 II／III，不由 Closest／射程 0 推定例外。
+- **锅内英雄**：英雄入锅后不再是可互动单位，只有锅可以互动；Boil 不能选择锅内英雄。此结论适用于 II／III，不由 Closest／射程 0 推定例外。*（注：本条中「Boil 不能选择锅内英雄」的旧口径已由 [R-305](#r-305锅内英雄与-boil-统一裁定hag--cauldron-i--iii) 取代，I / II / III 现统一由 `Boil` 直接结算锅内英雄。）*
 - **能力**：本次审阅稿能力四条全部核准。II／III Hag 每轮两行动，每次轮到且锅内无英雄，先 Into the Pot 再另一招；锅每轮一行动、开场 Empty，入锅翻 Full 并清伤口，锅内不可移动或 Shuffle。锅受伤达到 Life 或锅内英雄到死门，英雄放到邻接合法区域，锅翻 Empty 并清伤口。R-255／R-256 的生命周期和心脏病死亡翻锅口径扩至本批 II／III；死亡英雄不放回板块。
 - **威胁**：Painfully Soothing II：每次使用 Potion 或 Food，压力 +1；III：Potion、Food 或 Bandages 任一，压力 +1。No Rest for the Wicked II／III：Sanitarium 少治疗 6／9 Life。无 Holy Water；原稿 R-180／R-262 的援引已纠正。
 - **范围**：仅核准 Hag II／III 与对应锅及能力／威胁，不核准其它 Boss、房间复用或 Stygian；数据目录不等于正式入口和日志验收。Q-186 的本表字段及上述细节结案，其余项不受影响。
@@ -3843,7 +3845,7 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 
 - **初次确认**（Kyries，2026-12-10，结清 Q-WARRENS-48）。当时仅同级的 Brigand Bloodletter 和 Brigand Fusilier 触发威胁。
 - **修订**（Kyries，2026-12-10）。核心包的 Brigand Bloodletter、Brigand Cutthroat、Brigand Fusilier、Brigand Raider 和 Brigand Hunter 都属于 Brigand Ambush 的范围。任一核心包 Brigand 在战斗中生成均可触发威胁，同批生成一只或多只时，每名英雄只承受一次 Mark 1t。由 Brigand Vvulf 召唤时，怪物等级必须小于或等于 Vvulf 自身等级，并遵循技能指定的召唤对象。
-- **来源**：Warrens Boss Abilities 背面 p4 的 Brigand Ambush，地牢侧地点边界见 [R-273](#r-273跨地点迫近威胁的地牢侧能力边界)。
+- **来源**：Warrens Boss Abilities 背面 p4 的 Brigand Ambush，地牢侧地点边界见 [R-273](#r-273跨地点迫近威胁的地牢侧能力边界)，跨地点例外见 [R-303](#r-303brigand-vvulf-地牢侧威胁允许跨地点触发)。
 
 ### R-295：Bait Them Out 的 random Room
 
@@ -3933,3 +3935,41 @@ Q-53 见 R-055（区域表批准，三处图标已对照完整印刷面复核，
 
 - **裁定**（Kyries，2026-12-22）：当前光照已为 `0` 时，结算探索骰的 `Stressful Darkness` 面不开放「光照 −1」选项，该英雄只能选择消耗 1 个 Torch 或承受 +2 压力。
 - **依据**：核心规则书第 14 页 Stressful Darkness、第 29 页 The Light；Kyries 拍板。
+
+### R-303：Brigand Vvulf 地牢侧威胁允许跨地点触发
+
+- **编号**：R-303
+- **日期**：2026-12-24
+- **问题**：混合地点战役中，Brigand Vvulf I / II / III 作为当前迫近威胁时，其地牢侧威胁（Brigand Ambush I / Brigand Assault II / Brigand Onslaught III）此前受 [R-273](#r-273跨地点迫近威胁的地牢侧能力边界) 限制仅在 Warrens 触发，导致 Ruins / Weald / Cove 生成核心包 Brigand 时漏触发标记与减益。
+- **裁定**（Kyries，2026-12-24）：Brigand Vvulf I / II / III 的地牢侧威胁作为 [R-273](#r-273跨地点迫近威胁的地牢侧能力边界) 的**显式例外**，允许在**所有地点**的地牢战斗中，只要生成核心包 Brigand（Bloodletter / Cutthroat / Fusilier / Raider / Hunter）即触发。同批生成只触发一次与 Vvulf 召唤等级限制沿用 [R-294](#r-294brigand-ambush-i-的生成批次)。其他 Boss 的地牢侧威胁仍维持 [R-273](#r-273跨地点迫近威胁的地牢侧能力边界)（仅所属地点生效）。
+- **依据**：核心包 Brigand 为通用怪物（可出现在所有地点），Warrens Boss Abilities 背面 p4；Kyries 2026-12-24 拍板。
+- **状态**：已裁定并实现（2026-12-24）。
+
+### R-304：Weald／Cove／Warrens II / III 幕怪物牌堆统一累加
+
+- **编号**：R-304
+- **日期**：2026-12-24
+- **问题**：Weald、Cove、Warrens 的 II / III 幕怪物牌堆此前按单级构建，与核心盒 [R-037](#r-037) 的累加制不一致，且导致 The Flesh III `Bigger Troubles` 等威胁缺少足够大型怪物。
+- **裁定**（Kyries，2026-12-24）：Weald、Cove、Warrens 在 II / III 幕构建怪物牌堆时与核心盒 [R-037](#r-037) 一致采用**累加制**：II 幕 = 该地点 I+II 级怪物 + 通用 I+II 级怪物；III 幕 = 该地点 I+II+III 级怪物 + 通用 I+II+III 级怪物。被永久移出游戏的怪物不返回，最暗地牢怪物牌堆规则不变。
+- **依据**：核心规则书 p.35、[R-037](#r-037)；Kyries 2026-12-24 拍板。
+- **状态**：已裁定并实现（2026-12-24）。
+
+### R-305：锅内英雄与 `Boil` 统一裁定（Hag / Cauldron I–III）
+
+- **编号**：R-305
+- **日期**：2026-12-24
+- **裁定**（Kyries，2026-12-24）：
+  1. **锅内状态**：英雄入锅后离开板块放到锅卡上，不再是常规可互动单位，不保留姿态与先攻（后方英雄自动前移），不可操作，也不可被除 `Boil` 以外的任何技能或效果选中；场上互动只能以锅为目标。
+  2. **`Boil` 结算（唯一例外）**：Cauldron Full I / II / III 的 `Boil` 统一直接结算锅内英雄（按对应等级的 `Boil` 命中、暴击、伤害与压力 +1 结算），不攻击板块上的其他英雄。
+  3. **释放与死亡**：锅受伤达到 Life，或锅内英雄达到 Death’s Door 时，将该英雄放到邻接合法区域并进入 Aggressive（其余英雄顺位后移），锅翻回 Empty 并清伤口；若锅内英雄因压力 10 心脏病直接死亡，按核心死亡规则移走该英雄（不放回板块），锅翻回 Empty 并清伤口。
+  4. **取代关系**：本条整合 [R-255](#r-255)、[R-256](#r-256) 并取代 [R-267](#r-267) 中「II / III 的 `Boil` 不能选择锅内英雄」的旧口径，I / II / III 三档行为完全一致。
+- **依据**：Weald W4、Boss Abilities FRONT p16–p21、large FRONT p10–p15；Kyries 2026-12-24 拍板。
+- **状态**：已裁定并实现（2026-12-24）。
+
+### R-306：Drowned Crew 开战预放同级 Anchorman
+
+- **编号**：R-306
+- **日期**：2026-12-24
+- **裁定**（Kyries，2026-12-24）：Drowned Crew I / II / III 严格遵循 Cove 官方规则书 p.4 开战布置：Drowned Crew 置于 Aggressive，开战即在 Ranged 放置同级 Drowned Anchorman，首轮先攻牌堆为 **3 张怪物 + 4 张英雄**。Anchorman 阵亡后的 `All Hands On Deck` 召唤仍保留；Drowned Crew 被击败时立即移除 Anchorman。
+- **依据**：Cove 官方规则书 p.4；Kyries 2026-12-24 拍板。
+- **状态**：已裁定并实现（2026-12-24）。

@@ -9,7 +9,6 @@ import { rejectBattleCommand } from "../../../shared/battle/battle";
 import { fixedDamageResolution } from "../../../shared/battle/battle-fixed-damage";
 import type { ApplyResult } from "../../../shared/core/command";
 import type { DungeonState } from "../../../shared/dungeon/dungeon";
-import { readExpeditionRoomRegion } from "../../../shared/dungeon/expedition-room-catalog";
 
 import { VVULF_I_SCRIPT_ID, VVULF_II_SCRIPT_ID, VVULF_III_SCRIPT_ID } from "./script-ids";
 
@@ -49,7 +48,6 @@ export function applyVvulfBrigandThreat(
     !battle ||
     !dungeon ||
     !rule ||
-    readExpeditionRoomRegion(dungeon) !== "warrens" ||
     !vvulfIContent.abilities.threats.dungeon.monsterCardIds.some((id) =>
       spawnedCardIds.includes(id),
     )

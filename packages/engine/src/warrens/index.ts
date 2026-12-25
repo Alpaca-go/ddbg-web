@@ -49,7 +49,7 @@ import {
   beginMonsterTurnWarrensRottenFood,
 } from "./rooms/room-effects-runtime";
 import { resolveWarrensRoomTurnEnd } from "./rooms/encounter";
-import { readWarrensLocalMonsterPool } from "./monsters/monster-pool";
+import { readWarrensLocalMonsterPoolThrough } from "./monsters/monster-pool";
 import { prepareWormSquashBattleCatalog, recordWormSquashKill } from "./quests/p004-worm-squash";
 import {
   prepareRingleadersBattleCatalog,
@@ -269,21 +269,18 @@ export function registerWarrensPackHooks(): void {
         spawn.stanceSlots === alphaSwineSpawn.stanceSlots
       )
         return { kind: "local", expectedLevel: 2, higherApproved: true };
-      const local = readWarrensLocalMonsterPool(d.monsterPool?.warrensSourceVersion);
-      if (
-        !warrensPackSelected(d.contentPacks) ||
-        d.monsterPool?.location !== "warrens" ||
-        !local ||
-        !local.cards.some(
-          (instance) =>
-            instance.instanceId === spawn.instanceId &&
-            instance.cardId === card.id &&
-            instance.edge === spawn.edge &&
-            instance.stanceSlots === spawn.stanceSlots,
-        )
-      )
+      const local = readWarrensLocalMonsterPoolThrough(d.monsterPool?.warrensSourceVersion);
+      if (!warrensPackSelected(d.contentPacks) || d.monsterPool?.location !== "warrens" || !local)
         return null;
-      return { kind: "local", expectedLevel: local.level, higherApproved: local.level > 1 };
+      const matched = local.cards.find(
+        (instance) =>
+          instance.instanceId === spawn.instanceId &&
+          instance.cardId === card.id &&
+          instance.edge === spawn.edge &&
+          instance.stanceSlots === spawn.stanceSlots,
+      );
+      if (!matched) return null;
+      return { kind: "local", expectedLevel: matched.level, higherApproved: matched.level > 1 };
     },
     selectRoomTile: (d, roomCard, tileId) => {
       const warrensCard = warrensRoomCardFromUnknown(roomCard);

@@ -4,31 +4,32 @@ import {
 } from "../../../../data/src/shared/content-packs";
 import {
   monsterPoolCatalogSchema,
-  ruinsMonsterPool,
+  ruinsMonsterPoolThrough,
   type MonsterPoolCard,
 } from "../../../../data/src/core/monsters/monster-pool";
 import { buildWealdHigherMonsterCatalog } from "./higher-monster-catalog";
 import { wealdHigherMonsterInstancesSchema } from "../../../../data/src/weald/monsters/monster-pool";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 
-/** W3：同等级当地＋通用的独立组池；正式任务／存档入口随后接入。 */
-export function buildWealdHigherMonsterPool(input: {
-  contentPacks: readonly ContentPackId[];
-  core: readonly MonsterPoolCard[];
-  level: 2 | 3;
-}) {
-  if (!normalizeContentPacks(input.contentPacks).includes("weald"))
-    throw new Error("Weald 内容包未启用");
-  const combat = buildWealdHigherMonsterCatalog(input.level);
-  const core = monsterPoolCatalogSchema.parse(input.core);
-  const commonIds = new Set(
-    core
-      .filter((card) => card.location === "common" && card.level === input.level)
-      .map((card) => card.combatCardId),
-  );
-  const common = ruinsMonsterPool(core, input.level).filter((card) => commonIds.has(card.cardId));
+const WEALD_LEVEL_ONE_LOCAL_INSTANCES = Array.from({ length: 14 }, (_, i) => {
+  const page = i + 1;
+  const large = page === 4 || page === 5;
+  const start = page <= 3 ? 1 : page <= 5 ? 1 : page <= 8 ? 6 : page <= 11 ? 9 : 12;
+  return {
+    instanceId: `monster-deck:weald:p${String(page).padStart(3, "0")}`,
+    cardId: `monster_${large ? "large" : "medium"}:weald:p${String(start).padStart(3, "0")}`,
+    edge: page >= 12 ? ("back" as const) : ("front" as const),
+    stanceSlots: large ? (2 as const) : (1 as const),
+    verified: true as const,
+  };
+});
+
+/** 仅返回指定等级的 Weald 当地实体清单（供升幕计划计算新增实例）。 */
+export function wealdLocalMonsterInstancesForLevel(level: 1 | 2 | 3) {
+  if (level === 1) return WEALD_LEVEL_ONE_LOCAL_INSTANCES;
+  const combat = buildWealdHigherMonsterCatalog(level);
   const entities =
-    input.level === 2
+    level === 2
       ? [
           { page: 15, id: "monster_medium:weald:p015" },
           { page: 16, id: "monster_medium:weald:p015" },
@@ -38,8 +39,8 @@ export function buildWealdHigherMonsterPool(input: {
           { page: 18, id: "monster_medium:weald:p018" },
           { page: 19, id: "monster_medium:weald:p018" },
         ];
-  const local = entities.map(({ page, id }) => {
-    const card = combat.find((card) => card.id === id);
+  return entities.map(({ page, id }) => {
+    const card = combat.find((entry) => entry.id === id);
     if (!card) throw new Error("高等级 Weald 实体缺少战斗卡");
     return {
       instanceId: `monster-deck:weald:p${String(page).padStart(3, "0")}`,
@@ -49,22 +50,74 @@ export function buildWealdHigherMonsterPool(input: {
       verified: true as const,
     };
   });
+}
+
+/** 累计 1..level 的 Weald 当地实体清单。 */
+export function wealdLocalMonsterInstancesThrough(level: 2 | 3) {
+  return ([1, 2, 3] as const)
+    .filter((entry) => entry <= level)
+    .flatMap((entry) => wealdLocalMonsterInstancesForLevel(entry));
+}
+
+/** 仅返回指定等级新增的通用 + Weald 当地怪物实例（供升幕计划展示）。 */
+export function buildWealdHigherLevelAddedMonsters(input: {
+  contentPacks: readonly ContentPackId[];
+  core: readonly MonsterPoolCard[];
+  level: 2 | 3;
+}) {
+  if (!normalizeContentPacks(input.contentPacks).includes("weald"))
+    throw new Error("Weald 内容包未启用");
+  const core = monsterPoolCatalogSchema.parse(input.core);
+  const commonIds = new Set(
+    core
+      .filter((card) => card.location === "common" && card.level === input.level)
+      .map((card) => card.combatCardId),
+  );
+  const common = ruinsMonsterPoolThrough(core, input.level).filter(
+    (card) =>
+      commonIds.has(card.cardId) &&
+      !ruinsMonsterPoolThrough(core, input.level - 1).some(
+        (prev) => prev.instanceId === card.instanceId,
+      ),
+  );
+  return [...common, ...wealdLocalMonsterInstancesForLevel(input.level)];
+}
+
+/** W3：当地 + 通用 1..level 累积组池。 */
+export function buildWealdHigherMonsterPool(input: {
+  contentPacks: readonly ContentPackId[];
+  core: readonly MonsterPoolCard[];
+  level: 2 | 3;
+}) {
+  if (!normalizeContentPacks(input.contentPacks).includes("weald"))
+    throw new Error("Weald 内容包未启用");
+  const core = monsterPoolCatalogSchema.parse(input.core);
+  const commonIds = new Set(
+    core
+      .filter((card) => card.location === "common" && card.level <= input.level)
+      .map((card) => card.combatCardId),
+  );
+  const common = ruinsMonsterPoolThrough(core, input.level).filter((card) =>
+    commonIds.has(card.cardId),
+  );
+  const local = wealdLocalMonsterInstancesThrough(input.level);
   return [...common, ...local];
 }
 
-/** 显式版本只用于核准的同级来源，不升级旧 I 级状态。 */
+/** 显式版本保留当前等级当地实体清单，运行时牌堆按 1..level 累积。 */
 export function createWealdHigherMonsterPoolState(
   input: Parameters<typeof buildWealdHigherMonsterPool>[0],
 ) {
-  const instances = buildWealdHigherMonsterPool(input);
+  if (!normalizeContentPacks(input.contentPacks).includes("weald"))
+    throw new Error("Weald 内容包未启用");
+  const core = monsterPoolCatalogSchema.parse(input.core);
+  const levelLocal = wealdLocalMonsterInstancesForLevel(input.level);
   return {
-    cards: monsterPoolCatalogSchema.parse(input.core),
+    cards: core,
     location: "weald" as const,
     wealdSourceVersion: "higher-v1" as const,
     wealdMonsterLevel: input.level,
-    wealdInstances: wealdHigherMonsterInstancesSchema(input.level).parse(
-      instances.filter((entry) => entry.instanceId.startsWith("monster-deck:weald:")),
-    ),
+    wealdInstances: wealdHigherMonsterInstancesSchema(input.level).parse(levelLocal),
     remaining: null,
     discarded: [],
     active: null,

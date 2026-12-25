@@ -3,7 +3,6 @@ import {
   warrensRoomAttackBonus,
 } from "../../warrens/rooms/room-effects-runtime";
 import {
-  HAG_I_CAULDRON_FULL_MONSTER_CARD_ID,
   applyPounderIFireInTheHole,
   captureHagHero,
   isPounderMatchmanAction,
@@ -225,7 +224,8 @@ export function playMonsterSkill(
     !triggered
   )
     return rejectBattleCommand(state, "Pounder 仅由同区 Matchman 的专属命令触发炮击");
-  if (actor?.monsterCardId === HAG_I_CAULDRON_FULL_MONSTER_CARD_ID && battle.hagCauldron)
+  const hagContext = readHagRuntimeContext(state);
+  if (hagContext && actor?.monsterCardId === hagContext.fullId && battle.hagCauldron)
     return rejectBattleCommand(state, "Boil 只允许从锅回合选招入口结算锅内英雄");
   if (actor?.monsterCardId === WHITE_CELL_STALK.id && command.skillSlot === RECONSTITUTE_SLOT)
     return playWhiteCellReconstitute(state, command.actorId, command.targetId, command.skillSlot);

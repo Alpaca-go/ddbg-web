@@ -24,10 +24,10 @@ import {
 import { locationThreatPool } from "../../core/bosses/location-threat-pool";
 import type { ContentPackId } from "../../../../data/src/shared/content-packs";
 import type { CoveBossIdentity } from "../../cove/catalog";
-import { buildCoveHigherMonsterPool } from "../../cove/monsters/higher-monster-pool";
+import { buildCoveHigherLevelAddedMonsters } from "../../cove/monsters/higher-monster-pool";
 import type { WealdBossIdentity } from "../../weald/catalog";
 import { questIdsForLocationDeck } from "./hamlet-location-quest-draw";
-import { buildWealdHigherMonsterPool } from "../../weald/monsters/higher-monster-pool";
+import { buildWealdHigherLevelAddedMonsters } from "../../weald/monsters/higher-monster-pool";
 import type { WarrensBossIdentity } from "../../warrens/catalog";
 import {
   validWarrensBossDefeats,
@@ -209,7 +209,9 @@ export function buildLocationActTransitionPlan(
   const higherMonsters =
     poolLocation === "ruins"
       ? ruinsMonsterPool(monsters, toLevel)
-      : (poolLocation === "cove" ? buildCoveHigherMonsterPool : buildWealdHigherMonsterPool)({
+      : (poolLocation === "cove"
+          ? buildCoveHigherLevelAddedMonsters
+          : buildWealdHigherLevelAddedMonsters)({
           contentPacks: packs,
           core: monsters,
           level: toLevel,

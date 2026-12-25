@@ -43,7 +43,7 @@ describe("Cove II／III 地点牌堆（rebuildLocationQuestDecks）", () => {
     expect(monsterPoolCatalogValidForLocation(pool, "cove", level)).toBe(true);
     const instances = dungeonMonsterPoolThrough(pool, level);
     const local = instances.filter((entry) => entry.instanceId.includes(":cove:"));
-    expect(local).toHaveLength(level === 2 ? 2 : 3);
+    expect(local).toHaveLength(level === 2 ? 19 : 22);
     for (const instance of local) {
       expect(combatCardIdForPoolInstance(pool, instance.instanceId)).toBe(instance.cardId);
       expect(decks.catalog.monsters.some((card) => card.id === instance.cardId)).toBe(true);

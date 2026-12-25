@@ -6,6 +6,8 @@ import {
 import wealdMediumSource from "../../../../data/normalized/extension/weald/monster_medium.json";
 import wealdLargeSource from "../../../../data/normalized/extension/weald/monster_large.json";
 import { createWealdLevelOneMonsterPoolState } from "../../../src/weald/monsters/monster-pool";
+import { createCoveLevelOneMonsterPoolState } from "../../../src/cove/monsters/monster-pool";
+import { createWarrensMonsterPoolState } from "../../../src/warrens/monsters/monster-pool";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";
 import { dungeonMonsterPoolThrough } from "../../../src/shared/core/monster-pool-runtime";
@@ -102,7 +104,7 @@ it("缺失/重复/未来/已移出实例、坏移出记录和饰品错级均拒�
   );
 });
 
-it("Weald 永久移出的怪物升幕 I→II→III 正常通过且不复活", () => {
+it("Weald 永久移出的怪物升幕 I→II→III 累积旧级且不复活", () => {
   const wealdPacks = ["core", "weald"] as const;
   const wealdPool = createWealdLevelOneMonsterPoolState({
     core: base.cards,
@@ -110,12 +112,20 @@ it("Weald 永久移出的怪物升幕 I→II→III 正常通过且不复活", ()
     large: wealdLargeSource,
     contentPacks: wealdPacks,
   });
-  const removedId = dungeonMonsterPoolThrough(wealdPool, 1)[0]!.cardId;
+  const levelOneAll = dungeonMonsterPoolThrough(wealdPool, 1);
+  const removedId = levelOneAll[0]!.cardId;
+  const removedCount = levelOneAll.filter((m) => m.cardId === removedId).length;
   const withRemoved = { ...wealdPool, permanentlyRemovedCombatCardIds: [removedId] };
   const first = switchExpansionActPools("weald", 1, withRemoved, held, d.heroes, wealdPacks);
   expect(first.kind).toBe("ready");
   if (first.kind !== "ready") throw new Error(first.reason);
   expect(first.monsterPool.permanentlyRemovedCombatCardIds).toEqual([removedId]);
+  const actTwoPool = dungeonMonsterPoolThrough(first.monsterPool, 2);
+  expect(actTwoPool.some((m) => m.cardId === removedId)).toBe(false);
+  expect(actTwoPool.filter((m) => m.instanceId.startsWith("monster-deck:weald:"))).toHaveLength(17);
+  expect(actTwoPool).toHaveLength(
+    levelOneAll.length - removedCount + 7 + 3, // +7 Common II +3 Weald II
+  );
   const second = switchExpansionActPools(
     "weald",
     2,
@@ -127,4 +137,95 @@ it("Weald 永久移出的怪物升幕 I→II→III 正常通过且不复活", ()
   expect(second.kind).toBe("ready");
   if (second.kind !== "ready") throw new Error(second.reason);
   expect(second.monsterPool.permanentlyRemovedCombatCardIds).toEqual([removedId]);
+  const actThreePool = dungeonMonsterPoolThrough(second.monsterPool, 3);
+  expect(actThreePool.some((m) => m.cardId === removedId)).toBe(false);
+  expect(actThreePool.filter((m) => m.instanceId.startsWith("monster-deck:weald:"))).toHaveLength(
+    19,
+  );
+  expect(actThreePool).toHaveLength(actTwoPool.length + 7 + 2); // +7 Common III +2 Weald III
+});
+
+it("Cove 升幕 I→II→III 累积通用与当地怪物，永久移出实例不复活", () => {
+  const covePacks = ["core", "cove"] as const;
+  const covePool = createCoveLevelOneMonsterPoolState({
+    core: base.cards,
+    contentPacks: covePacks,
+  });
+  const levelOneAll = dungeonMonsterPoolThrough(covePool, 1);
+  const removedId = levelOneAll[0]!.cardId;
+  const removedCount = levelOneAll.filter((m) => m.cardId === removedId).length;
+  const first = switchExpansionActPools(
+    "cove",
+    1,
+    { ...covePool, permanentlyRemovedCombatCardIds: [removedId] },
+    held,
+    d.heroes,
+    covePacks,
+  );
+  expect(first.kind).toBe("ready");
+  if (first.kind !== "ready") throw new Error(first.reason);
+  const actTwoPool = dungeonMonsterPoolThrough(first.monsterPool, 2);
+  expect(actTwoPool.some((m) => m.cardId === removedId)).toBe(false);
+  expect(actTwoPool.filter((m) => m.instanceId.startsWith("monster-deck:cove:"))).toHaveLength(19);
+  expect(actTwoPool).toHaveLength(levelOneAll.length - removedCount + 7 + 2); // +7 Common II +2 Cove II
+  const second = switchExpansionActPools(
+    "cove",
+    2,
+    first.monsterPool,
+    first.trinkets,
+    d.heroes,
+    covePacks,
+  );
+  expect(second.kind).toBe("ready");
+  if (second.kind !== "ready") throw new Error(second.reason);
+  const actThreePool = dungeonMonsterPoolThrough(second.monsterPool, 3);
+  expect(actThreePool.some((m) => m.cardId === removedId)).toBe(false);
+  expect(actThreePool.filter((m) => m.instanceId.startsWith("monster-deck:cove:"))).toHaveLength(
+    22,
+  );
+  expect(actThreePool).toHaveLength(actTwoPool.length + 7 + 3); // +7 Common III +3 Cove III
+});
+
+it("Warrens II/III 幕累积通用与当地怪物，永久移出不复活，III 幕排除 I 级大型仍保留 II/III 级大型", () => {
+  const warrensPacks = ["core", "warrens"] as const;
+  const levelTwo = createWarrensMonsterPoolState({
+    core: base.cards,
+    contentPacks: warrensPacks,
+    level: 2,
+  });
+  const actTwoPool = dungeonMonsterPoolThrough(levelTwo, 2);
+  expect(actTwoPool.filter((m) => m.instanceId.startsWith("monster-deck:warrens:"))).toHaveLength(
+    17,
+  );
+  expect(actTwoPool.some((m) => m.instanceId === "monster-deck:p018")).toBe(true); // Common I
+  expect(actTwoPool.some((m) => m.instanceId === "monster-deck:p049")).toBe(true); // Common II Large
+
+  const levelThree = createWarrensMonsterPoolState({
+    core: base.cards,
+    contentPacks: warrensPacks,
+    level: 3,
+  });
+  const actThreePool = dungeonMonsterPoolThrough(levelThree, 3);
+  expect(actThreePool.filter((m) => m.instanceId.startsWith("monster-deck:warrens:"))).toHaveLength(
+    19,
+  );
+  expect(actThreePool.some((m) => m.instanceId === "monster-deck:p018")).toBe(true); // Common I
+  expect(actThreePool.some((m) => m.instanceId === "monster-deck:p049")).toBe(true); // Common II Large
+  expect(actThreePool.some((m) => m.instanceId === "monster-deck:p062")).toBe(true); // Common III Large
+
+  const removedPool = {
+    ...levelThree,
+    permanentlyRemovedCombatCardIds: ["monster_medium:p018"],
+  };
+  expect(
+    dungeonMonsterPoolThrough(removedPool, 3).some((m) => m.cardId === "monster_medium:p018"),
+  ).toBe(false);
+
+  const withoutLevelOneLarge = { ...levelThree, warrensExcludeLevelOneLarge: true as const };
+  const filtered = dungeonMonsterPoolThrough(withoutLevelOneLarge, 3);
+  expect(filtered.some((m) => m.cardId === "monster_large:p002")).toBe(false); // Common I Large excluded
+  expect(filtered.some((m) => m.cardId === "monster_large:p003")).toBe(true); // Common II Large kept
+  expect(filtered.some((m) => m.cardId === "monster_large:p004")).toBe(true); // Common III Large kept
+  expect(filtered.some((m) => m.cardId === "monster_large:warrens:p008")).toBe(true); // Warrens II Large kept
+  expect(filtered.some((m) => m.cardId === "monster_large:warrens:p001")).toBe(true); // Warrens II Large kept
 });

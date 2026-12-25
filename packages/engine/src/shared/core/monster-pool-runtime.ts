@@ -1,23 +1,25 @@
-import { ruinsMonsterPoolThrough } from "../../../../data/src/core/monsters/monster-pool";
-import {
-  readWarrensLocalMonsterPool,
-  warrensCommonMonsterInstances,
-  type WarrensMonsterPoolVersion,
-} from "../../warrens/monsters/monster-pool";
 import {
   monsterPoolCatalogSchema,
-  ruinsMonsterPool,
+  ruinsMonsterPoolThrough,
   type MonsterPoolCard,
 } from "../../../../data/src/core/monsters/monster-pool";
+import {
+  readWarrensLocalMonsterPool,
+  readWarrensLocalMonsterPoolThrough,
+  warrensCommonMonsterInstancesThrough,
+  type WarrensMonsterPoolVersion,
+} from "../../warrens/monsters/monster-pool";
 import {
   wealdLevelOneMonsterInstancesSchema,
   wealdHigherMonsterInstancesSchema,
   type WealdLevelOneMonsterInstance,
 } from "../../../../data/src/weald/monsters/monster-pool";
+import { wealdLocalMonsterInstancesThrough } from "../../weald/monsters/higher-monster-pool";
 import {
   coveHigherMonsterInstancesSchema,
   coveLevelOneMonsterInstancesSchema,
 } from "../../../../data/src/cove/monsters/monster-pool";
+import { coveLocalMonsterInstancesForLevel } from "../../cove/monsters/higher-monster-pool";
 
 /** 整场任务抽怪范围；未设时 Weald 仍为 W3 通用+当地混池。 */
 export type MonsterDrawScope = "wealdLocalOnly";
@@ -117,8 +119,20 @@ function monsterPoolInstances(pool: MonsterPoolDeckState, maxLevel: number) {
     const level = local?.level ?? 1;
     if (maxLevel !== level) throw new Error("Warrens 怪物池与出征等级不匹配");
     const core = monsterPoolCatalogSchema.parse(pool.cards);
-    const common = warrensCommonMonsterInstances(core, level);
-    const cards = local ? [...common, ...local.cards] : common;
+    const common = warrensCommonMonsterInstancesThrough(core, level);
+    const localThrough = readWarrensLocalMonsterPoolThrough(pool.warrensSourceVersion);
+    const cards = localThrough
+      ? [
+          ...common,
+          ...localThrough.cards.map(({ instanceId, cardId, edge, stanceSlots, verified }) => ({
+            instanceId,
+            cardId,
+            edge,
+            stanceSlots,
+            verified,
+          })),
+        ]
+      : common;
     if (!pool.warrensExcludeLevelOneLarge) return cards;
     const levelOneLarge = new Set(
       core
@@ -147,16 +161,23 @@ function monsterPoolInstances(pool: MonsterPoolDeckState, maxLevel: number) {
     )
       throw new Error("Cove 怪物池等级与显式版本不符");
     const core = monsterPoolCatalogSchema.parse(pool.cards);
-    const local = higher
+    const currentLocal = higher
       ? coveHigherMonsterInstancesSchema(maxLevel as 2 | 3).parse(pool.coveInstances)
       : coveLevelOneMonsterInstancesSchema.parse(pool.coveInstances);
+    const local = higher
+      ? [
+          ...coveLocalMonsterInstancesForLevel(1),
+          ...(maxLevel === 3 ? coveLocalMonsterInstancesForLevel(2) : []),
+          ...currentLocal,
+        ]
+      : currentLocal;
     const commonIds = new Set(
       core
-        .filter((card) => card.location === "common" && card.level === maxLevel)
+        .filter((card) => card.location === "common" && card.level <= maxLevel)
         .map((card) => card.combatCardId),
     );
     return [
-      ...ruinsMonsterPool(core, maxLevel).filter((entry) => commonIds.has(entry.cardId)),
+      ...ruinsMonsterPoolThrough(core, maxLevel).filter((entry) => commonIds.has(entry.cardId)),
       ...local.map((entry) => ({
         instanceId: entry.instanceId,
         cardId: entry.cardId,
@@ -177,17 +198,25 @@ function monsterPoolInstances(pool: MonsterPoolDeckState, maxLevel: number) {
   )
     throw new Error("Weald 怪物池等级与显式版本不符");
   const core = monsterPoolCatalogSchema.parse(pool.cards);
-  const local = higher
+  const currentLocal = higher
     ? wealdHigherMonsterInstancesSchema(maxLevel as 2 | 3).parse(pool.wealdInstances)
     : wealdLevelOneMonsterInstancesSchema.parse(pool.wealdInstances);
+  const local = higher
+    ? [
+        ...wealdLocalMonsterInstancesThrough(maxLevel as 2 | 3).filter(
+          (entry) => !currentLocal.some((curr) => curr.instanceId === entry.instanceId),
+        ),
+        ...currentLocal,
+      ]
+    : currentLocal;
   if (pool.monsterDrawScope === "wealdLocalOnly") return [...local];
   const commonIds = new Set(
     core
-      .filter((card) => card.location === "common" && card.level === maxLevel)
+      .filter((card) => card.location === "common" && card.level <= maxLevel)
       .map((card) => card.combatCardId),
   );
   return [
-    ...ruinsMonsterPool(core, maxLevel).filter((entry) => commonIds.has(entry.cardId)),
+    ...ruinsMonsterPoolThrough(core, maxLevel).filter((entry) => commonIds.has(entry.cardId)),
     ...local,
   ];
 }

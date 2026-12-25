@@ -208,25 +208,32 @@ it("公开命令完成两趟普通出征、击败 Vvulf 并进入 II 幕，完�
   const local = instances.filter(({ instanceId }) =>
     instanceId.startsWith("monster-deck:warrens:"),
   );
-  expect(local).toEqual([
-    expect.objectContaining({
-      instanceId: "monster-deck:warrens:p016",
-      cardId: "monster_large:warrens:p008",
-      edge: "front",
-      stanceSlots: 2,
-    }),
-    expect.objectContaining({
-      instanceId: "monster-deck:warrens:p017",
-      cardId: "monster_large:warrens:p001",
-      edge: "front",
-      stanceSlots: 2,
-    }),
-  ]);
+  expect(local).toHaveLength(17);
+  expect(local).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        instanceId: "monster-deck:warrens:p001",
+        cardId: "monster_medium:warrens:p001",
+      }),
+      expect.objectContaining({
+        instanceId: "monster-deck:warrens:p016",
+        cardId: "monster_large:warrens:p008",
+        edge: "front",
+        stanceSlots: 2,
+      }),
+      expect.objectContaining({
+        instanceId: "monster-deck:warrens:p017",
+        cardId: "monster_large:warrens:p001",
+        edge: "front",
+        stanceSlots: 2,
+      }),
+    ]),
+  );
   for (const instance of instances) {
     expect(combatCardIdForPoolInstance(pool, instance.instanceId)).toBe(instance.cardId);
     expect(
       game.dungeon!.battleCatalog!.monsters.find(({ id }) => id === instance.cardId)?.level,
-    ).toBe(2);
+    ).toBeLessThanOrEqual(2);
   }
   reload();
   const deployed = new Set<string>();
@@ -434,8 +441,8 @@ it("公开命令完成两趟普通出征、击败 Vvulf 并进入 II 幕，完�
   game = won.state;
   step({ type: "finishDungeonBattle" });
   expect(game.dungeon?.monsterPool?.remaining).toContain(large.id);
-  expect(game.dungeon?.monsterPool?.remaining).not.toContain(originals[1]!.id);
-  expect(game.dungeon?.monsterPool?.remaining).not.toContain(originals[2]!.id);
+  expect(game.dungeon?.monsterPool?.remaining).toContain(originals[1]!.id);
+  expect(game.dungeon?.monsterPool?.remaining).toContain(originals[2]!.id);
   step({ type: "leaveDungeon" });
   step({ type: "resolveChoice", choiceId: game.dungeon!.pending!.id, optionId: "agree" });
   step({ type: "summarizeDungeonQuest" });

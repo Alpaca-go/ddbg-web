@@ -79,7 +79,8 @@ it.each([
   const next = result.state.dungeon!;
   expect(next.campaignLevel).toBe(target);
   expect(next.monsterPool?.coveMonsterLevel).toBe(target);
-  expect(next.monsterPool?.remaining).toHaveLength(target === 2 ? 9 : 10);
+  // 累加制：II 幕 = I+II（57 张），III 幕 = I+II+III（67 张）
+  expect(next.monsterPool?.remaining).toHaveLength(target === 2 ? 57 : 67);
   expect(next.trinkets?.level).toBe(target);
   expect(next.discardedQuests).toHaveLength(mixed ? 30 : 10);
   expect(next.defeatedCoveBossIdentities).toEqual(["siren"]);

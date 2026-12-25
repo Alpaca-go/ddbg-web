@@ -18,6 +18,7 @@ import {
   shriekerIRealCombatActive,
 } from "./bosses/boss-deploy";
 import { buildWealdHigherMonsterCatalog } from "./monsters/higher-monster-catalog";
+import { wealdLocalMonsterInstancesThrough } from "./monsters/higher-monster-pool";
 import { approvedWealdTaskMonster } from "./monsters/task-monster-catalog";
 import {
   fungalResearchProgressFromBattle,
@@ -251,30 +252,44 @@ export function registerWealdPackHooks(): void {
       ) {
         return { kind: "forced" };
       }
+      const poolLevel =
+        d.monsterPool?.wealdSourceVersion === "higher-v1" &&
+        (d.monsterPool.wealdMonsterLevel === 2 || d.monsterPool.wealdMonsterLevel === 3)
+          ? d.monsterPool.wealdMonsterLevel
+          : 1;
       const wealdLocal =
         wealdPackSelected(d.contentPacks) &&
         d.monsterPool?.location === "weald" &&
-        d.monsterPool.wealdInstances?.some(
+        (d.monsterPool.wealdInstances?.some(
           (entry) =>
             entry.instanceId === spawn.instanceId &&
             entry.cardId === card.id &&
             entry.stanceSlots === spawn.stanceSlots,
-        );
+        ) ||
+          ((poolLevel === 2 || poolLevel === 3) &&
+            wealdLocalMonsterInstancesThrough(poolLevel).some(
+              (entry) =>
+                entry.instanceId === spawn.instanceId &&
+                entry.cardId === card.id &&
+                entry.stanceSlots === spawn.stanceSlots,
+            )));
       if (!wealdLocal) return null;
+      if (card.level === 1) {
+        return { kind: "local", expectedLevel: 1, higherApproved: false };
+      }
       const approvedWealdHigher =
         ((d.whisperingWoodsQuest === true && d.questDistribution?.questId === "quest:weald:p015") ||
           d.wealdHigherQuestOffers === "tasks-v1") &&
         d.monsterPool?.wealdSourceVersion === "higher-v1" &&
-        (d.monsterPool.wealdMonsterLevel === 2 || d.monsterPool.wealdMonsterLevel === 3) &&
+        (card.level === 2 || card.level === 3) &&
+        card.level <= poolLevel &&
         JSON.stringify(card) ===
           JSON.stringify(
-            buildWealdHigherMonsterCatalog(d.monsterPool.wealdMonsterLevel).find(
-              (entry) => entry.id === card.id,
-            ),
+            buildWealdHigherMonsterCatalog(card.level).find((entry) => entry.id === card.id),
           );
       return {
         kind: "local",
-        expectedLevel: approvedWealdHigher ? d.monsterPool!.wealdMonsterLevel! : 1,
+        expectedLevel: approvedWealdHigher ? card.level : 1,
         higherApproved: approvedWealdHigher,
       };
     },

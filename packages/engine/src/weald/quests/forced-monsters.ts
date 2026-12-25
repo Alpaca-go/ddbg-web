@@ -37,9 +37,18 @@ export function forcedWealdTaskCards(d: DungeonState): SpawnCard[] {
 export function forcedWealdTaskOutsideIds(d: DungeonState): string[] {
   const cards = forcedWealdTaskCards(d),
     active = d.monsterPool?.active;
+  const poolIds =
+    d.monsterPool && d.explorationSetup
+      ? new Set(
+          dungeonMonsterPoolThrough(d.monsterPool, d.explorationSetup.dungeonLevel).map(
+            (c) => c.instanceId,
+          ),
+        )
+      : new Set<string>();
   return cards
     .filter(
       (c) =>
+        !poolIds.has(c.instanceId) &&
         active?.roomId === d.position &&
         active.monsters.some(
           (m) =>
@@ -78,16 +87,18 @@ export function prepareForcedWealdTaskMonsters(
   )
     return refuse("任务指定怪物组件／普通牌池不守恒");
   const only = d.questDistribution!.questId === "quest:weald:p009";
+  const forcedIds = new Set(forced.map((c) => c.instanceId));
   const deck = ids.map((id) => catalog.find((c) => c.instanceId === id)!);
+  const deckWithoutForced = deck.filter((c) => !forcedIds.has(c.instanceId));
   const rng = createRng(state.seed);
   for (let i = 0; i < d.cursor; i++) rng.next();
   if (!only && pool.remaining === null)
-    for (let i = deck.length - 1; i > 0; i--) {
+    for (let i = deckWithoutForced.length - 1; i > 0; i--) {
       const j = Math.floor(rng.next() * (i + 1));
-      [deck[i], deck[j]] = [deck[j]!, deck[i]!];
+      [deckWithoutForced[i], deckWithoutForced[j]] = [deckWithoutForced[j]!, deckWithoutForced[i]!];
     }
   let extraDraws = 0;
-  let spawned = spawnMonsters(only ? forced : [...forced, ...deck], deployment);
+  let spawned = spawnMonsters(only ? forced : [...forced, ...deckWithoutForced], deployment);
   if (spawned.type === "refused") return refuse(spawned.reason);
   // 的后续大型怪可能挤掉首放的小型指定怪；此时 满栏随机替换，
   // 再从剩余真实牌序补空位，不筛牌、重洗或改成重抽种子。
@@ -116,10 +127,15 @@ export function prepareForcedWealdTaskMonsters(
       ...state,
       dungeon: {
         ...d,
-        cursor: d.cursor + (!only && pool.remaining === null ? deck.length - 1 : 0) + extraDraws,
+        cursor:
+          d.cursor +
+          (!only && pool.remaining === null ? deckWithoutForced.length - 1 : 0) +
+          extraDraws,
         monsterPool: {
           ...pool,
-          remaining: only ? [...ids] : spawned.remaining.map((c) => c.instanceId),
+          remaining: only
+            ? ids.filter((id) => !forcedIds.has(id))
+            : spawned.remaining.map((c) => c.instanceId),
           discarded: discardedCards.map((c) => c.instanceId),
           active: { roomId: d.position, monsters: spawned.monsters, blockedReason },
         },
@@ -132,10 +148,14 @@ export function prepareForcedWealdTaskMonsters(
 
 export function elderGiantActive(state: GameState, actorId?: string): boolean {
   const d = state.dungeon;
+  const active = d?.monsterPool?.active;
   return (
     d?.wealdHigherQuestOffers === "tasks-v1" &&
     d.questDistribution?.questId === "quest:weald:p012" &&
-    forcedWealdTaskOutsideIds(d).includes("monster-deck:weald:p017") &&
+    active?.roomId === d.position &&
+    active.monsters.some(
+      (m) => m.instanceId === "monster-deck:weald:p017" && m.cardId === "monster_large:weald:p003",
+    ) &&
     (!actorId || actorId === "monster-deck:weald:p017")
   );
 }

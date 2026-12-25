@@ -23,7 +23,7 @@ import {
 } from "../monsters/monster-sources";
 import {
   createWarrensMonsterPoolState,
-  readWarrensLocalMonsterPool,
+  readWarrensLocalMonsterPoolThrough,
 } from "../monsters/monster-pool";
 
 export function rebuildWarrensQuestDecks(
@@ -42,7 +42,7 @@ export function rebuildWarrensQuestDecks(
     throw new Error("Warrens 地点来源需要已选内容包、已核准任务等级与完整目录");
   const commonIds = new Set(
     selected.monsters
-      .filter((card) => card.location === "common" && card.level === level)
+      .filter((card) => card.location === "common" && card.level <= level)
       .map((card) => card.combatCardId),
   );
   const common = selected.catalog.monsters.filter((card) => commonIds.has(card.id));
@@ -56,7 +56,7 @@ export function rebuildWarrensQuestDecks(
     core: selected.monsters,
     level,
   });
-  const higherPool = readWarrensLocalMonsterPool(pool.warrensSourceVersion);
+  const higherPool = readWarrensLocalMonsterPoolThrough(pool.warrensSourceVersion);
   const localCatalog = higherPool
     ? [...new Set(higherPool.cards.map(({ cardId }) => cardId))].map(approvedWarrensCombatCard)
     : localMonsters

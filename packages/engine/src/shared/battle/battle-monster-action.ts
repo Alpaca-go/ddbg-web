@@ -2,7 +2,6 @@ import { experimentDepositGoal } from "../../warrens/rooms/warrens-04-experiment
 import { moveMonsterToRange } from "./battle-monster-movement";
 import type { BattleEntity } from "./battle";
 import {
-  HAG_I_CAULDRON_FULL_MONSTER_CARD_ID,
   applyHagIBoil,
   hagIntoThePotShouldForceSkill,
   preparePounderITurn,
@@ -134,7 +133,8 @@ export function prepareMonsterAction(
     return rejectBattleCommand(state, "怪物或已关联卡牌不可用");
   const timesUp = prepareVvulfTimesUp(state, actor.id);
   if (timesUp) return timesUp;
-  if (actor.monsterCardId === HAG_I_CAULDRON_FULL_MONSTER_CARD_ID && battle.hagCauldron)
+  const hagContext = readHagRuntimeContext(state);
+  if (hagContext && actor.monsterCardId === hagContext.fullId && battle.hagCauldron)
     return applyHagIBoil(state, actor.id);
   if (actor.oneBodyPoolId) {
     if (actor.life === undefined) return rejectBattleCommand(state, "One Body 部位缺少共享 Life");
@@ -182,9 +182,6 @@ export function prepareMonsterAction(
   }
   const forceWilburMark = swinePrinceIWilburMarkShouldForceSkill(state, actor.id);
   const forceIntoThePot = hagIntoThePotShouldForceSkill(state, actor.id);
-  const hagContext = readHagRuntimeContext(state);
-  const fixedHagBoil =
-    hagContext && actor.monsterCardId === hagContext.fullId && battle.hagCauldron;
   const horrorTurn =
     shufflingHorrorProductionCombatActive(state) &&
     card.id === SHUFFLING_HORROR_COMBAT_MONSTER_CARD_ID;
@@ -222,11 +219,6 @@ export function prepareMonsterAction(
       return rejectBattleCommand(state, attack.reason);
     }
     selected = { status: "selected", skillSlot: slot, roll: null };
-  } else if (fixedHagBoil) {
-    // Full 仅一招，无印刷选招骰表；目标仍走普通板块英雄选区。
-    const attack = readMonsterAttackView(card, 1);
-    if (attack.status === "refused") return rejectBattleCommand(state, attack.reason);
-    selected = { status: "selected", skillSlot: 1, roll: null };
   } else {
     let pick = selectMonsterSkill(card, occupied);
     if (pick.status === "refused") return rejectBattleCommand(state, pick.reason);

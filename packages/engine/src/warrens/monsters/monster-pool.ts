@@ -1,6 +1,7 @@
 import {
   monsterPoolCatalogSchema,
   ruinsMonsterPool,
+  ruinsMonsterPoolThrough,
   type MonsterPoolCard,
 } from "../../../../data/src/core/monsters/monster-pool";
 import {
@@ -88,6 +89,25 @@ export function readWarrensLocalMonsterPool(version: WarrensMonsterPoolVersion |
   return version && Object.hasOwn(localInstances, version) ? localInstances[version] : undefined;
 }
 
+/** 累计 1..version 等级的 Warrens 当地怪物实例（附带各自印刷等级供部署核验）。 */
+export function readWarrensLocalMonsterPoolThrough(version: WarrensMonsterPoolVersion | undefined) {
+  const current = readWarrensLocalMonsterPool(version);
+  if (!current) return undefined;
+  const levels = [
+    ...(current.level >= 1 ? [{ level: 1 as const, cards: localInstances["mixed-v1"].cards }] : []),
+    ...(current.level >= 2
+      ? [{ level: 2 as const, cards: localInstances["level-two-v1"].cards }]
+      : []),
+    ...(current.level >= 3
+      ? [{ level: 3 as const, cards: localInstances["level-three-v1"].cards }]
+      : []),
+  ];
+  return {
+    level: current.level,
+    cards: levels.flatMap(({ level, cards }) => cards.map((card) => ({ ...card, level }))),
+  };
+}
+
 export function warrensCommonMonsterInstances(core: readonly MonsterPoolCard[], level: 1 | 2 | 3) {
   const commonIds = new Set(
     core
@@ -95,6 +115,26 @@ export function warrensCommonMonsterInstances(core: readonly MonsterPoolCard[], 
       .map((card) => card.combatCardId),
   );
   const common = ruinsMonsterPool(core, level).filter((card) => commonIds.has(card.cardId));
+  if (
+    [...commonIds].some((id) => !common.some((card) => card.cardId === id)) ||
+    new Set(common.map((c) => c.instanceId)).size !== common.length
+  )
+    throw new Error("Warrens 通用战斗来源缺失或重复");
+  return common;
+}
+
+export function warrensCommonMonsterInstancesThrough(
+  core: readonly MonsterPoolCard[],
+  maxLevel: 1 | 2 | 3,
+) {
+  const commonIds = new Set(
+    core
+      .filter((card) => card.location === "common" && card.level <= maxLevel)
+      .map((card) => card.combatCardId),
+  );
+  const common = ruinsMonsterPoolThrough(core, maxLevel).filter((card) =>
+    commonIds.has(card.cardId),
+  );
   if (
     [...commonIds].some((id) => !common.some((card) => card.cardId === id)) ||
     new Set(common.map((c) => c.instanceId)).size !== common.length

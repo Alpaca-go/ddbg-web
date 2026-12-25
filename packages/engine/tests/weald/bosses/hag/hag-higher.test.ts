@@ -202,7 +202,7 @@ describe.each([2, 3] as const)("Hag %i 级独立运行时", (level) => {
     }
   });
 
-  it("拒绝跨等级和 I 级入口；Boil 不可选锅内英雄", () => {
+  it("拒绝跨等级和 I 级入口；允许同级 Boil 结算锅内英雄", () => {
     const state = fixture(level);
     expect(captureHagIHero(state, "h").state).toBe(state);
     expect(captureHagHigherHero(state, level === 2 ? 3 : 2, "h").state).toBe(state);
@@ -214,7 +214,11 @@ describe.each([2, 3] as const)("Hag %i 级独立运行时", (level) => {
         encounter: { ...captured.battle!.encounter!, turn: { type: "monster", actorId: "pot" } },
       },
     };
-    expect(applyHagIBoil(potTurn, "pot").state).toBe(potTurn);
+    const boiled = applyHagIBoil(potTurn, "pot");
+    expect(boiled.events.some((e) => e.type === "commandRefused")).toBe(false);
+    expect(boiled.state.battle!.hagCauldron!.hero.wounds).toBeGreaterThan(0);
+    expect(boiled.state.battle!.hagCauldron!.hero.stress).toBeGreaterThan(1);
+    expect(boiled.state.battle!.rngCursor).toBe(potTurn.battle!.rngCursor + 1);
     expect(releaseHagHigherHero(captured, level, "a").state).toBe(captured);
   });
 

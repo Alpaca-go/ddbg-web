@@ -1,13 +1,22 @@
 import type { BattleEntity, BattleState } from "../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import { readCoveDeployedCombatEntry } from "./boss-deploy";
+import { applyDrownedCrewBattleStart } from "./drowned-crew/drowned-crew-combat-runtime";
 import { applyDrownedCrewShantiesOnBattleStart } from "./drowned-crew/drowned-crew-shanties-runtime";
+import { applyShamblerBattleStart } from "./shambler/shambler-i-combat-runtime";
 
-export {
-  applyShamblerBattleStart as applyCoveBossBattleStart,
-  chainShamblerTentacleAfterMonsterSkill as resolveCoveEncounterMonsterSkill,
-} from "./shambler/shambler-i-combat-runtime";
+export { chainShamblerTentacleAfterMonsterSkill as resolveCoveEncounterMonsterSkill } from "./shambler/shambler-i-combat-runtime";
 export { bumpSirenActionRoundCount } from "./siren/siren-song-of-desire-runtime";
+
+export function applyCoveBossBattleStart(state: GameState): ApplyResult {
+  const shambler = applyShamblerBattleStart(state);
+  if (shambler.events.some((event) => event.type === "commandRefused")) return shambler;
+  const crew = applyDrownedCrewBattleStart(shambler.state);
+  return {
+    state: crew.state,
+    events: [...shambler.events, ...crew.events],
+  };
+}
 
 export function expandCoveBossInitiativeDeckSides(
   deck: BattleEntity["side"][],

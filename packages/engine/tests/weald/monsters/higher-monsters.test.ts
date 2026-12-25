@@ -3,7 +3,7 @@ import higherFile from "../../../../data/normalized/extension/weald/higher_monst
 import coreFile from "../../../../data/normalized/corebox/monster_pool.json";
 import {
   monsterPoolFileSchema,
-  ruinsMonsterPool,
+  ruinsMonsterPoolThrough,
 } from "../../../../data/src/core/monsters/monster-pool";
 import { buildWealdHigherMonsterCatalog } from "../../../src/weald/monsters/higher-monster-catalog";
 import { buildWealdHigherMonsterPool } from "../../../src/weald/monsters/higher-monster-pool";
@@ -52,22 +52,26 @@ describe("高等级 Weald 独立目录与组池", () => {
           skillSlot: roll <= 5 ? 1 : 2,
         });
   });
-  it.each([2, 3] as const)("%i 级当地实体守恒，仅混同级通用", (level) => {
+  it.each([2, 3] as const)("%i 级当地实体守恒，按幕次累积通用与当地怪物", (level) => {
     const pool = buildWealdHigherMonsterPool({ contentPacks: ["core", "weald"], core, level });
     const ids = new Set(
-      core.filter((c) => c.location === "common" && c.level === level).map((c) => c.combatCardId),
+      core.filter((c) => c.location === "common" && c.level <= level).map((c) => c.combatCardId),
     );
     expect(pool.filter((c) => !c.instanceId.includes(":weald:"))).toEqual(
-      ruinsMonsterPool(core, level).filter((c) => ids.has(c.cardId)),
+      ruinsMonsterPoolThrough(core, level).filter((c) => ids.has(c.cardId)),
     );
+    const expectedPages =
+      level === 2
+        ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+        : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
     expect(
       pool
         .filter((c) => c.instanceId.includes(":weald:"))
         .map((c) => [c.instanceId, c.stanceSlots]),
     ).toEqual(
-      (level === 2 ? [15, 16, 17] : [18, 19]).map((p) => [
-        `monster-deck:weald:p0${p}`,
-        p === 17 ? 2 : 1,
+      expectedPages.map((p) => [
+        `monster-deck:weald:p${String(p).padStart(3, "0")}`,
+        p === 4 || p === 5 || p === 17 ? 2 : 1,
       ]),
     );
     expect(new Set(pool.map((c) => c.instanceId)).size).toBe(pool.length);

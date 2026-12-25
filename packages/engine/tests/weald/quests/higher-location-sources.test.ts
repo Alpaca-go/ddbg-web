@@ -24,20 +24,20 @@ const build = (level: 2 | 3) =>
   rebuildLocationQuestDecks(sources, "weald", level, packs, "weald-higher-v1");
 
 describe("高等级地点来源的显式版本", () => {
-  it.each([2, 3] as const)("%i 级完整当地＋同级通用；序列化后重建目录与实例一致", (level) => {
+  it.each([2, 3] as const)("%i 级完整当地＋通用按幕次累积；序列化后重建目录与实例一致", (level) => {
     const decks = build(level);
     const pool = decks.monsterPool;
     expect(monsterPoolCatalogValidForLocation(pool, "weald", level)).toBe(true);
     const instances = dungeonMonsterPoolThrough(pool, level);
     const local = instances.filter((i) => i.instanceId.includes(":weald:"));
-    expect(local).toHaveLength(level === 2 ? 3 : 2);
+    expect(local).toHaveLength(level === 2 ? 17 : 19);
     for (const instance of instances) {
       expect(decks.catalog.monsters.filter((c) => c.id === instance.cardId)).toHaveLength(1);
       expect(combatCardIdForPoolInstance(pool, instance.instanceId)).toBe(instance.cardId);
     }
     const common = new Set(
       sources.monsters
-        .filter((c) => c.level === level && c.location === "common")
+        .filter((c) => c.level <= level && c.location === "common")
         .map((c) => c.combatCardId),
     );
     expect(

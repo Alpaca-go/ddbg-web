@@ -18,6 +18,7 @@ import {
   resolveBossScriptIdForQuest,
 } from "../../../../src/core/bosses/quest-bridge";
 import { beginHagIRelease } from "../../../../src/weald/bosses/hag/hag-cauldron-runtime";
+import { applyHagIBoil } from "../../../../src/weald/bosses/hag/hag-combat-runtime";
 import { applyEncounterCommand, removeCasualties } from "../../../../src/shared/dungeon/encounter";
 import { readHagRuntimeContext } from "../../../../src/weald/bosses/hag/hag-shared";
 
@@ -236,7 +237,7 @@ describe.each([2, 3] as const)("Hag %i 级独立回合续接", (level) => {
     expect(cleaned.state.battle!.rngCursor).toBe(captured.battle!.rngCursor);
   });
 
-  it("Full 固定 Boil 不掷选招骰，只能选择板块上英雄", () => {
+  it("Full Boil 直接结算锅内英雄，不伤害板块上英雄；直接 playMonsterSkill 被拒绝", () => {
     const captured = play(
       run(fixture(level), { type: "prepareMonsterAction", actorId: "boss:hag" }).state,
     ).state;
@@ -253,25 +254,17 @@ describe.each([2, 3] as const)("Hag %i 级独立回合续接", (level) => {
         encounter: { ...rest.encounter!, turn: { type: "monster", actorId: potId } },
       },
     };
-    const prepared = run(state, { type: "prepareMonsterAction", actorId: potId });
-    expect(prepared.state.battle!.monsterAction).toMatchObject({
-      skillSlot: 1,
-      selectionRoll: null,
-      targetId: "h1",
-    });
-    expect(prepared.state.battle!.rngCursor).toBe(state.battle!.rngCursor);
-    expect(prepared.state.battle!.hagCauldron).toEqual(state.battle!.hagCauldron);
-    const positioned = run(prepared.state, { type: "moveMonsterToRange", actorId: potId });
-    const resolved = run(positioned.state, {
-      type: "playMonsterSkill",
-      actorId: potId,
-      skillSlot: 1,
-      targetId: "h1",
-    });
-    expect(resolved.state.battle!.hagCauldron).toEqual(state.battle!.hagCauldron);
-    expect(resolved.events.find((e) => e.type === "monsterSkillResolved")).toMatchObject({
-      resolution: { targetId: "h1" },
-    });
+    const boardBefore = state.battle!.entities.find((e) => e.id === "h1")!;
+    const captiveBefore = state.battle!.hagCauldron!.hero;
+    const boiled = run(state, { type: "prepareMonsterAction", actorId: potId });
+    expect(boiled.state.battle!.monsterAction).toBeNull();
+    expect(boiled.state.battle!.rngCursor).toBe(state.battle!.rngCursor + 1);
+    const resolved = boiled.events.find((e) => e.type === "monsterSkillResolved");
+    expect(resolved).toMatchObject({ skillSlot: 1, resolution: { targetId: "h0" } });
+    expect(boiled.state.battle!.entities.find((e) => e.id === "h1")).toEqual(boardBefore);
+    const captiveAfter = boiled.state.battle!.hagCauldron!.hero;
+    expect(captiveAfter.wounds).toBeGreaterThan(captiveBefore.wounds);
+    expect(captiveAfter.stress).toBeGreaterThan(captiveBefore.stress ?? 0);
 
     expect(
       applyCommand(state, {
@@ -281,6 +274,125 @@ describe.each([2, 3] as const)("Hag %i 级独立回合续接", (level) => {
         targetId: "h0",
       }).state,
     ).toBe(state);
+    expect(
+      applyCommand(state, {
+        type: "playMonsterSkill",
+        actorId: potId,
+        skillSlot: 1,
+        targetId: "h1",
+      }).state,
+    ).toBe(state);
+  });
+
+  it("Boil 将锅内英雄打至死门时，释放至邻区 Aggressive 并翻空锅清伤口", () => {
+    const context = hagHigherContext(level);
+    const captured = play(
+      run(fixture(level), { type: "prepareMonsterAction", actorId: "boss:hag" }).state,
+    ).state;
+    const potId = captured.battle!.hagCauldron!.cauldronId;
+    const { hagSecondSkillPending: _second, ...rest } = captured.battle!;
+    void _second;
+    const state: GameState = {
+      ...captured,
+      battle: {
+        ...rest,
+        monsterAction: null,
+        entities: rest.entities.map((e) => (e.id === potId ? { ...e, wounds: 3 } : e)),
+        hagCauldron: {
+          ...rest.hagCauldron!,
+          hero: { ...rest.hagCauldron!.hero, wounds: rest.hagCauldron!.hero.life! - 1, stress: 0 },
+        },
+        encounter: { ...rest.encounter!, turn: { type: "monster", actorId: potId } },
+      },
+    };
+    const offered = run(state, { type: "prepareMonsterAction", actorId: potId });
+    expect(offered.pendingChoice).toBeDefined();
+    expect(offered.pendingChoice!.actorId).toBe("h0");
+    const areaId = offered.pendingChoice!.options[0]!.id;
+    const released = run(offered.state, {
+      type: "resolveChoice",
+      choiceId: offered.pendingChoice!.id,
+      optionId: areaId,
+    });
+    expect(released.state.battle!.hagCauldron).toBeUndefined();
+    expect(released.state.battle!.entities.find((e) => e.id === potId)).toMatchObject({
+      monsterCardId: context.emptyId,
+      wounds: 0,
+      dead: false,
+    });
+    expect(released.state.battle!.entities.find((e) => e.id === "h0")).toMatchObject({
+      areaId,
+      stance: "aggressive",
+      dead: false,
+    });
+    expect(released.state.battle!.entities.find((e) => e.id === "h1")!.stance).toBe("defensive");
+  });
+
+  it("Boil 压力满 10 心脏病直接致死锅内英雄时，不放回板块并翻空锅清伤口", () => {
+    const context = hagHigherContext(level);
+    const captured = play(
+      run(fixture(level), { type: "prepareMonsterAction", actorId: "boss:hag" }).state,
+    ).state;
+    const potId = captured.battle!.hagCauldron!.cauldronId;
+    const { hagSecondSkillPending: _second, ...rest } = captured.battle!;
+    void _second;
+    const state: GameState = {
+      ...captured,
+      battle: {
+        ...rest,
+        monsterAction: null,
+        entities: rest.entities.map((e) => (e.id === potId ? { ...e, wounds: 3 } : e)),
+        hagCauldron: {
+          ...rest.hagCauldron!,
+          hero: {
+            ...rest.hagCauldron!.hero,
+            wounds: 0,
+            stress: 9,
+            resolveTested: true,
+            resolveCardId: "affliction:test",
+          },
+        },
+        encounter: { ...rest.encounter!, turn: { type: "monster", actorId: potId } },
+      },
+    };
+    const boiled = applyHagIBoil(state, potId);
+    expect(boiled.events.some((e) => e.type === "commandRefused")).toBe(false);
+    expect(boiled.events.some((e) => e.type === "heartAttack")).toBe(true);
+    expect(boiled.pendingChoice).toBeUndefined();
+    expect(boiled.state.battle!.hagCauldron).toBeUndefined();
+    const deadHero = boiled.state.battle!.entities.find((e) => e.id === "h0")!;
+    expect(deadHero.dead).toBe(true);
+    expect(deadHero.stance).toBeUndefined();
+    expect(boiled.state.battle!.entities.some((e) => e.id === "h0" && !e.dead)).toBe(false);
+    expect(boiled.state.battle!.entities.find((e) => e.id === potId)).toMatchObject({
+      monsterCardId: context.emptyId,
+      wounds: 0,
+      dead: false,
+    });
+  });
+
+  it("场上英雄全部阵亡但锅内仍有存活英雄时，Full Boil 仍可正常结算不死锁", () => {
+    const captured = play(
+      run(fixture(level), { type: "prepareMonsterAction", actorId: "boss:hag" }).state,
+    ).state;
+    const potId = captured.battle!.hagCauldron!.cauldronId;
+    const { hagSecondSkillPending: _second, ...rest } = captured.battle!;
+    void _second;
+    const state: GameState = {
+      ...captured,
+      battle: {
+        ...rest,
+        monsterAction: null,
+        entities: rest.entities.map((e) => (e.side === "hero" ? { ...e, dead: true } : e)),
+        encounter: { ...rest.encounter!, turn: { type: "monster", actorId: potId } },
+      },
+    };
+    const boiled = run(state, { type: "prepareMonsterAction", actorId: potId });
+    expect(boiled.events.find((e) => e.type === "monsterSkillResolved")).toMatchObject({
+      skillSlot: 1,
+      resolution: { targetId: "h0" },
+    });
+    expect(boiled.state.battle!.encounter!.actedIds).toContain(potId);
   });
 
   it("篡改高等级目录或描述卡不能启用专属回合", () => {

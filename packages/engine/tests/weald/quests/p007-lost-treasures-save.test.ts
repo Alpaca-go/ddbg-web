@@ -37,8 +37,22 @@ it("Lost Treasures 固定seed0完整日志；II级当地＋通用限制及旧版
       (m) =>
         m.instanceId.includes(":weald:") ||
         sources.monsters.some(
-          (c) => c.combatCardId === m.cardId && c.level === 2 && c.location === "common",
+          (c) => c.combatCardId === m.cardId && c.level <= 2 && c.location === "common",
         ),
+    ),
+  ).toBe(true);
+  expect(
+    pool.some((m) =>
+      sources.monsters.some(
+        (c) => c.combatCardId === m.cardId && c.level === 1 && c.location === "common",
+      ),
+    ),
+  ).toBe(true);
+  expect(
+    pool.some((m) =>
+      sources.monsters.some(
+        (c) => c.combatCardId === m.cardId && c.level === 2 && c.location === "common",
+      ),
     ),
   ).toBe(true);
   const run = naturalQuest(0, "quest:weald:p007", true, sources, 2, {

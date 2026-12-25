@@ -6,6 +6,7 @@ import { applyCoveBattleSetup, coveBattleCreationEnabled } from "./battle/dungeo
 import { finishActiveCoveBossBattle } from "./bosses/boss-deploy";
 import { covePackSelected, rejectIfCoveZeroCapacityEndTurn } from "./mechanics";
 import { isCoveLocalBattleMonster, prepareCoveForcedBattleCatalog } from "./quests/forced-monsters";
+import { coveLocalMonsterInstancesThrough } from "./monsters/higher-monster-pool";
 import { applyCoveQuestBattleAreaMarkers } from "./quests/quest-area-markers";
 import { coveConsumeSetAsideAfterEncounter } from "./quests/set-aside";
 import { coveRoomCardFromUnknown, selectCoveRoomTile } from "./tiles/room-tile-selection";
@@ -155,14 +156,27 @@ export function registerCovePackHooks(): void {
       const prepared = prepareCoveForcedBattleCatalog(d, spawns, catalogMonsters);
       return { cards: prepared.cards, allowsForced: prepared.allows };
     },
-    checkMonsterLevelAllowance: (d, spawn, card) =>
-      isCoveLocalBattleMonster(d, spawn, card.id)
-        ? {
-            kind: "local",
-            expectedLevel: d.monsterPool!.coveMonsterLevel ?? 1,
-            higherApproved: true,
-          }
-        : null,
+    checkMonsterLevelAllowance: (d, spawn, card) => {
+      const coveLevel = d.monsterPool?.coveMonsterLevel ?? 1;
+      const isLocal =
+        isCoveLocalBattleMonster(d, spawn, card.id) ||
+        (covePackSelected(d.contentPacks) &&
+          d.monsterPool?.location === "cove" &&
+          (coveLevel === 2 || coveLevel === 3) &&
+          coveLocalMonsterInstancesThrough(coveLevel).some(
+            (entry) =>
+              entry.combatReady &&
+              entry.instanceId === spawn.instanceId &&
+              entry.cardId === card.id &&
+              entry.stanceSlots === spawn.stanceSlots,
+          ));
+      if (!isLocal) return null;
+      return {
+        kind: "local",
+        expectedLevel: card.level <= coveLevel ? card.level : coveLevel,
+        higherApproved: true,
+      };
+    },
     configureBattleSetup: (d, battleSetup, tile) => {
       const coveTile = tile as CoveRoomTileGeometry;
       const enabled = coveBattleCreationEnabled(d, coveTile);

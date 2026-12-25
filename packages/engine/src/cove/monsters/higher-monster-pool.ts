@@ -1,10 +1,14 @@
-import { buildCoveHigherMonsterInstances } from "../../../../data/src/cove/monsters/monster-pool";
+import {
+  buildCoveHigherMonsterInstances,
+  buildCoveLevelOneMonsterInstances,
+  coveHigherMonsterInstancesSchema,
+} from "../../../../data/src/cove/monsters/monster-pool";
 import {
   monsterPoolCatalogSchema,
   ruinsMonsterPool,
+  ruinsMonsterPoolThrough,
   type MonsterPoolCard,
 } from "../../../../data/src/core/monsters/monster-pool";
-import { coveHigherMonsterInstancesSchema } from "../../../../data/src/cove/monsters/monster-pool";
 import {
   normalizeContentPacks,
   type ContentPackId,
@@ -13,8 +17,29 @@ import normalizedCoveMediumHigher from "../../../../data/normalized/extension/co
 import normalizedCoveLargeHigher from "../../../../data/normalized/extension/cove/monster_large.json";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 
-/** R9–C1：II／III 同级通用 + 当地目录；当地 combatReady 仍为 false。 */
-export function buildCoveHigherMonsterPool(input: {
+const COVE_LEVEL_ONE_LOCAL_INSTANCES = buildCoveLevelOneMonsterInstances(
+  normalizedCoveMediumHigher,
+);
+
+/** 仅返回指定等级的 Cove 当地实体清单（含 combatReady 标记）。 */
+export function coveLocalMonsterInstancesForLevel(level: 1 | 2 | 3) {
+  if (level === 1) return COVE_LEVEL_ONE_LOCAL_INSTANCES;
+  return buildCoveHigherMonsterInstances(
+    level,
+    normalizedCoveMediumHigher,
+    normalizedCoveLargeHigher,
+  );
+}
+
+/** 累计 1..level 的 Cove 当地实体清单（含 combatReady 标记）。 */
+export function coveLocalMonsterInstancesThrough(level: 2 | 3) {
+  return ([1, 2, 3] as const)
+    .filter((entry) => entry <= level)
+    .flatMap((entry) => coveLocalMonsterInstancesForLevel(entry));
+}
+
+/** 仅返回指定等级新增的通用 + Cove 当地怪物实例（供升幕计划展示）。 */
+export function buildCoveHigherLevelAddedMonsters(input: {
   readonly contentPacks: readonly ContentPackId[];
   readonly core: readonly MonsterPoolCard[];
   readonly level: 2 | 3;
@@ -33,11 +58,39 @@ export function buildCoveHigherMonsterPool(input: {
     new Set(common.map((c) => c.instanceId)).size !== common.length
   )
     throw new Error("Cove 通用战斗来源缺失或重复");
-  const local = buildCoveHigherMonsterInstances(
-    input.level,
-    normalizedCoveMediumHigher,
-    normalizedCoveLargeHigher,
-  ).map((entry) => ({
+  const local = coveLocalMonsterInstancesForLevel(input.level).map((entry) => ({
+    instanceId: entry.instanceId,
+    cardId: entry.cardId,
+    edge: entry.edge,
+    stanceSlots: entry.stanceSlots,
+    verified: true as const,
+  }));
+  return [...common, ...local];
+}
+
+/** R9–C1：II／III 累计 1..level 通用 + 当地目录。 */
+export function buildCoveHigherMonsterPool(input: {
+  readonly contentPacks: readonly ContentPackId[];
+  readonly core: readonly MonsterPoolCard[];
+  readonly level: 2 | 3;
+}) {
+  if (!normalizeContentPacks(input.contentPacks).includes("cove"))
+    throw new Error("Cove 内容包未启用");
+  const core = monsterPoolCatalogSchema.parse(input.core);
+  const commonIds = new Set(
+    core
+      .filter((card) => card.location === "common" && card.level <= input.level)
+      .map((card) => card.combatCardId),
+  );
+  const common = ruinsMonsterPoolThrough(core, input.level).filter((card) =>
+    commonIds.has(card.cardId),
+  );
+  if (
+    [...commonIds].some((id) => !common.some((card) => card.cardId === id)) ||
+    new Set(common.map((c) => c.instanceId)).size !== common.length
+  )
+    throw new Error("Cove 通用战斗来源缺失或重复");
+  const local = coveLocalMonsterInstancesThrough(input.level).map((entry) => ({
     instanceId: entry.instanceId,
     cardId: entry.cardId,
     edge: entry.edge,

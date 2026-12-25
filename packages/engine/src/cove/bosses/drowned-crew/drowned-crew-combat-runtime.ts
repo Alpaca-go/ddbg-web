@@ -9,6 +9,7 @@ import { applyDrownedCrewShantiesOnMonsterSpawn } from "./drowned-crew-shanties-
 import {
   chooseRulebook31Summon,
   summonMonsterRulebook31,
+  summonStanceAreaId,
 } from "../../../shared/battle/battle-monster-summon";
 
 const DROWNED_CREW_SCRIPT_IDS = new Set([
@@ -68,6 +69,26 @@ export function drownedCrewAllHandsShouldReplaceSkill(state: GameState, actorId:
   const script = getBossScript(scriptId);
   if (!script) return false;
   return !!readSummonPlan(script);
+}
+
+/** 开战部署同级 Drowned Anchorman 到 Ranged 姿态区域；先攻由随后的首轮建牌一并纳入。 */
+export function applyDrownedCrewBattleStart(state: GameState): ApplyResult {
+  const battle = state.battle;
+  if (!battle) return { state, events: [] };
+  const scriptId = resolveEncounterBossScriptId(state);
+  if (!scriptId || !DROWNED_CREW_SCRIPT_IDS.has(scriptId)) return { state, events: [] };
+  const script = getBossScript(scriptId);
+  if (!script) return { state, events: [] };
+  if (!drownedCrewBossEntityId(battle)) return { state, events: [] };
+  if (anchormanInPlay(battle)) return { state, events: [] };
+  const plan = readSummonPlan(script);
+  if (!plan || plan.miniaturePlacement !== "stanceArea") return { state, events: [] };
+  const rangedAreaId = summonStanceAreaId(battle, "ranged");
+  return summonMonsterRulebook31(state, plan.summonMonsterCardId, {
+    entityId: `boss:drowned-crew:summon:${battle.entities.length}`,
+    ...(rangedAreaId ? { targetAreaId: rangedAreaId } : {}),
+    logLabel: `Drowned Crew · 开战部署 Anchorman（${script.displayName}）`,
+  });
 }
 
 /** boss_ability:p016–p018：无 Anchorman 时召唤同级 Anchorman，代替本回合 Skill。 */

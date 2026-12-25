@@ -56,7 +56,7 @@ export function rebuildWealdQuestDecks(
     : createWealdLevelOneMonsterPoolState(input);
   const commonIds = new Set(
     selected.monsters
-      .filter((card) => card.location === "common" && card.level === level)
+      .filter((card) => card.location === "common" && card.level <= level)
       .map((card) => card.combatCardId),
   );
   const common = selected.catalog.monsters.filter((card) => commonIds.has(card.id));
@@ -65,6 +65,17 @@ export function rebuildWealdQuestDecks(
     new Set(common.map((card) => card.id)).size !== commonIds.size
   )
     throw new Error("Weald 通用战斗来源缺失或重复");
+  const wealdHigherCatalog =
+    level === 3
+      ? [...buildWealdHigherMonsterCatalog(2), ...buildWealdHigherMonsterCatalog(3)]
+      : buildWealdHigherMonsterCatalog(2);
+  const wealdAccumulatedCatalog = [
+    ...buildWealdMonsterCatalog(local.medium, local.large),
+    ...wealdHigherCatalog,
+  ];
+  const uniqueWealdCatalog = wealdAccumulatedCatalog.filter(
+    (card, index, all) => all.findIndex((other) => other.id === card.id) === index,
+  );
   return {
     catalog: {
       ...selected.catalog,
@@ -73,7 +84,7 @@ export function rebuildWealdQuestDecks(
         ...(version === "weald-tasks-v1"
           ? buildWealdTaskMonsterCatalog(local.medium, local.large)
           : higher
-            ? buildWealdHigherMonsterCatalog(level as 2 | 3)
+            ? uniqueWealdCatalog
             : [...buildWealdMonsterCatalog(local.medium, local.large), buildWealdCroneCatalog()]),
       ],
     },
