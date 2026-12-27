@@ -1,3 +1,4 @@
+import { CampaignIcon } from "../../card-art/campaign-art";
 import {
   currentHamletEvent,
   currentHamletHero,
@@ -25,6 +26,14 @@ const finalFormNames = {
   heartOfDarkness: "Heart of Darkness",
 };
 
+function serviceIcon(service: string) {
+  if (service.startsWith("tavern")) return "tavern";
+  if (service.startsWith("heal") || service === "cureDisease") return "sanitarium";
+  if (service.startsWith("abbey") || service === "removeQuirks") return "abbey";
+  if (service.startsWith("survivalist")) return "survivalist";
+  if (service.startsWith("graveyard")) return "graveyard";
+}
+
 export function HamletEventSection({
   game,
   dispatch,
@@ -41,33 +50,7 @@ export function HamletEventSection({
   const guardName =
     d.battleCatalog?.heroStats.find((s) => s.id === guardHero?.heroStatId)?.name ?? guardHero?.id;
   return (
-    <section aria-label="村庄事件" data-testid="hamlet-event">
-      {d.trinkets?.display !== undefined && (
-        <div data-testid="nomad-display">
-          <p>游商陈列：</p>
-          {d.trinkets.display.length ? (
-            <div className="trinket-held-row">
-              {d.trinkets.display.map((id) => {
-                const card = d.trinkets!.cards.find((c) => c.id === id)!;
-                const price = card.verification.unverified
-                  ? "待核实，暂不可购买"
-                  : `${nomadWagonBuyPrice(d, card.level)} 金`;
-                return (
-                  <CoreboxPrintCardFace
-                    key={id}
-                    deck="trinket"
-                    cardId={id}
-                    size="sm"
-                    label={`${card.name} ${["I", "II", "III"][card.level - 1]}（${price}）`}
-                  />
-                );
-              })}
-            </div>
-          ) : (
-            <p>已售空，不补货</p>
-          )}
-        </div>
-      )}
+    <section className="town-week" aria-label="村庄事件" data-testid="hamlet-event">
       <h3>{d.hamlet.finalPreparation ? "最后村庄准备" : hamletCard!.name}</h3>
       {d.hamlet.finalPreparation ? (
         <p>固定准备4天，不抽村庄事件。</p>
@@ -131,7 +114,7 @@ export function HamletEventSection({
             ；封锁建筑：
             {d.hamlet.blockedBuildings.map((id) => buildingLabels[id]).join("、") || "无"}
           </p>
-          <p>
+          <p className="town-actor">
             当前行动英雄：
             {
               d.battleCatalog?.heroStats.find(
@@ -155,6 +138,7 @@ export function HamletEventSection({
                     })
                   }
                 >
+                  <CampaignIcon name="guild" />
                   访问公会：永久升级英雄/技能
                 </button>
               )}
@@ -169,6 +153,7 @@ export function HamletEventSection({
                     })
                   }
                 >
+                  <CampaignIcon name="nomadwagon" />
                   访问游商马车
                   {["I", "II", "III"][(d.buildingLevels?.nomadWagon ?? 1) - 1]}
                   ：陈列与购买饰品
@@ -185,17 +170,53 @@ export function HamletEventSection({
                   }
                   onClick={() => dispatch(option.command)}
                 >
+                  <CampaignIcon name="blacksmith" />
                   {option.label}
                 </button>
               ))}
-            {hamletActionOptions(game).map((option) => (
-              <button key={JSON.stringify(option.command)} onClick={() => dispatch(option.command)}>
-                {option.label}
-              </button>
-            ))}
+            {hamletActionOptions(game).map((option) => {
+              const icon =
+                option.command.type === "visitHamletBuilding" &&
+                serviceIcon(option.command.serviceId);
+              return (
+                <button
+                  data-action={option.command.type}
+                  key={JSON.stringify(option.command)}
+                  onClick={() => dispatch(option.command)}
+                >
+                  {icon && <CampaignIcon name={icon} />}
+                  {option.label}
+                </button>
+              );
+            })}
           </div>
-          <p>已开放全部村庄建筑服务、全部 18 名正式英雄的村庄技能，以及「空过当天」选项。</p>
         </>
+      )}
+      {d.trinkets?.display !== undefined && (
+        <div data-testid="nomad-display">
+          <p>游商陈列：</p>
+          {d.trinkets.display.length ? (
+            <div className="trinket-held-row">
+              {d.trinkets.display.map((id) => {
+                const card = d.trinkets!.cards.find((c) => c.id === id)!;
+                const price = card.verification.unverified
+                  ? "待核实，暂不可购买"
+                  : `${nomadWagonBuyPrice(d, card.level)} 金`;
+                return (
+                  <CoreboxPrintCardFace
+                    key={id}
+                    deck="trinket"
+                    cardId={id}
+                    size="sm"
+                    label={`${card.name} ${["I", "II", "III"][card.level - 1]}（${price}）`}
+                  />
+                );
+              })}
+            </div>
+          ) : (
+            <p>已售空，不补货</p>
+          )}
+        </div>
       )}
       {d.hamlet.phase !== "eventBlocked" && !pendingChoice && d.battleCatalog && (
         <details

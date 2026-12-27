@@ -1,3 +1,4 @@
+import { CampaignIcon, sceneArt } from "../../card-art/campaign-art";
 import type { GameState } from "@ddbg/engine";
 
 type CampaignFailure = NonNullable<GameState["dungeon"]>["campaignFailure"];
@@ -30,8 +31,13 @@ export function CampaignDefeatPanel({
   const nameOf = (heroId: string, heroStatId?: string) =>
     stats.find((stat) => stat.id === heroStatId)?.name ?? heroStatId ?? heroId;
   return (
-    <main className="shell" data-testid="campaign-defeat">
+    <main
+      className="campaign-end"
+      style={{ backgroundImage: sceneArt("darkest") }}
+      data-testid="campaign-defeat"
+    >
       <section aria-label="战役失败">
+        <CampaignIcon name="mark" />
         <h1>战役失败</h1>
         <p>{campaignFailureText(d.campaignFailure)}</p>
         <p>战役到此结束，不再回村，也不再接受部署 / 战斗 / 结算命令。</p>
@@ -48,7 +54,12 @@ export function CampaignDefeatPanel({
           <p>存活：{survivors.map((hero) => nameOf(hero.id, hero.heroStatId)).join(" · ")}</p>
         )}
         {onNewCampaign && (
-          <button type="button" data-testid="campaign-defeat-new-campaign" onClick={onNewCampaign}>
+          <button
+            className="campaign-primary"
+            type="button"
+            data-testid="campaign-defeat-new-campaign"
+            onClick={onNewCampaign}
+          >
             开新战役
           </button>
         )}

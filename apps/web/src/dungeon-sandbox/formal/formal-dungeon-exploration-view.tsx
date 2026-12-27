@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { readBasicQuest } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import {
   cachedPrintExplorationUrl,
@@ -39,18 +39,10 @@ export function FormalDungeonExplorationView({
       ? lookupRoomTokenArt(currentRoom.kind)
       : undefined;
 
-  const roomPickLabel = useMemo(() => {
-    if (activeRoomCardId) return "当前房间卡";
-    if (currentRoom?.revealed) return roomKindLabels[currentRoom.kind];
-    return "房间代币";
-  }, [activeRoomCardId, currentRoom]);
-
+  const selectedRoom = d.rooms.find((room) => room.id === selectedNodeId && room.revealed);
   const onSelectNode = (nodeId: string) => {
-    setSelectedNodeId(nodeId);
+    setSelectedNodeId((prev) => (prev === nodeId ? null : nodeId));
     formalUi?.selectRoomNode(nodeId);
-    if (activeRoomCardId && nodeId === d.position) {
-      formalUi?.selectRoomCard(activeRoomCardId);
-    }
   };
 
   const showQuestMap =
@@ -65,6 +57,10 @@ export function FormalDungeonExplorationView({
     >
       {showQuestMap && (
         <div className="tt-formal-exploration__map-stage" aria-label="地牢地图与当前房间">
+          <header className="map-heading">
+            <h2>{quest?.name ?? "地牢探索"}</h2>
+            <span>队伍位于 {d.position}</span>
+          </header>
           <div className="tt-formal-exploration__map-slab tabletop-board-slab">
             <DungeonQuestMapFrame
               game={game}
@@ -73,42 +69,50 @@ export function FormalDungeonExplorationView({
               selectedRoomNodeId={selectedNodeId}
               onSelectRoomNode={onSelectNode}
             />
-            <button
-              type="button"
-              className="tt-formal-exploration__room-pick"
-              data-testid="tabletop-current-room-card"
-              onClick={() => {
-                if (activeRoomCardId) formalUi?.selectRoomCard(activeRoomCardId);
-              }}
-            >
-              {activeRoomCardId && roomSrc ? (
-                <TabletopRasterImage
-                  src={roomSrc}
-                  label={roomArt?.name ?? activeRoomCardId}
-                  assetType="room"
-                  className="tt-formal-exploration__room-img"
-                />
-              ) : positionToken ? (
-                <ExplorationArtImage
-                  entry={positionToken}
-                  alt={currentRoom ? roomKindLabels[currentRoom.kind] : "房间代币"}
-                  className="tt-formal-exploration__room-token"
-                  testId="tabletop-position-room-token"
-                />
-              ) : (
-                <span
-                  className="tt-formal-exploration__room-back"
-                  data-testid="tabletop-room-token-back"
-                >
-                  {currentRoom?.revealed ? roomKindLabels[currentRoom.kind] : "背面"}
-                </span>
-              )}
-              <span className="tt-formal-exploration__room-label">{roomPickLabel}</span>
-            </button>
+            {activeRoomCardId && (
+              <button
+                type="button"
+                className="tt-formal-exploration__room-pick"
+                data-testid="tabletop-current-room-card"
+                onClick={() => formalUi?.selectRoomCard(activeRoomCardId)}
+              >
+                {roomSrc ? (
+                  <TabletopRasterImage
+                    src={roomSrc}
+                    label={roomArt?.name ?? activeRoomCardId}
+                    assetType="room"
+                    className="tt-formal-exploration__room-img"
+                  />
+                ) : positionToken ? (
+                  <ExplorationArtImage
+                    entry={positionToken}
+                    alt={currentRoom ? roomKindLabels[currentRoom.kind] : "房间代币"}
+                    className="tt-formal-exploration__room-token"
+                    testId="tabletop-position-room-token"
+                  />
+                ) : (
+                  <span
+                    className="tt-formal-exploration__room-back"
+                    data-testid="tabletop-room-token-back"
+                  >
+                    {currentRoom?.revealed ? roomKindLabels[currentRoom.kind] : "背面"}
+                  </span>
+                )}
+                <span className="tt-formal-exploration__room-label">当前房间卡</span>
+              </button>
+            )}
           </div>
-          <p className="tt-formal-exploration__location muted">
-            {quest?.name ?? "地牢探索"} · 队伍位于 {d.position}
-          </p>
+          {selectedRoom && (
+            <p className="map-selection" aria-live="polite">
+              房间 {selectedRoom.id} ·{" "}
+              {selectedRoom.cleared ? "已清理" : roomKindLabels[selectedRoom.kind]} · 相连节点{" "}
+              {d.layout.edges
+                .flatMap(([a, b]) =>
+                  a === selectedRoom.id ? [b] : b === selectedRoom.id ? [a] : [],
+                )
+                .join("、")}
+            </p>
+          )}
         </div>
       )}
 

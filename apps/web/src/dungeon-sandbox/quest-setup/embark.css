@@ -1,0 +1,647 @@
+.muster {
+  --side: clamp(265px, 22vw, 355px);
+  width: min(100% - 6vw, 1560px);
+  min-height: 100%;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--side);
+  grid-template-areas: "heading training" "heroes settings" "foot foot";
+  align-content: center;
+  gap: clamp(10px, 1.75vh, 24px) clamp(24px, 3vw, 54px);
+  padding: clamp(12px, 2vh, 36px) 0;
+}
+.muster-heading {
+  grid-area: heading;
+  text-align: center;
+  text-shadow:
+    0 2px 5px black,
+    0 1px 16px black;
+}
+.muster-heading h1 {
+  font: bold clamp(30px, 4.2vh, 48px)/1.25 var(--display);
+  color: #f4dfb5;
+  letter-spacing: 0.18em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75em;
+}
+.muster-heading h1::before,
+.muster-heading h1::after {
+  content: "";
+  width: clamp(70px, 10vw, 190px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #d29945);
+}
+.muster-heading h1::after {
+  transform: scaleX(-1);
+}
+.muster-heading p {
+  color: #d2c7b8;
+  font-size: 14px;
+  letter-spacing: 0.075em;
+  margin-top: 6px;
+}
+.training-link {
+  grid-area: training;
+  align-self: end;
+  justify-self: end;
+}
+.training-link a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  color: #e6cfaa;
+  text-shadow: 1px 2px 5px #000;
+}
+.training-link a:hover {
+  color: #fff3c8;
+}
+#muster-form {
+  grid-area: heroes;
+  align-self: center;
+}
+.embark-party-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 1.3vw, 24px);
+}
+.embark-seat-column {
+  border: none;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  min-width: 0;
+  position: relative;
+  background: linear-gradient(transparent 25%, #0b0907f5 57%, #100e0cec);
+  box-shadow: 0 12px 25px -14px black;
+}
+.embark-seat-column::before {
+  content: "";
+  position: absolute;
+  inset: 44% 0 0;
+  pointer-events: none;
+  border: 1px solid #87653798;
+  border-top: 0;
+  mask-image: linear-gradient(transparent, #000 35%);
+}
+.embark-seat-hero {
+  text-align: center;
+  position: relative;
+}
+.hero-window {
+  width: 100%;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  position: relative;
+  height: clamp(165px, min(33vh, 21vw), 360px);
+  border: none;
+  padding: 0;
+  background: none;
+}
+.hero-window .hero-figure {
+  width: auto;
+  height: auto;
+  max-height: 100%;
+  max-width: 100%;
+  filter: drop-shadow(0 5px 7px #000);
+}
+.hero-window:hover .hero-figure,
+.hero-window:focus-visible .hero-figure {
+  filter: brightness(1.17) drop-shadow(0 0 7px #e58b3680);
+}
+.hero-window span:not(.hero-figure-fallback) {
+  position: absolute;
+  bottom: 21%;
+  color: #fff0c7;
+  background: #120e08ef;
+  border: 1px solid #a27a46;
+  padding: 4px 12px;
+  opacity: 0;
+  font-size: 13px;
+}
+.hero-window:is(:hover, :focus-visible) span {
+  opacity: 1;
+}
+.hero-figure-fallback {
+  font:
+    30px "DwarvenAxe BB",
+    serif;
+  color: #e9b95e;
+  align-self: center;
+  overflow-wrap: anywhere;
+}
+.embark-hero-cycle {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 38px 1fr 38px;
+  gap: 2px;
+  padding: 1px 6px;
+}
+.embark-hero-cycle strong {
+  font: bold clamp(18px, 1.45vw, 26px) var(--display);
+  color: #fae4bf;
+  letter-spacing: 0.07em;
+}
+.embark-hero-cycle__btn {
+  font: bold 28px/27px serif;
+  color: #edc675;
+  border: none;
+  background: none;
+  padding: 5px;
+}
+.embark-hero-cycle__btn:nth-child(2) {
+  order: 1;
+}
+.embark-hero-cycle__btn img {
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
+}
+.embark-hero-cycle__btn:enabled:hover img {
+  filter: brightness(1.6);
+}
+.seat-caption {
+  font-size: 13px;
+  letter-spacing: 0.09em;
+  color: #d0b07b;
+}
+.embark-seat-skills {
+  margin: clamp(6px, 1.6vh, 20px) 5% 0;
+  padding: 8px 0;
+  border-top: 1px solid #b3945a50;
+}
+.embark-skill-position-row,
+.preferred-stances {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 13px;
+  color: #c5b59d;
+}
+.embark-skill-position-row b {
+  font:
+    bold 15px Georgia,
+    serif;
+  color: var(--tt-gold);
+  margin-left: 5px;
+}
+.embark-skill-activity-btn {
+  font-size: 12px;
+  padding: 3px 10px;
+  color: #e5c994;
+  background: #211c14;
+  border: 1px solid #6c5530;
+}
+.embark-skill-activity-btn[aria-pressed="true"] {
+  background: #9a7335;
+  color: #fff;
+}
+.embark-skill-icons {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  justify-content: center;
+  margin: clamp(6px, 1.1vh, 16px) 0;
+}
+.embark-skill-icon-wrap {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 48px;
+}
+.embark-skill-icon {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  position: relative;
+}
+.embark-skill-icon:disabled {
+  opacity: 1;
+}
+.embark-skill-icon__art {
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  background: #201f1c;
+  border: 1px solid #625540;
+}
+.embark-skill-icon__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.embark-skill-icon__fallback {
+  font:
+    18px "DwarvenAxe BB",
+    serif;
+  color: #edd3a4;
+}
+.embark-skill-icon__selected-frame {
+  position: absolute;
+  top: -5%;
+  left: -4%;
+  width: 108%;
+  max-width: none;
+  z-index: 1;
+}
+.embark-skill-icon--selected .embark-skill-icon__art {
+  border-color: #e6b956;
+  box-shadow: 0 0 7px #e4923155;
+}
+.embark-skill-icon:not([aria-pressed="true"]):not(:hover) {
+  filter: grayscale(0.68) brightness(0.67);
+}
+.embark-skill-icon-preview {
+  position: fixed;
+  transform: translateX(-50%);
+  z-index: 60;
+  pointer-events: none;
+}
+.embark-skill-icon-preview .card-face {
+  width: min(296px, 92vw);
+  border-color: #bc975b;
+  box-shadow: 0 10px 25px #000;
+}
+.embark-skill-icon-preview .card-face__caption {
+  padding: 0 8px 6px;
+}
+.embark-skill-lights__track {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+.embark-skill-position-slot {
+  width: clamp(20px, 1.8vw, 33px);
+  aspect-ratio: 1;
+}
+.embark-skill-position-slot__core span {
+  font-size: 12px;
+  white-space: nowrap;
+  color: #f0d19c;
+}
+.embark-skill-position-slot--muted {
+  opacity: 0.27;
+  filter: grayscale(1);
+}
+.embark-skill-position-slot--glow-2,
+.embark-skill-position-slot--glow-3 {
+  filter: drop-shadow(0 0 3px #e79929);
+}
+.campaign-settings {
+  grid-area: settings;
+  background: linear-gradient(155deg, #1e1915f5, #0f0d0bf7 65%);
+  border: 1px solid #8a693c;
+  outline: 1px solid #6e563455;
+  outline-offset: -5px;
+  box-shadow: 0 12px 30px #000a;
+  padding: clamp(16px, 1.45vw, 26px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(8px, 1.4vh, 17px);
+}
+.campaign-settings h2,
+.embark-party-roster h2 {
+  font: bold 21px var(--display);
+  letter-spacing: 0.08em;
+  color: #f4d399;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.campaign-settings h2 .campaign-icon {
+  width: 32px;
+  height: 32px;
+}
+.campaign-settings fieldset {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.campaign-settings legend {
+  padding: 0 0 8px;
+  color: #dec495;
+  font: 600 16px var(--display);
+  letter-spacing: 0.08em;
+}
+.campaign-settings p,
+.embark-party-footer p {
+  font-size: 13px;
+  color: #c0b29e;
+  line-height: 1.65;
+}
+.campaign-settings .embark-mode-toggle {
+  gap: 0;
+}
+.embark-mode-toggle button {
+  border-radius: 0;
+  flex: 1;
+  padding: 8px 0;
+  font-size: 14px;
+  border-color: #59462c;
+  background: #100e0c;
+  color: #c9ba9f;
+}
+.embark-mode-toggle button[aria-pressed="true"] {
+  background: linear-gradient(#5b3519, #3b2112);
+  border-color: #c49450;
+  color: #ffe4a8;
+}
+.region-choice {
+  border: 1px solid #554633;
+  padding: 0 12px;
+  min-height: clamp(44px, 6.1vh, 70px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  cursor: pointer;
+  background-position: center;
+  background-size: cover;
+  text-shadow: 0 1px 4px #000;
+  color: #e2d5c0;
+}
+.region-choice strong {
+  font: 600 17px var(--display);
+}
+.region-choice span {
+  font:
+    20px "DwarvenAxe BB",
+    serif;
+  letter-spacing: 0.04em;
+  color: #dac69f;
+}
+.region-choice input {
+  margin-left: auto;
+  width: 17px;
+  height: 17px;
+  accent-color: #deb562;
+  cursor: pointer;
+}
+.region-choice:has(:checked),
+.region-choice:hover {
+  border-color: #ce9c4f;
+  color: #ffe6ae;
+  box-shadow: inset 3px 0 #c0893c;
+}
+.region-choice:has(:disabled) {
+  cursor: default;
+}
+.campaign-settings .save-strip {
+  border-top: 1px solid #70563477;
+  padding-top: 12px;
+  position: relative;
+}
+.campaign-settings .button-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  gap: 8px;
+}
+.embark-party-footer {
+  grid-area: foot;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2vw;
+  padding: clamp(10px, 1.7vh, 22px) 0 0;
+  border-top: 1px solid #96703e88;
+}
+.embark-party-roster,
+.embark-party-roster ol {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2.5vw, 68px);
+}
+.embark-party-roster ol {
+  gap: 10px;
+}
+.embark-party-roster h2 {
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+.embark-party-roster button {
+  display: flex;
+  align-items: center;
+  color: #dbc8a7;
+  gap: 7px;
+  padding: 4px 10px 4px 4px;
+  font-size: 14px;
+  background: linear-gradient(120deg, #281e12, #100f0c);
+  cursor: grab;
+  border-radius: 0;
+}
+.embark-party-roster button > * {
+  pointer-events: none;
+}
+.embark-party-roster img:not(.hero-figure) {
+  height: clamp(40px, 6.5vh, 70px);
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.embark-party-roster button:is([aria-pressed="true"], [data-target="true"]) {
+  outline: 2px solid #edbd70;
+}
+.muster-next {
+  width: var(--side);
+  text-align: center;
+  flex-shrink: 0;
+}
+.muster-next p {
+  margin-bottom: 6px;
+}
+.muster-next button {
+  width: 100%;
+}
+.hero-book {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(1030px, 95vw);
+  max-height: 94dvh;
+  background: #100e0c;
+  color: #e5d5ba;
+  border: 1px solid #bb9154;
+  box-shadow: 0 20px 64px black;
+  padding: 0;
+}
+.hero-book::backdrop {
+  background: #040303db;
+}
+.hero-book > div {
+  padding: clamp(12px, 2vw, 30px);
+}
+.hero-book header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.hero-book header button {
+  margin-left: auto;
+}
+.hero-book h2 {
+  font: bold 24px var(--display);
+  color: var(--tt-gold);
+  margin: 0;
+}
+.hero-book__body {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  align-items: center;
+  gap: 24px;
+}
+.hero-library {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.hero-library button {
+  padding: 4px;
+  position: relative;
+  font-size: 13px;
+  background: #191613;
+  border-color: #4f422e;
+}
+.hero-library img {
+  margin: auto;
+  height: auto;
+  max-height: clamp(74px, 14vh, 135px);
+  object-fit: contain;
+}
+.hero-library small {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  padding: 1px 4px;
+  background: #772315;
+  color: white;
+}
+.hero-library button[aria-pressed="true"] {
+  border-color: #ffcf76;
+  box-shadow: inset 0 0 18px #a67c3555;
+}
+.hero-book__page .card-face {
+  width: 100%;
+  margin-bottom: 18px;
+}
+.hero-book__page .card-face__print {
+  aspect-ratio: auto;
+  max-height: 58vh;
+}
+.hero-book__page button {
+  width: 100%;
+}
+@media (max-width: 1080px) {
+  .muster {
+    width: 96%;
+    gap: 14px;
+    --side: 240px;
+  }
+  .embark-hero-cycle {
+    grid-template-columns: 30px 1fr 30px;
+  }
+  .embark-hero-cycle strong {
+    font-size: 17px;
+  }
+  .embark-party-roster button {
+    flex-direction: column;
+    padding: 4px;
+    gap: 2px;
+  }
+  .campaign-settings .button-row {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 940px) {
+  .muster {
+    grid-template-columns: 1fr;
+    grid-template-areas: "heading" "heroes" "settings" "foot" "training";
+    width: 94%;
+  }
+  .hero-window {
+    height: 28vw;
+  }
+  .campaign-settings fieldset {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .campaign-settings .button-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .embark-party-footer,
+  .embark-party-roster {
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+  }
+  .embark-party-roster h2 {
+    justify-content: center;
+  }
+  .hero-book__body {
+    grid-template-columns: 1fr;
+  }
+  .hero-book__page {
+    max-width: 380px;
+    margin: auto;
+  }
+}
+@media (max-width: 700px) {
+  .embark-party-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hero-window {
+    height: 52vw;
+  }
+  .hero-library {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .embark-hero-cycle {
+    grid-template-columns: 24px 1fr 24px;
+  }
+  .embark-hero-cycle strong {
+    font-size: 15px;
+  }
+  .preferred-stances {
+    flex-wrap: wrap;
+  }
+  .campaign-settings fieldset {
+    grid-template-columns: 1fr;
+  }
+}
+
+.embark-party-roster .hero-figure {
+  height: clamp(40px, 6.5vh, 70px);
+  width: auto;
+}
+@media (min-width: 941px) and (max-height: 760px) {
+  .campaign-settings {
+    padding: 14px;
+    gap: 8px;
+  }
+  .region-choice {
+    min-height: 40px;
+  }
+  .muster-heading p {
+    margin-top: 0;
+  }
+  .embark-seat-skills {
+    margin-top: 6px;
+  }
+  .hero-window {
+    height: 30vh;
+  }
+  .embark-party-footer {
+    padding-top: 8px;
+  }
+  .muster-next button {
+    padding: 10px;
+  }
+}

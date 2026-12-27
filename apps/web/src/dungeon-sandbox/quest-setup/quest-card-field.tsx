@@ -36,7 +36,7 @@ export function QuestGoalNotes({ quest }: { readonly quest: QuestCardOption }) {
             ? "本趟使用 Cove 房间、奇物与地点牌堆。"
             : quest.id.startsWith("quest:warrens:")
               ? "本趟使用 Warrens 房间、板块和奇物牌堆。"
-              : "普通遗迹全部九面已接通。"}
+              : "本趟探索遗迹。"}
       </p>
       <p>
         {quest.restPoints !== null ? (
@@ -115,6 +115,20 @@ export function QuestCardField({
           </select>
         )}
       </label>
+      {!readOnly && quests.length === 2 && (
+        <div className="quest-pair">
+          {quests.map((quest) => (
+            <button
+              key={quest.id}
+              type="button"
+              aria-pressed={quest.id === selected.id}
+              onClick={() => onQuestIdChange?.(quest.id)}
+            >
+              {quest.name}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="quest-start-card">
         <CoreboxPrintCardFace
           deck="quest"

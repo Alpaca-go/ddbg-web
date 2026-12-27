@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { aggregateLitHeroSkillStanceCounts, type HeroSkillCardView } from "@ddbg/engine";
 import {
   EMBARK_ROSTER_POSITION_STANCES,
@@ -15,6 +16,7 @@ export function EmbarkSkillStanceSummary({
 }) {
   const selected = skills.filter((s) => selectedSkillIds.includes(s.id));
   const counts = aggregateLitHeroSkillStanceCounts(selected);
+  const [missingIcons, setMissingIcons] = useState(false);
 
   return (
     <div className="embark-skill-lights" data-testid="embark-skill-lights">
@@ -40,12 +42,20 @@ export function EmbarkSkillStanceSummary({
               title={title}
             >
               <div className="embark-skill-position-slot__core">
-                <img
-                  src={embarkRosterPositionUrl(stance)}
-                  alt=""
-                  className="embark-skill-position-slot__img"
-                  aria-label={title}
-                />
+                {missingIcons ? (
+                  <span aria-label={title}>
+                    {stanceLabels[stance][0]}
+                    {count}
+                  </span>
+                ) : (
+                  <img
+                    src={embarkRosterPositionUrl(stance)}
+                    onError={() => setMissingIcons(true)}
+                    alt=""
+                    className="embark-skill-position-slot__img"
+                    aria-label={title}
+                  />
+                )}
               </div>
             </li>
           );

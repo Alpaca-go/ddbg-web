@@ -1,3 +1,4 @@
+import { CampaignIcon, sceneArt } from "../../card-art/campaign-art";
 import type { GameState } from "@ddbg/engine";
 
 /**
@@ -15,8 +16,13 @@ export function CampaignVictoryPanel({
   const stats = d.battleCatalog?.heroStats ?? [];
   const survivors = d.heroes.filter((hero) => !hero.dead);
   return (
-    <main className="shell" data-testid="campaign-victory">
+    <main
+      className="campaign-end"
+      style={{ backgroundImage: sceneArt("hamlet") }}
+      data-testid="campaign-victory"
+    >
       <section aria-label="战役胜利">
+        <CampaignIcon name="mark" />
         <h1>战役胜利</h1>
         <p>第 4 幕 · Heart of Darkness 已被击败。最终战全部形态完成，本战役到此结束。</p>
         <ul>
@@ -34,7 +40,12 @@ export function CampaignVictoryPanel({
         </ul>
         <p>打完最终 BOSS 本战役即结束，不回到村庄。</p>
         {onNewCampaign && (
-          <button type="button" data-testid="campaign-victory-new-campaign" onClick={onNewCampaign}>
+          <button
+            className="campaign-primary"
+            type="button"
+            data-testid="campaign-victory-new-campaign"
+            onClick={onNewCampaign}
+          >
             开新战役
           </button>
         )}

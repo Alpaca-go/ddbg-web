@@ -1,5 +1,4 @@
 import type { EncounterState } from "@ddbg/engine";
-import { AssetPlaceholder } from "../asset-placeholder";
 
 /** 正式先攻只读取当前遭遇，避免从 mock 补齐未知值。 */
 export function FormalBattleInitiative({
@@ -45,11 +44,6 @@ export function FormalBattleInitiative({
         ))}
       </ol>
       <div className="tt-init__deck">
-        <AssetPlaceholder
-          assetType="initiative"
-          label="先攻牌背待确认"
-          className="tt-init__deck-back"
-        />
         <span data-testid="formal-initiative-remaining">
           余牌 {encounter?.deck.length ?? "—"} 张
         </span>

@@ -61,14 +61,10 @@ export function assignEmbarkRosterSlotForSeat(
 
 export function applyRosterSlotsToParty<
   T extends { readonly stance: ReturnType<typeof embarkStanceForRosterSlot> },
->(
-  party: readonly T[],
-  rosterSlotBySeat: readonly (number | null)[],
-  skillsConfirmedBySeat: readonly boolean[],
-): T[] {
+>(party: readonly T[], rosterSlotBySeat: readonly (number | null)[]): T[] {
   return party.map((hero, seatIndex) => {
     const slot = rosterSlotBySeat[seatIndex];
-    if (!skillsConfirmedBySeat[seatIndex] || slot === null) return hero;
+    if (slot == null) return hero;
     return { ...hero, stance: embarkStanceForRosterSlot(slot as EmbarkRosterSlotIndex) };
   });
 }

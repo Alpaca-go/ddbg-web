@@ -1,3 +1,4 @@
+import { readBasicQuest } from "../../../../packages/data/src/shared/quests/basic-quests";
 import {
   useCallback,
   useEffect,
@@ -7,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { readInitiativeActor, type GameState } from "@ddbg/engine";
+import { readInitiativeActor, type GameEvent, type GameState } from "@ddbg/engine";
 import { battleData as questBattleData } from "virtual:quest-battle-data";
 import { useDungeonStore } from "../dungeon-sandbox/store";
 import { adaptQuestMetaFromGame } from "./phase/adapt-quest-meta-from-game";
@@ -30,7 +31,59 @@ import { useTabletopEntityName } from "./use-tabletop-entity-name";
 import { TabletopFormalUiProvider } from "./tabletop-formal-ui-context";
 import { questObjectiveProgressLine } from "../shared/quest-objective-line";
 import { RulesReferenceDrawer } from "../shared/rules-reference-drawer";
+import { battleStep } from "../battle/battle-step";
+import { sceneArt } from "../card-art/campaign-art";
 import "./tabletop.css";
+import "./campaign.css";
+
+function CampaignLog({ events, onClose }: { events: readonly GameEvent[]; onClose: () => void }) {
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const lines = events
+    .map((event, index) => ({
+      index,
+      refused: event.type === "commandRefused",
+      text:
+        event.type === "resolveTested"
+          ? `${event.entityId} · d10 ${event.roll} · ${event.message}`
+          : event.message,
+    }))
+    .reverse()
+    .filter((line) => line.text.toLowerCase().includes(needle));
+  return (
+    <div className="tt-log tt-log--open">
+      <div className="tt-log__panel" role="region" aria-label="日志抽屉">
+        {!events.length ? (
+          <p>暂无事件记录</p>
+        ) : (
+          <>
+            <header>
+              <input
+                autoFocus
+                type="search"
+                placeholder="搜索战役日志"
+                aria-label="搜索战役日志"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              <button type="button" onClick={onClose}>
+                关闭
+              </button>
+            </header>
+            <p aria-live="polite">{lines.length} 条记录 · 最新在前</p>
+            <ul>
+              {lines.map((line) => (
+                <li key={line.index} data-refused={line.refused}>
+                  {line.text}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
 
 type FormalUiAction =
   | {
@@ -239,31 +292,47 @@ export function TabletopFormalShell({
     if (!detailValid) dispatchUi({ type: "closeDetail" });
   }, [detailValid]);
   useEffect(() => {
-    if (!detailOpen) return;
+    if (!detailOpen || rulesOpen || uiBase.ui.logOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) {
+      if (
+        event.key === "Escape" &&
+        !event.defaultPrevented &&
+        !document.querySelector("dialog:modal")
+      ) {
         event.preventDefault();
         closeDetail();
       }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [detailOpen, closeDetail]);
-  const toggleLog = useCallback(() => dispatchUi({ type: "toggleLog" }), []);
+  }, [detailOpen, closeDetail, rulesOpen, uiBase.ui.logOpen]);
+  const logTrigger = useRef<HTMLElement | null>(null);
+  const toggleLog = useCallback(() => {
+    if (!uiBase.ui.logOpen) {
+      logTrigger.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    } else if (document.activeElement?.closest(".tt-log__panel")) {
+      logTrigger.current?.focus();
+    }
+    dispatchUi({ type: "toggleLog" });
+  }, [uiBase.ui.logOpen]);
+  useEffect(() => {
+    if (!uiBase.ui.logOpen || rulesOpen) return;
+    const closeLog = (event: KeyboardEvent) => {
+      if (
+        event.key === "Escape" &&
+        !event.defaultPrevented &&
+        !document.querySelector("dialog:modal")
+      )
+        toggleLog();
+    };
+    document.addEventListener("keydown", closeLog);
+    return () => document.removeEventListener("keydown", closeLog);
+  }, [uiBase.ui.logOpen, rulesOpen, toggleLog]);
   const toggleAtmosphere = useCallback(() => dispatchUi({ type: "toggleAtmosphere" }), []);
 
   const revealedInitiative = useDungeonStore((s) => s.revealedInitiative);
   const storeEvents = useDungeonStore((s) => (s.eventLog.length ? s.eventLog : s.events));
-  const logLines = useMemo(() => {
-    if (!engineGame) return [];
-    return storeEvents.map((e, index) => {
-      const text =
-        e.type === "resolveTested"
-          ? `${e.entityId}：d10 ${e.roll}，意志检定`
-          : ((e as { message?: string }).message ?? e.type);
-      return { id: `engine-log-${index}`, text };
-    });
-  }, [engineGame, storeEvents]);
 
   const formalUiApi = useMemo(
     () => ({ selectBattleEntity, selectRoomCard, selectRoomNode, battleActionHost }),
@@ -294,6 +363,23 @@ export function TabletopFormalShell({
     };
   }, [engineGame, flowPhase]);
 
+  const step = engineGame?.battle && battleStep(engineGame.battle);
+  const dungeon = engineGame?.dungeon;
+  const region =
+    dungeon?.bossExpeditionRegion ??
+    (dungeon && readBasicQuest(dungeon.questDistribution)?.expeditionRegion);
+  const scene =
+    flowPhase === "questSetup"
+      ? "road"
+      : flowPhase === "expeditionPrep"
+        ? "expedition"
+        : flowPhase === "hamlet"
+          ? "hamlet"
+          : flowPhase === "questReturn"
+            ? "return"
+            : dungeon?.darkest || region === "darkestDungeon"
+              ? "darkest"
+              : (region ?? "ruins");
   return (
     <TabletopFormalUiProvider value={formalUiApi}>
       <div
@@ -307,15 +393,24 @@ export function TabletopFormalShell({
         data-testid="tabletop-view"
         data-phase={flowPhase}
         data-formal-flow="1"
+        data-planning={beforeEmbark}
+        style={
+          state.ui.atmosphereEnabled
+            ? {
+                backgroundImage: `linear-gradient(#09080720,#0908074a 42%,#090807eb 94%),${sceneArt(scene)}`,
+              }
+            : undefined
+        }
       >
         <TabletopTopBar
           formalResources={formalResources}
           phase={flowPhase}
-          stepText={flowStepText}
+          stepText={step ? `${step.label} · ${step.hint}` : flowStepText}
           quest={state.quest}
           battle={state.battle}
           explorationObjective={explorationObjective}
           onToggleLog={toggleLog}
+          logOpen={state.ui.logOpen}
           onToggleAtmosphere={toggleAtmosphere}
           atmosphereEnabled={state.ui.atmosphereEnabled}
           onToggleRules={toggleRules}
@@ -345,7 +440,9 @@ export function TabletopFormalShell({
           aria-label="正式流程主区"
           data-testid="tabletop-formal-center"
         >
-          <div className="tt-formal-center__scroll">{children}</div>
+          <div key={flowPhase} className="tt-formal-center__scroll">
+            {children}
+          </div>
         </section>
 
         <TabletopDetailPanel
@@ -385,18 +482,9 @@ export function TabletopFormalShell({
           </section>
         )}
 
-        <div className={["tt-log", state.ui.logOpen ? "tt-log--open" : ""].join(" ")}>
-          <div className="tt-log__panel" role="region" aria-label="日志抽屉">
-            {!logLines.length && <p>暂无事件记录</p>}
-            {state.ui.logOpen && (
-              <ul>
-                {logLines.map((line) => (
-                  <li key={line.id}>{line.text}</li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
+        {state.ui.logOpen && (
+          <CampaignLog events={engineGame ? storeEvents : []} onClose={toggleLog} />
+        )}
         <RulesReferenceDrawer open={rulesOpen} onClose={closeRules} />
       </div>
     </TabletopFormalUiProvider>

@@ -33,7 +33,7 @@ export function DungeonQuestMapFrame({
       )}
       <svg
         viewBox="0 0 100 92"
-        role="img"
+        role={onSelectRoomNode ? "group" : "img"}
         aria-label={`QuestMap 标注`}
         className="quest-map-frame__svg"
       >
@@ -119,8 +119,8 @@ export function DungeonQuestMapFrame({
                 height="12"
                 rx="1"
                 fill={tokenArt ? "rgba(32, 37, 35, 0.35)" : isPartyHere ? "#735629" : "#202523"}
-                stroke={selectedRoomNodeId === n.id ? "#c9a227" : "#827d72"}
-                strokeWidth={selectedRoomNodeId === n.id ? "0.9" : "0.5"}
+                stroke={isPartyHere || selectedRoomNodeId === n.id ? "#c9a227" : "#827d72"}
+                strokeWidth={isPartyHere || selectedRoomNodeId === n.id ? "0.9" : "0.5"}
               />
               {isPartyHere && (
                 <circle
@@ -133,18 +133,18 @@ export function DungeonQuestMapFrame({
               )}
               <text x={n.x} y={n.y - 1} textAnchor="middle" fill="#f5e7ce" fontSize="3.5">
                 {n.id}
-                {isPartyHere ? " · 队伍" : ""}
+                {isPartyHere && <title>队伍所在房间</title>}
               </text>
               <text
                 x={n.x}
                 y={n.y + 3.5}
                 textAnchor="middle"
                 fill="#f5e7ce"
-                fontSize={room?.cleared ? 1.7 : 3}
+                fontSize={room?.cleared ? 2.6 : 2.8}
               >
                 {room
                   ? room.cleared
-                    ? "已清理 · 无代币"
+                    ? "已清理"
                     : room.revealed
                       ? d.darkest && room.kind === "empty"
                         ? "挖掘点"

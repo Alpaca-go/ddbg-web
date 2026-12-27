@@ -1,3 +1,4 @@
+import { CampaignIcon } from "../../card-art/campaign-art";
 import { QuestThumb } from "../quest-thumb";
 import { FLOW_PHASE_BREADCRUMB, flowPhaseLabel, type FlowPhaseId } from "../phase/flow-phase";
 import type { TabletopQuestMeta, TabletopBattleMeta } from "../tabletop-types";
@@ -30,6 +31,7 @@ export function TabletopTopBar({
   battle,
   explorationObjective,
   onToggleLog,
+  logOpen,
   onToggleAtmosphere,
   atmosphereEnabled,
   onToggleRules,
@@ -51,6 +53,7 @@ export function TabletopTopBar({
   readonly battle: TabletopBattleMeta;
   readonly explorationObjective?: string | null;
   readonly onToggleLog: () => void;
+  readonly logOpen?: boolean;
   readonly onToggleAtmosphere: () => void;
   readonly atmosphereEnabled: boolean;
   readonly onToggleRules?: () => void;
@@ -65,6 +68,14 @@ export function TabletopTopBar({
 
   return (
     <header className="tt-top" data-testid="tabletop-top-bar">
+      {formalResources && (
+        <div className="campaign-brand">
+          <CampaignIcon name="mark" />
+          <div>
+            暗黑地牢<small>Darkest Dungeon</small>
+          </div>
+        </div>
+      )}
       {formalResources ? (
         <details className="tt-top__goal">
           <summary data-testid="tabletop-flow-step" title={stepText}>
@@ -78,7 +89,7 @@ export function TabletopTopBar({
         </p>
       )}
 
-      <nav className="tt-phase-nav" aria-label="阶段导航（仅显示）" data-testid="phase-breadcrumb">
+      <nav className="tt-phase-nav" aria-label="战役阶段" data-testid="phase-breadcrumb">
         <ol>
           {FLOW_PHASE_BREADCRUMB.map((item, index) => {
             const current = item.id === phase;
@@ -105,6 +116,7 @@ export function TabletopTopBar({
 
       <div className="tt-top__resources">
         <div className="tt-resource" data-asset-type="punchboard_token">
+          {formalResources && <CampaignIcon name="gold" />}
           <span className="tt-resource__label">金币</span>
           <strong data-testid="tabletop-gold">
             {formalResources ? (formalResources.gold ?? "—") : battle.gold}
@@ -148,6 +160,7 @@ export function TabletopTopBar({
         )}
         {phase === "dungeonExploration" && formalResources?.provisionCount !== undefined && (
           <div className="tt-resource" data-testid="tabletop-provision-count">
+            <CampaignIcon name="supplies" />
             <span className="tt-resource__label">补给</span>
             <strong>{formalResources.provisionCount}/16</strong>
           </div>
@@ -165,6 +178,8 @@ export function TabletopTopBar({
             {...(onSelectQuest ? { onSelect: onSelectQuest, selected: questDetailSelected } : {})}
           />
         )}
+      </div>
+      <div className="campaign-tools">
         {onToggleRules && (
           <button
             type="button"
@@ -174,19 +189,20 @@ export function TabletopTopBar({
             data-testid="tabletop-rules-btn"
             title="打开规则与图标速查抽屉"
           >
-            规则速查
+            {formalResources && <CampaignIcon name="rules" />}规则速查
           </button>
         )}
-        <button type="button" className="tt-top__btn" onClick={onToggleLog}>
-          日志
+        <button type="button" className="tt-top__btn" aria-expanded={logOpen} onClick={onToggleLog}>
+          {formalResources && <CampaignIcon name="journal" />}日志
         </button>
         <button
           type="button"
           className="tt-top__btn"
+          aria-pressed={atmosphereEnabled}
           onClick={onToggleAtmosphere}
           title={formalResources ? "切换桌面氛围" : "V-06：切换木桌烛光氛围（纯 CSS）"}
         >
-          氛围{atmosphereEnabled ? "开" : "关"}
+          {formalResources && <CampaignIcon name="torch" />}氛围{atmosphereEnabled ? "开" : "关"}
         </button>
       </div>
     </header>

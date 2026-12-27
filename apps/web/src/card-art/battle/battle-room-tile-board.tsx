@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { TabletopRasterImage } from "../../tabletop/tabletop-raster-image";
 import { resolveRoomTileFaceUrl } from "../resolve-print-room-tile-art";
 
@@ -6,18 +6,25 @@ import { resolveRoomTileFaceUrl } from "../resolve-print-room-tile-art";
 export function BattleRoomTileBoard({
   roomTileId,
   tileLabel,
+  inspectable = false,
   children,
 }: {
   readonly roomTileId?: string;
   readonly tileLabel: string;
+  readonly inspectable?: boolean;
   readonly children: ReactNode;
 }) {
   const faceUrl = resolveRoomTileFaceUrl(roomTileId);
+  const zoom = useRef<HTMLDialogElement>(null);
+  const [missingUrl, setMissingUrl] = useState<string>();
+  const canZoom = inspectable && faceUrl && faceUrl !== missingUrl;
 
   return (
     <div className="battle-room-tile-board" data-testid="battle-room-tile-board">
-      <div className="battle-room-tile-board__face" aria-hidden="true">
+      <div className="battle-room-tile-board__face" aria-hidden={!canZoom}>
         <TabletopRasterImage
+          key={faceUrl}
+          onLoadError={() => setMissingUrl(faceUrl)}
           {...(faceUrl ? { src: faceUrl } : {})}
           label={tileLabel}
           placeholderLabel="无房间板块图"
@@ -25,6 +32,34 @@ export function BattleRoomTileBoard({
           className="battle-room-tile-board__img"
           testId="battle-room-tile-face"
         />
+        {canZoom && (
+          <>
+            <button
+              type="button"
+              className="tile-zoom"
+              aria-label={`放大房间板块 ${tileLabel}`}
+              onClick={() => zoom.current?.showModal()}
+            >
+              <span>放大板块</span>
+            </button>
+            <dialog
+              ref={zoom}
+              className="battle-tile-dialog"
+              aria-label={`房间板块 ${tileLabel}`}
+              onClick={(e) => {
+                if (e.target === e.currentTarget) zoom.current?.close();
+              }}
+            >
+              <header>
+                <h2>{tileLabel}</h2>
+                <button type="button" onClick={() => zoom.current?.close()}>
+                  关闭
+                </button>
+              </header>
+              <img src={faceUrl} alt={tileLabel} />
+            </dialog>
+          </>
+        )}
       </div>
       <div className="area-grid battle-room-tile-board__grid">{children}</div>
     </div>

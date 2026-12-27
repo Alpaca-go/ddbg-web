@@ -71,6 +71,7 @@ export function BattleStanceTrack({
           {occupants.map(({ entity, column, slots }) => (
             <div
               key={entity.id}
+              data-actor={actorId === entity.id}
               className="tt-battle-stances__slot"
               style={{ gridColumn: `${column + 1} / span ${slots}`, gridRow: 2 }}
             >
@@ -87,7 +88,7 @@ export function BattleStanceTrack({
                   className="tt-battle-stances__detail"
                   onClick={() => onSelectEntity(entity.side, entity.id)}
                 >
-                  查看 {entityName(entity.id)} 详情
+                  <span className="sr-only">查看 {entityName(entity.id)} 详情</span>
                 </button>
               )}
             </div>

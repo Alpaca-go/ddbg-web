@@ -26,6 +26,8 @@ pnpm build
 
 ### 本地卡图缓存（可选）
 
+正式战役界面的场景和装饰图标可从本地素材库加载。Windows 默认使用 `D:\DarkestDungeon_美术资产`，其他平台默认使用 `.cache/campaign-art/`，也可在启动前设置 `DDBG_CAMPAIGN_ART_ROOT` 指向保持原目录结构的素材库。开发服务和 `vite preview` 仅提供 [界面素材映射](./apps/web/campaign-art.ts) 中列出的 PNG。静态构建不打包这些图片。缺图时仍可使用文字和键盘操作，页面右上角可切换场景背景。
+
 运行时卡图均为**印刷 PNG**（不入库）：英雄技能、怪物、探索房间牌 / QuestMap、房间代币、Monster Stance 整板、英雄立牌等映射见 `apps/web/src/card-art/*-print-art-map.json`，导出到 gitignored `.cache/print-card-art/`（见 [docs/print-card-art-local.md](./docs/print-card-art-local.md)）。无本地缓存或加载失败时 UI **占位**，不回退任何外部图源。
 
 ```bash

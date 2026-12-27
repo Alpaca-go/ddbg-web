@@ -1,6 +1,5 @@
 import type { BattleState, PendingChoice } from "@ddbg/engine";
 import { BattleAreaCell } from "../card-art/battle/battle-area-tile";
-import { BattleEntityCardThumb } from "../card-art/battle/battle-entity-card-thumb";
 import { BattleRoomTileBoard } from "../card-art/battle/battle-room-tile-board";
 import { BattleStanceTrack } from "./battle-stance-track";
 
@@ -34,9 +33,7 @@ export function BattleAreaBoard({
       <h2>
         {battle.roomName ?? tileName} <small>区域邻接视图</small>
       </h2>
-      <p className="muted">
-        区域卡片顺序不表示空间相邻；移动使用本房间下列已核实连接，不能穿过黑墙或空隙。
-      </p>
+      <p className="muted">移动请按各区域列出的连接判断相邻关系。</p>
       {formal && (
         <BattleStanceTrack
           battle={battle}
@@ -47,6 +44,7 @@ export function BattleAreaBoard({
         />
       )}
       <BattleRoomTileBoard
+        inspectable={formal}
         {...(roomTileId ? { roomTileId } : {})}
         tileLabel={battle.roomName ?? tileName}
       >
@@ -65,6 +63,7 @@ export function BattleAreaBoard({
               testId={`area-${area.id}`}
             >
               <div className="area-heading">
+                <strong>{area.id}</strong>
                 <span>
                   {count}/{area.capacity} 格{area.elevation === "high" ? " · 高地" : ""}
                 </span>
@@ -201,14 +200,15 @@ export function BattleAreaBoard({
                 {occupants.map((e) => (
                   <li key={e.id} className={e.side}>
                     {formal ? (
-                      <span className="area-occupant-card">
-                        <BattleEntityCardThumb
-                          entity={e}
-                          label={entityName(e.id)}
-                          testId={`area-occupant-${e.id}`}
-                        />
+                      <button
+                        type="button"
+                        className="area-occupant-card"
+                        data-testid={`area-occupant-${e.id}`}
+                        aria-label={`区域 ${area.id} · ${entityName(e.id)}`}
+                        onClick={() => onSelectEntity?.(e.side, e.id)}
+                      >
                         <span className="area-occupant-card__name">{entityName(e.id)}</span>
-                      </span>
+                      </button>
                     ) : (
                       entityName(e.id)
                     )}

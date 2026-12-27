@@ -63,7 +63,7 @@ export function QuestSaveControls({ onLoad }: { onLoad?: () => void }) {
     }
   };
   return (
-    <section className="panel" aria-label="任务存档">
+    <section className="save-strip" aria-label="任务存档">
       {questStart && (
         <p data-testid="campaign-active-packs">
           {game.dungeon?.contentPacks
@@ -73,7 +73,6 @@ export function QuestSaveControls({ onLoad }: { onLoad?: () => void }) {
                 .map((p) => p.name)
                 .join(" + ")}`
             : "旧存档：沿用原内容目录"}
-          {" · 英雄与英雄技能全部开放"}
         </p>
       )}
       <div className="button-row">
@@ -125,10 +124,11 @@ export function QuestSaveControls({ onLoad }: { onLoad?: () => void }) {
             导出存档文件
           </button>
         )}
-        <label>
+        <label className="import-save">
           导入存档文件
           <input
             type="file"
+            className="sr-only"
             accept=".json,application/json"
             disabled={busy}
             onChange={(event) => {

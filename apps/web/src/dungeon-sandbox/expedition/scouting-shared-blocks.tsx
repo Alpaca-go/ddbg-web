@@ -313,7 +313,7 @@ export function ScoutingProvisionFieldset({
           >
             {livingHeroes.map((h) => (
               <option key={h.id} value={h.id}>
-                {h.id}
+                {d.battleCatalog?.heroStats.find((stat) => stat.id === h.heroStatId)?.name ?? h.id}
               </option>
             ))}
           </select>

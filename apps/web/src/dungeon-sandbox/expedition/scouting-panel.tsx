@@ -116,6 +116,7 @@ export function ScoutingPanel({
         layout={layout}
       >
         <CoreTrinketActions game={game} send={dispatch} />
+        {pendingBlock}
         <QuestSummaryPanel
           game={game}
           dispatch={dispatch}
@@ -124,7 +125,6 @@ export function ScoutingPanel({
           events={events}
           commands={commands}
         />
-        <DungeonStanceOrder game={game} dispatch={dispatch} />
         <p data-testid="dungeon-checkpoint">{dungeonFlowStep(game)}</p>
         <p data-testid="dungeon-pressure">
           {d.heroes
@@ -135,7 +135,7 @@ export function ScoutingPanel({
             .join(" · ")}
         </p>
         <p data-testid="dungeon-provisions">剩余补给：{provisionTallyLine(d)}</p>
-        {pendingBlock}
+        <DungeonStanceOrder game={game} dispatch={dispatch} />
         <ReplacementHeroActions game={game} dispatch={dispatch} />
         <p data-testid="dungeon-provision-count">
           公共补给（{d.explorationSetup?.provisions.length ?? 0}/16）
@@ -153,6 +153,7 @@ export function ScoutingPanel({
         layout={layout}
       >
         <CoreTrinketActions game={game} send={dispatch} />
+        {pendingBlock}
         <HamletEventSection
           game={game}
           dispatch={dispatch}
@@ -162,7 +163,6 @@ export function ScoutingPanel({
           commands={commands}
         />
         <DungeonStanceOrder game={game} dispatch={dispatch} />
-        {pendingBlock}
         <p data-testid="dungeon-checkpoint">{dungeonFlowStep(game)}</p>
         <p data-testid="dungeon-provision-count">
           公共补给（{d.explorationSetup?.provisions.length ?? 0}/16）

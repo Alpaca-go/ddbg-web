@@ -354,20 +354,25 @@ export function BattleView({
             ? `第 ${battle.encounter?.round ?? "—"} 轮 / 4`
             : `第 ${battle.encounter?.round ?? "—"} 轮`}
         </span>
-        <span>光照 {battle.light}</span>
+        {!formal && <span>光照 {battle.light}</span>}
         <strong data-testid="turn-status">{turnText}</strong>
         {frozen && (
           <span data-testid="pending-status">
             {step.label} ·{provisionWindow ? "可免费使用补给；其他行动暂不可用" : "其他行动已冻结"}
           </span>
         )}
+        {formal && <span role="status">{notice}</span>}
       </section>
-      <p className="step-hint" data-testid="step-hint">
-        <strong>{step.label}</strong> · {step.hint}
-      </p>
-      <p className="notice" role="status" hidden={formal && !notice}>
-        {notice}
-      </p>
+      {!formal && (
+        <>
+          <p className="step-hint" data-testid="step-hint">
+            <strong>{step.label}</strong> · {step.hint}
+          </p>
+          <p className="notice" role="status">
+            {notice}
+          </p>
+        </>
+      )}
       <div className="workspace">
         <BattleAreaBoard
           battle={battle}

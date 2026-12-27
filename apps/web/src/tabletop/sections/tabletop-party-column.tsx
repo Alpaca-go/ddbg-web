@@ -1,3 +1,4 @@
+import { HeroFigure } from "../../card-art/campaign-art";
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import { HeroStatCardFace } from "../../card-art/hero-stat-card-face";
 import { lookupHeroStandeeArt } from "../../card-art/resolve-print-hero-standee-art";
@@ -150,8 +151,10 @@ export function TabletopPartyColumn({
               aria-pressed={active}
               disabled={hero.dead && !compact}
             >
-              <div className="tt-hero-row__art">
-                {hero.heroStatId ? (
+              <div className="tt-hero-row__art" aria-hidden={compact}>
+                {compact ? (
+                  <HeroFigure name={hero.hero} />
+                ) : hero.heroStatId ? (
                   <HeroStatCardFace
                     heroStatId={hero.heroStatId}
                     label={hero.hero}
@@ -185,39 +188,61 @@ export function TabletopPartyColumn({
                     </span>
                   )}
                 </div>
-                <div
-                  className="tt-hero-row__wounds tt-stat-animate"
-                  data-asset-type="punchboard_token"
-                >
-                  {compact && !hero.lifeKnown ? "伤口 —" : woundsLabel}
-                  {hero.dead && <span className="tt-hero-row__dead-tag">阵亡</span>}
-                </div>
-                {compact && (
-                  <span className="tt-hero-row__stress">
-                    压力 {hero.lifeKnown ? `${hero.stress}/10` : "—"}
-                  </span>
+                {compact && !hero.lifeKnown ? (
+                  <span className="loadout-count">{hero.skillIds.length} 项起始技能</span>
+                ) : (
+                  <>
+                    <div
+                      className="tt-hero-row__wounds tt-stat-animate"
+                      data-asset-type="punchboard_token"
+                    >
+                      {compact && !hero.lifeKnown ? "伤口 —" : woundsLabel}
+                      {hero.dead && <span className="tt-hero-row__dead-tag">阵亡</span>}
+                    </div>
+                    {compact && (
+                      <span className="tt-hero-row__stress">
+                        压力 {hero.lifeKnown ? `${hero.stress}/10` : "—"}
+                      </span>
+                    )}
+                    {compact && hero.lifeKnown && (
+                      <>
+                        <meter
+                          className="life-track"
+                          min={0}
+                          max={hero.life}
+                          value={Math.max(0, hero.life - hero.wounds)}
+                          aria-label="剩余生命"
+                        />
+                        <meter
+                          className="stress-track"
+                          min={0}
+                          max={10}
+                          value={hero.stress}
+                          aria-label="压力"
+                        />
+                      </>
+                    )}
+                  </>
                 )}
                 {!compact && <StressTrack stress={hero.stress} stressFace={hero.stressFace} />}
                 <div className="tt-hero-row__conditions">
-                  {hero.statusStacks.length ? (
-                    hero.statusStacks.map((s, index) => {
-                      const tone = iconBadgeTone(s.kind, "effect");
-                      const tip = statusStackTooltip(s);
-                      return (
-                        <span
-                          key={`${s.kind}-${index}`}
-                          className={`tt-condition-chip tt-stat-animate sem-badge sem-badge--${tone}`}
-                          data-asset-type="punchboard_token"
-                          title={tip}
-                          data-tooltip={tip}
-                        >
-                          {compact ? formatStatusStack(s) : `${s.kind}/${s.remaining}t`}
-                        </span>
-                      );
-                    })
-                  ) : (
-                    <span className="tt-hero-row__cond-empty muted">无状态</span>
-                  )}
+                  {hero.statusStacks.length
+                    ? hero.statusStacks.map((s, index) => {
+                        const tone = iconBadgeTone(s.kind, "effect");
+                        const tip = statusStackTooltip(s);
+                        return (
+                          <span
+                            key={`${s.kind}-${index}`}
+                            className={`tt-condition-chip tt-stat-animate sem-badge sem-badge--${tone}`}
+                            data-asset-type="punchboard_token"
+                            title={tip}
+                            data-tooltip={tip}
+                          >
+                            {compact ? formatStatusStack(s) : `${s.kind}/${s.remaining}t`}
+                          </span>
+                        );
+                      })
+                    : !compact && <span className="tt-hero-row__cond-empty muted">无状态</span>}
                 </div>
                 {!compact && <TrinketSlots hero={hero} />}
                 <div className="tt-hero-row__meta">

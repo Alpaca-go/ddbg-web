@@ -1,3 +1,4 @@
+import { campaignArtMiddleware } from "./campaign-art";
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import type { Connect } from "vite";
@@ -108,6 +109,7 @@ export function cardArtCachePlugin(repoRoot: string): Plugin {
   );
 
   const mountAll = (middlewares: Connect.Server) => {
+    middlewares.use(campaignArtMiddleware(repoRoot));
     middlewares.use(createCacheStaticMiddleware(PRINT_PUBLIC_PREFIX, printCacheDir, true));
     middlewares.use(createCacheStaticMiddleware(ASSETS_PLUS_PREFIX, assetsPlusDir, true));
     middlewares.use(createCacheStaticMiddleware(HERO_SKILL_ICON_PREFIX, heroSkillIconDir, true));

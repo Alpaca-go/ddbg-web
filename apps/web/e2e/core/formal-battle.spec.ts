@@ -134,6 +134,14 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
     hand.getByRole("button", { name: "Zealous Accusation I", exact: true }),
   ).toBeDisabled();
   await expect(hand).toContainText("本回合已用");
+  const tile = page.getByTestId("battle-room-tile-face");
+  if (await tile.evaluate((el) => el instanceof HTMLImageElement && el.naturalWidth > 0)) {
+    const zoom = page.getByRole("button", { name: /放大房间板块/ });
+    await zoom.click();
+    await expect(page.getByRole("dialog", { name: /房间板块/ })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(zoom).toBeFocused();
+  }
   for (const width of [1280, 1920]) {
     await page.setViewportSize({ width, height: width === 1280 ? 800 : 1080 });
     await page.locator(".tt-formal-center__scroll").evaluate((node) => {

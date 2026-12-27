@@ -1,0 +1,1500 @@
+:root {
+  --display: "STZhongsong", "Songti SC", "Noto Serif SC", "SimSun", serif;
+  --ink: #14110e;
+  --brass: #a27b46;
+  --cream: #efd8af;
+  color-scheme: dark;
+}
+body {
+  font-family: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+}
+button,
+select,
+input {
+  font: inherit;
+}
+button {
+  transition:
+    filter 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+button:enabled:hover {
+  border-color: #dbb66e;
+  filter: brightness(1.2);
+}
+button:enabled:active {
+  filter: brightness(0.86);
+}
+.tt-root--formal {
+  --tt-gold: #e0b96f;
+  --tt-gold-dim: #906e41;
+  --tt-panel: #120f0d;
+  --tt-panel-edge: #634b31;
+  --tt-muted: #bcaf9e;
+  --gutter: clamp(8px, 1vw, 18px);
+  --head: 106px;
+  padding: 0 var(--gutter) var(--gutter);
+  gap: var(--gutter);
+  background-color: #090807;
+  background-size: cover, cover;
+  background-position: center;
+  grid-template-rows: var(--head) minmax(0, 1fr) max(15rem, 30vh);
+  font-size: 14px;
+  scrollbar-color: #7e613c #140f0c;
+  scrollbar-width: thin;
+}
+.tt-root--formal:not(.tt-root--phase-battle) {
+  grid-template-rows: var(--head) minmax(0, 1fr);
+}
+.tt-root--formal[data-planning="true"] {
+  --head: clamp(62px, 8vh, 82px);
+}
+.tt-root--formal.tt-root--phase-questSetup {
+  padding-bottom: 0;
+  row-gap: 0;
+  background-position:
+    center,
+    center 68%;
+  background-size:
+    cover,
+    auto 125%;
+}
+.tt-root--formal .tt-top {
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 0 2.7vw;
+  max-height: none;
+  border: 0;
+  border-bottom: 1px solid #96713e;
+  border-radius: 0;
+  background: linear-gradient(#171511fa, #090807fa);
+  box-shadow: 0 5px 15px #0008;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-rows: 58px 1fr;
+  column-gap: 1vw;
+  row-gap: 0;
+  position: relative;
+}
+.tt-root--formal[data-planning="true"] .tt-top {
+  grid-template-rows: 1fr;
+}
+.campaign-icon {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  background: center / contain no-repeat;
+  flex: none;
+}
+.campaign-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: bold clamp(20px, 1.6vw, 28px)/1.15 var(--display);
+  letter-spacing: 0.14em;
+  color: #f3d4a0;
+  white-space: nowrap;
+  grid-area: 1/1;
+}
+.campaign-brand .campaign-icon {
+  width: clamp(42px, 3.4vw, 56px);
+  height: clamp(42px, 3.4vw, 56px);
+}
+.campaign-brand small {
+  display: block;
+  color: #bc9258;
+  font:
+    15px/1 "DwarvenAxe BB",
+    serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.tt-root--formal .tt-phase-nav {
+  grid-area: 1/2;
+  align-self: stretch;
+}
+.tt-root--formal .tt-phase-nav ol {
+  height: 100%;
+  gap: clamp(4px, 0.75vw, 19px);
+}
+.tt-root--formal .tt-phase-nav__item {
+  font: 600 clamp(13px, 1.06vw, 18px) var(--display);
+  letter-spacing: 0.04em;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: max-content;
+  padding: 0 clamp(8px, 1.05vw, 21px);
+  border: 0;
+  border-radius: 0;
+  color: #b0a392;
+}
+.tt-root--formal .tt-phase-nav__item--active {
+  color: #ffcf78;
+  background: linear-gradient(#49120c11, #8421149e);
+  box-shadow: inset 0 -3px #c9964b;
+  text-shadow: 0 1px 4px black;
+}
+.tt-root--formal .tt-phase-nav__sep {
+  position: absolute;
+  right: calc(-0.375vw - 2px);
+  font-size: 0;
+  width: 4px;
+  height: 4px;
+  transform: rotate(45deg);
+  background: #bd9354;
+  opacity: 0.7;
+}
+.campaign-tools {
+  display: flex;
+  gap: clamp(6px, 1vw, 20px);
+  align-items: center;
+  justify-self: end;
+  grid-area: 1/3;
+}
+.tt-root--formal .tt-top__btn {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  color: #d7c9b2;
+  white-space: nowrap;
+}
+.tt-top__btn:hover,
+.tt-top__btn[aria-expanded="true"] {
+  color: #ffd788;
+}
+.tt-top__btn[aria-pressed="false"] .campaign-icon {
+  filter: grayscale(1);
+}
+.tt-root--formal .tt-top__goal {
+  grid-area: 2/1/3/3;
+  max-width: 32vw;
+  color: #d3bd96;
+}
+.tt-root--formal .tt-top__goal p {
+  top: 100%;
+}
+.tt-root--formal .tt-top__resources {
+  grid-area: 2/2/3/4;
+  max-width: 65vw;
+  gap: 1vw;
+  justify-content: end;
+  align-items: center;
+}
+.tt-root--formal .tt-resource {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #f3d188;
+}
+.tt-root--formal .tt-resource__label,
+.tt-root--formal .tt-top__quest-progress strong {
+  font-size: 12px;
+  color: #d3c6b0;
+}
+.tt-root--formal .tt-top__quest-progress strong {
+  max-width: 19vw;
+  color: var(--tt-gold);
+}
+.tt-root--formal .tt-light {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tt-root--formal .tt-light__pip {
+  width: 1.1rem;
+  height: 1.15rem;
+  font-size: 12px;
+}
+.tt-root--formal[data-planning="true"] :is(.tt-top__resources, .tt-top__goal) {
+  display: none;
+}
+.tt-root--formal .tt-quest-thumb__chip {
+  width: 26px;
+  height: 36px;
+}
+.tt-root--formal .tt-formal-center__scroll {
+  overflow-y: auto;
+}
+.tt-root--formal .shell {
+  background: none;
+}
+.tt-root--formal :is(select, input) {
+  accent-color: #d1a454;
+}
+.tt-root--formal :is(select, input[type="number"]) {
+  color: #eadbbc;
+  background: #0c0a08;
+  border-color: #756040;
+  padding: 7px 10px;
+  border-radius: 2px;
+}
+.tt-root--formal .panel:not(.tt-scouting-tabletop) {
+  background: #100e0bec;
+  border-color: #594328;
+  border-radius: 2px;
+}
+.tt-root--formal h2,
+.tt-root--formal h3 {
+  color: var(--tt-gold);
+}
+.tt-root--formal [role="alert"] {
+  color: #ffab86;
+}
+.tt-root--formal .tt-detail,
+.tt-root--formal .tt-log__panel {
+  background: linear-gradient(130deg, #211b15, #0d0b09);
+  border: 1px solid #987043;
+  border-radius: 0;
+  box-shadow: 0 10px 30px #000a;
+  font-size: 14px;
+  padding: 14px;
+}
+.tt-root--formal .tt-detail {
+  top: calc(var(--head) + var(--gutter));
+  right: var(--gutter);
+}
+.tt-root--formal.tt-root--phase-battle .tt-detail {
+  bottom: calc(max(15rem, 30vh) + 2 * var(--gutter));
+}
+.tt-root--formal .tt-detail__header {
+  position: sticky;
+  top: -14px;
+  background: #15110f;
+  z-index: 1;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--tt-panel-edge);
+}
+.tt-log__panel li {
+  padding: 6px 0;
+  border-bottom: 1px solid #53402b;
+}
+.tt-root--formal .tt-log__panel {
+  top: calc(var(--head) + 10px);
+  bottom: auto;
+  max-height: 65vh;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.tt-root--formal .tt-log__panel header {
+  display: flex;
+  gap: 8px;
+  position: sticky;
+  top: -14px;
+  padding: 8px 0;
+  background: #16110d;
+}
+.tt-log__panel header input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+}
+.tt-log__panel [data-refused="true"] {
+  color: #ffa780;
+}
+.tt-root--formal :is(button, input, select, summary, a):focus-visible {
+  outline: 2px solid #ffc762;
+  outline-offset: -2px;
+}
+.save-strip,
+.save-strip .button-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+.save-strip {
+  justify-content: space-between;
+  position: relative;
+  font-size: 12px;
+  color: #cfbea1;
+}
+.save-strip button,
+.import-save {
+  position: relative;
+  cursor: pointer;
+  display: block;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 13px;
+  color: #e1c99e;
+  background: #201a13;
+  border-radius: 2px;
+  border: 1px solid #60482c;
+  margin: 0;
+  padding: 6px 10px;
+}
+.import-save:hover,
+.import-save:focus-within {
+  border-color: #dfb26b;
+  outline: 1px solid #dfb26b;
+}
+.save-strip [role="status"] {
+  font-size: 13px;
+  color: #ffc883;
+}
+.tt-root--formal .save-strip:has([data-testid="campaign-active-packs"]) {
+  margin-bottom: 6px;
+}
+.campaign-primary {
+  padding: 12px 20px;
+  border: 1px solid #b38a49;
+  outline: 1px solid #a9814380;
+  outline-offset: -4px;
+  background: linear-gradient(165deg, #982619, #5e100e 65%, #40110c);
+  color: #ffde9e;
+  border-radius: 0;
+  box-shadow:
+    0 2px 8px #0009,
+    inset 0 0 14px #190403ac;
+  font: bold 19px var(--display);
+  letter-spacing: 0.14em;
+  text-shadow: 0 2px 2px black;
+}
+.campaign-primary:enabled:hover {
+  box-shadow:
+    0 0 14px #a52a1590,
+    inset 0 0 12px #290905;
+}
+@media (max-width: 1180px) {
+  .tt-root--formal .tt-top {
+    padding: 0 14px;
+  }
+  .tt-root--formal .campaign-tools .campaign-icon {
+    display: none;
+  }
+  .tt-root--formal .tt-phase-nav__item {
+    padding: 0 7px;
+  }
+  .tt-root--formal .tt-top__resources {
+    gap: 8px;
+  }
+}
+@media (max-width: 940px) {
+  .tt-root--formal .tt-top {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 50px 36px auto;
+  }
+  .tt-root--formal[data-planning="true"] .tt-top {
+    grid-template-rows: 50px 36px;
+  }
+  .tt-root--formal[data-planning="true"] {
+    --head: 88px;
+  }
+  .tt-root--formal {
+    --head: 142px;
+  }
+  .tt-root--formal .tt-phase-nav {
+    grid-area: 2/1/3/3;
+  }
+  .tt-root--formal .tt-phase-nav ol {
+    justify-content: safe center;
+  }
+  .campaign-tools {
+    grid-area: 1/2;
+  }
+  .tt-root--formal .tt-top__resources {
+    grid-area: 3/1/4/3;
+    max-width: 100%;
+    justify-content: start;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    margin-left: 0;
+    white-space: nowrap;
+  }
+  .tt-root--formal .tt-top__goal {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .tt-root--formal * {
+    transition: none;
+  }
+}
+
+/* White margins outside the die-cut on all 18 printed standees. */
+.hero-figure {
+  clip-path: polygon(
+    37% 0,
+    63% 0,
+    70% 3%,
+    76% 6%,
+    82% 10%,
+    88% 15%,
+    93.5% 20%,
+    97.5% 25%,
+    100% 31%,
+    100% 100%,
+    0 100%,
+    0 31%,
+    2.5% 25%,
+    6.5% 20%,
+    12% 15%,
+    18% 10%,
+    24% 6%,
+    30% 3%
+  );
+}
+.tt-root--formal .tt-party {
+  min-width: 0;
+  gap: 8px;
+  box-shadow: none;
+  border-radius: 0;
+}
+.tt-root--formal .tt-hero-row {
+  background: linear-gradient(115deg, #2a2019, #14120ff7 70%);
+  border-radius: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+  flex: 1 0 auto;
+  max-height: 184px;
+}
+.tt-root--formal .tt-hero-row--active {
+  box-shadow: inset 0 0 14px #99601a55;
+  border-color: var(--brass);
+}
+.tt-root--formal .tt-hero-row--turn {
+  background: linear-gradient(100deg, #602317, #211b13);
+  border-color: #eac06b;
+}
+.tt-root--formal .tt-hero-row__art {
+  flex: 0 0 28%;
+  max-width: 75px;
+}
+.tt-hero-row__art .hero-figure {
+  width: 100%;
+}
+.tt-root--formal .tt-hero-row__body {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.tt-root--formal .tt-hero-row__title {
+  font:
+    400 20px/1.05 "DwarvenAxe BB",
+    system-ui;
+  color: var(--tt-gold);
+  letter-spacing: 0.025em;
+}
+.tt-root--formal .tt-hero-row__badges {
+  font:
+    12px/1.3 system-ui,
+    sans-serif;
+}
+.tt-hero-row__body meter {
+  display: block;
+  width: 100%;
+  height: 8px;
+  background: #050505;
+  border: 1px solid #000;
+  border-radius: 0;
+}
+.tt-hero-row__body meter::-webkit-meter-bar {
+  height: 6px;
+  border: none;
+  border-radius: 0;
+  background: #393431;
+}
+.tt-hero-row__body meter::-webkit-meter-optimum-value {
+  background: #bf372e;
+}
+.tt-hero-row__body meter.stress-track::-webkit-meter-optimum-value {
+  background: #ddd6c3;
+}
+.tt-hero-row__body .loadout-count {
+  grid-column: 1/-1;
+  color: #c6b89e;
+  font-size: 13px;
+}
+.tt-root--formal .tt-hero-row__conditions:empty {
+  display: none;
+}
+.tt-root--formal .tt-hero-row__meta {
+  font-size: 13px;
+  color: #c3af91;
+  gap: 6px;
+}
+.tt-root--phase-battle .tt-hero-row__art {
+  flex-basis: 21%;
+}
+.tt-root--formal.tt-root--phase-battle .tt-hero-row {
+  padding: 4px 6px;
+  gap: 5px;
+}
+.tt-root--formal.tt-root--phase-battle .tt-hero-row__body {
+  gap: 2px 4px;
+}
+.tt-root--formal.tt-root--phase-battle .tt-hero-row__title {
+  font-size: 17px;
+}
+.tt-root--formal .tt-hero-row__stress,
+.tt-root--formal .tt-hero-row__wounds {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.tt-root--formal :is(.shell--formal-exploration, .tt-formal-center__scroll:has(.expedition-plan)) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 8px;
+}
+.tt-formal-center__scroll:has(.expedition-plan) {
+  padding: 1vw 3vw;
+}
+.tt-root--formal .panel.expedition-plan {
+  width: min(100%, 1100px);
+  margin: auto;
+  padding: clamp(14px, 2vw, 32px);
+  display: grid;
+  grid-template-columns: minmax(235px, 0.95fr) minmax(0, 1.6fr);
+  align-items: start;
+  gap: 1rem 1.6rem;
+  box-shadow: 0 12px 42px #0008;
+  outline: 1px solid #73543388;
+  outline-offset: -6px;
+  background: linear-gradient(120deg, #17130ef7, #0f0c0ae0);
+}
+.expedition-plan h1 {
+  font: bold 30px var(--display);
+  color: var(--cream);
+  letter-spacing: 0.11em;
+}
+.expedition-plan .eyebrow {
+  font:
+    20px "DwarvenAxe BB",
+    serif;
+  margin-bottom: 0;
+}
+.expedition-plan .expedition-prep-header {
+  margin-bottom: 0;
+  grid-column: 1;
+}
+.expedition-plan .expedition-prep-header p:last-child {
+  margin-top: 8px;
+}
+.expedition-plan__settings {
+  grid-column: 1;
+}
+.expedition-plan__settings fieldset {
+  border-radius: 0;
+  padding: 10px;
+  margin: 0 0 10px;
+}
+.expedition-plan__settings fieldset:first-child {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.expedition-plan__settings fieldset:first-child label {
+  flex: 1;
+  min-width: 90px;
+  margin-bottom: 0;
+}
+.expedition-plan__settings fieldset button {
+  padding: 7px 10px;
+}
+.expedition-plan__settings p {
+  margin-top: 5px;
+}
+.expedition-plan p:not(.eyebrow) {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #d1c5af;
+}
+.expedition-plan .quest-card-field {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(125px, 46%) 1fr;
+  gap: 12px;
+  align-content: center;
+  align-self: center;
+}
+.expedition-plan .quest-card-field > label,
+.quest-pair {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  margin: 0;
+}
+.quest-pair button {
+  flex: 1;
+  white-space: normal;
+}
+.quest-pair [aria-pressed="true"] {
+  box-shadow: inset 0 0 16px #b6804144;
+  color: #ffdb8a;
+  border-color: var(--tt-gold);
+}
+.expedition-plan .quest-start-card {
+  grid-row: span 2;
+  margin: 0;
+}
+.expedition-plan .quest-card-field p {
+  align-self: center;
+}
+.tt-root--formal .quest-start-card .corebox-print-card-face {
+  width: 100%;
+  margin: auto;
+  background: transparent;
+  border: none;
+  max-width: 230px;
+}
+.tt-root--formal .quest-start-card img {
+  object-fit: contain;
+  max-height: 40vh;
+  border: none;
+}
+.tt-root--formal .quest-start-card figcaption {
+  display: none;
+}
+.expedition-plan .expedition-prep-actions,
+.expedition-plan [role="alert"] {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0;
+}
+.expedition-prep-actions .campaign-primary {
+  min-width: 190px;
+}
+.tt-formal-center__scroll > .expedition-plan + .save-strip {
+  width: min(100%, 1100px);
+  margin: 0 auto;
+}
+.tt-root--formal .shell--formal-exploration {
+  container-type: inline-size;
+}
+.tt-root--formal .tt-formal-exploration {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  grid-template-rows: 1fr;
+  gap: var(--gutter);
+}
+.tt-formal-exploration:not(.tt-formal-exploration--hub) {
+  grid-template-columns: minmax(0, 1.2fr) minmax(359px, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.tt-root--formal .tt-formal-exploration__actions {
+  overflow: auto;
+  max-height: none;
+  border: 1px solid var(--tt-panel-edge);
+  padding: 0;
+  background: #0e0c0aed;
+  scrollbar-gutter: stable;
+}
+.tt-root--formal .tt-formal-exploration__map-stage {
+  padding: 12px;
+  background: radial-gradient(ellipse, #231b14a8, #090807c9);
+  border: 1px solid var(--tt-panel-edge);
+  min-width: 0;
+}
+.map-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: #e1c8a1;
+}
+.map-heading h2 {
+  font:
+    clamp(21px, 2vw, 35px) "DwarvenAxe BB",
+    serif;
+  letter-spacing: 0.04em;
+  margin: 0;
+}
+.tt-root--formal .tt-formal-exploration__map-slab {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+.tt-root--formal .tt-formal-exploration__map-slab .quest-map-frame {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  max-width: none;
+  min-height: 0;
+}
+.tt-root--formal .tt-formal-exploration__map-slab .quest-map-frame__art {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border: none;
+}
+.tt-root--formal .tt-formal-exploration__room-pick {
+  right: 0;
+  bottom: 0;
+  max-width: 95px;
+  padding: 5px;
+}
+.tt-root--formal .tt-formal-exploration__room-pick:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.tt-root--formal .tt-formal-exploration__room-label,
+.tt-root--formal .tt-formal-exploration__room-back {
+  font-size: 12px;
+}
+.tt-root--formal .tt-formal-exploration__room-back {
+  min-height: auto;
+  border: none;
+}
+.dungeon-node--pick:is(:hover, :focus-visible) rect {
+  stroke: #f2cd74;
+  stroke-width: 0.8;
+}
+.quest-map-frame__svg text {
+  paint-order: stroke;
+  stroke: #080707;
+  stroke-width: 0.65;
+  stroke-linejoin: round;
+}
+.tt-root--formal .tt-scouting-tabletop {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: none;
+  height: auto;
+  padding: clamp(12px, 1.25vw, 22px);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.tt-root--formal
+  .tt-scouting-tabletop
+  > :is(
+    .tt-scouting-tabletop__decisions,
+    .tt-scouting-tabletop__commands,
+    .tt-scouting-tabletop__archive
+  ) {
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  font-size: inherit;
+  overflow-wrap: anywhere;
+}
+.tt-scouting-tabletop__decisions > h2 {
+  margin: 0 0 6px;
+  font: bold 21px var(--display);
+  letter-spacing: 0.09em;
+}
+.tt-scouting-tabletop__decisions > .panel {
+  padding: 9px;
+}
+.tt-scouting-tabletop__commands {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.tt-scouting-tabletop__commands > fieldset {
+  width: 100%;
+}
+.tt-root--formal .tt-scouting-tabletop fieldset {
+  margin: 6px 0;
+  border: 1px solid #51402c;
+  padding: 9px 12px;
+  border-radius: 1px;
+}
+.tt-root--formal .tt-scouting-tabletop button:not(.tt-detail__zoom-btn) {
+  font-size: 14px;
+  padding: 6px 10px;
+  margin: 3px 5px 3px 0;
+  border-radius: 2px;
+}
+.tt-scouting-tabletop__commands > button:enabled {
+  order: -1;
+}
+.tt-root--formal .tt-scouting-tabletop :is(.tt-alert, [data-testid="dungeon-pending-choice"]) {
+  padding: 12px;
+  background: linear-gradient(90deg, #482317, #23170e);
+  border-left: 3px solid #cd8f4b;
+  color: #ffe5b6;
+  line-height: 1.6;
+}
+.tt-root--formal [data-testid="dungeon-pending-choice"] button {
+  background: #362717;
+  color: #f4dfb7;
+  border-color: #af8046;
+}
+.tt-root--formal [data-testid="dungeon-pending-choice"] p {
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+.tt-scouting-tabletop__archive summary,
+.tt-scouting-tabletop summary {
+  color: #e7c486;
+  padding: 6px 0;
+}
+.stance-order ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 4px;
+  margin-top: 6px;
+}
+.stance-order li {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #dfd3c2;
+}
+.stance-order li > span:nth-child(2) {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.stance-order li button {
+  flex: none;
+}
+.stance-order .dungeon-stance-order__card {
+  max-width: 34px;
+}
+.stance-order .card-face__print {
+  aspect-ratio: 3/4;
+}
+.tt-formal-exploration--hub .tt-scouting-tabletop__decisions {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 10px;
+}
+.tt-formal-exploration--hub .tt-scouting-tabletop__decisions > :is(fieldset, div, section) {
+  width: 100%;
+}
+.tt-formal-exploration--hub .stance-order {
+  order: 2;
+}
+.tt-root--formal .tt-formal-exploration--hub .tt-formal-exploration__actions {
+  background: linear-gradient(120deg, #100e0bf5, #100e0bb0);
+}
+.tt-formal-exploration--hub .expedition-prep-center .tt-scouting-tabletop__decisions {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(160px, 26%) minmax(0, 1fr);
+  gap: 12px 22px;
+}
+.expedition-prep-center .tt-scouting-tabletop__decisions > * {
+  grid-column: 2;
+}
+.expedition-prep-center .expedition-prep-inline {
+  grid-column: 1;
+  grid-row: 1 / span 6;
+  margin: 0;
+  border: none;
+  padding: 0;
+  text-align: center;
+}
+.expedition-prep-inline h2 {
+  font: bold 25px var(--display);
+}
+.expedition-prep-inline label {
+  color: var(--tt-gold);
+}
+.expedition-prep-inline .quest-card-field__readonly-name {
+  font:
+    24px "DwarvenAxe BB",
+    serif;
+}
+.tt-root--formal [data-testid="expedition-start-actions"] {
+  background: #1a1512d4;
+  border: 1px solid #8c6636;
+  padding: 1rem;
+}
+.tt-root--formal [data-testid="expedition-start-actions"] p {
+  margin-bottom: 10px;
+}
+.tt-root--formal
+  :is(
+    [data-testid="expedition-start-actions"],
+    [data-testid="dungeon-quest-summary"],
+    [data-testid="hamlet-event"]
+  )
+  > button:enabled,
+.tt-root--formal [data-testid="initial-threat-setup"] button:enabled,
+.tt-scouting-tabletop__commands > button:enabled:first-of-type {
+  background: linear-gradient(#792416, #46140f);
+  color: #ffdb9e;
+  border-color: #bc8947;
+}
+@container (max-width:745px) {
+  .tt-root--formal .tt-formal-exploration:not(.tt-formal-exploration--hub) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(180px, 38%) minmax(200px, 1fr);
+    overflow: auto;
+  }
+  .tt-formal-exploration--hub .expedition-prep-center .tt-scouting-tabletop__decisions {
+    display: flex;
+  }
+}
+@media (max-width: 1050px) {
+  .tt-root--formal .tt-formal-center__scroll:has(.expedition-plan) {
+    padding: 0;
+  }
+  .tt-root--formal .panel.expedition-plan {
+    grid-template-columns: 1fr;
+  }
+  .expedition-plan .quest-card-field {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+.embark-skill-icon-preview p {
+  background: #40190f;
+  border: 1px solid #956132;
+  color: #ffdea4;
+  padding: 6px;
+  text-align: center;
+  font-size: 13px;
+}
+.tt-formal-exploration__map-slab .quest-map-frame__art {
+  opacity: 0.63;
+}
+.map-selection {
+  color: var(--tt-gold);
+  text-align: center;
+}
+.tt-root--formal .dungeon-room-card-row .room-card-face {
+  max-width: 40%;
+}
+.tt-root--formal .dungeon-room-card-row {
+  gap: 10px;
+}
+.tt-root--formal .tt-scouting-tabletop [data-testid="dungeon-monsters"] > button {
+  width: 100%;
+  background: #681b12;
+  color: #ffe2a1;
+  border-color: #bb814b;
+}
+.tt-root--formal .tt-scouting-tabletop [data-testid="dungeon-monsters"] {
+  margin-top: 6px;
+}
+.tt-root--formal .dungeon-monster-deploy-row {
+  color: #ddcbb4;
+}
+.tt-root--formal.tt-root--phase-battle .tt-party {
+  display: grid;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.tt-root--formal.tt-root--phase-battle .tt-hero-row {
+  min-height: 0;
+  overflow-y: auto;
+}
+.tt-root--formal.tt-root--phase-battle .tt-hero-row__body {
+  align-self: safe center;
+}
+.tt-root--formal.tt-root--phase-battle .tt-hero-row__meta {
+  font-size: 11px;
+}
+.tt-root--formal.tt-root--phase-battle .tt-condition-chip {
+  padding: 1px 2px;
+  margin: 0;
+  font-size: 11px;
+}
+.tt-root--formal .tt-init--formal,
+.tt-root--formal .tt-dock--formal-battle {
+  background: linear-gradient(130deg, #201a14, #100e0c);
+  border-radius: 0;
+  border-top: 2px solid var(--brass);
+  font-size: 14px;
+}
+.tt-root--formal .tt-init--formal {
+  padding: 10px 14px;
+}
+.tt-init--formal .tt-init__title {
+  font: bold 17px var(--display);
+}
+.tt-init--formal .tt-init__round-track li {
+  border-radius: 0;
+  padding: 2px 0;
+}
+.tt-init--formal .tt-init__card {
+  font-size: 13px;
+  background: #2a332f;
+  color: #e6d39b;
+}
+.tt-init--formal .tt-init__card[aria-label="怪物先攻"] {
+  background: #691611;
+}
+.tt-init--formal .tt-init__candidates {
+  margin-top: 5px;
+  font-size: 12px;
+  color: #e3c598;
+}
+.tt-battle-actions__header {
+  background: #100d09;
+  padding: 5px 12px;
+  justify-content: space-between;
+}
+.tt-battle-actions__header strong {
+  font-size: 14px;
+  color: #e3c594;
+  letter-spacing: 0.04em;
+}
+.tt-battle-actions__header [role="tab"] {
+  border-radius: 0;
+  font-size: 14px;
+  padding: 4px 14px;
+}
+.tt-battle-actions__header [role="tab"][aria-selected="true"] {
+  background: linear-gradient(#7f2619, #45140c);
+  color: #ffe19a;
+  border-color: #be8743;
+}
+.tt-battle-actions__body {
+  padding: 8px 12px;
+}
+.tt-battle-actions__body button:not(.card-face) {
+  font-size: 14px;
+  padding: 6px 12px;
+}
+.tt-battle-actions__body > button:enabled,
+.tt-battle-actions__body fieldset > button:enabled {
+  background: #651a12;
+  border-color: #a4713c;
+  color: #fee1a0;
+}
+.tt-battle-actions .battle-skill-wrap {
+  flex: 1 0 6.6rem;
+  max-width: 11rem;
+}
+.tt-battle-actions .skill-hand .card-face__caption {
+  font-size: 13px;
+  text-align: center;
+  width: 100%;
+}
+.tt-battle-actions .skill-hand .card-face--selected {
+  border-color: #f2c659;
+  box-shadow: 0 0 8px #d38e3277;
+}
+.tt-battle-actions .target-options label {
+  font-size: 13px;
+}
+.tt-root--formal .shell--formal-battle {
+  padding: 0;
+}
+.shell--formal-battle .statusbar {
+  background: #191510ef;
+  border-block: 1px solid var(--tt-panel-edge);
+  padding: 6px 10px;
+  margin: 0 0 6px;
+  gap: 4px 16px;
+  align-items: center;
+}
+.shell--formal-battle .statusbar [role="status"] {
+  color: var(--cream);
+  margin-left: auto;
+  font-size: 13px;
+}
+.shell--formal-battle .board {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 7px 12px;
+}
+.shell--formal-battle .board > h2,
+.shell--formal-battle .board > p {
+  margin: 0;
+}
+.shell--formal-battle .board > h2 {
+  font:
+    24px "DwarvenAxe BB",
+    serif;
+  letter-spacing: 0.06em;
+}
+.shell--formal-battle .board > p {
+  text-align: right;
+}
+.shell--formal-battle .tt-battle-stances {
+  display: grid;
+  grid-template-columns: 35px 1fr;
+  align-items: center;
+  grid-column: 1/-1;
+  gap: 6px;
+  margin: 0;
+}
+.tt-battle-stances > h3 {
+  font: bold 16px var(--display);
+  text-align: center;
+}
+.tt-battle-stances .tt-battle-stances__slots {
+  gap: 3px 6px;
+}
+.tt-battle-stances__slots > h4 {
+  font-size: 12px;
+  margin: 0;
+  color: #d2bb97;
+}
+.tt-battle-stances .tt-battle-stances__slot {
+  position: relative;
+  background: #1d1712;
+  padding: 3px;
+  border-radius: 1px;
+  min-width: 0;
+}
+.tt-battle-stances__slot:has(button:hover),
+.tt-battle-stances__slot[data-actor="true"] {
+  border-color: #ffba50;
+  background: #3e2217;
+}
+.tt-battle-stances__slot .stance-entity-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+}
+.tt-battle-stances__slot .stance-entity-text {
+  font-size: 12px;
+  margin: 0;
+  line-height: 1.37;
+}
+.tt-battle-stances__slot .tt-battle-stances__detail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: none;
+  margin: 0;
+}
+.tt-battle-stances__slot :is(.monster-card-face, .battle-entity-card-thumb) {
+  max-width: 40px;
+  flex: none;
+}
+.shell--formal-battle .battle-room-tile-board {
+  margin: 0;
+  grid-column: 1/-1;
+  border-radius: 0;
+  display: grid;
+  grid-template-columns: minmax(155px, 23%) minmax(0, 1fr);
+  gap: 6px;
+  min-height: 0;
+  background: #0e0c0a;
+}
+.shell--formal-battle .battle-room-tile-board__face {
+  position: relative;
+  background: #080706;
+  pointer-events: auto;
+}
+.shell--formal-battle .battle-room-tile-board__img {
+  position: absolute;
+}
+.shell--formal-battle .tile-zoom {
+  position: absolute;
+  inset: 0;
+  background: none;
+  border: none;
+  color: var(--cream);
+  cursor: zoom-in;
+  display: grid;
+  place-items: start right;
+}
+.tile-zoom span {
+  background: #110d09e8;
+  padding: 4px 12px;
+  border: 1px solid var(--brass);
+}
+.battle-tile-dialog {
+  margin: auto;
+  padding: 12px;
+  background: #0e0c0a;
+  border: 1px solid var(--brass);
+}
+.battle-tile-dialog::backdrop {
+  background: #030302db;
+}
+.battle-tile-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.battle-tile-dialog img {
+  object-fit: contain;
+  width: min(88vw, 82vh);
+  height: min(88vw, 82vh);
+}
+.shell--formal-battle .battle-room-tile-board__grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(141px, 100%), 1fr));
+  min-height: 0;
+  gap: 4px;
+}
+.shell--formal-battle .battle-area-cell.area {
+  min-height: 3.4rem;
+  background: #241e18a6;
+  border: 1px solid #57432d;
+  padding: 5px 7px;
+}
+@media (min-width: 1170px) {
+  .shell--formal-battle
+    .battle-room-tile-board__grid:has(> :nth-child(9)):not(:has(> :nth-child(11))) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.shell--formal-battle .battle-area-cell.active-area {
+  background: #59391898;
+}
+.shell--formal-battle .area-heading {
+  justify-content: space-between;
+}
+.shell--formal-battle .area-heading strong {
+  color: var(--tt-gold);
+  font:
+    700 15px Georgia,
+    serif;
+}
+.shell--formal-battle .area-occupants {
+  margin: 2px 0 0;
+  gap: 3px;
+}
+.shell--formal-battle .area-occupants:empty {
+  display: none;
+}
+.shell--formal-battle .area-occupants li {
+  padding: 0;
+}
+.shell--formal-battle .area-occupant-card {
+  display: flex;
+  flex-direction: row;
+  background: #0c0907;
+  border: none;
+  font-size: 12px;
+  max-width: none;
+  padding: 2px 4px;
+}
+@media (max-width: 1170px) {
+  .tt-battle-actions__header [role="tab"] {
+    padding-inline: 7px;
+  }
+  .tt-root--formal .tt-top__resources {
+    gap: 6px;
+  }
+  .tt-root--formal .tt-top__quest-progress strong {
+    max-width: 13vw;
+  }
+  .tt-battle-actions[data-active-tab="skills"] fieldset[data-action-group="skills"] {
+    display: block;
+  }
+}
+
+/* Village and campaign return */
+.tt-root--formal .tt-formal-exploration--hub:has(.quest-report) .tt-formal-exploration__actions {
+  background: linear-gradient(#0e0b09a1, #100d0bae 150px, #0e0b09ee 420px);
+}
+.quest-report {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+}
+.return-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--brass);
+}
+.tt-root--formal .return-heading h2 {
+  font: bold 28px var(--display);
+  letter-spacing: 0.1em;
+  margin: 0;
+  color: #fbe1ad;
+  text-shadow: 1px 2px 7px black;
+}
+.return-heading nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.quest-report :is(h3, summary) {
+  color: var(--tt-gold);
+  font-weight: bold;
+}
+.return-report,
+.town-week {
+  border: 1px solid #735731;
+  background: #100e0cdb;
+  padding: clamp(13px, 1.6vw, 28px);
+  line-height: 1.65;
+}
+.return-report h3,
+.town-week h3 {
+  margin-bottom: 8px;
+  font: bold 20px var(--display);
+  letter-spacing: 0.04em;
+}
+.return-report > p:first-child,
+.town-week h3 {
+  font:
+    25px "DwarvenAxe BB",
+    var(--display);
+  color: #ffdc92;
+}
+.return-report > p:first-child {
+  font: 600 17px var(--display);
+  padding: 6px 0 12px;
+}
+.quest-report p {
+  margin: 5px 0;
+  color: #ddd1bf;
+}
+.quest-report [data-testid="hamlet-return"] > p:not(:first-child) {
+  margin: 8px 0;
+}
+.quest-report .town-upgrades {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+.town-upgrades > h3,
+.town-upgrades > p {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.town-upgrades > div {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 12px;
+  background: linear-gradient(130deg, #35261aee, #17140fed);
+  border: 1px solid #695030;
+  color: #ecd19d;
+}
+.town-upgrades .campaign-icon {
+  width: 48px;
+  height: 48px;
+  grid-row: span 2;
+}
+.town-week [aria-label="村庄行动"]:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(224px, 1fr));
+  gap: 6px;
+  margin: 12px 0;
+}
+.tt-root--formal .town-week [aria-label="村庄行动"] button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  margin: 0;
+  text-align: left;
+  border-left: 3px solid var(--brass);
+  background: linear-gradient(110deg, #32261a, #171411);
+  line-height: 1.55;
+}
+.tt-root--formal .town-week [data-action="useHamletSkill"] {
+  border-left-color: #a34d34;
+  background: linear-gradient(110deg, #3d1a13, #1c1410);
+}
+.tt-root--formal .town-week [data-testid="nomad-display"] {
+  padding: 10px 0;
+  border-top: 1px solid #674a2e;
+}
+.town-week .town-actor {
+  color: #f1c881;
+  font-weight: bold;
+}
+.tt-root--formal .return-report button:enabled,
+.tt-root--formal .town-week > button:enabled {
+  background: linear-gradient(#782417, #43130d);
+  border-color: #aa7942;
+  color: #ffdea4;
+}
+.tt-root--formal .tt-formal-phase-center .tt-scouting-tabletop__decisions > p {
+  font-size: 13px;
+  color: #c5b298;
+}
+.campaign-end {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  background: center/cover no-repeat;
+}
+.campaign-end section {
+  width: min(640px, 96vw);
+  margin: 24px auto;
+  padding: clamp(16px, 3vw, 50px);
+  text-align: center;
+  line-height: 1.9;
+  background: #110d0ae6;
+  border: 1px solid var(--brass);
+  outline: 1px solid #634729;
+  outline-offset: -6px;
+  box-shadow: 0 24px 60px #000;
+}
+.campaign-end .campaign-icon {
+  width: 68px;
+  height: 68px;
+}
+.campaign-end h1 {
+  font: bold 38px var(--display);
+  color: #f4ce86;
+  letter-spacing: 0.15em;
+  margin-bottom: 12px;
+}
+.campaign-end ul {
+  margin: 16px auto;
+  padding: 14px;
+  border-block: 1px solid #664526;
+  color: #ebc385;
+}
+.campaign-end button {
+  margin-top: 24px;
+}
+.tt-root--formal .rules-drawer,
+.card-inspect-modal {
+  background: linear-gradient(#211911, #0c0a08);
+  border-color: var(--brass);
+}
+.tt-root--formal .rules-drawer__title {
+  font: bold 21px var(--display);
+  color: #f1cc86;
+}
+.tt-root--formal .rules-drawer__item-desc {
+  font-size: 14px;
+}
+.tt-root--formal .rules-drawer__tab--active {
+  background: #711d14;
+}
+.tt-root--formal .rules-drawer__item {
+  border: 0;
+  border-bottom: 1px solid #624727;
+  background: transparent;
+}
+.tt-root--formal .tt-detail__hero-stat img {
+  aspect-ratio: auto;
+  max-height: 34vh;
+}
+.tt-root--formal .tt-detail p,
+.tt-root--formal .tt-detail li {
+  font-size: 13px;
+  line-height: 1.55;
+}

@@ -29,7 +29,10 @@ export function DungeonStanceOrder({
     dispatch({ type: village ? "setHamletStances" : "setDungeonStances", heroIds });
   };
   return (
-    <fieldset disabled={!(village ? canSetHamletStances(game) : canSetDungeonStances(game))}>
+    <fieldset
+      className="stance-order"
+      disabled={!(village ? canSetHamletStances(game) : canSetDungeonStances(game))}
+    >
       <legend>{village ? "村庄姿态" : "探索姿态"}</legend>
       <p>
         {village ? "可免费换位；日中队列处理由玩家协商。" : "导航就绪或掷探索骰前可免费调整顺序。"}
@@ -48,7 +51,9 @@ export function DungeonStanceOrder({
                   testId={`${prefix}-stance-stat-${hero.id}`}
                 />
               </span>
-              {labels[i]}：{name}（{hero.id}）
+              <span>
+                {labels[i]} · {name} <small>({hero.id})</small>
+              </span>
               <button aria-label={`${name} 前移`} disabled={i === 0} onClick={() => move(i, i - 1)}>
                 前移
               </button>

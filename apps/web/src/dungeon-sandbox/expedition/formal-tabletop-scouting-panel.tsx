@@ -174,9 +174,8 @@ export function FormalTabletopScoutingPanel({
 
   return (
     <div className="tt-scouting-tabletop panel">
-      <CoreTrinketActions game={game} send={dispatch} />
       <div className="tt-scouting-tabletop__decisions" data-testid="dungeon-exploration-decisions">
-        <DungeonStanceOrder game={game} dispatch={dispatch} />
+        <h2>{pendingChoice ? "待选决策" : "探索行动"}</h2>
         {d.mustLeaveRoomId === d.position && (
           <p className="tt-alert" role="status">
             战斗按逃跑收尾：本房间未清理，须先离开才能再次进入。
@@ -258,7 +257,7 @@ export function FormalTabletopScoutingPanel({
                             size="chip"
                           />
                           <p>
-                            {card.name} · {m.instanceId} → {m.areaId}
+                            {card.name} · 区域 {m.areaId}
                           </p>
                         </div>
                       );
@@ -321,6 +320,8 @@ export function FormalTabletopScoutingPanel({
         {quest?.id === "quest:p003" && (
           <p className="muted">Fundraiser：未达巢穴目标可提前离开并跳过捐献。</p>
         )}
+        <CoreTrinketActions game={game} send={dispatch} />
+        <DungeonStanceOrder game={game} dispatch={dispatch} />
         <ScoutingProvisionFieldset
           d={d}
           provisionTarget={provisionTarget}
@@ -330,7 +331,7 @@ export function FormalTabletopScoutingPanel({
       </div>
 
       <details className="tt-scouting-tabletop__archive" data-testid="dungeon-exploration-archive">
-        <summary>探索记录与牌池（只读，不代替当前决策）</summary>
+        <summary>探索记录与牌池</summary>
         <p data-testid="dungeon-checkpoint">{dungeonFlowStep(game)}</p>
         <p data-testid="dungeon-bonus">
           下一次探索：每人 {(d.mode === "radiant" ? 1 : 2) - (d.scoutBonus ? 1 : 0)} 骰 · {d.mode}
