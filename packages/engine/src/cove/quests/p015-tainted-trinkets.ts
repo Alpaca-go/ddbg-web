@@ -1,4 +1,4 @@
-import { rejectBattleCommand } from "../../shared/battle/battle";
+import { rejectBattleCommand } from "../../shared/battle/reject-battle-command";
 import type { ApplyResult, GameEvent, GameState } from "../../shared/core/command";
 import { gainNegativeQuirk, replaceConditionQuirk } from "../../shared/core/conditions";
 import { finishTurn } from "../../shared/dungeon/encounter";
@@ -14,8 +14,7 @@ import { createRng } from "../../shared/core/rng";
 import { finishStartingProvisionsToExploration } from "../../shared/core/warm-up-starting-provisions";
 import { covePackSelected } from "../mechanics";
 import { coveQuestActive } from "./quest-active";
-import trinketFile from "../../../../data/normalized/corebox/trinket.json";
-import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
+import { coreTrinkets } from "../../../../data/src/core/trinkets/trinket-catalog";
 
 const TAINTED_LEVEL = 3 as const;
 
@@ -32,7 +31,7 @@ export function assignCoveTaintedTrinketsOnEmbark(
 ): DungeonState {
   if (!covePackSelected(d.contentPacks) || !coveQuestFieldActive(d)) return d;
   const heroes = d.heroes.filter((h) => !h.dead);
-  const catalog = normalizedTrinketFileSchema.parse(trinketFile).cards;
+  const catalog = coreTrinkets;
   let pool = d.trinkets!;
   let nextCursor = cursor;
   let held = [...pool.held];
@@ -155,35 +154,6 @@ export function cleanseCoveTaintedTrinket(state: GameState, actorId: string): Ap
     events,
   };
   return turn.actions === 1 ? finishTurn(next.state, actorId, next.events) : next;
-}
-
-export function resolveEmbarkTaintedTrinketGaps(state: GameState): ApplyResult | null {
-  const d = state.dungeon;
-  if (!d?.trinkets || !coveQuestFieldActive(d) || d.phase !== "awaitingProvisions" || d.pending)
-    return null;
-  const heroes = d.heroes.filter((h) => !h.dead);
-  const missing = heroes.filter(
-    (h) => !d.trinkets!.held.some((t) => t.heroId === h.id && t.tainted),
-  );
-  if (!missing.length) return null;
-  const hero = missing[0]!;
-  const options = d.trinkets.held
-    .filter((t) => t.heroId === hero.id)
-    .map((t) => ({
-      id: `taint-held:${t.cardId}`,
-      label: `将已装备 ${t.cardId} 标为污染`,
-    }));
-  if (!options.length) return null;
-  const pending = {
-    id: `cove-tainted-pick:${d.decision}:${hero.id}`,
-    prompt: `${hero.id}：选择一件饰品视为污染（p015）`,
-    options,
-  };
-  return {
-    state: { ...state, dungeon: { ...d, pending, decision: d.decision + 1 } },
-    events: [],
-    pendingChoice: pending,
-  };
 }
 
 export function chooseEmbarkTaintedTrinket(

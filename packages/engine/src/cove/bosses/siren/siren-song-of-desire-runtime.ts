@@ -1,5 +1,5 @@
 import type { BattleArea, BattleEntity, BattleState } from "../../../shared/battle/battle";
-import { rejectBattleCommand } from "../../../shared/battle/battle";
+import { rejectBattleCommand } from "../../../shared/battle/reject-battle-command";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { resolveEncounterBossScriptId } from "../../../core/bosses/encounter-rules";
 import { getBossScript } from "../../../core/bosses/registry";

@@ -1,14 +1,24 @@
+import { CampChoice, CurioSupplies } from "./camp-choice";
+import { RouteOptions } from "./exploration-overview";
+import { useEffect, useRef } from "react";
+import { GuildChoice, NomadChoice } from "../hamlet/hamlet-choice";
 import { basicQuests } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import { QuestPair } from "../quest-setup/quest-card-field";
 import { playerText, heroName } from "../../shared/hero-name";
 import {
+  hasUnfinishedObjectiveHere,
+  missingObjectivePotion,
   readObjectiveRecoveryStepLabel,
+  canResumeDrawnCurio,
+  forwardDestinations,
+  backtrackDestinations,
   canLeaveDungeon,
   canRestDungeon,
   canSetupForwardCamp,
   canBaitSwineSkiver,
   PROVISION_EFFECTS,
   dungeonProvisionWindow,
+  isQuestProvisionId,
   warmUpDarkRoomNeedsTorch,
 } from "@ddbg/engine";
 import type { DungeonState, GameEvent, GameState, PendingChoice } from "@ddbg/engine";
@@ -19,15 +29,6 @@ import {
 import { provisionEffectLabels } from "../../shared/provision-labels";
 import { FundraiserChoice } from "../fundraiser-choice";
 import type { DungeonViewProps } from "../view-props";
-
-export const BOSS_ROOM_LABELS: Readonly<Partial<Record<string, string>>> = {
-  "room:weald:10": "Hag",
-  "room:weald:11": "Shrieker",
-  "room:weald:12": "Brigand Pounder",
-  "room:cove:10": "Siren’s Room",
-  "room:cove:11": "Shambler’s Room",
-  "room:cove:12": "Drowned Crew Room",
-};
 
 export function formatConditionsLine(d: DungeonState): string {
   return (
@@ -75,14 +76,42 @@ export function ScoutingPendingChoice({
   readonly gold: number;
   readonly dispatch: DungeonViewProps["dispatch"];
 }) {
+  const choiceRef = useRef<HTMLDivElement>(null);
+  const choiceId = pendingChoice?.id;
+  useEffect(() => {
+    if (choiceId?.startsWith("hamlet-")) {
+      choiceRef.current?.focus({ preventScroll: true });
+      choiceRef.current?.scrollIntoView({ block: "start" });
+    }
+  }, [choiceId]);
   if (!pendingChoice) return null;
+  if (game.dungeon && canResumeDrawnCurio(game.dungeon))
+    return (
+      <div data-testid="dungeon-pending-choice">
+        <p>奇物已经抽出，保留已使用的火把效果。</p>
+        <button type="button" onClick={() => dispatch({ type: "resolveDungeonCurio" })}>
+          继续结算已抽奇物
+        </button>
+      </div>
+    );
+  const choose = (optionId: string) =>
+    dispatch({ type: "resolveChoice", choiceId: pendingChoice.id, optionId });
   const quests = pendingChoice.id.startsWith("hamlet-next-quest:")
     ? pendingChoice.options.flatMap((o) => basicQuests.filter((q) => q.id === o.id))
     : [];
   return (
-    <div data-testid="dungeon-pending-choice">
+    <div ref={choiceRef} tabIndex={-1} data-testid="dungeon-pending-choice">
       <p>{playerText(game, pendingChoice.prompt)}</p>
-      {quests.length === 2 && pendingChoice.options.length === 2 ? (
+      <CurioSupplies game={game} choice={pendingChoice} />
+      {pendingChoice.id.startsWith("dungeon-rest:") ? (
+        <CampChoice game={game} choice={pendingChoice} choose={choose} />
+      ) : /^(dungeon-route|dungeon-backtrack):/.test(pendingChoice.id) && game.dungeon ? (
+        <RouteOptions d={game.dungeon} choice={pendingChoice} choose={choose} />
+      ) : pendingChoice.id.startsWith("hamlet-guild:") ? (
+        <GuildChoice key={pendingChoice.id} choice={pendingChoice} game={game} choose={choose} />
+      ) : pendingChoice.id.startsWith("hamlet-nomad:") && game.dungeon?.trinkets ? (
+        <NomadChoice choice={pendingChoice} game={game} choose={choose} />
+      ) : quests.length === 2 && pendingChoice.options.length === 2 ? (
         <QuestPair
           quests={quests}
           choose={(optionId) =>
@@ -118,6 +147,15 @@ export function ScoutingPendingChoice({
   );
 }
 
+/** 地点实例、任务守卫和普通怪共用战斗卡目录，实体牌堆可以只含其中一部分。 */
+export function deployedMonsterName(d: DungeonState, cardId: string) {
+  return (
+    d.battleCatalog?.monsters.find((m) => m.id === cardId)?.name ??
+    d.monsterPool?.cards.find((c) => c.combatCardId === cardId)?.name ??
+    "守卫"
+  );
+}
+
 export const roomLocationLabels = {
   ruins: "遗迹",
   weald: "荒野",
@@ -139,7 +177,8 @@ export function ScoutingRoomResolutionNotice({
   readonly d: DungeonState;
   readonly alertStyle?: boolean;
 }) {
-  if (d.roomResolution?.roomId !== d.position) return null;
+  if (d.roomResolution?.roomId !== d.position || (missingObjectivePotion(d) && d.pending))
+    return null;
   return (
     <p
       data-testid="dungeon-room-resolution"
@@ -151,7 +190,9 @@ export function ScoutingRoomResolutionNotice({
           {readObjectiveRecoveryStepLabel(d)} ·{" "}
           {d.roomResolution.completed
             ? "已完成"
-            : `还需 ${d.roomResolution.actionsRemaining} 次行动`}
+            : missingObjectivePotion(d)
+              ? "任务药水已用尽"
+              : `还需 ${d.roomResolution.actionsRemaining} 次行动`}
         </>
       ) : (
         <>
@@ -187,7 +228,7 @@ export function ScoutingRoomEntryActions({
   )
     return d.roomResolution.completed ? null : (
       <button onClick={() => dispatch({ type: "resolveDungeonRoom" })}>
-        {readObjectiveRecoveryStepLabel(d)}
+        {missingObjectivePotion(d) ? "跳过未净化的喷泉" : readObjectiveRecoveryStepLabel(d)}
       </button>
     );
   return (
@@ -236,6 +277,12 @@ export function ScoutingNavigationButtons({
   readonly dispatch: DungeonViewProps["dispatch"];
 }) {
   const d = game.dungeon!;
+  if (d.phase === "ready" && !pendingChoice && hasUnfinishedObjectiveHere(d))
+    return (
+      <button type="button" onClick={() => dispatch({ type: "resolveDungeonRoom" })}>
+        {missingObjectivePotion(d) ? "跳过未净化的喷泉" : readObjectiveRecoveryStepLabel(d)}
+      </button>
+    );
   const hasUnrevealedAdjacent = d.layout.edges.some(([a, b]) => {
     const nextId = a === d.position ? b : b === d.position ? a : null;
     return nextId ? d.rooms.find((r) => r.id === nextId)?.revealed === false : false;
@@ -266,13 +313,19 @@ export function ScoutingNavigationButtons({
         </button>
       )}{" "}
       <button
-        disabled={!!pendingChoice || d.phase !== "ready"}
+        disabled={!!pendingChoice || d.phase !== "ready" || !forwardDestinations(d).length}
+        title={forwardDestinations(d).length ? undefined : "没有可探索的新走廊"}
         onClick={() => dispatch({ type: "beginDungeonExploration" })}
       >
         选择下一段探索
       </button>{" "}
       <button
-        disabled={!!pendingChoice || d.phase !== "ready"}
+        disabled={!!pendingChoice || d.phase !== "ready" || !backtrackDestinations(d).length}
+        title={
+          backtrackDestinations(d).length
+            ? "每段不掷探索骰，全员基础压力 +1"
+            : "没有可原路返回的相邻走廊"
+        }
         onClick={() => dispatch({ type: "beginDungeonBacktrack" })}
       >
         原路返回
@@ -323,10 +376,13 @@ export function ScoutingProvisionFieldset({
     ? provisionTarget
     : (livingHeroes[0]?.id ?? "");
   const torchHeroId = livingHeroes[0]?.id ?? "";
+  const supplies = d.explorationSetup!.provisions;
+  const questPotions = supplies.filter((p) => isQuestProvisionId(p.id)).length;
   return (
     <>
       <fieldset>
         <legend>探索间补给</legend>
+        {questPotions > 0 && <p>净化喷泉 · 任务药水 × {questPotions}</p>}
         <label>
           补给接收英雄
           <select
@@ -344,8 +400,8 @@ export function ScoutingProvisionFieldset({
             ))}
           </select>
         </label>
-        {d
-          .explorationSetup!.provisions.filter((p) => p.face !== "torch")
+        {supplies
+          .filter((p) => p.face !== "torch" && !isQuestProvisionId(p.id))
           .flatMap((p) =>
             PROVISION_EFFECTS[p.face].map((effect) => (
               <button

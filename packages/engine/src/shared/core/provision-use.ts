@@ -1,3 +1,4 @@
+import { isQuestProvisionId } from "../quest/quest-provisions";
 import { healingTrinketReaction } from "../trinkets/trinket-reactions";
 import { healingForbidden } from "../battle/battle-healing";
 import { rejectBattleCommand } from "../battle/battle";
@@ -17,6 +18,7 @@ import { applyBossThreatStressOnProvisionUse } from "../../core/bosses/threat-pa
 import { withCoveEchoAfterBattleUpdate } from "../../cove/rooms/cove-09-temple-of-the-deep-one-battle";
 
 export type ProvisionEffect = "heal" | "clearBleed" | "clearBlight" | "reduceStress" | "raiseLight";
+
 export type UseProvisionCommand = {
   readonly type: "useProvision";
   readonly provisionId: string;
@@ -32,6 +34,8 @@ export const PROVISION_EFFECTS = {
 } as const;
 /** 仅在完整效果间的许可窗口免费消耗，不能插入技能 / 位移结算。 */
 export function useProvision(state: GameState, command: UseProvisionCommand): ApplyResult {
+  if (!state.legacyQuestPotionUse && isQuestProvisionId(command.provisionId))
+    return rejectBattleCommand(state, "任务药水只用于净化喷泉，不能作普通药水使用");
   const battle = state.battle;
   const turn = battle?.encounter?.turn;
   const window = battle?.pending?.type === "turnStartProvision";

@@ -3,7 +3,7 @@ import { beginDamageStoneWindow, damageStoneHealthEffects } from "./battle-damag
 import { distance, rejectBattleCommand, skillTargetView, writeResolution } from "./battle";
 import { healingForbidden, healingForbiddenMessage } from "./battle-healing";
 import { applySkillHealth } from "./battle-health";
-import { cancelSkillAfterRoll } from "./battle-passive";
+import { cancelSkillAfterRoll } from "./battle-skill-cancellation";
 import { applyBattleSkillStatuses } from "./battle-skill-status";
 import { finishHeroSkillStatuses } from "./battle-hero-light";
 import { applyCoveEchoEntityDelta } from "../../cove/rooms/cove-09-temple-of-the-deep-one-battle";

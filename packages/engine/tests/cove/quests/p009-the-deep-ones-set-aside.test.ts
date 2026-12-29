@@ -6,7 +6,7 @@ import {
   readCoveSecuredRoomCardIds,
 } from "../../../src/cove/quests/set-aside";
 import { readSetAsideRoomCardIds } from "../../../src/shared/dungeon/dungeon-objective";
-import { prepareObjectiveRoomBattle } from "../../../src/shared/dungeon/dungeon-objective";
+import { prepareObjectiveRoomBattle } from "../../../src/shared/dungeon/dungeon-battle-preparation";
 import type { DungeonState } from "../../../src/shared/dungeon/dungeon";
 import type { GameState } from "../../../src/shared/core/command";
 

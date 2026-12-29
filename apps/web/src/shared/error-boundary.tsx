@@ -2,6 +2,7 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 
 type ErrorBoundaryProps = {
   readonly children: ReactNode;
+  readonly fallback?: ReactNode;
 };
 
 type ErrorBoundaryState = {
@@ -21,6 +22,7 @@ export class AppErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundar
 
   override render() {
     if (this.state.error) {
+      if (this.props.fallback) return this.props.fallback;
       return (
         <main className="panel" role="alert" data-testid="app-error-boundary">
           <h1>页面遇到未预期异常</h1>

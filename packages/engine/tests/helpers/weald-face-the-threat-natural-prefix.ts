@@ -125,6 +125,23 @@ function settle(game: GameState, log: Command[], options: WealdNaturalActOneDriv
       );
       continue;
     }
+    if (
+      options.handleDeaths &&
+      !d.campaignFailure &&
+      !d.pending &&
+      ((d.phase === "awaitingReplacement" &&
+        (d.replacementResume === "hamletThreat" || d.replacementResume === "hamletTrinket")) ||
+        d.hamletReturn?.phase === "awaitingReplacement")
+    ) {
+      const complete =
+        (d.preparedReplacements?.length ?? 0) >= d.heroes.filter((h) => h.dead).length;
+      state = step(
+        state,
+        { type: complete ? "joinPreparedReplacements" : "prepareReplacementHero" },
+        log,
+      );
+      continue;
+    }
     if (d.pending?.id.startsWith("hamlet-guild:")) {
       const pick =
         d.pending.options.find((o) => o.id === "upgrade-hero") ??
@@ -275,9 +292,11 @@ function pickHamletActionCommand(
     .find((c) => c.type === "visitHamletBuilding");
   if (service) return service;
   if (options.skillFallback) {
-    return hamletActionOptions(state)
-      .map((o) => o.command)
-      .find((c) => c.type === "useHamletSkill");
+    const legal = hamletActionOptions(state).map((o) => o.command);
+    return (
+      legal.find((c) => c.type === "useHamletSkill") ??
+      legal.find((c) => c.type === "passHamletDay")
+    );
   }
   return undefined;
 }
@@ -289,20 +308,7 @@ export function prepareHamlet(
 ) {
   let state = step(game, { type: "beginReturnToHamlet" }, log);
   state = settle(state, log, options);
-  for (
-    let i = 0;
-    options.handleDeaths && i < 30 && state.dungeon!.hamletReturn!.phase === "awaitingReplacement";
-    i++
-  ) {
-    state = step(
-      state,
-      state.dungeon!.preparedReplacements?.length
-        ? { type: "joinPreparedReplacements" }
-        : { type: "prepareReplacementHero" },
-      log,
-    );
-    state = settle(state, log, options);
-  }
+  if (state.dungeon!.campaignFailure) return state;
   if (state.dungeon!.hamletReturn!.phase !== "provisions")
     throw new Error(`回村暂停：${state.dungeon!.hamletReturn!.phase}`);
   state = step(state, { type: "finishReturnToHamlet" }, log);
@@ -319,6 +325,7 @@ export function prepareHamletDay(
   state = step(state, { type: "drawHamletEvent" }, log);
   state = settle(state, log, options);
   for (let i = 0; i < 100 && state.dungeon!.hamlet!.phase !== "preparationComplete"; i++) {
+    if (state.dungeon!.campaignFailure) return state;
     if (state.dungeon!.hamlet!.phase === "awaitingCaretaker") {
       state = step(state, { type: "rollHamletCaretaker" }, log);
       state = settle(state, log, options);
@@ -560,6 +567,10 @@ export function wealdFaceTheThreatNaturalActOnePrefix(
       break;
     }
     game = prepareHamlet(game, commands, options);
+    if (game.dungeon!.campaignFailure) {
+      stop = game.dungeon!.campaignFailure;
+      break;
+    }
     if (trip === 2) break;
     game = normalizeSkillSlots(game, commands);
     try {

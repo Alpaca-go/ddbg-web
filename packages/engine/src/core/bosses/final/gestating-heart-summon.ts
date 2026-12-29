@@ -1,4 +1,4 @@
-import { ANCESTOR_FIRST_FORM } from "../../../../../data/src/core/bosses/ancestor/ancestor";
+import { isAbsoluteNothingnessEntity } from "../ancestor/absolute-nothingness-piece";
 import { GESTATING_HEART_DISPERSION } from "../../../../../data/src/core/bosses/final/gestating-heart";
 import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import { planSummonCrowding } from "../../../shared/core/summon-crowding";
@@ -16,7 +16,7 @@ import { insertMonsterInitiative } from "../monster-initiative";
 import type { SkillStance } from "../../heroes/hero-skill";
 import { readCoreMonsterNoAcc, type MonsterCardView } from "../../../shared/core/monster-skill";
 import { createRng } from "../../../shared/core/rng";
-import { FINAL_BATTLE_MONSTER_STANCE_AREAS } from "./final-battle-deploy";
+import { FINAL_BATTLE_MONSTER_STANCE_AREAS } from "./final-battle-areas";
 import { GESTATING_HEART_MONSTER_CARD_ID } from "./gestating-heart-ichor";
 import { readFinalFormSequence } from "./final-form-sequence";
 
@@ -37,18 +37,13 @@ function livingMonsters(battle: BattleState): BattleEntity[] {
   return battle.entities.filter((entity) => entity.side === "monster" && !entity.dead);
 }
 
-/** 最终战 Ancestor 1 或 Gestating Heart 主体被击败时，同形态伴随怪一同退场。 */
+/** 最终战形态被击败时，收起该形态的伴随怪或区域棋子。 */
 export function clearFinalFormCompanions(result: ApplyResult, ids: readonly string[]) {
   const { state } = result;
   const sequence = readFinalFormSequence(state);
   if (!sequence?.current || sequence.progress.status !== "fighting") return { result, ids };
-  const bossCardId =
-    sequence.current.id === "ancestor1"
-      ? ANCESTOR_FIRST_FORM.cardId
-      : sequence.current.id === "gestatingHeart"
-        ? GESTATING_HEART_MONSTER_CARD_ID
-        : null;
-  if (!bossCardId) return { result, ids };
+  if (sequence.current.id === "heartOfDarkness") return { result, ids };
+  const bossCardId = sequence.current.actor.cardId;
   const battle = state.battle!;
   if (
     !battle.entities.some(
@@ -60,6 +55,11 @@ export function clearFinalFormCompanions(result: ApplyResult, ids: readonly stri
     )
   )
     return { result, ids };
+  // 区域棋子不算击杀，不生成阵亡事件，不参与姿态补位。
+  if (sequence.current.id === "ancestor2") {
+    const entities = battle.entities.filter((entity) => !isAbsoluteNothingnessEntity(entity));
+    return { result: { ...result, state: { ...state, battle: { ...battle, entities } } }, ids };
+  }
   const companions = livingMonsters(battle);
   if (!companions.length) return { result, ids };
   return {

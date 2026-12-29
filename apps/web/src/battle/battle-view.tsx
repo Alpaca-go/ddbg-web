@@ -1,3 +1,7 @@
+import { battleResultLine } from "./battle-result-line";
+import { BattleSkillButton } from "./battle-skill-button";
+import "./battle-command-bar.css";
+import { heroSkillOptions, startBattleCommand } from "./battle-command-options";
 import { CoreTrinketActions } from "../shared/core-trinket-actions";
 import { RoomActions } from "./room-actions";
 import { battleIntent, type Aim } from "./battle-intent";
@@ -10,10 +14,10 @@ import {
   heroSkillUsesSelfTarget,
   heroMovePathLimit,
   isBossQuestId,
+  isQuestProvisionId,
   readFinalFormSequence,
   readPrintedTargets,
   PROVISION_EFFECTS,
-  HERO_SKILL_TRINKET_IDS,
 } from "@ddbg/engine";
 import type { Command, SkillStance, ProvisionEffect, GameState, GameEvent } from "@ddbg/engine";
 import { battleData } from "virtual:battle-data";
@@ -56,7 +60,7 @@ export function BattleView({
   layout: SandboxLayout | "dungeon";
   events: readonly GameEvent[];
   commands: readonly Command[];
-  notice: string;
+  notice?: string;
   formal?: boolean;
 }) {
   const [seed, setSeed] = useState("1");
@@ -79,18 +83,17 @@ export function BattleView({
     setPreviousGame(game);
     setAim({ ids: [] });
     setPath([]);
-    setSkillId("");
-    // 同一英雄做完房间操作后保留页签，方便直接核对结果和剩余行动。
+    // 只保留连续行动仍可使用的选牌。移动后的目标和路径必须按新位置重选。
     const before = previousGame.battle?.encounter;
     const after = game.battle?.encounter;
-    const keepRoom =
-      tabChoice?.tab === "room" &&
+    const sameActor =
       before?.turn.type === "hero" &&
       after?.turn.type === "hero" &&
       before.round === after.round &&
       before.turn.actorId === after.turn.actorId &&
       !after.turn.mustMove;
-    setTab(keepRoom ? { game, tab: "room" } : undefined);
+    if (!sameActor || !skillId || after.turn.usedSkillIds.includes(skillId)) setSkillId("");
+    setTab(sameActor && tabChoice?.tab === "room" ? { game, tab: "room" } : undefined);
   }
   const battle = game.battle!;
   const formalUi = useTabletopFormalUi();
@@ -254,10 +257,12 @@ export function BattleView({
   const endpoint = path.at(-1) ?? actor?.areaId;
   const adjacent = battle.areas.find((a) => a.id === endpoint)?.adjacent ?? [];
   const stat = displayData.heroStats.find((s) => s.id === actor?.heroStatId);
+  const supplies = battle.provisions?.filter((item) => !isQuestProvisionId(item.id)) ?? [];
+  const reserved = (battle.provisions?.length ?? 0) - supplies.length;
   const provision =
-    battle.provisions?.find((item) => item.id === provisionId) ??
-    battle.provisions?.find((item) => item.face !== "tool") ??
-    battle.provisions?.[0];
+    supplies.find((item) => item.id === provisionId) ??
+    supplies.find((item) => item.face !== "tool") ??
+    supplies[0];
   const provisionEffects: readonly ProvisionEffect[] = provision
     ? PROVISION_EFFECTS[provision.face]
     : [];
@@ -271,8 +276,15 @@ export function BattleView({
           turn.type === "hero" ||
           (turn.type === "monster" && !!action?.positioned))));
 
+  // 怪物定位或其他待选过程中收起暂不可用的表单。仍可主动展开补给查看。
+  const showSupplyInputs =
+    !formal ||
+    (provision &&
+      (canUseProvision || (tabChoice?.game === game && tabChoice.tab === "provisions")));
   const provisionHint = !provision
-    ? "队伍没有剩余补给。"
+    ? reserved
+      ? null
+      : "队伍没有剩余补给，无法免费使用补给。"
     : !effect
       ? "这份补给不能直接使用，部分房间交互需要它。"
       : !turn
@@ -299,21 +311,47 @@ export function BattleView({
     setAim({ ids: [] });
     setPath([]);
   }, [tab, hasAim]);
+  const pickSkill = useCallback((id: string) => {
+    setSkillId(id);
+    setAim({ ids: [] });
+    setSelection({ context: "", ids: [] });
+  }, []);
   useEffect(() => {
     if (!formal || frozen) return;
-    const escape = (event: KeyboardEvent) => {
+    const onKeyDown = (event: KeyboardEvent) => {
       if (
-        event.key === "Escape" &&
-        !event.defaultPrevented &&
-        !document.querySelector(
-          "dialog:modal,.tt-root--detail-open,.tt-log__panel,.rules-drawer[open]",
-        )
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.repeat ||
+        document.querySelector("dialog:modal,.tt-root--detail-open,.tt-log__panel")
       )
+        return;
+      if (event.key === "Escape") {
         cancel();
+        return;
+      }
+      if (
+        tab !== "skills" ||
+        turn?.type !== "hero" ||
+        turn.mustMove ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        !/^[1-9]$/.test(event.key) ||
+        (event.target instanceof Element &&
+          event.target.closest("input,select,textarea,[contenteditable]"))
+      )
+        return;
+      const selected = actorSkills[Number(event.key) - 1];
+      if (selected && !turn.usedSkillIds.includes(selected.id)) {
+        event.preventDefault();
+        pickSkill(selected.id);
+      }
     };
-    document.addEventListener("keydown", escape);
-    return () => document.removeEventListener("keydown", escape);
-  }, [formal, frozen, cancel]);
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [formal, frozen, cancel, tab, turn, actorSkills, pickSkill]);
   return (
     <main className={`shell ${formal ? "shell--formal-battle" : ""}`}>
       <header className="topbar" hidden={formal}>
@@ -445,14 +483,6 @@ export function BattleView({
           )}
         </section>
       )}
-      {formal && (
-        <div className="battle-notice" role="status">
-          {battle.infectedOakDisinfected && (
-            <span data-testid="infected-oak-completed">本场橡树已消毒 · </span>
-          )}
-          {playerText(game, notice)}
-        </div>
-      )}
       {!formal && (
         <>
           <p className="step-hint" data-testid="step-hint">
@@ -472,7 +502,9 @@ export function BattleView({
           actorId={actor?.id}
           actorAreaId={actor?.areaId}
           pending={pending}
-          input={intent?.board}
+          input={
+            intent && { ...intent.board, result: battleResultLine(events, actorName, skillName) }
+          }
           pendingArea={!!pendingArea}
           collectorLootPending={collectorLootPending}
           entityName={entityName}
@@ -487,87 +519,89 @@ export function BattleView({
             setTab({ game, tab });
           }}
           heroTurn={turn?.type === "hero"}
+          actor={actor}
+          actions={turn?.type === "hero" ? turn.actions : undefined}
+          supplies={battle.provisions?.length ?? 0}
           caption={actor?.hero ? turnText.replace(actor.hero, heroName(actor.hero)) : turnText}
         >
           <h2>行动面板</h2>
           <fieldset data-action-group="provisions" disabled={!canUseProvision}>
             <legend>免费补给 · {battle.provisions?.length ?? 0}/16</legend>
             {formal && provisionHint && <p className="supply-hint">{provisionHint}</p>}
-            <label>
-              补给
-              <select
-                aria-label="补给"
-                value={provision?.id ?? ""}
-                onChange={(event) => setProvisionId(event.target.value)}
-              >
-                {battle.provisions?.map((item, index) => (
-                  <option key={item.id} value={item.id}>
-                    {provisionLabels[item.face]} #{index + 1}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              接收英雄
-              <select
-                aria-label="补给接收英雄"
-                value={activeProvisionTargetId}
-                onChange={(event) => setProvisionTargetId(event.target.value)}
-              >
-                {livingHeroes.map((entity) => (
-                  <option key={entity.id} value={entity.id}>
-                    {actorName(entity.id)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              效果
-              <select
-                aria-label="补给效果"
-                value={effect ?? ""}
-                onChange={(event) => setProvisionEffect(event.target.value as ProvisionEffect)}
-              >
-                {provisionEffects.map((effect) => (
-                  <option key={effect} value={effect}>
-                    {provisionEffectLabels[effect]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              disabled={!provision || !effect || !activeProvisionTargetId}
-              onClick={() =>
-                provision &&
-                effect &&
-                activeProvisionTargetId &&
-                send({
-                  type: "useProvision",
-                  provisionId: provision.id,
-                  targetId: activeProvisionTargetId,
-                  effect,
-                })
-              }
-            >
-              免费使用补给
-            </button>
+            {reserved > 0 && (
+              <p className="supply-hint" role="note">
+                任务药水 × {reserved} · 仅用于净化喷泉，战斗中不可使用。
+              </p>
+            )}
+            {showSupplyInputs && provision && (
+              <>
+                <label>
+                  补给
+                  <select
+                    aria-label="补给"
+                    value={provision?.id ?? ""}
+                    onChange={(event) => setProvisionId(event.target.value)}
+                  >
+                    {battle.provisions?.map((item, index) => (
+                      <option key={item.id} value={item.id} disabled={isQuestProvisionId(item.id)}>
+                        {isQuestProvisionId(item.id)
+                          ? "任务药水 · 净化喷泉"
+                          : provisionLabels[item.face]}{" "}
+                        #{index + 1}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  接收英雄
+                  <select
+                    aria-label="补给接收英雄"
+                    value={activeProvisionTargetId}
+                    onChange={(event) => setProvisionTargetId(event.target.value)}
+                  >
+                    {livingHeroes.map((entity) => (
+                      <option key={entity.id} value={entity.id}>
+                        {actorName(entity.id)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  效果
+                  <select
+                    aria-label="补给效果"
+                    value={effect ?? ""}
+                    onChange={(event) => setProvisionEffect(event.target.value as ProvisionEffect)}
+                  >
+                    {provisionEffects.map((effect) => (
+                      <option key={effect} value={effect}>
+                        {provisionEffectLabels[effect]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  disabled={!provision || !effect || !activeProvisionTargetId}
+                  onClick={() =>
+                    provision &&
+                    effect &&
+                    activeProvisionTargetId &&
+                    send({
+                      type: "useProvision",
+                      provisionId: provision.id,
+                      targetId: activeProvisionTargetId,
+                      effect,
+                    })
+                  }
+                >
+                  免费使用补给
+                </button>
+              </>
+            )}
           </fieldset>
           <CoreTrinketActions game={game} send={send} />
           {!turn && (
-            <button
-              disabled={frozen}
-              onClick={() =>
-                send({
-                  type: "startBattle",
-                  wealdUnprepared: true,
-                  wealdPrecious: true,
-                  wealdAbyssalPuff: true,
-                  wealdOurs: true,
-                  wealdClearingHeroes: true,
-                  wealdClearingMonsters: true,
-                })
-              }
-            >
+            <button disabled={frozen} onClick={() => send(startBattleCommand)}>
               开始战斗
             </button>
           )}
@@ -750,31 +784,38 @@ export function BattleView({
               <fieldset data-action-group="skills" disabled={!heroTurn || turn.mustMove}>
                 <legend>使用技能</legend>
                 <div className="skill-hand" role="listbox" aria-label="手牌技能">
-                  {actorSkills.map((s) => (
+                  {actorSkills.map((s, index) => (
                     <div
                       key={s.id}
                       className="battle-skill-wrap"
                       data-used={formal && turn.usedSkillIds.includes(s.id) ? "true" : undefined}
                     >
-                      <HeroSkillCardFace
-                        skillId={s.id}
-                        face={
-                          actor?.form === "beast" &&
-                          Object.values(ABOMINATION_DOUBLE_FACED_SKILL_IDS).includes(s.id)
-                            ? "back"
-                            : "front"
-                        }
-                        size="sm"
-                        selected={skill?.id === s.id}
-                        disabled={formal && turn.usedSkillIds.includes(s.id)}
-                        onSelect={() => {
-                          setSkillId(s.id);
-                          setAim({ ids: [] });
-                          setSelection({ context: "", ids: [] });
-                        }}
-                      />
-                      {formal && turn.usedSkillIds.includes(s.id) && (
-                        <span className="tt-skill-used">本回合已用</span>
+                      {formal ? (
+                        <BattleSkillButton
+                          skill={s}
+                          stance={actor?.stance}
+                          back={
+                            actor?.form === "beast" &&
+                            Object.values(ABOMINATION_DOUBLE_FACED_SKILL_IDS).includes(s.id)
+                          }
+                          selected={skill?.id === s.id}
+                          used={turn.usedSkillIds.includes(s.id)}
+                          index={index}
+                          pick={() => pickSkill(s.id)}
+                        />
+                      ) : (
+                        <HeroSkillCardFace
+                          skillId={s.id}
+                          face={
+                            actor?.form === "beast" &&
+                            Object.values(ABOMINATION_DOUBLE_FACED_SKILL_IDS).includes(s.id)
+                              ? "back"
+                              : "front"
+                          }
+                          size="sm"
+                          selected={skill?.id === s.id}
+                          onSelect={() => pickSkill(s.id)}
+                        />
                       )}
                     </div>
                   ))}
@@ -1026,16 +1067,14 @@ export function BattleView({
                             : multiTarget
                               ? {
                                   type: "playHeroSkillTargets",
-                                  damageStoneWindow: true,
-                                  trinketWindow: HERO_SKILL_TRINKET_IDS,
+                                  ...heroSkillOptions,
                                   actorId: actor!.id,
                                   targetIds: selectedIds,
                                   skillId: skill!.id,
                                 }
                               : {
                                   type: "playHeroSkill",
-                                  damageStoneWindow: true,
-                                  trinketWindow: HERO_SKILL_TRINKET_IDS,
+                                  ...heroSkillOptions,
                                   actorId: actor!.id,
                                   targetId: selfTarget ? actor!.id : selectedTargetId,
                                   skillId: skill!.id,
@@ -1089,7 +1128,7 @@ export function BattleView({
               frozen={frozen}
               monsterCard={monsterCard}
               monsterSkill={monsterSkill}
-              entityName={entityName}
+              entityName={actorName}
               send={send}
             />
           )}

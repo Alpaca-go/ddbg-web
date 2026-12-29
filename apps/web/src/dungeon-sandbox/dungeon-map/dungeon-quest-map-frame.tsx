@@ -1,3 +1,4 @@
+import { publicSite } from "../expedition/exploration-overview";
 import { ExplorationArtImage } from "../../card-art/exploration-art-image";
 import { lookupQuestMapArt, lookupRoomTokenArt } from "../../card-art/resolve-exploration-art";
 import { resolveQuestMapEdgeCorridor } from "@ddbg/engine";
@@ -58,6 +59,10 @@ export function DungeonQuestMapFrame({
               }
               stroke="#827d72"
               strokeWidth="0.7"
+              data-travelled={
+                !preview &&
+                d.traversedCorridors?.some(([u, v]) => (a === u && b === v) || (a === v && b === u))
+              }
               data-corridor-binding={corridorBinding?.status}
               data-corridor-tile-id={corridorBinding?.corridorTileId ?? undefined}
             />
@@ -67,6 +72,7 @@ export function DungeonQuestMapFrame({
           const room = preview ? undefined : d.rooms.find((r) => r.id === n.id);
           const tokenArt =
             room?.revealed && !room.cleared ? lookupRoomTokenArt(room.kind) : undefined;
+          const site = preview ? undefined : publicSite(d, n.id);
           const isPartyHere = !preview && d.position === n.id;
           const destination = destinations.includes(n.id);
           const selectable =
@@ -78,6 +84,9 @@ export function DungeonQuestMapFrame({
               aria-label={
                 destination ? "选择路线至 " + n.id : selectable ? "查看房间 " + n.id : undefined
               }
+              data-visibility={site?.state}
+              data-party={isPartyHere}
+              aria-description={site ? site.label + " · " + site.hint : undefined}
               data-site={room?.revealed ? (room.cleared ? "cleared" : room.kind) : undefined}
               data-route={destination}
               data-testid={`dungeon-node-${n.id}`}
@@ -106,6 +115,16 @@ export function DungeonQuestMapFrame({
               role={selectable ? "button" : undefined}
               tabIndex={selectable ? 0 : undefined}
             >
+              {isPartyHere && (
+                <rect
+                  x={n.x - 7.2}
+                  y={n.y - 7.2}
+                  width="14.4"
+                  height="14.4"
+                  rx="1.8"
+                  className="party-outline"
+                />
+              )}
               {tokenArt && (
                 <foreignObject x={n.x - 5} y={n.y - 5} width="10" height="10">
                   <ExplorationArtImage
@@ -168,16 +187,10 @@ export function DungeonQuestMapFrame({
                 y={n.y + 3.5}
                 textAnchor="middle"
                 fill="#f5e7ce"
-                fontSize={room?.cleared ? 2.6 : 2.8}
+                fontSize={room?.revealed && room.cleared ? 2.6 : 2.8}
               >
                 {room
-                  ? room.cleared
-                    ? "已清理"
-                    : room.revealed
-                      ? d.darkest && room.kind === "empty"
-                        ? "挖掘点"
-                        : roomKindLabels[room.kind]
-                      : "未揭示"
+                  ? site?.label
                   : n.kind === "dot"
                     ? "灰点"
                     : n.kind === "unresolved" ||

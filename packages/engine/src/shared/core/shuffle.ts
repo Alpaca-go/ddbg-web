@@ -1,5 +1,6 @@
 import { planCrowding } from "./crowding";
-import { shriekerINestAllowsEntry } from "../../weald/bosses/encounter";
+import { isAbsoluteNothingnessEntity } from "../../core/bosses/ancestor/absolute-nothingness-piece";
+import { shriekerINestAllowsEntry } from "../../weald/bosses/shrieker/shrieker-nest";
 import type { BattleArea, BattleEntity } from "../battle/battle";
 import type { SkillShuffle, SkillStance } from "../../core/heroes/hero-skill";
 
@@ -123,8 +124,11 @@ export function resolveShuffle(
   )
     return refuse("角色区域或占格数未核实");
 
-  // W-04：真菌是技能目标，不占用英雄／怪物的姿态轨道。
-  const peers = living.filter((entity) => entity.side === actor.side && !entity.necroticFungus);
+  // 真菌与虚无棋子占区域容量，不占姿态轨。
+  const peers = living.filter(
+    (entity) =>
+      entity.side === actor.side && !entity.necroticFungus && !isAbsoluteNothingnessEntity(entity),
+  );
   const occupied = new Set<number>();
   for (const peer of peers) {
     const start = STANCES.indexOf(peer.stance!);

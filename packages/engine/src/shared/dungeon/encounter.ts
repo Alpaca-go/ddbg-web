@@ -56,7 +56,7 @@ import { withAncestor1ReflectionsGuardState } from "../../core/bosses/ancestor/a
 import { clearRuinsBossCompanions } from "../../core/bosses/ruins/ruins-boss-death";
 import { applyNecromancerIIIReanimation } from "../../core/bosses/necromancer/necromancer-iii-reanimation";
 import { healingTrinketReaction } from "../trinkets/trinket-reactions";
-import { rejectBattleCommand } from "../battle/battle";
+import { rejectBattleCommand } from "../battle/reject-battle-command";
 import type { BattleEntity, BattleState } from "../battle/battle";
 import type {
   ApplyResult,

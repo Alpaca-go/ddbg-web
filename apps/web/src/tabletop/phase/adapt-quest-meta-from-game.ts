@@ -10,11 +10,11 @@ function formatDungeonLevel(level: number | undefined): string {
   return level ? `DL ${level}` : "—";
 }
 
-function formatLocationLabel(region: string | undefined): string {
+export function formatLocationLabel(region: string | undefined): string {
   if (region === "ruins") return "遗迹";
   if (region === "weald") return "荒野";
   if (region === "cove") return "海湾";
-  if (region === "warrens") return "Warrens";
+  if (region === "warrens") return "兽窟";
   if (region === "darkest" || region === "darkestDungeon") return "最暗地牢";
   return "—";
 }

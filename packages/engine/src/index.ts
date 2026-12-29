@@ -11,12 +11,17 @@ export { readRoomTile } from "./shared/core/room-tile-selection";
 export { resolveQuestMapEdgeCorridor } from "./shared/dungeon/corridor-tile-catalog";
 export type { CorridorLayoutBinding } from "./shared/dungeon/corridor-tile-catalog";
 export { createTrinketPool } from "./shared/trinkets/trinket-acquisition";
+export { ensureCampaignBossScriptsRegistered } from "./shared/core/registry";
 export {
   fortunateArmletUseProblem,
   FORTUNATE_ARMLET_ID,
 } from "./shared/battle/battle-fortunate-armlet";
 export type { TrinketPool } from "./shared/trinkets/trinket-acquisition";
-export { readObjectiveRecoveryStepLabel } from "./shared/dungeon/dungeon-objective";
+export {
+  hasUnfinishedObjectiveHere,
+  missingObjectivePotion,
+  readObjectiveRecoveryStepLabel,
+} from "./shared/dungeon/objective-recovery";
 export { createDungeonSandbox, startingGoldForMode } from "./shared/dungeon/dungeon";
 export type {
   DungeonState,
@@ -188,7 +193,17 @@ export {
   MUSKETEER_VERIFIED_SKILL_PAGE_BLOCKS,
   ABOMINATION_DOUBLE_FACED_SKILL_IDS,
 } from "./shared/core/formal-roster-catalog";
-export { createCompactQuestSave, createQuestSave, loadQuestSave } from "./shared/quest/quest-save";
+export {
+  createCompactQuestSave,
+  captureQuestRecoveryDraft,
+  prepareCompactQuestSave,
+  verifyCompactQuestSave,
+  createQuestRecoveryCopy,
+  createQuestSave,
+  loadQuestSave,
+  QUEST_EVENT_LOG_LIMIT,
+} from "./shared/quest/quest-save";
+export { isQuestProvisionId } from "./shared/quest/quest-provisions";
 export { computeRuleStateDigest, projectRuleStateCore } from "./shared/quest/rule-state-projection";
 export { currentHamletEvent, caretakerBuilding } from "./shared/hamlet/hamlet-event";
 export { warmUpDarkRoomNeedsTorch } from "./shared/dungeon/dungeon-light";
@@ -445,3 +460,12 @@ export { readCoveRoomAction } from "./cove/rooms/command";
 export { readActiveCoveRoomEffect } from "./cove/rooms/room-active-effect";
 
 export { isDeepHorrors } from "./cove/quests/quest-xp";
+export { hasBossAbilities } from "./core/bosses/stygian-boss-crit";
+export { readHeroProfile } from "./core/heroes/hero-profile";
+export { stagecoachRoster } from "./shared/hamlet/replacement-preparation";
+export { hamletServicePreview } from "./shared/hamlet/hamlet-actions";
+export { battleHeroCardHolders } from "./shared/battle/battle-hero-card-holders";
+export { canResumeDrawnCurio, protectingCurioRoll } from "./shared/dungeon/dungeon-curio";
+export { explorationCost, forwardDestinations } from "./shared/dungeon/dungeon";
+export { backtrackDestinations } from "./shared/dungeon/dungeon-backtracking";
+export { readCampPlan } from "./shared/dungeon/dungeon-rest";

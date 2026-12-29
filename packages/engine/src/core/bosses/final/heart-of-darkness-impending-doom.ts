@@ -4,7 +4,8 @@ import {
   IMPENDING_DOOM_ROLL_TABLE,
 } from "../../../../../data/src/core/bosses/final/heart-of-darkness";
 import type { ApplyResult, GameEvent, GameState } from "../../../shared/core/command";
-import { rejectBattleCommand, type BattleState } from "../../../shared/battle/battle";
+import { rejectBattleCommand } from "../../../shared/battle/reject-battle-command";
+import type { BattleState } from "../../../shared/battle/battle";
 import { nextBattleRoll } from "../../../shared/battle/battle-roll";
 import { readFinalFormSequence } from "./final-form-sequence";
 

@@ -1,5 +1,6 @@
-import printed from "../../../../../data/normalized/extension/warrens/flesh_i.json";
-import { warrensFleshIContentSchema } from "../../../../../data/src/warrens/bosses/flesh/flesh";
+import { FLESH_I_SCRIPT_ID } from "./script-ids";
+export { FLESH_I_SCRIPT_ID } from "./script-ids";
+import { fleshIContent } from "../../../../../data/src/warrens/bosses/flesh/flesh-attacks";
 import { getBossScript, registerBossScript } from "../../../core/bosses/registry";
 import { DEFAULT_BOSS_BATTLE_RULES } from "../../../core/bosses/rules";
 import {
@@ -14,9 +15,6 @@ import type {
   BossThreatPassiveHamletOk,
   FleshOneBodyPart,
 } from "../../../core/bosses/types";
-
-/** 引擎脚本 id；与印刷卡 id 分离。 */
-export const FLESH_I_SCRIPT_ID = "boss:warrens:flesh:1" as const;
 
 /**
  * Boss Description I（风味面）。
@@ -54,7 +52,7 @@ const PART_CARD_IDS: Record<FleshOneBodyPart, string> = {
   butt: FLESH_I_BUTT_MONSTER_CARD_ID,
 };
 
-const { setup } = warrensFleshIContentSchema.parse(printed);
+const { setup } = fleshIContent;
 
 /** Warrens 规则书第 4 页。 */
 export function fleshOneBodyPartStance(

@@ -1,4 +1,9 @@
 import type { DungeonState } from "@ddbg/engine";
+import {
+  VVULF_I_SCRIPT_ID,
+  VVULF_II_SCRIPT_ID,
+  VVULF_III_SCRIPT_ID,
+} from "../../../../../packages/engine/src/warrens/bosses/vvulf/script-ids";
 import type { DungeonDispatch } from "../view-props";
 
 /** 页面只提供已接通的 I/II/III 级专属入口；完整准入检查仍由引擎执行。 */
@@ -53,15 +58,15 @@ const entries = [
         command: "deployFlesh",
       }) as const,
   ),
-  ...([1, 2, 3] as const).map(
-    (level) =>
+  ...([VVULF_I_SCRIPT_ID, VVULF_II_SCRIPT_ID, VVULF_III_SCRIPT_ID] as const).map(
+    (script, index) =>
       ({
         id: "vvulf",
-        level,
-        name: `Brigand Vvulf ${["I", "II", "III"][level - 1]}`,
+        level: index + 1,
+        name: `Brigand Vvulf ${["I", "II", "III"][index]}`,
         roomName: "Brigand Vvulf",
         room: "room:warrens:12",
-        script: `boss:warrens:vvulf:${level}`,
+        script,
         command: "deployVvulf",
       }) as const,
   ),
@@ -306,6 +311,12 @@ const entries = [
     command: "deployFanaticIII",
   },
 ] as const;
+// 地点扩展的首领房不在普通牌堆内。展示名称与部署按钮共用同一份房间目录。
+export function locationBossRoomName(cardId: string) {
+  if (cardId.startsWith("room:ruins:")) return undefined;
+  return entries.find((entry) => entry.room === cardId)?.roomName;
+}
+
 function bossRoomEntry(d: DungeonState) {
   if (
     d.phase !== "awaitingRoom" ||

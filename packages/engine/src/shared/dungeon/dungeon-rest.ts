@@ -20,6 +20,43 @@ function effectiveRestPoints(d: DungeonState, rest: ScoutRest) {
   );
 }
 
+/** 营火界面只投影已分配的点数，不运行可选饰品、不掷骰。老档已开始的分配沿用原预算。 */
+export function readCampPlan(d: DungeonState) {
+  const rest = d.rest;
+  if (!rest || rest.used || !scoutRestSchema.safeParse(rest).success) return;
+  const next =
+    rest.questId === "quest:weald:p008" && !rest.plan && !d.pending?.id.startsWith("dungeon-rest:")
+      ? { ...rest, printedRestBudget: true as const }
+      : rest;
+  const total = effectiveRestPoints(d, next);
+  const spent = rest.plan?.spend.reduce((sum, s) => sum + s.heal + s.stress, 0) ?? 0;
+  return {
+    mode: rest.plan?.mode,
+    total,
+    spent,
+    heroes: d.heroes.map((hero) => {
+      const row = rest.plan?.spend.find((s) => s.heroId === hero.id);
+      const heal = row?.heal ?? 0,
+        stress = row?.stress ?? 0;
+      const recovery = heal > 0 ? passiveHeal(hero, heal) : 0;
+      return {
+        id: hero.id,
+        heal,
+        stress,
+        afterLife:
+          hero.life === undefined || hero.wounds === undefined
+            ? undefined
+            : hero.life - Math.max(0, hero.wounds - recovery),
+        afterStress: Math.max(
+          0,
+          hero.stress +
+            (stress > 0 ? passiveStress(hero, -stress, d.explorationSetup?.light ?? 5).amount : 0),
+        ),
+      };
+    }),
+  };
+}
+
 function restContext(state: GameState): DungeonState | null {
   const d = state.dungeon;
   if (

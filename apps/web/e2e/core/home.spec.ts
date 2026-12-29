@@ -2,9 +2,11 @@ import { establishInitialThreatIfShown } from "../helpers/initial-threat-setup";
 import { expect, test } from "@playwright/test";
 
 test("正式开局可选完整 Stygian 并以 0 金出征", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto("/");
   await page.getByTestId("embark-mode-stygian").click();
   await expect(page.getByTestId("embark-stygian-warning")).toContainText("17 张普通房间");
+  await expect(page.getByTestId("embark-begin-btn")).toBeInViewport({ ratio: 1 });
   await page.getByRole("button", { name: "前往出征准备", exact: true }).click();
   await page.getByRole("button", { name: "抽取首趟任务", exact: true }).click();
   await page.getByRole("button", { name: "进入地牢", exact: true }).click();
@@ -13,8 +15,13 @@ test("正式开局可选完整 Stygian 并以 0 金出征", async ({ page }) => 
 
 test("首页：四人建队可开始任务，旧沙盒与桌面预览保留入口", async ({ page }) => {
   await page.goto("/");
-  for (const width of [1280, 1920]) {
-    await page.setViewportSize({ width, height: width === 1280 ? 800 : 1080 });
+  for (const [width, height] of [
+    [1024, 768],
+    [1280, 800],
+    [1920, 1080],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(page.getByTestId("embark-begin-btn")).toBeInViewport({ ratio: 1 });
     expect(await page.getByTestId("tabletop-gold").innerText()).toBe("—");
     await expect(page.getByTestId("tabletop-party")).toHaveCount(0);
     await expect(page.getByTestId("embark-party-grid")).toBeVisible();
@@ -26,6 +33,15 @@ test("首页：四人建队可开始任务，旧沙盒与桌面预览保留入�
   await expect(page.getByTestId("tabletop-view")).toBeVisible();
   await expect(page.getByTestId("phase-crumb-questSetup")).toHaveAttribute("aria-current", "step");
   await expect(page.getByRole("heading", { name: "开局建队", exact: true })).toBeVisible();
+  const stance = page.getByRole("group", { name: "十字军换位" });
+  await stance.getByRole("button", { name: /换到防御位/ }).press("Enter");
+  await expect(page.getByTestId("embark-party-roster-portrait-0")).toHaveAccessibleName(
+    "防御 · 十字军",
+  );
+  await stance.getByRole("button", { name: /换到进攻位/ }).click();
+  await expect(page.getByTestId("embark-party-roster-portrait-0")).toHaveAccessibleName(
+    "进攻 · 十字军",
+  );
   for (let seat = 1; seat <= 4; seat++) {
     await expect(page.getByLabel(`席位 ${seat} 英雄`, { exact: true })).toBeVisible();
     await expect(page.getByTestId(`embark-hero-prev-${seat - 1}`)).toBeVisible();
@@ -87,9 +103,27 @@ test("首页：四人建队可开始任务，旧沙盒与桌面预览保留入�
   const prompt = await pending.locator("p").first().innerText();
   const options = await pending.getByRole("button").allTextContents();
   await page.getByTestId("tabletop-hero-row-hero-0").click();
-  const pendingBox = await pending.boundingBox();
-  const detailBox = await page.getByTestId("tabletop-detail").boundingBox();
-  expect(pendingBox!.x + pendingBox!.width).toBeLessThanOrEqual(detailBox!.x);
+  for (const [width, height] of [
+    [1280, 800],
+    [1024, 768],
+    [1440, 900],
+    [1920, 1080],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const pendingBox = await pending.boundingBox();
+    const detail = page.getByTestId("tabletop-detail");
+    const detailBox = await detail.boundingBox();
+    expect(pendingBox!.x + pendingBox!.width).toBeLessThanOrEqual(detailBox!.x);
+    expect(detailBox!.x + detailBox!.width).toBeLessThanOrEqual(width);
+    await expect(pending).toBeInViewport();
+    await expect(detail.getByRole("button", { name: "关闭详情", exact: true })).toBeInViewport();
+    await detail.getByRole("button", { name: "技能与成长", exact: true }).click();
+    expect(
+      await detail
+        .locator(".tt-detail__scroll")
+        .evaluate((node) => node.scrollWidth - node.clientWidth),
+    ).toBe(0);
+  }
   await page.getByRole("button", { name: "关闭详情", exact: true }).click();
   await expect(pending.locator("p").first()).toHaveText(prompt);
   expect(await pending.getByRole("button").allTextContents()).toEqual(options);

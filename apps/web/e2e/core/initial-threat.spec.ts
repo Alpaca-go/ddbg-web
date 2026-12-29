@@ -14,7 +14,7 @@ test("new campaign threat is logged, saved, restored and followed by provisions"
   await expect(roll).toBeEnabled();
   const saveStarted = Date.now();
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
-  await expect(page.getByText("已保存到本机，可刷新后读取继续。", { exact: true })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "已保存到本机" })).toBeVisible();
   console.info(`初始威胁网页保存（点击到完成提示，含存储）：${Date.now() - saveStarted} ms`);
   const read = () =>
     page.evaluate(() => JSON.parse(localStorage.getItem("ddbg.core-quest.save.v1")!));
@@ -32,6 +32,13 @@ test("new campaign threat is logged, saved, restored and followed by provisions"
   console.info(`初始威胁网页加载（点击到结果显示）：${Date.now() - loadStarted} ms`);
   await expect(page.getByRole("button", { name: "抽取迫近威胁", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "掷开局补给骰", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("第 1 步后有未保存操作");
+  const log = page.getByRole("button", { name: "日志", exact: true });
+  await log.click();
+  const lines = page.getByRole("region", { name: "日志抽屉" }).locator("li");
+  const expectedLines = await lines.allTextContents();
+  expect(expectedLines.length).toBeGreaterThan(1);
+  await log.click();
   const confirm = page.waitForEvent("dialog");
   const clickLoad = page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   const warning = await confirm;
@@ -54,6 +61,7 @@ test("new campaign threat is logged, saved, restored and followed by provisions"
   await expect(page.getByTestId("dungeon-pending-choice")).toBeVisible();
   await page.getByText("存档文件", { exact: true }).click();
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("已保存到本机快捷档 · 第 2 步");
   const provisions = await read();
   expect(provisions.commands.map((c: { type: string }) => c.type)).toEqual([
     "establishImminentThreat",
@@ -65,4 +73,7 @@ test("new campaign threat is logged, saved, restored and followed by provisions"
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await expect(page.getByTestId("dungeon-pending-choice")).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("已读取本机快捷档 · 第 2 步");
+  await log.click();
+  await expect(lines).toHaveText(expectedLines);
 });

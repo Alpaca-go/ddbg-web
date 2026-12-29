@@ -37,6 +37,11 @@ export function wealdLocationActAdvanceEnabled(
   );
 }
 
+// 上一幕的通用首领卡也会记入出征历史，升幕只退役普通任务。
+function retiredRegularQuests(d: DungeonState) {
+  return (d.discardedQuests ?? []).filter((id) => id !== "quest:p019");
+}
+
 function wealdBossIdentityFromScript(script: string): WealdBossIdentity | undefined {
   const match = /^boss:weald:(hag|brigandPounder|shrieker):[123]$/.exec(script);
   return match?.[1] as WealdBossIdentity | undefined;
@@ -189,33 +194,28 @@ function readLocationActTransitionReadiness(state: GameState): RuinsActTransitio
       location: poolLocation,
       plan:
         coveEnabled || warrensEnabled || d.warrensLevelOneQuests
-          ? buildLocationActTransitionPlan(
-              level as 1 | 2,
-              // 村庄换任务会记录上一趟 p019；升幕只退役普通任务堆。
-              (d.discardedQuests ?? []).filter((id) => id !== "quest:p019"),
-              {
-                contentPacks: d.contentPacks!,
-                poolLocation,
-                ...(wealdEnabled ? { wealdHigherBosses: true } : {}),
-                ...(d.warrensLevelOneQuests
-                  ? { warrensLevelOneQuests: d.warrensLevelOneQuests }
-                  : {}),
-                ...(d.warrensLevelTwoQuests
-                  ? { warrensLevelTwoQuests: d.warrensLevelTwoQuests }
-                  : {}),
-                defeatedRuinsBossIdentities: ruins,
-                defeatedWealdBossIdentities: wealdDefeated,
-                defeatedCoveBossIdentities: cove,
-                ...(warrensEnabled
-                  ? { warrensLevelOneBosses: true, defeatedWarrensBossIdentities: warrens }
-                  : {}),
-              },
-            )
+          ? buildLocationActTransitionPlan(level as 1 | 2, retiredRegularQuests(d), {
+              contentPacks: d.contentPacks!,
+              poolLocation,
+              ...(wealdEnabled ? { wealdHigherBosses: true } : {}),
+              ...(d.warrensLevelOneQuests
+                ? { warrensLevelOneQuests: d.warrensLevelOneQuests }
+                : {}),
+              ...(d.warrensLevelTwoQuests
+                ? { warrensLevelTwoQuests: d.warrensLevelTwoQuests }
+                : {}),
+              defeatedRuinsBossIdentities: ruins,
+              defeatedWealdBossIdentities: wealdDefeated,
+              defeatedCoveBossIdentities: cove,
+              ...(warrensEnabled
+                ? { warrensLevelOneBosses: true, defeatedWarrensBossIdentities: warrens }
+                : {}),
+            })
           : buildWealdActTransitionPlan(
               level as 1 | 2,
               ruins,
               wealdDefeated,
-              d.discardedQuests ?? [],
+              retiredRegularQuests(d),
             ),
     };
   } catch (error) {
@@ -288,7 +288,7 @@ export function readRuinsActTransitionReadiness(state: GameState): RuinsActTrans
       plan: buildRuinsActTransitionPlan(
         level,
         defeated,
-        d.discardedQuests ?? [],
+        retiredRegularQuests(d),
         d.warrensLevelOneQuests,
         d.warrensLevelTwoQuests,
       ),

@@ -1,3 +1,5 @@
+import { readDungeonBossThreatScript } from "../../core/bosses/threat-script";
+import { stressOnHeroProvisionUseFromBossThreat } from "../../core/bosses/threat-passive";
 import { dungeonCurioCatalogValid } from "./dungeon-curio-catalog";
 import type { ApplyResult, GameState } from "../core/command";
 import type { DungeonState } from "./dungeon";
@@ -22,7 +24,12 @@ const finish = (state: GameState, dungeon: DungeonState, message: string): Apply
 });
 
 /** 完整牌池只洗一次；Torch 先弃，随后才揭示顶牌，抽空不擅自洗回。 */
-export function drawDungeonCurio(state: GameState, rollId: string, optionId: string): ApplyResult {
+export function drawDungeonCurio(
+  state: GameState,
+  rollId: string,
+  optionId: string,
+  keepDrawnCurio = false,
+): ApplyResult {
   let d = state.dungeon!;
   const c = d.curio;
   const roomSource = d.curioRoom;
@@ -83,7 +90,11 @@ export function drawDungeonCurio(state: GameState, rollId: string, optionId: str
           phase: "blockedPressure",
           pressureSource: fromRoom ? "curioRoom" : "exploration",
           pending: null,
-          pendingCurioDraw: { rollId, optionId },
+          pendingCurioDraw: {
+            rollId,
+            optionId,
+            ...(keepDrawnCurio ? { keepDrawnCurio: true as const } : {}),
+          },
         },
       });
       const continued = continueDungeonExploration(pressure);
@@ -158,7 +169,12 @@ export function drawDungeonCurio(state: GameState, rollId: string, optionId: str
   }
   let result: ApplyResult = { ...drawn, events: [...beforeEvents, ...drawn.events] };
   if (protectedCard && heroId) {
-    const threat = applyBossThreatStressOnProvisionUse(result.state, heroId, "torch");
+    const threat = applyBossThreatStressOnProvisionUse(
+      result.state,
+      heroId,
+      "torch",
+      keepDrawnCurio,
+    );
     result = { ...threat, events: [...result.events, ...threat.events] };
   }
   return result;
@@ -200,4 +216,55 @@ export function resolveDungeonTrinketChoice(state: GameState, optionId: string):
   const chosen = chooseTrinket(d.trinkets, d.heroes, optionId);
   if (chosen.status === "refused") return refuse(state, chosen.reason);
   return resolveDungeonCurio({ ...state, dungeon: { ...d, trinkets: chosen.pool, pending: null } });
+}
+
+/** 旧版在火把触发威胁后丢失续接点。只接受同一名英雄、同一颗尚未结算的奇物骰。 */
+export function canResumeDrawnCurio(d: DungeonState): boolean {
+  const active = d.curio?.active;
+  if (
+    !active?.protected ||
+    active.roomId ||
+    d.phase !== "awaitingHazards" ||
+    d.pressureSource !== "exploration" ||
+    !d.pending
+  )
+    return false;
+  const choice = d.pending;
+  const selecting =
+    choice.id.startsWith("dungeon-die:") && choice.options.some((o) => o.id === active.rollId);
+  const resolving =
+    choice.id.startsWith("dungeon-hazard:") && choice.id.endsWith(":" + active.rollId);
+  return (
+    (selecting || resolving) &&
+    d.exploration?.rolls?.some(
+      (roll) =>
+        !roll.resolved &&
+        roll.face === "curio" &&
+        roll.id === active.rollId &&
+        roll.heroId === active.heroId,
+    ) === true
+  );
+}
+
+/** 仅给真实的探索奇物火把选择加续接标记，不改变其它危险或历史日志。 */
+export function protectingCurioRoll(
+  d: DungeonState | undefined,
+  choiceId: string,
+  optionId: string,
+): boolean {
+  if (
+    !d ||
+    d.phase !== "awaitingHazards" ||
+    d.pending?.id !== choiceId ||
+    !choiceId.startsWith("dungeon-hazard:") ||
+    !optionId.startsWith("use:")
+  )
+    return false;
+  const threat = readDungeonBossThreatScript(d);
+  if (!threat || stressOnHeroProvisionUseFromBossThreat(threat, "torch") <= 0) return false;
+  return (
+    d.exploration?.rolls?.some(
+      (r) => !r.resolved && r.face === "curio" && choiceId.endsWith(":" + r.id),
+    ) === true
+  );
 }

@@ -17,26 +17,31 @@ const refuse = (state: GameState, message: string): ApplyResult => ({
   events: [{ type: "commandRefused", message }],
 });
 
-/** QUEST p5：Rising Threat 的 Curio 房必有守卫，守卫战只抽 1 只 II 级怪。 */
-export function readCurioRoomAlwaysGuarded(d: DungeonState): { readonly level: 1 | 2 | 3 } | null {
-  const cove = readCoveCurioAlwaysGuarded(d);
-  if (cove) return cove;
+/** 强制开战与指定守卫等级是两个条件。未指定时使用本次出征的正常怪物池。 */
+export function readCurioRoomAlwaysGuarded(
+  d: DungeonState,
+  printedCurioGuard = true,
+): { readonly level: 1 | 2 | 3 | null } | null {
+  // 旧记录在勾选海湾时一律沿用地牢等级，即使出征的是遗迹任务。
+  if (!printedCurioGuard) {
+    const cove = readCoveCurioAlwaysGuarded(d);
+    if (cove) return cove;
+  }
   const quest = readBasicQuest(d.questDistribution);
   if (!quest || !("curioRoomsAlwaysGuarded" in quest) || quest.curioRoomsAlwaysGuarded !== true)
     return null;
-  const level =
-    "curioRoomGuardMonsterLevel" in quest ? quest.curioRoomGuardMonsterLevel : quest.level;
+  const level = "curioRoomGuardMonsterLevel" in quest ? quest.curioRoomGuardMonsterLevel : null;
   return { level };
 }
 
-/** 当前是否正处在「任务强制守卫」的 Curio 房守卫战。 */
-export function curioRoomGuardBattleActive(d: DungeonState): boolean {
+/** 仅指定了等级才另抽守卫。 */
+export function curioRoomGuardBattleActive(d: DungeonState, printedCurioGuard = true): boolean {
   const room = d.rooms.find((r) => r.id === d.position);
   return (
     room?.kind === "curio" &&
     d.curioRoom?.roomId === d.position &&
     d.curioRoom.stage === "guarded" &&
-    readCurioRoomAlwaysGuarded(d) !== null
+    readCurioRoomAlwaysGuarded(d, printedCurioGuard)?.level != null
   );
 }
 
@@ -86,7 +91,9 @@ export function beginDungeonCurioRoom(state: GameState): ApplyResult {
       {
         type: "dungeonUpdated",
         message: forced
-          ? "Rising Threat：Curio 房必有守卫，不掷守卫骰；守卫战只抽 1 只 II 级怪"
+          ? forced.level
+            ? "Rising Threat：奇物房不掷守卫骰，先抽一只 II 级怪物，再补满姿态。"
+            : "奇物房必有守卫，不掷守卫骰，使用本次出征的怪物牌堆。"
           : `Curio 房间守卫骰 ${guardRoll}：${guarded ? "有守卫，须战斗胜利" : "无守卫，选择处理英雄"}`,
       },
       ...result.events,

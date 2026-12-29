@@ -89,6 +89,7 @@ export function stanceFit(
     count: counts[stance],
     best: stanceLabels[best],
     bestCount: counts[best],
+    counts,
     usable,
     picked: usable.filter((s) => selected.includes(s.id)),
   };

@@ -3,6 +3,7 @@ import { roomCatalogSchema } from "../../../../data/src/core/rooms/room";
 import { wealdRoomCatalogSchema } from "../../../../data/src/weald/rooms/room";
 import { coveExpeditionRoomPoolSchema } from "../../../../data/src/cove/rooms/room-pool";
 import { warrensExpeditionRoomPoolSchema } from "../../../../data/src/warrens/rooms/room-pool";
+import { replayCatalog } from "../core/card-validation";
 import type { DungeonState } from "./dungeon";
 
 export type ExpeditionRoomRegion = "ruins" | "weald" | "cove" | "warrens";
@@ -32,6 +33,10 @@ export function readDungeonExpeditionRegion(
   return "ruins";
 }
 
+const verifiedQuest = replayCatalog(
+  (distribution: NonNullable<DungeonState["questDistribution"]>) => readBasicQuest(distribution),
+);
+
 export function readExpeditionRoomRegion(
   d: Pick<
     DungeonState,
@@ -47,7 +52,9 @@ export function readExpeditionRoomRegion(
     d.questDistribution?.questId === "quest:p019"
   )
     return d.bossExpeditionRegion;
-  return expeditionRegionForQuestId(readBasicQuest(d.questDistribution)?.id);
+  return expeditionRegionForQuestId(
+    d.questDistribution ? verifiedQuest(d.questDistribution)?.id : undefined,
+  );
 }
 
 export function expeditionRoomCatalogParses(cards: unknown, region: ExpeditionRoomRegion): boolean {

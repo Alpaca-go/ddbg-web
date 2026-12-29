@@ -1,7 +1,6 @@
 import { rejectBattleCommand } from "../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../shared/core/command";
-import trinketFile from "../../../../data/normalized/corebox/trinket.json";
-import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
+import { coreTrinkets } from "../../../../data/src/core/trinkets/trinket-catalog";
 import { drawTrinketAtLevel } from "../../shared/trinkets/trinket-acquisition";
 import { openBattleTrinketChoice } from "../../shared/battle/battle-trinket";
 import { triggerBattlePassive } from "../../shared/battle/battle-passive";
@@ -10,8 +9,6 @@ import { finishTurn } from "../../shared/dungeon/encounter";
 import type { CoveRoomReviewedEffect } from "../../../../data/src/cove/rooms/room-effect-catalog";
 import { coveRoomEffectActive, readActiveCoveRoomEffect } from "./room-active-effect";
 import { coveAreaEmptyOfMonsters, coveHeroInteractProblem } from "./room-interact";
-
-const trinketCatalog = () => normalizedTrinketFileSchema.parse(trinketFile).cards;
 
 function unearthEffect(
   state: GameState,
@@ -66,7 +63,7 @@ export function coveUnearth(
     level as 1 | 2 | 3,
     paid.state.seed,
     live.rngCursor,
-    trinketCatalog(),
+    coreTrinkets,
   );
   if (drawn.status === "refused") return rejectBattleCommand(state, drawn.reason);
   const next = {

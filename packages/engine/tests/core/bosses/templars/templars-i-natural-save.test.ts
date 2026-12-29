@@ -5,7 +5,16 @@ import { applyCommand } from "../../../../src/shared/core/command";
 import type { Command, GameState } from "../../../../src/shared/core/command";
 import { coreQuestSources } from "../../../helpers/core-quest";
 import { naturalParty, naturalQuest } from "../../../helpers/natural-quest";
-import { createQuestSave, loadQuestSave } from "../../../../src/shared/quest/quest-save";
+import { useCombatProvisions } from "../../../helpers/weald-face-the-threat-natural-prefix";
+import {
+  computeRuleStateDigest,
+  projectRuleStateCore,
+} from "../../../../src/shared/quest/rule-state-projection";
+import {
+  createCompactQuestSave,
+  createQuestSave,
+  loadQuestSave,
+} from "../../../../src/shared/quest/quest-save";
 import {
   TEMPLAR_IMPALER_MONSTER_CARD_ID,
   TEMPLAR_WARLORD_MONSTER_CARD_ID,
@@ -21,8 +30,98 @@ const preTemplarsSources = (): CoreQuestSources => ({
   },
 });
 
-/** 自然策略 尖刺后，固定种子 5075 在 ≤20000 有界搜索内未再找到必胜路径 已确认保持 skip（不为绿灯调策略/挑种子），后续以合法自然链补回。复现：`pnpm exec vitest run packages/engine/tests/core/bosses/templars/templars-i-natural-save.test.ts -t natural`（去掉 skip 后）。针对性单测见 `templars-spikes-pit-toss.test.ts`。 */
-it.skip("Templars I从任务起点自然探索、击败与回村；战斗中及回村存档严格回放", () => {
+// 同一种子、同一初始队伍，先集中攻击 Warlord。只记录玩家的走位、姿态和选技。
+function templarActions() {
+  const impaler = "darkest-mid-boss:quest:p017:0";
+  const warlord = "darkest-mid-boss:quest:p017:1";
+  const cast =
+    (skillId: string) =>
+    (targetId: string) =>
+    (actorId: string): Command => ({
+      type: "playHeroSkill",
+      actorId,
+      targetId,
+      skillId,
+      face: "front",
+    });
+  const move =
+    (...path: string[]) =>
+    (actorId: string): Command => ({ type: "moveHero", actorId, path });
+  const back = (actorId: string): Command => ({
+    type: "changeStance",
+    actorId,
+    direction: "backward",
+  });
+  const forward = (actorId: string): Command => ({
+    type: "changeStance",
+    actorId,
+    direction: "forward",
+  });
+  const zeal = cast("hero_skill:core:h01:p004");
+  const ifItBleeds = cast("hero_skill:core:h02:p031");
+  const pistol = cast("hero_skill:core:h04:p067");
+  const shot = cast("hero_skill:core:h04:p073");
+  const judgement = cast("hero_skill:core:h05:p088");
+  const grace = cast("hero_skill:core:h05:p094");
+  const both = (actorId: string): Command => ({
+    type: "playHeroSkillTargets",
+    actorId,
+    skillId: "hero_skill:core:h01:p004",
+    targetIds: [impaler, warlord],
+  });
+  const actions = [
+    move("D"),
+    zeal(warlord),
+    ifItBleeds(warlord),
+    cast("hero_skill:core:h02:p034")(warlord),
+    pistol(warlord),
+    shot(impaler),
+    judgement(warlord),
+    grace("hero-3"),
+    back,
+    move("G", "I"),
+    both,
+    pistol(warlord),
+    move("I"),
+    judgement(warlord),
+    move("G"),
+    back,
+    zeal(warlord),
+    move("J"),
+    pistol(impaler),
+    shot(warlord),
+    judgement(warlord),
+    forward,
+    ifItBleeds(impaler),
+    move("D"),
+    forward,
+    judgement(impaler),
+    grace("hero-1"),
+    pistol(impaler),
+    forward,
+    move("C"),
+    zeal(impaler),
+    move("D", "C"),
+    pistol(impaler),
+    move("G", "F"),
+    cast("hero_skill:core:h05:p097")("hero-0"),
+    zeal(impaler),
+    back,
+    ifItBleeds(impaler),
+    pistol(impaler),
+  ];
+  return (state: GameState) => {
+    const turn = state.battle!.encounter!.turn;
+    if (turn.type !== "hero") throw new Error("等待英雄行动");
+    const aid = useCombatProvisions(state);
+    if (aid) return aid;
+    const action = actions.shift();
+    if (!action) throw new Error("已用尽六轮行动");
+    return action(turn.actorId);
+  };
+}
+
+it("Templars I从任务起点自然探索、击败与回村；战斗中及回村存档严格回放", () => {
   const start = {
     seed: 5075,
     questId: "quest:p017",
@@ -33,6 +132,7 @@ it.skip("Templars I从任务起点自然探索、击败与回村；战斗中及�
   const checkpoints: { state: GameState; count: number }[] = [];
   let count = 0;
   const run = naturalQuest(5075, "quest:p017", false, coreQuestSources, 2, {
+    heroAction: templarActions(),
     observe(state, command) {
       count++;
       if (
@@ -91,7 +191,28 @@ it.skip("Templars I从任务起点自然探索、击败与回村；战斗中及�
     ).wounds++;
     expect(() => loadQuestSave(forged, coreQuestSources)).toThrow();
   }
-  let game = run.state;
+  const rooms = run.state.dungeon!.roomCards!;
+  expect(rooms.discard).toEqual([]);
+  expect(rooms.deck).toHaveLength(8);
+  const v1 = createQuestSave(start, run.commands, run.state, coreQuestSources);
+  const v2 = createCompactQuestSave(start, run.commands, run.state, coreQuestSources);
+  const old = (id: string) => ({
+    ...run.state,
+    dungeon: { ...run.state.dungeon!, roomCards: { ...rooms, discard: [id] } },
+  });
+  const compact = (game: GameState) => ({
+    ...v2,
+    snapshot: projectRuleStateCore(game),
+    stateDigest: computeRuleStateDigest(game),
+  });
+  const load = (save: unknown) =>
+    loadQuestSave(JSON.parse(JSON.stringify(save)), coreQuestSources).game;
+  // 旧版误将专属首领房丢入普通弃牌堆，不能把另一任务的首领房当作兼容格式。
+  const previous = old("room:darkest:09");
+  expect(load({ ...v1, snapshot: previous })).toEqual(run.state);
+  expect(load(compact(previous))).toEqual(run.state);
+  expect(() => load(compact(old("room:darkest:10")))).toThrow(/快照与回放不一致/);
+  let game = load(v2);
   const commands: Command[] = [...run.commands];
   const before = game.dungeon!;
   for (const type of ["beginReturnToHamlet", "finishReturnToHamlet"] as const) {

@@ -18,13 +18,10 @@ import {
   withTrinketLevelPartition,
 } from "../../shared/trinkets/trinket-acquisition";
 import { openBattleTrinketChoice } from "../../shared/battle/battle-trinket";
-import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
-import trinketFile from "../../../../data/normalized/corebox/trinket.json";
+import { coreTrinkets } from "../../../../data/src/core/trinkets/trinket-catalog";
 import { warrensMechanicsActive } from "../mechanics";
 import { applyBlightToEntity } from "./room-effect-helpers";
 import { readWarrensStygianRule } from "./stygian-room-effects";
-
-const trinketCatalog = () => normalizedTrinketFileSchema.parse(trinketFile).cards;
 
 type RoomChoice = Extract<NonNullable<BattleState["pending"]>, { type: "warrensRoom" }>["step"];
 
@@ -174,7 +171,7 @@ export function beginWarrensRoomAction(
       return rejectBattleCommand(state, "Shinies 需要绿星区无怪物、足够普通补给和饰品牌池");
     const level = state.dungeon.explorationSetup.dungeonLevel;
     const levels: readonly (1 | 2 | 3)[] = level === 1 ? [2, 1] : level === 2 ? [3, 2] : [3];
-    const catalog = trinketCatalog();
+    const catalog = coreTrinkets;
     const available = levels.filter((rewardLevel) => {
       const pool = withTrinketLevelPartition(b.trinkets!, rewardLevel, catalog);
       return !pool.incoming && !!trinketDeck(pool, rewardLevel)?.deck.length;
@@ -363,7 +360,7 @@ function finishShinies(state: GameState, actorId: string, rewardLevel: 1 | 2 | 3
     rewardLevel,
     state.seed,
     live.rngCursor,
-    trinketCatalog(),
+    coreTrinkets,
   );
   if (drawn.status === "refused") return rejectBattleCommand(state, drawn.reason);
   return openBattleTrinketChoice(

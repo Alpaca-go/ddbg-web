@@ -2,12 +2,9 @@ import geometry from "../../../../../data/normalized/corebox/room_tile_geometry.
 import { necromancerRoomSchema } from "../../../../../data/src/core/tiles/ruins-10-necromancer-room-tile";
 import { roomCatalogSchema } from "../../../../../data/src/core/rooms/room";
 import { createBattleState, rejectBattleCommand } from "../../../shared/battle/battle";
-import type { BattleEntity } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { roomTileBattleAreas } from "../../../shared/battle/battle-monster-movement";
-import { skillBelongsToFormalHero } from "../../../shared/core/formal-roster-catalog";
-import { ownedHeroSkills, questHeroSkillCount } from "../../heroes/hero-loadout";
-import { statusProjection } from "../../../shared/core/status";
+import { buildBossHeroEntities } from "../hero-deploy";
 import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import { createLootState } from "../../../shared/trinkets/loot";
 import { getBossScript } from "../registry";
@@ -59,75 +56,6 @@ const DEPLOY_LEVELS = {
     label: "Necromancer III",
   },
 } as const;
-
-function buildHeroEntities(
-  state: GameState,
-  refuse: (message: string) => ApplyResult,
-  label: string,
-): BattleEntity[] | ApplyResult {
-  const d = state.dungeon!;
-  const { heroStats: stats, skills } = d.battleCatalog!;
-  const heroes: BattleEntity[] = [];
-  for (const hero of d.heroes) {
-    const stat = stats.find((entry) => entry.id === hero.heroStatId);
-    const selected = hero.skillIds?.map((id) => skills.find((skill) => skill.id === id));
-    const slots = questHeroSkillCount(hero);
-    if (
-      !stat ||
-      !stat.attributesVerified ||
-      ![1, 2, 3].includes(stat.level) ||
-      hero.level !== stat.level ||
-      (hero.heroLevel !== undefined && hero.heroLevel !== stat.level) ||
-      hero.life !== stat.life ||
-      !hero.stance ||
-      hero.dead ||
-      hero.wounds === undefined ||
-      !selected ||
-      selected.length !== slots ||
-      new Set(hero.skillIds).size !== slots ||
-      selected.some(
-        (skill) =>
-          !skill ||
-          !skillBelongsToFormalHero(stat.name ?? "", skill) ||
-          ![1, 2, 3].includes(skill.level) ||
-          skill.verification.unverified,
-      ) ||
-      !ownedHeroSkills(hero, d.battleCatalog!)
-    )
-      return refuse(`${hero.id} 缺少获批属性或有效装备技能，不能部署 ${label}`);
-    heroes.push({
-      ...hero.combat,
-      diseaseId: hero.diseaseId ?? null,
-      quirkIds: hero.quirkIds ?? [],
-      ...(hero.deathReason ? { deathReason: hero.deathReason } : {}),
-      id: hero.id,
-      side: "hero",
-      hero: stat.name,
-      heroStatId: stat.id,
-      heroLevel: stat.level,
-      life: stat.life,
-      skillIds: hero.skillIds!,
-      stance: hero.stance,
-      areaId: "G",
-      wounds: hero.wounds,
-      stress: hero.stress,
-      dodge: stat.dodge,
-      dead: false,
-      guard: hero.combat?.guard ?? false,
-      bleed: hero.combat?.bleed ?? [],
-      blight: hero.combat?.blight ?? [],
-      ...(hero.statusStacks
-        ? {
-            statusStacks: hero.statusStacks,
-            ...statusProjection(hero.statusStacks, hero.combat?.innateProtection),
-          }
-        : {}),
-      ...(hero.resolveTested === undefined ? {} : { resolveTested: hero.resolveTested }),
-      ...(hero.resolveCardId === undefined ? {} : { resolveCardId: hero.resolveCardId }),
-    });
-  }
-  return heroes;
-}
 
 /**
  * 三级共用专属房间的部署几何与四英雄姿态。
@@ -201,7 +129,7 @@ function deployNecromancer(state: GameState, level: NecromancerLevel): ApplyResu
       (n) => n.anchor.type === "beside_icon" && n.anchor.inside_icon?.key === "dodge",
     )?.numeric;
   if (!Number.isSafeInteger(dodge) || dodge! < 0) return refuse(`${cfg.label} 缺少已核实 Dodge`);
-  const heroes = buildHeroEntities(state, refuse, cfg.label);
+  const heroes = buildBossHeroEntities(state, refuse, tile.data.deployment.heroes, cfg.label);
   if (!Array.isArray(heroes)) return heroes;
   try {
     const b = createBattleState(state.seed, {

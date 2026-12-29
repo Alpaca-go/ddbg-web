@@ -33,39 +33,72 @@
 .tt-root--phase-battle.tt-root--formal .tt-top {
   grid-template-rows: 48px 1fr;
 }
-.tt-root--phase-battle .tt-formal-center__scroll {
-  position: relative;
+.tt-root--phase-battle .tt-formal-center__scroll:has(.battle-messages) {
+  display: flex;
+  flex-direction: column;
 }
-.tt-root--phase-battle .save-strip {
-  position: absolute;
-  right: 0;
-  top: 0;
+.battle-messages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  flex: none;
+  padding-bottom: 4px;
   z-index: 4;
+}
+.tt-root--phase-battle .battle-messages .save-strip {
+  margin: 0;
+  flex: none;
+  max-width: 66%;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+.battle-messages .button-row {
+  flex: none;
+}
+.battle-messages .save-strip button {
+  padding: 5px 8px;
+  font-size: 12px;
 }
 .tt-root--phase-battle .save-strip [data-testid="campaign-active-packs"] {
   display: none;
 }
-.tt-root--phase-battle .save-strip [role="status"] {
-  position: absolute;
-  right: 0;
-  top: 100%;
-  background: #1f170e;
-  padding: 6px;
-  white-space: nowrap;
+.tt-root--phase-battle .save-strip > [role="status"] {
+  text-wrap: balance;
+  order: -1;
+  max-height: 3.2em;
+  overflow: auto;
+  font-size: 12px;
+  color: #dbc19a;
+  text-align: right;
+}
+.tt-root--phase-battle .battle-messages .save-strip:has(.backup-warning) {
+  max-width: 74%;
+}
+.tt-root--phase-battle .save-strip > [role="status"]:has(.backup-warning) {
+  display: flex;
+  flex-direction: column;
+  max-height: none;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.battle-messages .backup-warning {
+  order: -1;
 }
 .battle-notice {
-  height: 40px;
-  padding: 8px;
+  padding: 0 6px;
+  max-height: 4.5em;
+  line-height: 1.45;
   color: var(--cream);
   font-size: 13px;
-  max-width: calc(100% - 280px);
   overflow: auto;
 }
 .shell--formal-battle {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  min-height: 390px;
+  flex: 1 1 auto;
+  min-height: 330px;
 }
 .shell--formal-battle .workspace {
   align-items: stretch;
@@ -278,6 +311,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  padding-block: 2px 6px;
   justify-content: space-between;
   color: var(--cream);
   font-size: 13px;
@@ -308,6 +342,13 @@
 .rank-hero .unit-life {
   display: none;
 }
+@container (min-width: 940px) {
+  .rank-hero .unit-pick .piece-face {
+    display: grid;
+    width: clamp(22px, 6.8cqh, 40px);
+    border-color: #a7844b;
+  }
+}
 .rank-hero .tactical-unit {
   min-height: clamp(38px, 8cqh, 55px);
 }
@@ -316,9 +357,6 @@
 }
 .rank-hero .tactical-unit small {
   font-size: clamp(11px, 2.45cqh, 14px);
-}
-.tactical-sides .rank-hero h3 {
-  display: none;
 }
 .tactical-sides h3 {
   display: flex;
@@ -344,11 +382,21 @@
 .tactical-unit {
   display: flex;
   border: 1px solid #48392c;
-  background: #191510;
+  background: linear-gradient(105deg, #251e17, #161411);
   min-height: clamp(46px, 12cqh, 80px);
+}
+.tactical-unit.monster {
+  min-height: clamp(56px, 14cqh, 96px);
+  background: linear-gradient(105deg, #301b15, #181311 80%);
+  border-color: #57372d;
 }
 .tactical-unit[data-lit="true"] {
   border-color: #e8b45f;
+  box-shadow: inset 0 0 13px #ffb44920;
+}
+.tactical-unit[data-actor="true"] {
+  background: linear-gradient(100deg, #704322, #2d1b0c);
+  box-shadow: inset 3px 0 #ffca68;
 }
 .tactical-unit button {
   background: transparent;
@@ -366,10 +414,46 @@
   gap: 6px;
   text-align: left;
   flex: 1;
+  min-width: 0;
   font-size: clamp(13px, 3.2cqh, 17px);
-  padding: 2px;
+  padding: 4px 2px 4px 6px;
   line-height: 1.3;
-  overflow-wrap: normal;
+  overflow-wrap: anywhere;
+}
+.unit-summary {
+  flex: 1;
+  min-width: 0;
+}
+.unit-area {
+  white-space: nowrap;
+}
+.unit-target {
+  display: inline-block;
+  margin-left: 5px;
+  font-size: 12px;
+  color: #a5efd3;
+}
+.tactical-unit[data-pick="chosen"] .unit-target {
+  color: #ffd581;
+}
+.unit-health {
+  display: block;
+  width: 100%;
+  height: clamp(5px, 1.65cqh, 9px);
+  margin-block: 3px 1px;
+  background: #080504;
+  outline: 1px solid #503530;
+}
+.unit-health > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#e04d3b 0 26%, #ad2b21 26%);
+}
+.tactical-unit > button:last-child {
+  color: #d0ad7a;
+  min-width: 25px;
+  align-self: stretch;
+  border-left: 1px solid #86714e33;
 }
 .tactical-unit strong {
   color: #f2d28e;
@@ -549,9 +633,15 @@
 .zone-readout {
   border-top: 1px solid #665039;
   font-size: clamp(12px, 3.1cqh, 16px);
-  padding-top: 1.5cqh;
+  padding: 1.5cqh 9px;
+  background: linear-gradient(100deg, #412a165c, transparent);
   line-height: 1.55;
   color: #e1cdab;
+}
+.zone-name {
+  display: inline-block;
+  margin-right: 6px;
+  color: #ffda93;
 }
 .zone-readout strong,
 .skill-preview {
@@ -598,10 +688,32 @@
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
 }
 .tt-battle-actions .skill-hand .battle-skill-wrap {
+  min-width: 66px;
+  flex-shrink: 1;
   max-width: min(10.5rem, 17vh);
 }
 .tt-battle-actions .skill-hand .card-face__caption {
   line-height: 1.2;
+  padding-inline: 2px;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.tt-battle-actions .skill-hand kbd {
+  display: inline-block;
+  padding: 0 4px;
+  margin-right: 4px;
+  font:
+    bold 11px/1.3 system-ui,
+    sans-serif;
+  border: 1px solid #88704d;
+  background: #211a13;
+  color: #ddc9a2;
+  border-radius: 2px;
+}
+.tt-battle-actions .skill-hand .card-face--selected kbd {
+  color: #291607;
+  border-color: #ffe7a4;
+  background: #ecc169;
 }
 .tt-root--formal .tt-hero-row__name {
   font: bold 16px/1.15 var(--display);
@@ -616,6 +728,33 @@
   .tactical-board header {
     flex-wrap: wrap;
     gap: 4px;
+  }
+}
+
+@media (min-width: 941px) and (max-width: 1170px) {
+  .tt-battle-actions .skill-hand .card-face__caption {
+    font-size: 12px;
+    padding: 2px;
+  }
+  .tt-battle-actions fieldset[data-action-group="skills"] > .skill-hand {
+    gap: 5px;
+    align-items: stretch;
+    align-self: start;
+  }
+  .tt-battle-actions .skill-hand .card-face {
+    padding: 2px;
+    height: 100%;
+  }
+  .tt-battle-actions .skill-hand kbd {
+    display: block;
+    width: fit-content;
+    margin: 0 auto 3px;
+  }
+  .tt-battle-actions .skill-aim {
+    gap: 3px;
+  }
+  .tt-battle-actions .aim-controls button {
+    padding: 5px 6px;
   }
 }
 

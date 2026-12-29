@@ -1,3 +1,4 @@
+import { battleHeroCardHolders } from "@ddbg/engine";
 import type { BattleEntity, GameState, SkillStance, TrinketPool } from "@ddbg/engine";
 import {
   monsterCardName,
@@ -41,7 +42,7 @@ function trinketsForHero(pool: TrinketPool | undefined, heroId: string) {
 
 type DungeonHero = NonNullable<GameState["dungeon"]>["heroes"][number];
 
-function heroLevelFrom(entity: BattleEntity | DungeonHero): number {
+function heroLevelFrom(entity: Pick<BattleEntity, "heroLevel" | "level"> | DungeonHero): number {
   const level = entity.heroLevel ?? entity.level ?? 0;
   return level > 0 ? level : 1;
 }
@@ -62,12 +63,14 @@ function projectStatusStacks(
 }
 
 function projectBattleHero(
-  entity: BattleEntity,
+  entity: Omit<BattleEntity, "stance" | "areaId"> &
+    Partial<Pick<BattleEntity, "stance" | "areaId">>,
   ctx: {
     readonly seat: number;
     readonly trinkets: TrinketPool | undefined;
     readonly actedIds: readonly string[];
     readonly turnActorId: string | null;
+    readonly inCauldron: boolean;
     readonly heroStat?:
       | {
           readonly dodge?: number | null | undefined;
@@ -89,6 +92,7 @@ function projectBattleHero(
   return {
     id: entity.id,
     hero: displayName(entity, ctx.options),
+    ...(ctx.inCauldron ? { inCauldron: true } : {}),
     ...(entity.hero === "ABOMINATION" ? { form: entity.form ?? "human" } : {}),
     ...(entity.heroStatId ? { heroStatId: entity.heroStatId } : {}),
     wounds,
@@ -97,7 +101,7 @@ function projectBattleHero(
     stress,
     stressFace: null,
     stance: entity.stance ?? "support",
-    areaId: entity.areaId,
+    areaId: entity.areaId ?? "—",
     heroLevel: level,
     skillIds: entity.skillIds ?? [],
     statusStacks: projectStatusStacks(entity.statusStacks),
@@ -215,7 +219,9 @@ function padPartySlots(heroes: readonly TabletopHeroState[]): TabletopHeroState[
 
 function sortByStance(heroes: readonly TabletopHeroState[]): TabletopHeroState[] {
   return [...heroes].sort(
-    (a, b) => STANCE_ORDER.indexOf(a.stance) - STANCE_ORDER.indexOf(b.stance),
+    (a, b) =>
+      Number(!!a.inCauldron) - Number(!!b.inCauldron) ||
+      STANCE_ORDER.indexOf(a.stance) - STANCE_ORDER.indexOf(b.stance),
   );
 }
 
@@ -240,20 +246,20 @@ function projectBattleHeroes(
   const battle = game.battle!;
   const trinkets = trinketPoolFor(game);
   const turnCtx = battleTurnContext(game);
-  const heroes = battle.entities
-    .filter((e) => e.side === "hero")
-    .map((entity, index) =>
-      projectBattleHero(entity, {
-        seat: index + 1,
-        trinkets,
-        actedIds: turnCtx.actedIds,
-        turnActorId: turnCtx.turnActorId,
-        heroStat: entity.heroStatId
-          ? battle.heroStats?.find((stat) => stat.id === entity.heroStatId)
-          : undefined,
-        ...(options ? { options } : {}),
-      }),
-    );
+  const held = battle.hagCauldron?.hero;
+  const heroes = battleHeroCardHolders(battle).map((entity, index) =>
+    projectBattleHero(entity, {
+      inCauldron: entity.id === held?.id,
+      seat: index + 1,
+      trinkets,
+      actedIds: turnCtx.actedIds,
+      turnActorId: turnCtx.turnActorId,
+      heroStat: entity.heroStatId
+        ? battle.heroStats?.find((stat) => stat.id === entity.heroStatId)
+        : undefined,
+      ...(options ? { options } : {}),
+    }),
+  );
   return padPartySlots(sortByStance(heroes));
 }
 

@@ -57,6 +57,26 @@ function resolved(result: ShuffleResolution) {
 }
 
 describe("Push / Pull 位置纯结算", () => {
+  it("虚无棋子只占区域容量，第二形态位移不与其争夺姿态", () => {
+    const piece = entity("piece", {
+      monsterCardId: "support:absolute_nothingness",
+      areaId: "c",
+      stance: "defensive",
+      untargetable: true,
+    });
+    const target = entity("target", { stanceSlots: 2 });
+    const entities = [hero(), target, piece];
+    const open = resolved(resolveShuffle({ entities, areas: line }, intent()));
+    expect(open.entities[1]).toMatchObject({ areaId: "c", stance: "defensive" });
+    expect(open.entities[2]).toEqual(piece);
+    const full = resolved(
+      resolveShuffle(
+        { entities, areas: line.map((a) => (a.id === "c" ? { ...a, capacity: 2 } : a)) },
+        intent(),
+      ),
+    );
+    expect(full.areaSteps).toBe(0);
+  });
   it("W-04：在场真菌不参与怪物轨校验或顺移", () => {
     const fungus = entity("fungus", { necroticFungus: true });
     const result = resolved(

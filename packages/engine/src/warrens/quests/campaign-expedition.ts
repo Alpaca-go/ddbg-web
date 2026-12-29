@@ -8,7 +8,7 @@ import type { DungeonState } from "../../shared/dungeon/dungeon";
 import type { CoreQuestSources } from "../../shared/dungeon/dungeon-quest-entry";
 import { rebuildWarrensQuestDecks } from "./quest-sources";
 import { warrensBossActEntry } from "../bosses/boss-act-entry";
-import { FACE_THE_THREAT_QUEST_ID } from "../../core/bosses/quest-bridge";
+import { FACE_THE_THREAT_QUEST_ID } from "../../core/bosses/quest-script";
 
 export function warrensBossExpeditionRegion(d: DungeonState, questId: string): "warrens" | null {
   const entry =

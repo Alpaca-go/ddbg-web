@@ -49,3 +49,21 @@ it("独立存档位可压缩还原且不触碰原快捷存档", async () => {
   expect(values.get(questSaveKey)).toBe("old");
   expect(await decodeLocalQuestSave(values.get(key)!)).toEqual(json);
 });
+
+it("压缩完成后核对战役版本，已过时的结果不落盘", async () => {
+  let stored = "原进度";
+  const write = writeLocalQuestSave(
+    "{}",
+    {
+      setItem: (_, value) => {
+        stored = value;
+      },
+    },
+    questSaveKey + ".slot.1",
+    () => {
+      throw new Error("进度已变化");
+    },
+  );
+  await expect(write).rejects.toThrow("进度已变化");
+  expect(stored).toBe("原进度");
+});

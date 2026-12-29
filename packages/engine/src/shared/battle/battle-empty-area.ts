@@ -1,6 +1,6 @@
 import { distance, rejectBattleCommand, writeResolution } from "./battle";
 import { applySkillHealth } from "./battle-health";
-import { cancelSkillAfterRoll } from "./battle-passive";
+import { cancelSkillAfterRoll } from "./battle-skill-cancellation";
 import { applyBattleSkillStatuses } from "./battle-skill-status";
 import {
   encounterSkillProblem,

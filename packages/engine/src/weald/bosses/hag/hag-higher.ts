@@ -1,24 +1,11 @@
-import {
-  defaultBossSlotPlacementHook,
-  defaultFaceTheThreatEmbarkHook,
-} from "../../../core/bosses/boss-hooks";
-import { WEALD_HAG_HIGHER_CONTENT } from "./hag-higher-content";
-import { getBossScript, registerBossScript } from "../../../core/bosses/registry";
-import { DEFAULT_BOSS_BATTLE_RULES } from "../../../core/bosses/rules";
-import type { BossScriptDefinition } from "../../../core/bosses/types";
 import { projectHagCombatFaces } from "./hag-i-projection";
 import { captureHagHero, releaseHagHero } from "./hag-cauldron-runtime";
 import { bossEnabledForPacks } from "../../../../../data/src/shared/content-packs";
-import { FACE_THE_THREAT_QUEST_ID } from "../../../core/bosses/quest-bridge";
-import { rejectBattleCommand } from "../../../shared/battle/battle";
+import { FACE_THE_THREAT_QUEST_ID } from "../../../core/bosses/quest-script";
+import { rejectBattleCommand } from "../../../shared/battle/reject-battle-command";
 import type { GameState } from "../../../shared/core/command";
 
-const content = WEALD_HAG_HIGHER_CONTENT;
-export function hagHigherPrintedFaceForRuntimeId(id: string) {
-  return content.cards
-    .flatMap((card) => card.faces)
-    .find((face) => face.role === "hag" && face.rawId === id);
-}
+import { WEALD_HAG_HIGHER_CONTENT as content } from "./hag-higher-content";
 
 export function hagHigherContext(level: 2 | 3) {
   const card = content.cards.find((c) => c.level === level)!;
@@ -43,54 +30,6 @@ export function hagHigherContext(level: 2 | 3) {
     fullId,
     catalog: projectHagCombatFaces(card.faces, { hag: hagId, empty: emptyId, full: fullId }),
   };
-}
-
-// 本批注册供独立运行时验证；不写入 Boss 描述抽选目录或授予出征资格。
-const scripts: BossScriptDefinition[] = content.cards.map((card) => {
-  const scriptId = `boss:weald:hag:${card.level}` as const;
-  const ability = card.abilities.hagCardId;
-  return {
-    id: scriptId,
-    displayName: `Hag ${card.level === 2 ? "II" : "III"}`,
-    rules: DEFAULT_BOSS_BATTLE_RULES,
-    combatEntry: {
-      descriptionAbilityCardId: card.abilities.descriptionCardId,
-      combatAbilityCardId: ability,
-      combatMonsterCardId: card.faces[0]!.rawId,
-      printedInitiativeCards: 2,
-      printedActionsPerRound: card.abilities.hagActionsPerRound,
-    },
-    hooks: {
-      faceTheThreatEmbark: defaultFaceTheThreatEmbarkHook,
-      bossSlotPlacement: defaultBossSlotPlacementHook,
-      intoThePot: () => ({
-        status: "ok",
-        effect: "forceIntoThePotWhileCauldronEmptyEachTurn",
-        skillSlot: 1,
-        sourceAbilityCardId: ability,
-        rulesRef: [ability],
-      }),
-      monsterTurnActionCount: () => ({ status: "ok", value: card.abilities.hagActionsPerRound }),
-      threatPassiveDungeon: () => ({
-        status: "ok",
-        effect: "stressOnHeroProvisionUse",
-        stressDelta: card.abilities.threats.dungeon.stressPerUse,
-        provisions: card.abilities.threats.dungeon.provisions,
-        sourceAbilityCardId: ability,
-        rulesRef: [ability],
-      }),
-      threatPassiveHamlet: () => ({
-        status: "ok",
-        effect: "sanitariumHealLifeDelta",
-        healDelta: -card.abilities.threats.hamlet.sanitariumHealingReduction,
-        sourceAbilityCardId: ability,
-        rulesRef: [ability],
-      }),
-    },
-  };
-});
-export function ensureHagHigherScriptsRegistered() {
-  for (const script of scripts) if (!getBossScript(script.id)) registerBossScript(script);
 }
 
 /** 技能命中和 Self Pull 先行完成；本原语只处理入锅／翻面。 */

@@ -450,6 +450,7 @@ button:enabled:active {
   border-radius: 0;
 }
 .tt-root--formal .tt-hero-row {
+  position: relative;
   background: linear-gradient(115deg, #2a2019, #14120ff7 70%);
   border-radius: 0;
   align-items: center;
@@ -506,8 +507,53 @@ button:enabled:active {
 .tt-hero-row__body meter::-webkit-meter-optimum-value {
   background: #bf372e;
 }
-.tt-hero-row__body meter.stress-track::-webkit-meter-optimum-value {
-  background: #ddd6c3;
+.stress-track .tt-stress {
+  gap: 1px;
+  margin: 0;
+}
+.stress-track .tt-stress__seg {
+  height: 9px;
+  background: #403d38 center/100% 100% no-repeat;
+  border: 0;
+  border-radius: 0;
+}
+.stress-track .tt-stress__seg--filled {
+  background-color: #e8dec9;
+}
+.tt-hero-row--death-door .tt-hero-row__art {
+  position: relative;
+}
+.tt-hero-row--death-door .death-door {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 1px;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 2px;
+  background: #260600;
+  color: #ffceae;
+  border: 1px solid #b7452e;
+  font:
+    700 12px/1.3 system-ui,
+    sans-serif;
+  white-space: nowrap;
+}
+.death-door > span {
+  width: 15px;
+  height: 15px;
+  background: center/contain no-repeat;
+}
+.tt-hero-row--death-door .life-track::-webkit-meter-bar {
+  background: repeating-linear-gradient(120deg, #290e09 0 3px, #802721 3px 6px);
+}
+.tt-detail__body .death-warning {
+  padding: 6px;
+  border-left: 2px solid #be4432;
+  background: #3a130f;
+  color: #ffd0b4;
 }
 .tt-hero-row__body .loadout-count {
   grid-column: 1/-1;
@@ -935,6 +981,9 @@ button:enabled:active {
   border-color: #bc8947;
 }
 @container (max-width:745px) {
+  .tt-formal-exploration--hub .expedition-prep-center [data-testid="dungeon-pending-choice"] {
+    order: -1;
+  }
   .tt-root--formal .tt-formal-exploration:not(.tt-formal-exploration--hub) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(180px, 38%) minmax(200px, 1fr);
@@ -1009,6 +1058,36 @@ button:enabled:active {
   padding: 1px 2px;
   margin: 0;
   font-size: 11px;
+}
+/* 以整行英雄为定位边界，长状态说明不会撑出行内横向滚动条。 */
+.tt-root--formal .tt-hero-row .sem-badge[data-tooltip] {
+  position: static;
+}
+.tt-root--formal .tt-hero-row .sem-badge[data-tooltip]::after {
+  inset: 2px 3px auto;
+  transform: none;
+  width: auto;
+  max-width: none;
+  white-space: normal;
+  font-size: 12px;
+  line-height: 1.35;
+  padding: 5px 7px;
+}
+@media (max-height: 850px) {
+  .tt-root--formal.tt-root--phase-battle .tt-hero-row__body {
+    row-gap: 1px;
+    line-height: 1.13;
+  }
+  .tt-root--formal.tt-root--phase-battle .tt-hero-row__conditions {
+    gap: 1px 3px;
+  }
+  .tt-root--formal.tt-root--phase-battle .tt-condition-chip {
+    padding-block: 0;
+    line-height: 1.16;
+  }
+  .tt-root--formal.tt-root--phase-battle .tt-hero-row {
+    padding-block: 2px;
+  }
 }
 .tt-root--formal .tt-init--formal,
 .tt-root--formal .tt-dock--formal-battle {
@@ -1296,6 +1375,8 @@ button:enabled:active {
   .tt-root--formal .tt-top__quest-progress strong {
     max-width: 13vw;
   }
+}
+@media (max-width: 940px) {
   .tt-battle-actions[data-active-tab="skills"] fieldset[data-action-group="skills"] {
     display: block;
   }
@@ -1439,9 +1520,9 @@ button:enabled:active {
   background: center/cover no-repeat;
 }
 .campaign-end section {
-  width: min(640px, 96vw);
-  margin: 24px auto;
-  padding: clamp(16px, 3vw, 50px);
+  width: min(780px, 94vw);
+  margin: 18px auto;
+  padding: clamp(16px, 2vw, 34px);
   text-align: center;
   line-height: 1.9;
   background: #110d0ae6;
@@ -1460,14 +1541,79 @@ button:enabled:active {
   letter-spacing: 0.15em;
   margin-bottom: 12px;
 }
+.campaign-end .end-quest {
+  color: #c7b495;
+  font-size: 14px;
+}
 .campaign-end ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr));
+  gap: 12px;
   margin: 16px auto;
-  padding: 14px;
+  padding: 14px 0;
   border-block: 1px solid #664526;
   color: #ebc385;
 }
-.campaign-end button {
-  margin-top: 24px;
+.campaign-end ul li {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 3px;
+  align-items: center;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.campaign-end ul b {
+  font: bold 20px var(--display);
+}
+.campaign-end ul small {
+  font-size: 12px;
+  color: #c4b8a7;
+}
+.campaign-end li strong {
+  color: #ff8e70;
+}
+.campaign-end .hero-figure {
+  display: block;
+  margin: auto;
+  width: auto;
+  max-width: 100%;
+  height: clamp(86px, 17vh, 164px);
+  object-fit: contain;
+}
+.campaign-end [data-fallen="true"] .hero-figure {
+  filter: grayscale(1) brightness(0.64);
+}
+.campaign-end .end-history {
+  margin: auto;
+  background: #0a0908bd;
+  border: 1px solid #463422;
+  padding: 4px 12px;
+  color: #d7c6a4;
+  font-size: 14px;
+  text-align: left;
+}
+.end-history summary {
+  cursor: pointer;
+  color: #e4c784;
+}
+.end-history li {
+  overflow-wrap: anywhere;
+}
+.end-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 20px auto 6px;
+}
+.end-actions button {
+  min-width: 148px;
+  font-size: 16px;
+  padding: 9px 20px;
+}
+.campaign-end .end-note {
+  color: #c9bca8;
+  font-size: 13px;
 }
 .tt-root--formal .rules-drawer,
 .card-inspect-modal {
@@ -1675,6 +1821,15 @@ button:enabled:active {
   font-size: clamp(12px, 1.4cqw, 14px);
   color: #d2c8ba;
 }
+.tt-root--formal .town-map button[data-status="可访问"] {
+  border-color: #a88d54;
+  box-shadow:
+    inset 0 -2px #564023,
+    0 2px 7px #000c;
+}
+.tt-root--formal .town-map button[aria-pressed="true"] {
+  background: linear-gradient(110deg, #70321e, #2c170a);
+}
 .town-map button[data-status="可访问"] span {
   color: #9ee0bb;
 }
@@ -1685,11 +1840,80 @@ button:enabled:active {
   outline: 2px solid #e9b752;
   z-index: 1;
 }
+.town-day-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+  color: #d9cbb4;
+  font-size: 13px;
+}
+.town-day-summary .town-actor {
+  color: #ffdd94;
+}
+.town-services {
+  container-type: inline-size;
+  scroll-margin-block: 14px;
+  outline-offset: 2px;
+}
+.town-services:focus-visible {
+  outline: 1px solid var(--brass);
+}
+.town-services[data-selected="true"] {
+  display: grid;
+  grid-template-columns: minmax(210px, 34%) 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 0;
+  border-block: 1px solid #765331;
+  background: linear-gradient(110deg, #321d11, #17110c 46%, #0c0b09);
+  margin-top: 10px;
+}
 .town-selection {
+  grid-row: 1 / span 2;
+  padding-left: 10px;
   color: #ebc680;
   display: flex;
   align-items: center;
-  gap: 1em;
+  gap: 10px;
+}
+.town-selection h3 {
+  font: bold 20px var(--display);
+  margin: 0;
+}
+.town-selection button {
+  font-size: 13px;
+  padding: 5px 8px;
+  white-space: nowrap;
+}
+.town-selection .town-keeper {
+  flex: 1;
+  height: clamp(110px, 16vh, 182px);
+  background: center bottom / contain no-repeat;
+}
+.tt-root--flat .town-keeper {
+  display: none;
+}
+.town-services[data-selected="true"] > [aria-label="村庄行动"] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  margin: 6px 0;
+}
+.town-services .town-closed {
+  color: #f4c39f;
+}
+.town-services[data-selected="true"] > [aria-label="村庄行动"]:empty {
+  display: none;
+}
+@media (max-width: 940px) {
+  .town-keeper {
+    display: none;
+  }
+  .town-services[data-selected="true"] {
+    grid-template-columns: 145px 1fr;
+    padding-block: 8px;
+  }
+  .town-day-summary {
+    grid-template-columns: 1fr;
+  }
 }
 .town-week .town-event-text {
   font-size: 14px;
@@ -1716,7 +1940,7 @@ button:enabled:active {
     grid-template-columns: 1fr;
     text-align: center;
   }
-  .town-map .campaign-icon {
+  .town-map button .campaign-icon {
     display: none;
   }
 }
@@ -1865,41 +2089,6 @@ button:enabled:active {
   color: var(--gold);
 }
 
-.quest-slots {
-  margin: auto;
-  width: min(590px, 94vw);
-  background: #140f0b;
-  color: #e0cdb3;
-  padding: 24px;
-  border: 1px solid #997042;
-  line-height: 1.7;
-  font-size: 15px;
-}
-.quest-slots::backdrop {
-  background: #050403dc;
-}
-.quest-slots :is(header, div) {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 12px 0;
-}
-.quest-slots > div {
-  padding: 12px;
-  background: #211913;
-  border-left: 2px solid #946a32;
-}
-.quest-slots span {
-  flex: 1;
-}
-.quest-slots :is(b, h2) {
-  font: 22px var(--display);
-  color: #ffd387;
-}
-.tt-root--phase-battle .quest-slots p[role="status"] {
-  position: static;
-}
 @media (max-height: 835px) {
   .town-map {
     min-height: 230px;

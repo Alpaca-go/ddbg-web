@@ -1,19 +1,18 @@
-import { prepareBossObjectiveRoom } from "../../core/bosses/objective-room-entry";
+import {
+  hasUnfinishedObjectiveHere,
+  missingObjectivePotion,
+  readObjectiveRecoveryActions,
+  readObjectiveRecoveryStepLabel,
+} from "./objective-recovery";
 import { basicQuests, readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 import type { ApplyResult, GameState } from "../core/command";
 import type { BattleArea } from "../battle/battle";
 import type { DungeonState } from "./dungeon";
-import { readExpeditionRoomTile } from "./expedition-room-tile";
 import {
-  expeditionRoomCatalogParses,
   expeditionRoomDeckWithoutSetAside,
-  ordinaryRoomCardsInCatalog,
-  ORDINARY_EXPEDITION_ROOM_COUNT,
   readExpeditionRoomRegion,
 } from "./expedition-room-catalog";
-import { createRng } from "../core/rng";
 import { isQuestProvisionId, readObjectiveRecoveryProvision } from "../quest/quest-provisions";
-import { coveSecuredForObjectiveDraw } from "../../cove/quests/set-aside";
 
 const refuse = (state: GameState, message: string): ApplyResult => ({
   state,
@@ -35,18 +34,6 @@ export function readSetAsideRoomCardIds(d: DungeonState): readonly string[] {
   if (quest && "setAsideRoomCardIds" in quest) return quest.setAsideRoomCardIds;
   const single = readSetAsideRoomCardId(d);
   return single ? [single] : [];
-}
-
-export function readObjectiveRecoveryActions(d: DungeonState): number | undefined {
-  const quest = readBasicQuest(d.questDistribution);
-  return quest && "objectiveRecoveryActions" in quest ? quest.objectiveRecoveryActions : undefined;
-}
-
-export function readObjectiveRecoveryStepLabel(d: DungeonState): string {
-  const quest = readBasicQuest(d.questDistribution);
-  return quest && "objectiveRecoveryStepLabel" in quest
-    ? quest.objectiveRecoveryStepLabel
-    : "完成任务目标";
 }
 
 /**
@@ -94,10 +81,18 @@ export function roomCardsForQuest(
   roomCards: NonNullable<DungeonState["roomCards"]>,
   questId: string,
 ): NonNullable<DungeonState["roomCards"]> {
-  const aside = embarkSetAsideRoomCardId(questId);
+  const quest = basicQuests.find((q) => q.id === questId);
+  const aside: readonly string[] =
+    quest && "setAsideRoomCardIds" in quest
+      ? quest.setAsideRoomCardIds
+      : quest && "setAsideRoomCardId" in quest
+        ? [quest.setAsideRoomCardId]
+        : [];
   return {
     ...roomCards,
-    ...(aside && roomCards.deck ? { deck: roomCards.deck.filter((id) => id !== aside) } : {}),
+    ...(aside.length && roomCards.deck
+      ? { deck: roomCards.deck.filter((id) => !aside.includes(id)) }
+      : {}),
     active: null,
   };
 }
@@ -126,96 +121,16 @@ export function allRuinsRoomCardIds(
   return ids;
 }
 
-/** 目标房守卫战使用旁置牌或从八张堆抽顶，不洗回旁置牌。 */
-export function prepareObjectiveRoomBattle(
-  state: GameState,
-  options?: { readonly warrensBossTwoStep?: true },
-): ApplyResult | null {
-  const d = state.dungeon!;
-  const room = d.rooms.find((r) => r.id === d.position);
-  if (room?.kind !== "objective") return null;
-  if (d.faceTheThreatEmbarkPlan?.roomPlacement === "edgeRooms")
-    return prepareBossObjectiveRoom(state, options);
-  const aside = readSetAsideRoomCardIds(d);
-  const c = d.roomCards;
-  const region = readExpeditionRoomRegion(d);
-  if (!c || !expeditionRoomCatalogParses(c.cards, region))
-    return refuse(state, "需要完整地点普通房间目录");
-  if (c.active) return refuse(state, "该房间牌已记录；不能重抽");
-  if (aside.length) {
-    if (!Number.isSafeInteger(d.cursor) || d.cursor < 0)
-      return refuse(state, "随机游标无效，未选择目标房间");
-    const secured =
-      readBasicQuest(d.questDistribution)?.id === "quest:weald:p009"
-        ? (d.wealdSecuredRoomCardIds ?? [])
-        : readBasicQuest(d.questDistribution)?.id === "quest:weald:p001"
-          ? (d.fungalResearchSecuredRoomCardIds ?? [])
-          : [...coveSecuredForObjectiveDraw(d)];
-    if (new Set(secured).size !== secured.length || secured.some((id) => !aside.includes(id)))
-      return refuse(state, "Fungal Research 已取得旁置房间记录无效");
-    const candidates = aside
-      .filter((id) => !secured.includes(id))
-      .map((id) => ordinaryRoomCardsInCatalog(c.cards, region).find((entry) => entry.id === id));
-    if (candidates.some((card) => !card)) return refuse(state, "旁置目标房间牌不在地点目录中");
-    if (!candidates.length) return refuse(state, "Fungal Research 旁置目标房间牌已全部取得");
-    const available = allRuinsRoomCardIds(d);
-    if (
-      available.length !== ORDINARY_EXPEDITION_ROOM_COUNT ||
-      new Set(available).size !== ORDINARY_EXPEDITION_ROOM_COUNT ||
-      available.some(
-        (id) => !ordinaryRoomCardsInCatalog(c.cards, region).some((card) => card.id === id),
-      ) ||
-      (c.deck ?? []).some((id) => aside.includes(id)) ||
-      (c.discard ?? []).some((id) => aside.includes(id))
-    )
-      return refuse(state, "旁置目标房间与普通牌堆不守恒");
-    let cursor = d.cursor,
-      index = 0;
-    if (candidates.length > 1) {
-      const rng = createRng(state.seed);
-      for (let i = 0; i < cursor; i++) rng.next();
-      index = Math.floor(rng.next() * candidates.length);
-      cursor++;
-    }
-    const card = candidates[index]!;
-    const selected = readExpeditionRoomTile(card, d);
-    const blockedReason =
-      selected.status === "matched"
-        ? `${selected.tile.name} 为任务旁置房间；下一步从怪物牌堆抽牌并进入守卫战。房间未清理。`
-        : `${card.name} ${selected.reason}；旁置房间不能替换`;
-    return {
-      state: {
-        ...state,
-        dungeon: {
-          ...d,
-          cursor,
-          roomCards: {
-            ...c,
-            active: {
-              roomId: room.id,
-              cardId: card.id,
-              ...(selected.status === "matched" ? { tileId: selected.tile.id } : {}),
-              blockedReason,
-            },
-          },
-        },
-      },
-      events: [
-        { type: "dungeonUpdated", message: `目标房使用旁置 ${card.name}：${blockedReason}` },
-      ],
-    };
-  }
-  return null;
-}
-
 /** 守卫战胜利后：Dem Bones 等须拾取目标才算清理（任务卡 SPECIAL RULES）。 */
 export function beginDungeonObjectiveRoom(state: GameState): ApplyResult {
   const d = state.dungeon!;
   const room = d.rooms.find((r) => r.id === d.position);
   const recovery = readObjectiveRecoveryActions(d);
   const active = d.roomResolution;
+  // 旧版战后补人可能返回 ready。只允许继续当前房间已经登记的拾取记录。
+  const previouslyJoined = d.phase === "ready" && hasUnfinishedObjectiveHere(d);
   if (
-    d.phase !== "awaitingRoom" ||
+    (d.phase !== "awaitingRoom" && !previouslyJoined) ||
     d.pending ||
     room?.kind !== "objective" ||
     room.cleared ||
@@ -232,17 +147,48 @@ export function beginDungeonObjectiveRoom(state: GameState): ApplyResult {
   if (remaining <= 0) return refuse(state, "目标拾取已完成或状态无效");
   const heroes = d.heroes.filter((h) => !h.dead);
   if (!heroes.length) return refuse(state, "没有存活英雄可拾取目标");
+  const id = `dungeon-objective-recover:${d.decision}`;
+  const pending = missingObjectivePotion(d)
+    ? {
+        id,
+        prompt: "任务药水已用尽，无法净化喷泉。本房保留为未清理，不获得经验。",
+        options: [{ id: "leave-unpurified", label: "返回探索，可全员同意提前回村" }],
+      }
+    : initialObjectiveChoice(d, id, remaining, recovery);
+  return finish(
+    state,
+    { ...d, phase: "awaitingRoom", decision: d.decision + 1, pending },
+    missingObjectivePotion(d) ? pending.prompt : "等待英雄完成任务目标",
+  );
+}
+
+function initialObjectiveChoice(d: DungeonState, id: string, remaining: number, recovery: number) {
+  const heroes = d.heroes.filter((h) => !h.dead);
   const step = readObjectiveRecoveryStepLabel(d);
   const questRef = objectiveRecoveryQuestRef(d);
-  const pending = {
-    id: `dungeon-objective-recover:${d.decision}`,
+  return {
+    id,
     prompt: `目标房 ${d.position}：选择 1 名英雄花费 1 行动${step}（剩余 ${remaining} / ${recovery}，${questRef}）`,
     options: heroes.map((h) => ({
       id: h.id,
       label: `${h.id} 花费 1 行动${step}`,
     })),
   };
-  return finish(state, { ...d, decision: d.decision + 1, pending }, "等待英雄完成任务目标");
+}
+
+/** 仅供核对旧存档中无法支付的英雄选择，当前可操作选项由日志重新计算。 */
+export function previousUnpayableObjective(d: DungeonState) {
+  const recovery = readObjectiveRecoveryActions(d);
+  const remaining = d.roomResolution?.actionsRemaining;
+  if (
+    !recovery ||
+    !remaining ||
+    !d.pending?.id.startsWith("dungeon-objective-recover:") ||
+    d.pending.options[0]?.id !== "leave-unpurified" ||
+    !missingObjectivePotion(d)
+  )
+    return;
+  return initialObjectiveChoice(d, d.pending.id, remaining, recovery);
 }
 
 export function chooseObjectiveRecovery(
@@ -264,6 +210,20 @@ export function chooseObjectiveRecovery(
     active.roomId !== d.position
   )
     return refuse(state, "目标拾取选择无效或已过期");
+  if (
+    command.optionId === "leave-unpurified" &&
+    pending.options.some((o) => o.id === command.optionId) &&
+    hasUnfinishedObjectiveHere(d) &&
+    missingObjectivePotion(d)
+  ) {
+    const { roomResolution: _unpaid, ...rest } = d;
+    void _unpaid;
+    return finish(
+      state,
+      { ...rest, phase: "ready", pending: null },
+      "本房未净化，不获得经验。可在掷探索骰前全员同意离开地牢。",
+    );
+  }
   const hero = d.heroes.find((h) => h.id === command.optionId);
   if (!hero || hero.dead) return refuse(state, "英雄无效或已死亡");
   const remaining = (active.actionsRemaining ?? 0) - 1;

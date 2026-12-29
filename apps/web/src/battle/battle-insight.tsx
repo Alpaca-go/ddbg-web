@@ -1,4 +1,6 @@
+import { hasBossAbilities } from "@ddbg/engine";
 import { useState } from "react";
+import { art } from "../card-art/private-art";
 import type { BattleState, heroSkillForecast } from "@ddbg/engine";
 import { heroName } from "../shared/hero-name";
 import { formatStatusStack } from "../tabletop/tabletop-detail-status";
@@ -31,8 +33,8 @@ export function TokenFace({ e, fallback }: { e: Entity; fallback: string }) {
   const card = e.monsterCardId && lookupPrintMonsterFace(e.monsterCardId);
   const standee = e.hero && lookupHeroStandeeArt(e.hero);
   const portrait =
-    e.hero && e.hero !== "SHIELDBREAKER"
-      ? "/campaign-art/portrait" + e.hero.toLowerCase().replace(/[^a-z]/g, "") + ".png"
+    art.campaign && e.hero && e.hero !== "SHIELDBREAKER"
+      ? "/campaign-art/portrait" + e.hero.toLowerCase().replace(/[^a-z]/g, "") + ".png?thumb=icon"
       : undefined;
   const print = card
     ? cachedPrintMonsterUrl(card)
@@ -133,11 +135,26 @@ const encounters: Record<string, string> = {
   "room_tile:warrens:11": "血肉 · 多个部位共享生命",
   "room_tile:warrens:12": "沃尔夫 · 关注路障与炸药桶",
 };
+export function bossVitals(battle: BattleState) {
+  const pools = new Set<string>();
+  return battle.entities
+    .filter((e) => {
+      if (e.side !== "monster" || !hasBossAbilities(e.monsterCardId)) return false;
+      if (!e.oneBodyPoolId) return true;
+      if (pools.has(e.oneBodyPoolId)) return false;
+      pools.add(e.oneBodyPoolId);
+      return true;
+    })
+    .map((e) => ({ entity: e, ...vitality(e, battle) }));
+}
+
 export function BossWatch({
   room,
   battle: b,
   phase,
+  name,
 }: {
+  name: (e: Entity) => string;
   room: string | undefined;
   battle: BattleState;
   phase: { current: number; total: number } | undefined;
@@ -150,9 +167,6 @@ export function BossWatch({
     b.pounderFire && "火炮待发",
     b.vvulfBarrelAreaId && "炸药桶 · " + b.vvulfBarrelAreaId,
     b.woodenPews?.length && "木长椅 · " + b.woodenPews.map((p) => p.areaId).join(" / "),
-    ...Object.values(b.oneBodyPools ?? {}).map(
-      (p) => "共享生命 " + Math.max(0, p.life - p.wounds) + "/" + p.life,
-    ),
     b.impendingDoomDie !== undefined && "末日骰 " + b.impendingDoomDie,
     ...[
       b.prophetActionsThisRound,
@@ -167,7 +181,18 @@ export function BossWatch({
   return (
     <aside className="boss-watch" aria-label="首领动态">
       <b>{title}</b>
-      {details.length > 0 && <span>{details.join(" ")}</span>}
+      {details.length > 0 && <span>{details.join(" · ")}</span>}
+      <div className="boss-vitals">
+        {bossVitals(b).map(({ entity: e, text, percent }) => (
+          <div key={e.id}>
+            <strong>{e.oneBodyPoolId ? "共享生命" : name(e)}</strong>
+            <div className="boss-meter" aria-hidden="true">
+              {percent !== undefined && <i style={{ width: percent + "%" }} />}
+            </div>
+            <strong>{text}</strong>
+          </div>
+        ))}
+      </div>
     </aside>
   );
 }

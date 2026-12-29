@@ -4,7 +4,7 @@ import {
   FACE_THE_THREAT_QUEST_ID,
   resolveBossScriptIdForQuest,
 } from "../../core/bosses/quest-bridge";
-import { ensureCampaignBossScriptsRegistered } from "../../shared/core/registry";
+import { ensureBossScriptsForPacks } from "../../shared/core/boss-registration";
 import { getBossScript } from "../../core/bosses/registry";
 import { createBattleState, rejectBattleCommand } from "../../shared/battle/battle";
 import { monsterShuffleResist } from "../../shared/core/monster-defence";
@@ -129,7 +129,7 @@ function coveBossObjectiveMatches(
     return false;
   const room = d.rooms.find((entry) => entry.id === d.position);
   const plan = d.faceTheThreatEmbarkPlan;
-  ensureCampaignBossScriptsRegistered(d.contentPacks);
+  ensureBossScriptsForPacks(d.contentPacks);
   const script = resolveBossScriptIdForQuest(FACE_THE_THREAT_QUEST_ID, d);
   const entry = script ? getBossScript(script)?.combatEntry : undefined;
   return (

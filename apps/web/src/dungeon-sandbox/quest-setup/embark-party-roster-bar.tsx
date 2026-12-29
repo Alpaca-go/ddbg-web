@@ -5,28 +5,10 @@ import {
   type EmbarkRosterSlotIndex,
 } from "../../../../../packages/engine/src/shared/hamlet/embark-roster-slots";
 import type { FormalHeroName } from "@ddbg/engine";
-import { HeroFigure } from "../../card-art/campaign-art";
-import {
-  heroHasPortraitRoster,
-  heroPortraitRosterUrl,
-} from "../../card-art/resolve-hero-portrait-roster-art";
+import { HeroPortrait } from "../../card-art/hero-portrait";
 import { stanceLabels } from "./formal-party";
 
 const DRAG_SEAT = "application/x-ddbg-embark-roster-seat";
-
-function Portrait({ name }: { name: FormalHeroName }) {
-  const [failed, setFailed] = useState(false);
-  return heroHasPortraitRoster(name) && !failed ? (
-    <img
-      src={heroPortraitRosterUrl(name)}
-      alt=""
-      draggable={false}
-      onError={() => setFailed(true)}
-    />
-  ) : (
-    <HeroFigure name={name} />
-  );
-}
 
 export function EmbarkPartyRosterBar({
   partyNames,
@@ -101,7 +83,7 @@ export function EmbarkPartyRosterBar({
                 onDragEnd={() => setTarget(null)}
                 onClick={() => (selected === null ? select(seat) : move(selected, slot))}
               >
-                <Portrait key={name} name={name} />
+                <HeroPortrait key={name} name={name} />
                 <span>
                   席 {seat + 1}
                   <br />

@@ -19,6 +19,7 @@ export function HeroSkillCardFace({
   size = "md",
   selected = false,
   onSelect,
+  shortcut,
   disabled = false,
   face = "front",
 }: {
@@ -27,6 +28,7 @@ export function HeroSkillCardFace({
   readonly size?: Size;
   readonly selected?: boolean;
   readonly onSelect?: () => void;
+  readonly shortcut?: string | undefined;
   readonly disabled?: boolean;
   readonly face?: "front" | "back";
 }) {
@@ -72,12 +74,16 @@ export function HeroSkillCardFace({
         data-testid={`card-face-${skillId}`}
         data-card-art={failed ? "placeholder" : "print"}
         aria-pressed={selected}
+        aria-keyshortcuts={disabled ? undefined : shortcut}
         aria-label={caption}
         disabled={disabled}
         onClick={onSelect}
       >
         {body}
-        <span className="card-face__caption">{caption}</span>
+        <span className="card-face__caption">
+          {shortcut && <kbd aria-hidden="true">{shortcut}</kbd>}
+          {caption}
+        </span>
       </button>
     );
   }

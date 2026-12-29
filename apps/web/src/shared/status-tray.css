@@ -1,0 +1,44 @@
+.effect-tray {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.effect-symbol {
+  display: inline-block;
+  object-fit: contain;
+  width: 19px;
+  height: 19px;
+  vertical-align: middle;
+}
+
+.effect-tray .effect-label {
+  font-size: 11px;
+}
+
+.effect-tray .tt-condition-chip small,
+.more-effects {
+  font: 600 11px/1 system-ui;
+  color: #efd3a6;
+}
+
+.effect-label::before {
+  content: attr(data-label);
+}
+
+.tt-detail__status-list .effect-symbol {
+  margin-right: 4px;
+}
+
+.tt-root--formal .effect-tray .tt-condition-chip {
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.tt-detail__status-list .effect-symbol {
+  vertical-align: middle;
+}

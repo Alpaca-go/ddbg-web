@@ -23,7 +23,7 @@ export function CurioRowItem({
     : `待确认（${row.reason}）`;
 
   return (
-    <li className="curio-row-item">
+    <li className="curio-row-item" data-protected={torchProtected}>
       <span className="curio-row-item__printed">
         <SemanticTextLine text={row.printed} />
       </span>

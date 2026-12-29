@@ -100,6 +100,7 @@ export function TabletopFormalShell({
   readonly children: ReactNode;
 }) {
   const storeGame = useDungeonStore((s) => s.game);
+  const send = useDungeonStore((s) => s.dispatch);
   const [battleActionHost, setBattleActionHost] = useState<HTMLDivElement | null>(null);
   const beforeEmbark = Boolean(preEmbarkPhase);
   const engineGame: GameState | null = beforeEmbark ? null : storeGame;
@@ -152,7 +153,7 @@ export function TabletopFormalShell({
       if (questPatch) {
         merged = { ...merged, quest: { ...merged.quest, ...questPatch } };
       }
-      const gold = engineGame.dungeon?.gold;
+      const gold = engineGame.battle?.loot?.gold ?? engineGame.dungeon?.gold;
       if (gold !== undefined) {
         merged = { ...merged, battle: { ...merged.battle, gold } };
       }
@@ -237,7 +238,7 @@ export function TabletopFormalShell({
       if (
         event.key === "Escape" &&
         !event.defaultPrevented &&
-        !document.querySelector("dialog:modal")
+        !document.querySelector('dialog:modal,[data-testid="card-inspect-modal"]')
       ) {
         event.preventDefault();
         closeDetail();
@@ -250,8 +251,8 @@ export function TabletopFormalShell({
   const storeEvents = useDungeonStore((s) => (s.eventLog.length ? s.eventLog : s.events));
 
   const formalUiApi = useMemo(
-    () => ({ selectBattleEntity, selectRoomCard, selectRoomNode, battleActionHost }),
-    [selectBattleEntity, selectRoomCard, selectRoomNode, battleActionHost],
+    () => ({ selectBattleEntity, selectRoomCard, selectRoomNode, selectQuest, battleActionHost }),
+    [selectBattleEntity, selectRoomCard, selectRoomNode, selectQuest, battleActionHost],
   );
 
   const explorationObjective =
@@ -261,7 +262,7 @@ export function TabletopFormalShell({
 
   const formalResources = useMemo(() => {
     const base = {
-      gold: engineGame?.dungeon?.gold,
+      gold: engineGame?.battle?.loot?.gold ?? engineGame?.dungeon?.gold,
       light: engineGame?.battle?.light ?? engineGame?.dungeon?.explorationSetup?.light,
       round: engineGame?.battle?.encounter?.round,
       stagecoachXp: engineGame?.dungeon?.stagecoachXp,
@@ -269,7 +270,13 @@ export function TabletopFormalShell({
     if (flowPhase !== "dungeonExploration" || !engineGame?.dungeon) return base;
     const d = engineGame.dungeon;
     const firewood = d.darkest?.excavation?.originalRest ?? d.rest;
-    const firewoodLabel = firewood ? (firewood.used ? "柴火已弃" : "柴火可用") : undefined;
+    const firewoodLabel = firewood
+      ? firewood.used
+        ? "已弃"
+        : d.darkest?.excavation
+          ? "挖掘中"
+          : "可用"
+      : undefined;
     const provisionCount = d.explorationSetup?.provisions.length;
     return {
       ...base,
@@ -338,6 +345,15 @@ export function TabletopFormalShell({
         <TabletopDetailPanel
           collapsible
           onClose={closeDetail}
+          onCommand={
+            engineGame
+              ? (command) => {
+                  if (useDungeonStore.getState().game !== engineGame) return;
+                  send(command);
+                  if (command.type === "useCoreTrinket") closeDetail();
+                }
+              : undefined
+          }
           detailCaption={plan.detail}
           kind={state.ui.detailTargetKind}
           targetId={detailOpen ? state.ui.detailTargetId : null}

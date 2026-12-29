@@ -1,16 +1,19 @@
 import { create } from "zustand";
-import { applyCommand, readRevealedInitiative } from "@ddbg/engine";
+import { applyCommand, readRevealedInitiative, QUEST_EVENT_LOG_LIMIT } from "@ddbg/engine";
 import type { QuestStart, Command, GameEvent, GameState, DungeonState } from "@ddbg/engine";
 import type { DungeonLayout } from "../../../../packages/data/src/shared/quests/dungeon-layout";
-import { loadQuestSave } from "@ddbg/engine";
+import type { loadQuestSave } from "@ddbg/engine";
+import type { SaveMark, SaveTarget } from "./save/save-mark";
 import { setup } from "./fixture-setup";
 import type { Fixture } from "./fixture-types";
 
 import { campaignCommand } from "./campaign-command";
 
-const MAX_DUNGEON_EVENT_LOG = 200;
-
 export const useDungeonStore = create<{
+  session: number;
+  saveMark: SaveMark | null;
+  backupStep: number | null;
+  backupWarning: string;
   game: GameState;
   page: number;
   fixture: Fixture;
@@ -22,12 +25,16 @@ export const useDungeonStore = create<{
   questStart: QuestStart | null;
   dispatch: (command: Command) => void;
   beginTask: (game: GameState, start: QuestStart) => void;
-  restoreTask: (loaded: ReturnType<typeof loadQuestSave>) => void;
+  restoreTask: (loaded: ReturnType<typeof loadQuestSave>, source: SaveTarget) => void;
   reset: (mode: DungeonState["mode"]) => void;
   select: (page: number, fixture: Fixture) => void;
 }>((set) => ({
   // 当前房间为导航就绪的测试注入点；没有通过走廊，也没有获得奖励。
   ...setup("standard"),
+  session: 0,
+  backupStep: null,
+  backupWarning: "",
+  saveMark: null,
   eventLog: [],
   questStart: null,
   revealedInitiative: [],
@@ -39,7 +46,7 @@ export const useDungeonStore = create<{
         return {
           game: result.state,
           events: result.events,
-          eventLog: [...s.eventLog, ...result.events].slice(-MAX_DUNGEON_EVENT_LOG),
+          eventLog: [...s.eventLog, ...result.events].slice(-QUEST_EVENT_LOG_LIMIT),
           revealedInitiative: result.state.battle?.encounter
             ? readRevealedInitiative(s.revealedInitiative, result.events)
             : [],
@@ -53,14 +60,18 @@ export const useDungeonStore = create<{
         return {
           game: s.game,
           events: [refused],
-          eventLog: [...s.eventLog, refused].slice(-MAX_DUNGEON_EVENT_LOG),
+          eventLog: [...s.eventLog, refused].slice(-QUEST_EVENT_LOG_LIMIT),
           revealedInitiative: s.revealedInitiative,
           commands: s.commands,
         };
       }
     }),
   beginTask: (game, questStart) =>
-    set({
+    set((s) => ({
+      session: s.session + 1,
+      backupStep: null,
+      backupWarning: "",
+      saveMark: null,
       game,
       questStart,
       page: 1,
@@ -70,22 +81,29 @@ export const useDungeonStore = create<{
       eventLog: [],
       revealedInitiative: [],
       commands: [],
-    }),
-  restoreTask: (loaded) =>
-    set({
+    })),
+  restoreTask: (loaded, source) =>
+    set((s) => ({
+      session: s.session + 1,
+      backupStep: null,
+      backupWarning: "",
+      saveMark: { target: source, action: "load", step: loaded.commands.length },
       game: loaded.game,
       questStart: loaded.start,
       commands: loaded.commands,
       events: loaded.events,
-      eventLog: loaded.events.slice(-MAX_DUNGEON_EVENT_LOG),
+      eventLog: loaded.eventLog,
       revealedInitiative: loaded.revealedInitiative,
       page: 1,
       fixture: "neutral",
       preview: null,
-    }),
+    })),
   reset: (mode) =>
     set((s) => ({
       ...setup(mode, s.page, s.fixture),
+      backupStep: null,
+      backupWarning: "",
+      saveMark: null,
       eventLog: [],
       questStart: null,
       revealedInitiative: [],
@@ -93,6 +111,9 @@ export const useDungeonStore = create<{
   select: (page, fixture) =>
     set((s) => ({
       ...setup(s.game.dungeon!.mode, page, fixture),
+      backupStep: null,
+      backupWarning: "",
+      saveMark: null,
       eventLog: [],
       questStart: null,
       revealedInitiative: [],

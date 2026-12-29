@@ -3,11 +3,11 @@ import {
   MAGGOT_MONSTER_ID,
   coreOrdinaryMonsterHeader,
 } from "../../../../data/src/core/monsters/ordinary-monster-headers";
-import { verifiedMonsterProtection } from "../../../../data/src/core/monsters/verified-monster-protection.build";
+import approved from "../../../../data/src/core/monsters/approved-monster-catalog";
 import type { GameState } from "../../shared/core/command";
 
 const maggotLife = coreOrdinaryMonsterHeader(MAGGOT_MONSTER_ID)!.life;
-const boneDefenderProtection = verifiedMonsterProtection.find(
+const boneDefenderProtection = approved.verifiedMonsterProtection.find(
   ({ id }) => id === BONE_DEFENDER_MONSTER_ID,
 )!.value;
 const historicalMaggotLife = 1;

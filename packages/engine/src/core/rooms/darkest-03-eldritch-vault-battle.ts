@@ -1,7 +1,6 @@
 import { rejectBattleCommand } from "../../shared/battle/battle";
 import type { ApplyResult, GameEvent, GameState } from "../../shared/core/command";
-import trinketFile from "../../../../data/normalized/corebox/trinket.json";
-import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
+import { coreTrinkets } from "../../../../data/src/core/trinkets/trinket-catalog";
 import { createRng } from "../../shared/core/rng";
 import {
   discardHeldTrinket,
@@ -11,11 +10,9 @@ import {
   withTrinketLevelPartition,
 } from "../../shared/trinkets/trinket-acquisition";
 import { triggerBattlePassive } from "../../shared/battle/battle-passive";
-import { payRoomTrinketCost } from "../../shared/battle/battle-trinket";
+import { payRoomTrinketCost } from "../../shared/battle/room-trinket-cost";
 import { pressureCasualties, resolveBattlePressure } from "../../shared/core/pressure";
 import { endAfterCasualties, finishTurn, removeCasualties } from "../../shared/dungeon/encounter";
-
-const trinketCatalog = () => normalizedTrinketFileSchema.parse(trinketFile).cards;
 
 const heroesInPlay = (state: GameState) => {
   const battle = state.battle!;
@@ -96,7 +93,7 @@ export function beginEldritchVault(state: GameState, actorId: string): ApplyResu
   if (liveActor.dead)
     return endAfterCasualties(paid) ?? finishTurn(paid.state, actorId, paid.events);
 
-  const prepared = withTrinketLevelPartition(b.trinkets!, 3, trinketCatalog());
+  const prepared = withTrinketLevelPartition(b.trinkets!, 3, coreTrinkets);
   const heroes = heroesInPlay(paid.state);
   const problem = trinketPoolProblem(prepared, heroes);
   if (problem || prepared.incoming)

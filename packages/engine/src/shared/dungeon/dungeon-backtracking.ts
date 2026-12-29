@@ -8,17 +8,8 @@ const refuse = (state: GameState, message: string): ApplyResult => ({
   events: [{ type: "commandRefused", message }],
 });
 
-/** 每条已走过的边独立收费，含起点、灰点与岔路换边。 */
-export function applyDungeonBacktracking(
-  state: GameState,
-  command:
-    | DungeonCommand
-    | { readonly type: "resolveChoice"; readonly choiceId: string; readonly optionId: string },
-): ApplyResult {
-  const d = state.dungeon!;
-  if (d.phase !== "ready" || d.heroes.some((h) => h.dead))
-    return refuse(state, "先完成当前结算 / 英雄替换，才能原路返回");
-  const routes = d.layout.edges
+export function backtrackDestinations(d: NonNullable<GameState["dungeon"]>) {
+  return d.layout.edges
     .flatMap(([a, b]) => (a === d.position ? [b] : b === d.position ? [a] : []))
     .filter(
       (id) =>
@@ -29,6 +20,18 @@ export function applyDungeonBacktracking(
           ([a, b]) => (a === d.position && b === id) || (b === d.position && a === id),
         ),
     );
+}
+/** 每条已走过的边独立收费，含起点、灰点与岔路换边。 */
+export function applyDungeonBacktracking(
+  state: GameState,
+  command:
+    | DungeonCommand
+    | { readonly type: "resolveChoice"; readonly choiceId: string; readonly optionId: string },
+): ApplyResult {
+  const d = state.dungeon!;
+  if (d.phase !== "ready" || d.heroes.some((h) => h.dead))
+    return refuse(state, "先完成当前结算 / 英雄替换，才能原路返回");
+  const routes = backtrackDestinations(d);
   if (command.type === "beginDungeonBacktrack") {
     if (d.pending) return refuse(state, "请先完成待选决定");
     if (!routes.length) return refuse(state, "没有已走过的相邻边可原路返回");

@@ -1,4 +1,4 @@
-import { rejectBattleCommand } from "./battle";
+import { rejectBattleCommand } from "./reject-battle-command";
 import { triggerBattlePassive } from "./battle-passive";
 import { applyBattleSkillStatuses } from "./battle-skill-status";
 import type { ApplyResult } from "../core/command";

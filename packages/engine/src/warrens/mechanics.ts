@@ -1,6 +1,6 @@
 import type { GameState } from "../shared/core/command";
 import type { WarrensRoomTile } from "../../../data/src/warrens/tiles/room-tile-geometry";
-import { withTeleporterAdjacency } from "../core/rooms/darkest-06-teleporters-battle";
+import { withTeleporterAdjacency } from "../shared/battle/teleporter-adjacency";
 import type { BattleArea } from "../shared/battle/battle";
 
 export function warrensPackSelected(packs: readonly string[] | undefined): boolean {

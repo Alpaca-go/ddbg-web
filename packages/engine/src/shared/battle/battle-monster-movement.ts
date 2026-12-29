@@ -1,4 +1,4 @@
-import { finishMonsterSelfAfterMove } from "./battle-monster-action";
+import { finishMonsterSelfAfterMove } from "./battle-monster-self";
 import {
   applyPackMonsterSpeedModifiers,
   readPackMonsterMovementGoal,
@@ -22,6 +22,7 @@ import type { ApplyResult, GameState } from "../core/command";
 import { applyEncounterCommand } from "../dungeon/encounter";
 import { readPrintedRange, readPrintedTargets } from "../../core/heroes/hero-skill";
 import { readMonsterAttackView, resolveMonsterSkill } from "../core/monster-skill";
+import { rejectDisplacement } from "./reject-battle-command";
 import { isSmallMonster } from "./battle-small";
 import { clearAncestorConditions } from "../../core/rooms/ruins-07-tomb-of-ancestor-battle";
 import {
@@ -274,16 +275,16 @@ export function moveMonsterToRange(
       adjacent.some((area) => !area || !Number.isSafeInteger(area.capacity) || area.capacity! < 0)
     )
       return rejectBattleCommand(state, "挤出相邻区域缺少已核实容量");
-    const candidates = living
-      .filter(
-        (entity) =>
-          entity.areaId === to &&
-          entity.id !== target.id &&
-          (actor.stanceSlots === 2 ||
-            (!isSmallMonster(battle, actor) && isSmallMonster(battle, entity))) &&
-          occupancy(to) + actor.stanceSlots! - slots(entity) <=
-            destination.capacity! + (actor.stanceSlots === 2 ? 1 : 0),
-      )
+    const eligible = living.filter(
+      (entity) =>
+        entity.areaId === to &&
+        entity.id !== target.id &&
+        (actor.stanceSlots === 2 ||
+          (!isSmallMonster(battle, actor) && isSmallMonster(battle, entity))) &&
+        occupancy(to) + actor.stanceSlots! - slots(entity) <=
+          destination.capacity! + (actor.stanceSlots === 2 ? 1 : 0),
+    );
+    const candidates = eligible
       .flatMap((entity) =>
         adjacent
           .filter(
@@ -295,7 +296,15 @@ export function moveMonsterToRange(
       )
       .sort((a, b) => compareCodeUnits(a.id, b.id));
     if (!candidates.length)
-      return rejectBattleCommand(state, "挤出角色没有合法相邻去处；保留移动、RNG 与回合");
+      return rejectDisplacement(
+        state,
+        to,
+        eligible.length
+          ? "noDestination"
+          : target.areaId === to && !living.some((e) => e.areaId === to && e.id !== target.id)
+            ? "targetOnly"
+            : "noCandidate",
+      );
     if (
       chosenDisplacement !== undefined &&
       !candidates.some((candidate) => candidate.id === chosenDisplacement)

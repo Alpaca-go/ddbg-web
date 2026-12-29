@@ -18,11 +18,8 @@ import { QUIRK_NAMES } from "../../../src/shared/core/passive";
 import type { ResolveCard } from "../../../src/shared/core/pressure";
 const distribution = questDistributionById("quest:p001");
 
-const stats = normalizedHeroStatFileSchema
-  .parse(statData)
-  .cards.filter(
-    (s) => s.level === 1 && ["CRUSADER", "HELLION", "HIGHWAYMAN", "VESTAL"].includes(s.name),
-  ) as DungeonBattleCatalog["heroStats"];
+const stats = normalizedHeroStatFileSchema.parse(statData)
+  .cards as DungeonBattleCatalog["heroStats"];
 const quirk = (name: (typeof QUIRK_NAMES)[number]) =>
   `quirk:p${String(QUIRK_NAMES.indexOf(name) + 1).padStart(3, "0")}`;
 function seedFor(roll: number, next?: number): number {
@@ -108,6 +105,25 @@ function ok(r: ApplyResult): DungeonState {
   expect(conditionPoolProblem(r.state.dungeon!.conditions!, r.state.dungeon!.heroes)).toBeNull();
   return r.state.dungeon!;
 }
+it("全部十八名英雄的三个等级均能按正式属性承受陷阱，身份不符仍拒绝", () => {
+  expect(stats).toHaveLength(54);
+  for (const stat of stats) {
+    const s = scene(3, { heroStatId: stat.id, life: stat.life, level: stat.level });
+    expect(ok(attack(s)).heroes[0]!.wounds, stat.id).toBe(3 <= 7 - stat.dodge! ? 2 : 0);
+  }
+  const base = scene();
+  const forged = {
+    ...base,
+    dungeon: {
+      ...base.dungeon!,
+      battleCatalog: {
+        ...base.dungeon!.battleCatalog!,
+        heroStats: stats.map((stat) => ({ ...stat, rawId: "unrecognized" })),
+      },
+    },
+  };
+  expect(attack(forged).state).toBe(forged);
+});
 it.each([1, 2, 3])("G-06：DL%d 的十个骰面，固定 Acc8 / Crit2，光照5 Dodge+1且只影响自己", (dl) => {
   for (let roll = 1; roll <= 10; roll++) {
     const s = scene(roll, {}, dl),

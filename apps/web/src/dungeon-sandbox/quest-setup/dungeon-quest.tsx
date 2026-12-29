@@ -1,6 +1,6 @@
 import { PartyTactics } from "./party-tactics";
 import { heroTitles } from "../../shared/hero-name";
-import { lazy, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   embarkRosterSlotIndexForStance,
   moveEmbarkRosterSeatToSlot,
@@ -12,10 +12,12 @@ import { FormalFrame, FormalCenter, useFormalTools } from "../../tabletop/formal
 import { TabletopTopBar } from "../../tabletop/sections/tabletop-top-bar";
 import { createFormalDisplayState } from "../../tabletop/phase/formal-display-state";
 import { QUEST_SETUP_STEP } from "../../tabletop/phase/flow-phase";
-import type { ExpeditionPlan, QuestExpedition } from "./quest-expedition";
+import type { ExpeditionPlan } from "./quest-expedition";
+import { clearDraft, readDraft, reloadWithDraft } from "./embark-recovery";
 import { EmbarkPartyRosterBar } from "./embark-party-roster-bar";
 import { EmbarkSkillIconPicker } from "./embark-skill-icon-picker";
 import { QuestSaveControls } from "../save/quest-save-controls";
+import type { SaveTarget } from "../save/save-mark";
 import { sceneArt, CampaignIcon } from "../../card-art/campaign-art";
 import { EmbarkHeroToken } from "./embark-hero-picker";
 import "./embark.css";
@@ -33,36 +35,25 @@ import {
 const { contentPacks: CONTENT_PACKS } = roster;
 const setup = createFormalDisplayState();
 
-const DungeonSandbox = lazy(() =>
-  import("../dungeon-sandbox").then(({ DungeonSandbox }) => ({ default: DungeonSandbox })),
-);
-
 export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
+  const [entry, setEntry] = useState<typeof import("../campaign-entry") | null>(null);
   const [started, setStarted] = useState(false);
-  return started ? (
-    <DungeonSandbox formal />
-  ) : (
-    <QuestSetup sandbox={sandbox} onStart={() => setStarted(true)} />
-  );
-}
-
-function QuestSetup({ sandbox, onStart }: { sandbox: boolean; onStart: () => void }) {
-  const [Expedition, setExpedition] = useState<typeof QuestExpedition | null>(null);
-  const [plan, setPlan] = useState<ExpeditionPlan | null>(null);
+  const [draft] = useState(readDraft);
+  useEffect(clearDraft, []);
+  const [plan, setPlan] = useState<ExpeditionPlan | null>(draft?.plan ?? null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [mode, setMode] = useState<DungeonState["mode"]>("standard");
-  const [contentPacks, setContentPacks] = useState<ContentPackId[]>(["core"]);
-  const tools = useFormalTools();
-  const [party, setParty] = useState<QuestParty>(() =>
-    defaultPartyNames.map((name, index) => formalPartySlot(name, index)),
+  const [mode, setMode] = useState<DungeonState["mode"]>(draft?.mode ?? "standard");
+  const [contentPacks, setContentPacks] = useState<ContentPackId[]>(
+    draft?.contentPacks ?? ["core"],
   );
-  const [skillsConfirmedBySeat, setSkillsConfirmedBySeat] = useState(() => [
-    false,
-    false,
-    false,
-    false,
-  ]);
+  const tools = useFormalTools();
+  const [party, setParty] = useState<QuestParty>(
+    () => draft?.party ?? defaultPartyNames.map((name, index) => formalPartySlot(name, index)),
+  );
+  const [skillsConfirmedBySeat, setSkillsConfirmedBySeat] = useState(
+    () => draft?.skillsConfirmedBySeat ?? [false, false, false, false],
+  );
   const [focusSeat, focus] = useState<number | null>(null);
   const [pickedSeat, pick] = useState<number | null>(null);
   const rosterSlotBySeat = party.map((hero) => embarkRosterSlotIndexForStance(hero.stance));
@@ -73,27 +64,41 @@ function QuestSetup({ sandbox, onStart }: { sandbox: boolean; onStart: () => voi
     const next = moveEmbarkRosterSeatToSlot(rosterSlotBySeat, fromSeat, toSlot);
     setParty((partyState) => applyRosterSlotsToParty(partyState, next));
   };
-  const restore = async (json: string) => {
-    const { restoreQuest } = await import("../save/quest-save-runtime");
-    const loaded = restoreQuest(json);
-    if (loaded) onStart();
+  const loadEntry = async () => {
+    try {
+      return await import("../campaign-entry");
+    } catch {
+      setError("战役加载失败，请在恢复网络后重新加载。");
+      return null;
+    }
+  };
+  const restore = async (json: string, source: SaveTarget) => {
+    const campaign = entry ?? (await loadEntry());
+    if (!campaign) throw new Error("读档模块加载失败，当前编队已保留。");
+    const loaded = await campaign.restoreQuest(json, source);
+    if (loaded) {
+      setEntry(campaign);
+      setStarted(true);
+    }
     return loaded;
   };
   const prepare = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const { QuestExpedition } = await import("./quest-expedition");
-      setExpedition(() => QuestExpedition);
-    } catch {
-      setError("出征准备加载失败，请重试。");
-    } finally {
-      setLoading(false);
+    if (error) {
+      try {
+        reloadWithDraft({ party, mode, skillsConfirmedBySeat, contentPacks, plan });
+      } catch {
+        setError("浏览器无法暂存编队，已取消刷新。");
+      }
+      return;
     }
+    setLoading(true);
+    setEntry(await loadEntry());
+    setLoading(false);
   };
-  if (Expedition)
+  if (entry && started) return <entry.CampaignSession sandbox={sandbox} />;
+  if (entry)
     return (
-      <Expedition
+      <entry.QuestExpedition
         sandbox={sandbox}
         mode={mode}
         contentPacks={contentPacks}
@@ -103,21 +108,16 @@ function QuestSetup({ sandbox, onStart }: { sandbox: boolean; onStart: () => voi
         plan={plan}
         onBack={(next) => {
           setPlan(next);
-          setExpedition(null);
+          setEntry(null);
         }}
-        onStart={onStart}
+        onStart={() => setStarted(true)}
         restore={restore}
       />
     );
 
-  const stygianLocations = CONTENT_PACKS.filter(
-    (p) => p.id !== "core" && contentPacks.includes(p.id),
-  ).map((p) => p.name);
   const stygianHint =
     "Stygian：起始 0 金，自有 Boss Abilities 的角色（含 Cauldron）技能 +1 Crit。核心 17 张普通房间使用 Stygian 卡。" +
-    (stygianLocations.length
-      ? `${stygianLocations.join("、")} 各替换九张普通房，Boss 房不替换。`
-      : "");
+    (contentPacks.some((id) => id !== "core") ? "所选扩展各替换九张普通房，Boss 房不替换。" : "");
   const incomplete = partyNames.filter((_, i) => party[i]!.skillIds.length !== 3);
   const fits = party.map((hero, i) => stanceFit(partyNames[i]!, hero.skillIds, hero.stance));
   const warnings = fits.flatMap((fit, i) =>
@@ -148,14 +148,14 @@ function QuestSetup({ sandbox, onStart }: { sandbox: boolean; onStart: () => voi
         <main className="muster" aria-busy={loading}>
           <header className="muster-heading">
             <h1>{sandbox ? "自由选关 · 建队" : "开局建队"}</h1>
-            <p>点击立牌换人，每人选 3 项技能。锁定后仍可调位，自动站位可单独使用。</p>
+            <p>点立牌换人，每人选 3 项技能。姿态下方显示可用技能数，点姿态可换位。</p>
           </header>
           <form
             id="muster-form"
             inert={loading}
             onSubmit={(event) => {
               event.preventDefault();
-              if (!incomplete.length && !loading) void prepare();
+              if ((error || !incomplete.length) && !loading) void prepare();
             }}
           >
             <div className="embark-party-grid" data-testid="embark-party-grid">
@@ -206,7 +206,12 @@ function QuestSetup({ sandbox, onStart }: { sandbox: boolean; onStart: () => voi
                           skills={formalHeroLevel1Skills(name)}
                           selectedSkillIds={hero.skillIds}
                           skillsConfirmed={locked}
-                          usable={fits[index]!.count}
+                          stance={hero.stance}
+                          counts={fits[index]!.counts}
+                          onMove={(stance) => {
+                            pick(null);
+                            moveRosterSeat(index, embarkRosterSlotIndexForStance(stance));
+                          }}
                           onAuto={() =>
                             moveRosterSeat(
                               index,
@@ -270,7 +275,7 @@ function QuestSetup({ sandbox, onStart }: { sandbox: boolean; onStart: () => voi
                   className="region-choice"
                   title={pack.description}
                   style={{
-                    backgroundImage: `linear-gradient(90deg, #090706ef, #0b090735 68%, #08070699),${sceneArt(pack.id === "core" ? "ruins" : pack.id)}`,
+                    backgroundImage: `linear-gradient(90deg, #090706ef, #0b090735 68%, #08070699),${sceneArt(pack.id === "core" ? "ruins" : pack.id, "region")}`,
                   }}
                 >
                   <strong>
@@ -297,7 +302,7 @@ function QuestSetup({ sandbox, onStart }: { sandbox: boolean; onStart: () => voi
                 </label>
               ))}
             </fieldset>
-            <p>18 名英雄全开放，出征后锁定内容包。</p>
+            <p>全英雄可用，出征后锁定内容包。</p>
             <QuestSaveControls restore={restore} />
           </aside>
           <footer className="embark-party-footer">
@@ -329,9 +334,9 @@ function QuestSetup({ sandbox, onStart }: { sandbox: boolean; onStart: () => voi
                 form="muster-form"
                 className="campaign-primary"
                 data-testid="embark-begin-btn"
-                disabled={loading || incomplete.length > 0}
+                disabled={loading || (!error && incomplete.length > 0)}
               >
-                {loading ? "正在加载出征准备…" : "前往出征准备"}
+                {loading ? "正在加载出征准备…" : error ? "保留编队并重新加载" : "前往出征准备"}
               </button>
             </div>
           </footer>

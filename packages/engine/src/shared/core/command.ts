@@ -320,6 +320,10 @@ export type GameState = {
   readonly legacyAncestorReplication?: true;
   /** 只在严格回放旧档的任务摘要命令时生效。 */
   readonly legacyDeepHorrorsSummary?: true;
+  /** 仅为完整验证旧版开局意志检定停点而临时传入，不能写入存档或玩家命令。 */
+  readonly legacyEntryPressure?: true;
+  /** 只用于回放旧版战斗已消耗的净化药水，单条命令结束即移除。 */
+  readonly legacyQuestPotionUse?: true;
   readonly chainCrowding?: true;
   readonly inventoryOverflow?: true;
   readonly inventoryOverflowHold?: import("./inventory-overflow").InventoryOverflowHold;
@@ -410,7 +414,7 @@ type BaseCommand =
   | SetDungeonStancesCommand
   | SetHamletStancesCommand
   | { readonly type: "prepareReplacementHero" }
-  | { readonly type: "joinPreparedReplacements" }
+  | { readonly type: "joinPreparedReplacements"; readonly resumeObjective?: true | undefined }
   | BlacksmithCommand
   | { readonly type: "visitGuild"; readonly actorId: string }
   | SetEquippedSkillsCommand
@@ -465,7 +469,7 @@ type BaseCommand =
   | { readonly type: "deployMammothCystI" }
   | { readonly type: "deployDarkestMidBoss" }
   | { readonly type: "deployDarkestOrdinaryEncounter" }
-  | { readonly type: "offerNextQuest" }
+  | { readonly type: "offerNextQuest"; readonly trackCompletedQuests?: true | undefined }
   | { readonly type: "advanceCampaignLevel" }
   | {
       readonly type: "advanceRuinsAct";
@@ -549,6 +553,7 @@ type BaseCommand =
       readonly optionId: string;
       /** 缺标记为旧日志洗牌；网页新命令显式 true。 */
       readonly bossEdgeRooms?: boolean | undefined;
+      readonly keepDrawnCurio?: true | undefined;
     }
   | {
       readonly type: "ping";
@@ -709,6 +714,7 @@ export type GameEvent =
   | {
       readonly type: "commandRefused";
       readonly message: string;
+      readonly blockedDisplacement?: true;
     }
   | {
       readonly type: "pong";
@@ -758,7 +764,8 @@ function dispatchCommand(
       : rejectBattleCommand(state, "请先协商本次村庄换位");
   if (command.type === "setHamletStances") return setHamletStances(state, command);
   if (command.type === "setDungeonStances") return setDungeonStances(state, command);
-  if (command.type === "joinPreparedReplacements") return joinPreparedReplacements(state);
+  if (command.type === "joinPreparedReplacements")
+    return joinPreparedReplacements(state, command.resumeObjective === true);
   if (command.type === "prepareReplacementHero") return beginReplacementPreparation(state);
   if (state.dungeon?.pending?.id.startsWith("hamlet-quest-draw:"))
     return command.type === "resolveChoice"
@@ -768,7 +775,8 @@ function dispatchCommand(
     return command.type === "resolveChoice"
       ? chooseNextQuest(state, command.choiceId, command.optionId, command.bossEdgeRooms ?? false)
       : rejectBattleCommand(state, "请先选择下一任务");
-  if (command.type === "offerNextQuest") return offerNextQuest(state);
+  if (command.type === "offerNextQuest")
+    return offerNextQuest(state, command.trackCompletedQuests === true);
   if (command.type === "advanceCampaignLevel") return advanceCampaignLevel(state);
   if (command.type === "advanceRuinsAct")
     return advanceRuinsAct(
@@ -1408,7 +1416,7 @@ function applyCommandRules(
   if (state.inventoryOverflowHold) {
     const chosen = chooseInventoryOverflow(state, command);
     const refused = chosen.events.find((e) => e.type === "commandRefused");
-    return refused ? rejectBattleCommand(state, refused.message) : chosen;
+    return refused ? rejectBattleCommand(state, refused) : chosen;
   }
   const enabled =
     state.inventoryOverflow === true ||
@@ -1429,7 +1437,7 @@ function applyCommandRules(
     ? settleInventoryOverflow({ ...result, state: withInventoryOverflow(result.state) })
     : result;
   const refused = settled.events.find((e) => e.type === "commandRefused");
-  return refused ? rejectBattleCommand(state, refused.message) : settled;
+  return refused ? rejectBattleCommand(state, refused) : settled;
 }
 
 /** 任一后续规则拒绝时，整次命令回滚骰子、行动和事件。 */
@@ -1566,7 +1574,7 @@ function applyCommandCore(
         ? chooseDeathTrinket(state, command.choiceId, command.optionId)
         : rejectBattleCommand(state, "请先处置死者饰品");
     const refused = result.events.find((event) => event.type === "commandRefused");
-    return refused ? rejectBattleCommand(state, refused.message) : continuePoolRebirth(result);
+    return refused ? rejectBattleCommand(state, refused) : continuePoolRebirth(result);
   }
   if (state.dungeon?.campaignFailure)
     return rejectBattleCommand(
@@ -1623,6 +1631,6 @@ function applyCommandCore(
   const puff = withAbyssalPuff(state, applyFinalSwipeSpawn(state, result));
   const refused = puff.events.find((event) => event.type === "commandRefused");
   return refused
-    ? rejectBattleCommand(state, refused.message)
+    ? rejectBattleCommand(state, refused)
     : beginShriekerDungeonTheft(state, settlePounderIFireContext(puff));
 }

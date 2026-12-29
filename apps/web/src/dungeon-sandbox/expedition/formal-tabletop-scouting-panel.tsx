@@ -2,7 +2,11 @@ import { AreaEffects } from "../../battle/area-effects";
 import { campaignCommand } from "../campaign-command";
 import { roomLayoutPreview } from "../../battle/resolve-battle-room-tile-id";
 import { playerText, partyName } from "../../shared/hero-name";
-import { RuinsBossRoomActions, ruinsBossRoomEntryVisible } from "./ruins-boss-room-actions";
+import {
+  RuinsBossRoomActions,
+  ruinsBossRoomEntryVisible,
+  locationBossRoomName,
+} from "./ruins-boss-room-actions";
 import { DarkestBossRoomActions, darkestBossRoomEntryVisible } from "./darkest-boss-room-actions";
 import { ExpeditionStartActions } from "./expedition-start-actions";
 import { CoreTrinketActions } from "../../shared/core-trinket-actions";
@@ -11,12 +15,15 @@ import {
   applyCommand,
   canSetDungeonStances,
   dungeonProvisionWindow,
+  hasUnfinishedObjectiveHere,
   readRoomTile,
+  readCampPlan,
+  explorationCost,
   readActiveStygianRoom,
 } from "@ddbg/engine";
 import type { DungeonState, PendingChoice } from "@ddbg/engine";
 import { readBasicQuest } from "../../../../../packages/data/src/shared/quests/basic-quests";
-import { optionalRestPoints } from "../../../../../packages/data/src/shared/quests/scout-rest";
+
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import { cachedPrintCurioUrl, lookupPrintCurioFace } from "../../card-art/resolve-print-curio-art";
 import { MonsterCardFace } from "../../card-art/monster-card-face";
@@ -31,8 +38,8 @@ import type { DungeonViewProps } from "../view-props";
 import { dungeonFlowStep } from "../../tabletop/phase/dungeon-flow-step";
 import { ReplacementHeroActions } from "./replacement-hero-actions";
 import {
-  BOSS_ROOM_LABELS,
   roomDeckSummary,
+  deployedMonsterName,
   ScoutingPendingChoice,
   ScoutingProvisionFieldset,
   ScoutingRoomResolutionNotice,
@@ -100,7 +107,7 @@ function CurioBlock({
           {variant === "active" && <p className="tt-curio-teaser">{card.text}</p>}
           {variant === "active" && (
             <p className="muted tt-curio-rules-hint">
-              按卡面行序结算；死亡取消剩余效果。Torch 仅改变光照。
+              抽牌前使用火把可忽略负面效果。抽牌后不能补用，死亡会取消剩余效果。
             </p>
           )}
           <p>
@@ -136,7 +143,7 @@ function CurioBlock({
           <p>{card.text}</p>
           <ul className="curio-row-list">
             {card.rows.map((r, i) => (
-              <CurioRowItem key={i} row={r} />
+              <CurioRowItem key={i} row={r} protectedByTorch={curio.protected} />
             ))}
           </ul>
         </details>
@@ -164,6 +171,7 @@ export function FormalTabletopScoutingPanel({
   }, [game, d, pendingChoice]);
   const quest = readBasicQuest(d.questDistribution);
 
+  const camp = readCampPlan(d);
   const activeCurio = d.curio?.active;
   const activeCurioCard = activeCurio
     ? d.curio!.cards.find((c) => c.id === activeCurio.cardId)
@@ -203,11 +211,11 @@ export function FormalTabletopScoutingPanel({
         {events.at(-1)?.type === "commandRefused" && (
           <p role="alert">{playerText(game, events.at(-1)!.message)}</p>
         )}
-        {d.phase === "ready" && !pendingChoice && (
+        {d.phase === "ready" && !pendingChoice && !hasUnfinishedObjectiveHere(d) && (
           <p>
             从地图下方选择路线。
             {d.scoutBonus ? "已获侦察减骰。" : "在房间内可发起侦察，先确认压力消耗。"}
-            下段探索通常每人 {(d.mode === "radiant" ? 1 : 2) - (d.scoutBonus ? 1 : 0)} 骰。
+            下段探索通常每人 {explorationCost(d).dicePerHero} 骰。
           </p>
         )}
         {d.phase === "awaitingHazards" && d.exploration && (
@@ -223,7 +231,7 @@ export function FormalTabletopScoutingPanel({
         {d.roomCards?.active &&
           (() => {
             const active = d.roomCards.active;
-            const bossRoomName = BOSS_ROOM_LABELS[active.cardId];
+            const bossRoomName = locationBossRoomName(active.cardId);
             if (bossRoomName) {
               return (
                 <div className="panel" data-testid="dungeon-room-card">
@@ -306,22 +314,23 @@ export function FormalTabletopScoutingPanel({
                     <h3>守卫 · {d.monsterPool.active.monsters.length} 名</h3>
                     <div className="room-enemies">
                       {d.monsterPool.active.monsters.map((m) => {
-                        const card = d.monsterPool!.cards.find((c) => c.combatCardId === m.cardId)!;
+                        const name = deployedMonsterName(d, m.cardId);
                         return (
                           <div key={m.instanceId} className="dungeon-monster-deploy-row">
-                            <MonsterCardFace
-                              monsterCardId={card.combatCardId}
-                              label={card.name}
-                              size="chip"
-                            />
+                            <MonsterCardFace monsterCardId={m.cardId} label={name} size="chip" />
                             <p>
-                              {card.name} · 区域 {m.areaId}
+                              {name} · 区域 {m.areaId}
                             </p>
                           </div>
                         );
                       })}
                     </div>
-                    <p>进入后按当前站位部署，战斗结束后再结算房间。</p>
+                    <p>
+                      {d.questDistribution?.questId === "quest:p009" &&
+                      d.monsterPool.active.monsters.length === 2
+                        ? d.monsterPool.active.blockedReason
+                        : "进入后按当前站位部署，战斗结束后再结算房间。"}
+                    </p>
                     <button
                       disabled={!!pendingChoice}
                       onClick={() => dispatch({ type: "startDungeonBattle" })}
@@ -383,14 +392,14 @@ export function FormalTabletopScoutingPanel({
         <summary>探索记录与牌池</summary>
         <p data-testid="dungeon-checkpoint">{dungeonFlowStep(game)}</p>
         <p data-testid="dungeon-bonus">
-          下一次探索：每人 {(d.mode === "radiant" ? 1 : 2) - (d.scoutBonus ? 1 : 0)} 骰 · {d.mode}
+          下一次探索：每人 {explorationCost(d).dicePerHero} 骰 · {d.mode}
         </p>
         <p data-testid="dungeon-firewood">
           {quest?.name ?? "任务"} 柴火：
           {(d.darkest?.excavation?.originalRest ?? d.rest)?.used
             ? "已弃置"
-            : d.rest && (optionalRestPoints(d.rest.questId) ?? 0) > 0
-              ? `可用（${optionalRestPoints(d.rest.questId)}点）`
+            : camp && camp.total > 0
+              ? `可用（${camp.total}点）`
               : "无柴火"}
         </p>
         <p data-testid="dungeon-provision-count">
@@ -456,7 +465,8 @@ export function FormalTabletopScoutingPanel({
           })()}
         {d.monsterPool?.active && (
           <p>
-            怪物池余牌 {d.monsterPool.remaining!.length} · 弃牌 {d.monsterPool.discarded.length}
+            怪物池余牌 {d.monsterPool.remaining?.length ?? "—"} · 弃牌{" "}
+            {d.monsterPool.discarded.length}
           </p>
         )}
         {eventLine ? (

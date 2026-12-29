@@ -1,11 +1,10 @@
 import { roomCatalogSchema } from "../../../../../data/src/core/rooms/room";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
-import { rejectBattleCommand } from "../../../shared/battle/battle";
+import { rejectBattleCommand } from "../../../shared/battle/reject-battle-command";
 import type { DungeonState } from "../../../shared/dungeon/dungeon";
 import type { SkillStance } from "../../heroes/hero-skill";
 import type { SpawnPlacement } from "../../../shared/core/spawn";
-import { isDarkestQuest } from "../../quests/darkest-setup";
-import { readDarkestBossEncounter } from "./darkest-content";
+import { readDarkestBossEncounter, isDarkestQuest } from "./darkest-content";
 import {
   darkestMidBossScriptIdForQuest,
   ensureDarkestMidBossScriptsRegistered,

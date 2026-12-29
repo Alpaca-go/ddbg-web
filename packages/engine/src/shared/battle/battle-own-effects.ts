@@ -7,7 +7,7 @@ import type { SkillCombatState, SkillEffectsResolution } from "../../core/heroes
 import { heroSkillUsesSelfTarget } from "../../core/heroes/hero-skill";
 import { applySkillHealth } from "./battle-health";
 import { applyBattleSkillStatuses } from "./battle-skill-status";
-import { cancelSkillAfterRoll } from "./battle-passive";
+import { cancelSkillAfterRoll } from "./battle-skill-cancellation";
 import { resolveBattlePressure } from "../core/pressure";
 import { applyBattleShuffles } from "./battle-shuffle";
 import { playMonsterSkill } from "./battle-monster";

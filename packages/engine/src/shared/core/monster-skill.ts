@@ -27,7 +27,7 @@ import { readWarrensMonsterAttack } from "../../warrens/monsters/monster-attack"
 import type { WarrensMonsterAttack } from "../../../../data/src/warrens/monsters/monster-rules";
 import type { WealdMonsterAttack } from "../../../../data/src/weald/monsters/monster-rules";
 import { readLegacyNecromancerSkill } from "../../core/bosses/necromancer/necromancer-i-skill";
-import { readHagIIntoPotAttack } from "../../weald/bosses/monster-action";
+import { readHagIIntoPotAttack } from "../../weald/bosses/hag/hag-into-pot-attack";
 import type {
   HeroSkillCardView,
   HeroSkillResolution,

@@ -1,8 +1,4 @@
-export {
-  captureHagHero,
-  chooseHagIRelease,
-  readHagIIntoPotAttack,
-} from "./hag/hag-cauldron-runtime";
+export { captureHagHero, chooseHagIRelease } from "./hag/hag-cauldron-runtime";
 export {
   applyHagIBoil,
   hagIntoThePotShouldForceSkill,

@@ -1,5 +1,5 @@
 import type { ApplyResult, GameState } from "../core/command";
-import { rejectBattleCommand } from "../battle/battle";
+import { rejectBattleCommand } from "../battle/reject-battle-command";
 
 export const DUNGEON_HERO_STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 export type SetDungeonStancesCommand = {

@@ -1,4 +1,4 @@
-import { shriekerINestAllowsEntry } from "../../weald/bosses/encounter";
+import { shriekerINestAllowsEntry } from "../../weald/bosses/shrieker/shrieker-nest";
 import { compareCodeUnits } from "../core/stable-json";
 import type { BattleEntity, BattleState } from "./battle";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";

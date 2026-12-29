@@ -11,7 +11,7 @@ import {
   recoveryBuildingLevel,
   upgradableBuildings,
 } from "../../../shared/hamlet/hamlet-buildings";
-import { caretakerBuilding } from "../../../shared/hamlet/hamlet-event";
+import { caretakerBuilding } from "../../../shared/hamlet/caretaker-building";
 import { hamletBuildingForCommand } from "../../../core/bosses/ruins/higher-ruins-hamlet";
 import {
   activeBossThreatMatchesDungeonLocation,

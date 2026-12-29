@@ -129,12 +129,66 @@
   opacity: 1;
 }
 .hero-figure-fallback {
+  display: inline-grid;
+  place-items: center;
+  gap: 7px;
+  font: 0/1 var(--display);
+  color: #ebc280;
+  background: radial-gradient(ellipse at 50% 35%, #433123, #15110c 70%);
+  border: 1px solid #876337;
+  box-shadow:
+    inset 0 0 0 3px #100d09,
+    inset 0 0 0 4px #473624;
+  width: 100%;
+  max-width: 72px;
+  aspect-ratio: 3/4;
+  border-radius: 55% 55% 3px 3px/38% 38% 3px 3px;
+  align-content: center;
+}
+.hero-figure-fallback::before {
+  content: attr(data-initial);
+  display: grid;
+  place-items: center;
+  font: bold 22px/1.1 var(--display);
+  text-shadow: 0 2px 4px #000;
+}
+.hero-window .hero-figure-fallback {
+  height: 94%;
+  width: auto;
+  max-width: 96%;
   font:
-    30px "DwarvenAxe BB",
+    clamp(17px, 1.8vw, 27px)/1 "DwarvenAxe BB",
     serif;
-  color: #e9b95e;
-  align-self: center;
-  overflow-wrap: anywhere;
+  padding: 6px;
+  overflow-wrap: normal;
+  background: radial-gradient(circle at 50% 48%, #382319, #1b1511 48%, #050504 78%);
+}
+.hero-window .hero-figure-fallback::before {
+  font-size: clamp(31px, 4.6vw, 68px);
+  width: 1.55em;
+  aspect-ratio: 1;
+  border: 1px solid #946e45;
+  outline: 1px solid #674024;
+  outline-offset: -5px;
+  border-radius: 50%;
+  color: #f4d3a4;
+}
+.hero-window:is(:hover, :focus-visible) .hero-figure-fallback {
+  border-color: #ffd388;
+}
+.embark-party-roster .hero-figure-fallback {
+  height: clamp(40px, 6.5vh, 70px);
+  border-radius: 0;
+  width: clamp(40px, 6.5vh, 70px);
+  aspect-ratio: 1;
+  padding: 3px;
+  gap: 0;
+}
+.embark-party-roster .hero-figure-fallback::before {
+  content: attr(data-title);
+  font-size: 13px;
+  text-wrap: balance;
+  color: #f2d7a0;
 }
 .embark-hero-cycle {
   display: grid;
@@ -227,6 +281,8 @@
   opacity: 1;
 }
 .embark-skill-icon__art {
+  position: relative;
+  overflow: hidden;
   display: grid;
   aspect-ratio: 1;
   place-items: center;
@@ -237,6 +293,15 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+/* 536 像素宽印刷正面的技能方框，原图和等比缩略图共用同一窗口。 */
+.embark-skill-icon__img.printed-skill-icon {
+  position: absolute;
+  max-width: none;
+  width: calc(100% * 536 / 84);
+  height: auto;
+  left: calc(-100% * 419 / 84);
+  top: calc(-100% * 94 / 84);
 }
 .embark-skill-icon__fallback {
   font:
@@ -273,27 +338,50 @@
 .embark-skill-icon-preview .card-face__caption {
   padding: 0 8px 6px;
 }
-.embark-skill-lights__track {
-  display: flex;
+.stance-choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 3px;
-  align-items: center;
+  margin: 7px 0;
 }
-.embark-skill-position-slot {
-  width: clamp(20px, 1.8vw, 33px);
-  aspect-ratio: 1;
-}
-.embark-skill-position-slot__core span {
+.stance-choices button {
+  background: #120f0b;
+  color: #d1bfa6;
+  border: 1px solid #4c4136;
+  padding: 3px 0;
+  border-radius: 0;
   font-size: 12px;
-  white-space: nowrap;
-  color: #f0d19c;
+  line-height: 16px;
 }
-.embark-skill-position-slot--muted {
-  opacity: 0.27;
+.stance-choices b {
+  font:
+    bold 15px Georgia,
+    serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+}
+.stance-choices img {
+  width: 17px;
+  height: 17px;
+}
+.stance-choices [data-empty="true"] b {
+  color: #c4a08c;
   filter: grayscale(1);
 }
-.embark-skill-position-slot--glow-2,
-.embark-skill-position-slot--glow-3 {
-  filter: drop-shadow(0 0 3px #e79929);
+.stance-choices [aria-pressed="true"] {
+  color: #ffdd92;
+  border-color: #daab57;
+  background: linear-gradient(#352313, #28170c);
+  box-shadow: inset 0 -2px #d69d42;
+}
+.embark-skill-icon[aria-pressed="true"][data-in-position="false"] .embark-skill-icon__art {
+  border-bottom: 3px solid #da6843;
+  filter: saturate(0.7);
+}
+.embark-skill-icon-preview[data-above="true"] {
+  transform: translate(-50%, -100%);
 }
 .campaign-settings {
   grid-area: settings;
@@ -555,13 +643,22 @@
   .embark-hero-cycle strong {
     font-size: 17px;
   }
-  .embark-party-roster button {
-    flex-direction: column;
-    padding: 4px;
-    gap: 2px;
-  }
   .campaign-settings .button-row {
-    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .campaign-settings :is(.save-strip button, .import-save) {
+    font-size: 12px;
+    padding: 6px 3px;
+  }
+  .campaign-settings .save-more {
+    grid-column: 1/-1;
+  }
+  .embark-party-roster button {
+    flex-direction: row;
+    padding: 4px;
+  }
+  .embark-party-roster img:not(.hero-figure) {
+    height: 42px;
   }
 }
 @media (max-width: 940px) {
@@ -624,7 +721,7 @@
   height: clamp(40px, 6.5vh, 70px);
   width: auto;
 }
-@media (min-width: 941px) and (max-height: 760px) {
+@media (min-width: 941px) and (max-height: 805px) {
   .campaign-settings {
     padding: 14px;
     gap: 8px;
@@ -638,8 +735,44 @@
   .embark-seat-skills {
     margin-top: 6px;
   }
-  .hero-window {
-    height: 30vh;
+  .muster:has(.embark-roster-hint) .campaign-settings {
+    padding: 12px;
+    gap: 6px;
+  }
+  .campaign-settings fieldset {
+    gap: 5px;
+  }
+  .campaign-settings legend {
+    padding-bottom: 4px;
+  }
+  .campaign-settings .save-strip {
+    padding-top: 6px;
+  }
+  .campaign-settings .embark-roster-hint {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .campaign-settings h2 .campaign-icon {
+    width: 24px;
+    height: 24px;
+  }
+  .campaign-settings .embark-mode-toggle button {
+    padding: 5px 0;
+  }
+  .embark-hero-cycle__btn {
+    padding: 2px;
+  }
+  .embark-seat-skills {
+    padding: 5px 0;
+  }
+  .embark-party-footer {
+    gap: 12px;
+  }
+  .embark-party-roster {
+    gap: 10px;
+  }
+  .muster-heading p {
+    font-size: 13px;
   }
   .embark-party-footer {
     padding-top: 8px;

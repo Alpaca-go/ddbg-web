@@ -1,7 +1,7 @@
 import { createRng } from "../../shared/core/rng";
 import { darkestBossVictoryAfterEncounter } from "../bosses/darkest/darkest-content";
 import { darkestMidBossCombatActive } from "../bosses/darkest/darkest-mid-boss-deploy";
-import { isBossQuestId } from "../bosses/quest-bridge";
+import { isBossQuestId } from "../bosses/quest-script";
 import { rejectBattleCommand } from "../../shared/battle/battle";
 import { createLootState } from "../../shared/trinkets/loot";
 import { awaitDungeonRoomCurio } from "../../shared/dungeon/dungeon-curio-room";
@@ -225,9 +225,11 @@ export function finishDarkestDungeonBattle(state: GameState): ApplyResult {
         roomCards: {
           ...d.roomCards!,
           active: null,
-          discard: setAside.includes(activeCardId)
-            ? (d.roomCards!.discard ?? [])
-            : [...(d.roomCards!.discard ?? []), activeCardId],
+          // 中途首领房按任务单独部署，从未从八张普通房间牌中抽出。
+          discard:
+            midBoss || setAside.includes(activeCardId)
+              ? (d.roomCards!.discard ?? [])
+              : [...(d.roomCards!.discard ?? []), activeCardId],
         },
         darkest: {
           ...darkestRest,
@@ -246,7 +248,7 @@ export function finishDarkestDungeonBattle(state: GameState): ApplyResult {
         message: victory
           ? objectiveRecovery
             ? `最暗胜利返回地图：须再花费行动拾取任务目标后目标房才算清理`
-            : `最暗胜利返回地图：${ordinary ? "26 堆遭遇牌已洗回怪物牌堆" : "中途 Boss 半场结束"}${bonus ? `，宝藏奖励 +${bonus} 金币` : ""}；房间牌弃置${bossQuestVictory ? "；目标 Boss 击败边界已记录" : ""}`
+            : `最暗胜利返回地图：${ordinary ? "26 堆遭遇牌已洗回怪物牌堆，房间牌弃置" : "中途 Boss 战结束，专属房间收起"}${bonus ? `，宝藏奖励 +${bonus} 金币` : ""}${bossQuestVictory ? "；目标 Boss 已击败" : ""}`
           : `最暗第四轮撤退返回地图：房间未清理，必须先离开；${ordinary ? "26 堆遭遇牌已洗回怪物牌堆" : "Boss 部署已清除"}`,
       },
     ],

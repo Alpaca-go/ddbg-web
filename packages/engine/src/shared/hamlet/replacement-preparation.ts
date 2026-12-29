@@ -74,6 +74,27 @@ function revivedCandidates(state: GameState) {
     (h) => !h.dead && !(d.preparedReplacements ?? []).some((p) => p.hero.id === h.id),
   );
 }
+/** 驿站不预抽英雄。普通候选受等待代币限制，复活者按独立规则补位。 */
+export function stagecoachRoster(state: GameState) {
+  const d = state.dungeon;
+  if (!d) return;
+  const waiting = stagecoachWaitingTokens(d);
+  const available = candidates(state).map((s) => s.name);
+  const revived = revivedCandidates(state).map((h) => ({
+    id: h.id,
+    name: d.battleCatalog?.heroStats.find((s) => s.id === h.heroStatId)?.name,
+    level: h.level,
+    xp: h.xp,
+  }));
+  return {
+    waiting,
+    available,
+    revived,
+    xp: d.stagecoachXp ?? 0,
+    remaining: waiting === null ? undefined : Math.min(waiting, available.length) + revived.length,
+  };
+}
+
 function upgrades(state: GameState, hero: Hero) {
   const catalog = state.dungeon!.battleCatalog!,
     stat = catalog.heroStats.find((s) => s.id === hero.heroStatId);

@@ -92,10 +92,7 @@ export function darkestMidBossScriptIdForQuest(questId: string): BossScriptId | 
   return SCRIPT_BY_QUEST[questId as DarkestQuestId];
 }
 
-export function readDarkestMidBossRequiredCombatCardIds(questId: string): readonly string[] {
-  const encounter = readDarkestBossEncounter(questId);
-  return encounter?.actors.map((actor) => actor.cardId) ?? [];
-}
+export { readDarkestMidBossRequiredCombatCardIds } from "./darkest-content";
 
 export function ensureDarkestMidBossScriptsRegistered(): void {
   for (const script of SCRIPTS) {

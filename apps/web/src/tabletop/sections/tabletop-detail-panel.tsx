@@ -1,9 +1,13 @@
+import { HeroSheet } from "../hero/hero-sheet";
 import { useCallback, useState } from "react";
 import {
   hamletUpgradeCost,
   recoveryBuildingLevel,
   upgradableBuildings,
   type GameState,
+  type Command,
+  readHeroProfile,
+  readActiveStygianRoom,
 } from "@ddbg/engine";
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import { HeroStatCardFace } from "../../card-art/hero-stat-card-face";
@@ -47,7 +51,12 @@ import { HAMLET_BUILDING_MARKERS } from "../hamlet-building-markers";
 import { TabletopRasterImage } from "../tabletop-raster-image";
 import { stanceLabelZh } from "../tabletop-stance-label";
 import type { TabletopDetailTargetKind } from "../tabletop-detail-types";
-import { TabletopStatusList, woundsLine } from "../tabletop-detail-status";
+import {
+  TabletopStatusList,
+  woundsLine,
+  atDeathsDoor,
+  deathsDoorHint,
+} from "../tabletop-detail-status";
 import type { TabletopHeroState, TabletopMonsterState, TabletopQuestMeta } from "../tabletop-types";
 
 const LOCATION_ZH: Readonly<Record<string, string>> = {
@@ -59,14 +68,15 @@ const LOCATION_ZH: Readonly<Record<string, string>> = {
 };
 
 const BUILDING_SUMMARY_ZH: Readonly<Record<string, string>> = {
-  abbey: "祈祷 / 冥想 / 苦修减压（按建筑等级提升服务档位）",
-  tavern: "畅饮 / 赌博 / 寻欢减压（按建筑等级提升服务档位）",
-  sanitarium: "治疗疾病、移除负面怪癖或锁定正面怪癖",
-  guild: "升级英雄技能卡（固定功能，无需升级建筑）",
-  stagecoach: "补充等待英雄代币与替补英雄（升级增加等待代币上限）",
-  blacksmith: "升级英雄装备与锻造强化（升级解锁更高等级）",
+  abbey: "移除怪癖。升级后可获得正面怪癖，III 级可减压。",
+  tavern: "为英雄减压，III 级还可治疗伤口或移除疾病。",
+  sanitarium: "治疗伤口或移除疾病。移除正面或负面怪癖请前往修道院。",
+  guild: "永久升级英雄或技能，一次访问最多两项。",
+  stagecoach: "升级时增加等待英雄代币。查看可用替补与累计经验。",
+  blacksmith: "临时强化已装备技能，下次任务结束后归还原卡。",
   nomadWagon: "购买饰品卡（升级提升饰品等级与供应）",
-  survivalist: "购买出征补给骰（升级增加可选补给骰数量）",
+  survivalist: "购买下次任务的奖励补给骰。",
+  graveyard: "为下次任务取得美德。此后压力升至 10 会死亡。",
 };
 
 function buildingLabel(buildingId: string): string {
@@ -84,9 +94,13 @@ function romanLevel(level: number): string {
 }
 
 function HeroDetail({
+  game,
+  send,
   hero,
   onInspect,
 }: {
+  game: GameState | null | undefined;
+  send: ((c: Command) => void) | undefined;
   readonly hero: TabletopHeroState;
   readonly onInspect: (payload: CardInspectPayload) => void;
 }) {
@@ -102,53 +116,48 @@ function HeroDetail({
     hero.lifeKnown
       ? `${woundsLine(hero.wounds, hero.life, true)} · 压力 ${hero.stress}/10`
       : "伤口 — · 压力 —",
-    `姿态 ${stanceLabelZh(hero.stance)} · 区 ${hero.areaId}${attrParts.length ? ` · ${attrParts.join(" · ")}` : ""}`,
+    hero.inCauldron
+      ? "锅内"
+      : `姿态 ${stanceLabelZh(hero.stance)} · 区 ${hero.areaId}${attrParts.length ? ` · ${attrParts.join(" · ")}` : ""}`,
   ];
+  if (atDeathsDoor(hero)) heroNotes.push(deathsDoorHint);
   if (resolveCard) heroNotes.push(`意志状态：${resolveCard.name}`);
   if (disease) heroNotes.push(`疾病：${disease.name}`);
 
-  return (
-    <div className="tt-detail__body" data-testid="tabletop-detail-hero">
-      <div className="tt-detail__card-slot" data-asset-type="hero_stat">
-        <button
-          type="button"
-          className="tt-detail__zoom-btn"
-          aria-label={`放大查看 ${hero.hero} 英雄卡`}
-          data-testid={`inspect-hero-stat-${hero.id}`}
-          onClick={() =>
-            onInspect({
-              title: `${hero.hero} 英雄卡`,
-              subtitle: `区 ${hero.areaId} · ${stanceLabelZh(hero.stance)}`,
-              imageUrl: heroArtUrl,
-              imageAlt: `${hero.hero} 英雄卡`,
-              extraNotes: heroNotes,
-            })
-          }
-        >
-          <HeroStatCardFace
-            {...(hero.heroStatId ? { heroStatId: hero.heroStatId } : {})}
-            label={`${hero.hero} 英雄卡`}
-            className="tt-detail__hero-stat"
-            testId={`hero-stat-face-${hero.id}`}
-          />
-          <span className="tt-detail__zoom-hint" aria-hidden="true">
-            点击放大
-          </span>
-        </button>
-      </div>
-      <p className="tt-detail__stat" data-testid="tabletop-detail-wounds">
-        {hero.lifeKnown
-          ? `${woundsLine(hero.wounds, hero.life, true)} · 压力 ${hero.stress}/10`
-          : "伤口 — · 压力 —"}
-      </p>
-      <p className="tt-detail__stat">
-        姿态 {stanceLabelZh(hero.stance)} · 区 {hero.areaId}
-        {attrParts.length ? ` · ${attrParts.join(" · ")}` : ""}
-        {hero.dead ? " · 阵亡" : ""}
-      </p>
-      <h4 className="tt-detail__section">当前状态</h4>
-      <TabletopStatusList stacks={hero.statusStacks} testId="tabletop-detail-hero-status" />
-
+  const statFace = (
+    <div className="tt-detail__card-slot" data-asset-type="hero_stat">
+      <button
+        type="button"
+        className="tt-detail__zoom-btn"
+        aria-label={`放大查看 ${hero.hero} 英雄卡`}
+        data-testid={`inspect-hero-stat-${hero.id}`}
+        onClick={() =>
+          onInspect({
+            title: `${hero.hero} 英雄卡`,
+            subtitle: hero.inCauldron
+              ? "锅内"
+              : `区 ${hero.areaId} · ${stanceLabelZh(hero.stance)}`,
+            imageUrl: heroArtUrl,
+            imageAlt: `${hero.hero} 英雄卡`,
+            extraNotes: heroNotes,
+          })
+        }
+      >
+        <HeroStatCardFace
+          {...(hero.heroStatId ? { heroStatId: hero.heroStatId } : {})}
+          label={`${hero.hero} 英雄卡`}
+          className="tt-detail__hero-stat"
+          testId={`hero-stat-face-${hero.id}`}
+        />
+        <span className="tt-detail__zoom-hint" aria-hidden="true">
+          点击放大
+        </span>
+      </button>
+    </div>
+  );
+  const resolve = (
+    <>
+      {" "}
       {resolveCard && (
         <>
           <h4 className="tt-detail__section">
@@ -164,7 +173,11 @@ function HeroDetail({
           </div>
         </>
       )}
-
+    </>
+  );
+  const trinkets = (
+    <>
+      {" "}
       <h4 className="tt-detail__section">
         饰品 {hero.trinkets.length}/{hero.trinketSlotCount}
       </h4>
@@ -220,7 +233,11 @@ function HeroDetail({
       ) : (
         <p className="tt-detail__muted muted">未装备饰品</p>
       )}
-
+    </>
+  );
+  const traits = (
+    <>
+      {" "}
       {(quirkIds.length > 0 || hero.quirkCount > 0) && (
         <>
           <h4 className="tt-detail__section">怪癖（{quirkIds.length || hero.quirkCount}）</h4>
@@ -261,7 +278,6 @@ function HeroDetail({
           )}
         </>
       )}
-
       {(disease || hero.diseaseCount > 0) && (
         <>
           <h4 className="tt-detail__section">疾病</h4>
@@ -277,6 +293,43 @@ function HeroDetail({
           )}
         </>
       )}
+    </>
+  );
+  const profile = game && readHeroProfile(game, hero.id);
+  if (game && profile)
+    return (
+      <HeroSheet
+        hero={hero}
+        profile={profile}
+        game={game}
+        send={send}
+        statFace={statFace}
+        resolve={resolve}
+        trinkets={trinkets}
+        traits={traits}
+        inspect={onInspect}
+      />
+    );
+  return (
+    <div className="tt-detail__body" data-testid="tabletop-detail-hero">
+      {statFace}
+      <p className="tt-detail__stat" data-testid="tabletop-detail-wounds">
+        {hero.lifeKnown
+          ? `${woundsLine(hero.wounds, hero.life, true)} · 压力 ${hero.stress}/10`
+          : "伤口 — · 压力 —"}
+      </p>
+      {atDeathsDoor(hero) && <p className="death-warning">{deathsDoorHint}</p>}
+      <p className="tt-detail__stat">
+        姿态 {stanceLabelZh(hero.stance)} · 区 {hero.areaId}
+        {attrParts.length ? ` · ${attrParts.join(" · ")}` : ""}
+        {hero.dead ? " · 阵亡" : ""}
+      </p>
+      <h4 className="tt-detail__section">当前状态</h4>
+      <TabletopStatusList stacks={hero.statusStacks} testId="tabletop-detail-hero-status" />
+
+      {resolve}
+      {trinkets}
+      {traits}
     </div>
   );
 }
@@ -422,9 +475,15 @@ function RoomDetail({
   readonly engineGame?: GameState | null | undefined;
   readonly onInspect: (payload: CardInspectPayload) => void;
 }) {
-  const entry = lookupRoomCardArt(roomCardId);
+  // 选中对象沿用地图房间的身份，图像和规则文字只看本局实际启用的面。
+  const d = engineGame?.dungeon;
+  const shown =
+    d?.roomCards?.active?.cardId === roomCardId
+      ? (readActiveStygianRoom(d)?.id ?? roomCardId)
+      : roomCardId;
+  const entry = lookupRoomCardArt(shown);
   const src = entry ? cachedPrintExplorationUrl(entry) : undefined;
-  const info = lookupRoomRule(roomCardId);
+  const info = lookupRoomRule(shown);
   const caption = info?.name ?? entry?.name ?? "房间卡";
   const locationText = info ? (LOCATION_ZH[info.location] ?? info.location) : undefined;
   const kindTag = info
@@ -681,7 +740,9 @@ export function TabletopDetailPanel({
   monsters,
   entityName,
   engineGame,
+  onCommand,
 }: {
+  readonly onCommand?: ((c: Command) => void) | undefined;
   readonly collapsible?: boolean;
   readonly onClose?: () => void;
   readonly detailCaption: string;
@@ -712,11 +773,12 @@ export function TabletopDetailPanel({
   return (
     <aside
       className="tt-detail tt-phase-surface"
+      data-hero-open={!!(hero && engineGame?.dungeon)}
       aria-label="选中目标详情"
       data-testid="tabletop-detail"
     >
       <div className="tt-detail__header">
-        <h3 className="tt-detail__title">详情</h3>
+        <h3 className="tt-detail__title">{hero && engineGame?.dungeon ? "英雄详情" : "详情"}</h3>
         {onClose && (
           <button type="button" onClick={onClose} aria-label="关闭详情">
             关闭
@@ -729,7 +791,15 @@ export function TabletopDetailPanel({
             {detailCaption}
           </p>
         )}
-        {hero && !hero.isEmpty && <HeroDetail hero={hero} onInspect={setInspectPayload} />}
+        {hero && !hero.isEmpty && (
+          <HeroDetail
+            key={hero.id}
+            hero={hero}
+            game={engineGame}
+            send={onCommand}
+            onInspect={setInspectPayload}
+          />
+        )}
         {monster && (
           <MonsterDetail monster={monster} entityName={entityName} onInspect={setInspectPayload} />
         )}

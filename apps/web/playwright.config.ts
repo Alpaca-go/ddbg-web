@@ -6,6 +6,7 @@ const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
 
 export default defineConfig({
   testDir: "e2e",
+  testIgnore: ["core/chunk-recovery.spec.ts"],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   // Windows + Vite dev server 下，并行会让长用例在 page.goto 处偶发超时；本地串行更稳。

@@ -7,10 +7,23 @@ import type { GameState } from "../../../shared/core/command";
 import type { DungeonState } from "../../../shared/dungeon/dungeon";
 
 const content = darkestBossContentSchema.parse(source);
+const plans = new Map<string, ReturnType<typeof finalBattlePlanForQuest>>();
+
+export function isDarkestQuest(
+  id: string | undefined,
+): id is "quest:p016" | "quest:p017" | "quest:p018" {
+  return ["quest:p016", "quest:p017", "quest:p018"].includes(id ?? "");
+}
 
 export function readDarkestBossEncounter(questId: string | undefined) {
   const encounter = content.encounters.find((e) => e.questId === questId);
   return encounter ? structuredClone(encounter) : undefined;
+}
+
+/** 高频的入场身份检查只返回卡号。目录中的行动和技能记录不向外暴露。 */
+export function readDarkestMidBossRequiredCombatCardIds(questId: string): readonly string[] {
+  const encounter = content.encounters.find((e) => e.questId === questId);
+  return encounter?.actors.map((actor) => actor.cardId) ?? [];
 }
 
 /** 普通守卫战不算Boss胜利；Templars必须两只均已击败。 */
@@ -38,6 +51,12 @@ export function readFinalBattlePlanAfterDarkestVictory(d: DungeonState) {
     d.questSummary.questId !== d.questDistribution?.questId
   )
     return undefined;
-  if (!content.encounters.some((e) => e.questId === d.questSummary!.questId)) return undefined;
-  return finalBattlePlanForQuest(content, d.questSummary.questId);
+  const questId = d.questSummary.questId;
+  if (!content.encounters.some((e) => e.questId === questId)) return undefined;
+  let plan = plans.get(questId);
+  if (!plan) {
+    plan = finalBattlePlanForQuest(content, questId);
+    plans.set(questId, plan);
+  }
+  return structuredClone(plan);
 }

@@ -8,19 +8,19 @@ import {
   locationThreatPool,
   useLocationThreatPoolOnActAdvance,
 } from "./location-threat-pool";
-import { ensureCampaignBossScriptsRegistered } from "../../shared/core/registry";
+import { ensureBossScriptsForPacks } from "../../shared/core/boss-registration";
 import { requireFaceTheThreatEmbarkPlanForSandbox } from "./face-the-threat-embark-runtime";
 import {
   readBasicQuest,
   type CampaignLevel,
 } from "../../../../data/src/shared/quests/basic-quests";
 import type { ApplyResult, GameState } from "../../shared/core/command";
-import { rejectBattleCommand } from "../../shared/battle/battle";
-import { readCampaignLevel } from "../../shared/hamlet/hamlet-campaign";
+import { rejectBattleCommand } from "../../shared/battle/reject-battle-command";
+import { readCampaignLevel } from "../../shared/hamlet/campaign-level";
 import { createRng } from "../../shared/core/rng";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { applyActiveBossThreatToDungeon } from "./active-boss-threat";
-import { ensureCoreBossScriptsRegistered } from "./necromancer/necromancer-i";
+import { ensureCoreBossScriptsRegistered } from "./boss-scripts";
 import { getBossScript } from "./registry";
 import {
   coveBossIdentityForScriptId,
@@ -211,7 +211,7 @@ function applyImminentThreatDraw(
     d.warrensVvulfIII ||
     d.contentPacks?.includes("cove")
   ) {
-    ensureCampaignBossScriptsRegistered(d.contentPacks);
+    ensureBossScriptsForPacks(d.contentPacks);
   }
   const scriptId = resolveScriptIdForDescriptionCard(
     cardId,
@@ -221,7 +221,7 @@ function applyImminentThreatDraw(
     d.wealdHigherBosses,
   );
   ensureCoreBossScriptsRegistered();
-  if (d.locationBossThreats) ensureCampaignBossScriptsRegistered(d.contentPacks);
+  if (d.locationBossThreats) ensureBossScriptsForPacks(d.contentPacks);
   const registered = scriptId && getBossScript(scriptId);
   let dungeon: DungeonState = {
     ...d,

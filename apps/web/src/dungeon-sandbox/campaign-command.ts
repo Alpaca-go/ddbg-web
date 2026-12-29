@@ -1,4 +1,9 @@
-import type { Command, GameState } from "@ddbg/engine";
+import {
+  hasUnfinishedObjectiveHere,
+  protectingCurioRoll,
+  type Command,
+  type GameState,
+} from "@ddbg/engine";
 
 // 实际派发和试选使用相同的战役选项，试选不进入存档日志。
 export function campaignCommand<T extends Command>(game: GameState, command: T): T {
@@ -6,6 +11,24 @@ export function campaignCommand<T extends Command>(game: GameState, command: T):
     ...command,
     allTrinkets: true,
     inventoryOverflow: true,
+    ...(command.type === "resolveChoice" &&
+    protectingCurioRoll(game.dungeon, command.choiceId, command.optionId)
+      ? { keepDrawnCurio: true as const }
+      : {}),
+    ...(command.type === "joinPreparedReplacements" && hasUnfinishedObjectiveHere(game.dungeon)
+      ? { resumeObjective: true as const }
+      : {}),
+    ...(command.type === "prepareDungeonMonsters" &&
+    game.dungeon?.contentPacks?.includes("cove") &&
+    game.dungeon.curioRoom?.stage === "guarded"
+      ? { printedCurioGuard: true as const }
+      : {}),
+    ...(command.type === "offerNextQuest" &&
+    game.dungeon?.initialQuestDrawMode &&
+    game.dungeon.contentPacks?.length === 1 &&
+    !game.dungeon.completedRegularQuests
+      ? { trackCompletedQuests: true as const }
+      : {}),
     ...(command.type === "startBattle" && game.dungeon?.contentPacks?.includes("cove")
       ? { coveShanties: "stance-tie" as const }
       : {}),

@@ -8,10 +8,8 @@ import type { BattleEntity, BattleState } from "./battle";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
 import type { MonsterCardView } from "../core/monster-skill";
 import { insertMonsterInitiative } from "../../core/bosses/monster-initiative";
-import {
-  readDungeonBossThreatScript,
-  withLargeMonsterSpawnStatus,
-} from "../../core/bosses/threat-passive-runtime";
+import { readDungeonBossThreatScript } from "../../core/bosses/threat-script";
+import { withLargeMonsterSpawnStatus } from "../../core/bosses/threat-passive-runtime";
 
 export const MONSTER_SUMMON_STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 

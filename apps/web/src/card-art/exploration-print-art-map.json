@@ -2,6 +2,8 @@
   "schema": "ddbg.print-exploration-art-map.v1",
   "source": {
     "csv": "tools/pipeline/print-card-art/fixtures/print-exploration-review-ok-auto.csv",
+    "coreStygianFile": "packages/data/normalized/corebox/stygian_rooms.json",
+    "stygianRoomCount": 44,
     "extensionNormalized": [
       "packages/data/normalized/extension/weald/room.json",
       "packages/data/normalized/extension/weald/stygian_rooms.json",
@@ -11,11 +13,11 @@
       "packages/data/normalized/extension/warrens/stygian_rooms.json"
     ],
     "verdictFilter": "ok",
-    "rowCount": 169,
+    "rowCount": 186,
     "uiCardCount": 75,
     "reviewedAt": "2026-12-13",
     "notes": [
-      "Core 106 rows (CSV) + Weald / Cove / Warrens 36 rooms + 27 Stygian rooms.",
+      "Core 106 rows (CSV) + 17 core Stygian rooms + Weald / Cove / Warrens 36 rooms + 27 Stygian rooms.",
       "pngRel paths are relative to .cache/print-card-art/ after export-print-card-art.mjs.",
       "Room cards + QuestMap UI use print PNG only (no TTS fallback); see resolve-exploration-art.ts.",
       "room_token: per-kind PNG via export_room_tokens.py + room-token-print-art-map.json.",
@@ -1759,6 +1761,176 @@
       "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_2_MG_DD_04_EN_WARRENS_DD_EN_WARRENS_CARDS_63x88_rooms_Stygian_FRONT.pdf_p009.png",
       "printPage": 9,
       "primaryPdf": "DD_EN_WARRENS_CARDS_63x88_rooms_Stygian_FRONT.pdf",
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "stygian_room:ruins:01",
+      "name": "Ritual Chamber",
+      "category": "stygian_room",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_1_MG_DD_01_EN_COREBOX_Print_02_DD_CARDS_COREBOX_DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf_p001.png",
+      "printPage": 1,
+      "primaryPdf": "DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf",
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "stygian_room:ruins:02",
+      "name": "Torture Chamber",
+      "category": "stygian_room",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_1_MG_DD_01_EN_COREBOX_Print_02_DD_CARDS_COREBOX_DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf_p002.png",
+      "printPage": 2,
+      "primaryPdf": "DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf",
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "stygian_room:ruins:03",
+      "name": "Healing Fountain",
+      "category": "stygian_room",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_1_MG_DD_01_EN_COREBOX_Print_02_DD_CARDS_COREBOX_DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf_p003.png",
+      "printPage": 3,
+      "primaryPdf": "DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf",
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "stygian_room:ruins:04",
+      "name": "Spiked Pit",
+      "category": "stygian_room",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_1_MG_DD_01_EN_COREBOX_Print_02_DD_CARDS_COREBOX_DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf_p004.png",
+      "printPage": 4,
+      "primaryPdf": "DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf",
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "stygian_room:ruins:05",
+      "name": "Beacon of Light",
+      "category": "stygian_room",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_1_MG_DD_01_EN_COREBOX_Print_02_DD_CARDS_COREBOX_DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf_p005.png",
+      "printPage": 5,
+      "primaryPdf": "DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf",
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "stygian_room:ruins:06",
+      "name": "Treasure Chamber",
+      "category": "stygian_room",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_1_MG_DD_01_EN_COREBOX_Print_02_DD_CARDS_COREBOX_DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf_p006.png",
+      "printPage": 6,
+      "primaryPdf": "DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf",
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "stygian_room:ruins:07",
+      "name": "Tomb of Ancestor",
+      "category": "stygian_room",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_1_MG_DD_01_EN_COREBOX_Print_02_DD_CARDS_COREBOX_DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf_p007.png",
+      "printPage": 7,
+      "primaryPdf": "DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf",
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "stygian_room:ruins:08",
+      "name": "Invocation Chamber",
+      "category": "stygian_room",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_1_MG_DD_01_EN_COREBOX_Print_02_DD_CARDS_COREBOX_DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf_p008.png",
+      "printPage": 8,
+      "primaryPdf": "DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf",
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "stygian_room:ruins:09",
+      "name": "Old Abbey",
+      "category": "stygian_room",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_1_MG_DD_01_EN_COREBOX_Print_02_DD_CARDS_COREBOX_DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf_p009.png",
+      "printPage": 9,
+      "primaryPdf": "DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf",
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "stygian_room:darkest:01",
+      "name": "Pool of Rebirth",
+      "category": "stygian_room",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_1_MG_DD_01_EN_COREBOX_Print_02_DD_CARDS_COREBOX_DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf_p010.png",
+      "printPage": 10,
+      "primaryPdf": "DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf",
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "stygian_room:darkest:02",
+      "name": "Hall of Ascension",
+      "category": "stygian_room",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_1_MG_DD_01_EN_COREBOX_Print_02_DD_CARDS_COREBOX_DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf_p011.png",
+      "printPage": 11,
+      "primaryPdf": "DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf",
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "stygian_room:darkest:03",
+      "name": "Eldritch Vault",
+      "category": "stygian_room",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_1_MG_DD_01_EN_COREBOX_Print_02_DD_CARDS_COREBOX_DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf_p012.png",
+      "printPage": 12,
+      "primaryPdf": "DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf",
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "stygian_room:darkest:04",
+      "name": "Toxic Chamber",
+      "category": "stygian_room",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_1_MG_DD_01_EN_COREBOX_Print_02_DD_CARDS_COREBOX_DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf_p013.png",
+      "printPage": 13,
+      "primaryPdf": "DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf",
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "stygian_room:darkest:05",
+      "name": "Eldritch Power Chamber",
+      "category": "stygian_room",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_1_MG_DD_01_EN_COREBOX_Print_02_DD_CARDS_COREBOX_DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf_p014.png",
+      "printPage": 14,
+      "primaryPdf": "DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf",
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "stygian_room:darkest:06",
+      "name": "Teleporters",
+      "category": "stygian_room",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_1_MG_DD_01_EN_COREBOX_Print_02_DD_CARDS_COREBOX_DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf_p015.png",
+      "printPage": 15,
+      "primaryPdf": "DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf",
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "stygian_room:darkest:07",
+      "name": "Evil Eye",
+      "category": "stygian_room",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_1_MG_DD_01_EN_COREBOX_Print_02_DD_CARDS_COREBOX_DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf_p016.png",
+      "printPage": 16,
+      "primaryPdf": "DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf",
+      "matchMethod": "normalized_source_page",
+      "reviewVerdict": "ok"
+    },
+    {
+      "id": "stygian_room:darkest:08",
+      "name": "Temple of the Chosen",
+      "category": "stygian_room",
+      "pngRel": "png/DARKEST_DUNGEON_PRINT_EN_WAVE_1_MG_DD_01_EN_COREBOX_Print_02_DD_CARDS_COREBOX_DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf_p017.png",
+      "printPage": 17,
+      "primaryPdf": "DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf",
       "matchMethod": "normalized_source_page",
       "reviewVerdict": "ok"
     }

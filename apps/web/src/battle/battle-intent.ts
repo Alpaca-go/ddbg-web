@@ -1,3 +1,4 @@
+import { heroSkillOptions } from "./battle-command-options";
 import { areaTerrain, routeWarnings } from "./terrain";
 import {
   checkHeroAction,
@@ -5,7 +6,6 @@ import {
   heroMovePathLimit,
   heroSkillForecast,
   heroSkillUsesSelfTarget,
-  HERO_SKILL_TRINKET_IDS,
   readPrintedTargets,
   readFinalFormSequence,
   type GameState,
@@ -85,6 +85,18 @@ export function battleIntent(
       },
     };
   }
+  const prepared = b.monsterAction;
+  if (turn?.type === "monster" && prepared && !b.shuffleIntents.length && !prepared.selfAfterMove) {
+    const target = b.entities.find((e) => e.id === prepared.targetId && !e.dead);
+    if (target)
+      return {
+        board: {
+          ...idle,
+          enemyTarget: target.id,
+          hint: "红框为已选目标 · " + (prepared.positioned ? "等待结算" : "等待怪物定位"),
+        },
+      };
+  }
   if (turn?.type !== "hero" || b.shuffleIntents.length) return { board: idle };
   const actorId = turn.actorId,
     actor = b.entities.find((e) => e.id === actorId)!;
@@ -144,8 +156,7 @@ export function battleIntent(
     const common = {
       actorId,
       skillId,
-      damageStoneWindow: true,
-      trinketWindow: HERO_SKILL_TRINKET_IDS,
+      ...heroSkillOptions,
     } as const;
     return max > 1
       ? { ...common, type: "playHeroSkillTargets", targetIds: ids }

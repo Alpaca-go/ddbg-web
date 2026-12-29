@@ -10,7 +10,7 @@ import type { SkillStance } from "../../heroes/hero-skill";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
 import { withAncestor1ReflectionsGuardState } from "./ancestor1-reflections-guard";
 import { ANCESTOR_1_MONSTER_CARD_ID } from "./ancestor1-time-heals-all";
-import { FINAL_BATTLE_MONSTER_STANCE_AREAS } from "../final/final-battle-deploy";
+import { FINAL_BATTLE_MONSTER_STANCE_AREAS } from "../final/final-battle-areas";
 import { readFinalFormSequence } from "../final/final-form-sequence";
 
 const perfectReplication = ANCESTOR_FIRST_FORM_SKILLS.perfectReplication;

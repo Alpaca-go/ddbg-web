@@ -170,7 +170,11 @@ export function TabletopTopBar({
         {phase === "dungeonExploration" && explorationObjective && (
           <div className="tt-resource tt-top__quest-progress" data-testid="tabletop-quest-progress">
             <span className="tt-resource__label">任务进度</span>
-            <strong title={explorationObjective}>{explorationObjective}</strong>
+            <strong title={explorationObjective}>
+              {quest.xpProgress && quest.xpProgress !== "—"
+                ? quest.xpProgress
+                : explorationObjective}
+            </strong>
           </div>
         )}
         {phase === "dungeonExploration" && formalResources?.provisionCount !== undefined && (
@@ -202,7 +206,7 @@ export function TabletopTopBar({
             aria-expanded={rulesOpen}
             onClick={onToggleRules}
             data-testid="tabletop-rules-btn"
-            title="打开规则与图标速查抽屉"
+            title="查找卡面图标和各阶段新手指引"
           >
             {formalResources && <CampaignIcon name="rules" />}规则速查
           </button>

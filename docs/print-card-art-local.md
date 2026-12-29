@@ -21,6 +21,12 @@
 | 英雄立牌（冲压）    | `StandeeToken` / `BattlePositionRaster`（STAT 缺图时回退） |
 | Monster Stance 整板 | `MonsterStanceBoard`（非 compact 战斗沙盒）                |
 
+### Stygian 房间卡面
+
+探索卡图映射中的普通房间与 QuestMap 共 75 张，另收录 44 张 Stygian 替换卡。核心盒按 `packages/data/normalized/corebox/stygian_rooms.json` 的来源页对照遗迹与最暗地牢，三个地点包各有九张。房间编号和印刷页可能不同，最暗地牢 1 号房对应核心 Stygian 的第 10 页。构建映射时使用 `source.front`、`source.page` 和共享的三位页码文件名生成器。
+
+运行时用当前规则实际选中的卡面查询 `lookupRoomCardArt`。探索区、地图角标、详情与放大图共用该面，底层房间和牌堆的身份保持不变。缺图时保留文字。可用 `node tools/pipeline/scripts/build-print-exploration-art-map.mjs` 重新生成映射，私有 PNG 始终留在本机缓存。验证见[卡面映射测试](../apps/web/tests/dungeon-sandbox/stygian-room-art.test.tsx)。
+
 ## 仍缺或未接
 
 - 先攻牌背、苦难/美德/怪癖/疾病牌堆（刻意不在桌面展示）

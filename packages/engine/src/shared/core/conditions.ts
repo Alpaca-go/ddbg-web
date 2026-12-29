@@ -5,7 +5,7 @@ import type { DiseaseCard } from "../../../../data/src/core/hamlet/disease";
 import { normalizedQuirkCardSchema } from "../../../../data/src/shared/schema";
 import type { NormalizedQuirkCard } from "../../../../data/src/shared/schema";
 import { createRng } from "./rng";
-import { validCard } from "./card-validation";
+import { replayCatalog, validCard } from "./card-validation";
 import { quirkById } from "../../../../data/src/core/hamlet/quirk-rules";
 import type { PassiveHolder } from "./passive";
 
@@ -28,6 +28,35 @@ function approvedQuirkProblem(card: NormalizedQuirkCard): boolean {
   const approved = quirkById(card.id);
   return !approved || card.name !== approved.name || card.polarity !== approved.polarity;
 }
+
+const diseaseCatalog = replayCatalog((cards: ConditionPool["diseases"]) => {
+  if (cards.length !== 11 || Array.from(cards).some((c) => !validCard(diseaseCardSchema, c)))
+    return null;
+  const ids = cards.map((c) => c.id);
+  return new Set(ids).size === cards.length ? ids : null;
+});
+const quirkCatalog = replayCatalog((cards: ConditionPool["quirks"]) => {
+  if (
+    cards.length !== 35 ||
+    Array.from(cards).some(
+      (c) =>
+        !validCard(normalizedQuirkCardSchema, c) ||
+        c.copies !== 1 ||
+        c.pages.length !== 1 ||
+        c.id !== `quirk:p${String(c.pages[0]).padStart(3, "0")}` ||
+        approvedQuirkProblem(c),
+    )
+  )
+    return null;
+  const ids = new Set(cards.map((c) => c.id));
+  if (ids.size !== cards.length) return null;
+  return {
+    ids,
+    negativeIds: cards.filter((c) => c.polarity === "negative").map((c) => c.id),
+    positiveIds: cards.filter((c) => c.polarity === "positive").map((c) => c.id),
+  };
+});
+
 export function createConditionPool(
   diseases: readonly DiseaseCard[],
   quirks: readonly NormalizedQuirkCard[],
@@ -79,42 +108,26 @@ export function conditionPoolProblem(
     new Set(holders.map((h) => h.id)).size !== holders.length
   )
     return "英雄持牌身份、死亡状态或怪癖数组无效 / 重复";
-  if (
-    pool.diseases.length !== 11 ||
-    pool.quirks.length !== 35 ||
-    Array.from(pool.diseases).some((c) => !validCard(diseaseCardSchema, c)) ||
-    Array.from(pool.quirks).some(
-      (c) =>
-        !validCard(normalizedQuirkCardSchema, c) ||
-        c.copies !== 1 ||
-        c.pages.length !== 1 ||
-        c.id !== `quirk:p${String(c.pages[0]).padStart(3, "0")}` ||
-        approvedQuirkProblem(c),
-    ) ||
-    new Set(pool.diseases.map((c) => c.id)).size !== 11 ||
-    new Set(pool.quirks.map((c) => c.id)).size !== 35
-  )
-    return "疾病 / 怪癖需要完整官方目录，身份、页码或数值无效";
+  const diseaseIds = diseaseCatalog(pool.diseases);
+  const quirks = quirkCatalog(pool.quirks);
+  if (!diseaseIds || !quirks) return "疾病 / 怪癖需要完整官方目录，身份、页码或数值无效";
   if (
     holders.some(
-      (h) =>
-        (h.quirkIds?.length ?? 0) > 3 ||
-        h.quirkIds?.some((id) => !pool.quirks.some((c) => c.id === id)),
+      (h) => (h.quirkIds?.length ?? 0) > 3 || h.quirkIds?.some((id) => !quirks.ids.has(id)),
     )
   )
     return "英雄怪癖未知或超过三张";
   const heldDiseases = holders.flatMap((h) => (h.diseaseId ? [h.diseaseId] : []));
   const heldQuirks = holders.flatMap((h) => h.quirkIds ?? []);
-  const negativeIds = pool.quirks.filter((c) => c.polarity === "negative").map((c) => c.id);
-  const positiveIds = pool.quirks.filter((c) => c.polarity === "positive").map((c) => c.id);
+  const { negativeIds, positiveIds } = quirks;
   const partitions = [
     {
-      all: pool.diseases.map((c) => c.id),
+      all: diseaseIds,
       parts: [
         ...(pool.diseaseDeck ??
-          pool.diseases
-            .map((c) => c.id)
-            .filter((id) => !heldDiseases.includes(id) && !pool.diseaseDiscard.includes(id))),
+          diseaseIds.filter(
+            (id) => !heldDiseases.includes(id) && !pool.diseaseDiscard.includes(id),
+          )),
         ...pool.diseaseDiscard,
         ...heldDiseases,
       ],
@@ -146,9 +159,7 @@ export function conditionPoolProblem(
   ];
   if (
     new Set(heldQuirks).size !== heldQuirks.length ||
-    Array.from(pool.quirkDiscard).some(
-      (id) => !pool.quirks.some((c) => c.id === id) || heldQuirks.includes(id),
-    ) ||
+    Array.from(pool.quirkDiscard).some((id) => !quirks.ids.has(id) || heldQuirks.includes(id)) ||
     new Set(pool.quirkDiscard).size !== pool.quirkDiscard.length ||
     partitions.some(
       ({ all, parts }) =>

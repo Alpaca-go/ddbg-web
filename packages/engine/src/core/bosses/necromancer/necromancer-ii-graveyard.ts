@@ -2,7 +2,7 @@ import type { ApplyResult, Command, GameState } from "../../../shared/core/comma
 import type { DungeonState } from "../../../shared/dungeon/dungeon";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
 import { nextBattleRoll } from "../../../shared/battle/battle-roll";
-import { readActiveBossThreatScript } from "../threat-passive-runtime";
+import { readActiveBossThreatScript } from "../threat-script";
 import { runBossHook } from "../hooks";
 
 /** 在首日看守人就绪后掷四名英雄的 d10；并列待选，不重掷。 */

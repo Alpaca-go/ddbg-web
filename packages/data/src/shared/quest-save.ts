@@ -37,14 +37,12 @@ const noPayload = commandObject({
   type: z.enum([
     "rollDungeonProvisions",
     "prepareReplacementHero",
-    "joinPreparedReplacements",
     "summarizeDungeonQuest",
     "startDungeonBattle",
     "finishDungeonBattle",
     "beginReturnToHamlet",
     "finishReturnToHamlet",
     "drawHamletEvent",
-    "offerNextQuest",
     "rollHamletCaretaker",
     "leaveDungeon",
     "scoutDungeon",
@@ -52,7 +50,6 @@ const noPayload = commandObject({
     "beginDungeonBacktrack",
     "rollDungeonExploration",
     "resolveDungeonCurio",
-    "prepareDungeonMonsters",
     "resolveDungeonRoom",
     "baitSwineSkiver",
     "resolveDungeonPressure",
@@ -61,7 +58,15 @@ const noPayload = commandObject({
   ]),
 });
 /** 存档仅允许公开命令的完整参数，不接受状态注入或额外字段。 */
-export const savedCommandSchema = z.union([
+export const savedCommandSchema = z.discriminatedUnion("type", [
+  commandObject({
+    type: z.literal("prepareDungeonMonsters"),
+    printedCurioGuard: z.literal(true).optional(),
+  }),
+  commandObject({
+    type: z.literal("offerNextQuest"),
+    trackCompletedQuests: z.literal(true).optional(),
+  }),
   commandObject({ type: z.literal("restDungeon"), printedRestBudget: z.literal(true).optional() }),
   commandObject({
     type: z.literal("prepareDungeonBattle"),
@@ -209,43 +214,49 @@ export const savedCommandSchema = z.union([
     ]),
     quirkIds: z.array(id).max(2),
   }),
-  commandObject({
-    type: z.literal("useHamletSkill"),
-    ...actor,
-    skill: z.enum(["experimentalVapours", "darkRitual", "everyRoseHasItsThorn", "fieldDressing"]),
-    targetId: id,
-  }),
-  commandObject({
-    type: z.literal("useHamletSkill"),
-    ...actor,
-    skill: z.literal("woundCare"),
-    woundCareMode: z.enum(["disease", "quirk", "stress", "heal"]),
-    quirkId: id.optional(),
-  }),
-  commandObject({
-    type: z.literal("useHamletSkill"),
-    ...actor,
-    skill: z.enum([
-      "cleanGuns",
-      "intimidate",
-      "sharpenSpear",
-      "zealousSpeech",
-      "pray",
-      "chant",
-      "scoutAhead",
-      "pilfer",
-      "psycheUp",
-      "angerManagement",
-      "quarantine",
-      "snakeSkinAndEyes",
-      "lashesSolace",
-      "trinketScrounge",
-      "releaseTheHound",
-    ]),
-  }),
+  z.discriminatedUnion("skill", [
+    commandObject({
+      type: z.literal("useHamletSkill"),
+      ...actor,
+      skill: z.enum(["experimentalVapours", "darkRitual", "everyRoseHasItsThorn", "fieldDressing"]),
+      targetId: id,
+    }),
+    commandObject({
+      type: z.literal("useHamletSkill"),
+      ...actor,
+      skill: z.literal("woundCare"),
+      woundCareMode: z.enum(["disease", "quirk", "stress", "heal"]),
+      quirkId: id.optional(),
+    }),
+    commandObject({
+      type: z.literal("useHamletSkill"),
+      ...actor,
+      skill: z.enum([
+        "cleanGuns",
+        "intimidate",
+        "sharpenSpear",
+        "zealousSpeech",
+        "pray",
+        "chant",
+        "scoutAhead",
+        "pilfer",
+        "psycheUp",
+        "angerManagement",
+        "quarantine",
+        "snakeSkinAndEyes",
+        "lashesSolace",
+        "trinketScrounge",
+        "releaseTheHound",
+      ]),
+    }),
+  ]),
   commandObject({
     type: z.literal("passHamletDay"),
     ...actor,
+  }),
+  commandObject({
+    type: z.literal("joinPreparedReplacements"),
+    resumeObjective: z.literal(true).optional(),
   }),
   noPayload,
   commandObject({
@@ -289,6 +300,7 @@ export const savedCommandSchema = z.union([
     choiceId: id,
     optionId: id,
     bossEdgeRooms: z.boolean().optional(),
+    keepDrawnCurio: z.literal(true).optional(),
   }),
   commandObject({ type: z.literal("ping"), message: z.string() }),
   commandObject({

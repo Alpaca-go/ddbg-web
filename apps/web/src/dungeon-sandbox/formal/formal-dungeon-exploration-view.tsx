@@ -1,3 +1,8 @@
+import { formatLocationLabel } from "../../tabletop/phase/adapt-quest-meta-from-game";
+import { ExpeditionLedger, publicSite } from "../expedition/exploration-overview";
+import { sceneArt } from "../../card-art/campaign-art";
+import type { CSSProperties } from "react";
+import "./exploration.css";
 import {
   ScoutingNavigationButtons,
   ScoutingRoomEntryActions,
@@ -16,7 +21,7 @@ import { DungeonQuestMapFrame } from "../dungeon-map/dungeon-quest-map-frame";
 import { roomKindLabels } from "../labels";
 import { ScoutingPanel } from "../expedition/scouting-panel";
 import type { DungeonViewProps } from "../view-props";
-import type { PendingChoice } from "@ddbg/engine";
+import { readActiveStygianRoom, type PendingChoice } from "@ddbg/engine";
 
 export function FormalDungeonExplorationView({
   game,
@@ -32,11 +37,16 @@ export function FormalDungeonExplorationView({
   const formalUi = useTabletopFormalUi();
   const d = game.dungeon!;
   const quest = readBasicQuest(d.questDistribution);
+  const region = d.darkest
+    ? "darkest"
+    : (d.bossExpeditionRegion ?? quest?.expeditionRegion ?? "ruins");
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
 
   const currentRoom = d.rooms.find((r) => r.id === d.position);
   const activeRoomCardId = d.roomCards?.active?.cardId;
-  const roomArt = activeRoomCardId ? lookupRoomCardArt(activeRoomCardId) : undefined;
+  const roomArt = activeRoomCardId
+    ? lookupRoomCardArt(readActiveStygianRoom(d)?.id ?? activeRoomCardId)
+    : undefined;
   const roomSrc = roomArt ? cachedPrintExplorationUrl(roomArt) : undefined;
   const positionToken =
     currentRoom && currentRoom.revealed && !currentRoom.cleared
@@ -71,12 +81,27 @@ export function FormalDungeonExplorationView({
       {showQuestMap && (
         <div className="tt-formal-exploration__map-stage" aria-label="地牢地图与当前房间">
           <header className="map-heading">
-            <h2>{quest?.name ?? "地牢探索"}</h2>
+            <h2>
+              <span className="region-label">{formatLocationLabel(region)}</span>{" "}
+              {quest?.name ?? "地牢探索"}
+            </h2>
             <span className="map-key">
               队伍位于 {d.position} {destinations.length > 0 && " · 绿线可选"}
             </span>
           </header>
-          <div className="tt-formal-exploration__map-slab tabletop-board-slab">
+          {quest && (
+            <ExpeditionLedger game={game} openQuest={() => formalUi?.selectQuest?.(quest.id)} />
+          )}
+          <div
+            className="tt-formal-exploration__map-slab tabletop-board-slab"
+            style={
+              {
+                "--corridor-scene": sceneArt(
+                  "corridor" + (region === "darkestDungeon" ? "darkest" : region),
+                ),
+              } as CSSProperties
+            }
+          >
             <DungeonQuestMapFrame
               game={game}
               map={d.layout}
@@ -118,24 +143,19 @@ export function FormalDungeonExplorationView({
               </button>
             )}
           </div>
+          <div className="map-legend" aria-label="房间状态图例">
+            <span>未知</span>
+            <span>侦察或揭示</span>
+            <span>已到访</span>
+            <span>已清理</span>
+          </div>
           {route ? (
-            <p className="map-selection">
-              点选亮框目的地 · {route.prompt}
-              {destinations.map((id) => {
-                const room = d.rooms.find((r) => r.id === id);
-                return room?.revealed && !room.cleared ? (
-                  <strong key={id}>
-                    {id} ·{" "}
-                    {d.darkest && room.kind === "empty" ? "挖掘点" : roomKindLabels[room.kind]}
-                  </strong>
-                ) : null;
-              })}
-            </p>
+            <p className="map-selection">点选亮框目的地 · 右侧可查看每条路线的已知风险</p>
           ) : (
             selectedRoom && (
               <p className="map-selection" aria-live="polite">
-                房间 {selectedRoom.id} ·{" "}
-                {selectedRoom.cleared ? "已清理" : roomKindLabels[selectedRoom.kind]} · 相连节点{" "}
+                {selectedRoom.id} · {publicSite(d, selectedRoom.id).label} ·{" "}
+                {publicSite(d, selectedRoom.id).hint} · 相邻
                 {d.layout.edges
                   .flatMap(([a, b]) =>
                     a === selectedRoom.id ? [b] : b === selectedRoom.id ? [a] : [],

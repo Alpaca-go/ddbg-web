@@ -1,3 +1,5 @@
+import { hasUnfinishedObjectiveHere } from "../dungeon/objective-recovery";
+import { beginScoutAheadReveal } from "./hamlet-scout-ahead";
 import type { ApplyResult, GameState } from "../core/command";
 import type { DungeonState } from "../dungeon/dungeon";
 import { rejectBattleCommand } from "../battle/battle";
@@ -17,7 +19,7 @@ import { stagecoachProjections } from "./stagecoach-holdings";
 
 const stances = ["aggressive", "defensive", "ranged", "support"] as const;
 /** 战后才入队；新英雄不继承死者未完成的个人效果。 */
-export function joinPreparedReplacements(state: GameState): ApplyResult {
+export function joinPreparedReplacements(state: GameState, resumeObjective = true): ApplyResult {
   const d = state.dungeon,
     prepared = d?.preparedReplacements ?? [],
     catalog = d?.battleCatalog;
@@ -325,10 +327,38 @@ export function joinPreparedReplacements(state: GameState): ApplyResult {
       break;
     }
     case "ready":
+      // 先结算替补或存活英雄的满压，确保新死亡和待决选择仍有优先权。
       next = { ...next, phase: "ready", pressureSource: "provision" };
       continued = next.heroes.some((h) => h.stress === 10)
         ? resolveDungeonPressure({ ...asState(), dungeon: { ...next, phase: "blockedPressure" } })
         : { state: asState(), events: [] };
+      if (
+        resumeObjective &&
+        continued.state.dungeon?.phase === "ready" &&
+        !continued.pendingChoice &&
+        hasUnfinishedObjectiveHere(continued.state.dungeon)
+      ) {
+        continued = {
+          state: {
+            ...continued.state,
+            dungeon: { ...continued.state.dungeon, phase: "awaitingRoom" },
+          },
+          events: [
+            ...continued.events,
+            { type: "dungeonUpdated", message: "替补已入队，继续完成目标房行动" },
+          ],
+        };
+        break;
+      }
+      if (
+        continued.state.dungeon?.phase === "ready" &&
+        next.position === "S" &&
+        !next.exploration &&
+        next.nextQuestRoomReveals !== undefined
+      ) {
+        const scouting = beginScoutAheadReveal(continued.state);
+        continued = { ...scouting, events: [...continued.events, ...scouting.events] };
+      }
       break;
     default:
       return refuse("未知补人续接类型，保持原状态");

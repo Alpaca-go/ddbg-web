@@ -7,13 +7,7 @@ import { registerBattlePackHooks } from "../shared/core/pack-hooks";
 import { registerEncounterPackHooks } from "../shared/core/encounter-pack-hooks";
 import { registerDungeonBattlePackHooks } from "../shared/core/dungeon-battle-pack-hooks";
 import type { WarrensRoomTile } from "../../../data/src/warrens/tiles/room-tile-geometry";
-import { ensureSwinePrinceIBossScriptRegistered } from "./bosses/swine-prince/swine-prince-i";
-import { ensureHigherSwinePrinceBossScriptsRegistered } from "./bosses/swine-prince/swine-prince-higher";
-import { ensureHigherFleshBossScriptsRegistered } from "./bosses/flesh/flesh-higher";
-import { ensureFleshIBossScriptRegistered } from "./bosses/flesh/flesh-i";
 import { finishActiveWarrensBossBattle } from "./bosses/boss-deploy";
-import { ensureVvulfIBossScriptRegistered } from "./bosses/vvulf/vvulf-i";
-import { ensureHigherVvulfBossScriptsRegistered } from "./bosses/vvulf/vvulf-higher";
 import {
   applyFleshIOneBodyBattleStart,
   applySwinePrinceIWilburBattleStart,
@@ -75,14 +69,7 @@ import { applyInfightingInitiative } from "./quests/p014-infighting";
 import { alphaSwineLair, alphaSwineSpawn } from "./quests/p012-alpha-swine";
 import { applyANewBreedConditionImmunity } from "./quests/p010-a-new-breed";
 
-export function registerWarrensBosses() {
-  ensureSwinePrinceIBossScriptRegistered();
-  ensureHigherSwinePrinceBossScriptsRegistered();
-  ensureFleshIBossScriptRegistered();
-  ensureHigherFleshBossScriptsRegistered();
-  ensureVvulfIBossScriptRegistered();
-  ensureHigherVvulfBossScriptsRegistered();
-}
+export { registerWarrensBosses } from "./bosses/register";
 
 export function registerWarrensPackHooks(): void {
   registerBattlePackHooks({

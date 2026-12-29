@@ -41,7 +41,7 @@ import type { MonsterPoolCard } from "../../../../data/src/core/monsters/monster
 import type { SpawnPlacement } from "../core/spawn";
 import { questCurioCatalogSchema } from "./dungeon-curio-catalog";
 import type { CurioCard } from "../../../../data/src/shared/curios/curio";
-import { resolveDungeonCurio } from "./dungeon-curio";
+import { canResumeDrawnCurio, resolveDungeonCurio } from "./dungeon-curio";
 import { beginDungeonRoom, chooseDungeonTrap } from "./dungeon-room";
 import { chooseDungeonRoomCurio } from "./dungeon-curio-room";
 import { chooseObjectiveRecovery, embarkSetAsideRoomCardId } from "./dungeon-objective";
@@ -311,7 +311,11 @@ export type DungeonState = {
   /** 已 secured 的旁置目标房牌，不再参加本任务后续抽取。 */
   readonly fungalResearchSecuredRoomCardIds?: readonly string[];
   readonly trinkets?: TrinketPool;
-  readonly pendingCurioDraw?: { readonly rollId: string; readonly optionId: string };
+  readonly pendingCurioDraw?: {
+    readonly rollId: string;
+    readonly optionId: string;
+    readonly keepDrawnCurio?: true;
+  };
   readonly conditions?: ConditionPool;
   readonly layout: DungeonLayout;
   readonly mode: "standard" | "radiant" | "stygian";
@@ -444,6 +448,7 @@ export type DungeonState = {
     | "inHamlet"
     | "awaitingCurio";
   readonly pressureSource?:
+    | "dungeonEntry"
     | "freeTrinket"
     | "hamletVapours"
     | "hamletThreat"
@@ -516,7 +521,7 @@ export type DungeonCommand =
   | { readonly type: "rollDungeonExploration" }
   | { readonly type: "resolveDungeonCurio" }
   | { readonly type: "prepareDungeonBattle"; readonly warrensBossTwoStep?: true | undefined }
-  | { readonly type: "prepareDungeonMonsters" }
+  | { readonly type: "prepareDungeonMonsters"; readonly printedCurioGuard?: true | undefined }
   | { readonly type: "resolveDungeonRoom" }
   | { readonly type: "resolveDungeonPressure" };
 
@@ -670,12 +675,38 @@ export function createDungeonSandbox(
 function adjacent(d: DungeonState): string[] {
   return d.layout.edges.flatMap(([a, b]) => (a === d.position ? [b] : b === d.position ? [a] : []));
 }
+/** 探索与路线提示共用。先检查是否公开，再读取房间种类。 */
+export function explorationCost(d: DungeonState, destination?: string) {
+  const immediate =
+    !!destination &&
+    infightingActive(d) &&
+    d.rooms.some((room) => room.id === destination && room.revealed && room.kind === "lair");
+  return {
+    immediate,
+    dicePerHero: immediate ? 0 : (d.mode === "radiant" ? 1 : 2) - (d.scoutBonus ? 1 : 0),
+  };
+}
+export function forwardDestinations(d: DungeonState) {
+  return adjacent(d).filter((id) =>
+    d.traversedCorridors !== undefined
+      ? !d.traversedCorridors.some(
+          ([u, v]) => (u === d.position && v === id) || (v === d.position && u === id),
+        )
+      : d.layout.nodes.find((n) => n.id === id)?.kind !== "start" &&
+        !(d.visited ?? []).includes(id),
+  );
+}
 /** 侦察和选路；危险结算委托纯探索模块，完成后才移动。 */
 export function applyDungeonCommand(
   state: GameState,
   command:
     | DungeonCommand
-    | { readonly type: "resolveChoice"; readonly choiceId: string; readonly optionId: string },
+    | {
+        readonly type: "resolveChoice";
+        readonly choiceId: string;
+        readonly optionId: string;
+        readonly keepDrawnCurio?: true | undefined;
+      },
 ): ApplyResult {
   let d = state.dungeon;
   const refuse = (message: string): ApplyResult => ({
@@ -700,7 +731,8 @@ export function applyDungeonCommand(
       state,
       command.warrensBossTwoStep ? { warrensBossTwoStep: true } : undefined,
     );
-  if (command.type === "prepareDungeonMonsters") return prepareDungeonMonsters(state);
+  if (command.type === "prepareDungeonMonsters")
+    return prepareDungeonMonsters(state, command.printedCurioGuard === true);
   if (command.type === "resolveDungeonRoom") return beginDungeonRoom(state);
   if (command.type === "resolveChoice" && d.pending?.id.startsWith("dungeon-room-curio-"))
     return chooseDungeonRoomCurio(state, command.choiceId, command.optionId);
@@ -713,7 +745,15 @@ export function applyDungeonCommand(
     (command.type === "resolveChoice" && d.pending?.id.startsWith("dungeon-backtrack:"))
   )
     return applyDungeonBacktracking(state, command);
-  if (command.type === "resolveDungeonCurio") return resolveDungeonCurio(state);
+  if (command.type === "resolveDungeonCurio") {
+    // 早期存档可能停在已抽奇物的同一颗骰。只交还原牌，不再走抽牌和支付入口。
+    if (canResumeDrawnCurio(d))
+      return resolveDungeonCurio({
+        ...state,
+        dungeon: { ...d, phase: "awaitingCurio", pending: null, pressureSource: "curioProvision" },
+      });
+    return resolveDungeonCurio(state);
+  }
   if (command.type === "resolveDungeonPressure") {
     if (d.phase !== "blockedPressure") return refuse("当前没有待恢复的压力");
     return continueDungeonExploration(resolveDungeonPressure(state));
@@ -814,11 +854,10 @@ export function applyDungeonCommand(
         `Infighting：已揭示 ${roomId}，请选择路线`,
       );
     }
-    const revealedLair =
-      infighting &&
-      d.rooms.some(
-        ({ id, kind, revealed }) => id === command.optionId && kind === "lair" && revealed,
-      );
+    const { immediate: revealedLair, dicePerHero } = explorationCost(
+      d,
+      infighting ? command.optionId : undefined,
+    );
     const chosen = finish(
       {
         ...d,
@@ -830,7 +869,7 @@ export function applyDungeonCommand(
         exploration: {
           from: d.position,
           to: command.optionId,
-          dicePerHero: revealedLair ? 0 : (d.mode === "radiant" ? 1 : 2) - (d.scoutBonus ? 1 : 0),
+          dicePerHero,
           ...(revealedLair ? { rolls: [] } : {}),
         },
       },
@@ -862,15 +901,8 @@ export function applyDungeonCommand(
       "等待全员同意",
     );
   }
-  const hasTraversed = (a: string, b: string) =>
-    d.traversedCorridors?.some(([u, v]) => (u === a && v === b) || (u === b && v === a)) ?? false;
-  const routes = adjacent(d).filter((id) =>
-    d.traversedCorridors !== undefined
-      ? !hasTraversed(d.position, id)
-      : d.layout.nodes.find((n) => n.id === id)?.kind !== "start" &&
-        !(d.visited ?? []).includes(id),
-  );
-  if (!routes.length) return refuse("没有可探索的相邻房间 / 灰点；本切片未接原路返回");
+  const routes = forwardDestinations(d);
+  if (!routes.length) return refuse("没有可探索的新走廊，请检查原路返回或离开地牢");
   return finish(
     {
       ...d,

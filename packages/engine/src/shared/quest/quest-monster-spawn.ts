@@ -1,3 +1,7 @@
+import {
+  armyMonsterCard,
+  firstBattleThreatDeck,
+} from "../../core/bosses/necromancer/necromancer-ii-army";
 import { biggerTroublesActive, drawBiggerTroublesMonster } from "../../warrens/bosses/encounter";
 import { drumsOfDoomLair, drumsOfDoomSpawn } from "../../warrens/quests/p015-drums-of-doom";
 import { alphaSwineLair, alphaSwineSpawn } from "../../warrens/quests/p012-alpha-swine";
@@ -24,13 +28,16 @@ import { carrionInfestationOutsidePoolIds } from "../../warrens/quests/p007-carr
 import { baitThemOutOutsidePoolIds } from "../../warrens/quests/p008-bait-them-out";
 
 const cards = questCardsSchema.parse(questCards);
+const plans = new Map<string, QuestMonsterPlan | undefined>();
 
 export function readQuestMonsterPlanAtRoom(d: DungeonState): QuestMonsterPlan | undefined {
   const room = d.rooms.find((r) => r.id === d.position);
   if (room?.kind !== "objective") return undefined;
   const quest = readBasicQuest(d.questDistribution);
   if (!quest) return undefined;
-  return readQuestMonsterPlan(cards, quest.id);
+  if (!plans.has(quest.id)) plans.set(quest.id, readQuestMonsterPlan(cards, quest.id));
+  const plan = plans.get(quest.id);
+  return plan ? { ...plan, source: { ...plan.source } } : undefined;
 }
 
 function findQuestMonsterPoolCard(
@@ -138,6 +145,21 @@ export function questMonsterDeploymentMatchesPlan(
     spawn.edge === poolCard.edge;
   if (biggerTroublesActive(d))
     return active.monsters[0]?.stanceSlots === 2 && active.monsters.some(matches);
+  const captain = plan.questId === "quest:p009" && armyMonsterCard(d);
+  if (
+    captain &&
+    (!d.necromancerIIArmyUsed || (d.phase === "inBattle" && active.monsters.length === 2))
+  ) {
+    const [first, second] = active.monsters;
+    return (
+      active.monsters.length === 2 &&
+      first?.cardId === captain &&
+      first.stance === "aggressive" &&
+      first.stanceSlots === 2 &&
+      !!second &&
+      matches(second)
+    );
+  }
   return active.monsters.length === 1 && matches(active.monsters[0]!);
 }
 
@@ -145,6 +167,7 @@ export function questMonsterDeploymentMatchesPlan(
 export function prepareQuestMonsterDeployment(
   state: GameState,
   deployment: Readonly<Record<SkillStance, string>>,
+  legacySingle = false,
 ): ApplyResult | undefined {
   const d = state.dungeon!;
   const plan = readQuestMonsterPlanAtRoom(d);
@@ -187,8 +210,29 @@ export function prepareQuestMonsterDeployment(
   }
   const large = biggerTroubles ? drawBiggerTroublesMonster(deck) : undefined;
   if (biggerTroubles && !large) return refuse("Bigger Troubles 的牌堆没有大型怪物");
-  const designated = large?.first.instanceId === spawnCard.instanceId ? [] : [spawnCard];
-  const spawned = spawnMonsters(large ? [large.first, ...designated] : [spawnCard], deployment, {
+  // Break Them 首战只从本地牢真实牌堆取队长，其余牌不洗、不抽。指定的 III 级怪仍在池外。
+  let captain: SpawnCard | undefined;
+  if (
+    !legacySingle &&
+    plan.questId === "quest:p009" &&
+    !d.necromancerIIArmyUsed &&
+    armyMonsterCard(d)
+  ) {
+    if (
+      baseRemaining.length !== catalog.length ||
+      new Set(baseRemaining).size !== catalog.length ||
+      baseRemaining.some((id) => !catalog.some((c) => c.instanceId === id))
+    )
+      return refuse("Army of the Dead：怪物牌堆不守恒，不能部署");
+    const threat = firstBattleThreatDeck(d, catalog);
+    if (threat.status === "refused") return refuse(threat.reason);
+    captain = threat.deck[0];
+    if (!threat.forced || captain?.edge !== "front" || captain.stanceSlots !== 2)
+      return refuse("Army of the Dead：缺少已核准的前排 Bone Captain");
+  }
+  const first = captain ?? large?.first;
+  const designated = first?.instanceId === spawnCard.instanceId ? [] : [spawnCard];
+  const spawned = spawnMonsters(first ? [first, ...designated] : [spawnCard], deployment, {
     skipUnplaceable: !!large,
   });
   if (spawned.type === "refused") return refuse(spawned.reason);
@@ -218,9 +262,11 @@ export function prepareQuestMonsterDeployment(
       ? `任务加成 Life +${plan.lifeBonus}、Dodge +${plan.dodgeBonus}；`
       : "";
   const level = plan.printedMonsterLevel === null ? "" : ` ${plan.printedMonsterLevel} 级`;
-  const blockedReason = large
-    ? `Bigger Troubles：首位部署 ${large.first.cardId}${spawnedIds.has(spawnCard.instanceId) ? `；任务指定怪物 ${spawnCard.cardId} 已入场` : "；任务指定怪物无空位"}`
-    : `${bonus}${missing}任务指定已部署${level} ${plan.monsterName}；按已批字段检查后入场。不洗牌、不填满四姿态、不推断额外生成（QUEST p${plan.source.page}）。`;
+  const blockedReason = captain
+    ? "Army of the Dead：首位生成 Bone Captain，占两格。Break Them：随后生成 III 级 Bone Bearer，不抽取其他怪物。"
+    : large
+      ? `Bigger Troubles：首位部署 ${large.first.cardId}${spawnedIds.has(spawnCard.instanceId) ? `；任务指定怪物 ${spawnCard.cardId} 已入场` : "；任务指定怪物无空位"}`
+      : `${bonus}${missing}任务指定已部署${level} ${plan.monsterName}；按已批字段检查后入场。不洗牌、不填满四姿态、不推断额外生成（QUEST p${plan.source.page}）。`;
   const active = d.roomCards!.active!;
   return {
     state: {

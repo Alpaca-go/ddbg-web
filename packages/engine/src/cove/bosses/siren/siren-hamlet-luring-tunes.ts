@@ -1,9 +1,9 @@
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
 import { runBossHook } from "../../../core/bosses/hooks";
-import { readActiveBossThreatScript } from "../../../core/bosses/threat-passive-runtime";
+import { readActiveBossThreatScript } from "../../../core/bosses/threat-script";
 import { nextBattleRoll } from "../../../shared/battle/battle-roll";
-import { caretakerBuilding } from "../../../shared/hamlet/hamlet-event";
+import { caretakerBuilding } from "../../../shared/hamlet/caretaker-building";
 
 const HAMLET_BUILDINGS = [
   "survivalist",

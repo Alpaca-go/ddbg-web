@@ -82,6 +82,13 @@ const warrensBossCardIds = new Set([
   "monster_medium:warrens:p034",
 ]);
 
+/** 战斗面与专属 Boss Abilities 的对应关系与当前难度无关。 */
+export function hasBossAbilities(cardId: string | undefined): boolean {
+  return (
+    cardId !== undefined && (STYGIAN_BOSS_CARD_IDS.has(cardId) || warrensBossCardIds.has(cardId))
+  );
+}
+
 export function stygianBossCritApplies(
   mode: string | undefined,
   cardId: string | undefined,

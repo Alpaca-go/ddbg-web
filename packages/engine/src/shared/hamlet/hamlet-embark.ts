@@ -1,6 +1,10 @@
 import { UNSETTLING_DARKNESS } from "../../../../data/src/core/hamlet/hamlet-event-rules";
 import { WEALD_HIGHER_BOSS_ENTRIES } from "../../weald/bosses/higher-boss-entries";
-import { skillBelongsToFormalHero } from "../core/formal-roster-catalog";
+import { applyTemporarySkillUpgrades } from "./temporary-skill-upgrades";
+export {
+  applyTemporarySkillUpgrades,
+  restoreTemporarySkillUpgrades,
+} from "./temporary-skill-upgrades";
 import {
   asQuestMapPairingQuest,
   basicQuests,
@@ -36,7 +40,7 @@ import { conditionPoolProblem } from "../core/conditions";
 import { trinketPoolProblem, trinketDeck, setTrinketDeck } from "../trinkets/trinket-acquisition";
 import { assignCoveTaintedTrinketsOnEmbark } from "../../cove/quests/p015-tainted-trinkets";
 import { heroSkillSlotCount } from "../../core/heroes/hero-loadout";
-import { readCampaignLevel } from "./hamlet-campaign";
+import { readCampaignLevel } from "./campaign-level";
 import { scoutAheadPlanProblem } from "./hamlet-scout-ahead";
 import { expandRoomDistributionForEmbark } from "../core/room-distribution-expand";
 import { roomCardsForQuest } from "../dungeon/dungeon-objective";
@@ -45,7 +49,7 @@ import {
   resolveFaceTheThreatEmbarkForChoose,
   resolveFaceTheThreatOfferAtNextQuest,
 } from "../../core/bosses/face-the-threat-embark-runtime";
-import { FACE_THE_THREAT_QUEST_ID, isFaceTheThreatQuestId } from "../../core/bosses/quest-bridge";
+import { FACE_THE_THREAT_QUEST_ID, isFaceTheThreatQuestId } from "../../core/bosses/quest-script";
 import { darkestActEntryPending } from "../../core/quests/darkest-entry";
 import { isDarkestQuest, setupDarkestDungeon } from "../../core/quests/darkest-setup";
 
@@ -53,8 +57,6 @@ import { placeFaceTheThreatRooms } from "../../core/bosses/edge-room-placement";
 import { nextExpeditionLocationDecks } from "./hamlet-location-embark";
 import { coveBossExpeditionRegion } from "../../cove/quests/campaign-expedition";
 import { warrensBossExpeditionRegion } from "../../warrens/quests/campaign-expedition";
-
-type Hero = DungeonState["heroes"][number];
 
 function presentHamletNextQuestOffer(
   state: GameState,
@@ -113,76 +115,6 @@ function shuffleKinds(
     nextCursor++;
   }
   return { tokens, cursor: nextCursor };
-}
-
-/** 出征时把原装备换成临时卡，计划保留供任务结束归还。 */
-export function applyTemporarySkillUpgrades(
-  heroes: readonly Hero[],
-  catalog: NonNullable<DungeonState["battleCatalog"]>,
-): { readonly heroes: readonly Hero[] } | { readonly reason: string } {
-  const next: Hero[] = [];
-  for (const hero of heroes) {
-    const plans = hero.nextQuestSkillUpgrades;
-    if (plans === undefined) {
-      next.push(hero);
-      continue;
-    }
-    if (
-      !Array.isArray(plans) ||
-      plans.some((u) => !u) ||
-      new Set(plans.map((u) => u.originalSkillId)).size !== plans.length ||
-      !Array.isArray(hero.skillIds) ||
-      new Set(hero.skillIds).size !== hero.skillIds.length
-    )
-      return { reason: "铁匠临时技能计划无效，未出征" };
-    let skillIds = [...hero.skillIds];
-    for (const plan of plans) {
-      const original = catalog.skills.find((s) => s.id === plan.originalSkillId);
-      const temporary = catalog.skills.find((s) => s.id === plan.temporarySkillId);
-      const stat = catalog.heroStats.find((s) => s.id === hero.heroStatId);
-      if (
-        !skillIds.includes(plan.originalSkillId) ||
-        !original?.name ||
-        !temporary ||
-        temporary.verification.unverified ||
-        temporary.name !== original.name ||
-        !skillBelongsToFormalHero(stat?.name ?? "", temporary) ||
-        !skillBelongsToFormalHero(stat?.name ?? "", original) ||
-        ![2, 3].includes(temporary.level) ||
-        temporary.level < original.level
-      )
-        return { reason: "临时技能卡缺失、未核实或与原卡不匹配，未出征" };
-      skillIds = skillIds.map((id) => (id === plan.originalSkillId ? plan.temporarySkillId : id));
-    }
-    next.push({
-      ...hero,
-      skillIds,
-      ...(hero.combat ? { combat: { ...hero.combat, skillIds } } : {}),
-    });
-  }
-  return { heroes: next };
-}
-
-/** 任务结束归还当前计划中的原卡（可能已是Guild永久卡），并清除计划与未掷奖励骰字段。 */
-export function restoreTemporarySkillUpgrades(heroes: readonly Hero[]): readonly Hero[] {
-  return heroes.map((hero) => {
-    const { nextQuestSkillUpgrades: plans, nextQuestProvisionDice: _dice, ...base } = hero;
-    void _dice;
-    let skillIds = hero.skillIds ? [...hero.skillIds] : hero.skillIds;
-    if (plans?.length && skillIds) {
-      for (const plan of plans) {
-        if (skillIds.includes(plan.temporarySkillId))
-          skillIds = skillIds.map((id) =>
-            id === plan.temporarySkillId ? plan.originalSkillId : id,
-          );
-      }
-    }
-    return {
-      ...base,
-      ...(skillIds ? { skillIds } : {}),
-      ...(hero.combat && skillIds ? { combat: { ...hero.combat, skillIds } } : {}),
-    };
-  });
 }
 
 export function washNomadDisplay(
@@ -268,9 +200,35 @@ function embarkProblem(state: GameState, allowPending: boolean): string | null {
 }
 
 /** §4.1：准备天数用尽后抽至多两张当前战役等级已接通任务；已进行/未选永久弃掉。 */
-export function offerNextQuest(state: GameState): ApplyResult {
+export function offerNextQuest(state: GameState, trackCompletedQuests = true): ApplyResult {
   const reason = embarkProblem(state, false);
   if (reason) return rejectBattleCommand(state, reason);
+  const d = state.dungeon!;
+  // 首趟二选一的另一张卡是弃牌，没有完成。旧命令仍按历史方式推算。
+  // 首次抽下一趟时用已发奖励的任务建立记录，后续回村直接追加。
+  if (
+    trackCompletedQuests &&
+    d.initialQuestDrawMode &&
+    d.contentPacks?.length === 1 &&
+    readCampaignLevel(d) === 1 &&
+    d.discardedQuests?.length === 1 &&
+    !d.completedRegularQuests &&
+    d.questSummary?.awarded &&
+    !isFaceTheThreatQuestId(d.questSummary.questId)
+  ) {
+    const result = drawNextQuest({
+      ...state,
+      dungeon: {
+        ...d,
+        completedRegularQuests: [{ campaignLevel: 1, questId: d.questSummary.questId }],
+      },
+    });
+    return result.events.some((e) => e.type === "commandRefused") ? { ...result, state } : result;
+  }
+  return drawNextQuest(state);
+}
+
+function drawNextQuest(state: GameState): ApplyResult {
   const d = state.dungeon!;
   const campaignLevel = readCampaignLevel(d);
   const current = d.questSummary!.questId;

@@ -1,0 +1,100 @@
+dialog.rules-drawer-backdrop {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  color: #e9dfce;
+}
+.rules-drawer-backdrop::backdrop {
+  background: transparent;
+}
+.rules-drawer__header .rules-drawer__guide {
+  flex: none;
+  margin-left: auto;
+  padding: 0.32rem 0.6rem;
+  font-size: 0.8rem;
+  color: #f3c879;
+  border: 1px solid #876235;
+  background: #322014;
+}
+.phase-guide {
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 20px 24px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #dfd3bf;
+  background: linear-gradient(#261a10, transparent 160px);
+}
+.phase-guide__phases {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.phase-guide__phases button,
+.phase-guide footer button {
+  background: #100e0c;
+  border: 1px solid #59432b;
+  padding: 7px 4px;
+  color: #dfd3bf;
+  font-size: 13px;
+}
+.phase-guide button:hover,
+.phase-guide button:focus-visible {
+  border-color: #e6ac56;
+  color: #ffda9a;
+}
+.phase-guide__phases button[aria-pressed="true"] {
+  background: #5c2414;
+  border-color: #db9d51;
+  color: #fff2ce;
+}
+.phase-guide__phases span {
+  font-family: Georgia, serif;
+  margin-right: 0.2em;
+  color: #d1a970;
+}
+.phase-guide section > p:first-child {
+  margin: 20px 0 2px;
+  font-size: 0.8rem;
+  color: #cca16b;
+}
+.phase-guide h3 {
+  font-size: 19px;
+  color: #ffd797;
+  margin: 0 0 14px;
+}
+.phase-guide ol {
+  list-style: decimal;
+  margin: 0;
+  padding-left: 1.5em;
+}
+.phase-guide li::marker,
+.phase-guide strong {
+  color: #f6cf98;
+  font-weight: 700;
+}
+.phase-guide li p {
+  margin: 2px 0 12px;
+}
+.phase-guide .phase-guide__note {
+  margin: 18px 0;
+  background: #211711;
+  padding: 9px 12px;
+  border-left: 2px solid #be7336;
+}
+.phase-guide footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: #c3b198;
+}
+.phase-guide footer button {
+  padding: 5px 9px;
+  color: #edc57c;
+}

@@ -29,7 +29,18 @@ export const legacyTaskSources: CoreQuestSources = {
   monsters: coreMonsterPool,
 };
 
-const { bossMonsters = [], ...preBossQuestBattleData } = questBattleData;
+const { bossMonsters = [], ...currentBattleData } = questBattleData;
+// 历史网页目录只缺这四张普通战斗面。保持旧目录顺序，完整快照仍须严格回放。
+const omittedMonsterIds = new Set([
+  "monster_medium:p016",
+  "monster_medium:p056",
+  "monster_medium:p059",
+  "monster_large:p004",
+]);
+const preBossQuestBattleData = {
+  ...currentBattleData,
+  monsters: currentBattleData.monsters.filter((card) => !omittedMonsterIds.has(card.id)),
+};
 
 /** 加入 Boss 目录前的可信正式来源；只用于严格旧档验证。 */
 export const preBossTaskSources: CoreQuestSources = {
@@ -52,14 +63,25 @@ export const preWarrensTaskSources: CoreQuestSources = {
   },
 };
 
-export const taskSources = withWarrensQuestSources(preWarrensTaskSources);
+export const preLevelThreeMonsterTaskSources = withWarrensQuestSources(preWarrensTaskSources);
+
+export const taskSources: CoreQuestSources = {
+  ...preLevelThreeMonsterTaskSources,
+  catalog: {
+    ...preLevelThreeMonsterTaskSources.catalog,
+    monsters: [
+      ...preLevelThreeMonsterTaskSources.catalog.monsters,
+      ...currentBattleData.monsters.filter((card) => omittedMonsterIds.has(card.id)),
+    ],
+  },
+};
 
 /** 之前的固定属性目录。只供旧档完整回放，绝不读取存档自带的属性作规则。 */
 export const preHeroStatReviewTaskSources: CoreQuestSources = {
-  ...taskSources,
+  ...preLevelThreeMonsterTaskSources,
   catalog: {
-    ...taskSources.catalog,
-    heroStats: taskSources.catalog.heroStats.map((stat) => {
+    ...preLevelThreeMonsterTaskSources.catalog,
+    heroStats: preLevelThreeMonsterTaskSources.catalog.heroStats.map((stat) => {
       // 复核批次按已核准卡身份识别。
       const key = stat.rawId && stat.face ? `${stat.rawId}:${stat.face}` : undefined;
       if (!stat.rules?.higherConditionDefence || !key || !isRevisedHigherDefence(key)) return stat;
@@ -103,10 +125,10 @@ const templarsCatalogIds = ["monster_large:p014", "monster_large:p015"] as const
 
 /** 接通 Templars 正式目录前的固定来源。 */
 export const preTemplarsTaskSources: CoreQuestSources = {
-  ...taskSources,
+  ...preLevelThreeMonsterTaskSources,
   catalog: {
-    ...taskSources.catalog,
-    monsters: taskSources.catalog.monsters.filter(
+    ...preLevelThreeMonsterTaskSources.catalog,
+    monsters: preLevelThreeMonsterTaskSources.catalog.monsters.filter(
       (c) => !(templarsCatalogIds as readonly string[]).includes(c.id),
     ),
   },
@@ -183,7 +205,7 @@ export const preProphetTaskSources: CoreQuestSources = {
 
 /** 接通Necromancer I真实部署前的固定目录，用于严格验证既有存档。 */
 export const preNecromancerTaskSources: CoreQuestSources = {
-  ...taskSources,
+  ...preLevelThreeMonsterTaskSources,
   catalog: {
     ...preProphetTaskSources.catalog,
     monsters: preProphetTaskSources.catalog.monsters.filter((c) => c.id !== "monster_medium:p089"),
@@ -191,9 +213,9 @@ export const preNecromancerTaskSources: CoreQuestSources = {
 };
 
 export const preDarkestTaskSources: CoreQuestSources = {
-  ...taskSources,
+  ...preLevelThreeMonsterTaskSources,
   catalog: {
-    ...taskSources.catalog,
+    ...preLevelThreeMonsterTaskSources.catalog,
     monsters: preNecromancerTaskSources.catalog.monsters.filter((c) => !darkestIds.has(c.id)),
   },
 };
@@ -202,10 +224,12 @@ const abominationHigherAdded = new Set(
   [218, 219, 221, 222, 224, 225, 227, 228, 230, 231].map((p) => heroSkillIdForPage(p)),
 );
 export const preAbominationTaskSources: CoreQuestSources = {
-  ...taskSources,
+  ...preLevelThreeMonsterTaskSources,
   catalog: {
-    ...taskSources.catalog,
-    skills: taskSources.catalog.skills.filter((c) => !abominationHigherAdded.has(c.id)),
+    ...preLevelThreeMonsterTaskSources.catalog,
+    skills: preLevelThreeMonsterTaskSources.catalog.skills.filter(
+      (c) => !abominationHigherAdded.has(c.id),
+    ),
     monsters: preDarkestTaskSources.catalog.monsters,
   },
 };

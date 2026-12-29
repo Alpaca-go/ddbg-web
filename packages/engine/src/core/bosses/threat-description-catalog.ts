@@ -2,7 +2,7 @@ import type { CampaignLevel } from "../../../../data/src/shared/quests/basic-que
 import { vvulfIBossScript } from "../../warrens/bosses/vvulf/vvulf-i";
 import { vvulfIIBossScript, vvulfIIIBossScript } from "../../warrens/bosses/vvulf/vvulf-higher";
 import { bossEnabledForPacks, type ContentPackId } from "../../../../data/src/shared/content-packs";
-import { ensureCoreBossScriptsRegistered } from "./necromancer/necromancer-i";
+import { ensureCoreBossScriptsRegistered } from "./boss-scripts";
 import {
   NECROMANCER_I_DESCRIPTION_ABILITY_CARD_ID,
   NECROMANCER_I_SCRIPT_ID,

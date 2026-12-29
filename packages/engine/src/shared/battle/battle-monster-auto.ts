@@ -1,7 +1,6 @@
-import { moveMonsterToRange } from "./battle-monster-movement";
+import { resolvePreparedMonsterAction } from "./battle-monster-prepared";
 import { prepareMonsterAction } from "./battle-monster-action";
-import { playMonsterSkill } from "./battle-monster";
-import { rejectBattleCommand } from "./battle";
+import { rejectBattleCommand } from "./reject-battle-command";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
 
 export type AutoMonsterTurnCommand = {
@@ -57,32 +56,5 @@ export function autoMonsterTurn(
       return { state: current, events, pendingChoice: current.battle.pending.choice };
   }
 
-  const selected = current.battle!.monsterAction!;
-  if (!selected.positioned) {
-    const moved = moveMonsterToRange(current, {
-      type: "moveMonsterToRange",
-      actorId: command.actorId,
-    });
-    if (moved.events.some((event) => event.type === "commandRefused")) return moved;
-    events.push(...moved.events);
-    current = moved.state;
-    if (current.battle?.pending)
-      return { state: current, events, pendingChoice: current.battle.pending.choice };
-    // 不可达 / 无出手位时，定位步骤会直接跳过并结束回合，不再有 monsterAction。
-    if (!current.battle?.monsterAction) return { state: current, events };
-  }
-
-  const action2 = current.battle!.monsterAction;
-  if (!action2) return rejectBattleCommand(current, "自动回合缺少已保存的选招 / 目标");
-  const played = playMonsterSkill(current, {
-    type: "playMonsterSkill",
-    actorId: command.actorId,
-    skillSlot: action2.skillSlot,
-    targetId: action2.targetId,
-  });
-  return {
-    state: played.state,
-    events: [...events, ...played.events],
-    ...(played.pendingChoice ? { pendingChoice: played.pendingChoice } : {}),
-  };
+  return resolvePreparedMonsterAction(current, command.actorId, events);
 }

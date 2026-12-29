@@ -29,6 +29,9 @@ const deepHorrorsGoal =
 const questGoals: Partial<Record<BasicQuestId, string>> = {
   "quest:p004": "目标房为 7 号房。英雄在指定区域用 2 行动取回骨骸，每份 1 XP。取回后才能清理。",
   "quest:p005": "每清理一间奇物房得 1 XP。奇物房必有战斗，部署包含一只 II 级怪物。",
+  "quest:p009":
+    "目标房生成 1 只 III 级 Bone Bearer。若死灵法师 II 的首战威胁生效，先额外生成 Bone Captain。每清理一间目标房得 1 XP。",
+  "quest:p010": "3 瓶任务药水只用于净化。守卫战获胜后花 2 行动和 1 瓶任务药水净化喷泉，每座 1 XP。",
   "quest:weald:p001": "每带回一个坏死真菌得 1 XP。目标房战斗获胜时至少保留一个未被砸碎的真菌。",
   "quest:weald:p002": "目标房固定为 9 号房，开战部署 II 级 Crone。每击杀一只得 1 XP。",
   "quest:weald:p003":

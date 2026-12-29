@@ -1,7 +1,6 @@
-import trinketFile from "../../../../data/normalized/corebox/trinket.json";
-import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
+import { coreTrinkets as trinketCatalog } from "../../../../data/src/core/trinkets/trinket-catalog";
 import { resolveHeroHealth, resolveSeededHeroHealth } from "../../core/heroes/hero-health";
-import { rejectBattleCommand } from "../battle/battle";
+import { rejectBattleCommand } from "../battle/reject-battle-command";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
 import { conditionPoolProblem, gainPositiveQuirk } from "../core/conditions";
 import { passiveHeal, passiveStress } from "../core/passive";
@@ -18,11 +17,10 @@ import {
   type TrinketPool,
 } from "../trinkets/trinket-acquisition";
 import { healingTrinketReaction } from "../trinkets/trinket-reactions";
-import { finishHamletAction, readHeroBuffDefence } from "./hamlet-actions";
-import { settleWarrensHamletDay } from "./hamlet-actions";
+import { readHeroBuffDefence } from "./hamlet-hero-buff";
+import { finishHamletAction, settleWarrensHamletDay } from "./hamlet-day";
 
 type Hero = DungeonState["heroes"][number];
-const trinketCatalog = normalizedTrinketFileSchema.parse(trinketFile).cards;
 
 export type WoundCareMode = "disease" | "quirk" | "stress" | "heal";
 

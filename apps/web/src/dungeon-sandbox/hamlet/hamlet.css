@@ -1,0 +1,331 @@
+.town-week .town-services[data-selected="true"] {
+  display: grid;
+  grid-template-columns: minmax(185px, 26%) minmax(0, 1fr);
+  gap: 10px 16px;
+  box-shadow: 0 8px 24px #0008;
+  background: linear-gradient(115deg, #312116, #18110c 52%, #130e0b);
+  align-items: start;
+  border: 1px solid #86633b;
+  padding: 0 12px 0 0;
+}
+.town-week .town-selection {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  align-self: stretch;
+  padding: 8px;
+  min-height: 224px;
+  grid-row: 1 / span 2;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  text-align: center;
+}
+.town-selection::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(0deg, #100c09 1%, #170e0ade 27%, transparent 70%),
+    radial-gradient(ellipse at 50% 40%, transparent 32%, #120b07a6);
+}
+.town-week .town-selection .town-keeper {
+  position: absolute;
+  inset: 0 0 12%;
+  height: auto;
+  z-index: -2;
+  background-position: center;
+  background-size: contain;
+}
+.tt-root--flat .town-selection {
+  background-image: none !important;
+}
+.town-selection button {
+  margin: 5px auto;
+}
+.service-detail {
+  padding: 12px 0 2px;
+  color: #d6bfa1;
+  line-height: 1.6;
+}
+.service-detail header,
+.embark-check header,
+.service-estimate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.service-detail header {
+  border-bottom: 1px solid #73512b;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+}
+.service-detail header img,
+.coach-roster img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+.service-detail header strong {
+  margin-left: auto;
+}
+.service-detail :is(strong, b, h4),
+.guild-overview strong,
+.service-estimate strong,
+.market-rule strong {
+  color: #ffcf85;
+}
+.tt-root--formal .town-week .service-upgrade {
+  margin: 8px 0 2px;
+  color: #e1bc86;
+  font-size: 13px;
+}
+.service-upgrade:disabled {
+  opacity: 0.52;
+}
+.town-week .town-services[data-selected="true"] > [aria-label="村庄行动"] {
+  margin: 0 0 12px;
+  gap: 8px;
+}
+.tt-root--formal .town-week .town-services[data-selected="true"] [aria-label="村庄行动"] button {
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 5px;
+  font-size: 14px;
+}
+.service-estimate {
+  flex-basis: 100%;
+  color: #ead4b2;
+  font-size: 13px;
+  line-height: 1.5;
+  gap: 0 8px;
+}
+.service-estimate strong {
+  flex-basis: 100%;
+}
+.forge-options,
+.guild-owned {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+.forge-options button,
+.guild-owned > span,
+.training-options button[aria-pressed] {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  background: #130e0b;
+  flex: 1;
+  color: #d5bb93;
+}
+.forge-options button {
+  font-size: 12px;
+  padding: 4px;
+  line-height: 1.3;
+  white-space: normal;
+}
+.forge-panel .skill-comparison button {
+  border-color: #614229;
+}
+.forge-panel > .campaign-primary {
+  margin-block: 9px 12px;
+}
+.forge-panel .skill-comparison p,
+.guild-choice .skill-comparison p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.forge-panel .skill-comparison .card-face__print,
+.guild-choice .skill-comparison .card-face__print {
+  max-height: 20vh;
+}
+.town-services .skill-emblem,
+.guild-choice .skill-emblem {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+.forge-options button[aria-pressed="true"],
+.training-options button[aria-pressed="true"] {
+  border-color: #ffd481;
+  box-shadow: inset 0 0 0 1px #dda442;
+  color: #fff2c7;
+}
+.guild-owned > span {
+  padding: 5px;
+  flex: 0 1 66px;
+  font-size: 12px;
+}
+.coach-roster ol,
+.embark-check ol {
+  display: grid;
+  padding: 0;
+  list-style: none;
+  margin: 10px 0 4px;
+  gap: 5px;
+}
+.coach-roster ol {
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+}
+.coach-roster li {
+  display: grid;
+  justify-items: center;
+  color: #ddc18e;
+  font-size: 13px;
+  padding: 4px;
+  background: #19120e;
+}
+.coach-roster li[data-locked="true"] {
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+.embark-check,
+.gear-warning {
+  background: linear-gradient(100deg, #2b1d11, #17110c);
+  border: 1px solid #785630;
+  padding: 14px;
+  margin: 10px 0;
+}
+.embark-check header {
+  justify-content: space-between;
+  color: #e7c68d;
+}
+.town-week .embark-check h3 {
+  margin: 0;
+  font: 21px var(--display);
+}
+.embark-check ol {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 10px;
+}
+.embark-check li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  background: #120d09;
+  border: 1px solid #573e25;
+  font-size: 13px;
+}
+.embark-check li[data-danger="true"] {
+  border-color: #d86a4d;
+  background: #38120d;
+}
+.embark-check li b {
+  color: #ffce82;
+  font-size: 15px;
+}
+.embark-check li p,
+.embark-check p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.embark-check li img {
+  width: 46px;
+  height: 48px;
+  object-fit: contain;
+}
+.watch-party,
+.gear-warning h4 {
+  color: #ff9571;
+}
+.gear-warning {
+  border-left: 3px solid #a84227;
+}
+@container (max-width:900px) {
+  .embark-check ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.market-shelf,
+.training-options {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+}
+.market-shelf {
+  grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+}
+.training-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(258px, 100%), 1fr));
+}
+.training-options > div {
+  display: flex;
+  gap: 3px;
+}
+.training-options > div > button:last-child {
+  flex: 1;
+}
+.training-options button[aria-pressed] {
+  flex: 0 0 55px;
+  align-content: center;
+  padding: 4px;
+  line-height: 1.25;
+}
+.market-shelf section,
+.paid-item,
+.held-comparison {
+  padding: 8px;
+  border: 1px solid #67472b;
+  background: #120e0a;
+}
+.market-shelf section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  text-align: center;
+}
+.market-shelf .card-face {
+  width: 180px;
+  max-width: 100%;
+}
+.market-shelf .card-face__print {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.market-shelf .card-face__caption {
+  font-size: 14px;
+  color: #efd094;
+}
+.market-shelf section > button {
+  margin-top: auto;
+}
+.market-rule {
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.market-rule p {
+  color: #d3ba9c;
+}
+.paid-item,
+.held-comparison {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.paid-item figure {
+  max-width: 150px;
+}
+.held-comparison section {
+  flex: 1 1 180px;
+  border-left: 1px solid #76532b;
+  padding-left: 8px;
+}
+.guild-choice,
+.market-choice {
+  padding: 10px;
+  background: #1d1510;
+}

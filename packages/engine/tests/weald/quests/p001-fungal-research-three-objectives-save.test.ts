@@ -3,7 +3,7 @@ import { fungalResearchThreeObjectives } from "../../helpers/fungal-research-thr
 import { disinfectionSources as sources } from "../../helpers/disinfection-quest";
 import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
 import { applyCommand } from "../../../src/shared/core/command";
-import { prepareObjectiveRoomBattle } from "../../../src/shared/dungeon/dungeon-objective";
+import { prepareObjectiveRoomBattle } from "../../../src/shared/dungeon/dungeon-battle-preparation";
 import { livingNecroticFungus } from "../../../src/weald/quests/necrotic-fungus";
 
 it("三目标旁置牌 secured 后不再抽，带回 4 封顶 3 XP 并严格回放", () => {

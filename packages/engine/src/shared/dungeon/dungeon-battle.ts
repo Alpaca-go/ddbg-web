@@ -64,12 +64,12 @@ import {
 import {
   applyTemporarySkillUpgrades,
   restoreTemporarySkillUpgrades,
-} from "../hamlet/hamlet-embark";
+} from "../hamlet/temporary-skill-upgrades";
 import { darkestBossVictoryAfterEncounter } from "../../core/bosses/darkest/darkest-content";
 import { readCurioRoomAlwaysGuarded } from "./dungeon-curio-room";
 import { readRoomTile } from "../core/room-tile-selection";
 import { readDungeonQuestProgress } from "./dungeon-quest";
-import { readCampaignLevel } from "../hamlet/hamlet-campaign";
+import { readCampaignLevel } from "../hamlet/campaign-level";
 import { hasApprovedHigherMonsterFields } from "../../../../data/src/core/monsters/verified-monster-entry";
 import { coreOrdinaryMonsterHeader } from "../../../../data/src/core/monsters/ordinary-monster-headers";
 import { createBattleState, rejectBattleCommand, skillTargetView } from "../battle/battle";
@@ -122,7 +122,7 @@ import {
 } from "../../core/bosses/threat-passive-runtime";
 import { recordLocationBossDefeatsOnThreatCleared } from "../../core/bosses/imminent-threat";
 import { resolveEncounterBossScriptId } from "../../core/bosses/encounter-rules";
-import { isBossQuestId } from "../../core/bosses/quest-bridge";
+import { isBossQuestId } from "../../core/bosses/quest-script";
 import { firstBattleThreatEntry } from "../../core/bosses/necromancer/necromancer-ii-army";
 
 /** 只接真实部署，缺字段原子拒绝。 */

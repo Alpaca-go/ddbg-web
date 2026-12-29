@@ -1,13 +1,18 @@
+import { readActiveBossThreatScript, readDungeonBossThreatScript } from "./threat-script";
+export { readActiveBossThreatScript, readDungeonBossThreatScript };
+export {
+  CREEPING_SICKNESS_HAMLET_BUILDINGS,
+  effectiveHamletSanitariumHealAmount,
+  effectiveHamletStressRecoveryAmount,
+  survivalistProvisionDiceReduction,
+  hamletServiceGoldDeltaFromActiveBossThreat,
+  applyBossThreatCreepingSicknessEndOfHamletDay,
+  transferCreepingSicknessBuildingWoundsToHero,
+} from "./threat-hamlet";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { nextBattleRoll } from "../../shared/battle/battle-roll";
 import { passiveStress } from "../../shared/core/passive";
-import {
-  resolveHeroHealth,
-  resolveSeededHeroHealth,
-  type HeroHealthEffect,
-  type HeroHealthResolution,
-} from "../heroes/hero-health";
 import { resolveBattlePressure } from "../../shared/core/pressure";
 import {
   applyHamletThreatDebuff,
@@ -23,57 +28,21 @@ import {
   monsterStatusResistances,
   type MonsterDefenceCard,
 } from "../../shared/core/monster-defence";
-import { ensureCampaignBossScriptsRegistered } from "../../shared/core/registry";
-import { getBossScript } from "./registry";
-import { runBossHook } from "./hooks";
-import {
-  activeBossThreatMatchesDungeonLocation,
-  readEffectiveBossThreatScriptId,
-} from "./threat-campaign";
 import {
   beastMonsterDamageBonusFromBossThreat,
   blackSheepDebuffTurnsFromBossThreat,
-  creepingSicknessWoundsPerUnvisitedBuildingFromBossThreat,
   eldritchMonsterDamageBonusFromBossThreat,
   buffTurnsOnLargeMonsterSpawnFromBossThreat,
   markTurnsOnBattleStartFromBossThreat,
-  sanitariumHealLifeDeltaFromBossThreat,
   stressOnDungeonEntryPerHeroFromBossThreat,
   stressOnHeroProvisionUseFromBossThreat,
-  tavernStressRecoveryDeltaFromBossThreat,
   dungeonTorchDropOnDungeonEntryFromBossThreat,
 } from "./threat-passive";
 import { skipCurioDrawInCurioRoomsFromBossThreat } from "./threat-passive";
-import type { BossScriptDefinition } from "./types";
 import { changeDungeonLight, settleDungeonLight } from "../../shared/dungeon/dungeon-light";
 import { resolveCurioRows } from "../../shared/dungeon/dungeon-curio-effects";
 
 const HAMLET_HERO_STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
-
-/** 与看守人 d10 表一致的唯一建筑 id（Creeping Sickness I）。 */
-export const CREEPING_SICKNESS_HAMLET_BUILDINGS = [
-  "survivalist",
-  "tavern",
-  "sanitarium",
-  "abbey",
-  "graveyard",
-  "guild",
-  "blacksmith",
-  "nomadWagon",
-] as const;
-
-export function readActiveBossThreatScript(d: DungeonState): BossScriptDefinition | undefined {
-  const scriptId = readEffectiveBossThreatScriptId(d);
-  if (!scriptId) return undefined;
-  ensureCampaignBossScriptsRegistered(d.contentPacks);
-  const script = getBossScript(scriptId);
-  return script?.id === scriptId ? script : undefined;
-}
-
-/** 地牢侧能力只在该 Boss 所属地点的地牢生效；村庄侧仍用未过滤的读取。 */
-export function readDungeonBossThreatScript(d: DungeonState): BossScriptDefinition | undefined {
-  return activeBossThreatMatchesDungeonLocation(d) ? readActiveBossThreatScript(d) : undefined;
-}
 
 /** 怪物类型标签 + 当前威胁 → 对英雄攻击的 flat 伤害加值（Beast / Eldritch）。 */
 export function monsterThreatFlatDamageBonus(
@@ -93,50 +62,6 @@ export function monsterCombatThreatDamageBonus(
   monster: Pick<MonsterCardView, "type_position_tags">,
 ): number {
   return monsterThreatFlatDamageBonus(d, monster.type_position_tags);
-}
-
-/** 酒馆减压服务有效恢复量（含 Prophet 等村庄威胁修正）。 */
-export function effectiveHamletStressRecoveryAmount(
-  d: DungeonState,
-  building: string,
-  baseAmount: number,
-): number {
-  const script = readActiveBossThreatScript(d);
-  if (!script || building !== "tavern") return baseAmount;
-  const delta = tavernStressRecoveryDeltaFromBossThreat(script);
-  return Math.max(0, baseAmount + delta);
-}
-
-/** 疗养院单次治疗有效 Life（含 Hag 等村庄威胁修正）。 */
-export function effectiveHamletSanitariumHealAmount(d: DungeonState, baseAmount: number): number {
-  const script = readActiveBossThreatScript(d);
-  if (!script) return baseAmount;
-  const delta = sanitariumHealLifeDeltaFromBossThreat(script);
-  return Math.max(0, baseAmount + delta);
-}
-
-export function survivalistProvisionDiceReduction(d: DungeonState): number {
-  const script = readActiveBossThreatScript(d);
-  if (!script) return 0;
-  const passive = runBossHook(script, "threatPassiveHamlet", {
-    scriptId: script.id,
-    side: "hamlet",
-  });
-  return passive.status === "ok" && passive.effect === "survivalistProvisionDiceReduction"
-    ? passive.amount
-    : 0;
-}
-
-/** 村庄建筑付费服务额外金币消耗（如 Drowned Crew Repay， 仅作用于付费服务）。 */
-export function hamletServiceGoldDeltaFromActiveBossThreat(d: DungeonState): number {
-  const script = readActiveBossThreatScript(d);
-  if (!script) return 0;
-  const passive = runBossHook(script, "threatPassiveHamlet", {
-    scriptId: script.id,
-    side: "hamlet",
-  });
-  if (passive.status !== "ok" || passive.effect !== "hamletServiceGoldDelta") return 0;
-  return passive.goldDelta;
 }
 
 function applyStressToHeroes(
@@ -191,10 +116,11 @@ function applyStressToHeroes(
         : d.phase === "awaitingHazards" && d.exploration
           ? "exploration"
           : "provision");
-    return resolveDungeonPressure({
+    const resolved = resolveDungeonPressure({
       ...state,
       dungeon: { ...d, phase: "blockedPressure", pressureSource: source },
     });
+    return { ...resolved, events: [...events, ...resolved.events] };
   }
   return { state: { ...state, dungeon: d }, events };
 }
@@ -236,7 +162,7 @@ export function applyBossThreatStressOnDungeonEntry(state: GameState): ApplyResu
     state,
     d.heroes.filter((h) => !h.dead).map((h) => h.id),
     perHero,
-    "exploration",
+    state.legacyEntryPressure ? "exploration" : "dungeonEntry",
     `迫近威胁：每名英雄进地牢压力 +${perHero}（${script.displayName}）`,
   );
 }
@@ -246,6 +172,7 @@ export function applyBossThreatStressOnProvisionUse(
   state: GameState,
   heroId: string,
   provision?: string,
+  keepDrawnCurio = false,
 ): ApplyResult {
   if (state.battle) return applyBossThreatStressOnBattleProvisionUse(state, heroId, provision);
   const d = state.dungeon;
@@ -257,7 +184,9 @@ export function applyBossThreatStressOnProvisionUse(
     state,
     [heroId],
     delta,
-    d.pressureSource ?? "provision",
+    keepDrawnCurio && d.phase === "awaitingCurio" && d.curio?.active
+      ? "curioProvision"
+      : (d.pressureSource ?? "provision"),
     `迫近威胁：${heroId} 使用补给压力 +${delta}（${script.displayName}）`,
   );
 }
@@ -392,108 +321,6 @@ export function applyBossThreatBlackSheepBeforeHamletEvent(
   return {
     state: { ...state, dungeon: { ...d, cursor, heroes } },
     events: [{ type: "dungeonUpdated", message: `${message} 获得减益 ${debuffTurns}t` }],
-  };
-}
-
-/** Flesh I · Creeping Sickness：每日末未访建筑放伤口；Hamlet 阶段结束清建筑代币。 */
-export function applyBossThreatCreepingSicknessEndOfHamletDay(state: GameState): ApplyResult {
-  const d = state.dungeon;
-  const h = d?.hamlet;
-  if (!d || !h) return { state, events: [] };
-  const script = readActiveBossThreatScript(d);
-  const perBuilding = script ? creepingSicknessWoundsPerUnvisitedBuildingFromBossThreat(script) : 0;
-  if (perBuilding <= 0) return { state, events: [] };
-
-  const visited = new Set(h.visitedBuildings ?? []);
-  let buildingWounds: Partial<Record<string, number>> = { ...(h.buildingWounds ?? {}) };
-  const added: string[] = [];
-  for (const building of CREEPING_SICKNESS_HAMLET_BUILDINGS) {
-    if (visited.has(building)) continue;
-    const next = (buildingWounds[building] ?? 0) + perBuilding;
-    buildingWounds[building] = next;
-    added.push(`${building}+${perBuilding}`);
-  }
-  const prepComplete = h.phase === "preparationComplete";
-  if (prepComplete) buildingWounds = {};
-
-  const messages: string[] = [];
-  if (added.length) {
-    messages.push(
-      `迫近威胁 · Creeping Sickness：未访建筑累积伤口（${added.join("、")}；${script!.displayName}）`,
-    );
-  }
-  if (prepComplete && h.buildingWounds && Object.keys(h.buildingWounds).length) {
-    messages.push(
-      `Hamlet 阶段结束：清除建筑上剩余伤口代币（Creeping Sickness ${perBuilding === 3 ? "III" : perBuilding === 2 ? "II" : "I"}）`,
-    );
-  }
-  if (!added.length && !prepComplete) return { state, events: [] };
-
-  return {
-    state: {
-      ...state,
-      dungeon: {
-        ...d,
-        hamlet: { ...h, buildingWounds },
-      },
-    },
-    events: messages.length ? [{ type: "dungeonUpdated", message: messages.join("；") }] : [],
-  };
-}
-
-type HamletHero = DungeonState["heroes"][number];
-
-/** 访问建筑时把建筑上 Creeping Sickness 伤口转移给当前英雄。 */
-export function transferCreepingSicknessBuildingWoundsToHero(
-  d: DungeonState,
-  hero: HamletHero,
-  building: string,
-  seed?: number,
-):
-  | {
-      readonly status: "ok";
-      readonly dungeon: DungeonState;
-      readonly hero: HamletHero;
-      readonly health?: {
-        readonly effect: HeroHealthEffect;
-        readonly resolution: Extract<HeroHealthResolution, { status: "resolved" }>;
-      };
-    }
-  | { readonly status: "refused"; readonly reason: string } {
-  const woundsOnBuilding = d.hamlet?.buildingWounds?.[building] ?? 0;
-  if (woundsOnBuilding <= 0) return { status: "ok", dungeon: d, hero };
-  if (!hero.attributesVerified || hero.life === undefined || hero.wounds === undefined || hero.dead)
-    return { status: "refused", reason: "Creeping Sickness 转移伤口缺已核实 Life / 伤口" };
-
-  const healthState = { life: hero.life, wounds: hero.wounds, dead: false };
-  const effect = {
-    type: "wounds",
-    amounts: Array.from({ length: woundsOnBuilding }, () => 1),
-  } as const;
-  const seeded =
-    d.warrensGameplayRules && seed !== undefined
-      ? resolveSeededHeroHealth(healthState, effect, seed, d.cursor)
-      : undefined;
-  const health = seeded ?? resolveHeroHealth(healthState, effect);
-  if (health.status !== "resolved") {
-    return {
-      status: "refused",
-      reason:
-        health.status === "refused" ? health.reason : "Creeping Sickness 伤口转移需掷骰（待确认）",
-    };
-  }
-
-  const buildingWounds = { ...(d.hamlet!.buildingWounds ?? {}) };
-  delete buildingWounds[building];
-  return {
-    status: "ok",
-    dungeon: {
-      ...d,
-      hamlet: { ...d.hamlet!, buildingWounds },
-      ...(seeded ? { cursor: seeded.rngCursor } : {}),
-    },
-    hero: { ...hero, wounds: health.state.wounds, ...(health.deathblow ? { dead: true } : {}) },
-    ...(seeded ? { health: { effect, resolution: health } } : {}),
   };
 }
 

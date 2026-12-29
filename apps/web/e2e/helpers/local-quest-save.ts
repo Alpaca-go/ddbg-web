@@ -26,3 +26,10 @@ export async function saveQuestAndWait(page: Page) {
   await expect(saveButton).toBeEnabled();
   await expect(page.getByRole("status").filter({ hasText: "已保存到本机" })).toBeVisible();
 }
+
+// 首次读取还需加载战役和回放 Worker。先确认严格回放完成，再断言场景内容。
+export async function loadQuestAndWait(page: Page) {
+  await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
+  const status = page.getByRole("region", { name: "任务存档" }).getByRole("status");
+  await expect(status).toContainText("已读取本机快捷档", { timeout: 20000 });
+}

@@ -1,6 +1,10 @@
 import type { GameState } from "@ddbg/engine";
 import { needsInitialThreat } from "../../dungeon-sandbox/initial-threat";
-import { darkestActEntryPending, requiresRuinsActAdvance } from "@ddbg/engine";
+import {
+  missingObjectivePotion,
+  darkestActEntryPending,
+  requiresRuinsActAdvance,
+} from "@ddbg/engine";
 
 /** 与引擎 phase / 子状态一一对应的步骤文案（原 dungeon-checkpoint 逻辑）。 */
 export function dungeonFlowStep(game: GameState): string {
@@ -37,10 +41,11 @@ export function dungeonFlowStep(game: GameState): string {
     return `压力已支付：意志卡数据待核实，${d.pressureSource === "room" ? `队伍已在 ${d.position}` : "队伍尚未移动"}`;
   }
   if (d.phase === "awaitingRoom") {
+    if (missingObjectivePotion(d)) return `目标房 ${d.position} 缺少任务药水，可返回探索`;
     return `进入 ${d.position}：等待${d.roomCards?.active ? "守卫战斗准备完成；原牌已记录，房间未清理" : currentRoom?.kind === "trap" ? " Trap 分配，保留代币" : currentRoom?.kind === "dark" ? " Dark 降光，保留代币" : "非 Empty 房间效果"}`;
   }
   if (d.phase === "ready" && (d.exploration || (d.visited?.length ?? 0) > 1)) {
-    return `已到达 ${d.position}；${currentRoom?.cleared ? (currentRoom.kind === "empty" ? "Empty 已清理，移除房间代币" : "已清理，移除房间代币") : currentRoom?.kind === "trap" ? "Trap 已结算，保留代币" : currentRoom?.kind === "dark" ? "Dark 已结算，保留代币" : "灰点必须停留"}`;
+    return `已到达 ${d.position}；${currentRoom?.cleared ? (currentRoom.kind === "empty" ? "Empty 已清理，移除房间代币" : "已清理，移除房间代币") : currentRoom?.kind === "trap" ? "Trap 已结算，保留代币" : currentRoom?.kind === "dark" ? "Dark 已结算，保留代币" : currentRoom?.kind === "objective" ? "目标房未清理" : "灰点必须停留"}`;
   }
   if (d.exploration) {
     return `${d.exploration.from} → ${d.exploration.to} · 每人 ${d.exploration.dicePerHero} 骰 · 等待危险结算，队伍尚未移动`;

@@ -6,7 +6,7 @@ import type { ApplyResult, GameEvent, GameState } from "./command";
 import type { DungeonState } from "../dungeon/dungeon";
 import { endAfterCasualties, removeCasualties } from "../dungeon/encounter";
 import { resolveSeededHeroHealth } from "../../core/heroes/hero-health";
-import { readCampaignLevel } from "../hamlet/hamlet-campaign";
+import { readCampaignLevel } from "../hamlet/campaign-level";
 import { applyBattleSkillStatuses } from "../battle/battle-skill-status";
 import { fixedDamageResolution } from "../battle/battle-fixed-damage";
 import { removeAncestorConditions } from "../../core/rooms/ruins-07-tomb-of-ancestor-battle";

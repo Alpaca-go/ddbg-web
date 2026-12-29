@@ -56,12 +56,20 @@ export function FormalBattleInitiative({
           </small>
         )}
       </div>
+      {encounter && (
+        <div className="initiative-backs" aria-hidden="true">
+          {Array.from({ length: encounter.deck.length }, (_, i) => (
+            <i key={i} />
+          ))}
+        </div>
+      )}
       <div className="tt-init__revealed" aria-label="本轮已翻开先攻">
         {revealed.length ? (
           revealed.map((side, index) => (
             <span
               key={index}
               className="tt-init__card"
+              data-last={index === revealed.length - 1}
               aria-label={side === "hero" ? "英雄先攻" : "怪物先攻"}
             >
               {side === "hero" ? "英" : "怪"}

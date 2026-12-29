@@ -621,7 +621,8 @@ describe("普通怪单目标 Speed 定位", () => {
     );
     expect(applyCommand(targetOnly, move).events[0]).toMatchObject({
       type: "commandRefused",
-      message: expect.stringContaining("挤出角色没有合法相邻去处"),
+      blockedDisplacement: true,
+      message: "挤出受阻。b 区只有攻击目标，不能将其挤出。本次未移动，骰点和回合不变。",
     });
     expect(applyCommand(targetOnly, move).state).toBe(targetOnly);
   });
@@ -640,7 +641,7 @@ describe("普通怪单目标 Speed 定位", () => {
     const result = applyCommand(initial, move);
     expect(result.events[0]).toMatchObject({
       type: "commandRefused",
-      message: expect.stringContaining("挤出角色没有合法相邻去处"),
+      message: expect.stringContaining("区可挤出的角色都没有合法的相邻去处"),
     });
     expect(result.state).toBe(initial);
     const unknown = {

@@ -1,3 +1,6 @@
+import approvedMonsters from "../../packages/data/src/core/monsters/approved-monster-catalog";
+import approvedRuins from "../../packages/data/src/core/tiles/approved-ruins-catalog";
+import approvedTrinkets from "../../packages/data/src/core/trinkets/approved-trinket-catalog";
 import { CONTENT_PACKS } from "../../packages/data/src/shared/content-packs";
 import {
   readHeroSkillStanceMarks,
@@ -7,6 +10,7 @@ import {
 import { collectVerifiedSkillBadges } from "./src/battle/skill-badges";
 import { DARKEST_BOSS_CATALOG_CARD_IDS } from "../../packages/engine/src/core/bosses/darkest/darkest-boss-catalog";
 import { RUINS_BOSS_CATALOG_CARD_IDS } from "../../packages/engine/src/core/bosses/ruins/ruins-combat-levels";
+import { monsterPoolFileSchema } from "../../packages/data/src/core/monsters/monster-pool";
 import { darkestMonsterPoolFileSchema } from "../../packages/data/src/core/monsters/darkest-monster-pool";
 import { coreHigherSkillAvailable } from "../../packages/engine/src/core/heroes/higher-skill-catalog";
 import { readFileSync } from "node:fs";
@@ -305,9 +309,13 @@ export function buildBattleCatalog(mode: CatalogName) {
     "monster_medium:p034",
     "monster_medium:p037",
   ]);
-  if (currentQuest)
+  if (currentQuest) {
+    // 正式战役的普通怪物目录覆盖完整抽牌池。大型怪以 combatCardId 找到真正的战斗面。
+    for (const card of monsterPoolFileSchema.parse(read("monster_pool")).cards)
+      monsterIds.add(card.combatCardId);
     for (const card of darkestMonsterPoolFileSchema.parse(read("darkest_monster_pool")).cards)
       monsterIds.add(card.combatCardId);
+  }
   const monsters = [
     ...normalizedMonsterMediumFileSchema.parse(read("monster_medium")).cards,
     ...normalizedMonsterLargeFileSchema.parse(read("monster_large")).cards,
@@ -423,6 +431,12 @@ export function buildBattleCatalog(mode: CatalogName) {
 
 /** 仅处理以默认导出读取的只读目录。开发服务器仍使用原生 JSON。 */
 export function normalizedCatalogPlugin(): Plugin {
+  // 这三个默认导出只包含同步核验后的数据。保留验证外部输入的 schema 与所有历史口径。
+  const approved = new Map<string, unknown>([
+    ["monsters/approved-monster-catalog.ts", approvedMonsters],
+    ["tiles/approved-ruins-catalog.ts", approvedRuins],
+    ["trinkets/approved-trinket-catalog.ts", approvedTrinkets],
+  ]);
   const prefix = "\0virtual:normalized-catalog:";
   const filename =
     /\/(?:monster_(?:medium|large)(?:_higher)?|common_level3_monsters|pounder_companions|trinket)\.json$/;
@@ -439,6 +453,9 @@ export function normalizedCatalogPlugin(): Plugin {
       return prefix + resolved.id + ".js";
     },
     load(id) {
+      const relative = id.split("/packages/data/src/core/")[1];
+      if (relative && approved.has(relative))
+        return serializeBattleEntries(approved.get(relative), "default");
       if (!id.startsWith(prefix)) return null;
       const file = id.slice(prefix.length, -3);
       this.addWatchFile(file);

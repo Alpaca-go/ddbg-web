@@ -7,7 +7,7 @@ import type { ApplyResult, GameState } from "../../../shared/core/command";
 import type { DungeonState } from "../../../shared/dungeon/dungeon";
 import type { BattleEntity } from "../../../shared/battle/battle";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
-import { readActiveBossThreatScript, readDungeonBossThreatScript } from "../threat-passive-runtime";
+import { readActiveBossThreatScript, readDungeonBossThreatScript } from "../threat-script";
 import { runBossHook } from "../hooks";
 import { nextBattleRoll } from "../../../shared/battle/battle-roll";
 import { readHeroPassiveDefence } from "../../../shared/battle/battle-skill-status";

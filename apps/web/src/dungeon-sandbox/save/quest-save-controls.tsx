@@ -1,8 +1,16 @@
+import type { slotInfo } from "./save-summary";
 import { QuestSlots } from "./quest-slots";
 import { useState } from "react";
-import type { Command, GameState, QuestStart } from "@ddbg/engine";
+import type { Command, GameState, QuestStart, QuestSaveV2 } from "@ddbg/engine";
 import { roster } from "virtual:embark-roster";
-import { questSaveKey, writeLocalQuestSave, decodeLocalQuestSave } from "./quest-save-storage";
+import { saveStatus, type SaveMark, type SaveTarget } from "./save-mark";
+import {
+  questSaveKey,
+  guardLocalSave,
+  writeLocalQuestSave,
+  decodeLocalQuestSave,
+  downloadQuestFile,
+} from "./quest-save-storage";
 
 export function QuestSaveControls({
   active,
@@ -12,18 +20,36 @@ export function QuestSaveControls({
     game: GameState;
     commands: readonly Command[];
     questStart: QuestStart;
-    save: () => unknown;
+    save: () => Promise<QuestSaveV2>;
+    recovery: { label: string; create: () => Promise<QuestSaveV2> } | null;
+    saveMark: SaveMark | null;
+    backupStep: number | null;
+    backupWarning: string;
+    info: () => ReturnType<typeof slotInfo>;
+    saved: (target: SaveTarget) => void;
+    assertCurrent: () => void;
   } | null;
-  restore: (json: string, confirmed: boolean) => Promise<boolean> | boolean;
+  restore: (json: string, target: SaveTarget) => Promise<boolean> | boolean;
 }) {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  const restoreJson = async (json: string, confirmed = false) => {
-    const loaded = await restore(json, confirmed);
-    setNotice(loaded ? "已读取进度，可继续当前行动或待选决定。" : "已取消读取，保留当前进度。");
+  const status =
+    active &&
+    (active.saveMark || active.backupStep === null
+      ? saveStatus(active.saveMark, active.commands.length)
+      : "自动备份 · 第 " +
+        active.backupStep +
+        " 步" +
+        (active.commands.length > active.backupStep
+          ? " · 当前 " + active.commands.length + " 步"
+          : ""));
+  const restoreJson = async (json: string, source: SaveTarget) => {
+    const loaded = await restore(json, source);
+    setNotice(loaded ? "" : "已取消读取，保留当前进度。");
   };
   const run = async (action: () => Promise<void>) => {
     if (busy) return;
+    setNotice("");
     setBusy(true);
     try {
       await action();
@@ -51,9 +77,13 @@ export function QuestSaveControls({
             disabled={busy}
             onClick={() =>
               run(async () => {
-                const save = active.save();
-                await writeLocalQuestSave(JSON.stringify(save));
-                setNotice("已保存到本机，可刷新后读取继续。");
+                const unchanged = guardLocalSave(localStorage, questSaveKey);
+                const save = await active.save();
+                await writeLocalQuestSave(JSON.stringify(save), localStorage, questSaveKey, () => {
+                  active.assertCurrent();
+                  unchanged();
+                });
+                active.saved("quick");
               })
             }
           >
@@ -67,7 +97,7 @@ export function QuestSaveControls({
               const raw = localStorage.getItem(questSaveKey);
               if (!raw) throw new Error("本机还没有任务存档");
               const json = await decodeLocalQuestSave(raw);
-              await restoreJson(json);
+              await restoreJson(json, "quick");
             })
           }
         >
@@ -75,26 +105,21 @@ export function QuestSaveControls({
         </button>
         <QuestSlots
           disabled={busy}
-          restore={(json) => restoreJson(json, true)}
-          create={
+          restore={restoreJson}
+          writeSlot={
             active
-              ? () => ({
-                  title:
-                    new Date().toLocaleString("zh-CN") +
-                    " · 种子 " +
-                    active.questStart.seed +
-                    " · " +
-                    active.commands.length +
-                    " 步" +
-                    (active.game.battle
-                      ? " · 战斗"
-                      : active.game.dungeon?.hamlet
-                        ? " · 村庄"
-                        : active.game.dungeon?.position
-                          ? " · " + active.game.dungeon.position
-                          : ""),
-                  save: active.save(),
-                })
+              ? async (n, key, check) => {
+                  const slot = {
+                    ...active.info(),
+                    save: await active.save(),
+                  };
+                  await writeLocalQuestSave(JSON.stringify(slot), localStorage, key, () => {
+                    active.assertCurrent();
+                    check();
+                  });
+                  setNotice("");
+                  active.saved(n);
+                }
               : undefined
           }
         />
@@ -106,20 +131,32 @@ export function QuestSaveControls({
                 disabled={busy}
                 onClick={() =>
                   run(async () => {
-                    const save = active.save();
-                    const url = URL.createObjectURL(
-                      new Blob([JSON.stringify(save)], { type: "application/json" }),
-                    );
-                    const link = document.createElement("a");
-                    link.href = url;
-                    link.download = `ddbg-quest-${active.questStart.seed}-${active.commands.length}.json`;
-                    link.click();
-                    setTimeout(() => URL.revokeObjectURL(url), 1000);
-                    setNotice("已导出存档文件，包含完整命令日志，可交付回放。");
+                    const save = await active.save();
+                    active.assertCurrent();
+                    downloadQuestFile(save);
+                    active.saved("file");
                   })
                 }
               >
                 导出存档文件
+              </button>
+            )}
+            {active?.recovery && (
+              <button
+                disabled={busy}
+                title="导出较早的存档副本。当前进度和所有存档位均保持不变。"
+                onClick={() => {
+                  const point = active.recovery;
+                  if (!point) return;
+                  void run(async () => {
+                    const copy = await point.create();
+                    active.assertCurrent();
+                    downloadQuestFile(copy);
+                    setNotice(`已请求下载第 ${copy.commands.length} 步副本，导入可继续。`);
+                  });
+                }}
+              >
+                {active.recovery.label}
               </button>
             )}
             <label className="import-save">
@@ -132,7 +169,7 @@ export function QuestSaveControls({
                 onChange={(event) => {
                   const file = event.currentTarget.files?.[0];
                   event.currentTarget.value = "";
-                  if (file) void run(async () => restoreJson(await file.text()));
+                  if (file) void run(async () => restoreJson(await file.text(), "file"));
                 }}
               />
             </label>
@@ -140,7 +177,14 @@ export function QuestSaveControls({
         </details>
       </div>
       {busy && <p role="status">正在处理存档…</p>}
-      {!busy && notice && <p role="status">{notice}</p>}
+      {!busy && (notice || status || active?.backupWarning) && (
+        <p role="status">
+          {notice && <span>{notice}</span>} {status}
+          {active?.backupWarning && (
+            <strong className="backup-warning"> {active.backupWarning}</strong>
+          )}
+        </p>
+      )}
     </section>
   );
 }

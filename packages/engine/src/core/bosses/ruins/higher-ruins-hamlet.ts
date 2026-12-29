@@ -5,7 +5,7 @@ import type { DungeonState } from "../../../shared/dungeon/dungeon";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
 import { higherRuinsThreat } from "./higher-ruins-threat";
 import { nextBattleRoll } from "../../../shared/battle/battle-roll";
-import { caretakerBuilding } from "../../../shared/hamlet/hamlet-event";
+import { caretakerBuilding } from "../../../shared/hamlet/caretaker-building";
 import {
   graveyardServices,
   recoveryServices,

@@ -3,6 +3,7 @@ import { compareCodeUnits } from "../../shared/core/stable-json";
 import type { BattleArea, BattleState } from "../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import { clearAncestorConditions } from "./ruins-07-tomb-of-ancestor-battle";
+import { rejectDisplacement } from "../../shared/battle/reject-battle-command";
 import { isSmallMonster } from "../../shared/battle/battle-small";
 import { endAfterCasualties, finishTurn, removeCasualties } from "../../shared/dungeon/encounter";
 import { triggerBattlePassive } from "../../shared/battle/battle-passive";
@@ -127,15 +128,15 @@ export function moveInvokingMonster(
       adjacent.some((area) => !area || !Number.isSafeInteger(area.capacity) || area.capacity! < 0)
     )
       return rejectBattleCommand(state, "挤出相邻区域缺少已核实容量");
-    const candidates = living
-      .filter(
-        (entity) =>
-          entity.areaId === to &&
-          (actor.stanceSlots === 2 ||
-            (!isSmallMonster(battle, actor) && isSmallMonster(battle, entity))) &&
-          occupancy(to) + actor.stanceSlots! - slots(entity) <=
-            destination.capacity! + (actor.stanceSlots === 2 ? 1 : 0),
-      )
+    const eligible = living.filter(
+      (entity) =>
+        entity.areaId === to &&
+        (actor.stanceSlots === 2 ||
+          (!isSmallMonster(battle, actor) && isSmallMonster(battle, entity))) &&
+        occupancy(to) + actor.stanceSlots! - slots(entity) <=
+          destination.capacity! + (actor.stanceSlots === 2 ? 1 : 0),
+    );
+    const candidates = eligible
       .flatMap((entity) =>
         adjacent
           .filter((area) => occupancy(area!.id) + slots(entity) <= area!.capacity!)
@@ -143,7 +144,7 @@ export function moveInvokingMonster(
       )
       .sort((a, b) => compareCodeUnits(a.id, b.id));
     if (!candidates.length)
-      return rejectBattleCommand(state, "挤出角色没有合法相邻去处；保留移动、RNG 与回合");
+      return rejectDisplacement(state, to, eligible.length ? "noDestination" : "noCandidate");
     if (
       chosenDisplacement !== undefined &&
       !candidates.some((candidate) => candidate.id === chosenDisplacement)

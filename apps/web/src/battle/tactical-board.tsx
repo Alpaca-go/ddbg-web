@@ -1,3 +1,4 @@
+import { StatusTray } from "../shared/status-tray";
 import {
   BossWatch,
   monsterNumbers,
@@ -27,6 +28,8 @@ export type Pick = {
 };
 export type BoardInput = {
   hint: string;
+  result?: string;
+  enemyTarget?: string;
   confirmAfterZoom?: boolean;
   terrain?: (area: Area) => Terrain;
   phase?: { current: number; total: number } | undefined;
@@ -71,7 +74,7 @@ export function TacticalBoard({
   const badge = (e: Entity) =>
     e.side === "hero" ? name(e).slice(0, 1) : String(numbers.get(e.id));
   const selectedArea =
-    living.find((e) => input.entity(e.id).selected)?.areaId ??
+    living.find((e) => e.id === input.enemyTarget || input.entity(e.id).selected)?.areaId ??
     battle.areas.find((a) => input.area(a.id).selected)?.id;
   const active =
     battle.areas.find(
@@ -177,6 +180,8 @@ export function TacticalBoard({
                     {...withFocus(a.id, e.id)}
                     className={e.side}
                     data-testid={"area-occupant-" + e.id}
+                    data-actor={e.id === actorId}
+                    data-threatened={e.id === input.enemyTarget}
                     data-pick={tone(input.entity(e.id))}
                     aria-label={`${name(e)} · 区域 ${a.id}`}
                     aria-pressed={input.entity(e.id).selected}
@@ -240,7 +245,12 @@ export function TacticalBoard({
             )}
           </span>
         </header>
-        <BossWatch room={map.room} battle={battle} phase={input.phase} />
+        <BossWatch room={map.room} battle={battle} phase={input.phase} name={name} />
+        {input.result && !input.forecast?.length && (
+          <p className="battle-outcome" aria-label="上一步结算" aria-live="polite">
+            {input.result}
+          </p>
+        )}
         <TargetForecast forecast={input.forecast ?? []} battle={battle} name={name} />
         <div className="tactical-sides">
           {(["monster", "hero"] as const).map((side) => (
@@ -253,6 +263,15 @@ export function TacticalBoard({
               <div className="unit-grid">
                 {group(side).map((e) => {
                   const target = input.entity(e.id);
+                  const life = vitality(e, battle);
+                  const note =
+                    e.id === input.enemyTarget
+                      ? "怪物目标"
+                      : target.selected
+                        ? "已选中"
+                        : target.choose
+                          ? "可选"
+                          : "";
                   return (
                     <div
                       className={"tactical-unit " + side}
@@ -260,6 +279,7 @@ export function TacticalBoard({
                       data-testid={"entity-" + e.id}
                       data-lit={active.id === e.areaId}
                       data-actor={e.id === actorId}
+                      data-threatened={e.id === input.enemyTarget}
                       data-pick={tone(target)}
                       {...withFocus(e.areaId, e.id)}
                     >
@@ -267,18 +287,38 @@ export function TacticalBoard({
                         className="unit-pick"
                         type="button"
                         aria-pressed={target.selected}
+                        aria-disabled={!target.choose && Boolean(target.reason)}
+                        aria-description={
+                          target.reason ?? (target.choose ? input.hint : "查看详情")
+                        }
                         title={target.reason ?? name(e)}
                         onClick={() => chooseEntity(e)}
                       >
                         <TokenFace e={e} fallback={badge(e)} />
-                        <span>
+                        <span className="unit-summary">
                           <strong>{name(e)}</strong>
+                          {note && <span className="unit-target">{note}</span>}
                           <small>
-                            {e.stance ? stanceLabelZh(e.stance) : "—"} · 区域 {e.areaId}
-                            <span className="unit-life"> · 生命 {vitality(e, battle).text}</span>
+                            {e.stance ? stanceLabelZh(e.stance) : "—"} ·{" "}
+                            <span className="unit-area">区域 {e.areaId}</span>
+                            <span className="unit-life"> · 生命 {life.text}</span>
                           </small>
+                          {side === "monster" && life.percent !== undefined && (
+                            <span className="unit-health" aria-hidden="true">
+                              <span style={{ width: life.percent + "%" }} />
+                            </span>
+                          )}
                           {e.side === "monster" && unitConditions(e) && (
-                            <small className="foe-status">{unitConditions(e)}</small>
+                            <small className="foe-status" title={unitConditions(e)}>
+                              <StatusTray stacks={e.statusStacks ?? []} />
+                              {[
+                                e.guard && "守护",
+                                e.innateProtection && "防护",
+                                e.untargetable && "不可选中",
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </small>
                           )}
                         </span>
                       </button>
@@ -297,7 +337,7 @@ export function TacticalBoard({
           ))}
         </div>
         <section className="zone-readout" aria-live="polite">
-          <strong>
+          <strong className="zone-name">
             {hovered ? name(hovered) + " · " : ""}
             {active.id}
             {active.teleporter && " · 传送区"}

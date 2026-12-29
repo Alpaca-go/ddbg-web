@@ -1,12 +1,13 @@
 import { healingTrinketReaction } from "../trinkets/trinket-reactions";
 import type { ApplyResult, GameState } from "../core/command";
 import type { DungeonState } from "../dungeon/dungeon";
-import { rejectBattleCommand } from "../battle/battle";
+import { rejectBattleCommand } from "../battle/reject-battle-command";
 import { resolveHeroHealth } from "../../core/heroes/hero-health";
 import { passiveHeal } from "../core/passive";
 import { applyPassiveHero, applyPassiveStatus } from "../core/passive-runtime";
-import { finishHamletAction, readHeroBuffDefence } from "./hamlet-actions";
-import { resolveDungeonPressure } from "../dungeon/dungeon-pressure";
+import { readHeroBuffDefence } from "./hamlet-hero-buff";
+import { finishHamletAction } from "./hamlet-day";
+import { settleDungeonStress } from "../dungeon/dungeon-stress";
 import { statusProjection } from "../core/status";
 
 type Hero = DungeonState["heroes"][number];
@@ -134,7 +135,7 @@ export function useDarkRitual(state: GameState, actor: Hero, targetId: string): 
   };
   const next =
     finalActor.stress === 10 && !finalActor.dead
-      ? resolveDungeonPressure(paid)
+      ? settleDungeonStress(paid, completeDarkRitualAction)
       : completeDarkRitualAction(paid);
   return {
     ...next,

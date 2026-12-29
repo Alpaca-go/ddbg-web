@@ -3,19 +3,23 @@ import {
   absoluteNothingnessSupportSchema,
   readAbsoluteNothingnessSupport,
 } from "../../../../../data/src/core/bosses/ancestor/absolute-nothingness-support";
-import {
-  rejectBattleCommand,
-  type BattleEntity,
-  type BattleState,
-} from "../../../shared/battle/battle";
+import { rejectBattleCommand } from "../../../shared/battle/reject-battle-command";
+import type { BattleEntity, BattleState } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import type { SkillStance } from "../../heroes/hero-skill";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
-import { FINAL_BATTLE_MONSTER_STANCE_AREAS } from "../final/final-battle-deploy";
+import { FINAL_BATTLE_MONSTER_STANCE_AREAS } from "../final/final-battle-areas";
 import { readFinalFormSequence } from "../final/final-form-sequence";
 
-/** 存档使用的区域棋子目录 ID。 */
-export const ABSOLUTE_NOTHINGNESS_MONSTER_CARD_ID = "support:absolute_nothingness" as const;
+import {
+  ABSOLUTE_NOTHINGNESS_MONSTER_CARD_ID,
+  isAbsoluteNothingnessEntity,
+} from "./absolute-nothingness-piece";
+export {
+  ABSOLUTE_NOTHINGNESS_MONSTER_CARD_ID,
+  isAbsoluteNothingnessEntity,
+  isAbsoluteNothingnessMonsterCardId,
+} from "./absolute-nothingness-piece";
 
 /** 区域棋子的历史存档属性。 */
 export const ABSOLUTE_NOTHINGNESS_LIFE = 999;
@@ -30,16 +34,6 @@ const PLACEMENT_STANCE: Record<NothingnessPlacement, SkillStance> = {
   monster_ranged: "ranged",
   monster_support: "support",
 };
-
-export function isAbsoluteNothingnessMonsterCardId(
-  cardId: string | undefined,
-): cardId is typeof ABSOLUTE_NOTHINGNESS_MONSTER_CARD_ID {
-  return cardId === ABSOLUTE_NOTHINGNESS_MONSTER_CARD_ID;
-}
-
-export function isAbsoluteNothingnessEntity(entity: BattleEntity): boolean {
-  return entity.side === "monster" && isAbsoluteNothingnessMonsterCardId(entity.monsterCardId);
-}
 
 export function absoluteNothingnessTargetRefusal(target: BattleEntity | undefined): string | null {
   if (target && isAbsoluteNothingnessEntity(target)) return "Absolute Nothingness 不可被选为目标";

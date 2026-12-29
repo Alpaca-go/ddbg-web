@@ -1,5 +1,9 @@
 import { partyName } from "../../shared/hero-name";
-import { RuinsBossRoomActions, ruinsBossRoomEntryVisible } from "./ruins-boss-room-actions";
+import {
+  RuinsBossRoomActions,
+  ruinsBossRoomEntryVisible,
+  locationBossRoomName,
+} from "./ruins-boss-room-actions";
 import { DarkestBossRoomActions, darkestBossRoomEntryVisible } from "./darkest-boss-room-actions";
 import { ExpeditionStartActions } from "./expedition-start-actions";
 import { CoreTrinketActions } from "../../shared/core-trinket-actions";
@@ -25,8 +29,8 @@ import { dungeonFlowStep } from "../../tabletop/phase/dungeon-flow-step";
 import { FormalTabletopScoutingPanel } from "./formal-tabletop-scouting-panel";
 import { ReplacementHeroActions } from "./replacement-hero-actions";
 import {
-  BOSS_ROOM_LABELS,
   roomDeckSummary,
+  deployedMonsterName,
   roomLocationLabels,
   ScoutingNavigationButtons,
   ScoutingPendingChoice,
@@ -154,7 +158,9 @@ export function ScoutingPanel({
           />
         )}
         <DungeonStanceOrder game={game} dispatch={dispatch} />
-        <ReplacementHeroActions game={game} dispatch={dispatch} />
+        {d.hamletReturn?.phase !== "awaitingReplacement" && (
+          <ReplacementHeroActions game={game} dispatch={dispatch} />
+        )}
         <p data-testid="dungeon-provision-count">
           公共补给（{d.explorationSetup?.provisions.length ?? 0}/16）
         </p>
@@ -296,7 +302,7 @@ export function ScoutingPanel({
       {d.roomCards?.active &&
         (() => {
           const active = d.roomCards.active;
-          const bossRoom = BOSS_ROOM_LABELS[active.cardId];
+          const bossRoom = locationBossRoomName(active.cardId);
           if (bossRoom) {
             return (
               <div className="panel" data-testid="dungeon-room-card">
@@ -364,13 +370,12 @@ export function ScoutingPanel({
                     进入房间战斗
                   </button>
                   <p>
-                    怪物池 · 余牌 {d.monsterPool.remaining!.length} · 部署{" "}
+                    怪物池 · 余牌 {d.monsterPool.remaining?.length ?? "—"} · 部署{" "}
                     {d.monsterPool.active.monsters.length} · 弃牌 {d.monsterPool.discarded.length}
                   </p>
                   {d.monsterPool.active.monsters.map((m) => (
                     <p key={m.instanceId}>
-                      {d.monsterPool!.cards.find((c) => c.combatCardId === m.cardId)!.name} ·{" "}
-                      {m.instanceId} ·{" "}
+                      {deployedMonsterName(d, m.cardId)} · {m.instanceId} ·{" "}
                       {
                         {
                           aggressive: "进攻",

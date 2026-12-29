@@ -9,7 +9,7 @@ import {
 } from "../../../shared/core/monster-defence";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
 import { DUNGEON_HERO_STANCES } from "../../../shared/dungeon/dungeon-stances";
-import { readDungeonBossThreatScript } from "../../../core/bosses/threat-passive-runtime";
+import { readDungeonBossThreatScript } from "../../../core/bosses/threat-script";
 import { runBossHook } from "../../../core/bosses/hooks";
 import type { BossThreatPassiveDungeonOk } from "../../../core/bosses/types";
 

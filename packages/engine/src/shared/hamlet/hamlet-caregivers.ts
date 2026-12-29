@@ -1,7 +1,7 @@
 import type { ApplyResult, GameState } from "../core/command";
 import { rejectBattleCommand } from "../battle/battle";
 import { conditionPoolProblem } from "../core/conditions";
-import { completeHamletEvent, hamletEventCompletionProblem } from "./hamlet-event";
+import { completeHamletEvent, hamletEventCompletionProblem } from "./hamlet-event-deck";
 
 function caregiversProblem(state: GameState) {
   const d = state.dungeon;

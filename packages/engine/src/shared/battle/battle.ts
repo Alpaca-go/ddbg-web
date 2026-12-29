@@ -1,3 +1,5 @@
+import { copyBattleCards } from "../core/card-validation";
+import { rejectBattleCommand } from "./reject-battle-command";
 import type { MonsterSupportResolvedEvent } from "./battle-monster-support";
 import { beginDamageStoneWindow, damageStoneHealthEffects } from "./battle-damage-stone";
 import {
@@ -49,7 +51,7 @@ import type { ResolveCard } from "../core/pressure";
 import type { LootState, LootToken } from "../trinkets/loot";
 import type { ConditionPool } from "../core/conditions";
 import type { PassiveHolder } from "../core/passive";
-import { cancelSkillAfterRoll } from "./battle-passive";
+import { cancelSkillAfterRoll } from "./battle-skill-cancellation";
 import {
   chainSwinePrinceIEnragedDestructionAfterHeroSkill,
   usesSwinePrinceRoomSetup,
@@ -712,15 +714,20 @@ export function createBattleState(seed: number, setup: BattleSetup): GameState {
     setup.entities.some((entry) => entry.side === "hero" && !entry.dead && entry.life === undefined)
   )
     throw new Error("生命沙盒中的存活英雄都须关联已核实 Life，不能混用无 Life 的旧沙盒");
+  const { skills, heroStats, monsters, resolveCards, entities, ...room } = setup;
   return {
     seed,
     notes: [],
     battle: {
-      ...structuredClone(setup),
+      ...structuredClone(room),
+      skills: copyBattleCards(skills),
+      ...(heroStats ? { heroStats: copyBattleCards(heroStats) } : {}),
+      ...(monsters ? { monsters: copyBattleCards(monsters) } : {}),
+      ...(resolveCards ? { resolveCards: copyBattleCards(resolveCards) } : {}),
       entities: structuredClone(
         clearAncestorConditions(
           setup.areas,
-          setup.entities.map((entity) =>
+          entities.map((entity) =>
             entity.statusStacks === undefined
               ? entity
               : { ...entity, ...statusProjection(entity.statusStacks, entity.innateProtection) },
@@ -737,13 +744,7 @@ export function createBattleState(seed: number, setup: BattleSetup): GameState {
   };
 }
 
-export function rejectBattleCommand(state: GameState, message: string): ApplyResult {
-  return {
-    state,
-    events: [{ type: "commandRefused", message }],
-    ...(state.battle?.pending ? { pendingChoice: state.battle.pending.choice } : {}),
-  };
-}
+export { rejectBattleCommand };
 
 /** 区域邻接图最短距离；不把未知板块补成直线。 */
 export function distance(areas: readonly BattleArea[], from: string, to: string): number | null {

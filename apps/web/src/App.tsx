@@ -1,14 +1,23 @@
 import { lazy, Suspense } from "react";
+import { discoverArt } from "./card-art/private-art";
+
+const artwork = discoverArt();
+async function withArtwork<T>(view: Promise<T>) {
+  const [ready] = await Promise.all([view, artwork]);
+  return ready;
+}
 
 const TabletopView = lazy(() =>
-  import("./tabletop").then((mod) => ({ default: mod.TabletopView })),
+  withArtwork(import("./tabletop")).then((mod) => ({ default: mod.TabletopView })),
 );
-const BattleSandbox = lazy(() => import("./battle/battle-sandbox"));
+const BattleSandbox = lazy(() => withArtwork(import("./battle/battle-sandbox")));
 const DungeonSandbox = lazy(() =>
-  import("./dungeon-sandbox/dungeon-sandbox").then((mod) => ({ default: mod.DungeonSandbox })),
+  withArtwork(import("./dungeon-sandbox/dungeon-sandbox")).then((mod) => ({
+    default: mod.DungeonSandbox,
+  })),
 );
 const DungeonQuest = lazy(() =>
-  import("./dungeon-sandbox/quest-setup/dungeon-quest").then((mod) => ({
+  withArtwork(import("./dungeon-sandbox/quest-setup/dungeon-quest")).then((mod) => ({
     default: mod.DungeonQuest,
   })),
 );

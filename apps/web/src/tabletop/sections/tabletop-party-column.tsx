@@ -1,5 +1,6 @@
+import { StatusTray } from "../../shared/status-tray";
 import { heroName } from "../../shared/hero-name";
-import { HeroFigure } from "../../card-art/campaign-art";
+import { HeroFigure, sceneArt } from "../../card-art/campaign-art";
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import { HeroStatCardFace } from "../../card-art/hero-stat-card-face";
 import { lookupHeroStandeeArt } from "../../card-art/resolve-print-hero-standee-art";
@@ -8,13 +9,15 @@ import type { FlowPhaseId } from "../phase/flow-phase";
 import { StandeeToken } from "../standee-token";
 import { stanceLabelZh } from "../tabletop-stance-label";
 import { iconBadgeTone, statusStackTooltip } from "../../shared/semantic-icon-badge";
-import { formatStatusStack } from "../tabletop-detail-status";
+import { atDeathsDoor, deathsDoorHint } from "../tabletop-detail-status";
 import type { TabletopHeroState } from "../tabletop-types";
 
 function StressTrack({
   stress,
   stressFace,
+  compact = false,
 }: {
+  readonly compact?: boolean;
   readonly stress: number;
   readonly stressFace: TabletopHeroState["stressFace"];
 }) {
@@ -27,10 +30,10 @@ function StressTrack({
           ? "面未知"
           : "";
   return (
-    <div className="tt-stress-row">
+    <div className={compact ? "stress-track" : "tt-stress-row"}>
       <div
         className="tt-stress tt-stat-animate"
-        aria-label={`压力 ${stress}/10${faceLabel ? ` · ${faceLabel}` : ""}`}
+        aria-label={`压力 ${stress}/10${faceLabel && !compact ? ` · ${faceLabel}` : ""}`}
         data-asset-type="punchboard_token"
         role="meter"
         aria-valuemin={0}
@@ -40,15 +43,22 @@ function StressTrack({
         {Array.from({ length: 10 }, (_, i) => (
           <span
             key={i}
+            style={
+              compact
+                ? { backgroundImage: sceneArt(i < stress ? "stressfull" : "stressempty", "icon") }
+                : undefined
+            }
             className={i < stress ? "tt-stress__seg tt-stress__seg--filled" : "tt-stress__seg"}
           />
         ))}
       </div>
-      <span className="tt-stress-face muted" data-testid="tt-stress-face-indicator">
-        {stressFace === "white" && "白"}
-        {stressFace === "red" && "红"}
-        {stressFace === null && "—"}
-      </span>
+      {!compact && (
+        <span className="tt-stress-face muted" data-testid="tt-stress-face-indicator">
+          {stressFace === "white" && "白"}
+          {stressFace === "red" && "红"}
+          {stressFace === null && "—"}
+        </span>
+      )}
     </div>
   );
 }
@@ -133,6 +143,7 @@ export function TabletopPartyColumn({
           }
           const standee = lookupHeroStandeeArt(hero.hero);
           const active = hero.id === activeHeroId;
+          const danger = compact && atDeathsDoor(hero);
           const woundsLabel = hero.lifeKnown
             ? `伤口 ${hero.wounds}/${hero.life}`
             : `伤口 ${hero.wounds}/—`;
@@ -146,15 +157,29 @@ export function TabletopPartyColumn({
                 hero.actedThisRound ? "tt-hero-row--acted" : "",
                 hero.isCurrentActor ? "tt-hero-row--turn" : "",
                 hero.dead ? "tt-hero-row--dead" : "",
+                danger ? "tt-hero-row--death-door" : "",
               ].join(" ")}
               onClick={() => onSelectHero(hero.id)}
               data-testid={`tabletop-hero-row-${hero.id}`}
               aria-pressed={active}
               disabled={hero.dead && !compact}
             >
-              <div className="tt-hero-row__art" aria-hidden={compact}>
+              <div className="tt-hero-row__art">
                 {compact ? (
-                  <HeroFigure name={hero.hero} />
+                  <>
+                    <span aria-hidden="true">
+                      <HeroFigure name={hero.hero} />
+                    </span>
+                    {danger && (
+                      <span className="death-door" title={deathsDoorHint}>
+                        <span
+                          aria-hidden="true"
+                          style={{ backgroundImage: sceneArt("deathsdoor", "icon") }}
+                        />
+                        死门
+                      </span>
+                    )}
+                  </>
                 ) : hero.heroStatId ? (
                   <HeroStatCardFace
                     heroStatId={hero.heroStatId}
@@ -218,43 +243,46 @@ export function TabletopPartyColumn({
                           value={Math.max(0, hero.life - hero.wounds)}
                           aria-label="剩余生命"
                         />
-                        <meter
-                          className="stress-track"
-                          min={0}
-                          max={10}
-                          value={hero.stress}
-                          aria-label="压力"
-                        />
+                        <StressTrack compact stress={hero.stress} stressFace={hero.stressFace} />
                       </>
                     )}
                   </>
                 )}
                 {!compact && <StressTrack stress={hero.stress} stressFace={hero.stressFace} />}
-                <div className="tt-hero-row__conditions">
-                  {hero.statusStacks.length
-                    ? hero.statusStacks.map((s, index) => {
-                        const tone = iconBadgeTone(s.kind, "effect");
-                        const tip = statusStackTooltip(s);
-                        return (
-                          <span
-                            key={`${s.kind}-${index}`}
-                            className={`tt-condition-chip tt-stat-animate sem-badge sem-badge--${tone}`}
-                            data-asset-type="punchboard_token"
-                            title={tip}
-                            data-tooltip={tip}
-                          >
-                            {compact ? formatStatusStack(s) : `${s.kind}/${s.remaining}t`}
-                          </span>
-                        );
-                      })
-                    : !compact && <span className="tt-hero-row__cond-empty muted">无状态</span>}
+                <div
+                  className="tt-hero-row__conditions"
+                  hidden={compact && !hero.statusStacks.length}
+                >
+                  {compact ? (
+                    <StatusTray stacks={hero.statusStacks} />
+                  ) : hero.statusStacks.length ? (
+                    hero.statusStacks.map((s, index) => {
+                      const tone = iconBadgeTone(s.kind, "effect");
+                      const tip = statusStackTooltip(s);
+                      return (
+                        <span
+                          key={`${s.kind}-${index}`}
+                          className={`tt-condition-chip tt-stat-animate sem-badge sem-badge--${tone}`}
+                          data-asset-type="punchboard_token"
+                          title={tip}
+                          data-tooltip={tip}
+                        >
+                          {`${s.kind}/${s.remaining}t`}
+                        </span>
+                      );
+                    })
+                  ) : (
+                    <span className="tt-hero-row__cond-empty muted">无状态</span>
+                  )}
                 </div>
                 {!compact && <TrinketSlots hero={hero} />}
                 <div className="tt-hero-row__meta">
-                  <span>{stanceLabelZh(hero.stance)}</span>
+                  {!hero.inCauldron && <span>{stanceLabelZh(hero.stance)}</span>}
                   {compact && hero.lifeKnown && <span>伤口 {hero.wounds}</span>}
                   <span>席{hero.seat}</span>
-                  {(!compact || phase === "battle") && <span>区{hero.areaId}</span>}
+                  {(!compact || phase === "battle") && (
+                    <span>{hero.inCauldron ? "锅内" : "区" + hero.areaId}</span>
+                  )}
                   {compact && hero.trinkets.length > 0 && <span>饰品×{hero.trinkets.length}</span>}
                   {hero.isCurrentActor && <span className="tt-hero-row__turn-tag">行动中</span>}
                 </div>

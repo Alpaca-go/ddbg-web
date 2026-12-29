@@ -1,10 +1,7 @@
 import { GESTATING_HEART } from "../../../../../data/src/core/bosses/final/gestating-heart";
 import type { ApplyResult, GameEvent, GameState } from "../../../shared/core/command";
-import {
-  rejectBattleCommand,
-  type BattleEntity,
-  type BattleState,
-} from "../../../shared/battle/battle";
+import { rejectBattleCommand } from "../../../shared/battle/reject-battle-command";
+import type { BattleEntity, BattleState } from "../../../shared/battle/battle";
 import { healingForbidden } from "../../../shared/battle/battle-healing";
 import { readHeroPassiveDefence } from "../../../shared/battle/battle-skill-status";
 import { resolveSeededHeroHealth } from "../../heroes/hero-health";

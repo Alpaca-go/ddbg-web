@@ -1,7 +1,7 @@
 import { SUPPLY_RUN } from "../../../../data/src/core/hamlet/hamlet-event-rules";
 import type { ApplyResult, GameState } from "../core/command";
 import { rejectBattleCommand } from "../battle/battle";
-import { completeHamletEvent, hamletEventCompletionProblem } from "./hamlet-event";
+import { completeHamletEvent, hamletEventCompletionProblem } from "./hamlet-event-deck";
 
 /** 记录下次任务的队伍补给骰奖励。 */
 export function applySupplyRun(state: GameState): ApplyResult {

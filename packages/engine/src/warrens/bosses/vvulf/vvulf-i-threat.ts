@@ -5,7 +5,7 @@ import {
 import { vvulfIContent } from "../../../../../data/src/warrens/bosses/vvulf/vvulf";
 import { readEffectiveBossThreatScriptId } from "../../../core/bosses/threat-campaign";
 import { applyBattleSkillStatuses } from "../../../shared/battle/battle-skill-status";
-import { rejectBattleCommand } from "../../../shared/battle/battle";
+import { rejectBattleCommand } from "../../../shared/battle/reject-battle-command";
 import { fixedDamageResolution } from "../../../shared/battle/battle-fixed-damage";
 import type { ApplyResult } from "../../../shared/core/command";
 import type { DungeonState } from "../../../shared/dungeon/dungeon";

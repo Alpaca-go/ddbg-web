@@ -6,7 +6,7 @@ import { rejectBattleCommand } from "../battle/battle";
 import { conditionPoolProblem } from "../core/conditions";
 import { resolveHeroHealth } from "../../core/heroes/hero-health";
 import { passiveHeal, passiveStress } from "../core/passive";
-import { completeHamletEvent, hamletEventCompletionProblem } from "./hamlet-event";
+import { completeHamletEvent, hamletEventCompletionProblem } from "./hamlet-event-deck";
 
 /** 全体减压并按英雄等级治疗，全部校验成功后提交并洗回事件。 */
 export function applyTownFair(state: GameState): ApplyResult {

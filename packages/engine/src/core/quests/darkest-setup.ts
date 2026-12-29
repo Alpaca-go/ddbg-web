@@ -1,9 +1,9 @@
-import { readDarkestBossEncounter } from "../bosses/darkest/darkest-content";
+import { readDarkestBossEncounter, isDarkestQuest } from "../bosses/darkest/darkest-content";
 import { readRoomTile } from "../../shared/core/room-tile-selection";
 import { compareCodeUnits } from "../../shared/core/stable-json";
 import { prepareDarkestObjectiveBossRoom } from "../bosses/darkest/darkest-mid-boss-runtime";
 import poolFile from "../../../../data/normalized/corebox/darkest_monster_pool.json";
-import trinketFile from "../../../../data/normalized/corebox/trinket.json";
+import { coreTrinkets } from "../../../../data/src/core/trinkets/trinket-catalog";
 import {
   darkestMonsterPoolFileSchema,
   darkestDungeonMonsterInstances,
@@ -13,17 +13,12 @@ import type {
   DungeonLayout,
   RoomTokenKind,
 } from "../../../../data/src/shared/quests/dungeon-layout";
-import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
 import { BOSS_SLOT_LAYOUTS } from "../bosses/boss-hooks";
 import { switchTrinketDungeonLevel } from "../../shared/trinkets/trinket-acquisition";
 import { createRng } from "../../shared/core/rng";
 import type { GameState, ApplyResult } from "../../shared/core/command";
 
-export function isDarkestQuest(
-  id: string | undefined,
-): id is "quest:p016" | "quest:p017" | "quest:p018" {
-  return ["quest:p016", "quest:p017", "quest:p018"].includes(id ?? "");
-}
+export { isDarkestQuest };
 
 /**
  * 两图随机取一；Objective+两枚随机非目标先洗入三个 Boss 位。
@@ -116,7 +111,7 @@ export function setupDarkestDungeon(
   while (trinkets.level < 3) {
     const switched = switchTrinketDungeonLevel(
       trinkets,
-      normalizedTrinketFileSchema.parse(trinketFile).cards,
+      coreTrinkets,
       (trinkets.level + 1) as 2 | 3,
     );
     if ("reason" in switched) throw new Error(switched.reason);

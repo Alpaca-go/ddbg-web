@@ -21,7 +21,7 @@ export type QuestMapArtEntry = PrintExplorationArtEntry & {
 };
 
 export type RoomCardArtEntry = PrintExplorationArtEntry & {
-  readonly category: "room";
+  readonly category: "room" | "stygian_room";
   readonly page: number;
 };
 
@@ -49,10 +49,12 @@ for (const card of printMap.cards as PrintExplorationArtEntry[]) {
 }
 
 const roomCardById = new Map<string, RoomCardArtEntry>();
+const stygianById = new Map<string, RoomCardArtEntry>();
 for (const card of printMap.cards as PrintExplorationArtEntry[]) {
-  if (card.category !== "room") continue;
-  const entry: RoomCardArtEntry = { ...card, category: "room", page: card.printPage };
-  roomCardById.set(entry.id, entry);
+  if (card.category !== "room" && card.category !== "stygian_room") continue;
+  const entry: RoomCardArtEntry = { ...card, category: card.category, page: card.printPage };
+  const index = card.category === "room" ? roomCardById : stygianById;
+  index.set(entry.id, entry);
 }
 
 const tokenByKind = new Map<string, RoomTokenArtEntry>(
@@ -75,7 +77,17 @@ export function lookupRoomTokenArt(kind: string): RoomTokenArtEntry | undefined 
 }
 
 export function lookupRoomCardArt(roomCardId: string): RoomCardArtEntry | undefined {
-  return roomCardById.get(roomCardId);
+  const entry = roomCardById.get(roomCardId) ?? stygianById.get(roomCardId);
+  if (entry) return entry;
+  // 旧界面的页码标识只用于找图，不写回目录或存档。
+  const legacy = /^stygian_room:(weald:)?p(\d{3})$/.exec(roomCardId);
+  if (!legacy) return;
+  const pdf = legacy[1]
+    ? "DD_EN_WEALD_CARDS_63x88_rooms_Stygian_FRONT.pdf"
+    : "DD_EN_COREBOX_CARDS_63x88_rooms_Stygian_FRONT.pdf";
+  return [...stygianById.values()].find(
+    (c) => c.primaryPdf === pdf && c.printPage === Number(legacy[2]),
+  );
 }
 
 export function lookupPrintExplorationArt(engineId: string): PrintExplorationArtEntry | undefined {
@@ -92,6 +104,7 @@ export function explorationArtMapMeta(): {
   readonly roomTokenPrintSchema: string;
   readonly questMapCount: number;
   readonly roomCardCount: number;
+  readonly stygianRoomCount: number;
   readonly roomTokenCount: number;
   readonly printCardCount: number;
   readonly pendingConfirmation: readonly string[];
@@ -101,6 +114,7 @@ export function explorationArtMapMeta(): {
     roomTokenPrintSchema: roomTokenPrintMap.schema,
     questMapCount: questById.size,
     roomCardCount: roomCardById.size,
+    stygianRoomCount: stygianById.size,
     roomTokenCount: tokenByKind.size,
     printCardCount: printMap.cards.length,
     pendingConfirmation: [

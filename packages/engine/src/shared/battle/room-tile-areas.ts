@@ -1,5 +1,5 @@
 import type { BattleArea } from "./battle";
-import { withTeleporterAdjacency } from "../../core/rooms/darkest-06-teleporters-battle";
+import { withTeleporterAdjacency } from "./teleporter-adjacency";
 
 type BattleAreaWithoutEdges = Omit<BattleArea, "adjacent">;
 

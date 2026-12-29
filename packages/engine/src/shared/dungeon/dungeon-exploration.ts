@@ -46,6 +46,7 @@ export function continueDungeonExploration(result: ApplyResult): ApplyResult {
       result.state,
       d.pendingCurioDraw.rollId,
       d.pendingCurioDraw.optionId,
+      d.pendingCurioDraw.keepDrawnCurio,
     );
     return { ...drawn, events: [...result.events, ...drawn.events] };
   }
@@ -112,7 +113,12 @@ export function applyDungeonExploration(
   state: GameState,
   command:
     | DungeonCommand
-    | { readonly type: "resolveChoice"; readonly choiceId: string; readonly optionId: string },
+    | {
+        readonly type: "resolveChoice";
+        readonly choiceId: string;
+        readonly optionId: string;
+        readonly keepDrawnCurio?: true | undefined;
+      },
 ): ApplyResult {
   const d = state.dungeon!;
   const e = d.exploration;
@@ -258,7 +264,8 @@ export function applyDungeonExploration(
   }
   const roll = rolls.find((r) => d.pending!.id.endsWith(`:${r.id}`) && !r.resolved);
   if (!roll) return refuse(state, "危险结算状态无效");
-  if (roll.face === "curio") return drawDungeonCurio(state, roll.id, command.optionId);
+  if (roll.face === "curio")
+    return drawDungeonCurio(state, roll.id, command.optionId, command.keepDrawnCurio);
   if (command.optionId === "attack") return resolveDungeonTrap(state, roll.id, roll.heroId);
   if (command.optionId === "light") {
     if (d.explorationSetup!.light <= 0) return refuse(state, "当前光照已为 0，不能选择光照 −1");

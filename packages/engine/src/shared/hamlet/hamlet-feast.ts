@@ -2,7 +2,7 @@ import type { ApplyResult, GameState } from "../core/command";
 import { rejectBattleCommand } from "../battle/battle";
 import { conditionPoolProblem } from "../core/conditions";
 import { resolveHeroHealth } from "../../core/heroes/hero-health";
-import { completeHamletEvent, hamletEventCompletionProblem } from "./hamlet-event";
+import { completeHamletEvent, hamletEventCompletionProblem } from "./hamlet-event-deck";
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 function problem(state: GameState) {

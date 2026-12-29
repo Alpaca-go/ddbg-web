@@ -254,3 +254,37 @@ it("未部署时 prepareDungeonMonsters 仍拒绝普通抽牌", () => {
   );
   expect(random.events.some((e) => e.type === "commandRefused")).toBe(false);
 });
+
+it("Break Them 遇到死灵法师 II 首战，先放真实队长，再放任务怪，战后仍识别池外实例", () => {
+  const base = fixture("quest:p009");
+  const d = { ...base.dungeon!, activeBossThreatScriptId: "boss:ruins:necromancer:2" as const };
+  const state = { ...base, dungeon: d };
+  const prepare = { type: "prepareDungeonMonsters" } as const;
+  const single = applyCommand(base, prepare).state.dungeon!.monsterPool!;
+  const prepared = applyCommand(state, prepare).state;
+  const pool = prepared.dungeon!.monsterPool!;
+  expect(pool.active!.monsters).toMatchObject([
+    { cardId: "monster_large:p001", stance: "aggressive", stanceSlots: 2 },
+    { cardId: "monster_medium:p016", stance: "support", stanceSlots: 1 },
+  ]);
+  const [captain, bearer] = pool.active!.monsters;
+  expect(pool.remaining).toEqual(single.remaining!.filter((id) => id !== captain!.instanceId));
+  expect(pool.discarded).toEqual([]);
+  expect(prepared.dungeon!.cursor).toBe(d.cursor);
+  expect(prepared.dungeon!.necromancerIIArmyUsed).toBeFalsy();
+  expect(questMonsterOutsidePoolInstanceIds(prepared.dungeon!)).toEqual([bearer!.instanceId]);
+  const started = applyCommand(prepared, { type: "startDungeonBattle" }).state;
+  expect(started.dungeon!.necromancerIIArmyUsed).toBe(true);
+  expect(questMonsterOutsidePoolInstanceIds(started.dungeon!)).toEqual([bearer!.instanceId]);
+  const battle = applyCommand(started, { type: "startBattle" }).state.battle!;
+  expect(battle.encounter!.deck.filter((side) => side === "monster")).toHaveLength(2);
+  const again = applyCommand({ ...base, dungeon: { ...d, necromancerIIArmyUsed: true } }, prepare);
+  expect(again.state.dungeon!.monsterPool).toEqual(single);
+  const missing = {
+    ...base,
+    dungeon: { ...d, monsterPool: { ...d.monsterPool!, remaining: pool.remaining } },
+  };
+  const refused = applyCommand(missing, prepare);
+  expect(refused.state).toBe(missing);
+  expect(refused.events[0]?.type).toBe("commandRefused");
+});

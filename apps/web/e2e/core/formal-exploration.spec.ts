@@ -56,10 +56,13 @@ test("UX-02A：正式探索地图优先布局与顶栏资源", async ({ page }, 
   await click("取消");
   await page.screenshot({ path: testInfo.outputPath("slots.png") });
   await page.keyboard.press("Escape");
+  await expect(page.getByRole("status")).toContainText("已保存到存档位 1");
   await page.reload();
   await click("存档位");
   await click("读取 1");
   await expect(route).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("已读取存档位 1");
   await route.press("Enter");
+  await expect(page.getByRole("status")).toContainText("步后有未保存操作");
   await expect(page.getByRole("button", { name: "掷探索骰并开始结算" })).toBeVisible();
 });

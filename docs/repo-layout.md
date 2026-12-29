@@ -117,15 +117,26 @@ pnpm package:web
 
 开发服务器和 Vite 预览通过 `apps/web/card-art-cache-plugin.ts` 读取本地图片。`pnpm package:web` 不复制这些文件。只部署静态包时，卡面、技能图标和界面图片可能缺失。需要显示图片时，在私有部署环境中为以下同源路径配置只读静态映射，保留子目录结构。
 
-| 请求路径             | 对应的私有目录                                             |
-| -------------------- | ---------------------------------------------------------- |
-| `/print-card-art/`   | `DDBG_PRINT_CARD_ART_CACHE`，默认 `.cache/print-card-art/` |
-| `/ddbg-assets-plus/` | `DDBG_ASSETS_PLUS_ROOT`，默认 `.cache/ddbg-assets-plus/`   |
-| `/hero-skill-icons/` | `DDBG_HERO_SKILL_ICON_ROOT`，默认使用上行目录的 `hero/`    |
+| 请求路径             | 对应的私有目录                                                                                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/print-card-art/`   | `DDBG_PRINT_CARD_ART_CACHE`，默认 `.cache/print-card-art/`                                                                                                    |
+| `/ddbg-assets-plus/` | `DDBG_ASSETS_PLUS_ROOT`，默认 `.cache/ddbg-assets-plus/`                                                                                                      |
+| `/hero-skill-icons/` | `DDBG_HERO_SKILL_ICON_ROOT`，默认使用上行目录的 `hero/`                                                                                                       |
+| `/campaign-art/`     | `DDBG_CAMPAIGN_ART_ROOT`，Windows 默认 `D:\DarkestDungeon_美术资产`，其他平台默认 `.cache/campaign-art/`，仅提供[别名表](../apps/web/campaign-art.ts)中的文件 |
 
-表中的环境变量由 Vite 插件读取。若指定的印刷缓存目录不存在或指向文件，且仓库内的默认目录存在，开发和预览服务会使用默认目录。有效的指定目录优先，不逐张混用两套图片。
+表中的环境变量由 Vite 插件读取。替代素材目录未配置且缺少默认缓存时，Windows 沿用已有的 `D:/ddbg-assets plus`。技能图标优先使用与印刷图样核对过的界面素材，缺失时读取本地图标目录。显式指定 `DDBG_HERO_SKILL_ICON_ROOT` 后优先读取指定目录。缺少独立图标时可从对应技能卡中显示图标区域，破盾者优先使用印刷卡面。若指定的印刷缓存目录不存在或指向文件，且仓库内的默认目录存在，开发和预览服务会使用默认目录。有效的指定目录优先，不逐张混用两套图片。
 
-静态服务器需要单独配置映射，不要公开整个缓存目录或将美术文件提交到仓库。在实际部署地址打开建队页和任务卡，检查浏览器网络面板中这三类图片请求均返回图片，避免站点回退路由用首页 HTML 响应缺失图片。
+开发和预览服务会自动响应 `/ddbg-art.json`。**独立静态部署**需在同源路径提供 `application/json` 文件，只将已映射的图源置为 `true`。下面的示例启用了印刷卡图和界面别名。
+
+```json
+{ "print": true, "campaign": true, "icons": false, "extras": false }
+```
+
+`icons` 对应 `/hero-skill-icons/`，`extras` 对应 `/ddbg-assets-plus/`。文件缺失、被首页 HTML 替代或请求超时时，网页使用文字与占位图。部署检查应覆盖这份清单、建队和任务卡。图片缺失应返回 404。不要公开整个素材目录、把本机路径写入清单或提交图片。
+
+`pnpm art:prepare` 使用本机 Playwright Chromium 生成 `.cache/web-art/`。开发服务禁用图片缓存，Vite 预览支持私有条件请求。客户端通过 `?thumb=` 请求适合显示尺寸的版本，服务端根据 WebP 支持情况和源文件版本返回缩略图或原图。普通静态服务器可忽略该参数并直接提供授权原图。独立部署如需缩略图，应保留别名、查询参数、内容类型和 `Vary: Accept` 的语义。
+
+发布新版时保留上一版带哈希的 JS 文件，避免已打开的战役在首次进入版图或启动回放 Worker 时加载失败。
 
 ## 如果部署包变大
 

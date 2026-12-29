@@ -12,7 +12,7 @@ import { dungeonQuestSummarySchema } from "../../../../data/src/shared/quest-sum
 import { PROVISION_FACES } from "../trinkets/loot";
 import { useDungeonProvision } from "../dungeon/dungeon-provision-use";
 import type { UseProvisionCommand } from "../core/provision-use";
-import { restoreTemporarySkillUpgrades } from "./hamlet-embark";
+import { restoreTemporarySkillUpgrades } from "./temporary-skill-upgrades";
 import { resolveDungeonPressure } from "../dungeon/dungeon-pressure";
 import { beginCoveTaintedTrinketHamletReturn } from "../../cove/quests/p015-tainted-trinkets";
 import { coveConsumeSetAsideActive } from "../../cove/quests/set-aside";

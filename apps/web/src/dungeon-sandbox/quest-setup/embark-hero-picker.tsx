@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { HeroFigure } from "../../card-art/campaign-art";
+import { art } from "../../card-art/private-art";
 import { formalPartySlot, stanceFit, stanceLabels } from "./formal-party";
 import type { FormalHeroName } from "@ddbg/engine";
 import { roster } from "virtual:embark-roster";
@@ -92,7 +93,7 @@ export function EmbarkHeroToken({
               disabled={heroLocked}
               onClick={() => onSelect(cycleEmbarkHero(heroName, direction, partyNames, seatIndex))}
             >
-              {missingArrow ? (
+              {!art.extras || missingArrow ? (
                 prev ? (
                   "‹"
                 ) : (

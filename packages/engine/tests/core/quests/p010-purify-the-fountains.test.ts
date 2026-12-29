@@ -233,3 +233,55 @@ it("补给池满 16 时由玩家选择丢弃既有补给，任务药水不可丢
   expect(after.events.some((event) => event.type === "commandRefused")).toBe(false);
   expect(after.state.dungeon!.explorationSetup!.provisions.length).toBe(before - 1);
 });
+
+it("旧版已耗尽任务药水时可放弃本次净化，不消费普通药水，不清房或补发奖励", () => {
+  const { dungeon, ...rest } = objectiveState();
+  const provisions = [{ id: "ordinary", face: "potion" as const }];
+  const state = {
+    ...rest,
+    dungeon: {
+      ...dungeon!,
+      pending: null,
+      explorationSetup: { ...dungeon!.explorationSetup!, provisions },
+    },
+  };
+  const blocked = applyCommand(state, { type: "resolveDungeonRoom" });
+  const choice = blocked.pendingChoice!;
+  expect(choice.options.map((o) => o.id)).toEqual(["leave-unpurified"]);
+  const skip = {
+    type: "resolveChoice" as const,
+    choiceId: choice.id,
+    optionId: "leave-unpurified",
+  };
+  expect(applyCommand(blocked.state, { ...skip, optionId: "h0" }).state).toBe(blocked.state);
+  const back = applyCommand(blocked.state, skip).state;
+  expect(back.dungeon!.phase).toBe("ready");
+  expect(back.dungeon!.rooms).toEqual(dungeon!.rooms);
+  expect(back.dungeon!.explorationSetup!.provisions).toEqual(provisions);
+  expect(back.dungeon!.cursor).toBe(dungeon!.cursor);
+  expect(back.dungeon!.roomResolution).toBeUndefined();
+  expect(applyCommand(back, skip).state).toBe(back);
+  expect(
+    applyCommand(back, { type: "leaveDungeon" }).pendingChoice?.options.map((o) => o.id),
+  ).toContain("agree");
+});
+it("最后一瓶已在第一个行动支付，第二个行动仍可完成净化，不能放弃", () => {
+  const state = objectiveState(),
+    d = state.dungeon!;
+  const one = {
+    ...state,
+    dungeon: {
+      ...d,
+      explorationSetup: {
+        ...d.explorationSetup!,
+        provisions: d.explorationSetup!.provisions.slice(0, 1),
+      },
+    },
+  };
+  const pick = { type: "resolveChoice" as const, choiceId: d.pending!.id, optionId: "h0" };
+  expect(applyCommand(one, { ...pick, optionId: "leave-unpurified" }).state).toBe(one);
+  const paid = applyCommand(one, pick);
+  expect(paid.state.dungeon!.explorationSetup!.provisions).toHaveLength(0);
+  const done = applyCommand(paid.state, { ...pick, choiceId: paid.pendingChoice!.id });
+  expect(done.state.dungeon!.rooms.find((r) => r.id === d.position)?.cleared).toBe(true);
+});

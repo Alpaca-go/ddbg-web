@@ -16,7 +16,7 @@ import { ownedHeroSkills } from "../../heroes/hero-loadout";
 import {
   applyTemporarySkillUpgrades,
   restoreTemporarySkillUpgrades,
-} from "../../../shared/hamlet/hamlet-embark";
+} from "../../../shared/hamlet/temporary-skill-upgrades";
 import { statusProjection } from "../../../shared/core/status";
 import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import { readFinalFormSequence } from "./final-form-sequence";
@@ -27,6 +27,11 @@ import {
 import { readFinalBattlePlanAfterDarkestVictory } from "../darkest/darkest-content";
 import { appendAbsoluteNothingnessSupportEntities } from "../ancestor/ancestor2-absolute-nothingness";
 import { ABSOLUTE_NOTHINGNESS_PLACEMENTS } from "../../../../../data/src/core/bosses/ancestor/absolute-nothingness-support";
+import {
+  FINAL_BATTLE_MONSTER_STANCE_AREAS,
+  FINAL_BATTLE_HERO_STANCE_AREAS,
+} from "./final-battle-areas";
+export { FINAL_BATTLE_MONSTER_STANCE_AREAS };
 import roomCatalog from "../../../../../data/normalized/corebox/room_tile_geometry.json";
 import {
   ancestorRoomSchema,
@@ -35,11 +40,6 @@ import {
 import { roomTileGeometryFileSchema } from "../../../../../data/src/core/tiles/room-tile";
 
 const ANCESTOR_ROOM_TILE_ID = "room_tile:darkest:12" as const;
-
-/** `deployFinalBattleForm` 与最终战 Summon / Nothingness 等共用的印刷怪物姿态区。 */
-export const FINAL_BATTLE_MONSTER_STANCE_AREAS = approvedAncestorRoom.deployment.monsters;
-
-const FINAL_BATTLE_HERO_STANCE_AREAS = approvedAncestorRoom.deployment.heroes;
 
 function readAncestorRoomProductionTile(): typeof approvedAncestorRoom | undefined {
   const catalog = roomTileGeometryFileSchema.parse(roomCatalog);

@@ -1,3 +1,5 @@
+import { SWINE_PRINCE_II_SCRIPT_ID, SWINE_PRINCE_III_SCRIPT_ID } from "./script-ids";
+export { SWINE_PRINCE_II_SCRIPT_ID, SWINE_PRINCE_III_SCRIPT_ID } from "./script-ids";
 import {
   swinePrinceIIContent,
   swinePrinceIIIContent,
@@ -10,8 +12,6 @@ import { getBossScript, registerBossScript } from "../../../core/bosses/registry
 import { DEFAULT_BOSS_BATTLE_RULES } from "../../../core/bosses/rules";
 import type { BossScriptDefinition } from "../../../core/bosses/types";
 
-export const SWINE_PRINCE_II_SCRIPT_ID = "boss:warrens:swine_prince:2" as const;
-export const SWINE_PRINCE_III_SCRIPT_ID = "boss:warrens:swine_prince:3" as const;
 export const SWINE_PRINCE_II_CARD_ID = swinePrinceIIContent.faces[0].rawId;
 export const SWINE_PRINCE_III_CARD_ID = swinePrinceIIIContent.faces[0].rawId;
 export const WILBUR_II_CARD_ID = swinePrinceIIContent.faces[1].rawId;

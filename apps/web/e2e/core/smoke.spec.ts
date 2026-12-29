@@ -322,6 +322,7 @@ test("加载获批数据，多目标治疗共用一骰且选择不会跨区域�
   for (let i = 0; i < 3; i++) await forward.click();
   await expect(page.getByTestId("dungeon-stance-aggressive")).toContainText("修女");
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "已保存到本机" })).toBeVisible();
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await expect(page.getByTestId("dungeon-stance-aggressive")).toContainText("修女");
@@ -341,6 +342,7 @@ test("加载获批数据，多目标治疗共用一骰且选择不会跨区域�
   await moveOther.click();
   await expect(page.getByTestId("hamlet-stance-aggressive")).toContainText("十字军");
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "已保存到本机" })).toBeVisible();
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await expect(page.getByTestId("hamlet-stance-aggressive")).toContainText("十字军");

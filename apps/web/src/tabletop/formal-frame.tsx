@@ -173,7 +173,7 @@ export function FormalFrame({
       {tools.logOpen && (
         <CampaignLog game={engineGame} events={events} onClose={tools.onToggleLog} />
       )}
-      <RulesReferenceDrawer open={tools.rulesOpen} onClose={tools.closeRules} />
+      <RulesReferenceDrawer open={tools.rulesOpen} onClose={tools.closeRules} phase={flowPhase} />
     </div>
   );
 }

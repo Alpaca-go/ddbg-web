@@ -5,7 +5,7 @@ import { ownedHeroSkills, questHeroSkillCount } from "../heroes/hero-loadout";
 import {
   applyTemporarySkillUpgrades,
   restoreTemporarySkillUpgrades,
-} from "../../shared/hamlet/hamlet-embark";
+} from "../../shared/hamlet/temporary-skill-upgrades";
 import { skillBelongsToFormalHero } from "../../shared/core/formal-roster-catalog";
 import { triggerBattlePassive } from "../../shared/battle/battle-passive";
 import { pressureCasualties, resolveBattlePressure } from "../../shared/core/pressure";

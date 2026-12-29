@@ -6,6 +6,7 @@ import { resolveDungeonPressure } from "./dungeon-pressure";
 import { changeDungeonLight, settleDungeonLight } from "./dungeon-light";
 import { beginDungeonCurioRoom } from "./dungeon-curio-room";
 import { beginDungeonObjectiveRoom } from "./dungeon-objective";
+import { readObjectiveRecoveryActions } from "./objective-recovery";
 
 const refuse = (state: GameState, message: string): ApplyResult => ({
   state,
@@ -17,6 +18,25 @@ const finish = (state: GameState, dungeon: DungeonState, message: string): Apply
   ...(dungeon.pending ? { pendingChoice: dungeon.pending } : {}),
 });
 
+/** 旧版补人后可以离开还未取物的目标房。仅当从未支付过行动时，允许在另一间房开始新的结算。
+ * 原目标保持未清理，不给奖励，也不能用它跳过当前房间的分配。 */
+function untouchedObjectiveElsewhere(d: DungeonState) {
+  const prior = d.roomResolution;
+  return (
+    prior?.kind === "objective" &&
+    !prior.completed &&
+    prior.roomId !== d.position &&
+    prior.resolvedHeroIds.length === 0 &&
+    !prior.pendingAllocation &&
+    prior.actionsRemaining !== undefined &&
+    prior.actionsRemaining === readObjectiveRecoveryActions(d) &&
+    d.rooms.some(
+      (room) =>
+        room.id === prior.roomId && room.revealed && room.kind === "objective" && !room.cleared,
+    )
+  );
+}
+
 /** 房间效果不掷攻击骰，也没有 Tool 抵消选项。 */
 export function beginDungeonRoom(state: GameState): ApplyResult {
   const d = state.dungeon!;
@@ -24,7 +44,11 @@ export function beginDungeonRoom(state: GameState): ApplyResult {
   if (d.darkest && room?.kind === "empty" && !room.cleared) return resolveExcavation(state);
   if (room?.kind === "curio") return beginDungeonCurioRoom(state);
   if (room?.kind === "objective" && !room.cleared) return beginDungeonObjectiveRoom(state);
-  if (d.phase !== "awaitingRoom" || d.pending || (d.roomResolution && !d.roomResolution.completed))
+  if (
+    d.phase !== "awaitingRoom" ||
+    d.pending ||
+    (d.roomResolution && !d.roomResolution.completed && !untouchedObjectiveElsewhere(d))
+  )
     return refuse(state, "当前房间没有可开始的结算；不能重启已有分配");
   if (room?.kind === "dark" && !room.cleared) {
     if (!d.explorationSetup) return refuse(state, "Dark 房间缺少光照配置");

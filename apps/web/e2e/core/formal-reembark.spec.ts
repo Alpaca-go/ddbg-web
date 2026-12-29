@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { seedLocalQuestSave } from "../helpers/local-quest-save";
+import { loadQuestAndWait, seedLocalQuestSave } from "../helpers/local-quest-save";
 import { ssrTest } from "../helpers/ssr-test";
 import { createServer } from "vite";
 import { fileURLToPath } from "node:url";
@@ -12,34 +12,23 @@ test("B12：回村结算后抽取下一任务并进入第二任务开局补给",
   page.setDefaultTimeout(15_000);
 
   const server = await createServer({
-    configFile: false,
+    configFile: fileURLToPath(new URL("../../vite.config.ts", import.meta.url)),
+    configLoader: "runner",
     optimizeDeps: { noDiscovery: true },
     server: { middlewareMode: true },
   });
   let save: QuestSave;
   try {
-    const plugin = await server.ssrLoadModule(
-      fileURLToPath(new URL("../../battle-data-plugin.ts", import.meta.url)),
-    );
-    const code = plugin.battleDataPlugin().load("\0virtual:quest-battle-data");
-    const battleData = JSON.parse(code.slice("export const battleData = ".length, -1));
-    // 与 taskSources 一致：Boss 并入怪物目录，不保留虚拟模块的辅助字段。
-    battleData.monsters = [...battleData.monsters, ...(battleData.bossMonsters ?? [])];
-    delete battleData.bossMonsters;
-    const sourceHelpers = await server.ssrLoadModule(
-      fileURLToPath(
-        new URL("../../../../packages/engine/tests/helpers/core-quest.ts", import.meta.url),
-      ),
+    // 与正式读档入口共享完整目录，避免手工拼装出从未发布的卡牌顺序。
+    const { taskSources: sources } = await server.ssrLoadModule(
+      fileURLToPath(new URL("../../src/dungeon-sandbox/task-sources.ts", import.meta.url)),
     );
     const offerHelper = await server.ssrLoadModule(
       fileURLToPath(
         new URL("../../../../packages/engine/tests/helpers/quest-offer-seed.ts", import.meta.url),
       ),
     );
-    const sources = {
-      ...sourceHelpers.coreQuestSources,
-      catalog: { ...battleData, trinkets: sourceHelpers.coreQuestSources.catalog.trinkets },
-    };
+
     const seed = offerHelper.scoutThenWipeOfferSeed(sources);
     const fixture = offerHelper.firstQuestHamletReadySave(sources, seed, "quest:p001", 4);
     expect(fixture.game.dungeon!.hamlet!.phase).toBe("preparationComplete");
@@ -50,7 +39,7 @@ test("B12：回村结算后抽取下一任务并进入第二任务开局补给",
 
   await page.goto("/");
   await seedLocalQuestSave(page, save);
-  await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
+  await loadQuestAndWait(page);
 
   await expect(page.getByTestId("tabletop-view")).toHaveAttribute("data-phase", "hamlet");
   await expect(page.getByTestId("hamlet-event")).toContainText("准备天数已用完");

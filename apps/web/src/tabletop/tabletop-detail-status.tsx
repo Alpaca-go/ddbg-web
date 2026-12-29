@@ -1,3 +1,5 @@
+import { StatusImage } from "../shared/status-tray";
+import type { TabletopHeroState } from "./tabletop-types";
 import type { StatusStack } from "@ddbg/engine";
 import {
   formatStatusStackLabel,
@@ -33,6 +35,7 @@ export function TabletopStatusList({
             data-tooltip={tip}
             tabIndex={0}
           >
+            <StatusImage kind={stack.kind} />
             {formatStatusStack(stack)}
           </li>
         );
@@ -40,6 +43,14 @@ export function TabletopStatusList({
     </ul>
   );
 }
+
+export function atDeathsDoor(hero: TabletopHeroState) {
+  return (
+    !hero.isEmpty && !hero.dead && hero.lifeKnown && hero.life > 0 && hero.wounds === hero.life
+  );
+}
+
+export const deathsDoorHint = "死门 · 再受伤时须掷死门骰，治疗至少 1 点可脱离。";
 
 export function woundsLine(wounds: number, life: number, lifeKnown: boolean): string {
   if (!lifeKnown) return `伤口 ${wounds}/待确认`;

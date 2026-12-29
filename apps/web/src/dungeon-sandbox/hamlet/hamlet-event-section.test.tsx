@@ -23,7 +23,7 @@ function markup() {
       commands={s.commands}
       events={s.events}
       formal
-      pendingChoice={null}
+      pendingChoice={s.game.dungeon?.pending}
     />,
   );
 }
@@ -41,6 +41,7 @@ it("III 幕后村庄准备完成：只提供最暗入口，点击后随机抽 1 
     useDungeonStore.getState().dispatch({ type: "enterDarkestDungeon" });
     const pending = useDungeonStore.getState().game.dungeon!.pending!;
     expect(pending.options).toHaveLength(1);
+    expect(markup()).not.toContain('data-testid="offer-next-quest"');
     const questId = pending.options[0]!.id;
     expect(["quest:p016", "quest:p017", "quest:p018"]).toContain(questId);
     expect(pending.prompt).toContain("不是 2 选 1");

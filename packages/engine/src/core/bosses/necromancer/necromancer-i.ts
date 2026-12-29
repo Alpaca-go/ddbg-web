@@ -77,6 +77,3 @@ export function ensureNecromancerIBossScriptRegistered(): void {
   if (getBossScript(NECROMANCER_I_SCRIPT_ID)) return;
   registerBossScript(necromancerIBossScript);
 }
-
-/** 注册当前已核实的核心盒 / Weald / Warrens / Cove Boss 脚本。 */
-export { ensureCoreBossScriptsRegistered } from "../boss-scripts";
