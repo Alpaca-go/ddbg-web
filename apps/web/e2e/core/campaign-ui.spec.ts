@@ -58,7 +58,8 @@ test("建队图鉴、调位、技能校验与出征准备", async ({ page }, tes
   await expect(page.getByTestId("embark-hero-next-0")).toBeDisabled();
   await embark.click();
   const enter = page.getByRole("button", { name: "进入地牢", exact: true });
-  await expect(enter).toBeDisabled();
+  // 开发服务器在首次进入出征准备时才编译战役模块。
+  await expect(enter).toBeDisabled({ timeout: 20_000 });
   await expect(page.getByLabel("任务卡", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "抽取首趟任务", exact: true }).click();
   await expect(page.locator("button[data-quest]")).toHaveCount(2);
@@ -100,7 +101,11 @@ test("首趟任务与更改后的种子保持一致", async ({ page }) => {
   await expect(cards).toHaveCount(2);
   await cards.nth(1).click();
   const selected = await cards.nth(1).innerText();
+  await page.getByRole("button", { name: "返回建队" }).click();
+  await page.getByTestId("embark-begin-btn").click();
   await expect(cards.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await expect(cards.nth(1)).toHaveText(selected, { useInnerText: true });
+  await expect(seed).toHaveValue("47");
   await enter.click();
   await expect(page.getByTestId("quest-card-readonly-name")).toHaveText(selected);
 });

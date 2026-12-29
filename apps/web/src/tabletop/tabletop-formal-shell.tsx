@@ -1,7 +1,7 @@
-import { playerText } from "../shared/hero-name";
+import { QuestThumb } from "./quest-thumb";
+import { FormalFrame, FormalCenter, type FormalTools } from "./formal-frame";
 import { readBasicQuest } from "../../../../packages/data/src/shared/quests/basic-quests";
 import {
-  type CSSProperties,
   useCallback,
   useEffect,
   useMemo,
@@ -13,7 +13,6 @@ import {
 import {
   encounterForcesRetreatAfterRound,
   readInitiativeActor,
-  type GameEvent,
   type GameState,
 } from "@ddbg/engine";
 import { battleData as questBattleData } from "virtual:quest-battle-data";
@@ -37,83 +36,7 @@ import { mergeTabletopDisplayState } from "./use-tabletop-display-state";
 import { useTabletopEntityName } from "./use-tabletop-entity-name";
 import { TabletopFormalUiProvider } from "./tabletop-formal-ui-context";
 import { questObjectiveProgressLine } from "../shared/quest-objective-line";
-import { RulesReferenceDrawer } from "../shared/rules-reference-drawer";
 import { battleStep } from "../battle/battle-step";
-import { sceneArt } from "../card-art/campaign-art";
-import "./tabletop.css";
-import "./campaign.css";
-import "../battle/tactical.css";
-
-function CampaignLog({
-  events,
-  onClose,
-  game,
-}: {
-  game: import("@ddbg/engine").GameState | null | undefined;
-  events: readonly GameEvent[];
-  onClose: () => void;
-}) {
-  const [query, setQuery] = useState("");
-  const needle = query.trim().toLowerCase();
-  let round: number | undefined;
-  const lines = events
-    .map((event, index) => {
-      if ("round" in event) round = event.round;
-      const group =
-        round !== undefined
-          ? "战斗 · 第 " + round + " 轮"
-          : event.type === "lootResolved" || event.type === "lootRevealed"
-            ? "战利品"
-            : "战役";
-      if (event.type === "battleFinished" || event.type === "battleHalted") round = undefined;
-      return {
-        group,
-        index,
-        refused: event.type === "commandRefused",
-        text:
-          event.type === "resolveTested"
-            ? `${event.entityId} · d10 ${event.roll} · ${event.message}`
-            : event.message,
-      };
-    })
-    .map((line) => (game ? { ...line, text: playerText(game, line.text) } : line))
-    .reverse()
-    .filter((line) => line.text.toLowerCase().includes(needle));
-  return (
-    <div className="tt-log tt-log--open">
-      <div className="tt-log__panel" role="region" aria-label="日志抽屉">
-        {!events.length ? (
-          <p>暂无事件记录</p>
-        ) : (
-          <>
-            <header>
-              <input
-                autoFocus
-                type="search"
-                placeholder="搜索战役日志"
-                aria-label="搜索战役日志"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-              <button type="button" onClick={onClose}>
-                关闭
-              </button>
-            </header>
-            <p aria-live="polite">{lines.length} 条记录 · 最新在前</p>
-            <ul>
-              {lines.map((line, i) => (
-                <li key={line.index} data-refused={line.refused}>
-                  {lines[i - 1]?.group !== line.group && <h4>{line.group}</h4>}
-                  {line.text}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
 
 type FormalUiAction =
   | {
@@ -122,9 +45,7 @@ type FormalUiAction =
       readonly targetId: string;
     }
   | { readonly type: "selectHero"; readonly heroId: string }
-  | { readonly type: "closeDetail" }
-  | { readonly type: "toggleLog" }
-  | { readonly type: "toggleAtmosphere" };
+  | { readonly type: "closeDetail" };
 
 function formalUiReducer(state: TabletopState, action: FormalUiAction): TabletopState {
   switch (action.type) {
@@ -150,13 +71,6 @@ function formalUiReducer(state: TabletopState, action: FormalUiAction): Tabletop
       };
     case "closeDetail":
       return { ...state, ui: { ...state.ui, detailTargetId: null } };
-    case "toggleLog":
-      return { ...state, ui: { ...state.ui, logOpen: !state.ui.logOpen } };
-    case "toggleAtmosphere":
-      return {
-        ...state,
-        ui: { ...state.ui, atmosphereEnabled: !state.ui.atmosphereEnabled },
-      };
     default:
       return state;
   }
@@ -173,13 +87,13 @@ function heroDisplayNameFromCatalog(hero: {
 }
 
 export function TabletopFormalShell({
-  questSetupActive = false,
+  tools,
   preEmbarkPhase = null,
   setupHeroes,
   setupQuest,
   children,
 }: {
-  readonly questSetupActive?: boolean;
+  readonly tools: FormalTools;
   readonly preEmbarkPhase?: FlowPhaseId | null;
   readonly setupHeroes?: readonly TabletopHeroState[];
   readonly setupQuest?: Partial<TabletopQuestMeta>;
@@ -187,10 +101,7 @@ export function TabletopFormalShell({
 }) {
   const storeGame = useDungeonStore((s) => s.game);
   const [battleActionHost, setBattleActionHost] = useState<HTMLDivElement | null>(null);
-  const [rulesOpen, setRulesOpen] = useState(false);
-  const toggleRules = useCallback(() => setRulesOpen((open) => !open), []);
-  const closeRules = useCallback(() => setRulesOpen(false), []);
-  const beforeEmbark = questSetupActive || Boolean(preEmbarkPhase);
+  const beforeEmbark = Boolean(preEmbarkPhase);
   const engineGame: GameState | null = beforeEmbark ? null : storeGame;
 
   const [uiBase, dispatchUi] = useReducer(formalUiReducer, undefined, () =>
@@ -212,7 +123,6 @@ export function TabletopFormalShell({
   const state = useMemo(() => {
     const bridge = {
       game: engineGame,
-      questSetupActive,
       ...(preEmbarkPhase ? { preEmbarkPhase } : {}),
     };
     let merged: TabletopState = {
@@ -252,7 +162,7 @@ export function TabletopFormalShell({
       }
     }
     return merged;
-  }, [uiBase, engineGame, questSetupActive, preEmbarkPhase, worldPatch, setupQuest]);
+  }, [uiBase, engineGame, preEmbarkPhase, worldPatch, setupQuest]);
 
   const flowPhase = useMemo(
     () => resolveEffectiveFlowPhase(state.ui.engineBridge, null, state.ui.phase),
@@ -322,7 +232,7 @@ export function TabletopFormalShell({
     if (!detailValid) dispatchUi({ type: "closeDetail" });
   }, [detailValid]);
   useEffect(() => {
-    if (!detailOpen || rulesOpen || uiBase.ui.logOpen) return;
+    if (!detailOpen || tools.rulesOpen || tools.logOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (
         event.key === "Escape" &&
@@ -335,32 +245,7 @@ export function TabletopFormalShell({
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [detailOpen, closeDetail, rulesOpen, uiBase.ui.logOpen]);
-  const logTrigger = useRef<HTMLElement | null>(null);
-  const toggleLog = useCallback(() => {
-    if (!uiBase.ui.logOpen) {
-      logTrigger.current =
-        document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    } else if (document.activeElement?.closest(".tt-log__panel")) {
-      logTrigger.current?.focus();
-    }
-    dispatchUi({ type: "toggleLog" });
-  }, [uiBase.ui.logOpen]);
-  useEffect(() => {
-    if (!uiBase.ui.logOpen || rulesOpen) return;
-    const closeLog = (event: KeyboardEvent) => {
-      if (
-        event.key === "Escape" &&
-        !event.defaultPrevented &&
-        !document.querySelector("dialog:modal")
-      )
-        toggleLog();
-    };
-    document.addEventListener("keydown", closeLog);
-    return () => document.removeEventListener("keydown", closeLog);
-  }, [uiBase.ui.logOpen, rulesOpen, toggleLog]);
-  const toggleAtmosphere = useCallback(() => dispatchUi({ type: "toggleAtmosphere" }), []);
-
+  }, [detailOpen, closeDetail, tools.rulesOpen, tools.logOpen]);
   const revealedInitiative = useDungeonStore((s) => s.revealedInitiative);
   const storeEvents = useDungeonStore((s) => (s.eventLog.length ? s.eventLog : s.events));
 
@@ -412,26 +297,13 @@ export function TabletopFormalShell({
               : (region ?? "ruins");
   return (
     <TabletopFormalUiProvider value={formalUiApi}>
-      <div
-        className={[
-          "tt-root",
-          "tt-root--formal",
-          detailOpen ? "tt-root--detail-open" : "",
-          state.ui.atmosphereEnabled ? "tt-root--atmosphere" : "tt-root--flat",
-          `tt-root--phase-${flowPhase}`,
-        ].join(" ")}
-        data-testid="tabletop-view"
-        data-phase={flowPhase}
-        data-formal-flow="1"
-        data-planning={beforeEmbark}
-        style={
-          state.ui.atmosphereEnabled
-            ? ({
-                "--location-art": sceneArt(scene),
-                backgroundImage: `linear-gradient(#09080720,#0908074a 42%,#090807eb 94%),${sceneArt(scene)}`,
-              } as CSSProperties)
-            : undefined
-        }
+      <FormalFrame
+        tools={tools}
+        scene={scene}
+        flowPhase={flowPhase}
+        engineGame={engineGame}
+        events={engineGame ? storeEvents : []}
+        detailOpen={detailOpen}
       >
         <TabletopTopBar
           formalResources={formalResources}
@@ -440,12 +312,8 @@ export function TabletopFormalShell({
           quest={state.quest}
           battle={state.battle}
           explorationObjective={explorationObjective}
-          onToggleLog={toggleLog}
-          logOpen={state.ui.logOpen}
-          onToggleAtmosphere={toggleAtmosphere}
-          atmosphereEnabled={state.ui.atmosphereEnabled}
-          onToggleRules={toggleRules}
-          rulesOpen={rulesOpen}
+          {...tools}
+          questThumb={QuestThumb}
           onSelectQuest={() => selectQuest(state.quest.questCardId)}
           questDetailSelected={
             detailOpen &&
@@ -466,16 +334,7 @@ export function TabletopFormalShell({
           />
         )}
 
-        <section
-          className="tt-formal-center tt-phase-surface"
-          aria-label="正式流程主区"
-          data-testid="tabletop-formal-center"
-        >
-          <div key={flowPhase} className="tt-formal-center__scroll">
-            {children}
-          </div>
-        </section>
-
+        <FormalCenter flowPhase={flowPhase}>{children}</FormalCenter>
         <TabletopDetailPanel
           collapsible
           onClose={closeDetail}
@@ -513,16 +372,7 @@ export function TabletopFormalShell({
             <div ref={setBattleActionHost} className="tt-battle-action-host" />
           </section>
         )}
-
-        {state.ui.logOpen && (
-          <CampaignLog
-            game={engineGame}
-            events={engineGame ? storeEvents : []}
-            onClose={toggleLog}
-          />
-        )}
-        <RulesReferenceDrawer open={rulesOpen} onClose={closeRules} />
-      </div>
+      </FormalFrame>
     </TabletopFormalUiProvider>
   );
 }

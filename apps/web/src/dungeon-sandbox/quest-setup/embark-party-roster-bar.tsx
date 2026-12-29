@@ -3,8 +3,8 @@ import { useState } from "react";
 import {
   EMBARK_ROSTER_SLOT_STANCES,
   type EmbarkRosterSlotIndex,
-  type FormalHeroName,
-} from "@ddbg/engine";
+} from "../../../../../packages/engine/src/shared/hamlet/embark-roster-slots";
+import type { FormalHeroName } from "@ddbg/engine";
 import { HeroFigure } from "../../card-art/campaign-art";
 import {
   heroHasPortraitRoster,

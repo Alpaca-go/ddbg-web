@@ -26,3 +26,7 @@ declare module "virtual:quest-battle-data-v1" {
 declare module "virtual:quest-battle-data-v2" {
   export const battleData: typeof import("virtual:battle-data").battleData;
 }
+
+declare module "virtual:embark-roster" {
+  export const roster: ReturnType<typeof import("../battle-data-plugin").buildEmbarkRoster>;
+}

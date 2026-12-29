@@ -1,15 +1,10 @@
 import { useCallback, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { FormalHeroName, HeroSkillCardView } from "@ddbg/engine";
+import type { FormalHeroName } from "@ddbg/engine";
 import { HeroSkillCardFace } from "../../card-art/hero-skill-card-face";
 import { selectedAbilityFrameUrl } from "../../card-art/resolve-assets-plus-art";
 import { heroSkillIconUrl } from "../../card-art/resolve-hero-skill-icon-art";
-import { aggregateLitHeroSkillStanceCounts } from "@ddbg/engine";
-import { stanceLabels } from "./formal-party";
-
-type EmbarkSkillOption = Pick<HeroSkillCardView, "id" | "top_row_icons"> & {
-  readonly name: string;
-};
+import { stanceLabels, type EmbarkSkill } from "./formal-party";
 
 export function EmbarkSkillIconPicker({
   seatIndex,
@@ -24,7 +19,7 @@ export function EmbarkSkillIconPicker({
 }: {
   readonly seatIndex: number;
   readonly heroName: FormalHeroName;
-  readonly skills: readonly EmbarkSkillOption[];
+  readonly skills: readonly EmbarkSkill[];
   readonly selectedSkillIds: readonly string[];
   usable: number;
   onAuto: () => void;
@@ -67,10 +62,7 @@ export function EmbarkSkillIconPicker({
                   heroName={heroName}
                   skillId={skill.id}
                   skillName={skill.name}
-                  positions={Object.entries(aggregateLitHeroSkillStanceCounts([skill]))
-                    .filter(([, n]) => n > 0)
-                    .map(([k]) => stanceLabels[k as keyof typeof stanceLabels])
-                    .join("、")}
+                  positions={skill.stances.map((stance) => stanceLabels[stance]).join("、")}
                   selected={selected}
                   full={selectedSkillIds.length === 3}
                   locked={skillsConfirmed}

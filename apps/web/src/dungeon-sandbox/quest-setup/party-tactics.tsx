@@ -1,11 +1,6 @@
 import { useRef, useState } from "react";
-import {
-  EMBARK_ROSTER_SLOT_STANCES,
-  type FormalHeroName,
-  type QuestParty,
-  readPrintedRange,
-} from "@ddbg/engine";
-import { collectVerifiedSkillBadges } from "../../battle/skill-requirements";
+import { EMBARK_ROSTER_SLOT_STANCES } from "../../../../../packages/engine/src/shared/hamlet/embark-roster-slots";
+import type { FormalHeroName, QuestParty } from "@ddbg/engine";
 import { heroTitles } from "../../shared/hero-name";
 import { stanceFit, stanceLabels } from "./formal-party";
 
@@ -49,25 +44,10 @@ function FormationReview({ party, names, onApply }: Props) {
   const { current, best, rows } = evaluateFormation(party, names);
   const skills = current.skills.flat();
   const categories = [
-    ["直接伤害", skills.filter((s) => s.rules?.directAttack)],
-    ["治疗", skills.filter((s) => s.rules?.healSupport?.hit?.heal)],
-    [
-      "控制",
-      skills.filter((s) => {
-        const { statuses, shuffles } = collectVerifiedSkillBadges(s);
-        return (
-          statuses.some((st) => st.scope === "target" && st.kind === "stun") ||
-          shuffles.some((sh) => sh.scope === "target")
-        );
-      }),
-    ],
-    [
-      "距离 2 及以上",
-      skills.filter((s) => {
-        const r = readPrintedRange(s);
-        return r.kind === "exact" ? r.distance >= 2 : r.kind === "interval" && r.max >= 2;
-      }),
-    ],
+    ["直接伤害", skills.filter((s) => s.attack)],
+    ["治疗", skills.filter((s) => s.heal)],
+    ["控制", skills.filter((s) => s.control)],
+    ["距离 2 及以上", skills.filter((s) => s.longRange)],
   ] as const;
   return (
     <>

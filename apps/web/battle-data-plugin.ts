@@ -1,3 +1,10 @@
+import { CONTENT_PACKS } from "../../packages/data/src/shared/content-packs";
+import {
+  readHeroSkillStanceMarks,
+  HERO_SKILL_STANCE_DISPLAY_ORDER,
+  readPrintedRange,
+} from "../../packages/engine/src/core/heroes/hero-skill";
+import { collectVerifiedSkillBadges } from "./src/battle/skill-badges";
 import { DARKEST_BOSS_CATALOG_CARD_IDS } from "../../packages/engine/src/core/bosses/darkest/darkest-boss-catalog";
 import { RUINS_BOSS_CATALOG_CARD_IDS } from "../../packages/engine/src/core/bosses/ruins/ruins-combat-levels";
 import { darkestMonsterPoolFileSchema } from "../../packages/data/src/core/monsters/darkest-monster-pool";
@@ -10,6 +17,7 @@ import { createConditionPool } from "../../packages/engine/src/shared/core/condi
 import { roomTileBattleAreas } from "../../packages/engine/src/shared/battle/room-tile-areas";
 import { FORMAL_HERO_NAMES } from "../../packages/engine/src/core/heroes/formal-heroes";
 import {
+  embarkSkillAllowed,
   formalRosterPendingHeroStats,
   skillBelongsToFormalHero,
 } from "../../packages/engine/src/shared/core/formal-roster-catalog";
@@ -35,6 +43,7 @@ const catalogNames = [
   "quest-battle-data-v2",
 ] as const;
 type CatalogName = (typeof catalogNames)[number];
+const rosterName = "virtual:embark-roster";
 const sharedName = "virtual:battle-shared-data";
 const labelsName = "virtual:battle-icon-labels";
 const virtualId = (name: CatalogName) => "virtual:" + name;
@@ -418,13 +427,15 @@ export function normalizedCatalogPlugin(): Plugin {
   const filename =
     /\/(?:monster_(?:medium|large)(?:_higher)?|common_level3_monsters|pounder_companions|trinket)\.json$/;
   return {
-    name: "normalized-catalog-icons",
+    name: "compact-static-catalogs",
     apply: "build",
     enforce: "pre",
     async resolveId(source, importer, options) {
-      if (!filename.test(source)) return null;
+      const art = source.endsWith("-print-art-map.json");
+      if (!art && !filename.test(source)) return null;
       const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
-      if (!resolved?.id.includes("/packages/data/normalized/")) return null;
+      if (!resolved?.id.includes(art ? "/apps/web/src/card-art/" : "/packages/data/normalized/"))
+        return null;
       return prefix + resolved.id + ".js";
     },
     load(id) {
@@ -436,13 +447,49 @@ export function normalizedCatalogPlugin(): Plugin {
   };
 }
 
+/** 建队只展示正式目录中可选的一级技能；战术提示与战斗界面共用判定。 */
+export function buildEmbarkRoster(catalog: Pick<BattleData, "heroStats" | "skills">) {
+  const heroes = FORMAL_HERO_NAMES.map((name) => {
+    const stat = catalog.heroStats.find((card) => card.name === name && card.level === 1);
+    if (!stat) throw new Error("建队缺少一级属性卡：" + name);
+    const skills = catalog.skills
+      .filter((skill) => embarkSkillAllowed(name, skill))
+      .map((skill) => {
+        const marks = readHeroSkillStanceMarks(skill);
+        const range = readPrintedRange(skill);
+        const { statuses, shuffles } = collectVerifiedSkillBadges(skill);
+        return {
+          id: skill.id,
+          name: skill.name,
+          stances: HERO_SKILL_STANCE_DISPLAY_ORDER.filter((stance) => marks?.[stance] === "lit"),
+          attack: Boolean(skill.rules?.directAttack),
+          heal: Boolean(skill.rules?.healSupport?.hit?.heal),
+          control:
+            statuses.some((s) => s.scope === "target" && s.kind === "stun") ||
+            shuffles.some((s) => s.scope === "target"),
+          longRange:
+            range.kind === "exact"
+              ? range.distance >= 2
+              : range.kind === "interval" && range.max >= 2,
+        };
+      });
+    return { name, heroStatId: stat.id, skills };
+  });
+  return { heroes, contentPacks: CONTENT_PACKS };
+}
+
 /** 构建时校验目录并共享完全相同的条目。 */
 export function battleDataPlugin(): Plugin {
   let building = false;
+  let current: ReturnType<typeof buildBattleCatalog> | undefined;
+  const catalogFor = (name: CatalogName) =>
+    name === "quest-battle-data"
+      ? (current ??= buildBattleCatalog(name))
+      : buildBattleCatalog(name);
   let shared: ReturnType<typeof shareBattleCatalogs> | undefined;
   const readShared = () =>
     (shared ??= shareBattleCatalogs(
-      Object.fromEntries(catalogNames.map((name) => [name, buildBattleCatalog(name)])),
+      Object.fromEntries(catalogNames.map((name) => [name, catalogFor(name)])),
     ));
 
   return {
@@ -450,9 +497,11 @@ export function battleDataPlugin(): Plugin {
     configResolved(config) {
       building = config.command === "build";
       shared = undefined;
+      current = undefined;
     },
     resolveId(id) {
       if (
+        id === rosterName ||
         id === labelsName ||
         id === sharedName ||
         catalogNames.some((name) => virtualId(name) === id)
@@ -461,6 +510,10 @@ export function battleDataPlugin(): Plugin {
       return null;
     },
     load(id) {
+      if (id === "\0" + rosterName) {
+        const roster = buildEmbarkRoster(catalogFor("quest-battle-data") as unknown as BattleData);
+        return "export const roster = " + JSON.stringify(roster) + ";";
+      }
       // 仅供界面按语义 key 展示中文与规则提示，避免前端耦合底层印刷哈希词典。
       if (id === "\0" + labelsName) {
         const catalog = loadIconEffectsCatalog();
@@ -486,7 +539,7 @@ export function battleDataPlugin(): Plugin {
           readShared().modules[name] +
           ";"
         );
-      return "export const battleData = " + JSON.stringify(buildBattleCatalog(name)) + ";";
+      return "export const battleData = " + JSON.stringify(catalogFor(name)) + ";";
     },
   };
 }

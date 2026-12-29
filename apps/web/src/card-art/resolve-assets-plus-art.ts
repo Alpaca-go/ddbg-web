@@ -1,4 +1,4 @@
-import { EMBARK_ROSTER_SLOT_STANCES } from "@ddbg/engine";
+import { EMBARK_ROSTER_SLOT_STANCES } from "../../../../packages/engine/src/shared/hamlet/embark-roster-slots";
 
 /** Kyries 本地资源根目录（gitignore）；由 Vite 插件挂载。 */
 export const ASSETS_PLUS_PUBLIC_PREFIX = "/ddbg-assets-plus";

@@ -1,7 +1,8 @@
 import type { GameState } from "@ddbg/engine";
 import { lazy, Suspense } from "react";
+import { useFormalTools } from "../tabletop/formal-frame";
 import { TabletopFormalShell } from "../tabletop/tabletop-formal-shell";
-import { QuestSaveControls } from "./save/quest-save-controls";
+import { CampaignSaveControls } from "./save/campaign-save-controls";
 import { useDungeonStore } from "./store";
 import { DungeonHeader } from "./expedition/dungeon-header";
 import { QuestMapPanel } from "./dungeon-map/quest-map-panel";
@@ -23,6 +24,7 @@ function isFormalDungeonTabletopExploration(game: GameState, formal: boolean): b
 export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
   const { game, events, commands, dispatch, reset, select, page, fixture, preview } =
     useDungeonStore();
+  const tools = useFormalTools();
   const d = game.dungeon!;
   /** R9 战役胜利是终局：替换战斗/探索台面，避免停在无命令可用的战场。 */
   if (d.campaignVictory)
@@ -49,7 +51,7 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
     return (
       <>
         <div className="shell">
-          <QuestSaveControls />
+          <CampaignSaveControls />
         </div>
         <BattleView
           game={game}
@@ -64,7 +66,7 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
   }
   const body = game.battle ? (
     <>
-      <QuestSaveControls />
+      <CampaignSaveControls />
       <Suspense fallback={<p role="status">正在加载战斗版图…</p>}>
         <BattleView
           formal={formal}
@@ -79,7 +81,7 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
     </>
   ) : formalTabletopExploration && !preview ? (
     <main className="shell shell--formal-exploration">
-      <QuestSaveControls />
+      <CampaignSaveControls />
       <FormalDungeonExplorationView
         game={game}
         dispatch={dispatch}
@@ -92,7 +94,7 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
     </main>
   ) : (
     <main className="shell">
-      {formal && <QuestSaveControls />}
+      {formal && <CampaignSaveControls />}
       {showDungeonMap && (
         <DungeonHeader
           game={game}
@@ -125,5 +127,5 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
       )}
     </main>
   );
-  return formal ? <TabletopFormalShell>{body}</TabletopFormalShell> : body;
+  return formal ? <TabletopFormalShell tools={tools}>{body}</TabletopFormalShell> : body;
 }

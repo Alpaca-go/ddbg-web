@@ -30,3 +30,5 @@ export function resolveFlowPhase(opts: {
 export function flowPhaseLabel(id: FlowPhaseId): string {
   return FLOW_PHASE_BREADCRUMB.find((p) => p.id === id)!.label;
 }
+
+export const QUEST_SETUP_STEP = "选择模式与种子，为四名英雄选技能后前往出征准备";

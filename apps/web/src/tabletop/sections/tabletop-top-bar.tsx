@@ -1,5 +1,5 @@
 import { CampaignIcon } from "../../card-art/campaign-art";
-import { QuestThumb } from "../quest-thumb";
+import type { QuestThumb } from "../quest-thumb";
 import { FLOW_PHASE_BREADCRUMB, flowPhaseLabel, type FlowPhaseId } from "../phase/flow-phase";
 import type { TabletopQuestMeta, TabletopBattleMeta } from "../tabletop-types";
 
@@ -46,6 +46,7 @@ export function TabletopTopBar({
   atmosphereEnabled,
   onToggleRules,
   rulesOpen = false,
+  questThumb: Thumb,
   onSelectQuest,
   questDetailSelected,
 }: {
@@ -68,6 +69,7 @@ export function TabletopTopBar({
   readonly atmosphereEnabled: boolean;
   readonly onToggleRules?: () => void;
   readonly rulesOpen?: boolean;
+  readonly questThumb?: typeof QuestThumb;
   readonly onSelectQuest?: () => void;
   readonly questDetailSelected?: boolean;
 }) {
@@ -184,8 +186,8 @@ export function TabletopTopBar({
             <strong>{formalResources.firewoodLabel}</strong>
           </div>
         )}
-        {(phase === "dungeonExploration" || phase === "battle") && (
-          <QuestThumb
+        {Thumb && (phase === "dungeonExploration" || phase === "battle") && (
+          <Thumb
             cardId={quest.questCardId}
             caption={quest.questLabel}
             {...(onSelectQuest ? { onSelect: onSelectQuest, selected: questDetailSelected } : {})}

@@ -1,11 +1,13 @@
 import { useRef, useState } from "react";
 import { HeroFigure } from "../../card-art/campaign-art";
 import { formalPartySlot, stanceFit, stanceLabels } from "./formal-party";
-import { FORMAL_HERO_NAMES, type FormalHeroName } from "@ddbg/engine";
+import type { FormalHeroName } from "@ddbg/engine";
+import { roster } from "virtual:embark-roster";
 import { menuArrowUrl } from "../../card-art/resolve-assets-plus-art";
 import { HeroStatCardFace } from "../../card-art/hero-stat-card-face";
-
 import { heroTitles } from "../../shared/hero-name";
+
+const FORMAL_HERO_NAMES = roster.heroes.map((hero) => hero.name);
 
 function seatHoldingHero(
   partyNames: readonly FormalHeroName[],

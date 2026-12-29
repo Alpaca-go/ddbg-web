@@ -17,7 +17,7 @@ export function QuestSlots({
   disabled,
 }: {
   create: (() => Slot) | undefined;
-  restore: (json: string) => void;
+  restore: (json: string) => Promise<void>;
   disabled: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -68,7 +68,7 @@ export function QuestSlots({
       }
       const slot = await readSlot(n);
       if (!slot) throw new Error("存档位为空");
-      restore(JSON.stringify(slot.save));
+      await restore(JSON.stringify(slot.save));
       dialog.current?.close();
     });
   return (

@@ -4,7 +4,7 @@ import {
   type TabletopWorldAdaptation,
 } from "./adapt-game-state-to-tabletop-world";
 import { dungeonFlowStep } from "./dungeon-flow-step";
-import { resolveFlowPhase, type FlowPhaseId } from "./flow-phase";
+import { QUEST_SETUP_STEP, resolveFlowPhase, type FlowPhaseId } from "./flow-phase";
 
 export type { TabletopWorldAdaptation };
 export { adaptWorld as adaptGameStateToTabletopWorld };
@@ -37,7 +37,7 @@ export function resolveFlowStepText(
     return "选定任务卡并掷开局补给骰，完成后进入地牢探索";
   }
   if (bridge.questSetupActive && !demoPhaseOverride) {
-    return "选择模式与种子，为四名英雄选技能后前往出征准备";
+    return QUEST_SETUP_STEP;
   }
   if (bridge.game && !demoPhaseOverride) {
     return dungeonFlowStep(bridge.game);
