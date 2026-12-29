@@ -1,5 +1,5 @@
 import type { GameState } from "@ddbg/engine";
-import { BattleView } from "../battle/battle-view";
+import { lazy, Suspense } from "react";
 import { TabletopFormalShell } from "../tabletop/tabletop-formal-shell";
 import { QuestSaveControls } from "./save/quest-save-controls";
 import { useDungeonStore } from "./store";
@@ -9,6 +9,10 @@ import { ScoutingPanel } from "./expedition/scouting-panel";
 import { FormalDungeonExplorationView } from "./formal/formal-dungeon-exploration-view";
 import { CampaignVictoryPanel, campaignRestartUrl } from "./quest-return/campaign-victory-panel";
 import { CampaignDefeatPanel } from "./quest-return/campaign-defeat-panel";
+
+const BattleView = lazy(() =>
+  import("../battle/battle-view").then(({ BattleView }) => ({ default: BattleView })),
+);
 
 /** Formal non-battle dungeon phases share the tabletop center shell (exploration, return, hamlet, prep). */
 function isFormalDungeonTabletopExploration(game: GameState, formal: boolean): boolean {
@@ -61,15 +65,17 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
   const body = game.battle ? (
     <>
       <QuestSaveControls />
-      <BattleView
-        formal={formal}
-        game={game}
-        dispatch={dispatch}
-        events={events}
-        commands={commands}
-        layout="dungeon"
-        notice={events.at(-1)?.message ?? ""}
-      />
+      <Suspense fallback={<p role="status">正在加载战斗版图…</p>}>
+        <BattleView
+          formal={formal}
+          game={game}
+          dispatch={dispatch}
+          events={events}
+          commands={commands}
+          layout="dungeon"
+          notice={events.at(-1)?.message ?? ""}
+        />
+      </Suspense>
     </>
   ) : formalTabletopExploration && !preview ? (
     <main className="shell shell--formal-exploration">

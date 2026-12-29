@@ -46,8 +46,14 @@ export default defineConfig({
               test: /packages[\\/]data[\\/]normalized[\\/]extension[\\/]warrens/,
             },
             { name: "data-runtime", test: /packages[\\/]data[\\/](?:src|dictionary)[\\/]/ },
-            { name: "engine", test: /packages[\\/]engine[\\/]src[\\/]/ },
             { name: "vendor", test: /node_modules/ },
+            // 战斗、村庄与地点注册相互依赖，整组打包，避免跨分包循环初始化。
+            {
+              name: "engine-rules",
+              test: /packages[\\/]engine[\\/]src[\\/]shared[\\/]battle[\\/]battle\.ts$/,
+              includeDependenciesRecursively: true,
+            },
+            { name: "engine", test: /packages[\\/]engine[\\/]src[\\/]/ },
           ],
         },
       },

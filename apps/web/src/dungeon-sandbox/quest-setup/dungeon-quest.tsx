@@ -1,6 +1,6 @@
 import { PartyTactics } from "./party-tactics";
 import { heroTitles } from "../../shared/hero-name";
-import { useState, type ReactNode } from "react";
+import { lazy, useState, type ReactNode } from "react";
 import {
   createCampaignQuest,
   CONTENT_PACKS,
@@ -21,7 +21,6 @@ import { pickQuestMapLayoutId } from "../../../../../packages/data/src/shared/qu
 import type { BasicQuestId } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import { EmbarkPartyRosterBar } from "./embark-party-roster-bar";
 import { EmbarkSkillIconPicker } from "./embark-skill-icon-picker";
-import { DungeonSandbox } from "../dungeon-sandbox";
 import { QuestSaveControls } from "../save/quest-save-controls";
 import { useDungeonStore } from "../store";
 import { taskSources } from "../task-sources";
@@ -67,6 +66,10 @@ function resolveQuestSeed(): number {
   if (raw === null || raw.trim() === "") return DEFAULT_QUEST_SEED;
   return parseSeedInput(raw) ?? DEFAULT_QUEST_SEED;
 }
+
+const DungeonSandbox = lazy(() =>
+  import("../dungeon-sandbox").then(({ DungeonSandbox }) => ({ default: DungeonSandbox })),
+);
 
 export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
   const beginTask = useDungeonStore((s) => s.beginTask);
