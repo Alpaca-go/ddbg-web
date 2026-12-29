@@ -318,6 +318,8 @@ export type GameState = {
   /** Transient replay context, removed before returning a command result. */
   readonly legacyDarkestMidBossResolution?: true;
   readonly legacyAncestorReplication?: true;
+  /** 只在严格回放旧档的任务摘要命令时生效。 */
+  readonly legacyDeepHorrorsSummary?: true;
   readonly chainCrowding?: true;
   readonly inventoryOverflow?: true;
   readonly inventoryOverflowHold?: import("./inventory-overflow").InventoryOverflowHold;

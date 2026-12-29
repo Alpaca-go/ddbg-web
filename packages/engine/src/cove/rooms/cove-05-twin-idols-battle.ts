@@ -85,7 +85,11 @@ export function endTurnCoveTwinIdols(
 }
 
 /** Stygian：Blessed Idol 花费 1 行动获得正面怪癖。 */
-export function coveBlessedIdol(state: GameState, actorId: string): ApplyResult {
+export function coveBlessedIdol(
+  state: GameState,
+  actorId: string,
+  mode: "resolve" | "validate" = "resolve",
+): ApplyResult {
   if (!coveRoomEffectActive(state, "twinIdols"))
     return rejectBattleCommand(state, "当前房间无 Twin Idols 效果");
   const effect = twinEffect(state);
@@ -100,6 +104,7 @@ export function coveBlessedIdol(state: GameState, actorId: string): ApplyResult 
   if (problem) return rejectBattleCommand(state, problem);
   const turn = state.battle!.encounter!.turn;
   if (turn.type !== "hero") return rejectBattleCommand(state, "需要英雄回合");
+  if (mode === "validate") return { state, events: [] };
   const result = gainIdolQuirk(state, actorId, [], true);
   if (!result || result.events.some((e) => e.type === "commandRefused")) return result!;
   const ended = endAfterCasualties(result);

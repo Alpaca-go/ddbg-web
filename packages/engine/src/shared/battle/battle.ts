@@ -766,6 +766,7 @@ export function playHeroSkill(
   command: PlayHeroSkillCommand,
   resume?: SkillPrefix,
   trinketAttack?: HeroTrinketAttack,
+  mode: "resolve" | "validate" = "resolve",
 ): ApplyResult {
   const battle = resume?.original ?? state.battle;
   if (!battle) return rejectBattleCommand(state, "尚未创建战斗沙盒");
@@ -866,6 +867,7 @@ export function playHeroSkill(
     return rejectBattleCommand(state, healingForbiddenMessage(battle));
   const statusProbe = applyBattleSkillStatuses(battle, battle.entities, actor.id, [probe]);
   if (statusProbe.status === "refused") return rejectBattleCommand(state, statusProbe.reason);
+  if (mode === "validate") return { state, events: [] };
   if (needsPushDistance && pushDistancePair) {
     const choice: PendingChoice = {
       id: `shufflePushDistance:${battle.choiceCursor}:${actor.id}:${skill.id}:${target.id}`,

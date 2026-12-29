@@ -437,6 +437,12 @@ export const questStartSchema = z.strictObject({
     ])
     .optional(),
   legacyWealdTargetCommandCount: z.int().min(0).max(10000).optional(),
+  deepHorrorsRules: z
+    .union([
+      z.literal("all-kills"),
+      z.strictObject({ legacyCommandCount: z.int().min(0).max(10000) }),
+    ])
+    .optional(),
   ancestorReplicationRules: z
     .union([
       z.literal("printed-attacks"),

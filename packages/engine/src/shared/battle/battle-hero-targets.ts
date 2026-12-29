@@ -57,6 +57,7 @@ export function playHeroSkillTargets(
   command: PlayHeroSkillTargetsCommand,
   resume?: SkillPrefix,
   trinketAttack?: HeroTrinketAttack,
+  mode: "resolve" | "validate" = "resolve",
 ): ApplyResult {
   const battle = resume?.original ?? state.battle;
   if (!battle) return rejectBattleCommand(state, "尚未创建战斗沙盒");
@@ -164,6 +165,7 @@ export function playHeroSkillTargets(
     probes.map((entry) => entry.resolution),
   );
   if (statusProbe.status === "refused") return rejectBattleCommand(state, statusProbe.reason);
+  if (mode === "validate") return { state, events: [] };
   if (needsChoice) {
     const choice = {
       id: `hero-targets-shuffle:${battle.choiceCursor}`,

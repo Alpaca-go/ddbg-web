@@ -379,6 +379,8 @@ export type DungeonState = {
   readonly coveShipwreckIdolCount?: number;
   /** Cove p001：任务卡 Wound 计数（样本），上限 6。 */
   readonly coveSampleWoundCount?: number;
+  /** 本趟已收尾的战斗中击杀的 Uca Major 数量，经验单独封顶。 */
+  readonly coveUcaMajorKills?: number;
   /** Cove p005：已净化 Eldritch Sign 计数。 */
   readonly coveEldritchPurifiedCount?: number;
   /** Cove p015：已在目标房净化（cleanse）的地图房间 id。 */

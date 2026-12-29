@@ -20,7 +20,11 @@ function unearthEffect(
   return e?.kind === "unearth" ? e : undefined;
 }
 
-export function coveUnearth(state: GameState, actorId: string): ApplyResult {
+export function coveUnearth(
+  state: GameState,
+  actorId: string,
+  mode: "resolve" | "validate" = "resolve",
+): ApplyResult {
   if (!coveRoomEffectActive(state, "unearth"))
     return rejectBattleCommand(state, "当前房间无 Unearth 效果");
   const effect = unearthEffect(state);
@@ -38,6 +42,7 @@ export function coveUnearth(state: GameState, actorId: string): ApplyResult {
   if (!b.trinkets) return rejectBattleCommand(state, "缺少与地牢等级匹配的饰品牌池");
   const turn = b.encounter!.turn;
   if (turn.type !== "hero") return rejectBattleCommand(state, "需要英雄回合");
+  if (mode === "validate") return { state, events: [] };
   const provisions = b.provisions!.filter((_, i) => i !== shovelIndex);
   let paid: ApplyResult = { state, events: [] };
   if (effect.searchStress > 0) {

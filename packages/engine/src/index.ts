@@ -25,6 +25,16 @@ export type {
   DungeonCurioState,
   DungeonBattleCatalog,
 } from "./shared/dungeon/dungeon";
+export {
+  heroSkillForecast,
+  checkHeroAction,
+  type HeroAction,
+} from "./shared/battle/skill-forecast";
+export { TEMPLARS_SPIKES } from "../../data/src/core/tiles/darkest-09-templars-spikes";
+export { BARRICADES } from "../../data/src/warrens/bosses/vvulf/vvulf-room";
+export { POISONOUS_WATERS } from "../../data/src/warrens/bosses/swine-prince/swine-prince-room";
+export { wealdStygianEffect } from "./weald/rooms/stygian-room-effects";
+export { readPutridSewerageEntryRule } from "./warrens/rooms/warrens-05-dumped-shinies-battle";
 export { createBattleState } from "./shared/battle/battle";
 export { createConditionPool, gainNegativeQuirk } from "./shared/core/conditions";
 export type { ConditionPool } from "./shared/core/conditions";
@@ -146,7 +156,7 @@ export type {
 export { canLeaveDungeon } from "./shared/dungeon/dungeon-exit";
 export { canRestDungeon } from "./shared/dungeon/dungeon-rest";
 export { canSetupForwardCamp, setupForwardCamp } from "./shared/dungeon/dungeon-forward-camp";
-export { canBaitSwineSkiver } from "./warrens/quests/p008-bait-them-out";
+export { canBaitSwineSkiver, baitThemOutActive } from "./warrens/quests/p008-bait-them-out";
 export { dungeonProvisionWindow } from "./shared/dungeon/dungeon-provision-window";
 
 export { isInvokingMonster } from "./core/rooms/ruins-08-invocation-chamber-battle";
@@ -430,3 +440,8 @@ export {
 } from "./cove/bosses/drowned-crew/drowned-crew-i-projection";
 export { withWarrensMonsterSources } from "./warrens/monsters/monster-sources";
 export { withWarrensQuestSources } from "./warrens/quests/quest-sources";
+
+export { readCoveRoomAction } from "./cove/rooms/command";
+export { readActiveCoveRoomEffect } from "./cove/rooms/room-active-effect";
+
+export { isDeepHorrors } from "./cove/quests/quest-xp";

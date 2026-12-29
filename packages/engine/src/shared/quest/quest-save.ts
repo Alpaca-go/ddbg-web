@@ -1,3 +1,4 @@
+import { isDeepHorrors } from "../../cove/quests/quest-xp";
 import { withFanaticRules } from "../../core/bosses/fanatic/fanatic-rules-compat";
 import { compareCodeUnits } from "../core/stable-json";
 import { withReplayCardValidation } from "../core/card-validation";
@@ -116,6 +117,14 @@ function replay(...args: Parameters<typeof replayCommandsFromStart>) {
   return withReplayCardValidation(() => replayCommandsFromStart(...args));
 }
 
+/** 旧快照没有击杀字段。只剥离从完整战斗日志重算出的新增计数。 */
+function withoutDeepHorrorsKills(game: GameState): GameState {
+  if (game.dungeon?.coveUcaMajorKills === undefined) return game;
+  const { coveUcaMajorKills, ...dungeon } = game.dungeon;
+  void coveUcaMajorKills;
+  return { ...game, dungeon };
+}
+
 function replayCommandsFromStart(
   start: QuestStart,
   commands: readonly Command[],
@@ -173,14 +182,22 @@ function replayCommandsFromStart(
   const ancestorReplication = start.ancestorReplicationRules;
   const legacyReplicationCount =
     typeof ancestorReplication === "object" ? ancestorReplication.legacyCommandCount : 0;
+  const oldSummaries =
+    typeof start.deepHorrorsRules === "object" ? start.deepHorrorsRules.legacyCommandCount : 0;
+  if (oldSummaries > commands.length) throw new Error("旧 Deep Horrors 结算范围超出日志");
   let events: readonly GameEvent[] = [];
   let revealedInitiative: ReturnType<typeof readRevealedInitiative> = [];
   for (const [index, command] of commands.entries()) {
     const oldPlan = game.dungeon?.faceTheThreatEmbarkPlan;
     const legacyWealdTargets = index < (legacyWealdCount ?? 0);
     const historicalCoreMonsterHeaders = index < (legacyHeaderCount ?? 0);
+    // 旧日志中已生成的摘要和奖励不得追溯更改，尚未结算的远征保留回放所得的全部击杀。
+    const oldSummary =
+      index < oldSummaries &&
+      command.type === "summarizeDungeonQuest" &&
+      isDeepHorrors(game.dungeon?.questDistribution?.questId);
     const result = applyCommand(
-      game,
+      oldSummary ? { ...withoutDeepHorrorsKills(game), legacyDeepHorrorsSummary: true } : game,
       command,
       index < (start.legacyCardReviewCommandCount ?? 0),
       legacyWealdTargets,
@@ -194,6 +211,11 @@ function replayCommandsFromStart(
     const refused = result.events.find((e) => e.type === "commandRefused");
     if (refused) throw new Error(`存档第${index + 1}条命令无法回放：${refused.message}`);
     game = result.state;
+    if (oldSummary) {
+      const { legacyDeepHorrorsSummary, ...current } = game;
+      void legacyDeepHorrorsSummary;
+      game = current;
+    }
     if (legacyWealdTargets) game = restoreLegacyWealdTargets(game);
     if (historicalCoreMonsterHeaders) game = withCoreMonsterHeaderRules(game, true);
     if (legacyFacePlan && command.type === "establishImminentThreat" && oldPlan && game.dungeon)
@@ -367,6 +389,9 @@ function buildSaveHeader(start: QuestStart, game: GameState) {
       shufflingHorrorRules: start.shufflingHorrorRules ?? "printed-attacks",
       darkestMidBossResolution: start.darkestMidBossResolution ?? "summon-placement-and-cleanup",
       ancestorReplicationRules: start.ancestorReplicationRules ?? "printed-attacks",
+      ...(game.dungeon?.contentPacks?.includes("cove")
+        ? { deepHorrorsRules: start.deepHorrorsRules ?? "all-kills" }
+        : {}),
       ...(game.dungeon?.initialQuestDrawMode
         ? { initialQuestDrawMode: game.dungeon.initialQuestDrawMode }
         : {}),
@@ -504,8 +529,14 @@ export function loadQuestSave(
     shufflingHorrorRules,
     darkestMidBossResolution,
     ancestorReplicationRules,
+    ...(save.start.contentPacks?.includes("cove") && !save.start.deepHorrorsRules
+      ? { deepHorrorsRules: { legacyCommandCount: commands.length } }
+      : {}),
   };
-  const restored = replay(start, commands, sources);
+  const current = replay(start, commands, sources);
+  const restored = save.start.deepHorrorsRules
+    ? current
+    : { ...current, game: withoutDeepHorrorsKills(current.game) };
   if (
     save.campaignLevel !== undefined &&
     save.campaignLevel !== readCampaignLevel(restored.game.dungeon ?? {})
@@ -518,7 +549,7 @@ export function loadQuestSave(
       save.stateDigest !== digestRuleStateJson(projected)
     )
       throw new Error("存档快照与回放不一致，或游戏数据版本已变化；未替换当前进度");
-    return { ...restored, start, commands };
+    return { ...current, start, commands };
   }
   const restoredKey = canonicalReplay(restored.game, false);
   const snapshot = upgradeWarrensRoomMetadata(save.snapshot);
@@ -574,7 +605,10 @@ export function loadQuestSave(
     let previous: GameState | undefined;
     for (const candidate of candidates) {
       try {
-        previous = loadQuestSave(input, candidate).game;
+        const previousGame = loadQuestSave(input, candidate).game;
+        previous = save.start.deepHorrorsRules
+          ? previousGame
+          : withoutDeepHorrorsKills(previousGame);
         break;
       } catch {
         // 每个固定旧目录均独立严格验证，不使用存档携带的数据作来源。
@@ -626,5 +660,5 @@ export function loadQuestSave(
     if (canonical(upgraded) !== canonical(restored.game))
       throw new Error("旧存档的目录更新改变了游戏结果；未替换当前进度");
   }
-  return { ...restored, start, commands };
+  return { ...current, start, commands };
 }

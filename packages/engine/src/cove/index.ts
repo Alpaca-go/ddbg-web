@@ -1,3 +1,4 @@
+import { recordDeepHorrorsKills } from "./quests/quest-xp";
 import { registerBattlePackHooks } from "../shared/core/pack-hooks";
 import { registerEncounterPackHooks } from "../shared/core/encounter-pack-hooks";
 import { registerDungeonBattlePackHooks } from "../shared/core/dungeon-battle-pack-hooks";
@@ -187,8 +188,10 @@ export function registerCovePackHooks(): void {
       areas: applyCoveQuestBattleAreaMarkers(d, battle.areas, d.roomCards?.active?.cardId),
     }),
     finishBossBattle: finishActiveCoveBossBattle,
-    patchDungeonOnBattleFinish: ({ dungeon: d, activeCardId, roomKind }) =>
-      coveConsumeSetAsideAfterEncounter(d, activeCardId, roomKind) ?? {},
+    patchDungeonOnBattleFinish: ({ dungeon: d, battle, activeCardId, roomKind }) => ({
+      ...coveConsumeSetAsideAfterEncounter(d, activeCardId, roomKind),
+      ...recordDeepHorrorsKills(d, battle),
+    }),
   });
 }
 

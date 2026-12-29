@@ -13,7 +13,11 @@ function stashEffect(
   return e?.kind === "stash" ? e : undefined;
 }
 
-export function coveStashSearch(state: GameState, actorId: string): ApplyResult {
+export function coveStashSearch(
+  state: GameState,
+  actorId: string,
+  mode: "resolve" | "validate" = "resolve",
+): ApplyResult {
   if (!coveRoomEffectActive(state, "stash"))
     return rejectBattleCommand(state, "当前房间无 Stash 效果");
   const effect = stashEffect(state);
@@ -28,6 +32,7 @@ export function coveStashSearch(state: GameState, actorId: string): ApplyResult 
     return rejectBattleCommand(state, "缺少战利品金币池");
   const turn = b.encounter!.turn;
   if (turn.type !== "hero") return rejectBattleCommand(state, "需要英雄回合");
+  if (mode === "validate") return { state, events: [] };
   let result: ApplyResult = {
     state: {
       ...state,

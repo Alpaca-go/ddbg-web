@@ -140,6 +140,8 @@ export function beginReturnToHamlet(state: GameState): ApplyResult {
   const progress = readDungeonQuestProgress(d);
   if (
     !dungeonQuestSummarySchema.safeParse(d.questSummary).success ||
+    ("ucaMajorKills" in d.questSummary &&
+      d.questSummary.ucaMajorKills !== (d.coveUcaMajorKills ?? 0)) ||
     progress.status !== "matched" ||
     [...d.questSummary.clearedRoomIds].sort().join("|") !==
       [...progress.completedRoomIds].sort().join("|") ||
@@ -393,6 +395,7 @@ export function finishReturnToHamlet(state: GameState): ApplyResult {
   const provisions = d.explorationSetup.provisions;
   if (
     !dungeonQuestSummarySchema.safeParse(summary).success ||
+    ("ucaMajorKills" in summary && summary.ucaMajorKills !== (d.coveUcaMajorKills ?? 0)) ||
     provisions.length > 16 ||
     new Set(provisions.map((p) => p.id)).size !== provisions.length ||
     provisions.some((p) => !p.id || !PROVISION_FACES.includes(p.face)) ||

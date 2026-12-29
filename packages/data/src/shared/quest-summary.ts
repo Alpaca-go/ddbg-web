@@ -253,6 +253,26 @@ export const bossFlatQuestSummarySchema = z
       ctx.addIssue({ code: "custom", message: "Boss 定额任务身份不一致" });
   });
 
+export const deepHorrorsQuestSummarySchema = z
+  .strictObject({
+    questId: z.enum(["quest:cove:p003", "quest:cove:p008"]),
+    name: z.string(),
+    clearedRoomIds: z.array(z.string().min(1)).max(3),
+    ucaMajorKills: z.int().nonnegative(),
+    xpPerHero: z.int().min(0).max(3),
+    stagecoachXp: z.int().min(0).max(3),
+    awarded: z.boolean(),
+  })
+  .superRefine((s, ctx) => {
+    if (
+      s.name !== basicQuests.find((q) => q.id === s.questId)?.name ||
+      new Set(s.clearedRoomIds).size !== s.clearedRoomIds.length ||
+      s.xpPerHero !== Math.min(3, s.ucaMajorKills) ||
+      s.stagecoachXp !== s.xpPerHero
+    )
+      ctx.addIssue({ code: "custom", message: "Deep Horrors 击杀记录或待发 XP 无效" });
+  });
+
 export const coveTestTheWatersQuestSummarySchema = z
   .strictObject({
     questId: z.literal("quest:cove:p001"),
@@ -420,6 +440,7 @@ export const dungeonQuestSummarySchema = z.union([
   disinfectionQuestSummarySchema,
   standardBasicQuestSummarySchema,
   fungalResearchQuestSummarySchema,
+  deepHorrorsQuestSummarySchema,
   coveTestTheWatersQuestSummarySchema,
   covePurifySignQuestSummarySchema,
   coveShipwrecksQuestSummarySchema,
